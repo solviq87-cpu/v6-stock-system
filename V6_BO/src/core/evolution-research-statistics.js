@@ -48,6 +48,76 @@ const costs = ({ feeBps = 8, slippageBps = 10, sellTaxBps = 5 } = {}) => {
   if (![feeBps, slippageBps, sellTaxBps].every(x => finite(x) && x >= 0 && x <= 1000)) throw Error('费用/滑点必须为 0 至 1000 基点的有限数值');
   return { feeBps, slippageBps, sellTaxBps };
 };
+// Structured exclusion-kind consumer vocabulary, item-for-item the same eight
+// producer branches as the #1069 review-case contract (held position, sealed
+// limit, incomplete plan, risk/reward discipline, non-watchable conclusion,
+// weather position cap, quote gate, score/evidence insufficiency). That PR is
+// not merged into dev yet, so the table is mirrored here; when it lands the
+// two tables must be unified, and new producer kinds must extend the table
+// before consumption. Free-text reasons are NEVER guessed into a kind: rows
+// without a structured code stay unknown, exactly as in the case contract.
+const EXCLUSION_KINDS = ['held-position','sealed-limit','plan-incomplete','risk-reward-discipline',
+  'conclusion-not-watchable','weather-position-cap','quote-gate','score-or-evidence-insufficient'];
+function normalizeExclusion(row) {
+  const direct = row?.exclusionKind, nested = row?.exclusion?.kind;
+  const structured = [direct, nested].filter(v => v !== undefined && v !== null && v !== '');
+  if (structured.length) {
+    if (structured.length > 1 && structured[0] !== structured[1])
+      return { kind: null, status: 'conflict' };
+    const kind = structured[0];
+    return typeof kind === 'string' && EXCLUSION_KINDS.includes(kind)
+      ? { kind, status: 'known' } : { kind: null, status: 'unknown-kind' };
+  }
+  const legacy = v => typeof v === 'string' && v.trim() ? true : false;
+  if (legacy(row?.excludedBy) || legacy(row?.exclusionReason)) return { kind: null, status: 'legacy-field' };
+  return { kind: null, status: 'missing' };
+}
+// Counterfactual strata by exclusion reason. Every stratum is retained,
+// including ones whose rejected outcomes do NOT support relaxing the gate
+// (avoided losses) and ones that do not support keeping it (missed gains);
+// nothing is cherry-picked and no stratum licenses an optimization claim.
+function exclusionStrata(group, system) {
+  const n = group.rows.length, rejected = group.rows.filter(r => r.verdicts[system] !== 'pass');
+  const buckets = new Map(EXCLUSION_KINDS.map(k => [k, []]));
+  const unknown = [], unknownByStatus = {}, passWithExclusionKind = { count: 0 };
+  for (const r of group.rows) {
+    const ex = r.exclusions?.[system] || { kind: null, status: 'missing' };
+    if (r.verdicts[system] === 'pass') { if (ex.status === 'known') passWithExclusionKind.count++; continue; }
+    if (ex.status === 'known' && buckets.has(ex.kind)) buckets.get(ex.kind).push(r);
+    else { unknown.push(r); unknownByStatus[ex.status] = (unknownByStatus[ex.status] || 0) + 1; }
+  }
+  const sum = (rows, fn) => rows.reduce((a, x) => a + fn(x), 0);
+  const stratum = (kind, rows, extra = {}) => {
+    const pos = rows.filter(r => r.netReturnPct > 0), neg = rows.filter(r => r.netReturnPct < 0);
+    const meanNet = rows.length ? mean(rows.map(r => r.netReturnPct)) : null;
+    return { exclusionKind: kind, samples: rows.length, denominator: n,
+      shareOfCommonPct: n ? 100 * rows.length / n : null,
+      shareOfRejectedPct: rejected.length ? 100 * rows.length / rejected.length : null,
+      rejectedPositive: pos.length, rejectedNegative: neg.length,
+      rejectedFlat: rows.length - pos.length - neg.length, meanNetReturnPct: meanNet,
+      missedGainPerCommonCandidatePct: n ? sum(pos, r => r.netReturnPct) / n : null,
+      avoidedLossPerCommonCandidatePct: n ? sum(neg, r => -r.netReturnPct) / n : null,
+      direction: !rows.length ? 'no-samples' : meanNet > 0 ? 'missed-gain-descriptive'
+        : meanNet < 0 ? 'avoided-loss-descriptive' : 'flat-descriptive',
+      // Descriptive only: a stratum never supports relaxing or tightening a
+      // gate by itself, whatever its sign. Unsupported results stay visible.
+      optimizationClaim: false, autoPromotion: false,
+      belowRankingSampleReference: rows.length < 30, ...extra };
+  };
+  const strata = EXCLUSION_KINDS.map(k => stratum(k, buckets.get(k)));
+  strata.push(stratum('unknown', unknown, { unknownByStatus }));
+  const nonEmpty = strata.filter(x => x.samples > 0);
+  return { status: rejected.length ? 'descriptive-only' : 'no-rejected-samples',
+    denominator: n, rejectedCount: rejected.length,
+    knownKindSamples: rejected.length - unknown.length, unknownSamples: unknown.length,
+    unknownByStatus, passWithExclusionKind: passWithExclusionKind.count,
+    strata, attribution: 'descriptive-counterfactual-not-causal', rejectedExposure: 'cash', canTrade: false,
+    overfittingDisclosure: { strataCompared: nonEmpty.length, vocabularySize: EXCLUSION_KINDS.length,
+      multipleComparisons: nonEmpty.length,
+      smallestStratumSamples: nonEmpty.length ? Math.min(...nonEmpty.map(x => x.samples)) : null,
+      rankingSampleReference: 30,
+      note: '分层为描述性反事实：每层样本/分母如实披露，多层比较未做多重比较校正，小样本层不得读作排除原因的因果效应或优化依据；不支持优化的层（避免损失）与不支持保留门禁的层（错过收益）同样保留。无结构化排除码保持 unknown，不猜自由文本。' } };
+}
 function distribution(values) {
   const xs = values.slice().sort((a, b) => a - b), wins = xs.filter(x => x > 0), losses = xs.filter(x => x < 0);
   const tailCount = xs.length ? Math.max(1, Math.ceil(xs.length * .05)) : 0;
@@ -115,7 +185,9 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
     groups.get(key).rows.push({ symbol: r.symbol, signalDate: r.signalDate, entryDate: r.entryDate, exitDate: r.exitDate,
       outcomeKnownAt: Math.max(...ordered.map(x => x.outcomeKnownAt)), netReturnPct: r.netReturnPct, priceReturnPct: r.priceReturnPct,
       benchmarkReturnPct: ordered.every(x => validPaperReturn(x.benchmarkReturnPct) && Math.abs(x.benchmarkReturnPct - r.benchmarkReturnPct) < 1e-8) ? r.benchmarkReturnPct : null,
-      verdicts: Object.fromEntries(ordered.map(x => [x.system, x.verdict])), evidence: ordered.map(x => x.runId || x.evidenceId || null) });
+      verdicts: Object.fromEntries(ordered.map(x => [x.system, x.verdict])),
+      exclusions: Object.fromEntries(ordered.map(x => [x.system, normalizeExclusion(x)])),
+      evidence: ordered.map(x => x.runId || x.evidenceId || null) });
   }
   for (const group of groups.values()) group.rows.sort((a, b) => a.signalDate.localeCompare(b.signalDate) || a.symbol.localeCompare(b.symbol));
   return { groups: [...groups.values()], exclusions, candidateCount: candidates.size, inputRows: rows.length, asOf, horizon };
@@ -145,6 +217,11 @@ function workspaceStatisticalRows(events, { asOf = Date.now(), ...feeOptions } =
   const result = card.observations.map(o => {
     const event = originals.get(o.runId), d = event?.data, system = d?.systems.find(s => s.id === o.system);
     return { ...o, verdict: system?.verdict ?? 'unknown', version: system?.version, provider: d?.provider, priceBasis: d?.priceBasis,
+      // Structured exclusion identity only, if the frozen system row ever
+      // carries it; current producers emit none, so this stays missing and
+      // the counterfactual strata report unknown rather than guessing text.
+      exclusionKind: system?.exclusionKind, exclusion: system?.exclusion,
+      excludedBy: system?.excludedBy, exclusionReason: system?.exclusionReason,
       regime: d?.regime || 'unknown', signalAt: d?.asOf, recordedAt: event?.recordedAt,
       outcomeKnownAt: Math.max(o.entryOutcomeRecordedAt || 0, o.exitOutcomeRecordedAt || 0), costFingerprint: hash(fee), scopeFingerprint };
   });
@@ -234,6 +311,7 @@ function opportunityReviewFor(group,system){
       missedGainPerCommonCandidatePct:n?sum(missedGain,r=>r.netReturnPct)/n:null,
       avoidedLossPerCommonCandidatePct:n?sum(avoided,r=>-r.netReturnPct)/n:null,unfillableCostPct:null,actualDecisionErrors:null,
       protocol:'fixed-zero-net-outcome-diagnostic; not a preregistered error budget'},
+    exclusionStrata:exclusionStrata(group,system),
     actualSettlementVerified:false,actualPushCoverage:null,independentCostCertified:false,
     note:'同版本、同窗、同成本且原共同成熟纸面标签；拒绝按现金对照，不冒充实际推送/拒单/成交。不可成交与未知样本独立排除，不能估算其代价。'});
 }
@@ -252,7 +330,8 @@ function strategyCompetition(rows, options = {}) {
         rejectedPositive: rejectedOutcome.n - rejectedOutcome.lossCount - rejectedOutcome.flatCount,
         rejectedNegative: rejectedOutcome.lossCount, rejectedFlat: rejectedOutcome.flatCount,
         denominator: group.rows.length, attribution: 'descriptive-counterfactual-not-causal',
-        rejectedExposure: 'cash', canTrade: false };
+        rejectedExposure: 'cash', canTrade: false,
+        exclusionStrataCounts: Object.fromEntries(exclusionStrata(group, system).strata.map(x => [x.exclusionKind, x.samples])) };
       return { system, commonSamples: group.rows.length, passed: selected.length, rejected: rejected.length,
         exposurePct: 100 * selected.length / group.rows.length, commonDateCount: series.length,
         meanNetReturnPct: mean(series.map(x => x.value)), selectedOutcome, rejectedOutcome, outcomeReview,
@@ -856,4 +935,4 @@ async function runEvolutionDiagnostics({ history, ohlcSeries = [], archive = {},
     indicators, volatilityResearch, stage2MovingAverages, stage2AdaptiveAverages, stage2CausalCycles, stage4Indicators, stage4CrossAsset, stage4Validation, benchmarks, robustness, inspectedConfigurations: robustness.inspectedConfigurations || 0 });
 }
 module.exports = { buildEvolutionStatistics, runEvolutionDiagnostics, workspaceStatisticalRows, commonCohorts, strategyCompetition,
-  fusionStudy, deflatedSharpe, probabilityOfBacktestOverfitting, blockBootstrap, tradeExpectation, benchmarkComparison, sensitivityStudy, overfittingStudy, readEvolutionTrialInputs, diagnosticInputsFromEvents, researchSignalDays };
+  fusionStudy, deflatedSharpe, EXCLUSION_KINDS, normalizeExclusion, exclusionStrata, probabilityOfBacktestOverfitting, blockBootstrap, tradeExpectation, benchmarkComparison, sensitivityStudy, overfittingStudy, readEvolutionTrialInputs, diagnosticInputsFromEvents, researchSignalDays };
