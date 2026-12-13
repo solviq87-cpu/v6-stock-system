@@ -184,4 +184,7 @@ function reviewProblemConsumers(rows,forecasts,events,asOf){
  }
  return {mode:MODE,total:out.length,rows:out.slice(0,50),omittedRows:Math.max(0,out.length-50),...S.FLAGS};
 }
-module.exports={registerResearchProblem,readResearchProblems,bindProblem,validateBinding,reviewProblemConsumers,reviewProblemEvidence};
+// 消费侧兼容：四类案例/退化/重复错误检测结果的只读投影（pending-owner-ruling，
+// 不改变本入口 forecast-error 准入语义，采纳待 QS/C 裁定）。
+const {projectDetectionSignals}=require('./research-problem-signal-projection');
+module.exports={registerResearchProblem,readResearchProblems,bindProblem,validateBinding,reviewProblemConsumers,reviewProblemEvidence,projectDetectionSignals};
