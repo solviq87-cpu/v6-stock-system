@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "status": "prepared-awaiting-root-and-independent-review-no-control-executed",
+  "status": "corrected-control-path-prepared-awaiting-new-exact-approval-not-executed",
   "originalCondition": "54.a",
   "originalRequirement": "用成功/失败/漏选/正确拒绝形成假设",
   "originalItems": 80,
   "originalConditions": 452,
   "sourceBaseHead": "7145bbafadb4ecb8d35899acec753697696bb5ad",
-  "runId": "dtl54-negative-intake-once-20261213",
-  "privateOutput": "/workspace/private-dtl/dtl54-negative-intake-once-20261213",
+  "runId": "dtl54-corrected-intake-once-20261213",
+  "privateOutput": "/workspace/private-dtl/dtl54-corrected-intake-once-20261213",
   "maximumGroups": 1,
   "plannedControls": [
     "empty-source-persists-explicit-needs-data",
@@ -105,8 +105,8 @@
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/controls.cjs",
-      "bytes": 10666,
-      "sha256": "191150257013b35485b904403ba37301c310461b4644ec59cce29a481b3ff16e"
+      "bytes": 10674,
+      "sha256": "18ee4950a255424e1a83b54cfde435ce0ed667d651b5f3f074727f87a8d79689"
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/study.py",
@@ -3888,7 +3888,7 @@
     "sourceAuthenticated": false,
     "effectVerified": false
   },
-  "readback": "new once/view/status only; original workspace.storageReview metadata possible; original timeline/K/problems/evolution/HTTP/UI are NOT connected",
+  "readback": "Private once/view/status; original workspaceView.storageReview.records.rows lists metadata and generic diagnostics fallback can contain full payload. exportResearch does not include diagnostics. Timeline/K/problems/official configured root/UI not connected.",
   "hypothesisMeaning": "Fixed two-sided unverified candidate from original frozen pass/fail versus shared paper-outcome classes; never actual decision errors, correctness, causality or formal learning.",
   "fixtures": "All new supplied source records retain explicit synthetic/test markers and must be excluded. New private fixture corruption is preserved. No cleared flags or manufactured positive input.",
   "qualifiedPositiveFourClassCandidatePath": "implemented-not-executed-real-qualified-cohort-still-required",
@@ -3905,8 +3905,29 @@
     "controlsExecuted": 0,
     "kernelGuardRuns": 0,
     "marketComputations": 0,
-    "pythonAstOnly": true
+    "pythonAstOnly": true,
+    "scope": "this corrected-control revision only; prior actual failed attempt listed separately"
   },
   "cacheIdentity": "Original analysis prefix plus original validCalendar/selected-horizon passed 15:10 maturity boundaries, config and implementation; not daily timestamp. Current original statistics do not consume non-analysis annotations.",
-  "preDeriveBudget": "Conservative full-output/member/version-vector bound and original event/byte space checked before original statistical projection; actual bytes and original writer lock rechecked before append. No sample truncation."
+  "preDeriveBudget": "Conservative full-output/member/version-vector bound and original event/byte space checked before original statistical projection; actual bytes and original writer lock rechecked before append. No sample truncation.",
+  "priorFailedAttempts": [
+    {
+      "frozenCommit": "3be034683473eaa44c3f81c9ae5610fe56156d10",
+      "runId": "dtl54-negative-intake-once-20261213",
+      "planSha256": "e8b9991d1a903894a7525ea65dd0c835fcee8448101cad638be6d03a9ace6e2b",
+      "receiptSha256": "3cf362d58c92e7a1a11f17b9521f91025fe97168d324aa0ec0cf336629d2071e",
+      "resultSha256": "71429f1faa8d0ae2786656f4938e4bcbbd7cd20041a234e309bb285517d571cd",
+      "businessExit": 1,
+      "effectiveExit": 1,
+      "wholeSeconds": 1.3953648990136571,
+      "timeout": false,
+      "sourceUnchanged": true,
+      "passedControls": 5,
+      "failedControlIndex": 6,
+      "remainingControlsNotExecuted": 4,
+      "reason": "test field path storageReview.rows was incorrect; original contract storageReview.records.rows",
+      "preservedUnmodified": true
+    }
+  ],
+  "correction": "Only control storageReview.records.rows path; assertions/consumer/launcher/guard unchanged. New fixed run-id/output and exact approval required; no resume framework or old failure rewrite."
 }

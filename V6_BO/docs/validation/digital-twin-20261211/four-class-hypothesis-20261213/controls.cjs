@@ -42,7 +42,7 @@ try{
  });
  control('original-storage-review-retains-metadata-but-timeline-is-not-connected',()=>{
   const n=S.readEvents(output).length,view=W.workspaceView(output,{}, {now:Date.now()});
-  assert.equal(view.timeline.length,0);assert.equal(view.storageReview.rows.filter(e=>e.kind==='diagnostic').length,n);
+  assert.equal(view.timeline.length,0);assert.equal(view.storageReview.records.rows.filter(e=>e.kind==='diagnostic').length,n);
   assert.equal(view.knowledgeIndex.rows.length,0);assert.equal(view.researchProblems.total,0);
   return {diagnosticMetadataInOriginalStorageReview:n,originalTimelineProjection:0,knowledgeIndexed:0,forecastProblems:0,formalConfiguredRootNotConnected:true};
  });
