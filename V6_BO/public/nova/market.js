@@ -942,7 +942,12 @@ export function renderOpportunities(route,ctx) {
    }
    if(ctx.signal.aborted||turn!==loadGeneration)return;
    strategyIssue='';
-   const archive=closedPoolArchiveState(data,declaredTarget),day=archive.day;
+   // Only an explicit server closeSession declares the closed archive day.
+   // The retained snapshotDay fallback is a data date (weekend banner or an
+   // older snapshot); using it as the target would demote a live pool or a
+   // complete empty scan to a historical/date-conflict archive.
+   const archive=!state.closeSession&&poolArchiveDate(data.snapshotDay)?{state:'live',day:poolArchiveDate(data.snapshotDay)}
+    :closedPoolArchiveState(data,state.closeSession?declaredTarget:null),day=archive.day;
    archiveState=archive.state;archiveDay=day;
    const outsideSession=archiveState!=='live'&&archiveState!=='same-session';
    summaryView.replaceChildren(...(outsideSession?[]:['cycle','timing','feedback','sectorView']).filter(key=>data[key]).map(key=>h('details',{class:'fy-details'},h('summary',{},({cycle:'短线周期',timing:'时机反馈',feedback:'历史反馈',sectorView:'板块结构'})[key]),renderEvidence(data[key]))));
