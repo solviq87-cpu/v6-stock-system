@@ -74,9 +74,15 @@ const server=http.createServer((req,res)=>{
      }
      const query=new URL(p,location.origin).searchParams;
      if(query.get('mode')==='model-status')return {ok:true,result:{...flags,configured:false,reason:'隔离模型未配置'}};
-     if(query.get('mode')==='similar')return {ok:true,result:{...flags,runId:hash,symbol:'600000',asOf:now,reason:'原前向条件分组，不是个股预测',similarCases:{status:'pending-integration',reason:'原五维相似样本接口待统一集成'},groups:[{
+     const similarResult={...flags,runId:hash,symbol:'600000',asOf:now,reason:'原前向条件分组，不是个股预测',similarCases:{status:'pending-integration',reason:'原五维相似样本接口待统一集成'},groups:[{
       system:'fourteen',version,regime:'回暖',provider:'tencent',horizon:5,conditionSignature:'d'.repeat(64),matchedRuns:2,matured:2,modeled:2,
-      independentDays:2,distinctSymbols:1,nonOverlappingWindows:1,status:'descriptive-only',averageNetReturnPct:1,positiveFractionPct:50,samples:[]}]}};
+      independentDays:2,distinctSymbols:1,nonOverlappingWindows:1,status:'descriptive-only',averageNetReturnPct:1,positiveFractionPct:50,samples:[]}]};
+     if(query.get('mode')==='similar')return {ok:true,result:similarResult};
+     // Current client contract: one evidence-gaps read, comparable samples
+     // included only on the history question (include=similar).
+     if(query.get('mode')==='evidence-gaps')return {ok:true,result:{...flags,
+      evidenceContext:{protocol:'sealed-research-context-v1',schemaVersion:1,runId:hash,symbol:'600000',asOf:now,decisionAt:run.asOf,sourceFingerprint:version},
+      ...(query.get('include')==='similar'?{comparableSamples:similarResult}:{})}};
      if(query.get('mode')==='discipline'){
       const asOf=Number(query.get('asOf')),next={...nextPlanCheck};
       if(window.disciplineMode==='cross-account')next.accountId='pre';
