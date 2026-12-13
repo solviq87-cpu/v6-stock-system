@@ -72,18 +72,81 @@ function evaluate(rows, system) {
   };
 }
 
-/** Welch standard error + normal-approx interval for a difference of means. */
-function differenceWithUncertainty(aValues, bValues) {
-  // Returns b - a with uncertainty; nulls when either side cannot support it.
-  const ma = mean(aValues), mb = mean(bValues);
-  if (ma === null || mb === null) return { differencePct: null, standardErrorPct: null, ci95Pct: null, conclusive: false };
-  const va = variance(aValues), vb = variance(bValues);
-  if (!finite(va) || !finite(vb)) return { differencePct: mb - ma, standardErrorPct: null, ci95Pct: null, conclusive: false };
-  const se = Math.sqrt(va / aValues.length + vb / bValues.length);
-  const diff = mb - ma;
-  const ci = finite(se) ? [diff - 1.96 * se, diff + 1.96 * se] : null;
-  return { differencePct: diff, standardErrorPct: finite(se) ? se : null, ci95Pct: ci,
-    conclusive: !!ci && (ci[0] > 0 || ci[1] < 0) };
+/** Student-t CDF via regularized incomplete beta (no external dependency). */
+function betacf(a,b,x){const MAX=200,EPS=3e-12,FPMIN=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;
+  if(Math.abs(d)<FPMIN)d=FPMIN; d=1/d; let h=d;
+  for(let m=1;m<=MAX;m++){const m2=2*m;
+    let aa=m*(b-m)*x/((qam+m2)*(a+m2)); d=1+aa*d; if(Math.abs(d)<FPMIN)d=FPMIN;
+    c=1+aa/c; if(Math.abs(c)<FPMIN)c=FPMIN; d=1/d; h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2)); d=1+aa*d; if(Math.abs(d)<FPMIN)d=FPMIN;
+    c=1+aa/c; if(Math.abs(c)<FPMIN)c=FPMIN; d=1/d; const del=d*c; h*=del;
+    if(Math.abs(del-1)<EPS)break;}
+  return h;}
+function betainc(a,b,x){if(x<=0)return 0; if(x>=1)return 1;
+  const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
+  return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.001208650973866179,-0.000005395239384953];
+  let y=x,tmp=x+5.5; tmp-=(x+0.5)*Math.log(tmp); let ser=1.000000000190015;
+  for(const j of c)ser+=j/++y; return -tmp+Math.log(2.5066282746310005*ser/x);}
+const tPValue=(t,df)=>{if(!finite(t)||!finite(df)||df<=0)return null;
+  return Math.min(1,Math.max(0,betainc(df/2,0.5,df/(df+t*t))));};
+function tCritical(df,alpha=0.05){if(!finite(df)||df<=0)return null;
+  let lo=0,hi=100; for(let i=0;i<80;i++){const mid=(lo+hi)/2;
+    if(tPValue(mid,df)>alpha)lo=mid; else hi=mid;} return (lo+hi)/2;}
+/**
+ * Variance of a window-mean series mean with Newey-West HAC correction:
+ * daily signals at horizon h have overlapping holding windows, so window
+ * means are positively autocorrelated and the iid SE understates uncertainty.
+ * Lag = h-1 (overlap length), Bartlett weights. Falls back to iid at h=1.
+ */
+function meanVarianceHAC(xs,lag=0){const n=xs.length; if(n<2)return null;
+  const m=mean(xs), dev=xs.map(x=>x-m), L=Math.max(0,Math.min(Math.floor(lag)||0,n-1));
+  let v=dev.reduce((a,d)=>a+d*d,0)/n;
+  for(let l=1;l<=L;l++){let g=0; for(let i=l;i<n;i++)g+=dev[i]*dev[i-l]; g/=n;
+    v+=2*(1-l/(L+1))*g;}
+  return Math.max(v,0)/n;}
+/** Welch difference of window-mean series: t critical (not 1.96), HAC SE. */
+function differenceWithUncertainty(aValues,bValues,lag=0){
+  const ma=mean(aValues),mb=mean(bValues);
+  const empty={differencePct:null,standardErrorPct:null,ci95Pct:null,conclusive:false,
+    pValue:null,degreesOfFreedom:null,criticalValue:null,uncertaintyBasis:null};
+  if(ma===null||mb===null)return empty;
+  const diff=mb-ma, va=meanVarianceHAC(aValues,lag), vb=meanVarianceHAC(bValues,lag);
+  if(!finite(va)||!finite(vb))return {...empty,differencePct:diff};
+  const se=Math.sqrt(va+vb);
+  // Welch-Satterthwaite df on the (HAC) variance-of-mean components.
+  const df=(va+vb)**2/((va**2)/(aValues.length-1)+(vb**2)/(bValues.length-1));
+  const crit=se>0?tCritical(df):null;
+  const ci=crit!==null?[diff-crit*se,diff+crit*se]:null;
+  return {differencePct:diff,standardErrorPct:se,ci95Pct:ci,
+    conclusive:!!ci&&(ci[0]>0||ci[1]<0),
+    pValue:se>0?tPValue(diff/se,df):(diff!==0?0:1),
+    degreesOfFreedom:finite(df)?df:null,criticalValue:crit,
+    uncertaintyBasis:lag>0?'welch-t-newey-west-hac-overlapping-windows':'welch-t'};
+}
+function meanWithUncertainty(values,lag=0){const m=mean(values);
+  const v=meanVarianceHAC(values,lag);
+  if(m===null||!finite(v))return {mean:m,standardErrorPct:null,ci95Pct:null,pValue:null,
+    degreesOfFreedom:null,criticalValue:null,conclusive:false};
+  const se=Math.sqrt(v),df=values.length-1,crit=se>0?tCritical(df):null;
+  const ci=crit!==null?[m-crit*se,m+crit*se]:null;
+  return {mean:m,standardErrorPct:se,ci95Pct:ci,pValue:se>0?tPValue(m/se,df):(m!==0?0:1),
+    degreesOfFreedom:df,criticalValue:crit,conclusive:!!ci&&(ci[0]>0||ci[1]<0)};}
+/**
+ * Holm step-down adjustment across a family of tests. Entries: {pValue,
+ * apply(adjustedP, conclusive)}. Unadjusted conclusive claims across
+ * systems x strata x horizons inflate family-wise false positives, so a
+ * claim only stands when its Holm-adjusted p < 0.05.
+ */
+function holmAdjust(entries){
+  const usable=entries.filter(e=>finite(e.pValue));
+  const ordered=usable.slice().sort((a,b)=>a.pValue-b.pValue);
+  let running=0;
+  ordered.forEach((e,i)=>{running=Math.max(running,Math.min(1,(ordered.length-i)*e.pValue));
+    e.adjustedPValue=running;});
+  for(const e of entries)e.apply(finite(e.adjustedPValue)?e.adjustedPValue:null,
+    finite(e.adjustedPValue)&&e.adjustedPValue<0.05,usable.length);
+  return usable.length;
 }
 const windowValues = (rows, system) => {
   const windows = new Map();
@@ -98,7 +161,9 @@ const windowValues = (rows, system) => {
 function stratum(rows, system, minStratum) {
   const ev = evaluate(rows, system);
   const enough = ev.n >= minStratum;
-  return { ...ev, status: enough ? 'descriptive-only' : 'unknown',
+  return { ...ev, effectiveWindows: ev.windows,
+    uncertaintyStatus: ev.windows >= 2 ? 'estimable' : 'unknown-single-window',
+    status: enough ? 'descriptive-only' : 'unknown',
     reason: enough ? null : `样本不足（${ev.n} < ${minStratum}），不作分层结论`,
     meanNetReturnPct: enough ? ev.meanNetReturnPct : null };
 }
@@ -258,7 +323,7 @@ function stratifiedEvaluation(rows, { asOf = Date.now(), horizon = 5, minStratum
   if (!Number.isSafeInteger(minStratum) || minStratum < 2 || minStratum > 10000) throw Error('分层最小样本无效');
   const common = commonCohorts(rows, { asOf, horizon });
   const enrichment = enrichmentIndex(Array.isArray(rows) ? rows : []);
-  const conclusions = [];
+  const conclusions = [], family = [];
   const groups = common.groups.map(group => {
     const enriched = group.rows.map(r => {
       const e = enrichment.get(JSON.stringify([r.symbol, r.signalDate, group.provider, group.scopeFingerprint, horizon]));
@@ -281,13 +346,19 @@ function stratifiedEvaluation(rows, { asOf = Date.now(), horizon = 5, minStratum
       const priorS = stratum(prior, system, minStratum), recentS = stratum(recent, system, minStratum);
       const timeKnown = priorS.status === 'descriptive-only' && recentS.status === 'descriptive-only';
       const timeDiff = timeKnown
-        ? differenceWithUncertainty(windowValues(prior, system), windowValues(recent, system))
-        : { differencePct: null, standardErrorPct: null, ci95Pct: null, conclusive: false };
+        ? differenceWithUncertainty(windowValues(prior, system), windowValues(recent, system), horizon - 1)
+        : { differencePct: null, standardErrorPct: null, ci95Pct: null, conclusive: false, pValue: null };
       const timeWindow = { splitDate, prior: priorS, recent: recentS, ...timeDiff,
         status: !timeKnown ? 'unknown' : timeDiff.conclusive
           ? (timeDiff.differencePct < 0 ? 'degraded' : 'improved') : 'inconclusive',
         reason: !timeKnown ? '近期或前期样本不足，退化未知'
           : timeDiff.conclusive ? null : '差异区间包含零，不支持退化或改善结论（保留不支持优化的结果）' };
+      if (timeKnown && finite(timeDiff.pValue)) family.push({ pValue: timeDiff.pValue,
+        apply: (adj, ok, m) => { timeWindow.adjustedPValue = adj; timeWindow.familySize = m;
+          timeWindow.multipleComparisonBasis = 'holm-across-systems-groups-time-and-benchmark-tests';
+          if (timeWindow.conclusive && !ok) { timeWindow.conclusive = false;
+            timeWindow.status = 'inconclusive';
+            timeWindow.reason = '未校正区间不含零，但 Holm 多重比较校正后不支持退化或改善结论（保留不支持优化的结果）'; } } });
       // 2) Score bands (per-system frozen score; missing/conflicting = unknown).
       const scoreOf = r => finite(r.scores[system]) ? r.scores[system] : null;
       const scoreBands = SCORE_BANDS.map(band => ({
@@ -299,6 +370,8 @@ function stratifiedEvaluation(rows, { asOf = Date.now(), horizon = 5, minStratum
       const score = { bands: scoreBands, unknownScoreCount: scoreUnknown,
         status: bandMeans.length >= 2 ? 'descriptive-only' : 'unknown',
         monotonicIncreasing: bandMeans.length >= 2 ? bandMeans.every((v, i) => i === 0 || v >= bandMeans[i - 1]) : null,
+        monotonicityBasis: 'descriptive-observed-bands-only; no uncertainty claim, missing bands not interpolated',
+        observedBandCount: bandMeans.length,
         reason: bandMeans.length >= 2 ? null : '有足够样本的分数段少于两个，分数分层未知（缺失分数不填补）' };
       // 3) Weather strata; unknown weather is its own explicit bucket.
       const weatherStrata = [...WEATHERS, 'unknown'].map(w => ({
@@ -313,18 +386,32 @@ function stratifiedEvaluation(rows, { asOf = Date.now(), horizon = 5, minStratum
       //    uncertainty. Missing benchmark is unknown, never zero.
       const selected = enriched.filter(r => r.verdicts[system] === 'pass');
       const matched = selected.filter(r => finite(r.benchmarkReturnPct));
-      const excessValues = matched.map(r => r.netReturnPct - r.benchmarkReturnPct);
-      const benchKnown = matched.length >= minStratum;
-      const excessMean = benchKnown ? mean(excessValues) : null;
-      const excessVar = benchKnown ? variance(excessValues) : null;
-      const excessSe = finite(excessVar) ? Math.sqrt(excessVar / excessValues.length) : null;
-      const benchmark = { selected: selected.length, matched: matched.length,
-        coverage: selected.length ? matched.length / selected.length : null,
-        excessMeanPct: excessMean, standardErrorPct: excessSe,
-        ci95Pct: finite(excessSe) && excessMean !== null ? [excessMean - 1.96 * excessSe, excessMean + 1.96 * excessSe] : null,
+      // Same estimator as everywhere: per-window mean excess, equal-window
+      // mean, HAC SE over overlapping windows. Per-row excess would weight
+      // crowded windows more and understate SE via within-window correlation.
+      const excessWindows = new Map();
+      for (const r of matched) { const k = r.entryDate + '/' + r.exitDate;
+        if (!excessWindows.has(k)) excessWindows.set(k, []);
+        excessWindows.get(k).push(r.netReturnPct - r.benchmarkReturnPct); }
+      const excessValues = [...excessWindows.values()].map(mean);
+      const coverage = selected.length ? matched.length / selected.length : null;
+      const benchKnown = matched.length >= minStratum && excessValues.length >= 2;
+      const unc = benchKnown ? meanWithUncertainty(excessValues, horizon - 1)
+        : { mean: null, standardErrorPct: null, ci95Pct: null, pValue: null, conclusive: false };
+      const benchmark = { selected: selected.length, matched: matched.length, coverage,
+        matchedWindows: excessValues.length, effectiveWindows: excessValues.length,
+        excessMeanPct: unc.mean, standardErrorPct: unc.standardErrorPct, ci95Pct: unc.ci95Pct,
+        pValue: unc.pValue, conclusive: !!unc.conclusive && coverage === 1,
+        estimator: 'equal-window-mean-of-window-mean-excess; rejected holds cash, benchmark on matched selected only',
         status: benchKnown ? 'descriptive-only' : 'unknown',
-        reason: benchKnown ? null : (selected.length && !matched.length
-          ? '无同窗 benchmark，超额未知' : 'benchmark 匹配样本不足，超额未知') };
+        reason: !benchKnown ? (selected.length && !matched.length
+            ? '无同窗 benchmark，超额未知' : 'benchmark 匹配样本或独立窗口不足，超额未知')
+          : coverage < 1 ? 'benchmark 部分覆盖：超额仅描述已匹配子集，缺失非随机时存在选择偏差，不作确定性结论' : null };
+      if (benchKnown && finite(unc.pValue)) family.push({ pValue: unc.pValue,
+        apply: (adj, ok, m) => { benchmark.adjustedPValue = adj; benchmark.familySize = m;
+          benchmark.multipleComparisonBasis = 'holm-across-systems-groups-time-and-benchmark-tests';
+          if (benchmark.conclusive && !ok) { benchmark.conclusive = false;
+            benchmark.reason = '未校正区间不含零，但 Holm 多重比较校正后不支持超额确定性结论'; } } });
       const overall = evaluate(enriched, system);
       const conclusion = {
         id: conclusionId([group.id, system, horizon, inputFingerprint]),
@@ -343,17 +430,22 @@ function stratifiedEvaluation(rows, { asOf = Date.now(), horizon = 5, minStratum
         inputKnownAt: enriched.length ? Math.max(...enriched.map(r => r.outcomeKnownAt || 0)) : null,
         promotionEligible: false,
       };
+      conclusion.resultFingerprint = resultFingerprintOf(conclusion);
       conclusions.push(conclusion);
       return { system, overall, timeWindow, score, weather, benchmark, conclusionId: conclusion.id };
     });
     return { id: group.id, regime: group.regime, versions: group.versions, horizon,
       commonSamples: enriched.length, inputFingerprint, regimeEvidence, environmentCoverage, systems };
   });
+  const familySize = holmAdjust(family);
+  for (const c of conclusions) { const g = groups.find(x => x.id === c.groupId);
+    const sysEntry = g?.systems.find(x => x.system === c.system);
+    if (sysEntry) c.timeWindowStatus = sysEntry.timeWindow.status; }
   const consistency = crossHorizonConsistency(conclusions);
   const verified = annotateConsistency(applyVerifications(conclusions, verifications, asOf), consistency);
   return report({ status: groups.length ? 'research-only' : 'not-evaluated', asOf, horizon, minStratum,
     groups, conclusions: verified, crossHorizonConsistency: consistency, exclusions: common.exclusions,
-    ranking: rankConclusions(verified),
+    ranking: rankConclusions(verified, { verifications, asOf }), familySize,
     reason: groups.length ? null : '四策略缺少同版本、时点、成本、环境及已成熟可核验的共同样本',
     limitations: ['同一评价函数四维分层均为描述性研究投影，不改正式策略/权重/阈值',
       '样本不足、无 benchmark、分数或环境未知时保持 unknown，不造结论；不支持优化的结果原样保留',
@@ -397,7 +489,8 @@ function multiHorizonRegimeEvaluation(rows, { asOf = Date.now(), horizons = HORI
   for (const cell of matrix) cell.crossHorizon = cellQualification.get(cell.conclusionId) || null;
   return report({ kind: 'dtl-multi-horizon-regime', status: matrix.length ? 'research-only' : 'not-evaluated',
     asOf, horizons: orderedHorizons, minStratum, matrix, byHorizon, conclusions,
-    crossHorizonConsistency: consistency, ranking: rankConclusions(conclusions),
+    crossHorizonConsistency: consistency, ranking: rankConclusions(conclusions, { verifications, asOf }),
+    multipleComparisonScope: 'holm-within-each-horizon-family; cross-horizon claims remain scope-limited, not pooled',
     reason: matrix.length ? null : '各期限均无同版本、时点、成本、环境及已成熟可核验的共同样本',
     limitations: ['多期限×regime 矩阵为描述性研究投影；单一环境结论不得冒充长期优势，未覆盖环境/期限适用性未知',
       '跨期限方向矛盾只限定结论范围，不改正式策略/权重/阈值，不删除任一期限结论',
@@ -416,6 +509,14 @@ function multiHorizonRegimeEvaluation(rows, { asOf = Date.now(), horizons = HORI
  * duplicate receipts for one conclusion fail closed; identical duplicates
  * are idempotent. Anything else leaves the conclusion unverified.
  */
+/** Fingerprint of the RESULT a receipt claims to have verified. Binding only
+ * inputs lets a tampered mean ride on a genuine receipt; binding the result
+ * makes any post-verification edit detectable at consumption. */
+function resultFingerprintOf(c) {
+  return hash(['dtl-conclusion-result-v1', c.id ?? null, c.inputFingerprint ?? null,
+    c.system ?? null, c.horizon ?? null, c.meanNetReturnPct ?? null,
+    c.commonSamples ?? null, c.signalDateRange ?? null]);
+}
 const validLabel = x => typeof x === 'string' && x.trim() === x && x.length > 0 && x.length <= 256 &&
   !/[\x00-\x1f\x7f]/.test(x);
 function receiptIndex(verifications, asOf) {
@@ -423,12 +524,13 @@ function receiptIndex(verifications, asOf) {
   for (const v of Array.isArray(verifications) ? verifications : []) {
     if (!v || !validLabel(v.conclusionId) || !fingerprint(v.inputFingerprint) ||
         (v.horizon !== undefined && !HORIZONS.includes(v.horizon)) ||
+        (v.resultFingerprint !== undefined && !fingerprint(v.resultFingerprint)) ||
         !validLabel(v.verifier) || !validLabel(v.method) ||
         !Number.isSafeInteger(v.verifiedAt) || v.verifiedAt <= 0 ||
         !Number.isSafeInteger(asOf) || v.verifiedAt > asOf) continue;
     const prior = receipts.get(v.conclusionId);
     const identity = r => JSON.stringify([r.conclusionId, r.inputFingerprint, r.horizon ?? null,
-      r.producer ?? null, r.verifier, r.method, r.verifiedAt]);
+      r.producer ?? null, r.verifier, r.method, r.verifiedAt, r.resultFingerprint ?? null]);
     if (prior && identity(prior) !== identity(v)) conflicting.add(v.conclusionId);
     else receipts.set(v.conclusionId, v);
   }
@@ -444,6 +546,10 @@ function receiptVerifies(receipt, conclusion, { requireHorizon = false } = {}) {
       : receipt.horizon === undefined || receipt.horizon === conclusion.horizon) &&
     receipt.verifier !== producer && receipt.verifier !== PRODUCER &&
     (receipt.producer === undefined || receipt.producer === producer) &&
+    (receipt.resultFingerprint === undefined ||
+      receipt.resultFingerprint === resultFingerprintOf(conclusion)) &&
+    (conclusion.resultFingerprint === undefined ||
+      conclusion.resultFingerprint === resultFingerprintOf(conclusion)) &&
     (!Number.isSafeInteger(conclusion.inputKnownAt) || receipt.verifiedAt >= conclusion.inputKnownAt);
 }
 function applyVerifications(conclusions, verifications = [], asOf = Date.now()) {
@@ -453,7 +559,8 @@ function applyVerifications(conclusions, verifications = [], asOf = Date.now()) 
     const ok = receiptVerifies(v, c);
     return { ...c, verificationStatus: ok ? 'independently-verified' : 'unverified',
       verification: ok ? { conclusionId: c.id, inputFingerprint: c.inputFingerprint, horizon: c.horizon ?? null,
-        producer: c.producer || PRODUCER, verifier: v.verifier, method: v.method, verifiedAt: v.verifiedAt } : null,
+        producer: c.producer || PRODUCER, verifier: v.verifier, method: v.method, verifiedAt: v.verifiedAt,
+        resultFingerprint: resultFingerprintOf(c) } : null,
       promotionEligible: false };
   });
 }
@@ -463,12 +570,37 @@ function applyVerifications(conclusions, verifications = [], asOf = Date.now()) 
  * conclusions with a finite metric are ranked. Everything else is listed as
  * excluded with its reason and rank null. Ranking never promotes.
  */
-function rankConclusions(conclusions = []) {
-  const eligible = [], excluded = [];
+function embeddedVerificationOk(c) {
+  const v = c.verification;
+  return !!v && c.verificationStatus === 'independently-verified' &&
+    v.conclusionId === c.id && v.inputFingerprint === c.inputFingerprint &&
+    (v.horizon === undefined || v.horizon === null || v.horizon === c.horizon) &&
+    validLabel(v.verifier) && validLabel(v.method) &&
+    v.verifier !== (c.producer || PRODUCER) && v.verifier !== PRODUCER &&
+    Number.isSafeInteger(v.verifiedAt) && v.verifiedAt > 0 &&
+    (!Number.isSafeInteger(c.inputKnownAt) || v.verifiedAt >= c.inputKnownAt) &&
+    v.resultFingerprint === resultFingerprintOf(c) &&
+    (c.resultFingerprint === undefined || c.resultFingerprint === resultFingerprintOf(c));
+}
+function rankConclusions(conclusions = [], { verifications = null, asOf = Date.now() } = {}) {
+  // Fail-closed against self-report: a bare verificationStatus string never
+  // ranks. Either receipts are re-checked here, or the embedded verification
+  // must bind id+fingerprint+horizon+result fingerprint consistently.
+  const receipts = Array.isArray(verifications) ? receiptIndex(verifications, asOf) : null;
+  const seen = new Map(), conflicting = new Set();
   for (const c of Array.isArray(conclusions) ? conclusions : []) {
-    const reason = c.status !== 'active' ? `结论已${c.status === 'withdrawn' ? '撤回' : '隔离'}`
+    if (!c || typeof c.id !== 'string') continue;
+    const prior = seen.get(c.id);
+    if (prior && JSON.stringify(prior) !== JSON.stringify(c)) conflicting.add(c.id);
+    else seen.set(c.id, c);
+  }
+  const eligible = [], excluded = [];
+  for (const c of seen.values()) {
+    const verified = receipts ? receiptVerifies(receipts.get(c.id), c) : embeddedVerificationOk(c);
+    const reason = conflicting.has(c.id) ? '同 id 结论内容冲突，不进入排名（fail-closed）'
+      : c.status !== 'active' ? `结论已${c.status === 'withdrawn' ? '撤回' : '隔离'}`
       : c.regimeEvidenceStatus === 'identity-conflict' ? 'regime 证据身份冲突，不进入排名（fail-closed）'
-      : c.verificationStatus !== 'independently-verified' ? '未独立验证，不进入排名'
+      : !verified ? '未独立验证（自报状态不算数，须可复核回执绑定结论与结果指纹），不进入排名'
       : !finite(c.meanNetReturnPct) ? '指标未知，不进入排名' : null;
     if (reason) excluded.push({ conclusionId: c.id, system: c.system ?? null, rank: null, reason });
     else eligible.push(c);
@@ -483,7 +615,7 @@ function rankConclusions(conclusions = []) {
     crossHorizonQualification: c.crossHorizon?.qualification ?? '无可比跨期限结论：结论仅限本期限',
     meanNetReturnPct: c.meanNetReturnPct,
     rank: 1 + ordered.filter(x => x.meanNetReturnPct > c.meanNetReturnPct).length,
-    verificationStatus: c.verificationStatus, promotionEligible: false }));
+    verificationStatus: 'independently-verified', promotionEligible: false }));
   return { status: ranked.length ? 'descriptive-only' : 'not-evaluated',
     criterion: 'verified-common-window-mean-net-return', ranked, excluded, autoPromotion: false,
     qualification: ranked.some(r => r.crossHorizonStatus === 'cross-horizon-contradictory')
@@ -527,7 +659,11 @@ function gateCompetitionRanking(competition, verifications = [], asOf = Date.now
         c.system === s.system && c.horizon === group.horizon);
       const conclusion = candidates.length === 1 ? candidates[0] : null;
       const receipt = conclusion ? receipts.get(conclusion.id) : null;
-      const verified = receiptVerifies(receipt, conclusion, { requireHorizon: true });
+      const meanMatches = !!conclusion && finite(s.meanNetReturnPct) &&
+        finite(conclusion.meanNetReturnPct) &&
+        Math.abs(s.meanNetReturnPct - conclusion.meanNetReturnPct) <= 1e-9;
+      const verified = receiptVerifies(receipt, conclusion, { requireHorizon: true }) &&
+        conclusion.regimeEvidenceStatus !== 'identity-conflict' && meanMatches;
       const hasRank = s.rank !== null && s.rank !== undefined;
       const restored = verified && hasRank;
       const cross = (Array.isArray(consistency) ? consistency : []).find(e => e.system === s.system &&
@@ -555,6 +691,8 @@ function gateCompetitionRanking(competition, verifications = [], asOf = Date.now
           : !hasRank ? '样本或环境不足，原排名本就未知'
           : candidates.length > 1 ? '同组/体系/期限存在多个结论记录，绑定不唯一，排名 withheld（fail-closed）'
           : !conclusion ? '无对应结论记录可绑定回执（conclusionId+inputFingerprint+horizon），排名 withheld（fail-closed），描述性指标保留'
+          : conclusion.regimeEvidenceStatus === 'identity-conflict' ? 'regime 证据身份冲突，排名 withheld（fail-closed）'
+          : !meanMatches ? '结论指标与原 competition 指标不一致（结果被改动或已过期），排名 withheld（fail-closed）'
           : '无可信独立验证回执（须绑定 conclusionId+inputFingerprint+horizon、verifier≠producer、verifiedAt 合理），排名 withheld（fail-closed），描述性指标保留',
         promotionEligible: false };
     }),
@@ -576,6 +714,14 @@ function planCorrectionRerun(conclusions = [], correction = {}) {
   if (typeof correctionId !== 'string' || !correctionId.trim()) throw Error('修正身份无效');
   if (!['data', 'calculation', 'label'].includes(kind)) throw Error('修正类型无效');
   if (!Array.isArray(conclusions) || conclusions.length > 100000) throw Error('结论集合无效');
+  if (!Array.isArray(affectedInputIds) || affectedInputIds.some(x => typeof x !== 'string' || !x) ||
+      !Array.isArray(affectedInputFingerprints) || affectedInputFingerprints.some(x => !fingerprint(x)))
+    throw Error('修正受影响输入身份无效');
+  if (newInputFingerprint !== null && !fingerprint(newInputFingerprint)) throw Error('修正后输入指纹无效');
+  if (correctedAt !== null && (!Number.isSafeInteger(correctedAt) || correctedAt <= 0)) throw Error('修正时间无效');
+  const ids = conclusions.map(c => c?.id);
+  if (ids.some(id => typeof id !== 'string' || !id) || new Set(ids).size !== ids.length)
+    throw Error('结论集合存在缺失或重复 id，枚举不可信（fail-closed）');
   const badIds = new Set(affectedInputIds), badPrints = new Set(affectedInputFingerprints);
   const byId = new Map(conclusions.map(c => [c.id, c]));
   const affected = new Set();
@@ -585,16 +731,25 @@ function planCorrectionRerun(conclusions = [], correction = {}) {
     for (const c of conclusions) {
       if (affected.has(c.id) || c.status === 'withdrawn') continue;
       const direct = (c.inputIds || []).some(id => badIds.has(id)) || badPrints.has(c.inputFingerprint);
-      const transitive = (c.dependsOn || []).some(id => affected.has(id));
+      // A replacement superseding an affected conclusion inherits its taint
+      // even without an explicit dependsOn edge.
+      const transitive = (c.dependsOn || []).some(id => affected.has(id)) ||
+        (c.supersedes && affected.has(c.supersedes));
       if (direct || transitive) { affected.add(c.id); grew = true; }
     }
   }
   // Topological order: dependencies before dependents (bounded, cycle-safe).
-  const ordered = [], seen = new Set();
+  const alreadyWithdrawnAffected = conclusions.filter(c => c.status === 'withdrawn' &&
+    ((c.inputIds || []).some(id => badIds.has(id)) || badPrints.has(c.inputFingerprint)))
+    .map(c => c.id);
+  const ordered = [], seen = new Set(), cycleIds = new Set();
   const visit = (id, stack) => {
-    if (seen.has(id) || stack.has(id)) return;
+    if (stack.has(id)) { for (const x of stack) cycleIds.add(x); return; }
+    if (seen.has(id)) return;
     stack.add(id);
-    for (const dep of byId.get(id)?.dependsOn || []) if (affected.has(dep)) visit(dep, stack);
+    const deps = [...(byId.get(id)?.dependsOn || []),
+      ...(byId.get(id)?.supersedes ? [byId.get(id).supersedes] : [])];
+    for (const dep of deps) if (affected.has(dep)) visit(dep, stack);
     stack.delete(id); seen.add(id); ordered.push(byId.get(id));
   };
   for (const id of affected) visit(id, new Set());
@@ -604,11 +759,18 @@ function planCorrectionRerun(conclusions = [], correction = {}) {
     signalDateRange: c.signalDateRange ?? null,
     action: 'isolate-withdraw-and-rerun',
     idempotencyKey: hash(['dtl-correction-rerun-v1', correctionId, c.id, newInputFingerprint]),
+    dependsOn: [...(c.dependsOn || []), ...(c.supersedes ? [c.supersedes] : [])].filter(id => affected.has(id)),
     supersededInputFingerprint: c.inputFingerprint ?? null,
     newInputFingerprint,
   }));
-  return report({ status: steps.length ? 'rerun-planned' : 'no-affected-conclusions',
-    correctionId, kind, correctedAt, reason,
+  return report({ status: cycleIds.size ? 'rerun-planned-with-dependency-cycle'
+      : steps.length ? 'rerun-planned' : 'no-affected-conclusions',
+    dependencyCycleConclusionIds: [...cycleIds].sort(),
+    alreadyWithdrawnAffectedIds: alreadyWithdrawnAffected,
+    enumerationBasis: 'direct inputIds/inputFingerprint + transitive dependsOn/supersedes closure',
+    reason: !affectedInputIds.length && !affectedInputFingerprints.length
+      ? '修正未指明受影响输入，未枚举任何结论（不猜测影响范围）' : reason,
+    correctionId, kind, correctedAt,
     affectedConclusionIds: ordered.map(c => c.id),
     unaffectedCount: conclusions.length - affected.size,
     steps,
@@ -673,25 +835,52 @@ function consumeRecoveredConclusions(conclusions = []) {
 function applyCorrectionRerun(state, plan, recompute) {
   if (!state || !Array.isArray(state.conclusions) || !Array.isArray(state.appliedKeys)) throw Error('补跑状态无效');
   if (typeof recompute !== 'function') throw Error('补跑重算函数无效');
-  const applied = new Set(state.appliedKeys);
   const conclusions = state.conclusions.map(c => ({ ...c }));
   const byId = new Map(conclusions.map(c => [c.id, c]));
-  const executed = [], skipped = [], pending = [];
+  // An applied key is only trusted when its replacement actually exists in
+  // state; a self-reported key with no superseding conclusion re-executes
+  // instead of falsely skipping (lost-state / forged-key protection).
+  const applied = new Set(state.appliedKeys.filter(k =>
+    conclusions.some(c => c.rerunIdempotencyKey === k && c.status === 'active')));
+  const executed = [], skipped = [], pending = [], invalidReplacements = [];
+  const pendingSet = new Set(), doneSet = new Set(), seenSteps = new Set();
   for (const step of plan?.steps || []) {
-    if (applied.has(step.idempotencyKey)) { skipped.push(step.conclusionId); continue; }
+    if (seenSteps.has(step.conclusionId)) { pending.push(step.conclusionId); pendingSet.add(step.conclusionId); continue; }
+    seenSteps.add(step.conclusionId);
+    if (applied.has(step.idempotencyKey)) { skipped.push(step.conclusionId); doneSet.add(step.conclusionId); continue; }
     const original = byId.get(step.conclusionId);
-    if (!original) { pending.push(step.conclusionId); continue; }
+    if (!original) { pending.push(step.conclusionId); pendingSet.add(step.conclusionId); continue; }
+    // Dependency not yet recovered: defer instead of recomputing on stale inputs.
+    if ((step.dependsOn || []).some(d => pendingSet.has(d))) {
+      original.status = 'withdrawn'; original.withdrawnByCorrection = plan.correctionId;
+      original.verificationStatus = 'unverified'; original.promotionEligible = false;
+      pending.push(step.conclusionId); pendingSet.add(step.conclusionId); continue;
+    }
     original.status = 'withdrawn';
     original.withdrawnByCorrection = plan.correctionId;
     original.verificationStatus = 'unverified';
     original.promotionEligible = false;
     const replacement = recompute({ ...original }, step);
-    if (!replacement) { pending.push(step.conclusionId); continue; }
-    const next = { ...replacement, id: byId.has(replacement.id) ? replacement.id + '-' + step.idempotencyKey.slice(0, 12) : replacement.id, status: 'active', verificationStatus: 'unverified',
-      promotionEligible: false, supersedes: original.id,
+    if (!replacement) { pending.push(step.conclusionId); pendingSet.add(step.conclusionId); continue; }
+    const invalid = typeof replacement.id !== 'string' || !replacement.id ||
+      byId.has(replacement.id) ||
+      !fingerprint(replacement.inputFingerprint) ||
+      (step.newInputFingerprint && replacement.inputFingerprint !== step.newInputFingerprint) ||
+      replacement.inputFingerprint === step.supersededInputFingerprint ||
+      (replacement.system ?? null) !== (original.system ?? null) ||
+      (replacement.horizon ?? null) !== (original.horizon ?? null) ||
+      (replacement.meanNetReturnPct !== null && replacement.meanNetReturnPct !== undefined &&
+        !finite(replacement.meanNetReturnPct));
+    if (invalid) { invalidReplacements.push({ conclusionId: step.conclusionId,
+        reason: '补跑结果身份/指纹/体系/期限与计划不一致或仍用旧输入指纹，拒绝消费，保持撤回待重跑' });
+      pending.push(step.conclusionId); pendingSet.add(step.conclusionId); continue; }
+    const next = { ...replacement, status: 'active', verificationStatus: 'unverified',
+      verification: null, promotionEligible: false, supersedes: original.id,
+      producer: replacement.producer || original.producer || PRODUCER,
       rerunIdempotencyKey: step.idempotencyKey };
+    next.resultFingerprint = resultFingerprintOf(next);
     conclusions.push(next); byId.set(next.id, next);
-    applied.add(step.idempotencyKey); executed.push(step.conclusionId);
+    applied.add(step.idempotencyKey); executed.push(step.conclusionId); doneSet.add(step.conclusionId);
   }
   const consumption = consumeRecoveredConclusions(conclusions);
   const pendingDetails = pending.map(id => {
@@ -703,14 +892,46 @@ function applyCorrectionRerun(state, plan, recompute) {
       signalDateRange: step?.signalDateRange ?? original?.signalDateRange ?? null,
       status: 'pending', reason: '修正输入未就绪：保持撤回+pending，等待原积累/补跑，不消费为已恢复' };
   });
+  // Recovered conclusions enter ranking ONLY after independent verification;
+  // the queue states exactly what a receipt must bind.
+  const verificationQueue = conclusions
+    .filter(c => c.status === 'active' && c.rerunIdempotencyKey &&
+      c.verificationStatus !== 'independently-verified')
+    .map(c => ({ conclusionId: c.id, inputFingerprint: c.inputFingerprint,
+      horizon: c.horizon ?? null, resultFingerprint: c.resultFingerprint ?? resultFingerprintOf(c),
+      producer: c.producer || PRODUCER, supersedes: c.supersedes ?? null,
+      requiredReceipt: 'conclusionId+inputFingerprint+horizon+resultFingerprint, verifier!=producer, verifiedAt>=inputKnownAt' }));
   return { state: { conclusions, appliedKeys: [...applied] },
-    executed, skippedIdempotent: skipped, pending, pendingDetails, consumption,
+    executed, skippedIdempotent: skipped, pending, pendingDetails, invalidReplacements,
+    verificationQueue, consumption,
     ranking: rankConclusions(annotateConsistency(conclusions,
       crossHorizonConsistency(conclusions))) };
+}
+
+/**
+ * Close the loop: verify recovered conclusions with independent receipts,
+ * then re-consume in deterministic order and re-rank. Receipts are re-checked
+ * (never the stored status string); unverified replacements stay out of
+ * ranking and remain in the verification queue.
+ */
+function verifyRecoveredConclusions(state, verifications = [], asOf = Date.now()) {
+  if (!state || !Array.isArray(state.conclusions)) throw Error('补跑状态无效');
+  const conclusions = applyVerifications(state.conclusions, verifications, asOf);
+  const annotated = annotateConsistency(conclusions, crossHorizonConsistency(conclusions));
+  return { state: { ...state, conclusions },
+    consumption: consumeRecoveredConclusions(conclusions),
+    ranking: rankConclusions(annotated, { verifications, asOf }),
+    verificationQueue: conclusions
+      .filter(c => c.status === 'active' && c.rerunIdempotencyKey &&
+        c.verificationStatus !== 'independently-verified')
+      .map(c => ({ conclusionId: c.id, inputFingerprint: c.inputFingerprint,
+        horizon: c.horizon ?? null, resultFingerprint: c.resultFingerprint ?? resultFingerprintOf(c),
+        producer: c.producer || PRODUCER, supersedes: c.supersedes ?? null })) };
 }
 
 module.exports = { stratifiedEvaluation, multiHorizonRegimeEvaluation,
   crossHorizonConsistency, consumeRecoveredConclusions,
   applyVerifications, rankConclusions,
-  gateCompetitionRanking, planCorrectionRerun, applyCorrectionRerun,
+  gateCompetitionRanking, planCorrectionRerun, applyCorrectionRerun, verifyRecoveredConclusions,
+  resultFingerprintOf,
   evaluate, SCORE_BANDS, WEATHERS, HORIZONS };

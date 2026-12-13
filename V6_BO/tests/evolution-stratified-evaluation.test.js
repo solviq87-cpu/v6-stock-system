@@ -323,3 +323,118 @@ test('recovered conclusions are consumed in time/horizon/regime order, pending s
     { ...first.state.conclusions.find(c => c.status === 'active'), meanNetReturnPct: 999 }]);
   assert.equal(conflict.excluded.length, 1);
 });
+
+test('uncertainty uses Welch-t/HAC and Holm adjustment, not 1.96 iid', () => {
+  const r = M.stratifiedEvaluation(rows(), { asOf: at(80) });
+  const t = sys(r).timeWindow;
+  assert.equal(t.uncertaintyBasis, 'welch-t-newey-west-hac-overlapping-windows');
+  assert.ok(t.criticalValue > 1.96 && t.degreesOfFreedom > 0 && t.pValue < 0.05);
+  assert.ok(t.adjustedPValue >= t.pValue && t.familySize >= 8); // 4 systems x time+benchmark
+  assert.equal(r.familySize, t.familySize);
+  const b = sys(r).benchmark;
+  assert.equal(b.matchedWindows, 40); assert.ok(b.adjustedPValue >= b.pValue);
+  assert.ok(b.estimator.includes('equal-window'));
+  // Partial benchmark coverage: descriptive subset only, never conclusive.
+  const partial = rows().map((row, i) => Math.floor(i / SYSTEMS.length) % 2
+    ? { ...row, benchmarkReturnPct: undefined } : row);
+  const pb = sys(M.stratifiedEvaluation(partial, { asOf: at(80) })).benchmark;
+  assert.equal(pb.coverage, 0.5); assert.equal(pb.conclusive, false);
+  assert.ok(pb.reason.includes('选择偏差'));
+});
+
+test('ranking rejects self-reported status and tampered results', () => {
+  const r = M.stratifiedEvaluation(rows(), { asOf: at(80) });
+  const c = r.conclusions[0];
+  // Bare self-reported status, no receipt/embedded binding: excluded.
+  const forged = M.rankConclusions([{ ...c, verificationStatus: 'independently-verified' }]);
+  assert.equal(forged.ranked.length, 0);
+  const receipt = { conclusionId: c.id, inputFingerprint: c.inputFingerprint, horizon: c.horizon,
+    resultFingerprint: c.resultFingerprint, verifier: 'independent-qs-review',
+    method: 'replay-from-frozen-inputs', verifiedAt: at(79) };
+  const verified = M.applyVerifications(r.conclusions, [receipt], at(80));
+  assert.equal(M.rankConclusions(verified).ranked.length, 1); // embedded binding re-checked
+  // Tampering the mean after verification breaks the result fingerprint.
+  const tampered = verified.map(x => x.id === c.id ? { ...x, meanNetReturnPct: 99 } : x);
+  assert.equal(M.rankConclusions(tampered).ranked.length, 0);
+  assert.equal(M.rankConclusions(tampered, { verifications: [receipt], asOf: at(80) }).ranked.length, 0);
+  // Receipt binding a different result verifies nothing.
+  const wrongResult = { ...receipt, resultFingerprint: digest('other-result') };
+  assert.equal(M.applyVerifications(r.conclusions, [wrongResult], at(80))
+    .every(x => x.verificationStatus === 'unverified'), true);
+  // Conflicting duplicate conclusions fail closed in ranking.
+  const dup = M.rankConclusions([...verified, { ...verified[0], meanNetReturnPct: 7 }]);
+  assert.equal(dup.ranked.length, 0);
+});
+
+test('correction validation, supersedes taint, cycle and invalid replacements', () => {
+  const r = M.stratifiedEvaluation(rows(), { asOf: at(80) });
+  const base = r.conclusions[0];
+  assert.throws(() => M.planCorrectionRerun([...r.conclusions, { ...base }], // duplicate id
+    { correctionId: 'x', kind: 'data', affectedInputIds: [base.inputIds[0]] }), /重复 id/);
+  assert.throws(() => M.planCorrectionRerun(r.conclusions,
+    { correctionId: 'x', kind: 'data', affectedInputFingerprints: ['not-a-fingerprint'] }), /身份无效/);
+  const empty = M.planCorrectionRerun(r.conclusions, { correctionId: 'x', kind: 'data' });
+  assert.equal(empty.status, 'no-affected-conclusions'); assert.ok(empty.reason.includes('未指明'));
+  // Replacement superseding an affected conclusion is tainted without dependsOn.
+  const replacement = { id: 'replacement-1', system: base.system, horizon: base.horizon,
+    status: 'active', inputIds: [], inputFingerprint: digest('newer'), supersedes: base.id,
+    meanNetReturnPct: 1, verificationStatus: 'unverified' };
+  const plan = M.planCorrectionRerun([...r.conclusions, replacement],
+    { correctionId: 'corr-s', kind: 'label', affectedInputIds: [base.inputIds[0]],
+      newInputFingerprint: digest('corrected-s') });
+  assert.ok(plan.affectedConclusionIds.includes('replacement-1'));
+  // Invalid replacement (still old fingerprint / wrong system) is refused,
+  // original stays withdrawn, key not consumed so a later retry can succeed.
+  const bad = M.applyCorrectionRerun({ conclusions: [...r.conclusions, replacement], appliedKeys: [] },
+    plan, original => ({ ...original, id: original.id + '-v9' }));
+  assert.equal(bad.executed.length, 0); assert.ok(bad.invalidReplacements.length >= 1);
+  assert.equal(bad.state.appliedKeys.length, 0);
+  assert.ok(bad.state.conclusions.filter(x => plan.affectedConclusionIds.includes(x.id))
+    .every(x => x.status === 'withdrawn'));
+  const retry = M.applyCorrectionRerun(bad.state, plan, original => ({ ...original,
+    id: original.id + '-v10', inputFingerprint: digest('corrected-s'), meanNetReturnPct: 0.25 }));
+  assert.equal(retry.executed.length, plan.steps.length);
+  // Dependency cycle is reported, not silently ordered.
+  const cyc = [{ id: 'a', status: 'active', inputIds: ['bad'], inputFingerprint: digest('a'), dependsOn: ['b'] },
+    { id: 'b', status: 'active', inputIds: [], inputFingerprint: digest('b'), dependsOn: ['a'] }];
+  const cycPlan = M.planCorrectionRerun(cyc, { correctionId: 'cyc', kind: 'data', affectedInputIds: ['bad'] });
+  assert.equal(cycPlan.status, 'rerun-planned-with-dependency-cycle');
+  assert.deepEqual(cycPlan.dependencyCycleConclusionIds, ['a', 'b']);
+});
+
+test('recovered conclusions verify-then-rank; forged applied keys re-execute', () => {
+  const r = M.stratifiedEvaluation(rows(), { asOf: at(80) });
+  const plan = M.planCorrectionRerun(r.conclusions, { correctionId: 'corr-v', kind: 'data',
+    affectedInputFingerprints: [r.conclusions[0].inputFingerprint],
+    newInputFingerprint: digest('corrected-v') });
+  const recompute = original => ({ ...original, id: original.id + '-v2',
+    inputFingerprint: digest('corrected-v'), meanNetReturnPct: 0.5,
+    verificationStatus: 'independently-verified' }); // self-report must be stripped
+  const out = M.applyCorrectionRerun({ conclusions: r.conclusions, appliedKeys: [] }, plan, recompute);
+  assert.equal(out.ranking.ranked.length, 0);
+  assert.equal(out.verificationQueue.length, 4);
+  assert.ok(out.verificationQueue.every(q => q.resultFingerprint && q.requiredReceipt.includes('resultFingerprint')));
+  const receipts = out.verificationQueue.map(q => ({ conclusionId: q.conclusionId,
+    inputFingerprint: q.inputFingerprint, horizon: q.horizon, resultFingerprint: q.resultFingerprint,
+    verifier: 'independent-qs-review', method: 'replay-from-frozen-inputs', verifiedAt: at(79) }));
+  const verified = M.verifyRecoveredConclusions(out.state, receipts, at(80));
+  assert.equal(verified.ranking.ranked.length, 4);
+  assert.equal(verified.verificationQueue.length, 0);
+  assert.ok(verified.consumption.consumption.every(x => x.promotionEligible === false));
+  // Forged applied key without a replacement in state does not skip rerun.
+  const forged = M.applyCorrectionRerun(
+    { conclusions: r.conclusions, appliedKeys: plan.steps.map(x => x.idempotencyKey) }, plan, recompute);
+  assert.equal(forged.executed.length, plan.steps.length);
+  // Dependent defers while its dependency is pending.
+  const depPlan = M.planCorrectionRerun(
+    [...r.conclusions, { id: 'dep-1', system: SYSTEMS[0], status: 'active', inputIds: [],
+      inputFingerprint: digest('dep-1'), dependsOn: [r.conclusions[0].id], meanNetReturnPct: 1 }],
+    { correctionId: 'corr-d', kind: 'label', affectedInputIds: [r.conclusions[0].inputIds[0]],
+      newInputFingerprint: digest('corrected-d') });
+  let depCalls = 0;
+  const depOut = M.applyCorrectionRerun({ conclusions: [...r.conclusions,
+    { id: 'dep-1', system: SYSTEMS[0], status: 'active', inputIds: [],
+      inputFingerprint: digest('dep-1'), dependsOn: [r.conclusions[0].id], meanNetReturnPct: 1 }],
+    appliedKeys: [] }, depPlan, original => { if (original.id === 'dep-1') depCalls++; return null; });
+  assert.equal(depCalls, 0); assert.ok(depOut.pending.includes('dep-1'));
+});
