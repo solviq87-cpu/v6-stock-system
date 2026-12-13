@@ -275,14 +275,18 @@ test('consistent horizons and regime evidence stay honest', () => {
     tradeDate: r.signalDate, status: 'observed-unverified', shanghaiChangePct: 1,
     environmentCertified: false, longTermAdvantageClaim: false, evidenceHash: digest('tampered') } }));
   const ev = M.stratifiedEvaluation(withEvidence, { asOf: at(80) });
-  const expected = typeof S.validatedRegimeEvidence === 'function' ? 'identity-conflict' : 'unknown';
-  assert.equal(ev.groups[0].regimeEvidence.status, expected);
-  assert.equal(ev.groups[0].regimeEvidence.environmentCertified, false);
-  if (expected === 'identity-conflict') {
-    const receipts = ev.conclusions.map(c => ({ conclusionId: c.id, inputFingerprint: c.inputFingerprint,
-      verifier: 'independent-qs-review', method: 'replay', verifiedAt: at(79) }));
-    const ranked = M.stratifiedEvaluation(withEvidence, { asOf: at(80), verifications: receipts });
-    assert.equal(ranked.ranking.ranked.length, 0); // fail-closed even when verified
+  if (typeof S.validatedRegimeEvidence === 'function') {
+    // Integrated with #1078: tampered evidence is identity-conflict at the
+    // commonCohorts gate itself, so the whole candidate is excluded and
+    // disclosed before grouping; no group/conclusion/ranking is formed.
+    assert.equal(ev.groups.length, 0);
+    assert.equal(ev.conclusions.length, 0);
+    assert.equal(ev.ranking.ranked.length, 0);
+    assert.ok(ev.exclusions['regime-evidence-identity-conflict'] >= 1);
+    assert.equal(ev.status, 'not-evaluated');
+  } else {
+    assert.equal(ev.groups[0].regimeEvidence.status, 'unknown');
+    assert.equal(ev.groups[0].regimeEvidence.environmentCertified, false);
   }
 });
 
