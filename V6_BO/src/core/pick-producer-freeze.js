@@ -48,6 +48,7 @@ function captureProducerPublication(input,{capturedAt=Date.now()}={}){
  const semantic={...value,rows:rows.map(semanticRow)};delete semantic.capturedAt;
  if(value.producer==='candidate-pool'&&semantic.sourceContext&&typeof semantic.sourceContext==='object'){
   const context=store.canonical(semantic.sourceContext);delete context.finishedAt;
+  if(context.scanStages&&typeof context.scanStages==='object')delete context.scanStages.finishedAt;
   if(context.strategyAttribution&&typeof context.strategyAttribution==='object')delete context.strategyAttribution.asOf;
   semantic.sourceContext=context;
  }
@@ -141,6 +142,44 @@ function freezeProducerPublication(root,input,{now=Date.now(),authorize,calendar
   now,beforeCommit:authorize,beforeCommitLocked:({events:locked})=>locked.filter(same).at(-1)?.hash===last?.hash});
 }
 
+
+// Frozen per-security scan stages live in the candidate-pool freeze
+// sourceContext (full grouped archive); the central freeze binds only the
+// summary stagesHash. Index valid archives by that hash so the original
+// review can attach the exact scan stage to each frozen row. Legacy
+// freezes without the field stay unknown; conflicting archives fail
+// closed and are disclosed, never silently trusted.
+function frozenScanStageArchives(events,day){
+ const {validateScanStageArchive}=require('./candidate-scan-coverage');
+ const byHash=new Map(),freezes=[];
+ for(const event of Array.isArray(events)?events:[]){
+  if(event?.data?.type!==TYPE||event.data.producer!=='candidate-pool')continue;
+  const archive=event.data.sourceContext?.scanStages??null;
+  const checked=validateScanStageArchive(archive,{day});
+  const entry={freezeHash:event.hash,capturedAt:event.data.capturedAt??null,
+   status:checked.status,reason:checked.reason??null,
+   stagesHash:typeof archive?.stagesHash==='string'?archive.stagesHash:null,
+   counts:archive?.counts??null,total:archive?.total??null};
+  freezes.push(entry);
+  if(checked.status==='valid'&&entry.stagesHash){
+   const prior=byHash.get(entry.stagesHash);
+   if(prior&&JSON.stringify(prior.archive)!==JSON.stringify(archive))
+    byHash.set(entry.stagesHash,{status:'conflict',reason:'same-stages-hash-different-archive',freezeHash:event.hash,archive:null});
+   else if(!prior)byHash.set(entry.stagesHash,{status:'valid',freezeHash:event.hash,capturedAt:entry.capturedAt,archive});
+  }
+ }
+ const valid=freezes.filter(f=>f.status==='valid');
+ return {byHash,evidence:{schemaVersion:1,scope:'candidate-pool-frozen-scan-stages',
+  status:!freezes.length||freezes.every(f=>f.status==='unknown')?'unknown':valid.length?'recorded':freezes.some(f=>f.status==='conflict')?'conflict':'over-budget',
+  freezeCount:freezes.length,validFreezeCount:valid.length,
+  conflictFreezeCount:freezes.filter(f=>f.status==='conflict').length,
+  unknownFreezeCount:freezes.filter(f=>f.status==='unknown').length,
+  overBudgetFreezeCount:freezes.filter(f=>f.status==='over-budget').length,
+  latest:freezes.at(-1)??null,freezes:freezes.slice(-20),freezesOmitted:Math.max(0,freezes.length-20),
+  rejectionCauseVerified:false,
+  note:'阶段只证明该股在原扫描中到达哪一步，不证明被哪条规则拒绝或已错失机会；历史无此字段保持unknown。'}};
+}
+
 function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Date.now(),events,save=false,authorize,summaryOnly=false}={}){
  const history=events||store.readEvents(directory(root,day),{asOf:now}),freezes=history.filter(e=>e.data.type===TYPE);
  const cases=new Map();
@@ -214,7 +253,15 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
    selected:group.filter(r=>r.canObserve).length,missing:group.filter(r=>r.currentStatus==='unconfirmed-in-later-publication').length,withdrawn:group.filter(r=>r.currentStatus==='withdrawn').length,
    incomplete:originals.reduce((n,e)=>n+e.data.coverage.incomplete,0),contra:originals.reduce((n,e)=>n+e.data.coverage.contra,0)}];
  }));
+ const scanStageIndex=frozenScanStageArchives(history,day);
+ for(const row of rows){
+  if(row.producer!=='candidate-pool'){row.scanStage='unknown';row.scanStageStatus='not-candidate-pool-scan';continue;}
+  const archive=freezes.find(e=>e.hash===row.firstFreezeHash)?.data.sourceContext?.scanStages??null;
+  const found=require('./candidate-scan-coverage').lookupScanStage(archive,row.code,{day});
+  row.scanStage=found.stage;row.scanStageStatus=found.status;row.scanStagesHash=found.stagesHash;
+ }
  const result={scope:'independent-dated-producers',status:freezes.length?'recorded':'no-producer-freeze',
+  scanStageEvidence:scanStageIndex.evidence,
   centralCoverageCertified:false,performanceCertified:false,producerCounts,
   freezeCount:freezes.length,sourceHashes:freezes.map(e=>e.hash),rows:summaryOnly?[]:rows,
   taskCount:rows.reduce((n,r)=>n+r.tasks.length,0),...(freezes.length?{historyStatus,needed:[...needed.values()]}:{}),reviewHash:null};
@@ -247,4 +294,4 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
  }
  return result;
 }
-module.exports={captureProducerPublication,freezeProducerPublication,reviewProducerPublications,matchesRegisteredProducerTask};
+module.exports={captureProducerPublication,freezeProducerPublication,reviewProducerPublications,matchesRegisteredProducerTask,frozenScanStageArchives};

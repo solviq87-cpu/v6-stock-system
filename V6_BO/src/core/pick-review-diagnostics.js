@@ -72,7 +72,12 @@ function dailyDiagnostics(frozen,rows,prior=null,asOf=null){
  if(currentDown&&prior?.down>0)add('相邻交易日均有入选后收低样本，需复核原判断',last);
  const controls=rows.filter(r=>r.role==='blocked'||r.role==='near'),observedControls=controls.filter(observed);
  const pairedDay=require('./pick-review-protocol').pairedDay(frozen,comparisons);
+ const scanStageCounts={};
+ for(const row of rows){const stage=typeof row.scanStage==='string'?row.scanStage:'unknown';
+  scanStageCounts[stage]=(scanStageCounts[stage]||0)+1;}
  return {warnings,recent,pairedDay,coverage:{first:start,last:end},sectorsKnown:firstSectors.length,distinctSectors:sectorCount,
+  scanStages:{counts:scanStageCounts,scope:'frozen-central-rows-only',rejectionCauseVerified:false,
+   note:'逐股扫描阶段来自原冻结档案（stagesHash精确匹配）；unknown含历史档案无此字段，不推定拒绝原因。'},
   controls:{total:controls.length,observed:observedControls.length,up:observedControls.filter(r=>r.windows[0].changePct>0).length,
    down:observedControls.filter(r=>r.windows[0].changePct<0).length},comparisons,failureCases,
   horizonDiagnostics:caseTime(asOf)?longHorizonDiagnostics(frozen,rows,disputedRows,asOf):null,

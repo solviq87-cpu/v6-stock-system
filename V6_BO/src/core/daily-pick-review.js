@@ -274,7 +274,8 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   for(const row of [...event.data.selected,...event.data.controls]){
    const id=row.role+'/'+row.code,prior=first.get(id);
    if(prior){if(prior.versions.at(-1)!==event.hash)prior.versions.push(event.hash);continue;}
-   first.set(id,{...row,study:event.data.study,protocol:event.data.protocol||null,at:event.data.at,freezeHash:event.hash,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,market:event.data.market||null,versions:[event.hash]});
+   first.set(id,{...row,study:event.data.study,protocol:event.data.protocol||null,at:event.data.at,freezeHash:event.hash,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,market:event.data.market||null,versions:[event.hash],
+    scanStagesHash:typeof event.data.scan?.receipt?.scanStages?.stagesHash==='string'?event.data.scan.receipt.scanStages.stagesHash:null});
   }
  }
  const latest=events.filter(e=>e.data.type==='daily-pick-outcomes').at(-1);
@@ -330,6 +331,20 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   if(!save&&(savedFills.length>1||previousFill&&store.digest(previousFill)!==store.digest(execution)))allOutcomesFromReceipt=false;
   return {...row,execution,scenario,calendarHash:c.metadata?.sha256||null,windows};
  });
+ // Attach the frozen per-security scan stage to each central row by exact
+ // stagesHash identity: the central freeze binds the summary hash, the
+ // candidate-pool freeze holds the full grouped archive. No hash (legacy
+ // freeze), a missing archive, or a conflicting archive all stay unknown
+ // -- the stage is never borrowed from a different scan.
+ const scanStageIndex=centralOnly?null:require('./pick-producer-freeze').frozenScanStageArchives(events,day);
+ for(const row of rows){
+  if(!row.scanStagesHash){row.scanStage='unknown';row.scanStageStatus='legacy-freeze-without-scan-stage-hash';continue;}
+  const found=scanStageIndex?.byHash.get(row.scanStagesHash);
+  if(!found){row.scanStage='unknown';row.scanStageStatus=centralOnly?'central-only-readout':'scan-stage-archive-missing';continue;}
+  if(found.status!=='valid'){row.scanStage='unknown';row.scanStageStatus='conflict';continue;}
+  const looked=require('./candidate-scan-coverage').lookupScanStage(found.archive,row.code,{day});
+  row.scanStage=looked.stage;row.scanStageStatus=looked.status;row.scanStageFreezeHash=found.freezeHash;
+ }
  const picked=rows.filter(r=>r.role==='selected'),last=frozen.at(-1);
  const counts={selected:picked.length,observed:0,up:0,down:0,flat:0,unknown:0,pending:0};
  for(const row of picked){

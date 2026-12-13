@@ -138,7 +138,11 @@ test('A36 future-date account unknowns preserve the original daily review no-fre
   scope:'independent-dated-producers',status:'no-producer-freeze',centralCoverageCertified:false,performanceCertified:false,
   producerCounts:Object.fromEntries(['candidate-pool','trend-pool','ztPre','trendScan','steadyUp','yier','lianban'].map(producer=>[producer,{
    status:'unobserved',publications:0,sourceRowCount:0,uniqueSignalVersions:0,selected:0,missing:0,withdrawn:0,incomplete:0,contra:0
-  }])),freezeCount:0,sourceHashes:[],rows:[],taskCount:0,reviewHash:null
+  }])),freezeCount:0,sourceHashes:[],rows:[],taskCount:0,reviewHash:null,
+  scanStageEvidence:{schemaVersion:1,scope:'candidate-pool-frozen-scan-stages',status:'unknown',freezeCount:0,
+   validFreezeCount:0,conflictFreezeCount:0,unknownFreezeCount:0,overBudgetFreezeCount:0,latest:null,freezes:[],
+   freezesOmitted:0,rejectionCauseVerified:false,
+   note:'阶段只证明该股在原扫描中到达哪一步，不证明被哪条规则拒绝或已错失机会；历史无此字段保持unknown。'}
  });
  assert.deepEqual(result,original);
  assert.equal(accountReview.manual.status,'future-date');assert.equal(accountReview.manual.counts,null);

@@ -86,7 +86,14 @@ test('real pool refuses superseded market or parameter inputs and the pending sc
   assert.deepEqual(publicationOrder,['capture','follow'],change);
   assert.equal(captured.length,1,change);assert.equal(captured[0].producer,'candidate-pool',change);
   assert.equal(captured[0].rows,s.candidatePool,change);assert.equal(captured[0].sourceDay,'2026-12-03',change);
-  assert.equal(captured[0].options.sourceContext,s.candidateScanReceipt,change);
+  assert.equal(captured[0].options.sourceContext.day,s.candidateScanReceipt.day,change);
+  assert.equal(captured[0].options.sourceContext.receivedAt,s.candidateScanReceipt.receivedAt,change);
+  // Public receipt carries only the stage summary; the full per-security
+  // archive rides only into the frozen sourceContext.
+  assert.equal(s.candidateScanReceipt.scanStages.groups,undefined,change);
+  assert.equal(captured[0].options.sourceContext.scanStages.stagesHash,s.candidateScanReceipt.scanStages.stagesHash,change);
+  assert.equal(captured[0].options.sourceContext.scanStages.total,1,change);
+  assert.ok(Object.values(captured[0].options.sourceContext.scanStages.groups).join('').includes('60000'+(change==='universe'?2:1)),change);
   assert.equal(trace.read().spans.filter(span=>span.stage==='candidate.publish').length,1,change);
  }
 });
