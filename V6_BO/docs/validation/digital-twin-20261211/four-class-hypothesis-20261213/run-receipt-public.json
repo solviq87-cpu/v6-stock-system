@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "runId": "dtl54-corrected-intake-once-20261213",
+  "approvedPlanSha256": "ffd2d2f059b104b6e5bfd6cdc921af233e3e103b85223f2c1c57802d15a58ca9",
+  "actualExecutionHead": "85c72fece338b4f8b6e1ac6f47e73693c06c08d9",
+  "sourceBaseHead": "7145bbafadb4ecb8d35899acec753697696bb5ad",
+  "businessExit": 0,
+  "effectiveExit": 0,
+  "error": null,
+  "timeout": false,
+  "sourceChanges": [],
+  "sourceUnchanged": true,
+  "wholeSeconds": 2.01054256898351,
+  "rusage": {
+    "maxRssKiB": 87508,
+    "userSeconds": 1.200893,
+    "systemSeconds": 0.660303
+  },
+  "rusageScope": "wait4 exact child/descendants after exit, not simultaneous peak or production SLA",
+  "attempts": 1,
+  "automaticRetries": 0,
+  "newMarketData": 0,
+  "modelsInvoked": 0,
+  "classification": "redacted-original-engineering-control-receipt-not-real-market-study",
+  "originalReceiptSha256": "602ff3b26358dfb948c6009254cb53b437567b726ac2be4f9b0de4e2e05ff851",
+  "redactedFields": [
+    "private command paths",
+    "approval content and private file directory"
+  ],
+  "productionUsed": false
+}

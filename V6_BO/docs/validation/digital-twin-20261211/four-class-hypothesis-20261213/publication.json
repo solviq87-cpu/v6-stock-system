@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "actualExecutionHead": "85c72fece338b4f8b6e1ac6f47e73693c06c08d9",
+  "approvedPlanSha256": "ffd2d2f059b104b6e5bfd6cdc921af233e3e103b85223f2c1c57802d15a58ca9",
+  "originalReceiptSha256": "602ff3b26358dfb948c6009254cb53b437567b726ac2be4f9b0de4e2e05ff851",
+  "artifacts": [
+    {
+      "artifact": "stdout.raw",
+      "rawBytes": 14151,
+      "rawSha256": "f2d5eb0744f1d759c57ecccc5399de679006be850af81211e30a3f0007dee915",
+      "publicGzip": "stdout.raw.gz",
+      "gzipBytes": 5897,
+      "gzipSha256": "729c23a99274aa3b2a31be93494fd33a12b7b3608eca266dc4b72e6ea68f2571",
+      "exact": true
+    },
+    {
+      "artifact": "stderr.raw",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicGzip": "stderr.raw.gz",
+      "gzipBytes": 20,
+      "gzipSha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "exact": true
+    },
+    {
+      "artifact": "result.json",
+      "rawBytes": 17391,
+      "rawSha256": "a37fd4f6f5f3a22c22348bd7206107e0550337b5c1f5b1837aacf38ae4bb43bc",
+      "publicGzip": "result.json.gz",
+      "gzipBytes": 6013,
+      "gzipSha256": "8ff6d663eabab5594db62c940122fc0fd3a016211bc3f94cf56a5c3b642f3d69",
+      "exact": true
+    }
+  ],
+  "priorFailurePreserved": {
+    "commit": "3be034683473eaa44c3f81c9ae5610fe56156d10",
+    "receiptSha256": "3cf362d58c92e7a1a11f17b9521f91025fe97168d324aa0ec0cf336629d2071e",
+    "resultSha256": "71429f1faa8d0ae2786656f4938e4bcbbd7cd20041a234e309bb285517d571cd",
+    "businessExit": 1,
+    "passed": 5,
+    "failedIndex": 6,
+    "notExecuted": 4
+  },
+  "newAcquisition": 0,
+  "realMarketSamples": 0,
+  "modelsInvoked": 0,
+  "positiveQualifiedPathExecuted": false,
+  "original54aSigned": false
+}

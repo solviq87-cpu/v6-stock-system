@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "classification": "explicit-artificial-new-intake-boundaries-not-four-class-market-research",
+  "controls": [
+    {
+      "id": "empty-source-persists-explicit-needs-data",
+      "passed": true,
+      "actual": {
+        "eventHash": "c9614fd7e0a023d120ac370f7ed8a6db9232ab77583290465f8d7e711b19f663",
+        "state": "needs-data"
+      }
+    },
+    {
+      "id": "same-identity-confirms-durable-reuse-without-new-time",
+      "passed": true,
+      "actual": {
+        "sameHash": true,
+        "originalEvidenceCutoff": 1797130495041,
+        "newEvents": 0
+      }
+    },
+    {
+      "id": "fresh-process-reads-candidate-state-without-running-statistics",
+      "passed": true,
+      "actual": {
+        "childExit": 0,
+        "sameHash": true,
+        "newEvents": 0
+      }
+    },
+    {
+      "id": "explicit-synthetic-source-is-excluded-not-cleared",
+      "passed": true,
+      "actual": {
+        "state": "needs-data",
+        "quarantinedAnalyses": 1,
+        "syntheticFlagPreserved": true
+      }
+    },
+    {
+      "id": "historical-prefix-reuses-original-empty-evidence",
+      "passed": true,
+      "actual": {
+        "sameOldHash": true,
+        "lateSourceNotBackfilled": true
+      }
+    },
+    {
+      "id": "original-storage-review-retains-metadata-but-timeline-is-not-connected",
+      "passed": true,
+      "actual": {
+        "diagnosticMetadataInOriginalStorageReview": 2,
+        "originalTimelineProjection": 0,
+        "knowledgeIndexed": 0,
+        "forecastProblems": 0,
+        "formalConfiguredRootNotConnected": true
+      }
+    },
+    {
+      "id": "candidate-is-not-disguised-as-knowledge-or-forecast",
+      "passed": true,
+      "actual": {
+        "originalKnowledgeRejectsUnsupportedType": true,
+        "eventsUnchanged": 2,
+        "overlapAndInvalidHorizonRejected": true
+      }
+    },
+    {
+      "id": "corrupt-source-chain-is-not-saved-as-new-hypothesis",
+      "passed": true,
+      "actual": {
+        "rejected": true,
+        "candidateEventsUnchanged": 2,
+        "onlyNewPrivateSyntheticFixtureCorrupted": true
+      }
+    },
+    {
+      "id": "pure-mock-post-gate-four-class-reference-projection-not-real-intake",
+      "passed": true,
+      "actual": {
+        "pureMockOnly": true,
+        "projectedSystems": 4,
+        "classCountsPerSystem": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "missingReferenceRejected": true,
+        "verifiedReadToCohortPositivePathExecuted": false,
+        "modelOrMarketCalculation": false
+      }
+    },
+    {
+      "id": "original-maturity-boundary-changes-identity-once-not-daily",
+      "passed": true,
+      "actual": {
+        "sameOriginalPrefix": true,
+        "newIdentityAtDeclaredMaturity": true,
+        "noDailyTimestampChurn": true,
+        "candidateEvents": 2,
+        "explicitSyntheticStillExcluded": true,
+        "qualifiedPositivePathExecuted": false
+      }
+    }
+  ],
+  "failure": null,
+  "realHistoricalSamples": 0,
+  "modelsInvoked": 0,
+  "oldStudiesRerun": false,
+  "positiveFourClassPath": "not-executed-requires-qualified-frozen-common-cohort",
+  "newFees": 0,
+  "status": "completed-new-intake-boundaries-and-pure-mock-unit-only",
+  "actualExecutionHead": "85c72fece338b4f8b6e1ac6f47e73693c06c08d9",
+  "originalReceiptSha256": "602ff3b26358dfb948c6009254cb53b437567b726ac2be4f9b0de4e2e05ff851",
+  "originalResultSha256": "a37fd4f6f5f3a22c22348bd7206107e0550337b5c1f5b1837aacf38ae4bb43bc",
+  "businessExit": 0,
+  "effectiveExit": 0,
+  "wholeSeconds": 2.01054256898351,
+  "timeout": false,
+  "sourceUnchanged": true,
+  "passed": 10,
+  "total": 10,
+  "original54aSigned": false
+}
