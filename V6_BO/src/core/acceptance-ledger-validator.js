@@ -83,4 +83,41 @@ function remainingLedgerDiff(ledger, remaining) {
     autoModified: false, canTrade: false,
   };
 }
-module.exports = { remainingLedgerDiff };
+/**
+ * Original-ledger consumption entry: read the two canonical files under
+ * docs/validation/digital-twin-20261211 (acceptance-80.json +
+ * MUSE_REMAINING_96_20261213.json) and project their diff read-only.
+ * Missing/unparseable/oversized files fail closed (consistent=false with
+ * an issue code); nothing is written and accepted is never modified.
+ * CLI: node acceptance-ledger-validator.js [ledgerDir] -> JSON, exit 0
+ * only when consistent.
+ */
+const fs = require('node:fs');
+const path = require('node:path');
+const LEDGER_FILES = { ledger: 'acceptance-80.json',
+  remaining: 'MUSE_REMAINING_96_20261213.json' };
+const MAX_LEDGER_BYTES = 16 * 1024 * 1024;
+function readLedgerProjection(dir) {
+  const base = dir || path.join(__dirname, '..', '..', 'docs', 'validation',
+    'digital-twin-20261211');
+  const issues = [], parsed = {};
+  for (const [key, name] of Object.entries(LEDGER_FILES)) {
+    try {
+      const file = path.join(base, name);
+      if (fs.statSync(file).size > MAX_LEDGER_BYTES) throw Error('oversized');
+      parsed[key] = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch { issues.push(`ledger-file-unreadable:${name}`); }
+  }
+  if (issues.length) return { schemaVersion: 1,
+    kind: 'dtl-remaining-ledger-diff', consistent: false, issues,
+    missingFromRemaining: [], extraInRemaining: [],
+    autoModified: false, canTrade: false };
+  return { ...remainingLedgerDiff(parsed.ledger, parsed.remaining),
+    sourceFiles: Object.values(LEDGER_FILES) };
+}
+if (require.main === module) {
+  const r = readLedgerProjection(process.argv[2]);
+  process.stdout.write(JSON.stringify(r, null, 2) + '\n');
+  process.exitCode = r.consistent ? 0 : 1;
+}
+module.exports = { remainingLedgerDiff, readLedgerProjection, LEDGER_FILES };

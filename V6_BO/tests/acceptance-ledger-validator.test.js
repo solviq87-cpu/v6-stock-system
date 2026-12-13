@@ -51,3 +51,12 @@ test('all-accepted non-empty ledger with empty remaining is consistent',()=>{
  assert.equal(r.consistent,true,JSON.stringify(r));
  assert.equal(r.totalConditions,1);assert.deepEqual(r.issues,[]);
 });
+test('readLedgerProjection consumes original ledger files read-only, fail-closed on missing',()=>{
+ const {readLedgerProjection}=require('../src/core/acceptance-ledger-validator');
+ const r=readLedgerProjection();
+ assert.equal(r.consistent,true,JSON.stringify(r.issues));
+ assert.ok(r.totalConditions>0);assert.equal(r.unacceptedConditions,r.remainingRows);
+ assert.equal(r.autoModified,false);
+ const bad=readLedgerProjection('/nonexistent-ledger-dir');
+ assert.equal(bad.consistent,false);assert.ok(bad.issues.length>=1);
+});
