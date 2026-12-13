@@ -21611,5 +21611,17 @@
   "historicalSourceBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/historical-consumer-bindings/manifest.json",
     "sha256": "5504935138ba93558c34261a80ec225e119f172fdc3476f75297f36e99d1028a"
+  },
+  "historicalDailyPickReviewBindings20261213": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/review-source-history-20261213/manifest.json",
+    "sha256": "faff76d23378d19ca90ee8deff9b980c47e3ced301fd473154bac846137fd72a"
+  },
+  "historicalDiagnosticsBindings20261213": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/diagnostics-source-history-20261213/manifest.json",
+    "sha256": "d67d356de7fe761705db04aa5d2e80036e74741b444400124722127929574b2b"
+  },
+  "historicalFeishuqBindings20261213": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/feishuq-source-history-20261213/manifest.json",
+    "sha256": "81b12f6aa0e0068132136aa05453e86564a3e7ca0355e2621fc8632c2d9a3fa9"
   }
 }
