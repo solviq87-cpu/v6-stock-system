@@ -9,6 +9,7 @@ const {comparisonConfig,describeStrategyComparison}=require('./strategy-portfoli
 const {SYSTEMS}=require('./independent-strategy-attribution');
 const {buildRunAudit}=require('./unified-run-audit');
 const {validateDataset}=require('./historical-validation');
+const {projectStrategyRegistryEvidence,strategyRegistryEvidenceConsistent,STRATEGY_REGISTRY_EVIDENCE_KEYS}=require('./strategy-registry-coverage');
 const REGISTER='native-strategy-experiment-registration-v1',RESULT='native-strategy-experiment-result-v1',FAILED='native-strategy-experiment-failed-v1';
 const PAUSED='native-strategy-experiment-paused-v1',RESUMED='native-strategy-experiment-resumed-v1';
 const EXECUTION_BOUNDARY='before-original-synchronous-replay';
@@ -120,6 +121,9 @@ function archiveReportReadable(report,registered){
   report.datasetFingerprint!==registered.inputFingerprints.history||report.audit?.runId!==registered.unifiedRunId||
   report.audit?.assertions?.realOrdersPlaced!==false||!plain(report.audit?.inputFingerprints)||
   !plain(registered.configuration)||!plain(report.independentPortfolios?.config))return false;
+ const evidenceKeys=STRATEGY_REGISTRY_EVIDENCE_KEYS.filter(k=>Object.hasOwn(report,k));
+ if(evidenceKeys.length&&evidenceKeys.length!==STRATEGY_REGISTRY_EVIDENCE_KEYS.length)return false;
+ if(evidenceKeys.length&&!strategyRegistryEvidenceConsistent(Object.fromEntries(STRATEGY_REGISTRY_EVIDENCE_KEYS.map(k=>[k,report[k]]))))return false;
  try{return archiveComparisonIdentitySafe(report,registered)&&S.digest(report.audit.inputFingerprints)===S.digest(registered.inputFingerprints)&&
   S.digest(report.independentPortfolios.config)===S.digest(registered.configuration);}
  catch{return false;}
@@ -234,7 +238,16 @@ function runRegisteredExperiment({history,options},execute){
     S.digest(value.independentPortfolios?.config)!==S.digest(clean.configuration))throw Error('原回放身份、参数或研究权限边界不一致');
    const comparison=describeStrategyComparison(history,native,value.independentPortfolios);
    if(S.digest(comparison)!==S.digest(value.strategyComparison))throw Error('原完整账户证据与比较报告不一致');
-   const report=Object.fromEntries(['mode','datasetFingerprint','asOf','coverage','audit','independentPortfolios','strategyDiagnostics','strategyComparison','gate','warnings'].map(k=>[k,value[k]]));
+   // Sub-strategy evidence is archived with the report, not dropped by the
+   // whitelist. The journal's single-event 2MiB cap (same reason native
+   // details/signals were never archived) precludes per-cell rows at the
+   // 20000-bar experiment ceiling, so the archive carries the registry,
+   // coverage summary and a fingerprint of the exact per-cell rows; the
+   // rows themselves remain in the unified report details. No truncation.
+   const evidence=projectStrategyRegistryEvidence(native);
+   if(STRATEGY_REGISTRY_EVIDENCE_KEYS.some(k=>!Object.hasOwn(value,k)||S.digest(value[k])!==S.digest(evidence[k])))
+    throw Error('子策略注册清单或覆盖证据与原生逐日结果不一致，拒绝归档');
+   const report=Object.fromEntries(['mode','datasetFingerprint','asOf','coverage','audit','independentPortfolios','strategyDiagnostics','strategyComparison','gate','warnings',...STRATEGY_REGISTRY_EVIDENCE_KEYS].map(k=>[k,value[k]]));
    report.nativeEvaluatorVersions=versions;
    if(!archiveReportReadable(report,reg.data))throw Error('原归档报告权限或冻结身份不一致');
    const result=S.appendEvent(root,'diagnostic',{type:RESULT,registrationId:reg.hash,...(resume?{resumeId:resume.hash}:{}),report,...flags},{requestId:'arena_result_'+id});

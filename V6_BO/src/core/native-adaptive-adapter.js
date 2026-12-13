@@ -4,6 +4,7 @@ const crypto=require('node:crypto');
 const {runNativeDaily}=require('./native-strategy-daily-runner');
 const {evaluatePythonEvidence}=require('./python-three-round-evidence');
 const {projectFourteenEvidence}=require('./native-fourteen-evidence');
+const {projectStrategyRegistryEvidence}=require('./strategy-registry-coverage');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const SYSTEMS=['fourteen','bazi','gpt','python'];
 function timestamp(s){
@@ -63,7 +64,7 @@ function adaptNativeStrategies(input,stocks){
  })}));
  return {stocks:adapted,audit:{schemaVersion:1,mode:'native-to-adaptive-research',canTrade:false,verifiedLive:false,
   dailyDecisionTime,inputEvidenceFingerprint:hash(config),adaptedStocksFingerprint:hash(adapted),coverage:native.coverage,omitted,
-  signals:native.signals,details:native.details,replay:native.replay,
+  signals:native.signals,details:native.details,replay:native.replay,...projectStrategyRegistryEvidence(native),
   limitations:['输入来源为用户声明，指纹不等于供应商认证','未知与失败均不触发信号，但逐日证据分别保留','原生独立回放与融合账本的选股、资金和成本口径不同，收益不可直接等同']}};
 }
 module.exports={adaptNativeStrategies};

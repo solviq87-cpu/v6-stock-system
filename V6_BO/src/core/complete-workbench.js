@@ -8,6 +8,7 @@ const {aShareCalendarDate}=require('./a-share-calendar');
 const {historicalExplanations}=require('./research-explanation-projection');
 const {evaluatePublicRuleForwardAudit}=require('../strategy/public-rule-forward-audit');
 const {buildEightPointEvidence}=require('./eight-point-research-pipeline');
+const {projectStrategyRegistryEvidence}=require('./strategy-registry-coverage');
 function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
   if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error('研究输入必须是对象');
   if(payload.includeStrategyComparison!==undefined&&typeof payload.includeStrategyComparison!=='boolean')throw Error('同条件回放开关必须是布尔值');
@@ -65,7 +66,7 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
     catch(e){eightCoreOpportunityReview={status:'unavailable',reason:String(e?.message||'研究不可用').slice(0,180),researchOnly:true,canTrade:false,canNotify:false,canTrain:false,weightsChanged:false,effectVerified:false};}
   }
   const reconciliation={backtest:reconcileAccount(backtest),paper:reconcileAccount(session.report)};
-  const strategies={coverage:native.coverage,details:native.details,replay:native.replay};
+  const strategies={coverage:native.coverage,details:native.details,replay:native.replay,...projectStrategyRegistryEvidence(native)};
   const eightPointFlow=buildEightPointEvidence({history,selectionEvidence,
     publicRuleForwardAudit,reconciliation,strategies,calendar,previousWatchStates,
     marketShockContext:payload.marketShockContext});

@@ -15,6 +15,7 @@
  * - 未评估/缺输入一律 unknown，绝不补零、不把四体系当全部。
  * - 纯只读合同：不改变任何 verdict、评分、权重或正式策略行为。
  */
+const crypto = require('node:crypto');
 const pack = require('../../strategies/a-share-strategy-pack.json');
 const research36 = require('../../strategies/research36.json');
 const playbooks = require('../../strategies/research-playbooks.json');
@@ -44,18 +45,25 @@ function gptSubStrategies() {
   }));
 }
 
+// Identity discipline: entries carry a DECLARED key for local reference only.
+// It is not a formal strategy number and must never be consumed as one.
+// sourceId is copied verbatim from the original source where one exists
+// (research36/playbook ids, original system names); GPT pack strategies have
+// no source id, so sourceId stays null and identity is the original
+// strategyIdentity() value. No new formal strategy id is minted here.
+const IDENTITY_BASIS = 'declared-key-not-formal-strategy-id';
 function declaredLeaves() {
   const leaves = [
-    { strategyId: 'fourteen', tier: 'native-leaf', classification: 'native', supportStatus: 'wired', sourceRef: 'V6_BO/myrules.js' },
-    { strategyId: 'bazi', tier: 'native-leaf', classification: 'native', supportStatus: 'wired', sourceRef: 'V6_BO/bazi.js' },
-    ...gptSubStrategies().map(x => ({ strategyId: 'gpt/' + x.name, tier: 'native-leaf', classification: 'native', supportStatus: 'wired', sourceRef: 'V6_BO/strategies/a-share-strategy-pack.json', sourceVersion: pack.version || null, requiredFields: x.requiredFields })),
-    { strategyId: 'python', tier: 'native-leaf', classification: 'native', supportStatus: 'wired', sourceRef: 'V6_BO/src/core/python-three-round-evidence.js' },
-    ...research36.strategies.map(x => ({ strategyId: 'research36/' + x.id, tier: 'research36', classification: 'research', supportStatus: 'not-wired', sourceRef: 'V6_BO/strategies/research36.json', sourceVersion: research36.version, family: x.family, requiredFields: [...new Set((x.rules || []).map(r => r.field))] })),
-    ...playbooks.playbooks.map(x => ({ strategyId: 'playbook/' + x.id, tier: 'playbook', classification: 'research', supportStatus: 'not-wired', sourceRef: 'V6_BO/strategies/research-playbooks.json', sourceVersion: playbooks.version, requiredInputs: x.inputs || [] })),
+    { declaredKey: 'native:fourteen', sourceId: 'fourteen', tier: 'native-leaf', classification: 'native', supportStatus: 'wired', sourceRef: 'V6_BO/myrules.js' },
+    { declaredKey: 'native:bazi', sourceId: 'bazi', tier: 'native-leaf', classification: 'native', supportStatus: 'wired', sourceRef: 'V6_BO/bazi.js' },
+    ...gptSubStrategies().map(x => ({ declaredKey: 'gpt:' + x.name, sourceId: x.strategyId, identity: x.identity, tier: 'native-leaf', classification: 'native', supportStatus: 'wired', sourceRef: 'V6_BO/strategies/a-share-strategy-pack.json', sourceVersion: pack.version || null, requiredFields: x.requiredFields })),
+    { declaredKey: 'native:python', sourceId: 'python', tier: 'native-leaf', classification: 'native', supportStatus: 'wired', sourceRef: 'V6_BO/src/core/python-three-round-evidence.js' },
+    ...research36.strategies.map(x => ({ declaredKey: 'research36:' + x.id, sourceId: x.id, tier: 'research36', classification: 'research', supportStatus: 'not-wired', sourceRef: 'V6_BO/strategies/research36.json', sourceVersion: research36.version, family: x.family, requiredFields: [...new Set((x.rules || []).map(r => r.field))] })),
+    ...playbooks.playbooks.map(x => ({ declaredKey: 'playbook:' + x.id, sourceId: x.id, tier: 'playbook', classification: 'research', supportStatus: 'not-wired', sourceRef: 'V6_BO/strategies/research-playbooks.json', sourceVersion: playbooks.version, requiredInputs: x.inputs || [] })),
   ];
-  const ids = leaves.map(x => x.strategyId);
-  if (new Set(ids).size !== ids.length) throw Error('策略注册清单存在重复 strategyId');
-  return leaves.map(x => ({ ...x, classificationBasis: 'source-derived' }));
+  const keys = leaves.map(x => x.declaredKey);
+  if (new Set(keys).size !== keys.length) throw Error('策略注册清单存在重复 declaredKey');
+  return leaves.map(x => ({ ...x, identityBasis: IDENTITY_BASIS, classificationBasis: 'source-derived' }));
 }
 
 function buildStrategyRegistry() {
@@ -78,7 +86,7 @@ function buildStrategyRegistry() {
     declaredLeafCount: declaredLeaves().length,
     wiredLeafCount: declaredLeaves().filter(x => x.supportStatus === 'wired').length,
     notWiredLeafCount: declaredLeaves().filter(x => x.supportStatus === 'not-wired').length,
-    unclassified: ['adaptive/ma_cross', 'adaptive/donchian_breakout', 'adaptive/bollinger_reentry'],
+    unclassified: ['ma_cross', 'donchian_breakout', 'bollinger_reentry'].map(id => ({ declaredKey: 'adaptive:' + id, sourceId: id, identityBasis: IDENTITY_BASIS, classification: 'unclassified', sourceRef: 'V6_BO/src/core/adaptive-market-lab.js' })),
     excluded: [
       { kind: 'factor-pack', sourceRef: 'V6_BO/strategies/extended-factor-pack.json', reason: '因子层，不是策略' },
       { kind: 'factor-pack', sourceRef: 'V6_BO/strategies/public-research-factors.json', reason: '因子层，不是策略' },
@@ -121,11 +129,157 @@ function summarizeSubStrategyCoverage(rows = []) {
     registered: subs.length,
     declaredLeafCount: leaves.length,
     wiredLeafCount: leaves.filter(x => x.supportStatus === 'wired').length,
-    notWired: leaves.filter(x => x.supportStatus === 'not-wired').map(x => ({ strategyId: x.strategyId, supportStatus: 'not-wired', verdict: 'unknown', reason: '未接入原生逐日 runner' })),
+    notWired: leaves.filter(x => x.supportStatus === 'not-wired').map(x => ({ declaredKey: x.declaredKey, sourceId: x.sourceId, identityBasis: IDENTITY_BASIS, supportStatus: 'not-wired', verdict: 'unknown', reason: '未接入原生逐日 runner' })),
     unregisteredRows: unregistered,
     byIdentity,
     completeness: 'pending-owner-ruling',
   };
 }
 
-module.exports = { buildStrategyRegistry, summarizeSubStrategyCoverage, gptSubStrategies, declaredLeaves, MARKET_FIELDS };
+
+const plain = x => x !== null && typeof x === 'object' && !Array.isArray(x) && Object.getPrototypeOf(x) === Object.prototype;
+const nonNegInt = x => Number.isSafeInteger(x) && x >= 0;
+const finiteOrNull = x => x === null || (typeof x === 'number' && Number.isFinite(x));
+
+/**
+ * Extract the per-cell sub-strategy evidence rows from runner details.
+ * Throws on malformed rows or a duplicated identity inside one cell, so a
+ * projection/archive write can never silently drop or double-count evidence.
+ */
+function extractSubStrategyRows(details) {
+  if (!Array.isArray(details)) throw Error('子策略证据缺少逐日 details');
+  const rows = [];
+  for (const detail of details) {
+    const subs = detail && detail.results && detail.results.gpt && detail.results.gpt.subStrategies;
+    if (!plain(detail) || typeof detail.symbol !== 'string' || typeof detail.date !== 'string' || !Array.isArray(subs))
+      throw Error('子策略证据逐日行身份或结构无效');
+    const seen = new Set();
+    for (const sub of subs) {
+      if (!plain(sub) || typeof sub.identity !== 'string' || !sub.identity ||
+          !['pass', 'fail', 'unknown'].includes(sub.verdict) ||
+          !finiteOrNull(sub.score ?? null) || !finiteOrNull(sub.adjusted ?? null) ||
+          typeof sub.configurationValid !== 'boolean' ||
+          (sub.verdict !== 'unknown' && sub.configurationValid === false))
+        throw Error('子策略证据行身份、结论或数值无效');
+      if (seen.has(sub.identity)) throw Error('同一股票日期子策略身份重复，拒绝投影或归档');
+      seen.add(sub.identity);
+      rows.push({ symbol: detail.symbol, date: detail.date, name: sub.name ?? null, family: sub.family ?? null,
+        strategyId: sub.strategyId ?? null, identity: sub.identity, verdict: sub.verdict,
+        score: sub.score ?? null, adjusted: sub.adjusted ?? null, configurationValid: sub.configurationValid });
+    }
+  }
+  return rows;
+}
+
+const subStrategyEvidenceFingerprint = rows =>
+  crypto.createHash('sha256').update(JSON.stringify(rows)).digest('hex');
+
+/**
+ * Internal-consistency check for a persisted/projected evidence bundle.
+ * Deliberately does NOT compare against current source files: an archived
+ * report must stay readable after the pack changes. It verifies that the
+ * registry, coverage summary, counts and fingerprint agree with each other
+ * (and, when details are supplied, with the per-cell evidence rows).
+ * Returns false instead of throwing so archive readers can reject tampered
+ * or partial bundles without crashing; writers use the throwing projection.
+ */
+function strategyRegistryEvidenceConsistent(evidence, details) {
+  try {
+    if (!plain(evidence)) return false;
+    const { strategyRegistry: registry, subStrategyCoverage: coverage,
+      subStrategyEvidenceFingerprint: fingerprint, subStrategyCellCount: cellCount,
+      subStrategyRowCount: rowCount } = evidence;
+    if (!plain(registry) || !plain(coverage)) return false;
+    if (registry.schemaVersion !== 1 || registry.kind !== 'dtl-strategy-registry-coverage-contract' ||
+        registry.registryScope !== 'source-enumerable-native-only' ||
+        registry.completeness !== 'pending-owner-ruling' || registry.canTrade !== false) return false;
+    const subs = registry.gptSubStrategies, entries = registry.entries;
+    if (!Array.isArray(subs) || !subs.length || !Array.isArray(entries) || !entries.length) return false;
+    const identities = subs.map(s => s && s.identity);
+    if (identities.some(id => typeof id !== 'string' || !id) ||
+        new Set(identities).size !== identities.length) return false;
+    if (subs.some(s => !plain(s) || typeof s.name !== 'string' || !s.name ||
+        !(s.strategyId === null || typeof s.strategyId === 'string'))) return false;
+    if (!Array.isArray(registry.duplicateIdentities) || registry.duplicateIdentities.length) return false;
+    // A minted formal strategyId on a declared entry is an identity conflict.
+    if (entries.some(e => !plain(e) || typeof e.declaredKey !== 'string' || !e.declaredKey ||
+        e.identityBasis !== IDENTITY_BASIS || Object.hasOwn(e, 'strategyId') ||
+        !['wired', 'not-wired'].includes(e.supportStatus))) return false;
+    const declaredKeys = entries.map(e => e.declaredKey);
+    if (new Set(declaredKeys).size !== declaredKeys.length) return false;
+    if (registry.declaredLeafCount !== entries.length ||
+        registry.wiredLeafCount !== entries.filter(e => e.supportStatus === 'wired').length ||
+        registry.notWiredLeafCount !== entries.filter(e => e.supportStatus === 'not-wired').length) return false;
+    if (coverage.registered !== subs.length || coverage.completeness !== 'pending-owner-ruling' ||
+        coverage.declaredLeafCount !== entries.length ||
+        coverage.wiredLeafCount !== registry.wiredLeafCount ||
+        !nonNegInt(coverage.unregisteredRows) || !plain(coverage.byIdentity)) return false;
+    const slotKeys = Object.keys(coverage.byIdentity);
+    if (slotKeys.length !== identities.length || identities.some(id => !Object.hasOwn(coverage.byIdentity, id))) return false;
+    if (!Array.isArray(coverage.notWired)) return false;
+    const notWiredKeys = entries.filter(e => e.supportStatus === 'not-wired').map(e => e.declaredKey).sort();
+    const coverageNotWiredKeys = coverage.notWired.map(x => x && x.declaredKey).sort();
+    if (JSON.stringify(notWiredKeys) !== JSON.stringify(coverageNotWiredKeys) ||
+        coverage.notWired.some(x => !plain(x) || x.verdict !== 'unknown' || x.supportStatus !== 'not-wired')) return false;
+    if (typeof fingerprint !== 'string' || !/^[a-f0-9]{64}$/.test(fingerprint) ||
+        !nonNegInt(cellCount) || !nonNegInt(rowCount) || rowCount !== cellCount * subs.length) return false;
+    for (const sub of subs) {
+      const slot = coverage.byIdentity[sub.identity];
+      if (!plain(slot) || slot.identity !== sub.identity || slot.name !== sub.name ||
+          !['evaluated', 'unknown', 'pass', 'fail'].every(k => nonNegInt(slot[k])) ||
+          slot.evaluated !== slot.pass + slot.fail ||
+          slot.evaluated + slot.unknown !== cellCount) return false;
+    }
+    if (details !== undefined) {
+      if (!Array.isArray(details) || details.length !== cellCount) return false;
+      const rows = extractSubStrategyRows(details);
+      if (rows.length !== rowCount || coverage.unregisteredRows !== 0) return false;
+      if (subStrategyEvidenceFingerprint(rows) !== fingerprint) return false;
+      // Every cell must carry exactly the registered identity set: a missing
+      // or foreign sub-strategy is an identity conflict, not a smaller sample.
+      const registered = new Set(identities);
+      for (const detail of details) {
+        const cell = detail.results.gpt.subStrategies;
+        if (cell.length !== subs.length || cell.some(s => !registered.has(s.identity))) return false;
+      }
+      const recomputed = Object.fromEntries(subs.map(s => [s.identity, { evaluated: 0, unknown: 0, pass: 0, fail: 0 }]));
+      for (const row of rows) {
+        const slot = recomputed[row.identity];
+        if (row.verdict === 'unknown') slot.unknown++;
+        else { slot.evaluated++; slot[row.verdict]++; }
+      }
+      for (const sub of subs) {
+        const slot = coverage.byIdentity[sub.identity], again = recomputed[sub.identity];
+        if (['evaluated', 'unknown', 'pass', 'fail'].some(k => slot[k] !== again[k])) return false;
+      }
+    }
+    return true;
+  } catch { return false; }
+}
+
+/**
+ * The one projection every consumer (unified project, workbench, adaptive
+ * audit, causal diagnostics, registered-experiment journal) must use, so
+ * whitelist projections cannot drop the registry/coverage again. Validates
+ * against the runner's own per-cell details and throws on identity conflict
+ * instead of persisting a partial or contradictory bundle.
+ */
+function projectStrategyRegistryEvidence(native) {
+  if (!plain(native)) throw Error('子策略证据投影缺少原生 runner 结果');
+  const rows = extractSubStrategyRows(native.details);
+  const evidence = {
+    strategyRegistry: native.strategyRegistry,
+    subStrategyCoverage: native.subStrategyCoverage,
+    subStrategyEvidenceFingerprint: subStrategyEvidenceFingerprint(rows),
+    subStrategyCellCount: native.details.length,
+    subStrategyRowCount: rows.length,
+  };
+  if (!strategyRegistryEvidenceConsistent(evidence, native.details))
+    throw Error('子策略注册清单、覆盖汇总与逐日证据身份冲突，拒绝投影或归档');
+  return evidence;
+}
+
+const STRATEGY_REGISTRY_EVIDENCE_KEYS = ['strategyRegistry', 'subStrategyCoverage',
+  'subStrategyEvidenceFingerprint', 'subStrategyCellCount', 'subStrategyRowCount'];
+
+module.exports = { buildStrategyRegistry, summarizeSubStrategyCoverage, gptSubStrategies, declaredLeaves, MARKET_FIELDS, extractSubStrategyRows, subStrategyEvidenceFingerprint, strategyRegistryEvidenceConsistent, projectStrategyRegistryEvidence, STRATEGY_REGISTRY_EVIDENCE_KEYS, IDENTITY_BASIS };

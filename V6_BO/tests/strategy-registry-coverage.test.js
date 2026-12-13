@@ -53,10 +53,106 @@ test('complete same-session GPT snapshot evaluates every registered sub-strategy
 test('declared leaves: 8 wired native + 36 research36 + 10 playbooks, completeness never complete',()=>{
  const r=buildStrategyRegistry();
  assert.equal(r.declaredLeafCount,54);assert.equal(r.wiredLeafCount,8);assert.equal(r.notWiredLeafCount,46);
- assert.equal(new Set(r.entries.map(e=>e.strategyId)).size,54);
+ assert.equal(new Set(r.entries.map(e=>e.declaredKey)).size,54);
+ // Declared keys are not formal strategy numbers: no entry mints a strategyId,
+ // sourceId is verbatim-or-null, GPT pack subs keep the original identity.
+ assert.ok(r.entries.every(e=>!Object.hasOwn(e,'strategyId')&&e.identityBasis==='declared-key-not-formal-strategy-id'));
+ assert.ok(r.entries.filter(e=>e.declaredKey.startsWith('gpt:')).every(e=>e.sourceId===null&&typeof e.identity==='string'));
+ assert.ok(r.entries.filter(e=>e.tier==='research36').every(e=>e.declaredKey==='research36:'+e.sourceId));
+ assert.ok(r.unclassified.every(e=>e.identityBasis==='declared-key-not-formal-strategy-id'&&e.sourceId));
  assert.ok(r.entries.filter(e=>e.supportStatus==='not-wired').every(e=>e.classification==='research'));
  assert.equal(r.commonDenominator.benchmarkStatus,'unknown-pending-qs');
  assert.ok(r.pendingRatification.length>=5);
  const c=summarizeSubStrategyCoverage([]);
  assert.equal(c.notWired.length,46);assert.ok(c.notWired.every(x=>x.verdict==='unknown'));
+});
+
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {projectStrategyRegistryEvidence,strategyRegistryEvidenceConsistent,STRATEGY_REGISTRY_EVIDENCE_KEYS}=require('../src/core/strategy-registry-coverage');
+const {runUnifiedStrategyProject}=require('../src/core/unified-strategy-project');
+const {runCompleteWorkbench}=require('../src/core/complete-workbench');
+const E=require('../src/core/native-strategy-experiment'),S=require('../src/core/research-workspace-store');
+const {readNativeExperiment}=require('../src/core/native-strategy-experiment-view');
+const {validateDataset}=require('../src/core/historical-validation');
+const chainDates=Array.from({length:44},(_,i)=>new Date(Date.UTC(2025,0,i+1)).toISOString().slice(0,10));
+const chainHistory=()=>({source:'fixture',asOf:chainDates.at(-1),stocks:[{code:'600001',bars:chainDates.map((date,i)=>({date,open:10+i*.01,close:10+i*.01,high:10.5+i*.01,low:9.5+i*.01,volume:100000}))}]});
+const evidenceOf=o=>Object.fromEntries(STRATEGY_REGISTRY_EVIDENCE_KEYS.map(k=>[k,o[k]]));
+
+test('whitelist projections retain registry/coverage evidence identical to runner',()=>{
+ const native=runNativeDaily(chainHistory());
+ const expected=projectStrategyRegistryEvidence(native);
+ const unified=runUnifiedStrategyProject(chainHistory());
+ assert.deepEqual(evidenceOf(unified),expected);
+ assert.equal(unified.native.details[0].results.gpt.subStrategies.length,pack.strategies.length);
+ const workbench=runCompleteWorkbench({history:chainHistory()});
+ assert.deepEqual(evidenceOf(workbench.strategies),expected);
+ const {fixture}=require('./helpers/adaptive-fixture');
+ const {adaptNativeStrategies}=require('../src/core/native-adaptive-adapter');
+ const x=fixture(40);for(const s of x.stocks)for(const b of s.bars)delete b.originalRuleSignals;
+ x.nativeEvidence={schemaVersion:1};
+ const adapted=adaptNativeStrategies(x,x.stocks);
+ const adaptiveNative=runNativeDaily({source:x.source,provider:x.provider,asOf:x.asOf,stocks:x.stocks},{generatedAt:x.decisionAt});
+ assert.deepEqual(evidenceOf(adapted.audit),projectStrategyRegistryEvidence(adaptiveNative));
+ const {nativePointInTime}=require('../src/core/research-causal-diagnostics');
+ const causal=nativePointInTime({history:chainHistory()},chainDates[39]);
+ assert.equal(causal.subStrategyCellCount,40);
+ assert.ok(strategyRegistryEvidenceConsistent(evidenceOf(causal),causal.details));
+});
+
+test('registered experiment journal archives sub-strategy evidence; readback and retry are lossless and idempotent',t=>{
+ const parent=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-registry-evidence-'));fs.chmodSync(parent,0o700);
+ t.after(()=>fs.rmSync(parent,{recursive:true,force:true}));
+ const root=path.join(parent,'research'),options={experiment:{root,experimentId:'registry-evidence',seed:7}};
+ const result=runUnifiedStrategyProject(chainHistory(),options);
+ const expected=evidenceOf(runUnifiedStrategyProject(chainHistory()));
+ assert.deepEqual(evidenceOf(result.report),expected);
+ const bytes=()=>fs.readdirSync(root).filter(n=>/^\d{6}\.json$/.test(n)).sort()
+  .map(n=>[n,fs.readFileSync(path.join(root,n),'utf8')]);
+ const before=bytes();
+ const read=readNativeExperiment(root,{experimentId:'registry-evidence',includeReport:true});
+ assert.equal(read.reportStatus,'original-stored-report-not-recomputed');
+ assert.deepEqual(evidenceOf(read.report),expected);
+ assert.ok(strategyRegistryEvidenceConsistent(evidenceOf(read.report)));
+ // Identical retry reuses the archived result without replay or journal writes.
+ const again=runUnifiedStrategyProject(chainHistory(),options);
+ assert.equal(again.experiment.reused,true);
+ assert.equal(again.experiment.resultId,result.experiment.resultId);
+ assert.deepEqual(evidenceOf(again.report),expected);
+ assert.deepEqual(bytes(),before);
+ // Legacy archive without the evidence keys stays readable; partial or
+ // tampered bundles are rejected rather than repaired.
+ const events=S.readEvents(root),reg=events[0],report=events[1].data.report;
+ const legacy=structuredClone(report);
+ for(const k of STRATEGY_REGISTRY_EVIDENCE_KEYS)delete legacy[k];
+ assert.equal(E.archiveReportReadable(legacy,reg.data),true);
+ const partial=structuredClone(report);delete partial.subStrategyCoverage;
+ assert.equal(E.archiveReportReadable(partial,reg.data),false);
+ const tampered=structuredClone(report);
+ Object.values(tampered.subStrategyCoverage.byIdentity)[0].unknown++;
+ assert.equal(E.archiveReportReadable(tampered,reg.data),false);
+ const minted=structuredClone(report);
+ minted.strategyRegistry.entries[0].strategyId='invented-formal-id';
+ assert.equal(E.archiveReportReadable(minted,reg.data),false);
+});
+
+test('identity conflicts are rejected before archiving, never silently dropped or repaired',t=>{
+ for(const change of ['foreign-identity','coverage-mismatch','duplicate-cell-identity']){
+  const parent=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-registry-conflict-'));fs.chmodSync(parent,0o700);
+  t.after(()=>fs.rmSync(parent,{recursive:true,force:true}));
+  const root=path.join(parent,'research'),h=chainHistory();
+  const options={experiment:{root,experimentId:'conflict-'+change,seed:3}};
+  const resolved=E.experimentOptions(h,options,validateDataset(h));
+  const native=runNativeDaily(h,{snapshots:{},pythonEvidence:{}});
+  const value=runUnifiedStrategyProject(h,{...resolved,experiment:undefined});
+  if(change==='foreign-identity')native.details[0].results.gpt.subStrategies[0].identity='["id","foreign"]';
+  if(change==='duplicate-cell-identity')native.details[0].results.gpt.subStrategies[1].identity=
+   native.details[0].results.gpt.subStrategies[0].identity;
+  if(change==='coverage-mismatch')Object.values(value.subStrategyCoverage.byIdentity)[0].unknown++;
+  assert.throws(()=>E.runRegisteredExperiment({history:h,options:resolved},()=>({value,native})),undefined,change);
+  assert.deepEqual(S.readEvents(root).map(e=>e.data.type),[E.REGISTER,E.FAILED],change);
+ }
+ // Projection itself refuses a native result whose coverage disagrees with details.
+ const native=runNativeDaily(chainHistory());
+ Object.values(native.subStrategyCoverage.byIdentity)[0].pass++;
+ assert.throws(()=>projectStrategyRegistryEvidence(native),/身份冲突/);
 });
