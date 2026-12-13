@@ -272,8 +272,8 @@ function attemptValid(e, reg) {
 // Original-archive consumption: validate registration/result linkage and
 // budget from the journal itself; orphan or over-budget attempts are
 // reported invalid, never consumed as results.
-function readExperimentResults(root, { asOf = Date.now() } = {}) {
-  const events = S.readEvents(root, { asOf });
+function readExperimentResults(root, { asOf = Date.now(), events: supplied } = {}) {
+  const events = supplied || S.readEvents(root, { asOf });
   const regEvents = events.filter(e => e.kind === 'diagnostic' && e.data?.mode === REGISTER);
   const regs = new Map(regEvents.map(e => [e.hash, e]));
   // Duplicate registration identity: two registrations claiming one
@@ -347,5 +347,34 @@ function projectDiagnostic(event, events) {
       : 'invalid-orphan-research-experiment',
     valid, maxTrials: valid ? reg.data.budget.maxTrials : null };
 }
+/**
+ * Knowledge-index source projection (read-only): shape a validated
+ * experiment result like the original knowledge sources
+ * (type/identity/sourceId/references) so C/QS can adopt it by adding one
+ * source branch. Orphan/invalid/unknown results fail closed to null;
+ * this does not write knowledge records or certify the result.
+ */
+function projectExperimentKnowledgeSource(root, resultId, { asOf = Date.now(), events } = {}) {
+  const read = readExperimentResults(root, { asOf, events });
+  const row = read.results.find(r => r.id === resultId);
+  if (!row) return { status: 'invalid-or-unknown-experiment-result',
+    source: null, adoption: 'pending-c-qs-knowledge-source-branch', ...flags };
+  return { status: 'pending-owner-ruling',
+    source: { type: 'experiment-result',
+      identity: { experimentId: row.experimentId, kind: row.kind },
+      sourceId: row.id, sourceRecordedAt: row.recordedAt,
+      summary: { status: row.status, trialNumber: row.trialNumber,
+        maxTrials: row.maxTrials, hypothesis: row.hypothesis,
+        resultSummary: row.summary, reason: row.reason,
+        meaning: '原实验入口归档结果；未独立验证，不认证策略优势或可成交收益' },
+      references: [{ kind: 'research-experiment-result', id: row.id }] },
+    adoption: { status: 'pending-owner-ruling', requiredRulings: [
+      { owner: 'C/QS', field: 'knowledge source kind',
+        receiptRequired: 'research-knowledge-index.source 增加 experiment-result 分支并回读 journal 复验 linkage 后才可登记' },
+      { owner: 'QS', field: 'validUntil/identity',
+        receiptRequired: 'QS 确认知识有效期与 identity 口径（experimentId+kind）' }] },
+    ...flags };
+}
 module.exports = { REGISTER, RESERVED, RESULT, FAILED, KINDS, registerExperiment,
-  runFeedQuarantineExperiment, runAblationExperiment, readExperimentResults, projectDiagnostic };
+  runFeedQuarantineExperiment, runAblationExperiment, readExperimentResults, projectDiagnostic,
+  projectExperimentKnowledgeSource };

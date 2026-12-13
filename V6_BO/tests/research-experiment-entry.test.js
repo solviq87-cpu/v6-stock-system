@@ -165,3 +165,22 @@ test('concurrent runners occupy budget atomically before execution, never overru
   assert.throws(() => E.runFeedQuarantineExperiment(dir, 'feed-race',
     [report(1, true)]), /预算已耗尽/);
 });
+
+test('knowledge-source projection + workspace summary consume validated results only', t => {
+  const dir = root(t);
+  E.registerExperiment(dir, feedReg('feed-k'));
+  E.runFeedQuarantineExperiment(dir, 'feed-k', [report(1, false), report(2, true), report(3, false)]);
+  const read = E.readExperimentResults(dir);
+  assert.equal(read.results.length, 1);
+  const proj = E.projectExperimentKnowledgeSource(dir, read.results[0].id);
+  assert.equal(proj.status, 'pending-owner-ruling');
+  assert.equal(proj.source.type, 'experiment-result');
+  assert.equal(proj.source.identity.experimentId, 'feed-k');
+  assert.ok(proj.adoption.requiredRulings.length >= 1);
+  const orphan = E.projectExperimentKnowledgeSource(dir, 'f'.repeat(64));
+  assert.equal(orphan.source, null);
+  const view = require('../src/core/research-workspace').workspaceView(dir, {}, {});
+  assert.equal(view.experimentResults.results.length, 1);
+  assert.equal(view.experimentResults.readOnly, true);
+  assert.equal(view.experimentResults.autoPromotion, false);
+});
