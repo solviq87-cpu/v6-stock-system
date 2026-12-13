@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "operation": "copy-only-existing-volume-reference-projection",
+  "runId": "dtl48-volume-reference-copy-publication-once-20261213",
+  "publicationPlanSha256": "8a1bbf60338ad0d81a5ea49e7654333a8c52a1d6ca313535a71b5f9aa57bccb5",
+  "writerSha256": "6bef9457a2247b925293d7aa22739ad9e9265d151bc187465bb610148fb78beb",
+  "files": [
+    {
+      "name": "publication-claim.json",
+      "bytes": 266,
+      "sha256": "7f28b95e4970cf5b79a7fb8b22168bb2d910214a435af6f64010be1825106877"
+    },
+    {
+      "name": "600276-result.json",
+      "bytes": 30418,
+      "sha256": "4d53e4d170e73d0e3e4b03a111a9747fc1438707abe0ac5e22180c4457604494"
+    },
+    {
+      "name": "600276-independent.json",
+      "bytes": 1423,
+      "sha256": "d270dc991f18701fc926d7a07a19d60da61a0d2d3694a7fc14a7e551f2575e08"
+    },
+    {
+      "name": "600519-result.json",
+      "bytes": 29651,
+      "sha256": "17874960f641aa67f48b1bfcbcca58a4719d7cc5e51ea2f4c528acf40766d14d"
+    },
+    {
+      "name": "600519-independent.json",
+      "bytes": 1423,
+      "sha256": "5c014d750173d8363d86d2f09e744208ff3c8ea9b09a42bfd66dc7c5d421f873"
+    },
+    {
+      "name": "601012-result.json",
+      "bytes": 32512,
+      "sha256": "50f979e2e908718ff0b97428b3bf6609ae5ceb0cb8c12e8ff0da05109bc89168"
+    },
+    {
+      "name": "601012-independent.json",
+      "bytes": 1423,
+      "sha256": "e70964664cabe9e8bf56b1b182b0415b9e041fd1d4b4086492eb4342038ce8d7"
+    },
+    {
+      "name": "all-four-summary.json",
+      "bytes": 1347,
+      "sha256": "7edc10c23a7999fcac13ad2038beb37242917ec81ab2dbd4193364ed364459df"
+    },
+    {
+      "name": "PUBLIC_READOUT.md",
+      "bytes": 9715,
+      "sha256": "5f67674a529b52af9951dce223bb99b0f7fd7fc400ead11eb514dc27ac2c0e8b"
+    }
+  ],
+  "error": null,
+  "exitCode": 0,
+  "newPredicateOrLabelOrStatisticalOrMarketComputations": 0,
+  "originalGroupExit": 1,
+  "correctedVerificationExit": 1,
+  "globalComparisonCount": 22724,
+  "globalDifferences": 1,
+  "automaticRetries": 0,
+  "canTrain": false,
+  "canTrade": false,
+  "canNotify": false
+}
