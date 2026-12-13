@@ -54,9 +54,11 @@ test('same receipt hash reused across checks is an identity conflict',()=>{
  const e=env(1,{licenseScope:'x',priceBasis:'y'});
  const r=assessDtlDataReceiptReadiness({asOf,evidence:{
   'source-scope-receipt':e,'fund-flow-receipt':{...e,unit:'cny',scope:'all-a'}}});
- assert.equal(row(r,'source-scope-receipt').status,'ready-to-consume');
- assert.equal(row(r,'fund-flow-receipt').status,'invalid-receipt');
- assert.ok(row(r,'fund-flow-receipt').missing.includes('reused-receipt-across-checks'));
+ // Both sides of a contested identity are invalid: the first occurrence
+ // may be the impostor, so it must not stay ready-to-consume.
+ for(const k of ['source-scope-receipt','fund-flow-receipt']){
+  assert.equal(row(r,k).status,'invalid-receipt',k);
+  assert.ok(row(r,k).missing.includes('reused-receipt-across-checks'),k);}
 });
 
 test('frozen cohort maturity: pending stays waiting with next date, matured ready, dup unknown',()=>{
@@ -141,4 +143,37 @@ test('wired into buildSystemReadiness only when evidence supplied (default uncha
  assert.equal(wired.dtlDataReceiptReadiness.conditionCount,41);
  assert.equal(wired.canTrade,false);
  assert.throws(()=>assessDtlDataReceiptReadiness({asOf:0,evidence:{}}));
+});
+
+test('illegal calendar dates are rejected fail-closed, never RangeError',()=>{
+ for(const bad of ['2026-13-01','2026-00-10','2026-12-32','2026-02-29','2026-04-31']){
+  const r=assessDtlDataReceiptReadiness({asOf,evidence:{
+   'source-scope-receipt':env(1,{licenseScope:'x',priceBasis:'y',coverageStart:bad})}});
+  assert.equal(row(r,'source-scope-receipt').status,'invalid-receipt',bad);
+  assert.ok(row(r,'source-scope-receipt').missing.includes('coverageWindow'),bad);}
+ const leap=assessDtlDataReceiptReadiness({asOf,evidence:{
+  'source-scope-receipt':env(1,{licenseScope:'x',priceBasis:'y',
+   coverageStart:'2024-02-29',coverageEnd:'2024-03-01'})}});
+ assert.equal(row(leap,'source-scope-receipt').status,'ready-to-consume');
+ const series=assessDtlDataReceiptReadiness({asOf,evidence:{
+  'index-breadth-same-window':env(1,{rows:[{date:'2026-13-01',indexReturn:.01,
+   advancers:1,decliners:2,limitUp:0,limitDown:0,turnover:1}]})}});
+ assert.equal(row(series,'index-breadth-same-window').status,'invalid-receipt');
+});
+
+test('ready check with changed receipt/detail reruns; identical stays idempotent',()=>{
+ const v1=assessDtlDataReceiptReadiness({asOf,evidence:{
+  'fund-flow-receipt':env(2,{unit:'cny',scope:'all-a'})}});
+ const v2=assessDtlDataReceiptReadiness({asOf,evidence:{
+  'fund-flow-receipt':env(3,{unit:'cny',scope:'all-a',observedCount:99})}});
+ assert.equal(row(v1,'fund-flow-receipt').status,'ready-to-consume');
+ assert.equal(row(v2,'fund-flow-receipt').status,'ready-to-consume');
+ assert.notEqual(v1.fingerprint,v2.fingerprint);
+ assert.deepEqual(planDtlIncrementalRerun(v1,v2).rerunOriginalConsumers,['fund-flow-receipt']);
+ assert.deepEqual(planDtlIncrementalRerun(v1,v1).rerunOriginalConsumers,[]);
+ const rows1=[{date:'2026-12-10',indexReturn:.01,advancers:900,decliners:3000,limitUp:20,limitDown:800,turnover:1e11}];
+ const rows2=[...rows1,{date:'2026-12-11',indexReturn:-.02,advancers:500,decliners:3400,limitUp:10,limitDown:1200,turnover:9e10}];
+ const s1=assessDtlDataReceiptReadiness({asOf,evidence:{'index-breadth-same-window':env(1,{rows:rows1})}});
+ const s2=assessDtlDataReceiptReadiness({asOf,evidence:{'index-breadth-same-window':env(1,{rows:rows2})}});
+ assert.deepEqual(planDtlIncrementalRerun(s1,s2).rerunOriginalConsumers,['index-breadth-same-window']);
 });

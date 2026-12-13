@@ -1,6 +1,6 @@
-# Muse接续：原80项中的96个未验条件
+# Muse接续：原80项中的未验条件（原96，现95）
 
-原80/452不变。候选42/356；合并前正式42/349，最终以#1066/#168实际回执为准。剩余整项38，细项96。分类沿旧111审查求交：A2/B61/C0/D11/E22；不把历史分类冒充当前全部外阻。
+原80/452不变。62.f已于batch34按原条件验收，正式43/357；剩余整项37，细项95。分类沿旧111审查求交：A2/B61/C0/D11/E22；不把历史分类冒充当前全部外阻。
 
 机器可读原句、入口、方法、owner、解除条件见 [完整JSON](MUSE_REMAINING_96_20261213.json)。
 
@@ -1264,11 +1264,11 @@
 
 源码/证据：`V6_BO/src/core/research-problem-intake.js`；`V6_BO/src/core/research-knowledge-index.js`；`V6_BO/src/core/intelligence-evolution.js`；`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`。
 
-## 62.f｜通知洪峰实验
+## 62.f｜通知洪峰实验（已验收，batch34）
 
 重大风险通知不被普通消息阻塞
 
-状态：该队列层边界已实测；整条件未验收；继承分类：A；责任：C通知队列/调用者；A时效/重复审查，DTL不实发。
+状态：已验收（#1070经#1086合入dev，feishuq.js p0PreemptMs=3000双触发有界抢占、未知不重试保去重）；整62闭合，43/80、357/452。原状态：该队列层边界已实测；整条件未验收；继承分类：A；责任：C通知队列/调用者；A时效/重复审查，DTL不实发。
 
 依据：原queue实测active普通消息/补发阻塞P0，悬挂例风险到期未派发；这是具体安全时效缺口非行情不足。
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "purpose": "原DTL Muse交接：准确96未验条件，非新台账/非取消/非新验收",
+  "purpose": "原DTL Muse交接剩余清单：62.f已于batch34按原条件验收（43/80、357/452），现95未验条件；非新台账/非取消",
   "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
   "canonicalPath": "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
   "originalItems": 80,
@@ -52,10 +52,9 @@
     "51",
     "53",
     "54",
-    "62",
     "80"
   ],
-  "remainingConditions": 96,
+  "remainingConditions": 95,
   "historicalClassificationIntersection": {
     "A": 2,
     "B": 61,
@@ -3539,40 +3538,6 @@
         "V6_BO/src/core/evolution-research-statistics.js",
         "V6_BO/src/core/research-stats-validity.js",
         "V6_BO/tests/evolution-statistics.test.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "62.f",
-      "originalTaskNumber": "62",
-      "originalTaskTitle": "通知洪峰实验",
-      "originalRequirement": "重大风险通知不被普通消息阻塞",
-      "originalVerificationUnchanged": "该队列层边界已实测；整条件未验收",
-      "category": "A",
-      "reason": "原queue实测active普通消息/补发阻塞P0，悬挂例风险到期未派发；这是具体安全时效缺口非行情不足。",
-      "entryRefs": [
-        "queue"
-      ],
-      "wiringStatus": "原优先队列/guard/重试已有；active阶段风险时效合同待修",
-      "releaseCondition": "C/A明确重大风险deadline/普通任务有界占用及未知发送结局，修原队列/调用者，不绕重试幂等或真实准入；只需必要原回归。",
-      "owner": "C通知队列/调用者；A时效/重复审查，DTL不实发",
-      "existingConsumers": [
-        "createQueue",
-        "drain/runAttempt：running期间P0不能中断active"
-      ],
-      "currentVerification": "该队列层边界已实测；整条件未验收",
-      "currentEvidence": [
-        "E-FLOOD",
-        "E-FLOOD-INDEPENDENT",
-        "E-FLOOD-RUN",
-        "E-FLOOD-PUBLICATION",
-        "E-FLOOD-REPORT",
-        "E-NOTIFICATION-LAYERS"
-      ],
-      "entryPaths": [
-        "V6_BO/feishuq.js",
-        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json",
-        "V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json"
       ],
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },

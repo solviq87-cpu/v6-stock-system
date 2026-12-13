@@ -1348,6 +1348,13 @@
       "canTrain": false,
       "canTrade": false,
       "canNotify": false
+    },
+    {
+      "id": "E-NUMBERED34-62F",
+      "kind": "原62.f纯工程队列抢占的已合dev证据登记",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch34-20261214/README.md",
+      "summary": "#1070经#1086合入dev 0e81c893（CI17/17）：feishuq.js默认p0PreemptMs=3000，普通回执挂起时定时器与P0晚到入队双触发有界抢占、未知不重试，普通补发退避让位P0，4项专测覆盖。只签队列层不被普通消息无限阻塞，不认证真实producer/准入/去重/时效/送达/SLA。",
+      "testedVersion": "0e81c89350c3f4490656d294170ce27f949258ab"
     }
   ],
   "knownData": [
@@ -11565,8 +11572,8 @@
       "originalNumber": "62",
       "title": "通知洪峰实验",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批6独立验收条件62.a，不附加其他编号的独立前提。",
+      "taskState": "实际验收通过",
+      "engineeringStatus": "62.f纯工程队列抢占已合dev并按原句登记；整62七条件齐备闭合，不附加其他编号前提。",
       "experimentStatus": "一次真实队列批次完成5个合成虚拟情景，各5000普通tasks；独立只读Python固定场景算术0错，不重跑queue",
       "dataStatus": {
         "status": "指定合成队列输入及结果可用",
@@ -11595,7 +11602,12 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-followup-20261212/audit.json",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-followup-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch6-20261212/audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch6-20261212/README.md"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch6-20261212/README.md",
+        "V6_BO/feishuq.js",
+        "V6_BO/tests/similar-entity-and-risk-queue.test.js",
+        "V6_BO/tests/similar-entity-wiring.test.js",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch34-20261214/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch34-20261214/README.md"
       ],
       "evidence": [
         "E-FLOOD",
@@ -11604,17 +11616,18 @@
         "E-FLOOD-PUBLICATION",
         "E-FLOOD-REPORT",
         "E-NOTIFICATION-LAYERS",
-        "E-C-NOTIFICATION-1031"
+        "E-C-NOTIFICATION-1031",
+        "E-NUMBERED34-62F"
       ],
       "knownLimits": [
         "4800或4819任务排队阶段拒绝/移除未派发；P0先于pending普通任务，常规1200虚拟ms，普通限流重试后5700。",
-        "P0不能抢占已执行普通任务；hung由原25s guard标未知1，风险到26200虚拟ms被实验10s TTL hook拦截1，这两个结局分开。",
         "重复载荷仍200次普通sink尝试，queue本身不去重；不据该层断言全系统重复通知。虚拟时延不是真实网络延迟，模拟接受不是真实送达。",
         "本实验未加载正式Webhook/凭据，内核禁网；正式条件、上游去重、跨通道/实际接收归C/A/D，不签完整62。",
         "已按原e10接线区分手工摘要CLI、业务私密queue与OTP安全lane；不能用手工15秒或OTP越过悬挂普通回执的控制签全部股票风险通知。",
-        "已接受dev继承原C#1031通知原件/持久派发安全；原DTL队列/故障实验仍按独立固定旧版本保留，不冒新准入、真实送达、生产或新实验验收。"
+        "已接受dev继承原C#1031通知原件/持久派发安全；原DTL队列/故障实验仍按独立固定旧版本保留，不冒新准入、真实送达、生产或新实验验收。",
+        "62.f已按队列层纯工程原句登记：普通回执挂起有界3000ms抢占、未知不重试；旧洪峰hung/TTL反例保留为修复前证据。真实送达/生产SLA未认证。"
       ],
-      "nextExecutable": "共享具体队列上限、P0 active阻塞与实验TTL边界给C/A；正式准入/上游去重/风险时效须原责任线独立验收，本线不实发或降低通知条件。",
+      "nextExecutable": "整62已闭合；真实producer/正式准入/上游去重/跨通道时效/真实送达归C/A/D原责任线，不由本登记代签，本线不实发。",
       "acceptanceConditions": [
         {
           "id": "62.a",
@@ -11686,16 +11699,17 @@
         {
           "id": "62.f",
           "requirement": "重大风险通知不被普通消息阻塞",
-          "verification": "该队列层边界已实测；整条件未验收",
+          "verification": "已验收",
           "evidence": [
             "E-FLOOD",
             "E-FLOOD-INDEPENDENT",
             "E-FLOOD-RUN",
             "E-FLOOD-PUBLICATION",
             "E-FLOOD-REPORT",
-            "E-NOTIFICATION-LAYERS"
+            "E-NOTIFICATION-LAYERS",
+            "E-NUMBERED34-62F"
           ],
-          "proofLimit": "5000tasks不是正式准入信号；queue不去重不推断上游；实验TTL hook不认证正式时效；active普通任务/重试仍阻塞P0，不能签不被普通消息阻塞。；原特定通知层控制已继承，未贯通真实市场风险producer、全部去重/时效/收件或全复合故障。"
+          "proofLimit": "原句纯工程队列条件：#1070经#1086合入dev 0e81c893（CI17/17），V6_BO/feishuq.js默认p0PreemptMs=3000：普通任务已派发回执挂起且P0等待时，派发后定时器或P0晚到入队两触发点均在有界时限内按结果未知结算普通任务（不重试、保留去重持有语义）放行P0；普通限流补发退避亦让位于等待中P0。4项62.f专测覆盖重试让位、晚到P0、宽限内等待、挂起让位未知不重试。只签队列层不被普通消息无限阻塞；不认证真实市场风险producer、正式准入/上游去重、跨通道时效、真实送达或生产SLA，旧洪峰hung/TTL反例原样保留。"
         },
         {
           "id": "62.g",
@@ -11711,7 +11725,7 @@
           "proofLimit": "只签本模拟共享队列的优先级/1200ms及有限重试限流检查与未向真实飞书发送：原默认不改、内存sink、内核禁网、无Webhook/凭据；不代表真实送达或P0绝不阻塞。"
         }
       ],
-      "wholeItemAccepted": false
+      "wholeItemAccepted": true
     },
     {
       "id": 63,
@@ -20084,8 +20098,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 204,
-    "newCatalogReferences": 93,
+    "catalogAfter": 205,
+    "newCatalogReferences": 94,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -20120,7 +20134,7 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 1183,
+    "assetPathsAfter": 1188,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
@@ -20278,8 +20292,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 204,
-    "newCatalogReferences": 87,
+    "catalogAfter": 205,
+    "newCatalogReferences": 88,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -20715,7 +20729,7 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 1183,
+    "assetPathsAfter": 1188,
     "newLocatedAssetPaths": 127,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
@@ -21144,6 +21158,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/audit.json",
       "sha256": "e9cec7cb48c2290d4c671a04ca542235ffd311da541b8ad0ee1c951c2ef5a027",
       "newConditionCount": 5
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch34-20261214/audit.json",
+      "sha256": "e6ce178636f49f084a8c6a8bac9c3d49c8149db982aecd3120902cef3d9fd446",
+      "newConditionCount": 1
     }
   ],
   "officialArchiveIncrement20261212": {
