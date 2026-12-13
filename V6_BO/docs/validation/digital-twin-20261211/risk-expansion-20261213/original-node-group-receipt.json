@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "runId": "reviewed-once-risk-four-stock-20261213",
+  "sourceCommit": "9815f6dc691ff7929aa14b94c76806ee0267c079",
+  "preparedPlanSha256": "5de88dd8327a4b37a506ad00660bf7a6f2d3fb8f5e19e17312752fe392a05b78",
+  "runs": [
+    {
+      "symbol": "600050",
+      "sourceCommit": "9815f6dc691ff7929aa14b94c76806ee0267c079",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null,
+      "finalGuardError": null,
+      "elapsedSeconds": 1.6422535580059048,
+      "postExitWait4": {
+        "maxRssKiB": 107340,
+        "userSeconds": 1.074943,
+        "systemSeconds": 0.409478
+      },
+      "inputReceiptSha256": "5cfbb3959987826419c990d0fda5befd0d02c7fc2ab1329b1f60f7e5c38dc4e9",
+      "reusedLabelResultSha256": "fdc2399b41f38d38932f115bbd1047c0bd24c9f853155eb245d94658c1478c5e",
+      "resultSha256": "6eff2c4f488c0734edb9ef6680fcef9cc5458ba07fab0cdd258a6d2cc827981b",
+      "stdoutSha256": "2efa5a64c9201b4d305e68971ce8b910c972d2e75d7c64b99532ecb2d9c8f84e",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "automaticRetries": 0
+    },
+    {
+      "symbol": "600276",
+      "sourceCommit": "9815f6dc691ff7929aa14b94c76806ee0267c079",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null,
+      "finalGuardError": null,
+      "elapsedSeconds": 1.3878683390212245,
+      "postExitWait4": {
+        "maxRssKiB": 107048,
+        "userSeconds": 1.013273,
+        "systemSeconds": 0.27608
+      },
+      "inputReceiptSha256": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+      "reusedLabelResultSha256": "7e1c28283b9b01aa6321822d9a2367bdc59aaf22729e94c8c43e28d1bcf11527",
+      "resultSha256": "fa9c0743be9ae78e996b63604e4317129f93dd042d55148aa5838a60801d5787",
+      "stdoutSha256": "0c79f0c06d2bc031bed527d33328a3471defe07253ab65639454041fbedfb1fd",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "automaticRetries": 0
+    },
+    {
+      "symbol": "600519",
+      "sourceCommit": "9815f6dc691ff7929aa14b94c76806ee0267c079",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null,
+      "finalGuardError": null,
+      "elapsedSeconds": 1.3565089530020487,
+      "postExitWait4": {
+        "maxRssKiB": 108036,
+        "userSeconds": 1.055996,
+        "systemSeconds": 0.20438699999999999
+      },
+      "inputReceiptSha256": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a",
+      "reusedLabelResultSha256": "5c291bd941b16650afd4ba534db2ba9362839920df0d5c93a28cb90f782cb8bc",
+      "resultSha256": "ec4ef73ac8ae80a9e4f4d4f663828b5722e39fb1b2e2b6289fe279be0617d74b",
+      "stdoutSha256": "78afbb977482d4be2f56e1ef313b5396e02858786c2b0fddac3ac007dcc384ba",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "automaticRetries": 0
+    },
+    {
+      "symbol": "601012",
+      "sourceCommit": "9815f6dc691ff7929aa14b94c76806ee0267c079",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null,
+      "finalGuardError": null,
+      "elapsedSeconds": 1.2921712390088942,
+      "postExitWait4": {
+        "maxRssKiB": 106824,
+        "userSeconds": 0.978715,
+        "systemSeconds": 0.22186699999999998
+      },
+      "inputReceiptSha256": "492164b468ba45194e7cd92a6bb8de2e908523d914749e6125805e0b5553b3a1",
+      "reusedLabelResultSha256": "0ca2e3ad62b5dd7eb4eb865f8b37babb3f130b5677e89c0afcc4aae52e000426",
+      "resultSha256": "6ffbec69b756c6ab9b223f8465ae2fa87caa30d4c81d8819a887330335898fd5",
+      "stdoutSha256": "fe2299ebc8e9016372c3814193c9bc699cc6c69e44c3a2619e7732dd635fbfbd",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "automaticRetries": 0
+    }
+  ],
+  "remainingNotAttempted": [],
+  "stopped": null,
+  "elapsedSeconds": 6.037655097985407,
+  "newPriceLabelCalculations": 0,
+  "oldFivePatternStudyDriverCalls": 0,
+  "oldFivePatternTargetFunctionsAdditionallyCalled": 0,
+  "old600000Calls": 0,
+  "newNetworkAcquisitions": 0,
+  "automaticRetries": 0,
+  "canTrade": false,
+  "canNotify": false
+}
