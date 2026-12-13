@@ -60,6 +60,12 @@ const FLAGS = { readOnly: true, canTrade: false, canNotify: false,
   changesWeights: false, autoPromotion: false, promotionEligible: false,
   productionApproved: false, statisticalAdvantageVerified: false };
 
+const thresholdsSane = (a, b) => finite(a) && finite(b)
+  && a >= -100 && a <= 100 && b > a && b <= 1000;
+const changePctSane = x => finite(x) && x >= -100 && x <= 1000;
+const validDay = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)
+  && !Number.isNaN(Date.parse(x + 'T00:00:00Z'))
+  && new Date(x + 'T00:00:00Z').toISOString().slice(0, 10) === x;
 const boundedRefs = xs => [...new Set((Array.isArray(xs) ? xs : []).filter(hash64))].sort().slice(0, MAX_REFS);
 const boundedDays = xs => [...new Set((Array.isArray(xs) ? xs : [])
   .filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(0, MAX_REFS);
@@ -107,11 +113,12 @@ function reclassificationRejection(row, wrapperThresholds) {
       || wrapperThresholds.missedPct !== embedded.missedPct))
     return 'case-thresholds-conflict';
   const { successPct, missedPct } = embedded ?? wrapperThresholds ?? {};
-  if (!finite(successPct) || !finite(missedPct)
+  if (!thresholdsSane(successPct, missedPct)
     || !['selected', 'blocked', 'near', 'contrast'].includes(row?.role)
-    || !finite(row?.changePct)
+    || !changePctSane(row?.changePct)
     || (row?.horizonDays != null
-      && (!Number.isSafeInteger(row.horizonDays) || row.horizonDays < 1)))
+      && (!Number.isSafeInteger(row.horizonDays) || row.horizonDays < 1
+        || row.horizonDays > 250)))
     return 'case-evidence-incomplete-for-reclassification';
   const status = row.exclusionKindStatus ?? null;
   const explicit = status === 'legacy-field'
@@ -147,7 +154,7 @@ function caseRejection(row, wrapperThresholds) {
     return 'exclusion-kind-unknown-or-conflict';
   if (row.exclusionKind != null && !EXCLUSION_KINDS.includes(row.exclusionKind))
     return 'exclusion-kind-unknown-or-conflict';
-  if (typeof row.code !== 'string' || !row.code || !hash64(row.freezeHash))
+  if (!/^\d{6}$/.test(row.code || '') || !hash64(row.freezeHash))
     return 'case-identity-or-original-hash-missing-or-invalid';
   return reclassificationRejection(row, wrapperThresholds);
 }
@@ -238,7 +245,7 @@ function projectDetectionSignals(input = {}) {
       refutation: '不重叠 cohort 未复现同方向结果，或分母/身份证据不足以区分偶然波动。',
       evidenceRefs: [{ kind: 'frozen-review-case', freezeHash: row.freezeHash,
         code: row.code, role: identity.role, horizonDays: identity.horizonDays,
-        targetDate: text(row.target, 10), changePct: finite(row.changePct) ? row.changePct : null }],
+        targetDate: validDay(row.target) ? row.target : null, changePct: finite(row.changePct) ? row.changePct : null }],
       discoveryRefs: [identity], budget: null,
       source: { producer: 'review-case-contract', caseType: row.type,
         missedReason: text(row.missedReason, 80),
@@ -266,6 +273,12 @@ function projectDetectionSignals(input = {}) {
       : draftEvidenceRejection(d);
     if (reason) { reject('hypothesis-draft', identity, reason,
       { caseType: typeof d?.caseType === 'string' ? d.caseType : null }); continue; }
+    // 发现集引用必须绑定本草案身份，防借用他人案例充当发现集
+    if (Array.isArray(d.discoveryCaseRefs) && d.discoveryCaseRefs.length
+      && d.discoveryCaseRefs.some(r => !r || r.freezeHash !== d.originalHash || r.code !== d.code)) {
+      reject('hypothesis-draft', identity, 'draft-discovery-ref-mismatch',
+        { caseType: d.caseType }); continue;
+    }
     const confirm = ['success', 'correct-rejection'].includes(d.caseType);
     const signal = draftSignal({
       signalKind: 'hypothesis-draft', objectiveProposed: 'review-case-learning-v1',
@@ -301,11 +314,16 @@ function projectDetectionSignals(input = {}) {
         continue;
       }
       const reason = !identity.conclusionId || !hash64(group?.inputFingerprint)
+          || !identity.groupId || !identity.system || identity.horizon === null
         ? 'conclusion-identity-or-input-fingerprint-missing-or-invalid'
-        : conclusion && conclusion.status !== 'active' ? 'conclusion-withdrawn-or-inactive'
-        : conclusion && hash64(conclusion.inputFingerprint)
-          && conclusion.inputFingerprint !== group.inputFingerprint
+        : !conclusion ? 'conclusion-not-found-in-stratified-output'
+        : conclusion.status !== 'active' ? 'conclusion-withdrawn-or-inactive'
+        : !hash64(conclusion.inputFingerprint)
+          || conclusion.inputFingerprint !== group.inputFingerprint
           ? 'conclusion-input-fingerprint-conflict'
+        : !validDay(tw.splitDate)
+          || !Number.isSafeInteger(group?.commonSamples) || group.commonSamples < 2
+          ? 'degradation-evidence-incomplete'
         : !finite(tw.differencePct) || !Array.isArray(tw.ci95Pct)
           ? 'degradation-evidence-incomplete'
         // 退化须与 #1077 生产者定义一致并独立复算：difference<0、
@@ -362,6 +380,15 @@ function projectDetectionSignals(input = {}) {
         reason: 'single-day-occurrence-retained-not-a-learning-problem' }); continue;
     }
     const days = boundedDays(g.days), freezeHashes = boundedRefs(g.freezeHashes);
+    // 重复证据一致性：dayCount 须与实际 days+截断数对账，出现次数
+    // 不得少于天数，须有冻结身份可追溯；自报 repeated/dayCount
+    // 无证据支撑时拒绝，防伪造重复错误进学习。
+    const daysTruncated = Number.isSafeInteger(g.daysTruncated) && g.daysTruncated >= 0
+      ? g.daysTruncated : 0;
+    if (days.length + daysTruncated !== identity.dayCount || days.length < 1
+      || !(identity.occurrenceCount >= identity.dayCount) || freezeHashes.length < 1) {
+      reject('repeated-error', identity, 'repeated-error-evidence-inconsistent'); continue;
+    }
     const signal = draftSignal({
       signalKind: 'repeated-error', objectiveProposed: 'repeated-review-error-v1',
       direction: 'investigate-defect', identity,

@@ -223,3 +223,44 @@ test('重分类复验：伪造资格/证据不一致/超预算草案/退化CI含
   }
   assert.equal(deg({}).counts.accepted, 1); // 合法退化仍可进投影
 });
+
+test('深层证据校验：退化结论缺失/重复证据不一致/草案引用借用/极端自报全拒绝', () => {
+  // 退化：结论不在 stratified 输出内、splitDate 无效、commonSamples 不足
+  let x = stratified('degraded'); x.conclusions = [];
+  assert.equal(projectDetectionSignals({ stratified: x }).rejected[0].reason,
+    'conclusion-not-found-in-stratified-output');
+  x = stratified('degraded'); x.groups[0].systems[0].timeWindow.splitDate = 'not-a-date';
+  assert.equal(projectDetectionSignals({ stratified: x }).rejected[0].reason,
+    'degradation-evidence-incomplete');
+  x = stratified('degraded'); x.groups[0].commonSamples = 1;
+  assert.equal(projectDetectionSignals({ stratified: x }).rejected[0].reason,
+    'degradation-evidence-incomplete');
+  // 重复错误：dayCount 与 days 对不上 / 无冻结身份 / 次数少于天数
+  const hist = g => ({ byWarningCode: [g], byFailureKind: [] });
+  const base = { code: 'scan-evidence-incomplete', occurrenceCount: 3, dayCount: 3,
+    repeated: true, days: ['2026-12-08', '2026-12-09', '2026-12-10'],
+    freezeHashes: [H('1')], daysTruncated: 0, freezeHashesTruncated: 0 };
+  assert.equal(projectDetectionSignals({ diagnosticsHistory: hist(base) }).counts.accepted, 1);
+  for (const bad of [{ ...base, dayCount: 99 }, { ...base, days: [] },
+      { ...base, freezeHashes: [] }, { ...base, occurrenceCount: 2 },
+      { ...base, days: ['2026-12-08', 'bad-day', '2026-12-10'] }]) {
+    const r = projectDetectionSignals({ diagnosticsHistory: hist(bad) });
+    assert.equal(r.counts.accepted, 0, JSON.stringify(bad));
+    assert.equal(r.rejected[0].reason, 'repeated-error-evidence-inconsistent');
+  }
+  // 草案发现集引用借用他人身份拒绝
+  const ev = { derivedType: 'failure', role: 'selected', changePct: -3, horizonDays: 5,
+    thresholds: { successPct: 0, missedPct: 5 }, exclusionKind: null,
+    exclusionKindStatus: 'missing', inScanScope: false, missedReason: null };
+  const draft = { status: 'pending-owner-ruling', caseType: 'failure', learningEligible: true,
+    code: '600000', originalHash: H('a'), horizonDays: 5, hypothesis: 'h', target: 't',
+    refutation: 'r', budget: { maxTrials: 3 }, classificationEvidence: ev,
+    discoveryCaseRefs: [{ freezeHash: H('b'), code: '600001', role: 'selected', horizonDays: 5 }] };
+  assert.equal(projectDetectionSignals({ hypothesisDrafts: [draft] }).rejected[0].reason,
+    'draft-discovery-ref-mismatch');
+  // 极端阈值/不可能涨跌幅/代码格式自报拒绝
+  for (const bad of [caseRow('success', { thresholds: { successPct: -999, missedPct: 5 } }),
+      caseRow('failure', { changePct: -150 }), caseRow('failure', { code: 'ABC' })]) {
+    assert.equal(projectDetectionSignals({ cases: [bad] }).counts.accepted, 0);
+  }
+});
