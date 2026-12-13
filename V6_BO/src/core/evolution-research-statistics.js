@@ -63,20 +63,23 @@ function distribution(values) {
 function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
   if (!Array.isArray(rows) || rows.length > 100000 || !stamp(asOf) || ![1, 5, 20, 60].includes(horizon)) throw Error('共同样本参数无效');
   const candidates = new Map(), malformedMembers = new Set(), exclusions = {};
+  const rowExclusions = {}, candidateExclusions = {}; let unidentifiableRows = 0;
   const skip = reason => { exclusions[reason] = (exclusions[reason] || 0) + 1; };
+  const skipRow = reason => { skip(reason); rowExclusions[reason] = (rowExclusions[reason] || 0) + 1; };
+  const skipCandidate = reason => { skip(reason); candidateExclusions[reason] = (candidateExclusions[reason] || 0) + 1; };
   // Resolve an identifiable candidate before validating its mutable contract.
   // A known malformed version of the same candidate is not harmless absence.
   const candidateKey = r => typeof r.symbol === 'string' && /^\d{6}$/.test(r.symbol) && date(r.signalDate) &&
     ['eastmoney', 'tencent', 'native-replay'].includes(r.provider) && fingerprint(r.scopeFingerprint) ?
     JSON.stringify([r.symbol, r.signalDate, r.provider, r.scopeFingerprint, r.horizon]) : null;
   for (const r of rows) {
-    if (!r || !SYSTEMS.includes(r.system) || r.horizon !== horizon) { skip('other-system-or-horizon'); continue; }
+    if (!r || !SYSTEMS.includes(r.system) || r.horizon !== horizon) { skipRow('other-system-or-horizon'); continue; }
     // Direct row inputs must obey the SAME purpose isolation as workspace
     // projections. Legitimate modeled paper outcomes are not teaching data.
-    if (testObservation(r) || r.quality === '演示样本') { skip('test-or-demo-observation'); continue; }
+    if (testObservation(r) || r.quality === '演示样本') { skipRow('test-or-demo-observation'); continue; }
     // A genuinely later first receipt cannot contaminate an earlier review.
     // Broken clocks, however, do not prove that a record was not yet visible.
-    if (stamp(r.recordedAt) && r.recordedAt > asOf) { skip('not-yet-known'); continue; }
+    if (stamp(r.recordedAt) && r.recordedAt > asOf) { skipRow('not-yet-known'); continue; }
     const key = candidateKey(r);
     if (typeof r.symbol !== 'string' || !/^\d{6}$/.test(r.symbol) || !date(r.signalDate) || !date(r.entryDate) || !date(r.exitDate) || r.entryDate <= r.signalDate || r.exitDate <= r.entryDate ||
         !['eastmoney', 'tencent', 'native-replay'].includes(r.provider) || r.priceBasis !== 'unadjusted' || !validIdentityLabel(r.version, 256) ||
@@ -84,30 +87,31 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
         !stamp(r.signalAt) || !stamp(r.recordedAt) || !stamp(r.outcomeKnownAt) || r.signalAt > r.recordedAt ||
         new Date(r.signalAt + 28800000).toISOString().slice(0, 10) !== r.signalDate || r.signalAt < Date.parse(r.signalDate + 'T15:00:00+08:00') ||
         r.recordedAt >= Date.parse(r.entryDate + 'T09:30:00+08:00') || r.outcomeKnownAt < Date.parse(r.exitDate + 'T15:10:00+08:00')) {
-      if (key !== null) malformedMembers.add(key);
-      skip('invalid-time-source-or-contract'); continue;
+      if (key !== null) malformedMembers.add(key); else unidentifiableRows++;
+      skipRow('invalid-time-source-or-contract'); continue;
     }
-    if (Math.max(r.signalAt, r.recordedAt, r.outcomeKnownAt) > asOf) { skip('not-yet-known'); continue; }
+    if (Math.max(r.signalAt, r.recordedAt, r.outcomeKnownAt) > asOf) { skipRow('not-yet-known'); continue; }
     if (!candidates.has(key)) candidates.set(key, []);
     candidates.get(key).push(r);
   }
   const groups = new Map();
+  for (const identity of malformedMembers) if (!candidates.has(identity)) candidates.set(identity, []);
   for (const [identity, candidate] of candidates) {
-    if (malformedMembers.has(identity)) { skip('invalid-member-of-common-candidate'); continue; }
+    if (malformedMembers.has(identity)) { skipCandidate('invalid-member-of-common-candidate'); continue; }
     const bySystem = new Map(); let ambiguous = false;
     for (const r of candidate) {
       const prior = bySystem.get(r.system);
       if (prior && !isDeepStrictEqual(prior, r)) ambiguous = true;
       else bySystem.set(r.system, r);
     }
-    if (ambiguous) { skip('ambiguous-version-or-duplicate'); continue; }
-    if (!SYSTEMS.every(s => bySystem.has(s))) { skip('missing-system'); continue; }
+    if (ambiguous) { skipCandidate('ambiguous-version-or-duplicate'); continue; }
+    if (!SYSTEMS.every(s => bySystem.has(s))) { skipCandidate('missing-system'); continue; }
     const ordered = SYSTEMS.map(s => bySystem.get(s)), r = ordered[0];
-    if (ordered.some(x => !['pass', 'fail'].includes(x.verdict))) { skip('unknown-verdict'); continue; }
-    if (ordered.some(x => x.status !== 'paper-estimate' || !finite(x.netReturnPct) || !finite(x.priceReturnPct))) { skip('unverified-execution-or-outcome'); continue; }
-    if (ordered.some(x => !validPaperOutcome(x))) { skip('impossible-paper-outcome'); continue; }
+    if (ordered.some(x => !['pass', 'fail'].includes(x.verdict))) { skipCandidate('unknown-verdict'); continue; }
+    if (ordered.some(x => x.status !== 'paper-estimate' || !finite(x.netReturnPct) || !finite(x.priceReturnPct))) { skipCandidate('unverified-execution-or-outcome'); continue; }
+    if (ordered.some(x => !validPaperOutcome(x))) { skipCandidate('impossible-paper-outcome'); continue; }
     const signature = x => JSON.stringify([x.signalAt, x.entryDate, x.exitDate, x.regime, x.costFingerprint, x.scopeFingerprint, x.priceBasis]);
-    if (ordered.some(x => signature(x) !== signature(r) || Math.abs(x.netReturnPct - r.netReturnPct) > 1e-8 || Math.abs(x.priceReturnPct - r.priceReturnPct) > 1e-8)) { skip('different-window-cost-or-environment'); continue; }
+    if (ordered.some(x => signature(x) !== signature(r) || Math.abs(x.netReturnPct - r.netReturnPct) > 1e-8 || Math.abs(x.priceReturnPct - r.priceReturnPct) > 1e-8)) { skipCandidate('different-window-cost-or-environment'); continue; }
     const versions = Object.fromEntries(ordered.map(x => [x.system, x.version]));
     const key = hash([r.provider, r.regime, r.horizon, r.costFingerprint, r.scopeFingerprint, versions]);
     if (!groups.has(key)) groups.set(key, { id: key, provider: r.provider, regime: r.regime, horizon, versions,
@@ -118,7 +122,14 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
       verdicts: Object.fromEntries(ordered.map(x => [x.system, x.verdict])), evidence: ordered.map(x => x.runId || x.evidenceId || null) });
   }
   for (const group of groups.values()) group.rows.sort((a, b) => a.signalDate.localeCompare(b.signalDate) || a.symbol.localeCompare(b.symbol));
-  return { groups: [...groups.values()], exclusions, candidateCount: candidates.size, inputRows: rows.length, asOf, horizon };
+  const commonCandidates = [...groups.values()].reduce((n, g) => n + g.rows.length, 0);
+  const denominator = { inputRows: rows.length, identifiableCandidates: candidates.size,
+    unidentifiableRows, commonCandidates,
+    excludedCandidates: candidates.size - commonCandidates,
+    reconciled: candidates.size - commonCandidates ===
+      Object.values(candidateExclusions).reduce((a, b) => a + b, 0) };
+  return { groups: [...groups.values()], exclusions, rowExclusions, candidateExclusions,
+    denominator, candidateCount: candidates.size, inputRows: rows.length, asOf, horizon };
 }
 
 function workspaceStatisticalRows(events, { asOf = Date.now(), ...feeOptions } = {}) {
@@ -268,7 +279,7 @@ function strategyCompetition(rows, options = {}) {
       rankingCriterion: 'common-window-mean-net-return',
       estimator: 'equal-candidate exposure then equal-window mean; rejected signal holds cash; shared mature denominator' };
   });
-  return report({ status: groups.length ? 'research-only' : 'not-evaluated', groups, exclusions: common.exclusions,
+  return report({ status: groups.length ? 'research-only' : 'not-evaluated', groups, exclusions: common.exclusions, rowExclusions: common.rowExclusions, candidateExclusions: common.candidateExclusions, denominator: common.denominator,
     commonSamples: common.groups.reduce((n, g) => n + g.rows.length, 0), source: 'first-server-receipt-workspace-evidence', asOf: common.asOf,
     reason: groups.length ? null : '四策略缺少同版本、时点、成本、环境及已成熟可核验的共同样本',
     limitations: ['所有数值是共同候选的纸面暴露估计，不是账户净值', '未知不按失败或零收益填入；不同版本与环境分别比较', '重叠持有区间不构成独立收益观测，排名不触发生产调权'] });
@@ -333,7 +344,7 @@ function fusionStudy(rows, options = {}) {
       predefinedFusionConfigurations: variants.length + 1,
       voteHistogram: [0, 1, 2, 3, 4].map(count => ({ votes: count, n: g.rows.filter(r => votes(r) === count).length })) };
   });
-  return report({ status: groups.length ? 'descriptive-only' : 'not-evaluated', groups, exclusions: common.exclusions,
+  return report({ status: groups.length ? 'descriptive-only' : 'not-evaluated', groups, exclusions: common.exclusions, rowExclusions: common.rowExclusions, candidateExclusions: common.candidateExclusions, denominator: common.denominator,
     reason: groups.length ? null : '缺少四策略共同成熟样本', promotion: 'never',
     limitations: ['融合及消融使用相同候选与现金分母；不选择最优变体', '常数信号或收益的相关系数未知；重叠样本不用于显著性声明',
       '八种门槛/消融变体及一种等权融合均须计入后续试验披露，不变更生产四策略',

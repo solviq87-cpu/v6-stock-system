@@ -274,7 +274,7 @@ test('old EOD data on next calendar day is never presented as today, nor permitt
  assert.equal(fs.readFileSync(config.historyFile,'utf8'),old);
  assert.equal(fs.existsSync(config.marketFile),false);
 });
-test('stale same-day source and expired factor/pick snapshot block before any write',t=>{
+test('stale same-day source and expired factor/pick snapshot block capture, attempt recorded',t=>{
  const {config}=setup(t),day=days[currentIndex];
  const stale=runDailyCycle(config,{mode:'capture',apply:true,
   now:at(day,'16:35:00')});
@@ -286,7 +286,11 @@ test('stale same-day source and expired factor/pick snapshot block before any wr
  const bad=runDailyCycle(config,{mode:'capture',apply:true,now:at(day)});
  assert.equal(bad.status,'blocked-source-or-signal-evidence');
  assert.deepEqual(bad.blockedStages,['signal-time-factor-freeze-contract']);
- assert.equal(fs.existsSync(config.captureDir),false);
+ // DTL: apply-mode missed capture leaves an immutable attempt trace,
+ // but no receipt/cohort (not a training day).
+ const names=fs.readdirSync(config.captureDir);
+ assert.ok(names.some(n=>n.startsWith('capture-attempt-')));
+ assert.ok(!names.some(n=>n.startsWith('receipt-')||n.startsWith('cohort-')));
  assert.equal(fs.existsSync(config.marketFile),false);
 });
 test('old valid price rewrite is blocked at sync; prior cohort and market are not damaged',t=>{

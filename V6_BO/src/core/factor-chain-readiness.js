@@ -7,7 +7,7 @@
  * market freshness, model profitability, or an active WorkBuddy deployment.
  */
 const fs=require('node:fs'),path=require('node:path');
-const {discoverCaptures,firstMaturedArchive,hash}=require('./factor-maturity-manifest');
+const {discoverCaptures,discoverCaptureGaps,firstMaturedArchive,hash}=require('./factor-maturity-manifest');
 const {readJson,readSnapshot}=require('./forward-tracking-store');
 const {verifyAndJoin}=require('./factor-shadow-evolution');
 const {readEpisodeReport,latestAccepted}=require('../../scripts/factor-shadow-worker');
@@ -25,7 +25,7 @@ function normalizePaths({captureDir,trackingDir,manifestFile,modelDir}={}){
   safeNew(key.endsWith('Dir')?path.join(fields[key],'readiness-check.json'):fields[key]);
  return fields;
 }
-function inspectResearchChain(config,{now=Date.now()}={}){
+function inspectResearchChain(config,{now=Date.now(),expectedDays=null}={}){
  const {captureDir,trackingDir,manifestFile,modelDir}=normalizePaths(config);
  if(!Number.isSafeInteger(now)||now<=0)throw Error('研究链检查时间无效');
  const base={schemaVersion:1,mode:'v6-factor-research-chain-readiness',
@@ -99,7 +99,13 @@ function inspectResearchChain(config,{now=Date.now()}={}){
  else if(manifestDays<36)status='insufficient-independent-h5-days';
  else if(!previous)status='shadow-model-not-accepted';
  else status='shadow-research-version-present';
+ const gaps=discoverCaptureGaps(captureDir);
+ const expected=Array.isArray(expectedDays)?expectedDays.filter(d=>typeof d==='string') : null;
  return {...base,status,
+  captureCoverage:{expectedDays:expected?expected.length:null,capturedDays:captures.length,
+   missingCaptureDays:expected?expected.filter(d=>!all.has(d)):null,
+   partialCaptureDays:gaps.partialDays,attemptDays:gaps.attemptDays,
+   status:expected?'enumerated':'unknown-no-expected-calendar'},
   signalDays:captures.length,maturedH5Days:snapshotDays.length,
   pendingH5Days:pendingH5.length,
   missingObservationDays:missingObservations.length,

@@ -61,6 +61,23 @@ function discoverCaptures(captureDir,{now=Date.now()}={}){
  // Incomplete capture writes carry no receipt and therefore cannot train.
  return receipts.map(name=>verifyDailyCapture(path.join(captureDir,name),{now}));
 }
+
+// DTL 41/44/45/09: 漏跑/部分捕获可见性。partial=有 cohort/features 无 receipt
+// （不计训练日但必须报告存在）；attempt=apply 模式漏跑落痕文件。
+function discoverCaptureGaps(captureDir){
+ if(typeof captureDir!=='string'||!path.isAbsolute(captureDir)||
+    !fs.existsSync(captureDir)||!fs.statSync(captureDir).isDirectory())
+  return {partialDays:[],attemptDays:[]};
+ const names=fs.readdirSync(captureDir);
+ const receipts=new Set(names.map(x=>/^receipt-(\d{4}-\d{2}-\d{2})\.json$/.exec(x)?.[1]).filter(Boolean));
+ const partial=new Set();
+ for(const n of names){const m=/^(?:cohort|features)-(\d{4}-\d{2}-\d{2})\.json$/.exec(n);
+  if(m&&!receipts.has(m[1]))partial.add(m[1]);}
+ const attemptDays=[];
+ for(const n of names.sort()){const m=/^capture-attempt-(\d{4}-\d{2}-\d{2})-(.+)\.json$/.exec(n);
+  if(m)attemptDays.push({day:m[1],status:m[2]});}
+ return {partialDays:[...partial].sort(),attemptDays};
+}
 function firstMaturedArchive(stateFile,features,{now=Date.now()}={}){
  const dir=path.join(path.dirname(stateFile),'forward-tracking-history');
  if(!fs.existsSync(dir))return null;
@@ -164,4 +181,4 @@ function verifyCanonicalManifestLineage(manifest,{now=Date.now()}={}){
   independentExchangeCalendarVerified:false,canTrade:false,
   productionWeightsChanged:false};
 }
-module.exports={verifyDailyCapture,discoverCaptures,firstMaturedArchive,createManifest,verifyCanonicalManifestLineage,hash};
+module.exports={verifyDailyCapture,discoverCaptures,discoverCaptureGaps,firstMaturedArchive,createManifest,verifyCanonicalManifestLineage,hash};

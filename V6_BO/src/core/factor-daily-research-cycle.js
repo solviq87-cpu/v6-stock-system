@@ -9,7 +9,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const {readJson}=require('./forward-tracking-store');
 const {adaptAuthorizedHistory}=require('./factor-authorized-market-bridge');
-const {discoverCaptures}=require('./factor-maturity-manifest');
+const {discoverCaptures,hash}=require('./factor-maturity-manifest');
 const {inspectResearchChain}=require('./factor-chain-readiness');
 const {safeNew}=require('../../scripts/factor-shadow-evolution');
 const {acquireAccountGuard}=require('./account-process-lock');
@@ -96,6 +96,23 @@ function checkSource(config,mode,now){
  if(mismatched)throw Error('历史冻结的价格供应商或数据集与当次行情来源不同');
  return {status:'ready',asOf:market.asOf,signalDays:capture.length};
 }
+
+// DTL 41/44/45/09: apply 模式漏跑落痕。preview 零写；休市 skip 不落痕
+// （避免假漏跑）；同日同状态不可变，重复尝试返回既有记录不覆盖。
+function recordCaptureAttempt(config,check,now){
+ const day=check.asOf||currentDay(now);
+ const body={schemaVersion:1,mode:'v6-factor-capture-attempt',signalDay:day,
+  status:check.status,failedStages:check.failedStages??[],attemptedAt:now,canTrade:false};
+ const file=path.join(config.captureDir,`capture-attempt-${day}-${check.status}.json`);
+ fs.mkdirSync(config.captureDir,{recursive:true,mode:0o700});
+ try{fs.writeFileSync(file,JSON.stringify({...body,integrity:hash(body)},null,2),{flag:'wx',mode:0o600});
+  return {recorded:true,file};}
+ catch(e){if(e.code!=='EEXIST')throw e;
+  const existing=readJson(file);const {integrity,...rest}=existing;
+  if(integrity!==hash(rest)||existing.signalDay!==day||existing.status!==check.status)
+   throw Error('既有捕获漏跑记录完整性不一致');
+  return {recorded:false,file,existing:true};}
+}
 function inspectResult(config,now){
  const r=inspectResearchChain({captureDir:config.captureDir,
   trackingDir:config.trackingDir,manifestFile:config.manifestFile,
@@ -133,10 +150,14 @@ function runDailyCycle(config,{mode='observe',apply=false,now=Date.now()}={}){
     !Number.isSafeInteger(now)||now<=0)
   throw Error('模式必须为capture或observe，apply必须为显式布尔值');
  const check=checkSource(config,mode,now);
- if(check.status!=='ready')
+ if(check.status!=='ready'){
+  let attempt=null;
+  if(mode==='capture'&&apply&&['skip-source-observation-too-old','blocked-source-or-signal-evidence'].includes(check.status))
+   attempt=recordCaptureAttempt(config,check,now);
   return publicStatus('preflight',check.status,{
    sourceDay:check.asOf??null,
-   blockedStages:check.failedStages??[],applied:false});
+   blockedStages:check.failedStages??[],applied:false,
+   captureAttemptRecorded:attempt?attempt.recorded:null});}
  if(!apply)return publicStatus('preflight','preview-'+mode+'-ready',
   {sourceDay:check.asOf,signals:check.expectedSignals??null,
    selectedFactors:check.selectedFactors??[],
