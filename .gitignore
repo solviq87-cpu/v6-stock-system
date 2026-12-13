@@ -24,6 +24,7 @@ V6_BO/data/stock-observations/
 V6_BO/data/stock-observation-queue/
 V6_BO/data/news-evidence/
 V6_BO/data/research-workspace/
+V6_BO/data/market-breadth-daily/
 V6_BO/data/research-workspace-forecasts/
 
 # Private historical-maintenance budget and supplier retry state

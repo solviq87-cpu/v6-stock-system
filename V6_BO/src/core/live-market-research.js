@@ -17,7 +17,16 @@ const {reviewMarketPhenomena}=require('./market-phenomenon-review');
 const liveActivity=createDormantActivityReview();
 const {createBreadthDailyTracker}=require('./market-breadth-daily');
 const liveBreadthDaily=createBreadthDailyTracker();
-async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date.now(),scores,scoreSource,scoreDate,minCoverage=0.8,candidates=[],sectorMembership,expansionTracker,crowdingTracker,activityTracker,breadthDailyTracker,breadthExpectedDates,clock}={}){
+// Persistent trackers are cached per store root so the original entry keeps
+// one accumulation identity per private journal; a process restart rebuilds
+// it from the journal instead of starting from an empty in-memory series.
+const persistentBreadthDaily=new Map();
+function breadthTrackerFor(root,authorize){
+ if(!persistentBreadthDaily.has(root))
+  persistentBreadthDaily.set(root,createBreadthDailyTracker({storeRoot:root,authorize}));
+ return persistentBreadthDaily.get(root);
+}
+async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date.now(),scores,scoreSource,scoreDate,minCoverage=0.8,candidates=[],sectorMembership,expansionTracker,crowdingTracker,activityTracker,breadthDailyTracker,breadthExpectedDates,breadthDailyRoot,breadthDailyAuthorize,clock}={}){
  // The payload cannot advance the decision clock. Physical fetches use the
  // system clock; replay readers stay frozen unless an explicit clock is supplied.
  const sampleClock=clock??(fetchSnapshot===fetchEastmoneySnapshot?Date.now:()=>now);
@@ -60,7 +69,7 @@ async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date
  // Daily breadth accumulation (09.c-f/k/s, 30.b) consumes the same explicit
  // capture this entry already fetched: no extra fetch, no ranking effect.
  // A blocked capture is a noted gap, never a stored day.
- const breadthTracker=breadthDailyTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveBreadthDaily:createBreadthDailyTracker());
+ const breadthTracker=breadthDailyTracker??(breadthDailyRoot?breadthTrackerFor(breadthDailyRoot,breadthDailyAuthorize):fetchSnapshot===fetchEastmoneySnapshot?liveBreadthDaily:createBreadthDailyTracker());
  // Breadth accumulation is a research side-projection: a throwing tracker
  // (or invalid expected-dates/minCoverage) must degrade to an explicit
  // unknown, never break the original research entry. Coverage floor matches

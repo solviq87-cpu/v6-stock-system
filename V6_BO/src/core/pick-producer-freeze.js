@@ -299,4 +299,29 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
  }
  return result;
 }
-module.exports={captureProducerPublication,freezeProducerPublication,reviewProducerPublications,matchesRegisteredProducerTask,frozenScanStageArchives};
+// Historical scanCode readback: the in-memory latest stages die with the
+// process, but each candidate-pool freeze already carries the full grouped
+// archive in its sourceContext. Read the LATEST candidate-pool freeze for
+// the requested day from the original private journal and look the code up
+// in that exact archive. A latest freeze whose archive is legacy-absent,
+// over-budget or conflicting fails closed to unknown -- an earlier freeze
+// is never substituted, because it describes a different scan.
+function readFrozenScanStage({root,day,code,now=Date.now()}={}){
+ const base={code:typeof code==='string'?code:null,day:isAShareCalendarDate(day)?day:null,
+  source:'frozen-candidate-pool-archive',rejectionCauseVerified:false,
+  poolFunds:null,fundsArchive:null};
+ if(!base.day)return {...base,stage:'unknown',status:'invalid-day',reason:'scan-day-invalid',finishedAt:null,stagesHash:null,freezeHash:null};
+ if(!/^\d{6}$/.test(base.code||''))return {...base,stage:'unknown',status:'invalid-code',reason:'security-code-invalid',finishedAt:null,stagesHash:null,freezeHash:null};
+ const events=store.readEvents(directory(root,day),{asOf:now});
+ const freezes=events.filter(e=>e?.data?.type===TYPE&&e.data.producer==='candidate-pool');
+ if(!freezes.length)return {...base,stage:'not-recorded',status:'unknown',
+  reason:'no-candidate-pool-freeze-for-day',finishedAt:null,stagesHash:null,freezeHash:null};
+ const latest=freezes.at(-1),archive=latest.data.sourceContext?.scanStages??null;
+ const found=require('./candidate-scan-coverage').lookupScanStage(archive,code,{day});
+ return {...base,stage:found.stage,status:found.status,reason:found.reason,
+  finishedAt:typeof archive?.finishedAt==='number'?archive.finishedAt:
+   typeof latest.data.sourceContext?.finishedAt==='number'?latest.data.sourceContext.finishedAt:null,
+  capturedAt:latest.data.capturedAt??null,stagesHash:found.stagesHash,freezeHash:latest.hash,
+  freezeCount:freezes.length};
+}
+module.exports={captureProducerPublication,freezeProducerPublication,reviewProducerPublications,matchesRegisteredProducerTask,frozenScanStageArchives,readFrozenScanStage};
