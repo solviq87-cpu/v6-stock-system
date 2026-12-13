@@ -128,3 +128,40 @@ test('duplicate registration identity and duplicate trialNumber are invalid, nev
     'invalid-registration-research-experiment');
   assert.equal(reg.experimentId, 'feed-dup');
 });
+
+test('concurrent runners occupy budget atomically before execution, never overrun', async t => {
+  const dir = root(t);
+  E.registerExperiment(dir, feedReg('feed-race', 2));
+  const { spawn } = require('node:child_process');
+  const entry = path.resolve(__dirname, '../src/core/research-experiment-entry.js');
+  const reports = JSON.stringify([report(1, false), report(2, true), report(3, false)]);
+  // Each child would execute the classifier if it got a slot; losers must be
+  // refused at reservation time, before any execution/archive of a result.
+  const child = `
+    const E = require(${JSON.stringify(entry)});
+    try {
+      const out = E.runFeedQuarantineExperiment(${JSON.stringify(dir)}, 'feed-race', ${reports});
+      process.stdout.write('OK ' + out.trialNumber);
+    } catch (e) { process.stdout.write('ERR ' + (e.code || e.message)); }`;
+  const run = () => new Promise((resolve, reject) => {
+    const c = spawn(process.execPath, ['-e', child], { encoding: 'utf8' });
+    let out = '', err = '';
+    c.stdout.on('data', d => { out += d; }); c.stderr.on('data', d => { err += d; });
+    c.on('error', reject); c.on('close', () => resolve(out || ('STDERR ' + err)));
+  });
+  const outcomes = await Promise.all(Array.from({ length: 6 }, run));
+  const ok = outcomes.filter(x => x.startsWith('OK '));
+  const refused = outcomes.filter(x => x === 'ERR RESEARCH_EXPERIMENT_BUDGET_EXHAUSTED');
+  assert.equal(ok.length, 2, outcomes.join(' | '));
+  assert.deepEqual(ok.map(x => x.slice(3)).sort(), ['1', '2']);
+  assert.equal(refused.length, 4, outcomes.join(' | '));
+  const read = E.readExperimentResults(dir);
+  assert.equal(read.reservations, 2);
+  assert.equal(read.results.length, 2);
+  assert.equal(read.invalid.length, 0);
+  assert.deepEqual(read.results.map(r => r.trialNumber).sort(), [1, 2]);
+  // A reservation whose runner died still occupies its slot (no refund):
+  // budget stays exhausted for a later sequential runner too.
+  assert.throws(() => E.runFeedQuarantineExperiment(dir, 'feed-race',
+    [report(1, true)]), /预算已耗尽/);
+});

@@ -28,6 +28,7 @@ const { MAX_TRIALS } = require('./factor-global-trial-budget');
 const REGISTER = 'research-experiment-registration-v1';
 const RESULT = 'research-experiment-result-v1';
 const FAILED = 'research-experiment-failed-v1';
+const RESERVED = 'research-experiment-reserved-v1';
 const KINDS = ['subcondition-ablation', 'feed-discrepancy-quarantine'];
 const ABLATION_DRIVER = path.resolve(__dirname, '../../docs/validation/digital-twin-20261211/native-subcondition-ablation.cjs');
 const flags = { ...S.FLAGS, canTrain: false, autoPromotion: false, rankingAuthorized: false,
@@ -75,8 +76,14 @@ function registrations(events, id) {
   return events.filter(e => e.kind === 'diagnostic' && e.data?.mode === REGISTER && e.data.experimentId === id);
 }
 function attempts(events, registrationHash) {
-  return events.filter(e => e.kind === 'diagnostic' && [RESULT, FAILED].includes(e.data?.mode) &&
+  return events.filter(e => e.kind === 'diagnostic' && [RESERVED, RESULT, FAILED].includes(e.data?.mode) &&
     e.data.registrationId === registrationHash);
+}
+// Distinct trial slots already occupied (reserved, completed or failed).
+// A reservation occupies its slot permanently: a crash after reserving
+// still spent the inspected trial, it is never silently refunded.
+function usedTrials(events, registrationHash) {
+  return new Set(attempts(events, registrationHash).map(e => e.data.trialNumber));
 }
 function registerExperiment(root, input, { beforeCommit, now = Date.now() } = {}) {
   const data = { ...validateRegistration(input), asOf: now };
@@ -102,37 +109,100 @@ function requireRegistration(root, experimentId, kind) {
     reg.data.parametersFingerprint !== S.digest(reg.data.parameters)) fail('实验登记完整性或权限边界无效');
   return { events, reg };
 }
-// Budget is enforced twice: before execution (fail fast, no wasted run) and
-// inside the journal lock at append time (a concurrent run cannot slip a
-// trial past the registered budget).
-function appendAttempt(root, reg, data, { beforeCommit, now }) {
-  const trialNumber = attempts(S.readEvents(root), reg.hash).length + 1;
-  return S.appendEvent(root, 'diagnostic', { ...data, trialNumber, asOf: now },
-    { requestId: `exp_${data.mode === RESULT ? 'result' : 'failed'}_${reg.data.experimentId}_${trialNumber}`,
-      now, beforeCommit,
-      beforeCommitLocked: ctx => attempts(ctx.events, reg.hash).length === trialNumber - 1 &&
-        trialNumber <= reg.data.budget.maxTrials });
+// Budget is occupied ATOMICALLY BEFORE execution, not checked after it:
+// the reservation event is appended under the journal lock with a locked
+// re-check that its trial slot is still free and within budget. Concurrent
+// runners therefore cannot all execute and only discover the overrun when
+// archiving; a runner that loses the slot race either takes the next free
+// slot or is refused before its execute callback ever runs.
+// Transient journal contention (lock busy, snapshot extension, a peer's
+// later recordedAt) is retried boundedly; it must neither refund a slot
+// nor turn a budget refusal into an infrastructure error.
+const sleepSync = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const transient = e => e?.lockCode === 'ACCOUNT_BUSY' ||
+  e?.code === 'WORKSPACE_SNAPSHOT_CHANGED' ||
+  /时钟回退|读取期间证据变化|账户正在处理/.test(e?.message || '');
+const budgetExhausted = () => Object.assign(
+  Error('实验试验预算已耗尽，禁止绕预算继续运行；请审查后以新假设登记新实验'),
+  { code: 'RESEARCH_EXPERIMENT_BUDGET_EXHAUSTED' });
+function reserveAttempt(root, reg, base, { beforeCommit, now }) {
+  for (let attempt = 0; attempt < 64; attempt++) {
+    const used = usedTrials(S.readEvents(root), reg.hash);
+    if (used.size >= reg.data.budget.maxTrials) throw budgetExhausted();
+    let trialNumber = 1;
+    while (used.has(trialNumber)) trialNumber++;
+    if (trialNumber > reg.data.budget.maxTrials) throw budgetExhausted();
+    try {
+      const saved = S.appendEvent(root, 'diagnostic',
+        { mode: RESERVED, ...base, budget: { maxTrials: reg.data.budget.maxTrials, trialNumber },
+          trialNumber, asOf: now },
+        { requestId: `exp_reserved_${reg.data.experimentId}_${trialNumber}_${crypto.randomBytes(6).toString('hex')}`,
+          now: now > Date.now() ? now : Date.now(), beforeCommit,
+          beforeCommitLocked: ctx => {
+            const locked = usedTrials(ctx.events, reg.hash);
+            return !locked.has(trialNumber) && locked.size < reg.data.budget.maxTrials &&
+              trialNumber <= reg.data.budget.maxTrials;
+          } });
+      return { trialNumber, reservationId: saved.hash };
+    } catch (error) {
+      // Slot taken by a concurrent runner (locked re-check denied) or a
+      // request-id collision: re-read and take the next free slot. Any
+      // other failure (authorization, clock, capacity) is not a race.
+      if (transient(error)) { sleepSync(10 + attempt * 5); continue; }
+      if (error?.code !== 'WORKSPACE_AUTHORIZATION' && error?.workspaceConflict !== 'request')
+        throw error;
+      if (beforeCommit && beforeCommit() !== true) throw error;
+    }
+  }
+  throw budgetExhausted();
+}
+function appendAttempt(root, reg, data, { beforeCommit, now, trialNumber, reservationId }) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return S.appendEvent(root, 'diagnostic',
+        { ...data, trialNumber, reservationId, asOf: now },
+        { requestId: `exp_${data.mode === RESULT ? 'result' : 'failed'}_${reg.data.experimentId}_${trialNumber}`,
+          now: now > Date.now() ? now : Date.now(), beforeCommit,
+          beforeCommitLocked: ctx => ctx.events.some(e => e.hash === reservationId &&
+              e.data?.mode === RESERVED && e.data.registrationId === reg.hash &&
+              e.data.trialNumber === trialNumber) &&
+            !ctx.events.some(e => e.kind === 'diagnostic' && [RESULT, FAILED].includes(e.data?.mode) &&
+              e.data.registrationId === reg.hash && e.data.trialNumber === trialNumber) });
+    } catch (error) {
+      if (!transient(error) || attempt >= 63) throw error;
+      sleepSync(10 + attempt * 5);
+    }
+  }
 }
 function runExperiment(root, experimentId, kind, execute, { beforeCommit, now = Date.now() } = {}) {
-  const { events, reg } = requireRegistration(root, experimentId, kind);
-  const used = attempts(events, reg.hash).length;
-  if (used >= reg.data.budget.maxTrials) throw Object.assign(Error('实验试验预算已耗尽，禁止绕预算继续运行；请审查后以新假设登记新实验'), { code: 'RESEARCH_EXPERIMENT_BUDGET_EXHAUSTED' });
+  let reg;
+  for (let attempt = 0; ; attempt++) {
+    try { ({ reg } = requireRegistration(root, experimentId, kind)); break; }
+    catch (error) {
+      if (!transient(error) || attempt >= 63) throw error;
+      sleepSync(10 + attempt * 5);
+    }
+  }
   const base = { schemaVersion: 1, registrationId: reg.hash, experimentId, kind,
     hypothesisFingerprint: reg.data.hypothesisFingerprint,
-    parametersFingerprint: reg.data.parametersFingerprint,
-    budget: { maxTrials: reg.data.budget.maxTrials, trialNumber: used + 1 }, ...flags };
+    parametersFingerprint: reg.data.parametersFingerprint, ...flags };
+  // Reserve first: execute is only ever called with a committed slot.
+  const { trialNumber, reservationId } = reserveAttempt(root, reg, base, { beforeCommit, now });
+  const bound = { ...base, budget: { maxTrials: reg.data.budget.maxTrials, trialNumber } };
   try {
     const summary = execute(reg.data);
-    const saved = appendAttempt(root, reg, { mode: RESULT, ...base, summary }, { beforeCommit, now });
-    return { experimentId, registrationId: reg.hash, resultId: saved.hash, trialNumber: used + 1,
-      trialsRemaining: reg.data.budget.maxTrials - used - 1, summary, ...flags };
+    const saved = appendAttempt(root, reg, { mode: RESULT, ...bound, summary },
+      { beforeCommit, now, trialNumber, reservationId });
+    return { experimentId, registrationId: reg.hash, reservationId, resultId: saved.hash, trialNumber,
+      trialsRemaining: reg.data.budget.maxTrials -
+        usedTrials(S.readEvents(root), reg.hash).size, summary, ...flags };
   } catch (error) {
-    if (error?.code === 'RESEARCH_EXPERIMENT_BUDGET_EXHAUSTED') throw error;
-    // A failed/inspected attempt still consumes budget and stays archived;
-    // fixed reason avoids copying paths or provider details into the journal.
+    // A failed/inspected attempt still consumes its reserved slot and stays
+    // archived; fixed reason avoids copying paths or provider details.
     try {
-      appendAttempt(root, reg, { mode: FAILED, ...base,
-        reason: '实验执行或结果校验未完成；失败保留并消耗试验预算，未编造结果' }, { beforeCommit, now });
+      appendAttempt(root, reg, { mode: FAILED, ...bound,
+        reason: '实验执行或结果校验未完成；失败保留并消耗试验预算，未编造结果' },
+        { beforeCommit, now, trialNumber, reservationId });
     } catch { if (error && typeof error === 'object') error.experimentFailureArchive = 'unavailable'; }
     throw error;
   }
@@ -215,8 +285,17 @@ function readExperimentResults(root, { asOf = Date.now() } = {}) {
   for (const e of events.filter(x => x.kind === 'diagnostic' && [RESULT, FAILED].includes(x.data?.mode))) {
     const reg = regs.get(e.data.registrationId);
     const trialKey = reg ? reg.hash + '#' + e.data.trialNumber : null;
+    // New attempts must link the reservation that occupied their slot
+    // before execution; legacy attempts without one stay readable.
+    const reservation = e.data.reservationId === undefined ? null
+      : events.find(x => x.hash === e.data.reservationId);
+    const reservationOk = e.data.reservationId === undefined || (!!reservation &&
+      reservation.data?.mode === RESERVED &&
+      reservation.data.registrationId === reg?.hash &&
+      reservation.data.trialNumber === e.data.trialNumber &&
+      reservation.sequence < e.sequence);
     const valid = attemptValid(e, reg) && idCounts.get(reg.data.experimentId) === 1 &&
-      !seenTrials.has(trialKey);
+      reservationOk && !seenTrials.has(trialKey);
     if (!valid) { invalid.push({ id: e.hash, reason: 'registration-linkage-or-budget-invalid' }); continue; }
     seenTrials.add(trialKey);
     rows.push({ id: e.hash, experimentId: e.data.experimentId, kind: e.data.kind,
@@ -227,7 +306,9 @@ function readExperimentResults(root, { asOf = Date.now() } = {}) {
       reason: e.data.mode === FAILED ? e.data.reason : null, ...flags });
   }
   return { schemaVersion: 1, mode: 'research-experiment-results-v1', asOf,
-    registrations: regs.size, results: rows, invalid, ...flags };
+    registrations: regs.size,
+    reservations: events.filter(e => e.kind === 'diagnostic' && e.data?.mode === RESERVED).length,
+    results: rows, invalid, ...flags };
 }
 // Bounded projection for the original workspace diagnostics consumer. The
 // journal context is required to tell a real attempt from an orphan: a
@@ -236,7 +317,7 @@ function readExperimentResults(root, { asOf = Date.now() } = {}) {
 // context the linkage is unverified and must not claim completion either.
 function projectDiagnostic(event, events) {
   const d = event?.data;
-  if (![REGISTER, RESULT, FAILED].includes(d?.mode)) return null;
+  if (![REGISTER, RESERVED, RESULT, FAILED].includes(d?.mode)) return null;
   const base = { id: event.hash, type: d.mode, recordedAt: event.recordedAt,
     experimentId: d.experimentId, kind: d.kind,
     trialNumber: d.trialNumber ?? null, ...flags };
@@ -255,13 +336,16 @@ function projectDiagnostic(event, events) {
   const duplicateIdentity = reg && regEvents.filter(e =>
     e.data.experimentId === reg.data.experimentId).length > 1;
   const duplicateTrial = reg && events.some(e => e !== event && e.kind === 'diagnostic' &&
-    [RESULT, FAILED].includes(e.data?.mode) && e.data.registrationId === reg.hash &&
+    (d.mode === RESERVED ? e.data?.mode === RESERVED
+      : [RESULT, FAILED].includes(e.data?.mode)) &&
+    e.data.registrationId === reg.hash &&
     e.data.trialNumber === d.trialNumber && e.sequence < event.sequence);
   const valid = attemptValid(event, reg) && !duplicateIdentity && !duplicateTrial;
   return { ...base, status: valid
-      ? (d.mode === RESULT ? 'completed-research-not-certified' : 'failed-research-experiment')
+      ? (d.mode === RESERVED ? 'reserved-research-experiment'
+        : d.mode === RESULT ? 'completed-research-not-certified' : 'failed-research-experiment')
       : 'invalid-orphan-research-experiment',
     valid, maxTrials: valid ? reg.data.budget.maxTrials : null };
 }
-module.exports = { REGISTER, RESULT, FAILED, KINDS, registerExperiment,
+module.exports = { REGISTER, RESERVED, RESULT, FAILED, KINDS, registerExperiment,
   runFeedQuarantineExperiment, runAblationExperiment, readExperimentResults, projectDiagnostic };
