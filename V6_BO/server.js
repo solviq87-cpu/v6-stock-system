@@ -5814,9 +5814,12 @@ async function rebuildPool({follow = false} = {}) {
   try{scanStageArchive=require('./src/core/candidate-scan-coverage').encodeScanStages(stages,
     {day:tradeKey,snapshotVersion,receivedAt:universeReceivedAt,finishedAt:Date.now()});}
   catch{console.error('[pool] 逐股扫描阶段归档编码失败，本次冻结仅保留聚合覆盖');}
+  // scanReceipt is the freeze sourceContext (full archive); the public
+  // candidateScanReceipt below is a summary-only copy of it. Keeping the
+  // original freeze call shape preserves the paper follow-up contract.
   const scanReceipt = {
     coverage, poolFunds:fundReview.summary(),
-    scanStages:require('./src/core/candidate-scan-coverage').summarizeScanStages(scanStageArchive),
+    scanStages:scanStageArchive||require('./src/core/candidate-scan-coverage').summarizeScanStages(scanStageArchive),
       day:tradeKey, snapshotVersion, receivedAt:universeReceivedAt, finishedAt:Date.now(),
       strategyAttribution:V6ReferenceStrategyStats(picked,Date.now()),
       observed:coverage.uniqueReceived, eligible:all.length,
@@ -5824,8 +5827,9 @@ async function rebuildPool({follow = false} = {}) {
         S.klines.get(code)?.rows?.at(-1)?.date===tradeKey).length, evidenceMissing:unjudgedN,
     published:picked.length
   };
-  trace.sync('candidate.publish',span=>{S.candidatePool = picked;S.candidateScanReceipt=scanReceipt;latestCandidateStages={receipt:scanReceipt,stages,funds:new Map(scored.map(c=>[c.code,c.poolFunds])),fundsArchiveTicket:poolFundsArchiveTicket,fundsArchiveCodes:new Set(flowMiss)};if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
-  freezePublishedPickRows('candidate-pool',picked,tradeKey,{sourceContext:scanStageArchive?{...scanReceipt,scanStages:scanStageArchive}:scanReceipt});
+  const scanReceiptSummary={...scanReceipt,scanStages:require('./src/core/candidate-scan-coverage').summarizeScanStages(scanStageArchive)};
+  trace.sync('candidate.publish',span=>{S.candidatePool = picked;S.candidateScanReceipt=scanReceiptSummary;latestCandidateStages={receipt:scanReceiptSummary,stages,funds:new Map(scored.map(c=>[c.code,c.poolFunds])),fundsArchiveTicket:poolFundsArchiveTicket,fundsArchiveCodes:new Set(flowMiss)};if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
+  freezePublishedPickRows('candidate-pool',picked,tradeKey,{sourceContext:scanReceipt});
   if (follow) {
     try { await followSystemPicks(picked,tradeKey,scanIsCurrent); }
     catch (error) { console.error('[paper/pool] 精选跟单未完成',error.message); }
