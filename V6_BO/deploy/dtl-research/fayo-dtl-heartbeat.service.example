@@ -1,0 +1,16 @@
+# TEMPLATE ONLY — NOT DEPLOYED. Main Codex owns deployment/enabling.
+# Read-only heartbeat: `status` rejects --apply and writes nothing.
+# Exit code 2 = blocked-invalid-agent-journal or
+# failed-stop-and-audit-before-retry; wire OnFailure= to site alerting.
+[Unit]
+Description=FAYO DTL factor research agent heartbeat (read-only status)
+
+[Service]
+Type=oneshot
+User=<PRIVATE_RUN_USER>
+WorkingDirectory=<REPO_ROOT>/V6_BO
+Environment=TZ=Asia/Shanghai
+ExecStart=<NODE_BIN> <REPO_ROOT>/V6_BO/scripts/factor-research-agent.js status <PRIVATE_AGENT_CONFIG_JSON>
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true

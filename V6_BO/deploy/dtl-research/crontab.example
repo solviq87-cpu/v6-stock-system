@@ -1,0 +1,9 @@
+# TEMPLATE ONLY — NOT DEPLOYED. Main Codex owns deployment/enabling.
+# Choose cron OR the systemd timers, never both for the same job.
+# Replace every <PLACEHOLDER>; keep the private config outside outputDir.
+TZ=Asia/Shanghai
+# Weekday evening research cycle (single shot, research only, no auto-retry
+# on failed-stop-and-audit-before-retry — audit first, then --ack-failure).
+51 20 * * 1-5 <PRIVATE_RUN_USER> cd <REPO_ROOT>/V6_BO && <NODE_BIN> scripts/factor-research-agent.js once <PRIVATE_AGENT_CONFIG_JSON> --apply >> <PRIVATE_LOG_DIR>/dtl-research.log 2>&1
+# Hourly weekday read-only heartbeat; exit 2 means blocked/failed journal.
+17 * * * 1-5 <PRIVATE_RUN_USER> cd <REPO_ROOT>/V6_BO && <NODE_BIN> scripts/factor-research-agent.js status <PRIVATE_AGENT_CONFIG_JSON> >> <PRIVATE_LOG_DIR>/dtl-heartbeat.log 2>&1

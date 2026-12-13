@@ -3,11 +3,14 @@
 const path=require('node:path');
 const {readJson}=require('../src/core/forward-tracking-store');
 const {safeNew}=require('./factor-shadow-evolution');
-const {runAgent,validateConfig}=require('../src/core/factor-research-agent');
+const {runAgent,readAgentStatus,validateConfig}=require('../src/core/factor-research-agent');
 function parse(args){
  const [mode,configFile,...flags]=args;
- if(!['once','watch'].includes(mode)||typeof configFile!=='string'||!path.isAbsolute(configFile)||
+ if(!['once','watch','status'].includes(mode)||typeof configFile!=='string'||!path.isAbsolute(configFile)||
     flags.filter(f=>f==='--apply').length>1)throw Error('agent-cli-usage-rejected');
+ // status is the read-only heartbeat entry: it never accepts --apply or
+ // any other flag, so a scheduler probe can never dispatch research work.
+ if(mode==='status'&&flags.length)throw Error('agent-cli-usage-rejected');
  let interval=30000,apply=false,ackFailure;
  for(let i=0;i<flags.length;i++){
   if(flags[i]==='--apply')apply=true;
@@ -30,6 +33,7 @@ function main(args,{now=Date.now(),emit=value=>console.log(JSON.stringify(value)
  const relative=path.relative(config.outputDir,options.configFile);
  if(!relative||(!relative.startsWith('..'+path.sep)&&!path.isAbsolute(relative)))
   throw Error('agent-config-output-overlap-rejected');
+ if(options.mode==='status')return readAgentStatus(config.outputDir);
  if(options.mode==='once')return runAgent(config,{apply:options.apply,now,ackFailure:options.ackFailure});
  let stopped=false,timer;
  const stop=()=>{stopped=true;clearTimeout(timer);process.removeListener('SIGINT',stop);process.removeListener('SIGTERM',stop);signal?.removeEventListener('abort',stop);};
@@ -48,7 +52,7 @@ function main(args,{now=Date.now(),emit=value=>console.log(JSON.stringify(value)
  return {stop};
 }
 if(require.main===module){
- try{const result=main(process.argv.slice(2));if(result&&typeof result.then==='function')result.then(value=>console.log(JSON.stringify(value))).catch(()=>{console.error(JSON.stringify({status:'failed-stop-and-audit-before-retry',researchOnly:true,canTrade:false,productionWeightsChanged:false}));process.exitCode=1;});else if(!result.stop)console.log(JSON.stringify(result));}
+ try{const result=main(process.argv.slice(2));if(result&&typeof result.then==='function')result.then(value=>console.log(JSON.stringify(value))).catch(()=>{console.error(JSON.stringify({status:'failed-stop-and-audit-before-retry',researchOnly:true,canTrade:false,productionWeightsChanged:false}));process.exitCode=1;});else if(!result.stop){console.log(JSON.stringify(result));if(['blocked-invalid-agent-journal','failed-stop-and-audit-before-retry'].includes(result.status))process.exitCode=2;}}
  catch{console.error(JSON.stringify({status:'failed-stop-and-audit-before-retry',
   researchOnly:true,canTrade:false,productionWeightsChanged:false}));process.exitCode=1;}
 }
