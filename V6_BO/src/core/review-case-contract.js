@@ -15,6 +15,9 @@
  *   'pending-owner-ruling'，不自动晋级、不改权重。
  */
 const CASE_TYPES = ['success', 'failure', 'missed', 'correct-rejection', 'ordinary-non-hit', 'unknown'];
+// 唯一学习资格口径：分类层与假设草案准入层共用，防两处漂移。
+// unknown/ordinary-non-hit 永不进入假设草案与自动学习。
+const LEARNING_ELIGIBLE_TYPES = ['success', 'failure', 'missed', 'correct-rejection'];
 const MISSED_REASONS = ['normal-exclusion', 'missing-data', 'missed-scan', 'late-signal', 'out-of-scope', 'design-defect', 'unknown'];
 
 const finite = x => typeof x === 'number' && Number.isFinite(x);
@@ -88,7 +91,7 @@ function classifyReviewCases(rows = [], thresholds = {}) {
       target: win?.target ?? null,
       horizonDays: finite(horizonDays) ? horizonDays : (win?.horizonDays ?? win?.days ?? null),
       // 错误/未知标签不得进入自动学习：仅证据齐全的四类可学习。
-      learningEligible: ['success','failure','missed','correct-rejection'].includes(type),
+      learningEligible: LEARNING_ELIGIBLE_TYPES.includes(type),
       reason: type === 'unknown' ? reason : null,
     });
   }
@@ -109,20 +112,50 @@ function classifyReviewCases(rows = [], thresholds = {}) {
   };
 }
 
-/** 54.a: 四类案例 -> 类型化假设草案。缺身份/反证/预算即拒绝，不造假设。 */
+/**
+ * 54.a: 四类案例 -> 类型化假设草案。缺身份/反证/预算即拒绝，不造假设。
+ * 学习资格贯穿准入（fail-closed）：仅 learningEligible===true 且类型为
+ * 成功/失败/漏选/正确拒绝者可入；unknown、ordinary-non-hit、资格标志
+ * 为 false/缺失（历史行须经 classifyReviewCases 重分类）/非布尔、或
+ * 类型与标志/上游 reason 冲突者一律拒绝，拒绝原因可追溯。准入只看
+ * 本层显式校验，不信任调用方自报类型。纯函数：重复执行结果一致、
+ * 不修改输入；草案恒 pending-owner-ruling，不自动晋级/学习/改权重。
+ */
 function buildHypothesisDraft(caseRow, { hypothesis, target, refutation, budget } = {}) {
   const text = x => typeof x === 'string' && x.trim().length > 0 && x.length <= 600;
-  if (!caseRow || !CASE_TYPES.includes(caseRow.type) || caseRow.type === 'unknown')
-    return { status: 'rejected', reason: 'case-type-unknown-or-invalid' };
+  const reject = reason => ({
+    status: 'rejected', reason,
+    caseType: typeof caseRow?.type === 'string' ? caseRow.type : null,
+    learningEligible: caseRow?.learningEligible === true ? true
+      : caseRow?.learningEligible === false ? false : null,
+    code: typeof caseRow?.code === 'string' ? caseRow.code : null,
+    // 上游分类拒绝原因透传，便于追溯为何不可学习。
+    caseReason: typeof caseRow?.reason === 'string' && caseRow.reason ? caseRow.reason : null,
+    canTrade: false, autoPromotion: false,
+  });
+  if (!caseRow || typeof caseRow !== 'object' || !CASE_TYPES.includes(caseRow.type))
+    return reject('case-type-unknown-or-invalid');
+  if (caseRow.type === 'unknown')
+    return reject('case-type-unknown-not-learning-eligible');
+  if (caseRow.type === 'ordinary-non-hit')
+    return reject('ordinary-non-hit-not-learning-eligible');
+  // 至此类型必在 LEARNING_ELIGIBLE_TYPES 内；仍须标志严格为 true，
+  // false/缺失/伪造真值（如 'true'、1）均拒绝，防错误标签污染自动学习。
+  if (caseRow.learningEligible !== true)
+    return reject('learning-eligible-flag-not-true');
+  if (caseRow.reason != null && caseRow.reason !== '')
+    return reject('case-identity-conflict-reason-present');
   if (!caseRow.code || !caseRow.freezeHash)
-    return { status: 'rejected', reason: 'case-identity-or-original-hash-missing' };
+    return reject('case-identity-or-original-hash-missing');
   if (!text(hypothesis) || !text(target) || !text(refutation))
-    return { status: 'rejected', reason: 'hypothesis-target-refutation-required' };
+    return reject('hypothesis-target-refutation-required');
   if (!budget || !Number.isSafeInteger(budget.maxTrials) || budget.maxTrials < 1)
-    return { status: 'rejected', reason: 'trial-budget-required' };
+    return reject('trial-budget-required');
   return {
     status: 'pending-owner-ruling',
     caseType: caseRow.type,
+    // 资格随草案传递，下游知识库/实验管理入口可复验，不必只信类型。
+    learningEligible: true,
     code: caseRow.code,
     originalHash: caseRow.freezeHash,
     hypothesis: hypothesis.trim(),
@@ -134,4 +167,4 @@ function buildHypothesisDraft(caseRow, { hypothesis, target, refutation, budget 
   };
 }
 
-module.exports = { classifyReviewCases, buildHypothesisDraft, CASE_TYPES, MISSED_REASONS };
+module.exports = { classifyReviewCases, buildHypothesisDraft, CASE_TYPES, MISSED_REASONS, LEARNING_ELIGIBLE_TYPES };
