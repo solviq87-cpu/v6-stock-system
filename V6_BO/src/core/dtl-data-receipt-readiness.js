@@ -14,8 +14,16 @@ const hash64=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const idOK=v=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9_./-]{0,127}$/.test(v);
 const timeOK=v=>Number.isSafeInteger(v)&&v>0;
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
-const dateOK=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&
-  new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
+// Illegal calendar dates (2026-13-01, 2026-12-32) make Date invalid and
+// toISOString() throws RangeError; validate arithmetically so malformed
+// receipts are rejected fail-closed instead of crashing the assessor.
+const dateOK=v=>{
+ if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
+ const [y,m,d]=v.split('-').map(Number);
+ if(m<1||m>12||d<1)return false;
+ const leap=y%4===0&&(y%100!==0||y%400===0);
+ return d<=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31][m-1];
+};
 const closeMs=d=>Date.parse(d+'T15:00:00+08:00');
 const digest=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 
@@ -241,15 +249,20 @@ function assessDtlDataReceiptReadiness({asOf,evidence={}}={}){
  if(!evidence||typeof evidence!=='object'||Array.isArray(evidence))
   throw Error('dtl readiness evidence invalid');
  const rows=CATALOG.map(c=>checkOne(c,evidence,asOf));
- // Same receipt hash reused across different checks is an identity conflict.
+ // Same receipt hash reused across different checks is an identity
+ // conflict: EVERY check sharing the hash is invalid, not only later
+ // ones -- the first occurrence may be the impostor, so none may stay
+ // ready-to-consume on a contested identity.
  const byHash=new Map();
  for(const row of rows)if(row.receiptHash){
-  if(byHash.has(row.receiptHash)){row.status='invalid-receipt';
-   row.missing=[...row.missing,'reused-receipt-across-checks'];}
-  else byHash.set(row.receiptHash,row.key);
+  if(!byHash.has(row.receiptHash))byHash.set(row.receiptHash,[]);
+  byHash.get(row.receiptHash).push(row);
  }
+ for(const group of byHash.values())if(group.length>1)
+  for(const row of group){row.status='invalid-receipt';
+   row.missing=[...new Set([...row.missing,'reused-receipt-across-checks'])];}
  const counts={};for(const row of rows)counts[row.status]=(counts[row.status]||0)+1;
- const fingerprint=digest(rows.map(r=>[r.key,r.status,r.receiptHash,r.missing]));
+ const fingerprint=digest(rows.map(r=>[r.key,r.status,r.receiptHash,r.missing,r.detail]));
  return{schemaVersion:1,scope:'dtl-data27-receipt14-preparation-only',asOf,
   conditionCount:ALL_IDS.length,checkCount:rows.length,counts,rows,fingerprint,
   acceptanceClaimed:false,completeCoverage:false,actualDispatch:false,
@@ -261,11 +274,15 @@ function planDtlIncrementalRerun(previous,current){
  const valid=v=>v&&Array.isArray(v.rows)&&typeof v.fingerprint==='string';
  if(!valid(current))throw Error('dtl rerun current invalid');
  if(previous!==null&&previous!==undefined&&!valid(previous))throw Error('dtl rerun previous invalid');
- const before=new Map((previous?.rows||[]).map(r=>[r.key,r.status]));
+ const before=new Map((previous?.rows||[]).map(r=>[r.key,r]));
  const rerun=[],withdraw=[],stillWaiting=[];
+ // A ready check whose receipt/detail changed (new original, more rows,
+ // revised coverage) must rerun even though its status did not change;
+ // comparing status alone would silently keep the stale projection.
+ const signature=r=>JSON.stringify([r.status,r.receiptHash??null,r.missing??[],r.detail??null]);
  for(const row of current.rows){
-  const was=before.get(row.key);
-  if(row.status==='ready-to-consume'&&was!=='ready-to-consume')rerun.push(row.key);
+  const prev=before.get(row.key),was=prev?.status;
+  if(row.status==='ready-to-consume'&&(was!=='ready-to-consume'||signature(prev)!==signature(row)))rerun.push(row.key);
   else if(was==='ready-to-consume'&&row.status!=='ready-to-consume')withdraw.push(row.key);
   else if(row.status!=='ready-to-consume')stillWaiting.push(row.key);
  }
