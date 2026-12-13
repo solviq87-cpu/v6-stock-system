@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "source": "975b440d613dc51b4ebc87a28113ea0c344101ec",
+  "prerequisite": "7145bbafadb4ecb8d35899acec753697696bb5ad",
+  "bytes": 6989734,
+  "members": 62,
+  "sha256": "215f43c83004082a11e4330c6dd6f1f5947cacf3d205850547ecbb2a03935506",
+  "manifestSha256": "4995790cabc08437cc4d94119b0f5cc3598c86f54a6f744186b77872f2f14e89",
+  "bundleVerifyAndLocalClosure": true,
+  "tarAllMembersRoundtrip": true,
+  "finitePatternsMatched": 0,
+  "serviceAccessSizeHashConfirmed": true,
+  "old171BlocksPreserved": true,
+  "new6ExactReadbackMatched": true,
+  "privateReferencesOmitted": true,
+  "remoteUntarVerified": false,
+  "crossHostRestoreVerified": false,
+  "pending54RawIncluded": false,
+  "scope": "1063恢复首批的原结果/独验/图与失败/准确门禁/合并/冻结接续；后续54原件另存，不冒已包含。"
+}

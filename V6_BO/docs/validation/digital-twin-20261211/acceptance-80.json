@@ -1138,6 +1138,27 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/READOUT.md",
       "summary": "4新证券各500根，9844个后H根观察标签/156超窗null；五原形态逐前缀，12508数值与10000映射0差异。非历史当时决策/策略收益/独立样本/全市场或源许可认证。旧600000和旧近期事实独立harness未重跑。",
       "testedVersion": "93bb569c64319265bb8d5d9d9bae6c44892d5704"
+    },
+    {
+      "id": "E-DTL54-ISOLATED-INTAKE-HOOK",
+      "kind": "原四类统计薄消费者/显式原调度hook/工程控制与实际旧workspace接线",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/README.md",
+      "summary": "10工程控制/4stub hook组已过，首失败保；原74事件只读→12analysis/64投影/0成熟共同cohort/0假设的真实needs-data及读回。仅候选工程，不认证四类真实研究/训练/正式K或54a。",
+      "testedVersion": "85c72fece338b4f8b6e1ac6f47e73693c06c08d9",
+      "hookTestedVersion": "33844ec93f377dd292e301e2e01aae867c44c1ea"
+    },
+    {
+      "id": "E-DTL1063-EXACT-MERGED",
+      "kind": "准确完整门禁及正常合并回执",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/resume-20261213/stage-c431e-merged-gates.json",
+      "summary": "准确c431e主15819/15819、完整browser、17checks+smoke及实际975父树一致；coverage首失败保，补原三个中间smoke后仅重跑failed coverage。已合41/343，非生产或市场优势认证。",
+      "testedVersion": "c431e3153ceb72ef42f00e843582bc816198831e"
+    },
+    {
+      "id": "E-DTL1063-PRIVATE-SAVED",
+      "kind": "私有原件服务保存/大小摘要与全文读回",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/resume-20261213/private-evidence-resume1063.json",
+      "summary": "6,989,734B/62成员增量，旧171段保/新6段相等；不公开私有引用，不冒跨机恢复或包含后续54原件。"
     }
   ],
   "knownData": [
@@ -9609,10 +9630,10 @@
       "title": "自主学习训练场",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批8独立验收条件54.b，不附加其他编号的独立前提。",
-      "experimentStatus": "真实unknown知识生命周期已做；训练/有效成熟效果0；本轮接续：私有原owner后续知识34条件3pass/4fail/27unknown，原链2/新进程有效1/opposition4、早decision0/排晚1、训练0；2026日历228对齐/33future/6unknown，非正式cohort成熟；watch自然3+次计算0。",
+      "engineeringStatus": "原54a新增薄调用复用原workspaceStatisticalRows/commonCohorts/strategyCompetition、原diagnostic/hash/guard/预算；原monitor同tick显式opt-in已接，默认不启用、不增字段/任务，准确集成门禁及合并待。原K/forecast/timeline合同未改。",
+      "experimentStatus": "真实unknown知识生命周期已做；训练/有效成熟效果0；本轮接续：私有原owner后续知识34条件3pass/4fail/27unknown，原链2/新进程有效1/opposition4、早decision0/排晚1、训练0；2026日历228对齐/33future/6unknown，非正式cohort成熟；watch自然3+次计算0。；2026-12-13新接线首轮5通过/第6测试字段路径错误/4未执行保留；仅修测试后唯一10工程控制全过2.0105秒、源不变。随后4明确stub hook/6周期0.3657秒全过，0实际native/模型/市场。旧74验证事件只读接线，12analysis/64原统计投影/0合格共同cohort/0假设，真实needs-data且同hash读回，不是64成熟或失败样本。",
       "dataStatus": {
-        "status": "已有局部证据；完整目标缺少四类真实成功/失败/漏选/正确拒绝证据",
+        "status": "原真实已有workspace已接，合格四类共同成熟样本仍0；源用途/时点/执行合同不提升认证，原54a未完成",
         "scope": "d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
         "missing": [
           "四类真实成功/失败/漏选/正确拒绝证据",
@@ -9697,7 +9718,32 @@
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/shortline-paper-import.test.js.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-learning-source-20261212/manifest.json",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-learning-source-20261212/fayo-r-research-problem-intake.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-learning-source-20261212/fayo-r-research-problem-intake.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/HOOK.md",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/HOOK_READOUT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/READOUT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/consumer.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/controls.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/existing-workspace-readback-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/existing-workspace-readback-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/hook-controls.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/hook-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/hook-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/hook-result-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/hook-result.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/hook-run-receipt-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/hook-stderr.raw.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/hook-stdout.raw.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/hook-study.py",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/result-summary.json",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/result.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/run-receipt-public.json",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/stderr.raw.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/stdout.raw.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/study.py"
       ],
       "evidence": [
         "E-EVAL",
@@ -9705,14 +9751,16 @@
         "E-KNOWLEDGE-RECOVERY",
         "E-REMAINING-AUDIT",
         "E-REMAINING-AUDIT-DATA",
-        "E-RESUME-CURRENT-LEDGER"
+        "E-RESUME-CURRENT-LEDGER",
+        "E-DTL54-ISOLATED-INTAKE-HOOK"
       ],
       "knownLimits": [
         "持久知识/候选/影子学习已有原组件；文字总结不是有效学习，单日/单次极端不得自动改正式策略。",
         "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。",
-        "该后续知识/日历/watch此投影仅继承#168与owner私有保存摘要，不重新读取私有正文/复跑；完整公开journal、跨机恢复、长期现场自然周期均未认证。"
+        "该后续知识/日历/watch此投影仅继承#168与owner私有保存摘要，不重新读取私有正文/复跑；完整公开journal、跨机恢复、长期现场自然周期均未认证。",
+        "本10控含纯mock映射/合成成熟边界，4hook有明确工厂/原生stub；合格真实read→cohort→有内容假设持久化正向未运行，54a不签。原workspaceView.diagnostics仅通用payload，原timeline/export/K/生产root不冒已接。"
       ],
-      "nextExecutable": "可审原学习是否引用原hash/反证而非文字；不能把4ca/784聚合结果塞成analysis或成熟problem；真实训练效果待资料",
+      "nextExecutable": "沿原monitor显式manifest及原预算，在合格新的原冻结/后效到达后增量形成有来源的待验证假设；不重算旧研究、不把旧后收件档补作历史决策，不进正式K/策略/权重。C/QS如需正式工作台/K应按原类型与准入合同接线。",
       "acceptanceConditions": [
         {
           "id": "54.a",
@@ -19391,8 +19439,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 176,
-    "newCatalogReferences": 65,
+    "catalogAfter": 179,
+    "newCatalogReferences": 68,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -19427,7 +19475,7 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 1007,
+    "assetPathsAfter": 1034,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
@@ -19545,8 +19593,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 176,
-    "newCatalogReferences": 59,
+    "catalogAfter": 179,
+    "newCatalogReferences": 62,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -19982,7 +20030,7 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 1007,
+    "assetPathsAfter": 1034,
     "newLocatedAssetPaths": 88,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
@@ -20411,5 +20459,20 @@
     "canTrade": false,
     "canNotify": false,
     "training": false
+  },
+  "hypothesisContinuation20261213": {
+    "scope": "original54a only; no new project",
+    "source": "4698e6b7a7f35e31e088d58e90ca2d8c771bf0c0",
+    "consumerSha256": "7c954d8cec210fbdda784f8aafa98295216102a27921edaba524a2a92f030c6c",
+    "controlsPassed": 10,
+    "hookControlsPassed": 4,
+    "hookCycles": 6,
+    "actualQualifiedPositiveHypotheses": 0,
+    "formalKnowledgeConnected": false,
+    "original54aAccepted": false,
+    "wholeOrConditionAcceptanceDelta": 0,
+    "newFees": 0,
+    "productionActions": false,
+    "firstFailureRetained": true
   }
 }

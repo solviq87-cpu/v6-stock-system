@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "pr": 1063,
+  "head": "c431e3153ceb72ef42f00e843582bc816198831e",
+  "base": "7145bbafadb4ecb8d35899acec753697696bb5ad",
+  "syntheticMerge": "a04101be4c4222e3108bf110fc480c464132e354",
+  "actualMerge": "975b440d613dc51b4ebc87a28113ea0c344101ec",
+  "actualParents": [
+    "7145bbafadb4ecb8d35899acec753697696bb5ad",
+    "c431e3153ceb72ef42f00e843582bc816198831e"
+  ],
+  "actualTree": "e485ac3b9811e761549fd28eaae38e5c5454f9f2",
+  "headTree": "e485ac3b9811e761549fd28eaae38e5c5454f9f2",
+  "syntheticTree": "e485ac3b9811e761549fd28eaae38e5c5454f9f2",
+  "mergedAt": "2026-12-13T02:58:22Z",
+  "normalMerge": true,
+  "checks": [
+    {
+      "name": "commit-status-coverage",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c431e3153ceb72ef42f00e843582bc816198831e",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49056311432/job/150899919451"
+    },
+    {
+      "name": "workbuddy-readonly-audit",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c431e3153ceb72ef42f00e843582bc816198831e",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49056311450/job/150897372065"
+    },
+    {
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c431e3153ceb72ef42f00e843582bc816198831e",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49056311450/job/150897372038"
+    },
+    {
+      "name": "multi-source-data-lineage",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c431e3153ceb72ef42f00e843582bc816198831e",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49056311450/job/150897372025"
+    },
+    {
+      "name": "cloud-ledger-failclosed",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c431e3153ceb72ef42f00e843582bc816198831e",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49056311450/job/150897372008"
+    },
+    {
+      "name": "cloud-records-backup-preflight",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c431e3153ceb72ef42f00e843582bc816198831e",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49056311450/job/150897372003"
+    },
+    {
+      "name": "a-share-session-data-quality",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c431e3153ceb72ef42f00e843582bc816198831e",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49056311450/job/150897371986"
+    },
+    {
+      "name": "cloud-records-ledger-anchor-audit",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c431e3153ceb72ef42f00e843582bc816198831e",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49056311450/job/150897371983"
+    },
+    {
+      "name": "cloud-records-cas",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c431e3153ceb72ef42f00e843582bc816198831e",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49056311450/job/150897371978"
+    },
+    {
+      "name": "cloud-records-real-login",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c431e3153ceb72ef42f00e843582bc816198831e",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49056311450/job/150897371974"
+    },
+    {
+      "name": "cloud-records-cas-client",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c431e3153ceb72ef42f00e843582bc816198831e",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49056311450/job/150897371971"
+    },
+    {
+      "name": "cloud-records-http-auth",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c431e3153ceb72ef42f00e843582bc816198831e",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49056311450/job/150897371932"
+    },
+    {
+      "name": "per-commit-evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c431e3153ceb72ef42f00e843582bc816198831e",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49056289459/job/150897208590"
+    },
+    {
+      "name": "visual-geometry",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c431e3153ceb72ef42f00e843582bc816198831e",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49056311519/job/150897122195"
+    },
+    {
+      "name": "verify-web",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c431e3153ceb72ef42f00e843582bc816198831e",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49056311450/job/150897121944"
+    },
+    {
+      "name": "per-sha-c431e3153ceb72ef42f00e843582bc816198831e",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c431e3153ceb72ef42f00e843582bc816198831e",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49056289459/job/150897096674"
+    },
+    {
+      "name": "select",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c431e3153ceb72ef42f00e843582bc816198831e",
+      "details_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49056289459/job/150897048839"
+    }
+  ],
+  "checksCount": 17,
+  "combinedStatus": "success",
+  "smokeSuccess": true,
+  "main": {
+    "run": 49056311450,
+    "job": 150897372038,
+    "tests": 15819,
+    "pass": 15819,
+    "fail": 0,
+    "cancel": 0,
+    "skip": 0,
+    "decodedBytes": 6765700,
+    "decodedSha256": "5b31214afb7177bb31f791dc1a988efabc4c92eabab8ee4c877ff43b031536de",
+    "gzipBytes": 1290298,
+    "gzipSha256": "317de1b6c1f832afe60990f483d0b0653ad1e32604c3ac3deb72fb48d877afb5"
+  },
+  "browser": {
+    "run": 49056311519,
+    "job": 150897122195,
+    "status": "success",
+    "decodedBytes": 77002,
+    "decodedSha256": "b2b466e8a0e7e345ba70a37bc9d5ff0d4e61b34c2702335f2d61fd5d7c7e6a13",
+    "gzipBytes": 18082,
+    "gzipSha256": "787318b63476b016eb8bf9bf7acf3dff5da36eb6fbdaec59b78679977395b93b"
+  },
+  "initialCoverageFailureRetained": {
+    "run": 49056311432,
+    "firstJob": 150897121872,
+    "reason": "three ancestor original smoke statuses not created by initial new-ref push",
+    "gzipSha256": "81bac20745a5aeaaffed9a152e09357db5045b3d87b9376e53d6b35146281895",
+    "correctedSmokeRuns": [
+      49057030426,
+      49057032703,
+      49057035514
+    ],
+    "failedCoverageOnlyRerun": true,
+    "mainOrBrowserRerun": false
+  },
+  "acceptance": {
+    "whole": 41,
+    "conditions": 343,
+    "originalWhole": 80,
+    "originalConditions": 452,
+    "marketEffectivenessCertified": false
+  },
+  "productionDeployedByThisLine": false,
+  "newFees": 0
+}
