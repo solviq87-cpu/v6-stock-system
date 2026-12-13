@@ -66,16 +66,36 @@ function normalizeExclusion(row) {
 }
 
 const finite = x => typeof x === 'number' && Number.isFinite(x);
+// 阈值/涨跌幅合理性边界：防自报极端阈值把任意结果派生为成功/漏选，
+// 防不可能的结果值（如跌幅超过 -100%）进入学习。边界只做合理性
+// 校验，不代替 QS 声明的正式阈值。
+const thresholdsSane = (successPct, missedPct) => finite(successPct) && finite(missedPct)
+  && successPct >= -100 && successPct <= 100 && missedPct > successPct && missedPct <= 1000;
+const changePctSane = x => finite(x) && x >= -100 && x <= 1000;
+const validDay = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)
+  && !Number.isNaN(Date.parse(x + 'T00:00:00Z'))
+  && new Date(x + 'T00:00:00Z').toISOString().slice(0, 10) === x;
 // 多期限评价：显式 horizonDays 时只取该期限窗口；多窗口未声明期限 => 未知，
 // 不拿 windows[0] 冒充成熟期限。单窗口沿用原行。
 function matureWindow(row, horizonDays) {
   const ws = Array.isArray(row?.windows) ? row.windows : [];
   let w = null;
-  if (finite(horizonDays)) w = ws.find(x => x && (x.horizonDays === horizonDays || x.days === horizonDays)) || null;
+  if (finite(horizonDays)) {
+    const matches = ws.filter(x => x && (x.horizonDays === horizonDays || x.days === horizonDays));
+    // 同期限多窗口结论冲突（状态/涨跌幅不一致）整行 unknown，
+    // 不取先到窗口冒充成熟结果；完全一致的重复窗口可去重。
+    if (new Set(matches.map(x => JSON.stringify([x.status, x.changePct]))).size > 1)
+      return { window: null, reason: 'duplicate-window-conflict' };
+    w = matches[0] || null;
+  }
   else if (ws.length === 1) w = ws[0];
   else if (ws.length > 1) return { window: null, reason: 'multi-horizon-not-declared' };
   if (!w || w.status !== 'observed' || !finite(w.changePct))
     return { window: null, reason: 'outcome-not-mature-or-missing' };
+  if (!changePctSane(w.changePct))
+    return { window: null, reason: 'outcome-change-pct-invalid' };
+  if (w.target != null && !validDay(w.target))
+    return { window: null, reason: 'outcome-target-date-invalid' };
   return { window: w, reason: null };
 }
 const explicitExclusion = row => ['known', 'legacy-field'].includes(normalizeExclusion(row).exclusionKindStatus);
@@ -86,7 +106,7 @@ function missedReason(row) {
   if (row.missingData === true || row.dataStatus === 'missing') return 'missing-data';
   if (row.lateSignal === true || (finite(row.signalLagMs) && finite(row.lateSignalThresholdMs) && row.signalLagMs > row.lateSignalThresholdMs)) return 'late-signal';
   if (row.outOfScope === true || row.applicability === 'out-of-scope') return 'out-of-scope';
-  if (row.designDefect === true) return 'design-defect';
+  if (row.designDefect === true && boundedText(row.designDefectEvidence)) return 'design-defect';
   if (explicitExclusion(row) || row.role === 'blocked' || row.role === 'near') return 'normal-exclusion';
   return 'unknown';
 }
@@ -97,7 +117,7 @@ function missedReason(row) {
  */
 function classifyReviewCases(rows = [], thresholds = {}) {
   const { successPct, missedPct, horizonDays } = thresholds;
-  const thresholdsValid = finite(successPct) && finite(missedPct);
+  const thresholdsValid = thresholdsSane(successPct, missedPct);
   const cases = [];
   const seen=new Map(),dupKeys=new Set();
   for(const row of Array.isArray(rows)?rows:[]){
@@ -107,7 +127,9 @@ function classifyReviewCases(rows = [], thresholds = {}) {
   const missedReasonCounts = Object.fromEntries(MISSED_REASONS.map(r => [r, 0]));
   for (const row of Array.isArray(rows) ? rows : []) {
     let type = 'unknown', reason = null;
-    const inScanScope = row.inScope === true || Boolean(row.scanStatus || row.scan?.status);
+    const scanStatus = row.scanStatus || row.scan?.status;
+    const inScanScope = row.inScope === true
+      || (Boolean(scanStatus) && !['not-run', 'not-started', 'pending', 'disabled', 'unknown'].includes(scanStatus));
     const exclusion = normalizeExclusion(row);
     const { window: win, reason: winReason } = matureWindow(row, horizonDays);
     if (!thresholdsValid) reason = 'thresholds-not-declared';
@@ -215,11 +237,12 @@ function verifyCaseClassification(caseRow, callerThresholds) {
   const { successPct, missedPct } = thresholds || {};
   // horizonDays 可为 null（原窗口未登记期限，草案如实披露未知）；
   // 出现时须为正整数，伪造期限值 fail-closed。类型派生不依赖期限。
-  if (!finite(successPct) || !finite(missedPct)
+  if (!thresholdsSane(successPct, missedPct)
     || !['selected', 'blocked', 'near', 'contrast'].includes(caseRow?.role)
-    || !finite(caseRow?.changePct)
+    || !changePctSane(caseRow?.changePct)
     || (caseRow?.horizonDays != null
-      && (!Number.isSafeInteger(caseRow.horizonDays) || caseRow.horizonDays < 1)))
+      && (!Number.isSafeInteger(caseRow.horizonDays) || caseRow.horizonDays < 1
+        || caseRow.horizonDays > 250)))
     return { reason: 'case-evidence-incomplete-for-reclassification' };
   const exclusionStatus = caseRow.exclusionKindStatus ?? null;
   const explicit = exclusionStatus === 'legacy-field'
@@ -291,7 +314,7 @@ function buildHypothesisDraft(caseRow, { hypothesis, target, refutation, budget,
     return reject('exclusion-kind-unknown-or-conflict');
   if (caseRow.exclusionKind != null && !EXCLUSION_KINDS.includes(caseRow.exclusionKind))
     return reject('exclusion-kind-unknown-or-conflict');
-  if (!caseRow.code || !hash64(caseRow.freezeHash))
+  if (!/^\d{6}$/.test(caseRow.code || '') || !hash64(caseRow.freezeHash))
     return reject('case-identity-or-original-hash-missing-or-invalid');
   // 重分类复验：自报类型/资格只是待核对声明，派生类型须与之一致。
   const verified = verifyCaseClassification(caseRow, thresholds);

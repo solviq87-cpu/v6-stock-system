@@ -24,7 +24,9 @@ test('missed reason taxonomy requires evidence; design defect never inferred',()
  assert.equal(classifyReviewCases([row('near',9,{scanStatus:'finished',missingData:true})],base).cases[0].missedReason,'missing-data');
  assert.equal(classifyReviewCases([row('near',9,{scanStatus:'finished',lateSignal:true})],base).cases[0].missedReason,'late-signal');
  assert.equal(classifyReviewCases([row('near',9,{scanStatus:'finished',outOfScope:true})],base).cases[0].missedReason,'out-of-scope');
- assert.equal(classifyReviewCases([row('near',9,{scanStatus:'finished',designDefect:true})],base).cases[0].missedReason,'design-defect');
+ assert.equal(classifyReviewCases([row('near',9,{scanStatus:'finished',designDefect:true,designDefectEvidence:'扫描规则未覆盖该形态，见复盘记录'})],base).cases[0].missedReason,'design-defect');
+ // 无证据自报 designDefect 不得标设计缺陷
+ assert.notEqual(classifyReviewCases([row('near',9,{scanStatus:'finished',designDefect:true})],base).cases[0].missedReason,'design-defect');
 });
 
 test('54 hypothesis draft binds identity/hash/target/refutation/budget, pending ruling',()=>{
@@ -307,4 +309,38 @@ test('draft admission reclassifies from evidence; self-reported eligibility alon
   {successPct:0,missedPct:5,horizonDays:1}).cases[0];
  assert.deepEqual(c.thresholds,{successPct:0,missedPct:5});
  assert.equal(buildHypothesisDraft(c,draft).status,'pending-owner-ruling');
+});
+
+test('classification sanity: insane thresholds/outcomes, window conflict, scan not-run, code format',()=>{
+ const base={successPct:0,missedPct:5};
+ // 阈值不合理（missed<=success / 极端值）全部 unknown，不派生成功
+ for(const th of [{successPct:5,missedPct:5},{successPct:-999,missedPct:5},{successPct:0,missedPct:99999}])
+  assert.equal(classifyReviewCases([row('selected',5)],th).cases[0].type,'unknown',JSON.stringify(th));
+ // 不可能涨跌幅 / 无效目标日 => unknown 且不可学习
+ let c=classifyReviewCases([row('selected',-150)],base).cases[0];
+ assert.equal(c.type,'unknown');assert.equal(c.reason,'outcome-change-pct-invalid');assert.equal(c.learningEligible,false);
+ c=classifyReviewCases([{code:'000001',freezeHash:'a'.repeat(64),role:'selected',
+  windows:[{status:'observed',changePct:5,target:'2026-02-30'}]}],base).cases[0];
+ assert.equal(c.type,'unknown');assert.equal(c.reason,'outcome-target-date-invalid');
+ // 同期限双窗口冲突整行 unknown；一致重复可分类
+ const dupWin={code:'000001',freezeHash:'a'.repeat(64),role:'selected',
+  windows:[{status:'observed',changePct:5,horizonDays:1},{status:'observed',changePct:-5,horizonDays:1}]};
+ c=classifyReviewCases([dupWin],{...base,horizonDays:1}).cases[0];
+ assert.equal(c.type,'unknown');assert.equal(c.reason,'duplicate-window-conflict');
+ dupWin.windows[1].changePct=5;
+ assert.equal(classifyReviewCases([dupWin],{...base,horizonDays:1}).cases[0].type,'success');
+ // scan 未运行不算在扫描范围：near 上涨不得标漏选
+ c=classifyReviewCases([row('near',9,{scanStatus:'not-run'})],base).cases[0];
+ assert.equal(c.type,'unknown');assert.equal(c.inScanScope,false);
+ // 草案准入代码格式与极端阈值自报拒绝
+ const draft={hypothesis:'h',target:'t',refutation:'r',budget:{maxTrials:3}};
+ const ev={type:'failure',code:'000001',freezeHash:'a'.repeat(64),learningEligible:true,reason:null,
+  role:'selected',changePct:-2,horizonDays:1,thresholds:base,inScanScope:false,
+  missedReason:null,exclusionKind:null,exclusionKindStatus:'missing'};
+ assert.equal(buildHypothesisDraft({...ev,code:'ABC'},draft).reason,
+  'case-identity-or-original-hash-missing-or-invalid');
+ assert.equal(buildHypothesisDraft({...ev,type:'success',thresholds:{successPct:-999,missedPct:5}},draft).reason,
+  'case-evidence-incomplete-for-reclassification');
+ assert.equal(buildHypothesisDraft({...ev,changePct:-150},draft).reason,
+  'case-evidence-incomplete-for-reclassification');
 });

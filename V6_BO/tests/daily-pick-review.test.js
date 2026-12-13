@@ -576,4 +576,16 @@ test('DTL control projection and diagnostics history enter readPickReviewResearc
  assert.equal(h.readOnly,true);assert.ok(h.inputDays>=1);
  for(const w of view.diagnostics.warnings)assert.ok(typeof w.code==='string'&&w.code.length>0);
  assert.ok(Array.isArray(h.byWarningCode)&&Array.isArray(h.byFailureKind));
+ // 完整调用链实际消费：投影案例经草案准入重分类，合格者入草案、
+ // unknown/自由文本行拒绝，错误标签不进学习
+ const {buildHypothesisDraft}=require('../src/core/review-case-contract');
+ const draft={hypothesis:'h',target:'t',refutation:'r',budget:{maxTrials:3}};
+ assert.equal(buildHypothesisDraft(byCode['000001'],draft).status,'pending-owner-ruling');
+ assert.equal(buildHypothesisDraft(byCode['000002'],draft).status,'pending-owner-ruling');
+ assert.equal(buildHypothesisDraft(byCode['000003'],draft).status,'rejected');
+ assert.equal(buildHypothesisDraft(byCode['000004'],draft).status,'rejected');
+ assert.equal(buildHypothesisDraft({...byCode['000001'],type:'correct-rejection'},draft).reason,
+  'case-reclassification-mismatch');
+ assert.equal(buildHypothesisDraft(byCode['000001'],{...draft,budget:{maxTrials:21}}).reason,
+  'trial-budget-exceeds-cap');
 });
