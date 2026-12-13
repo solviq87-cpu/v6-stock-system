@@ -8,7 +8,7 @@ const {declaredObservationProblem}=require('./research-workspace-decision');
 const benchmark=require('./pick-review-benchmark');
 const {readExecutionSources,executionEvidence}=require('./pick-execution-evidence');
 const {expectationGapReplay,openingArchive,scenarioForCalendar}=require('./expectation-gap-replay');
-const {horizons,dueReviewDay,savedWindow}=require('./pick-review-horizons');
+const {horizons,dueReviewDay,savedWindow,readWindowSessions,reviewExpectedDays,reviewReadWindowDisclosure}=require('./pick-review-horizons');
 const close=day=>Date.parse(day+'T15:10:00+08:00');
 const positive=x=>typeof x==='number'&&Number.isFinite(x)&&x>0;
 const clock=x=>Number.isSafeInteger(x)&&x>0;
@@ -363,7 +363,14 @@ function readPickReviewResearch(options={}){
  result.reviewHistory={total:historyReceipts.length,limit:50,earlierOmitted:Math.max(0,historyReceipts.length-50),
   rows:historyReceipts.slice(-50).reverse().map(e=>({reviewHash:e.hash,recordedAt:e.recordedAt,lastFreezeHash:e.data.lastFreezeHash}))};
  const calendar=readResearchCalendar({asOf:now,calendarFile:options.calendarFile});
- const expectedDays=calendar.tradeDates.filter(d=>d<=result.day).slice(-20),reviews=[];
+ // 40 sessions = 20 cohort sessions + 20-session max horizon, so the oldest
+ // 20 cohorts can actually mature at T+20 instead of being read-truncated.
+ // Missing-freeze days stay in the denominator; original journals unchanged.
+ const expectedDays=reviewExpectedDays(calendar.tradeDates,result.day),reviews=[];
+ const readWindow=reviewReadWindowDisclosure(expectedDays);
+ // Preserve the original per-session row capacity (1200/20) across the
+ // doubled read window; the budget stays explicit and bounded.
+ const rowBudget=60*readWindowSessions;
  let history=[],sourceStatus='available',checkedRows=0;
  try{history=store.readEvents(options.workspaceRoot,{asOf:now});}catch{sourceStatus='unavailable';}
  const bySource=new Map();for(const event of history){const key=JSON.stringify([event.data?.symbol,event.data?.provider]),group=bySource.get(key)||[];group.push(event);bySource.set(key,group);}
@@ -381,7 +388,7 @@ function readPickReviewResearch(options={}){
     if(!calendars.has(exchange))calendars.set(exchange,readResearchCalendar({asOf:now,symbol:row.code,calendarFile:options.calendarFile}).tradeDates);
     const dates=calendars.get(exchange),i=dates.indexOf(day);sessions=i<0?[]:dates.slice(i+1);
    }catch{}
-   const bounded=++checkedRows<=1200&&sourceStatus==='available';
+   const bounded=++checkedRows<=rowBudget&&sourceStatus==='available';
    const windows=bounded?horizons.map(h=>stockWindow(row,sessions,h,bySource.get(JSON.stringify([row.code,row.source]))||[],now,day===result.day)):
     horizons.map(h=>({...windowBase(h,sessions[h-1]),status:'source-unavailable'}));
    if(day===result.day){
@@ -401,11 +408,13 @@ function readPickReviewResearch(options={}){
   reviews.push(current);
  }
  result.strategyEvaluation=require('./strategy-health-monitor').frozenPickStrategyEvaluation(reviews,{asOf:now,expectedDays,
-  sourceStatus:sourceStatus==='available'&&checkedRows<=1200?'available':sourceStatus==='unavailable'?'unavailable':'over-budget'});
- result.strategyEvaluation.checkedRows=Math.min(checkedRows,1200);result.strategyEvaluation.rowBudget=1200;
+  sourceStatus:sourceStatus==='available'&&checkedRows<=rowBudget?'available':sourceStatus==='unavailable'?'unavailable':'over-budget'});
+ result.strategyEvaluation.checkedRows=Math.min(checkedRows,rowBudget);result.strategyEvaluation.rowBudget=rowBudget;
+ result.reviewReadWindow=readWindow;result.strategyEvaluation.readWindow={...readWindow};
  // Independent publications already have causal, naturally matured windows.
  // Consume them separately: they never acquire the central selection scope.
  result.producerStrategyEvaluation=require('./strategy-health-monitor').frozenProducerStrategyEvaluation(reviews,{asOf:now,expectedDays});
+ result.producerStrategyEvaluation.readWindow={...readWindow};
  let knowledge;try{knowledge=sourceStatus==='available'?require('./research-knowledge-index').readKnowledgeIndex(options.workspaceRoot,{asOf:now,events:history}):{status:'unavailable',rows:[]};}
  catch{knowledge={status:'unavailable',rows:[]};}
  const caseBuilder=require('./pick-review-diagnostics').buildReviewCaseIndex;
