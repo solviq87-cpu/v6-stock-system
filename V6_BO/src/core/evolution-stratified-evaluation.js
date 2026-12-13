@@ -52,6 +52,7 @@ const DEFAULT_MIN_STRATUM = 10;
 // 1/3/5/10/20 protocol is a different registered protocol and is not mixed in.
 const HORIZONS = Object.freeze([1, 5, 20, 60]);
 const REGIME_UNIVERSE = Object.freeze(['index-up', 'index-down', 'index-flat']);
+const PRODUCER = 'dtl-stratified-evaluation';
 
 /** The single evaluation function shared by every stratum. */
 function evaluate(rows, system) {
@@ -336,7 +337,10 @@ function stratifiedEvaluation(rows, { asOf = Date.now(), horizon = 5, minStratum
         regimeEvidenceStatus: regimeEvidence.status,
         environmentScope: environmentCoverage.rankingScope,
         environmentQualification: environmentCoverage.qualification,
-        verificationStatus: 'unverified', status: 'active',
+        verificationStatus: 'unverified', status: 'active', producer: PRODUCER,
+        // Inputs are only verifiable once every outcome was known; a receipt
+        // dated before that cannot have verified this conclusion.
+        inputKnownAt: enriched.length ? Math.max(...enriched.map(r => r.outcomeKnownAt || 0)) : null,
         promotionEligible: false,
       };
       conclusions.push(conclusion);
@@ -402,25 +406,54 @@ function multiHorizonRegimeEvaluation(rows, { asOf = Date.now(), horizons = HORI
 }
 
 /**
- * Independent verification receipts. A receipt must bind the exact conclusion
- * id and input fingerprint, name a verifier distinct from the producer, and
- * be known by asOf. Anything else leaves the conclusion unverified.
+ * Independent verification receipts. A receipt is only trusted when it binds
+ * the exact conclusion id AND its input fingerprint (the id itself hashes
+ * group/system/horizon/fingerprint), names a verifier distinct from the
+ * producer, carries a method, and is dated sanely: after the conclusion's
+ * inputs were known and not after the review asOf. Self-reported receipts
+ * that merely name a group/system, a wrong fingerprint/horizon, the producer
+ * as its own verifier, or an impossible clock verify nothing. Conflicting
+ * duplicate receipts for one conclusion fail closed; identical duplicates
+ * are idempotent. Anything else leaves the conclusion unverified.
  */
-function applyVerifications(conclusions, verifications = [], asOf = Date.now()) {
-  const receipts = new Map();
+const validLabel = x => typeof x === 'string' && x.trim() === x && x.length > 0 && x.length <= 256 &&
+  !/[\x00-\x1f\x7f]/.test(x);
+function receiptIndex(verifications, asOf) {
+  const receipts = new Map(), conflicting = new Set();
   for (const v of Array.isArray(verifications) ? verifications : []) {
-    if (!v || typeof v.conclusionId !== 'string' || !fingerprint(v.inputFingerprint) ||
-        typeof v.verifier !== 'string' || !v.verifier.trim() ||
-        typeof v.method !== 'string' || !v.method.trim() ||
-        !Number.isSafeInteger(v.verifiedAt) || v.verifiedAt > asOf) continue;
-    receipts.set(v.conclusionId, v);
+    if (!v || !validLabel(v.conclusionId) || !fingerprint(v.inputFingerprint) ||
+        (v.horizon !== undefined && !HORIZONS.includes(v.horizon)) ||
+        !validLabel(v.verifier) || !validLabel(v.method) ||
+        !Number.isSafeInteger(v.verifiedAt) || v.verifiedAt <= 0 ||
+        !Number.isSafeInteger(asOf) || v.verifiedAt > asOf) continue;
+    const prior = receipts.get(v.conclusionId);
+    const identity = r => JSON.stringify([r.conclusionId, r.inputFingerprint, r.horizon ?? null,
+      r.producer ?? null, r.verifier, r.method, r.verifiedAt]);
+    if (prior && identity(prior) !== identity(v)) conflicting.add(v.conclusionId);
+    else receipts.set(v.conclusionId, v);
   }
+  for (const id of conflicting) receipts.delete(id);
+  return receipts;
+}
+function receiptVerifies(receipt, conclusion, { requireHorizon = false } = {}) {
+  if (!receipt || !conclusion || conclusion.status !== 'active') return false;
+  const producer = conclusion.producer || PRODUCER;
+  return receipt.conclusionId === conclusion.id &&
+    receipt.inputFingerprint === conclusion.inputFingerprint &&
+    (requireHorizon ? receipt.horizon === conclusion.horizon
+      : receipt.horizon === undefined || receipt.horizon === conclusion.horizon) &&
+    receipt.verifier !== producer && receipt.verifier !== PRODUCER &&
+    (receipt.producer === undefined || receipt.producer === producer) &&
+    (!Number.isSafeInteger(conclusion.inputKnownAt) || receipt.verifiedAt >= conclusion.inputKnownAt);
+}
+function applyVerifications(conclusions, verifications = [], asOf = Date.now()) {
+  const receipts = receiptIndex(verifications, asOf);
   return conclusions.map(c => {
     const v = receipts.get(c.id);
-    const ok = v && v.inputFingerprint === c.inputFingerprint &&
-      v.verifier !== (c.producer || 'dtl-stratified-evaluation') && c.status === 'active';
+    const ok = receiptVerifies(v, c);
     return { ...c, verificationStatus: ok ? 'independently-verified' : 'unverified',
-      verification: ok ? { verifier: v.verifier, method: v.method, verifiedAt: v.verifiedAt } : null,
+      verification: ok ? { conclusionId: c.id, inputFingerprint: c.inputFingerprint, horizon: c.horizon ?? null,
+        producer: c.producer || PRODUCER, verifier: v.verifier, method: v.method, verifiedAt: v.verifiedAt } : null,
       promotionEligible: false };
   });
 }
@@ -461,26 +494,42 @@ function rankConclusions(conclusions = []) {
 }
 
 /**
- * Gate the ORIGINAL strategyCompetition ranking: descriptive ranks computed
- * from unverified conclusions are withheld (rank -> null) unless a matching
- * independent verification receipt exists for that group/system/horizon.
- * The underlying descriptive metrics are preserved; only rank is gated.
+ * Gate the ORIGINAL strategyCompetition ranking. A descriptive rank is
+ * restored ONLY by a trusted receipt bound to the exact conclusion
+ * (conclusionId + inputFingerprint + horizon) that produced this
+ * group/system/horizon cell, verified by someone other than the producer
+ * at a sane time. The caller must supply those conclusion records (the
+ * stratifiedEvaluation conclusions for the same rows/horizon); without
+ * them, or with only a self-reported groupId+system receipt, the rank
+ * stays withheld (fail-closed). While withheld, descriptiveRank is also
+ * withheld (null, explicitly labelled) so the rank cannot leak through a
+ * side field; the underlying descriptive metrics are preserved.
  */
-function gateCompetitionRanking(competition, verifications = [], asOf = Date.now(), consistency = []) {
+function gateCompetitionRanking(competition, verifications = [], asOf = Date.now(), consistency = [], conclusions = []) {
   if (!competition || !Array.isArray(competition.groups)) return competition;
-  const receipts = new Map();
-  for (const v of Array.isArray(verifications) ? verifications : []) {
-    if (v && typeof v.groupId === 'string' && SYSTEMS.includes(v.system) &&
-        typeof v.verifier === 'string' && v.verifier.trim() &&
-        typeof v.method === 'string' && v.method.trim() &&
-        Number.isSafeInteger(v.verifiedAt) && v.verifiedAt <= asOf)
-      receipts.set(v.groupId + '|' + v.system, v);
+  const receipts = receiptIndex(verifications, asOf);
+  // Index conclusion records by id; conflicting duplicates fail closed.
+  const byId = new Map(), conflicting = new Set();
+  for (const c of Array.isArray(conclusions) ? conclusions : []) {
+    if (!c || !validLabel(c.id)) continue;
+    const prior = byId.get(c.id);
+    if (prior && JSON.stringify([prior.groupId, prior.system, prior.horizon, prior.inputFingerprint,
+        prior.producer || PRODUCER, prior.status]) !==
+      JSON.stringify([c.groupId, c.system, c.horizon, c.inputFingerprint, c.producer || PRODUCER, c.status]))
+      conflicting.add(c.id);
+    else byId.set(c.id, c);
   }
+  for (const id of conflicting) byId.delete(id);
   const groups = competition.groups.map(group => ({
     ...group,
     systems: (group.systems || []).map(s => {
-      const v = receipts.get(group.id + '|' + s.system);
-      const verified = !!v && s.rank !== null && s.rank !== undefined;
+      const candidates = [...byId.values()].filter(c => c.groupId === group.id &&
+        c.system === s.system && c.horizon === group.horizon);
+      const conclusion = candidates.length === 1 ? candidates[0] : null;
+      const receipt = conclusion ? receipts.get(conclusion.id) : null;
+      const verified = receiptVerifies(receipt, conclusion, { requireHorizon: true });
+      const hasRank = s.rank !== null && s.rank !== undefined;
+      const restored = verified && hasRank;
       const cross = (Array.isArray(consistency) ? consistency : []).find(e => e.system === s.system &&
         e.regime === (group.regime ?? 'unknown') &&
         JSON.stringify(e.versions ?? null) === JSON.stringify(group.versions ?? null));
@@ -489,12 +538,24 @@ function gateCompetitionRanking(competition, verifications = [], asOf = Date.now
         conclusionScope: cross?.conclusionScope ?? 'single-horizon-only',
         rankQualification: [group.environmentCoverage?.qualification,
           cross?.qualification || '无可比跨期限结论：排名仅限本期限'].filter(Boolean).join('；'),
-        verificationStatus: v ? 'independently-verified' : 'unverified',
-        descriptiveRank: s.rank ?? null,
-        rank: verified ? s.rank : null,
-        rankWithheldReason: verified ? null
-          : s.rank === null || s.rank === undefined ? '样本或环境不足，原排名本就未知'
-          : '未独立验证，排名 withheld（fail-closed），描述性指标保留',
+        conclusionId: conclusion?.id ?? null,
+        inputFingerprint: conclusion?.inputFingerprint ?? null,
+        horizon: group.horizon ?? null,
+        producer: conclusion?.producer || PRODUCER,
+        verificationStatus: verified ? 'independently-verified' : 'unverified',
+        verification: verified ? { conclusionId: conclusion.id, inputFingerprint: conclusion.inputFingerprint,
+          horizon: conclusion.horizon, producer: conclusion.producer || PRODUCER,
+          verifier: receipt.verifier, method: receipt.method, verifiedAt: receipt.verifiedAt } : null,
+        descriptiveRank: restored ? s.rank : null,
+        descriptiveRankStatus: restored ? 'verified-descriptive'
+          : !hasRank ? 'unknown-insufficient-samples-or-environment' : 'withheld-unverified',
+        rank: restored ? s.rank : null,
+        rankWithheld: !restored,
+        rankWithheldReason: restored ? null
+          : !hasRank ? '样本或环境不足，原排名本就未知'
+          : candidates.length > 1 ? '同组/体系/期限存在多个结论记录，绑定不唯一，排名 withheld（fail-closed）'
+          : !conclusion ? '无对应结论记录可绑定回执（conclusionId+inputFingerprint+horizon），排名 withheld（fail-closed），描述性指标保留'
+          : '无可信独立验证回执（须绑定 conclusionId+inputFingerprint+horizon、verifier≠producer、verifiedAt 合理），排名 withheld（fail-closed），描述性指标保留',
         promotionEligible: false };
     }),
   }));

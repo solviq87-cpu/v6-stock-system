@@ -103,15 +103,71 @@ test('unverified conclusions never enter ranking; verified ones do, without prom
 test('original competition rank fails closed until independently verified', () => {
   const comp = S.strategyCompetition(rows(), { asOf: at(80) });
   assert.ok(comp.groups[0].systems.some(s => s.rank === 1)); // descriptive rank exists upstream
-  const gated = M.gateCompetitionRanking(comp, [], at(80));
+  const conclusions = M.stratifiedEvaluation(rows(), { asOf: at(80) }).conclusions;
+  const gated = M.gateCompetitionRanking(comp, [], at(80), [], conclusions);
   assert.ok(gated.groups[0].systems.every(s => s.rank === null && s.verificationStatus === 'unverified'));
-  assert.ok(gated.groups[0].systems.every(s => s.descriptiveRank !== null)); // metrics preserved
-  const g = comp.groups[0];
-  const ok = M.gateCompetitionRanking(comp,
-    [{ groupId: g.id, system: SYSTEMS[0], verifier: 'independent-qs-review', method: 'replay', verifiedAt: at(79) }], at(80));
+  // descriptiveRank is withheld too (no rank leak via a side field), while
+  // the descriptive metrics themselves are preserved.
+  assert.ok(gated.groups[0].systems.every(s => s.descriptiveRank === null &&
+    s.descriptiveRankStatus === 'withheld-unverified' && s.rankWithheld === true &&
+    s.meanNetReturnPct !== null && s.conclusionId && s.inputFingerprint && s.horizon === 5));
+  const c = conclusions.find(x => x.system === SYSTEMS[0]);
+  const receipt = { conclusionId: c.id, inputFingerprint: c.inputFingerprint, horizon: c.horizon,
+    verifier: 'independent-qs-review', method: 'replay-from-frozen-inputs', verifiedAt: at(79) };
+  const ok = M.gateCompetitionRanking(comp, [receipt], at(80), [], conclusions);
   const s0 = ok.groups[0].systems.find(s => s.system === SYSTEMS[0]);
-  assert.equal(s0.rank, s0.descriptiveRank);
+  assert.equal(s0.verificationStatus, 'independently-verified');
+  assert.ok(Number.isInteger(s0.rank) && s0.rank === s0.descriptiveRank);
+  assert.equal(s0.descriptiveRankStatus, 'verified-descriptive');
+  assert.equal(s0.rankWithheld, false);
   assert.equal(s0.promotionEligible, false);
+  // Other systems remain withheld: one receipt verifies one conclusion only.
+  assert.ok(ok.groups[0].systems.filter(s => s.system !== SYSTEMS[0])
+    .every(s => s.rank === null && s.descriptiveRank === null));
+});
+
+test('self-reported or misbound receipts cannot restore competition rank', () => {
+  const comp = S.strategyCompetition(rows(), { asOf: at(80) });
+  const conclusions = M.stratifiedEvaluation(rows(), { asOf: at(80) }).conclusions;
+  const c = conclusions.find(x => x.system === SYSTEMS[0]);
+  const bound = { conclusionId: c.id, inputFingerprint: c.inputFingerprint, horizon: c.horizon,
+    verifier: 'independent-qs-review', method: 'replay-from-frozen-inputs', verifiedAt: at(79) };
+  const gate = (receipts, concl = conclusions) =>
+    M.gateCompetitionRanking(comp, receipts, at(80), [], concl)
+      .groups[0].systems.find(s => s.system === SYSTEMS[0]);
+  const withheld = s => s.rank === null && s.descriptiveRank === null &&
+    s.verificationStatus === 'unverified' && s.rankWithheld === true;
+  // Legacy self-report: groupId+system alone (the old bypass) verifies nothing.
+  assert.ok(withheld(gate([{ groupId: comp.groups[0].id, system: SYSTEMS[0],
+    verifier: 'independent-qs-review', method: 'replay', verifiedAt: at(79) }])));
+  // Bound receipt but no conclusion records to bind against: fail closed.
+  assert.ok(withheld(gate([bound], [])));
+  assert.ok(withheld(M.gateCompetitionRanking(comp, [bound], at(80))
+    .groups[0].systems.find(s => s.system === SYSTEMS[0])));
+  // Misbound identity: wrong fingerprint / horizon / conclusion.
+  assert.ok(withheld(gate([{ ...bound, inputFingerprint: digest('other-inputs') }])));
+  assert.ok(withheld(gate([{ ...bound, horizon: 20 }])));
+  assert.ok(withheld(gate([{ ...bound, conclusionId: digest('other-conclusion') }])));
+  const { horizon: _drop, ...noHorizon } = bound;
+  assert.ok(withheld(gate([noHorizon])), 'gate receipts must bind horizon explicitly');
+  // Producer cannot verify its own conclusion, by either name.
+  assert.ok(withheld(gate([{ ...bound, verifier: c.producer }])));
+  assert.ok(withheld(gate([{ ...bound, verifier: 'dtl-stratified-evaluation' }])));
+  assert.ok(withheld(gate([{ ...bound, producer: 'someone-else' }])));
+  // verifiedAt sanity: future, epoch, and before inputs were known all fail.
+  assert.ok(withheld(gate([{ ...bound, verifiedAt: at(81) }])));
+  assert.ok(withheld(gate([{ ...bound, verifiedAt: 0 }])));
+  assert.ok(withheld(gate([{ ...bound, verifiedAt: c.inputKnownAt - 1 }])));
+  // Conflicting duplicate receipts fail closed; identical duplicates are fine.
+  assert.ok(withheld(gate([bound, { ...bound, verifier: 'another-reviewer' }])));
+  assert.ok(Number.isInteger(gate([bound, { ...bound }]).rank));
+  // The same misbinding also fails at the conclusion layer.
+  const selfVerified = M.stratifiedEvaluation(rows(), { asOf: at(80),
+    verifications: [{ ...bound, verifier: c.producer }] });
+  assert.equal(selfVerified.ranking.ranked.length, 0);
+  const early = M.stratifiedEvaluation(rows(), { asOf: at(80),
+    verifications: [{ ...bound, verifiedAt: c.inputKnownAt - 1 }] });
+  assert.equal(early.ranking.ranked.length, 0);
 });
 
 test('correction enumerates transitive dependents, withdraws, reruns idempotently', () => {

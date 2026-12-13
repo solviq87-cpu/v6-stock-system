@@ -288,7 +288,8 @@ async function buildEvolutionReport({archive={},events=[],code,asOf=Date.now(),c
   {asOf,horizons:presentHorizons.length?presentHorizons:[options.horizon||5],
    verifications:options.verifications||[]});
  statistics.competition=stratifiedModule.gateCompetitionRanking(statistics.competition,
-  options.verifications||[],asOf,statistics.multiHorizonRegime.crossHorizonConsistency);
+  options.verifications||[],asOf,statistics.multiHorizonRegime.crossHorizonConsistency,
+  statistics.stratified.conclusions);
  const workflow=await require('./evolution-workflow').buildEvolutionWorkflow({archive:visible,events:visibleEvents,asOf,code,ledger,calendar});
  if(preferences)workflow.preferences=preferences;
  const {observations,similarCases}=await import('./shortline/backtest.mjs');
