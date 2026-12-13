@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "status": "prepared-before-first-run",
+  "originalTaskIds": [
+    "09",
+    "14",
+    "17",
+    "22",
+    "32"
+  ],
+  "newProject": false,
+  "sourceBaseCommit": "7145bbafadb4ecb8d35899acec753697696bb5ad",
+  "driver": "V6_BO/docs/validation/digital-twin-20261211/daily-archive-study.cjs",
+  "inputs": [
+    {
+      "symbol": "600050",
+      "receiptSha256": "5cfbb3959987826419c990d0fda5befd0d02c7fc2ab1329b1f60f7e5c38dc4e9",
+      "providerRawSha256": "13e660cc6cc8bb1fab48c8c1a840214a0fa6e9c21a90903c3d3cb3608d0b3104",
+      "bars": 500,
+      "firstKnownAt": 1797067656732
+    },
+    {
+      "symbol": "600276",
+      "receiptSha256": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+      "providerRawSha256": "11cd2f7057239759676d5f07675b4f5b972c78ac09d6f016883518740ede897b",
+      "bars": 500,
+      "firstKnownAt": 1797067652788
+    },
+    {
+      "symbol": "600519",
+      "receiptSha256": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a",
+      "providerRawSha256": "d3707f4018097bf4c58f9552581489acabba7f988f2ad06c3936dd1b9a8a62dd",
+      "bars": 500,
+      "firstKnownAt": 1797067651422
+    },
+    {
+      "symbol": "601012",
+      "receiptSha256": "492164b468ba45194e7cd92a6bb8de2e908523d914749e6125805e0b5553b3a1",
+      "providerRawSha256": "20d62a1ed7f64f2202e6c84dec134fbc4c88bd8d2b773d6c64cf4985405c3132",
+      "bars": 500,
+      "firstKnownAt": 1797067655665
+    }
+  ],
+  "budget": {
+    "securities": 4,
+    "maxBarsPerSecurity": 500,
+    "runsPerSecurity": 1,
+    "timeoutSecondsPerSecurity": 15,
+    "nodeMaxOldSpaceMiB": 256,
+    "totalOutputLimitMiB": 32,
+    "cpuSecondsPerSecurity": 10,
+    "totalTimeoutSeconds": 60
+  },
+  "existing600000Recomputed": false,
+  "oldFourStockRecentFactStudyRepeated": false,
+  "networkRequests": 0,
+  "canTrade": false,
+  "canNotify": false,
+  "training": false,
+  "sourceCommercialPermissionCertified": false,
+  "scope": "已存在observed-unverified公开源档案的收件后有限数学描述；不认证商业许可、历史PIT、全市场名册、策略收益或独立样本数",
+  "sourceIdentity": "actual committed current HEAD and bounded dependency bytes must match before original driver invocation",
+  "duplicates": "old four-new-recent explicitly performed no pattern calls or forward labels; old600000 results are reused",
+  "publication": "仅派生统计与hash/限制进入Git；原件及完整逐日明细保私有，无新UI或研究引擎"
+}

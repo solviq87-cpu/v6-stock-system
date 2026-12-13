@@ -1,0 +1,148 @@
+{
+  "scope": "native isolated HTTP with actual public QS/DTL derived publications; not production or physical devices",
+  "views": [
+    {
+      "width": 390,
+      "theme": "light",
+      "originalContracts": 60,
+      "totalDailyContractFields": 150,
+      "addedDailyContractFields": 120,
+      "addedRealSecurities": 4,
+      "totalDailyBars": 2500,
+      "addedDailyBars": 2000,
+      "newDailyObservedDecemberBars": 9,
+      "originalQSRows": 5,
+      "originalDTLGroups": 9,
+      "bodyDownloadHash": true,
+      "sealedStudies": 3,
+      "sealedOriginalDownloadHash": true,
+      "staleScopedActionsBlocked": true,
+      "sourceWindowSeparated": true,
+      "olderCutoffBlocked": true,
+      "securityScope": true,
+      "overflow": false,
+      "passiveArchiveWrites": 0,
+      "explicitSecurityUsesOriginalObservation": true
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "originalContracts": 60,
+      "totalDailyContractFields": 150,
+      "addedDailyContractFields": 120,
+      "addedRealSecurities": 4,
+      "totalDailyBars": 2500,
+      "addedDailyBars": 2000,
+      "newDailyObservedDecemberBars": 9,
+      "originalQSRows": 5,
+      "originalDTLGroups": 9,
+      "bodyDownloadHash": true,
+      "sealedStudies": 3,
+      "sealedOriginalDownloadHash": true,
+      "staleScopedActionsBlocked": true,
+      "sourceWindowSeparated": true,
+      "olderCutoffBlocked": true,
+      "securityScope": true,
+      "overflow": false,
+      "passiveArchiveWrites": 0,
+      "explicitSecurityUsesOriginalObservation": true
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "originalContracts": 60,
+      "totalDailyContractFields": 150,
+      "addedDailyContractFields": 120,
+      "addedRealSecurities": 4,
+      "totalDailyBars": 2500,
+      "addedDailyBars": 2000,
+      "newDailyObservedDecemberBars": 9,
+      "originalQSRows": 5,
+      "originalDTLGroups": 9,
+      "bodyDownloadHash": true,
+      "sealedStudies": 3,
+      "sealedOriginalDownloadHash": true,
+      "staleScopedActionsBlocked": true,
+      "sourceWindowSeparated": true,
+      "olderCutoffBlocked": true,
+      "securityScope": true,
+      "overflow": false,
+      "passiveArchiveWrites": 0,
+      "explicitSecurityUsesOriginalObservation": true
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "originalContracts": 60,
+      "totalDailyContractFields": 150,
+      "addedDailyContractFields": 120,
+      "addedRealSecurities": 4,
+      "totalDailyBars": 2500,
+      "addedDailyBars": 2000,
+      "newDailyObservedDecemberBars": 9,
+      "originalQSRows": 5,
+      "originalDTLGroups": 9,
+      "bodyDownloadHash": true,
+      "sealedStudies": 3,
+      "sealedOriginalDownloadHash": true,
+      "staleScopedActionsBlocked": true,
+      "sourceWindowSeparated": true,
+      "olderCutoffBlocked": true,
+      "securityScope": true,
+      "overflow": false,
+      "passiveArchiveWrites": 0,
+      "explicitSecurityUsesOriginalObservation": true
+    }
+  ],
+  "errors": [],
+  "replacement": {
+    "same": true,
+    "stable": true,
+    "rejected": true,
+    "kept": true,
+    "rejectedAgain": true,
+    "replaced": true,
+    "remaining": 1
+  },
+  "independentComponentRevocation": true,
+  "source": "actual native isolated HTTP/publication modules; original fixed source/run receipts linked separately",
+  "screenshotsRootViewed": [
+    "390-light.png",
+    "1440-dark.png"
+  ],
+  "firstFailedCheck": {
+    "exitCode": 1,
+    "stage": "new card maturity text assertion before opening existing collapsed contract",
+    "stderrSha256": "f986eb71e3c905908e5d807788f411543bcc70a7789ca7b6887dfefae6ac19c1",
+    "marketCalculationsRepeated": false,
+    "fix": "test opens and closes original 30-field details before asserting visible limitations; no renderer/maturity gate change"
+  },
+  "fixedRun": {
+    "exitCode": 0,
+    "stdoutSha256": "3457d116af7444caf028ef980f576a771f45d0a9849c873163e768f982d6370f",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reportSha256": "9386ebd1b3e83ef4d9918dcfd2058d71cdd1560de868999f17c1e73c80848a0a"
+  },
+  "screenshots": [
+    {
+      "file": "1440-dark.png",
+      "bytes": 1531071,
+      "sha256": "792a3302f67f21d28a89bdb68a654be0f981a12351906f2482d9df57aa555c96"
+    },
+    {
+      "file": "1440-light.png",
+      "bytes": 1492737,
+      "sha256": "d5e22f3a9ea15fe3f6200700c75215a2e94ef8be9eccc27de67952a44515d807"
+    },
+    {
+      "file": "390-dark.png",
+      "bytes": 1298877,
+      "sha256": "2ebb16182cb11ff4dd75b4d70dfb6677702c7329242280c8d7728e429f41bd65"
+    },
+    {
+      "file": "390-light.png",
+      "bytes": 1260328,
+      "sha256": "2dcbf2f856f900c2e15d8e41f635645faee659ab2b6757dd56d1de5945552696"
+    }
+  ]
+}

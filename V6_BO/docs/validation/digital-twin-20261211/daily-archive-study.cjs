@@ -107,7 +107,7 @@ function main([input,output,sourceCommit]){
  const result={schemaVersion:1,plan,aggregate,summaries,rows,volatility,independentMarketSamples:1,formalEffectSamples:0,classification:'unadjusted-price-description-not-returns-or-causal-replay',canTrade:false,canNotify:false};
  save('result.json',result);
  const f=v=>v===null||v===undefined?'未知':Number(v).toFixed(6);
- let md='# 原DTL日线延长样本与近期观察\n\n只研究浦发银行一只证券的已提供价格，不代表A股整体行情。全部日线保留本次实际首次收到时间，形态统计属于事后数学描述，不是历史当时决策或可成交收益。\n\n';
+ let md=`# 原DTL日线延长样本与近期观察\n\n只研究证券${d.stock.symbol}的已提供价格，不代表A股整体行情。全部日线保留本次实际首次收到时间，形态统计属于事后数学描述，不是历史当时决策或可成交收益。\n\n`;
  md+=`样本：${aggregate.firstDate}至${aggregate.lastDate}，${bars.length}根未复权日K。12月已提供${recent.length}根，上涨${aggregate.december.up}、下跌${aggregate.december.down}、平盘${aggregate.december.flat}；相对首根12月之前已提供收盘价变化${f(aggregate.december.fromPriorProvidedClosePct)}%。\n\n`;
  md+=`全窗最大收盘路径回撤${f(aggregate.pathRisk?.maxDrawdownPct)}%；最差已提供日${aggregate.worstDay.date}变化${f(aggregate.worstDay.value)}%，最好${aggregate.bestDay.date}变化${f(aggregate.bestDay.value)}%。未核历史公司行为、涨跌停/ST/流动性，不据此称账户回撤、千股风险或极端行情策略生存能力通过。\n\n`;
  md+='|原定义|满足|不满足|未知|后5根满足组数量|满足组平均价格变化%|不满足组平均价格变化%|\n|---|---:|---:|---:|---:|---:|---:|\n';

@@ -1,0 +1,2152 @@
+{
+  "schemaVersion": 1,
+  "researchId": "DTL80-daily-600519-20261213",
+  "classification": "post-receipt-single-stock-description-not-historical-decisions",
+  "source": {
+    "status": "observed-unverified",
+    "provider": "tencent",
+    "symbol": "600519",
+    "supplierFinalityConfirmed": false,
+    "firstKnownAt": 1797067651422,
+    "rawSha256": "d3707f4018097bf4c58f9552581489acabba7f988f2ad06c3936dd1b9a8a62dd",
+    "priceBasis": "unadjusted",
+    "volumeUnit": "shares",
+    "independentUniverseCoverage": false,
+    "usagePermission": "private-research permission-pending; no source activation or commercial certification"
+  },
+  "aggregate": {
+    "securities": 1,
+    "bars": 500,
+    "firstDate": "2024-11-21",
+    "lastDate": "2026-12-11",
+    "december": {
+      "observedBars": 9,
+      "up": 8,
+      "down": 1,
+      "flat": 0,
+      "fromPriorProvidedClosePct": 5.220061412487209
+    },
+    "observedDailyChange": {
+      "n": 499,
+      "up": 235,
+      "down": 263,
+      "flat": 1,
+      "meanPct": 0.008283208324129553,
+      "medianPct": -0.087447867617374,
+      "minPct": -4.390393146703387,
+      "maxPct": 8.614554767354887
+    },
+    "availableLabels": 2461,
+    "beyondProvidedLabels": 39,
+    "maxClosePathDrawdownPct": 28.648968776330076
+  },
+  "summaries": [
+    {
+      "id": "research/n-reversal",
+      "counts": {
+        "pass": 0,
+        "fail": 493,
+        "unknown": 7
+      },
+      "horizons": [
+        {
+          "horizon": 1,
+          "groups": {
+            "pass": {
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "fail": {
+              "n": 492,
+              "up": 232,
+              "down": 259,
+              "flat": 1,
+              "meanPct": 0.010990272182022373,
+              "medianPct": -0.09263069465337836,
+              "minPct": -4.390393146703387,
+              "maxPct": 8.614554767354887
+            },
+            "unknown": {
+              "n": 7,
+              "up": 3,
+              "down": 4,
+              "flat": 0,
+              "meanPct": -0.1819847085449038,
+              "medianPct": -0.048501055225658174,
+              "minPct": -2.414683554134611,
+              "maxPct": 0.6959968503306602
+            }
+          }
+        },
+        {
+          "horizon": 3,
+          "groups": {
+            "pass": {
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "fail": {
+              "n": 490,
+              "up": 228,
+              "down": 261,
+              "flat": 1,
+              "meanPct": 0.02634596881273025,
+              "medianPct": -0.1832553068684628,
+              "minPct": -5.511811023622048,
+              "maxPct": 9.305760709010347
+            },
+            "unknown": {
+              "n": 7,
+              "up": 5,
+              "down": 2,
+              "flat": 0,
+              "meanPct": 0.20051735445234373,
+              "medianPct": 0.575757575757585,
+              "minPct": -2.338314575472622,
+              "maxPct": 1.2965693961576763
+            }
+          }
+        },
+        {
+          "horizon": 5,
+          "groups": {
+            "pass": {
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "fail": {
+              "n": 488,
+              "up": 227,
+              "down": 261,
+              "flat": 0,
+              "meanPct": 0.0429114540594045,
+              "medianPct": -0.23533011646032498,
+              "minPct": -6.065725433409764,
+              "maxPct": 15.208243621996086
+            },
+            "unknown": {
+              "n": 7,
+              "up": 4,
+              "down": 3,
+              "flat": 0,
+              "meanPct": 0.23761690547387607,
+              "medianPct": 0.0625390869293252,
+              "minPct": -1.7558393144913476,
+              "maxPct": 1.763681376245363
+            }
+          }
+        },
+        {
+          "horizon": 10,
+          "groups": {
+            "pass": {
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "fail": {
+              "n": 483,
+              "up": 235,
+              "down": 247,
+              "flat": 1,
+              "meanPct": 0.046522493711470804,
+              "medianPct": -0.13620569840167018,
+              "minPct": -8.629397967161834,
+              "maxPct": 16.03958031729924
+            },
+            "unknown": {
+              "n": 7,
+              "up": 5,
+              "down": 2,
+              "flat": 0,
+              "meanPct": 0.9005040712349517,
+              "medianPct": 1.0894967249267529,
+              "minPct": -2.208875628587892,
+              "maxPct": 3.148880105401841
+            }
+          }
+        },
+        {
+          "horizon": 20,
+          "groups": {
+            "pass": {
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "fail": {
+              "n": 473,
+              "up": 211,
+              "down": 260,
+              "flat": 2,
+              "meanPct": 0.009846619996547698,
+              "medianPct": -0.6451612903225823,
+              "minPct": -12.564873989742708,
+              "maxPct": 19.78180287800062
+            },
+            "unknown": {
+              "n": 7,
+              "up": 7,
+              "down": 0,
+              "flat": 0,
+              "meanPct": 0.9621482628571368,
+              "medianPct": 0.7208452651328079,
+              "minPct": 0.21170055186336967,
+              "maxPct": 1.976143141153086
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "research/web-box-break-close",
+      "counts": {
+        "pass": 16,
+        "fail": 468,
+        "unknown": 16
+      },
+      "horizons": [
+        {
+          "horizon": 1,
+          "groups": {
+            "pass": {
+              "n": 16,
+              "up": 8,
+              "down": 8,
+              "flat": 0,
+              "meanPct": 0.012363982917114325,
+              "medianPct": -0.042183625816955006,
+              "minPct": -2.0145086373362653,
+              "maxPct": 1.3139458030403173
+            },
+            "fail": {
+              "n": 467,
+              "up": 220,
+              "down": 246,
+              "flat": 1,
+              "meanPct": 0.011808939317969402,
+              "medianPct": -0.09202453987730008,
+              "minPct": -4.390393146703387,
+              "maxPct": 8.614554767354887
+            },
+            "unknown": {
+              "n": 16,
+              "up": 7,
+              "down": 9,
+              "flat": 0,
+              "meanPct": -0.09870483965155408,
+              "medianPct": -0.05881160196851143,
+              "minPct": -2.98888746966407,
+              "maxPct": 1.966657983849962
+            }
+          }
+        },
+        {
+          "horizon": 3,
+          "groups": {
+            "pass": {
+              "n": 16,
+              "up": 8,
+              "down": 8,
+              "flat": 0,
+              "meanPct": 0.2484404895936591,
+              "medianPct": 0.00948258316907924,
+              "minPct": -3.425709025743273,
+              "maxPct": 6.110018704138898
+            },
+            "fail": {
+              "n": 465,
+              "up": 217,
+              "down": 247,
+              "flat": 1,
+              "meanPct": 0.014465985757872838,
+              "medianPct": -0.17296222664014982,
+              "minPct": -5.511811023622048,
+              "maxPct": 9.305760709010347
+            },
+            "unknown": {
+              "n": 16,
+              "up": 8,
+              "down": 8,
+              "flat": 0,
+              "meanPct": 0.22571343678091998,
+              "medianPct": 0.15637240380501072,
+              "minPct": -2.338314575472622,
+              "maxPct": 3.094548327627078
+            }
+          }
+        },
+        {
+          "horizon": 5,
+          "groups": {
+            "pass": {
+              "n": 15,
+              "up": 8,
+              "down": 7,
+              "flat": 0,
+              "meanPct": 0.33086585772635096,
+              "medianPct": 0.42042087785707505,
+              "minPct": -3.3329033605444702,
+              "maxPct": 4.86349665521606
+            },
+            "fail": {
+              "n": 464,
+              "up": 213,
+              "down": 251,
+              "flat": 0,
+              "meanPct": 0.016981024933961,
+              "medianPct": -0.27293566419974713,
+              "minPct": -6.065725433409764,
+              "maxPct": 15.208243621996086
+            },
+            "unknown": {
+              "n": 16,
+              "up": 10,
+              "down": 6,
+              "flat": 0,
+              "meanPct": 0.6101202802533414,
+              "medianPct": 0.6454101492976316,
+              "minPct": -1.7558393144913476,
+              "maxPct": 3.6267372600926606
+            }
+          }
+        },
+        {
+          "horizon": 10,
+          "groups": {
+            "pass": {
+              "n": 14,
+              "up": 8,
+              "down": 6,
+              "flat": 0,
+              "meanPct": 0.4315199097018514,
+              "medianPct": 0.42303499290878843,
+              "minPct": -5.993308827576927,
+              "maxPct": 8.476868849072815
+            },
+            "fail": {
+              "n": 460,
+              "up": 221,
+              "down": 238,
+              "flat": 1,
+              "meanPct": 0.02375448235511555,
+              "medianPct": -0.16799746903472523,
+              "minPct": -8.629397967161834,
+              "maxPct": 16.03958031729924
+            },
+            "unknown": {
+              "n": 16,
+              "up": 11,
+              "down": 5,
+              "flat": 0,
+              "meanPct": 0.737847021381604,
+              "medianPct": 0.6892299861412154,
+              "minPct": -2.427513092348954,
+              "maxPct": 3.388157894736832
+            }
+          }
+        },
+        {
+          "horizon": 20,
+          "groups": {
+            "pass": {
+              "n": 14,
+              "up": 5,
+              "down": 9,
+              "flat": 0,
+              "meanPct": 0.25237840677754936,
+              "medianPct": -1.7849455434175654,
+              "minPct": -10.763980207830015,
+              "maxPct": 12.188664596273302
+            },
+            "fail": {
+              "n": 450,
+              "up": 206,
+              "down": 243,
+              "flat": 1,
+              "meanPct": 0.0828393210371183,
+              "medianPct": -0.5644869779982964,
+              "minPct": -12.564873989742708,
+              "maxPct": 19.78180287800062
+            },
+            "unknown": {
+              "n": 16,
+              "up": 7,
+              "down": 8,
+              "flat": 1,
+              "meanPct": -1.8386564414513313,
+              "medianPct": -0.08973368091488854,
+              "minPct": -8.289692170136664,
+              "maxPct": 1.976143141153086
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "research/old-duck-head",
+      "counts": {
+        "pass": 1,
+        "fail": 419,
+        "unknown": 80
+      },
+      "horizons": [
+        {
+          "horizon": 1,
+          "groups": {
+            "pass": {
+              "n": 1,
+              "up": 1,
+              "down": 0,
+              "flat": 0,
+              "meanPct": 0.8230948111444203,
+              "medianPct": 0.8230948111444203,
+              "minPct": 0.8230948111444203,
+              "maxPct": 0.8230948111444203
+            },
+            "fail": {
+              "n": 418,
+              "up": 194,
+              "down": 223,
+              "flat": 1,
+              "meanPct": 0.00040213398271839114,
+              "medianPct": -0.12204695524578035,
+              "minPct": -4.390393146703387,
+              "maxPct": 8.614554767354887
+            },
+            "unknown": {
+              "n": 80,
+              "up": 40,
+              "down": 40,
+              "flat": 0,
+              "meanPct": 0.0392766767227502,
+              "medianPct": -0.017306083168383557,
+              "minPct": -2.98888746966407,
+              "maxPct": 5.868237772878904
+            }
+          }
+        },
+        {
+          "horizon": 3,
+          "groups": {
+            "pass": {
+              "n": 1,
+              "up": 1,
+              "down": 0,
+              "flat": 0,
+              "meanPct": 0.7673347315595658,
+              "medianPct": 0.7673347315595658,
+              "minPct": 0.7673347315595658,
+              "maxPct": 0.7673347315595658
+            },
+            "fail": {
+              "n": 416,
+              "up": 188,
+              "down": 227,
+              "flat": 1,
+              "meanPct": -0.00044896830439942705,
+              "medianPct": -0.24898269274543638,
+              "minPct": -4.4135001180080184,
+              "maxPct": 9.305760709010347
+            },
+            "unknown": {
+              "n": 80,
+              "up": 44,
+              "down": 36,
+              "flat": 0,
+              "meanPct": 0.17165727853093507,
+              "medianPct": 0.1523485721306006,
+              "minPct": -5.511811023622048,
+              "maxPct": 6.176665067614007
+            }
+          }
+        },
+        {
+          "horizon": 5,
+          "groups": {
+            "pass": {
+              "n": 1,
+              "up": 1,
+              "down": 0,
+              "flat": 0,
+              "meanPct": 3.4102357764274283,
+              "medianPct": 3.4102357764274283,
+              "minPct": 3.4102357764274283,
+              "maxPct": 3.4102357764274283
+            },
+            "fail": {
+              "n": 414,
+              "up": 186,
+              "down": 228,
+              "flat": 0,
+              "meanPct": -0.012243126885348421,
+              "medianPct": -0.3278598828646784,
+              "minPct": -6.065725433409764,
+              "maxPct": 15.208243621996086
+            },
+            "unknown": {
+              "n": 80,
+              "up": 44,
+              "down": 36,
+              "flat": 0,
+              "meanPct": 0.3032815834176722,
+              "medianPct": 0.35600117179562796,
+              "minPct": -5.818950012099656,
+              "maxPct": 7.548755663536655
+            }
+          }
+        },
+        {
+          "horizon": 10,
+          "groups": {
+            "pass": {
+              "n": 1,
+              "up": 1,
+              "down": 0,
+              "flat": 0,
+              "meanPct": 0.11468834550971696,
+              "medianPct": 0.11468834550971696,
+              "minPct": 0.11468834550971696,
+              "maxPct": 0.11468834550971696
+            },
+            "fail": {
+              "n": 409,
+              "up": 196,
+              "down": 213,
+              "flat": 0,
+              "meanPct": -0.015788102055605043,
+              "medianPct": -0.2213375007955487,
+              "minPct": -8.629397967161834,
+              "maxPct": 16.03958031729924
+            },
+            "unknown": {
+              "n": 80,
+              "up": 43,
+              "down": 36,
+              "flat": 1,
+              "meanPct": 0.43895672945646425,
+              "medianPct": 0.580019992568892,
+              "minPct": -6.259341573413391,
+              "maxPct": 11.548244985917622
+            }
+          }
+        },
+        {
+          "horizon": 20,
+          "groups": {
+            "pass": {
+              "n": 1,
+              "up": 0,
+              "down": 1,
+              "flat": 0,
+              "meanPct": -4.5495155843086055,
+              "medianPct": -4.5495155843086055,
+              "minPct": -4.5495155843086055,
+              "maxPct": -4.5495155843086055
+            },
+            "fail": {
+              "n": 399,
+              "up": 173,
+              "down": 225,
+              "flat": 1,
+              "meanPct": -0.08872274167308902,
+              "medianPct": -0.7652905198776705,
+              "minPct": -12.564873989742708,
+              "maxPct": 19.78180287800062
+            },
+            "unknown": {
+              "n": 80,
+              "up": 45,
+              "down": 34,
+              "flat": 1,
+              "meanPct": 0.6417797326279804,
+              "medianPct": 0.5305567033283776,
+              "minPct": -8.289692170136664,
+              "maxPct": 11.296394449654134
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fourteen/ma-glue-break",
+      "counts": {
+        "pass": 122,
+        "fail": 318,
+        "unknown": 60
+      },
+      "horizons": [
+        {
+          "horizon": 1,
+          "groups": {
+            "pass": {
+              "n": 121,
+              "up": 63,
+              "down": 58,
+              "flat": 0,
+              "meanPct": 0.19564536847617472,
+              "medianPct": 0.0350508236943492,
+              "minPct": -3.8008257909272314,
+              "maxPct": 5.9457302474062335
+            },
+            "fail": {
+              "n": 318,
+              "up": 143,
+              "down": 174,
+              "flat": 1,
+              "meanPct": -0.048979452194926956,
+              "medianPct": -0.12943825614673554,
+              "minPct": -4.390393146703387,
+              "maxPct": 8.614554767354887
+            },
+            "unknown": {
+              "n": 60,
+              "up": 29,
+              "down": 31,
+              "flat": 0,
+              "meanPct": -0.0660717138981613,
+              "medianPct": -0.05703741285872921,
+              "minPct": -2.98888746966407,
+              "maxPct": 2.0167627029858526
+            }
+          }
+        },
+        {
+          "horizon": 3,
+          "groups": {
+            "pass": {
+              "n": 119,
+              "up": 60,
+              "down": 59,
+              "flat": 0,
+              "meanPct": 0.42305566379429005,
+              "medianPct": 0.03356164383561122,
+              "minPct": -4.227877428447046,
+              "maxPct": 9.305760709010347
+            },
+            "fail": {
+              "n": 318,
+              "up": 143,
+              "down": 174,
+              "flat": 1,
+              "meanPct": -0.08303668924831731,
+              "medianPct": -0.25971081592810474,
+              "minPct": -4.4135001180080184,
+              "maxPct": 8.142025173774181
+            },
+            "unknown": {
+              "n": 60,
+              "up": 30,
+              "down": 30,
+              "flat": 0,
+              "meanPct": -0.16041351018585898,
+              "medianPct": -0.004281801340261238,
+              "minPct": -5.511811023622048,
+              "maxPct": 4.019746121297607
+            }
+          }
+        },
+        {
+          "horizon": 5,
+          "groups": {
+            "pass": {
+              "n": 118,
+              "up": 65,
+              "down": 53,
+              "flat": 0,
+              "meanPct": 0.5412209864171983,
+              "medianPct": 0.4046213142884336,
+              "minPct": -5.72441360585263,
+              "maxPct": 9.621053848504113
+            },
+            "fail": {
+              "n": 317,
+              "up": 137,
+              "down": 180,
+              "flat": 0,
+              "meanPct": -0.09270983734316636,
+              "medianPct": -0.3939723759446956,
+              "minPct": -6.065725433409764,
+              "maxPct": 15.208243621996086
+            },
+            "unknown": {
+              "n": 60,
+              "up": 29,
+              "down": 31,
+              "flat": 0,
+              "meanPct": -0.19784916733564503,
+              "medianPct": -0.0720505643450331,
+              "minPct": -5.818950012099656,
+              "maxPct": 4.019746121297607
+            }
+          }
+        },
+        {
+          "horizon": 10,
+          "groups": {
+            "pass": {
+              "n": 114,
+              "up": 61,
+              "down": 53,
+              "flat": 0,
+              "meanPct": 0.4465943155109276,
+              "medianPct": 0.7646178440207652,
+              "minPct": -7.843728787993065,
+              "maxPct": 11.121122023005059
+            },
+            "fail": {
+              "n": 316,
+              "up": 150,
+              "down": 166,
+              "flat": 0,
+              "meanPct": -0.0015913811347072482,
+              "medianPct": -0.2067609989563901,
+              "minPct": -8.629397967161834,
+              "maxPct": 16.03958031729924
+            },
+            "unknown": {
+              "n": 60,
+              "up": 29,
+              "down": 30,
+              "flat": 1,
+              "meanPct": -0.3605830428065559,
+              "medianPct": -0.03462603878116588,
+              "minPct": -6.259341573413391,
+              "maxPct": 6.2117110699529965
+            }
+          }
+        },
+        {
+          "horizon": 20,
+          "groups": {
+            "pass": {
+              "n": 105,
+              "up": 37,
+              "down": 68,
+              "flat": 0,
+              "meanPct": -0.4465754608859756,
+              "medianPct": -1.7282277194171414,
+              "minPct": -12.564873989742708,
+              "maxPct": 12.872483116190402
+            },
+            "fail": {
+              "n": 315,
+              "up": 148,
+              "down": 166,
+              "flat": 1,
+              "meanPct": 0.14012017033227817,
+              "medianPct": -0.3671346771046635,
+              "minPct": -11.885040238394684,
+              "maxPct": 19.78180287800062
+            },
+            "unknown": {
+              "n": 60,
+              "up": 33,
+              "down": 26,
+              "flat": 1,
+              "meanPct": 0.23575098061211816,
+              "medianPct": 0.29612552785223123,
+              "minPct": -8.289692170136664,
+              "maxPct": 11.296394449654134
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fourteen/volume-left-peak",
+      "counts": {
+        "pass": 2,
+        "fail": 437,
+        "unknown": 61
+      },
+      "horizons": [
+        {
+          "horizon": 1,
+          "groups": {
+            "pass": {
+              "n": 2,
+              "up": 2,
+              "down": 0,
+              "flat": 0,
+              "meanPct": 0.9594894708287005,
+              "medianPct": 0.9594894708287005,
+              "minPct": 0.6050331386170837,
+              "maxPct": 1.3139458030403173
+            },
+            "fail": {
+              "n": 436,
+              "up": 204,
+              "down": 231,
+              "flat": 1,
+              "meanPct": 0.018058781780265012,
+              "medianPct": -0.11407126520736055,
+              "minPct": -4.390393146703387,
+              "maxPct": 8.614554767354887
+            },
+            "unknown": {
+              "n": 61,
+              "up": 29,
+              "down": 32,
+              "flat": 0,
+              "meanPct": -0.09277519416577558,
+              "medianPct": -0.06557377049180024,
+              "minPct": -2.98888746966407,
+              "maxPct": 2.0167627029858526
+            }
+          }
+        },
+        {
+          "horizon": 3,
+          "groups": {
+            "pass": {
+              "n": 2,
+              "up": 2,
+              "down": 0,
+              "flat": 0,
+              "meanPct": 0.566954300233935,
+              "medianPct": 0.566954300233935,
+              "minPct": 0.4729700677514215,
+              "maxPct": 0.6609385327164485
+            },
+            "fail": {
+              "n": 434,
+              "up": 200,
+              "down": 233,
+              "flat": 1,
+              "meanPct": 0.051532854771667636,
+              "medianPct": -0.2132974643294927,
+              "minPct": -4.4135001180080184,
+              "maxPct": 9.305760709010347
+            },
+            "unknown": {
+              "n": 61,
+              "up": 31,
+              "down": 30,
+              "flat": 0,
+              "meanPct": -0.1505905142945486,
+              "medianPct": 0.07038376574053373,
+              "minPct": -5.511811023622048,
+              "maxPct": 4.019746121297607
+            }
+          }
+        },
+        {
+          "horizon": 5,
+          "groups": {
+            "pass": {
+              "n": 2,
+              "up": 1,
+              "down": 1,
+              "flat": 0,
+              "meanPct": -0.708090807833367,
+              "medianPct": -0.708090807833367,
+              "minPct": -3.3329033605444702,
+              "maxPct": 1.9167217448777363
+            },
+            "fail": {
+              "n": 432,
+              "up": 200,
+              "down": 232,
+              "flat": 0,
+              "meanPct": 0.08183736032320577,
+              "medianPct": -0.27293566419974713,
+              "minPct": -6.065725433409764,
+              "maxPct": 15.208243621996086
+            },
+            "unknown": {
+              "n": 61,
+              "up": 30,
+              "down": 31,
+              "flat": 0,
+              "meanPct": -0.18579426433854532,
+              "medianPct": -0.049109481403875055,
+              "minPct": -5.818950012099656,
+              "maxPct": 4.019746121297607
+            }
+          }
+        },
+        {
+          "horizon": 10,
+          "groups": {
+            "pass": {
+              "n": 1,
+              "up": 0,
+              "down": 1,
+              "flat": 0,
+              "meanPct": -2.628976480488443,
+              "medianPct": -2.628976480488443,
+              "minPct": -2.628976480488443,
+              "maxPct": -2.628976480488443
+            },
+            "fail": {
+              "n": 428,
+              "up": 210,
+              "down": 218,
+              "flat": 0,
+              "meanPct": 0.11699650331658419,
+              "medianPct": -0.1482624803977206,
+              "minPct": -8.629397967161834,
+              "maxPct": 16.03958031729924
+            },
+            "unknown": {
+              "n": 61,
+              "up": 30,
+              "down": 30,
+              "flat": 1,
+              "meanPct": -0.3060923602905718,
+              "medianPct": 0,
+              "minPct": -6.259341573413391,
+              "maxPct": 6.2117110699529965
+            }
+          }
+        },
+        {
+          "horizon": 20,
+          "groups": {
+            "pass": {
+              "n": 1,
+              "up": 0,
+              "down": 1,
+              "flat": 0,
+              "meanPct": -4.669504487073173,
+              "medianPct": -4.669504487073173,
+              "minPct": -4.669504487073173,
+              "maxPct": -4.669504487073173
+            },
+            "fail": {
+              "n": 418,
+              "up": 184,
+              "down": 233,
+              "flat": 1,
+              "meanPct": -0.012224349241472364,
+              "medianPct": -0.6821645535382004,
+              "minPct": -12.564873989742708,
+              "maxPct": 19.78180287800062
+            },
+            "unknown": {
+              "n": 61,
+              "up": 34,
+              "down": 26,
+              "flat": 1,
+              "meanPct": 0.34707822243239406,
+              "medianPct": 0.3805505038410928,
+              "minPct": -8.289692170136664,
+              "maxPct": 11.296394449654134
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "calculatedAt": "2026-12-13T02:22:41.278Z",
+  "sourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+  "displayContract": {
+    "version": "qs-research-result-contract-v1",
+    "fields": [
+      {
+        "field": 1,
+        "name": "名称",
+        "state": "observed",
+        "value": "600519 · 首次500根日线五形态研究"
+      },
+      {
+        "field": 2,
+        "name": "目的",
+        "state": "observed",
+        "value": "扩大原有真实归档的有限形态与后续价格观察覆盖，不重复原600000，不据此训练或调参"
+      },
+      {
+        "field": 3,
+        "name": "研究对象",
+        "state": "observed",
+        "value": "600519；本份只含一只证券"
+      },
+      {
+        "field": 4,
+        "name": "数据来源",
+        "state": "observed",
+        "value": {
+          "status": "observed-unverified",
+          "provider": "tencent",
+          "symbol": "600519",
+          "supplierFinalityConfirmed": false,
+          "firstKnownAt": 1797067651422,
+          "rawSha256": "d3707f4018097bf4c58f9552581489acabba7f988f2ad06c3936dd1b9a8a62dd",
+          "priceBasis": "unadjusted",
+          "volumeUnit": "shares",
+          "independentUniverseCoverage": false,
+          "usagePermission": "private-research permission-pending; no source activation or commercial certification"
+        }
+      },
+      {
+        "field": 5,
+        "name": "统计期间",
+        "state": "observed",
+        "value": {
+          "from": "2024-11-21",
+          "through": "2026-12-11"
+        }
+      },
+      {
+        "field": 6,
+        "name": "更新时间",
+        "state": "observed",
+        "value": "2026-12-13T02:22:41.278Z"
+      },
+      {
+        "field": 7,
+        "name": "样本范围",
+        "state": "observed",
+        "value": "已有公开源收件后500根未复权日线；便利样本、非全市场"
+      },
+      {
+        "field": 8,
+        "name": "应有样本数",
+        "state": "missing",
+        "value": null
+      },
+      {
+        "field": 9,
+        "name": "实际样本数",
+        "state": "observed",
+        "value": {
+          "bars": 500,
+          "dailyChanges": 499,
+          "securities": 1
+        }
+      },
+      {
+        "field": 10,
+        "name": "有效样本数",
+        "state": "observed",
+        "value": {
+          "availableProvidedObservationLabels": 2461,
+          "beyondProvidedWindow": 39
+        }
+      },
+      {
+        "field": 11,
+        "name": "排除样本",
+        "state": "zero",
+        "value": 0
+      },
+      {
+        "field": 12,
+        "name": "缺失数据",
+        "state": "missing",
+        "value": "历史名册、PIT资金/板块、金额、证券状态、公司行为、完整交易日覆盖及供应商定稿/用途许可仍未核全"
+      },
+      {
+        "field": 13,
+        "name": "研究方法",
+        "state": "observed",
+        "value": "复用原五形态逐前缀函数与五期限标签；独立Python Decimal仅核算术、原回包映射与已保存分组，不重跑谓词"
+      },
+      {
+        "field": 14,
+        "name": "计算口径",
+        "state": "observed",
+        "value": "100×(后续第H根已提供收盘/当前收盘−1)，H=1/3/5/10/20；不是正式T+H成熟、成交或净费用收益"
+      },
+      {
+        "field": 15,
+        "name": "对照基准",
+        "state": "observed",
+        "value": "同证券同窗口的满足/不满足/未知组；非随机对照或独立市场基准"
+      },
+      {
+        "field": 16,
+        "name": "公式及版本",
+        "state": "observed",
+        "value": {
+          "driverGit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+          "driverSha256": "f7d599179d23f397556cc248faf94c839a81bccbc290fe02511aa88864b3bb8c",
+          "inputReceiptSha256": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a"
+        }
+      },
+      {
+        "field": 17,
+        "name": "当前结果",
+        "state": "observed",
+        "value": {
+          "securities": 1,
+          "bars": 500,
+          "firstDate": "2024-11-21",
+          "lastDate": "2026-12-11",
+          "december": {
+            "observedBars": 9,
+            "up": 8,
+            "down": 1,
+            "flat": 0,
+            "fromPriorProvidedClosePct": 5.220061412487209
+          },
+          "observedDailyChange": {
+            "n": 499,
+            "up": 235,
+            "down": 263,
+            "flat": 1,
+            "meanPct": 0.008283208324129553,
+            "medianPct": -0.087447867617374,
+            "minPct": -4.390393146703387,
+            "maxPct": 8.614554767354887
+          },
+          "availableLabels": 2461,
+          "beyondProvidedLabels": 39,
+          "maxClosePathDrawdownPct": 28.648968776330076
+        }
+      },
+      {
+        "field": 18,
+        "name": "历史分布",
+        "state": "observed",
+        "value": [
+          {
+            "id": "research/n-reversal",
+            "counts": {
+              "pass": 0,
+              "fail": 493,
+              "unknown": 7
+            },
+            "horizons": [
+              {
+                "horizon": 1,
+                "groups": {
+                  "pass": {
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "n": 492,
+                    "up": 232,
+                    "down": 259,
+                    "flat": 1,
+                    "meanPct": 0.010990272182022373,
+                    "medianPct": -0.09263069465337836,
+                    "minPct": -4.390393146703387,
+                    "maxPct": 8.614554767354887
+                  },
+                  "unknown": {
+                    "n": 7,
+                    "up": 3,
+                    "down": 4,
+                    "flat": 0,
+                    "meanPct": -0.1819847085449038,
+                    "medianPct": -0.048501055225658174,
+                    "minPct": -2.414683554134611,
+                    "maxPct": 0.6959968503306602
+                  }
+                }
+              },
+              {
+                "horizon": 3,
+                "groups": {
+                  "pass": {
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "n": 490,
+                    "up": 228,
+                    "down": 261,
+                    "flat": 1,
+                    "meanPct": 0.02634596881273025,
+                    "medianPct": -0.1832553068684628,
+                    "minPct": -5.511811023622048,
+                    "maxPct": 9.305760709010347
+                  },
+                  "unknown": {
+                    "n": 7,
+                    "up": 5,
+                    "down": 2,
+                    "flat": 0,
+                    "meanPct": 0.20051735445234373,
+                    "medianPct": 0.575757575757585,
+                    "minPct": -2.338314575472622,
+                    "maxPct": 1.2965693961576763
+                  }
+                }
+              },
+              {
+                "horizon": 5,
+                "groups": {
+                  "pass": {
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "n": 488,
+                    "up": 227,
+                    "down": 261,
+                    "flat": 0,
+                    "meanPct": 0.0429114540594045,
+                    "medianPct": -0.23533011646032498,
+                    "minPct": -6.065725433409764,
+                    "maxPct": 15.208243621996086
+                  },
+                  "unknown": {
+                    "n": 7,
+                    "up": 4,
+                    "down": 3,
+                    "flat": 0,
+                    "meanPct": 0.23761690547387607,
+                    "medianPct": 0.0625390869293252,
+                    "minPct": -1.7558393144913476,
+                    "maxPct": 1.763681376245363
+                  }
+                }
+              },
+              {
+                "horizon": 10,
+                "groups": {
+                  "pass": {
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "n": 483,
+                    "up": 235,
+                    "down": 247,
+                    "flat": 1,
+                    "meanPct": 0.046522493711470804,
+                    "medianPct": -0.13620569840167018,
+                    "minPct": -8.629397967161834,
+                    "maxPct": 16.03958031729924
+                  },
+                  "unknown": {
+                    "n": 7,
+                    "up": 5,
+                    "down": 2,
+                    "flat": 0,
+                    "meanPct": 0.9005040712349517,
+                    "medianPct": 1.0894967249267529,
+                    "minPct": -2.208875628587892,
+                    "maxPct": 3.148880105401841
+                  }
+                }
+              },
+              {
+                "horizon": 20,
+                "groups": {
+                  "pass": {
+                    "n": 0,
+                    "up": 0,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": null,
+                    "medianPct": null,
+                    "minPct": null,
+                    "maxPct": null
+                  },
+                  "fail": {
+                    "n": 473,
+                    "up": 211,
+                    "down": 260,
+                    "flat": 2,
+                    "meanPct": 0.009846619996547698,
+                    "medianPct": -0.6451612903225823,
+                    "minPct": -12.564873989742708,
+                    "maxPct": 19.78180287800062
+                  },
+                  "unknown": {
+                    "n": 7,
+                    "up": 7,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": 0.9621482628571368,
+                    "medianPct": 0.7208452651328079,
+                    "minPct": 0.21170055186336967,
+                    "maxPct": 1.976143141153086
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "research/web-box-break-close",
+            "counts": {
+              "pass": 16,
+              "fail": 468,
+              "unknown": 16
+            },
+            "horizons": [
+              {
+                "horizon": 1,
+                "groups": {
+                  "pass": {
+                    "n": 16,
+                    "up": 8,
+                    "down": 8,
+                    "flat": 0,
+                    "meanPct": 0.012363982917114325,
+                    "medianPct": -0.042183625816955006,
+                    "minPct": -2.0145086373362653,
+                    "maxPct": 1.3139458030403173
+                  },
+                  "fail": {
+                    "n": 467,
+                    "up": 220,
+                    "down": 246,
+                    "flat": 1,
+                    "meanPct": 0.011808939317969402,
+                    "medianPct": -0.09202453987730008,
+                    "minPct": -4.390393146703387,
+                    "maxPct": 8.614554767354887
+                  },
+                  "unknown": {
+                    "n": 16,
+                    "up": 7,
+                    "down": 9,
+                    "flat": 0,
+                    "meanPct": -0.09870483965155408,
+                    "medianPct": -0.05881160196851143,
+                    "minPct": -2.98888746966407,
+                    "maxPct": 1.966657983849962
+                  }
+                }
+              },
+              {
+                "horizon": 3,
+                "groups": {
+                  "pass": {
+                    "n": 16,
+                    "up": 8,
+                    "down": 8,
+                    "flat": 0,
+                    "meanPct": 0.2484404895936591,
+                    "medianPct": 0.00948258316907924,
+                    "minPct": -3.425709025743273,
+                    "maxPct": 6.110018704138898
+                  },
+                  "fail": {
+                    "n": 465,
+                    "up": 217,
+                    "down": 247,
+                    "flat": 1,
+                    "meanPct": 0.014465985757872838,
+                    "medianPct": -0.17296222664014982,
+                    "minPct": -5.511811023622048,
+                    "maxPct": 9.305760709010347
+                  },
+                  "unknown": {
+                    "n": 16,
+                    "up": 8,
+                    "down": 8,
+                    "flat": 0,
+                    "meanPct": 0.22571343678091998,
+                    "medianPct": 0.15637240380501072,
+                    "minPct": -2.338314575472622,
+                    "maxPct": 3.094548327627078
+                  }
+                }
+              },
+              {
+                "horizon": 5,
+                "groups": {
+                  "pass": {
+                    "n": 15,
+                    "up": 8,
+                    "down": 7,
+                    "flat": 0,
+                    "meanPct": 0.33086585772635096,
+                    "medianPct": 0.42042087785707505,
+                    "minPct": -3.3329033605444702,
+                    "maxPct": 4.86349665521606
+                  },
+                  "fail": {
+                    "n": 464,
+                    "up": 213,
+                    "down": 251,
+                    "flat": 0,
+                    "meanPct": 0.016981024933961,
+                    "medianPct": -0.27293566419974713,
+                    "minPct": -6.065725433409764,
+                    "maxPct": 15.208243621996086
+                  },
+                  "unknown": {
+                    "n": 16,
+                    "up": 10,
+                    "down": 6,
+                    "flat": 0,
+                    "meanPct": 0.6101202802533414,
+                    "medianPct": 0.6454101492976316,
+                    "minPct": -1.7558393144913476,
+                    "maxPct": 3.6267372600926606
+                  }
+                }
+              },
+              {
+                "horizon": 10,
+                "groups": {
+                  "pass": {
+                    "n": 14,
+                    "up": 8,
+                    "down": 6,
+                    "flat": 0,
+                    "meanPct": 0.4315199097018514,
+                    "medianPct": 0.42303499290878843,
+                    "minPct": -5.993308827576927,
+                    "maxPct": 8.476868849072815
+                  },
+                  "fail": {
+                    "n": 460,
+                    "up": 221,
+                    "down": 238,
+                    "flat": 1,
+                    "meanPct": 0.02375448235511555,
+                    "medianPct": -0.16799746903472523,
+                    "minPct": -8.629397967161834,
+                    "maxPct": 16.03958031729924
+                  },
+                  "unknown": {
+                    "n": 16,
+                    "up": 11,
+                    "down": 5,
+                    "flat": 0,
+                    "meanPct": 0.737847021381604,
+                    "medianPct": 0.6892299861412154,
+                    "minPct": -2.427513092348954,
+                    "maxPct": 3.388157894736832
+                  }
+                }
+              },
+              {
+                "horizon": 20,
+                "groups": {
+                  "pass": {
+                    "n": 14,
+                    "up": 5,
+                    "down": 9,
+                    "flat": 0,
+                    "meanPct": 0.25237840677754936,
+                    "medianPct": -1.7849455434175654,
+                    "minPct": -10.763980207830015,
+                    "maxPct": 12.188664596273302
+                  },
+                  "fail": {
+                    "n": 450,
+                    "up": 206,
+                    "down": 243,
+                    "flat": 1,
+                    "meanPct": 0.0828393210371183,
+                    "medianPct": -0.5644869779982964,
+                    "minPct": -12.564873989742708,
+                    "maxPct": 19.78180287800062
+                  },
+                  "unknown": {
+                    "n": 16,
+                    "up": 7,
+                    "down": 8,
+                    "flat": 1,
+                    "meanPct": -1.8386564414513313,
+                    "medianPct": -0.08973368091488854,
+                    "minPct": -8.289692170136664,
+                    "maxPct": 1.976143141153086
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "research/old-duck-head",
+            "counts": {
+              "pass": 1,
+              "fail": 419,
+              "unknown": 80
+            },
+            "horizons": [
+              {
+                "horizon": 1,
+                "groups": {
+                  "pass": {
+                    "n": 1,
+                    "up": 1,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": 0.8230948111444203,
+                    "medianPct": 0.8230948111444203,
+                    "minPct": 0.8230948111444203,
+                    "maxPct": 0.8230948111444203
+                  },
+                  "fail": {
+                    "n": 418,
+                    "up": 194,
+                    "down": 223,
+                    "flat": 1,
+                    "meanPct": 0.00040213398271839114,
+                    "medianPct": -0.12204695524578035,
+                    "minPct": -4.390393146703387,
+                    "maxPct": 8.614554767354887
+                  },
+                  "unknown": {
+                    "n": 80,
+                    "up": 40,
+                    "down": 40,
+                    "flat": 0,
+                    "meanPct": 0.0392766767227502,
+                    "medianPct": -0.017306083168383557,
+                    "minPct": -2.98888746966407,
+                    "maxPct": 5.868237772878904
+                  }
+                }
+              },
+              {
+                "horizon": 3,
+                "groups": {
+                  "pass": {
+                    "n": 1,
+                    "up": 1,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": 0.7673347315595658,
+                    "medianPct": 0.7673347315595658,
+                    "minPct": 0.7673347315595658,
+                    "maxPct": 0.7673347315595658
+                  },
+                  "fail": {
+                    "n": 416,
+                    "up": 188,
+                    "down": 227,
+                    "flat": 1,
+                    "meanPct": -0.00044896830439942705,
+                    "medianPct": -0.24898269274543638,
+                    "minPct": -4.4135001180080184,
+                    "maxPct": 9.305760709010347
+                  },
+                  "unknown": {
+                    "n": 80,
+                    "up": 44,
+                    "down": 36,
+                    "flat": 0,
+                    "meanPct": 0.17165727853093507,
+                    "medianPct": 0.1523485721306006,
+                    "minPct": -5.511811023622048,
+                    "maxPct": 6.176665067614007
+                  }
+                }
+              },
+              {
+                "horizon": 5,
+                "groups": {
+                  "pass": {
+                    "n": 1,
+                    "up": 1,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": 3.4102357764274283,
+                    "medianPct": 3.4102357764274283,
+                    "minPct": 3.4102357764274283,
+                    "maxPct": 3.4102357764274283
+                  },
+                  "fail": {
+                    "n": 414,
+                    "up": 186,
+                    "down": 228,
+                    "flat": 0,
+                    "meanPct": -0.012243126885348421,
+                    "medianPct": -0.3278598828646784,
+                    "minPct": -6.065725433409764,
+                    "maxPct": 15.208243621996086
+                  },
+                  "unknown": {
+                    "n": 80,
+                    "up": 44,
+                    "down": 36,
+                    "flat": 0,
+                    "meanPct": 0.3032815834176722,
+                    "medianPct": 0.35600117179562796,
+                    "minPct": -5.818950012099656,
+                    "maxPct": 7.548755663536655
+                  }
+                }
+              },
+              {
+                "horizon": 10,
+                "groups": {
+                  "pass": {
+                    "n": 1,
+                    "up": 1,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": 0.11468834550971696,
+                    "medianPct": 0.11468834550971696,
+                    "minPct": 0.11468834550971696,
+                    "maxPct": 0.11468834550971696
+                  },
+                  "fail": {
+                    "n": 409,
+                    "up": 196,
+                    "down": 213,
+                    "flat": 0,
+                    "meanPct": -0.015788102055605043,
+                    "medianPct": -0.2213375007955487,
+                    "minPct": -8.629397967161834,
+                    "maxPct": 16.03958031729924
+                  },
+                  "unknown": {
+                    "n": 80,
+                    "up": 43,
+                    "down": 36,
+                    "flat": 1,
+                    "meanPct": 0.43895672945646425,
+                    "medianPct": 0.580019992568892,
+                    "minPct": -6.259341573413391,
+                    "maxPct": 11.548244985917622
+                  }
+                }
+              },
+              {
+                "horizon": 20,
+                "groups": {
+                  "pass": {
+                    "n": 1,
+                    "up": 0,
+                    "down": 1,
+                    "flat": 0,
+                    "meanPct": -4.5495155843086055,
+                    "medianPct": -4.5495155843086055,
+                    "minPct": -4.5495155843086055,
+                    "maxPct": -4.5495155843086055
+                  },
+                  "fail": {
+                    "n": 399,
+                    "up": 173,
+                    "down": 225,
+                    "flat": 1,
+                    "meanPct": -0.08872274167308902,
+                    "medianPct": -0.7652905198776705,
+                    "minPct": -12.564873989742708,
+                    "maxPct": 19.78180287800062
+                  },
+                  "unknown": {
+                    "n": 80,
+                    "up": 45,
+                    "down": 34,
+                    "flat": 1,
+                    "meanPct": 0.6417797326279804,
+                    "medianPct": 0.5305567033283776,
+                    "minPct": -8.289692170136664,
+                    "maxPct": 11.296394449654134
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "fourteen/ma-glue-break",
+            "counts": {
+              "pass": 122,
+              "fail": 318,
+              "unknown": 60
+            },
+            "horizons": [
+              {
+                "horizon": 1,
+                "groups": {
+                  "pass": {
+                    "n": 121,
+                    "up": 63,
+                    "down": 58,
+                    "flat": 0,
+                    "meanPct": 0.19564536847617472,
+                    "medianPct": 0.0350508236943492,
+                    "minPct": -3.8008257909272314,
+                    "maxPct": 5.9457302474062335
+                  },
+                  "fail": {
+                    "n": 318,
+                    "up": 143,
+                    "down": 174,
+                    "flat": 1,
+                    "meanPct": -0.048979452194926956,
+                    "medianPct": -0.12943825614673554,
+                    "minPct": -4.390393146703387,
+                    "maxPct": 8.614554767354887
+                  },
+                  "unknown": {
+                    "n": 60,
+                    "up": 29,
+                    "down": 31,
+                    "flat": 0,
+                    "meanPct": -0.0660717138981613,
+                    "medianPct": -0.05703741285872921,
+                    "minPct": -2.98888746966407,
+                    "maxPct": 2.0167627029858526
+                  }
+                }
+              },
+              {
+                "horizon": 3,
+                "groups": {
+                  "pass": {
+                    "n": 119,
+                    "up": 60,
+                    "down": 59,
+                    "flat": 0,
+                    "meanPct": 0.42305566379429005,
+                    "medianPct": 0.03356164383561122,
+                    "minPct": -4.227877428447046,
+                    "maxPct": 9.305760709010347
+                  },
+                  "fail": {
+                    "n": 318,
+                    "up": 143,
+                    "down": 174,
+                    "flat": 1,
+                    "meanPct": -0.08303668924831731,
+                    "medianPct": -0.25971081592810474,
+                    "minPct": -4.4135001180080184,
+                    "maxPct": 8.142025173774181
+                  },
+                  "unknown": {
+                    "n": 60,
+                    "up": 30,
+                    "down": 30,
+                    "flat": 0,
+                    "meanPct": -0.16041351018585898,
+                    "medianPct": -0.004281801340261238,
+                    "minPct": -5.511811023622048,
+                    "maxPct": 4.019746121297607
+                  }
+                }
+              },
+              {
+                "horizon": 5,
+                "groups": {
+                  "pass": {
+                    "n": 118,
+                    "up": 65,
+                    "down": 53,
+                    "flat": 0,
+                    "meanPct": 0.5412209864171983,
+                    "medianPct": 0.4046213142884336,
+                    "minPct": -5.72441360585263,
+                    "maxPct": 9.621053848504113
+                  },
+                  "fail": {
+                    "n": 317,
+                    "up": 137,
+                    "down": 180,
+                    "flat": 0,
+                    "meanPct": -0.09270983734316636,
+                    "medianPct": -0.3939723759446956,
+                    "minPct": -6.065725433409764,
+                    "maxPct": 15.208243621996086
+                  },
+                  "unknown": {
+                    "n": 60,
+                    "up": 29,
+                    "down": 31,
+                    "flat": 0,
+                    "meanPct": -0.19784916733564503,
+                    "medianPct": -0.0720505643450331,
+                    "minPct": -5.818950012099656,
+                    "maxPct": 4.019746121297607
+                  }
+                }
+              },
+              {
+                "horizon": 10,
+                "groups": {
+                  "pass": {
+                    "n": 114,
+                    "up": 61,
+                    "down": 53,
+                    "flat": 0,
+                    "meanPct": 0.4465943155109276,
+                    "medianPct": 0.7646178440207652,
+                    "minPct": -7.843728787993065,
+                    "maxPct": 11.121122023005059
+                  },
+                  "fail": {
+                    "n": 316,
+                    "up": 150,
+                    "down": 166,
+                    "flat": 0,
+                    "meanPct": -0.0015913811347072482,
+                    "medianPct": -0.2067609989563901,
+                    "minPct": -8.629397967161834,
+                    "maxPct": 16.03958031729924
+                  },
+                  "unknown": {
+                    "n": 60,
+                    "up": 29,
+                    "down": 30,
+                    "flat": 1,
+                    "meanPct": -0.3605830428065559,
+                    "medianPct": -0.03462603878116588,
+                    "minPct": -6.259341573413391,
+                    "maxPct": 6.2117110699529965
+                  }
+                }
+              },
+              {
+                "horizon": 20,
+                "groups": {
+                  "pass": {
+                    "n": 105,
+                    "up": 37,
+                    "down": 68,
+                    "flat": 0,
+                    "meanPct": -0.4465754608859756,
+                    "medianPct": -1.7282277194171414,
+                    "minPct": -12.564873989742708,
+                    "maxPct": 12.872483116190402
+                  },
+                  "fail": {
+                    "n": 315,
+                    "up": 148,
+                    "down": 166,
+                    "flat": 1,
+                    "meanPct": 0.14012017033227817,
+                    "medianPct": -0.3671346771046635,
+                    "minPct": -11.885040238394684,
+                    "maxPct": 19.78180287800062
+                  },
+                  "unknown": {
+                    "n": 60,
+                    "up": 33,
+                    "down": 26,
+                    "flat": 1,
+                    "meanPct": 0.23575098061211816,
+                    "medianPct": 0.29612552785223123,
+                    "minPct": -8.289692170136664,
+                    "maxPct": 11.296394449654134
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "fourteen/volume-left-peak",
+            "counts": {
+              "pass": 2,
+              "fail": 437,
+              "unknown": 61
+            },
+            "horizons": [
+              {
+                "horizon": 1,
+                "groups": {
+                  "pass": {
+                    "n": 2,
+                    "up": 2,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": 0.9594894708287005,
+                    "medianPct": 0.9594894708287005,
+                    "minPct": 0.6050331386170837,
+                    "maxPct": 1.3139458030403173
+                  },
+                  "fail": {
+                    "n": 436,
+                    "up": 204,
+                    "down": 231,
+                    "flat": 1,
+                    "meanPct": 0.018058781780265012,
+                    "medianPct": -0.11407126520736055,
+                    "minPct": -4.390393146703387,
+                    "maxPct": 8.614554767354887
+                  },
+                  "unknown": {
+                    "n": 61,
+                    "up": 29,
+                    "down": 32,
+                    "flat": 0,
+                    "meanPct": -0.09277519416577558,
+                    "medianPct": -0.06557377049180024,
+                    "minPct": -2.98888746966407,
+                    "maxPct": 2.0167627029858526
+                  }
+                }
+              },
+              {
+                "horizon": 3,
+                "groups": {
+                  "pass": {
+                    "n": 2,
+                    "up": 2,
+                    "down": 0,
+                    "flat": 0,
+                    "meanPct": 0.566954300233935,
+                    "medianPct": 0.566954300233935,
+                    "minPct": 0.4729700677514215,
+                    "maxPct": 0.6609385327164485
+                  },
+                  "fail": {
+                    "n": 434,
+                    "up": 200,
+                    "down": 233,
+                    "flat": 1,
+                    "meanPct": 0.051532854771667636,
+                    "medianPct": -0.2132974643294927,
+                    "minPct": -4.4135001180080184,
+                    "maxPct": 9.305760709010347
+                  },
+                  "unknown": {
+                    "n": 61,
+                    "up": 31,
+                    "down": 30,
+                    "flat": 0,
+                    "meanPct": -0.1505905142945486,
+                    "medianPct": 0.07038376574053373,
+                    "minPct": -5.511811023622048,
+                    "maxPct": 4.019746121297607
+                  }
+                }
+              },
+              {
+                "horizon": 5,
+                "groups": {
+                  "pass": {
+                    "n": 2,
+                    "up": 1,
+                    "down": 1,
+                    "flat": 0,
+                    "meanPct": -0.708090807833367,
+                    "medianPct": -0.708090807833367,
+                    "minPct": -3.3329033605444702,
+                    "maxPct": 1.9167217448777363
+                  },
+                  "fail": {
+                    "n": 432,
+                    "up": 200,
+                    "down": 232,
+                    "flat": 0,
+                    "meanPct": 0.08183736032320577,
+                    "medianPct": -0.27293566419974713,
+                    "minPct": -6.065725433409764,
+                    "maxPct": 15.208243621996086
+                  },
+                  "unknown": {
+                    "n": 61,
+                    "up": 30,
+                    "down": 31,
+                    "flat": 0,
+                    "meanPct": -0.18579426433854532,
+                    "medianPct": -0.049109481403875055,
+                    "minPct": -5.818950012099656,
+                    "maxPct": 4.019746121297607
+                  }
+                }
+              },
+              {
+                "horizon": 10,
+                "groups": {
+                  "pass": {
+                    "n": 1,
+                    "up": 0,
+                    "down": 1,
+                    "flat": 0,
+                    "meanPct": -2.628976480488443,
+                    "medianPct": -2.628976480488443,
+                    "minPct": -2.628976480488443,
+                    "maxPct": -2.628976480488443
+                  },
+                  "fail": {
+                    "n": 428,
+                    "up": 210,
+                    "down": 218,
+                    "flat": 0,
+                    "meanPct": 0.11699650331658419,
+                    "medianPct": -0.1482624803977206,
+                    "minPct": -8.629397967161834,
+                    "maxPct": 16.03958031729924
+                  },
+                  "unknown": {
+                    "n": 61,
+                    "up": 30,
+                    "down": 30,
+                    "flat": 1,
+                    "meanPct": -0.3060923602905718,
+                    "medianPct": 0,
+                    "minPct": -6.259341573413391,
+                    "maxPct": 6.2117110699529965
+                  }
+                }
+              },
+              {
+                "horizon": 20,
+                "groups": {
+                  "pass": {
+                    "n": 1,
+                    "up": 0,
+                    "down": 1,
+                    "flat": 0,
+                    "meanPct": -4.669504487073173,
+                    "medianPct": -4.669504487073173,
+                    "minPct": -4.669504487073173,
+                    "maxPct": -4.669504487073173
+                  },
+                  "fail": {
+                    "n": 418,
+                    "up": 184,
+                    "down": 233,
+                    "flat": 1,
+                    "meanPct": -0.012224349241472364,
+                    "medianPct": -0.6821645535382004,
+                    "minPct": -12.564873989742708,
+                    "maxPct": 19.78180287800062
+                  },
+                  "unknown": {
+                    "n": 61,
+                    "up": 34,
+                    "down": 26,
+                    "flat": 1,
+                    "meanPct": 0.34707822243239406,
+                    "medianPct": 0.3805505038410928,
+                    "minPct": -8.289692170136664,
+                    "maxPct": 11.296394449654134
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "field": 19,
+        "name": "统计不确定性",
+        "state": "sample-insufficient",
+        "value": "单股、事后收件、重复重叠窗口；所有满足数保留原值，0和未知不补样本，未计算显著性"
+      },
+      {
+        "field": 20,
+        "name": "支持证据",
+        "state": "observed",
+        "value": {
+          "arithmeticVerificationSha256": "346b1aba14d5f4de8bca5dc3f3f256168f937bf5509e7aa11d3b9bbf7ac58c41",
+          "numericComparisons": 3127,
+          "maxAbsoluteDelta": "2.6868701160883686529247194263112200E-14",
+          "checkedPriceLabels": 2461,
+          "checkedGroupedDistributions": 75
+        }
+      },
+      {
+        "field": 21,
+        "name": "反对证据",
+        "state": "observed",
+        "value": "多个形态满足数很少或为0；有的后续组均值为负。原条件不降、失败/负值不删，不据均值排名或认定有效"
+      },
+      {
+        "field": 22,
+        "name": "未知部分",
+        "state": "missing",
+        "value": "真实当时可知输入、可成交性、净成本、市场环境与全市场外推均未证明"
+      },
+      {
+        "field": 23,
+        "name": "成功案例",
+        "state": "not-applicable",
+        "value": "本研究未定义真实选股成功，不以后涨倒填入选或成功归因"
+      },
+      {
+        "field": 24,
+        "name": "失败案例",
+        "state": "not-applicable",
+        "value": "保存负价变与原未知，不等真实失败交易/四类样本或选股错误认证"
+      },
+      {
+        "field": 25,
+        "name": "通俗结论",
+        "state": "observed",
+        "value": "证券600519共500根已提供日线：N字反转满足0次；箱体突破满足16次；老鸭头满足1次；均线粘合突破满足122次；倍量过左峰满足2次。统计仅描述满足原条件后的价格变化，不证明可成交收益、上涨概率或因子增量优势。"
+      },
+      {
+        "field": 26,
+        "name": "适用场景",
+        "state": "observed",
+        "value": "原研究工作台的收件后历史解释、风险样本与中文结果复用"
+      },
+      {
+        "field": 27,
+        "name": "不适用场景",
+        "state": "not-applicable",
+        "value": "实时信号、自动调权/改正式策略、收益承诺、全市场牛熊分类或生产安全认证"
+      },
+      {
+        "field": 28,
+        "name": "已知局限",
+        "state": "observed",
+        "value": "原bar首次可知统一保留2026-12-12实际收件；未复权/未核公司行为，不能倒填历史决策。源许可pending不冒已获商业认证"
+      },
+      {
+        "field": 29,
+        "name": "后续验证",
+        "state": "unrun",
+        "value": "按原归档、预算、输入去重和自然成熟机制积累合格新证据，再验证独立时期及真实后效；不自动采用本研究"
+      },
+      {
+        "field": 30,
+        "name": "修订记录",
+        "state": "observed",
+        "value": {
+          "operation": "四只非600000证券首次逐前缀形态/后续观察；旧单股与旧独立近期事实harness不重跑",
+          "sourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+          "originalPrivateResultSha256": "5c291bd941b16650afd4ba534db2ba9362839920df0d5c93a28cb90f782cb8bc",
+          "sourceIdentityCorrectionNeeded": false
+        }
+      }
+    ]
+  },
+  "canTrade": false,
+  "canNotify": false,
+  "canTrain": false,
+  "rankingAuthorized": false,
+  "executionCertified": false,
+  "verifiedLive": false,
+  "productionWeightsChanged": false,
+  "resultFingerprint": "0bbcd385051374814ed93333f00860c4b4c98229811b4c11eb08a463884be948"
+}

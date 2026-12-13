@@ -103,13 +103,14 @@ async function run(){
     const publications=page.locator('[data-published-research]');await publications.locator(':scope>summary').click();
     await page.waitForFunction(()=>document.querySelector('[data-published-research]')?.dataset.publicationStatus==='ready');
     await publications.getByRole('button',{name:'仅在本目录查看全部证券',exact:true}).click();
-    assert.equal(await publications.locator('.fy-publication-card:visible').count(),3,'packed original publications and the new daily result validate');
+    assert.equal(await publications.locator('.fy-publication-card:visible').count(),7,'packed original publications and four additional security studies validate');
     assert.deepEqual(await publications.locator('.fy-publication-card:visible').evaluateAll(cards=>cards.map(c=>c.dataset.publicationId)),
-      ['QS-REAL-OHLC-01','DTL80-40-capacity','DTL80-daily-20261212'],'both original publications are retained with the added daily result');
+      ['QS-REAL-OHLC-01','DTL80-40-capacity','DTL80-daily-20261212',...['600050','600276','600519','601012'].map(symbol=>'DTL80-daily-'+symbol+'-20261213')],'all three old publications remain alongside four new-security results');
     const daily=publications.locator('[data-publication-id="DTL80-daily-20261212"]');
     assert.equal(await daily.locator('[data-publication-field]').count(),30);
     assert.match(await daily.innerText(),/12月9根为6涨2跌1平/);
     assert.match(await daily.innerText(),/41\.027397/);
+    for(const symbol of ['600050','600276','600519','601012']){const added=publications.locator('[data-publication-id=\"DTL80-daily-'+symbol+'-20261213\"]');assert.equal(await added.locator('[data-publication-field]').count(),30);assert.match(await added.innerText(),new RegExp(symbol));}
     assert.ok(built.sources.some(s=>s.file==='published-research-data.mjs'),'public research snapshot has a source fingerprint');
     layout.push(await geometry(page,'authenticated-published-research'));
     const reads=fixture.requests.slice(start);
