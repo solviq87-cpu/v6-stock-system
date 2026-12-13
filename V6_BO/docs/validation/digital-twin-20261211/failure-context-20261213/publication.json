@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "actualExecutionHead": "d3f54e9200c9b8cae1ba0984401fa13872479ab5",
+  "approvedPlanSha256": "89b09f8f695ac52fb4736fd1864063dc5bf1d1b6e7a887c8dbc9f93d56fa20e5",
+  "privateOriginals": [
+    {
+      "role": "result.json",
+      "bytes": 19447,
+      "sha256": "3ec0eeac8af124bfee1ee59b467db372f4194071116af04bcb8cbd09cea36cfa",
+      "bodyPublic": false
+    },
+    {
+      "role": "receipt.json",
+      "bytes": 2506,
+      "sha256": "8b065ee08711e9d1f6871585d8cc0c25282b2ebc6396a3a89bc1f3dff4609524",
+      "bodyPublic": false
+    },
+    {
+      "role": "fresh-process.json",
+      "bytes": 517,
+      "sha256": "997f18fdf6fabbe6530f3b1a7fb432d47b1df2b7a439598cf8d5896e9ef47b04",
+      "bodyPublic": false
+    },
+    {
+      "role": "readback-contract.json",
+      "bytes": 8774,
+      "sha256": "8a4faa9b107bbe59c6c958795e281cb3acab694818d240993602f56cca4f58a3",
+      "bodyPublic": false
+    },
+    {
+      "role": "stdout.raw",
+      "bytes": 16082,
+      "sha256": "d901301c13316d5510e43a0c76f28bebb457f9f3593f01484eeb4bc7f68af622",
+      "bodyPublic": false
+    },
+    {
+      "role": "stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bodyPublic": false
+    },
+    {
+      "role": "synthetic-calendar.json",
+      "bytes": 3007,
+      "sha256": "cb23f061ea4f75828423103575c10898f17e7ff213816786350efde52f820e91",
+      "bodyPublic": false
+    },
+    {
+      "role": "workspace/000001.json",
+      "bytes": 906,
+      "sha256": "9654b4bda5fdefe2389d29afcb0c94d0ad32fe2471d76109ada3219565501251",
+      "bodyPublic": false
+    },
+    {
+      "role": "workspace/000002.json",
+      "bytes": 4063,
+      "sha256": "6a13d02ccb307c663f1a06c3bbd05de2dc3bf4f4de3906912d6d09cf6c7c2f01",
+      "bodyPublic": false
+    },
+    {
+      "role": "workspace/000003.json",
+      "bytes": 720,
+      "sha256": "178795ecd4ef47655a91b860cd4428fcb4d7f640d952da7caad2a447d17a60bc",
+      "bodyPublic": false
+    },
+    {
+      "role": "picks/2026-11-02/000001.json",
+      "bytes": 3045,
+      "sha256": "6bfcd67a2dee47a24e8d91a954473beb91d4c4907c6c1c70f7107e6e493ca80f",
+      "bodyPublic": false
+    },
+    {
+      "role": "picks/2026-11-02/000002.json",
+      "bytes": 3609,
+      "sha256": "32eb43d72d27ae2551e91510ca2659316f5d3dda0352e2fc09c1ebcd7a6b88ac",
+      "bodyPublic": false
+    }
+  ],
+  "publicProjections": [
+    {
+      "path": "summary.json",
+      "bytes": 4164,
+      "sha256": "50a4f1fc925c0ecfa8bc4fa92e1201f41a18805de58f3b9e2830e7b4df45a6aa",
+      "exactOriginal": false
+    },
+    {
+      "path": "run-receipt-public.json",
+      "bytes": 1059,
+      "sha256": "ce14aa25d0fc9a49caa87fd79ecdc297a94fd9e0d1bb6f6dbf6a191d07edf024",
+      "exactOriginal": false
+    },
+    {
+      "path": "READOUT.md",
+      "bytes": 3446,
+      "sha256": "dc8278bf9406b53eb41c0912031c12949eb0d72b87345700201327e582d0e790",
+      "exactOriginal": false
+    }
+  ],
+  "journalReadOnlyVerification": "Source references/knownAt, top-level synthetic flags, original persisted facts and freeze hash checked by reading original JSON only; not a new writer/model run or independent reexecution of original S chain verifier.",
+  "conditionAcceptanceDelta": 0,
+  "newBusinessRunsDuringPublication": 0,
+  "sourceToolModifiedAfterRun": false
+}

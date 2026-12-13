@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "phase": "static-preparation-only-not-an-execution-or-independent-review",
+  "recordedAt": "2026-12-13T04:12:23.330015+00:00",
+  "sourceBase": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+  "labelSourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+  "runId": "reviewed-once-risk-four-stock-20261213",
+  "files": [
+    {
+      "name": "study.cjs",
+      "bytes": 12708,
+      "sha256": "3fb3bb9fa952170fc8c8844ebf0697152d8686c1c9a0f88128d9df86479279ca"
+    },
+    {
+      "name": "launch.py",
+      "bytes": 14414,
+      "sha256": "c4e91accf598a71bd77ceed59f907997d763d00ed722d96a1cb4c404205f1306"
+    },
+    {
+      "name": "plan.json",
+      "bytes": 12276,
+      "sha256": "5de88dd8327a4b37a506ad00660bf7a6f2d3fb8f5e19e17312752fe392a05b78"
+    },
+    {
+      "name": "preparation-v1-plan.json",
+      "bytes": 12015,
+      "sha256": "8d6778dda31e11c0b36410e114092156ba9884ddddbaf84d147a613a9c70a395"
+    },
+    {
+      "name": "README.md",
+      "bytes": 4288,
+      "sha256": "1df7e0680f56285b530e9acd7cf7964d27f681ac2d80e4ca61b4c15c3791544b"
+    }
+  ],
+  "metadataPreparationExitCode": 0,
+  "metadataPreparationCount": 2,
+  "metadataRevisionReason": "clarify no extra old-five target calls does not mean internal detectPatterns other checks are suppressed; first static plan bytes retained",
+  "staticChecks": {
+    "pythonLauncherAstParsed": true,
+    "sourcePinsComparedToBaseGit": 13,
+    "inputLabelArithmeticReceiptIdentityMatches": 4,
+    "copiedExistingLabelTotals": {
+      "available": 9844,
+      "beyondProvidedNull": 156
+    },
+    "nodeBinaryFingerprintOnly": true
+  },
+  "executions": {
+    "node": 0,
+    "riskFunctions": 0,
+    "marketExperiment": 0,
+    "tests": 0,
+    "labelsRecomputed": 0,
+    "old600000": 0,
+    "networkAcquisition": 0
+  },
+  "reviewedOrApprovedToRun": false,
+  "canTrade": false,
+  "canNotify": false
+}

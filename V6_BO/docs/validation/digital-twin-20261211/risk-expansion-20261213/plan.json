@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "phase": "static-only-awaiting-root-and-independent-review-not-authorized",
+  "runId": "reviewed-once-risk-four-stock-20261213",
+  "preparedAt": "2026-12-13T04:11:37.234702+00:00",
+  "sourceBase": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+  "actualHeadAtPreparation": "d3f54e9200c9b8cae1ba0984401fa13872479ab5",
+  "labelSourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+  "inputs": [
+    {
+      "symbol": "600050",
+      "inputRole": "owner-calendar500-runtime/600050.json",
+      "inputBytes": 144444,
+      "inputReceiptSha256": "5cfbb3959987826419c990d0fda5befd0d02c7fc2ab1329b1f60f7e5c38dc4e9",
+      "rawSha256": "13e660cc6cc8bb1fab48c8c1a840214a0fa6e9c21a90903c3d3cb3608d0b3104",
+      "firstKnownAt": 1797067656732,
+      "labelRole": "owner-four-new-patterns/600050/result.json",
+      "labelResultBytes": 787131,
+      "labelResultSha256": "fdc2399b41f38d38932f115bbd1047c0bd24c9f853155eb245d94658c1478c5e",
+      "labelArithmeticReceiptSha256": "629dd0e5aa446b98ec5f8fe3b8e54f64f5ec6e878a548334d68f3a25a17422a7",
+      "providedRows": 500,
+      "reusedAvailableLabels": 2461,
+      "reusedBeyondNulls": 39
+    },
+    {
+      "symbol": "600276",
+      "inputRole": "owner-calendar500-runtime/600276.json",
+      "inputBytes": 147519,
+      "inputReceiptSha256": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+      "rawSha256": "11cd2f7057239759676d5f07675b4f5b972c78ac09d6f016883518740ede897b",
+      "firstKnownAt": 1797067652788,
+      "labelRole": "owner-four-new-patterns/600276/result.json",
+      "labelResultBytes": 788739,
+      "labelResultSha256": "7e1c28283b9b01aa6321822d9a2367bdc59aaf22729e94c8c43e28d1bcf11527",
+      "labelArithmeticReceiptSha256": "87e27b1772de5ccf2bf2f69325aa70bb599328e36c2eb9bd6549088de40ffac1",
+      "providedRows": 500,
+      "reusedAvailableLabels": 2461,
+      "reusedBeyondNulls": 39
+    },
+    {
+      "symbol": "600519",
+      "inputRole": "owner-calendar500-runtime/600519.json",
+      "inputBytes": 154132,
+      "inputReceiptSha256": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a",
+      "rawSha256": "d3707f4018097bf4c58f9552581489acabba7f988f2ad06c3936dd1b9a8a62dd",
+      "firstKnownAt": 1797067651422,
+      "labelRole": "owner-four-new-patterns/600519/result.json",
+      "labelResultBytes": 789046,
+      "labelResultSha256": "5c291bd941b16650afd4ba534db2ba9362839920df0d5c93a28cb90f782cb8bc",
+      "labelArithmeticReceiptSha256": "346b1aba14d5f4de8bca5dc3f3f256168f937bf5509e7aa11d3b9bbf7ac58c41",
+      "providedRows": 500,
+      "reusedAvailableLabels": 2461,
+      "reusedBeyondNulls": 39
+    },
+    {
+      "symbol": "601012",
+      "inputRole": "owner-calendar500-runtime/601012.json",
+      "inputBytes": 148017,
+      "inputReceiptSha256": "492164b468ba45194e7cd92a6bb8de2e908523d914749e6125805e0b5553b3a1",
+      "rawSha256": "20d62a1ed7f64f2202e6c84dec134fbc4c88bd8d2b773d6c64cf4985405c3132",
+      "firstKnownAt": 1797067655665,
+      "labelRole": "owner-four-new-patterns/601012/result.json",
+      "labelResultBytes": 788360,
+      "labelResultSha256": "0ca2e3ad62b5dd7eb4eb865f8b37babb3f130b5677e89c0afcc4aae52e000426",
+      "labelArithmeticReceiptSha256": "fda23f9a9747e471659e683d54a384c6b8983d178b433b29a5dc4ff4b4c78df2",
+      "providedRows": 500,
+      "reusedAvailableLabels": 2461,
+      "reusedBeyondNulls": 39
+    }
+  ],
+  "sources": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.cjs",
+      "bytes": 6658,
+      "sha256": "c9b44aa114ce915764d8ac0c90277f2c5fd9ee789c44fd3cf295d6165e5b9ade",
+      "gitBase": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+      "gitBlob": "273e696bf120eec5213cf0a61c156ba4a27b2655"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/daily-archive-study.cjs",
+      "bytes": 12587,
+      "sha256": "f7d599179d23f397556cc248faf94c839a81bccbc290fe02511aa88864b3bb8c",
+      "gitBase": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+      "gitBlob": "cd464db60f1dfb1e54e9ca38cd86a2515eb6b4ac"
+    },
+    {
+      "path": "V6_BO/analysis.js",
+      "bytes": 128435,
+      "sha256": "31cbd2f7d8d3d8cd95dbe626348270acbf9712fb134daa0de6bba16bebb68e72",
+      "gitBase": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+      "gitBlob": "46ed94c9026ac830ab5ef2c51c3d91dc9f7a0d02"
+    },
+    {
+      "path": "V6_BO/src/strategy/a-share-patterns.js",
+      "bytes": 11318,
+      "sha256": "ec88ccc11f221bbca8df725d2b56ce9311828f82fb688325ef0ddbaa88803398",
+      "gitBase": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+      "gitBlob": "240ac36e31536351ea6e179c1524e83514715152"
+    },
+    {
+      "path": "V6_BO/src/strategy/feed-quality.js",
+      "bytes": 8062,
+      "sha256": "763b3568ab1ded56a570745bb5582a6c4fdb5546a8404261b25ac94bb253a4df",
+      "gitBase": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+      "gitBlob": "652f37be3fc35a0936df51b92ac75c18e43ea6d3"
+    },
+    {
+      "path": "V6_BO/src/strategy/kline-bar-validation.js",
+      "bytes": 3536,
+      "sha256": "5ada64143203ce9d66483034f0110398c2f9d301c0e4de9c9bd092a3596c1b17",
+      "gitBase": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+      "gitBlob": "e7fc292c62874a7bb388b9699e252326ec70eda5"
+    },
+    {
+      "path": "V6_BO/src/strategy/historical-indicators.js",
+      "bytes": 6402,
+      "sha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7",
+      "gitBase": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+      "gitBlob": "3917c2f9eddcbdc98e9b8330e81cf789a9ca9acd"
+    },
+    {
+      "path": "V6_BO/src/core/history-receipt-projection.js",
+      "bytes": 12631,
+      "sha256": "be871922a94c4dd663f0226d902aabe93c10efc45be55b7bff7141faf761c05b",
+      "gitBase": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+      "gitBlob": "bfee860ddc6063e5033eaabab74f11da4a74b2c8"
+    },
+    {
+      "path": "V6_BO/src/core/public-stock-history.js",
+      "bytes": 17399,
+      "sha256": "d1254f1efa28588e809928d7209a08c6eb5c116c1f1e49cb6c593a2afccb2655",
+      "gitBase": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+      "gitBlob": "156bbacd54923de57a43eedd01f280ce18d6dd97"
+    },
+    {
+      "path": "V6_BO/src/core/bounded-evidence-json.js",
+      "bytes": 3927,
+      "sha256": "259dc5781b56c86637c76b5968349e63ad63828ccaa9f76559821cbe8ae25681",
+      "gitBase": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+      "gitBlob": "a646e8ca294934662ac7346fb654df3418ce3b88"
+    },
+    {
+      "path": "V6_BO/src/core/native-strategy-experiment.js",
+      "bytes": 20617,
+      "sha256": "014689fd25beb1c3a309cef636e12fffb8204fa5e0db368a979ce04d74de7ec1",
+      "gitBase": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+      "gitBlob": "682d1322b07bd4ccfc87b58d8b5c01a9e0db2543"
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "bytes": 1753,
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73",
+      "gitBase": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+      "gitBlob": "23f58e9cf65152619a8a9809e410e19453ce7f09"
+    },
+    {
+      "path": "V6_BO/config/data-source-catalog.json",
+      "bytes": 2109,
+      "sha256": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+      "gitBase": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+      "gitBlob": "33817eaee4ef039127b9624bbbc9ac9d3e74802d"
+    }
+  ],
+  "tools": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-expansion-20261213/study.cjs",
+      "bytes": 12708,
+      "sha256": "3fb3bb9fa952170fc8c8844ebf0697152d8686c1c9a0f88128d9df86479279ca"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-expansion-20261213/launch.py",
+      "bytes": 14414,
+      "sha256": "c4e91accf598a71bd77ceed59f907997d763d00ed722d96a1cb4c404205f1306"
+    }
+  ],
+  "runtime": {
+    "nodeVersionFromPreviousActualGroup": "v22.23.5",
+    "nodeBinaryBytes": 124909296,
+    "nodeBinarySha256": "2f822d544601dfff107f57d945b649d15c5bf6302595735a6bd9cdc7ee9669bd",
+    "nodeInvocationsDuringPreparation": 0,
+    "kernelWrapper": {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "bytes": 1753,
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73"
+    },
+    "notCompleteBinaryDependencyClosure": true
+  },
+  "originalDefinitions": [
+    [
+      "candle/dark-cloud",
+      5,
+      "bearish"
+    ],
+    [
+      "pattern/shooting-star",
+      7,
+      "bearish"
+    ],
+    [
+      "volume/upper-shadow",
+      20,
+      "bearish"
+    ],
+    [
+      "pattern/breakdown20-volume",
+      21,
+      "bearish"
+    ],
+    [
+      "pattern/heavy-distribution",
+      21,
+      "bearish"
+    ],
+    [
+      "pattern/support-stabilization",
+      21,
+      "bullish"
+    ]
+  ],
+  "functions": "per provided prefix, analysis.candlePatternOf, analysis.volPricePattern and strategy/a-share-patterns.detectPatterns are each called once; only six original outputs consumed. Original detectPatterns internal other checks/shared calculations still run unchanged. Neither old risk nor old five-pattern study driver is run; no extra calls to old five target functions",
+  "inputGate": "same positive-share/valid-OHLC qualification as the already computed five-pattern label source plus original verifyHistoryReceipt local raw normalization replay; zero volume/invalid OHLC blocks case, never becomes not_matched",
+  "functionGates": "original min history/validateHistoricalBars/usable/requiredBars remain; missing P check/global rejection and original A null remain insufficient_data with original reason, not fail/not_matched",
+  "labelContract": "read exact existing result bytes and prior.rows[i].labels; date/knownAt/input/raw hash match; current available-provided-observation/beyond-provided-window states retained; hashes/index selection only, no price-change formula or new target date",
+  "hypotheses": "six fixed definitions, all three states and horizons1/3/5/10/20; no result-based selection/threshold tuning; first at most3 opposite-direction H5 observations per definition retained and labeled noncausal",
+  "resourceLimits": {
+    "perCaseWallSeconds": 15,
+    "perCaseCpuSeconds": 10,
+    "nodeOldSpaceMiB": 256,
+    "singleInheritedCpu": true,
+    "niceDelta": 10,
+    "coreBytes": 0,
+    "caseCount": 4,
+    "totalWallBudgetSeconds": 60,
+    "groupOutputBudgetBytes": 33554432,
+    "noRssMaximumClaim": true
+  },
+  "sourceGuard": "at runtime separate approved executionSourceCommit must equal HEAD and contain exact new driver/tools; reuse original daily full public-corpus guard before/after each case plus all pinned sources/tools, original input/label hash after. This static BASE is not the future executed commit.",
+  "authorization": "new root+independent approval binds planSha256/driverSha256/launcherSha256/runtimeNodeSha256/kernelWrapperSha256 and executionSourceCommit; owner CLI supplies original private paths; O_EXCL outputRoot and case directories prevent retry",
+  "executionPolicy": "four predeclared sequential cases once each; any failed case preserves full stdout/stderr/exit; no retry. Source/tool drift or group output budget stops remaining unstarted cases. No environment credentials or optional research file inherited.",
+  "knownLimits": [
+    "post-receipt mathematical descriptions; firstKnown remains actual Dec12 receipt",
+    "500 provided daily rows are not a verified 500-session calendar; labels are H subsequent provided observations, not formal T+H",
+    "daily OHLC lacks minute ordering/auction/funds; no ST/limit/company action/name backfill",
+    "private-research permission-pending unchanged; no raw redistribution or source activation",
+    "same labels reused by six definitions, not new independent samples or formal four classes",
+    "binaryfloat boundary/future oracle differences must be preserved; no silent predicate correction",
+    "new aggregates describe stored labels by new risk states; do not label matched as executed trade or net return"
+  ],
+  "canTrade": false,
+  "canNotify": false,
+  "canTrain": false,
+  "newPriceLabelCalculations": 0,
+  "oldFivePatternStudyDriverCalls": 0,
+  "oldFivePatternTargetFunctionsAdditionallyCalled": 0,
+  "old600000Calls": 0,
+  "newNetworkAcquisitions": 0,
+  "formalStrategyParametersChanged": false,
+  "marketOrFunctionExecutionsDuringPreparation": 0
+}

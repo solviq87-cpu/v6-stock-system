@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "runId": "dtl43-context-method-reviewed-once-20261213",
+  "approvedPlanSha256": "89b09f8f695ac52fb4736fd1864063dc5bf1d1b6e7a887c8dbc9f93d56fa20e5",
+  "actualExecutionHead": "d3f54e9200c9b8cae1ba0984401fa13872479ab5",
+  "sourceBaseHead": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+  "businessExit": 0,
+  "effectiveExit": 0,
+  "error": null,
+  "timeout": false,
+  "sourceChanges": [],
+  "sourceUnchanged": true,
+  "wholeSeconds": 0.436780402000295,
+  "rusage": {
+    "maxRssKiB": 72004,
+    "userSeconds": 0.246418,
+    "systemSeconds": 0.033721
+  },
+  "rusageScope": "wait4 exact child/descendants after exit, not simultaneous peak or production SLA",
+  "attempts": 1,
+  "automaticRetries": 0,
+  "newMarketData": 0,
+  "modelsInvoked": 0,
+  "projection": "public-safe-subset-not-exact-receipt",
+  "originalReceiptSha256": "8b065ee08711e9d1f6871585d8cc0c25282b2ebc6396a3a89bc1f3dff4609524",
+  "privatePathsCommandAndApprovalOmitted": true,
+  "qualifiedLossCases": 0,
+  "unknownWindows": 5,
+  "scope": "synthetic-method-control-only"
+}
