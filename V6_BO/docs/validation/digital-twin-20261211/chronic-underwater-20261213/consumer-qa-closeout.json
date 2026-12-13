@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "scope": "已执行原消费者必要验证的安全投影，不启动新实验或重跑研究",
+  "sourceHead": "c3e1c42a4f9cc4ff405746e77d94df48727bf140",
+  "native": {
+    "expectedHead": "c3e1c42a4f9cc4ff405746e77d94df48727bf140",
+    "startedAtUtc": "2026-12-13T08:21:46.869944+00:00",
+    "finishedAtUtc": "2026-12-13T08:22:36.390991+00:00",
+    "effectiveExit": 0,
+    "sourceBeforeAfterEqual": true,
+    "newMarketOrPredicateOrLabelOrTrainingRuns": 0,
+    "productionOperations": 0,
+    "newInstalls": 0,
+    "newDownloads": 0,
+    "fees": 0,
+    "attempts": 1,
+    "automaticRetries": 0,
+    "networkClaim": "unit/UX original seccomp; browser original fixture-origin page routes only, not kernel-wide browser egress isolation",
+    "completeDependencyClosureClaimed": false,
+    "receiptBytes": 9630,
+    "receiptSha256": "b41da44eb4815942367d2b867dc76b6e614f9f6dcfb2bf0c695d5e296f0d461a",
+    "contractTests": {
+      "passed": 4,
+      "total": 4
+    },
+    "uxTests": {
+      "passed": 10,
+      "total": 10
+    },
+    "views": [
+      "390-light",
+      "390-dark",
+      "1440-light",
+      "1440-dark"
+    ],
+    "records": 16,
+    "fields": 480,
+    "uniqueSecurities": 5,
+    "browserSeconds": 47.890696368,
+    "screenshots": {
+      "count": 12,
+      "bytes": 8353199,
+      "edited": false,
+      "reviewedByTeam": true
+    }
+  },
+  "staticStartupRejected": {
+    "expectedHead": "c3e1c42a4f9cc4ff405746e77d94df48727bf140",
+    "startedAtUtc": "2026-12-13T10:51:35.530746+00:00",
+    "finishedAtUtc": "2026-12-13T10:51:35.864014+00:00",
+    "seconds": 0.3332718840101734,
+    "effectiveExit": 1,
+    "exitCode": null,
+    "sourceBeforeAfterEqual": true,
+    "ownedLinkCreated": true,
+    "ownedLinkRemoved": true,
+    "timeout": false,
+    "newMarketOrPredicateOrLabelOrTrainingRuns": 0,
+    "productionOperations": 0,
+    "newInstalls": 0,
+    "newDownloads": 0,
+    "fees": 0,
+    "attempts": 1,
+    "automaticRetries": 0,
+    "networkBoundary": "original fixture-origin browser routes and isolated Chromium profile/args only; no kernel-wide browser egress claim",
+    "completeDependencyClosureClaimed": false,
+    "error": {
+      "name": "AssertionError",
+      "message": "exact clean Q required"
+    },
+    "receiptBytes": 2719,
+    "receiptSha256": "d10814f9642c6cf9043021aaa04aab822074a2a17a63d2f01d44bdc1034cb021",
+    "buildOrBrowserStarted": false,
+    "reason": "自建依赖缓存符号链接触发原干净工作树校验；只修私有校验：按精确inode/dev/uid/link允许自己建立的唯一链接；保留原失败，无仓库应用源码修改。"
+  },
+  "staticPassed": {
+    "expectedHead": "c3e1c42a4f9cc4ff405746e77d94df48727bf140",
+    "startedAtUtc": "2026-12-13T10:53:18.143811+00:00",
+    "finishedAtUtc": "2026-12-13T10:53:34.483770+00:00",
+    "seconds": 16.3399443399976,
+    "effectiveExit": 0,
+    "exitCode": 0,
+    "sourceBeforeAfterEqual": true,
+    "ownedLinkCreated": true,
+    "ownedLinkRemoved": true,
+    "timeout": false,
+    "newMarketOrPredicateOrLabelOrTrainingRuns": 0,
+    "productionOperations": 0,
+    "newInstalls": 0,
+    "newDownloads": 0,
+    "fees": 0,
+    "attempts": 1,
+    "automaticRetries": 0,
+    "networkBoundary": "original fixture-origin browser routes and isolated Chromium profile/args only; no kernel-wide browser egress claim",
+    "completeDependencyClosureClaimed": false,
+    "receiptBytes": 5015,
+    "receiptSha256": "313e18448cbc6bdb5904629020aeceba03230fa2a82a12454b00e5bacdab8bd4",
+    "artifactBytes": 3161921,
+    "artifactSha256": "9394ed7e0181f242fd2c619012c5e2e516dd728a2dc2ea044669a92c09e60ea6",
+    "originalSourceCount": 148,
+    "sourceScansPreserved": true,
+    "widths": [
+      390,
+      1440
+    ],
+    "browser": "156.0.8078.79",
+    "rawHtmlRetained": true
+  },
+  "limits": [
+    "这些是准确c3消费者/单文件门禁，不代最终PR head完整CI。",
+    "浅色旧交易日研究流程深色卡片文字对比度不足，深色未见同问题；未证明引入版本，交D原UI收口，不称整体视觉完美。",
+    "浏览器仅原fixture-origin路由隔离，非内核级全浏览器禁网证明。",
+    "未使用真实账户、真实生产、正式通知或认证历史时点行情。"
+  ]
+}

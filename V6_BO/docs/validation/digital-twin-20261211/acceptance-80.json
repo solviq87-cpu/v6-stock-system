@@ -1312,6 +1312,42 @@
       "canTrain": false,
       "canTrade": false,
       "canNotify": false
+    },
+    {
+      "id": "E-DTL14-CHRONIC-ACTUAL",
+      "kind": "实际成果保存/交接投影，非新增验收",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/READOUT.md",
+      "summary": "原14有限真实报价路径一次实验及中文结论，非原14整项验收",
+      "canTrain": false,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "id": "E-DTL14-CHRONIC-QA",
+      "kind": "实际成果保存/交接投影，非新增验收",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/consumer-qa-closeout.json",
+      "summary": "原消费者及必要静态QA实际回执投影，启动失败保留",
+      "canTrain": false,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "id": "E-DTL-MUSE-HANDOFF",
+      "kind": "实际成果保存/交接投影，非新增验收",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/MUSE_HANDOFF_20261213.md",
+      "summary": "用户授权安全收口与Muse接续入口",
+      "canTrain": false,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "id": "E-DTL-MUSE-REMAINING",
+      "kind": "实际成果保存/交接投影，非新增验收",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/MUSE_REMAINING_96_20261213.json",
+      "summary": "准确96原条件/owner/入口/解除条件继承，不改原452",
+      "canTrain": false,
+      "canTrade": false,
+      "canNotify": false
     }
   ],
   "knownData": [
@@ -1461,6 +1497,45 @@
       "receiptAt": 1797067655665,
       "rawSha256": "20d62a1ed7f64f2202e6c84dec134fbc4c88bd8d2b773d6c64cf4985405c3132",
       "limits": "observed-unverified、未复权、供应商定稿未认证、用途许可pending；首次可知是实际2026-12-12收件，不回填历史。已有2461个后续提供根标签/39超窗null为重叠观察，不是独立成熟样本、正式T+H或可成交收益。新增六风险研究只能复用标签，不能借本盘点激活来源或提升认证。"
+    },
+    {
+      "id": "DTL14-ACTUAL-AND-MUSE-HANDOFF",
+      "kind": "已有一次研究与交接资产，不是新样本",
+      "paths": [
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/600050-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/600050-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/600276-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/600276-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/600519-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/600519-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/601012-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/601012-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/CONSUMER_PREPARATION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/PUBLICATION_PREPARATION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/READOUT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/consumer-integration-identity.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/consumer-qa-closeout.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/consumer.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/generate-readout.py",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/independent.py",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/publication-claim.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/publication-execution-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/publication-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/publish.py",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/readout.json",
+        "V6_BO/docs/validation/digital-twin-20261211/MUSE_HANDOFF_20261213.md",
+        "V6_BO/docs/validation/digital-twin-20261211/MUSE_REMAINING_96_20261213.json",
+        "V6_BO/docs/validation/digital-twin-20261211/MUSE_REMAINING_96_20261213.md",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/historical-consumer-bindings/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/historical-consumer-bindings/published-research-data.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/historical-consumer-bindings/fayo-published-research-browser.cjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/historical-consumer-bindings/published-research-contract.test.mjs.gz"
+      ],
+      "limits": "仅实际四股原观察日期范围；交接/QA/历史源码快照是2026-12-13保存资产，不是该日期历史行情。条件对象/原句不变，14.a/b不补签；Muse接续，Codex收口后停止新增开发。",
+      "from": "2024-11-21",
+      "through": "2026-12-11"
     }
   ],
   "pendingExperiment": {
@@ -4664,8 +4739,8 @@
       "title": "连续阴跌与慢性风险",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "原策略/生命周期与前缀状态可消费，不需分钟；原14新有限报价水下/回升/前20量观察工具静态准备完成，未执行且不代完整14条件。",
-      "experimentStatus": "未做长期市场慢跌/反复推荐价值验证；37/38后批只从旧状态/旧600标签完成段首与连续50组，独立差异0，不是正式推荐/时效/长期阴跌实战；2026-12-13首次扩展600050/600276/600519/601012共2000根，原5形态/5个后H根提供观察标签已实际完成，9844标签/156超窗、独立算术0差异；不是全市场/历史当时决策/正式策略或可成交收益，原各未验条件不补签。；新chronic-underwater四股13组×5H/12月切片仅预声明，Node/API/trace/统计/独验/禁网/测试运行均0。",
+      "engineeringStatus": "原14有限日线水下/回升/前20量研究已唯一执行、独验、中文只读出版并接原消费者；不代完整14.a/b。",
+      "experimentStatus": "四股各500根/13组×五H；唯一组2.261392319秒、37296比较0差异，9844旧标签复用及156超窗null；新增HTTP/标签0。16记录480字段消费者及原必要QA已完成，最终PR完整门禁另核。14.a市场赚钱效应和14.b正式重复推荐仍未验。",
       "dataStatus": {
         "status": "已有局部证据；完整目标缺少更长跨环境多股窗口、正式连续推荐身份与风险排除",
         "scope": "d135固定648f只读实核：可独立补证或有限研究；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
@@ -4713,7 +4788,26 @@
         "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/consumer.cjs",
         "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/independent.py",
         "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/plan.json",
-        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/README.md"
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/600050-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/600050-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/600276-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/600276-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/600519-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/600519-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/601012-independent.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/601012-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/CONSUMER_PREPARATION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/PUBLICATION_PREPARATION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/READOUT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/consumer-integration-identity.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/consumer-qa-closeout.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/generate-readout.py",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/publication-claim.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/publication-execution-receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/publication-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/publish.py",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/readout.json"
       ],
       "evidence": [
         "E-DATA",
@@ -4723,13 +4817,15 @@
         "E-REPEATED-WINDOW-RESULT",
         "E-REPEATED-WINDOW-INDEPENDENT",
         "E-FOUR-NEW-DAILY-20261213",
-        "E-DTL14-CHRONIC-PREPARATION"
+        "E-DTL14-CHRONIC-PREPARATION",
+        "E-DTL14-CHRONIC-ACTUAL",
+        "E-DTL14-CHRONIC-QA"
       ],
       "knownLimits": [
         "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。",
         "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。",
         "原单股120日期/600五期标签仅复用；段首/连续50组为收件后未复权价变描述，非收益、独立样本、正式推荐或真实通知延迟。0/负值/窗口外标签保留，不认连续更有效。",
-        "不复权窗口锚水下仅报价路径，不等经济亏损/真实慢跌/策略退化；原14四工具是未运行准备资产，PIT/许可/公司行为/完整日历不升级，14.a/b未签。"
+        "未复权窗口水下仅报价路径；CA/PIT/许可/完整日历未认证，不是经济亏损/全市场慢跌/可成交收益。14.a/b不签；原科学/独验分阶段原件保留。"
       ],
       "nextExecutable": "直接复用已完成50组描述，其他3零匹配形态不可比较连续价值；新正式时效/重复推荐评价须原冻结信号、通知时点及独立成熟路径，不重算旧分组。",
       "acceptanceConditions": [
@@ -19988,8 +20084,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 200,
-    "newCatalogReferences": 89,
+    "catalogAfter": 204,
+    "newCatalogReferences": 93,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -20024,13 +20120,13 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 1157,
+    "assetPathsAfter": 1183,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
       "newCatalogReferences": 23
     },
-    "catalogCountMaintenance": "第31后只补实际静态artifact QA回执及原staticcheck源码资产，无新增验收；audit31的188/1116保持历史快照，精确union双索引同步。",
+    "catalogCountMaintenance": "Muse收口只注册已实际研究/消费者QA与96项接续资产；条件对象/审计不变，不重复实验。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 111,
       "catalogAfter": 141,
@@ -20167,6 +20263,12 @@
       "newCatalogReferences": 77,
       "assetPathsAfter": 1116,
       "catalogCountMaintenance": "第31批只新增48.b有限实质替换差异1条至42/349；原348条件对象/452/旧audit/失败保持；原volume完整资产和31边界接续，精确union双索引更新。"
+    },
+    "priorCountsBeforeMuseHandoff20261213": {
+      "catalogBefore": 111,
+      "catalogAfter": 200,
+      "newCatalogReferences": 89,
+      "assetPathsAfter": 1157
     }
   },
   "currentContinuation20261212": {
@@ -20176,8 +20278,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 200,
-    "newCatalogReferences": 83,
+    "catalogAfter": 204,
+    "newCatalogReferences": 87,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -20613,14 +20715,14 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 1157,
+    "assetPathsAfter": 1183,
     "newLocatedAssetPaths": 127,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
       "catalogAfter": 134,
       "newCatalogReferences": 17
     },
-    "catalogCountMaintenance": "第31后只补实际静态artifact QA回执及原staticcheck源码资产，无新增验收；audit31的188/1116保持历史快照，精确union双索引同步。",
+    "catalogCountMaintenance": "Muse收口只注册已实际研究/消费者QA与96项接续资产；条件对象/审计不变，不重复实验。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 117,
       "catalogAfter": 141,
@@ -20761,6 +20863,12 @@
       "newCatalogReferences": 71,
       "assetPathsAfter": 1116,
       "catalogCountMaintenance": "第31批只新增48.b有限实质替换差异1条至42/349；原348条件对象/452/旧audit/失败保持；原volume完整资产和31边界接续，精确union双索引更新。"
+    },
+    "priorCountsBeforeMuseHandoff20261213": {
+      "catalogBefore": 117,
+      "catalogAfter": 200,
+      "newCatalogReferences": 83,
+      "assetPathsAfter": 1157
     }
   },
   "laterContinuation20261212": {
@@ -21499,5 +21607,9 @@
       "condition14aAccepted": false,
       "condition14bAccepted": false
     }
+  },
+  "historicalSourceBindings20261213": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/historical-consumer-bindings/manifest.json",
+    "sha256": "5504935138ba93558c34261a80ec225e119f172fdc3476f75297f36e99d1028a"
   }
 }
