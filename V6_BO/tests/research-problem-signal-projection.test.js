@@ -264,3 +264,22 @@ test('深层证据校验：退化结论缺失/重复证据不一致/草案引用
     assert.equal(projectDetectionSignals({ cases: [bad] }).counts.accepted, 0);
   }
 });
+
+test('intake readiness consumer: re-verified, read-only, pending ruling, no writes', () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const intake = require('../src/core/research-problem-intake');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fayo-signal-intake-'));
+  fs.chmodSync(dir, 0o700);
+  try {
+    const out = intake.reviewDetectionSignalIntake(dir,
+      { cases: [caseRow('failure'), caseRow('unknown')] }, { asOf: Date.now() });
+    assert.equal(out.status, 'pending-owner-ruling');
+    assert.equal(out.signals.length, 1);
+    assert.equal(out.signals[0].submittable, false);
+    assert.equal(out.signals[0].alreadyRegisteredHypothesis, false);
+    assert.ok(out.signals[0].requiredReceiptFields.includes('objective'));
+    assert.equal(out.writesPerformed, false);
+    assert.equal(out.autoPromotion, false);
+    assert.equal(fs.readdirSync(dir).length, 0); // nothing written
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
