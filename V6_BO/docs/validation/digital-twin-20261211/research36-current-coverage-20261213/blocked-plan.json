@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "status": "blocked-static-preparation-no-execution-authorized",
+  "originalConditions": [
+    "31.b"
+  ],
+  "claim": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7667460183",
+  "sourceBase": "576cdf9883232c282e493d3c9da88437bf221a47",
+  "branch": "research/fayo-dtl-research36-receipts-20261213",
+  "purpose": "Preserve narrow existing-compiler feasibility and owner handoff; do not start or expand this candidate group",
+  "sourcePins": [
+    {
+      "path": "V6_BO/src/strategy/research36-observation.js",
+      "bytes": 9033,
+      "sha256": "7a77ea93da84c2dede52bdf0bf5a9aa27f17285c9836944997fded8bf3906f48",
+      "gitBlob": "64ea6c878c6609f9aad0db74dac0b730ca873558"
+    },
+    {
+      "path": "V6_BO/src/strategy/research36.js",
+      "bytes": 29402,
+      "sha256": "0effaec2d9f5908434f2f1d83c528a8f74c81173a64edea57b739fd4fc073731",
+      "gitBlob": "acfbe582091a9c7acb48b0d299c8ac5ec05ca5e6"
+    },
+    {
+      "path": "V6_BO/strategies/research36.json",
+      "bytes": 30474,
+      "sha256": "e7d837f69d9e8a8c2a230cd78ce90fc42796c4567ec5d16925d49ac52963d8b2",
+      "gitBlob": "17f3948c717af20f9a4e9ea128f5fb514014eeda"
+    },
+    {
+      "path": "V6_BO/src/strategy/historical-indicators.js",
+      "bytes": 6402,
+      "sha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7",
+      "gitBlob": "3917c2f9eddcbdc98e9b8330e81cf789a9ca9acd"
+    },
+    {
+      "path": "V6_BO/src/strategy/kline-bar-validation.js",
+      "bytes": 3536,
+      "sha256": "5ada64143203ce9d66483034f0110398c2f9d301c0e4de9c9bd092a3596c1b17",
+      "gitBlob": "e7fc292c62874a7bb388b9699e252326ec70eda5"
+    },
+    {
+      "path": "V6_BO/src/strategy/research36-family-comparison.js",
+      "bytes": 10992,
+      "sha256": "26dc9916e5b1d1b1bef222fe1940c4a62b1c89d7f498251d87be080b44d78ae3",
+      "gitBlob": "ad21455e61bc8767f595ac867074a73abe6b8e73"
+    },
+    {
+      "path": "V6_BO/src/core/public-stock-financials.js",
+      "bytes": 16906,
+      "sha256": "d3aaf9755a0064d39da3442a970877bf80bd382161635f3bdad9989430cc2a55",
+      "gitBlob": "669125f66225d605c0eeb4c72cccfe61fa6cc5e7"
+    },
+    {
+      "path": "V6_BO/src/core/research-curl-bytes.js",
+      "bytes": 5432,
+      "sha256": "305434d74a36558a7699b09365eff582f367d8621a4286d04f5a41e273b10d46",
+      "gitBlob": "3b4ebd6931ad6e0a7d39d6bb06682c9967cef331"
+    },
+    {
+      "path": "V6_BO/src/core/market-request-governor.js",
+      "bytes": 26219,
+      "sha256": "5f7f31a0d8236dfca11b8c1a2d8d6339f43178fb621e854d138383e9b5fb50ba",
+      "gitBlob": "7230e948447f442003e5c800e43db4f0d0ed21b5"
+    },
+    {
+      "path": "V6_BO/src/core/stock-observation-store.js",
+      "bytes": 16729,
+      "sha256": "58b0d62527bd417e06710b766211185e062edcaf8447132154046125ec66f60c",
+      "gitBlob": "243a55f4e8f7b3490fe1400502580cdd67d43a3f"
+    },
+    {
+      "path": "V6_BO/src/core/research-calendar-source.js",
+      "bytes": 6711,
+      "sha256": "4ba1c258fc4300cba247e057d05e9c44967747488a450ecdd6f3ec3ebd59b948",
+      "gitBlob": "548b0f0430d02d20ce8e74410fd4995c2ffed679"
+    },
+    {
+      "path": "V6_BO/src/core/trading-calendar.js",
+      "bytes": 1875,
+      "sha256": "c09992f58875ed69fde2f062f5bf2e94ec872dde22549a02361d73e61e0c2162",
+      "gitBlob": "840e6f3061ffed3ca80e4e38dab46b92c450dcf5"
+    },
+    {
+      "path": "V6_BO/src/core/a-share-calendar.js",
+      "bytes": 5416,
+      "sha256": "10ada82f03f7703f9d152ebaedd7fc05e7da508469d01bdd9e625a1c38135a10",
+      "gitBlob": "b38cfc0c389861411bf139f7e43680bb26007533"
+    },
+    {
+      "path": "V6_BO/src/core/bounded-evidence-json.js",
+      "bytes": 3927,
+      "sha256": "259dc5781b56c86637c76b5968349e63ad63828ccaa9f76559821cbe8ae25681",
+      "gitBlob": "a646e8ca294934662ac7346fb654df3418ce3b88"
+    },
+    {
+      "path": "V6_BO/src/core/stock-observation-research.js",
+      "bytes": 22058,
+      "sha256": "756175b3c2902e864337b18d030bdff58ad693c564a639b1447cdb4729ba993d",
+      "gitBlob": "68418e31f364365051ca11cf0d9ebd2a87e06d5b"
+    },
+    {
+      "path": "V6_BO/scripts/research36.js",
+      "bytes": 1619,
+      "sha256": "91a582e7234788013eaf403fbeca6cfaf9f38320620d89a85a2cd4ef598fb07f",
+      "gitBlob": "be6dc388a865b4d1cfdc27a10de8515e43d20c90"
+    },
+    {
+      "path": "V6_BO/tests/helpers/deny-network-connect.py",
+      "bytes": 1753,
+      "sha256": "a3767477bd80b653b5eda6d70ddea6b7afc838e7debc1482996c37b0a467ac73",
+      "gitBlob": "23f58e9cf65152619a8a9809e410e19453ce7f09"
+    }
+  ],
+  "sourcePinScope": "selected exact source/read/CLI/kernel references; no actual require.cache, not a tested or complete execution closure",
+  "existingInputs": [
+    {
+      "symbol": "600050",
+      "receipt": {
+        "role": "existing-calendar500-runtime/600050.json",
+        "bytes": 144444,
+        "sha256": "5cfbb3959987826419c990d0fda5befd0d02c7fc2ab1329b1f60f7e5c38dc4e9"
+      },
+      "providerRaw": {
+        "role": "original-provider-response/600050",
+        "sha256": "13e660cc6cc8bb1fab48c8c1a840214a0fa6e9c21a90903c3d3cb3608d0b3104"
+      },
+      "existingLabels": {
+        "role": "existing-four-new-patterns/600050/result.json",
+        "bytes": 787131,
+        "sha256": "fdc2399b41f38d38932f115bbd1047c0bd24c9f853155eb245d94658c1478c5e",
+        "sourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704"
+      }
+    },
+    {
+      "symbol": "600276",
+      "receipt": {
+        "role": "existing-calendar500-runtime/600276.json",
+        "bytes": 147519,
+        "sha256": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf"
+      },
+      "providerRaw": {
+        "role": "original-provider-response/600276",
+        "sha256": "11cd2f7057239759676d5f07675b4f5b972c78ac09d6f016883518740ede897b"
+      },
+      "existingLabels": {
+        "role": "existing-four-new-patterns/600276/result.json",
+        "bytes": 788739,
+        "sha256": "7e1c28283b9b01aa6321822d9a2367bdc59aaf22729e94c8c43e28d1bcf11527",
+        "sourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704"
+      }
+    },
+    {
+      "symbol": "600519",
+      "receipt": {
+        "role": "existing-calendar500-runtime/600519.json",
+        "bytes": 154132,
+        "sha256": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a"
+      },
+      "providerRaw": {
+        "role": "original-provider-response/600519",
+        "sha256": "d3707f4018097bf4c58f9552581489acabba7f988f2ad06c3936dd1b9a8a62dd"
+      },
+      "existingLabels": {
+        "role": "existing-four-new-patterns/600519/result.json",
+        "bytes": 789046,
+        "sha256": "5c291bd941b16650afd4ba534db2ba9362839920df0d5c93a28cb90f782cb8bc",
+        "sourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704"
+      }
+    },
+    {
+      "symbol": "601012",
+      "receipt": {
+        "role": "existing-calendar500-runtime/601012.json",
+        "bytes": 148017,
+        "sha256": "492164b468ba45194e7cd92a6bb8de2e908523d914749e6125805e0b5553b3a1"
+      },
+      "providerRaw": {
+        "role": "original-provider-response/601012",
+        "sha256": "20d62a1ed7f64f2202e6c84dec134fbc4c88bd8d2b773d6c64cf4985405c3132"
+      },
+      "existingLabels": {
+        "role": "existing-four-new-patterns/601012/result.json",
+        "bytes": 788360,
+        "sha256": "0ca2e3ad62b5dd7eb4eb865f8b37babb3f130b5677e89c0afcc4aae52e000426",
+        "sourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704"
+      }
+    }
+  ],
+  "calendarReference": {
+    "role": "existing-calendar500-SSE-calendar",
+    "bytes": 54628,
+    "sha256": "25cecb3e5c35625a77740e800b2cb3e1eb01cd154767dcf661282ab8856d7ee5",
+    "from": "2024-11-01",
+    "through": "2026-12-31",
+    "scope": "previously researched SSE range only; 2026 inherited original config, not independent source certification; future uncovered sessions pending"
+  },
+  "originalContract": {
+    "catalogVersion": "research36-20261113-v1-data1",
+    "compilerTemporalScope": "current-analysis-only; new receipt does not certify historical availability",
+    "technicalMaxAgeMs": 259200000,
+    "auctionAndOtherIntradayMaxAgeMs": 15000,
+    "proposedProcessingAsOf": "actual time of any future authorized execution, never a backfilled Dec12 processing clock",
+    "sourceAndBarClocks": "all original source receipt, observation, priceKnownAt/knownAt and source-end bar times remain unchanged; period-end time produced by original compiler is not supplier publication",
+    "currentQuote": "absent; a stored daily close must never be wrapped as a current quote",
+    "missingFundsFinancialAuction": "remain original missing/unknown, no placeholders",
+    "labels": "existing 9844 observations/156 beyond-window nulls are immutable; all terminal H1/3/5/10/20 labels remain null, no new labels or maturity",
+    "executionAndFormalGates": "no original native replay, ideal fills, fee/PIT bypass, backtest or formal eligibility"
+  },
+  "storageAndConsumer": {
+    "originalObservationStore": "existing stock-observation-store retains raw observations, not this independent compiled research36 result; unchanged observations may be reused, not a new now receipt",
+    "originalRead": "readStockObservationResearch calls buildObservationResearch including compileObservation and other analyses; it is not demonstrated as a read of this same once-compiled result",
+    "upperLayerCaching": "not examined as a complete runtime chain; no claim of absent caching, CPU waste or unnecessary reevaluation; asOf/maxAge changes may legitimately require reevaluation",
+    "sameResultPersistenceReader": "pending C review of existing cache/interfaces; no new store/cache/reader/public cards by DTL",
+    "sourceIdentity": "no replacement of observation identity with receipt hash or invented snapshot; original matching record selection not frozen for a run"
+  },
+  "ownerBlockers": [
+    {
+      "owner": "C/QS original research semantics and input-contract owners",
+      "releaseCondition": "If historical archive classification is needed, define reviewed archive-mathematics purpose/entry and necessary evidence contract without falsely backdating actual source availability; DTL cannot override current-analysis freshness",
+      "priority": "primary: historical validation vs current-analysis contract and original receipt clocks"
+    },
+    {
+      "owner": "C original observation/native research storage and consumer owner",
+      "releaseCondition": "Check existing upper-layer cache/read interfaces and same-result archive semantics; preserve processing asOf/source/maxAge identity, not observationHash-only eternal reuse",
+      "priority": "supplementary existing-interface coordination, not an added 31.b acceptance condition"
+    }
+  ],
+  "resourcesIfFutureOwnerContractExists": {
+    "groups": 1,
+    "wallSeconds": 15,
+    "perProcessCpuSeconds": 5,
+    "nodeOldSpaceMiB": 128,
+    "singleCpu": true,
+    "nice": 10,
+    "coreBytes": 0,
+    "perFileBytes": 2097152,
+    "network": "original kernel deny-connect with ENETUNREACH prerequisite; no fallback",
+    "sourceAndInputHashes": "before/after, exact actual source/head binding and O_EXCL output, no retry",
+    "status": "reference budget only, no active launcher or approval; must be reviewed again after owner contract changes"
+  },
+  "notAProjectPause": true,
+  "otherOriginal80WorkContinues": true,
+  "executionCounters": {
+    "node": 0,
+    "originalFunctions": 0,
+    "experiments": 0,
+    "tests": 0,
+    "marketAcquisition": 0,
+    "labelsRecomputed": 0,
+    "compiledResults": 0,
+    "storageOperations": 0
+  },
+  "canTrade": false,
+  "canNotify": false,
+  "canTrain": false,
+  "acceptanceGranted": false,
+  "documentKind": "static-owner-handoff-not-an-execution-manifest",
+  "cannotExecute": true,
+  "noCodeOrLauncherCreated": true,
+  "acceptanceScopeUnchanged": "31.b original full historical independent validation scope is unchanged. Same-result reader discussion is supplementary reuse coordination, not a new acceptance requirement. Four terminal current-analysis calls would repeat existing C/QS ability without identified independent historical value."
+}
