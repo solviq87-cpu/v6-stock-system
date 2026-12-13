@@ -94,3 +94,29 @@
    明确留给 DAT 合同，不假装闭合。
 6. 测试过但不可用风险：合成日历只证对齐语义；真实全市场仍缺名册/许可/
    分片合同，已在上表登记，不升级认证边界。
+
+## 原入口接线与实际消费（智能化闭环定位）
+
+- **接在哪个原入口**：原 BaoStock 研究入口链不变——采集包 →
+  `V6_BO/scripts/baostock-eod-research.js runOnce` →
+  `normalizeBaoStockBundle`（桥接）→ 私有研究历史 JSON →
+  `factor-daily-research-cycle.js checkSource` 经
+  `adaptAuthorizedHistory` 消费。对齐层只插在桥接内部，不另建引擎、
+  不改历史文件格式（下游按原格式读取，测试已断言）。
+- **被谁消费**：①桥接自身 fail-closed 门禁（错位/超上限在落盘前拒绝，
+  坏数据不进入研究积累）；②`runOnce` 回执新增 `calendarAlignment`
+  摘要（status/日历长度/对齐票数/行数/指纹），操作者与后续研究
+  调度据此判断本批数据可否进入分析，重复运行指纹相同识别为
+  `unchanged` 不重复计数；③C/DAT 审查据报告区分缺陷归属
+  （上限/缺口/身份/日历）做纠错路由。
+- **闭环服务方式**：发现（对齐缺陷显式分类）→分析（缺陷归因与
+  资源瓶颈实测）→假设（分片/消费合同裁定表）→验证（指纹+原入口
+  回执复跑）→纠错（按 kind 路由 DAT/C/DTL）→积累（只有对齐通过的
+  批次进入历史积累）→适配（裁定后按分片接线）。不调正式策略/
+  权重/阈值，未验证不自动晋级：对齐通过不等于名册完整或策略可用，
+  `certifiesFullMarket:false` 与 04.a/b 未验收状态保持。
+- **如何验证**：`node --test V6_BO/tests/pit-calendar-alignment.test.js
+  V6_BO/tests/baostock-eod-research-bridge.test.js
+  V6_BO/tests/factor-research-pipeline-e2e.test.js
+  V6_BO/tests/calendar-contract-reuse.test.js` 25/25；其中原入口消费
+  测试实际走 `runOnce` 落盘+复跑，断言回执指纹稳定、历史格式不变。

@@ -3,6 +3,8 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {assessTradeCalendar,assessCalendarAlignment,assertCalendarAlignment,
  MAX_STOCKS_PER_BUNDLE}=require('../src/core/pit-calendar-alignment');
 const {normalizeBaoStockBundle}=require('../src/core/baostock-eod-research-bridge');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {runOnce}=require('../scripts/baostock-eod-research');
 
 // Deterministic synthetic weekday calendar (labelled synthetic; alignment
 // semantics only, never a real trade-calendar or roster claim).
@@ -164,4 +166,38 @@ test('small-scale performance: 500 stocks x 250 dates single pass',t=>{
   `(${(ms/r.totalRows*1000).toFixed(2)}us/row) rss=`+
   `${(process.memoryUsage().rss/1048576).toFixed(1)}MiB`);
  assert.ok(ms<5000,`alignment unexpectedly slow: ${ms}ms`);
+});
+
+test('original entry consumption: script receipt carries alignment fingerprint',t=>{
+ const dates=weekdays(50,'2026-09-01'),end=dates.at(-1);
+ const at=x=>Date.parse(end+'T'+x+'+08:00');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'v6-pit-align-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const src=path.join(dir,'bundle.json'),out=path.join(dir,'history.json');
+ const code='sh.600001';
+ fs.writeFileSync(src,JSON.stringify({schemaVersion:1,
+  mode:'baostock-eod-research-export-v1',source:'baostock',completed:true,
+  datasetId:'pit-align-consumer',asOf:end,observedAt:at('16:05:00'),
+  claimedProviderCertified:false,canTrade:false,
+  calendar:{source:'baostock:query_trade_dates',errorCode:'0',complete:true,
+   startDate:dates[0],endDate:end,observedAt:at('16:00:00'),tradeDates:dates},
+  stocks:[{code,kline:{source:'baostock:query_history_k_data_plus',
+   errorCode:'0',complete:true,frequency:'d',adjustflag:'3',
+   startDate:dates[0],endDate:end,observedAt:at('16:02:00'),
+   rows:dates.map(date=>({date,code,open:'10',high:'10.03',low:'9.97',
+    close:'10',volume:'100',amount:'1000',adjustflag:'3',tradestatus:'1'}))},
+   adjust:{source:'baostock:query_adjust_factor',errorCode:'0',complete:true,
+    startDate:dates[0],endDate:end,observedAt:at('16:03:00'),rows:[]}}]}));
+ const first=runOnce({file:src,out,now:at('16:06:00')});
+ assert.equal(first.calendarAlignment.status,'aligned');
+ assert.equal(first.calendarAlignment.certifiesFullMarket,false);
+ assert.match(first.calendarAlignment.fingerprint,/^[0-9a-f]{64}$/);
+ const again=runOnce({file:src,out,now:at('16:06:00')});
+ assert.equal(again.status,'unchanged');
+ assert.equal(again.calendarAlignment.fingerprint,
+  first.calendarAlignment.fingerprint);
+ // History file format unchanged: downstream factor cycle reads it as before.
+ const history=JSON.parse(fs.readFileSync(out,'utf8'));
+ assert.equal(history.stocks[0].bars.length,dates.length);
+ assert.equal(history.calendarAlignment,undefined);
 });
