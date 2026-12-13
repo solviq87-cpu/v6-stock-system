@@ -1,0 +1,13 @@
+# TEMPLATE ONLY — NOT DEPLOYED. Main Codex owns deployment/enabling.
+[Unit]
+Description=Run FAYO DTL factor research agent on weekday evenings
+
+[Timer]
+# Weekdays after A-share close (Asia/Shanghai via service Environment/TZ;
+# set the host timezone or use OnCalendar with explicit timezone support).
+OnCalendar=Mon..Fri 20:51:00
+Persistent=true
+Unit=fayo-dtl-research.service
+
+[Install]
+WantedBy=timers.target

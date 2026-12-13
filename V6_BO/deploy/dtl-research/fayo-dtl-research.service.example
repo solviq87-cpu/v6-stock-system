@@ -1,0 +1,18 @@
+# TEMPLATE ONLY — NOT DEPLOYED. Main Codex owns deployment/enabling.
+# Replace every <PLACEHOLDER> before installing; do not enable as-is.
+[Unit]
+Description=FAYO DTL factor research agent (single shot, research only)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=<PRIVATE_RUN_USER>
+WorkingDirectory=<REPO_ROOT>/V6_BO
+Environment=TZ=Asia/Shanghai
+Environment=NODE_ENV=production
+ExecStart=<NODE_BIN> <REPO_ROOT>/V6_BO/scripts/factor-research-agent.js once <PRIVATE_AGENT_CONFIG_JSON> --apply
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+# No Restart=: failed-stop-and-audit-before-retry must be audited by a human
+# before any --ack-failure retry; the scheduler must not mask it.

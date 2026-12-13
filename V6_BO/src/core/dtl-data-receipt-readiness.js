@@ -10,6 +10,7 @@
  * consumers when apply=true with explicit research-only admission.
  */
 const {createHash}=require('node:crypto');
+const fs=require('node:fs'),path=require('node:path');
 const hash64=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const idOK=v=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9_./-]{0,127}$/.test(v);
 const timeOK=v=>Number.isSafeInteger(v)&&v>0&&v<=8640000000000000;
@@ -400,22 +401,124 @@ function planDtlIncrementalRerun(previous,current){
  * Re-executing an already-executed plan fingerprint is a no-op.
  */
 const inFlightPlans=new Set();
+// Consumer registration map: every catalog key, its original condition ids
+// and owner, and whether a consume/withdraw handler is actually registered.
+// A bare function registers consume only; withdraw needs {withdraw}. This is
+// the auditable mapping between a rerun plan and its original consumers —
+// an unregistered key is visible here instead of failing silently at run time.
+function dtlRerunConsumerMap(consumers={}){
+ const valid=consumers&&typeof consumers==='object'&&!Array.isArray(consumers);
+ const rows=CATALOG.map(c=>{
+  const entry=valid?consumers[c.key]:undefined;
+  const consume=typeof entry==='function'||typeof entry?.consume==='function';
+  const withdraw=typeof entry?.withdraw==='function';
+  return{key:c.key,conditionIds:[...c.ids],owner:c.owner,kind:c.kind,
+   registered:{consume,withdraw},
+   missingActions:[...(consume?[]:['consume']),...(withdraw?[]:['withdraw'])]};
+ });
+ return{schemaVersion:1,scope:'dtl-rerun-consumer-registration-map',
+  registryValid:!!valid,rows,
+  registeredConsume:rows.filter(r=>r.registered.consume).length,
+  registeredWithdraw:rows.filter(r=>r.registered.withdraw).length,
+  totalKeys:rows.length,acceptanceClaimed:false,canTrade:false};
+}
+// --- Rerun journal (落痕): plan persisted BEFORE dispatch, sealed result
+// persisted after, both immutable wx files under a caller-supplied private
+// journalDir. Restart idempotency: a sealed result replays as
+// already-executed with its stored per-key evidence and dispatches nothing;
+// a plan without a result means a crash mid-dispatch, which fails closed
+// (interrupted-plan-requires-audit) rather than risking duplicate consumer
+// side effects. Corrupt/tampered journal entries block dispatch.
+function journalPaths(journalDir,planFingerprint){
+ if(typeof journalDir!=='string'||!path.isAbsolute(journalDir)||
+    journalDir.includes('\0')||!hash64(planFingerprint))
+  throw Error('dtl rerun journalDir invalid');
+ const dir=path.resolve(journalDir);
+ return{dir,
+  planFile:path.join(dir,'dtl-rerun-plan-'+planFingerprint+'.json'),
+  resultFile:path.join(dir,'dtl-rerun-result-'+planFingerprint+'.json')};
+}
+function writeJournalOnce(file,body){
+ const sealedBody={...body,fingerprint:digest(body)};
+ try{
+  const fd=fs.openSync(file,'wx',0o600);
+  try{fs.writeFileSync(fd,JSON.stringify(sealedBody,null,2)+'\n');
+   fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+  return{written:true,record:sealedBody};
+ }catch(e){if(e.code!=='EEXIST')throw e;return{written:false,record:null};}
+}
+function readJournal(file){
+ let raw;try{raw=fs.readFileSync(file,'utf8');}
+ catch(e){if(e.code==='ENOENT')return null;throw e;}
+ const value=JSON.parse(raw);
+ if(!value||typeof value!=='object'||Array.isArray(value)||
+    !hash64(value.fingerprint))throw Error('dtl rerun journal corrupt');
+ const{fingerprint,...body}=value;
+ if(digest(body)!==fingerprint)throw Error('dtl rerun journal corrupt');
+ return value;
+}
 async function executeDtlIncrementalRerun({previous=null,current,consumers={},
-    admission=null,alreadyExecutedPlanFingerprint=null}={}){
+    admission=null,alreadyExecutedPlanFingerprint=null,journalDir=null,
+    now=Date.now()}={}){
  const plan=planDtlIncrementalRerun(previous,current);
+ const consumerMap=dtlRerunConsumerMap(consumers);
+ const plannedKeys=[...plan.rerunOriginalConsumers,
+  ...plan.withdrawPriorProjection];
  const base={schemaVersion:1,scope:'dtl-incremental-rerun-execution',
   planFingerprint:plan.planFingerprint,plan,
+  consumerMapping:consumerMap.rows.filter(r=>plannedKeys.includes(r.key)),
   acceptanceClaimed:false,canTrade:false,canNotify:false,researchOnly:true};
  if(admission?.authorized!==true||admission?.researchOnly!==true||
     admission?.canTrade!==false)
   return{...base,status:'admission-rejected',actualDispatch:false,results:[],
    reason:'explicit research-only admission required; nothing dispatched'};
+ if(!consumerMap.registryValid)
+  return{...base,status:'admission-rejected',actualDispatch:false,results:[],
+   reason:'consumer registry invalid; nothing dispatched'};
  if(alreadyExecutedPlanFingerprint===plan.planFingerprint||
     inFlightPlans.has(plan.planFingerprint))
   return{...base,status:'already-executed',actualDispatch:false,results:[]};
- if(!consumers||typeof consumers!=='object'||Array.isArray(consumers))
+ if(!Number.isSafeInteger(now)||now<=0)
   return{...base,status:'admission-rejected',actualDispatch:false,results:[],
-   reason:'consumer registry invalid; nothing dispatched'};
+   reason:'clock invalid; nothing dispatched'};
+ let journal=null;
+ if(journalDir!==null){
+  try{
+   journal=journalPaths(journalDir,plan.planFingerprint);
+   fs.mkdirSync(journal.dir,{recursive:true,mode:0o700});
+   const priorResult=readJournal(journal.resultFile);
+   if(priorResult){
+    if(priorResult.planFingerprint!==plan.planFingerprint||
+       priorResult.mode!=='v6-dtl-rerun-result')
+     throw Error('dtl rerun journal corrupt');
+    return{...base,status:'already-executed',actualDispatch:false,
+     journal:{dir:journal.dir,planPersisted:true,resultPersisted:true,
+      replayedFromJournal:true},
+     priorStatus:priorResult.status,results:priorResult.results??[]};
+   }
+   const planRecord={schemaVersion:1,mode:'v6-dtl-rerun-plan',
+    planFingerprint:plan.planFingerprint,plannedAt:now,plan,
+    consumerMapping:base.consumerMapping,
+    previousFingerprint:previous?.fingerprint??null,
+    currentFingerprint:current.fingerprint,
+    acceptanceClaimed:false,canTrade:false,researchOnly:true};
+   const wrote=writeJournalOnce(journal.planFile,planRecord);
+   if(!wrote.written){
+    const existing=readJournal(journal.planFile);
+    if(!existing||existing.planFingerprint!==plan.planFingerprint||
+       existing.mode!=='v6-dtl-rerun-plan')
+     throw Error('dtl rerun journal corrupt');
+    return{...base,status:'interrupted-plan-requires-audit',
+     actualDispatch:false,results:[],
+     journal:{dir:journal.dir,planPersisted:true,resultPersisted:false},
+     reason:'plan persisted without sealed result; audit before any retry'};
+   }
+  }catch(e){
+   return{...base,status:'journal-blocked',actualDispatch:false,results:[],
+    reason:'rerun journal unavailable or corrupt; nothing dispatched: '+
+     String(e?.message??e).slice(0,160)};
+  }
+ }
  inFlightPlans.add(plan.planFingerprint);
  try{
  const rowsByKey=new Map(current.rows.map(r=>[r.key,r]));
@@ -448,12 +551,31 @@ async function executeDtlIncrementalRerun({previous=null,current,consumers={},
  for(const key of plan.rerunOriginalConsumers)await attempt(key,'rerun');
  for(const key of plan.withdrawPriorProjection)await attempt(key,'withdraw');
  const failed=results.filter(r=>r.status!=='completed').length;
- return{...base,
-  status:!results.length?'nothing-to-dispatch'
-   :failed?'completed-with-failures':'completed',
-  actualDispatch:dispatched>0,results};
+ const status=!results.length?'nothing-to-dispatch'
+  :failed?'completed-with-failures':'completed';
+ let journalEvidence=null;
+ if(journal){
+  try{
+   const wrote=writeJournalOnce(journal.resultFile,
+    {schemaVersion:1,mode:'v6-dtl-rerun-result',
+     planFingerprint:plan.planFingerprint,executedAt:now,status,
+     actualDispatch:dispatched>0,results,
+     consumerMapping:base.consumerMapping,
+     acceptanceClaimed:false,canTrade:false,researchOnly:true});
+   journalEvidence={dir:journal.dir,planPersisted:true,
+    resultPersisted:wrote.written};
+   if(!wrote.written) // a concurrent finisher sealed first; keep evidence
+    journalEvidence.resultPersisted=!!readJournal(journal.resultFile);
+  }catch(e){
+   journalEvidence={dir:journal.dir,planPersisted:true,
+    resultPersisted:false,
+    error:String(e?.message??e).slice(0,160)};
+  }
+ }
+ return{...base,status,actualDispatch:dispatched>0,results,
+  ...(journalEvidence?{journal:journalEvidence}:{})};
  }finally{inFlightPlans.delete(plan.planFingerprint);}
 }
 module.exports={assessDtlDataReceiptReadiness,planDtlIncrementalRerun,
- executeDtlIncrementalRerun,
+ executeDtlIncrementalRerun,dtlRerunConsumerMap,
  DTL_READINESS_CATALOG:CATALOG.map(c=>({key:c.key,conditionIds:[...c.ids],kind:c.kind,owner:c.owner}))};

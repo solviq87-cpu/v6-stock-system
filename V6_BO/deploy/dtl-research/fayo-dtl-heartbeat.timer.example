@@ -1,0 +1,11 @@
+# TEMPLATE ONLY — NOT DEPLOYED. Main Codex owns deployment/enabling.
+[Unit]
+Description=Probe FAYO DTL factor research agent status hourly on weekdays
+
+[Timer]
+OnCalendar=Mon..Fri *:17:00
+Persistent=false
+Unit=fayo-dtl-heartbeat.service
+
+[Install]
+WantedBy=timers.target
