@@ -34,9 +34,17 @@ function normalizeExpectedDays(expectedDays){
  return [...new Set(expectedDays)].sort();
 }
 function coverageOf(expected,all,gaps){
+ // Denominator reconciliation: capturedDays alone mixes in-window and
+ // out-of-window captures, so expected != captured + missing could hide
+ // gaps. Split the numerator and state the identity explicitly.
+ const missing=expected?expected.filter(d=>!all.has(d)):null;
+ const capturedExpectedDays=expected?expected.length-missing.length:null;
+ const capturedOutsideExpectedDays=expected?all.size-capturedExpectedDays:null;
  return {expectedDays:expected?expected.length:null,capturedDays:all.size,
-  missingCaptureDays:expected?expected.filter(d=>!all.has(d)):null,
+  capturedExpectedDays,capturedOutsideExpectedDays,
+  missingCaptureDays:missing,
   partialCaptureDays:gaps.partialDays,attemptDays:gaps.attemptDays,
+  reconciled:expected?expected.length===capturedExpectedDays+missing.length:null,
   status:expected?(expected.length?'enumerated':'unknown-no-accumulation-start')
    :'unknown-no-expected-calendar'};
 }

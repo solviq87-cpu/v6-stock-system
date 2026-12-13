@@ -64,6 +64,13 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
   if (!Array.isArray(rows) || rows.length > 100000 || !stamp(asOf) || ![1, 5, 20, 60].includes(horizon)) throw Error('共同样本参数无效');
   const candidates = new Map(), malformedMembers = new Set(), exclusions = {};
   const rowExclusions = {}, candidateExclusions = {}; let unidentifiableRows = 0;
+  // Denominator honesty: every identifiable candidate seen after the
+  // system/horizon gate must be accounted for, even when all its rows are
+  // row-excluded before grouping (test/demo, not-yet-known, malformed).
+  // Otherwise a candidate could vanish from the denominator entirely and
+  // `reconciled` would still read true.
+  const seenIdentifiableKeys = new Set(); let candidateMemberRows = 0;
+  let duplicateIdenticalRows = 0;
   const skip = reason => { exclusions[reason] = (exclusions[reason] || 0) + 1; };
   const skipRow = reason => { skip(reason); rowExclusions[reason] = (rowExclusions[reason] || 0) + 1; };
   const skipCandidate = reason => { skip(reason); candidateExclusions[reason] = (candidateExclusions[reason] || 0) + 1; };
@@ -74,6 +81,8 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
     JSON.stringify([r.symbol, r.signalDate, r.provider, r.scopeFingerprint, r.horizon]) : null;
   for (const r of rows) {
     if (!r || !SYSTEMS.includes(r.system) || r.horizon !== horizon) { skipRow('other-system-or-horizon'); continue; }
+    const seenKey = candidateKey(r);
+    if (seenKey !== null) seenIdentifiableKeys.add(seenKey); else unidentifiableRows++;
     // Direct row inputs must obey the SAME purpose isolation as workspace
     // projections. Legitimate modeled paper outcomes are not teaching data.
     if (testObservation(r) || r.quality === '演示样本') { skipRow('test-or-demo-observation'); continue; }
@@ -87,12 +96,12 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
         !stamp(r.signalAt) || !stamp(r.recordedAt) || !stamp(r.outcomeKnownAt) || r.signalAt > r.recordedAt ||
         new Date(r.signalAt + 28800000).toISOString().slice(0, 10) !== r.signalDate || r.signalAt < Date.parse(r.signalDate + 'T15:00:00+08:00') ||
         r.recordedAt >= Date.parse(r.entryDate + 'T09:30:00+08:00') || r.outcomeKnownAt < Date.parse(r.exitDate + 'T15:10:00+08:00')) {
-      if (key !== null) malformedMembers.add(key); else unidentifiableRows++;
+      if (key !== null) malformedMembers.add(key);
       skipRow('invalid-time-source-or-contract'); continue;
     }
     if (Math.max(r.signalAt, r.recordedAt, r.outcomeKnownAt) > asOf) { skipRow('not-yet-known'); continue; }
     if (!candidates.has(key)) candidates.set(key, []);
-    candidates.get(key).push(r);
+    candidates.get(key).push(r); candidateMemberRows++;
   }
   const groups = new Map();
   for (const identity of malformedMembers) if (!candidates.has(identity)) candidates.set(identity, []);
@@ -102,7 +111,7 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
     for (const r of candidate) {
       const prior = bySystem.get(r.system);
       if (prior && !isDeepStrictEqual(prior, r)) ambiguous = true;
-      else bySystem.set(r.system, r);
+      else { if (prior) duplicateIdenticalRows++; bySystem.set(r.system, r); }
     }
     if (ambiguous) { skipCandidate('ambiguous-version-or-duplicate'); continue; }
     if (!SYSTEMS.every(s => bySystem.has(s))) { skipCandidate('missing-system'); continue; }
@@ -123,11 +132,24 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
   }
   for (const group of groups.values()) group.rows.sort((a, b) => a.signalDate.localeCompare(b.signalDate) || a.symbol.localeCompare(b.symbol));
   const commonCandidates = [...groups.values()].reduce((n, g) => n + g.rows.length, 0);
+  const rowExclusionTotal = Object.values(rowExclusions).reduce((a, b) => a + b, 0);
+  const candidateExclusionTotal = Object.values(candidateExclusions).reduce((a, b) => a + b, 0);
+  // Identifiable candidates whose every row was excluded before grouping:
+  // disclosed, never silently dropped from the denominator.
+  const candidatesExcludedBeforeGrouping =
+    [...seenIdentifiableKeys].filter(k => !candidates.has(k)).length;
   const denominator = { inputRows: rows.length, identifiableCandidates: candidates.size,
+    identifiableCandidatesSeen: seenIdentifiableKeys.size,
+    candidatesExcludedBeforeGrouping,
     unidentifiableRows, commonCandidates,
     excludedCandidates: candidates.size - commonCandidates,
-    reconciled: candidates.size - commonCandidates ===
-      Object.values(candidateExclusions).reduce((a, b) => a + b, 0) };
+    rowExclusionTotal, candidateMemberRows, duplicateIdenticalRows,
+    // Both identities must hold: candidate-level and row-level. The old
+    // check verified only the candidate side, so row accounting gaps
+    // (collapsed duplicates, pre-grouping exclusions) stayed invisible.
+    reconciled: candidates.size - commonCandidates === candidateExclusionTotal &&
+      rows.length === rowExclusionTotal + candidateMemberRows &&
+      seenIdentifiableKeys.size === candidates.size + candidatesExcludedBeforeGrouping };
   return { groups: [...groups.values()], exclusions, rowExclusions, candidateExclusions,
     denominator, candidateCount: candidates.size, inputRows: rows.length, asOf, horizon };
 }
