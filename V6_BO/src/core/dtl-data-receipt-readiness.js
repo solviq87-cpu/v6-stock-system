@@ -5,27 +5,55 @@
  * accumulated series that original owners (DAT/C/QS/A) will supply and plans
  * maturity + incremental rerun. It never fabricates data, never accepts a
  * condition, and missing evidence stays unknown/waiting (fail-closed).
- * Consumers: buildSystemReadiness projection; original research consumers
- * (runDailyCycle, enrichMarketLinkageHistory, classifyObservedMarket,
- * dailyReview/buildEvolutionStatistics) remain the actual data consumers.
+ * Consumers: buildSystemReadiness projection, and runDailyCycle, which
+ * executes executeDtlIncrementalRerun against caller-registered original
+ * consumers when apply=true with explicit research-only admission.
  */
 const {createHash}=require('node:crypto');
 const hash64=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const idOK=v=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9_./-]{0,127}$/.test(v);
-const timeOK=v=>Number.isSafeInteger(v)&&v>0;
+const timeOK=v=>Number.isSafeInteger(v)&&v>0&&v<=8640000000000000;
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
-// Illegal calendar dates (2026-13-01, 2026-12-32) make Date invalid and
-// toISOString() throws RangeError; validate arithmetically so malformed
-// receipts are rejected fail-closed instead of crashing the assessor.
-const dateOK=v=>{
- if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
- const [y,m,d]=v.split('-').map(Number);
- if(m<1||m>12||d<1)return false;
- const leap=y%4===0&&(y%100!==0||y%400===0);
- return d<=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31][m-1];
-};
+// Illegal calendar dates (2026-13-40, 2026-02-30) must be a safe rejection,
+// never a RangeError from toISOString() on an Invalid Date: the finite
+// guard short-circuits before any formatting (same pattern as the rest of
+// the codebase). Callers turn a false here into invalid-receipt.
+const dateOK=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&
+  Number.isFinite(Date.parse(v+'T00:00:00Z'))&&
+  new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
 const closeMs=d=>Date.parse(d+'T15:00:00+08:00');
 const digest=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+// Canonical JSON identity of an evidence payload: key order must not change
+// identity, but any content change must. Non-JSON values (functions, BigInt,
+// NaN/Infinity, cycles, undefined array holes) have no stable identity and
+// are rejected instead of being silently dropped/coerced by JSON.stringify
+// (NaN and null would otherwise collide).
+function canonical(v,depth=0,seen=new Set()){
+ if(v===null||typeof v==='string'||typeof v==='boolean')return v;
+ if(typeof v==='number')return Number.isFinite(v)?v:undefined;
+ if(depth>32||typeof v!=='object'||seen.has(v))return undefined;
+ seen.add(v);
+ let out;
+ if(Array.isArray(v)){
+  if(v.length>50000)out=undefined;
+  else{out=[];for(let i=0;i<v.length;i++){
+   if(!Object.hasOwn(v,i)){out=undefined;break;}
+   const c=canonical(v[i],depth+1,seen);
+   if(c===undefined){out=undefined;break;}out.push(c);}}
+ }else{
+  const proto=Object.getPrototypeOf(v);
+  if(proto!==Object.prototype&&proto!==null)out=undefined;
+  else{out={};for(const k of Object.keys(v).sort()){
+   const c=canonical(v[k],depth+1,seen);
+   if(c===undefined){out=undefined;break;}out[k]=c;}}
+ }
+ seen.delete(v);
+ return out;
+}
+const contentFingerprintOf=r=>{
+ const c=canonical(r);
+ return c===undefined?null:digest(c);
+};
 
 // kind: receipt = waiting on an owner receipt; data = waiting on natural
 // accumulation/maturity. owner/release mirror the remaining-96 rows.
@@ -122,13 +150,20 @@ function seriesCheck(r,asOf,fields){
   prev=row.date;
   if(fields.every(f=>finite(row[f])))complete++;
   else if(fields.some(f=>row[f]!==null&&row[f]!==undefined&&!finite(row[f])))m.push('rows.nonfinite');
+  // Counts and amounts are non-negative by definition; a negative advancer
+  // or turnover count is a unit/identity error, not a bearish observation.
+  if(fields.some(f=>f!=='indexReturn'&&f!=='value'&&finite(row[f])&&row[f]<0))
+   m.push('rows.negative-count');
  }
- if(dateOK(r.coverageStart)&&dateOK(r.coverageEnd)&&
-    (r.rows[0].date<r.coverageStart||r.rows.at(-1).date>r.coverageEnd))m.push('rows.outside-coverage');
+ const firstDate=dateOK(r.rows[0]?.date)?r.rows[0].date:null;
+ const lastDate=dateOK(r.rows.at(-1)?.date)?r.rows.at(-1).date:null;
+ if(dateOK(r.coverageStart)&&dateOK(r.coverageEnd)&&firstDate&&lastDate&&
+    (firstDate<r.coverageStart||lastDate>r.coverageEnd))m.push('rows.outside-coverage');
  if(complete===0)m.push('rows.no-complete-session');
  return{missing:[...new Set(m)],detail:{sessions:r.rows.length,completeSessions:complete,
-  incompleteSessions:r.rows.length-complete,firstDate:r.rows[0].date,lastDate:r.rows.at(-1).date,
-  coverageRatio:r.denominator>0?r.observedCount/r.denominator:null}};
+  incompleteSessions:r.rows.length-complete,firstDate,lastDate,
+  coverageRatio:Number.isSafeInteger(r.denominator)&&r.denominator>0&&
+   Number.isSafeInteger(r.observedCount)?r.observedCount/r.denominator:null}};
 }
 function cohortCheck(r,asOf){
  const m=[];
@@ -170,10 +205,13 @@ function intradayCheck(r,asOf){
   const key=row?.date+':'+row?.minute;
   if(!dateOK(row?.date)||!Number.isSafeInteger(row.minute)||row.minute<0||row.minute>=1440||
      seen.has(key)||!timeOK(row.knownAt)||row.knownAt>asOf||!timeOK(row.recordedAt)||
-     row.recordedAt<row.knownAt||row.recordedAt>asOf){bad=true;break;}
+     row.recordedAt>asOf||row.recordedAt<row.knownAt){bad=true;break;}
   seen.add(key);perDay.set(row.date,(perDay.get(row.date)||0)+1);
  }
  if(bad)m.push('rows.clock-or-duplicate');
+ if(dateOK(r.coverageStart)&&dateOK(r.coverageEnd)&&r.rows.some(row=>
+    dateOK(row?.date)&&(row.date<r.coverageStart||row.date>r.coverageEnd)))
+  m.push('rows.outside-coverage');
  const completeDays=[...perDay.values()].filter(n=>n>=r.expectedMinutesPerDay).length;
  return{missing:[...new Set(m)],detail:{days:perDay.size,completeDays,
   incompleteDays:perDay.size-completeDays,bars:r.rows.length}};
@@ -200,6 +238,12 @@ function ablationCheck(r,asOf){
  };
  side(r?.reference,'reference');side(r?.independent,'independent');
  if(m.length)return{missing:m,detail:null};
+ if(new Set(r.reference.symbols).size!==r.reference.symbols.length||
+    new Set(r.independent.symbols).size!==r.independent.symbols.length)
+  m.push('duplicate-symbols');
+ // A sample period that has not closed by asOf cannot be known evidence yet.
+ if(closeMs(r.reference.periodEnd)>asOf||closeMs(r.independent.periodEnd)>asOf)
+  m.push('period-not-yet-known');
  const ref=new Set(r.reference.symbols);
  const symbolOverlap=r.independent.symbols.filter(s=>ref.has(s)).length;
  const periodOverlap=r.independent.periodStart<=r.reference.periodEnd&&
@@ -209,13 +253,28 @@ function ablationCheck(r,asOf){
  return{missing:m,detail:{symbolOverlap,periodOverlap,
   independentSymbols:r.independent.symbols.length}};
 }
+// Every receipt identity a check rests on, including nested originals
+// (recovery dimensions, ablation sides). Reuse detection must see these:
+// a hash hidden in a sub-receipt is still the same original.
+function receiptHashesOf(cat,r){
+ const out=[];
+ const add=v=>{if(hash64(v))out.push(v);};
+ add(r?.receiptHash);
+ if(cat.key==='recovery-dimension-series')
+  for(const d of cat.dimensions)add(r?.[d]?.receiptHash);
+ if(cat.key==='ablation-independent-sample'){
+  add(r?.reference?.receiptHash);add(r?.independent?.receiptHash);}
+ return out;
+}
 function checkOne(cat,evidence,asOf){
  const r=evidence?.[cat.key];
  const base={key:cat.key,conditionIds:[...cat.ids],kind:cat.kind,owner:cat.owner,
   releaseCondition:cat.release,nextAction:cat.next,acceptanceClaimed:false,dispatchAllowed:false};
  if(r===undefined||r===null)
   return{...base,status:cat.kind==='receipt'?'waiting-receipt':'waiting-data',
-   missing:['evidence'],detail:null,receiptHash:null};
+   missing:['evidence'],detail:null,receiptHash:null,receiptHashes:[],
+   contentFingerprint:null};
+ const contentFingerprint=contentFingerprintOf(r);
  let out;
  if(cat.key==='frozen-cohort-maturity')out=cohortCheck(r,asOf);
  else if(cat.key==='intraday-minute-clock')out=intradayCheck(r,asOf);
@@ -223,74 +282,178 @@ function checkOne(cat,evidence,asOf){
  else if(cat.key==='ablation-independent-sample')out=ablationCheck(r,asOf);
  else if(cat.series)out=seriesCheck(r,asOf,cat.series);
  else out={missing:[...envelopeMissing(r,asOf),...fieldMissing(r,cat.fields)],detail:{
-   coverageRatio:r.denominator>0&&Number.isSafeInteger(r.observedCount)?r.observedCount/r.denominator:null,
+   coverageRatio:Number.isSafeInteger(r.denominator)&&r.denominator>0&&Number.isSafeInteger(r.observedCount)?r.observedCount/r.denominator:null,
    coverageStart:dateOK(r.coverageStart)?r.coverageStart:null,
    coverageEnd:dateOK(r.coverageEnd)?r.coverageEnd:null}};
  // Extreme-session candidate flag only under caller-declared thresholds;
  // this layer invents no strategy/risk threshold of its own.
  if(cat.key==='extreme-session-coverage'&&!out.missing.length){
   const t=r.thresholds;
-  if(t&&(finite(t.limitDownAtLeast)||finite(t.limitUpAtLeast))){
+  if(t&&((finite(t.limitDownAtLeast)&&t.limitDownAtLeast<0)||
+         (finite(t.limitUpAtLeast)&&t.limitUpAtLeast<0))){
+   out.missing=[...out.missing,'thresholds.negative-count'];
+   out.detail={...out.detail,candidateExtremeDays:null,thresholdBasis:'invalid-negative-threshold'};
+  }else if(t&&(finite(t.limitDownAtLeast)||finite(t.limitUpAtLeast))){
    const days=r.rows.filter(row=>
     (finite(t.limitDownAtLeast)&&finite(row.limitDown)&&row.limitDown>=t.limitDownAtLeast)||
     (finite(t.limitUpAtLeast)&&finite(row.limitUp)&&row.limitUp>=t.limitUpAtLeast)).map(row=>row.date);
    out.detail={...out.detail,candidateExtremeDays:days,thresholdBasis:'caller-declared'};
   }else out.detail={...out.detail,candidateExtremeDays:null,thresholdBasis:'unknown-no-declared-threshold'};
  }
+ if(contentFingerprint===null&&!out.missing.includes('evidence-not-json'))
+  out.missing=[...out.missing,'evidence-not-json'];
  if(cat.key==='frozen-cohort-maturity'&&!out.missing.length&&!out.detail.allMatured)
-  return{...base,status:'waiting-data',missing:['maturity'],detail:out.detail,receiptHash:null};
+  return{...base,status:'waiting-data',missing:['maturity'],detail:out.detail,
+   receiptHash:null,receiptHashes:receiptHashesOf(cat,r),contentFingerprint};
  const ready=!out.missing.length;
  return{...base,status:ready?'ready-to-consume':'invalid-receipt',
   missing:out.missing,detail:out.detail,
-  receiptHash:hash64(r.receiptHash)?r.receiptHash:null};
+  receiptHash:hash64(r.receiptHash)?r.receiptHash:null,
+  receiptHashes:receiptHashesOf(cat,r),contentFingerprint};
 }
 function assessDtlDataReceiptReadiness({asOf,evidence={}}={}){
  if(!timeOK(asOf))throw Error('dtl readiness clock invalid');
  if(!evidence||typeof evidence!=='object'||Array.isArray(evidence))
   throw Error('dtl readiness evidence invalid');
  const rows=CATALOG.map(c=>checkOne(c,evidence,asOf));
- // Same receipt hash reused across different checks is an identity
- // conflict: EVERY check sharing the hash is invalid, not only later
- // ones -- the first occurrence may be the impostor, so none may stay
- // ready-to-consume on a contested identity.
- const byHash=new Map();
- for(const row of rows)if(row.receiptHash){
-  if(!byHash.has(row.receiptHash))byHash.set(row.receiptHash,[]);
-  byHash.get(row.receiptHash).push(row);
- }
- for(const group of byHash.values())if(group.length>1)
-  for(const row of group){row.status='invalid-receipt';
-   row.missing=[...new Set([...row.missing,'reused-receipt-across-checks'])];}
+ // Same receipt identity reused across checks (or across nested originals
+ // of one check) is an identity conflict for the WHOLE group: rejecting
+ // only the later row would let the first claim consume an original whose
+ // identity is already in dispute, and would make the verdict depend on
+ // catalog order. Every row resting on a reused hash is invalidated.
+ const uses=new Map();
+ for(const row of rows)for(const h of row.receiptHashes)
+  uses.set(h,(uses.get(h)||0)+1);
+ for(const row of rows)
+  if(row.receiptHashes.some(h=>uses.get(h)>1)){
+   row.status='invalid-receipt';
+   if(!row.missing.includes('reused-receipt-across-checks'))
+    row.missing=[...row.missing,'reused-receipt-across-checks'];}
  const counts={};for(const row of rows)counts[row.status]=(counts[row.status]||0)+1;
- const fingerprint=digest(rows.map(r=>[r.key,r.status,r.receiptHash,r.missing,r.detail]));
+ const fingerprint=digest(rows.map(r=>[r.key,r.status,r.receiptHashes,
+  r.contentFingerprint,r.missing]));
+ // A misspelled evidence key must be visible, not silently waiting forever.
+ const knownKeys=new Set(CATALOG.map(c=>c.key));
+ const unknownEvidenceKeys=Object.keys(evidence).filter(k=>!knownKeys.has(k)).sort();
  return{schemaVersion:1,scope:'dtl-data27-receipt14-preparation-only',asOf,
   conditionCount:ALL_IDS.length,checkCount:rows.length,counts,rows,fingerprint,
+  unknownEvidenceKeys,
   acceptanceClaimed:false,completeCoverage:false,actualDispatch:false,
   researchOnly:true,canTrade:false,canNotify:false,canTrain:false,productionCertified:false};
 }
-// Incremental rerun plan: only newly-ready checks rerun original consumers;
-// a check that regresses from ready must withdraw its prior projection.
-function planDtlIncrementalRerun(previous,current){
- const valid=v=>v&&Array.isArray(v.rows)&&typeof v.fingerprint==='string';
- if(!valid(current))throw Error('dtl rerun current invalid');
- if(previous!==null&&previous!==undefined&&!valid(previous))throw Error('dtl rerun previous invalid');
- const before=new Map((previous?.rows||[]).map(r=>[r.key,r]));
- const rerun=[],withdraw=[],stillWaiting=[];
- // A ready check whose receipt/detail changed (new original, more rows,
- // revised coverage) must rerun even though its status did not change;
- // comparing status alone would silently keep the stale projection.
- const signature=r=>JSON.stringify([r.status,r.receiptHash??null,r.missing??[],r.detail??null]);
- for(const row of current.rows){
-  const prev=before.get(row.key),was=prev?.status;
-  if(row.status==='ready-to-consume'&&(was!=='ready-to-consume'||signature(prev)!==signature(row)))rerun.push(row.key);
-  else if(was==='ready-to-consume'&&row.status!=='ready-to-consume')withdraw.push(row.key);
-  else if(row.status!=='ready-to-consume')stillWaiting.push(row.key);
+// Incremental rerun plan: newly-ready checks rerun original consumers, a
+// ready check whose evidence CONTENT changed reruns even though its status
+// did not (a corrected original must not leave a stale projection in
+// place), and a check that regresses from ready withdraws its projection.
+const PLAN_STATUSES=new Set(['waiting-receipt','waiting-data',
+ 'ready-to-consume','invalid-receipt']);
+function planRows(v,label){
+ if(!v||!Array.isArray(v.rows)||typeof v.fingerprint!=='string')
+  throw Error('dtl rerun '+label+' invalid');
+ const known=new Set(CATALOG.map(c=>c.key)),seen=new Set();
+ for(const r of v.rows){
+  if(!r||!known.has(r.key)||seen.has(r.key)||!PLAN_STATUSES.has(r.status)||
+     (r.contentFingerprint!==null&&r.contentFingerprint!==undefined&&
+      !hash64(r.contentFingerprint)))
+   throw Error('dtl rerun '+label+' invalid');
+  seen.add(r.key);
  }
+ return new Map(v.rows.map(r=>[r.key,r]));
+}
+function planDtlIncrementalRerun(previous,current){
+ const now=planRows(current,'current');
+ const before=(previous===null||previous===undefined)
+  ?new Map():planRows(previous,'previous');
+ const rerun=[],withdraw=[],stillWaiting=[],reasons={};
+ for(const cat of CATALOG){
+  const row=now.get(cat.key);
+  if(!row){stillWaiting.push(cat.key);continue;}
+  const was=before.get(cat.key);
+  if(row.status==='ready-to-consume'&&was?.status!=='ready-to-consume'){
+   rerun.push(cat.key);reasons[cat.key]='newly-ready';}
+  else if(row.status==='ready-to-consume'&&
+      // Legacy previous rows carry no content identity: unknown is not
+      // unchanged, so rerun once rather than trust a stale projection.
+      (was.contentFingerprint??null)!==(row.contentFingerprint??null)){
+   rerun.push(cat.key);reasons[cat.key]='content-changed-while-ready';}
+  else if(was?.status==='ready-to-consume'&&row.status!=='ready-to-consume'){
+   withdraw.push(cat.key);reasons[cat.key]='regressed-from-ready';}
+  else if(row.status!=='ready-to-consume')stillWaiting.push(cat.key);
+ }
+ const planFingerprint=digest([previous?.fingerprint??null,
+  current.fingerprint,rerun,withdraw]);
  return{schemaVersion:1,scope:'dtl-incremental-rerun-plan-only',
   unchanged:previous?.fingerprint===current.fingerprint,
   rerunOriginalConsumers:rerun,withdrawPriorProjection:withdraw,stillWaiting,
+  reasons,planFingerprint,
   conditionIdsForRerun:CATALOG.filter(c=>rerun.includes(c.key)).flatMap(c=>c.ids),
   actualDispatch:false,acceptanceClaimed:false,canTrade:false};
 }
+/**
+ * Execute a rerun plan against the ORIGINAL consumers registered by the
+ * caller (the research entry that owns them). This is the dispatch the
+ * preparation layer previously never performed: admission must be explicit
+ * research-only authorization, every planned key is attempted in isolation
+ * (one consumer failure never blocks or hides the others), and each outcome
+ * — completed, failed, or missing consumer — is returned as evidence.
+ * actualDispatch is true only when a consumer was really invoked.
+ * Re-executing an already-executed plan fingerprint is a no-op.
+ */
+const inFlightPlans=new Set();
+async function executeDtlIncrementalRerun({previous=null,current,consumers={},
+    admission=null,alreadyExecutedPlanFingerprint=null}={}){
+ const plan=planDtlIncrementalRerun(previous,current);
+ const base={schemaVersion:1,scope:'dtl-incremental-rerun-execution',
+  planFingerprint:plan.planFingerprint,plan,
+  acceptanceClaimed:false,canTrade:false,canNotify:false,researchOnly:true};
+ if(admission?.authorized!==true||admission?.researchOnly!==true||
+    admission?.canTrade!==false)
+  return{...base,status:'admission-rejected',actualDispatch:false,results:[],
+   reason:'explicit research-only admission required; nothing dispatched'};
+ if(alreadyExecutedPlanFingerprint===plan.planFingerprint||
+    inFlightPlans.has(plan.planFingerprint))
+  return{...base,status:'already-executed',actualDispatch:false,results:[]};
+ if(!consumers||typeof consumers!=='object'||Array.isArray(consumers))
+  return{...base,status:'admission-rejected',actualDispatch:false,results:[],
+   reason:'consumer registry invalid; nothing dispatched'};
+ inFlightPlans.add(plan.planFingerprint);
+ try{
+ const rowsByKey=new Map(current.rows.map(r=>[r.key,r]));
+ const results=[];let dispatched=0;
+ const attempt=async(key,action)=>{
+  const entry=consumers[key];
+  const fn=typeof entry==='function'?(action==='rerun'?entry:null)
+   :(action==='rerun'?entry?.consume:entry?.withdraw);
+  if(typeof fn!=='function'){
+   results.push({key,action,status:'missing-consumer',
+    conditionIds:CATALOG.find(c=>c.key===key)?.ids??[]});
+   return;
+  }
+  dispatched++;
+  try{
+   const out=await fn({key,action,row:rowsByKey.get(key)??null,
+    conditionIds:CATALOG.find(c=>c.key===key)?.ids??[],
+    researchOnly:true,canTrade:false});
+   results.push({key,action,status:'completed',
+    consumerStatus:typeof out?.status==='string'&&idOK(out.status)
+     ?out.status:null});
+  }catch(e){
+   // Failure evidence is retained per key; the raw error may carry private
+   // paths/payloads, so only a bounded class/message crosses this boundary.
+   results.push({key,action,status:'failed',
+    errorClass:typeof e?.constructor?.name==='string'?e.constructor.name:'Error',
+    error:String(e?.message??e).slice(0,200)});
+  }
+ };
+ for(const key of plan.rerunOriginalConsumers)await attempt(key,'rerun');
+ for(const key of plan.withdrawPriorProjection)await attempt(key,'withdraw');
+ const failed=results.filter(r=>r.status!=='completed').length;
+ return{...base,
+  status:!results.length?'nothing-to-dispatch'
+   :failed?'completed-with-failures':'completed',
+  actualDispatch:dispatched>0,results};
+ }finally{inFlightPlans.delete(plan.planFingerprint);}
+}
 module.exports={assessDtlDataReceiptReadiness,planDtlIncrementalRerun,
+ executeDtlIncrementalRerun,
  DTL_READINESS_CATALOG:CATALOG.map(c=>({key:c.key,conditionIds:[...c.ids],kind:c.kind,owner:c.owner}))};

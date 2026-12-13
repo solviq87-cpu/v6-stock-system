@@ -29,6 +29,10 @@ function neweyWest(xs,{lags=null}={}){
   autocovs.push(g);s+=2*(1-l/(L+1))*g;
   if(!finite(g)||!finite(s))return {status:'unknown',reason:'numerical-overflow'};
  }
+ // Uncorrected Newey-West convention (autocovariances divisor n), pinned
+ // by the independent dense-kernel sandwich fixture; iidSE shares the
+ // same divisor so inflation is a pure autocorrelation ratio. Note the
+ // Welch-labelled stratified module applies an n/(n-1) correction instead.
  const hacSE=Math.sqrt(Math.max(s,0)/n),iidSE=Math.sqrt(gamma0/n);
  if(!finite(hacSE)||!finite(iidSE)||iidSE>0&&!finite(hacSE/iidSE))return {status:'unknown',reason:'numerical-overflow'};
  return {status:'ok',n,lags:L,mean:m,hacSE,iidSE,inflation:iidSE>0?hacSE/iidSE:null,autocovs};
@@ -42,7 +46,7 @@ function pairedClusterInterval(rows,{confidence=0.95}={}){
  for(const r of rows)if(!r||!day(r.day)||!finite(r.delta))return {status:'unknown',reason:'invalid-rows'};
  const byDay=new Map();
  for(const r of rows){if(!byDay.has(r.day))byDay.set(r.day,[]);byDay.get(r.day).push(r.delta);}
- const dayMeans=[...byDay.entries()].sort(([a],[b])=>a<b?1:-1).map(([,v])=>mean(v));
+ const dayMeans=[...byDay.entries()].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([,v])=>mean(v));
  const g=dayMeans.length;
  if(g<5)return {status:'unknown',reason:'insufficient-clusters',clusters:g};
  const m=mean(dayMeans),sd=Math.sqrt(dayMeans.reduce((s,v)=>s+(v-m)**2,0)/(g-1)),se=sd/Math.sqrt(g);

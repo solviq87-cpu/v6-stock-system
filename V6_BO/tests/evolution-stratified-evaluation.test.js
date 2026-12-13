@@ -461,3 +461,43 @@ test('correctionConsumption: no recompute stays pending; recompute unverified st
   assert.ok(applied.verificationQueue.length > 0);
   assert.equal(applied.autoPromotion, false);
 });
+
+test('quant independent reference: Welch/t/Holm match scipy, HAC definition, degenerate', () => {
+  // Reference values computed independently with scipy 1.11.4
+  // (stats.ttest_ind equal_var=False, stats.t) on 2026-12-14, embedded as
+  // constants so this test cannot pass by re-deriving its own formula.
+  const I = M.statisticalInternals;
+  const a=[1.2,-0.4,2.1,0.3,1.8,-1.1,0.9,2.4,0.6,-0.2,1.5,0.8];
+  const b=[2.6,1.9,3.1,0.7,2.2,1.4,2.9,1.1,2.0,3.4,1.6,2.8,0.9,2.3];
+  const w=I.differenceWithUncertainty(a,b,0);
+  assert.ok(Math.abs(w.differencePct-1.2392857142857143)<1e-12);
+  assert.ok(Math.abs(w.standardErrorPct-0.37921226523612545)<1e-12);
+  assert.ok(Math.abs(w.degreesOfFreedom-21.047290605290918)<1e-9);
+  assert.ok(Math.abs(w.pValue-0.003665893549460609)<1e-12);
+  assert.ok(Math.abs(w.criticalValue-2.0793293658729257)<1e-9);
+  assert.ok(Math.abs(I.tPValue(2,5)-0.10193947882985828)<1e-12);
+  assert.ok(Math.abs(I.tCritical(0.5)-164.55767352096103)<1e-6);
+  // Holm by definition on a known family; invalid p never enters.
+  const es=[0.001,0.01,0.04,0.2,0.03,-0.5,1.5].map(p=>({pValue:p,apply:(adj,ok)=>{}}));
+  I.holmAdjust(es);
+  assert.deepEqual(es.slice(0,5).map(e=>e.adjustedPValue),[0.005,0.04,0.09,0.2,0.09]);
+  assert.equal(es[5].adjustedPValue,undefined);
+  assert.equal(es[6].adjustedPValue,undefined);
+  // HAC: lag0 reduces exactly to sample variance-of-mean (iid reference);
+  // positive autocorrelation inflates, negative deflates, never negative var.
+  const x=[0.8,1.1,0.9,1.4,1.2,0.6,1.0,1.3,0.7,1.5,1.1,0.9,1.2,1.6,1.0,0.8,1.3,1.1,0.9,1.4];
+  assert.ok(Math.abs(Math.sqrt(I.meanVarianceHAC(x,0))-0.0610866511389225)<1e-12);
+  const ar=Array.from({length:60},(_,i)=>Math.sin(i/6));
+  assert.ok(I.meanVarianceHAC(ar,5)>I.meanVarianceHAC(ar,0));
+  assert.equal(I.meanVarianceHAC([1,NaN,2],1),null);
+  // Degenerate constant series: no p=0 claim.
+  const deg=I.differenceWithUncertainty([1,1,1],[2,2,2],0);
+  assert.equal(deg.pValue,null);assert.equal(deg.conclusive,false);
+  assert.equal(deg.uncertaintyStatus,'degenerate-zero-variance');
+  const degMean=I.meanWithUncertainty([3,3,3,3],0);
+  assert.equal(degMean.pValue,null);assert.equal(degMean.conclusive,false);
+  // HAC lag consumes effective df: horizon-60 lag on 40 windows -> df 1.
+  const capped=I.meanWithUncertainty(Array.from({length:40},(_,i)=>Math.sin(i)),59);
+  assert.equal(capped.degreesOfFreedom,1);
+  assert.ok(Math.abs(capped.criticalValue-12.706204736432095)<1e-9);
+});
