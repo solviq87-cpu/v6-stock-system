@@ -241,5 +241,47 @@ function breadthRecoverySequence(read){
   note:'仅描述已观察广度的先后顺序；缺日断开序列，不推断恢复因果或可交易结论',
   researchOnly:true,canTrade:false,canNotify:false};
 }
+
+/**
+ * Stateful accumulator for the original research entry (researchLiveMarket),
+ * following its existing injected-tracker pattern (expansion/crowding/
+ * activity). Each explicit capture the entry already fetched is projected and
+ * accumulated once; no extra fetch, scheduler or ranking effect. Blocked
+ * captures are noted as gaps, never stored as a day, so a later valid capture
+ * for that date can still land. Beyond MAX_DAYS distinct dates new days are
+ * refused explicitly instead of silently evicting history.
+ */
+function createBreadthDailyTracker(){
+ const records=[];const gaps=[];
+ const summary=(day,expectedDates)=>{
+  const read=readBreadthDaily(accumulateBreadthDays(records),{expectedDates});
+  return {schemaVersion:SCHEMA,mode:'breadth-daily-accumulation-v1',day,
+   observedDays:read.observedDays,unknownDays:read.unknownDays,
+   limitStructureDays:read.limitStructureDays,firstObservedDate:read.firstObservedDate,
+   lastObservedDate:read.lastObservedDate,firstKnownUnknownDays:read.firstKnownUnknownDays,
+   notedGaps:gaps.map(g=>({...g})),recoverySequence:breadthRecoverySequence(read),
+   forwardFilled:false,researchOnly:true,canTrade:false,canNotify:false,
+   promotionEligible:false,
+   note:'研究积累供自主发现/假设/验证/纠错消费；未验证不自动晋级，不改正式策略/权重/阈值'};
+ };
+ return {
+  observe(snapshot,options={}){
+   const day=projectBreadthDay(snapshot,options);
+   if(day.date&&!records.some(r=>r.date===day.date&&r.digest===day.digest)){
+    if(new Set(records.map(r=>r.date)).size>=MAX_DAYS&&!records.some(r=>r.date===day.date))
+     return summary(unknownDay({date:day.date,source:day.source,reason:'accumulation-bound-reached'}),options.expectedDates);
+    records.push(day);
+   }
+   const stored=day.date?accumulateBreadthDays(records).days.find(d=>d.date===day.date):day;
+   return summary(stored||day,options.expectedDates);
+  },
+  noteGap(date,reason){
+   if(isAShareCalendarDate(date)&&typeof reason==='string'&&reason&&gaps.length<MAX_DAYS&&
+      !gaps.some(g=>g.date===date&&g.reason===reason))gaps.push({date,reason});
+  },
+  read(expectedDates){return summary(null,expectedDates);},
+  exportRecords(){return records.map(r=>({...r}));}
+ };
+}
 module.exports={SCHEMA,projectBreadthDay,validateBreadthDayRecord,accumulateBreadthDays,
- readBreadthDaily,breadthRecoverySequence};
+ readBreadthDaily,breadthRecoverySequence,createBreadthDailyTracker};

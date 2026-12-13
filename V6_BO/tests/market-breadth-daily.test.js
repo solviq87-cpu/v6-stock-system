@@ -107,3 +107,25 @@ test('bounds and programmer errors are explicit',()=>{
  assert.equal(noClock.status,'observed');assert.equal(noClock.firstKnownStatus,'unknown');
  assert.equal(noClock.knownAt,null);
 });
+
+test('original research entry consumes the accumulation without extra fetch or ranking change',async()=>{
+ const {researchLiveMarket}=require('../src/core/live-market-research');
+ const {createBreadthDailyTracker}=require('../src/core/market-breadth-daily');
+ const tracker=createBreadthDailyTracker();let calls=0;
+ const run=(date,pcts)=>researchLiveMarket({now:Date.parse(date+'T07:06:00.000Z'),
+  breadthDailyTracker:tracker,breadthExpectedDates:['2026-12-08','2026-12-09','2026-12-10'],
+  fetchSnapshot:async()=>{calls++;return capture(date,pcts);}});
+ const first=await run('2026-12-08',[-1,-2,1]);
+ assert.equal(first.breadthDaily.day.status,'observed');
+ assert.equal(first.breadthDaily.day.limitUp,null);
+ assert.equal(first.rankingModified,false);assert.equal(first.breadthDaily.promotionEligible,false);
+ const second=await run('2026-12-10',[1,2,3]);
+ assert.equal(calls,2);
+ assert.equal(second.breadthDaily.observedDays,2);
+ assert.equal(second.breadthDaily.unknownDays,1);
+ assert.deepEqual(second.breadthDaily.recoverySequence.runs.map(r=>r.length),[1,1]);
+ // Re-observing the identical capture is idempotent, not a second day.
+ const repeat=await run('2026-12-10',[1,2,3]);
+ assert.equal(repeat.breadthDaily.observedDays,2);
+ assert.equal(tracker.exportRecords().length,2);
+});
