@@ -174,6 +174,14 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
     if (!SYSTEMS.every(s => bySystem.has(s))) { skip('missing-system'); continue; }
     const ordered = SYSTEMS.map(s => bySystem.get(s)), r = ordered[0];
     if (ordered.some(x => !['pass', 'fail'].includes(x.verdict))) { skip('unknown-verdict'); continue; }
+    // Identity conflict: a passing verdict cannot simultaneously carry a
+    // structured/legacy exclusion identity. Counting it as selected while
+    // the exclusion says rejected (or silently dropping the exclusion)
+    // would corrupt both denominators, so the whole candidate is excluded
+    // fail-closed and disclosed, never resolved by picking one side.
+    if (ordered.some(x => x.verdict === 'pass' && normalizeExclusion(x).status !== 'missing')) {
+      skip('verdict-exclusion-identity-conflict'); continue;
+    }
     if (ordered.some(x => x.status !== 'paper-estimate' || !finite(x.netReturnPct) || !finite(x.priceReturnPct))) { skip('unverified-execution-or-outcome'); continue; }
     if (ordered.some(x => !validPaperOutcome(x))) { skip('impossible-paper-outcome'); continue; }
     const signature = x => JSON.stringify([x.signalAt, x.entryDate, x.exitDate, x.regime, x.costFingerprint, x.scopeFingerprint, x.priceBasis]);
@@ -208,15 +216,30 @@ function workspaceStatisticalRows(events, { asOf = Date.now(), ...feeOptions } =
     }) };
     valid.push({ ...e, data: { ...d, bars, systems, benchmarkSeries } });
   }
-  const originals = new Map(valid.map(e => [e.hash, e]));
+  // Identity conflicts must not resolve by first/last-wins: two distinct
+  // events claiming one hash, or two distinct system rows claiming one
+  // system id inside an event, make verdict/exclusion identity ambiguous.
+  // Such rows project as unknown (excluded downstream), never guessed.
+  const originals = new Map();
+  for (const e of valid) {
+    const prior = originals.get(e.hash);
+    if (!prior) originals.set(e.hash, e);
+    else if (!isDeepStrictEqual(prior.data, e.data) || prior.recordedAt !== e.recordedAt)
+      originals.set(e.hash, null);
+  }
   // Use the existing scorecard's next-open, status, corporate-action and price-limit gates.
   // This projection asks what the candidate exposure would return; it does not alter the signal.
   const projected = valid.map(e => ({ ...e, data: { ...e.data, systems: e.data.systems.map(s => ({ ...s, verdict: 'pass' })) } }));
   const card = scorecards(projected, { asOf, ...fee });
   const scopeFingerprint = hash(['workspace-first-receipt', ...[...new Set(valid.map(e => e.data.symbol))].sort()]);
   const result = card.observations.map(o => {
-    const event = originals.get(o.runId), d = event?.data, system = d?.systems.find(s => s.id === o.system);
-    return { ...o, verdict: system?.verdict ?? 'unknown', version: system?.version, provider: d?.provider, priceBasis: d?.priceBasis,
+    const event = originals.get(o.runId), d = event?.data;
+    const matches = d?.systems.filter(s => s.id === o.system) || [];
+    const identityConflict = !event || matches.length === 0 ||
+      matches.some(s => !isDeepStrictEqual(s, matches[0]));
+    const system = identityConflict ? undefined : matches[0];
+    return { ...o, verdict: system?.verdict ?? 'unknown', identityConflict,
+      version: system?.version, provider: d?.provider, priceBasis: d?.priceBasis,
       // Structured exclusion identity only, if the frozen system row ever
       // carries it; current producers emit none, so this stays missing and
       // the counterfactual strata report unknown rather than guessing text.

@@ -72,11 +72,55 @@ test('conflict, legacy field and pass-with-kind are disclosed, not silently stra
   assert.deepEqual(S.normalizeExclusion({ excludedBy: 'risk-gate' }), { kind: null, status: 'legacy-field' });
   assert.deepEqual(S.normalizeExclusion({ reason: '当前已封板' }), { kind: null, status: 'missing' });
   assert.deepEqual(S.normalizeExclusion({ exclusionKind: 42 }), { kind: null, status: 'unknown-kind' });
+  // Pass verdict + structured exclusion is an identity conflict: the whole
+  // candidate is excluded fail-closed and disclosed, never counted as
+  // selected with the exclusion silently dropped (or vice versa).
   const input = rows();
   input.find(r => r.system === SYSTEMS[0] && r.verdict === 'pass').exclusionKind = 'sealed-limit';
+  const cohort = S.commonCohorts(input, { asOf: at(80) });
+  assert.equal(cohort.exclusions['verdict-exclusion-identity-conflict'], 1);
   const x = review(input).opportunityReview.exclusionStrata;
-  assert.equal(x.passWithExclusionKind, 1);
+  assert.equal(x.denominator, 39);
+  assert.equal(x.passWithExclusionKind, 0);
   assert.equal(x.strata.reduce((a, s) => a + s.samples, 0), x.rejectedCount);
+  // Legacy exclusion identity on a pass row conflicts the same way.
+  const legacy = rows();
+  legacy.find(r => r.system === SYSTEMS[0] && r.verdict === 'pass').excludedBy = 'risk-gate';
+  assert.equal(S.commonCohorts(legacy, { asOf: at(80) })
+    .exclusions['verdict-exclusion-identity-conflict'], 1);
+});
+
+test('workspace projection: duplicate event/system identity is unknown, not first-wins', () => {
+  const D = require('../src/core/research-workspace-decision');
+  const { fixture, native, event, at: t } = require('./helpers/research-workspace-fixtures');
+  const build = () => {
+    const signal = D.buildWorkspaceDecision(fixture(), native());
+    const later = D.buildWorkspaceDecision(fixture({ index: 140 }), native(140));
+    for (const d of [signal, later]) {
+      d.name = '原生合同观察'; d.nativeInputs.gpt.source = 'provider:observed-factors';
+      d.nativeInputs.python.provenance = 'python-runtime:provider-native-bridge';
+      for (const s of d.systems) s.verdict = s.id === 'python' ? 'fail' : 'pass';
+    }
+    return [event(signal), event(later, 2)];
+  };
+  // Duplicate system id with a conflicting verdict/exclusion inside one
+  // frozen event: identity is ambiguous, projection must be unknown.
+  const dupSystem = build();
+  const python = dupSystem[0].data.systems.find(s => s.id === 'python');
+  python.exclusionKind = 'sealed-limit';
+  dupSystem[0].data.systems.push({ ...python, verdict: 'pass', exclusionKind: undefined });
+  const out = S.workspaceStatisticalRows(dupSystem, { asOf: t(140) });
+  const conflicted = out.filter(r => r.system === 'python' && r.identityConflict);
+  assert.ok(conflicted.length >= 1);
+  assert.ok(conflicted.every(r => r.verdict === 'unknown' && r.exclusionKind === undefined));
+  assert.equal(S.strategyCompetition(out, { asOf: t(140) }).commonSamples, 0);
+  // Two distinct events claiming one hash: neither side wins.
+  const dupHash = build();
+  const impostor = structuredClone(dupHash[0]);
+  impostor.data.systems.find(s => s.id === 'python').verdict = 'pass';
+  const out2 = S.workspaceStatisticalRows([...dupHash, impostor], { asOf: t(140) });
+  assert.ok(out2.some(r => r.identityConflict && r.verdict === 'unknown'));
+  assert.equal(S.strategyCompetition(out2, { asOf: t(140) }).commonSamples, 0);
 });
 
 test('empty cohort and repeat execution are stable', () => {
