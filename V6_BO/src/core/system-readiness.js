@@ -4,6 +4,7 @@
 const {quoteObservationView,quoteSourceAllowsUse}=require('./quote-observation-view');
 const {projectRuntimeIssues,projectScheduledTrace}=require('./runtime-trace');
 const {buildEvidenceGapLedger}=require('./evidence-gap-ledger');
+const {assessDtlDataReceiptReadiness}=require('./dtl-data-receipt-readiness');
 const PROTOCOL='fayo-system-readiness-v1';
 // Static requirements are separate from live component receipts. Build once from
 // the existing read-only registry; a missing deployment file remains unknown.
@@ -202,7 +203,7 @@ function projectSourceCadenceHealth(input,now){
 }
 
 function buildSystemReadiness({now=Date.now(),version=null,replica=false,session=null,quoteRows,taskRows,marketPersistence=null,
- risk=null,plans=null,background=null,feedback=null,model=null,worker=null,notificationConfigured=null,trace=null,schedules=null,sourceHealth=null}={}){
+ risk=null,plans=null,background=null,feedback=null,model=null,worker=null,notificationConfigured=null,trace=null,schedules=null,sourceHealth=null,dtlEvidence=null}={}){
  if(!Number.isSafeInteger(now)||now<=0||now>8e15)throw Error('运行就绪度查询时钟无效');
  const components=[quotes(quoteRows,session,now)];
  const sourceCadenceHealth=projectSourceCadenceHealth(sourceHealth,now);
@@ -335,7 +336,12 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
   sourceCadenceHealth,
   requirementMapping:requirementMapping?JSON.parse(JSON.stringify(requirementMapping)):null,
   localWorkflowReceipts:localWorkflowReceipts&&localWorkflowReceipts.observedAt<=now?JSON.parse(JSON.stringify(localWorkflowReceipts)):null,
-  evidenceGapLedger:buildEvidenceGapLedger({components,dependencies,asOf:now,replica:Boolean(replica)}),readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
+  evidenceGapLedger:buildEvidenceGapLedger({components,dependencies,asOf:now,replica:Boolean(replica)}),
+  // DTL data-cycle/receipt preparation projection: absent evidence stays
+  // null here (no behaviour change); supplied owner receipts are validated
+  // fail-closed and never counted as condition acceptance.
+  dtlDataReceiptReadiness:dtlEvidence===null?null:assessDtlDataReceiptReadiness({asOf:now,evidence:dtlEvidence}),
+  readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
 }
 // A fixed declared lane is not necessarily an available admission slot.
 // Preserve the current shared limit, even when the last resource sample is
