@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {encodeScanStages,summarizeScanStages,validateScanStageArchive,lookupScanStage,MAX_SCAN_STAGE_CODES}=require('../src/core/candidate-scan-coverage');
-const {captureProducerPublication,freezeProducerPublication}=require('../src/core/pick-producer-freeze');
+const {captureProducerPublication,freezeProducerPublication,frozenScanStageArchives}=require('../src/core/pick-producer-freeze');
 const {dailyReview,freezeBoard}=require('../src/core/daily-pick-review');
 const day='2026-11-20',at=Date.parse(day+'T10:10:00+08:00'),authorize=()=>true;
 function setup(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-scan-stage-'));
@@ -132,4 +132,23 @@ test('a tampered frozen archive is disclosed as conflict and never trusted',t=>{
  assert.equal(review.producerReview.rows[0].scanStage,'unknown');
  assert.equal(review.rows.find(r=>r.role==='blocked').scanStage,'unknown');
  assert.equal(review.rows.find(r=>r.role==='blocked').scanStageStatus,'scan-stage-archive-missing');
+});
+
+test('same stagesHash differing only in finishedAt is not a conflict; other drift still is',()=>{
+ const freezeEvent=(hash,scanStages,capturedAt)=>({hash,data:{type:'daily-pick-producer-freeze',
+  producer:'candidate-pool',capturedAt,sourceContext:{scanStages}}});
+ const first=archive(at),repeat=archive(at+60000);
+ assert.equal(repeat.stagesHash,first.stagesHash);assert.notEqual(repeat.finishedAt,first.finishedAt);
+ // A->B->A style history: the identical archive frozen again later.
+ const index=frozenScanStageArchives([freezeEvent('a'.repeat(64),first,at),
+  freezeEvent('b'.repeat(64),repeat,at+60000)],day);
+ assert.equal(index.byHash.get(first.stagesHash).status,'valid');
+ assert.equal(index.evidence.status,'recorded');
+ assert.equal(index.evidence.validFreezeCount,2);
+ // Non-receipt drift under the same hash remains a conflict, fail closed.
+ const drifted={...archive(at+120000),scope:'tampered-scope'};
+ const conflict=frozenScanStageArchives([freezeEvent('a'.repeat(64),first,at),
+  freezeEvent('c'.repeat(64),drifted,at+120000)],day);
+ assert.equal(conflict.byHash.get(first.stagesHash).status,'conflict');
+ assert.equal(conflict.byHash.get(first.stagesHash).reason,'same-stages-hash-different-archive');
 });

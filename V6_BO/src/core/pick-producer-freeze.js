@@ -152,6 +152,7 @@ function freezeProducerPublication(root,input,{now=Date.now(),authorize,calendar
 function frozenScanStageArchives(events,day){
  const {validateScanStageArchive}=require('./candidate-scan-coverage');
  const byHash=new Map(),freezes=[];
+ const archiveIdentity=a=>a?JSON.stringify(store.canonical({...a,finishedAt:undefined})):null;
  for(const event of Array.isArray(events)?events:[]){
   if(event?.data?.type!==TYPE||event.data.producer!=='candidate-pool')continue;
   const archive=event.data.sourceContext?.scanStages??null;
@@ -163,7 +164,11 @@ function frozenScanStageArchives(events,day){
   freezes.push(entry);
   if(checked.status==='valid'&&entry.stagesHash){
    const prior=byHash.get(entry.stagesHash);
-   if(prior&&JSON.stringify(prior.archive)!==JSON.stringify(archive))
+   // finishedAt is receipt metadata outside stagesHash (a repeat scan of
+   // the same snapshot moves only it); strip it before comparing, or two
+   // freezes of the identical archive read as a false conflict. Every
+   // other field must still match exactly.
+   if(prior&&archiveIdentity(prior.archive)!==archiveIdentity(archive))
     byHash.set(entry.stagesHash,{status:'conflict',reason:'same-stages-hash-different-archive',freezeHash:event.hash,archive:null});
    else if(!prior)byHash.set(entry.stagesHash,{status:'valid',freezeHash:event.hash,capturedAt:entry.capturedAt,archive});
   }
