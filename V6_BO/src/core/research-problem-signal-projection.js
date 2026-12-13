@@ -51,6 +51,11 @@ const WARNING_CODES = ['duplicate-review-row', 'quote-coverage-declined-intraday
   'consecutive-zero-selection-days', 'consecutive-down-selection-days'];
 const FAILURE_KINDS = ['down', 'missing', 'conflict', 'suspended', 'invalid', 'unknown'];
 const MAX_INPUT = 500, MAX_REFS = 50;
+// 试验预算上限镜像原研究问题入口 experimentBudget=20，与 #1069
+// review-case-contract MAX_TRIAL_BUDGET 同口径；超限草案拒绝。
+const MAX_TRIAL_BUDGET = 20;
+const MISSED_REASONS = ['normal-exclusion', 'missing-data', 'missed-scan',
+  'late-signal', 'out-of-scope', 'design-defect', 'unknown'];
 const FLAGS = { readOnly: true, canTrade: false, canNotify: false,
   changesWeights: false, autoPromotion: false, promotionEligible: false,
   productionApproved: false, statisticalAdvantageVerified: false };
@@ -88,8 +93,50 @@ function draftSignal({ signalKind, objectiveProposed, direction, identity, hypot
   };
 }
 
-/** 四类案例资格复验：与 #1069 buildHypothesisDraft 同口径，不放宽。 */
-function caseRejection(row) {
+/** 四类案例资格复验：与 #1069 buildHypothesisDraft 同口径，不放宽。
+ * 不信任自报 type/learningEligible：依据证据（role/changePct/
+ * horizonDays/阈值/排除身份/扫描范围）重分类派生类型，与自报
+ * 不一致或证据缺失 fail-closed。阈值取案例携带值，或 classify
+ * 产物外层 thresholds（wrapperThresholds）；两者冲突即拒绝。
+ * 证据整体伪造且自洽者仍须冻结档案回读+C/QS 裁定，本层不宣称
+ * 来源认证。 */
+function reclassificationRejection(row, wrapperThresholds) {
+  const embedded = row?.thresholds;
+  if (wrapperThresholds != null && embedded != null
+    && (wrapperThresholds.successPct !== embedded.successPct
+      || wrapperThresholds.missedPct !== embedded.missedPct))
+    return 'case-thresholds-conflict';
+  const { successPct, missedPct } = embedded ?? wrapperThresholds ?? {};
+  if (!finite(successPct) || !finite(missedPct)
+    || !['selected', 'blocked', 'near', 'contrast'].includes(row?.role)
+    || !finite(row?.changePct)
+    || (row?.horizonDays != null
+      && (!Number.isSafeInteger(row.horizonDays) || row.horizonDays < 1)))
+    return 'case-evidence-incomplete-for-reclassification';
+  const status = row.exclusionKindStatus ?? null;
+  const explicit = status === 'legacy-field'
+    || (status === 'known' && EXCLUSION_KINDS.includes(row.exclusionKind));
+  let derived;
+  if (row.role === 'selected') {
+    if (explicit || row.exclusionKind != null) return 'case-reclassification-mismatch';
+    derived = row.changePct >= successPct ? 'success' : 'failure';
+  } else if (row.role === 'blocked') {
+    if (!explicit) return 'case-evidence-incomplete-for-reclassification';
+    derived = row.changePct >= missedPct ? 'missed' : 'correct-rejection';
+  } else {
+    if (explicit || row.exclusionKind != null) return 'case-reclassification-mismatch';
+    if (row.changePct >= missedPct && row.inScanScope === true) derived = 'missed';
+    else if (row.changePct >= missedPct) return 'case-reclassification-mismatch';
+    else derived = 'ordinary-non-hit';
+  }
+  if (derived === 'missed' && !MISSED_REASONS.includes(row.missedReason))
+    return 'case-evidence-incomplete-for-reclassification';
+  if (derived !== 'missed' && row.missedReason != null)
+    return 'case-reclassification-mismatch';
+  return derived === row.type ? null : 'case-reclassification-mismatch';
+}
+
+function caseRejection(row, wrapperThresholds) {
   if (!row || typeof row !== 'object' || !CASE_TYPES.includes(row.type))
     return 'case-type-unknown-or-invalid';
   if (row.type === 'unknown') return 'case-type-unknown-not-learning-eligible';
@@ -102,13 +149,39 @@ function caseRejection(row) {
     return 'exclusion-kind-unknown-or-conflict';
   if (typeof row.code !== 'string' || !row.code || !hash64(row.freezeHash))
     return 'case-identity-or-original-hash-missing-or-invalid';
-  return null;
+  return reclassificationRejection(row, wrapperThresholds);
+}
+
+/** 草案复验：须携带 #1069 classificationEvidence 并独立重分类；
+ * 无证据的自报草案（仅 caseType+learningEligible）拒绝。证据与
+ * 草案顶层字段（horizonDays/changePct/derivedType）冲突亦拒绝。 */
+function draftEvidenceRejection(d) {
+  const ev = d?.classificationEvidence;
+  if (!ev || typeof ev !== 'object')
+    return 'case-evidence-incomplete-for-reclassification';
+  if (ev.derivedType != null && ev.derivedType !== d.caseType)
+    return 'case-reclassification-mismatch';
+  if (ev.horizonDays != null && d.horizonDays != null && ev.horizonDays !== d.horizonDays)
+    return 'case-reclassification-mismatch';
+  if (finite(d.changePct) && finite(ev.changePct) && d.changePct !== ev.changePct)
+    return 'case-reclassification-mismatch';
+  return reclassificationRejection({
+    type: d.caseType, role: ev.role, changePct: ev.changePct,
+    horizonDays: ev.horizonDays ?? d.horizonDays ?? null,
+    thresholds: ev.thresholds,
+    exclusionKind: ev.exclusionKind ?? d.exclusionKind ?? null,
+    exclusionKindStatus: ev.exclusionKindStatus ?? d.exclusionKindStatus ?? null,
+    inScanScope: ev.inScanScope, missedReason: ev.missedReason ?? d.missedReason ?? null,
+  }, null);
 }
 
 function projectDetectionSignals(input = {}) {
   const asOf = Number.isSafeInteger(input?.asOf) ? input.asOf : null;
   const casesIn = Array.isArray(input?.cases) ? input.cases
     : Array.isArray(input?.cases?.cases) ? input.cases.cases : [];
+  const wrapperThresholds = !Array.isArray(input?.cases)
+    && input?.cases?.thresholds && typeof input.cases.thresholds === 'object'
+    ? input.cases.thresholds : null;
   const draftsIn = Array.isArray(input?.hypothesisDrafts) ? input.hypothesisDrafts : [];
   const stratified = input?.stratified && typeof input.stratified === 'object' ? input.stratified : null;
   const history = input?.diagnosticsHistory && typeof input.diagnosticsHistory === 'object'
@@ -149,7 +222,7 @@ function projectDetectionSignals(input = {}) {
       code: typeof row?.code === 'string' ? row.code : null,
       role: typeof row?.role === 'string' ? row.role : null,
       horizonDays: finite(row?.horizonDays) ? row.horizonDays : null };
-    const reason = caseRejection(row);
+    const reason = caseRejection(row, wrapperThresholds);
     if (reason) { reject('review-case', identity, reason,
       { caseType: typeof row?.type === 'string' ? row.type : null,
         caseReason: text(row?.reason, 200) }); continue; }
@@ -188,7 +261,9 @@ function projectDetectionSignals(input = {}) {
       : !text(d.hypothesis) || !text(d.target) || !text(d.refutation)
         ? 'hypothesis-target-refutation-required'
       : !Number.isSafeInteger(d.budget?.maxTrials) || d.budget.maxTrials < 1
-        ? 'trial-budget-required' : null;
+        ? 'trial-budget-required'
+      : d.budget.maxTrials > MAX_TRIAL_BUDGET ? 'trial-budget-exceeds-cap'
+      : draftEvidenceRejection(d);
     if (reason) { reject('hypothesis-draft', identity, reason,
       { caseType: typeof d?.caseType === 'string' ? d.caseType : null }); continue; }
     const confirm = ['success', 'correct-rejection'].includes(d.caseType);
@@ -231,7 +306,17 @@ function projectDetectionSignals(input = {}) {
         : conclusion && hash64(conclusion.inputFingerprint)
           && conclusion.inputFingerprint !== group.inputFingerprint
           ? 'conclusion-input-fingerprint-conflict'
-        : !finite(tw.differencePct) || !Array.isArray(tw.ci95Pct) ? 'degradation-evidence-incomplete'
+        : !finite(tw.differencePct) || !Array.isArray(tw.ci95Pct)
+          ? 'degradation-evidence-incomplete'
+        // 退化须与 #1077 生产者定义一致并独立复算：difference<0、
+        // CI 为 [lo,hi] 有限数、lo<=difference<=hi、hi<0（区间不含
+        // 零）、conclusive===true；自报 degraded 但 CI 含零/方向
+        // 相反/区间畸形一律拒绝，不信任自报 status。
+        : !(tw.differencePct < 0 && tw.conclusive === true
+            && tw.ci95Pct.length === 2 && finite(tw.ci95Pct[0]) && finite(tw.ci95Pct[1])
+            && tw.ci95Pct[0] <= tw.differencePct && tw.differencePct <= tw.ci95Pct[1]
+            && tw.ci95Pct[1] < 0)
+          ? 'degradation-ci-contains-zero-or-invalid'
         : null;
       if (reason) { reject('strategy-degradation', identity, reason); continue; }
       const signal = draftSignal({
@@ -350,4 +435,4 @@ function projectDetectionSignals(input = {}) {
 }
 
 module.exports = { projectDetectionSignals, CASE_TYPES, LEARNING_ELIGIBLE_TYPES,
-  EXCLUSION_KINDS, WARNING_CODES, FAILURE_KINDS };
+  EXCLUSION_KINDS, WARNING_CODES, FAILURE_KINDS, MAX_TRIAL_BUDGET };

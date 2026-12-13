@@ -9,10 +9,12 @@ const H = c => c.repeat(64);
 const caseRow = (type, extra = {}) => ({
   code: '600000', freezeHash: H('a'), role: type === 'correct-rejection' || type === 'missed' ? 'blocked' : 'selected',
   type, learningEligible: ['success', 'failure', 'missed', 'correct-rejection'].includes(type),
-  changePct: type === 'failure' ? -3 : 6, target: '2026-12-11', horizonDays: 5,
+  changePct: type === 'failure' || type === 'correct-rejection' ? -3 : 6,
+  target: '2026-12-11', horizonDays: 5,
+  thresholds: { successPct: 0, missedPct: 5 }, inScanScope: false,
   missedReason: type === 'missed' ? 'normal-exclusion' : null,
-  exclusionKind: type === 'correct-rejection' ? 'quote-gate' : null,
-  exclusionKindStatus: type === 'correct-rejection' ? 'known' : 'missing',
+  exclusionKind: type === 'correct-rejection' || type === 'missed' ? 'quote-gate' : null,
+  exclusionKindStatus: type === 'correct-rejection' || type === 'missed' ? 'known' : 'missing',
   reason: null, ...extra,
 });
 
@@ -80,7 +82,10 @@ test('假设草案复验保留原文本/预算；与同案例合并草案优先�
   const draft = { status: 'pending-owner-ruling', caseType: 'failure', learningEligible: true,
     code: '600000', originalHash: H('a'), horizonDays: 5, draftFingerprint: H('b'),
     hypothesis: '特征X与失败相关', target: '不重叠cohort复现', refutation: '未复现',
-    budget: { maxTrials: 7 },
+    budget: { maxTrials: 7 }, changePct: -3,
+    classificationEvidence: { derivedType: 'failure', role: 'selected', changePct: -3,
+      horizonDays: 5, thresholds: { successPct: 0, missedPct: 5 },
+      exclusionKind: null, exclusionKindStatus: 'missing', inScanScope: false, missedReason: null },
     discoveryCaseRefs: [{ freezeHash: H('a'), code: '600000', role: 'selected', horizonDays: 5 }] };
   const out = projectDetectionSignals({ cases: [caseRow('failure')], hypothesisDrafts: [draft] });
   assert.equal(out.counts.accepted, 1);
@@ -100,7 +105,7 @@ test('假设草案复验保留原文本/预算；与同案例合并草案优先�
 const stratified = (status, extra = {}) => ({
   groups: [{ id: 'g1', horizon: 5, commonSamples: 80, inputFingerprint: H('e'),
     systems: [{ system: 'selected', conclusionId: H('f'),
-      timeWindow: { status, splitDate: '2026-11-01', differencePct: -2.5,
+      timeWindow: { status, splitDate: '2026-11-01', differencePct: -2.5, conclusive: true,
         ci95Pct: [-4, -1], reason: status === 'inconclusive' ? '区间含零' : null } }] }],
   conclusions: [{ id: H('f'), status: 'active', verificationStatus: 'unverified',
     inputFingerprint: H('e'), promotionEligible: false, ...extra }],
@@ -164,4 +169,57 @@ test('空输入/cohort=0 不造信号；采纳清单逐项待裁定；原入口�
     action: 'register-research-problem', requestId: 'projection_probe_1',
     expectedRevision: 0, evidence: [], hypothesis: 'x', validUntil: Date.now() + 1000,
   }, { beforeCommit: () => true }), { code: 'PROBLEM_INPUT' });
+});
+
+test('重分类复验：伪造资格/证据不一致/超预算草案/退化CI含零全拒绝', () => {
+  // 伪造资格：仅自报 type+learningEligible、无证据
+  let out = projectDetectionSignals({ cases: [
+    { type: 'success', learningEligible: true, code: '600000', freezeHash: H('a'), reason: null }] });
+  assert.equal(out.counts.accepted, 0);
+  assert.equal(out.rejected[0].reason, 'case-evidence-incomplete-for-reclassification');
+  // 自报与证据派生不一致
+  out = projectDetectionSignals({ cases: [
+    caseRow('failure', { freezeHash: H('1'), changePct: 6 }),
+    caseRow('correct-rejection', { freezeHash: H('2'), exclusionKind: null, exclusionKindStatus: 'missing' }),
+    caseRow('missed', { freezeHash: H('3'), role: 'near', exclusionKind: null, exclusionKindStatus: 'missing' }),
+  ] });
+  assert.equal(out.counts.accepted, 0);
+  assert.deepEqual(out.rejected.map(r => r.reason),
+    ['case-reclassification-mismatch', 'case-evidence-incomplete-for-reclassification',
+     'case-reclassification-mismatch']);
+  // classify 外层 thresholds 可供无内嵌阈值的案例复验；冲突拒绝
+  const bare = caseRow('failure'); delete bare.thresholds;
+  assert.equal(projectDetectionSignals({ cases: { cases: [bare], thresholds: { successPct: 0, missedPct: 5 } } })
+    .counts.accepted, 1);
+  assert.equal(projectDetectionSignals({ cases: { cases: [caseRow('failure')], thresholds: { successPct: -9, missedPct: 5 } } })
+    .rejected[0].reason, 'case-thresholds-conflict');
+  // 草案：无 classificationEvidence / 超预算（>20）拒绝；20 可
+  const draft = { status: 'pending-owner-ruling', caseType: 'failure', learningEligible: true,
+    code: '600000', originalHash: H('a'), horizonDays: 5, hypothesis: 'h', target: 't',
+    refutation: 'r', budget: { maxTrials: 7 } };
+  out = projectDetectionSignals({ hypothesisDrafts: [draft] });
+  assert.equal(out.rejected[0].reason, 'case-evidence-incomplete-for-reclassification');
+  const ev = { derivedType: 'failure', role: 'selected', changePct: -3, horizonDays: 5,
+    thresholds: { successPct: 0, missedPct: 5 }, exclusionKind: null,
+    exclusionKindStatus: 'missing', inScanScope: false, missedReason: null };
+  assert.equal(projectDetectionSignals({ hypothesisDrafts: [
+    { ...draft, classificationEvidence: ev, budget: { maxTrials: 21 } }] })
+    .rejected[0].reason, 'trial-budget-exceeds-cap');
+  assert.equal(projectDetectionSignals({ hypothesisDrafts: [
+    { ...draft, classificationEvidence: ev, budget: { maxTrials: 1000000000 } }] })
+    .rejected[0].reason, 'trial-budget-exceeds-cap');
+  assert.equal(projectDetectionSignals({ hypothesisDrafts: [
+    { ...draft, classificationEvidence: ev, budget: { maxTrials: 20 } }] }).counts.accepted, 1);
+  // 退化 CI：含零 / 方向相反 / diff 在区间外 / conclusive 非 true / 畸形
+  const deg = tw => { const x = stratified('degraded');
+    Object.assign(x.groups[0].systems[0].timeWindow, tw); return projectDetectionSignals({ stratified: x }); };
+  for (const tw of [{ ci95Pct: [-4, 0.5] }, { ci95Pct: [-4, 0] },
+      { differencePct: 2.5, ci95Pct: [1, 4] }, { ci95Pct: [-1, -0.5] },
+      { conclusive: false }, { ci95Pct: [-4] }, { ci95Pct: ['-4', -1] },
+      { ci95Pct: [-1, -4] }]) {
+    const r = deg(tw);
+    assert.equal(r.counts.accepted, 0, JSON.stringify(tw));
+    assert.equal(r.rejected[0].reason, 'degradation-ci-contains-zero-or-invalid', JSON.stringify(tw));
+  }
+  assert.equal(deg({}).counts.accepted, 1); // 合法退化仍可进投影
 });
