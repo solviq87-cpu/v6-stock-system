@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "classification": "batch33-B-inheritance-read-only-draft-not-acceptance",
+  "sourceHead": "a72cf70d8bc1a2d16e3a74b15e70b80aa5cabce1",
+  "sourceTree": "ff54e625fed2a116bbd0e981b3fad36db0d645a5",
+  "testedSourceHead": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+  "purpose": "只供root将三原自身有限方法候选统一交独审；不改变原452分母/字句/accepted/proof或原audit",
+  "operations": {
+    "newBusinessRuns": 0,
+    "newTests": 0,
+    "newStatistics": 0,
+    "newNetworkRequests": 0,
+    "sourceOrFullLogsCopied": 0,
+    "gitEdits": 0,
+    "canonicalEdits": 0
+  },
+  "ci": {
+    "run": 49009557579,
+    "job": 150745469436,
+    "totalPassed": 15819,
+    "totalFailed": 0,
+    "inheritedExecutionOnly": true,
+    "notCurrentA72Ci": true,
+    "existingFullLogRole": {
+      "relativeLocator": "resume-20261212/numbered-acceptance/main-ci-7517-success-decoded.log",
+      "bytes": 6763758,
+      "sha256": "9a2ca4fa127a054449cf20d8e88db269a902b255f7edd3d85ceb41c2a8c13a38",
+      "copied": false
+    },
+    "existingGzipRole": {
+      "relativeLocator": "resume-20261212/numbered-acceptance/main-ci-7517-success-decoded.log.gz",
+      "bytes": 1274974,
+      "sha256": "4c1689b5df938da28d95fbbfd703b182507bd1f99f780a8670bdb24e3ed45bd0",
+      "decompressEqualsOriginalRaw": true,
+      "copied": false
+    },
+    "identityMetadata": {
+      "relativeLocator": "resume-20261212/merge1059-exact-receipt.json",
+      "bytes": 1696,
+      "sha256": "23c17432c7a15130563db68c6c685311d3f1f6fffa57e425da4f82efcb24ceb1",
+      "copied": false
+    },
+    "exactPassedLines": [
+      {
+        "rawLineNumber": 10815,
+        "line": "2026-12-12T18:26:01.4149195Z ok 1696 - L29 full original evaluations retain non-top and rejected strategies, contrary conditions, exact identities and original gates"
+      },
+      {
+        "rawLineNumber": 16224,
+        "line": "2026-12-12T18:26:25.9165105Z ok 2596 - event receipt cutoff, source revisions and later data cannot rewrite an earlier as-of report"
+      },
+      {
+        "rawLineNumber": 16242,
+        "line": "2026-12-12T18:26:25.9172825Z ok 2599 - event study derives fixed 1/5/20/60 windows from original raw archives and preserves source receipts"
+      },
+      {
+        "rawLineNumber": 16356,
+        "line": "2026-12-12T18:26:25.9209163Z ok 2618 - news adapter preserves each actual receipt and cannot stamp an unknown revision with the original time"
+      }
+    ]
+  },
+  "sourceBindings": [
+    {
+      "path": "V6_BO/tests/candidate-rationale.test.js",
+      "bytes": 9939,
+      "sha256": "96956bcc98f49b109c41f785762a65e10f1166cf8cf053f8e0398fa95c44c10b",
+      "gitBlobAt7517": "2bdddd7024795586d2b78d60b946c57e94c7aeb9",
+      "gitBlobAtA72": "2bdddd7024795586d2b78d60b946c57e94c7aeb9",
+      "sameWholeFileBytes7517ToA72": true,
+      "workingBytesMatchFrozenA72": true,
+      "copiedIntoDraft": false
+    },
+    {
+      "path": "V6_BO/src/strategy/candidate-rationale.js",
+      "bytes": 20588,
+      "sha256": "a5c452763ee7480b2e7c8aeb02603de612fd8f951f8a32b131c62d19590a016a",
+      "gitBlobAt7517": "dd9615a5c8829a59574e65cf8e88abc45d10e0ae",
+      "gitBlobAtA72": "dd9615a5c8829a59574e65cf8e88abc45d10e0ae",
+      "sameWholeFileBytes7517ToA72": true,
+      "workingBytesMatchFrozenA72": true,
+      "copiedIntoDraft": false
+    },
+    {
+      "path": "V6_BO/src/core/multi-strategy-engine.js",
+      "bytes": 3661,
+      "sha256": "54d5a85c69c3da72d533552918dc582f3ac828f84b278b42271bdf725407a1fa",
+      "gitBlobAt7517": "7d4af87bc87fc2e827cd3af158225ccfdc613943",
+      "gitBlobAtA72": "7d4af87bc87fc2e827cd3af158225ccfdc613943",
+      "sameWholeFileBytes7517ToA72": true,
+      "workingBytesMatchFrozenA72": true,
+      "copiedIntoDraft": false
+    },
+    {
+      "path": "V6_BO/src/core/strategy-engine.js",
+      "bytes": 4554,
+      "sha256": "ea4fd27d8ac5044088da462a782060328eca7bfc99e229303b7f41acef6243b9",
+      "gitBlobAt7517": "19049860652365af0c6260057abed045e43d3136",
+      "gitBlobAtA72": "19049860652365af0c6260057abed045e43d3136",
+      "sameWholeFileBytes7517ToA72": true,
+      "workingBytesMatchFrozenA72": true,
+      "copiedIntoDraft": false
+    },
+    {
+      "path": "V6_BO/src/core/research-decision-review.js",
+      "bytes": 23099,
+      "sha256": "8eab8a3f03332c91ed18f1bc749977d2f9995af4039cebf88245ddb0932e135b",
+      "gitBlobAt7517": "2a5b297921d6c641c2b98f2cfa3347f36eae4115",
+      "gitBlobAtA72": "2a5b297921d6c641c2b98f2cfa3347f36eae4115",
+      "sameWholeFileBytes7517ToA72": true,
+      "workingBytesMatchFrozenA72": true,
+      "copiedIntoDraft": false
+    },
+    {
+      "path": "V6_BO/src/strategy/research-context-evidence.js",
+      "bytes": 9490,
+      "sha256": "d139c0029aa2733e20cfdd2c3543736a46861fe92e467ef83c2a7e51c54bb210",
+      "gitBlobAt7517": "f851a871a6aa9ee40adf0314a4d74c3a3505a48c",
+      "gitBlobAtA72": "f851a871a6aa9ee40adf0314a4d74c3a3505a48c",
+      "sameWholeFileBytes7517ToA72": true,
+      "workingBytesMatchFrozenA72": true,
+      "copiedIntoDraft": false
+    },
+    {
+      "path": "V6_BO/src/core/screening-research-context.js",
+      "bytes": 14753,
+      "sha256": "794896d166e3c969c74bb8398466907f17a55585f2acfaae2ec1485e00cd4392",
+      "gitBlobAt7517": "400aa1c9ab5b1f860c4a41df72bb18b353cfa479",
+      "gitBlobAtA72": "400aa1c9ab5b1f860c4a41df72bb18b353cfa479",
+      "sameWholeFileBytes7517ToA72": true,
+      "workingBytesMatchFrozenA72": true,
+      "copiedIntoDraft": false
+    },
+    {
+      "path": "V6_BO/tests/deep-research-evidence.test.js",
+      "bytes": 44320,
+      "sha256": "b20ca981dba1f001a86d732387774552fbd5c34a46fbed97dfdf61764b0f50e3",
+      "gitBlobAt7517": "078616a0ea2c8133b7079fe752a6e5086f7e82f8",
+      "gitBlobAtA72": "078616a0ea2c8133b7079fe752a6e5086f7e82f8",
+      "sameWholeFileBytes7517ToA72": true,
+      "workingBytesMatchFrozenA72": true,
+      "copiedIntoDraft": false
+    },
+    {
+      "path": "V6_BO/src/core/deep-research-evidence.js",
+      "bytes": 74339,
+      "sha256": "79620d5104d93d098a7d891de527d3bf3a95ff7888b337bd18d5771e760694b7",
+      "gitBlobAt7517": "7f41437e0697ae4dec16ed01d3b1b190a569db6b",
+      "gitBlobAtA72": "7f41437e0697ae4dec16ed01d3b1b190a569db6b",
+      "sameWholeFileBytes7517ToA72": true,
+      "workingBytesMatchFrozenA72": true,
+      "copiedIntoDraft": false
+    }
+  ],
+  "sourceBindingScope": "只绑定列明9个整文件及其7517→a72字节相等；不宣称整个依赖闭包或全仓字节不变；不复制源码",
+  "conditions": [
+    {
+      "id": "23.b",
+      "requirement": "记录事件首次可知和后续反应",
+      "recommendation": "支持按自身原句的有限工程记录方法继承，待独立审核及root登记；本draft不验收",
+      "sourcePaths": [
+        "V6_BO/tests/deep-research-evidence.test.js",
+        "V6_BO/src/core/deep-research-evidence.js"
+      ],
+      "testSourceRanges": [
+        "V6_BO/tests/deep-research-evidence.test.js:91-108",
+        "V6_BO/tests/deep-research-evidence.test.js:319-333"
+      ],
+      "implementationRanges": [
+        "V6_BO/src/core/deep-research-evidence.js:256-300",
+        "V6_BO/src/core/deep-research-evidence.js:823-854"
+      ],
+      "ciRawLineNumbers": [
+        16224,
+        16242,
+        16356
+      ],
+      "actualAssertions": [
+        "原buildDeepResearchEvidence从人工冻结raw archive推导固定1/5/20/60窗口；实际1/5窗口有结果，20/60保pending",
+        "1窗口stockReturnPct=9.090909、benchmarkReturnPct=1.980198、excessReturnPct=7.110711；价格knownAt和基准receivedAt保留",
+        "原事件通过provenance进入行evidence，保留firstKnownAt/recordedAt及原revision；新闻adapter分别保首版t0+100和修订t1+100，不借首版时间",
+        "追加未来修订和未来结果后旧asOf报告deepEqual不变；输入原字节表示保持不变"
+      ],
+      "proofLimit": "全部观察是明确人工deterministic test fixtures；签原事件首次可知/后续反应记录和报告投影机制，不认证真实合法政策/重大公告历史研究、真实市场影响、因果、成交或真实长期归档。不附加23.a真实资料前提，也不代签23.a/whole23；不宣称一次新闻journal→行情→持久报告的真实市场全链运行。"
+    },
+    {
+      "id": "44.b",
+      "requirement": "区分正常排除",
+      "recommendation": "支持按自身原句的有限原规则未通过诊断方法继承，待独立审核及root登记；本draft不验收",
+      "sourcePaths": [
+        "V6_BO/tests/candidate-rationale.test.js",
+        "V6_BO/src/strategy/candidate-rationale.js",
+        "V6_BO/src/core/multi-strategy-engine.js",
+        "V6_BO/src/core/strategy-engine.js",
+        "V6_BO/src/core/research-decision-review.js",
+        "V6_BO/src/strategy/research-context-evidence.js",
+        "V6_BO/src/core/screening-research-context.js"
+      ],
+      "testSourceRanges": [
+        "V6_BO/tests/candidate-rationale.test.js:109-146"
+      ],
+      "implementationRanges": [
+        "V6_BO/src/strategy/candidate-rationale.js:98-116"
+      ],
+      "ciRawLineNumbers": [
+        10815
+      ],
+      "actualAssertions": [
+        "原evaluateMultiStrategy实际评价trendScore=90；rejected策略要求trendScore<30，原candidateRationale输出not-passed",
+        "实际5个distinct策略评估含非top3；原attachScreenResearchContexts保留selected两条strategyEvaluations和原identity",
+        "原selection/reviewPriority/risks保持与legacy相同；重复配置另标invalid-configuration，不冒规则正常排除"
+      ],
+      "proofLimit": "只证明人工输入下原策略规则未通过的诊断与原研究上下文保存投影，不等真实漏选上涨股票归因、正式整只股票池排除认证、策略收益或whole44。原stock仍可被其他策略选中，不虚称该fixture整股未选。不得附加44.a的真实漏选研究作为本独立方法前提。"
+    },
+    {
+      "id": "44.c",
+      "requirement": "区分数据缺失",
+      "recommendation": "支持按自身原句的有限缺输入诊断方法继承，待独立审核及root登记；本draft不验收",
+      "sourcePaths": [
+        "V6_BO/tests/candidate-rationale.test.js",
+        "V6_BO/src/strategy/candidate-rationale.js",
+        "V6_BO/src/core/multi-strategy-engine.js",
+        "V6_BO/src/core/strategy-engine.js",
+        "V6_BO/src/core/research-decision-review.js",
+        "V6_BO/src/strategy/research-context-evidence.js",
+        "V6_BO/src/core/screening-research-context.js"
+      ],
+      "testSourceRanges": [
+        "V6_BO/tests/candidate-rationale.test.js:109-146"
+      ],
+      "implementationRanges": [
+        "V6_BO/src/strategy/candidate-rationale.js:98-116"
+      ],
+      "ciRawLineNumbers": [
+        10815
+      ],
+      "actualAssertions": [
+        "unknownMetric缺失经原evaluateMultiStrategy→candidateRationale真实输出input-unavailable，与原规则未通过状态分离",
+        "原attachScreenResearchContexts保存third策略counterEvidence中input-unavailable；完整身份过界时coverage标partial，不默认为完整",
+        "负权重命中保存原observedValue=5，不以缺输入冒失败交易"
+      ],
+      "proofLimit": "全部是人工确定性fixture及原consumer实际方法断言；不是数据完整认证、真实市场漏选归因、缺数据股票失败或whole44。不把原缺输入状态变成fail/正常拒绝。"
+    }
+  ],
+  "continuation54a": {
+    "requirement": "用成功/失败/漏选/正确拒绝形成假设",
+    "status": "future-original-owner-contract-note-only-no-engineering-started",
+    "source": "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/consumer.cjs:43-66",
+    "originalGate": "V6_BO/src/core/evolution-research-statistics.js:63-117",
+    "finding": "当前假设consumer继承commonCohorts固定四系统齐备；没有单体系cohort原生参数。若未来到达合格真实单体系cohort而其余未知，先交原C/QS制定显式成员子集合同，默认四系统公平比较不变，再评估DTL薄consumer。",
+    "preserve": "来源/首知/成熟/成本/可执行/用途隔离/成员引用/冲突拒绝全部门禁不放宽；不写新引擎或宽松旁路。",
+    "actualExistingSource": {
+      "relativeReceiptRole": "four-class-hypothesis-20261213/existing-workspace-readback-receipt.json",
+      "receiptSha256": "24aac634fed1fafaa914835747cce2733e7de085257d4a2cc64d62786a3aab80",
+      "sourceRecords": 74,
+      "analysis": 12,
+      "statisticalRows": 64,
+      "matureCohort": 0,
+      "hypotheses": 0,
+      "exclusions": {
+        "invalid-time-source-or-contract": 16,
+        "other-system-or-horizon": 48
+      }
+    },
+    "currentDecision": "0cohort，减少系统要求不能修复现有坏合同；不新增工程/组/测试，不签54.a，也不重复现有monitor成熟检测/去重/持久化hook。"
+  },
+  "limits": [
+    "未将整份旧CI绿灯视为a72门禁或其他条件已证",
+    "未新增真实市场样本、正式策略调用、训练、晋级、部署或费用",
+    "本次只保存安全元数据和精确必要pass行；原源码/全日志/失败原件原位置不变",
+    "不含私有绝对路径、账户、凭据、访问token或guard/lock内容"
+  ]
+}

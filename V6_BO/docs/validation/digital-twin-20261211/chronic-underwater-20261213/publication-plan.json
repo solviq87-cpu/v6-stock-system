@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "status": "static-copy-only-preparation-not-executed",
+  "runId": "dtl14-chronic-underwater-copy-publication-once-20261213",
+  "maximumGroups": 1,
+  "writerSha256": "bdd95d88405b8d26227a81645bc7c5ae0c8144bd6d7c957abfdb60f57b533e61",
+  "calculationSourceCommit": "e3f574f93d89daac4e6b1b5c36caf055364fb58e",
+  "calculationPlanSha256": "9bf0d7daa1bb3dd49ab7c73c91768644c77f534ad7772a100dffb1f70a004249",
+  "publisherSourceCommit": "root clean freeze/approval must bind actual new HEAD; not yet executed",
+  "actualCalculationInterval": {
+    "startedAt": "2026-12-13T07:41:27.006144+00:00",
+    "finishedAt": "2026-12-13T07:41:29.267504+00:00"
+  },
+  "inputs": {
+    "primary": {
+      "name": "result.json",
+      "bytes": 1602868,
+      "sha256": "85c718934b438453dad31fda9cdc07a03f6d1ab22920eb1039b7cdeb3001b24a"
+    },
+    "independent": {
+      "name": "independent.json",
+      "bytes": 1072,
+      "sha256": "01dd47a438a7eaaa4825c5914655c2acfb516a89a692cae13e254aab4c17a1c6"
+    },
+    "receipt": {
+      "name": "receipt.json",
+      "bytes": 2744,
+      "sha256": "6e1796d78b702e8e1caf5b7ca0e4cad07c0fdc6ce650de17667e990351b04686"
+    }
+  },
+  "symbols": [
+    "600050",
+    "600276",
+    "600519",
+    "601012"
+  ],
+  "outputNames": [
+    "publication-claim.json",
+    "600050-result.json",
+    "600050-independent.json",
+    "600276-result.json",
+    "600276-independent.json",
+    "600519-result.json",
+    "600519-independent.json",
+    "601012-result.json",
+    "601012-independent.json",
+    "publication-execution-receipt.json"
+  ],
+  "contract": "qs-research-result-contract-v1, 30 fields, only original allowed field states",
+  "globalNumericalComparison": {
+    "scope": "four stock cases together",
+    "comparisons": 37296,
+    "differences": 0,
+    "perSymbolComparisonCount": null,
+    "notSourceEconomicOrTradingCertification": true
+  },
+  "preservedPublications": {
+    "count": 12,
+    "ids": [
+      "QS-REAL-OHLC-01",
+      "DTL80-40-capacity",
+      "DTL80-daily-20261212",
+      "DTL80-daily-600050-20261213",
+      "DTL80-daily-600276-20261213",
+      "DTL80-daily-600519-20261213",
+      "DTL80-daily-601012-20261213",
+      "DTL80-risk-600276-20261213",
+      "DTL80-risk-600519-20261213",
+      "DTL80-volume-reference-600276-20261213",
+      "DTL80-volume-reference-600519-20261213",
+      "DTL80-volume-reference-601012-20261213"
+    ],
+    "wholeRegistryBytesUnchangedByPublisher": true,
+    "actualNextAppendQA": "root owns original16/480 consumer after publication; not executed by this tool"
+  },
+  "preservedPublicFiles": [
+    {
+      "path": "V6_BO/public/nova/published-research-data.mjs",
+      "bytes": 697113,
+      "sha256": "3368dbe55a5dbb12526d6cc69d475b458acf1ead055a13501eadd163316630a4"
+    },
+    {
+      "path": "V6_BO/public/nova/published-research-contract.mjs",
+      "bytes": 4132,
+      "sha256": "e910fc8c5bd7ae180522e0850507844a478ac3260dc71fbc81e91ffa48a37116"
+    },
+    {
+      "path": "docs/research/qs-statistical-completeness-20261211/real-ohlc-result.json",
+      "bytes": 22355,
+      "sha256": "0a5700e97c49a2931c25540afcfb0721f12a1e292ffbff4c517a9ffa048eaded"
+    },
+    {
+      "path": "docs/research/qs-statistical-completeness-20261211/real-ohlc-independent.json",
+      "bytes": 779,
+      "sha256": "dd37b97c7a2b973319278fe7827d5a02f4e356cb7fd1116fe01ae8f5a561861f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-result.json",
+      "bytes": 30750,
+      "sha256": "a19f7c94f5778d84bf744136e4c0d43d0350b14cf4ccda6027fb3dc14eb4e59f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+      "bytes": 737,
+      "sha256": "82c8da51271cac62343568fd1129ae2d48ccb6d4f1cc6451856bb777c5a09d3f"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/daily-observation-20261212.json",
+      "bytes": 66893,
+      "sha256": "ecbdf9a35fef3b33c79eec3cbe86573dea0d01612c0d512b97a5e526d43f5e37"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/daily-observation-20261212-independent.json",
+      "bytes": 1140,
+      "sha256": "39aa0b4e484679e78207036bb4805dcd7f0e110b146d0a862ba9e9ccb2bb4f62"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/600050-result.json",
+      "bytes": 67201,
+      "sha256": "94239d6cb1e4630d2c80ac8b68a77ec8a07c1907a84a785a3de4a9d9670f4a72"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/600050-independent.json",
+      "bytes": 1302,
+      "sha256": "d2271e67c695d1f22642b9f3a30518b3625593d990fc9f7c1f29a76a5ee0a1f4"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/600276-result.json",
+      "bytes": 67956,
+      "sha256": "15e25ce51821514a8336143197c61592c9bea40ca3f7a5976f7ab74ede135ad7"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/600276-independent.json",
+      "bytes": 1302,
+      "sha256": "73b5b3f26380ce813250de3f9e8d170192e4902cb4cb548935a889920009d87b"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/600519-result.json",
+      "bytes": 68020,
+      "sha256": "2e69f34be9482bb7266fa0e00919765ddcd6e8acece74b6546685bc234d62439"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/600519-independent.json",
+      "bytes": 1301,
+      "sha256": "9ce70589f36864e8425776d81a78698950138204b192e31ff73ec6e4a2f1626c"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/601012-result.json",
+      "bytes": 68000,
+      "sha256": "9cab8d99beef7ed069e13a2378d574671a11ea509d00ffd1ebe023f5cd2144f4"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/601012-independent.json",
+      "bytes": 1302,
+      "sha256": "3628b6e54adaebefe0e21b383679a00dd7d6c8d7f2992088be5b05c367eb6c68"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-expansion-20261213/600276-result.json",
+      "bytes": 67409,
+      "sha256": "e199ecbb5ef9b8d75dda70836ae777ec40f2bb6df6a04237c861794373d93d19"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-expansion-20261213/600276-independent.json",
+      "bytes": 1992,
+      "sha256": "b4ebe7c67302e42496795cdf37d072a23af7d4d398705dcaabc93c8079608da3"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-expansion-20261213/600519-result.json",
+      "bytes": 66740,
+      "sha256": "ec33c22ca500c796bce2dc5a4e8febcdafd97d393b5aaa3318de2ef6914b31a7"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-expansion-20261213/600519-independent.json",
+      "bytes": 1992,
+      "sha256": "00a60640d8e6d7e9cbd7d823288962edb48f9546138928c1b157046df1a0a5dc"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/600276-result.json",
+      "bytes": 30418,
+      "sha256": "4d53e4d170e73d0e3e4b03a111a9747fc1438707abe0ac5e22180c4457604494"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/600276-independent.json",
+      "bytes": 1423,
+      "sha256": "d270dc991f18701fc926d7a07a19d60da61a0d2d3694a7fc14a7e551f2575e08"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/600519-result.json",
+      "bytes": 29651,
+      "sha256": "17874960f641aa67f48b1bfcbcca58a4719d7cc5e51ea2f4c528acf40766d14d"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/600519-independent.json",
+      "bytes": 1423,
+      "sha256": "5c014d750173d8363d86d2f09e744208ff3c8ea9b09a42bfd66dc7c5d421f873"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/601012-result.json",
+      "bytes": 32512,
+      "sha256": "50f979e2e908718ff0b97428b3bf6609ae5ceb0cb8c12e8ff0da05109bc89168"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/601012-independent.json",
+      "bytes": 1423,
+      "sha256": "e70964664cabe9e8bf56b1b182b0415b9e041fd1d4b4086492eb4342038ce8d7"
+    }
+  ],
+  "approvedCopiedContent": [
+    "13groups x five original horizons with all zero/null/negative values",
+    "pathSummary and left/right boundary",
+    "labelReuse original counts",
+    "recent nine-observation counts and one whitelisted endpoint state"
+  ],
+  "notExported": [
+    "rows",
+    "episodes",
+    "recentRows",
+    "rawOHLCV",
+    "absolute volumeReference shares",
+    "private paths"
+  ],
+  "permissions": {
+    "sourceAuthenticated": false,
+    "pointInTimeCertified": false,
+    "corporateActionsCertified": false,
+    "calendarCoverageCertified": false,
+    "executionCertified": false,
+    "canTrain": false,
+    "canTrade": false,
+    "canNotify": false,
+    "autoPromotion": false,
+    "productionApproved": false
+  },
+  "originalPrimaryIndependentVerified": false,
+  "originalPrimaryNotModified": true,
+  "newStatisticsOrPredicatesOrLabelsOrMarketOrTests": 0,
+  "newGeneratorsOrUiOrScheduler": 0,
+  "newFees": 0,
+  "condition14aAccepted": false,
+  "condition14bAccepted": false,
+  "preparation": {
+    "publisherRuns": 0,
+    "NodeOrResearchApiCalls": 0,
+    "pythonASTOnly": true
+  },
+  "failurePolicy": "O_EXCL, no auto retry/delete; failed publication keeps claim/partial outputs/nonzero receipt, original measured artifacts never modified.",
+  "approval": "New root+independent exact plan/writer/run-id/sourceExecutionHead maximum1 approval required; no publication authorization now.",
+  "serializationNode": {
+    "role": "same-pinned-Node22-binary-as-original14",
+    "basename": "node",
+    "bytes": 124909296,
+    "sha256": "2f822d544601dfff107f57d945b649d15c5bf6302595735a6bd9cdc7ee9669bd"
+  },
+  "serialization": {
+    "operation": "Node native JSON.parse then JSON.stringify(value,null,2)+newline for new body and receipt only",
+    "programSha256": "41be773b7731f9b7dfe3389226f36be6972e7f82bb2c6551e5198d206b569cb1",
+    "jsonFormatterInvented": false,
+    "maxOldSpaceMiB": 128,
+    "perSerializationTimeoutSeconds": 3,
+    "noResearchModuleImports": true,
+    "nodePrivatePathSuppliedByCli": true,
+    "preparationInvocations": 0,
+    "expectedCanonicalizationCallsIfSuccess": 8,
+    "outerPythonAddressSpace256MustNotBeApplied": true,
+    "meaning": "No hard total RSS/AS cap claimed; original science Python AS256 was a different completed process, never modified by this publisher.",
+    "maxInputBytesPerCanonicalization": 2097152
+  }
+}

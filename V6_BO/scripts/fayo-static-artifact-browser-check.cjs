@@ -103,9 +103,10 @@ async function run(){
     const publications=page.locator('[data-published-research]');await publications.locator(':scope>summary').click();
     await page.waitForFunction(()=>document.querySelector('[data-published-research]')?.dataset.publicationStatus==='ready');
     await publications.getByRole('button',{name:'仅在本目录查看全部证券',exact:true}).click();
-    assert.equal(await publications.locator('.fy-publication-card:visible').count(),12,'packed original publications and scoped risk/replacement studies validate');
+    assert.equal(await publications.locator('.fy-publication-card:visible').count(),16,'packed original publications and scoped risk/replacement/chronic studies validate');
     assert.deepEqual(await publications.locator('.fy-publication-card:visible').evaluateAll(cards=>cards.map(c=>c.dataset.publicationId)),
-      ['QS-REAL-OHLC-01','DTL80-40-capacity','DTL80-daily-20261212',...['600050','600276','600519','601012'].map(symbol=>'DTL80-daily-'+symbol+'-20261213'),...['600276','600519'].map(symbol=>'DTL80-risk-'+symbol+'-20261213'),...['600276','600519','601012'].map(symbol=>'DTL80-volume-reference-'+symbol+'-20261213')],'all original publications remain alongside the exact scoped additions');
+      ['QS-REAL-OHLC-01','DTL80-40-capacity','DTL80-daily-20261212',...['600050','600276','600519','601012'].map(symbol=>'DTL80-daily-'+symbol+'-20261213'),...['600276','600519'].map(symbol=>'DTL80-risk-'+symbol+'-20261213'),...['600276','600519','601012'].map(symbol=>'DTL80-volume-reference-'+symbol+'-20261213'),...['600050','600276','600519','601012'].map(symbol=>'DTL80-chronic-underwater-'+symbol+'-20261213')],'all original publications remain alongside the exact scoped additions');
+    assert.equal(await publications.locator('[data-publication-field]').count(),480,'sixteen exact publications retain thirty fields each');
     const daily=publications.locator('[data-publication-id="DTL80-daily-20261212"]');
     assert.equal(await daily.locator('[data-publication-field]').count(),30);
     assert.match(await daily.innerText(),/12月9根为6涨2跌1平/);
@@ -113,6 +114,12 @@ async function run(){
     for(const symbol of ['600050','600276','600519','601012']){const added=publications.locator('[data-publication-id=\"DTL80-daily-'+symbol+'-20261213\"]');assert.equal(await added.locator('[data-publication-field]').count(),30);assert.match(await added.innerText(),new RegExp(symbol));}
     for(const symbol of ['600276','600519']){const risk=publications.locator('[data-publication-id="DTL80-risk-'+symbol+'-20261213"]');assert.equal(await risk.locator('[data-publication-field]').count(),30);assert.match(await risk.innerText(),/支撑候选后5/);}
     for(const symbol of ['600276','600519','601012']){const study=publications.locator('[data-publication-id="DTL80-volume-reference-'+symbol+'-20261213"]');assert.equal(await study.locator('[data-publication-field]').count(),30);assert.match(await study.innerText(),/数据窗口 2024-11-21 至 2026-12-11/);assert.match(await study.innerText(),/替换并不等于优化/);}
+    for(const symbol of ['600050','600276','600519','601012']){
+      const study=publications.locator('[data-publication-id="DTL80-chronic-underwater-'+symbol+'-20261213"]'),bars={'600050':440,'600276':305,'600519':424,'601012':265}[symbol];
+      assert.equal(await study.locator('[data-publication-field]').count(),30);assert.match(await study.innerText(),new RegExp(symbol));assert.match(await study.innerText(),/数据窗口 2024-11-21 至 2026-12-11/);
+      assert.match(await study.innerText(),new RegExp('连续'+bars+'个已提供观察条'));assert.match(await study.innerText(),/近期实际提供9条/);assert.match(await study.innerText(),/未复权\/公司行为未知/);assert.match(await study.innerText(),/不能称实际亏损、完整慢跌或策略退化/);
+      await study.getByText('完整中文展示合同 · 30 项',{exact:true}).click();assert.match(await study.innerText(),/37,296/);assert.match(await study.innerText(),/2026-12-01/);assert.match(await study.innerText(),/2026-12-11/);assert.match(await study.innerText(),/2026-12-13T07:41:27\.006144/);assert.match(await study.innerText(),/不回填成精确逐股计算时刻/);await study.getByText('完整中文展示合同 · 30 项',{exact:true}).click();
+    }
     assert.ok(built.sources.some(s=>s.file==='published-research-data.mjs'),'public research snapshot has a source fingerprint');
     layout.push(await geometry(page,'authenticated-published-research'));
     const reads=fixture.requests.slice(start);

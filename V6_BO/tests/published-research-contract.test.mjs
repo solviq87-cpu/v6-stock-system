@@ -5,7 +5,8 @@ import {PUBLISHED_RESEARCH} from '../public/nova/published-research-data.mjs';
 import {readPublishedResearch,publicationScope,researchDigest} from '../public/nova/published-research-contract.mjs';
 
 test('exact QS and DTL publications bind original UTF-8 results and independent receipts; no calculation or certification is added',async()=>{
- assert.deepEqual(PUBLISHED_RESEARCH.map(e=>e.id),['QS-REAL-OHLC-01','DTL80-40-capacity','DTL80-daily-20261212',...['600050','600276','600519','601012'].map(symbol=>'DTL80-daily-'+symbol+'-20261213'),...['600276','600519'].map(symbol=>'DTL80-risk-'+symbol+'-20261213'),...['600276','600519','601012'].map(symbol=>'DTL80-volume-reference-'+symbol+'-20261213')]);
+ assert.deepEqual(PUBLISHED_RESEARCH.map(e=>e.id),['QS-REAL-OHLC-01','DTL80-40-capacity','DTL80-daily-20261212',...['600050','600276','600519','601012'].map(symbol=>'DTL80-daily-'+symbol+'-20261213'),...['600276','600519'].map(symbol=>'DTL80-risk-'+symbol+'-20261213'),...['600276','600519','601012'].map(symbol=>'DTL80-volume-reference-'+symbol+'-20261213'),...['600050','600276','600519','601012'].map(symbol=>'DTL80-chronic-underwater-'+symbol+'-20261213')]);
+ assert.deepEqual([...new Set(PUBLISHED_RESEARCH.map(e=>JSON.parse(e.body).source.symbol))].sort(),['600000','600050','600276','600519','601012']);
  for(const entry of PUBLISHED_RESEARCH){
   const before=structuredClone(entry),r=await readPublishedResearch(entry);
   assert.equal(r.fields.length,30);assert.equal(r.symbol,r.result.source.symbol);if(!entry.id.endsWith('-20261213'))assert.equal(r.symbol,'600000');assert.equal(r.result.source.supplierFinalityConfirmed,false);
@@ -17,7 +18,31 @@ test('exact QS and DTL publications bind original UTF-8 results and independent 
    assert.equal(r.result.estimates.parkinson.annualizedVolatilityPct,22.175114812701946);
   }else if(entry.id==='DTL80-40-capacity'){assert.equal(r.result.cells[1].limitedModelRequests,104);assert.equal(r.result.cells[1].pairs,119);assert.equal(r.result.canTrade,false);}
   else if(entry.id==='DTL80-daily-20261212'){assert.equal(r.result.aggregate.bars,500);assert.equal(r.result.aggregate.december.observedBars,9);assert.equal(r.result.aggregate.december.up,6);assert.equal(r.result.aggregate.december.down,2);assert.equal(r.receipt.numericComparisons,3090);assert.equal(r.receipt.independentPredicateVerification,false);assert.equal(r.result.canTrade,false);}
-  else if(entry.id.startsWith('DTL80-volume-reference-')){
+  else if(entry.id.startsWith('DTL80-chronic-underwater-')){
+   const symbol=/^DTL80-chronic-underwater-(600050|600276|600519|601012)-20261213$/.exec(entry.id)?.[1];assert.ok(symbol);assert.equal(r.symbol,symbol);
+   assert.equal(entry.body,readFileSync(new URL('../../'+entry.sourcePath,import.meta.url),'utf8'));
+   assert.equal(entry.receipt,readFileSync(new URL('../../'+entry.receiptPath,import.meta.url),'utf8'));
+   assert.equal(entry.sourceCommit,'36bdda6cebef95188c9d225a92a6161368d11947');assert.equal(r.result.sourceCommit,'e3f574f93d89daac4e6b1b5c36caf055364fb58e');
+   assert.equal(r.receipt.publicationSourceCommit,'899ec08c21afe417e92146aedcf2e881732eb001');
+   assert.equal(r.result.calculatedAt,null);assert.equal(r.fields.find(f=>f.id==='6').state,'observed');
+   assert.deepEqual([r.result.calculationInterval.startedAt,r.result.calculationInterval.finishedAt],['2026-12-13T07:41:27.006144+00:00','2026-12-13T07:41:29.267504+00:00']);
+   assert.equal(r.result.source.firstKnownAt,{'600050':1797067656732,'600276':1797067652788,'600519':1797067651422,'601012':1797067655665}[symbol]);
+   assert.equal(r.receipt.globalComparisonCount,37296);assert.equal(r.receipt.globalDifferences,0);assert.equal(r.receipt.globalScope,'four stocks together');assert.equal(r.receipt.perSymbolComparisonCount,null);
+   assert.equal(r.result.independentComparison.globalScope,'all four supplied stock traces and stored-label groups together');assert.equal(r.result.independentComparison.perSymbolComparisonCount,null);
+   const summary=r.result.summaries[0];assert.equal(summary.groupDefinitions.length,13);assert.deepEqual(summary.horizons.map(h=>h.horizon),[1,3,5,10,20]);
+   for(const h of summary.horizons)assert.deepEqual(Object.keys(h.byGroup),summary.groupDefinitions);
+   assert.equal(r.result.aggregate.providedObservations,500);assert.deepEqual(r.result.aggregate.labelReuse.states,{'available-provided-observation':2461,'beyond-provided-window':39});
+   assert.equal(r.result.aggregate.groupFormationCounts['insufficient-prior20-or-volume'],20);
+   assert.equal(r.result.aggregate.recentSlice.providedRows,9);assert.deepEqual([r.result.aggregate.recentSlice.actualFrom,r.result.aggregate.recentSlice.actualThrough],['2026-12-01','2026-12-11']);
+   assert.equal(r.result.aggregate.recentSlice.terminalState.underwaterObservedBars,{'600050':440,'600276':305,'600519':424,'601012':265}[symbol]);
+   assert.equal(Object.hasOwn(r.result.aggregate.recentSlice.terminalState,'volumeReference'),false);assert.equal(Object.hasOwn(summary,'rows'),false);assert.equal(Object.hasOwn(summary,'episodes'),false);
+   for(const key of ['canTrade','canNotify','canTrain','autoPromotion','productionApproved','sourceAuthenticated','pointInTimeCertified','corporateActionsCertified','calendarCoverageCertified','executionCertified','outOfSample'])assert.equal(r.result[key],false);
+   assert.equal(r.receipt.originalPrimaryIndependentVerified,false);assert.equal(r.result.scientificBoundary.condition14aAccepted,false);assert.equal(r.result.scientificBoundary.condition14bAccepted,false);
+   assert.match(r.fields.find(f=>f.id==='25').value,/近期实际提供9条/);assert.match(r.fields.find(f=>f.id==='25').value,/不能称实际亏损、完整慢跌或策略退化/);
+   assert.ok(r.knownAt>r.result.source.firstKnownAt);assert.equal(r.knownAt,Math.max(Date.parse(entry.publishedAt),Date.parse(entry.observedAt)));
+   assert.equal(publicationScope(r,{symbol:r.symbol,asOf:r.result.source.firstKnownAt}),'later-publication');
+   assert.equal(publicationScope(r,{symbol:'600000',asOf:r.knownAt}),'different-security');assert.equal(publicationScope(r,{symbol:r.symbol,asOf:r.knownAt-1}),'later-publication');assert.equal(publicationScope(r,{symbol:r.symbol,asOf:r.knownAt}),'visible');
+  }else if(entry.id.startsWith('DTL80-volume-reference-')){
    const symbol=/^DTL80-volume-reference-(600276|600519|601012)-20261213$/.exec(entry.id)?.[1];assert.ok(symbol);assert.equal(r.symbol,symbol);
    assert.equal(entry.body,readFileSync(new URL('../../'+entry.sourcePath,import.meta.url),'utf8'));
    assert.equal(entry.receipt,readFileSync(new URL('../../'+entry.receiptPath,import.meta.url),'utf8'));

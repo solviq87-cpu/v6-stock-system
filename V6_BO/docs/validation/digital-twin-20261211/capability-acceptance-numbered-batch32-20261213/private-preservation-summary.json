@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "kind": "owner-reported-completed-private-checkpoint-proof-scope",
+  "source": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7667856512",
+  "formalAcceptanceAtSource": {
+    "wholeItems": 42,
+    "conditions": 349
+  },
+  "packages": [
+    {
+      "bytes": 9032501,
+      "sha256": "20c286a921045cd77bbd293aa7916eacb52413063910b407baff6af7c440d0c5",
+      "members": 102,
+      "sourceBundle": {
+        "bytes": 329767,
+        "commits": 16,
+        "scope": "original incremental source bundle, not a standalone full repository"
+      }
+    },
+    {
+      "bytes": 9577341,
+      "sha256": "01e199d11ae783c0d679449f23205be4319989dbb15a232cab573ce9c8974734",
+      "members": 60,
+      "sourceBundle": null
+    }
+  ],
+  "reportedCompletedChecks": [
+    "local deterministic member roundtrip",
+    "bounded credential-pattern scan with zero matches",
+    "service bytes/SHA and access response matched",
+    "private-page old185 segments unchanged plus new8 exactly193",
+    "sharing permissions unchanged"
+  ],
+  "proofLimits": [
+    "Only root completed report and package identities are publicly inherited; this registration did not repeat archive, scan, network, upload or page readback.",
+    "No cross-host recovery/full repository cold restoration/indefinite storage or always-on runtime guarantee.",
+    "Private Page IDs, library references, raw page body and unique payloads are not copied.",
+    "Does not add original condition acceptance or treat current candidate batch32 as already merged."
+  ],
+  "newPrivateArchiveOrUploadByThisRegistration": 0,
+  "newConditionAcceptancesByThisMetadata": 0,
+  "newFees": 0
+}

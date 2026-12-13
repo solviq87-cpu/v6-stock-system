@@ -140,6 +140,26 @@ def validate(data, projection_only=False):
                     target = (REPO / artifact['path']).resolve()
                     assert target.is_relative_to(REPO.resolve())
                     raw = target.read_bytes()
+                    if len(raw) != artifact['bytes'] or hashlib.sha256(raw).hexdigest() != artifact['sha256']:
+                        # A later additive consumer does not rewrite the old audit.
+                        # Match its exact original bytes AND pin the current file;
+                        # no generic skip, historical Git read, or relaxed digest.
+                        spec = data['historicalSourceBindings20261213']
+                        manifest_raw = (REPO / spec['path']).read_bytes()
+                        assert hashlib.sha256(manifest_raw).hexdigest() == spec['sha256']
+                        saved = json.loads(manifest_raw)
+                        assert descriptor['path'] == saved['auditPath']
+                        assert hashlib.sha256(audit_raw).hexdigest() == saved['auditSha256']
+                        entries = [x for x in saved['rows'] if x['path'] == artifact['path']]
+                        assert len(entries) == 1 and len(saved['rows']) == 3
+                        entry = entries[0]
+                        assert entry['current'] == {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+                        archive_path = (REPO / entry['archive']).resolve()
+                        assert archive_path.is_relative_to(REPO.resolve())
+                        compressed = archive_path.read_bytes()
+                        assert entry['compressed'] == {'bytes': len(compressed), 'sha256': hashlib.sha256(compressed).hexdigest()}
+                        raw = gzip.decompress(compressed)
+                        assert entry['original'] == {'bytes': artifact['bytes'], 'sha256': artifact['sha256']}
                     assert len(raw) == artifact['bytes'] and hashlib.sha256(raw).hexdigest() == artifact['sha256']
                 for record in audit['retainedIncomplete']:
                     # This is the gap at that audit's own cutoff. A later
