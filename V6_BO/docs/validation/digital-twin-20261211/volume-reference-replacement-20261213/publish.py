@@ -62,13 +62,13 @@ def project(stock,result,ind,plan,writer_sha,stamp):
  f(26,'适用场景','observed','解释单个成交量基准替换如何改变样本；形成待验证研究假设，全部结果保留')
  f(27,'不适用场景','not-applicable','自动晋级、因果/OOS证明、正式权重/阈值调整、真实交易/通知或全市场外推')
  f(28,'已知局限','observed','前20中位数也可能大于均量，资格沿原mask；本次已有数据选择偏差、未复权、用途permission-pending，不重跑/清标强通过')
- f(29,'后续验证','unrun','保留600050原分歧并交对应研究owner；未来独立数据验证另授权。不因本出版重跑旧研究或修阈值')
+ f(29,'后续验证','unrun','保留600050原分歧并交对应研究owner；合格独立数据到达后沿原隔离机制补验。不因本出版重跑旧研究或修阈值')
  f(30,'修订记录','observed',{'operation':'copy-only-existing-values-projection','writerSha256':writer_sha,'publicationPlanSha256':plan['_sha'],'primaryReruns':0,'newStatistics':0,'newLabels':0,'originalFailurePreserved':True})
  body={'schemaVersion':1,'researchId':'DTL80-volume-reference-'+symbol+'-20261213','classification':'exploratory-one-factor-reference-replacement-not-adopted','source':source,'aggregate':aggregate,'summaries':[summary],'calculatedAt':None,'publishedAt':stamp,'sourceCommit':plan['primarySourceHead'],'displayContract':{'version':'qs-research-result-contract-v1','fields':fields},'independentMatureFormalEffectSamples':0,**{k:False for k in ['canTrade','canNotify','canTrain','rankingAuthorized','executionCertified','verifiedLive','productionWeightsChanged']}}
  body['resultFingerprint']=sha(json.dumps(body,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False).encode());raw=encoded(body)
  assert len(fields)==30 and [x['field'] for x in fields]==list(range(1,31));assert len(raw.decode())<131072
  assert json.loads(raw)['summaries'][0]['groups']==stock['groups']
- assert all(x not in raw.decode() for x in ['/workspace/','meanVolumeFraction','medianVolumeFraction','maximumShareFraction','distanceAtLeast2ATR','"open"','"high"','"low"','"close"'])
+ assert all(x not in raw.decode() for x in ['/workspace/','meanVolumeFraction','medianVolumeFraction','maximumShareFraction','"distanceAtLeast2ATR":','"open"','"high"','"low"','"close"'])
  receipt={'schemaVersion':1,'researchId':body['researchId'],'status':'matched','resultSha256':sha(raw),'resultBytes':len(raw),'resultFingerprint':body['resultFingerprint'],'matchedScope':'this symbol existing corrected-verifier comparison has no diff; direct-copy projection only, not whole group/supplier/market certification','symbolDifferences':0,'globalComparisonCount':22724,'globalDifferences':1,'globalEffectiveExit':1,'perSymbolExactComparisonCount':None,'independentResultSha256':plan['inputs']['independent']['sha256'],'correctedVerificationReceiptSha256':plan['inputs']['correctedReceipt']['sha256'],'primaryResultSha256':plan['inputs']['primary']['sha256'],'originalFailedGroupReceiptSha256':plan['inputs']['originalReceipt']['sha256'],'writerSha256':writer_sha,'publicationPlanSha256':plan['_sha'],'newPredicates':0,'newStatistics':0,'newLabels':0,'newMarketRequests':0,'canTrain':False,'canTrade':False,'canNotify':False,'executionCertified':False,'sourceAuthentication':False}
  return raw,encoded(receipt)
 

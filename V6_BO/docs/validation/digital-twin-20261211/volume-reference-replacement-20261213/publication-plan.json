@@ -5,7 +5,7 @@
   "originalRequirement": "研究替换因子的实质差异",
   "runId": "dtl48-volume-reference-copy-publication-once-20261213",
   "maximumGroups": 1,
-  "writerSha256": "0e724c33f2b5eb423d1d6196fa483e94fc0e6938720c7df4ed8b0a15d160094d",
+  "writerSha256": "6bef9457a2247b925293d7aa22739ad9e9265d151bc187465bb610148fb78beb",
   "methodId": "DTL48-support-volume-mean-to-median/non-adopted-v1",
   "primarySourceHead": "9bfa4a7df4944f4e552829f50cd619dda2b8c9f9",
   "verifierSourceHead": "0c8e2381707de22158aee759d08d1f8a866870fe",

@@ -22,3 +22,7 @@
 沿现有risk publish.py的bounded size/hash/权限/反symlink/O_EXCL写入模式，不导入或执行该脚本。固定四份原输入：primary、原失败receipt、修正receipt、独验，另核修正输出的primary副本逐字相同。所有public JSON不带原OHLCV、volume分数或/workspace私路径，批准正文不复制；publication-plan只存角色/size/SHA。仅本目录新增输出，旧文件/私有原件只读；失败保留claim/已写文件及非零回执，无自动重试。
 
 PUBLIC_READOUT固定列全部四股概要及三股全部五期限六组，不只展示更少命中，也不挑最好期限或省略不利价变。public receipt明确是投影运行，不冒再次独验、真实研究通过或原整组由红转绿。48.b是否按原有限替换研究范围验收由独审与原canonical办理，本文新增验收0，不叠加48.c/OOS/净收益作为该方法前提，也不代签它们。
+
+## 未执行准备版本的最小静态修正
+
+原82b7准备尚未运行。独审发现隐私禁令禁止了过宽的distanceAtLeast2ATR子串，和必须保留的原diff.at身份冲突；新版仅禁止实际JSON字段token `"distanceAtLeast2ATR":`，保留原差异位置原字，其余OHLCV/私有路径/原量分数禁令不变，不删失败证据。字段29改为合格独立数据到达后沿原隔离机制补验，不为用户已授权持续研究新增许可条件。两处均不涉及数学、结果或原receipt，旧准备由原Git82b7完整保留；本次仍未执行出版或复现。
