@@ -22,6 +22,45 @@ const CASE_TYPES = ['success', 'failure', 'missed', 'correct-rejection', 'ordina
 // unknown/ordinary-non-hit 永不进入假设草案与自动学习。
 const LEARNING_ELIGIBLE_TYPES = ['success', 'failure', 'missed', 'correct-rejection'];
 const MISSED_REASONS = ['normal-exclusion', 'missing-data', 'missed-scan', 'late-signal', 'out-of-scope', 'design-defect', 'unknown'];
+// 结构化排除类型消费侧兼容表。真实生产者现状（2026-12-13 核源码）：
+// decision-model.mjs buildDecisionBoard 的 blocked 对照行只产出
+// {code,role:'blocked',reason:中文自由文本,score,price,priceBasis,quoteAt,
+// receivedAt,source}，near/contrast 同理只有自由文本 reason；全仓无
+// exclusionKind/excludedBy/exclusionReason 生产者，blockedCounts 键亦为
+// 自由文本。故下表是消费侧接受词表（逐项对应生产者真实分支），不是
+// 对现存数据的描述：生产者未产出 kind 时一律 missing、自由文本不猜
+// kind；kind 出现但不在表内/双源冲突一律 unknown 且不可学习，待
+// C/QS 结构化排除码落地后按此表对接，新增枚举须先扩表再消费。
+const EXCLUSION_KINDS = [
+  'held-position', // 原模拟盘已持有该股（control 分支）
+  'sealed-limit', // 当前已封板不能成交（control 分支）
+  'plan-incomplete', // 买卖计划缺项 plan.missing（control 分支）
+  'risk-reward-discipline', // 盈亏比未达原纪律（control 分支）
+  'conclusion-not-watchable', // 结论非「可关注」（control 分支）
+  'weather-position-cap', // 天气单票仓位上限（decision-center，计数口径）
+  'quote-gate', // 原始报价门禁未过（blockedCounts 口径）
+  'score-or-evidence-insufficient', // 精选评分或入选依据不足（blockedCounts 口径）
+];
+const boundedText = (x, max = 200) => typeof x === 'string' && x.trim() ? x.trim().slice(0, max) : null;
+// 归一排除身份：结构化 kind（exclusionKind 或 exclusion.kind）优先且
+// 双源须一致；旧合同字段 excludedBy/exclusionReason 仅作兼容显式排除；
+// 只有自由文本 reason 时 missing，不反推。未知/冲突 fail-closed。
+function normalizeExclusion(row) {
+  const direct = row?.exclusionKind, nested = row?.exclusion?.kind;
+  const structured = [direct, nested].filter(v => v !== undefined && v !== null && v !== '');
+  if (structured.length) {
+    const source = direct !== undefined && direct !== null && direct !== '' ? 'exclusionKind' : 'exclusion.kind';
+    if (structured.length > 1 && structured[0] !== structured[1])
+      return { exclusionKind: null, exclusionKindStatus: 'conflict', exclusionSource: source, rawExclusionKind: boundedText(String(structured[0])) };
+    const kind = structured[0];
+    if (typeof kind === 'string' && EXCLUSION_KINDS.includes(kind))
+      return { exclusionKind: kind, exclusionKindStatus: 'known', exclusionSource: source, rawExclusionKind: kind };
+    return { exclusionKind: null, exclusionKindStatus: 'unknown-kind', exclusionSource: source, rawExclusionKind: boundedText(typeof kind === 'string' ? kind : String(kind)) };
+  }
+  if (boundedText(row?.excludedBy)) return { exclusionKind: null, exclusionKindStatus: 'legacy-field', exclusionSource: 'excludedBy', rawExclusionKind: null };
+  if (boundedText(row?.exclusionReason)) return { exclusionKind: null, exclusionKindStatus: 'legacy-field', exclusionSource: 'exclusionReason', rawExclusionKind: null };
+  return { exclusionKind: null, exclusionKindStatus: 'missing', exclusionSource: null, rawExclusionKind: null };
+}
 
 const finite = x => typeof x === 'number' && Number.isFinite(x);
 // 多期限评价：显式 horizonDays 时只取该期限窗口；多窗口未声明期限 => 未知，
@@ -36,9 +75,7 @@ function matureWindow(row, horizonDays) {
     return { window: null, reason: 'outcome-not-mature-or-missing' };
   return { window: w, reason: null };
 }
-const explicitExclusion = row => Boolean(
-  (typeof row.excludedBy === 'string' && row.excludedBy.trim()) ||
-  (typeof row.exclusionReason === 'string' && row.exclusionReason.trim()));
+const explicitExclusion = row => ['known', 'legacy-field'].includes(normalizeExclusion(row).exclusionKindStatus);
 
 function missedReason(row) {
   const scan = row.scanStatus || row.scan?.status;
@@ -47,7 +84,7 @@ function missedReason(row) {
   if (row.lateSignal === true || (finite(row.signalLagMs) && finite(row.lateSignalThresholdMs) && row.signalLagMs > row.lateSignalThresholdMs)) return 'late-signal';
   if (row.outOfScope === true || row.applicability === 'out-of-scope') return 'out-of-scope';
   if (row.designDefect === true) return 'design-defect';
-  if (row.excludedBy || row.exclusionReason || row.role === 'blocked' || row.role === 'near') return 'normal-exclusion';
+  if (explicitExclusion(row) || row.role === 'blocked' || row.role === 'near') return 'normal-exclusion';
   return 'unknown';
 }
 
@@ -67,11 +104,19 @@ function classifyReviewCases(rows = [], thresholds = {}) {
   const missedReasonCounts = Object.fromEntries(MISSED_REASONS.map(r => [r, 0]));
   for (const row of Array.isArray(rows) ? rows : []) {
     let type = 'unknown', reason = null;
+    const exclusion = normalizeExclusion(row);
     const { window: win, reason: winReason } = matureWindow(row, horizonDays);
     if (!thresholdsValid) reason = 'thresholds-not-declared';
     else if (!hash64(row.freezeHash)) reason = 'frozen-signal-identity-missing-or-invalid';
     else if (dupKeys.has(JSON.stringify([row.freezeHash,row.code,row.role,finite(horizonDays)?horizonDays:null])))
       reason = 'duplicate-case-conflict';
+    // 未知/冲突的结构化排除类型不猜测、不降级用自由文本补齐：
+    // 无论涨跌一律 unknown 且 learningEligible=false。
+    else if (exclusion.exclusionKindStatus === 'unknown-kind') reason = 'exclusion-kind-unknown';
+    else if (exclusion.exclusionKindStatus === 'conflict') reason = 'exclusion-kind-conflict';
+    // 排除身份只属于 blocked；selected/near/contrast 携带显式排除
+    // 身份与角色矛盾，身份冲突 fail-closed，不取一侧冒充结论。
+    else if (row.role !== 'blocked' && explicitExclusion(row)) reason = 'exclusion-identity-conflicts-with-role';
     else if (!win) reason = winReason;
     else if (row.role === 'selected') type = win.changePct >= successPct ? 'success' : 'failure';
     else if (row.role === 'blocked') {
@@ -109,6 +154,15 @@ function classifyReviewCases(rows = [], thresholds = {}) {
       benchmarkPct: finite(win?.benchmarkPct)?win.benchmarkPct:null,
       excessPct: win&&finite(win.benchmarkPct)?win.changePct-win.benchmarkPct:null,
       grossOnly: !(win&&finite(win.benchmarkPct)),
+      // 排除身份披露：kind/状态/来源字段分开，未知 kind 原值有界保留
+      // 供 C/QS 对照扩表；自由文本原 reason 只披露不参与分类猜测。
+      exclusionKind: exclusion.exclusionKind,
+      exclusionKindStatus: exclusion.exclusionKindStatus,
+      exclusionSource: exclusion.exclusionSource,
+      rawExclusionKind: exclusion.rawExclusionKind,
+      originalReason: boundedText(row.reason, 600),
+      source: boundedText(row.source, 80),
+      priceBasis: boundedText(row.priceBasis, 80),
       reason: type === 'unknown' ? reason : null,
     });
   }
@@ -124,6 +178,7 @@ function classifyReviewCases(rows = [], thresholds = {}) {
       '同日多股不是独立样本；案例数不等于独立样本数。',
       '漏选原因无证据时为 unknown，不反推设计缺陷。',
       '未明显上涨不等于正确拒绝；普通未命中不等于漏选；unknown/ordinary-non-hit 不进入自动学习。',
+      '生产者现只产出自由文本 reason、无 exclusionKind；未知/冲突 kind 与仅自由文本的 blocked 均 unknown，不猜测排除类型。',
     ],
     canTrade: false, changesWeights: false, autoPromotion: false,
   };
@@ -162,6 +217,11 @@ function buildHypothesisDraft(caseRow, { hypothesis, target, refutation, budget 
     return reject('learning-eligible-flag-not-true');
   if (caseRow.reason != null && caseRow.reason !== '')
     return reject('case-identity-conflict-reason-present');
+  // 自报可学习类型但排除身份未知/冲突者仍拒绝，防绕过分类层直入草案。
+  if (caseRow.exclusionKindStatus === 'unknown-kind' || caseRow.exclusionKindStatus === 'conflict')
+    return reject('exclusion-kind-unknown-or-conflict');
+  if (caseRow.exclusionKind != null && !EXCLUSION_KINDS.includes(caseRow.exclusionKind))
+    return reject('exclusion-kind-unknown-or-conflict');
   if (!caseRow.code || !hash64(caseRow.freezeHash))
     return reject('case-identity-or-original-hash-missing-or-invalid');
   if (!text(hypothesis) || !text(target) || !text(refutation))
@@ -172,6 +232,8 @@ function buildHypothesisDraft(caseRow, { hypothesis, target, refutation, budget 
     originalHash:caseRow.freezeHash,horizonDays:caseRow.horizonDays??null,
     changePct:caseRow.changePct??null,targetDate:caseRow.target??null,
     missedReason:caseRow.missedReason??null,
+    exclusionKind:caseRow.exclusionKind??null,
+    exclusionKindStatus:caseRow.exclusionKindStatus??null,
     hypothesis:hypothesis.trim(),target:target.trim(),refutation:refutation.trim(),
     budget:{maxTrials:budget.maxTrials}};
   return {
@@ -179,6 +241,7 @@ function buildHypothesisDraft(caseRow, { hypothesis, target, refutation, budget 
     draftFingerprint:digest(draftBody),
     horizonDays:draftBody.horizonDays,changePct:draftBody.changePct,
     targetDate:draftBody.targetDate,missedReason:draftBody.missedReason,
+    exclusionKind:draftBody.exclusionKind,exclusionKindStatus:draftBody.exclusionKindStatus,
     discoveryCaseRefs:[{freezeHash:caseRow.freezeHash,code:caseRow.code,
       role:caseRow.role??null,horizonDays:draftBody.horizonDays}],
     validationPlan:{cohortDisjointFromDiscovery:true,
@@ -212,7 +275,7 @@ function classifyFrozenReview(frozenEvent,rows=[],thresholds={}){
    reasons:frozenEvent?.data?.reasons??null,
    examined:frozenEvent?.data?.examined??scan?.examined??null,
    validQuotes:frozenEvent?.data?.validQuotes??scan?.validQuotes??null,
-   disclosure:'controls-capped-and-unassessed-rows-may-be-absent;see-C-structured-exclusion-code'}};
+   disclosure:'controls-capped-and-unassessed-rows-may-be-absent;producer-emits-free-text-reason-only-no-exclusionKind;see-C-structured-exclusion-code'}};
 }
 /** 多期限矩阵：同案例各期限类型并列，跨期限矛盾显式标注，不合并成单一结论。 */
 function classifyReviewCasesMultiHorizon(rows=[],thresholds={},horizons=[1,3,5,10,20]){
@@ -230,4 +293,50 @@ function classifyReviewCasesMultiHorizon(rows=[],thresholds={},horizons=[1,3,5,1
  return {schemaVersion:1,kind:'dtl-review-case-multi-horizon',horizons,cases,
   canTrade:false,autoPromotion:false};
 }
-module.exports = { classifyReviewCases, classifyFrozenReview, classifyReviewCasesMultiHorizon, buildHypothesisDraft, CASE_TYPES, MISSED_REASONS, LEARNING_ELIGIBLE_TYPES };
+/**
+ * 对照行只读投影（供 readPickReviewResearch 原复盘入口消费）：
+ * near/contrast/blocked 行进入类型化合同视图，披露来源与学习资格；
+ * 不改正式复盘 counts/diagnostics/阈值口径，不写回任何状态。
+ * - 阈值仍须调用方声明（thresholds），未声明全部 unknown/不可学习，
+ *   投影只披露行与来源，不发明 successPct/missedPct。
+ * - horizonDays 未声明时用原登记主期限 1（pick-review-diagnostics
+ *   registeredPrimaryHorizon=1），来源显式披露，可由调用方覆盖。
+ * - near/contrast 的扫描范围来自生产者角色语义（qualified 池排名
+ *   4-6 / 去策略对照，decision-model.mjs retain），以结构化 role 为
+ *   据并披露 scopeSource；blocked 不借此获得排除身份，仍须
+ *   exclusionKind/旧字段，自由文本 reason 不猜。
+ * - 分母披露：生产者 blocked 对照上限 5、near 上限 3 且按 code 去重，
+ *   未入对照的 unassessed/blockedCounts 行不在本投影内，案例数不
+ *   等于全市场分母或独立样本数。
+ */
+function projectReviewControlCases({ day = null, asOf = null, rows = [], thresholds = {} } = {}) {
+  const horizonDays = finite(thresholds?.horizonDays) ? thresholds.horizonDays : 1;
+  const controls = (Array.isArray(rows) ? rows : []).filter(r => ['near', 'contrast', 'blocked'].includes(r?.role));
+  const enriched = controls.map(row => ({
+    ...row,
+    inScope: row.inScope === true || ['near', 'contrast'].includes(row.role),
+  }));
+  const result = classifyReviewCases(enriched, { ...thresholds, horizonDays });
+  const roleCounts = { near: 0, contrast: 0, blocked: 0 };
+  for (const row of controls) roleCounts[row.role]++;
+  return {
+    schemaVersion: 1,
+    kind: 'dtl-review-control-case-projection',
+    day: boundedText(day, 10), asOf: Number.isSafeInteger(asOf) ? asOf : null,
+    scope: 'current-review-day-controls-only',
+    readOnly: true, formalReviewUnchanged: true,
+    horizonDays, horizonSource: finite(thresholds?.horizonDays) ? 'caller-declared' : 'registered-primary-horizon-1',
+    scopeSource: 'producer-role-near-contrast-qualified-pool;blocked-requires-exclusion-identity',
+    thresholds: result.thresholds, thresholdsStatus: result.thresholdsStatus,
+    roleCounts, counts: result.counts, missedReasonCounts: result.missedReasonCounts,
+    learningEligibleCount: result.cases.filter(c => c.learningEligible).length,
+    cases: result.cases,
+    denominator: {
+      controlRows: controls.length,
+      disclosure: 'producer-caps-blocked-5-near-3-dedup-by-code;unassessed-and-blockedCounts-rows-absent;not-full-market-denominator;not-independent-samples',
+    },
+    limitations: result.limitations,
+    canTrade: false, changesWeights: false, autoPromotion: false,
+  };
+}
+module.exports = { classifyReviewCases, classifyFrozenReview, classifyReviewCasesMultiHorizon, buildHypothesisDraft, projectReviewControlCases, normalizeExclusion, CASE_TYPES, MISSED_REASONS, LEARNING_ELIGIBLE_TYPES, EXCLUSION_KINDS };

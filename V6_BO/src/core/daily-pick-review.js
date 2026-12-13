@@ -411,6 +411,15 @@ function readPickReviewResearch(options={}){
  const caseBuilder=require('./pick-review-diagnostics').buildReviewCaseIndex;
  if(caseBuilder)result.caseIndex=caseBuilder({day:result.day,rows:result.rows,knowledge,asOf:now,reviewHash:result.reviewHash,
   offset:options.caseOffset??0,limit:options.caseLimit??50,code:options.caseCode,category:options.caseCategory});
+ // DTL 只读投影：near/contrast/blocked 对照行进入类型化合同视图
+ // （来源/排除身份/学习资格披露），阈值仍由调用方声明，未声明时
+ // 全部 unknown；不改正式 counts/diagnostics/策略口径，不写回。
+ result.controlCaseProjection=require('./review-case-contract').projectReviewControlCases(
+  {day:result.day,asOf:now,rows:result.rows,thresholds:options.caseContractThresholds||{}});
+ // 重复错误跨日聚合：复用本入口已读的逐日 reviews 的原 warnings
+ // 类型码与 failureCases，只读汇总；身份冲突 fail-closed、重读幂等。
+ result.diagnosticsHistory=require('./pick-review-diagnostics').aggregateReviewDiagnosticsHistory(
+  reviews.map(r=>({day:r.day,warnings:r.diagnostics?.warnings,failureCases:r.diagnostics?.failureCases})));
  return result;
 }
 module.exports={controlInputs,selectedInputs,freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision,reviewOriginalPriceWindow:stockWindow,readPickReviewResearch};

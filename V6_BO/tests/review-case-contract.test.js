@@ -151,3 +151,125 @@ test('multi-horizon matrix flags cross-horizon contradiction',()=>{
  assert.equal(m.cases[0].byHorizon[20],'success');
  assert.equal(m.cases[0].crossHorizonContradiction,true);
 });
+
+const {projectReviewControlCases,EXCLUSION_KINDS}=require('../src/core/review-case-contract');
+const {dailyDiagnostics,aggregateReviewDiagnosticsHistory,WARNING_CODES}=require('../src/core/pick-review-diagnostics');
+
+test('exclusionKind known mapping, unknown/conflict fail-closed, legacy compat, free text not guessed',()=>{
+ const base={successPct:0,missedPct:5};
+ // 已知 kind：未涨=正确拒绝、明显上涨=漏选，身份披露齐全
+ let c=classifyReviewCases([row('blocked',-3,{exclusionKind:'sealed-limit',reason:'当前已封板，原模拟盘不能成交'})],base).cases[0];
+ assert.equal(c.type,'correct-rejection');assert.equal(c.learningEligible,true);
+ assert.equal(c.exclusionKind,'sealed-limit');assert.equal(c.exclusionKindStatus,'known');
+ assert.equal(c.exclusionSource,'exclusionKind');assert.match(c.originalReason,/封板/);
+ c=classifyReviewCases([row('blocked',9,{exclusion:{kind:'risk-reward-discipline'}})],base).cases[0];
+ assert.equal(c.type,'missed');assert.equal(c.exclusionKind,'risk-reward-discipline');
+ assert.equal(c.exclusionSource,'exclusion.kind');
+ // 未知 kind：无论涨跌 unknown+不可学习，原值有界披露，不降级猜测
+ for(const pct of [-3,9]){
+  c=classifyReviewCases([row('blocked',pct,{exclusionKind:'some-new-gate',excludedBy:'risk-gate'})],base).cases[0];
+  assert.equal(c.type,'unknown');assert.equal(c.reason,'exclusion-kind-unknown');
+  assert.equal(c.learningEligible,false);assert.equal(c.rawExclusionKind,'some-new-gate');
+ }
+ // 双源 kind 冲突 / 非字符串 kind => unknown
+ c=classifyReviewCases([row('blocked',-3,{exclusionKind:'sealed-limit',exclusion:{kind:'held-position'}})],base).cases[0];
+ assert.equal(c.type,'unknown');assert.equal(c.reason,'exclusion-kind-conflict');assert.equal(c.learningEligible,false);
+ c=classifyReviewCases([row('blocked',-3,{exclusionKind:42})],base).cases[0];
+ assert.equal(c.type,'unknown');assert.equal(c.exclusionKindStatus,'unknown-kind');
+ // 真实生产者现状：只有自由文本 reason => missing，不猜 kind
+ c=classifyReviewCases([row('blocked',-3,{reason:'原模拟盘已持有该股',source:'tencent',priceBasis:'unadjusted'})],base).cases[0];
+ assert.equal(c.type,'unknown');assert.equal(c.reason,'exclusion-reason-missing');
+ assert.equal(c.exclusionKind,null);assert.equal(c.exclusionKindStatus,'missing');
+ assert.equal(c.source,'tencent');assert.equal(c.priceBasis,'unadjusted');
+ // 旧合同字段兼容仍可显式排除；角色与排除身份矛盾 fail-closed
+ c=classifyReviewCases([row('blocked',-3,{exclusionReason:'liquidity'})],base).cases[0];
+ assert.equal(c.type,'correct-rejection');assert.equal(c.exclusionKindStatus,'legacy-field');
+ c=classifyReviewCases([row('selected',5,{exclusionKind:'sealed-limit'})],base).cases[0];
+ assert.equal(c.type,'unknown');assert.equal(c.reason,'exclusion-identity-conflicts-with-role');
+ assert.ok(EXCLUSION_KINDS.includes('held-position')&&EXCLUSION_KINDS.includes('weather-position-cap'));
+ // 草案准入：自报可学习但 kind 未知/冲突仍拒绝
+ const draft={hypothesis:'h',target:'t',refutation:'r',budget:{maxTrials:3}};
+ const forged={type:'correct-rejection',code:'000001',freezeHash:'a'.repeat(64),learningEligible:true,reason:null,exclusionKindStatus:'unknown-kind'};
+ assert.equal(buildHypothesisDraft(forged,draft).reason,'exclusion-kind-unknown-or-conflict');
+ assert.equal(buildHypothesisDraft({...forged,exclusionKindStatus:'known',exclusionKind:'bogus'},draft).reason,'exclusion-kind-unknown-or-conflict');
+ const okDraft=buildHypothesisDraft({...forged,exclusionKindStatus:'known',exclusionKind:'sealed-limit'},draft);
+ assert.equal(okDraft.status,'pending-owner-ruling');assert.equal(okDraft.exclusionKind,'sealed-limit');
+});
+
+test('control projection: near/contrast/blocked read-only, thresholds caller-declared, source disclosed',()=>{
+ const win=pct=>[{days:1,status:'observed',changePct:pct,target:'2026-01-05'}];
+ const rows=[
+  {code:'600000',role:'selected',freezeHash:'a'.repeat(64),windows:win(5)},
+  {code:'000001',role:'near',freezeHash:'a'.repeat(64),reason:'通过个股筛选，排名未进入前三',source:'tencent',priceBasis:'unadjusted',windows:win(9)},
+  {code:'000002',role:'contrast',freezeHash:'a'.repeat(64),reason:'同一合格池按原分数排序',windows:win(1)},
+  {code:'000003',role:'blocked',freezeHash:'a'.repeat(64),reason:'当前已封板，原模拟盘不能成交',exclusionKind:'sealed-limit',windows:win(-3)},
+  {code:'000004',role:'blocked',freezeHash:'a'.repeat(64),reason:'某新门禁',exclusionKind:'new-gate-x',windows:win(-3)},
+ ];
+ const snapshot=JSON.stringify(rows);
+ const p=projectReviewControlCases({day:'2026-01-02',asOf:123,rows,thresholds:{successPct:0,missedPct:5}});
+ assert.equal(JSON.stringify(rows),snapshot,'projection must not mutate input rows');
+ assert.deepEqual(p.roleCounts,{near:1,contrast:1,blocked:2});
+ assert.equal(p.readOnly,true);assert.equal(p.formalReviewUnchanged,true);
+ assert.equal(p.horizonDays,1);assert.equal(p.horizonSource,'registered-primary-horizon-1');
+ const byCode=Object.fromEntries(p.cases.map(c=>[c.code,c]));
+ assert.equal(byCode['000001'].type,'missed'); // near 角色语义=qualified 池内
+ assert.equal(byCode['000002'].type,'ordinary-non-hit');assert.equal(byCode['000002'].learningEligible,false);
+ assert.equal(byCode['000003'].type,'correct-rejection');assert.equal(byCode['000003'].exclusionKind,'sealed-limit');
+ assert.equal(byCode['000004'].type,'unknown');assert.equal(byCode['000004'].learningEligible,false);
+ assert.equal(p.learningEligibleCount,2);
+ assert.match(p.denominator.disclosure,/not-full-market-denominator/);
+ // 未声明阈值：只披露行与来源，全部 unknown/不可学习，不发明阈值
+ const q=projectReviewControlCases({day:'2026-01-02',rows});
+ assert.equal(q.thresholds,null);assert.equal(q.thresholdsStatus,'not-declared-pending-qs');
+ assert.equal(q.counts.unknown,4);assert.equal(q.learningEligibleCount,0);
+ assert.equal(q.cases[0].originalReason,'通过个股筛选，排名未进入前三');
+});
+
+test('warnings carry stable codes; cross-day aggregation idempotent, conflict fail-closed, unknown not guessed',()=>{
+ const hash='a'.repeat(64),at=Date.parse('2026-11-20T10:10:00+08:00');
+ const frozen=[{hash,data:{day:'2026-11-20',at,rule:'fixture',status:'selected',
+  scan:{status:'partial',examined:2,validQuotes:1},selected:[{code:'600000'}],controls:[]}}];
+ const rows=[{code:'600000',role:'selected',freezeHash:hash,sector:'SW_A',windows:[{target:'2026-11-23',status:'observed',changePct:-2}]}];
+ const d=dailyDiagnostics(frozen,rows);
+ assert.ok(d.warnings.length>=1);
+ for(const w of d.warnings){assert.ok(WARNING_CODES.includes(w.code),w.code);assert.equal(w.day,'2026-11-20');assert.ok(w.reason);}
+ assert.ok(d.warnings.some(w=>w.code==='scan-evidence-incomplete'));
+ const day=(date,warnings,failureCases=[])=>({day:date,warnings,failureCases});
+ const w=(code,freeze,extra={})=>({code,reason:'r-'+code,at,rule:'fixture',freezeHash:freeze,...extra});
+ const input=[
+  day('2026-11-20',[w('scan-evidence-incomplete',hash),{reason:'历史无码警告',freezeHash:hash}],
+   [{code:'600000',freezeHash:hash,kind:'down',target:'2026-11-23',status:'observed'}]),
+  day('2026-11-23',[w('scan-evidence-incomplete','b'.repeat(64))],
+   [{code:'600001',freezeHash:'b'.repeat(64),kind:'down',target:'2026-11-24',status:'observed'}]),
+  day('2026-11-24',[w('no-selected-records','c'.repeat(64))]),
+ ];
+ const agg=aggregateReviewDiagnosticsHistory(input);
+ assert.equal(agg.inputDays,3);assert.equal(agg.daysWithWarnings,3);
+ assert.deepEqual(agg.repeatedWarningCodes,['scan-evidence-incomplete']);
+ assert.deepEqual(agg.repeatedFailureKinds,['down']);
+ assert.equal(agg.unknownCodeOccurrences,1);
+ const scan=agg.byWarningCode.find(g=>g.code==='scan-evidence-incomplete');
+ assert.equal(scan.dayCount,2);assert.deepEqual(scan.days,['2026-11-20','2026-11-23']);
+ assert.equal(scan.freezeHashes.length,2);assert.equal(scan.repeated,true);
+ // 重复执行/重读同一输入幂等：整份输入重复不翻倍计数
+ const again=aggregateReviewDiagnosticsHistory([...input,...input]);
+ assert.equal(again.warningOccurrences,agg.warningOccurrences);
+ assert.equal(again.failureOccurrences,agg.failureOccurrences);
+ assert.ok(again.duplicateOccurrencesIgnored>0);
+ assert.deepEqual(aggregateReviewDiagnosticsHistory(input),agg);
+ // 身份冲突整组剔除：同日同码同 freeze 但 reason 不同
+ const conflict=aggregateReviewDiagnosticsHistory([
+  day('2026-11-20',[w('scan-evidence-incomplete',hash),w('scan-evidence-incomplete',hash,{reason:'另一说法'})]),
+  day('2026-11-23',[w('scan-evidence-incomplete','b'.repeat(64))]),
+ ]);
+ assert.equal(conflict.conflictingIdentities,1);
+ assert.equal(conflict.byWarningCode.find(g=>g.code==='scan-evidence-incomplete').dayCount,1);
+ assert.deepEqual(conflict.repeatedWarningCodes,[]);
+ // 无效失败 kind 剔除披露；无效日期条目披露
+ const invalid=aggregateReviewDiagnosticsHistory([
+  {day:'bad',warnings:[w('scan-evidence-incomplete',hash)]},
+  day('2026-11-20',[],[{code:'600000',freezeHash:hash,kind:'bogus'}]),
+ ]);
+ assert.equal(invalid.invalidEntries,1);assert.equal(invalid.invalidFailureCases,1);
+ assert.equal(invalid.failureOccurrences,0);
+});
