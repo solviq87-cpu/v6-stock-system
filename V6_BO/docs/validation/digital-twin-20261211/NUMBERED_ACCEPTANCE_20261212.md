@@ -1,5 +1,7 @@
 # 原编号真实验收进度
 
+2026-12-13用户明确撤销本线停止决定，原80/452恢复执行，见[#168恢复记录](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7664202592)。已合正式基线41/80、341/452；本接续[第28批](capability-acceptance-numbered-batch28-20261213/README.md)只按原43.a/f各自方法条件继承，候选**41/80、343/452**，最终门禁与正常合并待。原43整体及真实四类/失败研究不代签；原39整项及109条件仍保留。原4股×500日线首次扩样已实际完成、独立算术与原消费者接线继续，见[value-resume-20261213](value-resume-20261213/README.md)。旧收口说明保留为历史截点，不能再作暂停授权。
+
 原80项、452细分文字不改。dev已正常合[#1061](https://github.com/solviq87-cpu/v6-stock-system/pull/1061)：**41/80、341/452**，准确09fe全部19检查+smoke、主15819/15819及browser成功，实际父树读回吻合，见[准确回执](resume-20261212/stage-09fe-merged-gates.json)。保留39整项/111条件，原文/失败/旧签认不变。按用户最新价值收口，不再为比例新增人工实验；原26a新组未执行，43a/f仅工程方法继承不新增验收。见[完整中文交付](VALUE_CLOSEOUT_20261212.md)及[逐ID价值分类](remaining111-value-review-20261212/README.md)。比例不代表真实策略研究成熟度。
 
 [原64拒入及62通知缺口](DATA_REJECTION_AND_PRIORITY_INHERITED_20261212.md)：8源/测试未变、reader已变化边界单列，原unit100未识破保留；62f仍因真实普通active阻风险而未签，交C/A。原48b未见真实A→B替换差异，不借移除/调权结案。
@@ -39,6 +41,7 @@
 |[编号第二十五批](capability-acceptance-numbered-batch25-20261212/README.md)|6|336|24|
 |[编号第二十六批](capability-acceptance-numbered-batch26-20261212/README.md)|4|340|—|
 |[编号第二十七批](capability-acceptance-numbered-batch27-20261213/README.md)|1|341|64|
+|[编号第二十八批](capability-acceptance-numbered-batch28-20261213/README.md)|2|343（候选）|—|
 
 当前分支整项：01、02、03、05、06、07、08、24、29、33、34、35、37、38、39、46、52、55、56、57、58、59、60、61、63、65、66、67、68、69、70、71、72、73、74、75、76、77、78、79。每条原文字、直接证据hash及限制见[逐条件表](ACCEPTANCE_80.md)。各批只继承已有实际结果/准确原CI并保留失败，不重跑旧实验，不把低样本/未知补成成功。
 

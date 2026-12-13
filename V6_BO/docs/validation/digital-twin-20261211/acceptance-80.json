@@ -1124,6 +1124,13 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/cap-size-consumer-independent-20261212/review.json",
       "summary": "只缺数接续/幂等/耐久/时点及预算控制，容量和真实样本0；旧12/6/12/2按原版本保留，真实正向与40a仍未验收",
       "testedVersion": "48cee/69959/0ec/e0ac分版本真实控制；组合e443源码guard仅身份核验，无后台部署"
+    },
+    {
+      "id": "E-NUMBERED28-43-AF",
+      "kind": "原精确CI真实journal/复盘/index执行及独立只读复核；人工工程方法",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/failure-case-method-evidence-20261212/evidence.json",
+      "summary": "同一人工选择4负窗口保存/案例索引/原cutoff重演；不是4真实失败股/成交亏损或整项43，临时journal原test清理",
+      "testedVersion": "7517e5e107390b5f96440b87e6c2da0bc923d582；5源/测试与7145逐字相同"
     }
   ],
   "knownData": [
@@ -7899,14 +7906,23 @@
         "V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-independent.json",
         "V6_BO/docs/validation/digital-twin-20261211/ABLATION500_20261212.md",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-followup-20261212/audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-followup-20261212/README.md"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-followup-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/failure-case-method-evidence-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/failure-case-method-evidence-20261212/evidence.json",
+        "V6_BO/docs/validation/digital-twin-20261211/failure-case-method-evidence-20261212/ci-excerpt.json",
+        "V6_BO/tests/intelligent-linkage-review-case-index.test.js",
+        "V6_BO/tests/helpers/review-case-fixture.js",
+        "V6_BO/src/core/daily-pick-review.js",
+        "V6_BO/src/core/research-workspace-store.js",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch28-20261213/README.md"
       ],
       "evidence": [
         "E-EVAL",
         "E-RISK-PATTERN-REVIEW",
         "E-DAILY-500-PUBLIC",
         "E-DAILY-500-INDEPENDENT",
-        "E-RESUME-INTAKE"
+        "E-RESUME-INTAKE",
+        "E-NUMBERED28-43-AF"
       ],
       "knownLimits": [
         "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。",
@@ -7917,8 +7933,11 @@
         {
           "id": "43.a",
           "requirement": "建立失败案例库",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED28-43-AF"
+          ],
+          "proofLimit": "原7517 CI7686真实freezeBoard→analysis journal→dailyReview→buildReviewCaseIndex，将同1个人工选择的3/5/10/20期4个负close窗口索引为window-loss，保freezeHash/reviewHash/archiveHash等原引用；T+1 down仍0、selectionErrorCertified=false。只签已有失败案例库工程/方法，不冒4个真实失败股、实际交易亏损、选股误判或总体统计。临时test journal由原test清理，本次继承原CI断言，不宣称真实市场raw长期保留；43b-e及整项43仍未验收。"
         },
         {
           "id": "43.b",
@@ -7947,8 +7966,11 @@
         {
           "id": "43.f",
           "requirement": "保存失败时的后续走势",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED28-43-AF"
+          ],
+          "proofLimit": "原7517 CI7686/7687真实analysis事件保存bars及后续窗口，dailyReview保存原facts(windows)及archiveHash/observationHash/knownAt；补齐中间bar后当前missing=0，按原cutoff重建oldIndex仍deepEqual且原picks/research事件前缀保留。仅同1个人工选择4个后续窗口的保存/重演方法，不冒4真实失败股、真实成交净亏或实际市场研究成熟。临时test journal原test清理，只继承已执行CI方法证据；43b-e不附加为本条前提，亦未被本条代签。"
         },
         {
           "id": "43.g",
@@ -19282,8 +19304,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 174,
-    "newCatalogReferences": 63,
+    "catalogAfter": 175,
+    "newCatalogReferences": 64,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -19318,13 +19340,13 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 986,
+    "assetPathsAfter": 992,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
       "newCatalogReferences": 23
     },
-    "catalogCountMaintenance": "第27仅64g验收到41/341；随后原40消费者源码接线/原件索引不新签条件。全部旧路径/旧计数截点保留，新文件不是市场样本或重复实验。",
+    "catalogCountMaintenance": "第28仅43a/f既有工程方法追加至41/343；原43b-e与整项未验收，所有旧计数截点/原件/失败保留。定位路径不是新实验或真实样本。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 111,
       "catalogAfter": 141,
@@ -19421,6 +19443,12 @@
       "catalogAfter": 173,
       "newCatalogReferences": 62,
       "assetPathsAfter": 914
+    },
+    "priorCountsBeforeNumbered28": {
+      "catalogBefore": 111,
+      "catalogAfter": 174,
+      "newCatalogReferences": 63,
+      "assetPathsAfter": 986
     }
   },
   "currentContinuation20261212": {
@@ -19430,8 +19458,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 174,
-    "newCatalogReferences": 57,
+    "catalogAfter": 175,
+    "newCatalogReferences": 58,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -19867,14 +19895,14 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 986,
+    "assetPathsAfter": 992,
     "newLocatedAssetPaths": 88,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
       "catalogAfter": 134,
       "newCatalogReferences": 17
     },
-    "catalogCountMaintenance": "第27仅64g验收到41/341；随后原40消费者源码接线/原件索引不新签条件。全部旧路径/旧计数截点保留，新文件不是市场样本或重复实验。",
+    "catalogCountMaintenance": "第28仅43a/f既有工程方法追加至41/343；原43b-e与整项未验收，所有旧计数截点/原件/失败保留。定位路径不是新实验或真实样本。",
     "priorCatalogCountsAtNumbered15": {
       "catalogBefore": 117,
       "catalogAfter": 141,
@@ -19974,6 +20002,12 @@
       "catalogAfter": 173,
       "newCatalogReferences": 56,
       "assetPathsAfter": 914
+    },
+    "priorCountsBeforeNumbered28": {
+      "catalogBefore": 117,
+      "catalogAfter": 174,
+      "newCatalogReferences": 57,
+      "assetPathsAfter": 986
     }
   },
   "laterContinuation20261212": {
@@ -20219,6 +20253,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch27-20261213/audit.json",
       "sha256": "542a9494f13e37bb051e46a00539eb251901a88dcd8a558c97312142f1fa04a6",
       "newConditionCount": 1
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch28-20261213/audit.json",
+      "sha256": "7c962ca60947230403fe2a30f83019071fc064b9f1580213f53a5b04b8d07e48",
+      "newConditionCount": 2
     }
   ],
   "officialArchiveIncrement20261212": {
