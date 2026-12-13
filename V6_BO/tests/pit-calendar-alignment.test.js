@@ -39,7 +39,10 @@ test('500 cap preserved exactly: 500 aligned, 501 rejected as cap (not alignment
   {tradeDates:cal,stocks:mkUnique(500)}).status,'aligned');
  const over=assessCalendarAlignment({tradeDates:cal,stocks:mkUnique(501)});
  assert.equal(over.status,'misaligned');assert.equal(over.overStockCap,true);
- assert.equal(over.alignedStockCount,501); // rows fine; cap is the blocker
+ // Over-cap is rejected by count alone WITHOUT scanning rows (resource
+ // bound); aligned count is therefore 0/unknown, never a scanned 501.
+ assert.equal(over.alignedStockCount,0);assert.equal(over.scanTruncated,true);
+ assert.equal(over.stocks.length,0);
  assert.throws(()=>assertCalendarAlignment(
   {tradeDates:cal,stocks:mkUnique(501)}),/超过现有上限500.*C\/DAT裁定/);
  assert.equal(MAX_STOCKS_PER_BUNDLE,500);
@@ -200,4 +203,27 @@ test('original entry consumption: script receipt carries alignment fingerprint',
  const history=JSON.parse(fs.readFileSync(out,'utf8'));
  assert.equal(history.stocks[0].bars.length,dates.length);
  assert.equal(history.calendarAlignment,undefined);
+});
+
+test('resource bound: over-cap bundle rows are never scanned',()=>{
+ let rowAccess=0;
+ const stocks=Array.from({length:100000},(_,i)=>({code:'sh.'+String(600000+i),
+  get rowDates(){rowAccess++;return [...cal];}}));
+ const r=assessCalendarAlignment({tradeDates:cal,stocks});
+ assert.equal(r.overStockCap,true);assert.equal(r.status,'misaligned');
+ assert.equal(r.stockCount,100000);assert.equal(r.scanTruncated,true);
+ assert.equal(rowAccess,0);
+});
+test('resource bound: over-long calendar and extra tail scan are truncated',()=>{
+ const hugeCal=weekdays(200000);
+ const c=assessTradeCalendar(hugeCal);
+ assert.equal(c.ok,false);assert.equal(c.issues[0].kind,'too-long');
+ assert.equal(c.scanTruncated,true);assert.equal(c.length,200000);
+ assert.ok(c.dateSet.size<=10001);
+ const tail=assessCalendarAlignment({tradeDates:cal,
+  stocks:[stock('sh.600001',[...cal,...Array(100000).fill(cal[0])])]});
+ assert.equal(tail.status,'misaligned');
+ assert.equal(tail.stocks[0].status,'length-mismatch');
+ assert.equal(tail.scanTruncated,true);
+ assert.ok(tail.stocks[0].mismatches.length<=5);
 });

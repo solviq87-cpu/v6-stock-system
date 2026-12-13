@@ -61,7 +61,11 @@ function assessTradeCalendar(tradeDates,{
   issues.push({kind:'too-long',length:tradeDates.length,maxDates});
  const dateSet=new Set();
  let sampled=0;
- for(let i=0;i<tradeDates.length;i++){
+ // Bounded scan: an over-long calendar is already rejected by length;
+ // scanning (and hashing) all of it would be a resource regression versus
+ // the bridge's original early length gate.
+ const scanLength=Math.min(tradeDates.length,maxDates+1);
+ for(let i=0;i<scanLength;i++){
   const d=tradeDates[i];
   let issue=null;
   if(!isDate(d))issue={kind:'invalid-date',index:i,date:String(d)};
@@ -71,7 +75,8 @@ function assessTradeCalendar(tradeDates,{
   if(isDate(d))dateSet.add(d);
   if(issue&&sampled<MAX_MISMATCH_SAMPLES_TOTAL){issues.push(issue);sampled++;}
  }
- return {ok:issues.length===0,issues,dateSet,length:tradeDates.length};
+ return {ok:issues.length===0,issues,dateSet,length:tradeDates.length,
+  scanTruncated:tradeDates.length>scanLength};
 }
 
 /**
@@ -83,7 +88,7 @@ function assessTradeCalendar(tradeDates,{
  * than the calendar are missing the tail dates, longer carry extra dates;
  * a same-length hole+shift surfaces as date-mismatch at the first hole.
  */
-function assessCalendarAlignment({tradeDates,stocks,
+function assessCalendarAlignment({tradeDates,stocks,stockCount,
  maxStocks=MAX_STOCKS_PER_BUNDLE,minDates,maxDates}={}){
  const calendar=assessTradeCalendar(tradeDates,{minDates,maxDates});
  const report={
@@ -94,7 +99,8 @@ function assessCalendarAlignment({tradeDates,stocks,
   calendarLength:calendar.length,
   calendarIssues:calendar.issues,
   maxStocksPerBundle:maxStocks,
-  stockCount:Array.isArray(stocks)?stocks.length:0,
+  stockCount:Number.isSafeInteger(stockCount)&&stockCount>=0?stockCount:
+   Array.isArray(stocks)?stocks.length:0,
   overStockCap:false,
   alignedStockCount:0,
   misalignedStockCount:0,
@@ -108,8 +114,17 @@ function assessCalendarAlignment({tradeDates,stocks,
   report.fingerprint=fingerprint(report,tradeDates);
   return freezeReport(report);
  }
- report.overStockCap=stocks.length>maxStocks;
- report.expectedRows=calendar.length*stocks.length;
+ report.overStockCap=report.stockCount>maxStocks;
+ report.expectedRows=calendar.length*report.stockCount;
+ if(report.overStockCap){
+  // Fail closed WITHOUT scanning rows: the original bridge rejected
+  // >500 before touching any row; mapping/scanning an unbounded bundle
+  // first would regress CPU/memory on exactly the pathological input.
+  report.scanTruncated=true;
+  report.misalignedStockCount=report.stockCount;
+  report.fingerprint=fingerprint(report,tradeDates);
+  return freezeReport(report);
+ }
  const seenCodes=new Set();
  let samplesLeft=MAX_MISMATCH_SAMPLES_TOTAL;
  for(const item of stocks){
@@ -160,8 +175,12 @@ function assessCalendarAlignment({tradeDates,stocks,
     }
     if(isDate(d))seenDates.add(d);
    }
-   // Extra tail rows: still identity-checked, never silently dropped.
-   for(let i=n;i<rowDates.length;i++){
+   // Extra tail rows: identity-checked within a bounded sample; the
+   // length-mismatch already fails the stock, so scanning an unbounded
+   // tail adds cost without changing the verdict.
+   const tailEnd=Math.min(rowDates.length,n+MAX_MISMATCH_SAMPLES_PER_STOCK);
+   if(rowDates.length>tailEnd)report.scanTruncated=true;
+   for(let i=n;i<tailEnd;i++){
     const d=rowDates[i];
     if(!isDate(d))fail('invalid-row-date',{index:i,date:String(d)});
     else if(seenDates.has(d))fail('duplicate-row-date',{index:i,date:d});
@@ -182,7 +201,9 @@ function assessCalendarAlignment({tradeDates,stocks,
 function fingerprint(report,tradeDates){
  const h=createHash('sha256');
  h.update('pit-calendar-alignment/v1\n');
- h.update(Array.isArray(tradeDates)?tradeDates.join(','):'<no-calendar>');
+ h.update(Array.isArray(tradeDates)?
+   tradeDates.slice(0,MAX_CALENDAR_DATES+1).join(',')+
+   `|calLen=${tradeDates.length}`:'<no-calendar>');
  h.update('\n');
  for(const s of report.stocks)
   h.update(`${s.code}|${s.rowCount}|${s.status}|${s.firstMismatchIndex}\n`);

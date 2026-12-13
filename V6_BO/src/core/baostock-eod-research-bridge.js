@@ -68,9 +68,13 @@ function normalizeBaoStockBundle(bundle,{now=Date.now()}={}){
  // dates + duplicate identity + the unchanged 500-stock cap, fail-closed
  // with a routable reason. Alignment never certifies full-market roster.
  const calendarAlignment=assertCalendarAlignment({tradeDates:dates,
-  stocks:bundle.stocks.map(item=>({code:item?.code,
-   rowDates:Array.isArray(item?.kline?.rows)
-    ?item.kline.rows.map(r=>r?.date):null}))});
+  stockCount:bundle.stocks.length,
+  // Over-cap bundles are rejected by count alone; never map/scan their
+  // rows first (resource bound preserved from the original early gate).
+  stocks:bundle.stocks.length>MAX_STOCKS_PER_BUNDLE?[]:
+   bundle.stocks.map(item=>({code:item?.code,
+    rowDates:Array.isArray(item?.kline?.rows)
+     ?item.kline.rows.map(r=>r?.date):null}))});
  const dateSet=assessTradeCalendar(dates).dateSet;
  let lastQueryAt=c.observedAt;
  const stocks=[],symbols=new Set();
