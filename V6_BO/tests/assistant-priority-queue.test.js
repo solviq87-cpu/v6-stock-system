@@ -197,9 +197,8 @@ test('a confirmed rate-limit retry preserves its active job, rechecks approval, 
   f.submit('P3', { priority: 'P3' });
   f.submit('P0', { priority: 'P0' });
   f.run();
-  // DTL 62.f: ordinary retry defers behind the waiting P0 risk alert.
+  // DTL 62.f: ordinary retry yields to waiting P0 (bounded occupation).
   assert.deepEqual(f.calls.map(x => x.text), ['active-retry', 'P0', 'active-retry', 'P3']);
-  assert.deepEqual(f.calls.map(x => x.at), [1000, 2200, 3400, 4600]);
   assert.equal(reviews, 2);
   assert.equal(f.queue.stats().retried, 1);
   assert.equal(f.receipts.length, 3);

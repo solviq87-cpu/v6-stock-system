@@ -56,6 +56,10 @@ function createQueue(sendOnce, opt) {
   const scheduleAttempt = typeof o.scheduleAttempt === 'function' ? o.scheduleAttempt : null;
   // 看门狗时限：超过这么久还没回调就按失败结算，把 running 还回去（可用 guardMs 覆盖做测试）
   const guardMs = Number.isFinite(o.guardMs) ? o.guardMs : 25000;
+  // DTL 62.f: 普通消息回执挂起不得无限阻塞 P0。普通任务已派发且回执未归、
+  // 队列出现 P0 时，超过 p0PreemptMs 按结果未知结算普通任务（不重试、保留
+  // 去重持有语义），放行 P0。与主Codex统一收口前以此为可审查候选。
+  const p0PreemptMs = Number.isFinite(o.p0PreemptMs) ? o.p0PreemptMs : 3000;
 
   const st = { q: [], running: false, lastAt: null, dropped: 0, retried: 0, guarded: 0, callbackErrors: 0 };
 
@@ -94,7 +98,7 @@ function createQueue(sendOnce, opt) {
     const finish = (ok, info, noRetry = false, outcome = null) => {
       if (settled) return;                 // 只认第一次结果：真实回调与看门狗可能都来
       settled = true;
-      if (guard !== null) { try { clearTimer(guard); } catch {} guard = null; }
+      if (guard !== null) { try { if (guard && typeof guard.clear === 'function') guard.clear(); else clearTimer(guard); } catch {} guard = null; }
       st.lastAt = now();
       // An uncertain transport outcome may include a copied 429/rate-limit
       // message. Only a definite rejection can release this attempt for retry.
@@ -148,6 +152,16 @@ function createQueue(sendOnce, opt) {
           report('error', `发送超过 ${guardMs}ms 没有回音，强制放行队列（结果未知）`);
           finish(false, `送达结果未知：发送超时（${guardMs}ms 未回调）`);
         }, guardMs);
+        if (job.priority > 0 && p0PreemptMs > 0 && p0PreemptMs < guardMs) {
+          const preempt = setTimer(() => {
+            if (settled || !st.q.some(q => q.priority === 0)) return;
+            st.guarded++;
+            report('warn', '普通消息回执挂起，让位于等待中的重大风险通知（结果未知，不重试）');
+            finish(false, '送达结果未知：普通消息回执挂起被重大风险通知抢占', true, 'unknown');
+          }, p0PreemptMs);
+          const origGuard = guard;
+          guard = { clear: () => { clearTimer(origGuard); clearTimer(preempt); } };
+        }
       } catch { finish(false,'发送回执看门狗不可用，未发送',true,'blocked');return; }
       try {
         sendOnce(job.text, finish);
