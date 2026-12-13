@@ -1,10 +1,10 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {classifyReviewCases,buildHypothesisDraft,LEARNING_ELIGIBLE_TYPES}=require('../src/core/review-case-contract');
+const {classifyReviewCases,classifyFrozenReview,classifyReviewCasesMultiHorizon,buildHypothesisDraft,LEARNING_ELIGIBLE_TYPES}=require('../src/core/review-case-contract');
 const row=(role,changePct,extra={})=>({code:'000001',freezeHash:'a'.repeat(64),role,windows:[{status:'observed',changePct,target:'2026-01-05'}],...extra});
 
 test('four case types classified descriptively with caller thresholds',()=>{
- const r=classifyReviewCases([row('selected',5),row('selected',-2),row('near',8,{scanStatus:'timeout'}),row('blocked',-3,{excludedBy:'risk-gate',exclusionReason:'liquidity'})],{successPct:0,missedPct:5});
+ const r=classifyReviewCases([row('selected',5),row('selected',-2,{code:'000002'}),row('near',8,{code:'000003',scanStatus:'timeout'}),row('blocked',-3,{code:'000004',excludedBy:'risk-gate',exclusionReason:'liquidity'})],{successPct:0,missedPct:5});
  assert.deepEqual(r.counts,{success:1,failure:1,missed:1,'correct-rejection':1,'ordinary-non-hit':0,unknown:0});
  assert.equal(r.cases[2].missedReason,'missed-scan');
  assert.equal(r.thresholdsStatus,'caller-declared');
@@ -51,7 +51,7 @@ test('not risen is not correct-rejection; ordinary non-hit is not missed',()=>{
  assert.equal(c.type,'missed');assert.equal(c.learningEligible,true);
  // 无冻结信号身份 => unknown
  c=classifyReviewCases([{code:'000001',role:'selected',windows:[{status:'observed',changePct:5}]}],base).cases[0];
- assert.equal(c.type,'unknown');assert.equal(c.reason,'frozen-signal-identity-missing');
+ assert.equal(c.type,'unknown');assert.equal(c.reason,'frozen-signal-identity-missing-or-invalid');
 });
 
 test('multi-horizon requires declared horizon, uses that window only',()=>{
@@ -65,10 +65,10 @@ test('learning eligibility gates hypothesis draft admission for all case types',
  const base={successPct:0,missedPct:5};
  const draft={hypothesis:'h',target:'t',refutation:'r',budget:{maxTrials:3}};
  const cases=classifyReviewCases([
-  row('selected',5),row('selected',-2),
-  row('near',8,{scanStatus:'timeout'}),
-  row('blocked',-3,{excludedBy:'risk-gate'}),
-  row('near',1),row('blocked',-3),
+  row('selected',5),row('selected',-2,{code:'000002'}),
+  row('near',8,{code:'000003',scanStatus:'timeout'}),
+  row('blocked',-3,{code:'000004',excludedBy:'risk-gate'}),
+  row('near',1,{code:'000005'}),row('blocked',-3,{code:'000006'}),
  ],base).cases;
  assert.deepEqual(cases.map(c=>c.type),['success','failure','missed','correct-rejection','ordinary-non-hit','unknown']);
  assert.deepEqual(LEARNING_ELIGIBLE_TYPES,['success','failure','missed','correct-rejection']);
@@ -114,4 +114,40 @@ test('draft admission idempotent and does not mutate input',()=>{
  assert.deepEqual(a,b);assert.equal(a.status,'pending-owner-ruling');
  const rejected=Object.freeze({...c,type:'ordinary-non-hit',learningEligible:false});
  assert.deepEqual(buildHypothesisDraft(rejected,draft),buildHypothesisDraft(rejected,draft));
+});
+
+test('duplicate identity conflict, forged hash, feature passthrough, draft fingerprint',()=>{
+ const dup=classifyReviewCases([row('selected',5),row('selected',-2)],{successPct:0,missedPct:5});
+ assert.deepEqual(dup.cases.map(c=>c.type),['unknown','unknown']);
+ assert.equal(dup.cases[0].reason,'duplicate-case-conflict');
+ assert.equal(dup.cases[0].learningEligible,false);
+ const forged=classifyReviewCases([{...row('selected',5),freezeHash:'not-a-hash'}],{successPct:0,missedPct:5});
+ assert.equal(forged.cases[0].type,'unknown');
+ const feat=classifyReviewCases([row('selected',5,{score:88,sector:'SW_A'})],{successPct:0,missedPct:5}).cases[0];
+ assert.equal(feat.score,88);assert.equal(feat.sector,'SW_A');assert.equal(feat.grossOnly,true);
+ const draft={hypothesis:'h',target:'t',refutation:'r',budget:{maxTrials:3}};
+ const d1=buildHypothesisDraft(feat,draft),d2=buildHypothesisDraft(feat,draft);
+ assert.equal(d1.draftFingerprint,d2.draftFingerprint);
+ assert.match(d1.draftFingerprint,/^[a-f0-9]{64}$/);
+ assert.equal(d1.discoveryCaseRefs[0].freezeHash,feat.freezeHash);
+ assert.equal(buildHypothesisDraft({...feat,freezeHash:'x'},draft).status,'rejected');
+});
+test('frozen adapter injects scan status, denominator disclosed, text reason not guessed',()=>{
+ const ev={hash:'c'.repeat(64),data:{scan:{status:'finished'},blockedCounts:{risk:2},reasons:['x']}};
+ const r=classifyFrozenReview(ev,[
+  {code:'000001',role:'near',windows:[{status:'observed',changePct:9,target:'2026-01-05'}]},
+  {code:'000002',role:'blocked',reason:'风险门禁',windows:[{status:'observed',changePct:-3,target:'2026-01-05'}]},
+ ],{successPct:0,missedPct:5});
+ assert.equal(r.cases[0].type,'missed');
+ assert.equal(r.cases[1].type,'unknown');
+ assert.equal(r.cases[1].reason,'exclusion-reason-missing');
+ assert.deepEqual(r.denominator.blockedCounts,{risk:2});
+});
+test('multi-horizon matrix flags cross-horizon contradiction',()=>{
+ const r={code:'000001',freezeHash:'a'.repeat(64),role:'selected',
+  windows:[{status:'observed',changePct:-5,horizonDays:5},{status:'observed',changePct:8,horizonDays:20}]};
+ const m=classifyReviewCasesMultiHorizon([r],{successPct:0,missedPct:5},[5,20]);
+ assert.equal(m.cases[0].byHorizon[5],'failure');
+ assert.equal(m.cases[0].byHorizon[20],'success');
+ assert.equal(m.cases[0].crossHorizonContradiction,true);
 });

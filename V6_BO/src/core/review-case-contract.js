@@ -14,6 +14,9 @@
  * - 假设草案绑定 case 身份/原 hash/目标/反证/预算，状态恒
  *   'pending-owner-ruling'，不自动晋级、不改权重。
  */
+const crypto=require('node:crypto');
+const digest=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const hash64=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const CASE_TYPES = ['success', 'failure', 'missed', 'correct-rejection', 'ordinary-non-hit', 'unknown'];
 // 唯一学习资格口径：分类层与假设草案准入层共用，防两处漂移。
 // unknown/ordinary-non-hit 永不进入假设草案与自动学习。
@@ -56,13 +59,19 @@ function classifyReviewCases(rows = [], thresholds = {}) {
   const { successPct, missedPct, horizonDays } = thresholds;
   const thresholdsValid = finite(successPct) && finite(missedPct);
   const cases = [];
+  const seen=new Map(),dupKeys=new Set();
+  for(const row of Array.isArray(rows)?rows:[]){
+   const k=JSON.stringify([row?.freezeHash,row?.code,row?.role,finite(horizonDays)?horizonDays:null]);
+   if(seen.has(k))dupKeys.add(k);else seen.set(k,row);}
   const counts = Object.fromEntries(CASE_TYPES.map(t => [t, 0]));
   const missedReasonCounts = Object.fromEntries(MISSED_REASONS.map(r => [r, 0]));
   for (const row of Array.isArray(rows) ? rows : []) {
     let type = 'unknown', reason = null;
     const { window: win, reason: winReason } = matureWindow(row, horizonDays);
     if (!thresholdsValid) reason = 'thresholds-not-declared';
-    else if (!row.freezeHash) reason = 'frozen-signal-identity-missing';
+    else if (!hash64(row.freezeHash)) reason = 'frozen-signal-identity-missing-or-invalid';
+    else if (dupKeys.has(JSON.stringify([row.freezeHash,row.code,row.role,finite(horizonDays)?horizonDays:null])))
+      reason = 'duplicate-case-conflict';
     else if (!win) reason = winReason;
     else if (row.role === 'selected') type = win.changePct >= successPct ? 'success' : 'failure';
     else if (row.role === 'blocked') {
@@ -92,6 +101,14 @@ function classifyReviewCases(rows = [], thresholds = {}) {
       horizonDays: finite(horizonDays) ? horizonDays : (win?.horizonDays ?? win?.days ?? null),
       // 错误/未知标签不得进入自动学习：仅证据齐全的四类可学习。
       learningEligible: LEARNING_ELIGIBLE_TYPES.includes(type),
+      // 特征透传供 42.a 共同特征提取；只透传已有字段，不补造。
+      score: finite(row.score)?row.score:null,
+      opposition: finite(row.opposition)?row.opposition:null,
+      sector: typeof row.sector==='string'?row.sector:null,
+      ruleFingerprint: hash64(row.ruleFingerprint)?row.ruleFingerprint:null,
+      benchmarkPct: finite(win?.benchmarkPct)?win.benchmarkPct:null,
+      excessPct: win&&finite(win.benchmarkPct)?win.changePct-win.benchmarkPct:null,
+      grossOnly: !(win&&finite(win.benchmarkPct)),
       reason: type === 'unknown' ? reason : null,
     });
   }
@@ -145,14 +162,27 @@ function buildHypothesisDraft(caseRow, { hypothesis, target, refutation, budget 
     return reject('learning-eligible-flag-not-true');
   if (caseRow.reason != null && caseRow.reason !== '')
     return reject('case-identity-conflict-reason-present');
-  if (!caseRow.code || !caseRow.freezeHash)
-    return reject('case-identity-or-original-hash-missing');
+  if (!caseRow.code || !hash64(caseRow.freezeHash))
+    return reject('case-identity-or-original-hash-missing-or-invalid');
   if (!text(hypothesis) || !text(target) || !text(refutation))
     return reject('hypothesis-target-refutation-required');
   if (!budget || !Number.isSafeInteger(budget.maxTrials) || budget.maxTrials < 1)
     return reject('trial-budget-required');
+  const draftBody={caseType:caseRow.type,code:caseRow.code,
+    originalHash:caseRow.freezeHash,horizonDays:caseRow.horizonDays??null,
+    changePct:caseRow.changePct??null,targetDate:caseRow.target??null,
+    missedReason:caseRow.missedReason??null,
+    hypothesis:hypothesis.trim(),target:target.trim(),refutation:refutation.trim(),
+    budget:{maxTrials:budget.maxTrials}};
   return {
     status: 'pending-owner-ruling',
+    draftFingerprint:digest(draftBody),
+    horizonDays:draftBody.horizonDays,changePct:draftBody.changePct,
+    targetDate:draftBody.targetDate,missedReason:draftBody.missedReason,
+    discoveryCaseRefs:[{freezeHash:caseRow.freezeHash,code:caseRow.code,
+      role:caseRow.role??null,horizonDays:draftBody.horizonDays}],
+    validationPlan:{cohortDisjointFromDiscovery:true,
+      status:'structure-declared-not-validated'},
     caseType: caseRow.type,
     // 资格随草案传递，下游知识库/实验管理入口可复验，不必只信类型。
     learningEligible: true,
@@ -167,4 +197,37 @@ function buildHypothesisDraft(caseRow, { hypothesis, target, refutation, budget 
   };
 }
 
-module.exports = { classifyReviewCases, buildHypothesisDraft, CASE_TYPES, MISSED_REASONS, LEARNING_ELIGIBLE_TYPES };
+/** B2 适配：真实冻结事件 scan 状态注入行集，分母披露透传；
+ * 不把自由文本 reason 猜成 excludedBy（正确拒绝仍 fail-closed）。 */
+function classifyFrozenReview(frozenEvent,rows=[],thresholds={}){
+ const scan=frozenEvent?.data?.scan||null;
+ const enriched=(Array.isArray(rows)?rows:[]).map(row=>({
+  ...row,
+  freezeHash:row.freezeHash||frozenEvent?.hash||null,
+  scanStatus:row.scanStatus||scan?.status||null,
+ }));
+ const result=classifyReviewCases(enriched,thresholds);
+ return {...result,scanStatus:scan?.status??null,
+  denominator:{blockedCounts:frozenEvent?.data?.blockedCounts??null,
+   reasons:frozenEvent?.data?.reasons??null,
+   examined:frozenEvent?.data?.examined??scan?.examined??null,
+   validQuotes:frozenEvent?.data?.validQuotes??scan?.validQuotes??null,
+   disclosure:'controls-capped-and-unassessed-rows-may-be-absent;see-C-structured-exclusion-code'}};
+}
+/** 多期限矩阵：同案例各期限类型并列，跨期限矛盾显式标注，不合并成单一结论。 */
+function classifyReviewCasesMultiHorizon(rows=[],thresholds={},horizons=[1,3,5,10,20]){
+ const perHorizon=horizons.map(h=>({horizonDays:h,
+  result:classifyReviewCases(rows,{...thresholds,horizonDays:h})}));
+ const matrix=new Map();
+ for(const {horizonDays,result} of perHorizon)
+  for(const c of result.cases){
+   const k=JSON.stringify([c.freezeHash,c.code,c.role]);
+   if(!matrix.has(k))matrix.set(k,{freezeHash:c.freezeHash,code:c.code,role:c.role,byHorizon:{}});
+   matrix.get(k).byHorizon[horizonDays]=c.type;}
+ const cases=[...matrix.values()].map(c=>{
+  const types=new Set(Object.values(c.byHorizon).filter(t=>t!=='unknown'));
+  return {...c,crossHorizonContradiction:types.has('success')&&types.has('failure')};});
+ return {schemaVersion:1,kind:'dtl-review-case-multi-horizon',horizons,cases,
+  canTrade:false,autoPromotion:false};
+}
+module.exports = { classifyReviewCases, classifyFrozenReview, classifyReviewCasesMultiHorizon, buildHypothesisDraft, CASE_TYPES, MISSED_REASONS, LEARNING_ELIGIBLE_TYPES };
