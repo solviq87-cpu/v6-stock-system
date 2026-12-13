@@ -1,0 +1,2062 @@
+{
+  "schemaVersion": 1,
+  "operation": "one-independent-Fraction-four-stock-risk-state-and-reused-label-verification",
+  "runId": "risk-four-expansion-independent-once-20261213",
+  "manifestSha256": "7d1f7030458ecfbe8e9eb154d0340102a2e43b09c2452b5523789212ea3a6d8b",
+  "verifierSha256": "3a6e590646061e76e37ca301c5a1a760b070426b0e78453043bb96eafce50ef3",
+  "referenceSha256": "82c43965ff680f52a73a3a872198f37819c2583d2764b5c2ebba06392f556c4a",
+  "status": "failure-or-differences-preserved",
+  "cases": [
+    {
+      "symbol": "600050",
+      "predicateStateComparisons": 3000,
+      "groupComparisons": 90,
+      "differences": [
+        {
+          "type": "predicate-state",
+          "symbol": "600050",
+          "index": 246,
+          "date": "2025-11-26",
+          "id": "pattern/shooting-star",
+          "expected": "matched",
+          "actual": "not_matched"
+        },
+        {
+          "type": "predicate-state",
+          "symbol": "600050",
+          "index": 250,
+          "date": "2025-12-02",
+          "id": "pattern/shooting-star",
+          "expected": "matched",
+          "actual": "not_matched"
+        },
+        {
+          "type": "predicate-state",
+          "symbol": "600050",
+          "index": 299,
+          "date": "2026-02-11",
+          "id": "pattern/shooting-star",
+          "expected": "matched",
+          "actual": "not_matched"
+        },
+        {
+          "type": "predicate-state",
+          "symbol": "600050",
+          "index": 316,
+          "date": "2026-03-16",
+          "id": "candle/dark-cloud",
+          "expected": "not_matched",
+          "actual": "matched"
+        },
+        {
+          "type": "predicate-state",
+          "symbol": "600050",
+          "index": 428,
+          "date": "2026-08-26",
+          "id": "pattern/shooting-star",
+          "expected": "matched",
+          "actual": "not_matched"
+        },
+        {
+          "type": "predicate-state",
+          "symbol": "600050",
+          "index": 433,
+          "date": "2026-09-02",
+          "id": "candle/dark-cloud",
+          "expected": "not_matched",
+          "actual": "matched"
+        },
+        {
+          "type": "state-count",
+          "id": "candle/dark-cloud",
+          "state": "matched",
+          "expected": 1,
+          "actual": 3
+        },
+        {
+          "type": "state-count",
+          "id": "candle/dark-cloud",
+          "state": "not_matched",
+          "expected": 495,
+          "actual": 493
+        },
+        {
+          "type": "matched-dates",
+          "id": "candle/dark-cloud",
+          "expected": [
+            "2025-05-13"
+          ],
+          "actual": [
+            "2025-05-13",
+            "2026-03-16",
+            "2026-09-02"
+          ]
+        },
+        {
+          "type": "label-counts",
+          "id": "candle/dark-cloud",
+          "horizon": 1,
+          "state": "matched",
+          "expected": {
+            "formationRows": 1,
+            "labelStates": {
+              "available-provided-observation": 1
+            }
+          },
+          "actual": {
+            "formationRows": 3,
+            "labelStates": {
+              "available-provided-observation": 3
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 1,
+          "state": "matched",
+          "field": "n",
+          "expected": "1",
+          "actual": 3
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 1,
+          "state": "matched",
+          "field": "down",
+          "expected": "0",
+          "actual": 2
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 1,
+          "state": "matched",
+          "field": "meanPct",
+          "expected": "3676470588235281/2000000000000000",
+          "actual": 0.048299603176219875
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 1,
+          "state": "matched",
+          "field": "medianPct",
+          "expected": "3676470588235281/2000000000000000",
+          "actual": -0.6993006993007089
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 1,
+          "state": "matched",
+          "field": "minPct",
+          "expected": "3676470588235281/2000000000000000",
+          "actual": -0.994035785288272
+        },
+        {
+          "type": "label-counts",
+          "id": "candle/dark-cloud",
+          "horizon": 1,
+          "state": "not_matched",
+          "expected": {
+            "formationRows": 495,
+            "labelStates": {
+              "available-provided-observation": 494,
+              "beyond-provided-window": 1
+            }
+          },
+          "actual": {
+            "formationRows": 493,
+            "labelStates": {
+              "available-provided-observation": 492,
+              "beyond-provided-window": 1
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 1,
+          "state": "not_matched",
+          "field": "n",
+          "expected": "494",
+          "actual": 492
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 1,
+          "state": "not_matched",
+          "field": "down",
+          "expected": "245",
+          "actual": 243
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 1,
+          "state": "not_matched",
+          "field": "meanPct",
+          "expected": "-7082024166216751/200000000000000000",
+          "actual": -0.03211232358936275
+        },
+        {
+          "type": "label-counts",
+          "id": "candle/dark-cloud",
+          "horizon": 3,
+          "state": "matched",
+          "expected": {
+            "formationRows": 1,
+            "labelStates": {
+              "available-provided-observation": 1
+            }
+          },
+          "actual": {
+            "formationRows": 3,
+            "labelStates": {
+              "available-provided-observation": 3
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 3,
+          "state": "matched",
+          "field": "n",
+          "expected": "1",
+          "actual": 3
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 3,
+          "state": "matched",
+          "field": "down",
+          "expected": "1",
+          "actual": 3
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 3,
+          "state": "matched",
+          "field": "meanPct",
+          "expected": "-5514705882352977/5000000000000000",
+          "actual": -1.3754309691919413
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 3,
+          "state": "matched",
+          "field": "medianPct",
+          "expected": "-5514705882352977/5000000000000000",
+          "actual": -1.3916500994035852
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 3,
+          "state": "matched",
+          "field": "minPct",
+          "expected": "-5514705882352977/5000000000000000",
+          "actual": -1.631701631701643
+        },
+        {
+          "type": "label-counts",
+          "id": "candle/dark-cloud",
+          "horizon": 3,
+          "state": "not_matched",
+          "expected": {
+            "formationRows": 495,
+            "labelStates": {
+              "available-provided-observation": 492,
+              "beyond-provided-window": 3
+            }
+          },
+          "actual": {
+            "formationRows": 493,
+            "labelStates": {
+              "available-provided-observation": 490,
+              "beyond-provided-window": 3
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 3,
+          "state": "not_matched",
+          "field": "n",
+          "expected": "492",
+          "actual": 490
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 3,
+          "state": "not_matched",
+          "field": "down",
+          "expected": "246",
+          "actual": 244
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 3,
+          "state": "not_matched",
+          "field": "meanPct",
+          "expected": "-746028506411287117/9840000000000000000",
+          "actual": -0.06995525222338661
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 3,
+          "state": "not_matched",
+          "field": "medianPct",
+          "expected": "-8051529790660261/100000000000000000",
+          "actual": 0
+        },
+        {
+          "type": "label-counts",
+          "id": "candle/dark-cloud",
+          "horizon": 5,
+          "state": "matched",
+          "expected": {
+            "formationRows": 1,
+            "labelStates": {
+              "available-provided-observation": 1
+            }
+          },
+          "actual": {
+            "formationRows": 3,
+            "labelStates": {
+              "available-provided-observation": 3
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 5,
+          "state": "matched",
+          "field": "n",
+          "expected": "1",
+          "actual": 3
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 5,
+          "state": "matched",
+          "field": "down",
+          "expected": "0",
+          "actual": 2
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 5,
+          "state": "matched",
+          "field": "meanPct",
+          "expected": "5514705882352811/10000000000000000",
+          "actual": -4.1488440239317415
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 5,
+          "state": "matched",
+          "field": "medianPct",
+          "expected": "5514705882352811/10000000000000000",
+          "actual": -1.8648018648018683
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 5,
+          "state": "matched",
+          "field": "minPct",
+          "expected": "5514705882352811/10000000000000000",
+          "actual": -11.133200795228637
+        },
+        {
+          "type": "label-counts",
+          "id": "candle/dark-cloud",
+          "horizon": 5,
+          "state": "not_matched",
+          "expected": {
+            "formationRows": 495,
+            "labelStates": {
+              "available-provided-observation": 490,
+              "beyond-provided-window": 5
+            }
+          },
+          "actual": {
+            "formationRows": 493,
+            "labelStates": {
+              "available-provided-observation": 488,
+              "beyond-provided-window": 5
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 5,
+          "state": "not_matched",
+          "field": "n",
+          "expected": "490",
+          "actual": 488
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 5,
+          "state": "not_matched",
+          "field": "down",
+          "expected": "256",
+          "actual": 254
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 5,
+          "state": "not_matched",
+          "field": "meanPct",
+          "expected": "-6002056613322939731/49000000000000000000",
+          "actual": -0.09635771203524376
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 5,
+          "state": "not_matched",
+          "field": "medianPct",
+          "expected": "-4006513090349051/20000000000000000",
+          "actual": -0.19493251459143934
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 5,
+          "state": "not_matched",
+          "field": "minPct",
+          "expected": "-11133200795228637/1000000000000000",
+          "actual": -10.1010101010101
+        },
+        {
+          "type": "label-counts",
+          "id": "candle/dark-cloud",
+          "horizon": 10,
+          "state": "matched",
+          "expected": {
+            "formationRows": 1,
+            "labelStates": {
+              "available-provided-observation": 1
+            }
+          },
+          "actual": {
+            "formationRows": 3,
+            "labelStates": {
+              "available-provided-observation": 3
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 10,
+          "state": "matched",
+          "field": "n",
+          "expected": "1",
+          "actual": 3
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 10,
+          "state": "matched",
+          "field": "down",
+          "expected": "1",
+          "actual": 3
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 10,
+          "state": "matched",
+          "field": "meanPct",
+          "expected": "-28722426470589/78125000000000",
+          "actual": -4.832285936104208
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 10,
+          "state": "matched",
+          "field": "medianPct",
+          "expected": "-28722426470589/78125000000000",
+          "actual": -2.7972027972028024
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 10,
+          "state": "matched",
+          "field": "minPct",
+          "expected": "-28722426470589/78125000000000",
+          "actual": -11.332007952286283
+        },
+        {
+          "type": "label-counts",
+          "id": "candle/dark-cloud",
+          "horizon": 10,
+          "state": "not_matched",
+          "expected": {
+            "formationRows": 495,
+            "labelStates": {
+              "available-provided-observation": 485,
+              "beyond-provided-window": 10
+            }
+          },
+          "actual": {
+            "formationRows": 493,
+            "labelStates": {
+              "available-provided-observation": 483,
+              "beyond-provided-window": 10
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 10,
+          "state": "not_matched",
+          "field": "n",
+          "expected": "485",
+          "actual": 483
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 10,
+          "state": "not_matched",
+          "field": "down",
+          "expected": "268",
+          "actual": 266
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 10,
+          "state": "not_matched",
+          "field": "meanPct",
+          "expected": "-1357398131506935083/6062500000000000000",
+          "actual": -0.19557482354257777
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 10,
+          "state": "not_matched",
+          "field": "medianPct",
+          "expected": "-4629629629629761/10000000000000000",
+          "actual": -0.4608294930875445
+        },
+        {
+          "type": "label-counts",
+          "id": "candle/dark-cloud",
+          "horizon": 20,
+          "state": "matched",
+          "expected": {
+            "formationRows": 1,
+            "labelStates": {
+              "available-provided-observation": 1
+            }
+          },
+          "actual": {
+            "formationRows": 3,
+            "labelStates": {
+              "available-provided-observation": 3
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 20,
+          "state": "matched",
+          "field": "n",
+          "expected": "1",
+          "actual": 3
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 20,
+          "state": "matched",
+          "field": "down",
+          "expected": "1",
+          "actual": 3
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 20,
+          "state": "matched",
+          "field": "meanPct",
+          "expected": "-477941176470591/200000000000000",
+          "actual": -3.934076138715955
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 20,
+          "state": "matched",
+          "field": "minPct",
+          "expected": "-477941176470591/200000000000000",
+          "actual": -8.946322067594437
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 20,
+          "state": "matched",
+          "field": "maxPct",
+          "expected": "-477941176470591/200000000000000",
+          "actual": -0.4662004662004726
+        },
+        {
+          "type": "label-counts",
+          "id": "candle/dark-cloud",
+          "horizon": 20,
+          "state": "not_matched",
+          "expected": {
+            "formationRows": 495,
+            "labelStates": {
+              "available-provided-observation": 475,
+              "beyond-provided-window": 20
+            }
+          },
+          "actual": {
+            "formationRows": 493,
+            "labelStates": {
+              "available-provided-observation": 473,
+              "beyond-provided-window": 20
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 20,
+          "state": "not_matched",
+          "field": "n",
+          "expected": "475",
+          "actual": 473
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 20,
+          "state": "not_matched",
+          "field": "down",
+          "expected": "285",
+          "actual": 283
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "candle/dark-cloud",
+          "horizon": 20,
+          "state": "not_matched",
+          "field": "meanPct",
+          "expected": "-5170135984583814509/11875000000000000000",
+          "actual": -0.4173211772717942
+        },
+        {
+          "type": "state-count",
+          "id": "pattern/shooting-star",
+          "state": "matched",
+          "expected": 14,
+          "actual": 10
+        },
+        {
+          "type": "state-count",
+          "id": "pattern/shooting-star",
+          "state": "not_matched",
+          "expected": 480,
+          "actual": 484
+        },
+        {
+          "type": "matched-dates",
+          "id": "pattern/shooting-star",
+          "expected": [
+            "2024-12-16",
+            "2025-07-02",
+            "2025-07-10",
+            "2025-07-11",
+            "2025-07-14",
+            "2025-09-17",
+            "2025-11-26",
+            "2025-12-02",
+            "2026-02-11",
+            "2026-04-15",
+            "2026-04-30",
+            "2026-05-19",
+            "2026-08-26",
+            "2026-09-22"
+          ],
+          "actual": [
+            "2024-12-16",
+            "2025-07-02",
+            "2025-07-10",
+            "2025-07-11",
+            "2025-07-14",
+            "2025-09-17",
+            "2026-04-15",
+            "2026-04-30",
+            "2026-05-19",
+            "2026-09-22"
+          ]
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "matched",
+          "expected": {
+            "formationRows": 14,
+            "labelStates": {
+              "available-provided-observation": 14
+            }
+          },
+          "actual": {
+            "formationRows": 10,
+            "labelStates": {
+              "available-provided-observation": 10
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "matched",
+          "field": "n",
+          "expected": "14",
+          "actual": 10
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "matched",
+          "field": "down",
+          "expected": "9",
+          "actual": 5
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "matched",
+          "field": "meanPct",
+          "expected": "-33543367509536739/43750000000000000",
+          "actual": -0.8390427938080183
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "matched",
+          "field": "medianPct",
+          "expected": "-21888993917867361/50000000000000000",
+          "actual": -0.09523809523809268
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "not_matched",
+          "expected": {
+            "formationRows": 480,
+            "labelStates": {
+              "available-provided-observation": 479,
+              "beyond-provided-window": 1
+            }
+          },
+          "actual": {
+            "formationRows": 484,
+            "labelStates": {
+              "available-provided-observation": 483,
+              "beyond-provided-window": 1
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "not_matched",
+          "field": "n",
+          "expected": "479",
+          "actual": 483
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "not_matched",
+          "field": "down",
+          "expected": "235",
+          "actual": 239
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "not_matched",
+          "field": "meanPct",
+          "expected": "-359071548112544759/47900000000000000000",
+          "actual": -0.012286056203099745
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "matched",
+          "expected": {
+            "formationRows": 14,
+            "labelStates": {
+              "available-provided-observation": 14
+            }
+          },
+          "actual": {
+            "formationRows": 10,
+            "labelStates": {
+              "available-provided-observation": 10
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "matched",
+          "field": "n",
+          "expected": "14",
+          "actual": 10
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "matched",
+          "field": "down",
+          "expected": "7",
+          "actual": 4
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "matched",
+          "field": "flat",
+          "expected": "2",
+          "actual": 1
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "matched",
+          "field": "meanPct",
+          "expected": "-280284764776892009/280000000000000000",
+          "actual": -1.174159597516613
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "matched",
+          "field": "medianPct",
+          "expected": "-2057613168724437/20000000000000000",
+          "actual": 0.09242144177449285
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "not_matched",
+          "expected": {
+            "formationRows": 480,
+            "labelStates": {
+              "available-provided-observation": 477,
+              "beyond-provided-window": 3
+            }
+          },
+          "actual": {
+            "formationRows": 484,
+            "labelStates": {
+              "available-provided-observation": 481,
+              "beyond-provided-window": 3
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "not_matched",
+          "field": "n",
+          "expected": "477",
+          "actual": 481
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "not_matched",
+          "field": "down",
+          "expected": "239",
+          "actual": 242
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "not_matched",
+          "field": "flat",
+          "expected": "19",
+          "actual": 20
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "not_matched",
+          "field": "meanPct",
+          "expected": "-120128472948039931/2385000000000000000",
+          "actual": -0.05467429699227995
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "not_matched",
+          "field": "medianPct",
+          "expected": "-8051529790660261/50000000000000000",
+          "actual": -0.18416206261510082
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "matched",
+          "expected": {
+            "formationRows": 14,
+            "labelStates": {
+              "available-provided-observation": 14
+            }
+          },
+          "actual": {
+            "formationRows": 10,
+            "labelStates": {
+              "available-provided-observation": 10
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "matched",
+          "field": "n",
+          "expected": "14",
+          "actual": 10
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "matched",
+          "field": "up",
+          "expected": "7",
+          "actual": 6
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "matched",
+          "field": "down",
+          "expected": "7",
+          "actual": 4
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "matched",
+          "field": "meanPct",
+          "expected": "-1095844411957482861/1400000000000000000",
+          "actual": -0.6869232382643431
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "matched",
+          "field": "medianPct",
+          "expected": "-82053889414041/3125000000000000",
+          "actual": 0.6072154583093736
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "not_matched",
+          "expected": {
+            "formationRows": 480,
+            "labelStates": {
+              "available-provided-observation": 475,
+              "beyond-provided-window": 5
+            }
+          },
+          "actual": {
+            "formationRows": 484,
+            "labelStates": {
+              "available-provided-observation": 479,
+              "beyond-provided-window": 5
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "not_matched",
+          "field": "n",
+          "expected": "475",
+          "actual": 479
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "not_matched",
+          "field": "up",
+          "expected": "215",
+          "actual": 216
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "not_matched",
+          "field": "down",
+          "expected": "248",
+          "actual": 251
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "not_matched",
+          "field": "meanPct",
+          "expected": "-6114062660217643/59375000000000000",
+          "actual": -0.11065075786779265
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "not_matched",
+          "field": "medianPct",
+          "expected": "-25/128",
+          "actual": -0.2053388090349051
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "matched",
+          "expected": {
+            "formationRows": 14,
+            "labelStates": {
+              "available-provided-observation": 14
+            }
+          },
+          "actual": {
+            "formationRows": 10,
+            "labelStates": {
+              "available-provided-observation": 10
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "matched",
+          "field": "n",
+          "expected": "14",
+          "actual": 10
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "matched",
+          "field": "up",
+          "expected": "7",
+          "actual": 6
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "matched",
+          "field": "down",
+          "expected": "6",
+          "actual": 3
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "matched",
+          "field": "meanPct",
+          "expected": "-1786892588513049/140000000000000000",
+          "actual": 1.0014415146347875
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "matched",
+          "field": "medianPct",
+          "expected": "277264325323473/500000000000000",
+          "actual": 1.3988063241929138
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "not_matched",
+          "expected": {
+            "formationRows": 480,
+            "labelStates": {
+              "available-provided-observation": 470,
+              "beyond-provided-window": 10
+            }
+          },
+          "actual": {
+            "formationRows": 484,
+            "labelStates": {
+              "available-provided-observation": 474,
+              "beyond-provided-window": 10
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "not_matched",
+          "field": "n",
+          "expected": "470",
+          "actual": 474
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "not_matched",
+          "field": "up",
+          "expected": "199",
+          "actual": 200
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "not_matched",
+          "field": "down",
+          "expected": "263",
+          "actual": 266
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "not_matched",
+          "field": "meanPct",
+          "expected": "-5711168349455471387/23500000000000000000",
+          "actual": -0.262482007160987
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "not_matched",
+          "field": "medianPct",
+          "expected": "-19997512747170543/40000000000000000",
+          "actual": -0.5361968834454611
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "matched",
+          "expected": {
+            "formationRows": 14,
+            "labelStates": {
+              "available-provided-observation": 14
+            }
+          },
+          "actual": {
+            "formationRows": 10,
+            "labelStates": {
+              "available-provided-observation": 10
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "matched",
+          "field": "n",
+          "expected": "14",
+          "actual": 10
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "matched",
+          "field": "up",
+          "expected": "4",
+          "actual": 3
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "matched",
+          "field": "down",
+          "expected": "10",
+          "actual": 7
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "matched",
+          "field": "meanPct",
+          "expected": "-26689290462915049/14000000000000000",
+          "actual": -1.3021579550666988
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "matched",
+          "field": "medianPct",
+          "expected": "-6336715099322959/5000000000000000",
+          "actual": -1.1773044513587017
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "not_matched",
+          "expected": {
+            "formationRows": 480,
+            "labelStates": {
+              "available-provided-observation": 460,
+              "beyond-provided-window": 20
+            }
+          },
+          "actual": {
+            "formationRows": 484,
+            "labelStates": {
+              "available-provided-observation": 464,
+              "beyond-provided-window": 20
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "not_matched",
+          "field": "n",
+          "expected": "460",
+          "actual": 464
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "not_matched",
+          "field": "up",
+          "expected": "177",
+          "actual": 178
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "not_matched",
+          "field": "down",
+          "expected": "276",
+          "actual": 279
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "not_matched",
+          "field": "meanPct",
+          "expected": "-299990393265255749/718750000000000000",
+          "actual": -0.4432361262974414
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "not_matched",
+          "field": "medianPct",
+          "expected": "-5026122777052111/5000000000000000",
+          "actual": -1.0859950859950784
+        }
+      ],
+      "differenceCounts": {
+        "predicate-state": 6,
+        "state-count": 4,
+        "matched-dates": 2,
+        "label-counts": 20,
+        "descriptive-statistic": 91
+      },
+      "originalInputSha256": "5cfbb3959987826419c990d0fda5befd0d02c7fc2ab1329b1f60f7e5c38dc4e9",
+      "originalLabelSha256": "fdc2399b41f38d38932f115bbd1047c0bd24c9f853155eb245d94658c1478c5e"
+    },
+    {
+      "symbol": "600276",
+      "predicateStateComparisons": 3000,
+      "groupComparisons": 90,
+      "differences": [],
+      "differenceCounts": {},
+      "originalInputSha256": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+      "originalLabelSha256": "7e1c28283b9b01aa6321822d9a2367bdc59aaf22729e94c8c43e28d1bcf11527"
+    },
+    {
+      "symbol": "600519",
+      "predicateStateComparisons": 3000,
+      "groupComparisons": 90,
+      "differences": [],
+      "differenceCounts": {},
+      "originalInputSha256": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a",
+      "originalLabelSha256": "5c291bd941b16650afd4ba534db2ba9362839920df0d5c93a28cb90f782cb8bc"
+    },
+    {
+      "symbol": "601012",
+      "predicateStateComparisons": 3000,
+      "groupComparisons": 90,
+      "differences": [
+        {
+          "type": "predicate-state",
+          "symbol": "601012",
+          "index": 104,
+          "date": "2025-04-28",
+          "id": "pattern/shooting-star",
+          "expected": "matched",
+          "actual": "not_matched"
+        },
+        {
+          "type": "state-count",
+          "id": "pattern/shooting-star",
+          "state": "matched",
+          "expected": 13,
+          "actual": 12
+        },
+        {
+          "type": "state-count",
+          "id": "pattern/shooting-star",
+          "state": "not_matched",
+          "expected": 481,
+          "actual": 482
+        },
+        {
+          "type": "matched-dates",
+          "id": "pattern/shooting-star",
+          "expected": [
+            "2025-02-14",
+            "2025-04-23",
+            "2025-04-28",
+            "2025-06-27",
+            "2025-07-10",
+            "2025-08-21",
+            "2025-09-04",
+            "2025-10-31",
+            "2026-01-29",
+            "2026-03-17",
+            "2026-03-25",
+            "2026-07-17",
+            "2026-11-30"
+          ],
+          "actual": [
+            "2025-02-14",
+            "2025-04-23",
+            "2025-06-27",
+            "2025-07-10",
+            "2025-08-21",
+            "2025-09-04",
+            "2025-10-31",
+            "2026-01-29",
+            "2026-03-17",
+            "2026-03-25",
+            "2026-07-17",
+            "2026-11-30"
+          ]
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "matched",
+          "expected": {
+            "formationRows": 13,
+            "labelStates": {
+              "available-provided-observation": 13
+            }
+          },
+          "actual": {
+            "formationRows": 12,
+            "labelStates": {
+              "available-provided-observation": 12
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "matched",
+          "field": "n",
+          "expected": "13",
+          "actual": 12
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "matched",
+          "field": "down",
+          "expected": "7",
+          "actual": 6
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "matched",
+          "field": "meanPct",
+          "expected": "367951010164670991/1300000000000000000",
+          "actual": 0.35679306588415977
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "matched",
+          "field": "medianPct",
+          "expected": "-9099181073702889/100000000000000000",
+          "actual": 0.6818918239167415
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "not_matched",
+          "expected": {
+            "formationRows": 481,
+            "labelStates": {
+              "available-provided-observation": 480,
+              "beyond-provided-window": 1
+            }
+          },
+          "actual": {
+            "formationRows": 482,
+            "labelStates": {
+              "available-provided-observation": 481,
+              "beyond-provided-window": 1
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "not_matched",
+          "field": "n",
+          "expected": "480",
+          "actual": 481
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "not_matched",
+          "field": "down",
+          "expected": "257",
+          "actual": 258
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "not_matched",
+          "field": "meanPct",
+          "expected": "-24084636620724092597/240000000000000000000",
+          "actual": -0.10139559237091639
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 1,
+          "state": "not_matched",
+          "field": "medianPct",
+          "expected": "-4360250205381333/20000000000000000",
+          "actual": -0.22740193291642674
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "matched",
+          "expected": {
+            "formationRows": 13,
+            "labelStates": {
+              "available-provided-observation": 13
+            }
+          },
+          "actual": {
+            "formationRows": 12,
+            "labelStates": {
+              "available-provided-observation": 12
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "matched",
+          "field": "n",
+          "expected": "13",
+          "actual": 12
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "matched",
+          "field": "up",
+          "expected": "9",
+          "actual": 8
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "matched",
+          "field": "meanPct",
+          "expected": "18458988927080477/13000000000000000",
+          "actual": 1.4936559891853578
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "matched",
+          "field": "medianPct",
+          "expected": "266098988823843/250000000000000",
+          "actual": 1.135646253509759
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "not_matched",
+          "expected": {
+            "formationRows": 481,
+            "labelStates": {
+              "available-provided-observation": 478,
+              "beyond-provided-window": 3
+            }
+          },
+          "actual": {
+            "formationRows": 482,
+            "labelStates": {
+              "available-provided-observation": 479,
+              "beyond-provided-window": 3
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "not_matched",
+          "field": "n",
+          "expected": "478",
+          "actual": 479
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "not_matched",
+          "field": "up",
+          "expected": "210",
+          "actual": 211
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "not_matched",
+          "field": "meanPct",
+          "expected": "-75770655296628145713/239000000000000000000",
+          "actual": -0.315253013645931
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 3,
+          "state": "not_matched",
+          "field": "medianPct",
+          "expected": "-10529087331282327/20000000000000000",
+          "actual": -0.5263157894736858
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "matched",
+          "expected": {
+            "formationRows": 13,
+            "labelStates": {
+              "available-provided-observation": 13
+            }
+          },
+          "actual": {
+            "formationRows": 12,
+            "labelStates": {
+              "available-provided-observation": 12
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "matched",
+          "field": "n",
+          "expected": "13",
+          "actual": 12
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "matched",
+          "field": "up",
+          "expected": "7",
+          "actual": 6
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "matched",
+          "field": "meanPct",
+          "expected": "148849466346780761/130000000000000000",
+          "actual": 1.0620398672711102
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "matched",
+          "field": "medianPct",
+          "expected": "13304949441192093/10000000000000000",
+          "actual": 0.32041988585271297
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "not_matched",
+          "expected": {
+            "formationRows": 481,
+            "labelStates": {
+              "available-provided-observation": 476,
+              "beyond-provided-window": 5
+            }
+          },
+          "actual": {
+            "formationRows": 482,
+            "labelStates": {
+              "available-provided-observation": 477,
+              "beyond-provided-window": 5
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "not_matched",
+          "field": "n",
+          "expected": "476",
+          "actual": 477
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "not_matched",
+          "field": "up",
+          "expected": "210",
+          "actual": 211
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "not_matched",
+          "field": "meanPct",
+          "expected": "-11562766219873467839/23800000000000000000",
+          "actual": -0.4803246460587931
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 5,
+          "state": "not_matched",
+          "field": "medianPct",
+          "expected": "-5320989063394399/10000000000000000",
+          "actual": -0.5301524188204065
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "matched",
+          "expected": {
+            "formationRows": 13,
+            "labelStates": {
+              "available-provided-observation": 12,
+              "beyond-provided-window": 1
+            }
+          },
+          "actual": {
+            "formationRows": 12,
+            "labelStates": {
+              "available-provided-observation": 11,
+              "beyond-provided-window": 1
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "matched",
+          "field": "n",
+          "expected": "12",
+          "actual": 11
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "matched",
+          "field": "up",
+          "expected": "8",
+          "actual": 7
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "matched",
+          "field": "meanPct",
+          "expected": "1481352401082233/750000000000000",
+          "actual": 2.069562142528854
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "matched",
+          "field": "medianPct",
+          "expected": "29201154721227751/10000000000000000",
+          "actual": 3.288590604026842
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "not_matched",
+          "expected": {
+            "formationRows": 481,
+            "labelStates": {
+              "available-provided-observation": 472,
+              "beyond-provided-window": 9
+            }
+          },
+          "actual": {
+            "formationRows": 482,
+            "labelStates": {
+              "available-provided-observation": 473,
+              "beyond-provided-window": 9
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "not_matched",
+          "field": "n",
+          "expected": "472",
+          "actual": 473
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "not_matched",
+          "field": "up",
+          "expected": "209",
+          "actual": 210
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "not_matched",
+          "field": "meanPct",
+          "expected": "-42843219327584906199/47200000000000000000",
+          "actual": -0.9037964871593035
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 10,
+          "state": "not_matched",
+          "field": "medianPct",
+          "expected": "-3933486606205583/4000000000000000",
+          "actual": -0.9795191451469343
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "matched",
+          "expected": {
+            "formationRows": 13,
+            "labelStates": {
+              "available-provided-observation": 12,
+              "beyond-provided-window": 1
+            }
+          },
+          "actual": {
+            "formationRows": 12,
+            "labelStates": {
+              "available-provided-observation": 11,
+              "beyond-provided-window": 1
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "matched",
+          "field": "n",
+          "expected": "12",
+          "actual": 11
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "matched",
+          "field": "down",
+          "expected": "6",
+          "actual": 5
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "matched",
+          "field": "meanPct",
+          "expected": "46233497793359161/120000000000000000",
+          "actual": 0.6757013025300819
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "matched",
+          "field": "medianPct",
+          "expected": "-22053377028574019/20000000000000000",
+          "actual": 0.6040268456375841
+        },
+        {
+          "type": "label-counts",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "not_matched",
+          "expected": {
+            "formationRows": 481,
+            "labelStates": {
+              "available-provided-observation": 462,
+              "beyond-provided-window": 19
+            }
+          },
+          "actual": {
+            "formationRows": 482,
+            "labelStates": {
+              "available-provided-observation": 463,
+              "beyond-provided-window": 19
+            }
+          }
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "not_matched",
+          "field": "n",
+          "expected": "462",
+          "actual": 463
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "not_matched",
+          "field": "down",
+          "expected": "261",
+          "actual": 262
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "not_matched",
+          "field": "meanPct",
+          "expected": "-249144779177295959/164062500000000000",
+          "actual": -1.5213845846906273
+        },
+        {
+          "type": "descriptive-statistic",
+          "id": "pattern/shooting-star",
+          "horizon": 20,
+          "state": "not_matched",
+          "field": "medianPct",
+          "expected": "-4605450827466051/2500000000000000",
+          "actual": -1.8488745980707266
+        },
+        {
+          "type": "case-selection",
+          "id": "pattern/shooting-star",
+          "expected": [
+            {
+              "date": "2025-02-14",
+              "horizon": 5,
+              "priceChangePct": 2.1505376344086002,
+              "labelState": "available-provided-observation"
+            },
+            {
+              "date": "2025-04-28",
+              "horizon": 5,
+              "priceChangePct": 2.140468227424752,
+              "labelState": "available-provided-observation"
+            },
+            {
+              "date": "2025-06-27",
+              "horizon": 5,
+              "priceChangePct": 6.863417982155107,
+              "labelState": "available-provided-observation"
+            }
+          ],
+          "actual": [
+            {
+              "date": "2025-02-14",
+              "horizon": 5,
+              "priceChangePct": 2.1505376344086002,
+              "labelState": "available-provided-observation"
+            },
+            {
+              "date": "2025-06-27",
+              "horizon": 5,
+              "priceChangePct": 6.863417982155107,
+              "labelState": "available-provided-observation"
+            },
+            {
+              "date": "2025-08-21",
+              "horizon": 5,
+              "priceChangePct": 4.259259259259274,
+              "labelState": "available-provided-observation"
+            }
+          ]
+        }
+      ],
+      "differenceCounts": {
+        "predicate-state": 1,
+        "state-count": 2,
+        "matched-dates": 1,
+        "label-counts": 10,
+        "descriptive-statistic": 40,
+        "case-selection": 1
+      },
+      "originalInputSha256": "492164b468ba45194e7cd92a6bb8de2e908523d914749e6125805e0b5553b3a1",
+      "originalLabelSha256": "0ca2e3ad62b5dd7eb4eb865f8b37babb3f130b5677e89c0afcc4aae52e000426"
+    }
+  ],
+  "totalDifferences": 178,
+  "error": null,
+  "sourceChanges": [],
+  "elapsedSeconds": 1.0369070149899926,
+  "exitCode": 1,
+  "numericTolerance": {
+    "absolute": 1e-09,
+    "relative": 0,
+    "scope": "descriptive floating numeric values only; states/counts/dates/null/cases exact"
+  },
+  "priceLabelsRecomputed": 0,
+  "old600000Calls": 0,
+  "originalNodePredicateCalls": 0,
+  "newMarketAcquisitions": 0,
+  "training": false,
+  "canTrade": false,
+  "canNotify": false,
+  "formalEffectSamples": 0,
+  "sourceAuthenticated": false,
+  "pointInTimeCertified": false,
+  "usagePermission": "private-research permission-pending unchanged"
+}

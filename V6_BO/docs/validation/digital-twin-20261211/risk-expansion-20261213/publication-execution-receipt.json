@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "operation": "existing-values-public-projection-only",
+  "runId": "risk-two-matched-existing-values-publication-once-20261213",
+  "publicationPlanSha256": "aabd3f7ec20e8caa12d93503d915a25d140e1bd6380431c550232ca430b5a7c1",
+  "writerSha256": "23d77351ffc0389e27d16285c9bdcb37c26806b54628b0f97f72f4dfd17df72b",
+  "files": [
+    {
+      "name": "publication-claim.json",
+      "bytes": 288,
+      "sha256": "fa129a351e09a7c2e88f16127c5e86618d68a6b439dceebe7aa56b87a70e4b4b"
+    },
+    {
+      "name": "600276-result.json",
+      "bytes": 67409,
+      "sha256": "e199ecbb5ef9b8d75dda70836ae777ec40f2bb6df6a04237c861794373d93d19"
+    },
+    {
+      "name": "600276-independent.json",
+      "bytes": 1992,
+      "sha256": "b4ebe7c67302e42496795cdf37d072a23af7d4d398705dcaabc93c8079608da3"
+    },
+    {
+      "name": "600519-result.json",
+      "bytes": 66740,
+      "sha256": "ec33c22ca500c796bce2dc5a4e8febcdafd97d393b5aaa3318de2ef6914b31a7"
+    },
+    {
+      "name": "600519-independent.json",
+      "bytes": 1992,
+      "sha256": "00a60640d8e6d7e9cbd7d823288962edb48f9546138928c1b157046df1a0a5dc"
+    },
+    {
+      "name": "READOUT.md",
+      "bytes": 2047,
+      "sha256": "3dbafc077f9981e7dcc1a91b822acb745aa3119d646bfa6a8a2f2dfaa7c3c8b0"
+    }
+  ],
+  "error": null,
+  "exitCode": 0,
+  "automaticRetries": 0,
+  "newMarketOrPredicateOrLabelOrTestCalculations": 0,
+  "globalIndependentExit": 1,
+  "globalDifferences": 178,
+  "canTrade": false,
+  "canNotify": false
+}

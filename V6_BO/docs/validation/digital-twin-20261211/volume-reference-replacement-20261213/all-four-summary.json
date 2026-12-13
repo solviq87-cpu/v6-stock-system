@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "scope": "all-four-original-primary-overview-not-whole-group-passed",
+  "allFourOriginalTransitions": {
+    "600050": {
+      "new-match": 0,
+      "removed-match": 6,
+      "retained-match": 22,
+      "unchanged-nonmatch": 452,
+      "unknown-preserved": 20
+    },
+    "600276": {
+      "new-match": 0,
+      "removed-match": 7,
+      "retained-match": 13,
+      "unchanged-nonmatch": 460,
+      "unknown-preserved": 20
+    },
+    "600519": {
+      "new-match": 0,
+      "removed-match": 6,
+      "retained-match": 10,
+      "unchanged-nonmatch": 464,
+      "unknown-preserved": 20
+    },
+    "601012": {
+      "new-match": 0,
+      "removed-match": 9,
+      "retained-match": 21,
+      "unchanged-nonmatch": 450,
+      "unknown-preserved": 20
+    }
+  },
+  "originalGroupExit": 1,
+  "correctedVerificationExit": 1,
+  "globalComparisonCount": 22724,
+  "globalDifferences": [
+    {
+      "at": "600050/432/atoms/distanceAtLeast2ATR",
+      "expected": true,
+      "actual": false
+    }
+  ],
+  "publicSymbolCards": [
+    "600276",
+    "600519",
+    "601012"
+  ],
+  "isolatedSymbol": "600050",
+  "primaryResultSha256": "b17c9fa59f4313bfb67c94c2b3b020ddcfe4245bd0db9ec2edc266f1b3e4e8e2",
+  "fourthAllGroupsAndMechanismsRemainInOriginalPrivateResult": true,
+  "newCalculations": 0,
+  "conditionAcceptedByPublication": false
+}

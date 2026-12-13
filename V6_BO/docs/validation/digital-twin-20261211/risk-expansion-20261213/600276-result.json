@@ -1,0 +1,2123 @@
+{
+  "schemaVersion": 1,
+  "researchId": "DTL80-risk-600276-20261213",
+  "classification": "post-receipt-six-existing-risk-definitions-reused-labels-single-stock-descriptive",
+  "source": {
+    "provider": "tencent",
+    "symbol": "600276",
+    "priceBasis": "unadjusted",
+    "firstKnownAt": 1797067652788,
+    "inputReceiptSha256": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+    "rawSha256": "11cd2f7057239759676d5f07675b4f5b972c78ac09d6f016883518740ede897b",
+    "from": "2024-11-21",
+    "through": "2026-12-11",
+    "supplierFinalityConfirmed": false,
+    "usagePermission": "private-research permission-pending; source purpose itself unconfirmed, no source activation or commercial certification",
+    "status": "observed-unverified",
+    "volumeUnit": "shares",
+    "independentUniverseCoverage": false
+  },
+  "aggregate": {
+    "input": {
+      "bars": 500,
+      "securities": 1,
+      "nameProvided": false,
+      "stAndLimitsVerified": false,
+      "amount": "unknown-original-null"
+    },
+    "sixDefinitionCounts": [
+      {
+        "id": "candle/dark-cloud",
+        "counts": {
+          "matched": 1,
+          "not_matched": 495,
+          "insufficient_data": 4
+        }
+      },
+      {
+        "id": "pattern/shooting-star",
+        "counts": {
+          "matched": 18,
+          "not_matched": 476,
+          "insufficient_data": 6
+        }
+      },
+      {
+        "id": "volume/upper-shadow",
+        "counts": {
+          "matched": 7,
+          "not_matched": 474,
+          "insufficient_data": 19
+        }
+      },
+      {
+        "id": "pattern/breakdown20-volume",
+        "counts": {
+          "matched": 6,
+          "not_matched": 474,
+          "insufficient_data": 20
+        }
+      },
+      {
+        "id": "pattern/heavy-distribution",
+        "counts": {
+          "matched": 3,
+          "not_matched": 477,
+          "insufficient_data": 20
+        }
+      },
+      {
+        "id": "pattern/support-stabilization",
+        "counts": {
+          "matched": 20,
+          "not_matched": 460,
+          "insufficient_data": 20
+        }
+      }
+    ],
+    "labelReuse": {
+      "sourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+      "sourceResultSha256": "7e1c28283b9b01aa6321822d9a2367bdc59aaf22729e94c8c43e28d1bcf11527",
+      "arithmeticReceiptSha256": "87e27b1772de5ccf2bf2f69325aa70bb599328e36c2eb9bd6549088de40ffac1",
+      "uniqueLabelSlots": 2500,
+      "uniqueLabelStateCounts": {
+        "available-provided-observation": 2461,
+        "beyond-provided-window": 39
+      },
+      "priceLabelsRecomputed": 0,
+      "oldFivePatternStudyDriverCalls": 0,
+      "oldFivePatternTargetFunctionsAdditionallyCalled": 0
+    },
+    "independentScope": {
+      "predicateStateComparisons": 3000,
+      "groupComparisons": 90,
+      "differences": 0,
+      "absoluteNumericTolerance": 1e-09
+    }
+  },
+  "summaries": [
+    {
+      "id": "candle/dark-cloud",
+      "side": "bearish",
+      "minimumBars": 5,
+      "counts": {
+        "matched": 1,
+        "not_matched": 495,
+        "insufficient_data": 4
+      },
+      "matchedDates": [
+        "2025-07-07"
+      ],
+      "horizons": [
+        {
+          "horizon": 1,
+          "byState": {
+            "matched": {
+              "formationRows": 1,
+              "labelStates": {
+                "available-provided-observation": 1
+              },
+              "n": 1,
+              "up": 1,
+              "down": 0,
+              "flat": 0,
+              "meanPct": 1.4245014245014342,
+              "medianPct": 1.4245014245014342,
+              "minPct": 1.4245014245014342,
+              "maxPct": 1.4245014245014342
+            },
+            "not_matched": {
+              "formationRows": 495,
+              "labelStates": {
+                "available-provided-observation": 494,
+                "beyond-provided-window": 1
+              },
+              "n": 494,
+              "up": 223,
+              "down": 268,
+              "flat": 3,
+              "meanPct": 0.01177019880178897,
+              "medianPct": -0.1480009043239361,
+              "minPct": -6.000759589821492,
+              "maxPct": 10.000000000000009
+            },
+            "insufficient_data": {
+              "formationRows": 4,
+              "labelStates": {
+                "available-provided-observation": 4
+              },
+              "n": 4,
+              "up": 2,
+              "down": 2,
+              "flat": 0,
+              "meanPct": -0.06616960003562045,
+              "medianPct": 0.4348706449171402,
+              "minPct": -3.8254632396891752,
+              "maxPct": 2.691043549712413
+            }
+          }
+        },
+        {
+          "horizon": 3,
+          "byState": {
+            "matched": {
+              "formationRows": 1,
+              "labelStates": {
+                "available-provided-observation": 1
+              },
+              "n": 1,
+              "up": 1,
+              "down": 0,
+              "flat": 0,
+              "meanPct": 9.401709401709413,
+              "medianPct": 9.401709401709413,
+              "minPct": 9.401709401709413,
+              "maxPct": 9.401709401709413
+            },
+            "not_matched": {
+              "formationRows": 495,
+              "labelStates": {
+                "available-provided-observation": 492,
+                "beyond-provided-window": 3
+              },
+              "n": 492,
+              "up": 235,
+              "down": 255,
+              "flat": 2,
+              "meanPct": 0.016084894728682922,
+              "medianPct": -0.17888658686309733,
+              "minPct": -11.203949867071783,
+              "maxPct": 12.748226950354624
+            },
+            "insufficient_data": {
+              "formationRows": 4,
+              "labelStates": {
+                "available-provided-observation": 4
+              },
+              "n": 4,
+              "up": 3,
+              "down": 1,
+              "flat": 0,
+              "meanPct": 2.1864261713997992,
+              "medianPct": 3.8126331887321396,
+              "minPct": -3.008567443713883,
+              "maxPct": 4.129005751848802
+            }
+          }
+        },
+        {
+          "horizon": 5,
+          "byState": {
+            "matched": {
+              "formationRows": 1,
+              "labelStates": {
+                "available-provided-observation": 1
+              },
+              "n": 1,
+              "up": 1,
+              "down": 0,
+              "flat": 0,
+              "meanPct": 8.66096866096866,
+              "medianPct": 8.66096866096866,
+              "minPct": 8.66096866096866,
+              "maxPct": 8.66096866096866
+            },
+            "not_matched": {
+              "formationRows": 495,
+              "labelStates": {
+                "available-provided-observation": 490,
+                "beyond-provided-window": 5
+              },
+              "n": 490,
+              "up": 244,
+              "down": 246,
+              "flat": 0,
+              "meanPct": 0.03524994575171841,
+              "medianPct": -0.03553130262565207,
+              "minPct": -11.556648382825795,
+              "maxPct": 15.44461778471138
+            },
+            "insufficient_data": {
+              "formationRows": 4,
+              "labelStates": {
+                "available-provided-observation": 4
+              },
+              "n": 4,
+              "up": 3,
+              "down": 1,
+              "flat": 0,
+              "meanPct": 2.9052560657278432,
+              "medianPct": 3.4824930261663223,
+              "minPct": -0.9762900976289957,
+              "maxPct": 5.632328308207724
+            }
+          }
+        },
+        {
+          "horizon": 10,
+          "byState": {
+            "matched": {
+              "formationRows": 1,
+              "labelStates": {
+                "available-provided-observation": 1
+              },
+              "n": 1,
+              "up": 1,
+              "down": 0,
+              "flat": 0,
+              "meanPct": 10.161443494776833,
+              "medianPct": 10.161443494776833,
+              "minPct": 10.161443494776833,
+              "maxPct": 10.161443494776833
+            },
+            "not_matched": {
+              "formationRows": 495,
+              "labelStates": {
+                "available-provided-observation": 485,
+                "beyond-provided-window": 10
+              },
+              "n": 485,
+              "up": 234,
+              "down": 251,
+              "flat": 0,
+              "meanPct": 0.08291477657999556,
+              "medianPct": -0.25688073394495303,
+              "minPct": -15.426596325268328,
+              "maxPct": 15.01215559157214
+            },
+            "insufficient_data": {
+              "formationRows": 4,
+              "labelStates": {
+                "available-provided-observation": 4
+              },
+              "n": 4,
+              "up": 2,
+              "down": 2,
+              "flat": 0,
+              "meanPct": 0.6004594114717376,
+              "medianPct": 0.7402447612622765,
+              "minPct": -2.4706116756325835,
+              "maxPct": 3.3919597989949812
+            }
+          }
+        },
+        {
+          "horizon": 20,
+          "byState": {
+            "matched": {
+              "formationRows": 1,
+              "labelStates": {
+                "available-provided-observation": 1
+              },
+              "n": 1,
+              "up": 1,
+              "down": 0,
+              "flat": 0,
+              "meanPct": 17.75878442545109,
+              "medianPct": 17.75878442545109,
+              "minPct": 17.75878442545109,
+              "maxPct": 17.75878442545109
+            },
+            "not_matched": {
+              "formationRows": 495,
+              "labelStates": {
+                "available-provided-observation": 475,
+                "beyond-provided-window": 20
+              },
+              "n": 475,
+              "up": 241,
+              "down": 234,
+              "flat": 0,
+              "meanPct": 0.28514611099605064,
+              "medianPct": 0.16330974414806576,
+              "minPct": -20.145089285714278,
+              "maxPct": 21.703349282296646
+            },
+            "insufficient_data": {
+              "formationRows": 4,
+              "labelStates": {
+                "available-provided-observation": 4
+              },
+              "n": 4,
+              "up": 0,
+              "down": 4,
+              "flat": 0,
+              "meanPct": -5.070941473895801,
+              "medianPct": -4.506119201785225,
+              "minPct": -7.272365012950788,
+              "maxPct": -3.9991624790619684
+            }
+          }
+        }
+      ],
+      "oppositeDirectionT5Examples": [
+        {
+          "date": "2025-07-07",
+          "horizon": 5,
+          "priceChangePct": 8.66096866096866,
+          "labelState": "available-provided-observation",
+          "meaning": "原风险形态满足后仍上涨；反方向价格观察，不认证预测错误"
+        }
+      ]
+    },
+    {
+      "id": "pattern/shooting-star",
+      "side": "bearish",
+      "minimumBars": 7,
+      "counts": {
+        "matched": 18,
+        "not_matched": 476,
+        "insufficient_data": 6
+      },
+      "matchedDates": [
+        "2025-01-27",
+        "2025-02-25",
+        "2025-03-28",
+        "2025-03-31",
+        "2025-06-11",
+        "2025-07-02",
+        "2025-07-16",
+        "2025-07-18",
+        "2025-09-22",
+        "2026-02-11",
+        "2026-02-12",
+        "2026-03-19",
+        "2026-03-31",
+        "2026-05-13",
+        "2026-06-23",
+        "2026-08-12",
+        "2026-08-13",
+        "2026-12-03"
+      ],
+      "horizons": [
+        {
+          "horizon": 1,
+          "byState": {
+            "matched": {
+              "formationRows": 18,
+              "labelStates": {
+                "available-provided-observation": 18
+              },
+              "n": 18,
+              "up": 8,
+              "down": 10,
+              "flat": 0,
+              "meanPct": 0.20471002993077347,
+              "medianPct": -0.3129805783535944,
+              "minPct": -2.7568922305764354,
+              "maxPct": 5.284552845528445
+            },
+            "not_matched": {
+              "formationRows": 476,
+              "labelStates": {
+                "available-provided-observation": 475,
+                "beyond-provided-window": 1
+              },
+              "n": 475,
+              "up": 215,
+              "down": 257,
+              "flat": 3,
+              "meanPct": 0.004510238751103896,
+              "medianPct": -0.13986013986012624,
+              "minPct": -6.000759589821492,
+              "maxPct": 10.000000000000009
+            },
+            "insufficient_data": {
+              "formationRows": 6,
+              "labelStates": {
+                "available-provided-observation": 6
+              },
+              "n": 6,
+              "up": 3,
+              "down": 3,
+              "flat": 0,
+              "meanPct": 0.19119288115240765,
+              "medianPct": 0.6730910671246482,
+              "minPct": -3.8254632396891752,
+              "maxPct": 2.691043549712413
+            }
+          }
+        },
+        {
+          "horizon": 3,
+          "byState": {
+            "matched": {
+              "formationRows": 18,
+              "labelStates": {
+                "available-provided-observation": 18
+              },
+              "n": 18,
+              "up": 8,
+              "down": 10,
+              "flat": 0,
+              "meanPct": -0.5226440923420778,
+              "medianPct": -1.0655193666145146,
+              "minPct": -6.140350877192979,
+              "maxPct": 4.608105328121792
+            },
+            "not_matched": {
+              "formationRows": 476,
+              "labelStates": {
+                "available-provided-observation": 473,
+                "beyond-provided-window": 3
+              },
+              "n": 473,
+              "up": 227,
+              "down": 244,
+              "flat": 2,
+              "meanPct": 0.05484932833825344,
+              "medianPct": -0.17361111111110494,
+              "minPct": -11.203949867071783,
+              "maxPct": 12.748226950354624
+            },
+            "insufficient_data": {
+              "formationRows": 6,
+              "labelStates": {
+                "available-provided-observation": 6
+              },
+              "n": 6,
+              "up": 4,
+              "down": 2,
+              "flat": 0,
+              "meanPct": 1.58750727533067,
+              "medianPct": 2.2417369324289504,
+              "minPct": -3.008567443713883,
+              "maxPct": 4.129005751848802
+            }
+          }
+        },
+        {
+          "horizon": 5,
+          "byState": {
+            "matched": {
+              "formationRows": 18,
+              "labelStates": {
+                "available-provided-observation": 18
+              },
+              "n": 18,
+              "up": 5,
+              "down": 13,
+              "flat": 0,
+              "meanPct": -1.7116421441904754,
+              "medianPct": -2.8655498128306647,
+              "minPct": -8.789831722162544,
+              "maxPct": 9.45454545454545
+            },
+            "not_matched": {
+              "formationRows": 476,
+              "labelStates": {
+                "available-provided-observation": 471,
+                "beyond-provided-window": 5
+              },
+              "n": 471,
+              "up": 240,
+              "down": 231,
+              "flat": 0,
+              "meanPct": 0.12618320816964795,
+              "medianPct": 0.06514657980456473,
+              "minPct": -11.556648382825795,
+              "maxPct": 15.44461778471138
+            },
+            "insufficient_data": {
+              "formationRows": 6,
+              "labelStates": {
+                "available-provided-observation": 6
+              },
+              "n": 6,
+              "up": 3,
+              "down": 3,
+              "flat": 0,
+              "meanPct": 1.4886223149576976,
+              "medianPct": 0.4876150169209226,
+              "minPct": -1.5090543259557387,
+              "maxPct": 5.632328308207724
+            }
+          }
+        },
+        {
+          "horizon": 10,
+          "byState": {
+            "matched": {
+              "formationRows": 18,
+              "labelStates": {
+                "available-provided-observation": 17,
+                "beyond-provided-window": 1
+              },
+              "n": 17,
+              "up": 8,
+              "down": 9,
+              "flat": 0,
+              "meanPct": -1.3263659848118923,
+              "medianPct": -1.890243902439026,
+              "minPct": -14.017660044150105,
+              "maxPct": 13.025724785626803
+            },
+            "not_matched": {
+              "formationRows": 476,
+              "labelStates": {
+                "available-provided-observation": 467,
+                "beyond-provided-window": 9
+              },
+              "n": 467,
+              "up": 227,
+              "down": 240,
+              "flat": 0,
+              "meanPct": 0.1711865273373735,
+              "medianPct": -0.22909507445589838,
+              "minPct": -15.426596325268328,
+              "maxPct": 15.01215559157214
+            },
+            "insufficient_data": {
+              "formationRows": 6,
+              "labelStates": {
+                "available-provided-observation": 6
+              },
+              "n": 6,
+              "up": 2,
+              "down": 4,
+              "flat": 0,
+              "meanPct": -0.7698231237985337,
+              "medianPct": -1.8002195600841597,
+              "minPct": -3.6807361472294575,
+              "maxPct": 3.3919597989949812
+            }
+          }
+        },
+        {
+          "horizon": 20,
+          "byState": {
+            "matched": {
+              "formationRows": 18,
+              "labelStates": {
+                "available-provided-observation": 17,
+                "beyond-provided-window": 1
+              },
+              "n": 17,
+              "up": 9,
+              "down": 8,
+              "flat": 0,
+              "meanPct": -1.078563848630798,
+              "medianPct": 0.5533737950731865,
+              "minPct": -20.145089285714278,
+              "maxPct": 21.703349282296646
+            },
+            "not_matched": {
+              "formationRows": 476,
+              "labelStates": {
+                "available-provided-observation": 457,
+                "beyond-provided-window": 19
+              },
+              "n": 457,
+              "up": 233,
+              "down": 224,
+              "flat": 0,
+              "meanPct": 0.4059156693330279,
+              "medianPct": 0.20453700260318897,
+              "minPct": -18.90916001520334,
+              "maxPct": 21.616469691193284
+            },
+            "insufficient_data": {
+              "formationRows": 6,
+              "labelStates": {
+                "available-provided-observation": 6
+              },
+              "n": 6,
+              "up": 0,
+              "down": 6,
+              "flat": 0,
+              "meanPct": -5.708075700913099,
+              "medianPct": -5.784396402698783,
+              "minPct": -7.272365012950788,
+              "maxPct": -3.9991624790619684
+            }
+          }
+        }
+      ],
+      "oppositeDirectionT5Examples": [
+        {
+          "date": "2025-03-28",
+          "horizon": 5,
+          "priceChangePct": 0.18514708907633182,
+          "labelState": "available-provided-observation",
+          "meaning": "原风险形态满足后仍上涨；反方向价格观察，不认证预测错误"
+        },
+        {
+          "date": "2025-07-02",
+          "horizon": 5,
+          "priceChangePct": 9.45454545454545,
+          "labelState": "available-provided-observation",
+          "meaning": "原风险形态满足后仍上涨；反方向价格观察，不认证预测错误"
+        },
+        {
+          "date": "2026-03-31",
+          "horizon": 5,
+          "priceChangePct": 4.038391886997461,
+          "labelState": "available-provided-observation",
+          "meaning": "原风险形态满足后仍上涨；反方向价格观察，不认证预测错误"
+        }
+      ]
+    },
+    {
+      "id": "volume/upper-shadow",
+      "side": "bearish",
+      "minimumBars": 20,
+      "counts": {
+        "matched": 7,
+        "not_matched": 474,
+        "insufficient_data": 19
+      },
+      "matchedDates": [
+        "2025-02-07",
+        "2025-04-07",
+        "2025-07-29",
+        "2026-05-12",
+        "2026-05-13",
+        "2026-06-18",
+        "2026-06-24"
+      ],
+      "horizons": [
+        {
+          "horizon": 1,
+          "byState": {
+            "matched": {
+              "formationRows": 7,
+              "labelStates": {
+                "available-provided-observation": 7
+              },
+              "n": 7,
+              "up": 1,
+              "down": 5,
+              "flat": 1,
+              "meanPct": -0.41620574467845667,
+              "medianPct": -0.4179104477611939,
+              "minPct": -2.7568922305764354,
+              "maxPct": 1.9413465510119687
+            },
+            "not_matched": {
+              "formationRows": 474,
+              "labelStates": {
+                "available-provided-observation": 473,
+                "beyond-provided-window": 1
+              },
+              "n": 473,
+              "up": 218,
+              "down": 253,
+              "flat": 2,
+              "meanPct": 0.03606249758430212,
+              "medianPct": -0.10731916720326806,
+              "minPct": -6.000759589821492,
+              "maxPct": 10.000000000000009
+            },
+            "insufficient_data": {
+              "formationRows": 19,
+              "labelStates": {
+                "available-provided-observation": 19
+              },
+              "n": 19,
+              "up": 7,
+              "down": 12,
+              "flat": 0,
+              "meanPct": -0.3773589427464728,
+              "medianPct": -0.46342937739271006,
+              "minPct": -3.8254632396891752,
+              "maxPct": 2.691043549712413
+            }
+          }
+        },
+        {
+          "horizon": 3,
+          "byState": {
+            "matched": {
+              "formationRows": 7,
+              "labelStates": {
+                "available-provided-observation": 7
+              },
+              "n": 7,
+              "up": 2,
+              "down": 5,
+              "flat": 0,
+              "meanPct": -0.9994533035218406,
+              "medianPct": -1.8767939942592182,
+              "minPct": -6.140350877192979,
+              "maxPct": 5.333333333333323
+            },
+            "not_matched": {
+              "formationRows": 474,
+              "labelStates": {
+                "available-provided-observation": 471,
+                "beyond-provided-window": 3
+              },
+              "n": 471,
+              "up": 232,
+              "down": 238,
+              "flat": 1,
+              "meanPct": 0.09917205818695043,
+              "medianPct": -0.10610079575595899,
+              "minPct": -11.203949867071783,
+              "maxPct": 12.748226950354624
+            },
+            "insufficient_data": {
+              "formationRows": 19,
+              "labelStates": {
+                "available-provided-observation": 19
+              },
+              "n": 19,
+              "up": 5,
+              "down": 13,
+              "flat": 1,
+              "meanPct": -0.7185623151358032,
+              "medianPct": -0.5376344086021501,
+              "minPct": -4.31983385254413,
+              "maxPct": 4.129005751848802
+            }
+          }
+        },
+        {
+          "horizon": 5,
+          "byState": {
+            "matched": {
+              "formationRows": 7,
+              "labelStates": {
+                "available-provided-observation": 7
+              },
+              "n": 7,
+              "up": 4,
+              "down": 3,
+              "flat": 0,
+              "meanPct": -1.5489411823965697,
+              "medianPct": 0.34907597535933643,
+              "minPct": -8.789831722162544,
+              "maxPct": 7.024875621890558
+            },
+            "not_matched": {
+              "formationRows": 474,
+              "labelStates": {
+                "available-provided-observation": 469,
+                "beyond-provided-window": 5
+              },
+              "n": 469,
+              "up": 241,
+              "down": 228,
+              "flat": 0,
+              "meanPct": 0.16044172204942506,
+              "medianPct": 0.08385744234800097,
+              "minPct": -11.556648382825795,
+              "maxPct": 15.44461778471138
+            },
+            "insufficient_data": {
+              "formationRows": 19,
+              "labelStates": {
+                "available-provided-observation": 19
+              },
+              "n": 19,
+              "up": 3,
+              "down": 16,
+              "flat": 0,
+              "meanPct": -1.4131638432727687,
+              "medianPct": -1.8590398365679328,
+              "minPct": -6.703118671526942,
+              "maxPct": 5.632328308207724
+            }
+          }
+        },
+        {
+          "horizon": 10,
+          "byState": {
+            "matched": {
+              "formationRows": 7,
+              "labelStates": {
+                "available-provided-observation": 7
+              },
+              "n": 7,
+              "up": 4,
+              "down": 3,
+              "flat": 0,
+              "meanPct": 0.10514976524498922,
+              "medianPct": 0.9650924024640739,
+              "minPct": -12.315095348422734,
+              "maxPct": 12.453531598513013
+            },
+            "not_matched": {
+              "formationRows": 474,
+              "labelStates": {
+                "available-provided-observation": 464,
+                "beyond-provided-window": 10
+              },
+              "n": 464,
+              "up": 230,
+              "down": 234,
+              "flat": 0,
+              "meanPct": 0.25268174175278973,
+              "medianPct": -0.08793029539207464,
+              "minPct": -15.426596325268328,
+              "maxPct": 15.01215559157214
+            },
+            "insufficient_data": {
+              "formationRows": 19,
+              "labelStates": {
+                "available-provided-observation": 19
+              },
+              "n": 19,
+              "up": 3,
+              "down": 16,
+              "flat": 0,
+              "meanPct": -3.4317594077920575,
+              "medianPct": -3.6807361472294575,
+              "minPct": -8.681863230921705,
+              "maxPct": 3.3919597989949812
+            }
+          }
+        },
+        {
+          "horizon": 20,
+          "byState": {
+            "matched": {
+              "formationRows": 7,
+              "labelStates": {
+                "available-provided-observation": 7
+              },
+              "n": 7,
+              "up": 5,
+              "down": 2,
+              "flat": 0,
+              "meanPct": -0.5741508033112291,
+              "medianPct": 2.351097178683381,
+              "minPct": -17.340937444305826,
+              "maxPct": 10.228855721393026
+            },
+            "not_matched": {
+              "formationRows": 474,
+              "labelStates": {
+                "available-provided-observation": 454,
+                "beyond-provided-window": 20
+              },
+              "n": 454,
+              "up": 237,
+              "down": 217,
+              "flat": 0,
+              "meanPct": 0.6243627450179189,
+              "medianPct": 0.3674795050938484,
+              "minPct": -20.145089285714278,
+              "maxPct": 21.703349282296646
+            },
+            "insufficient_data": {
+              "formationRows": 19,
+              "labelStates": {
+                "available-provided-observation": 19
+              },
+              "n": 19,
+              "up": 0,
+              "down": 19,
+              "flat": 0,
+              "meanPct": -7.7116952295770975,
+              "medianPct": -8.113329040566652,
+              "minPct": -11.178184845961692,
+              "maxPct": -3.8636856956804855
+            }
+          }
+        }
+      ],
+      "oppositeDirectionT5Examples": [
+        {
+          "date": "2025-02-07",
+          "horizon": 5,
+          "priceChangePct": 0.46367851622874934,
+          "labelState": "available-provided-observation",
+          "meaning": "原风险形态满足后仍上涨；反方向价格观察，不认证预测错误"
+        },
+        {
+          "date": "2025-04-07",
+          "horizon": 5,
+          "priceChangePct": 0.34907597535933643,
+          "labelState": "available-provided-observation",
+          "meaning": "原风险形态满足后仍上涨；反方向价格观察，不认证预测错误"
+        },
+        {
+          "date": "2026-06-18",
+          "horizon": 5,
+          "priceChangePct": 0.5163155720776524,
+          "labelState": "available-provided-observation",
+          "meaning": "原风险形态满足后仍上涨；反方向价格观察，不认证预测错误"
+        }
+      ]
+    },
+    {
+      "id": "pattern/breakdown20-volume",
+      "side": "bearish",
+      "minimumBars": 21,
+      "counts": {
+        "matched": 6,
+        "not_matched": 474,
+        "insufficient_data": 20
+      },
+      "matchedDates": [
+        "2025-10-28",
+        "2025-12-16",
+        "2026-01-23",
+        "2026-01-26",
+        "2026-01-28",
+        "2026-08-20"
+      ],
+      "horizons": [
+        {
+          "horizon": 1,
+          "byState": {
+            "matched": {
+              "formationRows": 6,
+              "labelStates": {
+                "available-provided-observation": 6
+              },
+              "n": 6,
+              "up": 3,
+              "down": 3,
+              "flat": 0,
+              "meanPct": -0.21360487456184188,
+              "medianPct": -0.3891425179348651,
+              "minPct": -3.5555555555555562,
+              "maxPct": 2.758620689655178
+            },
+            "not_matched": {
+              "formationRows": 474,
+              "labelStates": {
+                "available-provided-observation": 473,
+                "beyond-provided-window": 1
+              },
+              "n": 473,
+              "up": 216,
+              "down": 254,
+              "flat": 3,
+              "meanPct": 0.03283947052684991,
+              "medianPct": -0.13066202090592505,
+              "minPct": -6.000759589821492,
+              "maxPct": 10.000000000000009
+            },
+            "insufficient_data": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 7,
+              "down": 13,
+              "flat": 0,
+              "meanPct": -0.3638569539693126,
+              "medianPct": -0.3831380684661878,
+              "minPct": -3.8254632396891752,
+              "maxPct": 2.691043549712413
+            }
+          }
+        },
+        {
+          "horizon": 3,
+          "byState": {
+            "matched": {
+              "formationRows": 6,
+              "labelStates": {
+                "available-provided-observation": 6
+              },
+              "n": 6,
+              "up": 2,
+              "down": 4,
+              "flat": 0,
+              "meanPct": -1.1170087522134957,
+              "medianPct": -0.09603526720397548,
+              "minPct": -6.080808080808076,
+              "maxPct": 2.874049027895187
+            },
+            "not_matched": {
+              "formationRows": 474,
+              "labelStates": {
+                "available-provided-observation": 471,
+                "beyond-provided-window": 3
+              },
+              "n": 471,
+              "up": 232,
+              "down": 238,
+              "flat": 1,
+              "meanPct": 0.10191983539127365,
+              "medianPct": -0.14868309260832602,
+              "minPct": -11.203949867071783,
+              "maxPct": 12.748226950354624
+            },
+            "insufficient_data": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 5,
+              "down": 14,
+              "flat": 1,
+              "meanPct": -0.7620503831094279,
+              "medianPct": -1.062979041605222,
+              "minPct": -4.31983385254413,
+              "maxPct": 4.129005751848802
+            }
+          }
+        },
+        {
+          "horizon": 5,
+          "byState": {
+            "matched": {
+              "formationRows": 6,
+              "labelStates": {
+                "available-provided-observation": 6
+              },
+              "n": 6,
+              "up": 2,
+              "down": 4,
+              "flat": 0,
+              "meanPct": -0.7386342899369108,
+              "medianPct": -2.039566912779245,
+              "minPct": -3.8181818181818206,
+              "maxPct": 4.480135249366013
+            },
+            "not_matched": {
+              "formationRows": 474,
+              "labelStates": {
+                "available-provided-observation": 469,
+                "beyond-provided-window": 5
+              },
+              "n": 469,
+              "up": 242,
+              "down": 227,
+              "flat": 0,
+              "meanPct": 0.14663538081813213,
+              "medianPct": 0.10691375623663735,
+              "minPct": -11.556648382825795,
+              "maxPct": 15.44461778471138
+            },
+            "insufficient_data": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 4,
+              "down": 16,
+              "flat": 0,
+              "meanPct": -1.3392860760930332,
+              "medianPct": -1.6840470812618358,
+              "minPct": -6.703118671526942,
+              "maxPct": 5.632328308207724
+            }
+          }
+        },
+        {
+          "horizon": 10,
+          "byState": {
+            "matched": {
+              "formationRows": 6,
+              "labelStates": {
+                "available-provided-observation": 6
+              },
+              "n": 6,
+              "up": 2,
+              "down": 4,
+              "flat": 0,
+              "meanPct": -1.5578612565362597,
+              "medianPct": -2.0343553088638053,
+              "minPct": -7.151515151515153,
+              "maxPct": 4.155614500442084
+            },
+            "not_matched": {
+              "formationRows": 474,
+              "labelStates": {
+                "available-provided-observation": 464,
+                "beyond-provided-window": 10
+              },
+              "n": 464,
+              "up": 232,
+              "down": 232,
+              "flat": 0,
+              "meanPct": 0.28199916541701187,
+              "medianPct": 0.0006058121162277885,
+              "minPct": -15.426596325268328,
+              "maxPct": 15.01215559157214
+            },
+            "insufficient_data": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 3,
+              "down": 17,
+              "flat": 0,
+              "meanPct": -3.4361748716158056,
+              "medianPct": -3.600402415748233,
+              "minPct": -8.681863230921705,
+              "maxPct": 3.3919597989949812
+            }
+          }
+        },
+        {
+          "horizon": 20,
+          "byState": {
+            "matched": {
+              "formationRows": 6,
+              "labelStates": {
+                "available-provided-observation": 6
+              },
+              "n": 6,
+              "up": 1,
+              "down": 5,
+              "flat": 0,
+              "meanPct": -5.091421054761516,
+              "medianPct": -6.274036166420033,
+              "minPct": -12.666666666666671,
+              "maxPct": 6.7962806424344935
+            },
+            "not_matched": {
+              "formationRows": 474,
+              "labelStates": {
+                "available-provided-observation": 454,
+                "beyond-provided-window": 20
+              },
+              "n": 454,
+              "up": 241,
+              "down": 213,
+              "flat": 0,
+              "meanPct": 0.7002429768350811,
+              "medianPct": 0.5341534268877735,
+              "minPct": -20.145089285714278,
+              "maxPct": 21.703349282296646
+            },
+            "insufficient_data": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 0,
+              "down": 20,
+              "flat": 0,
+              "meanPct": -7.722118195078281,
+              "medianPct": -8.01674179008372,
+              "minPct": -11.178184845961692,
+              "maxPct": -3.8636856956804855
+            }
+          }
+        }
+      ],
+      "oppositeDirectionT5Examples": [
+        {
+          "date": "2025-12-16",
+          "horizon": 5,
+          "priceChangePct": 4.480135249366013,
+          "labelState": "available-provided-observation",
+          "meaning": "原风险形态满足后仍上涨；反方向价格观察，不认证预测错误"
+        },
+        {
+          "date": "2026-01-28",
+          "horizon": 5,
+          "priceChangePct": 1.8567639257294433,
+          "labelState": "available-provided-observation",
+          "meaning": "原风险形态满足后仍上涨；反方向价格观察，不认证预测错误"
+        }
+      ]
+    },
+    {
+      "id": "pattern/heavy-distribution",
+      "side": "bearish",
+      "minimumBars": 21,
+      "counts": {
+        "matched": 3,
+        "not_matched": 477,
+        "insufficient_data": 20
+      },
+      "matchedDates": [
+        "2025-04-07",
+        "2025-10-28",
+        "2026-08-20"
+      ],
+      "horizons": [
+        {
+          "horizon": 1,
+          "byState": {
+            "matched": {
+              "formationRows": 3,
+              "labelStates": {
+                "available-provided-observation": 3
+              },
+              "n": 3,
+              "up": 1,
+              "down": 1,
+              "flat": 1,
+              "meanPct": -0.9756074842525683,
+              "medianPct": 0,
+              "minPct": -3.5555555555555562,
+              "maxPct": 0.6287331027978516
+            },
+            "not_matched": {
+              "formationRows": 477,
+              "labelStates": {
+                "available-provided-observation": 476,
+                "beyond-provided-window": 1
+              },
+              "n": 476,
+              "up": 218,
+              "down": 256,
+              "flat": 2,
+              "meanPct": 0.03608878732056008,
+              "medianPct": -0.13526108038302564,
+              "minPct": -6.000759589821492,
+              "maxPct": 10.000000000000009
+            },
+            "insufficient_data": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 7,
+              "down": 13,
+              "flat": 0,
+              "meanPct": -0.3638569539693126,
+              "medianPct": -0.3831380684661878,
+              "minPct": -3.8254632396891752,
+              "maxPct": 2.691043549712413
+            }
+          }
+        },
+        {
+          "horizon": 3,
+          "byState": {
+            "matched": {
+              "formationRows": 3,
+              "labelStates": {
+                "available-provided-observation": 3
+              },
+              "n": 3,
+              "up": 1,
+              "down": 2,
+              "flat": 0,
+              "meanPct": -1.8861381125569048,
+              "medianPct": -0.4106776180698213,
+              "minPct": -6.080808080808076,
+              "maxPct": 0.8330713612071827
+            },
+            "not_matched": {
+              "formationRows": 477,
+              "labelStates": {
+                "available-provided-observation": 474,
+                "beyond-provided-window": 3
+              },
+              "n": 474,
+              "up": 233,
+              "down": 240,
+              "flat": 1,
+              "meanPct": 0.09907300483898664,
+              "medianPct": -0.10716295199053039,
+              "minPct": -11.203949867071783,
+              "maxPct": 12.748226950354624
+            },
+            "insufficient_data": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 5,
+              "down": 14,
+              "flat": 1,
+              "meanPct": -0.7620503831094279,
+              "medianPct": -1.062979041605222,
+              "minPct": -4.31983385254413,
+              "maxPct": 4.129005751848802
+            }
+          }
+        },
+        {
+          "horizon": 5,
+          "byState": {
+            "matched": {
+              "formationRows": 3,
+              "labelStates": {
+                "available-provided-observation": 3
+              },
+              "n": 3,
+              "up": 1,
+              "down": 2,
+              "flat": 0,
+              "meanPct": -2.0470738432377975,
+              "medianPct": -2.672115686890908,
+              "minPct": -3.8181818181818206,
+              "maxPct": 0.34907597535933643
+            },
+            "not_matched": {
+              "formationRows": 477,
+              "labelStates": {
+                "available-provided-observation": 472,
+                "beyond-provided-window": 5
+              },
+              "n": 472,
+              "up": 243,
+              "down": 229,
+              "flat": 0,
+              "meanPct": 0.14932501990210986,
+              "medianPct": 0.09647873322070621,
+              "minPct": -11.556648382825795,
+              "maxPct": 15.44461778471138
+            },
+            "insufficient_data": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 4,
+              "down": 16,
+              "flat": 0,
+              "meanPct": -1.3392860760930332,
+              "medianPct": -1.6840470812618358,
+              "minPct": -6.703118671526942,
+              "maxPct": 5.632328308207724
+            }
+          }
+        },
+        {
+          "horizon": 10,
+          "byState": {
+            "matched": {
+              "formationRows": 3,
+              "labelStates": {
+                "available-provided-observation": 3
+              },
+              "n": 3,
+              "up": 1,
+              "down": 2,
+              "flat": 0,
+              "meanPct": -3.403438202319131,
+              "medianPct": -4.023891857906314,
+              "minPct": -7.151515151515153,
+              "maxPct": 0.9650924024640739
+            },
+            "not_matched": {
+              "formationRows": 477,
+              "labelStates": {
+                "available-provided-observation": 467,
+                "beyond-provided-window": 10
+              },
+              "n": 467,
+              "up": 233,
+              "down": 234,
+              "flat": 0,
+              "meanPct": 0.2820358882681657,
+              "medianPct": -0.0206654267410622,
+              "minPct": -15.426596325268328,
+              "maxPct": 15.01215559157214
+            },
+            "insufficient_data": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 3,
+              "down": 17,
+              "flat": 0,
+              "meanPct": -3.4361748716158056,
+              "medianPct": -3.600402415748233,
+              "minPct": -8.681863230921705,
+              "maxPct": 3.3919597989949812
+            }
+          }
+        },
+        {
+          "horizon": 20,
+          "byState": {
+            "matched": {
+              "formationRows": 3,
+              "labelStates": {
+                "available-provided-observation": 3
+              },
+              "n": 3,
+              "up": 1,
+              "down": 2,
+              "flat": 0,
+              "meanPct": -3.7002661608112213,
+              "medianPct": -4.306821754165346,
+              "minPct": -12.666666666666671,
+              "maxPct": 5.872689938398357
+            },
+            "not_matched": {
+              "formationRows": 477,
+              "labelStates": {
+                "available-provided-observation": 457,
+                "beyond-provided-window": 20
+              },
+              "n": 457,
+              "up": 241,
+              "down": 216,
+              "flat": 0,
+              "meanPct": 0.653090992641119,
+              "medianPct": 0.4451038575667754,
+              "minPct": -20.145089285714278,
+              "maxPct": 21.703349282296646
+            },
+            "insufficient_data": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 0,
+              "down": 20,
+              "flat": 0,
+              "meanPct": -7.722118195078281,
+              "medianPct": -8.01674179008372,
+              "minPct": -11.178184845961692,
+              "maxPct": -3.8636856956804855
+            }
+          }
+        }
+      ],
+      "oppositeDirectionT5Examples": [
+        {
+          "date": "2025-04-07",
+          "horizon": 5,
+          "priceChangePct": 0.34907597535933643,
+          "labelState": "available-provided-observation",
+          "meaning": "原风险形态满足后仍上涨；反方向价格观察，不认证预测错误"
+        }
+      ]
+    },
+    {
+      "id": "pattern/support-stabilization",
+      "side": "bullish",
+      "minimumBars": 21,
+      "counts": {
+        "matched": 20,
+        "not_matched": 460,
+        "insufficient_data": 20
+      },
+      "matchedDates": [
+        "2025-03-11",
+        "2025-03-25",
+        "2025-04-17",
+        "2025-06-18",
+        "2025-06-20",
+        "2025-06-23",
+        "2025-06-27",
+        "2025-07-03",
+        "2025-10-16",
+        "2025-10-21",
+        "2025-10-23",
+        "2025-10-24",
+        "2025-11-05",
+        "2025-11-06",
+        "2025-11-18",
+        "2025-12-04",
+        "2026-02-12",
+        "2026-03-16",
+        "2026-06-09",
+        "2026-06-11"
+      ],
+      "horizons": [
+        {
+          "horizon": 1,
+          "byState": {
+            "matched": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 11,
+              "down": 9,
+              "flat": 0,
+              "meanPct": 0.27154361501162894,
+              "medianPct": 0.37603233018383975,
+              "minPct": -2.603231597845612,
+              "maxPct": 3.2141336739037962
+            },
+            "not_matched": {
+              "formationRows": 460,
+              "labelStates": {
+                "available-provided-observation": 459,
+                "beyond-provided-window": 1
+              },
+              "n": 459,
+              "up": 208,
+              "down": 248,
+              "flat": 3,
+              "meanPct": 0.019216923772541056,
+              "medianPct": -0.14752370916754076,
+              "minPct": -6.000759589821492,
+              "maxPct": 10.000000000000009
+            },
+            "insufficient_data": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 7,
+              "down": 13,
+              "flat": 0,
+              "meanPct": -0.3638569539693126,
+              "medianPct": -0.3831380684661878,
+              "minPct": -3.8254632396891752,
+              "maxPct": 2.691043549712413
+            }
+          }
+        },
+        {
+          "horizon": 3,
+          "byState": {
+            "matched": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 12,
+              "down": 8,
+              "flat": 0,
+              "meanPct": 0.7777276763354823,
+              "medianPct": 0.4334988711808596,
+              "minPct": -3.6905147296859897,
+              "maxPct": 8.335190550479176
+            },
+            "not_matched": {
+              "formationRows": 460,
+              "labelStates": {
+                "available-provided-observation": 457,
+                "beyond-provided-window": 3
+              },
+              "n": 457,
+              "up": 222,
+              "down": 234,
+              "flat": 1,
+              "meanPct": 0.05634056111444018,
+              "medianPct": -0.15432098765433278,
+              "minPct": -11.203949867071783,
+              "maxPct": 12.748226950354624
+            },
+            "insufficient_data": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 5,
+              "down": 14,
+              "flat": 1,
+              "meanPct": -0.7620503831094279,
+              "medianPct": -1.062979041605222,
+              "minPct": -4.31983385254413,
+              "maxPct": 4.129005751848802
+            }
+          }
+        },
+        {
+          "horizon": 5,
+          "byState": {
+            "matched": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 12,
+              "down": 8,
+              "flat": 0,
+              "meanPct": 1.319369936657035,
+              "medianPct": 1.096708268809743,
+              "minPct": -5.054865983090484,
+              "maxPct": 15.44461778471138
+            },
+            "not_matched": {
+              "formationRows": 460,
+              "labelStates": {
+                "available-provided-observation": 455,
+                "beyond-provided-window": 5
+              },
+              "n": 455,
+              "up": 232,
+              "down": 223,
+              "flat": 0,
+              "meanPct": 0.08341272336470743,
+              "medianPct": 0.07254261878852919,
+              "minPct": -11.556648382825795,
+              "maxPct": 14.163362410785108
+            },
+            "insufficient_data": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 4,
+              "down": 16,
+              "flat": 0,
+              "meanPct": -1.3392860760930332,
+              "medianPct": -1.6840470812618358,
+              "minPct": -6.703118671526942,
+              "maxPct": 5.632328308207724
+            }
+          }
+        },
+        {
+          "horizon": 10,
+          "byState": {
+            "matched": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 10,
+              "down": 10,
+              "flat": 0,
+              "meanPct": 0.6413451958976184,
+              "medianPct": -0.3654009326745089,
+              "minPct": -6.181818181818177,
+              "maxPct": 10.024776062511908
+            },
+            "not_matched": {
+              "formationRows": 460,
+              "labelStates": {
+                "available-provided-observation": 450,
+                "beyond-provided-window": 10
+              },
+              "n": 450,
+              "up": 224,
+              "down": 226,
+              "flat": 0,
+              "meanPct": 0.24149675843627583,
+              "medianPct": -0.04580628555925226,
+              "minPct": -15.426596325268328,
+              "maxPct": 15.01215559157214
+            },
+            "insufficient_data": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 3,
+              "down": 17,
+              "flat": 0,
+              "meanPct": -3.4361748716158056,
+              "medianPct": -3.600402415748233,
+              "minPct": -8.681863230921705,
+              "maxPct": 3.3919597989949812
+            }
+          }
+        },
+        {
+          "horizon": 20,
+          "byState": {
+            "matched": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 12,
+              "down": 8,
+              "flat": 0,
+              "meanPct": 4.689840872723645,
+              "medianPct": 4.669881079913207,
+              "minPct": -9.160305343511455,
+              "maxPct": 19.8780255384029
+            },
+            "not_matched": {
+              "formationRows": 460,
+              "labelStates": {
+                "available-provided-observation": 440,
+                "beyond-provided-window": 20
+              },
+              "n": 440,
+              "up": 230,
+              "down": 210,
+              "flat": 0,
+              "meanPct": 0.4399203811365556,
+              "medianPct": 0.3674795050938484,
+              "minPct": -20.145089285714278,
+              "maxPct": 21.703349282296646
+            },
+            "insufficient_data": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 0,
+              "down": 20,
+              "flat": 0,
+              "meanPct": -7.722118195078281,
+              "medianPct": -8.01674179008372,
+              "minPct": -11.178184845961692,
+              "maxPct": -3.8636856956804855
+            }
+          }
+        }
+      ],
+      "oppositeDirectionT5Examples": [
+        {
+          "date": "2025-06-23",
+          "horizon": 5,
+          "priceChangePct": -0.11547344110854896,
+          "labelState": "available-provided-observation",
+          "meaning": "原支撑形态满足后仍下跌；不利价格观察，不是已执行交易损失"
+        },
+        {
+          "date": "2025-10-16",
+          "horizon": 5,
+          "priceChangePct": -2.5433871932974306,
+          "labelState": "available-provided-observation",
+          "meaning": "原支撑形态满足后仍下跌；不利价格观察，不是已执行交易损失"
+        },
+        {
+          "date": "2025-10-21",
+          "horizon": 5,
+          "priceChangePct": -3.6060606060606126,
+          "labelState": "available-provided-observation",
+          "meaning": "原支撑形态满足后仍下跌；不利价格观察，不是已执行交易损失"
+        }
+      ]
+    }
+  ],
+  "calculatedAt": "2026-12-13T04:20:39.291Z",
+  "publishedAt": "2026-12-13T04:43:46.253Z",
+  "sourceCommit": "9815f6dc691ff7929aa14b94c76806ee0267c079",
+  "independentComparison": {
+    "scope": "this-security-only-qualified-provided-OHLCV-and-stored-labels",
+    "predicateStateComparisons": 3000,
+    "groupComparisons": 90,
+    "differences": 0,
+    "globalIndependentExit": 1,
+    "globalDifferences": 178
+  },
+  "displayContract": {
+    "version": "qs-research-result-contract-v1",
+    "fields": [
+      {
+        "field": 1,
+        "name": "名称",
+        "state": "observed",
+        "value": "600276 · 原六种风险/支撑形态首次500根扩样"
+      },
+      {
+        "field": 2,
+        "name": "目的",
+        "state": "observed",
+        "value": "复用原六项OHLCV定义研究有限风险/支撑条件与已存后续价变，不重算标签、不调阈值"
+      },
+      {
+        "field": 3,
+        "name": "研究对象",
+        "state": "observed",
+        "value": "600276；本份仅一只证券，不外推全市场"
+      },
+      {
+        "field": 4,
+        "name": "数据来源",
+        "state": "observed",
+        "value": {
+          "provider": "tencent",
+          "symbol": "600276",
+          "priceBasis": "unadjusted",
+          "firstKnownAt": 1797067652788,
+          "inputReceiptSha256": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+          "rawSha256": "11cd2f7057239759676d5f07675b4f5b972c78ac09d6f016883518740ede897b",
+          "from": "2024-11-21",
+          "through": "2026-12-11",
+          "supplierFinalityConfirmed": false,
+          "usagePermission": "private-research permission-pending; source purpose itself unconfirmed, no source activation or commercial certification",
+          "status": "observed-unverified",
+          "volumeUnit": "shares",
+          "independentUniverseCoverage": false
+        }
+      },
+      {
+        "field": 5,
+        "name": "统计期间",
+        "state": "observed",
+        "value": {
+          "from": "2024-11-21",
+          "through": "2026-12-11"
+        }
+      },
+      {
+        "field": 6,
+        "name": "更新时间",
+        "state": "observed",
+        "value": {
+          "actualCalculatedAt": "2026-12-13T04:20:39.291Z",
+          "projectedAt": "2026-12-13T04:43:46.253Z"
+        }
+      },
+      {
+        "field": 7,
+        "name": "样本范围",
+        "state": "observed",
+        "value": "已有回执500根未复权日线；实际收到后逐前缀数学描述，非历史当时决策"
+      },
+      {
+        "field": 8,
+        "name": "应有样本数",
+        "state": "missing",
+        "value": null
+      },
+      {
+        "field": 9,
+        "name": "实际样本数",
+        "state": "observed",
+        "value": {
+          "bars": 500,
+          "securities": 1,
+          "predicateStatesCompared": 3000,
+          "stateHorizonGroupsCompared": 90
+        }
+      },
+      {
+        "field": 10,
+        "name": "有效样本数",
+        "state": "observed",
+        "value": {
+          "available-provided-observation": 2461,
+          "beyond-provided-window": 39
+        }
+      },
+      {
+        "field": 11,
+        "name": "排除样本",
+        "state": "observed",
+        "value": "本份不删原零值/null；原四股中的600050、601012因独验有差异继续隔离，不纳本次公开卡片"
+      },
+      {
+        "field": 12,
+        "name": "缺失数据",
+        "state": "missing",
+        "value": "历史名册/状态、完整交易日覆盖、公司行为、原成交额、分钟路径、资金与用途许可未认证"
+      },
+      {
+        "field": 13,
+        "name": "研究方法",
+        "state": "observed",
+        "value": "原三个聚合入口逐前缀各一次，仅消费六项原输出；内部其他原checks照常。独立Fraction从原回执核六条件和已存分组；本次出版只摘录原值"
+      },
+      {
+        "field": 14,
+        "name": "计算口径",
+        "state": "observed",
+        "value": "直接复用原H=1/3/5/10/20后续第H个已提供观察的收盘价变；0重算标签。未复权价格变化，不是正式T+H、成交收益、总回报或含费用收益"
+      },
+      {
+        "field": 15,
+        "name": "对照基准",
+        "state": "observed",
+        "value": "同股同窗matched/not_matched/insufficient_data的既存价变分布；非随机或独立市场基准"
+      },
+      {
+        "field": 16,
+        "name": "公式及版本",
+        "state": "observed",
+        "value": {
+          "actualSourceCommit": "9815f6dc691ff7929aa14b94c76806ee0267c079",
+          "riskDriverSha256": "3fb3bb9fa952170fc8c8844ebf0697152d8686c1c9a0f88128d9df86479279ca",
+          "originalPrivateResultSha256": "fa9c0743be9ae78e996b63604e4317129f93dd042d55148aa5838a60801d5787",
+          "inputReceiptSha256": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+          "independentVerifierSha256": "3a6e590646061e76e37ca301c5a1a760b070426b0e78453043bb96eafce50ef3",
+          "independentReferenceSha256": "82c43965ff680f52a73a3a872198f37819c2583d2764b5c2ebba06392f556c4a",
+          "originalLabelSourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704"
+        }
+      },
+      {
+        "field": 17,
+        "name": "当前结果",
+        "state": "observed",
+        "value": {
+          "input": {
+            "bars": 500,
+            "securities": 1,
+            "nameProvided": false,
+            "stAndLimitsVerified": false,
+            "amount": "unknown-original-null"
+          },
+          "sixDefinitionCounts": [
+            {
+              "id": "candle/dark-cloud",
+              "counts": {
+                "matched": 1,
+                "not_matched": 495,
+                "insufficient_data": 4
+              }
+            },
+            {
+              "id": "pattern/shooting-star",
+              "counts": {
+                "matched": 18,
+                "not_matched": 476,
+                "insufficient_data": 6
+              }
+            },
+            {
+              "id": "volume/upper-shadow",
+              "counts": {
+                "matched": 7,
+                "not_matched": 474,
+                "insufficient_data": 19
+              }
+            },
+            {
+              "id": "pattern/breakdown20-volume",
+              "counts": {
+                "matched": 6,
+                "not_matched": 474,
+                "insufficient_data": 20
+              }
+            },
+            {
+              "id": "pattern/heavy-distribution",
+              "counts": {
+                "matched": 3,
+                "not_matched": 477,
+                "insufficient_data": 20
+              }
+            },
+            {
+              "id": "pattern/support-stabilization",
+              "counts": {
+                "matched": 20,
+                "not_matched": 460,
+                "insufficient_data": 20
+              }
+            }
+          ],
+          "labelReuse": {
+            "sourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+            "sourceResultSha256": "7e1c28283b9b01aa6321822d9a2367bdc59aaf22729e94c8c43e28d1bcf11527",
+            "arithmeticReceiptSha256": "87e27b1772de5ccf2bf2f69325aa70bb599328e36c2eb9bd6549088de40ffac1",
+            "uniqueLabelSlots": 2500,
+            "uniqueLabelStateCounts": {
+              "available-provided-observation": 2461,
+              "beyond-provided-window": 39
+            },
+            "priceLabelsRecomputed": 0,
+            "oldFivePatternStudyDriverCalls": 0,
+            "oldFivePatternTargetFunctionsAdditionallyCalled": 0
+          },
+          "independentScope": {
+            "predicateStateComparisons": 3000,
+            "groupComparisons": 90,
+            "differences": 0,
+            "absoluteNumericTolerance": 1e-09
+          }
+        }
+      },
+      {
+        "field": 18,
+        "name": "历史分布",
+        "state": "observed",
+        "value": "正文summaries完整拷贝六项原定义×五期限×三态的原数值/日期/null及有限反方向观察；不重算、不择优"
+      },
+      {
+        "field": 19,
+        "name": "统计不确定性",
+        "state": "insufficient-samples",
+        "value": "单股同窗、邻接及重叠样本相关；同一2461个已有可观察价变被六项条件复用，不是新增独立样本，不做因果、上涨概率或排名"
+      },
+      {
+        "field": 20,
+        "name": "支持证据",
+        "state": "observed",
+        "value": {
+          "scope": "仅本股既存JS输出与独立Fraction的有限核对",
+          "predicateStateComparisons": 3000,
+          "groupComparisons": 90,
+          "differences": 0,
+          "independentResultSha256": "c8913668199516e418a421f05d740218f235ffce7b85ac9828474de7cf5c76bc",
+          "independentOuterReceiptSha256": "eda8b9d66e80b67944f907a395e9638bfb84bcc2d3204aa6b37a0c9f88d66143"
+        }
+      },
+      {
+        "field": 21,
+        "name": "反对证据",
+        "state": "observed",
+        "value": {
+          "globalIndependentExit": 1,
+          "globalDifferences": 178,
+          "isolatedSecurities": [
+            "600050",
+            "601012"
+          ],
+          "meaning": "原四股整体独验失败保留；本股零差异不能改称整体通过。各条件的零命中/负价变/小样本仍原样保存"
+        }
+      },
+      {
+        "field": 22,
+        "name": "未知部分",
+        "state": "missing",
+        "value": "供应商最终性/来源认证、真实PIT可知、全市场适配、可成交性、净成本和正式效果均未证明"
+      },
+      {
+        "field": 23,
+        "name": "成功案例",
+        "state": "not-applicable",
+        "value": "未定义真实选股成功，不能把风险满足后的下跌或支撑满足后的上涨称为交易成功"
+      },
+      {
+        "field": 24,
+        "name": "失败案例",
+        "state": "not-applicable",
+        "value": "正文保留反方向价格观察，不认证预测错误、实际失败交易或原四类正式样本"
+      },
+      {
+        "field": 25,
+        "name": "通俗结论",
+        "state": "observed",
+        "value": "证券600276：乌云盖顶1次；上涨后射击之星18次；放量上影试盘7次；20日低点放量破位6次；放量长阴3次；缩量支撑企稳20次。支撑候选后5个已提供观察中，可观察20次：上涨12次、下跌8次、持平0次。仅为同窗价量条件与后续价变描述，不是上涨概率、风险预测或可成交收益。"
+      },
+      {
+        "field": 26,
+        "name": "适用场景",
+        "state": "observed",
+        "value": "用于历史形态解释、比较同窗量价观察及回看反方向案例；保留来源、数值核验范围和不确定性"
+      },
+      {
+        "field": 27,
+        "name": "不适用场景",
+        "state": "not-applicable",
+        "value": "正式策略/权重/门禁修改、实时交易通知、风险自动退出、生产认证、全市场行情分类或收益承诺"
+      },
+      {
+        "field": 28,
+        "name": "已知局限",
+        "state": "observed",
+        "value": "firstKnownAt仍为原2026-12-12实际收到时间；没有补历史名称/ST。未复权且未检分红/公司行为；用途自身permission-pending，未认证许可"
+      },
+      {
+        "field": 29,
+        "name": "后续验证",
+        "state": "unrun",
+        "value": "保留另外两股全部差异并交原owner研究边界；不得修阈值找绿。本次不自动重跑、优化或采用"
+      },
+      {
+        "field": 30,
+        "name": "修订记录",
+        "state": "observed",
+        "value": {
+          "operation": "仅存量原值摘录与公共身份绑定，新增标签/谓词/市场/测试计算0",
+          "sourceResultSha256": "fa9c0743be9ae78e996b63604e4317129f93dd042d55148aa5838a60801d5787",
+          "projectionWriterSha256": "23d77351ffc0389e27d16285c9bdcb37c26806b54628b0f97f72f4dfd17df72b",
+          "publicationPlanSha256": "aabd3f7ec20e8caa12d93503d915a25d140e1bd6380431c550232ca430b5a7c1",
+          "globalIndependentStatus": "failure-or-differences-preserved"
+        }
+      }
+    ]
+  },
+  "independentMatureFormalEffectSamples": 0,
+  "canTrade": false,
+  "canNotify": false,
+  "canTrain": false,
+  "rankingAuthorized": false,
+  "executionCertified": false,
+  "verifiedLive": false,
+  "productionWeightsChanged": false,
+  "resultFingerprint": "ce3d9e0811aacb65faf01a6f01a4f8fc0b7625095268f9bdd96829453b947a75"
+}

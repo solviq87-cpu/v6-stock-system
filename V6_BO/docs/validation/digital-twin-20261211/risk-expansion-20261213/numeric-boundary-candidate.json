@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "candidateId": "dtl-risk-exact-threshold-semantics-unadopted-v1",
+  "status": "non-adopted-contract-design-only",
+  "basis": {
+    "originalNodeSourceCommit": "9815f6dc691ff7929aa14b94c76806ee0267c079",
+    "originalIndependentResultSha256": "c8913668199516e418a421f05d740218f235ffce7b85ac9828474de7cf5c76bc",
+    "originalIndependentExitCode": 1,
+    "originalDifferenceRecords": 178,
+    "originalPredicateStateDifferences": 7,
+    "diagnosticSha256": "524d0718b132ed6d4304b0ae4e91c22a7aa5063d7819aa86109b51ccadbf90a7",
+    "diagnosticArithmeticReproduced": 7,
+    "diagnosticIsNotCoreRepair": true
+  },
+  "problem": "原十进制恰等阈值在binary64减法/比值后跨过原严格或包含等号边界；原数学定义与Number合同尚需原owner明确。",
+  "proposal": "只作为隔离候选设计：在原源字符串及精度/最小报价单位确有证据时，用保精度的十进制/整数比例或交叉乘法实现原比较；保留严格与非严格比较，不增epsilon，不四舍五入改变原阈值。",
+  "requiredBeforeAnyAdoption": [
+    "由原C/QS/策略owner明确目标数值合同和来源精度；不从证券代码猜统一tick，也不从已转Number结果恢复丢失字面量。",
+    "候选先保持旧版本/失败与差异链，建立独立版本身份；范围只到受影响两个原定义，不能替换其他谓词或正式分数。",
+    "若继续候选验证，需另行预声明等号/两侧/资格边界及原caller回归；本条没有运行或通过这些控制。",
+    "依原版本、反验和晋级合同办理；本研究不会自动发布、训练、调权、交易或放宽生产门禁。"
+  ],
+  "notEstablished": [
+    "新的正式十进制/tick API合同",
+    "候选代码实现或本轮回归",
+    "全四股独验通过",
+    "风险预测能力/收益优势/因果",
+    "任何自动晋级、生产可用或48.b验收"
+  ],
+  "formalContractEstablished": false,
+  "candidateImplementationExecuted": false,
+  "adopted": false,
+  "autoPromotion": false,
+  "canTrain": false,
+  "canTrade": false,
+  "canNotify": false,
+  "productionApproved": false,
+  "formalWeightsChanged": false,
+  "originalThresholdsChanged": false,
+  "originalToleranceChanged": false,
+  "acceptanceDelta": 0,
+  "condition48bAccepted": false
+}

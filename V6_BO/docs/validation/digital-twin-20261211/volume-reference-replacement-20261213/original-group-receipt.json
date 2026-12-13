@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "runId": "dtl48-volume-reference-reviewed-once-20261213",
+  "approvedPlanSha256": "6f026c3d439ef20a163e3dc94906685376d60d39704f7694ccdb18cc332b1622",
+  "actualExecutionHead": "9bfa4a7df4944f4e552829f50cd619dda2b8c9f9",
+  "sourceBaseHead": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+  "runs": [
+    {
+      "phase": "primary",
+      "exit": 0,
+      "timedOut": false,
+      "rusage": {
+        "maxRssKiB": 104004,
+        "userSeconds": 0.6483869999999999,
+        "systemSeconds": 0.167395
+      }
+    },
+    {
+      "phase": "independent",
+      "exit": 1,
+      "timedOut": false,
+      "rusage": {
+        "maxRssKiB": 11316,
+        "userSeconds": 0.032945999999999996,
+        "systemSeconds": 0.013035
+      }
+    }
+  ],
+  "effectiveExit": 1,
+  "error": null,
+  "sourceChanges": [],
+  "inputChanges": [],
+  "wholeSeconds": 1.0158969000040088,
+  "attempts": 1,
+  "automaticRetries": 0,
+  "old600000Calls": 0,
+  "baselinePredicatesRecomputed": 0,
+  "newPriceLabels": 0,
+  "marketRequests": 0,
+  "files": [
+    {
+      "name": "independent.stderr.raw",
+      "bytes": 823,
+      "sha256": "eee2f1a94a5c7d67ff7e858cd3b45200e8668ab84517e23a0c8dc9040e20f291"
+    },
+    {
+      "name": "independent.stdout.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "plan.json",
+      "bytes": 144396,
+      "sha256": "6f026c3d439ef20a163e3dc94906685376d60d39704f7694ccdb18cc332b1622"
+    },
+    {
+      "name": "primary.stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "primary.stdout.raw",
+      "bytes": 750,
+      "sha256": "f9dd085f15d3cbd50bbd9f456ef7719956eee5e1125aea3a97aad0182235db49"
+    },
+    {
+      "name": "result.json",
+      "bytes": 2513472,
+      "sha256": "b17c9fa59f4313bfb67c94c2b3b020ddcfe4245bd0db9ec2edc266f1b3e4e8e2"
+    },
+    {
+      "name": "review.json",
+      "bytes": 689,
+      "sha256": "fb1ed0b7f1709639c7db9dacd0df68e14fb1f7bea8e35d5a3815fb6203ef97cf"
+    }
+  ],
+  "rusageScope": "per exited child tree, not host peak or production SLA"
+}

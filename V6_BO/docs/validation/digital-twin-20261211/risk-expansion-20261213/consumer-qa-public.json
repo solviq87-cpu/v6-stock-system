@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "scope": "isolated original fixture, local native Chromium; not production or physical devices",
+  "actualCalculationSourceCommit": "9815f6dc691ff7929aa14b94c76806ee0267c079",
+  "actualPublicBodiesCommit": "4370de9e8d7115f92a05b655117fa45ce97e4ad6",
+  "testedFiles": [
+    {
+      "path": "V6_BO/public/nova/published-research-data.mjs",
+      "bytes": 589600,
+      "sha256": "1a04061a6275cb6b2b8aca750c47a3ddb3d932e0c9d06fb7054622b963fb0968"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-published-research-browser.cjs",
+      "bytes": 12689,
+      "sha256": "2af54688ef5d86abcd6e42e0d75523c37b6e312f533527cb4d3b11c1a469484b"
+    },
+    {
+      "path": "V6_BO/tests/published-research-contract.test.mjs",
+      "bytes": 7091,
+      "sha256": "64ba23bdaedbd50e210708d7750e92eb80d3af24c4538f1b56890aed4e44e7bc"
+    }
+  ],
+  "registry": {
+    "records": 9,
+    "contractFields": 270,
+    "oldSevenLiteralPrefixAndBodyReceiptsUnchanged": true,
+    "newIds": [
+      "DTL80-risk-600276-20261213",
+      "DTL80-risk-600519-20261213"
+    ],
+    "globalIndependentExit": 1,
+    "globalIndependentDifferences": 178,
+    "isolatedUnpublishedSymbols": [
+      "600050",
+      "601012"
+    ]
+  },
+  "unit": {
+    "observedTap": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "stdout": {
+      "bytes": 1266,
+      "sha256": "fe4a2758abdbb37a5e9b069b554e12be3738c3be0fe94746872115ba52ac4998"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "rawNodeExitSeparatelyCaptured": false
+  },
+  "ux": {
+    "observedOriginalGroupTests": 10,
+    "pass": 10,
+    "rawOutputPersisted": false,
+    "scope": "original routes/workspaces/pools/permissions; not exact-head full CI"
+  },
+  "browser": {
+    "exitCode": 0,
+    "timeout": false,
+    "seconds": 39.266450530005386,
+    "rusage": {
+      "maxRssKiB": 228868,
+      "userSeconds": 11.107741,
+      "systemSeconds": 2.49776
+    },
+    "rusageScope": "wait4 after child exit, not simultaneous full host peak",
+    "originalReceipt": {
+      "bytes": 3080,
+      "sha256": "244f6054bd1504067e7ec159f7a50a7c9cfcbabd7e4cb75ea470a7a24c6b1845"
+    },
+    "report": {
+      "bytes": 3201,
+      "sha256": "9386ebd1b3e83ef4d9918dcfd2058d71cdd1560de868999f17c1e73c80848a0a"
+    },
+    "views": [
+      {
+        "width": 390,
+        "theme": "light",
+        "originalContracts": 60,
+        "totalDailyContractFields": 150,
+        "addedDailyContractFields": 120,
+        "addedRealSecurities": 4,
+        "totalDailyBars": 2500,
+        "addedDailyBars": 2000,
+        "newDailyObservedDecemberBars": 9,
+        "originalQSRows": 5,
+        "originalDTLGroups": 9,
+        "bodyDownloadHash": true,
+        "sealedStudies": 3,
+        "sealedOriginalDownloadHash": true,
+        "staleScopedActionsBlocked": true,
+        "sourceWindowSeparated": true,
+        "olderCutoffBlocked": true,
+        "securityScope": true,
+        "overflow": false,
+        "passiveArchiveWrites": 0,
+        "explicitSecurityUsesOriginalObservation": true
+      },
+      {
+        "width": 390,
+        "theme": "dark",
+        "originalContracts": 60,
+        "totalDailyContractFields": 150,
+        "addedDailyContractFields": 120,
+        "addedRealSecurities": 4,
+        "totalDailyBars": 2500,
+        "addedDailyBars": 2000,
+        "newDailyObservedDecemberBars": 9,
+        "originalQSRows": 5,
+        "originalDTLGroups": 9,
+        "bodyDownloadHash": true,
+        "sealedStudies": 3,
+        "sealedOriginalDownloadHash": true,
+        "staleScopedActionsBlocked": true,
+        "sourceWindowSeparated": true,
+        "olderCutoffBlocked": true,
+        "securityScope": true,
+        "overflow": false,
+        "passiveArchiveWrites": 0,
+        "explicitSecurityUsesOriginalObservation": true
+      },
+      {
+        "width": 1440,
+        "theme": "light",
+        "originalContracts": 60,
+        "totalDailyContractFields": 150,
+        "addedDailyContractFields": 120,
+        "addedRealSecurities": 4,
+        "totalDailyBars": 2500,
+        "addedDailyBars": 2000,
+        "newDailyObservedDecemberBars": 9,
+        "originalQSRows": 5,
+        "originalDTLGroups": 9,
+        "bodyDownloadHash": true,
+        "sealedStudies": 3,
+        "sealedOriginalDownloadHash": true,
+        "staleScopedActionsBlocked": true,
+        "sourceWindowSeparated": true,
+        "olderCutoffBlocked": true,
+        "securityScope": true,
+        "overflow": false,
+        "passiveArchiveWrites": 0,
+        "explicitSecurityUsesOriginalObservation": true
+      },
+      {
+        "width": 1440,
+        "theme": "dark",
+        "originalContracts": 60,
+        "totalDailyContractFields": 150,
+        "addedDailyContractFields": 120,
+        "addedRealSecurities": 4,
+        "totalDailyBars": 2500,
+        "addedDailyBars": 2000,
+        "newDailyObservedDecemberBars": 9,
+        "originalQSRows": 5,
+        "originalDTLGroups": 9,
+        "bodyDownloadHash": true,
+        "sealedStudies": 3,
+        "sealedOriginalDownloadHash": true,
+        "staleScopedActionsBlocked": true,
+        "sourceWindowSeparated": true,
+        "olderCutoffBlocked": true,
+        "securityScope": true,
+        "overflow": false,
+        "passiveArchiveWrites": 0,
+        "explicitSecurityUsesOriginalObservation": true
+      }
+    ],
+    "errors": [],
+    "newRiskCardAssertions": "The exact pinned script asserts 9 cards /270 fields, both matched risk bodies, global failure warning and original contracts; original report fields retain their older scopes.",
+    "screenshots": [
+      {
+        "name": "browser-short-tmp/1440-dark.png",
+        "bytes": 1694583,
+        "sha256": "64061a2198634a047fe05dadfe43c417a0ff7d0e3fce1ea7b1e6930d40066146"
+      },
+      {
+        "name": "browser-short-tmp/1440-light.png",
+        "bytes": 1660869,
+        "sha256": "69b4e5f8e5d15ab27449f4eccfaa4a4e94b4da761635c010d8be6e88f7932e43"
+      },
+      {
+        "name": "browser-short-tmp/390-dark.png",
+        "bytes": 1463068,
+        "sha256": "bc4262d340a7e69c3b1bbe8ee3247a71e58a6d447556d1674cf2302d10cae15b"
+      },
+      {
+        "name": "browser-short-tmp/390-light.png",
+        "bytes": 1421311,
+        "sha256": "65f754db1bc28e316a76e9965e4b8272b0c0bc349107cc7e7dbc555c2de15b16"
+      }
+    ],
+    "rootVisualInspection": "all four actual final screenshots viewed; new cards readable in original layout; not whole-product visual certification"
+  },
+  "preservedFailures": [
+    {
+      "phase": "new unit assertion",
+      "cause": "expected candidate suffix in an immutable original label; corrected only new assertion to label plus separate candidate qualifier",
+      "rawMarketRecomputed": 0
+    },
+    {
+      "phase": "browser startup 1",
+      "cause": "sanitized environment omitted existing Playwright NODE_PATH; MODULE_NOT_FOUND before app views",
+      "dependencyInstallation": 0
+    },
+    {
+      "phase": "browser startup 2",
+      "cause": "temporary path exceeded Chromium Unix socket limit; isolated startup SIGABRT before app views",
+      "productionCrashCauseClaimed": false
+    }
+  ],
+  "correction": "Reuse installed dependencies and a short private temporary path; no product data, business renderer, original assertions or market results changed.",
+  "newMarketOrPredicateOrLabelRuns": 0,
+  "passiveArchiveWrites": 0,
+  "formalStrategyChanges": false,
+  "productionOperations": 0,
+  "canTrain": false,
+  "canTrade": false,
+  "canNotify": false,
+  "fullAccurateHeadCi": "pending; local checks are not a replacement"
+}

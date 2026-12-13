@@ -1,0 +1,927 @@
+{
+  "schemaVersion": 1,
+  "researchId": "DTL80-volume-reference-600276-20261213",
+  "classification": "exploratory-one-factor-reference-replacement-not-adopted",
+  "source": {
+    "provider": "tencent",
+    "firstKnownAt": 1797067652788,
+    "priceBasis": "unadjusted",
+    "usagePermission": "private-research permission-pending; no source activation or certification",
+    "sourceAuthenticated": false,
+    "pointInTimeCertified": false,
+    "status": "observed-unverified",
+    "symbol": "600276",
+    "volumeUnit": "shares",
+    "independentUniverseCoverage": false,
+    "supplierFinalityConfirmed": false,
+    "inputReceiptSha256": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+    "providerRawSha256": "11cd2f7057239759676d5f07675b4f5b972c78ac09d6f016883518740ede897b",
+    "originalLabelResultSha256": "7e1c28283b9b01aa6321822d9a2367bdc59aaf22729e94c8c43e28d1bcf11527"
+  },
+  "aggregate": {
+    "bars": 500,
+    "securities": 1,
+    "transitions": {
+      "new-match": 0,
+      "removed-match": 7,
+      "retained-match": 13,
+      "unchanged-nonmatch": 460,
+      "unknown-preserved": 20
+    },
+    "qualifiedRealMarketEffectSamples": 0,
+    "comparison": {
+      "symbolDifferences": 0,
+      "globalComparisonCount": 22724,
+      "globalDifferences": 1,
+      "globalExit": 1,
+      "perSymbolExactComparisonCount": null
+    },
+    "labelReuse": {
+      "newLabelsComputed": 0,
+      "originalLabelSourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+      "semantics": "later H-th provided observation, not certified exchange T+H"
+    }
+  },
+  "summaries": [
+    {
+      "id": "DTL48-support-volume-mean-to-median/non-adopted-v1",
+      "originalPattern": "pattern/support-stabilization",
+      "transitions": {
+        "new-match": 0,
+        "removed-match": 7,
+        "retained-match": 13,
+        "unchanged-nonmatch": 460,
+        "unknown-preserved": 20
+      },
+      "groups": [
+        {
+          "horizon": 1,
+          "byGroup": {
+            "new-match": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "removed-match": {
+              "formationRows": 7,
+              "labelStates": {
+                "available-provided-observation": 7
+              },
+              "n": 7,
+              "up": 4,
+              "down": 3,
+              "flat": 0,
+              "meanPct": 0.10139847696368776,
+              "medianPct": 0.3656658968437254,
+              "minPct": -2.603231597845612,
+              "maxPct": 1.5056222603392344
+            },
+            "retained-match": {
+              "formationRows": 13,
+              "labelStates": {
+                "available-provided-observation": 13
+              },
+              "n": 13,
+              "up": 7,
+              "down": 6,
+              "flat": 0,
+              "meanPct": 0.36316022780667434,
+              "medianPct": 0.3863987635239541,
+              "minPct": -1.5990159901599021,
+              "maxPct": 3.2141336739037962
+            },
+            "unchanged-nonmatch": {
+              "formationRows": 460,
+              "labelStates": {
+                "available-provided-observation": 459,
+                "beyond-provided-window": 1
+              },
+              "n": 459,
+              "up": 208,
+              "down": 248,
+              "flat": 3,
+              "meanPct": 0.019216923772541056,
+              "medianPct": -0.14752370916754076,
+              "minPct": -6.000759589821492,
+              "maxPct": 10.000000000000009
+            },
+            "unknown-preserved": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 7,
+              "down": 13,
+              "flat": 0,
+              "meanPct": -0.3638569539693126,
+              "medianPct": -0.3831380684661878,
+              "minPct": -3.8254632396891752,
+              "maxPct": 2.691043549712413
+            },
+            "candidate-matched": {
+              "formationRows": 13,
+              "labelStates": {
+                "available-provided-observation": 13
+              },
+              "n": 13,
+              "up": 7,
+              "down": 6,
+              "flat": 0,
+              "meanPct": 0.36316022780667434,
+              "medianPct": 0.3863987635239541,
+              "minPct": -1.5990159901599021,
+              "maxPct": 3.2141336739037962
+            }
+          }
+        },
+        {
+          "horizon": 3,
+          "byGroup": {
+            "new-match": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "removed-match": {
+              "formationRows": 7,
+              "labelStates": {
+                "available-provided-observation": 7
+              },
+              "n": 7,
+              "up": 6,
+              "down": 1,
+              "flat": 0,
+              "meanPct": 1.2865342764038787,
+              "medianPct": 0.7735204173412447,
+              "minPct": -1.2567324955116699,
+              "maxPct": 4.549374730487288
+            },
+            "retained-match": {
+              "formationRows": 13,
+              "labelStates": {
+                "available-provided-observation": 13
+              },
+              "n": 13,
+              "up": 6,
+              "down": 7,
+              "flat": 0,
+              "meanPct": 0.5037548916832691,
+              "medianPct": -0.20981278244028845,
+              "minPct": -3.6905147296859897,
+              "maxPct": 8.335190550479176
+            },
+            "unchanged-nonmatch": {
+              "formationRows": 460,
+              "labelStates": {
+                "available-provided-observation": 457,
+                "beyond-provided-window": 3
+              },
+              "n": 457,
+              "up": 222,
+              "down": 234,
+              "flat": 1,
+              "meanPct": 0.05634056111444018,
+              "medianPct": -0.15432098765433278,
+              "minPct": -11.203949867071783,
+              "maxPct": 12.748226950354624
+            },
+            "unknown-preserved": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 5,
+              "down": 14,
+              "flat": 1,
+              "meanPct": -0.7620503831094279,
+              "medianPct": -1.062979041605222,
+              "minPct": -4.31983385254413,
+              "maxPct": 4.129005751848802
+            },
+            "candidate-matched": {
+              "formationRows": 13,
+              "labelStates": {
+                "available-provided-observation": 13
+              },
+              "n": 13,
+              "up": 6,
+              "down": 7,
+              "flat": 0,
+              "meanPct": 0.5037548916832691,
+              "medianPct": -0.20981278244028845,
+              "minPct": -3.6905147296859897,
+              "maxPct": 8.335190550479176
+            }
+          }
+        },
+        {
+          "horizon": 5,
+          "byGroup": {
+            "new-match": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "removed-match": {
+              "formationRows": 7,
+              "labelStates": {
+                "available-provided-observation": 7
+              },
+              "n": 7,
+              "up": 4,
+              "down": 3,
+              "flat": 0,
+              "meanPct": 1.2733574636143836,
+              "medianPct": 2.0914187149633445,
+              "minPct": -5.054865983090484,
+              "maxPct": 9.7770154373928
+            },
+            "retained-match": {
+              "formationRows": 13,
+              "labelStates": {
+                "available-provided-observation": 13
+              },
+              "n": 13,
+              "up": 8,
+              "down": 5,
+              "flat": 0,
+              "meanPct": 1.344145883680001,
+              "medianPct": 0.36707882534776637,
+              "minPct": -3.711270003404832,
+              "maxPct": 15.44461778471138
+            },
+            "unchanged-nonmatch": {
+              "formationRows": 460,
+              "labelStates": {
+                "available-provided-observation": 455,
+                "beyond-provided-window": 5
+              },
+              "n": 455,
+              "up": 232,
+              "down": 223,
+              "flat": 0,
+              "meanPct": 0.08341272336470743,
+              "medianPct": 0.07254261878852919,
+              "minPct": -11.556648382825795,
+              "maxPct": 14.163362410785108
+            },
+            "unknown-preserved": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 4,
+              "down": 16,
+              "flat": 0,
+              "meanPct": -1.3392860760930332,
+              "medianPct": -1.6840470812618358,
+              "minPct": -6.703118671526942,
+              "maxPct": 5.632328308207724
+            },
+            "candidate-matched": {
+              "formationRows": 13,
+              "labelStates": {
+                "available-provided-observation": 13
+              },
+              "n": 13,
+              "up": 8,
+              "down": 5,
+              "flat": 0,
+              "meanPct": 1.344145883680001,
+              "medianPct": 0.36707882534776637,
+              "minPct": -3.711270003404832,
+              "maxPct": 15.44461778471138
+            }
+          }
+        },
+        {
+          "horizon": 10,
+          "byGroup": {
+            "new-match": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "removed-match": {
+              "formationRows": 7,
+              "labelStates": {
+                "available-provided-observation": 7
+              },
+              "n": 7,
+              "up": 5,
+              "down": 2,
+              "flat": 0,
+              "meanPct": 1.9843847802896464,
+              "medianPct": 0.849256900212314,
+              "minPct": -5.9245960502693045,
+              "maxPct": 10.024776062511908
+            },
+            "retained-match": {
+              "formationRows": 13,
+              "labelStates": {
+                "available-provided-observation": 13
+              },
+              "n": 13,
+              "up": 5,
+              "down": 8,
+              "flat": 0,
+              "meanPct": -0.08182996492885873,
+              "medianPct": -1.3718528082633963,
+              "minPct": -6.181818181818177,
+              "maxPct": 9.528392685274301
+            },
+            "unchanged-nonmatch": {
+              "formationRows": 460,
+              "labelStates": {
+                "available-provided-observation": 450,
+                "beyond-provided-window": 10
+              },
+              "n": 450,
+              "up": 224,
+              "down": 226,
+              "flat": 0,
+              "meanPct": 0.24149675843627583,
+              "medianPct": -0.04580628555925226,
+              "minPct": -15.426596325268328,
+              "maxPct": 15.01215559157214
+            },
+            "unknown-preserved": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 3,
+              "down": 17,
+              "flat": 0,
+              "meanPct": -3.4361748716158056,
+              "medianPct": -3.600402415748233,
+              "minPct": -8.681863230921705,
+              "maxPct": 3.3919597989949812
+            },
+            "candidate-matched": {
+              "formationRows": 13,
+              "labelStates": {
+                "available-provided-observation": 13
+              },
+              "n": 13,
+              "up": 5,
+              "down": 8,
+              "flat": 0,
+              "meanPct": -0.08182996492885873,
+              "medianPct": -1.3718528082633963,
+              "minPct": -6.181818181818177,
+              "maxPct": 9.528392685274301
+            }
+          }
+        },
+        {
+          "horizon": 20,
+          "byGroup": {
+            "new-match": {
+              "formationRows": 0,
+              "labelStates": {},
+              "n": 0,
+              "up": 0,
+              "down": 0,
+              "flat": 0,
+              "meanPct": null,
+              "medianPct": null,
+              "minPct": null,
+              "maxPct": null
+            },
+            "removed-match": {
+              "formationRows": 7,
+              "labelStates": {
+                "available-provided-observation": 7
+              },
+              "n": 7,
+              "up": 6,
+              "down": 1,
+              "flat": 0,
+              "meanPct": 8.700216557140761,
+              "medianPct": 10.44199961397414,
+              "minPct": -4.907241172950327,
+              "maxPct": 19.8780255384029
+            },
+            "retained-match": {
+              "formationRows": 13,
+              "labelStates": {
+                "available-provided-observation": 13
+              },
+              "n": 13,
+              "up": 6,
+              "down": 7,
+              "flat": 0,
+              "meanPct": 2.5304078118836606,
+              "medianPct": -1.597805035506783,
+              "minPct": -9.160305343511455,
+              "maxPct": 18.667518092805444
+            },
+            "unchanged-nonmatch": {
+              "formationRows": 460,
+              "labelStates": {
+                "available-provided-observation": 440,
+                "beyond-provided-window": 20
+              },
+              "n": 440,
+              "up": 230,
+              "down": 210,
+              "flat": 0,
+              "meanPct": 0.4399203811365556,
+              "medianPct": 0.3674795050938484,
+              "minPct": -20.145089285714278,
+              "maxPct": 21.703349282296646
+            },
+            "unknown-preserved": {
+              "formationRows": 20,
+              "labelStates": {
+                "available-provided-observation": 20
+              },
+              "n": 20,
+              "up": 0,
+              "down": 20,
+              "flat": 0,
+              "meanPct": -7.722118195078281,
+              "medianPct": -8.01674179008372,
+              "minPct": -11.178184845961692,
+              "maxPct": -3.8636856956804855
+            },
+            "candidate-matched": {
+              "formationRows": 13,
+              "labelStates": {
+                "available-provided-observation": 13
+              },
+              "n": 13,
+              "up": 6,
+              "down": 7,
+              "flat": 0,
+              "meanPct": 2.5304078118836606,
+              "medianPct": -1.597805035506783,
+              "minPct": -9.160305343511455,
+              "maxPct": 18.667518092805444
+            }
+          }
+        }
+      ],
+      "mechanismRelationsForAllOriginalOrCandidateMatches": [
+        {
+          "date": "2025-03-11",
+          "transition": "removed-match",
+          "meanAboveMedian": true,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2025-03-25",
+          "transition": "retained-match",
+          "meanAboveMedian": true,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2025-04-17",
+          "transition": "retained-match",
+          "meanAboveMedian": true,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2025-06-18",
+          "transition": "removed-match",
+          "meanAboveMedian": true,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2025-06-20",
+          "transition": "retained-match",
+          "meanAboveMedian": true,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2025-06-23",
+          "transition": "removed-match",
+          "meanAboveMedian": true,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2025-06-27",
+          "transition": "retained-match",
+          "meanAboveMedian": true,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2025-07-03",
+          "transition": "removed-match",
+          "meanAboveMedian": true,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2025-10-16",
+          "transition": "removed-match",
+          "meanAboveMedian": true,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2025-10-21",
+          "transition": "retained-match",
+          "meanAboveMedian": false,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2025-10-23",
+          "transition": "retained-match",
+          "meanAboveMedian": false,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2025-10-24",
+          "transition": "retained-match",
+          "meanAboveMedian": false,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2025-11-05",
+          "transition": "retained-match",
+          "meanAboveMedian": true,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2025-11-06",
+          "transition": "retained-match",
+          "meanAboveMedian": true,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2025-11-18",
+          "transition": "retained-match",
+          "meanAboveMedian": true,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2025-12-04",
+          "transition": "retained-match",
+          "meanAboveMedian": true,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2026-02-12",
+          "transition": "retained-match",
+          "meanAboveMedian": true,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2026-03-16",
+          "transition": "removed-match",
+          "meanAboveMedian": true,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2026-06-09",
+          "transition": "removed-match",
+          "meanAboveMedian": true,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        },
+        {
+          "date": "2026-06-11",
+          "transition": "retained-match",
+          "meanAboveMedian": true,
+          "meanEqualsMedian": false,
+          "medianZero": false
+        }
+      ],
+      "privateFullMechanismPreserved": {
+        "originalResultSha256": "b17c9fa59f4313bfb67c94c2b3b020ddcfe4245bd0db9ec2edc266f1b3e4e8e2",
+        "scope": "all 2000 original saved rows/fractions/atoms stay private; no new calculations or row deletion"
+      }
+    }
+  ],
+  "calculatedAt": null,
+  "publishedAt": "2026-12-13T05:25:11.188Z",
+  "sourceCommit": "9bfa4a7df4944f4e552829f50cd619dda2b8c9f9",
+  "displayContract": {
+    "version": "qs-research-result-contract-v1",
+    "fields": [
+      {
+        "field": 1,
+        "name": "名称",
+        "state": "observed",
+        "value": "600276 · 缩量支撑均量换中位量的有限研究"
+      },
+      {
+        "field": 2,
+        "name": "目的",
+        "state": "observed",
+        "value": "检查前20根极端量是否影响原均量基准；不要求替换改善，不改原因子"
+      },
+      {
+        "field": 3,
+        "name": "研究对象",
+        "state": "observed",
+        "value": "600276原500根便利样本；仅单一替换，四股固定不择优"
+      },
+      {
+        "field": 4,
+        "name": "数据来源",
+        "state": "observed",
+        "value": {
+          "provider": "tencent",
+          "firstKnownAt": 1797067652788,
+          "priceBasis": "unadjusted",
+          "usagePermission": "private-research permission-pending; no source activation or certification",
+          "sourceAuthenticated": false,
+          "pointInTimeCertified": false,
+          "status": "observed-unverified",
+          "symbol": "600276",
+          "volumeUnit": "shares",
+          "independentUniverseCoverage": false,
+          "supplierFinalityConfirmed": false,
+          "inputReceiptSha256": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+          "providerRawSha256": "11cd2f7057239759676d5f07675b4f5b972c78ac09d6f016883518740ede897b",
+          "originalLabelResultSha256": "7e1c28283b9b01aa6321822d9a2367bdc59aaf22729e94c8c43e28d1bcf11527"
+        }
+      },
+      {
+        "field": 5,
+        "name": "统计期间",
+        "state": "observed",
+        "value": {
+          "from": "2024-11-21",
+          "through": "2026-12-11"
+        }
+      },
+      {
+        "field": 6,
+        "name": "更新时间",
+        "state": "missing",
+        "value": {
+          "publishedAt": "2026-12-13T05:25:11.188Z",
+          "actualCalculationAt": null,
+          "meaning": "原运行回执未记录UTC计算时刻，不以出版时刻或首次收件补造"
+        }
+      },
+      {
+        "field": 7,
+        "name": "样本范围",
+        "state": "observed",
+        "value": "原四股固定归档中本股500根未复权日线；收件后数学描述，非历史当时决策"
+      },
+      {
+        "field": 8,
+        "name": "应有样本数",
+        "state": "missing",
+        "value": null
+      },
+      {
+        "field": 9,
+        "name": "实际样本数",
+        "state": "observed",
+        "value": {
+          "bars": 500,
+          "securities": 1,
+          "newLabelCalculations": 0
+        }
+      },
+      {
+        "field": 10,
+        "name": "有效样本数",
+        "state": "observed",
+        "value": "各组/各期限n及超窗null逐字见summaries.groups；未知20根继续未知，不把0/null混为失败"
+      },
+      {
+        "field": 11,
+        "name": "排除样本",
+        "state": "observed",
+        "value": "600050的1个原子独验分歧保留隔离，全部四股概要和私有原结果保留；原三态门禁不扩张"
+      },
+      {
+        "field": 12,
+        "name": "缺失数据",
+        "state": "missing",
+        "value": "交易日连续覆盖、历史证券状态/公司行为、资金、盘口/分钟路径、可成交净收益与源用途许可未认证"
+      },
+      {
+        "field": 13,
+        "name": "研究方法",
+        "state": "observed",
+        "value": "只把当日量≤前20根均量×0.7替换为≤同20根中位量×0.7；不含当前；其他support原子与资格不变，旧基线状态与旧标签直接复用"
+      },
+      {
+        "field": 14,
+        "name": "计算口径",
+        "state": "observed",
+        "value": "H1/3/5/10/20均是原已供后H根未复权收盘价变；严格状态/迁移比较、数值绝对1e-10，非收益/因果或OOS"
+      },
+      {
+        "field": 15,
+        "name": "对照基准",
+        "state": "observed",
+        "value": "同股同日原均量基准support状态；保留new/removed/retained/unchanged/unknown及候选总匹配组"
+      },
+      {
+        "field": 16,
+        "name": "公式及版本",
+        "state": "observed",
+        "value": {
+          "methodId": "DTL48-support-volume-mean-to-median/non-adopted-v1",
+          "originalPrimarySourceHead": "9bfa4a7df4944f4e552829f50cd619dda2b8c9f9",
+          "correctedVerifierSourceHead": "0c8e2381707de22158aee759d08d1f8a866870fe",
+          "originalPlanSha256": "6f026c3d439ef20a163e3dc94906685376d60d39704f7694ccdb18cc332b1622",
+          "primaryResultSha256": "b17c9fa59f4313bfb67c94c2b3b020ddcfe4245bd0db9ec2edc266f1b3e4e8e2",
+          "independentSha256": "d433c80d20e7efc9e3ae423dd35dc50465f199a6211fe94828b43586ef35fb13",
+          "originalBaselineSourceCommit": "9815f6dc691ff7929aa14b94c76806ee0267c079",
+          "labelSourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704"
+        }
+      },
+      {
+        "field": 17,
+        "name": "当前结果",
+        "state": "observed",
+        "value": {
+          "bars": 500,
+          "securities": 1,
+          "transitions": {
+            "new-match": 0,
+            "removed-match": 7,
+            "retained-match": 13,
+            "unchanged-nonmatch": 460,
+            "unknown-preserved": 20
+          },
+          "qualifiedRealMarketEffectSamples": 0,
+          "comparison": {
+            "symbolDifferences": 0,
+            "globalComparisonCount": 22724,
+            "globalDifferences": 1,
+            "globalExit": 1,
+            "perSymbolExactComparisonCount": null
+          },
+          "labelReuse": {
+            "newLabelsComputed": 0,
+            "originalLabelSourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+            "semantics": "later H-th provided observation, not certified exchange T+H"
+          }
+        }
+      },
+      {
+        "field": 18,
+        "name": "历史分布",
+        "state": "observed",
+        "value": "正文groups完整复制五期限×全部六组n/涨跌平/均中/范围/null；全部原机制分数在原私有结果按SHA保存，公共仅原关系布尔值和日期"
+      },
+      {
+        "field": 19,
+        "name": "统计不确定性",
+        "state": "insufficient-samples",
+        "value": "结果已看过后提出探索假设；仅四股，同日/重叠期限相关，不独立、不称样本外或统计优势"
+      },
+      {
+        "field": 20,
+        "name": "支持证据",
+        "state": "observed",
+        "value": {
+          "scope": "仅本symbol原保存结果与修正独验，无该symbol差异项；无新计算",
+          "symbolDifferences": 0,
+          "globalComparisonCount": 22724,
+          "globalDifferenceCount": 1,
+          "perSymbolExactComparisonCount": null
+        }
+      },
+      {
+        "field": 21,
+        "name": "反对证据",
+        "state": "observed",
+        "value": {
+          "originalGroupExit": 1,
+          "reason": "旧独验argv入口失败，未算独验行",
+          "correctedVerificationExit": 1,
+          "differences": [
+            {
+              "at": "600050/432/atoms/distanceAtLeast2ATR",
+              "expected": true,
+              "actual": false
+            }
+          ],
+          "meaning": "600050单原子分歧未定位，不能称全组通过；替换后仍有反向价格结果"
+        }
+      },
+      {
+        "field": 22,
+        "name": "未知部分",
+        "state": "missing",
+        "value": "原子分歧根因、真实PIT可知、源许可/最终性、可成交性、独立未来效果均未知"
+      },
+      {
+        "field": 23,
+        "name": "成功案例",
+        "state": "not-applicable",
+        "value": "未研究真实选股成功或成交盈利，不把正价变自动认证成功"
+      },
+      {
+        "field": 24,
+        "name": "失败案例",
+        "state": "observed",
+        "value": "固定各组所有负价变与独验分歧照原值保留，非真实交易亏损/生产因子故障"
+      },
+      {
+        "field": 25,
+        "name": "通俗结论",
+        "state": "observed",
+        "value": "600276：新增0、移除7、保留13、未知20。候选后5根原可用标签13，上涨8、下跌5、平0，其均值1.344145883680001%；移除组同期限均值1.2733574636143836%。替换并不等于优化；仍有不利结果，不能因过滤了一些匹配就称策略变好。"
+      },
+      {
+        "field": 26,
+        "name": "适用场景",
+        "state": "observed",
+        "value": "解释单个成交量基准替换如何改变样本；形成待验证研究假设，全部结果保留"
+      },
+      {
+        "field": 27,
+        "name": "不适用场景",
+        "state": "not-applicable",
+        "value": "自动晋级、因果/OOS证明、正式权重/阈值调整、真实交易/通知或全市场外推"
+      },
+      {
+        "field": 28,
+        "name": "已知局限",
+        "state": "observed",
+        "value": "前20中位数也可能大于均量，资格沿原mask；本次已有数据选择偏差、未复权、用途permission-pending，不重跑/清标强通过"
+      },
+      {
+        "field": 29,
+        "name": "后续验证",
+        "state": "unrun",
+        "value": "保留600050原分歧并交对应研究owner；合格独立数据到达后沿原隔离机制补验。不因本出版重跑旧研究或修阈值"
+      },
+      {
+        "field": 30,
+        "name": "修订记录",
+        "state": "observed",
+        "value": {
+          "operation": "copy-only-existing-values-projection",
+          "writerSha256": "6bef9457a2247b925293d7aa22739ad9e9265d151bc187465bb610148fb78beb",
+          "publicationPlanSha256": "8a1bbf60338ad0d81a5ea49e7654333a8c52a1d6ca313535a71b5f9aa57bccb5",
+          "primaryReruns": 0,
+          "newStatistics": 0,
+          "newLabels": 0,
+          "originalFailurePreserved": true
+        }
+      }
+    ]
+  },
+  "independentMatureFormalEffectSamples": 0,
+  "canTrade": false,
+  "canNotify": false,
+  "canTrain": false,
+  "rankingAuthorized": false,
+  "executionCertified": false,
+  "verifiedLive": false,
+  "productionWeightsChanged": false,
+  "resultFingerprint": "8f87e1969a88607d9e96106bdaac1ae404893912fae68f1d2fb14861c8de1e47"
+}

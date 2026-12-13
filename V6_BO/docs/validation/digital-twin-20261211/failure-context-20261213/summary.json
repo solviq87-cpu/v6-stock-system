@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "classification": "synthetic-context-persistence-qualified-loss-path-rejected",
+  "actualExecutionHead": "d3f54e9200c9b8cae1ba0984401fa13872479ab5",
+  "approvedPlanSha256": "89b09f8f695ac52fb4736fd1864063dc5bf1d1b6e7a887c8dbc9f93d56fa20e5",
+  "originalResultSha256": "3ec0eeac8af124bfee1ee59b467db372f4194071116af04bcb8cbd09cea36cfa",
+  "originalReceiptSha256": "8b065ee08711e9d1f6871585d8cc0c25282b2ebc6396a3a89bc1f3dff4609524",
+  "status": "completed-three-context-controls-qualified-loss-path-rejected",
+  "controlsPassed": 3,
+  "controlsTotal": 3,
+  "controls": [
+    {
+      "id": "freeze-nonempty-referenced-context-via-original-contract",
+      "passed": true,
+      "actual": {
+        "freezeHash": "b072805695983628a95e16ba97d55d4c34e05240f7029be4ee704e499842504d",
+        "sourceHash": "46e46c034cb5d1bf19470155dd8e146ff42d9a1fd5660ce836479f463ca559f3",
+        "marketContextPreserved": true,
+        "strategyAndRiskViaOriginalEvidence": true,
+        "unsupportedTopLevelFieldsDropped": true
+      }
+    },
+    {
+      "id": "explicit-synthetic-negative-price-observations-rejected-and-quality-persisted",
+      "passed": true,
+      "actual": {
+        "lossCases": 0,
+        "unknownWindows": 5,
+        "originalStatus": "invalid-bar",
+        "negativePriceObservationsAreNotQualified": true,
+        "freezeHash": "b072805695983628a95e16ba97d55d4c34e05240f7029be4ee704e499842504d",
+        "reviewHash": "174a33142e6a80a7e60511132118155b04418972ff9ca82c292353d638f89939",
+        "contextAt": 1793584800000,
+        "afterEffectCutoff": 1796027401000,
+        "realFailureStocks": 0
+      }
+    },
+    {
+      "id": "late-context-does-not-backfill-original-cutoff-and-fresh-process-readback",
+      "passed": true,
+      "actual": {
+        "sameCutoffReadback": true,
+        "freshProcessSame": true,
+        "lateContextExcluded": true,
+        "picksJournalUnchanged": true,
+        "sourcePrefixUnchanged": true
+      }
+    }
+  ],
+  "failure": null,
+  "sourceLoadedModules": 114,
+  "negativePriceObservationsQualified": false,
+  "qualifiedLossCases": 0,
+  "unknownWindows": 5,
+  "originalQualityStatus": "invalid-bar",
+  "syntheticFlagsAtOriginalAnalysisTopLevel": true,
+  "fixtureFlagsClearedOrMoved": false,
+  "contextStorage": {
+    "market": "original market.metrics/basis",
+    "strategy": "original strategies + evidence/lineage; version and conditions in evidence/lineage",
+    "risk": "original evidence[type=risk-state] + opposition; status/knownAt/sourceHash retained",
+    "unsupportedTopLevelFieldsPreserved": false,
+    "unsupportedTopLevelFields": [
+      "strategyVersion",
+      "riskState"
+    ],
+    "allContextReferencesMatchOriginalSourceHash": true,
+    "allContextKnownAtNotAfterFreeze": true,
+    "scope": "initial frozen selection context; not failure-target-day market or risk reconstruction"
+  },
+  "freshProcess": {
+    "exit": 0,
+    "stderrBytes": 0,
+    "readbackSameOriginalContract": true,
+    "originalFreshProcessSha256": "997f18fdf6fabbe6530f3b1a7fb432d47b1df2b7a439598cf8d5896e9ef47b04",
+    "contextHash": "1c363145bb241ae411731a2d3279bc958a8dcb860420d5fe52a6b5a536cacf4d"
+  },
+  "lateContextNotBackfilled": true,
+  "originalSourcePrefixUnchanged": true,
+  "originalPicksJournalUnchangedByReadback": true,
+  "realFailureStocks": 0,
+  "training": 0,
+  "canTrade": false,
+  "canNotify": false,
+  "newProviderRequests": 0,
+  "newFees": 0,
+  "qualifiedRealFailurePathExecuted": false,
+  "originalConditionsAcceptedByThisPublication": [],
+  "originalL33Rerun": false,
+  "newExperimentExecutedDuringPublication": false,
+  "limits": [
+    "Three synthetic context-method controls, not market outcomes or qualified window-loss.",
+    "Original L33 CI negative-window linkage is separate inherited evidence, not the same run.",
+    "No new top-level risk/strategy contract or production/UI/knowledge connection.",
+    "Initial market snapshot only; original freezeKey does not hash market.metrics/basis, so context-only changes may be deduplicated. This group does not certify such revision capture.",
+    "Private original journal bodies and artificial prices are not public."
+  ]
+}

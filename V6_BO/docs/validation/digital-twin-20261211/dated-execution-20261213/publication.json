@@ -1,0 +1,405 @@
+{
+  "schemaVersion": 1,
+  "classification": "public-safe-projection-of-one-already-completed-control-group",
+  "originalArtifacts": [
+    {
+      "name": "receipt.json",
+      "bytes": 3297,
+      "sha256": "b08861546a3b395ea30137bf826f7a33f256aa0d3e7eb9635b3e06e51cda5473"
+    },
+    {
+      "name": "stdout.raw",
+      "bytes": 3067,
+      "sha256": "9f47ab3327c942eb712082b4f350d2f6f1753635a8b3cdc42d875d72c1c9de17"
+    },
+    {
+      "name": "stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "result.json",
+      "bytes": 359,
+      "sha256": "de4b6c3039e29e95939080c2826f084ac46820dd199fbaef2f9eaafd4bf69ab9"
+    },
+    {
+      "name": "loaded-sources.json",
+      "bytes": 12097,
+      "sha256": "6c1aca24547791454c237575ded1cecaf32abd7df648e6ecf8bc9db39c83834f"
+    },
+    {
+      "name": "source-before.json",
+      "bytes": 155941,
+      "sha256": "7917faf40b9f9e430b45c63660a53b36a4060e92c5dc380f9aed829e9c2389d5"
+    },
+    {
+      "name": "source-after.json",
+      "bytes": 155941,
+      "sha256": "7917faf40b9f9e430b45c63660a53b36a4060e92c5dc380f9aed829e9c2389d5"
+    }
+  ],
+  "planSha256": "470d2dc896e0e9d136081740447f319b92d72f9d33cf6a86eb28b7db456e0577",
+  "actualExecutionHead": "bbac2db4905788a853b70989d4b0cd1e31bd4bfc",
+  "actualLoadedSources": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/dated-execution-20261213/consumer.cjs",
+      "bytes": 11816,
+      "sha256": "0d029079c8e2bffe54e30bb41ae83b364001438e297d8eef86fd9efa3595b74e"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/dated-execution-20261213/controls.test.cjs",
+      "bytes": 12151,
+      "sha256": "95fa43a6a02bfe2282b71f78de35b1d7fc2d6f31a845dd5b75f616d473380c7a"
+    },
+    {
+      "path": "V6_BO/scripts/factor-shadow-evolution.js",
+      "bytes": 3512,
+      "sha256": "5a6db86061bd6600debae33298e0898172e95dd2c68d5289671d7124ed197436"
+    },
+    {
+      "path": "V6_BO/src/core/a-share-calendar.js",
+      "bytes": 5416,
+      "sha256": "10ada82f03f7703f9d152ebaedd7fc05e7da508469d01bdd9e625a1c38135a10"
+    },
+    {
+      "path": "V6_BO/src/core/a-share-price-limit.js",
+      "bytes": 5134,
+      "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc"
+    },
+    {
+      "path": "V6_BO/src/core/account-process-lock.js",
+      "bytes": 2543,
+      "sha256": "a23e77b6ba8d7152dc64314b4439e69fe1576f670ea6a06f74d2bf3aff96bb29"
+    },
+    {
+      "path": "V6_BO/src/core/bounded-evidence-json.js",
+      "bytes": 3927,
+      "sha256": "259dc5781b56c86637c76b5968349e63ad63828ccaa9f76559821cbe8ae25681"
+    },
+    {
+      "path": "V6_BO/src/core/common-entry-risk.js",
+      "bytes": 5745,
+      "sha256": "a253e77ecf96ea2fb1fafa3548630108741040fb9d617fea8e323c2a85094036"
+    },
+    {
+      "path": "V6_BO/src/core/corporate-actions.js",
+      "bytes": 2236,
+      "sha256": "18665555895f07518726cfbeb72ca7c5bab547275062690c26881c72907a0c25"
+    },
+    {
+      "path": "V6_BO/src/core/corporate-settlements.js",
+      "bytes": 9847,
+      "sha256": "63206b52ff2b8d9e2b310c0cc3399f9ebad11391685f05479f36ed798ca4ada1"
+    },
+    {
+      "path": "V6_BO/src/core/execution-risk.js",
+      "bytes": 1685,
+      "sha256": "7b887aa586fcfa71a7688f9a2b46ede541abb19e1ee8a1e1a10843cd1a3adb51"
+    },
+    {
+      "path": "V6_BO/src/core/factor-candidate-prereg.js",
+      "bytes": 24633,
+      "sha256": "6e082d5864cc1d515b05ac0ddc3be56c7a6cd010d8209ca6c6b50e71c0a676ba"
+    },
+    {
+      "path": "V6_BO/src/core/factor-learning-reliability.js",
+      "bytes": 17662,
+      "sha256": "25d918e311804be7af5ba1f4d70569d99ae1bd06074cbee3bd2f27f28b1fbb81"
+    },
+    {
+      "path": "V6_BO/src/core/factor-marginal-contribution.js",
+      "bytes": 11243,
+      "sha256": "8da61db39556a65c0c37049e712ba63fe73e5b76f74d9f3cf5e6613a6cefe8f9"
+    },
+    {
+      "path": "V6_BO/src/core/factor-model-comparison.js",
+      "bytes": 15206,
+      "sha256": "f7016604f8b90d245f76542cb7b0d95f78a00961cd495d35ba0e260cc10389ff"
+    },
+    {
+      "path": "V6_BO/src/core/factor-redundancy.js",
+      "bytes": 12263,
+      "sha256": "ee7b02cd013dd04eee658a19fb44edc15694b3646ee19d010c77572bf13b6c9b"
+    },
+    {
+      "path": "V6_BO/src/core/factor-shadow-evolution.js",
+      "bytes": 47290,
+      "sha256": "04aa67a3dc255fa9ec5e3ea8b1dec15d301ccff2302f5e8b282bfb467fbb5cc4"
+    },
+    {
+      "path": "V6_BO/src/core/factor-size-style-evidence.js",
+      "bytes": 7448,
+      "sha256": "3f66f65d980aeeb12fd9c1bcec3865dba1d713a7aa88d6ee295e2829f3623cef"
+    },
+    {
+      "path": "V6_BO/src/core/fayo-final-model-review.js",
+      "bytes": 13615,
+      "sha256": "8f92a66ab460c5fd8be94241bd5ff7e29fc4364202e7d888c26e23f3820b9bfa"
+    },
+    {
+      "path": "V6_BO/src/core/fayo-institutional-review.js",
+      "bytes": 8534,
+      "sha256": "583ab3e3b530b6ab4336392b749e612d1fbcc7cd877a77a2c25641f989b69343"
+    },
+    {
+      "path": "V6_BO/src/core/fayo-model-evidence-audit.js",
+      "bytes": 12438,
+      "sha256": "1e0b797c8d700ee01e813c4f8a8a53a287e67b7dbb21dfe3b76420d98809b557"
+    },
+    {
+      "path": "V6_BO/src/core/forward-rule-audit.js",
+      "bytes": 6703,
+      "sha256": "b0dad1f6dadfc0cc1d93e9485b90f3b8648ef31276cacb8e07c7f83a1c848a2f"
+    },
+    {
+      "path": "V6_BO/src/core/forward-signal-observer.js",
+      "bytes": 7773,
+      "sha256": "bb1d0b8bfebec9b9effd65e9f4093041ec27d3c3d43ffd9d14b03fad54170cc6"
+    },
+    {
+      "path": "V6_BO/src/core/forward-tracking-store.js",
+      "bytes": 12856,
+      "sha256": "46f1a88aa1822681c1c673ceb622baa32125952908aff36f22e33f5d1217cffc"
+    },
+    {
+      "path": "V6_BO/src/core/historical-execution-price-basis.js",
+      "bytes": 2524,
+      "sha256": "280bea6b70bf024e6b4570db72cb825459852ef356ee26af10f3126be2dae38f"
+    },
+    {
+      "path": "V6_BO/src/core/historical-universe.js",
+      "bytes": 10641,
+      "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006"
+    },
+    {
+      "path": "V6_BO/src/core/historical-validation.js",
+      "bytes": 9131,
+      "sha256": "62736d154c053f8c6c9a7b9d29917b6b7abc702a2121c2e59437f4ca5b71a8de"
+    },
+    {
+      "path": "V6_BO/src/core/market-evidence-quality.js",
+      "bytes": 3819,
+      "sha256": "1cca78660fc28a6d9e7a99c565619fc66cb07712f105286ab80b815df81cbf73"
+    },
+    {
+      "path": "V6_BO/src/core/market-regime.js",
+      "bytes": 3328,
+      "sha256": "772489e65153b817a28b7b6b8b51058bd76fb78e7a63b2384df61d65dfe33f87"
+    },
+    {
+      "path": "V6_BO/src/core/market-shock-learning-gate.js",
+      "bytes": 6649,
+      "sha256": "3163acb1228954d46cfd0e4a01e39fbf73d6f2c84c3cec7a3bf3362adc5ef856"
+    },
+    {
+      "path": "V6_BO/src/core/multi-strategy-engine.js",
+      "bytes": 3661,
+      "sha256": "54d5a85c69c3da72d533552918dc582f3ac828f84b278b42271bdf725407a1fa"
+    },
+    {
+      "path": "V6_BO/src/core/observed-market-timing.js",
+      "bytes": 5854,
+      "sha256": "64f2fd4dd5246f4d4e505cede2e6149fb484f99fc0f66bc0e4245bd9efddc42e"
+    },
+    {
+      "path": "V6_BO/src/core/optional-research-view.js",
+      "bytes": 4463,
+      "sha256": "72daf964cbba21567759d554e70bf05df651f6666aba66f2b7c87d86ff2d0eed"
+    },
+    {
+      "path": "V6_BO/src/core/paper-account-ledger.js",
+      "bytes": 12054,
+      "sha256": "fab806a206f961fcca2820cb9b79024de9b185390a3c80d3154dff072ded06d4"
+    },
+    {
+      "path": "V6_BO/src/core/paper-fill-evidence.js",
+      "bytes": 7412,
+      "sha256": "d430d2e53daff8967fda7367e155cf8d83d7ac83aa3b47d0a80a3672a6c7361f"
+    },
+    {
+      "path": "V6_BO/src/core/paper-input-provenance.js",
+      "bytes": 7902,
+      "sha256": "fcf8c2b761834d86cbfb15b00b9b2af6846571907cb0f2a58d487e4f0ef0484f"
+    },
+    {
+      "path": "V6_BO/src/core/performance-statistics.js",
+      "bytes": 3214,
+      "sha256": "1912ebeb95265f44f6c67bd312126a04d21ba006279f72fac52965d7244a484a"
+    },
+    {
+      "path": "V6_BO/src/core/portfolio-risk-gate.js",
+      "bytes": 2020,
+      "sha256": "f7f2404c3da8ee740204b86626568be3723028ef2c87a8f1872f86d079cbfd04"
+    },
+    {
+      "path": "V6_BO/src/core/process-file-lock.js",
+      "bytes": 3468,
+      "sha256": "8481786e450c12abdb3d141a86accbc8cc8c0ef4f3719093cc5c7ce3aaae33fa"
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "bytes": 15996,
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63"
+    },
+    {
+      "path": "V6_BO/src/core/sample-quality.js",
+      "bytes": 12687,
+      "sha256": "834408f11541df3c3ae8b8d4ef5ad5561de40bffe96d336142db03237241a0b9"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-engine.js",
+      "bytes": 4554,
+      "sha256": "ea4fd27d8ac5044088da462a782060328eca7bfc99e229303b7f41acef6243b9"
+    },
+    {
+      "path": "V6_BO/src/core/trading-fees.js",
+      "bytes": 7559,
+      "sha256": "c7b73f8c91aef8f68eaa9b268f085d71d0b1f9acde844d9648149cb7f594b94c"
+    },
+    {
+      "path": "V6_BO/src/strategy/a-share-patterns.js",
+      "bytes": 11318,
+      "sha256": "ec88ccc11f221bbca8df725d2b56ce9311828f82fb688325ef0ddbaa88803398"
+    },
+    {
+      "path": "V6_BO/src/strategy/extended-factor-engine.js",
+      "bytes": 6972,
+      "sha256": "e9e62b44af814708905f585bf19aafa727119db42fb4571c5de352aa0afae22d"
+    },
+    {
+      "path": "V6_BO/src/strategy/feed-quality.js",
+      "bytes": 8062,
+      "sha256": "763b3568ab1ded56a570745bb5582a6c4fdb5546a8404261b25ac94bb253a4df"
+    },
+    {
+      "path": "V6_BO/src/strategy/historical-indicators.js",
+      "bytes": 6402,
+      "sha256": "5c868e860ab3bdc771e1010a0675468af3730c04b37ca840e7c0262d54e8ffe7"
+    },
+    {
+      "path": "V6_BO/src/strategy/historical-session.js",
+      "bytes": 9049,
+      "sha256": "eb841fc765fa98b7834d69b36c62c242d1bee8a57825be21829d0564ced37bd9"
+    },
+    {
+      "path": "V6_BO/src/strategy/holdout-backtest.js",
+      "bytes": 808,
+      "sha256": "1b088076c715342ad91c80b638715220acff657824686f6e3f8491615383b218"
+    },
+    {
+      "path": "V6_BO/src/strategy/issuer-event-linkage.js",
+      "bytes": 17334,
+      "sha256": "49b8cad0f3018f3b444a0206294e10078f4bddf5d398023697fe419c9a7d312e"
+    },
+    {
+      "path": "V6_BO/src/strategy/kline-bar-validation.js",
+      "bytes": 3536,
+      "sha256": "5ada64143203ce9d66483034f0110398c2f9d301c0e4de9c9bd092a3596c1b17"
+    },
+    {
+      "path": "V6_BO/src/strategy/market-sector-pattern-linkage.js",
+      "bytes": 7556,
+      "sha256": "85261051bc9fd4edb31b25317c0efb47567548e2d5965432f73332ec8bfcf1d0"
+    },
+    {
+      "path": "V6_BO/src/strategy/market-sector-resilience.js",
+      "bytes": 5363,
+      "sha256": "b6846af39d4b8b1bb52ff50167d14dd7c96c14486c185b5b0bdeff08cb6133cf"
+    },
+    {
+      "path": "V6_BO/src/strategy/model-features.js",
+      "bytes": 1277,
+      "sha256": "0ae39307b545963521176aac79ba6f4d676d14ab022793ed2159406af4aa372c"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-context-evidence.js",
+      "bytes": 9490,
+      "sha256": "d139c0029aa2733e20cfdd2c3543736a46861fe92e467ef83c2a7e51c54bb210"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-v2-limit-ladder-engine.js",
+      "bytes": 7584,
+      "sha256": "617e6daf3d7911b66365978c9fe9775711d305fcd46f29cad8019eb47896d589"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
+      "bytes": 18284,
+      "sha256": "d58d5bb29fb456971bec7852e95601532f7211f43d18e623782628fb3a08c254"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-v2-research-playbook-engine.js",
+      "bytes": 3962,
+      "sha256": "6fdcf82d682be835ccb816ea024c2d26d7f677dcd5c81acdafead421fc3d6814"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-v2-strategy-service.js",
+      "bytes": 2460,
+      "sha256": "b1a93a703ba56a7d5151f0c36bd7fcc47378fea0994caae1688289908c69d38d"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-v2-universe-scanner.js",
+      "bytes": 6363,
+      "sha256": "e63f6f15397b4adfc0ed76f4e74fecc7294f0e3f167639f36421a9108f896f0b"
+    },
+    {
+      "path": "V6_BO/src/strategy/risk-filter.js",
+      "bytes": 4034,
+      "sha256": "b5a9fdc37efd687beb35ec8f33f127bf552c63335a0f0c359985aa2be80b4f9d"
+    },
+    {
+      "path": "V6_BO/src/strategy/signal-pool-lifecycle.js",
+      "bytes": 12405,
+      "sha256": "bfa0003ebdba39ef6317546398fd9d2af6fdbcc46fe5dd7b6f1657862392f717"
+    },
+    {
+      "path": "V6_BO/src/strategy/snapshot-normalizer.js",
+      "bytes": 3167,
+      "sha256": "ed1b688a2bff36e2ca5868ef0522dd41115cfff92a189ffbbf0dff5173cbe83f"
+    },
+    {
+      "path": "V6_BO/src/strategy/strategy-input-provenance.js",
+      "bytes": 2893,
+      "sha256": "2fec3a17246447865b8783c926c32524fda62e7638bb75e0dc290dcdc6e6c7af"
+    },
+    {
+      "path": "V6_BO/strategies/extended-factor-pack.json",
+      "bytes": 2583,
+      "sha256": "2b0859d98244678dbef202be1f0badbd8cec17c100c22a57bd52d823ec27703e"
+    },
+    {
+      "path": "V6_BO/strategies/research-playbooks.json",
+      "bytes": 3664,
+      "sha256": "7e86fdcd7dd0c4aadb8bcb0b2ccbebb225d721b370759ddc423ea201d9a1b751"
+    }
+  ],
+  "sourceSnapshotSummary": {
+    "count": 777,
+    "beforeOriginal": {
+      "name": "source-before.json",
+      "bytes": 155941,
+      "sha256": "7917faf40b9f9e430b45c63660a53b36a4060e92c5dc380f9aed829e9c2389d5"
+    },
+    "afterOriginal": {
+      "name": "source-after.json",
+      "bytes": 155941,
+      "sha256": "7917faf40b9f9e430b45c63660a53b36a4060e92c5dc380f9aed829e9c2389d5"
+    },
+    "allMetadataMatchedOriginalPlan": true
+  },
+  "omitted": [
+    "private runtime/input/output paths",
+    "approval file/content",
+    "fixture or market price values",
+    "raw source/price rows"
+  ],
+  "oldFilesModified": false,
+  "newNodeOrControlOrGuardRuns": 0,
+  "metadataErrors": [],
+  "limitations": [
+    "Original raw files remain owner-held; public hashes are not raw file copies.",
+    "Require.cache proves module load identity, not qualified positive backtest execution.",
+    "12 passes are synthetic rule/clock consistency and full negative admission/private-output controls.",
+    "Rule table remains baseline-table-pending-2026-audit; no36.h or certification acceptance.",
+    "Original receipt has no UTC execution timestamp; none synthesized."
+  ]
+}

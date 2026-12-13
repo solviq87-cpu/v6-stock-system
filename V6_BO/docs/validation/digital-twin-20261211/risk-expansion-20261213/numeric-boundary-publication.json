@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "operation": "publication-only-no-new-arithmetic",
+  "actualOriginalDiagnosticResultSha256": "524d0718b132ed6d4304b0ae4e91c22a7aa5063d7819aa86109b51ccadbf90a7",
+  "actualOriginalOuterReceiptSha256": "a2c3de12421c7f2ed71cffc6eb0bc9b566cc06bfb8e60b7a1a00344fb0c6f4f2",
+  "diagnosticPlanSha256": "e022cb61fe5f4051a8c235a36c1f1c5ee90e46c873d4d7467bd1efed4eb0901c",
+  "diagnosticToolSha256": "18070cda1e988e15dd1f459fb31d80b8c55e414bc8bbe5c8985eda009e7e9889",
+  "actualDiagnosticExit": 0,
+  "originalIndependentExit": 1,
+  "originalIndependentDifferenceRecords": 178,
+  "originalPredicateDifferences": 7,
+  "sourceBindings": [
+    {
+      "path": "V6_BO/analysis.js",
+      "bytes": 128435,
+      "sha256": "31cbd2f7d8d3d8cd95dbe626348270acbf9712fb134daa0de6bba16bebb68e72"
+    },
+    {
+      "path": "V6_BO/src/strategy/a-share-patterns.js",
+      "bytes": 11318,
+      "sha256": "ec88ccc11f221bbca8df725d2b56ce9311828f82fb688325ef0ddbaa88803398"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py",
+      "bytes": 20565,
+      "sha256": "82c43965ff680f52a73a3a872198f37819c2583d2764b5c2ebba06392f556c4a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-expansion-20261213/study.cjs",
+      "bytes": 12708,
+      "sha256": "3fb3bb9fa952170fc8c8844ebf0697152d8686c1c9a0f88128d9df86479279ca"
+    }
+  ],
+  "files": [
+    {
+      "path": "numeric-boundary-summary.json",
+      "bytes": 18648,
+      "sha256": "53af4a10119ffa6567e812475239279976b599025f835413379110afe025fdba"
+    },
+    {
+      "path": "numeric-boundary-receipt-public.json",
+      "bytes": 1642,
+      "sha256": "584ad55d3d57c6694bff255d0141a8ae9dbdc19ab4b0e6c358be085136b0dbc8"
+    },
+    {
+      "path": "numeric-boundary-candidate.json",
+      "bytes": 2311,
+      "sha256": "f0814d99cc0ca9ace35127badfc0d11a720d500d9c31924cfe99ce95560b9523"
+    },
+    {
+      "path": "numeric-boundary-readout.md",
+      "bytes": 2477,
+      "sha256": "dd0a5122a0a81310218c75e61864bb9e23e1083bf9c70dd8d209daaf29692c0b"
+    }
+  ],
+  "originalSourceFilesModified": false,
+  "actualDiagnosticExecutedAgain": false,
+  "newJSOrOracleOrLabelOrMarketRuns": 0,
+  "candidateAdopted": false,
+  "acceptanceDelta": 0
+}

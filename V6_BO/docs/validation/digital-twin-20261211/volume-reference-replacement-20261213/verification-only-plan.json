@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "classification": "verification-only-correction-not-new-primary-or-baseline",
+  "status": "prepared-not-executed-awaiting-new-exact-root-and-independent-approval",
+  "originalCondition": "48.b",
+  "originalRequirement": "研究替换因子的实质差异",
+  "originalSourceHead": "9bfa4a7df4944f4e552829f50cd619dda2b8c9f9",
+  "originalPlanSha256": "6f026c3d439ef20a163e3dc94906685376d60d39704f7694ccdb18cc332b1622",
+  "sourceExecutionHead": "root-approval-must-bind-the-new-clean-frozen-commit",
+  "runId": "dtl48-volume-reference-verification-corrected-once-20261213",
+  "privateOutput": "/workspace/private-dtl/dtl48-volume-reference-verification-corrected-once-20261213",
+  "maximumGroups": 1,
+  "originalPrimaryResult": {
+    "role": "existing-original-primary-result",
+    "bytes": 2513472,
+    "sha256": "b17c9fa59f4313bfb67c94c2b3b020ddcfe4245bd0db9ec2edc266f1b3e4e8e2"
+  },
+  "originalFailedGroupReceipt": {
+    "role": "existing-original-failed-group-receipt",
+    "bytes": 2171,
+    "sha256": "104632fcc332053c3c92d4f18c4cc5e92d79df65d44062b9913587bf5452c584"
+  },
+  "originalIndependentStderr": {
+    "role": "existing-independent-argv-guard-failure",
+    "bytes": 823,
+    "sha256": "eee2f1a94a5c7d67ff7e858cd3b45200e8668ab84517e23a0c8dc9040e20f291"
+  },
+  "originalVerifierSha256": "58e3395573e9e0fb4c96e023ce03607ba369983af071b3df052166b6c071e989",
+  "newTools": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/verifier-v2.py",
+      "bytes": 8105,
+      "sha256": "4b90649c63cc504a45b3c520bc32a80188ab5d6141c7cbf1b9c6c5f7e37f70ce"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/verify-only-launch.py",
+      "bytes": 7775,
+      "sha256": "e85f5c55fa68e8bb97aee35e86de7eb24dbd6c10a5c15c0f00f9f9521be4a230"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/VERIFICATION_CORRECTION.md",
+      "bytes": 3047,
+      "sha256": "e12ac56c14b5c57aa236d744905183a2d0e9d9ca2894b04519aa35f3f08fb324"
+    }
+  ],
+  "correction": "Only len(sys.argv)!=5 -> !=4 in the exact copied independent verifier; no mathematics/endpoints/gates/tolerance change.",
+  "inputPolicy": "Read exact original manifest and old frozen raw/runtime/baseline/labels, check original plan pins; no new source/label/baseline calculations. Copy primary result bytes only into fresh output.",
+  "originalFailedGroupEffectiveExit": 1,
+  "originalIndependentRowsCalculated": 0,
+  "originalPrimaryRerun": false,
+  "originalLauncherRerun": false,
+  "oldFilesChanged": false,
+  "resources": {
+    "wallSeconds": 15,
+    "cpuSeconds": 5,
+    "addressSpaceMiB": 256,
+    "singleCpu": true,
+    "nice": 10,
+    "coreBytes": 0,
+    "fileBytes": 8388608
+  },
+  "network": "Original kernel seccomp denial + ENETUNREACH negative control, no fallback",
+  "numericPolicy": "Exact original verifier: strict states/counts/transitions, absolute 1e-10 numeric tolerance; no relative tolerance.",
+  "newNodeInvocations": 0,
+  "newMarketRequests": 0,
+  "newPriceLabels": 0,
+  "training": 0,
+  "canTrade": false,
+  "canNotify": false,
+  "newFees": 0,
+  "conditionAccepted": false,
+  "preparation": {
+    "verifierRuns": 0,
+    "kernelRuns": 0,
+    "pythonASTOnly": true
+  },
+  "approval": "New exact approval required; old approval cannot authorize this verification-only group. Keep original exit1/failed stderr unmodified."
+}

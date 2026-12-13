@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "runId": "risk-seven-boundary-diagnostic-once-20261213",
+  "actualStartedAt": "2026-12-13T04:33:52.289120+00:00",
+  "planSha256": "e022cb61fe5f4051a8c235a36c1f1c5ee90e46c873d4d7467bd1efed4eb0901c",
+  "toolSha256": "18070cda1e988e15dd1f459fb31d80b8c55e414bc8bbe5c8985eda009e7e9889",
+  "launcherSha256": "00624bcfcde2beaa0d00c9da979305e2c2dbe81006da941eb95b0658346b90ce",
+  "runtimeSha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+  "businessExit": 0,
+  "effectiveExit": 0,
+  "timeout": false,
+  "error": null,
+  "sourceChanges": [],
+  "wholeSeconds": 0.2729376119968947,
+  "rusage": {
+    "maxRssKiB": 47548,
+    "userSeconds": 0.107849,
+    "systemSeconds": 0.134898
+  },
+  "rusageScope": "exact child/descendants wait4 after exit, not simultaneous RSS peak or production SLA",
+  "attempts": 1,
+  "automaticRetries": 0,
+  "originalNodeRuns": 0,
+  "priceLabelsRecomputed": 0,
+  "newMarketAcquisitions": 0,
+  "resultSha256": "524d0718b132ed6d4304b0ae4e91c22a7aa5063d7819aa86109b51ccadbf90a7",
+  "stdoutSha256": "57f6f9c5b71df3093826f1f70ec68d79fd4c0d3a684a6014052c678037349f65",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "classification": "redacted-seven-point-arithmetic-diagnostic-receipt-not-original-study-pass",
+  "originalReceiptSha256": "a2c3de12421c7f2ed71cffc6eb0bc9b566cc06bfb8e60b7a1a00344fb0c6f4f2",
+  "redactedFields": [
+    "private command paths and approval-file location"
+  ],
+  "originalIndependentExitCode": 1,
+  "originalIndependentDifferences": 178,
+  "originalIndependentSourceUnmodified": true,
+  "coreModified": false
+}
