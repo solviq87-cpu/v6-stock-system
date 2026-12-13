@@ -14,6 +14,8 @@ const stock = (symbol = '600001', patch = {}) => ({ code: symbol, name: '公开�
   poolDay: day, volume: 100000, amount: 1000000, paths: ['横盘放量'], pathWhy: { 横盘放量: '成交量达到现有阈值' },
   sector: '芯片', levels: { ma5: 9.8, stop: 9.7, t1: 11, r1: 11.05 }, ...patch });
 const state = (rows = [stock()]) => ({ trading: true, marketClock: { day, trading: true }, closeSession: null, pool: rows, poolDay: day,
+  decisionAccountEvidence: { source: 'PAPER.pool / PAPER_CFG.pool', sourceAt: now - 500, kind: 'server-account-snapshot' },
+  decisionLevels: Object.fromEntries(rows.map(row => [row.code, { levels: row.levels, source: '原腾讯日 K', sourceAt: now - 30000, throughDay: day, asOf: now, quoteAt: row.quoteAt, adjustment: 'qfq' }])),
   marketDistribution: { kind: 'market-distribution-intraday', source: '打板客盘中涨跌分布', scope: '沪深京 A 股（含 ST）',
     day, quoteAt: now - 30000, knownAt: now - 20000, adv: 3000, dec: 1000, flat: 100, observed: 4100, total: 4100, upLimit: 70, downLimit: 10 },
   dabanke: { day, knownAt: now - 20000, ecology: [{ label: '当日封板', success: 70, total: 90 }] },
@@ -76,8 +78,8 @@ test('consumer classifies producer rows by structured kind; historical free-text
   const board = buildDecisionBoard(held, { now });
   const freezeHash = 'a'.repeat(64);
   const rows = board.reviewControls.map(r => ({ ...r, freezeHash, scanStatus: 'finished',
-    windows: [{ status: 'mature', changePct: -2, target: '2026-11-26' }] }));
-  const result = classifyReviewCases(rows, { successPct: 3, missedPct: 3 });
+    windows: [{ status: 'observed', changePct: -2, target: '2026-11-26' }] }));
+  const result = classifyReviewCases(rows, { successPct: 0, missedPct: 5 });
   assert.equal(result.cases[0].type, 'correct-rejection');
   assert.equal(result.cases[0].exclusionKind, 'held-position');
   assert.equal(result.cases[0].exclusionKindStatus, 'known');
@@ -86,17 +88,17 @@ test('consumer classifies producer rows by structured kind; historical free-text
   assert.equal(result.cases[0].score, 85);
   // 历史行只有自由文本：不猜 kind，保持 unknown 且不可学习。
   const legacy = classifyReviewCases([{ code: '600001', role: 'blocked', reason: '原模拟盘已持有该股',
-    freezeHash, scanStatus: 'finished', windows: [{ status: 'mature', changePct: -2, target: '2026-11-26' }] }],
-    { successPct: 3, missedPct: 3 });
+    freezeHash, scanStatus: 'finished', windows: [{ status: 'observed', changePct: -2, target: '2026-11-26' }] }],
+    { successPct: 0, missedPct: 5 });
   assert.equal(legacy.cases[0].type, 'unknown'); assert.equal(legacy.cases[0].learningEligible, false);
   // 未知 kind fail-closed；伪造天气状态降为 null 不冒充证据。
   const forged = classifyReviewCases([{ code: '600001', role: 'blocked', exclusionKind: 'invented-kind',
     frozenWeather: { status: 'purple', day }, freezeHash, scanStatus: 'finished',
-    windows: [{ status: 'mature', changePct: -2, target: '2026-11-26' }] }], { successPct: 3, missedPct: 3 });
+    windows: [{ status: 'observed', changePct: -2, target: '2026-11-26' }] }], { successPct: 0, missedPct: 5 });
   assert.equal(forged.cases[0].type, 'unknown'); assert.equal(forged.cases[0].frozenWeather, null);
   // 冻结事件分母透传结构化计数。
   const frozen = classifyFrozenReview({ hash: freezeHash, data: { scan: { status: 'finished', examined: 1, validQuotes: 1 },
     blockedCounts: board.blockedCounts, blockedKindCounts: board.blockedKindCounts, reasons: [] } }, rows,
-    { successPct: 3, missedPct: 3 });
+    { successPct: 0, missedPct: 5 });
   assert.deepEqual(frozen.denominator.blockedKindCounts, { 'held-position': 1 });
 });
