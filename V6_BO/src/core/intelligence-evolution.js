@@ -290,6 +290,13 @@ async function buildEvolutionReport({archive={},events=[],code,asOf=Date.now(),c
  statistics.competition=stratifiedModule.gateCompetitionRanking(statistics.competition,
   options.verifications||[],asOf,statistics.multiHorizonRegime.crossHorizonConsistency,
   statistics.stratified.conclusions);
+ // DTL 消费接线：分层结论有序消费投影恒披露；调用方给出修正通知时
+ // 沿纠错补跑链隔离/撤回受影响结论（无原增量重算则 pending，
+ // 不消费为已恢复），独立验证回执复验后才进排名。
+ statistics.stratifiedConsumption=stratifiedModule.consumeRecoveredConclusions(statistics.stratified.conclusions);
+ if(options.correction)statistics.correctionRerun=stratifiedModule.correctionConsumption(
+  statistics.stratified.conclusions,options.correction,
+  {recompute:options.correctionRecompute||null,verifications:options.verifications||[],asOf});
  const workflow=await require('./evolution-workflow').buildEvolutionWorkflow({archive:visible,events:visibleEvents,asOf,code,ledger,calendar});
  if(preferences)workflow.preferences=preferences;
  const {observations,similarCases}=await import('./shortline/backtest.mjs');

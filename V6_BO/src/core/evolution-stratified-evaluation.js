@@ -929,7 +929,33 @@ function verifyRecoveredConclusions(state, verifications = [], asOf = Date.now()
         producer: c.producer || PRODUCER, supersedes: c.supersedes ?? null })) };
 }
 
-module.exports = { stratifiedEvaluation, multiHorizonRegimeEvaluation,
+/**
+ * Correction-rerun consumption for the original evolution report:
+ * plan -> apply (recompute only when the caller/original incremental
+ * mechanism supplies it; otherwise affected conclusions stay withdrawn
+ * + pending, never consumed as recovered) -> verify with independent
+ * receipts -> ordered consumption + verification-gated ranking.
+ */
+function correctionConsumption(conclusions = [], correction = {},
+    { recompute = null, verifications = [], asOf = Date.now() } = {}) {
+  const plan = planCorrectionRerun(conclusions, correction);
+  const applied = applyCorrectionRerun(
+    { conclusions, appliedKeys: [] }, plan,
+    typeof recompute === 'function' ? recompute : () => null);
+  const verified = verifyRecoveredConclusions(applied.state, verifications, asOf);
+  return report({ status: plan.steps.length
+      ? (applied.pending.length ? 'correction-pending-rerun' : 'correction-rerun-applied')
+      : 'no-affected-conclusions',
+    plan, executed: applied.executed, pending: applied.pending,
+    pendingDetails: applied.pendingDetails,
+    invalidReplacements: applied.invalidReplacements,
+    verificationQueue: verified.verificationQueue,
+    consumption: verified.consumption, ranking: verified.ranking,
+    recomputeSupplied: typeof recompute === 'function',
+    limitations: ['未提供原增量重算时受影响结论保持撤回+pending，不消费为已恢复',
+      '补跑结果未经独立验证回执不进入排名、不自动晋级'] });
+}
+module.exports = { correctionConsumption, stratifiedEvaluation, multiHorizonRegimeEvaluation,
   crossHorizonConsistency, consumeRecoveredConclusions,
   applyVerifications, rankConclusions,
   gateCompetitionRanking, planCorrectionRerun, applyCorrectionRerun, verifyRecoveredConclusions,

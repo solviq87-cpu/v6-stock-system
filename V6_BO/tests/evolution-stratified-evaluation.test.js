@@ -438,3 +438,22 @@ test('recovered conclusions verify-then-rank; forged applied keys re-execute', (
     appliedKeys: [] }, depPlan, original => { if (original.id === 'dep-1') depCalls++; return null; });
   assert.equal(depCalls, 0); assert.ok(depOut.pending.includes('dep-1'));
 });
+
+test('correctionConsumption: no recompute stays pending; recompute unverified stays out of ranking', () => {
+  const r = M.stratifiedEvaluation(rows(), { asOf: at(80) });
+  const correction = { correctionId: 'corr-consume', kind: 'data',
+    affectedInputFingerprints: [r.conclusions[0].inputFingerprint],
+    newInputFingerprint: digest('corrected-consume') };
+  const pending = M.correctionConsumption(r.conclusions, correction, { asOf: at(80) });
+  assert.equal(pending.status, 'correction-pending-rerun');
+  assert.equal(pending.recomputeSupplied, false);
+  assert.ok(pending.pending.length > 0);
+  assert.equal(pending.ranking.ranked.length, 0);
+  const applied = M.correctionConsumption(r.conclusions, correction, { asOf: at(80),
+    recompute: original => ({ ...original, id: original.id + '-v2',
+      inputFingerprint: digest('corrected-consume'), meanNetReturnPct: 0.5 }) });
+  assert.equal(applied.status, 'correction-rerun-applied');
+  assert.equal(applied.ranking.ranked.length, 0); // unverified replacements
+  assert.ok(applied.verificationQueue.length > 0);
+  assert.equal(applied.autoPromotion, false);
+});
