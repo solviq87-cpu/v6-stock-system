@@ -14,11 +14,25 @@
  * - 假设草案绑定 case 身份/原 hash/目标/反证/预算，状态恒
  *   'pending-owner-ruling'，不自动晋级、不改权重。
  */
-const CASE_TYPES = ['success', 'failure', 'missed', 'correct-rejection', 'unknown'];
+const CASE_TYPES = ['success', 'failure', 'missed', 'correct-rejection', 'ordinary-non-hit', 'unknown'];
 const MISSED_REASONS = ['normal-exclusion', 'missing-data', 'missed-scan', 'late-signal', 'out-of-scope', 'design-defect', 'unknown'];
 
 const finite = x => typeof x === 'number' && Number.isFinite(x);
-const observed = row => row?.windows?.[0]?.status === 'observed' && finite(row.windows[0].changePct);
+// 多期限评价：显式 horizonDays 时只取该期限窗口；多窗口未声明期限 => 未知，
+// 不拿 windows[0] 冒充成熟期限。单窗口沿用原行。
+function matureWindow(row, horizonDays) {
+  const ws = Array.isArray(row?.windows) ? row.windows : [];
+  let w = null;
+  if (finite(horizonDays)) w = ws.find(x => x && (x.horizonDays === horizonDays || x.days === horizonDays)) || null;
+  else if (ws.length === 1) w = ws[0];
+  else if (ws.length > 1) return { window: null, reason: 'multi-horizon-not-declared' };
+  if (!w || w.status !== 'observed' || !finite(w.changePct))
+    return { window: null, reason: 'outcome-not-mature-or-missing' };
+  return { window: w, reason: null };
+}
+const explicitExclusion = row => Boolean(
+  (typeof row.excludedBy === 'string' && row.excludedBy.trim()) ||
+  (typeof row.exclusionReason === 'string' && row.exclusionReason.trim()));
 
 function missedReason(row) {
   const scan = row.scanStatus || row.scan?.status;
@@ -36,20 +50,31 @@ function missedReason(row) {
  * thresholds: {successPct, missedPct} 必须显式有限数，否则全部 unknown。
  */
 function classifyReviewCases(rows = [], thresholds = {}) {
-  const { successPct, missedPct } = thresholds;
+  const { successPct, missedPct, horizonDays } = thresholds;
   const thresholdsValid = finite(successPct) && finite(missedPct);
   const cases = [];
   const counts = Object.fromEntries(CASE_TYPES.map(t => [t, 0]));
   const missedReasonCounts = Object.fromEntries(MISSED_REASONS.map(r => [r, 0]));
   for (const row of Array.isArray(rows) ? rows : []) {
     let type = 'unknown', reason = null;
+    const { window: win, reason: winReason } = matureWindow(row, horizonDays);
     if (!thresholdsValid) reason = 'thresholds-not-declared';
-    else if (!observed(row)) reason = 'outcome-not-mature-or-missing';
-    else if (row.role === 'selected') type = row.windows[0].changePct >= successPct ? 'success' : 'failure';
-    else if (['blocked', 'near', 'contrast'].includes(row.role)) {
-      // 未入选且明显上涨 = 漏选；未入选且未明显上涨 = 正确拒绝（描述性）。
-      type = row.windows[0].changePct >= missedPct ? 'missed' : 'correct-rejection';
-      if (type === 'missed') reason = missedReason(row);
+    else if (!row.freezeHash) reason = 'frozen-signal-identity-missing';
+    else if (!win) reason = winReason;
+    else if (row.role === 'selected') type = win.changePct >= successPct ? 'success' : 'failure';
+    else if (row.role === 'blocked') {
+      // 正确拒绝必须同时有明确排除原因、成熟期限与真实结果；
+      // 未明显上涨本身不等于正确拒绝，无排除原因一律 unknown。
+      if (!explicitExclusion(row)) reason = 'exclusion-reason-missing';
+      else if (win.changePct >= missedPct) { type = 'missed'; reason = missedReason(row); }
+      else type = 'correct-rejection';
+    } else if (['near', 'contrast'].includes(row.role)) {
+      // 普通未命中（未被门禁排除、只是未入选）不等于漏选；
+      // 只有在原扫描范围内（scan finished 或显式 inScope）且明显上涨才是漏选。
+      const inScanScope = row.inScope === true || Boolean(row.scanStatus || row.scan?.status); // 已尝试扫描（含漏扫）才谈漏选
+      if (win.changePct >= missedPct && inScanScope) { type = 'missed'; reason = missedReason(row); }
+      else if (win.changePct >= missedPct) reason = 'not-in-scan-scope-or-unknown';
+      else type = 'ordinary-non-hit';
     } else reason = 'role-unknown';
     counts[type]++;
     if (type === 'missed') missedReasonCounts[reason]++;
@@ -59,8 +84,11 @@ function classifyReviewCases(rows = [], thresholds = {}) {
       role: row.role || null,
       type,
       missedReason: type === 'missed' ? reason : null,
-      changePct: observed(row) ? row.windows[0].changePct : null,
-      target: row.windows?.[0]?.target ?? null,
+      changePct: win ? win.changePct : null,
+      target: win?.target ?? null,
+      horizonDays: finite(horizonDays) ? horizonDays : (win?.horizonDays ?? win?.days ?? null),
+      // 错误/未知标签不得进入自动学习：仅证据齐全的四类可学习。
+      learningEligible: ['success','failure','missed','correct-rejection'].includes(type),
       reason: type === 'unknown' ? reason : null,
     });
   }
@@ -75,6 +103,7 @@ function classifyReviewCases(rows = [], thresholds = {}) {
       '描述性分类，不证明统计优势、因果或过滤条件价值；42.b/45.b 待 QS 基准与因果口径。',
       '同日多股不是独立样本；案例数不等于独立样本数。',
       '漏选原因无证据时为 unknown，不反推设计缺陷。',
+      '未明显上涨不等于正确拒绝；普通未命中不等于漏选；unknown/ordinary-non-hit 不进入自动学习。',
     ],
     canTrade: false, changesWeights: false, autoPromotion: false,
   };
