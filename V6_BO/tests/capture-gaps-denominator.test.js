@@ -58,3 +58,33 @@ test('row-level identity counts collapsed identical duplicates',()=>{
    r.denominator.rowExclusionTotal+r.denominator.candidateMemberRows);
  assert.equal(r.denominator.reconciled,true);
 });
+
+const {captureRecoveryPlan,recordCaptureGaps}=
+ require('../src/core/factor-daily-research-cycle');
+test('recovery plan: captured attempt day is history, recorded gaps stay disclosed',()=>{
+ const cov={status:'enumerated',missingCaptureDays:['2026-01-06'],
+  partialCaptureDays:[],recordedGapDays:['2026-01-06'],
+  attemptDays:[{day:'2026-01-05',status:'blocked-source-or-signal-evidence'}]};
+ const plan=captureRecoveryPlan(cov,{asOf:'2026-01-07',status:'ready'},'observe');
+ assert.equal(plan.action,'historical-capture-gaps-recorded');
+ assert.deepEqual(plan.blockedAttemptDays,[]);
+ assert.deepEqual(plan.remainingMissingDays,['2026-01-06']);
+ const unknown=captureRecoveryPlan({status:'unknown-inspect-failed',
+  missingCaptureDays:null,partialCaptureDays:[],attemptDays:[]},
+  {asOf:'2026-01-07',status:'ready'},'capture');
+ assert.equal(unknown.action,'establish-capture-accumulation-start');
+ assert.equal(unknown.remainingMissingDays,null);
+});
+test('gap records idempotent and conflict fail-closed',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'dtl-gaprec-'));
+ const config={captureDir:dir};
+ const first=recordCaptureGaps(config,['2026-01-06'],1000);
+ assert.deepEqual(first.recorded,['2026-01-06']);
+ const before=fs.readFileSync(path.join(dir,'capture-gap-2026-01-06.json'),'utf8');
+ const again=recordCaptureGaps(config,['2026-01-06'],2000);
+ assert.deepEqual(again.existing,['2026-01-06']);
+ assert.equal(fs.readFileSync(path.join(dir,'capture-gap-2026-01-06.json'),'utf8'),before);
+ assert.deepEqual(discoverCaptureGaps(dir).recordedGapDays,['2026-01-06']);
+ fs.writeFileSync(path.join(dir,'capture-gap-2026-01-07.json'),'{}');
+ assert.throws(()=>recordCaptureGaps(config,['2026-01-07'],3000),/完整性不一致/);
+});

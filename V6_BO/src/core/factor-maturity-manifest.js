@@ -67,16 +67,19 @@ function discoverCaptures(captureDir,{now=Date.now()}={}){
 function discoverCaptureGaps(captureDir){
  if(typeof captureDir!=='string'||!path.isAbsolute(captureDir)||
     !fs.existsSync(captureDir)||!fs.statSync(captureDir).isDirectory())
-  return {partialDays:[],attemptDays:[]};
+  return {partialDays:[],attemptDays:[],recordedGapDays:[]};
  const names=fs.readdirSync(captureDir);
  const receipts=new Set(names.map(x=>/^receipt-(\d{4}-\d{2}-\d{2})\.json$/.exec(x)?.[1]).filter(Boolean));
  const partial=new Set();
  for(const n of names){const m=/^(?:cohort|features)-(\d{4}-\d{2}-\d{2})\.json$/.exec(n);
   if(m&&!receipts.has(m[1]))partial.add(m[1]);}
- const attemptDays=[];
- for(const n of names.sort()){const m=/^capture-attempt-(\d{4}-\d{2}-\d{2})-(.+)\.json$/.exec(n);
-  if(m)attemptDays.push({day:m[1],status:m[2]});}
- return {partialDays:[...partial].sort(),attemptDays};
+ const attemptDays=[],recordedGapDays=[];
+ for(const n of names.sort()){
+  const m=/^capture-attempt-(\d{4}-\d{2}-\d{2})-(.+)\.json$/.exec(n);
+  if(m)attemptDays.push({day:m[1],status:m[2]});
+  const g=/^capture-gap-(\d{4}-\d{2}-\d{2})\.json$/.exec(n);
+  if(g)recordedGapDays.push(g[1]);}
+ return {partialDays:[...partial].sort(),attemptDays,recordedGapDays};
 }
 function firstMaturedArchive(stateFile,features,{now=Date.now()}={}){
  const dir=path.join(path.dirname(stateFile),'forward-tracking-history');

@@ -44,6 +44,7 @@ function coverageOf(expected,all,gaps){
   capturedExpectedDays,capturedOutsideExpectedDays,
   missingCaptureDays:missing,
   partialCaptureDays:gaps.partialDays,attemptDays:gaps.attemptDays,
+  recordedGapDays:gaps.recordedGapDays??[],
   reconciled:expected?expected.length===capturedExpectedDays+missing.length:null,
   status:expected?(expected.length?'enumerated':'unknown-no-accumulation-start')
    :'unknown-no-expected-calendar'};
@@ -59,7 +60,7 @@ function inspectResearchChain(config,{now=Date.now(),expectedDays=null}={}){
  const expected=normalizeExpectedDays(expectedDays);
  if(!fs.existsSync(captureDir)){
   return {...base,status:'no-captured-evidence',
-   captureCoverage:coverageOf(expected,new Map(),{partialDays:[],attemptDays:[]}),
+   captureCoverage:coverageOf(expected,new Map(),{partialDays:[],attemptDays:[],recordedGapDays:[]}),
    signalDays:0,
    maturedH5Days:0,manifestDays:0,independentTradingDaysNeeded:36,
    eligibleForTraining:false,shadowModels:0};
