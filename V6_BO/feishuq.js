@@ -58,8 +58,14 @@ function createQueue(sendOnce, opt) {
   const guardMs = Number.isFinite(o.guardMs) ? o.guardMs : 25000;
   // DTL 62.f: 普通消息回执挂起不得无限阻塞 P0。普通任务已派发且回执未归、
   // 队列出现 P0 时，超过 p0PreemptMs 按结果未知结算普通任务（不重试、保留
-  // 去重持有语义），放行 P0。与主Codex统一收口前以此为可审查候选。
+  // 去重持有语义），放行 P0。抢占检查有两个触发点：派发后 p0PreemptMs 的
+  // 定时器（覆盖 P0 已在等待），以及 P0 入队时（覆盖 P0 在定时器到期之后
+  // 才到达——此时普通回执已挂起超过 p0PreemptMs，入队即结算，不等看门狗）。
+  // 与主Codex统一收口前以此为可审查候选。
   const p0PreemptMs = Number.isFinite(o.p0PreemptMs) ? o.p0PreemptMs : 3000;
+  // The ordinary attempt currently awaiting its receipt, if any:
+  // { dispatchedAt, preempt }. Cleared on settle; P0 attempts never register.
+  let activeOrdinaryAttempt = null;
 
   const st = { q: [], running: false, lastAt: null, dropped: 0, retried: 0, guarded: 0, callbackErrors: 0 };
 
@@ -98,6 +104,7 @@ function createQueue(sendOnce, opt) {
     const finish = (ok, info, noRetry = false, outcome = null) => {
       if (settled) return;                 // 只认第一次结果：真实回调与看门狗可能都来
       settled = true;
+      if (activeOrdinaryAttempt && activeOrdinaryAttempt.finish === finish) activeOrdinaryAttempt = null;
       if (guard !== null) { try { if (guard && typeof guard.clear === 'function') guard.clear(); else clearTimer(guard); } catch {} guard = null; }
       st.lastAt = now();
       // An uncertain transport outcome may include a copied 429/rate-limit
@@ -153,14 +160,18 @@ function createQueue(sendOnce, opt) {
           finish(false, `送达结果未知：发送超时（${guardMs}ms 未回调）`);
         }, guardMs);
         if (job.priority > 0 && p0PreemptMs > 0 && p0PreemptMs < guardMs) {
-          const preempt = setTimer(() => {
+          const preempt = () => {
             if (settled || !st.q.some(q => q.priority === 0)) return;
             st.guarded++;
             report('warn', '普通消息回执挂起，让位于等待中的重大风险通知（结果未知，不重试）');
             finish(false, '送达结果未知：普通消息回执挂起被重大风险通知抢占', true, 'unknown');
-          }, p0PreemptMs);
+          };
+          const preemptTimer = setTimer(preempt, p0PreemptMs);
           const origGuard = guard;
-          guard = { clear: () => { clearTimer(origGuard); clearTimer(preempt); } };
+          guard = { clear: () => { clearTimer(origGuard); clearTimer(preemptTimer); } };
+          // Register so a P0 arriving after the timer already fired (no P0
+          // was waiting then) can still trigger the check at enqueue time.
+          activeOrdinaryAttempt = { dispatchedAt: now(), finish, preempt };
         }
       } catch { finish(false,'发送回执看门狗不可用，未发送',true,'blocked');return; }
       try {
@@ -216,6 +227,15 @@ function createQueue(sendOnce, opt) {
       }
     }
     if (job.droppedJob) { const drop = job.droppedJob; delete job.droppedJob; drop.queueSpan.end('blocked','QUEUE_FULL');notify(drop, false, '发送队列已满，该条被丢弃'); }
+    // DTL 62.f: a late P0 must not wait out the watchdog behind an ordinary
+    // receipt that has already hung past p0PreemptMs. If the grace period
+    // has not elapsed yet, the dispatch timer fires on schedule and sees
+    // this P0 in the queue. Insert-first above keeps drain order correct:
+    // preempting settles the ordinary job and drain() picks this P0 next.
+    if (job.priority === 0 && activeOrdinaryAttempt &&
+        now() - activeOrdinaryAttempt.dispatchedAt >= p0PreemptMs) {
+      activeOrdinaryAttempt.preempt();
+    }
     drain();
     return st.q.length;
   }

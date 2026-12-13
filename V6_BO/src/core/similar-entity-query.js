@@ -6,6 +6,8 @@
  * 可导入上下文但未成为相似查询对象；把指数/板块代号改名成 stock 绕过守卫
  * 被明确禁止。本适配层提供类型化实体 query 合同与校验：
  * - entityType 只接受 'market' | 'sector'，stock 代号冒充直接拒绝；
+ *   六位代码形态实体须显式声明 entityIdDeclaredAs 为对应 index 身份，
+ *   自报 entityIdDeclaredAsStock:false 不构成声明、不放行；
  * - 特征集必须显式声明且每项带首知时间要求，成熟标签 horizon 显式；
  * - 成员序列必须带 membersKnownAt/membersEffectiveAt 与分类版本，
  *   缺失即 unknown，不用今日成员回填历史；
@@ -20,9 +22,19 @@ function validateSimilarEntityQuery(query = {}) {
   const errors = [];
   if (!ENTITY_TYPES.includes(query.entityType)) errors.push('entityType-must-be-market-or-sector');
   if (!text(query.entityId)) errors.push('entityId-required');
-  // A six-digit stock code is not a market/sector entity identity.
-  if (typeof query.entityId === 'string' && /^\d{6}$/.test(query.entityId) && query.entityIdDeclaredAsStock !== false)
+  // A six-digit code is stock-shaped: some market/sector indices legitimately
+  // carry one, but the caller must positively declare that identity
+  // (entityIdDeclaredAs: 'market-index' | 'sector-index', matching
+  // entityType). Merely self-reporting entityIdDeclaredAsStock:false is not
+  // a declaration and no longer admits a stock code as a sector/market.
+  const codeShaped = typeof query.entityId === 'string' && /^\d{6}$/.test(query.entityId.trim());
+  const declaredAs = typeof query.entityIdDeclaredAs === 'string' ? query.entityIdDeclaredAs.trim() : null;
+  if (query.entityIdDeclaredAsStock === true || declaredAs === 'stock')
     errors.push('stock-code-cannot-substitute-entity');
+  else if (codeShaped && declaredAs !== `${query.entityType}-index`)
+    errors.push('code-shaped-entity-must-declare-index-identity');
+  else if (declaredAs !== null && declaredAs !== `${query.entityType}-index`)
+    errors.push('entity-declaration-mismatch');
   if (!day(query.asOf)) errors.push('asOf-must-be-valid-day');
   if (!Array.isArray(query.features) || !query.features.length || query.features.length > 32 ||
       query.features.some(f => !text(f?.name) || f.knownAtRequired !== true))
@@ -42,6 +54,7 @@ function validateSimilarEntityQuery(query = {}) {
     normalized: {
       entityType: query.entityType,
       entityId: query.entityId.trim(),
+      entityIdDeclaredAs: declaredAs,
       asOf: query.asOf,
       features: query.features.map(f => ({ name: f.name.trim(), knownAtRequired: true })),
       labelHorizons: [...new Set(query.labelHorizons)].sort((a, b) => a - b),

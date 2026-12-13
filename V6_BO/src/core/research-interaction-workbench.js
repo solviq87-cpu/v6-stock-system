@@ -793,7 +793,7 @@ async function run(roots,query,input,{authorize=()=>false}={}){
   return readEvidenceGaps(roots,scoped,{similar});
  }
  if(mode==='similar'){only(q,['symbol','runId','asOf']);return similarSamples(roots.root,q);}
- if(mode==='similar-entity'){only(q,['entityType','entityId','entityIdDeclaredAsStock','asOf','features','labelHorizons','classificationVersion','membersKnownAt','membersEffectiveAt']);return similarEntitySamples(roots.root,q);}
+ if(mode==='similar-entity'){only(q,['entityType','entityId','entityIdDeclaredAsStock','entityIdDeclaredAs','asOf','features','labelHorizons','classificationVersion','membersKnownAt','membersEffectiveAt']);return similarEntitySamples(roots.root,q);}
  if(mode==='discipline'){only(q,['symbol','asOf']);return readDiscipline(roots,q);}
  throw Error('未知证据工作台读取');
 }
