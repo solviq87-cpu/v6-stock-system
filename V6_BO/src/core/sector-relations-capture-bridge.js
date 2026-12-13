@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
-const { bridgeExistingMarketSector, legacySectorProjection } = require('./sector-breadth-market-bridge');
+const { bridgeExistingMarketSector, legacySectorProjection, memberListFreeProjection } = require('./sector-breadth-market-bridge');
 const { freezeSectorMemberIdentity } = require('./sector-member-identity-proof');
 const { createTradingCalendar } = require('./trading-calendar');
 const { readDaily } = require('../../scripts/sector-rotation-history');
@@ -96,8 +96,14 @@ function buildCaptureInput(entries, { asOf, sectorIds }, { dates, metadata }) {
     if (replay.status !== 'imported-unverified') { reject(date, 'capture-replay-' + replay.reason); continue; }
     const proof = freezeSectorMemberIdentity(membership);
     const exactProjection = sameJSON(replay, archive.data);
-    const legacyProjection = exactProjection ? null : legacySectorProjection(replay);
-    const compatibleProjection = exactProjection || (legacyProjection !== null && sameJSON(legacyProjection, archive.data));
+    // Historical archives predate the disclosed member list, and older ones
+    // predate the sealed hash too. Each stripped form must match in full;
+    // a partial or tampered archive matches none of them.
+    const hashOnlyProjection = exactProjection ? null : memberListFreeProjection(replay);
+    const hashOnlyMatch = hashOnlyProjection !== null && sameJSON(hashOnlyProjection, archive.data);
+    const legacyProjection = exactProjection || hashOnlyMatch ? null : legacySectorProjection(replay);
+    const compatibleProjection = exactProjection || hashOnlyMatch ||
+      (legacyProjection !== null && sameJSON(legacyProjection, archive.data));
     if (proof.status !== 'identity-frozen-unverified' || !sameJSON(proof, archive.memberIdentity) ||
       !compatibleProjection) {
       reject(date, 'capture-derived-or-member-identity-mismatch'); continue;
@@ -122,7 +128,7 @@ function buildCaptureInput(entries, { asOf, sectorIds }, { dates, metadata }) {
     evidence.push({ tradeDate: date, observedAt: end, quoteProvider: replay.quoteProvider,
       membershipProvider: replay.membershipProvider, classificationVersion: replay.classificationVersion,
       membershipObservedAt: membership.observedAt,
-      projectionCompatibility: exactProjection ? 'exact-current' : 'legacy-without-member-set-hash',
+      projectionCompatibility: exactProjection ? 'exact-current' : hashOnlyMatch ? 'legacy-without-member-list' : 'legacy-without-member-set-hash',
       classificationDate: membership.provenance?.classificationDate ?? null,
       marketQuoteCoveragePct: replay.marketQuoteCoveragePct, universeSize: replay.universeSize,
       freshQuotes: replay.freshQuotes, selectedSectorIds: sectors.map(id),
