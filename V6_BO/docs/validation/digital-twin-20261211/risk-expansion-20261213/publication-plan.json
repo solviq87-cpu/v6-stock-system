@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "phase": "publication-preparation-only-not-authorized-not-executed",
+  "runId": "risk-two-matched-existing-values-publication-once-20261213",
+  "maximumGroups": 1,
+  "sourceCommit": "9815f6dc691ff7929aa14b94c76806ee0267c079",
+  "writerSha256": "23d77351ffc0389e27d16285c9bdcb37c26806b54628b0f97f72f4dfd17df72b",
+  "riskDriverSha256": "3fb3bb9fa952170fc8c8844ebf0697152d8686c1c9a0f88128d9df86479279ca",
+  "independentVerifierSha256": "3a6e590646061e76e37ca301c5a1a760b070426b0e78453043bb96eafce50ef3",
+  "inputs": {
+    "independent": {
+      "bytes": 59247,
+      "sha256": "c8913668199516e418a421f05d740218f235ffce7b85ac9828474de7cf5c76bc"
+    },
+    "manifest": {
+      "bytes": 10273,
+      "sha256": "7d1f7030458ecfbe8e9eb154d0340102a2e43b09c2452b5523789212ea3a6d8b"
+    },
+    "outer": {
+      "bytes": 1890,
+      "sha256": "eda8b9d66e80b67944f907a395e9638bfb84bcc2d3204aa6b37a0c9f88d66143"
+    },
+    "nodeGroup": {
+      "bytes": 4097,
+      "sha256": "93f257ca9b1260c29652b325d5592549fe6d346287cf4ca9cdff01857b7b5e03"
+    },
+    "stocks": {
+      "600276": {
+        "result": {
+          "bytes": 1028266,
+          "sha256": "fa9c0743be9ae78e996b63604e4317129f93dd042d55148aa5838a60801d5787"
+        },
+        "runtime": {
+          "bytes": 147519,
+          "sha256": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf"
+        }
+      },
+      "600519": {
+        "result": {
+          "bytes": 1027630,
+          "sha256": "ec4ef73ac8ae80a9e4f4d4f663828b5722e39fb1b2e2b6289fe279be0617d74b"
+        },
+        "runtime": {
+          "bytes": 154132,
+          "sha256": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a"
+        }
+      }
+    }
+  },
+  "symbols": [
+    "600276",
+    "600519"
+  ],
+  "isolated": [
+    "600050",
+    "601012"
+  ],
+  "globalIndependentExit": 1,
+  "globalDifferences": 178,
+  "sourcePurposePermission": "private-research permission-pending unchanged; not independently authenticated",
+  "outputNames": [
+    "publication-claim.json",
+    "600276-result.json",
+    "600276-independent.json",
+    "600519-result.json",
+    "600519-independent.json",
+    "READOUT.md",
+    "publication-execution-receipt.json"
+  ],
+  "resultContract": "original qs-research-result-contract-v1 30 Chinese fields, direct copy all6 summaries/5horizons/3states, body<131072 characters, no rows/raw/private paths",
+  "receiptScope": "matched only corresponding stock original JS/Fraction comparison and public body SHA/bytes, never global group success",
+  "noNewMarketPredicateLabelTests": true,
+  "noRegistryUiCoreEdits": true,
+  "execution": "Exact new root+independent approval binds plan SHA/writer SHA/fixed run-id/maximumGroups1. O_EXCL outputs and no retries; failures preserve claim/partial files/failure receipt. Original experiments/guards are not rerun. Pure stdlib publication only.",
+  "sourceContracts": [
+    {
+      "path": "V6_BO/public/nova/published-research-contract.mjs",
+      "bytes": 4132,
+      "sha256": "e910fc8c5bd7ae180522e0850507844a478ac3260dc71fbc81e91ffa48a37116"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/600276-result.json",
+      "bytes": 67956,
+      "sha256": "15e25ce51821514a8336143197c61592c9bea40ca3f7a5976f7ab74ede135ad7"
+    }
+  ],
+  "preparation": {
+    "pythonAstOnly": true,
+    "writerExecutions": 0,
+    "nodeExecutions": 0,
+    "researchExecutions": 0
+  },
+  "preExecutionCopyEdit": {
+    "priorWriterSha256": "e90c3d18d8d13d3302e16a3470ff9659aa667bd6cd13d9f8de7ff86dae08a814",
+    "scope": "only field26 Chinese user-facing applicability wording; remove internal registry implementation detail; field25 names all six definitions with actual matched counts and copies existing H5 support n/up/down/flat for understandable Chinese",
+    "priorGeneratedOutputs": 0
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "state": "static-preparation-not-executed-not-authorized",
+  "baseCommit": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+  "consumerScope": "DTL-only dated-rule admission then original runValidatedBacktest; no core/strategy/old-tool/canonical modification",
+  "newFiles": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/dated-execution-20261213/consumer.cjs",
+      "bytes": 10269,
+      "sha256": "512059619e63455ad7807b96b99df2e6d0691f8bf6635d899a618559dd6b4674"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/dated-execution-20261213/controls.test.cjs",
+      "bytes": 8446,
+      "sha256": "a322f99812e881d238eec556522f5aba2827c352319c23318e2e8bfffcd30ca8"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/dated-execution-20261213/README.md",
+      "bytes": 6066,
+      "sha256": "20f2112fb7e6507332bd9163b852c4a43540d479e618b676e55f1ee71c104191"
+    }
+  ],
+  "selectedOriginalSourceReferences": [
+    {
+      "path": "V6_BO/src/core/historical-validation.js",
+      "bytes": 9131,
+      "sha256": "62736d154c053f8c6c9a7b9d29917b6b7abc702a2121c2e59437f4ca5b71a8de",
+      "sameAsBaseExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/core/historical-universe.js",
+      "bytes": 10641,
+      "sha256": "741d5f1a484cb58ba494fc75339cfe72b7649c0d784c67e619bf8889ea982006",
+      "sameAsBaseExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/core/historical-execution-price-basis.js",
+      "bytes": 2524,
+      "sha256": "280bea6b70bf024e6b4570db72cb825459852ef356ee26af10f3126be2dae38f",
+      "sameAsBaseExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/core/a-share-price-limit.js",
+      "bytes": 5134,
+      "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc",
+      "sameAsBaseExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/strategy/historical-session.js",
+      "bytes": 9049,
+      "sha256": "eb841fc765fa98b7834d69b36c62c242d1bee8a57825be21829d0564ced37bd9",
+      "sameAsBaseExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
+      "bytes": 18284,
+      "sha256": "d58d5bb29fb456971bec7852e95601532f7211f43d18e623782628fb3a08c254",
+      "sameAsBaseExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/core/fayo-institutional-review.js",
+      "bytes": 8534,
+      "sha256": "583ab3e3b530b6ab4336392b749e612d1fbcc7cd877a77a2c25641f989b69343",
+      "sameAsBaseExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/core/market-evidence-quality.js",
+      "bytes": 3819,
+      "sha256": "1cca78660fc28a6d9e7a99c565619fc66cb07712f105286ab80b815df81cbf73",
+      "sameAsBaseExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/core/sample-quality.js",
+      "bytes": 12687,
+      "sha256": "834408f11541df3c3ae8b8d4ef5ad5561de40bffe96d336142db03237241a0b9",
+      "sameAsBaseExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/core/corporate-actions.js",
+      "bytes": 2236,
+      "sha256": "18665555895f07518726cfbeb72ca7c5bab547275062690c26881c72907a0c25",
+      "sameAsBaseExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/core/bounded-evidence-json.js",
+      "bytes": 3927,
+      "sha256": "259dc5781b56c86637c76b5968349e63ad63828ccaa9f76559821cbe8ae25681",
+      "sameAsBaseExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/core/research-workspace-store.js",
+      "bytes": 15996,
+      "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+      "sameAsBaseExactBytes": true
+    },
+    {
+      "path": "V6_BO/scripts/factor-shadow-evolution.js",
+      "bytes": 3512,
+      "sha256": "5a6db86061bd6600debae33298e0898172e95dd2c68d5289671d7124ed197436",
+      "sameAsBaseExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/core/history-session-inventory.js",
+      "bytes": 10647,
+      "sha256": "18df50d6324d5df3b480b38f76552ba153f88a2b86cb0f36b4a5ece84c8827d9",
+      "sameAsBaseExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "bytes": 79788,
+      "sha256": "079cca8b1d6ba447328fb7b86475acbda37d225c4ba752171ccac60ff7928a42",
+      "sameAsBaseExactBytes": true
+    },
+    {
+      "path": "V6_BO/src/core/fayo-risk-replay-review.js",
+      "bytes": 13425,
+      "sha256": "1b1ba458b89c00f02a98e3c5e04e952ea9d3f15870c96e3563fc2a6c3475a6ca",
+      "sameAsBaseExactBytes": true
+    }
+  ],
+  "sourceBoundary": "Selected exact source references only, not a complete dependency-closure or execution certificate. New files are not committed source until root review/freeze.",
+  "reuseFinding": {
+    "equivalentConsumerFound": false,
+    "historicalValidation": "existing PIT/basis/fee/company-action gates reused; its exported assertAdmissibleHistoricalEvidence was not invoked by runValidatedBacktest itself",
+    "inventory": "dated exactLimitPrices exists for audit, not connected to validated backtest",
+    "diagnostic": "statusKnownAt/limitKnownAt/corporateActionKnownAt and reference declarations reused from existing research diagnostics; their old float approximation not reused",
+    "formalFallback": "original historical-session fixed fallback remains unchanged outside this new isolated entrance"
+  },
+  "dataPolicy": {
+    "noRepairOrFill": true,
+    "requireCallerPIT": true,
+    "retainSourceTestSyntheticFixtureUnknown": true,
+    "fullAdmissionRejectsAdverseAndTestPurpose": true,
+    "pureRuleDiagnosticIsNotAdmission": true,
+    "priceReceiptNeverBackfilledToOpen": true,
+    "reference": "original CA.referenceClose or prior.close; first warmup row explicit reference only",
+    "unlimitedIpo": "rejected; current matching model unsupported",
+    "ruleEvidenceStatus": "baseline-table-pending-2026-audit"
+  },
+  "controlsPrepared": [
+    "pure diagnostic retains explicit fixture purpose, pending table and real OHLC receipt clocks",
+    "pure dated consistency covers real repository transition dates without stock ST fallback",
+    "missing explicit PIT or daily states never borrows current stock status",
+    "wrong dated percentage, unsupported historical board and code-board mismatch reject",
+    "each state/limit/action clock must be available by open, while price receipt is not backfilled",
+    "reference matches prior close or original corporate-action reference without editing the input",
+    "exact tick helper rejects a one-cent conflicting supplied lower boundary",
+    "explicit IPO/no-limit sessions and unknown no-limit declarations are not simulated",
+    "full consumer preserves and rejects adverse declarations and explicit test purpose",
+    "private file entry saves only a unique needs-data report and refuses unsafe paths without overwrite"
+  ],
+  "controlsExecuted": 0,
+  "positiveFullBacktest": "not demonstrated; marked synthetic controls are not admissible positive inputs; qualified lawful actual input still needed",
+  "businessRuns": 0,
+  "nodeOrSyntaxRuns": 0,
+  "newAcquisitions": 0,
+  "testsRun": 0,
+  "acceptanceChanges": 0,
+  "plannedFutureExecutionBoundary": "Root static review plus exact source/input/authorization freeze before any Node22 single bounded group; original kernel outbound deny, wall/CPU/memory/core limits and real stdout/stderr/exit/pre-post source guards. No new runner or execution authorization supplied here.",
+  "cliBudget": {
+    "maxInputBytes": 8388608,
+    "maxReportBytes": 8388608,
+    "maxTotalBars": 10000,
+    "meaning": "local resource cap, no market-rule threshold change"
+  },
+  "sharedTreeBoundary": "Other concurrent canonical/failure-context/risk-expansion edits are not this change; only this new directory is authored here."
+}

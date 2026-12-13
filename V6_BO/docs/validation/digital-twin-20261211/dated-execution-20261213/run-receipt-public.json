@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "projectionOf": {
+    "name": "receipt.json",
+    "bytes": 3297,
+    "sha256": "b08861546a3b395ea30137bf826f7a33f256aa0d3e7eb9635b3e06e51cda5473"
+  },
+  "projectionMeaning": "safe selected fields; not original receipt bytes",
+  "actualExecutionHead": "bbac2db4905788a853b70989d4b0cd1e31bd4bfc",
+  "sourceBaseHead": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+  "planSha256": "470d2dc896e0e9d136081740447f319b92d72f9d33cf6a86eb28b7db456e0577",
+  "businessExit": 0,
+  "effectiveExit": 0,
+  "error": null,
+  "timeout": false,
+  "wholeSeconds": 0.8514568130194675,
+  "attempts": 1,
+  "automaticRetries": 0,
+  "sourceChanges": [],
+  "sourceUnchanged": true,
+  "rusage": {
+    "maxRssKiB": 71744,
+    "userSeconds": 0.220108,
+    "systemSeconds": 0.097388
+  },
+  "rusageScope": "wait4 child/descendants after exit, not simultaneous full-host peak or production SLA",
+  "nodeVersion": "v22.23.5",
+  "resourcePlan": {
+    "wholeSeconds": 15,
+    "perProcessCpuSeconds": 5,
+    "singleCpu": true,
+    "nice": 10,
+    "nodeOldSpaceMiB": 128,
+    "coreBytes": 0,
+    "perFileBytes": 2097152,
+    "testConcurrency": 1
+  },
+  "kernelBoundary": "Original kernel deny-network-connect helper with ENETUNREACH local negative control, inherited by Node test child; no fallback or provider calls",
+  "commandDescription": "original kernel-deny helper -> frozen Node22 --max-old-space-size=128 --test-concurrency=1 --test-reporter=tap --test (this directory controls.test.cjs)",
+  "privateRuntimePathsAndApprovalOmitted": true,
+  "fullQualifiedBacktestPositiveExecuted": false,
+  "artifacts": [
+    {
+      "name": "stdout.raw",
+      "bytes": 3067,
+      "sha256": "9f47ab3327c942eb712082b4f350d2f6f1753635a8b3cdc42d875d72c1c9de17"
+    },
+    {
+      "name": "stderr.raw",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "result.json",
+      "bytes": 359,
+      "sha256": "de4b6c3039e29e95939080c2826f084ac46820dd199fbaef2f9eaafd4bf69ab9"
+    },
+    {
+      "name": "loaded-sources.json",
+      "bytes": 12097,
+      "sha256": "6c1aca24547791454c237575ded1cecaf32abd7df648e6ecf8bc9db39c83834f"
+    },
+    {
+      "name": "source-before.json",
+      "bytes": 155941,
+      "sha256": "7917faf40b9f9e430b45c63660a53b36a4060e92c5dc380f9aed829e9c2389d5"
+    },
+    {
+      "name": "source-after.json",
+      "bytes": 155941,
+      "sha256": "7917faf40b9f9e430b45c63660a53b36a4060e92c5dc380f9aed829e9c2389d5"
+    },
+    {
+      "name": "execution-claim.json",
+      "bytes": 265,
+      "sha256": "b232866847f1da134881c56a97fa5a64f5c4b0f40e3894261d340517f972e089"
+    }
+  ]
+}

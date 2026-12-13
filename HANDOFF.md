@@ -3,8 +3,21 @@
 > 2026-12-12 DTL原80/452：#1053准确18ab全部25检查、主15807/15807及完整browser通过，正常merge9e25c463、树586cb699一致，正式14项175条件。后续独立验收批次5–10共66条至17项241条件；不改运行/策略/权限/正式UI，无生产部署，准确新头另走必要门禁。续接V6_BO/docs/validation/digital-twin-20261211/NUMBERED_ACCEPTANCE_20261212.md。
 
 <!-- CURRENT_CHECKPOINT_START -->
-2026-12-13 DTL持续执行：用户已纠正擅停，原80/452继承，不等再启动。#1063准确c431e全17checks+smoke/主15819/browser通过，正常合975b440d且父树一致，正式41/80、343/452（剩39整/109条件）；四新股2000根首次五形态研究/独立算术/原中文7成果消费者已合，非策略收益/PIT/许可认证。原件与精确门禁增量6,989,734B/62成员已私有服务hash/size/全文读回，旧171全保/新6一致，不冒跨机恢复。原54a下一批：原cohort四类→未验证假设→独立diagnostic，原monitor同tick固定manifest opt-in，默认无新字段/任务；10工程+4stub hook/6周期已过，首失败全保。原74事件hash/序/大小不变，12analysis/64投影/0成熟cohort/0假设真实needs-data读回；54a不签、K/forecast/timeline不接、自动训练/晋级false。当前integration/fayo-dtl-hypothesis-20261213已正常继承975，原完整组合门禁/合并待。入口DTL/four-class-hypothesis-20261213/README.md、原NUMBERED_ACCEPTANCE与#168/7664814154。f55未自动重启、不盲跑旧PID launcher；核心C/安全A/UI D/统计QS边界照常。零新增费用/OpenAI API零运行依赖，无正式策略/权限/生产/真实通知/交易改动；完成本批继续原有价值可执行事项，不因合并或数据单项不足暂停全线。
+2026-12-13 DTL本批actual产物/资产收口后继续原80/452。正式dev#1064/a5f3仍41/343；本分支42/348，新增验收0，原452文字、全部条件对象/旧audit/失败保持。按日薄入口准确bbac/plan470d实际12/12、exit0，777源前后/66实际加载源一致；只pure规则/时钟+full拒入/私有写控，合格backtest正向0、baseline pending，36.h不签。四新股六风险首次Node组4/4，整体独验exit1/178差异（7边界+171派生）保留；七点数值诊断0差异仅复现，不修core/阈值。只600276/600519各3000状态/90组0差异出版，另两股隔离；原consumer旧7字面不变，目录9份/270字段是脚本断言、旧report范围不冒风险统计。精确dirty合同观测4/4、UX10/10、短TMP原生Chromium明暗390/1440四视图39.266秒exit0，4截图逐张看；unit单独退出/UX raw未另存与首失败保留，非准确最终HEAD全CI/生产。catalog181→185、原完整union1046→1085（dated11/risk25/原consumer3，重复不双计），双索引同步并存旧计数。下一步准确新HEAD完整门禁/持久保存/正常合并归root；本次仅一次projection-only，不跑旧helper/市场。并行48.b独立失败不混本批。零新增费用/OpenAI API零运行依赖，无生产/实发/交易或正式策略权限操作。入口NUMBERED_ACCEPTANCE_20261212.md及#168/7665546846。
 <!-- CURRENT_CHECKPOINT_END -->
+
+### 本批actual资产登记前检查点原文（历史截点）
+
+2026-12-13 DTL连续执行，用户不让停则继续原80/452。dev#1064/a5f3精确全门禁/父树已核，正式41/343。第29既有32.i/43.d→345；第30原43b/c/e新3控准确d3f54e92、计划89b09、exit0/3pass/0.4368秒/5人工unknown且loss0，旧L33关系分别继承，独审支持首次保存方法整43结案，候选42/348（准确完整门禁/正常合并待）。原345整对象/452字句/旧audit/全部失败保留；背景修订去重局限/真实失败日与合格正向未冒签。四股六风险首次扩样plan5de88已双审，保原3API、复用9844标签+156null，旧600000/旧五研究/采集不跑。按日规则薄预检仅新DTL目录，原core/策略不改，保actual-now/prevbar→nextopen可知时、原PIT/负面gate及pending规则，12控制最终准备中。分支research/fayo-dtl-risk-and-execution-20261213；入口NUMBERED_ACCEPTANCE及#168/7665546846。后续各组准确source/input/Node/预算另冻后唯一运行；零费用/OpenAI API零运行依赖，无生产/实发/交易操作。
+
+
+### 第30批前当前入口（历史保留）
+
+2026-12-13 DTL连续执行，原80/452不等新启动、不因阶段汇报停止。dev#1064/a5f3已核准确0a3d全17checks+smoke、main15819/browser/coverage首轮成功及双父同树，正式41/343。原件增量1466449B/43成员与唯一归档工具源码已私有服务/页面读回，旧全部保留。第29批32.i/43.d已有有限证据独审支持，候选41/345，准确新门禁/正常合并待，旧343整对象/452原句/旧audit/全部失败不改。现research/fayo-dtl-risk-and-execution-20261213复用旧树：43b/c/e明确人工上下文保存控制、原六风险四股首次扩样（不重算9844标签）、按日制度预检后原backtest薄入口各准备；synthetic标记不得隐藏过门禁，原core/策略/权限不改，36h/62f仍C/A原责任。入口NUMBERED_ACCEPTANCE_20261212.md及#168/7665546846。全部新运行须准确源/输入/预算/独审冻结，保失败，零新增费用/OpenAI API零运行依赖，无生产/真实通知/交易操作。
+
+### 原1064合并前当前入口（历史保留）
+
+2026-12-13 DTL持续执行：用户已纠正擅停，原80/452继承，不等再启动。#1063准确c431e全17checks+smoke/主15819/browser通过，正常合975b440d且父树一致，正式41/80、343/452（剩39整/109条件）；四新股2000根首次五形态研究/独立算术/原中文7成果消费者已合，非策略收益/PIT/许可认证。原件与精确门禁增量6,989,734B/62成员已私有服务hash/size/全文读回，旧171全保/新6一致，不冒跨机恢复。原54a下一批：原cohort四类→未验证假设→独立diagnostic，原monitor同tick固定manifest opt-in，默认无新字段/任务；10工程+4stub hook/6周期已过，首失败全保。原74事件hash/序/大小不变，12analysis/64投影/0成熟cohort/0假设真实needs-data读回；54a不签、K/forecast/timeline不接、自动训练/晋级false。当前integration/fayo-dtl-hypothesis-20261213已正常继承975，原完整组合门禁/合并待。入口DTL/four-class-hypothesis-20261213/README.md、原NUMBERED_ACCEPTANCE与#168/7664814154。f55未自动重启、不盲跑旧PID launcher；核心C/安全A/UI D/统计QS边界照常。零新增费用/OpenAI API零运行依赖，无正式策略/权限/生产/真实通知/交易改动；完成本批继续原有价值可执行事项，不因合并或数据单项不足暂停全线。
 
 ### 价值收口前当前入口原文（历史保留）
 
