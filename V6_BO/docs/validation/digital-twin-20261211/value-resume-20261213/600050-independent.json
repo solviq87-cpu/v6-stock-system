@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "status": "matched",
+  "resultSha256": "94239d6cb1e4630d2c80ac8b68a77ec8a07c1907a84a785a3de4a9d9670f4a72",
+  "resultBytes": 67201,
+  "resultFingerprint": "96876679dbaebab022856c7adee9d33ff5e23b9fd7f7a9846232ad9d8dc4939e",
+  "sourceAuthentication": false,
+  "executionCertified": false,
+  "canTrade": false,
+  "canNotify": false,
+  "independentPredicateVerification": false,
+  "numericComparisons": 3127,
+  "mismatchCount": 0,
+  "maxAbsoluteDelta": "2.74573399014778325123152709359605900E-14",
+  "absoluteTolerance": "1e-9",
+  "independentImplementation": "Python Decimal50 original raw OHLC/volume mapping, labels and saved distributions; projection copies checked values without rerunning predicates",
+  "arithmeticReceiptSha256": "629dd0e5aa446b98ec5f8fe3b8e54f64f5ec6e878a548334d68f3a25a17422a7",
+  "originalPrivateResultSha256": "fdc2399b41f38d38932f115bbd1047c0bd24c9f853155eb245d94658c1478c5e",
+  "inputRawSha256": "13e660cc6cc8bb1fab48c8c1a840214a0fa6e9c21a90903c3d3cb3608d0b3104",
+  "scriptSha256": "3ad3b634289fce196d8c0d2e206f56f3579df9794b38ba2974eb8fa9150f3786",
+  "projectionScope": "public aggregate and summaries copy arithmetic-checked original fields exactly; 30-field Chinese annotations are authored explanations, not independently verified market facts"
+}

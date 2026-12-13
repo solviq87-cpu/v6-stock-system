@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "symbol": "600519",
+  "status": "matched",
+  "sourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+  "inputReceiptSha256": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a",
+  "originalPrivateResultSha256": "5c291bd941b16650afd4ba534db2ba9362839920df0d5c93a28cb90f782cb8bc",
+  "inputRawSha256": "d3707f4018097bf4c58f9552581489acabba7f988f2ad06c3936dd1b9a8a62dd",
+  "resultSha256": "5c291bd941b16650afd4ba534db2ba9362839920df0d5c93a28cb90f782cb8bc",
+  "resultBytes": 789046,
+  "resultHashMeaning": "exact existing private original result; NOT a future public projection SHA",
+  "numericComparisons": 3127,
+  "exactNormalizationComparisons": 2500,
+  "exactMetadataComparisons": 8021,
+  "maxAbsoluteDelta": "2.6868701160883686529247194263112200E-14",
+  "absoluteTolerance": "1e-9",
+  "decimalPrecision": 50,
+  "checkedPriceLabels": 2461,
+  "checkedBeyondProvidedNulls": 39,
+  "groupedDistributions": 75,
+  "knownAtRowsChecked": 500,
+  "mismatchCount": 0,
+  "differences": [],
+  "error": null,
+  "independentImplementation": "Python Decimal50; original raw Tencent six fields; original distribution/label/max close drawdown formulas; no Node or original predicates executed",
+  "formulaReference": {
+    "git": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+    "path": "V6_BO/docs/validation/digital-twin-20261211/daily-observation-publication.py",
+    "sha256": "15248c6bf0409139e3a897771a5b29b94348ef17ed08edf2a4c1d4034a3b6cc6",
+    "reusedFormulas": [
+      "distribution",
+      "100*(targetClose/currentClose-1)",
+      "max(1-close/runningPeak)*100"
+    ]
+  },
+  "scriptSha256": "6d2f512b11ff792ea7882f324c5090c8ecbfae7e81bbfa532b3abe8cce92bbb0",
+  "scope": "normalization, clocks, H provided-observation price labels/nulls, stored-state partitions/counts and distributions, 499 daily-change distribution, max close-path drawdown only",
+  "unverified": [
+    "all five pattern predicates",
+    "OHLC volatility estimators other than max close-path drawdown",
+    "economic effect or independent sample meaning",
+    "supplier legality/finality/actual trading/corporate actions/complete trading calendar"
+  ],
+  "sourceAuthentication": false,
+  "executionCertified": false,
+  "canTrade": false,
+  "canNotify": false,
+  "independentPredicateVerification": false,
+  "amount": "unknown-original-null",
+  "sourcePermission": "private-research permission-pending unchanged",
+  "originalResultRewritten": false,
+  "futurePublicProjectionNeedsOwnBodyHashAndArithmeticReceiptBinding": true
+}

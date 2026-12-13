@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+  "nodeVersion": "v22.23.5",
+  "completedAt": "2026-12-13T02:17:09.999471+00:00",
+  "runs": [
+    {
+      "symbol": "600050",
+      "sourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+      "inputReceiptSha256": "5cfbb3959987826419c990d0fda5befd0d02c7fc2ab1329b1f60f7e5c38dc4e9",
+      "exitCode": 0,
+      "state": "completed",
+      "elapsedSeconds": 1.0211183750070632,
+      "stdoutSha256": "64d8157d6bbf921a993bbe98e927361d4a02a24ba47ade5592b4b846dd06d6fa",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resultSha256": "fdc2399b41f38d38932f115bbd1047c0bd24c9f853155eb245d94658c1478c5e",
+      "planSha256": "fbb57e8158d49c5b11b6baaa98e63288dae0ed60ae7d3e1835c97f577069ec5a"
+    },
+    {
+      "symbol": "600276",
+      "sourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+      "inputReceiptSha256": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+      "exitCode": 0,
+      "state": "completed",
+      "elapsedSeconds": 0.7166322919947561,
+      "stdoutSha256": "b86691b17b29d785953029b9310e056afd94cea847d3a726d0ddb3363ec0710d",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resultSha256": "7e1c28283b9b01aa6321822d9a2367bdc59aaf22729e94c8c43e28d1bcf11527",
+      "planSha256": "d840df3862a51f186a8e170ec4c5db315d9fc66f3c3b730d2097fc3b0a922c46"
+    },
+    {
+      "symbol": "600519",
+      "sourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+      "inputReceiptSha256": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a",
+      "exitCode": 0,
+      "state": "completed",
+      "elapsedSeconds": 0.817078168009175,
+      "stdoutSha256": "ded33d808aa567e776ffd9a66f6bfcec1ee88b7c5f08df7576cf9a2b84e678e9",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resultSha256": "5c291bd941b16650afd4ba534db2ba9362839920df0d5c93a28cb90f782cb8bc",
+      "planSha256": "1fd5120080b698eee3bbbe0acd31c7944bfb7d5da5760b8365deae03e40ca9cd"
+    },
+    {
+      "symbol": "601012",
+      "sourceCommit": "93bb569c64319265bb8d5d9d9bae6c44892d5704",
+      "inputReceiptSha256": "492164b468ba45194e7cd92a6bb8de2e908523d914749e6125805e0b5553b3a1",
+      "exitCode": 0,
+      "state": "completed",
+      "elapsedSeconds": 0.7217994320089929,
+      "stdoutSha256": "2601d772b98109c24557bd34177a2e3b0b3ff5c3143b6e9365ff09163a9118c3",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resultSha256": "0ca2e3ad62b5dd7eb4eb865f8b37babb3f130b5677e89c0afcc4aae52e000426",
+      "planSha256": "cdd22a1f816e46ca69ae7d5bf9d4b766ce3baa9ce5464afed030100c6dce0274"
+    }
+  ],
+  "elapsedSeconds": 3.2831705860153306,
+  "outputBytes": 3170884,
+  "original600000Recomputed": false,
+  "newNetworkRequests": 0,
+  "kernelOutboundDenyWrapper": true,
+  "training": false,
+  "canTrade": false,
+  "canNotify": false,
+  "retryCount": 0
+}
