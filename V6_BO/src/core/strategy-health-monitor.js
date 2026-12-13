@@ -2,6 +2,7 @@
 /** Explanatory risk diagnostics for FOUR independently verified strategy systems.
  * Research-only signals and portfolio estimates; do not interpret small samples as alpha. */
 const {SYSTEMS}=require('./independent-strategy-attribution');
+const {readWindowSessions}=require('./pick-review-horizons');
 const crypto=require('node:crypto');
 const hashOK=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const countOK=v=>Number.isSafeInteger(v)&&v>=0;
@@ -252,7 +253,7 @@ function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus
   // The reference preview stops at 20 members, but each displayed day
   // must use the original full denominator, including unresolved windows.
   const dailyMeans=new Map(complete.map(([day],index)=>[day,means[index]]));
-  const daySeries=g.versionVerified&&days.length<=20?days.map(([day,d])=>({
+  const daySeries=g.versionVerified&&days.length<=readWindowSessions?days.map(([day,d])=>({
    day,expected:d.expected,observed:d.values.length,pending:d.pending,
    unknown:d.expected-d.values.length-d.pending,
    meanGrossPct:Number.isFinite(dailyMeans.get(day))?dailyMeans.get(day):null

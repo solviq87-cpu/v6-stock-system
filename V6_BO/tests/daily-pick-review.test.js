@@ -593,3 +593,67 @@ test('T+1 full detail drops withdrawn outcomes immediately without rewriting sav
  assert.equal(view.rows[0].windows[0].status,'observed');assert.equal(view.counts.up,1);
  assert.equal(view.reviewHistory.total,1);
 });
+
+test('DTL control projection and diagnostics history enter readPickReviewResearch read-only',t=>{
+ const cfg=setup(t),b=board();
+ const ctrl=(code,role,reason,extra={})=>({code,role,reason,score:70,price:10,priceBasis:'unadjusted',
+  quoteAt:at-300,receivedAt:at-100,source:'tencent',...extra});
+ b.reviewControls=[
+  ctrl('000001','near','通过个股筛选，排名未进入前三'),
+  ctrl('000002','blocked','当前已封板，原模拟盘不能成交',{exclusionKind:'sealed-limit'}),
+  ctrl('000003','blocked','某新门禁',{exclusionKind:'new-gate-x'}),
+  ctrl('000004','blocked','原模拟盘已持有该股'),
+ ];
+ freezeBoard(cfg.root,b,{now:at,authorize});
+ observe(cfg.workspaceRoot,{});
+ for(const [code,close] of [['000001',11],['000002',9],['000003',9],['000004',9]])
+  appendEvent(cfg.workspaceRoot,'analysis',{asOf:after-2000,symbol:code,provider:'tencent',
+   observationHash:'e'.repeat(64),priceBasis:'unadjusted',
+   bars:[{date:target,open:10,high:Math.max(10,close),low:Math.min(10,close),close,volume:9000,
+    knownAt:after-3000,corporateAction:false,corporateActionKnownAt:after-4000}]},
+   {requestId:'ctrl_'+code,now:after});
+ const {readPickReviewResearch}=require('../src/core/daily-pick-review');
+ // 原流程先由调度 save 落 outcomes 回执，对照行窗口才可读回分类
+ const formal=dailyReview({...cfg,now:after+100,save:true});
+ const view=readPickReviewResearch({...cfg,now:after+100,caseContractThresholds:{successPct:0,missedPct:5}});
+ // 正式复盘口径不变：counts 仍只计入选，投影不写回
+ assert.deepEqual(view.counts,formal.counts);
+ assert.equal(view.counts.selected,1);
+ const p=view.controlCaseProjection;
+ assert.equal(p.readOnly,true);assert.equal(p.formalReviewUnchanged,true);
+ assert.deepEqual(p.roleCounts,{near:1,contrast:0,blocked:3});
+ const byCode=Object.fromEntries(p.cases.map(c=>[c.code,c]));
+ assert.equal(byCode['000001'].type,'missed');
+ assert.equal(byCode['000002'].type,'correct-rejection');
+ assert.equal(byCode['000002'].exclusionKind,'sealed-limit');
+ assert.equal(byCode['000003'].type,'unknown');
+ assert.equal(byCode['000003'].reason,'exclusion-kind-unknown');
+ assert.equal(byCode['000003'].learningEligible,false);
+ // 真实生产者自由文本行：不猜 kind，unknown 且来源披露
+ assert.equal(byCode['000004'].type,'unknown');
+ assert.equal(byCode['000004'].exclusionKindStatus,'missing');
+ assert.equal(byCode['000004'].originalReason,'原模拟盘已持有该股');
+ assert.equal(p.learningEligibleCount,2);
+ // 未声明阈值时投影全部 unknown，正式口径仍不变
+ const bare=readPickReviewResearch({...cfg,now:after+100});
+ assert.equal(bare.controlCaseProjection.counts.unknown,4);
+ assert.equal(bare.controlCaseProjection.learningEligibleCount,0);
+ assert.deepEqual(bare.counts,formal.counts);
+ // 跨日聚合随原入口返回，警告带稳定类型码
+ const h=view.diagnosticsHistory;
+ assert.equal(h.readOnly,true);assert.ok(h.inputDays>=1);
+ for(const w of view.diagnostics.warnings)assert.ok(typeof w.code==='string'&&w.code.length>0);
+ assert.ok(Array.isArray(h.byWarningCode)&&Array.isArray(h.byFailureKind));
+ // 完整调用链实际消费：投影案例经草案准入重分类，合格者入草案、
+ // unknown/自由文本行拒绝，错误标签不进学习
+ const {buildHypothesisDraft}=require('../src/core/review-case-contract');
+ const draft={hypothesis:'h',target:'t',refutation:'r',budget:{maxTrials:3}};
+ assert.equal(buildHypothesisDraft(byCode['000001'],draft).status,'pending-owner-ruling');
+ assert.equal(buildHypothesisDraft(byCode['000002'],draft).status,'pending-owner-ruling');
+ assert.equal(buildHypothesisDraft(byCode['000003'],draft).status,'rejected');
+ assert.equal(buildHypothesisDraft(byCode['000004'],draft).status,'rejected');
+ assert.equal(buildHypothesisDraft({...byCode['000001'],type:'correct-rejection'},draft).reason,
+  'case-reclassification-mismatch');
+ assert.equal(buildHypothesisDraft(byCode['000001'],{...draft,budget:{maxTrials:21}}).reason,
+  'trial-budget-exceeds-cap');
+});

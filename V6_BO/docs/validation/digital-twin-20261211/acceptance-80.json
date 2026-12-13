@@ -21614,6 +21614,14 @@
   },
   "historicalDailyPickReviewBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/review-source-history-20261213/manifest.json",
-    "sha256": "fed850d4cbd3fa103d51869da26f0c51881155d56af5a05f634bdceab13dbae1"
+    "sha256": "d84fc9300d6c8b21f636948ddd67739ff1ff8a9725bdbe10be24e33d59149791"
+  },
+  "historicalDiagnosticsBindings20261213": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/diagnostics-source-history-20261213/manifest.json",
+    "sha256": "d67d356de7fe761705db04aa5d2e80036e74741b444400124722127929574b2b"
+  },
+  "historicalFeishuqBindings20261213": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/feishuq-source-history-20261213/manifest.json",
+    "sha256": "81b12f6aa0e0068132136aa05453e86564a3e7ca0355e2621fc8632c2d9a3fa9"
   }
 }

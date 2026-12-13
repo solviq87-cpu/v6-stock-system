@@ -11,7 +11,12 @@ const {replayNativeStrategyEvidence}=require('./strategy-evidence-replay');
 const crypto=require('node:crypto');
 const {evaluatePythonEvidence}=require('./python-three-round-evidence');
 const {projectFourteenEvidence}=require('./native-fourteen-evidence');
+const {buildStrategyRegistry,summarizeSubStrategyCoverage,gptSubStrategies}=require('./strategy-registry-coverage');
 const fingerprint=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+// One unknown-row shape for every non-evaluated GPT cell (missing snapshot,
+// incomplete snapshot, evaluator exception) so coverage denominators and
+// consumer projections never depend on which branch produced the cell.
+const unknownGptSubStrategies=()=>gptSubStrategies().map(x=>({name:x.name,family:x.family,strategyId:x.strategyId,identity:x.identity,verdict:'unknown',score:null,adjusted:null,configurationValid:true}));
 const own=(x,k)=>x!=null&&Object.prototype.hasOwnProperty.call(x,k);
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const score=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=100;
@@ -170,7 +175,7 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
  if(dates.some(x=>!x))throw Error('原生逐日回放要求完整交易日期');
  const allowSynthetic=['fixture','simulated'].includes(history.source);
  const signals=[],coverage={fourteen:{evaluated:0,unknown:0},bazi:{evaluated:0,unknown:0},gpt:{evaluated:0,unknown:0},python:{evaluated:0,unknown:0}};
- const details=[];
+ const details=[];const subStrategyRows=[];const subStrategyDetails=[];
  const maxSignals=ds.stocks*ds.barsPerStock*4;
  for(const stock of history.stocks){
   const symbol=String(stock.symbol||stock.code);
@@ -224,6 +229,7 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
    }
    // GPT rules require separately observed factor inputs. OHLCV alone cannot supply
    // flow/quality/market-state features. Never substitute zeros or neutral scores.
+   let gptSubStrategies=[];
    if(context.gptSnapshot && context.gptSnapshotObservedThrough===date){
     const factorVisible=visibleInput(context.gptSnapshot,{date,symbol,allowSynthetic})&&nestedSessionEvidence(context.gptSnapshot,symbol,date,context);
     const marketVisible=visibleInput(context.market,{date,allowSynthetic})&&nestedSessionEvidence(context.market,symbol,date,context);
@@ -234,10 +240,19 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
      const snapshot=Object.fromEntries(GPT_FIELDS.map(k=>[k,context.gptSnapshot[k]]));
      const market=Object.fromEntries(MARKET_FIELDS.map(k=>[k,context.market[k]]));
      try{const r=evaluateMultiStrategy({snapshot,market,strategies:pack.strategies});
+      // DTL 31/51: retain per-sub-strategy evidence instead of discarding it
+      // in the aggregate gpt verdict. Additive only; verdict unchanged.
+      gptSubStrategies=(r.strategies||[]).map(x=>({name:x.name,family:x.family,strategyId:x.strategyId??null,identity:x.strategyIdentity,verdict:x.configurationValid===false?'unknown':x.pass?'pass':'fail',score:x.score,adjusted:x.adjusted,configurationValid:x.configurationValid!==false}));
       results.gpt={verdict:r.pass?'pass':'fail',score:r.finalScore,regime:r.regime?.regime||null};
-     }catch(err){results.gpt={verdict:'unknown',reason:'GPT评估异常: '+err.message};}
-    }else results.gpt={verdict:'unknown',reason:'缺少完整有效的同日GPT因子或六项市场环境快照'};
-   }else results.gpt={verdict:'unknown',reason:'没有同日GPT因子快照'};
+     }catch(err){
+      // Evaluator exception is an unknown cell, not a missing one: emit the
+      // same unknown sub-strategy rows as the no-snapshot branches, or every
+      // registry-evidence consumer rejects the whole bundle on this cell.
+      gptSubStrategies=unknownGptSubStrategies();
+      results.gpt={verdict:'unknown',reason:'GPT评估异常: '+err.message};
+     }
+    }else{gptSubStrategies=unknownGptSubStrategies();results.gpt={verdict:'unknown',reason:'缺少完整有效的同日GPT因子或六项市场环境快照'};}
+   }else{gptSubStrategies=unknownGptSubStrategies();results.gpt={verdict:'unknown',reason:'没有同日GPT因子快照'};}
    // Python has a separate runtime and three-round provenance requirement; do not fake it.
    const py=pythonEvidence[key];
    const pythonVisible=visibleInput(py,{date,symbol,allowSynthetic})&&legacyReceiptTimesVisible(py,date)&&
@@ -255,6 +270,8 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
    // for diagnostics without presenting the rejected evidence as admitted.
    for(const [system,gaps] of Object.entries(inputGaps))if(gaps.length){
     const r=results[system];
+    // Rejected inputs cannot certify sub-strategy passes either.
+    if(system==='gpt')for(const sub of gptSubStrategies)if(sub.verdict==='pass')sub.verdict='unknown';
     results[system]={...r,verdict:r.verdict==='pass'?'unknown':r.verdict,
      rejectedDataInputs:gaps,sourceEvidenceVerified:false};
    }
@@ -266,13 +283,18 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
       ['bazi','gpt','python'].includes(system)?'v6-native-daily-2':'v6-native-daily-1'});
    }
    details.push({symbol,date,results});
+   // Per-cell sub-strategy evidence lives in a parallel array, never inside
+   // details[].results: that shape is frozen historical acceptance evidence
+   // (native-history-admission deep-equals it against the archived records).
+   for(const sub of gptSubStrategies)subStrategyRows.push(sub);
+   subStrategyDetails.push({symbol,date,subStrategies:gptSubStrategies});
   }
  }
  if(signals.length>maxSignals)throw Error('策略证据数量超限');
  const bundle={source:'native-date-bounded-replay',generatedAt,signals};
  const replay=replayNativeStrategyEvidence(history,bundle,{splitDay});
  return {schemaVersion:1,mode:'native-daily-research',canTrade:false,verifiedLive:false,
-  dataFingerprint:fingerprint(history),snapshotsFingerprint:fingerprint(snapshots),pythonEvidenceFingerprint:fingerprint(pythonEvidence),coverage,signals,details,
+  dataFingerprint:fingerprint(history),snapshotsFingerprint:fingerprint(snapshots),pythonEvidenceFingerprint:fingerprint(pythonEvidence),coverage,signals,details,subStrategyDetails,strategyRegistry:buildStrategyRegistry(),subStrategyCoverage:summarizeSubStrategyCoverage(subStrategyRows),
   replay,limitations:['缺失资金、板块、竞价或GPT因子不伪造','Python三轮需独立原生执行并提交可审计证据，导入器不执行Python代码','纸面回测不是可成交性或实盘收益证明']};
 }
 module.exports={runNativeDaily};

@@ -216,12 +216,19 @@ test('oversized, unknown and excessive local archive files fail before producing
 
 test('H04 old complete frozen capture remains exactly replayable after the additive member-set hash upgrade', () => {
   const f=fixture(3), before=clone(f);
-  for(const e of f.entries)for(const row of e.archive.data.study.sectors)delete row.memberSetHash;
+  for(const e of f.entries)for(const row of e.archive.data.study.sectors){delete row.memberSetHash;delete row.members;}
   const legacy=clone(f), r=build(f.entries,f);
   assert.equal(r.status,'descriptive-unverified');assert.equal(r.sectorHistory.length,2);
   assert.ok(r.provenance.dailyEvidence.every(x=>x.projectionCompatibility==='legacy-without-member-set-hash'));
   assert.deepEqual(clone(f),legacy);
   assert.equal(build(before.entries,before).provenance.dailyEvidence[0].projectionCompatibility,'exact-current');
+});
+test('hash-only archive from before member-list disclosure remains exactly replayable', () => {
+  const f=fixture(3);
+  for(const e of f.entries)for(const row of e.archive.data.study.sectors)delete row.members;
+  const r=build(f.entries,f);
+  assert.equal(r.status,'descriptive-unverified');assert.equal(r.sectorHistory.length,2);
+  assert.ok(r.provenance.dailyEvidence.every(x=>x.projectionCompatibility==='legacy-without-member-list'));
 });
 test('H04 partial new or forged member-set hash, other changed fields and altered original proof do not become legacy evidence', () => {
   for(const mutate of [
@@ -238,11 +245,18 @@ test('H04 old source projection file survives an identical replay without changi
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   const snapshotFile=path.join(dir,'snapshot.json'),membershipFile=path.join(dir,'members.json'),output=path.join(dir,'result.json');
   fs.writeFileSync(snapshotFile,JSON.stringify(e.snapshot));fs.writeFileSync(membershipFile,JSON.stringify(e.membership));
-  for(const row of e.archive.data.study.sectors)delete row.memberSetHash;
+  for(const row of e.archive.data.study.sectors){delete row.memberSetHash;delete row.members;}
   const old=JSON.stringify(e.archive)+'\n';fs.writeFileSync(output,old);
   const run=require('../scripts/sector-strength-research').runOnce;
   const conf={mode:'once',snapshotFile,membershipFile,output};
   assert.equal(run(conf,{now:f.asOf}).changed,false);assert.equal(fs.readFileSync(output,'utf8'),old);
+  const hashOnlyFile=path.join(dir,'hash-only.json');
+  // Rebuild the true intermediate form from a fresh replay instead of forging.
+  const fresh=fixture(3).entries[0].archive;
+  for(const row of fresh.data.study.sectors)delete row.members;
+  fs.writeFileSync(hashOnlyFile,JSON.stringify(fresh)+'\n');
+  assert.equal(run({...conf,output:hashOnlyFile},{now:f.asOf}).changed,false);
+  assert.equal(fs.readFileSync(hashOnlyFile,'utf8'),JSON.stringify(fresh)+'\n');
   e.archive.data.study.sectors[0].score++;const corrupt=JSON.stringify(e.archive)+'\n';fs.writeFileSync(output,corrupt);
   assert.throws(()=>run(conf,{now:f.asOf}),/拒绝覆盖/);assert.equal(fs.readFileSync(output,'utf8'),corrupt);
 });

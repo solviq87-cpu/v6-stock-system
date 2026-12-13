@@ -15,7 +15,9 @@ const liveCrowding=createTurnoverCrowding();
 const {createDormantActivityReview}=require('./dormant-activity-review');
 const {reviewMarketPhenomena}=require('./market-phenomenon-review');
 const liveActivity=createDormantActivityReview();
-async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date.now(),scores,scoreSource,scoreDate,minCoverage=0.8,candidates=[],sectorMembership,expansionTracker,crowdingTracker,activityTracker,clock}={}){
+const {createBreadthDailyTracker}=require('./market-breadth-daily');
+const liveBreadthDaily=createBreadthDailyTracker();
+async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date.now(),scores,scoreSource,scoreDate,minCoverage=0.8,candidates=[],sectorMembership,expansionTracker,crowdingTracker,activityTracker,breadthDailyTracker,breadthExpectedDates,clock}={}){
  // The payload cannot advance the decision clock. Physical fetches use the
  // system clock; replay readers stay frozen unless an explicit clock is supplied.
  const sampleClock=clock??(fetchSnapshot===fetchEastmoneySnapshot?Date.now:()=>now);
@@ -55,12 +57,31 @@ async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date
    summarizeRecentStructure(snapshot,minCoverage,{asOf:timingClock});
  const marketExpansion=blockedCapture?unavailable('adjacent-same-sample-expansion-v1'):
    expansion.observe(snapshot,Math.max(0.8,minCoverage),{asOf:timingClock,sectorBreadth});
+ // Daily breadth accumulation (09.c-f/k/s, 30.b) consumes the same explicit
+ // capture this entry already fetched: no extra fetch, no ranking effect.
+ // A blocked capture is a noted gap, never a stored day.
+ const breadthTracker=breadthDailyTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveBreadthDaily:createBreadthDailyTracker());
+ // Breadth accumulation is a research side-projection: a throwing tracker
+ // (or invalid expected-dates/minCoverage) must degrade to an explicit
+ // unknown, never break the original research entry. Coverage floor matches
+ // expansion/phenomena (0.8): a caller-supplied lower minCoverage must not
+ // quietly admit a low-coverage day into the daily series.
+ let breadthDaily;
+ try{
+  if(blockedCapture)breadthTracker.noteGap?.(snapshot.date,snapshotTiming.reason);
+  breadthDaily=blockedCapture?{...unavailable('breadth-daily-accumulation-v1'),notedGaps:breadthTracker.read?.(breadthExpectedDates).notedGaps??[]}
+    :breadthTracker.observe(snapshot,{asOf:timingClock,minCoverage:Math.max(0.8,minCoverage),expectedDates:breadthExpectedDates});
+ }catch(error){
+  breadthDaily={...unavailable('breadth-daily-accumulation-v1'),
+   reason:'breadth-daily-tracker-error:'+String(error?.message||error).slice(0,120),
+   promotionEligible:false};
+ }
  return {verifiedLive:false,rankingModified:false,
   snapshotMetadata:{date:snapshot.date,source:snapshot.source,verifiedLive:false,startedAt:snapshot.startedAt,retrievedAt:snapshot.retrievedAt,samplingDurationMs:snapshot.samplingDurationMs,
    universeSize:snapshot.universeSize,pages:snapshot.pages,
    sourceCoverage:snapshot.sourceCoverage??null,warning:snapshot.warning},
   breadth,regime,candidateIntersection,quoteTimeAudit,snapshotTiming,
-  recentStructure,marketExpansion,
+  recentStructure,marketExpansion,breadthDaily,
   phenomena:reviewMarketPhenomena(snapshot,{asOf:timingClock,minCoverage:Math.max(.8,minCoverage),expansion:marketExpansion,crowding:turnoverCrowding,sectorBreadth,blocked:blockedCapture}),
   turnoverCrowding:{...turnoverCrowding,dormantActivity},
   ...(sectorBreadth===undefined?{}:{sectorBreadth}),

@@ -1,5 +1,6 @@
 'use strict';
 const {symbolExchange}=require('./research-calendar-source');
+const crypto=require('node:crypto');
 const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
 const codeOK=value=>typeof value==='string'&&/^\d{6}$/.test(value);
 function scanCoverage({universe,prescreened,scored},stages){
@@ -95,4 +96,102 @@ function twoDayTurnover(stock,bars,day){
  }
  return (stock.turnover+previous)/2;
 }
-module.exports={scanCoverage,prescreenCandidates,twoDayTurnover};
+
+// --- Frozen per-security scan-stage archive (DTL scan-stage persistence) ---
+// The in-memory stages Map dies with the process, so a matured missed-
+// selection review had no evidence of how far each security actually got.
+// This encodes the *existing* stage vocabulary (no new rule, no inferred
+// rejection cause: scanCoverage.funnel.rejectionCauseVerified stays false)
+// as stage-grouped concatenated 6-digit codes: ~6 bytes per security, so a
+// full-market scan is ~33KB inside the original 2MiB freeze-event budget.
+// Identity (day/snapshot/receivedAt) plus the groups are hash-bound;
+// finishedAt is receipt metadata and deliberately outside the hash so a
+// repeat scan of the same snapshot is idempotent. Over the code cap the
+// archive degrades to counts+hash only and per-code lookup is unknown --
+// never a silently truncated subset.
+const SCAN_STAGES=['ambiguous-source-security','price-unavailable','not-prescreened','not-scored','scored','published','listed-without-source-row','outside-dated-listing'];
+const MAX_SCAN_STAGE_CODES=8000;
+const stageDigest=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const validStageDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+const stageClock=x=>Number.isSafeInteger(x)&&x>0;
+function encodeScanStages(stages,{day=null,snapshotVersion=null,receivedAt=null,finishedAt=null}={}){
+ if(!stages||typeof stages.entries!=='function')throw Error('scan stages must be a Map');
+ const groups={},counts={};let total=0;
+ for(const stage of SCAN_STAGES){groups[stage]=[];counts[stage]=0;}
+ for(const [code,stage] of stages){
+  if(!codeOK(code)||!SCAN_STAGES.includes(stage))throw Error('scan stage identity invalid');
+  groups[stage].push(code);counts[stage]++;total++;
+ }
+ const identity={schemaVersion:1,encoding:'stage-grouped-concatenated-codes-v1',day:validStageDay(day)?day:null,
+  snapshotVersion:typeof snapshotVersion==='string'&&/^[a-f0-9]{64}$/.test(snapshotVersion)?snapshotVersion:null,
+  receivedAt:stageClock(receivedAt)?receivedAt:null,finishedAt:stageClock(finishedAt)?finishedAt:null,
+  counts,total,limit:MAX_SCAN_STAGE_CODES,rejectionCauseVerified:false,
+  scope:'one-completed-scan-source-rows-plus-dated-listing'};
+ if(total>MAX_SCAN_STAGE_CODES)return {...identity,status:'over-budget',groups:null,
+  stagesHash:stageDigest([identity.schemaVersion,identity.day,identity.snapshotVersion,identity.receivedAt,counts,total])};
+ const packed={};
+ for(const stage of SCAN_STAGES)packed[stage]=groups[stage].sort().join('');
+ return {...identity,status:'recorded',groups:packed,
+  stagesHash:stageDigest([identity.schemaVersion,identity.day,identity.snapshotVersion,identity.receivedAt,packed])};
+}
+// Summary safe for the public scan receipt: counts+hash only, no per-code
+// groups (the editor-only scanCode lookup shows stages are private).
+function summarizeScanStages(archive){
+ if(!archive||typeof archive!=='object')return {schemaVersion:1,status:'unknown',counts:null,total:null,stagesHash:null};
+ const {groups,...summary}=archive;return summary;
+}
+// Validate a frozen archive before any consumer trusts it. Legacy archives
+// without the field are 'unknown' (never fabricated); any inconsistency --
+// hash, counts, duplicate code across stages, unknown stage vocabulary,
+// day mismatch -- is 'conflict' and lookup fails closed to unknown.
+function validateScanStageArchive(archive,{day=null}={}){
+ if(!archive||typeof archive!=='object'||Array.isArray(archive))return {status:'unknown',reason:'scan-stage-archive-absent'};
+ if(archive.schemaVersion!==1||archive.encoding!=='stage-grouped-concatenated-codes-v1')
+  return {status:'conflict',reason:'scan-stage-archive-version-unknown'};
+ if(day!==null&&archive.day!==day)return {status:'conflict',reason:'scan-stage-archive-day-mismatch'};
+ if(archive.status==='over-budget'){
+  const countsOK=archive.counts&&SCAN_STAGES.every(st=>Number.isSafeInteger(archive.counts[st])&&archive.counts[st]>=0)&&
+   SCAN_STAGES.reduce((n,st)=>n+archive.counts[st],0)===archive.total&&archive.total>MAX_SCAN_STAGE_CODES;
+  const hashOK=countsOK&&archive.stagesHash===stageDigest([1,archive.day??null,archive.snapshotVersion??null,archive.receivedAt??null,archive.counts,archive.total]);
+  return hashOK?{status:'over-budget',reason:'scan-stage-archive-over-code-cap',archive}
+   :{status:'conflict',reason:'scan-stage-archive-hash-or-counts-mismatch'};
+ }
+ if(archive.status!=='recorded'||!archive.groups||typeof archive.groups!=='object')
+  return {status:'conflict',reason:'scan-stage-archive-status-unknown'};
+ const seen=new Set();let total=0;
+ for(const key of Object.keys(archive.groups))if(!SCAN_STAGES.includes(key))
+  return {status:'conflict',reason:'scan-stage-vocabulary-unknown'};
+ for(const stage of SCAN_STAGES){
+  const packed=archive.groups[stage]??'';
+  if(typeof packed!=='string'||packed.length%6!==0||!/^\d*$/.test(packed))
+   return {status:'conflict',reason:'scan-stage-group-malformed'};
+  const codes=[];for(let i=0;i<packed.length;i+=6)codes.push(packed.slice(i,i+6));
+  if(codes.some((code,i)=>i&&code<=codes[i-1]))return {status:'conflict',reason:'scan-stage-group-not-sorted-unique'};
+  if(archive.counts?.[stage]!==codes.length)return {status:'conflict',reason:'scan-stage-counts-mismatch'};
+  for(const code of codes){if(seen.has(code))return {status:'conflict',reason:'scan-stage-code-in-multiple-stages'};seen.add(code);}
+  total+=codes.length;
+ }
+ if(archive.total!==total||total>MAX_SCAN_STAGE_CODES)
+  return {status:'conflict',reason:'scan-stage-total-mismatch'};
+ const packed={};for(const stage of SCAN_STAGES)packed[stage]=archive.groups[stage]??'';
+ if(archive.stagesHash!==stageDigest([1,archive.day??null,archive.snapshotVersion??null,archive.receivedAt??null,packed]))
+  return {status:'conflict',reason:'scan-stage-archive-hash-mismatch'};
+ return {status:'valid',archive,total};
+}
+function lookupScanStage(archive,code,{day=null}={}){
+ const checked=validateScanStageArchive(archive,{day});
+ if(checked.status!=='valid')return {stage:'unknown',status:checked.status,reason:checked.reason,
+  stagesHash:typeof archive?.stagesHash==='string'?archive.stagesHash:null};
+ if(!codeOK(code))return {stage:'unknown',status:'invalid-code',reason:'security-code-invalid',stagesHash:archive.stagesHash};
+ for(const stage of SCAN_STAGES){
+  const packed=archive.groups[stage]??'';
+  // Binary search over the sorted concatenated codes; no full decode.
+  let lo=0,hi=packed.length/6-1;
+  while(lo<=hi){const mid=(lo+hi)>>1,value=packed.slice(mid*6,mid*6+6);
+   if(value===code)return {stage,status:'valid',reason:null,stagesHash:archive.stagesHash};
+   if(value<code)lo=mid+1;else hi=mid-1;}
+ }
+ return {stage:'outside-received-universe',status:'valid',reason:null,stagesHash:archive.stagesHash};
+}
+
+module.exports={scanCoverage,prescreenCandidates,twoDayTurnover,SCAN_STAGES,MAX_SCAN_STAGE_CODES,encodeScanStages,summarizeScanStages,validateScanStageArchive,lookupScanStage};

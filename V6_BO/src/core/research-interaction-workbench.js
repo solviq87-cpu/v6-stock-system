@@ -14,6 +14,7 @@ const {reviewSealedNewsReferences}=require('./evidence-reference-review');
 const {projectWorkspaceEvidence,reviewRun}=require('./evidence-workspace-review');
 const Feedback=require('./fayo-review-feedback');
 const {projectMatchedAttention}=require('./fayo-attention-pair');
+const {validateSimilarEntityQuery}=require('./similar-entity-query');
 const Signal=require('./production-signal-journal');
 const {createPaperExecutionReportStore,MAX_VERSIONS}=require('./paper-execution-report-store');
 const {validatePlan}=require('./paper-decision-plan');
@@ -399,6 +400,15 @@ async function similarSamples(root,{symbol,runId,asOf}){
  return {status:groups.some(g=>g.matured)?'observed':'unknown',groups,asOf,symbol,runId:selected.hash,
   similarCases:{status:'pending-integration',engine:'shortline.similarCases',reason:'原短线研究五维 neighbours / excursions 合同待统一接入；本页没有另建相似度算法。'},
   reason:'原前向评测的同策略版本、条件状态签名、市场分组及来源的早期样本；仅用查看截点前已取得的结果。这是条件分组描述，不是五维相似匹配、个股预测或权威成交收益。',...flags};
+}
+// DTL 47.b/c: market/sector 实体沿原相似入口接线。校验通过只进入
+// pending-qs-dat 状态，不产相似结论；QS 特征/标签语义与 DAT 合法成员
+// 序列到位后在此消费 normalized query，不另建入口。
+function similarEntitySamples(root,query={}){
+ const v=validateSimilarEntityQuery(query);
+ if(v.status==='rejected')return {status:'rejected',errors:v.errors,groups:[],...flags};
+ return {status:'unknown',reason:'entity-query-accepted-pending-qs-dat',query:v.normalized,
+  pending:v.pending.filter(x=>!x.includes('原相似入口')),groups:[],...flags};
 }
 const nextRules={'追高':'下一次逐笔核对冻结买入区间，超上限时不以新价格改写原计划',
  '买入区间偏离':'下一次按冻结区间核对原买入回执','违反止损':'下一次核对原止损触及与可成交窗口',
@@ -789,7 +799,8 @@ async function run(roots,query,input,{authorize=()=>false}={}){
   return include==='similar'?{...result,comparableSamples:similar}:result;
  }
  if(mode==='similar'){only(q,['symbol','runId','asOf']);return similarSamples(roots.root,q);}
+ if(mode==='similar-entity'){only(q,['entityType','entityId','entityIdDeclaredAsStock','entityIdDeclaredAs','asOf','features','labelHorizons','classificationVersion','membersKnownAt','membersEffectiveAt']);return similarEntitySamples(roots.root,q);}
  if(mode==='discipline'){only(q,['symbol','asOf']);return readDiscipline(roots,q);}
  throw Error('未知证据工作台读取');
 }
-module.exports={run,readTemplates,saveTemplate,deleteTemplate,readReplay,readEvidenceGaps,dailySeries,newsMarkers,tradeMarkers,similarSamples,disciplineRows,reportDisciplineRows,followups,readDiscipline,modelStatus,localAdapter,explain,flags};
+module.exports={run,readTemplates,saveTemplate,deleteTemplate,readReplay,readEvidenceGaps,dailySeries,newsMarkers,tradeMarkers,similarSamples,similarEntitySamples,disciplineRows,reportDisciplineRows,followups,readDiscipline,modelStatus,localAdapter,explain,flags};

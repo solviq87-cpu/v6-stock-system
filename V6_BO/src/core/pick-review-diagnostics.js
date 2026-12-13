@@ -18,15 +18,17 @@ function dailyDiagnostics(frozen,rows,prior=null,asOf=null){
   return Number.isSafeInteger(n)&&n>0&&Number.isSafeInteger(v)&&v>=0&&v<=n?v/n:null;};
  const observed=row=>row?.windows?.[0]?.status==='observed'&&typeof row.windows[0].changePct==='number'&&Number.isFinite(row.windows[0].changePct);
  const start=coverage(first),end=coverage(last);
- const add=(reason,e)=>warnings.push({reason,at:e.data.at,rule:e.data.rule,freezeHash:e.hash});
- if(duplicateReviewRows)add('同一冻结证券存在重复复盘回执，结果按冲突处理',last);
- if(start!==null&&end!==null&&end<start)add('留存时段有效报价覆盖下降',last);
+ // 类型码稳定落痕：code 为跨日聚合键，reason 原文保留供人读；
+ // 新增警告须先登记新 code，不得复用旧 code 表达新语义。
+ const add=(code,reason,e)=>warnings.push({code,reason,day:e.data.day||null,at:e.data.at,rule:e.data.rule,freezeHash:e.hash});
+ if(duplicateReviewRows)add('duplicate-review-row','同一冻结证券存在重复复盘回执，结果按冲突处理',last);
+ if(start!==null&&end!==null&&end<start)add('quote-coverage-declined-intraday','留存时段有效报价覆盖下降',last);
  const incomplete=frozen.filter(e=>e.data.scan?.status!=='finished');
- if(incomplete.length)add('有未取得完整扫描证据的时段',incomplete.at(-1));
+ if(incomplete.length)add('scan-evidence-incomplete','有未取得完整扫描证据的时段',incomplete.at(-1));
  const picked=rows.filter(r=>r.role==='selected');
- if(!picked.length)add('留存时段没有入选记录，需核对采集连续性',last);
+ if(!picked.length)add('no-selected-records','留存时段没有入选记录，需核对采集连续性',last);
  const firstSectors=picked.map(r=>r.sector).filter(Boolean),sectorCount=new Set(firstSectors).size;
- if(firstSectors.length>=2&&sectorCount===1)add('有行业身份的入选样本集中于同一行业',last);
+ if(firstSectors.length>=2&&sectorCount===1)add('sector-concentration','有行业身份的入选样本集中于同一行业',last);
  const comparisons=[],byFreeze=new Map();
  for(const row of rows){
   if(!byFreeze.has(row.freezeHash))byFreeze.set(row.freezeHash,new Map());
@@ -66,13 +68,18 @@ function dailyDiagnostics(frozen,rows,prior=null,asOf=null){
  const zeroBasis=picked.length?'selected-recorded':screenedEmpty?'completed-source-scan':'source-scan-unverified';
  const recent={day:last.data.day,zeroBasis,zeroObservedSessions:picked.length?0:screenedEmpty?1+priorZeros:null,
   peakLagMs,coverage:end,selected:picked.length,down:currentDown,observed:priced.length,failureCounts,duplicateReviewRows};
- if(prior?.coverage!=null&&end!==null&&end<prior.coverage)add('有效报价覆盖低于上一交易日最后留存时段',last);
- if(prior?.peakLagMs!=null&&peakLagMs!==null&&peakLagMs>prior.peakLagMs)add('最大报价接收延迟高于上一交易日已冻结样本',last);
- if(recent.zeroObservedSessions>1)add('连续 '+recent.zeroObservedSessions+' 个相邻交易日的留存时段零入选',last);
- if(currentDown&&prior?.down>0)add('相邻交易日均有入选后收低样本，需复核原判断',last);
+ if(prior?.coverage!=null&&end!==null&&end<prior.coverage)add('quote-coverage-below-prior-day','有效报价覆盖低于上一交易日最后留存时段',last);
+ if(prior?.peakLagMs!=null&&peakLagMs!==null&&peakLagMs>prior.peakLagMs)add('quote-latency-above-prior-day','最大报价接收延迟高于上一交易日已冻结样本',last);
+ if(recent.zeroObservedSessions>1)add('consecutive-zero-selection-days','连续 '+recent.zeroObservedSessions+' 个相邻交易日的留存时段零入选',last);
+ if(currentDown&&prior?.down>0)add('consecutive-down-selection-days','相邻交易日均有入选后收低样本，需复核原判断',last);
  const controls=rows.filter(r=>r.role==='blocked'||r.role==='near'),observedControls=controls.filter(observed);
  const pairedDay=require('./pick-review-protocol').pairedDay(frozen,comparisons);
+ const scanStageCounts={};
+ for(const row of rows){const stage=typeof row.scanStage==='string'?row.scanStage:'unknown';
+  scanStageCounts[stage]=(scanStageCounts[stage]||0)+1;}
  return {warnings,recent,pairedDay,coverage:{first:start,last:end},sectorsKnown:firstSectors.length,distinctSectors:sectorCount,
+  scanStages:{counts:scanStageCounts,scope:'frozen-central-rows-only',rejectionCauseVerified:false,
+   note:'逐股扫描阶段来自原冻结档案（stagesHash精确匹配）；unknown含历史档案无此字段，不推定拒绝原因。'},
   controls:{total:controls.length,observed:observedControls.length,up:observedControls.filter(r=>r.windows[0].changePct>0).length,
    down:observedControls.filter(r=>r.windows[0].changePct<0).length},comparisons,failureCases,
   horizonDiagnostics:caseTime(asOf)?longHorizonDiagnostics(frozen,rows,disputedRows,asOf):null,
@@ -366,4 +373,84 @@ function buildReviewCaseIndex({day,rows,knowledge,asOf,reviewHash=null,offset=0,
  return {...base,status:partial?'partial':'available',matchedCases:matching.length,cases:matching.slice(offset,next),
   pagination:{offset,limit,total:matching.length,hasMore:next<matching.length,nextOffset:next<matching.length?next:null}};
 }
-module.exports={dailyDiagnostics,buildReviewCaseIndex,originalWindowObserved};
+// warnings 稳定类型码表：跨日聚合只认 code，不从中文 reason 反推；
+// 历史无 code 的警告归 unknown-warning-code 单独披露，不猜测归类。
+const WARNING_CODES=['duplicate-review-row','quote-coverage-declined-intraday','scan-evidence-incomplete',
+ 'no-selected-records','sector-concentration','quote-coverage-below-prior-day','quote-latency-above-prior-day',
+ 'consecutive-zero-selection-days','consecutive-down-selection-days'];
+const FAILURE_KINDS=['down','missing','conflict','suspended','invalid','unknown'];
+/**
+ * 重复错误跨日聚合（只读，供 readPickReviewResearch 原复盘入口消费）：
+ * 输入逐日 {day,warnings,failureCases}（原 dailyDiagnostics 产物）。
+ * - 出现身份：警告 [day,code,freezeHash]、失败案例
+ *   [day,freezeHash,code]；同身份重复输入只计一次（重复执行/重读
+ *   幂等），同身份内容冲突（reason/at/rule 或 kind 不一致）整组
+ *   fail-closed 剔除计数并披露，不取先到/后到冒充事实。
+ * - 未知/缺失 code 不猜：归 unknown-warning-code；未知 failure kind
+ *   同理剔除计数并披露 invalidFailureCases。
+ * - 计数可追溯：每 code 给出 days/freezeHashes（有界），repeated
+ *   仅表示跨 >=2 个交易日重复出现，不证明因果或策略缺陷。
+ */
+function aggregateReviewDiagnosticsHistory(dayEntries=[]){
+ const MAX_DAYS=366,MAX_REFS=50;
+ const entries=Array.isArray(dayEntries)?dayEntries:[];
+ const byIdentity=new Map(),conflicted=new Set();
+ let duplicateOccurrencesIgnored=0,invalidEntries=0,invalidFailureCases=0;
+ const offer=(identity,value)=>{
+  const key=JSON.stringify(identity),prior=byIdentity.get(key);
+  if(conflicted.has(key))return;
+  if(!prior){byIdentity.set(key,value);return;}
+  if(caseDigest(prior)===caseDigest(value)){duplicateOccurrencesIgnored++;return;}
+  byIdentity.delete(key);conflicted.add(key);
+ };
+ const seenDays=new Set();
+ for(const entry of entries.slice(0,MAX_DAYS)){
+  if(!caseDay(entry?.day)){invalidEntries++;continue;}
+  seenDays.add(entry.day);
+  for(const w of Array.isArray(entry.warnings)?entry.warnings:[]){
+   const code=WARNING_CODES.includes(w?.code)?w.code:'unknown-warning-code';
+   const freezeHash=caseHash(w?.freezeHash)?w.freezeHash:null;
+   offer(['warning',entry.day,code,freezeHash],{kind:'warning',day:entry.day,code,freezeHash,
+    reason:caseText(w?.reason,600)?w.reason:null,at:caseTime(w?.at)?w.at:null,
+    rule:caseText(w?.rule,120)?w.rule:null,declaredCode:caseText(w?.code,80)?w.code:null});
+  }
+  for(const f of Array.isArray(entry.failureCases)?entry.failureCases:[]){
+   if(!FAILURE_KINDS.includes(f?.kind)||!/^\d{6}$/.test(f?.code||'')||!caseHash(f?.freezeHash)){invalidFailureCases++;continue;}
+   offer(['failure',entry.day,f.freezeHash,f.code],{kind:'failure',day:entry.day,code:f.code,
+    freezeHash:f.freezeHash,failureKind:f.kind,target:caseDay(f.target)?f.target:null,
+    status:caseText(f.status,80)?f.status:null});
+  }
+ }
+ const summarize=(items,keyOf)=>{
+  const groups=new Map();
+  for(const item of items){
+   const key=keyOf(item);
+   if(!groups.has(key))groups.set(key,{code:key,occurrences:0,days:new Set(),freezeHashes:new Set()});
+   const g=groups.get(key);g.occurrences++;g.days.add(item.day);
+   if(item.freezeHash)g.freezeHashes.add(item.freezeHash);
+  }
+  return [...groups.values()].map(g=>{
+   const days=[...g.days].sort();
+   return {code:g.code,occurrenceCount:g.occurrences,dayCount:days.length,days:days.slice(0,MAX_REFS),
+    daysTruncated:Math.max(0,days.length-MAX_REFS),firstDay:days[0]||null,lastDay:days.at(-1)||null,
+    repeated:days.length>=2,freezeHashes:[...g.freezeHashes].sort().slice(0,MAX_REFS),
+    freezeHashesTruncated:Math.max(0,g.freezeHashes.size-MAX_REFS)};
+  }).sort((a,b)=>b.dayCount-a.dayCount||b.occurrenceCount-a.occurrenceCount||a.code.localeCompare(b.code));
+ };
+ const items=[...byIdentity.values()];
+ const warnings=items.filter(i=>i.kind==='warning'),failures=items.filter(i=>i.kind==='failure');
+ return {schemaVersion:1,kind:'dtl-review-diagnostics-history',readOnly:true,formalReviewUnchanged:true,
+  inputDays:seenDays.size,daysOverBudget:Math.max(0,entries.length-MAX_DAYS),invalidEntries,
+  daysWithWarnings:new Set(warnings.map(w=>w.day)).size,
+  warningOccurrences:warnings.length,unknownCodeOccurrences:warnings.filter(w=>w.code==='unknown-warning-code').length,
+  byWarningCode:summarize(warnings,w=>w.code),
+  repeatedWarningCodes:summarize(warnings,w=>w.code).filter(g=>g.repeated&&g.code!=='unknown-warning-code').map(g=>g.code),
+  failureOccurrences:failures.length,invalidFailureCases,
+  byFailureKind:summarize(failures,f=>f.failureKind),
+  repeatedFailureKinds:summarize(failures,f=>f.failureKind).filter(g=>g.repeated).map(g=>g.code),
+  duplicateOccurrencesIgnored,conflictingIdentities:conflicted.size,
+  limitations:['跨日重复只表示同类型码在多个交易日出现，不证明因果、策略缺陷或独立样本。',
+   '身份冲突整组剔除计数；未知类型码不从文本猜测归类。'],
+  canTrade:false,changesWeights:false,autoPromotion:false};
+}
+module.exports={dailyDiagnostics,buildReviewCaseIndex,originalWindowObserved,aggregateReviewDiagnosticsHistory,WARNING_CODES,FAILURE_KINDS};

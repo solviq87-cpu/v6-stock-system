@@ -16,6 +16,16 @@ function parse(argv){
   throw Error('BaoStock输入和历史输出不能为同一文件');
  return {file,out};
 }
+// Alignment receipt for the operator/research loop: proves rows lined up
+// with the declared calendar (never full-market certification) and gives a
+// deterministic fingerprint so repeat runs are recognised, not re-counted.
+function alignmentSummary(result){
+ const a=result.calendarAlignment;
+ return {status:a.status,calendarLength:a.calendarLength,
+  stockCount:a.stockCount,alignedStockCount:a.alignedStockCount,
+  totalRows:a.totalRows,fingerprint:a.fingerprint,
+  certifiesFullMarket:a.certifiesFullMarket};
+}
 function runOnce({file,out,now=Date.now()}={}){
  const paths=parse([file,out]);
  const bundle=readJson(paths.file);
@@ -24,6 +34,7 @@ function runOnce({file,out,now=Date.now()}={}){
   if(JSON.stringify(readJson(paths.out))!==JSON.stringify(result.history))
    throw Error('已存在不同的BaoStock研究历史文件，禁止覆盖');
   return {ok:true,status:'unchanged',day:result.history.asOf,
+   calendarAlignment:alignmentSummary(result),
    canTrade:false,providerLicenseIndependentlyVerified:false};
  }
  writeNew(paths.out,result.history);
@@ -32,6 +43,7 @@ function runOnce({file,out,now=Date.now()}={}){
   barCount:result.history.stocks[0].bars.length,
   adjustedFactorEvents:result.history.stocks.reduce(
    (n,x)=>n+x.corporateActions.length,0),
+  calendarAlignment:alignmentSummary(result),
   originalCollectionTimeRecorded:true,
   providerLicenseIndependentlyVerified:false,
   canTrade:false,productionWeightsChanged:false};

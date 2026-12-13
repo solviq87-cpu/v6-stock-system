@@ -8,7 +8,7 @@ function fixture(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-l32-lin
 const first=r=>r.strategyEvaluation.groups.find(g=>g.strategy==='volume'&&g.horizon===1);
 test('L32 original multi-day outcomes reach strategy evaluation with losses and missing frozen samples retained',t=>{
  const f=fixture(t),r=readPickReviewResearch(f.cfg),e=r.strategyEvaluation,g=first(r);
- assert.equal(e.mode,'original-frozen-strategy-evidence-v1');assert.equal(e.summary.expectedDays,20);assert.equal(e.summary.noFreezeDays,17);
+ assert.equal(e.mode,'original-frozen-strategy-evidence-v1');assert.equal(e.summary.expectedDays,25);assert.equal(e.summary.noFreezeDays,22);assert.equal(e.readWindow.readWindowSessions,40);assert.equal(e.readWindow.calendarShortfallSessions,15);
  assert.equal(e.summary.selected,3);assert.equal(g.expectedSamples,3);assert.equal(g.observed,2);assert.equal(g.up,1);assert.equal(g.down,1);assert.equal(g.unknown,1);
  assert.equal(g.completeDays,2);assert.equal(g.incompleteDays,1);assert.ok(Math.abs(g.meanCompleteDayGrossPct)<1e-8);assert.equal(g.coverage,2/3);
  assert.equal(e.changesWeights,false);assert.equal(e.canTrade,false);assert.equal(g.netStrategyReturnPct,null);assert.equal(g.independentEffect,null);

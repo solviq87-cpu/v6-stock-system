@@ -154,12 +154,13 @@ function nativePointInTime({history,snapshots={},pythonEvidence={},announcements
   }
  }
  const output=runNativeDaily(trimmed,{snapshots:visibleSnapshots,pythonEvidence:visiblePython,generatedAt:new Date(at).toISOString()});
+ const {projectStrategyRegistryEvidence}=require('./strategy-registry-coverage');
  const ranks=[];
  for(const date of [...new Set(output.details.map(d=>d.date))])for(const system of ['fourteen','bazi','gpt','python']){
   const ranked=output.details.filter(d=>d.date===date&&d.results[system].verdict!=='unknown').map(d=>({symbol:d.symbol,verdict:d.results[system].verdict,score:d.results[system].score??d.results[system].hits??null})).sort((a,b)=>Number(b.verdict==='pass')-Number(a.verdict==='pass')||(b.score??0)-(a.score??0)||a.symbol.localeCompare(b.symbol));
   ranks.push({date,system,ranked});
  }
- return {coverage:output.coverage,details:output.details,ranks,
+ return {coverage:output.coverage,details:output.details,subStrategyDetails:output.subStrategyDetails,...projectStrategyRegistryEvidence(output),ranks,
   indicators:trimmed.stocks.map(s=>({symbol:String(s.symbol||s.code),indicators:barsToIndicators(s.bars)}))};
 }
 function nativeCausalDiagnostics({history,snapshots={},pythonEvidence={},announcements=[],labels=[],cutoff}={}){
