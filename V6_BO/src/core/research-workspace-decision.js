@@ -259,12 +259,30 @@ function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvide
  });
  const index=linked&&r.linkage?.sameMarketTradeDate===true&&r.linkage.tradeDate===last.date&&r.linkage.marketTradeDate===last.date?r.linkage.indices:null;
  const regime=finite(index?.shanghaiChangePct)?index.shanghaiChangePct>0?'index-up':index.shanghaiChangePct<0?'index-down':'index-flat':'unknown';
+ // Freeze the regime's provenance with the decision. The label is only the
+ // same-day Shanghai index direction; without this frozen identity a later
+ // statistics group cannot tell which observation, source or clock produced
+ // it, and a single covered direction could be read as a market environment.
+ // Missing or date-conflicting linkage stays unknown and leaks no stale value.
+ const indicesMeta=linked?bundle.marketContext?.indices:null;
+ const indicesRetrievedAt=typeof indicesMeta?.retrievedAt==='string'?Date.parse(indicesMeta.retrievedAt):indicesMeta?.retrievedAt;
+ const regimeEvidenceBody={schemaVersion:1,status:regime==='unknown'?'unknown':'observed-unverified',regime,
+  basis:'same-day-shanghai-index-change-direction',indexCode:'000001',
+  shanghaiChangePct:regime==='unknown'?null:index.shanghaiChangePct,
+  tradeDate:last.date,marketTradeDate:regime==='unknown'?null:last.date,
+  source:regime!=='unknown'&&typeof indicesMeta?.source==='string'&&indicesMeta.source.trim()&&indicesMeta.source.length<=120?indicesMeta.source:null,
+  knownAt:regime!=='unknown'&&known(indicesRetrievedAt,at)?indicesRetrievedAt:null,
+  frozenAt:at,bundleHash,observationHash:r.observation?.observationHash||null,
+  reason:regime==='unknown'?(linked?'same-day-shanghai-change-unavailable-or-date-conflict':'evidence-bundle-not-linked'):null,
+  environmentCertified:false,longTermAdvantageClaim:false,
+  meaning:'同日上证涨跌方向分组，不是市场环境认证、行情因果或生产市场择时'};
+ const regimeEvidence={...regimeEvidenceBody,evidenceHash:digest(regimeEvidenceBody)};
  const decisionAssessment=assessResearchAlignment(conditionGroups,{linked:linked&&known(bundle.recordedAt,at)&&sourceRefs.length>0,marketRegime:regime});
  return {schemaVersion:1,...FLAGS,asOf:at,symbol:stock.symbol,name:stock.name||'',provider:stock.provider,tradeDate:last.date,
   priceBasis:stock.priceBasis,observationHash:r.observation?.observationHash||null,bundleHash,sourceRefs,
   inputCoverage:{providedBars:stock.bars.length,admittedClosedBars:bars.length,excludedBars:stock.bars.length-bars.length},
   ...(includePatternReadout===true?{patternReadout:{schemaVersion:1,scope:'original-workspace-native-pattern-readout',symbol:stock.symbol,provider:stock.provider,tradeDate:last.date,asOf:at,priceBasis:stock.priceBasis,patternEvidence:systems.fourteen.patternEvidence??null,technicalPatternEvidence:systems.fourteen.technicalPatternEvidence??null,verifiedLive:false,canTrade:false,rankingModified:false}}:{}),
-  conditions:rules,evidence:nodes,systems:conditionGroups,decisionAssessment,regime,regimeMeaning:'同日上证涨跌方向分组，不是行情因果或生产市场择时',
+  conditions:rules,evidence:nodes,systems:conditionGroups,decisionAssessment,regime,regimeEvidence,regimeMeaning:'同日上证涨跌方向分组，不是行情因果或生产市场择时',
   nativeInputs:{fourteen:fourteenEvidence||null,gpt:gptEvidence?{symbol:stock.symbol,date:last.date,knownAt:gptEvidence.knownAt,source:gptEvidence.source,scores,market:gptMarket}:null,python:pythonEvidence||null},
   context:{linkage:linked?r.linkage||null:null,sectorContext:linked?bundle.sectorContext:null,financials:linked?bundle.marketContext?.financials:null,
    indices:linked?bundle.marketContext?.indices:null,marketLinkageEvidence:marketLinkage},

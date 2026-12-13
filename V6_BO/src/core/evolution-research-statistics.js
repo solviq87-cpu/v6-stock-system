@@ -10,6 +10,7 @@ const { universeObservation } = require('./historical-universe');
 const { assertUnadjustedExecutionPriceBasis } = require('./historical-execution-price-basis');
 const { isTestSample, isLearningTestSample, sampleMatches } = require('./sample-quality.js');
 const { isDeepStrictEqual } = require('node:util');
+const { digest: evidenceDigest } = require('./research-workspace-store');
 const finite = x => typeof x === 'number' && Number.isFinite(x);
 // Missing indexed observations must not disappear from sums, sample counts or
 // CSCV block boundaries. Prototype values do not constitute supplied evidence.
@@ -55,6 +56,105 @@ function distribution(values) {
     averageWin: mean(wins), averageLoss: mean(losses), payoff: wins.length && losses.length ? mean(wins) / -mean(losses) : null,
     lossCount: losses.length, flatCount: xs.filter(x => x === 0).length, minimum: xs[0] ?? null, maximum: xs.at(-1) ?? null,
     tailMean5Pct: mean(xs.slice(0, tailCount)), tailCount, units: 'percentage-points-per-observation' };
+}
+
+// The regime label is only the same-day Shanghai index direction frozen by
+// research-workspace-decision. It is not a certified market environment, so
+// every conclusion below carries which directions were actually covered; a
+// single covered direction must never be read as a long-term advantage.
+// Legacy events without frozen evidence keep their historical label with
+// evidence status unknown; present-but-conflicting evidence fails closed.
+const REGIME_BASIS = 'same-day-shanghai-index-change-direction';
+const REGIME_UNIVERSE = ['index-up', 'index-down', 'index-flat'];
+function validatedRegimeEvidence(evidence, { regime, tradeDate, asOf } = {}) {
+  const unknown = { status: 'unknown', regime: regime || 'unknown', basis: REGIME_BASIS, indexCode: '000001',
+    evidenceHash: null, source: null, knownAt: null, tradeDate: tradeDate || null,
+    reason: 'legacy-event-without-frozen-regime-evidence', environmentCertified: false, longTermAdvantageClaim: false };
+  if (evidence == null) return unknown;
+  try {
+    if (!evidence || typeof evidence !== 'object' || Array.isArray(evidence)) throw Error('regime evidence');
+    // Idempotent legacy-unknown: workspaceStatisticalRows historically rewrote
+    // a missing (null) evidence into exactly this unknown projection, and a
+    // second validation in commonCohorts then misread it as tampered frozen
+    // evidence and excluded every historical cohort. Accept ONLY that exact
+    // shape (no hash/source/clock claimed, regime/date still matching); any
+    // deviation is present-but-conflicting evidence and fails closed below.
+    // This grants nothing beyond the legacy null itself: status stays
+    // unknown and no environment is certified.
+    if (isDeepStrictEqual(evidence, unknown)) return { ...unknown };
+    const { evidenceHash, ...body } = evidence;
+    const direction = finite(evidence.shanghaiChangePct)
+      ? evidence.shanghaiChangePct > 0 ? 'index-up' : evidence.shanghaiChangePct < 0 ? 'index-down' : 'index-flat' : null;
+    // Frozen evidence must name when it was frozen; an observed direction
+    // must also name its source and when it became known, and that clock
+    // cannot be in the future relative to the freeze or the review asOf.
+    // A frozen unknown keeps source/knownAt null (historical unknown stays
+    // unknown, never excluded for lacking a source it never claimed), but
+    // any clock it does claim must still be sane and not future-dated.
+    const clockOk = stamp(evidence.frozenAt) &&
+      (asOf === undefined || (stamp(asOf) && evidence.frozenAt <= asOf)) &&
+      (evidence.knownAt === null || (stamp(evidence.knownAt) && evidence.knownAt <= evidence.frozenAt &&
+        (asOf === undefined || evidence.knownAt <= asOf)));
+    const sourceOk = regime === 'unknown'
+      ? evidence.source === null || validIdentityLabel(evidence.source, 120)
+      : validIdentityLabel(evidence.source, 120) && stamp(evidence.knownAt);
+    const ok = evidence.schemaVersion === 1 && evidence.basis === REGIME_BASIS && evidence.indexCode === '000001' &&
+      fingerprint(evidenceHash) && evidenceDigest(body) === evidenceHash &&
+      evidence.regime === regime && evidence.tradeDate === tradeDate &&
+      evidence.environmentCertified === false && evidence.longTermAdvantageClaim === false &&
+      clockOk && sourceOk &&
+      (regime === 'unknown'
+        ? evidence.status === 'unknown' && evidence.shanghaiChangePct === null
+        : evidence.status === 'observed-unverified' && direction === regime && evidence.marketTradeDate === tradeDate);
+    if (!ok) throw Error('regime evidence');
+    return { ...evidence };
+  } catch {
+    return { ...unknown, status: 'identity-conflict', regime: 'unknown',
+      reason: 'frozen-regime-evidence-identity-hash-or-date-conflict' };
+  }
+}
+function regimeEvidenceSummary(rows) {
+  const hashes = [...new Set(rows.map(r => r.regimeEvidenceHash).filter(Boolean))].sort();
+  const knownAts = rows.map(r => r.regimeEvidenceKnownAt).filter(stamp);
+  const frozenSamples = rows.filter(r => r.regimeEvidenceHash).length;
+  return { status: !frozenSamples ? 'unknown' : frozenSamples === rows.length ? 'frozen' : 'partial',
+    basis: REGIME_BASIS, indexCode: '000001', evidenceHashCount: hashes.length,
+    evidenceSetHash: hashes.length ? hash(hashes) : null,
+    sources: [...new Set(rows.map(r => r.regimeEvidenceSource).filter(x => typeof x === 'string' && x))].sort(),
+    knownAtRange: knownAts.length ? [Math.min(...knownAts), Math.max(...knownAts)] : null,
+    frozenSamples, unknownSamples: rows.length - frozenSamples,
+    environmentCertified: false, longTermAdvantageClaim: false };
+}
+// Coverage is computed only across comparable groups (same provider, horizon,
+// cost, scope and versions, differing regime), so a ranking conclusion always
+// states the environments it actually rests on.
+function environmentCoverage(groups, group) {
+  const comparable = groups.filter(g => g.provider === group.provider && g.horizon === group.horizon &&
+    g.costFingerprint === group.costFingerprint && g.scopeFingerprint === group.scopeFingerprint &&
+    JSON.stringify(g.versions) === JSON.stringify(group.versions));
+  const byRegime = new Map();
+  for (const g of comparable) {
+    const cur = byRegime.get(g.regime) || { regime: g.regime, commonSamples: 0, dates: new Set(), groups: 0 };
+    cur.commonSamples += g.rows.length; cur.groups++;
+    for (const r of g.rows) cur.dates.add(r.signalDate);
+    byRegime.set(g.regime, cur);
+  }
+  const coveredRegimes = [...byRegime.values()].sort((a, b) => a.regime.localeCompare(b.regime))
+    .map(({ dates, ...rest }) => ({ ...rest, commonDates: dates.size }));
+  const known = coveredRegimes.filter(x => x.regime !== 'unknown');
+  const basisKnown = known.length > 0 && known.every(x => REGIME_UNIVERSE.includes(x.regime));
+  const singleEnvironment = known.length === 1;
+  return { schemaVersion: 1, basis: basisKnown ? REGIME_BASIS : 'unknown',
+    regimeUniverse: basisKnown ? [...REGIME_UNIVERSE] : null,
+    coveredRegimes, coveredKnownRegimeCount: known.length,
+    uncoveredRegimes: basisKnown ? REGIME_UNIVERSE.filter(r => !byRegime.has(r)) : null,
+    unknownRegimeSamples: byRegime.get('unknown')?.commonSamples || 0,
+    singleEnvironment,
+    rankingScope: !known.length ? 'unknown-environment' : singleEnvironment ? 'single-environment-only' : 'multi-environment-descriptive',
+    applicabilityBeyondCovered: 'unknown', environmentCertified: false, longTermAdvantageClaim: false,
+    qualification: !known.length ? '环境未知：不得形成排名或长期优势结论'
+      : singleEnvironment ? `排名仅适用于已覆盖的单一环境（${known[0].regime}，同日上证涨跌方向分组）；单一行情不得冒充长期优势，未覆盖环境适用性未知`
+      : '排名仅为已覆盖环境内的描述性比较；未覆盖环境适用性未知，不得冒充长期优势' };
 }
 
 /** Public row contract: original verdict, explicit source/version/time/cost and a gated outcome.
@@ -106,8 +206,10 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
     if (ordered.some(x => !['pass', 'fail'].includes(x.verdict))) { skip('unknown-verdict'); continue; }
     if (ordered.some(x => x.status !== 'paper-estimate' || !finite(x.netReturnPct) || !finite(x.priceReturnPct))) { skip('unverified-execution-or-outcome'); continue; }
     if (ordered.some(x => !validPaperOutcome(x))) { skip('impossible-paper-outcome'); continue; }
-    const signature = x => JSON.stringify([x.signalAt, x.entryDate, x.exitDate, x.regime, x.costFingerprint, x.scopeFingerprint, x.priceBasis]);
-    if (ordered.some(x => signature(x) !== signature(r) || Math.abs(x.netReturnPct - r.netReturnPct) > 1e-8 || Math.abs(x.priceReturnPct - r.priceReturnPct) > 1e-8)) { skip('different-window-cost-or-environment'); continue; }
+    const regimeEvidences = ordered.map(x => validatedRegimeEvidence(x.regimeEvidence, { regime: x.regime, tradeDate: x.signalDate, asOf }));
+    if (regimeEvidences.some(x => x.status === 'identity-conflict')) { skip('regime-evidence-identity-conflict'); continue; }
+    const signature = (x, i) => JSON.stringify([x.signalAt, x.entryDate, x.exitDate, x.regime, x.costFingerprint, x.scopeFingerprint, x.priceBasis, regimeEvidences[i].evidenceHash]);
+    if (ordered.some((x, i) => signature(x, i) !== signature(r, 0) || Math.abs(x.netReturnPct - r.netReturnPct) > 1e-8 || Math.abs(x.priceReturnPct - r.priceReturnPct) > 1e-8)) { skip('different-window-cost-or-environment'); continue; }
     const versions = Object.fromEntries(ordered.map(x => [x.system, x.version]));
     const key = hash([r.provider, r.regime, r.horizon, r.costFingerprint, r.scopeFingerprint, versions]);
     if (!groups.has(key)) groups.set(key, { id: key, provider: r.provider, regime: r.regime, horizon, versions,
@@ -115,9 +217,14 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
     groups.get(key).rows.push({ symbol: r.symbol, signalDate: r.signalDate, entryDate: r.entryDate, exitDate: r.exitDate,
       outcomeKnownAt: Math.max(...ordered.map(x => x.outcomeKnownAt)), netReturnPct: r.netReturnPct, priceReturnPct: r.priceReturnPct,
       benchmarkReturnPct: ordered.every(x => validPaperReturn(x.benchmarkReturnPct) && Math.abs(x.benchmarkReturnPct - r.benchmarkReturnPct) < 1e-8) ? r.benchmarkReturnPct : null,
-      verdicts: Object.fromEntries(ordered.map(x => [x.system, x.verdict])), evidence: ordered.map(x => x.runId || x.evidenceId || null) });
+      verdicts: Object.fromEntries(ordered.map(x => [x.system, x.verdict])), evidence: ordered.map(x => x.runId || x.evidenceId || null),
+      regimeEvidenceHash: regimeEvidences[0].evidenceHash, regimeEvidenceSource: regimeEvidences[0].source ?? null,
+      regimeEvidenceKnownAt: regimeEvidences[0].knownAt ?? null });
   }
-  for (const group of groups.values()) group.rows.sort((a, b) => a.signalDate.localeCompare(b.signalDate) || a.symbol.localeCompare(b.symbol));
+  for (const group of groups.values()) {
+    group.rows.sort((a, b) => a.signalDate.localeCompare(b.signalDate) || a.symbol.localeCompare(b.symbol));
+    group.regimeEvidence = regimeEvidenceSummary(group.rows);
+  }
   return { groups: [...groups.values()], exclusions, candidateCount: candidates.size, inputRows: rows.length, asOf, horizon };
 }
 
@@ -144,8 +251,16 @@ function workspaceStatisticalRows(events, { asOf = Date.now(), ...feeOptions } =
   const scopeFingerprint = hash(['workspace-first-receipt', ...[...new Set(valid.map(e => e.data.symbol))].sort()]);
   const result = card.observations.map(o => {
     const event = originals.get(o.runId), d = event?.data, system = d?.systems.find(s => s.id === o.system);
+    const validated = validatedRegimeEvidence(d?.regimeEvidence, { regime: d?.regime || 'unknown', tradeDate: d?.tradeDate, asOf });
+    // Preserve the ORIGINAL evidence (null for legacy events) on the row:
+    // rewriting null into the unknown projection made commonCohorts'
+    // re-validation misread historical rows as identity-conflict and
+    // exclude the whole legacy cohort. Present-but-tampered evidence is
+    // likewise preserved verbatim so re-validation still fails closed.
     return { ...o, verdict: system?.verdict ?? 'unknown', version: system?.version, provider: d?.provider, priceBasis: d?.priceBasis,
-      regime: d?.regime || 'unknown', signalAt: d?.asOf, recordedAt: event?.recordedAt,
+      regime: validated.status === 'identity-conflict' ? 'unknown' : d?.regime || 'unknown',
+      regimeEvidence: d?.regimeEvidence ?? null, regimeEvidenceStatus: validated.status,
+      signalAt: d?.asOf, recordedAt: event?.recordedAt,
       outcomeKnownAt: Math.max(o.entryOutcomeRecordedAt || 0, o.exitOutcomeRecordedAt || 0), costFingerprint: hash(fee), scopeFingerprint };
   });
   Object.defineProperty(result, 'sourceExclusions', { value: exclusions, enumerable: false });
@@ -241,6 +356,9 @@ function strategyCompetition(rows, options = {}) {
   const common = commonCohorts(rows, options);
   const groups = common.groups.map(group => {
     const dates = new Set(group.rows.map(r => r.signalDate)), symbols = new Set(group.rows.map(r => r.symbol));
+    const coverage = environmentCoverage(common.groups, group);
+    // Ranking gate numbers are unchanged; coverage only qualifies the conclusion.
+    const enough = group.rows.length >= 30 && dates.size >= 10 && group.regime !== 'unknown';
     const systems = SYSTEMS.map(system => {
       const selected = group.rows.filter(r => r.verdicts[system] === 'pass'), rejected = group.rows.filter(r => r.verdicts[system] === 'fail');
       const series = seriesFor(group, r => r.verdicts[system] === 'pass');
@@ -253,25 +371,64 @@ function strategyCompetition(rows, options = {}) {
         rejectedNegative: rejectedOutcome.lossCount, rejectedFlat: rejectedOutcome.flatCount,
         denominator: group.rows.length, attribution: 'descriptive-counterfactual-not-causal',
         rejectedExposure: 'cash', canTrade: false };
+      const path = pathStatistics(series), exposurePct = 100 * selected.length / group.rows.length;
+      // Original 27.b presentation contract: applicability, invalidation, risk
+      // exposure and statistical uncertainty. Anything without evidence stays
+      // unknown; covered-environment description never certifies the rest.
+      const applicability = { status: group.regime === 'unknown' ? 'unknown'
+          : coverage.singleEnvironment ? 'single-environment-observed' : 'covered-environments-observed',
+        applicableRegimes: group.regime === 'unknown' ? [] : [group.regime],
+        uncoveredRegimes: coverage.uncoveredRegimes, beyondCovered: 'unknown',
+        qualification: coverage.qualification, certified: false };
+      const invalidation = { status: 'unknown', certified: false,
+        conditions: ['regime证据身份/hash/日期冲突或被撤回时该组结论失效',
+          '策略版本、成本或样本口径变化时须重新分组评价',
+          '进入未覆盖环境时原排名不适用，适用性未知'],
+        reason: '无经QS/C裁定的策略失效条件证据；以上为证据失效触发器，不是策略失效认证' };
+      const riskExposure = { status: group.rows.length ? 'descriptive-only' : 'unknown', exposurePct,
+        passed: selected.length, rejected: rejected.length,
+        selectedTailMean5Pct: selectedOutcome.tailMean5Pct, selectedMinimum: selectedOutcome.minimum,
+        pathMaxDrawdownPct: path.maxDrawdownPct ?? null,
+        commonSamples: group.rows.length, commonDates: dates.size, certified: false,
+        note: '纸面暴露描述，不是真实账户风险暴露' };
+      const statisticalUncertainty = { status: enough ? 'descriptive-only' : 'insufficient-common-samples',
+        commonSamples: group.rows.length, commonDates: dates.size,
+        nonOverlappingPeriods: nonOverlapping(series).length, independentObservations: false,
+        rankingScope: coverage.rankingScope, singleEnvironment: coverage.singleEnvironment,
+        longTermAdvantageClaim: false };
       return { system, commonSamples: group.rows.length, passed: selected.length, rejected: rejected.length,
-        exposurePct: 100 * selected.length / group.rows.length, commonDateCount: series.length,
+        exposurePct, commonDateCount: series.length,
         meanNetReturnPct: mean(series.map(x => x.value)), selectedOutcome, rejectedOutcome, outcomeReview,
-        series, nonOverlappingPeriods: nonOverlapping(series).length, pathStatistics: pathStatistics(series),
+        series, nonOverlappingPeriods: nonOverlapping(series).length, pathStatistics: path,
         opportunityReview:opportunityReviewFor(group,system),
+        applicability, invalidation, riskExposure, statisticalUncertainty,
         meanCostDragPct: mean(series.map(x => x.costDragPct)) };
     });
-    const enough = group.rows.length >= 30 && dates.size >= 10 && group.regime !== 'unknown';
     const ordered = systems.slice().sort((a, b) => b.meanNetReturnPct - a.meanNetReturnPct || a.system.localeCompare(b.system));
     for (const system of systems) system.rank = enough ? 1 + ordered.filter(x => x.meanNetReturnPct > system.meanNetReturnPct).length : null;
     return { ...group, rows: undefined, commonSamples: group.rows.length, commonDates: dates.size, distinctSymbols: symbols.size,
       status: group.regime === 'unknown' ? 'unknown-environment' : enough ? 'descriptive-only' : 'insufficient-common-samples', systems,
+      environmentCoverage: coverage,
+      rankingConclusion: { status: enough ? 'ranked-descriptive-only' : 'not-ranked', scope: coverage.rankingScope,
+        qualification: coverage.qualification, singleEnvironment: coverage.singleEnvironment,
+        coveredRegimes: coverage.coveredRegimes, uncoveredRegimes: coverage.uncoveredRegimes,
+        longTermAdvantageClaim: false,
+        gate: { commonSamples: group.rows.length, requiredCommonSamples: 30, commonDates: dates.size,
+          requiredCommonDates: 10, regimeKnown: group.regime !== 'unknown' } },
       rankingCriterion: 'common-window-mean-net-return',
       estimator: 'equal-candidate exposure then equal-window mean; rejected signal holds cash; shared mature denominator' };
   });
   return report({ status: groups.length ? 'research-only' : 'not-evaluated', groups, exclusions: common.exclusions,
     commonSamples: common.groups.reduce((n, g) => n + g.rows.length, 0), source: 'first-server-receipt-workspace-evidence', asOf: common.asOf,
+    environmentCoverageSummary: { status: groups.length ? 'descriptive-only' : 'unknown',
+      singleEnvironmentGroups: groups.filter(g => g.environmentCoverage.singleEnvironment).length,
+      multiEnvironmentGroups: groups.filter(g => g.environmentCoverage.rankingScope === 'multi-environment-descriptive').length,
+      unknownEnvironmentGroups: groups.filter(g => g.environmentCoverage.rankingScope === 'unknown-environment').length,
+      longTermAdvantageClaim: false,
+      qualification: '每组排名结论须带其environmentCoverage限定；单一环境组不得冒充长期优势' },
     reason: groups.length ? null : '四策略缺少同版本、时点、成本、环境及已成熟可核验的共同样本',
-    limitations: ['所有数值是共同候选的纸面暴露估计，不是账户净值', '未知不按失败或零收益填入；不同版本与环境分别比较', '重叠持有区间不构成独立收益观测，排名不触发生产调权'] });
+    limitations: ['所有数值是共同候选的纸面暴露估计，不是账户净值', '未知不按失败或零收益填入；不同版本与环境分别比较', '重叠持有区间不构成独立收益观测，排名不触发生产调权',
+      'regime只是同日上证涨跌方向分组，不是市场环境认证；单一环境排名不得冒充长期优势'] });
 }
 
 function correlation(a, b) {
@@ -329,7 +486,9 @@ function fusionStudy(rows, options = {}) {
       strategyWeights: Object.fromEntries(SYSTEMS.map(s => [s, 1 / SYSTEMS.length])),
       estimator: 'equal capital per original strategy; same candidate denominator and cash for each rejected signal',
       costTreatment: 'linear allocation of original paper exposure net costs; does not model new orders or minimum-fee netting' };
-    return { id: g.id, regime: g.regime, versions: g.versions, commonSamples: g.rows.length, pairs, variants, singleStrategies, equalWeight,
+    return { id: g.id, regime: g.regime, versions: g.versions, commonSamples: g.rows.length,
+      regimeEvidence: g.regimeEvidence, environmentCoverage: environmentCoverage(common.groups, g),
+      pairs, variants, singleStrategies, equalWeight,
       predefinedFusionConfigurations: variants.length + 1,
       voteHistogram: [0, 1, 2, 3, 4].map(count => ({ votes: count, n: g.rows.filter(r => votes(r) === count).length })) };
   });
@@ -744,7 +903,9 @@ function buildEvolutionStatistics({ archive = {}, events = [], history = null, a
   if (!stamp(asOf)) throw Error('统计截至时点无效');
   const settings = { asOf, horizon: options.horizon ?? 5, ...costs(options) };
   const rows = options.rows || workspaceStatisticalRows(events, settings), common = commonCohorts(rows, settings);
-  const paper = common.groups.map(g => ({ id: g.id, regime: g.regime, versions: g.versions, ...distribution(g.rows.map(r => r.netReturnPct)) }));
+  const paper = common.groups.map(g => ({ id: g.id, regime: g.regime, versions: g.versions,
+    regimeEvidence: g.regimeEvidence, environmentCoverage: environmentCoverage(common.groups, g),
+    ...distribution(g.rows.map(r => r.netReturnPct)) }));
   const signalDays = researchSignalDays(events, { asOf });
   return report({ status: 'research-only', asOf,
     indicatorDictionary: require('../strategy/historical-indicator-dictionary').historicalIndicatorDictionary(),
@@ -856,4 +1017,5 @@ async function runEvolutionDiagnostics({ history, ohlcSeries = [], archive = {},
     indicators, volatilityResearch, stage2MovingAverages, stage2AdaptiveAverages, stage2CausalCycles, stage4Indicators, stage4CrossAsset, stage4Validation, benchmarks, robustness, inspectedConfigurations: robustness.inspectedConfigurations || 0 });
 }
 module.exports = { buildEvolutionStatistics, runEvolutionDiagnostics, workspaceStatisticalRows, commonCohorts, strategyCompetition,
+  validatedRegimeEvidence, environmentCoverage,
   fusionStudy, deflatedSharpe, probabilityOfBacktestOverfitting, blockBootstrap, tradeExpectation, benchmarkComparison, sensitivityStudy, overfittingStudy, readEvolutionTrialInputs, diagnosticInputsFromEvents, researchSignalDays };
