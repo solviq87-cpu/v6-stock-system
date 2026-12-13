@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "classification": "actual-once-synthetic-dated-rule-admission-controls-not-qualified-backtest",
+  "actualExecutionHead": "bbac2db4905788a853b70989d4b0cd1e31bd4bfc",
+  "sourceBaseHead": "a5f3dbe2d95dc6267fb2af265c7d7649745e7e8d",
+  "planSha256": "470d2dc896e0e9d136081740447f319b92d72f9d33cf6a86eb28b7db456e0577",
+  "originalReceipt": {
+    "name": "receipt.json",
+    "bytes": 3297,
+    "sha256": "b08861546a3b395ea30137bf826f7a33f256aa0d3e7eb9635b3e06e51cda5473"
+  },
+  "businessExit": 0,
+  "effectiveExit": 0,
+  "timeout": false,
+  "wholeSeconds": 0.8514568130194675,
+  "attempts": 1,
+  "automaticRetries": 0,
+  "tap": {
+    "tests": 12,
+    "pass": 12,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "controls": [
+    {
+      "number": 1,
+      "description": "纯制度诊断、未认证状态及输入时钟保持",
+      "passed": true
+    },
+    {
+      "number": 2,
+      "description": "仓库制度日期转换的一致性诊断",
+      "passed": true
+    },
+    {
+      "number": 3,
+      "description": "缺逐日PIT/状态不借当前字段兜底",
+      "passed": true
+    },
+    {
+      "number": 4,
+      "description": "错误比例、板型及未支持历史制度拒绝",
+      "passed": true
+    },
+    {
+      "number": 5,
+      "description": "状态/限价/公司行为时钟与价格收件时间分开",
+      "passed": true
+    },
+    {
+      "number": 6,
+      "description": "历史价条晚到下一开盘拒绝且不倒填",
+      "passed": true
+    },
+    {
+      "number": 7,
+      "description": "未来价格收件及未来asOf分别拒绝",
+      "passed": true
+    },
+    {
+      "number": 8,
+      "description": "原前收或原公司行为参考价一致性",
+      "passed": true
+    },
+    {
+      "number": 9,
+      "description": "整数最小价位的冲突边界拒绝",
+      "passed": true
+    },
+    {
+      "number": 10,
+      "description": "IPO无幅及无幅状态未知拒绝",
+      "passed": true
+    },
+    {
+      "number": 11,
+      "description": "完整消费者保留并拒绝负面和人工目的声明",
+      "passed": true
+    },
+    {
+      "number": 12,
+      "description": "私有唯一报告、父目录不创建及路径/权限保护",
+      "passed": true
+    }
+  ],
+  "sourceGuards": {
+    "frozenBindings": 777,
+    "beforeAllMatch": true,
+    "afterAllMatch": true,
+    "cleanHeadBefore": true,
+    "cleanHeadAfter": true,
+    "sameBeforeAfterBytes": true,
+    "actualLoadedSourceCount": 66,
+    "allActualLoadedSourcesFrozen": true,
+    "allTenRequiredModulesLoaded": true,
+    "loadDoesNotProveBacktestExecution": true,
+    "nodeVersion": "v22.23.5",
+    "nodeSha256": "2f822d544601dfff107f57d945b649d15c5bf6302595735a6bd9cdc7ee9669bd"
+  },
+  "scope": {
+    "pureDeclaredRuleAndClockPositive": true,
+    "fullAdmissionNegativeAndPrivateWriterControls": true,
+    "qualifiedRealInputs": 0,
+    "qualifiedOriginalBacktestPositiveCalls": 0,
+    "positiveBacktestDemonstrated": false,
+    "ruleEvidenceStatus": "baseline-table-pending-2026-audit",
+    "fixtureMarkersRemoved": false,
+    "newMarketData": 0,
+    "modelsInvoked": 0
+  },
+  "flags": {
+    "researchOnly": true,
+    "verifiedExternal": false,
+    "pointInTimeCertified": false,
+    "executionCertified": false,
+    "releaseEligible": false,
+    "canTrade": false,
+    "canNotify": false,
+    "canTrain": false
+  },
+  "acceptance": "36.h and rule certification not signed; formal core/callers unchanged",
+  "metadataReview": "actual saved TAP/result/cache/source snapshots read and matched; no Node/control/guard rerun; no metadata error found",
+  "utcExecutionWallClock": "not present in original receipt; not inferred from run-id or filesystem mtime"
+}

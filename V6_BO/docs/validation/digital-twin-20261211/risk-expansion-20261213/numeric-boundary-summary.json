@@ -1,0 +1,529 @@
+{
+  "schemaVersion": 1,
+  "operation": "seven-saved-mismatch-simple-Fraction-vs-Python-binary64-threshold-diagnostic",
+  "runId": "risk-seven-boundary-diagnostic-once-20261213",
+  "planSha256": "e022cb61fe5f4051a8c235a36c1f1c5ee90e46c873d4d7467bd1efed4eb0901c",
+  "toolSha256": "18070cda1e988e15dd1f459fb31d80b8c55e414bc8bbe5c8985eda009e7e9889",
+  "status": "diagnostic-arithmetic-reproduced-original-failure-preserved",
+  "rows": [
+    {
+      "symbol": "600050",
+      "index": 246,
+      "date": "2025-11-26",
+      "id": "pattern/shooting-star",
+      "originalFractionState": "matched",
+      "originalNodeState": "not_matched",
+      "simpleFractionState": "matched",
+      "simplePythonBinary64State": "not_matched",
+      "reproduced": true,
+      "changedAtoms": [
+        "lower-at-most-max-body-.001"
+      ],
+      "allChangedAtomsAtExactEquality": true,
+      "classification": "reproduced-exact-equality-binary64-boundary",
+      "checks": {
+        "range-positive": {
+          "operator": ">",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false
+        },
+        "body-fraction-at-most-.35": {
+          "operator": "<=",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "-3/7",
+          "binary64NormalizedResidual": -0.42857142857144875,
+          "fractionRatio": "4/7",
+          "binary64Ratio": 0.5714285714285512
+        },
+        "upper-at-least-max-two-body-.001": {
+          "operator": ">=",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "1/2",
+          "binary64NormalizedResidual": 0.5000000000000338,
+          "fractionRatio": "3/2",
+          "binary64Ratio": 1.5000000000000444
+        },
+        "lower-at-most-max-body-.001": {
+          "operator": "<=",
+          "fractionDecision": true,
+          "binary64Decision": false,
+          "exactEquality": true,
+          "exactNormalizedResidual": "0",
+          "binary64NormalizedResidual": 8.881784197001252e-14,
+          "fractionRatio": "1",
+          "binary64Ratio": 1.0000000000000888
+        },
+        "prior-up": {
+          "operator": ">",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "1/135",
+          "binary64NormalizedResidual": 0.007407407407407414,
+          "fractionRatio": "136/135",
+          "binary64Ratio": 1.0074074074074073
+        }
+      },
+      "newOriginalFunctionCalls": 0,
+      "priceLabelsRead": false
+    },
+    {
+      "symbol": "600050",
+      "index": 250,
+      "date": "2025-12-02",
+      "id": "pattern/shooting-star",
+      "originalFractionState": "matched",
+      "originalNodeState": "not_matched",
+      "simpleFractionState": "matched",
+      "simplePythonBinary64State": "not_matched",
+      "reproduced": true,
+      "changedAtoms": [
+        "lower-at-most-max-body-.001"
+      ],
+      "allChangedAtomsAtExactEquality": true,
+      "classification": "reproduced-exact-equality-binary64-boundary",
+      "checks": {
+        "range-positive": {
+          "operator": ">",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false
+        },
+        "body-fraction-at-most-.35": {
+          "operator": "<=",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "-3/7",
+          "binary64NormalizedResidual": -0.42857142857144875,
+          "fractionRatio": "4/7",
+          "binary64Ratio": 0.5714285714285512
+        },
+        "upper-at-least-max-two-body-.001": {
+          "operator": ">=",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "1/2",
+          "binary64NormalizedResidual": 0.5000000000000338,
+          "fractionRatio": "3/2",
+          "binary64Ratio": 1.5000000000000444
+        },
+        "lower-at-most-max-body-.001": {
+          "operator": "<=",
+          "fractionDecision": true,
+          "binary64Decision": false,
+          "exactEquality": true,
+          "exactNormalizedResidual": "0",
+          "binary64NormalizedResidual": 8.881784197001252e-14,
+          "fractionRatio": "1",
+          "binary64Ratio": 1.0000000000000888
+        },
+        "prior-up": {
+          "operator": ">",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "2/543",
+          "binary64NormalizedResidual": 0.003683241252302111,
+          "fractionRatio": "545/543",
+          "binary64Ratio": 1.003683241252302
+        }
+      },
+      "newOriginalFunctionCalls": 0,
+      "priceLabelsRead": false
+    },
+    {
+      "symbol": "600050",
+      "index": 299,
+      "date": "2026-02-11",
+      "id": "pattern/shooting-star",
+      "originalFractionState": "matched",
+      "originalNodeState": "not_matched",
+      "simpleFractionState": "matched",
+      "simplePythonBinary64State": "not_matched",
+      "reproduced": true,
+      "changedAtoms": [
+        "lower-at-most-max-body-.001"
+      ],
+      "allChangedAtomsAtExactEquality": true,
+      "classification": "reproduced-exact-equality-binary64-boundary",
+      "checks": {
+        "range-positive": {
+          "operator": ">",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false
+        },
+        "body-fraction-at-most-.35": {
+          "operator": "<=",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "-2/7",
+          "binary64NormalizedResidual": -0.2857142857143015,
+          "fractionRatio": "5/7",
+          "binary64Ratio": 0.7142857142856984
+        },
+        "upper-at-least-max-two-body-.001": {
+          "operator": ">=",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": true,
+          "exactNormalizedResidual": "0",
+          "binary64NormalizedResidual": 0.0,
+          "fractionRatio": "1",
+          "binary64Ratio": 1.0
+        },
+        "lower-at-most-max-body-.001": {
+          "operator": "<=",
+          "fractionDecision": true,
+          "binary64Decision": false,
+          "exactEquality": true,
+          "exactNormalizedResidual": "0",
+          "binary64NormalizedResidual": 8.881784197001252e-14,
+          "fractionRatio": "1",
+          "binary64Ratio": 1.0000000000000888
+        },
+        "prior-up": {
+          "operator": ">",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "6/481",
+          "binary64NormalizedResidual": 0.012474012474012577,
+          "fractionRatio": "487/481",
+          "binary64Ratio": 1.0124740124740126
+        }
+      },
+      "newOriginalFunctionCalls": 0,
+      "priceLabelsRead": false
+    },
+    {
+      "symbol": "600050",
+      "index": 316,
+      "date": "2026-03-16",
+      "id": "candle/dark-cloud",
+      "originalFractionState": "not_matched",
+      "originalNodeState": "matched",
+      "simpleFractionState": "not_matched",
+      "simplePythonBinary64State": "matched",
+      "reproduced": true,
+      "changedAtoms": [
+        "prior-body-fraction-over-.5"
+      ],
+      "allChangedAtomsAtExactEquality": true,
+      "classification": "reproduced-exact-equality-binary64-boundary",
+      "checks": {
+        "prior-red": {
+          "operator": ">",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "2/167",
+          "binary64NormalizedResidual": 0.011976047904191716,
+          "fractionRatio": "169/167",
+          "binary64Ratio": 1.0119760479041917
+        },
+        "prior-body-fraction-over-.5": {
+          "operator": ">",
+          "fractionDecision": false,
+          "binary64Decision": true,
+          "exactEquality": true,
+          "exactNormalizedResidual": "0",
+          "binary64NormalizedResidual": 7.327471962526033e-15,
+          "fractionRatio": "1",
+          "binary64Ratio": 1.0000000000000073
+        },
+        "open-over-prior-close": {
+          "operator": ">",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "2/507",
+          "binary64NormalizedResidual": 0.003944773175542322,
+          "fractionRatio": "509/507",
+          "binary64Ratio": 1.0039447731755424
+        },
+        "current-green": {
+          "operator": "<",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "-6/509",
+          "binary64NormalizedResidual": -0.011787819253438038,
+          "fractionRatio": "503/509",
+          "binary64Ratio": 0.9882121807465619
+        },
+        "current-body-fraction-over-.5": {
+          "operator": ">",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "5/7",
+          "binary64NormalizedResidual": 0.7142857142856962,
+          "fractionRatio": "12/7",
+          "binary64Ratio": 1.7142857142856962
+        },
+        "close-below-prior-midpoint": {
+          "operator": "<",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "-1/504",
+          "binary64NormalizedResidual": -0.001984126984126942,
+          "fractionRatio": "503/504",
+          "binary64Ratio": 0.998015873015873
+        }
+      },
+      "newOriginalFunctionCalls": 0,
+      "priceLabelsRead": false
+    },
+    {
+      "symbol": "600050",
+      "index": 428,
+      "date": "2026-08-26",
+      "id": "pattern/shooting-star",
+      "originalFractionState": "matched",
+      "originalNodeState": "not_matched",
+      "simpleFractionState": "matched",
+      "simplePythonBinary64State": "not_matched",
+      "reproduced": true,
+      "changedAtoms": [
+        "upper-at-least-max-two-body-.001"
+      ],
+      "allChangedAtomsAtExactEquality": true,
+      "classification": "reproduced-exact-equality-binary64-boundary",
+      "checks": {
+        "range-positive": {
+          "operator": ">",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false
+        },
+        "body-fraction-at-most-.35": {
+          "operator": "<=",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "-2/7",
+          "binary64NormalizedResidual": -0.28571428571423807,
+          "fractionRatio": "5/7",
+          "binary64Ratio": 0.7142857142857619
+        },
+        "upper-at-least-max-two-body-.001": {
+          "operator": ">=",
+          "fractionDecision": true,
+          "binary64Decision": false,
+          "exactEquality": true,
+          "exactNormalizedResidual": "0",
+          "binary64NormalizedResidual": -8.881784197001252e-14,
+          "fractionRatio": "1",
+          "binary64Ratio": 0.9999999999999112
+        },
+        "lower-at-most-max-body-.001": {
+          "operator": "<=",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": true,
+          "exactNormalizedResidual": "0",
+          "binary64NormalizedResidual": -8.881784197001252e-14,
+          "fractionRatio": "1",
+          "binary64Ratio": 0.9999999999999112
+        },
+        "prior-up": {
+          "operator": ">",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "3/430",
+          "binary64NormalizedResidual": 0.00697674418604657,
+          "fractionRatio": "433/430",
+          "binary64Ratio": 1.0069767441860467
+        }
+      },
+      "newOriginalFunctionCalls": 0,
+      "priceLabelsRead": false
+    },
+    {
+      "symbol": "600050",
+      "index": 433,
+      "date": "2026-09-02",
+      "id": "candle/dark-cloud",
+      "originalFractionState": "not_matched",
+      "originalNodeState": "matched",
+      "simpleFractionState": "not_matched",
+      "simplePythonBinary64State": "matched",
+      "reproduced": true,
+      "changedAtoms": [
+        "prior-body-fraction-over-.5"
+      ],
+      "allChangedAtomsAtExactEquality": true,
+      "classification": "reproduced-exact-equality-binary64-boundary",
+      "checks": {
+        "prior-red": {
+          "operator": ">",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "1/143",
+          "binary64NormalizedResidual": 0.006993006993007051,
+          "fractionRatio": "144/143",
+          "binary64Ratio": 1.006993006993007
+        },
+        "prior-body-fraction-over-.5": {
+          "operator": ">",
+          "fractionDecision": false,
+          "binary64Decision": true,
+          "exactEquality": true,
+          "exactNormalizedResidual": "0",
+          "binary64NormalizedResidual": 1.4876988529977098e-14,
+          "fractionRatio": "1",
+          "binary64Ratio": 1.0000000000000149
+        },
+        "open-over-prior-close": {
+          "operator": ">",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "1/432",
+          "binary64NormalizedResidual": 0.0023148148148147657,
+          "fractionRatio": "433/432",
+          "binary64Ratio": 1.0023148148148147
+        },
+        "current-green": {
+          "operator": "<",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "-4/433",
+          "binary64NormalizedResidual": -0.009237875288683611,
+          "fractionRatio": "429/433",
+          "binary64Ratio": 0.9907621247113164
+        },
+        "current-body-fraction-over-.5": {
+          "operator": ">",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "1/3",
+          "binary64NormalizedResidual": 0.33333333333334325,
+          "fractionRatio": "4/3",
+          "binary64Ratio": 1.3333333333333433
+        },
+        "close-below-prior-midpoint": {
+          "operator": "<",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "-1/287",
+          "binary64NormalizedResidual": -0.003484320557491215,
+          "fractionRatio": "286/287",
+          "binary64Ratio": 0.9965156794425087
+        }
+      },
+      "newOriginalFunctionCalls": 0,
+      "priceLabelsRead": false
+    },
+    {
+      "symbol": "601012",
+      "index": 104,
+      "date": "2025-04-28",
+      "id": "pattern/shooting-star",
+      "originalFractionState": "matched",
+      "originalNodeState": "not_matched",
+      "simpleFractionState": "matched",
+      "simplePythonBinary64State": "not_matched",
+      "reproduced": true,
+      "changedAtoms": [
+        "lower-at-most-max-body-.001"
+      ],
+      "allChangedAtomsAtExactEquality": true,
+      "classification": "reproduced-exact-equality-binary64-boundary",
+      "checks": {
+        "range-positive": {
+          "operator": ">",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false
+        },
+        "body-fraction-at-most-.35": {
+          "operator": "<=",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "-29/49",
+          "binary64NormalizedResidual": -0.5918367346938862,
+          "fractionRatio": "20/49",
+          "binary64Ratio": 0.4081632653061138
+        },
+        "upper-at-least-max-two-body-.001": {
+          "operator": ">=",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "3/2",
+          "binary64NormalizedResidual": 1.5000000000000273,
+          "fractionRatio": "5/2",
+          "binary64Ratio": 2.500000000000059
+        },
+        "lower-at-most-max-body-.001": {
+          "operator": "<=",
+          "fractionDecision": true,
+          "binary64Decision": false,
+          "exactEquality": true,
+          "exactNormalizedResidual": "0",
+          "binary64NormalizedResidual": 2.960594732333751e-14,
+          "fractionRatio": "1",
+          "binary64Ratio": 1.0000000000000295
+        },
+        "prior-up": {
+          "operator": ">",
+          "fractionDecision": true,
+          "binary64Decision": true,
+          "exactEquality": false,
+          "exactNormalizedResidual": "4/1485",
+          "binary64NormalizedResidual": 0.0026936026936027558,
+          "fractionRatio": "1489/1485",
+          "binary64Ratio": 1.0026936026936029
+        }
+      },
+      "newOriginalFunctionCalls": 0,
+      "priceLabelsRead": false
+    }
+  ],
+  "error": null,
+  "sourceChanges": [],
+  "elapsedSeconds": 0.07380774401826784,
+  "exitCode": 0,
+  "originalIndependentExitCode": 1,
+  "originalIndependentDifferenceRecords": 178,
+  "originalPredicateDifferences": 7,
+  "originalIndependentResultUnmodified": true,
+  "originalNodePredicateCalls": 0,
+  "wholeOracleRuns": 0,
+  "priceLabelsRead": false,
+  "priceLabelsRecomputed": 0,
+  "old600000Calls": 0,
+  "newMarketAcquisitions": 0,
+  "thresholdsChanged": false,
+  "toleranceChanged": false,
+  "formalStrategyChanged": false,
+  "canTrade": false,
+  "canNotify": false,
+  "sourceAuthenticated": false,
+  "pointInTimeCertified": false,
+  "meaning": "Diagnostic exit0 means simple arithmetic reproduced the saved disagreement, never that the original four-stock independent comparison passed or a core defect was repaired.",
+  "publicProjectionIsExactOriginal": false,
+  "originalDiagnosticSha256": "524d0718b132ed6d4304b0ae4e91c22a7aa5063d7819aa86109b51ccadbf90a7",
+  "originalOuterReceiptSha256": "a2c3de12421c7f2ed71cffc6eb0bc9b566cc06bfb8e60b7a1a00344fb0c6f4f2",
+  "redactions": [
+    "No raw OHLC or private paths included.",
+    "range-positive numeric residual/ratio fields removed: original zero-threshold residual used scale1 and was not dimensionless. Remaining checks copy original nonzero-threshold dimensionless values without arithmetic."
+  ]
+}
