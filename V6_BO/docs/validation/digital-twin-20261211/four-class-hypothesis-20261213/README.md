@@ -1,6 +1,6 @@
 # 原54.a：四类冻结证据到待验证假设的薄消费者（静态准备）
 
-基线dev `7145bbafadb4ecb8d35899acec753697696bb5ad`。仅新增本目录，不改原C core、策略、权限、workspace/knowledge合同、archive-monitor或生产。旧分支/原件保留，复用已有工作树，没有新full checkout。首组已由root准确批准执行，5项通过、第6项控制字段路径错误后停止，原失败永久保留；本次仅修该测试路径，**修正后的新固定组尚未执行，等待另行准确批准**。没有模型、真实市场计算或服务操作，不签54.a。
+基线dev `7145bbafadb4ecb8d35899acec753697696bb5ad`。仅新增本目录，不改原C core、策略、权限、workspace/knowledge合同、archive-monitor或生产。旧分支/原件保留，复用已有工作树，没有新full checkout。首组已由root准确批准执行，5项通过、第6项控制字段路径错误后停止，原失败永久保留；本次仅修该测试路径，**修正组已另行批准并完成10/10，见[READOUT.md](READOUT.md)**。没有模型、真实市场计算或服务操作，不签54.a。
 
 ## 补的是哪个实际缺口
 
@@ -19,7 +19,7 @@
 - 原workspaceView的timeline按symbol投影，新候选是跨证券diagnostic，**没有接入该timeline或正式配置root/UI**。原storageReview.records.rows能列其diagnostic元数据，workspaceView.diagnostics的通用fallback还能带完整诊断payload；exportResearch不含diagnostics。完整内容也可经本薄view或原严格事件读取。源码读回能力不等正式root接线或中文用户展示。
 - 不写analysis、forecast、K，不进入原训练/决策/正式权重。所有候选保留canTrain/autoPromotion/productionApproved=false及来源/效果/独立性未认证。若C/QS将来要用原K或evolution展示，应在其原类型合同加窄适配，不绕过来源、适用范围、撤回、有效期及权限门禁。
 
-## 修正后的唯一拟定控制组：10个新边界/纯单位控制，尚未运行
+## 修正后的唯一控制组：10个新边界/纯单位控制（实际结果见READOUT）
 
 1. 空原件以原diagnostic保存needs-data。
 2. 同身份确认耐久复用，不新增事件或刷新原证据时点。
