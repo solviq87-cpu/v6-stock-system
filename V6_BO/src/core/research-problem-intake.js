@@ -184,4 +184,33 @@ function reviewProblemConsumers(rows,forecasts,events,asOf){
  }
  return {mode:MODE,total:out.length,rows:out.slice(0,50),omittedRows:Math.max(0,out.length-50),...S.FLAGS};
 }
-module.exports={registerResearchProblem,readResearchProblems,bindProblem,validateBinding,reviewProblemConsumers,reviewProblemEvidence};
+// 消费侧兼容：四类案例/退化/重复错误检测结果的只读投影（pending-owner-ruling，
+// 不改变本入口 forecast-error 准入语义，采纳待 QS/C 裁定）。
+const {projectDetectionSignals}=require('./research-problem-signal-projection');
+/**
+ * Detection-signal intake readiness (read-only consumer): project signals
+ * with eligibility re-verification, cross-check already-registered
+ * forecast-error problems by hypothesis text (duplicate disclosure only,
+ * never merges objectives), and state per-signal blockers. Writes
+ * nothing; registration stays pending QS/C ruling on objective/evidence
+ * schema (see projection.adoption.requiredRulings).
+ */
+function reviewDetectionSignalIntake(workspace,input={},{asOf=Date.now(),events}={}){
+ const projection=projectDetectionSignals({...input,asOf});
+ let registered=[],registeredStatus='read';try{registered=readResearchProblems(workspace,{asOf,events}).rows;}catch{registeredStatus='unreadable-archive-fail-closed';}
+ const knownHypotheses=new Set(registered.map(r=>r.hypothesis));
+ const signals=projection.signals.map(s=>({signalId:s.signalId,signalKind:s.signalKind,
+  objectiveProposed:s.objectiveProposed,status:s.status,learningEligible:s.learningEligible,
+  hypothesis:s.hypothesis,evidenceRefs:s.evidenceRefs,discoveryRefs:s.discoveryRefs,
+  alreadyRegisteredHypothesis:knownHypotheses.has(s.hypothesis),
+  intakeCompatible:false,submittable:false,
+  blockers:s.intakeRequestPreview.blockers,
+  requiredReceiptFields:['objective','evidenceRefSchema','validUntil','experimentBudget','hypothesisSignoff']}));
+ return {schemaVersion:1,kind:'dtl-detection-signal-intake-readiness',asOf,
+  status:signals.length?'pending-owner-ruling':'no-eligible-signal',
+  signals,rejected:projection.rejected,retained:projection.retained,
+  counts:projection.counts,adoption:projection.adoption,
+  registeredForecastProblems:registered.length,registeredProblemsStatus:registeredStatus,writesPerformed:false,...S.FLAGS,
+  canTrain:false,autoPromotion:false};
+}
+module.exports={registerResearchProblem,readResearchProblems,bindProblem,validateBinding,reviewProblemConsumers,reviewProblemEvidence,projectDetectionSignals,reviewDetectionSignalIntake};
