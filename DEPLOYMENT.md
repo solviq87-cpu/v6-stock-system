@@ -1771,3 +1771,6 @@ DTL原编号验收接续：#1053统一受检分支已登记四批15/15/15/16条�
 
 
 > 2026-12-13 DTL原80/452恢复：用户明确撤销本线停止决定，继承dev7145全部有效成果。原日线研究CLI仅修中文报告固定证券名，首次对已有四股各500根作收件后数学描述，不重复旧600000，不提升资料用途/时点/收益认证。原43a/f方法签认独审支持，最终候选/准确门禁/结果见V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/README.md。正式策略、账户、权限、生产路由/调度、数据格式不变，无迁移或生产发布；回退只撤本批CLI/文档并保留原输入、全部结果与失败。f55原进程未因本恢复自动重启，不盲跑旧PID launcher，永久OpenAI API零运行依赖、零新增费用。
+
+
+> 2026-12-13 DTL原54a后续：已正常继承#1063/dev975。four-class-hypothesis薄消费者与archive-monitor同批发布/回退；仅显式--hypotheses-input-manifest启用原同一tick，默认不增字段/任务/目录，固定独立hypotheses-workspace，沿原锁、预算、源码身份/原件去重和成熟边界。10工程+4stub hook控制及旧74只读needs-data接线见DTL/four-class-hypothesis-20261213；不等合格真实四类正向或正式K/训练准入，54a不签。回退前撤该显式选项，保全所有原件/候选/失败和原兼容reader，不删新journal，不用旧709读typedK；无格式迁移或生产部署/f55升级。真实主机/长期资源/原C/A生产门禁仍由原owner核；准确组合CI/合并待，零费/OpenAI API零运行依赖。

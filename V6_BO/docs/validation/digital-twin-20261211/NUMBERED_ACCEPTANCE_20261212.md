@@ -1,5 +1,7 @@
 # 原编号真实验收进度
 
+2026-12-13当前已合正式进度为**41/80、343/452**：#1063准确c431e全部17检查+smoke、主15819/browser及实际975父树一致。原54a新工程10控制/4stub hook已完成，真实旧workspace合格cohort0，不新增条件签认，见[four-class-hypothesis-20261213](four-class-hypothesis-20261213/README.md)。同原monitor显式开关、缺数/成熟/输入身份去重保持，不建新调度/知识库，后续准确组合门禁另核；持续执行决定不变。下方旧候选/收口段落保留其历史截点。
+
 2026-12-13用户明确撤销本线停止决定，原80/452恢复执行，见[#168恢复记录](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7664202592)。已合正式基线41/80、341/452；本接续[第28批](capability-acceptance-numbered-batch28-20261213/README.md)只按原43.a/f各自方法条件继承，候选**41/80、343/452**，最终门禁与正常合并待。原43整体及真实四类/失败研究不代签；原39整项及109条件仍保留。原4股×500日线首次扩样已实际完成、独立算术与原消费者接线继续，见[value-resume-20261213](value-resume-20261213/README.md)。旧收口说明保留为历史截点，不能再作暂停授权。
 
 原80项、452细分文字不改。dev已正常合[#1061](https://github.com/solviq87-cpu/v6-stock-system/pull/1061)：**41/80、341/452**，准确09fe全部19检查+smoke、主15819/15819及browser成功，实际父树读回吻合，见[准确回执](resume-20261212/stage-09fe-merged-gates.json)。保留39整项/111条件，原文/失败/旧签认不变。按用户最新价值收口，不再为比例新增人工实验；原26a新组未执行，43a/f仅工程方法继承不新增验收。见[完整中文交付](VALUE_CLOSEOUT_20261212.md)及[逐ID价值分类](remaining111-value-review-20261212/README.md)。比例不代表真实策略研究成熟度。

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "classification": "explicit-stub-only-hypotheses-hook-controls-not-consumer-or-market-study",
+  "controls": [
+    {
+      "id": "default-no-call-no-fields-no-hypothesis-journal",
+      "passed": true,
+      "actual": {
+        "factoryCalls": 0,
+        "consumerCalls": 0,
+        "extraField": false,
+        "journalCreated": false
+      }
+    },
+    {
+      "id": "explicit-same-cycle-calls-fixed-factory-and-reuses-stub",
+      "passed": true,
+      "actual": {
+        "fixedFactoryCalls": 1,
+        "stubConsumerCalls": 2,
+        "stubIdentityReused": true,
+        "casesAndPathsExposed": false,
+        "realConsumerExecuted": false
+      }
+    },
+    {
+      "id": "paused-plan-does-not-call-hypotheses",
+      "passed": true,
+      "actual": {
+        "newCalls": 0,
+        "status": "paused-by-plan"
+      }
+    },
+    {
+      "id": "bad-manifest-and-stub-failure-stay-isolated",
+      "passed": true,
+      "actual": {
+        "manifestFailureIsolated": true,
+        "stubConsumerFailureIsolated": true,
+        "mainLastError": null,
+        "diagnosticsSaved": true
+      }
+    }
+  ],
+  "failure": null,
+  "realHistoricalSamples": 0,
+  "actualNativeCalls": 0,
+  "actualConsumerCalls": 0,
+  "oldTenControlsRerun": false,
+  "newFees": 0,
+  "status": "completed-four-stub-hook-controls",
+  "stubHistoryTickCalls": 6,
+  "stubFactoryCalls": 1,
+  "stubConsumerCalls": 3,
+  "actualExecutionHead": "33844ec93f377dd292e301e2e01aae867c44c1ea",
+  "originalReceiptSha256": "9ce2c06e42b61e66625aad40bfd4a69a818b8b6c0fc272c61a50960a1e9fdff4",
+  "originalResultSha256": "3ee574614e27499d1d653e1a4480e09f6745525aba184b1c76cb5d522d0334ff",
+  "businessExit": 0,
+  "effectiveExit": 0,
+  "wholeSeconds": 0.36565551499370486,
+  "timeout": false,
+  "sourceUnchanged": true,
+  "passed": 4,
+  "total": 4,
+  "original54aSigned": false
+}
