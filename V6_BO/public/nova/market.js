@@ -56,7 +56,7 @@ const unique=rows=>[...new Map(rows.filter(r=>r?.code).map(row=>[row.code,row]))
 const quoteAt=row=>row?.vendorQuoteAt??row?.quoteAt??row?.quoteTimestamp;
 const quoteSource=row=>row?.quoteSource||row?.source||row?.quoteProvider||'来源待核验';
 export function quoteLabel(row) {const at=quoteAt(row);return Number.isFinite(at)&&at>0?dateTime(at)+' · '+quoteSource(row)+(at>Date.now()?' · 时点异常':Date.now()-at>15000?' · 历史报价':' · 原始报价'):'报价时点待核验 · '+quoteSource(row);}
-const quoteExpiries=(rows,state)=>{const now=Date.now();return [...rows.map(quoteAt),...rows.map(row=>independentQuote(state,row?.code)?.quoteAt)].filter(at=>Number.isSafeInteger(at)&&at>0&&at<=now).map(at=>at+15001);};
+const quoteExpiries=(rows,state)=>{const now=Date.now();return [...rows.map(quoteAt),...rows.map(row=>independentCardQuote(state,row,now)?.quoteAt)].filter(at=>Number.isSafeInteger(at)&&at>0&&at<=now).map(at=>at+15001);};
 const symbolName=row=>row?.name||row?.code||'未选择';
 const reasons=stockReasons;
 const sectorLeadershipLabel=(status,proof={})=>status==='tied'&&proof.openingAuction?'同属开盘集合竞价':status==='pending'&&
@@ -79,31 +79,48 @@ function independentQuote(state,code){
  const row=rows[position];
  return row?.code===code&&row.currentQuote?.code===code?row.currentQuote:null;
 }
+export function independentCardQuote(state,row,now=Date.now()){
+ const shared=independentQuote(state,row?.code),batch=row?.currentCardObservation;
+ if(!batch)return shared;
+ const {publishedAt,quote,snapshotVersion}=batch,dashboard=state?.dashboard;
+ if(!Number.isSafeInteger(publishedAt)||publishedAt<=0||publishedAt>now||!/^[a-f0-9]{64}$/.test(snapshotVersion||''))return shared;
+ if(state?.marketClock?.trading===false||state?.closeSession)return null;
+ // A newer shared generation invalidates cached overlays, even when the
+ // symbol has disappeared from its selected rows or now has no eligible quote.
+ const sharedAt=dashboard?.observedAt??shared?.publishedAt;
+ if(sharedAt>publishedAt)return shared;
+ if(sharedAt===publishedAt&&dashboard?.snapshotVersion&&dashboard.snapshotVersion!==snapshotVersion)return null;
+ if(!quote||quote.code!==row.code||quote.publishedAt!==publishedAt||
+    quote.canTrade!==false||quote.canNotify!==false||quote.verifiedLive!==false)return null;
+ if(shared?.publishedAt===publishedAt&&!['price','pct','quoteAt','receivedAt','tradeDate','quoteSource','priceBasis'].every(key=>shared[key]===quote[key]))return null;
+ return quote;
+}
 export function stockPriceReadout(row,ctx){
- const read=projectCardPrices(row,independentQuote(ctx.state,row.code)),r=read.record,q=read.current;
+ const archived=row.historicalStrategyArchive===true;
+ const read=projectCardPrices(row,archived?null:independentCardQuote(ctx.state,row)),r=read.record,q=read.current;
  const proof=x=>[x.day||'交易日未知',x.quoteAt?dateTime(x.quoteAt):'源端报价时间未知',x.source||'来源未知',
   x.receivedAt?'取得 '+dateTime(x.receivedAt):'采集时间未知',
   ({unadjusted:'未复权口径',qfq:'前复权口径',hfq:'后复权口径',unknown:'价格口径待核验'})[x.priceBasis]||null,x.status].filter(Boolean).join(' · ');
  return h('div',{class:'fy-stock-prices'},
-  h('div',{class:'fy-stock-meta','data-price-role':'current'},h('small',{},'当前行情'),
+  !archived&&h('div',{class:'fy-stock-meta','data-price-role':'current'},h('small',{},'当前行情'),
    q?h('strong',{class:direction(q.pct)},format(q.price)):h('strong',{},'待核验'),
    q&&Number.isFinite(q.pct)?h('span',{class:direction(q.pct)},percent(q.pct)):null),
-  h('small',{class:'fy-quote-time'},q?proof(q):read.reason),
+  !archived&&h('small',{class:'fy-quote-time'},q?proof(q):read.reason),
   h('div',{class:'fy-stock-meta','data-price-role':'record'},h('small',{},'原记录价（非当前行情）'),
    r.price!==null?h('strong',{},format(r.price)):h('small',{},'价格未知'),
    Number.isFinite(r.pct)?h('span',{},percent(r.pct)):null),
   h('small',{class:'fy-quote-time'},proof(r)));
 }
 export function stockCard(row,ctx) {
- const originalAt=quoteAt(row);
+ const originalAt=quoteAt(row),archived=row.historicalStrategyArchive===true;
  const day=reviewDate(row.poolDay||row.sourceTradeDate||row.tradeDate)||(Number.isSafeInteger(originalAt)&&originalAt>0&&originalAt<=Date.now()?new Date(originalAt+28800000).toISOString().slice(0,10):null);
- const linked=day&&day===reviewDate(ctx.state?.review?.date)?ctx.state.review.items?.find(r=>r.code===row.code):null;
- const study=ctx.state?.dabanke,detail=day&&study?.day===day&&study.knownAt<=Date.now()?study.facts?.[row.code]:null;
+ const linked=!archived&&day&&day===reviewDate(ctx.state?.review?.date)?ctx.state.review.items?.find(r=>r.code===row.code):null;
+ const study=ctx.state?.dabanke,detail=!archived&&day&&study?.day===day&&study.knownAt<=Date.now()?study.facts?.[row.code]:null;
  const cause=limitReasonEvidence(row,row.reasonRaw||row.reason,day)||limitReasonEvidence(linked,linked?.reasonRaw,day)||
   (detail?.logic?{reason:detail.logic,reasonSource:'打板客同日梯队'}:null);
- const badge=observedBadge(row,detail),roleInfo=sectorRoles(ctx.state,day).get(row.code);
+ const badge=observedBadge(row,detail),roleInfo=archived?null:sectorRoles(ctx.state,day).get(row.code);
  const matched=reasons(row),why=row.selectionWhy||matched.slice(0,3).join('；'),risk=row.selectionRisk;
- const researchLabel=row.pickSource==='V6 策略命中'?'策略研究精选':row.pickSource==='收盘观察精选'?'收盘研究候选':'研究记录（非正式决策）';
+ const researchLabel=archived?'历史策略记录':row.pickSource==='V6 策略命中'?'策略研究精选':row.pickSource==='收盘观察精选'?'收盘研究候选':'研究记录（非正式决策）';
  const card=h('button',{type:'button',class:'fy-stock-card','data-code':row.code,'data-signal-card':'research','aria-label':'研究 '+symbolName(row),onClick:e=>ctx.selectStock(row.code,stockCardObservations.get(card),e.currentTarget)},
   h('div',{class:'fy-stock-head'},h('div',{},h('strong',{},symbolName(row)),h('span',{class:'fy-muted'},row.code),roleBadge(roleInfo)),badge?h('span',{class:'fy-score-ring'},badge.value,h('small',{},badge.caption==='评分'?'评分（非上涨概率）':badge.caption)):null),
   stockPriceReadout(row,ctx),h('small',{class:'fy-muted'},row.sector||row.industry||'板块未知'),
@@ -362,14 +379,14 @@ export function marketOverviewParts(state,{homeDay}={}){
    external?.amount?h('small',{},external.amount.label+' '+external.amount.text+' · '+external.day+' · '+external.amount.status+' · 打板客 · 源端 '+dateTime(external.amount.quoteAt)+' · 取得 '+dateTime(external.knownAt)):h('small',{class:'fy-muted'},'本期成交额待核验；历史收盘参考另列。'),
    h('small',{},fromLive?'同批行情 '+native.scope.sample+' 只':env?day+' 收盘 · 中证全指 5 / 10 / 20 日均线':wide?wide.day:''));
  const reviewDay=reviewDate(state.review?.date);
- const hasBreaks=!!reviewDay&&reviewDay<=(target||currentDay)&&summary.rows.some(r=>Number.isInteger(r.breakCount)&&r.breakCount>=0);
+ const hasBreaks=!!reviewDay&&reviewDay<=(target||currentDay)&&summary.observed.opened>0;
  const hasRisk=Number.isInteger(riskCount)||!!wide||Array.isArray(state.abMove?.items)||closes.length>1||hasBreaks;
  const risk=h('article',{class:'fy-overview-risk'},h('h3',{},'风险提示'),
    Number.isInteger(riskCount)?h('p',{},'先核对高风险候选 ',h('b',{},riskCount+' 只')):null,
    Array.isArray(state.abMove?.items)?h('p',{},'复查异动预警 ',h('b',{},new Set(state.abMove.items.filter(r=>r.code).map(r=>r.code)).size+' 只')):null,
    wide?h('p',{},'统计范围跌停 ',h('b',{},wide.downLimit+' 家'),h('small',{},wide.scope+' · '+wide.day+' · '+(wide.kind==='market-distribution-intraday'?'盘中统计':'收盘参考')+' · '+dateTime(wide.quoteAt)+' · '+wide.source)):null,
    closes.length>1?h('p',{title:shSeries.day+' · '+shSeries.source},'上证近 '+closes.length+' 日最大回撤 ',h('b',{},format(drawdown,1)+'%')):null,
-   hasBreaks?h('p',{},'复盘样本开板回封 ',h('b',{},summary.opened.length+' 只'),h('small',{class:'fy-muted'},reviewDay+' · '+(reviewDay===(target||currentDay)?'同日复盘记录':'历史复盘（非本期）')+' · 非全市场炸板率')):null,
+   hasBreaks?h('p',{},'复盘样本开板回封 ',h('b',{},reviewCount(summary,'opened',summary.opened.length,' 只').text),h('small',{class:'fy-muted'},reviewDay+' · '+(reviewDay===(target||currentDay)?'同日复盘记录':'历史复盘（非本期）')+' · 非全市场炸板率')):null,
    !hasRisk?h('small',{},'本期尚无可核实的市场风险记录。'):null);
  return {indices,indexAvailability,sentiment,environment,risk,breadth,breadthLabel,
   breadthCount:fromLive?native.scope.sample:wide?.observed,breadthTotal:fromLive?null:wide?.total,hasSentiment:breadth!==null||!!sealing||!!emotion,
@@ -774,11 +791,38 @@ function formalPickSummary(ctx){
  async function refresh(){if(pending||!alive()||typeof ctx.loadDecisionCenter!=='function')return;pending=true;try{await ctx.loadDecisionCenter();error='';}catch{error='后台决策读取未完成';}finally{pending=false;paint();}}
  ctx.onDecisionCenter?.(paint);ctx.onState?.(refresh);paint();void refresh();return host;
 }
+// Archive control dates must be exact calendar dates, not a prefix from a
+// display label. Invalid clocks cannot qualify even a declared complete zero.
+function poolArchiveDate(value){
+ if(typeof value!=='string'||!/^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(value))return null;
+ const day=reviewDate(value),at=Date.parse(day+'T00:00:00Z');
+ return Number.isFinite(at)&&new Date(at).toISOString().slice(0,10)===day?day:null;
+}
+export function closedPoolArchiveState(data={},target) {
+ const day=poolArchiveDate(data.snapshotDay),closedDay=poolArchiveDate(target);
+ if(target!=null&&target!==''&&!closedDay||data.snapshotDay!=null&&data.snapshotDay!==''&&!day)return {state:'date-conflict',day};
+ if(!closedDay)return {state:data.isSnapshot||data.snapshotRetained?'undated':'live',day};
+ if(data.freezeUnavailable===true)return {state:'unavailable',day};
+ if(!day)return {state:'undated',day};
+ return {state:day===closedDay?'same-session':day<closedDay?'historical':'date-conflict',day};
+}
+function historicalPoolStockCard(row,ctx,day){
+ const {currentQuote,currentCardObservation,valuationQuote,...original}=row;
+ const cutoff=Date.parse(day+'T23:59:59.999+08:00');
+ const input={...original,poolDay:day,historicalClose:true};
+ const declaredDates=[row.poolDay,row.sourceTradeDate,row.tradeDate].filter(v=>v!=null&&v!=='');
+ const anchored=declaredDates.every(v=>poolArchiveDate(v)===day)&&
+  projectCardPrices(input,null,Math.min(Date.now(),cutoff)).record.status!=='原记录待核验';
+ // Keep today's quotes, policies, and cross-card hints out of the read-only
+ // archive drawer. A different date or late receipt cannot anchor this price.
+ return stockCard({...input,...(!anchored?{price:null,pct:null}:{}),
+  historicalStrategyArchive:true,canTrade:false,canNotify:false,verifiedLive:false},ctx);
+}
 export function renderOpportunities(route,ctx) {
  if(route.sub==='all')return renderAllOpportunities(ctx);
  if(!route.sub)route={...route,sub:'ranked'};
  if(['relay-first','relay-second'].includes(route.sub))return renderRelayCard(ctx,route.sub);
- let active=POOLS.find(x=>x[0]===route.sub)||POOLS.find(x=>x[0]==='quant'),current=[],query='',board='all',sort='score',cursor='',max=50,loadGeneration=0,snapshotIdentity='',closeWatch=null,unarchived=false,emptyReceipt='';
+ let active=POOLS.find(x=>x[0]===route.sub)||POOLS.find(x=>x[0]==='quant'),current=[],query='',board='all',sort='score',cursor='',max=50,loadGeneration=0,snapshotIdentity='',closeWatch=null,unarchived=false,emptyReceipt='',archiveState='live',archiveDay=null;
  const curated=active[0]==='ranked';
  const auctionHost=active[0]==='auction'?h('div',{'data-auction-observations':''}):null;
  let endpointAuction=null,readingBoard=null,strategyIssue='';
@@ -824,6 +868,9 @@ export function renderOpportunities(route,ctx) {
   let rows=current.filter(r=>(!query||[r.name,r.code,r.sector].some(x=>String(x||'').toLowerCase().includes(query)))&&(board==='all'||(board==='gem'?/^30/:/^(00|60)/).test(r.code)));
   if(sort!=='original')rows=[...rows].sort((a,b)=>(Number.isFinite(b[sort])?b[sort]:-Infinity)-(Number.isFinite(a[sort])?a[sort]:-Infinity));
   if(curated){
+   if(archiveState==='date-conflict'){
+    expiry.watch([]);replaceList(h('p',{class:'fy-note'},'当前归档日期无法核对，不能判断本交易日入选数量。'));return;
+   }
    const picks=selectResearchPicks(ctx.state,{board,query});
    expiry.watch(quoteExpiries(picks.items,ctx.state));
    const {selected,observed,count}=partitionResearchPicks(picks);
@@ -836,9 +883,14 @@ export function renderOpportunities(route,ctx) {
    return;
   }
   const observation=closingWatchPanel(closeWatch,ctx,{board,query});
-  expiry.watch(quoteExpiries(rows,ctx.state));
-  if(!current.length&&unarchived){
-   replaceList(observation||h('p',{class:'fy-note'},'当前范围尚未取得完整扫描回执；空列表不等于已完成筛选后的零入选。'));
+  expiry.watch(archiveState==='historical'?[]:quoteExpiries(rows,ctx.state));
+  const oldArchive=archiveState==='historical'?h('section',{'aria-label':'历史策略归档','data-historical-pool':archiveDay},
+   h('h2',{},'历史策略归档 · '+dayLabel(archiveDay)),
+   h('p',{class:'fy-muted'},current.length?'原归档名录，仅供回查，不计入本交易日候选或信号。':'这份旧归档未列出股票，不能据此判断本交易日结果。'),
+   rows.length?h('div',{class:'fy-stock-grid'},rows.map(row=>historicalPoolStockCard(row,ctx,archiveDay))):
+    current.length?h('p',{class:'fy-muted'},'当前筛选没有匹配的历史股票。'):null):null;
+  if(unarchived&&(!current.length||archiveState!=='live'&&archiveState!=='same-session')){
+   replaceList(observation||h('p',{class:'fy-note'},'当前范围尚未取得完整扫描回执；不能据此判断本交易日入选数量。'),...(oldArchive?[oldArchive]:[]));
    return;
   }
   const signal=r=>Array.isArray(r.signals)&&r.signals.length||['triggered','sent','pending'].includes(r.stage);
@@ -860,6 +912,7 @@ export function renderOpportunities(route,ctx) {
   paintOpening();
   if((auctionHost||active[0]==='matches')&&background&&readingBoard===board)return;
   const state=ctx.state||{},turn=++loadGeneration,requestedBoard=board;
+  const declaredTarget=closeSessionDayValue(state),target=poolArchiveDate(declaredTarget);
   readingBoard=board;
   paintFastMoves();
   loadMore.disabled=true;
@@ -868,7 +921,7 @@ export function renderOpportunities(route,ctx) {
   try {
    let data;
    if(active[3].startsWith('state:')) {
-    data=curated?{items:[],snapshotDay:closeSessionDay(state)}:poolStateResult(active,state);
+    data=curated?{items:[],snapshotDay:target}:poolStateResult(active,state);
     current=unique(data.items);
    } else {
     const params=active[0]==='matches'?new URLSearchParams({limit:String(max),...(append&&cursor?{cursor}:{})}):new URLSearchParams({board:requestedBoard,max:String(max)});
@@ -889,13 +942,21 @@ export function renderOpportunities(route,ctx) {
    }
    if(ctx.signal.aborted||turn!==loadGeneration)return;
    strategyIssue='';
-   summaryView.replaceChildren(...['cycle','timing','feedback','sectorView'].filter(key=>data[key]).map(key=>h('details',{class:'fy-details'},h('summary',{},({cycle:'短线周期',timing:'时机反馈',feedback:'历史反馈',sectorView:'板块结构'})[key]),renderEvidence(data[key]))));
-   const target=closeSessionDay(state),day=reviewDate(data.snapshotDay);
-   const completeEmpty=!data.freezeUnavailable&&!data.boardFallback&&(!Object.hasOwn(data,'count')||data.count===0)&&(data.completeForScope===true||data.completeForScope!==false&&data.snapshotRetained===true&&data.count===0&&day===target);
+   // Only an explicit server closeSession declares the closed archive day.
+   // The retained snapshotDay fallback is a data date (weekend banner or an
+   // older snapshot); using it as the target would demote a live pool or a
+   // complete empty scan to a historical/date-conflict archive.
+   const archive=!state.closeSession&&poolArchiveDate(data.snapshotDay)?{state:'live',day:poolArchiveDate(data.snapshotDay)}
+    :closedPoolArchiveState(data,state.closeSession?declaredTarget:null),day=archive.day;
+   archiveState=archive.state;archiveDay=day;
+   const outsideSession=archiveState!=='live'&&archiveState!=='same-session';
+   summaryView.replaceChildren(...(outsideSession?[]:['cycle','timing','feedback','sectorView']).filter(key=>data[key]).map(key=>h('details',{class:'fy-details'},h('summary',{},({cycle:'短线周期',timing:'时机反馈',feedback:'历史反馈',sectorView:'板块结构'})[key]),renderEvidence(data[key]))));
+   const completeEmpty=!outsideSession&&!data.freezeUnavailable&&!data.boardFallback&&(!Object.hasOwn(data,'count')||data.count===0)&&(data.completeForScope===true||data.completeForScope!==false&&data.snapshotRetained===true&&data.count===0&&day===target);
    emptyReceipt=!current.length&&completeEmpty?[day?'原始交易日 '+day:'',active[1]+' · 当前范围已完成筛选，0只'].filter(Boolean).join(' · '):'';
-   unarchived=!current.length&&!completeEmpty&&!!(target||!active[3].startsWith('state:'));
+   unarchived=outsideSession||!current.length&&!completeEmpty&&!!(target||!active[3].startsWith('state:'));
    closeWatch=target&&(unarchived||day&&day!==target)?closingWatch(state):null;
-   status.textContent=unarchived?(target?target+' · '+active[1]+'尚无该日策略归档':active[1]+' · 本次返回空列表，完整扫描回执待核对'):
+   status.textContent=archiveState==='date-conflict'?active[1]+' · 策略归档日期无法核对':
+    unarchived?(target?target+' · '+active[1]+'尚无该日策略归档':active[1]+' · 本次返回空列表，完整扫描回执待核对'):
     [active[1],current.length+' 只',day?'原始交易日 '+day:'',data.isSnapshot||data.snapshotRetained?'保留快照':''].filter(Boolean).join(' · ');
    if(readTime){
     const at=ctx.lastRead;
@@ -904,8 +965,8 @@ export function renderOpportunities(route,ctx) {
    }
    if(data.note&&!unarchived)status.textContent+=' · '+data.note;
    paint(background);
-  }catch(error){if(ctx.signal.aborted||turn!==loadGeneration)return;if(!append){current=[];cursor='';emptyReceipt='';}if(error.body?.status==='snapshot-changed'){cursor='';load(false);return;}
-   if(closeSessionDay(state)){closeWatch=closingWatch(state);unarchived=!current.length;status.textContent=closeSessionDay(state)+' · '+active[1]+'读取未完成：'+error.message+'；历史参考单独展示。';paint(background);}
+  }catch(error){if(ctx.signal.aborted||turn!==loadGeneration)return;if(!append){current=[];cursor='';emptyReceipt='';archiveState='live';archiveDay=null;}if(error.body?.status==='snapshot-changed'){cursor='';load(false);return;}
+   if(target){closeWatch=closingWatch(state);unarchived=!current.length;status.textContent=target+' · '+active[1]+'读取未完成：'+error.message+'；历史参考单独展示。';paint(background);}
    else if(auctionHost){strategyIssue=error.message.includes('行情未就绪')?'共振筛选正在等本交易日的个股与板块行情。':error.message;status.textContent='竞价共振策略';paint(background);}
    else{status.textContent=error.message;status.className='fy-note error';if(!current.length)body.replaceChildren(empty('此次读取未完成',error.message));if(!background&&!/^正在计算[.。…]*$/.test(error.message))ctx.notify(error.message,'error');}}
   finally{if(turn===loadGeneration){loadMore.disabled=false;readingBoard=null;}}
@@ -1289,10 +1350,13 @@ export function reviewDate(value) {
  const day=String(value||'').replace(/[-/]/g,'').slice(0,8);
  return /^\d{8}$/.test(day)?day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6):null;
 }
-export function closeSessionDay(state={}) {
- if(Object.hasOwn(state,'closeSession'))return reviewDate(state.closeSession?.day);
+function closeSessionDayValue(state) {
+ if(Object.hasOwn(state,'closeSession'))return state.closeSession?.day??null;
  if(state.trading!==false&&!state.isSnapshot&&!state.dashboard?.isSnapshot)return null;
- return reviewDate(state.marketRecovery?.referenceDay||state.snapshotDay||state.dashboard?.snapshotDay);
+ return state.marketRecovery?.referenceDay||state.snapshotDay||state.dashboard?.snapshotDay||null;
+}
+export function closeSessionDay(state={}) {
+ return reviewDate(closeSessionDayValue(state));
 }
 // This watchlist is a public close observation. It never enters strategy scores,
 // signal counts, the candidate union, or the execution state.
@@ -1404,6 +1468,17 @@ export function publishedReasons(state,ctx,report){
   list.some(r=>r.source.startsWith('同花顺'))?safeLink('https://data.10jqka.com.cn/limit_up/','同花顺涨停聚焦'):null,
   brief?.url?safeLink(brief.url,'同花顺收盘复盘原文'):null);
 }
+export const reviewBreakCount=n=>Number.isSafeInteger(n)&&n>=0?n:null;
+// The native close report uses brokeHighHold; a recovered daily bar projects
+// that same flag as breakHigh. Never infer a negative from an absent flag.
+const highFlag=row=>row.breakHigh??row.brokeHighHold;
+const fieldNames={level:'板次',sector:'题材归属',opened:'开板次数',ma:'均线标记',high:'前高标记'};
+export function reviewCount(summary,key,count,unit=''){
+ const known=summary.observed[key],total=summary.rows.length;
+ const note=known?'已核 '+known+'/'+total:total?'缺'+fieldNames[key]:'暂无明细';
+ return {value:known?String(count):'缺项',note,
+  text:known?count+unit+(known<total?'（'+note+'）':''):note};
+}
 export function summarizeReview(review) {
  const rows=unique(rowsFrom(review)),sectors=new Map(),ladder=new Map();
  let unknownLevel=0;
@@ -1414,10 +1489,14 @@ export function summarizeReview(review) {
   if(name){if(!sectors.has(name))sectors.set(name,[]);sectors.get(name).push(row);}
  }
  const groups=[...sectors].map(([name,items])=>({name,items,count:items.length,highest:Math.max(0,...items.map(row=>Number.isInteger(row.limitUpCount)?row.limitUpCount:0))})).sort((a,b)=>b.count-a.count||b.highest-a.highest||a.name.localeCompare(b.name,'zh-CN'));
- const opened=rows.filter(row=>typeof row.breakCount==='number'&&Number.isFinite(row.breakCount)&&row.breakCount>0);
+ const withBreaks=rows.filter(row=>reviewBreakCount(row.breakCount)!==null);
+ const opened=withBreaks.filter(row=>row.breakCount>0);
+ const withHigh=rows.filter(row=>typeof highFlag(row)==='boolean');
  const belowMa=rows.filter(row=>row.aboveMa5===false),missingHistory=rows.filter(row=>typeof row.aboveMa5!=='boolean');
  const seals=rows.filter(row=>typeof row.sealAmount==='number'&&Number.isFinite(row.sealAmount)&&row.sealAmount>0).sort((a,b)=>b.sealAmount-a.sealAmount);
- return {rows,groups,ladder:[...ladder].sort((a,b)=>b[0]-a[0]),unknownLevel,opened,belowMa,missingHistory,seals,
+ const observed={level:rows.length-unknownLevel,sector:groups.reduce((n,g)=>n+g.count,0),
+  opened:withBreaks.length,ma:rows.length-missingHistory.length,high:withHigh.length};
+ return {rows,groups,observed,newHigh:withHigh.filter(highFlag),ladder:[...ladder].sort((a,b)=>b[0]-a[0]),unknownLevel,opened,belowMa,missingHistory,seals,
   first:ladder.get(1)?.length||0,continued:rows.length-(ladder.get(1)?.length||0)-unknownLevel,
   highest:ladder.size?Math.max(...ladder.keys()):null,reported:typeof review?.ztN==='number'&&Number.isFinite(review.ztN)?review.ztN:null};
 }
@@ -1442,8 +1521,9 @@ export function renderDailyReview(ctx) {
   const summary=summarizeReview(review),coverage=reviewCoverage(review),current=day===today,marketDay=reviewDate(state.dashboard?.snapshotDay||state.snapshotFieldDays?.dashboard||state.snapshotDay);
   if(!review){output.replaceChildren(empty('今日复盘尚未生成','等待服务端收盘行情与复盘任务，刷新只读取实际结果。'),sourcePool);return;}
   const dateNote=current?'原始交易日 '+day+' · 生成于 '+(review.time||'时间待核验'):day?'今天的报告尚未返回，下面保留 '+day+' 的原报告。':'报告缺少原始日期，不能标记为今日复盘。';
+  const countText=(key,n)=>reviewCount(summary,key,n,' 只').text;
   const summaryPanel=section(current?'今日复盘':day?'最近复盘 · '+day:'日期待核验的复盘',dateNote,
-   h('div',{class:'fy-grid two'},metric('复盘股票',summary.rows.length+' 只'),metric('首板',summary.first+' 只'),metric('连板',summary.continued+' 只'),metric('最高连板',summary.highest==null?'未知':summary.highest+' 板')),
+   h('div',{class:'fy-grid two'},metric('复盘股票',summary.rows.length+' 只'),metric('首板',countText('level',summary.first)),metric('连板',countText('level',summary.continued)),metric('最高连板',summary.highest==null?'未知':summary.highest+' 板')),
    h('p',{},summary.groups.length?'本次涨停样本最集中的板块是'+summary.groups[0].name+'，共 '+summary.groups[0].count+' 只；'+(summary.highest?'最高高度为 '+summary.highest+' 板。':'连板高度待核验。'):'板块证据不足，暂不判断主线。'),
    h('p',{class:'fy-muted'},'统计范围仅为这份复盘返回的股票，不代表全市场。'+(summary.reported!=null&&summary.reported!==summary.rows.length?'报告记录的输入数量 '+summary.reported+' 与明细 '+summary.rows.length+' 不一致，覆盖范围待核验。':'')+(summary.unknownLevel?'其中 '+summary.unknownLevel+' 只缺少有效连板高度。':'')),
    review.head&&h('details',{class:'fy-details'},h('summary',{},'原始收盘摘要'),h('p',{},review.head)));
@@ -1457,10 +1537,10 @@ export function renderDailyReview(ctx) {
   const sectors=section('强势主线','按复盘股票的主板块分组；集中度不等于次日表现',summary.groups.length?h('div',{class:'fy-grid two'},summary.groups.slice(0,6).map(group=>h('article',{class:'fy-item'},h('h3',{},group.name),h('p',{},group.count+' 只 · 最高 '+(group.highest||'未知')+' 板'),h('div',{class:'fy-inline'},group.items.slice(0,3).map(openRow)),h('p',{class:'fy-muted'},'来源：'+(review.themeSrc||'来源待核验'))))):empty('缺少板块归属','不能从股票名称推测题材。'));
   const ladder=section('连板梯队','直接查看各高度股票',summary.ladder.length?h('div',{class:'fy-grid two'},summary.ladder.map(([level,rows])=>h('article',{class:'fy-item'},h('h3',{},level===1?'首板':level+' 板'),h('p',{},rows.length+' 只'),h('div',{class:'fy-inline'},rows.slice(0,8).map(openRow)),rows.length>8&&h('small',{},'其余股票见下方完整清单')))):empty('连板数据不足'));
   const seals=section('封单与开板情况','仅分析本次涨停样本，不把涨停股中的开板记录当作全市场炸板率',
-   h('p',{},'接口记录有盘中开板的涨停股：'+summary.opened.length+' 只。未提供完整炸板池，无法计算全市场封板率、炸板率和晋级成功率。'),
-   summary.seals.length?table([{label:'股票',value:openRow},{label:'封单额',value:row=>money(row.sealAmount)},{label:'接口记录开板次数',value:row=>typeof row.breakCount==='number'?format(row.breakCount,0):'未知'}],summary.seals.slice(0,5)):empty('没有可核验的封单金额'));
+   h('p',{},'接口记录有盘中开板的涨停股：'+countText('opened',summary.opened.length)+'。未提供完整炸板池，无法计算全市场封板率、炸板率和晋级成功率。'),
+   summary.seals.length?table([{label:'股票',value:openRow},{label:'封单额',value:row=>money(row.sealAmount)},{label:'接口记录开板次数',value:row=>reviewBreakCount(row.breakCount)!==null?format(row.breakCount,0):'未知'}],summary.seals.slice(0,5)):empty('没有可核验的封单金额'));
   const risks=section('风险线索','逐条对应现有记录，不把缺失当作零风险',
-   h('p',{},'有开板记录 '+summary.opened.length+' 只；接口标记未站上 MA5 '+summary.belowMa.length+' 只；MA5 状态缺失 '+summary.missingHistory.length+' 只。'),
+   h('p',{},'有开板记录 '+countText('opened',summary.opened.length)+'；接口标记未站上 MA5 '+countText('ma',summary.belowMa.length)+'；MA5 状态缺失 '+summary.missingHistory.length+' 只。'),
    h('div',{class:'fy-inline'},unique([...summary.opened,...summary.belowMa]).slice(0,6).map(openRow)),
    note('现有复盘未提供完整资金原始时间、逐条新闻因果证据及失败样本；暂不据此推断资金持续流入或次日上涨概率。'));
   const plans=section('下一交易日观察重点','只采用与本次复盘同日的接力候选；候选不等于买入指令',
@@ -1520,11 +1600,11 @@ export function createStockDrawer(ctx) {
  const overview=h('section',{class:'fy-drawer-summary','aria-label':'个股概况'});
  let dailyFacts=null;
  const stockRisk=createRiskSummary(ctx,{title:'个股风险与执行约束',autoload:false});stockRisk.hidden=true;
- const decisionLinks=linkedDecisionPanel(ctx,{compact:true,when:selected=>selected.code===code&&selected.day===chartDay&&!!row?.decisionPlan});
+ const decisionLinks=linkedDecisionPanel(ctx,{compact:true,when:selected=>selected.code===code&&selected.day===chartDay&&!row?.historicalStrategyArchive&&!!row?.decisionPlan});
  const decisionRadar=createDrawerRadar(ctx,()=>({code,day:chartDay}));
  function paintSummary({localOnly=false}={}){
   const state=ctx.state||{},now=Date.now(),historical=row?.historicalClose;
-  const fact=state.dabanke?.day===chartDay&&state.dabanke.knownAt<=now?state.dabanke.facts?.[code]:null;
+  const fact=!row?.historicalStrategyArchive&&state.dabanke?.day===chartDay&&state.dabanke.knownAt<=now?state.dabanke.facts?.[code]:null;
   const tags=[...new Set([...(historical?[]:[offlineTheme]),...(Array.isArray(row?.themes)?row.themes:[]),...themes,...(fact?.themes||[])].filter(x=>typeof x==='string'&&x.trim()))];
   const cutoff=historical?Math.min(now,Date.parse(chartDay+'T23:59:59+08:00')):now;
   const issuer=historical?[]:row?.issuerEvidence?.events||[];
@@ -1554,7 +1634,11 @@ export function createStockDrawer(ctx) {
     h('p',{},'公告匹配 '+uniqueEvents.length+' 条；策略结论、行情及研究记录分别核对。')),
    h('details',{class:'fy-details',id:'fy-stock-notices-'+code},h('summary',{},'近期公告 · '+uniqueEvents.length+' 条'),
     uniqueEvents.length?uniqueEvents.map(e=>h('p',{},safeLink(e.url,e.title),' · '+dateTime(e.publishedAt))):h('p',{},'本次公告源中没有该股的匹配记录。')));
-  if(!localOnly){decisionLinks.refresh();decisionRadar.refresh();}
+  if(!localOnly){
+   decisionLinks.refresh();
+   decisionRadar.hidden=row?.historicalStrategyArchive===true;
+   if(!decisionRadar.hidden)decisionRadar.refresh();
+  }
   armExpiry();
  }
  function archivedEvents(){
@@ -1969,7 +2053,7 @@ export function createStockDrawer(ctx) {
  async function open(nextCode,nextRow,trigger) {
   dailyFacts=null;
   if(!/^\d{6}$/.test(nextCode))return;previousFocus=trigger||document.activeElement;generation++;controller?.abort();controller=new AbortController();code=nextCode;boundEvidence=nextRow?.code===nextCode;row=(boundEvidence?nextRow:ctx.findStock(nextCode))||{code:nextCode};daily=[];historySource='';historyBasis='';historyReceivedAt=null;historyTimeIssue='';historyLoading=false;loadQueued=false;period='day';tab='chart';chartInspectionDate=null;
-  const baseline=ctx.findStock(nextCode),baselineAt=quoteAt(baseline);
+  const baseline=row.historicalStrategyArchive?null:ctx.findStock(nextCode),baselineAt=quoteAt(baseline);
   const state=ctx.state||{},quoteDay=quoteAt(row)||baselineAt;
   chartDay=reviewDate(row.poolDay||row.tradeDate||row.quoteDate)||closeSessionDay(state)||
    (Number.isSafeInteger(quoteDay)&&quoteDay>0&&quoteDay<=Date.now()?new Date(quoteDay+28800000).toISOString().slice(0,10):reviewDate(state.marketClock?.day))||'';

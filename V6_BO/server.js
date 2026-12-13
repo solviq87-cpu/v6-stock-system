@@ -5804,8 +5804,22 @@ async function rebuildPool({follow = false} = {}) {
     coverage.listedWithoutPoolScore=listing.listed-listedScored;
   }
   for(const row of picked)if(stages.get(row.code)==='scored')stages.set(row.code,'published');
+  // Persist the per-security scan stages into the frozen archive: the
+  // in-memory stages Map alone left matured missed-selection review with
+  // no evidence. The public receipt carries only counts+hash (stages are
+  // editor-private, cf. the scanCode lookup); the full grouped archive
+  // rides only into the candidate-pool freeze sourceContext below, and
+  // the central freeze binds the same stagesHash via this receipt.
+  let scanStageArchive=null;
+  try{scanStageArchive=require('./src/core/candidate-scan-coverage').encodeScanStages(stages,
+    {day:tradeKey,snapshotVersion,receivedAt:universeReceivedAt,finishedAt:Date.now()});}
+  catch{console.error('[pool] 逐股扫描阶段归档编码失败，本次冻结仅保留聚合覆盖');}
+  // scanReceipt is the freeze sourceContext (full archive); the public
+  // candidateScanReceipt below is a summary-only copy of it. Keeping the
+  // original freeze call shape preserves the paper follow-up contract.
   const scanReceipt = {
     coverage, poolFunds:fundReview.summary(),
+    scanStages:scanStageArchive||require('./src/core/candidate-scan-coverage').summarizeScanStages(scanStageArchive),
       day:tradeKey, snapshotVersion, receivedAt:universeReceivedAt, finishedAt:Date.now(),
       strategyAttribution:V6ReferenceStrategyStats(picked,Date.now()),
       observed:coverage.uniqueReceived, eligible:all.length,
@@ -5813,7 +5827,8 @@ async function rebuildPool({follow = false} = {}) {
         S.klines.get(code)?.rows?.at(-1)?.date===tradeKey).length, evidenceMissing:unjudgedN,
     published:picked.length
   };
-  trace.sync('candidate.publish',span=>{S.candidatePool = picked;S.candidateScanReceipt=scanReceipt;latestCandidateStages={receipt:scanReceipt,stages,funds:new Map(scored.map(c=>[c.code,c.poolFunds])),fundsArchiveTicket:poolFundsArchiveTicket,fundsArchiveCodes:new Set(flowMiss)};if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
+  const scanReceiptSummary={...scanReceipt,scanStages:require('./src/core/candidate-scan-coverage').summarizeScanStages(scanStageArchive)};
+  trace.sync('candidate.publish',span=>{S.candidatePool = picked;S.candidateScanReceipt=scanReceiptSummary;latestCandidateStages={receipt:scanReceiptSummary,stages,funds:new Map(scored.map(c=>[c.code,c.poolFunds])),fundsArchiveTicket:poolFundsArchiveTicket,fundsArchiveCodes:new Set(flowMiss)};if(!picked.length)span.mark('skipped','NO_CANDIDATE');});
   freezePublishedPickRows('candidate-pool',picked,tradeKey,{sourceContext:scanReceipt});
   if (follow) {
     try { await followSystemPicks(picked,tradeKey,scanIsCurrent); }
@@ -11807,7 +11822,7 @@ const _fsPrivateQueue = FSQ.createQueue(
       cb(saved.ok,saved.msg);
     },()=>{job.deliveryAudit?.receipt(attempt,'unknown');cb(false,'送达结果未知：私密请求异常');});
   },
-  { minGap: 1200, maxQ: 200, retry: 2,
+  { minGap: 1200, maxQ: 200, retry: 2, criticalPendingSlots:16,
     scheduleAttempt:(job,attempt)=>feishuTransportScheduler.schedule({key:job.id,...attempt}),
     log: { warn: m => console.warn('[feishu-private] ' + m), error: m => console.error('[feishu-private] ' + m) } }
 );
@@ -13275,7 +13290,14 @@ function marketCardState(kind,value){
   return {...state,fastStockMoves:privateFastStockMoves||marketFastStockMoves||null};
 }
 function marketCardResponse(kind,board,value,max){const context=marketCardContext();
-  if(context.session.trading){closingCardSnapshots.remember(kind+':'+board,value,context);return value;}
+  if(context.session.trading){
+    closingCardSnapshots.remember(kind+':'+board,value,context);
+    // The display overlay belongs to the live HTTP response only, after the
+    // original (unmodified) research result has been archived.
+    const batch=boardQuotePublication();
+    return require('./src/core/dashboard-view').projectMarketCardQuotes(kind,value,
+      {stocks:batch.rows,stocksAt:batch.at,stocksVersion:batch.version});
+  }
   return closedMarketCard(kind,board,max);
 }
 function closedMarketCard(kind,board,max){

@@ -79,7 +79,6 @@ test('provider, calendar, identity or intraday time changes cannot be smoothed o
   records=>records[0].data.study.sectors[0].category='illegal',
   records=>records[0].data.marketQuoteCoveragePct=70,
   records=>records[0].data.study.observedAt=0,
-  records=>records[0].data.classificationVersion='other-version',
   records=>records[0].data.study.sectors[0].memberCount=6
  ];
  for(const mutate of cases){
@@ -91,6 +90,14 @@ test('provider, calendar, identity or intraday time changes cannot be smoothed o
    assert.equal(sector.fiveSession.status,'unknown');
   }
  }
+ // A classification-version move with fully disclosed members is described
+ // and disclosed, never smoothed into frozen-set semantics.
+ const versioned=all();versioned[0].data.classificationVersion='other-version';
+ const vf=evaluate(versioned,{tradeDates:dates,asOf:end}).sectors.find(x=>x.code==='BK1').fiveSession;
+ assert.equal(vf.status,'descriptive-unverified');
+ assert.equal(vf.label,'five-session-membership-changed');
+ assert.deepEqual(vf.membershipChange.classificationVersions,['other-version','stable-membership-v1']);
+ assert.notEqual(vf.membershipIdentityStatus,'matching-frozen-set');
  assert.equal(evaluate(all(),{tradeDates:['2026-11-04','2026-11-06','2026-11-05'],asOf:end}).status,'unknown');
  const off=all();off[0]=make(dates[0],{clock:'14:45'});
  assert.equal(evaluate(off,{tradeDates:dates,asOf:end}).reason,'intraday-snapshot-times-not-aligned');

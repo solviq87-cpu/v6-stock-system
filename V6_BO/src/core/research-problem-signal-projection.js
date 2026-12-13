@@ -36,26 +36,14 @@ const hash64 = x => typeof x === 'string' && /^[a-f0-9]{64}$/.test(x);
 const finite = x => typeof x === 'number' && Number.isFinite(x);
 const text = (x, max = 600) => typeof x === 'string' && x.trim() && x.length <= max ? x.trim() : null;
 
-// 消费侧兼容词表：与 #1069 review-case-contract 的 CASE_TYPES /
-// LEARNING_ELIGIBLE_TYPES / EXCLUSION_KINDS 及 pick-review-diagnostics
-// 的 WARNING_CODES / FAILURE_KINDS 保持一致；#1069/#1077 未合并前
-// 本模块不 import 它们（dev 上不存在），合并后应改 import 单一来源。
-const CASE_TYPES = ['success', 'failure', 'missed', 'correct-rejection', 'ordinary-non-hit', 'unknown'];
-const LEARNING_ELIGIBLE_TYPES = ['success', 'failure', 'missed', 'correct-rejection'];
-const EXCLUSION_KINDS = ['held-position', 'sealed-limit', 'plan-incomplete',
-  'risk-reward-discipline', 'conclusion-not-watchable', 'weather-position-cap',
-  'quote-gate', 'score-or-evidence-insufficient'];
-const WARNING_CODES = ['duplicate-review-row', 'quote-coverage-declined-intraday',
-  'scan-evidence-incomplete', 'no-selected-records', 'sector-concentration',
-  'quote-coverage-below-prior-day', 'quote-latency-above-prior-day',
-  'consecutive-zero-selection-days', 'consecutive-down-selection-days'];
-const FAILURE_KINDS = ['down', 'missing', 'conflict', 'suspended', 'invalid', 'unknown'];
+// 消费侧兼容词表单一来源（集成候选收敛原镜像表）：CASE_TYPES /
+// LEARNING_ELIGIBLE_TYPES / EXCLUSION_KINDS / MISSED_REASONS /
+// MAX_TRIAL_BUDGET 来自 #1069 review-case-contract，WARNING_CODES /
+// FAILURE_KINDS 来自 pick-review-diagnostics；本模块不得再自带词表。
+const { CASE_TYPES, LEARNING_ELIGIBLE_TYPES, EXCLUSION_KINDS, MISSED_REASONS,
+  MAX_TRIAL_BUDGET } = require('./review-case-contract');
+const { WARNING_CODES, FAILURE_KINDS } = require('./pick-review-diagnostics');
 const MAX_INPUT = 500, MAX_REFS = 50;
-// 试验预算上限镜像原研究问题入口 experimentBudget=20，与 #1069
-// review-case-contract MAX_TRIAL_BUDGET 同口径；超限草案拒绝。
-const MAX_TRIAL_BUDGET = 20;
-const MISSED_REASONS = ['normal-exclusion', 'missing-data', 'missed-scan',
-  'late-signal', 'out-of-scope', 'design-defect', 'unknown'];
 const FLAGS = { readOnly: true, canTrade: false, canNotify: false,
   changesWeights: false, autoPromotion: false, promotionEligible: false,
   productionApproved: false, statisticalAdvantageVerified: false };

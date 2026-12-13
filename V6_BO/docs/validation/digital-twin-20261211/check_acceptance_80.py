@@ -144,21 +144,45 @@ def validate(data, projection_only=False):
                         # A later additive consumer does not rewrite the old audit.
                         # Match its exact original bytes AND pin the current file;
                         # no generic skip, historical Git read, or relaxed digest.
-                        spec = data['historicalSourceBindings20261213']
-                        manifest_raw = (REPO / spec['path']).read_bytes()
-                        assert hashlib.sha256(manifest_raw).hexdigest() == spec['sha256']
-                        saved = json.loads(manifest_raw)
-                        assert descriptor['path'] == saved['auditPath']
-                        assert hashlib.sha256(audit_raw).hexdigest() == saved['auditSha256']
-                        entries = [x for x in saved['rows'] if x['path'] == artifact['path']]
-                        assert len(entries) == 1 and len(saved['rows']) == 3
-                        entry = entries[0]
+                        # Additive-consumer source history manifests, one per
+                        # signed file changed after its audit batches. Each
+                        # pins the exact original bytes and the current file;
+                        # the audit count is fixed per file, never generic.
+                        history_specs = {
+                            'V6_BO/src/core/daily-pick-review.js':
+                                ('historicalDailyPickReviewBindings20261213', 3),
+                            'V6_BO/src/core/pick-review-diagnostics.js':
+                                ('historicalDiagnosticsBindings20261213', 2),
+                        }
+                        if artifact['path'] in history_specs:
+                            spec_key, audit_count = history_specs[artifact['path']]
+                            spec = data[spec_key]
+                            manifest_path = (REPO / spec['path']).resolve()
+                            assert manifest_path.is_relative_to(REPO.resolve())
+                            manifest_raw = manifest_path.read_bytes()
+                            assert hashlib.sha256(manifest_raw).hexdigest() == spec['sha256']
+                            entry = json.loads(manifest_raw)
+                            assert entry['path'] == artifact['path']
+                            assert len(entry['audits']) == audit_count
+                            assert entry['audits'].count({'path': descriptor['path'], 'sha256': hashlib.sha256(audit_raw).hexdigest()}) == 1
+                        else:
+                            spec = data['historicalSourceBindings20261213']
+                            manifest_raw = (REPO / spec['path']).read_bytes()
+                            assert hashlib.sha256(manifest_raw).hexdigest() == spec['sha256']
+                            saved = json.loads(manifest_raw)
+                            assert descriptor['path'] == saved['auditPath']
+                            assert hashlib.sha256(audit_raw).hexdigest() == saved['auditSha256']
+                            entries = [x for x in saved['rows'] if x['path'] == artifact['path']]
+                            assert len(entries) == 1 and len(saved['rows']) == 3
+                            entry = entries[0]
                         assert entry['current'] == {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
                         archive_path = (REPO / entry['archive']).resolve()
                         assert archive_path.is_relative_to(REPO.resolve())
                         compressed = archive_path.read_bytes()
                         assert entry['compressed'] == {'bytes': len(compressed), 'sha256': hashlib.sha256(compressed).hexdigest()}
-                        raw = gzip.decompress(compressed)
+                        # 'identity' archives store the original UTF-8 source
+                        # verbatim; anything else must be the pinned gzip.
+                        raw = compressed if entry.get('archiveEncoding') == 'identity' else gzip.decompress(compressed)
                         assert entry['original'] == {'bytes': artifact['bytes'], 'sha256': artifact['sha256']}
                     assert len(raw) == artifact['bytes'] and hashlib.sha256(raw).hexdigest() == artifact['sha256']
                 for record in audit['retainedIncomplete']:
@@ -380,7 +404,23 @@ def validate(data, projection_only=False):
         for artifact in later['bindings']:
             absolute = (REPO / artifact['path']).resolve()
             assert absolute.is_relative_to(REPO.resolve()) and absolute.is_file()
-            assert hashlib.sha256(absolute.read_bytes()).hexdigest() == artifact['sha256'], artifact['path']
+            raw = absolute.read_bytes()
+            if hashlib.sha256(raw).hexdigest() != artifact['sha256']:
+                # #1070 62.f changed feishuq.js after the #1016 binding.
+                # Same rule as the audit source-history manifests: exact
+                # original bytes archived and pinned, current bytes pinned,
+                # the historical binding itself never rewritten.
+                assert artifact['path'] == 'V6_BO/feishuq.js', artifact['path']
+                spec = data['historicalFeishuqBindings20261213']
+                manifest_raw = (REPO / spec['path']).read_bytes()
+                assert hashlib.sha256(manifest_raw).hexdigest() == spec['sha256']
+                entry = json.loads(manifest_raw)
+                assert entry['path'] == artifact['path']
+                assert entry['current'] == {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+                archived = (REPO / entry['archive']).read_bytes()
+                assert entry['archiveEncoding'] == 'identity'
+                assert entry['original'] == {'bytes': len(archived), 'sha256': hashlib.sha256(archived).hexdigest()}
+                assert entry['original']['sha256'] == artifact['sha256']
         ci = json.loads((HERE / 'integration-1016-merged.json').read_text(encoding='utf-8'))
         assert len(ci['checks']) == later['integration']['checks'] == 42
         assert all(check['status'] == 'completed' and check['conclusion'] == 'success' for check in ci['checks'])

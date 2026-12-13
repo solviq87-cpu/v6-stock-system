@@ -45,6 +45,14 @@ const routes=process.env.FAYO_STATION_ROUTES?process.env.FAYO_STATION_ROUTES.spl
    const colors=await page.locator('.sheet-body .fy-station-card').first().evaluate(e=>({paper:getComputedStyle(e).backgroundColor,ink:getComputedStyle(e).color}));
    report.checks.push({width,theme,shadowColors:colors});
    await page.evaluate(()=>location.hash='#/lab/shortline-overview');await page.locator('.sheet-body .record-head small').first().waitFor();
+   // Mounted shadow content can precede its separate CSS fetches. Measure
+   // the original colors once all three actual stylesheets have loaded.
+   await page.waitForFunction(()=>{
+    const root=document.querySelector('.fy-shortline-sheet')?.shadowRoot;
+    if(!root?.querySelector('.record-head small'))return false;
+    const sheets=[...root.querySelectorAll('link[rel=stylesheet]')];
+    return sheets.length===3&&sheets.every(link=>link.sheet!==null);
+   });
    const contrast=await page.locator('.sheet-body .record-head small').first().evaluate(e=>{
     const rgb=s=>s.match(/[\d.]+/g).map(Number),fg=rgb(getComputedStyle(e).color);let n=e,bg;
     while(n){const c=rgb(getComputedStyle(n).backgroundColor);if(c.length===3||c[3]===1){bg=c;break;}n=n.parentElement;}

@@ -4,7 +4,7 @@ import {sectorRoles,roleBadge,recordedRole,observedBadge} from './stock-roles.js
 // All figures come from the existing authenticated state and retain their original evidence.
 // No synthetic quotes, trade actions or new backend contracts are introduced here.
 import {h,updateReadout,button,empty,section,format,money,percent,direction,dayLabel,dateTime,table,icon} from './ui.js';
-import {ticker,quoteLabel,rowsFrom,summarizeReview,reviewCoverage,reviewDate,projectDecisionBrief,selectResearchPicks,researchPickPanel,replaceKeepingStockFocus,recoveryDisclosure,observedMarketValues,coveragePanel,closeSessionDay,closingWatch,closingWatchPanel,distributionPanel,publishedReasons,sectorCapitalGroups,sectorMeter} from './market.js';
+import {ticker,quoteLabel,rowsFrom,summarizeReview,reviewCount,reviewBreakCount,reviewCoverage,reviewDate,projectDecisionBrief,selectResearchPicks,researchPickPanel,replaceKeepingStockFocus,recoveryDisclosure,observedMarketValues,coveragePanel,closeSessionDay,closingWatch,closingWatchPanel,distributionPanel,publishedReasons,sectorCapitalGroups,sectorMeter} from './market.js';
 import {newsRows,stockReasons,limitReasonEvidence,reviewSupplier,recoveredMetric} from './market-evidence.js';
 import {createDecisionBrief} from './decision-brief.mjs';
 import {createTradingHome,homeEmpty,adaptivePanel} from './home-layout.js';
@@ -189,7 +189,7 @@ function renderReviewRows(summary,ctx,tradeDate,expanded=false,onExpand=()=>{}) 
   {label:'股票 / 代码',value:open},
   {label:'板次',value:row=>h('span',{class:'fy-terminal-mobile-board'},Number.isInteger(row.limitUpCount)&&row.limitUpCount>0?row.limitUpCount+' 板':'未知')},
   {label:'封单金额',value:row=>measured(row.sealAmount,money)},
-  {label:'开板次数',value:row=>measured(row.breakCount,number)},
+  {label:'开板次数',value:row=>measured(reviewBreakCount(row.breakCount),number)},
   {label:'换手率',value:row=>valid(row.turnover)?format(row.turnover,2)+'%':'来源补采中'},
   {label:'主力净额',value:row=>h('span',{class:direction(row.mainInflow)},measured(row.mainInflow,money),row.flowSource&&h('small',{class:'fy-muted'},' · '+row.flowSource))},
   {label:'5 日线',value:row=>typeof row.aboveMa5==='boolean'?h('span',{class:'fy-reference-ma', 'data-above':String(row.aboveMa5)},row.aboveMa5?'线上':'线下'):'均线采集中'},
@@ -202,14 +202,15 @@ function renderReviewRows(summary,ctx,tradeDate,expanded=false,onExpand=()=>{}) 
   const level=Number.isInteger(row.limitUpCount)&&row.limitUpCount>0?row.limitUpCount+' 板':'板次待核验';
   const items=[
    ['封单金额',measured(row.sealAmount,money)],
-   ['开板',measured(row.breakCount,n=>number(n)+' 次')],
+   ['开板',measured(reviewBreakCount(row.breakCount),n=>number(n)+' 次')],
    ['换手率',valid(row.turnover)?format(row.turnover,2)+'%':'来源补采中'],
    ['主力净额',measured(row.mainInflow,money)]
   ];
   return h('article',{class:'fy-terminal-mobile-stock','data-code':row.code},
    h('div',{class:'fy-terminal-mobile-stock-head'},
     open(row),h('span',{class:'fy-terminal-mobile-board'},level)),
-   h('p',{class:'fy-terminal-mobile-sector'},row.sector||'题材待核验'),
+   h('p',{class:'fy-terminal-mobile-sector'},row.sector||'题材待核验',' · ',
+    typeof row.aboveMa5==='boolean'?(row.aboveMa5?'5 日线上':'5 日线下'):'缺均线标记'),
    h('dl',{class:'fy-terminal-mobile-metrics'},items.map(([label,value])=>
     h('div',{},h('dt',{},label),h('dd',{},value)))),
    h('div',{class:'fy-terminal-mobile-basis'},h('strong',{},'涨停原因'),reasonView(row)),
@@ -230,18 +231,20 @@ function renderReviewRows(summary,ctx,tradeDate,expanded=false,onExpand=()=>{}) 
   summary.rows.length>data.length?h('p',{class:'fy-terminal-hint'},'当前页面最多展示200条原复盘明细；其余请打开详细复盘。'):null);
 }
 
+function reviewStat(summary,label,key,count,note='',kind=''){
+ const item=reviewCount(summary,key,count);
+ return [label,item.value,item.note+(note?' · '+note:''),kind];
+}
 function referenceReviewStats(review,summary,source) {
- const knownHigh=summary.rows.filter(row=>typeof row.breakHigh==='boolean');
- const knownMA=summary.rows.filter(row=>typeof row.aboveMa5==='boolean');
  const proofCount=summary.rows.filter(row=>limitReasonEvidence(row,row.reasonRaw,review?.date)).length;
  return [
   [source?'来源池涨停总数':'复盘涨停样本',source?number(source.reportedCount):review?number(summary.rows.length):'—',source?'源端 '+number(source.returnedCount)+' 条 · 明细 '+number(summary.rows.length)+' 只':review?.displayScope||'本次复盘明细','accent'],
-  ['首板',review?number(summary.first):'—','本次复盘样本'],
-  ['连板',review?number(summary.continued):'—','本次复盘样本'],
-  ['题材数',review?number(summary.groups.length):'—','按已返回明细归组'],
-  ['开板记录',summary.rows.some(r=>Number.isInteger(r.breakCount))?number(summary.opened.length):'—','不是全市场炸板率','calm'],
-  knownMA.length?['5日线上',number(knownMA.filter(r=>r.aboveMa5).length),'已核 '+knownMA.length+' 只']:['已核涨停原因',number(proofCount),'同日来源标注'],
-  knownHigh.length?['破前高',number(knownHigh.filter(r=>r.breakHigh).length),'已核 '+knownHigh.length+' 只']:['最高连板',summary.highest?number(summary.highest)+' 板':'—','已知梯队']
+  reviewStat(summary,'首板','level',summary.first),
+  reviewStat(summary,'连板','level',summary.continued),
+  reviewStat(summary,'题材数','sector',summary.groups.length,'按明细归组'),
+  reviewStat(summary,'开板记录','opened',summary.opened.length,'不是全市场炸板率','calm'),
+  summary.observed.ma?reviewStat(summary,'5日线上','ma',summary.observed.ma-summary.belowMa.length):['已核涨停原因',number(proofCount),'同日来源标注'],
+  summary.observed.high?reviewStat(summary,'破前高','high',summary.newHigh.length):['最高连板',summary.highest?number(summary.highest)+' 板':'—','已知梯队']
  ];
 }
 
@@ -271,25 +274,28 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
  const filters=h('div',{class:'fy-reference-review-filters','aria-label':'复盘明细筛选'});
  let reviewExpanded=false,reviewStamp='';
  function paintReview(summary) {
-  const groups=[['all','全部',summary.rows],['first','首板',summary.rows.filter(r=>r.limitUpCount===1)],
-   ['continued','连板',summary.rows.filter(r=>Number.isInteger(r.limitUpCount)&&r.limitUpCount>1)],
-   ['opened','有开板记录',summary.opened],['new-high','破前高',summary.rows.filter(r=>r.breakHigh===true)]];
+  const groups=[['all','全部',summary.rows],['first','首板',summary.rows.filter(r=>r.limitUpCount===1),'level'],
+   ['continued','连板',summary.rows.filter(r=>Number.isInteger(r.limitUpCount)&&r.limitUpCount>1),'level'],
+   ['opened','有开板记录',summary.opened,'opened'],['new-high','破前高',summary.newHigh,'high']];
   if(!filters.children.length){
    for(const [key,label] of groups){
     filters.append(button(label,()=>{reviewFilter=key;paintReview(summarizeReview(ctx.state?.review));},'quiet'));
    }
   }
-  for(const [index,[key,label,rows]] of groups.entries()){
+  for(const [index,[key,label,rows,field]] of groups.entries()){
    const control=filters.children[index];
-   control.textContent=label+' '+rows.length;
+   control.textContent=label+' '+(field?reviewCount(summary,field,rows.length).text:rows.length);
    control.setAttribute('aria-pressed',String(key===reviewFilter));
   }
-  const rows=groups.find(([key])=>key===reviewFilter)[2];
-  const stamp=JSON.stringify([ctx.state?.review?.date,reviewFilter,reviewExpanded,rows]);
+  const [,,rows,field]=groups.find(([key])=>key===reviewFilter);
+  // An empty filter may stay empty while new evidence arrives. Update its
+  // explanation as well, without resetting the user's selection.
+  const coverage=field?reviewCount(summary,field,rows.length):null;
+  const stamp=JSON.stringify([ctx.state?.review?.date,reviewFilter,reviewExpanded,rows,coverage?.note]);
   if(reviewStamp===stamp)return;
   reviewStamp=stamp;
   updateReadout(list,rows.length||reviewFilter==='all'?renderReviewRows({...summary,rows},ctx,ctx.state?.review?.date,reviewExpanded,open=>{reviewExpanded=open;paintReview(summarizeReview(ctx.state?.review));}):
-   empty('该筛选下暂无复盘记录'));
+   empty(coverage?.value==='缺项'?'无法判定是否命中':'该筛选下暂无复盘记录',coverage?.note));
  }
  reviewHost.children[0].append(filters);
  const quick=h('details',{class:'fy-terminal-quick'},
@@ -479,12 +485,11 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
   updateStats(statsHost,view.classList.contains('fy-reference-review')?referenceReviewStats(review,summary,source):[
    ['历史收盘源端涨停',useUp?number(upObs.value):source?number(source.reportedCount):'—',useUp?sourceText(upObs):source?'东财源端记录 · '+day:'','accent'],
    ['复盘明细',review?number(summary.rows.length):'—','实际接收分析条目'],
-   ['首板',review?number(summary.first):'—','报告明细内'],
-   ['连板',review?number(summary.continued):'—','报告明细内'],
+   ...(review?[reviewStat(summary,'首板','level',summary.first),reviewStat(summary,'连板','level',summary.continued)]:[]),
    ['历史收盘最高板',useHeight?number(heightObs.value):summary.highest!==null?number(summary.highest):'—',useHeight?sourceText(heightObs):summary.highest!==null?'连板梯队 · '+day:''],
-   ['涨停题材',review?number(summary.groups.length):'—','按明细归组'],
-   ['有开板记录',review?number(summary.opened.length):'—','不等于全市场炸板数'],
-   ['5日线上',review?number(summary.rows.filter(row=>row.aboveMa5===true).length):'—','仅统计明确为真的条目']
+   ...(review?[reviewStat(summary,'涨停题材','sector',summary.groups.length,'按明细归组'),
+    reviewStat(summary,'有开板记录','opened',summary.opened.length,'不等于全市场炸板数'),
+    reviewStat(summary,'5日线上','ma',summary.observed.ma-summary.belowMa.length)]:[])
   ].filter(([,value])=>value!=='—'));
   const mismatch=source&&source.reportedCount!==summary.rows.length;
   const incomplete=coverage.sourceIncomplete===true;
@@ -499,7 +504,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
    reportGap?'报告 '+number(reported)+' 只 / 明细 '+number(summary.rows.length)+' 只':
    !source?'当前仅有已回传的个股记录':'统计一致不等于行情实时或交易条件成立';
   updateReadout(reviewSnapshot,...(source?[h('strong',{},number(source.reportedCount)+' 只 · 源端涨停')]:[]),
-   ...(day?[h('span',{},day)]:[]),...(review?[h('div',{},h('span',{},'首板 '+number(summary.first)),h('span',{},'连板 '+number(summary.continued)),summary.highest===null?null:h('span',{},'最高 '+number(summary.highest)+' 板'))]:[]));
+   ...(day?[h('span',{},day)]:[]),...(review?[h('div',{},h('span',{},'首板 '+reviewCount(summary,'level',summary.first).text),h('span',{},'连板 '+reviewCount(summary,'level',summary.continued).text),summary.highest===null?null:h('span',{},'最高 '+number(summary.highest)+' 板'))]:[]));
   updateReadout(prioritiesHost,
    h('div',{class:'fy-terminal-priority','data-focus':'market'},
     h('span',{},'市场'),h('strong',{},marketMode),marketDay?h('small',{},'原始快照交易日 '+marketDay):null),

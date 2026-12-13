@@ -6,7 +6,7 @@ import {createProducerStrategyEvaluation,completeDaySpread} from './producer-str
 
 const labels={'calendar-unknown':'日历缺失','pending-close':'待收盘','missing-bar':'缺少同口径收盘档案',
  'awaiting-review':'等待后台回验','invalid-bar':'原始日线证据无效',conflict:'多个原始版本冲突','suspended-or-no-volume':'停牌或无成交',
- 'basis-unknown':'参考价口径未知','volume-unknown':'成交量未知','corporate-action-unknown':'公司行为待核验',observed:'已回验'};
+ 'invalid-return':'原价变动待核对','source-unavailable':'原档案不可用或超出复核范围','basis-unknown':'参考价口径未知','volume-unknown':'成交量未知','corporate-action-unknown':'公司行为待核验',observed:'已回验'};
 export function reviewPathText(path){
  const prefix='T+'+path.days+' · ';
  if(path.status!=='observed'){
@@ -25,6 +25,17 @@ export function reviewPathText(path){
   ' · 最高 '+format(path.high,2)+' 元（'+path.highDay+'） · 最低 '+format(path.low,2)+' 元（'+path.lowDay+'）'+
   ' · 最大有利变动 '+format(path.mfePct,2)+'% · 最大不利变动 '+format(path.maePct,2)+'% · '+levels;
 }
+// On a full read the same worker also rechecks the original unadjusted bars.
+// A withdrawal invalidates the current display, not the saved receipt. A missing
+// previous close affects the comparison only: never use nextSession as this gate.
+function visibleWindow(row,w){
+ if(row?.role!=='selected'||![1,3,5,10,20].includes(w?.days)||w.status!=='observed'||!Array.isArray(row.reviewPaths))return w;
+ const matches=row.reviewPaths.filter(path=>path?.days===w.days);
+ const path=matches.length===1?matches[0]:null;
+ const status=path?.target===w.target&&path?.days===w.days?path.status:'conflict';
+ if(status==='observed')return w;
+ return {days:w.days,target:w.target,status:Object.hasOwn(labels,status)&&status!=='pending-close'?status:'source-unavailable'};
+}
 // Only the original frozen selected sample and its first follow-up window.
 export function frozenReviewCounts(result){
  const c=result?.counts,keys=['selected','observed','up','down','flat','unknown','pending'];
@@ -32,10 +43,28 @@ export function frozenReviewCounts(result){
     !keys.every(k=>Number.isSafeInteger(c[k])&&c[k]>=0)||
     c.up+c.down+c.flat!==c.observed||c.observed+c.unknown+c.pending!==c.selected||
     (result.status==='selected')!==(c.selected>0))return null;
- return Object.fromEntries(keys.map(k=>[k,k==='selected'&&result.status==='coverage-incomplete'?null:c[k]]));
+ const resultCounts=Object.fromEntries(keys.map(k=>[k,k==='selected'&&result.status==='coverage-incomplete'?null:c[k]]));
+ // Never promote an unverified row or mutate the saved totals. Summary-only
+ // reads have no row-level recheck; label that boundary in the panel below.
+ for(const row of Array.isArray(result.rows)?result.rows:[]){
+  const w=row?.windows?.[0];
+  if(visibleWindow(row,w)===w)continue;
+  const direction=w.changePct>0?'up':w.changePct<0?'down':'flat';
+  if(!Number.isFinite(w.changePct)||resultCounts[direction]===0)return null;
+  resultCounts[direction]--;resultCounts.observed--;resultCounts.unknown++;
+ }
+ return resultCounts;
+}
+
+export function reviewWindowText(row,saved){
+ const w=visibleWindow(row,saved),o=w.ohlc;
+ if(w!==saved)return 'T+'+w.days+' '+(w.target||'日期未知')+' · '+labels[w.status];
+ return 'T+'+w.days+' '+(w.target||'日期未知')+' · '+(Object.hasOwn(labels,w.status)?labels[w.status]:'待核验')+
+     (o?' · 开 '+format(o.open,2)+' 高 '+format(o.high,2)+' 低 '+format(o.low,2)+' 收 '+format(o.close,2):'')+
+     (Number.isFinite(w.rawChangePct)?' · 原价变动 '+format(w.rawChangePct,2)+'%（未扣费）':'')+(w.benchmark?.status==='observed'?' · 同起点指数变动 '+format(w.benchmark.changePct,2)+'%':' · 同起点指数待核对')+(w.order?' · 同日触及目标与止损，先后未知':'');
 }
 export function firstReviewWindowState(row){
- const w=Array.isArray(row?.windows)?row.windows[0]:null;
+ const w=Array.isArray(row?.windows)?visibleWindow(row,row.windows[0]):null;
  if(w?.days!==1)return 'unknown';
  if(w.status==='pending-close')return 'pending';
  return w.status==='observed'&&typeof w.changePct==='number'&&Number.isFinite(w.changePct)?'observed':'unknown';
@@ -270,7 +299,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
      sections.push(h('article',{},h('h4',{},'T+'+w.days),h('p',{},counts('入选',w.selected)),h('p',{},counts('对照',w.controls))));
     }
     if(sections.length)body.append(h('details',{'data-horizon-diagnostics':true},h('summary',{},'长期限入选与对照'),
-     h('p',{},'每次冻结内按股票去重。同股多次冻结分别计数，缺少原回执计为未知。收高或收低相对原参考价，不代表独立交易。'),...sections));
+     h('p',{},'按原冻结及已保存回执统计，不是下方逐股原档案复核结果。每次冻结内按股票去重。同股多次冻结分别计数，缺少原回执计为未知。收高或收低相对原参考价，不代表独立交易。'),...sections));
    }
    body.append(h('details',{},h('summary',{},'漏选、拦截及策略对照'),
     h('p',{},'当时冻结的对照 '+controls.total+' · 有结果 '+controls.observed+' · 后续上涨 '+controls.up+' · 下跌 '+controls.down),
@@ -317,11 +346,9 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
     const stayed=row.study.without.filter(x=>x.codes.includes(row.code)).length;
     section.append(h('p',{},'保留相同个股门禁，逐组移除策略投票后，仍入选 '+stayed+' / '+row.study.without.length+' 组。独立收益待验证。'));
    }
-   for(const w of row.windows){
-    const o=w.ohlc;
-    section.append(h('p',{class:'fy-pick-review-window','data-review-status':Object.hasOwn(labels,w.status)?w.status:'unknown'},'T+'+w.days+' '+(w.target||'日期未知')+' · '+(Object.hasOwn(labels,w.status)?labels[w.status]:'待核验')+
-     (o?' · 开 '+format(o.open,2)+' 高 '+format(o.high,2)+' 低 '+format(o.low,2)+' 收 '+format(o.close,2):'')+
-     (Number.isFinite(w.rawChangePct)?' · 原价变动 '+format(w.rawChangePct,2)+'%（未扣费）':'')+(w.benchmark?.status==='observed'?' · 同起点指数变动 '+format(w.benchmark.changePct,2)+'%':' · 同起点指数待核对')+(w.order?' · 同日触及目标与止损，先后未知':'')));
+   for(const saved of row.windows){
+    const w=visibleWindow(row,saved);
+    section.append(h('p',{class:'fy-pick-review-window','data-review-status':Object.hasOwn(labels,w.status)?w.status:'unknown'},reviewWindowText(row,saved)));
    }
    if(row.scenario)section.append(h('details',{},h('summary',{},'周五至周二的四个研究时点'),
     ...row.scenario.stages.map(stage=>h('p',{},stage.label+' · '+dateTime(stage.cutoff)+' · '+
@@ -346,7 +373,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
    const c=frozenReviewCounts(data);
    if(c){
     const entries=[['已冻结入选',c.selected,'selected'],['T+1 已回验',c.observed,'observed'],['上涨',c.up,'up'],['下跌',c.down,'down'],['持平',c.flat,'flat'],['未知',c.unknown,'unknown'],['待收盘',c.pending,'pending']];
-    summary.replaceChildren(h('span',{class:'fy-review-count-scope'},(c.selected===null?'扫描覆盖不完整，入选总数未知；':'')+'T+1 统计仅限原冻结入选名单及留存时段，不代表交易收益。涨跌相对入选价，逐股另列较昨收变化。'),
+    summary.replaceChildren(h('span',{class:'fy-review-count-scope'},(c.selected===null?'扫描覆盖不完整，入选总数未知；':'')+(fullRead?'':'已保存的回验摘要，展开后复核原档案。')+'T+1 统计仅限原冻结入选名单及留存时段，不代表交易收益。涨跌相对入选价，逐股另列较昨收变化。'),
      ...entries.map(([label,value,kind])=>h('span',{class:'fy-review-count','data-review-count':kind},h('span',{},label+' '),h('strong',{},value===null?'未知':String(value)))));
    }else summary.textContent=data.counts?'冻结统计口径待核验，数量未知':data.status==='calendar-unknown'?'所属交易日历缺失':'后台正式决策当日没有冻结名单，入选数未知；独立策略发布在下方分别回验。';
    redraw();

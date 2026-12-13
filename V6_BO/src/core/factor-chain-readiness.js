@@ -7,7 +7,7 @@
  * market freshness, model profitability, or an active WorkBuddy deployment.
  */
 const fs=require('node:fs'),path=require('node:path');
-const {discoverCaptures,firstMaturedArchive,hash}=require('./factor-maturity-manifest');
+const {discoverCaptures,discoverCaptureGaps,firstMaturedArchive,hash}=require('./factor-maturity-manifest');
 const {readJson,readSnapshot}=require('./forward-tracking-store');
 const {verifyAndJoin}=require('./factor-shadow-evolution');
 const {readEpisodeReport,latestAccepted}=require('../../scripts/factor-shadow-worker');
@@ -25,7 +25,31 @@ function normalizePaths({captureDir,trackingDir,manifestFile,modelDir}={}){
   safeNew(key.endsWith('Dir')?path.join(fields[key],'readiness-check.json'):fields[key]);
  return fields;
 }
-function inspectResearchChain(config,{now=Date.now()}={}){
+const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
+ new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+function normalizeExpectedDays(expectedDays){
+ if(expectedDays===null||expectedDays===undefined)return null;
+ if(!Array.isArray(expectedDays)||expectedDays.some(d=>!validDay(d)))
+  throw Error('预期捕获交易日历无效');
+ return [...new Set(expectedDays)].sort();
+}
+function coverageOf(expected,all,gaps){
+ // Denominator reconciliation: capturedDays alone mixes in-window and
+ // out-of-window captures, so expected != captured + missing could hide
+ // gaps. Split the numerator and state the identity explicitly.
+ const missing=expected?expected.filter(d=>!all.has(d)):null;
+ const capturedExpectedDays=expected?expected.length-missing.length:null;
+ const capturedOutsideExpectedDays=expected?all.size-capturedExpectedDays:null;
+ return {expectedDays:expected?expected.length:null,capturedDays:all.size,
+  capturedExpectedDays,capturedOutsideExpectedDays,
+  missingCaptureDays:missing,
+  partialCaptureDays:gaps.partialDays,attemptDays:gaps.attemptDays,
+  recordedGapDays:gaps.recordedGapDays??[],
+  reconciled:expected?expected.length===capturedExpectedDays+missing.length:null,
+  status:expected?(expected.length?'enumerated':'unknown-no-accumulation-start')
+   :'unknown-no-expected-calendar'};
+}
+function inspectResearchChain(config,{now=Date.now(),expectedDays=null}={}){
  const {captureDir,trackingDir,manifestFile,modelDir}=normalizePaths(config);
  if(!Number.isSafeInteger(now)||now<=0)throw Error('研究链检查时间无效');
  const base={schemaVersion:1,mode:'v6-factor-research-chain-readiness',
@@ -33,8 +57,11 @@ function inspectResearchChain(config,{now=Date.now()}={}){
   liveQuotesVerified:false,cloudDeploymentVerified:false,
   canTrade:false,productionWeightsChanged:false,
   shadowModelProfitabilityVerified:false};
+ const expected=normalizeExpectedDays(expectedDays);
  if(!fs.existsSync(captureDir)){
-  return {...base,status:'no-captured-evidence',signalDays:0,
+  return {...base,status:'no-captured-evidence',
+   captureCoverage:coverageOf(expected,new Map(),{partialDays:[],attemptDays:[],recordedGapDays:[]}),
+   signalDays:0,
    maturedH5Days:0,manifestDays:0,independentTradingDaysNeeded:36,
    eligibleForTraining:false,shadowModels:0};
  }
@@ -99,7 +126,9 @@ function inspectResearchChain(config,{now=Date.now()}={}){
  else if(manifestDays<36)status='insufficient-independent-h5-days';
  else if(!previous)status='shadow-model-not-accepted';
  else status='shadow-research-version-present';
+ const gaps=discoverCaptureGaps(captureDir);
  return {...base,status,
+  captureCoverage:coverageOf(expected,all,gaps),
   signalDays:captures.length,maturedH5Days:snapshotDays.length,
   pendingH5Days:pendingH5.length,
   missingObservationDays:missingObservations.length,

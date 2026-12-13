@@ -49,14 +49,15 @@ function nodeGetBytes(url, timeout = 10000, headers = {}) {
     return curlGet(url, timeout, headers.Referer || headers.referer, true);
   }
   return marketRequests.run(url, attempt => new Promise((resolve, reject) => {
-    attempt?.start('node-https');
     let req,timer,settled=false;
     const finish=(error,bytes)=>{if(settled)return;settled=true;clearTimeout(timer);error?reject(error):resolve(bytes);};
     const abort=error=>{finish(error);req?.destroy(error);};
     // Socket idle timeouts do not bound a lookup or connection that never
     // obtains a socket. Keep the original budget for the complete attempt.
     timer=setTimeout(()=>abort(new Error('market timeout')),timeout);
-    try{req = https.get(url, {
+    try{
+    attempt?.start('node-https');
+    req = https.get(url, {
       family: 4, agent: EM_AGENT, headers, timeout
     }, res => {
       attempt?.response(res.statusCode);

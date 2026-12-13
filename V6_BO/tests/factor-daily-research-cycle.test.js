@@ -109,6 +109,12 @@ test('default preview is completely zero-write, no network or factor state',t=>{
  assert.equal(preview.signals,5);
  assert.deepEqual(preview.selectedFactors,['sector_heat','leader_strength']);
  assert.equal(preview.providerRightsIndependentlyVerified,false);
+ // DTL: gap detection consumed by the original cycle entry (preview too).
+ assert.equal(preview.captureCoverage.status,'enumerated');
+ assert.deepEqual(preview.captureCoverage.missingCaptureDays,[days[currentIndex]]);
+ assert.equal(preview.captureNextAction,'run-capture-apply');
+ assert.deepEqual(preview.captureRecovery.rerunDays,[days[currentIndex]]);
+ assert.deepEqual(preview.captureRecovery.unrecordedGapDays,[]);
  assert.equal(preview.canTrade,false);
  const viaCLI=main(['capture',configFile],{now:stamp});
  assert.equal(viaCLI.status,'preview-capture-ready');
@@ -125,6 +131,22 @@ test('operator apply: closed same-day data -> immutable cohort -> H5 pending -> 
  assert.equal(first.stages[1].stage,'immutable-eod-capture');
  assert.equal(first.stages.at(-1).stage,'read-only-chain-audit');
  assert.equal(first.archivedSignalDays,1);
+ assert.equal(first.captureCoverage.status,'enumerated');
+ assert.deepEqual(first.captureCoverage.missingCaptureDays,[]);
+ assert.equal(first.captureNextAction,null);
+ // 补跑闭环: 决策当日补跑 -> 实际捕获 -> coverage 复验通过。
+ assert.deepEqual(first.captureRecovery.planBefore.rerunDays,[days[currentIndex]]);
+ assert.equal(first.captureRecovery.verified,true);
+ assert.deepEqual(first.captureRecovery.remainingMissingDays,[]);
+ const receiptBefore=fs.readFileSync(path.join(config.captureDir,
+  'receipt-'+days[currentIndex]+'.json'),'utf8');
+ const rerun=runDailyCycle(config,{mode:'capture',apply:true,now:stamp});
+ assert.equal(rerun.captureRecovery.verified,true);
+ assert.deepEqual(rerun.captureRecovery.planBefore.rerunDays,[]);
+ assert.ok(rerun.stages.some(x=>x.stage==='immutable-eod-capture'&&
+  x.status==='already-frozen-identical'));
+ assert.equal(fs.readFileSync(path.join(config.captureDir,
+  'receipt-'+days[currentIndex]+'.json'),'utf8'),receiptBefore);
  assert.equal(first.maturedH5Days,0);
  assert.equal(first.manifestDays,0);
  assert.equal(first.independentTradingDaysNeeded,36);
@@ -137,6 +159,19 @@ test('operator apply: closed same-day data -> immutable cohort -> H5 pending -> 
  const second=runDailyCycle(config,{mode:'observe',apply:true,now:matureStamp});
  assert.equal(second.status,'research-cycle-completed-not-certified');
  assert.equal(second.archivedSignalDays,1);
+ // Observe 5 trading days later: authorized calendar enumerates the gap
+ // since accumulation start; missing days are disclosed, not hidden.
+ assert.equal(second.captureCoverage.missingCaptureDays.length,5);
+ // 历史4日不可因果回填: 落痕保留在分母; 当日仍可补跑决策。
+ assert.equal(second.captureNextAction,'run-capture-apply');
+ assert.deepEqual(second.captureRecovery.rerunDays,[days[nextIndex]]);
+ assert.equal(second.captureRecovery.historicalGapDays.length,4);
+ assert.deepEqual(second.captureRecovery.unrecordedGapDays,[]);
+ assert.equal(second.captureRecovery.gapsRecorded.recorded.length,4);
+ assert.equal(second.captureCoverage.recordedGapDays.length,4);
+ assert.equal(second.captureRecovery.verified,true);
+ const gapBefore=fs.readFileSync(path.join(config.captureDir,
+  'capture-gap-'+second.captureRecovery.historicalGapDays[0]+'.json'),'utf8');
  assert.equal(second.maturedH5Days,1);
  assert.equal(second.manifestDays,1);
  assert.equal(second.independentTradingDaysNeeded,35);
@@ -148,6 +183,11 @@ test('operator apply: closed same-day data -> immutable cohort -> H5 pending -> 
  assert.equal(JSON.parse(fs.readFileSync(config.manifestFile,'utf8')).episodes.length,1);
  const prev=fs.readFileSync(config.manifestFile,'utf8');
  const repeat=runDailyCycle(config,{mode:'observe',apply:true,now:matureStamp});
+ assert.equal(repeat.captureRecovery.gapsRecorded,null);
+ assert.equal(repeat.captureCoverage.missingCaptureDays.length,5);
+ assert.equal(fs.readFileSync(path.join(config.captureDir,
+  'capture-gap-'+second.captureRecovery.historicalGapDays[0]+'.json'),'utf8'),
+  gapBefore);
  assert.equal(repeat.stages[0].status,'unchanged');
  assert.equal(repeat.stages[1].status,'manifest-unchanged');
  assert.equal(repeat.stages[2].status,'unchanged');
@@ -274,11 +314,16 @@ test('old EOD data on next calendar day is never presented as today, nor permitt
  assert.equal(fs.readFileSync(config.historyFile,'utf8'),old);
  assert.equal(fs.existsSync(config.marketFile),false);
 });
-test('stale same-day source and expired factor/pick snapshot block before any write',t=>{
+test('stale same-day source and expired factor/pick snapshot block capture, attempt recorded',t=>{
  const {config}=setup(t),day=days[currentIndex];
  const stale=runDailyCycle(config,{mode:'capture',apply:true,
   now:at(day,'16:35:00')});
  assert.equal(stale.status,'skip-source-observation-too-old');
+ assert.equal(stale.captureAttemptRecorded,true);
+ assert.equal(stale.captureCoverage.attemptDays.length,1);
+ assert.equal(stale.captureNextAction,'retry-capture-after-source-fix');
+ assert.deepEqual(stale.captureRecovery.rerunDays,[]);
+ assert.equal(stale.captureRecovery.blockedAttemptDays.length,1);
  assert.equal(fs.existsSync(config.marketFile),false);
  const factors=JSON.parse(fs.readFileSync(config.factorsFile,'utf8'));
  factors.rows[0].factorEvidence.sectorHeatScore.source='wrong-provider';
@@ -286,7 +331,11 @@ test('stale same-day source and expired factor/pick snapshot block before any wr
  const bad=runDailyCycle(config,{mode:'capture',apply:true,now:at(day)});
  assert.equal(bad.status,'blocked-source-or-signal-evidence');
  assert.deepEqual(bad.blockedStages,['signal-time-factor-freeze-contract']);
- assert.equal(fs.existsSync(config.captureDir),false);
+ // DTL: apply-mode missed capture leaves an immutable attempt trace,
+ // but no receipt/cohort (not a training day).
+ const names=fs.readdirSync(config.captureDir);
+ assert.ok(names.some(n=>n.startsWith('capture-attempt-')));
+ assert.ok(!names.some(n=>n.startsWith('receipt-')||n.startsWith('cohort-')));
  assert.equal(fs.existsSync(config.marketFile),false);
 });
 test('old valid price rewrite is blocked at sync; prior cohort and market are not damaged',t=>{
@@ -338,4 +387,23 @@ test('async shadow proposal holds cycle lock and failure stays a failed stage',a
  const pending=fresh.runDailyCycle(config,{mode:'observe',apply:true,now});const lock=path.join(path.dirname(config.manifestFile),'.factor-research-cycle-kernel-v1.guard');
  assert.equal(typeof pending.then,'function');assert.equal(fs.existsSync(lock),true);assert.throws(()=>fresh.runDailyCycle(config,{mode:'observe',apply:true,now}),/尚未结束/);
  reject(Error('model unavailable'));await assert.rejects(pending,e=>e.stage==='independent-shadow-model');assert.equal(fs.existsSync(lock),true);
+});
+
+test('capture stage failure preserves gap with attempt trace, rerun decision stays',t=>{
+ const {config}=setup(t),day=days[currentIndex],stamp=at(day);
+ fs.mkdirSync(config.captureDir,{recursive:true,mode:0o700});
+ // Conflicting partial cohort: capture publish must fail closed.
+ fs.writeFileSync(path.join(config.captureDir,'cohort-'+day+'.json'),
+  JSON.stringify({mode:'conflicting-partial'}),{mode:0o600});
+ assert.throws(()=>runDailyCycle(config,{mode:'capture',apply:true,now:stamp}),
+  /immutable-eod-capture/);
+ const names=fs.readdirSync(config.captureDir);
+ assert.ok(names.includes(
+  'capture-attempt-'+day+'-failed-immutable-eod-capture.json'));
+ assert.ok(!names.some(n=>n.startsWith('receipt-')));
+ // Gap retained in denominator on next preview; partial inspection first.
+ const preview=runDailyCycle(config,{mode:'capture',now:stamp});
+ assert.deepEqual(preview.captureCoverage.missingCaptureDays,[day]);
+ assert.equal(preview.captureNextAction,'inspect-partial-capture');
+ assert.equal(preview.captureRecovery.blockedAttemptDays.length,1);
 });
