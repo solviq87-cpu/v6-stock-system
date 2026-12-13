@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {assessDtlDataReceiptReadiness,planDtlIncrementalRerun,DTL_READINESS_CATALOG}
+const {assessDtlDataReceiptReadiness,planDtlIncrementalRerun,executeDtlIncrementalRerun,DTL_READINESS_CATALOG}
  =require('../src/core/dtl-data-receipt-readiness');
 const {buildSystemReadiness}=require('../src/core/system-readiness');
 const asOf=Date.parse('2026-12-13T12:00:00+08:00');
@@ -54,8 +54,11 @@ test('same receipt hash reused across checks is an identity conflict',()=>{
  const e=env(1,{licenseScope:'x',priceBasis:'y'});
  const r=assessDtlDataReceiptReadiness({asOf,evidence:{
   'source-scope-receipt':e,'fund-flow-receipt':{...e,unit:'cny',scope:'all-a'}}});
- assert.equal(row(r,'source-scope-receipt').status,'ready-to-consume');
+ // Whole group rejected: the first claim must not consume a disputed
+ // original, and the verdict must not depend on catalog order.
+ assert.equal(row(r,'source-scope-receipt').status,'invalid-receipt');
  assert.equal(row(r,'fund-flow-receipt').status,'invalid-receipt');
+ assert.ok(row(r,'source-scope-receipt').missing.includes('reused-receipt-across-checks'));
  assert.ok(row(r,'fund-flow-receipt').missing.includes('reused-receipt-across-checks'));
 });
 
@@ -141,4 +144,105 @@ test('wired into buildSystemReadiness only when evidence supplied (default uncha
  assert.equal(wired.dtlDataReceiptReadiness.conditionCount,41);
  assert.equal(wired.canTrade,false);
  assert.throws(()=>assessDtlDataReceiptReadiness({asOf:0,evidence:{}}));
+});
+
+test('quality4: illegal dates are safe rejections, never RangeError',()=>{
+ for(const bad of ['2026-13-40','2026-02-30','2026-00-10','2026-12-00','0000-99-99']){
+  const r=assessDtlDataReceiptReadiness({asOf,evidence:{
+   'source-scope-receipt':env(1,{licenseScope:'x',priceBasis:'y',
+    coverageStart:bad,coverageEnd:bad}),
+   'index-breadth-same-window':env(2,{rows:[{date:bad,indexReturn:.01,advancers:1,decliners:2}]}),
+   'frozen-cohort-maturity':{calendar:{source:'cal',hash:H(3),
+     tradeDates:['2026-12-07',bad]},frozen:[{signalDate:'2026-12-07',horizons:[1],freezeHash:H(4)}]}}});
+  assert.equal(row(r,'source-scope-receipt').status,'invalid-receipt',bad);
+  assert.equal(row(r,'index-breadth-same-window').status,'invalid-receipt',bad);
+  assert.equal(row(r,'frozen-cohort-maturity').status,'invalid-receipt',bad);
+ }
+ // Same class in the factor chain calendar validator: domain error, not RangeError.
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+ const {inspectResearchChain}=require('../src/core/factor-chain-readiness');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'dtl-q4-'));
+ try{
+  assert.throws(()=>inspectResearchChain({
+   captureDir:path.join(root,'c'),trackingDir:path.join(root,'t'),
+   manifestFile:path.join(root,'m.json'),modelDir:path.join(root,'mo')},
+   {now:asOf,expectedDays:['2026-13-40']}),
+   e=>!(e instanceof RangeError)&&/预期捕获交易日历无效/.test(e.message));
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('quality4: nested receipt reuse and content change while ready',()=>{
+ // Hash hidden in a recovery sub-receipt reused by another check: both invalid.
+ const r=assessDtlDataReceiptReadiness({asOf,evidence:{
+  'fund-flow-receipt':env(2,{unit:'cny',scope:'all-a'}),
+  'recovery-dimension-series':{breadth:env(2,{rows:[{date:'2026-12-11',value:.4}]})}}});
+ assert.equal(row(r,'fund-flow-receipt').status,'invalid-receipt');
+ assert.equal(row(r,'recovery-dimension-series').status,'invalid-receipt');
+ // Ready -> ready with corrected content (same status, new original) reruns.
+ const before=assessDtlDataReceiptReadiness({asOf,evidence:{
+  'fund-flow-receipt':env(2,{unit:'cny',scope:'all-a',observedCount:90})}});
+ const corrected=assessDtlDataReceiptReadiness({asOf,evidence:{
+  'fund-flow-receipt':env(3,{unit:'cny',scope:'all-a',observedCount:95})}});
+ assert.equal(row(before,'fund-flow-receipt').status,'ready-to-consume');
+ assert.equal(row(corrected,'fund-flow-receipt').status,'ready-to-consume');
+ const plan=planDtlIncrementalRerun(before,corrected);
+ assert.deepEqual(plan.rerunOriginalConsumers,['fund-flow-receipt']);
+ assert.equal(plan.reasons['fund-flow-receipt'],'content-changed-while-ready');
+ // Identical content (key order shuffled) does not rerun.
+ const same=assessDtlDataReceiptReadiness({asOf,evidence:{
+  'fund-flow-receipt':Object.fromEntries(Object.entries(
+   env(2,{unit:'cny',scope:'all-a',observedCount:90})).reverse())}});
+ assert.deepEqual(planDtlIncrementalRerun(before,same).rerunOriginalConsumers,[]);
+ // Non-JSON evidence has no stable identity: fail-closed, unknown keys visible.
+ const weird=assessDtlDataReceiptReadiness({asOf,evidence:{
+  'fund-flow-receipt':env(2,{unit:'cny',scope:'all-a',observedCount:NaN}),
+  'fund-flow-reciept':env(9,{})}});
+ assert.equal(row(weird,'fund-flow-receipt').status,'invalid-receipt');
+ assert.ok(row(weird,'fund-flow-receipt').missing.includes('evidence-not-json'));
+ assert.deepEqual(weird.unknownEvidenceKeys,['fund-flow-reciept']);
+});
+
+test('quality4: executor dispatches with admission, isolates failures, idempotent',async()=>{
+ const before=assessDtlDataReceiptReadiness({asOf,evidence:{}});
+ const after=assessDtlDataReceiptReadiness({asOf,evidence:{
+  'fund-flow-receipt':env(2,{unit:'cny',scope:'all-a'}),
+  'liquidity-original-receipt':env(9,{unit:'cny',scope:'all-a'})}});
+ const admission={authorized:true,researchOnly:true,canTrade:false};
+ let calls=[];
+ const out=await executeDtlIncrementalRerun({previous:before,current:after,
+  admission,consumers:{
+   'fund-flow-receipt':async({key})=>{calls.push(key);return{status:'consumed'};},
+   'liquidity-original-receipt':()=>{calls.push('liq');throw Error('consumer boom');}}});
+ assert.equal(out.actualDispatch,true);
+ assert.equal(out.status,'completed-with-failures');
+ assert.deepEqual(calls,['fund-flow-receipt','liq']); // failure does not block others
+ assert.equal(out.results.find(r=>r.key==='fund-flow-receipt').consumerStatus,'consumed');
+ assert.equal(out.results.find(r=>r.key==='liquidity-original-receipt').status,'failed');
+ // No admission: nothing dispatched.
+ calls=[];
+ const denied=await executeDtlIncrementalRerun({previous:before,current:after,
+  consumers:{'fund-flow-receipt':()=>calls.push('x')}});
+ assert.equal(denied.status,'admission-rejected');
+ assert.equal(denied.actualDispatch,false);assert.deepEqual(calls,[]);
+ // Missing consumer is failure evidence, not silent success.
+ const missing=await executeDtlIncrementalRerun({previous:before,current:after,
+  admission,consumers:{}});
+ assert.equal(missing.actualDispatch,false);
+ assert.ok(missing.results.every(r=>r.status==='missing-consumer'));
+ // Already-executed plan fingerprint: no re-dispatch.
+ const again=await executeDtlIncrementalRerun({previous:before,current:after,
+  admission,alreadyExecutedPlanFingerprint:out.planFingerprint,
+  consumers:{'fund-flow-receipt':()=>calls.push('y')}});
+ assert.equal(again.status,'already-executed');assert.deepEqual(calls,[]);
+});
+
+test('quality4: garbage evidence never throws and never becomes ready',()=>{
+ for(const v of [null,0,NaN,Infinity,10n,'2026-13-40',[],{rows:[null]},
+   {denominator:10n,observedCount:1},Symbol('s')]){
+  const r=assessDtlDataReceiptReadiness({asOf,evidence:{
+   'source-scope-receipt':v,'index-breadth-same-window':v,
+   'recovery-dimension-series':{breadth:v},
+   'intraday-minute-clock':{expectedMinutesPerDay:1,rows:[v]}}});
+  assert.ok(r.rows.every(x=>x.status!=='ready-to-consume'));
+ }
 });

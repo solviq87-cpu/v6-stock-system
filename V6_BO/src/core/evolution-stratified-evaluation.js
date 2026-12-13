@@ -91,7 +91,10 @@ function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.014098240830
 const tPValue=(t,df)=>{if(!finite(t)||!finite(df)||df<=0)return null;
   return Math.min(1,Math.max(0,betainc(df/2,0.5,df/(df+t*t))));};
 function tCritical(df,alpha=0.05){if(!finite(df)||df<=0)return null;
-  let lo=0,hi=100; for(let i=0;i<80;i++){const mid=(lo+hi)/2;
+  // hi must expand: at df=0.5 the true 97.5% quantile is ~164.6, so a
+  // fixed hi=100 would silently return a too-narrow critical value.
+  let lo=0,hi=1; while(tPValue(hi,df)>alpha&&hi<1e7)hi*=2;
+  for(let i=0;i<100;i++){const mid=(lo+hi)/2;
     if(tPValue(mid,df)>alpha)lo=mid; else hi=mid;} return (lo+hi)/2;}
 /**
  * Variance of a window-mean series mean with Newey-West HAC correction:
@@ -99,12 +102,18 @@ function tCritical(df,alpha=0.05){if(!finite(df)||df<=0)return null;
  * means are positively autocorrelated and the iid SE understates uncertainty.
  * Lag = h-1 (overlap length), Bartlett weights. Falls back to iid at h=1.
  */
-function meanVarianceHAC(xs,lag=0){const n=xs.length; if(n<2)return null;
+function meanVarianceHAC(xs,lag=0){
+  if(!Array.isArray(xs)||xs.length<2||!xs.every(finite))return null;
+  const n=xs.length;
   const m=mean(xs), dev=xs.map(x=>x-m), L=Math.max(0,Math.min(Math.floor(lag)||0,n-1));
   let v=dev.reduce((a,d)=>a+d*d,0)/n;
   for(let l=1;l<=L;l++){let g=0; for(let i=l;i<n;i++)g+=dev[i]*dev[i-l]; g/=n;
     v+=2*(1-l/(L+1))*g;}
-  return Math.max(v,0)/n;}
+  // Small-sample correction n/(n-1) (one estimated mean): at lag 0 this is
+  // exactly the Welch/sample variance-of-mean s^2/n; without it the
+  // population divisor understates SE by sqrt((n-1)/n), worst at small n.
+  const out=Math.max(v,0)/(n-1);
+  return finite(out)?out:null;}
 /** Welch difference of window-mean series: t critical (not 1.96), HAC SE. */
 function differenceWithUncertainty(aValues,bValues,lag=0){
   const ma=mean(aValues),mb=mean(bValues);
@@ -114,24 +123,40 @@ function differenceWithUncertainty(aValues,bValues,lag=0){
   const diff=mb-ma, va=meanVarianceHAC(aValues,lag), vb=meanVarianceHAC(bValues,lag);
   if(!finite(va)||!finite(vb))return {...empty,differencePct:diff};
   const se=Math.sqrt(va+vb);
-  // Welch-Satterthwaite df on the (HAC) variance-of-mean components.
-  const df=(va+vb)**2/((va**2)/(aValues.length-1)+(vb**2)/(bValues.length-1));
-  const crit=se>0?tCritical(df):null;
+  // Welch-Satterthwaite df on the (HAC) variance-of-mean components, capped
+  // by the effective sample left after the HAC lag: with lag L the window
+  // means carry at most n-1-L independent contrasts, so claiming n-1 df
+  // at horizon 60 with few windows would overstate precision.
+  const L=Math.max(0,Math.floor(lag)||0);
+  const dfCap=L>0?Math.max(1,(aValues.length-1-L)+(bValues.length-1-L))
+   :Infinity;
+  const dfWelch=(va+vb)**2/((va**2)/(aValues.length-1)+(vb**2)/(bValues.length-1));
+  const df=finite(dfWelch)?Math.min(dfWelch,dfCap):null;
+  // Degenerate zero variance (constant series) is not p=0 evidence: the
+  // sampling distribution is unidentified, so no p-value is claimed.
+  const crit=se>0&&df!==null?tCritical(df):null;
   const ci=crit!==null?[diff-crit*se,diff+crit*se]:null;
   return {differencePct:diff,standardErrorPct:se,ci95Pct:ci,
     conclusive:!!ci&&(ci[0]>0||ci[1]<0),
-    pValue:se>0?tPValue(diff/se,df):(diff!==0?0:1),
-    degreesOfFreedom:finite(df)?df:null,criticalValue:crit,
+    pValue:se>0&&df!==null?tPValue(diff/se,df):null,
+    degreesOfFreedom:df,criticalValue:crit,
+    uncertaintyStatus:se>0?'estimable':'degenerate-zero-variance',
     uncertaintyBasis:lag>0?'welch-t-newey-west-hac-overlapping-windows':'welch-t'};
 }
 function meanWithUncertainty(values,lag=0){const m=mean(values);
   const v=meanVarianceHAC(values,lag);
   if(m===null||!finite(v))return {mean:m,standardErrorPct:null,ci95Pct:null,pValue:null,
     degreesOfFreedom:null,criticalValue:null,conclusive:false};
-  const se=Math.sqrt(v),df=values.length-1,crit=se>0?tCritical(df):null;
+  const se=Math.sqrt(v);
+  const L=Math.max(0,Math.floor(lag)||0);
+  const df=Math.max(1,values.length-1-L);
+  const crit=se>0?tCritical(df):null;
   const ci=crit!==null?[m-crit*se,m+crit*se]:null;
-  return {mean:m,standardErrorPct:se,ci95Pct:ci,pValue:se>0?tPValue(m/se,df):(m!==0?0:1),
-    degreesOfFreedom:df,criticalValue:crit,conclusive:!!ci&&(ci[0]>0||ci[1]<0)};}
+  return {mean:m,standardErrorPct:se,ci95Pct:ci,
+    pValue:se>0?tPValue(m/se,df):null,
+    degreesOfFreedom:df,criticalValue:crit,
+    uncertaintyStatus:se>0?'estimable':'degenerate-zero-variance',
+    conclusive:!!ci&&(ci[0]>0||ci[1]<0)};}
 /**
  * Holm step-down adjustment across a family of tests. Entries: {pValue,
  * apply(adjustedP, conclusive)}. Unadjusted conclusive claims across
@@ -139,7 +164,9 @@ function meanWithUncertainty(values,lag=0){const m=mean(values);
  * claim only stands when its Holm-adjusted p < 0.05.
  */
 function holmAdjust(entries){
-  const usable=entries.filter(e=>finite(e.pValue));
+  // A p-value outside [0,1] is not a p-value; it must not enter the family
+  // (a negative value would otherwise adjust to a conclusive claim).
+  const usable=entries.filter(e=>finite(e.pValue)&&e.pValue>=0&&e.pValue<=1);
   const ordered=usable.slice().sort((a,b)=>a.pValue-b.pValue);
   let running=0;
   ordered.forEach((e,i)=>{running=Math.max(running,Math.min(1,(ordered.length-i)*e.pValue));
@@ -155,7 +182,10 @@ const windowValues = (rows, system) => {
     if (!windows.has(key)) windows.set(key, []);
     windows.get(key).push(r.verdicts[system] === 'pass' ? r.netReturnPct : 0);
   }
-  return [...windows.values()].map(mean);
+  // HAC autocovariance is order-dependent: the series must be chronological
+  // by window, never input/insertion order.
+  return [...windows.entries()].sort(([a],[b])=>a<b?-1:a>b?1:0)
+    .map(([,v])=>mean(v));
 };
 
 function stratum(rows, system, minStratum) {
@@ -393,7 +423,8 @@ function stratifiedEvaluation(rows, { asOf = Date.now(), horizon = 5, minStratum
       for (const r of matched) { const k = r.entryDate + '/' + r.exitDate;
         if (!excessWindows.has(k)) excessWindows.set(k, []);
         excessWindows.get(k).push(r.netReturnPct - r.benchmarkReturnPct); }
-      const excessValues = [...excessWindows.values()].map(mean);
+      const excessValues = [...excessWindows.entries()]
+        .sort(([a],[b])=>a<b?-1:a>b?1:0).map(([,v])=>mean(v));
       const coverage = selected.length ? matched.length / selected.length : null;
       const benchKnown = matched.length >= minStratum && excessValues.length >= 2;
       const unc = benchKnown ? meanWithUncertainty(excessValues, horizon - 1)
@@ -956,6 +987,10 @@ function correctionConsumption(conclusions = [], correction = {},
       '补跑结果未经独立验证回执不进入排名、不自动晋级'] });
 }
 module.exports = { correctionConsumption, stratifiedEvaluation, multiHorizonRegimeEvaluation,
+  // Exposed for independent numerical verification against external
+  // reference implementations; research projections only, no promotion.
+  statisticalInternals:{differenceWithUncertainty,meanWithUncertainty,
+    holmAdjust,meanVarianceHAC,tPValue,tCritical},
   crossHorizonConsistency, consumeRecoveredConclusions,
   applyVerifications, rankConclusions,
   gateCompetitionRanking, planCorrectionRerun, applyCorrectionRerun, verifyRecoveredConclusions,

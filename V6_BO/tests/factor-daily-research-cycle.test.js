@@ -407,3 +407,28 @@ test('capture stage failure preserves gap with attempt trace, rerun decision sta
  assert.equal(preview.captureNextAction,'inspect-partial-capture');
  assert.equal(preview.captureRecovery.blockedAttemptDays.length,1);
 });
+
+test('quality4: runDailyCycle consumes DTL rerun plan only on apply with admission',async t=>{
+ const {config}=setup(t),stamp=at(days[currentIndex]);
+ const {assessDtlDataReceiptReadiness}=require('../src/core/dtl-data-receipt-readiness');
+ const H='a'.repeat(64);
+ const current=assessDtlDataReceiptReadiness({asOf:stamp,evidence:{
+  'fund-flow-receipt':{source:'dat-owner',datasetId:'ds-1',receiptHash:H,
+   knownAt:stamp-2000,recordedAt:stamp-1000,coverageStart:'2026-12-01',
+   coverageEnd:'2026-12-11',denominator:100,observedCount:95,
+   unit:'cny',scope:'all-a'}}});
+ let calls=0;
+ const dtlRerun={previous:null,current,
+  admission:{authorized:true,researchOnly:true,canTrade:false},
+  consumers:{'fund-flow-receipt':()=>{calls++;return{status:'consumed'};}}};
+ const preview=await runDailyCycle(config,{mode:'capture',now:stamp,dtlRerun});
+ assert.equal(preview.status,'preview-capture-ready');
+ assert.equal(preview.dtlDispatch.actualDispatch,false);
+ assert.deepEqual(preview.dtlDispatch.plan.rerunOriginalConsumers,['fund-flow-receipt']);
+ assert.equal(calls,0); // preview never dispatches
+ const applied=await runDailyCycle(config,{mode:'capture',apply:true,now:stamp,dtlRerun});
+ assert.equal(applied.status,'research-cycle-completed-not-certified');
+ assert.equal(applied.dtlDispatch.actualDispatch,true);
+ assert.equal(applied.dtlDispatch.results[0].consumerStatus,'consumed');
+ assert.equal(calls,1);
+});
