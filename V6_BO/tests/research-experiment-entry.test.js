@@ -87,7 +87,44 @@ test('orphan attempt without registration is invalid, never consumed; projection
   const read = E.readExperimentResults(dir);
   assert.equal(read.results.length, 0); assert.equal(read.invalid.length, 1);
   const events = S.readEvents(dir);
-  const proj = E.projectDiagnostic(events[0]);
+  // Orphan projection must not masquerade as a completed experiment in the
+  // workspace diagnostics consumer, with or without journal context.
+  const proj = E.projectDiagnostic(events[0], events);
   assert.equal(proj.experimentId, 'ghost'); assert.equal(proj.summary, undefined);
+  assert.equal(proj.status, 'invalid-orphan-research-experiment');
+  assert.equal(proj.valid, false); assert.equal(proj.maxTrials, null);
+  assert.equal(E.projectDiagnostic(events[0]).status, 'unverified-research-experiment-projection');
   assert.equal(E.projectDiagnostic({ data: { mode: 'other' } }), null);
+  // The original workspace view consumes the same validated projection.
+  const view = require('../src/core/research-workspace').workspaceView(dir, {}, {});
+  const shown = view.diagnostics.find(x => x.experimentId === 'ghost');
+  assert.equal(shown.status, 'invalid-orphan-research-experiment');
+});
+
+test('duplicate registration identity and duplicate trialNumber are invalid, never consumed', t => {
+  const dir = root(t);
+  const reg = E.registerExperiment(dir, feedReg('feed-dup', 2));
+  E.runFeedQuarantineExperiment(dir, 'feed-dup', [report(1, false), report(2, true), report(3, false)]);
+  const events = S.readEvents(dir);
+  const result = events.find(e => e.data.mode === E.RESULT);
+  // A second attempt reusing trialNumber 1 cannot inflate the budget.
+  S.appendEvent(dir, 'diagnostic', { ...result.data },
+    { requestId: 'exp_result_feed-dup_forged-trial' });
+  let read = E.readExperimentResults(dir);
+  assert.equal(read.results.length, 1); assert.equal(read.invalid.length, 1);
+  const after = S.readEvents(dir);
+  const forged = after.at(-1);
+  assert.equal(E.projectDiagnostic(forged, after).status, 'invalid-orphan-research-experiment');
+  assert.equal(E.projectDiagnostic(result, after).status, 'completed-research-not-certified');
+  // A second registration claiming the same experimentId poisons linkage.
+  const registration = events.find(e => e.data.mode === E.REGISTER);
+  S.appendEvent(dir, 'diagnostic', { ...registration.data, asOf: (registration.data.asOf || 0) + 1 },
+    { requestId: 'exp_register_feed-dup-second' });
+  read = E.readExperimentResults(dir);
+  assert.equal(read.results.length, 0); assert.equal(read.invalid.length, 2);
+  const final = S.readEvents(dir);
+  assert.equal(E.projectDiagnostic(result, final).valid, false);
+  assert.equal(E.projectDiagnostic(registration, final).status,
+    'invalid-registration-research-experiment');
+  assert.equal(reg.experimentId, 'feed-dup');
 });

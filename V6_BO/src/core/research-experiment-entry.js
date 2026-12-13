@@ -170,24 +170,55 @@ function runAblationExperiment(root, experimentId, options = {}) {
       independentMatureFormalEffectSamples: out.independentMatureFormalEffectSamples };
   }, options);
 }
+// A registration is only consumable when its own integrity holds: frozen
+// hypothesis/parameter fingerprints, permission flags and a bounded budget.
+// A forged or corrupted registration must not launder orphan attempts.
+function registrationValid(reg) {
+  const d = reg?.data;
+  return !!d && KINDS.includes(d.kind) &&
+    typeof d.experimentId === 'string' && /^\w[\w-]{0,47}$/.test(d.experimentId) &&
+    plain(d.hypothesis) && plain(d.parameters) && plain(d.budget) &&
+    Number.isSafeInteger(d.budget.maxTrials) && d.budget.maxTrials >= 1 &&
+    d.budget.maxTrials <= MAX_TRIALS &&
+    Number.isSafeInteger(d.budget.maxInputRows) && d.budget.maxInputRows >= 1 &&
+    d.budget.maxInputRows <= 1000 &&
+    d.hypothesisFingerprint === S.digest(d.hypothesis) &&
+    d.parametersFingerprint === S.digest(d.parameters) &&
+    Object.entries(flags).every(([k, v]) => d[k] === v);
+}
+// Shared linkage check for archive consumption AND workspace projection, so
+// an orphan attempt can never appear as a completed experiment in one
+// consumer while being invalid in another.
+function attemptValid(e, reg) {
+  return !!reg && registrationValid(reg) && e.sequence > reg.sequence &&
+    e.data.experimentId === reg.data.experimentId &&
+    e.data.kind === reg.data.kind &&
+    e.data.hypothesisFingerprint === reg.data.hypothesisFingerprint &&
+    e.data.parametersFingerprint === reg.data.parametersFingerprint &&
+    Number.isSafeInteger(e.data.trialNumber) && e.data.trialNumber >= 1 &&
+    e.data.trialNumber <= reg.data.budget.maxTrials &&
+    Object.entries(flags).every(([k, v]) => e.data[k] === v);
+}
 // Original-archive consumption: validate registration/result linkage and
 // budget from the journal itself; orphan or over-budget attempts are
 // reported invalid, never consumed as results.
 function readExperimentResults(root, { asOf = Date.now() } = {}) {
   const events = S.readEvents(root, { asOf });
-  const regs = new Map(events.filter(e => e.kind === 'diagnostic' && e.data?.mode === REGISTER)
-    .map(e => [e.hash, e]));
-  const rows = [], invalid = [];
+  const regEvents = events.filter(e => e.kind === 'diagnostic' && e.data?.mode === REGISTER);
+  const regs = new Map(regEvents.map(e => [e.hash, e]));
+  // Duplicate registration identity: two registrations claiming one
+  // experimentId (even with different hashes) make every linked attempt
+  // ambiguous, exactly as requireRegistration refuses to run under them.
+  const idCounts = new Map();
+  for (const e of regEvents) idCounts.set(e.data.experimentId, (idCounts.get(e.data.experimentId) || 0) + 1);
+  const rows = [], invalid = [], seenTrials = new Set();
   for (const e of events.filter(x => x.kind === 'diagnostic' && [RESULT, FAILED].includes(x.data?.mode))) {
     const reg = regs.get(e.data.registrationId);
-    const valid = reg && e.sequence > reg.sequence && e.data.experimentId === reg.data.experimentId &&
-      e.data.kind === reg.data.kind &&
-      e.data.hypothesisFingerprint === reg.data.hypothesisFingerprint &&
-      e.data.parametersFingerprint === reg.data.parametersFingerprint &&
-      Number.isSafeInteger(e.data.trialNumber) && e.data.trialNumber >= 1 &&
-      e.data.trialNumber <= reg.data.budget.maxTrials &&
-      Object.entries(flags).every(([k, v]) => e.data[k] === v);
+    const trialKey = reg ? reg.hash + '#' + e.data.trialNumber : null;
+    const valid = attemptValid(e, reg) && idCounts.get(reg.data.experimentId) === 1 &&
+      !seenTrials.has(trialKey);
     if (!valid) { invalid.push({ id: e.hash, reason: 'registration-linkage-or-budget-invalid' }); continue; }
+    seenTrials.add(trialKey);
     rows.push({ id: e.hash, experimentId: e.data.experimentId, kind: e.data.kind,
       status: e.data.mode === RESULT ? 'completed-research-not-certified' : 'failed-research-experiment',
       trialNumber: e.data.trialNumber, maxTrials: reg.data.budget.maxTrials,
@@ -198,15 +229,39 @@ function readExperimentResults(root, { asOf = Date.now() } = {}) {
   return { schemaVersion: 1, mode: 'research-experiment-results-v1', asOf,
     registrations: regs.size, results: rows, invalid, ...flags };
 }
-// Bounded projection for the original workspace diagnostics consumer.
-function projectDiagnostic(event) {
+// Bounded projection for the original workspace diagnostics consumer. The
+// journal context is required to tell a real attempt from an orphan: a
+// result/failed event whose registration is absent, duplicated, corrupted
+// or mismatched is projected as invalid, never as completed/failed. Without
+// context the linkage is unverified and must not claim completion either.
+function projectDiagnostic(event, events) {
   const d = event?.data;
   if (![REGISTER, RESULT, FAILED].includes(d?.mode)) return null;
-  return { id: event.hash, type: d.mode, recordedAt: event.recordedAt,
+  const base = { id: event.hash, type: d.mode, recordedAt: event.recordedAt,
     experimentId: d.experimentId, kind: d.kind,
-    status: d.mode === REGISTER ? 'registered-research-experiment'
-      : d.mode === RESULT ? 'completed-research-not-certified' : 'failed-research-experiment',
-    trialNumber: d.trialNumber ?? null, maxTrials: d.budget?.maxTrials ?? null, ...flags };
+    trialNumber: d.trialNumber ?? null, ...flags };
+  if (d.mode === REGISTER) {
+    const duplicates = Array.isArray(events) ? events.filter(e => e.kind === 'diagnostic' &&
+      e.data?.mode === REGISTER && e.data.experimentId === d.experimentId).length : 0;
+    const valid = registrationValid(event) && duplicates <= 1;
+    return { ...base, status: valid ? 'registered-research-experiment'
+        : 'invalid-registration-research-experiment',
+      valid, maxTrials: valid ? d.budget.maxTrials : null };
+  }
+  if (!Array.isArray(events))
+    return { ...base, status: 'unverified-research-experiment-projection', valid: false, maxTrials: null };
+  const regEvents = events.filter(e => e.kind === 'diagnostic' && e.data?.mode === REGISTER);
+  const reg = regEvents.find(e => e.hash === d.registrationId);
+  const duplicateIdentity = reg && regEvents.filter(e =>
+    e.data.experimentId === reg.data.experimentId).length > 1;
+  const duplicateTrial = reg && events.some(e => e !== event && e.kind === 'diagnostic' &&
+    [RESULT, FAILED].includes(e.data?.mode) && e.data.registrationId === reg.hash &&
+    e.data.trialNumber === d.trialNumber && e.sequence < event.sequence);
+  const valid = attemptValid(event, reg) && !duplicateIdentity && !duplicateTrial;
+  return { ...base, status: valid
+      ? (d.mode === RESULT ? 'completed-research-not-certified' : 'failed-research-experiment')
+      : 'invalid-orphan-research-experiment',
+    valid, maxTrials: valid ? reg.data.budget.maxTrials : null };
 }
 module.exports = { REGISTER, RESULT, FAILED, KINDS, registerExperiment,
   runFeedQuarantineExperiment, runAblationExperiment, readExperimentResults, projectDiagnostic };
