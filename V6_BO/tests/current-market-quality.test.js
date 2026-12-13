@@ -54,9 +54,18 @@ test('board quality does not turn empty strings, booleans or negative counts int
 });
 test('the existing view expiry queue tracks the independent current quote beside an old selection record',()=>{
  const ui=fs.readFileSync(require.resolve('../public/nova/market.js'),'utf8');
- const body=ui.match(/^const quoteAt=.*$/m)[0]+'\n'+ui.match(/^const quoteExpiries=.*$/m)[0]+'\n globalThis.read=quoteExpiries;';
- const q={quoteAt:now-1000},ctx=vm.createContext({Date:class extends Date{static now(){return now;}},independentQuote:()=>q});
- vm.runInContext(body,ctx);assert.ok(Array.from(ctx.read([{code:'002197',quoteAt:now-86400000}],{})).includes(now+14001));
+ const s=ui.indexOf('export function independentCardQuote('),e=ui.indexOf('export function stockPriceReadout(',s);
+ const body=ui.match(/^const quoteAt=.*$/m)[0]+'\n'+ui.slice(s,e).replace(/^export /,'')+'\n'+
+  ui.match(/^const quoteExpiries=.*$/m)[0]+'\n globalThis.read=quoteExpiries;';
+ const q={quoteAt:now-1000},ctx=vm.createContext({Date:class extends Date{static now(){return now;}},independentQuote:state=>state.quote??null});
+ vm.runInContext(body,ctx);
+ const old={code:'002197',quoteAt:now-86400000};
+ assert.ok(Array.from(ctx.read([old],{quote:q})).includes(now+14001));
+ const publishedAt=now-10,snapshotVersion='c'.repeat(64);
+ const overlay={publishedAt,snapshotVersion,quote:{...q,code:old.code,publishedAt,canTrade:false,canNotify:false,verifiedLive:false}};
+ const research={...old,currentCardObservation:overlay};
+ assert.ok(Array.from(ctx.read([research],{marketClock:{trading:true}})).includes(now+14001));
+ assert.ok(!Array.from(ctx.read([research],{marketClock:{trading:true},dashboard:{observedAt:publishedAt+1}})).includes(now+14001));
 });
 test('a historical drawer still expires its separate current quote without replacing the historical observation',()=>{
  const ui=fs.readFileSync(require.resolve('../public/nova/market.js'),'utf8'),s=ui.indexOf('function armExpiry()'),e=ui.indexOf('function refreshQuoteLabel()',s);
@@ -65,13 +74,13 @@ test('a historical drawer still expires its separate current quote without repla
   independentQuote:()=>({quoteAt:now-1000}),expiry:{watch:value=>{dates=Array.from(value);}}});
  vm.runInContext(ui.slice(s,e),ctx);ctx.armExpiry();assert.deepEqual(dates,[now+14001]);assert.equal(JSON.stringify(row),before);
 });
-test('the existing quote index tolerates partial rows and does not retain a replaced quote object',()=>{
- const ui=fs.readFileSync(require.resolve('../public/nova/market.js'),'utf8'),s=ui.indexOf('function independentQuote('),e=ui.indexOf('export function stockPriceReadout(',s);
+test('the existing quote index tolerates partial rows and does not retain a replaced quote object',async()=>{
+ const {independentCardQuote}=await import('../public/nova/market.js');
+ const read=state=>independentCardQuote(state,{code:'002197'});
  const first={code:'002197',price:7.76},row={code:'002197',currentQuote:first},state={dashboard:{rows:[null,{},row]}};
- const ctx=vm.createContext({currentQuoteIndexes:new WeakMap()});vm.runInContext(ui.slice(s,e),ctx);
- assert.equal(ctx.independentQuote(state,'002197'),first);
- const next={code:'002197',price:10.32};row.currentQuote=next;assert.equal(ctx.independentQuote(state,'002197'),next);
- state.dashboard.rows[2]={code:'002197',currentQuote:{code:'002197',price:10.33}};assert.equal(ctx.independentQuote(state,'002197').price,10.33);
+ assert.equal(read(state),first);
+ const next={code:'002197',price:10.32};row.currentQuote=next;assert.equal(read(state),next);
+ state.dashboard.rows[2]={code:'002197',currentQuote:{code:'002197',price:10.33}};assert.equal(read(state).price,10.33);
  state.dashboard.rows[2]=row;
- row.currentQuote={code:'600000',price:10.32};assert.equal(ctx.independentQuote(state,'002197'),null);
+ row.currentQuote={code:'600000',price:10.32};assert.equal(read(state),null);
 });

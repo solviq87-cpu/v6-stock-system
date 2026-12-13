@@ -49,6 +49,74 @@ const costs = ({ feeBps = 8, slippageBps = 10, sellTaxBps = 5 } = {}) => {
   if (![feeBps, slippageBps, sellTaxBps].every(x => finite(x) && x >= 0 && x <= 1000)) throw Error('费用/滑点必须为 0 至 1000 基点的有限数值');
   return { feeBps, slippageBps, sellTaxBps };
 };
+// Structured exclusion-kind consumer vocabulary: single source of truth is
+// the #1069 review-case contract (integration candidate converged the former
+// mirror table into this import). New producer kinds must extend that table
+// before consumption. Free-text reasons are NEVER guessed into a kind: rows
+// without a structured code stay unknown, exactly as in the case contract.
+// normalizeExclusion below is only a shape adapter ({kind,status}) over the
+// same vocabulary; it must not grow its own kind list.
+const { EXCLUSION_KINDS } = require('./review-case-contract');
+function normalizeExclusion(row) {
+  const direct = row?.exclusionKind, nested = row?.exclusion?.kind;
+  const structured = [direct, nested].filter(v => v !== undefined && v !== null && v !== '');
+  if (structured.length) {
+    if (structured.length > 1 && structured[0] !== structured[1])
+      return { kind: null, status: 'conflict' };
+    const kind = structured[0];
+    return typeof kind === 'string' && EXCLUSION_KINDS.includes(kind)
+      ? { kind, status: 'known' } : { kind: null, status: 'unknown-kind' };
+  }
+  const legacy = v => typeof v === 'string' && v.trim() ? true : false;
+  if (legacy(row?.excludedBy) || legacy(row?.exclusionReason)) return { kind: null, status: 'legacy-field' };
+  return { kind: null, status: 'missing' };
+}
+// Counterfactual strata by exclusion reason. Every stratum is retained,
+// including ones whose rejected outcomes do NOT support relaxing the gate
+// (avoided losses) and ones that do not support keeping it (missed gains);
+// nothing is cherry-picked and no stratum licenses an optimization claim.
+function exclusionStrata(group, system) {
+  const n = group.rows.length, rejected = group.rows.filter(r => r.verdicts[system] !== 'pass');
+  const buckets = new Map(EXCLUSION_KINDS.map(k => [k, []]));
+  const unknown = [], unknownByStatus = {}, passWithExclusionKind = { count: 0 };
+  for (const r of group.rows) {
+    const ex = r.exclusions?.[system] || { kind: null, status: 'missing' };
+    if (r.verdicts[system] === 'pass') { if (ex.status === 'known') passWithExclusionKind.count++; continue; }
+    if (ex.status === 'known' && buckets.has(ex.kind)) buckets.get(ex.kind).push(r);
+    else { unknown.push(r); unknownByStatus[ex.status] = (unknownByStatus[ex.status] || 0) + 1; }
+  }
+  const sum = (rows, fn) => rows.reduce((a, x) => a + fn(x), 0);
+  const stratum = (kind, rows, extra = {}) => {
+    const pos = rows.filter(r => r.netReturnPct > 0), neg = rows.filter(r => r.netReturnPct < 0);
+    const meanNet = rows.length ? mean(rows.map(r => r.netReturnPct)) : null;
+    return { exclusionKind: kind, samples: rows.length, denominator: n,
+      shareOfCommonPct: n ? 100 * rows.length / n : null,
+      shareOfRejectedPct: rejected.length ? 100 * rows.length / rejected.length : null,
+      rejectedPositive: pos.length, rejectedNegative: neg.length,
+      rejectedFlat: rows.length - pos.length - neg.length, meanNetReturnPct: meanNet,
+      missedGainPerCommonCandidatePct: n ? sum(pos, r => r.netReturnPct) / n : null,
+      avoidedLossPerCommonCandidatePct: n ? sum(neg, r => -r.netReturnPct) / n : null,
+      direction: !rows.length ? 'no-samples' : meanNet > 0 ? 'missed-gain-descriptive'
+        : meanNet < 0 ? 'avoided-loss-descriptive' : 'flat-descriptive',
+      // Descriptive only: a stratum never supports relaxing or tightening a
+      // gate by itself, whatever its sign. Unsupported results stay visible.
+      optimizationClaim: false, autoPromotion: false,
+      belowRankingSampleReference: rows.length < 30, ...extra };
+  };
+  const strata = EXCLUSION_KINDS.map(k => stratum(k, buckets.get(k)));
+  strata.push(stratum('unknown', unknown, { unknownByStatus }));
+  const nonEmpty = strata.filter(x => x.samples > 0);
+  return { status: rejected.length ? 'descriptive-only' : 'no-rejected-samples',
+    denominator: n, rejectedCount: rejected.length,
+    knownKindSamples: rejected.length - unknown.length, unknownSamples: unknown.length,
+    unknownByStatus, passWithExclusionKind: passWithExclusionKind.count,
+    strata, attribution: 'descriptive-counterfactual-not-causal', rejectedExposure: 'cash', canTrade: false,
+    overfittingDisclosure: { strataCompared: nonEmpty.length, vocabularySize: EXCLUSION_KINDS.length,
+      multipleComparisons: nonEmpty.length,
+      smallestStratumSamples: nonEmpty.length ? Math.min(...nonEmpty.map(x => x.samples)) : null,
+      rankingSampleReference: 30,
+      note: '分层为描述性反事实：每层样本/分母如实披露，多层比较未做多重比较校正，小样本层不得读作排除原因的因果效应或优化依据；不支持优化的层（避免损失）与不支持保留门禁的层（错过收益）同样保留。无结构化排除码保持 unknown，不猜自由文本。' } };
+}
 function distribution(values) {
   const xs = values.slice().sort((a, b) => a - b), wins = xs.filter(x => x > 0), losses = xs.filter(x => x < 0);
   const tailCount = xs.length ? Math.max(1, Math.ceil(xs.length * .05)) : 0;
@@ -163,20 +231,32 @@ function environmentCoverage(groups, group) {
 function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
   if (!Array.isArray(rows) || rows.length > 100000 || !stamp(asOf) || ![1, 5, 20, 60].includes(horizon)) throw Error('共同样本参数无效');
   const candidates = new Map(), malformedMembers = new Set(), exclusions = {};
+  const rowExclusions = {}, candidateExclusions = {}; let unidentifiableRows = 0;
+  // Denominator honesty: every identifiable candidate seen after the
+  // system/horizon gate must be accounted for, even when all its rows are
+  // row-excluded before grouping (test/demo, not-yet-known, malformed).
+  // Otherwise a candidate could vanish from the denominator entirely and
+  // `reconciled` would still read true.
+  const seenIdentifiableKeys = new Set(); let candidateMemberRows = 0;
+  let duplicateIdenticalRows = 0;
   const skip = reason => { exclusions[reason] = (exclusions[reason] || 0) + 1; };
+  const skipRow = reason => { skip(reason); rowExclusions[reason] = (rowExclusions[reason] || 0) + 1; };
+  const skipCandidate = reason => { skip(reason); candidateExclusions[reason] = (candidateExclusions[reason] || 0) + 1; };
   // Resolve an identifiable candidate before validating its mutable contract.
   // A known malformed version of the same candidate is not harmless absence.
   const candidateKey = r => typeof r.symbol === 'string' && /^\d{6}$/.test(r.symbol) && date(r.signalDate) &&
     ['eastmoney', 'tencent', 'native-replay'].includes(r.provider) && fingerprint(r.scopeFingerprint) ?
     JSON.stringify([r.symbol, r.signalDate, r.provider, r.scopeFingerprint, r.horizon]) : null;
   for (const r of rows) {
-    if (!r || !SYSTEMS.includes(r.system) || r.horizon !== horizon) { skip('other-system-or-horizon'); continue; }
+    if (!r || !SYSTEMS.includes(r.system) || r.horizon !== horizon) { skipRow('other-system-or-horizon'); continue; }
+    const seenKey = candidateKey(r);
+    if (seenKey !== null) seenIdentifiableKeys.add(seenKey); else unidentifiableRows++;
     // Direct row inputs must obey the SAME purpose isolation as workspace
     // projections. Legitimate modeled paper outcomes are not teaching data.
-    if (testObservation(r) || r.quality === '演示样本') { skip('test-or-demo-observation'); continue; }
+    if (testObservation(r) || r.quality === '演示样本') { skipRow('test-or-demo-observation'); continue; }
     // A genuinely later first receipt cannot contaminate an earlier review.
     // Broken clocks, however, do not prove that a record was not yet visible.
-    if (stamp(r.recordedAt) && r.recordedAt > asOf) { skip('not-yet-known'); continue; }
+    if (stamp(r.recordedAt) && r.recordedAt > asOf) { skipRow('not-yet-known'); continue; }
     const key = candidateKey(r);
     if (typeof r.symbol !== 'string' || !/^\d{6}$/.test(r.symbol) || !date(r.signalDate) || !date(r.entryDate) || !date(r.exitDate) || r.entryDate <= r.signalDate || r.exitDate <= r.entryDate ||
         !['eastmoney', 'tencent', 'native-replay'].includes(r.provider) || r.priceBasis !== 'unadjusted' || !validIdentityLabel(r.version, 256) ||
@@ -185,31 +265,41 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
         new Date(r.signalAt + 28800000).toISOString().slice(0, 10) !== r.signalDate || r.signalAt < Date.parse(r.signalDate + 'T15:00:00+08:00') ||
         r.recordedAt >= Date.parse(r.entryDate + 'T09:30:00+08:00') || r.outcomeKnownAt < Date.parse(r.exitDate + 'T15:10:00+08:00')) {
       if (key !== null) malformedMembers.add(key);
-      skip('invalid-time-source-or-contract'); continue;
+      skipRow('invalid-time-source-or-contract'); continue;
     }
-    if (Math.max(r.signalAt, r.recordedAt, r.outcomeKnownAt) > asOf) { skip('not-yet-known'); continue; }
+    if (Math.max(r.signalAt, r.recordedAt, r.outcomeKnownAt) > asOf) { skipRow('not-yet-known'); continue; }
     if (!candidates.has(key)) candidates.set(key, []);
-    candidates.get(key).push(r);
+    candidates.get(key).push(r); candidateMemberRows++;
   }
   const groups = new Map();
+  for (const identity of malformedMembers) if (!candidates.has(identity)) candidates.set(identity, []);
   for (const [identity, candidate] of candidates) {
-    if (malformedMembers.has(identity)) { skip('invalid-member-of-common-candidate'); continue; }
+    if (malformedMembers.has(identity)) { skipCandidate('invalid-member-of-common-candidate'); continue; }
     const bySystem = new Map(); let ambiguous = false;
     for (const r of candidate) {
       const prior = bySystem.get(r.system);
       if (prior && !isDeepStrictEqual(prior, r)) ambiguous = true;
-      else bySystem.set(r.system, r);
+      else { if (prior) duplicateIdenticalRows++; bySystem.set(r.system, r); }
     }
-    if (ambiguous) { skip('ambiguous-version-or-duplicate'); continue; }
-    if (!SYSTEMS.every(s => bySystem.has(s))) { skip('missing-system'); continue; }
+    if (ambiguous) { skipCandidate('ambiguous-version-or-duplicate'); continue; }
+    if (!SYSTEMS.every(s => bySystem.has(s))) { skipCandidate('missing-system'); continue; }
     const ordered = SYSTEMS.map(s => bySystem.get(s)), r = ordered[0];
-    if (ordered.some(x => !['pass', 'fail'].includes(x.verdict))) { skip('unknown-verdict'); continue; }
-    if (ordered.some(x => x.status !== 'paper-estimate' || !finite(x.netReturnPct) || !finite(x.priceReturnPct))) { skip('unverified-execution-or-outcome'); continue; }
-    if (ordered.some(x => !validPaperOutcome(x))) { skip('impossible-paper-outcome'); continue; }
+    // Integration (#1072 x #1078): candidate-level denominator accounting
+    // (skipCandidate) applies to every exclusion here, including the
+    // regime-evidence identity gate; otherwise reconciled would break.
+    if (ordered.some(x => !['pass', 'fail'].includes(x.verdict))) { skipCandidate('unknown-verdict'); continue; }
+    // Identity conflict (#1081): a passing verdict cannot simultaneously
+    // carry a structured/legacy exclusion identity; whole candidate is
+    // excluded fail-closed and disclosed, never resolved by picking a side.
+    if (ordered.some(x => x.verdict === 'pass' && normalizeExclusion(x).status !== 'missing')) {
+      skipCandidate('verdict-exclusion-identity-conflict'); continue;
+    }
+    if (ordered.some(x => x.status !== 'paper-estimate' || !finite(x.netReturnPct) || !finite(x.priceReturnPct))) { skipCandidate('unverified-execution-or-outcome'); continue; }
+    if (ordered.some(x => !validPaperOutcome(x))) { skipCandidate('impossible-paper-outcome'); continue; }
     const regimeEvidences = ordered.map(x => validatedRegimeEvidence(x.regimeEvidence, { regime: x.regime, tradeDate: x.signalDate, asOf }));
-    if (regimeEvidences.some(x => x.status === 'identity-conflict')) { skip('regime-evidence-identity-conflict'); continue; }
+    if (regimeEvidences.some(x => x.status === 'identity-conflict')) { skipCandidate('regime-evidence-identity-conflict'); continue; }
     const signature = (x, i) => JSON.stringify([x.signalAt, x.entryDate, x.exitDate, x.regime, x.costFingerprint, x.scopeFingerprint, x.priceBasis, regimeEvidences[i].evidenceHash]);
-    if (ordered.some((x, i) => signature(x, i) !== signature(r, 0) || Math.abs(x.netReturnPct - r.netReturnPct) > 1e-8 || Math.abs(x.priceReturnPct - r.priceReturnPct) > 1e-8)) { skip('different-window-cost-or-environment'); continue; }
+    if (ordered.some((x, i) => signature(x, i) !== signature(r, 0) || Math.abs(x.netReturnPct - r.netReturnPct) > 1e-8 || Math.abs(x.priceReturnPct - r.priceReturnPct) > 1e-8)) { skipCandidate('different-window-cost-or-environment'); continue; }
     const versions = Object.fromEntries(ordered.map(x => [x.system, x.version]));
     const key = hash([r.provider, r.regime, r.horizon, r.costFingerprint, r.scopeFingerprint, versions]);
     if (!groups.has(key)) groups.set(key, { id: key, provider: r.provider, regime: r.regime, horizon, versions,
@@ -217,7 +307,9 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
     groups.get(key).rows.push({ symbol: r.symbol, signalDate: r.signalDate, entryDate: r.entryDate, exitDate: r.exitDate,
       outcomeKnownAt: Math.max(...ordered.map(x => x.outcomeKnownAt)), netReturnPct: r.netReturnPct, priceReturnPct: r.priceReturnPct,
       benchmarkReturnPct: ordered.every(x => validPaperReturn(x.benchmarkReturnPct) && Math.abs(x.benchmarkReturnPct - r.benchmarkReturnPct) < 1e-8) ? r.benchmarkReturnPct : null,
-      verdicts: Object.fromEntries(ordered.map(x => [x.system, x.verdict])), evidence: ordered.map(x => x.runId || x.evidenceId || null),
+      verdicts: Object.fromEntries(ordered.map(x => [x.system, x.verdict])),
+      exclusions: Object.fromEntries(ordered.map(x => [x.system, normalizeExclusion(x)])),
+      evidence: ordered.map(x => x.runId || x.evidenceId || null),
       regimeEvidenceHash: regimeEvidences[0].evidenceHash, regimeEvidenceSource: regimeEvidences[0].source ?? null,
       regimeEvidenceKnownAt: regimeEvidences[0].knownAt ?? null });
   }
@@ -225,7 +317,27 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
     group.rows.sort((a, b) => a.signalDate.localeCompare(b.signalDate) || a.symbol.localeCompare(b.symbol));
     group.regimeEvidence = regimeEvidenceSummary(group.rows);
   }
-  return { groups: [...groups.values()], exclusions, candidateCount: candidates.size, inputRows: rows.length, asOf, horizon };
+  const commonCandidates = [...groups.values()].reduce((n, g) => n + g.rows.length, 0);
+  const rowExclusionTotal = Object.values(rowExclusions).reduce((a, b) => a + b, 0);
+  const candidateExclusionTotal = Object.values(candidateExclusions).reduce((a, b) => a + b, 0);
+  // Identifiable candidates whose every row was excluded before grouping:
+  // disclosed, never silently dropped from the denominator.
+  const candidatesExcludedBeforeGrouping =
+    [...seenIdentifiableKeys].filter(k => !candidates.has(k)).length;
+  const denominator = { inputRows: rows.length, identifiableCandidates: candidates.size,
+    identifiableCandidatesSeen: seenIdentifiableKeys.size,
+    candidatesExcludedBeforeGrouping,
+    unidentifiableRows, commonCandidates,
+    excludedCandidates: candidates.size - commonCandidates,
+    rowExclusionTotal, candidateMemberRows, duplicateIdenticalRows,
+    // Both identities must hold: candidate-level and row-level. The old
+    // check verified only the candidate side, so row accounting gaps
+    // (collapsed duplicates, pre-grouping exclusions) stayed invisible.
+    reconciled: candidates.size - commonCandidates === candidateExclusionTotal &&
+      rows.length === rowExclusionTotal + candidateMemberRows &&
+      seenIdentifiableKeys.size === candidates.size + candidatesExcludedBeforeGrouping };
+  return { groups: [...groups.values()], exclusions, rowExclusions, candidateExclusions,
+    denominator, candidateCount: candidates.size, inputRows: rows.length, asOf, horizon };
 }
 
 function workspaceStatisticalRows(events, { asOf = Date.now(), ...feeOptions } = {}) {
@@ -243,21 +355,41 @@ function workspaceStatisticalRows(events, { asOf = Date.now(), ...feeOptions } =
     }) };
     valid.push({ ...e, data: { ...d, bars, systems, benchmarkSeries } });
   }
-  const originals = new Map(valid.map(e => [e.hash, e]));
+  // Identity conflicts must not resolve by first/last-wins: two distinct
+  // events claiming one hash, or two distinct system rows claiming one
+  // system id inside an event, make verdict/exclusion identity ambiguous.
+  // Such rows project as unknown (excluded downstream), never guessed.
+  const originals = new Map();
+  for (const e of valid) {
+    const prior = originals.get(e.hash);
+    if (!prior) originals.set(e.hash, e);
+    else if (!isDeepStrictEqual(prior.data, e.data) || prior.recordedAt !== e.recordedAt)
+      originals.set(e.hash, null);
+  }
   // Use the existing scorecard's next-open, status, corporate-action and price-limit gates.
   // This projection asks what the candidate exposure would return; it does not alter the signal.
   const projected = valid.map(e => ({ ...e, data: { ...e.data, systems: e.data.systems.map(s => ({ ...s, verdict: 'pass' })) } }));
   const card = scorecards(projected, { asOf, ...fee });
   const scopeFingerprint = hash(['workspace-first-receipt', ...[...new Set(valid.map(e => e.data.symbol))].sort()]);
   const result = card.observations.map(o => {
-    const event = originals.get(o.runId), d = event?.data, system = d?.systems.find(s => s.id === o.system);
+    const event = originals.get(o.runId), d = event?.data;
+    const matches = d?.systems.filter(s => s.id === o.system) || [];
+    const identityConflict = !event || matches.length === 0 ||
+      matches.some(s => !isDeepStrictEqual(s, matches[0]));
+    const system = identityConflict ? undefined : matches[0];
     const validated = validatedRegimeEvidence(d?.regimeEvidence, { regime: d?.regime || 'unknown', tradeDate: d?.tradeDate, asOf });
     // Preserve the ORIGINAL evidence (null for legacy events) on the row:
     // rewriting null into the unknown projection made commonCohorts'
     // re-validation misread historical rows as identity-conflict and
     // exclude the whole legacy cohort. Present-but-tampered evidence is
     // likewise preserved verbatim so re-validation still fails closed.
-    return { ...o, verdict: system?.verdict ?? 'unknown', version: system?.version, provider: d?.provider, priceBasis: d?.priceBasis,
+    return { ...o, verdict: system?.verdict ?? 'unknown', identityConflict,
+      version: system?.version, provider: d?.provider, priceBasis: d?.priceBasis,
+      // Structured exclusion identity only, if the frozen system row ever
+      // carries it; current producers emit none, so this stays missing and
+      // the counterfactual strata report unknown rather than guessing text.
+      exclusionKind: system?.exclusionKind, exclusion: system?.exclusion,
+      excludedBy: system?.excludedBy, exclusionReason: system?.exclusionReason,
       regime: validated.status === 'identity-conflict' ? 'unknown' : d?.regime || 'unknown',
       regimeEvidence: d?.regimeEvidence ?? null, regimeEvidenceStatus: validated.status,
       signalAt: d?.asOf, recordedAt: event?.recordedAt,
@@ -349,6 +481,7 @@ function opportunityReviewFor(group,system){
       missedGainPerCommonCandidatePct:n?sum(missedGain,r=>r.netReturnPct)/n:null,
       avoidedLossPerCommonCandidatePct:n?sum(avoided,r=>-r.netReturnPct)/n:null,unfillableCostPct:null,actualDecisionErrors:null,
       protocol:'fixed-zero-net-outcome-diagnostic; not a preregistered error budget'},
+    exclusionStrata:exclusionStrata(group,system),
     actualSettlementVerified:false,actualPushCoverage:null,independentCostCertified:false,
     note:'同版本、同窗、同成本且原共同成熟纸面标签；拒绝按现金对照，不冒充实际推送/拒单/成交。不可成交与未知样本独立排除，不能估算其代价。'});
 }
@@ -370,7 +503,8 @@ function strategyCompetition(rows, options = {}) {
         rejectedPositive: rejectedOutcome.n - rejectedOutcome.lossCount - rejectedOutcome.flatCount,
         rejectedNegative: rejectedOutcome.lossCount, rejectedFlat: rejectedOutcome.flatCount,
         denominator: group.rows.length, attribution: 'descriptive-counterfactual-not-causal',
-        rejectedExposure: 'cash', canTrade: false };
+        rejectedExposure: 'cash', canTrade: false,
+        exclusionStrataCounts: Object.fromEntries(exclusionStrata(group, system).strata.map(x => [x.exclusionKind, x.samples])) };
       const path = pathStatistics(series), exposurePct = 100 * selected.length / group.rows.length;
       // Original 27.b presentation contract: applicability, invalidation, risk
       // exposure and statistical uncertainty. Anything without evidence stays
@@ -418,7 +552,7 @@ function strategyCompetition(rows, options = {}) {
       rankingCriterion: 'common-window-mean-net-return',
       estimator: 'equal-candidate exposure then equal-window mean; rejected signal holds cash; shared mature denominator' };
   });
-  return report({ status: groups.length ? 'research-only' : 'not-evaluated', groups, exclusions: common.exclusions,
+  return report({ status: groups.length ? 'research-only' : 'not-evaluated', groups, exclusions: common.exclusions, rowExclusions: common.rowExclusions, candidateExclusions: common.candidateExclusions, denominator: common.denominator,
     commonSamples: common.groups.reduce((n, g) => n + g.rows.length, 0), source: 'first-server-receipt-workspace-evidence', asOf: common.asOf,
     environmentCoverageSummary: { status: groups.length ? 'descriptive-only' : 'unknown',
       singleEnvironmentGroups: groups.filter(g => g.environmentCoverage.singleEnvironment).length,
@@ -492,7 +626,7 @@ function fusionStudy(rows, options = {}) {
       predefinedFusionConfigurations: variants.length + 1,
       voteHistogram: [0, 1, 2, 3, 4].map(count => ({ votes: count, n: g.rows.filter(r => votes(r) === count).length })) };
   });
-  return report({ status: groups.length ? 'descriptive-only' : 'not-evaluated', groups, exclusions: common.exclusions,
+  return report({ status: groups.length ? 'descriptive-only' : 'not-evaluated', groups, exclusions: common.exclusions, rowExclusions: common.rowExclusions, candidateExclusions: common.candidateExclusions, denominator: common.denominator,
     reason: groups.length ? null : '缺少四策略共同成熟样本', promotion: 'never',
     limitations: ['融合及消融使用相同候选与现金分母；不选择最优变体', '常数信号或收益的相关系数未知；重叠样本不用于显著性声明',
       '八种门槛/消融变体及一种等权融合均须计入后续试验披露，不变更生产四策略',
@@ -1017,5 +1151,5 @@ async function runEvolutionDiagnostics({ history, ohlcSeries = [], archive = {},
     indicators, volatilityResearch, stage2MovingAverages, stage2AdaptiveAverages, stage2CausalCycles, stage4Indicators, stage4CrossAsset, stage4Validation, benchmarks, robustness, inspectedConfigurations: robustness.inspectedConfigurations || 0 });
 }
 module.exports = { buildEvolutionStatistics, runEvolutionDiagnostics, workspaceStatisticalRows, commonCohorts, strategyCompetition,
-  validatedRegimeEvidence, environmentCoverage,
+  validatedRegimeEvidence, environmentCoverage, EXCLUSION_KINDS, normalizeExclusion, exclusionStrata,
   fusionStudy, deflatedSharpe, probabilityOfBacktestOverfitting, blockBootstrap, tradeExpectation, benchmarkComparison, sensitivityStudy, overfittingStudy, readEvolutionTrialInputs, diagnosticInputsFromEvents, researchSignalDays };

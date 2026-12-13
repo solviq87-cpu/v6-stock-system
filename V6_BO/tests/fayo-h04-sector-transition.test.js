@@ -37,18 +37,29 @@ test('H04.5 same frozen category population replays old and new broad leader wit
  assert.equal(p.previous.observedAt,data[2].observedAt);assert.equal(p.current.observedAt,data[3].observedAt);
  assert.equal(JSON.stringify(data),before);
 });
-test('H04.5 equal-size member replacement invalidates exact history and the adjacent handover',()=>{
+test('H04.5 equal-size member replacement is disclosed in history and still invalidates the adjacent handover',()=>{
  const data=series();data[3]=make(dates[3],{old:-2,next:4,replace:true});
  const r=report(data);
  assert.equal(pair(r,3).reason,'frozen-sector-population-changed');
- assert.equal(r.sectors.find(s=>s.code==='BK1').fiveSession.reason,'membership-identity-changed');
+ const five=r.sectors.find(s=>s.code==='BK1').fiveSession;
+ assert.equal(five.status,'descriptive-unverified');
+ assert.equal(five.label,'five-session-membership-changed');
+ assert.equal(five.membershipChange.commonCount,4);
+ assert.equal(five.membershipChange.unionCount,6);
+ assert.deepEqual(five.membershipChange.transitions[2].entrants,['600055']);
+ assert.deepEqual(five.membershipChange.transitions[2].leavers,['600005']);
 });
 test('H04.5 legacy or incomplete population retains old descriptive research but cannot certify a switch',()=>{
  const data=series();for(const row of data[2].data.study.sectors)delete row.memberSetHash;
  const r=report(data);
  assert.equal(pair(r,3).status,'unknown');
  const old=r.sectors.find(s=>s.code==='BK1').fiveSession;
- assert.equal(old.status,'descriptive-unverified');assert.equal(old.membershipIdentityStatus,'legacy-or-incomplete-set-evidence');
+ assert.equal(old.status,'descriptive-unverified');
+ assert.equal(old.membershipIdentityStatus,'matching-disclosed-set-unsealed');
+ const legacy=series();
+ for(const record of legacy)for(const row of record.data.study.sectors){delete row.memberSetHash;delete row.members;}
+ assert.equal(report(legacy).sectors.find(s=>s.code==='BK1').fiveSession.membershipIdentityStatus,
+  'legacy-or-incomplete-set-evidence');
  const partial=series();partial[3].data.study.sectors[0].coveragePct=80;
  assert.equal(pair(report(partial),3).status,'unknown');
 });

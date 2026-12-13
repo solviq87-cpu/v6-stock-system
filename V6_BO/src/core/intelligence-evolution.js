@@ -265,10 +265,38 @@ async function buildEvolutionReport({archive={},events=[],code,asOf=Date.now(),c
   e.data.stage4InputsFingerprint===stage4Inputs.fingerprint&&
   e.data.stage4ValidationInputsFingerprint===validationInputs.fingerprint&&
   e.data.modelInputsFingerprint===modelInputsFingerprint&&e.data.implementationFingerprint===implementationFingerprint&&e.data.horizon===(options.horizon||5));
- const statistics=await require('./evolution-research-statistics').buildEvolutionStatistics({archive:visible,events:visibleEvents,
-  asOf,history:originalHistory,trialInputs,options:{...options,...(diagnostic?{diagnostics:diagnostic.data.result}:{})}});
+ const statisticsModule=require('./evolution-research-statistics');
+ const statisticalRows=options.rows||statisticsModule.workspaceStatisticalRows(visibleEvents,{asOf,...options});
+ const statistics=await statisticsModule.buildEvolutionStatistics({archive:visible,events:visibleEvents,
+  asOf,history:originalHistory,trialInputs,options:{...options,rows:statisticalRows,...(diagnostic?{diagnostics:diagnostic.data.result}:{})}});
  if(trialInputs)statistics.overfitting.archive={status:trialInputs.status,source:trialInputs.source||null,reason:trialInputs.reason||null,
   archiveCount:trialInputs.archiveCount??0,limitations:trialInputs.limitations||[]};
+ // DTL: same evaluation function stratified four ways on the identical rows,
+ // and the original competition rank fails closed until independently
+ // verified. Descriptive metrics are preserved; nothing auto-promotes.
+ const stratifiedModule=require('./evolution-stratified-evaluation');
+ statistics.stratified=stratifiedModule.stratifiedEvaluation(statisticalRows,
+  {asOf,horizon:options.horizon||5,verifications:options.verifications||[]});
+ // DTL: multi-horizon x regime matrix over the horizons actually present in
+ // the identical rows (original 1/5/20/60 set only); cross-horizon
+ // consistency and environment coverage qualify the original competition
+ // ranking instead of leaving a single-horizon, single-environment rank
+ // readable as a long-term advantage. Thresholds are unchanged.
+ const presentHorizons=[...new Set((Array.isArray(statisticalRows)?statisticalRows:[])
+  .map(r=>r?.horizon).filter(h=>stratifiedModule.HORIZONS.includes(h)))].sort((a,b)=>a-b);
+ statistics.multiHorizonRegime=stratifiedModule.multiHorizonRegimeEvaluation(statisticalRows,
+  {asOf,horizons:presentHorizons.length?presentHorizons:[options.horizon||5],
+   verifications:options.verifications||[]});
+ statistics.competition=stratifiedModule.gateCompetitionRanking(statistics.competition,
+  options.verifications||[],asOf,statistics.multiHorizonRegime.crossHorizonConsistency,
+  statistics.stratified.conclusions);
+ // DTL 消费接线：分层结论有序消费投影恒披露；调用方给出修正通知时
+ // 沿纠错补跑链隔离/撤回受影响结论（无原增量重算则 pending，
+ // 不消费为已恢复），独立验证回执复验后才进排名。
+ statistics.stratifiedConsumption=stratifiedModule.consumeRecoveredConclusions(statistics.stratified.conclusions);
+ if(options.correction)statistics.correctionRerun=stratifiedModule.correctionConsumption(
+  statistics.stratified.conclusions,options.correction,
+  {recompute:options.correctionRecompute||null,verifications:options.verifications||[],asOf});
  const workflow=await require('./evolution-workflow').buildEvolutionWorkflow({archive:visible,events:visibleEvents,asOf,code,ledger,calendar});
  if(preferences)workflow.preferences=preferences;
  const {observations,similarCases}=await import('./shortline/backtest.mjs');

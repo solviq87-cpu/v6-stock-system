@@ -329,6 +329,12 @@ function createMarketRequestGovernor({
     const receipt=Object.freeze({
       start(kind){
         if(settled||transport||!Object.hasOwn(bucket.measurement.transports,kind))throw Error('Invalid market transport observation');
+        const wireAt=readClock();
+        if(wireAt===null)throw unavailableError(bucket.provider);
+        // A dispatch reservation and the actual transport call need not be
+        // at the same time when the event loop is descheduled. Measure the
+        // next interval from the later timestamp, not from preparation.
+        bucket.lastStartAt=Math.max(bucket.lastStartAt,wireAt);
         transport=kind;bucket.measurement.transports[kind].attempts++;
       },
       response(status){

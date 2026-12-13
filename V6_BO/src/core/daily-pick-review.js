@@ -8,7 +8,7 @@ const {declaredObservationProblem}=require('./research-workspace-decision');
 const benchmark=require('./pick-review-benchmark');
 const {readExecutionSources,executionEvidence}=require('./pick-execution-evidence');
 const {expectationGapReplay,openingArchive,scenarioForCalendar}=require('./expectation-gap-replay');
-const {horizons,dueReviewDay,savedWindow}=require('./pick-review-horizons');
+const {horizons,dueReviewDay,savedWindow,readWindowSessions,reviewExpectedDays,reviewReadWindowDisclosure}=require('./pick-review-horizons');
 const close=day=>Date.parse(day+'T15:10:00+08:00');
 const positive=x=>typeof x==='number'&&Number.isFinite(x)&&x>0;
 const clock=x=>Number.isSafeInteger(x)&&x>0;
@@ -28,15 +28,18 @@ function appendChanged(root,day,type,key,value,authorize,now,priorKey){
   beforeCommitLocked:({events:locked})=>locked.filter(e=>e.data.type===type).at(-1)?.hash===last?.hash
  });
 }
-function completedEmptyScan(scan,day,at){
- const receipt=scan?.receipt,coverage=receipt?.coverage;
+// Both empty outcomes expose a count of zero. The saved label alone is
+// insufficient: the original scan must support the same outcome on replay.
+function completedEmptyScan(scan,day,at,status){
+ const receipt=scan?.receipt,coverage=receipt?.coverage,listing=coverage?.listing;
  const count=x=>Number.isSafeInteger(x)&&x>=0;
- return scan?.status==='finished'&&scan.outcome==='screened-empty'&&scan.enabled===true&&
+ return (status==='screened-empty'||status==='risk-blocked')&&scan?.status==='finished'&&scan.outcome===status&&scan.enabled===true&&
   scan.selected===0&&scan.unassessed===0&&receipt?.day===day&&clock(receipt.receivedAt)&&
   clock(receipt.finishedAt)&&aShareCalendarDate(receipt.receivedAt)===day&&
   receipt.receivedAt<=receipt.finishedAt&&receipt.finishedAt<=at&&
   count(receipt.observed)&&receipt.observed>0&&coverage?.uniqueReceived===receipt.observed&&
   coverage.positivePrices===coverage.uniqueReceived&&coverage.duplicates===0&&coverage.invalidIdentifiers===0&&
+  (listing==null||Array.isArray(listing.missing)&&!listing.missing.length&&Array.isArray(listing.outside)&&!listing.outside.length)&&
   count(receipt.prescreened)&&receipt.prescreened<=receipt.observed&&receipt.prescreened===receipt.scored&&
   receipt.scored===receipt.currentHistory&&receipt.evidenceMissing===0;
 }
@@ -84,8 +87,7 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
    evidence:card.conclusion?.evidence||[],lineage:card.lineage||null};
  });
  const controls=(board.reviewControls||[]).filter(row=>!selected.some(card=>card.code===row.code)).map(row=>({...row}));
- const complete=completedEmptyScan(board.scan,day,at);
- const status=selected.length?'selected':complete?'screened-empty':board.scan.outcome==='risk-blocked'?'risk-blocked':'unavailable';
+ const status=selected.length?'selected':completedEmptyScan(board.scan,day,at,board.scan.outcome)?board.scan.outcome:'unavailable';
  for(const row of [...selected,...controls])row.benchmarkAnchor=benchmark.forPick(board.reviewIndices||[],row.code,row.quoteAt);
  const protocol=board.reviewStudy?require('./pick-review-protocol').registration(day,at,board.ruleFingerprint,calendarFile):null;
  const value={at,inputKeyVersion:2,status,protocol,study:board.reviewStudy||null,rule:board.ruleVersion,ruleFingerprint:board.ruleFingerprint||null,
@@ -266,7 +268,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  // its outcome hash, or the five-window performance denominator.
  const account=includeAccountReview&&!summaryOnly?{accountReview:require('./daily-trade-review').dailyAccountReview({manualRoot,executionRoot,day,now})}:{};
  const events=store.readEvents(dayDir(root,day),{asOf:now}),producerReview=centralOnly?null:require('./pick-producer-freeze').reviewProducerPublications({root,workspaceRoot,calendarFile,day,now,events,save,authorize,summaryOnly}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>
-  e.data.status==='screened-empty'&&!completedEmptyScan(e.data.scan,day,e.data.at)?
+  !e.data.selected.length&&!completedEmptyScan(e.data.scan,day,e.data.at,e.data.status)?
    {...e,data:{...e.data,status:'unavailable'}}:e);
  if(!frozen.length)return {status:'no-freeze',day,rows:[],counts:null,producerReview,...account};
  const first=new Map();
@@ -274,7 +276,8 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   for(const row of [...event.data.selected,...event.data.controls]){
    const id=row.role+'/'+row.code,prior=first.get(id);
    if(prior){if(prior.versions.at(-1)!==event.hash)prior.versions.push(event.hash);continue;}
-   first.set(id,{...row,study:event.data.study,protocol:event.data.protocol||null,at:event.data.at,freezeHash:event.hash,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,market:event.data.market||null,versions:[event.hash]});
+   first.set(id,{...row,study:event.data.study,protocol:event.data.protocol||null,at:event.data.at,freezeHash:event.hash,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,market:event.data.market||null,versions:[event.hash],
+    scanStagesHash:typeof event.data.scan?.receipt?.scanStages?.stagesHash==='string'?event.data.scan.receipt.scanStages.stagesHash:null});
   }
  }
  const latest=events.filter(e=>e.data.type==='daily-pick-outcomes').at(-1);
@@ -330,6 +333,20 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   if(!save&&(savedFills.length>1||previousFill&&store.digest(previousFill)!==store.digest(execution)))allOutcomesFromReceipt=false;
   return {...row,execution,scenario,calendarHash:c.metadata?.sha256||null,windows};
  });
+ // Attach the frozen per-security scan stage to each central row by exact
+ // stagesHash identity: the central freeze binds the summary hash, the
+ // candidate-pool freeze holds the full grouped archive. No hash (legacy
+ // freeze), a missing archive, or a conflicting archive all stay unknown
+ // -- the stage is never borrowed from a different scan.
+ const scanStageIndex=centralOnly?null:require('./pick-producer-freeze').frozenScanStageArchives(events,day);
+ for(const row of rows){
+  if(!row.scanStagesHash){row.scanStage='unknown';row.scanStageStatus='legacy-freeze-without-scan-stage-hash';continue;}
+  const found=scanStageIndex?.byHash.get(row.scanStagesHash);
+  if(!found){row.scanStage='unknown';row.scanStageStatus=centralOnly?'central-only-readout':'scan-stage-archive-missing';continue;}
+  if(found.status!=='valid'){row.scanStage='unknown';row.scanStageStatus='conflict';continue;}
+  const looked=require('./candidate-scan-coverage').lookupScanStage(found.archive,row.code,{day});
+  row.scanStage=looked.stage;row.scanStageStatus=looked.status;row.scanStageFreezeHash=found.freezeHash;
+ }
  const picked=rows.filter(r=>r.role==='selected'),last=frozen.at(-1);
  const counts={selected:picked.length,observed:0,up:0,down:0,flat:0,unknown:0,pending:0};
  for(const row of picked){
@@ -363,7 +380,14 @@ function readPickReviewResearch(options={}){
  result.reviewHistory={total:historyReceipts.length,limit:50,earlierOmitted:Math.max(0,historyReceipts.length-50),
   rows:historyReceipts.slice(-50).reverse().map(e=>({reviewHash:e.hash,recordedAt:e.recordedAt,lastFreezeHash:e.data.lastFreezeHash}))};
  const calendar=readResearchCalendar({asOf:now,calendarFile:options.calendarFile});
- const expectedDays=calendar.tradeDates.filter(d=>d<=result.day).slice(-20),reviews=[];
+ // 40 sessions = 20 cohort sessions + 20-session max horizon, so the oldest
+ // 20 cohorts can actually mature at T+20 instead of being read-truncated.
+ // Missing-freeze days stay in the denominator; original journals unchanged.
+ const expectedDays=reviewExpectedDays(calendar.tradeDates,result.day),reviews=[];
+ const readWindow=reviewReadWindowDisclosure(expectedDays);
+ // Preserve the original per-session row capacity (1200/20) across the
+ // doubled read window; the budget stays explicit and bounded.
+ const rowBudget=60*readWindowSessions;
  let history=[],sourceStatus='available',checkedRows=0;
  try{history=store.readEvents(options.workspaceRoot,{asOf:now});}catch{sourceStatus='unavailable';}
  const bySource=new Map();for(const event of history){const key=JSON.stringify([event.data?.symbol,event.data?.provider]),group=bySource.get(key)||[];group.push(event);bySource.set(key,group);}
@@ -381,7 +405,7 @@ function readPickReviewResearch(options={}){
     if(!calendars.has(exchange))calendars.set(exchange,readResearchCalendar({asOf:now,symbol:row.code,calendarFile:options.calendarFile}).tradeDates);
     const dates=calendars.get(exchange),i=dates.indexOf(day);sessions=i<0?[]:dates.slice(i+1);
    }catch{}
-   const bounded=++checkedRows<=1200&&sourceStatus==='available';
+   const bounded=++checkedRows<=rowBudget&&sourceStatus==='available';
    const windows=bounded?horizons.map(h=>stockWindow(row,sessions,h,bySource.get(JSON.stringify([row.code,row.source]))||[],now,day===result.day)):
     horizons.map(h=>({...windowBase(h,sessions[h-1]),status:'source-unavailable'}));
    if(day===result.day){
@@ -401,16 +425,37 @@ function readPickReviewResearch(options={}){
   reviews.push(current);
  }
  result.strategyEvaluation=require('./strategy-health-monitor').frozenPickStrategyEvaluation(reviews,{asOf:now,expectedDays,
-  sourceStatus:sourceStatus==='available'&&checkedRows<=1200?'available':sourceStatus==='unavailable'?'unavailable':'over-budget'});
- result.strategyEvaluation.checkedRows=Math.min(checkedRows,1200);result.strategyEvaluation.rowBudget=1200;
+  sourceStatus:sourceStatus==='available'&&checkedRows<=rowBudget?'available':sourceStatus==='unavailable'?'unavailable':'over-budget'});
+ result.strategyEvaluation.checkedRows=Math.min(checkedRows,rowBudget);result.strategyEvaluation.rowBudget=rowBudget;
+ result.reviewReadWindow=readWindow;result.strategyEvaluation.readWindow={...readWindow};
  // Independent publications already have causal, naturally matured windows.
  // Consume them separately: they never acquire the central selection scope.
  result.producerStrategyEvaluation=require('./strategy-health-monitor').frozenProducerStrategyEvaluation(reviews,{asOf:now,expectedDays});
+ result.producerStrategyEvaluation.readWindow={...readWindow};
  let knowledge;try{knowledge=sourceStatus==='available'?require('./research-knowledge-index').readKnowledgeIndex(options.workspaceRoot,{asOf:now,events:history}):{status:'unavailable',rows:[]};}
  catch{knowledge={status:'unavailable',rows:[]};}
  const caseBuilder=require('./pick-review-diagnostics').buildReviewCaseIndex;
  if(caseBuilder)result.caseIndex=caseBuilder({day:result.day,rows:result.rows,knowledge,asOf:now,reviewHash:result.reviewHash,
   offset:options.caseOffset??0,limit:options.caseLimit??50,code:options.caseCode,category:options.caseCategory});
+ // DTL 只读投影：near/contrast/blocked 对照行进入类型化合同视图
+ // （来源/排除身份/学习资格披露），阈值仍由调用方声明，未声明时
+ // 全部 unknown；不改正式 counts/diagnostics/策略口径，不写回。
+ result.controlCaseProjection=require('./review-case-contract').projectReviewControlCases(
+  {day:result.day,asOf:now,rows:result.rows,thresholds:options.caseContractThresholds||{}});
+ // 重复错误跨日聚合：复用本入口已读的逐日 reviews 的原 warnings
+ // 类型码与 failureCases，只读汇总；身份冲突 fail-closed、重读幂等。
+ result.diagnosticsHistory=require('./pick-review-diagnostics').aggregateReviewDiagnosticsHistory(
+  reviews.map(r=>({day:r.day,warnings:r.diagnostics?.warnings,failureCases:r.diagnostics?.failureCases})));
+ // DTL 假设草案链消费（只读）：仅当调用方显式声明草案时，沿本入口
+ // 已分类对照案例复验生成 pending-owner-ruling 草案；未声明不发明
+ // hypothesis，采纳/登记待 QS/C 裁定，不写回、不晋级。
+ const draftThresholds={...(options.caseContractThresholds||{}),
+  horizonDays:result.controlCaseProjection.horizonDays};
+ result.hypothesisDrafts=require('./review-case-contract').buildHypothesisDrafts(
+  [...result.controlCaseProjection.cases,
+   ...require('./review-case-contract').classifyReviewCases(
+    result.rows.filter(r=>r.role==='selected'),draftThresholds).cases],
+  options.hypothesisDraftDeclarations||[],draftThresholds);
  return result;
 }
 module.exports={controlInputs,selectedInputs,freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision,reviewOriginalPriceWindow:stockWindow,readPickReviewResearch};

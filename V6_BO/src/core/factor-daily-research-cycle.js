@@ -9,7 +9,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const {readJson}=require('./forward-tracking-store');
 const {adaptAuthorizedHistory}=require('./factor-authorized-market-bridge');
-const {discoverCaptures}=require('./factor-maturity-manifest');
+const {discoverCaptures,hash}=require('./factor-maturity-manifest');
 const {inspectResearchChain}=require('./factor-chain-readiness');
 const {safeNew}=require('../../scripts/factor-shadow-evolution');
 const {acquireAccountGuard}=require('./account-process-lock');
@@ -68,39 +68,148 @@ function checkSource(config,mode,now){
   market=adaptAuthorizedHistory(history,{now});
  const day=currentDay(now);
  if(market.asOf!==day)return {status:'skip-no-closed-session-today',
-  asOf:market.asOf,nowDay:day};
+  asOf:market.asOf,nowDay:day,calendar:market.calendar};
  // Operator arrival time is not an exchange quote timestamp. Requiring the
  // same day and bounded age avoids silently processing yesterday's EOD input.
  const maxAge=mode==='capture'?15*60000:8*3600000;
  if(now-market.observedAt>maxAge)
-  return {status:'skip-source-observation-too-old',asOf:market.asOf};
+  return {status:'skip-source-observation-too-old',asOf:market.asOf,calendar:market.calendar};
  if(mode==='capture'){
   const report=preflight({historyFile:config.historyFile,
    picksFile:config.picksFile,factorsFile:config.factorsFile,now});
   if(!report.contractReady)
-   return {status:'blocked-source-or-signal-evidence',
+   return {status:'blocked-source-or-signal-evidence',calendar:market.calendar,
     failedStages:report.checks.filter(c=>!c.ok).map(c=>c.stage)};
-  return {status:'ready',asOf:market.asOf,
+  return {status:'ready',asOf:market.asOf,calendar:market.calendar,
    signalDays:1,expectedSignals:report.checks.at(-1).signals,
    selectedFactors:report.checks.at(-1).availableFactorIds};
  }
  if(!fs.existsSync(config.captureDir))
-  return {status:'skip-no-captured-signal-days',asOf:market.asOf};
+  return {status:'skip-no-captured-signal-days',asOf:market.asOf,calendar:market.calendar};
  const capture=discoverCaptures(config.captureDir,{now});
  if(capture.length===0)
-  return {status:'skip-no-captured-signal-days',asOf:market.asOf};
+  return {status:'skip-no-captured-signal-days',asOf:market.asOf,calendar:market.calendar};
  const mismatched=capture.some(e=>
   e.cohort.feed.provider!==market.feed.provider||
   e.cohort.feed.datasetId!==market.feed.datasetId||
   e.cohort.feed.priceBasis!==market.feed.priceBasis);
  if(mismatched)throw Error('历史冻结的价格供应商或数据集与当次行情来源不同');
- return {status:'ready',asOf:market.asOf,signalDays:capture.length};
+ return {status:'ready',asOf:market.asOf,calendar:market.calendar,signalDays:capture.length};
 }
-function inspectResult(config,now){
+
+// DTL 41/44/45/09: apply 模式漏跑落痕。preview 零写；休市 skip 不落痕
+// （避免假漏跑）；同日同状态不可变，重复尝试返回既有记录不覆盖。
+function recordCaptureAttempt(config,check,now,statusOverride=null){
+ const day=check.asOf||currentDay(now);
+ const status=statusOverride||check.status;
+ const body={schemaVersion:1,mode:'v6-factor-capture-attempt',signalDay:day,
+  status,failedStages:check.failedStages??[],attemptedAt:now,canTrade:false};
+ const file=path.join(config.captureDir,`capture-attempt-${day}-${status}.json`);
+ fs.mkdirSync(config.captureDir,{recursive:true,mode:0o700});
+ try{fs.writeFileSync(file,JSON.stringify({...body,integrity:hash(body)},null,2),{flag:'wx',mode:0o600});
+  return {recorded:true,file};}
+ catch(e){if(e.code!=='EEXIST')throw e;
+  const existing=readJson(file);const {integrity,...rest}=existing;
+  if(integrity!==hash(rest)||existing.signalDay!==day||existing.status!==status)
+   throw Error('既有捕获漏跑记录完整性不一致');
+  return {recorded:false,file,existing:true};}
+}
+
+// DTL 41/44/45/09: 缺口检测接原自动运行链。expectedDays 只来自授权行情
+// calendar（不按星期推算）；积累起点 = 最早已有捕获证据日（receipt/
+// partial/attempt），起点之前不伪造漏跑；无证据且 capture 模式时起点为
+// 当日（尚未捕获即缺口），observe 无证据则起点未知、coverage 明示 unknown。
+function evidenceDays(captureDir){
+ if(!fs.existsSync(captureDir))return [];
+ const days=new Set();
+ for(const n of fs.readdirSync(captureDir)){
+  const m=/^(?:receipt|cohort|features|capture-attempt|capture-gap)-(\d{4}-\d{2}-\d{2})(?:-|\.json$)/.exec(n);
+  if(m)days.add(m[1]);}
+ return [...days].sort();
+}
+function expectedCaptureDays(config,check,mode){
+ const calendar=Array.isArray(check.calendar)?check.calendar:[];
+ if(!calendar.length||!check.asOf)return null;
+ const evidence=evidenceDays(config.captureDir);
+ const start=evidence.length?evidence[0]:(mode==='capture'?check.asOf:null);
+ if(!start)return [];
+ return calendar.filter(d=>d>=start&&d<=check.asOf);
+}
+// DTL 补跑闭环: 缺口识别 -> 恢复决策 -> 实际补跑 -> coverage 复验。
+// 因果冻结只能补跑当日 (同日信号/因子/行情窗口内); 历史缺口回填即
+// 用事后数据伪造当日冻结, 只能不可变落痕保留在分母中, 不得擦除。
+function captureRecoveryPlan(coverage,check,mode){
+ const empty={action:null,rerunDays:[],historicalGapDays:[],
+  unrecordedGapDays:[],recordedGapDays:[],partialCaptureDays:[],
+  blockedAttemptDays:[],remainingMissingDays:null};
+ if(!coverage)return empty;
+ const partial=[...(coverage.partialCaptureDays??[])];
+ const recorded=[...(coverage.recordedGapDays??[])];
+ if(coverage.status!=='enumerated'||!Array.isArray(coverage.missingCaptureDays))
+  return {...empty,action:partial.length?'inspect-partial-capture'
+   :'establish-capture-accumulation-start',partialCaptureDays:partial,
+   recordedGapDays:recorded};
+ const missing=[...coverage.missingCaptureDays];
+ const asOf=check?.asOf??null;
+ const rerunDays=asOf&&missing.includes(asOf)&&check.status==='ready'?[asOf]:[];
+ const historical=missing.filter(d=>!asOf||d<asOf);
+ const unrecorded=historical.filter(d=>!recorded.includes(d));
+ // Attempt traces for days since captured are history, not a retry demand.
+ const blocked=(coverage.attemptDays??[]).filter(a=>missing.includes(a.day));
+ const action=partial.length?'inspect-partial-capture'
+  :rerunDays.length?'run-capture-apply'
+  :unrecorded.length?'record-historical-capture-gaps'
+  :blocked.length?'retry-capture-after-source-fix'
+  :historical.length?'historical-capture-gaps-recorded':null;
+ return {action,rerunDays,historicalGapDays:historical,
+  unrecordedGapDays:unrecorded,recordedGapDays:recorded,
+  partialCaptureDays:partial,blockedAttemptDays:blocked,
+  remainingMissingDays:missing};
+}
+function captureNextAction(coverage,check,mode){
+ return captureRecoveryPlan(coverage,check,mode).action;
+}
+// 历史缺口不可变落痕: 幂等 (既有同内容返回 existing), 内容冲突 fail-closed。
+// 落痕不改变 missingCaptureDays 分母, 只证明缺口已被决策保留而非遗忘。
+function recordCaptureGaps(config,days,now){
+ const recorded=[],existing=[];
+ if(!days.length)return {recorded,existing};
+ fs.mkdirSync(config.captureDir,{recursive:true,mode:0o700});
+ for(const day of days){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day))throw Error('捕获缺口日期无效');
+  const body={schemaVersion:1,mode:'v6-factor-capture-gap',signalDay:day,
+   reason:'missed-causal-capture-window',recordedAt:now,canTrade:false};
+  const file=path.join(config.captureDir,`capture-gap-${day}.json`);
+  try{fs.writeFileSync(file,JSON.stringify({...body,integrity:hash(body)},null,2),
+   {flag:'wx',mode:0o600});recorded.push(day);}
+  catch(e){if(e.code!=='EEXIST')throw e;
+   const prior=readJson(file);const {integrity,...rest}=prior;
+   if(integrity!==hash(rest)||prior.mode!=='v6-factor-capture-gap'||
+      prior.signalDay!==day||prior.reason!==body.reason)
+    throw Error('既有捕获缺口记录完整性不一致');
+   existing.push(day);}}
+ return {recorded,existing};
+}
+function captureCoverageFor(config,check,mode,now){
+ try{
+  const r=inspectResearchChain({captureDir:config.captureDir,
+   trackingDir:config.trackingDir,manifestFile:config.manifestFile,
+   modelDir:config.modelDir},
+   {now,expectedDays:expectedCaptureDays(config,check,mode)});
+  return r.captureCoverage;
+ }catch(e){
+  return {expectedDays:null,capturedDays:null,missingCaptureDays:null,
+   partialCaptureDays:[],attemptDays:[],recordedGapDays:[],
+   status:'unknown-inspect-failed',reason:e.message};
+ }
+}
+function inspectResult(config,now,check=null,mode='observe'){
  const r=inspectResearchChain({captureDir:config.captureDir,
   trackingDir:config.trackingDir,manifestFile:config.manifestFile,
-  modelDir:config.modelDir},{now});
- return {chainStatus:r.status,signalDays:r.signalDays,
+  modelDir:config.modelDir},
+  {now,expectedDays:check?expectedCaptureDays(config,check,mode):null});
+ return {chainStatus:r.status,captureCoverage:r.captureCoverage,
+  signalDays:r.signalDays,
   maturedH5Days:r.maturedH5Days,manifestDays:r.manifestDays,
   independentTradingDaysNeeded:r.independentTradingDaysNeeded,
   shadowModelVersion:r.shadowModelVersion??null};
@@ -133,14 +242,35 @@ function runDailyCycle(config,{mode='observe',apply=false,now=Date.now()}={}){
     !Number.isSafeInteger(now)||now<=0)
   throw Error('模式必须为capture或observe，apply必须为显式布尔值');
  const check=checkSource(config,mode,now);
- if(check.status!=='ready')
+ if(check.status!=='ready'){
+  let attempt=null;
+  if(mode==='capture'&&apply&&['skip-source-observation-too-old','blocked-source-or-signal-evidence'].includes(check.status))
+   attempt=recordCaptureAttempt(config,check,now);
+  let coverage=captureCoverageFor(config,check,mode,now);
+  // 恢复决策实际执行: apply 时历史缺口立即落痕保留 (当日缺口不落 gap,
+  // 仍可同日修复源后补跑); 落痕后复验 coverage, 缺口不从分母消失。
+  let gapsRecorded=null;
+  if(apply&&mode==='capture'){
+   const plan=captureRecoveryPlan(coverage,check,mode);
+   if(plan.unrecordedGapDays.length){
+    gapsRecorded=recordCaptureGaps(config,plan.unrecordedGapDays,now);
+    coverage=captureCoverageFor(config,check,mode,now);}}
+  const recovery=captureRecoveryPlan(coverage,check,mode);
   return publicStatus('preflight',check.status,{
    sourceDay:check.asOf??null,
-   blockedStages:check.failedStages??[],applied:false});
- if(!apply)return publicStatus('preflight','preview-'+mode+'-ready',
+   blockedStages:check.failedStages??[],applied:false,
+   captureCoverage:coverage,
+   captureNextAction:recovery.action,captureRecovery:recovery,
+   captureGapsRecorded:gapsRecorded,
+   captureAttemptRecorded:attempt?attempt.recorded:null});}
+ if(!apply){const coverage=captureCoverageFor(config,check,mode,now);
+  return publicStatus('preflight','preview-'+mode+'-ready',
   {sourceDay:check.asOf,signals:check.expectedSignals??null,
    selectedFactors:check.selectedFactors??[],
-   archivedSignalDays:check.signalDays,applied:false});
+   archivedSignalDays:check.signalDays,applied:false,
+   captureCoverage:coverage,
+   captureNextAction:captureNextAction(coverage,check,mode),
+   captureRecovery:captureRecoveryPlan(coverage,check,mode)});}
  // Single orchestrator writer. The underlying modules have independent,
  // fail-closed locks and immutable event stores for interrupted restarts.
  // A stable kernel guard releases with the process. Never remove an old wx
@@ -172,6 +302,17 @@ function runDailyCycle(config,{mode='observe',apply=false,now=Date.now()}={}){
  };
  let released=false;
  const release=()=>{if(released)return;released=true;try{checkLock();}finally{fs.closeSync(fd);}};
+ const planBefore=captureRecoveryPlan(
+  captureCoverageFor(config,check,mode,now),check,mode);
+ // 阶段失败保留缺口: 当日未冻结时落 attempt 痕, 缺口仍在分母中待补跑;
+ // 落痕本身失败不掩盖原始失败, 下一轮 coverage 仍会枚举该缺口。
+ const recordFailureAttempt=e=>{
+  if(mode!=='capture')return;
+  try{if(!fs.existsSync(path.join(config.captureDir,
+    `receipt-${check.asOf}.json`)))
+   recordCaptureAttempt(config,check,now,
+    'failed-'+String(e?.stage||'unknown').replace(/[^a-z0-9-]/gi,'-'));}
+  catch{/* 原始失败优先 */}};
  try{
   phase('authorized-market-sync',()=>marketOnce({sourceFile:config.historyFile,outputFile:config.marketFile,mode:'sync',now}));
   if(mode==='capture')phase('immutable-eod-capture',()=>captureOnce({picksFile:config.picksFile,marketFile:config.marketFile,factorFile:config.factorsFile,outputDir:config.captureDir,now}));
@@ -180,19 +321,40 @@ function runDailyCycle(config,{mode='observe',apply=false,now=Date.now()}={}){
   const finish=shadow=>{
    if(shadow){if(shadow.candidateMethod==='ollama-native-structured'){stages.at(-1).modelName=shadow.modelName;stages.at(-1).modelDigest=shadow.modelDigest;}const nextAction=shadowNextAction(shadow.status);if(nextAction)stages.at(-1).nextAction=nextAction;
     if(Number.isSafeInteger(shadow.pendingPrefixDays)&&shadow.pendingPrefixDays>0)stages.at(-1).pendingPrefixDays=shadow.pendingPrefixDays;}
-   const state=phase('read-only-chain-audit',()=>({status:'checked',...inspectResult(config,now)}));
+   let state=phase('read-only-chain-audit',()=>({status:'checked',...inspectResult(config,now,check,mode)}));
+   // 补跑后复验: 历史缺口落痕保留后重算 coverage; 当日捕获后仍缺失
+   // 说明捕获未真正落盘, fail-closed 不报完成。
+   let gapsRecorded=null;
+   const afterPlan=captureRecoveryPlan(state.captureCoverage,check,mode);
+   if(afterPlan.unrecordedGapDays.length){
+    gapsRecorded=recordCaptureGaps(config,afterPlan.unrecordedGapDays,now);
+    state={...state,...inspectResult(config,now,check,mode)};}
+   const recovery=captureRecoveryPlan(state.captureCoverage,check,mode);
+   const verified=state.captureCoverage.status==='enumerated'&&
+    state.captureCoverage.reconciled===true&&
+    recovery.unrecordedGapDays.length===0&&
+    (mode!=='capture'||!recovery.remainingMissingDays.includes(check.asOf));
+   if(mode==='capture'&&!verified)
+    throw failure('capture-recovery-verification',
+     Error('补跑后 coverage 复验未通过, 当日缺口仍保留'));
    return publicStatus('finished','research-cycle-completed-not-certified',{applied:true,sourceDay:check.asOf,stages,
-    chainStatus:state.chainStatus,archivedSignalDays:state.signalDays,maturedH5Days:state.maturedH5Days,
+    chainStatus:state.chainStatus,captureCoverage:state.captureCoverage,
+    captureNextAction:recovery.action,
+    captureRecovery:{...recovery,planBefore:planBefore,verified,
+     gapsRecorded},
+    archivedSignalDays:state.signalDays,maturedH5Days:state.maturedH5Days,
     manifestDays:state.manifestDays,independentTradingDaysNeeded:state.independentTradingDaysNeeded,shadowModelVersion:state.shadowModelVersion});
   };
   if(maturity.maturedDays>=36){
    const shadow=phase('independent-shadow-model',()=>runProspectiveShadowResearch(config,now));
-   if(shadow&&typeof shadow.then==='function')return shadow.then(finish).finally(release);
+   if(shadow&&typeof shadow.then==='function')
+   return shadow.then(finish).catch(e=>{recordFailureAttempt(e);throw e;}).finally(release);
    const result=finish(shadow);release();return result;
   }
   stages.push({stage:'independent-shadow-model',status:'skipped-insufficient-matured-h5-days'});
   const result=finish(null);release();return result;
- }catch(e){release();throw e;}
+ }catch(e){recordFailureAttempt(e);release();throw e;}
 }
-module.exports={validatePaths,checkSource,runDailyCycle,
+module.exports={validatePaths,checkSource,runDailyCycle,expectedCaptureDays,captureNextAction,
+ captureRecoveryPlan,recordCaptureGaps,
  runProspectiveShadowResearch};

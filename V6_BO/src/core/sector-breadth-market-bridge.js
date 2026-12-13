@@ -84,7 +84,9 @@ function bridgeExistingMarketSector(snapshot,membership,{asOf,maxQuoteAgeMs=3000
     Array.from(item.members).some(s=>!symbolOK(s)))
    return unknown('membership-members-invalid');
   // The frozen membership, not the currently available quote subset, defines identity.
-  memberSets.set(id,crypto.createHash('sha256').update(JSON.stringify([...item.members].sort())).digest('hex'));
+  const sortedMembers=[...item.members].sort();
+  memberSets.set(id,{memberSetHash:crypto.createHash('sha256').update(JSON.stringify(sortedMembers)).digest('hex'),
+   members:sortedMembers});
   const members=item.members.map(symbol=>quotes.get(symbol)).filter(Boolean);
   // Every member has a frozen mapping. Unavailable quotes stay absent;
   // the underlying study enforces >=80% coverage, no inferred 0% returns.
@@ -107,7 +109,7 @@ function bridgeExistingMarketSector(snapshot,membership,{asOf,maxQuoteAgeMs=3000
   returnMethod:'equal-weight-constituents-proxy',
   benchmarkMethod:'equal-weight-valid-constituents-universe',
   membershipFrozenAt:membership.observedAt,
-  study:{...study,sectors:study.sectors.map(s=>({...s,memberSetHash:memberSets.get(s.category+'|'+s.code)})),returnMethod:'equal-weight-constituents-proxy',
+  study:{...study,sectors:study.sectors.map(s=>({...s,...memberSets.get(s.category+'|'+s.code)})),returnMethod:'equal-weight-constituents-proxy',
    benchmarkMethod:'equal-weight-valid-constituents-universe',
    classificationVersion:membership.classificationVersion,
    note:study.note+'；板块与大盘涨幅均为有效个股等权代理，非板块指数或交易所基准'},
@@ -116,15 +118,27 @@ function bridgeExistingMarketSector(snapshot,membership,{asOf,maxQuoteAgeMs=3000
   note:'仅重用已取得的全市场快照和冻结板块成员，逐票f124原时点门禁；未认证实时或分类许可；不更改任何正式选股/账户路径'};
 }
 
-// Legacy dated archives predate the per-sector set hash. The old independent
-// memberIdentity receipt is still checked by the capture consumer. Only an
-// entirely old projection, reconstructed from the current raw inputs, may
-// match this form; a mixed or tampered new projection must never be accepted.
-function legacySectorProjection(projection){
+// Dated archives exist in three additive forms: neither identity field
+// (legacy), sealed memberSetHash only (intermediate), and hash plus the
+// disclosed sorted member list (current). The disclosed list is what lets a
+// later window name entrants/leavers instead of discarding the whole sector;
+// the hash alone can only prove sameness. Only an entirely old projection,
+// reconstructed from the current raw inputs, may match a stripped form; a
+// mixed or tampered new projection must never be accepted as legacy. The old
+// independent memberIdentity receipt is still checked by capture consumers.
+function strippedProjection(projection,fields){
  const rows=projection?.study?.sectors;
  if(projection?.status!=='imported-unverified'||!Array.isArray(rows)||!rows.length||
-    rows.some(s=>!s||typeof s.memberSetHash!=='string'||!/^[a-f0-9]{64}$/.test(s.memberSetHash)))return null;
- return {...projection,study:{...projection.study,sectors:rows.map(({memberSetHash,...row})=>row)}};
+    rows.some(s=>!s||typeof s.memberSetHash!=='string'||!/^[a-f0-9]{64}$/.test(s.memberSetHash)||
+     !Array.isArray(s.members)))return null;
+ return {...projection,study:{...projection.study,sectors:rows.map(row=>{
+  const copy={...row};for(const f of fields)delete copy[f];return copy;})}};
+}
+function legacySectorProjection(projection){
+ return strippedProjection(projection,['memberSetHash','members']);
+}
+function memberListFreeProjection(projection){
+ return strippedProjection(projection,['members']);
 }
 
-module.exports={bridgeExistingMarketSector,legacySectorProjection};
+module.exports={bridgeExistingMarketSector,legacySectorProjection,memberListFreeProjection};

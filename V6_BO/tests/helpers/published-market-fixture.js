@@ -4,7 +4,7 @@
 // clock/control file. There is no fixture route or switch in production.
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
 const {createFixture}=require('./v6-studio-fixture');
-async function createPublishedMarketFixture(){
+async function createPublishedMarketFixture({researchCards=false}={}){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-published-market-'));
  const clock=path.join(dir,'clock'),control=path.join(dir,'control.json'),receipt=path.join(dir,'receipt.json');
  let now=Date.parse('2026-11-16T14:00:00+08:00'),revision=1;
@@ -20,7 +20,7 @@ function applyFixturePublication(){
  if(input.revision===fixturePublicationRevision)return;
  fixturePublicationRevision=input.revision;
  const at=Date.now(),rows=Array.from({length:100},(_,i)=>({code:String(600000+i),name:'合成发布验证'+i,
-  price:input.price,pct:2,quoteAt:at+(input.mode==='future'?1000:-1000),receivedAt:at-500,
+  price:input.price,pct:${researchCards?'i===1?0:2':'2'},quoteAt:at+(input.mode==='future'?1000:-1000),receivedAt:at-500,
   quoteSource:'tencent',quoteMode:'public-live-unverified',priceBasis:'unadjusted',canTrade:true,canNotify:true,
   ...(input.mode==='withdrawn'?{retractedAt:at-100}:{}),...(input.mode==='missing'?{quoteAt:null}:{})}));
  if(!S.candidatePool.length)S.candidatePool=[{code:'600000',name:'合成发布验证0',focused:true,
@@ -39,6 +39,19 @@ setImmediate(applyFixturePublication);
  for(const header of ['function buildDashboardState(_stEdit = false) {','function buildMobileDigest(includePrivate = false) {']){
   if(serverSource.split(header).length!==2)throw Error('published market fixture reader anchor changed');
   serverSource=serverSource.replace(header,header+'\n  applyFixturePublication();');
+ }
+ if(researchCards){
+  // The isolated fixture controls scanner output only; the durable stock
+  // publisher, authenticated HTTP handlers, and response assembly stay real.
+  for(const [name,price] of [['quantPicksScan',8.25],['auctionResonanceScan',8.5],['intradayStrongScan',8.75]]){
+   const header='async function '+name+'(opts = {}) {';
+   if(serverSource.split(header).length!==2)throw Error('research card fixture anchor changed');
+   serverSource=serverSource.replace(header,header+`
+    const at=Date.now()-60000;
+    return {asOf:Date.now(),board:opts.board,status:'ready',count:1,items:[
+     {code:'600001',name:'合成研究样本',price:${price},pct:1,quoteAt:at,receivedAt:at+500,quoteSource:'tencent',priceBasis:'qfq'}]};
+   `);
+  }
  }
  let f;
  try{
