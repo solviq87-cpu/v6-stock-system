@@ -21729,7 +21729,7 @@
   },
   "historicalDiagnosticsBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/diagnostics-source-history-20261213/manifest.json",
-    "sha256": "d67d356de7fe761705db04aa5d2e80036e74741b444400124722127929574b2b"
+    "sha256": "ab7391879f05531e21e9c22f9a05de085a64617bc3392c3dada5743a1b93de7b"
   },
   "historicalFeishuqBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/feishuq-source-history-20261213/manifest.json",
