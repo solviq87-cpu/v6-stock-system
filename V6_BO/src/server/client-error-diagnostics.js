@@ -21,15 +21,21 @@ function diagnosticUrl(value) {
   } catch { return ''; }
 }
 
-function diagnosticText(value, limit) {
-  return String(value || '').slice(0, limit * 4)
+// The content guard also uses this detection view. Keep credential redaction
+// separate from log formatting so a harmless newline is not treated as a leak.
+function redactDiagnosticText(value) {
+  return String(value || '')
     .replace(/https?:\/\/[^\s<>"'`\\]+/gi, value => diagnosticUrl(value) || '[URL]')
     .replace(/\bFYR1-[A-Za-z0-9_-]{43}\b/g, '[REDACTED]')
     .replace(/\b(Bearer|Basic)\s+([A-Za-z0-9._~+/=-]+)/gi, (match, scheme, value) =>
       /^Bearer$/i.test(scheme) || Buffer.from(value, 'base64').includes(58) ? scheme + ' [REDACTED]' : match)
     .replace(/((?:["']?)(?:access[_-]?token|refresh[_-]?token|device[_-]?token|reset[_-]?token|otp[_-]?token|recovery[_-]?code|auth[_-]?code|token|authorization|sharecode|cookie|session|sign|otp|password|passwd|pwd|secret|api[_-]?key|machine[_-]?key|密码|口令|密钥|秘钥|验证码)(?:["']?)\s*[:=：]\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,;&}\]]+)/gi,
       '$1[REDACTED]')
-    .replace(/\b1[3-9]\d{9}\b/g,'[REDACTED]')
+    .replace(/\b1[3-9]\d{9}\b/g,'[REDACTED]');
+}
+
+function diagnosticText(value, limit) {
+  return redactDiagnosticText(String(value || '').slice(0, limit * 4))
     .replace(/[\r\n\u0000-\u001f\u007f]+/g,' ')
     .slice(0, limit);
 }
@@ -43,4 +49,4 @@ function sanitizeClientError(input) {
   };
 }
 
-module.exports = { diagnosticUrl, diagnosticText, sanitizeClientError };
+module.exports = { diagnosticUrl, redactDiagnosticText, diagnosticText, sanitizeClientError };

@@ -17,16 +17,23 @@ function blocked(s,opts=options){
  assert.equal(e.items[0].evidenceReady,false);
 }
 test('D69 contradictory duplicates cannot count toward effective coverage in either input order',()=>{
- for(const reverse of [false,true]){const s=fixture(),row={...s.stocks[0],pctChange:-9};if(reverse)s.stocks.unshift(row);else s.stocks.push(row);const opts={...options,minCoverage:1};blocked(s,opts);const b=breadth(s,opts);assert.equal(b.usable,true);assert.equal(b.observed,5);assert.equal(b.qualifiedObserved,4);}
+ for(const reverse of [false,true]){
+  const s=fixture(),row={...s.stocks[0],pctChange:-9};if(reverse)s.stocks.unshift(row);else s.stocks.push(row);
+  const opts={...options,minCoverage:1};blocked(s,opts);const b=breadth(s,opts);
+  assert.equal(b.usable,false);assert.equal(b.observed,4);assert.equal(b.qualifiedObserved,4);
+  assert.equal(b.universeSize,5);assert.equal(b.coverage,.8);assert.equal(b.decisionCoverage,.8);
+  assert.equal(b.rejectedDecisionSymbols,1);
+ }
 });
 test('D69 explicit artificial data and conflicts cannot enter effective market coverage',()=>{
  for(const patch of [{synthetic:true},{simulated:true},{mock:true},{fixture:true},{testSample:true},{source:'wrong-provider'},{symbol:'600999'},{sourceConflict:true},{quoteSourceConflict:true},{conflict:true},{quoteStatus:'conflict'},{evidenceStatus:'conflict'},{tradable:false},{limitUp:true,limitDown:true}]){const s=fixture();Object.assign(s.stocks[0],patch);blocked(s,{...options,minCoverage:1});}
 });
 test('D69 an invalid earlier copy cannot be laundered by a valid later copy',()=>{const s=fixture();s.stocks.unshift({...s.stocks[0],pctChange:null});blocked(s,{...options,minCoverage:1});});
 test('D69 fabricated snapshot source cannot qualify despite complete display coverage',()=>{for(const patch of [{source:'fixture-provider'},{synthetic:true},{sourceConflict:true}])blocked({...fixture(),...patch});});
-test('D69 valid coverage uses only qualified members to calculate the market score',()=>{
+test('D69 explicit conflicts are excluded from both market scores while the original universe remains the denominator',()=>{
  const s=fixture();s.stocks[0].sourceConflict=true;const b=breadth(s,options);
- assert.equal(b.usable,true);assert.equal(b.breadthScore,40);assert.equal(b.qualifiedObserved,4);assert.equal(b.decisionCoverage,.8);assert.equal(b.decisionUsable,true);assert.equal(b.decisionBreadthScore,25);
+ assert.equal(b.usable,true);assert.equal(b.observed,4);assert.equal(b.universeSize,5);assert.equal(b.coverage,.8);
+ assert.equal(b.breadthScore,25);assert.equal(b.qualifiedObserved,4);assert.equal(b.decisionCoverage,.8);assert.equal(b.decisionUsable,true);assert.equal(b.decisionBreadthScore,25);
  const r=classify(s,options);assert.equal(r.usable,true);assert.equal(r.inputs.breadth,25);
 });
 test('D69 exact duplicates count once without altering original display counters',()=>{const s=fixture();s.stocks.push({...s.stocks[0]});const b=breadth(s,options);assert.equal(b.observed,5);assert.equal(b.qualifiedObserved,5);assert.equal(b.decisionBreadthScore,40);assert.equal(classify(s,options).usable,true);});

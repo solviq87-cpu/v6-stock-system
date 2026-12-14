@@ -35,9 +35,21 @@ const validation = { metric: 'changePct', direction: 'at-most', thresholdPct: 0,
   minSamples: 3, minSupportRate: 0.6 };
 const adoptInput = d => ({ draft: d, receipt: receipt(d), experimentId: 'case-hyp-1',
   validation, budget: { maxTrials: 2, maxInputRows: 20 } });
+// Synthetic H5 validation windows: each spans five subsequent weekdays,
+// starts after the preceding target, and has already closed. These fixtures
+// exercise the original research contract, not an authenticated exchange
+// calendar or actual independent market samples.
+const validationWindows = [
+  ['2026-01-05', '2026-01-12'],
+  ['2026-01-13', '2026-01-20'],
+  ['2026-01-21', '2026-01-28'],
+  ['2026-01-29', '2026-02-05'],
+  ['2026-02-06', '2026-02-13'],
+  ['2026-03-02', '2026-03-09'],
+];
 const row = (n, changePct, extra = {}) => ({ code: '00000' + n,
-  freezeHash: String(n).repeat(64), originDate: `2026-02-${String(2 * n).padStart(2, '0')}`,
-  targetDate: `2026-02-${String(2 * n + 1).padStart(2, '0')}`,
+  freezeHash: String(n).repeat(64), originDate: validationWindows[n - 1][0],
+  targetDate: validationWindows[n - 1][1],
   horizonDays: 5, changePct, matured: true, ...extra });
 const auth = () => ({ beforeCommit: () => true, now: Date.now() });
 
@@ -151,6 +163,19 @@ test('direct registration of new kind still requires adopted receipt parameters'
       adoption: { owner: 'QS', decision: 'pending', receiptId: 'x',
         decidedAt: NOW - 1000, validUntil: NOW + 86400000,
         objective: 'review-case-learning-v1' }, validation } }), /采纳回执/);
+});
+
+test('H5 validation rejects a one-day outcome, a different horizon and an immature declaration', t => {
+  for (const extra of [{ targetDate: '2026-01-06' }, { horizonDays: 1 }, { matured: false }]) {
+    const dir = root(t), d = draft();
+    E.adoptHypothesisDraft(dir, adoptInput(d), auth());
+    assert.throws(() => E.runReviewCaseHypothesisExperiment(dir, 'case-hyp-1',
+      [row(1, -3, extra)], auth()), /须成熟、同期限、非未来/);
+    const read = E.readExperimentResults(dir);
+    assert.equal(read.results.length, 1);
+    assert.equal(read.results[0].status, 'failed-research-experiment');
+    assert.equal(read.results[0].trialNumber, 1);
+  }
 });
 
 test('validation result accumulates into original knowledge index; research-only, never decision context', t => {

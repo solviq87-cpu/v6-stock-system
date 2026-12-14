@@ -21740,7 +21740,7 @@
   },
   "historicalDailyPickReviewBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/review-source-history-20261213/manifest.json",
-    "sha256": "8d94accc24e874ba6ce94cda073dfe93ca32f3dde592d7a006722e67a21dcaa7"
+    "sha256": "48c2dc8301b6558509d47d064958a805f86fc44d0e4d6e1acdc558e0347fcc46"
   },
   "historicalDiagnosticsBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/diagnostics-source-history-20261213/manifest.json",

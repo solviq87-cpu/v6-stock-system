@@ -6,8 +6,8 @@ const {classifyQuoteTime,snapshotCaptureWindow}=require('./market-snapshot-quote
 const {returnDistribution}=require('./return-distribution');
 const CODE=/^\d{6}$/;
 const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s))&&new Date(Date.parse(s)).toISOString().slice(0,10)===s;
-// Keep the original display counters, but qualify decision coverage separately.
-// A first-seen copy of contradictory evidence must not drive market inference.
+// Qualified decision coverage also checks source identity. Both views exclude
+// explicit adverse observations; contradictory duplicates never win by order.
 const fakeSource=s=>typeof s==='string'&&/(?:simulat|synthetic|fixture|mock|demo|(?:^|[-_:])test(?:$|[-_:]))/i.test(s);
 const artificial=x=>['synthetic','simulated','mock','fixture','testSample'].some(k=>x?.[k]!==undefined&&x[k]!==false);
 // Explicit malformed or withdrawn evidence cannot support coverage, even when
@@ -67,11 +67,13 @@ function analyzeMarketBreadth(snapshot, options={}){
   if(stock.limitDown===true)limitDown++;
   if(typeof stock.amount==='number'&&Number.isFinite(stock.amount)&&stock.amount>=0){amount+=stock.amount;amountObserved++;}
  }
- const observed=seen.size,coverage=observed/universeSize;
- if(observed>universeSize)return {usable:false,reason:'有效股票数超过市场总数',date,source,observed,universeSize,decisionUsable:false,decisionBreadthScore:null,decisionMissingReason:'observed-exceeds-universe'};
- if(coverage<minCoverage)return {usable:false,reason:'市场覆盖率不足',date,source,observed,universeSize,coverage:+coverage.toFixed(4),invalid,decisionUsable:false,decisionBreadthScore:null,decisionMissingReason:'qualified-market-coverage-insufficient'};
+ const observed=seen.size,coverage=observed/universeSize,qualified=qualifyDecisionBreadth(snapshot,minCoverage);
+ // Keep the original universe and report the actual qualified count even
+ // when coverage blocks use. A failed gate is not missing coverage evidence.
+ if(observed>universeSize)return {usable:false,reason:'有效股票数超过市场总数',date,source,observed,universeSize,...qualified,decisionUsable:false,decisionBreadthScore:null,decisionMissingReason:'observed-exceeds-universe'};
+ if(coverage<minCoverage)return {usable:false,reason:'市场覆盖率不足',date,source,observed,universeSize,coverage:+coverage.toFixed(4),invalid,...qualified,decisionUsable:false,decisionBreadthScore:null,decisionMissingReason:'qualified-market-coverage-insufficient'};
  return {usable:true,date,source,observed,universeSize,coverage:+coverage.toFixed(4),invalid,up,down,flat,limitUp,limitDown,observedAmount:amountObserved&&Number.isFinite(amount)?amount:null,amountObserved,amountMissing:observed-amountObserved,
-  ...qualifyDecisionBreadth(snapshot,minCoverage),
+  ...qualified,
   breadthScore:+(100*up/observed).toFixed(2),advanceDeclineRatio:down===0?null:+(up/down).toFixed(4),
   warning:'涨跌停数量只统计来源明确标记的股票；成交额为有效记录汇总，不代表交易所认证全市场成交额'};
 }

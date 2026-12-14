@@ -52,8 +52,12 @@ function createDailyPickRuntime({enabled,session,decision,job,collect,indices=()
    }else if(at-lastSweep>=60000){
     const config=options();
     const result=await job({...config,action:'daily-pick-update',after:cursor,prioritySlot,through:aShareCalendarDate(at),indexSeries:indices(),guardWorkspaceWrite:true,...(config.radarRoot?{radarReviewCursor:radarCursor}:{})},{authorize:current});
-    if(!result.ok){ // Advance rotation/cooldown so one persistent failure cannot freeze all horizons.
-      prioritySlot=nextReviewSlot(prioritySlot);lastSweep=at;throw Error('到期观察尚未补齐');}
+    if(!result.ok){
+      // A busy worker never started this slot. Leave it retryable when the
+      // original worker budget is released; only an attempted failure moves
+      // the rotation/cooldown so one bad horizon cannot block the others.
+      if(result.code!=='WORKSPACE_BUSY'){prioritySlot=nextReviewSlot(prioritySlot);lastSweep=at;}
+      throw Error('到期观察尚未补齐');}
     if(!current())return;
     if(!result.result||typeof result.result!=='object')throw Error('到期观察回执无效');
     if(result.result.day!=null&&(!isAShareCalendarDate(result.result.day)||result.result.day>day))throw Error('到期观察日期超出请求范围');

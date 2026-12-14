@@ -93,7 +93,7 @@ export function createResearchStatusCard(ctx,{entries=PUBLISHED_RESEARCH,getScop
   const accepted=results.filter(x=>x.status==='fulfilled').map(x=>x.value);
   // Failure retains the previous verified card; never blank it or mark
   // unverified publications as a new successful status.
-  if(results.length&&accepted.length!==results.length){
+  if(results.length&&accepted.length!==results.length||new Set(accepted.map(r=>r.entry.sourceCommit+':'+r.entry.sha256)).size!==accepted.length){
    if(records)paint('新发布未能完整核对，保留原状态卡；未作为新结果展示。');
    else{records=[];paint('封存成果未能核对，未展示研究数值。');}
    return false;
