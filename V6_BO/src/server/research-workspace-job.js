@@ -282,7 +282,35 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     catch(e){return {ok:false,httpStatus:e.httpStatus||422,error:'研究证据请求未通过身份、时点、版本或档案校验；原记录保留'};}
   }
   if(p.action==='view'){
-   try{const view=W.workspaceView(p.root,p.query,{accounts:p.accounts,quotes:new Map(p.quotes||[]),now:p.now});return {ok:true,result:p.export?W.exportResearch(view):view};}
+   try{
+    // DTL detection projection producer: the original daily-pick review
+    // entry (readPickReviewResearch, read-only, asOf-bounded) already
+    // computes control cases, hypothesis drafts and multi-day diagnostics
+    // history; hand them to workspaceView, which re-verifies eligibility
+    // against registered problems. No thresholds or hypothesis text are
+    // invented here: undeclared thresholds stay unknown/rejected in the
+    // projection. A failed/absent review discloses sourceStatus instead
+    // of suppressing the workspace view or fabricating signals.
+    let detection=p.detection??null,detectionSourceStatus=null;
+    if(detection===null&&p.detectionSource){
+     const at=p.query?.asOf??p.now;
+     try{
+      if(!Number.isSafeInteger(at)||at<=0||at>Date.now())
+       throw Error('detection asOf invalid');
+      const review=require('../core/daily-pick-review')
+       .readPickReviewResearch({...p.detectionSource,now:at,save:false,
+        includeAccountReview:false});
+      if(review.controlCaseProjection||review.diagnosticsHistory||
+         review.hypothesisDrafts){
+       detection={cases:review.controlCaseProjection??[],
+        hypothesisDrafts:review.hypothesisDrafts?.drafts??[],
+        diagnosticsHistory:review.diagnosticsHistory??null,asOf:at};
+       detectionSourceStatus='supplied';
+      }else detectionSourceStatus=['no-freeze','calendar-unknown']
+        .includes(review.status)?review.status:'source-unavailable';
+     }catch{detectionSourceStatus='source-unavailable';}
+    }
+    const view=W.workspaceView(p.root,p.query,{accounts:p.accounts,quotes:new Map(p.quotes||[]),now:p.now,detection,detectionSourceStatus});return {ok:true,result:p.export?W.exportResearch(view):view};}
    catch(error){
     if(error?.code==='WORKSPACE_SNAPSHOT_CHANGED'&&error.retryable===true&&error.attempts===3)
      return {ok:false,httpStatus:409,error:'研究资料正在更新，请稍后重新读取',code:error.code,retryable:true,attempts:error.attempts};

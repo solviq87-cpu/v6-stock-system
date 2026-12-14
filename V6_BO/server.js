@@ -13674,8 +13674,12 @@ function sessionAuctionDisplay(session,closedDay,recovery){
   return readAuctionDisplay({session,day,index:dabankeReview.peek(day,closedDay?'收盘':'盘中')?.index,
     previousDay,previousWatch:recovery?.closeWatch,previousIndex:dabankeReview.peek(previousDay)?.index,network});
 }
-// This projection reads original in-memory receipts only. Do not instantiate
-// a worker, scan supplier networks or write an archive during a readiness GET.
+// This projection reads original in-memory receipts only, plus the bounded
+// private DTL evidence original named by the dtlRerun section of the config
+// file in V6_DTL_RERUN_CONFIG_FILE (the same private factor-research-agent
+// config the scheduled rerun consumes; unset = waiting, corrupt =
+// invalid-receipt, never a throw). Do not instantiate a worker, scan
+// supplier networks or write an archive during a readiness GET.
 function systemReadinessFor(asOf){
   const readStatus=runtime=>{try{return runtime?.status?.()||null;}catch{return {status:'unavailable'};}};
   let notificationConfigured=null;try{notificationConfigured=privReady()===true;}catch{}
@@ -13691,8 +13695,13 @@ function systemReadinessFor(asOf){
     trace:require('./src/core/runtime-trace').summary(),schedules:_scheduleTrace.report()};
   // A fresh receipt can cross a millisecond boundary while the other sources are read.
   const now=asOf===undefined?Date.now():asOf;
+  let dtl={status:'evidence-invalid',dtlEvidence:[]};
+  try{dtl=require('./src/core/dtl-rerun-schedule')
+    .readDtlEvidenceForReadiness(process.env.V6_DTL_RERUN_CONFIG_FILE||null);}
+  catch{/* fail-closed invalid-receipt projection below */}
   return require('./src/core/system-readiness').buildSystemReadiness({
-    ...receipts,now,version:APP_VER,replica:isReplica(),session:marketDisplaySession(now)});
+    ...receipts,now,version:APP_VER,replica:isReplica(),session:marketDisplaySession(now),
+    dtlEvidence:dtl.dtlEvidence,dtlEvidenceStatus:dtl.status});
 }
 function sharedMarketRead(kind,edit) {
   const session=marketDisplaySession();
@@ -26462,7 +26471,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         for(const key of ['asOf','offset','experimentOffset','limit','minScore'])if(u.searchParams.has(key)){if(!/^\d+(\.\d+)?$/.test(u.searchParams.get(key)))throw Error('无效数值');query[key]=Number(u.searchParams.get(key));}
         const accounts=Object.fromEntries(Object.entries(PAPER).map(([id,a])=>[id,{positions:Object.fromEntries(Object.entries(a.positions||{}).map(([symbol,p])=>[symbol,Object.fromEntries(['name','shares','buyPrice','cost','buyTs','locked','mute'].filter(k=>p[k]!==undefined).map(k=>[k,p[k]]))]))}]));
         const symbols=new Set(Object.values(accounts).flatMap(a=>Object.keys(a.positions))),quotes=[...S.lastPx].filter(([s])=>symbols.has(s));
-        return job({action:'view',root,query,accounts,quotes,now:Date.now(),export:u.searchParams.get('export')==='1'});
+        return job({action:'view',root,query,accounts,quotes,now:Date.now(),detectionSource:dailyPickOptions(),export:u.searchParams.get('export')==='1'});
       }catch{return reply({ok:false,error:'研究查询无效或私有档案校验失败，未改写历史'},422);}
     }
     if(req.method!=='POST')return reply({ok:false,error:'仅允许GET或POST'},405);
