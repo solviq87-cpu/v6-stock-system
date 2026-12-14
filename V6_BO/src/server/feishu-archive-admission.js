@@ -63,6 +63,9 @@ function createFeishuArchiveAdmission({capture,text,binding,clock=Date.now,id=cr
   if(terminalResult)return {...terminalResult};
   if(faultAfterTransport)return {...failedAfter};
   let outcome=classify(ok,msg);
+  // Transport never started: definite not-sent, even if the blocked reason
+  // text mentions timeout/network words. Do not poison quota/dedup as unknown.
+  if(!transportStarted&&outcome==='unknown'&&!lastReceipt){outcome='rejected';ok=false;msg=failedBefore.msg;}
   if(lastReceipt?.attempt===attempt&&lastReceipt.outcome==='accepted'&&outcome==='rejected'){outcome='unknown';ok=false;msg=failedAfter.msg;}
   // Only a persisted response from this attempt can establish acceptance.
   // A final callback alone is not evidence of a transport response.

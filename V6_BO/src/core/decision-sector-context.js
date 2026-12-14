@@ -24,8 +24,11 @@ function projectSectors(snapshot,{day,now=Date.now()}={}){
   if(invalidFunds(original)){
    // A visible withdrawal fences the earlier board in this exact snapshot.
    // A future withdrawal cannot rewrite the selected historical observation.
-   const key=original?.code||original?.name;
-   if(typeof key==='string'&&key&&time(at)&&at<=now&&at>=Date.parse(day+'T00:00:00+08:00')&&(!declared||normalizeDay(declared)===day))withdrawnThrough.set(key,Math.max(at,withdrawnThrough.get(key)||0));
+   // Fence by every identity the withdrawal carries: a name-only retraction
+   // must still fence the coded board of the same name (and vice versa).
+   if(time(at)&&at<=now&&at>=Date.parse(day+'T00:00:00+08:00')&&(!declared||normalizeDay(declared)===day))
+    for(const key of [original?.code,original?.name])if(typeof key==='string'&&key)
+     withdrawnThrough.set(key,Math.max(at,withdrawnThrough.get(key)||0));
    rejected++;continue;
   }
   const aliases=[original?.source,original?.upstream,original?.fundsSource].filter(v=>v!=null);
@@ -53,11 +56,14 @@ function projectSectors(snapshot,{day,now=Date.now()}={}){
    dateBasis:declared?'供应商原始交易日':'既有板块快照归属日；供应商未提供逐行交易日',
    category:industry.has(original.code)?'industry':row.category||row.kind||'unknown',canTrade:false,canNotify:false});
   const key=row.code||row.name,previous=rows.get(key);
-  if(previous&&previous.retrievedAt===row.retrievedAt&&hash(previous)!==hash(row)){conflicts.add(key);continue;}
+  // Same board code under a different name is an identity conflict, not a
+  // silent relabel of the earlier sector fact.
+  if(previous&&(previous.name!==row.name||previous.retrievedAt===row.retrievedAt&&hash(previous)!==hash(row))){conflicts.add(key);continue;}
   if(!previous||row.retrievedAt>previous.retrievedAt)rows.set(key,row);
  }
  for(const key of conflicts){rows.delete(key);rejected++;}
- for(const [key,at] of withdrawnThrough)if(rows.has(key)&&rows.get(key).retrievedAt<=at){rows.delete(key);rejected++;}
+ for(const [key,row] of rows){const at=Math.max(withdrawnThrough.get(row.code)||0,withdrawnThrough.get(row.name)||0);
+  if(at&&row.retrievedAt<=at){rows.delete(key);rejected++;}}
  const result=[...rows.values()];unknownSourceTime=result.filter(row=>row.sourceTimestamp===null).length;
  return {rows:result,input:sourceRows.length,rejected,unknownSourceTime};
 }

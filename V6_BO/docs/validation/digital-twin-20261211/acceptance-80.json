@@ -1376,6 +1376,13 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch37-20261214/README.md",
       "summary": "09.b指数-单股120日独立复算；32.h预声明环境五形态525格独立复算0 mismatch经workbench消费；47.b市场相似准入接原入口；80.d/e/j形成物经runCompleteWorkbench finalEvaluation80消费、80.j artifact哈希重算伪造拒绝。均有限proofLimit，不签上游成熟/独立贡献/统计优势。",
       "testedVersion": "05620e8c2edb26e072d6def228cb7f86dca54c2f"
+    },
+    {
+      "id": "E-NUMBERED38-14A",
+      "kind": "原14.a有限登记证据（368→369，其余83客观阻塞）",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch38-20261214/README.md",
+      "summary": "四股500根未复权日线慢性水下37,296项独验0差异+池化复算：长期缓跌/弱反弹832行/成交萎缩H5 n=443/赚钱效应池化43.6%~47.4%描述。有限proofLimit，不证全市场持续下降，不连带14.b。",
+      "testedVersion": "de59bf13"
     }
   ],
   "knownData": [
@@ -4863,8 +4870,11 @@
         {
           "id": "14.a",
           "requirement": "研究长期缓跌、反复弱反弹、成交萎缩、赚钱效应持续下降",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED38-14A"
+          ],
+          "proofLimit": "原句研究长期缓跌、反复弱反弹、成交萎缩、赚钱效应持续下降，按自身原句有限登记：四股各500根未复权日线2024-11-21~2026-12-11慢性水下研究主程序+独验37,296项独立比较0差异，已进原封存研究消费者16条/480字段，nextunlock-14a run.cjs池化复算+verify.py独立复算一致。长期缓跌窗末仍水下440/305/424/265根、最大报价回撤41.35%/41.12%/28.65%/53.73%；反复弱反弹水下回升形成行池化832行；成交萎缩量低于前20均量组H5 n=443上涨47.4%均值-0.181%；赚钱效应仅四股池化标签上涨占比43.6%~47.4%描述。只签四便利样本有限研究：未复权/公司行为未知、窗口峰值锚、H为后H个已提供观察非认证T+H、许可pending，未证全市场赚钱效应持续下降，不连带14.b。"
         },
         {
           "id": "14.b",
@@ -20167,8 +20177,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 208,
-    "newCatalogReferences": 97,
+    "catalogAfter": 209,
+    "newCatalogReferences": 98,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -20203,7 +20213,7 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 1188,
+    "assetPathsAfter": 1196,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
@@ -20361,8 +20371,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 208,
-    "newCatalogReferences": 91,
+    "catalogAfter": 209,
+    "newCatalogReferences": 92,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -20798,7 +20808,7 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 1188,
+    "assetPathsAfter": 1196,
     "newLocatedAssetPaths": 127,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
@@ -21247,6 +21257,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch37-20261214/audit.json",
       "sha256": "c583fa8d91537f113121ef1665a322c824976e167b7b626cd993754306546952",
       "newConditionCount": 6
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch38-20261214/audit.json",
+      "sha256": "36c737f97f74a0fb05a7c5e0a8a53a971011b372926689e735ca51df482482d0",
+      "newConditionCount": 1
     }
   ],
   "officialArchiveIncrement20261212": {
@@ -21734,5 +21749,9 @@
   "historicalFeishuqBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/feishuq-source-history-20261213/manifest.json",
     "sha256": "81b12f6aa0e0068132136aa05453e86564a3e7ca0355e2621fc8632c2d9a3fa9"
+  },
+  "historicalCompleteWorkbenchBindings20261214": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/complete-workbench-source-history-20261214/manifest.json",
+    "sha256": "2af1c98ed25888bb48b5e02da8956d375aa4520badaadf7c468c58dac782ac6c"
   }
 }

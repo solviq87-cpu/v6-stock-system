@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "purpose": "原DTL Muse接续剩余清单：batch36/37登记至368/452（80.i撤下），现84未验条件逐条客观阻塞；非新台账/非取消",
+  "purpose": "原DTL Muse接续剩余清单：batch36/37/38登记至369/452（80.i撤下、14.a有限登记），现83未验条件逐条客观阻塞；非新台账/非取消",
   "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
   "canonicalPath": "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
   "originalItems": 80,
@@ -54,7 +54,7 @@
     "54",
     "80"
   ],
-  "remainingConditions": 84,
+  "remainingConditions": 83,
   "historicalClassificationIntersection": {
     "A": 2,
     "B": 57,
@@ -1058,37 +1058,6 @@
         "V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs",
         "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
         "V6_BO/docs/validation/digital-twin-20261211/cap-size-consumer-20261212/consumer.cjs"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "14.a",
-      "originalTaskNumber": "14",
-      "originalTaskTitle": "连续阴跌与慢性风险",
-      "originalRequirement": "研究长期缓跌、反复弱反弹、成交萎缩、赚钱效应持续下降",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "E",
-      "reason": "旧50组只有限形态描述，不能证明长期弱反弹、缩量和赚钱效应趋势。",
-      "entryRefs": [
-        "patterns",
-        "market"
-      ],
-      "wiringStatus": "有限日线结果已有；真实长期同范围资料缺",
-      "releaseCondition": "自然积累多日同口径量价及群体后效；复用已存50组不重算。",
-      "owner": "DAT/QS；DTL",
-      "existingConsumers": [
-        "原已保存risk-pattern-window结果与独验39差异；不是新运行入口",
-        "classifyObservedMarket",
-        "classifyMarket"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
-        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
-        "V6_BO/src/core/observed-market-regime.js",
-        "V6_BO/src/core/market-regime.js",
-        "V6_BO/src/core/market-mechanism-risk.js"
       ],
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },

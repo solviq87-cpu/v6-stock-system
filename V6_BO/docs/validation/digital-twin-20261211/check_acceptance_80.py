@@ -157,6 +157,8 @@ def validate(data, projection_only=False):
                                 ('historicalReviewCaseBindings20261214', 1),
                             'V6_BO/tests/review-case-contract.test.js':
                                 ('historicalReviewCaseTestBindings20261214', 1),
+                            'V6_BO/src/core/complete-workbench.js':
+                                ('historicalCompleteWorkbenchBindings20261214', 1),
                         }
                         if artifact['path'] in history_specs:
                             spec_key, audit_count = history_specs[artifact['path']]

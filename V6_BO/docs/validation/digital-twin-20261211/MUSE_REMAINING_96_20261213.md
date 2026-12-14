@@ -1,4 +1,4 @@
-# Muse接续：原80项中的未验条件（原96，现84）
+# Muse接续：原80项中的未验条件（原96，现83）
 
 原80/452不变。62.f已于batch34、44.d-g已于batch35、54.a/80.i已于batch36按原条件有限验收（09.f降级不签），正式43/363；剩余整项37，细项89。分类沿旧111审查求交：A2/B57/C0/D11/E22；不把历史分类冒充当前全部外阻。
 
@@ -341,19 +341,6 @@
 
 源码/证据：`V6_BO/src/strategy/historical-session.js`；`V6_BO/src/core/a-share-price-limit.js`；`V6_BO/docs/validation/digital-twin-20261211/execution-rule-ownership-gap-20261212.json`；`V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/docs/validation/digital-twin-20261211/cap-size-consumer-20261212/consumer.cjs`。
 
-## 14.a｜连续阴跌与慢性风险
-
-研究长期缓跌、反复弱反弹、成交萎缩、赚钱效应持续下降
-
-状态：未逐条件验收；继承分类：E；责任：DAT/QS；DTL。
-
-依据：旧50组只有限形态描述，不能证明长期弱反弹、缩量和赚钱效应趋势。
-
-接线：有限日线结果已有；真实长期同范围资料缺
-
-解除/完成条件：自然积累多日同口径量价及群体后效；复用已存50组不重算。
-
-源码/证据：`V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json`；`V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json`；`V6_BO/src/core/observed-market-regime.js`；`V6_BO/src/core/market-regime.js`；`V6_BO/src/core/market-mechanism-risk.js`。
 
 ## 14.b｜连续阴跌与慢性风险
 

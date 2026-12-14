@@ -93,9 +93,19 @@ function freezeCandidateInputScope(candidates,{limit=50,capturedAt=Date.now()}={
  // visible and cannot be confused with a complete scan. Freeze before awaiting
  // market I/O so a concurrent pool update cannot rewrite the supplied signal.
  const selected=structuredClone(candidates.slice(0,limit));
- const reported=candidates.slice(0,5000).map((r,i)=>({rank:i+1,code:/^\d{6}$/.test(codeOf(r))?codeOf(r):null,
-  reason:i<limit?'provided-to-research':'caller-input-budget'}));
- return {candidates:selected,coverage:{provided:candidates.length,selected:selected.length,omitted:Math.max(0,candidates.length-selected.length),
+ // Dispositions use the same identity rules as the join: a code/symbol
+ // conflict or a repeated code is disclosed, not reported as a clean
+ // provided row under whichever identity happened to be read first.
+ const seenCodes=new Set();let invalid=0,duplicate=0;
+ const reported=candidates.slice(0,5000).map((r,i)=>{
+  const code=codeOf(r),valid=/^\d{6}$/.test(code)&&!(r?.code!=null&&r?.symbol!=null&&String(r.code)!==String(r.symbol));
+  let reason=i<limit?'provided-to-research':'caller-input-budget';
+  if(!valid){invalid++;reason='invalid-security';}
+  else if(seenCodes.has(code)){duplicate++;reason='duplicate-candidate';}
+  else seenCodes.add(code);
+  return {rank:i+1,code:valid?code:null,reason};
+ });
+ return {candidates:selected,coverage:{provided:candidates.length,selected:selected.length,invalid,duplicate,omitted:Math.max(0,candidates.length-selected.length),
   limit,capturedAt,selection:'original-prefix-no-rerank',dispositions:reported,
   unreportedRange:candidates.length>reported.length?{firstRank:reported.length+1,lastRank:candidates.length,reason:'audit-output-budget'}:null}};
 }

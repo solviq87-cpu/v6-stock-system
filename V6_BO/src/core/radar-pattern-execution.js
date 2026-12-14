@@ -34,9 +34,21 @@ function capturePatternChecks(checks,{stock,rows=[],config=patternConfig(),reaso
    native=evaluateOne({stock:{...stock,price:input.at(-1)?.close},rows:input},config,{includePatternEvidence:true}).patternEvidence;
   }catch{}
  }
- const candidates=[...(technical?.patterns||[]),...(technical?.researchPatterns?.candidates||[]),...(native?.patterns||[])];
+ // Same-fact identity: a candidate only counts under the exact declared
+ // version and only for this stock/window end. A stale receipt, another
+ // security's projection or a future evaluator version stays unknown
+ // instead of being relabelled with this batch's pattern identity.
+ const lastDate=rows.at(-1)?.date??null;
+ const technicalOk=technical&&technical.code===(stock?.code??null)&&technical.inputEndDate===lastDate;
+ const tagged=[
+  ...(technicalOk?technical.patterns.map(r=>({r,version:technical.scope==='original-analysis-bar-input'?'native-analysis-shapes-v1':null})):[]),
+  ...(technicalOk?(technical.researchPatterns?.candidates||[]).map(r=>({r,version:r?.version??null})):[]),
+  ...((native?.patterns||[]).map(r=>({r,version:native.evaluatorVersion??null})))];
+ const candidates=tagged.filter(({r,version})=>version!=null&&
+  (r.windowEndDate==null||r.windowEndDate===lastDate)&&(native?.inputEndDate==null||version!==native?.evaluatorVersion||native.inputEndDate===lastDate)).map(({r})=>r);
+ const versionOf=new Map(tagged.map(({r,version})=>[r,version]));
  const patterns=PATTERNS.map(p=>{
-  const found=candidates.filter(r=>r?.id===p.id),r=found.length===1?found[0]:null;
+  const found=candidates.filter(r=>r?.id===p.id&&versionOf.get(r)===p.version),r=found.length===1?found[0]:null;
   const state=!reason&&['pass','fail'].includes(r?.status)?r.status:'unknown';
   let missingReason=reason;
   if(state==='unknown'&&!missingReason){

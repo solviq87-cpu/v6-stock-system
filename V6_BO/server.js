@@ -5312,12 +5312,12 @@ async function rebuildPool({follow = false} = {}) {
     universe===S.stocks&&universeReceivedAt===S.stocksAt&&snapshotVersion===S.stocksVersion&&
     scanPaths===S.learn.paths&&scanModel===LA_DB;
   const superseded=()=>{root.mark('skipped','NO_CHANGE');return {status:'superseded',reason:'CANDIDATE_SCAN_INPUT_CHANGED'};};
-  const {prescreenCandidates,twoDayTurnover,scanCoverage}=require('./src/core/candidate-scan-coverage');
+  const {prescreenCandidates,twoDayTurnover,scanCoverage,reconcileScanCoverage}=require('./src/core/candidate-scan-coverage');
   const tradeKey=await dataTradeDay();
   const roster=exchangeRoster.forDay(tradeKey);
   const listing=require('./src/server/exchange-roster').reconcile(roster,universe,tradeKey,universeReceivedAt);
   const scanUniverse=listing?universe.filter(row=>roster.codes.has(row?.code)).map(row=>({...row,listedDate:roster.listedDates.get(row.code)})):universe;
-  const {all,set}=prescreenCandidates(scanUniverse,{isJunkName:A.isJunkName,listedDaysAgo:date=>listedDaysAgo(date,universeReceivedAt),capTooSmall});
+  const {all,set,exclusions:prescreenExclusions}=prescreenCandidates(scanUniverse,{isJunkName:A.isJunkName,listedDaysAgo:date=>listedDaysAgo(date,universeReceivedAt),capTooSmall});
   const codes = [...set.keys()];
   console.log(`[pool] 精选池候选 ${codes.length} 只，拉取K线...`);
   // 时间预算：全新部署没有 K线缓存时，700 只全靠联网拉，不给预算会拖到好几分钟
@@ -5794,16 +5794,8 @@ async function rebuildPool({follow = false} = {}) {
   if(!scanIsCurrent())return superseded();
   const stages=new Map();
   const coverage=scanCoverage({universe,prescreened:codes,scored},stages);
-  if(listing){
-    coverage.listing=listing;coverage.expectedListed=listing.listed;
-    for(const code of listing.missing)stages.set(code,'listed-without-source-row');
-    for(const code of listing.outside)stages.set(code,'outside-dated-listing');
-    let listedScored=0;
-    for(const code of roster.codes)if(stages.get(code)==='scored')listedScored++;
-    coverage.listedScored=listedScored;
-    coverage.listedWithoutPoolScore=listing.listed-listedScored;
-  }
-  for(const row of picked)if(stages.get(row.code)==='scored')stages.set(row.code,'published');
+  // One denominator for funnel and stage archive after listing/publication.
+  reconcileScanCoverage(coverage,stages,{listing,published:picked});
   // Persist the per-security scan stages into the frozen archive: the
   // in-memory stages Map alone left matured missed-selection review with
   // no evidence. The public receipt carries only counts+hash (stages are
@@ -5818,7 +5810,7 @@ async function rebuildPool({follow = false} = {}) {
   // candidateScanReceipt below is a summary-only copy of it. Keeping the
   // original freeze call shape preserves the paper follow-up contract.
   const scanReceipt = {
-    coverage, poolFunds:fundReview.summary(),
+    coverage, prescreenExclusions, poolFunds:fundReview.summary(),
     scanStages:scanStageArchive||require('./src/core/candidate-scan-coverage').summarizeScanStages(scanStageArchive),
       day:tradeKey, snapshotVersion, receivedAt:universeReceivedAt, finishedAt:Date.now(),
       strategyAttribution:V6ReferenceStrategyStats(picked,Date.now()),

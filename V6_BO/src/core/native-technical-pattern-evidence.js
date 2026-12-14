@@ -45,10 +45,15 @@ function projectNativeTechnicalPatterns({stock,rows}={}){
  const n=window(5),p=window(20),t=window(60);
  let nResult=null,pResult=null,tResult=null;
  // Native N-pattern only claims a recent five-bar window, never an exact event date.
- const unlimited=code?A.hasNoLimit(code):true;
+ // The global no-limit hook describes TODAY's IPO list, not this window's
+ // session identity. Explicit per-bar limited flags are the same-fact
+ // identity and win; the hook only fills legacy bars without those flags.
+ const explicitLimited=bars=>!!bars&&bars.every(b=>b.noPriceLimit===false&&b.ipoNoLimit===false);
+ const unlimitedFor=bars=>!code?true:explicitLimited(bars)?false:A.hasNoLimit(code);
+ const unlimited=unlimitedFor(n),trendUnlimited=unlimitedFor(t);
  if(n&&!unlimited){try{const r=A.candlePatternOf(n);if(Array.isArray(r?.names))nResult=r.names.includes('N字涨停');}catch{}}
  if(p){try{const r=A.candlePatternOf(p);if(Array.isArray(r?.names))pResult=r.names.includes('平台突破');}catch{}}
- if(t&&name&&!unlimited){try{
+ if(t&&name&&!trendUnlimited){try{
   const r=A.trendPoolCheck({rows:t,price:t.at(-1).close,code,name,
    ...(positive(stock.floatCap)?{floatCap:stock.floatCap}:{})});
   if(typeof r?.strongOk==='boolean'&&r.hi60Win===60&&r.zt60Win===60)tResult=r;
@@ -65,7 +70,7 @@ function projectNativeTechnicalPatterns({stock,rows}={}){
      ma20up:tResult.ma20up,aboveMa10:tResult.aboveMa10,partBull:tResult.partBull,
      drawdownPctRounded:tResult.dd60,drawdownRatio:tResult.dd60Ratio,limitGeneCount:tResult.zt60,limitStreak:tResult.lb,
      hiWindow:tResult.hi60Win,geneWindow:tResult.zt60Win,formalPoolAdmission:null}:null,
-    !name||unlimited?'原证券名称或限幅身份不足':null)
+    !name||trendUnlimited?'原证券名称或限幅身份不足':null)
   ],
   researchPatterns:projectResearchPatternCandidates(window),
   notEvaluated:[
