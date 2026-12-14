@@ -1,3 +1,5 @@
+> 2026-12-14 DTL 恢复集成（未部署）：#1104 实际包含数据、质量、运维、选股、通知及 nova 状态卡补丁，基线 dev5721255d / head2c28ad49；接续修复显式未命中旧确认残留、封存摘要历史时点过滤及补跑超时重复分发。相关91/91、49/49及check通过，准确组合完整CI/浏览器待；正式43/368与候选43/369分列，14.a只按原proofLimit登记。沿原发布入口及唯一主体，成组发布/回退相关源码/组件，不删任何私有journal、原件、冷却/配额或用户数据；超时未知副作用保审计阻断。未部署/重启/启用定时器/实发/交易，零费用/API零运行依赖。详[本批记录](V6_BO/docs/validation/digital-twin-20261211/resume-integrity-20261214/README.md)。下方暂停/旧计数均保留其历史截点。
+
 > 2026-12-14 DTL补跑调度真接线（模板未部署）：原定时入口`factor-research-agent once --apply`经私有配置可选`dtlRerun`段接计划→journal落痕→分发→封存结果→复验据→推进状态闭环（`V6_BO/src/core/dtl-rerun-schedule.js`）；失败/缺消费者不推进状态、下一轮只重试未完成key、已完成key同计划不重分发、attempt落痕与中断失败关闭；证据缺失只阻断补跑并在事件/status心跳真呈现`dtlRerunStatus`/`dtlActualDispatch`。消费者注册表`DTL_RERUN_CONSUMERS`当前为空，待DAT/C/QS原消费者代码注册后才真分发，注册前不冒充已运行；调度模板仍未部署、部署归主Codex、不用GitHub Actions跑私有配置。验收不变43/80、357/452；零费用、API零运行依赖、不改正式策略/权重/阈值/权限/生产。
 
 > 2026-12-14 DTL切片D（未部署）：factor status只读CLI心跳入口（`factor-research-agent.js status <私有配置>`，零写入、拒绝--apply、阻断/失败退出码2，npm `research:agent:status`）；调度模板入仓`V6_BO/deploy/dtl-research/`（systemd service/timer+cron示例，明确未部署、部署归主Codex，不冒充已运行）；`executeDtlIncrementalRerun`新增计划/结果journal落痕、消费者注册映射`dtlRerunConsumerMap`、成功/失败证据封存与重启幂等（已封存不重分发、中途崩溃失败关闭）。当前无生产调用方传`dtlRerun`证据/消费者，自动补跑未宣称生产运行，待DAT/C/QS接线。验收不变43/80、357/452；零费用、API零运行依赖、不改正式策略/权限/生产。
@@ -1794,3 +1796,5 @@ DTL原编号验收接续：#1053统一受检分支已登记四批15/15/15/16条�
 
 
 > 2026-12-13 DTL原54a后续：已正常继承#1063/dev975。four-class-hypothesis薄消费者与archive-monitor同批发布/回退；仅显式--hypotheses-input-manifest启用原同一tick，默认不增字段/任务/目录，固定独立hypotheses-workspace，沿原锁、预算、源码身份/原件去重和成熟边界。10工程+4stub hook控制及旧74只读needs-data接线见DTL/four-class-hypothesis-20261213；不等合格真实四类正向或正式K/训练准入，54a不签。回退前撤该显式选项，保全所有原件/候选/失败和原兼容reader，不删新journal，不用旧709读typedK；无格式迁移或生产部署/f55升级。真实主机/长期资源/原C/A生产门禁仍由原owner核；准确组合CI/合并待，零费/OpenAI API零运行依赖。
+
+> 2026-12-14 DTL分钟时点门禁修复（未部署）：原分钟回执仅要求北京时间 date+minute 不晚于首次可知、记录及查询时点，不强制盘后才可消费；完整日/不完整日数量独立保留，日线和整日覆盖仍按原收盘门拒绝未来资料。已复现 dev572 原可消费、#1104错误拒绝同一盘中样本；新增反例及相邻48/48、npm run check通过。仅修改 dtl-data-receipt-readiness 原入口与回归，无新阈值、采集、验收登记或生产动作，准确组合CI另核；回退本修复保留全部原始回执。

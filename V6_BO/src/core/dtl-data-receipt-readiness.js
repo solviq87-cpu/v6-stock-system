@@ -23,6 +23,7 @@ const dateOK=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&
   Number.isFinite(Date.parse(v+'T00:00:00Z'))&&
   new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
 const closeMs=d=>Date.parse(d+'T15:00:00+08:00');
+const dayStartMs=d=>Date.parse(d+'T00:00:00+08:00');
 const digest=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 // Canonical JSON identity of an evidence payload: key order must not change
 // identity, but any content change must. Non-JSON values (functions, BigInt,
@@ -114,7 +115,7 @@ const CATALOG=[
 ];
 const ALL_IDS=CATALOG.flatMap(c=>c.ids);
 
-function envelopeMissing(r,asOf){
+function envelopeMissing(r,asOf,{intraday=false}={}){
  const m=[];
  if(!r||typeof r!=='object'||Array.isArray(r))return['receipt'];
  if(!idOK(r.source))m.push('source');
@@ -123,7 +124,7 @@ function envelopeMissing(r,asOf){
  if(!timeOK(r.knownAt)||r.knownAt>asOf)m.push('knownAt');
  if(!timeOK(r.recordedAt)||r.recordedAt>asOf||(timeOK(r.knownAt)&&r.recordedAt<r.knownAt))m.push('recordedAt');
  if(!dateOK(r.coverageStart)||!dateOK(r.coverageEnd)||r.coverageStart>r.coverageEnd)m.push('coverageWindow');
- else if(closeMs(r.coverageEnd)>asOf)m.push('coverage-not-yet-known');
+ else if((intraday?dayStartMs(r.coverageEnd):closeMs(r.coverageEnd))>asOf)m.push('coverage-not-yet-known');
  if(!Number.isSafeInteger(r.denominator)||r.denominator<=0)m.push('denominator');
  if(!Number.isSafeInteger(r.observedCount)||r.observedCount<=0||
     (Number.isSafeInteger(r.denominator)&&r.observedCount>r.denominator))m.push('observedCount');
@@ -204,15 +205,20 @@ function cohortCheck(r,asOf){
   allMatured:unknownRows===0&&horizons.length>0&&horizons.every(h=>h.pending===0),labelsVerified:false}};
 }
 function intradayCheck(r,asOf){
- const m=envelopeMissing(r,asOf);
+ // An observed minute is known at its original minute clock, not only at
+ // the day's close. Coverage completeness stays a separate count; daily
+ // series keep their close gate and future/backdated minutes still fail.
+ const m=envelopeMissing(r,asOf,{intraday:true});
  if(!Number.isSafeInteger(r?.expectedMinutesPerDay)||r.expectedMinutesPerDay<=0||r.expectedMinutesPerDay>300)
   m.push('expectedMinutesPerDay');
  if(!Array.isArray(r?.rows)||!r.rows.length||r.rows.length>20000){m.push('rows');return{missing:m,detail:null};}
  const seen=new Set(),perDay=new Map();let bad=false;
  for(const row of r.rows){
   const key=row?.date+':'+row?.minute;
+  const minuteAt=dateOK(row?.date)&&Number.isSafeInteger(row.minute)
+   ?dayStartMs(row.date)+row.minute*60000:NaN;
   if(!dateOK(row?.date)||!Number.isSafeInteger(row.minute)||row.minute<0||row.minute>=1440||
-     seen.has(key)||closeMs(row.date)>asOf||!timeOK(row.knownAt)||row.knownAt>asOf||!timeOK(row.recordedAt)||
+     seen.has(key)||minuteAt>asOf||!timeOK(row.knownAt)||row.knownAt<minuteAt||row.knownAt>asOf||!timeOK(row.recordedAt)||
      row.recordedAt>asOf||row.recordedAt<row.knownAt){bad=true;break;}
   seen.add(key);perDay.set(row.date,(perDay.get(row.date)||0)+1);
  }
@@ -408,6 +414,10 @@ function planDtlIncrementalRerun(previous,current){
  * Re-executing an already-executed plan fingerprint is a no-op.
  */
 const inFlightPlans=new Set();
+// A deadline only stops waiting; an old consumer may ignore cancellation
+// and still finish its writes. Without a journal, retain that uncertainty
+// in this process instead of automatically dispatching the same plan again.
+const uncertainPlans=new Set();
 // Consumer registration map: every catalog key, its original condition ids
 // and owner, and whether a consume/withdraw handler is actually registered.
 // A bare function registers consume only; withdraw needs {withdraw}. This is
@@ -495,6 +505,10 @@ async function executeDtlIncrementalRerun({previous=null,current,consumers={},
  if(inFlightPlans.has(plan.planFingerprint))
   return{...base,status:'in-flight',actualDispatch:false,results:[],
    reason:'same plan is currently dispatching; not yet sealed'};
+ if(journalDir===null&&uncertainPlans.has(plan.planFingerprint))
+  return{...base,status:'interrupted-plan-requires-audit',
+   actualDispatch:false,results:[],
+   reason:'timed-out consumer side effects remain unknown; audit first'};
  if(!Number.isSafeInteger(now)||now<=0)
   return{...base,status:'admission-rejected',actualDispatch:false,results:[],
    reason:'clock invalid; nothing dispatched'};
@@ -525,17 +539,25 @@ async function executeDtlIncrementalRerun({previous=null,current,consumers={},
       throw Error('dtl rerun journal corrupt');
      priorResult=sealed;attemptNo=n+1;
     }
+    if(priorResult.status==='interrupted-plan-requires-audit'||
+       (priorResult.results??[]).some(r=>r?.sideEffectsUnknown===true||
+        r?.error==='consumer-timeout'))
+     return{...base,status:'interrupted-plan-requires-audit',actualDispatch:false,
+      journal:{dir:journal.dir,planPersisted:true,resultPersisted:true,
+       replayedFromJournal:true},
+      priorStatus:priorResult.status,results:priorResult.results??[],
+      reason:'timed-out consumer side effects remain unknown; audit first'};
+    if(priorResult.status!=='completed-with-failures')
+     return{...base,status:'already-executed',actualDispatch:false,
+      journal:{dir:journal.dir,planPersisted:true,resultPersisted:true,
+       replayedFromJournal:true},
+      priorStatus:priorResult.status,results:priorResult.results??[]};
     if(attemptNo>10)
      return{...base,status:'retry-exhausted',actualDispatch:false,
       journal:{dir:journal.dir,planPersisted:true,resultPersisted:true,
        replayedFromJournal:true},
       priorStatus:priorResult.status,results:priorResult.results??[],
       reason:'retry attempt cap reached; audit before any further dispatch'};
-    if(priorResult.status!=='completed-with-failures')
-     return{...base,status:'already-executed',actualDispatch:false,
-      journal:{dir:journal.dir,planPersisted:true,resultPersisted:true,
-       replayedFromJournal:true},
-      priorStatus:priorResult.status,results:priorResult.results??[]};
     // Retry only keys that never completed; a completed consumer is never
     // dispatched twice for the same plan fingerprint.
     retrySubset=(priorResult.results??[])
@@ -596,16 +618,21 @@ async function executeDtlIncrementalRerun({previous=null,current,consumers={},
    return;
   }
   dispatched++;
+  const controller=new AbortController();
+  let timer,timedOut=false;
   try{
    const call=Promise.resolve().then(()=>fn({key,action,
     row:rowsByKey.get(key)??null,
     conditionIds:CATALOG.find(c=>c.key===key)?.ids??[],
-    researchOnly:true,canTrade:false}));
+    researchOnly:true,canTrade:false,signal:controller.signal}));
    const out=Number.isSafeInteger(consumerTimeoutMs)&&consumerTimeoutMs>0
     ?await Promise.race([call,new Promise((_,reject)=>{
-      const t=setTimeout(()=>reject(Object.assign(
-       Error('consumer-timeout'),{code:'DTL_CONSUMER_TIMEOUT'})),
-       consumerTimeoutMs);t.unref?.();})])
+      timer=setTimeout(()=>{
+       timedOut=true;
+       const error=Object.assign(Error('consumer-timeout'),
+        {code:'DTL_CONSUMER_TIMEOUT'});
+       controller.abort(error);reject(error);
+      },consumerTimeoutMs);})])
     :await call;
    // Returned-failure contract: many original entries report failure by
    // resolving {status:'failed'}/{ok:false} instead of throwing. That is
@@ -622,10 +649,12 @@ async function executeDtlIncrementalRerun({previous=null,current,consumers={},
   }catch(e){
    // Failure evidence is retained per key; the raw error may carry private
    // paths/payloads, so only a bounded class/message crosses this boundary.
+   if(timedOut&&journalDir===null)uncertainPlans.add(plan.planFingerprint);
    results.push({key,action,status:'failed',
-    errorClass:typeof e?.constructor?.name==='string'?e.constructor.name:'Error',
-    error:String(e?.message??e).slice(0,200)});
-  }
+    errorClass:timedOut?'ConsumerTimeout':typeof e?.constructor?.name==='string'?e.constructor.name:'Error',
+    error:timedOut?'consumer-timeout':String(e?.message??e).slice(0,200),
+    ...(timedOut?{sideEffectsUnknown:true}:{})});
+  }finally{clearTimeout(timer);}
  };
  if(retrySubset)for(const r of retrySubset)await attempt(r.key,r.action);
  else{
@@ -634,6 +663,7 @@ async function executeDtlIncrementalRerun({previous=null,current,consumers={},
  }
  const failed=results.filter(r=>r.status!=='completed').length;
  let status=!results.length?'nothing-to-dispatch'
+  :results.some(r=>r.sideEffectsUnknown===true)?'interrupted-plan-requires-audit'
   :failed?'completed-with-failures':'completed';
  let journalEvidence=null;
  if(journal){

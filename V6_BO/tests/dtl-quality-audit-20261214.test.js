@@ -46,7 +46,7 @@ test('journal result write failure downgrades completed to journal-blocked',asyn
  assert.equal(out.status,'journal-blocked');
 });
 
-test('hung consumer times out as failed; concurrent plan reads in-flight',async()=>{
+test('hung consumer requires an audit after timeout; concurrent plan reads in-flight',async()=>{
  let release;const gate=new Promise(r=>{release=r;});
  const run=executeDtlIncrementalRerun({previous:before(),current:after(),
   admission,consumerTimeoutMs:50,consumers:{
@@ -56,7 +56,7 @@ test('hung consumer times out as failed; concurrent plan reads in-flight',async(
   current:after(),admission,consumers:{}});
  assert.equal(concurrent.status,'in-flight');
  const out=await run;release();
- assert.equal(out.status,'completed-with-failures');
+ assert.equal(out.status,'interrupted-plan-requires-audit');
  assert.match(out.results.find(r=>r.key==='fund-flow-receipt').error,
   /consumer-timeout/);
 });

@@ -1,6 +1,6 @@
 import {h,dateTime} from './ui.js';
 import {PUBLISHED_RESEARCH} from './published-research-data.mjs';
-import {readPublishedResearch,RESEARCH_FIELD_STATES} from './published-research-contract.mjs';
+import {readPublishedResearch,publicationScope,RESEARCH_FIELD_STATES} from './published-research-contract.mjs';
 import {cardSurface,evidenceFacts,cardState} from './card-system.mjs';
 
 // Read-only DTL/QS status projection over already verified sealed
@@ -10,7 +10,13 @@ const PRODUCERS=['DTL','QS'];
 const GAP_STATES=['missing','immature','insufficient-samples','sample-insufficient','not-run','unrun','failed'];
 
 export function projectResearchStatus(records,{asOf=Date.now(),symbol=''}={}){
- const rows=Array.isArray(records)?records:[];
+ const supplied=Array.isArray(records)?records:[];
+ // Reuse the same cutoff contract as the publication detail view. A
+ // historical summary must not count results first received afterwards.
+ const scopeStatus=publicationScope({knownAt:0},{asOf,allSymbols:true});
+ const rows=supplied.filter(r=>r&&Number.isSafeInteger(r.knownAt)&&r.knownAt>0&&
+  publicationScope(r,{asOf,allSymbols:true})==='visible');
+ const laterPublications=scopeStatus==='visible'?supplied.filter(r=>Number.isSafeInteger(r?.knownAt)&&r.knownAt>asOf).length:0;
  const byProducer={};
  for(const producer of PRODUCERS){
   const mine=rows.filter(r=>r?.entry?.producer===producer);
@@ -28,7 +34,7 @@ export function projectResearchStatus(records,{asOf=Date.now(),symbol=''}={}){
    totalFields:mine.reduce((n,r)=>n+(r.fields?.length||0),0),
   };
  }
- return {asOf,total:rows.length,byProducer,
+ return {asOf,total:rows.length,byProducer,scopeStatus,laterPublications,
   // Sealed publications are historical by construction; age is disclosed,
   // never relabelled as live freshness.
   sealedHistorical:true,canTrade:false,canNotify:false};
@@ -37,7 +43,7 @@ export function projectResearchStatus(records,{asOf=Date.now(),symbol=''}={}){
 function producerBlock(name,p,symbol){
  if(!p.publications)return h('section',{class:'fy-research-status-producer','data-producer':name},
   h('h4',{},name+' · 封存研究状态'),
-  cardState({state:'unknown',reason:'本目录没有已核对的 '+name+' 封存成果；不推断没有研究。',source:'published-research 合同',scope:'封存目录',at:'未知'}));
+  cardState({state:'unknown',reason:'所选截点没有已核对的 '+name+' 封存成果；不推断没有研究。',source:'published-research 合同',scope:'封存目录',at:'未知'}));
  const stateText=Object.entries(p.fieldStates).map(([s,n])=>(RESEARCH_FIELD_STATES[s]||s)+' '+n).join(' · ');
  return h('section',{class:'fy-research-status-producer','data-producer':name},
   h('h4',{},name+' · 封存研究状态'),
@@ -69,8 +75,13 @@ export function createResearchStatusCard(ctx,{entries=PUBLISHED_RESEARCH,getScop
   const scope=getScope()||{};
   if(!records){body.replaceChildren(cardState({state:'loading',reason:note||'正在核对封存成果与回执…',source:'published-research 合同',scope:'封存目录',at:'未知'}));return;}
   const status=projectResearchStatus(records,{asOf:scope.asOf,symbol:scope.symbol||''});
+  if(status.scopeStatus==='invalid-cutoff'){
+   body.replaceChildren(cardState({state:'unknown',reason:'研究截点无效，未展示封存数值。',source:'published-research 合同',scope:'封存目录',at:'未知'}));
+   root.dataset.researchStatus='blocked';return;
+  }
   body.replaceChildren(
    ...(note?[h('p',{class:'fy-note',role:'status'},note)]:[]),
+   h('p',{class:'fy-muted'},'研究截点 '+dateTime(status.asOf)+(status.laterPublications?' · 截点之后收录的成果未纳入。':'')),
    ...PRODUCERS.map(name=>producerBlock(name,status.byProducer[name],scope.symbol||'')));
   root.dataset.researchStatus='ready';
  }

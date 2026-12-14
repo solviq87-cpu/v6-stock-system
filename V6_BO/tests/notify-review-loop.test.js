@@ -12,11 +12,12 @@ test('partial scan omission preserves continuity and firstSeenDate',()=>{
  const c=updateLifecycle({items:[row('2026-11-12')],previous:b.states,now:at('2026-11-12')});
  assert.equal(c.states[0].stage,'focus');assert.equal(c.states[0].discovery.firstSeenDate,'2026-11-10');
 });
-test('same-session miss does not erase streak or discovery',()=>{
+test('explicit same-session miss withdraws the current observation',()=>{
  const a=updateLifecycle({items:[row('2026-11-10')],previous:[],now:at('2026-11-10')});
  const b=updateLifecycle({items:[row('2026-11-10',[])],previous:a.states,now:at('2026-11-10')+1000});
- assert.equal(b.states[0].stage,'observe');assert.equal(b.states[0].streak,1);
- assert.equal(b.states[0].discovery.firstSeenDate,'2026-11-10');
+ assert.equal(b.states[0].stage,'weakening');assert.equal(b.states[0].streak,0);
+ assert.equal(b.states[0].discovery,null);assert.deepEqual(b.states[0].matched,[]);
+ assert.equal(b.pools['新发现观察池'].length,0);
 });
 test('sweep failure advances review slot instead of freezing rotation',async()=>{
  let now=at('2026-11-10');const slots=[];

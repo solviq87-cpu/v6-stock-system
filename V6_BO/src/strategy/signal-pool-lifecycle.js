@@ -39,7 +39,8 @@ function sameProducer(prior,current){
  const a=producerIdentity(prior?.strategyEvidence);
  return a!==false&&current!==false&&JSON.stringify(a)===JSON.stringify(current);
 }
-const eligiblePrior=r=>r&&['observe','focus'].includes(r.stage)&&['observed-research-only','unavailable'].includes(r.dataStatus)&&
+const eligiblePrior=r=>r&&['observe','focus'].includes(r.stage)&&
+ (r.dataStatus==='observed-research-only'||r.dataStatus==='unavailable'&&r.continuityRetained===true)&&
  r.misses===0&&r.streak>=1&&ruleSet(r.matched).length>0&&safeArr(r.riskIds).length===0;
 const ruleSet=ids=>[...new Set(safeArr(ids).filter(id=>typeof id==='string'&&id.length>0&&id.length<=70))].sort().slice(0,100);
 const validRules=ids=>Array.isArray(ids)&&ids.length>0&&ids.length<=100&&ids.every(id=>typeof id==='string'&&id.length>0&&id.length<=70)&&new Set(ids).size===ids.length;
@@ -121,13 +122,12 @@ function updateLifecycle({items=[],previous=[],now=Date.now(),expiryDays=7,archi
   const disputed=counts.get(symbol)!==1||ambiguousPrior.has(symbol)||
    !!(carry&&dated&&carry.lastSeen>sourceDate)||evaluatedAt>now;
   if(!qualityReady||disputed){
-   // Unavailable (not disputed) preserves last valid continuity evidence;
-   // disputed evidence must not carry forward. Pools exclude unavailable.
-   const keep=!disputed&&carry;
-   states.push({symbol,name:keep?String(carry.name||'').slice(0,90):'',stage:carry?.stage||'archived',lastSeen:carry?.lastSeen||null,
-    streak:carry?.streak||0,misses:carry?.misses||0,matched:keep?ruleSet(carry.matched):[],riskIds:keep?ruleSet(carry.riskIds):[],confirmed:false,
-    strategyEvidence:keep?(carry.strategyEvidence||null):null,
-    dataStatus:'unavailable',evaluatedAt,discovery:keep?oldDiscovery:null,reason:disputed?'重复、矛盾或倒序观察，禁止升级':expired?'缺少近期有效日K或历史已过期':'数据质量或来源不符合升级要求'});
+   // An explicitly invalid observation breaks eligibility. Only a security
+   // omitted from the scan (below) may retain prior continuity evidence.
+   states.push({symbol,name:String(carry?.name||'').slice(0,90),stage:carry?.stage||'archived',lastSeen:carry?.lastSeen||null,
+    streak:carry?.streak||0,misses:carry?.misses||0,matched:[],riskIds:[],confirmed:false,
+    strategyEvidence:null,continuityRetained:false,
+    dataStatus:'unavailable',evaluatedAt,discovery:null,reason:disputed?'重复、矛盾或倒序观察，禁止升级':expired?'缺少近期有效日K或历史已过期':'数据质量或来源不符合升级要求'});
    continue;
   }
   const had=matched.length>0,prevDate=carry?.lastSeen,dayChanged=prevDate!==sourceDate;
@@ -139,20 +139,18 @@ function updateLifecycle({items=[],previous=[],now=Date.now(),expiryDays=7,archi
    streak=blocked||hasRisk?0:continuous?(dayChanged?Math.min(10000,streak+1):Math.max(1,streak)):1;
    misses=0;
    stage=blocked||hasRisk?'risk-review':streak>=2?'focus':'observe';
-  }else if(carry&&!dayChanged&&eligiblePrior(carry)&&!hasRisk&&!blocked){
-   // Intraday flip on the same session does not erase discovery/streak.
-   stage=carry.stage;
   }else{
+   // A valid explicit non-match withdraws the current signal even within
+   // the same session. Missing scans above preserve history separately.
    if(carry){
     misses=dayChanged?Math.min(10000,misses+1):misses;
     stage=hasRisk||blocked?'risk-review':misses>=archiveAfterMisses?'archived':'weakening';
    }else stage=hasRisk||blocked?'risk-review':'archived';
    streak=0;
   }
-  const preserved=!had&&!dayChanged&&eligiblePrior(carry)&&!hasRisk&&!blocked;
   states.push({symbol,name:String(item.name||'').slice(0,90),stage,lastSeen:sourceDate,
-   streak,misses,matched:preserved?ruleSet(carry.matched):matched,riskIds:risks,confirmed:stage==='focus',evaluatedAt,
-   strategyEvidence:producer,discovery:preserved?oldDiscovery:discoveryFor(sameProducer(carry,producer)?carry:null,matched,sourceDate,now,stage),
+   streak,misses,matched,riskIds:risks,confirmed:stage==='focus',evaluatedAt,
+   strategyEvidence:producer,discovery:discoveryFor(sameProducer(carry,producer)?carry:null,matched,sourceDate,now,stage),
    dataStatus:'observed-research-only',reason:stage==='risk-review'?'风险独立处理，不允许被看涨命中覆盖':
     stage==='focus'?'不同交易日连续确认，仍属研究关注':stage==='observe'?'任意一套完整战法命中即入观察':
     stage==='weakening'?'有效数据连续未命中，转弱观察':stage==='archived'?'无研究命中或达到归档阈值':''});
@@ -163,7 +161,7 @@ function updateLifecycle({items=[],previous=[],now=Date.now(),expiryDays=7,archi
   if(seen.has(symbol)||ambiguousPrior.has(symbol))continue;
   states.push({symbol,name:String(prior.name||'').slice(0,90),stage:prior.stage,lastSeen:prior.lastSeen,
    streak:prior.streak,misses:prior.misses,matched:ruleSet(prior.matched),riskIds:ruleSet(prior.riskIds),confirmed:false,dataStatus:'unavailable',
-   strategyEvidence:prior.strategyEvidence||null,
+   strategyEvidence:prior.strategyEvidence||null,continuityRetained:eligiblePrior(prior),
    evaluatedAt:Math.max(now,prior.evaluatedAt||0,readDiscovery(prior)?.lastObservedAt||0),discovery:readDiscovery(prior),reason:'本轮未覆盖该证券；保留历史状态，不升级、不计缺席'});
  }
  if(states.length>10000)throw Error('本轮与历史证券合并超过研究池上限，拒绝静默丢弃历史');

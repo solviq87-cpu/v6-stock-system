@@ -15,6 +15,16 @@ function worker(){
  return {installed,stores,caches,networkCalls,offline(){offline=true},async lifecycle(n){let p;handlers[n]({waitUntil:x=>p=x});await p;},async get(url,opts){let p;handlers.fetch({request:new Request(new URL(url,origin),opts),respondWith:x=>p=x});return p;},get skipped(){return skipped},get claimed(){return claimed}};
 }
 const added=['/nova/home-session.mjs','/nova/home-pick-readout.mjs'];
+test('research workspace status dependency is installed once and available offline',async()=>{
+ const w=worker();await w.lifecycle('install');
+ const url='/nova/research-status-card.mjs';
+ const view=fs.readFileSync(path.join(root,'nova/evolution-view.js'),'utf8');
+ assert.ok(view.includes("from './research-status-card.mjs'"));
+ assert.equal(w.installed.filter(x=>x===url).length,1);
+ w.offline();const response=await w.get(url);
+ assert.equal(response.status,200);
+ assert.equal(await response.text(),fs.readFileSync(path.join(root,url.slice(1)),'utf8'));
+});
 test('installed worker covers both actual new home-layout eager imports exactly once',async()=>{
  const w=worker();await w.lifecycle('install');const layout=fs.readFileSync(path.join(root,'nova/home-layout.js'),'utf8');
  for(const u of added){assert.ok(layout.includes("from './"+u.split('/').at(-1)+"'"),'actual home-layout import: '+u);assert.equal(w.installed.filter(x=>x===u).length,1,'precache: '+u);}
