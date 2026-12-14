@@ -286,4 +286,77 @@ function projectStrategyRegistryEvidence(native) {
 const STRATEGY_REGISTRY_EVIDENCE_KEYS = ['strategyRegistry', 'subStrategyCoverage',
   'subStrategyEvidenceFingerprint', 'subStrategyCellCount', 'subStrategyRowCount'];
 
-module.exports = { buildStrategyRegistry, summarizeSubStrategyCoverage, gptSubStrategies, declaredLeaves, MARKET_FIELDS, extractSubStrategyRows, subStrategyEvidenceFingerprint, strategyRegistryEvidenceConsistent, projectStrategyRegistryEvidence, STRATEGY_REGISTRY_EVIDENCE_KEYS, IDENTITY_BASIS };
+
+// DTL 27.a/b,28.a,31.a/b,51.a-d environment matrix + fair-ranking gate.
+// Cells join declared leaves x declared environments; a missing cell is
+// unknown-not-supplied (never zero), a not-wired leaf can never be observed,
+// and ranking inside an environment is allowed only for leaves sharing the
+// identical window/benchmark/execution-basis/data fingerprint (51 a-d).
+// Scope stays source-enumerable-only until C/QS rule on completeness.
+const fairKey = c => [c.windowStart, c.windowEnd, c.benchmarkId, c.executionBasis, c.dataFingerprint].join('|');
+function buildEnvironmentMatrix({ environments, cells, leaves } = {}) {
+  const base = { status: 'unknown', method: 'strategy-environment-matrix-v1',
+    registryScope: 'source-enumerable-native-only', completeness: 'pending-owner-ruling', canTrade: false };
+  const leafList = Array.isArray(leaves) ? leaves : declaredLeaves();
+  if (!Array.isArray(environments) || !environments.length || environments.length > 32 ||
+      environments.some(e => typeof e !== 'string' || !e.trim()) ||
+      new Set(environments).size !== environments.length ||
+      !Array.isArray(cells) || cells.length > 5000 ||
+      !leafList.length || leafList.some(l => !l || typeof l.declaredKey !== 'string'))
+    return { ...base, reason: 'invalid-matrix-scope', rows: [], rankingGate: {} };
+  const byKey = new Map(leafList.map(l => [l.declaredKey, l]));
+  if (byKey.size !== leafList.length) return { ...base, reason: 'duplicate-declared-leaf', rows: [], rankingGate: {} };
+  const cellMap = new Map(), rejected = [];
+  for (const c of cells) {
+    const leaf = c && byKey.get(c.declaredKey), reasons = [];
+    if (!leaf) reasons.push('undeclared-leaf');
+    if (!c || !environments.includes(c.environment)) reasons.push('undeclared-environment');
+    if (!c || !['observed', 'unknown', 'unsupported'].includes(c.status)) reasons.push('invalid-cell-status');
+    if (c && cellMap.has(c.declaredKey + '|' + c.environment)) reasons.push('duplicate-cell');
+    if (c?.status === 'observed') {
+      if (leaf && leaf.supportStatus !== 'wired') reasons.push('not-wired-leaf-cannot-be-observed');
+      if (!Number.isSafeInteger(c.sampleCount) || c.sampleCount <= 0) reasons.push('observed-requires-positive-sample');
+      for (const f of ['windowStart', 'windowEnd', 'benchmarkId', 'executionBasis', 'dataFingerprint'])
+        if (typeof c[f] !== 'string' || !c[f].trim()) reasons.push('observed-requires-' + f);
+      if (typeof c.windowStart === 'string' && typeof c.windowEnd === 'string' && c.windowStart > c.windowEnd)
+        reasons.push('window-inverted');
+      if (c.metric !== null && c.metric !== undefined && (typeof c.metric !== 'number' || !Number.isFinite(c.metric)))
+        reasons.push('metric-nonfinite');
+    }
+    if (reasons.length) { rejected.push({ declaredKey: c?.declaredKey ?? null, environment: c?.environment ?? null, reasons }); continue; }
+    cellMap.set(c.declaredKey + '|' + c.environment, c);
+  }
+  const rows = leafList.map(leaf => ({
+    declaredKey: leaf.declaredKey, classification: leaf.classification || null, supportStatus: leaf.supportStatus || null,
+    cells: Object.fromEntries(environments.map(env => {
+      const c = cellMap.get(leaf.declaredKey + '|' + env);
+      if (!c) return [env, { status: leaf.supportStatus === 'wired' ? 'unknown-not-supplied' : 'unsupported-not-wired', sampleCount: null, metric: null }];
+      return [env, { status: c.status, sampleCount: c.status === 'observed' ? c.sampleCount : null,
+        metric: c.status === 'observed' ? (c.metric ?? null) : null,
+        windowStart: c.windowStart || null, windowEnd: c.windowEnd || null, benchmarkId: c.benchmarkId || null,
+        executionBasis: c.executionBasis || null, dataFingerprint: c.dataFingerprint || null }];
+    })),
+  }));
+  const rankingGate = {};
+  for (const env of environments) {
+    const observed = rows.filter(r => r.cells[env].status === 'observed');
+    const groups = new Map();
+    for (const r of observed) { const k = fairKey(r.cells[env]); groups.set(k, [...(groups.get(k) || []), r.declaredKey]); }
+    const comparable = [...groups.values()].filter(g => g.length >= 2).sort((a, b) => b.length - a.length);
+    rankingGate[env] = {
+      observedLeaves: observed.map(r => r.declaredKey),
+      unknownLeaves: rows.filter(r => r.cells[env].status.startsWith('unknown')).map(r => r.declaredKey),
+      unsupportedLeaves: rows.filter(r => r.cells[env].status.startsWith('unsupported')).map(r => r.declaredKey),
+      rankingAllowed: comparable.length > 0,
+      comparableGroups: comparable,
+      reason: comparable.length ? null : 'fewer-than-two-observed-leaves-share-identical-window-benchmark-execution-data',
+      scopeNote: 'ranking covers source-enumerable leaves only; not all formal/research strategies until C/QS ruling',
+    };
+  }
+  const observedCells = rows.reduce((n, r) => n + environments.filter(e => r.cells[e].status === 'observed').length, 0);
+  return { ...base, status: observedCells ? 'observed-descriptive' : 'unknown',
+    reason: observedCells ? null : 'no-observed-cell', environments: [...environments],
+    leafCount: rows.length, cellCount: rows.length * environments.length, observedCells, rows, rankingGate, rejected };
+}
+
+module.exports = { buildEnvironmentMatrix, buildStrategyRegistry, summarizeSubStrategyCoverage, gptSubStrategies, declaredLeaves, MARKET_FIELDS, extractSubStrategyRows, subStrategyEvidenceFingerprint, strategyRegistryEvidenceConsistent, projectStrategyRegistryEvidence, STRATEGY_REGISTRY_EVIDENCE_KEYS, IDENTITY_BASIS };
