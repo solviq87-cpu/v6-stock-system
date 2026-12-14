@@ -1355,6 +1355,13 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch34-20261214/README.md",
       "summary": "#1070经#1086合入dev 0e81c893（CI17/17）：feishuq.js默认p0PreemptMs=3000，普通回执挂起时定时器与P0晚到入队双触发有界抢占、未知不重试，普通补发退避让位P0，4项专测覆盖。只签队列层不被普通消息无限阻塞，不认证真实producer/准入/去重/时效/送达/SLA。",
       "testedVersion": "0e81c89350c3f4490656d294170ce27f949258ab"
+    },
+    {
+      "id": "E-NUMBERED35-44DEFG",
+      "kind": "原44.d-g四类漏选原因区分方法的已合dev证据登记",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch35-20261214/README.md",
+      "summary": "dev 145e1ff9：review-case-contract.js MISSED_REASONS四类missedReason（missed-scan/late-signal/out-of-scope/design-defect须附证据），tests/review-case-contract.test.js实跑18/18。合成fixture只签区分方法，不认证真实漏选归因；44.a仍阻塞，整44不闭合。",
+      "testedVersion": "145e1ff9157ae1a0f5f176d13cabba9828c9084c"
     }
   ],
   "knownData": [
@@ -8618,7 +8625,7 @@
       "title": "漏选案例研究",
       "owner": "DTL（隔离实验）",
       "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；第33批按原44.b自身方法有限继承，真实研究范围仍分列。；第33批按原44.c自身方法有限继承，真实研究范围仍分列。",
+      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实；第33批按原44.b自身方法有限继承，真实研究范围仍分列。；第33批按原44.c自身方法有限继承，真实研究范围仍分列。；第35批按原44.d-g自身区分方法登记（合成fixture，proofLimit明示），44.a真实全链仍阻塞、整44不闭合。",
       "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；仅继承准确旧CI人工控制，不新增本批运行，不把原方法当真实全市场/同次全链。；仅继承准确旧CI人工控制，不新增本批运行，不把原方法当真实全市场/同次全链。",
       "dataStatus": {
         "status": "部分已定位；本条目标范围未核实",
@@ -8642,16 +8649,21 @@
         "V6_BO/src/strategy/research-context-evidence.js",
         "V6_BO/src/core/screening-research-context.js",
         "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-7517-merged-gates.json",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/audit.json"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch35-20261214/README.md",
+        "V6_BO/src/core/review-case-contract.js",
+        "V6_BO/tests/review-case-contract.test.js"
       ],
       "evidence": [
         "E-NUMBERED33-44B",
-        "E-NUMBERED33-44C"
+        "E-NUMBERED33-44C",
+        "E-NUMBERED35-44DEFG"
       ],
       "knownLimits": [
         "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。",
         "原7517精确CI行10815的L29真实evaluateMultiStrategy→candidateRationale→attachScreenResearchContexts保存5种含非top3策略评价：人工trendScore90不满足策略<30时not-passed，重复配置另标invalid-configuration，原selection/reviewPriority/risks不变。仅策略层规则未通过诊断及上下文投影；stock仍可被其它策略选中，不冒整股正式池排除、真实漏选上涨归因或收益，不附44.a研究前提/不闭整44。",
-        "原7517精确CI行10815同一L29真实原consumer将unknownMetric缺失诊断为input-unavailable，与规则not-passed分离，保存counterEvidence；完整身份过界coverage保partial，负权重命中仍保原observedValue5。仅人工确定性fixture的缺输入诊断/研究上下文方法，不把缺失变fail/正常拒绝，不认证真实数据完整、真实漏选归因、失败交易或整44。"
+        "原7517精确CI行10815同一L29真实原consumer将unknownMetric缺失诊断为input-unavailable，与规则not-passed分离，保存counterEvidence；完整身份过界coverage保partial，负权重命中仍保原observedValue5。仅人工确定性fixture的缺输入诊断/研究上下文方法，不把缺失变fail/正常拒绝，不认证真实数据完整、真实漏选归因、失败交易或整44。",
+        "44.d-g仅合成确定性fixture区分方法（missed-scan/late-signal/out-of-scope/design-defect须附证据），不认证真实明显上涨未选股归因；44.a缺真实全链与QS判因口径仍阻塞。"
       ],
       "nextExecutable": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
       "acceptanceConditions": [
@@ -8682,26 +8694,38 @@
         {
           "id": "44.d",
           "requirement": "区分异常漏扫",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED35-44DEFG"
+          ],
+          "proofLimit": "原句仅区分异常漏扫（方法），不叠加44.a真实样本全链：review-case-contract.js missedReason中scanStatus!=finished→missed-scan，tests/review-case-contract.test.js断言cases[2].missedReason=missed-scan，登记基线dev 145e1ff9实跑18/18。合成确定性fixture区分方法，与44.b/c同标准；不认证真实明显上涨未选股归因、真实漏选全链或整44，44.a仍阻塞。"
         },
         {
           "id": "44.e",
           "requirement": "区分信号滞后",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED35-44DEFG"
+          ],
+          "proofLimit": "原句仅区分信号滞后（方法），不叠加44.a真实样本全链：review-case-contract.js missedReason中lateSignal或signalLagMs>lateSignalThresholdMs→late-signal，tests/review-case-contract.test.js断言late-signal，登记基线dev 145e1ff9实跑18/18。合成确定性fixture区分方法，与44.b/c同标准；不认证真实信号时延、真实漏选归因或整44，44.a仍阻塞。"
         },
         {
           "id": "44.f",
           "requirement": "区分策略适用范围",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED35-44DEFG"
+          ],
+          "proofLimit": "原句仅区分策略适用范围（方法），不叠加44.a真实样本全链：review-case-contract.js missedReason中outOfScope/applicability=out-of-scope→out-of-scope，tests/review-case-contract.test.js断言out-of-scope，登记基线dev 145e1ff9实跑18/18。合成确定性fixture区分方法，与44.b/c同标准；不认证真实策略适用域裁定、真实漏选归因或整44，44.a仍阻塞。"
         },
         {
           "id": "44.g",
           "requirement": "区分真实设计缺陷",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED35-44DEFG"
+          ],
+          "proofLimit": "原句仅区分真实设计缺陷（方法），不叠加44.a真实样本全链：review-case-contract.js missedReason中designDefect须附designDefectEvidence才标design-defect、无证据自报被拒防反推，tests/review-case-contract.test.js正反例断言，登记基线dev 145e1ff9实跑18/18。合成确定性fixture区分方法，与44.b/c同标准；不认证任一真实设计缺陷成立、真实漏选归因或整44，44.a仍阻塞。"
         }
       ],
       "wholeItemAccepted": false
@@ -20098,8 +20122,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 205,
-    "newCatalogReferences": 94,
+    "catalogAfter": 206,
+    "newCatalogReferences": 95,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -20292,8 +20316,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 205,
-    "newCatalogReferences": 88,
+    "catalogAfter": 206,
+    "newCatalogReferences": 89,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -21163,6 +21187,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch34-20261214/audit.json",
       "sha256": "e6ce178636f49f084a8c6a8bac9c3d49c8149db982aecd3120902cef3d9fd446",
       "newConditionCount": 1
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch35-20261214/audit.json",
+      "sha256": "a67ca30f35bd41d749957a809d79ee6b3d93123ffa9bb40820ba233c915d3c78",
+      "newConditionCount": 4
     }
   ],
   "officialArchiveIncrement20261212": {
