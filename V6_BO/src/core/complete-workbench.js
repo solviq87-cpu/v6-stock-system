@@ -81,17 +81,11 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
   // cell whose window ends after this history's asOf (or is not a real
   // YYYY-MM-DD window) is future/unbound identity and must not enter the
   // matrix as an observed fact of this formation.
-  const envDay=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&
-   Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(Date.parse(v+'T00:00:00Z')).toISOString().slice(0,10)===v;
-  const suppliedCells=Array.isArray(envInput.cells)?envInput.cells:[],identityRejectedCells=[];
-  const boundCells=suppliedCells.filter(c=>{
-   if(c?.status!=='observed')return true;
-   if(envDay(c.windowStart)&&envDay(c.windowEnd)&&c.windowStart<=c.windowEnd&&c.windowEnd<=history.asOf)return true;
-   identityRejectedCells.push({declaredKey:c?.declaredKey??null,environment:c?.environment??null,
-    reasons:['observed-window-not-bound-to-history-asof']});return false;});
+  // Validate conflicts before removing unbound rows. Otherwise a future or
+  // malformed duplicate would silently select the other version.
   const environmentMatrix=buildEnvironmentMatrix({
     environments:Array.isArray(envInput.environments)?envInput.environments:['牛','熊','震荡','弱修复','强加速','退潮','流动收缩'],
-    cells:boundCells});
+    cells:Array.isArray(envInput.cells)?envInput.cells:[],historyAsOf:history.asOf});
   // 80.j incremental study over caller-supplied paired with/without arms
   // (original values + receipt hashes, recomputed inside the projection).
   // Absent/over-budget arms stay honest unknown; caller supply is not
@@ -110,7 +104,7 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
   const dataFactorIncrement80j={...loadDataFactorIncrement80j(payload.finalEvaluationArtifacts),
     incrementalStudy,
     incrementalStudySupply:suppliedArms?'caller-supplied-paired-originals-not-source-authenticated':'not-supplied'};
-  const evidence80de=buildFinalEvaluationEvidence(history,native);
+  const evidence80de=buildFinalEvaluationEvidence(history,native,payload.evidenceByDate);
   const finalEvaluation80={schemaVersion:1,mode:'dtl-final-evaluation-80dej',canTrade:false,
     historyAsOf:history.asOf,dataFingerprint:native.dataFingerprint,
     autoPromotion:false,contributionVerified:false,
@@ -119,7 +113,7 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
       cellCount:environmentMatrix.cellCount,observedCells:environmentMatrix.observedCells,
       completeness:environmentMatrix.completeness,registryScope:environmentMatrix.registryScope,
       rankingGate:environmentMatrix.rankingGate,rows:environmentMatrix.rows,
-      rejectedCells:[...(environmentMatrix.rejected||[]),...identityRejectedCells],
+      rejectedCells:environmentMatrix.rejected||[],
       suppliedCellIdentity:'caller-supplied; observed windows bound to history asOf only, content not independently verified',
       observedEvidence:evidence80de.observedMatrix,environmentDefinition:evidence80de.environmentDefinition,
       nextAction:evidence80de.observedMatrix.observedCells?'review-observed-cells':'supply-observed-environment-cells'},

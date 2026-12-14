@@ -1,11 +1,14 @@
 'use strict';
 const {barsToIndicators}=require('./historical-indicators');
-const {historicalSecurityState,atLockedLimit,limitPct}=require('./historical-session');
+const {historicalSecurityState,atLockedLimit,researchMarket,limitPct}=require('./historical-session');
 const {corporateAction}=require('../core/corporate-actions');
 const round=x=>+x.toFixed(2);
 function classifyLimitLadder(stock={}, {asOf,indicatorContext}={}){
- const {bars=[],market='main'}=stock;
- const context={...stock,market};
+ const {bars=[]}=stock;
+ // A dated, identified security gets its board from the shared rate table.
+ // Keep the original chart-only default for anonymous or undated inputs.
+ const datedCode=bars?.[0]?.date!==undefined && (stock.symbol!==undefined || stock.code!==undefined);
+ const context=stock.market===undefined?{...stock,market:datedCode?researchMarket(stock):'main'}:stock;
  const ind=barsToIndicators(bars,indicatorContext);
  if(!ind.valid)return {eligible:false,reason:ind.reason,indicators:ind};
  // Validate each dated boundary in the shared model. Current defaults must
@@ -48,7 +51,7 @@ const ticks=x=>Math.round(Number(x)*100);
 function ladderObservation(bar,prior,context,upper,sealed,asOf){
  const date=bar.date;
  const daily={...context,...historicalSecurityState(context,bar)};
- const pct=limitPct(daily);
+ const pct=limitPct(daily,date,bar);
  // No corporate-action comparison, unknown/zero volume, halted or ST samples.
  // Do not claim a partial current daily bar is a mature closing observation.
  if(!validDay(date)||!validDay(prior.date)||date<=prior.date||

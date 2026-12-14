@@ -14,7 +14,9 @@
  * no leaf is renamed or given a formal strategy id.
  */
 const { declaredLeaves } = require('./strategy-registry-coverage');
-const { evaluateResearch36 } = require('../strategy/research36');
+const { barVisibleAt } = require('./native-strategy-daily-runner');
+const { createHash } = require('node:crypto');
+const { evaluateResearch36, proofProblem, datedFeatures } = require('../strategy/research36');
 const { evaluatePlaybooks } = require('../strategy/research-playbook-engine');
 
 const ENV_DEFINITION = Object.freeze({
@@ -25,15 +27,43 @@ const ENV_DEFINITION = Object.freeze({
 });
 const MAX_CELLS = 3000;
 
-function environmentByDate(history) {
+// Same evidenceByDate[date][code] shape and original 15:00 decision
+// boundary as backtestResearch36. Never fan out the latest stock scores.
+const scores = ['lowVolatilityScore','roeQualityScore','sealQualityScore','auctionQualityScore',
+  'sectorHeatScore','promotionScore','resealScore','leaderStrengthScore','moneyPersistenceScore','fundFlowScore'];
+const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+function validateIndex(history, evidence) {
+  if (!object(evidence)) throw Error('逐日研究证据必须按日期和证券索引');
+  const dates = new Set(history.stocks[0].bars.map(b => b.date));
+  const symbols = new Set(history.stocks.map(s => String(s.symbol || s.code)));
+  for (const [date, rows] of Object.entries(evidence)) {
+    if (!dates.has(date) || !object(rows)) throw Error('研究证据日期不在本次历史范围');
+    for (const [code, features] of Object.entries(rows)) {
+      if (!symbols.has(code) || !object(features)) throw Error('研究证据证券或字段映射无效');
+    }
+  }
+}
+function datedScores(features, code, date, asOf) {
+  const out = {};
+  for (const field of scores) {
+    const p = features[field];
+    if (!object(p) ||
+        proofProblem(p, {field, unit:'score', type:'number', maxAgeMs:86400000}, code, asOf) ||
+        p.observedAt < Date.parse(date+'T00:00:00+08:00') || p.value < 0 || p.value > 100) continue;
+    out[field] = p.value;
+  }
+  return out;
+}
+function environmentByDate(history, visibility) {
   const dates = history.stocks[0].bars.map(b => b.date);
   const eq = dates.map((_, i) => {
     if (!i) return null;
-    const rs = history.stocks.map(s => {
+    const rs = history.stocks.map((s,j) => {
+      if (!visibility[j][i-1] || !visibility[j][i]) return null;
       const a = s.bars[i - 1]?.close, b = s.bars[i]?.close;
       return Number.isFinite(a) && Number.isFinite(b) && a > 0 ? b / a - 1 : null;
     }).filter(x => x !== null);
-    return rs.length ? rs.reduce((x, y) => x + y, 0) / rs.length : null;
+    return rs.length === history.stocks.length ? rs.reduce((x, y) => x + y, 0) / rs.length : null;
   });
   return dates.map((date, i) => {
     const win = eq.slice(Math.max(0, i - 19), i + 1).filter(x => x !== null);
@@ -43,22 +73,29 @@ function environmentByDate(history) {
   });
 }
 
-function leafVerdictsAt(history, stock, i, nativeDetail, nativeSubs) {
+function leafVerdictsAt(stock, i, nativeDetail, nativeSubs, bars, features) {
   const out = new Map();
   const r = nativeDetail?.results || {};
   out.set('native:fourteen', r.fourteen?.verdict || 'unknown');
   out.set('native:bazi', r.bazi?.verdict || 'unknown');
   out.set('native:python', r.python?.verdict || 'unknown');
   for (const sub of nativeSubs || []) out.set('gpt:' + sub.name, sub.verdict);
-  const bars = stock.bars.slice(0, i + 1);
+  if (!bars.length) return out;
   const date = stock.bars[i].date;
+  const code = String(stock.symbol || stock.code);
+  const asOf = Date.parse(date + 'T15:00:00+08:00');
+  features = datedFeatures(features,date);
   try {
-    const res = evaluateResearch36({ stock: { code: String(stock.symbol || stock.code), bars }, asOf: Date.parse(date + 'T15:00:00+08:00') });
+    // A late final bar must not silently turn yesterday's indicator into today's.
+    const current = bars.at(-1);
+    const prefix = current.recordedAt <= asOf && current.availableAt <= asOf ? bars : [];
+    const res = evaluateResearch36({ stock: { code, bars:prefix, features }, asOf });
     for (const e of res.evaluations) out.set('research36:' + e.id,
       e.status === 'research_candidate' ? 'pass' : e.status === 'not_matched' ? 'fail' : 'unknown');
   } catch { /* identity/clock contract unmet: all research36 stay unknown */ }
   try {
-    const pb = evaluatePlaybooks({ ...stock, bars });
+    const pb = evaluatePlaybooks({code, market:stock.market, bars,
+      ...datedScores(features,code,date,asOf)});
     for (const p of pb.playbooks) out.set('playbook:' + p.id,
       p.status === 'candidate' ? 'pass' : p.status === 'not_matched' ? 'fail' : 'unknown');
   } catch { /* playbooks stay unknown */ }
@@ -71,33 +108,48 @@ const ENGINE_BY_TIER = {
   playbook: 'strategy/research-playbook-engine.js evaluatePlaybooks (consumer: strategy-service, dashboard-view)',
 };
 
-function buildFinalEvaluationEvidence(history, native) {
+function buildFinalEvaluationEvidence(history, native, evidenceByDate = {}) {
+  validateIndex(history, evidenceByDate);
+  const synthetic = ['fixture','simulated'].includes(history.source);
+  const visible = history.stocks.map(stock => stock.bars.map(bar =>
+    barVisibleAt(bar, String(stock.symbol || stock.code), bar.date, synthetic)));
   const leaves = declaredLeaves();
-  const envs = environmentByDate(history);
+  const envs = environmentByDate(history,visible);
+  const environmentDays = {up:0,down:0,flat:0,unknown:0};
+  for (const {environment} of envs) environmentDays[environment]++;
   const totalCells = history.stocks.reduce((n, s) => n + s.bars.length, 0);
   const stride = totalCells > MAX_CELLS ? Math.ceil(totalCells / MAX_CELLS) : 1;
   const agg = new Map(leaves.map(l => [l.declaredKey, {
     declaredKey: l.declaredKey, sourceId: l.sourceId, tier: l.tier,
     registrySupportStatus: l.supportStatus, engine: ENGINE_BY_TIER[l.tier] || null,
     evaluated: 0, pass: 0, fail: 0, unknown: 0,
-    cells: { up: { evaluated: 0, pass: 0, immaturePass: 0, h5: [] }, down: { evaluated: 0, pass: 0, immaturePass: 0, h5: [] } },
+    cells: { up: { evaluated: 0, pass: 0, immaturePass: 0, unavailablePass: 0, h5: [] }, down: { evaluated: 0, pass: 0, immaturePass: 0, unavailablePass: 0, h5: [] } },
   }]));
   let detailIdx = 0, evaluatedCells = 0;
-  for (const stock of history.stocks) {
+  for (const [index,stock] of history.stocks.entries()) {
+    const code = String(stock.symbol || stock.code);
+    let start=0;
     for (let i = 0; i < stock.bars.length; i++, detailIdx++) {
+      if (!visible[index][i]) start=i+1;
       if (i % stride) continue;
       evaluatedCells++;
-      const verdicts = leafVerdictsAt(history, stock, i, native.details[detailIdx], native.subStrategyDetails[detailIdx]?.subStrategies);
+      const date = stock.bars[i].date;
+      const detail = native.details[detailIdx], sub = native.subStrategyDetails[detailIdx];
+      if (detail?.symbol!==code || detail.date!==date || sub?.symbol!==code || sub.date!==date)
+        throw Error('逐日策略评价与证券或交易日不匹配');
+      const verdicts = leafVerdictsAt(stock, i, detail, sub.subStrategies,
+        stock.bars.slice(start,i+1), evidenceByDate[date]?.[code] || {});
       const env = envs[i]?.environment;
       const fut = stock.bars[i + ENV_DEFINITION.horizonSessions];
-      const h5 = fut && stock.bars[i].close > 0 ? (fut.close / stock.bars[i].close - 1) * 100 : null;
+      const known = fut && visible[index].slice(i,i+ENV_DEFINITION.horizonSessions+1).every(Boolean);
+      const h5 = known && stock.bars[i].close > 0 ? (fut.close / stock.bars[i].close - 1) * 100 : null;
       for (const leaf of leaves) {
         const a = agg.get(leaf.declaredKey), v = verdicts.get(leaf.declaredKey) || 'unknown';
         if (v === 'pass' || v === 'fail') { a.evaluated++; a[v]++; } else a.unknown++;
         const cell = a.cells[env];
         if (cell && (v === 'pass' || v === 'fail')) {
           cell.evaluated++;
-          if (v === 'pass') { cell.pass++; if (h5 === null) cell.immaturePass++; else cell.h5.push(h5); }
+          if (v === 'pass') { cell.pass++; if (!fut) cell.immaturePass++; else if (!Number.isFinite(h5)) cell.unavailablePass++; else cell.h5.push(h5); }
         }
       }
     }
@@ -117,16 +169,22 @@ function buildFinalEvaluationEvidence(history, native) {
     cells: Object.fromEntries(['up', 'down'].map(env => {
       const c = a.cells[env];
       return [env, c.evaluated
-        ? { status: 'observed', evaluated: c.evaluated, pass: c.pass, immaturePass: c.immaturePass,
+        ? { status: 'observed', evaluated: c.evaluated, pass: c.pass, immaturePass: c.immaturePass, unavailablePass: c.unavailablePass,
             passMeanH5Pct: mean(c.h5), passH5n: c.h5.length }
-        : { status: 'unknown-not-supplied', evaluated: 0, pass: 0, immaturePass: 0, passMeanH5Pct: null, passH5n: 0 }];
+        : { status: 'unknown-not-supplied', evaluated: 0, pass: 0, immaturePass: 0, unavailablePass: 0, passMeanH5Pct: null, passH5n: 0 }];
     })),
   }));
   const observedCells = matrixRows.reduce((n, r) => n + ['up', 'down'].filter(e => r.cells[e].status === 'observed').length, 0);
   return {
     environmentDefinition: ENV_DEFINITION,
     scope: { source: history.source, asOf: history.asOf, stocks: history.stocks.length,
-      barsPerStock: history.stocks[0].bars.length, evaluatedCells, stride,
+      barsPerStock: history.stocks[0].bars.length, evaluatedCells, stride, totalCells,
+      skippedCells: totalCells-evaluatedCells, environmentDays,
+      evidenceByDateFingerprint:createHash('sha256').update(JSON.stringify(evidenceByDate)).digest('hex'),
+      evidenceByDateSourceAuthenticated:false,
+      playbookCoverage:'dated-scores-only; no latest stock score backfill',
+      sessionPolicy:'same-session-visible bars only; unknown breaks the window',
+      outcomeBasis:'unadjusted close change, not executable return',
       windowStart: history.stocks[0].bars[0]?.date || null, windowEnd: history.stocks[0].bars.at(-1)?.date || null },
     leafEvaluations,
     evaluatedLeafCount: leafEvaluations.filter(x => x.evaluated > 0).length,

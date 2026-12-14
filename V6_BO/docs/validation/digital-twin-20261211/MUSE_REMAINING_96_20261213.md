@@ -1,8 +1,8 @@
-# Muse接续：原80项中的未验条件（原96，现83）
+# Muse 接续 · 原 80 项中待验的 81 条
 
-原80/452不变。62.f已于batch34、44.d-g已于batch35、54.a/80.i已于batch36按原条件有限验收（09.f降级不签），正式43/363；剩余整项37，细项89。分类沿旧111审查求交：A2/B57/C0/D11/E22；不把历史分类冒充当前全部外阻。
+第 39 批按各自原句有限登记 27.b、36.h，整项仍为 43/80，逐条件 371/452。尚未整项结案 37 项，逐条件剩 81 条。保留原历史分类，不据此推断工程问题只能等待外部。80.i 曾撤回，仍属未验。
 
-机器可读原句、入口、方法、owner、解除条件见 [完整JSON](MUSE_REMAINING_96_20261213.json)。
+以 [#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168) 和[逐条件登记](ACCEPTANCE_80.md)为准。见[未验机器投影](MUSE_REMAINING_96_20261213.json)、[接手时 83 条分流](condition-review-20261215/README.md)及[第 39 批 proofLimit](capability-acceptance-numbered-batch39-20261215/README.md)。下列 81 条保留原句和历史依据，最新工程进展沿原编号在对应批次核查。
 
 ## 04.a｜历史全市场重演
 
@@ -45,7 +45,6 @@
 解除/完成条件：DAT/C确认现有来源可用范围及同日完整原件后按原日期积累；不等分钟阻挡日线。
 
 源码/证据：`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`；`V6_BO/src/core/observed-market-regime.js`；`V6_BO/src/core/market-regime.js`；`V6_BO/src/core/market-mechanism-risk.js`。
-
 
 ## 09.c｜近期A股真实行情专项
 
@@ -341,7 +340,6 @@
 
 源码/证据：`V6_BO/src/strategy/historical-session.js`；`V6_BO/src/core/a-share-price-limit.js`；`V6_BO/docs/validation/digital-twin-20261211/execution-rule-ownership-gap-20261212.json`；`V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/docs/validation/digital-twin-20261211/cap-size-consumer-20261212/consumer.cjs`。
 
-
 ## 14.b｜连续阴跌与慢性风险
 
 检查长期重复推荐逐渐失效信号
@@ -566,20 +564,6 @@
 
 源码/证据：`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`。
 
-## 27.b｜全策略市场适配矩阵
-
-呈现适用范围、失效条件、风险暴露、统计不确定性
-
-状态：未逐条件验收；继承分类：B；责任：C策略注册/原runner；DAT/QS；DTL。
-
-依据：原native/独立归因与历史回放可用；四体系unknown/旧形态不等全部策略的真实独立评价。
-
-接线：有限原runner已具备；全部注册策略→同窗真实cohort接线/输入待原owner确认
-
-解除/完成条件：C导出现有正式/研究策略身份与各自所需字段，复用原runner；DAT补支持子集，未支持明确列出。
-
-源码/证据：`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`。
-
 ## 28.a｜策略生存能力
 
 研究极端下仍有统计优势和明显退化的策略
@@ -734,7 +718,6 @@
 
 源码/证据：`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`。
 
-
 ## 32.j｜六大形态专项验证
 
 分析实际可成交表现
@@ -748,20 +731,6 @@
 解除/完成条件：原DAT/C逐日资格与状态准入，沿原窗口新增资料自然补跑，不重算旧600及50组。
 
 源码/证据：`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json`；`V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json`；`V6_BO/src/strategy/historical-session.js`；`V6_BO/src/core/a-share-price-limit.js`；`V6_BO/docs/validation/digital-twin-20261211/execution-rule-ownership-gap-20261212.json`。
-
-## 36.h｜真实交易规则模拟
-
-按证券类型实际适用规则处理
-
-状态：静态发现实际规则归属缺口；未验收；继承分类：A；责任：C原执行/回放owner；A复核。DTL不越权改正式策略。
-
-依据：当前historical-session.limitPct仍固定board/ST fallback，与按日期rateBpFor合同冲突；有明确误用风险。
-
-接线：两个原helper已存在；原回放caller规则归属未统一
-
-解除/完成条件：C复用按日期/板型/ST原规则或未知拒绝，保显式已给边界路径；A核真实caller，不必新市场实验。
-
-源码/证据：`V6_BO/src/strategy/historical-session.js`；`V6_BO/src/core/a-share-price-limit.js`；`V6_BO/docs/validation/digital-twin-20261211/execution-rule-ownership-gap-20261212.json`。
 
 ## 40.a｜机会容量与可成交性
 
@@ -875,62 +844,6 @@
 
 源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`。
 
-## 44.d｜漏选案例研究（已验收，batch35）
-
-区分异常漏扫
-
-状态：已验收（batch35，review-case-contract.js四类missedReason区分方法，测试18/18，合成fixture不认证真实归因；44.a仍阻塞）；原状态：未逐条件验收；继承分类：B；责任：C原扫描/理由/归档；QS判因；DTL。
-
-依据：现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。
-
-接线：原冻结/理由consumer已有；真实漏选样本与原因全链未证
-
-解除/完成条件：原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。
-
-源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`。
-
-## 44.e｜漏选案例研究（已验收，batch35）
-
-区分信号滞后
-
-状态：已验收（batch35，review-case-contract.js四类missedReason区分方法，测试18/18，合成fixture不认证真实归因；44.a仍阻塞）；原状态：未逐条件验收；继承分类：B；责任：C原扫描/理由/归档；QS判因；DTL。
-
-依据：现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。
-
-接线：原冻结/理由consumer已有；真实漏选样本与原因全链未证
-
-解除/完成条件：原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。
-
-源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`。
-
-## 44.f｜漏选案例研究（已验收，batch35）
-
-区分策略适用范围
-
-状态：已验收（batch35，review-case-contract.js四类missedReason区分方法，测试18/18，合成fixture不认证真实归因；44.a仍阻塞）；原状态：未逐条件验收；继承分类：B；责任：C原扫描/理由/归档；QS判因；DTL。
-
-依据：现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。
-
-接线：原冻结/理由consumer已有；真实漏选样本与原因全链未证
-
-解除/完成条件：原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。
-
-源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`。
-
-## 44.g｜漏选案例研究（已验收，batch35）
-
-区分真实设计缺陷
-
-状态：已验收（batch35，review-case-contract.js四类missedReason区分方法，测试18/18，合成fixture不认证真实归因；44.a仍阻塞）；原状态：未逐条件验收；继承分类：B；责任：C原扫描/理由/归档；QS判因；DTL。
-
-依据：现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。
-
-接线：原冻结/理由consumer已有；真实漏选样本与原因全链未证
-
-解除/完成条件：原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。
-
-源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`。
-
 ## 45.a｜正确拒绝研究
 
 观察风险条件/策略门禁排除后的后效
@@ -958,7 +871,6 @@
 解除/完成条件：同一候选范围、成本及成熟窗口保拒绝条件/后效，统计不因未交易自动归功过滤。
 
 源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`。
-
 
 ## 47.c｜历史相似场景引擎
 
@@ -1198,23 +1110,11 @@
 
 源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`。
 
+## 80.i｜全系统最终实验评价
 
-## 62.f｜通知洪峰实验（已验收，batch34）
+形成四类样本研究：真实四类共同成熟样本0，合成汇编不构成样本研究，深度整改撤下登记，待真实冻结四类同分母成熟样本。
 
-重大风险通知不被普通消息阻塞
-
-状态：已验收（#1070经#1086合入dev，feishuq.js p0PreemptMs=3000双触发有界抢占、未知不重试保去重）；整62闭合，43/80、357/452。原状态：该队列层边界已实测；整条件未验收；继承分类：A；责任：C通知队列/调用者；A时效/重复审查，DTL不实发。
-
-依据：原queue实测active普通消息/补发阻塞P0，悬挂例风险到期未派发；这是具体安全时效缺口非行情不足。
-
-接线：原优先队列/guard/重试已有；active阶段风险时效合同待修
-
-解除/完成条件：C/A明确重大风险deadline/普通任务有界占用及未知发送结局，修原队列/调用者，不绕重试幂等或真实准入；只需必要原回归。
-
-源码/证据：`V6_BO/feishuq.js`；`V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json`；`V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json`。
-
-
-
+当前责任为 C/QS、DTL。缺真实成功、失败、漏选、正确拒绝四类可追溯样本及完整分母。按原冻结核各类与未知、排除和重复行，形成可复核的四类研究。见[原四类读回](four-class-hypothesis-20261213/HOOK_READOUT.md)。
 
 ## 80.p｜全系统最终实验评价
 
@@ -1230,6 +1130,110 @@
 
 源码/证据：`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`。
 
-## 80.i｜全系统最终实验评价
+<details><summary>原说明及已登记的旧段落，保留历史原文</summary>
 
-形成四类样本研究：真实四类共同成熟样本0，合成汇编不构成样本研究，深度整改撤下登记，待真实冻结四类同分母成熟样本。
+### Muse接续：原80项中的未验条件（原96，现83）
+
+原80/452不变。62.f已于batch34、44.d-g已于batch35、54.a/80.i已于batch36按原条件有限验收（09.f降级不签），正式43/363；剩余整项37，细项89。分类沿旧111审查求交：A2/B57/C0/D11/E22；不把历史分类冒充当前全部外阻。
+
+机器可读原句、入口、方法、owner、解除条件见 [完整JSON](MUSE_REMAINING_96_20261213.json)。
+
+### 27.b｜全策略市场适配矩阵
+
+呈现适用范围、失效条件、风险暴露、统计不确定性
+
+状态：未逐条件验收；继承分类：B；责任：C策略注册/原runner；DAT/QS；DTL。
+
+依据：原native/独立归因与历史回放可用；四体系unknown/旧形态不等全部策略的真实独立评价。
+
+接线：有限原runner已具备；全部注册策略→同窗真实cohort接线/输入待原owner确认
+
+解除/完成条件：C导出现有正式/研究策略身份与各自所需字段，复用原runner；DAT补支持子集，未支持明确列出。
+
+源码/证据：`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`。
+
+### 36.h｜真实交易规则模拟
+
+按证券类型实际适用规则处理
+
+状态：静态发现实际规则归属缺口；未验收；继承分类：A；责任：C原执行/回放owner；A复核。DTL不越权改正式策略。
+
+依据：当前historical-session.limitPct仍固定board/ST fallback，与按日期rateBpFor合同冲突；有明确误用风险。
+
+接线：两个原helper已存在；原回放caller规则归属未统一
+
+解除/完成条件：C复用按日期/板型/ST原规则或未知拒绝，保显式已给边界路径；A核真实caller，不必新市场实验。
+
+源码/证据：`V6_BO/src/strategy/historical-session.js`；`V6_BO/src/core/a-share-price-limit.js`；`V6_BO/docs/validation/digital-twin-20261211/execution-rule-ownership-gap-20261212.json`。
+
+### 44.d｜漏选案例研究（已验收，batch35）
+
+区分异常漏扫
+
+状态：已验收（batch35，review-case-contract.js四类missedReason区分方法，测试18/18，合成fixture不认证真实归因；44.a仍阻塞）；原状态：未逐条件验收；继承分类：B；责任：C原扫描/理由/归档；QS判因；DTL。
+
+依据：现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。
+
+接线：原冻结/理由consumer已有；真实漏选样本与原因全链未证
+
+解除/完成条件：原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。
+
+源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`。
+
+### 44.e｜漏选案例研究（已验收，batch35）
+
+区分信号滞后
+
+状态：已验收（batch35，review-case-contract.js四类missedReason区分方法，测试18/18，合成fixture不认证真实归因；44.a仍阻塞）；原状态：未逐条件验收；继承分类：B；责任：C原扫描/理由/归档；QS判因；DTL。
+
+依据：现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。
+
+接线：原冻结/理由consumer已有；真实漏选样本与原因全链未证
+
+解除/完成条件：原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。
+
+源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`。
+
+### 44.f｜漏选案例研究（已验收，batch35）
+
+区分策略适用范围
+
+状态：已验收（batch35，review-case-contract.js四类missedReason区分方法，测试18/18，合成fixture不认证真实归因；44.a仍阻塞）；原状态：未逐条件验收；继承分类：B；责任：C原扫描/理由/归档；QS判因；DTL。
+
+依据：现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。
+
+接线：原冻结/理由consumer已有；真实漏选样本与原因全链未证
+
+解除/完成条件：原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。
+
+源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`。
+
+### 44.g｜漏选案例研究（已验收，batch35）
+
+区分真实设计缺陷
+
+状态：已验收（batch35，review-case-contract.js四类missedReason区分方法，测试18/18，合成fixture不认证真实归因；44.a仍阻塞）；原状态：未逐条件验收；继承分类：B；责任：C原扫描/理由/归档；QS判因；DTL。
+
+依据：现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。
+
+接线：原冻结/理由consumer已有；真实漏选样本与原因全链未证
+
+解除/完成条件：原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。
+
+源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`。
+
+### 62.f｜通知洪峰实验（已验收，batch34）
+
+重大风险通知不被普通消息阻塞
+
+状态：已验收（#1070经#1086合入dev，feishuq.js p0PreemptMs=3000双触发有界抢占、未知不重试保去重）；整62闭合，43/80、357/452。原状态：该队列层边界已实测；整条件未验收；继承分类：A；责任：C通知队列/调用者；A时效/重复审查，DTL不实发。
+
+依据：原queue实测active普通消息/补发阻塞P0，悬挂例风险到期未派发；这是具体安全时效缺口非行情不足。
+
+接线：原优先队列/guard/重试已有；active阶段风险时效合同待修
+
+解除/完成条件：C/A明确重大风险deadline/普通任务有界占用及未知发送结局，修原队列/调用者，不绕重试幂等或真实准入；只需必要原回归。
+
+源码/证据：`V6_BO/feishuq.js`；`V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json`；`V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json`。
+
+</details>

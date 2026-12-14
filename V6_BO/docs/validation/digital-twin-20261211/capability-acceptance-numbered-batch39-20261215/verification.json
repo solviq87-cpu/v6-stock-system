@@ -1,0 +1,363 @@
+{
+  "scope": "原第39批工作树的内容指纹及隔离专项。正式提交及远端门禁另见 #168。",
+  "testedOnTopOf": "33d81a10300e2dec701d0a85eb5e14bf1283e432",
+  "runner": "Node v24.22.3",
+  "files": [
+    {
+      "path": "V6_BO/public/nova/evolution-view.js",
+      "bytes": 50461,
+      "sha256": "1adf89661392ccce95b2a06ba63f40415df2b554f372e86aea5129a0a055f382",
+      "gitBlob": "58a051b23237943e975f4102a44e193b895885cd"
+    },
+    {
+      "path": "V6_BO/public/sw.js",
+      "bytes": 8828,
+      "sha256": "4841522ec2c0913d8124d3847f905b61e228ee1632acd3742a548521ad8759bf",
+      "gitBlob": "5fa284094dbf6df1edd444e409532749b673a163"
+    },
+    {
+      "path": "V6_BO/scripts/strategy-evidence-replay.js",
+      "bytes": 1325,
+      "sha256": "d8fdf5e9a35460d3942d50b7e0d8c41a9706d65e2debe9c072bad8343634eb49",
+      "gitBlob": "1e96c516e3bc9c2d7399dcdf4f7266f88baf7dda"
+    },
+    {
+      "path": "V6_BO/src/core/a-share-price-limit.js",
+      "bytes": 5517,
+      "sha256": "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835",
+      "gitBlob": "7c7c0a39602c62aaa58dce6cd9523830f9a7e3fa"
+    },
+    {
+      "path": "V6_BO/src/core/complete-workbench.js",
+      "bytes": 12427,
+      "sha256": "cf22dee5cf2dd80eccd9b40833facdbf47f4cd9c2a1eeb97731451b44b783cab",
+      "gitBlob": "d2bd40d2936854ee231a767eae94b2b913b1cea9"
+    },
+    {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "bytes": 121913,
+      "sha256": "2caff60192bbb6821c986323ab2c89e80dbde3c0585184fd4ce11fcae5be2387",
+      "gitBlob": "f0b9d3559b92dfd4b7ea17b334f0d0c053fcb9aa"
+    },
+    {
+      "path": "V6_BO/src/core/final-evaluation-evidence.js",
+      "bytes": 11598,
+      "sha256": "ae75e1eedfe52534e9b09a5a9cb3d80ea5ea3492c52a32486e1c2eb987b51451",
+      "gitBlob": "e8b8a1e4dbe7bd49fca41c7aa3ba813f2f85ceae"
+    },
+    {
+      "path": "V6_BO/src/core/native-strategy-daily-runner.js",
+      "bytes": 21665,
+      "sha256": "8e611f803657957f187c9b6b1199b6e0204237de70c9fc45049d541da2f28f6d",
+      "gitBlob": "431c037433ffd68e137278c19e1c459d0824aa7d"
+    },
+    {
+      "path": "V6_BO/src/core/paper-replay.js",
+      "bytes": 14778,
+      "sha256": "714b8b989f5173ab119c4a852254f1c412d5d1789bf1c51e5486e4ef755da306",
+      "gitBlob": "e29799e79c0f2031c4a540247aab64c6ed64b05e"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-evidence-replay.js",
+      "bytes": 17277,
+      "sha256": "13a951134d4f52092ca92a0236e42f4acc48fb54e7d3bd4b500f476da7ad2bec",
+      "gitBlob": "7adb049e9a104959dad384d807697ec2a4cba5bb"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-portfolio-lab.js",
+      "bytes": 35843,
+      "sha256": "41142e5c9a5b2da8997499d018147e7e63718bfb4226206f20629695600ec409",
+      "gitBlob": "cfd40fc7360829c2a9de54b601952b7886e9eb0e"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-registry-coverage.js",
+      "bytes": 33471,
+      "sha256": "bf2a69d03ad5a22959d3db19cd31908979215dbe1cff1d6831f9e7b5b0efdb0b",
+      "gitBlob": "244383b3be57085fcdf8f258a8b476ea0d29c67a"
+    },
+    {
+      "path": "V6_BO/src/strategy/historical-session.js",
+      "bytes": 13468,
+      "sha256": "d0e1a6bea1893b9b364348c8eb997373a7584c1aae64739691cd5a986db5c0be",
+      "gitBlob": "4b97ea40bf12482f8fd3d41bdd0c3927a249e2c4"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-context-evidence.js",
+      "bytes": 9533,
+      "sha256": "916599357473136bfc6821bde10b220029429a4f4892dae1b453f05904096efc",
+      "gitBlob": "df86fafcf55284f7180b7118a46d4fb54e219f49"
+    },
+    {
+      "path": "V6_BO/src/strategy/research-v2-limit-ladder-engine.js",
+      "bytes": 7916,
+      "sha256": "47940db48a92676c129bae0b5b345250a8333423c0e9fa2da46e3b82eee26778",
+      "gitBlob": "ca4f94bf24a84e353b85d5283edcd228048a074c"
+    },
+    {
+      "path": "V6_BO/src/strategy/research36.js",
+      "bytes": 31253,
+      "sha256": "29b9aaea881871d720920215616bdf06ae4a45981f06ba77872023d6fd45c7c5",
+      "gitBlob": "f5c8c6b12bce3f9b9866c454726c7c55c95ca9be"
+    },
+    {
+      "path": "V6_BO/tests/acceptance-ledger-validator.test.js",
+      "bytes": 4426,
+      "sha256": "4cb277408f5e2f0a08ff2ff4cb536ca0e0765f54d68205855092e61fad79bcaa",
+      "gitBlob": "e7e67ce3aaeeaec1e1be5c85cf56e5587fb44f00"
+    },
+    {
+      "path": "V6_BO/tests/dtl-dated-execution-consumers.test.js",
+      "bytes": 14101,
+      "sha256": "2404577fec8dd1b6849f8346a9c579770e8478e5fcd98c9dd73b19214cb28f6e",
+      "gitBlob": "3273a05aee8b36a6f68a17dda43da4bb209316c5"
+    },
+    {
+      "path": "V6_BO/tests/dtl-strategy-history-boundaries.test.js",
+      "bytes": 8329,
+      "sha256": "75cc515bc9c3a28fcd64c205a068d900f4663d70f22a9731930f2c40c882a629",
+      "gitBlob": "4d82b1ed11c450445ea1f8a1178368c308ff1e5a"
+    },
+    {
+      "path": "V6_BO/tests/evolution-competition-integration.test.js",
+      "bytes": 7216,
+      "sha256": "704411088ca9c66881b9399711f431d3cb220eef8645a273da61080f2ce47763",
+      "gitBlob": "6d143e9eedcea4ac6cabadf9b1d8d31d2569e911"
+    },
+    {
+      "path": "V6_BO/tests/evolution-competition-scope.test.mjs",
+      "bytes": 7256,
+      "sha256": "0b992037d67d6671fed65fd0578aed25cd5d9394c2975ba3da9fac1e0f60e060",
+      "gitBlob": "190abd056c2b4d6ed27484bf0d7381b2cdb3cbfa"
+    },
+    {
+      "path": "V6_BO/tests/independent-strategy-attribution.test.js",
+      "bytes": 13725,
+      "sha256": "96b050c6f02467d735acbc321ef4150d0e562d5edf6dce4c53f795a77e238444",
+      "gitBlob": "c6b75da583fb52ba56c7db237a11e35fdc68cc25"
+    },
+    {
+      "path": "V6_BO/tests/legacy-ledger-trust-closure.test.js",
+      "bytes": 9508,
+      "sha256": "73f471e97e6d28666e6c3ee96c48fdb5c265da05fe0a4f35cc2182f5daa234ca",
+      "gitBlob": "c2a599ba52f62ec91ed20b89c2e3f5c55c10ce0f"
+    },
+    {
+      "path": "V6_BO/tests/phase4-execution-limit-integrity.test.js",
+      "bytes": 13707,
+      "sha256": "4d71f5d4269cd77cc8a6507b9c4183c87f48ed54c0fee8050873f3de125a8c58",
+      "gitBlob": "02e26c48f5f3b4a1244536c3de97bf55eafcf2f4"
+    },
+    {
+      "path": "V6_BO/tests/regime-environment-coverage.test.js",
+      "bytes": 19797,
+      "sha256": "8a90729e0fda44d67cdbca7b107a1d7c67de26d3d42acc8c9ece7be49254c5da",
+      "gitBlob": "9f92680ef8ff2517eda2d62f81f1a45c6ab8845b"
+    },
+    {
+      "path": "V6_BO/tests/research36.test.js",
+      "bytes": 19284,
+      "sha256": "9fe87adf5d4b86d3af72e5adeb54ddd59ed718790fe2c53ad2673c9dd9e744f8",
+      "gitBlob": "5f0f8b404b55d3bfa58c4cbaa23df2d9eaedd27e"
+    },
+    {
+      "path": "V6_BO/tests/strategy-evidence-replay.test.js",
+      "bytes": 12960,
+      "sha256": "c21423f2954bbb9e78b9fb33215bd22b0fc1afe21a91729e981c4d498360a1f9",
+      "gitBlob": "5f57a832e6a06adc42c73ed9e00671f975d9683b"
+    },
+    {
+      "path": "V6_WEB/dist/assets/analysis.bundle.js",
+      "bytes": 102988,
+      "sha256": "7f129ef68e5499a9586d589fd01afd92a48514a396f7f3d6ad32dbed55dc3242",
+      "gitBlob": "2156279cb4d55f81ad47f5607835a292ef22bdee"
+    },
+    {
+      "path": "V6_WEB/src/core/a-share-price-limit.js",
+      "bytes": 5517,
+      "sha256": "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835",
+      "gitBlob": "7c7c0a39602c62aaa58dce6cd9523830f9a7e3fa"
+    },
+    {
+      "path": "V6_WEB/src/strategy-research.mjs",
+      "bytes": 25931,
+      "sha256": "804675a4325ae66702b8992398a6dc5b9655cb3374e3795c175e76e5e6bce7c0",
+      "gitBlob": "e8c8ee6da939dd157aa34439c66c565226ac488e"
+    },
+    {
+      "path": "V6_WEB/src/vendor/historical-session.js",
+      "bytes": 13468,
+      "sha256": "d0e1a6bea1893b9b364348c8eb997373a7584c1aae64739691cd5a986db5c0be",
+      "gitBlob": "4b97ea40bf12482f8fd3d41bdd0c3927a249e2c4"
+    }
+  ],
+  "localTests": {
+    "cwd": "V6_BO",
+    "command": "node --test --test-concurrency=4 <files>",
+    "files": [
+      "tests/a-share-price-limit-b.test.js",
+      "tests/adaptive-market-lab.test.js",
+      "tests/adaptive-monitor-archive.test.js",
+      "tests/adaptive-monitor.test.js",
+      "tests/ashare-t1-backtest.test.js",
+      "tests/backtest-historical-quality-gate.test.js",
+      "tests/cached-kline-contract-reuse.test.js",
+      "tests/capture-gaps-denominator.test.js",
+      "tests/complete-development.test.js",
+      "tests/concentrated-security-research.test.js",
+      "tests/corporate-settlements.test.js",
+      "tests/counterfactual-exclusion-strata.test.js",
+      "tests/daily-execution-bounds.test.js",
+      "tests/data-governance-runtime.test.js",
+      "tests/dated-fees-common-risk.test.js",
+      "tests/deep-decision-account-lot-boundaries.test.js",
+      "tests/deep-decision-research.test.js",
+      "tests/deep-decision-return-evidence.test.js",
+      "tests/dtl-dated-execution-consumers.test.js",
+      "tests/dtl-defect-batch-c.test.js",
+      "tests/dtl-evidence-integrity.test.js",
+      "tests/dtl-nextbatch-consumers.test.js",
+      "tests/dtl-nextbatch2-consumers.test.js",
+      "tests/dtl-strategy-history-boundaries.test.js",
+      "tests/eight-point-flow.test.js",
+      "tests/evolution-competition-integration.test.js",
+      "tests/evolution-competition-scope.test.mjs",
+      "tests/evolution-market-integration.test.js",
+      "tests/evolution-model-cache.test.js",
+      "tests/evolution-operating-safety.test.js",
+      "tests/evolution-sources-http.test.js",
+      "tests/evolution-statistics.test.js",
+      "tests/evolution-stratified-evaluation.test.js",
+      "tests/evolution-workflow-diagnostic-version.test.js",
+      "tests/f20-joint-execution-denominators.test.js",
+      "tests/factor-shadow-evolution.test.js",
+      "tests/fayo-a-frozen-holdout-integrity.test.js",
+      "tests/fayo-a-index-forecast-evidence.test.js",
+      "tests/fayo-a-market-learning-gate.test.js",
+      "tests/fayo-a-probability-calibration-evidence.test.js",
+      "tests/fayo-a-rule-experience-integrity.test.js",
+      "tests/fayo-d42-native-input-admission.test.js",
+      "tests/fayo-historical-instant-integrity.test.js",
+      "tests/fayo-intelligence-candidate-quality.test.js",
+      "tests/fayo-signal-field-arena-execution.test.js",
+      "tests/feed-scan-backtest.test.js",
+      "tests/historical-execution-price-basis.test.js",
+      "tests/historical-indicator-context.test.js",
+      "tests/historical-status-unknown.test.js",
+      "tests/holding-period-comparison.test.js",
+      "tests/independent-strategy-attribution.test.js",
+      "tests/indicators-ladder.test.js",
+      "tests/intelligence-reference-review-receipts.test.js",
+      "tests/intelligence-residual-interval.test.js",
+      "tests/ladder-continuation-research.test.js",
+      "tests/ledger-opening-limit-causality.test.js",
+      "tests/legacy-ladder-consistency.test.js",
+      "tests/legacy-ledger-trust-closure.test.js",
+      "tests/limit-ladder-reference-price.test.js",
+      "tests/linked-rule-forward-audit.test.js",
+      "tests/market-sector-resilience.test.js",
+      "tests/market-shock-learning-gate.test.js",
+      "tests/market-shock-promotion-guard.test.js",
+      "tests/merged-replay-provenance.test.js",
+      "tests/model-selection-conditions.test.js",
+      "tests/native-adaptive-adapter.test.js",
+      "tests/native-history-admission.test.js",
+      "tests/native-strategy-daily.test.js",
+      "tests/native-strategy-experiment-lifecycle.test.js",
+      "tests/native-strategy-experiment.test.js",
+      "tests/paper-replay-clock.test.js",
+      "tests/paper-replay-membership.test.js",
+      "tests/paper-replay.test.js",
+      "tests/parallel-market-risk.test.js",
+      "tests/persistent-research-cache.test.js",
+      "tests/phase4-execution-limit-integrity.test.js",
+      "tests/phase4-fourteen-replay-evidence.test.js",
+      "tests/phase4-independent-portfolio-integrity.test.js",
+      "tests/phase4-learning-cohort-integrity.test.js",
+      "tests/phase4-model-input-causality.test.js",
+      "tests/phase4-native-daily-evidence.test.js",
+      "tests/point-in-time-universe-policy.test.js",
+      "tests/portfolio-risk-linkage.test.js",
+      "tests/position-ledger-backtest.test.js",
+      "tests/preopen-cost-stress.test.js",
+      "tests/probability-reliability.test.js",
+      "tests/public-rule-audit-ui.test.js",
+      "tests/public-rule-forward-audit.test.js",
+      "tests/quality-rule-forward-audit.test.js",
+      "tests/reference-strategy-research-route.test.js",
+      "tests/regime-environment-coverage.test.js",
+      "tests/research-context-original-freshness.test.js",
+      "tests/research-integration.test.js",
+      "tests/research-linkage-declarations.test.js",
+      "tests/research-rule-weight-review.test.js",
+      "tests/research-signal-episodes.test.js",
+      "tests/research-stage2-adaptive-averages.test.js",
+      "tests/research-stage2-causal-mesa.test.js",
+      "tests/research-stage2-moving-averages.test.js",
+      "tests/research-stage4-b03-b06.test.js",
+      "tests/research-stage4-indicator-failure.test.js",
+      "tests/research-stage4-validation-review.test.js",
+      "tests/research-validation-suite.test.js",
+      "tests/research-workbench.test.js",
+      "tests/research-workspace-adjacent-errors.test.js",
+      "tests/research36-family-comparison.test.js",
+      "tests/research36-http.test.js",
+      "tests/research36-observation.test.js",
+      "tests/research36-ui.test.js",
+      "tests/research36.test.js",
+      "tests/sandbox-rule-priority-learning.test.js",
+      "tests/selection-loop-audit-b.test.js",
+      "tests/signal-confirmation-research.test.js",
+      "tests/stage4-historical-price-basis.test.js",
+      "tests/stage4-rule-boundary-counterexamples.test.js",
+      "tests/stage4-trading-rule-evidence.test.js",
+      "tests/strategy-cli-ledger-default.test.js",
+      "tests/strategy-comparison-protocol.test.js",
+      "tests/strategy-evidence-replay.test.js",
+      "tests/strategy-portfolio-daily-state.test.js",
+      "tests/strategy-portfolio-lab.test.js",
+      "tests/strategy-portfolio-liquidity.test.js",
+      "tests/strategy-portfolio-opening-limits.test.js",
+      "tests/strategy-registry-coverage.test.js",
+      "tests/volume-process-research.test.js",
+      "tests/weak-market-sector-preference.test.js"
+    ],
+    "initialPassed": 1323,
+    "initialFailed": 1,
+    "failure": "native-history-admission.test.js prior-version first-known time stays compatible when revised content is actually received",
+    "passed": 1324,
+    "failed": 0,
+    "skipped": 0
+  },
+  "independentReviews": [
+    {
+      "scope": "原27.b、31、51和原回测、CLI、worker 以及共享撤回校验",
+      "repositoryFiles": 25,
+      "repositoryTests": 266,
+      "isolatedTests": 96,
+      "passed": 362,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "原36.h 实际调用",
+      "repositoryFiles": 11,
+      "repositoryTests": 140,
+      "isolatedTests": 18,
+      "passed": 158,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "otherChecks": {
+    "browserCombinations": 18,
+    "decimalBoundaries": 5040,
+    "decimalMismatches": 0,
+    "webTests": 43,
+    "independentRebuildSha256": "7f129ef68e5499a9586d589fd01afd92a48514a396f7f3d6ad32dbed55dc3242"
+  },
+  "liveDeployment": false,
+  "realNotificationsSent": false,
+  "accountOperations": false,
+  "networkMarketFetches": 0,
+  "archivedClockControl": "archive-time-result.json"
+}

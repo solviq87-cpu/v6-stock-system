@@ -161,6 +161,8 @@ def validate(data, projection_only=False):
                                 ('historicalCompleteWorkbenchBindings20261214', 1),
                             'V6_BO/src/core/similar-entity-query.js':
                                 ('historicalSimilarEntityQueryBindings20261214', 1),
+                            'V6_BO/src/core/evolution-research-statistics.js':
+                                ('historicalEvolutionResearchStatisticsBindings20261215', 1),
                             'V6_BO/src/core/final-evaluation-evidence.js':
                                 ('historicalFinalEvaluationEvidenceBindings20261214', 1),
                         }
@@ -883,16 +885,28 @@ def validate(data, projection_only=False):
 def render(data):
     out = ['# DTL 原80项逐条件验收投影', '',
            '本文件与 [acceptance-80.json](acceptance-80.json) 是原完整任务书的可恢复验收投影，唯一认领、最新状态与合并协调仍在 [共享总表 #168](' + data['canonicalLedger'] + ')。不新增专项，不增减80项，不改原182/Radar分母。', '',
-           '当前快照：' + data['asOf'] + '；初始工程基线 `' + data['sourceSnapshot'] + '`，各实验准确源码身份以其独立回执为准。后续分支/PR可能继续推进，本文不是实时GitHub状态。', '',
+           '本次投影截至 ' + data['asOf'] + '。初始工程基线为 `' + data['sourceSnapshot'] + '`，各实验准确源码身份以其独立回执为准。后续分支/PR可能继续推进，本文不是实时GitHub状态。', '',
            '## 如何读状态', '']
     delta = data.get('capabilityAcceptance20261212')
     if delta:
         descriptors = [delta, *data.get('capabilityAcceptanceFollowups20261212', [])]
         audit = json.loads((REPO / descriptors[-1]['path']).read_text(encoding='utf-8'))
         newly_accepted = sum(len(json.loads((REPO / d['path']).read_text(encoding='utf-8'))['newConditions']) for d in descriptors)
+        # The four initial audits precede numbered batch 1. Use the original
+        # batch identifiers, never the position of the file in the chain.
+        links = []
+        for i, descriptor in enumerate(descriptors):
+            folder = Path(descriptor['path']).parent.name
+            number = folder.partition('numbered-batch')[2].split('-')[0]
+            label = '第' + number + '批' if number.isdecimal() else '前期记录' + str(i + 1)
+            links.append('[' + label + '](' + folder + '/README.md)')
+        whole = audit['wholeItemsAfter']
+        count = audit['acceptedConditionsAfter']
         out[6:6] = ['## 本次按原条件验收的能力', '',
-                     '原80项、452条件文字保持。当前已验收' + str(audit['acceptedConditionsAfter']) + '个子条件；整项按全部原条件齐备才签：' + '、'.join(f'{i:02d}' for i in audit['wholeItemsAfter']) + '。后续累计增加' + str(newly_accepted) + '个能力/边界子条件，依据已有实际入口、日志、归档和独立复核，不等待所有市场样本成熟；不把保存/复现能力当成收益、策略有效或生产认证。', '',
-                     '各批证据：' + '；'.join('[' + str(i + 1) + '批](' + Path(d['path']).parent.name + '/README.md)' for i, d in enumerate(descriptors)) + '。历史35条与仅01整项的快照完整保留，以下旧阶段数字只对应当时。', '']
+                     f"整项结案 **{len(whole)}/80**，未结 **{80-len(whole)}** 项。逐条件已验收 **{count}/452**，未验 **{452-count}** 条。两种统计单位分别保留。", '',
+                     '已签整项为 ' + '、'.join(f'{i:02d}' for i in whole) + '。整项另核原证明范围，子条件全部已签也不自动结案。', '',
+                     '各批累计增加 ' + str(newly_accepted) + ' 个子条件。原 452 条文字保持，保存与复现能力不证明收益、策略有效或生产应用。', '',
+                     '各批证据见 ' + '、'.join(links) + '。历史 35 条与仅 01 整项的快照完整保留，以下旧阶段数字只对应当时。', '']
     out.extend('- ' + text for text in data['readingRules'])
     current = data.get('currentContinuation20261212')
     if current:

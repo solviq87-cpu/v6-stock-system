@@ -60,3 +60,16 @@ test('readLedgerProjection consumes original ledger files read-only, fail-closed
  const bad=readLedgerProjection('/nonexistent-ledger-dir');
  assert.equal(bad.consistent,false);assert.ok(bad.issues.length>=1);
 });
+
+test('current remainder keeps original sentences, owners and whole items distinct from accepted individual rows',()=>{
+ const individual = ledger.items.flatMap(row=>row.acceptanceConditions).filter(c=>c.verification!=='已验收');
+ assert.equal(remaining.remainingConditions,individual.length);
+ assert.deepEqual(remaining.remainingWholeItemNumbers,ledger.items.filter(row=>!row.wholeItemAccepted).map(row=>row.originalNumber));
+ assert.deepEqual(remaining.rows.map(row=>[row.id,row.originalRequirement]),individual.map(c=>[c.id,c.requirement]));
+ for(const row of remaining.rows) {
+  assert.ok(row.owner?.trim(),row.id);
+  assert.ok(row.releaseCondition?.trim(),row.id);
+ }
+ const text=fs.readFileSync(path.join(dir,'MUSE_REMAINING_96_20261213.md'),'utf8');
+ assert.deepEqual(Array.from(text.matchAll(/^## (\d{2}\.[a-z])｜/gm),m=>m[1]),individual.map(c=>c.id));
+});

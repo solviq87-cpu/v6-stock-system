@@ -1,0 +1,158 @@
+{
+  "originalCondition": "27.b",
+  "headBeforeEdits": "23ffa46186caf81c6a0a3b29752c3ad2df2eae8e",
+  "sha256": {
+    "V6_BO/public/nova/evolution-view.js": "1adf89661392ccce95b2a06ba63f40415df2b554f372e86aea5129a0a055f382",
+    "V6_BO/tests/evolution-competition-scope.test.mjs": "0b992037d67d6671fed65fd0578aed25cd5d9394c2975ba3da9fac1e0f60e060"
+  },
+  "scope": "仅工作区四个原生体系按原来源、版本、期限与同日上证涨跌方向呈现四项说明。研究入口 lab/evolution，使用原 /api/research/evolution 的 statistics.competition。只读，不改阈值、权重或权限。",
+  "nodeTestFiles": [
+    "evolution-competition-scope.test.mjs",
+    "regime-environment-coverage.test.js",
+    "fayo-ux-acceptance-group1.test.mjs",
+    "fayo-ux-depth-batch2.test.mjs",
+    "fayo-home-offline-connection.test.js",
+    "evolution-statistics.test.js",
+    "evolution-stratified-evaluation.test.js",
+    "evolution-operating-safety.test.js",
+    "research-status-card.test.mjs"
+  ],
+  "passed": 104,
+  "failed": 0,
+  "browserScope": "隔离 Chromium，本地原页面与私有模拟服务。仅替换比较报告为原 buildEvolutionReport 计算的隔离输入，按当前请求截点绑定。原生下拉、键盘切换分组/体系、正文与页面溢出、颜色对比度、控件高度。CSS 视口宽度，非真机。 分组含无封存证据的历史方向标签，已核对下拉、正文与个股行情来源。",
+  "browser": [
+    {
+      "theme": "light",
+      "width": 390,
+      "minContrast": 6.395,
+      "selectHeight": 48,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "width": 320,
+      "minContrast": 6.395,
+      "selectHeight": 48,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "width": 360,
+      "minContrast": 6.395,
+      "selectHeight": 48,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "width": 375,
+      "minContrast": 6.395,
+      "selectHeight": 48,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "width": 414,
+      "minContrast": 6.395,
+      "selectHeight": 48,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "minContrast": 6.395,
+      "selectHeight": 44,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "width": 1024,
+      "minContrast": 6.395,
+      "selectHeight": 44,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "width": 1366,
+      "minContrast": 6.395,
+      "selectHeight": 44,
+      "overflow": false
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "minContrast": 6.395,
+      "selectHeight": 44,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "minContrast": 8.664,
+      "selectHeight": 48,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "width": 320,
+      "minContrast": 8.664,
+      "selectHeight": 48,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "width": 360,
+      "minContrast": 8.664,
+      "selectHeight": 48,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "width": 375,
+      "minContrast": 8.664,
+      "selectHeight": 48,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "width": 414,
+      "minContrast": 8.664,
+      "selectHeight": 48,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "minContrast": 8.664,
+      "selectHeight": 44,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "width": 1024,
+      "minContrast": 8.664,
+      "selectHeight": 44,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "width": 1366,
+      "minContrast": 8.664,
+      "selectHeight": 44,
+      "overflow": false
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "minContrast": 8.664,
+      "selectHeight": 44,
+      "overflow": false
+    }
+  ],
+  "history": [
+    "首次并发写入原诊断依赖，触发 DIAGNOSTIC_IMPLEMENTATION_UNAVAILABLE。源码稳定后原路径复验。",
+    "首轮精确键盘定位失败，补原生可访问名称。窄屏选项过长，已将来源与证券数移至非折叠正文。",
+    "原 103 项通过后，独审指出环境下拉仍显示无完整封存依据的上证方向。新负例修前复现旧档案“第 1 组 · 上证上涨”，修后缺失及部分封存均为“环境未核实”，行情来源标明为个股行情，按独立的指数来源核对。"
+  ],
+  "proofLimit": "不证明全策略覆盖、真实市场效果、实际失效阈值、独立排名、账户风险或实盘成交。无生产发布、实发、账户操作、真机验收；不代正式CI。",
+  "workspaceHeadAtRecheck": "33d81a10300e2dec701d0a85eb5e14bf1283e432"
+}

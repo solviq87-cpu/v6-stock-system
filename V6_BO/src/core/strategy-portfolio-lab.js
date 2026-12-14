@@ -10,8 +10,8 @@ const {validateDataset}=require('./historical-validation');
 const {validateExecutionRisk,executionCapacity}=require('./execution-risk');
 const {assertUnadjustedExecutionPriceBasis}=require('./historical-execution-price-basis');
 const {SYSTEMS}=require('./independent-strategy-attribution');
-const {atLockedLimit,historicalLimitEvidence}=require('../strategy/historical-session');
-const EXECUTION_MODEL_VERSION='native-paper-prior-liquidity-daily-state-v3';
+const {atLockedLimit,historicalLimitEvidence,researchMarket,limitPct:historicalLimitPct}=require('../strategy/historical-session');
+const EXECUTION_MODEL_VERSION='native-paper-prior-liquidity-dated-limits-v4';
 const {applyResearchSettlements,validateSettlementTable}=require('./corporate-settlements');
 const inputDigest=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const finite=n=>typeof n==='number'&&Number.isFinite(n);
@@ -37,19 +37,30 @@ function executionCheck(stock,day,side,dataset){
  const now=stock.bars[day],prev=stock.bars[day-1],state=dailyTradingState(stock,day);
  if(Object.values(state).some(value=>value!==undefined&&typeof value!=='boolean'))return {blocked:true,reason:'历史交易状态明确未知或无效，拒绝成交'};
  if(state.tradable===false||state.suspended===true||now.volume<=0)return {blocked:true,reason:'停牌、无成交量或明确不可交易'};
- const market=typeof stock.market==='string'?stock.market.toLowerCase():stock.market;
- const declared=['upperLimit','lowerLimit','limitPct','noPriceLimit','ipoNoLimit'].some(k=>now[k]!==undefined||stock[k]!==undefined)||['main','chinext','star','bse'].includes(market);
- if(declared){
+ const dated=now.date!==undefined||prev?.date!==undefined;
+ const market=typeof stock.market==='string'?stock.market.toLowerCase():(dated?researchMarket(stock):stock.market);
+ const mathematical=['fixture','simulated'].includes(dataset?.source);
+ const declared=['upperLimit','lowerLimit','limitPct','noPriceLimit','ipoNoLimit','noLimit','tradingLimitPct',
+  'market','board','securityType','isST','priceBasis','priceAdjustment','statusKnownAt','limitKnownAt','corporateActionKnownAt']
+  .some(k=>now[k]!==undefined||stock[k]!==undefined||dataset?.[k]!==undefined);
+ // A supplied closing identity or receipt must survive the same checks
+ // even on an otherwise anonymous, simulated price path.
+ const declaredReference=['code','symbol','knownAt'].some(key=>prev?.[key]!==undefined);
+ if(declared||(dated&&(!mathematical||declaredReference))){
   const ruleStock={...stock,...state,market};
   // Preserve the legacy stock-level fractional override, while the shared
   // historical contract takes percentages and respects explicit daily unknowns.
   if(ruleStock.limitPct===undefined&&stock.tradingLimitPct!==undefined)ruleStock.limitPct=finite(stock.tradingLimitPct)&&stock.tradingLimitPct>0&&stock.tradingLimitPct<=1?stock.tradingLimitPct*100:null;
   return atLockedLimit(now,prev,ruleStock,side,dataset);
  }
- // Legacy undeclared mathematical research keeps its conservative approximation.
- if(day>0&&now.high===now.low){const ratio=now.open/prev.close-1,limit=limitPct({...stock,...state});
-  if(side==='buy'&&ratio>=limit-.002)return {blocked:true,reason:'一字涨停无法保证买入'};
-  if(side==='sell'&&ratio<=-limit+.002)return {blocked:true,reason:'一字跌停无法保证卖出'};
+ // Legacy mathematical inputs without a declared market, state or price
+ // basis keep their percentage approximation (including sub-tick stress).
+ // If dated, use the same board rate and never rely on a later unlock.
+ if(day>0&&(dated||now.high===now.low)){
+  const ratio=now.open/prev.close-1,limit=dated?historicalLimitPct({...stock,market},now.date,now)/100:limitPct({...stock,...state});
+  if(!limit)return {blocked:true,reason:'历史涨跌停制度未知'};
+  if(side==='buy'&&ratio>=limit-.002)return {blocked:true,reason:dated?'开盘近涨停无法保证买入':'一字涨停无法保证买入'};
+  if(side==='sell'&&ratio<=-limit+.002)return {blocked:true,reason:dated?'开盘近跌停无法保证卖出':'一字跌停无法保证卖出'};
  }
  return {blocked:false,boundary:null};
 }

@@ -1,0 +1,23 @@
+{
+  "audits": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch36-20261214/audit.json",
+      "sha256": "fa498ea9285589582e9ce2c1eaf3c4d466ccfb28b2d75f4f75c35ba2db525cd5"
+    }
+  ],
+  "path": "V6_BO/src/core/evolution-research-statistics.js",
+  "current": {
+    "bytes": 121913,
+    "sha256": "2caff60192bbb6821c986323ab2c89e80dbde3c0585184fd4ce11fcae5be2387"
+  },
+  "archive": "V6_BO/docs/validation/digital-twin-20261211/evolution-research-statistics-source-history-20261215/evolution-research-statistics.original.js",
+  "archiveEncoding": "identity",
+  "original": {
+    "bytes": 121573,
+    "sha256": "620df9d5145e9136c844e87490a24ccef976f34ee542e5f752891da337c2db21"
+  },
+  "compressed": {
+    "bytes": 121573,
+    "sha256": "620df9d5145e9136c844e87490a24ccef976f34ee542e5f752891da337c2db21"
+  }
+}

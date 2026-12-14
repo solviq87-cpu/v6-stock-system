@@ -76,6 +76,7 @@ function replayPaperAccount(history,settings={}){
   const provenance={kind:"offline-replay-decision",signalId:activeSignal.signalId,signalDate:activeSignal.signalDate,executionDate:dates[day],datasetFingerprint:fingerprint,source:history.source,canTrade:false};
   // Selection membership gates entries only; it is not a ban on lawful exits.
   if(side==='buy'&&!universeObservation(history.universeHistory,symbol,b.date,{at:'open'}).eligible){orders.push({day:dates[day],symbol,side,status:'blocked',reason:'NO_POINT_IN_TIME_MEMBERSHIP',provenance});return false;}
+  if(side==='buy'&&(b.isST??s.isST)===true){orders.push({day:dates[day],symbol,side,status:'blocked',reason:'开盘为 ST，禁止新增研究仓位',provenance});return false;}
   if((b.suspended??s.suspended)||(b.tradable??s.tradable)===false||b.volume===0){orders.push({day:dates[day],symbol,side,status:'blocked',reason:'停牌或无成交量',provenance});return false;}
   // An opening fill cannot use the later high/low to infer that the limit unlocked.
   const lock=atLockedLimit(b,prev,s,side);

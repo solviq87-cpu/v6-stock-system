@@ -1,8 +1,8 @@
 'use strict';
 
-// Keep the original caller's limit percentage; only reuse exact tick arithmetic
-// and the separately bounded minimum-displacement rule, never the rate table.
-const {roundToTickCents,minimumChangeApplies}=require('../core/a-share-price-limit');
+// Dated A-share replay uses the existing B02 baseline. It remains pending
+// regulatory audit and supplies no proof of an actual fill.
+const {roundToTickCents,minimumChangeApplies,rateBpFor,rateBpForBoard,boardOf}=require('../core/a-share-price-limit');
 const {assertUnadjustedExecutionPriceBasis}=require('../core/historical-execution-price-basis');
 const HISTORICAL_STATUS_POLICY='explicit-daily-unknown-rejected-legacy-omission-unverified-v1';
 const legacyLimitStatus='legacy-undeclared-approximation';
@@ -14,12 +14,41 @@ function historicalLimitEvidence(value){
 const centAligned=value=>Number.isFinite(value)&&Number.isSafeInteger(Math.round(value*100))&&
   Math.abs(value*100-Math.round(value*100))<=1e-6;
 
+// Only the original code-only portfolio and chart readers may infer a
+// board. Other consumers still require their own board or explicit limits.
+function researchMarket(stock) {
+  if (stock.market!==undefined) return stock.market;
+  const code=stock.code===undefined?stock.symbol:stock.code;
+  const board=typeof code==='string'?boardOf(code):null;
+  return board?.endsWith('-main')?'main':board;
+}
 const boardLimits = {main:10, chinext:20, star:20, bse:30};
-function limitPct(stock) {
-  if (stock.noPriceLimit === true || stock.ipoNoLimit === true) return null;
+const validDay=date=>typeof date==='string' && validInstant(date+'T09:30:00+08:00');
+function sameInstrument(stock,quote) {
+  const code=stock?.code===undefined?stock?.symbol:stock.code;
+  return [stock?.code,stock?.symbol,quote?.code,quote?.symbol]
+    .every(id=>id===undefined || (typeof id==='string' && id===code));
+}
+function limitPct(stock, asOf, bar={}) {
+  if ([stock.noPriceLimit,stock.ipoNoLimit,stock.noLimit].some(x=>x!==undefined && x!==false)) return null;
+  if ([stock.securityType,bar.securityType].some(x=>x!==undefined && x!=='A-share')) return null;
+  if (asOf!==undefined && (!validDay(asOf) || !sameInstrument(stock,bar))) return null;
   if (stock.limitPct !== undefined) return Number.isFinite(stock.limitPct) && stock.limitPct > 0 && stock.limitPct <= 100 ? stock.limitPct : null;
-  if (stock.isST) return 5;
-  return Object.hasOwn(boardLimits, stock.market) ? boardLimits[stock.market] : null;
+  // The unversioned API and fully undated legacy mathematics retain their
+  // original percentages. An explicitly unknown date never enters this path.
+  if (asOf===undefined) {
+    if (stock.isST) return 5;
+    return Object.hasOwn(boardLimits, stock.market) ? boardLimits[stock.market] : null;
+  }
+  const code=stock.code===undefined?stock.symbol:stock.code;
+  if (stock.market===undefined || (stock.isST!==undefined && typeof stock.isST!=='boolean')) return null;
+  const rate=code===undefined
+    ? rateBpForBoard({board:stock.market,st:stock.isST,asOf})
+    : rateBpFor({code,st:stock.isST,asOf});
+  if (rate.status!=='ok' || (rate.board==='star' && asOf<'2019-07-22')) return null;
+  const market=rate.board.endsWith('-main')?'main':rate.board;
+  if ([stock.market,stock.board,bar.market,bar.board].some(x=>x!==undefined && x!==market && x!==rate.board)) return null;
+  return rate.rateBp/100;
 }
 
 // Preserve supplied daily state, including an explicit unknown limit.
@@ -29,7 +58,9 @@ function historicalSecurityState(stock, bar = {}) {
     tradable:bar.tradable === undefined ? stock?.tradable : bar.tradable,
     limitPct:bar.limitPct === undefined ? stock?.limitPct : bar.limitPct,
     noPriceLimit:bar.noPriceLimit === undefined ? stock?.noPriceLimit : bar.noPriceLimit,
-    ipoNoLimit:bar.ipoNoLimit === undefined ? stock?.ipoNoLimit : bar.ipoNoLimit};
+    ipoNoLimit:bar.ipoNoLimit === undefined ? stock?.ipoNoLimit : bar.ipoNoLimit,
+    ...(bar.noLimit!==undefined||stock?.noLimit!==undefined
+      ?{noLimit:bar.noLimit===undefined?stock?.noLimit:bar.noLimit}:{})};
 }
 
 // Missing legacy declarations remain unverified; an explicit unknown is never permissive.
@@ -37,11 +68,22 @@ function invalidHistoricalStatus(state) {
   return ['isST','suspended','tradable'].some(key=>state?.[key]!==undefined&&typeof state[key]!=='boolean');
 }
 
+// A missing legacy receipt grants no verification. An explicit receipt must
+// be available at the opening, including when a stock default is inherited.
+function knownByOpen(value,open) {
+  if (value===undefined) return true;
+  const at=validInstant(value)?Date.parse(value):value;
+  return Number.isSafeInteger(at) && at>0 && at<=open;
+}
+
 // A later intraday unlock is unavailable to a simulated opening order.
 function atLockedLimit(bar, prior, stock, side, dataset) {
   if (!['buy','sell'].includes(side)) return {blocked:true, reason:'委托方向无效'};
   if (!(Number.isFinite(bar?.open) && bar.open > 0)) return {blocked:true, reason:'开盘价无效'};
-  if (invalidHistoricalStatus(historicalSecurityState(stock,bar))) return {blocked:true, reason:'历史交易状态明确未知或无效，拒绝成交'};
+  const state=historicalSecurityState(stock,bar);
+  if (invalidHistoricalStatus(state)) return {blocked:true, reason:'历史交易状态明确未知或无效，拒绝成交'};
+  if ([stock?.securityType,bar.securityType].some(x=>x!==undefined && x!=='A-share'))
+    return {blocked:true,reason:'该证券类型不适用当前 A 股涨跌停制度'};
   let declared=false;
   try{
     for(const record of [dataset,stock,prior,bar]){
@@ -54,12 +96,38 @@ function atLockedLimit(bar, prior, stock, side, dataset) {
   }catch(error){return {blocked:true,reason:error.message};}
   if(declared&&!centAligned(bar.open))return {blocked:true,reason:'未复权开盘价无法按整数分核验'};
   let legacyApproximation=!declared&&!centAligned(bar.open);
-  const daily = {...stock, ...historicalSecurityState(stock,bar)};
-  if (daily.noPriceLimit === true || daily.ipoNoLimit === true)
+  const daily = {...stock, ...state};
+  if ([daily.noPriceLimit,daily.ipoNoLimit,daily.noLimit].some(v=>v!==undefined && typeof v!=='boolean'))
+    return {blocked:true, reason:'历史涨跌停制度明确未知或无效，拒绝成交'};
+  if (daily.noPriceLimit === true || daily.ipoNoLimit === true || daily.noLimit===true)
     return {blocked:true, reason:'该交易日无涨跌幅限制，当前限价撮合模型不适用'};
   let boundary = side === 'buy' ? bar.upperLimit : bar.lowerLimit;
+  const dated=bar.date!==undefined || prior?.date!==undefined;
+  if (dated) {
+    if (!validDay(bar.date) || (prior?.date!==undefined && (!validDay(prior.date) || prior.date>=bar.date)))
+      return {blocked:true,reason:'历史交易日期未知或无效，无法核定涨跌停制度'};
+    if (!sameInstrument(stock,bar)) return {blocked:true,reason:'开盘报价证券身份不一致'};
+    const open=Date.parse(bar.date+'T09:30:00+08:00');
+    // A daily override supersedes only that field. The full current OHLC
+    // may naturally arrive after the open, unlike an opening declaration.
+    const inherited=key=>bar[key]===undefined && stock?.[key]!==undefined;
+    if (!knownByOpen(bar.statusKnownAt,open) ||
+        (['isST','suspended','tradable'].some(inherited) && !knownByOpen(stock.statusKnownAt,open)))
+      return {blocked:true,reason:'MISSING_OR_BLOCKED_OPEN_STATUS'};
+    if (!knownByOpen(bar.limitKnownAt,open) || !knownByOpen(bar.corporateActionKnownAt,open) ||
+        ((['noPriceLimit','ipoNoLimit','noLimit'].some(inherited) || (boundary===undefined && inherited('limitPct'))) &&
+          !knownByOpen(stock.limitKnownAt,open)))
+      return {blocked:true,reason:'历史限价或公司行为证据在开盘时不可知'};
+    // Supplied exchange boundaries and ex-rights reference prices do not
+    // consume yesterday's close. Otherwise bind the reference to this stock.
+    if (boundary===undefined && bar.corporateAction?.referenceClose==null) {
+      if (!sameInstrument(stock,prior)) return {blocked:true,reason:'前收盘价证券身份不一致'};
+      if (!knownByOpen(prior?.knownAt,open))
+        return {blocked:true,reason:'前收盘价在开盘时不可知'};
+    }
+  }
   if (boundary === undefined) {
-    const limit = limitPct(daily);
+    const limit = limitPct(daily,bar.date,bar);
     const reference=bar.corporateAction?.referenceClose??prior?.close;
     if (!limit || !Number.isFinite(reference) || reference <= 0) return {blocked:true, reason:'缺少涨跌停制度或前收盘价'};
     const rawCents=reference*100,cents=Math.round(rawCents),rawBp=limit*100,rateBp=Math.round(rawBp);
@@ -73,8 +141,9 @@ function atLockedLimit(bar, prior, stock, side, dataset) {
       const pct=side==='buy'?limit:-limit;
       boundary=Math.round(reference*(100+pct)+1e-9)/100;legacyApproximation=true;
     }else{
-      const minimumChange=['main','chinext','star'].includes(daily.market) && minimumChangeApplies({
-        code:daily.code===undefined?daily.symbol:daily.code,asOf:bar.date});
+      const code=daily.code===undefined?daily.symbol:daily.code;
+      const minimumChange=typeof code==='string' && ['main','sh-main','sz-main','chinext','star'].includes(daily.market) &&
+        minimumChangeApplies({code,asOf:bar.date});
       boundary=roundToTickCents(cents,rateBp,side==='buy'?'up':'down',{minimumChange})/100;
     }
   }
@@ -141,4 +210,4 @@ function assertAligned(stocks, stop, tradingDates) {
     }
   }
 }
-module.exports = {HISTORICAL_STATUS_POLICY,invalidHistoricalStatus,historicalSecurityState,limitPct, atLockedLimit, historicalStock, assertAligned, visibleCloseFactors,historicalLimitEvidence};
+module.exports = {HISTORICAL_STATUS_POLICY,invalidHistoricalStatus,historicalSecurityState,researchMarket,limitPct, atLockedLimit, historicalStock, assertAligned, visibleCloseFactors,historicalLimitEvidence};

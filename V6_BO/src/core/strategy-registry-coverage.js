@@ -328,7 +328,7 @@ const PLACEHOLDER = /^(unknown|pending|tbd|todo|none|null|n\/?a|placeholder|miss
 const validDay = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) &&
   Number.isFinite(Date.parse(x + 'T00:00:00Z')) &&
   new Date(Date.parse(x + 'T00:00:00Z')).toISOString().slice(0, 10) === x;
-function buildEnvironmentMatrix({ environments, cells, leaves } = {}) {
+function buildEnvironmentMatrix({ environments, cells, leaves, historyAsOf } = {}) {
   const base = { status: 'unknown', method: 'strategy-environment-matrix-v1',
     registryScope: 'source-enumerable-native-only', completeness: 'pending-owner-ruling', canTrade: false };
   const leafList = Array.isArray(leaves) ? leaves : declaredLeaves();
@@ -340,14 +340,24 @@ function buildEnvironmentMatrix({ environments, cells, leaves } = {}) {
     return { ...base, reason: 'invalid-matrix-scope', rows: [], rankingGate: {} };
   const byKey = new Map(leafList.map(l => [l.declaredKey, l]));
   if (byKey.size !== leafList.length) return { ...base, reason: 'duplicate-declared-leaf', rows: [], rankingGate: {} };
-  const cellMap = new Map(), rejected = [];
+  // Reject the entire duplicate identity, including an invalid or missing
+  // second observation. Input order must never choose a winning row.
+  const cellMap = new Map(), rejected = [], counts = new Map();
+  const keyOf = (leaf, env) => JSON.stringify([leaf, env]);
+  for (const c of cells) {
+    const key = keyOf(c?.declaredKey, c?.environment);
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
   for (const c of cells) {
     const leaf = c && byKey.get(c.declaredKey), reasons = [];
     if (!leaf) reasons.push('undeclared-leaf');
     if (!c || !environments.includes(c.environment)) reasons.push('undeclared-environment');
     if (!c || !['observed', 'unknown', 'unsupported'].includes(c.status)) reasons.push('invalid-cell-status');
-    if (c && cellMap.has(c.declaredKey + '|' + c.environment)) reasons.push('duplicate-cell');
+    if (c && counts.get(keyOf(c.declaredKey, c.environment)) > 1) reasons.push('duplicate-cell');
     if (c?.status === 'observed') {
+      if (historyAsOf !== undefined && (!validDay(historyAsOf) || !validDay(c.windowStart) ||
+          !validDay(c.windowEnd) || c.windowStart > c.windowEnd || c.windowEnd > historyAsOf))
+        reasons.push('observed-window-not-bound-to-history-asof');
       if (leaf && !OBSERVABLE.includes(leaf.supportStatus)) reasons.push('not-wired-leaf-cannot-be-observed');
       if (!Number.isSafeInteger(c.sampleCount) || c.sampleCount <= 0) reasons.push('observed-requires-positive-sample');
       for (const f of ['windowStart', 'windowEnd', 'benchmarkId', 'executionBasis', 'dataFingerprint'])
@@ -363,12 +373,12 @@ function buildEnvironmentMatrix({ environments, cells, leaves } = {}) {
         reasons.push('metric-nonfinite');
     }
     if (reasons.length) { rejected.push({ declaredKey: c?.declaredKey ?? null, environment: c?.environment ?? null, reasons }); continue; }
-    cellMap.set(c.declaredKey + '|' + c.environment, c);
+    cellMap.set(keyOf(c.declaredKey, c.environment), c);
   }
   const rows = leafList.map(leaf => ({
     declaredKey: leaf.declaredKey, classification: leaf.classification || null, supportStatus: leaf.supportStatus || null,
     cells: Object.fromEntries(environments.map(env => {
-      const c = cellMap.get(leaf.declaredKey + '|' + env);
+      const c = cellMap.get(keyOf(leaf.declaredKey, env));
       if (!c) return [env, { status: OBSERVABLE.includes(leaf.supportStatus) ? 'unknown-not-supplied' : 'unsupported-not-wired', sampleCount: null, metric: null }];
       return [env, { status: c.status, sampleCount: c.status === 'observed' ? c.sampleCount : null,
         metric: c.status === 'observed' ? (c.metric ?? null) : null,
@@ -376,11 +386,15 @@ function buildEnvironmentMatrix({ environments, cells, leaves } = {}) {
         executionBasis: c.executionBasis || null, dataFingerprint: c.dataFingerprint || null }];
     })),
   }));
-  const rankingGate = {};
+  const rankingGate = Object.create(null);
   for (const env of environments) {
     const observed = rows.filter(r => r.cells[env].status === 'observed');
     const groups = new Map();
-    for (const r of observed) { const k = fairKey(r.cells[env]); groups.set(k, [...(groups.get(k) || []), r.declaredKey]); }
+    for (const r of observed) {
+      if (!Number.isFinite(r.cells[env].metric)) continue;
+      const k = fairKey(r.cells[env]);
+      groups.set(k, [...(groups.get(k) || []), r.declaredKey]);
+    }
     const comparable = [...groups.values()].filter(g => g.length >= 2).sort((a, b) => b.length - a.length);
     rankingGate[env] = {
       observedLeaves: observed.map(r => r.declaredKey),
@@ -388,6 +402,13 @@ function buildEnvironmentMatrix({ environments, cells, leaves } = {}) {
       unsupportedLeaves: rows.filter(r => r.cells[env].status.startsWith('unsupported')).map(r => r.declaredKey),
       rankingAllowed: comparable.length > 0,
       comparableGroups: comparable,
+      missingMetricLeaves: observed.filter(r => !Number.isFinite(r.cells[env].metric)).map(r => r.declaredKey),
+      basisGroups: [...groups].map(([key, leaves]) => {
+        const [windowStart, windowEnd, benchmarkId, executionBasis, dataFingerprint] = JSON.parse(key);
+        return {windowStart, windowEnd, benchmarkId, executionBasis, dataFingerprint, leaves};
+      }),
+      allDeclaredLeavesComparable: comparable.some(group => group.length === leafList.length),
+      allStrategiesCertified: false,
       reason: comparable.length ? null : 'fewer-than-two-observed-leaves-share-identical-window-benchmark-execution-data',
       scopeNote: 'ranking covers source-enumerable leaves only; not all formal/research strategies until C/QS ruling',
     };

@@ -2,13 +2,17 @@
 
 本文件与 [acceptance-80.json](acceptance-80.json) 是原完整任务书的可恢复验收投影，唯一认领、最新状态与合并协调仍在 [共享总表 #168](https://github.com/solviq87-cpu/v6-stock-system/issues/168)。不新增专项，不增减80项，不改原182/Radar分母。
 
-当前快照：2026-12-13；初始工程基线 `dev/d1da36e48016b074edcbaaef7200c6ce104169e4（#1010准确合并；各实验仍沿独立原版本/时点，不换身份）`，各实验准确源码身份以其独立回执为准。后续分支/PR可能继续推进，本文不是实时GitHub状态。
+本次投影截至 2026-12-15。初始工程基线为 `dev/d1da36e48016b074edcbaaef7200c6ce104169e4（#1010准确合并；各实验仍沿独立原版本/时点，不换身份）`，各实验准确源码身份以其独立回执为准。后续分支/PR可能继续推进，本文不是实时GitHub状态。
 
 ## 本次按原条件验收的能力
 
-原80项、452条件文字保持。当前已验收369个子条件；整项按全部原条件齐备才签：01、02、03、05、06、07、08、24、29、33、34、35、37、38、39、43、46、52、55、56、57、58、59、60、61、62、63、64、65、66、67、68、69、70、71、72、73、74、75、76、77、78、79。后续累计增加334个能力/边界子条件，依据已有实际入口、日志、归档和独立复核，不等待所有市场样本成熟；不把保存/复现能力当成收益、策略有效或生产认证。
+整项结案 **43/80**，未结 **37** 项。逐条件已验收 **371/452**，未验 **81** 条。两种统计单位分别保留。
 
-各批证据：[1批](capability-acceptance-20261212/README.md)；[2批](capability-acceptance-followup-20261212/README.md)；[3批](capability-acceptance-recovery-20261212/README.md)；[4批](capability-acceptance-failure-20261212/README.md)；[5批](capability-acceptance-numbered-batch1-20261212/README.md)；[6批](capability-acceptance-numbered-batch2-20261212/README.md)；[7批](capability-acceptance-numbered-batch3-20261212/README.md)；[8批](capability-acceptance-numbered-batch4-20261212/README.md)；[9批](capability-acceptance-numbered-batch5-20261212/README.md)；[10批](capability-acceptance-numbered-batch6-20261212/README.md)；[11批](capability-acceptance-numbered-batch7-20261212/README.md)；[12批](capability-acceptance-numbered-batch8-20261212/README.md)；[13批](capability-acceptance-numbered-batch9-20261212/README.md)；[14批](capability-acceptance-numbered-batch10-20261212/README.md)；[15批](capability-acceptance-numbered-batch11-20261212/README.md)；[16批](capability-acceptance-numbered-batch12-20261212/README.md)；[17批](capability-acceptance-numbered-batch13-20261212/README.md)；[18批](capability-acceptance-numbered-batch14-20261212/README.md)；[19批](capability-acceptance-numbered-batch15-20261212/README.md)；[20批](capability-acceptance-numbered-batch16-20261212/README.md)；[21批](capability-acceptance-numbered-batch17-20261212/README.md)；[22批](capability-acceptance-numbered-batch18-20261212/README.md)；[23批](capability-acceptance-numbered-batch19-20261212/README.md)；[24批](capability-acceptance-numbered-batch20-20261212/README.md)；[25批](capability-acceptance-numbered-batch21-20261212/README.md)；[26批](capability-acceptance-numbered-batch22-20261212/README.md)；[27批](capability-acceptance-numbered-batch23-20261212/README.md)；[28批](capability-acceptance-numbered-batch24-20261212/README.md)；[29批](capability-acceptance-numbered-batch25-20261212/README.md)；[30批](capability-acceptance-numbered-batch26-20261212/README.md)；[31批](capability-acceptance-numbered-batch27-20261213/README.md)；[32批](capability-acceptance-numbered-batch28-20261213/README.md)；[33批](capability-acceptance-numbered-batch29-20261213/README.md)；[34批](capability-acceptance-numbered-batch30-20261213/README.md)；[35批](capability-acceptance-numbered-batch31-20261213/README.md)；[36批](capability-acceptance-numbered-batch32-20261213/README.md)；[37批](capability-acceptance-numbered-batch33-20261213/README.md)；[38批](capability-acceptance-numbered-batch34-20261214/README.md)；[39批](capability-acceptance-numbered-batch35-20261214/README.md)；[40批](capability-acceptance-numbered-batch36-20261214/README.md)；[41批](capability-acceptance-numbered-batch37-20261214/README.md)；[42批](capability-acceptance-numbered-batch38-20261214/README.md)。历史35条与仅01整项的快照完整保留，以下旧阶段数字只对应当时。
+已签整项为 01、02、03、05、06、07、08、24、29、33、34、35、37、38、39、43、46、52、55、56、57、58、59、60、61、62、63、64、65、66、67、68、69、70、71、72、73、74、75、76、77、78、79。整项另核原证明范围，子条件全部已签也不自动结案。
+
+各批累计增加 336 个子条件。原 452 条文字保持，保存与复现能力不证明收益、策略有效或生产应用。
+
+各批证据见 [前期记录1](capability-acceptance-20261212/README.md)、[前期记录2](capability-acceptance-followup-20261212/README.md)、[前期记录3](capability-acceptance-recovery-20261212/README.md)、[前期记录4](capability-acceptance-failure-20261212/README.md)、[第1批](capability-acceptance-numbered-batch1-20261212/README.md)、[第2批](capability-acceptance-numbered-batch2-20261212/README.md)、[第3批](capability-acceptance-numbered-batch3-20261212/README.md)、[第4批](capability-acceptance-numbered-batch4-20261212/README.md)、[第5批](capability-acceptance-numbered-batch5-20261212/README.md)、[第6批](capability-acceptance-numbered-batch6-20261212/README.md)、[第7批](capability-acceptance-numbered-batch7-20261212/README.md)、[第8批](capability-acceptance-numbered-batch8-20261212/README.md)、[第9批](capability-acceptance-numbered-batch9-20261212/README.md)、[第10批](capability-acceptance-numbered-batch10-20261212/README.md)、[第11批](capability-acceptance-numbered-batch11-20261212/README.md)、[第12批](capability-acceptance-numbered-batch12-20261212/README.md)、[第13批](capability-acceptance-numbered-batch13-20261212/README.md)、[第14批](capability-acceptance-numbered-batch14-20261212/README.md)、[第15批](capability-acceptance-numbered-batch15-20261212/README.md)、[第16批](capability-acceptance-numbered-batch16-20261212/README.md)、[第17批](capability-acceptance-numbered-batch17-20261212/README.md)、[第18批](capability-acceptance-numbered-batch18-20261212/README.md)、[第19批](capability-acceptance-numbered-batch19-20261212/README.md)、[第20批](capability-acceptance-numbered-batch20-20261212/README.md)、[第21批](capability-acceptance-numbered-batch21-20261212/README.md)、[第22批](capability-acceptance-numbered-batch22-20261212/README.md)、[第23批](capability-acceptance-numbered-batch23-20261212/README.md)、[第24批](capability-acceptance-numbered-batch24-20261212/README.md)、[第25批](capability-acceptance-numbered-batch25-20261212/README.md)、[第26批](capability-acceptance-numbered-batch26-20261212/README.md)、[第27批](capability-acceptance-numbered-batch27-20261213/README.md)、[第28批](capability-acceptance-numbered-batch28-20261213/README.md)、[第29批](capability-acceptance-numbered-batch29-20261213/README.md)、[第30批](capability-acceptance-numbered-batch30-20261213/README.md)、[第31批](capability-acceptance-numbered-batch31-20261213/README.md)、[第32批](capability-acceptance-numbered-batch32-20261213/README.md)、[第33批](capability-acceptance-numbered-batch33-20261213/README.md)、[第34批](capability-acceptance-numbered-batch34-20261214/README.md)、[第35批](capability-acceptance-numbered-batch35-20261214/README.md)、[第36批](capability-acceptance-numbered-batch36-20261214/README.md)、[第37批](capability-acceptance-numbered-batch37-20261214/README.md)、[第38批](capability-acceptance-numbered-batch38-20261214/README.md)、[第39批](capability-acceptance-numbered-batch39-20261215/README.md)。历史 35 条与仅 01 整项的快照完整保留，以下旧阶段数字只对应当时。
 
 ## 如何读状态
 
@@ -25,7 +29,7 @@
 
 **历史6e固定投影：当时原80项、452条件原文、35已签条件与仅01整项保持；该批新增签认0。** 当时候选 `6e132233cdb176fc5436a4a0ab0f090166fad030`，不冒当前合并或生产状态。
 
-证据引用从117增至209，定位文件从335增至1196；原335是旧快照，新增路径含既有结果、原日志/回执与说明，不是新增实验或样本数。本投影新市场/策略/压力计算0。
+证据引用从117增至211，定位文件从335增至1198；原335是旧快照，新增路径含既有结果、原日志/回执与说明，不是新增实验或样本数。本投影新市场/策略/压力计算0。
 
 - **真实数据**：Tencent单股600000一次500根（2024-11-21—2026-12-11），12月9根6涨2跌1平；相对12月前最后已提供收盘变化+1.466276%。实际首次可知1797048553144，observed-unverified、供应商定稿未认证。全500根最大收盘路径回撤41.027397%只描述该股价格，不是账户回撤或全市分类。
 - **有限日线研究**：原五定义满足0/20/0/123/2；2461个后续已提供日线价格标签、39超窗、75组。Decimal独验3090次差异0，但未独立重写形态谓词；H是已提供根偏移，不冒正式T+H成熟。旧120/600不改，与新窗口重叠不能相加当独立样本；没有统计优势/OOS/因果验证。
@@ -48,7 +52,7 @@
 
 用户明确解除DTL暂停，仅继续原80/452；不自动重启QS全部研究，不新建任务/前端/工作台。已接受dev：`fb8fd3793fcb0890c6c719c7cb3c9a794d626c6d`；原#1029库存消费者与#1031通知安全正常继承，合并不代表生产部署或80全部验收。
 
-**历史恢复快照：原80项、452条件原文保持；当时已签35条件、仅原01整项，该批新增签认0。** 证据目录由111增至209个引用（新增98个，含后续已存原件/引用）；定位文件路径331至1196，不是新增研究数量。该投影没有新增取数/市场计算/工作台。
+**历史恢复快照：原80项、452条件原文保持；当时已签35条件、仅原01整项，该批新增签认0。** 证据目录由111增至211个引用（新增100个，含后续已存原件/引用）；定位文件路径331至1198，不是新增研究数量。该投影没有新增取数/市场计算/工作台。
 
 - 原C#1028/`11d1108ae6ef801526eb3ab40775141e14804fe8`已修native bar显式质量/未收到修订准入并进入dev；原43/43与末2/2是分开的既有回执，不相加冒新实验，不重跑DTL旧9组。原05/31/60相应具体工程阻塞已解除，原反例原字节保留；其余快照、全策略与全系统时点不签。
 - 原fb8曾漏analysis.js；该历史反例保留。本轮组合候选已补analysis和两公开JSON，具体局部通过与待准确组合门禁分开，见上；不冒已接受dev全版本闭包认证。
@@ -283,6 +287,8 @@
 - [E-NUMBERED36-54A-80I](capability-acceptance-numbered-batch36-20261214/README.md)（原54.a四类形成假设草案有限登记（80.i深度整改撤下不登记））：dev 145e1ff9：classifyReviewCases四类各1（合成fixture）→buildHypothesisDrafts四类各成1草案pending-owner-ruling不晋级，负例2拒，review-case-contract测试18/18；projectCaseFeatureEvidence汇编四类研究投影（供入6/已核5/未核排除1/reconciled，空输入unknown），nextbatch3消费者测试5/5。真实四类分母unknown明列，不签真实样本成立/采纳/统计优势；09.f单日partial派生回执原包未定位、许可未认证，降级不签。
 - [E-NUMBERED37-SPRINT369](capability-acceptance-numbered-batch37-20261214/README.md)（原09.b/32.h/47.b/80.d/80.e/80.j有限登记证据（362→368，其余84客观阻塞））：09.b指数-单股120日独立复算；32.h预声明环境五形态525格独立复算0 mismatch经workbench消费；47.b市场相似准入接原入口；80.d/e/j形成物经runCompleteWorkbench finalEvaluation80消费、80.j artifact哈希重算伪造拒绝。均有限proofLimit，不签上游成熟/独立贡献/统计优势。
 - [E-NUMBERED38-14A](capability-acceptance-numbered-batch38-20261214/README.md)（原14.a有限登记证据（368→369，其余83客观阻塞））：四股500根未复权日线慢性水下37,296项独验0差异+池化复算：长期缓跌/弱反弹832行/成交萎缩H5 n=443/赚钱效应池化43.6%~47.4%描述。有限proofLimit，不证全市场持续下降，不连带14.b。
+- [E-NUMBERED39-27B](capability-acceptance-numbered-batch39-20261215/README.md)（原27.b有限登记及独立复核）：仅签原研究工作区四个原生体系在同来源、版本、成本、候选范围及期限内，按同日上证涨跌方向展示适用和未覆盖范围、证据失效条件、纸面通过比例与回撤及尾部、共同样本及信号日和非重叠区间的不确定性。撤回、身份冲突和口径变动须失效或重评。未确认策略实际失效阈值、样本独立性与实盘风险，不连带27.a、全市场、排名或收益。
+- [E-NUMBERED39-36H](dated-execution-20261215/README.md)（原36.h有限登记及独立复核）：仅签原B02支持范围内，实际研究回放按证券板型、历史交易日及当日ST状态选择适用限制。保留显式边界和例外，错股、错板、时点不可靠或不支持的制度拒绝或未知。经两套账本、纸面回放、独立归因、组合、连板研究和Web镜像核实。不签全部制度、真实历史状态来源、排队、实际成交、收益或整项36。
 
 ## 原80项当前进度
 
@@ -314,7 +320,7 @@
 |24|极端行情复合故障|实际验收通过|12/12|原24全部自身条件已有准确有限组件/组合实证；各原组身份分别保存，不混为同次正式全系统|旧CPU+HTTP、慢盘+timer、queue洪峰各自实测；未同轮全复合；后批原真实CPU/限定磁盘EIO/风险HTTP一次同场6.981秒，9控制/7时间关系复核一致，旧缓存保原、saved0/skipped1、风险200且不可交易/账户写入；仅本组合。；新唯一合成五故障同场组实际完成，24.b/g/i/k/l逐条已核；资金缺失、缓存过期、后台崩溃、主动报警及正式策略/通知积压未以此冒签。；第23批只读复用原实际有限方法，详见独立条件proofLimit，新增业务0。；第25批继承唯一remaining24原组及独审，六条按自身原句闭合，整组仍partial/exit1，附加hold-before-exit false未抹去。|原条款自身有限合成故障研究方法齐备；不认证真实市场/供应商/生产数据|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |25|市场状态分类|执行中|1/2|第21批仅25.b结构化可解释依据按原实际消费者验收；25.a各真实状态研究仍未验收，不把其八类状态或27全策略矩阵叠到25.b。|继承固定e10 CI5257六输入/分类/覆盖/权重控制，及CI8993独立横截面广度和有日期评分；全部人工合同fixture，本批无新运行，不冒近期真实行情或八类完整中文解释。|25.b有限结构依据已实证；25.a真实分类资料仍不足|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |26|市场状态转换|执行中|1/2|原环境/时点接口可做因果前缀状态|真实状态转换历史未实跑|已有局部证据；完整目标缺少时间序列全市场同口径广度/独立状态标签/第一可知|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|27|全策略市场适配矩阵|未开始|0/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|27|全策略市场适配矩阵|执行中|1/2|原研究进化视图已接原四体系的适用范围、失效条件、风险暴露与统计不确定性。27.a仍需确认全部策略及同口径矩阵。|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |28|策略生存能力|执行中|1/2|已有可复用组件；本原条款工程覆盖待逐条件核实|本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。|部分已定位；本条目标范围未核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |29|合法零入选与观察机制|实际验收通过|2/2|原同publication扫描回执、错误/缺数消费与固定范围异常控制已有实际辨别方法|独立既有人工控制继承：有效零/不足/计算异常/扫描缩水分别可辨；无新市场计算或实际全市无机会结论|旧真实单档合法零仍未证成；独立合成控制的四类有限辨别方法已核，不混淆两层身份|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |30|市场风险恢复研究|执行中|0/8|市场/板块/资金/策略恢复入口已映射|没有多维同窗极端结束后修复序列|已有局部证据；完整目标缺少广度、资金、板块、量、核心股、策略信号同窗首次可知序列|未登记已证外阻；不得因尚未核实而虚构阻塞|
@@ -323,7 +329,7 @@
 |33|多策略共振实验|实际验收通过|4/4|第18批按自身原文字继承准确旧CI有限研究：33.a,33.b,33.c；范围与未保存输出边界见各proofLimit。|原e10 CI3061/3062原fusion/competition实际执行；共同40合成verdict/后效、8固定变体/6对及等权纸面路径。此前同600000共观察、四family unknown和旧失败原样保留；本批0新运行，完整returned JSON未存。|33.a–d自身研究/证据区分条件已齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |34|策略组合实验|实际验收通过|4/4|本批16按原文独立核证34.a,34.b,34.c,34.d；原已验收条件继承，不附加其他编号成熟前提。|仅继承准确e10原CI中的实际原consumer执行及封存字节；本批业务/实验/测试/checker全0，合成输入/时钟/纸面表现与真实市场/交易/通知严格区分。|本编号自身原条件证据已齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |35|虚拟投资组合|实际验收通过|7/7|35.d已有原冻结全集相对规模风格人工账户方法实证；与35.a/b/c/e/f/g各自旧已验条件组成原35自身结案，不要求全部风格或真实生产覆盖。|本批只继承固定e10原capture/规模分组/条件冲击动态控制及server-owned原接线；0新业务/实验/测试/checker。较小/较大两场景不可相加，actual/realizedLoss保null，旧四体系unknown/费用/可成交边界原样保留。|35.a–g自身方法研究条件已齐；真实市场风格资料仍缺|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|36|真实交易规则模拟|执行中|8/9|按各自原文字及已有实际证据核证；本批11独立验收条件36.d,36.g,36.i，不附加其他编号的独立前提。|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；非常规费用一次两原API：native11次拒绝透支并保持仓；ledger业务Error无最终状态，采集0不冒业务成功|本批容量输入可用；整条所需范围未齐或未逐项核实|原C执行规则/回放owner，A独立复核：36.h支持范围内日期/板型/ST的缺省规则归属尚未统一；是工程/原owner消费缺口，不是外部市场数据或要求全类型完美撮合。|
+|36|真实交易规则模拟|执行中|9/9|按各自原文字及已有实际证据核证；本批11独立验收条件36.d,36.g,36.i，不附加其他编号的独立前提。 第39批消除36.h缺省限幅归属的工程缺口，保留原失效记录与整项边界。|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；非常规费用一次两原API：native11次拒绝透支并保持仓；ledger业务Error无最终状态，采集0不冒业务成功|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |37|信号有效窗口|实际验收通过|6/6|本批16按原文独立核证37.a,37.b,37.c,37.d,37.e,37.f；原已验收条件继承，不附加其他编号成熟前提。|仅继承准确e10原CI中的实际原consumer执行及封存字节；本批业务/实验/测试/checker全0，合成输入/时钟/纸面表现与真实市场/交易/通知严格区分。|本编号自身原条件证据已齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |38|持续入选与重复推荐|实际验收通过|5/5|本批16按原文独立核证38.b,38.d,38.e；原已验收条件继承，不附加其他编号成熟前提。|仅继承准确e10原CI中的实际原consumer执行及封存字节；本批业务/实验/测试/checker全0，合成输入/时钟/纸面表现与真实市场/交易/通知严格区分。|本编号自身原条件证据已齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |39|风险退出实验|实际验收通过|6/6|39.a已以唯一冻结人工失效观察反事实组完成限定研究；39.b–f继承各自原有限证据，原39自身条件齐备，不将新单组冒全部39或生产退出能力。|原b2基线/7f522运行头的唯一组16控制达预期，0重试；源15静态文件与11已加载源的限定前后身份保持。仅私进程内派生版新增失效观察入口，正式C源码/策略/权限/门禁/账户0改；本批只登记，不重跑。|39.a–f自身限定研究条件已齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
@@ -1164,9 +1170,9 @@
 
 ### 27　全策略市场适配矩阵
 
-责任：DTL（隔离实验）。当前任务状态：未开始；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：已有可复用组件；本原条款工程覆盖待逐条件核实。
+工程：原研究进化视图已接原四体系的适用范围、失效条件、风险暴露与统计不确定性。27.a仍需确认全部策略及同口径矩阵。。
 
 实验：本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。。
 
@@ -1175,14 +1181,15 @@
 原定验收条件（每项状态是该条件完整验收，不是组件测试状态）：
 
 - `27.a` 全部现有策略按环境建立历史表现矩阵。**未逐条件验收**。
-- `27.b` 呈现适用范围、失效条件、风险暴露、统计不确定性。**未逐条件验收**。
+- `27.b` 呈现适用范围、失效条件、风险暴露、统计不确定性。**已验收**。证据：E-NUMBERED39-27B；边界：仅签原研究工作区四个原生体系在同来源、版本、成本、候选范围及期限内，按同日上证涨跌方向展示适用和未覆盖范围、证据失效条件、纸面通过比例与回撤及尾部、共同样本及信号日和非重叠区间的不确定性。撤回、身份冲突和口径变动须失效或重评。未确认策略实际失效阈值、样本独立性与实盘风险，不连带27.a、全市场、排名或收益。
 
 可复用资产：[native-strategy-daily-runner.js](../../../src/core/native-strategy-daily-runner.js)；[independent-strategy-attribution.js](../../../src/core/independent-strategy-attribution.js)；[strategy-evidence-replay.js](../../../src/core/strategy-evidence-replay.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[RESUMED_20261212.md](RESUMED_20261212.md)；[monitor-consumer.json](resume-20261212/monitor-consumer.json)；[LINKED_THREE_20261212.md](LINKED_THREE_20261212.md)；[linked-three-20261212.json](linked-three-20261212.json)；[linked-three-20261212-independent.json](linked-three-20261212-independent.json)；[linked-three-20261212-publication.json](linked-three-20261212-publication.json)。
 
-本项证据索引：E-RESUME-SUMMARY、E-RESUME-MONITOR。
+本项证据索引：E-RESUME-SUMMARY、E-RESUME-MONITOR、E-NUMBERED39-27B。
 
 - 边界：原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。
 - 边界：四体系unknown不等四体系策略失败/合法零入选或已验证零收益；缺原生独立证据/历史当时可知与成熟正式cohort，不能给适配/生存/排名。
+- 边界：第39批按本条件原文有限核验。仅签原研究工作区四个原生体系在同来源、版本、成本、候选范围及期限内，按同日上证涨跌方向展示适用和未覆盖范围、证据失效条件、纸面通过比例与回撤及尾部、共同样本及信号日和非重叠区间的不确定性。撤回、身份冲突和口径变动须失效或重评。未确认策略实际失效阈值、样本独立性与实盘风险，不连带27.a、全市场、排名或收益。
 
 下一可执行：从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。
 
@@ -1444,7 +1451,7 @@
 
 责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
 
-工程：按各自原文字及已有实际证据核证；本批11独立验收条件36.d,36.g,36.i，不附加其他编号的独立前提。。
+工程：按各自原文字及已有实际证据核证；本批11独立验收条件36.d,36.g,36.i，不附加其他编号的独立前提。 第39批消除36.h缺省限幅归属的工程缺口，保留原失效记录与整项边界。。
 
 实验：局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；非常规费用一次两原API：native11次拒绝透支并保持仓；ledger业务Error无最终状态，采集0不冒业务成功。
 
@@ -1461,12 +1468,12 @@
 - `36.e` 考虑交易费用。**已验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE、E-FEE-CASH-REPORT、E-FEE-CASH-RESULT、E-FEE-CASH-REVIEW、E-FEE-CASH-RUN；边界：原fees控制费用版本/生效时点/最低佣金/可买数量与累计费用。 本原条件为“考虑”对应规则，继承准确e10已执行证据，不附加千股盘口、全证券制度或实际券商校准条件。
 - `36.f` 考虑滑点。**已验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：原slippage控制预声明滑点参数及限价约束；属于模拟参数，不称实测滑点。 本原条件为“考虑”对应规则，继承准确e10已执行证据，不附加千股盘口、全证券制度或实际券商校准条件。
 - `36.g` 考虑流动性。**已验收**。证据：E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：原容量研究及CI14461–14471实际处理参与率、单位未知、小于一手、部分退出和容量受阻续持。签流动性约束，不认证真实盘口成交或无限容量。
-- `36.h` 按证券类型实际适用规则处理。**静态发现实际规则归属缺口；未验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE；边界：缺省限幅不按日期归属、ST fallback固定5%；已提供显式边界/limitPct的路径不受此静态结论泛化。未执行新反例，原C/A统一实际回放消费或不能核定时unknown。
+- `36.h` 按证券类型实际适用规则处理。**已验收**。证据：E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE、E-NUMBERED39-36H；边界：仅签原B02支持范围内，实际研究回放按证券板型、历史交易日及当日ST状态选择适用限制。保留显式边界和例外，错股、错板、时点不可靠或不支持的制度拒绝或未知。经两套账本、纸面回放、独立归因、组合、连板研究和Web镜像核实。不签全部制度、真实历史状态来源、排队、实际成交、收益或整项36。
 - `36.i` 不得假设所有信号按理想价成交。**已验收**。证据：E-DTL-52、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE、E-FEE-CASH-REPORT、E-FEE-CASH-RESULT、E-FEE-CASH-REVIEW、E-FEE-CASH-RUN；边界：原实跑存在限价拒绝、滑点边界、部分成交、费用不足拒绝及受阻保仓，不假设所有信号理想价成交。模型成交仍非真实成交；不签36.h尚有规则归属缺口。
 
 可复用资产：[historical-validation.js](../../../src/core/historical-validation.js)；[research-v2-position-ledger-backtest.js](../../../src/strategy/research-v2-position-ledger-backtest.js)；[execution-risk.js](../../../src/core/execution-risk.js)；[strategy-portfolio-lab.js](../../../src/core/strategy-portfolio-lab.js)；[historical-session.js](../../../src/strategy/historical-session.js)；[CAPACITY.md](CAPACITY.md)；[capacity-result.json](capacity-result.json)；[capacity-independent.json](capacity-independent.json)；[capacity-run-receipt.json](capacity-run-receipt.json)；[capacity-study.cjs](capacity-study.cjs)；[verify-capacity.py](verify-capacity.py)；[execution-rules-inherited.py](execution-rules-inherited.py)；[execution-rules-inherited.json](execution-rules-inherited.json)；[execution-rules-inherited.md](execution-rules-inherited.md)；[fee-cash-boundary.cjs](fee-cash-boundary.cjs)；[fee-cash-boundary.py](fee-cash-boundary.py)；[fee-cash-boundary-baseline-plan.json](fee-cash-boundary-baseline-plan.json)；[fee-cash-boundary-baseline-result.json](fee-cash-boundary-baseline-result.json)；[fee-cash-boundary-baseline-run-receipt.json](fee-cash-boundary-baseline-run-receipt.json)；[fee-cash-boundary-review.json](fee-cash-boundary-review.json)；[fee-cash-boundary-publication.json](fee-cash-boundary-publication.json)；[FEE_CASH_BOUNDARY.md](FEE_CASH_BOUNDARY.md)；[audit.json](capability-acceptance-numbered-batch11-20261212/audit.json)；[README.md](capability-acceptance-numbered-batch11-20261212/README.md)；[passed-lines.txt.gz](numbered-acceptance-e10-source-20261212/passed-lines.txt.gz)；[manifest.json](numbered-acceptance-e10-execution-source-20261212/manifest.json)；[strategy-portfolio-opening-limits.test.js.gz](numbered-acceptance-e10-window-source-20261212/strategy-portfolio-opening-limits.test.js.gz)；[strategy-portfolio-liquidity.test.js.gz](numbered-acceptance-e10-execution-source-20261212/strategy-portfolio-liquidity.test.js.gz)；[EXECUTION_RULE_OWNERSHIP_GAP_20261212.md](EXECUTION_RULE_OWNERSHIP_GAP_20261212.md)；[execution-rule-ownership-gap-20261212.json](execution-rule-ownership-gap-20261212.json)；[README.md](dated-execution-20261213/README.md)；[READOUT.md](dated-execution-20261213/READOUT.md)；[consumer.cjs](dated-execution-20261213/consumer.cjs)；[controls.test.cjs](dated-execution-20261213/controls.test.cjs)；[plan.json](dated-execution-20261213/plan.json)；[preparation-v2.json](dated-execution-20261213/preparation-v2.json)；[preparation.json](dated-execution-20261213/preparation.json)；[publication.json](dated-execution-20261213/publication.json)；[run-receipt-public.json](dated-execution-20261213/run-receipt-public.json)；[study.py](dated-execution-20261213/study.py)；[summary.json](dated-execution-20261213/summary.json)。
 
-本项证据索引：E-DTL-52、E-DTL-PR、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-DTL-INTEGRATION、E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE、E-FEE-CASH-REPORT、E-FEE-CASH-RESULT、E-FEE-CASH-REVIEW、E-FEE-CASH-RUN。
+本项证据索引：E-DTL-52、E-DTL-PR、E-CAPACITY-REPORT、E-CAPACITY-RESULT、E-CAPACITY-INDEPENDENT、E-CAPACITY-RUN、E-DTL-INTEGRATION、E-EXECUTION-RULES-REPORT、E-EXECUTION-RULES-EVIDENCE、E-FEE-CASH-REPORT、E-FEE-CASH-RESULT、E-FEE-CASH-REVIEW、E-FEE-CASH-RUN、E-NUMBERED39-36H。
 
 - 边界：现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。
 - 边界：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。
@@ -1474,7 +1481,7 @@
 - 边界：T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。
 - 边界：全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。
 - 边界：36.h静态发现：historical-session.limitPct固定boardLimits/ST5且未用dated rateBpFor，支持范围内历史日期/板型/ST fallback归属与本仓helper合同不一致；未运行新反例，交原C/A修复或未知拒绝。36其他已签独立边界不因此改写。
-- 外部条件：36.h支持范围内日期/板型/ST的缺省规则归属尚未统一；是工程/原owner消费缺口，不是外部市场数据或要求全类型完美撮合。；责任：原C执行规则/回放owner，A独立复核；解除：统一实际caller的日期/板型/ST归属或明确unknown拒绝，并提供真实consumer回执；不以helper单测替实际回放。；仅影响：仅36.h；不阻其他独立条件。
+- 边界：第39批按本条件原文有限核验。仅签原B02支持范围内，实际研究回放按证券板型、历史交易日及当日ST状态选择适用限制。保留显式边界和例外，错股、错板、时点不可靠或不支持的制度拒绝或未知。经两套账本、纸面回放、独立归因、组合、连板研究和Web镜像核实。不签全部制度、真实历史状态来源、排队、实际成交、收益或整项36。
 
 下一可执行：优先复用已保存规则/容量/费用证据；C原owner审查异常费参数语义，合法日历/历史证券状态/费用/盘口缺项分别补证，不重跑本批，不将局部控制签整项。
 
@@ -2921,7 +2928,7 @@
 
 guarded结果体指纹：`02cf5c3bb83cac37114ebff8bc0c82a00e8a772680d70fd79733c52889e829fa`；旧结果体指纹：`3cc12d56c79de25ded44c1bf2e6bffe475d7296d6311246b8d215ff15bf7a44d`。旧脚本压缩归档、旧结果/回执与新脚本修复说明均绑定hash；本检查只核对已保存证据，不重跑场景。
 
-当前已签认明确子条件共369个；具体条件、整项和精确边界见原80表。全部452条件保留。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。
+当前已签认明确子条件共371个；具体条件、整项和精确边界见原80表。全部452条件保留。正式策略集中触发、任务积压、旧快照过期和全系统回归场景覆盖仍需补证。
 
 ## 两指数与单股的限定日线描述
 

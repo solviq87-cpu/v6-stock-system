@@ -14,11 +14,12 @@ const day = i => new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10);
 const at = (i, clock = '16:30:00') => Date.parse(day(i) + 'T' + clock + '+08:00');
 
 function regimeEvidence(regime, tradeDate, changePct) {
+  const frozenAt = Date.parse(tradeDate + 'T16:30:00+08:00');
   const body = { schemaVersion: 1, status: regime === 'unknown' ? 'unknown' : 'observed-unverified', regime,
     basis: 'same-day-shanghai-index-change-direction', indexCode: '000001',
     shanghaiChangePct: regime === 'unknown' ? null : changePct,
     tradeDate, marketTradeDate: regime === 'unknown' ? null : tradeDate,
-    source: 'eastmoney', knownAt: at(0), frozenAt: at(0), bundleHash: 'a'.repeat(64),
+    source: 'eastmoney', knownAt: frozenAt, frozenAt, bundleHash: 'a'.repeat(64),
     observationHash: 'b'.repeat(64), reason: regime === 'unknown' ? 'same-day-shanghai-change-unavailable-or-date-conflict' : null,
     environmentCertified: false, longTermAdvantageClaim: false,
     meaning: '同日上证涨跌方向分组，不是市场环境认证、行情因果或生产市场择时' };
@@ -259,4 +260,68 @@ test('frozen evidence requires source/frozenAt and a non-future knownAt; frozen 
   const kept = S.strategyCompetition(frozenUnknown, { asOf: at(90) });
   assert.equal(kept.commonSamples, 40);
   assert.equal(kept.groups[0].status, 'unknown-environment');
+});
+
+test('a later review cannot backdate a resealed environment into the common candidate', () => {
+  const input = rows(1, 'index-up', 1.2, 1);
+  const { evidenceHash, ...body } = input[0].regimeEvidence;
+  const withClocks = patch => {
+    const changed = { ...body, ...patch };
+    return input.map(r => ({ ...r, regimeEvidence: { ...changed, evidenceHash: digest(changed) } }));
+  };
+  for (const patch of [
+    { knownAt: at(1) + 1, frozenAt: at(1) + 1 },
+    { frozenAt: at(1) + 1 },
+    { knownAt: at(3), frozenAt: at(3) },
+    { knownAt: at(0), frozenAt: at(0) },
+    { knownAt: at(0, '23:59:59') },
+  ]) {
+    const common = S.commonCohorts(withClocks(patch), { asOf: at(90), horizon: 5 });
+    assert.equal(common.denominator.commonCandidates, 0, JSON.stringify(patch));
+    assert.equal(common.exclusions['regime-evidence-identity-conflict'], 1);
+    assert.equal(common.denominator.excludedCandidates, 1);
+    assert.equal(common.denominator.reconciled, true);
+    assert.equal(S.strategyCompetition(withClocks(patch), { asOf: at(90) }).commonSamples, 0);
+  }
+  const valid = withClocks({ knownAt: at(1) - 1 });
+  assert.equal(S.strategyCompetition(valid, { asOf: at(90) }).commonSamples, 1);
+});
+
+test('workspace projection binds environment evidence to the original signal clock', () => {
+  const { native, event, at: t } = require('./helpers/research-workspace-fixtures');
+  const f = fixture(), d = f.stock.bars.at(-1).date;
+  f.linkage = { sameMarketTradeDate: true, tradeDate: d, marketTradeDate: d, indices: { shanghaiChangePct: -0.8 } };
+  f.evidenceBundle.marketContext = { indices: { source: 'eastmoney', retrievedAt: f.asOf - 1000 } };
+  const signal = D.buildWorkspaceDecision(f, native());
+  const later = D.buildWorkspaceDecision(fixture({ index: 140 }), native(140));
+  for (const decision of [signal, later]) {
+    decision.name = '原生合同观察'; decision.nativeInputs.gpt.source = 'provider:observed-factors';
+    decision.nativeInputs.python.provenance = 'python-runtime:provider-native-bridge';
+  }
+  for (const s of signal.systems) s.verdict = 'pass';
+  const project = () => S.workspaceStatisticalRows([event(signal), event(later, 2)], { asOf: t(140) })
+    .filter(r => r.signalAt === signal.asOf);
+  const original = project();
+  assert.ok(original.length > 0);
+  assert.ok(original.every(r => r.regime === 'index-down' && r.regimeEvidenceStatus === 'observed-unverified'));
+  assert.equal(S.strategyCompetition(original, { asOf: t(140) }).commonSamples, 1);
+  const first = structuredClone(event(signal));
+  const { evidenceHash, ...body } = signal.regimeEvidence;
+  body.frozenAt = body.knownAt = signal.asOf + 1;
+  signal.regimeEvidence = { ...body, evidenceHash: digest(body) };
+  const repeated = S.workspaceStatisticalRows([first, first, first, event(later, 2)], { asOf: t(140) });
+  assert.equal(S.strategyCompetition(repeated, { asOf: t(140) }).commonSamples, 1);
+  const conflict = { ...event(signal), hash: first.hash };
+  for (const events of [[first, conflict, first], [conflict, first, first], [first, first, conflict]]) {
+    const disputed = S.workspaceStatisticalRows([...events, event(later, 2)], { asOf: t(140) });
+    assert.ok(disputed.some(r => r.identityConflict && r.verdict === 'unknown'));
+    assert.equal(S.strategyCompetition(disputed, { asOf: t(140) }).commonSamples, 0);
+  }
+  const late = project();
+  assert.equal(late.length, original.length);
+  assert.ok(late.every(r => r.regime === 'unknown' && r.regimeEvidenceStatus === 'identity-conflict'
+    && r.regimeEvidence.evidenceHash === signal.regimeEvidence.evidenceHash));
+  const result = S.strategyCompetition(late, { asOf: t(140) });
+  assert.equal(result.commonSamples, 0);
+  assert.equal(result.exclusions['regime-evidence-identity-conflict'], 1);
 });
