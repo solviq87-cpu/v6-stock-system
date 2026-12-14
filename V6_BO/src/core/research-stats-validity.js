@@ -178,4 +178,48 @@ function leaveOneOutInfluence(values,{field='value'}={}){
  return {status:'ok',n:xs.length,fullMean:full,sd,topInfluence:top,concentrated,
   note:concentrated?'整体表现依赖单个样本，须并列报告剔除后结果':'单样本影响有限'};
 }
-module.exports={neweyWest,pairedClusterInterval,placeboShift,conditionalPermutation,leaveOneOutInfluence};
+
+// DTL 48.c/e,49.b-h ablation / data-source contribution gate. A delta is
+// descriptive unless both sides share cohort/window/benchmark/execution/cost
+// basis, the caller-supplied QS minimum sample and independence floors are
+// met, and a named significance result passes the caller-supplied alpha.
+// Missing source data is unknown, never a proxy; no factor is deleted here.
+const ABLATION_KINDS=['factor','market','funds','sector','news','fundamental','pattern','knowledge'];
+function assessAblationEvidence({kind,subjectId,baseline,ablated,minSample,alpha,significance,independentPeriods,independentSecurities}={}){
+ const base={status:'unknown',verdict:'unknown',method:'ablation-evidence-gate-v1',kind:ABLATION_KINDS.includes(kind)?kind:null,
+  subjectId:typeof subjectId==='string'&&subjectId.trim()?subjectId.trim():null,delta:null,canTrade:false,autoPromotion:false};
+ const reasons=[];
+ if(!base.kind)reasons.push('kind-not-declared');
+ if(!base.subjectId)reasons.push('subjectId-required');
+ const side=(x,name)=>{
+  if(!x||typeof x!=='object'||Array.isArray(x)){reasons.push(name+'-missing');return null;}
+  for(const f of ['cohortHash','windowStart','windowEnd','benchmarkId','executionBasis','costBasis'])
+   if(typeof x[f]!=='string'||!x[f].trim())reasons.push(name+'-requires-'+f);
+  if(typeof x.cohortHash==='string'&&!/^[a-f0-9]{64}$/.test(x.cohortHash))reasons.push(name+'-cohortHash-invalid');
+  if(typeof x.windowStart==='string'&&typeof x.windowEnd==='string'&&x.windowStart>x.windowEnd)reasons.push(name+'-window-inverted');
+  if(!Number.isSafeInteger(x.sampleCount)||x.sampleCount<=0)reasons.push(name+'-sample-invalid');
+  if(!finite(x.metric))reasons.push(name+'-metric-nonfinite');
+  return x;
+ };
+ const b=side(baseline,'baseline'),a=side(ablated,'ablated');
+ if(b&&a)for(const f of ['cohortHash','windowStart','windowEnd','benchmarkId','executionBasis','costBasis','sampleCount'])
+  if(b[f]!==a[f])reasons.push('side-mismatch:'+f);
+ if(!Number.isSafeInteger(minSample)||minSample<=0)reasons.push('qs-minSample-not-supplied');
+ else if(b&&Number.isSafeInteger(b.sampleCount)&&b.sampleCount<minSample)reasons.push('sample-below-qs-minimum');
+ if(!Number.isSafeInteger(independentPeriods)||independentPeriods<2)reasons.push('independent-periods-below-2-or-undeclared');
+ if(!Number.isSafeInteger(independentSecurities)||independentSecurities<2)reasons.push('independent-securities-below-2-or-undeclared');
+ if(reasons.length)return {...base,reasons:[...new Set(reasons)]};
+ const delta=b.metric-a.metric;
+ if(!finite(delta))return {...base,reasons:['delta-nonfinite']};
+ const sigOk=significance&&typeof significance.method==='string'&&significance.method.trim()&&
+  finite(significance.pValue)&&significance.pValue>=0&&significance.pValue<=1&&
+  finite(alpha)&&alpha>0&&alpha<1;
+ if(!sigOk)return {...base,status:'descriptive-only',verdict:'unknown',delta,
+  reasons:['significance-or-alpha-not-supplied'],sampleCount:b.sampleCount,independentPeriods,independentSecurities};
+ const significant=significance.pValue<alpha;
+ return {...base,status:'assessed',delta,sampleCount:b.sampleCount,independentPeriods,independentSecurities,
+  significance:{method:significance.method.trim(),pValue:significance.pValue,alpha,significant},
+  verdict:!significant?'no-significant-contribution':delta>0?'contribution-supported':'contribution-negative',
+  reasons:[]};
+}
+module.exports={neweyWest,pairedClusterInterval,placeboShift,conditionalPermutation,leaveOneOutInfluence,assessAblationEvidence,ABLATION_KINDS};

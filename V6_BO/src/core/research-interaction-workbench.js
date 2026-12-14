@@ -14,7 +14,7 @@ const {reviewSealedNewsReferences}=require('./evidence-reference-review');
 const {projectWorkspaceEvidence,reviewRun}=require('./evidence-workspace-review');
 const Feedback=require('./fayo-review-feedback');
 const {projectMatchedAttention}=require('./fayo-attention-pair');
-const {validateSimilarEntityQuery}=require('./similar-entity-query');
+const {validateSimilarEntityQuery,admitSimilarEntityCandidates}=require('./similar-entity-query');
 const Signal=require('./production-signal-journal');
 const {createPaperExecutionReportStore,MAX_VERSIONS}=require('./paper-execution-report-store');
 const {validatePlan}=require('./paper-decision-plan');
@@ -405,10 +405,17 @@ async function similarSamples(root,{symbol,runId,asOf}){
 // pending-qs-dat 状态，不产相似结论；QS 特征/标签语义与 DAT 合法成员
 // 序列到位后在此消费 normalized query，不另建入口。
 function similarEntitySamples(root,query={}){
- const v=validateSimilarEntityQuery(query);
+ const {candidates,...entityQuery}=query||{};
+ const v=validateSimilarEntityQuery(entityQuery);
  if(v.status==='rejected')return {status:'rejected',errors:v.errors,groups:[],...flags};
- return {status:'unknown',reason:'entity-query-accepted-pending-qs-dat',query:v.normalized,
+ if(candidates===undefined)return {status:'unknown',reason:'entity-query-accepted-pending-qs-dat',query:v.normalized,
   pending:v.pending.filter(x=>!x.includes('原相似入口')),groups:[],...flags};
+ const admission=admitSimilarEntityCandidates(entityQuery,candidates);
+ return {status:admission.status,reason:admission.reason,query:admission.query,
+  admitted:admission.admitted,rejected:admission.rejected,
+  admittedCount:admission.admittedCount,rejectedCount:admission.rejectedCount,
+  similarityScoreComputed:false,
+  pending:admission.pending.filter(x=>!x.includes('原相似入口')),groups:[],...flags};
 }
 const nextRules={'追高':'下一次逐笔核对冻结买入区间，超上限时不以新价格改写原计划',
  '买入区间偏离':'下一次按冻结区间核对原买入回执','违反止损':'下一次核对原止损触及与可成交窗口',
@@ -799,7 +806,7 @@ async function run(roots,query,input,{authorize=()=>false}={}){
   return include==='similar'?{...result,comparableSamples:similar}:result;
  }
  if(mode==='similar'){only(q,['symbol','runId','asOf']);return similarSamples(roots.root,q);}
- if(mode==='similar-entity'){only(q,['entityType','entityId','entityIdDeclaredAsStock','entityIdDeclaredAs','asOf','features','labelHorizons','classificationVersion','membersKnownAt','membersEffectiveAt']);return similarEntitySamples(roots.root,q);}
+ if(mode==='similar-entity'){only(q,['entityType','entityId','entityIdDeclaredAsStock','entityIdDeclaredAs','asOf','features','labelHorizons','classificationVersion','membersKnownAt','membersEffectiveAt','candidates']);return similarEntitySamples(roots.root,q);}
  if(mode==='discipline'){only(q,['symbol','asOf']);return readDiscipline(roots,q);}
  throw Error('未知证据工作台读取');
 }
