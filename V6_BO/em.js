@@ -381,7 +381,7 @@ function normalizeStock(d, receipt) {
   return {
     code: d.f12, name: d.f14,
     price, pct: numeric('f3'),
-    volume: numeric('f5'), amount: numeric('f6'),
+    volume: numeric('f5'), volumeUnit:'lots', amount: numeric('f6'),
     turnover: numeric('f8'),
     high: numeric('f15'), low: numeric('f16'), open: numeric('f17'), preClose: numeric('f18'),
     mktcap: numeric('f20'), floatCap: numeric('f21'), speed: numeric('f22'),
@@ -493,7 +493,7 @@ function _boardMembersFromLocalCache(bkCode, num) {
       if (!code || !data) continue;
       const boards = data.boards || [];
       if (boards.some(b => b && b.code === bkCode)) {
-        out.push({ code, name: nameMap[code] || '', price: null, pct: null, amount: null, turnover: null, mainInflow: null, mainPct: null, stale: true });
+        out.push({ code, name: nameMap[code] || '', price: null, pct: null, amount: null, turnover: null, mainInflow: null, mainPct: null, stale: true, source: 'local-cache', receivedAt: Number.isFinite(data.time) ? data.time : null });
         if (out.length >= num) break;
       }
     }
@@ -511,9 +511,12 @@ async function _fetchBoardStocksCore(bkCode, num = 50) {
     `&fs=b:${bkCode}&fields=f12,f14,f2,f3,f6,f8,f62,f184`;
   const parse = j => {
     if (!j || !j.data || !j.data.diff) return [];
+    const receivedAt = Date.now();
     return j.data.diff.map(d => ({
-      code: d.f12, name: d.f14, price: d.f2, pct: d.f3,
-      amount: d.f6, turnover: d.f8, mainInflow: d.f62, mainPct: d.f184
+      code: d.f12, name: d.f14, price: observedFlowNumber(d.f2), pct: observedFlowNumber(d.f3),
+      amount: observedFlowNumber(d.f6), turnover: observedFlowNumber(d.f8),
+      mainInflow: observedFlowNumber(d.f62), mainPct: observedFlowNumber(d.f184),
+      stale: false, source: 'eastmoney', receivedAt
     }));
   };
   let gotResp = false;
@@ -905,7 +908,8 @@ async function _fetchStockBoardsCore(code) {
   const j = await get(u, 6000);
   if (!j.data || !j.data.diff) return [];
   const arr = Array.isArray(j.data.diff) ? j.data.diff : Object.values(j.data.diff);
-  return arr.map(d => ({ code: d.f12, name: d.f14, pct: +d.f3 || 0 })).filter(x => x.name);
+  const receivedAt = Date.now();
+  return arr.map(d => ({ code: d.f12, name: d.f14, pct: observedFlowNumber(d.f3), source: 'eastmoney', receivedAt })).filter(x => x.name);
 }
 // 日K线（前复权），取最近 n 天；东财限流时自动切换腾讯
 // ⚠️ 东财 K 线熔断（2026-10-01）：实测 push2his 现在基本取不到数据，
@@ -958,17 +962,54 @@ function _snapRefMap() {
     if (mt !== _snapRef.mtime) {
       const j = JSON.parse(fs.readFileSync(f, 'utf8'));
       const rows = j && j.rows ? j.rows : [];
-      const m = new Map();
+      const m = new Map(), conflicted = new Set();
       // le 轮：存整行（不只 price）—— 重建当日行需要 open/high/low/volume/amount/turnover/preClose
-      for (const r of rows) if (r && r.code && Number(r.price) > 0) m.set(String(r.code).slice(0, 6), r);
+      // 数据闭环整改：重复 code 价格冲突整票剔除，不后写覆盖先写。
+      for (const r of rows) {
+        if (!r || !r.code || !(Number(r.price) > 0)) continue;
+        const code = String(r.code).slice(0, 6), prior = m.get(code);
+        if (prior && Number(prior.price) !== Number(r.price)) { conflicted.add(code); m.delete(code); continue; }
+        if (!conflicted.has(code)) m.set(code, r);
+      }
       _snapRef.mtime = mt; _snapRef.map = m; _snapRef.at = (j && j.at) || mt;
     }
-    // 尺子必须「今天收盘后拉的」：盘中快照的 price 是实时价、昨天的快照不含今日收盘，都不能当基准
-    const mtD = new Date(_snapRef.mtime || 0);
-    if (mtD.getFullYear() !== new Date().getFullYear() || mtD.getMonth() !== new Date().getMonth() || mtD.getDate() !== new Date().getDate()) return null;
-    if (mtD.getHours() * 60 + mtD.getMinutes() < 15 * 60 + 5) return null;
-    return _snapRef.map;
+    // 尺子必须「今天收盘后拉的」：以快照 at 的上海日期/分钟为准（不靠文件 mtime 与本地时区），
+    // 且逐行交易日必须是今天、无冲突/陈旧标记；无日期行（新浪）不得作重建尺子。
+    const { aShareCalendarDate } = require('./src/core/a-share-calendar');
+    const now = Date.now(), today = aShareCalendarDate(now);
+    const at = Number(_snapRef.at);
+    if (!Number.isFinite(at) || aShareCalendarDate(at) !== today) return null;
+    const shanghaiMinute = t => { const d = new Date(t + 28800000); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+    if (shanghaiMinute(at) < 15 * 60 + 5) return null;
+    const usable = new Map();
+    for (const [code, r] of _snapRef.map) {
+      const rowDay = typeof r.tradeDate === 'string' ? r.tradeDate
+        : Number.isFinite(r.quoteAt) ? aShareCalendarDate(r.quoteAt) : null;
+      if (rowDay !== today) continue;
+      if (r.quoteFreshness === 'stale' || r.sourceConflict === true || r.quoteSourceConflict === true || r.conflict === true) continue;
+      usable.set(code, r);
+    }
+    return usable.size ? usable : null;
   } catch (e) { return null; }
+}
+// 快照 volume 单位换算到 K线行单位。东财/腾讯快照是手、新浪是股；
+// 无 volumeUnit 且来源未知时拒绝（返回 null），不猜单位写错 100 倍量能。
+function _refVolumeInKlineUnit(rows, ref) {
+  const raw = Number(ref && ref.volume);
+  if (!(raw > 0)) return null;
+  let refUnit = ref.volumeUnit;
+  if (refUnit !== 'lots' && refUnit !== 'shares') {
+    if (ref.quoteSource === 'eastmoney' || ref.quoteSource === 'tencent') refUnit = 'lots';
+    else if (ref.quoteSource === 'sina') refUnit = 'shares';
+    else return null;
+  }
+  const shares = refUnit === 'lots' ? raw * 100 : raw;
+  return Math.round(shares / _volUnitOf(rows));
+}
+function _impliedAvgOk(volume, amount, low, high, rows) {
+  if (!(volume > 0) || !(amount > 0)) return true; // 无成交额证据时不凭空拒绝
+  const avg = amount / (volume * _volUnitOf(rows));
+  return avg >= low * 0.9 && avg <= high * 1.1;
 }
 function _todayStr(now) {
   const d = now || new Date();   // mq 轮：允许注入时钟（补行/守卫的守门测试不许依赖真实时间）
@@ -993,6 +1034,8 @@ function rebuildDayRow(rows, ref) {
   try {
     if (!Array.isArray(rows) || rows.length < 2 || !ref) return null;
     const last = rows[rows.length - 1], prev = rows[rows.length - 2];
+    if (ref.tradeDate != null && ref.tradeDate !== last.date) return null; // 旧日快照不得冒当日收盘
+    if (ref.quoteFreshness === 'stale' || ref.conflict === true || ref.sourceConflict === true) return null;
     const price = Number(ref.price), pre = Number(ref.preClose);
     if (!(price > 0) || !(pre > 0)) return null;
     // ③ 口径校验：末二行收盘必须等于快照前收 —— 不等就是前复权/除权票，两个价不可比，宁可不重建
@@ -1001,15 +1044,18 @@ function rebuildDayRow(rows, ref) {
     const high = Number(ref.high) > 0 ? Number(ref.high) : Math.max(price, Number(last.high) || price);
     const low = Number(ref.low) > 0 ? Number(ref.low) : Math.min(price, Number(last.low) || price);
     if (high < price - 0.001 || low > price + 0.001) return null;   // 快照自身不自洽 → 不信它
-    const unit = _volUnitOf(rows);
+    const refVolume = _refVolumeInKlineUnit(rows, ref);
+    if (Number(ref.volume) > 0 && refVolume === null) return null; // 单位未知不重建
+    const amount = Number(ref.amount) > 0 ? Number(ref.amount) : (Number(last.amount) || 0);
+    if (!_impliedAvgOk(refVolume ?? (Number(last.volume) || 0), amount, low, high, rows)) return null;
     const pct = Number.isFinite(Number(ref.pct)) ? +Number(ref.pct).toFixed(2) : +(((price / pre) - 1) * 100).toFixed(2);
     return {
       date: last.date,
       open: Number(ref.open) > 0 ? Number(ref.open) : (Number(last.open) || price),
       close: price,
       high, low,
-      volume: Number(ref.volume) > 0 ? Math.round(Number(ref.volume) / unit) : (Number(last.volume) || 0),
-      amount: Number(ref.amount) > 0 ? Number(ref.amount) : (Number(last.amount) || 0),
+      volume: refVolume ?? (Number(last.volume) || 0),
+      amount,
       amp: +(((high - low) / pre) * 100).toFixed(2),
       pct,
       chg: +(price - pre).toFixed(2),
@@ -1036,7 +1082,7 @@ function guardDayRow(code, k, now) {
     const d = now || new Date();   // ms 轮：允许注入时钟。守卫「盘中不校验」语义是对的，但守门测试若依赖真实时钟，则每天 00:00~15:05 恒红（发版闸门被误拦）；注入只服务于测试，默认行为与改动前完全一致
     if (d.getHours() * 60 + d.getMinutes() < 15 * 60 + 5) return k;   // 盘中：当日行本就是盘中值，不校验
     const last = k.rows[k.rows.length - 1];
-    if (!last || last.date !== _todayStr()) return k;   // 末行不是今天（源滞后）：交给上层判陈旧
+    if (!last || last.date !== _todayStr(d)) return k;   // 末行不是今天（源滞后）：交给上层判陈旧
     const map = _snapRefMap();
     // ⛔ 2026-10-28 补（兜底不许静默）：没有「今天的收盘快照」当尺子时，守卫整体不工作 ——
     //    旧写法直接 return k、一行不留，于是「快照 15:05 后没更新（数据源断）」与「守卫跑过了、全部通过」
@@ -1114,6 +1160,8 @@ function appendDayRow(code, k, now, refMap) {   // refMap 仅供守门注入（�
     if (!map) return k;                                                 // 没有今日收盘快照：不补
     const ref = map.get(String(code).slice(0, 6));
     if (!ref) { k.dayRowUnverified = true; _dayGuard.unverified++; return k; }
+    if (ref.tradeDate != null && ref.tradeDate !== today) return k; // 旧日快照不得补今日行
+    if (ref.quoteFreshness === 'stale' || ref.conflict === true || ref.sourceConflict === true) return k;
     const price = Number(ref.price), pre = Number(ref.preClose);
     if (!(price > 0) || !(pre > 0) || !(Number(ref.volume) > 0)) return k;
     const lc = Number(last.close);
@@ -1125,14 +1173,17 @@ function appendDayRow(code, k, now, refMap) {   // refMap 仅供守门注入（�
     const high = Number(ref.high) > 0 ? Number(ref.high) : price;
     const low = Number(ref.low) > 0 ? Number(ref.low) : price;
     if (high < price - 0.001 || low > price + 0.001) return k;          // 快照自身不自洽
-    const unit = _volUnitOf(k.rows);
+    const refVolume = _refVolumeInKlineUnit(k.rows, ref);
+    if (refVolume === null) return k; // 单位未知不补行
+    const amount = Number(ref.amount) > 0 ? Number(ref.amount) : 0;
+    if (!_impliedAvgOk(refVolume, amount, low, high, k.rows)) return k;
     const open = Number(ref.open) > 0 ? Number(ref.open) : price;
     const pct = Number.isFinite(Number(ref.pct)) ? +Number(ref.pct).toFixed(2)
       : +(((price / pre) - 1) * 100).toFixed(2);
     k.rows.push({
       date: today, open, close: price, high, low,
-      volume: Math.round(Number(ref.volume) / unit),
-      amount: Number(ref.amount) > 0 ? Number(ref.amount) : 0,
+      volume: refVolume,
+      amount,
       amp: +(((high - low) / pre) * 100).toFixed(2),
       pct, chg: +(price - pre).toFixed(2),
       turnover: Number(ref.turnover) > 0 ? +Number(ref.turnover).toFixed(2) : 0,
@@ -1804,7 +1855,7 @@ async function fetchBatchSnapshotTx(codes) {
           quoteMode:'public-live-unverified',tradeDate:quoteAt?new Date(quoteAt+28800000).toISOString().slice(0,10):null,
           canNotify:quoteFreshness==='recent-unverified',
           code: m[1], name: f[1], price, pct: scaled(f[32]),
-          volume: scaled(f[6]), amount: scaled(f[37], 1e4), turnover: scaled(f[38]),
+          volume: scaled(f[6]), volumeUnit:'lots', amount: scaled(f[37], 1e4), turnover: scaled(f[38]),
           high: scaled(f[33]), low: scaled(f[34]), open: scaled(f[5]), preClose: scaled(f[4]),
           mktcap: scaled(f[45], 1e8), floatCap: scaled(f[44], 1e8),
           speed: null, listedDate: null, mainInflow: null, mainPct: null
@@ -1886,7 +1937,7 @@ async function fetchAllStocksSina() {
         quoteMode:'public-observation',quoteFreshness:'unknown',canTrade:false,canNotify:false,
         quoteMissingReason:'source-date-unavailable',
         price, pct: observedFlowNumber(d.changepercent),
-        volume: observedFlowNumber(d.volume), amount,
+        volume: observedFlowNumber(d.volume), volumeUnit:'shares', amount,
         turnover: observedFlowNumber(d.turnoverratio),
         high: observedFlowNumber(d.high), low: observedFlowNumber(d.low), open: observedFlowNumber(d.open), preClose: observedFlowNumber(d.settlement),
         mktcap: cap === null ? null : cap * 1e4, floatCap: floatCap === null ? null : floatCap * 1e4,

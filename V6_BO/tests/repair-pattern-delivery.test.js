@@ -227,13 +227,9 @@ test('the actual pushAll/private sender/original queue preserve an isolated appr
   }
   const tasks = [], actualTransports = [], transportAuthorities = [], logs = [];
   const trace = {begin: () => ({run: callback => callback(), end() {}, mark() {}})};
-  const queue = require('../feishuq').createQueue((job, done) => {
-    actualTransports.push(job.text); transportAuthorities.push(job.authority);
-    done(true, 'isolated gateway acceptance');
-  }, {minGap: 0, now: x.now, trace, sleep: (_delay, callback) => tasks.push(callback),
-    setTimer: () => 1, clearTimer() {}});
+  class Clock extends Date { constructor(...args) { super(...(args.length ? args : [x.now()])); } static now() { return x.now(); } }
   let current = true, quota = true, receipts = 0;
-  const context = {require: createRequire(file), Date, Object, console: {log() {}, error() {}},
+  const context = {require: createRequire(file), Date: Clock, Object, console: {log() {}, error() {}},
     process: {env: {}}, _pushLast: {}, MSG_STAT: {blocked: 0},
     // Supply only the isolated verified-config boundary; execute the real
     // authority reader and its real revocation-epoch dependency below.
@@ -243,11 +239,28 @@ test('the actual pushAll/private sender/original queue preserve an isolated appr
     inManualPush: () => false, isReplica: () => false,
     msgGate: () => ({ok: quota, kind: 'ordinary', why: 'isolated daily limit', release() {}}),
     inQuietHours: () => false, sseSendEdit() {}, sseSend() {}, govReleaseAll() {}, modDayRelease() {},
-    privReady: () => true, pushLog: (...args) => logs.push(args), sendResultUnknown: () => false,
+    privReady: () => true, pushLog: (...args) => logs.push(args),
     feishuSecMask: () => 'isolated-private', feishuSecId: () => 'isolated-private',
-    feishuChannel: () => ({id: 'isolated-private', secret: '', revision: 1}), _fsPrivateQueue: queue};
+    feishuChannel: () => ({id: 'isolated-private', secret: '', revision: 1}),
+    // Run the production private-queue adapter, including its real reservation,
+    // transport-start and persisted-receipt hooks. Provider I/O and timers use
+    // fixtures; a successful callback alone must not manufacture acceptance.
+    FSQ: {createQueue(sendOnce, options) {
+      return require('../feishuq').createQueue((job, done) => {
+        transportAuthorities.push(job.authority);return sendOnce(job, done);
+      }, {...options, scheduleAttempt: undefined, minGap: 0, now: x.now, trace,
+        sleep: (_delay, callback) => tasks.push(callback), setTimer: () => 1, clearTimer() {}});
+    }},
+    feishuProbeSend: async (_id, _secret, text) => {
+      actualTransports.push(text);
+      return require('../src/core/feishu-receipt').classifyFeishuReceipt(200, {code: 0, msg: 'success'});
+    }};
   require('./helpers/notice-archive-fixture').createContext(context);
-  vm.runInContext(originalFunction('feishuProbeAuthority') + '\n' + originalFunction('feishuSendPrivate') + '\n' + originalFunction('pushAll'), context);
+  const queueStart = source.indexOf('const _fsPrivateQueue = FSQ.createQueue(');
+  const queueEnd = source.indexOf('\nfunction notificationArchiveAdmission(', queueStart);
+  assert.ok(queueStart >= 0 && queueEnd > queueStart, 'execute the current production private queue adapter');
+  vm.runInContext(originalFunction('feishuProbeAuthority') + '\n' + originalFunction('sendResultUnknown') + '\n' +
+    source.slice(queueStart, queueEnd) + '\n' + originalFunction('feishuSendPrivate') + '\n' + originalFunction('pushAll'), context);
   const authority = context.feishuProbeAuthority();
   assert.equal(authority.revision, 1);
   assert.ok(Number.isSafeInteger(authority.epoch) && authority.epoch >= 0);

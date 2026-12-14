@@ -76,11 +76,12 @@ function auditFundBatch({roster,eligible,rows=[],coverage=rows.fundsCoverage,asO
   const result=row?assess(row,coverage,asOf):{valid:false,timely:false,reason:
    !scope.has(code)?'not-applicable':!b?'not-planned':!b.attempts?'not-attempted':'not-returned'};
   const zero=result.valid&&row.today===0;
+  const timelyZero=result.timely&&row.today===0; // stale/missing-time zero is not a timely true zero
   for(const group of [total,byExchange[exchange]]){
    group.N++;if(scope.has(code))group.E++;if(b)group.P++;if(b?.attempts)group.A++;
    if(row)group.R++;if(result.valid)group.V++;if(result.timely)group.T++;if(zero)group.zeroEstimates++;
   }
-  return {code,exchange,...result,zero,batchReason:b?.reasonCode??null};
+  return {code,exchange,...result,zero,timelyZero,batchReason:b?.reasonCode??null};
  });
  return {asOf,total,byExchange,details,method,validPerAttempt:total.A?total.V/total.A:null,
   validPerEligible:total.E?total.V/total.E:null,currentUseCertified:false,canTrade:false,canNotify:false};

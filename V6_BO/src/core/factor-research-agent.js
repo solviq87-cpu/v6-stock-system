@@ -9,7 +9,8 @@ const {currentResearchCodeFingerprint,verifySeedRegistrationMetadata,SEED_MODE}=
 const {safeNew,writeNew}=require('../../scripts/factor-shadow-evolution');
 const {acquireAccountGuard}=require('./account-process-lock');
 const {validateDtlRerunSection,dtlPerception,prepareDtlRerun,
- previewDtlRerun,settleDtlRerun,dtlSummary,executePreparedDtlRerun}
+ previewDtlRerun,settleDtlRerun,dtlSummary,executePreparedDtlRerun,
+ DTL_RERUN_RETRYABLE}
  =require('./dtl-rerun-schedule');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const sealed=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
@@ -119,7 +120,7 @@ const ACTIONS=new Set(['run-capture-research-cycle','run-observe-research-cycle'
  'await-independent-matured-h5-days','await-preregistered-prefix-h5-maturity','await-global-trial-budget','configure-private-research-agent']);
 const DTL_STATUSES=new Set(['completed','completed-with-failures',
  'nothing-to-dispatch','already-executed','admission-rejected',
- 'journal-blocked','interrupted-plan-requires-audit','evidence-missing',
+ 'journal-blocked','interrupted-plan-requires-audit','in-flight','retry-exhausted','evidence-missing',
  'evidence-invalid','state-blocked','preview-plan-ready',
  'preview-nothing-to-dispatch']);
 function summary(value={}){
@@ -329,7 +330,10 @@ function run(config,{apply,now,ackFailure,dtlConsumers}){
   // run even when perception is otherwise unchanged; the executor only
   // re-dispatches keys that never completed.
   const dtlRetry=!!config.dtlRerun&&
-   last?.summary?.dtlRerunStatus==='completed-with-failures';
+   (DTL_RERUN_RETRYABLE.has(last?.summary?.dtlRerunStatus)||
+    (['completed','nothing-to-dispatch','already-executed']
+     .includes(last?.summary?.dtlRerunStatus)&&
+     last?.summary?.dtlStateAdvanced!==true));
   const planned=plan(before,events,now,
    {acknowledged:ackFailure!==undefined,allowRetry:dtlRetry});
   if(planned.repeated){release();return planned.output;}

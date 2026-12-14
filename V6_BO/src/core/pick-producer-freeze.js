@@ -255,7 +255,12 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
   const originals=freezes.filter(e=>e.data.producer===producer),group=rows.filter(r=>r.producer===producer);
   return [producer,{status:originals.length?'observed-publications':'unobserved',publications:originals.length,
    sourceRowCount:originals.reduce((n,e)=>n+e.data.sourceRowCount,0),uniqueSignalVersions:group.length,
-   selected:group.filter(r=>r.canObserve).length,missing:group.filter(r=>r.currentStatus==='unconfirmed-in-later-publication').length,withdrawn:group.filter(r=>r.currentStatus==='withdrawn').length,
+   selected:group.filter(r=>r.canObserve).length,
+   // selected counts every observable signal version; currentSelected is the
+   // still-current denominator (superseded/withdrawn/unconfirmed excluded).
+   currentSelected:group.filter(r=>r.canObserve&&r.currentStatus==='selected').length,
+   superseded:group.filter(r=>r.currentStatus==='superseded').length,
+   missing:group.filter(r=>r.currentStatus==='unconfirmed-in-later-publication').length,withdrawn:group.filter(r=>r.currentStatus==='withdrawn').length,
    incomplete:originals.reduce((n,e)=>n+e.data.coverage.incomplete,0),contra:originals.reduce((n,e)=>n+e.data.coverage.contra,0)}];
  }));
  const scanStageIndex=frozenScanStageArchives(history,day);

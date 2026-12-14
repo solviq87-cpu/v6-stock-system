@@ -39,13 +39,17 @@ function applyWatch(w,quotes,{now,focus,candidates,duplicates,full,groups=new Ma
  for(const c of Object.keys(w.states)){
   if(w.scope==='candidate'&&!candidates.has(c)||w.scope==='focus'&&!focus.has(c)||w.scope==='group'&&!group?.has(c))remove(c,'removed');
  }
+ // Same-batch duplicate codes are contradictory identity even if the caller
+ // forgot to precompute them; never let the later copy trigger the watch.
+ const batchDuplicates=new Set(),batchSeen=new Set();
+ for(const q of quotes){if(!code(q?.code))continue;if(batchSeen.has(q.code))batchDuplicates.add(q.code);batchSeen.add(q.code);}
  const observed=new Set();
  for(const q of quotes){
   if(!code(q?.code))continue;
   observed.add(q.code);
   const c=q.code,prev=w.states[c];
   if(!eligible(q)){remove(c,'removed');continue;}
-  const ok=!duplicates.has(c)&&q.revoked!==true&&!['invalidated','expired','rejected'].includes(q.status)&&quoteUseEligibility(q,now).canNotify&&finite(q[w.metric]);
+  const ok=!duplicates.has(c)&&!batchDuplicates.has(c)&&q.revoked!==true&&!['invalidated','expired','rejected'].includes(q.status)&&quoteUseEligibility(q,now).canNotify&&finite(q[w.metric]);
   if(!ok){remove(c,'blocked');continue;}
   if(q.quoteAt<=(cutoffs[c]||0)||prev&&q.quoteAt<=prev.last)continue;
   const gap=w.op==='>='?q[w.metric]-w.value:w.value-q[w.metric];

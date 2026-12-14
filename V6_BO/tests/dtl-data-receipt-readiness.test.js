@@ -123,6 +123,40 @@ test('intraday clock, recovery dimensions partial, ablation independence',()=>{
  assert.equal(row(dupBar,'intraday-minute-clock').status,'invalid-receipt');
 });
 
+test('known intraday minutes are consumable before close without claiming full-day coverage',()=>{
+ const current=Date.parse('2026-12-14T10:00:00+08:00');
+ const receipt=env(1,{coverageStart:'2026-12-14',coverageEnd:'2026-12-14',
+  knownAt:current-2000,recordedAt:current-1000,denominator:240,observedCount:2,
+  expectedMinutesPerDay:240,rows:[570,575].map(minute=>({date:'2026-12-14',minute,
+   knownAt:current-5000,recordedAt:current-4000}))});
+ const result=row(assessDtlDataReceiptReadiness({asOf:current,
+  evidence:{'intraday-minute-clock':receipt}}),'intraday-minute-clock');
+ assert.equal(result.status,'ready-to-consume',result.missing.join(','));
+ assert.equal(result.detail.completeDays,0);
+ assert.equal(result.detail.incompleteDays,1);
+ assert.equal(result.acceptanceClaimed,false);
+ assert.equal(result.dispatchAllowed,false);
+});
+
+test('intraday readiness rejects future or backdated minute clocks while whole-day series still wait for close',()=>{
+ const current=Date.parse('2026-12-14T10:00:00+08:00'),knownAt=current-2000;
+ const base=env(1,{coverageStart:'2026-12-14',coverageEnd:'2026-12-14',
+  knownAt,recordedAt:current-1000,expectedMinutesPerDay:240});
+ for(const minute of [{date:'2026-12-14',minute:630,knownAt,recordedAt:current-1000},
+  {date:'2026-12-15',minute:570,knownAt,recordedAt:current-1000},
+  {date:'2026-12-14',minute:570,knownAt:Date.parse('2026-12-14T09:29:59+08:00'),recordedAt:current-1000},
+  {date:'2026-12-14',minute:570,knownAt:current+1,recordedAt:current+2}]){
+  const result=row(assessDtlDataReceiptReadiness({asOf:current,
+   evidence:{'intraday-minute-clock':{...base,rows:[minute]}}}),'intraday-minute-clock');
+  assert.equal(result.status,'invalid-receipt',JSON.stringify(minute));
+ }
+ const daily=row(assessDtlDataReceiptReadiness({asOf:current,evidence:{
+  'long-window-regime-accumulation':{...base,rows:[
+   {date:'2026-12-14',advancers:10,decliners:20,turnover:1e8}]}}}),'long-window-regime-accumulation');
+ assert.equal(daily.status,'invalid-receipt');
+ assert.ok(daily.missing.includes('coverage-not-yet-known'));
+});
+
 test('incremental rerun plan: only newly ready rerun, regression withdraws, unchanged idempotent',()=>{
  const before=assessDtlDataReceiptReadiness({asOf,evidence:{}});
  const after=assessDtlDataReceiptReadiness({asOf,evidence:{
@@ -278,4 +312,17 @@ test('ready check with changed receipt/detail reruns; identical stays idempotent
  const s1=assessDtlDataReceiptReadiness({asOf,evidence:{'index-breadth-same-window':env(1,{rows:rows1})}});
  const s2=assessDtlDataReceiptReadiness({asOf,evidence:{'index-breadth-same-window':env(1,{rows:rows2})}});
  assert.deepEqual(planDtlIncrementalRerun(s1,s2).rerunOriginalConsumers,['index-breadth-same-window']);
+});
+
+test('ops: explicit consumer failure receipts are failed, never completed',async()=>{
+ const before=assessDtlDataReceiptReadiness({asOf,evidence:{}});
+ const after=assessDtlDataReceiptReadiness({asOf,evidence:{
+  'fund-flow-receipt':env(2,{unit:'cny',scope:'all-a'})}});
+ const admission={authorized:true,researchOnly:true,canTrade:false};
+ for(const receipt of [false,{ok:false},{status:'failed'},{status:'blocked'}]){
+  const out=await executeDtlIncrementalRerun({previous:before,current:after,
+   admission,consumers:{'fund-flow-receipt':async()=>receipt}});
+  assert.equal(out.status,'completed-with-failures');
+  assert.equal(out.results[0].status,'failed');
+ }
 });

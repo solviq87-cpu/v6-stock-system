@@ -2552,6 +2552,16 @@ body{background:linear-gradient(165deg,#051026 0%,#08142b 55%,#050e20 100%);colo
 .fy-score-delta>span:last-child{text-align:right;font-size:.85em;font-variant-numeric:tabular-nums}
 .fy-score-delta:focus-visible{outline:2px solid #b16bd2;outline-offset:2px}
 .fy-stock-drawer:has(.fy-archive-price-plot) .fy-drawer-footer{position:static}
+/* DTL/QS sealed research status card: summary first, gaps stay visible. */
+.fy-research-status{min-width:0;padding:14px;border:1px solid var(--product-line,#d8d2e8);border-radius:10px;overflow-wrap:anywhere}
+.fy-research-status-producer{min-width:0;padding:10px 0;border-top:1px solid var(--product-line,#d8d2e8)}
+.fy-research-status summary{color:var(--product-ink,#efc9e4)}
+.fy-research-status .fy-card-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 18px}
+.fy-research-status .fy-card-facts>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.fy-research-status .fy-card-facts dt{opacity:1;color:var(--product-muted,#baaec9);font-size:13px}
+.fy-research-status .fy-card-facts dd{margin:0;font-weight:600;text-align:left}
+@media(max-width:600px){.fy-research-status{padding:10px}.fy-research-status .fy-card-facts{grid-template-columns:1fr}}
+
 /* FAYO shared pink-purple interaction palette (desktop + phone).
    Keep reference surface geometry and all market/risk semantic colors. */
 .fy-reference-shell {
@@ -2586,4 +2596,3 @@ body{background:linear-gradient(165deg,#051026 0%,#08142b 55%,#050e20 100%);colo
 .fy-reference-shell :is(button,a,summary,input,select,textarea):focus-visible {
  outline:2px solid var(--fy-action-focus);outline-offset:2px;
 }
-

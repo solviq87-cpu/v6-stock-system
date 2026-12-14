@@ -384,7 +384,7 @@ function readPickReviewResearch(options={}){
  // 40 sessions = 20 cohort sessions + 20-session max horizon, so the oldest
  // 20 cohorts can actually mature at T+20 instead of being read-truncated.
  // Missing-freeze days stay in the denominator; original journals unchanged.
- const expectedDays=reviewExpectedDays(calendar.tradeDates,result.day),reviews=[];
+ const expectedDays=reviewExpectedDays(calendar.tradeDates,result.day),reviews=[],caseReviews=[];
  const readWindow=reviewReadWindowDisclosure(expectedDays);
  // Preserve the original per-session row capacity (1200/20) across the
  // doubled read window; the budget stays explicit and bounded.
@@ -395,7 +395,10 @@ function readPickReviewResearch(options={}){
  const calendars=new Map();
  for(const day of expectedDays){
   let review;try{review=day===result.day?result:dailyReview({...options,day,now,save:false,includeAccountReview:false});}
-  catch{reviews.push({day,status:'unavailable',rows:[]});continue;}
+  catch{const missing={day,status:'unavailable',rows:[]};reviews.push(missing);caseReviews.push(missing);continue;}
+  // Keep the original frozen control rows as well as selections for the
+  // recent-case consumer. The health view below remains selected-only.
+  caseReviews.push(review);
   // Current research must recheck the original observations; immutable saved
   // receipts still remain available in the normal dated review above.
   const current={...review,originalReviewHash:review.reviewHash,rows:[]};
@@ -475,6 +478,69 @@ function readPickReviewResearch(options={}){
  // caller-declared (options.degradationBasis); without them the verdict
  // stays unknown with the exact gap, never a fabricated decline.
  result.strategyDegradationEvidence=projectReviewDegradation(reviews,options,now);
+ // Former island projections, now consumed by this original entry on the
+ // same classified cases: four-type sample study, recent strategy case
+ // evidence, four-type hypothesis formation and multi-horizon
+ // classification. Read-only; thresholds stay caller-declared.
+ const evo=require('./evolution-research-statistics');
+ const caseThresholds=result.controlCaseProjection.thresholds
+  ?{...result.controlCaseProjection.thresholds,
+    horizonDays:result.controlCaseProjection.horizonDays}:null;
+ result.fourTypeSampleStudy=evo.projectFourTypeSampleStudy(
+  {classification:{cases:allCases},thresholds:caseThresholds,
+   minSamples:options.caseFeatureMinSamples??null});
+ // Current-day allCases cannot declare a whole-period frozen denominator.
+ // Reuse the original per-day reads and the same checked workspace prefix;
+ // missing original days and bounded omissions stay explicit unknowns.
+ const recentRows=[],missingFreezeDays=[],incompleteFreezeDays=[];
+ let recentCheckedRows=0,frozenRowsRead=0;
+ for(const review of caseReviews){
+  if(!Number.isSafeInteger(review.freezeCount)||review.freezeCount<1||!hash(review.lastFreezeHash))
+   missingFreezeDays.push(review.day);
+  else if(review.status==='coverage-incomplete')incompleteFreezeDays.push(review.day);
+  for(const row of review.rows||[]){
+   frozenRowsRead++;
+   if(recentCheckedRows>=rowBudget)continue;
+   recentCheckedRows++;
+   let sessions=[];
+   try{
+    const exchange=symbolExchange(row.code);
+    if(!calendars.has(exchange))calendars.set(exchange,readResearchCalendar({asOf:now,symbol:row.code,calendarFile:options.calendarFile}).tradeDates);
+    const dates=calendars.get(exchange),i=dates.indexOf(review.day);sessions=i<0?[]:dates.slice(i+1);
+   }catch{}
+   const windows=horizons.map(h=>{
+    const w=sourceStatus==='available'?stockWindow(row,sessions,h,bySource.get(JSON.stringify([row.code,row.source]))||[],now):
+     {...windowBase(h,sessions[h-1]),status:'source-unavailable'};
+    const saved=savedWindow(row.windows,h);
+    // Rechecking price archives cannot settle an ambiguous saved outcome
+    // identity. Keep the dated reader's conflict and exact window binding.
+    if(saved?.status==='conflict'||saved?.target!==w.target||saved?.days!==w.days)
+     return {...windowBase(h,w.target),status:'conflict'};
+    return {...w,benchmark:benchmark.closingIndex(row.benchmarkAnchor,w.target,options.indexSeries,now,
+     saved?.target===w.target?saved.benchmark:undefined)};
+   });
+   recentRows.push({...row,windows});
+  }
+ }
+ const recentScopeReason=!expectedDays.length?'original-calendar-window-unavailable':
+  missingFreezeDays.length?'original-freeze-days-missing':
+  incompleteFreezeDays.length?'original-freeze-days-incomplete':
+  sourceStatus!=='available'?'original-outcome-source-unavailable':
+  frozenRowsRead>rowBudget?'original-case-row-budget-exceeded':null;
+ const recentClassification=require('./review-case-contract').classifyReviewCases(recentRows,draftThresholds);
+ result.recentStrategyCaseEvidence=evo.projectRecentStrategyCaseEvidence({classification:recentClassification,
+  period:{from:expectedDays[0]??result.day,to:aShareCalendarDate(now)},
+  declaredDenominator:{frozenSignals:recentScopeReason===null?frozenRowsRead:null},thresholds:caseThresholds});
+ result.recentStrategyCaseEvidence.frozenScope={basis:'original-frozen-role-code-rows-per-day',
+  from:expectedDays[0]??null,through:result.day,days:[...expectedDays],missingFreezeDays,incompleteFreezeDays,
+  frozenRowsRead,checkedRows:recentCheckedRows,omittedRows:frozenRowsRead-recentCheckedRows,rowBudget,
+  sourceStatus,reason:recentScopeReason,fullMarketCertified:false};
+ result.fourTypeHypothesisFormation=require('./review-case-contract')
+  .projectFourTypeHypothesisFormation({classification:{cases:allCases},
+   declarations:options.hypothesisDraftDeclarations||[],
+   thresholds:draftThresholds});
+ result.multiHorizonClassification=require('./review-case-contract')
+  .classifyReviewCasesMultiHorizon(result.rows,draftThresholds);
  result.researchNextActions=[result.caseFeatureEvidence.nextAction,
   result.strategyDegradationEvidence.nextAction].filter(Boolean);
  return result;
@@ -496,7 +562,11 @@ function projectReviewDegradation(reviews,options,now){
     source:row.source??null,priceBasis:row.priceBasis??null,rows:[]};
    g.rows.push({symbol:row.code,signalDate:review.day,targetDate:w?.target??null,
     outcomeKnownAt:w?.receivedAt??null,regime:row.frozenWeather?.status||'unknown',
-    netReturnPct:w?.status==='observed'?w.changePct:null,
+    // stockWindow is a fixed-horizon gross price observation. An original
+    // execution round trip is a separate receipt, without this window's
+    // horizon/cost-definition binding; neither a caller cost hash nor its
+    // existence makes the gross close change a net strategy outcome.
+    netReturnPct:null,grossChangePct:w?.status==='observed'?w.changePct:null,
     freezeHash:row.freezeHash??null,decisionId:row.decisionId??null});
    groups.set(key,g);}}
  const basis=options.degradationBasis||{};
@@ -514,15 +584,20 @@ function projectReviewDegradation(reviews,options,now){
      current:mk('current',days.slice(split)),qs:options.degradationQs??null,asOf:now})
    :{status:'unknown',reason:'insufficient-signal-periods',verdict:'unknown',
      degradationVerified:false};
+  const grossRows=g.rows.filter(r=>typeof r.grossChangePct==='number'&&Number.isFinite(r.grossChangePct));
   return {strategyId:g.strategyId,ruleFingerprint:g.ruleFingerprint,
-   source:g.source,priceBasis:g.priceBasis,signalDays:days.length,...evidence};});
+   source:g.source,priceBasis:g.priceBasis,signalDays:days.length,...evidence,
+   ...(days.length>=2?{reason:'original-same-horizon-net-outcomes-unavailable',
+    originalGateReason:evidence.reason}:{}),
+   grossPriceEvidence:{basis:'unadjusted-price-change-before-costs',observedRows:grossRows.length,
+    unknownRows:g.rows.length-grossRows.length}};});
  return {schemaVersion:1,kind:'dtl-review-strategy-degradation',asOf:now,horizonDays:horizon,
   status:projected.some(g=>g.status==='descriptive-only')?'descriptive-only':'unknown',
   groups:projected,degradationVerified:false,autoPromotion:false,canTrade:false,
   nextAction:projected.some(g=>g.verdict==='within-regime-decline-descriptive')
    ?'review-degradation-with-qs-no-auto-action'
    :'provide-cost-regime-definition-qs-and-mature-non-overlapping-periods',
-  limitations:['原冻结复盘行 gross 变化在成本口径未声明时不冒充净收益退化',
+  limitations:['原冻结窗口只给毛价变化；成本指纹声明不能产生同期限净收益，原执行往返结果保持独立口径',
    '环境来自冻结天气状态，定义指纹/QS阈值未声明时verdict恒unknown']};
 }
 module.exports={controlInputs,selectedInputs,freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision,reviewOriginalPriceWindow:stockWindow,readPickReviewResearch};

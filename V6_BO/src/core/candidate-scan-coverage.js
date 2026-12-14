@@ -65,12 +65,29 @@ function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall}){
     if(seen.has(row.code))ambiguous.add(row.code);
     seen.add(row.code);
   }
-  const all=universe.filter(s=>codeOK(s?.code)&&!ambiguous.has(s.code)&&typeof s.name==='string'&&s.name.trim()&&
-    !s.sourceConflict&&!s.quoteSourceConflict&&!s.synthetic&&!s.simulated&&
-    !isJunkName(s.name) && !s.name.includes('N') && !s.name.includes('C ') &&
-    (!s.listedDate || listedDaysAgo(s.listedDate) == null || listedDaysAgo(s.listedDate) >= 30) && positive(s.price) && // 上市满30日；备用源无上市日期时放行
-    !s.code.startsWith('30') && !s.code.startsWith('68') && !capTooSmall(s)  // 用户要求：剔除创业板/科创板仅主板 + lj 全模块<40亿不选
-  );
+  // First-fail exclusion accounting: the stage archive alone cannot tell a
+  // board/cap rule exclusion from a data conflict or a ranking cut, so the
+  // prescreen receipt carries the reason counts (selection unchanged).
+  const exclusions={'invalid-code':0,'duplicate-source-security':0,'missing-name':0,'source-conflict':0,
+   'synthetic-or-simulated':0,'junk-name':0,'listed-under-30d':0,'price-unavailable':0,'board-excluded':0,'cap-too-small':0};
+  const eligible=[];
+  for(const s of universe){
+    const listed=s?.listedDate?listedDaysAgo(s.listedDate):null;
+    const reason=!codeOK(s?.code)?'invalid-code':ambiguous.has(s.code)?'duplicate-source-security':
+     !(typeof s.name==='string'&&s.name.trim())?'missing-name':
+     s.sourceConflict||s.quoteSourceConflict?'source-conflict':
+     s.synthetic||s.simulated?'synthetic-or-simulated':
+     isJunkName(s.name)||s.name.includes('N')||s.name.includes('C ')?'junk-name':
+     s.listedDate&&listed!=null&&!(listed>=30)?'listed-under-30d': // 上市满30日；备用源无上市日期时放行
+     !positive(s.price)?'price-unavailable':
+     s.code.startsWith('30')||s.code.startsWith('68')?'board-excluded': // 用户要求：剔除创业板/科创板仅主板
+     capTooSmall(s)?'cap-too-small':null; // lj 全模块<40亿不选
+    if(reason)exclusions[reason]++;else eligible.push(s);
+  }
+  // Detached copies: downstream funds enrichment mutates prescreened rows;
+  // aliasing the universe rows would rewrite the captured market generation
+  // in place while its snapshotVersion/receivedAt stay unchanged.
+  const all=eligible.map(s=>({...s}));
   // 预筛：换手/涨幅/主力流入/超跌 取并集，控制K线请求数（byDown 专供"筹码峰<11%""低位启动"这类底部条件候选）
   const byTurnover = all.filter(s=>Number.isFinite(s.turnover)&&s.turnover>=0).sort((a, b) => b.turnover - a.turnover).slice(0, 300);
   const byInflow = all.filter(s=>Number.isFinite(s.mainInflow)).sort((a, b) => b.mainInflow - a.mainInflow).slice(0, 200);
@@ -78,7 +95,8 @@ function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall}){
   const byDown = all.filter(s => Number.isFinite(s.pct) && s.pct < 0).sort((a, b) => a.pct - b.pct).slice(0, 220); // 跌幅榜：超跌/低位筹码密集
   const set = new Map();
   for (const s of [...byTurnover, ...byInflow, ...byPct, ...byDown]) set.set(s.code, s);
-  return {all,set};
+  return {all,set,exclusions:{...exclusions,providedRows:universe.length,eligible:all.length,
+   prescreened:set.size,rankingCut:all.length-set.size}};
 }
 function twoDayTurnover(stock,bars,day){
  if(!Array.isArray(bars)||bars.length<5||bars.at(-1)?.date!==day)return null;
@@ -194,4 +212,33 @@ function lookupScanStage(archive,code,{day=null}={}){
  return {stage:'outside-received-universe',status:'valid',reason:null,stagesHash:archive.stagesHash};
 }
 
-module.exports={scanCoverage,prescreenCandidates,twoDayTurnover,SCAN_STAGES,MAX_SCAN_STAGE_CODES,encodeScanStages,summarizeScanStages,validateScanStageArchive,lookupScanStage};
+// Reconcile the source-row funnel with the final per-security stages after
+// dated-listing and publication promotion. Without this the same receipt
+// carried two denominators: funnel counted outside-listing rows as
+// not-prescreened and published rows as scored, while the stage archive
+// counted neither that way and added listed-without-source-row codes.
+function reconcileScanCoverage(coverage,stages,{listing=null,published=[]}={}){
+ if(listing){
+  coverage.listing=listing;coverage.expectedListed=listing.listed;
+  for(const code of listing.missing)stages.set(code,'listed-without-source-row');
+  for(const code of listing.outside)stages.set(code,'outside-dated-listing');
+ }
+ for(const row of published)if(stages.get(row?.code)==='scored')stages.set(row.code,'published');
+ const counts={};for(const stage of SCAN_STAGES)counts[stage]=0;
+ for(const stage of stages.values())if(stage in counts)counts[stage]++;
+ const funnel=coverage.funnel;
+ funnel.exclusions={'ambiguous-source-security':counts['ambiguous-source-security'],
+  'price-unavailable':counts['price-unavailable'],'not-prescreened':counts['not-prescreened'],
+  'not-scored':counts['not-scored'],'outside-dated-listing':counts['outside-dated-listing'],
+  'listed-without-source-row':counts['listed-without-source-row']};
+ funnel.published=counts.published;
+ funnel.scored=counts.scored+counts.published;
+ funnel.stageTotal=stages.size;
+ funnel.scope='one-completed-scan-source-rows-plus-dated-listing';
+ if(listing){
+  coverage.listedScored=counts.scored+counts.published;
+  coverage.listedWithoutPoolScore=listing.listed-coverage.listedScored;
+ }
+ return coverage;
+}
+module.exports={scanCoverage,prescreenCandidates,twoDayTurnover,SCAN_STAGES,MAX_SCAN_STAGE_CODES,encodeScanStages,summarizeScanStages,validateScanStageArchive,lookupScanStage,reconcileScanCoverage};

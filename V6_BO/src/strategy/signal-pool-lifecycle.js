@@ -39,7 +39,8 @@ function sameProducer(prior,current){
  const a=producerIdentity(prior?.strategyEvidence);
  return a!==false&&current!==false&&JSON.stringify(a)===JSON.stringify(current);
 }
-const eligiblePrior=r=>r&&['observe','focus'].includes(r.stage)&&r.dataStatus==='observed-research-only'&&
+const eligiblePrior=r=>r&&['observe','focus'].includes(r.stage)&&
+ (r.dataStatus==='observed-research-only'||r.dataStatus==='unavailable'&&r.continuityRetained===true)&&
  r.misses===0&&r.streak>=1&&ruleSet(r.matched).length>0&&safeArr(r.riskIds).length===0;
 const ruleSet=ids=>[...new Set(safeArr(ids).filter(id=>typeof id==='string'&&id.length>0&&id.length<=70))].sort().slice(0,100);
 const validRules=ids=>Array.isArray(ids)&&ids.length>0&&ids.length<=100&&ids.every(id=>typeof id==='string'&&id.length>0&&id.length<=70)&&new Set(ids).size===ids.length;
@@ -121,8 +122,11 @@ function updateLifecycle({items=[],previous=[],now=Date.now(),expiryDays=7,archi
   const disputed=counts.get(symbol)!==1||ambiguousPrior.has(symbol)||
    !!(carry&&dated&&carry.lastSeen>sourceDate)||evaluatedAt>now;
   if(!qualityReady||disputed){
-   states.push({symbol,stage:carry?.stage||'archived',lastSeen:carry?.lastSeen||null,
+   // An explicitly invalid observation breaks eligibility. Only a security
+   // omitted from the scan (below) may retain prior continuity evidence.
+   states.push({symbol,name:String(carry?.name||'').slice(0,90),stage:carry?.stage||'archived',lastSeen:carry?.lastSeen||null,
     streak:carry?.streak||0,misses:carry?.misses||0,matched:[],riskIds:[],confirmed:false,
+    strategyEvidence:null,continuityRetained:false,
     dataStatus:'unavailable',evaluatedAt,discovery:null,reason:disputed?'重复、矛盾或倒序观察，禁止升级':expired?'缺少近期有效日K或历史已过期':'数据质量或来源不符合升级要求'});
    continue;
   }
@@ -136,6 +140,8 @@ function updateLifecycle({items=[],previous=[],now=Date.now(),expiryDays=7,archi
    misses=0;
    stage=blocked||hasRisk?'risk-review':streak>=2?'focus':'observe';
   }else{
+   // A valid explicit non-match withdraws the current signal even within
+   // the same session. Missing scans above preserve history separately.
    if(carry){
     misses=dayChanged?Math.min(10000,misses+1):misses;
     stage=hasRisk||blocked?'risk-review':misses>=archiveAfterMisses?'archived':'weakening';
@@ -154,8 +160,9 @@ function updateLifecycle({items=[],previous=[],now=Date.now(),expiryDays=7,archi
  for(const [symbol,prior] of prevMap){
   if(seen.has(symbol)||ambiguousPrior.has(symbol))continue;
   states.push({symbol,name:String(prior.name||'').slice(0,90),stage:prior.stage,lastSeen:prior.lastSeen,
-   streak:prior.streak,misses:prior.misses,matched:[],riskIds:[],confirmed:false,dataStatus:'unavailable',
-   evaluatedAt:Math.max(now,prior.evaluatedAt||0,readDiscovery(prior)?.lastObservedAt||0),discovery:null,reason:'本轮未覆盖该证券；保留历史状态，不升级、不计缺席'});
+   streak:prior.streak,misses:prior.misses,matched:ruleSet(prior.matched),riskIds:ruleSet(prior.riskIds),confirmed:false,dataStatus:'unavailable',
+   strategyEvidence:prior.strategyEvidence||null,continuityRetained:eligiblePrior(prior),
+   evaluatedAt:Math.max(now,prior.evaluatedAt||0,readDiscovery(prior)?.lastObservedAt||0),discovery:readDiscovery(prior),reason:'本轮未覆盖该证券；保留历史状态，不升级、不计缺席'});
  }
  if(states.length>10000)throw Error('本轮与历史证券合并超过研究池上限，拒绝静默丢弃历史');
  const pools={'新发现观察池':[],'持续确认重点池':[],'风险核对池':[],'转弱跟踪池':[]};

@@ -13,6 +13,7 @@ const {nextRecord,projectRuleDeliveryHistory}=require('../src/server/assistant-d
 const {validateAssistantPreferences}=require('../src/core/investment-assistant-preferences');
 const provenance=require('../docs/push-rules/IMPORT_PROVENANCE_20261130.json');
 const derivation=require('../docs/validation/fayo-push-integration-final-20261130/original-rules/manifest.json');
+const continuation=require('../docs/validation/digital-twin-20261211/content-safety-continuation-20261214/manifest.json');
 const root=path.resolve(__dirname,'../..');
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
 const AT=Date.parse('2026-11-30T08:50:00+08:00'),DAY='2026-11-30';
@@ -57,7 +58,8 @@ test('all original rule files remain recoverable with exact delivered bytes afte
   assert.equal(provenance.files.length,19);
   assert.equal(provenance.rootHandoffAndDeploymentImported,false);
   for(const row of provenance.files){
-    const preserved=derivation.files.find(item=>item.path===row.path);
+    const preserved=derivation.files.find(item=>item.path===row.path)||
+      continuation.preservedFiles.find(item=>item.path===row.path);
     let bytes;
     if(preserved){
       const stored=fs.readFileSync(path.join(root,preserved.preservedPath));
@@ -72,7 +74,13 @@ test('all original rule files remain recoverable with exact delivered bytes afte
 test('derived .3 catalog status distinguishes H01 support from missing production prerequisites',()=>{
   const status=createAssistantPolicyBridge().status();
   assert.equal(status.available,true);assert.equal(status.ruleSetVersion,'2026-11-30.3');
-  assert.equal(status.fingerprint,derivation.derivedCatalogFingerprint);
+  assert.equal(continuation.previousCatalogFingerprint,derivation.derivedCatalogFingerprint);
+  assert.equal(continuation.ruleSetVersion,derivation.derivedRuleSetVersion);
+  assert.equal(status.fingerprint,continuation.currentCatalogFingerprint);
+  for(const row of continuation.currentFiles){
+    const bytes=fs.readFileSync(path.join(root,row.path));
+    assert.equal(bytes.length,row.bytes,row.path);assert.equal(hash(bytes),row.sha256,row.path);
+  }
   assert.equal(status.evidenceAdapterReady,false);
   assert.equal(status.readiness.ready,false);
   assert.equal(status.readiness.checks.rules.status,'ready');

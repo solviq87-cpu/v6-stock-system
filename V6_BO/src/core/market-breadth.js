@@ -6,8 +6,8 @@ const {classifyQuoteTime,snapshotCaptureWindow}=require('./market-snapshot-quote
 const {returnDistribution}=require('./return-distribution');
 const CODE=/^\d{6}$/;
 const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s))&&new Date(Date.parse(s)).toISOString().slice(0,10)===s;
-// Keep the original display counters, but qualify decision coverage separately.
-// A first-seen copy of contradictory evidence must not drive market inference.
+// Qualified decision coverage also checks source identity. Both views exclude
+// explicit adverse observations; contradictory duplicates never win by order.
 const fakeSource=s=>typeof s==='string'&&/(?:simulat|synthetic|fixture|mock|demo|(?:^|[-_:])test(?:$|[-_:]))/i.test(s);
 const artificial=x=>['synthetic','simulated','mock','fixture','testSample'].some(k=>x?.[k]!==undefined&&x[k]!==false);
 // Explicit malformed or withdrawn evidence cannot support coverage, even when
@@ -48,27 +48,39 @@ function analyzeMarketBreadth(snapshot, options={}){
  const today=aShareCalendarDate(options.asOf??Date.now());
  if(date>today)return {usable:false,reason:'快照日期位于未来',date,source};
  const seen=new Set();let up=0,down=0,flat=0,limitUp=0,limitDown=0,amount=0,amountObserved=0,invalid=0;
+ // Duplicate rows with contradictory returns: the security enters no
+ // numerator (first-wins would let row order decide the breadth score).
+ const pctByCode=new Map(),contradictory=new Set();
+ for(const stock of stocks){
+  const code=String(stock?.code??stock?.symbol??'');
+  if(!CODE.test(code)||typeof stock?.pctChange!=='number')continue;
+  if(pctByCode.has(code)&&pctByCode.get(code)!==stock.pctChange)contradictory.add(code);
+  else pctByCode.set(code,stock.pctChange);
+ }
  for(const stock of stocks){
   const code=String(stock?.code??stock?.symbol??'');
   const change=stock?.pctChange;
-  if(!CODE.test(code)||seen.has(code)||!comparableReturn(stock)){invalid++;continue;}
+  if(!CODE.test(code)||seen.has(code)||contradictory.has(code)||!comparableReturn(stock)){invalid++;continue;}
   seen.add(code);
   if(change>0)up++;else if(change<0)down++;else flat++;
   if(stock.limitUp===true)limitUp++;
   if(stock.limitDown===true)limitDown++;
   if(typeof stock.amount==='number'&&Number.isFinite(stock.amount)&&stock.amount>=0){amount+=stock.amount;amountObserved++;}
  }
- const observed=seen.size,coverage=observed/universeSize;
- if(observed>universeSize)return {usable:false,reason:'有效股票数超过市场总数',date,source,observed,universeSize};
- if(coverage<minCoverage)return {usable:false,reason:'市场覆盖率不足',date,source,observed,universeSize,coverage:+coverage.toFixed(4),invalid};
+ const observed=seen.size,coverage=observed/universeSize,qualified=qualifyDecisionBreadth(snapshot,minCoverage);
+ // Keep the original universe and report the actual qualified count even
+ // when coverage blocks use. A failed gate is not missing coverage evidence.
+ if(observed>universeSize)return {usable:false,reason:'有效股票数超过市场总数',date,source,observed,universeSize,...qualified,decisionUsable:false,decisionBreadthScore:null,decisionMissingReason:'observed-exceeds-universe'};
+ if(coverage<minCoverage)return {usable:false,reason:'市场覆盖率不足',date,source,observed,universeSize,coverage:+coverage.toFixed(4),invalid,...qualified,decisionUsable:false,decisionBreadthScore:null,decisionMissingReason:'qualified-market-coverage-insufficient'};
  return {usable:true,date,source,observed,universeSize,coverage:+coverage.toFixed(4),invalid,up,down,flat,limitUp,limitDown,observedAmount:amountObserved&&Number.isFinite(amount)?amount:null,amountObserved,amountMissing:observed-amountObserved,
-  ...qualifyDecisionBreadth(snapshot,minCoverage),
+  ...qualified,
   breadthScore:+(100*up/observed).toFixed(2),advanceDeclineRatio:down===0?null:+(up/down).toFixed(4),
   warning:'涨跌停数量只统计来源明确标记的股票；成交额为有效记录汇总，不代表交易所认证全市场成交额'};
 }
 function comparableReturn(stock) {
  return typeof stock?.pctChange === 'number' && Number.isFinite(stock.pctChange) &&
-   stock.pctChange >= -100 && stock.pctChange <= 100 && stock.suspended !== true;
+   stock.pctChange >= -100 && stock.pctChange <= 100 && stock.suspended !== true &&
+   stock.tradable !== false && !artificial(stock) && !conflict(stock);
 }
 
 // Current cross-section for the research terminal. Keep it separate from the

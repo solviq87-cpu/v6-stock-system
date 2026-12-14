@@ -1,6 +1,6 @@
 'use strict';
 
-const { diagnosticText } = require('../../server/client-error-diagnostics');
+const { redactDiagnosticText } = require('../../server/client-error-diagnostics');
 
 const MAX_TEXT_BYTES = 64 * 1024;
 const URL_RE = /https?:\/\/[^\s<>"'`\\]+/gi;
@@ -77,7 +77,7 @@ function secretParameter(value, depth) {
   const candidate = plain.replace(URL_RE, '[nested-source-url]');
   const labels = inspectAssignments(candidate);
   if (labels.ruleId) return true;
-  return diagnosticText(labels.scan, labels.scan.length + 1) !== labels.scan;
+  return redactDiagnosticText(labels.scan) !== labels.scan;
 }
 
 /**
@@ -99,7 +99,7 @@ function reviewPushContent(text, options = {}) {
   for (const match of scan.matchAll(URL_RE)) {
     if (sensitiveUrl(match[0])) return denied('C04.02', 'SECRET_URL_FORBIDDEN');
   }
-  // diagnosticText removes *all* URL queries. Exclude the URLs already reviewed
+  // The diagnostic redactor removes all URL queries. Exclude the URLs reviewed
   // above so ordinary article links do not become false credential matches.
   scan = scan.replace(URL_RE, '[reviewed-source-url]');
   // A literal generic "token" inside an explicit prohibition is policy prose;
@@ -122,7 +122,7 @@ function reviewPushContent(text, options = {}) {
   scan = labels.scan;
   // Reuse the existing detector as a final check without truncation, whitespace
   // trimming, HTML removal, or returning any potentially partial redaction.
-  if (diagnosticText(scan, scan.length + 1) !== scan) return denied('C04.03', 'CREDENTIAL_FORBIDDEN');
+  if (redactDiagnosticText(scan) !== scan) return denied('C04.03', 'CREDENTIAL_FORBIDDEN');
 
   if (hasOtp && (options.privateChannel !== true || options.allowOtp !== true)) return denied('C04.05', 'OTP_AUTHORIZATION_REQUIRED');
   if (PRIVATE_KINDS.has(kind) && options.privateChannel !== true) {

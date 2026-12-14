@@ -107,6 +107,7 @@ test('normal market language, negations and quoted policies are admissible', () 
     '密码修改成功，请检查账户安全设置。',
     '  \n涨幅 <3% 且 >0%，成交变化仍需核验。\t\n',
     '研究<b>标注</b>保持原样，本函数不负责 HTML 净化。',
+    '多行研究\r\n股票代码 600000\t数据待核验。',
     ' \t\r\n'
   ]) assert.deepEqual(reviewPushContent(body, privateOptions), { ok: true, ruleId: null, reason: 'CONTENT_CHECK_PASSED' });
 });
@@ -151,6 +152,14 @@ test('an OTP exception never authorizes a long-term secret in the same body', ()
     '本次验证码：123456\n设备凭证：fixture-device',
     '本次验证码：123456\nhttps://example.test/?token=fixture-token',
     '本次验证码：123456\nCookie: sid=fixture-session'
+  ]) blocked(body, undefined, otpOptions);
+});
+
+test('multiline formatting never hides a credential from the shared diagnostic detector', () => {
+  for (const body of [
+    '研究备注\nrequest failed with Bearer fixture-auth-value',
+    '研究备注\r\nCookie: session=fixture-session',
+    '本次验证码：123456\n联系电话 13812345678'
   ]) blocked(body, undefined, otpOptions);
 });
 

@@ -147,3 +147,10 @@ test('diagnostics redact Basic authorization credentials before serialized field
     assert.ok(!diagnostics.diagnosticText(value, 500).includes(credential));
   }
 });
+
+test('ops: cookie/session/sign/otp/phone and log-forging newlines are redacted',()=>{
+ const {diagnosticText}=require('../src/server/client-error-diagnostics');
+ const out=diagnosticText('cookie: session=SECRET1 sign=SECRET2 otp: 123456 验证码：654321 手机13812345678\n伪造行',500);
+ for(const secret of ['SECRET1','SECRET2','123456','654321','13812345678'])assert.ok(!out.includes(secret),secret);
+ assert.ok(!out.includes('\n'));
+});

@@ -76,18 +76,33 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
   // registry completeness ruling stays pending, and no data/factor
   // independent contribution is certified from self-reported differences.
   const envInput=payload.environmentMatrix&&typeof payload.environmentMatrix==='object'&&!Array.isArray(payload.environmentMatrix)?payload.environmentMatrix:{};
+  // Caller-supplied observed cells are not this run's evidence: an observed
+  // cell whose window ends after this history's asOf (or is not a real
+  // YYYY-MM-DD window) is future/unbound identity and must not enter the
+  // matrix as an observed fact of this formation.
+  const envDay=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&
+   Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(Date.parse(v+'T00:00:00Z')).toISOString().slice(0,10)===v;
+  const suppliedCells=Array.isArray(envInput.cells)?envInput.cells:[],identityRejectedCells=[];
+  const boundCells=suppliedCells.filter(c=>{
+   if(c?.status!=='observed')return true;
+   if(envDay(c.windowStart)&&envDay(c.windowEnd)&&c.windowStart<=c.windowEnd&&c.windowEnd<=history.asOf)return true;
+   identityRejectedCells.push({declaredKey:c?.declaredKey??null,environment:c?.environment??null,
+    reasons:['observed-window-not-bound-to-history-asof']});return false;});
   const environmentMatrix=buildEnvironmentMatrix({
     environments:Array.isArray(envInput.environments)?envInput.environments:['牛','熊','震荡','弱修复','强加速','退潮','流动收缩'],
-    cells:Array.isArray(envInput.cells)?envInput.cells:[]});
+    cells:boundCells});
   const dataFactorIncrement80j=loadDataFactorIncrement80j(payload.finalEvaluationArtifacts);
   const evidence80de=buildFinalEvaluationEvidence(history,native);
   const finalEvaluation80={schemaVersion:1,mode:'dtl-final-evaluation-80dej',canTrade:false,
+    historyAsOf:history.asOf,dataFingerprint:native.dataFingerprint,
     autoPromotion:false,contributionVerified:false,
     environmentMatrix80d:{status:environmentMatrix.status,reason:environmentMatrix.reason,
       environments:environmentMatrix.environments,leafCount:environmentMatrix.leafCount,
       cellCount:environmentMatrix.cellCount,observedCells:environmentMatrix.observedCells,
       completeness:environmentMatrix.completeness,registryScope:environmentMatrix.registryScope,
       rankingGate:environmentMatrix.rankingGate,rows:environmentMatrix.rows,
+      rejectedCells:[...(environmentMatrix.rejected||[]),...identityRejectedCells],
+      suppliedCellIdentity:'caller-supplied; observed windows bound to history asOf only, content not independently verified',
       observedEvidence:evidence80de.observedMatrix,environmentDefinition:evidence80de.environmentDefinition,
       nextAction:evidence80de.observedMatrix.observedCells?'review-observed-cells':'supply-observed-environment-cells'},
     historicalEvaluation80e:{status:'formed-with-gaps',

@@ -5312,12 +5312,12 @@ async function rebuildPool({follow = false} = {}) {
     universe===S.stocks&&universeReceivedAt===S.stocksAt&&snapshotVersion===S.stocksVersion&&
     scanPaths===S.learn.paths&&scanModel===LA_DB;
   const superseded=()=>{root.mark('skipped','NO_CHANGE');return {status:'superseded',reason:'CANDIDATE_SCAN_INPUT_CHANGED'};};
-  const {prescreenCandidates,twoDayTurnover,scanCoverage}=require('./src/core/candidate-scan-coverage');
+  const {prescreenCandidates,twoDayTurnover,scanCoverage,reconcileScanCoverage}=require('./src/core/candidate-scan-coverage');
   const tradeKey=await dataTradeDay();
   const roster=exchangeRoster.forDay(tradeKey);
   const listing=require('./src/server/exchange-roster').reconcile(roster,universe,tradeKey,universeReceivedAt);
   const scanUniverse=listing?universe.filter(row=>roster.codes.has(row?.code)).map(row=>({...row,listedDate:roster.listedDates.get(row.code)})):universe;
-  const {all,set}=prescreenCandidates(scanUniverse,{isJunkName:A.isJunkName,listedDaysAgo:date=>listedDaysAgo(date,universeReceivedAt),capTooSmall});
+  const {all,set,exclusions:prescreenExclusions}=prescreenCandidates(scanUniverse,{isJunkName:A.isJunkName,listedDaysAgo:date=>listedDaysAgo(date,universeReceivedAt),capTooSmall});
   const codes = [...set.keys()];
   console.log(`[pool] 精选池候选 ${codes.length} 只，拉取K线...`);
   // 时间预算：全新部署没有 K线缓存时，700 只全靠联网拉，不给预算会拖到好几分钟
@@ -5794,16 +5794,8 @@ async function rebuildPool({follow = false} = {}) {
   if(!scanIsCurrent())return superseded();
   const stages=new Map();
   const coverage=scanCoverage({universe,prescreened:codes,scored},stages);
-  if(listing){
-    coverage.listing=listing;coverage.expectedListed=listing.listed;
-    for(const code of listing.missing)stages.set(code,'listed-without-source-row');
-    for(const code of listing.outside)stages.set(code,'outside-dated-listing');
-    let listedScored=0;
-    for(const code of roster.codes)if(stages.get(code)==='scored')listedScored++;
-    coverage.listedScored=listedScored;
-    coverage.listedWithoutPoolScore=listing.listed-listedScored;
-  }
-  for(const row of picked)if(stages.get(row.code)==='scored')stages.set(row.code,'published');
+  // One denominator for funnel and stage archive after listing/publication.
+  reconcileScanCoverage(coverage,stages,{listing,published:picked});
   // Persist the per-security scan stages into the frozen archive: the
   // in-memory stages Map alone left matured missed-selection review with
   // no evidence. The public receipt carries only counts+hash (stages are
@@ -5818,7 +5810,7 @@ async function rebuildPool({follow = false} = {}) {
   // candidateScanReceipt below is a summary-only copy of it. Keeping the
   // original freeze call shape preserves the paper follow-up contract.
   const scanReceipt = {
-    coverage, poolFunds:fundReview.summary(),
+    coverage, prescreenExclusions, poolFunds:fundReview.summary(),
     scanStages:scanStageArchive||require('./src/core/candidate-scan-coverage').summarizeScanStages(scanStageArchive),
       day:tradeKey, snapshotVersion, receivedAt:universeReceivedAt, finishedAt:Date.now(),
       strategyAttribution:V6ReferenceStrategyStats(picked,Date.now()),
@@ -21628,6 +21620,10 @@ async function init() {
   //    首轮撞上 K 线不齐 → 算不出 → 不推，且**没有启动补发** → 重启后永远不会主动补算。
   //    现在加 _nextPlanStartupCheck：启动 3 分钟 + 10 分钟后各试一次（等 K 线补齐 + 涨停池就绪）。
   const _nextPlanStartupCheck = async () => {
+    // Share nextPlanBusy with timer/health paths: startup makeup must not
+    // concurrently compute/push the same next-day plan (duplicate push).
+    if (nextPlanBusy) return;
+    nextPlanBusy = true;
     try {
       const d = new Date();
       const t = d.getHours() * 60 + d.getMinutes();
@@ -21642,6 +21638,7 @@ async function init() {
       if (pushAll(buildNextPlanMessage(), true, nextPlanNewsOptions()) !== false) nextPlanSentDate = todayStr();
       else console.log('[nextplan-boot] 推送被闸门拦下，保留今天重试机会');
     } catch (e) { console.error('[nextplan-boot] 异常:', e && e.message); }
+    finally { nextPlanBusy = false; }
   };
   setTimeout(_nextPlanStartupCheck, 180 * 1000);   // 启动 3 分钟后试一次
   setTimeout(_nextPlanStartupCheck, 10 * 60 * 1000); // 10 分钟后再兜一次
