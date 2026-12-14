@@ -328,6 +328,38 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   if(receipts.has(key)){disputedReceipts.add(key);continue;}
   receipts.set(key,windows);
  }
+ // A receipt hash proves storage integrity, not the exchange calendar. A
+ // missing calendar cannot authorize moving T+1 to another plausible bar.
+ // Cross-check each position against all retained observed prefixes for
+ // this exact freeze, security and role. Never derive sessions from bars.
+ let prefixes;
+ function consistentPrefix(key,dates){
+  if(!prefixes){
+   prefixes=new Map();
+   for(const event of events){
+    if(event.data.type!=='daily-pick-outcomes'||!Array.isArray(event.data.facts))continue;
+    for(const fact of event.data.facts){
+     if(!Array.isArray(fact)||!Array.isArray(fact[3]))continue;
+     const id=keyOf(...fact.slice(0,3));
+     if(!receipts.has(id))continue;
+     const shared=prefixes.get(id)??[];
+     for(const w of fact[3]){
+      if(w?.status!=='observed'||!horizons.includes(w.days))continue;
+      const sequence=w.days===1?[w.target]:w.windowEvidenceDates;
+      if(!Array.isArray(sequence)||sequence.length!==w.days||sequence.at(-1)!==w.target||
+         !sequence.every((d,i)=>validDay(d)&&d>(i?sequence[i-1]:day)))continue;
+      sequence.forEach((d,i)=>{
+       if(shared[i]===undefined)shared[i]=d;
+       else if(shared[i]!==d)shared[i]=null;
+      });
+     }
+     prefixes.set(id,shared);
+    }
+   }
+  }
+  const prefix=prefixes.get(key);
+  return dates.every((d,i)=>prefix?.[i]===d);
+ }
  let allOutcomesFromReceipt=Array.isArray(latest?.data.facts);
  const calendars=new Map(),openingByDay=new Map();
  // Reconstruct the execution view from the original private source prefix.
@@ -348,7 +380,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
    if(!target && c.status!=='available' && !ambiguous &&
       savedObservedValid(saved,row,h,latest?.recordedAt) &&
       saved.receivedAt<=latest.recordedAt && saved.target>day &&
-      (saved.windowEvidenceDates??[saved.target]).every(date=>date>day)){
+      consistentPrefix(receiptKey,saved.windowEvidenceDates??[saved.target])){
     const dates=saved.windowEvidenceDates??[saved.target];
     if(!history&&workspaceRoot)history=store.readEvents(workspaceRoot,{asOf:now});
     const originals=history?.filter(event=>event.hash===saved.archiveHash)??[];

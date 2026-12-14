@@ -254,10 +254,11 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
   if(originals.length!==1||!Array.isArray(originals[0].data.bars))return null;
   // Only replay calendar-backed dates. Bars cannot define trading days.
   // A legacy T+1 task already carries its entire window in the frozen target.
-  const dates=priorData.sessionWindows?.[receipt[4]]?.[task.days]??
+  const dates=priorData.sessionWindows?.[receipt[4]+'/'+row.sourceDay]?.[task.days]??
    (task.days===1?[task.target]:null);
   if(!Array.isArray(dates)||dates.length!==task.days||dates.at(-1)!==task.target||
     !dates.every((d,i)=>isAShareCalendarDate(d)&&d>(i?dates[i-1]:row.sourceDay)))return null;
+  if(row.tasks.some(t=>t.status==='registered'&&t.days<=task.days&&dates[t.days-1]!==t.target))return null;
   const check=require('./daily-pick-review').reviewOriginalPriceWindow;
   const original=check(row,dates,task.days,originals,priorOutcome.recordedAt);
   if(original.status!=='observed'||original.observationHash!==receipt[3]||original.receivedAt!==receipt[1]||
@@ -343,7 +344,7 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
    if(t.missingOriginal)task.missingOriginal=t.missingOriginal;
    if(t.outcomeStatus){
     if(t.outcomeStatus==='observed'&&hash(t.calendarEvidenceHash)&&Array.isArray(t.windowEvidenceDates)){
-     const windows=sessionWindows[t.calendarEvidenceHash]??={};
+     const windows=sessionWindows[t.calendarEvidenceHash+'/'+t.sourceDay]??={};
      const old=windows[t.days];
      if(old&&store.digest(old)!==store.digest(t.windowEvidenceDates))throw Error('同一日历的复盘交易日冲突');
      windows[t.days]=t.windowEvidenceDates;

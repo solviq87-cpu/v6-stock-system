@@ -196,3 +196,35 @@ test('an unversioned T+1 receipt cannot substitute later dates or throw on malfo
   assert.equal(result.rows[0].windows[0].status,'calendar-unknown');
  }
 });
+
+test('a real later close cannot replace T+1 under a missing calendar, even with coherent price arithmetic',t=>{
+ const cfg=setup(t);
+ observe(cfg,sessions.map((date,i)=>({...declaredBar(date),close:i===8?11.5:10.5})));
+ const first=review(cfg),journal=path.join(cfg.root,day);
+ const data=structuredClone(readEvents(journal).find(e=>e.hash===first.reviewHash).data);
+ const w=data.facts[0][3][0];
+ w.target=sessions[8];w.windowEvidenceDates=[w.target];w.ohlc.close=11.5;
+ w.rawChangePct=w.changePct=(11.5/10-1)*100;
+ appendEvent(journal,'diagnostic',data,{requestId:'changed_target',now:after+2000});
+ for(const save of [false,true]){
+  const r=review(cfg,save,after+3000,{calendarFile:missingCalendar(cfg)});
+  assert.equal(r.rows[0].windows[0].status,'calendar-unknown');
+  assert.equal(r.counts.observed,0);
+ }
+});
+
+test('mixed publication dates share the calendar but preserve separate registered windows',t=>{
+ const cfg=setup(t),when=Date.parse(day+'T09:25:00+08:00');
+ cfg.root=path.join(path.dirname(cfg.root),'mixed');
+ const rows=[days[0],day].map((d,i)=>({code:'60000'+i,price:10,priceBasis:'unadjusted',canTrade:false,
+  researchEvidence:{source:'tencent',tradeDate:d,receivedAt:when-500}}));
+ const pub=captureProducerPublication({producer:'trendScan',sourceDay:day,completePublishedList:false,
+  strategyVersion:'fixture',rows},{capturedAt:when});
+ freezeProducerPublication(cfg.root,pub,{now:when,authorize:cfg.authorize,calendarFile:cfg.calendarFile});
+ for(const row of rows)observe(cfg,[day,...sessions].map(declaredBar),after,row.code);
+ for(const r of [review(cfg),review(cfg,true,after+2000,{calendarFile:missingCalendar(cfg)})]){
+  const tasks=r.producerReview.rows.map(row=>row.tasks);
+  assert.deepEqual(tasks.map(set=>set[0].target),[day,sessions[0]]);
+  assert.equal(tasks.flat().filter(task=>task.status==='observed').length,10);
+ }
+});
