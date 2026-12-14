@@ -96,3 +96,83 @@ test('original replay preserves explicit availability and rejects source clocks 
   assert.equal(buildPaperIntentPlan({...replay,windows:{inSample:{records:[{...record,...patch}]}}},limits).intentCount,0);
  }
 });
+
+test('dated joint liquidity, volume and size keep split boundaries, blocked and unknown evidence',()=>{
+ const selected=[31,33,35,36,37].map(i=>{
+  const at=Date.parse(dates[i]+'T15:30:00+08:00');
+  return {...sig(i),signalAt:at,knownAt:at+1,recordedAt:at+2};
+ });
+ const strata=Object.fromEntries(selected.map(s=>[JSON.stringify([s.system,s.symbol,s.date]),{
+  source:'isolated-input',symbol:s.symbol,signalDate:s.date,knownAt:s.signalAt-1,recordedAt:s.signalAt,
+  tradable:true,liquidity:'thin',volumeBucket:'low',sizeBucket:'small',environment:'adverse'}]));
+ const values=Object.values(strata);
+ values[1].knownAt=selected[1].signalAt+1;
+ values[2].symbol='600001';
+ values[3].withdrawn=true;
+ const h=structuredClone(history);h.stocks[0].bars[39].volume=0;
+ const r=replayStrategyEvidence(h,bundle(selected),{stratification:strata});
+ const out=r.stratifiedOutcomes;
+ assert.equal(out.status,'descriptive-unverified');
+ assert.equal(out.dimensionCoverage.total,5);
+ assert.equal(out.dimensionCoverage.accepted,2);
+ assert.equal(out.dimensionCoverage.excluded,3);
+ assert.equal(out.joint.reduce((n,g)=>n+g.count,0),5);
+ const small=out.joint.find(x=>x.sizeBucket==='small');
+ assert.equal(small.count,2);assert.equal(small.blocked,1);assert.equal(small.matured,1);
+ assert.equal(small.bySystem.fourteen.count,2);
+ assert.equal(out.byWindow.inSample.total,1);
+ assert.equal(out.byWindow.unassigned.total,1);
+ assert.equal(out.byWindow.outOfSample.total,3);
+ assert.equal(out.tradable.tradable.count,1);
+ assert.equal(out.executionCertified,false);
+ assert.equal(out.tradable.unknown.count,3);
+ assert.equal(out.tradable.notTradable.count,1);
+ assert.equal(out.canTrade,false);
+});
+
+test('declaring tradable without the original clock does not certify an executable subset',()=>{
+ const key=JSON.stringify(['fourteen','000001',dates[31]]);
+ const out=replayStrategyEvidence(history,bundle([sig(31)]),{stratification:{[key]:{tradable:true,liquidity:'deep'}}}).stratifiedOutcomes;
+ assert.equal(out.tradable.tradable.count,0);
+ assert.equal(out.tradable.unknown.count,1);
+ assert.equal(out.dimensions.liquidity[0].value,'unknown');
+ assert.equal(out.dimensions.liquidity[0].matured,1);
+ assert.equal(out.executionCertified,false);
+});
+
+test('original replay CLI emits the joint denominator, preserves blocked eligibility, and rejects malformed strata',t=>{
+ const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
+ const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'strategy-cli-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const [h,e,o]=['history','bundle','output'].map(name=>path.join(root,name+'.json'));
+ const at=Date.parse(dates[31]+'T15:30:00+08:00');
+ const s={...sig(31),signalAt:at,knownAt:at+1,recordedAt:at+2};
+ const key=JSON.stringify([s.system,s.symbol,s.date]);
+ const row={source:'isolated-input',symbol:s.symbol,signalDate:s.date,knownAt:at-1,recordedAt:at,
+  tradable:true,liquidity:'thin',volumeBucket:'low',sizeBucket:'small'};
+ fs.writeFileSync(h,JSON.stringify(history));
+ const run=stratification=>{
+  fs.writeFileSync(e,JSON.stringify({...bundle([s]),stratification,stratificationMinSample:2}));
+  return spawnSync(process.execPath,[path.resolve(__dirname,'../scripts/strategy-evidence-replay.js'),h,e,o],{encoding:'utf8'});
+ };
+ const ok=run({[key]:row});
+ assert.equal(ok.status,0,ok.stderr);
+ const original=fs.readFileSync(o,'utf8'),report=JSON.parse(original);
+ const group=report.stratifiedOutcomes.joint[0];
+ assert.equal(group.bySystem.fourteen.eligible,1);
+ assert.equal(group.sampleBasis,'below-caller-min-sample-descriptive-only');
+ assert.equal(group.liquidity,'thin');
+ assert.equal(report.verifiedLive,false);
+ for(const value of [1,'unknown',[]]){
+  const refused=run(value);
+  assert.notEqual(refused.status,0);assert.match(refused.stderr,/分层原件/);
+  assert.equal(fs.readFileSync(o,'utf8'),original);
+ }
+ for(const patch of [{stale:'true'},{code:'600001'},{date:dates[32]},{expiresAt:at},{source:'unknown'},{evidenceStatus:'stale'},
+   {observedThrough:dates[32]},{retrievedAt:at+1},{sourceTimestamp:at+1},{receivedAt:at+1},
+   {liquidity:null,volumeBucket:null,sizeBucket:null,tradable:null}]){
+  const out=replayStrategyEvidence(history,bundle([s]),{stratification:{[key]:{...row,...patch}}}).stratifiedOutcomes;
+  assert.equal(out.dimensionCoverage.excluded,1,JSON.stringify(patch));
+  assert.equal(out.joint[0].unknownEligibility,1);
+ }
+});

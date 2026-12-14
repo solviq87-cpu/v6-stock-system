@@ -4,7 +4,7 @@
   "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
   "source": "本对话最初完整80项原文；用户2026-12-11继续要求为补充，不新增专项、不缩减范围",
   "sourceSnapshot": "dev/d1da36e48016b074edcbaaef7200c6ce104169e4（#1010准确合并；各实验仍沿独立原版本/时点，不换身份）",
-  "asOf": "2026-12-13",
+  "asOf": "2026-12-15",
   "originalItemCount": 80,
   "newProjectCreated": false,
   "original182AndRadarDenominatorsChanged": false,
@@ -1383,6 +1383,20 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch38-20261214/README.md",
       "summary": "四股500根未复权日线慢性水下37,296项独验0差异+池化复算：长期缓跌/弱反弹832行/成交萎缩H5 n=443/赚钱效应池化43.6%~47.4%描述。有限proofLimit，不证全市场持续下降，不连带14.b。",
       "testedVersion": "de59bf13"
+    },
+    {
+      "id": "E-NUMBERED39-27B",
+      "kind": "原27.b有限登记及独立复核",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch39-20261215/README.md",
+      "summary": "仅签原研究工作区四个原生体系在同来源、版本、成本、候选范围及期限内，按同日上证涨跌方向展示适用和未覆盖范围、证据失效条件、纸面通过比例与回撤及尾部、共同样本及信号日和非重叠区间的不确定性。撤回、身份冲突和口径变动须失效或重评。未确认策略实际失效阈值、样本独立性与实盘风险，不连带27.a、全市场、排名或收益。",
+      "testedVersion": "33d81a10300e2dec701d0a85eb5e14bf1283e432 + 第39批 verification.json 所列内容指纹"
+    },
+    {
+      "id": "E-NUMBERED39-36H",
+      "kind": "原36.h有限登记及独立复核",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/dated-execution-20261215/README.md",
+      "summary": "仅签原B02支持范围内，实际研究回放按证券板型、历史交易日及当日ST状态选择适用限制。保留显式边界和例外，错股、错板、时点不可靠或不支持的制度拒绝或未知。经两套账本、纸面回放、独立归因、组合、连板研究和Web镜像核实。不签全部制度、真实历史状态来源、排队、实际成交、收益或整项36。",
+      "testedVersion": "33d81a10300e2dec701d0a85eb5e14bf1283e432 + 第39批 verification.json 所列内容指纹"
     }
   ],
   "knownData": [
@@ -5866,8 +5880,8 @@
       "originalNumber": "27",
       "title": "全策略市场适配矩阵",
       "owner": "DTL（隔离实验）",
-      "taskState": "未开始",
-      "engineeringStatus": "已有可复用组件；本原条款工程覆盖待逐条件核实",
+      "taskState": "执行中",
+      "engineeringStatus": "原研究进化视图已接原四体系的适用范围、失效条件、风险暴露与统计不确定性。27.a仍需确认全部策略及同口径矩阵。",
       "experimentStatus": "本条对应实际实验及独立验收尚未逐条件绑定；不把资产存在当实验完成；本轮接续：原持续统一入口四体系各500条unknown、各0订单；旧现金账本保留，展示收益/回撤null，run9e5405e8faa14f54a8fc779c。；原三catalog研究策略同500根逐前缀价变描述完成，匹配9/22/0、资料不足30/30/500；原2461标签复用，Fraction核1500判定/60组、2172比较0不符。全部历史决策授权false，非全部策略或适配/生存优势/正式排名。",
       "dataStatus": {
         "status": "部分已定位；本条目标范围未核实",
@@ -5890,11 +5904,13 @@
       ],
       "evidence": [
         "E-RESUME-SUMMARY",
-        "E-RESUME-MONITOR"
+        "E-RESUME-MONITOR",
+        "E-NUMBERED39-27B"
       ],
       "knownLimits": [
         "原统一比较覆盖四原生系统且不授权排名/晋级；不能称全部正式/研究策略公平实绩。原未认证/unknown样本不当失败或合法零。",
-        "四体系unknown不等四体系策略失败/合法零入选或已验证零收益；缺原生独立证据/历史当时可知与成熟正式cohort，不能给适配/生存/排名。"
+        "四体系unknown不等四体系策略失败/合法零入选或已验证零收益；缺原生独立证据/历史当时可知与成熟正式cohort，不能给适配/生存/排名。",
+        "第39批按本条件原文有限核验。仅签原研究工作区四个原生体系在同来源、版本、成本、候选范围及期限内，按同日上证涨跌方向展示适用和未覆盖范围、证据失效条件、纸面通过比例与回撤及尾部、共同样本及信号日和非重叠区间的不确定性。撤回、身份冲突和口径变动须失效或重评。未确认策略实际失效阈值、样本独立性与实盘风险，不连带27.a、全市场、排名或收益。"
       ],
       "nextExecutable": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
       "acceptanceConditions": [
@@ -5907,8 +5923,11 @@
         {
           "id": "27.b",
           "requirement": "呈现适用范围、失效条件、风险暴露、统计不确定性",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-NUMBERED39-27B"
+          ],
+          "proofLimit": "仅签原研究工作区四个原生体系在同来源、版本、成本、候选范围及期限内，按同日上证涨跌方向展示适用和未覆盖范围、证据失效条件、纸面通过比例与回撤及尾部、共同样本及信号日和非重叠区间的不确定性。撤回、身份冲突和口径变动须失效或重评。未确认策略实际失效阈值、样本独立性与实盘风险，不连带27.a、全市场、排名或收益。"
         }
       ],
       "wholeItemAccepted": false
@@ -7276,7 +7295,7 @@
       "title": "真实交易规则模拟",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "按各自原文字及已有实际证据核证；本批11独立验收条件36.d,36.g,36.i，不附加其他编号的独立前提。",
+      "engineeringStatus": "按各自原文字及已有实际证据核证；本批11独立验收条件36.d,36.g,36.i，不附加其他编号的独立前提。 第39批消除36.h缺省限幅归属的工程缺口，保留原失效记录与整项边界。",
       "experimentStatus": "局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；非常规费用一次两原API：native11次拒绝透支并保持仓；ledger业务Error无最终状态，采集0不冒业务成功",
       "dataStatus": {
         "status": "本批容量输入可用；整条所需范围未齐或未逐项核实",
@@ -7287,14 +7306,7 @@
         ],
         "blocksAll80": false
       },
-      "externalBlockers": [
-        {
-          "reason": "36.h支持范围内日期/板型/ST的缺省规则归属尚未统一；是工程/原owner消费缺口，不是外部市场数据或要求全类型完美撮合。",
-          "owner": "原C执行规则/回放owner，A独立复核",
-          "releaseCondition": "统一实际caller的日期/板型/ST归属或明确unknown拒绝，并提供真实consumer回执；不以helper单测替实际回放。",
-          "blocks": "仅36.h；不阻其他独立条件"
-        }
-      ],
+      "externalBlockers": [],
       "sourceAssets": [
         "V6_BO/src/core/historical-validation.js",
         "V6_BO/src/strategy/research-v2-position-ledger-backtest.js",
@@ -7351,7 +7363,8 @@
         "E-FEE-CASH-REPORT",
         "E-FEE-CASH-RESULT",
         "E-FEE-CASH-REVIEW",
-        "E-FEE-CASH-RUN"
+        "E-FEE-CASH-RUN",
+        "E-NUMBERED39-36H"
       ],
       "knownLimits": [
         "现代ledger可消费逐日费用/结算；旧paper-replay是日线开盘/固定费用有限模型。新股无涨跌幅原模型保守拒绝，盘口排队和部分成交未认证。",
@@ -7359,7 +7372,8 @@
         "0.1%及假设10万股，模型受限104/119，中位允许72400股；不能外推实际排队、撮合、冲击成本或不同证券规模。成交额缺失119不是真实零成交或119次风险失败。",
         "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。",
         "全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。",
-        "36.h静态发现：historical-session.limitPct固定boardLimits/ST5且未用dated rateBpFor，支持范围内历史日期/板型/ST fallback归属与本仓helper合同不一致；未运行新反例，交原C/A修复或未知拒绝。36其他已签独立边界不因此改写。"
+        "36.h静态发现：historical-session.limitPct固定boardLimits/ST5且未用dated rateBpFor，支持范围内历史日期/板型/ST fallback归属与本仓helper合同不一致；未运行新反例，交原C/A修复或未知拒绝。36其他已签独立边界不因此改写。",
+        "第39批按本条件原文有限核验。仅签原B02支持范围内，实际研究回放按证券板型、历史交易日及当日ST状态选择适用限制。保留显式边界和例外，错股、错板、时点不可靠或不支持的制度拒绝或未知。经两套账本、纸面回放、独立归因、组合、连板研究和Web镜像核实。不签全部制度、真实历史状态来源、排队、实际成交、收益或整项36。"
       ],
       "nextExecutable": "优先复用已保存规则/容量/费用证据；C原owner审查异常费参数语义，合法日历/历史证券状态/费用/盘口缺项分别补证，不重跑本批，不将局部控制签整项。",
       "acceptanceConditions": [
@@ -7444,12 +7458,13 @@
         {
           "id": "36.h",
           "requirement": "按证券类型实际适用规则处理",
-          "verification": "静态发现实际规则归属缺口；未验收",
+          "verification": "已验收",
           "evidence": [
             "E-EXECUTION-RULES-REPORT",
-            "E-EXECUTION-RULES-EVIDENCE"
+            "E-EXECUTION-RULES-EVIDENCE",
+            "E-NUMBERED39-36H"
           ],
-          "proofLimit": "缺省限幅不按日期归属、ST fallback固定5%；已提供显式边界/limitPct的路径不受此静态结论泛化。未执行新反例，原C/A统一实际回放消费或不能核定时unknown。"
+          "proofLimit": "仅签原B02支持范围内，实际研究回放按证券板型、历史交易日及当日ST状态选择适用限制。保留显式边界和例外，错股、错板、时点不可靠或不支持的制度拒绝或未知。经两套账本、纸面回放、独立归因、组合、连板研究和Web镜像核实。不签全部制度、真实历史状态来源、排队、实际成交、收益或整项36。"
         },
         {
           "id": "36.i",
@@ -20177,8 +20192,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 209,
-    "newCatalogReferences": 98,
+    "catalogAfter": 211,
+    "newCatalogReferences": 100,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -20213,7 +20228,7 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 1196,
+    "assetPathsAfter": 1198,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
@@ -20371,8 +20386,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 209,
-    "newCatalogReferences": 92,
+    "catalogAfter": 211,
+    "newCatalogReferences": 94,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -20808,7 +20823,7 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 1196,
+    "assetPathsAfter": 1198,
     "newLocatedAssetPaths": 127,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
@@ -21262,6 +21277,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch38-20261214/audit.json",
       "sha256": "36c737f97f74a0fb05a7c5e0a8a53a971011b372926689e735ca51df482482d0",
       "newConditionCount": 1
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch39-20261215/audit.json",
+      "sha256": "6763e3d6380fee9c3677c2a59ca2833c924d235d2c159e6c1bf2598b5c9d83d2",
+      "newConditionCount": 2
     }
   ],
   "officialArchiveIncrement20261212": {
@@ -21752,7 +21772,7 @@
   },
   "historicalCompleteWorkbenchBindings20261214": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/complete-workbench-source-history-20261214/manifest.json",
-    "sha256": "ab7e1ce502940c1c02764380cb4a6c5d703b0fe50843f9b60bf60056505efbc6"
+    "sha256": "98cc57fbfb38c93ea4ceac9afc73b55c0f21b0148dce92a9d63f690061e99df1"
   },
   "historicalSimilarEntityQueryBindings20261214": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/similar-entity-query-source-history-20261214/manifest.json",
@@ -21760,6 +21780,10 @@
   },
   "historicalFinalEvaluationEvidenceBindings20261214": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/final-evaluation-evidence-source-history-20261214/manifest.json",
-    "sha256": "9d3db5c3e91651b4eb48d6123ba5a80f8e0f25efbf3d42a5a90e842c4aeaa568"
+    "sha256": "a01b3d716b7d8c10c82dd564b8be42186856db8fae9cf6047ea84197b27fb91b"
+  },
+  "historicalEvolutionResearchStatisticsBindings20261215": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/evolution-research-statistics-source-history-20261215/manifest.json",
+    "sha256": "9b924cc3b64b672d25bc9ceb356e8ae14f2e56c14e304c0623706e1fbccbfa1d"
   }
 }

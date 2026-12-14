@@ -1,4 +1,5 @@
 import {h,button,field,section,empty,table,format,dateTime,downloadJSON,professionalDetails} from './ui.js';
+import {evidenceFacts} from './card-system.mjs';
 import {createPublishedResearch} from './published-research-view.mjs';
 import {createResearchStatusCard} from './research-status-card.mjs';
 import {createSealedResearchCatalogue} from './sealed-research-catalogue.mjs';
@@ -18,7 +19,7 @@ Object.assign(label,{'requires-revalidation':'需要重新核验','research-vali
  nativeStrategy:'原策略同窗结果',netReturnDifferencePct:'净收益差（百分点）',maxDrawdownDifferencePct:'回撤差（百分点）',
  predefinedFusionConfigurations:'事先定义的融合配置数',meanCostDragPct:'平均成本拖累（百分点）',accountEquity:'是否为权威账户净值',
  independentObservations:'是否已证明统计独立',source:'来源',reason:'原因',status:'状态',evidence:'证据',coverage:'覆盖范围'});
-Object.assign(label,{'descriptive-only':'描述性统计'});
+Object.assign(label,{'descriptive-only':'描述性统计','research-only':'仅研究观察'});
 const sections={workflow:'交易日研究流程',market:'市场、财务与信号',lifecycle:'候选与反向证据',research:'检验、竞争与融合',trades:'成交深度复盘',ai:'AI 质量与安全'};
 const columns={code:'代码',name:'名称',status:'状态',relativeStrength:'相对强度',risk:'风险原因',score:'原评分',date:'观察日期',strategy:'策略',source:'来源',knownAt:'取得时间'};
 const priorityNames={risk:'风险与失效条件',workflow:'当前研究阶段',candidates:'候选跟踪',market:'市场相对强度',research:'验证进度',trades:'成交复盘'};
@@ -48,6 +49,79 @@ function reportSummary(report){
  if(!report)return '尚无结果。';
  return [text(report.status),report.reason,arr(report.missing).filter(x=>typeof x==='string').join('；')].filter(Boolean).join(' · ');
 }
+// A competition covers the workspace's common candidates, not the stock in
+// the query field. Keep the backend's provider, versions and horizon together.
+const competitionNames={fourteen:'十四条',bazi:'八字口诀',gpt:'GPT 五策略',python:'Python 三轮'};
+const environmentNames={'index-up':'上证上涨','index-down':'上证下跌','index-flat':'上证平盘'};
+const providerNames={tencent:'腾讯行情',eastmoney:'东方财富','native-replay':'原生回放'};
+const named=(dict,key)=>Object.hasOwn(dict,key)?dict[key]:'未知';
+// Legacy buckets can carry a direction label even when the original index
+// observation was never frozen. The picker and the body must agree.
+const knownDirection=g=>g.regimeEvidence?.status==='frozen'&&Object.hasOwn(environmentNames,g.regime);
+function competitionFacts(g,s){
+ const a=s.applicability,i=s.invalidation,r=s.riskExposure,u=s.statisticalUncertainty;
+ const known=knownDirection(g)&&
+  arr(a?.applicableRegimes).length===1&&a.applicableRegimes[0]===g.regime&&
+  ['single-environment-observed','covered-environments-observed'].includes(a.status);
+ const missing=arr(a?.uncoveredRegimes).map(key=>named(environmentNames,key));
+ const scope=known?'仅限同日'+named(environmentNames,g.regime)+
+  (missing.length?'。未覆盖'+missing.join('、'):'。其他行情下能否沿用仍未知'):
+  '环境未知或原始证据不全。补齐同日上证涨跌、来源与取得时间后复核。';
+ const conditions=arr(i?.conditions).filter(x=>typeof x==='string'&&x.trim())
+  .map(x=>x.replace('regime证据身份/hash/日期','环境证据的身份、摘要或日期'));
+ const gate=g.rankingConclusion?.gate;
+ const hasCounts=(...items)=>items.every(n=>Number.isSafeInteger(n)&&n>=0);
+ const countsKnown=hasCounts(u?.commonSamples,u?.commonDates,u?.nonOverlappingPeriods);
+ const sample=countsKnown?countText(u.commonSamples)+' 个共同样本，跨 '+countText(u.commonDates)+' 个信号日，'+
+  countText(u.nonOverlappingPeriods)+' 个不重叠区间。区间之间仍可能相关。':'缺共同样本与日期统计，无法判断稳定性。';
+ const gap=countsKnown&&u.status==='insufficient-common-samples'&&hasCounts(gate?.requiredCommonSamples,gate?.requiredCommonDates)&&
+  (u.commonSamples<gate.requiredCommonSamples||u.commonDates<gate.requiredCommonDates)
+  ?'样本不足，积累到 '+countText(gate.requiredCommonSamples)+' 个共同样本和 '+countText(gate.requiredCommonDates)+' 个信号日后再评估。':'';
+ const risk=r?.status==='descriptive-only'&&finite(r.exposurePct)&&hasCounts(r.passed,r.rejected,r.commonSamples)&&
+  r.passed+r.rejected===r.commonSamples&&r.commonSamples===g.commonSamples?
+  '通过 '+countText(r.passed)+' / '+countText(r.commonSamples)+'（'+pct(r.exposurePct)+'），未通过 '+countText(r.rejected)+
+  (finite(r.pathMaxDrawdownPct)?'。纸面路径最大回撤 '+pct(r.pathMaxDrawdownPct)+'。':'。纸面回撤未知，需补齐非重叠区间的完整价格路径。')+
+  (r.passed===0?'没有通过样本，无法估算尾部表现。':finite(r.selectedTailMean5Pct)?
+  '通过样本中最差 5% 的平均净变化 '+pct(r.selectedTailMean5Pct)+'（'+countText(s.selectedOutcome?.tailCount)+' 个样本）。':
+  '缺少通过样本的净变化，补齐后才能估算尾部表现。'):
+  '缺少同口径纸面观察，补齐原判断、成本和成熟结果后再评估。';
+ return h('div',{class:'fy-stack'},
+  h('header',{},h('h3',{},named(competitionNames,s.system)+' · '+(g.versions?.[s.system]||'版本未知')),
+   h('p',{},'个股行情 · '+named(providerNames,g.provider)+' · 不复权 · '+countText(g.distinctSymbols)+' 只证券')),
+  evidenceFacts([['适用范围',scope],['风险暴露',risk],['统计不确定性',sample+gap],
+   ['失效条件',conditions.length?conditions.join('。')+'。上述条件仅限制证据的使用，策略本身何时失效尚未确认。':
+    '缺少原失效条件，需由研究和策略负责人核实后重评。']]));
+}
+export function competitionPanel(c,{asOf,horizon}){
+ const title='四策略竞争',wait=reason=>section(title,'研究工作区 · 共同候选',
+  h('p',{class:'fy-note'},reason+' 暂不能判断适用范围、失效条件、风险暴露和统计不确定性。'));
+ if(!c||!Array.isArray(c.groups))return wait('未收到原策略比较报告，请刷新证据。');
+ if(!Number.isSafeInteger(asOf)||asOf<=0||asOf>Date.now()||c.asOf!==asOf||
+  c.groups.some(g=>g?.horizon!==horizon||g.regimeEvidence?.knownAtRange?.[1]>asOf))
+  return wait('比较报告的截止时间、证据时点或观察窗口与本次查询不符，请重新读取。');
+ if(c.researchOnly!==true||c.canTrade!==false||c.canNotify!==false||c.denominator?.reconciled!==true)
+  return wait('研究用途或共同样本分母尚未核对，请核实原报告后刷新。');
+ const raw=professionalDetails('专业指标、原始样本与检验限制',evidence(c));
+ const description='工作区共同候选 · T+'+horizon+' · 截至 '+dateTime(asOf)+'（北京时间）';
+ if(!c.groups.length)return section(title,description,
+  h('p',{class:'fy-note'},(c.reason||'缺少共同样本')+'。适用范围、失效条件、风险暴露和统计不确定性均未知。积累同窗原判断、行情及成熟结果后再评估。'),raw);
+ const groups=select(c.groups.map((g,index)=>[String(index),
+  '第 '+(index+1)+' 组 · '+(knownDirection(g)?environmentNames[g.regime]:'环境未核实')]),'0');
+ const systems=select(Object.entries(competitionNames),'fourteen');
+ groups.setAttribute('aria-label','环境分组');systems.setAttribute('aria-label','原体系');
+ const body=h('div',{'aria-live':'polite'});
+ function show(){
+  const g=c.groups[Number(groups.value)];
+  const rows=arr(g?.systems).filter(s=>s?.system===systems.value);
+  body.replaceChildren(rows.length===1?competitionFacts(g,rows[0]):
+   h('p',{class:'fy-note'},'该组缺少唯一的体系记录，暂不展示指标。请核对版本和样本后重读。'));
+ }
+ groups.addEventListener('change',show);systems.addEventListener('change',show);show();
+ return section(title,description,
+  h('p',{},'仅比较四个原体系的纸面结果。通过比例不代表账户仓位，单一环境或期限不能证明长期优势。排名另需独立验证。'),
+  h('div',{class:'fy-research-status fy-stack','data-competition-scope':true},
+   h('div',{class:'fy-toolbar'},field('环境分组',groups),field('原体系',systems)),body),raw);
+}
 function riskSummary(r){
  const counter=r.workflow?.counterEvidence,validity=r.market?.signalValidity;
  return [...arr(counter?.opposition).map(x=>x.reason||x.text),...arr(r.market?.financialHealth?.risks).map(x=>x.reason),...arr(validity?.reasons)].filter(Boolean).join('；')||'缺少可核对的风险结论，请检查来源与失效条件。';
@@ -73,7 +147,7 @@ export function renderEvolution(ctx){
  const sealed=createSealedResearchCatalogue(ctx,{getScope:()=>({symbol:symbol.value.trim(),asOf:at.value?Date.parse(at.value+'+08:00'):Date.now()})});
  const search=h('input',{type:'search',maxlength:120,placeholder:'代码、名称或风险原因','aria-label':'候选搜索'}),state=select(Object.entries(label).filter(([k])=>['all','selected','observe','upgraded','downgraded','rejected','reentered','invalidated','unknown'].includes(k)),'all'),group=select([['all','全部分组']],'all');
  state.setAttribute('aria-label','生命周期状态');group.setAttribute('aria-label','自选分组');horizon.setAttribute('aria-label','观察窗口');
- let data=null,draft=defaults(),revision=0,epoch=0,dirty=false,loaded=false,saving=false,pending=null,diagnostics=null,draftTurn=0,layoutReceiptTurn=0;
+ let data=null,competition=null,draft=defaults(),revision=0,epoch=0,dirty=false,loaded=false,saving=false,pending=null,diagnostics=null,draftTurn=0,layoutReceiptTurn=0;
  if(memory.evolution){draft={...defaults(),...memory.evolution.draft};revision=memory.evolution.revision||0;dirty=memory.evolution.dirty===true;symbol.value=memory.evolution.symbol||symbol.value;at.value=memory.evolution.at||'';horizon.value=memory.evolution.horizon||'5';}
  const linked=ctx.researchLink?.target==='lab/evolution'?ctx.researchLink:null;
  if(linked){symbol.value=linked.code;at.value=researchCutoffInput(linked);}
@@ -102,11 +176,12 @@ export function renderEvolution(ctx){
    const requested=query(),r=await ctx.api('/api/research/evolution?'+requested,{signal:ctx.signal});if(!current(turn))return;
    if(!r.ok||r.result?.mode!=='fayo-intelligence-evolution')throw Error(r.error||'研究报告不可用。');
    if(requested.has('symbol')&&r.result.code!==requested.get('symbol')||requested.has('asOf')&&r.result.asOf!==Number(requested.get('asOf')))throw Error('返回的研究证券或历史截点不匹配。');
-   data=r.result;diagnostics=null;
-   if(Object.hasOwn(data,'publishedResearch')){published.replace(data.publishedResearch);researchStatus.replace(data.publishedResearch);}
    // The original archive chooses the initial symbol. Read that explicit
    // symbol once more so the server can attach its existing live quote.
-   if(!requested.has('symbol')&&/^\d{6}$/.test(data.code||'')){symbol.value=data.code;return await load({saved,restoreTurn,receiptTurn});}
+   if(!requested.has('symbol')&&/^\d{6}$/.test(r.result.code||'')){symbol.value=r.result.code;return await load({saved,restoreTurn,receiptTurn});}
+   competition=competitionPanel(r.result.statistics?.competition,{asOf:r.result.asOf,horizon:Number(requested.get('horizon'))});
+   data=r.result;diagnostics=null;
+   if(Object.hasOwn(data,'publishedResearch')){published.replace(data.publishedResearch);researchStatus.replace(data.publishedResearch);}
    let retainedRestore=false,staleRestore=false;
    if((!loaded&&!memory.evolution)||saved){
     const preferences=data.workflow.preferences;
@@ -188,7 +263,7 @@ export function renderEvolution(ctx){
  });
  for(const el of [search,state,group])el.addEventListener(el===search?'input':'change',event=>{draft.search=search.value;draft.status=state.value;draft.activeGroup=group.value;changed();if(!event.isComposing)render();});
  search.addEventListener('compositionend',()=>{draft.search=search.value;changed();render();});
- ctx.signal?.addEventListener('abort',()=>{memory.evolution={draft:capture(),revision,dirty,symbol:symbol.value,at:at.value,horizon:horizon.value};epoch++;data=null;diagnostics=null;panels.replaceChildren();summary.replaceChildren();settings.replaceChildren();},{once:true});
+ ctx.signal?.addEventListener('abort',()=>{memory.evolution={draft:capture(),revision,dirty,symbol:symbol.value,at:at.value,horizon:horizon.value};epoch++;data=null;competition=null;diagnostics=null;panels.replaceChildren();summary.replaceChildren();settings.replaceChildren();},{once:true});
  function renderSettings(){
   settings.replaceChildren();const density=select([['comfortable','舒适'],['compact','紧凑']],draft.density);density.setAttribute('aria-label','显示密度');density.addEventListener('change',()=>{draft.density=density.value;applyControls();changed();});
   const groupName=h('input',{maxlength:40,placeholder:'例如：核心观察','aria-label':'新分组名称'}),symbols=h('input',{placeholder:'600000,000001','aria-label':'分组证券代码'});
@@ -257,7 +332,8 @@ export function renderEvolution(ctx){
    details('完整生命周期',rowTable([['代码',x=>x.code],['变化',x=>text(x.previousState)+' → '+text(x.state)],['依据',x=>x.reason],['原观察时间',x=>dateTime(x.at)],['版本',x=>x.version||'未知']],lc.rows)),details('入选与落选后续路径',evidence(lc.followup)));
   const research=panel('research',reportSummary(s.competition),
    section('历史相似案例','相似度用于检索；收益分布只来自已成熟且合格的标签。',similarCaseReadout(similar,{symbol:data.code,asOf:data.asOf},ctx,{onResearch:code=>{if(!at.value)at.value=researchCutoffInput({cutoff:data.asOf});symbol.value=code;draft.selectedCode=code;ctx.setReadingStock?.(code);void load();}}),details('分布、失败样本与维度',evidence({distributions:similar.distributions,failures:similar.failure,excursions:similar.excursions,missing:similar.missing,optionalMissing:similar.optionalMissing,dimensions:similar.dimensions}))),
-   ...[['competition','四策略竞争'],['benchmarks','同窗基准'],['robustness','稳健性与敏感性'],['overfitting','多重试验与过拟合'],['fusion','研究融合与消融'],['expectation','净交易期望']].map(([id,title])=>section(title,reportSummary(s[id]),professionalDetails('专业指标、原始样本与检验限制',evidence(s[id])))),
+   competition,
+   ...[['benchmarks','同窗基准'],['robustness','稳健性与敏感性'],['overfitting','多重试验与过拟合'],['fusion','研究融合与消融'],['expectation','净交易期望']].map(([id,title])=>section(title,reportSummary(s[id]),professionalDetails('专业指标、原始样本与检验限制',evidence(s[id])))),
    section('未来泄漏审计与指标预热','使用原策略函数检查截断、未来扰动、增量更新及重启恢复。',diagnosticButton,evidence(diagnostics||s.diagnostics)),
    details('第四阶段指标与成熟标签',h('p',{class:'fy-muted'},'复用原日线和已保存诊断，按真实取得时点读取。当前只展示研究值；增量选股效果和成交能力尚未认证。'),
     (diagnostics||s.diagnostics)?.stage4Indicators?.reason?h('p',{},(diagnostics||s.diagnostics).stage4Indicators.reason):null,

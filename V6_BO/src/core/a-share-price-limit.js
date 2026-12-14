@@ -39,6 +39,13 @@ function boardOf(code){
 function rateBpFor({code,st,asOf}){
  const board=boardOf(code);
  if(!board)return {status:'unknown',reason:'unsupported-code'};
+ return rateBpForBoard({board,st,asOf});
+}
+// An anonymous research chart may declare a board without an instrument code.
+// Never invent a sample code or use this path to repair an invalid code.
+function rateBpForBoard({board,st,asOf}){
+ if(!['sh-main','sz-main','main','star','chinext','bse'].includes(board))
+  return {status:'unknown',reason:'unsupported-board'};
  if(!day(asOf))return {status:'unknown',reason:'invalid-as-of'};
  const stFlag=st===true;
  switch(board){
@@ -81,4 +88,4 @@ function exactLimitPrices({code,preClose,st,asOf,noLimit=false}){
 // 边界恰好相等视为触及涨/跌停（整数分比较，无浮点容差）。
 function isLimitUp(priceCents,limitUpCents){return Number.isSafeInteger(priceCents)&&Number.isSafeInteger(limitUpCents)&&priceCents>=limitUpCents;}
 function isLimitDown(priceCents,limitDownCents){return Number.isSafeInteger(priceCents)&&Number.isSafeInteger(limitDownCents)&&priceCents<=limitDownCents;}
-module.exports={exactLimitPrices,roundToTickCents,minimumChangeApplies,boardOf,rateBpFor,isLimitUp,isLimitDown,priceToTickCents};
+module.exports={exactLimitPrices,roundToTickCents,minimumChangeApplies,boardOf,rateBpFor,rateBpForBoard,isLimitUp,isLimitDown,priceToTickCents};

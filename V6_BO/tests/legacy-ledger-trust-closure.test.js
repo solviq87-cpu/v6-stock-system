@@ -17,16 +17,30 @@ function run(s,extra={}){
   selectCandidates:(_rows,day)=>day===27?[s.symbol]:[],...extra});
 }
 
-for(const [market,upper,lower] of [['main',11,9],['chinext',12,8],['star',12,8],['bse',13,7]]){
+// Keep the exact previous bounds and slippage checks on each matching board.
+// The former 600000 / non-main pairs are retained as rejection cases below.
+for(const [market,symbol,upper,lower] of [['main','600000',11,9],['chinext','300001',12,8],
+ ['star','688001',12,8],['bse','830799',13,7]]){
  test(`old ledger keeps buy and sell slippage inside ${market} price limits`,()=>{
-  const buy=stock('600000',market);
+  const buy=stock(symbol,market);
   Object.assign(buy.bars[28],{open:upper-.01,high:upper,low:10,close:10});
   const bought=run(buy,{slippageBps:100}).orders.find(o=>o.day===28&&o.side==='buy'&&o.status==='filled');
   assert.ok(bought);assert.equal(bought.price,upper);
-  const sell=stock('600000',market);
+  const sell=stock(symbol,market);
   Object.assign(sell.bars[29],{open:lower+.01,low:lower,high:10,close:10});
   const sold=run(sell,{slippageBps:100}).orders.find(o=>o.day===29&&o.side==='sell'&&o.status==='filled');
   assert.ok(sold);assert.equal(sold.price,lower);
+ });
+ if(market!=='main')test(`old ledger rejects 600000 mislabeled as ${market}`,()=>{
+  const buy=stock('600000',market);
+  Object.assign(buy.bars[28],{open:upper-.01,high:upper,low:10,close:10});
+  const result=run(buy,{slippageBps:100});
+  assert.equal(result.orders.find(o=>o.day===28&&o.side==='buy').status,'blocked');
+  assert.equal(result.orders.some(o=>o.status==='filled'),false);
+  const sell=stock('600000',market);
+  sell.bars[28].upperLimit=11; // explicit boundary lets us exercise the conflicting exit
+  Object.assign(sell.bars[29],{open:lower+.01,low:lower,high:10,close:10});
+  assert.equal(run(sell,{slippageBps:100}).orders.find(o=>o.day===29&&o.side==='sell').status,'blocked');
  });
 }
 

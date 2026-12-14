@@ -1,0 +1,68 @@
+{
+  "mode": "as-of-negative-control",
+  "conditions": [
+    "80.d",
+    "80.e"
+  ],
+  "entryPoint": "runCompleteWorkbench.finalEvaluation80",
+  "refs": [
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/ARCHIVE_INDEX.json",
+      "bytes": 785,
+      "sha256": "2babd25026b6e35f3240862206de2dd06ffab5198beaf9f0a8f4a1310defce3a"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz",
+      "bytes": 40538,
+      "sha256": "5466fe090d9829b892fc4a9078f7d003e50319618133cce2bfdebd0187a243f8"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/receipt.json",
+      "bytes": 12031,
+      "sha256": "d7f00861665ef25bf343cb4f75d5d02ca0e9e96b7537dd16885e417698449574"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/consumer-receipt.json",
+      "bytes": 10580,
+      "sha256": "4b17378ffffce82e4a64141fb6719172b9826c0f5a86af22d721a2eb0116decd"
+    },
+    {
+      "path": "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json",
+      "bytes": 9018,
+      "sha256": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b"
+    }
+  ],
+  "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+  "originalTimestamp": 1796043917596,
+  "observationFirst": "2026-06-05",
+  "observationLast": "2026-11-30",
+  "barCount": 120,
+  "originalTimePreserved": true,
+  "inputHash": "5efcfb8cba4d7f0c36d5ad5892d196dfe1cffb22747f8ff9c34f47480417a34d",
+  "receiptAfterSession": 119,
+  "matrix": {
+    "declared": 378,
+    "observed": 0,
+    "evidenceCells": 108,
+    "datedObservations": 0,
+    "datedUnknown": 108
+  },
+  "leaves": {
+    "declared": 54,
+    "evaluated": 0,
+    "unknown": 54,
+    "covered": []
+  },
+  "cellsHash": "52143b1a426f5a632c9540abfdb6bb050bce23018027e1581cfdbe8d7598e4fa",
+  "leavesHash": "9fe2499ff3dff6a56c82ad3afeafba6187b7372dce9d6455267857cee108ac39",
+  "environmentDays": {
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "unknown": 120
+  },
+  "repeatedMarketStudy": false,
+  "positiveStudyVerified": false,
+  "verifiedLive": false,
+  "canTrade": false
+}

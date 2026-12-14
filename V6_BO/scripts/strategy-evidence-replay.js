@@ -7,7 +7,9 @@ function main(args=process.argv.slice(2)){
  const [history,evidence,output]=args.map(x=>path.resolve(x));
  if(new Set([history,evidence,output]).size!==3)throw Error('输入与输出路径不能相同');
  for(const p of [history,evidence])if(fs.statSync(p).size>30*1024*1024)throw Error('输入文件超过30MB');
- const report=replayStrategyEvidence(JSON.parse(fs.readFileSync(history)),JSON.parse(fs.readFileSync(evidence)));
+ const bundle=JSON.parse(fs.readFileSync(evidence));
+ const report=replayStrategyEvidence(JSON.parse(fs.readFileSync(history)),bundle,{
+  stratification:bundle?.stratification,stratificationMinSample:bundle?.stratificationMinSample});
  const tmp=output+'.tmp-'+process.pid;
  try{fs.writeFileSync(tmp,JSON.stringify(report,null,2)+'\n',{mode:0o600});fs.renameSync(tmp,output);}finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp);}
  console.log(JSON.stringify({mode:report.mode,splitDate:report.splitDate,output}));return report;

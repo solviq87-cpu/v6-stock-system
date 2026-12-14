@@ -3,7 +3,7 @@ import universeModule from './vendor/historical-universe.js';
 import sessionModule from './vendor/historical-session.js';
 
 const {universeObservation} = universeModule;
-const {atLockedLimit, limitPct, historicalLimitEvidence} = sessionModule;
+const {atLockedLimit, limitPct, historicalLimitEvidence, historicalSecurityState} = sessionModule;
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 const round = value => finite(value) ? Number(value.toFixed(6)) : null;
 const mode = 'research-only';
@@ -111,10 +111,8 @@ function seriesFor(stock, end) {
   return {stock, bars, values};
 }
 function stateAt(stock, bar) {
-  return {isST: bar.isST ?? stock.isST, suspended: bar.suspended ?? stock.suspended,
-    tradable: bar.tradable ?? stock.tradable, isDelisting: bar.isDelisting ?? stock.isDelisting,
-    limitPct: bar.limitPct ?? stock.limitPct,
-    noPriceLimit: bar.noPriceLimit ?? stock.noPriceLimit, ipoNoLimit: bar.ipoNoLimit ?? stock.ipoNoLimit};
+  return {...historicalSecurityState(stock, bar),
+    isDelisting: bar.isDelisting === undefined ? stock.isDelisting : bar.isDelisting};
 }
 function riskReason(stock, bar, {sell = false} = {}) {
   const state = stateAt(stock, bar);
@@ -122,7 +120,7 @@ function riskReason(stock, bar, {sell = false} = {}) {
     return '交易状态字段无效';
   if (!sell && (state.isST || state.isDelisting)) return 'ST或退市风险，禁止新增研究仓位';
   if (state.suspended || state.tradable === false || bar.volume === 0) return '停牌、零成交量或明确不可交易';
-  if (state.noPriceLimit || state.ipoNoLimit || limitPct({...stock, ...state}) === null)
+  if (state.noPriceLimit || state.ipoNoLimit || limitPct({...stock, ...state}, bar.date, bar) === null)
     return '涨跌停制度未知或当前制度不受支持';
   return null;
 }

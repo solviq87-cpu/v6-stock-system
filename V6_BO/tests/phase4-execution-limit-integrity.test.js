@@ -117,13 +117,28 @@ test('stage4 B02 original ledger backtest actually fills the flat dated opening 
 test('stage4 B02 exact rounding preserves supplied percentages and does not certify old, unknown or BSE minimum displacement',()=>{
  for(const security of [{market:'main',code:'600000'},{market:'main',symbol:'000001'}])
   for(const date of ['2026-07-03',undefined,'2026-02-30'])
-   for(const side of ['buy','sell'])assert.deepEqual(both({date,open:.02},{close:.02},security,side),
-    {blocked:true,boundary:.02,reason:'开盘触及涨跌停，无法确认排队成交'});
- for(const security of [{market:'main',code:'123456'},{market:'main'},{market:'unknown',code:'600000',limitPct:10}])
+   for(const side of ['buy','sell']){
+    const lock=both({date,open:.02},{close:.02},security,side);
+    if(date==='2026-02-30'){
+     assert.equal(lock.blocked,true);assert.equal(lock.boundary,undefined);assert.match(lock.reason,/日期/);
+    }else assert.deepEqual(lock,{blocked:true,boundary:.02,reason:'开盘触及涨跌停，无法确认排队成交'});
+   }
+ const unsupported=both({date:'2026-12-03',open:.02},{close:.02},{market:'main',code:'123456'},'buy');
+ assert.equal(unsupported.blocked,true);assert.equal(unsupported.boundary,undefined);assert.match(unsupported.reason,/制度/);
+ for(const security of [{market:'main'},{market:'unknown',code:'600000',limitPct:10}])
   assert.equal(both({date:'2026-12-03',open:.02},{close:.02},security,'buy').boundary,.02);
  assert.equal(both({date:'2026-12-03',open:.01},{close:.01},{market:'bse',code:'830799'},'buy').boundary,.01);
- assert.equal(both({date:'2026-12-03',open:10},{close:10},{market:'main',code:'600000',isST:true},'buy').boundary,10.5,
-  'do not substitute the research rate table for the existing five-percent ST caller contract');
+ // Preserve the 5% inference before the B02 baseline switch and the
+ // original caller's explicit exception, separately from the dated fallback.
+ for(const code of ['600000','000001']){
+  const st={market:'main',code,isST:true};
+  for(const date of [undefined,'2026-07-03'])
+   assert.equal(both({date,open:10},{close:10},st,'buy').boundary,10.5);
+  for(const date of ['2026-07-06','2026-12-03']){
+   assert.equal(both({date,open:10},{close:10},st,'buy').boundary,11);
+   assert.equal(both({date,open:10},{close:10},{...st,limitPct:5},'buy').boundary,10.5);
+  }
+ }
  assert.equal(both({date:'2026-12-03',open:10},{close:10},{market:'chinext',symbol:'300750',limitPct:10},'buy').boundary,11);
  assert.equal(both({date:'2026-12-03',open:.02,upperLimit:.02},{close:.02},{market:'main',code:'600000'},'buy').blocked,true,
   'an explicit observed boundary remains authoritative rather than being silently recomputed');

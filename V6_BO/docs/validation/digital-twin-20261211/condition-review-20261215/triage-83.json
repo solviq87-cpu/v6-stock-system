@@ -1,0 +1,1575 @@
+{
+  "snapshot": {
+    "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
+    "scope": "仅复核以下两个源码截点。以 #168 及 acceptance-80.json 为准，本附件不签收、不改原分母。源码路径只证明已有入口或可核缺口，历史结果沿原回执及其限制，不以测试替代真实应用。",
+    "dev": "3b5d1afefc727635fad630096c059a3fe8afc68f",
+    "devTree": "52c8c40679962118bc61756fa816d8bd6d9a3590",
+    "candidate": "23ffa46186caf81c6a0a3b29752c3ad2df2eae8e",
+    "candidateTree": "30d0ae6c8bfb8639a8d8bf6b3182c0d49ed47bd1",
+    "requirementsFingerprint": "3d0c6dea7ca50f5d4fa55247e8ea9694821eef5d4e430fce6cc3155ba4dc93d9",
+    "snapshotUnchangedItemProjection": true,
+    "originalItems": 80,
+    "acceptedItems": 43,
+    "remainingItems": 37,
+    "originalConditions": 452,
+    "acceptedConditions": 369,
+    "remainingConditions": 83,
+    "newAcceptances": 0
+  },
+  "categories": [
+    {
+      "category": 1,
+      "count": 0,
+      "meaning": "现有证据足以直接签收"
+    },
+    {
+      "category": 2,
+      "count": 2,
+      "meaning": "可由现有资料和权限补齐工程或展示后核签"
+    },
+    {
+      "category": 3,
+      "count": 81,
+      "meaning": "最终核签仍需原件、用途、原责任口径或自然成熟证据，工程部分可并行处理"
+    }
+  ],
+  "historicalComparison": {
+    "basis": "用户交接给定差集，未独立读取旧 PDF",
+    "priorOwnerIds": 81,
+    "stillOpen": 78,
+    "acceptedAndExcluded": [
+      "09.b",
+      "14.a",
+      "47.b"
+    ],
+    "additionalOpen": [
+      "09.f",
+      "09.p",
+      "50.e",
+      "53.e",
+      "80.i"
+    ]
+  },
+  "twoConditionsSignedButWholeItemNotSigned": [
+    54
+  ],
+  "groups": [
+    {
+      "group": "策略、环境和成交",
+      "count": 12,
+      "rows": [
+        {
+          "id": "27.a",
+          "requirement": "全部现有策略按环境建立历史表现矩阵",
+          "category": 3,
+          "evidenceRefs": [
+            "清单",
+            "逐叶",
+            "第37批"
+          ],
+          "existingEvidence": "已列 54 叶。两环境 108 格实测 6 格，102 格未知，另七环境 378 格尚无已观测格",
+          "gap": "全部策略边界、环境定义和逐叶同窗历史不足",
+          "owner": "C/QS、DAT",
+          "releaseCondition": "原责任方确定策略范围及分组，补齐各叶输入后以原历史入口生成可复核的矩阵",
+          "engineeringAction": "保留未归类规则、未接线与未评价的区别，核对逐格有效分母",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "27.b",
+          "requirement": "呈现适用范围、失效条件、风险暴露、统计不确定性",
+          "category": 2,
+          "evidenceRefs": [
+            "适用",
+            "环境验证",
+            "生存"
+          ],
+          "existingEvidence": "策略比较已输出四个维度，生存报告保留负尾和适用限制",
+          "gap": "需核实原消费者可见四维。现失效触发器限于证据失效，策略失效仍未知",
+          "owner": "C/D、QS，A 复核",
+          "releaseCondition": "原读侧对照覆盖范围、何时失效、暴露与不确定性，说明未知和重评条件后按呈现范围独立核签",
+          "engineeringAction": "接入现有展示或绑定已有完整读回，不等候 27.a 全策略证据",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "28.a",
+          "requirement": "研究极端下仍有统计优势和明显退化的策略",
+          "category": 3,
+          "evidenceRefs": [
+            "生存",
+            "适用"
+          ],
+          "existingEvidence": "单股三规则候选数 9、22、0，原四体系各 2,500 条未知",
+          "gap": "无足以区分极端环境优势与退化的合格策略样本",
+          "owner": "QS、C、DAT",
+          "releaseCondition": "冻结极端口径与比较基准，按策略验证成熟样本的优势、退化和不确定性",
+          "engineeringAction": "保留未评估、未成交与负尾，避免把价变当净收益",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "31.a",
+          "requirement": "全部现有正式策略独立历史验证",
+          "category": 3,
+          "evidenceRefs": [
+            "清单",
+            "生存"
+          ],
+          "existingEvidence": "四体系与 GPT 包五子项可枚举。旧回放各体系成交平仓数为 0",
+          "gap": "正式范围、版本、因子快照、独立三轮来源等未齐",
+          "owner": "C、DAT",
+          "releaseCondition": "确认正式策略清单及所需输入，逐策略留存原时点独立回放及失败记录",
+          "engineeringAction": "原生运行器和归档同时保留子项身份，不反填旧档",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "31.b",
+          "requirement": "全部现有研究策略独立历史验证",
+          "category": 3,
+          "evidenceRefs": [
+            "清单",
+            "逐叶",
+            "第37批"
+          ],
+          "existingEvidence": "原引擎实际评价 3 个仅依赖日线的剧本。54 叶中 51 叶仍未知",
+          "gap": "研究范围未定，研究 36 条时点特征及其他剧本评分缺失",
+          "owner": "C/QS、DAT",
+          "releaseCondition": "明确研究名册和未归类条目，补原时点特征、评分及相应历史，逐条验证",
+          "engineeringAction": "区分原引擎可调与原生日线运行器接入，保留执行状态",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "32.j",
+          "requirement": "分析实际可成交表现",
+          "category": 3,
+          "evidenceRefs": [
+            "形态",
+            "第37批"
+          ],
+          "existingEvidence": "32.h 仅单股五形态环境分层。另四股有 9,844 个已供价格标签、156 个超窗",
+          "gap": "无对应日期的成交资格、实际可进出及费用证据",
+          "owner": "DAT/C、QS",
+          "releaseCondition": "绑定逐日状态、原信号、可成交价格和费用，按各形态验证并保留未成交原因",
+          "engineeringAction": "将可成交与价变标签分列，不重算旧 600 标签",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "36.h",
+          "requirement": "按证券类型实际适用规则处理",
+          "category": 2,
+          "evidenceRefs": [
+            "制度",
+            "日期",
+            "组合",
+            "规则缺口"
+          ],
+          "existingEvidence": "原命中边界和整数分计算可复用。此截点历史调用方仍固定 ST 5%",
+          "gap": "历史限幅与按日期的板型规则不一致，显式日状态和缺省路径须分别验",
+          "owner": "C、A",
+          "releaseCondition": "原调用方以证券类型、历史日和特殊状态选适用规则或拒绝，独审覆盖显式边界与跨生效日反例",
+          "engineeringAction": "复用日期规则，保留显式边界和未知拒绝，不动 #1068",
+          "verificationAtSnapshot": "静态发现实际规则归属缺口；未验收"
+        },
+        {
+          "id": "40.a",
+          "requirement": "研究不同成交量、股票规模和市场流动性下的策略可执行程度",
+          "category": 3,
+          "evidenceRefs": [
+            "容量",
+            "准入"
+          ],
+          "existingEvidence": "单股 119 对日期、9 种条件有 1,071 个容量上界主计算",
+          "gap": "缺同一时点股票规模、成交量和市场流动性联合原件",
+          "owner": "DAT、QS、C",
+          "releaseCondition": "授权市值及量额和市场流动性同窗后，以原容量入口按层比较可执行性",
+          "engineeringAction": "沿用原容量清单和独审，避免把理论上界定为成交",
+          "verificationAtSnapshot": "局部条件实验已实证；整条件未验收"
+        },
+        {
+          "id": "51.a",
+          "requirement": "全部策略同数据口径",
+          "category": 3,
+          "evidenceRefs": [
+            "清单",
+            "工作台"
+          ],
+          "existingEvidence": "已有四体系同证券日期及输入身份比较",
+          "gap": "全策略范围和各来源单位、复权与缺项口径未绑定",
+          "owner": "C/QS、DAT",
+          "releaseCondition": "注册范围锁定后交叉核对各策略使用的同源数据、单位、代次和缺项",
+          "engineeringAction": "在原比较输出保留不可比及排除原因",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "51.b",
+          "requirement": "全部策略同时间范围",
+          "category": 3,
+          "evidenceRefs": [
+            "清单",
+            "适用"
+          ],
+          "existingEvidence": "有共同成熟样本分组和历史窗口",
+          "gap": "未证明全策略同起止日、有效交易日与持有期限",
+          "owner": "C/QS、DAT",
+          "releaseCondition": "按最终范围核对交易日集合、成熟截止及时段，逐项标明未覆盖",
+          "engineeringAction": "保留共同日期交集及各自缺日，不能只比起止日文字",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "51.c",
+          "requirement": "全部策略同基准",
+          "category": 3,
+          "evidenceRefs": [
+            "清单",
+            "适用"
+          ],
+          "existingEvidence": "原基准状态为 unknown-pending-qs，拒绝组有现金对照",
+          "gap": "比较基准身份、同窗值及全部策略绑定未定",
+          "owner": "QS、C、DAT",
+          "releaseCondition": "确定原比较基准及版本，逐日对齐后同基准复评",
+          "engineeringAction": "现金基线和指数基准分列，保留缺基准组",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "51.d",
+          "requirement": "全部策略同可成交条件",
+          "category": 3,
+          "evidenceRefs": [
+            "清单",
+            "组合",
+            "制度"
+          ],
+          "existingEvidence": "有费用、执行风险和独立组合入口",
+          "gap": "未证明全部策略在同一交易规则、成本和流动性下可比",
+          "owner": "C/QS、DAT",
+          "releaseCondition": "按共同成交约束逐笔比较，核实停牌、限价、冲击成本及实际可用输入",
+          "engineeringAction": "复用 36.h 修复，保留未成交、拒绝及未知的分母",
+          "verificationAtSnapshot": "未逐条件验收"
+        }
+      ]
+    },
+    {
+      "group": "名册、市场状态和板块",
+      "count": 17,
+      "rows": [
+        {
+          "id": "04.a",
+          "requirement": "在合法历史数据范围按历史交易日真实名册扫描全市场",
+          "category": 3,
+          "evidenceRefs": [
+            "原件",
+            "名册"
+          ],
+          "existingEvidence": "可核沪市 2,317 个 A 股代码、深圳 2,906 行及北交所 359 只当次身份",
+          "gap": "缺按交易日可知的完整原名册和同源行情",
+          "owner": "DAT/C",
+          "releaseCondition": "补合法历史名册、版本首知及对应行情，按日保存真实应扫、实扫、过滤、入选",
+          "engineeringAction": "复用原历史名册准入，禁止按今天名单倒推",
+          "verificationAtSnapshot": "部分工程控制已实证；整条件未验收"
+        },
+        {
+          "id": "04.b",
+          "requirement": "覆盖当时股票、新股、退市股、停牌股和特殊状态",
+          "category": 3,
+          "evidenceRefs": [
+            "原件",
+            "名册"
+          ],
+          "existingEvidence": "深圳终止上市下载含 190 条 A 股，北交所保留原字段",
+          "gap": "缺逐日新退、停牌、特殊状态和旧代码变迁，北交所原日期不等同准入日",
+          "owner": "DAT/C",
+          "releaseCondition": "补各状态生效、失效、变更及首知原件，逐日验全分母",
+          "engineeringAction": "复用现有状态分支，未知不得并入正常交易",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "09.a",
+          "requirement": "纳入2026年12月以来已发生且有合法完整数据支持的阶段",
+          "category": 3,
+          "evidenceRefs": [
+            "第37批",
+            "近期",
+            "供数",
+            "日线"
+          ],
+          "existingEvidence": "有 12 月五股 45 个股日切片，旧研究 12 月同窗指数为 0",
+          "gap": "缺适用的来源用途证明及完整阶段原件",
+          "owner": "DAT/C",
+          "releaseCondition": "核可用范围、交易日历及当期同日原件，以有据阶段重评",
+          "engineeringAction": "日线单独准入，不因缺分钟停算",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "09.c",
+          "requirement": "核查市场广度",
+          "category": 3,
+          "evidenceRefs": [
+            "近期",
+            "广度"
+          ],
+          "existingEvidence": "四股对 3,478 的原准入返回覆盖不足",
+          "gap": "缺同日市场分母和同口径涨跌平明细",
+          "owner": "DAT/C",
+          "releaseCondition": "原市场快照与成分范围逐股对账通过，再算广度和覆盖",
+          "engineeringAction": "保留分母不完整的拒绝记录",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "09.d",
+          "requirement": "核查上涨家数",
+          "category": 3,
+          "evidenceRefs": [
+            "第37批",
+            "近期",
+            "日线"
+          ],
+          "existingEvidence": "12 月五股样本有 22 个上涨股日",
+          "gap": "缺市场逐日同基准上涨家数原件",
+          "owner": "DAT/C",
+          "releaseCondition": "同日同池按有效前收复核上涨家数、零变动与缺报价",
+          "engineeringAction": "防止把多日股日相加当单日家数",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "09.e",
+          "requirement": "核查下跌家数",
+          "category": 3,
+          "evidenceRefs": [
+            "第37批",
+            "近期",
+            "日线"
+          ],
+          "existingEvidence": "12 月五股样本有 21 个下跌股日和 2 个持平股日",
+          "gap": "缺市场逐日同基准下跌家数原件",
+          "owner": "DAT/C",
+          "releaseCondition": "核当日下跌、持平、停牌和缺报价，与同日市场分母对齐",
+          "engineeringAction": "同一分母与 09.d 复用，缺失不填零",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "09.f",
+          "requirement": "核查涨跌停结构",
+          "category": 3,
+          "evidenceRefs": [
+            "限停裁定",
+            "日线"
+          ],
+          "existingEvidence": "12 月 1 日派生回执 64 涨停、16 跌停。原 27,596 字节正文曾未定位",
+          "gap": "缺可复算逐股限停、统计池、判定口径、首知及用途范围",
+          "owner": "DAT/C",
+          "releaseCondition": "取合格同窗原件核逐股制度和封板、炸板结构，单独记盘中与收盘",
+          "engineeringAction": "复用 36.h 的适用规则，不拼 12 月 11 日盘中池",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "09.h",
+          "requirement": "核查资金流向",
+          "category": 3,
+          "evidenceRefs": [
+            "供数",
+            "日线"
+          ],
+          "existingEvidence": "原入口只取显式资金净流字段，已有资金来源审计",
+          "gap": "缺含首知、范围、单位及交易日的适用资金原件",
+          "owner": "DAT/C 资金线",
+          "releaseCondition": "确认适用范围和同口径净流，核明分母后复算",
+          "engineeringAction": "量价和席位集中度不能代替净流入",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "09.i",
+          "requirement": "核查热点变化",
+          "category": 3,
+          "evidenceRefs": [
+            "板块",
+            "成员"
+          ],
+          "existingEvidence": "原轮动计算有排名、进入、离开及覆盖变化，五日成员变更有控制",
+          "gap": "缺同一分类版本、成员生效时钟和连续板块快照",
+          "owner": "DAT/C、QS",
+          "releaseCondition": "沿历史板块快照核真实热点迁移，披露范围变化",
+          "engineeringAction": "将原轮动投影接入历史读侧，区分缺席与退潮",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "09.k",
+          "requirement": "用真实数据分类，不预先假定行情",
+          "category": 3,
+          "evidenceRefs": [
+            "近期",
+            "状态"
+          ],
+          "existingEvidence": "12 月 1 日残缺回执被原分类拒绝，环境为空",
+          "gap": "缺合格市场广度、同日评分及其来源时钟",
+          "owner": "DAT/C、QS",
+          "releaseCondition": "真实同窗数据通过分类准入后，按原方法生成实测分类",
+          "engineeringAction": "保留无结论，禁止预设牛熊",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "09.s",
+          "requirement": "研究整体市场风险识别",
+          "category": 3,
+          "evidenceRefs": [
+            "广度",
+            "近期"
+          ],
+          "existingEvidence": "原市场风险输入支持指数与广度同窗观察",
+          "gap": "整体风险所需市场范围与时钟不齐",
+          "owner": "DAT/C、QS",
+          "releaseCondition": "以真实广度、指数、成交和风险原件核对风险识别与缺口",
+          "engineeringAction": "将原指数广度投影接入同窗读侧，局部风险单列",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "10.a",
+          "requirement": "研究指数涨多数股跌、权重护盘、赚钱效应恶化",
+          "category": 3,
+          "evidenceRefs": [
+            "近期",
+            "广度"
+          ],
+          "existingEvidence": "原 119 个相邻对中有 32 次双指数涨而单股跌",
+          "gap": "多数股票、权重作用和赚钱效应三项证据均不完整",
+          "owner": "DAT/C、QS",
+          "releaseCondition": "同日全体涨跌家数、权重及可比收益分布齐后核背离",
+          "engineeringAction": "复用 119 对，不外推单股",
+          "verificationAtSnapshot": "局部证据已实证；整条件未验收"
+        },
+        {
+          "id": "19.a",
+          "requirement": "研究核心龙头走弱、跟风风险扩散、连板高度下降和热点退潮",
+          "category": 3,
+          "evidenceRefs": [
+            "板块",
+            "成员"
+          ],
+          "existingEvidence": "有连续可比板块领涨变动与强弱跟踪",
+          "gap": "缺真实核心股、跟风股、连板高度和热点持续序列",
+          "owner": "DAT/C、QS",
+          "releaseCondition": "锁定当时成员与龙头定义，分日追踪走弱与风险传播",
+          "engineeringAction": "联结轮动和逐股连板，名单变化单列",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "20.a",
+          "requirement": "研究板块频繁切换、资金迁移、热点持续缩短和策略滞后",
+          "category": 3,
+          "evidenceRefs": [
+            "板块",
+            "成员"
+          ],
+          "existingEvidence": "可描述板块排名与连续在榜长度",
+          "gap": "资金迁移、持续期及策略反应缺共同时间轴",
+          "owner": "DAT/C、QS",
+          "releaseCondition": "按同窗板块、资金原件及冻结策略时点核迁移与滞后",
+          "engineeringAction": "接入原轮动投影，排名变化不代替资金迁移",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "21.a",
+          "requirement": "研究权重、小盘、成长、价值分化",
+          "category": 3,
+          "evidenceRefs": [
+            "准入",
+            "近期"
+          ],
+          "existingEvidence": "有指数与个股方向比较及风格成员准入",
+          "gap": "缺当时可知市值、权重、成长与价值分层成员",
+          "owner": "DAT、QS、C",
+          "releaseCondition": "按原风格口径给出同窗成员变化和可比行情后分组研究",
+          "engineeringAction": "按生效日过滤成分，未知归属单列",
+          "verificationAtSnapshot": "局部证据已实证；整条件未验收"
+        },
+        {
+          "id": "21.b",
+          "requirement": "评价各策略适配范围",
+          "category": 3,
+          "evidenceRefs": [
+            "准入",
+            "清单"
+          ],
+          "existingEvidence": "有同窗策略表现和风格准入接口",
+          "gap": "缺适用风格层内逐策略真实信号与后效",
+          "owner": "DAT、C/QS",
+          "releaseCondition": "以同一风格分层及成熟信号验证各策略适配范围",
+          "engineeringAction": "不得用 27.b 的展示验收替代此项",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "47.c",
+          "requirement": "研究板块相似场景",
+          "category": 3,
+          "evidenceRefs": [
+            "相似",
+            "成员",
+            "第37批"
+          ],
+          "existingEvidence": "已有板块分类版本、成员首知约束及查询入口，47.b 只验证市场",
+          "gap": "缺真实板块特征、成员生效历史及成熟后效",
+          "owner": "C/QS、DAT",
+          "releaseCondition": "按原板块身份与已知特征运行相似查询，对照后效并保负结果",
+          "engineeringAction": "沿原查询入口按实体筛选，避免套用个股或市场结果",
+          "verificationAtSnapshot": "未逐条件验收"
+        }
+      ]
+    },
+    {
+      "group": "极端场景、日内时钟和事件",
+      "count": 11,
+      "rows": [
+        {
+          "id": "11.a",
+          "requirement": "研究普跌、恐慌抛售、风险扩散、策略集体退化",
+          "category": 3,
+          "evidenceRefs": [
+            "极端",
+            "准入"
+          ],
+          "existingEvidence": "已有广度、限停拥挤和成交额投影。旧合成压力只验证方法",
+          "gap": "缺同范围普跌阶段、风险扩散序列和策略群体后效",
+          "owner": "DAT/C、QS",
+          "releaseCondition": "以当时可知的广度、成交、限停及冻结策略分时段对齐",
+          "engineeringAction": "接入原极端场景投影，拒绝计数与分母冲突",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "11.b",
+          "requirement": "分析不同策略风险暴露、错误入选比例、风险过滤价值",
+          "category": 3,
+          "evidenceRefs": [
+            "极端",
+            "日内"
+          ],
+          "existingEvidence": "原暴露统计区分成熟、未成熟和被过滤群体",
+          "gap": "缺同一极端日逐策略真实选择、排除和对照后效",
+          "owner": "C/QS、DAT",
+          "releaseCondition": "联结真实极端日、风险敞口及同窗后效后比较错误率与过滤价值",
+          "engineeringAction": "复用策略极端暴露投影，区分组间描述和因果判断",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "12.a",
+          "requirement": "研究大量跌停、连续跌停、成交不足、无法合理退出",
+          "category": 3,
+          "evidenceRefs": [
+            "极端",
+            "制度"
+          ],
+          "existingEvidence": "可由逐股状态统计连续跌停，日线退出能力仍未知",
+          "gap": "缺连续日历上的锁板、停牌、量额与实际可退出证据",
+          "owner": "DAT/C 执行线、QS",
+          "releaseCondition": "逐股对齐真实连续交易日与卖出约束后，研究无法退出的状态",
+          "engineeringAction": "防止跨缺日累计连续跌停，未成交与未委托分开",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "13.a",
+          "requirement": "研究普涨、大量同时命中、涨停排队和买不进",
+          "category": 3,
+          "evidenceRefs": [
+            "极端",
+            "制度"
+          ],
+          "existingEvidence": "已有普涨、限停占比和排队缺证控制",
+          "gap": "缺同日大批命中、限停状态、排队与实际买入证据",
+          "owner": "DAT/C 执行线、QS",
+          "releaseCondition": "按真实应扫分母、命中时点和排队结果核对买不进的场景",
+          "engineeringAction": "核逐股交易资格及委托时序，涨停不推定成交",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "15.a",
+          "requirement": "研究指数、板块、个股快速下跌",
+          "category": 3,
+          "evidenceRefs": [
+            "时序",
+            "日内"
+          ],
+          "existingEvidence": "已有日内事件变化、反转投影及时间顺序约束",
+          "gap": "缺同窗指数、板块与个股的合法分钟或更细路径",
+          "owner": "DAT/C",
+          "releaseCondition": "补三层事件、首次可知和真实价格轨迹，对齐后研究快速下跌",
+          "engineeringAction": "将原响应链与三层事件按身份绑定",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "15.b",
+          "requirement": "验证风险识别、数据更新、策略响应和通知延迟",
+          "category": 3,
+          "evidenceRefs": [
+            "时序",
+            "日内"
+          ],
+          "existingEvidence": "原时序涵盖事件、识别、更新、策略、通知五时点",
+          "gap": "缺同一真实事件的识别、刷新、响应和通知回执",
+          "owner": "C/A、DAT",
+          "releaseCondition": "沿原事件身份和耐久记录逐段核延迟，不触发新通知",
+          "engineeringAction": "缺时钟分段未知，倒序和跨事件拼接拒绝",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "16.a",
+          "requirement": "研究强竞价后开盘快速转弱",
+          "category": 3,
+          "evidenceRefs": [
+            "旧失败",
+            "极端"
+          ],
+          "existingEvidence": "日线高开回落烛形有局部观察，旧独验 39 条差异保留",
+          "gap": "缺强竞价定义、原竞价时点及开盘后分钟路径",
+          "owner": "QS、DAT/C",
+          "releaseCondition": "原方法与数值边界明确后，以合格竞价和分钟观测核转弱",
+          "engineeringAction": "原竞价投影核同股同日，不用日收盘价推开盘顺序",
+          "verificationAtSnapshot": "有限日线研究已运行但保独立边界失败；整条件未验收"
+        },
+        {
+          "id": "16.b",
+          "requirement": "分析竞价信号有效窗口和失败特征",
+          "category": 3,
+          "evidenceRefs": [
+            "旧失败",
+            "极端"
+          ],
+          "existingEvidence": "有竞价窗口测量与分类入口",
+          "gap": "缺信号起点、失效判断和可观测分钟区间",
+          "owner": "QS、DAT/C",
+          "releaseCondition": "冻结有效窗与失败口径后，对应真实信号逐段核失效",
+          "engineeringAction": "核首次可知与研究截点，缺失保持未知",
+          "verificationAtSnapshot": "有限日线研究已运行但保独立边界失败；整条件未验收"
+        },
+        {
+          "id": "17.a",
+          "requirement": "研究放量冲高回落、假突破、诱多、价格资金背离",
+          "category": 3,
+          "evidenceRefs": [
+            "旧失败",
+            "扩样",
+            "极端"
+          ],
+          "existingEvidence": "上影形态仅局部证据，旧 39 条差异与四股扩样 178 条差异分列",
+          "gap": "缺可判时序的成交量、突破回落路径和同窗资金证据",
+          "owner": "QS、DAT/C",
+          "releaseCondition": "按原方法核阈值边界，结合真实分钟与资金原件验证各现象",
+          "engineeringAction": "保留边界分歧，价格回落不得解释成已证资金背离",
+          "verificationAtSnapshot": "有限日线研究已运行但保独立边界失败；整条件未验收"
+        },
+        {
+          "id": "18.a",
+          "requirement": "研究极端日内反转、信号状态快速变化",
+          "category": 3,
+          "evidenceRefs": [
+            "时序",
+            "制度"
+          ],
+          "existingEvidence": "可跟踪极端状态转换，已有日内顺序控制",
+          "gap": "缺逐股限价状态和触板、开板、反转、信号变化的时序",
+          "owner": "DAT/C、A",
+          "releaseCondition": "按适用制度和真实分钟或逐笔序列重建先后并核信号",
+          "engineeringAction": "核状态方向、事件连续性和未知间隔",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "23.a",
+          "requirement": "仅研究合法历史资料支持的政策、重大公告和外围冲击",
+          "category": 3,
+          "evidenceRefs": [
+            "事件",
+            "准入"
+          ],
+          "existingEvidence": "原事件窗口按来源、修订、证券、期限关联",
+          "gap": "缺授权政策、重大公告及外围事件原件和影响窗口",
+          "owner": "DAT/C 事件线、QS",
+          "releaseCondition": "补首次可知、撤回修订及同窗市场反应后按来源研究",
+          "engineeringAction": "沿原事件档案过滤晚到版本，避免事后归因",
+          "verificationAtSnapshot": "未逐条件验收"
+        }
+      ]
+    },
+    {
+      "group": "状态转换和恢复次序",
+      "count": 11,
+      "rows": [
+        {
+          "id": "22.b",
+          "requirement": "区分弱反弹、趋势修复、风险释放和真实反转",
+          "category": 3,
+          "evidenceRefs": [
+            "旧失败",
+            "状态",
+            "恢复"
+          ],
+          "existingEvidence": "已有反弹跌幅、量比和广度测量。旧边界差异须保留",
+          "gap": "缺原研究方分类口径和独立真实修复窗口",
+          "owner": "QS、DAT",
+          "releaseCondition": "明确数值边界，以真实量价、广度和后续确认区分四类",
+          "engineeringAction": "接原反弹分类器，无声明仅给测量值",
+          "verificationAtSnapshot": "有限日线研究已运行但保独立边界失败；整条件未验收"
+        },
+        {
+          "id": "25.a",
+          "requirement": "研究牛、熊、震荡、弱修复、强加速、退潮、流动收缩及其他适用状态",
+          "category": 3,
+          "evidenceRefs": [
+            "状态",
+            "近期"
+          ],
+          "existingEvidence": "实测缺广度时拒绝分类，已有环境序列统计",
+          "gap": "缺覆盖各适用市场状态的真实输入和对应定义",
+          "owner": "QS、DAT/C",
+          "releaseCondition": "按已有数值分类积累可追溯阶段，明确原各状态的匹配范围",
+          "engineeringAction": "列明原状态与类别的映射缺口，不用标签替代实测",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "26.a",
+          "requirement": "研究强转弱、弱转强及其他状态转换",
+          "category": 3,
+          "evidenceRefs": [
+            "状态",
+            "近期"
+          ],
+          "existingEvidence": "原状态转换统计支持未知中断和左截尾",
+          "gap": "缺真实连续有效状态及强弱转换口径",
+          "owner": "QS、DAT/C",
+          "releaseCondition": "同口径交易日序列到齐后核强弱变化和其他实际转换",
+          "engineeringAction": "从原分类结果接转换统计，不跨缺日续接",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "30.a",
+          "requirement": "研究极端结束后的修复过程",
+          "category": 3,
+          "evidenceRefs": [
+            "状态",
+            "准入"
+          ],
+          "existingEvidence": "原恢复顺序计算可按维度分别输出，已有合同准入",
+          "gap": "缺实际极端结束时点及恢复判据",
+          "owner": "QS、DAT/C",
+          "releaseCondition": "用可追溯谷底或结束日和真实序列检验修复过程",
+          "engineeringAction": "复用恢复入口，逐维报告未恢复或未确认",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "30.b",
+          "requirement": "分析市场广度恢复顺序",
+          "category": 3,
+          "evidenceRefs": [
+            "状态",
+            "广度"
+          ],
+          "existingEvidence": "广度维支持越过阈值及下一交易日确认",
+          "gap": "缺同一市场分母上的恢复窗广度",
+          "owner": "DAT/C、QS",
+          "releaseCondition": "按真实交易日补齐可知的广度并验证恢复先后",
+          "engineeringAction": "缺日不插值，仅影响广度维",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "30.c",
+          "requirement": "分析资金恢复顺序",
+          "category": 3,
+          "evidenceRefs": [
+            "状态",
+            "恢复"
+          ],
+          "existingEvidence": "原资金投影只接收显式范围的净流序列",
+          "gap": "缺合法同口径连续净流、首知和恢复定义",
+          "owner": "DAT/C 资金线、QS",
+          "releaseCondition": "核每期范围、单位和可知时点，按原定义比较资金与其他同期维度",
+          "engineeringAction": "拒绝缺首知、重复日及未来日，防止误判已恢复",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "30.d",
+          "requirement": "分析板块恢复顺序",
+          "category": 3,
+          "evidenceRefs": [
+            "状态",
+            "板块",
+            "成员"
+          ],
+          "existingEvidence": "原恢复维度含板块，已有成员变化披露",
+          "gap": "缺当时有效板块序列和成员变化口径",
+          "owner": "DAT/C、QS",
+          "releaseCondition": "同分类版本逐日对齐板块观测后核先后",
+          "engineeringAction": "从板块历史读侧接入，不因成员调整整板归零",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "30.e",
+          "requirement": "分析成交量恢复顺序",
+          "category": 3,
+          "evidenceRefs": [
+            "状态",
+            "登记"
+          ],
+          "existingEvidence": "09.g 可继承五股量观察，非市场恢复序列",
+          "gap": "缺对应阶段市场成交量、单位、范围和比较基线",
+          "owner": "DAT/C、QS",
+          "releaseCondition": "以连续同范围真实成交量核恢复顺序与确认日",
+          "engineeringAction": "严格区分成交股数、手数和金额",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "30.f",
+          "requirement": "分析核心股票恢复顺序",
+          "category": 3,
+          "evidenceRefs": [
+            "状态",
+            "板块"
+          ],
+          "existingEvidence": "原恢复维度含核心股票",
+          "gap": "缺事前锁定的核心股身份及对应连续观测",
+          "owner": "C/QS、DAT",
+          "releaseCondition": "按当时核心股范围逐日复核恢复时点",
+          "engineeringAction": "避免用事后表现好的证券替换当时范围",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "30.g",
+          "requirement": "分析策略信号恢复顺序",
+          "category": 3,
+          "evidenceRefs": [
+            "状态",
+            "冻结"
+          ],
+          "existingEvidence": "原恢复维度含策略信号，冻结入口可留身份",
+          "gap": "缺同版本逐日真实应扫与入选记录和恢复定义",
+          "owner": "C/QS、DAT",
+          "releaseCondition": "绑定原始扫描、冻结信号和同窗基准后核先后",
+          "engineeringAction": "区分已扫零命中、未运行与缺数据",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "30.h",
+          "requirement": "产生可验证市场恢复研究候选",
+          "category": 3,
+          "evidenceRefs": [
+            "状态",
+            "恢复"
+          ],
+          "existingEvidence": "原候选入口需有恢复证据、假设、目标、反证及试验预算",
+          "gap": "无合格恢复序列与可证伪声明。现入口只识别资金投影",
+          "owner": "QS、C",
+          "releaseCondition": "按实际支持维度形成可检验候选并留证，待原责任方裁定",
+          "engineeringAction": "支持有原件的非资金维度，避免把缺资金扩为全维阻断",
+          "verificationAtSnapshot": "未逐条件验收"
+        }
+      ]
+    },
+    {
+      "group": "冻结信号、后效、评分和衰减",
+      "count": 20,
+      "rows": [
+        {
+          "id": "09.j",
+          "requirement": "核查策略表现",
+          "category": 3,
+          "evidenceRefs": [
+            "复盘",
+            "适用"
+          ],
+          "existingEvidence": "近期案例统计已关联冻结范围，缺日和超预算有记录",
+          "gap": "缺近期逐策略同版本、同期限、可用后效分母",
+          "owner": "C、QS、DTL",
+          "releaseCondition": "核原策略身份及已到期净后效，按期比较并保完整分母",
+          "engineeringAction": "校验缺档、截断与未知，禁止把价格变化当净表现",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "09.l",
+          "requirement": "研究实际识别的机会",
+          "category": 3,
+          "evidenceRefs": [
+            "冻结",
+            "复盘"
+          ],
+          "existingEvidence": "原入选行和近期案例投影可定位",
+          "gap": "缺真实识别机会的当日冻结身份和成熟评价",
+          "owner": "C、QS、DTL",
+          "releaseCondition": "对应实际入选、原价时点、规则版本和同窗标签后复核",
+          "engineeringAction": "按原决策去重，不以后来行情重选",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "09.m",
+          "requirement": "研究遗漏的机会",
+          "category": 3,
+          "evidenceRefs": [
+            "标签",
+            "复盘"
+          ],
+          "existingEvidence": "原控制组可区分未选、排除和证据不足",
+          "gap": "缺真实同期未选分母、后来突出标准与成熟标签",
+          "owner": "C、QS、DTL",
+          "releaseCondition": "用原应扫和未选结果，按预先确定标准识别遗漏",
+          "engineeringAction": "分开正常未命中、漏扫和未知",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "09.n",
+          "requirement": "研究失败信号",
+          "category": 3,
+          "evidenceRefs": [
+            "标签",
+            "复盘"
+          ],
+          "existingEvidence": "失败案例索引与跨日告警可读回",
+          "gap": "缺近期真实入选失败及原风险上下文",
+          "owner": "C、QS、DTL",
+          "releaseCondition": "以原信号与失败判据核成熟后效、失效时点及反例",
+          "engineeringAction": "保留失败记录及重复错误，不合并不同决策",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "09.o",
+          "requirement": "研究正确拒绝的股票",
+          "category": 3,
+          "evidenceRefs": [
+            "冻结",
+            "标签"
+          ],
+          "existingEvidence": "生产者可留排除类型和决策身份，分类入口已接",
+          "gap": "缺同日真实排除、规则原因和后续不佳的共同证据",
+          "owner": "C、QS、DTL",
+          "releaseCondition": "按原冻结和适用窗口核对排除依据及后效",
+          "engineeringAction": "“被拒”不直接记为“正确拒绝”",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "09.p",
+          "requirement": "研究明显退化策略",
+          "category": 3,
+          "evidenceRefs": [
+            "适用",
+            "复盘"
+          ],
+          "existingEvidence": "按原策略分前后期，固定期限现只有毛价变，净后效为空",
+          "gap": "缺同期限净值口径、成本、环境及可比前后样本",
+          "owner": "C/QS、DTL",
+          "releaseCondition": "补原前后期净后效及判据，独立检验明显退化",
+          "engineeringAction": "实接同期限净后效，不能以调用方成本哈希替代",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "09.q",
+          "requirement": "研究评分与实际表现背离",
+          "category": 3,
+          "evidenceRefs": [
+            "诊断",
+            "冻结"
+          ],
+          "existingEvidence": "评分分桶已支持冻结身份和未知后效",
+          "gap": "缺近期同股原分、首知、分桶边界与真实表现",
+          "owner": "C/QS、DTL",
+          "releaseCondition": "冻结评分和分桶口径，与同期限有效后效配对查背离",
+          "engineeringAction": "接入原评分校准，保留空桶与未成熟，不宣称 50.e",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "09.r",
+          "requirement": "研究行情异常导致漏选",
+          "category": 3,
+          "evidenceRefs": [
+            "冻结",
+            "复盘"
+          ],
+          "existingEvidence": "有排除类型和扫描证据入口",
+          "gap": "缺行情异常、漏选决定和本应命中条件的同刻证据",
+          "owner": "C/DAT、QS",
+          "releaseCondition": "对齐数据中断、迟到或冲突和真实扫描，验证漏选归因",
+          "engineeringAction": "只有异常记录时保留原因未知",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "14.b",
+          "requirement": "检查长期重复推荐逐渐失效信号",
+          "category": 3,
+          "evidenceRefs": [
+            "诊断",
+            "长窗"
+          ],
+          "existingEvidence": "有长窗读取及按首次、再次至第 5 次以上分组的衰减方法",
+          "gap": "缺同股长期原始推荐序列及各自独立成熟后效",
+          "owner": "C/QS、DTL",
+          "releaseCondition": "按原决策身份逐次对齐同期限结果，核重复推荐是否逐渐失效",
+          "engineeringAction": "接复盘序次投影，缺后效或样本不足标未知，14.a 不外推",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "41.a",
+          "requirement": "研究选中后表现良好的股票",
+          "category": 3,
+          "evidenceRefs": [
+            "四类读回",
+            "标签"
+          ],
+          "existingEvidence": "原读回合格共同成熟样本 0，已接入选组分类",
+          "gap": "缺真实被选后表现良好的证券与成功定义",
+          "owner": "C/QS、DTL",
+          "releaseCondition": "按原入选、首知及期限建立可核的成功组",
+          "engineeringAction": "保留平局和未知，成功样本不靠人工植入",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "41.b",
+          "requirement": "研究选中后表现不佳的股票",
+          "category": 3,
+          "evidenceRefs": [
+            "四类读回",
+            "标签"
+          ],
+          "existingEvidence": "入选后负向分类和失败索引可用",
+          "gap": "缺真实入选后表现不佳的样本及阈值",
+          "owner": "C/QS、DTL",
+          "releaseCondition": "按冻结原价与同期限后效建立失败组，保留失败证据",
+          "engineeringAction": "区分失败、撤回、缺价和未成熟",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "41.c",
+          "requirement": "研究未选中但后来表现突出的股票",
+          "category": 3,
+          "evidenceRefs": [
+            "四类读回",
+            "复盘"
+          ],
+          "existingEvidence": "已有未选控制组及突出后效判定入口",
+          "gap": "缺完整未选范围、真实突出后效和原判据",
+          "owner": "C/QS、DTL",
+          "releaseCondition": "按原应扫范围与真实后效构建未选后突出组",
+          "engineeringAction": "普通未命中不自动进入漏选组",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "41.d",
+          "requirement": "研究被排除且后来表现不佳的股票",
+          "category": 3,
+          "evidenceRefs": [
+            "四类读回",
+            "标签"
+          ],
+          "existingEvidence": "已有排除身份与不佳后效判定入口",
+          "gap": "缺真实被排除且后效不佳的同群样本",
+          "owner": "C/QS、DTL",
+          "releaseCondition": "绑定当时排除原因与后效，逐例对照原条件",
+          "engineeringAction": "按排除类型保留支持及反例，不预判过滤有益",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "42.a",
+          "requirement": "找成功信号共同特征",
+          "category": 3,
+          "evidenceRefs": [
+            "适用",
+            "第38批"
+          ],
+          "existingEvidence": "有特征复核入口，合成植入已明确不登记",
+          "gap": "缺真实成功样本的形成时可知特征",
+          "owner": "QS、C、DTL",
+          "releaseCondition": "按当时冻结特征与成功样本对照提取共性",
+          "engineeringAction": "特征先于后效，排除标签泄漏",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "42.b",
+          "requirement": "区分统计优势和偶然市场上涨",
+          "category": 3,
+          "evidenceRefs": [
+            "适用",
+            "生存"
+          ],
+          "existingEvidence": "有共同样本、基准比较与不确定性统计",
+          "gap": "缺真实成功组、同环境基准及独立检验时期",
+          "owner": "QS、C/DAT、DTL",
+          "releaseCondition": "以可比市场和同期限成本检验超额及不确定性",
+          "engineeringAction": "区分市场整体上涨、样本选择与真实优势",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "44.a",
+          "requirement": "分析明显上涨股票未选原因",
+          "category": 3,
+          "evidenceRefs": [
+            "冻结",
+            "标签"
+          ],
+          "existingEvidence": "44.b–g 的归因方法已分别登记",
+          "gap": "缺实际明显上涨未选股及同期完整扫描理由",
+          "owner": "C/QS、DTL",
+          "releaseCondition": "按原入池范围追溯扫描、过滤、迟到与信号身份并验证原因",
+          "engineeringAction": "原文原因保留，不以自由文本猜结构化类型",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "45.a",
+          "requirement": "观察风险条件/策略门禁排除后的后效",
+          "category": 3,
+          "evidenceRefs": [
+            "适用",
+            "第38批"
+          ],
+          "existingEvidence": "被拒组后效有方法，既往合成植入不计实证",
+          "gap": "缺真实风险或策略门禁的排除记录及成熟后效",
+          "owner": "C/QS、DTL",
+          "releaseCondition": "按原风险条件、版本、期限逐组观察排除后走势",
+          "engineeringAction": "分开门禁拒绝、数据不合格与未扫描",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "45.b",
+          "requirement": "验证过滤条件真实价值",
+          "category": 3,
+          "evidenceRefs": [
+            "适用",
+            "复盘"
+          ],
+          "existingEvidence": "已有拒绝与入选四组描述、现金对照",
+          "gap": "缺同范围可成交对照、成本及过滤价值归因依据",
+          "owner": "QS、C/DAT、DTL",
+          "releaseCondition": "按两组同期限、费用和资格比较，报告避免损失与错失收益",
+          "engineeringAction": "不把未交易或负后效自动计为过滤收益",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "50.e",
+          "requirement": "检验高分历史统计优势",
+          "category": 3,
+          "evidenceRefs": [
+            "诊断",
+            "登记"
+          ],
+          "existingEvidence": "已有评分分层方法和原分冻结入口",
+          "gap": "缺独立成熟样本的高分分布、对照和统计检验",
+          "owner": "C/QS、DTL",
+          "releaseCondition": "按原分组与完整分母核高分相对表现、稳定性及不确定性",
+          "engineeringAction": "真实最高桶空缺时不能把次高桶抬成高分优势",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "53.e",
+          "requirement": "区分真实策略退化",
+          "category": 3,
+          "evidenceRefs": [
+            "复盘",
+            "适用"
+          ],
+          "existingEvidence": "已有退化证据入口，按时间区分基线与近期",
+          "gap": "缺同规则、同成本、同环境的连续自然成熟样本",
+          "owner": "QS、C/DAT、DTL",
+          "releaseCondition": "足量可比后效到达后，分解数据、环境与执行变化再判退化",
+          "engineeringAction": "接同期限净后效，缺数、系统故障与策略退化分列",
+          "verificationAtSnapshot": "未逐条件验收"
+        }
+      ]
+    },
+    {
+      "group": "因子、数据增量和最终评价",
+      "count": 12,
+      "rows": [
+        {
+          "id": "48.c",
+          "requirement": "识别有效因子",
+          "category": 3,
+          "evidenceRefs": [
+            "消融",
+            "替换",
+            "第37批"
+          ],
+          "existingEvidence": "量基准替换独验保留 1 处差异，既有消融汇编无独立贡献认证",
+          "gap": "缺适用因子的独立时期、证券和同成本配对检验",
+          "owner": "QS、DAT/C、DTL",
+          "releaseCondition": "沿原假设取得独立对照并检验增益、显著性与稳健性",
+          "engineeringAction": "复用消融判定，保留真实失败及零差异",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "48.e",
+          "requirement": "识别无效因子",
+          "category": 3,
+          "evidenceRefs": [
+            "消融",
+            "第37批"
+          ],
+          "existingEvidence": "已有移除对照和多重比较校正，未达显著不自动判无效",
+          "gap": "缺无效判据、充分样本与独立验证",
+          "owner": "QS、DAT/C、DTL",
+          "releaseCondition": "在独立时期和证券上按原口径验证无效或负贡献",
+          "engineeringAction": "区分证据不足、不显著和证实无效",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "49.a",
+          "requirement": "研究行情独立贡献",
+          "category": 3,
+          "evidenceRefs": [
+            "增量",
+            "归档",
+            "实验"
+          ],
+          "existingEvidence": "行情有无配对入口可重算差值，已有旧价量条件消融",
+          "gap": "缺同一证券日期的有无行情配对原件及可证伪方案",
+          "owner": "QS、C/DAT、DTL",
+          "releaseCondition": "以同窗、同成本、同期限对照隔离行情贡献",
+          "engineeringAction": "复用原配对入口，拒绝仅自报差值",
+          "verificationAtSnapshot": "价量子条件差异有旧描述；独立数据贡献未证，整条件未验收"
+        },
+        {
+          "id": "49.b",
+          "requirement": "研究资金独立贡献",
+          "category": 3,
+          "evidenceRefs": [
+            "消融",
+            "增量",
+            "供数"
+          ],
+          "existingEvidence": "消融方法可标记资金，现成对比较尚无资金分支",
+          "gap": "缺同范围、同单位、首知可核的资金净流配对",
+          "owner": "QS、C/DAT、DTL",
+          "releaseCondition": "按相同样本比较有无资金原件的结果并独立复核",
+          "engineeringAction": "沿原入口接资金臂，价格强弱不得代替",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "49.c",
+          "requirement": "研究板块独立贡献",
+          "category": 3,
+          "evidenceRefs": [
+            "消融",
+            "成员",
+            "板块"
+          ],
+          "existingEvidence": "已有分类版本和板块成员变更约束",
+          "gap": "缺同窗真实板块成员、特征及有无该源对照",
+          "owner": "QS、C/DAT、DTL",
+          "releaseCondition": "锁定形成时成员和特征，按共同分母做板块配对",
+          "engineeringAction": "沿原入口接板块臂，防止新版成员倒填",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "49.d",
+          "requirement": "研究新闻独立贡献",
+          "category": 3,
+          "evidenceRefs": [
+            "消融",
+            "事件"
+          ],
+          "existingEvidence": "原事件窗口保留来源与修订",
+          "gap": "缺新闻首次可知版本、撤稿及有无新闻对照",
+          "owner": "QS、C/DAT、DTL",
+          "releaseCondition": "按原时间线隔离新闻输入，核同窗差异与失败反例",
+          "engineeringAction": "沿原入口接新闻臂，修订不得穿越",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "49.e",
+          "requirement": "研究基本面独立贡献",
+          "category": 3,
+          "evidenceRefs": [
+            "消融",
+            "增量"
+          ],
+          "existingEvidence": "原消融支持基本面类别",
+          "gap": "缺报告披露日、实际可知版本、修订及共同配对",
+          "owner": "QS、C/DAT、DTL",
+          "releaseCondition": "按公告时点和适用报告期核有无基本面输入的差异",
+          "engineeringAction": "接基本面臂，防止以报告期末代替披露日",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "49.f",
+          "requirement": "研究技术形态独立贡献",
+          "category": 3,
+          "evidenceRefs": [
+            "增量",
+            "归档",
+            "实验"
+          ],
+          "existingEvidence": "技术形态已有配对入口，旧四变体只核局部谓词变化",
+          "gap": "缺隔离技术形态后的同分母历史对照",
+          "owner": "QS、C/DAT、DTL",
+          "releaseCondition": "固定行情及其他来源，逐样本核有无形态的边际差异",
+          "engineeringAction": "原始技术形态值与行情同源关系单列",
+          "verificationAtSnapshot": "价量子条件差异有旧描述；独立数据贡献未证，整条件未验收"
+        },
+        {
+          "id": "49.g",
+          "requirement": "研究历史经验独立贡献",
+          "category": 3,
+          "evidenceRefs": [
+            "消融",
+            "知识",
+            "第8批"
+          ],
+          "existingEvidence": "原历史证据可实际影响学习输入，未证独立增益",
+          "gap": "缺各决策截点历史知识快照和有无经验的同窗观察",
+          "owner": "QS、C、DTL",
+          "releaseCondition": "对齐知识首次可知、撤回及版本，以同样本配对检验",
+          "engineeringAction": "接历史经验臂，排除后验总结和未来知识",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "49.h",
+          "requirement": "检验新增数据是否改善质量",
+          "category": 3,
+          "evidenceRefs": [
+            "第37批",
+            "归档"
+          ],
+          "existingEvidence": "既有 120 根及 500 根消融归档可核，独立贡献未验证",
+          "gap": "缺新增数据前后同质样本、质量指标和独立验证",
+          "owner": "QS、C/DAT、DTL",
+          "releaseCondition": "按预先声明的质量指标比较同口径结果，报告改善、不变和恶化",
+          "engineeringAction": "保留原失败，不用新增条数或汇编形成证明质量改善",
+          "verificationAtSnapshot": "价量子条件差异有旧描述；独立数据贡献未证，整条件未验收"
+        },
+        {
+          "id": "80.i",
+          "requirement": "形成四类样本研究",
+          "category": 3,
+          "evidenceRefs": [
+            "第36批",
+            "四类读回",
+            "四类",
+            "复盘"
+          ],
+          "existingEvidence": "合成汇编可形成，真实共同成熟样本 0，原审计已撤下登记",
+          "gap": "缺真实成功、失败、漏选、正确拒绝四类可追溯样本及完整分母",
+          "owner": "C/QS、DTL",
+          "releaseCondition": "按原冻结核各类与未知、排除和重复行，形成可复核的四类研究",
+          "engineeringAction": "复用原四类研究投影，不能以 54.a 合成草案代替",
+          "verificationAtSnapshot": "未逐条件验收"
+        },
+        {
+          "id": "80.p",
+          "requirement": "上述每项均有实际运行能力及可追溯证据，不能只有报告",
+          "category": 3,
+          "evidenceRefs": [
+            "追溯",
+            "登记"
+          ],
+          "existingEvidence": "80.a–o 共 15 项，14 条各有限签收，80.i 未签。追溯入口可识别仅有报告的行",
+          "gap": "缺每一项可核实的实际入口、运行身份和证据绑定",
+          "owner": "DTL、C、A",
+          "releaseCondition": "对 80.a–o 逐项核实实际运行和原件哈希，补齐缺口后独审",
+          "engineeringAction": "接原追溯投影，必须校验上游原件，不能只接受自报哈希",
+          "verificationAtSnapshot": "未逐条件验收"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "登记": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+      "sha256": "cf2ec312bfb832603cad8fc7aa010890466c37a771b66e6e16e22d6903251ef8"
+    },
+    "分流": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/MUSE_REMAINING_96_20261213.json",
+      "sha256": "2e2225be534e21271e18f8c4d2ef0f7ff15ad2aa682ce8a7af7243369feaaeae"
+    },
+    "整项": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py",
+      "sha256": "24a9c1feec7c3122e008430f615c30f1058c4d4122526314337a2e5cd8aaf93d"
+    },
+    "第8批": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch8-20261212/audit.json",
+      "sha256": "451445358898c39228d5fb8ebf369850c0f0f508eaa3a320f79b9ac0f4dc4454"
+    },
+    "第36批": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch36-20261214/audit.json",
+      "sha256": "fa498ea9285589582e9ce2c1eaf3c4d466ccfb28b2d75f4f75c35ba2db525cd5"
+    },
+    "限停裁定": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch36-20261214/README.md",
+      "sha256": "81e67b5f1d31c8986e5b382eb77a048a788419539ce8a9db1903e13d96b97746"
+    },
+    "第37批": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch37-20261214/audit.json",
+      "sha256": "c583fa8d91537f113121ef1665a322c824976e167b7b626cd993754306546952"
+    },
+    "第38批": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch38-20261214/audit.json",
+      "sha256": "36c737f97f74a0fb05a7c5e0a8a53a971011b372926689e735ca51df482482d0"
+    },
+    "近期": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/sprint-a1-20261214/README.md",
+      "sha256": "9d5c05e411c532525e454a0cd96ae18265b7faa20f40ed56505c290f1e263aa7"
+    },
+    "原件": {
+      "path": "docs/validation/fayo-data-capability-20261211/real-intake-20261212/README.md",
+      "sha256": "8e784a149e0fe5c6b0f05eecce9fe68d0f683bc8c8bc8e5d7ba20e1a5fa72c7f"
+    },
+    "供数": {
+      "path": "docs/validation/fayo-data-capability-20261211/README.md",
+      "sha256": "400456067d951ea5548b69a5808c8fc25c1c5b056bf4d69063e50f14348a429a"
+    },
+    "准入": {
+      "path": "V6_BO/src/core/dtl-data-receipt-readiness.js",
+      "sha256": "4bcbc380e82173b12d9b7eb8032cd2af864163773736fd977868600b0e9181ee"
+    },
+    "调度": {
+      "path": "V6_BO/src/core/dtl-rerun-schedule.js",
+      "sha256": "d17783b1674bd777c4de5bafc807c38ef1adfcf18f908ffd0625b3af1d970f71"
+    },
+    "名册": {
+      "path": "V6_BO/src/core/historical-universe.js",
+      "sha256": "31fa5f4907f5b6f9535b8555ad345cf24823d07c166b51269f52c141375b83bb"
+    },
+    "日线": {
+      "path": "V6_BO/src/core/factor-daily-research-cycle.js",
+      "sha256": "e587a77c50712acb9416e4a65912c6682d7bb7b6ddd7a74deedd364b3912374d"
+    },
+    "广度": {
+      "path": "V6_BO/src/core/market-regime.js",
+      "sha256": "42df8be8520960728d91801ef37452ea8ccf3226188f21dae783620dcc95ce29"
+    },
+    "板块": {
+      "path": "V6_BO/src/core/market-linkage-history.js",
+      "sha256": "582f437763dab97c6c9a47ec3dbac649bd9d907b54c121f0bac3d89e4cca9680"
+    },
+    "成员": {
+      "path": "V6_BO/tests/sector-member-change.test.js",
+      "sha256": "6bd3a2c3561512171bb22d9d473964ec9be2150c2b1729a54083781287d53ef1"
+    },
+    "相似": {
+      "path": "V6_BO/src/core/similar-entity-query.js",
+      "sha256": "84ff45321ae7c0d7433a258079681ff21010b051946c87a8f6ed1b133b15dc4b"
+    },
+    "制度": {
+      "path": "V6_BO/src/strategy/historical-session.js",
+      "sha256": "eb841fc765fa98b7834d69b36c62c242d1bee8a57825be21829d0564ced37bd9"
+    },
+    "日期": {
+      "path": "V6_BO/src/core/a-share-price-limit.js",
+      "sha256": "b278889dd40abfa1d5988bbb343c50466668c2ddc27b4c71079df24df6af1dfc"
+    },
+    "规则缺口": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/EXECUTION_RULE_OWNERSHIP_GAP_20261212.md",
+      "sha256": "84636ec77825ac07453e8e39ad6ef8d7c762fb4a9fd9ba8c207267ec34072455"
+    },
+    "组合": {
+      "path": "V6_BO/src/core/strategy-portfolio-lab.js",
+      "sha256": "fa1ccc54df71ffe9582d47f10dfe4221e8ea287137a80372dbc23748b65324ea"
+    },
+    "清单": {
+      "path": "V6_BO/src/core/strategy-registry-coverage.js",
+      "sha256": "bf7ac404d4dd99ec325fdb3f82e7ed4a8264f17da51e2d58d9850684a6f9f8bc"
+    },
+    "逐叶": {
+      "path": "V6_BO/src/core/final-evaluation-evidence.js",
+      "sha256": "711e22d117ea9b7eb64756638cea933375b93dbea3213266d7433b8da5964b03"
+    },
+    "工作台": {
+      "path": "V6_BO/src/core/complete-workbench.js",
+      "sha256": "b174e73ef1339e63b1b2a5e068bdabbd6606ad6053766b4a92e4d93551da6fdf"
+    },
+    "适用": {
+      "path": "V6_BO/src/core/evolution-research-statistics.js",
+      "sha256": "620df9d5145e9136c844e87490a24ccef976f34ee542e5f752891da337c2db21"
+    },
+    "环境验证": {
+      "path": "V6_BO/tests/regime-environment-coverage.test.js",
+      "sha256": "677c9cc9c5aa14ca9660c16fe69dd8b6f38b84e0888bd9aab8c5271a3c806cbc"
+    },
+    "生存": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/strategy-survival-report-20261213/README.md",
+      "sha256": "2ff5da02a04c1871066a400b707b3dca35ff955c025a04ea5716b6c3f14944e9"
+    },
+    "容量": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capacity-independent.json",
+      "sha256": "82c8da51271cac62343568fd1129ae2d48ccb6d4f1cc6451856bb777c5a09d3f"
+    },
+    "形态": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/READOUT.md",
+      "sha256": "4caa801bc3a74dc6bef4a55ca2c5da30abfc7851e417262d9c54298211f273e2"
+    },
+    "极端": {
+      "path": "V6_BO/src/core/market-mechanism-risk.js",
+      "sha256": "87dca320a43f62daa55dfa8b886a806b190639fecd6dce74d9375b08b0a3176a"
+    },
+    "时序": {
+      "path": "V6_BO/src/core/observed-market-timing.js",
+      "sha256": "a3413429faf9dd65604c90f70f05ee25c6eff9d7fd7c79528c21de53466cb548"
+    },
+    "日内": {
+      "path": "V6_BO/tests/dtl-nextbatch2-consumers.test.js",
+      "sha256": "6f7e68c42fee2535f685bea86643aaf13a687a6ca57e4c23980b820779738891"
+    },
+    "旧失败": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
+      "sha256": "5732bc189e73b81408167091f8a15a01fdd18f029cb771e524e8a0da71c4868a"
+    },
+    "扩样": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/risk-expansion-20261213/READOUT.md",
+      "sha256": "3dbafc077f9981e7dcc1a91b822acb745aa3119d646bfa6a8a2f2dfaa7c3c8b0"
+    },
+    "事件": {
+      "path": "V6_BO/src/core/event-path-review.js",
+      "sha256": "8116b2a97fb172be48aaf53c10a2f21a81fd37cc1afcfc19f339bc6148b60895"
+    },
+    "状态": {
+      "path": "V6_BO/src/core/observed-market-regime.js",
+      "sha256": "9bb6750cea1fb2da6a9b1ef7265c95e2c0baa0260cc9c80e8f489811965781fc"
+    },
+    "恢复": {
+      "path": "V6_BO/tests/dtl-nextbatch4-consumers.test.js",
+      "sha256": "12ba0301a0b986ada792a987848bd8d7eb20284016ff716e1aa721336ad15236"
+    },
+    "冻结": {
+      "path": "V6_BO/src/core/pick-producer-freeze.js",
+      "sha256": "262204ac564b9e77783bda46fd0b4c55ea93a559312f016c7c8e0aa8ea9fe112"
+    },
+    "复盘": {
+      "path": "V6_BO/src/core/daily-pick-review.js",
+      "sha256": "e077d9d5bc3c78b4a25cc96c8302b58cd4ca98519cb4586d2be1c019988fdc99"
+    },
+    "标签": {
+      "path": "V6_BO/src/core/review-case-contract.js",
+      "sha256": "d8b834223a496bca6dc3c5ba909b1b4024f4b183c48dbbf13904e89b1e4de0a1"
+    },
+    "诊断": {
+      "path": "V6_BO/src/core/pick-review-diagnostics.js",
+      "sha256": "64237dd40a636f30843da81d3e7e259408039ca30096d7369d147a20b3cce555"
+    },
+    "长窗": {
+      "path": "V6_BO/src/core/pick-review-horizons.js",
+      "sha256": "058c980c438c87cf8e93d3fc52ad5ea58593daadbac72b42bbcd14655ee60ce7"
+    },
+    "四类": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/README.md",
+      "sha256": "b9b3a7f4ae334f4d41201f6b5f0f1364977118b17fe529078633f9ff47142793"
+    },
+    "四类读回": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/HOOK_READOUT.md",
+      "sha256": "36d6d6acfdfa785af4a6fe6eb996924632afca7bdddf6389f13dbcfd9d7eda2c"
+    },
+    "消融": {
+      "path": "V6_BO/src/core/research-stats-validity.js",
+      "sha256": "234125a66e2f0345ed871d8a8387e6a7595e773081023faf9f101c19d82e1703"
+    },
+    "增量": {
+      "path": "V6_BO/src/core/factor-shadow-evolution.js",
+      "sha256": "7fdf56b71a6f0b233ee79ff4613bd8ad42d27b75c24b4e62128c94a9a1a71029"
+    },
+    "实验": {
+      "path": "V6_BO/src/core/research-experiment-entry.js",
+      "sha256": "e872d7d07845dd08a1dc4f7543f332634bae235c30f6f3a37313de9c92f31fad"
+    },
+    "归档": {
+      "path": "V6_BO/src/core/final-evaluation-artifacts.js",
+      "sha256": "4e8cda8bbe1e298f510d7a468cff19e4bd7839d50f5e6fabb614dd38f1cc6d26"
+    },
+    "替换": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/PUBLIC_READOUT.md",
+      "sha256": "5f67674a529b52af9951dce223bb99b0f7fd7fc400ead11eb514dc27ac2c0e8b"
+    },
+    "知识": {
+      "path": "V6_BO/src/core/research-knowledge-index.js",
+      "sha256": "65a20e4224d153ded6256ce0e2e0d3504b6a64af907c07b66ad295a298368946"
+    },
+    "追溯": {
+      "path": "V6_BO/src/core/acceptance-ledger-validator.js",
+      "sha256": "a1d1a25abdea5b0c4c5a631e2cc26272c140ddacd2e89626fba9fbf5b3b63ab4"
+    }
+  }
+}

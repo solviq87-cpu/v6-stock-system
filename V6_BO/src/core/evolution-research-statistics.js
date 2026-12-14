@@ -134,7 +134,7 @@ function distribution(values) {
 // evidence status unknown; present-but-conflicting evidence fails closed.
 const REGIME_BASIS = 'same-day-shanghai-index-change-direction';
 const REGIME_UNIVERSE = ['index-up', 'index-down', 'index-flat'];
-function validatedRegimeEvidence(evidence, { regime, tradeDate, asOf } = {}) {
+function validatedRegimeEvidence(evidence, { regime, tradeDate, signalAt, asOf } = {}) {
   const unknown = { status: 'unknown', regime: regime || 'unknown', basis: REGIME_BASIS, indexCode: '000001',
     evidenceHash: null, source: null, knownAt: null, tradeDate: tradeDate || null,
     reason: 'legacy-event-without-frozen-regime-evidence', environmentCertified: false, longTermAdvantageClaim: false };
@@ -153,19 +153,21 @@ function validatedRegimeEvidence(evidence, { regime, tradeDate, asOf } = {}) {
     const { evidenceHash, ...body } = evidence;
     const direction = finite(evidence.shanghaiChangePct)
       ? evidence.shanghaiChangePct > 0 ? 'index-up' : evidence.shanghaiChangePct < 0 ? 'index-down' : 'index-flat' : null;
-    // Frozen evidence must name when it was frozen; an observed direction
-    // must also name its source and when it became known, and that clock
-    // cannot be in the future relative to the freeze or the review asOf.
+    // The decision freezes its observation at signalAt. A later review
+    // cannot make a re-sealed observation available to that decision.
+    // A same-day direction must have been observed on that Shanghai day.
     // A frozen unknown keeps source/knownAt null (historical unknown stays
     // unknown, never excluded for lacking a source it never claimed), but
     // any clock it does claim must still be sane and not future-dated.
     const clockOk = stamp(evidence.frozenAt) &&
+      (signalAt === undefined || (stamp(signalAt) && evidence.frozenAt === signalAt)) &&
       (asOf === undefined || (stamp(asOf) && evidence.frozenAt <= asOf)) &&
       (evidence.knownAt === null || (stamp(evidence.knownAt) && evidence.knownAt <= evidence.frozenAt &&
         (asOf === undefined || evidence.knownAt <= asOf)));
     const sourceOk = regime === 'unknown'
       ? evidence.source === null || validIdentityLabel(evidence.source, 120)
-      : validIdentityLabel(evidence.source, 120) && stamp(evidence.knownAt);
+      : validIdentityLabel(evidence.source, 120) && stamp(evidence.knownAt) &&
+        new Date(evidence.knownAt + 28800000).toISOString().slice(0, 10) === tradeDate;
     const ok = evidence.schemaVersion === 1 && evidence.basis === REGIME_BASIS && evidence.indexCode === '000001' &&
       fingerprint(evidenceHash) && evidenceDigest(body) === evidenceHash &&
       evidence.regime === regime && evidence.tradeDate === tradeDate &&
@@ -296,7 +298,8 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
     }
     if (ordered.some(x => x.status !== 'paper-estimate' || !finite(x.netReturnPct) || !finite(x.priceReturnPct))) { skipCandidate('unverified-execution-or-outcome'); continue; }
     if (ordered.some(x => !validPaperOutcome(x))) { skipCandidate('impossible-paper-outcome'); continue; }
-    const regimeEvidences = ordered.map(x => validatedRegimeEvidence(x.regimeEvidence, { regime: x.regime, tradeDate: x.signalDate, asOf }));
+    const regimeEvidences = ordered.map(x => validatedRegimeEvidence(x.regimeEvidence, {
+      regime: x.regime, tradeDate: x.signalDate, signalAt: x.signalAt, asOf }));
     if (regimeEvidences.some(x => x.status === 'identity-conflict')) { skipCandidate('regime-evidence-identity-conflict'); continue; }
     const signature = (x, i) => JSON.stringify([x.signalAt, x.entryDate, x.exitDate, x.regime, x.costFingerprint, x.scopeFingerprint, x.priceBasis, regimeEvidences[i].evidenceHash]);
     if (ordered.some((x, i) => signature(x, i) !== signature(r, 0) || Math.abs(x.netReturnPct - r.netReturnPct) > 1e-8 || Math.abs(x.priceReturnPct - r.priceReturnPct) > 1e-8)) { skipCandidate('different-window-cost-or-environment'); continue; }
@@ -362,8 +365,9 @@ function workspaceStatisticalRows(events, { asOf = Date.now(), ...feeOptions } =
   const originals = new Map();
   for (const e of valid) {
     const prior = originals.get(e.hash);
-    if (!prior) originals.set(e.hash, e);
-    else if (!isDeepStrictEqual(prior.data, e.data) || prior.recordedAt !== e.recordedAt)
+    // A prior conflict is terminal, including after another identical copy.
+    if (!originals.has(e.hash)) originals.set(e.hash, e);
+    else if (prior && (!isDeepStrictEqual(prior.data, e.data) || prior.recordedAt !== e.recordedAt))
       originals.set(e.hash, null);
   }
   // Use the existing scorecard's next-open, status, corporate-action and price-limit gates.
@@ -377,7 +381,8 @@ function workspaceStatisticalRows(events, { asOf = Date.now(), ...feeOptions } =
     const identityConflict = !event || matches.length === 0 ||
       matches.some(s => !isDeepStrictEqual(s, matches[0]));
     const system = identityConflict ? undefined : matches[0];
-    const validated = validatedRegimeEvidence(d?.regimeEvidence, { regime: d?.regime || 'unknown', tradeDate: d?.tradeDate, asOf });
+    const validated = validatedRegimeEvidence(d?.regimeEvidence, {
+      regime: d?.regime || 'unknown', tradeDate: d?.tradeDate, signalAt: d?.asOf, asOf });
     // Preserve the ORIGINAL evidence (null for legacy events) on the row:
     // rewriting null into the unknown projection made commonCohorts'
     // re-validation misread historical rows as identity-conflict and

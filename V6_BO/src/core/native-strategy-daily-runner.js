@@ -3,6 +3,7 @@
  * supplied for the SAME session. No future observations, synthetic funding or Python scores. */
 const {validateDataset}=require('./historical-validation');
 const {explicitModelQualityAccepted,revisionReceiptCovered,receiptFields}=require('../strategy/model-evidence-clock');
+const {researchDeclarationProblem}=require('../strategy/research-context-evidence');
 const fourteen=require('../../myrules');
 const bazi=require('../../bazi');
 const {evaluateMultiStrategy}=require('./multi-strategy-engine');
@@ -63,13 +64,28 @@ function barRevisionVisibleAt(bar,decisionDay){
  }
  return revisionReceiptCovered(clocks);
 }
+// Keep the native receipt contract, including prior-version firstKnownAt.
+// Legacy synthetic histories may declare their provenance, but never suppress
+// withdrawal, stale state, conflicts or missing quality receipts.
+function adverseBar(bar,allowSynthetic){
+ if(!researchDeclarationProblem(bar))return false;
+ if(!allowSynthetic)return true;
+ const copy={...bar};
+ for(const k of ['simulated','fixture','synthetic','mock','testSample'])delete copy[k];
+ for(const k of ['source','mode','status','evidenceStatus','quality']){
+  if(typeof copy[k]==='string'&&/^(?:simulation|simulated|fixture|synthetic|mock)$/i.test(copy[k].trim()))delete copy[k];
+ }
+ if(object(copy.quality)){copy.quality={...copy.quality};delete copy.quality.simulated;}
+ return researchDeclarationProblem(copy);
+}
 // A finalized OHLCV bar can be revised or delivered several sessions later.
 function barVisibleAt(bar,symbol,decisionDay,allowSynthetic){
  const close=Date.parse(bar.date+'T15:00:00+08:00');
- return explicitModelQualityAccepted(bar)&&!contradictory(bar,allowSynthetic)&&bar.closed!==false&&bar.isClosed!==false&&
-  bar.suspended!==true&&bar.volume>0&&bar.retractedAt==null&&bar.supersededAt==null&&
+ return explicitModelQualityAccepted(bar)&&!adverseBar(bar,allowSynthetic)&&!contradictory(bar,allowSynthetic)&&bar.closed!==false&&bar.isClosed!==false&&
+  bar.suspended!==true&&bar.volume>0&&bar.retractedAt==null&&bar.supersededAt==null&&bar.expiredAt==null&&
+  (bar.expiresAt==null||explicitTime(bar.expiresAt)>Date.parse(decisionDay+'T23:59:59.999+08:00'))&&
   ['symbol','code'].every(k=>!own(bar,k)||bar[k]===symbol)&&
-  (!own(bar,'tradeDate')||normalizeDate(bar.tradeDate)===bar.date)&&
+  ['tradeDate','observedThrough'].every(k=>!own(bar,k)||normalizeDate(bar[k])===bar.date)&&
   ['knownAt','availableAt','recordedAt','receivedAt','retrievedAt'].every(k=>!own(bar,k)||explicitTime(bar[k])>=close)&&
   availableWithinSession(bar,decisionDay)&&barRevisionVisibleAt(bar,decisionDay);
 }
@@ -297,4 +313,4 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
   dataFingerprint:fingerprint(history),snapshotsFingerprint:fingerprint(snapshots),pythonEvidenceFingerprint:fingerprint(pythonEvidence),coverage,signals,details,subStrategyDetails,strategyRegistry:buildStrategyRegistry(),subStrategyCoverage:summarizeSubStrategyCoverage(subStrategyRows),
   replay,limitations:['缺失资金、板块、竞价或GPT因子不伪造','Python三轮需独立原生执行并提交可审计证据，导入器不执行Python代码','纸面回测不是可成交性或实盘收益证明']};
 }
-module.exports={runNativeDaily};
+module.exports={runNativeDaily,barVisibleAt};

@@ -187,3 +187,19 @@ test('F26 F35 same-window net marked equity, fees and risk comparisons use the o
  const missing=mk(103,2);missing.report.equity[1].unpriced=['600000'];assert.equal(engine.summarizeRouteEconomics({fixed:mk(101,1),dynamic:missing}).rows.dynamic.status,'unknown');
  const zero=mk(100,0);zero.buyFills=0;assert.equal(engine.summarizeRouteEconomics({fixed:mk(101,1),dynamic:zero}).rows.dynamic.status,'unknown');
 });
+
+test('31.b a delayed close or intervening hole cannot create a prior-day substitute signal and next-day buy',()=>{
+ const run=bars=>engine.backtestResearch36({strategyId:'ma_trend',stocks:[{symbol:code,market:'main',bars}],
+  evidenceByDate:{},options:{start:27,end:35,topN:1,tradingDates:bars.map(b=>b.date)}});
+ const baseline=run(dailyBars());
+ assert.equal(baseline.research36.signals.find(x=>x.day===27).status,'research_candidate');
+ assert.ok(baseline.trades.some(t=>t.buyDay===28));
+ for(const [index,delay] of [[27,1],[9,90*86400000]]){
+  const bars=dailyBars();
+  bars[index].recordedAt+=delay;
+  const result=run(bars);
+  assert.equal(result.research36.signals.find(x=>x.day===27).status,'insufficient_data');
+  assert.equal(result.trades.some(t=>t.buyDay===28),false);
+  if(index===27)assert.equal(result.research36.signals.find(x=>x.day===28).status,'research_candidate');
+ }
+});

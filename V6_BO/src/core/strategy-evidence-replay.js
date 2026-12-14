@@ -3,6 +3,7 @@
 const crypto=require('node:crypto');
 const {validateDataset}=require('./historical-validation');
 const {attributeIndependentStrategies,SYSTEMS,compareMatchedStrategies,RECEIPT_FIELDS}=require('./independent-strategy-attribution');
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const {researchInstant}=require('./observed-market-timing');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
@@ -115,17 +116,32 @@ function replay(history,evidenceBundle,options,deterministic){
  // Additive stratified projection (21/32/40) only when the caller supplies
  // PIT dimension values keyed by system|symbol|signalDate; legacy shape else.
  let stratifiedOutcomes;
- if(options.stratification&&typeof options.stratification==='object'){
-  const allRecords=Object.values(windows).flat();
-  stratifiedOutcomes=stratifyReplayOutcomes(allRecords.map(r=>{
-   const dims=options.stratification[JSON.stringify([r.system,r.symbol,r.signalDate])]||{};
-   return {system:r.system,symbol:r.symbol,signalDate:r.signalDate,
-    netReturnPct:r.outcome.status==='paper-estimate'?r.outcome.netReturnPct:null,
-    tradable:r.outcome.status==='paper-estimate'&&dims.tradable===true,
-    blocked:r.outcome.status==='blocked',
-    style:dims.style,environment:dims.environment,liquidity:dims.liquidity,
-    volumeBucket:dims.volumeBucket,sizeBucket:dims.sizeBucket};
-  }),{minSample:options.stratificationMinSample??null});
+ if(options.stratification!==undefined){
+  const strata=options.stratification;
+  if(!strata||typeof strata!=='object'||Array.isArray(strata))throw Error('分层原件必须按体系、证券和信号日索引');
+  const projected=[],byWindow={},minSample=options.stratificationMinSample??null;
+  const exclusions={};let accepted=0;
+  for(const [name,records] of Object.entries(windows)){
+   const rows=records.map(r=>{
+    const key=signalKey(r.system,r.symbol,r.signalDate),signal=bySignal.get(key);
+    const evidence=Object.hasOwn(strata,key)?strata[key]:null;
+    const cause=dimensionProblem(evidence,r,signal);
+    if(cause)exclusions[cause]=(exclusions[cause]||0)+1;else accepted++;
+    const dims=cause?{}:evidence,estimated=r.outcome.status==='paper-estimate';
+    const blocked=r.outcome.status==='blocked';
+    return {system:r.system,symbol:r.symbol,signalDate:r.signalDate,
+     netReturnPct:estimated?r.outcome.netReturnPct:null,
+     tradable:blocked?false:estimated&&typeof dims.tradable==='boolean'?dims.tradable:null,
+     blocked,style:dims.style,environment:dims.environment,liquidity:dims.liquidity,
+     volumeBucket:dims.volumeBucket,sizeBucket:dims.sizeBucket};
+   });
+   for(const row of rows)projected.push(row);
+   byWindow[name]=stratifyReplayOutcomes(rows,{minSample});
+  }
+  stratifiedOutcomes={...stratifyReplayOutcomes(projected,{minSample}),byWindow,
+   dimensionCoverage:{total:projected.length,accepted,excluded:projected.length-accepted,exclusions,
+    unmatchedKeys:Object.keys(strata).filter(k=>!bySignal.has(k)).length},
+   stratificationFingerprint:hash(strata),sourceAuthenticated:false};
  }
  return {schemaVersion:1,mode:'audited-strategy-evidence-replay',receiptValidationVersion:base.receiptValidationVersion,canTrade:false,verifiedLive:false,
   datasetFingerprint:base.datasetFingerprint,evidenceBundleFingerprint:hash(evidenceBundle),
@@ -147,10 +163,40 @@ function replay(history,evidenceBundle,options,deterministic){
  * tradable by the original execution evidence, never inferred from a
  * positive return. Missing dimension value = unknown bucket, not dropped.
  */
+// Labels must have existed for the exact signal. A replayed fill remains
+// a paper estimate even when the caller declares an eligible session.
+function dimensionProblem(d,r,signal){
+ if(!d||typeof d!=='object'||Array.isArray(d))return 'missing';
+ if(d.symbol!==r.symbol||d.signalDate!==r.signalDate||
+    Object.hasOwn(d,'code')&&d.code!==r.symbol||
+    ['date','tradeDate'].some(k=>Object.hasOwn(d,k)&&d[k]!==r.signalDate)||
+    d.system!==undefined&&d.system!==r.system||
+    d.evaluatorVersion!==undefined&&d.evaluatorVersion!==r.evaluatorVersion)return 'identity';
+ const unknown=/^(?:unknown|unavailable|partial|stale|missing|n\/a|pending|待核验|未知)$/i;
+ if(!validVersion(d.source)||unknown.test(d.source)||marketEvidenceAdverse(d,{historical:true})||
+    ['evidenceStatus','feedStatus','quoteStatus'].some(k=>unknown.test(String(d[k]).trim()))||
+    Object.hasOwn(d,'stale')&&d.stale!==false||d.status!=null&&d.status!=='observed')return 'source';
+ if(Object.hasOwn(d,'observedThrough')&&(!validDay(d.observedThrough)||d.observedThrough>r.signalDate))return 'clock';
+ const at=researchInstant(signal.signalAt),known=researchInstant(d.knownAt),recorded=researchInstant(d.recordedAt);
+ if(r.receipt?.status!=='declared-before-entry'||at===null||known===null||recorded===null||
+    known>recorded||recorded>at||
+    d.expiresAt!=null&&!(researchInstant(d.expiresAt)>at))return 'clock';
+ for(const k of ['observedAt','receivedAt','retrievedAt','availableAt','firstKnownAt','revisedAt','sourceTimestamp']){
+  if(!Object.hasOwn(d,k))continue;
+  const t=researchInstant(d[k]);
+  if(t===null||t>recorded||(['observedAt','firstKnownAt','sourceTimestamp'].includes(k)&&t>known))return 'clock';
+ }
+ if(typeof d.tradable!=='boolean'&&!STRATA_DIMENSIONS.some(dim=>dimensionName(d[dim])!=='unknown'))return 'no-dimensions';
+ return null;
+}
+function dimensionName(name){
+ return typeof name==='string'&&name.trim()===name&&name.length>0&&name.length<=64&&
+  !/^(?:unknown|unavailable|missing|n\/a|待核验|未知)$/i.test(name)?name:'unknown';
+}
 const STRATA_DIMENSIONS=['style','environment','liquidity','volumeBucket','sizeBucket'];
 function stratifyReplayOutcomes(rows,{minSample=null}={}){
  const base={mode:'stratified-replay-outcomes-v1',status:'unknown',dimensions:{},
-  tradable:null,acceptanceClaimed:false,canTrade:false,reason:null};
+  total:Array.isArray(rows)?rows.length:0,joint:[],tradable:null,executionCertified:false,acceptanceClaimed:false,canTrade:false,reason:null};
  if(!Array.isArray(rows)||!rows.length||rows.length>200000)
   return {...base,reason:'rows-required'};
  if(minSample!==null&&(!Number.isSafeInteger(minSample)||minSample<1))
@@ -161,7 +207,7 @@ function stratifyReplayOutcomes(rows,{minSample=null}={}){
   if(!r||typeof r.system!=='string'||!r.system||!/^\d{6}$/.test(r.symbol||'')||
      !validDay(r.signalDate)||seen.has(key)||
      !(r.netReturnPct===null||(finite(r.netReturnPct)&&r.netReturnPct>=-100))||
-     typeof r.tradable!=='boolean'||typeof r.blocked!=='boolean')
+     !(r.tradable===null||typeof r.tradable==='boolean')||typeof r.blocked!=='boolean'||r.tradable===true&&r.blocked)
    return {...base,reason:'invalid-or-duplicate-row'};
   seen.add(key);
  }
@@ -170,28 +216,43 @@ function stratifyReplayOutcomes(rows,{minSample=null}={}){
   return {count:xs.length,matured:matured.length,
    unknownOutcome:xs.length-matured.length,
    blocked:xs.filter(x=>x.blocked).length,
+   eligible:xs.filter(x=>x.tradable===true).length,
+   ineligible:xs.filter(x=>x.tradable===false).length,
+   unknownEligibility:xs.filter(x=>x.tradable===null).length,
    winRatePct:matured.length?round(100*matured.filter(x=>x.netReturnPct>0).length/matured.length):null,
    meanNetReturnPct:mean(matured.map(x=>x.netReturnPct)),
    sampleBasis:minSample===null?'unknown-qs-min-sample-required':
     matured.length>=minSample?'meets-caller-min-sample':'below-caller-min-sample-descriptive-only'};
  };
- const dimensions={};
- for(const dim of STRATA_DIMENSIONS){
+ const value=(r,dim)=>dimensionName(r[dim]);
+ const grouped=(keyFor)=>{
   const groups=new Map();
-  for(const r of rows){
-   const v=typeof r[dim]==='string'&&r[dim].trim()&&r[dim].length<=64?r[dim]:'unknown';
-   if(!groups.has(v))groups.set(v,[]);
-   groups.get(v).push(r);
+  for(const row of rows){
+   const key=keyFor(row);
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(row);
   }
-  dimensions[dim]=[...groups].map(([value,xs])=>({value,...bucket(xs),
-   bySystem:Object.fromEntries([...new Set(xs.map(x=>x.system))].sort()
-    .map(sys=>[sys,bucket(xs.filter(x=>x.system===sys))]))}))
-   .sort((a,b)=>a.value.localeCompare(b.value));
- }
- return {...base,status:'descriptive-unverified',dimensions,
-  tradable:{tradable:bucket(rows.filter(r=>r.tradable)),
-   notTradable:bucket(rows.filter(r=>!r.tradable)),
-   basis:'original-execution-evidence-only'},
-  note:'分层维度时点口径归DAT/QS原件；本投影只分组并保留分母与未知，不认证风格/环境/流动性结论'};
+  return [...groups].map(([key,xs])=>{
+   const systems=new Map();
+   for(const row of xs){
+    if(!systems.has(row.system))systems.set(row.system,[]);
+    systems.get(row.system).push(row);
+   }
+   return {key,...bucket(xs),bySystem:Object.fromEntries([...systems.keys()].sort().map(id=>[id,bucket(systems.get(id))]))};
+  });
+ };
+ const dimensions=Object.fromEntries(STRATA_DIMENSIONS.map(dim=>[dim,
+  grouped(r=>value(r,dim)).map(({key,...rest})=>({value:key,...rest})).sort((a,b)=>a.value.localeCompare(b.value))]));
+ const joint=grouped(r=>JSON.stringify(['liquidity','volumeBucket','sizeBucket'].map(dim=>value(r,dim))))
+  .map(({key,...rest})=>{
+   const [liquidity,volumeBucket,sizeBucket]=JSON.parse(key);
+   return {liquidity,volumeBucket,sizeBucket,...rest};
+  });
+ return {...base,status:'descriptive-unverified',dimensions,joint,
+  tradable:{tradable:bucket(rows.filter(r=>r.tradable===true)),
+   notTradable:bucket(rows.filter(r=>r.tradable===false)),
+   unknown:bucket(rows.filter(r=>r.tradable===null)),
+   basis:'caller-declared-eligibility-not-certified-execution'},
+  note:'分层保留未核标签、被阻断和未成熟记录。纸面估算与调用方声明的成交资格均不证明实际成交。'};
 }
 module.exports={replayStrategyEvidence,replayNativeStrategyEvidence,summarizeReplayReturns,stratifyReplayOutcomes};

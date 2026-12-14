@@ -133,4 +133,4 @@ function sectorMembershipEvidence(e,{symbol,asOf,observedAt=e?.observedAt,minMem
   effectiveFrom:from,effectiveTo:to,providerVerified:false};
 }
 
-module.exports={contextVisible,contextReference,contextFresh,closedResearchBarClock,sectorMembershipEvidence,sectorMembershipWindow};
+module.exports={researchDeclarationProblem:declaredProblem,contextVisible,contextReference,contextFresh,closedResearchBarClock,sectorMembershipEvidence,sectorMembershipWindow};

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "purpose": "原DTL Muse接续剩余清单：batch36/37/38登记至369/452（80.i撤下、14.a有限登记），现83未验条件逐条客观阻塞；非新台账/非取消",
+  "purpose": "原80/452未验条件投影。第39批逐一有限核验27.b与36.h。当前整项43/80，条件371/452，保留37个未结整项及81个未验条件。以#168和原条件登记为准。",
   "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
   "canonicalPath": "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
   "originalItems": 80,
@@ -54,7 +54,7 @@
     "54",
     "80"
   ],
-  "remainingConditions": 83,
+  "remainingConditions": 81,
   "historicalClassificationIntersection": {
     "A": 2,
     "B": 57,
@@ -1605,46 +1605,6 @@
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },
     {
-      "id": "27.b",
-      "originalTaskNumber": "27",
-      "originalTaskTitle": "全策略市场适配矩阵",
-      "originalRequirement": "呈现适用范围、失效条件、风险暴露、统计不确定性",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "原native/独立归因与历史回放可用；四体系unknown/旧形态不等全部策略的真实独立评价。",
-      "entryRefs": [
-        "native",
-        "capture",
-        "statistics"
-      ],
-      "wiringStatus": "有限原runner已具备；全部注册策略→同窗真实cohort接线/输入待原owner确认",
-      "releaseCondition": "C导出现有正式/研究策略身份与各自所需字段，复用原runner；DAT补支持子集，未支持明确列出。",
-      "owner": "C策略注册/原runner；DAT/QS；DTL",
-      "existingConsumers": [
-        "runNativeDaily",
-        "attributeIndependentStrategies",
-        "replayNativeStrategyEvidence",
-        "createArchiveMonitor",
-        "runDailyCycle",
-        "runProspectiveShadowResearch",
-        "strategyCompetition",
-        "buildEvolutionStatistics"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/native-strategy-daily-runner.js",
-        "V6_BO/src/core/independent-strategy-attribution.js",
-        "V6_BO/src/core/strategy-evidence-replay.js",
-        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
-        "V6_BO/src/core/factor-daily-research-cycle.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
       "id": "28.a",
       "originalTaskNumber": "28",
       "originalTaskTitle": "策略生存能力",
@@ -2140,36 +2100,6 @@
         "V6_BO/src/core/strategy-evidence-replay.js",
         "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
         "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
-        "V6_BO/src/strategy/historical-session.js",
-        "V6_BO/src/core/a-share-price-limit.js",
-        "V6_BO/docs/validation/digital-twin-20261211/execution-rule-ownership-gap-20261212.json"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "36.h",
-      "originalTaskNumber": "36",
-      "originalTaskTitle": "真实交易规则模拟",
-      "originalRequirement": "按证券类型实际适用规则处理",
-      "originalVerificationUnchanged": "静态发现实际规则归属缺口；未验收",
-      "category": "A",
-      "reason": "当前historical-session.limitPct仍固定board/ST fallback，与按日期rateBpFor合同冲突；有明确误用风险。",
-      "entryRefs": [
-        "rules"
-      ],
-      "wiringStatus": "两个原helper已存在；原回放caller规则归属未统一",
-      "releaseCondition": "C复用按日期/板型/ST原规则或未知拒绝，保显式已给边界路径；A核真实caller，不必新市场实验。",
-      "owner": "C原执行/回放owner；A复核。DTL不越权改正式策略",
-      "existingConsumers": [
-        "historical-session.limitPct",
-        "a-share-price-limit.rateBpFor"
-      ],
-      "currentVerification": "静态发现实际规则归属缺口；未验收",
-      "currentEvidence": [
-        "E-EXECUTION-RULES-REPORT",
-        "E-EXECUTION-RULES-EVIDENCE"
-      ],
-      "entryPaths": [
         "V6_BO/src/strategy/historical-session.js",
         "V6_BO/src/core/a-share-price-limit.js",
         "V6_BO/docs/validation/digital-twin-20261211/execution-rule-ownership-gap-20261212.json"
@@ -3206,6 +3136,38 @@
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },
     {
+      "id": "80.i",
+      "item": 80,
+      "requirement": "形成四类样本研究",
+      "status": "未逐条件验收",
+      "blocker": "真实四类共同成熟样本0，合成汇编不构成样本研究",
+      "originalTaskNumber": "80",
+      "originalTaskTitle": "全系统最终实验评价",
+      "originalRequirement": "形成四类样本研究",
+      "originalVerificationUnchanged": "未逐条件验收",
+      "category": null,
+      "reason": "缺真实成功、失败、漏选、正确拒绝四类可追溯样本及完整分母",
+      "entryRefs": [
+        "statistics",
+        "review"
+      ],
+      "wiringStatus": "复用原四类研究投影，不能以 54.a 合成草案代替",
+      "releaseCondition": "按原冻结核各类与未知、排除和重复行，形成可复核的四类研究",
+      "owner": "C/QS、DTL",
+      "existingConsumers": [
+        "workspaceStatisticalRows",
+        "projectHypotheses"
+      ],
+      "currentVerification": "未逐条件验收",
+      "currentEvidence": [],
+      "entryPaths": [
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/consumer.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/HOOK_READOUT.md",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/README.md"
+      ],
+      "classificationScope": "撤回后补回，未赋旧字母分类。沿第39批分流等待真实四类样本。"
+    },
+    {
       "id": "80.p",
       "originalTaskNumber": "80",
       "originalTaskTitle": "全系统最终实验评价",
@@ -3245,19 +3207,34 @@
         "V6_BO/src/core/pick-producer-freeze.js"
       ],
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "80.i",
-      "item": 80,
-      "requirement": "形成四类样本研究",
-      "status": "未逐条件验收",
-      "blocker": "真实四类共同成熟样本0，合成汇编不构成样本研究"
     }
   ],
   "limits": [
-    "逐编号原条件验收，不附加别的编号要求；不缩减80/452。",
-    "当前分类是继承审查，不代表96全部都缺外部数据；36.h/62.f有明确C/A工程责任。",
-    "14有限新实验已完成，14.a/b完整条件未满足；不重复旧组。",
-    "最终准确合并/门禁身份以PR1066和Issue168实际回执为准。"
-  ]
+    "原80项、452条不变。整项及逐条按各自证据和证明范围核验。",
+    "历史字母分类及未验编号见原切点。现行分类和负责方缺口见同目录 condition-review-20261215，自该切点仅新增27.b、36.h。",
+    "原14.a按四股日线有限登记，14.b仍待真实序列。80.i撤回不变。原54.a、54.b均有有限证据，整项未签。",
+    "当前准确源码与门禁以#168对应回执为准。"
+  ],
+  "priorSummaryBeforeNumbered39": {
+    "purpose": "原DTL Muse接续剩余清单：batch36/37/38登记至369/452（80.i撤下、14.a有限登记），现83未验条件逐条客观阻塞；非新台账/非取消",
+    "remainingConditions": 83,
+    "historicalClassificationIntersection": {
+      "A": 2,
+      "B": 57,
+      "D": 11,
+      "E": 22
+    },
+    "limits": [
+      "逐编号原条件验收，不附加别的编号要求；不缩减80/452。",
+      "当前分类是继承审查，不代表96全部都缺外部数据；36.h/62.f有明确C/A工程责任。",
+      "14有限新实验已完成，14.a/b完整条件未满足；不重复旧组。",
+      "最终准确合并/门禁身份以PR1066和Issue168实际回执为准。"
+    ]
+  },
+  "currentClassificationIntersection": {
+    "E": 21,
+    "B": 52,
+    "D": 7,
+    "no-historical-category": 1
+  }
 }

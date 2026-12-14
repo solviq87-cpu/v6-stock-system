@@ -1,3 +1,20 @@
+<!-- CURRENT_CHECKPOINT_START -->
+2026-12-15 北京时间。唯一共享台账 [#168 集中回执](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7712054171)。#1104 已正常合入 3b5d1afefc727635fad630096c059a3fe8afc68f，仅增 14.a 四股有限日线。#1107 受测头 33d81a10300e2dec701d0a85eb5e14bf1283e432，dev 合并提交 d3f7b66d5513980349d8d29aabe08997ca6ae7f4，tree 747a6ce0fec741a19c96443af6cac434cd0f8083 同树，17 项门禁成功，主回归 16,176/16,176。#1106、#1094 独有修复随 #1107 承接后替代关闭，#1105 不重放，#1068 原安排不变。
+
+**DTL**　#1107 合入时正式 43/80、369/452，余 37 整项和 83 条。第 39 批处理 27.a/b、28.a、31.a/b、32.j、36.h、40.a、51.a–d 共 12 条。逐条支持 27.b 四维呈现、36.h 按证券类型和历史日期处理两项有限证明。本版投影 43/80、371/452，余 37 整项和 81 条。以准确受测头进入 dev 并在 #168 回执为正式切点。36、54 整项保持未验。54.a/b 仅隔离对照与撤回保护，未证真实学习效果。原分流见 [83 条逐项出入条件](V6_BO/docs/validation/digital-twin-20261211/condition-review-20261215/README.md)，方法和失败见 [第 39 批](V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch39-20261215/README.md)。
+
+**继续执行**　下一组沿原冻结复盘、日研究、原件读取接续 09.q、14.b、50.e、11.a、12.a、13.a、22.b、25.a、26.a、30.a/b/c/e/h、80.p，维护 80.j。保持原三条执行线、各自分母与历史失败。每批核 git status、npm run context:resume、远端 dev、#168、逐条件台账和独审。原视频及真机尚未核实，保留原 UI 与锁定主页。
+
+**运行边界**　此批未部署、未实发、未交易。只读网关 2026-12-15 03:15 返回 20261205aa，单入口与磁盘一致，全程序身份未知。WB-TKO-08 九文件只读预检已过，适用 18 域、外卷、通知原件、权威停写与保新恢复仍待核实。唯一正式合并发布主体为主 Codex。保持零新增费用和运行时零 OpenAI API 依赖。下方旧状态仅作历史记录。
+<!-- CURRENT_CHECKPOINT_END -->
+
+<details>
+<summary>历史检查点（#1104 合并前）</summary>
+
+2026-12-14用户已恢复DTL原80/452执行。接管实核dev5721255d正式43/80、368/452；#1104原头2c28ad49已包含数据/质量/运维/UI第二批，不重复应用交接补丁；14.a有限登记候选43/369，准确新头原CI、审查与正常合并后方计已合。当前补修显式未命中残留focus、历史状态卡未来成果、补跑超时重复派发，原失效断言保留，相关91/91及49/49与check已过，完整准确组合门禁待。#1094原snapshot重试失败独立修复后更新最新dev，不动#1068。剩83原条件按各自原标准等真实原件/成熟周期/owner裁定，不强签。生产发布/回滚仍唯一原主体；未部署/重启/实发/交易，零新增费用/OpenAI API零运行依赖。详情V6_BO/docs/validation/digital-twin-20261211/resume-integrity-20261214/README.md；每批回执沿唯一#168。
+
+</details>
+
 > 2026-12-13 DTL第33批准备：正式c487 42/349、登记基线a72候选351；仅5原方法条件候选42/356/余96，原14四工具未运行只资产，14.a/b不签，目录200/union1157。原452/351对象/旧audit不动，准确新source/受限唯一组/组合门禁由root续接，零费用/API零依赖，继续原80。详[本批](V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch33-20261213/README.md)。
 
 > 2026-12-13 DTL第32批接续：#1065已正常合c487，正式42/349；准确674f全25门禁、主15819/15819与完整browser/实际parents/tree见[安全回执](V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/pr1065-normal-merge-safe.json)。本批仅80.f有限生存报告与80.h已有风险暴露/失败索引→候选42/351、余101，不闭整80、不代28.a统计优势，不认真实亏损或模型认证。原349对象/452/旧audit/失败全保，原0dc研究36静态合同原字节接入、执行0/31.b未验；catalog194/full-union1131双索引一致，新增市场/统计/fixture/测试/原helper0，必要projection-only不代新准确完整门禁。原两私有增量包仅[保存范围/哈希](V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/private-preservation-summary.json)继承，私有引用不公开、不重包/重测；不操作隔离runtime/生产，零费用/API零运行依赖。详[本批](V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/README.md)，继续原80/452。 旧2026-12-12价值收口/停止文档仅是固定历史证据；用户2026-12-13已恢复原80任务，非全线暂停。旧f55已退出是事实，不盲启旧PID；按需新合格输入沿原一次入口/预算接续，不新增后台、重启或放宽限制。
@@ -6,9 +23,7 @@
 
 > 2026-12-12 DTL原80/452：#1053准确18ab全部25检查、主15807/15807及完整browser通过，正常merge9e25c463、树586cb699一致，正式14项175条件。后续独立验收批次5–10共66条至17项241条件；不改运行/策略/权限/正式UI，无生产部署，准确新头另走必要门禁。续接V6_BO/docs/validation/digital-twin-20261211/NUMBERED_ACCEPTANCE_20261212.md。
 
-<!-- CURRENT_CHECKPOINT_START -->
-2026-12-14用户已恢复DTL原80/452执行。接管实核dev5721255d正式43/80、368/452；#1104原头2c28ad49已包含数据/质量/运维/UI第二批，不重复应用交接补丁；14.a有限登记候选43/369，准确新头原CI、审查与正常合并后方计已合。当前补修显式未命中残留focus、历史状态卡未来成果、补跑超时重复派发，原失效断言保留，相关91/91及49/49与check已过，完整准确组合门禁待。#1094原snapshot重试失败独立修复后更新最新dev，不动#1068。剩83原条件按各自原标准等真实原件/成熟周期/owner裁定，不强签。生产发布/回滚仍唯一原主体；未部署/重启/实发/交易，零新增费用/OpenAI API零运行依赖。详情V6_BO/docs/validation/digital-twin-20261211/resume-integrity-20261214/README.md；每批回执沿唯一#168。
-<!-- CURRENT_CHECKPOINT_END -->
+
 
 <details><summary>2026-12-13 暂停交接检查点（历史原文保留，已由用户恢复执行）</summary>
 

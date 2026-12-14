@@ -39,8 +39,18 @@ function declaredProofProblem(p,code,asOf){
  const bad=['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','superseded','invalidated','conflict','sourceConflict','stale','expired'];
  const unavailable=v=>typeof v==='string'&&/^(?:unknown|unavailable|partial|partial-evidence|retracted|withdrawn|revoked|superseded|invalid|invalidated|conflict|stale|expired|simulated|simulation|synthetic|mock|fixture)$/i.test(v.trim());
  if(bad.some(k=>[true,1,'true','1','是'].includes(p[k]))||unavailable(p.status)||unavailable(p.evidenceStatus)||unavailable(p.mode)||
-    ['retractedAt','revokedAt','supersededAt','invalidatedAt'].some(k=>p[k]!=null))return '证据声明冲突、撤回、失效或非真实';
+    unavailable(p.feedStatus)||unavailable(p.quoteStatus)||unavailable(p.quality?.status)||p.quality?.usable===false||p.quality?.fresh===false||
+    ['retractedAt','withdrawnAt','revokedAt','supersededAt','invalidatedAt','expiredAt'].some(k=>p[k]!=null))return '证据声明冲突、撤回、失效或非真实';
  if(p.symbol!=null&&p.symbol!==code)return '证据标的不一致';
+ if(typeof p.source==='string'&&/^(?:unknown|unavailable|missing|pending|n\/a|未知|待核验)$/i.test(p.source.trim()))return '缺少有效来源';
+ if(Object.hasOwn(p,'observedThrough')){
+  const d=p.observedThrough;
+  if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d))||
+     new Date(d).toISOString().slice(0,10)!==d||Date.parse(d+'T00:00:00+08:00')>Math.min(asOf,p.recordedAt))
+    return '观察截止日无效或晚于原证据';
+ }
+ if(p.revisedAt!=null&&(!clock(p.revisedAt)||p.revisedAt<p.observedAt||p.revisedAt>p.availableAt||
+    p.revisedAt>p.recordedAt||p.revisedAt>asOf))return '修订时点无效或未覆盖';
  if(p.expiresAt!=null&&(!clock(p.expiresAt)||p.expiresAt<=asOf))return '证据超过有效期限';
  for(const k of ['sourceTimestamp','knownAt','firstKnownAt','receivedAt','retrievedAt']){
   if(p[k]==null)continue;
@@ -78,7 +88,15 @@ function technicalFeatures(stock,asOf){
  // An undated hole must not silently shorten an indicator window. Future rows
  // may be excluded only when their own available/recorded clocks are explicit.
  if(stock.bars.some(b=>!plain(b)||!clock(b.availableAt)||!clock(b.recordedAt)))return {};
- const bars=stock.bars.filter(b=>plain(b)&&clock(b.availableAt)&&clock(b.recordedAt)&&b.availableAt<=asOf&&b.recordedAt<=asOf);
+ const bars=[];
+ for(const b of stock.bars){
+  if(b.availableAt<=asOf&&b.recordedAt<=asOf){bars.push(b);continue;}
+  // Future sessions are outside the window. An already due but invisible
+  // session breaks the prefix, it must not shift yesterday's result forward.
+  if(typeof b.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||
+     !Number.isFinite(Date.parse(b.date))||new Date(b.date).toISOString().slice(0,10)!==b.date)return {};
+  if(Date.parse(b.date+'T15:00:00+08:00')<=asOf)bars.length=0;
+ }
  if(bars.length<27)return {};
  let prior='';
  for(const b of bars){
@@ -136,6 +154,16 @@ function evaluateResearch36({stock,asOf,config={}}={}){
   derivedFields:Object.keys(features).sort(),evaluations,families,matched:evaluations.filter(r=>r.status==='research_candidate').length,
   note:'调用方证据尚未独立认证；满足研究条件不代表可交易、已校准概率或样本外有效。'};
 }
+function datedFeatures(features,date){
+ if(!plain(features))throw Error('字段证据必须为对象');
+  // A contradictory explicit field must also mask a usable derived value.
+  // Dropping the property would restore it via research36's default overlay.
+  return Object.fromEntries(Object.entries(features).map(([field,p]) => {
+    const conflicting = plain(p) && (['date','signalDate','tradeDate'].some(key =>
+      Object.hasOwn(p,key) && p[key] !== date) || (Object.hasOwn(p,'field') && p.field !== field));
+    return [field, conflicting ? null : p];
+  }));
+}
 function validateResearchBacktest(stocks,evidenceByDate,config,options){
  if(!Array.isArray(stocks)||stocks.length>200||!plain(evidenceByDate)||!plain(options))throw Error('回测研究输入无效');
  settings(config);
@@ -152,7 +180,7 @@ function backtestResearch36(input={}){
   selectCandidates:(prefix,day)=>prefix.filter(s=>{
    const code=String(s.symbol||s.code),date=s.bars.at(-1)?.date,asOf=Date.parse(date+'T15:00:00+08:00');
    if(strategyId===NATIVE_REVERSAL){const native=nativeReversalSignal(s,asOf);seen.push({code,date,day,asOf,status:native.status,configHash:configurationHash,inputHash:hash({code,bars:s.bars,asOf}),nativeEvidence:native.nativeEvidence});return native.status==='research_candidate';}
-   const features=evidenceByDate[date]?.[code]||{};
+   const features=datedFeatures(evidenceByDate[date]?.[code]||{},date);
    const r=evaluateResearch36({stock:{code,bars:s.bars,features},asOf,config});
    const strategy=r.evaluations.find(x=>x.id===strategyId);seen.push({code,date,day,asOf,status:strategy.status,configHash:r.configHash,inputHash:r.inputHash});
    return strategy.status==='research_candidate';
@@ -291,7 +319,7 @@ function compareResearchRoutes(input={}){
    const counts=Object.fromEntries(ROUTE_NAMES.map(name=>[name,{evaluated:0,passed:0,unknown:0,disabled:0}]));
    const rows=prefix.map(s=>{
     const code=String(s.symbol||s.code);
-    const observed=evaluateResearch36({stock:{code,bars:s.bars,features:evidenceByDate[date]?.[code]||{}},asOf,config});evaluationCalls++;
+    const observed=evaluateResearch36({stock:{code,bars:s.bars,features:datedFeatures(evidenceByDate[date]?.[code]||{},date)},asOf,config});evaluationCalls++;
     const verdicts=Object.fromEntries(ROUTE_NAMES.map(name=>{
      const rule=observed.evaluations.find(r=>r.id===ROUTE_IDS[name]),count=counts[name];
      if(rule.status==='research_candidate'||rule.status==='not_matched'){count.evaluated++;if(rule.status==='research_candidate')count.passed++;}
@@ -341,4 +369,4 @@ function compareResearch36(input={}){
  const definitions=[...settings(input.config||{}),{id:NATIVE_REVERSAL,family:'reversal-confirmation',rules:[]}];
  return compareResearchFamilies(input,definitions,backtestResearch36);
 }
-module.exports={getCatalog,settings,technicalFeatures,evaluateResearch36,backtestResearch36,researchMetrics,experimentResearch36,compareResearchRoutes,summarizeRouteEconomics,compareResearch36};
+module.exports={getCatalog,settings,technicalFeatures,proofProblem,datedFeatures,evaluateResearch36,backtestResearch36,researchMetrics,experimentResearch36,compareResearchRoutes,summarizeRouteEconomics,compareResearch36};

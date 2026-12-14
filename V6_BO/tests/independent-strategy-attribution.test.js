@@ -24,7 +24,9 @@ test('opening locked limits and suspended rows cannot be estimated fills',()=>{
 test('a 20 percent board uses the original opening-price gate, not a fixed 10 percent rule',()=>{
  const board=structuredClone(history),stock=board.stocks[0],b=stock.bars[34],prior=stock.bars[33];
  stock.market='chinext';b.open=b.close=b.high=b.low=Math.round(prior.close*110)/100;
- assert.equal(attributeIndependentStrategies(board,{evidence:[signal]}).records[0].outcome.status,'paper-estimate');
+ assert.equal(attributeIndependentStrategies(board,{evidence:[signal]}).records[0].outcome.status,'blocked','000001 is not ChiNext');
+ stock.code='300001';
+ assert.equal(attributeIndependentStrategies(board,{evidence:[{...signal,symbol:stock.code}]}).records[0].outcome.status,'paper-estimate');
 });
 
 test('gross move and declared fee, tax and slippage reconcile to the same original net estimate',()=>{
