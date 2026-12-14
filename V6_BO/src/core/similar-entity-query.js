@@ -67,4 +67,67 @@ function validateSimilarEntityQuery(query = {}) {
   };
 }
 
-module.exports = { validateSimilarEntityQuery, ENTITY_TYPES };
+
+// DTL 47.b/c candidate admission: the workbench entry previously accepted a
+// typed query and always returned groups:[] -- no candidate could ever be
+// admitted, so QS/DAT material had nowhere to land. This admits historical
+// same-type entities whose declared features were known by their own asOf
+// and whose labels are mature+known by the query asOf. It computes NO
+// similarity score (feature/label semantics remain QS-pending); admitted
+// candidates are the input the original matcher will consume once QS rules.
+function admitSimilarEntityCandidates(query = {}, candidates = []) {
+  const v = validateSimilarEntityQuery(query);
+  if (v.status === 'rejected') return { status: 'rejected', errors: v.errors, admitted: [], rejected: [], canTrade: false };
+  const q = v.normalized;
+  if (!Array.isArray(candidates) || candidates.length > 5000)
+    return { status: 'unknown', reason: 'candidates-must-be-bounded-array', query: q, admitted: [], rejected: [], canTrade: false };
+  const keys = candidates.map(c => `${c?.entityType}|${typeof c?.entityId === 'string' ? c.entityId.trim() : ''}|${c?.asOf}`);
+  const dup = new Set(keys.filter((k, i) => keys.indexOf(k) !== i));
+  const admitted = [], rejected = [];
+  candidates.forEach((c, i) => {
+    const reasons = [];
+    if (!c || typeof c !== 'object' || Array.isArray(c)) reasons.push('candidate-not-object');
+    else {
+      if (dup.has(keys[i])) reasons.push('duplicate-candidate-identity');
+      if (c.entityType !== q.entityType) reasons.push('entity-type-mismatch');
+      if (!text(c.entityId)) reasons.push('entityId-required');
+      const codeShaped = typeof c.entityId === 'string' && /^\d{6}$/.test(c.entityId.trim());
+      if (c.entityIdDeclaredAsStock === true || c.entityIdDeclaredAs === 'stock') reasons.push('stock-code-cannot-substitute-entity');
+      else if (codeShaped && c.entityIdDeclaredAs !== `${q.entityType}-index`) reasons.push('code-shaped-entity-must-declare-index-identity');
+      if (!day(c.asOf)) reasons.push('asOf-must-be-valid-day');
+      else if (c.asOf >= q.asOf) reasons.push('candidate-not-historical');
+      if (typeof c.entityId === 'string' && c.entityId.trim() === q.entityId && c.asOf === q.asOf) reasons.push('self-candidate');
+      for (const f of q.features) {
+        const fv = c.features?.[f.name];
+        if (!fv || typeof fv.value !== 'number' || !Number.isFinite(fv.value)) reasons.push(`feature-missing:${f.name}`);
+        else if (!day(fv.knownAt) || (day(c.asOf) && fv.knownAt > c.asOf)) reasons.push(`feature-not-known-at-candidate-asOf:${f.name}`);
+      }
+      if (q.entityType === 'sector') {
+        if (c.classificationVersion !== q.classificationVersion) reasons.push('classification-version-mismatch');
+        if (!day(c.membersKnownAt) || !day(c.membersEffectiveAt) ||
+            (day(c.asOf) && (c.membersKnownAt > c.asOf || c.membersEffectiveAt > c.asOf)))
+          reasons.push('sector-members-not-known-at-candidate-asOf');
+      }
+    }
+    if (reasons.length) { rejected.push({ entityId: typeof c?.entityId === 'string' ? c.entityId.trim() : null, asOf: day(c?.asOf) ? c.asOf : null, reasons: [...new Set(reasons)] }); return; }
+    const labels = {};
+    for (const h of q.labelHorizons) {
+      const l = c.labels?.[h] ?? c.labels?.[String(h)];
+      labels[h] = l && typeof l.value === 'number' && Number.isFinite(l.value) && day(l.maturedAt) && day(l.knownAt) &&
+        l.maturedAt <= q.asOf && l.knownAt <= q.asOf && l.knownAt >= l.maturedAt
+        ? { status: 'mature-known', value: l.value, maturedAt: l.maturedAt, knownAt: l.knownAt }
+        : { status: 'unknown', value: null, reason: 'label-missing-immature-or-not-known-at-query-asOf' };
+    }
+    admitted.push({ entityType: q.entityType, entityId: c.entityId.trim(), asOf: c.asOf,
+      features: Object.fromEntries(q.features.map(f => [f.name, { value: c.features[f.name].value, knownAt: c.features[f.name].knownAt }])),
+      labels, matureLabelHorizons: q.labelHorizons.filter(h => labels[h].status === 'mature-known') });
+  });
+  admitted.sort((a, b) => a.asOf.localeCompare(b.asOf) || a.entityId.localeCompare(b.entityId));
+  return { status: admitted.length ? 'candidates-admitted-pending-qs-similarity' : 'unknown',
+    reason: admitted.length ? null : 'no-admissible-historical-candidate',
+    query: q, admitted, rejected,
+    admittedCount: admitted.length, rejectedCount: rejected.length,
+    similarityScoreComputed: false, pending: v.pending, canTrade: false, autoPromotion: false };
+}
+
+module.exports = { validateSimilarEntityQuery, admitSimilarEntityCandidates, ENTITY_TYPES };

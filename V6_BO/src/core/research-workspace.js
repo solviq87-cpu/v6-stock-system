@@ -89,6 +89,10 @@ function saveScreen(root,result,provenance,{beforeCommit}={}){
 function saveSettings(root,input,{beforeCommit}={}){
  const {action,requestId,expectedRevision}=input;
  if(['record-knowledge','withdraw-knowledge'].includes(action))return require('./research-knowledge-index').saveKnowledge(root,input,{beforeCommit});
+ // Draft adoption goes through the original experiment entry and requires
+ // the same writer authority; without a QS/C receipt it writes nothing and
+ // the draft stays pending-owner-ruling. Adoption registers research only.
+ if(action==='adopt-hypothesis-draft')return require('./research-experiment-entry').adoptHypothesisDraft(root,input.value,{beforeCommit});
  if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0)throw Error('设置写入需要预期版本');
  if(action==='preferences')return store.appendEvent(root,'preferences',store.preferenceInput(input.value),{requestId,expectedRevision,beforeCommit});
  if(action==='restore-preferences'){
@@ -198,6 +202,9 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
    return {registrations:r.registrations,reservations:r.reservations,invalid:r.invalid,
     results:r.results.slice(-20),omittedResults:Math.max(0,r.results.length-20),
     readOnly:true,autoPromotion:false};})(),
+  hypothesisAdoptions:(()=>{const r=require('./research-experiment-entry').readHypothesisAdoptions(root,{asOf,events});
+   return {adoptions:r.adoptions.slice(-20),invalid:r.invalid,
+    omittedAdoptions:Math.max(0,r.adoptions.length-20),readOnly:true,autoPromotion:false};})(),
   nativeExperiments:{...require('./native-strategy-experiment-view').projectExperimentHistory(events,{asOf,...(query.symbol!==undefined?{symbol:String(query.symbol)}:{}),...(query.experimentOffset!==undefined?{offset:query.experimentOffset}:{})}),storageAvailability:storageReceipt.availability,pagingSupported:true},
   limits:{events:2000,maxEventBytes:2*1024*1024,totalBytes:128*1024*1024},
   note:'持久化研究记录与原账本隔离；回放只读取当时已封存版本，不联网、不下单、不推送'};
