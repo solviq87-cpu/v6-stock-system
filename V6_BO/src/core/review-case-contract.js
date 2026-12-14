@@ -22,15 +22,14 @@ const CASE_TYPES = ['success', 'failure', 'missed', 'correct-rejection', 'ordina
 // unknown/ordinary-non-hit 永不进入假设草案与自动学习。
 const LEARNING_ELIGIBLE_TYPES = ['success', 'failure', 'missed', 'correct-rejection'];
 const MISSED_REASONS = ['normal-exclusion', 'missing-data', 'missed-scan', 'late-signal', 'out-of-scope', 'design-defect', 'unknown'];
-// 结构化排除类型消费侧兼容表。真实生产者现状（2026-12-13 核源码）：
-// decision-model.mjs buildDecisionBoard 的 blocked 对照行只产出
-// {code,role:'blocked',reason:中文自由文本,score,price,priceBasis,quoteAt,
-// receivedAt,source}，near/contrast 同理只有自由文本 reason；全仓无
-// exclusionKind/excludedBy/exclusionReason 生产者，blockedCounts 键亦为
-// 自由文本。故下表是消费侧接受词表（逐项对应生产者真实分支），不是
-// 对现存数据的描述：生产者未产出 kind 时一律 missing、自由文本不猜
-// kind；kind 出现但不在表内/双源冲突一律 unknown 且不可学习，待
-// C/QS 结构化排除码落地后按此表对接，新增枚举须先扩表再消费。
+// 结构化排除类型词表（生产者与消费者共用口径，逐项对应真实分支）：
+// decision-model.mjs buildDecisionBoard 的 control 分支与
+// decision-center 天气上限分支直接写入 exclusionKind，near/contrast/
+// qualified 行写 exclusionKind:null 并带 decisionStage/frozenWeather/score
+//（decisionStage 与候选池扫描阶段 scanStage 是不同口径，禁止混用）；
+// blockedKindCounts 为按股结构化分母。历史冻结行无 kind 时一律
+// missing、自由文本 reason 不猜 kind；kind 不在表内/双源冲突一律
+// unknown 且不可学习，新增枚举须先扩表再消费。
 const EXCLUSION_KINDS = [
   'held-position', // 原模拟盘已持有该股（control 分支）
   'sealed-limit', // 当前已封板不能成交（control 分支）
@@ -186,6 +185,24 @@ function classifyReviewCases(rows = [], thresholds = {}) {
       grossOnly: !(win&&finite(win.benchmarkPct)),
       // 排除身份披露：kind/状态/来源字段分开，未知 kind 原值有界保留
       // 供 C/QS 对照扩表；自由文本原 reason 只披露不参与分类猜测。
+      // 逐股阶段与冻结环境透传：scanStage 是候选池扫描阶段（原口径），
+      // decisionStage 是生产者决策分支阶段（白名单）；两者分开披露，
+      // 伪造/未知值降为 null，不参与类型派生、不冒充环境证据。
+      scanStage: boundedText(row.scanStage, 64),
+      decisionStage: ['decision-board-control','decision-board-qualified','decision-board-near',
+        'decision-board-contrast','decision-center-weather-cap'].includes(row.decisionStage)
+        ? row.decisionStage : null,
+      frozenWeather: row.frozenWeather && ['green','yellow','red','unknown'].includes(row.frozenWeather.status)
+        && validDay(row.frozenWeather.day)
+        ? { day: row.frozenWeather.day, status: row.frozenWeather.status,
+            label: boundedText(row.frozenWeather.label, 40),
+            canConsider: row.frozenWeather.canConsider === true,
+            missing: Array.isArray(row.frozenWeather.missing)
+              ? row.frozenWeather.missing.filter(x=>typeof x==='string').slice(0,20).map(x=>x.slice(0,80)) : [],
+            positionCapPct: finite(row.frozenWeather.positionCapPct)
+              && row.frozenWeather.positionCapPct>=0 && row.frozenWeather.positionCapPct<=100
+              ? row.frozenWeather.positionCapPct : null }
+        : null,
       exclusionKind: exclusion.exclusionKind,
       exclusionKindStatus: exclusion.exclusionKindStatus,
       exclusionSource: exclusion.exclusionSource,
@@ -208,7 +225,7 @@ function classifyReviewCases(rows = [], thresholds = {}) {
       '同日多股不是独立样本；案例数不等于独立样本数。',
       '漏选原因无证据时为 unknown，不反推设计缺陷。',
       '未明显上涨不等于正确拒绝；普通未命中不等于漏选；unknown/ordinary-non-hit 不进入自动学习。',
-      '生产者现只产出自由文本 reason、无 exclusionKind；未知/冲突 kind 与仅自由文本的 blocked 均 unknown，不猜测排除类型。',
+      '生产者分支直接写入 exclusionKind；历史行缺 kind、未知/冲突 kind 与仅自由文本的 blocked 均 unknown，不猜测排除类型。',
     ],
     canTrade: false, changesWeights: false, autoPromotion: false,
   };
@@ -377,10 +394,11 @@ function classifyFrozenReview(frozenEvent,rows=[],thresholds={}){
  const result=classifyReviewCases(enriched,thresholds);
  return {...result,scanStatus:scan?.status??null,
   denominator:{blockedCounts:frozenEvent?.data?.blockedCounts??null,
+   blockedKindCounts:frozenEvent?.data?.blockedKindCounts??null,
    reasons:frozenEvent?.data?.reasons??null,
    examined:frozenEvent?.data?.examined??scan?.examined??null,
    validQuotes:frozenEvent?.data?.validQuotes??scan?.validQuotes??null,
-   disclosure:'controls-capped-and-unassessed-rows-may-be-absent;producer-emits-free-text-reason-only-no-exclusionKind;see-C-structured-exclusion-code'}};
+   disclosure:'controls-capped-and-unassessed-rows-may-be-absent;producer-emits-structured-exclusionKind-and-blockedKindCounts;historical-rows-without-kind-stay-unknown'}};
 }
 /** 多期限矩阵：同案例各期限类型并列，跨期限矛盾显式标注，不合并成单一结论。 */
 function classifyReviewCasesMultiHorizon(rows=[],thresholds={},horizons=[1,3,5,10,20]){

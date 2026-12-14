@@ -221,6 +221,17 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
  if(blocked.length){
   board.cards=board.cards.filter(card=>card.plan.positionPct<=cap+1e-9);
   board.blockedCounts['原模拟盘单票预算超过天气仓位上限']=blocked.length;
+  board.blockedKindCounts={...(board.blockedKindCounts||{}),
+   'weather-position-cap':((board.blockedKindCounts||{})['weather-position-cap']||0)+blocked.length};
+  // 天气上限拦截的逐股行进入原 reviewControls 冻结链（此前只剩计数，
+  // 逐股排除证据丢失）；结构化码与冻结环境随行写入，消费者不猜文本。
+  const frozenWeather={day:board.day,status:board.weather.status,label:board.weather.label,
+   canConsider:board.weather.canConsider,missing:[...(board.weather.missing||[])],positionCapPct:cap};
+  const controlCodes=new Set((board.reviewControls||[]).map(row=>row.code));
+  board.reviewControls=[...(board.reviewControls||[]),...blocked.filter(card=>!controlCodes.has(card.code)).map(card=>({code:card.code,role:'blocked',
+   reason:'原模拟盘单票预算超过天气仓位上限',exclusionKind:'weather-position-cap',
+   decisionStage:'decision-center-weather-cap',score:finite(card.score)?card.score:null,frozenWeather:{...frozenWeather,missing:[...frozenWeather.missing]},
+   price:card.price,priceBasis:card.priceBasis||null,quoteAt:card.quoteAt,receivedAt:card.receivedAt,source:card.quoteSource}))];
   board.reasons.push('当前天气单票仓位上限 '+cap+'%，原模拟盘等权预算更高；保留原分仓规则，本次不生成可执行卡。');
  }
  if(policy.enabled===false){board.cards=[];board.reasons.unshift(policy.configurationError||'决策中心已通过独立配置关闭。');}
