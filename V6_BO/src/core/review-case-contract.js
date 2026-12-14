@@ -98,16 +98,141 @@ function matureWindow(row, horizonDays) {
   return { window: w, reason: null };
 }
 const explicitExclusion = row => ['known', 'legacy-field'].includes(normalizeExclusion(row).exclusionKindStatus);
-
-function missedReason(row) {
+const SCAN_STATUSES = ['finished', 'partial', 'failed', 'not-run', 'not-started', 'pending', 'disabled', 'unknown', 'timeout', 'unconfirmed'];
+const stamp = x => Number.isSafeInteger(x) && x >= 946684800000 && x < 4102444800000;
+const chinaDay = t => new Date(t + 8 * 3600000).toISOString().slice(0, 10);
+// Design-defect is a post-hoc QS/C ruling, never a self-reported string.
+// The reference only points at an archived diagnostic event; verification
+// (verifyMissedReasonEvidence) must resolve it against that archive index
+// and re-check identity/source/hash/revision/time/case-freeze binding.
+// A hash that merely recomputes over caller text proves nothing.
+function designDefectEvidenceRefOf(row) {
+  const r = row?.designDefectEvidenceRef;
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+  const ref = {
+    kind: r.kind ?? null, evidenceId: hash64(r.evidenceId) ? r.evidenceId : null,
+    sourceInputHash: hash64(r.sourceInputHash) ? r.sourceInputHash : null,
+    sourceRevision: Number.isSafeInteger(r.sourceRevision) && r.sourceRevision > 0 ? r.sourceRevision : null,
+    owner: ['QS', 'C', 'QS/C'].includes(r.owner) ? r.owner : null,
+    decision: r.decision ?? null,
+    decidedAt: stamp(r.decidedAt) ? r.decidedAt : null,
+    recordedAt: stamp(r.recordedAt) ? r.recordedAt : null,
+    validUntil: stamp(r.validUntil) ? r.validUntil : null,
+    supersedes: r.supersedes == null ? null : (hash64(r.supersedes) ? r.supersedes : 'invalid'),
+    defectCode: boundedText(r.defectCode, 80),
+    contentHash: hash64(r.contentHash) ? r.contentHash : null,
+    caseRef: r.caseRef && typeof r.caseRef === 'object' && !Array.isArray(r.caseRef) ? {
+      freezeHash: hash64(r.caseRef.freezeHash) ? r.caseRef.freezeHash : null,
+      code: /^\d{6}$/.test(r.caseRef.code || '') ? r.caseRef.code : null,
+      role: r.caseRef.role ?? null,
+      horizonDays: Number.isSafeInteger(r.caseRef.horizonDays) ? r.caseRef.horizonDays : null,
+      targetDate: validDay(r.caseRef.targetDate) ? r.caseRef.targetDate : null,
+      ruleFingerprint: hash64(r.caseRef.ruleFingerprint) ? r.caseRef.ruleFingerprint : null,
+    } : null,
+  };
+  return ref;
+}
+function designDefectEvidenceDigest(body) {
+  // Canonical field order shared by producer archive and verifier.
+  return digest({ kind: body?.kind ?? null, owner: body?.owner ?? null,
+    decision: body?.decision ?? null, decidedAt: body?.decidedAt ?? null,
+    validUntil: body?.validUntil ?? null, supersedes: body?.supersedes ?? null,
+    defectCode: body?.defectCode ?? null, caseRefs: body?.caseRefs ?? null,
+    summary: body?.summary ?? null });
+}
+function missedReasonCandidates(row) {
+  if (!row || typeof row !== 'object') return [];
+  const out = [];
   const scan = row.scanStatus || row.scan?.status;
-  if (scan && scan !== 'finished') return 'missed-scan';
-  if (row.missingData === true || row.dataStatus === 'missing') return 'missing-data';
-  if (row.lateSignal === true || (finite(row.signalLagMs) && finite(row.lateSignalThresholdMs) && row.signalLagMs > row.lateSignalThresholdMs)) return 'late-signal';
-  if (row.outOfScope === true || row.applicability === 'out-of-scope') return 'out-of-scope';
-  if (row.designDefect === true && boundedText(row.designDefectEvidence)) return 'design-defect';
+  if (SCAN_STATUSES.includes(scan) && scan !== 'finished' && scan !== 'unknown') out.push('missed-scan');
+  if (row.missingData === true || row.dataStatus === 'missing') out.push('missing-data');
+  if (row.lateSignal === true || (finite(row.signalLagMs) && row.signalLagMs >= 0 && row.signalLagMs <= 86400000
+      && finite(row.lateSignalThresholdMs) && row.lateSignalThresholdMs >= 0
+      && row.lateSignalThresholdMs <= 86400000 && row.signalLagMs > row.lateSignalThresholdMs)) out.push('late-signal');
+  if (row.outOfScope === true || row.applicability === 'out-of-scope') out.push('out-of-scope');
+  if (row.designDefect === true && (boundedText(row.designDefectEvidence) || designDefectEvidenceRefOf(row))) out.push('design-defect');
+  return out;
+}
+function missedReason(row) {
+  const candidates = missedReasonCandidates(row);
+  if (candidates.length) return candidates[0];
   if (explicitExclusion(row) || row.role === 'blocked' || row.role === 'near') return 'normal-exclusion';
   return 'unknown';
+}
+function missedReasonEvidenceOf(row) {
+  const scan = row?.scanStatus || row?.scan?.status;
+  return {
+    scanStatus: SCAN_STATUSES.includes(scan) ? scan : null,
+    missingData: row?.missingData === true || row?.dataStatus === 'missing',
+    lateSignal: row?.lateSignal === true,
+    signalLagMs: finite(row?.signalLagMs) && row.signalLagMs >= 0 ? row.signalLagMs : null,
+    lateSignalThresholdMs: finite(row?.lateSignalThresholdMs) && row.lateSignalThresholdMs >= 0 ? row.lateSignalThresholdMs : null,
+    outOfScope: row?.outOfScope === true || row?.applicability === 'out-of-scope',
+    designDefectClaimed: row?.designDefect === true,
+    designDefectEvidenceRef: designDefectEvidenceRefOf(row),
+  };
+}
+// Resolve a design-defect reference against archived diagnostic events.
+// evidenceIndex: Map/array of workspace events ({hash,revision,recordedAt,
+// inputHash,data:{mode:'dtl-design-defect-evidence-v1',...}}). Missing
+// index, unresolved id, superseded/withdrawn latest version, expired or
+// future evidence, and any binding mismatch all fail closed.
+function verifyMissedReasonEvidence(caseRow, { asOf = null, evidenceIndex = null } = {}) {
+  const reason = caseRow?.missedReason;
+  if (reason !== 'design-defect')
+    return { status: reason == null ? 'not-applicable' : 'self-reported-unverified', verified: false };
+  const ref = caseRow?.missedReasonEvidence?.designDefectEvidenceRef
+    || caseRow?.designDefectEvidenceRef || null;
+  const fail = code => ({ status: 'unverified', verified: false, reason: code });
+  if (!stamp(asOf)) return fail('design-defect-evidence-asof-required');
+  if (!ref || ref.kind !== 'dtl-design-defect-evidence-v1' || !hash64(ref.evidenceId)
+      || !hash64(ref.sourceInputHash) || !hash64(ref.contentHash)
+      || !['QS', 'C', 'QS/C'].includes(ref.owner) || ref.decision !== 'confirmed'
+      || !stamp(ref.decidedAt) || !stamp(ref.recordedAt) || !stamp(ref.validUntil)
+      || ref.decidedAt > ref.recordedAt || ref.recordedAt > asOf || asOf >= ref.validUntil
+      || !ref.defectCode || ref.supersedes === 'invalid')
+    return fail('design-defect-evidence-unverified');
+  const cr = ref.caseRef;
+  if (!cr || cr.freezeHash !== caseRow.freezeHash || cr.code !== caseRow.code
+      || cr.role !== caseRow.role || cr.horizonDays !== (caseRow.horizonDays ?? null)
+      || cr.targetDate !== (caseRow.target ?? null)
+      || (caseRow.ruleFingerprint != null && cr.ruleFingerprint !== caseRow.ruleFingerprint))
+    return fail('design-defect-evidence-case-binding-mismatch');
+  if (validDay(caseRow.target)
+      && ref.decidedAt < Date.parse(caseRow.target + 'T15:10:00+08:00'))
+    return fail('design-defect-evidence-decided-before-maturity');
+  const events = evidenceIndex instanceof Map ? [...evidenceIndex.values()]
+    : Array.isArray(evidenceIndex) ? evidenceIndex : null;
+  if (!events) return fail('design-defect-evidence-archive-index-missing');
+  const archived = events.filter(e => e && e.data?.mode === 'dtl-design-defect-evidence-v1');
+  const event = archived.find(e => e.hash === ref.evidenceId);
+  if (!event || event.inputHash !== ref.sourceInputHash
+      || event.revision !== ref.sourceRevision || event.recordedAt !== ref.recordedAt
+      || event.recordedAt > asOf)
+    return fail('design-defect-evidence-archive-unresolved');
+  const body = event.data;
+  if (body.owner !== ref.owner || body.decision !== 'confirmed'
+      || body.decidedAt !== ref.decidedAt || body.validUntil !== ref.validUntil
+      || (body.supersedes ?? null) !== (ref.supersedes ?? null)
+      || body.defectCode !== ref.defectCode
+      || designDefectEvidenceDigest(body) !== ref.contentHash)
+    return fail('design-defect-evidence-content-mismatch');
+  const caseRefs = Array.isArray(body.caseRefs) ? body.caseRefs : [];
+  if (!caseRefs.some(x => x && x.freezeHash === cr.freezeHash && x.code === cr.code
+      && x.role === cr.role && x.horizonDays === cr.horizonDays
+      && x.targetDate === cr.targetDate && x.ruleFingerprint === cr.ruleFingerprint))
+    return fail('design-defect-evidence-case-binding-mismatch');
+  // A later archived version for the same case supersedes this reference;
+  // withdrawn latest versions never verify.
+  const sameCase = archived.filter(e => Array.isArray(e.data.caseRefs)
+    && e.data.caseRefs.some(x => x && x.freezeHash === cr.freezeHash && x.code === cr.code
+      && x.role === cr.role && x.horizonDays === cr.horizonDays));
+  const latest = sameCase.sort((a, b) => (a.revision - b.revision)
+    || (a.recordedAt - b.recordedAt)).at(-1);
+  if (!latest || latest.hash !== ref.evidenceId || latest.data.decision !== 'confirmed')
+    return fail('design-defect-evidence-superseded-or-withdrawn');
+  return { status: 'verified', verified: true, evidenceId: ref.evidenceId,
+    owner: ref.owner, knownAt: ref.recordedAt, defectCode: ref.defectCode };
 }
 
 /**
@@ -115,7 +240,7 @@ function missedReason(row) {
  * thresholds: {successPct, missedPct} 必须显式有限数，否则全部 unknown。
  */
 function classifyReviewCases(rows = [], thresholds = {}) {
-  const { successPct, missedPct, horizonDays } = thresholds;
+  const { successPct, missedPct, horizonDays, asOf } = thresholds || {};
   const thresholdsValid = thresholdsSane(successPct, missedPct);
   const cases = [];
   const seen=new Map(),dupKeys=new Set();
@@ -124,15 +249,20 @@ function classifyReviewCases(rows = [], thresholds = {}) {
    if(seen.has(k))dupKeys.add(k);else seen.set(k,row);}
   const counts = Object.fromEntries(CASE_TYPES.map(t => [t, 0]));
   const missedReasonCounts = Object.fromEntries(MISSED_REASONS.map(r => [r, 0]));
-  for (const row of Array.isArray(rows) ? rows : []) {
+  for (const rawRow of Array.isArray(rows) ? rows : []) {
+    const row = rawRow && typeof rawRow === 'object' && !Array.isArray(rawRow) ? rawRow : {};
     let type = 'unknown', reason = null;
     const scanStatus = row.scanStatus || row.scan?.status;
     const inScanScope = row.inScope === true
-      || (Boolean(scanStatus) && !['not-run', 'not-started', 'pending', 'disabled', 'unknown'].includes(scanStatus));
+      || (SCAN_STATUSES.includes(scanStatus) && !['not-run', 'not-started', 'pending', 'disabled', 'unknown'].includes(scanStatus));
     const exclusion = normalizeExclusion(row);
     const { window: win, reason: winReason } = matureWindow(row, horizonDays);
     if (!thresholdsValid) reason = 'thresholds-not-declared';
+    else if (horizonDays != null && (!Number.isSafeInteger(horizonDays) || horizonDays < 1 || horizonDays > 250))
+      reason = 'horizon-days-invalid';
+    else if (!/^\d{6}$/.test(row.code || '')) reason = 'case-code-invalid';
     else if (!hash64(row.freezeHash)) reason = 'frozen-signal-identity-missing-or-invalid';
+    else if (win?.target && stamp(asOf) && win.target > chinaDay(asOf)) reason = 'outcome-target-in-future';
     else if (dupKeys.has(JSON.stringify([row.freezeHash,row.code,row.role,finite(horizonDays)?horizonDays:null])))
       reason = 'duplicate-case-conflict';
     // 未知/冲突的结构化排除类型不猜测、不降级用自由文本补齐：
@@ -166,6 +296,12 @@ function classifyReviewCases(rows = [], thresholds = {}) {
       role: row.role || null,
       type,
       missedReason: type === 'missed' ? reason : null,
+      missedReasonCandidates: type === 'missed' ? missedReasonCandidates(row) : [],
+      missedReasonEvidence: missedReasonEvidenceOf(row),
+      missedReasonEvidenceStatus: type !== 'missed' ? 'not-applicable'
+        : reason === 'design-defect' ? 'structured-reference-unverified-until-archive-check'
+        : reason === 'normal-exclusion' ? 'derived-from-exclusion-identity'
+        : reason === 'unknown' ? 'unknown' : 'self-reported-unverified',
       changePct: win ? win.changePct : null,
       target: win?.target ?? null,
       horizonDays: finite(horizonDays) ? horizonDays : (win?.horizonDays ?? win?.days ?? null),
@@ -176,13 +312,13 @@ function classifyReviewCases(rows = [], thresholds = {}) {
       thresholds: thresholdsValid ? { successPct, missedPct } : null,
       inScanScope,
       // 特征透传供 42.a 共同特征提取；只透传已有字段，不补造。
-      score: finite(row.score)?row.score:null,
-      opposition: finite(row.opposition)?row.opposition:null,
-      sector: typeof row.sector==='string'?row.sector:null,
+      score: finite(row.score)&&row.score>=-1000&&row.score<=1000?row.score:null,
+      opposition: finite(row.opposition)&&row.opposition>=0&&row.opposition<=1000?row.opposition:null,
+      sector: boundedText(row.sector,120),
       ruleFingerprint: hash64(row.ruleFingerprint)?row.ruleFingerprint:null,
-      benchmarkPct: finite(win?.benchmarkPct)?win.benchmarkPct:null,
-      excessPct: win&&finite(win.benchmarkPct)?win.changePct-win.benchmarkPct:null,
-      grossOnly: !(win&&finite(win.benchmarkPct)),
+      benchmarkPct: finite(win?.benchmarkPct)&&changePctSane(win.benchmarkPct)?win.benchmarkPct:null,
+      excessPct: win&&finite(win.benchmarkPct)&&changePctSane(win.benchmarkPct)?win.changePct-win.benchmarkPct:null,
+      grossOnly: !(win&&finite(win.benchmarkPct)&&changePctSane(win.benchmarkPct)),
       // 排除身份披露：kind/状态/来源字段分开，未知 kind 原值有界保留
       // 供 C/QS 对照扩表；自由文本原 reason 只披露不参与分类猜测。
       // 逐股阶段与冻结环境透传：scanStage 是候选池扫描阶段（原口径），
@@ -242,7 +378,7 @@ function classifyReviewCases(rows = [], thresholds = {}) {
  * 采纳裁定识别，本层不宣称来源认证。
  * 返回 {derivedType, thresholds} 或 {reason}。
  */
-function verifyCaseClassification(caseRow, callerThresholds) {
+function verifyCaseClassification(caseRow, callerThresholds, options = {}) {
   const embedded = caseRow?.thresholds;
   const hasCaller = callerThresholds != null;
   const hasEmbedded = embedded != null;
@@ -255,8 +391,21 @@ function verifyCaseClassification(caseRow, callerThresholds) {
   // horizonDays 可为 null（原窗口未登记期限，草案如实披露未知）；
   // 出现时须为正整数，伪造期限值 fail-closed。类型派生不依赖期限。
   if (!thresholdsSane(successPct, missedPct)
+    || !/^\d{6}$/.test(caseRow?.code || '') || !hash64(caseRow?.freezeHash)
+    || caseRow?.learningEligible !== LEARNING_ELIGIBLE_TYPES.includes(caseRow?.type)
+    || (LEARNING_ELIGIBLE_TYPES.includes(caseRow?.type) && caseRow?.reason != null)
     || !['selected', 'blocked', 'near', 'contrast'].includes(caseRow?.role)
     || !changePctSane(caseRow?.changePct)
+    || (caseRow?.target != null && !validDay(caseRow.target))
+    || (stamp(options.asOf) && validDay(caseRow?.target) && caseRow.target > chinaDay(options.asOf))
+    || (caseRow?.benchmarkPct != null && !changePctSane(caseRow.benchmarkPct))
+    || (caseRow?.excessPct != null && (!finite(caseRow.excessPct)
+        || caseRow.benchmarkPct == null
+        || Math.abs(caseRow.excessPct - (caseRow.changePct - caseRow.benchmarkPct)) > 1e-9))
+    || (caseRow?.grossOnly != null && caseRow.grossOnly !== (caseRow.benchmarkPct == null))
+    || (caseRow?.score != null && (!finite(caseRow.score) || Math.abs(caseRow.score) > 1000))
+    || (caseRow?.opposition != null && (!finite(caseRow.opposition)
+        || caseRow.opposition < 0 || caseRow.opposition > 1000))
     || (caseRow?.horizonDays != null
       && (!Number.isSafeInteger(caseRow.horizonDays) || caseRow.horizonDays < 1
         || caseRow.horizonDays > 250)))
@@ -285,12 +434,48 @@ function verifyCaseClassification(caseRow, callerThresholds) {
     else derivedType = 'ordinary-non-hit';
   }
   if (derivedType === 'missed' && !MISSED_REASONS.includes(caseRow.missedReason))
-    return { reason: 'case-evidence-incomplete-for-reclassification' };
+    return { reason: 'case-evidence-incomplete-for-reclassification', derivedType };
   if (derivedType !== 'missed' && caseRow.missedReason != null)
-    return { reason: 'case-reclassification-mismatch' };
+    return { reason: 'case-reclassification-mismatch', derivedType };
   if (derivedType !== caseRow.type)
     return { reason: 'case-reclassification-mismatch', derivedType };
-  return { derivedType, thresholds: { successPct, missedPct } };
+  // Missed-reason layer is re-derived from preserved evidence, never trusted:
+  // tampering normal-exclusion -> design-defect (or missed-scan etc.)
+  // without the underlying evidence fails here and in every downstream
+  // consumer that shares this verifier.
+  let missedReasonEvidence = { status: 'not-applicable', verified: false };
+  if (derivedType === 'missed') {
+    const ev = caseRow.missedReasonEvidence || {};
+    const derivedCandidates = missedReasonCandidates({
+      scanStatus: ev.scanStatus, missingData: ev.missingData === true,
+      lateSignal: ev.lateSignal === true, signalLagMs: ev.signalLagMs,
+      lateSignalThresholdMs: ev.lateSignalThresholdMs,
+      outOfScope: ev.outOfScope === true,
+      designDefect: ev.designDefectClaimed === true,
+      designDefectEvidenceRef: ev.designDefectEvidenceRef || null,
+      designDefectEvidence: ev.designDefectClaimed === true
+        && !ev.designDefectEvidenceRef ? 'self-reported' : null,
+    });
+    const expected = derivedCandidates[0]
+      || (explicit || caseRow.role === 'near' ? 'normal-exclusion' : 'unknown');
+    if (caseRow.missedReason !== expected)
+      return { reason: 'missed-reason-evidence-mismatch', derivedType,
+        derivedMissedReason: expected };
+    if (caseRow.missedReason === 'design-defect') {
+      missedReasonEvidence = verifyMissedReasonEvidence(caseRow, options);
+      if (!missedReasonEvidence.verified)
+        return { reason: missedReasonEvidence.reason
+            || 'design-defect-evidence-unverified', derivedType,
+          derivedMissedReason: expected, missedReasonEvidence };
+    } else {
+      missedReasonEvidence = { status: caseRow.missedReason === 'normal-exclusion'
+          ? 'derived-from-exclusion-identity' : 'self-reported-unverified',
+        verified: caseRow.missedReason === 'normal-exclusion' };
+    }
+  }
+  return { derivedType, thresholds: { successPct, missedPct },
+    thresholdsSource: hasCaller ? 'caller-declared' : 'embedded-unverified',
+    missedReasonEvidence };
 }
 
 /**
@@ -302,7 +487,7 @@ function verifyCaseClassification(caseRow, callerThresholds) {
  * 本层显式校验，不信任调用方自报类型。纯函数：重复执行结果一致、
  * 不修改输入；草案恒 pending-owner-ruling，不自动晋级/学习/改权重。
  */
-function buildHypothesisDraft(caseRow, { hypothesis, target, refutation, budget, thresholds } = {}) {
+function buildHypothesisDraft(caseRow, { hypothesis, target, refutation, budget, thresholds, asOf, evidenceIndex } = {}) {
   const text = x => typeof x === 'string' && x.trim().length > 0 && x.length <= 600;
   const reject = reason => ({
     status: 'rejected', reason,
@@ -334,7 +519,7 @@ function buildHypothesisDraft(caseRow, { hypothesis, target, refutation, budget,
   if (!/^\d{6}$/.test(caseRow.code || '') || !hash64(caseRow.freezeHash))
     return reject('case-identity-or-original-hash-missing-or-invalid');
   // 重分类复验：自报类型/资格只是待核对声明，派生类型须与之一致。
-  const verified = verifyCaseClassification(caseRow, thresholds);
+  const verified = verifyCaseClassification(caseRow, thresholds, { asOf, evidenceIndex });
   if (verified.reason) return reject(verified.reason);
   if (!text(hypothesis) || !text(target) || !text(refutation))
     return reject('hypothesis-target-refutation-required');
@@ -354,7 +539,10 @@ function buildHypothesisDraft(caseRow, { hypothesis, target, refutation, budget,
       changePct:caseRow.changePct,horizonDays:caseRow.horizonDays??null,
       thresholds:verified.thresholds,exclusionKind:caseRow.exclusionKind??null,
       exclusionKindStatus:caseRow.exclusionKindStatus??null,
-      inScanScope:caseRow.inScanScope===true,missedReason:caseRow.missedReason??null},
+      inScanScope:caseRow.inScanScope===true,missedReason:caseRow.missedReason??null,
+      missedReasonEvidence:caseRow.missedReasonEvidence??null,
+      missedReasonEvidenceStatus:verified.missedReasonEvidence?.status??null,
+      designDefectEvidenceId:verified.missedReasonEvidence?.evidenceId??null},
     hypothesis:hypothesis.trim(),target:target.trim(),refutation:refutation.trim(),
     budget:{maxTrials:budget.maxTrials}};
   return {
@@ -402,7 +590,8 @@ function classifyFrozenReview(frozenEvent,rows=[],thresholds={}){
 }
 /** 多期限矩阵：同案例各期限类型并列，跨期限矛盾显式标注，不合并成单一结论。 */
 function classifyReviewCasesMultiHorizon(rows=[],thresholds={},horizons=[1,3,5,10,20]){
- const perHorizon=horizons.map(h=>({horizonDays:h,
+ const cleanHorizons=[...new Set((Array.isArray(horizons)?horizons:[]).filter(h=>Number.isSafeInteger(h)&&h>=1&&h<=250))];
+ const perHorizon=cleanHorizons.map(h=>({horizonDays:h,
   result:classifyReviewCases(rows,{...thresholds,horizonDays:h})}));
  const matrix=new Map();
  for(const {horizonDays,result} of perHorizon)
@@ -413,7 +602,7 @@ function classifyReviewCasesMultiHorizon(rows=[],thresholds={},horizons=[1,3,5,1
  const cases=[...matrix.values()].map(c=>{
   const types=new Set(Object.values(c.byHorizon).filter(t=>t!=='unknown'));
   return {...c,crossHorizonContradiction:types.has('success')&&types.has('failure')};});
- return {schemaVersion:1,kind:'dtl-review-case-multi-horizon',horizons,cases,
+ return {schemaVersion:1,kind:'dtl-review-case-multi-horizon',horizons:cleanHorizons,cases,
   canTrade:false,autoPromotion:false};
 }
 /**
@@ -439,7 +628,7 @@ function projectReviewControlCases({ day = null, asOf = null, rows = [], thresho
     ...row,
     inScope: row.inScope === true || ['near', 'contrast'].includes(row.role),
   }));
-  const result = classifyReviewCases(enriched, { ...thresholds, horizonDays });
+  const result = classifyReviewCases(enriched, { ...thresholds, horizonDays, asOf });
   const roleCounts = { near: 0, contrast: 0, blocked: 0 };
   for (const row of controls) roleCounts[row.role]++;
   return {
@@ -469,7 +658,7 @@ function projectReviewControlCases({ day = null, asOf = null, rows = [], thresho
  * classified case (selector ambiguity / no match fail closed) and passes
  * buildHypothesisDraft re-verification; drafts stay pending-owner-ruling.
  */
-function buildHypothesisDrafts(cases = [], declarations = [], thresholds = {}) {
+function buildHypothesisDrafts(cases = [], declarations = [], thresholds = {}, options = {}) {
   const list = Array.isArray(cases) ? cases : [];
   const declared = Array.isArray(declarations) ? declarations : [];
   const drafts = [], rejected = [];
@@ -483,7 +672,7 @@ function buildHypothesisDrafts(cases = [], declarations = [], thresholds = {}) {
         canTrade: false, autoPromotion: false });
       continue;
     }
-    const draft = buildHypothesisDraft(matches[0], { ...d, thresholds });
+    const draft = buildHypothesisDraft(matches[0], { ...d, thresholds, asOf: options.asOf, evidenceIndex: options.evidenceIndex });
     (draft.status === 'rejected' ? rejected : drafts).push(draft);
   }
   return { schemaVersion: 1, kind: 'dtl-hypothesis-draft-chain',
@@ -497,4 +686,4 @@ function buildHypothesisDrafts(cases = [], declarations = [], thresholds = {}) {
         receiptRequired: 'QS 确认草案文本与试验预算后才可登记，不自动晋级' }] },
     canTrade: false, autoPromotion: false };
 }
-module.exports = { buildHypothesisDrafts, classifyReviewCases, classifyFrozenReview, classifyReviewCasesMultiHorizon, buildHypothesisDraft, verifyCaseClassification, projectReviewControlCases, normalizeExclusion, CASE_TYPES, MISSED_REASONS, LEARNING_ELIGIBLE_TYPES, EXCLUSION_KINDS, MAX_TRIAL_BUDGET };
+module.exports = { buildHypothesisDrafts, classifyReviewCases, classifyFrozenReview, classifyReviewCasesMultiHorizon, buildHypothesisDraft, verifyCaseClassification, verifyMissedReasonEvidence, designDefectEvidenceDigest, missedReasonCandidates, projectReviewControlCases, normalizeExclusion, CASE_TYPES, MISSED_REASONS, LEARNING_ELIGIBLE_TYPES, EXCLUSION_KINDS, MAX_TRIAL_BUDGET };

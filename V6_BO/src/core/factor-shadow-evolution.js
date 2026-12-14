@@ -802,44 +802,88 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
 module.exports={normalizeFactorObservation,freezeFeatureEpisode,evolveShadowFactors,verifyAndJoin,verifyEpisode,
  selectNonOverlappingMaturedCrossSections};
 
-// DTL 49.a/49.f preparation consumer: paired with/without data-kind
-// contribution registry (market-quote vs technical-pattern). Arms must share
-// cohort/window/cost fingerprints; verdict stays unknown without a QS
-// minimum paired sample. Descriptive only: no factor promotion or weight
-// change is licensed by a positive paired difference.
+// DTL 49.a/49.f consumer, wired into the original ablation experiment
+// entry: paired with/without data-kind contribution. Caller-reported
+// pairedDifferences alone are never accepted: each pair must carry its
+// original with/without values, identity, dates, maturity and receipt
+// hash, and the difference is recomputed here. Arms must share
+// cohort/window/cost/horizon fingerprints and declare the exact
+// with-vs-without-data-kind scope; subcondition ablation or any other
+// scope stays unknown. Verdict stays unknown without QS minimum pairs.
+// Descriptive only: no factor promotion or weight change is licensed.
 function projectDataKindContribution({arms=[],qs=null,asOf=Date.now()}={}){
  const KINDS={'market-quote':'49.a','technical-pattern':'49.f'};
  const fin=x=>typeof x==='number'&&Number.isFinite(x);
  const fp=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+ const text=(x,n=160)=>typeof x==='string'&&x.trim().length>0&&x.length<=n;
+ const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)
+  &&Number.isFinite(Date.parse(x+'T00:00:00Z'))
+  &&new Date(Date.parse(x+'T00:00:00Z')).toISOString().slice(0,10)===x;
+ const stamp=x=>Number.isSafeInteger(x)&&x>=946684800000&&x<4102444800000;
  const base={schemaVersion:1,kind:'dtl-data-kind-contribution',originalConditions:['49.a','49.f'],
   asOf,canTrade:false,productionWeightsChanged:false,autoPromotion:false,contributionVerified:false};
- if(!Array.isArray(arms)||arms.length>100||!Number.isSafeInteger(asOf)||asOf<0)
-  return {...base,status:'invalid',reason:'arms-over-budget-or-asof-invalid',results:[]};
+ if(!Array.isArray(arms)||arms.length>100||!stamp(asOf))
+  return {...base,status:'invalid',reason:'arms-over-budget-or-asof-invalid',results:[],
+   nextAction:'provide-paired-originals-with-receipts'};
+ const armKey=a=>JSON.stringify([a?.dataKind,a?.cohortFingerprint,a?.windowFingerprint,
+  a?.costFingerprint,a?.horizonDays]);
  const seen=new Set(),dup=new Set();
- for(const a of arms){const k=JSON.stringify([a?.dataKind,a?.cohortFingerprint]);
+ for(const a of arms){const k=armKey(a);
   if(seen.has(k))dup.add(k);else seen.add(k);}
  const results=arms.map(a=>{
   const unknown={dataKind:a?.dataKind??null,originalCondition:KINDS[a?.dataKind]??null,
    status:'unknown',pairedSamples:0,meanPairedDifferencePct:null,verdict:'unknown'};
   if(!KINDS[a?.dataKind])return {...unknown,reason:'data-kind-not-in-original-scope'};
-  if(dup.has(JSON.stringify([a.dataKind,a.cohortFingerprint])))
-   return {...unknown,reason:'duplicate-arm-identity'};
-  if(!fp(a.cohortFingerprint)||!fp(a.windowFingerprint)||!fp(a.costFingerprint)||
-     !Number.isSafeInteger(a.outcomeKnownAt)||a.outcomeKnownAt>asOf||
-     !Array.isArray(a.pairedDifferences)||a.pairedDifferences.length>100000||
-     a.pairedDifferences.some(x=>!fin(x)||Math.abs(x)>2000))
-   return {...unknown,reason:'shared-basis-or-paired-differences-invalid'};
-  const xs=a.pairedDifferences;
+  if(dup.has(armKey(a)))return {...unknown,reason:'duplicate-arm-identity'};
+  if(a.scope!=='with-vs-without-data-kind')
+   return {...unknown,reason:'scope-not-with-vs-without-data-kind',
+    claimedPairs:Array.isArray(a.pairs)?a.pairs.length
+     :Array.isArray(a.pairedDifferences)?a.pairedDifferences.length:0};
+  if(!fp(a.cohortFingerprint)||!fp(a.windowFingerprint)||!fp(a.costFingerprint)
+     ||!Number.isSafeInteger(a.horizonDays)||a.horizonDays<1||a.horizonDays>250
+     ||!text(a.source)||!Array.isArray(a.pairs)||a.pairs.length>100000)
+   return {...unknown,reason:'shared-basis-or-paired-originals-missing',
+    claimedPairs:Array.isArray(a.pairedDifferences)?a.pairedDifferences.length:0};
+  const pairIds=new Set(),sampleIds=new Set(),diffs=[];let invalid=0;
+  for(const pair of a.pairs){
+   const sampleKey=JSON.stringify([pair?.symbol,pair?.signalDate]);
+   const ok=pair&&text(pair.pairId,180)&&!pairIds.has(pair.pairId)
+    &&/^\d{6}$/.test(pair.symbol||'')&&validDay(pair.signalDate)
+    &&validDay(pair.targetDate)&&pair.targetDate>pair.signalDate
+    &&stamp(pair.outcomeKnownAt)
+    &&pair.outcomeKnownAt>=Date.parse(pair.targetDate+'T15:10:00+08:00')
+    &&pair.outcomeKnownAt<=asOf&&fp(pair.receiptHash)
+    &&fin(pair.withValuePct)&&fin(pair.withoutValuePct)
+    &&Math.abs(pair.withValuePct)<=2000&&Math.abs(pair.withoutValuePct)<=2000
+    &&!sampleIds.has(sampleKey)
+    &&(pair.claimedDifferencePct==null
+      ||(fin(pair.claimedDifferencePct)
+        &&Math.abs(pair.claimedDifferencePct-(pair.withValuePct-pair.withoutValuePct))<=1e-9));
+   if(!ok){invalid++;continue;}
+   pairIds.add(pair.pairId);sampleIds.add(sampleKey);
+   diffs.push(pair.withValuePct-pair.withoutValuePct);}
+  if(invalid||!diffs.length)
+   return {...unknown,reason:invalid?'paired-original-invalid-or-duplicate':'paired-originals-missing',
+    invalidPairs:invalid,claimedPairs:a.pairs.length};
   const qsOk=Number.isSafeInteger(qs?.minPairs)&&qs.minPairs>0;
-  return {...unknown,status:xs.length?'descriptive-only':'unknown',
-   cohortFingerprint:a.cohortFingerprint,pairedSamples:xs.length,
-   meanPairedDifferencePct:xs.length?xs.reduce((s,x)=>s+x,0)/xs.length:null,
-   positivePairs:xs.filter(x=>x>0).length,negativePairs:xs.filter(x=>x<0).length,
-   flatPairs:xs.filter(x=>x===0).length,
-   verdict:qsOk&&xs.length>=qs.minPairs?'descriptive-only':'unknown',
-   reason:qsOk&&xs.length>=qs.minPairs?null:'qs-min-pairs-not-met-or-not-declared'};});
+  const ready=qsOk&&diffs.length>=qs.minPairs;
+  return {...unknown,status:'descriptive-only',
+   cohortFingerprint:a.cohortFingerprint,windowFingerprint:a.windowFingerprint,
+   costFingerprint:a.costFingerprint,horizonDays:a.horizonDays,source:a.source,
+   pairedSamples:diffs.length,
+   meanPairedDifferencePct:diffs.reduce((sum,x)=>sum+x,0)/diffs.length,
+   positivePairs:diffs.filter(x=>x>0).length,negativePairs:diffs.filter(x=>x<0).length,
+   flatPairs:diffs.filter(x=>x===0).length,
+   verdict:ready?'descriptive-only':'unknown',
+   reason:ready?null:'qs-min-pairs-not-met-or-not-declared'};});
+ const present=new Set(results.map(r=>r.dataKind));
+ const missingKinds=Object.keys(KINDS).filter(k=>!present.has(k));
  return {...base,status:results.some(r=>r.status==='descriptive-only')?'descriptive-only':'unknown',
-  results,limitations:['配对差为描述性增量对照，未做多重比较/独立性校正',
+  results,missingKinds,
+  nextAction:missingKinds.length?'obtain-with-vs-without-paired-originals-for-'+missingKinds.join('-and-')
+   :results.some(r=>r.verdict!=='descriptive-only')?'await-qs-min-pairs-and-valid-paired-originals'
+   :'review-descriptive-contribution-with-qs-no-promotion',
+  limitations:['配对差由原件with/without值重算，为描述性增量对照，未做多重比较/独立性校正',
    '行情/技术形态独立贡献裁定待QS与真实同窗配对样本，不触发因子晋级或调权']};
 }
 module.exports.projectDataKindContribution=projectDataKindContribution;

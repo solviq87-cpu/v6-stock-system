@@ -242,9 +242,9 @@ function shadowNextAction(status){
 // actually invokes the registered original consumers and the per-key
 // result/failure evidence rides on every status this run returns. Without
 // dtlRerun the entry stays synchronous exactly as before.
-function runDailyCycle(config,{mode='observe',apply=false,now=Date.now(),dtlRerun=null}={}){
+function runDailyCycle(config,{mode='observe',apply=false,now=Date.now(),dtlRerun=null,recentMarket=null}={}){
  if(dtlRerun===null)
-  return runDailyCycleInternal(config,{mode,apply,now},null);
+  return runDailyCycleInternal(config,{mode,apply,now,recentMarket},null);
  if(!dtlRerun||typeof dtlRerun!=='object'||Array.isArray(dtlRerun))
   throw Error('dtlRerun 必须为对象或 null');
  // Validate before any dispatch: an invalid config/mode must not consume.
@@ -258,14 +258,25 @@ function runDailyCycle(config,{mode='observe',apply=false,now=Date.now(),dtlReru
     plan:planDtlIncrementalRerun(dtlRerun.previous??null,dtlRerun.current),
     results:[],canTrade:false,researchOnly:true});
  return dispatch.then(dtlDispatch=>
-  runDailyCycleInternal(config,{mode,apply,now},dtlDispatch));
+  runDailyCycleInternal(config,{mode,apply,now,recentMarket},dtlDispatch));
 }
-function runDailyCycleInternal(config,{mode='observe',apply=false,now=Date.now()}={},dtlDispatch=null){
+function runDailyCycleInternal(config,{mode='observe',apply=false,now=Date.now(),recentMarket=null}={},dtlDispatch=null){
  validatePaths(config);
  if(!['capture','observe'].includes(mode)||typeof apply!=='boolean'||
     !Number.isSafeInteger(now)||now<=0)
   throw Error('模式必须为capture或observe，apply必须为显式布尔值');
  const check=checkSource(config,mode,now);
+ // DTL recent-market consumer in the original daily entry: calendar only
+ // from the authorized history check; snapshots are owner-supplied via
+ // recentMarket (private config caller), absent => unknown gaps with a
+ // concrete next action on every status this run returns.
+ const recentMarketCoverage=projectRecentMarketCoverage({
+  calendar:(Array.isArray(check.calendar)?check.calendar:[])
+   .filter(d=>d>=(recentMarket?.windowStart||'2026-12-01')),
+  snapshots:Array.isArray(recentMarket?.snapshots)?recentMarket.snapshots:[],
+  windowStart:recentMarket?.windowStart||'2026-12-01',asOf:now});
+ const recentFields={recentMarketCoverage,
+  recentMarketNextAction:recentMarketCoverage.nextAction};
  if(check.status!=='ready'){
   let attempt=null;
   if(mode==='capture'&&apply&&['skip-source-observation-too-old','blocked-source-or-signal-evidence'].includes(check.status))
@@ -285,7 +296,7 @@ function runDailyCycleInternal(config,{mode='observe',apply=false,now=Date.now()
    blockedStages:check.failedStages??[],applied:false,
    captureCoverage:coverage,
    captureNextAction:recovery.action,captureRecovery:recovery,
-   captureGapsRecorded:gapsRecorded,dtlDispatch,
+   captureGapsRecorded:gapsRecorded,dtlDispatch,...recentFields,
    captureAttemptRecorded:attempt?attempt.recorded:null});}
  if(!apply){const coverage=captureCoverageFor(config,check,mode,now);
   return publicStatus('preflight','preview-'+mode+'-ready',
@@ -294,7 +305,7 @@ function runDailyCycleInternal(config,{mode='observe',apply=false,now=Date.now()
    archivedSignalDays:check.signalDays,applied:false,
    captureCoverage:coverage,dtlDispatch,
    captureNextAction:captureNextAction(coverage,check,mode),
-   captureRecovery:captureRecoveryPlan(coverage,check,mode)});}
+   captureRecovery:captureRecoveryPlan(coverage,check,mode),...recentFields});}
  // Single orchestrator writer. The underlying modules have independent,
  // fail-closed locks and immutable event stores for interrupted restarts.
  // A stable kernel guard releases with the process. Never remove an old wx
@@ -361,7 +372,7 @@ function runDailyCycleInternal(config,{mode='observe',apply=false,now=Date.now()
    if(mode==='capture'&&!verified)
     throw failure('capture-recovery-verification',
      Error('补跑后 coverage 复验未通过, 当日缺口仍保留'));
-   return publicStatus('finished','research-cycle-completed-not-certified',{applied:true,sourceDay:check.asOf,stages,dtlDispatch,
+   return publicStatus('finished','research-cycle-completed-not-certified',{applied:true,sourceDay:check.asOf,stages,dtlDispatch,...recentFields,
     chainStatus:state.chainStatus,captureCoverage:state.captureCoverage,
     captureNextAction:recovery.action,
     captureRecovery:{...recovery,planBefore:planBefore,verified,
@@ -383,65 +394,91 @@ module.exports={validatePaths,checkSource,runDailyCycle,expectedCaptureDays,capt
  captureRecoveryPlan,recordCaptureGaps,
  runProspectiveShadowResearch};
 
-// DTL 09.a-f/h preparation consumer: recent-window market coverage over a
-// caller-declared authorized trading calendar. Missing dimensions stay
-// unknown (never interpolated or zero-filled); fund flow is only read from an
-// explicit scoped net-flow field, never inferred from price/volume. This
-// projects coverage/facts only and certifies no source licence or conclusion.
+// DTL 09.a-f/h consumer, wired into runDailyCycle: recent-window market
+// coverage over the authorized trading calendar from checkSource. Missing
+// dimensions stay unknown (never interpolated or zero-filled); fund flow
+// is only read from an explicit scoped net-flow field, never inferred
+// from price/volume. Snapshots must carry source/licence scope, close
+// scope, receipt hash and recordedAt; self-reported counts that exceed
+// the declared universe, future calendar days, duplicates and intraday
+// snapshots never become observed close structure. This projects
+// coverage/facts only and certifies no source licence or conclusion.
 function projectRecentMarketCoverage({calendar=[],snapshots=[],windowStart='2026-12-01',asOf=Date.now()}={}){
  const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&
   Number.isFinite(Date.parse(x+'T00:00:00Z'))&&new Date(Date.parse(x+'T00:00:00Z')).toISOString().slice(0,10)===x;
  const fin=x=>typeof x==='number'&&Number.isFinite(x);
  const count=x=>Number.isSafeInteger(x)&&x>=0;
  const str=(x,n=160)=>typeof x==='string'&&x.trim().length>0&&x.length<=n;
+ const hash64=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+ const stamp=x=>Number.isSafeInteger(x)&&x>=946684800000&&x<4102444800000;
  const base={schemaVersion:1,kind:'dtl-recent-market-coverage',originalConditions:['09.a','09.b','09.c','09.d','09.e','09.f','09.h'],
   windowStart,asOf,canTrade:false,canNotify:false,productionWeightsChanged:false,autoPromotion:false,
   sourceLicenceCertified:false,fundsInferredFromPrice:false,interpolation:false};
- if(!validDay(windowStart)||!Number.isSafeInteger(asOf)||asOf<0||!Array.isArray(calendar)||calendar.length>500||
+ if(!validDay(windowStart)||!stamp(asOf)||!Array.isArray(calendar)||calendar.length>500||
     !Array.isArray(snapshots)||snapshots.length>500||calendar.some(d=>!validDay(d)||d<windowStart)||
     new Set(calendar).size!==calendar.length||calendar.some((d,i)=>i>0&&d<=calendar[i-1]))
-  return {...base,status:'invalid',reason:'calendar-or-window-invalid',days:[],denominator:0};
- const byDay=new Map(),duplicateDays=[];
- for(const s of snapshots){if(!s||!validDay(s.tradeDate))continue;
+  return {...base,status:'invalid',reason:'calendar-or-window-invalid',days:[],denominator:0,
+   nextAction:'provide-authorized-trading-calendar'};
+ const asOfDay=currentDay(asOf);
+ const futureCalendarDays=calendar.filter(d=>d>asOfDay);
+ const expected=calendar.filter(d=>d<=asOfDay);
+ const byDay=new Map(),duplicateDays=[];let invalidSnapshots=0;
+ for(const s of snapshots){
+  if(!s||typeof s!=='object'||Array.isArray(s)||!validDay(s.tradeDate)){invalidSnapshots++;continue;}
   if(byDay.has(s.tradeDate))duplicateDays.push(s.tradeDate);else byDay.set(s.tradeDate,s);}
  const dup=new Set(duplicateDays);
- const days=calendar.map(day=>{
+ const days=expected.map(day=>{
   const s=byDay.get(day);
   const unknown={tradeDate:day,status:'unknown',indexChangePct:null,advancers:null,decliners:null,flat:null,
-   universeCount:null,limitUp:null,limitDown:null,brokenLimit:null,turnoverAmount:null,fundNetFlow:null,fundScope:null};
+   universeCount:null,limitUp:null,limitDown:null,brokenLimit:null,turnoverAmount:null,fundNetFlow:null,fundScope:null,
+   complete:false};
   if(!s||dup.has(day))return {...unknown,reason:dup.has(day)?'duplicate-snapshot-identity':'snapshot-missing'};
-  if(!str(s.source)||!str(s.licenseScope)||!Number.isSafeInteger(s.knownAt)||s.knownAt>asOf||
-     s.knownAt<Date.parse(day+'T15:00:00+08:00'))
-   return {...unknown,reason:'source-licence-scope-or-known-at-invalid'};
-  const row={...unknown,status:'observed',source:s.source,licenseScope:s.licenseScope,knownAt:s.knownAt,
-   indexChangePct:fin(s.indexChangePct)&&s.indexChangePct>=-100?s.indexChangePct:null,
+  if(!str(s.source)||!str(s.licenseScope)||s.snapshotScope!=='close'
+     ||!hash64(s.receiptHash)||!stamp(s.knownAt)||!stamp(s.recordedAt)
+     ||s.knownAt>asOf||s.recordedAt<s.knownAt||s.recordedAt>asOf
+     ||s.knownAt<Date.parse(day+'T15:00:00+08:00')||!str(s.universeBasis))
+   return {...unknown,reason:'source-licence-scope-receipt-or-known-at-invalid'};
+  const row={...unknown,status:'observed',source:s.source,licenseScope:s.licenseScope,
+   receiptHash:s.receiptHash,knownAt:s.knownAt,recordedAt:s.recordedAt,universeBasis:s.universeBasis,
+   indexId:str(s.indexId,80)?s.indexId:null,
+   indexChangePct:str(s.indexId,80)&&fin(s.indexChangePct)&&s.indexChangePct>=-100&&s.indexChangePct<=100?s.indexChangePct:null,
    advancers:count(s.advancers)?s.advancers:null,decliners:count(s.decliners)?s.decliners:null,
    flat:count(s.flat)?s.flat:null,universeCount:count(s.universeCount)&&s.universeCount>0?s.universeCount:null,
    limitUp:count(s.limitUp)?s.limitUp:null,limitDown:count(s.limitDown)?s.limitDown:null,
    brokenLimit:count(s.brokenLimit)?s.brokenLimit:null,
-   turnoverAmount:fin(s.turnoverAmount)&&s.turnoverAmount>=0?s.turnoverAmount:null,
+   turnoverAmount:fin(s.turnoverAmount)&&s.turnoverAmount>=0&&str(s.turnoverScope)&&str(s.turnoverUnit,40)?s.turnoverAmount:null,
+   turnoverScope:fin(s.turnoverAmount)&&str(s.turnoverScope)?s.turnoverScope:null,
+   turnoverUnit:fin(s.turnoverAmount)&&str(s.turnoverUnit,40)?s.turnoverUnit:null,
    fundNetFlow:fin(s.fundNetFlow)&&str(s.fundScope)?s.fundNetFlow:null,
    fundScope:fin(s.fundNetFlow)&&str(s.fundScope)?s.fundScope:null};
   const breadth=[row.advancers,row.decliners,row.flat];
   if(row.universeCount!=null&&((breadth.every(x=>x!=null)&&breadth.reduce((a,b)=>a+b,0)>row.universeCount)||
-     [row.limitUp,row.limitDown].some(x=>x!=null&&x>row.universeCount)))
+     [row.limitUp,row.limitDown,row.brokenLimit].some(x=>x!=null&&x>row.universeCount)||
+     (row.limitUp!=null&&row.limitDown!=null&&row.limitUp+row.limitDown>row.universeCount)))
    return {...unknown,reason:'counts-exceed-declared-universe'};
   row.breadthCoveragePct=row.universeCount&&breadth.every(x=>x!=null)?
    100*breadth.reduce((a,b)=>a+b,0)/row.universeCount:null;
-  row.complete=['indexChangePct','advancers','decliners','limitUp','limitDown','fundNetFlow']
-   .every(k=>row[k]!=null);
+  row.complete=['indexChangePct','advancers','decliners','flat','universeCount',
+   'limitUp','limitDown','turnoverAmount','fundNetFlow'].every(k=>row[k]!=null)
+   &&row.breadthCoveragePct===100;
   return row;});
- const dims=['indexChangePct','advancers','decliners','limitUp','limitDown','turnoverAmount','fundNetFlow'];
+ const dims=['indexChangePct','advancers','decliners','flat','limitUp','limitDown','turnoverAmount','fundNetFlow'];
  const dimensionCoverage=Object.fromEntries(dims.map(k=>[k,{
   knownDays:days.filter(d=>d[k]!=null).length,denominator:days.length,
   unknownDays:days.filter(d=>d[k]==null).length}]));
+ const completeDays=days.filter(d=>d.complete).length;
  return {...base,status:days.some(d=>d.status==='observed')?'descriptive-only':'unknown',
   denominator:days.length,observedDays:days.filter(d=>d.status==='observed').length,
-  completeDays:days.filter(d=>d.complete).length,
+  completeDays,futureCalendarDays,
   missingDays:days.filter(d=>d.reason==='snapshot-missing').map(d=>d.tradeDate),
-  duplicateDays:[...dup],ignoredSnapshots:snapshots.filter(s=>s&&validDay(s.tradeDate)&&!calendar.includes(s.tradeDate)).length,dimensionCoverage,days,
-  limitations:['日历与许可范围由调用方/DAT-C声明，本层不认证来源许可或全市场完整性',
-   '缺失维度保持unknown，不插值、不补零；资金流不由价格/成交量推断',
+  duplicateDays:[...dup],invalidSnapshots,
+  ignoredSnapshots:snapshots.filter(s=>s&&validDay(s.tradeDate)&&!expected.includes(s.tradeDate)).length,
+  dimensionCoverage,days,
+  nextAction:!days.length?'await-authorized-calendar-sessions-in-window'
+   :completeDays===days.length?'review-recent-market-coverage-with-dat-c'
+   :'obtain-licensed-close-snapshots-for-missing-days-or-dimensions',
+  limitations:['日历来自授权行情calendar；快照来源/许可范围由DAT/C声明，本层不认证来源许可或全市场完整性',
+   '缺失维度保持unknown，不插值、不补零；资金流不由价格/成交量推断；盘中快照不冒充收盘结构',
    '覆盖投影不等于近期行情结论，验收待真实同窗原件与独立复核']};
 }
 module.exports.projectRecentMarketCoverage=projectRecentMarketCoverage;

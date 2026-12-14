@@ -285,8 +285,26 @@ function runAblationExperiment(root, experimentId, options = {}) {
       out.formalParametersChanged !== false || out.formalStrategyCalls !== 0 ||
       !Array.isArray(out.summaries) || out.summaries.length !== 4) fail('消融结果权限或结构边界无效');
     const { rows, observedAt, ...rest } = out;
+    // DTL data-kind consumer in the original experiment entry: this driver
+    // is subcondition ablation on one OHLCV archive, NOT with-vs-without
+    // data-kind removal, so the projection must stay unknown and archive
+    // that boundary with the result instead of laundering it into an
+    // independent-contribution claim. Market-quote arm is absent.
+    const dataKindContribution = require('./factor-shadow-evolution')
+      .projectDataKindContribution({ asOf: options.now ?? Date.now(), arms: [{
+        dataKind: 'technical-pattern', scope: 'subcondition-ablation',
+        cohortFingerprint: hash64(out.source?.eventHash) ? out.source.eventHash : null,
+        windowFingerprint: S.digest(out.input || {}),
+        costFingerprint: S.digest({ basis: 'gross-price-change-no-cost-model' }),
+        horizonDays: 5, source: 'native-subcondition-ablation-driver',
+        pairs: (Array.isArray(rows) ? rows : []).slice(0, 1000).map(r => ({
+          pairId: String(r.date), symbol: out.source?.symbol || null,
+          signalDate: r.date, targetDate: null, outcomeKnownAt: null,
+          receiptHash: sha(JSON.stringify(r)), withValuePct: null, withoutValuePct: null })),
+      }] });
     return { methodId: out.methodId, classification: out.classification, input: out.input,
-      source: out.source, summaries: out.summaries, rowCount: Array.isArray(rows) ? rows.length : null,
+      source: out.source, summaries: out.summaries, dataKindContribution,
+      rowCount: Array.isArray(rows) ? rows.length : null,
       // Full output is reproducible from the frozen driver + frozen archive;
       // the fingerprint binds the exact bytes without bloating the journal.
       outputFingerprint: sha(run.stdout), summaryFingerprint: S.digest(rest),
@@ -389,7 +407,10 @@ function draftFingerprintOf(d) {
           missedPct: ev.thresholds.missedPct } : ev.thresholds,
         exclusionKind: ev.exclusionKind ?? null,
         exclusionKindStatus: ev.exclusionKindStatus ?? null,
-        inScanScope: ev.inScanScope === true, missedReason: ev.missedReason ?? null }; })(),
+        inScanScope: ev.inScanScope === true, missedReason: ev.missedReason ?? null,
+        missedReasonEvidence: ev.missedReasonEvidence ?? null,
+        missedReasonEvidenceStatus: ev.missedReasonEvidenceStatus ?? null,
+        designDefectEvidenceId: ev.designDefectEvidenceId ?? null }; })(),
     hypothesis: typeof d.hypothesis === 'string' ? d.hypothesis.trim() : d.hypothesis,
     target: typeof d.target === 'string' ? d.target.trim() : d.target,
     refutation: typeof d.refutation === 'string' ? d.refutation.trim() : d.refutation,
@@ -456,7 +477,8 @@ function adoptHypothesisDraft(root, input, { beforeCommit, now = Date.now() } = 
   // reclassification from classificationEvidence) and its fingerprint;
   // a self-reported or tampered draft never reaches registration.
   const projection = require('./research-problem-signal-projection')
-    .projectDetectionSignals({ hypothesisDrafts: [draft], asOf: now });
+    .projectDetectionSignals({ hypothesisDrafts: [draft], asOf: now,
+      evidenceIndex: S.readEvents(root, { asOf: now }) });
   if (projection.signals.length !== 1 || projection.rejected.length ||
     draft.status !== 'pending-owner-ruling' || !hash64(draft.draftFingerprint) ||
     draftFingerprintOf(draft) !== draft.draftFingerprint ||

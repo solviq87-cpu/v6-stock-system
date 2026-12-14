@@ -99,42 +99,117 @@ function projectEventReview({events=[],relations=[],journalRows=[],account,asOf}
 }
 module.exports={projectEventReview};
 
-// DTL 23.a preparation consumer: same-window outcome projection over the
-// original event review rows. Outcomes must match the exact event identity,
-// be known after receipt and by asOf, and carry a declared price basis.
-// Pre/post and benchmark-excess figures are descriptive only: no causal
-// impact, direction or amount is claimed for policy/announcement/shock.
-function projectEventOutcomeWindows({review=null,outcomes=[],asOf}={}){
+// DTL 23.a consumer, wired into buildDeepResearchEvidence: same-window
+// outcome projection over the original event review rows, driven by the
+// derived archive outcomes and the authorized trading calendar. A window
+// is observed only when the horizon has actually matured on that
+// calendar (start = first session open after receipt, end = horizon
+// session close, outcomeKnownAt >= end close and <= asOf), prices
+// recompute the reported returns, and benchmark shares window/basis.
+// Immature windows stay pending, invalid ones unknown; no causal impact,
+// direction or amount is claimed for policy/announcement/shock.
+function projectEventOutcomeWindows({review=null,outcomes=[],calendar=[],expectedHorizons=null,asOf}={}){
  const rows=Array.isArray(review?.rows)?review.rows:[];
  const base={mode:'dtl-event-outcome-windows',originalConditions:['23.a'],asOf,
-  denominator:rows.length,causalClaim:false,impactDirection:null,impactAmount:null,
+  causalClaim:false,impactDirection:null,impactAmount:null,
   canTrade:false,canNotify:false,sourceAuthorityVerified:false};
- if(!time(asOf)||!Array.isArray(outcomes)||outcomes.length>10000||rows.length>10000)
-  return {...base,status:'invalid',reason:'input-over-budget-or-asof-invalid',windows:[]};
- const keyOf=(source,id,revision,symbol)=>JSON.stringify([source,id,revision,symbol??null]);
+ const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)
+  &&Number.isFinite(Date.parse(x+'T00:00:00Z'))
+  &&new Date(Date.parse(x+'T00:00:00Z')).toISOString().slice(0,10)===x;
+ const cal=Array.isArray(calendar)?calendar:[];
+ const calValid=cal.length<=5000&&cal.every(validDay)
+  &&cal.every((d,i)=>i===0||d>cal[i-1]);
+ const horizons=Array.isArray(expectedHorizons)&&expectedHorizons.length
+  ?[...new Set(expectedHorizons.filter(h=>Number.isSafeInteger(h)&&h>=1&&h<=250))].sort((a,b)=>a-b)
+  :[...new Set((Array.isArray(outcomes)?outcomes:[])
+     .map(o=>o?.horizonDays).filter(h=>Number.isSafeInteger(h)&&h>=1&&h<=250))].sort((a,b)=>a-b);
+ if(!time(asOf)||!Array.isArray(outcomes)||outcomes.length>10000||rows.length>10000||!calValid)
+  return {...base,status:'invalid',reason:'input-over-budget-calendar-or-asof-invalid',
+   denominator:0,windows:[],nextAction:'provide-authorized-trading-calendar-and-outcomes'};
+ const keyOf=(source,id,revision,symbol,horizon,priceSource)=>
+  JSON.stringify([source,id,revision,symbol??null,horizon,priceSource??null]);
  const byKey=new Map(),dup=new Set();
- for(const o of outcomes){if(!o)continue;const k=keyOf(o.source,o.id,o.revision,o.symbol);
+ for(const o of outcomes){if(!o||typeof o!=='object')continue;
+  const k=keyOf(o.source,o.id,o.revision,o.symbol,o.horizonDays,o.priceSource);
   if(byKey.has(k))dup.add(k);else byKey.set(k,o);}
  const fin=x=>typeof x==='number'&&Number.isFinite(x)&&x>=-100&&x<=1000;
- const windows=rows.map(row=>{
-  const e=row?.event||{},k=keyOf(e.source,e.id,e.revision,row?.symbol);
-  const unknown={event:e,symbol:row?.symbol??null,status:'unknown',horizonDays:null,
-   preReturnPct:null,postReturnPct:null,benchmarkPostPct:null,excessPostPct:null};
-  if(dup.has(k))return {...unknown,reason:'duplicate-outcome-identity'};
-  const o=byKey.get(k);
-  if(!o)return {...unknown,reason:'outcome-missing'};
-  if(!Number.isSafeInteger(o.horizonDays)||o.horizonDays<1||o.horizonDays>250||
-     !time(o.outcomeKnownAt)||o.outcomeKnownAt>asOf||!time(row.receivedAt)||o.outcomeKnownAt<=row.receivedAt||
-     !str(o.priceBasis,80)||!fin(o.postReturnPct))
-   return {...unknown,reason:'outcome-window-or-known-at-invalid'};
-  return {...unknown,status:'observed',horizonDays:o.horizonDays,priceBasis:o.priceBasis,
-   preReturnPct:fin(o.preReturnPct)?o.preReturnPct:null,postReturnPct:o.postReturnPct,
-   benchmarkPostPct:fin(o.benchmarkPostPct)?o.benchmarkPostPct:null,
-   excessPostPct:fin(o.benchmarkPostPct)?o.postReturnPct-o.benchmarkPostPct:null,
-   outcomeKnownAt:o.outcomeKnownAt};});
- return {...base,status:windows.some(w=>w.status==='observed')?'descriptive-only':'unknown',
-  observedWindows:windows.filter(w=>w.status==='observed').length,
-  unknownWindows:windows.filter(w=>w.status==='unknown').length,windows,
+ const price=x=>typeof x==='number'&&Number.isFinite(x)&&x>0;
+ const pct=(a,b)=>100*(b/a-1);
+ const closeOf=d=>Date.parse(d+'T15:00:00+08:00'),openOf=d=>Date.parse(d+'T09:30:00+08:00');
+ const windows=[];
+ for(const row of rows){
+  const e=row?.event||{};
+  for(const horizon of horizons.length?horizons:[null]){
+   const unknown={event:e,symbol:row?.symbol??null,status:'unknown',horizonDays:horizon,
+    startDate:null,endDate:null,preReturnPct:null,postReturnPct:null,
+    benchmarkPostPct:null,excessPostPct:null};
+   // Calendar-derived maturity, independent of any caller claim.
+   const startIdx=time(row?.receivedAt)?cal.findIndex(d=>openOf(d)>row.receivedAt):-1;
+   const startDate=startIdx>=0?cal[startIdx]:null;
+   const endDate=startIdx>=0&&horizon?cal[startIdx+horizon-1]??null:null;
+   const mature=endDate!=null&&closeOf(endDate)<=asOf;
+   // Match any price source for this event/horizon; duplicates of the
+   // exact identity (incl. price source) invalidate that window.
+   const matches=[...byKey.entries()].filter(([k])=>{
+    const [source,id,revision,symbol,h]=JSON.parse(k);
+    return source===e.source&&id===e.id&&revision===e.revision
+     &&symbol===(row?.symbol??null)&&h===horizon;});
+   if(matches.some(([k])=>dup.has(k))){
+    windows.push({...unknown,startDate,endDate,reason:'duplicate-outcome-identity'});continue;}
+   if(!matches.length){
+    windows.push({...unknown,startDate,endDate,
+     status:mature?'unknown':'pending',
+     reason:mature?'outcome-missing':'window-not-mature'});continue;}
+   if(matches.length>1){
+    windows.push({...unknown,startDate,endDate,reason:'multiple-price-sources-unresolved'});continue;}
+   const o=matches[0][1];
+   const invalid=reason=>windows.push({...unknown,startDate,endDate,reason});
+   if(!str(e.source,160)||!str(e.id,180)||!Number.isSafeInteger(e.revision)||e.revision<1
+      ||!code(row?.symbol)||row?.retracted===true||!time(row.receivedAt)||row.receivedAt>asOf)
+    {invalid('event-identity-or-receipt-invalid');continue;}
+   if(!mature){windows.push({...unknown,startDate,endDate,status:'pending',
+     reason:'window-not-mature'});continue;}
+   if(o.startDate!==startDate||o.endDate!==endDate
+      ||!time(o.outcomeKnownAt)||o.outcomeKnownAt<closeOf(endDate)||o.outcomeKnownAt>asOf
+      ||!str(o.priceBasis,80)||!str(o.priceSource,160)
+      ||!/^[a-f0-9]{64}$/.test(o.receiptHash||'')
+      ||!price(o.startPrice)||!price(o.endPrice)||!fin(o.postReturnPct)
+      ||Math.abs(o.postReturnPct-pct(o.startPrice,o.endPrice))>1e-6)
+    {invalid('outcome-window-maturity-or-price-evidence-invalid');continue;}
+   let benchmarkPostPct=null;
+   if(o.benchmark!=null){
+    const b=o.benchmark;
+    if(!str(b.symbol,80)||!str(b.source,160)||b.startDate!==startDate||b.endDate!==endDate
+       ||b.priceBasis!==o.priceBasis||!price(b.startPrice)||!price(b.endPrice)
+       ||!fin(o.benchmarkPostPct)
+       ||Math.abs(o.benchmarkPostPct-pct(b.startPrice,b.endPrice))>1e-6
+       ||!time(b.knownAt)||b.knownAt<closeOf(endDate)||b.knownAt>asOf)
+     {invalid('benchmark-window-or-basis-mismatch');continue;}
+    benchmarkPostPct=o.benchmarkPostPct;}
+   let preReturnPct=null;
+   if(o.preReturnPct!=null){
+    const pre=o.preWindow;
+    if(!pre||!validDay(pre.startDate)||!validDay(pre.endDate)
+       ||pre.endDate>=startDate||!price(pre.startPrice)||!price(pre.endPrice)
+       ||!fin(o.preReturnPct)
+       ||Math.abs(o.preReturnPct-pct(pre.startPrice,pre.endPrice))>1e-6
+       ||!time(pre.knownAt)||pre.knownAt>row.receivedAt)
+     {invalid('pre-window-future-leakage-or-evidence-invalid');continue;}
+    preReturnPct=o.preReturnPct;}
+   windows.push({...unknown,status:'observed',startDate,endDate,
+    priceBasis:o.priceBasis,priceSource:o.priceSource,receiptHash:o.receiptHash,
+    preReturnPct,postReturnPct:o.postReturnPct,benchmarkPostPct,
+    excessPostPct:benchmarkPostPct==null?null:o.postReturnPct-benchmarkPostPct,
+    outcomeKnownAt:o.outcomeKnownAt});
+  }}
+ const observed=windows.filter(w=>w.status==='observed').length;
+ const pending=windows.filter(w=>w.status==='pending').length;
+ return {...base,status:observed?'descriptive-only':pending?'pending':'unknown',
+  denominator:windows.length,observedWindows:observed,pendingWindows:pending,
+  unknownWindows:windows.length-observed-pending,windows,
+  nextAction:pending?'await-event-window-maturity-and-archive-outcomes'
+   :observed?'review-event-windows-descriptively-no-causal-claim'
+   :'obtain-legal-event-archive-calendar-and-price-evidence',
   limitations:['仅合法历史资料支持的事件行进入原review；本层不认证来源权威',
    '同窗后效为描述性对照，不证明政策/公告/外围冲击的因果影响']};
 }
