@@ -15,7 +15,11 @@ const CATALOG_RULE_FILES=Object.freeze(['../core/push-rules/index.js','../core/p
 // queued reservation. Pin that diagnostic to the exact reviewed runtime files,
 // not just a version string. A different catalog remains unverified until its
 // original contract has been reviewed; no status probe changes admission.
-const CONTINUATION_CATALOG_FINGERPRINT='c65e696f3a0036148e2c1704c32eb202a47ad0fb85459b6f382efe7b0e337e76';
+// The .3 rules are unchanged. The reviewed 2026-12-14 content detector now
+// separates credential redaction from log whitespace formatting. Preserve the
+// previous catalog and its evidence; only these exact reviewed bytes inherit
+// H01 continuation support (content-safety-continuation-20261214/manifest.json).
+const CONTINUATION_CATALOG_FINGERPRINT='8c9968db386779975aab3775d886c5060ee427a32150f88b854b90732f44ace8';
 const DELIVERED_CATALOG_FINGERPRINT='4b35791b94fdc4e54b56b5c69bd7bc3b2123bfbc12f5bf02f331ab0f68b4ba1c';
 const time = value => Number.isSafeInteger(value) && value > 0 && value <= MAX_MARKET_INSTANT;
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');

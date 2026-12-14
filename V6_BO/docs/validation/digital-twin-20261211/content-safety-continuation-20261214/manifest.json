@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "c6c28cc68f311b71c31bc3c5dae33719d0022668",
+  "failingCandidate": "975d225466218eee364b72ba1a0d97dd36ecaf56",
+  "ruleSetVersion": "2026-11-30.3",
+  "previousCatalogFingerprint": "c65e696f3a0036148e2c1704c32eb202a47ad0fb85459b6f382efe7b0e337e76",
+  "currentCatalogFingerprint": "8c9968db386779975aab3775d886c5060ee427a32150f88b854b90732f44ace8",
+  "preservedFiles": [
+    {
+      "path": "V6_BO/src/core/push-rules/content-safety.js",
+      "originalSha256": "c93a0ce9f44a8d949837cc7ebb7366a4606c1c08811584772abeb410c862f174",
+      "originalBytes": 9180,
+      "preservedPath": "V6_BO/docs/validation/digital-twin-20261211/content-safety-continuation-20261214/content-safety-original.js.gz",
+      "storedSha256": "afdd134ed24a021ddc71f43526731ee5e12b442549c5e91a71ead038e7bc5906"
+    },
+    {
+      "path": "V6_BO/tests/push-rules-content-safety.test.js",
+      "originalSha256": "590e0f4816c9caf4082370e400494a6d7212a2854db72146436ed13c1b213e60",
+      "originalBytes": 10473,
+      "preservedPath": "V6_BO/docs/validation/digital-twin-20261211/content-safety-continuation-20261214/push-rules-content-safety.test.js.original.gz",
+      "storedSha256": "ae45fda7c5292ae79e5630b829202f3ba63e864ce1837946a2a67a0a63d16ca1"
+    }
+  ],
+  "currentFiles": [
+    {
+      "path": "V6_BO/src/core/push-rules/index.js",
+      "bytes": 30413,
+      "sha256": "8a7e195de030eee5134607f5479764d50f7f493b05f2c15f04ca5944fec9a0ad"
+    },
+    {
+      "path": "V6_BO/src/core/push-rules/content-safety.js",
+      "bytes": 9156,
+      "sha256": "b269150bb15e31d822e6e4ed8aaf440853be670767577c98f057fe607fe6de05"
+    },
+    {
+      "path": "V6_BO/config/push-rules/mandatory.v1.json",
+      "bytes": 82247,
+      "sha256": "08896bbc200f230172e79c21b4fca4ec136367f5e05513c98269afc13b6e3512"
+    },
+    {
+      "path": "V6_BO/config/push-rules/conditional-prohibited.v1.json",
+      "bytes": 105399,
+      "sha256": "4bbc6c22c748681186e5f3d576062b8cc4216c0617d37c2c4e8033c44520161f"
+    },
+    {
+      "path": "V6_BO/config/push-rules/workflow-priority.v1.json",
+      "bytes": 21340,
+      "sha256": "77e5008651e51d8bd828faca6699ea8be07beae04826a591adcfeb46097c0e1e"
+    }
+  ],
+  "scope": "Credential detector only; original catalog rules and H01 reservation algorithm unchanged. Exact source fingerprint, not a copied version string, grants reviewed continuation capability. Production message reviews and timing approvals remain unknown."
+}
