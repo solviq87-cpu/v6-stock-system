@@ -1,6 +1,6 @@
-# Muse接续：原80项中的未验条件（原96，现95）
+# Muse接续：原80项中的未验条件（原96，现91）
 
-原80/452不变。62.f已于batch34按原条件验收，正式43/357；剩余整项37，细项95。分类沿旧111审查求交：A2/B61/C0/D11/E22；不把历史分类冒充当前全部外阻。
+原80/452不变。62.f已于batch34、44.d-g已于batch35按原条件验收，正式43/361；剩余整项37，细项91。分类沿旧111审查求交：A2/B57/C0/D11/E22；不把历史分类冒充当前全部外阻。
 
 机器可读原句、入口、方法、owner、解除条件见 [完整JSON](MUSE_REMAINING_96_20261213.json)。
 
@@ -914,11 +914,11 @@
 
 源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`。
 
-## 44.d｜漏选案例研究
+## 44.d｜漏选案例研究（已验收，batch35）
 
 区分异常漏扫
 
-状态：未逐条件验收；继承分类：B；责任：C原扫描/理由/归档；QS判因；DTL。
+状态：已验收（batch35，review-case-contract.js四类missedReason区分方法，测试18/18，合成fixture不认证真实归因；44.a仍阻塞）；原状态：未逐条件验收；继承分类：B；责任：C原扫描/理由/归档；QS判因；DTL。
 
 依据：现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。
 
@@ -928,11 +928,11 @@
 
 源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`。
 
-## 44.e｜漏选案例研究
+## 44.e｜漏选案例研究（已验收，batch35）
 
 区分信号滞后
 
-状态：未逐条件验收；继承分类：B；责任：C原扫描/理由/归档；QS判因；DTL。
+状态：已验收（batch35，review-case-contract.js四类missedReason区分方法，测试18/18，合成fixture不认证真实归因；44.a仍阻塞）；原状态：未逐条件验收；继承分类：B；责任：C原扫描/理由/归档；QS判因；DTL。
 
 依据：现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。
 
@@ -942,11 +942,11 @@
 
 源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`。
 
-## 44.f｜漏选案例研究
+## 44.f｜漏选案例研究（已验收，batch35）
 
 区分策略适用范围
 
-状态：未逐条件验收；继承分类：B；责任：C原扫描/理由/归档；QS判因；DTL。
+状态：已验收（batch35，review-case-contract.js四类missedReason区分方法，测试18/18，合成fixture不认证真实归因；44.a仍阻塞）；原状态：未逐条件验收；继承分类：B；责任：C原扫描/理由/归档；QS判因；DTL。
 
 依据：现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。
 
@@ -956,11 +956,11 @@
 
 源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`。
 
-## 44.g｜漏选案例研究
+## 44.g｜漏选案例研究（已验收，batch35）
 
 区分真实设计缺陷
 
-状态：未逐条件验收；继承分类：B；责任：C原扫描/理由/归档；QS判因；DTL。
+状态：已验收（batch35，review-case-contract.js四类missedReason区分方法，测试18/18，合成fixture不认证真实归因；44.a仍阻塞）；原状态：未逐条件验收；继承分类：B；责任：C原扫描/理由/归档；QS判因；DTL。
 
 依据：现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。
 
