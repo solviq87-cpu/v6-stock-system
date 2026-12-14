@@ -451,12 +451,78 @@ function readPickReviewResearch(options={}){
  // 已分类对照案例复验生成 pending-owner-ruling 草案；未声明不发明
  // hypothesis，采纳/登记待 QS/C 裁定，不写回、不晋级。
  const draftThresholds={...(options.caseContractThresholds||{}),
-  horizonDays:result.controlCaseProjection.horizonDays};
+  horizonDays:result.controlCaseProjection.horizonDays,asOf:now};
+ const selectedClassification=require('./review-case-contract').classifyReviewCases(
+  result.rows.filter(r=>r.role==='selected'),draftThresholds);
+ const allCases=[...result.controlCaseProjection.cases,...selectedClassification.cases];
  result.hypothesisDrafts=require('./review-case-contract').buildHypothesisDrafts(
-  [...result.controlCaseProjection.cases,
-   ...require('./review-case-contract').classifyReviewCases(
-    result.rows.filter(r=>r.role==='selected'),draftThresholds).cases],
-  options.hypothesisDraftDeclarations||[],draftThresholds);
+  allCases,options.hypothesisDraftDeclarations||[],draftThresholds,
+  {asOf:now,evidenceIndex:history});
+ // DTL case-feature consumer in the original review entry: the same
+ // classified control+selected cases feed feature/exclusion evidence;
+ // its nextAction drives the research follow-up below. Unverified
+ // design-defect claims are downgraded inside the projection and the
+ // draft chain above rejects them, so they never enter learning.
+ result.caseFeatureEvidence=require('./evolution-research-statistics')
+  .projectCaseFeatureEvidence({classification:{cases:allCases},
+   thresholds:result.controlCaseProjection.thresholds
+     ?{...result.controlCaseProjection.thresholds,
+       horizonDays:result.controlCaseProjection.horizonDays}:null,
+   minSamples:options.caseFeatureMinSamples??null,asOf:now,evidenceIndex:history});
+ // DTL degradation consumer in the original review entry: per frozen
+ // strategy/rule group, split mature selected rows into strictly ordered
+ // baseline/current signal periods. Cost/regime-definition/QS inputs are
+ // caller-declared (options.degradationBasis); without them the verdict
+ // stays unknown with the exact gap, never a fabricated decline.
+ result.strategyDegradationEvidence=projectReviewDegradation(reviews,options,now);
+ result.researchNextActions=[result.caseFeatureEvidence.nextAction,
+  result.strategyDegradationEvidence.nextAction].filter(Boolean);
  return result;
+}
+
+function projectReviewDegradation(reviews,options,now){
+ const {projectStrategyDegradationEvidence}=require('./evolution-research-statistics');
+ const horizon=Number.isSafeInteger(options.degradationHorizonDays)
+  ?options.degradationHorizonDays:1;
+ const groups=new Map();
+ for(const review of reviews||[])for(const row of review.rows||[]){
+  if(row.role!=='selected')continue;
+  const strategies=Array.isArray(row.strategies)&&row.strategies.length
+   ?row.strategies.map(x=>x?.id).filter(x=>typeof x==='string'&&x):['unknown'];
+  const w=(row.windows||[]).find(x=>(x.days??x.horizonDays)===horizon);
+  for(const strategyId of strategies){
+   const key=JSON.stringify([strategyId,row.ruleFingerprint??null,row.source??null,row.priceBasis??null]);
+   const g=groups.get(key)||{strategyId,ruleFingerprint:row.ruleFingerprint??null,
+    source:row.source??null,priceBasis:row.priceBasis??null,rows:[]};
+   g.rows.push({symbol:row.code,signalDate:review.day,targetDate:w?.target??null,
+    outcomeKnownAt:w?.receivedAt??null,regime:row.frozenWeather?.status||'unknown',
+    netReturnPct:w?.status==='observed'?w.changePct:null,
+    freezeHash:row.freezeHash??null,decisionId:row.decisionId??null});
+   groups.set(key,g);}}
+ const basis=options.degradationBasis||{};
+ const projected=[...groups.values()].slice(0,50).map(g=>{
+  const days=[...new Set(g.rows.map(r=>r.signalDate))].sort();
+  const split=Math.floor(days.length/2);
+  const mk=(periodId,ds)=>({periodId,startDate:ds[0]??null,endDate:ds.at(-1)??null,
+   strategyId:g.strategyId,version:basis.version||g.ruleFingerprint||'unknown-version',
+   costFingerprint:basis.costFingerprint??null,horizonDays:horizon,
+   regimeDefinitionFingerprint:basis.regimeDefinitionFingerprint??null,
+   priceBasis:g.priceBasis||'unknown',
+   rows:g.rows.filter(r=>ds.includes(r.signalDate))});
+  const evidence=days.length>=2
+   ?projectStrategyDegradationEvidence({baseline:mk('baseline',days.slice(0,split)),
+     current:mk('current',days.slice(split)),qs:options.degradationQs??null,asOf:now})
+   :{status:'unknown',reason:'insufficient-signal-periods',verdict:'unknown',
+     degradationVerified:false};
+  return {strategyId:g.strategyId,ruleFingerprint:g.ruleFingerprint,
+   source:g.source,priceBasis:g.priceBasis,signalDays:days.length,...evidence};});
+ return {schemaVersion:1,kind:'dtl-review-strategy-degradation',asOf:now,horizonDays:horizon,
+  status:projected.some(g=>g.status==='descriptive-only')?'descriptive-only':'unknown',
+  groups:projected,degradationVerified:false,autoPromotion:false,canTrade:false,
+  nextAction:projected.some(g=>g.verdict==='within-regime-decline-descriptive')
+   ?'review-degradation-with-qs-no-auto-action'
+   :'provide-cost-regime-definition-qs-and-mature-non-overlapping-periods',
+  limitations:['原冻结复盘行 gross 变化在成本口径未声明时不冒充净收益退化',
+   '环境来自冻结天气状态，定义指纹/QS阈值未声明时verdict恒unknown']};
 }
 module.exports={controlInputs,selectedInputs,freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision,reviewOriginalPriceWindow:stockWindow,readPickReviewResearch};

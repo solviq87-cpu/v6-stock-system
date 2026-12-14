@@ -21,7 +21,7 @@ const caseRow = (type, extra = {}) => ({
 test('四类案例进投影：pending-owner-ruling、方向区分、去重幂等、不改输入', () => {
   const cases = ['success', 'failure', 'missed', 'correct-rejection']
     .map((t, i) => caseRow(t, { freezeHash: H(String(i + 1)), code: '60000' + i }));
-  const input = { asOf: 1765600000000, cases: [...cases, cases[1]] }; // 同身份同内容重复
+  const input = { asOf: Date.parse("2026-12-12T00:00:00+08:00"), cases: [...cases, cases[1]] }; // 同身份同内容重复
   const snapshot = JSON.stringify(input);
   const out = projectDetectionSignals(input);
   assert.equal(JSON.stringify(input), snapshot);
