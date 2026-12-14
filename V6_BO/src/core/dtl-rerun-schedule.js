@@ -214,7 +214,68 @@ function settleDtlRerun(section,{now,prepared,dtlDispatch}={}){
 // dispatch stays inside the original entry either way.
 const executePreparedDtlRerun=prepared=>
  executeDtlIncrementalRerun(prepared.arg);
+
+// Read-only evidence supply for the formal system-readiness caller
+// (server.js systemReadinessFor -> buildSystemReadiness({dtlEvidence})).
+// Reuses the same dtlRerun section contract and evidence envelope as the
+// scheduled rerun, so readiness and rerun can never read different
+// originals. Never throws and never writes: unconfigured/missing evidence
+// is {} (every check waiting), a corrupt config/section/evidence original
+// is a non-object marker the assessor verdicts invalid-receipt for every
+// check (fail-closed, visible, not silently waiting). No private path or
+// evidence payload is disclosed beyond the evidence object itself, which
+// the assessor only validates and fingerprints.
+const INVALID_EVIDENCE=Object.freeze([]);
+function dtlEvidenceForReadiness(section){
+ try{
+  if(section===null||section===undefined)
+   return{status:'evidence-unconfigured',dtlEvidence:{}};
+  if(!record(section)||section.schemaVersion!==1||
+     section.mode!=='v6-dtl-rerun-schedule'||
+     Object.keys(section).some(k=>!['schemaVersion','mode','evidenceFile',
+      'journalDir','admission'].includes(k))||
+     typeof section.evidenceFile!=='string'||!section.evidenceFile||
+     typeof section.journalDir!=='string'||!section.journalDir||
+     !record(section.admission)||
+     Object.keys(section.admission).some(k=>!['authorized','researchOnly',
+      'canTrade'].includes(k))||
+     section.admission.authorized!==true||
+     section.admission.researchOnly!==true||
+     section.admission.canTrade!==false)
+   return{status:'evidence-invalid',dtlEvidence:INVALID_EVIDENCE};
+  const loaded=loadEvidence(section);
+  if(loaded.status==='evidence-loaded')
+   return{status:'evidence-loaded',dtlEvidence:loaded.evidence};
+  if(loaded.status==='evidence-missing')
+   return{status:'evidence-missing',dtlEvidence:{}};
+  return{status:'evidence-invalid',dtlEvidence:INVALID_EVIDENCE};
+ }catch{return{status:'evidence-invalid',dtlEvidence:INVALID_EVIDENCE};}
+}
+// configFile is the same private factor-research-agent config JSON the
+// scheduled entry consumes; only its dtlRerun section is read. An unset
+// path is unconfigured (waiting), a pointed-at but unreadable/corrupt
+// config is invalid (fail-closed), a valid config without the section is
+// unconfigured. A missing config file is evidence-missing (waiting): the
+// owner original has not been supplied yet, which is not corruption.
+function readDtlEvidenceForReadiness(configFile){
+ try{
+  if(configFile===null||configFile===undefined||configFile==='')
+   return{status:'evidence-unconfigured',dtlEvidence:{}};
+  if(typeof configFile!=='string')
+   return{status:'evidence-invalid',dtlEvidence:INVALID_EVIDENCE};
+  let config;
+  try{config=readJson(safeNew(configFile));}
+  catch(e){
+   return e.code==='ENOENT'
+    ?{status:'evidence-missing',dtlEvidence:{}}
+    :{status:'evidence-invalid',dtlEvidence:INVALID_EVIDENCE};
+  }
+  if(!record(config))
+   return{status:'evidence-invalid',dtlEvidence:INVALID_EVIDENCE};
+  return dtlEvidenceForReadiness(config.dtlRerun??null);
+ }catch{return{status:'evidence-invalid',dtlEvidence:INVALID_EVIDENCE};}
+}
 module.exports={DTL_RERUN_CONSUMERS,validateDtlRerunSection,loadEvidence,
- executePreparedDtlRerun,
+ executePreparedDtlRerun,dtlEvidenceForReadiness,readDtlEvidenceForReadiness,
  readState,writeState,dtlPerception,prepareDtlRerun,previewDtlRerun,
  settleDtlRerun,dtlSummary,DTL_RERUN_RETRYABLE:RETRYABLE};

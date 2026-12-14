@@ -32,6 +32,7 @@ test('monitor coalesces concurrent wakes, and stop waits for its active capture'
 test('production push observer is admitted after gates and observer failure cannot change delivery',async()=>{
  const src=fs.readFileSync(require.resolve('../server'),'utf8'),start=src.indexOf('function pushAll('),end=src.indexOf('\n}\n',start)+2;
  const deliveryStart=src.indexOf('function prepareRecommendationDelivery('),deliveryEnd=src.indexOf('\n}\n',deliveryStart)+2;
+ const releaseSrc=['govReleaseAll','modDayRelease'].map(name=>{const a=src.indexOf('function '+name+'(');assert.ok(a>=0,name);return src.slice(a,src.indexOf('\n}\n',a)+2);}).join('\n');
  assert.ok(deliveryStart>=0&&deliveryEnd>deliveryStart);
  for(const mode of ['allowed','throw','replica','quota','quiet','disabled']){
   const logs=[],observed=[];
@@ -41,7 +42,7 @@ test('production push observer is admitted after gates and observer failure cann
    queuePushedStockObservations:(text,codes)=>{observed.push({text,codes});if(mode==='throw')throw Error('fixture disk full');},
    mailReady:()=>true,feishuReady:()=>true,feishuSend:(_text,cb)=>cb(true,'fixture receipt'),sendResultUnknown:()=>false,
    sendQQMail:()=>Promise.resolve(),pushLog:(status,text,extra)=>logs.push({status,text,extra}),_pushLast:null,console:{log(){},error(){}}};
-  require('./helpers/notice-archive-fixture').createContext(ctx);vm.runInContext(src.slice(deliveryStart,deliveryEnd)+'\n'+src.slice(start,end),ctx);ctx.pushAll('600000 fixture stock',false,{public:true});
+  require('./helpers/notice-archive-fixture').createContext(ctx);vm.runInContext(releaseSrc+'\n'+src.slice(deliveryStart,deliveryEnd)+'\n'+src.slice(start,end),ctx);ctx.pushAll('600000 fixture stock',false,{public:true});
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(observed.length,['allowed','throw'].includes(mode)?1:0,mode);
   if(['allowed','throw','disabled'].includes(mode)){assert.equal(ctx._pushLast.sent,true,mode);assert.ok(logs.some(l=>l.status.startsWith('✅')),mode);}

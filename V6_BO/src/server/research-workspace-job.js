@@ -143,8 +143,15 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     let output={day:null};
     if(day){
       const result=api.dailyReview({...p,day,save:true,authorize:authorizedCheckpoint});
-      const needed=[...new Map([...result.rows.filter(row=>['tencent','eastmoney'].includes(row.source)&&
-        row.windows.some(w=>w.status==='missing-bar'&&w.target<=p.through)).map(row=>({symbol:row.code,provider:row.source})),
+      // Corporate-action-unknown windows enter the same collection demand as
+      // missing bars, or they can never self-heal: the collector declares
+      // corporateActions unknown today, so only a re-collection that finally
+      // carries the declaration can resolve them. Missing bars keep priority
+      // for the single collection slot; the window stays unknown (never
+      // promoted) until real evidence arrives.
+      const demand=status=>result.rows.filter(row=>['tencent','eastmoney'].includes(row.source)&&
+        row.windows.some(w=>w.status===status&&w.target<=p.through)).map(row=>({symbol:row.code,provider:row.source}));
+      const needed=[...new Map([...demand('missing-bar'),...demand('corporate-action-unknown'),
         ...(result.producerReview?.needed||[]).filter(row=>row.target<=p.through).map(({symbol,provider})=>({symbol,provider}))]
         .map(row=>[row.provider+'/'+row.symbol,row])).values()];
       output={day,backlog,hash:result.reviewHash,needed,producerReview:result.producerReview?{status:result.producerReview.status,hash:result.producerReview.reviewHash,taskCount:result.producerReview.taskCount}:null};
@@ -282,7 +289,40 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     catch(e){return {ok:false,httpStatus:e.httpStatus||422,error:'研究证据请求未通过身份、时点、版本或档案校验；原记录保留'};}
   }
   if(p.action==='view'){
-   try{const view=W.workspaceView(p.root,p.query,{accounts:p.accounts,quotes:new Map(p.quotes||[]),now:p.now});return {ok:true,result:p.export?W.exportResearch(view):view};}
+   try{
+    // DTL detection projection producer: the original daily-pick review
+    // entry (readPickReviewResearch, read-only, asOf-bounded) already
+    // computes control cases, hypothesis drafts and multi-day diagnostics
+    // history; hand them to workspaceView, which re-verifies eligibility
+    // against registered problems. No thresholds or hypothesis text are
+    // invented here: undeclared thresholds stay unknown/rejected in the
+    // projection. A failed/absent review discloses sourceStatus instead
+    // of suppressing the workspace view or fabricating signals.
+    let detection=p.detection??null,detectionSourceStatus=null;
+    // Lazy: workspaceView invokes this only after its storage snapshot
+    // settles, so the review read below cannot consume the snapshot's
+    // append-recovery accounting.
+    if(detection===null&&p.detectionSource)detection=()=>{
+     let produced=null,producedStatus=null;
+     const at=p.query?.asOf??p.now;
+     try{
+      if(!Number.isSafeInteger(at)||at<=0||at>Date.now())
+       throw Error('detection asOf invalid');
+      const review=require('../core/daily-pick-review')
+       .readPickReviewResearch({...p.detectionSource,now:at,save:false,
+        includeAccountReview:false});
+      if(review.controlCaseProjection||review.diagnosticsHistory||
+         review.hypothesisDrafts){
+       produced={cases:review.controlCaseProjection??[],
+        hypothesisDrafts:review.hypothesisDrafts?.drafts??[],
+        diagnosticsHistory:review.diagnosticsHistory??null,asOf:at};
+       producedStatus='supplied';
+      }else producedStatus=['no-freeze','calendar-unknown']
+        .includes(review.status)?review.status:'source-unavailable';
+     }catch{producedStatus='source-unavailable';}
+     return {detection:produced,detectionSourceStatus:producedStatus};
+    };
+    const view=W.workspaceView(p.root,p.query,{accounts:p.accounts,quotes:new Map(p.quotes||[]),now:p.now,detection,detectionSourceStatus});return {ok:true,result:p.export?W.exportResearch(view):view};}
    catch(error){
     if(error?.code==='WORKSPACE_SNAPSHOT_CHANGED'&&error.retryable===true&&error.attempts===3)
      return {ok:false,httpStatus:409,error:'研究资料正在更新，请稍后重新读取',code:error.code,retryable:true,attempts:error.attempts};

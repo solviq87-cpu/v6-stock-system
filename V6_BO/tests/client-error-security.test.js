@@ -154,3 +154,10 @@ test('ops: cookie/session/sign/otp/phone and log-forging newlines are redacted',
  for(const secret of ['SECRET1','SECRET2','123456','654321','13812345678'])assert.ok(!out.includes(secret),secret);
  assert.ok(!out.includes('\n'));
 });
+
+test('multiline notification content survives the credential detector, never forges log lines',()=>{
+ const {redactDiagnosticText,sanitizeClientError}=require('../src/server/client-error-diagnostics');
+ const benign='收盘复盘\n涨2500 / 跌1500\n风险提示';
+ assert.equal(redactDiagnosticText(benign),benign);
+ assert.equal(sanitizeClientError({msg:benign}).msg,benign.replaceAll('\n',' '));
+});

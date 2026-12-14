@@ -5,6 +5,10 @@ const {quoteObservationView,quoteSourceAllowsUse}=require('./quote-observation-v
 const {projectRuntimeIssues,projectScheduledTrace}=require('./runtime-trace');
 const {buildEvidenceGapLedger}=require('./evidence-gap-ledger');
 const {assessDtlDataReceiptReadiness}=require('./dtl-data-receipt-readiness');
+function publicDtlReadiness(asOf,evidence){
+ const {unknownEvidenceKeys,...view}=assessDtlDataReceiptReadiness({asOf,evidence});
+ return {...view,unknownEvidenceKeyCount:unknownEvidenceKeys.length};
+}
 const PROTOCOL='fayo-system-readiness-v1';
 // Static requirements are separate from live component receipts. Build once from
 // the existing read-only registry; a missing deployment file remains unknown.
@@ -203,7 +207,7 @@ function projectSourceCadenceHealth(input,now){
 }
 
 function buildSystemReadiness({now=Date.now(),version=null,replica=false,session=null,quoteRows,taskRows,marketPersistence=null,
- risk=null,plans=null,background=null,feedback=null,model=null,worker=null,notificationConfigured=null,trace=null,schedules=null,sourceHealth=null,dtlEvidence=null}={}){
+ risk=null,plans=null,background=null,feedback=null,model=null,worker=null,notificationConfigured=null,trace=null,schedules=null,sourceHealth=null,dtlEvidence=null,dtlEvidenceStatus=null}={}){
  if(!Number.isSafeInteger(now)||now<=0||now>8e15)throw Error('运行就绪度查询时钟无效');
  const components=[quotes(quoteRows,session,now)];
  const sourceCadenceHealth=projectSourceCadenceHealth(sourceHealth,now);
@@ -337,10 +341,16 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
   requirementMapping:requirementMapping?JSON.parse(JSON.stringify(requirementMapping)):null,
   localWorkflowReceipts:localWorkflowReceipts&&localWorkflowReceipts.observedAt<=now?JSON.parse(JSON.stringify(localWorkflowReceipts)):null,
   evidenceGapLedger:buildEvidenceGapLedger({components,dependencies,asOf:now,replica:Boolean(replica)}),
-  // DTL data-cycle/receipt preparation projection: absent evidence stays
-  // null here (no behaviour change); supplied owner receipts are validated
-  // fail-closed and never counted as condition acceptance.
-  dtlDataReceiptReadiness:dtlEvidence===null?null:assessDtlDataReceiptReadiness({asOf:now,evidence:dtlEvidence}),
+  // DTL data-cycle/receipt preparation projection: the formal caller always
+  // supplies dtlEvidence ({} = waiting, non-object = invalid-receipt);
+  // dtlEvidence===null keeps the legacy no-projection shape for direct
+  // library callers. Supplied owner receipts are validated fail-closed and
+  // never counted as condition acceptance. Status is allowlisted so a
+  // caller cannot smuggle private paths or free text onto this surface.
+  dtlEvidenceStatus:['evidence-unconfigured','evidence-missing',
+   'evidence-invalid','evidence-loaded'].includes(dtlEvidenceStatus)
+   ?dtlEvidenceStatus:null,
+  dtlDataReceiptReadiness:dtlEvidence===null?null:publicDtlReadiness(now,dtlEvidence),
   readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
 }
 // A fixed declared lane is not necessarily an available admission slot.

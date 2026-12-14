@@ -291,3 +291,51 @@ test('transport failures or indeterminate HTTP errors containing rate-limit text
     assert.equal(queue.stats().retried,0);
   }
 });
+
+test('a root that vanished from a complete observation reopens as a new episode when it triggers again', () => space(({store, advance}) => {
+  observe(store);
+  const first = store.reserveDelivery({...key, rootCauseId: 'quote:600001'});
+  assert.equal(first.reserved, true);
+  advance(1000);
+  observe(store, [], {complete: true});
+  let group = store.read(key).groups[0];
+  assert.equal(group.status, 'unknown'); assert.equal(group.observationGap, true);
+  assert.equal(group.occurrence, 1, 'absence alone is not resolution or a new episode');
+  advance(121000);
+  observe(store, [risk({sourceAt: epoch + 122000})]);
+  group = store.read(key).groups[0];
+  assert.equal(group.status, 'active'); assert.equal(group.observationGap, false);
+  assert.equal(group.occurrence, 2, 're-trigger after disappearance is a new episode');
+  assert.equal(group.events.at(-1).kind, 'reopened');
+  const second = store.reserveDelivery({...key, rootCauseId: 'quote:600001', eventId: group.notificationEventId});
+  assert.equal(second.reserved, true, 'new episode gets a fresh delivery reservation, not the old one');
+  assert.notEqual(second.deliveryId, first.deliveryId);
+}));
+test('an explicit unknown row does not start a new episode when active returns', () => space(({store, advance}) => {
+  observe(store); store.reserveDelivery({...key, rootCauseId: 'quote:600001'});
+  advance(1000); observe(store, [risk({status: 'unknown'})]);
+  advance(1000); observe(store, [risk({sourceAt: epoch + 2000})]);
+  const group = store.read(key).groups[0];
+  assert.equal(group.occurrence, 1);
+  assert.equal(group.events.length, 1);
+}));
+
+test('a replay, absent clock or future risk after a gap never renews an uncertain delivery', () => space(({store, restart, advance}) => {
+  const rootCauseId = 'quote:600001';
+  observe(store);
+  const first = store.reserveDelivery({...key, rootCauseId});
+  store.recordReceipt({...key, deliveryId:first.deliveryId, status:'unconfirmed'});
+  advance(1000); observe(store, [], {complete:true});
+  advance(1000); observe(store, [], {complete:true});
+  advance(121000);
+  const resumed=restart();
+  for (const sourceAt of [epoch, epoch+2000, null, epoch+125000]) {
+    observe(resumed, [risk({sourceAt})]);
+    const group=resumed.read(key).groups[0];
+    assert.equal(group.occurrence,1);
+    assert.equal(group.observationGap,true);
+    assert.equal(resumed.reserveDelivery({...key,rootCauseId}).reserved,false);
+  }
+  observe(resumed,[risk({sourceAt:epoch+123000})]);
+  assert.equal(resumed.read(key).groups[0].occurrence,2);
+}));

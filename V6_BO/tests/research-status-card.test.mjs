@@ -1,4 +1,5 @@
 import test from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {PUBLISHED_RESEARCH} from '../public/nova/published-research-data.mjs';
 import {readPublishedResearch} from '../public/nova/published-research-contract.mjs';
@@ -54,4 +55,15 @@ test('empty catalogue is unknown, never zero-filled success',()=>{
  }
  const bad=projectResearchStatus(null);
  assert.equal(bad.total,0);
+});
+
+test('status card summary uses card ink instead of dark-theme lavender',()=>{
+ // Regression (from #1105, adapted to the dev palette rule): a bare
+ // <summary> took global summary{color:#d9bee9} onto the light evolution
+ // surface (contrast 1.503 < 4.5). Dev pins the card ink explicitly and
+ // keeps fact labels at full opacity; neither may regress to the
+ // inherited lavender / faded label.
+ const css=fs.readFileSync(new URL('../public/nova/fayo.css',import.meta.url),'utf8');
+ assert.match(css,/\.fy-research-status summary\{color:var\(--product-ink/);
+ assert.match(css,/\.fy-research-status \.fy-card-facts dt\{opacity:1;/);
 });

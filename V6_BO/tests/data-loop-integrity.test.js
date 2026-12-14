@@ -59,6 +59,9 @@ test('breadth display excludes conflict/simulated rows', () => {
   }));
   const out = analyzeMarketBreadth(breadthSnap(stocks), { asOf: Date.parse('2026-12-11T15:00:00+08:00') });
   assert.equal(out.usable, false);
+  assert.equal(out.qualifiedObserved,0);
+  assert.equal(out.decisionUsable,false);
+  assert.equal(out.decisionBreadthScore,null);
 });
 test('breadth contradictory duplicate enters no numerator', () => {
   const stocks = [
@@ -69,6 +72,8 @@ test('breadth contradictory duplicate enters no numerator', () => {
     { asOf: Date.parse('2026-12-11T15:00:00+08:00'), minCoverage: 0.8 });
   assert.equal(out.observed, 8);
   assert.equal(out.breadthScore, 100);
+  assert.equal(out.qualifiedObserved,8);
+  assert.equal(out.decisionBreadthScore,100);
 });
 test('breadth daily digest separates clean vs conflict capture', () => {
   const clean = Array.from({ length: 10 }, (_, i) => ({ code: `60000${i}`, pctChange: 1, vendorQuoteAt: 1000 }));

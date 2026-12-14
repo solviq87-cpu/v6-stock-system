@@ -397,6 +397,11 @@ function createRiskAlertLifecycle({root, clock = Date.now, canWrite = () => fals
         if(olderThanResolved(incoming,group,now))continue;
         const oldStatus = group.status, oldMax = group.maxSeverity,oldRiskLevel=group.riskLevel||group.lastValidRisk?.riskLevel||null;
         const oldMaxRiskLevel=group.maxRiskLevel||group.lastValidRisk?.riskLevel||0;
+        // A missing root does not clear the original reservation. Only a
+        // fresh observation after the gap can establish a distinct episode.
+        if(group.observationGap && incoming.status==='active' &&
+           incoming.risks.some(row=>row.status==='active' &&
+             (!timeOk(row.sourceAt)||row.sourceAt<=group.lastCheckedAt||row.sourceAt>now)))continue;
         const observed=incoming.risks,previousRecovery=group.pendingRecovery;
         const baseline=recoveryBaseline(group);
         let resolutionBlockedReason=null,verifiedDowngrade=false;
@@ -424,15 +429,25 @@ function createRiskAlertLifecycle({root, clock = Date.now, canWrite = () => fals
           sources: sources.map(({source}) => source)}));
         const meaningfulChange = digest({risks: comparable(group.risks), status: oldStatus, observationGap: group.observationGap}) !==
           digest({risks: comparable(incoming.risks), status: incoming.status, observationGap: false});
+        const wasObservationGap=group.observationGap===true;
         Object.assign(group, incoming, {lastSeenAt: now, lastCheckedAt: now, observationGap: false,resolutionBlockedReason});
         const currentValid=lastValidRisk(incoming.risks,now);
-        const reopened=oldStatus==='resolved'&&incoming.status!=='resolved';
-        group.lastValidRisk=mergeLastValidRisk(group.lastValidRisk,incoming,currentValid,now,reopened||verifiedDowngrade);
+        // A root that vanished from a complete observation only became
+        // unknown (absence is not proof of resolution). If it later triggers
+        // active again that is a new episode: without a reopened event the
+        // occurrence never advances and reserveDelivery returns the old
+        // delivery, so the re-trigger is never pushed. An explicit unknown
+        // row (present, not a gap) does not start a new episode.
+        const reopened=(oldStatus==='resolved'&&incoming.status!=='resolved')||
+          (oldStatus==='unknown'&&wasObservationGap&&incoming.status==='active');
+        // A new notification event is not clearance of another object's risk.
+        const replace=(reopened&&!wasObservationGap)||verifiedDowngrade;
+        group.lastValidRisk=mergeLastValidRisk(group.lastValidRisk,incoming,currentValid,now,replace);
         group.pendingRecovery=updatePendingRecovery({pendingRecovery:previousRecovery},observed,now,{
-          closed:incoming.status==='resolved',replace:reopened||verifiedDowngrade,clearanceAttempts});
+          closed:incoming.status==='resolved',replace,clearanceAttempts});
         if(group.pendingRecovery.length)group.resolutionBaselineAt=recoveryBaseline(group).sourceAt;
         if (meaningfulChange) group.revision++;
-        if (oldStatus === 'resolved' && incoming.status !== 'resolved') {
+        if (reopened) {
           group.occurrence++; group.maxSeverity = incoming.severity;group.maxRiskLevel=incoming.riskLevel; group.resolvedAt = null;
           eventFor(state, group, 'reopened', now);
         } else if (oldStatus !== 'resolved' && incoming.status === 'resolved') {
@@ -457,6 +472,7 @@ function createRiskAlertLifecycle({root, clock = Date.now, canWrite = () => fals
       if (input.complete === true) for (const group of state.groups) {
         if (present.has(group.rootCauseId) || group.status === 'resolved') continue;
         if (!group.observationGap) { group.revision++; changed = true; }
+        else if(group.lastCheckedAt!==now)changed=true;
         group.observationGap = true; group.status = 'unknown'; group.evidenceStatus = 'missing'; group.lastCheckedAt = now;
         group.riskLevel=null;group.assessmentState='unable-to-assess';group.resolutionBlockedReason='后续观察缺档，保留上次有效风险及原限制';
       }

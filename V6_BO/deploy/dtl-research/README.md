@@ -30,6 +30,13 @@ attempt 无结果失败关闭待审计）；证据缺失/损坏只阻断补跑�
 事件与 `status` 心跳中以 `dtlRerunStatus`/`dtlActualDispatch` 真实呈现，
 不阻断研究周期、不冒充已分发。预览（不带 `--apply`）只出计划零写入。
 
+正式 readiness 入口（`server.js` `systemReadinessFor`）复用同一私有配置：
+部署方把环境变量 `V6_DTL_RERUN_CONFIG_FILE` 指向上述私有 agent 配置 JSON
+后，readiness 只读其 `dtlRerun` 段与证据原件并传 `dtlEvidence` 进
+`buildSystemReadiness`——未配置/原件缺失为 waiting，配置/段/原件损坏为
+invalid-receipt 失败关闭（不抛错、不写盘、状态经 `dtlEvidenceStatus`
+白名单披露，不暴露私有路径）。未设置该环境变量时恒 waiting，不冒充已接证据。
+
 消费者注册表 `DTL_RERUN_CONSUMERS`
 （`V6_BO/src/core/dtl-rerun-schedule.js`）当前为空：DAT/C/QS 原消费者
 须在代码中注册（consume/withdraw）后才会真分发；注册前

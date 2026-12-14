@@ -161,6 +161,8 @@ def validate(data, projection_only=False):
                                 ('historicalCompleteWorkbenchBindings20261214', 1),
                             'V6_BO/src/core/similar-entity-query.js':
                                 ('historicalSimilarEntityQueryBindings20261214', 1),
+                            'V6_BO/src/core/final-evaluation-evidence.js':
+                                ('historicalFinalEvaluationEvidenceBindings20261214', 1),
                         }
                         if artifact['path'] in history_specs:
                             spec_key, audit_count = history_specs[artifact['path']]

@@ -378,3 +378,45 @@ test('conflicting copies of the same reference cannot promote the valid-looking 
   assert.match(lines.join(' '),/已关联 0\/1 .*未匹配 1 项.*缺失不等于未发送/);
  }
 });
+
+test('one corrupt journal code does not abandon other codes, and the failed code cannot mint a new root',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const q2=now=>({...quote(now),code:'600002',name:'另一股'});
+ const s2=now=>({...signal(now),code:'600002',name:'另一股',signalId:'d'.repeat(64)});
+ r.observe({signals:[signal(base),s2(base)],quotes:[quote(base),q2(base)]});
+ assert.equal(r.view({day,quotes:[quote(base),q2(base)]}).items.length,2);
+ const dir=path.join(f.root,day,'600002');
+ for(const name of fs.readdirSync(dir))fs.writeFileSync(path.join(dir,name),'{"corrupt":true}');
+ const restarted=createOpportunityRadar({...f,canWrite:()=>true});
+ let view=restarted.view({day,quotes:[quote(base),q2(base)]});
+ assert.ok(view.error,'partial restore is reported, not hidden');
+ assert.deepEqual(view.items.map(row=>row.code),['600001'],'healthy code history survives');
+ f.advance(1000);
+ restarted.observe({signals:[s2(f.clock())],quotes:[q2(f.clock())]});
+ view=restarted.view({day,quotes:[quote(f.clock()),q2(f.clock())]});
+ assert.deepEqual(view.items.map(row=>row.code),['600001'],
+  'restore-incomplete code fails closed instead of flipping to a new root history');
+ restarted.observe({signals:[signal(f.clock())],quotes:[{...quote(f.clock()),price:11}]});
+ assert.equal(restarted.view({day,quotes:[quote(f.clock())]}).items[0].code,'600001');
+});
+
+test('restart restores the first signal even behind 200 unrelated later observations',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const journal=require('../src/core/production-signal-journal');
+ const {createProductionSignalEvidence}=require('../src/core/signal-evidence-chain');
+ r.observe({signals:[signal(base)],quotes:[quote(base)]});
+ for(let i=0;i<200;i++){
+  f.advance(1);
+  const now=f.clock();
+  journal.appendEvidence(f.root,createProductionSignalEvidence({code:'600001',type:'其他观察',recordKind:'observation',
+   triggerAt:now,capturedAt:now,strategyVersion:'fixture',quote:quote(now),conditions:[],inputs:{metrics:{i}},
+   risk:{invalidWhen:'失效'},supportingReasons:[],opposingReasons:[]}),{clock:f.clock});
+ }
+ const restored=createOpportunityRadar({...f,canWrite:()=>true});
+ f.advance(1000);
+ const q={...quote(f.clock()),price:11};
+ restored.observe({signals:[{...signal(f.clock()),price:11,signalId:'b'.repeat(64)}],quotes:[q]});
+ const item=restored.view({day,quotes:[q]}).items[0];
+ assert.equal(item.rootSignalId,'a'.repeat(64));
+ assert.equal(item.firstPrice,10);
+});

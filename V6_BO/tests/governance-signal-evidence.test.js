@@ -28,7 +28,7 @@ function context(t,options={},src=source){
    target:options.target??'ztToday',emp:options.emp??null,empN:options.empN??0,empDays:3,delta:0};},
   evGateOf:()=>{calls.ev++;return options.ev||{blocked:false,evaluated:'stats-unavailable'};},
   pushQuota:()=>{calls.quota++;return options.quota??10;},ztFollowOf:()=>options.follow||null,
-  govResetIfNewDay(){calls.resets++;clock+=options.advanceOnReset||0;},savePushGov(){calls.saves++;clock+=options.advanceOnSave||0;},
+  govResetIfNewDay(){calls.resets++;clock+=options.advanceOnReset||0;},savePushGov(){calls.saves++;clock+=options.advanceOnSave||0;return options.saveResult;},
   krowsOf:()=>[],ppTxt:String,todayStr:()=> '20261113',probKindOf:()=> 'prob',isTradeDay:()=>true,pruneSignals(){},saveLearn(){},tick(){}});
  require('./helpers/news-known-empty-fixture').install(c);
  vm.runInContext(section(src,'let signalRuleVersion;','// 存量迁移'),c);
@@ -192,4 +192,16 @@ test('governance archives are immutable across release, restart and later observ
  Journal.appendEvidence(dir,legacy,{clock:()=>at});assert.equal(Journal.readEvidence(dir,{date:'2026-11-13',code:legacy.code,id:legacy.signalId}).records[0].evidence.governanceEvidence,undefined);
  const bounded=Evidence.createProductionSignalEvidence({code:'000003',type:'pool',triggerAt:at,governanceEvidence:{schemaVersion:1,text:'x'.repeat(17*1024)}});
  assert.equal(bounded.governanceEvidence.status,'unavailable');assert.ok(bounded.missingReasons.includes('GOVERNANCE_METADATA_UNAVAILABLE'));
+});
+
+test('govTake rolls back the reservation when the save is not confirmed',t=>{
+ const {c}=context(t,{saveResult:false}),row=live();
+ const denied=c.govTake(row.code,'similar',false,row.prob,row);
+ assert.equal(denied.ok,false);
+ assert.equal(denied.governanceEvidence.decision.reason,'RESERVATION_PERSISTENCE_FAILED');
+ assert.equal(c.PUSH_GOV.total,0,'memory must not advance past the disk state');
+ assert.equal(c.PUSH_GOV.codes.has(row.code),false);
+ const okContext=context(t,{saveResult:true}),okRow=live();
+ assert.equal(okContext.c.govTake(okRow.code,'similar',false,okRow.prob,okRow).ok,true);
+ assert.equal(okContext.c.PUSH_GOV.total,1);
 });

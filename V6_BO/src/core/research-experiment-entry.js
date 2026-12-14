@@ -140,20 +140,20 @@ function usedTrials(events, registrationHash) {
 }
 function registerExperiment(root, input, { beforeCommit, now = Date.now() } = {}) {
   const data = { ...validateRegistration(input), asOf: now };
-  const events = S.readEvents(root), prior = registrations(events, data.experimentId);
+  const events = S.readEventsWithGuard(root), prior = registrations(events, data.experimentId);
   if (prior.length > 1) fail('实验登记身份冲突');
   if (prior.length === 1) {
     const { asOf, ...priorBody } = prior[0].data, { asOf: _ignored, ...body } = data;
     if (S.digest(priorBody) !== S.digest(body)) fail('实验ID已冻结，不能更改假设、预算或参数');
-    return { experimentId: data.experimentId, registrationId: prior[0].hash, reused: true, ...flags };
+    return { experimentId: data.experimentId, registrationId: prior[0].hash, revision: prior[0].revision, reused: true, ...flags };
   }
   const saved = S.appendEvent(root, 'diagnostic', data,
     { requestId: 'exp_register_' + data.experimentId, now, beforeCommit,
       beforeCommitLocked: ctx => registrations(ctx.events, data.experimentId).length === 0 });
-  return { experimentId: data.experimentId, registrationId: saved.hash, reused: Boolean(saved.reused), ...flags };
+  return { experimentId: data.experimentId, registrationId: saved.hash, revision: saved.revision, reused: Boolean(saved.reused), ...flags };
 }
 function requireRegistration(root, experimentId, kind) {
-  const events = S.readEvents(root), found = registrations(events, experimentId);
+  const events = S.readEventsWithGuard(root), found = registrations(events, experimentId);
   if (found.length !== 1) fail('实验未登记或登记身份冲突，禁止无假设/无预算运行');
   const reg = found[0];
   if (reg.data.kind !== kind) fail('实验类型与登记不一致');
@@ -180,7 +180,12 @@ const budgetExhausted = () => Object.assign(
   { code: 'RESEARCH_EXPERIMENT_BUDGET_EXHAUSTED' });
 function reserveAttempt(root, reg, base, { beforeCommit, now }) {
   for (let attempt = 0; attempt < 64; attempt++) {
-    const used = usedTrials(S.readEvents(root), reg.hash);
+    let used;
+    try { used = usedTrials(S.readEventsWithGuard(root), reg.hash); }
+    catch (error) {
+      if (!transient(error) || attempt === 63) throw error;
+      sleepSync(10 + attempt * 5); continue;
+    }
     if (used.size >= reg.data.budget.maxTrials) throw budgetExhausted();
     let trialNumber = 1;
     while (used.has(trialNumber)) trialNumber++;
@@ -212,15 +217,22 @@ function reserveAttempt(root, reg, base, { beforeCommit, now }) {
 function appendAttempt(root, reg, data, { beforeCommit, now, trialNumber, reservationId }) {
   for (let attempt = 0; ; attempt++) {
     try {
-      return S.appendEvent(root, 'diagnostic',
+      // Count slots under the same journal lock. A post-commit read can
+      // race another publisher and misclassify a committed result as failed.
+      let used;
+      const saved = S.appendEvent(root, 'diagnostic',
         { ...data, trialNumber, reservationId, asOf: now },
         { requestId: `exp_${data.mode === RESULT ? 'result' : 'failed'}_${reg.data.experimentId}_${trialNumber}`,
           now: now > Date.now() ? now : Date.now(), beforeCommit,
-          beforeCommitLocked: ctx => ctx.events.some(e => e.hash === reservationId &&
+          beforeCommitLocked: ctx => {
+            used = usedTrials(ctx.events, reg.hash).size;
+            return ctx.events.some(e => e.hash === reservationId &&
               e.data?.mode === RESERVED && e.data.registrationId === reg.hash &&
               e.data.trialNumber === trialNumber) &&
             !ctx.events.some(e => e.kind === 'diagnostic' && [RESULT, FAILED].includes(e.data?.mode) &&
-              e.data.registrationId === reg.hash && e.data.trialNumber === trialNumber) });
+              e.data.registrationId === reg.hash && e.data.trialNumber === trialNumber);
+          } });
+      return {...saved, used};
     } catch (error) {
       if (!transient(error) || attempt >= 63) throw error;
       sleepSync(10 + attempt * 5);
@@ -246,9 +258,8 @@ function runExperiment(root, experimentId, kind, execute, { beforeCommit, now = 
     const summary = execute(reg.data);
     const saved = appendAttempt(root, reg, { mode: RESULT, ...bound, summary },
       { beforeCommit, now, trialNumber, reservationId });
-    return { experimentId, registrationId: reg.hash, reservationId, resultId: saved.hash, trialNumber,
-      trialsRemaining: reg.data.budget.maxTrials -
-        usedTrials(S.readEvents(root), reg.hash).size, summary, ...flags };
+    return { experimentId, registrationId: reg.hash, reservationId, resultId: saved.hash, revision: saved.revision, trialNumber,
+      trialsRemaining: reg.data.budget.maxTrials - saved.used, summary, ...flags };
   } catch (error) {
     // A failed/inspected attempt still consumes its reserved slot and stays
     // archived; fixed reason avoids copying paths or provider details.
@@ -276,11 +287,14 @@ function runAblationExperiment(root, experimentId, options = {}) {
   return runExperiment(root, experimentId, 'subcondition-ablation', reg => {
     if (driverFingerprint() !== reg.parameters.driverSha256)
       fail('消融 driver 身份已变化，与登记不一致，禁止替代运行');
+    // The hash-bound original driver has one fixed 120-bar input.
+    if (reg.budget.maxInputRows < 120) fail('消融原件需要120行，超出已登记输入预算');
     const run = spawnSync(process.execPath, [ABLATION_DRIVER],
       { encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024 });
     if (run.error || run.status !== 0) fail('消融 driver 执行失败');
     let out; try { out = JSON.parse(run.stdout); } catch { fail('消融 driver 输出无效'); }
-    if (out.methodId !== 'DTL46-48-49-subcondition-ablation-v1' || out.canTrade !== false ||
+    if (out.input?.bars !== 120 || !Array.isArray(out.rows) || out.rows.length !== 120 ||
+      out.methodId !== 'DTL46-48-49-subcondition-ablation-v1' || out.canTrade !== false ||
       out.canNotify !== false || out.rankingOrOptimizationPerformed !== false ||
       out.formalParametersChanged !== false || out.formalStrategyCalls !== 0 ||
       !Array.isArray(out.summaries) || out.summaries.length !== 4) fail('消融结果权限或结构边界无效');
@@ -290,7 +304,8 @@ function runAblationExperiment(root, experimentId, options = {}) {
     // data-kind removal, so the projection must stay unknown and archive
     // that boundary with the result instead of laundering it into an
     // independent-contribution claim. Market-quote arm is absent.
-    const dataKindContribution = require('./factor-shadow-evolution')
+    const factorShadow = require('./factor-shadow-evolution');
+    const dataKindContribution = factorShadow
       .projectDataKindContribution({ asOf: options.now ?? Date.now(), arms: [{
         dataKind: 'technical-pattern', scope: 'subcondition-ablation',
         cohortFingerprint: hash64(out.source?.eventHash) ? out.source.eventHash : null,
@@ -302,8 +317,13 @@ function runAblationExperiment(root, experimentId, options = {}) {
           signalDate: r.date, targetDate: null, outcomeKnownAt: null,
           receiptHash: sha(JSON.stringify(r)), withValuePct: null, withoutValuePct: null })),
       }] });
+    // 80.j incremental-study assembly over the same contribution: scope
+    // mismatch keeps every kind unknown; archived with the result so the
+    // workspace experimentResults consumer surfaces it, never a claim.
+    const dataFactorIncrementalStudy = factorShadow.projectDataFactorIncrementalStudy(
+      { contribution: dataKindContribution, asOf: options.now ?? Date.now() });
     return { methodId: out.methodId, classification: out.classification, input: out.input,
-      source: out.source, summaries: out.summaries, dataKindContribution,
+      source: out.source, summaries: out.summaries, dataKindContribution, dataFactorIncrementalStudy,
       rowCount: Array.isArray(rows) ? rows.length : null,
       // Full output is reproducible from the frozen driver + frozen archive;
       // the fingerprint binds the exact bytes without bloating the journal.

@@ -250,7 +250,7 @@ test('actual batch sender carries immutable IDs only for selected signals withou
   redactSecrets:x=>x,extractStockCodes:()=>['000001'],inManualPush:()=>false,isReplica:()=>true,
   pushLog:(status,title,data)=>logs.push({status,title,...data}),console:{log(){}},sseSendEdit(){},_pushLast:null});
  require('./helpers/news-known-empty-fixture').install(context);
- for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions','prepareRecommendationDelivery','pushAll']){
+ for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions','prepareRecommendationDelivery','govReleaseAll','modDayRelease','pushAll']){
   const start=source.indexOf('function '+name+'('),end=source.indexOf('\n}\n',start)+2;
   assert.ok(start>=0&&end>start);vm.runInContext(source.slice(start,end),context);
  }

@@ -2,8 +2,9 @@
 /**
  * DTL 80.d/80.e evidence fill (quality remediation).
  *
- * The declared-leaf registry marks research36/playbook leaves not-wired
- * because they are not in the native daily runner. They do have original
+ * The declared-leaf registry marks research36 and score-dependent playbook
+ * leaves not-wired because they are not in the native daily runner;
+ * bars-only playbooks are engine-wired via evaluatePlaybooks. They do have original
  * engines and consumers (research36 evaluateResearch36, playbook
  * evaluatePlaybooks via strategy-service/dashboard-view); this module runs
  * those original engines over the caller-supplied history, joins each
@@ -105,7 +106,9 @@ function buildFinalEvaluationEvidence(history, native) {
   const leafEvaluations = [...agg.values()].map(a => ({
     declaredKey: a.declaredKey, sourceId: a.sourceId, tier: a.tier,
     registrySupportStatus: a.registrySupportStatus, engine: a.engine,
-    wiringBasis: a.registrySupportStatus==='wired'?'native-daily-runner':'original-engine-outside-native-runner; registry not-wired means absent from native runner, not unimplemented',
+    wiringBasis: a.registrySupportStatus==='wired'?'native-daily-runner'
+      :a.registrySupportStatus==='engine-wired'?'original-engine-outside-native-runner (evaluatePlaybooks, bars-only inputs)'
+      :'original-engine-outside-native-runner; registry not-wired means absent from native runner, not unimplemented',
     status: a.evaluated ? 'evaluated-on-supplied-history' : 'unknown-insufficient-input',
     evaluated: a.evaluated, pass: a.pass, fail: a.fail, unknown: a.unknown,
   }));
