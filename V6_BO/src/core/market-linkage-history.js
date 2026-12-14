@@ -226,4 +226,72 @@ function replayEtfIntradayLinkage(input={}){
   declaredCalendarHash:calendar.hash,receiptHashes:hashes,method:'five-prior-same-5-minute-windows-median-volume-times-two',
   trueHistoricalDataCertified:false};
 }
-module.exports = {enrichMarketLinkageHistory,replayEtfIntradayLinkage};
+
+// DTL 19.a/20.a/09.i mainline rotation projection over successive
+// mainlineComparison snapshots (compareIndustries output). Descriptive only:
+// absence from a snapshot is unknown (not eligible that day), never a fall;
+// price-rank migration is never relabelled as fund migration.
+function projectMainlineRotation(snapshots, {tradeDates, topK = 3} = {}) {
+ const base = {status:'unknown',method:'mainline-rotation-projection-v1',dates:[],leaderByDate:[],leaderChanges:null,
+  rotationEvents:[],boards:[],fundMigrationInferred:false,canTrade:false,canNotify:false};
+ if (!Array.isArray(tradeDates) || tradeDates.length < 2 || tradeDates.length > 1000 ||
+     !tradeDates.every((d,i)=>dateOK(d)&&(!i||d>tradeDates[i-1])) ||
+     !Array.isArray(snapshots) || snapshots.length < 2 || snapshots.length > 250 ||
+     !Number.isSafeInteger(topK) || topK < 1 || topK > 20) return {...base,reason:'invalid-rotation-scope'};
+ const idx = new Map(tradeDates.map((d,i)=>[d,i]));
+ const dates = snapshots.map(s=>s?.date);
+ if (!dates.every(d=>dateOK(d)&&idx.has(d)) || dates.some((d,i)=>i&&idx.get(d)!==idx.get(dates[i-1])+1))
+  return {...base,reason:'snapshots-not-consecutive-declared-trade-dates'};
+ const perDay = [];
+ for (const snap of snapshots) {
+  const cmp = snap.comparison;
+  if (!cmp || cmp.status !== 'observed-unverified' || !Array.isArray(cmp.rows) || !cmp.rows.length || cmp.rows.length > 200)
+   return {...base,dates,reason:'snapshot-comparison-not-observed'};
+  const seen = new Set(), rows = new Map();
+  for (const r of cmp.rows) {
+   if (!r || typeof r.code !== 'string' || !r.code.trim() || seen.has(r.code) ||
+       !Number.isSafeInteger(r.rank) || r.rank < 1 || !finite(r.relativeReturn) ||
+       (r.coverage !== null && r.coverage !== undefined && (!finite(r.coverage)||r.coverage<0||r.coverage>1)))
+    return {...base,dates,reason:'snapshot-row-invalid-or-duplicate'};
+   seen.add(r.code); rows.set(r.code, r);
+  }
+  perDay.push(rows);
+ }
+ const codes = [...new Set(perDay.flatMap(m=>[...m.keys()]))].sort();
+ const leaderByDate = perDay.map((m,i)=>{
+  const leaders=[...m.values()].filter(r=>r.rank===1).map(r=>r.code).sort();
+  return {date:dates[i], leaders};
+ });
+ let leaderChanges = 0; const rotationEvents = [];
+ for (let i=1;i<dates.length;i++) {
+  const prev=new Set(perDay[i-1].keys()), cur=new Set(perDay[i].keys());
+  const prevTop=new Set([...perDay[i-1].values()].filter(r=>r.rank<=topK).map(r=>r.code));
+  const curTop=new Set([...perDay[i].values()].filter(r=>r.rank<=topK).map(r=>r.code));
+  if (JSON.stringify(leaderByDate[i].leaders)!==JSON.stringify(leaderByDate[i-1].leaders)) leaderChanges++;
+  rotationEvents.push({date:dates[i],
+   enteredTop:[...curTop].filter(c=>prev.has(c)&&!prevTop.has(c)).sort(),
+   leftTop:[...prevTop].filter(c=>cur.has(c)&&!curTop.has(c)).sort(),
+   becameEligible:[...cur].filter(c=>!prev.has(c)).sort(),
+   becameUnknown:[...prev].filter(c=>!cur.has(c)).sort()});
+ }
+ const boards = codes.map(code=>{
+  const seq = perDay.map(m=>m.get(code)||null);
+  const present = seq.map((r,i)=>r?{date:dates[i],rank:r.rank,role:r.role||'unknown'}:null).filter(Boolean);
+  let streak=0; for (let i=seq.length-1;i>=0;i--){ if(seq[i]&&seq[i].rank<=topK)streak++; else break; }
+  let longest=0,run=0; for (const r of seq){ run=r&&r.rank<=topK?run+1:0; longest=Math.max(longest,run); }
+  const first=present[0], last=present.at(-1);
+  return {code, appearances:present.length, unknownSessions:seq.length-present.length,
+   firstDate:first.date,lastDate:last.date,firstRank:first.rank,lastRank:last.rank,
+   bestRank:Math.min(...present.map(x=>x.rank)),
+   leaderSessions:present.filter(x=>x.rank===1).length,
+   topSessions:present.filter(x=>x.rank<=topK).length,
+   currentTopStreak:streak,longestTopStreak:longest,
+   roleChanges:present.filter((x,i)=>i&&x.role!==present[i-1].role).length,
+   presentInLastSnapshot:!!seq.at(-1),
+   fadingObserved:present.some(x=>x.rank===1)&&!!seq.at(-1)&&seq.at(-1).rank>topK};
+ }).sort((a,b)=>b.leaderSessions-a.leaderSessions||b.topSessions-a.topSessions||a.code.localeCompare(b.code));
+ return {...base,status:'observed-descriptive',reason:null,dates,topK,leaderByDate,leaderChanges,rotationEvents,boards,
+  persistentLeaders:boards.filter(b=>b.leaderSessions*2>=dates.length).map(b=>b.code),
+  scope:'selected-snapshot-industries-only'};
+}
+module.exports = {enrichMarketLinkageHistory,replayEtfIntradayLinkage,projectMainlineRotation};
