@@ -131,7 +131,7 @@ test('essential flag cannot bypass replica exclusion and historical observation 
   redactSecrets:x=>x,extractStockCodes:()=>[],inManualPush:()=>false,isReplica:()=>true,
   console:{log(){}},pushLog:(...args)=>logs.push(args),sseSendEdit(){},sseSend(){},
   feishuSendPrivate:()=>{sends.push('private');return Promise.resolve({ok:true});}});
- vm.runInContext(fn('pushAll'),c);assert.equal(c.pushAll('test',false,{essential:true}),true);
+ vm.runInContext(fn('govReleaseAll')+fn('modDayRelease')+fn('pushAll'),c);assert.equal(c.pushAll('test',false,{essential:true}),true);
  assert.equal(sends.length,0);assert.match(logs[0][0],/副本拦截/);
  c.isReplica=()=>false;Object.assign(c,{msgGate:()=>({ok:true}),inQuietHours:()=>false,privReady:()=>true,
   feishuSendPrivate:(_text,opts)=>{assert.equal(opts.forceHistoricalObservation,true);return new Promise(()=>{});}});
