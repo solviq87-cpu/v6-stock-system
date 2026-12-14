@@ -42,6 +42,9 @@ test('assess: bad evidence is invalid-receipt for every check, never throws',()=
 });
 
 test('buildSystemReadiness: formal caller shapes waiting/invalid/loaded, status allowlisted',()=>{
+ const typo=buildSystemReadiness({now:asOf,dtlEvidence:{'/private/path':{}}});
+ assert.equal(typo.dtlDataReceiptReadiness.unknownEvidenceKeyCount,1);
+ assert.ok(!JSON.stringify(typo).includes('/private/path'));
  const waiting=buildSystemReadiness({now:asOf,dtlEvidence:{},
   dtlEvidenceStatus:'evidence-unconfigured'});
  assert.equal(waiting.dtlEvidenceStatus,'evidence-unconfigured');

@@ -85,7 +85,7 @@ test('workspace actions: register + run ablation reachable, archived, consumed b
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const registration = { experimentId: 'abl-c', kind: 'subcondition-ablation',
     hypothesis: { statement: 'drop volume gate changes pass set', falsification: 'pass set identical' },
-    budget: { maxTrials: 1, maxInputRows: 10 } };
+    budget: { maxTrials: 1, maxInputRows: 120 } };
   // Fail-closed without writer authority: no registration, no driver spawn.
   assert.throws(() => saveSettings(root, { action: 'register-research-experiment', value: registration }),
     e => e.code === 'WORKSPACE_AUTHORIZATION');
@@ -129,10 +129,34 @@ test('complete-workbench: incremental study unknown without paired arms, descrip
   const arms = [{ dataKind: 'market-quote', scope: 'with-vs-without-data-kind',
     cohortFingerprint: fp, windowFingerprint: 'c'.repeat(64), costFingerprint: fp,
     horizonDays: 5, source: 'archive', pairs: [pair(1, 3, 2), pair(2, 4, 2)] }];
+  const future=runCompleteWorkbench({history,dataKindArms:arms,dataKindQs:{minPairs:2}});
+  assert.equal(future.finalEvaluation80.dataFactorIncrement80j.incrementalStudy.status,'unknown');
+  for(const p of arms[0].pairs)Object.assign(p,{signalDate:'2025-02-06',targetDate:'2025-02-13',
+    outcomeKnownAt:Date.parse('2025-02-13T16:00:00+08:00')});
   const supplied = runCompleteWorkbench({ history, dataKindArms: arms, dataKindQs: { minPairs: 2 } });
   const s2 = supplied.finalEvaluation80.dataFactorIncrement80j.incrementalStudy;
   assert.equal(s2.status, 'descriptive-only');
   assert.equal(s2.independentContributionVerified, false);
   assert.equal(supplied.finalEvaluation80.dataFactorIncrement80j.incrementalStudySupply,
     'caller-supplied-paired-originals-not-source-authenticated');
+});
+
+test('workspace rejects direct draft registration and retains an under-budget ablation failure', t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-bounded-c-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const options={beforeCommit:()=>true};
+ const registration={experimentId:'bounded-c',kind:'subcondition-ablation',
+  hypothesis:{statement:'drop volume gate changes pass set',falsification:'pass set identical'},
+  budget:{maxTrials:1,maxInputRows:10}};
+ assert.throws(()=>saveSettings(root,{action:'register-research-experiment',
+  value:{...registration,kind:'review-case-hypothesis'}},options),/adopt-hypothesis-draft/);
+ assert.equal(workspaceView(root).experimentResults.registrations,0);
+ const saved=saveSettings(root,{action:'register-research-experiment',value:registration},options);
+ assert.equal(saved.revision,1);
+ const run=()=>saveSettings(root,{action:'run-ablation-experiment',value:{experimentId:registration.experimentId}},options);
+ assert.throws(run,/超出已登记输入预算/);
+ assert.throws(run,/预算已耗尽/);
+ const events=require('../src/core/research-workspace-store').readEvents(root);
+ assert.equal(events.length,3);
+ assert.match(events.at(-1).data.mode,/fail/);
 });

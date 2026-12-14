@@ -182,7 +182,9 @@ function stockWindow(pick,sessions,days,events,now,includePath=false){
  }
  if(!matches.length)return {...base,status:'missing-bar'};
  const {e,b}=matches.at(-1);
- if(matches.some(m=>!sameFacts(m.b,b)))return {...base,status:'conflict'};
+ // Undefined can be completed, but cannot bridge two conflicting declarations.
+ const reference=matches.find(m=>m.b.corporateAction!==undefined)?.b??b;
+ if(matches.some(m=>!sameFacts(m.b,reference)))return {...base,status:'conflict'};
  const meta={...base,source:e.data.provider,receivedAt:e.recordedAt,archiveHash:e.hash,observationHash:e.data.observationHash};
  if(tradeBlocked(b))return {...meta,status:'suspended-or-no-volume'};
  const ohlc={open:b.open,high:b.high,low:b.low,close:b.close};
@@ -210,7 +212,7 @@ function stockWindow(pick,sessions,days,events,now,includePath=false){
    if(issue&&(issues.get(date)!=='conflict'))issues.set(date,issue);
    const prior=seen.get(date);
    if(prior&&!sameFacts(prior,row))issues.set(date,'conflict');
-   else if(!prior)seen.set(date,row);
+   else if(!prior||prior.corporateAction===undefined)seen.set(date,row);
    if(archive===e)chosen.set(date,row);
   }
  }
@@ -263,7 +265,7 @@ function savedObservedValid(saved,row,days,now){
  }
  // An older short-window receipt remains readable. Long windows produced
  // before the full-session gate need genuine archive revalidation.
- if(days===1&&saved.windowEvidenceVersion===undefined)return true;
+ if(days===1&&saved.windowEvidenceVersion===undefined)return saved.windowEvidenceDates===undefined;
  const dates=saved.windowEvidenceDates;
  return saved.windowEvidenceVersion===WINDOW_EVIDENCE&&Array.isArray(dates)&&dates.length===days&&
   dates.at(-1)===saved.target&&dates.every((d,i)=>validDay(d)&&(!i||d>dates[i-1]));
@@ -317,7 +319,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   }
  }
  const latest=events.filter(e=>e.data.type==='daily-pick-outcomes').at(-1);
- const history=save&&first.size?store.readEvents(workspaceRoot,{asOf:now}):[];
+ let history=save&&first.size?store.readEvents(workspaceRoot,{asOf:now}):null;
  const receipts=new Map(),disputedReceipts=new Set();
  const keyOf=(freeze,code,role)=>JSON.stringify([freeze,code,role]);
  for(const fact of Array.isArray(latest?.data.facts)?latest.data.facts:[]){
@@ -341,19 +343,29 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   const windows=horizons.map(h=>{
    const ambiguous=disputedReceipts.has(receiptKey)||Array.isArray(old)&&old.filter(w=>w?.days===h).length>1;
    const saved=ambiguous?undefined:savedWindow(old,h),target=sessions[h-1]||null;
+   // Preserve only the original observed dates. Do not invent dates when
+   // the calendar is missing, or override an available, conflicting calendar.
+   if(!target && c.status!=='available' && !ambiguous &&
+      savedObservedValid(saved,row,h,latest?.recordedAt) &&
+      saved.receivedAt<=latest.recordedAt && saved.target>day &&
+      (saved.windowEvidenceDates??[saved.target]).every(date=>date>day)){
+    const dates=saved.windowEvidenceDates??[saved.target];
+    if(!history&&workspaceRoot)history=store.readEvents(workspaceRoot,{asOf:now});
+    const originals=history?.filter(event=>event.hash===saved.archiveHash)??[];
+    const original=originals.length===1?stockWindow(row,dates,h,originals,latest.recordedAt):null;
+    if(original?.status==='observed'&&original.observationHash===saved.observationHash&&
+      original.receivedAt===saved.receivedAt&&store.digest(original.ohlc)===store.digest(saved.ohlc)){
+     const checked=stockWindow(row,dates,h,history,now);
+     const preserved={...checked,calendarPreserved:true,
+      benchmark:benchmark.closingIndex(row.benchmarkAnchor,saved.target,indexSeries,now,saved.benchmark)};
+     if(store.digest(preserved)!==store.digest(saved))allOutcomesFromReceipt=false;
+     return preserved;
+    }
+   }
    if(!save){
     if(!ambiguous&&receiptMatches(saved,row,target,h,sessions,now)){
      const validated={...saved,execution:'unknown',netReturn:null,
       benchmark:benchmark.closingIndex(row.benchmarkAnchor,target,indexSeries,now,saved.benchmark)};
-     if(store.digest(validated)!==store.digest(saved))allOutcomesFromReceipt=false;
-     return validated;
-    }
-    // Calendar unavailable (no target session can be derived): a standalone
-    // valid observed receipt stays observed instead of degrading to
-    // calendar-unknown on every read past the calendar's coverage.
-    if(!ambiguous&&!target&&savedObservedValid(saved,row,h,now)){
-     const validated={...saved,execution:'unknown',netReturn:null,calendarPreserved:true,
-      benchmark:benchmark.closingIndex(row.benchmarkAnchor,saved.target,indexSeries,now,saved.benchmark)};
      if(store.digest(validated)!==store.digest(saved))allOutcomesFromReceipt=false;
      return validated;
     }
@@ -362,13 +374,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
     allOutcomesFromReceipt=false;
     if(ambiguous&&target&&now>=close(target))return {...windowBase(h,target),status:'conflict'};
    }
-   const w=stockWindow(row,sessions,h,history,now);
-   // Fail closed on save: a calendar-unknown recomputation (calendar
-   // unavailable or coverage shrank) never overwrites a standalone valid
-   // observed receipt. Without such a receipt the honest calendar-unknown
-   // is saved as before; no session is ever fabricated.
-   if(save&&w.status==='calendar-unknown'&&!ambiguous&&savedObservedValid(saved,row,h,now))
-    return {...saved,calendarPreserved:true};
+   const w=stockWindow(row,sessions,h,save?history:[],now);
    if(!save&&w.status==='missing-bar')return {...w,status:'awaiting-review'};
    return {...w,benchmark:benchmark.closingIndex(row.benchmarkAnchor,w.target,indexSeries,now,saved?.target===w.target?saved?.benchmark:undefined)};
 

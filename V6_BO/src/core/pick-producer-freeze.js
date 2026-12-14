@@ -227,13 +227,46 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
  // Prior observed task receipts, for fail-closed preservation when the
  // calendar becomes unavailable (see the calendar branch below).
  const priorOutcome=history.filter(e=>e.data.type===OUTCOMES).at(-1),priorObservedTasks=new Map();
- if(Array.isArray(priorOutcome?.data.facts)&&Array.isArray(priorOutcome.data.outcomeReceipts))
-  for(const fact of priorOutcome.data.facts)for(const task of Array.isArray(fact?.tasks)?fact.tasks:[]){
-   const obs=task?.observation,receipt=Array.isArray(obs)?priorOutcome.data.outcomeReceipts[obs[3]]:null;
-   if(task?.id&&obs?.[0]==='observed'&&Number.isFinite(obs[1])&&Array.isArray(obs[2])&&obs[2].length===4&&
-      obs[2].every(x=>Number.isFinite(x)&&x>0)&&Array.isArray(receipt)&&hash(receipt[2])&&hash(receipt[3]))
-    priorObservedTasks.set(task.id,{changePct:obs[1],ohlc:obs[2],receipt});
+ const priorData=priorOutcome?.data;
+ if(priorData?.day===day&&priorData.checkedAt===priorOutcome.recordedAt&&priorOutcome.recordedAt<=now&&
+    Array.isArray(priorData.facts)&&Array.isArray(priorData.outcomeReceipts)&&Array.isArray(priorData.sourceHashes)&&
+    priorData.key===store.digest([priorData.sourceHashes,priorData.facts,priorData.outcomeReceipts,...(priorData.sessionWindows===undefined?[]:[priorData.sessionWindows])])){
+  for(const fact of priorData.facts)for(const task of Array.isArray(fact?.tasks)?fact.tasks:[]){
+   if(!hash(task?.id))continue;
+   priorObservedTasks.set(task.id,priorObservedTasks.has(task.id)?null:{fact,task});
   }
+ }
+ function preservedObservation(row,task){
+  const item=priorObservedTasks.get(task.id);
+  if(!item||!matchesRegisteredProducerTask(row,task,priorOutcome.recordedAt))return null;
+  const {fact,task:saved}=item,obs=saved.observation;
+  if(fact.producer!==row.producer||fact.code!==row.code||fact.strategyVersion!==row.strategyVersion||
+     fact.firstFreezeHash!==row.firstFreezeHash||!priorData.sourceHashes.includes(row.firstFreezeHash)||
+     saved.status!=='observed'||!Array.isArray(obs)||obs.length!==4||obs[0]!=='observed'||
+     !Number.isFinite(obs[1])||!Array.isArray(obs[2])||obs[2].length!==4||
+     !Number.isSafeInteger(obs[3])||obs[3]<0)return null;
+  const receipt=priorData.outcomeReceipts[obs[3]];
+  if(!Array.isArray(receipt)||receipt.length!==5||receipt[0]!==row.source||!clock(receipt[1])||
+     receipt[1]<task.dueAt||receipt[1]>priorOutcome.recordedAt||!hash(receipt[2])||
+     !hash(receipt[3])||!hash(receipt[4])||receipt[4]!==task.calendarHash)return null;
+  const evidence=bySource.get(JSON.stringify([row.code,row.source]))||[];
+  const originals=evidence.filter(event=>event.hash===receipt[2]);
+  if(originals.length!==1||!Array.isArray(originals[0].data.bars))return null;
+  // Only replay calendar-backed dates. Bars cannot define trading days.
+  // A legacy T+1 task already carries its entire window in the frozen target.
+  const dates=priorData.sessionWindows?.[receipt[4]]?.[task.days]??
+   (task.days===1?[task.target]:null);
+  if(!Array.isArray(dates)||dates.length!==task.days||dates.at(-1)!==task.target||
+    !dates.every((d,i)=>isAShareCalendarDate(d)&&d>(i?dates[i-1]:row.sourceDay)))return null;
+  const check=require('./daily-pick-review').reviewOriginalPriceWindow;
+  const original=check(row,dates,task.days,originals,priorOutcome.recordedAt);
+  if(original.status!=='observed'||original.observationHash!==receipt[3]||original.receivedAt!==receipt[1]||
+     Math.abs(original.changePct-obs[1])>1e-8||
+     !['open','high','low','close'].every((k,i)=>original.ohlc[k]===obs[2][i]))return null;
+  const current=check(row,dates,task.days,evidence,now);
+  return {...current,calendarEvidenceHash:receipt[4],calendarPreserved:true,
+    outcomeStatus:current.status,netReturn:null,performanceCertified:false};
+ }
  const rows=[...cases.values()].map(row=>({...row,tasks:row.tasks.map(task=>{
   const pending={...task,status:task.status!=='registered'?task.status:now<task.dueAt?'pending-close':'awaiting-original-evidence',
    changePct:null,netReturn:null,performanceCertified:false};
@@ -253,11 +286,8 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
    // save, and the read view keeps it observed with the preservation
    // disclosed. A calendar that is available but contradicts the registered
    // target stays calendar-conflict and is not preserved over.
-   const prior=calendar.status!=='available'?priorObservedTasks.get(task.id):null;
-   if(prior)return {...pending,status:'observed',outcomeStatus:'observed',calendarPreserved:true,
-    changePct:prior.changePct,ohlc:{open:prior.ohlc[0],high:prior.ohlc[1],low:prior.ohlc[2],close:prior.ohlc[3]},
-    source:prior.receipt[0],receivedAt:prior.receipt[1],archiveHash:prior.receipt[2],
-    observationHash:prior.receipt[3],calendarEvidenceHash:prior.receipt[4]??null};
+   const prior=calendar.status!=='available'?preservedObservation(row,task):null;
+   if(prior)return {...pending,...prior};
    return {...pending,
     outcomeStatus:calendar.status==='available'?'calendar-conflict':'calendar-unavailable',calendarEvidenceHash:calendar.metadata?.sha256??null};
   }
@@ -307,11 +337,17 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
   // Five windows frequently share one validated source receipt. Factor only
   // its repeated representation, not task identities or original evidence.
   // This keeps the existing 870-stock scope inside the original event budget.
-  const outcomeReceipts=[],receiptIndices=new Map();
+  const outcomeReceipts=[],receiptIndices=new Map(),sessionWindows={};
   const compactTask=t=>{
    const task={id:t.id,status:t.status};
    if(t.missingOriginal)task.missingOriginal=t.missingOriginal;
    if(t.outcomeStatus){
+    if(t.outcomeStatus==='observed'&&hash(t.calendarEvidenceHash)&&Array.isArray(t.windowEvidenceDates)){
+     const windows=sessionWindows[t.calendarEvidenceHash]??={};
+     const old=windows[t.days];
+     if(old&&store.digest(old)!==store.digest(t.windowEvidenceDates))throw Error('同一日历的复盘交易日冲突');
+     windows[t.days]=t.windowEvidenceDates;
+    }
     const receipt=[t.source??null,t.receivedAt??null,t.archiveHash??null,t.observationHash??null,t.calendarEvidenceHash??null];
     const key=JSON.stringify(receipt);let index=receiptIndices.get(key);
     if(index===undefined){index=outcomeReceipts.length;receiptIndices.set(key,index);outcomeReceipts.push(receipt);}
@@ -321,9 +357,9 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
   };
   const facts=rows.map(r=>({producer:r.producer,code:r.code,strategyVersion:r.strategyVersion,firstFreezeHash:r.firstFreezeHash,
    versions:r.versions.map(v=>v.freezeHash),currentStatus:r.currentStatus,tasks:r.tasks.map(compactTask)}));
-  const key=store.digest([result.sourceHashes,facts,outcomeReceipts]),last=history.filter(e=>e.data.type===OUTCOMES).at(-1);
+  const key=store.digest([result.sourceHashes,facts,outcomeReceipts,sessionWindows]),last=history.filter(e=>e.data.type===OUTCOMES).at(-1);
   const data=last?.data.key===key?last.data:{type:OUTCOMES,day,key,checkedAt:now,sourceHashes:result.sourceHashes,facts,
-   outcomeFormat:'producer-original-price-windows-v1',outcomeReceipts,performanceCertified:false,netReturn:null};
+   outcomeFormat:'producer-original-price-windows-v1',outcomeReceipts,sessionWindows,performanceCertified:false,netReturn:null};
   const event=store.appendEvent(directory(root,day),'diagnostic',data,{requestId:last?.data.key===key?last.requestId:store.digest([OUTCOMES,day,last?.hash||null,key]),
    now,beforeCommit:authorize,beforeCommitLocked:({events:locked})=>locked.filter(e=>e.data.type===OUTCOMES).at(-1)?.hash===last?.hash&&
     JSON.stringify(locked.filter(e=>e.data.type===TYPE).map(e=>e.hash))===JSON.stringify(result.sourceHashes)});

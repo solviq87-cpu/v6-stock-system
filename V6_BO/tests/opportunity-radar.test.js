@@ -399,3 +399,24 @@ test('one corrupt journal code does not abandon other codes, and the failed code
  restarted.observe({signals:[signal(f.clock())],quotes:[{...quote(f.clock()),price:11}]});
  assert.equal(restarted.view({day,quotes:[quote(f.clock())]}).items[0].code,'600001');
 });
+
+test('restart restores the first signal even behind 200 unrelated later observations',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const journal=require('../src/core/production-signal-journal');
+ const {createProductionSignalEvidence}=require('../src/core/signal-evidence-chain');
+ r.observe({signals:[signal(base)],quotes:[quote(base)]});
+ for(let i=0;i<200;i++){
+  f.advance(1);
+  const now=f.clock();
+  journal.appendEvidence(f.root,createProductionSignalEvidence({code:'600001',type:'其他观察',recordKind:'observation',
+   triggerAt:now,capturedAt:now,strategyVersion:'fixture',quote:quote(now),conditions:[],inputs:{metrics:{i}},
+   risk:{invalidWhen:'失效'},supportingReasons:[],opposingReasons:[]}),{clock:f.clock});
+ }
+ const restored=createOpportunityRadar({...f,canWrite:()=>true});
+ f.advance(1000);
+ const q={...quote(f.clock()),price:11};
+ restored.observe({signals:[{...signal(f.clock()),price:11,signalId:'b'.repeat(64)}],quotes:[q]});
+ const item=restored.view({day,quotes:[q]}).items[0];
+ assert.equal(item.rootSignalId,'a'.repeat(64));
+ assert.equal(item.firstPrice,10);
+});

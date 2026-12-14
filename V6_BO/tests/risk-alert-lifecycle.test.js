@@ -319,3 +319,23 @@ test('an explicit unknown row does not start a new episode when active returns',
   assert.equal(group.occurrence, 1);
   assert.equal(group.events.length, 1);
 }));
+
+test('a replay, absent clock or future risk after a gap never renews an uncertain delivery', () => space(({store, restart, advance}) => {
+  const rootCauseId = 'quote:600001';
+  observe(store);
+  const first = store.reserveDelivery({...key, rootCauseId});
+  store.recordReceipt({...key, deliveryId:first.deliveryId, status:'unconfirmed'});
+  advance(1000); observe(store, [], {complete:true});
+  advance(1000); observe(store, [], {complete:true});
+  advance(121000);
+  const resumed=restart();
+  for (const sourceAt of [epoch, epoch+2000, null, epoch+125000]) {
+    observe(resumed, [risk({sourceAt})]);
+    const group=resumed.read(key).groups[0];
+    assert.equal(group.occurrence,1);
+    assert.equal(group.observationGap,true);
+    assert.equal(resumed.reserveDelivery({...key,rootCauseId}).reserved,false);
+  }
+  observe(resumed,[risk({sourceAt:epoch+123000})]);
+  assert.equal(resumed.read(key).groups[0].occurrence,2);
+}));

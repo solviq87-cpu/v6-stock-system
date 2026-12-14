@@ -146,7 +146,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       // code's restored history. The failed code itself stays fail-closed.
       for(const code of codes) {
         try {
-          const records=journal.readEvidence(root,{date:day,code,limit:200}).records.reverse();
+          const records=journal.readRadarHistory(root,day,code).reverse();
           for(const record of records) {
             const saved=record.evidence.inputs?.metrics?.opportunityRadar;
             if(saved?.version===1 && saved.code===code && saved.observedAt<=clock() && saved.rootSignalId){

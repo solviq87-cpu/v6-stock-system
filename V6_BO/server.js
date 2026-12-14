@@ -7323,7 +7323,10 @@ async function tick() {
       //   不占总名额，先判不会造成"名额被占却没推出去"。
       if (!modDayTake(alertType(a))) { console.log(`[gov] ${a.type} ${a.name}(${a.code}) 已拦下：模块日上限`); continue; }
       const _gv = trace.sync('risk.entry',span=>{const decision=govTake(a.code, alertType(a), strong, a.prob, a);if(!decision.ok)span.mark('blocked','BUSINESS_REJECTED');return decision;});
-      if (!_gv.ok) { console.log(`[gov] ${a.type} ${a.name}(${a.code}) 已拦下：${_gv.why}`); continue; }
+      if (!_gv.ok) {
+        if (!modDayRelease(alertType(a))) console.error('[gov] 快报模块占位退回未确认');
+        console.log(`[gov] ${a.type} ${a.name}(${a.code}) 已拦下：${_gv.why}`); continue;
+      }
       S.lastPush.set(key, now);
       // 当日第几次推：强势股会被反复推，标注出来让用户知道是"加推"而不是重复啰嗦
       const _pc = S.pushCount.get(key) || { d: '', n: 0 };
@@ -10430,7 +10433,7 @@ function govRelease(code, type) {
   }
   return true;
 }
-function govReleaseAll(list) {
+function govReleaseAll(list, report) {
   let n = 0, failed = 0;
   for (const g of list || []) {
     try {
@@ -10441,6 +10444,7 @@ function govReleaseAll(list) {
     } catch { failed++; }
   }
   if (n) console.log(`[gov] 发送失败 → 已退回 ${n} 个占位（额度/冷却/去重一并撤销，下一轮会补推）`);
+  if (report) report.failed = failed;
   if (failed) console.error(`[gov] ${failed} 个占位退回未确认（保存失败已回滚内存，占位保留待核验）`);
   return n;
 }
@@ -11355,7 +11359,7 @@ function pushAll(text, force, opts) {
     let messageReleased = true, otherReleased = true;
     try { if (typeof _mg.release === 'function') messageReleased = _mg.release() !== false; }
     catch { messageReleased = false; }
-    try { govReleaseAll(_undo || []); }
+    try { const report = {}; govReleaseAll(_undo || [], report); if (report.failed) otherReleased = false; }
     catch { otherReleased = false; }
     if (opts && opts.modDay) {
       const ms = Array.isArray(opts.modDay) ? opts.modDay : [opts.modDay];

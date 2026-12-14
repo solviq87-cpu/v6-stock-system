@@ -103,12 +103,13 @@ function saveSettings(root,input,{beforeCommit}={}){
   let allowed=false;try{allowed=typeof beforeCommit==='function'&&beforeCommit()===true;}catch{}
   if(!allowed)throw Object.assign(Error('编辑授权或主实例角色已变化，实验登记/运行取消'),{code:'WORKSPACE_AUTHORIZATION',httpStatus:403});
   const entry=require('./research-experiment-entry');
+  if(action==='register-research-experiment'&&input.value?.kind==='review-case-hypothesis')
+   throw Error('复盘假设需通过 adopt-hypothesis-draft 核验原始采纳回执');
   const result=action==='register-research-experiment'
    ?entry.registerExperiment(root,input.value,{beforeCommit})
    :entry.runAblationExperiment(root,input.value?.experimentId,{beforeCommit});
   const hash=result.registrationId&&action==='register-research-experiment'?result.registrationId:result.resultId;
-  const event=store.readEvents(root).find(e=>e.hash===hash);
-  return {...result,hash,revision:event?.revision??null,reused:result.reused===true};
+  return {...result,hash,reused:result.reused===true};
  }
  if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0)throw Error('设置写入需要预期版本');
  if(action==='preferences')return store.appendEvent(root,'preferences',store.preferenceInput(input.value),{requestId,expectedRevision,beforeCommit});

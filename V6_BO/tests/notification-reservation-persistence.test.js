@@ -105,3 +105,32 @@ test('replica, quota-gate and assistant-review exits release reservations before
     pushAll.lastIndexOf('_releaseReservations();', assistant) > pushAll.indexOf('const _releaseReservations'),
     'assistant-review exit releases first');
 });
+
+test('partial governor release cannot be logged as all reservations returned', () => {
+  const PUSH_GOV={total:2,codes:new Map(['600001','600002'].map(code=>[code,{n:1,ts:123,types:new Set(['pool'])}]))};
+  const logs=[];
+  const start=source.indexOf('const _release = (why,deliveryAudit)');
+  const stop=source.indexOf('if (inQuietHours()',start);
+  let saves=0;
+  const release=new Function('PUSH_GOV','todayStr','savePushGov','isReplica','pushLog','_undo',
+    fn('govRelease')+fn('govReleaseAll')+
+    'let _released=false; const _mg={},opts={},text="fixture",_extra=x=>x;'+source.slice(start,stop)+';return _release;')(
+    PUSH_GOV,todayStr,()=>++saves===1,()=>false,(status)=>logs.push(status),
+    [...PUSH_GOV.codes.keys()].map(code=>({code,type:'pool'})));
+  release('test');
+  assert.deepEqual(logs,['↩️ 占位退回待核验']);
+  assert.equal(PUSH_GOV.total,1);
+  assert.equal(PUSH_GOV.codes.get('600002').types.has('pool'),true);
+});
+
+test('a fast alert rejected by the shared governor returns only its own module slot',()=>{
+ const a=source.indexOf('if (!modDayTake(alertType(a)))');
+ const b=source.indexOf('S.lastPush.set(key, now)',a);
+ assert.ok(a>0&&b>a);
+ const released=[];
+ const result=new Function('modDayTake','modDayRelease','alertType','trace','govTake','console',
+   'const strong=false;for(const a of [{code:"600001",type:"ztprob"}]){'+source.slice(a,b)+'return "sent";}return "blocked";')(
+   ()=>true,m=>released.push(m),x=>x.type,{sync:(k,f)=>f({mark(){}})},()=>({ok:false}),{log(){}});
+ assert.equal(result,'blocked');
+ assert.deepEqual(released,['ztprob']);
+});

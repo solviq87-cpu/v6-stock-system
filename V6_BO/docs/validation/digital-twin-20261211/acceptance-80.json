@@ -21740,7 +21740,7 @@
   },
   "historicalDailyPickReviewBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/review-source-history-20261213/manifest.json",
-    "sha256": "1ac21da31863bc5884c92d6f47958842b8701d1fb5055f99166ef396c48d0a44"
+    "sha256": "b989b91674a898aaa87374b381585fb4bc77d94d575ce3adde14ca366248781b"
   },
   "historicalDiagnosticsBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/diagnostics-source-history-20261213/manifest.json",
@@ -21752,7 +21752,7 @@
   },
   "historicalCompleteWorkbenchBindings20261214": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/complete-workbench-source-history-20261214/manifest.json",
-    "sha256": "d032bb7dc4bdf12c3558bf6226a7bbb1c83b30aba9655a5f4ca821efcdc98320"
+    "sha256": "ab7e1ce502940c1c02764380cb4a6c5d703b0fe50843f9b60bf60056505efbc6"
   },
   "historicalSimilarEntityQueryBindings20261214": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/similar-entity-query-source-history-20261214/manifest.json",

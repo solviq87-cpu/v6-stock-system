@@ -136,3 +136,63 @@ test('P1 tampered observed receipt is not preserved under an unavailable calenda
  assert.ok(r.rows[0].windows.every(w=>w.status==='calendar-unknown'&&w.changePct===null));
  assert.equal(r.counts.observed,0);
 });
+
+test('an unknown action cannot mask conflicting declarations at target or inside longer windows',t=>{
+ for(const unknownFirst of [true,false]){
+  const cfg=setup(t),raw=sessions.map(rawBar),declared=sessions.map(declaredBar);
+  const action=declared.map((bar,i)=>({...bar,corporateAction:i===0}));
+  (unknownFirst?[raw,action,declared]:[declared,action,raw]).forEach((bars,i)=>observe(cfg,bars,after+i*100000));
+  const windows=review(cfg,true,after+201000).rows[0].windows;
+  assert.deepEqual(windows.map(w=>w.status),Array(5).fill('conflict'));
+  assert.ok(windows.every(w=>w.changePct===null));
+ }
+});
+
+function bothReviews(t){
+ const cfg=setup(t);
+ const raw={code,price:10,quoteSource:'tencent',tradeDate:day,quoteAt:at-1000,receivedAt:at-999,priceBasis:'unadjusted',canTrade:false};
+ const publication=captureProducerPublication({producer:'candidate-pool',sourceDay:day,rows:[raw],strategyVersion:'fixture',ruleFingerprint:'a'.repeat(64),completePublishedList:true},{capturedAt:at});
+ freezeProducerPublication(cfg.root,publication,{now:at,authorize:cfg.authorize,calendarFile:cfg.calendarFile});
+ observe(cfg,sessions.map(declaredBar));review(cfg);
+ return cfg;
+}
+test('a missing calendar never overrides a later contradictory archive in either review',t=>{
+ const cfg=bothReviews(t);
+ observe(cfg,sessions.map(d=>({...declaredBar(d),close:11})),after+2000);
+ const r=review(cfg,true,after+3000,{calendarFile:missingCalendar(cfg)});
+ for(const windows of [r.rows[0].windows,r.producerReview.rows[0].tasks])
+  assert.ok(windows.every(w=>w.status==='conflict'&&w.changePct===null));
+});
+test('an available calendar rejecting the frozen day takes precedence over an old receipt',t=>{
+ const cfg=bothReviews(t),calendar=JSON.parse(fs.readFileSync(cfg.calendarFile));
+ calendar.sessions.find(r=>r.date===day).open=false;
+ fs.writeFileSync(cfg.calendarFile,JSON.stringify(calendar));
+ const r=review(cfg,true,after+3000);
+ assert.equal(r.rows[0].calendarStatus,'available');
+ for(const windows of [r.rows[0].windows,r.producerReview.rows[0].tasks])
+  assert.ok(windows.every(w=>w.status!=='observed'&&!w.calendarPreserved));
+});
+test('valid journal hashes cannot authenticate altered producer math, duplicated tasks or substituted identity',t=>{
+ for(const mutate of [f=>{for(const w of f.tasks)w.observation[1]=99;},
+   f=>{f.tasks.push(...structuredClone(f.tasks));},f=>{f.code='600001';},f=>{f.firstFreezeHash='f'.repeat(64);} ]){
+  const cfg=bothReviews(t),journal=path.join(cfg.root,day);
+  const data=structuredClone(readEvents(journal).filter(e=>e.data.type==='daily-pick-producer-outcomes').at(-1).data);
+  mutate(data.facts[0]);data.checkedAt=after+2000;
+  data.key=require('../src/core/research-workspace-store').digest([data.sourceHashes,data.facts,data.outcomeReceipts,data.sessionWindows]);
+  appendEvent(journal,'diagnostic',data,{requestId:'tampered_producer',now:data.checkedAt});
+  const r=review(cfg,true,after+3000,{calendarFile:missingCalendar(cfg)});
+  assert.ok(r.producerReview.rows[0].tasks.every(w=>w.status!=='observed'&&w.changePct===null));
+ }
+});
+
+test('an unversioned T+1 receipt cannot substitute later dates or throw on malformed dates',t=>{
+ for(const dates of [[sessions[8]],'bad']){
+  const cfg=setup(t);observe(cfg,sessions.map(declaredBar));
+  const first=review(cfg),journal=path.join(cfg.root,day);
+  const data=structuredClone(readEvents(journal).find(e=>e.hash===first.reviewHash).data);
+  const w=data.facts[0][3][0];delete w.windowEvidenceVersion;w.windowEvidenceDates=dates;
+  appendEvent(journal,'diagnostic',data,{requestId:'tampered_legacy',now:after+2000});
+  const result=review(cfg,true,after+3000,{calendarFile:missingCalendar(cfg)});
+  assert.equal(result.rows[0].windows[0].status,'calendar-unknown');
+ }
+});

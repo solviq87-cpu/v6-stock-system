@@ -5,6 +5,10 @@ const {quoteObservationView,quoteSourceAllowsUse}=require('./quote-observation-v
 const {projectRuntimeIssues,projectScheduledTrace}=require('./runtime-trace');
 const {buildEvidenceGapLedger}=require('./evidence-gap-ledger');
 const {assessDtlDataReceiptReadiness}=require('./dtl-data-receipt-readiness');
+function publicDtlReadiness(asOf,evidence){
+ const {unknownEvidenceKeys,...view}=assessDtlDataReceiptReadiness({asOf,evidence});
+ return {...view,unknownEvidenceKeyCount:unknownEvidenceKeys.length};
+}
 const PROTOCOL='fayo-system-readiness-v1';
 // Static requirements are separate from live component receipts. Build once from
 // the existing read-only registry; a missing deployment file remains unknown.
@@ -346,7 +350,7 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
   dtlEvidenceStatus:['evidence-unconfigured','evidence-missing',
    'evidence-invalid','evidence-loaded'].includes(dtlEvidenceStatus)
    ?dtlEvidenceStatus:null,
-  dtlDataReceiptReadiness:dtlEvidence===null?null:assessDtlDataReceiptReadiness({asOf:now,evidence:dtlEvidence}),
+  dtlDataReceiptReadiness:dtlEvidence===null?null:publicDtlReadiness(now,dtlEvidence),
   readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
 }
 // A fixed declared lane is not necessarily an available admission slot.

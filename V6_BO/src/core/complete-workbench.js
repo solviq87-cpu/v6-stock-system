@@ -105,6 +105,7 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
       missingKinds:['market-quote','technical-pattern'],
       reason:suppliedArms?'paired-arms-over-interactive-budget':'paired-with-without-originals-not-supplied'}
     :projectDataFactorIncrementalStudy({arms:suppliedArms,
+      asOf:Math.min(Date.now(),Date.parse(history.asOf+'T23:59:59.999+08:00')),
       qs:payload.dataKindQs&&typeof payload.dataKindQs==='object'&&!Array.isArray(payload.dataKindQs)?payload.dataKindQs:null});
   const dataFactorIncrement80j={...loadDataFactorIncrement80j(payload.finalEvaluationArtifacts),
     incrementalStudy,

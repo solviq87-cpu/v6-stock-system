@@ -229,9 +229,11 @@ function strategyRegistryEvidenceConsistent(evidence, subStrategyDetails) {
     // Legacy archives predate engine-wired and carry no such count; when the
     // count is present it must agree and the three statuses must partition
     // the declared leaves (no leaf silently dropped or double-counted).
-    if (registry.engineWiredLeafCount !== undefined &&
-        (registry.engineWiredLeafCount !== entries.filter(e => e.supportStatus === 'engine-wired').length ||
-         registry.wiredLeafCount + registry.engineWiredLeafCount + registry.notWiredLeafCount !== entries.length)) return false;
+    const engineCount = entries.filter(e => e.supportStatus === 'engine-wired').length;
+    if (engineCount || registry.engineWiredLeafCount !== undefined || coverage.engineWiredLeafCount !== undefined) {
+      if (registry.engineWiredLeafCount !== engineCount || coverage.engineWiredLeafCount !== engineCount ||
+          registry.wiredLeafCount + engineCount + registry.notWiredLeafCount !== entries.length) return false;
+    }
     if (coverage.registered !== subs.length || coverage.completeness !== 'pending-owner-ruling' ||
         coverage.declaredLeafCount !== entries.length ||
         coverage.wiredLeafCount !== registry.wiredLeafCount ||

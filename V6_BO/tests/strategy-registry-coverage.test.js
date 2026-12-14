@@ -130,6 +130,13 @@ test('registered experiment journal archives sub-strategy evidence; readback and
  const tampered=structuredClone(report);
  Object.values(tampered.subStrategyCoverage.byIdentity)[0].unknown++;
  assert.equal(E.archiveReportReadable(tampered,reg.data),false);
+ for(const side of ['strategyRegistry','subStrategyCoverage']){
+  const forged=structuredClone(report);
+  forged[side].engineWiredLeafCount=9999;
+  assert.equal(E.archiveReportReadable(forged,reg.data),false);
+  delete forged[side].engineWiredLeafCount;
+  assert.equal(E.archiveReportReadable(forged,reg.data),false);
+ }
  const minted=structuredClone(report);
  minted.strategyRegistry.entries[0].strategyId='invented-formal-id';
  assert.equal(E.archiveReportReadable(minted,reg.data),false);
