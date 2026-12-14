@@ -801,3 +801,45 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
 }
 module.exports={normalizeFactorObservation,freezeFeatureEpisode,evolveShadowFactors,verifyAndJoin,verifyEpisode,
  selectNonOverlappingMaturedCrossSections};
+
+// DTL 49.a/49.f preparation consumer: paired with/without data-kind
+// contribution registry (market-quote vs technical-pattern). Arms must share
+// cohort/window/cost fingerprints; verdict stays unknown without a QS
+// minimum paired sample. Descriptive only: no factor promotion or weight
+// change is licensed by a positive paired difference.
+function projectDataKindContribution({arms=[],qs=null,asOf=Date.now()}={}){
+ const KINDS={'market-quote':'49.a','technical-pattern':'49.f'};
+ const fin=x=>typeof x==='number'&&Number.isFinite(x);
+ const fp=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+ const base={schemaVersion:1,kind:'dtl-data-kind-contribution',originalConditions:['49.a','49.f'],
+  asOf,canTrade:false,productionWeightsChanged:false,autoPromotion:false,contributionVerified:false};
+ if(!Array.isArray(arms)||arms.length>100||!Number.isSafeInteger(asOf)||asOf<0)
+  return {...base,status:'invalid',reason:'arms-over-budget-or-asof-invalid',results:[]};
+ const seen=new Set(),dup=new Set();
+ for(const a of arms){const k=JSON.stringify([a?.dataKind,a?.cohortFingerprint]);
+  if(seen.has(k))dup.add(k);else seen.add(k);}
+ const results=arms.map(a=>{
+  const unknown={dataKind:a?.dataKind??null,originalCondition:KINDS[a?.dataKind]??null,
+   status:'unknown',pairedSamples:0,meanPairedDifferencePct:null,verdict:'unknown'};
+  if(!KINDS[a?.dataKind])return {...unknown,reason:'data-kind-not-in-original-scope'};
+  if(dup.has(JSON.stringify([a.dataKind,a.cohortFingerprint])))
+   return {...unknown,reason:'duplicate-arm-identity'};
+  if(!fp(a.cohortFingerprint)||!fp(a.windowFingerprint)||!fp(a.costFingerprint)||
+     !Number.isSafeInteger(a.outcomeKnownAt)||a.outcomeKnownAt>asOf||
+     !Array.isArray(a.pairedDifferences)||a.pairedDifferences.length>100000||
+     a.pairedDifferences.some(x=>!fin(x)||Math.abs(x)>2000))
+   return {...unknown,reason:'shared-basis-or-paired-differences-invalid'};
+  const xs=a.pairedDifferences;
+  const qsOk=Number.isSafeInteger(qs?.minPairs)&&qs.minPairs>0;
+  return {...unknown,status:xs.length?'descriptive-only':'unknown',
+   cohortFingerprint:a.cohortFingerprint,pairedSamples:xs.length,
+   meanPairedDifferencePct:xs.length?xs.reduce((s,x)=>s+x,0)/xs.length:null,
+   positivePairs:xs.filter(x=>x>0).length,negativePairs:xs.filter(x=>x<0).length,
+   flatPairs:xs.filter(x=>x===0).length,
+   verdict:qsOk&&xs.length>=qs.minPairs?'descriptive-only':'unknown',
+   reason:qsOk&&xs.length>=qs.minPairs?null:'qs-min-pairs-not-met-or-not-declared'};});
+ return {...base,status:results.some(r=>r.status==='descriptive-only')?'descriptive-only':'unknown',
+  results,limitations:['配对差为描述性增量对照，未做多重比较/独立性校正',
+   '行情/技术形态独立贡献裁定待QS与真实同窗配对样本，不触发因子晋级或调权']};
+}
+module.exports.projectDataKindContribution=projectDataKindContribution;

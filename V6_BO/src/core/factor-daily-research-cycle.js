@@ -382,3 +382,66 @@ function runDailyCycleInternal(config,{mode='observe',apply=false,now=Date.now()
 module.exports={validatePaths,checkSource,runDailyCycle,expectedCaptureDays,captureNextAction,
  captureRecoveryPlan,recordCaptureGaps,
  runProspectiveShadowResearch};
+
+// DTL 09.a-f/h preparation consumer: recent-window market coverage over a
+// caller-declared authorized trading calendar. Missing dimensions stay
+// unknown (never interpolated or zero-filled); fund flow is only read from an
+// explicit scoped net-flow field, never inferred from price/volume. This
+// projects coverage/facts only and certifies no source licence or conclusion.
+function projectRecentMarketCoverage({calendar=[],snapshots=[],windowStart='2026-12-01',asOf=Date.now()}={}){
+ const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&
+  Number.isFinite(Date.parse(x+'T00:00:00Z'))&&new Date(Date.parse(x+'T00:00:00Z')).toISOString().slice(0,10)===x;
+ const fin=x=>typeof x==='number'&&Number.isFinite(x);
+ const count=x=>Number.isSafeInteger(x)&&x>=0;
+ const str=(x,n=160)=>typeof x==='string'&&x.trim().length>0&&x.length<=n;
+ const base={schemaVersion:1,kind:'dtl-recent-market-coverage',originalConditions:['09.a','09.b','09.c','09.d','09.e','09.f','09.h'],
+  windowStart,asOf,canTrade:false,canNotify:false,productionWeightsChanged:false,autoPromotion:false,
+  sourceLicenceCertified:false,fundsInferredFromPrice:false,interpolation:false};
+ if(!validDay(windowStart)||!Number.isSafeInteger(asOf)||asOf<0||!Array.isArray(calendar)||calendar.length>500||
+    !Array.isArray(snapshots)||snapshots.length>500||calendar.some(d=>!validDay(d)||d<windowStart)||
+    new Set(calendar).size!==calendar.length||calendar.some((d,i)=>i>0&&d<=calendar[i-1]))
+  return {...base,status:'invalid',reason:'calendar-or-window-invalid',days:[],denominator:0};
+ const byDay=new Map(),duplicateDays=[];
+ for(const s of snapshots){if(!s||!validDay(s.tradeDate))continue;
+  if(byDay.has(s.tradeDate))duplicateDays.push(s.tradeDate);else byDay.set(s.tradeDate,s);}
+ const dup=new Set(duplicateDays);
+ const days=calendar.map(day=>{
+  const s=byDay.get(day);
+  const unknown={tradeDate:day,status:'unknown',indexChangePct:null,advancers:null,decliners:null,flat:null,
+   universeCount:null,limitUp:null,limitDown:null,brokenLimit:null,turnoverAmount:null,fundNetFlow:null,fundScope:null};
+  if(!s||dup.has(day))return {...unknown,reason:dup.has(day)?'duplicate-snapshot-identity':'snapshot-missing'};
+  if(!str(s.source)||!str(s.licenseScope)||!Number.isSafeInteger(s.knownAt)||s.knownAt>asOf||
+     s.knownAt<Date.parse(day+'T15:00:00+08:00'))
+   return {...unknown,reason:'source-licence-scope-or-known-at-invalid'};
+  const row={...unknown,status:'observed',source:s.source,licenseScope:s.licenseScope,knownAt:s.knownAt,
+   indexChangePct:fin(s.indexChangePct)&&s.indexChangePct>=-100?s.indexChangePct:null,
+   advancers:count(s.advancers)?s.advancers:null,decliners:count(s.decliners)?s.decliners:null,
+   flat:count(s.flat)?s.flat:null,universeCount:count(s.universeCount)&&s.universeCount>0?s.universeCount:null,
+   limitUp:count(s.limitUp)?s.limitUp:null,limitDown:count(s.limitDown)?s.limitDown:null,
+   brokenLimit:count(s.brokenLimit)?s.brokenLimit:null,
+   turnoverAmount:fin(s.turnoverAmount)&&s.turnoverAmount>=0?s.turnoverAmount:null,
+   fundNetFlow:fin(s.fundNetFlow)&&str(s.fundScope)?s.fundNetFlow:null,
+   fundScope:fin(s.fundNetFlow)&&str(s.fundScope)?s.fundScope:null};
+  const breadth=[row.advancers,row.decliners,row.flat];
+  if(row.universeCount!=null&&((breadth.every(x=>x!=null)&&breadth.reduce((a,b)=>a+b,0)>row.universeCount)||
+     [row.limitUp,row.limitDown].some(x=>x!=null&&x>row.universeCount)))
+   return {...unknown,reason:'counts-exceed-declared-universe'};
+  row.breadthCoveragePct=row.universeCount&&breadth.every(x=>x!=null)?
+   100*breadth.reduce((a,b)=>a+b,0)/row.universeCount:null;
+  row.complete=['indexChangePct','advancers','decliners','limitUp','limitDown','fundNetFlow']
+   .every(k=>row[k]!=null);
+  return row;});
+ const dims=['indexChangePct','advancers','decliners','limitUp','limitDown','turnoverAmount','fundNetFlow'];
+ const dimensionCoverage=Object.fromEntries(dims.map(k=>[k,{
+  knownDays:days.filter(d=>d[k]!=null).length,denominator:days.length,
+  unknownDays:days.filter(d=>d[k]==null).length}]));
+ return {...base,status:days.some(d=>d.status==='observed')?'descriptive-only':'unknown',
+  denominator:days.length,observedDays:days.filter(d=>d.status==='observed').length,
+  completeDays:days.filter(d=>d.complete).length,
+  missingDays:days.filter(d=>d.reason==='snapshot-missing').map(d=>d.tradeDate),
+  duplicateDays:[...dup],ignoredSnapshots:snapshots.filter(s=>s&&validDay(s.tradeDate)&&!calendar.includes(s.tradeDate)).length,dimensionCoverage,days,
+  limitations:['日历与许可范围由调用方/DAT-C声明，本层不认证来源许可或全市场完整性',
+   '缺失维度保持unknown，不插值、不补零；资金流不由价格/成交量推断',
+   '覆盖投影不等于近期行情结论，验收待真实同窗原件与独立复核']};
+}
+module.exports.projectRecentMarketCoverage=projectRecentMarketCoverage;
