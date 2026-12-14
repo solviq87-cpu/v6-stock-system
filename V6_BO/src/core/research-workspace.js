@@ -205,6 +205,20 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
  // malformed or future-dated input fails closed as invalid instead of
  // being treated as empty.
  const detectionSignalIntake=(()=>{
+  // A lazy producer runs only here, after the storage snapshot above has
+  // settled: producing detection evidence may itself read this archive,
+  // and that read must not consume or mask the snapshot's append-recovery
+  // accounting (readCost.attempts / exhausted-contention 409 contract).
+  if(typeof detection==='function'){
+   try{const produced=detection();
+    if(produced&&typeof produced==='object'&&
+       ('detection' in produced||'detectionSourceStatus' in produced)){
+     detection=produced.detection??null;
+     if(detectionSourceStatus===null)
+      detectionSourceStatus=produced.detectionSourceStatus??null;
+    }else detection=produced??null;
+   }catch{detection=null;detectionSourceStatus='source-unavailable';}
+  }
   const sourceStatus=['supplied','not-supplied','source-unavailable',
    'no-freeze','calendar-unknown'].includes(detectionSourceStatus)
    ?detectionSourceStatus:(detection===null?'not-supplied':'supplied');

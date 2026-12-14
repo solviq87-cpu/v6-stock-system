@@ -299,7 +299,11 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     // projection. A failed/absent review discloses sourceStatus instead
     // of suppressing the workspace view or fabricating signals.
     let detection=p.detection??null,detectionSourceStatus=null;
-    if(detection===null&&p.detectionSource){
+    // Lazy: workspaceView invokes this only after its storage snapshot
+    // settles, so the review read below cannot consume the snapshot's
+    // append-recovery accounting.
+    if(detection===null&&p.detectionSource)detection=()=>{
+     let produced=null,producedStatus=null;
      const at=p.query?.asOf??p.now;
      try{
       if(!Number.isSafeInteger(at)||at<=0||at>Date.now())
@@ -309,14 +313,15 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
         includeAccountReview:false});
       if(review.controlCaseProjection||review.diagnosticsHistory||
          review.hypothesisDrafts){
-       detection={cases:review.controlCaseProjection??[],
+       produced={cases:review.controlCaseProjection??[],
         hypothesisDrafts:review.hypothesisDrafts?.drafts??[],
         diagnosticsHistory:review.diagnosticsHistory??null,asOf:at};
-       detectionSourceStatus='supplied';
-      }else detectionSourceStatus=['no-freeze','calendar-unknown']
+       producedStatus='supplied';
+      }else producedStatus=['no-freeze','calendar-unknown']
         .includes(review.status)?review.status:'source-unavailable';
-     }catch{detectionSourceStatus='source-unavailable';}
-    }
+     }catch{producedStatus='source-unavailable';}
+     return {detection:produced,detectionSourceStatus:producedStatus};
+    };
     const view=W.workspaceView(p.root,p.query,{accounts:p.accounts,quotes:new Map(p.quotes||[]),now:p.now,detection,detectionSourceStatus});return {ok:true,result:p.export?W.exportResearch(view):view};}
    catch(error){
     if(error?.code==='WORKSPACE_SNAPSHOT_CHANGED'&&error.retryable===true&&error.attempts===3)
