@@ -112,11 +112,86 @@ function replay(history,evidenceBundle,options,deterministic){
   }
   return [system,{...total,versionSummaryStatus,versionSummaries}];
  }));
+ // Additive stratified projection (21/32/40) only when the caller supplies
+ // PIT dimension values keyed by system|symbol|signalDate; legacy shape else.
+ let stratifiedOutcomes;
+ if(options.stratification&&typeof options.stratification==='object'){
+  const allRecords=Object.values(windows).flat();
+  stratifiedOutcomes=stratifyReplayOutcomes(allRecords.map(r=>{
+   const dims=options.stratification[JSON.stringify([r.system,r.symbol,r.signalDate])]||{};
+   return {system:r.system,symbol:r.symbol,signalDate:r.signalDate,
+    netReturnPct:r.outcome.status==='paper-estimate'?r.outcome.netReturnPct:null,
+    tradable:r.outcome.status==='paper-estimate'&&dims.tradable===true,
+    blocked:r.outcome.status==='blocked',
+    style:dims.style,environment:dims.environment,liquidity:dims.liquidity,
+    volumeBucket:dims.volumeBucket,sizeBucket:dims.sizeBucket};
+  }),{minSample:options.stratificationMinSample??null});
+ }
  return {schemaVersion:1,mode:'audited-strategy-evidence-replay',receiptValidationVersion:base.receiptValidationVersion,canTrade:false,verifiedLive:false,
   datasetFingerprint:base.datasetFingerprint,evidenceBundleFingerprint:hash(evidenceBundle),
   generatedAt:evidenceBundle.generatedAt,...(deterministic?{generationTimeStatus:'unknown-deterministic-replay'}:{}),source:evidenceBundle.source,splitDay:split??null,
   splitDate:split===undefined?null:dates[split],systems:base.systems,
   windows:Object.fromEntries(Object.entries(windows).map(([k,v])=>[k,{systems:stats(v),records:v,matchedAttribution:compareMatchedStrategies(v)}])),
+  ...(stratifiedOutcomes?{stratifiedOutcomes}:{}),
   limitations:['信号必须由原生策略评估器产生并提供独立来源','样本外仅按信号及成交日期严格划分','纸面估计不等于可成交或实盘有效性']};
 }
-module.exports={replayStrategyEvidence,replayNativeStrategyEvidence,summarizeReplayReturns};
+
+/**
+ * Stratified replay outcomes (21.a/21.b style, 32.h environment, 32.j
+ * tradable subset, 40.a liquidity/volume/size). Rows carry caller-declared
+ * dimension values whose PIT basis stays with the owner (DAT/QS); this
+ * projection only groups by them. Every bucket keeps its denominator,
+ * matured/unknown split and blocked count; a mean is shown only over
+ * matured net returns and a bucket below the caller/QS minimum sample is
+ * descriptive-only. Tradable performance is the subset explicitly marked
+ * tradable by the original execution evidence, never inferred from a
+ * positive return. Missing dimension value = unknown bucket, not dropped.
+ */
+const STRATA_DIMENSIONS=['style','environment','liquidity','volumeBucket','sizeBucket'];
+function stratifyReplayOutcomes(rows,{minSample=null}={}){
+ const base={mode:'stratified-replay-outcomes-v1',status:'unknown',dimensions:{},
+  tradable:null,acceptanceClaimed:false,canTrade:false,reason:null};
+ if(!Array.isArray(rows)||!rows.length||rows.length>200000)
+  return {...base,reason:'rows-required'};
+ if(minSample!==null&&(!Number.isSafeInteger(minSample)||minSample<1))
+  return {...base,reason:'invalid-min-sample'};
+ const seen=new Set();
+ for(const r of rows){
+  const key=JSON.stringify([r?.system,r?.symbol,r?.signalDate]);
+  if(!r||typeof r.system!=='string'||!r.system||!/^\d{6}$/.test(r.symbol||'')||
+     !validDay(r.signalDate)||seen.has(key)||
+     !(r.netReturnPct===null||(finite(r.netReturnPct)&&r.netReturnPct>=-100))||
+     typeof r.tradable!=='boolean'||typeof r.blocked!=='boolean')
+   return {...base,reason:'invalid-or-duplicate-row'};
+  seen.add(key);
+ }
+ const bucket=xs=>{
+  const matured=xs.filter(x=>x.netReturnPct!==null);
+  return {count:xs.length,matured:matured.length,
+   unknownOutcome:xs.length-matured.length,
+   blocked:xs.filter(x=>x.blocked).length,
+   winRatePct:matured.length?round(100*matured.filter(x=>x.netReturnPct>0).length/matured.length):null,
+   meanNetReturnPct:mean(matured.map(x=>x.netReturnPct)),
+   sampleBasis:minSample===null?'unknown-qs-min-sample-required':
+    matured.length>=minSample?'meets-caller-min-sample':'below-caller-min-sample-descriptive-only'};
+ };
+ const dimensions={};
+ for(const dim of STRATA_DIMENSIONS){
+  const groups=new Map();
+  for(const r of rows){
+   const v=typeof r[dim]==='string'&&r[dim].trim()&&r[dim].length<=64?r[dim]:'unknown';
+   if(!groups.has(v))groups.set(v,[]);
+   groups.get(v).push(r);
+  }
+  dimensions[dim]=[...groups].map(([value,xs])=>({value,...bucket(xs),
+   bySystem:Object.fromEntries([...new Set(xs.map(x=>x.system))].sort()
+    .map(sys=>[sys,bucket(xs.filter(x=>x.system===sys))]))}))
+   .sort((a,b)=>a.value.localeCompare(b.value));
+ }
+ return {...base,status:'descriptive-unverified',dimensions,
+  tradable:{tradable:bucket(rows.filter(r=>r.tradable)),
+   notTradable:bucket(rows.filter(r=>!r.tradable)),
+   basis:'original-execution-evidence-only'},
+  note:'分层维度时点口径归DAT/QS原件；本投影只分组并保留分母与未知，不认证风格/环境/流动性结论'};
+}
+module.exports={replayStrategyEvidence,replayNativeStrategyEvidence,summarizeReplayReturns,stratifyReplayOutcomes};

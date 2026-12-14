@@ -125,4 +125,73 @@ function historicalUniverseCoverage(data){
   memberships:rows.length,feeVersions:data.feeSchedules.map(row=>row.version),missing:[],
   note:'仅验证所给历史覆盖与时间一致性；不认证供应商，也不证明输入已包括全部退市证券。'};
 }
-module.exports={validateUniverseHistory,universeObservation,historicalUniverseCoverage};
+
+/** Roster completeness audit against an authorized trade calendar (04.a/04.b).
+ * Descriptive only: it enumerates, per calendar date, which lifecycle states
+ * the supplied PIT roster actually covers (new listing, delisting, suspended,
+ * ST, eligible) and where coverage is absent or unexplained. It never
+ * certifies that the roster is the full historical market; a date with no
+ * covering row, a symbol entering/leaving without a lifecycle explanation, or
+ * a row first known after that date's open stays explicitly unknown/late. */
+function auditHistoricalRosterCompleteness(rows,calendarDates,{asOf=null}={}){
+ const base={mode:'historical-roster-completeness-v1',status:'unknown',researchOnly:true,
+  canTrade:false,verifiedExternal:false,fullHistoricalUniverseVerified:false,
+  acceptanceClaimed:false,dates:[],missingDates:[],unexplainedEntries:[],unexplainedExits:[],
+  lateKnownRows:0,reason:null};
+ if(!Array.isArray(calendarDates)||!calendarDates.length||calendarDates.length>5000||
+    !calendarDates.every((d,i)=>validDate(d)&&(!i||d>calendarDates[i-1])))
+  return {...base,reason:'authorized-calendar-required'};
+ if(asOf!==null&&!validDate(asOf))return {...base,reason:'invalid-asof'};
+ if(rows==null)return {...base,reason:'roster-not-supplied',
+  missingDates:[...calendarDates]};
+ if(rows.length*calendarDates.length>5000000)return {...base,reason:'roster-calendar-too-large-for-audit'};
+ try{validateUniverseHistory(rows);}catch(e){return {...base,reason:'invalid-roster:'+e.message};}
+ const byDate=new Map(calendarDates.map(d=>[d,[]]));
+ for(const row of rows)for(const d of calendarDates)
+  if(row.from<=d&&d<=row.through)byDate.get(d).push(row);
+ const dates=[],missingDates=[];let lateKnownRows=0,prevSymbols=null;
+ const unexplainedEntries=[],unexplainedExits=[];
+ for(const date of calendarDates){
+  const covering=byDate.get(date),symbols=new Set(covering.map(r=>r.symbol));
+  const bucket={date,rosterCount:symbols.size,eligible:0,newListings:0,delistings:0,
+   suspended:0,st:0,specialState:0,masterMissing:0,lateKnown:0};
+  for(const row of covering){
+   const s=row.securityMaster;
+   if(Date.parse(row.knownAt)>open(date)){bucket.lateKnown++;lateKnownRows++;}
+   if(!s){bucket.masterMissing++;if(row.eligible)bucket.eligible++;continue;}
+   if(s.listedOn===date)bucket.newListings++;
+   if(s.delistedOn===date)bucket.delistings++;
+   if(s.suspended)bucket.suspended++;
+   if(s.isST)bucket.st++;
+   if(s.suspended||s.isST)bucket.specialState++;
+   if(row.eligible&&date>=s.listedOn&&(s.delistedOn===null||date<s.delistedOn)&&
+      !s.suspended)bucket.eligible++;
+  }
+  if(!covering.length)missingDates.push(date);
+  if(prevSymbols){
+   for(const sym of symbols)if(!prevSymbols.has(sym)){
+    const row=covering.find(r=>r.symbol===sym),s=row.securityMaster;
+    // Entry is explained only by a listing on/before this date whose roster
+    // interval starts here; anything else is a roster gap, not a new stock.
+    if(!(s&&s.listedOn<=date&&row.from===date&&s.listedOn>calendarDates[calendarDates.indexOf(date)-1]))
+     unexplainedEntries.push({date,symbol:sym});
+   }
+   for(const sym of prevSymbols)if(!symbols.has(sym)){
+    const row=rows.filter(r=>r.symbol===sym&&r.through<date).sort((a,b)=>a.through.localeCompare(b.through)).at(-1),s=row?.securityMaster;
+    if(!(s&&s.delistedOn!==null&&s.delistedOn<=date&&row.through<date))
+     unexplainedExits.push({date,symbol:sym});
+   }
+  }
+  prevSymbols=symbols;dates.push(bucket);
+ }
+ const complete=missingDates.length===0&&unexplainedEntries.length===0&&
+  unexplainedExits.length===0&&lateKnownRows===0&&
+  dates.every(d=>d.masterMissing===0);
+ return {...base,status:complete?'declared-roster-complete-for-calendar':'roster-gaps-observed',
+  dates,missingDates,unexplainedEntries:unexplainedEntries.slice(0,200),
+  unexplainedEntryCount:unexplainedEntries.length,
+  unexplainedExits:unexplainedExits.slice(0,200),
+  unexplainedExitCount:unexplainedExits.length,lateKnownRows,
+  note:'仅核对所给名册对授权日历的覆盖与生命周期解释；不认证名册即全市场历史成分，缺日/未解释进出保持未知。'};
+}
+module.exports={validateUniverseHistory,universeObservation,historicalUniverseCoverage,auditHistoricalRosterCompleteness};
