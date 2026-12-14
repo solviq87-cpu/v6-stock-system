@@ -14,6 +14,16 @@ function cutoff(asOf){if(!time(asOf)||asOf>Date.now())fail('INPUT');}
 const visible=(events,asOf)=>events.filter(e=>time(e.recordedAt)&&e.recordedAt<=asOf&&(!time(e.data?.asOf)||e.data.asOf<=asOf));
 function source(root,events,id,asOf){
  const e=events.find(e=>e.hash===id);if(!e)fail('SOURCE');
+ if(e.kind==='diagnostic'&&['research-experiment-result-v1','research-experiment-failed-v1'].includes(e.data?.mode)){
+  // Experiment validation results (including failed/refuted attempts) are
+  // accumulated as research knowledge through the original experiment
+  // entry's own linkage validation: orphan, duplicate-identity, duplicate
+  // trial or over-budget attempts fail closed and never become knowledge.
+  // Knowledge of a result is not certification and never decision input.
+  const proj=require('./research-experiment-entry').projectExperimentKnowledgeSource(root,id,{asOf,events});
+  if(!proj.source)fail('SOURCE');
+  return proj.source;
+ }
  if(e.kind==='diagnostic'&&e.data?.mode==='dtl-ablation500-experiment-failure-v1'){
   try{return require('./dtl-experiment-failure').validateSource(e,events);}catch{fail('SOURCE');}
  }
@@ -139,15 +149,16 @@ function readKnowledgeIndex(root,{asOf=Date.now(),events,symbol}={}){
   if(S.digest(frozen)!==d.sourceFingerprint||frozen.validUntil!==null&&d.validUntil>frozen.validUntil)fail('ARCHIVE');
   if(withdrawal)status='withdrawn';else if(asOf>=d.validUntil)status='expired';
   if(status==='current-research'){try{if(S.digest(source(root,all,d.sourceId,asOf))!==d.sourceFingerprint)status='source-unavailable';}catch{status='source-unavailable';}}
-  const priceBasis=sourcePriceBasis(d.source);if(status==='current-research'&&priceBasis===null)status='source-unavailable';
+  const priceBasis=sourcePriceBasis(d.source);if(status==='current-research'&&priceBasis===null&&d.source.type!=='experiment-result')status='source-unavailable';
   return {recordId:e.hash,knowledgeKey:d.knowledgeKey,version:d.version,previousId:d.previousId,recordedAt:e.recordedAt,validFrom:e.recordedAt,validUntil:d.validUntil,
    type:d.source.type,status,currentVersion:index.latest.get(d.knowledgeKey)?.hash===e.hash,usableForResearch:status==='current-research',sourceId:d.sourceId,sourceRevision:d.source.sourceRevision,sourceRecordedAt:d.source.sourceRecordedAt,sourceAsOf:d.source.sourceAsOf,
    sourceFingerprint:d.sourceFingerprint,priceBasis,summary:d.source.summary,references:d.source.references,withdrawal:withdrawal?{id:withdrawal.hash,recordedAt:withdrawal.recordedAt}:null,
-   ...(d.source.type==='experiment-failure'?{engineeringOnly:true,decisionEligible:false,canPredict:false}:{}),...flags};
- }).filter(r=>!symbol||r.summary.symbol===symbol||r.summary.symbols?.includes(symbol)).reverse();
+   ...(d.source.type==='experiment-failure'?{engineeringOnly:true,decisionEligible:false,canPredict:false}:{}),
+   ...(d.source.type==='experiment-result'?{researchOnly:true,decisionEligible:false,canPredict:false}:{}),...flags};
+ }).filter(r=>!symbol||r.summary.symbol===symbol||r.summary.code===symbol||r.summary.symbols?.includes(symbol)).reverse();
  return {schemaVersion:1,mode:MODE,asOf,status:'available',total:rows.length,diagnosticRevision:all.filter(e=>e.kind==='diagnostic').length,rows,
   current:rows.filter(r=>r.usableForResearch).map(r=>({recordId:r.recordId,type:r.type,sourceId:r.sourceId,version:r.version,validUntil:r.validUntil})),
-  scope:'original-workspace-analysis-matured-forecast-problems-and-engineering-failures',maxRecords:MAX_RECORDS,maxWithdrawals:MAX_WITHDRAWALS,maxEvents:MAX_EVENTS,...flags};
+  scope:'original-workspace-analysis-matured-forecast-problems-engineering-failures-and-experiment-results',maxRecords:MAX_RECORDS,maxWithdrawals:MAX_WITHDRAWALS,maxEvents:MAX_EVENTS,...flags};
 }
 // The existing explanation consumer needs knowledge that was available at the
 // original decision, and still valid at the requested replay cutoff. A later
