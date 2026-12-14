@@ -149,8 +149,12 @@ test('diagnostics redact Basic authorization credentials before serialized field
 });
 
 test('ops: cookie/session/sign/otp/phone and log-forging newlines are redacted',()=>{
- const {diagnosticText}=require('../src/server/client-error-diagnostics');
- const out=diagnosticText('cookie: session=SECRET1 sign=SECRET2 otp: 123456 验证码：654321 手机13812345678\n伪造行',500);
+ const {diagnosticText,sanitizeClientError}=require('../src/server/client-error-diagnostics');
+ const out=sanitizeClientError({msg:'cookie: session=SECRET1 sign=SECRET2 otp: 123456 验证码：654321 手机13812345678\n伪造行'}).msg;
  for(const secret of ['SECRET1','SECRET2','123456','654321','13812345678'])assert.ok(!out.includes(secret),secret);
  assert.ok(!out.includes('\n'));
+ // diagnosticText is reused by push-rules as an equality detector: benign
+ // multiline message text must pass through unchanged.
+ const benign='收盘复盘\n涨2500 / 跌1500\n风险提示';
+ assert.equal(diagnosticText(benign,benign.length+1),benign);
 });

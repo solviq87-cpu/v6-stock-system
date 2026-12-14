@@ -48,19 +48,13 @@ function analyzeMarketBreadth(snapshot, options={}){
  const today=aShareCalendarDate(options.asOf??Date.now());
  if(date>today)return {usable:false,reason:'快照日期位于未来',date,source};
  const seen=new Set();let up=0,down=0,flat=0,limitUp=0,limitDown=0,amount=0,amountObserved=0,invalid=0;
- // Duplicate rows with contradictory returns: the security enters no
- // numerator (first-wins would let row order decide the breadth score).
- const pctByCode=new Map(),contradictory=new Set();
- for(const stock of stocks){
-  const code=String(stock?.code??stock?.symbol??'');
-  if(!CODE.test(code)||typeof stock?.pctChange!=='number')continue;
-  if(pctByCode.has(code)&&pctByCode.get(code)!==stock.pctChange)contradictory.add(code);
-  else pctByCode.set(code,stock.pctChange);
- }
+ // Display counters keep the original first-seen rows for audit;
+ // contradictory/conflict/artificial rows are excluded only from the
+ // decision qualification in qualifyDecisionBreadth above.
  for(const stock of stocks){
   const code=String(stock?.code??stock?.symbol??'');
   const change=stock?.pctChange;
-  if(!CODE.test(code)||seen.has(code)||contradictory.has(code)||!comparableReturn(stock)){invalid++;continue;}
+  if(!CODE.test(code)||seen.has(code)||!comparableReturn(stock)){invalid++;continue;}
   seen.add(code);
   if(change>0)up++;else if(change<0)down++;else flat++;
   if(stock.limitUp===true)limitUp++;
@@ -77,8 +71,7 @@ function analyzeMarketBreadth(snapshot, options={}){
 }
 function comparableReturn(stock) {
  return typeof stock?.pctChange === 'number' && Number.isFinite(stock.pctChange) &&
-   stock.pctChange >= -100 && stock.pctChange <= 100 && stock.suspended !== true &&
-   stock.tradable !== false && !artificial(stock) && !conflict(stock);
+   stock.pctChange >= -100 && stock.pctChange <= 100 && stock.suspended !== true;
 }
 
 // Current cross-section for the research terminal. Keep it separate from the
@@ -106,7 +99,7 @@ function summarizeRecentStructure(snapshot, minCoverage = 0.8, options = {}) {
    for (const stock of stocks) {
      const code = stock?.code ?? stock?.symbol;
      if (typeof code !== 'string' || !CODE.test(code) || counts.get(code) !== 1 || !comparableReturn(stock)) continue;
-     if (artificial(stock) || conflict(stock) ||
+     if (artificial(stock) || conflict(stock) || stock.tradable === false ||
          stock.code!=null && stock.symbol!=null && stock.code!==stock.symbol ||
          stock.source!=null && stock.source!==source || stock.limitUp===true && stock.limitDown===true) continue;
      const time = classifyQuoteTime(stock, {requestDate: date, retrievedAt: evaluatedAt, originalRetrievedAt: asOf, invalidStart});

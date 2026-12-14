@@ -35,10 +35,14 @@ const validation = { metric: 'changePct', direction: 'at-most', thresholdPct: 0,
   minSamples: 3, minSupportRate: 0.6 };
 const adoptInput = d => ({ draft: d, receipt: receipt(d), experimentId: 'case-hyp-1',
   validation, budget: { maxTrials: 2, maxInputRows: 20 } });
-const row = (n, changePct, extra = {}) => ({ code: '00000' + n,
-  freezeHash: String(n).repeat(64), originDate: `2026-02-${String(2 * n).padStart(2, '0')}`,
-  targetDate: `2026-02-${String(2 * n + 1).padStart(2, '0')}`,
-  horizonDays: 5, changePct, matured: true, ...extra });
+// Windows must be non-overlapping and span at least the 5-day horizon.
+const row = (n, changePct, extra = {}) => {
+  const origin = Date.UTC(2026, 1, 2) + (n - 1) * 8 * 86400000;
+  const day = t => new Date(t).toISOString().slice(0, 10);
+  return { code: '00000' + n, freezeHash: String(n).repeat(64),
+    originDate: day(origin), targetDate: day(origin + 7 * 86400000),
+    horizonDays: 5, changePct, matured: true, ...extra };
+};
 const auth = () => ({ beforeCommit: () => true, now: Date.now() });
 
 test('adoption fail-closed: no receipt, wrong fingerprint, expired, no authority, tampered draft write nothing', t => {
