@@ -111,7 +111,7 @@ test('draft admission fail-closed on flag false/missing/forged/conflicting ident
 
 test('draft admission idempotent and does not mutate input',()=>{
  const draft={hypothesis:'h',target:'t',refutation:'r',budget:{maxTrials:3}};
- const c=Object.freeze({type:'missed',code:'000001',freezeHash:'a'.repeat(64),learningEligible:true,reason:null,missedReason:'missed-scan',role:'near',changePct:8,horizonDays:1,thresholds:{successPct:0,missedPct:5},inScanScope:true,exclusionKind:null,exclusionKindStatus:'missing'});
+ const c=Object.freeze({type:'missed',code:'000001',freezeHash:'a'.repeat(64),learningEligible:true,reason:null,missedReason:'missed-scan',missedReasonEvidence:{scanStatus:'timeout'},role:'near',changePct:8,horizonDays:1,thresholds:{successPct:0,missedPct:5},inScanScope:true,exclusionKind:null,exclusionKindStatus:'missing'});
  const a=buildHypothesisDraft(c,draft),b=buildHypothesisDraft(c,draft);
  assert.deepEqual(a,b);assert.equal(a.status,'pending-owner-ruling');
  const rejected=Object.freeze({...c,type:'ordinary-non-hit',learningEligible:false});

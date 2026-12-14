@@ -1154,26 +1154,46 @@ module.exports = { buildEvolutionStatistics, runEvolutionDiagnostics, workspaceS
   validatedRegimeEvidence, environmentCoverage, EXCLUSION_KINDS, normalizeExclusion, exclusionStrata,
   fusionStudy, deflatedSharpe, probabilityOfBacktestOverfitting, blockBootstrap, tradeExpectation, benchmarkComparison, sensitivityStudy, overfittingStudy, readEvolutionTrialInputs, diagnosticInputsFromEvents, researchSignalDays };
 
-// DTL 41.a-d/42.a-b/44.a,44.d-g/45.a-b preparation consumer: downstream
+// DTL 41/42/44/45 consumer, wired into readPickReviewResearch: downstream
 // statistics over the ORIGINAL review-case contract. Every case is
-// re-verified (self-reported type is never trusted), duplicate identities
-// invalidate the whole group, unknown/ordinary-non-hit stay in the
-// denominator, and no feature/exclusion stratum licenses a causal, filter
-// value or statistical-advantage claim. QS supplies any minimum sample.
-function projectCaseFeatureEvidence({classification=null,thresholds=null,minSamples=null}={}){
+// re-verified (self-reported type/reason is never trusted), duplicate
+// identities invalidate the whole group, unknown/ordinary-non-hit stay in
+// the denominator, and an unverified design-defect claim is downgraded to
+// unknown reason (never counted, never learned from) without poisoning the
+// independently derived missed type. QS supplies any minimum sample.
+function projectCaseFeatureEvidence({classification=null,thresholds=null,minSamples=null,asOf=null,evidenceIndex=null}={}){
  const cases=Array.isArray(classification?.cases)?classification.cases:[];
  const base=report({kind:'dtl-case-feature-evidence',
   originalConditions:['41.a','41.b','41.c','41.d','42.a','42.b','44.a','44.d','44.e','44.f','44.g','45.a','45.b'],
-  denominator:cases.length,statisticalAdvantageVerified:false,filterValueVerified:false,causalClaim:false});
+  denominator:cases.length,statisticalAdvantageVerified:false,filterValueVerified:false,causalClaim:false,
+  thresholdsSource:thresholds!=null?'caller-declared':'embedded-unverified'});
  if(cases.length>100000)return {...base,status:'invalid',reason:'case-count-over-budget'};
+ // Identity excludes horizon: the same freeze/code/role at two horizons is
+ // one case observed twice, never two independent samples.
  const keys=new Map(),dup=new Set();
- for(const c of cases){const k=JSON.stringify([c?.freezeHash,c?.code,c?.role,c?.horizonDays??null]);
+ for(const c of cases){const k=JSON.stringify([c?.freezeHash,c?.code,c?.role]);
   if(keys.has(k))dup.add(k);else keys.set(k,c);}
- let unverified=0,duplicateExcluded=0;const verified=[];
+ let unverified=0,duplicateExcluded=0,unverifiedMissedReasonExcluded=0;
+ const verified=[],unverifiedByType={};
  for(const c of cases){
-  const k=JSON.stringify([c?.freezeHash,c?.code,c?.role,c?.horizonDays??null]);
+  const k=JSON.stringify([c?.freezeHash,c?.code,c?.role]);
   if(dup.has(k)){duplicateExcluded++;continue;}
-  if(!c||!CASE_TYPES.includes(c.type)||verifyCaseClassification(c,thresholds??undefined).reason){unverified++;continue;}
+  const v=c&&CASE_TYPES.includes(c.type)
+   ?verifyCaseClassification(c,thresholds??undefined,{asOf,evidenceIndex}):{reason:'case-type-invalid'};
+  if(v.reason){
+   // Only the reason layer is unverified (e.g. design-defect string):
+   // keep the derived missed case, downgrade its reason to unknown.
+   if(v.derivedType==='missed'&&c.type==='missed'
+      &&['design-defect-evidence-unverified','design-defect-evidence-archive-index-missing',
+        'design-defect-evidence-archive-unresolved','design-defect-evidence-content-mismatch',
+        'design-defect-evidence-case-binding-mismatch','design-defect-evidence-superseded-or-withdrawn',
+        'design-defect-evidence-decided-before-maturity','design-defect-evidence-asof-required',
+        'missed-reason-evidence-mismatch'].includes(v.reason)){
+    unverifiedMissedReasonExcluded++;
+    verified.push({...c,missedReason:'unknown',
+     missedReasonEvidenceStatus:'unverified-excluded',unverifiedMissedReason:c.missedReason});
+    continue;}
+   unverified++;unverifiedByType[c?.type||'invalid']=(unverifiedByType[c?.type||'invalid']||0)+1;continue;}
   verified.push(c);}
  const byType=Object.fromEntries(CASE_TYPES.map(t=>[t,verified.filter(c=>c.type===t)]));
  const numSummary=(rows,field)=>{const xs=rows.map(r=>r[field]).filter(finite);
@@ -1202,40 +1222,75 @@ function projectCaseFeatureEvidence({classification=null,thresholds=null,minSamp
   s.filterValueVerdict='unknown';}
  const qsMin=Number.isSafeInteger(minSamples)&&minSamples>0?minSamples:null;
  const benchmarkReady=qsMin!=null&&classes.success.excessPct.known>=qsMin&&classes.failure.excessPct.known>=qsMin;
+ const nextAction=!verified.length?'declare-qs-case-thresholds-and-accumulate-mature-cases'
+  :unverifiedMissedReasonExcluded?'obtain-qs-c-design-defect-evidence-or-keep-reason-unknown'
+  :!benchmarkReady?'await-qs-min-samples-and-benchmark-excess':'review-descriptive-case-features-with-qs';
  return {...base,status:verified.length?'descriptive-only':'unknown',
   verifiedCases:verified.length,unverifiedExcluded:unverified,duplicateExcluded,
+  unverifiedMissedReasonExcluded,unverifiedByType,
   reconciled:verified.length+unverified+duplicateExcluded===cases.length,
-  classes,missedReasons,blockedDenominator:blocked.length,exclusionStrataByKind,
+  classes,missedReasons,blockedDenominator:blocked.length,exclusionStrataByKind,nextAction,
   benchmarkComparison:{status:benchmarkReady?'descriptive-only':'unknown',
    reason:benchmarkReady?null:'qs-min-samples-or-benchmark-excess-missing',
    successMeanExcessPct:classes.success.excessPct.mean,failureMeanExcessPct:classes.failure.excessPct.mean,
    statisticalAdvantageVerified:false},
   limitations:['同日多股非独立样本，案例数不等于独立样本数',
    '共同特征为描述性占比/均值，未做多重比较校正，不证明统计优势',
-   '漏选原因与排除分层不证明设计缺陷或过滤条件因果价值，待QS/C裁定']};
+   '未核验设计缺陷只计unknown原因，不进入学习；漏选原因与排除分层不证明过滤条件因果价值，待QS/C裁定']};
 }
 
-// DTL 09.p/53.e preparation consumer: distinguish within-regime decline
-// from regime-mix shift (shift-share decomposition) for one strategy
-// version/cost basis. Verdict stays unknown without QS thresholds.
-function projectStrategyDegradationEvidence({baseline=null,current=null,qs=null}={}){
+// DTL 09.p/53.e consumer, wired into readPickReviewResearch strategy
+// evaluation: distinguish within-regime decline from regime-mix shift
+// (shift-share) only for strictly ordered, non-overlapping periods of the
+// same strategy/version/cost/horizon/regime definition with mature labels
+// and disjoint sample identities. Any overlap, inversion, mixed basis,
+// immature or invalid row makes the whole comparison unknown: no
+// degradation conclusion is emitted from a partially valid sample.
+function projectStrategyDegradationEvidence({baseline=null,current=null,qs=null,asOf=null}={}){
  const base=report({kind:'dtl-strategy-degradation-evidence',originalConditions:['09.p','53.e'],
   degradationVerified:false,autoPromotion:false});
+ const text=(x,n=160)=>typeof x==='string'&&x.trim().length>0&&x.length<=n;
  const prep=p=>{
-  if(!p||typeof p.version!=='string'||!p.version||!fingerprint(p.costFingerprint)||
-     !Array.isArray(p.rows)||p.rows.length>100000)return null;
+  if(!p||!text(p.periodId)||!date(p.startDate)||!date(p.endDate)||p.startDate>p.endDate
+     ||!text(p.strategyId)||!text(p.version)||!fingerprint(p.costFingerprint)
+     ||!Number.isSafeInteger(p.horizonDays)||p.horizonDays<1||p.horizonDays>250
+     ||!fingerprint(p.regimeDefinitionFingerprint)||!text(p.priceBasis,80)
+     ||!Array.isArray(p.rows)||p.rows.length>100000)return null;
   const seen=new Set(),byRegime=new Map();let invalid=0;
   for(const r of p.rows){
    const k=JSON.stringify([r?.symbol,r?.signalDate]);
-   if(!r||typeof r.symbol!=='string'||!/^\d{6}$/.test(r.symbol)||!date(r.signalDate)||
-      typeof r.regime!=='string'||!r.regime||!finite(r.netReturnPct)||seen.has(k)){invalid++;continue;}
+   const mature=r&&date(r.targetDate)&&r.targetDate>r.signalDate
+    &&Number.isSafeInteger(r.outcomeKnownAt)
+    &&r.outcomeKnownAt>=Date.parse(r.targetDate+'T15:10:00+08:00')
+    &&(asOf==null||r.outcomeKnownAt<=asOf);
+   if(!r||typeof r.symbol!=='string'||!/^\d{6}$/.test(r.symbol)||!date(r.signalDate)
+      ||r.signalDate<p.startDate||r.signalDate>p.endDate||!text(r.regime,80)
+      ||!finite(r.netReturnPct)||r.netReturnPct<-100||r.netReturnPct>1000
+      ||!mature||seen.has(k)
+      ||(r.freezeHash!=null&&!fingerprint(r.freezeHash))
+      ||(r.decisionId!=null&&!text(r.decisionId,180))){invalid++;continue;}
    seen.add(k);const g=byRegime.get(r.regime)||[];g.push(r.netReturnPct);byRegime.set(r.regime,g);}
-  return {version:p.version,costFingerprint:p.costFingerprint,invalid,
-   samples:[...byRegime.values()].reduce((n,x)=>n+x.length,0),byRegime};};
+  return {...p,invalid,seen,samples:[...byRegime.values()].reduce((n,x)=>n+x.length,0),byRegime};};
  const a=prep(baseline),b=prep(current);
- if(!a||!b||a.version!==b.version||a.costFingerprint!==b.costFingerprint||!a.samples||!b.samples)
-  return {...base,status:'unknown',reason:'same-version-cost-basis-or-samples-missing',
-   baselineSamples:a?.samples??null,currentSamples:b?.samples??null};
+ const unknown=(reason,extra={})=>({...base,status:'unknown',reason,verdict:'unknown',
+  baselineSamples:a?.samples??null,currentSamples:b?.samples??null,
+  baselineInvalidRows:a?.invalid??null,currentInvalidRows:b?.invalid??null,
+  nextAction:'provide-ordered-non-overlapping-same-basis-mature-periods',...extra});
+ if(!a||!b)return unknown('period-identity-or-basis-missing');
+ if(a.periodId===b.periodId||a.endDate>=b.startDate)
+  return unknown('periods-not-strictly-ordered-or-overlapping');
+ if(a.strategyId!==b.strategyId||a.version!==b.version
+    ||a.costFingerprint!==b.costFingerprint||a.horizonDays!==b.horizonDays
+    ||a.regimeDefinitionFingerprint!==b.regimeDefinitionFingerprint
+    ||a.priceBasis!==b.priceBasis)
+  return unknown('strategy-version-cost-horizon-regime-basis-mismatch');
+ if(a.invalid||b.invalid||!a.samples||!b.samples)
+  return unknown('invalid-or-immature-rows-present');
+ const overlap=[...a.seen].filter(k=>b.seen.has(k));
+ const decisionIds=p=>new Set(p.rows.map(r=>r.decisionId).filter(Boolean));
+ const da=decisionIds(a),db=decisionIds(b);
+ if(overlap.length||[...da].some(x=>db.has(x)))
+  return unknown('sample-identity-overlap-across-periods',{overlappingSamples:overlap.length});
  const regimes=[...new Set([...a.byRegime.keys(),...b.byRegime.keys()])].sort();
  const meanOf=(p,r)=>p.byRegime.has(r)?mean(p.byRegime.get(r)):null;
  const overall=p=>mean([...p.byRegime.values()].flat());
@@ -1245,17 +1300,20 @@ function projectStrategyDegradationEvidence({baseline=null,current=null,qs=null}
   const ma=meanOf(a,r),mb=meanOf(b,r);
   if(ma==null||mb==null){unmatched+=Math.abs(wb-wa);continue;}
   within+=wa*(mb-ma);mix+=(wb-wa)*mb;}
- const qsOk=Number.isSafeInteger(qs?.minSamples)&&qs.minSamples>0&&finite(qs?.declineThresholdPct);
+ const qsOk=Number.isSafeInteger(qs?.minSamples)&&qs.minSamples>0
+  &&finite(qs?.declineThresholdPct)&&qs.declineThresholdPct>=0;
  const verdict=!qsOk||unmatched>0||a.samples<qs.minSamples||b.samples<qs.minSamples?'unknown':
   within<=-Math.abs(qs.declineThresholdPct)?'within-regime-decline-descriptive':'no-qs-decline-observed';
- return {...base,status:'descriptive-only',version:a.version,
-  baseline:{samples:a.samples,invalidRows:a.invalid,meanNetReturnPct:overall(a)},
-  current:{samples:b.samples,invalidRows:b.invalid,meanNetReturnPct:overall(b)},
+ return {...base,status:'descriptive-only',strategyId:a.strategyId,version:a.version,
+  horizonDays:a.horizonDays,
+  baseline:{periodId:a.periodId,startDate:a.startDate,endDate:a.endDate,samples:a.samples,invalidRows:a.invalid,meanNetReturnPct:overall(a)},
+  current:{periodId:b.periodId,startDate:b.startDate,endDate:b.endDate,samples:b.samples,invalidRows:b.invalid,meanNetReturnPct:overall(b)},
   totalChangePct:overall(b)-overall(a),withinRegimeEffectPct:within,regimeMixEffectPct:mix,
   unmatchedRegimeWeight:unmatched,decompositionResidualPct:(overall(b)-overall(a))-within-mix,
   regimes:regimes.map(r=>({regime:r,baselineSamples:a.byRegime.get(r)?.length||0,
    currentSamples:b.byRegime.get(r)?.length||0,baselineMeanPct:meanOf(a,r),currentMeanPct:meanOf(b,r)})),
   verdict,degradationVerified:false,
+  nextAction:verdict==='unknown'?'await-qs-thresholds-matched-regimes-and-min-samples':'review-degradation-with-qs-no-auto-action',
   limitations:['分解为描述性shift-share，不证明策略真实退化或因果',
    '环境标签口径与衰减阈值/最小样本待QS裁定；未匹配环境权重>0时verdict保持unknown']};
 }

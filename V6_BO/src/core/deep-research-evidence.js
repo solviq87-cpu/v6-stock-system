@@ -14,7 +14,7 @@ const {validatePlan} = require('./paper-decision-plan');
 const {SYSTEMS} = require('./independent-strategy-attribution');
 const {createTradingCalendar} = require('./trading-calendar');
 const {preEventComparison,eventRegimeOverlay} = require('./event-prewindow-research');
-const {projectEventReview} = require('./event-path-review');
+const {projectEventReview,projectEventOutcomeWindows} = require('./event-path-review');
 const {expectationBasis,eventWindowLifecycle,frozenIndustryReaction}=require('./catalyst-window-review');
 const {trackEventCandidates}=require('./event-candidate-tracking');
 const {levelOneReview,microstructureReview,summarizeMicrostructureSessions} = require('./microstructure-evidence-review');
@@ -854,6 +854,28 @@ function buildDeepResearchEvidence(input={}, options={}) {
   modules[67].eventReview=projectEventReview({events:versions(effective.events,asOf,'事件').rows,relations:versions(effective.relations,asOf,'关系证据',2000).rows,
     journalRows:input.newsJournalRows??[],account:modules[69].account,asOf});
   modules[67].eventTracking=trackEventCandidates({journalRows:input.newsJournalRows??[],workspaceEvents:input.workspaceEvents??[],asOf});
+  // DTL event-window consumer in the original deep-research entry: derived
+  // archive outcomes + authorized calendar drive maturity-verified
+  // windows; pending/unknown reasons join module missing/next action.
+  const eventCalendarDates=(input.eventCalendar||input.archive?.tradingCalendar)?.tradeDates||[];
+  modules[67].eventOutcomeWindows=projectEventOutcomeWindows({
+    review:modules[67].eventReview,calendar:eventCalendarDates,
+    expectedHorizons:EVENT_HORIZONS,asOf,
+    outcomes:derived.eventOutcomes.map(o=>({
+      source:o.eventSource,id:o.eventId,revision:o.eventRevision,symbol:o.symbol,
+      horizonDays:o.horizonSessions,
+      startDate:aShareCalendarDate(o.startAt),endDate:aShareCalendarDate(o.endAt),
+      outcomeKnownAt:Math.max(...o.priceEvidence.map(x=>x.knownAt)),
+      priceBasis:o.stock.priceBasis,priceSource:o.stock.source,
+      receiptHash:o.evidenceId,startPrice:o.stock.startPrice,endPrice:o.stock.endPrice,
+      postReturnPct:100*(o.stock.endPrice/o.stock.startPrice-1),
+      benchmark:o.benchmark?{symbol:o.benchmark.symbol,source:o.benchmark.source,
+        startDate:aShareCalendarDate(o.benchmark.startAt),
+        endDate:aShareCalendarDate(o.benchmark.endAt),
+        priceBasis:o.benchmark.priceBasis,startPrice:o.benchmark.startPrice,
+        endPrice:o.benchmark.endPrice,knownAt:o.benchmark.knownAt}:null,
+      benchmarkPostPct:o.benchmark?100*(o.benchmark.endPrice/o.benchmark.startPrice-1):null,
+    }))});
   modules[67].policyStudy=policyStudy(input.policyEvidence,input.newsJournalRows,modules[67],{asOf});
   modules[68].macroStudy=macroStudy(input.macroEvidence,input.newsJournalRows,{asOf,background:input.background});
   // Operating evidence and observed share-price leadership are independent.
@@ -871,7 +893,9 @@ function buildDeepResearchEvidence(input={}, options={}) {
       operatingOrders:r.industry.businessPaths.filter(p=>p.orderEvidence!==null).map(p=>({entityId:p.entityId,productId:p.productId,evidence:p.evidence,order:p.orderEvidence})),
       priceLeadership:peers,screenAssociation:screen,noEventMatchedControl:null,causalInferenceVerified:false,currentCandidateCertified:false,canTrade:false,canNotify:false};
   })};
-  modules[67].missing=[...new Set([...modules[67].missing,...derived.pending.map(r=>r.reason)])];
+  modules[67].missing=[...new Set([...modules[67].missing,...derived.pending.map(r=>r.reason),
+    ...modules[67].eventOutcomeWindows.windows.filter(w=>w.status!=='observed').map(w=>w.reason).filter(Boolean)])];
+  modules[67].nextAction=modules[67].eventOutcomeWindows.nextAction;
   return {schemaVersion:1,asOf,modules,riskObservations:Object.values(modules).flatMap(m=>m.riskObservations),
     missing:Object.values(modules).flatMap(m=>m.missing.map(reason=>({task:m.task,reason}))),...FLAGS};
 }

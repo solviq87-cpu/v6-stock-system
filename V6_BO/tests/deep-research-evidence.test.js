@@ -103,6 +103,11 @@ test('event study derives fixed 1/5/20/60 windows from original raw archives and
   assert.equal(report.rows[0].benchmark.evidence.start.receivedAt,at('2026-11-09T16:00:00'));
   assert.equal(report.rows[0].drawdownPct,null);assert.equal(report.archiveDerivation.policy.executableReturn,false);
   assert.deepEqual(report.archiveDerivation.pending.map(r=>r.horizonSessions),[20,60]);
+  // DTL event-window consumer in the original entry: maturity-verified
+  // windows + next action ride on module 67.
+  assert.equal(report.eventOutcomeWindows.mode,'dtl-event-outcome-windows');
+  assert.equal(report.eventOutcomeWindows.causalClaim,false);
+  assert.ok(report.nextAction);
   assert.ok(report.groups.every(g=>g.status==='insufficient-independent-samples'&&g.independentEvents===1&&g.inferenceCertified===false));
   assert.equal(JSON.stringify(input),before,'research projection must leave the original archive byte representation intact');
 });
