@@ -41,7 +41,7 @@ const text = (x, max = 600) => typeof x === 'string' && x.trim() && x.length <= 
 // MAX_TRIAL_BUDGET 来自 #1069 review-case-contract，WARNING_CODES /
 // FAILURE_KINDS 来自 pick-review-diagnostics；本模块不得再自带词表。
 const { CASE_TYPES, LEARNING_ELIGIBLE_TYPES, EXCLUSION_KINDS, MISSED_REASONS,
-  MAX_TRIAL_BUDGET } = require('./review-case-contract');
+  MAX_TRIAL_BUDGET, verifyCaseClassification } = require('./review-case-contract');
 const { WARNING_CODES, FAILURE_KINDS } = require('./pick-review-diagnostics');
 const MAX_INPUT = 500, MAX_REFS = 50;
 const FLAGS = { readOnly: true, canTrade: false, canNotify: false,
@@ -94,44 +94,14 @@ function draftSignal({ signalKind, objectiveProposed, direction, identity, hypot
  * 产物外层 thresholds（wrapperThresholds）；两者冲突即拒绝。
  * 证据整体伪造且自洽者仍须冻结档案回读+C/QS 裁定，本层不宣称
  * 来源认证。 */
-function reclassificationRejection(row, wrapperThresholds) {
-  const embedded = row?.thresholds;
-  if (wrapperThresholds != null && embedded != null
-    && (wrapperThresholds.successPct !== embedded.successPct
-      || wrapperThresholds.missedPct !== embedded.missedPct))
-    return 'case-thresholds-conflict';
-  const { successPct, missedPct } = embedded ?? wrapperThresholds ?? {};
-  if (!thresholdsSane(successPct, missedPct)
-    || !['selected', 'blocked', 'near', 'contrast'].includes(row?.role)
-    || !changePctSane(row?.changePct)
-    || (row?.horizonDays != null
-      && (!Number.isSafeInteger(row.horizonDays) || row.horizonDays < 1
-        || row.horizonDays > 250)))
-    return 'case-evidence-incomplete-for-reclassification';
-  const status = row.exclusionKindStatus ?? null;
-  const explicit = status === 'legacy-field'
-    || (status === 'known' && EXCLUSION_KINDS.includes(row.exclusionKind));
-  let derived;
-  if (row.role === 'selected') {
-    if (explicit || row.exclusionKind != null) return 'case-reclassification-mismatch';
-    derived = row.changePct >= successPct ? 'success' : 'failure';
-  } else if (row.role === 'blocked') {
-    if (!explicit) return 'case-evidence-incomplete-for-reclassification';
-    derived = row.changePct >= missedPct ? 'missed' : 'correct-rejection';
-  } else {
-    if (explicit || row.exclusionKind != null) return 'case-reclassification-mismatch';
-    if (row.changePct >= missedPct && row.inScanScope === true) derived = 'missed';
-    else if (row.changePct >= missedPct) return 'case-reclassification-mismatch';
-    else derived = 'ordinary-non-hit';
-  }
-  if (derived === 'missed' && !MISSED_REASONS.includes(row.missedReason))
-    return 'case-evidence-incomplete-for-reclassification';
-  if (derived !== 'missed' && row.missedReason != null)
-    return 'case-reclassification-mismatch';
-  return derived === row.type ? null : 'case-reclassification-mismatch';
+function reclassificationRejection(row, wrapperThresholds, options = {}) {
+  // Single shared verifier: type AND missed-reason evidence (including
+  // archived design-defect resolution) are re-derived, never copied here.
+  const v = verifyCaseClassification(row, wrapperThresholds ?? undefined, options);
+  return v.reason || null;
 }
 
-function caseRejection(row, wrapperThresholds) {
+function caseRejection(row, wrapperThresholds, options = {}) {
   if (!row || typeof row !== 'object' || !CASE_TYPES.includes(row.type))
     return 'case-type-unknown-or-invalid';
   if (row.type === 'unknown') return 'case-type-unknown-not-learning-eligible';
@@ -144,13 +114,13 @@ function caseRejection(row, wrapperThresholds) {
     return 'exclusion-kind-unknown-or-conflict';
   if (!/^\d{6}$/.test(row.code || '') || !hash64(row.freezeHash))
     return 'case-identity-or-original-hash-missing-or-invalid';
-  return reclassificationRejection(row, wrapperThresholds);
+  return reclassificationRejection(row, wrapperThresholds, options);
 }
 
 /** 草案复验：须携带 #1069 classificationEvidence 并独立重分类；
  * 无证据的自报草案（仅 caseType+learningEligible）拒绝。证据与
  * 草案顶层字段（horizonDays/changePct/derivedType）冲突亦拒绝。 */
-function draftEvidenceRejection(d) {
+function draftEvidenceRejection(d, options = {}) {
   const ev = d?.classificationEvidence;
   if (!ev || typeof ev !== 'object')
     return 'case-evidence-incomplete-for-reclassification';
@@ -161,13 +131,16 @@ function draftEvidenceRejection(d) {
   if (finite(d.changePct) && finite(ev.changePct) && d.changePct !== ev.changePct)
     return 'case-reclassification-mismatch';
   return reclassificationRejection({
-    type: d.caseType, role: ev.role, changePct: ev.changePct,
+    type: d.caseType, code: d.code, freezeHash: d.originalHash,
+    learningEligible: d.learningEligible, reason: null,
+    target: d.targetDate ?? null, role: ev.role, changePct: ev.changePct,
     horizonDays: ev.horizonDays ?? d.horizonDays ?? null,
     thresholds: ev.thresholds,
     exclusionKind: ev.exclusionKind ?? d.exclusionKind ?? null,
     exclusionKindStatus: ev.exclusionKindStatus ?? d.exclusionKindStatus ?? null,
     inScanScope: ev.inScanScope, missedReason: ev.missedReason ?? d.missedReason ?? null,
-  }, null);
+    missedReasonEvidence: ev.missedReasonEvidence ?? null,
+  }, null, options);
 }
 
 function projectDetectionSignals(input = {}) {
@@ -217,7 +190,7 @@ function projectDetectionSignals(input = {}) {
       code: typeof row?.code === 'string' ? row.code : null,
       role: typeof row?.role === 'string' ? row.role : null,
       horizonDays: finite(row?.horizonDays) ? row.horizonDays : null };
-    const reason = caseRejection(row, wrapperThresholds);
+    const reason = caseRejection(row, wrapperThresholds, { asOf, evidenceIndex: input?.evidenceIndex });
     if (reason) { reject('review-case', identity, reason,
       { caseType: typeof row?.type === 'string' ? row.type : null,
         caseReason: text(row?.reason, 200) }); continue; }
@@ -258,7 +231,7 @@ function projectDetectionSignals(input = {}) {
       : !Number.isSafeInteger(d.budget?.maxTrials) || d.budget.maxTrials < 1
         ? 'trial-budget-required'
       : d.budget.maxTrials > MAX_TRIAL_BUDGET ? 'trial-budget-exceeds-cap'
-      : draftEvidenceRejection(d);
+      : draftEvidenceRejection(d, { asOf, evidenceIndex: input?.evidenceIndex });
     if (reason) { reject('hypothesis-draft', identity, reason,
       { caseType: typeof d?.caseType === 'string' ? d.caseType : null }); continue; }
     // 发现集引用必须绑定本草案身份，防借用他人案例充当发现集

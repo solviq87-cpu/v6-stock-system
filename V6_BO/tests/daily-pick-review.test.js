@@ -634,6 +634,11 @@ test('DTL control projection and diagnostics history enter readPickReviewResearc
  assert.equal(byCode['000004'].exclusionKindStatus,'missing');
  assert.equal(byCode['000004'].originalReason,'原模拟盘已持有该股');
  assert.equal(p.learningEligibleCount,2);
+ // DTL case-feature + degradation consumers in the original review entry.
+ assert.equal(view.caseFeatureEvidence.denominator,5);
+ assert.equal(view.caseFeatureEvidence.reconciled,true);
+ assert.equal(view.strategyDegradationEvidence.status,'unknown');
+ assert.ok(view.researchNextActions.length>=1);
  // 未声明阈值时投影全部 unknown，正式口径仍不变
  const bare=readPickReviewResearch({...cfg,now:after+100});
  assert.equal(bare.controlCaseProjection.counts.unknown,4);

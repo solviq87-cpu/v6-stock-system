@@ -113,6 +113,14 @@ test('default preview is completely zero-write, no network or factor state',t=>{
  assert.equal(preview.captureCoverage.status,'enumerated');
  assert.deepEqual(preview.captureCoverage.missingCaptureDays,[days[currentIndex]]);
  assert.equal(preview.captureNextAction,'run-capture-apply');
+ // DTL recent-market consumer in the original entry: no snapshots supplied
+ // => unknown coverage with a concrete next action, never fabricated.
+ assert.equal(preview.recentMarketCoverage.status,'unknown');
+ const recentPreview=runDailyCycle(config,{mode:'capture',now:stamp,
+  recentMarket:{windowStart:days[30],snapshots:[]}});
+ assert.ok(recentPreview.recentMarketCoverage.denominator>0);
+ assert.equal(recentPreview.recentMarketNextAction,
+  'obtain-licensed-close-snapshots-for-missing-days-or-dimensions');
  assert.deepEqual(preview.captureRecovery.rerunDays,[days[currentIndex]]);
  assert.deepEqual(preview.captureRecovery.unrecordedGapDays,[]);
  assert.equal(preview.canTrade,false);

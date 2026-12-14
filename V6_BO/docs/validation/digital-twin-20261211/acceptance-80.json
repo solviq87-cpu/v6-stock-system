@@ -21660,9 +21660,17 @@
     "path": "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/historical-consumer-bindings/manifest.json",
     "sha256": "5504935138ba93558c34261a80ec225e119f172fdc3476f75297f36e99d1028a"
   },
+  "historicalReviewCaseBindings20261214": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/review-case-source-history-20261214/manifest.json",
+    "sha256": "9466683b4cc00d46ea1f4b46634d3d2778087baf69eb52158a1b72069c30fb6e"
+  },
+  "historicalReviewCaseTestBindings20261214": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/review-case-test-history-20261214/manifest.json",
+    "sha256": "20fb527c58407afb71512545a463fb233fb2fe31ccaaca0eccac7af95693d689"
+  },
   "historicalDailyPickReviewBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/review-source-history-20261213/manifest.json",
-    "sha256": "07b351ac193f609e538ee55509f56f3625cb2e14a5cc2b77bbd17e87b599de35"
+    "sha256": "4563b3c59b34a629e73bea84e688e04314571c8391d5dd66c2b6193db17243c4"
   },
   "historicalDiagnosticsBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/diagnostics-source-history-20261213/manifest.json",

@@ -68,6 +68,11 @@ test('ablation driver runs only as registered experiment and archives summary', 
   assert.equal(out.summary.methodId, 'DTL46-48-49-subcondition-ablation-v1');
   assert.equal(out.summary.summaries.length, 4);
   assert.equal(out.summary.rowCount, 120);
+ // DTL data-kind consumer: subcondition ablation is not data-kind removal.
+ assert.equal(out.summary.dataKindContribution.status,'unknown');
+ assert.equal(out.summary.dataKindContribution.results[0].reason,
+  'scope-not-with-vs-without-data-kind');
+ assert.deepEqual(out.summary.dataKindContribution.missingKinds,['market-quote']);
   assert.match(out.summary.outputFingerprint, /^[a-f0-9]{64}$/);
   assert.equal(out.autoPromotion, false); assert.equal(out.canTrade, false);
   assert.throws(() => E.runAblationExperiment(dir, 'abl-1'), /预算已耗尽/);
