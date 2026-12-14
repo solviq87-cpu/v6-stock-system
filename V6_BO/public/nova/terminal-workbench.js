@@ -16,6 +16,7 @@ import {createRiskSummary} from './risk-workbench-view.mjs';
 import {renderEvolutionPriority} from './evolution-view.js';
 import {createResearchWorkbench} from './research-workbench.mjs';
 import {createLinkedStockChart} from './linked-stock-chart.mjs';
+import {renderCockpitCenters} from './cockpit-centers.mjs';
 
 const valid = value => typeof value==='number' && Number.isFinite(value);
 const number = value => valid(value)?format(value,0):'—';
@@ -262,6 +263,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
  const prioritiesHost=h('section',{class:'fy-terminal-priorities','aria-label':'市场、机会、风险和下一步'});
  const decisionsHost=h('section',{class:'fy-section fy-panel fy-terminal-decisions','data-v6-decision-brief':'true','aria-label':'逐股决策仪表盘'});
  const panelsHost=h('div',{class:'fy-terminal-context'});
+ const cockpitHost=h('div',{class:'fy-cockpit-host'});
  const reviewHost=h('section',{class:'fy-section fy-panel fy-terminal-review'});
  reviewHost.append(h('header',{class:'fy-terminal-review-head'},
   h('div',{},h('h2',{},'每日复盘 · 涨停形态与归因'),h('p',{},'按原报告明细展示。未独立核实的题材不是涨停因果证明。')),
@@ -385,7 +387,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
    performance:[brief.review,createIntelligenceCenter(ctx),...(ctx.canEdit?[renderEvolutionPriority(ctx)]:[])],
    health:[health],strategy:[strategiesPanel],pattern:[ladderPanel]
   });
-  view.append(h('div',{class:'fy-top-quote-strip',role:'region','aria-label':'主要指数与原始行情基准'},home.indices,brief.weather),workbench.node,more);
+  view.append(h('div',{class:'fy-top-quote-strip',role:'region','aria-label':'主要指数与原始行情基准'},home.indices,brief.weather),workbench.node,cockpitHost,more);
   if(ctx.canEdit===true){
    const readinessBody=h('div',{'aria-live':'polite'}),readinessPanel=h('details',{class:'fy-details','data-system-readiness':true},
     h('summary',{},'系统运行就绪度'),readinessBody);
@@ -641,6 +643,9 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
   }
   candidateHead.hidden=!picks.items.length;
   updateReadout(candidatePreview,researchPickPanel(picks,ctx));
+  if(home)updateReadout(cockpitHost,renderCockpitCenters(ctx,{
+   state,summary,coverage,digest,picks,role:ctx.role,marketDay,referenceDay
+  }));
  }
  ctx.onState?.(paint);paint();
  return view;

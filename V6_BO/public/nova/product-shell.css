@@ -1686,3 +1686,33 @@ dialog.dialog button{min-height:44px;background:var(--research-raised);color:var
 .fy-day-bars [data-day-state=flat] .fy-day-axis>span{min-width:8px;transform:translateX(-50%);border-radius:50%;background:currentColor}
 .fy-day-bars [data-day-state=missing] .fy-day-axis{background:none;height:0;border-top:1px dashed currentColor}
 .fy-day-bars [data-day-state=missing] .fy-day-axis::before{display:none}
+
+/* Eight-centre cockpit: a dark evidence board inside the existing FAYO shell.
+   It reuses authenticated state only; status colours never imply a trade. */
+.fy-cockpit-host{min-width:0}
+.fy-cockpit-centers{margin-block:10px;padding:16px;border:1px solid #3b3048;border-radius:16px;color:#f7f1f6;background:radial-gradient(720px 260px at 12% -20%,rgba(190,64,105,.34),transparent 62%),radial-gradient(620px 240px at 92% 0,rgba(91,80,190,.30),transparent 60%),linear-gradient(145deg,#17131f,#100f18 58%,#141824);box-shadow:0 18px 42px rgba(16,12,28,.18)}
+.fy-cockpit-head{display:flex;justify-content:space-between;gap:18px;align-items:end;margin-block-end:13px}
+.fy-cockpit-head h2{margin:2px 0 0;font-size:22px;letter-spacing:.02em;color:#fff}
+.fy-cockpit-head p{max-width:520px;margin:0;color:#cbbdcc;font-size:12px;line-height:1.6;text-align:end}
+.fy-cockpit-eyebrow{color:#f0a8bd;font-size:10px;font-weight:800;letter-spacing:.22em}
+.fy-cockpit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fy-cockpit-card{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:168px;padding:13px;border:1px solid rgba(255,255,255,.13);border-radius:13px;background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.028));color:inherit;font:inherit;text-align:start;cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.fy-cockpit-card:hover:not(:disabled),.fy-cockpit-card:focus-visible{border-color:rgba(240,168,189,.72);background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.04));transform:translateY(-1px)}
+.fy-cockpit-card:focus-visible{outline:2px solid #f0a8bd;outline-offset:2px}
+.fy-cockpit-card:disabled{cursor:not-allowed;opacity:.72}
+.fy-cockpit-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fy-cockpit-card-top b{color:#f0a8bd;font-size:11px;letter-spacing:.16em}
+.fy-cockpit-card-top em{padding:2px 7px;border:1px solid rgba(255,255,255,.16);border-radius:999px;color:#e9dce9;font-size:10px;font-style:normal;white-space:nowrap}
+.fy-cockpit-card[data-status=ready] .fy-cockpit-card-top em{border-color:rgba(77,214,164,.55);color:#9ce8c7}
+.fy-cockpit-card[data-status=partial] .fy-cockpit-card-top em{border-color:rgba(245,190,92,.55);color:#ffd58a}
+.fy-cockpit-card[data-status=unknown] .fy-cockpit-card-top em,.fy-cockpit-card[data-status=empty] .fy-cockpit-card-top em{color:#cbbdcc}
+.fy-cockpit-card>strong{font-size:15px;color:#fff;overflow-wrap:anywhere}
+.fy-cockpit-value{font-size:19px;font-weight:800;line-height:1.25;color:#fff;overflow-wrap:anywhere}
+.fy-cockpit-card>small{color:#d8c9d8;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.fy-cockpit-meter{display:block;height:6px;overflow:hidden;border-radius:999px;background:rgba(255,255,255,.14)}
+.fy-cockpit-meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#d84f78,#f0a8bd)}
+.fy-cockpit-evidence{margin-top:auto;color:#aa9bb0;font-size:10px;overflow-wrap:anywhere}
+.fy-cockpit-enter{color:#f0a8bd;font-size:11px;font-weight:700}
+@media(max-width:1100px){.fy-cockpit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.fy-cockpit-centers{padding:12px;border-radius:13px}.fy-cockpit-head{display:block}.fy-cockpit-head p{margin-top:6px;text-align:start}.fy-cockpit-grid{grid-template-columns:minmax(0,1fr)}.fy-cockpit-card{min-height:0;padding:12px}.fy-cockpit-value{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.fy-cockpit-card{transition:none}.fy-cockpit-card:hover:not(:disabled){transform:none}}
