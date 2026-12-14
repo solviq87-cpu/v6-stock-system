@@ -290,6 +290,19 @@ function classifyReviewCases(rows = [], thresholds = {}) {
     } else reason = 'role-unknown';
     counts[type]++;
     if (type === 'missed') missedReasonCounts[reason]++;
+    // 原复盘窗口的基准在 win.benchmark.changePct（pick-review-benchmark
+    // closingIndex 产物，status observed 才有值）；win.benchmarkPct 是
+    // 研究行直报形状。两者只取已观测值，冲突/缺失保持 null，不猜基准。
+    const benchmarkPct = finite(win?.benchmarkPct) && changePctSane(win.benchmarkPct)
+      ? win.benchmarkPct
+      : win?.benchmark?.status === 'observed' && finite(win.benchmark.changePct)
+        && changePctSane(win.benchmark.changePct) ? win.benchmark.changePct : null;
+    // 入选行 opposition 是反对意见数组（council 非支持 views），对照行
+    // 可为数值；特征层统一为反对计数，缺失保持 null 不补零冒充无反对。
+    const opposition = finite(row.opposition) && row.opposition >= 0 && row.opposition <= 1000
+      ? row.opposition
+      : Array.isArray(row.opposition) && row.opposition.length <= 1000
+        ? row.opposition.length : null;
     cases.push({
       code: typeof row.code === 'string' ? row.code : null,
       freezeHash: typeof row.freezeHash === 'string' ? row.freezeHash : null,
@@ -313,12 +326,12 @@ function classifyReviewCases(rows = [], thresholds = {}) {
       inScanScope,
       // 特征透传供 42.a 共同特征提取；只透传已有字段，不补造。
       score: finite(row.score)&&row.score>=-1000&&row.score<=1000?row.score:null,
-      opposition: finite(row.opposition)&&row.opposition>=0&&row.opposition<=1000?row.opposition:null,
+      opposition,
       sector: boundedText(row.sector,120),
       ruleFingerprint: hash64(row.ruleFingerprint)?row.ruleFingerprint:null,
-      benchmarkPct: finite(win?.benchmarkPct)&&changePctSane(win.benchmarkPct)?win.benchmarkPct:null,
-      excessPct: win&&finite(win.benchmarkPct)&&changePctSane(win.benchmarkPct)?win.changePct-win.benchmarkPct:null,
-      grossOnly: !(win&&finite(win.benchmarkPct)&&changePctSane(win.benchmarkPct)),
+      benchmarkPct,
+      excessPct: win&&benchmarkPct!=null?win.changePct-benchmarkPct:null,
+      grossOnly: benchmarkPct==null,
       // 排除身份披露：kind/状态/来源字段分开，未知 kind 原值有界保留
       // 供 C/QS 对照扩表；自由文本原 reason 只披露不参与分类猜测。
       // 逐股阶段与冻结环境透传：scanStage 是候选池扫描阶段（原口径），
@@ -686,4 +699,32 @@ function buildHypothesisDrafts(cases = [], declarations = [], thresholds = {}, o
         receiptRequired: 'QS 确认草案文本与试验预算后才可登记，不自动晋级' }] },
     canTrade: false, autoPromotion: false };
 }
-module.exports = { buildHypothesisDrafts, classifyReviewCases, classifyFrozenReview, classifyReviewCasesMultiHorizon, buildHypothesisDraft, verifyCaseClassification, verifyMissedReasonEvidence, designDefectEvidenceDigest, missedReasonCandidates, projectReviewControlCases, normalizeExclusion, CASE_TYPES, MISSED_REASONS, LEARNING_ELIGIBLE_TYPES, EXCLUSION_KINDS, MAX_TRIAL_BUDGET };
+
+// DTL 54.a preparation consumer: four-type hypothesis formation coverage
+// over buildHypothesisDrafts. Formation is reported per type; a type with
+// no verified case or no caller declaration stays explicitly unformed and
+// no hypothesis text is ever invented here. Drafts remain
+// pending-owner-ruling (no adoption, promotion or weight change).
+function projectFourTypeHypothesisFormation({classification=null,declarations=[],thresholds=null}={}){
+  const cases=Array.isArray(classification?.cases)?classification.cases:[];
+  const chain=buildHypothesisDrafts(cases,declarations,thresholds);
+  const types={};
+  for(const t of LEARNING_ELIGIBLE_TYPES){
+    const present=cases.filter(c=>c?.type===t&&!verifyCaseClassification(c,thresholds??undefined).reason).length;
+    const formed=chain.drafts.filter(d=>d.caseType===t).length;
+    types[t]={verifiedCasesPresent:present,draftsFormed:formed,
+      status:formed>0?'formed-pending-owner-ruling':present>0?'case-present-no-declaration':'unknown-no-verified-case'};
+  }
+  const missingTypes=LEARNING_ELIGIBLE_TYPES.filter(t=>!types[t].verifiedCasesPresent);
+  const unformedTypes=LEARNING_ELIGIBLE_TYPES.filter(t=>!types[t].draftsFormed);
+  return {schemaVersion:1,kind:'dtl-four-type-hypothesis-formation',
+    originalConditions:['54.a'],
+    status:unformedTypes.length?'incomplete-unknown':'formed-pending-owner-ruling',
+    formationComplete:unformedTypes.length===0,types,missingTypes,unformedTypes,
+    declaredCount:chain.declaredCount,drafts:chain.drafts,rejected:chain.rejected,
+    declarationsOverBudget:chain.declarationsOverBudget,adoption:chain.adoption,
+    acceptanceRegistered:false,canTrade:false,autoPromotion:false,
+    limitations:['形成草案不等于QS/C采纳或验证通过；unknown/ordinary-non-hit永不形成假设',
+      '合成/归档案例与真实案例须由调用方分列scope，本层不认证来源']};
+}
+module.exports = { projectFourTypeHypothesisFormation, buildHypothesisDrafts, classifyReviewCases, classifyFrozenReview, classifyReviewCasesMultiHorizon, buildHypothesisDraft, verifyCaseClassification, verifyMissedReasonEvidence, designDefectEvidenceDigest, missedReasonCandidates, projectReviewControlCases, normalizeExclusion, CASE_TYPES, MISSED_REASONS, LEARNING_ELIGIBLE_TYPES, EXCLUSION_KINDS, MAX_TRIAL_BUDGET };
