@@ -64,4 +64,189 @@ function disclosureReactionMechanism({firstDisclosure,basis,priceReaction,matche
  if(matchedIndustry?.status==='descriptive-unverified'&&finite(matchedIndustry.post?.peerExcessPct))counterevidence.push({kind:'post-event-stock-minus-frozen-peers',returnPct:matchedIndustry.post.peerExcessPct,observation:matchedIndustry.weaknessObservation??null});
  return {...base,status:'descriptive-unverified',surpriseDirection:surprise,responseDirection:response,observation:opposite?'opposite-first-disclosure-response':'no-opposite-sign-observation',alternatives,counterevidence,firstDisclosureValue:d.value,priceReactionReturnPct:priceReaction.returnPct};
 }
-module.exports={usableHistoricalObservation,portfolioMarketStress,exitGapStress,disclosureReactionMechanism};
+
+const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
+ Number.isFinite(Date.parse(d+'T00:00:00Z'))&&
+ new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+const cnt=x=>Number.isSafeInteger(x)&&x>=0;
+const share=(a,b)=>b>0?+(a/b).toFixed(6):null;
+/**
+ * Extreme-session descriptive projection (11.a/12.a/13.a). Counts and shares
+ * come from the supplied same-scope session rows; labels such as panic or
+ * crowding are applied only against caller/QS-supplied thresholds, otherwise
+ * the verdict stays unknown. Daily limit counts can never prove that a
+ * position could exit or that a buy queue would fill: exitability and queue
+ * fill are always unknown here, never assumed. Consecutive limit-down
+ * streaks need per-symbol rows; without them the streak section is unknown.
+ */
+function projectExtremeSessions(series,{thresholds=null,symbolLimitRows=null}={}){
+ const base={mode:'extreme-session-projection-v1',status:'unknown',sessions:[],
+  labelledSessions:0,exitability:'unknown-daily-data-cannot-prove-exit',
+  queueFill:'unknown-daily-data-cannot-prove-fill',limitStreaks:null,
+  acceptanceClaimed:false,reason:null,...flags};
+ if(!Array.isArray(series)||!series.length||series.length>5000)
+  return {...base,reason:'series-required'};
+ const t=thresholds&&typeof thresholds==='object'?thresholds:{};
+ const th=k=>finite(t[k])&&t[k]>0&&t[k]<=1?t[k]:null;
+ const sessions=[];let prev=null;
+ for(const r of series){
+  if(!r||!validDay(r.date)||(prev&&r.date<=prev))return {...base,reason:'invalid-or-unordered-date'};
+  prev=r.date;
+  const denom=cnt(r.advancers)&&cnt(r.decliners)&&(r.advancers+r.decliners)>0?
+   r.advancers+r.decliners+(r.flat===undefined?0:cnt(r.flat)?r.flat:NaN):null;
+  const advShare=denom>0?share(r.advancers,denom):null;
+  const ldShare=denom>0&&cnt(r.limitDown)?share(r.limitDown,denom):null;
+  const luShare=denom>0&&cnt(r.limitUp)?share(r.limitUp,denom):null;
+  const labels=[];
+  if(th('broadDeclineMaxAdvShare')!==null&&advShare!==null&&advShare<=th('broadDeclineMaxAdvShare'))labels.push('broad-decline');
+  if(th('panicMinLimitDownShare')!==null&&ldShare!==null&&ldShare>=th('panicMinLimitDownShare'))labels.push('panic-selling-observed');
+  if(th('limitDownCrowdingMinShare')!==null&&ldShare!==null&&ldShare>=th('limitDownCrowdingMinShare'))labels.push('limit-down-crowding');
+  if(th('broadRallyMinAdvShare')!==null&&advShare!==null&&advShare>=th('broadRallyMinAdvShare'))labels.push('broad-rally');
+  if(th('limitUpCrowdingMinShare')!==null&&luShare!==null&&luShare>=th('limitUpCrowdingMinShare'))labels.push('limit-up-crowding');
+  sessions.push({date:r.date,advShare,limitDownShare:ldShare,limitUpShare:luShare,
+   turnover:finite(r.turnover)&&r.turnover>=0?r.turnover:null,
+   suspended:cnt(r.suspended)?r.suspended:null,
+   labels,verdict:labels.length?'labelled-by-caller-thresholds':
+    (advShare===null?'unknown-missing-session-fields':'unknown-qs-thresholds-required')});
+ }
+ let limitStreaks=null;
+ if(Array.isArray(symbolLimitRows)&&symbolLimitRows.length&&symbolLimitRows.length<=200000){
+  const bySymbol=new Map();let bad=false;const seen=new Set();
+  for(const r of symbolLimitRows){
+   const key=r?.symbol+'|'+r?.date;
+   if(!code(r?.symbol)||!validDay(r?.date)||seen.has(key)||
+      !['limit-down','limit-up','none','suspended','unknown'].includes(r.state)){bad=true;break;}
+   seen.add(key);
+   if(!bySymbol.has(r.symbol))bySymbol.set(r.symbol,[]);
+   bySymbol.get(r.symbol).push(r);
+  }
+  if(!bad){
+   let maxDown=0,maxUp=0,unknownStates=0;
+   for(const rows of bySymbol.values()){
+    rows.sort((a,b)=>a.date.localeCompare(b.date));
+    let down=0,up=0;
+    for(const r of rows){
+     if(r.state==='unknown')unknownStates++;
+     down=r.state==='limit-down'?down+1:0;
+     up=r.state==='limit-up'?up+1:0;
+     maxDown=Math.max(maxDown,down);maxUp=Math.max(maxUp,up);
+    }
+   }
+   limitStreaks={symbols:bySymbol.size,maxConsecutiveLimitDown:maxDown,
+    maxConsecutiveLimitUp:maxUp,unknownStates,
+    note:'连续限停仅按所给逐股状态计数；未知状态中断连板且不推定成交'};
+  }
+ }
+ return {...base,status:sessions.some(s=>s.advShare!==null)?'descriptive-unverified':'unknown',
+  sessions,labelledSessions:sessions.filter(s=>s.labels.length).length,limitStreaks};
+}
+/**
+ * Per-strategy exposure inside extreme sessions (11.b). Error-selected rate
+ * uses only matured labels; unmatured/unknown labels stay in their own count
+ * and are never treated as success or failure. Filter value is descriptive
+ * (filtered-out cohort outcome shown beside kept cohort); it is not causal
+ * proof that the filter helped.
+ */
+function projectStrategyExtremeExposure(rows,extremeDates){
+ const base={mode:'strategy-extreme-exposure-v1',status:'unknown',strategies:[],
+  acceptanceClaimed:false,reason:null,...flags};
+ if(!Array.isArray(rows)||!rows.length||rows.length>200000||
+    !Array.isArray(extremeDates)||!extremeDates.length||
+    !extremeDates.every(validDay))return {...base,reason:'rows-and-extreme-dates-required'};
+ const extreme=new Set(extremeDates),byStrategy=new Map(),seen=new Set();
+ for(const r of rows){
+  const key=JSON.stringify([r?.strategyId,r?.symbol,r?.date]);
+  if(!label(r?.strategyId)||!code(r?.symbol)||!validDay(r?.date)||seen.has(key)||
+     typeof r.selected!=='boolean'||typeof r.filteredOut!=='boolean'||
+     (r.selected&&r.filteredOut)||
+     !(r.maturedReturnPct===null||(finite(r.maturedReturnPct)&&r.maturedReturnPct>=-100)))
+   return {...base,reason:'invalid-or-duplicate-row'};
+  seen.add(key);
+  if(!extreme.has(r.date))continue;
+  if(!byStrategy.has(r.strategyId))byStrategy.set(r.strategyId,[]);
+  byStrategy.get(r.strategyId).push(r);
+ }
+ const cohort=xs=>{
+  const matured=xs.filter(x=>x.maturedReturnPct!==null);
+  return {count:xs.length,matured:matured.length,unknownLabel:xs.length-matured.length,
+   errorSelected:matured.filter(x=>x.maturedReturnPct<0).length,
+   errorRate:matured.length?share(matured.filter(x=>x.maturedReturnPct<0).length,matured.length):null,
+   meanMaturedReturnPct:matured.length?
+    +(matured.reduce((a,x)=>a+x.maturedReturnPct,0)/matured.length).toFixed(6):null};
+ };
+ const strategies=[...byStrategy].map(([strategyId,xs])=>({strategyId,
+  selected:cohort(xs.filter(x=>x.selected)),
+  filteredOut:cohort(xs.filter(x=>x.filteredOut)),
+  neither:cohort(xs.filter(x=>!x.selected&&!x.filteredOut)),
+  filterValueBasis:'descriptive-cohort-comparison-not-causal'}))
+  .sort((a,b)=>a.strategyId.localeCompare(b.strategyId));
+ return {...base,status:strategies.length?'descriptive-unverified':'unknown',
+  extremeSessions:extreme.size,strategies};
+}
+/**
+ * Auction/open intraday window projection (16.a/16.b/17.a). Descriptive
+ * measurements from supplied minute rows (auction gap, fade from open,
+ * volume-spike reversal). Whether a signal window is "valid" or a breakout
+ * is "false" needs QS method thresholds; without them verdicts stay unknown
+ * and only measurements are reported. Rows first known after their minute
+ * are rejected as look-ahead, not silently used.
+ */
+function projectAuctionIntradayWindows(rows,{thresholds=null}={}){
+ const base={mode:'auction-intraday-window-v1',status:'unknown',symbols:[],
+  acceptanceClaimed:false,reason:null,...flags};
+ if(!Array.isArray(rows)||!rows.length||rows.length>200000)
+  return {...base,reason:'rows-required'};
+ const t=thresholds&&typeof thresholds==='object'?thresholds:{};
+ const fadeTh=finite(t.fadePct)&&t.fadePct>0?t.fadePct:null;
+ const spikeTh=finite(t.volumeSpikeMultiple)&&t.volumeSpikeMultiple>1?t.volumeSpikeMultiple:null;
+ const byKey=new Map(),seen=new Set();
+ for(const r of rows){
+  const key=r?.symbol+'|'+r?.date+'|'+r?.minute;
+  if(!code(r?.symbol)||!validDay(r?.date)||!Number.isSafeInteger(r?.minute)||
+     r.minute<0||r.minute>=1440||seen.has(key)||!finite(r.price)||r.price<=0||
+     !finite(r.volume)||r.volume<0||!clock(r.knownAt)||
+     r.knownAt<Date.parse(r.date+'T00:00:00+08:00')+r.minute*60000)
+   return {...base,reason:'invalid-duplicate-or-lookahead-row'};
+  seen.add(key);
+  const k=r.symbol+'|'+r.date;
+  if(!byKey.has(k))byKey.set(k,[]);
+  byKey.get(k).push(r);
+ }
+ const symbols=[];
+ for(const [k,xs] of byKey){
+  const [symbol,date]=k.split('|');
+  xs.sort((a,b)=>a.minute-b.minute);
+  const auction=xs.find(x=>x.phase==='auction')||null;
+  const openRow=xs.find(x=>x.phase==='open')||xs.find(x=>x.phase!=='auction')||null;
+  const prevCloses=new Set(xs.map(x=>x.prevClose).filter(v=>finite(v)&&v>0));
+  const prevClose=prevCloses.size===1?[...prevCloses][0]:null;
+  const auctionGapPct=auction&&prevClose?+((auction.price/prevClose-1)*100).toFixed(6):null;
+  let fadeMinute=null,maxFadePct=null,spikeMinute=null,reversalAfterSpike=null;
+  if(openRow){
+   const after=xs.filter(x=>x.minute>=openRow.minute&&x.phase!=='auction');
+   maxFadePct=+Math.min(...after.map(x=>(x.price/openRow.price-1)*100)).toFixed(6);
+   if(fadeTh!==null){
+    const hit=after.find(x=>(x.price/openRow.price-1)*100<=-fadeTh);
+    fadeMinute=hit?hit.minute-openRow.minute:null;
+   }
+   const vols=after.map(x=>x.volume).filter(v=>v>0).sort((a,b)=>a-b);
+   const median=vols.length?vols[Math.floor(vols.length/2)]:null;
+   if(spikeTh!==null&&median>0){
+    const spike=after.find(x=>x.volume>=median*spikeTh);
+    if(spike){spikeMinute=spike.minute;
+     const later=after.filter(x=>x.minute>spike.minute);
+     reversalAfterSpike=later.length?
+      +(Math.min(...later.map(x=>(x.price/spike.price-1)*100))).toFixed(6):null;}
+   }
+  }
+  symbols.push({symbol,date,auctionGapPct,
+   openPrice:openRow?openRow.price:null,maxFadeFromOpenPct:maxFadePct,
+   fadeWithinMinutes:fadeMinute,volumeSpikeMinute:spikeMinute,
+   reversalAfterSpikePct:reversalAfterSpike,
+   verdict:fadeTh===null||spikeTh===null?'unknown-qs-method-thresholds-required':
+    'measured-against-caller-thresholds'});
+ }
+ symbols.sort((a,b)=>a.date.localeCompare(b.date)||a.symbol.localeCompare(b.symbol));
+ return {...base,status:'descriptive-unverified',symbols};
+}
+module.exports={usableHistoricalObservation,portfolioMarketStress,exitGapStress,disclosureReactionMechanism,projectExtremeSessions,projectStrategyExtremeExposure,projectAuctionIntradayWindows};

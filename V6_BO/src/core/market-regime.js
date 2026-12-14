@@ -61,4 +61,85 @@ function classifyMarket(snapshot={}) {
     inputMeaning:'inputs/attackScore/defensiveScore保留原评分、数值截断与风险权重；缺项的50仅为旧计算占位，不以未知替换原高风险；真实观测见observedInputs；完整分数不认证来源或时效'
   };
 }
-module.exports={classifyMarket};
+
+const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
+ Number.isFinite(Date.parse(d+'T00:00:00Z'))&&
+ new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+const fin=x=>typeof x==='number'&&Number.isFinite(x);
+const cnt=x=>Number.isSafeInteger(x)&&x>=0;
+/**
+ * Same-window index/breadth facts (09.k/09.s/10.a/14.a). Descriptive only:
+ * classification comes from the supplied same-day observations, never from a
+ * preset bull/bear assumption and never from a single index standing in for
+ * the market. A session missing any required field is unknown for the
+ * sections that need it, not zero-filled. "Weight support" is reported as
+ * the observed sign pattern (index up while advancers are a minority); it is
+ * not proof that heavyweights caused the index move. Long-window section
+ * reports observed drift/turnover/breadth trends; weak rebounds are counted
+ * against the caller-supplied rebound definition or stay unknown.
+ */
+function projectIndexBreadthDivergence(series,{weakRebound=null}={}){
+ const base={mode:'index-breadth-divergence-v1',status:'unknown',researchOnly:true,
+  canTrade:false,acceptanceClaimed:false,sessions:[],divergenceDays:0,
+  weightSupportPatternDays:0,earningEffect:null,riskFacts:null,longWindow:null,reason:null};
+ if(!Array.isArray(series)||!series.length||series.length>5000)
+  return {...base,reason:'series-required'};
+ const sessions=[];let prev=null;
+ for(const r of series){
+  if(!r||!validDay(r.date)||(prev&&r.date<=prev))return {...base,reason:'invalid-or-unordered-date'};
+  prev=r.date;
+  const denom=cnt(r.advancers)&&cnt(r.decliners)&&(r.advancers+r.decliners)>0?
+   r.advancers+r.decliners+(r.flat===undefined?0:cnt(r.flat)?r.flat:NaN):null;
+  const advShare=denom?r.advancers/denom:null;
+  const indexKnown=fin(r.indexReturnPct)&&r.indexReturnPct>=-100;
+  const limitKnown=cnt(r.limitDown)&&denom>0;
+  const divergence=indexKnown&&advShare!==null&&
+   ((r.indexReturnPct>0&&advShare<0.5)||(r.indexReturnPct<0&&advShare>0.5));
+  sessions.push({date:r.date,indexReturnPct:indexKnown?r.indexReturnPct:null,
+   advShare:advShare===null?null:+advShare.toFixed(6),
+   limitDownShare:limitKnown?+(r.limitDown/denom).toFixed(6):null,
+   turnover:fin(r.turnover)&&r.turnover>=0?r.turnover:null,
+   divergence:indexKnown&&advShare!==null?divergence:null,
+   weightSupportPattern:indexKnown&&advShare!==null?
+    (r.indexReturnPct>0&&advShare<0.5):null});
+ }
+ const known=sessions.filter(s=>s.divergence!==null);
+ const shares=sessions.filter(s=>s.advShare!==null).map(s=>s.advShare);
+ const half=Math.floor(shares.length/2);
+ const mean=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
+ const earningEffect=shares.length>=4?{
+   firstHalfAdvShare:+mean(shares.slice(0,half)).toFixed(6),
+   secondHalfAdvShare:+mean(shares.slice(shares.length-half)).toFixed(6),
+   deteriorating:mean(shares.slice(shares.length-half))<mean(shares.slice(0,half)),
+   sessions:shares.length}:null;
+ const riskSessions=sessions.filter(s=>s.limitDownShare!==null&&s.advShare!==null);
+ const riskFacts=riskSessions.length?{
+   maxLimitDownShare:Math.max(...riskSessions.map(s=>s.limitDownShare)),
+   minAdvShare:Math.min(...riskSessions.map(s=>s.advShare)),
+   sessions:riskSessions.length,
+   note:'描述性风险事实；不预设牛熊、不以单指数代全市，风险等级阈值归QS'}:null;
+ const idx=sessions.filter(s=>s.indexReturnPct!==null);
+ const turns=sessions.filter(s=>s.turnover!==null).map(s=>s.turnover);
+ const thalf=Math.floor(turns.length/2);
+ let weakRebounds=null;
+ if(weakRebound&&fin(weakRebound.maxIndexReturnPct)&&weakRebound.maxIndexReturnPct>0&&
+    fin(weakRebound.maxAdvShare)&&weakRebound.maxAdvShare>0&&weakRebound.maxAdvShare<1){
+  weakRebounds=sessions.filter(s=>s.indexReturnPct!==null&&s.advShare!==null&&
+   s.indexReturnPct>0&&s.indexReturnPct<=weakRebound.maxIndexReturnPct&&
+   s.advShare<=weakRebound.maxAdvShare).length;
+ }
+ const longWindow=idx.length>=2?{
+   sessions:idx.length,
+   cumulativeIndexReturnPct:+((idx.reduce((a,s)=>a*(1+s.indexReturnPct/100),1)-1)*100).toFixed(6),
+   turnoverFirstHalfMean:thalf?+mean(turns.slice(0,thalf)).toFixed(6):null,
+   turnoverSecondHalfMean:thalf?+mean(turns.slice(turns.length-thalf)).toFixed(6):null,
+   turnoverShrinking:thalf?mean(turns.slice(turns.length-thalf))<mean(turns.slice(0,thalf)):null,
+   weakReboundDays:weakRebounds,
+   weakReboundBasis:weakRebounds===null?'unknown-qs-definition-required':'caller-supplied'}:null;
+ return {...base,status:known.length?'descriptive-unverified':'unknown',
+  sessions,divergenceDays:known.filter(s=>s.divergence).length,
+  weightSupportPatternDays:known.filter(s=>s.weightSupportPattern).length,
+  knownSessions:known.length,unknownSessions:sessions.length-known.length,
+  earningEffect,riskFacts,longWindow};
+}
+module.exports={classifyMarket,projectIndexBreadthDivergence};
