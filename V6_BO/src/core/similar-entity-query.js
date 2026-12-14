@@ -37,7 +37,8 @@ function validateSimilarEntityQuery(query = {}) {
     errors.push('entity-declaration-mismatch');
   if (!day(query.asOf)) errors.push('asOf-must-be-valid-day');
   if (!Array.isArray(query.features) || !query.features.length || query.features.length > 32 ||
-      query.features.some(f => !text(f?.name) || f.knownAtRequired !== true))
+      query.features.some(f => !text(f?.name) || f.knownAtRequired !== true ||
+        (f.scale !== undefined && !(typeof f.scale === 'number' && Number.isFinite(f.scale) && f.scale > 0))))
     errors.push('features-must-declare-name-and-knownAtRequired');
   if (!Array.isArray(query.labelHorizons) || !query.labelHorizons.length ||
       query.labelHorizons.some(h => !Number.isSafeInteger(h) || h < 1 || h > 60))
@@ -56,7 +57,7 @@ function validateSimilarEntityQuery(query = {}) {
       entityId: query.entityId.trim(),
       entityIdDeclaredAs: declaredAs,
       asOf: query.asOf,
-      features: query.features.map(f => ({ name: f.name.trim(), knownAtRequired: true })),
+      features: query.features.map(f => ({ name: f.name.trim(), knownAtRequired: true, scale: f.scale === undefined ? 1 : f.scale })),
       labelHorizons: [...new Set(query.labelHorizons)].sort((a, b) => a - b),
       classificationVersion: query.classificationVersion || null,
       membersKnownAt: query.membersKnownAt || null,
@@ -130,4 +131,61 @@ function admitSimilarEntityCandidates(query = {}, candidates = []) {
     similarityScoreComputed: false, pending: v.pending, canTrade: false, autoPromotion: false };
 }
 
-module.exports = { validateSimilarEntityQuery, admitSimilarEntityCandidates, ENTITY_TYPES };
+// DTL 47.b: matcher consuming admitted candidates at the original similar
+// entry (the pending 'C在原相似入口接实体query' wiring). Semantics mirror
+// shortline similarCases: ranking precedes outcome eligibility (censored
+// neighbours are preserved with outcome null), distributions/prediction use
+// only labels mature+known by the query asOf, and the denominator is the
+// declared feature set for every candidate (admission already requires all
+// declared features, so missing dimensions cannot inflate rank). Numeric
+// entity features use Euclidean distance over caller-declared per-feature
+// scales (pre-declared proxy normalization, not a QS contract); similarity
+// = 1/(1+distance). Stock similarCases is untouched.
+function matchSimilarEntityCandidates(query = {}, queryFeatures = {}, candidates = [], options = {}) {
+  const v = validateSimilarEntityQuery(query);
+  if (v.status === 'rejected') return { status: 'rejected', errors: v.errors, neighbours: [], canTrade: false };
+  const q = v.normalized;
+  const errors = [];
+  for (const f of q.features) {
+    const fv = queryFeatures?.[f.name];
+    if (!fv || typeof fv.value !== 'number' || !Number.isFinite(fv.value)) errors.push(`query-feature-missing:${f.name}`);
+    else if (!day(fv.knownAt) || fv.knownAt > q.asOf) errors.push(`query-feature-not-known-at-asOf:${f.name}`);
+  }
+  const horizon = options.horizon === undefined ? q.labelHorizons[0] : options.horizon;
+  if (!q.labelHorizons.includes(horizon)) errors.push('horizon-not-declared-in-labelHorizons');
+  const k = options.k === undefined ? 10 : options.k;
+  if (!Number.isSafeInteger(k) || k < 1 || k > 500) errors.push('k-must-be-positive-integer');
+  if (errors.length) return { status: 'rejected', errors, neighbours: [], canTrade: false };
+  const admission = admitSimilarEntityCandidates(query, candidates);
+  if (admission.status === 'rejected') return { status: 'rejected', errors: admission.errors, neighbours: [], canTrade: false };
+  const ranked = admission.admitted.map(c => {
+    const distance = Math.sqrt(q.features.reduce((sum, f) =>
+      sum + ((queryFeatures[f.name].value - c.features[f.name].value) / f.scale) ** 2, 0));
+    const label = c.labels[horizon];
+    return { entityType: c.entityType, entityId: c.entityId, asOf: c.asOf,
+      distance, similarity: 1 / (1 + distance),
+      outcome: label.status === 'mature-known' ? label.value : null,
+      labelStatus: label.status, labelMaturedAt: label.maturedAt || null, labelKnownAt: label.knownAt || null };
+  }).sort((a, b) => a.distance - b.distance || a.asOf.localeCompare(b.asOf) || a.entityId.localeCompare(b.entityId));
+  const neighbours = ranked.slice(0, k);
+  const matureNeighbours = neighbours.filter(n => n.outcome !== null);
+  const matureAdmitted = ranked.filter(n => n.outcome !== null);
+  const mean = xs => xs.length ? xs.reduce((a, x) => a + x, 0) / xs.length : null;
+  return {
+    status: neighbours.length ? 'descriptive-similar-entity-neighbours' : 'unknown',
+    reason: neighbours.length ? null : 'no-admissible-historical-candidate',
+    query: q, horizon, k,
+    neighbours,
+    admittedCount: admission.admittedCount, rejectedCount: admission.rejectedCount,
+    rejected: admission.rejected,
+    coverage: { admitted: ranked.length, matched: neighbours.length,
+      mature: matureNeighbours.length, unavailable: neighbours.length - matureNeighbours.length,
+      matureAdmitted: matureAdmitted.length },
+    prediction: mean(matureNeighbours.map(n => n.outcome)),
+    unconditionalMean: mean(matureAdmitted.map(n => n.outcome)),
+    similarityScoreComputed: true, descriptiveOnly: true,
+    pending: v.pending, canTrade: false, autoPromotion: false,
+  };
+}
+
+module.exports = { validateSimilarEntityQuery, admitSimilarEntityCandidates, matchSimilarEntityCandidates, ENTITY_TYPES };

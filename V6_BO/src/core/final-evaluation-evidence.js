@@ -1,0 +1,136 @@
+'use strict';
+/**
+ * DTL 80.d/80.e evidence fill (quality remediation).
+ *
+ * The declared-leaf registry marks research36/playbook leaves not-wired
+ * because they are not in the native daily runner. They do have original
+ * engines and consumers (research36 evaluateResearch36, playbook
+ * evaluatePlaybooks via strategy-service/dashboard-view); this module runs
+ * those original engines over the caller-supplied history, joins each
+ * leaf verdict to a pre-declared environment definition and a matured
+ * H5 label, and returns per-leaf evaluations plus observed matrix cells.
+ * Missing inputs stay insufficient/unknown; nothing is zero-filled and
+ * no leaf is renamed or given a formal strategy id.
+ */
+const { declaredLeaves } = require('./strategy-registry-coverage');
+const { evaluateResearch36 } = require('../strategy/research36');
+const { evaluatePlaybooks } = require('../strategy/research-playbook-engine');
+
+const ENV_DEFINITION = Object.freeze({
+  version: 'dtl80d-env-v1', declaredBeforeRun: true,
+  definition: 'formation-date equal-weight cumulative sign of supplied-history daily returns over prior 20 sessions (close known at formation); up/down, insufficient history unknown',
+  horizonSessions: 5,
+  label: 'unadjusted close change formation->H5, immature excluded and counted',
+});
+const MAX_CELLS = 3000;
+
+function environmentByDate(history) {
+  const dates = history.stocks[0].bars.map(b => b.date);
+  const eq = dates.map((_, i) => {
+    if (!i) return null;
+    const rs = history.stocks.map(s => {
+      const a = s.bars[i - 1]?.close, b = s.bars[i]?.close;
+      return Number.isFinite(a) && Number.isFinite(b) && a > 0 ? b / a - 1 : null;
+    }).filter(x => x !== null);
+    return rs.length ? rs.reduce((x, y) => x + y, 0) / rs.length : null;
+  });
+  return dates.map((date, i) => {
+    const win = eq.slice(Math.max(0, i - 19), i + 1).filter(x => x !== null);
+    if (i < 20 || win.length < 20) return { date, environment: 'unknown' };
+    const cum = win.reduce((p, r) => p * (1 + r), 1) - 1;
+    return { date, environment: cum > 0 ? 'up' : cum < 0 ? 'down' : 'flat', cumPct: cum * 100 };
+  });
+}
+
+function leafVerdictsAt(history, stock, i, nativeDetail, nativeSubs) {
+  const out = new Map();
+  const r = nativeDetail?.results || {};
+  out.set('native:fourteen', r.fourteen?.verdict || 'unknown');
+  out.set('native:bazi', r.bazi?.verdict || 'unknown');
+  out.set('native:python', r.python?.verdict || 'unknown');
+  for (const sub of nativeSubs || []) out.set('gpt:' + sub.name, sub.verdict);
+  const bars = stock.bars.slice(0, i + 1);
+  const date = stock.bars[i].date;
+  try {
+    const res = evaluateResearch36({ stock: { code: String(stock.symbol || stock.code), bars }, asOf: Date.parse(date + 'T15:00:00+08:00') });
+    for (const e of res.evaluations) out.set('research36:' + e.id,
+      e.status === 'research_candidate' ? 'pass' : e.status === 'not_matched' ? 'fail' : 'unknown');
+  } catch { /* identity/clock contract unmet: all research36 stay unknown */ }
+  try {
+    const pb = evaluatePlaybooks({ ...stock, bars });
+    for (const p of pb.playbooks) out.set('playbook:' + p.id,
+      p.status === 'candidate' ? 'pass' : p.status === 'not_matched' ? 'fail' : 'unknown');
+  } catch { /* playbooks stay unknown */ }
+  return out;
+}
+
+const ENGINE_BY_TIER = {
+  'native-leaf': 'native-strategy-daily-runner (fourteen/bazi/gpt/python original evaluators)',
+  research36: 'strategy/research36.js evaluateResearch36 (consumer: strategy-service includeResearch36, research36-observation)',
+  playbook: 'strategy/research-playbook-engine.js evaluatePlaybooks (consumer: strategy-service, dashboard-view)',
+};
+
+function buildFinalEvaluationEvidence(history, native) {
+  const leaves = declaredLeaves();
+  const envs = environmentByDate(history);
+  const totalCells = history.stocks.reduce((n, s) => n + s.bars.length, 0);
+  const stride = totalCells > MAX_CELLS ? Math.ceil(totalCells / MAX_CELLS) : 1;
+  const agg = new Map(leaves.map(l => [l.declaredKey, {
+    declaredKey: l.declaredKey, sourceId: l.sourceId, tier: l.tier,
+    registrySupportStatus: l.supportStatus, engine: ENGINE_BY_TIER[l.tier] || null,
+    evaluated: 0, pass: 0, fail: 0, unknown: 0,
+    cells: { up: { evaluated: 0, pass: 0, immaturePass: 0, h5: [] }, down: { evaluated: 0, pass: 0, immaturePass: 0, h5: [] } },
+  }]));
+  let detailIdx = 0, evaluatedCells = 0;
+  for (const stock of history.stocks) {
+    for (let i = 0; i < stock.bars.length; i++, detailIdx++) {
+      if (i % stride) continue;
+      evaluatedCells++;
+      const verdicts = leafVerdictsAt(history, stock, i, native.details[detailIdx], native.subStrategyDetails[detailIdx]?.subStrategies);
+      const env = envs[i]?.environment;
+      const fut = stock.bars[i + ENV_DEFINITION.horizonSessions];
+      const h5 = fut && stock.bars[i].close > 0 ? (fut.close / stock.bars[i].close - 1) * 100 : null;
+      for (const leaf of leaves) {
+        const a = agg.get(leaf.declaredKey), v = verdicts.get(leaf.declaredKey) || 'unknown';
+        if (v === 'pass' || v === 'fail') { a.evaluated++; a[v]++; } else a.unknown++;
+        const cell = a.cells[env];
+        if (cell && (v === 'pass' || v === 'fail')) {
+          cell.evaluated++;
+          if (v === 'pass') { cell.pass++; if (h5 === null) cell.immaturePass++; else cell.h5.push(h5); }
+        }
+      }
+    }
+  }
+  const mean = xs => xs.length ? xs.reduce((x, y) => x + y, 0) / xs.length : null;
+  const leafEvaluations = [...agg.values()].map(a => ({
+    declaredKey: a.declaredKey, sourceId: a.sourceId, tier: a.tier,
+    registrySupportStatus: a.registrySupportStatus, engine: a.engine,
+    wiringBasis: a.registrySupportStatus==='wired'?'native-daily-runner':'original-engine-outside-native-runner; registry not-wired means absent from native runner, not unimplemented',
+    status: a.evaluated ? 'evaluated-on-supplied-history' : 'unknown-insufficient-input',
+    evaluated: a.evaluated, pass: a.pass, fail: a.fail, unknown: a.unknown,
+  }));
+  const matrixRows = [...agg.values()].map(a => ({
+    declaredKey: a.declaredKey,
+    cells: Object.fromEntries(['up', 'down'].map(env => {
+      const c = a.cells[env];
+      return [env, c.evaluated
+        ? { status: 'observed', evaluated: c.evaluated, pass: c.pass, immaturePass: c.immaturePass,
+            passMeanH5Pct: mean(c.h5), passH5n: c.h5.length }
+        : { status: 'unknown-not-supplied', evaluated: 0, pass: 0, immaturePass: 0, passMeanH5Pct: null, passH5n: 0 }];
+    })),
+  }));
+  const observedCells = matrixRows.reduce((n, r) => n + ['up', 'down'].filter(e => r.cells[e].status === 'observed').length, 0);
+  return {
+    environmentDefinition: ENV_DEFINITION,
+    scope: { source: history.source, asOf: history.asOf, stocks: history.stocks.length,
+      barsPerStock: history.stocks[0].bars.length, evaluatedCells, stride,
+      windowStart: history.stocks[0].bars[0]?.date || null, windowEnd: history.stocks[0].bars.at(-1)?.date || null },
+    leafEvaluations,
+    evaluatedLeafCount: leafEvaluations.filter(x => x.evaluated > 0).length,
+    unknownLeafCount: leafEvaluations.filter(x => !x.evaluated).length,
+    observedMatrix: { environments: ['up', 'down'], leafCount: leaves.length,
+      cellCount: leaves.length * 2, observedCells, unknownCells: leaves.length * 2 - observedCells, rows: matrixRows },
+    proofLimit: '只签所供历史窗内逐叶真实引擎评价与环境格观测（预声明20日等权方向、H5未复权价变、重叠窗非独立样本）；不签全市场/全部策略分母（completeness pending-owner-ruling）、统计优势、27/28/31/51或可成交收益。research36技术特征需带时点来源的K线，所供K线不满足时诚实unknown。',
+  };
+}
+module.exports = { buildFinalEvaluationEvidence, ENV_DEFINITION };
