@@ -338,6 +338,9 @@ function runReviewCaseHypothesisExperiment(root, experimentId, rows, options = {
         !/^\d{6}$/.test(row.code || '') || !hash64(row.freezeHash) ||
         !validDay(row.originDate) || !validDay(row.targetDate) ||
         row.originDate >= row.targetDate || row.targetDate > today ||
+        (Date.parse(row.targetDate+'T00:00:00Z')-
+         Date.parse(row.originDate+'T00:00:00Z')) < row.horizonDays*86400000 ||
+        now < Date.parse(row.targetDate+'T15:00:00+08:00') ||
         row.horizonDays !== reg.parameters.horizonDays ||
         typeof row.changePct !== 'number' || !Number.isFinite(row.changePct) ||
         row.changePct < -100 || row.changePct > 1000 || row.matured !== true)

@@ -21620,6 +21620,10 @@ async function init() {
   //    首轮撞上 K 线不齐 → 算不出 → 不推，且**没有启动补发** → 重启后永远不会主动补算。
   //    现在加 _nextPlanStartupCheck：启动 3 分钟 + 10 分钟后各试一次（等 K 线补齐 + 涨停池就绪）。
   const _nextPlanStartupCheck = async () => {
+    // Share nextPlanBusy with timer/health paths: startup makeup must not
+    // concurrently compute/push the same next-day plan (duplicate push).
+    if (nextPlanBusy) return;
+    nextPlanBusy = true;
     try {
       const d = new Date();
       const t = d.getHours() * 60 + d.getMinutes();
@@ -21634,6 +21638,7 @@ async function init() {
       if (pushAll(buildNextPlanMessage(), true, nextPlanNewsOptions()) !== false) nextPlanSentDate = todayStr();
       else console.log('[nextplan-boot] 推送被闸门拦下，保留今天重试机会');
     } catch (e) { console.error('[nextplan-boot] 异常:', e && e.message); }
+    finally { nextPlanBusy = false; }
   };
   setTimeout(_nextPlanStartupCheck, 180 * 1000);   // 启动 3 分钟后试一次
   setTimeout(_nextPlanStartupCheck, 10 * 60 * 1000); // 10 分钟后再兜一次

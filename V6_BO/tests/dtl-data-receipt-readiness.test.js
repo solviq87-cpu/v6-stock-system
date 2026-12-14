@@ -279,3 +279,16 @@ test('ready check with changed receipt/detail reruns; identical stays idempotent
  const s2=assessDtlDataReceiptReadiness({asOf,evidence:{'index-breadth-same-window':env(1,{rows:rows2})}});
  assert.deepEqual(planDtlIncrementalRerun(s1,s2).rerunOriginalConsumers,['index-breadth-same-window']);
 });
+
+test('ops: explicit consumer failure receipts are failed, never completed',async()=>{
+ const before=assessDtlDataReceiptReadiness({asOf,evidence:{}});
+ const after=assessDtlDataReceiptReadiness({asOf,evidence:{
+  'fund-flow-receipt':env(2,{unit:'cny',scope:'all-a'})}});
+ const admission={authorized:true,researchOnly:true,canTrade:false};
+ for(const receipt of [false,{ok:false},{status:'failed'},{status:'blocked'}]){
+  const out=await executeDtlIncrementalRerun({previous:before,current:after,
+   admission,consumers:{'fund-flow-receipt':async()=>receipt}});
+  assert.equal(out.status,'completed-with-failures');
+  assert.equal(out.results[0].status,'failed');
+ }
+});

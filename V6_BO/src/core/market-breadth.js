@@ -48,10 +48,19 @@ function analyzeMarketBreadth(snapshot, options={}){
  const today=aShareCalendarDate(options.asOf??Date.now());
  if(date>today)return {usable:false,reason:'快照日期位于未来',date,source};
  const seen=new Set();let up=0,down=0,flat=0,limitUp=0,limitDown=0,amount=0,amountObserved=0,invalid=0;
+ // Duplicate rows with contradictory returns: the security enters no
+ // numerator (first-wins would let row order decide the breadth score).
+ const pctByCode=new Map(),contradictory=new Set();
+ for(const stock of stocks){
+  const code=String(stock?.code??stock?.symbol??'');
+  if(!CODE.test(code)||typeof stock?.pctChange!=='number')continue;
+  if(pctByCode.has(code)&&pctByCode.get(code)!==stock.pctChange)contradictory.add(code);
+  else pctByCode.set(code,stock.pctChange);
+ }
  for(const stock of stocks){
   const code=String(stock?.code??stock?.symbol??'');
   const change=stock?.pctChange;
-  if(!CODE.test(code)||seen.has(code)||!comparableReturn(stock)){invalid++;continue;}
+  if(!CODE.test(code)||seen.has(code)||contradictory.has(code)||!comparableReturn(stock)){invalid++;continue;}
   seen.add(code);
   if(change>0)up++;else if(change<0)down++;else flat++;
   if(stock.limitUp===true)limitUp++;
@@ -59,8 +68,8 @@ function analyzeMarketBreadth(snapshot, options={}){
   if(typeof stock.amount==='number'&&Number.isFinite(stock.amount)&&stock.amount>=0){amount+=stock.amount;amountObserved++;}
  }
  const observed=seen.size,coverage=observed/universeSize;
- if(observed>universeSize)return {usable:false,reason:'有效股票数超过市场总数',date,source,observed,universeSize};
- if(coverage<minCoverage)return {usable:false,reason:'市场覆盖率不足',date,source,observed,universeSize,coverage:+coverage.toFixed(4),invalid};
+ if(observed>universeSize)return {usable:false,reason:'有效股票数超过市场总数',date,source,observed,universeSize,decisionUsable:false,decisionBreadthScore:null,decisionMissingReason:'observed-exceeds-universe'};
+ if(coverage<minCoverage)return {usable:false,reason:'市场覆盖率不足',date,source,observed,universeSize,coverage:+coverage.toFixed(4),invalid,decisionUsable:false,decisionBreadthScore:null,decisionMissingReason:'qualified-market-coverage-insufficient'};
  return {usable:true,date,source,observed,universeSize,coverage:+coverage.toFixed(4),invalid,up,down,flat,limitUp,limitDown,observedAmount:amountObserved&&Number.isFinite(amount)?amount:null,amountObserved,amountMissing:observed-amountObserved,
   ...qualifyDecisionBreadth(snapshot,minCoverage),
   breadthScore:+(100*up/observed).toFixed(2),advanceDeclineRatio:down===0?null:+(up/down).toFixed(4),
@@ -68,7 +77,8 @@ function analyzeMarketBreadth(snapshot, options={}){
 }
 function comparableReturn(stock) {
  return typeof stock?.pctChange === 'number' && Number.isFinite(stock.pctChange) &&
-   stock.pctChange >= -100 && stock.pctChange <= 100 && stock.suspended !== true;
+   stock.pctChange >= -100 && stock.pctChange <= 100 && stock.suspended !== true &&
+   stock.tradable !== false && !artificial(stock) && !conflict(stock);
 }
 
 // Current cross-section for the research terminal. Keep it separate from the

@@ -22,6 +22,8 @@ function buildSelfCheck(em) {
       snap.financial = { updated: j.time || null, season: (fin && fin.reportSeason) || null, total: (fin && fin.total) || null };
     }
   } catch (e) { snap.financial = { error: String((e && e.message) || e) }; }
+  // ok must reflect section failures/missing source, never stay恒绿.
+  snap.ok = Boolean(snap.backoff && !snap.backoff.error && snap.dayGuard && !snap.dayGuard.error && !(snap.financial && snap.financial.error));
   return snap;
 }
 

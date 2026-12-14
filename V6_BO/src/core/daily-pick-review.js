@@ -475,6 +475,27 @@ function readPickReviewResearch(options={}){
  // caller-declared (options.degradationBasis); without them the verdict
  // stays unknown with the exact gap, never a fabricated decline.
  result.strategyDegradationEvidence=projectReviewDegradation(reviews,options,now);
+ // Former island projections, now consumed by this original entry on the
+ // same classified cases: four-type sample study, recent strategy case
+ // evidence, four-type hypothesis formation and multi-horizon
+ // classification. Read-only; thresholds stay caller-declared.
+ const evo=require('./evolution-research-statistics');
+ const caseThresholds=result.controlCaseProjection.thresholds
+  ?{...result.controlCaseProjection.thresholds,
+    horizonDays:result.controlCaseProjection.horizonDays}:null;
+ result.fourTypeSampleStudy=evo.projectFourTypeSampleStudy(
+  {classification:{cases:allCases},thresholds:caseThresholds,
+   minSamples:options.caseFeatureMinSamples??null});
+ result.recentStrategyCaseEvidence=evo.projectRecentStrategyCaseEvidence(
+  {classification:{cases:allCases},
+   period:{from:expectedDays[0]??result.day,to:result.day},
+   declaredDenominator:allCases.length,thresholds:caseThresholds});
+ result.fourTypeHypothesisFormation=require('./review-case-contract')
+  .projectFourTypeHypothesisFormation({classification:{cases:allCases},
+   declarations:options.hypothesisDraftDeclarations||[],
+   thresholds:draftThresholds});
+ result.multiHorizonClassification=require('./review-case-contract')
+  .classifyReviewCasesMultiHorizon(result.rows,draftThresholds);
  result.researchNextActions=[result.caseFeatureEvidence.nextAction,
   result.strategyDegradationEvidence.nextAction].filter(Boolean);
  return result;

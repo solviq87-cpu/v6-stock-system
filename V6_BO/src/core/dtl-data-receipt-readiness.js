@@ -123,6 +123,7 @@ function envelopeMissing(r,asOf){
  if(!timeOK(r.knownAt)||r.knownAt>asOf)m.push('knownAt');
  if(!timeOK(r.recordedAt)||r.recordedAt>asOf||(timeOK(r.knownAt)&&r.recordedAt<r.knownAt))m.push('recordedAt');
  if(!dateOK(r.coverageStart)||!dateOK(r.coverageEnd)||r.coverageStart>r.coverageEnd)m.push('coverageWindow');
+ else if(closeMs(r.coverageEnd)>asOf)m.push('coverage-not-yet-known');
  if(!Number.isSafeInteger(r.denominator)||r.denominator<=0)m.push('denominator');
  if(!Number.isSafeInteger(r.observedCount)||r.observedCount<=0||
     (Number.isSafeInteger(r.denominator)&&r.observedCount>r.denominator))m.push('observedCount');
@@ -160,6 +161,11 @@ function seriesCheck(r,asOf,fields){
  const lastDate=dateOK(r.rows.at(-1)?.date)?r.rows.at(-1).date:null;
  if(dateOK(r.coverageStart)&&dateOK(r.coverageEnd)&&firstDate&&lastDate&&
     (firstDate<r.coverageStart||lastDate>r.coverageEnd))m.push('rows.outside-coverage');
+ // Rows dated after asOf cannot be known evidence yet, however early the
+ // receipt claims to have been recorded (future-data leakage guard).
+ if(lastDate&&closeMs(lastDate)>asOf)m.push('rows.future-date');
+ if(dateOK(r.coverageEnd)&&closeMs(r.coverageEnd)>asOf)
+  m.push('coverage-not-yet-known');
  if(complete===0)m.push('rows.no-complete-session');
  return{missing:[...new Set(m)],detail:{sessions:r.rows.length,completeSessions:complete,
   incompleteSessions:r.rows.length-complete,firstDate,lastDate,
@@ -177,7 +183,8 @@ function cohortCheck(r,asOf){
  const index=new Map(cal.tradeDates.map((d,i)=>[d,i])),seen=new Set(),byHorizon=new Map();
  let unknownRows=0;
  for(const f of r.frozen){
-  if(!dateOK(f?.signalDate)||!index.has(f.signalDate)||!hash64(f.freezeHash)||
+  if(!dateOK(f?.signalDate)||!index.has(f.signalDate)||
+     closeMs(f.signalDate)>asOf||!hash64(f.freezeHash)||
      seen.has(f.freezeHash)||!Array.isArray(f.horizons)||!f.horizons.length||
      !f.horizons.every(h=>Number.isSafeInteger(h)&&h>0&&h<=250)){unknownRows++;continue;}
   seen.add(f.freezeHash);
@@ -205,7 +212,7 @@ function intradayCheck(r,asOf){
  for(const row of r.rows){
   const key=row?.date+':'+row?.minute;
   if(!dateOK(row?.date)||!Number.isSafeInteger(row.minute)||row.minute<0||row.minute>=1440||
-     seen.has(key)||!timeOK(row.knownAt)||row.knownAt>asOf||!timeOK(row.recordedAt)||
+     seen.has(key)||closeMs(row.date)>asOf||!timeOK(row.knownAt)||row.knownAt>asOf||!timeOK(row.recordedAt)||
      row.recordedAt>asOf||row.recordedAt<row.knownAt){bad=true;break;}
   seen.add(key);perDay.set(row.date,(perDay.get(row.date)||0)+1);
  }
@@ -466,7 +473,7 @@ function readJournal(file){
 }
 async function executeDtlIncrementalRerun({previous=null,current,consumers={},
     admission=null,alreadyExecutedPlanFingerprint=null,journalDir=null,
-    now=Date.now()}={}){
+    consumerTimeoutMs=120000,now=Date.now()}={}){
  const plan=planDtlIncrementalRerun(previous,current);
  const consumerMap=dtlRerunConsumerMap(consumers);
  const plannedKeys=[...plan.rerunOriginalConsumers,
@@ -474,7 +481,8 @@ async function executeDtlIncrementalRerun({previous=null,current,consumers={},
  const base={schemaVersion:1,scope:'dtl-incremental-rerun-execution',
   planFingerprint:plan.planFingerprint,plan,
   consumerMapping:consumerMap.rows.filter(r=>plannedKeys.includes(r.key)),
-  acceptanceClaimed:false,canTrade:false,canNotify:false,researchOnly:true};
+  acceptanceClaimed:false,canTrade:false,canNotify:false,researchOnly:true,
+  idempotency:journalDir!==null?'journal-sealed':'none'};
  if(admission?.authorized!==true||admission?.researchOnly!==true||
     admission?.canTrade!==false)
   return{...base,status:'admission-rejected',actualDispatch:false,results:[],
@@ -482,9 +490,11 @@ async function executeDtlIncrementalRerun({previous=null,current,consumers={},
  if(!consumerMap.registryValid)
   return{...base,status:'admission-rejected',actualDispatch:false,results:[],
    reason:'consumer registry invalid; nothing dispatched'};
- if(alreadyExecutedPlanFingerprint===plan.planFingerprint||
-    inFlightPlans.has(plan.planFingerprint))
+ if(alreadyExecutedPlanFingerprint===plan.planFingerprint)
   return{...base,status:'already-executed',actualDispatch:false,results:[]};
+ if(inFlightPlans.has(plan.planFingerprint))
+  return{...base,status:'in-flight',actualDispatch:false,results:[],
+   reason:'same plan is currently dispatching; not yet sealed'};
  if(!Number.isSafeInteger(now)||now<=0)
   return{...base,status:'admission-rejected',actualDispatch:false,results:[],
    reason:'clock invalid; nothing dispatched'};
@@ -515,6 +525,12 @@ async function executeDtlIncrementalRerun({previous=null,current,consumers={},
       throw Error('dtl rerun journal corrupt');
      priorResult=sealed;attemptNo=n+1;
     }
+    if(attemptNo>10)
+     return{...base,status:'retry-exhausted',actualDispatch:false,
+      journal:{dir:journal.dir,planPersisted:true,resultPersisted:true,
+       replayedFromJournal:true},
+      priorStatus:priorResult.status,results:priorResult.results??[],
+      reason:'retry attempt cap reached; audit before any further dispatch'};
     if(priorResult.status!=='completed-with-failures')
      return{...base,status:'already-executed',actualDispatch:false,
       journal:{dir:journal.dir,planPersisted:true,resultPersisted:true,
@@ -581,12 +597,28 @@ async function executeDtlIncrementalRerun({previous=null,current,consumers={},
   }
   dispatched++;
   try{
-   const out=await fn({key,action,row:rowsByKey.get(key)??null,
+   const call=Promise.resolve().then(()=>fn({key,action,
+    row:rowsByKey.get(key)??null,
     conditionIds:CATALOG.find(c=>c.key===key)?.ids??[],
-    researchOnly:true,canTrade:false});
-   results.push({key,action,status:'completed',
-    consumerStatus:typeof out?.status==='string'&&idOK(out.status)
-     ?out.status:null});
+    researchOnly:true,canTrade:false}));
+   const out=Number.isSafeInteger(consumerTimeoutMs)&&consumerTimeoutMs>0
+    ?await Promise.race([call,new Promise((_,reject)=>{
+      const t=setTimeout(()=>reject(Object.assign(
+       Error('consumer-timeout'),{code:'DTL_CONSUMER_TIMEOUT'})),
+       consumerTimeoutMs);t.unref?.();})])
+    :await call;
+   // Returned-failure contract: many original entries report failure by
+   // resolving {status:'failed'}/{ok:false} instead of throwing. That is
+   // a failed dispatch, never a completed one.
+   const consumerStatus=typeof out?.status==='string'&&idOK(out.status)
+    ?out.status:null;
+   const returnedFailure=out===false||out?.ok===false||
+    out?.success===false||['failed','failure','error','blocked',
+     'unavailable','rejected','invalid'].includes(consumerStatus);
+   if(returnedFailure)results.push({key,action,status:'failed',
+    consumerStatus,errorClass:'ConsumerReturnedFailure',
+    error:'consumer-returned-failure:'+(consumerStatus??'false')});
+   else results.push({key,action,status:'completed',consumerStatus});
   }catch(e){
    // Failure evidence is retained per key; the raw error may carry private
    // paths/payloads, so only a bounded class/message crosses this boundary.
@@ -601,7 +633,7 @@ async function executeDtlIncrementalRerun({previous=null,current,consumers={},
   for(const key of plan.withdrawPriorProjection)await attempt(key,'withdraw');
  }
  const failed=results.filter(r=>r.status!=='completed').length;
- const status=!results.length?'nothing-to-dispatch'
+ let status=!results.length?'nothing-to-dispatch'
   :failed?'completed-with-failures':'completed';
  let journalEvidence=null;
  if(journal){
@@ -624,6 +656,10 @@ async function executeDtlIncrementalRerun({previous=null,current,consumers={},
     resultPersisted:false,
     error:String(e?.message??e).slice(0,160)};
   }
+  // An unsealed result is not a sealed success: without the journal
+  // result a later run cannot prove what dispatched, so the plan must
+  // stay retryable/auditable instead of advancing state over the gap.
+  if(journalEvidence.resultPersisted!==true)status='journal-blocked';
  }
  return{...base,status,actualDispatch:dispatched>0,results,attempt:attemptNo,
   ...(retrySubset?{retriedKeys:retrySubset.map(r=>r.key)}:{}),

@@ -422,8 +422,8 @@ test('quality4: runDailyCycle consumes DTL rerun plan only on apply with admissi
  const H='a'.repeat(64);
  const current=assessDtlDataReceiptReadiness({asOf:stamp,evidence:{
   'fund-flow-receipt':{source:'dat-owner',datasetId:'ds-1',receiptHash:H,
-   knownAt:stamp-2000,recordedAt:stamp-1000,coverageStart:'2026-12-01',
-   coverageEnd:'2026-12-11',denominator:100,observedCount:95,
+   knownAt:stamp-2000,recordedAt:stamp-1000,coverageStart:'2026-09-01',
+   coverageEnd:'2026-09-18',denominator:100,observedCount:95,
    unit:'cny',scope:'all-a'}}});
  let calls=0;
  const dtlRerun={previous:null,current,

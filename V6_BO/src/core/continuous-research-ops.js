@@ -151,7 +151,8 @@ function createResearchOpsServer({operations,token,port=0,host='127.0.0.1'}={}){
   if(req.method!=='GET')return send(405,{ok:false,error:'只读服务'});
   if(req.url==='/'||req.url==='/index.html'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(page);}
   if(!safe(req.headers.authorization,'Bearer '+token))return send(401,{ok:false,error:'未授权'});
-  if(req.url==='/api/ops/health')return send(200,{ok:true,mode:'offline-research-only',canTrade:false,lastSuccess:operations.status().lastSuccess,lastError:operations.status().lastError});
+  if(req.url==='/api/ops/health'){const st=operations.status();const healthy=st.state!=='failed'&&!st.lastError;
+   return send(healthy?200:503,{ok:healthy,mode:'offline-research-only',canTrade:false,state:st.state,lastSuccess:st.lastSuccess,lastError:st.lastError});}
   if(req.url==='/api/ops/status')return send(200,{ok:true,data:operations.status()});
   if(req.url==='/api/ops/latest')return send(operations.status().lastSummary?200:503,{ok:Boolean(operations.status().lastSummary),data:operations.status().lastSummary,error:operations.status().lastSummary?null:'尚无完整档案'});
   return send(404,{ok:false,error:'接口不存在'});

@@ -47,7 +47,8 @@ function observedRows(snapshot){
   const code=String(stock?.code??stock?.symbol??'');
   const change=stock?.pctChange;
   if(!CODE.test(code)||seen.has(code))continue;
-  if(typeof change!=='number'||!Number.isFinite(change)||change<-100||change>100||stock.suspended===true)continue;
+  if(typeof change!=='number'||!Number.isFinite(change)||change<-100||change>100||stock.suspended===true||stock.tradable===false)continue;
+  if(['synthetic','simulated','mock','fixture','testSample','sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>stock[k]!==undefined&&stock[k]!==false))continue;
   seen.add(code);rows.push({code,stock});
  }
  return rows;
@@ -84,7 +85,10 @@ function projectBreadthDay(snapshot,options={}){
   rows:rows.map(({code,stock})=>[code,stock.pctChange,
    typeof stock.limitUp==='boolean'?stock.limitUp:null,
    typeof stock.limitDown==='boolean'?stock.limitDown:null,
-   typeof stock.amount==='number'&&Number.isFinite(stock.amount)?stock.amount:null])
+   typeof stock.amount==='number'&&Number.isFinite(stock.amount)?stock.amount:null,
+   Number.isSafeInteger(stock.vendorQuoteAt)?stock.vendorQuoteAt:null,
+   stock.suspended===true,stock.tradable===false,
+   ['synthetic','simulated','sourceConflict','quoteSourceConflict','conflict','retracted'].some(k=>stock[k]!==undefined&&stock[k]!==false)])
    .sort((a,b)=>a[0]<b[0]?-1:1)});
  // Time errors are unknown, never repaired: capture finished before it
  // started, finished before the snapshot's own market date, or (point-in-time
@@ -236,7 +240,9 @@ function breadthRecoverySequence(read){
  if(!isRecord(read)||!Array.isArray(read.days))throw Error('须传入readBreadthDaily结果');
  const runs=[];let run=null;
  for(const day of read.days){
-  if(day.status==='observed'){
+  // A sealed display day whose decision gate failed must not enter the
+  // recovery sequence as an observed market state.
+  if(day.status==='observed'&&day.decisionUsable===true){
    if(!run){run={from:day.date,to:day.date,length:0,breadthScores:[],dates:[]};runs.push(run);}
    run.to=day.date;run.length++;run.breadthScores.push(day.breadthScore);run.dates.push(day.date);
   }else run=null;

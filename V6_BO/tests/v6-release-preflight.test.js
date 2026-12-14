@@ -17,3 +17,17 @@ test('预检命令行拒绝重复参数与缺少必要文件位置',()=>{
  assert.throws(()=>parse(['--history']),/未知或缺失/);
  assert.throws(()=>parse(['--out','/tmp/a','--out','/tmp/b']),/未知或缺失/);
 });
+test('预检显式呈现验收计数、外部阻断与第八节未知项，不把结构通过冒充证据齐全',()=>{
+ const r=runPreflight();
+ assert.equal(r.evidenceComplete,false);assert.equal(r.releaseReady,false);
+ assert.equal(typeof r.acceptanceInventory.acceptedFeatureTasks,'number');
+ assert.ok(r.externalBlockers.length>0);
+ assert.ok(Object.values(r.section8).every(v=>v==='unknown'));
+ assert.ok(r.workstreams.every(x=>x.files.every(f=>!f.exists||(f.size>0&&/^[a-f0-9]{64}$/.test(f.sha256)))));
+});
+test('孤儿证据参数被拒绝，缺失离线输入结构化失败而非崩溃或误绿',t=>{
+ assert.throws(()=>runPreflight({snapshotsPath:'/x'}),/不能脱离/);
+ const d=fs.mkdtempSync(path.join(os.tmpdir(),'v6-preflight-missing-'));t.after(()=>fs.rmSync(d,{recursive:true,force:true}));
+ const r=runPreflight({historyPath:path.join(d,'nope.json'),outputRoot:path.join(d,'runs')});
+ assert.equal(r.offlineRuntime.verified,false);assert.equal(r.codeChecksPassed,false);assert.equal(r.productionReady,false);
+});
