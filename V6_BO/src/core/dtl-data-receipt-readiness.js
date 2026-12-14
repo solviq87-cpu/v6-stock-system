@@ -5,7 +5,9 @@
  * accumulated series that original owners (DAT/C/QS/A) will supply and plans
  * maturity + incremental rerun. It never fabricates data, never accepts a
  * condition, and missing evidence stays unknown/waiting (fail-closed).
- * Consumers: buildSystemReadiness projection, and runDailyCycle, which
+ * Consumers: buildSystemReadiness projection (formal caller in server.js
+ * systemReadinessFor, fed by dtl-rerun-schedule evidence loading), and
+ * runDailyCycle, which
  * executes executeDtlIncrementalRerun against caller-registered original
  * consumers when apply=true with explicit research-only admission.
  */
@@ -327,9 +329,18 @@ function checkOne(cat,evidence,asOf){
 }
 function assessDtlDataReceiptReadiness({asOf,evidence={}}={}){
  if(!timeOK(asOf))throw Error('dtl readiness clock invalid');
- if(!evidence||typeof evidence!=='object'||Array.isArray(evidence))
-  throw Error('dtl readiness evidence invalid');
- const rows=CATALOG.map(c=>checkOne(c,evidence,asOf));
+ // Bad evidence is a fail-closed invalid-receipt verdict for every check,
+ // never a throw that could take down the readiness surface and never a
+ // silent waiting that hides a corrupt owner original. Only a bad clock
+ // throws, matching buildSystemReadiness.
+ const evidenceValid=Boolean(evidence)&&typeof evidence==='object'&&
+  !Array.isArray(evidence);
+ const rows=evidenceValid?CATALOG.map(c=>checkOne(c,evidence,asOf))
+  :CATALOG.map(c=>({key:c.key,conditionIds:[...c.ids],kind:c.kind,
+    owner:c.owner,releaseCondition:c.release,nextAction:c.next,
+    acceptanceClaimed:false,dispatchAllowed:false,status:'invalid-receipt',
+    missing:['evidence-not-object'],detail:null,receiptHash:null,
+    receiptHashes:[],contentFingerprint:null}));
  // Same receipt identity reused across checks (or across nested originals
  // of one check) is an identity conflict for the WHOLE group: rejecting
  // only the later row would let the first claim consume an original whose
@@ -348,7 +359,7 @@ function assessDtlDataReceiptReadiness({asOf,evidence={}}={}){
   r.contentFingerprint,r.missing]));
  // A misspelled evidence key must be visible, not silently waiting forever.
  const knownKeys=new Set(CATALOG.map(c=>c.key));
- const unknownEvidenceKeys=Object.keys(evidence).filter(k=>!knownKeys.has(k)).sort();
+ const unknownEvidenceKeys=evidenceValid?Object.keys(evidence).filter(k=>!knownKeys.has(k)).sort():[];
  return{schemaVersion:1,scope:'dtl-data27-receipt14-preparation-only',asOf,
   conditionCount:ALL_IDS.length,checkCount:rows.length,counts,rows,fingerprint,
   unknownEvidenceKeys,

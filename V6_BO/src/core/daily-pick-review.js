@@ -99,7 +99,15 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
 const WINDOW_EVIDENCE='complete-original-window-v1';
 // A later receipt cannot erase an earlier explicit nontradable observation.
 const tradeBlocked=b=>b.suspended===true||b.tradable===false||b.status==='suspended'||b.volume===0;
-const sameFacts=(a,b)=>['open','high','low','close','suspended','volume','corporateAction'].every(k=>a[k]===b[k])&&tradeBlocked(a)===tradeBlocked(b);
+// Corporate-action evidence completion is not a contradiction: the public
+// collector declares corporateActions unknown and writes no corporateAction,
+// so a later archive that finally declares false (with its knownAt, checked
+// in stockWindow) must be able to heal an unknown window instead of
+// conflicting with it forever. Two defined, different declarations still
+// conflict, and the chosen target archive must itself carry the declaration
+// -- an earlier archive cannot silently fill a later unknown one.
+const sameFacts=(a,b)=>['open','high','low','close','suspended','volume'].every(k=>a[k]===b[k])&&
+ (a.corporateAction===b.corporateAction||a.corporateAction===undefined||b.corporateAction===undefined)&&tradeBlocked(a)===tradeBlocked(b);
 const identityOf=pick=>({symbol:pick.code,provider:pick.source,source:pick.source,priceBasis:'unadjusted',currency:'CNY'});
 const disputed=row=>row&&(['sourceConflict','quoteSourceConflict','conflict'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
  ['status','quoteStatus','evidenceStatus'].some(k=>row[k]==='conflict'));
@@ -213,21 +221,53 @@ function stockWindow(pick,sessions,days,events,now,includePath=false){
   if(tradeBlocked(row))return {...meta,ohlc,status:'suspended-or-no-volume',windowIssueDate:date};
   if(!positive(row.volume))return {...meta,ohlc,status:'volume-unknown',windowIssueDate:date};
  }
- const actionUnresolved=[...chosen.values(),b].some(row=>row.corporateAction!==false||
-  !clock(row.corporateActionKnownAt)||row.corporateActionKnownAt>e.data.asOf);
+ const corporateActionUnknownDates=[...chosen.values(),b].filter(row=>row.corporateAction!==false||
+  !clock(row.corporateActionKnownAt)||row.corporateActionKnownAt>e.data.asOf).map(row=>row.date);
+ const actionUnresolved=corporateActionUnknownDates.length>0;
  // Raw OHLC is visible even when an intervening company action makes performance attribution unsafe.
+ // rawChangePct is always the unadjusted price change; while corporate-action
+ // evidence is unknown it must never be read as an attributed return, so the
+ // basis and the exact unresolved sessions travel with the value.
  const changePct=positive(pick.price)?(b.close/pick.price-1)*100:NaN;
  const levels=pick.plan;
  const touches=positive(levels?.target)&&positive(levels?.stop)&&levels.target>pick.price&&levels.stop<pick.price?
   {target:b.high>=levels.target,stop:b.low<=levels.stop}:null;
  const path=includePath&&!actionUnresolved&&Number.isFinite(changePct)?reviewPath(pick,windowDates,chosen,b,meta):null;
- return {...meta,ohlc,...(path?{path}:{}),rawChangePct:Number.isFinite(changePct)?changePct:null,touches,order:touches?.target&&touches?.stop?'unknown-intraday-order':null,
+ return {...meta,ohlc,...(path?{path}:{}),rawChangePct:Number.isFinite(changePct)?changePct:null,rawChangePctBasis:'unadjusted',
+  corporateActionEvidence:actionUnresolved?'unknown':'declared-no-action',
+  ...(actionUnresolved?{corporateActionUnknownDates}:{}),touches,order:touches?.target&&touches?.stop?'unknown-intraday-order':null,
   status:actionUnresolved?'corporate-action-unknown':!Number.isFinite(changePct)?'invalid-return':'observed',
   changePct:!actionUnresolved&&Number.isFinite(changePct)?changePct:null,
   ...(!actionUnresolved&&Number.isFinite(changePct)?{windowEvidenceVersion:WINDOW_EVIDENCE,windowEvidenceDates:windowDates}:{} )};
 }
 const receiptStatuses=new Set(['calendar-unknown','pending-close','missing-bar','awaiting-review','invalid-bar','conflict',
  'suspended-or-no-volume','basis-unknown','volume-unknown','corporate-action-unknown','invalid-return','observed']);
+// Standalone validation of a saved observed receipt against its own recorded
+// target. Used when the calendar is unavailable (e.g. past the bundled
+// calendar's coverage year): absence of a calendar is not evidence against an
+// already observed window, so a sweep must fail closed and preserve it
+// instead of overwriting it with calendar-unknown. Every other check --
+// source, hashes, receipt clock, arithmetic, full-session evidence -- is the
+// same strength as the calendar-backed path; a tampered receipt is not
+// preserved. When a calendar returns, the normal recomputation (including
+// conflict detection) resumes and can still supersede the preserved window.
+function savedObservedValid(saved,row,days,now){
+ if(!saved||saved.days!==days||saved.status!=='observed'||disputed(saved)||!validDay(saved.target)||
+  now<close(saved.target)||row.priceBasis!=='unadjusted'||!positive(row.price)||!validOHLC(saved.ohlc)||
+  saved.source!==row.source||!clock(saved.receivedAt)||saved.receivedAt<close(saved.target)||saved.receivedAt>now||
+  !hash(saved.archiveHash)||!hash(saved.observationHash)||typeof saved.changePct!=='number'||!Number.isFinite(saved.changePct)||
+  Math.abs(saved.changePct-(saved.ohlc.close/row.price-1)*100)>1e-8)return false;
+ if(saved.rawChangePct!==undefined){
+  const raw=(saved.ohlc.close/row.price-1)*100;
+  if(!Number.isFinite(saved.rawChangePct)||Math.abs(saved.rawChangePct-raw)>1e-8)return false;
+ }
+ // An older short-window receipt remains readable. Long windows produced
+ // before the full-session gate need genuine archive revalidation.
+ if(days===1&&saved.windowEvidenceVersion===undefined)return true;
+ const dates=saved.windowEvidenceDates;
+ return saved.windowEvidenceVersion===WINDOW_EVIDENCE&&Array.isArray(dates)&&dates.length===days&&
+  dates.at(-1)===saved.target&&dates.every((d,i)=>validDay(d)&&(!i||d>dates[i-1]));
+}
 function receiptMatches(saved,row,target,days,sessions,now){
  if(!saved||saved.target!==target||!receiptStatuses.has(saved.status)||disputed(saved)||
   saved.status==='pending-close'&&(!target||now>=close(target)))return false;
@@ -237,14 +277,9 @@ function receiptMatches(saved,row,target,days,sessions,now){
   if(raw===null?saved.rawChangePct!==null:!Number.isFinite(saved.rawChangePct)||Math.abs(saved.rawChangePct-raw)>1e-8)return false;
  }
  if(saved.status!=='observed')return saved.changePct===null;
- if(!target||now<close(target)||row.priceBasis!=='unadjusted'||!positive(row.price)||!validOHLC(saved.ohlc)||
-  saved.source!==row.source||!clock(saved.receivedAt)||saved.receivedAt<close(target)||saved.receivedAt>now||
-  !hash(saved.archiveHash)||!hash(saved.observationHash)||typeof saved.changePct!=='number'||!Number.isFinite(saved.changePct)||
-  Math.abs(saved.changePct-(saved.ohlc.close/row.price-1)*100)>1e-8)return false;
- // An older short-window receipt remains readable. Long windows produced
- // before the full-session gate need genuine archive revalidation.
+ if(!savedObservedValid(saved,row,days,now))return false;
  return days===1&&saved.windowEvidenceVersion===undefined||
-  saved.windowEvidenceVersion===WINDOW_EVIDENCE&&JSON.stringify(saved.windowEvidenceDates)===JSON.stringify(sessions.slice(0,days));
+  JSON.stringify(saved.windowEvidenceDates)===JSON.stringify(sessions.slice(0,days));
 }
 function dateList(root){
  const dir=store.privateRoot(root);
@@ -313,12 +348,27 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
      if(store.digest(validated)!==store.digest(saved))allOutcomesFromReceipt=false;
      return validated;
     }
+    // Calendar unavailable (no target session can be derived): a standalone
+    // valid observed receipt stays observed instead of degrading to
+    // calendar-unknown on every read past the calendar's coverage.
+    if(!ambiguous&&!target&&savedObservedValid(saved,row,h,now)){
+     const validated={...saved,execution:'unknown',netReturn:null,calendarPreserved:true,
+      benchmark:benchmark.closingIndex(row.benchmarkAnchor,saved.target,indexSeries,now,saved.benchmark)};
+     if(store.digest(validated)!==store.digest(saved))allOutcomesFromReceipt=false;
+     return validated;
+    }
     // A duplicate is a conflict, not whichever value was stored last.
     // A fresh write can only resolve it by re-reading the original archive.
     allOutcomesFromReceipt=false;
     if(ambiguous&&target&&now>=close(target))return {...windowBase(h,target),status:'conflict'};
    }
    const w=stockWindow(row,sessions,h,history,now);
+   // Fail closed on save: a calendar-unknown recomputation (calendar
+   // unavailable or coverage shrank) never overwrites a standalone valid
+   // observed receipt. Without such a receipt the honest calendar-unknown
+   // is saved as before; no session is ever fabricated.
+   if(save&&w.status==='calendar-unknown'&&!ambiguous&&savedObservedValid(saved,row,h,now))
+    return {...saved,calendarPreserved:true};
    if(!save&&w.status==='missing-bar')return {...w,status:'awaiting-review'};
    return {...w,benchmark:benchmark.closingIndex(row.benchmarkAnchor,w.target,indexSeries,now,saved?.target===w.target?saved?.benchmark:undefined)};
 
@@ -332,7 +382,8 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   const previousFill=savedFills.length===1?savedFills[0].evidence:null;
   const execution=save||savedFills.length?executionEvidence(row,day,fills,executionAsOf):null;
   if(!save&&(savedFills.length>1||previousFill&&store.digest(previousFill)!==store.digest(execution)))allOutcomesFromReceipt=false;
-  return {...row,execution,scenario,calendarHash:c.metadata?.sha256||null,windows};
+  return {...row,execution,scenario,calendarHash:c.metadata?.sha256||null,
+   calendarStatus:c.status,calendarReason:c.status==='available'?null:c.reason||'calendar-unavailable',windows};
  });
  // Attach the frozen per-security scan stage to each central row by exact
  // stagesHash identity: the central freeze binds the summary hash, the

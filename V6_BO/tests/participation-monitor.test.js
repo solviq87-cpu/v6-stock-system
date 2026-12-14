@@ -126,3 +126,24 @@ test('queued receipt stays unconfirmed on timeout; a later ordinary quote does n
   const f=runtimeHarness(t,{reply:{status:'unknown'}});f.setPrice(f.plan.risk.initialStop-.1);await f.runtime.tick();f.advance(2000);await f.runtime.tick();
   assert.equal(f.sends.length,1);assert.equal((await f.runtime.read()).monitor.deliveries[0].status,'unconfirmed');
 });
+
+test('a cleared non-permanent trigger drops its first at/price so re-trigger is fresh',()=>{
+  const p=input();
+  const near=evaluate(p,null,9.4,BASE);
+  const first=near.alerts.find(a=>a.kind==='approaching-risk');
+  assert.ok(first);assert.equal(first.price,9.4);assert.equal(first.at,BASE);
+  const recovered=evaluate(p,near,10,BASE+1000);
+  assert.ok(!recovered.alerts.some(a=>a.kind==='approaching-risk'));
+  assert.equal(recovered.triggers['approaching-risk'],undefined,'explicit clear by usable quote drops retained trigger');
+  const again=evaluate(p,recovered,9.3,BASE+2000);
+  const second=again.alerts.find(a=>a.kind==='approaching-risk');
+  assert.ok(second);assert.equal(second.price,9.3,'re-trigger uses the new price, not the first episode');
+  assert.equal(second.at,BASE+2000);
+  // An unusable quote is unknown, not a clear: the retained trigger survives.
+  const degraded=evaluate(p,again,9.3,BASE+3000,{quote:{...quote(9.3,BASE+3000),canNotify:false}});
+  assert.ok(degraded.triggers['approaching-risk'],'missing evidence never clears a trigger');
+  // Permanent stop trigger is never cleared by recovery.
+  const stopped=evaluate(p,recovered,8.9,BASE+4000);
+  const repair=evaluate(p,stopped,10,BASE+5000);
+  assert.ok(repair.alerts.some(a=>a.kind==='stop'&&a.historicalTrigger));
+});

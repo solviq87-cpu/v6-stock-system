@@ -57,6 +57,10 @@ function conditionView(condition, now) {
 // to that same journal and retain the original trigger and signal identity.
 function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
   let loadedDay=null, entries=new Map(), latestQuotes=new Map(), error=null,scanReceipt=null,publicScanReceipt=null;const confirmations=new Map();let publicWork=null;
+  // Codes whose journal could not be fully restored today. Creating a fresh
+  // root for them would flip history (new first price/identity over an
+  // unreadable original), so new roots fail closed until a clean restore.
+  const restoreFailed=new Set();let restoreFailedAll=false;
   const runLog=createRadarRunLog();
   const failedWrites={public:new Set(),private:new Set()};
   const receiverFile=path.join(root,'receiver-preferences.json');let receiverCache=null,receiverIdentity=null;
@@ -132,22 +136,27 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
   function restore(day) {
     if (loadedDay === day) return;
     loadedDay=day; entries=new Map(); latestQuotes=new Map(); confirmations.clear(); failedWrites.public.clear(); failedWrites.private.clear(); error=null;
+    restoreFailed.clear(); restoreFailedAll=false;
     const directory=path.join(root,day);
     try {
       if (!fs.existsSync(directory)) return;
       const codes=fs.readdirSync(directory).filter(code=>/^\d{6}$/.test(code));
       if(codes.length>6000)throw Error('journal scope exceeds safe bound');
+      // Per-code isolation: one corrupt journal must not abandon every other
+      // code's restored history. The failed code itself stays fail-closed.
       for(const code of codes) {
-        const records=journal.readEvidence(root,{date:day,code,limit:200}).records.reverse();
-        for(const record of records) {
-          const saved=record.evidence.inputs?.metrics?.opportunityRadar;
-          if(saved?.version===1 && saved.code===code && saved.observedAt<=clock() && saved.rootSignalId){
-            const old=entries.get(entryKey(saved));
-            if(!old||(saved.revision||0)>(old.revision||0))entries.set(entryKey(saved),{...saved,stateEvidenceId:record.evidence.signalId});
+        try {
+          const records=journal.readEvidence(root,{date:day,code,limit:200}).records.reverse();
+          for(const record of records) {
+            const saved=record.evidence.inputs?.metrics?.opportunityRadar;
+            if(saved?.version===1 && saved.code===code && saved.observedAt<=clock() && saved.rootSignalId){
+              const old=entries.get(entryKey(saved));
+              if(!old||(saved.revision||0)>(old.revision||0))entries.set(entryKey(saved),{...saved,stateEvidenceId:record.evidence.signalId});
+            }
           }
-        }
+        } catch { restoreFailed.add(code); error='原信号档案部分不可读，覆盖待核验'; }
       }
-    } catch { error='原信号档案部分不可读，覆盖待核验'; }
+    } catch { restoreFailedAll=true; error='原信号档案部分不可读，覆盖待核验'; }
   }
   function commit(next, quote) {
     if(!canWrite())return false;
@@ -185,6 +194,9 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     for(const [key,old] of restoring)if(!sources.has(key))sources.set(key,{...old,restored:true});
     for(const [key,source] of sources) {
       const code=source.code,old=entries.get(key),rawTime=source.ts||source.quoteAt;
+      // Incomplete restore for this code: never mint a replacement root over
+      // unreadable history. A successfully restored entry may still update.
+      if(!old&&(restoreFailedAll||restoreFailed.has(code)))continue;
       let quote=byQuote.get(code);
       const failures=source.publicMarketDiscovery===true?failedWrites.public:failedWrites.private;
       if(!source.restored&&(!validInstant(rawTime)||rawTime>now))continue;

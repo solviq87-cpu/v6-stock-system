@@ -378,3 +378,24 @@ test('conflicting copies of the same reference cannot promote the valid-looking 
   assert.match(lines.join(' '),/已关联 0\/1 .*未匹配 1 项.*缺失不等于未发送/);
  }
 });
+
+test('one corrupt journal code does not abandon other codes, and the failed code cannot mint a new root',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const q2=now=>({...quote(now),code:'600002',name:'另一股'});
+ const s2=now=>({...signal(now),code:'600002',name:'另一股',signalId:'d'.repeat(64)});
+ r.observe({signals:[signal(base),s2(base)],quotes:[quote(base),q2(base)]});
+ assert.equal(r.view({day,quotes:[quote(base),q2(base)]}).items.length,2);
+ const dir=path.join(f.root,day,'600002');
+ for(const name of fs.readdirSync(dir))fs.writeFileSync(path.join(dir,name),'{"corrupt":true}');
+ const restarted=createOpportunityRadar({...f,canWrite:()=>true});
+ let view=restarted.view({day,quotes:[quote(base),q2(base)]});
+ assert.ok(view.error,'partial restore is reported, not hidden');
+ assert.deepEqual(view.items.map(row=>row.code),['600001'],'healthy code history survives');
+ f.advance(1000);
+ restarted.observe({signals:[s2(f.clock())],quotes:[q2(f.clock())]});
+ view=restarted.view({day,quotes:[quote(f.clock()),q2(f.clock())]});
+ assert.deepEqual(view.items.map(row=>row.code),['600001'],
+  'restore-incomplete code fails closed instead of flipping to a new root history');
+ restarted.observe({signals:[signal(f.clock())],quotes:[{...quote(f.clock()),price:11}]});
+ assert.equal(restarted.view({day,quotes:[quote(f.clock())]}).items[0].code,'600001');
+});

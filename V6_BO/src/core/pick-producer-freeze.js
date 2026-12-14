@@ -224,6 +224,16 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
   group.push(event);bySource.set(key,group);
  }
  const calendars=new Map(),needed=new Map();
+ // Prior observed task receipts, for fail-closed preservation when the
+ // calendar becomes unavailable (see the calendar branch below).
+ const priorOutcome=history.filter(e=>e.data.type===OUTCOMES).at(-1),priorObservedTasks=new Map();
+ if(Array.isArray(priorOutcome?.data.facts)&&Array.isArray(priorOutcome.data.outcomeReceipts))
+  for(const fact of priorOutcome.data.facts)for(const task of Array.isArray(fact?.tasks)?fact.tasks:[]){
+   const obs=task?.observation,receipt=Array.isArray(obs)?priorOutcome.data.outcomeReceipts[obs[3]]:null;
+   if(task?.id&&obs?.[0]==='observed'&&Number.isFinite(obs[1])&&Array.isArray(obs[2])&&obs[2].length===4&&
+      obs[2].every(x=>Number.isFinite(x)&&x>0)&&Array.isArray(receipt)&&hash(receipt[2])&&hash(receipt[3]))
+    priorObservedTasks.set(task.id,{changePct:obs[1],ohlc:obs[2],receipt});
+  }
  const rows=[...cases.values()].map(row=>({...row,tasks:row.tasks.map(task=>{
   const pending={...task,status:task.status!=='registered'?task.status:now<task.dueAt?'pending-close':'awaiting-original-evidence',
    changePct:null,netReturn:null,performanceCertified:false};
@@ -237,14 +247,31 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
   if(historyStatus!=='available')return {...pending,outcomeStatus:'source-unavailable'};
   if(!calendars.has(row.code))calendars.set(row.code,readResearchCalendar({asOf:now,symbol:row.code,calendarFile}));
   const calendar=calendars.get(row.code),index=calendar.tradeDates.indexOf(row.sourceDay),sessions=index<0?[]:calendar.tradeDates.slice(index+1);
-  if(!sessions.length||sessions[task.days-1]!==task.target)return {...pending,
-   outcomeStatus:calendar.status==='available'?'calendar-conflict':'calendar-unavailable',calendarEvidenceHash:calendar.metadata?.sha256??null};
+  if(!sessions.length||sessions[task.days-1]!==task.target){
+   // Fail closed: an unavailable calendar (e.g. past the bundled calendar's
+   // coverage year) never overwrites an already observed task receipt on
+   // save, and the read view keeps it observed with the preservation
+   // disclosed. A calendar that is available but contradicts the registered
+   // target stays calendar-conflict and is not preserved over.
+   const prior=calendar.status!=='available'?priorObservedTasks.get(task.id):null;
+   if(prior)return {...pending,status:'observed',outcomeStatus:'observed',calendarPreserved:true,
+    changePct:prior.changePct,ohlc:{open:prior.ohlc[0],high:prior.ohlc[1],low:prior.ohlc[2],close:prior.ohlc[3]},
+    source:prior.receipt[0],receivedAt:prior.receipt[1],archiveHash:prior.receipt[2],
+    observationHash:prior.receipt[3],calendarEvidenceHash:prior.receipt[4]??null};
+   return {...pending,
+    outcomeStatus:calendar.status==='available'?'calendar-conflict':'calendar-unavailable',calendarEvidenceHash:calendar.metadata?.sha256??null};
+  }
   // The original central review already enforces source, basis, full window,
   // original receipt times, suspension, corrections and corporate actions.
   // Reuse it without giving independent research a formal/performance license.
   const outcome=require('./daily-pick-review').reviewOriginalPriceWindow(row,sessions,task.days,
    bySource.get(JSON.stringify([row.code,row.source]))||[],now);
-  if(outcome.status==='missing-bar'){
+  // A bar whose corporate-action evidence is unknown also needs collection:
+  // the public collector currently declares corporateActions unknown, so
+  // without this demand the window could never self-heal once a producer
+  // supplies the declaration. The window itself stays honestly unknown
+  // (changePct null) until then; nothing is promoted to observed here.
+  if(outcome.status==='missing-bar'||outcome.status==='corporate-action-unknown'){
    const key=row.source+'/'+row.code,prior=needed.get(key);
    if(!prior||task.target<prior.target)needed.set(key,{symbol:row.code,provider:row.source,target:task.target});
   }

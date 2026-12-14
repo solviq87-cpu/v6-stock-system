@@ -12,7 +12,7 @@ const {buildDailyResearchAttachment}=require('./research-daily-notice');
 const array=x=>Array.isArray(x)?x:[];
 const rootOf=options=>options.workspaceRoot||path.join(path.dirname(options.observationRoot),'research-workspace');
 function codeVersion(){
- const files=['research-workspace.js','research-storage-review.js','runtime-trace.js','research-workspace-store.js','research-workspace-decision.js','screening-research-context.js','research-workspace-analytics.js','research-evaluation-protocol.js','research-daily-conclusion.js','research-daily-notice.js','research-workspace-diagnostics.js','market-sector-stock-linkage.js','market-linkage-history.js','model-forward-evaluation.js','research-problem-intake.js','market-regime.js','multi-strategy-engine.js','../strategy/rule-comparison.js','../strategy/strategy-service.js','../strategy/universe-scanner.js','../strategy/candidate-rationale.js','../strategy/research-context-evidence.js'];
+ const files=['research-workspace.js','research-storage-review.js','runtime-trace.js','research-workspace-store.js','research-workspace-decision.js','screening-research-context.js','research-workspace-analytics.js','research-evaluation-protocol.js','research-daily-conclusion.js','research-daily-notice.js','research-workspace-diagnostics.js','market-sector-stock-linkage.js','market-linkage-history.js','model-forward-evaluation.js','research-problem-intake.js','research-problem-signal-projection.js','market-regime.js','multi-strategy-engine.js','../strategy/rule-comparison.js','../strategy/strategy-service.js','../strategy/universe-scanner.js','../strategy/candidate-rationale.js','../strategy/research-context-evidence.js'];
  return {fingerprint:store.digest(files.map(f=>({file:f,sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname,f))).digest('hex')}))),
   commit:/^[a-f0-9]{40}$/.test(process.env.V6_SOURCE_COMMIT||'')?process.env.V6_SOURCE_COMMIT:null};
 }
@@ -93,6 +93,23 @@ function saveSettings(root,input,{beforeCommit}={}){
  // the same writer authority; without a QS/C receipt it writes nothing and
  // the draft stays pending-owner-ruling. Adoption registers research only.
  if(action==='adopt-hypothesis-draft')return require('./research-experiment-entry').adoptHypothesisDraft(root,input.value,{beforeCommit});
+ // Original experiment entry actions: registration freezes hypothesis+budget
+ // before any run; run-ablation executes only a registered subcondition
+ // ablation (driver identity/budget enforced inside, result archived and
+ // surfaced via workspaceView experimentResults). Writer authority is
+ // fail-closed like draft adoption: no authority, nothing is registered,
+ // no driver process is spawned and no trial budget is consumed.
+ if(action==='register-research-experiment'||action==='run-ablation-experiment'){
+  let allowed=false;try{allowed=typeof beforeCommit==='function'&&beforeCommit()===true;}catch{}
+  if(!allowed)throw Object.assign(Error('编辑授权或主实例角色已变化，实验登记/运行取消'),{code:'WORKSPACE_AUTHORIZATION',httpStatus:403});
+  const entry=require('./research-experiment-entry');
+  const result=action==='register-research-experiment'
+   ?entry.registerExperiment(root,input.value,{beforeCommit})
+   :entry.runAblationExperiment(root,input.value?.experimentId,{beforeCommit});
+  const hash=result.registrationId&&action==='register-research-experiment'?result.registrationId:result.resultId;
+  const event=store.readEvents(root).find(e=>e.hash===hash);
+  return {...result,hash,revision:event?.revision??null,reused:result.reused===true};
+ }
  if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0)throw Error('设置写入需要预期版本');
  if(action==='preferences')return store.appendEvent(root,'preferences',store.preferenceInput(input.value),{requestId,expectedRevision,beforeCommit});
  if(action==='restore-preferences'){
@@ -115,7 +132,7 @@ function saveSettings(root,input,{beforeCommit}={}){
 }
 function saveModelForecast(root,input,{beforeCommit}={}){return modelForecast.freezeForecast(root,store.readEvents(root),input,{beforeCommit});}
 function saveResearchProblem(root,input,{beforeCommit}={}){return researchProblems.registerResearchProblem(root,input,{beforeCommit});}
-function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now()}={}){
+function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now(),detection=null,detectionSourceStatus=null}={}){
  const asOf=query.asOf??now,storageReceipt=store.readEventReceipt(root,{asOf}),events=storageReceipt.rows;
  if(query.symbol!==undefined&&!/^\d{6}$/.test(query.symbol)||query.offset!==undefined&&(!Number.isSafeInteger(query.offset)||query.offset<0)||
    query.experimentOffset!==undefined&&(!Number.isSafeInteger(query.experimentOffset)||query.experimentOffset<0||query.experimentOffset>2000)||
@@ -177,6 +194,39 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
   });
  }
 
+ // DTL detection-signal intake projection (#1079), consumed here so it is
+ // not an orphan: the caller supplies the original detection results
+ // (review cases / hypothesis drafts / diagnostics history / stratified
+ // degradation, produced by the original daily-pick review entry) and this
+ // view re-verifies eligibility against the already-registered forecast
+ // problems in the same event archive. Read-only, pending QS/C ruling,
+ // never registers, trains or promotes. Absent input is an explicit
+ // no-eligible-signal with sourceStatus disclosure, not a silent omission;
+ // malformed or future-dated input fails closed as invalid instead of
+ // being treated as empty.
+ const detectionSignalIntake=(()=>{
+  const sourceStatus=['supplied','not-supplied','source-unavailable',
+   'no-freeze','calendar-unknown'].includes(detectionSourceStatus)
+   ?detectionSourceStatus:(detection===null?'not-supplied':'supplied');
+  const empty=status=>({schemaVersion:1,
+   kind:'dtl-detection-signal-intake-readiness',asOf,status,sourceStatus,
+   signals:[],rejected:[],retained:[],
+   counts:{accepted:0,rejected:0,retained:0},
+   registeredForecastProblems:null,registeredProblemsStatus:'not-read',
+   writesPerformed:false,canTrain:false,autoPromotion:false,...store.FLAGS});
+  if(detection===null)return empty('no-eligible-signal');
+  if(!detection||typeof detection!=='object'||Array.isArray(detection)||
+     Object.keys(detection).some(k=>!['cases','hypothesisDrafts',
+      'diagnosticsHistory','stratified','asOf'].includes(k))||
+     (detection.asOf!==undefined&&
+      (!Number.isSafeInteger(detection.asOf)||detection.asOf>asOf)))
+   return empty('invalid-detection-input-fail-closed');
+  try{
+   const {asOf:_detectionAsOf,...input}=detection;
+   return {...researchProblems.reviewDetectionSignalIntake(root,input,
+    {asOf,events}),sourceStatus};
+  }catch{return empty('unavailable-fail-closed');}
+ })();
  return {schemaVersion:1,mode:'research-workspace',asOf,...store.FLAGS,
   selectedRun:latest?{id:latest.hash,sequence:latest.sequence,recordedAt:latest.recordedAt,...latest.data}:null,
   runs:{total:runs.length,offset,limit,rows:runs.slice().reverse().slice(offset,offset+limit).map(e=>({id:e.hash,recordedAt:e.recordedAt,symbol:e.data?.symbol,name:e.data?.name,provider:e.data?.provider,tradeDate:e.data?.tradeDate,regime:e.data?.regime,codeVersion:e.data?.codeVersion,readCompatibility:readClasses.get(e.hash)}))},
@@ -187,7 +237,7 @@ function workspaceView(root,query={}, {accounts={},quotes=new Map(),now=Date.now
   scorecard:{...scorecard,observations:outcomes.slice(offset,offset+limit),observationTotal:outcomes.length,attempts:attempts.slice(offset,offset+limit),attemptTotal:attempts.length,
    scope:{groups:'supported-shape-retained-visible-analyses',quarantinedAnalyses:quarantined.length,rowsSymbol:query.symbol??null,rows:'original-attempts-paginated',asOf},offset,limit,stress:[{feeBps:16,slippageBps:30,sellTaxBps:5},{feeBps:32,slippageBps:50,sellTaxBps:5}].map(cost=>({assumptions:cost,groups:analytics.scorecards(numericalEvents,{asOf,...cost}).groups}))},quality:latest&&!latestForCalculation?{status:'unavailable',reason:'所选旧记录结构不完整',sources:[],gaps:[],...store.FLAGS}:analytics.qualityReport(latestForCalculation?.data),
   inputAudit:latest&&!latestForCalculation?{status:'unavailable',reason:'所选旧记录结构不完整',...store.FLAGS}:checks.inputAudit(latestForCalculation?.data),pairedComparison:latest&&!latestForCalculation||compared&&!comparedForCalculation?{status:'unavailable',reason:'旧记录结构不完整，不能比较数值',...store.FLAGS}:checks.pairedComparison(latestForCalculation?.data,comparedForCalculation?.data),drift:checks.driftReport(numericalEvents,asOf),
-  forecastEvaluation,researchProblems:researchProblems.readResearchProblems(root,{asOf,events}),knowledgeIndex:require('./research-knowledge-index').readKnowledgeIndex(root,{asOf,events,symbol:query.symbol}),marketLinkage:linkageView,researchOverview,dailyConclusion,dailyResearchNotice,
+  forecastEvaluation,detectionSignalIntake,researchProblems:researchProblems.readResearchProblems(root,{asOf,events}),knowledgeIndex:require('./research-knowledge-index').readKnowledgeIndex(root,{asOf,events,symbol:query.symbol}),marketLinkage:linkageView,researchOverview,dailyConclusion,dailyResearchNotice,
   storageReview:storageReview.buildStorageReview(storageReceipt,{symbol:query.symbol,offset,limit},readClasses),
   readCompatibility:{selected:latest?readClasses.get(latest.hash):null,quarantinedAnalysisCount:quarantined.length,originalAnalysisCount:all.length,numericalAnalysisCount:all.length-quarantined.length,
    scope:'all-cutoff-visible-analysis-records; original identities and contents remain in the run catalog and storage review',
@@ -213,7 +263,7 @@ function exportResearch(view){
  return {schemaVersion:1,mode:'research-reproducible-export',...store.FLAGS,asOf:view.asOf,run:view.selectedRun,
   timeline:view.timeline,timelineScope:{offset:view.runs.offset,limit:view.runs.limit,total:view.timelineTotal},marketPosition:view.marketPosition,marketLinkage:view.marketLinkage,researchOverview:view.researchOverview,dailyConclusion:view.dailyConclusion,dailyResearchNotice:view.dailyResearchNotice,scorecard:view.scorecard,quality:view.quality,preferences:view.preferences.value,preferencesConfiguration:{configured:view.preferences.configured??false,researchScope:view.preferences.researchScope??'general-research',riskBudgetConfigured:view.preferences.riskBudgetConfigured??false},
   inputAudit:view.inputAudit,pairedComparison:view.pairedComparison,drift:view.drift,
-  forecastEvaluation:view.forecastEvaluation,researchProblems:view.researchProblems,knowledgeIndex:view.knowledgeIndex,
+  forecastEvaluation:view.forecastEvaluation,detectionSignalIntake:view.detectionSignalIntake??null,researchProblems:view.researchProblems,knowledgeIndex:view.knowledgeIndex,
   nativeExperiments:view.nativeExperiments,
   omitted:['实际账户持仓、成本、令牌、Webhook和私有文件路径'],scope:'selected-private-research-evidence-only'};
 }

@@ -50,9 +50,9 @@ test('complete same-session GPT snapshot evaluates every registered sub-strategy
  for(const slot of Object.values(r.subStrategyCoverage.byIdentity))assert.equal(slot.evaluated,1);
 });
 
-test('declared leaves: 8 wired native + 36 research36 + 10 playbooks, completeness never complete',()=>{
+test('declared leaves: 8 wired native + 3 engine-wired bars-only playbooks + 43 not-wired, completeness never complete',()=>{
  const r=buildStrategyRegistry();
- assert.equal(r.declaredLeafCount,54);assert.equal(r.wiredLeafCount,8);assert.equal(r.notWiredLeafCount,46);
+ assert.equal(r.declaredLeafCount,54);assert.equal(r.wiredLeafCount,8);assert.equal(r.engineWiredLeafCount,3);assert.equal(r.notWiredLeafCount,43);
  assert.equal(new Set(r.entries.map(e=>e.declaredKey)).size,54);
  // Declared keys are not formal strategy numbers: no entry mints a strategyId,
  // sourceId is verbatim-or-null, GPT pack subs keep the original identity.
@@ -64,7 +64,7 @@ test('declared leaves: 8 wired native + 36 research36 + 10 playbooks, completene
  assert.equal(r.commonDenominator.benchmarkStatus,'unknown-pending-qs');
  assert.ok(r.pendingRatification.length>=5);
  const c=summarizeSubStrategyCoverage([]);
- assert.equal(c.notWired.length,46);assert.ok(c.notWired.every(x=>x.verdict==='unknown'));
+ assert.equal(c.notWired.length,43);assert.equal(c.engineWiredLeafCount,3);assert.ok(c.notWired.every(x=>x.verdict==='unknown'));
 });
 
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');

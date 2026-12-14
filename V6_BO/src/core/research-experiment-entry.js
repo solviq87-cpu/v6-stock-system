@@ -290,7 +290,8 @@ function runAblationExperiment(root, experimentId, options = {}) {
     // data-kind removal, so the projection must stay unknown and archive
     // that boundary with the result instead of laundering it into an
     // independent-contribution claim. Market-quote arm is absent.
-    const dataKindContribution = require('./factor-shadow-evolution')
+    const factorShadow = require('./factor-shadow-evolution');
+    const dataKindContribution = factorShadow
       .projectDataKindContribution({ asOf: options.now ?? Date.now(), arms: [{
         dataKind: 'technical-pattern', scope: 'subcondition-ablation',
         cohortFingerprint: hash64(out.source?.eventHash) ? out.source.eventHash : null,
@@ -302,8 +303,13 @@ function runAblationExperiment(root, experimentId, options = {}) {
           signalDate: r.date, targetDate: null, outcomeKnownAt: null,
           receiptHash: sha(JSON.stringify(r)), withValuePct: null, withoutValuePct: null })),
       }] });
+    // 80.j incremental-study assembly over the same contribution: scope
+    // mismatch keeps every kind unknown; archived with the result so the
+    // workspace experimentResults consumer surfaces it, never a claim.
+    const dataFactorIncrementalStudy = factorShadow.projectDataFactorIncrementalStudy(
+      { contribution: dataKindContribution, asOf: options.now ?? Date.now() });
     return { methodId: out.methodId, classification: out.classification, input: out.input,
-      source: out.source, summaries: out.summaries, dataKindContribution,
+      source: out.source, summaries: out.summaries, dataKindContribution, dataFactorIncrementalStudy,
       rowCount: Array.isArray(rows) ? rows.length : null,
       // Full output is reproducible from the frozen driver + frozen archive;
       // the fingerprint binds the exact bytes without bloating the journal.

@@ -59,7 +59,7 @@ test('real batch sender persists exact signal references only for included rows,
  vm.createContext(context);
  require('./helpers/news-known-empty-fixture').install(context);
  for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows',
-  'recommendationSendOptions','prepareRecommendationDelivery','pushAll']){
+  'recommendationSendOptions','prepareRecommendationDelivery','govReleaseAll','modDayRelease','pushAll']){
   const start=src.indexOf('function '+name+'('),end=src.indexOf('\n}\n',start)+2;
   assert.ok(start>=0&&end>start);vm.runInContext(src.slice(start,end),context);
  }
