@@ -98,3 +98,44 @@ function projectEventReview({events=[],relations=[],journalRows=[],account,asOf}
  return {...empty,status:rows.length?'declared-review':'unknown',holdingsStatus:held?'current-account-association':'unknown',rows,reviewOrder,eligibleEvents:eligible.length,truncatedEvents:Math.max(0,eligible.length-100)};
 }
 module.exports={projectEventReview};
+
+// DTL 23.a preparation consumer: same-window outcome projection over the
+// original event review rows. Outcomes must match the exact event identity,
+// be known after receipt and by asOf, and carry a declared price basis.
+// Pre/post and benchmark-excess figures are descriptive only: no causal
+// impact, direction or amount is claimed for policy/announcement/shock.
+function projectEventOutcomeWindows({review=null,outcomes=[],asOf}={}){
+ const rows=Array.isArray(review?.rows)?review.rows:[];
+ const base={mode:'dtl-event-outcome-windows',originalConditions:['23.a'],asOf,
+  denominator:rows.length,causalClaim:false,impactDirection:null,impactAmount:null,
+  canTrade:false,canNotify:false,sourceAuthorityVerified:false};
+ if(!time(asOf)||!Array.isArray(outcomes)||outcomes.length>10000||rows.length>10000)
+  return {...base,status:'invalid',reason:'input-over-budget-or-asof-invalid',windows:[]};
+ const keyOf=(source,id,revision,symbol)=>JSON.stringify([source,id,revision,symbol??null]);
+ const byKey=new Map(),dup=new Set();
+ for(const o of outcomes){if(!o)continue;const k=keyOf(o.source,o.id,o.revision,o.symbol);
+  if(byKey.has(k))dup.add(k);else byKey.set(k,o);}
+ const fin=x=>typeof x==='number'&&Number.isFinite(x)&&x>=-100&&x<=1000;
+ const windows=rows.map(row=>{
+  const e=row?.event||{},k=keyOf(e.source,e.id,e.revision,row?.symbol);
+  const unknown={event:e,symbol:row?.symbol??null,status:'unknown',horizonDays:null,
+   preReturnPct:null,postReturnPct:null,benchmarkPostPct:null,excessPostPct:null};
+  if(dup.has(k))return {...unknown,reason:'duplicate-outcome-identity'};
+  const o=byKey.get(k);
+  if(!o)return {...unknown,reason:'outcome-missing'};
+  if(!Number.isSafeInteger(o.horizonDays)||o.horizonDays<1||o.horizonDays>250||
+     !time(o.outcomeKnownAt)||o.outcomeKnownAt>asOf||!time(row.receivedAt)||o.outcomeKnownAt<=row.receivedAt||
+     !str(o.priceBasis,80)||!fin(o.postReturnPct))
+   return {...unknown,reason:'outcome-window-or-known-at-invalid'};
+  return {...unknown,status:'observed',horizonDays:o.horizonDays,priceBasis:o.priceBasis,
+   preReturnPct:fin(o.preReturnPct)?o.preReturnPct:null,postReturnPct:o.postReturnPct,
+   benchmarkPostPct:fin(o.benchmarkPostPct)?o.benchmarkPostPct:null,
+   excessPostPct:fin(o.benchmarkPostPct)?o.postReturnPct-o.benchmarkPostPct:null,
+   outcomeKnownAt:o.outcomeKnownAt};});
+ return {...base,status:windows.some(w=>w.status==='observed')?'descriptive-only':'unknown',
+  observedWindows:windows.filter(w=>w.status==='observed').length,
+  unknownWindows:windows.filter(w=>w.status==='unknown').length,windows,
+  limitations:['仅合法历史资料支持的事件行进入原review；本层不认证来源权威',
+   '同窗后效为描述性对照，不证明政策/公告/外围冲击的因果影响']};
+}
+module.exports.projectEventOutcomeWindows=projectEventOutcomeWindows;

@@ -56,7 +56,7 @@ const costs = ({ feeBps = 8, slippageBps = 10, sellTaxBps = 5 } = {}) => {
 // without a structured code stay unknown, exactly as in the case contract.
 // normalizeExclusion below is only a shape adapter ({kind,status}) over the
 // same vocabulary; it must not grow its own kind list.
-const { EXCLUSION_KINDS } = require('./review-case-contract');
+const { EXCLUSION_KINDS, verifyCaseClassification, CASE_TYPES, MISSED_REASONS } = require('./review-case-contract');
 function normalizeExclusion(row) {
   const direct = row?.exclusionKind, nested = row?.exclusion?.kind;
   const structured = [direct, nested].filter(v => v !== undefined && v !== null && v !== '');
@@ -1153,3 +1153,111 @@ async function runEvolutionDiagnostics({ history, ohlcSeries = [], archive = {},
 module.exports = { buildEvolutionStatistics, runEvolutionDiagnostics, workspaceStatisticalRows, commonCohorts, strategyCompetition,
   validatedRegimeEvidence, environmentCoverage, EXCLUSION_KINDS, normalizeExclusion, exclusionStrata,
   fusionStudy, deflatedSharpe, probabilityOfBacktestOverfitting, blockBootstrap, tradeExpectation, benchmarkComparison, sensitivityStudy, overfittingStudy, readEvolutionTrialInputs, diagnosticInputsFromEvents, researchSignalDays };
+
+// DTL 41.a-d/42.a-b/44.a,44.d-g/45.a-b preparation consumer: downstream
+// statistics over the ORIGINAL review-case contract. Every case is
+// re-verified (self-reported type is never trusted), duplicate identities
+// invalidate the whole group, unknown/ordinary-non-hit stay in the
+// denominator, and no feature/exclusion stratum licenses a causal, filter
+// value or statistical-advantage claim. QS supplies any minimum sample.
+function projectCaseFeatureEvidence({classification=null,thresholds=null,minSamples=null}={}){
+ const cases=Array.isArray(classification?.cases)?classification.cases:[];
+ const base=report({kind:'dtl-case-feature-evidence',
+  originalConditions:['41.a','41.b','41.c','41.d','42.a','42.b','44.a','44.d','44.e','44.f','44.g','45.a','45.b'],
+  denominator:cases.length,statisticalAdvantageVerified:false,filterValueVerified:false,causalClaim:false});
+ if(cases.length>100000)return {...base,status:'invalid',reason:'case-count-over-budget'};
+ const keys=new Map(),dup=new Set();
+ for(const c of cases){const k=JSON.stringify([c?.freezeHash,c?.code,c?.role,c?.horizonDays??null]);
+  if(keys.has(k))dup.add(k);else keys.set(k,c);}
+ let unverified=0,duplicateExcluded=0;const verified=[];
+ for(const c of cases){
+  const k=JSON.stringify([c?.freezeHash,c?.code,c?.role,c?.horizonDays??null]);
+  if(dup.has(k)){duplicateExcluded++;continue;}
+  if(!c||!CASE_TYPES.includes(c.type)||verifyCaseClassification(c,thresholds??undefined).reason){unverified++;continue;}
+  verified.push(c);}
+ const byType=Object.fromEntries(CASE_TYPES.map(t=>[t,verified.filter(c=>c.type===t)]));
+ const numSummary=(rows,field)=>{const xs=rows.map(r=>r[field]).filter(finite);
+  return {known:xs.length,missing:rows.length-xs.length,denominator:rows.length,mean:mean(xs)};};
+ const catSummary=(rows,field)=>{const counts={};let missing=0,overflow=0;
+  for(const r of rows){const v=r[field];
+   if(typeof v==='string'&&v&&v.length<=256){if(counts[v]!=null||Object.keys(counts).length<100)counts[v]=(counts[v]||0)+1;else overflow++;}
+   else missing++;}
+  return {counts,missing,overflow,denominator:rows.length};};
+ const classes=Object.fromEntries(CASE_TYPES.map(t=>{const rows=byType[t];return [t,{
+  samples:rows.length,shareOfVerifiedPct:verified.length?100*rows.length/verified.length:null,
+  changePct:numSummary(rows,'changePct'),excessPct:numSummary(rows,'excessPct'),
+  grossOnly:rows.filter(r=>r.grossOnly).length,
+  features:{score:numSummary(rows,'score'),opposition:numSummary(rows,'opposition'),
+   sector:catSummary(rows,'sector'),ruleFingerprint:catSummary(rows,'ruleFingerprint')}}];}));
+ const missedReasons=Object.fromEntries(MISSED_REASONS.map(r=>[r,{
+  samples:byType.missed.filter(c=>c.missedReason===r).length,denominator:byType.missed.length}]));
+ const blocked=verified.filter(c=>c.role==='blocked');
+ const exclusionStrataByKind={};
+ for(const c of blocked){const k=c.exclusionKindStatus==='known'?c.exclusionKind:c.exclusionKindStatus||'unknown';
+  const s=exclusionStrataByKind[k]||(exclusionStrataByKind[k]={samples:0,correctRejection:0,missed:0,excessPctKnown:0,excessSum:0});
+  s.samples++;if(c.type==='correct-rejection')s.correctRejection++;if(c.type==='missed')s.missed++;
+  if(finite(c.excessPct)){s.excessPctKnown++;s.excessSum+=c.excessPct;}}
+ for(const s of Object.values(exclusionStrataByKind)){
+  s.meanExcessPct=s.excessPctKnown?s.excessSum/s.excessPctKnown:null;delete s.excessSum;
+  s.filterValueVerdict='unknown';}
+ const qsMin=Number.isSafeInteger(minSamples)&&minSamples>0?minSamples:null;
+ const benchmarkReady=qsMin!=null&&classes.success.excessPct.known>=qsMin&&classes.failure.excessPct.known>=qsMin;
+ return {...base,status:verified.length?'descriptive-only':'unknown',
+  verifiedCases:verified.length,unverifiedExcluded:unverified,duplicateExcluded,
+  reconciled:verified.length+unverified+duplicateExcluded===cases.length,
+  classes,missedReasons,blockedDenominator:blocked.length,exclusionStrataByKind,
+  benchmarkComparison:{status:benchmarkReady?'descriptive-only':'unknown',
+   reason:benchmarkReady?null:'qs-min-samples-or-benchmark-excess-missing',
+   successMeanExcessPct:classes.success.excessPct.mean,failureMeanExcessPct:classes.failure.excessPct.mean,
+   statisticalAdvantageVerified:false},
+  limitations:['同日多股非独立样本，案例数不等于独立样本数',
+   '共同特征为描述性占比/均值，未做多重比较校正，不证明统计优势',
+   '漏选原因与排除分层不证明设计缺陷或过滤条件因果价值，待QS/C裁定']};
+}
+
+// DTL 09.p/53.e preparation consumer: distinguish within-regime decline
+// from regime-mix shift (shift-share decomposition) for one strategy
+// version/cost basis. Verdict stays unknown without QS thresholds.
+function projectStrategyDegradationEvidence({baseline=null,current=null,qs=null}={}){
+ const base=report({kind:'dtl-strategy-degradation-evidence',originalConditions:['09.p','53.e'],
+  degradationVerified:false,autoPromotion:false});
+ const prep=p=>{
+  if(!p||typeof p.version!=='string'||!p.version||!fingerprint(p.costFingerprint)||
+     !Array.isArray(p.rows)||p.rows.length>100000)return null;
+  const seen=new Set(),byRegime=new Map();let invalid=0;
+  for(const r of p.rows){
+   const k=JSON.stringify([r?.symbol,r?.signalDate]);
+   if(!r||typeof r.symbol!=='string'||!/^\d{6}$/.test(r.symbol)||!date(r.signalDate)||
+      typeof r.regime!=='string'||!r.regime||!finite(r.netReturnPct)||seen.has(k)){invalid++;continue;}
+   seen.add(k);const g=byRegime.get(r.regime)||[];g.push(r.netReturnPct);byRegime.set(r.regime,g);}
+  return {version:p.version,costFingerprint:p.costFingerprint,invalid,
+   samples:[...byRegime.values()].reduce((n,x)=>n+x.length,0),byRegime};};
+ const a=prep(baseline),b=prep(current);
+ if(!a||!b||a.version!==b.version||a.costFingerprint!==b.costFingerprint||!a.samples||!b.samples)
+  return {...base,status:'unknown',reason:'same-version-cost-basis-or-samples-missing',
+   baselineSamples:a?.samples??null,currentSamples:b?.samples??null};
+ const regimes=[...new Set([...a.byRegime.keys(),...b.byRegime.keys()])].sort();
+ const meanOf=(p,r)=>p.byRegime.has(r)?mean(p.byRegime.get(r)):null;
+ const overall=p=>mean([...p.byRegime.values()].flat());
+ let within=0,mix=0,unmatched=0;
+ for(const r of regimes){
+  const wa=(a.byRegime.get(r)?.length||0)/a.samples,wb=(b.byRegime.get(r)?.length||0)/b.samples;
+  const ma=meanOf(a,r),mb=meanOf(b,r);
+  if(ma==null||mb==null){unmatched+=Math.abs(wb-wa);continue;}
+  within+=wa*(mb-ma);mix+=(wb-wa)*mb;}
+ const qsOk=Number.isSafeInteger(qs?.minSamples)&&qs.minSamples>0&&finite(qs?.declineThresholdPct);
+ const verdict=!qsOk||unmatched>0||a.samples<qs.minSamples||b.samples<qs.minSamples?'unknown':
+  within<=-Math.abs(qs.declineThresholdPct)?'within-regime-decline-descriptive':'no-qs-decline-observed';
+ return {...base,status:'descriptive-only',version:a.version,
+  baseline:{samples:a.samples,invalidRows:a.invalid,meanNetReturnPct:overall(a)},
+  current:{samples:b.samples,invalidRows:b.invalid,meanNetReturnPct:overall(b)},
+  totalChangePct:overall(b)-overall(a),withinRegimeEffectPct:within,regimeMixEffectPct:mix,
+  unmatchedRegimeWeight:unmatched,decompositionResidualPct:(overall(b)-overall(a))-within-mix,
+  regimes:regimes.map(r=>({regime:r,baselineSamples:a.byRegime.get(r)?.length||0,
+   currentSamples:b.byRegime.get(r)?.length||0,baselineMeanPct:meanOf(a,r),currentMeanPct:meanOf(b,r)})),
+  verdict,degradationVerified:false,
+  limitations:['分解为描述性shift-share，不证明策略真实退化或因果',
+   '环境标签口径与衰减阈值/最小样本待QS裁定；未匹配环境权重>0时verdict保持unknown']};
+}
+module.exports.projectCaseFeatureEvidence=projectCaseFeatureEvidence;
+module.exports.projectStrategyDegradationEvidence=projectStrategyDegradationEvidence;
