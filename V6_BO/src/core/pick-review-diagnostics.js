@@ -453,4 +453,113 @@ function aggregateReviewDiagnosticsHistory(dayEntries=[]){
    '身份冲突整组剔除计数；未知类型码不从文本猜测归类。'],
   canTrade:false,changesWeights:false,autoPromotion:false};
 }
-module.exports={dailyDiagnostics,buildReviewCaseIndex,originalWindowObserved,aggregateReviewDiagnosticsHistory,WARNING_CODES,FAILURE_KINDS};
+
+const nb2Day=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
+ Number.isFinite(Date.parse(d+'T00:00:00Z'))&&
+ new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+const nb2Fin=x=>typeof x==='number'&&Number.isFinite(x);
+const nb2Mean=xs=>xs.length?+(xs.reduce((a,b)=>a+b,0)/xs.length).toFixed(6):null;
+/**
+ * Repeat-recommendation decay projection (14.b). Rows are original frozen
+ * recommendations (decisionId/freezeHash identity required); outcomes are
+ * grouped by the ordinal of the recommendation for that symbol so a decay
+ * pattern can be seen without cherry-picking a later standout. Unmatured
+ * outcomes stay unknown, duplicate identities invalidate the whole input,
+ * and no decay verdict is issued without a caller/QS minimum sample.
+ */
+function projectRepeatRecommendationDecay(rows,{minSample=null}={}){
+ const base={mode:'repeat-recommendation-decay-v1',status:'unknown',ordinals:[],
+  symbols:0,acceptanceClaimed:false,canTrade:false,reason:null};
+ if(!Array.isArray(rows)||!rows.length||rows.length>200000)
+  return {...base,reason:'rows-required'};
+ if(minSample!==null&&(!Number.isSafeInteger(minSample)||minSample<1))
+  return {...base,reason:'invalid-min-sample'};
+ const seen=new Set(),bySymbol=new Map();
+ for(const r of rows){
+  const id=r?.decisionId??r?.freezeHash;
+  if(typeof id!=='string'||!id||id.length>128||seen.has(id)||
+     !/^\d{6}$/.test(r?.code||'')||!nb2Day(r?.date)||
+     !(r.maturedReturnPct===null||(nb2Fin(r.maturedReturnPct)&&r.maturedReturnPct>=-100)))
+   return {...base,reason:'invalid-or-duplicate-frozen-identity'};
+  seen.add(id);
+  if(!bySymbol.has(r.code))bySymbol.set(r.code,[]);
+  bySymbol.get(r.code).push(r);
+ }
+ const byOrdinal=new Map();
+ for(const xs of bySymbol.values()){
+  xs.sort((a,b)=>a.date.localeCompare(b.date));
+  xs.forEach((r,i)=>{
+   const ord=Math.min(i+1,5); // 5 means fifth-or-later, bounded output
+   if(!byOrdinal.has(ord))byOrdinal.set(ord,[]);
+   byOrdinal.get(ord).push(r);
+  });
+ }
+ const ordinals=[...byOrdinal].sort((a,b)=>a[0]-b[0]).map(([ordinal,xs])=>{
+  const matured=xs.filter(x=>x.maturedReturnPct!==null);
+  return {ordinal:ordinal===5?'5+':ordinal,count:xs.length,matured:matured.length,
+   unknownOutcome:xs.length-matured.length,
+   meanMaturedReturnPct:nb2Mean(matured.map(x=>x.maturedReturnPct)),
+   winRatePct:matured.length?+(100*matured.filter(x=>x.maturedReturnPct>0).length/matured.length).toFixed(4):null};
+ });
+ const first=ordinals.find(o=>o.ordinal===1),later=ordinals.filter(o=>o.ordinal!==1);
+ const decayObserved=minSample!==null&&first&&first.matured>=minSample&&
+  later.length&&later.every(o=>o.matured>=minSample)&&
+  later.every(o=>o.meanMaturedReturnPct<first.meanMaturedReturnPct)?true:
+  minSample===null?null:false;
+ return {...base,status:'descriptive-unverified',ordinals,symbols:bySymbol.size,
+  decayObserved,
+  decayBasis:minSample===null?'unknown-qs-min-sample-required':'caller-min-sample-descriptive',
+  note:'按原冻结推荐序次分组，不事后突出个股反造衰减信号；未成熟不计入均值'};
+}
+/**
+ * Score calibration / divergence projection (09.q/50.e). Frozen score at
+ * signal time against matured outcome, bucketed by caller/QS score edges.
+ * Bucket denominators and unknown outcomes are always shown; monotonicity
+ * is descriptive and a high-score advantage is claimed only when every
+ * compared bucket meets the caller minimum sample. Scores recorded after
+ * the outcome window are the caller's identity problem: rows must carry a
+ * freeze identity and signal date, duplicates invalidate the input.
+ */
+function projectScoreCalibration(rows,{edges=null,minSample=null}={}){
+ const base={mode:'score-calibration-v1',status:'unknown',buckets:[],
+  acceptanceClaimed:false,canTrade:false,reason:null};
+ if(!Array.isArray(rows)||!rows.length||rows.length>200000)
+  return {...base,reason:'rows-required'};
+ if(!Array.isArray(edges)||!edges.length||edges.length>20||
+    !edges.every((e,i)=>nb2Fin(e)&&(!i||e>edges[i-1])))
+  return {...base,reason:'qs-score-edges-required'};
+ if(minSample!==null&&(!Number.isSafeInteger(minSample)||minSample<1))
+  return {...base,reason:'invalid-min-sample'};
+ const seen=new Set(),groups=Array.from({length:edges.length+1},()=>[]);
+ for(const r of rows){
+  const id=r?.decisionId??r?.freezeHash;
+  if(typeof id!=='string'||!id||id.length>128||seen.has(id)||
+     !nb2Day(r?.date)||!nb2Fin(r?.score)||
+     !(r.maturedReturnPct===null||(nb2Fin(r.maturedReturnPct)&&r.maturedReturnPct>=-100)))
+   return {...base,reason:'invalid-or-duplicate-frozen-identity'};
+  seen.add(id);
+  let i=edges.findIndex(e=>r.score<e);if(i<0)i=edges.length;
+  groups[i].push(r);
+ }
+ const buckets=groups.map((xs,i)=>{
+  const matured=xs.filter(x=>x.maturedReturnPct!==null);
+  return {range:i===0?'<'+edges[0]:i===edges.length?'>='+edges.at(-1):
+    edges[i-1]+'-'+edges[i],
+   count:xs.length,matured:matured.length,unknownOutcome:xs.length-matured.length,
+   meanMaturedReturnPct:nb2Mean(matured.map(x=>x.maturedReturnPct)),
+   winRatePct:matured.length?+(100*matured.filter(x=>x.maturedReturnPct>0).length/matured.length).toFixed(4):null,
+   sampleBasis:minSample===null?'unknown-qs-min-sample-required':
+    matured.length>=minSample?'meets-caller-min-sample':'below-caller-min-sample-descriptive-only'};
+ });
+ const comparable=buckets.filter(b=>b.matured>0);
+ const monotonic=comparable.length>=2?
+  comparable.every((b,i)=>!i||b.meanMaturedReturnPct>=comparable[i-1].meanMaturedReturnPct):null;
+ const highScoreAdvantage=minSample!==null&&comparable.length>=2&&
+  comparable.every(b=>b.matured>=minSample)&&monotonic&&
+  comparable.at(-1).meanMaturedReturnPct>comparable[0].meanMaturedReturnPct?true:
+  minSample===null?null:false;
+ return {...base,status:'descriptive-unverified',buckets,monotonicDescriptive:monotonic,
+  highScoreAdvantage,
+  note:'评分须为信号时点冻结值；桶分母与未知全保留，无QS最小样本不宣称高分优势'};
+}
+module.exports={dailyDiagnostics,buildReviewCaseIndex,originalWindowObserved,aggregateReviewDiagnosticsHistory,WARNING_CODES,FAILURE_KINDS,projectRepeatRecommendationDecay,projectScoreCalibration};

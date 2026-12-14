@@ -1,7 +1,7 @@
 'use strict';
 const {ledgerBacktest}=require('../strategy/research-v2-position-ledger-backtest');
 const {holdoutBacktest}=require('../strategy/holdout-backtest');
-const {validateUniverseHistory,historicalUniverseCoverage}=require('./historical-universe');
+const {validateUniverseHistory,historicalUniverseCoverage,auditHistoricalRosterCompleteness}=require('./historical-universe');
 const {corporateAction}=require('./corporate-actions');
 const {institutionalReview}=require('./fayo-institutional-review');
 const {validateSettlementTable}=require('./corporate-settlements');
@@ -72,7 +72,11 @@ function validateDataset(data){
  }
  if(!['fixture','simulated','imported'].includes(data.source)&&!data.provider&&!data.datasetId)throw Error('外部数据需要provider或datasetId以便追溯');
  return {stocks:data.stocks.length,barsPerStock:length,firstDate:dates?.[0]||null,lastDate:dates?.at(-1)||null,source:data.source,asOf:data.asOf,
-  historicalCoverage:historicalUniverseCoverage(data),verifiedExternal:false};
+  historicalCoverage:historicalUniverseCoverage(data),verifiedExternal:false,
+  // Additive 04.a/04.b projection, present only when the caller supplies an
+  // authorized trade calendar; absence keeps the legacy result shape.
+  ...(Array.isArray(data.rosterCalendar)?{rosterCompleteness:
+   auditHistoricalRosterCompleteness(data.universeHistory??null,data.rosterCalendar)}:{})};
 }
 function validateBacktestConfig(history,barCount){
  if(history.institutionalReview!==undefined&&typeof history.institutionalReview!=='boolean')throw Error('制度断点复核开关必须为布尔值');
