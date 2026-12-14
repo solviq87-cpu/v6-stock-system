@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "purpose": "原DTL Muse交接剩余清单：62.f已于batch34按原条件验收（43/80、357/452），现95未验条件；非新台账/非取消",
+  "purpose": "原DTL Muse交接剩余清单：44.d-g已于batch35按原区分方法验收（43/80、361/452），现91未验条件；非新台账/非取消",
   "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
   "canonicalPath": "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
   "originalItems": 80,
@@ -54,10 +54,10 @@
     "54",
     "80"
   ],
-  "remainingConditions": 95,
+  "remainingConditions": 91,
   "historicalClassificationIntersection": {
     "A": 2,
-    "B": 61,
+    "B": 57,
     "D": 11,
     "E": 22
   },
@@ -2550,170 +2550,6 @@
       "originalTaskNumber": "44",
       "originalTaskTitle": "漏选案例研究",
       "originalRequirement": "分析明显上涨股票未选原因",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。",
-      "entryRefs": [
-        "review",
-        "statistics",
-        "native"
-      ],
-      "wiringStatus": "原冻结/理由consumer已有；真实漏选样本与原因全链未证",
-      "releaseCondition": "原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。",
-      "owner": "C原扫描/理由/归档；QS判因；DTL",
-      "existingConsumers": [
-        "freezeBoard",
-        "dailyReview",
-        "buildReviewCaseIndex",
-        "strategyCompetition",
-        "buildEvolutionStatistics",
-        "runNativeDaily",
-        "attributeIndependentStrategies",
-        "replayNativeStrategyEvidence"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/daily-pick-review.js",
-        "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/pick-producer-freeze.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js",
-        "V6_BO/src/core/native-strategy-daily-runner.js",
-        "V6_BO/src/core/independent-strategy-attribution.js",
-        "V6_BO/src/core/strategy-evidence-replay.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "44.d",
-      "originalTaskNumber": "44",
-      "originalTaskTitle": "漏选案例研究",
-      "originalRequirement": "区分异常漏扫",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。",
-      "entryRefs": [
-        "review",
-        "statistics",
-        "native"
-      ],
-      "wiringStatus": "原冻结/理由consumer已有；真实漏选样本与原因全链未证",
-      "releaseCondition": "原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。",
-      "owner": "C原扫描/理由/归档；QS判因；DTL",
-      "existingConsumers": [
-        "freezeBoard",
-        "dailyReview",
-        "buildReviewCaseIndex",
-        "strategyCompetition",
-        "buildEvolutionStatistics",
-        "runNativeDaily",
-        "attributeIndependentStrategies",
-        "replayNativeStrategyEvidence"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/daily-pick-review.js",
-        "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/pick-producer-freeze.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js",
-        "V6_BO/src/core/native-strategy-daily-runner.js",
-        "V6_BO/src/core/independent-strategy-attribution.js",
-        "V6_BO/src/core/strategy-evidence-replay.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "44.e",
-      "originalTaskNumber": "44",
-      "originalTaskTitle": "漏选案例研究",
-      "originalRequirement": "区分信号滞后",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。",
-      "entryRefs": [
-        "review",
-        "statistics",
-        "native"
-      ],
-      "wiringStatus": "原冻结/理由consumer已有；真实漏选样本与原因全链未证",
-      "releaseCondition": "原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。",
-      "owner": "C原扫描/理由/归档；QS判因；DTL",
-      "existingConsumers": [
-        "freezeBoard",
-        "dailyReview",
-        "buildReviewCaseIndex",
-        "strategyCompetition",
-        "buildEvolutionStatistics",
-        "runNativeDaily",
-        "attributeIndependentStrategies",
-        "replayNativeStrategyEvidence"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/daily-pick-review.js",
-        "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/pick-producer-freeze.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js",
-        "V6_BO/src/core/native-strategy-daily-runner.js",
-        "V6_BO/src/core/independent-strategy-attribution.js",
-        "V6_BO/src/core/strategy-evidence-replay.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "44.f",
-      "originalTaskNumber": "44",
-      "originalTaskTitle": "漏选案例研究",
-      "originalRequirement": "区分策略适用范围",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。",
-      "entryRefs": [
-        "review",
-        "statistics",
-        "native"
-      ],
-      "wiringStatus": "原冻结/理由consumer已有；真实漏选样本与原因全链未证",
-      "releaseCondition": "原scanReceipt/候选/准入保存正常排除、缺数、漏扫、晚信号、适用域/设计原因；成熟标签到后查询原链。",
-      "owner": "C原扫描/理由/归档；QS判因；DTL",
-      "existingConsumers": [
-        "freezeBoard",
-        "dailyReview",
-        "buildReviewCaseIndex",
-        "strategyCompetition",
-        "buildEvolutionStatistics",
-        "runNativeDaily",
-        "attributeIndependentStrategies",
-        "replayNativeStrategyEvidence"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/daily-pick-review.js",
-        "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/pick-producer-freeze.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js",
-        "V6_BO/src/core/native-strategy-daily-runner.js",
-        "V6_BO/src/core/independent-strategy-attribution.js",
-        "V6_BO/src/core/strategy-evidence-replay.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "44.g",
-      "originalTaskNumber": "44",
-      "originalTaskTitle": "漏选案例研究",
-      "originalRequirement": "区分真实设计缺陷",
       "originalVerificationUnchanged": "未逐条件验收",
       "category": "B",
       "reason": "现有排除/证据/扫描与复盘原因可承接区分；尚无真实突出未选股的同期完整原因链。",
