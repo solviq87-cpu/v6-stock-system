@@ -104,4 +104,76 @@ function assessObservedTiming(snapshot,scores,cutoff){
    reason:aligned?'声明的截点一致，仍未经数据来源认证':'缺少完整的观察、可知或统一截点；仅保留旧研究分类'};
  }catch(e){return fail(e.message);}
 }
-module.exports={researchInstant,assessObservedTiming};
+
+/**
+ * Intraday response-chain projection (15.a/15.b/18.a). Each event carries
+ * the actual clocks of risk detection, data update, strategy response and
+ * notification; segment delays are reported only where both endpoints are
+ * present and ordered. A missing segment is unknown, never zero, and a
+ * reversed clock invalidates that event instead of producing a negative
+ * delay. State sequences are counted for rapid changes/reversals
+ * descriptively; no latency budget is invented here (budgets belong to the
+ * owning C/A contract).
+ */
+const CHAIN_STAGES=['eventAt','detectedAt','dataUpdatedAt','strategyRespondedAt','notifiedAt'];
+function projectIntradayResponseChain(events,{asOf=null}={}){
+ const base={mode:'intraday-response-chain-v1',status:'unknown',events:[],
+  segmentSummary:{},stateChanges:null,acceptanceClaimed:false,canTrade:false,
+  canNotify:false,reason:null};
+ if(!Array.isArray(events)||!events.length||events.length>10000)
+  return {...base,reason:'events-required'};
+ const cutoff=asOf===null?null:researchInstant(asOf);
+ if(asOf!==null&&cutoff===null)return {...base,reason:'invalid-asof'};
+ const out=[],segments={};
+ for(let i=1;i<CHAIN_STAGES.length;i++)
+  segments[CHAIN_STAGES[i-1]+'->'+CHAIN_STAGES[i]]=[];
+ const seen=new Set();let stateChanges=0,reversals=0,stateKnown=0;
+ for(const e of events){
+  if(!e||typeof e.eventId!=='string'||!e.eventId||e.eventId.length>128||seen.has(e.eventId))
+   return {...base,reason:'invalid-or-duplicate-event-id'};
+  seen.add(e.eventId);
+  const stamps={};let invalid=false;
+  for(const k of CHAIN_STAGES){
+   if(e[k]===undefined||e[k]===null){stamps[k]=null;continue;}
+   const t=researchInstant(e[k]);
+   if(t===null||(cutoff!==null&&t>cutoff))invalid=true;else stamps[k]=t;
+  }
+  const present=CHAIN_STAGES.filter(k=>stamps[k]!==null);
+  for(let i=1;i<present.length;i++)
+   if(stamps[present[i]]<stamps[present[i-1]])invalid=true;
+  const delays={};
+  for(let i=1;i<CHAIN_STAGES.length;i++){
+   const a=stamps[CHAIN_STAGES[i-1]],b=stamps[CHAIN_STAGES[i]],key=CHAIN_STAGES[i-1]+'->'+CHAIN_STAGES[i];
+   delays[key]=!invalid&&a!==null&&b!==null?b-a:null;
+   if(delays[key]!==null)segments[key].push(delays[key]);
+  }
+  let changes=null,rev=null;
+  if(Array.isArray(e.stateSequence)&&e.stateSequence.length&&e.stateSequence.length<=1000&&
+     e.stateSequence.every(s=>typeof s==='string'&&s.length>0&&s.length<=64)){
+   changes=0;rev=0;stateKnown++;
+   for(let i=1;i<e.stateSequence.length;i++)
+    if(e.stateSequence[i]!==e.stateSequence[i-1])changes++;
+   for(let i=2;i<e.stateSequence.length;i++)
+    if(e.stateSequence[i]===e.stateSequence[i-2]&&e.stateSequence[i]!==e.stateSequence[i-1])rev++;
+   stateChanges+=changes;reversals+=rev;
+  }
+  out.push({eventId:e.eventId,stamps,delaysMs:delays,
+   complete:!invalid&&present.length===CHAIN_STAGES.length,
+   status:invalid?'invalid-clock-order-or-future':
+    present.length===CHAIN_STAGES.length?'complete-chain':'partial-chain-unknown-segments',
+   stateChanges:changes,stateReversals:rev});
+ }
+ const segmentSummary=Object.fromEntries(Object.entries(segments).map(([k,xs])=>{
+  if(!xs.length)return[k,{count:0,medianMs:null,maxMs:null}];
+  const sorted=[...xs].sort((a,b)=>a-b);
+  return[k,{count:xs.length,
+   medianMs:sorted[Math.floor((sorted.length-1)/2)],maxMs:sorted.at(-1)}];
+ }));
+ return {...base,status:out.some(e=>e.status!=='invalid-clock-order-or-future')?
+   'descriptive-unverified':'unknown',
+  events:out,segmentSummary,
+  stateChanges:stateKnown?{eventsWithState:stateKnown,totalChanges:stateChanges,
+   totalReversals:reversals}:null,
+  note:'分段延迟仅在两端时钟齐全且有序时报告；缺段为未知不补零，延迟预算归C/A合同'};
+}
+module.exports={researchInstant,assessObservedTiming,projectIntradayResponseChain};
