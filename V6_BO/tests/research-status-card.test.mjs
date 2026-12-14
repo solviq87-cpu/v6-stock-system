@@ -1,4 +1,5 @@
 import test from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {PUBLISHED_RESEARCH} from '../public/nova/published-research-data.mjs';
 import {readPublishedResearch} from '../public/nova/published-research-contract.mjs';
@@ -40,4 +41,13 @@ test('historical cutoff excludes later publications and invalid cutoff shows not
  assert.ok(before.total<records.length,'later sealed publications cannot leak into an earlier cutoff');
  const invalid=projectResearchStatus(records,{asOf:Date.now()+60000});
  assert.equal(invalid.validCutoff,false);assert.equal(invalid.total,0);
+});
+
+test('status card summary inherits card ink instead of dark-theme lavender',()=>{
+ // Regression: bare <summary> took global summary{color:#d9bee9} onto the
+ // light evolution surface (contrast 1.503 < 4.5 in fayo-browser-check,
+ // workspace-lab/evolution-390 and -1366). The card root is not a
+ // fy-panel/fy-details, so the product-shell inherit rule does not reach it.
+ const css=fs.readFileSync(new URL('../public/nova/fayo.css',import.meta.url),'utf8');
+ assert.match(css,/\.fy-research-status summary\{color:inherit\}/);
 });

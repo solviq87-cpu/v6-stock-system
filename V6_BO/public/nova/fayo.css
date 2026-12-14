@@ -2559,6 +2559,8 @@ body{background:linear-gradient(165deg,#051026 0%,#08142b 55%,#050e20 100%);colo
 .fy-research-status .fy-card-facts>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
 .fy-research-status .fy-card-facts dt{opacity:.75;font-size:13px}
 .fy-research-status .fy-card-facts dd{margin:0;font-weight:600;text-align:left}
+/* Bare summary would inherit the global dark-theme lavender (#d9bee9) and fail contrast on the light evolution surface; inherit the card ink like fy-panel/fy-details summaries. */
+.fy-research-status summary{color:inherit}
 @media(max-width:600px){.fy-research-status{padding:10px}.fy-research-status .fy-card-facts{grid-template-columns:1fr}}
 
 /* FAYO shared pink-purple interaction palette (desktop + phone).
