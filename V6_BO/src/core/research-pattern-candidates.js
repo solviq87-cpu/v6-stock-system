@@ -78,4 +78,95 @@ function projectResearchPatternCandidates(window){
    independentEvidenceCount:null,combinedScore:null,probability:null,rankingModified:false,sharedInput:true},
   verifiedLive:false,sourceAndFinalityCertified:false,canTrade:false};
 }
-module.exports={projectResearchPatternCandidates};
+// --- DTL 32.h: pattern hit quality by pre-declared market environment ---
+// Environment definitions were declared BEFORE any stratified run (2026-12-14)
+// and are frozen here; choosing a definition after seeing results is forbidden.
+// Main: sign of the compounded equal-weight (Shanghai+Shenzhen)/2 daily index
+// change over the last 20 derived pairs ending on or before the formation date
+// (all known at that date's close); fewer than 20 pairs => 'unknown'; exactly
+// zero cumulative => 'flat'. Sensitivity: same-day pair direction:
+// both-up / both-down / divergent (any other sign combination incl. flat);
+// no pair on the formation date => 'unknown'.
+const PATTERN_ENVIRONMENT_DEFINITION=Object.freeze({
+ version:'dtl32h-pattern-environment-v1',declaredBeforeRun:true,
+ main:'sign of compounded equal-weight two-index change over last 20 derived pairs ending on/before formation date; <20 pairs=unknown; zero=flat',
+ sensitivity:'same-day pair both-up/both-down/divergent; no pair that date=unknown',
+ horizons:Object.freeze([1,3,5,10,20])});
+const ENV_STATES=['pass','fail','unknown'];
+function projectPatternEnvironmentQuality({nativeArchive=null,publicArchive=null,indexArchive=null}={}){
+ const invalid=reason=>({schemaVersion:1,mode:'pattern-environment-quality',status:'invalid',reason,
+  definition:PATTERN_ENVIRONMENT_DEFINITION,patterns:[],cells:{main:[],sensitivity:[]},
+  environmentByDate:[],canTrade:false,verifiedLive:false,statisticalAdvantageVerified:false});
+ const natRows=nativeArchive?.rows,pubRows=publicArchive?.rows,pairs=indexArchive?.computed?.derivedPairs;
+ if(!Array.isArray(natRows)||!Array.isArray(pubRows)||!Array.isArray(pairs)||!natRows.length)return invalid('archive-rows-missing');
+ if(natRows.length!==pubRows.length)return invalid('archive-row-count-mismatch');
+ const horizons=PATTERN_ENVIRONMENT_DEFINITION.horizons;
+ const formations=[];const patternIds=[];
+ for(let i=0;i<natRows.length;i++){
+  const a=natRows[i],b=pubRows[i];
+  if(!a||!b||typeof a.date!=='string'||a.date!==b.date)return invalid('formation-date-mismatch');
+  if(i&&!(formations[i-1].date<a.date))return invalid('formation-dates-not-increasing');
+  if(!Array.isArray(a.patterns)||!Array.isArray(b.candidates))return invalid('pattern-rows-missing');
+  const statuses={};
+  for(const p of [...b.candidates,...a.patterns]){
+   if(!p||typeof p.id!=='string'||!ENV_STATES.includes(p.status)||p.id in statuses)return invalid('pattern-state-invalid');
+   statuses[p.id]=p.status;if(!patternIds.includes(p.id))patternIds.push(p.id);
+  }
+  if(Object.keys(statuses).length!==patternIds.length)return invalid('pattern-set-mismatch');
+  // Both archives must carry identical labels; disagreement fails closed.
+  const labelOf=(row,h)=>Array.isArray(row.labels)?row.labels.find(l=>l?.horizon===h):null;
+  const labels={};
+  for(const h of horizons){
+   const la=labelOf(a,h),lb=labelOf(b,h);
+   if(!la||!lb||la.state!==lb.state||la.priceChangePct!==lb.priceChangePct)return invalid('label-mismatch');
+   if(la.state==='available-price-change'){if(!finite(la.priceChangePct))return invalid('label-value-invalid');}
+   else if(la.state==='immature-at-archive-cutoff'){if(la.priceChangePct!==null)return invalid('immature-label-has-value');}
+   else return invalid('label-state-unknown');
+   labels[h]=la;
+  }
+  formations.push({date:a.date,statuses,labels});
+ }
+ // Index pairs must join onto formation dates; only the earliest formation
+ // date may lack a pair (no prior close). Any other gap fails closed.
+ const dateSet=new Set(formations.map(f=>f.date));const pairByDate=new Map();
+ for(const p of pairs){
+  if(!p||typeof p.date!=='string'||!dateSet.has(p.date)||pairByDate.has(p.date))return invalid('index-pair-date-join-failed');
+  if(!finite(p.shanghai?.priceChangePct)||!finite(p.shenzhen?.priceChangePct))return invalid('index-pair-value-invalid');
+  pairByDate.set(p.date,p);
+ }
+ for(let i=1;i<formations.length;i++)if(!pairByDate.has(formations[i].date))return invalid('index-pair-date-missing');
+ const orderedPairs=formations.map(f=>pairByDate.get(f.date)).filter(Boolean);
+ const signOf=v=>v>0?'up':v<0?'down':'flat';
+ const environmentByDate=formations.map(f=>{
+  const usable=orderedPairs.filter(p=>p.date<=f.date);
+  let main='unknown',cumulativePct=null;
+  if(usable.length>=20){
+   cumulativePct=(usable.slice(-20).reduce((acc,p)=>acc*(1+(p.shanghai.priceChangePct+p.shenzhen.priceChangePct)/200),1)-1)*100;
+   main=signOf(cumulativePct);
+  }
+  const same=pairByDate.get(f.date);
+  const sensitivity=!same?'unknown':(same.shanghai.priceChangePct>0&&same.shenzhen.priceChangePct>0)?'both-up'
+   :(same.shanghai.priceChangePct<0&&same.shenzhen.priceChangePct<0)?'both-down':'divergent';
+  return {date:f.date,main,mainCumulativePct:cumulativePct,mainPairsUsed:Math.min(usable.length,20),sensitivity};
+ });
+ const median=values=>{const s=[...values].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;};
+ const cellsFor=key=>{const cells=[];
+  for(const id of patternIds)for(const state of ENV_STATES){
+   const envs=[...new Set(environmentByDate.map(e=>e[key]))].sort();
+   for(const environment of envs)for(const horizon of horizons){
+    const rows=formations.filter((f,i)=>f.statuses[id]===state&&environmentByDate[i][key]===environment);
+    const values=rows.filter(f=>f.labels[horizon].state==='available-price-change').map(f=>f.labels[horizon].priceChangePct);
+    cells.push({patternId:id,state,environment,horizon,formationRows:rows.length,n:values.length,
+     immature:rows.length-values.length,meanPct:values.length?mean(values):null,
+     medianPct:values.length?median(values):null});
+   }
+  }return cells;};
+ const patterns=patternIds.map(id=>({id,counts:Object.fromEntries(ENV_STATES.map(s=>[s,formations.filter(f=>f.statuses[id]===s).length]))}));
+ return {schemaVersion:1,mode:'pattern-environment-quality',status:'observed',
+  definition:PATTERN_ENVIRONMENT_DEFINITION,formationRows:formations.length,indexPairs:pairs.length,
+  from:formations[0].date,through:formations.at(-1).date,patterns,environmentByDate,
+  cells:{main:cellsFor('main'),sensitivity:cellsFor('sensitivity')},
+  overlappingWindows:true,independentSamples:null,canTrade:false,verifiedLive:false,
+  statisticalAdvantageVerified:false};
+}
+module.exports={projectResearchPatternCandidates,projectPatternEnvironmentQuality,PATTERN_ENVIRONMENT_DEFINITION};

@@ -887,3 +887,30 @@ function projectDataKindContribution({arms=[],qs=null,asOf=Date.now()}={}){
    '行情/技术形态独立贡献裁定待QS与真实同窗配对样本，不触发因子晋级或调权']};
 }
 module.exports.projectDataKindContribution=projectDataKindContribution;
+
+// DTL 80.j preparation assembly: form the data/factor incremental-value
+// study from the original data-kind contribution consumer (49.a/49.f),
+// retaining unknown/failed kinds. Independent contribution is never
+// claimed here; that verdict stays with QS and real paired samples.
+function projectDataFactorIncrementalStudy({contribution=null,arms=null,qs=null,asOf=Date.now()}={}){
+ const source=Array.isArray(arms)?projectDataKindContribution({arms,qs,asOf}):contribution;
+ const base={schemaVersion:1,kind:'dtl-data-factor-incremental-study',
+  originalConditions:['80.j'],formed:true,independentContributionVerified:false,
+  acceptanceRegistered:false,canTrade:false,autoPromotion:false,
+  productionWeightsChanged:false};
+ if(!source||source.kind!=='dtl-data-kind-contribution'||!Array.isArray(source.results))
+  return {...base,status:'unknown',reason:'contribution-projection-not-supplied',
+   kinds:[],missingKinds:['market-quote','technical-pattern']};
+ const kinds=source.results.map(r=>({dataKind:r.dataKind??null,
+  originalCondition:r.originalCondition??null,status:r.status,
+  pairedSamples:r.pairedSamples??0,
+  meanPairedDifferencePct:r.meanPairedDifferencePct??null,
+  verdict:r.verdict??'unknown',reason:r.reason??null}));
+ const present=new Set(kinds.filter(k=>k.status==='descriptive-only').map(k=>k.dataKind));
+ return {...base,status:kinds.some(k=>k.status==='descriptive-only')?'descriptive-only':'unknown',
+  kinds,missingKinds:['market-quote','technical-pattern'].filter(k=>!present.has(k)),
+  unknownKinds:kinds.filter(k=>k.status!=='descriptive-only').map(k=>k.dataKind),
+  limitations:['形成增量价值研究汇编不等于独立贡献已识别；失败/未知kind保留不删除',
+   ...(source.limitations||[])]};
+}
+module.exports.projectDataFactorIncrementalStudy=projectDataFactorIncrementalStudy;

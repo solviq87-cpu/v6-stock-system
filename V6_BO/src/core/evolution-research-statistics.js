@@ -1212,8 +1212,24 @@ function projectCaseFeatureEvidence({classification=null,thresholds=null,minSamp
  const missedReasons=Object.fromEntries(MISSED_REASONS.map(r=>[r,{
   samples:byType.missed.filter(c=>c.missedReason===r).length,denominator:byType.missed.length}]));
  const blocked=verified.filter(c=>c.role==='blocked');
+ // Blocked rows whose exclusion identity is unknown-kind/conflict/missing
+ // stay type unknown and never enter learning, but 45.a observation must
+ // not silently drop them from the strata denominator: when identity and
+ // mature outcome are otherwise sane and thresholds were declared, they
+ // form their own status stratum (correctRejection/missed stay 0 because
+ // the type was refused, never guessed into a known kind).
+ const thresholdsSane=(t)=>t&&finite(t.successPct)&&finite(t.missedPct)
+  &&t.successPct>=-100&&t.successPct<=100&&t.missedPct>t.successPct&&t.missedPct<=1000;
+ const strataOnlyBlocked=cases.filter(c=>c&&c.role==='blocked'&&c.type==='unknown'
+  &&['unknown-kind','conflict','missing'].includes(c.exclusionKindStatus)
+  &&/^\d{6}$/.test(c.code||'')&&fingerprint(c.freezeHash)
+  &&finite(c.changePct)&&c.changePct>=-100&&c.changePct<=1000
+  &&(c.excessPct==null||(finite(c.excessPct)&&finite(c.benchmarkPct)
+    &&Math.abs(c.excessPct-(c.changePct-c.benchmarkPct))<=1e-9))
+  &&thresholdsSane(thresholds??c.thresholds)
+  &&!dup.has(JSON.stringify([c.freezeHash,c.code,c.role])));
  const exclusionStrataByKind={};
- for(const c of blocked){const k=c.exclusionKindStatus==='known'?c.exclusionKind:c.exclusionKindStatus||'unknown';
+ for(const c of [...blocked,...strataOnlyBlocked]){const k=c.exclusionKindStatus==='known'?c.exclusionKind:c.exclusionKindStatus||'unknown';
   const s=exclusionStrataByKind[k]||(exclusionStrataByKind[k]={samples:0,correctRejection:0,missed:0,excessPctKnown:0,excessSum:0});
   s.samples++;if(c.type==='correct-rejection')s.correctRejection++;if(c.type==='missed')s.missed++;
   if(finite(c.excessPct)){s.excessPctKnown++;s.excessSum+=c.excessPct;}}
@@ -1229,7 +1245,16 @@ function projectCaseFeatureEvidence({classification=null,thresholds=null,minSamp
   verifiedCases:verified.length,unverifiedExcluded:unverified,duplicateExcluded,
   unverifiedMissedReasonExcluded,unverifiedByType,
   reconciled:verified.length+unverified+duplicateExcluded===cases.length,
-  classes,missedReasons,blockedDenominator:blocked.length,exclusionStrataByKind,nextAction,
+  classes,missedReasons,blockedDenominator:blocked.length+strataOnlyBlocked.length,
+  verifiedBlockedDenominator:blocked.length,strataOnlyBlocked:strataOnlyBlocked.length,
+  exclusionStrataByKind,
+  // 42.a "共同"至少需要两个成功样本才谈得上共同；空/单样本明示不足，
+  // QS minSamples 未声明或未达时也只作描述，不冒充共同特征成立。
+  successSampleStatus:classes.success.samples===0?'unknown-no-success-samples'
+   :classes.success.samples===1?'insufficient-single-success-sample'
+   :qsMin==null||classes.success.samples<qsMin
+    ?'descriptive-only-qs-min-samples-undeclared-or-unmet':'descriptive-only',
+  nextAction,
   benchmarkComparison:{status:benchmarkReady?'descriptive-only':'unknown',
    reason:benchmarkReady?null:'qs-min-samples-or-benchmark-excess-missing',
    successMeanExcessPct:classes.success.excessPct.mean,failureMeanExcessPct:classes.failure.excessPct.mean,
@@ -1319,3 +1344,100 @@ function projectStrategyDegradationEvidence({baseline=null,current=null,qs=null,
 }
 module.exports.projectCaseFeatureEvidence=projectCaseFeatureEvidence;
 module.exports.projectStrategyDegradationEvidence=projectStrategyDegradationEvidence;
+
+// DTL 09.j/l/m/n/o/r preparation consumer: recent-period strategy/case
+// evidence over the ORIGINAL review-case contract. Cases are re-verified,
+// duplicates excluded as a group, period membership uses the mature target
+// date only, and denominator completeness stays unknown unless the caller
+// declares the frozen-signal denominator. QS supplies any minimum sample;
+// anomaly-caused missed (09.r) is only a candidate subset (missed-scan /
+// missing-data / late-signal reasons) — market-anomaly causation is never
+// claimed without a QS definition.
+function projectRecentStrategyCaseEvidence({classification=null,period=null,declaredDenominator=null,thresholds=null,qs=null}={}){
+ const cases=Array.isArray(classification?.cases)?classification.cases:[];
+ const base=report({kind:'dtl-recent-strategy-case-evidence',
+  originalConditions:['09.j','09.l','09.m','09.n','09.o','09.r'],
+  statisticalAdvantageVerified:false,causalClaim:false,acceptanceRegistered:false});
+ if(cases.length>100000)return {...base,status:'invalid',reason:'case-count-over-budget'};
+ const periodOk=date(period?.from)&&date(period?.to)&&period.from<=period.to;
+ const keys=new Map(),dup=new Set();
+ for(const c of cases){const k=JSON.stringify([c?.freezeHash,c?.code,c?.role,c?.horizonDays??null]);
+  if(keys.has(k))dup.add(k);else keys.set(k,c);}
+ let unverified=0,duplicateExcluded=0,outOfPeriod=0,periodUnknown=0;const verified=[];
+ for(const c of cases){
+  const k=JSON.stringify([c?.freezeHash,c?.code,c?.role,c?.horizonDays??null]);
+  if(dup.has(k)){duplicateExcluded++;continue;}
+  if(!c||!CASE_TYPES.includes(c.type)||verifyCaseClassification(c,thresholds??undefined).reason){unverified++;continue;}
+  if(!periodOk||!date(c.target)){periodUnknown++;continue;}
+  if(c.target<period.from||c.target>period.to){outOfPeriod++;continue;}
+  verified.push(c);}
+ const declared=Number.isSafeInteger(declaredDenominator?.frozenSignals)&&declaredDenominator.frozenSignals>=0
+  ?declaredDenominator.frozenSignals:null;
+ const accounted=verified.length+unverified+duplicateExcluded+outOfPeriod+periodUnknown;
+ const completeness=declared==null?'unknown':accounted>declared?'denominator-conflict':
+  accounted===declared?'declared-denominator-reconciled':'declared-denominator-not-fully-supplied';
+ const qsMin=Number.isSafeInteger(qs?.minSamples)&&qs.minSamples>0?qs.minSamples:null;
+ const section=(condition,rows,denominator)=>({
+  originalCondition:condition,samples:rows.length,denominator,
+  sharePct:denominator?100*rows.length/denominator:null,
+  meanChangePct:mean(rows.map(r=>r.changePct).filter(finite)),
+  meanExcessPct:mean(rows.map(r=>r.excessPct).filter(finite)),
+  excessKnown:rows.filter(r=>finite(r.excessPct)).length,
+  grossOnly:rows.filter(r=>r.grossOnly).length,
+  verdict:qsMin!=null&&rows.length>=qsMin&&completeness==='declared-denominator-reconciled'
+   ?'descriptive-only':'unknown'});
+ const by=t=>verified.filter(c=>c.type===t);
+ const selected=verified.filter(c=>c.role==='selected');
+ const missed=by('missed');
+ const anomalyReasons=['missed-scan','missing-data','late-signal'];
+ const anomalyCandidates=missed.filter(c=>anomalyReasons.includes(c.missedReason));
+ return {...base,status:verified.length?'descriptive-only':'unknown',
+  period:periodOk?{from:period.from,to:period.to,basis:'mature-target-date'}:null,
+  denominator:{suppliedCases:cases.length,verifiedInPeriod:verified.length,
+   unverifiedExcluded:unverified,duplicateExcluded,outOfPeriod,periodUnknown,
+   declaredFrozenSignals:declared,completeness,reconciled:accounted===cases.length},
+  strategyPerformance:{...section('09.j',selected,verified.length),
+   success:by('success').length,failure:by('failure').length},
+  identifiedOpportunities:section('09.l',by('success'),verified.length),
+  missedOpportunities:{...section('09.m',missed,verified.length),
+   missedReasons:Object.fromEntries(MISSED_REASONS.map(r=>[r,missed.filter(c=>c.missedReason===r).length]))},
+  failureSignals:section('09.n',by('failure'),verified.length),
+  correctRejections:section('09.o',by('correct-rejection'),verified.length),
+  anomalyMissedCandidates:{...section('09.r',anomalyCandidates,missed.length),
+   candidateReasons:anomalyReasons,verdict:'unknown',
+   reason:'qs-market-anomaly-definition-and-frozen-denominator-required'},
+  ordinaryNonHit:by('ordinary-non-hit').length,unknownCases:by('unknown').length,
+  limitations:['同日多股非独立样本；冻结全分母未声明时完整性为unknown，不冒充全市场策略表现',
+   '09.r仅为漏扫/缺数/迟到信号候选子集，行情异常因果待QS定义与C冻结原件',
+   '描述性均值未做多重比较校正，不证明统计优势；阈值与最小样本外供QS']};
+}
+
+// DTL 80.i preparation assembly: form the four-type sample study from the
+// original case-feature consumer, disclosing missing types and denominator
+// gaps. Forming the study does not establish that real four-type samples
+// exist or are independently verified.
+function projectFourTypeSampleStudy({classification=null,thresholds=null,minSamples=null}={}){
+ const evidence=projectCaseFeatureEvidence({classification,thresholds,minSamples});
+ const four=['success','failure','missed','correct-rejection'];
+ const types=Object.fromEntries(four.map(t=>[t,{
+  samples:evidence.classes?.[t]?.samples??0,
+  shareOfVerifiedPct:evidence.classes?.[t]?.shareOfVerifiedPct??null,
+  meanExcessPct:evidence.classes?.[t]?.excessPct?.mean??null}]));
+ const missingTypes=four.filter(t=>!types[t].samples);
+ return report({kind:'dtl-four-type-sample-study',originalConditions:['80.i'],
+  status:evidence.status,formed:true,realSamplesEstablished:false,
+  acceptanceRegistered:false,statisticalAdvantageVerified:false,
+  denominator:evidence.denominator,verifiedCases:evidence.verifiedCases,
+  unverifiedExcluded:evidence.unverifiedExcluded,duplicateExcluded:evidence.duplicateExcluded,
+  reconciled:evidence.reconciled,types,missingTypes,
+  ordinaryNonHit:evidence.classes?.['ordinary-non-hit']?.samples??0,
+  unknownCases:evidence.classes?.unknown?.samples??0,
+  missedReasons:evidence.missedReasons??null,
+  benchmarkComparison:evidence.benchmarkComparison??null,
+  studyFingerprint:hash({types,denominator:evidence.denominator,
+   verifiedCases:evidence.verifiedCases,missingTypes}),
+  limitations:['形成研究汇编不等于四类真实样本已成立；缺失类型与未知分母如实保留',
+   ...(evidence.limitations||[])]});
+}
+module.exports.projectRecentStrategyCaseEvidence=projectRecentStrategyCaseEvidence;
+module.exports.projectFourTypeSampleStudy=projectFourTypeSampleStudy;

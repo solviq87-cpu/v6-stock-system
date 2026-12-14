@@ -1,6 +1,6 @@
-# Muse接续：原80项中的未验条件（原96，现91）
+# Muse接续：原80项中的未验条件（原96，现84）
 
-原80/452不变。62.f已于batch34、44.d-g已于batch35按原条件验收，正式43/361；剩余整项37，细项91。分类沿旧111审查求交：A2/B57/C0/D11/E22；不把历史分类冒充当前全部外阻。
+原80/452不变。62.f已于batch34、44.d-g已于batch35、54.a/80.i已于batch36按原条件有限验收（09.f降级不签），正式43/363；剩余整项37，细项89。分类沿旧111审查求交：A2/B57/C0/D11/E22；不把历史分类冒充当前全部外阻。
 
 机器可读原句、入口、方法、owner、解除条件见 [完整JSON](MUSE_REMAINING_96_20261213.json)。
 
@@ -46,19 +46,6 @@
 
 源码/证据：`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`；`V6_BO/src/core/observed-market-regime.js`；`V6_BO/src/core/market-regime.js`；`V6_BO/src/core/market-mechanism-risk.js`。
 
-## 09.b｜近期A股真实行情专项
-
-核查指数与个股表现
-
-状态：未逐条件验收；继承分类：B；责任：DAT/C原市场供数；DTL原回放。
-
-依据：原指数/广度/涨跌/限停消费者已存在；有限归档缺同日合格市场分母，不能以单股补市场。
-
-接线：现有方法与日线归档已具备；全市同窗输入接入/回执未证
-
-解除/完成条件：复用既有market snapshot/原归档，补真实来源时钟、成分及限停字段；原入口产出数值及unknown。
-
-源码/证据：`V6_BO/src/core/observed-market-regime.js`；`V6_BO/src/core/market-regime.js`；`V6_BO/src/core/market-mechanism-risk.js`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`。
 
 ## 09.c｜近期A股真实行情专项
 
@@ -760,19 +747,6 @@
 
 源码/证据：`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`。
 
-## 32.h｜六大形态专项验证
-
-按不同环境分析命中质量
-
-状态：未逐条件验收；继承分类：B；责任：DAT/C/QS；DTL。
-
-依据：原五种有限形态与五期限描述已完成；跨环境命中/失败/可成交后效需原身份及真实成熟样本。
-
-接线：原形态runner/成本门禁已有；合格历史身份/环境和后效缺
-
-解除/完成条件：原DAT/C逐日资格与状态准入，沿原窗口新增资料自然补跑，不重算旧600及50组。
-
-源码/证据：`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json`；`V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json`；`V6_BO/src/strategy/historical-session.js`；`V6_BO/src/core/a-share-price-limit.js`；`V6_BO/docs/validation/digital-twin-20261211/execution-rule-ownership-gap-20261212.json`。
 
 ## 32.j｜六大形态专项验证
 
@@ -998,19 +972,6 @@
 
 源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`。
 
-## 47.b｜历史相似场景引擎
-
-研究市场相似场景
-
-状态：未逐条件验收；继承分类：B；责任：C/QS/DAT原owner；DTL，不新引擎/工作台。
-
-依据：已有workspace/export完整联动证据；当前similarCases候选仍stock，缺原生market/sector实体消费合同。
-
-接线：保存导出已有；原entity/query/特征/成熟标签接线确缺，禁止stock改码
-
-解除/完成条件：C在原相似入口接实体/query，QS定特征/成熟标签，DAT给合法成员/首知序列；DTL只补必要适配。
-
-源码/证据：`V6_BO/src/core/market-linkage-history.js`；`V6_BO/src/core/research-workspace.js`；`V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json`。
 
 ## 47.c｜历史相似场景引擎
 
@@ -1250,19 +1211,6 @@
 
 源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`。
 
-## 54.a｜自主学习训练场
-
-用成功/失败/漏选/正确拒绝形成假设
-
-状态：未逐条件验收；继承分类：B；责任：C原problem/knowledge；QS研究目标；DTL。
-
-依据：原problem intake仅forecast-error-vs-naive；真实四类股票案例到学习假设尚无消费回执，不能塞聚合analysis冒成熟问题。
-
-接线：知识/问题接口已有；四类stock-case→类型化假设消费合同缺
-
-解除/完成条件：C/QS在原知识/问题接口限定case身份/原hash/目标/反证与预算，再用真实成熟四类输入，不另建学习平台。
-
-源码/证据：`V6_BO/src/core/research-problem-intake.js`；`V6_BO/src/core/research-knowledge-index.js`；`V6_BO/src/core/intelligence-evolution.js`；`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`。
 
 ## 62.f｜通知洪峰实验（已验收，batch34）
 
@@ -1278,61 +1226,8 @@
 
 源码/证据：`V6_BO/feishuq.js`；`V6_BO/docs/validation/digital-twin-20261211/notification-flood-baseline.json`；`V6_BO/docs/validation/digital-twin-20261211/notification-flood-independent.json`。
 
-## 80.d｜全系统最终实验评价
 
-形成市场环境与策略适配矩阵
 
-状态：未逐条件验收；继承分类：D；责任：C/总融合汇总；QS原研究；DTL交原件。
-
-依据：本条是27/28/31/41–49等已有输出的最终融合，另造报告/重跑组没有独立研究价值；未完成原要求仍保留。
-
-接线：现有源产物可引用；待对应真实研究形成，不新平行报表/引擎
-
-解除/完成条件：C/总融合按原ID引用上游实际产物及hash/范围；缺项如实列出，不等全部成熟卡无关安全上线。
-
-源码/证据：`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/research-problem-intake.js`；`V6_BO/src/core/research-knowledge-index.js`；`V6_BO/src/core/intelligence-evolution.js`。
-
-## 80.e｜全系统最终实验评价
-
-形成全策略历史评价
-
-状态：未逐条件验收；继承分类：D；责任：C/总融合汇总；QS原研究；DTL交原件。
-
-依据：本条是27/28/31/41–49等已有输出的最终融合，另造报告/重跑组没有独立研究价值；未完成原要求仍保留。
-
-接线：现有源产物可引用；待对应真实研究形成，不新平行报表/引擎
-
-解除/完成条件：C/总融合按原ID引用上游实际产物及hash/范围；缺项如实列出，不等全部成熟卡无关安全上线。
-
-源码/证据：`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/research-problem-intake.js`；`V6_BO/src/core/research-knowledge-index.js`；`V6_BO/src/core/intelligence-evolution.js`。
-
-## 80.i｜全系统最终实验评价
-
-形成四类样本研究
-
-状态：未逐条件验收；继承分类：D；责任：C/总融合汇总；QS原研究；DTL交原件。
-
-依据：本条是27/28/31/41–49等已有输出的最终融合，另造报告/重跑组没有独立研究价值；未完成原要求仍保留。
-
-接线：现有源产物可引用；待对应真实研究形成，不新平行报表/引擎
-
-解除/完成条件：C/总融合按原ID引用上游实际产物及hash/范围；缺项如实列出，不等全部成熟卡无关安全上线。
-
-源码/证据：`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/research-problem-intake.js`；`V6_BO/src/core/research-knowledge-index.js`；`V6_BO/src/core/intelligence-evolution.js`。
-
-## 80.j｜全系统最终实验评价
-
-形成数据及因子增量价值研究
-
-状态：未逐条件验收；继承分类：D；责任：C/总融合汇总；QS原研究；DTL交原件。
-
-依据：本条是27/28/31/41–49等已有输出的最终融合，另造报告/重跑组没有独立研究价值；未完成原要求仍保留。
-
-接线：现有源产物可引用；待对应真实研究形成，不新平行报表/引擎
-
-解除/完成条件：C/总融合按原ID引用上游实际产物及hash/范围；缺项如实列出，不等全部成熟卡无关安全上线。
-
-源码/证据：`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/research-problem-intake.js`；`V6_BO/src/core/research-knowledge-index.js`；`V6_BO/src/core/intelligence-evolution.js`。
 
 ## 80.p｜全系统最终实验评价
 
@@ -1347,3 +1242,7 @@
 解除/完成条件：总融合逐源验调用身份/有限scope，真实未知/延期独立保留；不是取消或签D完成。
 
 源码/证据：`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`。
+
+## 80.i｜全系统最终实验评价
+
+形成四类样本研究：真实四类共同成熟样本0，合成汇编不构成样本研究，深度整改撤下登记，待真实冻结四类同分母成熟样本。

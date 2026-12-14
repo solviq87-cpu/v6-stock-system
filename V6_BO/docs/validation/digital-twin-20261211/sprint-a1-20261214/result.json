@@ -1,0 +1,57 @@
+{
+  "scope": "sprint-a1-20261214",
+  "baselineDev": "cf82be8e",
+  "indexStock09b": {
+    "window": [
+      "2026-06-05",
+      "2026-11-30"
+    ],
+    "pairs": 119,
+    "signMismatches": 0,
+    "recomputedSummary": {
+      "denominator": 119,
+      "oppositeIndexDirections": 18,
+      "bothIndicesUpStockDown": 32,
+      "bothIndicesDownStockUp": 35,
+      "stockOppositeShanghai": 72,
+      "stockOppositeShenzhen": 80,
+      "allThreeSameDirection": 32
+    },
+    "sealedSummary": {
+      "denominator": 119,
+      "oppositeIndexDirections": 18,
+      "bothIndicesUpStockDown": 32,
+      "bothIndicesDownStockUp": 35,
+      "stockOppositeShanghai": 72,
+      "stockOppositeShenzhen": 80,
+      "allThreeSameDirection": 32,
+      "atLeastOneFlat": 2
+    },
+    "summaryMatchesSealed": true,
+    "windowPriceChangesPct": {
+      "stock": 9.528907922912211,
+      "shanghai": -8.770427088143729,
+      "shenzhen": -27.169712759636166
+    },
+    "correlations": {
+      "shanghaiShenzhen": 0.9087025558043754,
+      "stockShanghai": -0.22649758931575534,
+      "stockShenzhen": -0.46653832843904824
+    },
+    "decemberObservations": 0
+  },
+  "gateChecks": {
+    "dec1Classify09k09s": {
+      "usable": false,
+      "regime": null,
+      "reason": "缺少可信日期、来源、股票列表或市场总数"
+    },
+    "fourStockBreadth09cde": {
+      "usable": false,
+      "reason": "市场覆盖率不足",
+      "coverage": 0
+    }
+  },
+  "canTrade": false,
+  "executionCertified": false
+}
