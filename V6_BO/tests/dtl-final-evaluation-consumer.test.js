@@ -55,3 +55,21 @@ test('80.j missing artifact files stay unknown',()=>{
   assert.equal(j.status,'unknown');
   assert.ok(j.artifacts.every(a=>!a.verified&&a.reason==='artifact-file-missing'));
 });
+
+test('80.d/e evidence fill: per-leaf real engine evaluation and observed environment cells',()=>{
+  const r=runCompleteWorkbench({history:history()});
+  const e=r.finalEvaluation80.historicalEvaluation80e;
+  assert.equal(e.leafEvaluations.length,54);
+  assert.equal(e.evaluatedLeafCount+e.unknownLeafCount,54);
+  assert.ok(e.evaluatedLeafCount>=3);
+  assert.ok(e.leafEvaluations.filter(x=>x.tier==='playbook').some(x=>x.evaluated>0));
+  assert.ok(e.leafEvaluations.every(x=>x.engine&&x.wiringBasis));
+  const m=r.finalEvaluation80.environmentMatrix80d.observedEvidence;
+  assert.equal(m.cellCount,108);
+  assert.ok(m.observedCells>0);
+  assert.equal(m.observedCells+m.unknownCells,108);
+  for(const row of m.rows)for(const c of Object.values(row.cells)){
+    if(c.status==='observed'){assert.ok(c.evaluated>0);assert.ok(c.passH5n<=c.pass);}
+    else assert.equal(c.passMeanH5Pct,null);
+  }
+});

@@ -422,24 +422,11 @@
       "evidence": [
         "E-NUMBERED36-54A-80I"
       ],
-      "proofLimit": "原句仅用成功/失败/漏选/正确拒绝形成假设，不叠加真实成熟样本前提：dev 145e1ff9 review-case-contract.js classifyReviewCases四类各1（合成确定性fixture，阈值调用方声明successPct=0/missedPct=5）→buildHypothesisDrafts四类各成1草案，恒pending-owner-ruling、autoPromotion=false，ordinary-non-hit/unknown负例2拒；tests/review-case-contract.test.js实跑18/18。与54.b合成证据同标准，只签合成案例形成假设草案的方法/合同；不签真实四类成熟样本已形成假设、QS/C采纳、自动晋级/学习效果或整54，真实四类共同成熟样本仍0、分母unknown。",
+      "proofLimit": "原句仅用成功/失败/漏选/正确拒绝形成假设，不叠加真实成熟样本前提：classifyReviewCases合成fixture四类各1（阈值调用方声明successPct=0/missedPct=5）→buildHypothesisDrafts四类各成1草案恒pending-owner-ruling、autoPromotion=false，ordinary/unknown负例拒；假设/target/refutation文本由调用方声明，系统不发明假设（无声明=no-declaration），草案本身无结构化指标/支持率/期限、自由文本可证伪性不机器校验，结构化validation与采纳期限仅在QS/C采纳登记review-case-hypothesis实验时冻结；采纳无回执fail-closed零写入，合成验证refuted结果可经record-knowledge入原知识库保留且decisionEligible=false（探针+相关测试32/32）。只签合成案例形成假设草案的方法/合同与下游链代码；不签真实四类案例已形成假设（合格真实四类共同成熟样本仍0、分母unknown）、QS/C采纳、生产声明/验证运行触发已接线、自动晋级/学习效果或整54。",
       "artifactPaths": [
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch36-20261214/README.md",
         "V6_BO/src/core/review-case-contract.js",
         "V6_BO/tests/review-case-contract.test.js"
-      ]
-    },
-    {
-      "id": "80.i",
-      "requirement": "形成四类样本研究",
-      "evidence": [
-        "E-NUMBERED36-54A-80I"
-      ],
-      "proofLimit": "原句仅形成四类样本研究：汇编原classifyReviewCases→projectCaseFeatureEvidence（dev 145e1ff9，不新平行引擎）形成四类研究投影，合成fixture供入6（四类各1+ordinary-non-hit1+unknown1）→已核5、未核排除1、reconciled，空输入status=unknown；tests/dtl-nextbatch3-consumers.test.js实跑5/5。与80.a/f/g/h形成类同标准，只签形成研究汇编；真实分母缺口明列：合格四类共同成熟样本仍0、四原生体系各2500unknown/0closed、冻结全分母未声明完整性unknown，不签四类真实样本已成立、统计优势或整80。",
-      "artifactPaths": [
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch36-20261214/README.md",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/tests/dtl-nextbatch3-consumers.test.js"
       ]
     }
   ],
@@ -450,16 +437,9 @@
       "verification": "未逐条件验收",
       "evidence": [],
       "proofLimit": null
-    },
-    {
-      "id": "80.i",
-      "requirement": "形成四类样本研究",
-      "verification": "未逐条件验收",
-      "evidence": [],
-      "proofLimit": null
     }
   ],
-  "acceptedConditionsAfter": 363,
+  "acceptedConditionsAfter": 362,
   "wholeItemsAfter": [
     1,
     2,
@@ -506,7 +486,7 @@
     79
   ],
   "taskClosures": [],
-  "basis": "只按54.a/80.i原句登记已合dev证据：54.a四类合成案例形成假设草案恒pending-owner-ruling不晋级（与54.b合成证据同标准）；80.i形成四类样本研究汇编、真实分母unknown明列（与80.a/f形成类同标准）。09.f单日partial派生回执原包未定位/许可未认证/无分母，降级不签；32.h/80.d/80.e/80.j本批不登记。sprintC-B7独立复核复跑taskC结果逐字一致、相关测试29/29。",
+  "basis": "54.a合成四类形成假设草案有限登记（修订proofLimit明示调用方文本/无结构化可证伪/无生产触发/真实四类0）；80.i真实四类样本0、内部一致不绑冻结，深度整改撤下不登记。",
   "newTestsOrExperiments": 0,
   "newMarketComputations": 0,
   "newConsumersExecuted": 0,
@@ -518,11 +498,11 @@
     ],
     "mode": "taskC本地实跑+独立复核复跑与patch试应用",
     "supportedIds": [
-      "54.a",
-      "80.i"
+      "54.a"
     ],
     "rejectedIds": [
-      "09.f"
+      "09.f",
+      "80.i"
     ]
   },
   "retainedIncomplete": [
@@ -545,6 +525,10 @@
     {
       "id": "80.j",
       "remainingCondition": "独立贡献配对cohort与QS裁定口径缺失，本批不登记"
+    },
+    {
+      "id": "80.i",
+      "remainingCondition": "真实四类共同成熟样本0，合成汇编不构成样本研究，待真实冻结四类同分母成熟样本"
     }
   ],
   "bindings": [

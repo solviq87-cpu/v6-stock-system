@@ -1,4 +1,4 @@
-# Muse接续：原80项中的未验条件（原96，现83）
+# Muse接续：原80项中的未验条件（原96，现84）
 
 原80/452不变。62.f已于batch34、44.d-g已于batch35、54.a/80.i已于batch36按原条件有限验收（09.f降级不签），正式43/363；剩余整项37，细项89。分类沿旧111审查求交：A2/B57/C0/D11/E22；不把历史分类冒充当前全部外阻。
 
@@ -1242,3 +1242,7 @@
 解除/完成条件：总融合逐源验调用身份/有限scope，真实未知/延期独立保留；不是取消或签D完成。
 
 源码/证据：`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`。
+
+## 80.i｜全系统最终实验评价
+
+形成四类样本研究：真实四类共同成熟样本0，合成汇编不构成样本研究，深度整改撤下登记，待真实冻结四类同分母成熟样本。

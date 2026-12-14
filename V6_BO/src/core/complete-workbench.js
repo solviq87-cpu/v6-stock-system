@@ -11,6 +11,7 @@ const {buildEightPointEvidence}=require('./eight-point-research-pipeline');
 const {projectStrategyRegistryEvidence,buildEnvironmentMatrix}=require('./strategy-registry-coverage');
 const {projectPatternEnvironmentQuality}=require('./research-pattern-candidates');
 const {loadDataFactorIncrement80j}=require('./final-evaluation-artifacts');
+const {buildFinalEvaluationEvidence}=require('./final-evaluation-evidence');
 function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
   if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error('研究输入必须是对象');
   if(payload.includeStrategyComparison!==undefined&&typeof payload.includeStrategyComparison!=='boolean')throw Error('同条件回放开关必须是布尔值');
@@ -79,6 +80,7 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
     environments:Array.isArray(envInput.environments)?envInput.environments:['牛','熊','震荡','弱修复','强加速','退潮','流动收缩'],
     cells:Array.isArray(envInput.cells)?envInput.cells:[]});
   const dataFactorIncrement80j=loadDataFactorIncrement80j(payload.finalEvaluationArtifacts);
+  const evidence80de=buildFinalEvaluationEvidence(history,native);
   const finalEvaluation80={schemaVersion:1,mode:'dtl-final-evaluation-80dej',canTrade:false,
     autoPromotion:false,contributionVerified:false,
     environmentMatrix80d:{status:environmentMatrix.status,reason:environmentMatrix.reason,
@@ -86,7 +88,8 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
       cellCount:environmentMatrix.cellCount,observedCells:environmentMatrix.observedCells,
       completeness:environmentMatrix.completeness,registryScope:environmentMatrix.registryScope,
       rankingGate:environmentMatrix.rankingGate,rows:environmentMatrix.rows,
-      nextAction:environmentMatrix.observedCells?'review-observed-cells':'supply-observed-environment-cells'},
+      observedEvidence:evidence80de.observedMatrix,environmentDefinition:evidence80de.environmentDefinition,
+      nextAction:evidence80de.observedMatrix.observedCells?'review-observed-cells':'supply-observed-environment-cells'},
     historicalEvaluation80e:{status:'formed-with-gaps',
       declaredLeafCount:strategies.strategyRegistry.declaredLeafCount,
       wiredLeafCount:strategies.strategyRegistry.wiredLeafCount,
@@ -97,9 +100,11 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
         {evaluated:v.evaluated??null,unknown:v.unknown??null}])),
       subStrategyCoverage:strategies.subStrategyCoverage,
       evidenceFingerprint:strategies.subStrategyEvidenceFingerprint,
+      leafEvaluations:evidence80de.leafEvaluations,evaluatedLeafCount:evidence80de.evaluatedLeafCount,
+      unknownLeafCount:evidence80de.unknownLeafCount,evidenceScope:evidence80de.scope,
       nextAction:'await-owner-completeness-ruling-and-independent-validation'},
     dataFactorIncrement80j,
-    proofLimit:'只签80.d/e/j形成物被原workbench入口消费与缺口披露；不签27/28/31/41-49/51上游成熟、全部策略已独立验证或数据/因子独立贡献。'};
+    proofLimit:'只签80.d/e/j形成物被原workbench入口消费、所供历史窗逐叶真实引擎评价与环境格观测及缺口披露；不签27/28/31/41-49/51上游成熟、全部策略已独立验证、统计优势或数据/因子独立贡献。'};
   const eightPointFlow=buildEightPointEvidence({history,selectionEvidence,
     publicRuleForwardAudit,reconciliation,strategies,calendar,previousWatchStates,
     marketShockContext:payload.marketShockContext});

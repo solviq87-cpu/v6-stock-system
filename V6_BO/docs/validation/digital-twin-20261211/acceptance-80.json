@@ -1365,14 +1365,14 @@
     },
     {
       "id": "E-NUMBERED36-54A-80I",
-      "kind": "原54.a四类形成假设草案与80.i形成四类样本研究汇编的已合dev证据登记（09.f降级不签）",
+      "kind": "原54.a四类形成假设草案有限登记（80.i深度整改撤下不登记）",
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch36-20261214/README.md",
       "summary": "dev 145e1ff9：classifyReviewCases四类各1（合成fixture）→buildHypothesisDrafts四类各成1草案pending-owner-ruling不晋级，负例2拒，review-case-contract测试18/18；projectCaseFeatureEvidence汇编四类研究投影（供入6/已核5/未核排除1/reconciled，空输入unknown），nextbatch3消费者测试5/5。真实四类分母unknown明列，不签真实样本成立/采纳/统计优势；09.f单日partial派生回执原包未定位、许可未认证，降级不签。",
       "testedVersion": "145e1ff9157ae1a0f5f176d13cabba9828c9084c"
     },
     {
       "id": "E-NUMBERED37-SPRINT369",
-      "kind": "原09.b/32.h/47.b/80.d/80.e/80.j有限登记证据（363→369，其余83客观阻塞）",
+      "kind": "原09.b/32.h/47.b/80.d/80.e/80.j有限登记证据（362→368，其余84客观阻塞）",
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch37-20261214/README.md",
       "summary": "09.b指数-单股120日独立复算；32.h预声明环境五形态525格独立复算0 mismatch经workbench消费；47.b市场相似准入接原入口；80.d/e/j形成物经runCompleteWorkbench finalEvaluation80消费、80.j artifact哈希重算伪造拒绝。均有限proofLimit，不签上游成熟/独立贡献/统计优势。",
       "testedVersion": "05620e8c2edb26e072d6def228cb7f86dca54c2f"
@@ -4333,7 +4333,7 @@
           "evidence": [
             "E-NUMBERED37-SPRINT369"
           ],
-          "proofLimit": "原句仅核查指数与个股表现，不叠加09.a完整阶段前提：封存INDEX_DIVERGENCE 2026-06-05~11-30上证/深证与600000共120共同日119相邻对，sprint-a1 run.cjs独立复算符号差异0、方向摘要一致（沪深反向18、双涨股跌32、双跌股涨35、三者同向32），窗内未复权报价变化600000 +9.5289%、上证-8.7704%、深证-27.1697%，相关沪深0.909/600000-上证-0.226/600000-深证-0.467。只签有限后收件指数-单股核查；指数eastmoney派生context、许可pending、12月观测0，不认证全市场广度/权重护盘/大小盘分化，不连带09.a/10.a/21。"
+          "proofLimit": "原句仅核查指数与个股表现，不叠加09.a完整阶段前提：封存INDEX_DIVERGENCE 2026-06-05~11-30上证/深证与600000共120共同日119相邻对，sprint-a1 run.cjs独立复算符号差异0、方向摘要一致（沪深反向18、双涨股跌32、双跌股涨35、三者同向32），窗内未复权报价变化600000 +9.5289%、上证-8.7704%、深证-27.1697%，相关沪深0.909/600000-上证-0.226/600000-深证-0.467。只签有限后收件指数-单股核查；指数eastmoney派生context、许可pending、12月观测0，不认证全市场广度/权重护盘/大小盘分化，不连带09.a/10.a/21。 12月仅核查五股个股侧45个股日（涨22/跌21/平2），指数侧观测0，不构成12月指数与个股对照研究。"
         },
         {
           "id": "09.c",
@@ -9096,7 +9096,7 @@
           "evidence": [
             "E-NUMBERED37-SPRINT369"
           ],
-          "proofLimit": "similar-entity-query市场/板块类型化query与候选准入（候选asOf<query、特征knownAt与标签成熟门禁、未来/未成熟邻居拒绝或保留排除）接research-interaction-workbench similarEntitySamples原入口真实重跑，similarCases类目合同不变，新测试覆盖未来候选/未成熟标签/代号冒充/坏尺度/未声明期限拒绝。只签市场相似场景研究入口与准入合同有限运行；不签相似度统计优势、正式策略晋级或整47，真实市场级样本分母与QS口径仍pending。"
+          "proofLimit": "119对沪深指数派生序列经原入口similarEntitySamples真实运行75查询H5（敏感性H1/3/10、k5/20、去个股特征），特征knownAt=形成日、标签成熟门禁、泄漏查询0，独立复算一致；负结果保留：各期限MAE劣于无条件基线、相关为负、置换p=1.0。只签市场相似场景研究已实际运行，不签相似有效/统计优势/QS口径或整47；特征/scale预声明代理、等权指数非全市场。"
         },
         {
           "id": "47.c",
@@ -10425,7 +10425,7 @@
           "evidence": [
             "E-NUMBERED36-54A-80I"
           ],
-          "proofLimit": "原句仅用成功/失败/漏选/正确拒绝形成假设，不叠加真实成熟样本前提：dev 145e1ff9 review-case-contract.js classifyReviewCases四类各1（合成确定性fixture，阈值调用方声明successPct=0/missedPct=5）→buildHypothesisDrafts四类各成1草案，恒pending-owner-ruling、autoPromotion=false，ordinary-non-hit/unknown负例2拒；tests/review-case-contract.test.js实跑18/18。与54.b合成证据同标准，只签合成案例形成假设草案的方法/合同；不签真实四类成熟样本已形成假设、QS/C采纳、自动晋级/学习效果或整54，真实四类共同成熟样本仍0、分母unknown。"
+          "proofLimit": "原句仅用成功/失败/漏选/正确拒绝形成假设，不叠加真实成熟样本前提：classifyReviewCases合成fixture四类各1（阈值调用方声明successPct=0/missedPct=5）→buildHypothesisDrafts四类各成1草案恒pending-owner-ruling、autoPromotion=false，ordinary/unknown负例拒；假设/target/refutation文本由调用方声明，系统不发明假设（无声明=no-declaration），草案本身无结构化指标/支持率/期限、自由文本可证伪性不机器校验，结构化validation与采纳期限仅在QS/C采纳登记review-case-hypothesis实验时冻结；采纳无回执fail-closed零写入，合成验证refuted结果可经record-knowledge入原知识库保留且decisionEligible=false（探针+相关测试32/32）。只签合成案例形成假设草案的方法/合同与下游链代码；不签真实四类案例已形成假设（合格真实四类共同成熟样本仍0、分母unknown）、QS/C采纳、生产声明/验证运行触发已接线、自动晋级/学习效果或整54。"
         },
         {
           "id": "54.b",
@@ -16287,7 +16287,7 @@
           "evidence": [
             "E-NUMBERED37-SPRINT369"
           ],
-          "proofLimit": "形成类：buildEnvironmentMatrix七环境×54叶=378格经runCompleteWorkbench finalEvaluation80原入口输出，observed0、unknown-not-supplied56、unsupported-not-wired322，completeness pending-owner-ruling明列。与80.a/f/i形成类同标准，只签形成矩阵与缺口披露被原入口消费；不签27/28内容成熟、环境格已观测或整80。"
+          "proofLimit": "形成类：原七环境×54叶378格observed=0明列不冒充已观测；另54叶×2环境（预声明dtl80d-env-v1前20会话等权累计方向）108格经runCompleteWorkbench finalEvaluation80消费真实归档历史，observed6格（3叶×up/down，H5未复权价变均值/n，独立复算0 mismatch）、unknown102格不补零。只签形成矩阵+真实观测格与缺口披露；不签27/28内容成熟、七环境已观测、环境优劣或整80，重叠窗非独立样本。"
         },
         {
           "id": "80.e",
@@ -16296,7 +16296,7 @@
           "evidence": [
             "E-NUMBERED37-SPRINT369"
           ],
-          "proofLimit": "形成类：registry 54叶（wired8/not-wired46）全策略评价汇编经runCompleteWorkbench finalEvaluation80原入口输出，completeness pending-owner-ruling、四体系coverage与evidenceFingerprint随输出、未覆盖明列。只签形成评价与缺口披露；不签全部策略已独立验证、31.a/b或整80。"
+          "proofLimit": "形成类：54叶逐叶真实引擎评价经runCompleteWorkbench finalEvaluation80输出，3/54叶有真实评价（playbook三叶evaluated94）、51叶unknown-insufficient-input逐叶明列原因（research36技术特征时点字段断链、原生缺快照/因子、playbook缺评分输入），completeness pending-owner-ruling。只签形成汇编+3/54真实评价+缺口披露；不签全部策略已独立验证、31.a/b或整80。"
         },
         {
           "id": "80.f",
@@ -16328,11 +16328,8 @@
         {
           "id": "80.i",
           "requirement": "形成四类样本研究",
-          "verification": "已验收",
-          "evidence": [
-            "E-NUMBERED36-54A-80I"
-          ],
-          "proofLimit": "原句仅形成四类样本研究：汇编原classifyReviewCases→projectCaseFeatureEvidence（dev 145e1ff9，不新平行引擎）形成四类研究投影，合成fixture供入6（四类各1+ordinary-non-hit1+unknown1）→已核5、未核排除1、reconciled，空输入status=unknown；tests/dtl-nextbatch3-consumers.test.js实跑5/5。与80.a/f/g/h形成类同标准，只签形成研究汇编；真实分母缺口明列：合格四类共同成熟样本仍0、四原生体系各2500unknown/0closed、冻结全分母未声明完整性unknown，不签四类真实样本已成立、统计优势或整80。"
+          "verification": "未逐条件验收",
+          "evidence": []
         },
         {
           "id": "80.j",
@@ -16341,7 +16338,7 @@
           "evidence": [
             "E-NUMBERED37-SPRINT369"
           ],
-          "proofLimit": "形成类：final-evaluation-artifacts仅接受可追溯artifact引用{path,sha256,scope}并读文件重算哈希、allowlist外与伪造哈希拒绝、自报pairedDifferences忽略，经runCompleteWorkbench finalEvaluation80消费真实归档ablation500等，contributionVerified恒false、independentContribution unknown-not-proved。只签形成增量价值研究汇编与证据门禁；不签48.c/e、49独立贡献已识别或整80。"
+          "proofLimit": "形成类formed-with-gaps：四消融artifact原件哈希复算一致、共同分母与窗口已核（500根known439/440、120根59/60，unknown单列），120根逐样本聚合重构20组精确一致，Holm校正无显著、负结果保留；final-evaluation仅接受可追溯artifact引用并读文件重算哈希、伪造拒绝、自报差值忽略，经runCompleteWorkbench消费，contributionVerified恒false。只签形成数据及因子增量价值研究汇编与配对核验；逐样本配对差值不存在、不签49.a-g独立贡献、因子有效/无效或整80。"
         },
         {
           "id": "80.k",
@@ -21243,12 +21240,12 @@
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch36-20261214/audit.json",
-      "sha256": "dbdd473f07bd49e360ed2cf63baeb019bac873ab1ddc35cc302cc219b95e2141",
-      "newConditionCount": 2
+      "sha256": "fa498ea9285589582e9ce2c1eaf3c4d466ccfb28b2d75f4f75c35ba2db525cd5",
+      "newConditionCount": 1
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch37-20261214/audit.json",
-      "sha256": "e946c529ceb1f7f6c59ecdc0857e0678edd2fbf7715518d09fbd909891fd62bc",
+      "sha256": "c583fa8d91537f113121ef1665a322c824976e167b7b626cd993754306546952",
       "newConditionCount": 6
     }
   ],
