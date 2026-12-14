@@ -143,8 +143,15 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     let output={day:null};
     if(day){
       const result=api.dailyReview({...p,day,save:true,authorize:authorizedCheckpoint});
-      const needed=[...new Map([...result.rows.filter(row=>['tencent','eastmoney'].includes(row.source)&&
-        row.windows.some(w=>w.status==='missing-bar'&&w.target<=p.through)).map(row=>({symbol:row.code,provider:row.source})),
+      // Corporate-action-unknown windows enter the same collection demand as
+      // missing bars, or they can never self-heal: the collector declares
+      // corporateActions unknown today, so only a re-collection that finally
+      // carries the declaration can resolve them. Missing bars keep priority
+      // for the single collection slot; the window stays unknown (never
+      // promoted) until real evidence arrives.
+      const demand=status=>result.rows.filter(row=>['tencent','eastmoney'].includes(row.source)&&
+        row.windows.some(w=>w.status===status&&w.target<=p.through)).map(row=>({symbol:row.code,provider:row.source}));
+      const needed=[...new Map([...demand('missing-bar'),...demand('corporate-action-unknown'),
         ...(result.producerReview?.needed||[]).filter(row=>row.target<=p.through).map(({symbol,provider})=>({symbol,provider}))]
         .map(row=>[row.provider+'/'+row.symbol,row])).values()];
       output={day,backlog,hash:result.reviewHash,needed,producerReview:result.producerReview?{status:result.producerReview.status,hash:result.producerReview.reviewHash,taskCount:result.producerReview.taskCount}:null};

@@ -123,7 +123,7 @@ function financialFeatures(financials,{code,asOf}){
  const output={};
  const units={operatingCashToProfit:'ratio',basicEps:'CNY/share',operatingCashPerShare:'CNY/share',operatingCashPerSharePriorYear:'CNY/share',receivableDays:'days',inventoryDays:'days',receivableDaysPriorYear:'days',inventoryDaysPriorYear:'days',currentRatio:'ratio',quickRatio:'ratio'};
  const put=(field,value,d,r)=>{if(finite(value))output[field]={code,value,unit:units[field]||'percent',source:'eastmoney-financials',
-  evidenceId:d.rawHash+':'+(d.periodRawHash||'')+':'+r.reportDate+':'+field,observedAt:Date.parse(r.reportDate+'T23:59:59+08:00'),availableAt:d.receivedAt,recordedAt:d.receivedAt,
+  evidenceId:d.rawHash+':'+(d.periodRawHash||'')+':'+r.reportDate+':'+field,periodEndAt:Date.parse(r.reportDate+'T23:59:59+08:00'),observedAt:d.receivedAt,availableAt:d.receivedAt,recordedAt:d.receivedAt,
   reportDate:r.reportDate,publicationDate:r.publicationDate,updatedDate:r.updatedDate,periodKind:d.kind,verifiedExternal:false};};
  const period=financials.datasets?.period,quarter=financials.datasets?.quarter;
  if(validFinancialDataset(period,code,'period',asOf)){

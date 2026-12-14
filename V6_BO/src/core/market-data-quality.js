@@ -160,7 +160,7 @@ function auditMarketData(history,{maxStalenessDays=5,closingEvidence}={}){
  const closingReconciliation=closingEvidence===undefined?undefined:reconcileDailyCloseEvidence(history,closingEvidence);
  if(closingReconciliation&&closingReconciliation.status!=='within-declared-tolerance-unverified')
   issues.push({severity:'blocker',code:'CLOSING_RECONCILIATION_UNRESOLVED',detail:'所提供的日终报价与未复权日线对账尚有缺失、冲突或无效回执'});
- const ready=history.source==='imported'&&issues.every(i=>i.severity!=='blocker')&&history.stocks.every(s=>s.corporateActionsVerified===true);
+ const ready=history.source==='imported'&&issues.every(i=>i.severity!=='blocker')&&(age===null||age<=maxStalenessDays)&&zeroVolume===0&&history.stocks.every(s=>s.corporateActionsVerified===true);
  return {schemaVersion:1,mode:'offline-market-quality-audit',canTrade:false,verifiedExternal:false,
   source:history.source,provider:history.provider||null,datasetId:history.datasetId||null,
   asOf:history.asOf,lastDate:valid.lastDate,calendarVerified:false,adjustmentVerified:Boolean(adjustment&&['qfq','hfq','unadjusted'].includes(adjustment.mode)&&adjustment.provider),

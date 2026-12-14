@@ -11,6 +11,7 @@ const {buildEightPointEvidence}=require('./eight-point-research-pipeline');
 const {projectStrategyRegistryEvidence,buildEnvironmentMatrix}=require('./strategy-registry-coverage');
 const {projectPatternEnvironmentQuality}=require('./research-pattern-candidates');
 const {loadDataFactorIncrement80j}=require('./final-evaluation-artifacts');
+const {projectDataFactorIncrementalStudy}=require('./factor-shadow-evolution');
 const {buildFinalEvaluationEvidence}=require('./final-evaluation-evidence');
 function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
   if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error('研究输入必须是对象');
@@ -79,7 +80,23 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
   const environmentMatrix=buildEnvironmentMatrix({
     environments:Array.isArray(envInput.environments)?envInput.environments:['牛','熊','震荡','弱修复','强加速','退潮','流动收缩'],
     cells:Array.isArray(envInput.cells)?envInput.cells:[]});
-  const dataFactorIncrement80j=loadDataFactorIncrement80j(payload.finalEvaluationArtifacts);
+  // 80.j incremental study over caller-supplied paired with/without arms
+  // (original values + receipt hashes, recomputed inside the projection).
+  // Absent/over-budget arms stay honest unknown; caller supply is not
+  // source-authenticated and never certifies independent contribution.
+  const suppliedArms=Array.isArray(payload.dataKindArms)?payload.dataKindArms:null;
+  const suppliedPairs=suppliedArms?suppliedArms.reduce((n,a)=>n+(Array.isArray(a?.pairs)?a.pairs.length:0),0):0;
+  const incrementalStudy=!suppliedArms||suppliedPairs>5000
+    ?{schemaVersion:1,kind:'dtl-data-factor-incremental-study',originalConditions:['80.j'],
+      formed:true,status:'unknown',independentContributionVerified:false,acceptanceRegistered:false,
+      canTrade:false,autoPromotion:false,productionWeightsChanged:false,kinds:[],
+      missingKinds:['market-quote','technical-pattern'],
+      reason:suppliedArms?'paired-arms-over-interactive-budget':'paired-with-without-originals-not-supplied'}
+    :projectDataFactorIncrementalStudy({arms:suppliedArms,
+      qs:payload.dataKindQs&&typeof payload.dataKindQs==='object'&&!Array.isArray(payload.dataKindQs)?payload.dataKindQs:null});
+  const dataFactorIncrement80j={...loadDataFactorIncrement80j(payload.finalEvaluationArtifacts),
+    incrementalStudy,
+    incrementalStudySupply:suppliedArms?'caller-supplied-paired-originals-not-source-authenticated':'not-supplied'};
   const evidence80de=buildFinalEvaluationEvidence(history,native);
   const finalEvaluation80={schemaVersion:1,mode:'dtl-final-evaluation-80dej',canTrade:false,
     autoPromotion:false,contributionVerified:false,
@@ -93,6 +110,7 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
     historicalEvaluation80e:{status:'formed-with-gaps',
       declaredLeafCount:strategies.strategyRegistry.declaredLeafCount,
       wiredLeafCount:strategies.strategyRegistry.wiredLeafCount,
+      engineWiredLeafCount:strategies.strategyRegistry.engineWiredLeafCount??null,
       notWiredLeafCount:strategies.strategyRegistry.notWiredLeafCount,
       completeness:strategies.strategyRegistry.completeness,
       registryScope:strategies.strategyRegistry.registryScope,

@@ -114,7 +114,14 @@ function admitSimilarEntityCandidates(query = {}, candidates = []) {
     const labels = {};
     for (const h of q.labelHorizons) {
       const l = c.labels?.[h] ?? c.labels?.[String(h)];
+      // Horizon-distance guard: an H-session label cannot mature before
+      // H calendar days have passed since the candidate asOf (necessary,
+      // not sufficient without the authorized trading calendar).
+      const horizonDistanceOk = day(l?.maturedAt) && day(c.asOf) &&
+        (Date.parse(l.maturedAt+'T00:00:00Z')-Date.parse(c.asOf+'T00:00:00Z'))
+          >= h*86400000;
       labels[h] = l && typeof l.value === 'number' && Number.isFinite(l.value) && day(l.maturedAt) && day(l.knownAt) &&
+        horizonDistanceOk &&
         l.maturedAt <= q.asOf && l.knownAt <= q.asOf && l.knownAt >= l.maturedAt
         ? { status: 'mature-known', value: l.value, maturedAt: l.maturedAt, knownAt: l.knownAt }
         : { status: 'unknown', value: null, reason: 'label-missing-immature-or-not-known-at-query-asOf' };

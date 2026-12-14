@@ -21725,7 +21725,7 @@
   },
   "historicalDailyPickReviewBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/review-source-history-20261213/manifest.json",
-    "sha256": "4563b3c59b34a629e73bea84e688e04314571c8391d5dd66c2b6193db17243c4"
+    "sha256": "714476e803ba0044e26b839ae934bbef14061d83085a8cec7f382b15d41eca12"
   },
   "historicalDiagnosticsBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/diagnostics-source-history-20261213/manifest.json",
@@ -21734,5 +21734,17 @@
   "historicalFeishuqBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/feishuq-source-history-20261213/manifest.json",
     "sha256": "81b12f6aa0e0068132136aa05453e86564a3e7ca0355e2621fc8632c2d9a3fa9"
+  },
+  "historicalCompleteWorkbenchBindings20261214": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/complete-workbench-source-history-20261214/manifest.json",
+    "sha256": "de2830cbf03f33e8185d74af7beac7b729ab752782367542daf4da3777583eb2"
+  },
+  "historicalSimilarEntityQueryBindings20261214": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/similar-entity-query-source-history-20261214/manifest.json",
+    "sha256": "49f36656e74372164d6940b37131d30c47c26e1b974443a75cccf2aa4c2a735e"
+  },
+  "historicalFinalEvaluationEvidenceBindings20261214": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/final-evaluation-evidence-source-history-20261214/manifest.json",
+    "sha256": "9d3db5c3e91651b4eb48d6123ba5a80f8e0f25efbf3d42a5a90e842c4aeaa568"
   }
 }

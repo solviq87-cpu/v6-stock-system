@@ -424,15 +424,23 @@ function createRiskAlertLifecycle({root, clock = Date.now, canWrite = () => fals
           sources: sources.map(({source}) => source)}));
         const meaningfulChange = digest({risks: comparable(group.risks), status: oldStatus, observationGap: group.observationGap}) !==
           digest({risks: comparable(incoming.risks), status: incoming.status, observationGap: false});
+        const wasObservationGap=group.observationGap===true;
         Object.assign(group, incoming, {lastSeenAt: now, lastCheckedAt: now, observationGap: false,resolutionBlockedReason});
         const currentValid=lastValidRisk(incoming.risks,now);
-        const reopened=oldStatus==='resolved'&&incoming.status!=='resolved';
+        // A root that vanished from a complete observation only became
+        // unknown (absence is not proof of resolution). If it later triggers
+        // active again that is a new episode: without a reopened event the
+        // occurrence never advances and reserveDelivery returns the old
+        // delivery, so the re-trigger is never pushed. An explicit unknown
+        // row (present, not a gap) does not start a new episode.
+        const reopened=(oldStatus==='resolved'&&incoming.status!=='resolved')||
+          (oldStatus==='unknown'&&wasObservationGap&&incoming.status==='active');
         group.lastValidRisk=mergeLastValidRisk(group.lastValidRisk,incoming,currentValid,now,reopened||verifiedDowngrade);
         group.pendingRecovery=updatePendingRecovery({pendingRecovery:previousRecovery},observed,now,{
           closed:incoming.status==='resolved',replace:reopened||verifiedDowngrade,clearanceAttempts});
         if(group.pendingRecovery.length)group.resolutionBaselineAt=recoveryBaseline(group).sourceAt;
         if (meaningfulChange) group.revision++;
-        if (oldStatus === 'resolved' && incoming.status !== 'resolved') {
+        if (reopened) {
           group.occurrence++; group.maxSeverity = incoming.severity;group.maxRiskLevel=incoming.riskLevel; group.resolvedAt = null;
           eventFor(state, group, 'reopened', now);
         } else if (oldStatus !== 'resolved' && incoming.status === 'resolved') {

@@ -16,7 +16,9 @@ test('rejects low coverage instead of reporting misleading market regime',()=>{
 });
 test('does not double count duplicates or suspended quotes',()=>{
  const r=analyzeMarketBreadth({...base,stocks:[...base.stocks,{code:'000001',pctChange:99},{code:'000006',pctChange:3,suspended:true}]},opts);
- assert.equal(r.usable,true);assert.equal(r.invalid,2);assert.equal(r.observed,5);
+ // Contradictory duplicate (2 vs 99) excludes the security entirely:
+ // first-wins would let row order decide the breadth score.
+ assert.equal(r.usable,true);assert.equal(r.invalid,3);assert.equal(r.observed,4);
 });
 test('rejects future snapshot and missing provenance',()=>{
  assert.equal(analyzeMarketBreadth({...base,date:'2026-11-06'},opts).usable,false);

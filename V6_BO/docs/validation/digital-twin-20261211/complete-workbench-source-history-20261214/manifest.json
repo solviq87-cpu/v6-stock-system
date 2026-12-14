@@ -1,0 +1,23 @@
+{
+  "audits": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch37-20261214/audit.json",
+      "sha256": "c583fa8d91537f113121ef1665a322c824976e167b7b626cd993754306546952"
+    }
+  ],
+  "path": "V6_BO/src/core/complete-workbench.js",
+  "current": {
+    "bytes": 11635,
+    "sha256": "cd3b22f20918dd438238c686b5ab0757ebd50d2a418d080e96af8033620660fe"
+  },
+  "archive": "V6_BO/docs/validation/digital-twin-20261211/complete-workbench-source-history-20261214/complete-workbench.original.js",
+  "archiveEncoding": "identity",
+  "original": {
+    "bytes": 10151,
+    "sha256": "136d38abaaf77bb5a84eb87989c84d2d349aa0385d5c12f5013192612ed3828f"
+  },
+  "compressed": {
+    "bytes": 10151,
+    "sha256": "136d38abaaf77bb5a84eb87989c84d2d349aa0385d5c12f5013192612ed3828f"
+  }
+}

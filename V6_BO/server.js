@@ -7293,10 +7293,18 @@ async function tick() {
       if (fr.lastRepeatTs && now - fr.lastRepeatTs < 30*60*1000)
         return { ok: false, why: '持续流入提醒 30 分钟内已发过' };
       if ((fr.repeatSent|0) >= 3) return { ok: false, why: '该票今日持续流入提醒已达上限(3)' };
+      // 快照→保存确认→失败回滚（与 msgGate.release / appendAssistantDispatchRecord 同范式）：
+      // 保存失败时内存若已推进，重启后占位复活会重复外发；副本不落盘是设计，只退内存占位由出口处理。
+      const _snap = { total: PUSH_GOV.total, had: S.fastinRepeat.has(code),
+        fr: S.fastinRepeat.has(code) ? { ...S.fastinRepeat.get(code) } : null };
       fr.lastRepeatTs = now; fr.repeatSent = (fr.repeatSent|0) + 1;
       S.fastinRepeat.set(code, fr);
       PUSH_GOV.total++;
-      savePushGov();
+      if (!((typeof isReplica === 'function' && isReplica()) || savePushGov() !== false)) {
+        PUSH_GOV.total = _snap.total;
+        if (_snap.had) S.fastinRepeat.set(code, _snap.fr); else S.fastinRepeat.delete(code);
+        return { ok: false, why: '持续流入提醒占位保存未确认，本次不外发' };
+      }
       return { ok: true, no: fr.repeatSent };
     };
     for (const a of alerts) {
@@ -9766,12 +9774,17 @@ const MOD_DAY_DEFAULT = 12;
 const _modDay = { day: '', n: {} };
 function modDayTake(mod) {
   const d = (typeof todayStr === 'function') ? todayStr() : '';
+  // 快照→保存确认→失败回滚：保存失败不得让内存额度先行推进（重启复活=重复外发）。
+  const _snap = { day: _modDay.day, n: { ...(_modDay.n || {}) } };
   if (_modDay.day !== d) { _modDay.day = d; _modDay.n = {}; }
   const cap = MOD_DAY_CAP[mod] || MOD_DAY_DEFAULT;
   const n = _modDay.n[mod] || 0;
   if (n >= cap) return false;
   _modDay.n[mod] = n + 1;
-  savePushGov();
+  if (!((typeof isReplica === 'function' && isReplica()) || savePushGov() !== false)) {
+    _modDay.day = _snap.day; _modDay.n = _snap.n;
+    return false;
+  }
   return true;
 }
 // 给面板看：今天各模块各发了几条、还剩几条
@@ -10378,10 +10391,17 @@ function govTake(code, type, strong, prob, row) {
   const ceiling = strong ? q : Math.max(1, Math.round(q * (1 - PUSH_GOV_RESERVE)));
   Object.assign(trace.reservationBefore, { quota: finite(q), ceiling: finite(ceiling), quotaUnlimited: q === Infinity, reserve: finite(PUSH_GOV_RESERVE) });
   if (PUSH_GOV.total >= ceiling) return finish({ ok: false, why: strong ? '当日名额已用尽' : '当日普通名额已用尽（强势信号仍保留席位）' }, 'DAILY_QUOTA_REJECTED');
+  // 快照→保存确认→失败回滚：占位未落盘就放行，重启后同票同类型会再次外发。
+  const _snap = { total: PUSH_GOV.total, had: PUSH_GOV.codes.has(code),
+    rec: PUSH_GOV.codes.has(code) ? { n: rec.n, ts: rec.ts, types: new Set(rec.types || []) } : null };
   rec.n++; rec.ts = now; rec.types.add(type);
   PUSH_GOV.codes.set(code, rec);
   PUSH_GOV.total++;
-  savePushGov();
+  if (!((typeof isReplica === 'function' && isReplica()) || savePushGov() !== false)) {
+    PUSH_GOV.total = _snap.total;
+    if (_snap.had) PUSH_GOV.codes.set(code, _snap.rec); else PUSH_GOV.codes.delete(code);
+    return finish({ ok: false, why: '推送占位保存未确认，本次不外发' }, 'RESERVATION_PERSISTENCE_FAILED');
+  }
   return finish({ ok: true, no: rec.n, fused: _fz, evidenceReview:review, undo: { code, type } }, 'RESERVATION_ALLOWED');
 }
 // ── 占位回滚（2026-10-06 修 · 本轮角度：占位与送达的原子性）─────────────────────
@@ -10405,15 +10425,31 @@ function govRelease(code, type) {
   if (!rec) return false;
   let changed = false;
   if (rec.types && rec.types.has(type)) { rec.types.delete(type); changed = true; }
-  if (changed && rec.n > 0) { rec.n--; if (rec.n <= 0) rec.ts = 0; }   // 冷却跟着撤销
-  if (changed) PUSH_GOV.total = Math.max(0, PUSH_GOV.total - 1);
-  savePushGov();
-  return changed;
+  if (!changed) return false;
+  // 快照→保存确认→失败回滚：退占位未落盘时内存先退，重启后占位复活会挡掉补推/口径分叉。
+  const _snap = { total: PUSH_GOV.total, n: rec.n, ts: rec.ts };
+  if (rec.n > 0) { rec.n--; if (rec.n <= 0) rec.ts = 0; }   // 冷却跟着撤销
+  PUSH_GOV.total = Math.max(0, PUSH_GOV.total - 1);
+  if (!((typeof isReplica === 'function' && isReplica()) || savePushGov() !== false)) {
+    PUSH_GOV.total = _snap.total; rec.n = _snap.n; rec.ts = _snap.ts;
+    if (!rec.types) rec.types = new Set();
+    rec.types.add(type);
+    return false;
+  }
+  return true;
 }
 function govReleaseAll(list) {
-  let n = 0;
-  for (const g of list || []) { try { if (govRelease(g && g.code, g && g.type)) n++; } catch { } }
+  let n = 0, failed = 0;
+  for (const g of list || []) {
+    try {
+      const wasReserved = !!(g && typeof PUSH_GOV !== 'undefined' &&
+        PUSH_GOV.codes.get(g.code)?.types?.has(g.type));
+      if (govRelease(g && g.code, g && g.type)) n++;
+      else if (wasReserved) failed++;
+    } catch { failed++; }
+  }
   if (n) console.log(`[gov] 发送失败 → 已退回 ${n} 个占位（额度/冷却/去重一并撤销，下一轮会补推）`);
+  if (failed) console.error(`[gov] ${failed} 个占位退回未确认（保存失败已回滚内存，占位保留待核验）`);
   return n;
 }
 // 出口截断：govFilter 给**所有通过者**都占了坑，但文案往往只取前 N 只。
@@ -10444,8 +10480,15 @@ function govUndoOf() {
 // 单模块日配额的回滚（modDayTake 在 govFilter 之前就被调用方记过账）
 function modDayRelease(mod) {
   const d = (typeof todayStr === 'function') ? todayStr() : '';
-  if (_modDay.day !== d || !_modDay.n) return;
-  if (_modDay.n[mod] > 0) { _modDay.n[mod]--; savePushGov(); }
+  if (_modDay.day !== d || !_modDay.n || !(_modDay.n[mod] > 0)) return false;
+  // 快照→保存确认→失败回滚（同 govRelease）。
+  const _snap = _modDay.n[mod];
+  _modDay.n[mod]--;
+  if (!((typeof isReplica === 'function' && isReplica()) || savePushGov() !== false)) {
+    _modDay.n[mod] = _snap;
+    return false;
+  }
+  return true;
 }
 // ⛔ 占了模块日额度之后「没有票可推」的统一收口（2026-10-07 cx 轮，本轮新角度：
 //    说了两种结果、其实只有一种会被执行）。
@@ -11144,9 +11187,14 @@ function msgGate(text, manual) {
   const cap = (_cold && capRaw > 0) ? Math.max(_floor, Math.floor(capRaw / 2)) : capRaw;
   const used = MSG_STAT.by[kind] || 0;
   if (used >= cap) return { ok: false, kind, why: `今日【${kind}】已推 ${used} 条，上限 ${cap} 条${_cold ? '（偏冷环境·额度减半）' : ''}` };
+  const _snapTotal = MSG_STAT.total, _snapUsed = MSG_STAT.by[kind];
   MSG_STAT.total++; MSG_STAT.by[kind] = used + 1;
-  if (typeof savePushGov === 'function' && savePushGov() !== true)
+  if (typeof savePushGov === 'function' && savePushGov() !== true) {
+    // 保存未确认→回滚内存额度（同 release 范式），否则重启后额度复活重复外发。
+    MSG_STAT.total = _snapTotal;
+    if (_snapUsed === undefined) delete MSG_STAT.by[kind]; else MSG_STAT.by[kind] = _snapUsed;
     return { ok: false, kind, why: '消息额度保存未确认，暂停普通推送' };
+  }
   let reserved = true;
   return { ok: true, kind, release() {
     if (!reserved) return true;
@@ -11225,6 +11273,11 @@ function pushAll(text, force, opts) {
   if (!opts) opts = { private: true };
   else if (opts.public === true) { opts = Object.assign({}, opts); delete opts.private; }
   else if (!opts.private) opts = Object.assign({}, opts, { private: true });
+  // 确认不外发的出口必须先退 gov/modDay 占位，否则占位永久保留、同票当天再无机会。
+  const _releaseReservations = () => {
+    govReleaseAll(opts && opts.undo || []);
+    for (const mod of (Array.isArray(opts && opts.modDay) ? opts.modDay : opts && opts.modDay ? [opts.modDay] : [])) modDayRelease(mod);
+  };
   if (delivery.kind === 'historical-trigger-observation') opts = {...opts, forceHistoricalObservation:true};
   text = redactSecrets(text);   // ⛔ 凭据闸门：密码/令牌一律不许出网（2026-10-02）
   // The assistant's serialized P0 label alone never bypasses governance. Only
@@ -11235,6 +11288,7 @@ function pushAll(text, force, opts) {
       try{_assistantGrant=investmentAssistantSendAuthority.claim(opts.assistantAdmission,text);}catch{}
     }
     if(!_assistantGrant||_assistantGrant.eventId!==opts.assistantEventId){
+      _releaseReservations();
       _pushLast={ret:false,sent:false,why:'助理当前发送审核未通过',t:Date.now()};
       return false;
     }
@@ -11255,6 +11309,7 @@ function pushAll(text, force, opts) {
   // 定时任务没有请求上下文，仍被拦截 → 只有线上推，手机不会一次来两份。
   const _manual = _assistantGrant ? false : !!(opts && opts.manual) || inManualPush();
   if (isReplica() && !_manual) {
+    _releaseReservations();
     // 面板照样实时刷新，只是不往手机/邮箱外发
     console.log('[replica] 本实例为副本，拦截定时外发推送:', String(text).slice(0, 50).replace(/\n/g, ' '));
     pushLog('副本拦截(不外发)', text, _extra({ note: '本实例是副本，定时推送一律不对外发，只有线上实例才推' }));
@@ -11291,6 +11346,7 @@ function pushAll(text, force, opts) {
   const _mg = _assistantGrant?.bypassOrdinaryQuota===true
     ? {ok:true,kind:'已审核紧急通知'} : msgGate(text, _manual);
   if (!_mg.ok) {
+    _releaseReservations();
     MSG_STAT.blocked++;
     console.log('[少而精] 拦截 ' + _mg.kind + '：' + _mg.why);
     pushLog('🚫 条数闸门', text, _extra({ note: _mg.why + '（内容已进面板推送流水，完整榜单见面板）' }));
@@ -11311,7 +11367,7 @@ function pushAll(text, force, opts) {
     catch { otherReleased = false; }
     if (opts && opts.modDay) {
       const ms = Array.isArray(opts.modDay) ? opts.modDay : [opts.modDay];
-      for (const mm of ms) { try { modDayRelease(mm); } catch { otherReleased = false; } }
+      for (const mm of ms) { try { if (modDayRelease(mm) === false && typeof _modDay !== 'undefined' && _modDay.n[mm] > 0) otherReleased = false; } catch { otherReleased = false; } }
     }
     try {
       if (messageReleased && otherReleased)
@@ -21628,6 +21684,10 @@ async function init() {
   //    首轮撞上 K 线不齐 → 算不出 → 不推，且**没有启动补发** → 重启后永远不会主动补算。
   //    现在加 _nextPlanStartupCheck：启动 3 分钟 + 10 分钟后各试一次（等 K 线补齐 + 涨停池就绪）。
   const _nextPlanStartupCheck = async () => {
+    // Share nextPlanBusy with timer/health paths: startup makeup must not
+    // concurrently compute/push the same next-day plan (duplicate push).
+    if (nextPlanBusy) return;
+    nextPlanBusy = true;
     try {
       const d = new Date();
       const t = d.getHours() * 60 + d.getMinutes();
@@ -21642,6 +21702,7 @@ async function init() {
       if (pushAll(buildNextPlanMessage(), true, nextPlanNewsOptions()) !== false) nextPlanSentDate = todayStr();
       else console.log('[nextplan-boot] 推送被闸门拦下，保留今天重试机会');
     } catch (e) { console.error('[nextplan-boot] 异常:', e && e.message); }
+    finally { nextPlanBusy = false; }
   };
   setTimeout(_nextPlanStartupCheck, 180 * 1000);   // 启动 3 分钟后试一次
   setTimeout(_nextPlanStartupCheck, 10 * 60 * 1000); // 10 分钟后再兜一次

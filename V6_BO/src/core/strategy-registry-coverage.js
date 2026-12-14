@@ -59,7 +59,21 @@ function declaredLeaves() {
     ...gptSubStrategies().map(x => ({ declaredKey: 'gpt:' + x.name, sourceId: x.strategyId, identity: x.identity, tier: 'native-leaf', classification: 'native', supportStatus: 'wired', sourceRef: 'V6_BO/strategies/a-share-strategy-pack.json', sourceVersion: pack.version || null, requiredFields: x.requiredFields })),
     { declaredKey: 'native:python', sourceId: 'python', tier: 'native-leaf', classification: 'native', supportStatus: 'wired', sourceRef: 'V6_BO/src/core/python-three-round-evidence.js' },
     ...research36.strategies.map(x => ({ declaredKey: 'research36:' + x.id, sourceId: x.id, tier: 'research36', classification: 'research', supportStatus: 'not-wired', sourceRef: 'V6_BO/strategies/research36.json', sourceVersion: research36.version, family: x.family, requiredFields: [...new Set((x.rules || []).map(r => r.field))] })),
-    ...playbooks.playbooks.map(x => ({ declaredKey: 'playbook:' + x.id, sourceId: x.id, tier: 'playbook', classification: 'research', supportStatus: 'not-wired', sourceRef: 'V6_BO/strategies/research-playbooks.json', sourceVersion: playbooks.version, requiredInputs: x.inputs || [] })),
+    // Bars-only playbooks have a real original engine (evaluatePlaybooks,
+    // consumed by strategy-service/dashboard-view and final-evaluation
+    // evidence) needing no score inputs, so they are observable in the
+    // environment matrix. 'engine-wired' is deliberately distinct from
+    // native-runner 'wired': they are not in runNativeDaily and must not
+    // inflate the native wired count. Score-dependent playbooks stay
+    // not-wired until their score inputs have a historical contract.
+    ...playbooks.playbooks.map(x => {
+      const barsOnly = Array.isArray(x.inputs) && x.inputs.length > 0 && x.inputs.every(i => i === 'bars');
+      return { declaredKey: 'playbook:' + x.id, sourceId: x.id, tier: 'playbook', classification: 'research',
+        supportStatus: barsOnly ? 'engine-wired' : 'not-wired',
+        ...(barsOnly ? { engineRef: 'V6_BO/src/strategy/research-playbook-engine.js evaluatePlaybooks',
+          wiringBasis: 'original-engine-outside-native-runner' } : {}),
+        sourceRef: 'V6_BO/strategies/research-playbooks.json', sourceVersion: playbooks.version, requiredInputs: x.inputs || [] };
+    }),
   ];
   const keys = leaves.map(x => x.declaredKey);
   if (new Set(keys).size !== keys.length) throw Error('策略注册清单存在重复 declaredKey');
@@ -85,6 +99,7 @@ function buildStrategyRegistry() {
     entries: declaredLeaves(),
     declaredLeafCount: declaredLeaves().length,
     wiredLeafCount: declaredLeaves().filter(x => x.supportStatus === 'wired').length,
+    engineWiredLeafCount: declaredLeaves().filter(x => x.supportStatus === 'engine-wired').length,
     notWiredLeafCount: declaredLeaves().filter(x => x.supportStatus === 'not-wired').length,
     unclassified: ['ma_cross', 'donchian_breakout', 'bollinger_reentry'].map(id => ({ declaredKey: 'adaptive:' + id, sourceId: id, identityBasis: IDENTITY_BASIS, classification: 'unclassified', sourceRef: 'V6_BO/src/core/adaptive-market-lab.js' })),
     excluded: [
@@ -95,7 +110,7 @@ function buildStrategyRegistry() {
     commonDenominator: {
       basis: 'same symbol-date cells, same history/split/costs as four-system replay',
       benchmarkStatus: 'unknown-pending-qs',
-      rankingStatus: 'descriptive-only-not-ranked-until-wired',
+      rankingStatus: 'descriptive-only-fair-basis-gated',
     },
     pendingRatification: [
       '正式 vs 研究边界（31.a/31.b）：native 四体系与 GPT 子策略是否属正式策略，待 C 裁定',
@@ -103,7 +118,7 @@ function buildStrategyRegistry() {
       'fourteen 14条/bazi 维度/python 三轮是否拆叶子，待 C 裁定',
       '51.c 同基准口径（指数/等权/现金）待 QS 裁定；现金0对照不冒充市场基准',
       '27 环境分箱、28 极端/统计优势判据、51 排名估计量待 QS 裁定',
-      'research36/playbook 接入 runner 的历史时点输入合同待 DAT/C 接线；接线前保持 not-wired/unknown',
+      'research36 与需评分输入的 playbook 接入 runner 的历史时点输入合同待 DAT/C 接线；接线前保持 not-wired/unknown。仅需 bars 的 playbook 已由原 evaluatePlaybooks 引擎评价（engine-wired，非 native runner wired）',
     ],
     subVerdictBasis: 'own-minScore; not ensemble pass',
     canTrade: false,
@@ -129,6 +144,7 @@ function summarizeSubStrategyCoverage(rows = []) {
     registered: subs.length,
     declaredLeafCount: leaves.length,
     wiredLeafCount: leaves.filter(x => x.supportStatus === 'wired').length,
+    engineWiredLeafCount: leaves.filter(x => x.supportStatus === 'engine-wired').length,
     notWired: leaves.filter(x => x.supportStatus === 'not-wired').map(x => ({ declaredKey: x.declaredKey, sourceId: x.sourceId, identityBasis: IDENTITY_BASIS, supportStatus: 'not-wired', verdict: 'unknown', reason: '未接入原生逐日 runner' })),
     unregisteredRows: unregistered,
     byIdentity,
@@ -204,12 +220,18 @@ function strategyRegistryEvidenceConsistent(evidence, subStrategyDetails) {
     // A minted formal strategyId on a declared entry is an identity conflict.
     if (entries.some(e => !plain(e) || typeof e.declaredKey !== 'string' || !e.declaredKey ||
         e.identityBasis !== IDENTITY_BASIS || Object.hasOwn(e, 'strategyId') ||
-        !['wired', 'not-wired'].includes(e.supportStatus))) return false;
+        !['wired', 'engine-wired', 'not-wired'].includes(e.supportStatus))) return false;
     const declaredKeys = entries.map(e => e.declaredKey);
     if (new Set(declaredKeys).size !== declaredKeys.length) return false;
     if (registry.declaredLeafCount !== entries.length ||
         registry.wiredLeafCount !== entries.filter(e => e.supportStatus === 'wired').length ||
         registry.notWiredLeafCount !== entries.filter(e => e.supportStatus === 'not-wired').length) return false;
+    // Legacy archives predate engine-wired and carry no such count; when the
+    // count is present it must agree and the three statuses must partition
+    // the declared leaves (no leaf silently dropped or double-counted).
+    if (registry.engineWiredLeafCount !== undefined &&
+        (registry.engineWiredLeafCount !== entries.filter(e => e.supportStatus === 'engine-wired').length ||
+         registry.wiredLeafCount + registry.engineWiredLeafCount + registry.notWiredLeafCount !== entries.length)) return false;
     if (coverage.registered !== subs.length || coverage.completeness !== 'pending-owner-ruling' ||
         coverage.declaredLeafCount !== entries.length ||
         coverage.wiredLeafCount !== registry.wiredLeafCount ||
@@ -293,7 +315,17 @@ const STRATEGY_REGISTRY_EVIDENCE_KEYS = ['strategyRegistry', 'subStrategyCoverag
 // and ranking inside an environment is allowed only for leaves sharing the
 // identical window/benchmark/execution-basis/data fingerprint (51 a-d).
 // Scope stays source-enumerable-only until C/QS rule on completeness.
-const fairKey = c => [c.windowStart, c.windowEnd, c.benchmarkId, c.executionBasis, c.dataFingerprint].join('|');
+// JSON tuple, not a '|'-join: crafted field values containing the separator
+// must not collide into a fake identical fair basis.
+const fairKey = c => JSON.stringify([c.windowStart, c.windowEnd, c.benchmarkId, c.executionBasis, c.dataFingerprint]);
+const OBSERVABLE = ['wired', 'engine-wired'];
+// A missing benchmark/execution original must stay honest unknown; writing
+// the same placeholder token on every leaf must not manufacture a shared
+// fair basis for the 51 ranking gate.
+const PLACEHOLDER = /^(unknown|pending|tbd|todo|none|null|n\/?a|placeholder|missing|not-supplied|unspecified|待定|未知|缺失|无|-+|x+)([-_ ].*)?$/i;
+const validDay = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) &&
+  Number.isFinite(Date.parse(x + 'T00:00:00Z')) &&
+  new Date(Date.parse(x + 'T00:00:00Z')).toISOString().slice(0, 10) === x;
 function buildEnvironmentMatrix({ environments, cells, leaves } = {}) {
   const base = { status: 'unknown', method: 'strategy-environment-matrix-v1',
     registryScope: 'source-enumerable-native-only', completeness: 'pending-owner-ruling', canTrade: false };
@@ -314,10 +346,15 @@ function buildEnvironmentMatrix({ environments, cells, leaves } = {}) {
     if (!c || !['observed', 'unknown', 'unsupported'].includes(c.status)) reasons.push('invalid-cell-status');
     if (c && cellMap.has(c.declaredKey + '|' + c.environment)) reasons.push('duplicate-cell');
     if (c?.status === 'observed') {
-      if (leaf && leaf.supportStatus !== 'wired') reasons.push('not-wired-leaf-cannot-be-observed');
+      if (leaf && !OBSERVABLE.includes(leaf.supportStatus)) reasons.push('not-wired-leaf-cannot-be-observed');
       if (!Number.isSafeInteger(c.sampleCount) || c.sampleCount <= 0) reasons.push('observed-requires-positive-sample');
       for (const f of ['windowStart', 'windowEnd', 'benchmarkId', 'executionBasis', 'dataFingerprint'])
         if (typeof c[f] !== 'string' || !c[f].trim()) reasons.push('observed-requires-' + f);
+      for (const f of ['benchmarkId', 'executionBasis', 'dataFingerprint'])
+        if (typeof c[f] === 'string' && PLACEHOLDER.test(c[f].trim()))
+          reasons.push('observed-placeholder-' + f + '-not-original');
+      for (const f of ['windowStart', 'windowEnd'])
+        if (typeof c[f] === 'string' && c[f].trim() && !validDay(c[f])) reasons.push('window-date-invalid-' + f);
       if (typeof c.windowStart === 'string' && typeof c.windowEnd === 'string' && c.windowStart > c.windowEnd)
         reasons.push('window-inverted');
       if (c.metric !== null && c.metric !== undefined && (typeof c.metric !== 'number' || !Number.isFinite(c.metric)))
@@ -330,7 +367,7 @@ function buildEnvironmentMatrix({ environments, cells, leaves } = {}) {
     declaredKey: leaf.declaredKey, classification: leaf.classification || null, supportStatus: leaf.supportStatus || null,
     cells: Object.fromEntries(environments.map(env => {
       const c = cellMap.get(leaf.declaredKey + '|' + env);
-      if (!c) return [env, { status: leaf.supportStatus === 'wired' ? 'unknown-not-supplied' : 'unsupported-not-wired', sampleCount: null, metric: null }];
+      if (!c) return [env, { status: OBSERVABLE.includes(leaf.supportStatus) ? 'unknown-not-supplied' : 'unsupported-not-wired', sampleCount: null, metric: null }];
       return [env, { status: c.status, sampleCount: c.status === 'observed' ? c.sampleCount : null,
         metric: c.status === 'observed' ? (c.metric ?? null) : null,
         windowStart: c.windowStart || null, windowEnd: c.windowEnd || null, benchmarkId: c.benchmarkId || null,

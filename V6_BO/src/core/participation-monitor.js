@@ -244,27 +244,35 @@ function evaluatePosition(position, records, previous, {quote, now, calendar, co
         if(positive(low)&&quote.price>=low) {
           if(!current.stageReached.includes(key)) current.stageReached.push(key);
           trigger(key,{level:'info',description:'达到冻结计划第'+p.planVersion+'版、第'+target.stage+'阶段目标；余仓按原保护规则继续跟踪',threshold:low});
-        }
+        } else if(positive(low)) delete current.triggers[key];
+        // Non-permanent trigger explicitly cleared by a usable quote: drop
+        // the retained first at/price so a later re-cross is a fresh trigger,
+        // not a replay of the first episode. Unusable quotes never clear.
       }
     }
-    if(positive(current.initialRiskLine)&&quote.price<=current.initialRiskLine)
+    if(positive(current.initialRiskLine)&&quote.price<=current.initialRiskLine) {
       trigger('stop',{level:'critical',description:'已触发原风险警戒/止损条件；本记录不代表已卖出，跳空可能越过警戒价',threshold:current.initialRiskLine,permanent:true});
-    else {
+      delete current.triggers['approaching-risk'];
+    } else {
       const warning=Math.max(0,...plans.map(p=>adjusted(p.risk?.warningLine,p)).filter(positive));
       if(warning&&quote.price<=warning)trigger('approaching-risk',{description:'接近冻结风险线，风险正在增加',threshold:warning});
+      else delete current.triggers['approaching-risk'];
     }
-    if(positive(current.protectionLine)&&quote.price<=current.protectionLine)
+    if(positive(current.protectionLine)&&quote.price<=current.protectionLine) {
       trigger('profit-protection',{level:'critical',description:'实际建仓后的盈利回撤触发保护线；保护线不因下跌或洗盘判断放宽',threshold:current.protectionLine,permanent:true});
-    else if(positive(current.protectionLine)&&positive(current.highWater)&&quote.price<current.highWater) {
+      delete current.triggers['profit-drawdown'];
+    } else if(positive(current.protectionLine)&&positive(current.highWater)&&quote.price<current.highWater) {
       const distances=plans.map(p=>adjusted(p.profitProtection?.trailingDistance,p)).filter(positive);
       if(distances.length&&current.highWater-quote.price>=Math.min(...distances)/2)
         trigger('profit-drawdown',{description:'实际持仓建立后出现明显盈利回撤，尚未触发已冻结的保护线',threshold:current.protectionLine});
-    }
+      else delete current.triggers['profit-drawdown'];
+    } else delete current.triggers['profit-drawdown'];
   }
   const days=holdingDays(position,now,calendar);
   for(const p of plans) {
     if(Number.isSafeInteger(p.horizon?.tradingDays)&&days!==null&&days>=p.horizon.tradingDays)
       trigger('holding-expired-'+p.planId,{description:'持有已超过冻结计划周期，需重新评估；系统不会自动延长期限',priceDependent:false,sourceAt:now});
+    else if(Number.isSafeInteger(p.horizon?.tradingDays)&&days!==null) delete current.triggers['holding-expired-'+p.planId];
     const signal=signals[p.signalId],signalVersion=signal?.signalVersion??signal?.version;
     const status=['withdrawn','invalid','superseded'].includes(signal?.status)?signal.status:
       signalVersion!=null&&String(signalVersion)!==String(p.signalVersion)?'superseded':signal?.status;
@@ -278,7 +286,7 @@ function evaluatePosition(position, records, previous, {quote, now, calendar, co
     if(!fact||!fact.id||!instant(at(fact.knownAt))||at(fact.knownAt)>now||
       !list(fact.evidence).length||!String(fact.description||'').trim()||
       !(fact.symbol===position.symbol||fact.code===position.symbol||list(fact.codes).includes(position.symbol)||fact.scope==='market'))continue;
-    if(fact.expiresAt&&at(fact.expiresAt)<now)continue;
+    if(fact.expiresAt&&at(fact.expiresAt)<now){delete current.triggers['event-'+fact.id];continue;}
     trigger('event-'+fact.id,{level:fact.invalidates===true?'critical':'warning',description:fact.description,
       priceDependent:false,sourceAt:at(fact.knownAt),source:'original-company-sector-market-evidence',permanent:fact.invalidates===true});
   }

@@ -188,11 +188,19 @@ function settleDtlRerun(section,{now,prepared,dtlDispatch}={}){
    evidence:loaded.evidence}).fingerprint===prepared.current.fingerprint;}
   catch{reverified=false;}
  }
- const succeeded=status==='completed'||status==='nothing-to-dispatch'||
+ const succeeded=(status==='completed'||status==='nothing-to-dispatch'||
   (status==='already-executed'&&
-   ['completed','nothing-to-dispatch'].includes(dispatch.priorStatus));
+   ['completed','nothing-to-dispatch'].includes(dispatch.priorStatus)))&&
+  dispatch.journal?.resultPersisted!==false;
  let stateAdvanced=false;
- if(succeeded&&reverified){
+ const expectedPlan=planDtlIncrementalRerun(prepared.previous,
+  prepared.current).planFingerprint;
+ const planBound=dispatch.planFingerprint===expectedPlan;
+ const currentState=readState(section);
+ const monotonic=currentState.status!=='state-blocked'&&
+  (currentState.previous?.fingerprint??null)===
+   (prepared.previous?.fingerprint??null);
+ if(succeeded&&reverified&&planBound&&monotonic){
   try{writeState(section,prepared.current,now);stateAdvanced=true;}
   catch{/* state stays behind; next run replans idempotently */}
  }

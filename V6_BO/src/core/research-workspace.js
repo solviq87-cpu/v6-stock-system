@@ -93,6 +93,23 @@ function saveSettings(root,input,{beforeCommit}={}){
  // the same writer authority; without a QS/C receipt it writes nothing and
  // the draft stays pending-owner-ruling. Adoption registers research only.
  if(action==='adopt-hypothesis-draft')return require('./research-experiment-entry').adoptHypothesisDraft(root,input.value,{beforeCommit});
+ // Original experiment entry actions: registration freezes hypothesis+budget
+ // before any run; run-ablation executes only a registered subcondition
+ // ablation (driver identity/budget enforced inside, result archived and
+ // surfaced via workspaceView experimentResults). Writer authority is
+ // fail-closed like draft adoption: no authority, nothing is registered,
+ // no driver process is spawned and no trial budget is consumed.
+ if(action==='register-research-experiment'||action==='run-ablation-experiment'){
+  let allowed=false;try{allowed=typeof beforeCommit==='function'&&beforeCommit()===true;}catch{}
+  if(!allowed)throw Object.assign(Error('编辑授权或主实例角色已变化，实验登记/运行取消'),{code:'WORKSPACE_AUTHORIZATION',httpStatus:403});
+  const entry=require('./research-experiment-entry');
+  const result=action==='register-research-experiment'
+   ?entry.registerExperiment(root,input.value,{beforeCommit})
+   :entry.runAblationExperiment(root,input.value?.experimentId,{beforeCommit});
+  const hash=result.registrationId&&action==='register-research-experiment'?result.registrationId:result.resultId;
+  const event=store.readEvents(root).find(e=>e.hash===hash);
+  return {...result,hash,revision:event?.revision??null,reused:result.reused===true};
+ }
  if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0)throw Error('设置写入需要预期版本');
  if(action==='preferences')return store.appendEvent(root,'preferences',store.preferenceInput(input.value),{requestId,expectedRevision,beforeCommit});
  if(action==='restore-preferences'){

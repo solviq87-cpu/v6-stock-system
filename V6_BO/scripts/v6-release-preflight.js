@@ -16,24 +16,38 @@ const streams=[
  {id:'07-auth',name:'账户与设备安全',files:['server.js','src/server/bootstrap.js'],external:'真实账户、设备撤权、权限边界及安全复核'},
  {id:'08-http',name:'HTTP与云端稳定性',files:['src/core/continuous-research-ops.js','server.js'],external:'生产 HTTPS、并发、断网、凭证轮换与可用性压测'},
  {id:'09-recovery',name:'灾备与恢复',files:['scripts/disaster-recovery.js','tests/disaster-recovery.test.js'],external:'独立主机与生产数据恢复演练'},
- {id:'10-ui',name:'电脑手机统一界面',files:['src/core/paper-monitor.js','src/core/continuous-research-ops.js'],external:'真实 iOS/Android 与桌面浏览器人工验收'},
+ {id:'10-ui',name:'电脑手机统一界面',files:['public/nova/app.js','public/nova/card-system.mjs','src/core/paper-monitor.js'],external:'真实 iOS/Android 与桌面浏览器人工验收'},
  {id:'11-release',name:'工程部署与自动验收',files:['scripts/unified-acceptance-gate.js','scripts/integrated-run-bundle.js','scripts/v6-release-preflight.js'],external:'外部签署的最终上线验收证据'}
 ];
 function runPreflight({historyPath,outputRoot,snapshotsPath,evidencePath}={}){
  const gate=runGate();const items=streams.map(s=>{
-  const found=s.files.map(p=>({path:p,exists:fs.existsSync(path.join(root,p))}));
-  return {id:s.id,name:s.name,codeFilesPresent:found.every(x=>x.exists),files:found,codeEvidenceSha256:found.every(x=>x.exists)?sha(Buffer.concat(s.files.map(p=>fs.readFileSync(path.join(root,p))))):null,
+  // Evidence means a non-empty regular file (not a directory/symlink/empty
+  // placeholder); per-file digests keep byte moves between files visible.
+  const found=s.files.map(p=>{try{const st=fs.lstatSync(path.join(root,p));
+    if(!st.isFile()||st.isSymbolicLink()||st.size===0||st.size>16*1024*1024)return {path:p,exists:false};
+    return {path:p,exists:true,size:st.size,sha256:sha(fs.readFileSync(path.join(root,p)))};
+   }catch{return {path:p,exists:false};}});
+  const present=found.every(x=>x.exists);
+  return {id:s.id,name:s.name,codeFilesPresent:present,files:found,
+   codeEvidenceSha256:present?sha(Buffer.from(found.map(x=>x.path+'\0'+x.size+'\0'+x.sha256).join('\n'))):null,
    productionAccepted:false,externalBlocker:s.external};
  });
  let runtime=null;
+ if((snapshotsPath||evidencePath)&&!historyPath&&!outputRoot)throw Error('snapshots/evidence 不能脱离离线实测单独提供');
  if(historyPath||outputRoot){if(!historyPath||!outputRoot)throw Error('离线实测需要同时提供 historyPath 和 outputRoot');
   const controller=makeOperations({historyPath,outputRoot,snapshotsPath,evidencePath});const outcome=controller.runOnce();
-  runtime=outcome.error?{verified:false,error:outcome.error}:{verified:true,runId:outcome.summary.runId,source:outcome.summary.source,asOf:outcome.summary.asOf,
+  // busy/waiting/missing-input outcomes carry no summary: structured failure,
+  // never a TypeError crash and never verified without archive replay.
+  runtime=outcome.error||!outcome.summary?{verified:false,reason:outcome.reason||outcome.error||'no-summary',canTrade:false}
+   :{verified:outcome.summary.replayed===true,runId:outcome.summary.runId,source:outcome.summary.source,asOf:outcome.summary.asOf,
     archiveReplay:outcome.summary.replayed,canTrade:false};
  }
  return {schemaVersion:1,mode:'V6-unified-release-preflight',generatedAt:new Date().toISOString(),nodeVersion:process.version,
   platform:process.platform,staticAcceptance:gate.checks,structurePassed:gate.structurePassed,
   workstreams:items,workstreamsWithCodeEvidence:items.filter(x=>x.codeFilesPresent).length,
+  acceptanceInventory:gate.inventory,externalBlockers:gate.externalBlockers,releaseReady:gate.releaseReady,
+  section8:{nineFiles:'unknown',domains18:'unknown',writeFreezeBaseline:'unknown',losslessRollback:'unknown',publisherOwnerJournal:'unknown',productionLoadedIdentity:'unknown'},
+  evidenceComplete:false,
   offlineRuntime:runtime,codeChecksPassed:gate.structurePassed&&items.every(x=>x.codeFilesPresent)&&(!runtime||runtime.verified),
   productionReady:false,canTrade:false,
   warnings:['源码存在、离线回归和运行档案可重放，不等于十一大工程生产验收完成',
