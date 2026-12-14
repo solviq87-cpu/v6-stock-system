@@ -44,7 +44,7 @@ function runWorkspaceJob(payload,{authorize}={}){
  const sameAuthority=()=>authority===noticeAuthorityVersion();
  const boundAuthorize=()=>{try{return sameAuthority()&&typeof authorize==='function'&&authorize()===true&&sameAuthority();}catch{return false;}};
  const revoked=()=>({ok:false,httpStatus:403,error:'原实例角色已撤销，本次研究结果不再用于当前请求，已存档案保留'});
- const readOnly=!payload.input&&['home-account-read','daily-pick-read','radar-next-session-read','radar-strategy-cohort-read','shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background'].includes(payload.action);
+ const readOnly=!payload.input&&['home-account-read','daily-pick-read','scan-stage-read','radar-next-session-read','radar-strategy-cohort-read','shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background'].includes(payload.action);
  const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['fund-batch-archive','research-disk','daily-pick-freeze','daily-pick-producer-freeze','daily-pick-update','intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
  const key=readOnly?authority+'/'+epoch+'/'+JSON.stringify(payload):null;
  if(key&&reads.has(key))return reads.get(key);
@@ -116,8 +116,12 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
   }
   if(p.action==='radar-next-session-read')return {ok:true,result:require('../core/radar-next-session-review').readRadarNextSessionReview(p)};
   if(p.action==='radar-strategy-cohort-read')return {ok:true,result:require('../core/radar-strategy-cohort').readRadarStrategyCohort(p)};
-  if(['daily-pick-read','daily-pick-freeze','daily-pick-producer-freeze','daily-pick-update'].includes(p.action)){
+  if(['daily-pick-read','scan-stage-read','daily-pick-freeze','daily-pick-producer-freeze','daily-pick-update'].includes(p.action)){
     const api=require('../core/daily-pick-review');
+    if(p.action==='scan-stage-read'){
+      return {ok:true,result:require('../core/pick-producer-freeze').readFrozenScanStage(
+        {root:p.root,day:p.day,code:p.code,now:p.now})};
+    }
     if(p.action==='daily-pick-read'){
       if(p.closeDay)return {ok:true,result:require('../core/pick-close-scorecard').readCloseScorecard(p)};
       const result=p.revision?api.frozenRevision(p):p.summaryOnly?api.dailyReview(p):api.readPickReviewResearch(p);

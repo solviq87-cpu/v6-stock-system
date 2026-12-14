@@ -12,9 +12,9 @@ function runHistoricalValidation(history){
 }
 
 async function buildDecisionResearch({fetchSnapshot,now=Date.now(),candidates=[],scores,scoreSource,scoreDate,
- minCoverage=0.8,ruleInputs={},history}={}){
+ minCoverage=0.8,ruleInputs={},history,breadthDailyRoot,breadthDailyAuthorize}={}){
  if(!Array.isArray(candidates)||candidates.length>50)throw Error('候选池必须为不超过50条的数组');
- const market=await researchLiveMarket({fetchSnapshot,now,candidates,scores,scoreSource,scoreDate,minCoverage});
+ const market=await researchLiveMarket({fetchSnapshot,now,candidates,scores,scoreSource,scoreDate,minCoverage,breadthDailyRoot,breadthDailyAuthorize});
  const historical=runHistoricalValidation(history);
  const byCode=new Map(market.riskEvidence.items.map(x=>[x.code,x]));
  // Reuse the validated post-fetch clock; request-start time cannot certify quote freshness.

@@ -16811,6 +16811,13 @@ function decisionFinancialReader(){
   return _decisionFinancialReader||(_decisionFinancialReader=require('./src/server/decision-financial-cache').createDecisionFinancialCache({
     evidenceRoot:stockObservationOptions().evidenceRoot,observationRoot:stockObservationOptions().observationRoot,ttlMs:30000}));
 }
+function breadthDailyOptions(){
+  // Daily breadth accumulation persists in its own private research journal
+  // (original hash-chained store); only the primary instance writes, a
+  // replica reads the accumulated history without forking it.
+  return {breadthDailyRoot:process.env.V6_BREADTH_DAILY_DIR||path.join(__dirname,'data','market-breadth-daily'),
+    breadthDailyAuthorize:()=>!isReplica()};
+}
 function dailyPickOptions(){
   const options=stockObservationOptions();
   return {root:process.env.V6_DAILY_PICK_DIR||path.join(__dirname,'data','daily-pick-research'),
@@ -27164,7 +27171,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       const inputScope=require('./src/core/live-candidate-bridge').freezeCandidateInputScope(S.candidatePool||[]);
       const result=await require('./src/core/live-market-research').researchLiveMarket({
         scores:payload.scores,scoreSource:payload.scoreSource,scoreDate:payload.scoreDate,
-        minCoverage:payload.minCoverage,candidates:inputScope.candidates
+        minCoverage:payload.minCoverage,candidates:inputScope.candidates,...breadthDailyOptions()
       });
       return reply(200,{ok:true,...result,candidateInputScope:inputScope.coverage});
     }catch(e){return reply(200,{ok:false,verifiedLive:false,error:'实时市场研究失败: '+String(e.message||e).slice(0,180)});}})();
@@ -27187,7 +27194,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       const result=await require('./src/core/decision-research-pipeline').buildDecisionResearch({
         candidates:inputScope.candidates,scores:payload.scores,
         scoreSource:payload.scoreSource,scoreDate:payload.scoreDate,
-        minCoverage:payload.minCoverage,ruleInputs:{scores:payload.scores}
+        minCoverage:payload.minCoverage,ruleInputs:{scores:payload.scores},...breadthDailyOptions()
       });
       return reply(200,{ok:true,...result,candidateInputScope:inputScope.coverage});
     }catch(e){return reply(500,{ok:false,error:'研究主链路失败: '+String(e.message||e).slice(0,180)});}})();
@@ -27489,6 +27496,20 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       if(!requireEditor(res,req.__tok,req))return;
       const code=u.searchParams.get('scanCode');
       if(!/^\d{6}$/.test(code))return json(res,{ok:false,error:'股票代码须为六位数字'},req);
+      const scanDay=u.searchParams.get('scanDay');
+      if(scanDay!==null){
+        // Historical query: read the frozen candidate-pool archive for that
+        // day (survives restart); the in-memory latest scan is never used
+        // as a substitute for a different day.
+        if(!require('./src/core/a-share-calendar').isAShareCalendarDate(scanDay)||scanDay>aShareCalendarDate(Date.now()))
+          return json(res,{ok:false,error:'扫描日期无效'},req);
+        return require('./src/server/research-workspace-job').runWorkspaceJob(
+          {...dailyPickOptions(),action:'scan-stage-read',day:scanDay,code}).then(reply=>{
+          if(!requireEditor(res,req.__tok,req))return;
+          if(!reply.ok)return json(res,{ok:false,error:'冻结扫描档案暂不可读',code,day:scanDay,stage:'unknown'},req);
+          return json(res,{ok:true,...reply.result},req);
+        });
+      }
       const latest=latestCandidateStages?.receipt===S.candidateScanReceipt?latestCandidateStages:null;
       return json(res,{ok:true,code,day:latest?.receipt.day??null,finishedAt:latest?.receipt.finishedAt??null,
         stage:latest?(latest.stages.get(code)||'outside-received-universe'):'not-recorded',

@@ -15,8 +15,11 @@
  *    be read as "zero limit-ups");
  *  - same-date captures with different identity digests conflict to unknown
  *    instead of silently picking a winner; identical repeats are idempotent;
- *  - no scheduler, no fetching, no production wiring: the caller supplies
- *    explicit captures / expected trading dates and persists the JSON.
+ *  - no scheduler and no fetching: the caller supplies explicit captures /
+ *    expected trading dates; with a storeRoot the tracker persists each
+ *    projected day (and noted gap) into the original private research
+ *    journal (research-workspace-store hash chain) so accumulation survives
+ *    restart, and reloads + revalidates it on construction.
  * Research only: canTrade/canNotify are always false and a projected day
  * never upgrades the snapshot's own decisionUsable verdict.
  */
@@ -26,7 +29,13 @@ const {aShareCalendarDate,isAShareCalendarDate}=require('./a-share-calendar');
 const SCHEMA='market-breadth-daily/v1';
 const MAX_DAYS=1000;
 const CODE=/^\d{6}$/;
-const digestOf=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+// Key-order-independent digest: the private journal canonicalizes (sorts)
+// keys on write, so a record digest over insertion-ordered JSON would fail
+// its own validation after a restart round-trip.
+const stable=value=>Array.isArray(value)?value.map(stable):
+ value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort()
+  .filter(k=>value[k]!==undefined).map(k=>[k,stable(value[k])])):value;
+const digestOf=value=>createHash('sha256').update(JSON.stringify(stable(value))).digest('hex');
 const isRecord=x=>x&&typeof x==='object'&&!Array.isArray(x);
 
 // Mirror of analyzeMarketBreadth's observed-row predicate (valid code,
@@ -251,11 +260,52 @@ function breadthRecoverySequence(read){
  * for that date can still land. Beyond MAX_DAYS distinct dates new days are
  * refused explicitly instead of silently evicting history.
  */
-function createBreadthDailyTracker(){
+function createBreadthDailyTracker({storeRoot=null,authorize=null,now=Date.now}={}){
  const records=[];const gaps=[];
- const summary=(day,expectedDates)=>{
+ // Persistence reuses the original private research journal: append-only
+ // hash-chained events, deterministic request IDs (identical repeat is a
+ // reused event, never a second day), identity conflicts stay separate
+ // events that accumulateBreadthDays resolves to conflict/unknown.
+ // A corrupt/foreign store or a failed write fails closed: the day is NOT
+ // kept in memory as if accumulated, and the summary says so explicitly.
+ let loadError=null,writeError=null;
+ const store=storeRoot?require('./research-workspace-store'):null;
+ const persistence=()=>({mode:store?'persistent':'memory-only',
+  status:!store?'not-configured':loadError||writeError?'blocked':'stored',
+  storedRecords:records.length,storedGaps:gaps.length,
+  reason:loadError||writeError||null,restartSafe:Boolean(store&&!loadError&&!writeError)});
+ if(store){
+  try{
+   for(const event of store.readEvents(storeRoot)){
+    const data=event?.data;
+    if(event.kind!=='diagnostic'||!data||typeof data!=='object')throw Error('breadth-store-foreign-event');
+    if(data.type==='market-breadth-daily-record'){
+     const check=validateBreadthDayRecord(data.record);
+     if(!check.valid)throw Error('breadth-store-invalid-record:'+check.reason);
+     if(records.some(r=>r.recordDigest===data.record.recordDigest))continue;
+     records.push(data.record);
+    }else if(data.type==='market-breadth-daily-gap'){
+     if(!isAShareCalendarDate(data.date)||typeof data.reason!=='string'||!data.reason)
+      throw Error('breadth-store-invalid-gap');
+     if(!gaps.some(g=>g.date===data.date&&g.reason===data.reason))gaps.push({date:data.date,reason:data.reason});
+    }else throw Error('breadth-store-foreign-event');
+   }
+   if(records.length>MAX_DAYS||gaps.length>MAX_DAYS)throw Error('breadth-store-over-bound');
+  }catch(error){loadError=String(error?.message||error).slice(0,160);records.length=0;gaps.length=0;}
+ }
+ const persist=(data,requestId)=>{
+  if(!store)return true;
+  if(loadError)return false;
+  try{
+   store.appendEvent(storeRoot,'diagnostic',data,{requestId,now:now(),
+    beforeCommit:typeof authorize==='function'?()=>authorize()===true:undefined});
+   writeError=null;return true;
+  }catch(error){writeError=String(error?.message||error).slice(0,160);return false;}
+ };
+ const summary=(day,expectedDates,accumulated)=>{
   const read=readBreadthDaily(accumulateBreadthDays(records),{expectedDates});
   return {schemaVersion:SCHEMA,mode:'breadth-daily-accumulation-v1',day,
+   accumulated:accumulated??null,persistence:persistence(),
    observedDays:read.observedDays,unknownDays:read.unknownDays,
    limitStructureDays:read.limitStructureDays,firstObservedDate:read.firstObservedDate,
    lastObservedDate:read.lastObservedDate,firstKnownUnknownDays:read.firstKnownUnknownDays,
@@ -273,22 +323,32 @@ function createBreadthDailyTracker(){
       options.expectedDates.some(d=>!isAShareCalendarDate(d))))
     throw Error('expectedDates须为有效日期数组');
    const day=projectBreadthDay(snapshot,options);
-   if(day.date&&!records.some(r=>r.date===day.date&&r.digest===day.digest)){
+   let accumulated=false;
+   if(day.date&&records.some(r=>r.date===day.date&&r.digest===day.digest&&r.source===day.source)){
+    accumulated=true; // identical identity already accumulated (incl. after restart)
+   }else if(day.date){
     // Bound total records, not just distinct dates: endless same-date
     // conflict digests would otherwise grow past MAX_DAYS and make every
     // later accumulateBreadthDays(records) throw permanently.
     if(records.length>=MAX_DAYS)
-     return summary(unknownDay({date:day.date,source:day.source,reason:'accumulation-bound-reached'}),options.expectedDates);
-    records.push(day);
+     return summary(unknownDay({date:day.date,source:day.source,reason:'accumulation-bound-reached'}),options.expectedDates,false);
+    // Persist first, then admit to memory: a failed write must not leave a
+    // day that looks accumulated now but vanishes on restart.
+    if(persist({type:'market-breadth-daily-record',record:day},'breadth_'+day.recordDigest)){
+     records.push(day);accumulated=true;
+    }
    }
    const stored=day.date?accumulateBreadthDays(records).days.find(d=>d.date===day.date):day;
-   return summary(stored||day,options.expectedDates);
+   return summary(stored||day,options.expectedDates,accumulated);
   },
   noteGap(date,reason){
    if(isAShareCalendarDate(date)&&typeof reason==='string'&&reason&&gaps.length<MAX_DAYS&&
-      !gaps.some(g=>g.date===date&&g.reason===reason))gaps.push({date,reason});
+      !gaps.some(g=>g.date===date&&g.reason===reason)){
+    if(persist({type:'market-breadth-daily-gap',date,reason},
+      'breadthgap_'+digestOf({date,reason})))gaps.push({date,reason});
+   }
   },
-  read(expectedDates){return summary(null,expectedDates);},
+  read(expectedDates){return summary(null,expectedDates,null);},
   exportRecords(){return records.map(r=>({...r}));}
  };
 }
