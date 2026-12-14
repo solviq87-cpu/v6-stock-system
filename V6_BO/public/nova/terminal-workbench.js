@@ -387,7 +387,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
    performance:[brief.review,createIntelligenceCenter(ctx),...(ctx.canEdit?[renderEvolutionPriority(ctx)]:[])],
    health:[health],strategy:[strategiesPanel],pattern:[ladderPanel]
   });
-  view.append(h('div',{class:'fy-top-quote-strip',role:'region','aria-label':'主要指数与原始行情基准'},home.indices,brief.weather),cockpitHost,workbench.node,more);
+  view.append(h('div',{class:'fy-top-quote-strip',role:'region','aria-label':'主要指数与原始行情基准'},home.indices,brief.weather),workbench.node,cockpitHost,more);
   if(ctx.canEdit===true){
    const readinessBody=h('div',{'aria-live':'polite'}),readinessPanel=h('details',{class:'fy-details','data-system-readiness':true},
     h('summary',{},'系统运行就绪度'),readinessBody);

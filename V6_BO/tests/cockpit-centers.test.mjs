@@ -50,7 +50,7 @@ test('cockpit is wired into the authenticated terminal home, not a standalone is
   const terminal = fs.readFileSync(new URL('../public/nova/terminal-workbench.js', import.meta.url), 'utf8');
   const css = fs.readFileSync(new URL('../public/nova/product-shell.css', import.meta.url), 'utf8');
   assert.match(terminal, /renderCockpitCenters\(ctx,\{/);
-  assert.match(terminal, /cockpitHost,workbench\.node/);
+  assert.match(terminal, /workbench\.node,cockpitHost,more/);
   assert.match(css, /\.fy-cockpit-grid\{display:grid;grid-template-columns:repeat\(4/);
   assert.match(css, /@media\(max-width:640px\)[\s\S]*\.fy-cockpit-grid\{grid-template-columns:minmax\(0,1fr\)\}/);
 });
