@@ -173,10 +173,11 @@ test('knowledge-source projection + workspace summary consume validated results 
   const read = E.readExperimentResults(dir);
   assert.equal(read.results.length, 1);
   const proj = E.projectExperimentKnowledgeSource(dir, read.results[0].id);
-  assert.equal(proj.status, 'pending-owner-ruling');
+  assert.equal(proj.status, 'available-for-knowledge-registration');
   assert.equal(proj.source.type, 'experiment-result');
   assert.equal(proj.source.identity.experimentId, 'feed-k');
-  assert.ok(proj.adoption.requiredRulings.length >= 1);
+  assert.equal(proj.adoption.status, 'adopted-in-research-knowledge-index');
+  assert.equal(proj.adoption.decisionEligible, false);
   const orphan = E.projectExperimentKnowledgeSource(dir, 'f'.repeat(64));
   assert.equal(orphan.source, null);
   const view = require('../src/core/research-workspace').workspaceView(dir, {}, {});
