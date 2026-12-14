@@ -120,4 +120,49 @@ if (require.main === module) {
   process.stdout.write(JSON.stringify(r, null, 2) + '\n');
   process.exitCode = r.consistent ? 0 : 1;
 }
-module.exports = { remainingLedgerDiff, readLedgerProjection, LEDGER_FILES };
+
+/**
+ * DTL 80.p preparation gate: per-condition run-evidence traceability.
+ * A condition is traceable only with a real run identity, evidence hash,
+ * scope and original entry point; report-only rows never count. Without a
+ * caller-declared condition denominator completeness stays unknown. This
+ * projection registers no acceptance and modifies no ledger.
+ */
+function projectRunEvidenceTraceability({declaredConditionIds=null,evidence=[]}={}) {
+  const declared=Array.isArray(declaredConditionIds)
+    ?[...new Set(declaredConditionIds.filter(validId))]:null;
+  const byId=new Map();let invalid=0;const dup=new Set();
+  for(const e of Array.isArray(evidence)?evidence.slice(0,100000):[]){
+    if(!isRecord(e)||!validId(e.conditionId)){invalid++;continue;}
+    if(byId.has(e.conditionId)){dup.add(e.conditionId);continue;}
+    byId.set(e.conditionId,e);}
+  const hash64=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+  const assess=id=>{
+    const e=byId.get(id);
+    if(dup.has(id))return {conditionId:id,status:'unknown-duplicate-evidence'};
+    if(!e)return {conditionId:id,status:'unknown-not-supplied'};
+    const missing=[];
+    if(!validId(e.runId))missing.push('runId');
+    if(!hash64(e.evidenceHash))missing.push('evidenceHash');
+    if(!validId(e.scope))missing.push('scope');
+    if(!validId(e.entryPoint))missing.push('entryPoint');
+    if(e.reportOnly===true)missing.push('actual-run-not-report-only');
+    return missing.length?{conditionId:id,status:'not-traceable',missing}
+      :{conditionId:id,status:'traceable-descriptive',runId:e.runId,
+        evidenceHash:e.evidenceHash,scope:e.scope,entryPoint:e.entryPoint};};
+  const ids=declared||[...byId.keys()];
+  const rows=ids.map(assess);
+  const traceable=rows.filter(r=>r.status==='traceable-descriptive').length;
+  return {schemaVersion:1,kind:'dtl-run-evidence-traceability',
+    originalConditions:['80.p'],
+    status:traceable?'descriptive-only':'unknown',
+    denominator:declared?declared.length:null,
+    completeness:declared?(traceable===declared.length&&declared.length>0
+      ?'all-declared-traceable-descriptive':'incomplete'):'unknown-denominator-not-declared',
+    traceable,notTraceable:rows.length-traceable,invalidEvidenceRows:invalid,
+    undeclaredEvidence:declared?[...byId.keys()].filter(id=>!declared.includes(id)):[],
+    rows,acceptanceRegistered:false,autoModified:false,canTrade:false,
+    limitations:['可追溯投影不等于独立验收通过；运行身份与证据hash由上游供给、本层不认证来源',
+      '只有报告、无实际运行身份的条目恒not-traceable']};
+}
+module.exports = { remainingLedgerDiff, readLedgerProjection, LEDGER_FILES, projectRunEvidenceTraceability };

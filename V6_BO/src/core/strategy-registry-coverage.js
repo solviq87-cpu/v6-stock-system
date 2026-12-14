@@ -360,3 +360,89 @@ function buildEnvironmentMatrix({ environments, cells, leaves } = {}) {
 }
 
 module.exports = { buildEnvironmentMatrix, buildStrategyRegistry, summarizeSubStrategyCoverage, gptSubStrategies, declaredLeaves, MARKET_FIELDS, extractSubStrategyRows, subStrategyEvidenceFingerprint, strategyRegistryEvidenceConsistent, projectStrategyRegistryEvidence, STRATEGY_REGISTRY_EVIDENCE_KEYS, IDENTITY_BASIS };
+
+// DTL 80.d/80.e preparation assemblies over the ORIGINAL declared-leaf
+// registry. Forming the matrix/evaluation never claims every strategy is
+// evaluated: missing cells stay unknown-not-supplied, not-wired leaves stay
+// pending-owner-ruling, and registry completeness remains pending C/QS.
+const nb4Hash64=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+const nb4Text=(x,max=160)=>typeof x==='string'&&x.trim()?x.trim().slice(0,max):null;
+
+function projectEnvironmentStrategyMatrix({environments=[],cells=[]}={}){
+ const leaves=declaredLeaves();
+ const envs=[...new Set((Array.isArray(environments)?environments:[])
+  .map(e=>nb4Text(e,80)).filter(Boolean))].slice(0,50);
+ const base={schemaVersion:1,kind:'dtl-environment-strategy-matrix',
+  originalConditions:['80.d'],formed:true,contentMature:false,
+  allStrategiesEvaluated:false,acceptanceRegistered:false,canTrade:false,
+  registryScope:'source-enumerable-native-only',completeness:'pending-owner-ruling'};
+ if(!envs.length)return {...base,status:'unknown',reason:'environments-not-declared',
+  environments:[],strategies:leaves.length,matrix:[],suppliedCells:0,
+  unknownCells:leaves.length*0};
+ const known=new Set(leaves.map(l=>l.declaredKey));
+ const byCell=new Map();let invalidCells=0,unregisteredCells=0;const dupCells=new Set();
+ for(const c of Array.isArray(cells)?cells.slice(0,100000):[]){
+  const k=JSON.stringify([c?.declaredKey,c?.environment]);
+  if(!c||!known.has(c.declaredKey)||!envs.includes(c.environment)){unregisteredCells++;continue;}
+  if(byCell.has(k)){dupCells.add(k);continue;}
+  if(!nb4Hash64(c.evidenceHash)||!nb4Text(c.scope)
+   ||(c.meanNetReturnPct!=null&&!(typeof c.meanNetReturnPct==='number'&&Number.isFinite(c.meanNetReturnPct)))
+   ||(c.samples!=null&&!(Number.isSafeInteger(c.samples)&&c.samples>=0))){invalidCells++;continue;}
+  byCell.set(k,c);}
+ let supplied=0;
+ const matrix=leaves.map(leaf=>({declaredKey:leaf.declaredKey,sourceId:leaf.sourceId,
+  supportStatus:leaf.supportStatus,identityBasis:IDENTITY_BASIS,
+  cells:Object.fromEntries(envs.map(env=>{
+   const k=JSON.stringify([leaf.declaredKey,env]);const c=byCell.get(k);
+   if(!c||dupCells.has(k))return [env,{status:dupCells.has(k)?'unknown-duplicate-cell':'unknown-not-supplied'}];
+   supplied++;
+   return [env,{status:'supplied-descriptive',evidenceHash:c.evidenceHash,
+    scope:nb4Text(c.scope),samples:c.samples??null,
+    meanNetReturnPct:c.meanNetReturnPct??null}];}))}));
+ const totalCells=leaves.length*envs.length;
+ return {...base,status:supplied?'descriptive-only':'unknown',environments:envs,
+  strategies:leaves.length,totalCells,suppliedCells:supplied,
+  unknownCells:totalCells-supplied,invalidCells,unregisteredCells,
+  duplicateCells:dupCells.size,matrix,
+  matrixFingerprint:crypto.createHash('sha256').update(JSON.stringify(
+   matrix.map(m=>[m.declaredKey,Object.values(m.cells).map(c=>c.evidenceHash||c.status)]))).digest('hex'),
+  limitations:['形成矩阵不等于矩阵内容成熟或全部策略已评价；缺格为unknown-not-supplied',
+   '环境分箱口径待QS裁定，cell证据hash/scope由上游产物供给、本层不认证来源']};
+}
+
+function projectAllStrategyEvaluation({evaluations=[]}={}){
+ const leaves=declaredLeaves();
+ const known=new Map(leaves.map(l=>[l.declaredKey,l]));
+ const byKey=new Map();let invalid=0,unregistered=0;const dup=new Set();
+ for(const e of Array.isArray(evaluations)?evaluations.slice(0,100000):[]){
+  if(!e||!known.has(e.declaredKey)){unregistered++;continue;}
+  if(byKey.has(e.declaredKey)){dup.add(e.declaredKey);continue;}
+  if(e.status==='evaluated'&&(!nb4Hash64(e.evidenceHash)||!nb4Text(e.scope))){invalid++;continue;}
+  byKey.set(e.declaredKey,e);}
+ const rows=leaves.map(leaf=>{
+  const e=byKey.get(leaf.declaredKey);
+  if(dup.has(leaf.declaredKey))return {declaredKey:leaf.declaredKey,sourceId:leaf.sourceId,
+   supportStatus:leaf.supportStatus,status:'unknown-duplicate-evaluation'};
+  if(e?.status==='evaluated')return {declaredKey:leaf.declaredKey,sourceId:leaf.sourceId,
+   supportStatus:leaf.supportStatus,status:'evaluated-descriptive',
+   evidenceHash:e.evidenceHash,scope:nb4Text(e.scope),
+   samples:Number.isSafeInteger(e.samples)&&e.samples>=0?e.samples:null};
+  return {declaredKey:leaf.declaredKey,sourceId:leaf.sourceId,
+   supportStatus:leaf.supportStatus,
+   status:leaf.supportStatus==='not-wired'?'pending-owner-ruling':'unknown-not-supplied'};});
+ const evaluated=rows.filter(r=>r.status==='evaluated-descriptive').length;
+ return {schemaVersion:1,kind:'dtl-all-strategy-evaluation',
+  originalConditions:['80.e'],formed:true,
+  status:evaluated?'descriptive-only':'unknown',
+  registryScope:'source-enumerable-native-only',completeness:'pending-owner-ruling',
+  declaredLeaves:leaves.length,evaluated,
+  pendingOwnerRuling:rows.filter(r=>r.status==='pending-owner-ruling').length,
+  unknownNotSupplied:rows.filter(r=>r.status.startsWith('unknown')).length,
+  invalidEvaluations:invalid,unregisteredEvaluations:unregistered,
+  allStrategiesIndependentlyVerified:false,acceptanceRegistered:false,canTrade:false,
+  rows,
+  limitations:['形成全策略评价汇编不等于全部策略已独立验证；未覆盖明列pending/unknown',
+   '正式/研究策略最终分母待C/QS裁定，declaredKey不是正式策略编号']};
+}
+module.exports.projectEnvironmentStrategyMatrix=projectEnvironmentStrategyMatrix;
+module.exports.projectAllStrategyEvaluation=projectAllStrategyEvaluation;

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "purpose": "原DTL Muse交接剩余清单：44.d-g已于batch35按原区分方法验收（43/80、361/452），现91未验条件；非新台账/非取消",
+  "purpose": "原DTL Muse接续剩余清单：batch37登记09.b/32.h/47.b/80.d/80.e/80.j至369/452，现83未验条件逐条客观阻塞；非新台账/非取消",
   "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
   "canonicalPath": "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
   "originalItems": 80,
@@ -54,7 +54,7 @@
     "54",
     "80"
   ],
-  "remainingConditions": 91,
+  "remainingConditions": 83,
   "historicalClassificationIntersection": {
     "A": 2,
     "B": 57,
@@ -243,39 +243,6 @@
         "V6_BO/src/core/observed-market-regime.js",
         "V6_BO/src/core/market-regime.js",
         "V6_BO/src/core/market-mechanism-risk.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "09.b",
-      "originalTaskNumber": "09",
-      "originalTaskTitle": "近期A股真实行情专项",
-      "originalRequirement": "核查指数与个股表现",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "原指数/广度/涨跌/限停消费者已存在；有限归档缺同日合格市场分母，不能以单股补市场。",
-      "entryRefs": [
-        "market",
-        "capture"
-      ],
-      "wiringStatus": "现有方法与日线归档已具备；全市同窗输入接入/回执未证",
-      "releaseCondition": "复用既有market snapshot/原归档，补真实来源时钟、成分及限停字段；原入口产出数值及unknown。",
-      "owner": "DAT/C原市场供数；DTL原回放",
-      "existingConsumers": [
-        "classifyObservedMarket",
-        "classifyMarket",
-        "createArchiveMonitor",
-        "runDailyCycle",
-        "runProspectiveShadowResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/observed-market-regime.js",
-        "V6_BO/src/core/market-regime.js",
-        "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
-        "V6_BO/src/core/factor-daily-research-cycle.js"
       ],
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },
@@ -2173,44 +2140,6 @@
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },
     {
-      "id": "32.h",
-      "originalTaskNumber": "32",
-      "originalTaskTitle": "六大形态专项验证",
-      "originalRequirement": "按不同环境分析命中质量",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "原五种有限形态与五期限描述已完成；跨环境命中/失败/可成交后效需原身份及真实成熟样本。",
-      "entryRefs": [
-        "native",
-        "patterns",
-        "rules"
-      ],
-      "wiringStatus": "原形态runner/成本门禁已有；合格历史身份/环境和后效缺",
-      "releaseCondition": "原DAT/C逐日资格与状态准入，沿原窗口新增资料自然补跑，不重算旧600及50组。",
-      "owner": "DAT/C/QS；DTL",
-      "existingConsumers": [
-        "runNativeDaily",
-        "attributeIndependentStrategies",
-        "replayNativeStrategyEvidence",
-        "原已保存risk-pattern-window结果与独验39差异；不是新运行入口",
-        "historical-session.limitPct",
-        "a-share-price-limit.rateBpFor"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/native-strategy-daily-runner.js",
-        "V6_BO/src/core/independent-strategy-attribution.js",
-        "V6_BO/src/core/strategy-evidence-replay.js",
-        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-result.json",
-        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-baseline-independent-run.json",
-        "V6_BO/src/strategy/historical-session.js",
-        "V6_BO/src/core/a-share-price-limit.js",
-        "V6_BO/docs/validation/digital-twin-20261211/execution-rule-ownership-gap-20261212.json"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
       "id": "32.j",
       "originalTaskNumber": "32",
       "originalTaskTitle": "六大形态专项验证",
@@ -2651,34 +2580,6 @@
         "V6_BO/src/core/evolution-research-statistics.js",
         "V6_BO/src/core/research-stats-validity.js",
         "V6_BO/tests/evolution-statistics.test.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "47.b",
-      "originalTaskNumber": "47",
-      "originalTaskTitle": "历史相似场景引擎",
-      "originalRequirement": "研究市场相似场景",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "已有workspace/export完整联动证据；当前similarCases候选仍stock，缺原生market/sector实体消费合同。",
-      "entryRefs": [
-        "linkage"
-      ],
-      "wiringStatus": "保存导出已有；原entity/query/特征/成熟标签接线确缺，禁止stock改码",
-      "releaseCondition": "C在原相似入口接实体/query，QS定特征/成熟标签，DAT给合法成员/首知序列；DTL只补必要适配。",
-      "owner": "C/QS/DAT原owner；DTL，不新引擎/工作台",
-      "existingConsumers": [
-        "enrichMarketLinkageHistory",
-        "workspaceView",
-        "exportResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/market-linkage-history.js",
-        "V6_BO/src/core/research-workspace.js",
-        "V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json"
       ],
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },
@@ -3332,244 +3233,6 @@
         "V6_BO/src/core/evolution-research-statistics.js",
         "V6_BO/src/core/research-stats-validity.js",
         "V6_BO/tests/evolution-statistics.test.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "54.a",
-      "originalTaskNumber": "54",
-      "originalTaskTitle": "自主学习训练场",
-      "originalRequirement": "用成功/失败/漏选/正确拒绝形成假设",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "原problem intake仅forecast-error-vs-naive；真实四类股票案例到学习假设尚无消费回执，不能塞聚合analysis冒成熟问题。",
-      "entryRefs": [
-        "learning",
-        "review",
-        "statistics"
-      ],
-      "wiringStatus": "知识/问题接口已有；四类stock-case→类型化假设消费合同缺",
-      "releaseCondition": "C/QS在原知识/问题接口限定case身份/原hash/目标/反证与预算，再用真实成熟四类输入，不另建学习平台。",
-      "owner": "C原problem/knowledge；QS研究目标；DTL",
-      "existingConsumers": [
-        "registerResearchProblem",
-        "readResearchProblems",
-        "saveKnowledge",
-        "buildEvolutionReport",
-        "freezeBoard",
-        "dailyReview",
-        "buildReviewCaseIndex",
-        "strategyCompetition",
-        "buildEvolutionStatistics"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/research-problem-intake.js",
-        "V6_BO/src/core/research-knowledge-index.js",
-        "V6_BO/src/core/intelligence-evolution.js",
-        "V6_BO/src/core/daily-pick-review.js",
-        "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/pick-producer-freeze.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "80.d",
-      "originalTaskNumber": "80",
-      "originalTaskTitle": "全系统最终实验评价",
-      "originalRequirement": "形成市场环境与策略适配矩阵",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "D",
-      "reason": "本条是27/28/31/41–49等已有输出的最终融合，另造报告/重跑组没有独立研究价值；未完成原要求仍保留。",
-      "entryRefs": [
-        "native",
-        "review",
-        "statistics",
-        "learning"
-      ],
-      "wiringStatus": "现有源产物可引用；待对应真实研究形成，不新平行报表/引擎",
-      "releaseCondition": "C/总融合按原ID引用上游实际产物及hash/范围；缺项如实列出，不等全部成熟卡无关安全上线。",
-      "owner": "C/总融合汇总；QS原研究；DTL交原件",
-      "existingConsumers": [
-        "runNativeDaily",
-        "attributeIndependentStrategies",
-        "replayNativeStrategyEvidence",
-        "freezeBoard",
-        "dailyReview",
-        "buildReviewCaseIndex",
-        "strategyCompetition",
-        "buildEvolutionStatistics",
-        "registerResearchProblem",
-        "readResearchProblems",
-        "saveKnowledge",
-        "buildEvolutionReport"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/native-strategy-daily-runner.js",
-        "V6_BO/src/core/independent-strategy-attribution.js",
-        "V6_BO/src/core/strategy-evidence-replay.js",
-        "V6_BO/src/core/daily-pick-review.js",
-        "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/pick-producer-freeze.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js",
-        "V6_BO/src/core/research-problem-intake.js",
-        "V6_BO/src/core/research-knowledge-index.js",
-        "V6_BO/src/core/intelligence-evolution.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "80.e",
-      "originalTaskNumber": "80",
-      "originalTaskTitle": "全系统最终实验评价",
-      "originalRequirement": "形成全策略历史评价",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "D",
-      "reason": "本条是27/28/31/41–49等已有输出的最终融合，另造报告/重跑组没有独立研究价值；未完成原要求仍保留。",
-      "entryRefs": [
-        "native",
-        "review",
-        "statistics",
-        "learning"
-      ],
-      "wiringStatus": "现有源产物可引用；待对应真实研究形成，不新平行报表/引擎",
-      "releaseCondition": "C/总融合按原ID引用上游实际产物及hash/范围；缺项如实列出，不等全部成熟卡无关安全上线。",
-      "owner": "C/总融合汇总；QS原研究；DTL交原件",
-      "existingConsumers": [
-        "runNativeDaily",
-        "attributeIndependentStrategies",
-        "replayNativeStrategyEvidence",
-        "freezeBoard",
-        "dailyReview",
-        "buildReviewCaseIndex",
-        "strategyCompetition",
-        "buildEvolutionStatistics",
-        "registerResearchProblem",
-        "readResearchProblems",
-        "saveKnowledge",
-        "buildEvolutionReport"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/native-strategy-daily-runner.js",
-        "V6_BO/src/core/independent-strategy-attribution.js",
-        "V6_BO/src/core/strategy-evidence-replay.js",
-        "V6_BO/src/core/daily-pick-review.js",
-        "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/pick-producer-freeze.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js",
-        "V6_BO/src/core/research-problem-intake.js",
-        "V6_BO/src/core/research-knowledge-index.js",
-        "V6_BO/src/core/intelligence-evolution.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "80.i",
-      "originalTaskNumber": "80",
-      "originalTaskTitle": "全系统最终实验评价",
-      "originalRequirement": "形成四类样本研究",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "D",
-      "reason": "本条是27/28/31/41–49等已有输出的最终融合，另造报告/重跑组没有独立研究价值；未完成原要求仍保留。",
-      "entryRefs": [
-        "native",
-        "review",
-        "statistics",
-        "learning"
-      ],
-      "wiringStatus": "现有源产物可引用；待对应真实研究形成，不新平行报表/引擎",
-      "releaseCondition": "C/总融合按原ID引用上游实际产物及hash/范围；缺项如实列出，不等全部成熟卡无关安全上线。",
-      "owner": "C/总融合汇总；QS原研究；DTL交原件",
-      "existingConsumers": [
-        "runNativeDaily",
-        "attributeIndependentStrategies",
-        "replayNativeStrategyEvidence",
-        "freezeBoard",
-        "dailyReview",
-        "buildReviewCaseIndex",
-        "strategyCompetition",
-        "buildEvolutionStatistics",
-        "registerResearchProblem",
-        "readResearchProblems",
-        "saveKnowledge",
-        "buildEvolutionReport"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/native-strategy-daily-runner.js",
-        "V6_BO/src/core/independent-strategy-attribution.js",
-        "V6_BO/src/core/strategy-evidence-replay.js",
-        "V6_BO/src/core/daily-pick-review.js",
-        "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/pick-producer-freeze.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js",
-        "V6_BO/src/core/research-problem-intake.js",
-        "V6_BO/src/core/research-knowledge-index.js",
-        "V6_BO/src/core/intelligence-evolution.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "80.j",
-      "originalTaskNumber": "80",
-      "originalTaskTitle": "全系统最终实验评价",
-      "originalRequirement": "形成数据及因子增量价值研究",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "D",
-      "reason": "本条是27/28/31/41–49等已有输出的最终融合，另造报告/重跑组没有独立研究价值；未完成原要求仍保留。",
-      "entryRefs": [
-        "native",
-        "review",
-        "statistics",
-        "learning"
-      ],
-      "wiringStatus": "现有源产物可引用；待对应真实研究形成，不新平行报表/引擎",
-      "releaseCondition": "C/总融合按原ID引用上游实际产物及hash/范围；缺项如实列出，不等全部成熟卡无关安全上线。",
-      "owner": "C/总融合汇总；QS原研究；DTL交原件",
-      "existingConsumers": [
-        "runNativeDaily",
-        "attributeIndependentStrategies",
-        "replayNativeStrategyEvidence",
-        "freezeBoard",
-        "dailyReview",
-        "buildReviewCaseIndex",
-        "strategyCompetition",
-        "buildEvolutionStatistics",
-        "registerResearchProblem",
-        "readResearchProblems",
-        "saveKnowledge",
-        "buildEvolutionReport"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/native-strategy-daily-runner.js",
-        "V6_BO/src/core/independent-strategy-attribution.js",
-        "V6_BO/src/core/strategy-evidence-replay.js",
-        "V6_BO/src/core/daily-pick-review.js",
-        "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/pick-producer-freeze.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js",
-        "V6_BO/src/core/research-problem-intake.js",
-        "V6_BO/src/core/research-knowledge-index.js",
-        "V6_BO/src/core/intelligence-evolution.js"
       ],
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },

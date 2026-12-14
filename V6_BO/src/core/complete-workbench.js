@@ -8,7 +8,9 @@ const {aShareCalendarDate}=require('./a-share-calendar');
 const {historicalExplanations}=require('./research-explanation-projection');
 const {evaluatePublicRuleForwardAudit}=require('../strategy/public-rule-forward-audit');
 const {buildEightPointEvidence}=require('./eight-point-research-pipeline');
-const {projectStrategyRegistryEvidence}=require('./strategy-registry-coverage');
+const {projectStrategyRegistryEvidence,buildEnvironmentMatrix}=require('./strategy-registry-coverage');
+const {projectPatternEnvironmentQuality}=require('./research-pattern-candidates');
+const {loadDataFactorIncrement80j}=require('./final-evaluation-artifacts');
 function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
   if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error('研究输入必须是对象');
   if(payload.includeStrategyComparison!==undefined&&typeof payload.includeStrategyComparison!=='boolean')throw Error('同条件回放开关必须是布尔值');
@@ -68,16 +70,50 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
   const reconciliation={backtest:reconcileAccount(backtest),paper:reconcileAccount(session.report)};
   const strategies={coverage:native.coverage,details:native.details,replay:native.replay};
   Object.assign(strategies,{subStrategyDetails:native.subStrategyDetails},projectStrategyRegistryEvidence(native));
+  // DTL 80.d/e/j final-evaluation formation, consumed by this original
+  // workbench entry. Formation only: unknown cells/gaps stay unknown, the
+  // registry completeness ruling stays pending, and no data/factor
+  // independent contribution is certified from self-reported differences.
+  const envInput=payload.environmentMatrix&&typeof payload.environmentMatrix==='object'&&!Array.isArray(payload.environmentMatrix)?payload.environmentMatrix:{};
+  const environmentMatrix=buildEnvironmentMatrix({
+    environments:Array.isArray(envInput.environments)?envInput.environments:['牛','熊','震荡','弱修复','强加速','退潮','流动收缩'],
+    cells:Array.isArray(envInput.cells)?envInput.cells:[]});
+  const dataFactorIncrement80j=loadDataFactorIncrement80j(payload.finalEvaluationArtifacts);
+  const finalEvaluation80={schemaVersion:1,mode:'dtl-final-evaluation-80dej',canTrade:false,
+    autoPromotion:false,contributionVerified:false,
+    environmentMatrix80d:{status:environmentMatrix.status,reason:environmentMatrix.reason,
+      environments:environmentMatrix.environments,leafCount:environmentMatrix.leafCount,
+      cellCount:environmentMatrix.cellCount,observedCells:environmentMatrix.observedCells,
+      completeness:environmentMatrix.completeness,registryScope:environmentMatrix.registryScope,
+      rankingGate:environmentMatrix.rankingGate,rows:environmentMatrix.rows,
+      nextAction:environmentMatrix.observedCells?'review-observed-cells':'supply-observed-environment-cells'},
+    historicalEvaluation80e:{status:'formed-with-gaps',
+      declaredLeafCount:strategies.strategyRegistry.declaredLeafCount,
+      wiredLeafCount:strategies.strategyRegistry.wiredLeafCount,
+      notWiredLeafCount:strategies.strategyRegistry.notWiredLeafCount,
+      completeness:strategies.strategyRegistry.completeness,
+      registryScope:strategies.strategyRegistry.registryScope,
+      coverageBySystem:Object.fromEntries(Object.entries(native.coverage).map(([k,v])=>[k,
+        {evaluated:v.evaluated??null,unknown:v.unknown??null}])),
+      subStrategyCoverage:strategies.subStrategyCoverage,
+      evidenceFingerprint:strategies.subStrategyEvidenceFingerprint,
+      nextAction:'await-owner-completeness-ruling-and-independent-validation'},
+    dataFactorIncrement80j,
+    proofLimit:'只签80.d/e/j形成物被原workbench入口消费与缺口披露；不签27/28/31/41-49/51上游成熟、全部策略已独立验证或数据/因子独立贡献。'};
   const eightPointFlow=buildEightPointEvidence({history,selectionEvidence,
     publicRuleForwardAudit,reconciliation,strategies,calendar,previousWatchStates,
     marketShockContext:payload.marketShockContext});
   return {schemaVersion:1,mode:'integrated-research',canTrade:false,verifiedLive:false,dataset:ds,calendar,
     backtest,paper:session.report,reconciliation,
-    strategies,selectionEvidence,eightPointFlow,
+    strategies,selectionEvidence,eightPointFlow,finalEvaluation80,
     ...(payload.includeStrategyComparison===true?{strategyComparison}:{}),
     ...(payload.eightCoreOpportunityResearch!==undefined?{eightCoreOpportunityReview}:{}),
     ...(periodStudy?{holdingPeriodComparison:periodStudy.comparison}:{}),
     ...(payload.validatePublicRules===true?{publicRuleForwardAudit}:{}),
+    // DTL 32.h: caller-supplied pattern/index archives are stratified by the
+    // pre-declared environment definition; absent archives stay absent.
+    ...(payload.patternEnvironmentArchives!==undefined
+      ?{patternEnvironmentQuality:projectPatternEnvironmentQuality(payload.patternEnvironmentArchives)}:{}),
     externalAcceptance:['供应商行情授权及对账','真实短信送达','生产HTTPS和跨机恢复','电脑手机真机验收']};
 }
 module.exports={runCompleteWorkbench};

@@ -105,3 +105,148 @@ function projectRecoveryOrder({tradeDates,troughDate,dimensions={},thresholds={}
   unrecovered:RECOVERY_DIMENSIONS.filter(d=>out[d].status!=='recovered-observed')};
 }
 module.exports={classifyObservedMarket,SCORE_KEYS,REGIMES,RECOVERY_DIMENSIONS,projectRegimeTransitions,projectRecoveryOrder};
+
+// DTL 22.b/30.c/30.h preparation consumers. All classification/recovery
+// thresholds are QS-supplied; missing thresholds keep verdicts unknown and
+// only measurements are reported. Capital recovery reads explicit net-flow
+// rows in one declared scope only — never inferred from price/volume.
+const nb4Crypto=require('node:crypto');
+const {MAX_TRIAL_BUDGET:nb4MaxBudget}=require('./review-case-contract');
+const nb4Finite=x=>typeof x==='number'&&Number.isFinite(x);
+const nb4Day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)
+ &&Number.isFinite(Date.parse(x+'T00:00:00Z'))
+ &&new Date(x+'T00:00:00Z').toISOString().slice(0,10)===x;
+const nb4Digest=x=>nb4Crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const nb4Base=(kind,conds)=>({schemaVersion:1,kind,originalConditions:conds,
+ canTrade:false,autoPromotion:false,acceptanceRegistered:false});
+
+function projectReboundDeclineClassification({sessions=[],qs=null,asOf=Date.now()}={}){
+ const base=nb4Base('dtl-rebound-decline-classification',['22.b']);
+ if(!Array.isArray(sessions)||sessions.length>10000||!Number.isSafeInteger(asOf))
+  return {...base,status:'invalid',reason:'sessions-over-budget-or-asof-invalid',classification:'unknown'};
+ const byDate=new Map();let invalid=0,duplicateDays=[];
+ for(const s of sessions){
+  if(!s||!nb4Day(s.tradeDate)||!nb4Finite(s.indexChangePct)||Math.abs(s.indexChangePct)>50
+   ||(s.amount!=null&&(!nb4Finite(s.amount)||s.amount<0))
+   ||(s.firstKnownAt!=null&&(!Number.isSafeInteger(s.firstKnownAt)||s.firstKnownAt>asOf))){invalid++;continue;}
+  if(byDate.has(s.tradeDate)){duplicateDays.push(s.tradeDate);continue;}
+  byDate.set(s.tradeDate,s);}
+ const rows=[...byDate.values()].sort((a,b)=>a.tradeDate<b.tradeDate?-1:1);
+ if(rows.length<2)return {...base,status:'unknown',reason:'insufficient-sessions',
+  sessions:rows.length,invalidRows:invalid,duplicateDays,classification:'unknown'};
+ let level=100,peak=100,trough=100,peakDate=rows[0].tradeDate,troughDate=rows[0].tradeDate;
+ for(const r of rows){level*=1+r.indexChangePct/100;
+  if(level>peak){peak=level;peakDate=r.tradeDate;}
+  if(level<trough){trough=level;troughDate=r.tradeDate;}}
+ const declineFromPeakPct=100*(level/peak-1);
+ const reboundFromTroughPct=100*(level/trough-1);
+ const amounts=rows.map(r=>r.amount).filter(nb4Finite);
+ const priorAmounts=amounts.slice(0,-1).sort((a,b)=>a-b);
+ const medianPrior=priorAmounts.length?priorAmounts[Math.floor(priorAmounts.length/2)]:null;
+ const lastAmount=nb4Finite(rows[rows.length-1].amount)?rows[rows.length-1].amount:null;
+ const volumeRatio=medianPrior>0&&lastAmount!=null?lastAmount/medianPrior:null;
+ const last=rows[rows.length-1];
+ const breadthRatio=nb4Finite(last.advancers)&&nb4Finite(last.decliners)&&(last.advancers+last.decliners)>0
+  ?last.advancers/(last.advancers+last.decliners):null;
+ let confirmationSessions=0;
+ for(let i=rows.length-1;i>=0&&rows[i].indexChangePct>=0;i--)confirmationSessions++;
+ const measurements={sessions:rows.length,invalidRows:invalid,duplicateDays,
+  firstDate:rows[0].tradeDate,lastDate:last.tradeDate,peakDate,troughDate,
+  declineFromPeakPct,reboundFromTroughPct,volumeRatio,breadthRatio,confirmationSessions};
+ const qsFields=['weakReboundMaxPct','trendRepairMinPct','trueReversalMinPct',
+  'shrinkVolumeRatioMax','expandVolumeRatioMin','riskReleaseDeclinePct',
+  'confirmationSessions','breadthConfirmRatioMin'];
+ if(!qs||qsFields.some(f=>!nb4Finite(qs[f]))||qs.weakReboundMaxPct<0
+  ||qs.trendRepairMinPct<=qs.weakReboundMaxPct||qs.trueReversalMinPct<qs.trendRepairMinPct
+  ||qs.riskReleaseDeclinePct>=0)
+  return {...base,status:'descriptive-only',...measurements,classification:'unknown',
+   reason:'qs-falsifiable-definition-not-declared',
+   limitations:['弱反弹/趋势修复/风险释放/真实反转定义与阈值待QS裁定，缺失时只报测量不分类']};
+ let classification='unknown';
+ if(reboundFromTroughPct>=qs.trueReversalMinPct&&breadthRatio!=null
+  &&breadthRatio>=qs.breadthConfirmRatioMin&&confirmationSessions>=qs.confirmationSessions)
+  classification='true-reversal';
+ else if(reboundFromTroughPct>=qs.trendRepairMinPct&&breadthRatio!=null
+  &&breadthRatio>=qs.breadthConfirmRatioMin)classification='trend-repair';
+ else if(declineFromPeakPct<=qs.riskReleaseDeclinePct&&volumeRatio!=null
+  &&volumeRatio>=qs.expandVolumeRatioMin&&reboundFromTroughPct<=qs.weakReboundMaxPct)
+  classification='risk-release';
+ else if(reboundFromTroughPct>0&&reboundFromTroughPct<=qs.weakReboundMaxPct
+  &&volumeRatio!=null&&volumeRatio<=qs.shrinkVolumeRatioMax)classification='weak-rebound';
+ return {...base,status:'descriptive-only',...measurements,classification,
+  qsThresholds:Object.fromEntries(qsFields.map(f=>[f,qs[f]])),
+  limitations:['分类仅按QS外供阈值对测量值套用，未经独立时期验证不证明可交易反转',
+   '量比为末日成交额/此前中位数，广度缺失时修复/反转类保持unknown']};
+}
+
+function projectCapitalRecoveryOrder({tradeDates=[],troughDate=null,capital=null,qs=null,asOf=Date.now()}={}){
+ const base=nb4Base('dtl-capital-recovery-order',['30.c']);
+ const calendar=Array.isArray(tradeDates)?tradeDates.filter(nb4Day):[];
+ if(!calendar.length||new Set(calendar).size!==calendar.length||!nb4Day(troughDate)
+  ||!calendar.includes(troughDate)||!Number.isSafeInteger(asOf))
+  return {...base,status:'invalid',reason:'authorized-calendar-or-trough-invalid',recoveryDate:null};
+ const scope=typeof capital?.scope==='string'&&capital.scope.trim()?capital.scope.trim().slice(0,120):null;
+ const rows=Array.isArray(capital?.rows)?capital.rows:[];
+ if(!scope||rows.length>10000)
+  return {...base,status:'unknown',reason:'capital-scope-not-declared',scope,
+   recoveryDate:null,capitalInferredFromPrice:false};
+ const byDate=new Map();let invalid=0,duplicateDays=[],futureKnown=0,outOfCalendar=0;
+ for(const r of rows){
+  if(!r||!nb4Day(r.tradeDate)||!nb4Finite(r.netFlow)){invalid++;continue;}
+  if(r.scope!=null&&r.scope!==scope){invalid++;continue;}
+  if(!calendar.includes(r.tradeDate)){outOfCalendar++;continue;}
+  if(r.firstKnownAt!=null&&(!Number.isSafeInteger(r.firstKnownAt)||r.firstKnownAt>asOf)){futureKnown++;continue;}
+  if(byDate.has(r.tradeDate)){duplicateDays.push(r.tradeDate);continue;}
+  byDate.set(r.tradeDate,r.netFlow);}
+ const after=calendar.filter(d=>d>troughDate);
+ const missingDays=after.filter(d=>!byDate.has(d));
+ let cumulative=0,recoveryDate=null,sessionsToRecover=null;
+ const series=[];
+ for(const d of after){
+  if(!byDate.has(d)){series.push({tradeDate:d,netFlow:null,cumulativeNetFlow:null});continue;}
+  cumulative+=byDate.get(d);
+  series.push({tradeDate:d,netFlow:byDate.get(d),cumulativeNetFlow:cumulative});
+  if(recoveryDate==null&&nb4Finite(qs?.cumulativeRecoveryThreshold)
+   &&cumulative>=qs.cumulativeRecoveryThreshold){
+   recoveryDate=d;sessionsToRecover=after.indexOf(d)+1;}}
+ const thresholdDeclared=nb4Finite(qs?.cumulativeRecoveryThreshold);
+ return {...base,status:series.some(s=>s.netFlow!=null)?'descriptive-only':'unknown',
+  scope,troughDate,series,missingDays,invalidRows:invalid,duplicateDays,
+  futureKnownExcluded:futureKnown,outOfCalendarRows:outOfCalendar,
+  cumulativeNetFlow:series.some(s=>s.netFlow!=null)?cumulative:null,
+  recoveryDate:missingDays.length?null:recoveryDate,
+  sessionsToRecover:missingDays.length?null:sessionsToRecover,
+  recoveryVerdict:!thresholdDeclared||missingDays.length?'unknown'
+   :recoveryDate?'recovered-by-qs-threshold-descriptive':'not-recovered-by-qs-threshold',
+  reason:!thresholdDeclared?'qs-recovery-threshold-not-declared'
+   :missingDays.length?'capital-series-missing-days':null,
+  capitalInferredFromPrice:false,crossDimensionOrder:'unknown-not-supplied-here',
+  limitations:['资金只认显式同scope净流原件，不由价量推断；缺日时恢复日保持unknown',
+   '本投影只给资金维恢复时点，跨维恢复顺序须与其余维度同窗序列合并后判定']};
+}
+
+function projectRecoveryResearchCandidate({recovery=null,declaration=null}={}){
+ const base=nb4Base('dtl-recovery-research-candidate',['30.h']);
+ const evidenceOk=recovery&&typeof recovery.kind==='string'
+  &&['dtl-capital-recovery-order'].includes(recovery.kind)
+  &&recovery.status==='descriptive-only';
+ const evidenceFingerprint=evidenceOk?nb4Digest({kind:recovery.kind,scope:recovery.scope,
+  troughDate:recovery.troughDate,recoveryDate:recovery.recoveryDate,
+  cumulativeNetFlow:recovery.cumulativeNetFlow,missingDays:recovery.missingDays}):null;
+ if(!declaration)return {...base,status:'no-declaration',candidate:null,evidenceFingerprint,
+  reason:'falsifiable-candidate-declaration-not-supplied-not-fabricated'};
+ const text=x=>typeof x==='string'&&x.trim().length>0&&x.length<=600;
+ if(!evidenceOk||!text(declaration.hypothesis)||!text(declaration.target)
+  ||!text(declaration.refutation)||!Number.isSafeInteger(declaration.budget?.maxTrials)
+  ||declaration.budget.maxTrials<1||declaration.budget.maxTrials>nb4MaxBudget)
+  return {...base,status:'rejected',candidate:null,evidenceFingerprint,
+   reason:!evidenceOk?'recovery-evidence-not-descriptive':'candidate-fields-or-budget-invalid'};
+ return {...base,status:'pending-qs-ruling',evidenceFingerprint,
+  candidate:{hypothesis:declaration.hypothesis.trim(),target:declaration.target.trim(),
+   refutation:declaration.refutation.trim(),budget:{maxTrials:declaration.budget.maxTrials},
+   evidenceFingerprint,falsifiable:true,validated:false},
+  limitations:['候选待QS基于真实恢复序列裁定；未验证不自动改策略/阈值/权重']};
+}
+module.exports.projectReboundDeclineClassification=projectReboundDeclineClassification;
+module.exports.projectCapitalRecoveryOrder=projectCapitalRecoveryOrder;
+module.exports.projectRecoveryResearchCandidate=projectRecoveryResearchCandidate;
