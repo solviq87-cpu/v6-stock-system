@@ -1,0 +1,84 @@
+{
+  "head": "eefbc2070a07e4b39b116c26c5dca0c5000daaba",
+  "tree": "4dad10d6c80c56456080285238eb954b11dab6c7",
+  "sources": [
+    {
+      "path": "V6_BO/src/core/observed-market-regime.js",
+      "sha256": "1278ac4c3f0c4de9f7e18aaea787027726126ffaa7f789b23b51cbbe052455ca"
+    },
+    {
+      "path": "V6_BO/src/core/factor-daily-research-cycle.js",
+      "sha256": "655dc34dfe98509f30e1b35377ae5042b6654e5a712ff857761092c51e989fdb"
+    }
+  ],
+  "scope": "Read-only original30.h non-funds dimensions and clock/declaration boundaries; synthetic controls only",
+  "results": [
+    {
+      "name": "missing-funds-does-not-block-breadth-and-share-volume",
+      "pass": true
+    },
+    {
+      "name": "explicit-funds-dependency-not-silently-substituted",
+      "pass": true
+    },
+    {
+      "name": "complete-negative-window-forms-testable-not-recovered-candidate",
+      "pass": true
+    },
+    {
+      "name": "declared-amount-not-used-as-share-volume",
+      "pass": true
+    },
+    {
+      "name": "sector-actual-timed-dimension",
+      "pass": true
+    },
+    {
+      "name": "sector-child-clock-later-than-parent-rejected",
+      "pass": true
+    },
+    {
+      "name": "sector-wrong-source-date-rejected",
+      "pass": true
+    },
+    {
+      "name": "coreStocks-actual-timed-dimension",
+      "pass": true
+    },
+    {
+      "name": "coreStocks-child-clock-later-than-parent-rejected",
+      "pass": true
+    },
+    {
+      "name": "coreStocks-wrong-source-date-rejected",
+      "pass": true
+    },
+    {
+      "name": "strategySignals-actual-timed-dimension",
+      "pass": true
+    },
+    {
+      "name": "strategySignals-child-clock-later-than-parent-rejected",
+      "pass": true
+    },
+    {
+      "name": "strategySignals-wrong-source-date-rejected",
+      "pass": true
+    },
+    {
+      "name": "parent-artificial-declaration-does-not-produce-real-candidate",
+      "pass": true
+    },
+    {
+      "name": "supplied-funds-threshold-remains-separately-selectable",
+      "pass": true
+    },
+    {
+      "name": "provenance-revision-changes-evidence-fingerprint",
+      "pass": true
+    }
+  ],
+  "pass": 16,
+  "fail": 0,
+  "formalAcceptanceRegistered": false
+}

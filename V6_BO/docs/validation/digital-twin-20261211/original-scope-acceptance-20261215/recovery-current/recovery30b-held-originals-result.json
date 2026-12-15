@@ -1,0 +1,2660 @@
+{
+  "kind": "one-actual-original-consumer-study-of-held-original30b-related-evidence",
+  "plan": {
+    "path": "/workspace/recovery-evidence/dat-breadth-review/RECOVERY_30B_PLAN.json",
+    "sha256": "a2b92d1cb94fb86daea37a096de39cee4b73880ada3994bfbc47d36e18e63bf7"
+  },
+  "mapping": {
+    "path": "/workspace/recovery-evidence/dabanke-existing-originals-readout.json",
+    "sha256": "da490e208e7c5c74fa36c7b573ea24750dcf6e4e17edc383ffd7f786a988d063"
+  },
+  "source": {
+    "path": "/workspace/rerun-consumers/V6_BO/src/core/observed-market-regime.js",
+    "bytes": 21269,
+    "sha256": "1278ac4c3f0c4de9f7e18aaea787027726126ffaa7f789b23b51cbbe052455ca"
+  },
+  "asOf": "2026-12-15",
+  "actualReads": 12,
+  "sourceBytes": 1375576,
+  "originalIds": [
+    "30.b",
+    "30.d",
+    "30.f",
+    "30.h"
+  ],
+  "records": [
+    {
+      "day": "2026-11-20",
+      "path": "/workspace/private-prod-evidence/dabanke-2026-11-20.json",
+      "bytes": 50622,
+      "sha256": "071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+      "collectorRevision": "ceeb5323dcd7ed69",
+      "recomputedRevision": "ceeb5323dcd7ed69",
+      "topKnownAt": 1795362842029,
+      "indexKnownAt": 1795361760029,
+      "originalUrl": "https://www.dabanke.com/index-20261120.html",
+      "distribution": {
+        "kind": "market-distribution",
+        "scope": "沪深京 A 股（含 ST）",
+        "source": "打板客收盘涨跌分布",
+        "day": "2026-11-20",
+        "knownAt": 1795361760029,
+        "quoteAt": 1795160495000,
+        "observed": 5572,
+        "total": 5580,
+        "adv": 313,
+        "dec": 5236,
+        "flat": 23,
+        "upLimit": 30,
+        "downLimit": 68,
+        "buckets": {
+          "limit_up": 30,
+          "over_7": 16,
+          "up_5_7": 8,
+          "up_3_5": 41,
+          "up_0_3": 218,
+          "flat": 23,
+          "down_0_3": 976,
+          "down_3_5": 1397,
+          "down_5_7": 1734,
+          "below_7": 1061,
+          "limit_down": 68
+        }
+      },
+      "valid": true,
+      "issues": [],
+      "derived": {
+        "netAdvancers": -4923,
+        "observedNetBreadth": -0.8835247666905959,
+        "unobserved": 8,
+        "reportedCoverage": 0.9985663082437276,
+        "declaredFullNetInterval": [
+          -0.8836917562724015,
+          -0.8808243727598566
+        ],
+        "observedSign": -1,
+        "wholeDeclaredSignRobust": "negative"
+      }
+    },
+    {
+      "day": "2026-11-23",
+      "path": "/workspace/private-prod-evidence/dabanke-2026-11-23.json",
+      "bytes": 127336,
+      "sha256": "355231c56c0d88ff769bfe3e1d1154cba248bd07539ea2e068ca2ff514982c70",
+      "collectorRevision": "5bf96689f824f800",
+      "recomputedRevision": "5bf96689f824f800",
+      "topKnownAt": 1795441514753,
+      "indexKnownAt": 1795426292487,
+      "originalUrl": "https://www.dabanke.com/index-20261123.html",
+      "distribution": {
+        "kind": "market-distribution",
+        "scope": "沪深京 A 股（含 ST）",
+        "source": "打板客收盘涨跌分布",
+        "day": "2026-11-23",
+        "knownAt": 1795426292487,
+        "quoteAt": 1795419961000,
+        "observed": 5570,
+        "total": 5581,
+        "adv": 4658,
+        "dec": 783,
+        "flat": 129,
+        "upLimit": 152,
+        "downLimit": 7,
+        "buckets": {
+          "limit_up": 152,
+          "over_7": 389,
+          "up_5_7": 558,
+          "up_3_5": 1197,
+          "up_0_3": 2362,
+          "flat": 129,
+          "down_0_3": 674,
+          "down_3_5": 67,
+          "down_5_7": 28,
+          "below_7": 7,
+          "limit_down": 7
+        }
+      },
+      "valid": true,
+      "issues": [],
+      "derived": {
+        "netAdvancers": 3875,
+        "observedNetBreadth": 0.6956912028725314,
+        "unobserved": 11,
+        "reportedCoverage": 0.9980290270560831,
+        "declaredFullNetInterval": [
+          0.6923490413904319,
+          0.6962909872782655
+        ],
+        "observedSign": 1,
+        "wholeDeclaredSignRobust": "positive"
+      }
+    },
+    {
+      "day": "2026-11-24",
+      "path": "/workspace/private-prod-evidence/dabanke-2026-11-24.json",
+      "bytes": 114921,
+      "sha256": "861395ba83d49055f69a76728528491b517fb00ffb11fd8748ef2258e9e25a53",
+      "collectorRevision": "e22de44712d9be0e",
+      "recomputedRevision": "e22de44712d9be0e",
+      "topKnownAt": 1795519506376,
+      "indexKnownAt": 1795519501394,
+      "originalUrl": "https://www.dabanke.com/index-20261124.html",
+      "distribution": {
+        "kind": "market-distribution",
+        "scope": "沪深京 A 股（含 ST）",
+        "source": "打板客收盘涨跌分布",
+        "day": "2026-11-24",
+        "knownAt": 1795519501394,
+        "quoteAt": 1795506614000,
+        "observed": 5576,
+        "total": 5581,
+        "adv": 1952,
+        "dec": 3498,
+        "flat": 126,
+        "upLimit": 64,
+        "downLimit": 4,
+        "buckets": {
+          "limit_up": 64,
+          "over_7": 87,
+          "up_5_7": 104,
+          "up_3_5": 249,
+          "up_0_3": 1448,
+          "flat": 126,
+          "down_0_3": 3217,
+          "down_3_5": 237,
+          "down_5_7": 26,
+          "below_7": 14,
+          "limit_down": 4
+        }
+      },
+      "valid": true,
+      "issues": [],
+      "derived": {
+        "netAdvancers": -1546,
+        "observedNetBreadth": -0.2772596843615495,
+        "unobserved": 5,
+        "reportedCoverage": 0.9991041032073105,
+        "declaredFullNetInterval": [
+          -0.27790718509227735,
+          -0.2761153915068984
+        ],
+        "observedSign": -1,
+        "wholeDeclaredSignRobust": "negative"
+      }
+    },
+    {
+      "day": "2026-11-25",
+      "path": "/workspace/private-prod-evidence/dabanke-2026-11-25.json",
+      "bytes": 68715,
+      "sha256": "241923f90d5350b946b7656373f3992d665fb216c4008f5e4f5578fd1d1fc3ae",
+      "collectorRevision": "f8022147d85e7fc2",
+      "recomputedRevision": "f8022147d85e7fc2",
+      "topKnownAt": 1795629084232,
+      "indexKnownAt": 1795598951921,
+      "originalUrl": "https://www.dabanke.com/index-20261125.html",
+      "distribution": {
+        "kind": "market-distribution",
+        "scope": "沪深京 A 股（含 ST）",
+        "source": "打板客收盘涨跌分布",
+        "day": "2026-11-25",
+        "knownAt": 1795598951921,
+        "quoteAt": 1795592454000,
+        "observed": 5573,
+        "total": 5581,
+        "adv": 586,
+        "dec": 4926,
+        "flat": 61,
+        "upLimit": 58,
+        "downLimit": 49,
+        "buckets": {
+          "limit_up": 58,
+          "over_7": 21,
+          "up_5_7": 30,
+          "up_3_5": 54,
+          "up_0_3": 423,
+          "flat": 61,
+          "down_0_3": 1568,
+          "down_3_5": 1493,
+          "down_5_7": 1085,
+          "below_7": 731,
+          "limit_down": 49
+        }
+      },
+      "valid": true,
+      "issues": [],
+      "derived": {
+        "netAdvancers": -4340,
+        "observedNetBreadth": -0.7787547102099408,
+        "unobserved": 8,
+        "reportedCoverage": 0.9985665651316968,
+        "declaredFullNetInterval": [
+          -0.7790718509227736,
+          -0.7762049811861673
+        ],
+        "observedSign": -1,
+        "wholeDeclaredSignRobust": "negative"
+      }
+    },
+    {
+      "day": "2026-11-26",
+      "path": "/workspace/private-prod-evidence/dabanke-2026-11-26.json",
+      "bytes": 77683,
+      "sha256": "cb79a946357fbde9b5820b045071df2414d59fd83031d23f7ceeb2fa801c9545",
+      "collectorRevision": "da74a8e0a8e34dbc",
+      "recomputedRevision": "da74a8e0a8e34dbc",
+      "topKnownAt": 1795687403063,
+      "indexKnownAt": 1795681850631,
+      "originalUrl": "https://www.dabanke.com/index-20261126.html",
+      "distribution": {
+        "kind": "market-distribution",
+        "scope": "沪深京 A 股（含 ST）",
+        "source": "打板客收盘涨跌分布",
+        "day": "2026-11-26",
+        "knownAt": 1795681850631,
+        "quoteAt": 1795679143000,
+        "observed": 5578,
+        "total": 5581,
+        "adv": 1766,
+        "dec": 3642,
+        "flat": 170,
+        "upLimit": 70,
+        "downLimit": 9,
+        "buckets": {
+          "limit_up": 70,
+          "over_7": 52,
+          "up_5_7": 65,
+          "up_3_5": 215,
+          "up_0_3": 1364,
+          "flat": 170,
+          "down_0_3": 3048,
+          "down_3_5": 439,
+          "down_5_7": 92,
+          "below_7": 54,
+          "limit_down": 9
+        }
+      },
+      "valid": true,
+      "issues": [],
+      "derived": {
+        "netAdvancers": -1876,
+        "observedNetBreadth": -0.3363212621011115,
+        "unobserved": 3,
+        "reportedCoverage": 0.9994624619243863,
+        "declaredFullNetInterval": [
+          -0.3366780146927074,
+          -0.33560293854148004
+        ],
+        "observedSign": -1,
+        "wholeDeclaredSignRobust": "negative"
+      }
+    },
+    {
+      "day": "2026-11-27",
+      "path": "/workspace/private-prod-evidence/dabanke-2026-11-27.json",
+      "bytes": 265075,
+      "sha256": "200297e81d67742084b6fedb371dbbbfb7e67682b30c02d58b18ec36ca83eb77",
+      "collectorRevision": "9538b3f59f2da38a",
+      "recomputedRevision": "9538b3f59f2da38a",
+      "topKnownAt": 1795831682491,
+      "indexKnownAt": 1795831680680,
+      "originalUrl": "https://www.dabanke.com/index-20261127.html",
+      "distribution": {
+        "kind": "market-distribution",
+        "scope": "沪深京 A 股（含 ST）",
+        "source": "打板客收盘涨跌分布",
+        "day": "2026-11-27",
+        "knownAt": 1795831680680,
+        "quoteAt": 1795765261000,
+        "observed": 5576,
+        "total": 5581,
+        "adv": 5382,
+        "dec": 181,
+        "flat": 13,
+        "upLimit": 439,
+        "downLimit": 1,
+        "buckets": {
+          "limit_up": 439,
+          "over_7": 2285,
+          "up_5_7": 1157,
+          "up_3_5": 853,
+          "up_0_3": 648,
+          "flat": 13,
+          "down_0_3": 148,
+          "down_3_5": 21,
+          "down_5_7": 7,
+          "below_7": 4,
+          "limit_down": 1
+        }
+      },
+      "valid": true,
+      "issues": [],
+      "derived": {
+        "netAdvancers": 5201,
+        "observedNetBreadth": 0.9327474892395983,
+        "unobserved": 5,
+        "reportedCoverage": 0.9991041032073105,
+        "declaredFullNetInterval": [
+          0.9310159469629099,
+          0.9328077405482889
+        ],
+        "observedSign": 1,
+        "wholeDeclaredSignRobust": "positive"
+      }
+    },
+    {
+      "day": "2026-11-30",
+      "path": "/workspace/private-prod-evidence/dabanke-2026-11-30.json",
+      "bytes": 212128,
+      "sha256": "7ac21a3bb91ef5b5d0f99fd6b66f076e3f94134bd39ba341e684fd2b4b9eba32",
+      "collectorRevision": "fd4b48bb72b42f86",
+      "recomputedRevision": "fd4b48bb72b42f86",
+      "topKnownAt": 1796051083925,
+      "indexKnownAt": 1796051082172,
+      "originalUrl": "https://www.dabanke.com/index-20261130.html",
+      "distribution": {
+        "kind": "market-distribution",
+        "scope": "沪深京 A 股（含 ST）",
+        "source": "打板客收盘涨跌分布",
+        "day": "2026-11-30",
+        "knownAt": 1796051082172,
+        "quoteAt": 1796024471000,
+        "observed": 5578,
+        "total": 5581,
+        "adv": 4958,
+        "dec": 525,
+        "flat": 95,
+        "upLimit": 235,
+        "downLimit": 0,
+        "buckets": {
+          "limit_up": 235,
+          "over_7": 637,
+          "up_5_7": 690,
+          "up_3_5": 1252,
+          "up_0_3": 2144,
+          "flat": 95,
+          "down_0_3": 510,
+          "down_3_5": 11,
+          "down_5_7": 1,
+          "below_7": 3,
+          "limit_down": 0
+        }
+      },
+      "valid": true,
+      "issues": [],
+      "derived": {
+        "netAdvancers": 4433,
+        "observedNetBreadth": 0.7947292936536393,
+        "unobserved": 3,
+        "reportedCoverage": 0.9994624619243863,
+        "declaredFullNetInterval": [
+          0.7937645583228812,
+          0.7948396344741085
+        ],
+        "observedSign": 1,
+        "wholeDeclaredSignRobust": "positive"
+      }
+    },
+    {
+      "day": "2026-12-01",
+      "path": "/workspace/private-prod-evidence/dabanke-2026-12-01.json",
+      "bytes": 109412,
+      "sha256": "682facf3e5f40243c37a8547df2b6cc585dd509ae55f2578bd344ce698d60899",
+      "collectorRevision": "0e41b83ddfa9b1c7",
+      "recomputedRevision": "0e41b83ddfa9b1c7",
+      "topKnownAt": 1796142796384,
+      "indexKnownAt": 1796115430435,
+      "originalUrl": "https://www.dabanke.com/index-20261201.html",
+      "distribution": {
+        "kind": "market-distribution",
+        "scope": "沪深京 A 股（含 ST）",
+        "source": "打板客收盘涨跌分布",
+        "day": "2026-12-01",
+        "knownAt": 1796115430435,
+        "quoteAt": 1796110878000,
+        "observed": 5573,
+        "total": 5581,
+        "adv": 1533,
+        "dec": 3904,
+        "flat": 136,
+        "upLimit": 72,
+        "downLimit": 18,
+        "buckets": {
+          "limit_up": 72,
+          "over_7": 53,
+          "up_5_7": 61,
+          "up_3_5": 138,
+          "up_0_3": 1209,
+          "flat": 136,
+          "down_0_3": 2703,
+          "down_3_5": 846,
+          "down_5_7": 249,
+          "below_7": 88,
+          "limit_down": 18
+        }
+      },
+      "valid": true,
+      "issues": [],
+      "derived": {
+        "netAdvancers": -2371,
+        "observedNetBreadth": -0.42544410550870265,
+        "unobserved": 8,
+        "reportedCoverage": 0.9985665651316968,
+        "declaredFullNetInterval": [
+          -0.4262676939616556,
+          -0.42340082422504927
+        ],
+        "observedSign": -1,
+        "wholeDeclaredSignRobust": "negative"
+      }
+    },
+    {
+      "day": "2026-12-02",
+      "path": "/workspace/private-prod-evidence/dabanke-2026-12-02.json",
+      "bytes": 107148,
+      "sha256": "1b769a810ce9b7035d3b9aa6d49f45d41143fb27283e0a06bfc7d314058097c0",
+      "collectorRevision": "f8885a77363b5607",
+      "recomputedRevision": "f8885a77363b5607",
+      "topKnownAt": 1796219017321,
+      "indexKnownAt": 1796202287568,
+      "originalUrl": "https://www.dabanke.com/index-20261202.html",
+      "distribution": {
+        "kind": "market-distribution",
+        "scope": "沪深京 A 股（含 ST）",
+        "source": "打板客收盘涨跌分布",
+        "day": "2026-12-02",
+        "knownAt": 1796202287568,
+        "quoteAt": 1796197263000,
+        "observed": 5575,
+        "total": 5582,
+        "adv": 3803,
+        "dec": 1598,
+        "flat": 174,
+        "upLimit": 89,
+        "downLimit": 1,
+        "buckets": {
+          "limit_up": 89,
+          "over_7": 108,
+          "up_5_7": 220,
+          "up_3_5": 585,
+          "up_0_3": 2801,
+          "flat": 174,
+          "down_0_3": 1487,
+          "down_3_5": 85,
+          "down_5_7": 17,
+          "below_7": 8,
+          "limit_down": 1
+        }
+      },
+      "valid": true,
+      "issues": [],
+      "derived": {
+        "netAdvancers": 2205,
+        "observedNetBreadth": 0.3955156950672646,
+        "unobserved": 7,
+        "reportedCoverage": 0.9987459691866715,
+        "declaredFullNetInterval": [
+          0.3937656753851666,
+          0.3962737370118237
+        ],
+        "observedSign": 1,
+        "wholeDeclaredSignRobust": "positive"
+      }
+    },
+    {
+      "day": "2026-12-03",
+      "path": "/workspace/private-prod-evidence/dabanke-2026-12-03.json",
+      "bytes": 93133,
+      "sha256": "a04d7ae7f6584734c9617af8d6dccb5e6ec3e6e56a7e2d54e6b878ecef382848",
+      "collectorRevision": "cdbceeeef9e02b34",
+      "recomputedRevision": "cdbceeeef9e02b34",
+      "topKnownAt": 1796323636326,
+      "indexKnownAt": 1796323633810,
+      "originalUrl": "https://www.dabanke.com/index-20261203.html",
+      "distribution": {
+        "kind": "market-distribution",
+        "scope": "沪深京 A 股（含 ST）",
+        "source": "打板客收盘涨跌分布",
+        "day": "2026-12-03",
+        "knownAt": 1796323633810,
+        "quoteAt": 1796283666000,
+        "observed": 5576,
+        "total": 5583,
+        "adv": 3534,
+        "dec": 1866,
+        "flat": 176,
+        "upLimit": 92,
+        "downLimit": 16,
+        "buckets": {
+          "limit_up": 92,
+          "over_7": 58,
+          "up_5_7": 110,
+          "up_3_5": 365,
+          "up_0_3": 2909,
+          "flat": 176,
+          "down_0_3": 1540,
+          "down_3_5": 209,
+          "down_5_7": 63,
+          "below_7": 38,
+          "limit_down": 16
+        }
+      },
+      "valid": true,
+      "issues": [],
+      "derived": {
+        "netAdvancers": 1668,
+        "observedNetBreadth": 0.29913916786226685,
+        "unobserved": 7,
+        "reportedCoverage": 0.9987461938026151,
+        "declaredFullNetInterval": [
+          0.2975102991223357,
+          0.3000179115171055
+        ],
+        "observedSign": 1,
+        "wholeDeclaredSignRobust": "positive"
+      }
+    },
+    {
+      "day": "2026-12-04",
+      "path": "/workspace/private-prod-evidence/dabanke-2026-12-04.json",
+      "bytes": 79871,
+      "sha256": "f31b5e8333f1c6305882e8e7e403777bc8b7b97da017f80d6ae8e8b7c639e076",
+      "collectorRevision": "edeedaa2d912bbb6",
+      "recomputedRevision": "edeedaa2d912bbb6",
+      "topKnownAt": 1796398739349,
+      "indexKnownAt": 1796393835232,
+      "originalUrl": "https://www.dabanke.com/index-20261204.html",
+      "distribution": {
+        "kind": "market-distribution",
+        "scope": "沪深京 A 股（含 ST）",
+        "source": "打板客收盘涨跌分布",
+        "day": "2026-12-04",
+        "knownAt": 1796393835232,
+        "quoteAt": 1796374126000,
+        "observed": 5578,
+        "total": 5582,
+        "adv": 460,
+        "dec": 5096,
+        "flat": 22,
+        "upLimit": 39,
+        "downLimit": 67,
+        "buckets": {
+          "limit_up": 39,
+          "over_7": 15,
+          "up_5_7": 24,
+          "up_3_5": 68,
+          "up_0_3": 314,
+          "flat": 22,
+          "down_0_3": 1157,
+          "down_3_5": 1792,
+          "down_5_7": 1481,
+          "below_7": 599,
+          "limit_down": 67
+        }
+      },
+      "valid": true,
+      "issues": [],
+      "derived": {
+        "netAdvancers": -4636,
+        "observedNetBreadth": -0.8311222660451775,
+        "unobserved": 4,
+        "reportedCoverage": 0.9992834109638122,
+        "declaredFullNetInterval": [
+          -0.8312432819777857,
+          -0.8298101039054102
+        ],
+        "observedSign": -1,
+        "wholeDeclaredSignRobust": "negative"
+      }
+    },
+    {
+      "day": "2026-12-07",
+      "path": "/workspace/private-prod-evidence/dabanke-20261207.json",
+      "bytes": 69532,
+      "sha256": "c4d140e08058027661c6f753493c6d1009766f11e7f85f1fad4560940115f415",
+      "collectorRevision": "db893f259f3884a8",
+      "recomputedRevision": "db893f259f3884a8",
+      "topKnownAt": 1796656069557,
+      "indexKnownAt": 1796633040656,
+      "originalUrl": "https://www.dabanke.com/index-20261207.html",
+      "distribution": {
+        "kind": "market-distribution",
+        "scope": "沪深京 A 股（含 ST）",
+        "source": "打板客收盘涨跌分布",
+        "day": "2026-12-07",
+        "knownAt": 1796633040656,
+        "quoteAt": 1796632525000,
+        "observed": 5578,
+        "total": 5582,
+        "adv": 1556,
+        "dec": 3887,
+        "flat": 135,
+        "upLimit": 53,
+        "downLimit": 49,
+        "buckets": {
+          "limit_up": 53,
+          "over_7": 36,
+          "up_5_7": 80,
+          "up_3_5": 232,
+          "up_0_3": 1155,
+          "flat": 135,
+          "down_0_3": 2147,
+          "down_3_5": 1114,
+          "down_5_7": 411,
+          "below_7": 166,
+          "limit_down": 49
+        }
+      },
+      "valid": true,
+      "issues": [],
+      "derived": {
+        "netAdvancers": -2331,
+        "observedNetBreadth": -0.4178917174614557,
+        "unobserved": 4,
+        "reportedCoverage": 0.9992834109638122,
+        "declaredFullNetInterval": [
+          -0.41830884987459693,
+          -0.4168756718022214
+        ],
+        "observedSign": -1,
+        "wholeDeclaredSignRobust": "negative"
+      }
+    }
+  ],
+  "comparability": {
+    "declaredSourceAndScopeConsistent": true,
+    "dailyObservedAndTotalCounts": [
+      {
+        "day": "2026-11-20",
+        "observed": 5572,
+        "total": 5580
+      },
+      {
+        "day": "2026-11-23",
+        "observed": 5570,
+        "total": 5581
+      },
+      {
+        "day": "2026-11-24",
+        "observed": 5576,
+        "total": 5581
+      },
+      {
+        "day": "2026-11-25",
+        "observed": 5573,
+        "total": 5581
+      },
+      {
+        "day": "2026-11-26",
+        "observed": 5578,
+        "total": 5581
+      },
+      {
+        "day": "2026-11-27",
+        "observed": 5576,
+        "total": 5581
+      },
+      {
+        "day": "2026-11-30",
+        "observed": 5578,
+        "total": 5581
+      },
+      {
+        "day": "2026-12-01",
+        "observed": 5573,
+        "total": 5581
+      },
+      {
+        "day": "2026-12-02",
+        "observed": 5575,
+        "total": 5582
+      },
+      {
+        "day": "2026-12-03",
+        "observed": 5576,
+        "total": 5583
+      },
+      {
+        "day": "2026-12-04",
+        "observed": 5578,
+        "total": 5582
+      },
+      {
+        "day": "2026-12-07",
+        "observed": 5578,
+        "total": 5582
+      }
+    ],
+    "fixedPerSecurityPopulationCertified": false,
+    "providerTaxonomyVersionCertified": false,
+    "sourceAuthenticityCertified": false,
+    "declaredHistoricalClockIndependentlyCertified": false,
+    "interpretation": "Source-reported normalized daily effective breadth, with changing declared population/coverage disclosed; no stable-universe or whole-market certification."
+  },
+  "breadth": {
+    "anchor": "2026-11-20",
+    "anchorMeaning": "first observed negative net breadth within fixed window; not actual trough or extreme-ended date",
+    "rows": [
+      {
+        "date": "2026-11-20",
+        "value": -0.8835247666905959,
+        "knownAt": "2026-11-22",
+        "originalKnownAtMs": 1795361760029,
+        "source": "打板客收盘涨跌分布",
+        "version": "original-file-sha256:071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+        "scope": "沪深京 A 股（含 ST） · 来源每日有效观察统计（非固定逐股成员认证）",
+        "unit": "net-advancers-per-observed-security",
+        "receiptHash": "071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a"
+      },
+      {
+        "date": "2026-11-23",
+        "value": 0.6956912028725314,
+        "knownAt": "2026-11-23",
+        "originalKnownAtMs": 1795426292487,
+        "source": "打板客收盘涨跌分布",
+        "version": "original-file-sha256:355231c56c0d88ff769bfe3e1d1154cba248bd07539ea2e068ca2ff514982c70",
+        "scope": "沪深京 A 股（含 ST） · 来源每日有效观察统计（非固定逐股成员认证）",
+        "unit": "net-advancers-per-observed-security",
+        "receiptHash": "355231c56c0d88ff769bfe3e1d1154cba248bd07539ea2e068ca2ff514982c70"
+      },
+      {
+        "date": "2026-11-24",
+        "value": -0.2772596843615495,
+        "knownAt": "2026-11-24",
+        "originalKnownAtMs": 1795519501394,
+        "source": "打板客收盘涨跌分布",
+        "version": "original-file-sha256:861395ba83d49055f69a76728528491b517fb00ffb11fd8748ef2258e9e25a53",
+        "scope": "沪深京 A 股（含 ST） · 来源每日有效观察统计（非固定逐股成员认证）",
+        "unit": "net-advancers-per-observed-security",
+        "receiptHash": "861395ba83d49055f69a76728528491b517fb00ffb11fd8748ef2258e9e25a53"
+      },
+      {
+        "date": "2026-11-25",
+        "value": -0.7787547102099408,
+        "knownAt": "2026-11-25",
+        "originalKnownAtMs": 1795598951921,
+        "source": "打板客收盘涨跌分布",
+        "version": "original-file-sha256:241923f90d5350b946b7656373f3992d665fb216c4008f5e4f5578fd1d1fc3ae",
+        "scope": "沪深京 A 股（含 ST） · 来源每日有效观察统计（非固定逐股成员认证）",
+        "unit": "net-advancers-per-observed-security",
+        "receiptHash": "241923f90d5350b946b7656373f3992d665fb216c4008f5e4f5578fd1d1fc3ae"
+      },
+      {
+        "date": "2026-11-26",
+        "value": -0.3363212621011115,
+        "knownAt": "2026-11-26",
+        "originalKnownAtMs": 1795681850631,
+        "source": "打板客收盘涨跌分布",
+        "version": "original-file-sha256:cb79a946357fbde9b5820b045071df2414d59fd83031d23f7ceeb2fa801c9545",
+        "scope": "沪深京 A 股（含 ST） · 来源每日有效观察统计（非固定逐股成员认证）",
+        "unit": "net-advancers-per-observed-security",
+        "receiptHash": "cb79a946357fbde9b5820b045071df2414d59fd83031d23f7ceeb2fa801c9545"
+      },
+      {
+        "date": "2026-11-27",
+        "value": 0.9327474892395983,
+        "knownAt": "2026-11-28",
+        "originalKnownAtMs": 1795831680680,
+        "source": "打板客收盘涨跌分布",
+        "version": "original-file-sha256:200297e81d67742084b6fedb371dbbbfb7e67682b30c02d58b18ec36ca83eb77",
+        "scope": "沪深京 A 股（含 ST） · 来源每日有效观察统计（非固定逐股成员认证）",
+        "unit": "net-advancers-per-observed-security",
+        "receiptHash": "200297e81d67742084b6fedb371dbbbfb7e67682b30c02d58b18ec36ca83eb77"
+      },
+      {
+        "date": "2026-11-30",
+        "value": 0.7947292936536393,
+        "knownAt": "2026-11-30",
+        "originalKnownAtMs": 1796051082172,
+        "source": "打板客收盘涨跌分布",
+        "version": "original-file-sha256:7ac21a3bb91ef5b5d0f99fd6b66f076e3f94134bd39ba341e684fd2b4b9eba32",
+        "scope": "沪深京 A 股（含 ST） · 来源每日有效观察统计（非固定逐股成员认证）",
+        "unit": "net-advancers-per-observed-security",
+        "receiptHash": "7ac21a3bb91ef5b5d0f99fd6b66f076e3f94134bd39ba341e684fd2b4b9eba32"
+      },
+      {
+        "date": "2026-12-01",
+        "value": -0.42544410550870265,
+        "knownAt": "2026-12-01",
+        "originalKnownAtMs": 1796115430435,
+        "source": "打板客收盘涨跌分布",
+        "version": "original-file-sha256:682facf3e5f40243c37a8547df2b6cc585dd509ae55f2578bd344ce698d60899",
+        "scope": "沪深京 A 股（含 ST） · 来源每日有效观察统计（非固定逐股成员认证）",
+        "unit": "net-advancers-per-observed-security",
+        "receiptHash": "682facf3e5f40243c37a8547df2b6cc585dd509ae55f2578bd344ce698d60899"
+      },
+      {
+        "date": "2026-12-02",
+        "value": 0.3955156950672646,
+        "knownAt": "2026-12-02",
+        "originalKnownAtMs": 1796202287568,
+        "source": "打板客收盘涨跌分布",
+        "version": "original-file-sha256:1b769a810ce9b7035d3b9aa6d49f45d41143fb27283e0a06bfc7d314058097c0",
+        "scope": "沪深京 A 股（含 ST） · 来源每日有效观察统计（非固定逐股成员认证）",
+        "unit": "net-advancers-per-observed-security",
+        "receiptHash": "1b769a810ce9b7035d3b9aa6d49f45d41143fb27283e0a06bfc7d314058097c0"
+      },
+      {
+        "date": "2026-12-03",
+        "value": 0.29913916786226685,
+        "knownAt": "2026-12-04",
+        "originalKnownAtMs": 1796323633810,
+        "source": "打板客收盘涨跌分布",
+        "version": "original-file-sha256:a04d7ae7f6584734c9617af8d6dccb5e6ec3e6e56a7e2d54e6b878ecef382848",
+        "scope": "沪深京 A 股（含 ST） · 来源每日有效观察统计（非固定逐股成员认证）",
+        "unit": "net-advancers-per-observed-security",
+        "receiptHash": "a04d7ae7f6584734c9617af8d6dccb5e6ec3e6e56a7e2d54e6b878ecef382848"
+      },
+      {
+        "date": "2026-12-04",
+        "value": -0.8311222660451775,
+        "knownAt": "2026-12-04",
+        "originalKnownAtMs": 1796393835232,
+        "source": "打板客收盘涨跌分布",
+        "version": "original-file-sha256:f31b5e8333f1c6305882e8e7e403777bc8b7b97da017f80d6ae8e8b7c639e076",
+        "scope": "沪深京 A 股（含 ST） · 来源每日有效观察统计（非固定逐股成员认证）",
+        "unit": "net-advancers-per-observed-security",
+        "receiptHash": "f31b5e8333f1c6305882e8e7e403777bc8b7b97da017f80d6ae8e8b7c639e076"
+      },
+      {
+        "date": "2026-12-07",
+        "value": -0.4178917174614557,
+        "knownAt": "2026-12-07",
+        "originalKnownAtMs": 1796633040656,
+        "source": "打板客收盘涨跌分布",
+        "version": "original-file-sha256:c4d140e08058027661c6f753493c6d1009766f11e7f85f1fad4560940115f415",
+        "scope": "沪深京 A 股（含 ST） · 来源每日有效观察统计（非固定逐股成员认证）",
+        "unit": "net-advancers-per-observed-security",
+        "receiptHash": "c4d140e08058027661c6f753493c6d1009766f11e7f85f1fad4560940115f415"
+      }
+    ],
+    "result": {
+      "status": "observed-descriptive",
+      "method": "recovery-order-projection-v1",
+      "troughDate": "2026-11-20",
+      "order": [
+        {
+          "recoveredDate": "2026-11-27",
+          "sessionsFromTrough": 5,
+          "dimensions": [
+            "breadth"
+          ]
+        }
+      ],
+      "dimensions": {
+        "breadth": {
+          "status": "recovered-observed",
+          "recoveredDate": "2026-11-27",
+          "sessionsFromTrough": 5,
+          "threshold": {
+            "value": 0,
+            "direction": "at-or-above"
+          },
+          "seriesFingerprint": "511c0f3a8108f670504eef5c02c7a55cd09e40e78d3341b355f06ecf5a831af0"
+        },
+        "volume": {
+          "status": "unknown",
+          "reason": "qs-threshold-not-supplied",
+          "recoveredDate": null
+        },
+        "sector": {
+          "status": "unknown",
+          "reason": "qs-threshold-not-supplied",
+          "recoveredDate": null
+        },
+        "coreStocks": {
+          "status": "unknown",
+          "reason": "qs-threshold-not-supplied",
+          "recoveredDate": null
+        },
+        "strategySignals": {
+          "status": "unknown",
+          "reason": "qs-threshold-not-supplied",
+          "recoveredDate": null
+        },
+        "funds": {
+          "status": "unknown",
+          "reason": "funds-series-not-verified-price-strength-not-substitute",
+          "recoveredDate": null
+        }
+      },
+      "canTrade": false,
+      "reason": null,
+      "unrecovered": [
+        "volume",
+        "sector",
+        "coreStocks",
+        "strategySignals"
+      ]
+    }
+  },
+  "themes": {
+    "frozenFirstDayIdentities": 9,
+    "rows": [
+      {
+        "identity": {
+          "source": "打板客连板复盘",
+          "name": "猪肉",
+          "originalStableId": null,
+          "identityStatus": "provider-exact-name-only",
+          "baselineActive": 3,
+          "baselineTotal": 32
+        },
+        "threshold": 0.09375,
+        "points": [
+          {
+            "date": "2026-11-20",
+            "value": 0.09375,
+            "knownAt": "2026-11-22",
+            "originalKnownAtMs": 1795361760029,
+            "source": "打板客收盘涨跌分布",
+            "version": "original-file-sha256:071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "scope": "打板客原同名主题 猪肉 · 活跃占来源当日声明成员",
+            "unit": "active-fraction-of-declared-theme-members",
+            "receiptHash": "071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "rawActive": 3,
+            "rawTotal": 32,
+            "displayActivePct": 9.4,
+            "members": [
+              "002548",
+              "002567",
+              "001201"
+            ]
+          }
+        ],
+        "issues": [
+          {
+            "day": "2026-11-23",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-24",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-25",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-26",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-27",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-30",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-01",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-02",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-03",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-04",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-07",
+            "reason": "theme-absent-not-zero"
+          }
+        ],
+        "anchor": null,
+        "result": {
+          "status": "unknown",
+          "reason": "no-observed-below-first-day-theme-baseline-anchor",
+          "canTrade": false
+        },
+        "formalConditionCandidate": false,
+        "limit": "Exact-name provider activity proxy only; stable taxonomy/version and unchanged membership not independently established; absence never zero. Any missing session remains unknown."
+      },
+      {
+        "identity": {
+          "source": "打板客连板复盘",
+          "name": "CPO",
+          "originalStableId": null,
+          "identityStatus": "provider-exact-name-only",
+          "baselineActive": 10,
+          "baselineTotal": 224
+        },
+        "threshold": 0.044642857142857144,
+        "points": [
+          {
+            "date": "2026-11-20",
+            "value": 0.044642857142857144,
+            "knownAt": "2026-11-22",
+            "originalKnownAtMs": 1795361760029,
+            "source": "打板客收盘涨跌分布",
+            "version": "original-file-sha256:071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "scope": "打板客原同名主题 CPO · 活跃占来源当日声明成员",
+            "unit": "active-fraction-of-declared-theme-members",
+            "receiptHash": "071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "rawActive": 10,
+            "rawTotal": 224,
+            "displayActivePct": 4.5,
+            "members": [
+              "300812",
+              "301132",
+              "603386",
+              "002741",
+              "002579",
+              "603960",
+              "605058",
+              "000823",
+              "920981",
+              "300852"
+            ]
+          },
+          {
+            "date": "2026-11-23",
+            "value": 0.39285714285714285,
+            "knownAt": "2026-11-23",
+            "originalKnownAtMs": 1795426292487,
+            "source": "打板客收盘涨跌分布",
+            "version": "original-file-sha256:355231c56c0d88ff769bfe3e1d1154cba248bd07539ea2e068ca2ff514982c70",
+            "scope": "打板客原同名主题 CPO · 活跃占来源当日声明成员",
+            "unit": "active-fraction-of-declared-theme-members",
+            "receiptHash": "355231c56c0d88ff769bfe3e1d1154cba248bd07539ea2e068ca2ff514982c70",
+            "rawActive": 88,
+            "rawTotal": 224,
+            "displayActivePct": 39.3,
+            "members": [
+              "920157",
+              "300394",
+              "688195",
+              "920045",
+              "688097",
+              "300652",
+              "603960",
+              "000636",
+              "002579",
+              "002815",
+              "003028",
+              "603920",
+              "600103",
+              "002036",
+              "300502",
+              "301205",
+              "688518",
+              "688143",
+              "688655",
+              "688662",
+              "688400",
+              "301183",
+              "688226",
+              "301486",
+              "688205",
+              "688048",
+              "688813",
+              "300964",
+              "688003",
+              "688167",
+              "000823",
+              "301319",
+              "300620",
+              "300684",
+              "603725",
+              "688025",
+              "300739",
+              "300570",
+              "300709",
+              "301312",
+              "603228",
+              "300310",
+              "001389",
+              "300976",
+              "300757",
+              "301029",
+              "301251",
+              "603773",
+              "688312",
+              "301128",
+              "301041",
+              "600353",
+              "603330",
+              "301123",
+              "300476",
+              "603083",
+              "002741",
+              "002138",
+              "688307",
+              "002957",
+              "688536",
+              "300811",
+              "300308",
+              "002787",
+              "688668",
+              "688170",
+              "920296",
+              "301338",
+              "002384",
+              "688381",
+              "301419",
+              "300903",
+              "301511",
+              "603011",
+              "688807",
+              "300319",
+              "001267",
+              "688127",
+              "603936",
+              "688531",
+              "920178",
+              "002273",
+              "300102",
+              "603306",
+              "688099",
+              "603052",
+              "300285",
+              "688328"
+            ]
+          },
+          {
+            "date": "2026-11-24",
+            "value": 0.12053571428571429,
+            "knownAt": "2026-11-24",
+            "originalKnownAtMs": 1795519501394,
+            "source": "打板客收盘涨跌分布",
+            "version": "original-file-sha256:861395ba83d49055f69a76728528491b517fb00ffb11fd8748ef2258e9e25a53",
+            "scope": "打板客原同名主题 CPO · 活跃占来源当日声明成员",
+            "unit": "active-fraction-of-declared-theme-members",
+            "receiptHash": "861395ba83d49055f69a76728528491b517fb00ffb11fd8748ef2258e9e25a53",
+            "rawActive": 27,
+            "rawTotal": 224,
+            "displayActivePct": 12.1,
+            "members": [
+              "300652",
+              "002036",
+              "603725",
+              "603960",
+              "002579",
+              "300903",
+              "688629",
+              "300916",
+              "300812",
+              "601138",
+              "300476",
+              "688757",
+              "300684",
+              "688226",
+              "688097",
+              "300964",
+              "603296",
+              "003028",
+              "300976",
+              "600410",
+              "603228",
+              "002938",
+              "603306",
+              "002384",
+              "600183",
+              "603083",
+              "600103"
+            ]
+          },
+          {
+            "date": "2026-11-27",
+            "value": 0.9910714285714286,
+            "knownAt": "2026-11-28",
+            "originalKnownAtMs": 1795831680680,
+            "source": "打板客收盘涨跌分布",
+            "version": "original-file-sha256:200297e81d67742084b6fedb371dbbbfb7e67682b30c02d58b18ec36ca83eb77",
+            "scope": "打板客原同名主题 CPO · 活跃占来源当日声明成员",
+            "unit": "active-fraction-of-declared-theme-members",
+            "receiptHash": "200297e81d67742084b6fedb371dbbbfb7e67682b30c02d58b18ec36ca83eb77",
+            "rawActive": 222,
+            "rawTotal": 224,
+            "displayActivePct": 99.1,
+            "members": [
+              "920045",
+              "920157",
+              "688371",
+              "301660",
+              "300684",
+              "688313",
+              "688195",
+              "688143",
+              "300502",
+              "688048",
+              "688205",
+              "688498",
+              "688593",
+              "688629",
+              "688668",
+              "688807",
+              "688167",
+              "688757",
+              "300308",
+              "300480",
+              "301172",
+              "300394",
+              "688025",
+              "688531",
+              "300602",
+              "300916",
+              "300657",
+              "688183",
+              "301183",
+              "300548",
+              "688170",
+              "301013",
+              "688808",
+              "688328",
+              "300571",
+              "301085",
+              "300131",
+              "688662",
+              "301165",
+              "300570",
+              "688519",
+              "688655",
+              "300709",
+              "301205",
+              "301251",
+              "300857",
+              "688307",
+              "688127",
+              "301319",
+              "300620",
+              "920296",
+              "920981",
+              "301486",
+              "920509",
+              "688123",
+              "301123",
+              "920178",
+              "301338",
+              "688525",
+              "300814",
+              "300408",
+              "300285",
+              "688332",
+              "688312",
+              "301312",
+              "301132",
+              "300903",
+              "688003",
+              "301387",
+              "300976",
+              "300476",
+              "688381",
+              "688609",
+              "300456",
+              "300757",
+              "688813",
+              "301511",
+              "688536",
+              "688400",
+              "301689",
+              "301128",
+              "688379",
+              "300852",
+              "300811",
+              "688010",
+              "688097",
+              "300661",
+              "688226",
+              "300077",
+              "300632",
+              "300319",
+              "688099",
+              "688685",
+              "300726",
+              "300964",
+              "301718",
+              "688518",
+              "688388",
+              "301419",
+              "300323",
+              "301517",
+              "300310",
+              "920060",
+              "688102",
+              "300790",
+              "920821",
+              "300102",
+              "300739",
+              "300913",
+              "300351",
+              "688516",
+              "301041",
+              "300652",
+              "300708",
+              "603220",
+              "002815",
+              "002957",
+              "603031",
+              "603960",
+              "001267",
+              "603203",
+              "600105",
+              "600487",
+              "603738",
+              "603936",
+              "000988",
+              "600183",
+              "000636",
+              "603228",
+              "600353",
+              "003031",
+              "002156",
+              "600498",
+              "001389",
+              "002980",
+              "001309",
+              "002897",
+              "002008",
+              "002396",
+              "002787",
+              "002938",
+              "600114",
+              "600410",
+              "600584",
+              "603296",
+              "603773",
+              "601869",
+              "002384",
+              "603306",
+              "603083",
+              "605358",
+              "002436",
+              "002281",
+              "603459",
+              "002025",
+              "000021",
+              "000070",
+              "002222",
+              "603052",
+              "603386",
+              "000938",
+              "603011",
+              "000062",
+              "000818",
+              "002185",
+              "002796",
+              "002902",
+              "600184",
+              "920083",
+              "002138",
+              "600171",
+              "002579",
+              "301628",
+              "600703",
+              "600601",
+              "300812",
+              "300101",
+              "600522",
+              "300303",
+              "601138",
+              "002475",
+              "002860",
+              "601231",
+              "002993",
+              "002273",
+              "002429",
+              "603118",
+              "002036",
+              "002161",
+              "688522",
+              "603328",
+              "603267",
+              "000823",
+              "002184",
+              "002635",
+              "002741",
+              "603920",
+              "002049",
+              "605058",
+              "002600",
+              "003028",
+              "688567",
+              "300447",
+              "300287",
+              "002967",
+              "002792",
+              "002023",
+              "603803",
+              "600933",
+              "300252",
+              "002456",
+              "601137",
+              "603330",
+              "002179",
+              "000725",
+              "688100",
+              "301029",
+              "603725",
+              "002515",
+              "002906",
+              "000733",
+              "603501"
+            ]
+          },
+          {
+            "date": "2026-11-30",
+            "value": 0.6444444444444445,
+            "knownAt": "2026-11-30",
+            "originalKnownAtMs": 1796051082172,
+            "source": "打板客收盘涨跌分布",
+            "version": "original-file-sha256:7ac21a3bb91ef5b5d0f99fd6b66f076e3f94134bd39ba341e684fd2b4b9eba32",
+            "scope": "打板客原同名主题 CPO · 活跃占来源当日声明成员",
+            "unit": "active-fraction-of-declared-theme-members",
+            "receiptHash": "7ac21a3bb91ef5b5d0f99fd6b66f076e3f94134bd39ba341e684fd2b4b9eba32",
+            "rawActive": 145,
+            "rawTotal": 225,
+            "displayActivePct": 64.4,
+            "members": [
+              "300652",
+              "688195",
+              "688629",
+              "688048",
+              "688371",
+              "688205",
+              "688097",
+              "688498",
+              "300814",
+              "300602",
+              "300709",
+              "300976",
+              "688313",
+              "300964",
+              "688808",
+              "688525",
+              "688123",
+              "688003",
+              "300548",
+              "300657",
+              "301419",
+              "688167",
+              "688668",
+              "603220",
+              "688400",
+              "002902",
+              "002792",
+              "603386",
+              "600114",
+              "603052",
+              "600353",
+              "605358",
+              "600498",
+              "002222",
+              "600105",
+              "002897",
+              "002957",
+              "002025",
+              "002281",
+              "002384",
+              "600584",
+              "000062",
+              "600410",
+              "003031",
+              "001309",
+              "601869",
+              "603306",
+              "000988",
+              "002436",
+              "002008",
+              "600183",
+              "603773",
+              "002156",
+              "600487",
+              "688143",
+              "301486",
+              "301013",
+              "002396",
+              "301312",
+              "000021",
+              "000636",
+              "300285",
+              "002881",
+              "300102",
+              "688531",
+              "300857",
+              "688307",
+              "688312",
+              "603083",
+              "603738",
+              "000938",
+              "001267",
+              "688519",
+              "688102",
+              "688381",
+              "688170",
+              "688518",
+              "300480",
+              "001389",
+              "603459",
+              "688807",
+              "600601",
+              "300131",
+              "301338",
+              "002036",
+              "301511",
+              "300570",
+              "688332",
+              "300684",
+              "300319",
+              "002185",
+              "002796",
+              "301123",
+              "600522",
+              "603936",
+              "301183",
+              "301205",
+              "688010",
+              "301319",
+              "603031",
+              "603267",
+              "301387",
+              "920178",
+              "688662",
+              "603228",
+              "002600",
+              "688328",
+              "301172",
+              "603011",
+              "688379",
+              "300620",
+              "688536",
+              "603920",
+              "603203",
+              "002993",
+              "300323",
+              "002980",
+              "688388",
+              "300502",
+              "300726",
+              "688609",
+              "688813",
+              "688685",
+              "002741",
+              "300632",
+              "000070",
+              "688100",
+              "002906",
+              "301689",
+              "002787",
+              "300456",
+              "301660",
+              "301628",
+              "600184",
+              "301085",
+              "301718",
+              "003028",
+              "600703",
+              "603296",
+              "300916",
+              "300571",
+              "301165",
+              "688127",
+              "601231",
+              "301128"
+            ]
+          },
+          {
+            "date": "2026-12-02",
+            "value": 0.22026431718061673,
+            "knownAt": "2026-12-02",
+            "originalKnownAtMs": 1796202287568,
+            "source": "打板客收盘涨跌分布",
+            "version": "original-file-sha256:1b769a810ce9b7035d3b9aa6d49f45d41143fb27283e0a06bfc7d314058097c0",
+            "scope": "打板客原同名主题 CPO · 活跃占来源当日声明成员",
+            "unit": "active-fraction-of-declared-theme-members",
+            "receiptHash": "1b769a810ce9b7035d3b9aa6d49f45d41143fb27283e0a06bfc7d314058097c0",
+            "rawActive": 50,
+            "rawTotal": 227,
+            "displayActivePct": 22,
+            "members": [
+              "300287",
+              "688629",
+              "300102",
+              "688519",
+              "600601",
+              "000062",
+              "603011",
+              "603386",
+              "002792",
+              "600410",
+              "601869",
+              "000988",
+              "002281",
+              "002436",
+              "301419",
+              "688609",
+              "600498",
+              "002429",
+              "002579",
+              "300976",
+              "300310",
+              "300964",
+              "688593",
+              "300571",
+              "920509",
+              "002396",
+              "603960",
+              "301165",
+              "301251",
+              "002897",
+              "688226",
+              "002025",
+              "300351",
+              "002980",
+              "688048",
+              "688010",
+              "300757",
+              "000938",
+              "300602",
+              "301085",
+              "300814",
+              "300657",
+              "002967",
+              "600353",
+              "688668",
+              "603118",
+              "301172",
+              "688003",
+              "603220",
+              "002194"
+            ]
+          }
+        ],
+        "issues": [
+          {
+            "day": "2026-11-25",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-26",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-01",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-03",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-04",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-07",
+            "reason": "theme-absent-not-zero"
+          }
+        ],
+        "anchor": null,
+        "result": {
+          "status": "unknown",
+          "reason": "no-observed-below-first-day-theme-baseline-anchor",
+          "canTrade": false
+        },
+        "formalConditionCandidate": false,
+        "limit": "Exact-name provider activity proxy only; stable taxonomy/version and unchanged membership not independently established; absence never zero. Any missing session remains unknown."
+      },
+      {
+        "identity": {
+          "source": "打板客连板复盘",
+          "name": "在线教育",
+          "originalStableId": null,
+          "identityStatus": "provider-exact-name-only",
+          "baselineActive": 5,
+          "baselineTotal": 104
+        },
+        "threshold": 0.04807692307692308,
+        "points": [
+          {
+            "date": "2026-11-20",
+            "value": 0.04807692307692308,
+            "knownAt": "2026-11-22",
+            "originalKnownAtMs": 1795361760029,
+            "source": "打板客收盘涨跌分布",
+            "version": "original-file-sha256:071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "scope": "打板客原同名主题 在线教育 · 活跃占来源当日声明成员",
+            "unit": "active-fraction-of-declared-theme-members",
+            "receiptHash": "071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "rawActive": 5,
+            "rawTotal": 104,
+            "displayActivePct": 4.8,
+            "members": [
+              "000607",
+              "002771",
+              "605577",
+              "002348",
+              "003007"
+            ]
+          },
+          {
+            "date": "2026-12-07",
+            "value": 0.0673076923076923,
+            "knownAt": "2026-12-07",
+            "originalKnownAtMs": 1796633040656,
+            "source": "打板客收盘涨跌分布",
+            "version": "original-file-sha256:c4d140e08058027661c6f753493c6d1009766f11e7f85f1fad4560940115f415",
+            "scope": "打板客原同名主题 在线教育 · 活跃占来源当日声明成员",
+            "unit": "active-fraction-of-declared-theme-members",
+            "receiptHash": "c4d140e08058027661c6f753493c6d1009766f11e7f85f1fad4560940115f415",
+            "rawActive": 7,
+            "rawTotal": 104,
+            "displayActivePct": 6.7,
+            "members": [
+              "300050",
+              "003005",
+              "300235",
+              "301078",
+              "000719",
+              "000526",
+              "002396"
+            ]
+          }
+        ],
+        "issues": [
+          {
+            "day": "2026-11-23",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-24",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-25",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-26",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-27",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-30",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-01",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-02",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-03",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-04",
+            "reason": "theme-absent-not-zero"
+          }
+        ],
+        "anchor": null,
+        "result": {
+          "status": "unknown",
+          "reason": "no-observed-below-first-day-theme-baseline-anchor",
+          "canTrade": false
+        },
+        "formalConditionCandidate": false,
+        "limit": "Exact-name provider activity proxy only; stable taxonomy/version and unchanged membership not independently established; absence never zero. Any missing session remains unknown."
+      },
+      {
+        "identity": {
+          "source": "打板客连板复盘",
+          "name": "首发经济",
+          "originalStableId": null,
+          "identityStatus": "provider-exact-name-only",
+          "baselineActive": 4,
+          "baselineTotal": 40
+        },
+        "threshold": 0.1,
+        "points": [
+          {
+            "date": "2026-11-20",
+            "value": 0.1,
+            "knownAt": "2026-11-22",
+            "originalKnownAtMs": 1795361760029,
+            "source": "打板客收盘涨跌分布",
+            "version": "original-file-sha256:071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "scope": "打板客原同名主题 首发经济 · 活跃占来源当日声明成员",
+            "unit": "active-fraction-of-declared-theme-members",
+            "receiptHash": "071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "rawActive": 4,
+            "rawTotal": 40,
+            "displayActivePct": 10,
+            "members": [
+              "301313",
+              "603466",
+              "002348",
+              "603081"
+            ]
+          }
+        ],
+        "issues": [
+          {
+            "day": "2026-11-23",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-24",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-25",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-26",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-27",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-30",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-01",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-02",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-03",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-04",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-07",
+            "reason": "theme-absent-not-zero"
+          }
+        ],
+        "anchor": null,
+        "result": {
+          "status": "unknown",
+          "reason": "no-observed-below-first-day-theme-baseline-anchor",
+          "canTrade": false
+        },
+        "formalConditionCandidate": false,
+        "limit": "Exact-name provider activity proxy only; stable taxonomy/version and unchanged membership not independently established; absence never zero. Any missing session remains unknown."
+      },
+      {
+        "identity": {
+          "source": "打板客连板复盘",
+          "name": "IP经济",
+          "originalStableId": null,
+          "identityStatus": "provider-exact-name-only",
+          "baselineActive": 8,
+          "baselineTotal": 191
+        },
+        "threshold": 0.041884816753926704,
+        "points": [
+          {
+            "date": "2026-11-20",
+            "value": 0.041884816753926704,
+            "knownAt": "2026-11-22",
+            "originalKnownAtMs": 1795361760029,
+            "source": "打板客收盘涨跌分布",
+            "version": "original-file-sha256:071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "scope": "打板客原同名主题 IP经济 · 活跃占来源当日声明成员",
+            "unit": "active-fraction-of-declared-theme-members",
+            "receiptHash": "071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "rawActive": 8,
+            "rawTotal": 191,
+            "displayActivePct": 4.2,
+            "members": [
+              "301313",
+              "301052",
+              "600327",
+              "603466",
+              "605577",
+              "300426",
+              "002348",
+              "603081"
+            ]
+          },
+          {
+            "date": "2026-11-25",
+            "value": 0.05263157894736842,
+            "knownAt": "2026-11-25",
+            "originalKnownAtMs": 1795598951921,
+            "source": "打板客收盘涨跌分布",
+            "version": "original-file-sha256:241923f90d5350b946b7656373f3992d665fb216c4008f5e4f5578fd1d1fc3ae",
+            "scope": "打板客原同名主题 IP经济 · 活跃占来源当日声明成员",
+            "unit": "active-fraction-of-declared-theme-members",
+            "receiptHash": "241923f90d5350b946b7656373f3992d665fb216c4008f5e4f5578fd1d1fc3ae",
+            "rawActive": 10,
+            "rawTotal": 190,
+            "displayActivePct": 5.3,
+            "members": [
+              "300703",
+              "002820",
+              "601086",
+              "600814",
+              "605577",
+              "600229",
+              "300945",
+              "002154",
+              "600576",
+              "000715"
+            ]
+          }
+        ],
+        "issues": [
+          {
+            "day": "2026-11-23",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-24",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-26",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-27",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-30",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-01",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-02",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-03",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-04",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-07",
+            "reason": "theme-absent-not-zero"
+          }
+        ],
+        "anchor": null,
+        "result": {
+          "status": "unknown",
+          "reason": "no-observed-below-first-day-theme-baseline-anchor",
+          "canTrade": false
+        },
+        "formalConditionCandidate": false,
+        "limit": "Exact-name provider activity proxy only; stable taxonomy/version and unchanged membership not independently established; absence never zero. Any missing session remains unknown."
+      },
+      {
+        "identity": {
+          "source": "打板客连板复盘",
+          "name": "杭州亚运会",
+          "originalStableId": null,
+          "identityStatus": "provider-exact-name-only",
+          "baselineActive": 6,
+          "baselineTotal": 103
+        },
+        "threshold": 0.05825242718446602,
+        "points": [
+          {
+            "date": "2026-11-20",
+            "value": 0.05825242718446602,
+            "knownAt": "2026-11-22",
+            "originalKnownAtMs": 1795361760029,
+            "source": "打板客收盘涨跌分布",
+            "version": "original-file-sha256:071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "scope": "打板客原同名主题 杭州亚运会 · 活跃占来源当日声明成员",
+            "unit": "active-fraction-of-declared-theme-members",
+            "receiptHash": "071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "rawActive": 6,
+            "rawTotal": 103,
+            "displayActivePct": 5.8,
+            "members": [
+              "000607",
+              "603466",
+              "300426",
+              "301322",
+              "002638",
+              "603081"
+            ]
+          }
+        ],
+        "issues": [
+          {
+            "day": "2026-11-23",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-24",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-25",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-26",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-27",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-30",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-01",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-02",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-03",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-04",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-07",
+            "reason": "theme-absent-not-zero"
+          }
+        ],
+        "anchor": null,
+        "result": {
+          "status": "unknown",
+          "reason": "no-observed-below-first-day-theme-baseline-anchor",
+          "canTrade": false
+        },
+        "formalConditionCandidate": false,
+        "limit": "Exact-name provider activity proxy only; stable taxonomy/version and unchanged membership not independently established; absence never zero. Any missing session remains unknown."
+      },
+      {
+        "identity": {
+          "source": "打板客连板复盘",
+          "name": "文心一言",
+          "originalStableId": null,
+          "identityStatus": "provider-exact-name-only",
+          "baselineActive": 4,
+          "baselineTotal": 90
+        },
+        "threshold": 0.044444444444444446,
+        "points": [
+          {
+            "date": "2026-11-20",
+            "value": 0.044444444444444446,
+            "knownAt": "2026-11-22",
+            "originalKnownAtMs": 1795361760029,
+            "source": "打板客收盘涨跌分布",
+            "version": "original-file-sha256:071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "scope": "打板客原同名主题 文心一言 · 活跃占来源当日声明成员",
+            "unit": "active-fraction-of-declared-theme-members",
+            "receiptHash": "071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "rawActive": 4,
+            "rawTotal": 90,
+            "displayActivePct": 4.4,
+            "members": [
+              "301313",
+              "000607",
+              "002642",
+              "300561"
+            ]
+          }
+        ],
+        "issues": [
+          {
+            "day": "2026-11-23",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-24",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-25",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-26",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-27",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-30",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-01",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-02",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-03",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-04",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-07",
+            "reason": "theme-absent-not-zero"
+          }
+        ],
+        "anchor": null,
+        "result": {
+          "status": "unknown",
+          "reason": "no-observed-below-first-day-theme-baseline-anchor",
+          "canTrade": false
+        },
+        "formalConditionCandidate": false,
+        "limit": "Exact-name provider activity proxy only; stable taxonomy/version and unchanged membership not independently established; absence never zero. Any missing session remains unknown."
+      },
+      {
+        "identity": {
+          "source": "打板客连板复盘",
+          "name": "空间计算",
+          "originalStableId": null,
+          "identityStatus": "provider-exact-name-only",
+          "baselineActive": 3,
+          "baselineTotal": 59
+        },
+        "threshold": 0.05084745762711865,
+        "points": [
+          {
+            "date": "2026-11-20",
+            "value": 0.05084745762711865,
+            "knownAt": "2026-11-22",
+            "originalKnownAtMs": 1795361760029,
+            "source": "打板客收盘涨跌分布",
+            "version": "original-file-sha256:071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "scope": "打板客原同名主题 空间计算 · 活跃占来源当日声明成员",
+            "unit": "active-fraction-of-declared-theme-members",
+            "receiptHash": "071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "rawActive": 3,
+            "rawTotal": 59,
+            "displayActivePct": 5.1,
+            "members": [
+              "301313",
+              "603466",
+              "301505"
+            ]
+          }
+        ],
+        "issues": [
+          {
+            "day": "2026-11-23",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-24",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-25",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-26",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-27",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-30",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-01",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-02",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-03",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-04",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-07",
+            "reason": "theme-absent-not-zero"
+          }
+        ],
+        "anchor": null,
+        "result": {
+          "status": "unknown",
+          "reason": "no-observed-below-first-day-theme-baseline-anchor",
+          "canTrade": false
+        },
+        "formalConditionCandidate": false,
+        "limit": "Exact-name provider activity proxy only; stable taxonomy/version and unchanged membership not independently established; absence never zero. Any missing session remains unknown."
+      },
+      {
+        "identity": {
+          "source": "打板客连板复盘",
+          "name": "NFT",
+          "originalStableId": null,
+          "identityStatus": "provider-exact-name-only",
+          "baselineActive": 3,
+          "baselineTotal": 69
+        },
+        "threshold": 0.043478260869565216,
+        "points": [
+          {
+            "date": "2026-11-20",
+            "value": 0.043478260869565216,
+            "knownAt": "2026-11-22",
+            "originalKnownAtMs": 1795361760029,
+            "source": "打板客收盘涨跌分布",
+            "version": "original-file-sha256:071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "scope": "打板客原同名主题 NFT · 活跃占来源当日声明成员",
+            "unit": "active-fraction-of-declared-theme-members",
+            "receiptHash": "071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+            "rawActive": 3,
+            "rawTotal": 69,
+            "displayActivePct": 4.3,
+            "members": [
+              "000607",
+              "603466",
+              "300426"
+            ]
+          },
+          {
+            "date": "2026-12-07",
+            "value": 0.10144927536231885,
+            "knownAt": "2026-12-07",
+            "originalKnownAtMs": 1796633040656,
+            "source": "打板客收盘涨跌分布",
+            "version": "original-file-sha256:c4d140e08058027661c6f753493c6d1009766f11e7f85f1fad4560940115f415",
+            "scope": "打板客原同名主题 NFT · 活跃占来源当日声明成员",
+            "unit": "active-fraction-of-declared-theme-members",
+            "receiptHash": "c4d140e08058027661c6f753493c6d1009766f11e7f85f1fad4560940115f415",
+            "rawActive": 7,
+            "rawTotal": 69,
+            "displayActivePct": 10.1,
+            "members": [
+              "000555",
+              "002570",
+              "600839",
+              "002197",
+              "002345",
+              "000719",
+              "000888"
+            ]
+          }
+        ],
+        "issues": [
+          {
+            "day": "2026-11-23",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-24",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-25",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-26",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-27",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-11-30",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-01",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-02",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-03",
+            "reason": "theme-absent-not-zero"
+          },
+          {
+            "day": "2026-12-04",
+            "reason": "theme-absent-not-zero"
+          }
+        ],
+        "anchor": null,
+        "result": {
+          "status": "unknown",
+          "reason": "no-observed-below-first-day-theme-baseline-anchor",
+          "canTrade": false
+        },
+        "formalConditionCandidate": false,
+        "limit": "Exact-name provider activity proxy only; stable taxonomy/version and unchanged membership not independently established; absence never zero. Any missing session remains unknown."
+      }
+    ]
+  },
+  "coreStocks": {
+    "highestOriginalProgressionTier": 4,
+    "frozenCohort": [
+      {
+        "code": "002771",
+        "name": "真视通",
+        "originalTier": "3进4",
+        "originalStatus": "封住"
+      },
+      {
+        "code": "603324",
+        "name": "盛剑科技",
+        "originalTier": "3进4",
+        "originalStatus": "封住"
+      },
+      {
+        "code": "603030",
+        "name": "全筑股份",
+        "originalTier": "3进4",
+        "originalStatus": "未晋级"
+      }
+    ],
+    "rows": [
+      {
+        "date": "2026-11-20",
+        "value": 3.3933333333333326,
+        "knownAt": "2026-11-22",
+        "originalKnownAtMs": 1795361760029,
+        "source": "打板客收盘涨跌分布",
+        "version": "original-file-sha256:071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+        "scope": "首日最高晋级梯队固定002771,603324,603030 · 原指数页面同证券报价变化",
+        "unit": "percent-quoted-daily-change",
+        "receiptHash": "071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+        "observations": [
+          {
+            "code": "002771",
+            "change": 10.01
+          },
+          {
+            "code": "603324",
+            "change": 10
+          },
+          {
+            "code": "603030",
+            "change": -9.83
+          }
+        ]
+      },
+      {
+        "date": "2026-11-24",
+        "value": 2.03,
+        "knownAt": "2026-11-24",
+        "originalKnownAtMs": 1795519501394,
+        "source": "打板客收盘涨跌分布",
+        "version": "original-file-sha256:861395ba83d49055f69a76728528491b517fb00ffb11fd8748ef2258e9e25a53",
+        "scope": "首日最高晋级梯队固定002771,603324,603030 · 原指数页面同证券报价变化",
+        "unit": "percent-quoted-daily-change",
+        "receiptHash": "861395ba83d49055f69a76728528491b517fb00ffb11fd8748ef2258e9e25a53",
+        "observations": [
+          {
+            "code": "002771",
+            "change": -0.4
+          },
+          {
+            "code": "603324",
+            "change": -3.74
+          },
+          {
+            "code": "603030",
+            "change": 10.23
+          }
+        ]
+      },
+      {
+        "date": "2026-11-27",
+        "value": 7.7,
+        "knownAt": "2026-11-28",
+        "originalKnownAtMs": 1795831680680,
+        "source": "打板客收盘涨跌分布",
+        "version": "original-file-sha256:200297e81d67742084b6fedb371dbbbfb7e67682b30c02d58b18ec36ca83eb77",
+        "scope": "首日最高晋级梯队固定002771,603324,603030 · 原指数页面同证券报价变化",
+        "unit": "percent-quoted-daily-change",
+        "receiptHash": "200297e81d67742084b6fedb371dbbbfb7e67682b30c02d58b18ec36ca83eb77",
+        "observations": [
+          {
+            "code": "002771",
+            "change": 7.65
+          },
+          {
+            "code": "603324",
+            "change": 5.35
+          },
+          {
+            "code": "603030",
+            "change": 10.1
+          }
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "day": "2026-11-23",
+        "code": "603030",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      },
+      {
+        "day": "2026-11-25",
+        "code": "002771",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      },
+      {
+        "day": "2026-11-26",
+        "code": "002771",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      },
+      {
+        "day": "2026-11-30",
+        "code": "002771",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      },
+      {
+        "day": "2026-11-30",
+        "code": "603324",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      },
+      {
+        "day": "2026-12-01",
+        "code": "002771",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      },
+      {
+        "day": "2026-12-01",
+        "code": "603324",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      },
+      {
+        "day": "2026-12-01",
+        "code": "603030",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      },
+      {
+        "day": "2026-12-02",
+        "code": "002771",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      },
+      {
+        "day": "2026-12-02",
+        "code": "603030",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      },
+      {
+        "day": "2026-12-03",
+        "code": "002771",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      },
+      {
+        "day": "2026-12-03",
+        "code": "603324",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      },
+      {
+        "day": "2026-12-03",
+        "code": "603030",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      },
+      {
+        "day": "2026-12-04",
+        "code": "002771",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      },
+      {
+        "day": "2026-12-04",
+        "code": "603324",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      },
+      {
+        "day": "2026-12-07",
+        "code": "002771",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      },
+      {
+        "day": "2026-12-07",
+        "code": "603324",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      },
+      {
+        "day": "2026-12-07",
+        "code": "603030",
+        "reason": "same-code-quote-absent-not-zero",
+        "changes": []
+      }
+    ],
+    "anchor": null,
+    "result": {
+      "status": "unknown",
+      "reason": "no-complete-fixed-cohort-negative-session-anchor",
+      "canTrade": false
+    },
+    "formalCoreStockIdentityCertified": false
+  },
+  "candidate30h": {
+    "declaration": {
+      "hypothesis": "在这一声明同源有效统计范围内，首次两日确认的非负净广度后，下一声明交易日净广度仍为非负。",
+      "target": "first confirmed breadth event only, evaluate next one declared session if inside fixedwindow; no event or no next session ->not-evaluable, not success",
+      "refutation": "next valid same-scope session value<0 refutes; absent/invalid next observation is unknown; retain failed/refuted candidate",
+      "budget": {
+        "maxTrials": 1
+      },
+      "dimensions": [
+        "breadth"
+      ]
+    },
+    "originalConsumerResult": {
+      "schemaVersion": 1,
+      "kind": "dtl-recovery-research-candidate",
+      "originalConditions": [
+        "30.h"
+      ],
+      "canTrade": false,
+      "autoPromotion": false,
+      "acceptanceRegistered": false,
+      "status": "pending-qs-ruling",
+      "evidenceFingerprint": "3ad93cd0ab2d75870125b088e9b6a2e4b0b954681608c2cb7339f1bfb36ba330",
+      "candidate": {
+        "hypothesis": "在这一声明同源有效统计范围内，首次两日确认的非负净广度后，下一声明交易日净广度仍为非负。",
+        "target": "first confirmed breadth event only, evaluate next one declared session if inside fixedwindow; no event or no next session ->not-evaluable, not success",
+        "refutation": "next valid same-scope session value<0 refutes; absent/invalid next observation is unknown; retain failed/refuted candidate",
+        "budget": {
+          "maxTrials": 1
+        },
+        "dimensions": [
+          "breadth"
+        ],
+        "evidenceFingerprint": "3ad93cd0ab2d75870125b088e9b6a2e4b0b954681608c2cb7339f1bfb36ba330",
+        "falsifiable": true,
+        "validated": false
+      },
+      "limitations": [
+        "候选待QS基于真实恢复序列裁定；未验证不自动改策略/阈值/权重"
+      ]
+    },
+    "oneHistoricalOutcome": {
+      "status": "refuted-in-this-one-observation",
+      "crossingDate": "2026-11-27",
+      "confirmationDate": "2026-11-30",
+      "evaluationDate": "2026-12-01",
+      "nextSessionNetBreadth": -0.42544410550870265,
+      "nextSessionNetAdvancers": -2371,
+      "reason": null,
+      "independentSampleCount": 0,
+      "oneOverlappingHistoricalObservation": 1,
+      "notProspectiveOrOOS": true
+    },
+    "validationClaimed": false,
+    "adoptionClaimed": false
+  },
+  "original30aExtremeEndedClaim": false,
+  "formalAcceptanceChanged": false,
+  "canTrade": false,
+  "canNotify": false,
+  "productionCalls": 0,
+  "externalRequests": 0,
+  "old57IndexStudyRepeated": false
+}

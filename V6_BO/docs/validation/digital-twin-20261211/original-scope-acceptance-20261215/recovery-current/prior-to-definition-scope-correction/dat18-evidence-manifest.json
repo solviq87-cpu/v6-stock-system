@@ -1,0 +1,489 @@
+{
+  "identity": "report-and-source-byte-inventory-not-provider-certification",
+  "reportScope": [
+    "04.a",
+    "04.b",
+    "09.c",
+    "09.d",
+    "09.e",
+    "09.f",
+    "22.b",
+    "25.a",
+    "26.a",
+    "30.a",
+    "30.b",
+    "30.c",
+    "30.d",
+    "30.e",
+    "30.f",
+    "30.g",
+    "30.h",
+    "80.p"
+  ],
+  "evidenceFiles": [
+    {
+      "path": "/workspace/rerun-consumers/docs/validation/fayo-data-capability-20261211/real-intake-20261212/consumer.json",
+      "bytes": 19800,
+      "sha256": "35de94cc454baf57b1a04e1ae8c7b78df48b7ac2a12a993c250ca3e319043804",
+      "conditionIds": [
+        "04.a",
+        "04.b"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/docs/validation/fayo-data-capability-20261211/real-intake-20261212/securities.json",
+      "bytes": 1612939,
+      "sha256": "a486e3bfb706e76e86b0a61705683c10e220049a7c02cab9a5116d8a1b54164a",
+      "conditionIds": [
+        "04.a",
+        "04.b"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/docs/validation/fayo-data-capability-20261211/real-intake-20261212/shanghai-observation.json",
+      "bytes": 197,
+      "sha256": "5c7214e2999feb2d7f14910cfe47fd643c583d9ed3b9d6cec0d0c931a885eccf",
+      "conditionIds": [
+        "04.a"
+      ]
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/official-roster-source-identity.json",
+      "bytes": 31470,
+      "sha256": "bae022e632fffd5a7101a4b46b6838b619668ca2eb5694d54a5c6614f06238e1",
+      "conditionIds": [
+        "04.a",
+        "04.b"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/docs/validation/fayo-data-capability-20261211/real-intake-20261212/bse-admission-before.tap.gz",
+      "bytes": 898,
+      "sha256": "f94925839a189c28e1a298937a1bab54fd5aa3bb16badbdc923d8027bfd90ed6",
+      "conditionIds": [
+        "04.b"
+      ]
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/BREADTH_REVIEW.md",
+      "bytes": 6715,
+      "sha256": "6b943ad95a9c2fc85a11662cbf672d2b6eb3786c3eb2e1ad3a7040987e3795bb",
+      "conditionIds": [
+        "09.c",
+        "09.d",
+        "09.e",
+        "09.f",
+        "30.b"
+      ]
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/breadth-observed-records.json",
+      "bytes": 5786,
+      "sha256": "14e2c7edc3a6ff9b5b38747ce20d348c7ef00ba165f58cefaaa0e5a697a34962",
+      "conditionIds": [
+        "09.c",
+        "09.d",
+        "09.e",
+        "09.f",
+        "30.b"
+      ]
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/breadth-source-manifest.json",
+      "bytes": 4749,
+      "sha256": "73410c7af15b8c9bd796b18b5d652078d452075844c690e9d2c02b2ba8004c05",
+      "conditionIds": [
+        "09.c",
+        "09.d",
+        "09.e",
+        "09.f"
+      ]
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/index22b-original-consumer.json",
+      "bytes": 17049,
+      "sha256": "db786c95127e7bf5fca7456763ca95c323c89556293ba0c15066f30dd9380efe",
+      "conditionIds": [
+        "22.b",
+        "30.a"
+      ]
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/index22b-independent-arithmetic.json",
+      "bytes": 1260,
+      "sha256": "253b5271b0b80e157ab85fada59c4c92458410021a60155969191e171e7d67ea",
+      "conditionIds": [
+        "22.b"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/nextunlock-14a-20261214/result.json",
+      "bytes": 22208,
+      "sha256": "538c7f40004da07f2e9dfa7c05471ce93a6fd3fdc47885eefd300f28438d3b79",
+      "conditionIds": [
+        "22.b",
+        "30.c",
+        "30.h"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
+      "bytes": 2411,
+      "sha256": "5732bc189e73b81408167091f8a15a01fdd18f029cb771e524e8a0da71c4868a",
+      "conditionIds": [
+        "22.b"
+      ]
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/recovery-dimension-inventory.json",
+      "bytes": 8178,
+      "sha256": "5b28ccbdfa08d28d6719a419720cc116ca844248fa12a6ec43dab93ec3b7529e",
+      "conditionIds": [
+        "25.a",
+        "26.a",
+        "30.a",
+        "30.b",
+        "30.c",
+        "30.d",
+        "30.e",
+        "30.g"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/src/core/observed-market-regime.js",
+      "bytes": 21269,
+      "sha256": "1278ac4c3f0c4de9f7e18aaea787027726126ffaa7f789b23b51cbbe052455ca",
+      "conditionIds": [
+        "25.a",
+        "26.a",
+        "30.a",
+        "30.c",
+        "30.f",
+        "30.h"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/src/core/market-regime.js",
+      "bytes": 8155,
+      "sha256": "42df8be8520960728d91801ef37452ea8ccf3226188f21dae783620dcc95ce29",
+      "conditionIds": [
+        "25.a"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch39-20261215/archive-time-result.json",
+      "bytes": 2200,
+      "sha256": "c0b52896c70f7e7dc520fb374d994319302284d7ddadc94b0629f0c1043e98cd",
+      "conditionIds": [
+        "25.a",
+        "80.p",
+        "80.p:80.d",
+        "80.p:80.e"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/src/core/factor-daily-research-cycle.js",
+      "bytes": 37700,
+      "sha256": "655dc34dfe98509f30e1b35377ae5042b6654e5a712ff857761092c51e989fdb",
+      "conditionIds": [
+        "26.a",
+        "30.h"
+      ]
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/postclose-original-delta.json",
+      "bytes": 2519,
+      "sha256": "60e05db6686ce8e0fa1ff8269e168687276bac4c8272cda38a221f72413c9191",
+      "conditionIds": [
+        "30.b"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/src/core/market-linkage-history.js",
+      "bytes": 25221,
+      "sha256": "582f437763dab97c6c9a47ec3dbac649bd9d907b54c121f0bac3d89e4cca9680",
+      "conditionIds": [
+        "30.d"
+      ]
+    },
+    {
+      "path": "/workspace/private-prod-evidence/dabanke-20261207.json",
+      "bytes": 69532,
+      "sha256": "c4d140e08058027661c6f753493c6d1009766f11e7f85f1fad4560940115f415",
+      "conditionIds": [
+        "30.d",
+        "30.f"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/src/research/shortline-market-backfill.js",
+      "bytes": 29701,
+      "sha256": "18bdd5a362f15e511a0bcd865ec30044cae5a90ddf2fd35b00484662d99fbeed",
+      "conditionIds": [
+        "30.e"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+      "bytes": 1341982,
+      "sha256": "bcd48094dfe8b3daa394dd93484fb2b155312fb3510863fd14cf539109e463d0",
+      "conditionIds": [
+        "30.e"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/src/research/dabanke-review.js",
+      "bytes": 6913,
+      "sha256": "3408de2706007955ab7cd503033c4a80d93e7117c7850a9dafa8dcf11914326f",
+      "conditionIds": [
+        "30.f"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/src/core/pick-producer-freeze.js",
+      "bytes": 31145,
+      "sha256": "416d28189c5a8fd7fed908c653b8f04b8eee976d43e63fa6b4096e2d8a717296",
+      "conditionIds": [
+        "30.g"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/HOOK_READOUT.md",
+      "bytes": 3482,
+      "sha256": "36d6d6acfdfa785af4a6fe6eb996924632afca7bdddf6389f13dbcfd9d7eda2c",
+      "conditionIds": [
+        "30.g"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/src/core/complete-workbench.js",
+      "bytes": 12668,
+      "sha256": "b5b77825f0d3b8814ffd9f60535d78d6777899bb219c8a384360d237eb4583a9",
+      "conditionIds": [
+        "80.p"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/src/core/acceptance-ledger-validator.js",
+      "bytes": 9207,
+      "sha256": "96446ce6b846d49c84da6295f7fb8b0b1a21a579f0c911aec5799036ad872896",
+      "conditionIds": [
+        "80.p"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch39-20261215/README.md",
+      "bytes": 8812,
+      "sha256": "b250c5b89c5a9636536a98cbd3f78dd29f43573db13dc53008c6226f80172cd5",
+      "conditionIds": [
+        "80.p"
+      ]
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/80p-inherited-actual-run-metadata.json",
+      "bytes": 32213,
+      "sha256": "6eb45055d23b88f64d8b9d4e88509c998f4a18e2e575c91c9452a4042cc12daf",
+      "conditionIds": [
+        "80.p"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-twin-map.json",
+      "bytes": 107240,
+      "sha256": "798726504bf276cd3145340f58f47aafa54f5e1e96aecadda4ae7cd0a46d7a16",
+      "conditionIds": [
+        "80.p:80.a"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.json",
+      "bytes": 184703,
+      "sha256": "e58441a9e92096aa63829761575970c0b9debd477c60c0c1ea1d2446f91ad32c",
+      "conditionIds": [
+        "80.p:80.a"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/automatic-five-20261212.json",
+      "bytes": 5116,
+      "sha256": "a1c935766c809fd01b1b88e3fb75ed233b6e6007bb59f527c20a39f480573f62",
+      "conditionIds": [
+        "80.p:80.b",
+        "80.p:80.k"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/learning-recovery-live-20261212.json",
+      "bytes": 3770,
+      "sha256": "b6d2975043ca1039d53ac764e6341aae967633bad8c43e33fb0528f63496fbc6",
+      "conditionIds": [
+        "80.p:80.b",
+        "80.p:80.o"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json",
+      "bytes": 6111,
+      "sha256": "72b763a953b9564f3d4c5aadf43a9035338d40c715e4419eac4239111d838f1e",
+      "conditionIds": [
+        "80.p:80.c"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch37-20261214/audit.json",
+      "bytes": 16615,
+      "sha256": "c583fa8d91537f113121ef1665a322c824976e167b7b626cd993754306546952",
+      "conditionIds": [
+        "80.p:80.d",
+        "80.p:80.e",
+        "80.p:80.j"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/strategy-survival-report-20261213/report.json",
+      "bytes": 143481,
+      "sha256": "91eb0c4820b886ef0b1f0aa073e503acc112eac6a18b8822c2ec31ba1280c0fd",
+      "conditionIds": [
+        "80.p:80.f"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/audit.json",
+      "bytes": 20771,
+      "sha256": "e9c59f5fbc0a4728f0e21636e4e2c8cd105882186973589aa690c38e888aa434",
+      "conditionIds": [
+        "80.p:80.g"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/source/manifest.json",
+      "bytes": 5722,
+      "sha256": "f875e759d2ae864bf326ed9a1999544d64902177329f682d861eb5f5a6267638",
+      "conditionIds": [
+        "80.p:80.g"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/inheritance-80h.json",
+      "bytes": 11172,
+      "sha256": "5e53ae32634823294043095c888ac78029f2131677d9e688553e2cf82fbbbb1c",
+      "conditionIds": [
+        "80.p:80.h"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/hook-run-receipt-public.json",
+      "bytes": 1080,
+      "sha256": "f205e9f5868eef74abc23525c3890a2ac28cc80f43e3def1a5f95526526e9e07",
+      "conditionIds": [
+        "80.p:80.i"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/hook-result-summary.json",
+      "bytes": 1857,
+      "sha256": "20ca1270ef7ef4bf91cfca8e9183ca75edcdd20c715daaebfe091b72157111d3",
+      "conditionIds": [
+        "80.p:80.i"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212.json",
+      "bytes": 618147,
+      "sha256": "6a86d5eb1611849366bcf48494462b2f211b4dccb3823a9f2aca2666198efce8",
+      "conditionIds": [
+        "80.p:80.j"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-independent.json",
+      "bytes": 9828,
+      "sha256": "3e23badddf57afd9d4695c00367d42a0397a3cc9d818464a50f6d3b8a38ddfec",
+      "conditionIds": [
+        "80.p:80.j"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/actual-failure-knowledge-20261212.json",
+      "bytes": 3759,
+      "sha256": "b7902493cdafacb69363414a43ea5d2011147e9cc8b00bb760f1031a88ed7af2",
+      "conditionIds": [
+        "80.p:80.k"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/ci-excerpt.json",
+      "bytes": 6348,
+      "sha256": "527dc04be276c2984261f698148208f3e27772d6e85e9d31e42c1cc494810b11",
+      "conditionIds": [
+        "80.p:80.l"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source-manifest.json",
+      "bytes": 12945,
+      "sha256": "ccb80b59c2db42c16d0fb2f5c97556f1799c36a560b5a319c8365e5a61dc5951",
+      "conditionIds": [
+        "80.p:80.l"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-run-receipt.json",
+      "bytes": 2137,
+      "sha256": "dc1585d399e3295b2b8ffab8d5c5cf51d039caf46586a2fd68c65432b4750d49",
+      "conditionIds": [
+        "80.p:80.m"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-run-receipt.json",
+      "bytes": 3048,
+      "sha256": "3592a9ad9c408b04357c3df1532a7f12b710fca3e61da465767ecfbedb36bcfd",
+      "conditionIds": [
+        "80.p:80.m"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression-receipt.json",
+      "bytes": 1079,
+      "sha256": "66917feef23375d318ef5ba2041680570352ba025d644f54b5e2b2f78c77a180",
+      "conditionIds": [
+        "80.p:80.n"
+      ]
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/learning-recovery-cache-20261212.json",
+      "bytes": 673,
+      "sha256": "a9f1456ca5982e8498a0f2473469a40ae4fb8523027666b6fa4b6e8070bb6884",
+      "conditionIds": [
+        "80.p:80.o"
+      ]
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/breadth-four-conditions.json",
+      "bytes": 6958,
+      "sha256": "0c220bf8a7c7f776cd85d80a6ec1e0ac4280c4e850cfb80567705bcb67e69862",
+      "conditionIds": []
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/DAT18_REVIEW.md",
+      "bytes": 15576,
+      "sha256": "e0f94812771623cadf6525ba47b1cbf27abe9a46b00d06d94694b7996a15f062",
+      "conditionIds": []
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/dat18-conditions-review.json",
+      "bytes": 24623,
+      "sha256": "839c6be6245fa4575bb43465d2a2b0aae1a25dcd4a9d7ecf5ffce7a0d7b4a26e",
+      "conditionIds": []
+    },
+    {
+      "path": "/workspace/private-prod-evidence/market-recovery-public-postclose.json",
+      "bytes": 68085,
+      "sha256": "ab7552b4a416dfed360163a98d160ffb3d2740e89bf26b167040a4cd04b1cb5d",
+      "conditionIds": []
+    }
+  ],
+  "repositoryMutatedByAgent": false,
+  "formalAcceptanceChanged": false
+}

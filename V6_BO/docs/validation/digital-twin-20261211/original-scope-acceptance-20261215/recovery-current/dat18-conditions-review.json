@@ -1,0 +1,455 @@
+{
+  "kind": "review-of-original-18-data-pit-state-recovery-conditions-no-new-project",
+  "allocationPath": "/workspace/recovery-evidence/original-81-parallel-allocation.json",
+  "scope": [
+    "04.a",
+    "04.b",
+    "09.c",
+    "09.d",
+    "09.e",
+    "09.f",
+    "22.b",
+    "25.a",
+    "26.a",
+    "30.a",
+    "30.b",
+    "30.c",
+    "30.d",
+    "30.e",
+    "30.f",
+    "30.g",
+    "30.h",
+    "80.p"
+  ],
+  "reviewedRepositoryHead": "f6901a96fb20adf4d65be009bf50aca72a39d702",
+  "formalBeforeAndAfter": {
+    "whole": 43,
+    "conditions": 371,
+    "wholeDenominator": 80,
+    "conditionDenominator": 452
+  },
+  "candidateIdsPendingMainlineReview": [
+    "09.c",
+    "09.d",
+    "09.e",
+    "09.f",
+    "30.b",
+    "30.h"
+  ],
+  "newOriginalConsumerResearch": {
+    "condition": "22.b",
+    "series": 3,
+    "inputQuotePointsPerSeries": 20,
+    "adjacentChanges": 57,
+    "classification": "unknown",
+    "reason": "qs-falsifiable-definition-not-declared",
+    "independentPriceRatioChecks": 6,
+    "maxAbsoluteDifference": 3.1e-14
+  },
+  "rows": [
+    {
+      "id": "04.a",
+      "originalRequirement": "在合法历史数据范围按历史交易日真实名册扫描全市场",
+      "actualWork": "读取原官方资料及既有consumer；只读校41个metadata/解压原件的字节数和SHA，41/41一致；核当次沪2317+深2906+北359=5582与证券观察3478的不同分母。",
+      "evidenceFiles": [
+        "docs/validation/fayo-data-capability-20261211/real-intake-20261212/consumer.json",
+        "docs/validation/fayo-data-capability-20261211/real-intake-20261212/securities.json",
+        "docs/validation/fayo-data-capability-20261211/real-intake-20261212/shanghai-observation.json",
+        "official-roster-source-identity.json"
+      ],
+      "candidateAssessment": "继承真实官方原件、当次身份与旧PIT拒绝成果；不足以提交整04.a候选。",
+      "remainingSpecificGap": "原件全部是12/12收得的当次观察；没有交易日逐日全市场PIT名册/全体同源行情和真实应扫实扫记录。原导入completeHistoricalUniverse=false，不得用今天5582倒填12/07或历史。",
+      "originalOwner": "DAT/C逐日名册供数；DTL原回放",
+      "releaseCondition": "沿原合法历史范围取得当时名册/版本首知及同日行情，再在原扫描入口按日保存应扫、实扫、过滤、入选；非逐股缺失字段可分列，不要求新服务。",
+      "codeGapOrRouting": null,
+      "formalAcceptanceChanged": false
+    },
+    {
+      "id": "04.b",
+      "originalRequirement": "覆盖当时股票、新股、退市股、停牌股和特殊状态",
+      "actualWork": "在3478条原证券观察核359北/2906深在市/190深退市A/23深退市B；历史成员认证、历史名称完整和riskHistory已知均0；继承原北交所920000准入日期反例。",
+      "evidenceFiles": [
+        "docs/validation/fayo-data-capability-20261211/real-intake-20261212/securities.json",
+        "docs/validation/fayo-data-capability-20261211/real-intake-20261212/consumer.json",
+        "docs/validation/fayo-data-capability-20261211/real-intake-20261212/bse-admission-before.tap.gz",
+        "official-roster-source-identity.json"
+      ],
+      "candidateAssessment": "保已有生命周期候选和拒错控制，不足整04.b。",
+      "remainingSpecificGap": "SSE仅当次名称无上市退市日，BSE旧代码/实际准入日未认证；全部缺历史ST/停牌/名称变迁生效区间。190条A股终止日不能证明全三市历史新退停特殊覆盖。",
+      "originalOwner": "DAT/C原证券资格线",
+      "releaseCondition": "复用原身份观察入口，补对应交易日实际新退、停牌、ST/特殊状态与代码迁移原件/生效和收件；未知独立保留，不以供应商fxssrq冒北交所准入。",
+      "codeGapOrRouting": null,
+      "formalAcceptanceChanged": false
+    },
+    {
+      "id": "09.c",
+      "originalRequirement": "核查市场广度",
+      "actualWork": "读取既有生产派生原档、核SHA和原解析/落盘路径，独立复算聚合算术/时钟/口径并核两档一致性",
+      "evidenceFiles": [
+        "BREADTH_REVIEW.md",
+        "breadth-observed-records.json",
+        "breadth-source-manifest.json"
+      ],
+      "candidateAssessment": "可提交有限真实派生原档核查候选：12/07沪深京A含ST有效5578/声明5582；12/10沪深两市乐咕口径5222。不能签三市完备/供应商独立认证。",
+      "remainingSpecificGap": "供应商正文/用途与独立认证未知保留；当前有限核查已具生产派生原档、原URL/日期/范围/声明首知/数值/解析落盘合同。局限不自动扩大成原句额外前提。",
+      "originalOwner": "DAT/C原市场供数；DTL原核查；唯一主线决定是否登记/独审，不自行签认",
+      "releaseCondition": "主线按四项各自proofLimit审现成有限候选；若拟供应商原始真值/桶制度认证，补其原件/定义及收件，而不重跑已核聚合。",
+      "codeGapOrRouting": null,
+      "formalAcceptanceChanged": false
+    },
+    {
+      "id": "09.d",
+      "originalRequirement": "核查上涨家数",
+      "actualWork": "读取既有生产派生原档、核SHA和原解析/落盘路径，独立复算聚合算术/时钟/口径并核两档一致性",
+      "evidenceFiles": [
+        "BREADTH_REVIEW.md",
+        "breadth-observed-records.json",
+        "breadth-source-manifest.json"
+      ],
+      "candidateAssessment": "可提交有限候选：核查来源声明范围内上涨家数1556/4362及同日分母，非逐股独立重算。",
+      "remainingSpecificGap": "供应商正文/用途与独立认证未知保留；当前有限核查已具生产派生原档、原URL/日期/范围/声明首知/数值/解析落盘合同。局限不自动扩大成原句额外前提。",
+      "originalOwner": "DAT/C原市场供数；DTL原核查；唯一主线决定是否登记/独审，不自行签认",
+      "releaseCondition": "主线按四项各自proofLimit审现成有限候选；若拟供应商原始真值/桶制度认证，补其原件/定义及收件，而不重跑已核聚合。",
+      "codeGapOrRouting": null,
+      "formalAcceptanceChanged": false
+    },
+    {
+      "id": "09.e",
+      "originalRequirement": "核查下跌家数",
+      "actualWork": "读取既有生产派生原档、核SHA和原解析/落盘路径，独立复算聚合算术/时钟/口径并核两档一致性",
+      "evidenceFiles": [
+        "BREADTH_REVIEW.md",
+        "breadth-observed-records.json",
+        "breadth-source-manifest.json"
+      ],
+      "candidateAssessment": "可提交有限候选：核查来源声明范围内下跌家数3887/747及持平135/113，缺4不填零。",
+      "remainingSpecificGap": "供应商正文/用途与独立认证未知保留；当前有限核查已具生产派生原档、原URL/日期/范围/声明首知/数值/解析落盘合同。局限不自动扩大成原句额外前提。",
+      "originalOwner": "DAT/C原市场供数；DTL原核查；唯一主线决定是否登记/独审，不自行签认",
+      "releaseCondition": "主线按四项各自proofLimit审现成有限候选；若拟供应商原始真值/桶制度认证，补其原件/定义及收件，而不重跑已核聚合。",
+      "codeGapOrRouting": null,
+      "formalAcceptanceChanged": false
+    },
+    {
+      "id": "09.f",
+      "originalRequirement": "核查涨跌停结构",
+      "actualWork": "读取既有生产派生原档、核SHA和原解析/落盘路径，独立复算聚合算术/时钟/口径并核两档一致性",
+      "evidenceFiles": [
+        "BREADTH_REVIEW.md",
+        "breadth-observed-records.json",
+        "breadth-source-manifest.json"
+      ],
+      "candidateAssessment": "可提交有限来源聚合结构核查候选：仅12/07沪深京A含ST的53/49和11桶结构。桶来源定义、制度适用及逐股判定未独立复核，不签逐股全结构或实盘资格。",
+      "remainingSpecificGap": "供应商正文/用途与独立认证未知保留；当前有限核查已具生产派生原档、原URL/日期/范围/声明首知/数值/解析落盘合同。局限不自动扩大成原句额外前提。",
+      "originalOwner": "DAT/C原市场供数；DTL原核查；唯一主线决定是否登记/独审，不自行签认",
+      "releaseCondition": "主线按四项各自proofLimit审现成有限候选；若拟供应商原始真值/桶制度认证，补其原件/定义及收件，而不重跑已核聚合。",
+      "codeGapOrRouting": null,
+      "formalAcceptanceChanged": false
+    },
+    {
+      "id": "22.b",
+      "originalRequirement": "区分弱反弹、趋势修复、风险释放和真实反转",
+      "actualWork": "从生产恢复原档三指数各20价点构造57个相邻报价变化，由原projectReboundDeclineClassification实际消费；独立Decimal核6个峰谷末值比例均≤3.1e-14差。原三输出均unknown，不发明分类阈值；旧119日研究/39和178边界失败继承不重跑。",
+      "evidenceFiles": [
+        "index22b-original-consumer.json",
+        "index22b-independent-arithmetic.json",
+        "V6_BO/docs/validation/digital-twin-20261211/nextunlock-14a-20261214/result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
+        "RESEARCH_DEFINITION_SCOPE_REVIEW.md"
+      ],
+      "candidateAssessment": "新增有限真实原入口测量可继承；四类区分仍不够整22.b候选。",
+      "remainingSpecificGap": "现有原57行缺量与同口径市场广度确认；四类操作定义尚未经过真实资料检验。8个qs参数未传是当前方法声明缺口，本组可按授权冻结研究方案，非必须外部QS先签。不能照抄fixture数值制造类别。",
+      "originalOwner": "QS原方法；DAT量价/广度；DTL原consumer",
+      "releaseCondition": "本组/原QS职责协作冻结有理由的四类研究口径与反证；使用实际可比量价/广度检验并保未知/失败，不改正式阈值。先复用原57行而非重跑。",
+      "codeGapOrRouting": null,
+      "formalAcceptanceChanged": false,
+      "researchDefinitionAuthority": {
+        "externalPriorDefinitionOrApprovalRequiredByOriginalText": false,
+        "interpretation": "区分四类需要公开可证伪口径；原句未指定数值或第三方签字。源码8个qs参数是研究输入合同，注释“待QS裁定”不是原用户新增前置。",
+        "minimalAuthorizedResearch": "可由本组按原职责提出/冻结四类操作定义、相互排斥/未知规则与反证，说明参数来源，作为待检验方法而非正式分类阈值。先复用现成峰谷/量额/广度特征；不能拿fixture的3/5/10等值当已证科学边界，也不为填参数选能出类别的值。"
+      }
+    },
+    {
+      "id": "25.a",
+      "originalRequirement": "研究牛、熊、震荡、弱修复、强加速、退潮、流动收缩及其他适用状态",
+      "actualWork": "核当前原分类器需广度+五独立同日评分；核当前history无adv/dec，只有3指数20价点和零散聚合；继承25.b已验方法及旧workbench120环境unknown。",
+      "evidenceFiles": [
+        "recovery-dimension-inventory.json",
+        "V6_BO/src/core/observed-market-regime.js",
+        "V6_BO/src/core/market-regime.js",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch39-20261215/archive-time-result.json",
+        "RESEARCH_DEFINITION_SCOPE_REVIEW.md"
+      ],
+      "candidateAssessment": "现有独立方法与未知成果可继承；八种真实市场状态研究不足候选。",
+      "remainingSpecificGap": "缺同日五评分真实来源与多日同口径输入；八状态对原五类的操作映射是本线可做研究，非第三方先发定义的外部阻塞。缺项占位不能冒真实观测。",
+      "originalOwner": "QS分类定义/评分；DAT/C市场供数",
+      "releaseCondition": "复用原分类数值规则，本线在原职责内冻结明确映射/未知和反证，按可得真实输入研究实际适用状态，不预设各类positive或另增QS批准前提。",
+      "codeGapOrRouting": null,
+      "formalAcceptanceChanged": false,
+      "researchDefinitionAuthority": {
+        "externalPriorDefinitionOrApprovalRequiredByOriginalText": false,
+        "interpretation": "原八状态是研究对象，不是必须先由第三方发布标签。原classifyMarket已有固定六成分/五类规则，可直接继承，不能用缺项50占位变观测。",
+        "minimalAuthorizedResearch": "本线可以冻结八状态与原五类的明确对应、非一一映射和未知项；先解释/检验既有分类依据，允许某状态样本0/未支持，不要求事先positive或另签。任何新增状态口径仅为候选研究，不改正式阈值。"
+      }
+    },
+    {
+      "id": "26.a",
+      "originalRequirement": "研究强转弱、弱转强及其他状态转换",
+      "actualWork": "核原projectRegimeTransitions只连相邻已声明交易日、未知中断；当前三指数价序列没有同版本市场regimeEvidence，不能把正负涨跌自行改成强弱状态。",
+      "evidenceFiles": [
+        "recovery-dimension-inventory.json",
+        "V6_BO/src/core/observed-market-regime.js",
+        "V6_BO/src/core/factor-daily-research-cycle.js",
+        "RESEARCH_DEFINITION_SCOPE_REVIEW.md"
+      ],
+      "candidateAssessment": "继承未知中断/左截尾机制，不足真实状态转换研究候选。",
+      "remainingSpecificGap": "缺同版本真实市场状态序列及可比较时钟；强弱研究含义可在授权内冻结，不能将指数方向或自行填写risk_on冒原市场状态。",
+      "originalOwner": "QS强弱与状态定义；DAT/C输入；DTL转换入口",
+      "releaseCondition": "先本线冻结研究含义和序列范围，再使用实际来源状态或明确代理研究；原转换入口保未知中断，不要求第三方先批方案。",
+      "codeGapOrRouting": null,
+      "formalAcceptanceChanged": false,
+      "researchDefinitionAuthority": {
+        "externalPriorDefinitionOrApprovalRequiredByOriginalText": false,
+        "interpretation": "强弱及状态转换定义可由原研究责任线冻结；原文没有外部先批要求。现成转换consumer只是读声明的相邻状态，不生产标签。",
+        "minimalAuthorizedResearch": "在有实际状态序列时冻结状态含义/同版本/邻接/未知中断规则，调用projectRegimeTransitions。指数方向转换可作明确标注的代理子研究，不冒真正市场状态或把risk_on等正式标签改含义。"
+      }
+    },
+    {
+      "id": "30.a",
+      "originalRequirement": "研究极端结束后的修复过程",
+      "actualWork": "读取原projectRecoveryOrder与现有真实恢复资料逐维盘点；已有22.b三指数真实峰谷测量，未把局部最低点任命为极端结束日。",
+      "evidenceFiles": [
+        "recovery-dimension-inventory.json",
+        "index22b-original-consumer.json",
+        "V6_BO/src/core/observed-market-regime.js",
+        "RESEARCH_DEFINITION_SCOPE_REVIEW.md"
+      ],
+      "candidateAssessment": "有实际部分测量，不足极端后恢复过程候选。",
+      "remainingSpecificGap": "实际极端结束时点未证。恢复操作定义可由原研究组自主冻结，但不能把30b首负观察锚或旧局部最低点命名为极端结束。",
+      "originalOwner": "QS恢复口径；DAT/C原各维",
+      "releaseCondition": "研究线冻结可证伪的极端候选/结束/恢复判据，以实际有据事件/多维序列检验；未确认就保未确认，缺资金不阻其他维。",
+      "codeGapOrRouting": null,
+      "formalAcceptanceChanged": false,
+      "researchDefinitionAuthority": {
+        "externalPriorDefinitionOrApprovalRequiredByOriginalText": false,
+        "interpretation": "极端结束及恢复是需被定义和检验的对象；没有“第三方QS必须先定义”的原句。定义权限与极端结束事实必须分开。",
+        "minimalAuthorizedResearch": "可冻结极端候选识别、结束/确认规则、恢复维度和失败条件，使用有据窗口检验；允许结论为未确认。当前局部最低点只能称回顾局部极值，不能直接命名已结束极端。"
+      }
+    },
+    {
+      "id": "30.b",
+      "originalRequirement": "分析市场广度恢复顺序",
+      "actualWork": "先冻PLAN SHAa2b92d1c…，再只读全12同源旧档1375576B，SHA/revision/日期/11桶/时钟全核；一次原projectRecoveryOrder实际处理净广度序列，11/20首负观察锚后11/27越零、11/30确认，距锚5会话。",
+      "evidenceFiles": [
+        "BREADTH_REVIEW.md",
+        "breadth-observed-records.json",
+        "recovery-dimension-inventory.json",
+        "postclose-original-delta.json",
+        "RESEARCH_DEFINITION_SCOPE_REVIEW.md",
+        "RECOVERY_30B_PLAN.json",
+        "recovery30b-held-originals-result.json",
+        "RECOVERY_30B_RESULT.md"
+      ],
+      "candidateAssessment": "可提交有限真实来源净广度恢复时序研究候选；只签固定窗来源每日有效聚合的明确零点/确认规则与实际结果，不认证不变逐股总体或极端结束。",
+      "remainingSpecificGap": "来源声明总数与有效数逐日变化，名单完整性/供应商真实性/历史独立可知未知；这些限制保留。当前有限同scope归一化统计研究已有完整12日，不再写缺全部连续广度或必须外部QS先给阈值。",
+      "originalOwner": "DAT/C原市场广度；QS恢复定义",
+      "releaseCondition": "现成原结果和独立算术/原指纹交主线按原30b有限proofLimit审；不重跑，不要求positive，不扩30a或全市场PIT。",
+      "codeGapOrRouting": null,
+      "formalAcceptanceChanged": false,
+      "researchDefinitionAuthority": {
+        "externalPriorDefinitionOrApprovalRequiredByOriginalText": false,
+        "interpretation": "恢复参考与确认规则可由本组冻结；原文未要求QS另签。采用有明确代数零点意义的判据，避免凭空百分比优化。",
+        "minimalAuthorizedResearch": "已冻结B=(adv-dec)/observed、首个负B日观察锚、原consumer两日非负确认；固定11/20–12/07全12原档、缺日不插值、逐日分母/未覆盖与符号区间披露。"
+      }
+    },
+    {
+      "id": "30.c",
+      "originalRequirement": "分析资金恢复顺序",
+      "actualWork": "继承nextunlock实际原资金投影status unknown=capital-scope-not-declared；核当前原档没有显式同scope净流字段，成交额和席位披露均未冒全市场资金。",
+      "evidenceFiles": [
+        "V6_BO/docs/validation/digital-twin-20261211/nextunlock-14a-20261214/result.json",
+        "recovery-dimension-inventory.json",
+        "V6_BO/src/core/observed-market-regime.js",
+        "RESEARCH_DEFINITION_SCOPE_REVIEW.md"
+      ],
+      "candidateAssessment": "实际缺资金回执已有据，不足资金恢复候选。",
+      "remainingSpecificGap": "确缺显式同scope/单位/首知的连续净流；累计恢复参考可由本线冻结，QS字段未传不自动等外部审批缺口。",
+      "originalOwner": "DAT/C资金原owner；QS资金恢复含义",
+      "releaseCondition": "取得真实同口径连续净流后，研究组预声明清晰的累计基准（如非负零点）并走原capital入口；不以价量/席位替换，不需另等外部批准研究。",
+      "codeGapOrRouting": "原capital投影本身不读unit，只在daily reader统一要求fundUnit=CNY；独立直用需原owner在供数合同保单位，不擅造字段。",
+      "formalAcceptanceChanged": false,
+      "researchDefinitionAuthority": {
+        "externalPriorDefinitionOrApprovalRequiredByOriginalText": false,
+        "interpretation": "累计净流恢复参考如0具有清晰含义，可作为本组冻结研究参照；qs.cumulativeRecoveryThreshold输入缺失不自动等外部前置。",
+        "minimalAuthorizedResearch": "有真实同scope/unit净流时可预声明累计净流重返非负等问题，经projectCapitalRecoveryOrder计算；不得从成交额/价变/席位净额伪造资金序列。"
+      }
+    },
+    {
+      "id": "30.d",
+      "originalRequirement": "分析板块恢复顺序",
+      "actualWork": "按预冻结规则自动锁首日全部9个原主题精确名，读取12档原active/total及原成员；每主题仅1–6日有同名值、缺名均保缺失，没有事后换热点或补零。",
+      "evidenceFiles": [
+        "recovery-dimension-inventory.json",
+        "V6_BO/src/core/market-linkage-history.js",
+        "/workspace/private-prod-evidence/dabanke-20261207.json",
+        "RESEARCH_DEFINITION_SCOPE_REVIEW.md",
+        "RECOVERY_30B_PLAN.json",
+        "recovery30b-held-originals-result.json",
+        "recovery30b-source-label-errata.json"
+      ],
+      "candidateAssessment": "真实有限资格核查/负结果可继承；不足完整同实体板块恢复候选。",
+      "remainingSpecificGap": "实际缺同一原主题跨日完整值/稳定分类身份及可比成员变化；不是外部QS未先给定义。派生points.source误标由errata绑定说明，不能用于后续候选。",
+      "originalOwner": "DAT/C板块历史与成员；QS定义",
+      "releaseCondition": "原同实体真实记录到齐可按已冻结首日活动基线检验；身份与缺日仍unknown，未发生恢复也保结果，不需外部先批。",
+      "codeGapOrRouting": null,
+      "formalAcceptanceChanged": false,
+      "researchDefinitionAuthority": {
+        "externalPriorDefinitionOrApprovalRequiredByOriginalText": false,
+        "interpretation": "板块身份、活动基准和恢复定义可由研究线冻结；第三方签字不是原前提。身份固定与真实观测本身不可编造。",
+        "minimalAuthorizedResearch": "按冻结首日全部9个来源主题精确名称/原成员，追踪后日同名原active/total；回到首日活动水平是可解释基准；原成员变化披露，缺名不算0。"
+      }
+    },
+    {
+      "id": "30.e",
+      "originalRequirement": "分析成交量恢复顺序",
+      "actualWork": "核公共history18日中14日amount，原字段为沪深两市成交额(亿元)，indexSeries无逐日量，未以amount当股数/手数；继承09.g五股量观测但不冒市场恢复序列。",
+      "evidenceFiles": [
+        "recovery-dimension-inventory.json",
+        "V6_BO/src/research/shortline-market-backfill.js",
+        "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+        "RESEARCH_DEFINITION_SCOPE_REVIEW.md"
+      ],
+      "candidateAssessment": "原量观察和成交额材料可继承，当前不足成交量恢复顺序候选。",
+      "remainingSpecificGap": "缺同范围股数/手数真实市场量序列；amount是亿元不是量。量恢复基线可自主冻结，不能把方法权限缺口冒数据缺失或反过来。",
+      "originalOwner": "DAT/C原成交量供数；QS基准/恢复定义",
+      "releaseCondition": "有真实量值后按本线冻结的原量基准和确认规则研究；若研究成交额代理须显式标代理，不能直接签原成交量结论。",
+      "codeGapOrRouting": null,
+      "formalAcceptanceChanged": false,
+      "researchDefinitionAuthority": {
+        "externalPriorDefinitionOrApprovalRequiredByOriginalText": false,
+        "interpretation": "量恢复基线可由研究者冻结，原句没有强制外部先发阈值。研究成交额代理可另作明确代理描述，不能悄换原“成交量”单位。",
+        "minimalAuthorizedResearch": "有同范围股数/手数量序列时可采用回到首观察量/原量基线，原projectRecoveryOrder volume维；冻结后检验、不择优阈值。"
+      }
+    },
+    {
+      "id": "30.f",
+      "originalRequirement": "分析核心股票恢复顺序",
+      "actualWork": "预冻首日最高原3进4梯队全部3股（002771/603324/603030，含未晋级者），后日同代码不换股；12日中仅3日固定队列报价完整，18个股票/日无原有效报价。",
+      "evidenceFiles": [
+        "/workspace/private-prod-evidence/dabanke-20261207.json",
+        "V6_BO/src/research/dabanke-review.js",
+        "V6_BO/src/core/observed-market-regime.js",
+        "RESEARCH_DEFINITION_SCOPE_REVIEW.md",
+        "RECOVERY_30B_PLAN.json",
+        "recovery30b-held-originals-result.json",
+        "recovery30b-source-label-errata.json"
+      ],
+      "candidateAssessment": "固定首日角色队列资格核查实际完成；恢复unknown，不冒完整真实核心股恢复候选。",
+      "remainingSpecificGap": "缺同股票连续值，首日高梯队代理不是独立认证核心股身份；不是必须外部授予核心称号。派生points.source误标已errata保留、不用于候选。",
+      "originalOwner": "C/QS原核心股定义与锁定；DAT报价",
+      "releaseCondition": "固定角色语义与真实同证券连续观察可支持时，按冻结队列基准研究；不得以后日强股替换，缺报价不补零。",
+      "codeGapOrRouting": null,
+      "formalAcceptanceChanged": false,
+      "researchDefinitionAuthority": {
+        "externalPriorDefinitionOrApprovalRequiredByOriginalText": false,
+        "interpretation": "可以按事前原角色冻结核心候选/观察队列并研究；原句没有第三方先授“核心”身份要求。但必须说明角色的真实含义，不能把事后赢家冒核心。",
+        "minimalAuthorizedResearch": "冻结首日最高3进4梯队全部3股含未晋级者，追踪同代码；只称高梯队观察代理。若有连续完整值可研究队列报价变化恢复，缺角色语义/报价不得换股。"
+      }
+    },
+    {
+      "id": "30.g",
+      "originalRequirement": "分析策略信号恢复顺序",
+      "actualWork": "核原冻结入口与真实来源signals的差别：打板客形态signals不是全原策略应扫/入选冻结；继承已有34冻结零样本结果，不重取、不把未成熟/未运行改零。",
+      "evidenceFiles": [
+        "V6_BO/src/core/pick-producer-freeze.js",
+        "V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/HOOK_READOUT.md",
+        "recovery-dimension-inventory.json",
+        "RESEARCH_DEFINITION_SCOPE_REVIEW.md"
+      ],
+      "candidateAssessment": "保既有冻结能力及真实零/未知，不足策略信号恢复顺序。",
+      "remainingSpecificGap": "对应恢复窗真实应扫/已扫/冻结入选序列缺失；原研究的信号再现/持续定义可由本线冻结，供应商pattern signals不能代正式扫描。",
+      "originalOwner": "C原producer/策略owner；QS恢复定义；DAT同窗输入",
+      "releaseCondition": "按原producer真实冻结档自然积累完整范围，再以预先声明的信号存在/持续研究；不降低策略门槛，不因等第三方定义停做本线方法设计。",
+      "codeGapOrRouting": null,
+      "formalAcceptanceChanged": false,
+      "researchDefinitionAuthority": {
+        "externalPriorDefinitionOrApprovalRequiredByOriginalText": false,
+        "interpretation": "信号恢复研究参照（如完整扫描下非零正式入选）可由本组冻结，不需外部先出研究定义；正式策略条件保持。",
+        "minimalAuthorizedResearch": "复用原冻结producer，把应扫、完成扫描、有效入选与零分开，固定规则版本后研究首个信号再现/持续，缺日未知。"
+      }
+    },
+    {
+      "id": "30.h",
+      "originalRequirement": "产生可验证市场恢复研究候选",
+      "actualWork": "按先冻PLAN及maxTrials1，基于真实30b12日完整来源统计，原候选consumer实际形成1条pending-qs-ruling、validatedfalse候选；预冻结确认后次会话非负假设被12/01净广度-2371/5573反驳，保失败、无换事件/阈值。",
+      "evidenceFiles": [
+        "V6_BO/docs/validation/digital-twin-20261211/nextunlock-14a-20261214/result.json",
+        "V6_BO/src/core/observed-market-regime.js",
+        "V6_BO/src/core/factor-daily-research-cycle.js",
+        "RESEARCH_DEFINITION_SCOPE_REVIEW.md",
+        "RECOVERY_30B_PLAN.json",
+        "recovery30b-held-originals-result.json",
+        "RECOVERY_30B_RESULT.md"
+      ],
+      "candidateAssessment": "可提交有限真实输入、可证伪恢复研究候选形成证据；假设被反驳仍是有效研究成果，不等采用/独立有效/正面验证。",
+      "remainingSpecificGap": "预测、独立成熟/OOS及正式采用尚未验证；当前“产生可验证候选”自身已有真实原入口形成物，不再挂必须外部QS先发声明。",
+      "originalOwner": "QS原候选/恢复定义；C原consumer接线；DAT各维",
+      "releaseCondition": "将既有形成/反证/指纹与独审交主线按原30h有限proofLimit裁定；保validatedfalse、预算1、未晋级，不新增试验求positive。",
+      "codeGapOrRouting": "先前仅资金kind限制已由原market owner修复；本次使用支持真实非资金维的原projectRecoveryResearchCandidate，源字节SHA在研究结果绑定。DAT未修改源码。",
+      "formalAcceptanceChanged": false,
+      "researchDefinitionAuthority": {
+        "externalPriorDefinitionOrApprovalRequiredByOriginalText": false,
+        "interpretation": "原句就是产生可验证候选，研究者可在已有授权内提出假设/目标/反证/预算；pending-qs-ruling是形成后的待审状态，不是形成前必须外部批准。",
+        "minimalAuthorizedResearch": "预冻结一条基于真实30b证据的次会话净广度保持非负候选，budget1，只看首事件、最短1会话后验；允许被反驳/未成熟，不自动晋级。"
+      }
+    },
+    {
+      "id": "80.p",
+      "originalRequirement": "上述每项均有实际运行能力及可追溯证据，不能只有报告",
+      "actualWork": "核固定80.a–o=15与原validator真实原件绑定合同；只读15行各已有实际运行/形成物元数据及当前字节，见80p-inherited-actual-run-metadata.json。当前未找到真实固定15追溯输入，原“缺3”只是历史线索非当前实读，不猜名单、不造原件。",
+      "evidenceFiles": [
+        "V6_BO/src/core/complete-workbench.js",
+        "V6_BO/src/core/acceptance-ledger-validator.js",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch39-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch39-20261215/archive-time-result.json",
+        "80p-inherited-actual-run-metadata.json"
+      ],
+      "candidateAssessment": "不足整80.p；实际历史运行元数据可继承，不把它们一概贬成只有报告；当前固定15覆盖数未建立。",
+      "remainingSpecificGap": "缺逐80.a–o绑定原入口、runId、scope、执行状态与原字节的真实输入集合；原历史不同schema档案不足直接交当前严格接口。旧3缺件数量/ID没有当前原回执支持，不能确认。80.d/e旧完整同次workbench输出未找回、80.i仍未验等具体局限各自保留，不据此合成3缺名单。",
+      "originalOwner": "DTL原执行档案；C原入口；A独审",
+      "releaseCondition": "原执行方恢复现存真实档案/准确CI/原元数据并供原C/DTL/A核其实际运行与逐项映射；如为兼容历史不同schema，原consumer必须读校原件后适配，不能生成自报wrapper冒旧执行。未具证据项继续明确缺失，不新跑既有有效研究。",
+      "codeGapOrRouting": null,
+      "formalAcceptanceChanged": false
+    }
+  ],
+  "restrictionsObserved": {
+    "repositorySourceTestLedgerWrites": 0,
+    "productionCalls": 0,
+    "externalRequests": 0,
+    "externalNotifications": 0,
+    "originalEffectiveExperimentsRepeated": 0,
+    "newCosts": 0,
+    "automaticAcceptance": false
+  },
+  "note": "原三句/四句有限描述性核查不加供应商HTML/实盘逐股回放前提；原04全/PIT与30跨日恢复各自真正条件保留。原件URI/首知均保声明身份，SHA与解析路径不冒独立供应商认证。",
+  "followupFacts": {
+    "postclose": "postclose-original-delta.json",
+    "traceability": "80p-inherited-actual-run-metadata.json",
+    "old57Recomputed": false
+  },
+  "newOriginalRecoveryConsumerResearch": {
+    "ids": [
+      "30.b",
+      "30.h"
+    ],
+    "sourceDays": 12,
+    "sourceBytes": 1375576,
+    "primaryOriginalConsumerInvocations": 1,
+    "candidateOriginalConsumerInvocations": 1,
+    "planSha256": "a2b92d1cb94fb86daea37a096de39cee4b73880ada3994bfbc47d36e18e63bf7",
+    "recovery": "11/27 crossing,11/30confirmation from11/20observational anchor",
+    "hypothesisOutcome": "refuted by12/01 negative breadth",
+    "independentEffectCertification": false,
+    "related30d30f": "actual identity/coverage eligibility reviewed; incomplete and unknown; derived source-label erratum bound"
+  },
+  "definitionScopeCorrection": "No original11 clause requires externalQS prior approval/definition before authorized research. Internal research responsibility/method input contracts retained; actual source/clock/unit/identity gaps and formal adoption gates retained. Prior reports preserved."
+}

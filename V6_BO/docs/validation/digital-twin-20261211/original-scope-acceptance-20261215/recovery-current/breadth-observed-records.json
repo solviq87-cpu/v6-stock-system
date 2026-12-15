@@ -1,0 +1,185 @@
+{
+  "identity": "derived-extract-of-existing-production-files-not-vendor-raw-response",
+  "sourceFiles": [
+    {
+      "path": "/workspace/private-prod-evidence/market-recovery-public.json",
+      "bytes": 68188,
+      "sha256": "9e556db5b841633fa50a5439aec86ee1eff4079e58036a8c135cad6f43305122"
+    },
+    {
+      "path": "/workspace/private-prod-evidence/dabanke-20261207.json",
+      "bytes": 69532,
+      "sha256": "c4d140e08058027661c6f753493c6d1009766f11e7f85f1fad4560940115f415"
+    }
+  ],
+  "publicCoverage": [
+    {
+      "originalPointer": "/state/coverage/0",
+      "record": {
+        "kind": "breadth",
+        "scope": "V6 股票列表抽样",
+        "source": "新浪原始收盘行情",
+        "day": "2026-12-14",
+        "observed": 60,
+        "total": 60,
+        "adv": 42,
+        "dec": 16,
+        "flat": 2,
+        "amountCny": 10778064974.97,
+        "meanChange": 0.8254455457742141,
+        "knownAt": 1797277625862,
+        "complete": true
+      },
+      "independentArithmetic": {
+        "partitionTotal": 60,
+        "partitionEqualsObserved": true,
+        "reportedMissing": 0,
+        "reportedCoveragePct": 100.0,
+        "upShareObservedPct": 70.0,
+        "downShareObservedPct": 26.666666666666668,
+        "flatShareObservedPct": 3.3333333333333335,
+        "netAdvancers": 26,
+        "netShareObservedPct": 43.333333333333336
+      },
+      "recordClocksBeijing": {
+        "knownAt": "2026-12-15T03:47:05.862+08:00"
+      }
+    },
+    {
+      "originalPointer": "/state/coverage/2",
+      "record": {
+        "kind": "breadth",
+        "scope": "沪深两市交易股票（乐咕乐股口径）",
+        "source": "乐咕乐股收盘赚钱效应",
+        "day": "2026-12-10",
+        "observed": 5222,
+        "total": 5222,
+        "adv": 4362,
+        "dec": 747,
+        "flat": 113,
+        "quoteAt": 1796886000000,
+        "knownAt": 1796915112026,
+        "complete": true
+      },
+      "independentArithmetic": {
+        "partitionTotal": 5222,
+        "partitionEqualsObserved": true,
+        "reportedMissing": 0,
+        "reportedCoveragePct": 100.0,
+        "upShareObservedPct": 83.53121409421678,
+        "downShareObservedPct": 14.304864036767523,
+        "flatShareObservedPct": 2.1639218690157027,
+        "netAdvancers": 3615,
+        "netShareObservedPct": 69.22635005744925
+      },
+      "recordClocksBeijing": {
+        "quoteAt": "2026-12-10T15:00:00.000+08:00",
+        "knownAt": "2026-12-10T23:05:12.026+08:00"
+      }
+    },
+    {
+      "originalPointer": "/state/coverage/5",
+      "record": {
+        "kind": "market-distribution",
+        "scope": "沪深京 A 股（含 ST）",
+        "source": "打板客收盘涨跌分布",
+        "day": "2026-12-07",
+        "observed": 5578,
+        "total": 5582,
+        "adv": 1556,
+        "dec": 3887,
+        "flat": 135,
+        "upLimit": 53,
+        "downLimit": 49,
+        "buckets": {
+          "limit_up": 53,
+          "over_7": 36,
+          "up_5_7": 80,
+          "up_3_5": 232,
+          "up_0_3": 1155,
+          "flat": 135,
+          "down_0_3": 2147,
+          "down_3_5": 1114,
+          "down_5_7": 411,
+          "below_7": 166,
+          "limit_down": 49
+        },
+        "quoteAt": 1796632525000,
+        "knownAt": 1796708561956
+      },
+      "independentArithmetic": {
+        "partitionTotal": 5578,
+        "partitionEqualsObserved": true,
+        "reportedMissing": 4,
+        "reportedCoveragePct": 99.92834109638123,
+        "upShareObservedPct": 27.895302975977053,
+        "downShareObservedPct": 69.68447472212263,
+        "flatShareObservedPct": 2.420222301900323,
+        "netAdvancers": -2331,
+        "netShareObservedPct": -41.78917174614557
+      },
+      "recordClocksBeijing": {
+        "quoteAt": "2026-12-07T16:35:25.000+08:00",
+        "knownAt": "2026-12-08T13:42:41.956+08:00"
+      }
+    }
+  ],
+  "owningArchive": {
+    "pointer": "/index/distribution",
+    "record": {
+      "kind": "market-distribution",
+      "scope": "沪深京 A 股（含 ST）",
+      "source": "打板客收盘涨跌分布",
+      "day": "2026-12-07",
+      "knownAt": 1796633040656,
+      "quoteAt": 1796632525000,
+      "observed": 5578,
+      "total": 5582,
+      "adv": 1556,
+      "dec": 3887,
+      "flat": 135,
+      "upLimit": 53,
+      "downLimit": 49,
+      "buckets": {
+        "limit_up": 53,
+        "over_7": 36,
+        "up_5_7": 80,
+        "up_3_5": 232,
+        "up_0_3": 1155,
+        "flat": 135,
+        "down_0_3": 2147,
+        "down_3_5": 1114,
+        "down_5_7": 411,
+        "below_7": 166,
+        "limit_down": 49
+      }
+    },
+    "day": "2026-12-07",
+    "mode": "收盘",
+    "indexUrl": "https://www.dabanke.com/index-20261207.html",
+    "indexSource": "打板客连板复盘",
+    "indexKnownAt": 1796633040656,
+    "topKnownAt": 1796656069557,
+    "storedRevision": "db893f259f3884a8",
+    "recomputedRevisionWithoutEveryKnownAt": "db893f259f3884a8",
+    "revisionMatches": true,
+    "revisionCaveat": "16 hex prefix of JSON content without any knownAt; proves internal content consistency only, not timestamp authenticity or vendor certification",
+    "semanticFieldsEqualPublicRecovery": true,
+    "publicRecoveryKnownAt": 1796708561956,
+    "owningArchiveIndexKnownAtBeijing": "2026-12-07T16:44:00.656+08:00",
+    "topKnownAtBeijing": "2026-12-07T23:07:49.557+08:00",
+    "buckets": {
+      "upSum": 1556,
+      "downSum": 3887,
+      "allSum": 5578,
+      "upSumMatches": true,
+      "downSumMatches": true,
+      "upLimitMatches": true,
+      "downLimitMatches": true,
+      "upLimitShareObservedPct": 0.95016134815346,
+      "downLimitShareObservedPct": 0.8784510577267838,
+      "upLimitShareAdvancersPct": 3.4061696658097684,
+      "downLimitShareDeclinersPct": 1.260612297401595
+    }
+  }
+}

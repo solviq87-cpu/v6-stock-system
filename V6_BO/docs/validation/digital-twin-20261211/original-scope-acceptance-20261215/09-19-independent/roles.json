@@ -1,0 +1,49 @@
+{
+  "reviewed": {
+    "roles-19.cjs": "6b02898bd08687a03bba6c4bb4d7661472b3ca8d5b1e25a89dbc885e47154ab7",
+    "roles-19.json": "bd37a8997dacea85d96ef029048987637ce226149c1349add20005104a324474"
+  },
+  "method": "45e388ed7fb66d5edb227d4f96a8d0c1c6593da86aa50adab23493a1b414e3e3",
+  "verifiedBuckets": [
+    "all",
+    "twoOrHigherWithPeers",
+    "withStrictFollowers",
+    "byGroup"
+  ],
+  "core": {
+    "leader": {
+      "count": 4,
+      "promoted": 0
+    },
+    "deputy": {
+      "count": 3,
+      "promoted": 0
+    },
+    "mid": {
+      "count": 2,
+      "promoted": 0
+    },
+    "follow": {
+      "count": 6,
+      "promoted": 1
+    }
+  },
+  "total": {
+    "leader": {
+      "count": 32,
+      "promoted": 3
+    },
+    "deputy": {
+      "count": 3,
+      "promoted": 0
+    },
+    "mid": {
+      "count": 6,
+      "promoted": 2
+    },
+    "follow": {
+      "count": 9,
+      "promoted": 1
+    }
+  }
+}

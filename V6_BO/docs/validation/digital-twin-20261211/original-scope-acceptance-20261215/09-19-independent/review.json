@@ -1,0 +1,97 @@
+{
+  "manifestSourceFilesChecked": 11,
+  "files": {
+    "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/result.json": "04f357c2d8b7b94eed7a691da3e4a3c48db1385f55249ac4f36617b26d3ac285",
+    "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/run.cjs": "6626f537a1a5168ccf982590002cb705924aeda7d56972e159aaef9ca9de9a37",
+    "V6_BO/src/core/decision-model.mjs": "a5dddc81326d84640aa8c116b55ad731a285bdd5c795c6465bcb985cd2068e65",
+    "V6_BO/server.js": "ee9d1312d5ad57d8b8a9033ea69f6e8056b4530864161bdef2c36f97e2dce54f",
+    "V6_BO/src/research/shortline-v6-data.js": "eaf0f4b05823f50e24bf4c132482c8c97bb7d6f0dcccb1c9a66820bf01b9eee8"
+  },
+  "privateArtifacts": {
+    "dabanke-20261207": "c4d140e08058027661c6f753493c6d1009766f11e7f85f1fad4560940115f415",
+    "market-recovery-public": "9e556db5b841633fa50a5439aec86ee1eff4079e58036a8c135cad6f43305122",
+    "market-recovery-public-postclose": "ab7552b4a416dfed360163a98d160ffb3d2740e89bf26b167040a4cd04b1cb5d",
+    "close-review-2026-12-15": "1f0f5daf355bcde96aa9bf2e75a96ee9f0551edab47128debf0bc0839b9d8e93"
+  },
+  "marketInputChecks": 4,
+  "09.cdef": {
+    "07": [
+      1556,
+      3887,
+      135,
+      5578,
+      5582,
+      53,
+      49
+    ],
+    "10": [
+      4362,
+      747,
+      113,
+      5222,
+      5222
+    ]
+  },
+  "09.h": {
+    "netUnderProjectCentsConvention": 818332563920,
+    "positive": 47,
+    "nonUniqueDailyDisclosures": 2
+  },
+  "09.i": [
+    8,
+    6,
+    5
+  ],
+  "09.ks": {
+    "upperAdvPct": 27.946972411322108,
+    "downPct": 69.68447472212263,
+    "sealedExcludedST": [
+      51,
+      79
+    ]
+  },
+  "19.a": {
+    "columns": [
+      "closeWatch label",
+      "leader same",
+      "server leader promoted",
+      "server leader broken (later file)",
+      "follow",
+      "follow promoted"
+    ],
+    "groups": [
+      [
+        "IT服务II",
+        true,
+        false,
+        true,
+        0,
+        0
+      ],
+      [
+        "电力",
+        false,
+        false,
+        true,
+        5,
+        1
+      ],
+      [
+        "环境治理",
+        false,
+        false,
+        false,
+        0,
+        0
+      ],
+      [
+        "电网设备",
+        true,
+        false,
+        true,
+        1,
+        0
+      ]
+    ]
+  }
+}

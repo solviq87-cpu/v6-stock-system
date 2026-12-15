@@ -1,0 +1,23 @@
+{
+  "targetPath": "/workspace/recovery-evidence/dat-breadth-review/recovery30b-held-originals-result.json",
+  "targetSha256": "f54d783f8c56df01f51484710c394b7e6aedeae05e803183ebc315dbdd76ea5d",
+  "driverPath": "/workspace/recovery-evidence/dat-breadth-review/recovery30b-held-originals.cjs",
+  "driverSha256": "dd720901656649ffad6b7cd87bf140e26386408466c2db394c06e91642c06eac",
+  "issue": "Driver makeRow hardcoded breadth source for all derived dimensions. Theme/core derived point source labels are incorrect; original supplied archives, record bytes, breadth/hypothesis results and raw index source are unchanged.",
+  "affectedPaths": [
+    "/themes/rows/*/points/*/source",
+    "/coreStocks/rows/*/source"
+  ],
+  "incorrectLabel": "打板客收盘涨跌分布",
+  "correctOriginalSource": "打板客连板复盘",
+  "originalChannels": [
+    "index.themes",
+    "index.tiers.members",
+    "index.themes.members",
+    "index.signals.groups.members"
+  ],
+  "impact": "30.d/f are only rejected/unknown proxy eligibility observations, no accepted recovery result or candidate. Do not use their mistaken derived source label as provenance.30.b/h source correctly references index.distribution.",
+  "correctionMethod": "Preserve executed driver/result bytes; bind this erratum to their exact SHA; no rerun or alteration of original archives.",
+  "identifiedBy": "independent original_market_20 review",
+  "formalAcceptanceChanged": false
+}

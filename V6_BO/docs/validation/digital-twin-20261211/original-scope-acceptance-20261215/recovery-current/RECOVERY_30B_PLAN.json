@@ -1,0 +1,96 @@
+{
+  "kind": "original30b-related-held-source-research-plan",
+  "originalIds": [
+    "30.b",
+    "30.d",
+    "30.f",
+    "30.h"
+  ],
+  "frozenAtUtc": "2026-12-15T08:29:10.086278+00:00",
+  "status": "frozen-before-reading-additional-eleven-existing-day-archives",
+  "sourceWindow": {
+    "from": "2026-11-20",
+    "through": "2026-12-07",
+    "tradeDates": [
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27",
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07"
+    ],
+    "expectedArchivedFiles": 12,
+    "selectionRule": "all12 dates already enumerated by original mainline production-directory read; no added/dropped date after seeing values",
+    "knownBeforeFreeze": [
+      "2026-12-07 has adv1556 dec3887 flat135 observed5578 total5582; other date archive values have not been read by this agent",
+      "dates12/08-10 absent; no new acquisition requested"
+    ]
+  },
+  "sourceIdentity": {
+    "declaredOriginalPathPattern": "V6_BO/data/dabanke-reviews/YYYY-MM-DD.json",
+    "record": "index.distribution",
+    "expectedScope": "沪深京 A 股（含 ST）",
+    "source": "打板客收盘涨跌分布",
+    "clocks": "preserve per-record distribution/index declared knownAt and quoteAt; topknownAt may belong to later channels; current copy acquired12/15 is separate",
+    "version": "actual original file SHA and collector revision, not invented vendor taxonomy version"
+  },
+  "30b": {
+    "question": "在固定同源公开有效统计范围内，从首个实际净下跌家数日之后，净广度何时回到非负并由下一声明交易日保持？",
+    "value": "(adv-dec)/observed; dimensionless; zero means equal advancing and declining counts, not a strategy gate",
+    "threshold": {
+      "value": 0,
+      "direction": "at-or-above"
+    },
+    "anchor": "first fixed-window day with valid value<0; if none no-negative-anchor and no recovery date. This is first observed negative breadth day, not a trough/minimum/extreme-ended date.",
+    "consumer": "observed-market-regime.projectRecoveryOrder breadth dimension; its argument named troughDate carries this declared observational anchor only",
+    "confirmation": "reuse original crossing-plus-next-declared-session confirmation; final crossing without next valid session unconfirmed",
+    "admission": "actual same-source/same-scope/day/close clock; nonnegative integer counts; adv+dec+flat=observed<=total; no missing date interpolation; unknown missingTotal=total-observed not zero",
+    "incompletePopulation": "reported observed subset remains admissible as such; also calculate whole-declared-net interval[(adv-dec-missing)/total,(adv-dec+missing)/total] for sign robustness, never certify full universe",
+    "resultRules": "report recovered/not-recovered/unconfirmed/missing/invalid as observed, no requiredpositive; do not treat this as original30.a extreme-ended research"
+  },
+  "30d": {
+    "eligibilityOnly": "first read all first-day original theme exact names and any original stable IDs; freeze that entire cohort automatically, no best-theme pick. Track exact original source identity across all12 archives; no alias or after-the-fact membership replacement.",
+    "measurementIfSupported": "source-declared active/total percentage or its exact numerator/denominator, each with original changing-membership disclosure; target is returning to first-day declared activity level after first observed below-baseline day with original two-session confirmation",
+    "noSubstitution": "a theme absent from a complete displayed list is not activity0; missing same-identity/value or conflict makes dimensionunknown. Exact name alone is only declared provider-name identity, not independent stable taxonomy certification. If no coherent fixed-identity series exists, do not run recovery or claim30.d.",
+    "consumer": "projectRecoveryOrder sector dimension, separate series per original first-day identity; only actually supported original data"
+  },
+  "30f": {
+    "eligibilityOnly": "first-day original tier roles first, no hindsight winners. If coherent tier levels exist, take every security tied at first-day highest declared progression tier and preserve its original code/name/role; this is an explicit high-tier cohort proxy, not independent certification that each is a core stock.",
+    "measurementIfSupported": "same original securities across subsequent source records, valid unconflicted original daily change; complete fixed-cohort equal-weight quoted change can be described with zero sign reference and original next-session confirmation. No new prices, no using newly strong stocks as replacements.",
+    "noSubstitution": "source omission is missingnot0. If first-day core role meaning or same-code observations cannot support this limited proxy, retain unresolved30.f rather than rename generic stocks as core.",
+    "consumer": "projectRecoveryOrder coreStocks dimension, only after fixed identity and complete same-code observations actually pass"
+  },
+  "30h": {
+    "conditionalOnly": "if30b or a supported related dimension produces complete recovered or not-recovered evidence, original projectRecoveryResearchCandidate may form one testable research candidate from that actual dimension, independently of funds; no candidate before real evidence.",
+    "frozenHypothesis": "在这一声明同源有效统计范围内，首次两日确认的非负净广度后，下一声明交易日净广度仍为非负。",
+    "target": "first confirmed breadth event only, evaluate next one declared session if inside fixedwindow; no event or no next session ->not-evaluable, not success",
+    "refutation": "next valid same-scope session value<0 refutes; absent/invalid next observation is unknown; retain failed/refuted candidate",
+    "budget": {
+      "maxTrials": 1
+    },
+    "validation": "descriptive in-window study only; known inspected12/07 disclosed, not true prospective/OOS/market effect; no automatic approval or acceptance"
+  },
+  "nonResearchScope": [
+    "no30.a extreme-ended claim",
+    "no official strategy/threshold/acceptance changes",
+    "no third-party certification/permission claims",
+    "no funds inferred from prices/turnover",
+    "no volume shares/lots inferred from amount",
+    "no full market replay or trade execution",
+    "no new source acquisition or production operations by this agent",
+    "no rerun of old57-index or existing effective studies"
+  ],
+  "evidenceRules": [
+    "pin exact archive bytes and relevant code before execution",
+    "derive facts only from actually read archives; no synthesized wrappers masquerading as originals",
+    "preserve original current-acquisition and declaredhistorical clocks separately",
+    "independent arithmetic uses fixed formulas and source hashes; no tuning or bestcase selection",
+    "return original18 scope unchanged; no official signing"
+  ]
+}

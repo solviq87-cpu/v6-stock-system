@@ -1,0 +1,668 @@
+{
+  "kind": "read-only-existing-production-index-series-consumed-by-original-22b-entry",
+  "sourceFile": {
+    "path": "/workspace/private-prod-evidence/market-recovery-public.json",
+    "bytes": 68188,
+    "sha256": "9e556db5b841633fa50a5439aec86ee1eff4079e58036a8c135cad6f43305122"
+  },
+  "sourceCode": {
+    "path": "/workspace/rerun-consumers/V6_BO/src/core/observed-market-regime.js",
+    "bytes": 19311,
+    "sha256": "7cb8ede825328c4983cfaf131dd849c3a301752c2ff7a614d315c9db2d92f55e"
+  },
+  "entryPoint": "projectReboundDeclineClassification",
+  "asOf": 1797319800000,
+  "qsThresholdsSupplied": false,
+  "volumeOrBreadthInvented": false,
+  "rows": [
+    {
+      "sourcePointer": "/state/indexSeries/0",
+      "code": "1.000001",
+      "name": "上证指数",
+      "source": "V6/tencent",
+      "sourceDeclaredKnownAt": 1797277551993,
+      "inputBars": [
+        [
+          "2026-11-17",
+          3584.58
+        ],
+        [
+          "2026-11-18",
+          3587.83
+        ],
+        [
+          "2026-11-19",
+          3577.62
+        ],
+        [
+          "2026-11-20",
+          3533.79
+        ],
+        [
+          "2026-11-23",
+          3538.95
+        ],
+        [
+          "2026-11-24",
+          3548.37
+        ],
+        [
+          "2026-11-25",
+          3476.47
+        ],
+        [
+          "2026-11-26",
+          3476.88
+        ],
+        [
+          "2026-11-27",
+          3606.49
+        ],
+        [
+          "2026-11-30",
+          3674.49
+        ],
+        [
+          "2026-12-01",
+          3653.22
+        ],
+        [
+          "2026-12-02",
+          3667.76
+        ],
+        [
+          "2026-12-03",
+          3664.02
+        ],
+        [
+          "2026-12-04",
+          3618.69
+        ],
+        [
+          "2026-12-07",
+          3600.62
+        ],
+        [
+          "2026-12-08",
+          3639.59
+        ],
+        [
+          "2026-12-09",
+          3635.07
+        ],
+        [
+          "2026-12-10",
+          3652.71
+        ],
+        [
+          "2026-12-11",
+          3629.1
+        ],
+        [
+          "2026-12-14",
+          3632.59
+        ]
+      ],
+      "inputSessions": [
+        {
+          "tradeDate": "2026-11-18",
+          "indexChangePct": 0.09066613103905219,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-11-19",
+          "indexChangePct": -0.2845731263744433,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-11-20",
+          "indexChangePct": -1.225116138662019,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-11-23",
+          "indexChangePct": 0.14601886359970617,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-11-24",
+          "indexChangePct": 0.2661806468020167,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-11-25",
+          "indexChangePct": -2.0262824902701815,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-11-26",
+          "indexChangePct": 0.011793572215501591,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-11-27",
+          "indexChangePct": 3.727767423667183,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-11-30",
+          "indexChangePct": 1.8854897698316053,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-12-01",
+          "indexChangePct": -0.5788558412187839,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-12-02",
+          "indexChangePct": 0.39800504760185706,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-12-03",
+          "indexChangePct": -0.10196959452091203,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-12-04",
+          "indexChangePct": -1.237165735994894,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-12-07",
+          "indexChangePct": -0.4993519754386333,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-12-08",
+          "indexChangePct": 1.082313601546403,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-12-09",
+          "indexChangePct": -0.12418981258878192,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-12-10",
+          "indexChangePct": 0.48527263574016377,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-12-11",
+          "indexChangePct": -0.6463694079190563,
+          "firstKnownAt": 1797277551993
+        },
+        {
+          "tradeDate": "2026-12-14",
+          "indexChangePct": 0.09616709376980559,
+          "firstKnownAt": 1797277551993
+        }
+      ],
+      "result": {
+        "schemaVersion": 1,
+        "kind": "dtl-rebound-decline-classification",
+        "originalConditions": [
+          "22.b"
+        ],
+        "canTrade": false,
+        "autoPromotion": false,
+        "acceptanceRegistered": false,
+        "status": "descriptive-only",
+        "sessions": 19,
+        "invalidRows": 0,
+        "duplicateDays": [],
+        "firstDate": "2026-11-18",
+        "lastDate": "2026-12-14",
+        "peakDate": "2026-11-30",
+        "troughDate": "2026-11-25",
+        "declineFromPeakPct": -1.140294299344946,
+        "reboundFromTroughPct": 4.490762181178032,
+        "volumeRatio": null,
+        "breadthRatio": null,
+        "confirmationSessions": 1,
+        "classification": "unknown",
+        "reason": "qs-falsifiable-definition-not-declared",
+        "limitations": [
+          "弱反弹/趋势修复/风险释放/真实反转定义与阈值待QS裁定，缺失时只报测量不分类"
+        ]
+      }
+    },
+    {
+      "sourcePointer": "/state/indexSeries/1",
+      "code": "0.399006",
+      "name": "创业板指",
+      "source": "V6/sina-tencent",
+      "sourceDeclaredKnownAt": 1797277580318,
+      "inputBars": [
+        [
+          "2026-11-17",
+          2292.204
+        ],
+        [
+          "2026-11-18",
+          2311.621
+        ],
+        [
+          "2026-11-19",
+          2293.342
+        ],
+        [
+          "2026-11-20",
+          2212.127
+        ],
+        [
+          "2026-11-23",
+          2280.204
+        ],
+        [
+          "2026-11-24",
+          2278.994
+        ],
+        [
+          "2026-11-25",
+          2183.584
+        ],
+        [
+          "2026-11-26",
+          2189.823
+        ],
+        [
+          "2026-11-27",
+          2443.964
+        ],
+        [
+          "2026-11-30",
+          2542.182
+        ],
+        [
+          "2026-12-01",
+          2469.092
+        ],
+        [
+          "2026-12-02",
+          2484.3
+        ],
+        [
+          "2026-12-03",
+          2464.506
+        ],
+        [
+          "2026-12-04",
+          2354.088
+        ],
+        [
+          "2026-12-07",
+          2301.073
+        ],
+        [
+          "2026-12-08",
+          2335.843
+        ],
+        [
+          "2026-12-09",
+          2304.291
+        ],
+        [
+          "2026-12-10",
+          2339.309
+        ],
+        [
+          "2026-12-11",
+          2316.958
+        ],
+        [
+          "2026-12-14",
+          2322.641
+        ]
+      ],
+      "inputSessions": [
+        {
+          "tradeDate": "2026-11-18",
+          "indexChangePct": 0.8470886535404398,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-11-19",
+          "indexChangePct": -0.7907438113773813,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-11-20",
+          "indexChangePct": -3.5413383612213134,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-11-23",
+          "indexChangePct": 3.0774453727114404,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-11-24",
+          "indexChangePct": -0.05306542747929299,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-11-25",
+          "indexChangePct": -4.186496322500199,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-11-26",
+          "indexChangePct": 0.2857229215821322,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-11-27",
+          "indexChangePct": 11.60554985494262,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-11-30",
+          "indexChangePct": 4.018798967578885,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-12-01",
+          "indexChangePct": -2.8750891950300894,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-12-02",
+          "indexChangePct": 0.6159349266856129,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-12-03",
+          "indexChangePct": -0.7967636758845709,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-12-04",
+          "indexChangePct": -4.4803299322460415,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-12-07",
+          "indexChangePct": -2.2520398557743126,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-12-08",
+          "indexChangePct": 1.5110342001318555,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-12-09",
+          "indexChangePct": -1.3507757156623779,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-12-10",
+          "indexChangePct": 1.5196865326471354,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-12-11",
+          "indexChangePct": -0.9554530846502152,
+          "firstKnownAt": 1797277580318
+        },
+        {
+          "tradeDate": "2026-12-14",
+          "indexChangePct": 0.2452785074222419,
+          "firstKnownAt": 1797277580318
+        }
+      ],
+      "result": {
+        "schemaVersion": 1,
+        "kind": "dtl-rebound-decline-classification",
+        "originalConditions": [
+          "22.b"
+        ],
+        "canTrade": false,
+        "autoPromotion": false,
+        "acceptanceRegistered": false,
+        "status": "descriptive-only",
+        "sessions": 19,
+        "invalidRows": 0,
+        "duplicateDays": [],
+        "firstDate": "2026-11-18",
+        "lastDate": "2026-12-14",
+        "peakDate": "2026-11-30",
+        "troughDate": "2026-11-25",
+        "declineFromPeakPct": -8.63592771878643,
+        "reboundFromTroughPct": 6.368291762533529,
+        "volumeRatio": null,
+        "breadthRatio": null,
+        "confirmationSessions": 1,
+        "classification": "unknown",
+        "reason": "qs-falsifiable-definition-not-declared",
+        "limitations": [
+          "弱反弹/趋势修复/风险释放/真实反转定义与阈值待QS裁定，缺失时只报测量不分类"
+        ]
+      }
+    },
+    {
+      "sourcePointer": "/state/indexSeries/2",
+      "code": "0.399001",
+      "name": "深证成指",
+      "source": "V6/sina-tencent",
+      "sourceDeclaredKnownAt": 1797277584237,
+      "inputBars": [
+        [
+          "2026-11-17",
+          10638.524
+        ],
+        [
+          "2026-11-18",
+          10659.411
+        ],
+        [
+          "2026-11-19",
+          10583.204
+        ],
+        [
+          "2026-11-20",
+          10256.389
+        ],
+        [
+          "2026-11-23",
+          10454.369
+        ],
+        [
+          "2026-11-24",
+          10423.604
+        ],
+        [
+          "2026-11-25",
+          10086.355
+        ],
+        [
+          "2026-11-26",
+          10084.044
+        ],
+        [
+          "2026-11-27",
+          10814.019
+        ],
+        [
+          "2026-11-30",
+          11153.736
+        ],
+        [
+          "2026-12-01",
+          11001.459
+        ],
+        [
+          "2026-12-02",
+          11062.434
+        ],
+        [
+          "2026-12-03",
+          11035.204
+        ],
+        [
+          "2026-12-04",
+          10701.06
+        ],
+        [
+          "2026-12-07",
+          10599.238
+        ],
+        [
+          "2026-12-08",
+          10768.176
+        ],
+        [
+          "2026-12-09",
+          10667.45
+        ],
+        [
+          "2026-12-10",
+          10795.1
+        ],
+        [
+          "2026-12-11",
+          10684.357
+        ],
+        [
+          "2026-12-14",
+          10748.878
+        ]
+      ],
+      "inputSessions": [
+        {
+          "tradeDate": "2026-11-18",
+          "indexChangePct": 0.1963336267324367,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-11-19",
+          "indexChangePct": -0.7149269317038298,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-11-20",
+          "indexChangePct": -3.0880534855040165,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-11-23",
+          "indexChangePct": 1.930309000565411,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-11-24",
+          "indexChangePct": -0.29427887995919777,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-11-25",
+          "indexChangePct": -3.2354356516229865,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-11-26",
+          "indexChangePct": -0.02291214219606319,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-11-27",
+          "indexChangePct": 7.2389112939213796,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-11-30",
+          "indexChangePct": 3.1414500011512914,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-12-01",
+          "indexChangePct": -1.3652555520410337,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-12-02",
+          "indexChangePct": 0.5542446688207248,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-12-03",
+          "indexChangePct": -0.24614836120151473,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-12-04",
+          "indexChangePct": -3.0279820835210636,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-12-07",
+          "indexChangePct": -0.9515132145787475,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-12-08",
+          "indexChangePct": 1.593869295132344,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-12-09",
+          "indexChangePct": -0.9354044733295486,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-12-10",
+          "indexChangePct": 1.1966308724203012,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-12-11",
+          "indexChangePct": -1.0258635862567367,
+          "firstKnownAt": 1797277584237
+        },
+        {
+          "tradeDate": "2026-12-14",
+          "indexChangePct": 0.6038828541577335,
+          "firstKnownAt": 1797277584237
+        }
+      ],
+      "result": {
+        "schemaVersion": 1,
+        "kind": "dtl-rebound-decline-classification",
+        "originalConditions": [
+          "22.b"
+        ],
+        "canTrade": false,
+        "autoPromotion": false,
+        "acceptanceRegistered": false,
+        "status": "descriptive-only",
+        "sessions": 19,
+        "invalidRows": 0,
+        "duplicateDays": [],
+        "firstDate": "2026-11-18",
+        "lastDate": "2026-12-14",
+        "peakDate": "2026-11-30",
+        "troughDate": "2026-11-26",
+        "declineFromPeakPct": -3.6297972266871037,
+        "reboundFromTroughPct": 6.5929303759483915,
+        "volumeRatio": null,
+        "breadthRatio": null,
+        "confirmationSessions": 1,
+        "classification": "unknown",
+        "reason": "qs-falsifiable-definition-not-declared",
+        "limitations": [
+          "弱反弹/趋势修复/风险释放/真实反转定义与阈值待QS裁定，缺失时只报测量不分类"
+        ]
+      }
+    }
+  ],
+  "classificationClaimed": false,
+  "acceptanceRegistered": false,
+  "canTrade": false,
+  "canNotify": false,
+  "newProviderCalls": 0,
+  "original119SessionStudyRepeated": false,
+  "limitation": "Twenty held index price points become nineteen adjacent quoted-price changes per series. Aggregate after-the-fact descriptive measurements only; current original collector declared knownAt applies to whole series, not each historical decision. No new QS class thresholds, market breadth/volume, or source certification."
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "purpose": "原80/452未验条件当前投影。第39批当时整项43/80、条件371/452；本次原36独立既有证据组合登记候选44/80、条件371/452，当前剩36个整项和81条原条件。正式数须准确候选门禁及正常合并后以#168为准；保留原历史分流。",
+  "purpose": "原80/452未验条件当前投影。本轮候选48/80、392/452，剩32整项与60条原条件，分别统计。正式dev仍43/80、371/452直到准确门禁及正常合并，以#168为准；原历史快照与分流保留。",
   "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
   "canonicalPath": "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
   "originalItems": 80,
@@ -18,7 +18,6 @@
   "remainingWholeItemNumbers": [
     "04",
     "09",
-    "10",
     "11",
     "12",
     "13",
@@ -27,7 +26,6 @@
     "16",
     "17",
     "18",
-    "19",
     "20",
     "21",
     "22",
@@ -44,16 +42,14 @@
     "42",
     "44",
     "45",
-    "47",
     "48",
     "49",
-    "50",
     "51",
     "53",
     "54",
     "80"
   ],
-  "remainingConditions": 81,
+  "remainingConditions": 60,
   "historicalClassificationIntersection": {
     "A": 2,
     "B": 57,
@@ -246,331 +242,10 @@
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },
     {
-      "id": "09.c",
-      "originalTaskNumber": "09",
-      "originalTaskTitle": "近期A股真实行情专项",
-      "originalRequirement": "核查市场广度",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "原指数/广度/涨跌/限停消费者已存在；有限归档缺同日合格市场分母，不能以单股补市场。",
-      "entryRefs": [
-        "market",
-        "capture"
-      ],
-      "wiringStatus": "现有方法与日线归档已具备；全市同窗输入接入/回执未证",
-      "releaseCondition": "复用既有market snapshot/原归档，补真实来源时钟、成分及限停字段；原入口产出数值及unknown。",
-      "owner": "DAT/C原市场供数；DTL原回放",
-      "existingConsumers": [
-        "classifyObservedMarket",
-        "classifyMarket",
-        "createArchiveMonitor",
-        "runDailyCycle",
-        "runProspectiveShadowResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/observed-market-regime.js",
-        "V6_BO/src/core/market-regime.js",
-        "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
-        "V6_BO/src/core/factor-daily-research-cycle.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "09.d",
-      "originalTaskNumber": "09",
-      "originalTaskTitle": "近期A股真实行情专项",
-      "originalRequirement": "核查上涨家数",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "原指数/广度/涨跌/限停消费者已存在；有限归档缺同日合格市场分母，不能以单股补市场。",
-      "entryRefs": [
-        "market",
-        "capture"
-      ],
-      "wiringStatus": "现有方法与日线归档已具备；全市同窗输入接入/回执未证",
-      "releaseCondition": "复用既有market snapshot/原归档，补真实来源时钟、成分及限停字段；原入口产出数值及unknown。",
-      "owner": "DAT/C原市场供数；DTL原回放",
-      "existingConsumers": [
-        "classifyObservedMarket",
-        "classifyMarket",
-        "createArchiveMonitor",
-        "runDailyCycle",
-        "runProspectiveShadowResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/observed-market-regime.js",
-        "V6_BO/src/core/market-regime.js",
-        "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
-        "V6_BO/src/core/factor-daily-research-cycle.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "09.e",
-      "originalTaskNumber": "09",
-      "originalTaskTitle": "近期A股真实行情专项",
-      "originalRequirement": "核查下跌家数",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "原指数/广度/涨跌/限停消费者已存在；有限归档缺同日合格市场分母，不能以单股补市场。",
-      "entryRefs": [
-        "market",
-        "capture"
-      ],
-      "wiringStatus": "现有方法与日线归档已具备；全市同窗输入接入/回执未证",
-      "releaseCondition": "复用既有market snapshot/原归档，补真实来源时钟、成分及限停字段；原入口产出数值及unknown。",
-      "owner": "DAT/C原市场供数；DTL原回放",
-      "existingConsumers": [
-        "classifyObservedMarket",
-        "classifyMarket",
-        "createArchiveMonitor",
-        "runDailyCycle",
-        "runProspectiveShadowResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/observed-market-regime.js",
-        "V6_BO/src/core/market-regime.js",
-        "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
-        "V6_BO/src/core/factor-daily-research-cycle.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "09.f",
-      "originalTaskNumber": "09",
-      "originalTaskTitle": "近期A股真实行情专项",
-      "originalRequirement": "核查涨跌停结构",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "原指数/广度/涨跌/限停消费者已存在；有限归档缺同日合格市场分母，不能以单股补市场。",
-      "entryRefs": [
-        "market",
-        "capture"
-      ],
-      "wiringStatus": "现有方法与日线归档已具备；全市同窗输入接入/回执未证",
-      "releaseCondition": "复用既有market snapshot/原归档，补真实来源时钟、成分及限停字段；原入口产出数值及unknown。",
-      "owner": "DAT/C原市场供数；DTL原回放",
-      "existingConsumers": [
-        "classifyObservedMarket",
-        "classifyMarket",
-        "createArchiveMonitor",
-        "runDailyCycle",
-        "runProspectiveShadowResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/observed-market-regime.js",
-        "V6_BO/src/core/market-regime.js",
-        "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
-        "V6_BO/src/core/factor-daily-research-cycle.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "09.h",
-      "originalTaskNumber": "09",
-      "originalTaskTitle": "近期A股真实行情专项",
-      "originalRequirement": "核查资金流向",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "E",
-      "reason": "真实资金范围/时点及422恢复未证，价格/强弱不能代净流入。",
-      "entryRefs": [
-        "linkage",
-        "capture"
-      ],
-      "wiringStatus": "原资金/联动消费者存在；该源真实合法输入缺",
-      "releaseCondition": "DAT/C取得合格资金回执及统计范围/首次可知；不盲试旧失败源或补零。",
-      "owner": "DAT/C资金owner",
-      "existingConsumers": [
-        "enrichMarketLinkageHistory",
-        "workspaceView",
-        "exportResearch",
-        "createArchiveMonitor",
-        "runDailyCycle",
-        "runProspectiveShadowResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/market-linkage-history.js",
-        "V6_BO/src/core/research-workspace.js",
-        "V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json",
-        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
-        "V6_BO/src/core/factor-daily-research-cycle.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "09.i",
-      "originalTaskNumber": "09",
-      "originalTaskTitle": "近期A股真实行情专项",
-      "originalRequirement": "核查热点变化",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "板块历史journal和原workspace导出已具备；热点变化还缺真实成员/分类版本同窗输入。",
-      "entryRefs": [
-        "linkage"
-      ],
-      "wiringStatus": "已有journal/export，无需新导出器；真实板块序列消费未证",
-      "releaseCondition": "C/QS/DAT补原分类/成员生效时点与同basis序列，在原联动入口补跑。",
-      "owner": "C/QS/DAT；DTL",
-      "existingConsumers": [
-        "enrichMarketLinkageHistory",
-        "workspaceView",
-        "exportResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/market-linkage-history.js",
-        "V6_BO/src/core/research-workspace.js",
-        "V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
       "id": "09.j",
       "originalTaskNumber": "09",
       "originalTaskTitle": "近期A股真实行情专项",
       "originalRequirement": "核查策略表现",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "已有冻结/复盘/共同cohort及分层方法；当前少量unknown/合成标签不能回答近期真实后效。",
-      "entryRefs": [
-        "review",
-        "statistics",
-        "native",
-        "capture"
-      ],
-      "wiringStatus": "冻结与成熟读取已有；真实同分母信号/排除→后效→统计消费回执不足",
-      "releaseCondition": "沿原producer冻结含正常排除/漏扫原因，待同期限真实标签成熟补跑原统计；不重算旧人工组。",
-      "owner": "C原producer/原研究consumer；QS；DTL",
-      "existingConsumers": [
-        "freezeBoard",
-        "dailyReview",
-        "buildReviewCaseIndex",
-        "strategyCompetition",
-        "buildEvolutionStatistics",
-        "runNativeDaily",
-        "attributeIndependentStrategies",
-        "replayNativeStrategyEvidence",
-        "createArchiveMonitor",
-        "runDailyCycle",
-        "runProspectiveShadowResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/daily-pick-review.js",
-        "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/pick-producer-freeze.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js",
-        "V6_BO/src/core/native-strategy-daily-runner.js",
-        "V6_BO/src/core/independent-strategy-attribution.js",
-        "V6_BO/src/core/strategy-evidence-replay.js",
-        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
-        "V6_BO/src/core/factor-daily-research-cycle.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "09.k",
-      "originalTaskNumber": "09",
-      "originalTaskTitle": "近期A股真实行情专项",
-      "originalRequirement": "用真实数据分类，不预先假定行情",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "原数值分类及风险解释consumer已实跑方法；真实近期同窗证据不足仍unknown。",
-      "entryRefs": [
-        "market",
-        "capture"
-      ],
-      "wiringStatus": "分类器已具备；合格真实输入待原链补齐",
-      "releaseCondition": "真实广度/指数/成交/风险/首知同窗通过原准入后调用；不预设牛熊、单指数代全市。",
-      "owner": "DAT/C市场输入；QS解释；DTL",
-      "existingConsumers": [
-        "classifyObservedMarket",
-        "classifyMarket",
-        "createArchiveMonitor",
-        "runDailyCycle",
-        "runProspectiveShadowResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/observed-market-regime.js",
-        "V6_BO/src/core/market-regime.js",
-        "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
-        "V6_BO/src/core/factor-daily-research-cycle.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "09.l",
-      "originalTaskNumber": "09",
-      "originalTaskTitle": "近期A股真实行情专项",
-      "originalRequirement": "研究实际识别的机会",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "已有冻结/复盘/共同cohort及分层方法；当前少量unknown/合成标签不能回答近期真实后效。",
-      "entryRefs": [
-        "review",
-        "statistics",
-        "native",
-        "capture"
-      ],
-      "wiringStatus": "冻结与成熟读取已有；真实同分母信号/排除→后效→统计消费回执不足",
-      "releaseCondition": "沿原producer冻结含正常排除/漏扫原因，待同期限真实标签成熟补跑原统计；不重算旧人工组。",
-      "owner": "C原producer/原研究consumer；QS；DTL",
-      "existingConsumers": [
-        "freezeBoard",
-        "dailyReview",
-        "buildReviewCaseIndex",
-        "strategyCompetition",
-        "buildEvolutionStatistics",
-        "runNativeDaily",
-        "attributeIndependentStrategies",
-        "replayNativeStrategyEvidence",
-        "createArchiveMonitor",
-        "runDailyCycle",
-        "runProspectiveShadowResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/daily-pick-review.js",
-        "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/pick-producer-freeze.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js",
-        "V6_BO/src/core/native-strategy-daily-runner.js",
-        "V6_BO/src/core/independent-strategy-attribution.js",
-        "V6_BO/src/core/strategy-evidence-replay.js",
-        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
-        "V6_BO/src/core/factor-daily-research-cycle.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "09.m",
-      "originalTaskNumber": "09",
-      "originalTaskTitle": "近期A股真实行情专项",
-      "originalRequirement": "研究遗漏的机会",
       "originalVerificationUnchanged": "未逐条件验收",
       "category": "B",
       "reason": "已有冻结/复盘/共同cohort及分层方法；当前少量unknown/合成标签不能回答近期真实后效。",
@@ -755,53 +430,6 @@
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },
     {
-      "id": "09.q",
-      "originalTaskNumber": "09",
-      "originalTaskTitle": "近期A股真实行情专项",
-      "originalRequirement": "研究评分与实际表现背离",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "已有冻结/复盘/共同cohort及分层方法；当前少量unknown/合成标签不能回答近期真实后效。",
-      "entryRefs": [
-        "review",
-        "statistics",
-        "native",
-        "capture"
-      ],
-      "wiringStatus": "冻结与成熟读取已有；真实同分母信号/排除→后效→统计消费回执不足",
-      "releaseCondition": "沿原producer冻结含正常排除/漏扫原因，待同期限真实标签成熟补跑原统计；不重算旧人工组。",
-      "owner": "C原producer/原研究consumer；QS；DTL",
-      "existingConsumers": [
-        "freezeBoard",
-        "dailyReview",
-        "buildReviewCaseIndex",
-        "strategyCompetition",
-        "buildEvolutionStatistics",
-        "runNativeDaily",
-        "attributeIndependentStrategies",
-        "replayNativeStrategyEvidence",
-        "createArchiveMonitor",
-        "runDailyCycle",
-        "runProspectiveShadowResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/daily-pick-review.js",
-        "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/pick-producer-freeze.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js",
-        "V6_BO/src/core/native-strategy-daily-runner.js",
-        "V6_BO/src/core/independent-strategy-attribution.js",
-        "V6_BO/src/core/strategy-evidence-replay.js",
-        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
-        "V6_BO/src/core/factor-daily-research-cycle.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
       "id": "09.r",
       "originalTaskNumber": "09",
       "originalTaskTitle": "近期A股真实行情专项",
@@ -845,78 +473,6 @@
         "V6_BO/src/core/strategy-evidence-replay.js",
         "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
         "V6_BO/src/core/factor-daily-research-cycle.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "09.s",
-      "originalTaskNumber": "09",
-      "originalTaskTitle": "近期A股真实行情专项",
-      "originalRequirement": "研究整体市场风险识别",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "原数值分类及风险解释consumer已实跑方法；真实近期同窗证据不足仍unknown。",
-      "entryRefs": [
-        "market",
-        "capture"
-      ],
-      "wiringStatus": "分类器已具备；合格真实输入待原链补齐",
-      "releaseCondition": "真实广度/指数/成交/风险/首知同窗通过原准入后调用；不预设牛熊、单指数代全市。",
-      "owner": "DAT/C市场输入；QS解释；DTL",
-      "existingConsumers": [
-        "classifyObservedMarket",
-        "classifyMarket",
-        "createArchiveMonitor",
-        "runDailyCycle",
-        "runProspectiveShadowResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/observed-market-regime.js",
-        "V6_BO/src/core/market-regime.js",
-        "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
-        "V6_BO/src/core/factor-daily-research-cycle.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "10.a",
-      "originalTaskNumber": "10",
-      "originalTaskTitle": "指数与个股严重背离",
-      "originalRequirement": "研究指数涨多数股跌、权重护盘、赚钱效应恶化",
-      "originalVerificationUnchanged": "局部证据已实证；整条件未验收",
-      "category": "E",
-      "reason": "旧119对仅方向/来源局部证据；多数股下跌、权重护盘与健康判断需要真实广度/权重。",
-      "entryRefs": [
-        "market",
-        "linkage"
-      ],
-      "wiringStatus": "原方法具备；同窗真实群体范围缺",
-      "releaseCondition": "补合法权重/成分历史和市场广度；复用旧119对，不重复其计算。",
-      "owner": "DAT/QS/C；DTL",
-      "existingConsumers": [
-        "classifyObservedMarket",
-        "classifyMarket",
-        "enrichMarketLinkageHistory",
-        "workspaceView",
-        "exportResearch"
-      ],
-      "currentVerification": "局部证据已实证；整条件未验收",
-      "currentEvidence": [
-        "E-INDEX-REPORT",
-        "E-INDEX-RESULT",
-        "E-INDEX-INDEPENDENT",
-        "E-INDEX-RUN"
-      ],
-      "entryPaths": [
-        "V6_BO/src/core/observed-market-regime.js",
-        "V6_BO/src/core/market-regime.js",
-        "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/src/core/market-linkage-history.js",
-        "V6_BO/src/core/research-workspace.js",
-        "V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json"
       ],
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },
@@ -1311,34 +867,6 @@
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },
     {
-      "id": "19.a",
-      "originalTaskNumber": "19",
-      "originalTaskTitle": "龙头集体退潮",
-      "originalRequirement": "研究核心龙头走弱、跟风风险扩散、连板高度下降和热点退潮",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "原market-linkage-history已做同窗/成员控制与强弱迁移；龙头/跟风/轮动还缺真实群体持续序列。",
-      "entryRefs": [
-        "linkage"
-      ],
-      "wiringStatus": "journal与现有export具备；实体/群体输入合同待C/QS",
-      "releaseCondition": "复用原板块/成员/核心股身份、版本与连续合法时钟；资金迁移不得用价格强弱冒充。",
-      "owner": "C/QS/DAT；DTL",
-      "existingConsumers": [
-        "enrichMarketLinkageHistory",
-        "workspaceView",
-        "exportResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/market-linkage-history.js",
-        "V6_BO/src/core/research-workspace.js",
-        "V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
       "id": "20.a",
       "originalTaskNumber": "20",
       "originalTaskTitle": "热点快速轮动",
@@ -1691,53 +1219,6 @@
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },
     {
-      "id": "30.b",
-      "originalTaskNumber": "30",
-      "originalTaskTitle": "市场风险恢复研究",
-      "originalRequirement": "分析市场广度恢复顺序",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "原市场/联动/策略方法与日线存档可承接恢复序列；缺真实同窗多日恢复输入及各维对齐。",
-      "entryRefs": [
-        "market",
-        "linkage",
-        "native",
-        "capture"
-      ],
-      "wiringStatus": "已有库/归档；多维恢复消费回执未证，无需新恢复引擎",
-      "releaseCondition": "按各维真实首次可知积累，先支持日线广度/量/板块/核心股/信号，不以资金或分钟缺阻其他维。",
-      "owner": "DAT/C各维来源；QS恢复合同；DTL",
-      "existingConsumers": [
-        "classifyObservedMarket",
-        "classifyMarket",
-        "enrichMarketLinkageHistory",
-        "workspaceView",
-        "exportResearch",
-        "runNativeDaily",
-        "attributeIndependentStrategies",
-        "replayNativeStrategyEvidence",
-        "createArchiveMonitor",
-        "runDailyCycle",
-        "runProspectiveShadowResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/observed-market-regime.js",
-        "V6_BO/src/core/market-regime.js",
-        "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/src/core/market-linkage-history.js",
-        "V6_BO/src/core/research-workspace.js",
-        "V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json",
-        "V6_BO/src/core/native-strategy-daily-runner.js",
-        "V6_BO/src/core/independent-strategy-attribution.js",
-        "V6_BO/src/core/strategy-evidence-replay.js",
-        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
-        "V6_BO/src/core/factor-daily-research-cycle.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
       "id": "30.c",
       "originalTaskNumber": "30",
       "originalTaskTitle": "市场风险恢复研究",
@@ -1950,40 +1431,6 @@
         "V6_BO/src/core/strategy-evidence-replay.js",
         "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
         "V6_BO/src/core/factor-daily-research-cycle.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "30.h",
-      "originalTaskNumber": "30",
-      "originalTaskTitle": "市场风险恢复研究",
-      "originalRequirement": "产生可验证市场恢复研究候选",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "D",
-      "reason": "尚无真实恢复序列支持可检验假设；现在再造候选JSON只增产物，不产生有效研究。",
-      "entryRefs": [
-        "market",
-        "linkage"
-      ],
-      "wiringStatus": "原候选/研究接口可复用；当前不新增候选组",
-      "releaseCondition": "上游30各维形成明确反证/预测目标后由QS提出候选，再复用原评估，保未完成。",
-      "owner": "QS原研究；C候选入口；DTL",
-      "existingConsumers": [
-        "classifyObservedMarket",
-        "classifyMarket",
-        "enrichMarketLinkageHistory",
-        "workspaceView",
-        "exportResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/observed-market-regime.js",
-        "V6_BO/src/core/market-regime.js",
-        "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/src/core/market-linkage-history.js",
-        "V6_BO/src/core/research-workspace.js",
-        "V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json"
       ],
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },
@@ -2482,34 +1929,6 @@
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },
     {
-      "id": "47.c",
-      "originalTaskNumber": "47",
-      "originalTaskTitle": "历史相似场景引擎",
-      "originalRequirement": "研究板块相似场景",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "已有workspace/export完整联动证据；当前similarCases候选仍stock，缺原生market/sector实体消费合同。",
-      "entryRefs": [
-        "linkage"
-      ],
-      "wiringStatus": "保存导出已有；原entity/query/特征/成熟标签接线确缺，禁止stock改码",
-      "releaseCondition": "C在原相似入口接实体/query，QS定特征/成熟标签，DAT给合法成员/首知序列；DTL只补必要适配。",
-      "owner": "C/QS/DAT原owner；DTL，不新引擎/工作台",
-      "existingConsumers": [
-        "enrichMarketLinkageHistory",
-        "workspaceView",
-        "exportResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/market-linkage-history.js",
-        "V6_BO/src/core/research-workspace.js",
-        "V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
       "id": "48.c",
       "originalTaskNumber": "48",
       "originalTaskTitle": "因子消融实验",
@@ -2572,92 +1991,10 @@
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },
     {
-      "id": "49.a",
-      "originalTaskNumber": "49",
-      "originalTaskTitle": "数据增量价值实验",
-      "originalRequirement": "研究行情独立贡献",
-      "originalVerificationUnchanged": "价量子条件差异有旧描述；独立数据贡献未证，整条件未验收",
-      "category": "D",
-      "reason": "已有四变体/五期限及失败数值；重复同窗口不能识别独立数据贡献，先停止无新信息重算。",
-      "entryRefs": [
-        "ablation",
-        "statistics"
-      ],
-      "wiringStatus": "旧方法/产物保留；独立贡献未证，不称完成",
-      "releaseCondition": "QS明确新增数据的可反证假设并有新独立真实cohort才解除；不重复旧500/600窗口。",
-      "owner": "QS原增量研究；DAT/C；DTL",
-      "existingConsumers": [
-        "原native-subcondition-ablation四变体driver；不是替换A→B结果",
-        "strategyCompetition",
-        "buildEvolutionStatistics"
-      ],
-      "currentVerification": "价量子条件差异有旧描述；独立数据贡献未证，整条件未验收",
-      "currentEvidence": [
-        "E-ABLATION-REPORT",
-        "E-ABLATION-RESULT",
-        "E-ABLATION-INDEPENDENT",
-        "E-ABLATION-RUN"
-      ],
-      "entryPaths": [
-        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation.cjs",
-        "V6_BO/src/core/factor-shadow-evolution.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
       "id": "49.b",
       "originalTaskNumber": "49",
       "originalTaskTitle": "数据增量价值实验",
       "originalRequirement": "研究资金独立贡献",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "原资金/板块/新闻/财务/知识档案已有局部接口；不存在已证独立贡献结论，不可混同相关或缺数。",
-      "entryRefs": [
-        "linkage",
-        "events",
-        "learning",
-        "statistics"
-      ],
-      "wiringStatus": "原材料/时钟消费者部分具备；各源→同cohort有/无该源比较合同/真实回执未齐",
-      "releaseCondition": "C/QS按各源定义原字段、可知时及同分母缺项，DAT补合法原件；复用原消融，禁任意proxy替代。",
-      "owner": "QS增量口径；C各源consumer；DAT；DTL",
-      "existingConsumers": [
-        "enrichMarketLinkageHistory",
-        "workspaceView",
-        "exportResearch",
-        "appendBatch",
-        "queryAt",
-        "registerResearchProblem",
-        "readResearchProblems",
-        "saveKnowledge",
-        "buildEvolutionReport",
-        "strategyCompetition",
-        "buildEvolutionStatistics"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/market-linkage-history.js",
-        "V6_BO/src/core/research-workspace.js",
-        "V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json",
-        "V6_BO/src/core/news-evidence-journal.js",
-        "V6_BO/src/core/research-problem-intake.js",
-        "V6_BO/src/core/research-knowledge-index.js",
-        "V6_BO/src/core/intelligence-evolution.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "49.c",
-      "originalTaskNumber": "49",
-      "originalTaskTitle": "数据增量价值实验",
-      "originalRequirement": "研究板块独立贡献",
       "originalVerificationUnchanged": "未逐条件验收",
       "category": "B",
       "reason": "原资金/板块/新闻/财务/知识档案已有局部接口；不存在已证独立贡献结论，不可混同相关或缺数。",
@@ -2792,42 +2129,6 @@
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },
     {
-      "id": "49.f",
-      "originalTaskNumber": "49",
-      "originalTaskTitle": "数据增量价值实验",
-      "originalRequirement": "研究技术形态独立贡献",
-      "originalVerificationUnchanged": "价量子条件差异有旧描述；独立数据贡献未证，整条件未验收",
-      "category": "D",
-      "reason": "已有四变体/五期限及失败数值；重复同窗口不能识别独立数据贡献，先停止无新信息重算。",
-      "entryRefs": [
-        "ablation",
-        "statistics"
-      ],
-      "wiringStatus": "旧方法/产物保留；独立贡献未证，不称完成",
-      "releaseCondition": "QS明确新增数据的可反证假设并有新独立真实cohort才解除；不重复旧500/600窗口。",
-      "owner": "QS原增量研究；DAT/C；DTL",
-      "existingConsumers": [
-        "原native-subcondition-ablation四变体driver；不是替换A→B结果",
-        "strategyCompetition",
-        "buildEvolutionStatistics"
-      ],
-      "currentVerification": "价量子条件差异有旧描述；独立数据贡献未证，整条件未验收",
-      "currentEvidence": [
-        "E-ABLATION-REPORT",
-        "E-ABLATION-RESULT",
-        "E-ABLATION-INDEPENDENT",
-        "E-ABLATION-RUN"
-      ],
-      "entryPaths": [
-        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation.cjs",
-        "V6_BO/src/core/factor-shadow-evolution.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
       "id": "49.g",
       "originalTaskNumber": "49",
       "originalTaskTitle": "数据增量价值实验",
@@ -2867,73 +2168,6 @@
         "V6_BO/src/core/research-problem-intake.js",
         "V6_BO/src/core/research-knowledge-index.js",
         "V6_BO/src/core/intelligence-evolution.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "49.h",
-      "originalTaskNumber": "49",
-      "originalTaskTitle": "数据增量价值实验",
-      "originalRequirement": "检验新增数据是否改善质量",
-      "originalVerificationUnchanged": "价量子条件差异有旧描述；独立数据贡献未证，整条件未验收",
-      "category": "D",
-      "reason": "已有四变体/五期限及失败数值；重复同窗口不能识别独立数据贡献，先停止无新信息重算。",
-      "entryRefs": [
-        "ablation",
-        "statistics"
-      ],
-      "wiringStatus": "旧方法/产物保留；独立贡献未证，不称完成",
-      "releaseCondition": "QS明确新增数据的可反证假设并有新独立真实cohort才解除；不重复旧500/600窗口。",
-      "owner": "QS原增量研究；DAT/C；DTL",
-      "existingConsumers": [
-        "原native-subcondition-ablation四变体driver；不是替换A→B结果",
-        "strategyCompetition",
-        "buildEvolutionStatistics"
-      ],
-      "currentVerification": "价量子条件差异有旧描述；独立数据贡献未证，整条件未验收",
-      "currentEvidence": [
-        "E-ABLATION-RESULT"
-      ],
-      "entryPaths": [
-        "V6_BO/docs/validation/digital-twin-20261211/native-subcondition-ablation.cjs",
-        "V6_BO/src/core/factor-shadow-evolution.js",
-        "V6_BO/src/core/evolution-research-statistics.js",
-        "V6_BO/src/core/research-stats-validity.js",
-        "V6_BO/tests/evolution-statistics.test.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "50.e",
-      "originalTaskNumber": "50",
-      "originalTaskTitle": "综合评分可信度实验",
-      "originalRequirement": "检验高分历史统计优势",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "E",
-      "reason": "9/8/unknown1评分分层是方法实证，不是高分真实历史优势；没有独立成熟真实评分分布。",
-      "entryRefs": [
-        "review",
-        "statistics"
-      ],
-      "wiringStatus": "分层/校准方法已有；统计目标样本自然积累中",
-      "releaseCondition": "原评分时点、全部候选与后效同口径积累至可解释分母/不确定性；不杜撰桶n或高分优势。",
-      "owner": "C冻结/后效；QS统计；DTL",
-      "existingConsumers": [
-        "freezeBoard",
-        "dailyReview",
-        "buildReviewCaseIndex",
-        "strategyCompetition",
-        "buildEvolutionStatistics"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/daily-pick-review.js",
-        "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/pick-producer-freeze.js",
         "V6_BO/src/core/evolution-research-statistics.js",
         "V6_BO/src/core/research-stats-validity.js",
         "V6_BO/tests/evolution-statistics.test.js"
@@ -3231,9 +2465,57 @@
     ]
   },
   "currentClassificationIntersection": {
-    "E": 21,
-    "B": 52,
-    "D": 7,
-    "no-historical-category": 1
+    "E": 18,
+    "B": 38,
+    "D": 3,
+    "null": 1
+  },
+  "priorSummaryBeforeOriginalScope20261215": {
+    "purpose": "原80/452未验条件当前投影。第39批当时整项43/80、条件371/452；本次原36独立既有证据组合登记候选44/80、条件371/452，当前剩36个整项和81条原条件。正式数须准确候选门禁及正常合并后以#168为准；保留原历史分流。",
+    "remainingConditions": 81,
+    "remainingWholeItemNumbers": [
+      "04",
+      "09",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "25",
+      "26",
+      "27",
+      "28",
+      "30",
+      "31",
+      "32",
+      "40",
+      "41",
+      "42",
+      "44",
+      "45",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "53",
+      "54",
+      "80"
+    ],
+    "currentClassificationIntersection": {
+      "E": 21,
+      "B": 52,
+      "D": 7,
+      "no-historical-category": 1
+    }
   }
 }

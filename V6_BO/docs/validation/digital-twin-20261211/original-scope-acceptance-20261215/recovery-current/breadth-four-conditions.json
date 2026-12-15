@@ -1,0 +1,92 @@
+{
+  "scope": [
+    "09.c",
+    "09.d",
+    "09.e",
+    "09.f"
+  ],
+  "formalCountUnchanged": {
+    "whole": 43,
+    "conditions": 371,
+    "denominators": [
+      80,
+      452
+    ]
+  },
+  "decision": "四项均已有可审的有限真实生产派生原档核查候选；未自行签，不声称供应商原始值已独立认证。c/d/e不再一概写无市场资料；f聚合结构有据、原桶制度定义边界明示。",
+  "conditions": [
+    {
+      "id": "09.c",
+      "originalRequirement": "核查市场广度",
+      "actualWork": "读取既有生产派生原档、核SHA和原解析/落盘路径，独立复算聚合算术/时钟/口径并核两档一致性",
+      "existingEvidence": "12/07原收集器已落盘index.distribution及12/10公共恢复广度记录；复核两个各自明确市场口径的涨跌平分布和覆盖。",
+      "candidateAssessment": "可提交有限真实派生原档核查候选：12/07沪深京A含ST有效5578/声明5582；12/10沪深两市乐咕口径5222。不能签三市完备/供应商独立认证。",
+      "formalAcceptanceChanged": false,
+      "necessaryBoundary": [
+        "供应商HTML及其响应SHA未在本地定位；原档是实际生产派生存档，身份不得升格为供应商原始响应",
+        "内部SHA/revision和来源URL可追溯，不是供应商真实性/授权/历史独立可知认证",
+        "今日取得；档内knownAt是原收集器声明时钟，不能回填当时决策",
+        "本候选不叠09.a完整阶段/04全名册/真实成交前提；原09.c/d/e/f以各自原句有限核查"
+      ],
+      "remainingIfStrongerClaimRequested": "若要确认供应商页面本身真值、原桶定义或独立同源重验，需原取得时的响应或当下合法可得的同日期页面及收件回执；这是增强证明缺口，不自动否定上述有限核查。",
+      "originalOwner": "DAT/C原市场供数；DTL原核查；唯一主线决定是否登记/独审，不自行签认"
+    },
+    {
+      "id": "09.d",
+      "originalRequirement": "核查上涨家数",
+      "actualWork": "读取既有生产派生原档、核SHA和原解析/落盘路径，独立复算聚合算术/时钟/口径并核两档一致性",
+      "existingEvidence": "12/07 adv1556与正向5桶合计1556一致；12/10 adv4362、同日分区总数5222。",
+      "candidateAssessment": "可提交有限候选：核查来源声明范围内上涨家数1556/4362及同日分母，非逐股独立重算。",
+      "formalAcceptanceChanged": false,
+      "necessaryBoundary": [
+        "供应商HTML及其响应SHA未在本地定位；原档是实际生产派生存档，身份不得升格为供应商原始响应",
+        "内部SHA/revision和来源URL可追溯，不是供应商真实性/授权/历史独立可知认证",
+        "今日取得；档内knownAt是原收集器声明时钟，不能回填当时决策",
+        "本候选不叠09.a完整阶段/04全名册/真实成交前提；原09.c/d/e/f以各自原句有限核查"
+      ],
+      "remainingIfStrongerClaimRequested": "若要确认供应商页面本身真值、原桶定义或独立同源重验，需原取得时的响应或当下合法可得的同日期页面及收件回执；这是增强证明缺口，不自动否定上述有限核查。",
+      "originalOwner": "DAT/C原市场供数；DTL原核查；唯一主线决定是否登记/独审，不自行签认"
+    },
+    {
+      "id": "09.e",
+      "originalRequirement": "核查下跌家数",
+      "actualWork": "读取既有生产派生原档、核SHA和原解析/落盘路径，独立复算聚合算术/时钟/口径并核两档一致性",
+      "existingEvidence": "12/07 dec3887与负向5桶合计3887一致；12/10 dec747、flat113且同日分区5222。",
+      "candidateAssessment": "可提交有限候选：核查来源声明范围内下跌家数3887/747及持平135/113，缺4不填零。",
+      "formalAcceptanceChanged": false,
+      "necessaryBoundary": [
+        "供应商HTML及其响应SHA未在本地定位；原档是实际生产派生存档，身份不得升格为供应商原始响应",
+        "内部SHA/revision和来源URL可追溯，不是供应商真实性/授权/历史独立可知认证",
+        "今日取得；档内knownAt是原收集器声明时钟，不能回填当时决策",
+        "本候选不叠09.a完整阶段/04全名册/真实成交前提；原09.c/d/e/f以各自原句有限核查"
+      ],
+      "remainingIfStrongerClaimRequested": "若要确认供应商页面本身真值、原桶定义或独立同源重验，需原取得时的响应或当下合法可得的同日期页面及收件回执；这是增强证明缺口，不自动否定上述有限核查。",
+      "originalOwner": "DAT/C原市场供数；DTL原核查；唯一主线决定是否登记/独审，不自行签认"
+    },
+    {
+      "id": "09.f",
+      "originalRequirement": "核查涨跌停结构",
+      "actualWork": "读取既有生产派生原档、核SHA和原解析/落盘路径，独立复算聚合算术/时钟/口径并核两档一致性",
+      "existingEvidence": "12/07 owning archive upLimit53/downLimit49与limit_up/limit_down桶相等，11桶覆盖5578；其余正向1503/负向3838，涨跌停合计102。",
+      "candidateAssessment": "可提交有限来源聚合结构核查候选：仅12/07沪深京A含ST的53/49和11桶结构。桶来源定义、制度适用及逐股判定未独立复核，不签逐股全结构或实盘资格。",
+      "formalAcceptanceChanged": false,
+      "necessaryBoundary": [
+        "供应商HTML及其响应SHA未在本地定位；原档是实际生产派生存档，身份不得升格为供应商原始响应",
+        "内部SHA/revision和来源URL可追溯，不是供应商真实性/授权/历史独立可知认证",
+        "今日取得；档内knownAt是原收集器声明时钟，不能回填当时决策",
+        "本候选不叠09.a完整阶段/04全名册/真实成交前提；原09.c/d/e/f以各自原句有限核查"
+      ],
+      "remainingIfStrongerClaimRequested": "若要确认供应商页面本身真值、原桶定义或独立同源重验，需原取得时的响应或当下合法可得的同日期页面及收件回执；这是增强证明缺口，不自动否定上述有限核查。",
+      "originalOwner": "DAT/C原市场供数；DTL原核查；唯一主线决定是否登记/独审，不自行签认"
+    }
+  ],
+  "transportFollowup": {
+    "receiptPath": "/workspace/private-prod-evidence/public-breadth-20261215/receipts.json",
+    "mainlineClarification": "2026-12-15打板客12/07仅一次真实请求HTTP403 MARKET_RESTRICTED；随后乐咕由同一governor本地拦截，未取得乐咕响应（receipt.status403不能说乐咕实际HTTP403）；无重试/绕限",
+    "impact": "不把当前403撤销既有派生档；不新增网络请求。"
+  },
+  "newExperiments": 0,
+  "productionOrExternalCallsByThisAgent": 0,
+  "repositoryMutations": 0,
+  "testsRerun": 0
+}

@@ -1,0 +1,91 @@
+{
+  "identity": "new-gateway-copy-of-original-production-public-derived-state-not-vendor-response",
+  "old": {
+    "path": "/workspace/private-prod-evidence/market-recovery-public.json",
+    "bytes": 68188,
+    "sha256": "9e556db5b841633fa50a5439aec86ee1eff4079e58036a8c135cad6f43305122"
+  },
+  "new": {
+    "path": "/workspace/private-prod-evidence/market-recovery-public-postclose.json",
+    "bytes": 68085,
+    "sha256": "ab7552b4a416dfed360163a98d160ffb3d2740e89bf26b167040a4cd04b1cb5d"
+  },
+  "changedStateKeys": {
+    "consecutiveMisses": {
+      "oldPresent": true,
+      "newPresent": true,
+      "old": 5,
+      "new": 1
+    },
+    "lastAttemptAt": {
+      "oldPresent": true,
+      "newPresent": true,
+      "old": 1797317035304,
+      "new": 1797319802335
+    },
+    "missingFields": {
+      "oldPresent": true,
+      "newPresent": false,
+      "old": [
+        "adv",
+        "dec",
+        "leader",
+        "diffusion",
+        "premium",
+        "trend",
+        "continuous-three-session-cohort"
+      ],
+      "new": null
+    },
+    "nextRetryAt": {
+      "oldPresent": true,
+      "newPresent": true,
+      "old": 1797319007736,
+      "new": 1797320039609
+    },
+    "referenceDay": {
+      "oldPresent": true,
+      "newPresent": true,
+      "old": "2026-12-14",
+      "new": "2026-12-15"
+    }
+  },
+  "unchangedImportantFields": {
+    "history": true,
+    "coverage": true,
+    "indexSeries": true,
+    "lastSuccessAt": true,
+    "phase": true,
+    "lastAttemptIssue": true,
+    "lastArchiveIssue": true
+  },
+  "interpretation": "referenceDay rollover to 12/15 does not create new dated observations. No new12/15 closing facts; missingFields key absent is not proof of missing facts resolved. Reuse old57-session-consumer results unchanged; no new consumer run.",
+  "originalProductionDirectoryInventory": {
+    "source": "mainline-only production directory read, supplied in parent message; this agent did not call production",
+    "declaredPath": "V6_BO/data/dabanke-reviews/",
+    "days": [
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27",
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07"
+    ],
+    "reportedCount": 12,
+    "noExistingDates": [
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+    ],
+    "ownDirectoryRawReceiptAvailable": false
+  },
+  "productionCallsByThisAgent": 0,
+  "newSourceRequests": 0,
+  "old57StudyRepeated": false
+}
