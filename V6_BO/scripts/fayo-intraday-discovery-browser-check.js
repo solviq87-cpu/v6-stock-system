@@ -135,7 +135,9 @@ function instrument({token,offset}){
    if(process.env.FAYO_DISCOVERY_QA_DIR)await radar.screenshot({path:path.join(process.env.FAYO_DISCOVERY_QA_DIR,'radar-'+width+'.png')});
    await radar.getByLabel('雷达历史日期').fill('2026-12-01');
    await radar.getByRole('button',{name:'查询历史机会'}).click();
-   await radar.getByText('所选日期尚无可见归档记录。',{exact:true}).waitFor();
+   // Empty historical day has no scan receipt: status not-yet-observed, and
+   // both the map and the list now render that status wording (batch-40 #6).
+   await radar.getByText('暂未取得可归档的研究机会，请结合扫描覆盖和数据状态查看。',{exact:true}).first().waitFor();
    assert.equal(await radar.locator('.fy-discovery-map button').count(),0);
    assert.equal(await record.count(),0);
    await radar.getByRole('button',{name:'返回当日机会'}).click();

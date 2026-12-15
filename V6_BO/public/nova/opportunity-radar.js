@@ -1,7 +1,7 @@
 import {createDailyPickReview} from './daily-pick-review.mjs';
 import {createRadarReceiptPanel,strategyReadout,publicReadoutClocks,notificationReceiptLines} from './radar-receipt-view.mjs';
 import {watchEditor} from './opportunity-watch.mjs';
-import {deferredOpportunityMap,discoveryMap,createSignalField} from './discovery-map.mjs';
+import {deferredOpportunityMap,discoveryMap,createSignalField,radarEmptyMessage} from './discovery-map.mjs';
 import {h,button,dateTime,format,percent,createExpiryRepaint,updateReadout} from './ui.js';
 
 let radarAudio=null;
@@ -273,7 +273,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false}=
     h('small',{class:'fy-muted'},'首次来源 '+row.firstSource+' · 首次行情 '+dateTime(row.firstQuoteAt)+' · 最近确认 '+dateTime(row.lastConfirmedAt)),detail,h('div',{class:'fy-inline'},rowAction(row.unread?'标为已读':'已读',()=>update({action:'read',items:[{id:row.rootSignalId,version:row.readVersion}]}),'quiet'),rowAction(row.focused?'取消重点关注':'重点关注',()=>update({action:'preferences',focus:row.focused?radar.receiver.focus.filter(c=>c!==row.code):[...new Set([...(radar.receiver?.focus||[]),row.code])] }),'quiet')));
   });
   more.hidden=shown>=filtered.length;
-  updateReadout(body,...(rows.length?rows:[h('p',{class:'fy-muted'},pinned?'当前日期与权限下未找到通知所引用的机会。':radar?.status==='not-yet-observed'?'暂未取得可归档的研究机会，请结合扫描覆盖和数据状态查看。':'当前筛选没有记录。')]));
+  updateReadout(body,...(rows.length?rows:[h('p',{class:'fy-muted'},radarEmptyMessage(radar,{pinned,total:all.length}))]));
  }
  ctx.onState?.(paint);ctx.onDecisionCenter?.(paint);paint();
  if(pinned&&linkedDay){historyDate.value=linkedDay;if(historyDate.value===linkedDay)void queryHistory();}

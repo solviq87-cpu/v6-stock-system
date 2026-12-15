@@ -5812,6 +5812,10 @@ async function rebuildPool({follow = false} = {}) {
   // original freeze call shape preserves the paper follow-up contract.
   const scanReceipt = {
     coverage, prescreenExclusions, poolFunds:fundReview.summary(),
+    // Denominator evidence for a legitimate zero: rides the freeze
+    // sourceContext even when picked is empty (freeze is not skipped).
+    scanEvidence:require('./src/core/candidate-scan-coverage').buildScanEvidence(
+      {coverage,prescreened:codes.length,published:picked.length,day:tradeKey}),
     scanStages:scanStageArchive||require('./src/core/candidate-scan-coverage').summarizeScanStages(scanStageArchive),
       day:tradeKey, snapshotVersion, receivedAt:universeReceivedAt, finishedAt:Date.now(),
       strategyAttribution:V6ReferenceStrategyStats(picked,Date.now()),
@@ -7033,7 +7037,7 @@ function observePublicRadarQuotes(quotes,scope,publication=null){
     const boardReason=boardRisk.blocked?'原硬风险：已知四连板及以上，排除正式推荐；保留市场研究观察':boardRisk.status==='unknown'?'连续板高证据待核验，未认证低板安全':null;
     _radarPublicObservations.set(q.code,{...q,boardRiskEvidence:boardRisk,ts:now,type:matches.map(m=>m.label).join(' / '),publicMarketDiscovery:true,logic:matches.map(m=>m.reason).join('；'),risk:[...matches.map(m=>m.risk),boardReason].filter(Boolean).join('；'),invalidWhen:matches.map(m=>m.invalidWhen).filter(Boolean).join('；'),matchedStrategies:matches.map(m=>({id:m.id,label:m.label,family:m.family})),observationSignature:matches.map(m=>m.id).sort().join('|')+'|board-risk:'+boardRisk.status+(boardRisk.blocked?':'+boardRisk.maximumKnownConsecutive:''),conditionEvidence:[],strategyVersion:productionSignalVersion()});
    }
-   const observations=selected.map(code=>_radarPublicObservations.get(code)).filter(Boolean),changed=opportunityRadar().observe({observations,quotes:rows,publicOnly:true,newsReview:reviewRecommendationNews,now,ruleExecution:ruleReceiptValid?ruleBatch.finish():null});
+   const observations=selected.map(code=>_radarPublicObservations.get(code)).filter(Boolean),changed=opportunityRadar().observe({observations,quotes:rows,publicOnly:true,newsReview:reviewRecommendationNews,now,ruleExecution:ruleReceiptValid?ruleBatch.finish():null,scanEvidence:S.candidateScanReceipt?.scanEvidence??null});
    const finishedAt=Date.now();
    if(ruleReceiptValid&&recordedModes.size===selected.length){
     for(const [code,mode] of recordedModes)_radarPublicationCoverage?.record(code,selectedGroups.get(code),mode,finishedAt);
@@ -7052,7 +7056,7 @@ function observePublicRadarQuotes(quotes,scope,publication=null){
 function observeOpportunityRadar(now, watchQuotes=[]) {
   publishOpportunityStudy(watchQuotes,now,false);
   opportunityRadar().observe({signals:S.signals,candidates:S.candidatePool,observations:[..._radarPublicObservations.values()],quotes:[...watchQuotes,...Object.values(participationQuotes()).filter(row=>!watchQuotes.some(q=>q.code===row.code))],
-    newsReview:reviewRecommendationNews,now});
+    newsReview:reviewRecommendationNews,now,scanEvidence:S.candidateScanReceipt?.scanEvidence??null});
 }
 async function tick() {
   const trace=require('./src/core/runtime-trace');
