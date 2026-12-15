@@ -1,0 +1,42 @@
+TAP version 13
+# Subtest: 30.h late or withdrawn nested data do not borrow an accepted parent timestamp
+not ok 1 - 30.h late or withdrawn nested data do not borrow an accepted parent timestamp
+  ---
+  duration_ms: 9.007207
+  type: 'test'
+  location: '/workspace/next-market/V6_BO/tests/dtl-recovery-candidate-dimensions.test.js:92:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    receivedAt
+    + actual - expected
+
+    + 'pending-qs-ruling'
+    - 'rejected'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'rejected'
+  actual: 'pending-qs-ruling'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/next-market/V6_BO/tests/dtl-recovery-candidate-dimensions.test.js:100:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 30.h supplied capital threshold and amount series remain separate and selectable
+ok 2 - 30.h supplied capital threshold and amount series remain separate and selectable
+  ---
+  duration_ms: 3.500131
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128.936103

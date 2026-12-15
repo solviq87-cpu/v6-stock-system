@@ -529,25 +529,55 @@ function readCloseMarketResearchEvidence(filename,{asOf=Date.now()}={}){
  const regimes=stateGap?{status:'unknown',reason:'original-regime-evidence-missing-or-inconsistent'}:
   regime.projectRegimeTransitions(stateRows,{tradeDates:coverage.days.map(r=>r.tradeDate),asOf:currentDay(asOf)});
  const commonBreadth=uniform(known,'universeBasis')&&known.every(r=>r.breadthCoveragePct===100);
- const breadth=commonBreadth?known.map(r=>({date:r.tradeDate,value:r.advancers/r.universeCount,knownAt:currentDay(r.knownAt)})):[];
+ // The receipt hash identifies the declared snapshot version. It does not
+ // authenticate the source; the private file itself is pinned separately.
+ const measurement=(row,value,scope,unit)=>({date:row.tradeDate,value,knownAt:currentDay(row.knownAt),
+  source:row.source,version:row.receiptHash,scope,unit});
+ const breadth=commonBreadth?known.map(r=>measurement(r,r.advancers/r.universeCount,r.universeBasis,'ratio')):[];
  const volumes=known.map(r=>({row:r,raw:snapshots.find(s=>s?.tradeDate===r.tradeDate)}));
  const volumeComparable=volumes.length>0&&volumes.every(x=>Number.isFinite(x.raw?.volume)&&x.raw.volume>=0&&
   ['shares','lots'].includes(x.raw.volumeUnit)&&typeof x.raw.volumeScope==='string'&&x.raw.volumeScope.trim()&&
   x.raw.volumeUnit===volumes[0].raw.volumeUnit&&x.raw.volumeScope===volumes[0].raw.volumeScope);
- const volume=volumeComparable?volumes.map(x=>({date:x.row.tradeDate,value:x.raw.volume,knownAt:currentDay(x.row.knownAt)})):[];
+ const volume=volumeComparable?volumes.map(({row,raw})=>measurement(row,raw.volume,raw.volumeScope,raw.volumeUnit)):[];
+ const dimensions={breadth,volume};
+ // These series must come from explicit measurements in the accepted daily
+ // snapshot. Neither a market proxy nor a threshold supplies a missing value.
+ for(const dim of ['sector','coreStocks','strategySignals']){
+  const rows=[];
+  for(const {row,raw} of volumes){
+   const e=raw?.recoveryDimensions?.[dim];
+   if(!e||!Number.isFinite(e.value)||!Number.isSafeInteger(e.knownAt))continue;
+   const close=Date.parse(row.tradeDate+'T15:00:00+08:00');
+   const recorded=e.recordedAt??row.recordedAt;
+   if(!Number.isSafeInteger(recorded)||recorded>row.recordedAt||e.knownAt<close||e.knownAt>recorded||
+      ['firstKnownAt','receivedAt','availableAt','retrievedAt','quoteAt','sourceTimestamp'].some(k=>
+       e[k]!=null&&(!Number.isSafeInteger(e[k])||e[k]<close||e[k]>recorded))||
+      ['tradeDate','date'].some(k=>e[k]!==undefined&&e[k]!==row.tradeDate)||
+      ![e.source,e.version,e.scope,e.unit].every(v=>typeof v==='string'&&v.trim()&&v.length<=160)||
+      ['conflict','retracted','withdrawn','revoked','sourceConflict','quoteSourceConflict','synthetic','simulated','mock','fixture'].some(k=>e[k]===true)||
+      ['conflict','retracted','withdrawn','revoked','invalid'].includes(e.status))continue;
+   rows.push({date:row.tradeDate,knownAt:currentDay(e.knownAt),source:e.source,version:e.version,
+    scope:e.scope,unit:e.unit,value:e.value,receiptHash:row.receiptHash});
+  }
+  if(rows.every(r=>r.scope===rows[0].scope&&r.unit===rows[0].unit&&r.source===rows[0].source))
+   dimensions[dim]=rows;
+ }
  const calendar=coverage.days.map(r=>r.tradeDate);
  const recovery=regime.projectRecoveryOrder({tradeDates:calendar,troughDate:d.qs?.troughDate,
-  dimensions:{breadth,volume},thresholds:d.qs?.recoveryThresholds??{},asOf:currentDay(asOf)});
+  dimensions,thresholds:d.qs?.recoveryThresholds??{},asOf:currentDay(asOf)});
  const fundUnits=known.map(r=>snapshots.find(s=>s?.tradeDate===r.tradeDate)?.fundUnit);
  const fundsComparable=uniform(known,'fundScope')&&fundUnits.length>0&&fundUnits.every(u=>u==='CNY');
  const capital=regime.projectCapitalRecoveryOrder({tradeDates:calendar,troughDate:d.qs?.troughDate,
   capital:fundsComparable?{scope:known[0].fundScope,rows:known.map(r=>({tradeDate:r.tradeDate,
    netFlow:r.fundNetFlow,scope:r.fundScope,firstKnownAt:r.knownAt}))}:null,
   qs:d.qs?.capitalThresholds??null,asOf});
- const formed=regime.projectRecoveryResearchCandidate({recovery:capital,declaration:d.qs?.recoveryDeclaration??null});
+ const supplied=[d,...snapshots.filter(x=>normalized.has(x?.tradeDate))];
+ const artificial=supplied.some(x=>['synthetic','simulated','mock','fixture'].some(k=>x[k]===true));
+ const formed=regime.projectRecoveryResearchCandidate({recovery:artificial?null:recovery,
+  capital:artificial?null:capital,declaration:d.qs?.recoveryDeclaration??null});
  return {schemaVersion:1,mode:d.mode,inputSha256:require('node:crypto').createHash('sha256').update(receipt.raw).digest('hex'),asOf,
   coverage,extreme,rebound,regimes,recovery,capital,
-  recoveryCandidate:{status:formed.status,reason:formed.reason??null,evidenceFingerprint:formed.evidenceFingerprint??null},
+  recoveryCandidate:{status:formed.status,dimensions:formed.candidate?.dimensions??[],reason:formed.reason??null,evidenceFingerprint:formed.evidenceFingerprint??null},
   units:{turnoverComparable:amountsComparable,volumeComparable,fundsComparable},
   canTrade:false,canNotify:false,acceptanceClaimed:false,
   sourceAuthenticityVerified:false,qsRulingVerified:false};

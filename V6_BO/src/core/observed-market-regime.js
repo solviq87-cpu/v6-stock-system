@@ -95,6 +95,14 @@ function projectRecoveryOrder({tradeDates,troughDate,dimensions={},thresholds={}
   out[dim]=recovered?{status:'recovered-observed',recoveredDate:recovered,
      sessionsFromTrough:idx.get(recovered)-idx.get(troughDate),threshold:th}
    :{status:lastCross?'crossing-unconfirmed':'not-recovered-in-window',recoveredDate:null,threshold:th};
+  // Retain the original descriptive projection for anonymous observations.
+  // Only a dated and versioned series can support a research declaration.
+  const series=window.map(d=>byDate.get(d));
+  if(series.every(r=>[r.source,r.version].every(v=>typeof v==='string'&&v.trim())&&
+      !['synthetic','simulated','mock','fixture','retracted','withdrawn','revoked','conflict'].some(k=>r[k]===true)&&
+      r.scope===series[0].scope&&r.unit===series[0].unit))
+   out[dim].seriesFingerprint=nb4Digest({dim,series:series.map(r=>[r.date,r.knownAt,r.source,r.version,
+    r.scope,r.unit,r.value,r.receiptHash]),direction:th.direction,value:th.value});
  }
  out.funds={status:'unknown',reason:'funds-series-not-verified-price-strength-not-substitute',recoveredDate:null};
  const recovered=RECOVERY_DIMENSIONS.filter(d=>out[d].status==='recovered-observed')
@@ -226,6 +234,7 @@ function projectCapitalRecoveryOrder({tradeDates=[],troughDate=null,capital=null
  const evidenceGap=missingDays.length>0||invalid>0||duplicateDays.length>0||futureKnown>0||outOfCalendar>0||after.length===0;
  return {...base,status:!evidenceGap&&series.some(s=>s.netFlow!=null)?'descriptive-only':'unknown',
   scope,troughDate,series,missingDays,invalidRows:invalid,duplicateDays,
+  cumulativeRecoveryThreshold:thresholdDeclared?qs.cumulativeRecoveryThreshold:null,
   futureKnownExcluded:futureKnown,outOfCalendarRows:outOfCalendar,
   cumulativeNetFlow:series.some(s=>s.netFlow!=null)?cumulative:null,
   recoveryDate:evidenceGap?null:recoveryDate,
@@ -240,14 +249,30 @@ function projectCapitalRecoveryOrder({tradeDates=[],troughDate=null,capital=null
    '本投影只给资金维恢复时点，跨维恢复顺序须与其余维度同窗序列合并后判定']};
 }
 
-function projectRecoveryResearchCandidate({recovery=null,declaration=null}={}){
+function projectRecoveryResearchCandidate({recovery=null,capital=null,declaration=null}={}){
  const base=nb4Base('dtl-recovery-research-candidate',['30.h']);
- const evidenceOk=recovery&&typeof recovery.kind==='string'
-  &&['dtl-capital-recovery-order'].includes(recovery.kind)
-  &&recovery.status==='descriptive-only';
- const evidenceFingerprint=evidenceOk?nb4Digest({kind:recovery.kind,scope:recovery.scope,
-  troughDate:recovery.troughDate,recoveryDate:recovery.recoveryDate,
-  cumulativeNetFlow:recovery.cumulativeNetFlow,missingDays:recovery.missingDays}):null;
+ const available=new Map();
+ // A completed observation without recovery is evidence too. An unconfirmed
+ // final crossing, a missing row or absent definition cannot supply a date.
+ if(recovery?.method==='recovery-order-projection-v1'&&dayOK(recovery.troughDate)){
+  for(const dim of RECOVERY_DIMENSIONS){
+   const row=recovery.dimensions?.[dim];
+   if(!['recovered-observed','not-recovered-in-window'].includes(row?.status)||
+     !/^[a-f0-9]{64}$/.test(row.seriesFingerprint||''))continue;
+   available.set(dim,{status:row.status,date:row.recoveredDate,seriesFingerprint:row.seriesFingerprint});
+  }
+ }
+ const funds=recovery?.kind==='dtl-capital-recovery-order'?recovery:capital;
+ if(funds?.kind==='dtl-capital-recovery-order'&&funds.status==='descriptive-only'&&
+   ['recovered-by-qs-threshold-descriptive','not-recovered-by-qs-threshold'].includes(funds.recoveryVerdict)&&
+   nb4Finite(funds.cumulativeRecoveryThreshold)&&funds.troughDate===recovery?.troughDate)
+  available.set('funds',{scope:funds.scope,recoveryDate:funds.recoveryDate,series:funds.series,
+   cumulativeNetFlow:funds.cumulativeNetFlow,threshold:funds.cumulativeRecoveryThreshold});
+ const selected=declaration&&Object.hasOwn(declaration,'dimensions')?declaration.dimensions:[...available.keys()];
+ const evidenceOk=Array.isArray(selected)&&selected.length>0&&selected.length<=available.size&&
+  new Set(selected).size===selected.length&&selected.every(dim=>available.has(dim));
+ const evidenceFingerprint=evidenceOk?nb4Digest({troughDate:recovery.troughDate,
+  dimensions:selected.map(dim=>[dim,available.get(dim)])}):null;
  if(!declaration)return {...base,status:'no-declaration',candidate:null,evidenceFingerprint,
   reason:'falsifiable-candidate-declaration-not-supplied-not-fabricated'};
  const text=x=>typeof x==='string'&&x.trim().length>0&&x.length<=600;
@@ -259,7 +284,7 @@ function projectRecoveryResearchCandidate({recovery=null,declaration=null}={}){
  return {...base,status:'pending-qs-ruling',evidenceFingerprint,
   candidate:{hypothesis:declaration.hypothesis.trim(),target:declaration.target.trim(),
    refutation:declaration.refutation.trim(),budget:{maxTrials:declaration.budget.maxTrials},
-   evidenceFingerprint,falsifiable:true,validated:false},
+   dimensions:[...selected],evidenceFingerprint,falsifiable:true,validated:false},
   limitations:['候选待QS基于真实恢复序列裁定；未验证不自动改策略/阈值/权重']};
 }
 module.exports.projectReboundDeclineClassification=projectReboundDeclineClassification;
