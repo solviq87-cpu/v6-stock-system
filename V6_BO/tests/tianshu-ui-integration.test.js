@@ -30,3 +30,13 @@ test('original homepages untouched by this integration', () => {
   // 本页为新增文件；原入口仍映射 nova/index.html（server 路由未改）
   assert.match(server, /fayoEntries\.has\(p\)\) p = '\/nova\/index\.html'/);
 });
+
+test('write operations wired to real routes with OTP honesty', () => {
+  for (const r of ['/api/lock/change','/api/lock/devices','/api/lock/revoke','/api/auth/code',
+    '/api/lock/pending-approve','/api/lock/forgot','/api/lock/verify-code','/api/lock/bind-phone'])
+    assert.ok(page.includes(r), 'wired: ' + r);
+  assert.match(page, /OTP_REQUIRED/);
+  assert.match(page, /expectedRevision/);
+  // live 日志不本地伪造、未知不盲重发
+  assert.match(page, /未知\/失败不盲目重发/);
+});

@@ -1752,7 +1752,12 @@ window.TIANSHU_CONFIG = window.TIANSHU_CONFIG || {
     review: "/api/decision-center/pick-review",
     pushLog: "/api/push-log", pushPrefs: "/api/config",
     diagnostics: "/api/diag", search: "/api/search",
-    auth: "/api/lock/status", research: "/api/research/evidence-workbench"
+    auth: "/api/lock/status", research: "/api/research/evidence-workbench",
+    lockChange: "/api/lock/change", lockDevices: "/api/lock/devices",
+    lockRevoke: "/api/lock/revoke", lockPhone: "/api/lock/phone",
+    bindPhone: "/api/lock/bind-phone", authCode: "/api/auth/code",
+    pendingList: "/api/lock/pending-list", pendingApprove: "/api/lock/pending-approve",
+    forgot: "/api/lock/forgot", verifyCode: "/api/lock/verify-code"
   }
 };
 
@@ -2025,6 +2030,29 @@ window.TIANSHU_CLUES = [
           message: what + " 未接通：" + (err && err.name === "AbortError" ? "请求超时" : "网络请求失败（后端未启动或地址不对）") });
       });
   }
+  /* live 写请求：同源 cookie 沿原会话；ok:false 原样透传（含 OTP_REQUIRED），不假装成功 */
+  function livePost(path, body, what){
+    if (!path) return Promise.resolve(notWired(what));
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 8000) : null;
+    return fetch((CFG.apiBase || "") + path, { method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}),
+        signal: ctrl ? ctrl.signal : undefined })
+      .then(function(res){ if (timer) clearTimeout(timer); return res.json().catch(function(){ return null; }); })
+      .then(function(json){
+        if (!json || typeof json !== "object")
+          return envelope(null, "error", { code: "SHAPE_TODO", message: what + " 已连通但回执形状待核对" });
+        if (json.ok === false)
+          return envelope(json, "error", { code: json.code || "REJECTED",
+            message: json.error || (what + " 被后端拒绝"), purpose: json.purpose || null });
+        return envelope(json, "ok");
+      })
+      .catch(function(err){
+        if (timer) clearTimeout(timer);
+        return envelope(null, "error", { code: "UNREACHABLE",
+          message: what + " 未接通：" + (err && err.name === "AbortError" ? "请求超时，结果未知请查状态勿盲目重试" : "网络请求失败") });
+      });
+  }
   function mockEnv(data, ms){
     return delay(ms == null ? 30 : ms).then(function(){ return envelope(data, "ok"); });
   }
@@ -2241,7 +2269,18 @@ window.TIANSHU_CLUES = [
       return mockEnv({ logs: MOCK.logs });
     },
     pushPrefs: function(){
-      if (CFG.mode === "live") return liveGet(CFG.endpoints.pushPrefs, "pushPrefs()");
+      if (CFG.mode === "live") return liveGet(CFG.endpoints.pushPrefs, "pushPrefs()", function(d){
+        if(!d||d.ok===false||!d.cfgSet||!d.cfgRange)return null;
+        CFG._cfgRevision=d.revision;
+        var qs=(d.cfgSet.quietStart||{}).value||"00:30", qe=(d.cfgSet.quietEnd||{}).value||"08:30";
+        return { prefs:{ on:true, level:"后端无等级字段（缺口登记）",
+            quiet:"夜间静默（"+qs+"–"+qe+"）",
+            cap:(d.cfgRange.pushDailyMsgs||{}).cur!=null?(d.cfgRange.pushDailyMsgs).cur:40,
+            digest:(d.cfgSet.digestSilent||{}).value?"盘面摘要静默":"盘面摘要正常推送",
+            channel:"私密通道（默认）" },
+          muted:{}, starred:{}, selfSubs:[], revision:d.revision, writable:d.writable===true,
+          note:"等级/总开关/单只静音·特别关注/自选订阅后端无对应字段，已登记缺口不冒充" };
+      });
       return mockEnv({ prefs: MOCK.pushPrefs, muted: MOCK.muted, starred: MOCK.starred, selfSubs: MOCK.selfSubs });
     },
     diagnostics: function(){
@@ -2311,8 +2350,19 @@ window.TIANSHU_CLUES = [
     },
     /* ---- 写入口（mock 模拟；live 未核实前一律未接通，不假装成功） ---- */
     savePushPrefs: function(prefs){
-      if (CFG.mode !== "live") { Object.assign(MOCK.pushPrefs, prefs); }
-      return writeResult("savePushPrefs()");
+      if (CFG.mode !== "live") { Object.assign(MOCK.pushPrefs, prefs); return writeResult("savePushPrefs()"); }
+      /* 只写后端白名单键：静默时段/日上限/摘要静默；等级·总开关·通道无后端字段，登记缺口 */
+      var patch={}, m=/([0-9]{1,2}:[0-9]{2})[^0-9]+([0-9]{1,2}:[0-9]{2})/.exec(prefs.quiet||"");
+      if(m){patch.quietStart=m[1];patch.quietEnd=m[2];}
+      if(prefs.cap!=null&&isFinite(Number(prefs.cap)))patch.pushDailyMsgs=Math.max(0,Math.min(200,Number(prefs.cap)));
+      if(prefs.digest!=null)patch.digestSilent=/静默/.test(String(prefs.digest));
+      return API.pushPrefs().then(function(env){
+        if(env.status==="error")return env;
+        patch.expectedRevision=env.data.revision;
+        return livePost(CFG.endpoints.config,patch,"savePushPrefs()").then(function(r){
+          if(r.status!=="error")r.data.note="已保存白名单键（静默/上限/摘要）；等级·总开关·通道后端无字段，未保存已登记";
+          return r;});
+      });
     },
     setException: function(index, kind, on){
       if (CFG.mode !== "live") {
@@ -2345,41 +2395,102 @@ window.TIANSHU_CLUES = [
     },
     riskCheck: function(){
       if (CFG.mode !== "live") return mockEnv({ warnings: 1, simulated: true }, 1200);
-      return Promise.resolve(notWired("riskCheck()"));
+      return API.risk().then(function(env){
+        if(env.status==="error")return env;
+        return envelope({ warnings:null, note:"已按真实持仓接口巡检，警告数以后端风控为准不编造", raw:env.data.raw }, "ok");
+      });
     },
     diagnosticsRun: function(i){
       if (CFG.mode !== "live")
         return delay(550 + Math.random() * 650).then(function(){
           return envelope({ index: i, result: MOCK.detects[i] ? MOCK.detects[i].result : "unk" }, "ok");
         });
-      return Promise.resolve(notWired("diagnosticsRun()"));
+      return API.diagnostics().then(function(env){
+        if(env.status==="error")return env;
+        var d=(env.data.detects||[])[i];
+        return envelope({ index:i, result:d?d.result:"unk", detects:env.data.detects }, "ok");
+      });
     },
     mockFailNext: function(){ failNextFocus = true; },
     auth: {
       me: function(){
-        if (CFG.mode === "live") return liveGet(CFG.endpoints.auth, "auth.me()");
+        if (CFG.mode === "live") return liveGet(CFG.endpoints.auth, "auth.me()", function(d){
+          if(!d||typeof d!=="object")return null;
+          return { identity:{ name:"李保", role:d.role==="edit"?"编辑身份":d.role==="view"?"只读身份":"未登录",
+              trusted:d.role==="edit" },
+            hasPassword:!!d.hasPassword, hasViewPassword:!!d.hasViewPassword,
+            boundPhone:d.boundPhone||null, hasBoundPhone:!!d.hasBoundPhone,
+            feishuReady:!!d.feishuReady, appVer:d.appVer||null, devices:[] };
+        });
         return mockEnv({ identity: MOCK.identity, devices: MOCK.devices });
       },
-      changePassword: function(kind){ return writeResult("auth.changePassword(" + kind + ")"); },
+      /* 改密：沿原机制 POST /api/lock/change {password,newPassword,role,otpToken?}；
+         非本机且私密飞书就绪时后端回 OTP_REQUIRED，须先 forgot(purpose=change-password)+verifyCode 取 otpToken */
+      changePassword: function(kind, cur, next, otpToken){
+        if (CFG.mode !== "live") return writeResult("auth.changePassword(" + kind + ")");
+        var body={ role: kind==="view"?"view":"edit", password: cur||"", newPassword: next||"" };
+        if(otpToken)body.otpToken=otpToken;
+        return livePost(CFG.endpoints.lockChange, body, "auth.changePassword()");
+      },
+      requestOtp: function(purpose, phone){
+        if (CFG.mode !== "live") return writeResult("auth.requestOtp()");
+        return livePost(CFG.endpoints.forgot, { purpose:purpose, phone:phone||undefined }, "auth.requestOtp()");
+      },
+      verifyOtp: function(purpose, ticket, code){
+        if (CFG.mode !== "live") return writeResult("auth.verifyOtp()");
+        return livePost(CFG.endpoints.verifyCode, { purpose:purpose, ticket:ticket, code:code }, "auth.verifyOtp()");
+      },
       devices: function(){
-        if (CFG.mode === "live") return liveGet(CFG.endpoints.auth, "auth.devices()");
+        if (CFG.mode === "live")
+          return Promise.all([liveGet(CFG.endpoints.lockDevices,"auth.devices()"),
+                              livePost(CFG.endpoints.pendingList,{},"auth.pendingList()")])
+          .then(function(r){
+            if(r[0].status==="error")return r[0];
+            var items=(r[0].data&&r[0].data.items)||[];
+            var devs=items.map(function(d){return { id:d.id, name:d.name||"未命名设备",
+              meta:(d.role==="edit"?"编辑":"只读")+" · "+(d.ip||"IP未知")+" · "+(d.at||(d.ts?new Date(d.ts).toLocaleString("zh-CN"):"时间未知")),
+              st:"ok", act:"revoke" };});
+            var pend=(r[1].status!=="error"&&r[1].data&&r[1].data.list)||[];
+            pend.forEach(function(d){devs.unshift({ id:d.req, req:d.req, name:d.name||"只读设备申请",
+              meta:"待批准 · "+(d.ip||"IP未知")+" · "+(d.at||""), st:"warn", act:"pending" });});
+            return envelope({ devices:devs }, "ok");
+          });
         return mockEnv({ devices: MOCK.devices });
       },
-      deviceAction: function(action, i){
+      deviceAction: function(action, i, dev){
         if (CFG.mode !== "live") {
           var d = MOCK.devices[i];
           if (action === "approve" && d) { d.meta = "受信 · 只读 · 刚刚批准（模拟）"; d.st = "ok"; d.act = "revoke"; }
           if (action === "reject" || action === "revoke") MOCK.devices.splice(i, 1);
+          return writeResult("auth.deviceAction(" + action + ")");
         }
-        return writeResult("auth.deviceAction(" + action + ")");
+        if(!dev||!dev.id)return Promise.resolve(envelope(null,"error",{code:"NO_ID",message:"设备 id 缺失，未执行"}));
+        if(action==="revoke")return livePost(CFG.endpoints.lockRevoke,{id:dev.id},"auth.revoke()");
+        if(action==="approve"||action==="reject")
+          return livePost(CFG.endpoints.pendingApprove,{req:dev.req||dev.id,allow:action==="approve"},"auth.pendingApprove()");
+        if(action==="prune")return livePost(CFG.endpoints.lockDevices,{action:"prune",days:30},"auth.prune()");
+        return Promise.resolve(notWired("auth.deviceAction("+action+")"));
       },
       genAuthCode: function(role){
         if (CFG.mode !== "live")
           return mockEnv({ code: String(Math.floor(100000 + Math.random() * 900000)),
             role: role, expiresInSec: 300, simulated: true });
-        return Promise.resolve(notWired("auth.genAuthCode()"));
+        return livePost(CFG.endpoints.authCode,{role:role==="view"?"view":"edit"},"auth.genAuthCode()")
+          .then(function(r){ if(r.status!=="error")r.data.expiresInSec=(r.data.expMin||5)*60; return r; });
       },
-      phone: function(){ return writeResult("auth.phone()"); },
+      phone: function(){
+        if (CFG.mode === "live") return liveGet(CFG.endpoints.lockPhone,"auth.phone()",function(d){
+          if(!d||d.ok===false)return null;
+          return { bound:!!d.bound, masked:d.masked||null };
+        });
+        return mockEnv({ bound:true, masked:"138****0000（演示）" });
+      },
+      bindPhone: function(phone, cur, otpToken, action){
+        if (CFG.mode !== "live") return writeResult("auth.bindPhone()");
+        var body={ action:action||"bind", phone:phone||undefined, password:cur||"" };
+        if(otpToken)body.otpToken=otpToken;
+        return livePost(CFG.endpoints.bindPhone,body,"auth.bindPhone()");
+      },
       switchIdentity: function(){ return writeResult("auth.switchIdentity()"); },
       logout: function(){ return writeResult("auth.logout()"); }
     },
@@ -3148,6 +3259,8 @@ $$("#logTabs button").forEach(function(x){x.classList.toggle("active",x===b)});
 renderLogs(b.getAttribute("data-f"));
 });
 $("#logRows").addEventListener("click",function(e){
+  if(TIANSHU_CONFIG.mode==="live"&&(e.target.closest("[data-retry]")||e.target.closest("[data-check]"))){
+    toast("live：未知/失败不盲目重发，请查后端推送日志状态（受理≠送达）");return}
 var chk=e.target.closest("[data-check]");
 if(chk){
   openModal("结果未知：先查状态，不重发","<p>超时 / 断网不必然证明未发送，消息可能已经发出。</p>"+
@@ -3220,10 +3333,16 @@ $("#testPush").addEventListener("click",function(){
   live?"确认测试（live）":"确认测试（模拟）",async function(){
     var env=await TianShuAPI.testPush();
     if(env.status==="error"){toast(env.error.message);return}
-    var entry={t:clock(new Date()),stock:"通道自检",msg:"测试推送",ch:"私密",st:"ok",
-      stText:live?"通道自检已受理（非送达证明）":"平台已受理（模拟 · 未真实发送）"};
-    TianShuAPI.addPushLog(entry);if(logs.indexOf(entry)<0)logs.unshift(entry);
-    renderLogs();toast(live?"测试推送已受理（受理≠送达）":"测试推送已模拟完成，未真实发送");
+    if(live){
+      var fresh=await TianShuAPI.pushLog();
+      if(fresh.status!=="error"){logs=fresh.data.logs;renderLogs()}
+      toast("测试推送已受理（受理≠送达），日志以后端为准");
+    }else{
+      var entry={t:clock(new Date()),stock:"通道自检",msg:"测试推送",ch:"私密",st:"ok",
+        stText:"平台已受理（模拟 · 未真实发送）"};
+      TianShuAPI.addPushLog(entry);if(logs.indexOf(entry)<0)logs.unshift(entry);
+      renderLogs();toast("测试推送已模拟完成，未真实发送");
+    }
   },true);
 });
 $("#changeChannel").addEventListener("click",function(){
@@ -3336,9 +3455,15 @@ $("#pwdTabs").addEventListener("click",function(e){
   pwdKind=b.getAttribute("data-pwd");
   $$(".pwdKind").forEach(function(el){el.textContent=pwdKind});
 });
-$("#sendCode").addEventListener("click",function(){
+var _otpTicket=null;
+$("#sendCode").addEventListener("click",async function(){
   var btn=this,left=60;btn.disabled=true;
-  toast("验证码已发送到找回手机（模拟，未真实发送）");
+  if(TIANSHU_CONFIG.mode==="live"){
+    var env=await TianShuAPI.auth.requestOtp("change-password");
+    if(env.status==="error"){btn.disabled=false;toast(env.error.message);return}
+    _otpTicket=env.data.ticket||env.data.resetToken||null;
+    toast("验证码已发私密飞书（受理≠送达），请填入后提交");
+  }else toast("验证码已发送到找回手机（模拟，未真实发送）");
   var iv=setInterval(function(){
     btn.textContent=left+" 秒后重发";left--;
     if(left<0){clearInterval(iv);btn.disabled=false;btn.textContent="发送验证码"}
@@ -3351,13 +3476,22 @@ $("#pwdForm").addEventListener("submit",function(e){
   if(!cur||!n1||!code){toast("请填全：当前口令、新口令与验证码（演示任意填写）");return}
   if(n1.length<8){toast("新口令至少 8 位（演示校验）");return}
   if(n1!==n2){toast("两次输入的新口令不一致");return}
-  openModal("确认修改"+pwdKind,"<p>真实版修改后，已有设备授权可能失效并要求重新登录。</p>"+
-   "<p style='margin-top:8px'>原型只模拟：不发送、不保存你输入的任何内容，确认后立即清空。</p>",
-   "确认修改（模拟）",async function(){
-     var env=await TianShuAPI.auth.changePassword(pwdKind);
-     clearAll();
-     if(env.status==="error"){toast(env.error.message+"，输入已清空");return}
-     toast(pwdKind+"已模拟修改，输入已清空，未发送未保存");
+  var live=TIANSHU_CONFIG.mode==="live";
+  openModal("确认修改"+pwdKind,"<p>修改后已有设备授权失效并要求重新登录（预期行为）。</p>"+
+   (live?"<p style='margin-top:8px'>将真实提交后端，沿原权限与私密飞书验证码机制。</p>"
+        :"<p style='margin-top:8px'>原型只模拟：不发送、不保存，确认后立即清空。</p>"),
+   live?"确认修改":"确认修改（模拟）",async function(){
+     var otpToken=null;
+     if(live&&_otpTicket&&code){
+       var v=await TianShuAPI.auth.verifyOtp("change-password",_otpTicket,code);
+       if(v.status==="error"){clearAll();toast(v.error.message+"，输入已清空");return}
+       otpToken=v.data.otpToken||v.data.grant||v.data.token||null;
+     }
+     var env=await TianShuAPI.auth.changePassword(pwdKind==="只读口令"?"view":"edit",cur,n1,otpToken);
+     clearAll();_otpTicket=null;
+     if(env.status==="error"){
+       toast(env.error.code==="OTP_REQUIRED"?"后端要求私密飞书验证码：先点发送验证码再提交":env.error.message+"，输入已清空");return}
+     toast(live?(env.data.note||pwdKind+"已修改"):(pwdKind+"已模拟修改，输入已清空，未发送未保存"));
    },true);
 });
 
@@ -3372,12 +3506,19 @@ function renderDevices(){
   "<div style='margin-top:12px'><button class='btn small danger' data-danger='清理旧设备'>清理旧设备…</button></div>";
 }
 renderDevices();
+if(TIANSHU_CONFIG.mode==="live")TianShuAPI.auth.devices().then(function(env){
+  if(env.status!=="error"){devices=env.data.devices;renderDevices()}
+  else toast("设备列表"+env.error.message);
+});
 $("#deviceList").addEventListener("click",async function(e){
   var ok=e.target.closest("[data-dev-ok]"),no=e.target.closest("[data-dev-no]"),rv=e.target.closest("[data-dev-revoke]");
   async function act(action,i,msg){
-    var env=await TianShuAPI.auth.deviceAction(action,i);
+    var env=await TianShuAPI.auth.deviceAction(action,i,devices[i]);
     if(env.status==="error"){toast(env.error.message+"，状态未变更");return}
-    if(action==="approve"){var d=devices[i];if(d){d.meta="受信 · 只读 · 刚刚批准（模拟）";d.st="ok";d.act="revoke"}}
+    if(TIANSHU_CONFIG.mode==="live"){
+      var fresh=await TianShuAPI.auth.devices();
+      if(fresh.status!=="error")devices=fresh.data.devices;
+    }else if(action==="approve"){var d=devices[i];if(d){d.meta="受信 · 只读 · 刚刚批准（模拟）";d.st="ok";d.act="revoke"}}
     else devices.splice(i,1);
     renderDevices();toast(msg);
   }
@@ -3402,9 +3543,10 @@ $("#genAuthCode").addEventListener("click",async function(){
     left--;tick();
     if(left<=0){clearInterval(authTimer);$("#authCodeVal").textContent="已失效";toast("授权码已过期，请重新生成")}
   },1000);
-  toast("已生成"+$("#authRole").value+"授权码（演示，5 分钟一次有效）");
+  toast("已生成"+$("#authRole").value+"授权码（"+(TIANSHU_CONFIG.mode==="live"?"真实，":"演示，")+"5 分钟一次有效）");
 });
 function switchIdentity(){
+  if(TIANSHU_CONFIG.mode==="live"){toast("live：身份由服务端会话决定，请用对应口令重新登录切换");return}
   openModal("切换登录身份","<p>当前：<b style='color:var(--text)'>编辑身份</b>。切换到只读观看后，持仓、推送、运维等编辑控件将隐藏（服务端鉴权为准）。</p>"+
    "<p style='margin-top:8px'>原型演示切换效果，可随时切回。</p>","切换为只读（演示）",function(){
      $("#identityName").textContent="李保 · 只读身份";
@@ -3414,6 +3556,7 @@ function switchIdentity(){
 $("#switchIdentity").addEventListener("click",switchIdentity);
 $("#switchIdentity2").addEventListener("click",switchIdentity);
 function logout(){
+  if(TIANSHU_CONFIG.mode==="live"){toast("live：请用正式入口退出会话（本预览页不持有会话令牌）");return}
   openModal("退出当前会话","<p>退出后私有视图立即清理，迟到响应不会回填。原型演示锁定屏。</p>","确认退出（演示）",function(){
     $("#lockedScreen").classList.add("open");
   },true);
@@ -3863,6 +4006,9 @@ function renderModeUI(){
 }
 async function setDataMode(mode){
   if(TIANSHU_CONFIG.mode===mode){renderModeUI();return}
+  /* 切模式整页重载重新 bootstrap，避免 live 下半屏演示数据 */
+  var base=$("#apiBaseInput").value.trim();
+  if(!base){location.search=mode==="live"?"?live=1":"";return}
   TIANSHU_CONFIG.mode=mode;
   TIANSHU_CONFIG.apiBase=$("#apiBaseInput").value.trim();
   renderModeUI();

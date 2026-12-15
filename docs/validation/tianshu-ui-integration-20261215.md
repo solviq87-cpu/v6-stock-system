@@ -37,3 +37,25 @@
 - `?live=1` 切 live：market/opportunities(七池逐池路由)/stock/kline(月年由日K聚合)/search/holdings/risk/review/pushLog/diagnostics/auth/testPush(POST) 均实际请求真实路由并归一化渲染；同股注册表跨卡一致；失败显未接通不回退演示。
 - 本地隔离服务实测：`/nova/tianshu.html` 200、`/api/state` 200、`/api/lock/status` 200（feishuReady=false，如实未验证真实通道）、`/api/diag` 200 ok、`/api/search` 200（本地无快照 items 空）、`/api/quant-picks` 200（本地无归档 items 空、canTrade/canNotify=false）。本地无真实行情快照/飞书配置，真实数据正确性待统一联调在真实环境逐卡验收，不冒充。
 - 缺口登记（经 #168 与 GPT 协调，不重复开发）：字段级形状逐卡核对、auth 写操作、推送偏好写、检测单项触发、研究子卡细分入口。
+
+## 剩余独立工作完成记录（2026-12-15 晚，冻结候选）
+- CI：head `6420cdb0` 17 项中 15 success、verify failure（53s 快速失败）、visual-geometry 运行中。
+  同基线 `3618cbcc` 的 #1122/#1123/#1124 verify 全部失败（#1124 visual 亦失败），判定基线 CI 前置问题，
+  非本 PR 引入；登记不拿 CI 试错、不改无关文件，待 GPT 统一审计处理基线。
+- 写操作接通（live，沿原权限/OTP 机制，二次确认保留）：
+  改密 POST /api/lock/change（编辑/只读，OTP_REQUIRED 时经 forgot purpose=change-password + verify-code 取 otpToken）；
+  设备 GET /api/lock/devices + pending-list，批准/拒绝 pending-approve，撤销 lock/revoke，清理 prune；
+  授权码 POST /api/auth/code；找回手机 GET lock/phone、bind-phone（适配层已备，UI 更换入口待统一联调接表单）；
+  推送偏好 GET/POST /api/config 白名单键（quietStart/quietEnd/pushDailyMsgs/digestSilent + expectedRevision 乐观锁）；
+  检测单项 live 重拉 /api/diag、风控巡检 live 拉持仓接口；testPush 后日志以后端为准不本地伪造；
+  日志重试/查状态 live 封堵（未知不盲重发）；身份切换/退出 live 明示走正式入口；模式切换整页重载防半屏演示。
+- 逐卡字段核对：state.dashboard.indices/sectors/mood、quant-picks items、analyze code/name/price/pct/brief/wash、
+  kline rows(date/open/high/low/close/volume)、search items(code/name/price/pct)、holdings 编辑权限门禁、
+  push-log 编辑权限、pick-review day/revision 参数校验、diag buildSelfCheck，均与适配层归一化对齐；缺字段标未知不编造。
+- 缺口登记（依赖 GPT/生产，统一联调验收，不重复开发）：
+  1) 推送等级/总开关/单只静音·特别关注/自选订阅：后端无对应字段，验收条件=GPT 决定数据模型后接通；
+  2) 飞书通道变更表单（settings/feishu 候选确认码全流程）：原型仅说明弹窗，验收=统一联调按 nova operations 同契约接；
+  3) 找回手机更换表单 UI、研究子卡细分入口、SW precache、正式入口切换：统一验收后进行；
+  4) 真实数据正确性：本地无行情快照/飞书配置，验收=生产环境逐卡 live 核对；
+  5) 基线 verify/visual 失败：GPT 全仓审计处理后本 PR 重跑 CI。
+- 冻结：本候选保留 PR #1125，暂不合并、不切换正式入口、不部署。
