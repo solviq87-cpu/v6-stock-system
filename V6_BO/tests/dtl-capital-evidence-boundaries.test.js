@@ -35,3 +35,10 @@ test('30.c clean past cash flow retains the original finite descriptive result',
  const r=project(input);assert.equal(r.recoveryDate,'2026-12-04');assert.equal(r.cumulativeNetFlow,7);
  assert.equal(r.canTrade,false);assert.equal(r.acceptanceRegistered,false);
 });
+
+test('30.c an extra original outside the declared calendar blocks a recovered verdict',()=>{
+ const r=project({...input,capital:{scope:'all-a-share',rows:[...rows,{tradeDate:'2026-12-05',netFlow:90}]}});
+ assert.equal(r.outOfCalendarRows,1);assert.equal(r.recoveryDate,null);
+ assert.equal(r.recoveryVerdict,'unknown');
+ assert.equal(candidate({recovery:r,declaration}).candidate,null);
+});

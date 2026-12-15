@@ -221,7 +221,7 @@ function projectCapitalRecoveryOrder({tradeDates=[],troughDate=null,capital=null
  const thresholdDeclared=nb4Finite(qs?.cumulativeRecoveryThreshold);
  // Retain partial measurements and input counts, but never let a duplicate or
  // rejected original turn the surviving subsequence into recovery evidence.
- const evidenceGap=missingDays.length>0||invalid>0||duplicateDays.length>0||futureKnown>0||after.length===0;
+ const evidenceGap=missingDays.length>0||invalid>0||duplicateDays.length>0||futureKnown>0||outOfCalendar>0||after.length===0;
  return {...base,status:!evidenceGap&&series.some(s=>s.netFlow!=null)?'descriptive-only':'unknown',
   scope,troughDate,series,missingDays,invalidRows:invalid,duplicateDays,
   futureKnownExcluded:futureKnown,outOfCalendarRows:outOfCalendar,
