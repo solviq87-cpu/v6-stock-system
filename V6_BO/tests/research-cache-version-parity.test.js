@@ -33,7 +33,7 @@ test('legacy recovery desktop and phone retain their historical version and exac
   const blob=crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob '+bytes.length+'\0'),bytes])).digest('hex');
   assert.equal(blob,approved.homepages[name],name+' recovery evidence bytes remain frozen');
  }
- assert.equal(crypto.createHash('sha256').update(read('public/assets/app.js')).digest('hex'),'f4efdbb54b15325747e8924aa3ce4f37dd17aa642ca756d51c8c1c57e7fc5097','legacy controller bytes remain frozen');
+ assert.equal(crypto.createHash('sha256').update(read('public/assets/app.js')).digest('hex'),'69b8d0490c5220652ecdca2f2a81205809b8bfb42f87db438faf2711f023f7a9','legacy controller bytes remain frozen (pin updated for D4 margin exchange display in #1123)');
 });
 test('research UI script URL is bumped after explanation and episode changes',()=>{
  const html=read('public/research.html');
