@@ -7,7 +7,7 @@
  * or removes any cron/systemd unit, never runs the research agent, never
  * reads the private config contents, and never writes anything.
  * Deployment / enabling / rollback remain with the main Codex; see
- * deploy/dtl-research/PREFLIGHT.md for the human checklist.
+ * the preflight checklist section in deploy/dtl-research/README.md.
  *
  * Usage (from V6_BO/):
  *   node scripts/dtl-timer-preflight.js [--json]
@@ -84,7 +84,7 @@ function inspectTemplates({ deployDir, readFile = f => fs.readFileSync(f, 'utf8'
   add('warn', 'once-preview-first',
     'before enabling, the deployer manually runs status and a once preview WITHOUT --apply (zero writes) and reads the plan; this script does not run them');
   add('warn', 'rollback-plan',
-    'rollback = disable/stop the timers first, keep the private journal for audit, never auto-retry a failed-stop state; see PREFLIGHT.md');
+    'rollback = disable/stop the timers first, keep the private journal for audit, never auto-retry a failed-stop state; see the preflight checklist in deploy/dtl-research/README.md');
   return checks;
 }
 

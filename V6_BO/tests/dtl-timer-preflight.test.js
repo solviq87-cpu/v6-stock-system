@@ -70,7 +70,7 @@ test('preflight script is read-only: no process spawning, no writes, no schedule
   const source = fs.readFileSync(path.join(root, 'scripts/dtl-timer-preflight.js'), 'utf8');
   assert.doesNotMatch(source, /child_process|execSync|spawn|writeFile|appendFile|mkdir|rmSync|chmod/);
   assert.doesNotMatch(source, /systemctl|crontab\s+-|launchctl/);
-  const checklist = fs.readFileSync(path.join(root, 'deploy/dtl-research/PREFLIGHT.md'), 'utf8');
+  const checklist = fs.readFileSync(path.join(root, 'deploy/dtl-research/README.md'), 'utf8');
   for (const needle of ['once', '不带 `--apply`', 'journal', '0600', '0700', '回滚', 'NOT DEPLOYED']) {
     assert.ok(checklist.includes(needle), 'checklist must cover: ' + needle);
   }

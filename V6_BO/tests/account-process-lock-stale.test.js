@@ -16,9 +16,28 @@ function fixture(t){
 }
 function age(file,hours){const when=new Date(Date.now()-hours*60*60*1000);fs.utimesSync(file,when,when);}
 function deadPid(){
- const child=spawnSync(process.execPath,['-e','process.stdout.write(String(process.pid))'],{encoding:'utf8',timeout:3000});
- assert.equal(child.status,0);const pid=Number(child.stdout);
- assert.ok(Number.isSafeInteger(pid)&&pid>0&&pid!==process.pid);return pid;
+ // Deterministic dead pid: above the kernel pid_max a pid can never be
+ // assigned, so it cannot be recycled into a live process between fixture
+ // setup and the lock inspection (the spawn-and-exit pid could, under CI
+ // concurrency). Verify ESRCH here so a platform where this construction
+ // does not hold fails loudly instead of flaking.
+ try{
+  const pidMax=Number(fs.readFileSync('/proc/sys/kernel/pid_max','utf8').trim());
+  if(Number.isSafeInteger(pidMax)&&pidMax>0&&pidMax+100000<2**31){
+   const pid=pidMax+100000;
+   assert.throws(()=>process.kill(pid,0),error=>error.code==='ESRCH');
+   return pid;
+  }
+ }catch(error){if(error instanceof assert.AssertionError)throw error;}
+ // Fallback (no /proc): spawn-and-exit, but only accept a pid already
+ // proven ESRCH, retrying if it was instantly recycled.
+ for(let attempt=0;attempt<20;attempt++){
+  const child=spawnSync(process.execPath,['-e','process.stdout.write(String(process.pid))'],{encoding:'utf8',timeout:3000});
+  assert.equal(child.status,0);const pid=Number(child.stdout);
+  assert.ok(Number.isSafeInteger(pid)&&pid>0&&pid!==process.pid);
+  try{process.kill(pid,0);}catch(error){if(error.code==='ESRCH')return pid;throw error;}
+ }
+ assert.fail('could not construct a verified dead pid');
 }
 function artifacts(dir){return fs.readdirSync(dir).filter(name=>isLockRecoveryArtifact('book',name)).sort();}
 test('empty legacy lock older than 24h is quarantined with audit and the operation runs',t=>{

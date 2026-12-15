@@ -21809,5 +21809,9 @@
   "historicalWorkspaceStoreBindings20261215": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/workspace-store-source-history-20261215/manifest.json",
     "sha256": "91fada6066d949259cad68785f0d110bcdf1c82d300236dae2becc3ff4be8853"
+  },
+  "historicalResearchWorkspaceStoreBindings20261215": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/research-workspace-store-source-history-20261215/manifest.json",
+    "sha256": "a3644892dbc792aefc550e82c8ff782e0e993b7e84ce8b91c78f67fbd79b2ca0"
   }
 }
