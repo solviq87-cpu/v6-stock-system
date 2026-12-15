@@ -1,0 +1,471 @@
+{
+  "files": {
+    "legacy-auction-learning-research-projection.json": "2e1fecdc66c846e8dae366ab66298f4c7fc2dab1772f6ae1e51bb63f7c5fd48b",
+    "legacy-auction-cal-presence.json": "7a9d5b0426129d422616e5a413d9a04865e962f100f8bad1fd2df43cc94b4a42"
+  },
+  "calendar": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+  "asOf": "2026-12-15T16:45:00+08:00",
+  "sourceFileSha256": "2e66aea6e81ea0ef296cec8d388f8f8e8617bd959c3ac0d340ca4c3286eea8a6",
+  "sourceBytes": 524640,
+  "originalDenominator": 584,
+  "rejected": {
+    "differentProducer": 556,
+    "explicitPrivate": 0,
+    "badIdentity": 0
+  },
+  "count": 28,
+  "symbols": 26,
+  "withCal": 28,
+  "inAuction": 0,
+  "afterAuctionBeforeClose": 28,
+  "status": {
+    "total": 28,
+    "pending": 0,
+    "matured": 21,
+    "live": 21,
+    "backtest": 0,
+    "posthoc": 7,
+    "void": 0,
+    "invalid": 0,
+    "malformed": 0
+  },
+  "allLabelsNext": {
+    "mature": 25,
+    "immature": 0,
+    "calendarUnknown": 0,
+    "invalid": 0,
+    "missing": 3,
+    "highHit": 21,
+    "limitUp": 8,
+    "down": 3,
+    "flat": 0,
+    "up": 22,
+    "oneLine": 2,
+    "oneLineUnknown": 0,
+    "closeGain": {
+      "min": -10.01,
+      "median": 5.59,
+      "max": 10.05
+    }
+  },
+  "posthoc": {
+    "rows": 7,
+    "symbols": 7,
+    "down": 0,
+    "flat": 0,
+    "up": 7,
+    "score": {
+      "min": 47,
+      "median": 48,
+      "max": 63
+    },
+    "modelEstimate": {
+      "min": 11,
+      "median": 11,
+      "max": 45
+    },
+    "dayChange": {
+      "min": 9.9,
+      "median": 10.07,
+      "max": 10.13
+    },
+    "next": {
+      "mature": 7,
+      "immature": 0,
+      "calendarUnknown": 0,
+      "invalid": 0,
+      "missing": 0,
+      "highHit": 6,
+      "limitUp": 4,
+      "down": 1,
+      "flat": 0,
+      "up": 6,
+      "oneLine": 2,
+      "oneLineUnknown": 0,
+      "closeGain": {
+        "min": -1.8,
+        "median": 9.96,
+        "max": 10.05
+      }
+    }
+  },
+  "dates": [
+    {
+      "date": "2026-11-25",
+      "target": "2026-11-26",
+      "versionDigest": "bf38df1fe1c85d0342fae41477d4f389043a98189e1b5171d5d7fbd3e25bced8",
+      "registrationMinutes": {
+        "09:47": 10
+      },
+      "retained": 10,
+      "posthoc": 3,
+      "eligible": {
+        "sealed": {
+          "rows": 2,
+          "symbols": 2,
+          "down": 0,
+          "flat": 0,
+          "up": 2,
+          "score": {
+            "min": 35,
+            "median": 38,
+            "max": 41
+          },
+          "modelEstimate": {
+            "min": 9,
+            "median": 9.5,
+            "max": 10
+          },
+          "dayChange": {
+            "min": 10,
+            "median": 10.045,
+            "max": 10.09
+          },
+          "next": {
+            "mature": 2,
+            "immature": 0,
+            "calendarUnknown": 0,
+            "invalid": 0,
+            "missing": 0,
+            "highHit": 2,
+            "limitUp": 1,
+            "down": 0,
+            "flat": 0,
+            "up": 2,
+            "oneLine": 0,
+            "oneLineUnknown": 0,
+            "closeGain": {
+              "min": 7.91,
+              "median": 8.955,
+              "max": 10
+            }
+          }
+        },
+        "notSealed": {
+          "rows": 5,
+          "symbols": 5,
+          "down": 2,
+          "flat": 0,
+          "up": 3,
+          "score": {
+            "min": 35,
+            "median": 35,
+            "max": 56
+          },
+          "modelEstimate": {
+            "min": 9,
+            "median": 9,
+            "max": 28
+          },
+          "dayChange": {
+            "min": -3.99,
+            "median": 1.46,
+            "max": 9.54
+          },
+          "next": {
+            "mature": 5,
+            "immature": 0,
+            "calendarUnknown": 0,
+            "invalid": 0,
+            "missing": 0,
+            "highHit": 4,
+            "limitUp": 1,
+            "down": 2,
+            "flat": 0,
+            "up": 3,
+            "oneLine": 0,
+            "oneLineUnknown": 0,
+            "closeGain": {
+              "min": -10.01,
+              "median": 2.02,
+              "max": 10
+            }
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-11-27",
+      "target": "2026-11-30",
+      "versionDigest": "a1db722ca92a4b8833bf45354b1a169c9df594a64c3a926d62a5c58b31be4444",
+      "registrationMinutes": {
+        "09:48": 10,
+        "09:49": 8
+      },
+      "retained": 18,
+      "posthoc": 4,
+      "eligible": {
+        "sealed": {
+          "rows": 4,
+          "symbols": 4,
+          "down": 0,
+          "flat": 0,
+          "up": 4,
+          "score": {
+            "min": 29,
+            "median": 30,
+            "max": 35
+          },
+          "modelEstimate": {
+            "min": 8,
+            "median": 9,
+            "max": 9
+          },
+          "dayChange": {
+            "min": 10.02,
+            "median": 10.055,
+            "max": 20.04
+          },
+          "next": {
+            "mature": 3,
+            "immature": 0,
+            "calendarUnknown": 0,
+            "invalid": 0,
+            "missing": 1,
+            "highHit": 3,
+            "limitUp": 1,
+            "down": 0,
+            "flat": 0,
+            "up": 3,
+            "oneLine": 0,
+            "oneLineUnknown": 0,
+            "closeGain": {
+              "min": 4.98,
+              "median": 5.59,
+              "max": 10.05
+            }
+          }
+        },
+        "notSealed": {
+          "rows": 10,
+          "symbols": 10,
+          "down": 4,
+          "flat": 0,
+          "up": 6,
+          "score": {
+            "min": 28,
+            "median": 35,
+            "max": 54
+          },
+          "modelEstimate": {
+            "min": 8,
+            "median": 9,
+            "max": 31
+          },
+          "dayChange": {
+            "min": -6.06,
+            "median": 2.14,
+            "max": 8.9
+          },
+          "next": {
+            "mature": 8,
+            "immature": 0,
+            "calendarUnknown": 0,
+            "invalid": 0,
+            "missing": 2,
+            "highHit": 6,
+            "limitUp": 1,
+            "down": 0,
+            "flat": 0,
+            "up": 8,
+            "oneLine": 0,
+            "oneLineUnknown": 0,
+            "closeGain": {
+              "min": 1.54,
+              "median": 3.34,
+              "max": 10
+            }
+          }
+        }
+      }
+    }
+  ],
+  "beforeClose": {
+    "symbols": 19,
+    "sealed": {
+      "rows": 6,
+      "symbols": 6,
+      "down": 0,
+      "flat": 0,
+      "up": 6,
+      "score": {
+        "min": 29,
+        "median": 33,
+        "max": 41
+      },
+      "modelEstimate": {
+        "min": 8,
+        "median": 9,
+        "max": 10
+      },
+      "dayChange": {
+        "min": 10,
+        "median": 10.055,
+        "max": 20.04
+      },
+      "next": {
+        "mature": 5,
+        "immature": 0,
+        "calendarUnknown": 0,
+        "invalid": 0,
+        "missing": 1,
+        "highHit": 5,
+        "limitUp": 2,
+        "down": 0,
+        "flat": 0,
+        "up": 5,
+        "oneLine": 0,
+        "oneLineUnknown": 0,
+        "closeGain": {
+          "min": 4.98,
+          "median": 7.91,
+          "max": 10.05
+        }
+      }
+    },
+    "notSealed": {
+      "rows": 15,
+      "symbols": 14,
+      "down": 6,
+      "flat": 0,
+      "up": 9,
+      "score": {
+        "min": 28,
+        "median": 35,
+        "max": 56
+      },
+      "modelEstimate": {
+        "min": 8,
+        "median": 9,
+        "max": 31
+      },
+      "dayChange": {
+        "min": -6.06,
+        "median": 1.51,
+        "max": 9.54
+      },
+      "next": {
+        "mature": 13,
+        "immature": 0,
+        "calendarUnknown": 0,
+        "invalid": 0,
+        "missing": 2,
+        "highHit": 10,
+        "limitUp": 2,
+        "down": 2,
+        "flat": 0,
+        "up": 11,
+        "oneLine": 0,
+        "oneLineUnknown": 0,
+        "closeGain": {
+          "min": -10.01,
+          "median": 2.86,
+          "max": 10
+        }
+      }
+    },
+    "next": {
+      "mature": 18,
+      "immature": 0,
+      "calendarUnknown": 0,
+      "invalid": 0,
+      "missing": 3,
+      "highHit": 15,
+      "limitUp": 4,
+      "down": 2,
+      "flat": 0,
+      "up": 16,
+      "oneLine": 0,
+      "oneLineUnknown": 0,
+      "closeGain": {
+        "min": -10.01,
+        "median": 4.025,
+        "max": 10.05
+      }
+    }
+  },
+  "firstOnly": {
+    "sealed": {
+      "rows": 6,
+      "symbols": 6,
+      "down": 0,
+      "flat": 0,
+      "up": 6,
+      "score": {
+        "min": 29,
+        "median": 33,
+        "max": 41
+      },
+      "modelEstimate": {
+        "min": 8,
+        "median": 9,
+        "max": 10
+      },
+      "dayChange": {
+        "min": 10,
+        "median": 10.055,
+        "max": 20.04
+      },
+      "next": {
+        "mature": 5,
+        "immature": 0,
+        "calendarUnknown": 0,
+        "invalid": 0,
+        "missing": 1,
+        "highHit": 5,
+        "limitUp": 2,
+        "down": 0,
+        "flat": 0,
+        "up": 5,
+        "oneLine": 0,
+        "oneLineUnknown": 0,
+        "closeGain": {
+          "min": 4.98,
+          "median": 7.91,
+          "max": 10.05
+        }
+      }
+    },
+    "notSealed": {
+      "rows": 13,
+      "symbols": 13,
+      "down": 4,
+      "flat": 0,
+      "up": 9,
+      "score": {
+        "min": 28,
+        "median": 35,
+        "max": 56
+      },
+      "modelEstimate": {
+        "min": 8,
+        "median": 9,
+        "max": 31
+      },
+      "dayChange": {
+        "min": -6.06,
+        "median": 2.77,
+        "max": 9.54
+      },
+      "next": {
+        "mature": 11,
+        "immature": 0,
+        "calendarUnknown": 0,
+        "invalid": 0,
+        "missing": 2,
+        "highHit": 8,
+        "limitUp": 1,
+        "down": 2,
+        "flat": 0,
+        "up": 9,
+        "oneLine": 0,
+        "oneLineUnknown": 0,
+        "closeGain": {
+          "min": -10.01,
+          "median": 2.6,
+          "max": 10
+        }
+      }
+    }
+  }
+}

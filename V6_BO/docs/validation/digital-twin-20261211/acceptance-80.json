@@ -1544,6 +1544,48 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/README.md",
       "summary": "仅签11/24和11/26原竞价综合分的相对高分历史关联检验：按两日内证券首现去重88股，49封炸可比、39未知；按日中秩和原F02条件置换seed42/1000次，证券数加权AUC19769/41160约48.03%，双侧p约0.846，未检出优势，F05两日区间未知、可交换性未验证。非另一scoreStock的80–100档、历史首知或同版预测、统计优势已证、评分无效、概率校准或净收益。",
       "testedVersion": "各原件及源码准确字节见本回执audit.bindings；最终统一head门禁及正常合并见#168"
+    },
+    {
+      "id": "E-ORIGINAL-FOLLOWUP-20261215-09-J",
+      "kind": "原编号有限真实研究及既有成果继承独审",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/README.md",
+      "summary": "仅签真实留存yier/lianban盘后接力与auczt晚登记学习档的事后策略表现核查，按原类型、日期及版本摘要分组、原交易日历和事件期限读取原完整行有效性。78条接力中75次日可核，25封/50未封及55涨/20跌分列，3未成熟保未知；28条auczt中7事后单列、21条研究登记6封/15未封，次日16涨/2跌/3到期缺件保留。同股复登跨版、板位冲突、晚登记和选择/剪枝偏差不消除，旧评分检验按独立来源另列。仅核这些原路径和可见版本的有限历史表现，不认证全部正式/研究策略、同版衰减、历史首知、完整中央入选或未选分母、概率校准、统计/预测优势、可成交净收益、训练晋级或生产效果。",
+      "testedVersion": "冻结原研究/修前失败/独审准确版本及字节见本audit；统一候选准确head门禁与正常合并沿#168"
+    },
+    {
+      "id": "E-ORIGINAL-FOLLOWUP-20261215-09-N",
+      "kind": "原编号有限真实研究及既有成果继承独审",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/README.md",
+      "summary": "仅签真实留存学习登记的失败信号事后研究：auczt晚登记28条中7条原规则事后单列，21条研究登记6封/15未封，未封中6收跌/9收涨；yier/lianban盘后登记78条中75次日可核，25封/50未封，未封中仍30收涨。原板位冲突、到期缺件、未成熟及选择/剪枝偏差保留，未达封板目标不等下跌或亏损。不签竞价窗内提前发现、全市场/完整中央推荐、概率校准、实际收益、训练晋级或策略优势。",
+      "testedVersion": "冻结原研究/修前失败/独审准确版本及字节见本audit；统一候选准确head门禁与正常合并沿#168"
+    },
+    {
+      "id": "E-ORIGINAL-FOLLOWUP-20261215-30-C",
+      "kind": "原编号有限真实研究及既有成果继承独审",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/README.md",
+      "summary": "仅签2026-11-20至12-07十二份同源归档的“每日龙虎榜单日披露按证券去重的来源净买额合计”代理时序研究；排多日榜与同额重复原因，末日继承09.h，固定首负观察锚及含锚回补零点，通过原资金函数观察11/26越线、11/27保持，并将档内11/28 10:08后的确认可知时间分列。动态披露成员、项目元/分单位及来源净额对买减卖337/630差异和单例正对零均保留；买减卖同锚敏感性不改变该窗口日期但不认证其他误差。仅为此披露集合的有限回补顺序，不签同一群体/席位的真实回流、全市场/机构/超大单流向、跨维排序、历史首知、真实谷底或极端结束、正式QS裁定、供应商/用途认证及交易效果。",
+      "testedVersion": "冻结原研究/修前失败/独审准确版本及字节见本audit；统一候选准确head门禁与正常合并沿#168"
+    },
+    {
+      "id": "E-ORIGINAL-FOLLOWUP-20261215-41-A",
+      "kind": "原编号有限真实研究及既有成果继承独审",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/README.md",
+      "summary": "仅签事先固定的原盘后yier/lianban留存登记及下一交易日同股收盘基准的良好表现研究：78条中75次日可核、55收涨，原同日确认封住59条中46收涨；次日封板25条与收涨55条分列。auczt晚登记21条的16次日收涨作为事后补充分组另列，不混分母。3条接力未成熟、3条竞价到期缺件、原版本/板位冲突、通知选择和剪枝偏差保留。仅价格变化及原目标后效，不签完整候选/未选分母、历史首知、净收益、可成交、概率校准或预测优势。",
+      "testedVersion": "冻结原研究/修前失败/独审准确版本及字节见本audit；统一候选准确head门禁与正常合并沿#168"
+    },
+    {
+      "id": "E-ORIGINAL-FOLLOWUP-20261215-41-B",
+      "kind": "原编号有限真实研究及既有成果继承独审",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/README.md",
+      "summary": "仅签与41.a同一预定原盘后接力组、期限和同股基准的不佳表现研究：75可核次日结果中20收跌，原同日确认封住59条中13收跌；6条板位争议登记仍保留1涨/5跌及全部次日未封。auczt晚登记研究另有2次日收跌，其中1次盘中最高仍命中旧3%事件，不能以最高点覆盖收盘回落。未封板不等收跌或实际亏损，未成熟/缺件不填零；不签全部策略、真实收益、可成交、完整选择分母、退化因果或生产效果。",
+      "testedVersion": "冻结原研究/修前失败/独审准确版本及字节见本audit；统一候选准确head门禁与正常合并沿#168"
+    },
+    {
+      "id": "E-ORIGINAL-FOLLOWUP-20261215-42-A",
+      "kind": "原编号有限真实研究及既有成果继承独审",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/README.md",
+      "summary": "仅签真实留存登记成功事件的原形成字段回顾描述：auczt当日封板6条的原score范围29–41、原模型估值8–10，15条未封中11条亦重合；一进二同日确认封住组的次日封19/未封37，原估值中位数92/91、封单比0.46/0.49且分布重叠。输入来自原登记，未用后效生成特征；事后探索范围、版本、选择/剪枝和来源冲突保留，不据重合取值制定新门槛，不签独占特征、统计优势、因果、概率校准、样本外有效或策略晋级。",
+      "testedVersion": "冻结原研究/修前失败/独审准确版本及字节见本audit；统一候选准确head门禁与正常合并沿#168"
     }
   ],
   "knownData": [
@@ -4509,7 +4551,50 @@
         "V6_BO/docs/validation/digital-twin-20261211/next-original-cohort-20261215/missed-study.cjs",
         "V6_BO/docs/validation/digital-twin-20261211/next-original-cohort-20261215/missed-study.json",
         "V6_BO/docs/validation/digital-twin-20261211/next-original-cohort-20261215/score-test.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/next-original-cohort-20261215/score-test.json"
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-cohort-20261215/score-test.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/CLOCK.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/PLAN.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/SOURCE.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/check.py",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/check.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/PLAN.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/cross-check.py",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/cross-check.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/receipt.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-status-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-status-20261215/before.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-status-20261215/check.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-status-20261215/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-status-20261215/target-before.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/09j-independent/REVIEW-09j-and-exclusions.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/09j-independent/check-existing-identities.py",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/09j-independent/identity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/REVIEW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/audit-1.err",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/audit-v1.py",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/probe.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/probe.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/0366-status-after.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/REVIEW-0366.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/REVIEW-f831.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/abnormal-v1.jsonl",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/abnormal.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/delta.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/delta.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/f831-status-before.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/null-semantics.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/null-semantics.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/recheck.cjs"
       ],
       "evidence": [
         "E-RECENT-PARTIAL",
@@ -4538,7 +4623,9 @@
         "E-ORIGINAL-20261215-09-L",
         "E-ORIGINAL-20261215-09-M",
         "E-ORIGINAL-20261215-09-Q",
-        "E-ORIGINAL-20261215-09-S"
+        "E-ORIGINAL-20261215-09-S",
+        "E-ORIGINAL-FOLLOWUP-20261215-09-J",
+        "E-ORIGINAL-FOLLOWUP-20261215-09-N"
       ],
       "knownLimits": [
         "已定位12-01局部派生市场回执；广度、指数、总成交、原27596B包正文尚未在本盘点定位，不足全市场行情分类。旧600000窗口截至11月，不冒12月。",
@@ -4646,8 +4733,11 @@
         {
           "id": "09.j",
           "requirement": "核查策略表现",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-ORIGINAL-FOLLOWUP-20261215-09-J"
+          ],
+          "proofLimit": "仅签真实留存yier/lianban盘后接力与auczt晚登记学习档的事后策略表现核查，按原类型、日期及版本摘要分组、原交易日历和事件期限读取原完整行有效性。78条接力中75次日可核，25封/50未封及55涨/20跌分列，3未成熟保未知；28条auczt中7事后单列、21条研究登记6封/15未封，次日16涨/2跌/3到期缺件保留。同股复登跨版、板位冲突、晚登记和选择/剪枝偏差不消除，旧评分检验按独立来源另列。仅核这些原路径和可见版本的有限历史表现，不认证全部正式/研究策略、同版衰减、历史首知、完整中央入选或未选分母、概率校准、统计/预测优势、可成交净收益、训练晋级或生产效果。"
         },
         {
           "id": "09.k",
@@ -4679,8 +4769,11 @@
         {
           "id": "09.n",
           "requirement": "研究失败信号",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-ORIGINAL-FOLLOWUP-20261215-09-N"
+          ],
+          "proofLimit": "仅签真实留存学习登记的失败信号事后研究：auczt晚登记28条中7条原规则事后单列，21条研究登记6封/15未封，未封中6收跌/9收涨；yier/lianban盘后登记78条中75次日可核，25封/50未封，未封中仍30收涨。原板位冲突、到期缺件、未成熟及选择/剪枝偏差保留，未达封板目标不等下跌或亏损。不签竞价窗内提前发现、全市场/完整中央推荐、概率校准、实际收益、训练晋级或策略优势。"
         },
         {
           "id": "09.o",
@@ -6510,14 +6603,27 @@
         "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/recovery-current/recovery30b-source-label-errata.json",
         "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/score-independent/REVIEW-9be.md",
         "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/score-independent/check-50e.py",
-        "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/score-independent/identity-result.json"
+        "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/score-independent/identity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-capital/PLAN.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-capital/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-capital/metadata.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-capital/metadata.py",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-capital/result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-capital/study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-capital/verify.py",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-capital/verify.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/capital-independent/REVIEW-c8a.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/capital-independent/check-capital-identity.py",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/capital-independent/identity-result.json"
       ],
       "evidence": [
         "E-DATA",
         "E-REMAINING-AUDIT",
         "E-REMAINING-AUDIT-DATA",
         "E-ORIGINAL-20261215-30-B",
-        "E-ORIGINAL-20261215-30-H"
+        "E-ORIGINAL-20261215-30-H",
+        "E-ORIGINAL-FOLLOWUP-20261215-30-C"
       ],
       "knownLimits": [
         "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。",
@@ -6543,8 +6649,11 @@
         {
           "id": "30.c",
           "requirement": "分析资金恢复顺序",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-ORIGINAL-FOLLOWUP-20261215-30-C"
+          ],
+          "proofLimit": "仅签2026-11-20至12-07十二份同源归档的“每日龙虎榜单日披露按证券去重的来源净买额合计”代理时序研究；排多日榜与同额重复原因，末日继承09.h，固定首负观察锚及含锚回补零点，通过原资金函数观察11/26越线、11/27保持，并将档内11/28 10:08后的确认可知时间分列。动态披露成员、项目元/分单位及来源净额对买减卖337/630差异和单例正对零均保留；买减卖同锚敏感性不改变该窗口日期但不认证其他误差。仅为此披露集合的有限回补顺序，不签同一群体/席位的真实回流、全市场/机构/超大单流向、跨维排序、历史首知、真实谷底或极端结束、正式QS裁定、供应商/用途认证及交易效果。"
         },
         {
           "id": "30.d",
@@ -8729,7 +8838,50 @@
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-chain-source-20261212/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-window-source-20261212/manifest.json",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-window-source-20261212/research-evaluation-protocol.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-window-source-20261212/research-evaluation-protocol.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/CLOCK.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/PLAN.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/SOURCE.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/check.py",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/check.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/PLAN.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/cross-check.py",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/cross-check.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/receipt.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-status-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-status-20261215/before.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-status-20261215/check.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-status-20261215/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-status-20261215/target-before.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/09j-independent/REVIEW-09j-and-exclusions.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/09j-independent/check-existing-identities.py",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/09j-independent/identity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/REVIEW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/audit-1.err",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/audit-v1.py",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/probe.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/probe.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/0366-status-after.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/REVIEW-0366.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/REVIEW-f831.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/abnormal-v1.jsonl",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/abnormal.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/delta.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/delta.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/f831-status-before.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/null-semantics.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/null-semantics.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/recheck.cjs"
       ],
       "evidence": [
         "E-EVAL",
@@ -8750,7 +8902,9 @@
         "E-RISK-PATTERN-REVIEW",
         "E-DAILY-500-PUBLIC",
         "E-DAILY-500-INDEPENDENT",
-        "E-RESUME-INTAKE"
+        "E-RESUME-INTAKE",
+        "E-ORIGINAL-FOLLOWUP-20261215-41-A",
+        "E-ORIGINAL-FOLLOWUP-20261215-41-B"
       ],
       "knownLimits": [
         "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。",
@@ -8765,14 +8919,20 @@
         {
           "id": "41.a",
           "requirement": "研究选中后表现良好的股票",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-ORIGINAL-FOLLOWUP-20261215-41-A"
+          ],
+          "proofLimit": "仅签事先固定的原盘后yier/lianban留存登记及下一交易日同股收盘基准的良好表现研究：78条中75次日可核、55收涨，原同日确认封住59条中46收涨；次日封板25条与收涨55条分列。auczt晚登记21条的16次日收涨作为事后补充分组另列，不混分母。3条接力未成熟、3条竞价到期缺件、原版本/板位冲突、通知选择和剪枝偏差保留。仅价格变化及原目标后效，不签完整候选/未选分母、历史首知、净收益、可成交、概率校准或预测优势。"
         },
         {
           "id": "41.b",
           "requirement": "研究选中后表现不佳的股票",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-ORIGINAL-FOLLOWUP-20261215-41-B"
+          ],
+          "proofLimit": "仅签与41.a同一预定原盘后接力组、期限和同股基准的不佳表现研究：75可核次日结果中20收跌，原同日确认封住59条中13收跌；6条板位争议登记仍保留1涨/5跌及全部次日未封。auczt晚登记研究另有2次日收跌，其中1次盘中最高仍命中旧3%事件，不能以最高点覆盖收盘回落。未封板不等收跌或实际亏损，未成熟/缺件不填零；不签全部策略、真实收益、可成交、完整选择分母、退化因果或生产效果。"
         },
         {
           "id": "41.c",
@@ -8889,9 +9049,54 @@
         "V6_BO/src/core/sample-quality.js",
         "V6_BO/src/core/pick-producer-freeze.js",
         "V6_BO/src/core/pick-review-diagnostics.js",
-        "V6_BO/src/core/research-workspace-analytics.js"
+        "V6_BO/src/core/research-workspace-analytics.js",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/CLOCK.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/PLAN.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/SOURCE.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/check.py",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/check.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/PLAN.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/cross-check.py",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/cross-check.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/receipt.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-status-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-status-20261215/before.txt",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-status-20261215/check.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-status-20261215/receipt.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-relay-status-20261215/target-before.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/09j-independent/REVIEW-09j-and-exclusions.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/09j-independent/check-existing-identities.py",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/09j-independent/identity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/REVIEW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/audit-1.err",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/audit-v1.py",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/audit.py",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/probe.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/probe.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/0366-status-after.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/REVIEW-0366.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/REVIEW-f831.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/abnormal-v1.jsonl",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/abnormal.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/delta.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/delta.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/f831-status-before.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/null-semantics.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/null-semantics.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/recheck.cjs"
       ],
-      "evidence": [],
+      "evidence": [
+        "E-ORIGINAL-FOLLOWUP-20261215-42-A"
+      ],
       "knownLimits": [
         "原冻结/评价/质量分类可复用；全市场未选与正确拒绝完整分母及成熟后效仍须真实冻结样本。"
       ],
@@ -8900,8 +9105,11 @@
         {
           "id": "42.a",
           "requirement": "找成功信号共同特征",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-ORIGINAL-FOLLOWUP-20261215-42-A"
+          ],
+          "proofLimit": "仅签真实留存登记成功事件的原形成字段回顾描述：auczt当日封板6条的原score范围29–41、原模型估值8–10，15条未封中11条亦重合；一进二同日确认封住组的次日封19/未封37，原估值中位数92/91、封单比0.46/0.49且分布重叠。输入来自原登记，未用后效生成特征；事后探索范围、版本、选择/剪枝和来源冲突保留，不据重合取值制定新门槛，不签独占特征、统计优势、因果、概率校准、样本外有效或策略晋级。"
         },
         {
           "id": "42.b",
@@ -20708,8 +20916,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 232,
-    "newCatalogReferences": 121,
+    "catalogAfter": 238,
+    "newCatalogReferences": 127,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -20744,7 +20952,7 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 1285,
+    "assetPathsAfter": 1339,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
@@ -20902,8 +21110,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 232,
-    "newCatalogReferences": 115,
+    "catalogAfter": 238,
+    "newCatalogReferences": 121,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -21339,7 +21547,7 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 1285,
+    "assetPathsAfter": 1339,
     "newLocatedAssetPaths": 127,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
@@ -21808,6 +22016,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/audit.json",
       "sha256": "754c83fe911c62e24e4deeb81be1557a2c5c73d20949ae925bd66c3e6d6d5e21",
       "newConditionCount": 21
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/audit.json",
+      "sha256": "361ad03c4bf84eb9a0ae000c221de65d235edddc4808e6e655e16f5bb4719b24",
+      "newConditionCount": 6
     }
   ],
   "officialArchiveIncrement20261212": {
@@ -22327,5 +22540,9 @@
   "historicalResearchWorkspaceStoreBindings20261215": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/research-workspace-store-source-history-20261215/manifest.json",
     "sha256": "a3644892dbc792aefc550e82c8ff782e0e993b7e84ce8b91c78f67fbd79b2ca0"
+  },
+  "historicalOriginalScopeMarketCycleBindings20261215": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/original-scope-cycle-source-history-20261215/manifest.json",
+    "sha256": "cba4d60f2782ab243ffc9ed60e66ff86f459813e5a83a20e3ab4e2020609c3dd"
   }
 }

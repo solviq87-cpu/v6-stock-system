@@ -1,0 +1,76 @@
+{
+  "head": "a13584b9dae7424f1d7bc6f6a99880cf11803aa5",
+  "scope": "Read-only existing actual-smoke byte/seal/dispatch identities; no callback or research execution",
+  "checks": [
+    {
+      "name": "accurate-source-dtl-original-market-consumers.js",
+      "pass": true
+    },
+    {
+      "name": "accurate-source-dtl-rerun-schedule.js",
+      "pass": true
+    },
+    {
+      "name": "accurate-source-dtl-data-receipt-readiness.js",
+      "pass": true
+    },
+    {
+      "name": "accurate-source-factor-daily-research-cycle.js",
+      "pass": true
+    },
+    {
+      "name": "accurate-source-market-regime.js",
+      "pass": true
+    },
+    {
+      "name": "accurate-source-observed-market-regime.js",
+      "pass": true
+    },
+    {
+      "name": "actual-input-identity-manifestSha256",
+      "pass": true
+    },
+    {
+      "name": "actual-input-identity-originalFileSha256",
+      "pass": true
+    },
+    {
+      "name": "actual-input-identity-envelopeSha256",
+      "pass": true
+    },
+    {
+      "name": "exact-one-sealed-result-and-plan",
+      "pass": true
+    },
+    {
+      "name": "sealed-result-identity",
+      "pass": true
+    },
+    {
+      "name": "sealed-plan-identity",
+      "pass": true
+    },
+    {
+      "name": "sealed-state-identity",
+      "pass": true
+    },
+    {
+      "name": "one-index-result-bound-and-no-recovery-callback",
+      "pass": true
+    },
+    {
+      "name": "partial-recovery-not-dispatched",
+      "pass": true
+    },
+    {
+      "name": "exact-existing-index-aggregate-not-new-market-research",
+      "pass": true
+    },
+    {
+      "name": "first-observer-failure-preserved-and-zero-callback-readback",
+      "pass": true
+    }
+  ],
+  "pass": 17,
+  "fail": 0
+}

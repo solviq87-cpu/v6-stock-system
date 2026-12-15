@@ -1,8 +1,8 @@
 # 原80/452当前未验条件投影
 
-当前候选48/80、392/452，剩32整项、60条件；正式dev仍43/80、371/452，准确候选全部门禁并正常合并后以[#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168)为准。
+本组候选48/80、398/452，剩32整项、54条件；正式dev7089为48/80、392/452，准确新候选全部原门禁成功并正常合并后沿[#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168)登记。
 
-下列60条保持原句、原责任和历史分流依据。不能将继承分类当作全部外部阻塞，研究方法声明可由本线在原授权内提出，不增加第三方先批门槛；新进展及明确数据缺口见[本轮回执](original-scope-acceptance-20261215/README.md)。原83/81条历史快照均保留，80.i继续未验。
+下列54条保持原句和历史责任；旧60/81/83快照保留。继承历史分类不等全部外阻，原接线和方法可由本线继续完成，原件未保存/期限未到才记具体缺口；详[本组](original-followup-learning-market-20261215/README.md)，不重开已验09.b/14.a/47.b。
 
 ## 04.a｜历史全市场重演
 
@@ -45,34 +45,6 @@
 解除/完成条件：DAT/C确认现有来源可用范围及同日完整原件后按原日期积累；不等分钟阻挡日线。
 
 源码/证据：`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`；`V6_BO/src/core/observed-market-regime.js`；`V6_BO/src/core/market-regime.js`；`V6_BO/src/core/market-mechanism-risk.js`。
-
-## 09.j｜近期A股真实行情专项
-
-核查策略表现
-
-状态：未逐条件验收；继承分类：B；责任：C原producer/原研究consumer；QS；DTL。
-
-依据：已有冻结/复盘/共同cohort及分层方法；当前少量unknown/合成标签不能回答近期真实后效。
-
-接线：冻结与成熟读取已有；真实同分母信号/排除→后效→统计消费回执不足
-
-解除/完成条件：沿原producer冻结含正常排除/漏扫原因，待同期限真实标签成熟补跑原统计；不重算旧人工组。
-
-源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`。
-
-## 09.n｜近期A股真实行情专项
-
-研究失败信号
-
-状态：未逐条件验收；继承分类：B；责任：C原producer/原研究consumer；QS；DTL。
-
-依据：已有冻结/复盘/共同cohort及分层方法；当前少量unknown/合成标签不能回答近期真实后效。
-
-接线：冻结与成熟读取已有；真实同分母信号/排除→后效→统计消费回执不足
-
-解除/完成条件：沿原producer冻结含正常排除/漏扫原因，待同期限真实标签成熟补跑原统计；不重算旧人工组。
-
-源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`。
 
 ## 09.o｜近期A股真实行情专项
 
@@ -410,20 +382,6 @@
 
 源码/证据：`V6_BO/src/core/observed-market-regime.js`；`V6_BO/src/core/market-regime.js`；`V6_BO/src/core/market-mechanism-risk.js`；`V6_BO/src/core/market-linkage-history.js`；`V6_BO/src/core/research-workspace.js`；`V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`。
 
-## 30.c｜市场风险恢复研究
-
-分析资金恢复顺序
-
-状态：未逐条件验收；继承分类：E；责任：DAT/C资金；QS。
-
-依据：资金恢复顺序需要真实合格资金时序，现有价格强弱不能代用。
-
-接线：原联动可用；真实资金时序缺
-
-解除/完成条件：合法同口径资金多日回执及首次可知；不造净流入。
-
-源码/证据：`V6_BO/src/core/market-linkage-history.js`；`V6_BO/src/core/research-workspace.js`；`V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json`。
-
 ## 30.d｜市场风险恢复研究
 
 分析板块恢复顺序
@@ -536,34 +494,6 @@
 
 源码/证据：`V6_BO/docs/validation/digital-twin-20261211/capacity-study.cjs`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/docs/validation/digital-twin-20261211/cap-size-consumer-20261212/consumer.cjs`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`。
 
-## 41.a｜四类样本体系
-
-研究选中后表现良好的股票
-
-状态：未逐条件验收；继承分类：B；责任：C producer/复盘；QS标签；DTL。
-
-依据：原strategyCompetition确分selected/rejected后效；旧40人工标签并非四类真实股，且漏选正例非空未证。
-
-接线：统计consumer已有；真实四类同分母成熟标签接续不足
-
-解除/完成条件：原冻结保全部候选/排除/扫描原因，按同期限/费用补真实成熟后效；不拿null当0。
-
-源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`。
-
-## 41.b｜四类样本体系
-
-研究选中后表现不佳的股票
-
-状态：未逐条件验收；继承分类：B；责任：C producer/复盘；QS标签；DTL。
-
-依据：原strategyCompetition确分selected/rejected后效；旧40人工标签并非四类真实股，且漏选正例非空未证。
-
-接线：统计consumer已有；真实四类同分母成熟标签接续不足
-
-解除/完成条件：原冻结保全部候选/排除/扫描原因，按同期限/费用补真实成熟后效；不拿null当0。
-
-源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`。
-
 ## 41.c｜四类样本体系
 
 研究未选中但后来表现突出的股票
@@ -591,20 +521,6 @@
 解除/完成条件：原冻结保全部候选/排除/扫描原因，按同期限/费用补真实成熟后效；不拿null当0。
 
 源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`。
-
-## 42.a｜成功案例研究
-
-找成功信号共同特征
-
-状态：未逐条件验收；继承分类：B；责任：QS统计/特征；C原归档；DTL。
-
-依据：已有原特征/事件超额/置信方法，不能以两人工事件证明成功共同特征或统计优势。
-
-接线：方法具备；真实成功样本与基准成熟消费不足
-
-解除/完成条件：原成功样本、共同分母/环境/基准与独立时期够用后复用统计；不反造成功信号。
-
-源码/证据：`V6_BO/src/core/daily-pick-review.js`；`V6_BO/src/core/pick-review-diagnostics.js`；`V6_BO/src/core/pick-producer-freeze.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`。
 
 ## 42.b｜成功案例研究
 

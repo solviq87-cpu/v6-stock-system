@@ -1,0 +1,53 @@
+{
+  "head": "14e9af14b2ae62d3430983409a8a5ccf8fe5aed3",
+  "before": "33752792",
+  "probes": 48,
+  "report": {
+    "legacy-auction-learning-research-projection": {
+      "oldStatusMatches": true,
+      "counts": {
+        "total": 28,
+        "pending": 0,
+        "matured": 21,
+        "live": 21,
+        "backtest": 0,
+        "posthoc": 7,
+        "void": 0,
+        "invalid": 0,
+        "malformed": 0
+      },
+      "relay": {
+        "postClose": 0,
+        "sealed": 0,
+        "notSealed": 0,
+        "unknown": 0,
+        "notSealedWithNext": 0,
+        "otherOrUnknownClock": 0
+      },
+      "retainedNegative": 0
+    },
+    "legacy-zt-learning-private-research-projection": {
+      "oldStatusMatches": true,
+      "counts": {
+        "total": 78,
+        "pending": 3,
+        "matured": 18,
+        "live": 21,
+        "backtest": 0,
+        "posthoc": 57,
+        "void": 0,
+        "invalid": 0,
+        "malformed": 0
+      },
+      "relay": {
+        "postClose": 78,
+        "sealed": 59,
+        "notSealed": 6,
+        "unknown": 13,
+        "notSealedWithNext": 6,
+        "otherOrUnknownClock": 0
+      },
+      "retainedNegative": 6
+    }
+  }
+}

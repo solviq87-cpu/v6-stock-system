@@ -1,0 +1,481 @@
+{
+  "pins": {
+    "PLAN.md": "4754561f3a7e279e82e2ce635d8b46da44d0c12c3a9734d275157e91c84c8bd7",
+    "metadata.json": "38571ba7ba6b14798c7a9dc28c2bc8dd88cdd42ef2f464425ca3168aa9aca31b",
+    "../result.json": "04f357c2d8b7b94eed7a691da3e4a3c48db1385f55249ac4f36617b26d3ac285",
+    "../../../../../src/core/observed-market-regime.js": "1278ac4c3f0c4de9f7e18aaea787027726126ffaa7f789b23b51cbbe052455ca"
+  },
+  "asOf": "2026-12-15T18:14:00.000+08:00",
+  "scope": "打板客每日龙虎榜单日披露按证券去重的来源净买额合计",
+  "unit": "CNY",
+  "storageUnit": "fen",
+  "dates": [
+    "2026-11-20",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07"
+  ],
+  "days": [
+    {
+      "day": "2026-11-20",
+      "source": "打板客 · 交易所龙虎榜披露",
+      "knownAt": 1795362842029,
+      "publishedAt": 1795169446000,
+      "single": 54,
+      "multiExcluded": 18,
+      "uniqueSingle": 48,
+      "repeatedReasons": 6,
+      "positive": 30,
+      "negative": 18,
+      "zero": 0,
+      "reportedNetCents": 130113000000,
+      "buyLessSellCents": 130326000000,
+      "notExact": 22,
+      "oppositeSigns": 0,
+      "status": "observed",
+      "inherited09h": false
+    },
+    {
+      "day": "2026-11-23",
+      "source": "打板客 · 交易所龙虎榜披露",
+      "knownAt": 1795441514753,
+      "publishedAt": 1795441044000,
+      "single": 65,
+      "multiExcluded": 21,
+      "uniqueSingle": 55,
+      "repeatedReasons": 10,
+      "positive": 29,
+      "negative": 26,
+      "zero": 0,
+      "reportedNetCents": 55709000000,
+      "buyLessSellCents": 55505000000,
+      "notExact": 35,
+      "oppositeSigns": 0,
+      "status": "observed",
+      "inherited09h": false
+    },
+    {
+      "day": "2026-11-24",
+      "source": "打板客 · 交易所龙虎榜披露",
+      "knownAt": 1795519506376,
+      "publishedAt": 1795513870000,
+      "single": 47,
+      "multiExcluded": 23,
+      "uniqueSingle": 44,
+      "repeatedReasons": 3,
+      "positive": 17,
+      "negative": 27,
+      "zero": 0,
+      "reportedNetCents": -76217000000,
+      "buyLessSellCents": -76339000000,
+      "notExact": 23,
+      "oppositeSigns": 1,
+      "status": "observed",
+      "inherited09h": false
+    },
+    {
+      "day": "2026-11-25",
+      "source": "打板客 · 交易所龙虎榜披露",
+      "knownAt": 1795629084232,
+      "publishedAt": 1795600843000,
+      "single": 51,
+      "multiExcluded": 20,
+      "uniqueSingle": 50,
+      "repeatedReasons": 1,
+      "positive": 19,
+      "negative": 31,
+      "zero": 0,
+      "reportedNetCents": -32696000000,
+      "buyLessSellCents": -32689000000,
+      "notExact": 29,
+      "oppositeSigns": 0,
+      "status": "observed",
+      "inherited09h": false
+    },
+    {
+      "day": "2026-11-26",
+      "source": "打板客 · 交易所龙虎榜披露",
+      "knownAt": 1795687403063,
+      "publishedAt": 1795686636000,
+      "single": 61,
+      "multiExcluded": 23,
+      "uniqueSingle": 54,
+      "repeatedReasons": 7,
+      "positive": 27,
+      "negative": 27,
+      "zero": 0,
+      "reportedNetCents": 110490000000,
+      "buyLessSellCents": 110990000000,
+      "notExact": 29,
+      "oppositeSigns": 0,
+      "status": "observed",
+      "inherited09h": false
+    },
+    {
+      "day": "2026-11-27",
+      "source": "打板客 · 交易所龙虎榜披露",
+      "knownAt": 1795831682491,
+      "publishedAt": 1795784464000,
+      "single": 61,
+      "multiExcluded": 15,
+      "uniqueSingle": 52,
+      "repeatedReasons": 9,
+      "positive": 30,
+      "negative": 22,
+      "zero": 0,
+      "reportedNetCents": 158468000000,
+      "buyLessSellCents": 158912000000,
+      "notExact": 26,
+      "oppositeSigns": 0,
+      "status": "observed",
+      "inherited09h": false
+    },
+    {
+      "day": "2026-11-30",
+      "source": "打板客 · 交易所龙虎榜披露",
+      "knownAt": 1796051083925,
+      "publishedAt": 1796045497000,
+      "single": 59,
+      "multiExcluded": 33,
+      "uniqueSingle": 52,
+      "repeatedReasons": 7,
+      "positive": 31,
+      "negative": 21,
+      "zero": 0,
+      "reportedNetCents": 77614000000,
+      "buyLessSellCents": 77133000000,
+      "notExact": 32,
+      "oppositeSigns": 0,
+      "status": "observed",
+      "inherited09h": false
+    },
+    {
+      "day": "2026-12-01",
+      "source": "打板客 · 交易所龙虎榜披露",
+      "knownAt": 1796142796384,
+      "publishedAt": 1796131288000,
+      "single": 59,
+      "multiExcluded": 44,
+      "uniqueSingle": 56,
+      "repeatedReasons": 3,
+      "positive": 25,
+      "negative": 31,
+      "zero": 0,
+      "reportedNetCents": 28602000000,
+      "buyLessSellCents": 28704000000,
+      "notExact": 26,
+      "oppositeSigns": 0,
+      "status": "observed",
+      "inherited09h": false
+    },
+    {
+      "day": "2026-12-02",
+      "source": "打板客 · 交易所龙虎榜披露",
+      "knownAt": 1796219017321,
+      "publishedAt": 1796217651000,
+      "single": 59,
+      "multiExcluded": 26,
+      "uniqueSingle": 54,
+      "repeatedReasons": 5,
+      "positive": 25,
+      "negative": 29,
+      "zero": 0,
+      "reportedNetCents": 1354000000,
+      "buyLessSellCents": 1571000000,
+      "notExact": 24,
+      "oppositeSigns": 0,
+      "status": "observed",
+      "inherited09h": false
+    },
+    {
+      "day": "2026-12-03",
+      "source": "打板客 · 交易所龙虎榜披露",
+      "knownAt": 1796323636326,
+      "publishedAt": 1796304071000,
+      "single": 57,
+      "multiExcluded": 25,
+      "uniqueSingle": 53,
+      "repeatedReasons": 4,
+      "positive": 31,
+      "negative": 22,
+      "zero": 0,
+      "reportedNetCents": 136472000000,
+      "buyLessSellCents": 136563000000,
+      "notExact": 30,
+      "oppositeSigns": 0,
+      "status": "observed",
+      "inherited09h": false
+    },
+    {
+      "day": "2026-12-04",
+      "source": "打板客 · 交易所龙虎榜披露",
+      "knownAt": 1796392582829,
+      "publishedAt": 1796391108000,
+      "single": 58,
+      "multiExcluded": 28,
+      "uniqueSingle": 55,
+      "repeatedReasons": 3,
+      "positive": 31,
+      "negative": 24,
+      "zero": 0,
+      "reportedNetCents": 83249000000,
+      "buyLessSellCents": 83320000000,
+      "notExact": 21,
+      "oppositeSigns": 0,
+      "status": "observed",
+      "inherited09h": false
+    },
+    {
+      "day": "2026-12-07",
+      "source": "打板客 · 交易所龙虎榜披露",
+      "knownAt": 1796653808442,
+      "publishedAt": 1796649682000,
+      "single": 59,
+      "multiExcluded": 24,
+      "uniqueSingle": 57,
+      "repeatedReasons": 2,
+      "positive": 30,
+      "negative": 27,
+      "zero": 0,
+      "reportedNetCents": 20010000000,
+      "buyLessSellCents": 19815000000,
+      "notExact": 40,
+      "oppositeSigns": 0,
+      "status": "observed",
+      "inherited09h": true
+    }
+  ],
+  "complete": true,
+  "originalProjection": {
+    "schemaVersion": 1,
+    "kind": "dtl-capital-recovery-order",
+    "originalConditions": [
+      "30.c"
+    ],
+    "canTrade": false,
+    "autoPromotion": false,
+    "acceptanceRegistered": false,
+    "status": "descriptive-only",
+    "scope": "打板客每日龙虎榜单日披露按证券去重的来源净买额合计",
+    "troughDate": "2026-11-24",
+    "series": [
+      {
+        "tradeDate": "2026-11-25",
+        "netFlow": -326960000,
+        "cumulativeNetFlow": -326960000
+      },
+      {
+        "tradeDate": "2026-11-26",
+        "netFlow": 1104900000,
+        "cumulativeNetFlow": 777940000
+      },
+      {
+        "tradeDate": "2026-11-27",
+        "netFlow": 1584680000,
+        "cumulativeNetFlow": 2362620000
+      },
+      {
+        "tradeDate": "2026-11-30",
+        "netFlow": 776140000,
+        "cumulativeNetFlow": 3138760000
+      },
+      {
+        "tradeDate": "2026-12-01",
+        "netFlow": 286020000,
+        "cumulativeNetFlow": 3424780000
+      },
+      {
+        "tradeDate": "2026-12-02",
+        "netFlow": 13540000,
+        "cumulativeNetFlow": 3438320000
+      },
+      {
+        "tradeDate": "2026-12-03",
+        "netFlow": 1364720000,
+        "cumulativeNetFlow": 4803040000
+      },
+      {
+        "tradeDate": "2026-12-04",
+        "netFlow": 832490000,
+        "cumulativeNetFlow": 5635530000
+      },
+      {
+        "tradeDate": "2026-12-07",
+        "netFlow": 200100000,
+        "cumulativeNetFlow": 5835630000
+      }
+    ],
+    "missingDays": [],
+    "invalidRows": 0,
+    "duplicateDays": [],
+    "cumulativeRecoveryThreshold": 762170000,
+    "futureKnownExcluded": 0,
+    "outOfCalendarRows": 0,
+    "cumulativeNetFlow": 5835630000,
+    "recoveryDate": "2026-11-26",
+    "sessionsToRecover": 2,
+    "recoveryVerdict": "recovered-by-qs-threshold-descriptive",
+    "reason": null,
+    "capitalInferredFromPrice": false,
+    "crossDimensionOrder": "unknown-not-supplied-here",
+    "limitations": [
+      "资金只认显式同scope净流原件，不由价量推断；缺日时恢复日保持unknown",
+      "本投影只给资金维恢复时点，跨维恢复顺序须与其余维度同窗序列合并后判定"
+    ]
+  },
+  "reported": {
+    "anchor": "2026-11-24",
+    "beginsNegative": true,
+    "path": [
+      {
+        "day": "2026-11-24",
+        "netCents": -76217000000,
+        "cumulativeCents": -76217000000,
+        "requiredArchiveClock": "2026-11-24T19:25:06.376+08:00"
+      },
+      {
+        "day": "2026-11-25",
+        "netCents": -32696000000,
+        "cumulativeCents": -108913000000,
+        "requiredArchiveClock": "2026-11-26T01:51:24.232+08:00"
+      },
+      {
+        "day": "2026-11-26",
+        "netCents": 110490000000,
+        "cumulativeCents": 1577000000,
+        "requiredArchiveClock": "2026-11-26T18:03:23.063+08:00"
+      },
+      {
+        "day": "2026-11-27",
+        "netCents": 158468000000,
+        "cumulativeCents": 160045000000,
+        "requiredArchiveClock": "2026-11-28T10:08:02.491+08:00"
+      },
+      {
+        "day": "2026-11-30",
+        "netCents": 77614000000,
+        "cumulativeCents": 237659000000,
+        "requiredArchiveClock": "2026-11-30T23:04:43.925+08:00"
+      },
+      {
+        "day": "2026-12-01",
+        "netCents": 28602000000,
+        "cumulativeCents": 266261000000,
+        "requiredArchiveClock": "2026-12-02T00:33:16.384+08:00"
+      },
+      {
+        "day": "2026-12-02",
+        "netCents": 1354000000,
+        "cumulativeCents": 267615000000,
+        "requiredArchiveClock": "2026-12-02T21:43:37.321+08:00"
+      },
+      {
+        "day": "2026-12-03",
+        "netCents": 136472000000,
+        "cumulativeCents": 404087000000,
+        "requiredArchiveClock": "2026-12-04T02:47:16.326+08:00"
+      },
+      {
+        "day": "2026-12-04",
+        "netCents": 83249000000,
+        "cumulativeCents": 487336000000,
+        "requiredArchiveClock": "2026-12-04T21:56:22.829+08:00"
+      },
+      {
+        "day": "2026-12-07",
+        "netCents": 20010000000,
+        "cumulativeCents": 507346000000,
+        "requiredArchiveClock": "2026-12-07T22:30:08.442+08:00"
+      }
+    ],
+    "firstCrossing": "2026-11-26",
+    "firstConfirmedStart": "2026-11-26",
+    "confirmation": "2026-11-27",
+    "confirmationKnownByArchive": "2026-11-28T10:08:02.491+08:00",
+    "verdict": "confirmed"
+  },
+  "arithmeticSensitivity": {
+    "anchor": "2026-11-24",
+    "beginsNegative": true,
+    "path": [
+      {
+        "day": "2026-11-24",
+        "netCents": -76339000000,
+        "cumulativeCents": -76339000000,
+        "requiredArchiveClock": "2026-11-24T19:25:06.376+08:00"
+      },
+      {
+        "day": "2026-11-25",
+        "netCents": -32689000000,
+        "cumulativeCents": -109028000000,
+        "requiredArchiveClock": "2026-11-26T01:51:24.232+08:00"
+      },
+      {
+        "day": "2026-11-26",
+        "netCents": 110990000000,
+        "cumulativeCents": 1962000000,
+        "requiredArchiveClock": "2026-11-26T18:03:23.063+08:00"
+      },
+      {
+        "day": "2026-11-27",
+        "netCents": 158912000000,
+        "cumulativeCents": 160874000000,
+        "requiredArchiveClock": "2026-11-28T10:08:02.491+08:00"
+      },
+      {
+        "day": "2026-11-30",
+        "netCents": 77133000000,
+        "cumulativeCents": 238007000000,
+        "requiredArchiveClock": "2026-11-30T23:04:43.925+08:00"
+      },
+      {
+        "day": "2026-12-01",
+        "netCents": 28704000000,
+        "cumulativeCents": 266711000000,
+        "requiredArchiveClock": "2026-12-02T00:33:16.384+08:00"
+      },
+      {
+        "day": "2026-12-02",
+        "netCents": 1571000000,
+        "cumulativeCents": 268282000000,
+        "requiredArchiveClock": "2026-12-02T21:43:37.321+08:00"
+      },
+      {
+        "day": "2026-12-03",
+        "netCents": 136563000000,
+        "cumulativeCents": 404845000000,
+        "requiredArchiveClock": "2026-12-04T02:47:16.326+08:00"
+      },
+      {
+        "day": "2026-12-04",
+        "netCents": 83320000000,
+        "cumulativeCents": 488165000000,
+        "requiredArchiveClock": "2026-12-04T21:56:22.829+08:00"
+      },
+      {
+        "day": "2026-12-07",
+        "netCents": 19815000000,
+        "cumulativeCents": 507980000000,
+        "requiredArchiveClock": "2026-12-07T22:30:08.442+08:00"
+      }
+    ],
+    "firstCrossing": "2026-11-26",
+    "firstConfirmedStart": "2026-11-26",
+    "confirmation": "2026-11-27",
+    "confirmationKnownByArchive": "2026-11-28T10:08:02.491+08:00",
+    "verdict": "confirmed"
+  },
+  "historicalKnowledgeCertified": false,
+  "sameSecurities": false,
+  "crossScopeRanking": false,
+  "canTrade": false,
+  "canNotify": false
+}

@@ -1,0 +1,67 @@
+{
+  "referenceHead": "0366b36a5ba85a79616ea5e0552aff6eff928849",
+  "referenceTree": "8689800df6c598a15c9fbc3a827e94b71d82154e",
+  "priorIndependentResearchHead": "14e9af14b2ae62d3430983409a8a5ccf8fe5aed3",
+  "checks": [
+    {
+      "name": "prior-reviewed-artifact-docs/validation/digital-twin-20261211/next-original-learning-20261215/PLAN.md",
+      "pass": true
+    },
+    {
+      "name": "prior-reviewed-artifact-docs/validation/digital-twin-20261211/next-original-learning-20261215/CLOCK.md",
+      "pass": true
+    },
+    {
+      "name": "prior-reviewed-artifact-docs/validation/digital-twin-20261211/next-original-learning-20261215/result.json",
+      "pass": true
+    },
+    {
+      "name": "prior-reviewed-artifact-docs/validation/digital-twin-20261211/next-original-relay-20261215/PLAN.md",
+      "pass": true
+    },
+    {
+      "name": "prior-reviewed-artifact-docs/validation/digital-twin-20261211/next-original-relay-20261215/result.json",
+      "pass": true
+    },
+    {
+      "name": "prior-reviewed-artifact-docs/validation/digital-twin-20261211/next-original-relay-20261215/receipt.json",
+      "pass": true
+    },
+    {
+      "name": "same-parent-calendar-cutoff-with-distinct-projection-identities",
+      "pass": true
+    },
+    {
+      "name": "relay-explicit-type-and-daily-version-groups-exist",
+      "pass": true
+    },
+    {
+      "name": "relay-existing-positive-negative-unknown-denominators",
+      "pass": true
+    },
+    {
+      "name": "relay-versions-not-used-for-same-version-decay",
+      "pass": true
+    },
+    {
+      "name": "auction-two-days-version-groups-and-original-clock-exclusion",
+      "pass": true
+    },
+    {
+      "name": "prior-independent-review-records-same-groups",
+      "pass": true
+    },
+    {
+      "name": "prior-status-fix-control-identity-kept",
+      "pass": true
+    },
+    {
+      "name": "original-eight-condition-texts-not-changed",
+      "pass": true
+    }
+  ],
+  "pass": 14,
+  "fail": 0,
+  "scope": "Existing artifact identity and original text only; no new per-security statistics or old experiment rerun",
+  "formalAcceptanceRegistered": false
+}

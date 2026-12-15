@@ -1,0 +1,125 @@
+{
+  "kind": "original22b25a26a-joined-evidence-and-identifiability-plan",
+  "originalIds": [
+    "22.b",
+    "25.a",
+    "26.a"
+  ],
+  "frozenAtUtc": "2026-12-15T08:45:59.783267+00:00",
+  "studyStatus": "frozen-before-new-join-and-interval-computation; sources previously inspected disclosed, not blinded preregistration",
+  "sourceRefs": {
+    "marketStudy": {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/recovery30b-held-originals-result.json",
+      "bytes": 82664,
+      "sha256": "f54d783f8c56df01f51484710c394b7e6aedeae05e803183ebc315dbdd76ea5d"
+    },
+    "oldIndexStudy": {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/index22b-original-consumer.json",
+      "bytes": 17049,
+      "sha256": "db786c95127e7bf5fca7456763ca95c323c89556293ba0c15066f30dd9380efe"
+    },
+    "sourceOriginals": {
+      "path": "/workspace/recovery-evidence/dabanke-existing-originals-readout.json",
+      "bytes": 2179,
+      "sha256": "da490e208e7c5c74fa36c7b573ea24750dcf6e4e17edc383ffd7f786a988d063"
+    },
+    "classificationSource": {
+      "path": "/workspace/rerun-consumers/V6_BO/src/core/market-regime.js",
+      "bytes": 8155,
+      "sha256": "42df8be8520960728d91801ef37452ea8ccf3226188f21dae783620dcc95ce29"
+    },
+    "transitionSource": {
+      "path": "/workspace/rerun-consumers/V6_BO/src/core/observed-market-regime.js",
+      "bytes": 21269,
+      "sha256": "1278ac4c3f0c4de9f7e18aaea787027726126ffaa7f789b23b51cbbe052455ca"
+    }
+  },
+  "window": {
+    "from": "2026-11-20",
+    "through": "2026-12-07",
+    "referenceQuoteDay": "2026-11-19",
+    "dates": [
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27",
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07"
+    ],
+    "selection": "all12 existing same-source market archive days, exact joined index dates; use previously retained source price points/daily changes only. No use of later12/08-14 prices for matched-market validation."
+  },
+  "22b": {
+    "purpose": "measure observable evidence signatures relevant to distinguishing weak rebound, price/trend repair, risk-pressure easing and real reversal; never force four latent categories from these proxies",
+    "facts": [
+      {
+        "name": "index-up-breadth-negative",
+        "definition": "all3 already-computed daily index changes>0 while provider net breadth<0",
+        "meaning": "observable index rebound without advancing-stock majority; not a scientific weak-rebound class by itself"
+      },
+      {
+        "name": "price-reference-repair",
+        "definition": "for each index P(date)/P(11/19)-1>=0 and next declared joined session also>=0; joint flag requires all3 and net breadth>=0 on both sessions",
+        "meaning": "full retracement to a fixed pre-window reference for this index quote path, not permanent market reversal or extreme-ended event"
+      },
+      {
+        "name": "observed-risk-pressure-easing",
+        "definition": "both provider declining-share=dec/observed and limit-down-share=downLimit/observed lower than preceding joined session",
+        "meaning": "two disclosed observable risk-pressure statistics ease; does not prove risk permanently released or causal regime change"
+      }
+    ],
+    "counterevidence": "after first joint price-and-breadth repair confirmation, enumerate every remaining joined session; retain any renewed negative breadth/all-index decline, including first such date; no event reselection",
+    "noArbitraryClassThreshold": "natural price reference1/sign0 and existing next-session confirmation only; no 3/5/10 fixture thresholds or optimization; no latent true-reversal label assigned",
+    "originalConsumerReuse": "reuse stored original22b measurements and original market facts; this is a new joined evidence/identifiability analysis, not rerunning original57 measurement or implementing a new formal classifier"
+  },
+  "25a": {
+    "purpose": "conditional identifiability of the existing fixed classifyMarket rules from the actually available reported breadth feature, while the five other independent scores are not observed",
+    "reportedBreadthFeature": "b=round(100*adv/observed,2), matching existing breadth-score expression as conditional source statistic; aggregate not asserted qualified stock-by-stock evidence",
+    "unknownScores": "indexTrendScore,marketVolumeScore,riskScore,volatilityScore,sentimentScore stay unobserved within existing0..100 score domain; no observed values assigned",
+    "rawAttackBounds": [
+      "0.28*b-12",
+      "0.28*b+60"
+    ],
+    "defensiveBounds": [
+      "0.25*(100-b)",
+      "100-0.25*b"
+    ],
+    "feasibleRegimesAnalytically": {
+      "neutral": "always feasible with unknown-score lower bounds; conceptual feasibility only, not actual scores",
+      "risk_off": "always feasible with defensive upper bound>=75",
+      "mean_reversion": "always feasible using the existing volatility65/trend<50 branch while earlier branches avoidable",
+      "risk_on": "possible iff0.28*b+60>=66 under existing branch",
+      "trend": "possible iff b>=52 under existing branch"
+    },
+    "originalConsumer": "call classifyMarket({breadthScore:b}) per actual12 day to retain original observedInputs/coverage/missingFields; any legacy50-based regime/weights are diagnostics only, observedRegime remains null, never used as market truth",
+    "result": "possible-state sets and unidentifiability, not synthetic-filled bull/bear classification; user8-state mapping remains explicit partial/unidentified"
+  },
+  "26a": {
+    "purpose": "identify whether actual market-state transitions are determined by these12 observations",
+    "originalConsumer": "projectRegimeTransitions for12 explicitly unknown/null derived regime rows, with derived-known date=current research date rather than backdated provider clock; returned transitionCount0 means no known transitions counted, not observed real0",
+    "feasibility": "because neutral and risk_off remain feasible on every joined date, constant or alternating admissible state assignments permit0..11 transitions. These are logical bounds under the existing rules, not invented observed market scenarios or new trials",
+    "noFalseUpgrade": "no risk_on/off label is assigned to an index proxy; no claim of actual strong-to-weak/weak-to-strong transitions or eight-state research completion"
+  },
+  "executionBudget": {
+    "newJoinAnalysisRuns": 1,
+    "classifyMarketPartialInputCalls": 12,
+    "unknownTransitionProjectionCalls": 1,
+    "hypothesisOptimizationTrials": 0,
+    "marketReplays": 0,
+    "old57MeasurementReruns": 0
+  },
+  "limitations": [
+    "original12 archives and old index study are actually held production-derived evidence, not vendor-independent authenticity",
+    "declared market scope and index scope differ and are labeled; no wholemarket promotion",
+    "effective/total counts and memberships vary by date; all raw denominators and missing coverage retained",
+    "new research definitions/mapping are research-only; official strategy/score thresholds and acceptance standards unchanged",
+    "source data already inspected, not prospective/OOS; all unknown/negative/contradicting outcomes retained",
+    "no new source acquisition, production, notification, source/test/ledger changes"
+  ],
+  "completionBoundary": "actual calculations and identifiability conclusions are next-batch evidence. Neither this plan/report nor unavailable four-class labels complete original22.b/25.a/26.a by themselves."
+}

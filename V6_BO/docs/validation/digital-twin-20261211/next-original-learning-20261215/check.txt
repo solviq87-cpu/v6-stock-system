@@ -1,0 +1,13 @@
+2026-11-25 {'success': 2, 'failure': 5, 'failureInBothRanges': 4}
+2026-11-27 {'success': 4, 'failure': 10, 'failureInBothRanges': 6}
+beforeClose {'success': 6, 'failure': 15, 'failureInBothRanges': 11}
+firstOnly {'success': 6, 'failure': 13, 'failureInBothRanges': 9}
+verified restricted chronology, same and next outcomes, group denominators and feature ranges
+live up {'n': 16, 'symbols': 14, 'byDate': {'20261125': 5, '20261127': 11}, 'sameDaySealed': 5, 'nextHighHit': 14, 'closeRange': (1.54, 4.8, 10.05)}
+live down {'n': 2, 'symbols': 2, 'byDate': {'20261125': 2}, 'sameDaySealed': 0, 'nextHighHit': 1, 'closeRange': (-10.01, -6.35, -2.69)}
+live flat n=0
+live unknown {'n': 3, 'symbols': 3, 'byDate': {'20261127': 3}, 'sameDaySealed': 1, 'nextHighHit': None, 'closeRange': None}
+firstOnly up {'n': 14, 'symbols': 14, 'byDate': {'20261125': 5, '20261127': 9}, 'sameDaySealed': 5, 'nextHighHit': 12, 'closeRange': (1.54, 4.8, 10.05)}
+firstOnly down {'n': 2, 'symbols': 2, 'byDate': {'20261125': 2}, 'sameDaySealed': 0, 'nextHighHit': 1, 'closeRange': (-10.01, -6.35, -2.69)}
+firstOnly flat n=0
+firstOnly unknown {'n': 3, 'symbols': 3, 'byDate': {'20261127': 3}, 'sameDaySealed': 1, 'nextHighHit': None, 'closeRange': None}

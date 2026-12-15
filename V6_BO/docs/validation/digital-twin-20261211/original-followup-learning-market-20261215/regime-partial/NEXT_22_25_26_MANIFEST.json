@@ -1,0 +1,131 @@
+{
+  "originalIds": [
+    "22.b",
+    "25.a",
+    "26.a"
+  ],
+  "scope": "next batch research only; root frozen source/ledger/candidate packet unchanged by this agent",
+  "artifacts": [
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/NEXT_22_25_26_PLAN.json",
+      "bytes": 7579,
+      "sha256": "aefaaa6c62ee7d07e9da94f620ea79386074ac8ed62235f13ecb314c519e6489"
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/NEXT_22_25_26_PLAN.md",
+      "bytes": 1711,
+      "sha256": "d3b47a1971dc0ceee9c1343185027e73cefe50ab1beb0106c6e5439e7f2ea186"
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/NEXT_22_25_26_RESULT.json",
+      "bytes": 63444,
+      "sha256": "c9b21c9bba5294b515e144f8b17f32631197cd516a5925ba0a9f26d635a6c748"
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/NEXT_22_25_26_INDEPENDENT.json",
+      "bytes": 22945,
+      "sha256": "e25211a03619d028e6435fd95f641555b6f19159c5b244ef0e2e59662e479f95"
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/NEXT_22_25_26_READOUT.md",
+      "bytes": 8359,
+      "sha256": "117f2d0b3d4cd6f345a82e08a2cf8b9f1657fcfc2520ee9c1cfeca8bc8ff8cee"
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/next22-25-26-identifiability.cjs",
+      "bytes": 9142,
+      "sha256": "6a80401c6c02ee76567ac6588c59e7856a2299bdd48f4e929d4dfc15b880decd"
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/next22-25-26-independent.py",
+      "bytes": 3514,
+      "sha256": "800e0562b06b378e0d6de8be35d4174537e14b8f3644270af2f301a4c0b9e3e2"
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/recovery30b-held-originals-result.json",
+      "bytes": 82664,
+      "sha256": "f54d783f8c56df01f51484710c394b7e6aedeae05e803183ebc315dbdd76ea5d"
+    },
+    {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/index22b-original-consumer.json",
+      "bytes": 17049,
+      "sha256": "db786c95127e7bf5fca7456763ca95c323c89556293ba0c15066f30dd9380efe"
+    },
+    {
+      "path": "/workspace/recovery-evidence/dabanke-existing-originals-readout.json",
+      "bytes": 2179,
+      "sha256": "da490e208e7c5c74fa36c7b573ea24750dcf6e4e17edc383ffd7f786a988d063"
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/src/core/market-regime.js",
+      "bytes": 8155,
+      "sha256": "42df8be8520960728d91801ef37452ea8ccf3226188f21dae783620dcc95ce29"
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/src/core/observed-market-regime.js",
+      "bytes": 21269,
+      "sha256": "1278ac4c3f0c4de9f7e18aaea787027726126ffaa7f789b23b51cbbe052455ca"
+    }
+  ],
+  "originalSourceArchives": [
+    {
+      "path": "/workspace/private-prod-evidence/dabanke-2026-11-20.json",
+      "sha256": "071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a"
+    },
+    {
+      "path": "/workspace/private-prod-evidence/dabanke-2026-11-23.json",
+      "sha256": "355231c56c0d88ff769bfe3e1d1154cba248bd07539ea2e068ca2ff514982c70"
+    },
+    {
+      "path": "/workspace/private-prod-evidence/dabanke-2026-11-24.json",
+      "sha256": "861395ba83d49055f69a76728528491b517fb00ffb11fd8748ef2258e9e25a53"
+    },
+    {
+      "path": "/workspace/private-prod-evidence/dabanke-2026-11-25.json",
+      "sha256": "241923f90d5350b946b7656373f3992d665fb216c4008f5e4f5578fd1d1fc3ae"
+    },
+    {
+      "path": "/workspace/private-prod-evidence/dabanke-2026-11-26.json",
+      "sha256": "cb79a946357fbde9b5820b045071df2414d59fd83031d23f7ceeb2fa801c9545"
+    },
+    {
+      "path": "/workspace/private-prod-evidence/dabanke-2026-11-27.json",
+      "sha256": "200297e81d67742084b6fedb371dbbbfb7e67682b30c02d58b18ec36ca83eb77"
+    },
+    {
+      "path": "/workspace/private-prod-evidence/dabanke-2026-11-30.json",
+      "sha256": "7ac21a3bb91ef5b5d0f99fd6b66f076e3f94134bd39ba341e684fd2b4b9eba32"
+    },
+    {
+      "path": "/workspace/private-prod-evidence/dabanke-2026-12-01.json",
+      "sha256": "682facf3e5f40243c37a8547df2b6cc585dd509ae55f2578bd344ce698d60899"
+    },
+    {
+      "path": "/workspace/private-prod-evidence/dabanke-2026-12-02.json",
+      "sha256": "1b769a810ce9b7035d3b9aa6d49f45d41143fb27283e0a06bfc7d314058097c0"
+    },
+    {
+      "path": "/workspace/private-prod-evidence/dabanke-2026-12-03.json",
+      "sha256": "a04d7ae7f6584734c9617af8d6dccb5e6ec3e6e56a7e2d54e6b878ecef382848"
+    },
+    {
+      "path": "/workspace/private-prod-evidence/dabanke-2026-12-04.json",
+      "sha256": "f31b5e8333f1c6305882e8e7e403777bc8b7b97da017f80d6ae8e8b7c639e076"
+    },
+    {
+      "path": "/workspace/private-prod-evidence/dabanke-20261207.json",
+      "sha256": "c4d140e08058027661c6f753493c6d1009766f11e7f85f1fad4560940115f415"
+    }
+  ],
+  "actualOriginalConsumerCalls": {
+    "classifyMarketRealPartialBreadthCalls": 12,
+    "projectRegimeTransitionsExplicitUnknownRowsCalls": 1,
+    "old57MeasurementReruns": 0,
+    "originalMarketStudyReruns": 0,
+    "providerRequests": 0
+  },
+  "formalAcceptanceChanged": false,
+  "old57Recomputed": false,
+  "newProviderCalls": 0,
+  "sourceAuthenticityCertified": false
+}

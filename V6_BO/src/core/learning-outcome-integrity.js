@@ -1,5 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
+const {targetFor}=require('./probability-contract');
 const {createTradingCalendar}=require('./trading-calendar');
 const {isAShareCalendarDate}=require('./a-share-calendar');
 const finite=Number.isFinite;
@@ -83,15 +84,91 @@ function temporalNext(signal){const n=signal?.nd,day=nextDay(signal?.date);retur
 function validNext(signal){return temporalNext(signal)&&typeof signal.nd.hit==='boolean';}
 function validSameDay(s){const r=s?.resolved,d=iso(s?.date);return !!d&&!badWithQuality(s)&&!badWithQuality(r)&&!badWithQuality(r?.integrity)&&!hasBadIdentity(s,s)&&!hasBadIdentity(r,s)&&tradeDay(d)&&iso(r?.date)===d&&finite(r?.nextPct)&&finite(r?.maxGain)&&typeof r?.hit==='boolean'&&typeof r?.limitUp==='boolean';}
 function hasOutcome(s){return s?.type==='auczt'?validSameDay(s):validNext(s);}
-function status(signals,operation){
+// A dated card may remain visible after a failed or empty refresh. Only
+// register members of this exact day's original pool, without retiming them.
+function currentRelayRows(type,rows,state,registrationDay,now){
+ const d=iso(registrationDay),yi=type==='yier';
+ if(!d||(!yi&&type!=='lianban')||!time(now)||new Date(now+28800000).toISOString().slice(0,10)!==d||
+    iso(state?.ztDay)!==d||
+    iso(yi?state.yierAsOf:state.lianbanAsOf)!==d||!Array.isArray(rows)||!Array.isArray(state.ztPool))return [];
+ const pool=new Map();
+ for(const z of state.ztPool)if(z?.code)pool.set(z.code,pool.has(z.code)?null:z);
+ const source=state.ztPoolSourceStatus;
+ return rows.filter(x=>{
+  const z=pool.get(x?.code),original=z?.researchEvidence,card=x?.researchEvidence;
+  if(!z||!original||!card||!/^\d{6}$/.test(x.code)||badWithQuality(z)||badWithQuality(original)||badWithQuality(card)||
+     hasBadIdentity(z,x)||hasBadIdentity(original,x)||!finite(x.price)||x.price<=0||x.price!==z.price||
+     x.level!==z.limitUpCount||!(yi?x.level===1:[2,3].includes(x.level)))return false;
+  // A receipt before this session closed can still describe an intraday seal.
+  if(card.tradeDate!==d||original.tradeDate!==d||!time(card.receivedAt)||card.receivedAt>now||
+     card.receivedAt<Date.parse(d+'T15:00:00+08:00')||
+     card.receivedAt!==original.receivedAt||!card.source||card.source!==original.source||
+     ['tradeDate','sourceTradeDate'].some(k=>Object.hasOwn(z,k)&&iso(z[k])!==d)||
+     Object.hasOwn(z,'receivedAt')&&z.receivedAt!==original.receivedAt)return false;
+  // Supplementary market snapshots have their own source receipt, distinct
+  // from the Eastmoney pool and its generation.
+  if(z.src==='em'){
+   return original.source==='em'&&z.sourceTradeDate===d&&z.tradeDate===d&&z.receivedAt===original.receivedAt&&
+    state.ztPoolFetchOk===true&&source?.status==='ready'&&!badWithQuality(source)&&
+    (!Object.hasOwn(state,'ztPoolFetchedAt')||state.ztPoolFetchedAt===original.receivedAt)&&
+    source.sourceTradeDate===d&&source.requestedTradeDate===d&&source.receivedAt===original.receivedAt;
+  }
+  return z.src==='derive'&&z.quoteSource===original.source&&
+   require('./limit-up-supplement').eligibleSupplementRows([z],d,now).length===1;
+ });
+}
+// Registration provenance is separate from the price outcome: a failed
+// target remains a failed target even if the original board is disputed.
+function postCloseRelayTime(s,d){
+ return !!d&&time(s.ts)&&s.ts>=Date.parse(d+'T15:30:00+08:00')&&
+  new Date(s.ts+28800000).toISOString().slice(0,10)===d;
+}
+function reviewRelayBase(s,base){
+ if(s.type!=='yier'&&s.type!=='lianban')return;
+ const d=iso(s.date);
+ if(!postCloseRelayTime(s,d)){base.otherOrUnknownClock++;return;}
+ base.postClose++;
+ if(!validSameDay(s)){base.unknown++;return;}
+ if(s.resolved.limitUp){base.sealed++;return;}
+ base.notSealed++;
+ if(validNext(s))base.notSealedWithNext++;
+}
+// Research-label reporting only. Do not use this to admit training samples.
+// Today's seal is an input to the two post-close relays, not their next seal.
+function statusCategory(s,now=Date.now()){
+ if(!s||typeof s!=='object'||Array.isArray(s))return 'malformed';
+ if(s.void)return 'void';
+ if(s.hist===true||s.type==='histzt'||s.resolved?.mode==='历史回测'||s.nd?.mode==='历史回测')return 'backtest';
+ if(['zt','ztsent','review'].includes(s.type))return 'posthoc';
+ if(s.type==='yier'||s.type==='lianban'){
+  const d=iso(s.date);
+  if(!d||badWithQuality(s)||hasBadIdentity(s,s)||
+     [s.eventTarget,s._fz?.target].some(event=>
+      (event!=null&&typeof event!=='string')||targetFor(s.type,event)!=='ztNext'))return 'invalid';
+  if(!time(now)||!time(s.ts)||s.ts>now)return 'pending';
+  if(new Date(s.ts+28800000).toISOString().slice(0,10)>d)return 'posthoc';
+  if(!postCloseRelayTime(s,d)||!s.nd)return 'pending';
+  if(!validNext(s)||typeof s.nd.limitUp!=='boolean')return 'invalid';
+  return now<Date.parse(s.nd.integrity.targetDate+'T15:10:00+08:00')?'pending':'matured';
+ }
+ if((s.type!=='auczt'||validSameDay(s))&&s.resolved?.limitUp&&Number(s.resolved.maxGain||0)<=.5)return 'posthoc';
+ return hasOutcome(s)?'matured':(s.type==='auczt'?s.resolved:s.nd)?'invalid':'pending';
+}
+function status(signals,operation,now=Date.now()){
+ const relayBase={postClose:0,sealed:0,notSealed:0,unknown:0,notSealedWithNext:0,otherOrUnknownClock:0};
  const counts={total:0,pending:0,matured:0,live:0,backtest:0,posthoc:0,void:0,invalid:0,malformed:0},byType=Object.create(null);
- for(const s of Array.isArray(signals)?signals:[]){counts.total++;if(!s||typeof s!=='object'||Array.isArray(s)){counts.malformed++;continue;}if(s.void){counts.void++;continue;}if(s.resolved?.mode==='历史回测'){counts.backtest++;continue;}if(['zt','review'].includes(s.type)||(s.type!=='auczt'||validSameDay(s))&&s.resolved?.limitUp&&Number(s.resolved.maxGain||0)<=.5){counts.posthoc++;continue;}
+ for(const s of Array.isArray(signals)?signals:[]){
+  counts.total++;
+  const key=statusCategory(s,now);counts[key]++;
+  if(['malformed','void','backtest'].includes(key))continue;
+  reviewRelayBase(s,relayBase);
+  if(key==='posthoc')continue;
   counts.live++;const type=typeof s.type==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(s.type)?s.type:'other',row=byType[type]||(byType[type]={total:0,matured:0,pending:0,invalid:0});row.total++;
-  const key=hasOutcome(s)?'matured':(s.type==='auczt'?s.resolved:s.nd)?'invalid':'pending';counts[key]++;row[key]++;
+  row[key]++;
  }
  return {counts,byType,operation:{...operation},outcomeVersion:'calendar-final-ohlcv-v1',
-  evidenceReview:{scope:'legacy-label-and-calendar-integrity',maturedLabels:counts.matured,invalidRetainedLabels:counts.invalid,
+  evidenceReview:{scope:'legacy-label-and-calendar-integrity',relayBase,maturedLabels:counts.matured,invalidRetainedLabels:counts.invalid,
    independentlyVerifiedStrategyEffect:null,verifiedProductionImprovement:null,sourceAuthenticityCertified:false,
    autoPromotionApproved:false,canTrade:false,note:'标签时序及结构完整不等于真实收益或独立样本外改善；原失败、旧标签及缺口保留'}};
 }
-module.exports={nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,status};
+module.exports={currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,statusCategory,status};

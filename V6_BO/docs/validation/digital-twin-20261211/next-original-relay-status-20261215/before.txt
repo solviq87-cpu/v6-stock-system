@@ -1,0 +1,90 @@
+✖ relay status checks the next seal, retaining both misses and gains that did not seal (6.923487ms)
+✖ relay status does not infer the original clock, finality or event from a generic hit (0.405669ms)
+✖ real learning HTTP preserves raw outcomes, enforces auth and single flight, and reports actual maturation/failure (628.486165ms)
+✖ relay status distinguishes post-close target labels from training and effect (15.310206ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 707.766751
+
+✖ failing tests:
+
+test at tests/learning-relay-base-integrity.test.js:53:1
+✖ relay status checks the next seal, retaining both misses and gains that did not seal (6.923487ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 2
+
+      at TestContext.<anonymous> (tests/learning-relay-base-integrity.test.js:58:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/learning-relay-base-integrity.test.js:63:1
+✖ relay status does not infer the original clock, finality or event from a generic hit (0.405669ms)
+  AssertionError [ERR_ASSERTION]: pending
+
+  0 !== 1
+
+      at check (tests/learning-relay-base-integrity.test.js:64:49)
+      at TestContext.<anonymous> (tests/learning-relay-base-integrity.test.js:65:51)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/learning-status-http.test.js:8:1
+✖ real learning HTTP preserves raw outcomes, enforces auth and single flight, and reports actual maturation/failure (628.486165ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (tests/learning-status-http.test.js:37:124)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/learning-workbench.test.js:99:1
+✖ relay status distinguishes post-close target labels from training and effect (15.310206ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /一进二与连板接力核对次日封板/. Input:
+
+  '样本范围与类型全部登记 / 作废：18 / 1历史回测 / 事后样本：4 / 3yier实盘总数：3有效已验：2待验：1无效：0竞价涨停类核对当日封板事件；其他类型核对次日最高涨幅是否达到3%。事件命中不等于可交易收益。最近任务回执与版本任务：已完成 / 手动补验开始 / 完成：2026/11/13 17:40:00 / 2026/11/13 17:41:00有效已验前 / 后：3 / 5新增有效结果：2尝试 / 获取：4 / 3模型 / 规则 / 结果口径版本：未知 / 未知 / 未知'
+
+      at TestContext.<anonymous> (tests/learning-workbench.test.js:101:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '样本范围与类型全部登记 / 作废：18 / 1历史回测 / 事后样本：4 / 3yier实盘总数：3有效已验：2待验：1无效：0竞价涨停类核对当日封板事件；其他类型核对次日最高涨幅是否达到3%。事件命中不等于可交易收益。最近任务回执与版本任务：已完成 / 手动补验开始 / 完成：2026/11/13 17:40:00 / 2026/11/13 17:41:00有效已验前 / 后：3 / 5新增有效结果：2尝试 / 获取：4 / 3模型 / 规则 / 结果口径版本：未知 / 未知 / 未知',
+    expected: /一进二与连板接力核对次日封板/,
+    operator: 'match',
+    diff: 'simple'
+  }

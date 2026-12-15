@@ -1,0 +1,23 @@
+{
+  "relay": {
+    "postClose": 78,
+    "sealed": 59,
+    "notSealed": 6,
+    "unknown": 13,
+    "notSealedWithNext": 6,
+    "otherOrUnknownClock": 0
+  },
+  "unchangedStatus": {
+    "total": 78,
+    "pending": 3,
+    "matured": 18,
+    "live": 21,
+    "backtest": 0,
+    "posthoc": 57,
+    "void": 0,
+    "invalid": 0,
+    "malformed": 0
+  },
+  "failedNextSealRetained": 6,
+  "changedOriginals": 0
+}

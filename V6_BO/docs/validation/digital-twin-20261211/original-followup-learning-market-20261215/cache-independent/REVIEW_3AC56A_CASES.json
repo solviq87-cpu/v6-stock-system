@@ -1,0 +1,1167 @@
+{
+  "kind": "bounded-pr1118-fix-review",
+  "head": "3ac56a150c7308241e24d4b307ea366be713037d",
+  "against": "d2d1b27fdd179be6da7c2ecc0591d50e7c3d38ce",
+  "scope": "4 original turnover inputs plus 14 narrowly related synthetic metadata controls; no full suite, browser or production cache scan",
+  "results": [
+    {
+      "name": "inherited exact input: documented raw shares/CNY control",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "code": "600001",
+          "date": "2026-12-14",
+          "low": 9,
+          "high": 11,
+          "volume": 1000,
+          "amount": 10000,
+          "volumeUnit": "shares",
+          "amountUnit": "CNY",
+          "priceBasis": "unadjusted"
+        }
+      ],
+      "options": null,
+      "expectedSummary": {
+        "inRange": 1,
+        "suspects": 0,
+        "uncomparable": 0
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 1,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 0
+        },
+        "suspects": [],
+        "uncomparable": []
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "inherited exact input: known lots unit valid after100shares/lot",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "code": "600001",
+          "date": "2026-12-14",
+          "low": 9,
+          "high": 11,
+          "volume": 10,
+          "amount": 10000,
+          "volumeUnit": "lots",
+          "sharesPerLot": 100,
+          "amountUnit": "CNY",
+          "priceBasis": "unadjusted"
+        }
+      ],
+      "options": null,
+      "expectedSummary": {
+        "inRange": 0,
+        "suspects": 0,
+        "uncomparable": 1
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 0,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 1
+        },
+        "suspects": [],
+        "uncomparable": [
+          {
+            "index": 0,
+            "code": "600001",
+            "date": "2026-12-14",
+            "source": null,
+            "status": "uncomparable",
+            "low": 9,
+            "high": 11,
+            "volume": 10,
+            "amount": 10000,
+            "vwap": null,
+            "deviationBps": null,
+            "metadata": {
+              "export": {},
+              "entry": {
+                "volumeUnit": "lots",
+                "amountUnit": "CNY",
+                "priceBasis": "unadjusted",
+                "sharesPerLot": 100
+              },
+              "bar": {}
+            },
+            "reasons": [
+              "unsupported-volume-unit"
+            ]
+          }
+        ]
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "inherited exact input: known CNY10000 amount unit",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "code": "600001",
+          "date": "2026-12-14",
+          "low": 9,
+          "high": 11,
+          "volume": 1000,
+          "amount": 1,
+          "volumeUnit": "shares",
+          "amountUnit": "CNY10000",
+          "priceBasis": "unadjusted"
+        }
+      ],
+      "options": null,
+      "expectedSummary": {
+        "inRange": 0,
+        "suspects": 0,
+        "uncomparable": 1
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 0,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 1
+        },
+        "suspects": [],
+        "uncomparable": [
+          {
+            "index": 0,
+            "code": "600001",
+            "date": "2026-12-14",
+            "source": null,
+            "status": "uncomparable",
+            "low": 9,
+            "high": 11,
+            "volume": 1000,
+            "amount": 1,
+            "vwap": null,
+            "deviationBps": null,
+            "metadata": {
+              "export": {},
+              "entry": {
+                "volumeUnit": "shares",
+                "amountUnit": "CNY10000",
+                "priceBasis": "unadjusted"
+              },
+              "bar": {}
+            },
+            "reasons": [
+              "unsupported-amount-unit"
+            ]
+          }
+        ]
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "inherited exact input: explicit adjusted OHLC is incomparable with raw VWAP",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "code": "600001",
+          "date": "2026-12-14",
+          "low": 9,
+          "high": 11,
+          "volume": 1000,
+          "amount": 20000,
+          "volumeUnit": "shares",
+          "amountUnit": "CNY",
+          "priceBasis": "qfq"
+        }
+      ],
+      "options": null,
+      "expectedSummary": {
+        "inRange": 0,
+        "suspects": 0,
+        "uncomparable": 1
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 0,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 1
+        },
+        "suspects": [],
+        "uncomparable": [
+          {
+            "index": 0,
+            "code": "600001",
+            "date": "2026-12-14",
+            "source": null,
+            "status": "uncomparable",
+            "low": 9,
+            "high": 11,
+            "volume": 1000,
+            "amount": 20000,
+            "vwap": null,
+            "deviationBps": null,
+            "metadata": {
+              "export": {},
+              "entry": {
+                "volumeUnit": "shares",
+                "amountUnit": "CNY",
+                "priceBasis": "qfq"
+              },
+              "bar": {}
+            },
+            "reasons": [
+              "unsupported-price-basis"
+            ]
+          }
+        ]
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "legacy normalized raw contract without metadata",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "code": "600001",
+          "date": "2026-12-14",
+          "low": 9,
+          "high": 11,
+          "volume": 1000,
+          "amount": 10000
+        }
+      ],
+      "options": null,
+      "expectedSummary": {
+        "inRange": 1,
+        "suspects": 0,
+        "uncomparable": 0
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 1,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 0
+        },
+        "suspects": [],
+        "uncomparable": []
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "legacy normalized genuine arithmetic mismatch retains values",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "code": "600001",
+          "date": "2026-12-14",
+          "low": 9,
+          "high": 11,
+          "volume": 1000,
+          "amount": 20000
+        }
+      ],
+      "options": null,
+      "expectedSummary": {
+        "inRange": 0,
+        "suspects": 1,
+        "uncomparable": 0
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 0,
+          "noTrades": 0,
+          "suspects": 1,
+          "outsideRange": 1,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 0
+        },
+        "suspects": [
+          {
+            "index": 0,
+            "code": "600001",
+            "date": "2026-12-14",
+            "source": null,
+            "status": "outside-range",
+            "low": 9,
+            "high": 11,
+            "volume": 1000,
+            "amount": 20000,
+            "vwap": 20,
+            "deviationBps": 8001.800180018003,
+            "metadata": {
+              "export": {},
+              "entry": {},
+              "bar": {}
+            }
+          }
+        ],
+        "uncomparable": []
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "explicit raw aliases and quoteUnits agree",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "low": 9,
+          "high": 11,
+          "volume": 1000,
+          "amount": 10000,
+          "volumeUnit": "shares",
+          "turnoverUnit": "CNY",
+          "priceUnit": "CNY-per-share",
+          "quoteUnits": {
+            "volume": "shares",
+            "amount": "CNY",
+            "price": "CNY"
+          },
+          "priceBasis": "raw",
+          "amountBasis": "actual-unadjusted-turnover",
+          "volumeAdjustment": "raw"
+        }
+      ],
+      "options": null,
+      "expectedSummary": {
+        "inRange": 1,
+        "suspects": 0,
+        "uncomparable": 0
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 1,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 0
+        },
+        "suspects": [],
+        "uncomparable": []
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "wrapped bar matching entry and export contract",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "code": "600001",
+          "volumeUnit": "shares",
+          "amountUnit": "CNY",
+          "priceBasis": "unadjusted",
+          "bar": {
+            "low": 9,
+            "high": 11,
+            "volume": 1000,
+            "amount": 10000,
+            "priceAdjustment": {
+              "mode": "unadjusted"
+            }
+          }
+        }
+      ],
+      "options": {
+        "exportMetadata": {
+          "volumeUnit": "shares",
+          "amountUnit": "CNY",
+          "priceBasis": "raw"
+        }
+      },
+      "expectedSummary": {
+        "inRange": 1,
+        "suspects": 0,
+        "uncomparable": 0
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 1,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 0
+        },
+        "suspects": [],
+        "uncomparable": []
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "wrapped bar entry/export conflicts preserved",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "code": "600001",
+          "volumeUnit": "shares",
+          "amountUnit": "CNY",
+          "priceBasis": "raw",
+          "bar": {
+            "low": 9,
+            "high": 11,
+            "volume": 1000,
+            "amount": 10000,
+            "quoteUnits": {
+              "amount": "CNY10000"
+            },
+            "priceBasis": "qfq"
+          }
+        }
+      ],
+      "options": {
+        "exportMetadata": {
+          "volumeUnit": "lots",
+          "sharesPerLot": 100
+        }
+      },
+      "expectedSummary": {
+        "inRange": 0,
+        "suspects": 0,
+        "uncomparable": 1
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 0,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 1
+        },
+        "suspects": [],
+        "uncomparable": [
+          {
+            "index": 0,
+            "code": "600001",
+            "date": null,
+            "source": null,
+            "status": "uncomparable",
+            "low": 9,
+            "high": 11,
+            "volume": 1000,
+            "amount": 10000,
+            "vwap": null,
+            "deviationBps": null,
+            "metadata": {
+              "export": {
+                "volumeUnit": "lots",
+                "sharesPerLot": 100
+              },
+              "entry": {
+                "volumeUnit": "shares",
+                "amountUnit": "CNY",
+                "priceBasis": "raw"
+              },
+              "bar": {
+                "quoteUnits": {
+                  "amount": "CNY10000"
+                },
+                "priceBasis": "qfq"
+              }
+            },
+            "reasons": [
+              "conflicting-volume-unit",
+              "conflicting-amount-unit",
+              "conflicting-price-basis"
+            ]
+          }
+        ]
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "explicit unknown unit",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "low": 9,
+          "high": 11,
+          "volume": 1000,
+          "amount": 10000,
+          "volumeUnit": null
+        }
+      ],
+      "options": null,
+      "expectedSummary": {
+        "inRange": 0,
+        "suspects": 0,
+        "uncomparable": 1
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 0,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 1
+        },
+        "suspects": [],
+        "uncomparable": [
+          {
+            "index": 0,
+            "code": null,
+            "date": null,
+            "source": null,
+            "status": "uncomparable",
+            "low": 9,
+            "high": 11,
+            "volume": 1000,
+            "amount": 10000,
+            "vwap": null,
+            "deviationBps": null,
+            "metadata": {
+              "export": {},
+              "entry": {
+                "volumeUnit": null
+              },
+              "bar": {}
+            },
+            "reasons": [
+              "unknown-volume-unit"
+            ]
+          }
+        ]
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "explicit unknown basis",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "low": 9,
+          "high": 11,
+          "volume": 1000,
+          "amount": 10000,
+          "priceBasis": "unknown"
+        }
+      ],
+      "options": null,
+      "expectedSummary": {
+        "inRange": 0,
+        "suspects": 0,
+        "uncomparable": 1
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 0,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 1
+        },
+        "suspects": [],
+        "uncomparable": [
+          {
+            "index": 0,
+            "code": null,
+            "date": null,
+            "source": null,
+            "status": "uncomparable",
+            "low": 9,
+            "high": 11,
+            "volume": 1000,
+            "amount": 10000,
+            "vwap": null,
+            "deviationBps": null,
+            "metadata": {
+              "export": {},
+              "entry": {
+                "priceBasis": "unknown"
+              },
+              "bar": {}
+            },
+            "reasons": [
+              "unknown-price-basis"
+            ]
+          }
+        ]
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "qfq vendor fqt",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "low": 9,
+          "high": 11,
+          "volume": 1000,
+          "amount": 10000,
+          "fqt": 1
+        }
+      ],
+      "options": null,
+      "expectedSummary": {
+        "inRange": 0,
+        "suspects": 0,
+        "uncomparable": 1
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 0,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 1
+        },
+        "suspects": [],
+        "uncomparable": [
+          {
+            "index": 0,
+            "code": null,
+            "date": null,
+            "source": null,
+            "status": "uncomparable",
+            "low": 9,
+            "high": 11,
+            "volume": 1000,
+            "amount": 10000,
+            "vwap": null,
+            "deviationBps": null,
+            "metadata": {
+              "export": {},
+              "entry": {
+                "fqt": 1
+              },
+              "bar": {}
+            },
+            "reasons": [
+              "unsupported-price-basis"
+            ]
+          }
+        ]
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "hfq vendor adjustflag",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "low": 9,
+          "high": 11,
+          "volume": 1000,
+          "amount": 10000,
+          "adjustflag": "1"
+        }
+      ],
+      "options": null,
+      "expectedSummary": {
+        "inRange": 0,
+        "suspects": 0,
+        "uncomparable": 1
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 0,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 1
+        },
+        "suspects": [],
+        "uncomparable": [
+          {
+            "index": 0,
+            "code": null,
+            "date": null,
+            "source": null,
+            "status": "uncomparable",
+            "low": 9,
+            "high": 11,
+            "volume": 1000,
+            "amount": 10000,
+            "vwap": null,
+            "deviationBps": null,
+            "metadata": {
+              "export": {},
+              "entry": {
+                "adjustflag": "1"
+              },
+              "bar": {}
+            },
+            "reasons": [
+              "unsupported-price-basis"
+            ]
+          }
+        ]
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "nested provider conflict",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "low": 9,
+          "high": 11,
+          "volume": 1000,
+          "amount": 10000,
+          "priceAdjustment": {
+            "mode": "unadjusted",
+            "provider": "eastmoney-public-history-fqt-1"
+          }
+        }
+      ],
+      "options": null,
+      "expectedSummary": {
+        "inRange": 0,
+        "suspects": 0,
+        "uncomparable": 1
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 0,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 1
+        },
+        "suspects": [],
+        "uncomparable": [
+          {
+            "index": 0,
+            "code": null,
+            "date": null,
+            "source": null,
+            "status": "uncomparable",
+            "low": 9,
+            "high": 11,
+            "volume": 1000,
+            "amount": 10000,
+            "vwap": null,
+            "deviationBps": null,
+            "metadata": {
+              "export": {},
+              "entry": {
+                "priceAdjustment": {
+                  "mode": "unadjusted",
+                  "provider": "eastmoney-public-history-fqt-1"
+                }
+              },
+              "bar": {}
+            },
+            "reasons": [
+              "conflicting-price-basis"
+            ]
+          }
+        ]
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "malformed quoteUnits",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "low": 9,
+          "high": 11,
+          "volume": 1000,
+          "amount": 10000,
+          "quoteUnits": []
+        }
+      ],
+      "options": null,
+      "expectedSummary": {
+        "inRange": 0,
+        "suspects": 0,
+        "uncomparable": 1
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 0,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 1
+        },
+        "suspects": [],
+        "uncomparable": [
+          {
+            "index": 0,
+            "code": null,
+            "date": null,
+            "source": null,
+            "status": "uncomparable",
+            "low": 9,
+            "high": 11,
+            "volume": 1000,
+            "amount": 10000,
+            "vwap": null,
+            "deviationBps": null,
+            "metadata": {
+              "export": {},
+              "entry": {
+                "quoteUnits": []
+              },
+              "bar": {}
+            },
+            "reasons": [
+              "unknown-quote-units"
+            ]
+          }
+        ]
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "adjusted volume",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "low": 9,
+          "high": 11,
+          "volume": 1000,
+          "amount": 10000,
+          "volumeAdjustment": "qfq"
+        }
+      ],
+      "options": null,
+      "expectedSummary": {
+        "inRange": 0,
+        "suspects": 0,
+        "uncomparable": 1
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 0,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 1
+        },
+        "suspects": [],
+        "uncomparable": [
+          {
+            "index": 0,
+            "code": null,
+            "date": null,
+            "source": null,
+            "status": "uncomparable",
+            "low": 9,
+            "high": 11,
+            "volume": 1000,
+            "amount": 10000,
+            "vwap": null,
+            "deviationBps": null,
+            "metadata": {
+              "export": {},
+              "entry": {
+                "volumeAdjustment": "qfq"
+              },
+              "bar": {}
+            },
+            "reasons": [
+              "unsupported-volume-basis"
+            ]
+          }
+        ]
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "adjusted turnover",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "low": 9,
+          "high": 11,
+          "volume": 1000,
+          "amount": 10000,
+          "amountBasis": "adjusted-turnover"
+        }
+      ],
+      "options": null,
+      "expectedSummary": {
+        "inRange": 0,
+        "suspects": 0,
+        "uncomparable": 1
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 0,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 1
+        },
+        "suspects": [],
+        "uncomparable": [
+          {
+            "index": 0,
+            "code": null,
+            "date": null,
+            "source": null,
+            "status": "uncomparable",
+            "low": 9,
+            "high": 11,
+            "volume": 1000,
+            "amount": 10000,
+            "vwap": null,
+            "deviationBps": null,
+            "metadata": {
+              "export": {},
+              "entry": {
+                "amountBasis": "adjusted-turnover"
+              },
+              "bar": {}
+            },
+            "reasons": [
+              "unsupported-amount-basis"
+            ]
+          }
+        ]
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "vendor raw mode is accepted",
+      "syntheticLocalInput": true,
+      "input": [
+        {
+          "low": 9,
+          "high": 11,
+          "volume": 1000,
+          "amount": 10000,
+          "provider": "eastmoney-public-history-fqt-0"
+        }
+      ],
+      "options": null,
+      "expectedSummary": {
+        "inRange": 1,
+        "suspects": 0,
+        "uncomparable": 0
+      },
+      "actual": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 1,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0,
+          "uncomparable": 0
+        },
+        "suspects": [],
+        "uncomparable": []
+      },
+      "inputMutated": false
+    }
+  ],
+  "passed": 18,
+  "total": 18,
+  "untouchedDependencies": [
+    {
+      "path": "V6_BO/src/core/quote-ssot-diagnostic.js",
+      "beforeBlob": "54f690b1a81c792204afee3e2f69db8ed558ce08",
+      "afterBlob": "54f690b1a81c792204afee3e2f69db8ed558ce08"
+    },
+    {
+      "path": "V6_BO/src/core/quote-ssot-audit.js",
+      "beforeBlob": "ff90e996baf01f714e37b6a80ddfb2b3b08bb3e2",
+      "afterBlob": "ff90e996baf01f714e37b6a80ddfb2b3b08bb3e2"
+    },
+    {
+      "path": "V6_BO/src/core/daily-turnover-sanity.js",
+      "beforeBlob": "8ac3571b4fed412600d8e77985330b0e888b7888",
+      "afterBlob": "8ac3571b4fed412600d8e77985330b0e888b7888"
+    }
+  ],
+  "inheritedQuoteReview": "The 5 old SSOT cases are unchanged source; 2 controls and 3 known ROOT-base-fixed unknown/basis/time issues retain prior results at this isolated PR head. Preserve ROOT quote-ssot-audit fixes during integration; this turnover-only commit does not resolve them.",
+  "loadedSources": [
+    {
+      "path": "V6_BO/src/core/turnover-cache-audit.js",
+      "bytes": 7921,
+      "sha256": "b1e07de05c683a1e6e8b8a15496cbe00ac387b71880eebef6e40a0d474ed0ab4"
+    },
+    {
+      "path": "V6_BO/src/core/daily-turnover-sanity.js",
+      "bytes": 1392,
+      "sha256": "1cc58d39ad9dbe1cc1c29942708cd89b9e5e1ef5dc0f599bce6f01c3be1e37f2"
+    }
+  ]
+}

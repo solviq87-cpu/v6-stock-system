@@ -1,0 +1,19 @@
+# 两新补跑消费者a135原失败输入复核
+
+准确head a13584b9dae7424f1d7bc6f6a99880cf11803aa5，tree eaa18fb56e30049d15ecccc69ad89268272a7cf8，路径/workspace/next-rerun-consumers。本次仅读546..a135修复差量并复跑原固定9个局部控制及两条schedule对照；没有新增业务控制、重跑55专项/市场研究/1000置换/CI或生产。
+
+已发现的546绑定阻断已消除：原9控9/9，原两schedule控2/2。脚本从consumers-546复制，只改准确head/输出文件名和独立目录，夹具、断言不改；546的4通过5失败及调度1通过1失败原件均保留。显式元行knownAt/recordedAt/source/unit/version与实际测量冲突现在拒绝；未来元行调度变为completed-with-failures且stateAdvanced=false，一致输入仍completed并可推进。默认reader与01输出逐字节兼容控制仍通过。
+
+修复读取实际原始时钟和版本，仅在内部opt输出中保留，matchesDeclaredRow对显式行别名逐项核对、未声明字段保兼容；指数行自身指数ID/收益单位及别名也不得与实际行矛盾。原值/单位/范围对照和实际seriesFingerprint未删，不新增字段强制填报或调整业务阈值。本结论只对已发现阻断与本修复差量，不冒泛化完整安全认证。
+
+## 已存在真实回调证据的只读身份核对
+
+只读/workspace/recovery-evidence/next-rerun-real-smoke-20261215，未导入/调用其consumer或smoke脚本。6份实际源码SHA均与准确a135相同；实际转换件、元回执、转换manifest及plan/result/state密封hash吻合。共17项读回身份核对17/17，不与9/2行为控制相加。
+
+- 12个已取得的原日档经私有适配件形成同窗指数输入，原件实际SHA绑定。sourceAuthenticityVerified=false、sourceLicenceCertified=false保留；适配不是供应商独立认证。
+- 原计划和唯一密封结果只派发index-breadth-same-window一次，12观察日、3背离日，所见护盘型2日；真实consumer回调计数1。输出指纹b36b5b0c0a82c5f66b3121f0c06c55f67f2d110e7622fcdd5fec09b6fd7c06cf，原件SHA2c90c38e20f4fe20c553fc127326e58b61fb6f3b5a3808ec011f8a0bccc19f47，密封结果488d696eccd4316eb49c7f9e63e0ef392032717c821c80729e9cf4af370f6652。
+- 首个smoke已在唯一真实回调并封存后，因观察器将旧array与新count比较而失败，smoke.log及其hash原样保留，不能描述为首个smoke全通过。后续settle-only读回已密封结果，already-executed、额外callback0，再完成结算；未重跑原消费者掩盖失败。
+- 恢复键实际为invalid-receipt，仅breadth就绪，缺volume/coreStocks/strategySignals，回调0；不能把partial当四维齐全，不能用原净广度/有效分母偷换上涨比例/声明全集。这个状态不妨碍已就绪指数消费者单独完成。
+- 该一次计算只是原同窗数据接到实际调度/封存/结算的接线smoke，原聚合结果一致，不新增市场实验、DTL验收或效果结论。没有生产写入、timer启用、真实通知、账户操作或交易；4/17代码注册与13缺口亦不等4项验收。
+
+本次修复无原阻断残留。主线须在合并本差量后用准确source-history桥续接factor-cycle旧21audit绑定，旧audit不改；ROOT尚未冻结统一新头，本报告不能替其准确头完整门禁或正式登记，也不是外部人工A签名。

@@ -1,0 +1,194 @@
+{
+  "kind": "original80-pr1118-independent-source-review",
+  "reviewedHead": "d2d1b27fdd179be6da7c2ecc0591d50e7c3d38ce",
+  "base": "9df37edf",
+  "readonlyWorktree": "/workspace/pr1118-readonly",
+  "files": [
+    {
+      "path": "V6_BO/public/sw.js",
+      "additions": 1,
+      "deletions": 1,
+      "bytes": 8684,
+      "sha256": "5125114965513793e8bb306c64ab977fc2d2461a46ddbd0a61a0cf6fce7b8000"
+    },
+    {
+      "path": "V6_BO/scripts/quote-ssot-diagnostic.js",
+      "additions": 29,
+      "deletions": 0,
+      "bytes": 1250,
+      "sha256": "7c1edd8571322995189a8f1eb6d387e6748aa2e2e43a109487b353fe60bce528"
+    },
+    {
+      "path": "V6_BO/scripts/turnover-cache-audit.js",
+      "additions": 27,
+      "deletions": 0,
+      "bytes": 1147,
+      "sha256": "92534285838ee9bd172289f8cb652e56ae5600b383999bdc676686dba87b79b1"
+    },
+    {
+      "path": "V6_BO/src/core/operational-health-failures.js",
+      "additions": 11,
+      "deletions": 1,
+      "bytes": 4408,
+      "sha256": "93c4911de4f662ff984a06ac5c5d67e8ea33ba9b686cd3fd5b8e9c22e0127ace"
+    },
+    {
+      "path": "V6_BO/src/core/quote-ssot-diagnostic.js",
+      "additions": 44,
+      "deletions": 0,
+      "bytes": 2178,
+      "sha256": "a97ff51a2d8583e8a888dded97bd36f667a3130daf865b03f474bc9325970bf3"
+    },
+    {
+      "path": "V6_BO/src/core/turnover-cache-audit.js",
+      "additions": 72,
+      "deletions": 0,
+      "bytes": 3184,
+      "sha256": "22977982a3322eebe2e5e6942a285a572726b99733a9fac7585711872d088efa"
+    },
+    {
+      "path": "V6_BO/tests/quote-ssot-diagnostic.test.js",
+      "additions": 81,
+      "deletions": 0,
+      "bytes": 4133,
+      "sha256": "175312d453c768898bcd5c5ed8bbda604082e2b9664d46279a7ef17b5569fc4a"
+    },
+    {
+      "path": "V6_BO/tests/turnover-cache-audit.test.js",
+      "additions": 70,
+      "deletions": 0,
+      "bytes": 3489,
+      "sha256": "8da0c0116994fe2f4e5b7fd3c25d26ecb1b1f686c0943c5a1cd64eea91e48722"
+    }
+  ],
+  "originalScopeMapping": [
+    {
+      "theme": "SSOT只读诊断包装/CLI/可选health输入",
+      "primaryOriginalId": "74.d",
+      "originalText": "识别数据不一致",
+      "status": "原已验条件维护，非新签",
+      "necessaryDependencies": [
+        {
+          "id": "71.c",
+          "text": "验证数据口径不退化",
+          "limit": "报价时标/复权basis/unknown含义必须继承当前ROOT已修底座"
+        }
+      ],
+      "actualDelta": "直接调用既有auditQuoteSsot，保行级观测、asOf、snapshotVersion，聚合来源；CLI只读/打印，conflict退出2；可选health仅固定计数文案。",
+      "notCompleted": "未组装真实card/detail/opportunity-pool生产者快照传入server；未证明三视图实际现场一致/实发告警。"
+    },
+    {
+      "theme": "存量量额一致性只读扫描清单",
+      "primaryOriginalId": "53.d",
+      "originalText": "区分数据异常",
+      "status": "原已验条件维护，复用74.d不再另计",
+      "necessaryDependencies": [
+        {
+          "id": "74.d",
+          "text": "识别数据不一致",
+          "limit": "只识别适用范围内量额/价区间不一致疑似，不认证错误量根因"
+        },
+        {
+          "id": "64.b",
+          "text": "模拟错误单位",
+          "limit": "既有单位污染边界维护，新工具必须先核单位资格，不能只改标签"
+        },
+        {
+          "id": "64.c",
+          "text": "模拟错误复权",
+          "limit": "复权OHLC与未复权量额不可直接比"
+        },
+        {
+          "id": "64.g",
+          "text": "验证系统拒绝不合格数据",
+          "limit": "此工具只列疑似，尚不执行下游拒入/隔离；不冒完整拒绝链验收"
+        }
+      ],
+      "actualDelta": "复用assessDailyTurnoverBar，保low/high/volume/amount原数值、偏差排序/计数，明确不删除/修复/隔离生产缓存。",
+      "notCompleted": "未扫描生产存量；明确unit/basis元数据未核，存在可复现的不可比条目误列疑似风险。"
+    },
+    {
+      "theme": "新增两组回归及SW生成哈希维护",
+      "primaryOriginalId": null,
+      "originalText": "原两工程主题的现有发布/回归必要依赖，不新增第三主题或验收分母",
+      "status": "维护既有门禁",
+      "necessaryDependencies": [
+        {
+          "id": "73.a",
+          "text": "将长期有价值场景纳入现有回归",
+          "limit": "新增tests/*.test.js沿已有自动发现；本线未执行全量/浏览器"
+        },
+        {
+          "id": "73.b",
+          "text": "避免重复人工设计",
+          "limit": "复用既有SSOT/量额校验器，新的包装测试不替新业务验收"
+        }
+      ],
+      "actualDelta": "SW仅生成cache hash b346bbd08039→fb4ecaa36978，准确PR头只读check通过。",
+      "notCompleted": "ROOT组合资源变动后仍须重算本组合hash并跑原必要门禁；不能借PR单头结果签组合或生产。"
+    }
+  ],
+  "findings": [
+    {
+      "priority": "P2",
+      "file": "V6_BO/src/core/turnover-cache-audit.js",
+      "line": 33,
+      "title": "先核单位与复权范围，再将导出条目标为错量疑似",
+      "sourceCause": "直接对bar调用assessDailyTurnoverBar，忽略显式volumeUnit/sharesPerLot/amountUnit/priceBasis；返回疑似清单也不带这些元数据。原底层函数的前提是raw CNY/shares与未复权OHLC。",
+      "observedLocalEvidence": "10 lots×100股、amount10000、low9/high11实际可比VWAP10，却报VWAP1000/outside-range；amount1且amountUnit=CNY10000、volume1000实际10，却报0.001；qfqOHLC也被当raw列疑似。输入均未修改。",
+      "impact": "只读工具没有修改生产，但错误疑似计数/CLI退出2可误导存量核查与处置；当前不能直接接任意缓存导出。",
+      "minimalDisposition": "在只读边界使用真实明确的单位/basis作资格判断：显式不可比/缺口独立列unknown/out-of-scope，或只在已知换算合同下作派生比较并同时保原值和单位；复权行情不与raw VWAP直接比。原值不可覆写，不删除缓存。"
+    },
+    {
+      "priority": "integration-condition",
+      "file": "V6_BO/src/core/quote-ssot-diagnostic.js",
+      "line": 16,
+      "title": "合并时继承ROOT已修SSOT底座，不能凭PR单头宣称basis/date语义完整",
+      "sourceCause": "新包装真实复用原audit；PR祖先旧底座仍把known qfq/raw同价、显式非法basis、非法02/30ISO判consistent。",
+      "observedLocalEvidence": "三个纯函数反例PR头consistent、当前ROOT底座unknown；ROOT已存在basis alias/known basis/合法日期修复。",
+      "impact": "是PR继承依赖的旧缺陷，不是新包装另写比较器；正常合并应保ROOT已修不重复开发，也不能复制旧文件覆盖。",
+      "minimalDisposition": "保当前ROOT quote-ssot-audit修复与原测试，组合验证实际依赖；将新包装的证据范围限定为其继承到的确切底座。"
+    },
+    {
+      "priority": "documentation",
+      "file": "PR1118 body",
+      "line": null,
+      "title": "最终8文件范围需替换“未改public”的旧正文",
+      "sourceCause": "最终head有public/sw.js哈希改动，body仍称不改public、不在本PR修stalehash、browser无受影响依据为不改public。",
+      "impact": "审核者无法据body判断当前发布资产/回滚范围，旧全量失败描述与最终SW修复未重新归纳。",
+      "minimalDisposition": "正文以最终8文件重写，说明sw是生成哈希修复、所用准确头CI/本地验证层次及组合重算条件；回滚描述包含SW依赖处理。DEPLOYMENT/HANDOFF由ROOT集中下一PR统一续记，不向用户新增确认流程。"
+    }
+  ],
+  "validInheritableDelta": [
+    "新诊断包装没有改报价、策略、账户、通知发送或生产数据；source层函数和两CLI未见写盘/网络/删除行为",
+    "SSOT以行quoteAt作同观测截点；view.asOf与snapshotVersion保元数据，不冒同次三视图采集。时钟差/缺行在既有audit语义中报告time-skew/unknown，新层不另加告警。",
+    "量额在明确raw CNY/shares/unadjusted输入合同下复用现成100bps算术容差；新层保四数值，不生成修复价格/量额。",
+    "现有health模块本来有production caller，新quoteSsot参数只是可选分支，server未传，不能冒新链已接通/已实发。"
+  ],
+  "honestRemainingGaps": [
+    "真实三视图生产者同截点快照组装尚未接线；输入至少2任意命名view即可运行，调用方必须明确是否全部目标视图，不能把subset consistent冒三视图齐全",
+    "诊断generatedAt是报告计算时钟，不证明原quote/asOf近期；后续health接线须按实际用途说明历史与当前，不从fresh生成时间认证报价新鲜",
+    "存量生产缓存只读运行尚未做且归ROOT唯一主体，本线未读缓存/不要求用户找文件",
+    "当前PR正文声明的本地全量38失败及快照CI绿灯均按原截点保留；本线未全量/浏览器/生产验证",
+    "ROOT与下一PR集中发布/回退清单更新是已授权协作，不新增用户许可前置"
+  ],
+  "actualVerification": {
+    "gitDiffCheck": "passed",
+    "swReadonlyCheck": "passed: fb4ecaa36978 at exact reviewed head",
+    "syntheticPureFunctionProbeArtifact": "/workspace/recovery-evidence/pr1118-readonly-review/pure-function-probes.json",
+    "syntheticProbeCount": 9,
+    "fullRegressionRunByReviewer": false,
+    "browserRunByReviewer": false,
+    "productionCacheRead": false,
+    "productionToolsCalled": false,
+    "repositoryFilesEditedByReviewer": false,
+    "oldMarketResearchRepeated": false,
+    "providedCIStatusSnapshotOnly": {
+      "path": "/workspace/recovery-evidence/pr1118-scope.json",
+      "sha256": "c315cb57752e95e661bb103c511b1904b4fb9b0c8e15f1640bae2e10db6e8245",
+      "checkItems": 18,
+      "allListedSuccessful": true
+    }
+  },
+  "recommendation": "限定继承原74.d/53.d等已验条件的工程维护，不增验收分母。新增turnover单位/basis资格缺口修清前，不将此工具用于任意存量缓存的错量结论或处置；SSOT层合并须保ROOT已修底座。正文/部署协作按最终8文件范围完成。"
+}

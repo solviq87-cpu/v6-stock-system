@@ -1,0 +1,1844 @@
+{
+  "kind": "actual-next-batch-original22b25a26a-joined-facts-and-identifiability-study",
+  "originalIds": [
+    "22.b",
+    "25.a",
+    "26.a"
+  ],
+  "planSha256": "aefaaa6c62ee7d07e9da94f620ea79386074ac8ed62235f13ecb314c519e6489",
+  "sourceRefs": {
+    "marketStudy": {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/recovery30b-held-originals-result.json",
+      "bytes": 82664,
+      "sha256": "f54d783f8c56df01f51484710c394b7e6aedeae05e803183ebc315dbdd76ea5d"
+    },
+    "oldIndexStudy": {
+      "path": "/workspace/recovery-evidence/dat-breadth-review/index22b-original-consumer.json",
+      "bytes": 17049,
+      "sha256": "db786c95127e7bf5fca7456763ca95c323c89556293ba0c15066f30dd9380efe"
+    },
+    "sourceOriginals": {
+      "path": "/workspace/recovery-evidence/dabanke-existing-originals-readout.json",
+      "bytes": 2179,
+      "sha256": "da490e208e7c5c74fa36c7b573ea24750dcf6e4e17edc383ffd7f786a988d063"
+    },
+    "classificationSource": {
+      "path": "/workspace/rerun-consumers/V6_BO/src/core/market-regime.js",
+      "bytes": 8155,
+      "sha256": "42df8be8520960728d91801ef37452ea8ccf3226188f21dae783620dcc95ce29"
+    },
+    "transitionSource": {
+      "path": "/workspace/rerun-consumers/V6_BO/src/core/observed-market-regime.js",
+      "bytes": 21269,
+      "sha256": "1278ac4c3f0c4de9f7e18aaea787027726126ffaa7f789b23b51cbbe052455ca"
+    }
+  },
+  "recordedAfterCalculationUtc": "2026-12-15T08:47:29.973Z",
+  "asOf": "2026-12-15",
+  "selection": {
+    "from": "2026-11-20",
+    "through": "2026-12-07",
+    "referenceQuoteDay": "2026-11-19",
+    "dates": [
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27",
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07"
+    ],
+    "selection": "all12 existing same-source market archive days, exact joined index dates; use previously retained source price points/daily changes only. No use of later12/08-14 prices for matched-market validation."
+  },
+  "originalEntryCalls": {
+    "classifyMarketRealPartialBreadthCalls": 12,
+    "projectRegimeTransitionsExplicitUnknownRowsCalls": 1,
+    "old57MeasurementReruns": 0,
+    "originalMarketStudyReruns": 0,
+    "providerRequests": 0
+  },
+  "joined": [
+    {
+      "day": "2026-11-20",
+      "marketOriginal": {
+        "path": "/workspace/private-prod-evidence/dabanke-2026-11-20.json",
+        "sha256": "071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+        "declaredScope": "沪深京 A 股（含 ST）",
+        "declaredSource": "打板客收盘涨跌分布",
+        "observed": 5572,
+        "total": 5580,
+        "adv": 313,
+        "dec": 5236,
+        "flat": 23,
+        "downLimit": 68,
+        "quoteAt": 1795160495000,
+        "declaredKnownAt": 1795361760029,
+        "coverage": 0.9985663082437276
+      },
+      "indexes": [
+        {
+          "code": "1.000001",
+          "name": "上证指数",
+          "source": "V6/tencent",
+          "originalQuotePrice": 3533.79,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 3577.62,
+          "alreadyCalculatedDailyChangePct": -1.225116138662019,
+          "newPriceVsReferencePct": -1.225116138662019,
+          "atOrAboveReference": false,
+          "sourceDeclaredKnownAt": 1797277551993
+        },
+        {
+          "code": "0.399006",
+          "name": "创业板指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 2212.127,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 2293.342,
+          "alreadyCalculatedDailyChangePct": -3.5413383612213134,
+          "newPriceVsReferencePct": -3.5413383612213134,
+          "atOrAboveReference": false,
+          "sourceDeclaredKnownAt": 1797277580318
+        },
+        {
+          "code": "0.399001",
+          "name": "深证成指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 10256.389,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 10583.204,
+          "alreadyCalculatedDailyChangePct": -3.0880534855040165,
+          "newPriceVsReferencePct": -3.0880534855040165,
+          "atOrAboveReference": false,
+          "sourceDeclaredKnownAt": 1797277584237
+        }
+      ],
+      "observableFacts": {
+        "allThreeDailyUp": false,
+        "allThreeDailyDown": true,
+        "netAdvancers": -4923,
+        "netBreadth": -0.8835247666905959,
+        "allThreeAtOrAbovePreWindowReference": false,
+        "indexReboundWithoutPositiveBreadth": false,
+        "observedDecliningShare": 0.9396984924623115,
+        "observedLimitDownShare": 0.012203876525484566,
+        "observedRiskPressureEasing": null
+      },
+      "classificationIdentifiability": {
+        "conditionalReportedBreadthFeature": 5.62,
+        "notQualifiedStockSnapshot": true,
+        "originalPartialConsumerOutput": {
+          "regime": "risk_off",
+          "attackScore": 25.57,
+          "defensiveScore": 61.09,
+          "weights": {
+            "trend": 0.65,
+            "breakout": 0.45,
+            "momentum": 0.55,
+            "reversal": 1,
+            "quality": 1.15,
+            "risk": 1.35
+          },
+          "inputs": {
+            "breadth": 5.62,
+            "trend": 50,
+            "volume": 50,
+            "risk": 50,
+            "volatility": 50,
+            "sentiment": 50
+          },
+          "observedInputs": {
+            "breadth": 5.62,
+            "trend": null,
+            "volume": null,
+            "risk": null,
+            "volatility": null,
+            "sentiment": null
+          },
+          "observationStatus": "partial",
+          "observedRegime": null,
+          "coverage": {
+            "observed": 1,
+            "required": 6,
+            "missingFields": [
+              "indexTrendScore",
+              "marketVolumeScore",
+              "riskScore",
+              "volatilityScore",
+              "sentimentScore"
+            ]
+          },
+          "inputMeaning": "inputs/attackScore/defensiveScore保留原评分、数值截断与风险权重；缺项的50仅为旧计算占位，不以未知替换原高风险；真实观测见observedInputs；完整分数不认证来源或时效"
+        },
+        "legacyRegimeIsDiagnosticNotObserved": true,
+        "unknownIndependentScoreCount": 5,
+        "interval": {
+          "rawAttackLower": -10.4264,
+          "rawAttackUpper": 61.5736,
+          "defensiveLower": 23.595,
+          "defensiveUpper": 98.595
+        },
+        "possibleRegimesGivenOnlyThisFeature": [
+          "risk_off",
+          "mean_reversion",
+          "neutral"
+        ],
+        "ruledOutByExistingRuleBounds": [
+          "risk_on",
+          "trend"
+        ],
+        "observedScientificMarketRegime": null
+      }
+    },
+    {
+      "day": "2026-11-23",
+      "marketOriginal": {
+        "path": "/workspace/private-prod-evidence/dabanke-2026-11-23.json",
+        "sha256": "355231c56c0d88ff769bfe3e1d1154cba248bd07539ea2e068ca2ff514982c70",
+        "declaredScope": "沪深京 A 股（含 ST）",
+        "declaredSource": "打板客收盘涨跌分布",
+        "observed": 5570,
+        "total": 5581,
+        "adv": 4658,
+        "dec": 783,
+        "flat": 129,
+        "downLimit": 7,
+        "quoteAt": 1795419961000,
+        "declaredKnownAt": 1795426292487,
+        "coverage": 0.9980290270560831
+      },
+      "indexes": [
+        {
+          "code": "1.000001",
+          "name": "上证指数",
+          "source": "V6/tencent",
+          "originalQuotePrice": 3538.95,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 3577.62,
+          "alreadyCalculatedDailyChangePct": 0.14601886359970617,
+          "newPriceVsReferencePct": -1.0808861757257593,
+          "atOrAboveReference": false,
+          "sourceDeclaredKnownAt": 1797277551993
+        },
+        {
+          "code": "0.399006",
+          "name": "创业板指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 2280.204,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 2293.342,
+          "alreadyCalculatedDailyChangePct": 3.0774453727114404,
+          "newPriceVsReferencePct": -0.5728757420393471,
+          "atOrAboveReference": false,
+          "sourceDeclaredKnownAt": 1797277580318
+        },
+        {
+          "code": "0.399001",
+          "name": "深证成指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 10454.369,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 10583.204,
+          "alreadyCalculatedDailyChangePct": 1.930309000565411,
+          "newPriceVsReferencePct": -1.2173534593115543,
+          "atOrAboveReference": false,
+          "sourceDeclaredKnownAt": 1797277584237
+        }
+      ],
+      "observableFacts": {
+        "allThreeDailyUp": true,
+        "allThreeDailyDown": false,
+        "netAdvancers": 3875,
+        "netBreadth": 0.6956912028725314,
+        "allThreeAtOrAbovePreWindowReference": false,
+        "indexReboundWithoutPositiveBreadth": false,
+        "observedDecliningShare": 0.14057450628366247,
+        "observedLimitDownShare": 0.0012567324955116697,
+        "observedRiskPressureEasing": {
+          "decliningShareLower": true,
+          "limitDownShareLower": true,
+          "both": true,
+          "comparedWith": "2026-11-20"
+        }
+      },
+      "classificationIdentifiability": {
+        "conditionalReportedBreadthFeature": 83.63,
+        "notQualifiedStockSnapshot": true,
+        "originalPartialConsumerOutput": {
+          "regime": "neutral",
+          "attackScore": 47.42,
+          "defensiveScore": 41.59,
+          "weights": {
+            "trend": 1,
+            "breakout": 1,
+            "momentum": 1,
+            "reversal": 1,
+            "quality": 1.15,
+            "risk": 1.35
+          },
+          "inputs": {
+            "breadth": 83.63,
+            "trend": 50,
+            "volume": 50,
+            "risk": 50,
+            "volatility": 50,
+            "sentiment": 50
+          },
+          "observedInputs": {
+            "breadth": 83.63,
+            "trend": null,
+            "volume": null,
+            "risk": null,
+            "volatility": null,
+            "sentiment": null
+          },
+          "observationStatus": "partial",
+          "observedRegime": null,
+          "coverage": {
+            "observed": 1,
+            "required": 6,
+            "missingFields": [
+              "indexTrendScore",
+              "marketVolumeScore",
+              "riskScore",
+              "volatilityScore",
+              "sentimentScore"
+            ]
+          },
+          "inputMeaning": "inputs/attackScore/defensiveScore保留原评分、数值截断与风险权重；缺项的50仅为旧计算占位，不以未知替换原高风险；真实观测见observedInputs；完整分数不认证来源或时效"
+        },
+        "legacyRegimeIsDiagnosticNotObserved": true,
+        "unknownIndependentScoreCount": 5,
+        "interval": {
+          "rawAttackLower": 11.4164,
+          "rawAttackUpper": 83.4164,
+          "defensiveLower": 4.092500000000001,
+          "defensiveUpper": 79.0925
+        },
+        "possibleRegimesGivenOnlyThisFeature": [
+          "risk_on",
+          "risk_off",
+          "trend",
+          "mean_reversion",
+          "neutral"
+        ],
+        "ruledOutByExistingRuleBounds": [],
+        "observedScientificMarketRegime": null
+      }
+    },
+    {
+      "day": "2026-11-24",
+      "marketOriginal": {
+        "path": "/workspace/private-prod-evidence/dabanke-2026-11-24.json",
+        "sha256": "861395ba83d49055f69a76728528491b517fb00ffb11fd8748ef2258e9e25a53",
+        "declaredScope": "沪深京 A 股（含 ST）",
+        "declaredSource": "打板客收盘涨跌分布",
+        "observed": 5576,
+        "total": 5581,
+        "adv": 1952,
+        "dec": 3498,
+        "flat": 126,
+        "downLimit": 4,
+        "quoteAt": 1795506614000,
+        "declaredKnownAt": 1795519501394,
+        "coverage": 0.9991041032073105
+      },
+      "indexes": [
+        {
+          "code": "1.000001",
+          "name": "上证指数",
+          "source": "V6/tencent",
+          "originalQuotePrice": 3548.37,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 3577.62,
+          "alreadyCalculatedDailyChangePct": 0.2661806468020167,
+          "newPriceVsReferencePct": -0.8175826387374796,
+          "atOrAboveReference": false,
+          "sourceDeclaredKnownAt": 1797277551993
+        },
+        {
+          "code": "0.399006",
+          "name": "创业板指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 2278.994,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 2293.342,
+          "alreadyCalculatedDailyChangePct": -0.05306542747929299,
+          "newPriceVsReferencePct": -0.6256371705572028,
+          "atOrAboveReference": false,
+          "sourceDeclaredKnownAt": 1797277580318
+        },
+        {
+          "code": "0.399001",
+          "name": "深证成指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 10423.604,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 10583.204,
+          "alreadyCalculatedDailyChangePct": -0.29427887995919777,
+          "newPriceVsReferencePct": -1.5080499251455493,
+          "atOrAboveReference": false,
+          "sourceDeclaredKnownAt": 1797277584237
+        }
+      ],
+      "observableFacts": {
+        "allThreeDailyUp": false,
+        "allThreeDailyDown": false,
+        "netAdvancers": -1546,
+        "netBreadth": -0.2772596843615495,
+        "allThreeAtOrAbovePreWindowReference": false,
+        "indexReboundWithoutPositiveBreadth": false,
+        "observedDecliningShare": 0.6273314203730272,
+        "observedLimitDownShare": 0.0007173601147776184,
+        "observedRiskPressureEasing": {
+          "decliningShareLower": false,
+          "limitDownShareLower": true,
+          "both": false,
+          "comparedWith": "2026-11-23"
+        }
+      },
+      "classificationIdentifiability": {
+        "conditionalReportedBreadthFeature": 35.01,
+        "notQualifiedStockSnapshot": true,
+        "originalPartialConsumerOutput": {
+          "regime": "neutral",
+          "attackScore": 33.8,
+          "defensiveScore": 53.75,
+          "weights": {
+            "trend": 1,
+            "breakout": 1,
+            "momentum": 1,
+            "reversal": 1,
+            "quality": 1.15,
+            "risk": 1.35
+          },
+          "inputs": {
+            "breadth": 35.01,
+            "trend": 50,
+            "volume": 50,
+            "risk": 50,
+            "volatility": 50,
+            "sentiment": 50
+          },
+          "observedInputs": {
+            "breadth": 35.01,
+            "trend": null,
+            "volume": null,
+            "risk": null,
+            "volatility": null,
+            "sentiment": null
+          },
+          "observationStatus": "partial",
+          "observedRegime": null,
+          "coverage": {
+            "observed": 1,
+            "required": 6,
+            "missingFields": [
+              "indexTrendScore",
+              "marketVolumeScore",
+              "riskScore",
+              "volatilityScore",
+              "sentimentScore"
+            ]
+          },
+          "inputMeaning": "inputs/attackScore/defensiveScore保留原评分、数值截断与风险权重；缺项的50仅为旧计算占位，不以未知替换原高风险；真实观测见observedInputs；完整分数不认证来源或时效"
+        },
+        "legacyRegimeIsDiagnosticNotObserved": true,
+        "unknownIndependentScoreCount": 5,
+        "interval": {
+          "rawAttackLower": -2.1972000000000005,
+          "rawAttackUpper": 69.8028,
+          "defensiveLower": 16.247500000000002,
+          "defensiveUpper": 91.2475
+        },
+        "possibleRegimesGivenOnlyThisFeature": [
+          "risk_on",
+          "risk_off",
+          "mean_reversion",
+          "neutral"
+        ],
+        "ruledOutByExistingRuleBounds": [
+          "trend"
+        ],
+        "observedScientificMarketRegime": null
+      }
+    },
+    {
+      "day": "2026-11-25",
+      "marketOriginal": {
+        "path": "/workspace/private-prod-evidence/dabanke-2026-11-25.json",
+        "sha256": "241923f90d5350b946b7656373f3992d665fb216c4008f5e4f5578fd1d1fc3ae",
+        "declaredScope": "沪深京 A 股（含 ST）",
+        "declaredSource": "打板客收盘涨跌分布",
+        "observed": 5573,
+        "total": 5581,
+        "adv": 586,
+        "dec": 4926,
+        "flat": 61,
+        "downLimit": 49,
+        "quoteAt": 1795592454000,
+        "declaredKnownAt": 1795598951921,
+        "coverage": 0.9985665651316968
+      },
+      "indexes": [
+        {
+          "code": "1.000001",
+          "name": "上证指数",
+          "source": "V6/tencent",
+          "originalQuotePrice": 3476.47,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 3577.62,
+          "alreadyCalculatedDailyChangePct": -2.0262824902701815,
+          "newPriceVsReferencePct": -2.8272985951554364,
+          "atOrAboveReference": false,
+          "sourceDeclaredKnownAt": 1797277551993
+        },
+        {
+          "code": "0.399006",
+          "name": "创业板指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 2183.584,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 2293.342,
+          "alreadyCalculatedDailyChangePct": -4.186496322500199,
+          "newPriceVsReferencePct": -4.785941215919831,
+          "atOrAboveReference": false,
+          "sourceDeclaredKnownAt": 1797277580318
+        },
+        {
+          "code": "0.399001",
+          "name": "深证成指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 10086.355,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 10583.204,
+          "alreadyCalculatedDailyChangePct": -3.2354356516229865,
+          "newPriceVsReferencePct": -4.6946935918461,
+          "atOrAboveReference": false,
+          "sourceDeclaredKnownAt": 1797277584237
+        }
+      ],
+      "observableFacts": {
+        "allThreeDailyUp": false,
+        "allThreeDailyDown": true,
+        "netAdvancers": -4340,
+        "netBreadth": -0.7787547102099408,
+        "allThreeAtOrAbovePreWindowReference": false,
+        "indexReboundWithoutPositiveBreadth": false,
+        "observedDecliningShare": 0.8839045397452001,
+        "observedLimitDownShare": 0.008792391889467073,
+        "observedRiskPressureEasing": {
+          "decliningShareLower": false,
+          "limitDownShareLower": false,
+          "both": false,
+          "comparedWith": "2026-11-24"
+        }
+      },
+      "classificationIdentifiability": {
+        "conditionalReportedBreadthFeature": 10.51,
+        "notQualifiedStockSnapshot": true,
+        "originalPartialConsumerOutput": {
+          "regime": "neutral",
+          "attackScore": 26.94,
+          "defensiveScore": 59.87,
+          "weights": {
+            "trend": 1,
+            "breakout": 1,
+            "momentum": 1,
+            "reversal": 1,
+            "quality": 1.15,
+            "risk": 1.35
+          },
+          "inputs": {
+            "breadth": 10.51,
+            "trend": 50,
+            "volume": 50,
+            "risk": 50,
+            "volatility": 50,
+            "sentiment": 50
+          },
+          "observedInputs": {
+            "breadth": 10.51,
+            "trend": null,
+            "volume": null,
+            "risk": null,
+            "volatility": null,
+            "sentiment": null
+          },
+          "observationStatus": "partial",
+          "observedRegime": null,
+          "coverage": {
+            "observed": 1,
+            "required": 6,
+            "missingFields": [
+              "indexTrendScore",
+              "marketVolumeScore",
+              "riskScore",
+              "volatilityScore",
+              "sentimentScore"
+            ]
+          },
+          "inputMeaning": "inputs/attackScore/defensiveScore保留原评分、数值截断与风险权重；缺项的50仅为旧计算占位，不以未知替换原高风险；真实观测见observedInputs；完整分数不认证来源或时效"
+        },
+        "legacyRegimeIsDiagnosticNotObserved": true,
+        "unknownIndependentScoreCount": 5,
+        "interval": {
+          "rawAttackLower": -9.0572,
+          "rawAttackUpper": 62.9428,
+          "defensiveLower": 22.3725,
+          "defensiveUpper": 97.3725
+        },
+        "possibleRegimesGivenOnlyThisFeature": [
+          "risk_off",
+          "mean_reversion",
+          "neutral"
+        ],
+        "ruledOutByExistingRuleBounds": [
+          "risk_on",
+          "trend"
+        ],
+        "observedScientificMarketRegime": null
+      }
+    },
+    {
+      "day": "2026-11-26",
+      "marketOriginal": {
+        "path": "/workspace/private-prod-evidence/dabanke-2026-11-26.json",
+        "sha256": "cb79a946357fbde9b5820b045071df2414d59fd83031d23f7ceeb2fa801c9545",
+        "declaredScope": "沪深京 A 股（含 ST）",
+        "declaredSource": "打板客收盘涨跌分布",
+        "observed": 5578,
+        "total": 5581,
+        "adv": 1766,
+        "dec": 3642,
+        "flat": 170,
+        "downLimit": 9,
+        "quoteAt": 1795679143000,
+        "declaredKnownAt": 1795681850631,
+        "coverage": 0.9994624619243863
+      },
+      "indexes": [
+        {
+          "code": "1.000001",
+          "name": "上证指数",
+          "source": "V6/tencent",
+          "originalQuotePrice": 3476.88,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 3577.62,
+          "alreadyCalculatedDailyChangePct": 0.011793572215501591,
+          "newPriceVsReferencePct": -2.8158384624415,
+          "atOrAboveReference": false,
+          "sourceDeclaredKnownAt": 1797277551993
+        },
+        {
+          "code": "0.399006",
+          "name": "创业板指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 2189.823,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 2293.342,
+          "alreadyCalculatedDailyChangePct": 0.2857229215821322,
+          "newPriceVsReferencePct": -4.51389282540503,
+          "atOrAboveReference": false,
+          "sourceDeclaredKnownAt": 1797277580318
+        },
+        {
+          "code": "0.399001",
+          "name": "深证成指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 10084.044,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 10583.204,
+          "alreadyCalculatedDailyChangePct": -0.02291214219606319,
+          "newPriceVsReferencePct": -4.716530079170733,
+          "atOrAboveReference": false,
+          "sourceDeclaredKnownAt": 1797277584237
+        }
+      ],
+      "observableFacts": {
+        "allThreeDailyUp": false,
+        "allThreeDailyDown": false,
+        "netAdvancers": -1876,
+        "netBreadth": -0.3363212621011115,
+        "allThreeAtOrAbovePreWindowReference": false,
+        "indexReboundWithoutPositiveBreadth": false,
+        "observedDecliningShare": 0.6529221943348871,
+        "observedLimitDownShare": 0.0016134815346002152,
+        "observedRiskPressureEasing": {
+          "decliningShareLower": true,
+          "limitDownShareLower": true,
+          "both": true,
+          "comparedWith": "2026-11-25"
+        }
+      },
+      "classificationIdentifiability": {
+        "conditionalReportedBreadthFeature": 31.66,
+        "notQualifiedStockSnapshot": true,
+        "originalPartialConsumerOutput": {
+          "regime": "neutral",
+          "attackScore": 32.86,
+          "defensiveScore": 54.59,
+          "weights": {
+            "trend": 1,
+            "breakout": 1,
+            "momentum": 1,
+            "reversal": 1,
+            "quality": 1.15,
+            "risk": 1.35
+          },
+          "inputs": {
+            "breadth": 31.66,
+            "trend": 50,
+            "volume": 50,
+            "risk": 50,
+            "volatility": 50,
+            "sentiment": 50
+          },
+          "observedInputs": {
+            "breadth": 31.66,
+            "trend": null,
+            "volume": null,
+            "risk": null,
+            "volatility": null,
+            "sentiment": null
+          },
+          "observationStatus": "partial",
+          "observedRegime": null,
+          "coverage": {
+            "observed": 1,
+            "required": 6,
+            "missingFields": [
+              "indexTrendScore",
+              "marketVolumeScore",
+              "riskScore",
+              "volatilityScore",
+              "sentimentScore"
+            ]
+          },
+          "inputMeaning": "inputs/attackScore/defensiveScore保留原评分、数值截断与风险权重；缺项的50仅为旧计算占位，不以未知替换原高风险；真实观测见observedInputs；完整分数不认证来源或时效"
+        },
+        "legacyRegimeIsDiagnosticNotObserved": true,
+        "unknownIndependentScoreCount": 5,
+        "interval": {
+          "rawAttackLower": -3.1351999999999993,
+          "rawAttackUpper": 68.8648,
+          "defensiveLower": 17.085,
+          "defensiveUpper": 92.085
+        },
+        "possibleRegimesGivenOnlyThisFeature": [
+          "risk_on",
+          "risk_off",
+          "mean_reversion",
+          "neutral"
+        ],
+        "ruledOutByExistingRuleBounds": [
+          "trend"
+        ],
+        "observedScientificMarketRegime": null
+      }
+    },
+    {
+      "day": "2026-11-27",
+      "marketOriginal": {
+        "path": "/workspace/private-prod-evidence/dabanke-2026-11-27.json",
+        "sha256": "200297e81d67742084b6fedb371dbbbfb7e67682b30c02d58b18ec36ca83eb77",
+        "declaredScope": "沪深京 A 股（含 ST）",
+        "declaredSource": "打板客收盘涨跌分布",
+        "observed": 5576,
+        "total": 5581,
+        "adv": 5382,
+        "dec": 181,
+        "flat": 13,
+        "downLimit": 1,
+        "quoteAt": 1795765261000,
+        "declaredKnownAt": 1795831680680,
+        "coverage": 0.9991041032073105
+      },
+      "indexes": [
+        {
+          "code": "1.000001",
+          "name": "上证指数",
+          "source": "V6/tencent",
+          "originalQuotePrice": 3606.49,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 3577.62,
+          "alreadyCalculatedDailyChangePct": 3.727767423667183,
+          "newPriceVsReferencePct": 0.8069610523196991,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277551993
+        },
+        {
+          "code": "0.399006",
+          "name": "创业板指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 2443.964,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 2293.342,
+          "alreadyCalculatedDailyChangePct": 11.60554985494262,
+          "newPriceVsReferencePct": 6.5677949472865205,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277580318
+        },
+        {
+          "code": "0.399001",
+          "name": "深证成指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 10814.019,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 10583.204,
+          "alreadyCalculatedDailyChangePct": 7.2389112939213796,
+          "newPriceVsReferencePct": 2.180955786168348,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277584237
+        }
+      ],
+      "observableFacts": {
+        "allThreeDailyUp": true,
+        "allThreeDailyDown": false,
+        "netAdvancers": 5201,
+        "netBreadth": 0.9327474892395983,
+        "allThreeAtOrAbovePreWindowReference": true,
+        "indexReboundWithoutPositiveBreadth": false,
+        "observedDecliningShare": 0.03246054519368723,
+        "observedLimitDownShare": 0.0001793400286944046,
+        "observedRiskPressureEasing": {
+          "decliningShareLower": true,
+          "limitDownShareLower": true,
+          "both": true,
+          "comparedWith": "2026-11-26"
+        }
+      },
+      "classificationIdentifiability": {
+        "conditionalReportedBreadthFeature": 96.52,
+        "notQualifiedStockSnapshot": true,
+        "originalPartialConsumerOutput": {
+          "regime": "neutral",
+          "attackScore": 51.03,
+          "defensiveScore": 38.37,
+          "weights": {
+            "trend": 1,
+            "breakout": 1,
+            "momentum": 1,
+            "reversal": 1,
+            "quality": 1.15,
+            "risk": 1.35
+          },
+          "inputs": {
+            "breadth": 96.52,
+            "trend": 50,
+            "volume": 50,
+            "risk": 50,
+            "volatility": 50,
+            "sentiment": 50
+          },
+          "observedInputs": {
+            "breadth": 96.52,
+            "trend": null,
+            "volume": null,
+            "risk": null,
+            "volatility": null,
+            "sentiment": null
+          },
+          "observationStatus": "partial",
+          "observedRegime": null,
+          "coverage": {
+            "observed": 1,
+            "required": 6,
+            "missingFields": [
+              "indexTrendScore",
+              "marketVolumeScore",
+              "riskScore",
+              "volatilityScore",
+              "sentimentScore"
+            ]
+          },
+          "inputMeaning": "inputs/attackScore/defensiveScore保留原评分、数值截断与风险权重；缺项的50仅为旧计算占位，不以未知替换原高风险；真实观测见observedInputs；完整分数不认证来源或时效"
+        },
+        "legacyRegimeIsDiagnosticNotObserved": true,
+        "unknownIndependentScoreCount": 5,
+        "interval": {
+          "rawAttackLower": 15.0256,
+          "rawAttackUpper": 87.0256,
+          "defensiveLower": 0.870000000000001,
+          "defensiveUpper": 75.87
+        },
+        "possibleRegimesGivenOnlyThisFeature": [
+          "risk_on",
+          "risk_off",
+          "trend",
+          "mean_reversion",
+          "neutral"
+        ],
+        "ruledOutByExistingRuleBounds": [],
+        "observedScientificMarketRegime": null
+      }
+    },
+    {
+      "day": "2026-11-30",
+      "marketOriginal": {
+        "path": "/workspace/private-prod-evidence/dabanke-2026-11-30.json",
+        "sha256": "7ac21a3bb91ef5b5d0f99fd6b66f076e3f94134bd39ba341e684fd2b4b9eba32",
+        "declaredScope": "沪深京 A 股（含 ST）",
+        "declaredSource": "打板客收盘涨跌分布",
+        "observed": 5578,
+        "total": 5581,
+        "adv": 4958,
+        "dec": 525,
+        "flat": 95,
+        "downLimit": 0,
+        "quoteAt": 1796024471000,
+        "declaredKnownAt": 1796051082172,
+        "coverage": 0.9994624619243863
+      },
+      "indexes": [
+        {
+          "code": "1.000001",
+          "name": "上证指数",
+          "source": "V6/tencent",
+          "originalQuotePrice": 3674.49,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 3577.62,
+          "alreadyCalculatedDailyChangePct": 1.8854897698316053,
+          "newPriceVsReferencePct": 2.7076659902393274,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277551993
+        },
+        {
+          "code": "0.399006",
+          "name": "创业板指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 2542.182,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 2293.342,
+          "alreadyCalculatedDailyChangePct": 4.018798967578885,
+          "newPriceVsReferencePct": 10.850540390399676,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277580318
+        },
+        {
+          "code": "0.399001",
+          "name": "深证成指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 11153.736,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 10583.204,
+          "alreadyCalculatedDailyChangePct": 3.1414500011512914,
+          "newPriceVsReferencePct": 5.39091942288934,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277584237
+        }
+      ],
+      "observableFacts": {
+        "allThreeDailyUp": true,
+        "allThreeDailyDown": false,
+        "netAdvancers": 4433,
+        "netBreadth": 0.7947292936536393,
+        "allThreeAtOrAbovePreWindowReference": true,
+        "indexReboundWithoutPositiveBreadth": false,
+        "observedDecliningShare": 0.09411975618501255,
+        "observedLimitDownShare": 0,
+        "observedRiskPressureEasing": {
+          "decliningShareLower": false,
+          "limitDownShareLower": true,
+          "both": false,
+          "comparedWith": "2026-11-27"
+        }
+      },
+      "classificationIdentifiability": {
+        "conditionalReportedBreadthFeature": 88.88,
+        "notQualifiedStockSnapshot": true,
+        "originalPartialConsumerOutput": {
+          "regime": "neutral",
+          "attackScore": 48.89,
+          "defensiveScore": 40.28,
+          "weights": {
+            "trend": 1,
+            "breakout": 1,
+            "momentum": 1,
+            "reversal": 1,
+            "quality": 1.15,
+            "risk": 1.35
+          },
+          "inputs": {
+            "breadth": 88.88,
+            "trend": 50,
+            "volume": 50,
+            "risk": 50,
+            "volatility": 50,
+            "sentiment": 50
+          },
+          "observedInputs": {
+            "breadth": 88.88,
+            "trend": null,
+            "volume": null,
+            "risk": null,
+            "volatility": null,
+            "sentiment": null
+          },
+          "observationStatus": "partial",
+          "observedRegime": null,
+          "coverage": {
+            "observed": 1,
+            "required": 6,
+            "missingFields": [
+              "indexTrendScore",
+              "marketVolumeScore",
+              "riskScore",
+              "volatilityScore",
+              "sentimentScore"
+            ]
+          },
+          "inputMeaning": "inputs/attackScore/defensiveScore保留原评分、数值截断与风险权重；缺项的50仅为旧计算占位，不以未知替换原高风险；真实观测见observedInputs；完整分数不认证来源或时效"
+        },
+        "legacyRegimeIsDiagnosticNotObserved": true,
+        "unknownIndependentScoreCount": 5,
+        "interval": {
+          "rawAttackLower": 12.886400000000002,
+          "rawAttackUpper": 84.88640000000001,
+          "defensiveLower": 2.780000000000001,
+          "defensiveUpper": 77.78
+        },
+        "possibleRegimesGivenOnlyThisFeature": [
+          "risk_on",
+          "risk_off",
+          "trend",
+          "mean_reversion",
+          "neutral"
+        ],
+        "ruledOutByExistingRuleBounds": [],
+        "observedScientificMarketRegime": null
+      }
+    },
+    {
+      "day": "2026-12-01",
+      "marketOriginal": {
+        "path": "/workspace/private-prod-evidence/dabanke-2026-12-01.json",
+        "sha256": "682facf3e5f40243c37a8547df2b6cc585dd509ae55f2578bd344ce698d60899",
+        "declaredScope": "沪深京 A 股（含 ST）",
+        "declaredSource": "打板客收盘涨跌分布",
+        "observed": 5573,
+        "total": 5581,
+        "adv": 1533,
+        "dec": 3904,
+        "flat": 136,
+        "downLimit": 18,
+        "quoteAt": 1796110878000,
+        "declaredKnownAt": 1796115430435,
+        "coverage": 0.9985665651316968
+      },
+      "indexes": [
+        {
+          "code": "1.000001",
+          "name": "上证指数",
+          "source": "V6/tencent",
+          "originalQuotePrice": 3653.22,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 3577.62,
+          "alreadyCalculatedDailyChangePct": -0.5788558412187839,
+          "newPriceVsReferencePct": 2.1131366662753504,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277551993
+        },
+        {
+          "code": "0.399006",
+          "name": "创业板指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 2469.092,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 2293.342,
+          "alreadyCalculatedDailyChangePct": -2.8750891950300894,
+          "newPriceVsReferencePct": 7.6634884810028225,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277580318
+        },
+        {
+          "code": "0.399001",
+          "name": "深证成指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 11001.459,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 10583.204,
+          "alreadyCalculatedDailyChangePct": -1.3652555520410337,
+          "newPriceVsReferencePct": 3.9520640441212507,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277584237
+        }
+      ],
+      "observableFacts": {
+        "allThreeDailyUp": false,
+        "allThreeDailyDown": true,
+        "netAdvancers": -2371,
+        "netBreadth": -0.42544410550870265,
+        "allThreeAtOrAbovePreWindowReference": true,
+        "indexReboundWithoutPositiveBreadth": false,
+        "observedDecliningShare": 0.7005203660506011,
+        "observedLimitDownShare": 0.0032298582451103534,
+        "observedRiskPressureEasing": {
+          "decliningShareLower": false,
+          "limitDownShareLower": false,
+          "both": false,
+          "comparedWith": "2026-11-30"
+        }
+      },
+      "classificationIdentifiability": {
+        "conditionalReportedBreadthFeature": 27.51,
+        "notQualifiedStockSnapshot": true,
+        "originalPartialConsumerOutput": {
+          "regime": "neutral",
+          "attackScore": 31.7,
+          "defensiveScore": 55.62,
+          "weights": {
+            "trend": 1,
+            "breakout": 1,
+            "momentum": 1,
+            "reversal": 1,
+            "quality": 1.15,
+            "risk": 1.35
+          },
+          "inputs": {
+            "breadth": 27.51,
+            "trend": 50,
+            "volume": 50,
+            "risk": 50,
+            "volatility": 50,
+            "sentiment": 50
+          },
+          "observedInputs": {
+            "breadth": 27.51,
+            "trend": null,
+            "volume": null,
+            "risk": null,
+            "volatility": null,
+            "sentiment": null
+          },
+          "observationStatus": "partial",
+          "observedRegime": null,
+          "coverage": {
+            "observed": 1,
+            "required": 6,
+            "missingFields": [
+              "indexTrendScore",
+              "marketVolumeScore",
+              "riskScore",
+              "volatilityScore",
+              "sentimentScore"
+            ]
+          },
+          "inputMeaning": "inputs/attackScore/defensiveScore保留原评分、数值截断与风险权重；缺项的50仅为旧计算占位，不以未知替换原高风险；真实观测见observedInputs；完整分数不认证来源或时效"
+        },
+        "legacyRegimeIsDiagnosticNotObserved": true,
+        "unknownIndependentScoreCount": 5,
+        "interval": {
+          "rawAttackLower": -4.297199999999999,
+          "rawAttackUpper": 67.7028,
+          "defensiveLower": 18.1225,
+          "defensiveUpper": 93.1225
+        },
+        "possibleRegimesGivenOnlyThisFeature": [
+          "risk_on",
+          "risk_off",
+          "mean_reversion",
+          "neutral"
+        ],
+        "ruledOutByExistingRuleBounds": [
+          "trend"
+        ],
+        "observedScientificMarketRegime": null
+      }
+    },
+    {
+      "day": "2026-12-02",
+      "marketOriginal": {
+        "path": "/workspace/private-prod-evidence/dabanke-2026-12-02.json",
+        "sha256": "1b769a810ce9b7035d3b9aa6d49f45d41143fb27283e0a06bfc7d314058097c0",
+        "declaredScope": "沪深京 A 股（含 ST）",
+        "declaredSource": "打板客收盘涨跌分布",
+        "observed": 5575,
+        "total": 5582,
+        "adv": 3803,
+        "dec": 1598,
+        "flat": 174,
+        "downLimit": 1,
+        "quoteAt": 1796197263000,
+        "declaredKnownAt": 1796202287568,
+        "coverage": 0.9987459691866715
+      },
+      "indexes": [
+        {
+          "code": "1.000001",
+          "name": "上证指数",
+          "source": "V6/tencent",
+          "originalQuotePrice": 3667.76,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 3577.62,
+          "alreadyCalculatedDailyChangePct": 0.39800504760185706,
+          "newPriceVsReferencePct": 2.5195521044717006,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277551993
+        },
+        {
+          "code": "0.399006",
+          "name": "创业板指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 2484.3,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 2293.342,
+          "alreadyCalculatedDailyChangePct": 0.6159349266856129,
+          "newPriceVsReferencePct": 8.326625509845464,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277580318
+        },
+        {
+          "code": "0.399001",
+          "name": "深证成指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 11062.434,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 10583.204,
+          "alreadyCalculatedDailyChangePct": 0.5542446688207248,
+          "newPriceVsReferencePct": 4.528212817214894,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277584237
+        }
+      ],
+      "observableFacts": {
+        "allThreeDailyUp": true,
+        "allThreeDailyDown": false,
+        "netAdvancers": 2205,
+        "netBreadth": 0.3955156950672646,
+        "allThreeAtOrAbovePreWindowReference": true,
+        "indexReboundWithoutPositiveBreadth": false,
+        "observedDecliningShare": 0.28663677130044846,
+        "observedLimitDownShare": 0.00017937219730941703,
+        "observedRiskPressureEasing": {
+          "decliningShareLower": true,
+          "limitDownShareLower": true,
+          "both": true,
+          "comparedWith": "2026-12-01"
+        }
+      },
+      "classificationIdentifiability": {
+        "conditionalReportedBreadthFeature": 68.22,
+        "notQualifiedStockSnapshot": true,
+        "originalPartialConsumerOutput": {
+          "regime": "neutral",
+          "attackScore": 43.1,
+          "defensiveScore": 45.45,
+          "weights": {
+            "trend": 1,
+            "breakout": 1,
+            "momentum": 1,
+            "reversal": 1,
+            "quality": 1.15,
+            "risk": 1.35
+          },
+          "inputs": {
+            "breadth": 68.22,
+            "trend": 50,
+            "volume": 50,
+            "risk": 50,
+            "volatility": 50,
+            "sentiment": 50
+          },
+          "observedInputs": {
+            "breadth": 68.22,
+            "trend": null,
+            "volume": null,
+            "risk": null,
+            "volatility": null,
+            "sentiment": null
+          },
+          "observationStatus": "partial",
+          "observedRegime": null,
+          "coverage": {
+            "observed": 1,
+            "required": 6,
+            "missingFields": [
+              "indexTrendScore",
+              "marketVolumeScore",
+              "riskScore",
+              "volatilityScore",
+              "sentimentScore"
+            ]
+          },
+          "inputMeaning": "inputs/attackScore/defensiveScore保留原评分、数值截断与风险权重；缺项的50仅为旧计算占位，不以未知替换原高风险；真实观测见observedInputs；完整分数不认证来源或时效"
+        },
+        "legacyRegimeIsDiagnosticNotObserved": true,
+        "unknownIndependentScoreCount": 5,
+        "interval": {
+          "rawAttackLower": 7.101600000000001,
+          "rawAttackUpper": 79.1016,
+          "defensiveLower": 7.945,
+          "defensiveUpper": 82.945
+        },
+        "possibleRegimesGivenOnlyThisFeature": [
+          "risk_on",
+          "risk_off",
+          "trend",
+          "mean_reversion",
+          "neutral"
+        ],
+        "ruledOutByExistingRuleBounds": [],
+        "observedScientificMarketRegime": null
+      }
+    },
+    {
+      "day": "2026-12-03",
+      "marketOriginal": {
+        "path": "/workspace/private-prod-evidence/dabanke-2026-12-03.json",
+        "sha256": "a04d7ae7f6584734c9617af8d6dccb5e6ec3e6e56a7e2d54e6b878ecef382848",
+        "declaredScope": "沪深京 A 股（含 ST）",
+        "declaredSource": "打板客收盘涨跌分布",
+        "observed": 5576,
+        "total": 5583,
+        "adv": 3534,
+        "dec": 1866,
+        "flat": 176,
+        "downLimit": 16,
+        "quoteAt": 1796283666000,
+        "declaredKnownAt": 1796323633810,
+        "coverage": 0.9987461938026151
+      },
+      "indexes": [
+        {
+          "code": "1.000001",
+          "name": "上证指数",
+          "source": "V6/tencent",
+          "originalQuotePrice": 3664.02,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 3577.62,
+          "alreadyCalculatedDailyChangePct": -0.10196959452091203,
+          "newPriceVsReferencePct": 2.415013332886118,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277551993
+        },
+        {
+          "code": "0.399006",
+          "name": "创业板指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 2464.506,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 2293.342,
+          "alreadyCalculatedDailyChangePct": -0.7967636758845709,
+          "newPriceVsReferencePct": 7.463518306471495,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277580318
+        },
+        {
+          "code": "0.399001",
+          "name": "深证成指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 11035.204,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 10583.204,
+          "alreadyCalculatedDailyChangePct": -0.24614836120151473,
+          "newPriceVsReferencePct": 4.270918334372076,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277584237
+        }
+      ],
+      "observableFacts": {
+        "allThreeDailyUp": false,
+        "allThreeDailyDown": true,
+        "netAdvancers": 1668,
+        "netBreadth": 0.29913916786226685,
+        "allThreeAtOrAbovePreWindowReference": true,
+        "indexReboundWithoutPositiveBreadth": false,
+        "observedDecliningShare": 0.334648493543759,
+        "observedLimitDownShare": 0.0028694404591104736,
+        "observedRiskPressureEasing": {
+          "decliningShareLower": false,
+          "limitDownShareLower": false,
+          "both": false,
+          "comparedWith": "2026-12-02"
+        }
+      },
+      "classificationIdentifiability": {
+        "conditionalReportedBreadthFeature": 63.38,
+        "notQualifiedStockSnapshot": true,
+        "originalPartialConsumerOutput": {
+          "regime": "neutral",
+          "attackScore": 41.75,
+          "defensiveScore": 46.66,
+          "weights": {
+            "trend": 1,
+            "breakout": 1,
+            "momentum": 1,
+            "reversal": 1,
+            "quality": 1.15,
+            "risk": 1.35
+          },
+          "inputs": {
+            "breadth": 63.38,
+            "trend": 50,
+            "volume": 50,
+            "risk": 50,
+            "volatility": 50,
+            "sentiment": 50
+          },
+          "observedInputs": {
+            "breadth": 63.38,
+            "trend": null,
+            "volume": null,
+            "risk": null,
+            "volatility": null,
+            "sentiment": null
+          },
+          "observationStatus": "partial",
+          "observedRegime": null,
+          "coverage": {
+            "observed": 1,
+            "required": 6,
+            "missingFields": [
+              "indexTrendScore",
+              "marketVolumeScore",
+              "riskScore",
+              "volatilityScore",
+              "sentimentScore"
+            ]
+          },
+          "inputMeaning": "inputs/attackScore/defensiveScore保留原评分、数值截断与风险权重；缺项的50仅为旧计算占位，不以未知替换原高风险；真实观测见observedInputs；完整分数不认证来源或时效"
+        },
+        "legacyRegimeIsDiagnosticNotObserved": true,
+        "unknownIndependentScoreCount": 5,
+        "interval": {
+          "rawAttackLower": 5.746400000000001,
+          "rawAttackUpper": 77.7464,
+          "defensiveLower": 9.155,
+          "defensiveUpper": 84.155
+        },
+        "possibleRegimesGivenOnlyThisFeature": [
+          "risk_on",
+          "risk_off",
+          "trend",
+          "mean_reversion",
+          "neutral"
+        ],
+        "ruledOutByExistingRuleBounds": [],
+        "observedScientificMarketRegime": null
+      }
+    },
+    {
+      "day": "2026-12-04",
+      "marketOriginal": {
+        "path": "/workspace/private-prod-evidence/dabanke-2026-12-04.json",
+        "sha256": "f31b5e8333f1c6305882e8e7e403777bc8b7b97da017f80d6ae8e8b7c639e076",
+        "declaredScope": "沪深京 A 股（含 ST）",
+        "declaredSource": "打板客收盘涨跌分布",
+        "observed": 5578,
+        "total": 5582,
+        "adv": 460,
+        "dec": 5096,
+        "flat": 22,
+        "downLimit": 67,
+        "quoteAt": 1796374126000,
+        "declaredKnownAt": 1796393835232,
+        "coverage": 0.9992834109638122
+      },
+      "indexes": [
+        {
+          "code": "1.000001",
+          "name": "上证指数",
+          "source": "V6/tencent",
+          "originalQuotePrice": 3618.69,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 3577.62,
+          "alreadyCalculatedDailyChangePct": -1.237165735994894,
+          "newPriceVsReferencePct": 1.1479698794170545,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277551993
+        },
+        {
+          "code": "0.399006",
+          "name": "创业板指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 2354.088,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 2293.342,
+          "alreadyCalculatedDailyChangePct": -4.4803299322460415,
+          "newPriceVsReferencePct": 2.6487981295419516,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277580318
+        },
+        {
+          "code": "0.399001",
+          "name": "深证成指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 10701.06,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 10583.204,
+          "alreadyCalculatedDailyChangePct": -3.0279820835210636,
+          "newPriceVsReferencePct": 1.1136136088844228,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277584237
+        }
+      ],
+      "observableFacts": {
+        "allThreeDailyUp": false,
+        "allThreeDailyDown": true,
+        "netAdvancers": -4636,
+        "netBreadth": -0.8311222660451775,
+        "allThreeAtOrAbovePreWindowReference": true,
+        "indexReboundWithoutPositiveBreadth": false,
+        "observedDecliningShare": 0.9135891000358551,
+        "observedLimitDownShare": 0.012011473646468268,
+        "observedRiskPressureEasing": {
+          "decliningShareLower": false,
+          "limitDownShareLower": false,
+          "both": false,
+          "comparedWith": "2026-12-03"
+        }
+      },
+      "classificationIdentifiability": {
+        "conditionalReportedBreadthFeature": 8.25,
+        "notQualifiedStockSnapshot": true,
+        "originalPartialConsumerOutput": {
+          "regime": "risk_off",
+          "attackScore": 26.31,
+          "defensiveScore": 60.44,
+          "weights": {
+            "trend": 0.65,
+            "breakout": 0.45,
+            "momentum": 0.55,
+            "reversal": 1,
+            "quality": 1.15,
+            "risk": 1.35
+          },
+          "inputs": {
+            "breadth": 8.25,
+            "trend": 50,
+            "volume": 50,
+            "risk": 50,
+            "volatility": 50,
+            "sentiment": 50
+          },
+          "observedInputs": {
+            "breadth": 8.25,
+            "trend": null,
+            "volume": null,
+            "risk": null,
+            "volatility": null,
+            "sentiment": null
+          },
+          "observationStatus": "partial",
+          "observedRegime": null,
+          "coverage": {
+            "observed": 1,
+            "required": 6,
+            "missingFields": [
+              "indexTrendScore",
+              "marketVolumeScore",
+              "riskScore",
+              "volatilityScore",
+              "sentimentScore"
+            ]
+          },
+          "inputMeaning": "inputs/attackScore/defensiveScore保留原评分、数值截断与风险权重；缺项的50仅为旧计算占位，不以未知替换原高风险；真实观测见observedInputs；完整分数不认证来源或时效"
+        },
+        "legacyRegimeIsDiagnosticNotObserved": true,
+        "unknownIndependentScoreCount": 5,
+        "interval": {
+          "rawAttackLower": -9.69,
+          "rawAttackUpper": 62.31,
+          "defensiveLower": 22.9375,
+          "defensiveUpper": 97.9375
+        },
+        "possibleRegimesGivenOnlyThisFeature": [
+          "risk_off",
+          "mean_reversion",
+          "neutral"
+        ],
+        "ruledOutByExistingRuleBounds": [
+          "risk_on",
+          "trend"
+        ],
+        "observedScientificMarketRegime": null
+      }
+    },
+    {
+      "day": "2026-12-07",
+      "marketOriginal": {
+        "path": "/workspace/private-prod-evidence/dabanke-20261207.json",
+        "sha256": "c4d140e08058027661c6f753493c6d1009766f11e7f85f1fad4560940115f415",
+        "declaredScope": "沪深京 A 股（含 ST）",
+        "declaredSource": "打板客收盘涨跌分布",
+        "observed": 5578,
+        "total": 5582,
+        "adv": 1556,
+        "dec": 3887,
+        "flat": 135,
+        "downLimit": 49,
+        "quoteAt": 1796632525000,
+        "declaredKnownAt": 1796633040656,
+        "coverage": 0.9992834109638122
+      },
+      "indexes": [
+        {
+          "code": "1.000001",
+          "name": "上证指数",
+          "source": "V6/tencent",
+          "originalQuotePrice": 3600.62,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 3577.62,
+          "alreadyCalculatedDailyChangePct": -0.4993519754386333,
+          "newPriceVsReferencePct": 0.6428854937081008,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277551993
+        },
+        {
+          "code": "0.399006",
+          "name": "创业板指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 2301.073,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 2293.342,
+          "alreadyCalculatedDailyChangePct": -2.2520398557743126,
+          "newPriceVsReferencePct": 0.33710628419136857,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277580318
+        },
+        {
+          "code": "0.399001",
+          "name": "深证成指",
+          "source": "V6/sina-tencent",
+          "originalQuotePrice": 10599.238,
+          "referenceDay": "2026-11-19",
+          "originalReferencePrice": 10583.204,
+          "alreadyCalculatedDailyChangePct": -0.9515132145787475,
+          "newPriceVsReferencePct": 0.15150421365779376,
+          "atOrAboveReference": true,
+          "sourceDeclaredKnownAt": 1797277584237
+        }
+      ],
+      "observableFacts": {
+        "allThreeDailyUp": false,
+        "allThreeDailyDown": true,
+        "netAdvancers": -2331,
+        "netBreadth": -0.4178917174614557,
+        "allThreeAtOrAbovePreWindowReference": true,
+        "indexReboundWithoutPositiveBreadth": false,
+        "observedDecliningShare": 0.6968447472212262,
+        "observedLimitDownShare": 0.008784510577267838,
+        "observedRiskPressureEasing": {
+          "decliningShareLower": true,
+          "limitDownShareLower": true,
+          "both": true,
+          "comparedWith": "2026-12-04"
+        }
+      },
+      "classificationIdentifiability": {
+        "conditionalReportedBreadthFeature": 27.9,
+        "notQualifiedStockSnapshot": true,
+        "originalPartialConsumerOutput": {
+          "regime": "neutral",
+          "attackScore": 31.81,
+          "defensiveScore": 55.52,
+          "weights": {
+            "trend": 1,
+            "breakout": 1,
+            "momentum": 1,
+            "reversal": 1,
+            "quality": 1.15,
+            "risk": 1.35
+          },
+          "inputs": {
+            "breadth": 27.9,
+            "trend": 50,
+            "volume": 50,
+            "risk": 50,
+            "volatility": 50,
+            "sentiment": 50
+          },
+          "observedInputs": {
+            "breadth": 27.9,
+            "trend": null,
+            "volume": null,
+            "risk": null,
+            "volatility": null,
+            "sentiment": null
+          },
+          "observationStatus": "partial",
+          "observedRegime": null,
+          "coverage": {
+            "observed": 1,
+            "required": 6,
+            "missingFields": [
+              "indexTrendScore",
+              "marketVolumeScore",
+              "riskScore",
+              "volatilityScore",
+              "sentimentScore"
+            ]
+          },
+          "inputMeaning": "inputs/attackScore/defensiveScore保留原评分、数值截断与风险权重；缺项的50仅为旧计算占位，不以未知替换原高风险；真实观测见observedInputs；完整分数不认证来源或时效"
+        },
+        "legacyRegimeIsDiagnosticNotObserved": true,
+        "unknownIndependentScoreCount": 5,
+        "interval": {
+          "rawAttackLower": -4.188,
+          "rawAttackUpper": 67.812,
+          "defensiveLower": 18.025,
+          "defensiveUpper": 93.025
+        },
+        "possibleRegimesGivenOnlyThisFeature": [
+          "risk_on",
+          "risk_off",
+          "mean_reversion",
+          "neutral"
+        ],
+        "ruledOutByExistingRuleBounds": [
+          "trend"
+        ],
+        "observedScientificMarketRegime": null
+      }
+    }
+  ],
+  "original22b": {
+    "scienceClassAssigned": false,
+    "indexReboundWithoutPositiveBreadthDays": [],
+    "observedRiskPressureBothEaseDays": [
+      "2026-11-23",
+      "2026-11-26",
+      "2026-11-27",
+      "2026-12-02",
+      "2026-12-07"
+    ],
+    "allFirstReferenceJointRepairPairs": [
+      {
+        "referenceRegainedDate": "2026-11-27",
+        "confirmationDate": "2026-11-30",
+        "originalDatePair": [
+          5,
+          6
+        ]
+      },
+      {
+        "referenceRegainedDate": "2026-12-02",
+        "confirmationDate": "2026-12-03",
+        "originalDatePair": [
+          8,
+          9
+        ]
+      }
+    ],
+    "firstJointRepair": {
+      "referenceRegainedDate": "2026-11-27",
+      "confirmationDate": "2026-11-30",
+      "originalDatePair": [
+        5,
+        6
+      ]
+    },
+    "allSubsequentJoinedObservations": [
+      {
+        "day": "2026-12-01",
+        "netBreadth": -0.42544410550870265,
+        "netAdvancers": -2371,
+        "allThreeDailyDown": true,
+        "allThreeStillAtOrAboveReference": true
+      },
+      {
+        "day": "2026-12-02",
+        "netBreadth": 0.3955156950672646,
+        "netAdvancers": 2205,
+        "allThreeDailyDown": false,
+        "allThreeStillAtOrAboveReference": true
+      },
+      {
+        "day": "2026-12-03",
+        "netBreadth": 0.29913916786226685,
+        "netAdvancers": 1668,
+        "allThreeDailyDown": true,
+        "allThreeStillAtOrAboveReference": true
+      },
+      {
+        "day": "2026-12-04",
+        "netBreadth": -0.8311222660451775,
+        "netAdvancers": -4636,
+        "allThreeDailyDown": true,
+        "allThreeStillAtOrAboveReference": true
+      },
+      {
+        "day": "2026-12-07",
+        "netBreadth": -0.4178917174614557,
+        "netAdvancers": -2331,
+        "allThreeDailyDown": true,
+        "allThreeStillAtOrAboveReference": true
+      }
+    ],
+    "firstLaterNegativeBreadth": {
+      "day": "2026-12-01",
+      "netBreadth": -0.42544410550870265,
+      "netAdvancers": -2371,
+      "allThreeDailyDown": true,
+      "allThreeStillAtOrAboveReference": true
+    },
+    "conclusion": "Actual index-price repair, weak breadth and risk-pressure observations are distinguishable factual signatures. They do not uniquely identify weak rebound/trend repair/risk release/true reversal science classes. First joint repair followed by negative breadth is retained as concrete counterevidence to equating reference repair with persistent full-market reversal."
+  },
+  "original25a": {
+    "actualObservedRegimeDays": 0,
+    "unknownRegimeDays": 12,
+    "partialCoverage": "reported breadth feature1/6; other5 independent scores not observed",
+    "alwaysFeasibleNeutralAndRiskOff": true,
+    "conditionalRiskOnExcludedDays": [
+      "2026-11-20",
+      "2026-11-25",
+      "2026-12-04"
+    ],
+    "conditionalTrendExcludedDays": [
+      "2026-11-20",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-12-01",
+      "2026-12-04",
+      "2026-12-07"
+    ],
+    "eightUserStatesNotFullyMapped": true,
+    "conclusion": "The existing fixed rules are non-identifiable from available breadth alone on all12 dates. Conditional rule exclusions are evidence, not observed classifications; no legacy50 or fixture score is promoted to data."
+  },
+  "original26a": {
+    "originalUnknownProjection": {
+      "status": "observed-descriptive",
+      "method": "regime-transition-projection-v1",
+      "transitions": [],
+      "dwell": {},
+      "currentRegime": null,
+      "currentSince": null,
+      "leftCensored": true,
+      "canTrade": false,
+      "reason": null,
+      "sessions": 12,
+      "unknownSessions": 12,
+      "transitionCount": 0,
+      "observedRegimes": []
+    },
+    "actualKnownTransitions": null,
+    "countedKnownTransitionsMeansNotActualZero": true,
+    "logicalFeasibleTransitionCountBounds": {
+      "minimum": 0,
+      "maximum": 11,
+      "allIntegersInBetweenFeasible": true,
+      "proof": "Each day permits both neutral and risk_off under the unchanged scoring rules. A constant assignment permits0; alternate on any firstk edges then retain last state permits each k=0..11. These are logical completions of missing inputs, not observations or market experiment trials."
+    },
+    "conclusion": "Actual strong-to-weak/weak-to-strong and other scientific market-state transitions cannot be identified from this input. Unknowns remain unknown; actual0 transitions is not asserted."
+  },
+  "limits": [
+    "original12 archives and old index study are actually held production-derived evidence, not vendor-independent authenticity",
+    "declared market scope and index scope differ and are labeled; no wholemarket promotion",
+    "effective/total counts and memberships vary by date; all raw denominators and missing coverage retained",
+    "new research definitions/mapping are research-only; official strategy/score thresholds and acceptance standards unchanged",
+    "source data already inspected, not prospective/OOS; all unknown/negative/contradicting outcomes retained",
+    "no new source acquisition, production, notification, source/test/ledger changes"
+  ],
+  "notOriginalConditionCompletedByText": true,
+  "formalAcceptanceChanged": false,
+  "officialStrategyThresholdsChanged": false,
+  "canTrade": false,
+  "canNotify": false
+}

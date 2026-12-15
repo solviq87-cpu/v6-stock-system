@@ -1,0 +1,221 @@
+{
+  "head": "14e9af14b2ae62d3430983409a8a5ccf8fe5aed3",
+  "tree": "2faad74d220ced773381df6193391dbbc56548f7",
+  "earliest": "3aa83231",
+  "gitSha256": {
+    "docs/validation/digital-twin-20261211/next-original-learning-20261215/PLAN.md": "80c01b8a43f77be32ad2be7f897aad40ab3d430f96decdfa78640ce0222ae37b",
+    "docs/validation/digital-twin-20261211/next-original-learning-20261215/CLOCK.md": "a2c61252e5737043404d595056f1cd706bd0a56adbd5f9b411b58664649f86c5",
+    "docs/validation/digital-twin-20261211/next-original-learning-20261215/result.json": "6a08a227e983aeb3652df0b512bf2b5eb0c095bd4aabac110fca4188654779a1",
+    "docs/validation/digital-twin-20261211/next-original-relay-20261215/PLAN.md": "9cc085d9874201580b05939689db8043b0e186a9bf81c4edc4eb0ea03bae950c",
+    "docs/validation/digital-twin-20261211/next-original-relay-20261215/result.json": "25b59644c1c76852d7a8e170fd5288b54826d30fa1deed7b3daf4a14b4207378",
+    "server.js": "bc99db14380ef971f9373bedda21e0cd7a28f36e0fff931c7f2479c44d48229e",
+    "src/core/probability-contract.js": "49209c3605db816b62d931abeb2655af5cf5ac379eeb0c5efcc08b8ac53918aa",
+    "src/core/learning-outcome-integrity.js": "fd806c25fa25e34a8f3616da3902aa10c45b0e8149eb3de958ed6236bd290586",
+    "docs/validation/digital-twin-20261211/next-original-relay-20261215/receipt.json": "77c4d3ee81b69b7260149f22be572bd977f4e79f27ecf94a1ca9801936238da5"
+  },
+  "privateSha256": {
+    "legacy-auction-learning-research-projection": "2e1fecdc66c846e8dae366ab66298f4c7fc2dab1772f6ae1e51bb63f7c5fd48b",
+    "legacy-auction-learning-research-projection-identity": "50dfa228b0331979f12b83b456439471425bcd8b57ba8908b64d1bf7145ff598",
+    "legacy-auction-cal-presence": "7a9d5b0426129d422616e5a413d9a04865e962f100f8bad1fd2df43cc94b4a42",
+    "legacy-zt-learning-private-research-projection": "40f274f8ffa3d35d32b19b3b7ca46b81b53202a99a4be52cb4b4d7bdd0749c31",
+    "legacy-zt-learning-private-research-projection-identity": "2402438589b0e4ed5c4e8965a4196b47f9b134573723f37c07f6b9cd9fdd7727"
+  },
+  "legacyLogSha256": {
+    "yier": "9abe9f9a7d103a8233ae9fc46050a05cbe02b316cd4abec09d634eb95a870ba6",
+    "research_yier": "133d7bfc052d96ed220a96903944469c694f8d41ef87d4bcb3a5b4f33ee148a0",
+    "learn_wire": "b4063f795e0f9bf33c8728a99fb421dc9cec4ec00cdb7b4ffe23a420bdfc640f"
+  },
+  "uniqueSignalHashes": 106,
+  "auction": {
+    "all": {
+      "success": 6,
+      "failure": 15,
+      "lossOnFailure": 6,
+      "nextSigns": [
+        16,
+        2,
+        0,
+        3
+      ],
+      "successScore": [
+        29,
+        33.0,
+        41
+      ],
+      "successEstimate": [
+        8,
+        9.0,
+        10
+      ],
+      "failedInBoth": 11
+    },
+    "first": {
+      "success": 6,
+      "failure": 13,
+      "lossOnFailure": 4,
+      "nextSigns": [
+        14,
+        2,
+        0,
+        3
+      ],
+      "successScore": [
+        29,
+        33.0,
+        41
+      ],
+      "successEstimate": [
+        8,
+        9.0,
+        10
+      ],
+      "failedInBoth": 9
+    },
+    "20261125": {
+      "success": 2,
+      "failure": 5,
+      "lossOnFailure": 2,
+      "nextSigns": [
+        5,
+        2,
+        0,
+        0
+      ],
+      "successScore": [
+        35,
+        38.0,
+        41
+      ],
+      "successEstimate": [
+        9,
+        9.5,
+        10
+      ],
+      "failedInBoth": 4
+    },
+    "20261127": {
+      "success": 4,
+      "failure": 10,
+      "lossOnFailure": 4,
+      "nextSigns": [
+        11,
+        0,
+        0,
+        3
+      ],
+      "successScore": [
+        29,
+        30.0,
+        35
+      ],
+      "successEstimate": [
+        8,
+        9.0,
+        9
+      ],
+      "failedInBoth": 6
+    }
+  },
+  "relay": {
+    "all": [
+      78,
+      75,
+      25,
+      50,
+      55,
+      20,
+      0,
+      3
+    ],
+    "base": {
+      "wrongDate": [
+        10,
+        10,
+        3,
+        7,
+        8,
+        2,
+        0,
+        0
+      ],
+      "sealed": [
+        59,
+        59,
+        22,
+        37,
+        46,
+        13,
+        0,
+        0
+      ],
+      "notSealed": [
+        6,
+        6,
+        0,
+        6,
+        1,
+        5,
+        0,
+        0
+      ],
+      "missing": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    },
+    "types": {
+      "yier": {
+        "all": [
+          73,
+          70,
+          22,
+          48,
+          50,
+          20,
+          0,
+          3
+        ],
+        "first": [
+          67,
+          64,
+          20,
+          44,
+          47,
+          17,
+          0,
+          3
+        ],
+        "repeats": 6
+      },
+      "lianban": {
+        "all": [
+          5,
+          5,
+          3,
+          2,
+          5,
+          0,
+          0,
+          0
+        ],
+        "first": [
+          4,
+          4,
+          3,
+          1,
+          4,
+          0,
+          0,
+          0
+        ],
+        "repeats": 1
+      }
+    }
+  }
+}

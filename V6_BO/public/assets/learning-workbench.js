@@ -40,13 +40,13 @@
    const c=value.counts,op=object(value.operation)?value.operation:{},states={idle:'尚无任务',running:'正在运行',success:'已完成',failed:'未完成'},kinds={force:'手动补验',seed:'历史补充',auto:'自动回验'};empty();serverRunning=op.state==='running';
    const grid=node('div',undefined,summary,'learning-counts');
    for(const [key,title]of [['matured','实盘有效已验'],['pending','实盘待回验'],['invalid','实盘结果无效'],['live','实盘登记总数']]){const card=node('article',undefined,grid);node('span',title,card);node('strong',count(c[key]),card);}
-   node('p','实盘样本与历史回测、事后样本分别统计；未知不按零处理。',summary,'learning-muted');
+   node('p','已验仅表示研究标签已成熟，不代表纳入训练或学习有效。历史回测和事后样本单列，未知不按零处理。',summary,'learning-muted');
    line(summary,'最近任务',(states[op.state]||'未知')+'；新增有效结果 '+count(op.newOutcomes));
    const breakdown=node('details',undefined,details);node('summary','样本范围与类型',breakdown);
    line(breakdown,'全部登记 / 作废',count(c.total)+' / '+count(c.void));line(breakdown,'历史回测 / 事后样本',count(c.backtest)+' / '+count(c.posthoc));
    if(object(value.byType)&&Object.keys(value.byType).length){for(const [type,row]of Object.entries(value.byType)){const p=node('div',undefined,breakdown,'learning-type');node('strong',word(type),p);for(const [key,title]of [['total','实盘总数'],['matured','有效已验'],['pending','待验'],['invalid','无效']])line(p,title,count(object(row)?row[key]:null));}}
    else line(breakdown,'类型明细',object(value.byType)?'暂无实盘类型样本':'未知，服务端未提供类型统计');
-   node('p','竞价涨停类核对当日封板事件；其他类型核对次日最高涨幅是否达到3%。事件命中不等于可交易收益。',breakdown,'learning-muted');
+   node('p','竞价涨停类核对当日封板。盘后一进二与连板接力核对次日封板。通用涨幅标签核对次日最高涨幅是否达到3%。事件命中不等于可交易收益。',breakdown,'learning-muted');
    const receipt=node('details',undefined,details);node('summary','最近任务回执与版本',receipt);
    line(receipt,'任务', (states[op.state]||'未知')+' / '+(kinds[op.kind]||'未知'));
    line(receipt,'开始 / 完成',time(op.startedAt)+' / '+time(op.finishedAt));line(receipt,'有效已验前 / 后',count(op.beforeMatured)+' / '+count(op.afterMatured));

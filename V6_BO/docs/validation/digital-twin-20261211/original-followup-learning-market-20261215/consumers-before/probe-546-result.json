@@ -1,0 +1,80 @@
+{
+  "head": "546677e4e8e14046cf8531092fa2c7a0cd54bb1e",
+  "tree": "2199b58eeda0e09478a8bf69332512a20fcde9a5",
+  "scope": "Independent synthetic input/metadata binding controls only; no historical research or full suite",
+  "sources": [
+    {
+      "path": "V6_BO/src/core/factor-daily-research-cycle.js",
+      "head": "546677e4e8e14046cf8531092fa2c7a0cd54bb1e",
+      "sha256": "50ee46c3cbc6447804b9f074c7312996a2c20255e666feded29b2c834e00e536"
+    },
+    {
+      "path": "V6_BO/src/core/dtl-data-receipt-readiness.js",
+      "head": "546677e4e8e14046cf8531092fa2c7a0cd54bb1e",
+      "sha256": "4c5d4924ead4d652d0d7be7b1172a97cb2b7393a84a0bc871a29000c60c11db2"
+    },
+    {
+      "path": "V6_BO/src/core/dtl-original-market-consumers.js",
+      "head": "546677e4e8e14046cf8531092fa2c7a0cd54bb1e",
+      "sha256": "1c6cfdb4850b62d43498094c69e62b1c9bda63211975082336c29750e71cc619"
+    },
+    {
+      "path": "V6_BO/src/core/factor-daily-research-cycle.js",
+      "head": "01c751d92d07ecd24df6952f76bc98ca8a08f40a",
+      "sha256": "655dc34dfe98509f30e1b35377ae5042b6654e5a712ff857761092c51e989fdb"
+    }
+  ],
+  "results": [
+    {
+      "name": "valid-four-dimensions-actual-projection",
+      "pass": true,
+      "status": "original-recovery-dimension-series-projection-consumed"
+    },
+    {
+      "name": "explicit-recovery-row-knownAt-must-match-actual",
+      "pass": false,
+      "ready": "ready-to-consume",
+      "actualStatus": "original-recovery-dimension-series-projection-consumed"
+    },
+    {
+      "name": "explicit-recovery-row-recordedAt-must-match-actual",
+      "pass": false,
+      "ready": "ready-to-consume",
+      "actualStatus": "original-recovery-dimension-series-projection-consumed"
+    },
+    {
+      "name": "explicit-recovery-row-source-must-match-actual",
+      "pass": false,
+      "ready": "ready-to-consume",
+      "actualStatus": "original-recovery-dimension-series-projection-consumed"
+    },
+    {
+      "name": "explicit-recovery-row-unit-must-match-actual",
+      "pass": false,
+      "ready": "ready-to-consume",
+      "actualStatus": "original-recovery-dimension-series-projection-consumed"
+    },
+    {
+      "name": "explicit-recovery-row-version-must-match-actual",
+      "pass": false,
+      "ready": "ready-to-consume",
+      "actualStatus": "original-recovery-dimension-series-projection-consumed"
+    },
+    {
+      "name": "actual-child-future-clock-rejected",
+      "pass": true,
+      "status": "original-input-does-not-support-ready-receipt"
+    },
+    {
+      "name": "index-input-row-count-mismatch-rejected",
+      "pass": true,
+      "status": "original-input-does-not-support-ready-receipt"
+    },
+    {
+      "name": "default-reader-byte-output-compatible",
+      "pass": true
+    }
+  ],
+  "pass": 4,
+  "fail": 5
+}

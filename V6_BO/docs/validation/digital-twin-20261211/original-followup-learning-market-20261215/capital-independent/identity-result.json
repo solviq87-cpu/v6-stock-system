@@ -1,0 +1,123 @@
+{
+  "head": "c8abe15bf439bab53b35df2613a5cc3c71a189ad",
+  "tree": "b3c23d40f0718caabfbdc3ec631b7d767ff68c10",
+  "planFreeze": "d7edf35b1d6c8440c7e2c2d6fd84e5afb4516a37",
+  "checks": [
+    {
+      "name": "accurate-head-tree-clean",
+      "pass": true
+    },
+    {
+      "name": "only-five-new-research-artifacts",
+      "pass": true
+    },
+    {
+      "name": "fixed-plan-metadata-bytes-before-result",
+      "pass": true
+    },
+    {
+      "name": "exact-result-hash",
+      "pass": true
+    },
+    {
+      "name": "fixed12-index-manifest-inputs",
+      "pass": true
+    },
+    {
+      "name": "original-byte-source-clock-identity-2026-11-20",
+      "pass": true
+    },
+    {
+      "name": "original-byte-source-clock-identity-2026-11-23",
+      "pass": true
+    },
+    {
+      "name": "original-byte-source-clock-identity-2026-11-24",
+      "pass": true
+    },
+    {
+      "name": "original-byte-source-clock-identity-2026-11-25",
+      "pass": true
+    },
+    {
+      "name": "original-byte-source-clock-identity-2026-11-26",
+      "pass": true
+    },
+    {
+      "name": "original-byte-source-clock-identity-2026-11-27",
+      "pass": true
+    },
+    {
+      "name": "original-byte-source-clock-identity-2026-11-30",
+      "pass": true
+    },
+    {
+      "name": "original-byte-source-clock-identity-2026-12-01",
+      "pass": true
+    },
+    {
+      "name": "original-byte-source-clock-identity-2026-12-02",
+      "pass": true
+    },
+    {
+      "name": "original-byte-source-clock-identity-2026-12-03",
+      "pass": true
+    },
+    {
+      "name": "original-byte-source-clock-identity-2026-12-04",
+      "pass": true
+    },
+    {
+      "name": "original-byte-source-clock-identity-2026-12-07",
+      "pass": true
+    },
+    {
+      "name": "source-bytes-total-not-new-private-scan",
+      "pass": true
+    },
+    {
+      "name": "all-four-plan-source-pins-current",
+      "pass": true
+    },
+    {
+      "name": "original-function-source-exact",
+      "pass": true
+    },
+    {
+      "name": "12-07-prior09h-entire-summary-inherited",
+      "pass": true
+    },
+    {
+      "name": "daily-result-identity-counts-clock-match-meta",
+      "pass": true
+    },
+    {
+      "name": "archive-published-known-collected-before-cutoff",
+      "pass": true
+    },
+    {
+      "name": "first-negative-anchor-and-after-anchor-parameter-algebra",
+      "pass": true
+    },
+    {
+      "name": "zero-crossing-cny-fen-algebra-not-threshold-tuning",
+      "pass": true
+    },
+    {
+      "name": "confirmation-kept-separate-from-crossing-and-actual-archive-clock",
+      "pass": true
+    },
+    {
+      "name": "original-partial-errors-and-limits-preserved",
+      "pass": true
+    },
+    {
+      "name": "original30c-unaltered-and-not-self-registered",
+      "pass": true
+    }
+  ],
+  "pass": 28,
+  "fail": 0,
+  "scope": "Original12 byte/metadata, explicit original method and existing output algebra checks only; no research or original arithmetic re-execution",
+  "formalAcceptanceRegistered": false
+}
