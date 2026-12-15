@@ -2924,8 +2924,8 @@ async function resolveSignalsDeepImpl(limit = 30) {
 // One shared lock protects manual, scheduled and startup requests.
 let learningOperation = {state:'idle',kind:null,startedAt:null,finishedAt:null,beforeMatured:null,afterMatured:null,fetched:0,attempted:0,newOutcomes:0,error:null};
 function uniqueMaturedLearning() {
- const keys=new Set();
- for(const s of S.learn.signals||[]) if(s && typeof s==='object'&&!s.void&&isLiveSample(s)&&LearningIntegrity.hasOutcome(s)) keys.add([s.type,s.code,String(s.date||'').replace(/-/g,'')].join('|'));
+ const keys=new Set(),now=Date.now();
+ for(const s of S.learn.signals||[]) if(LearningIntegrity.statusCategory(s,now)==='matured') keys.add([s.type,s.code,String(s.date||'').replace(/-/g,'')].join('|'));
  return keys.size;
 }
 function learningStatus(){return LearningIntegrity.status(S.learn?.signals,learningOperation);}

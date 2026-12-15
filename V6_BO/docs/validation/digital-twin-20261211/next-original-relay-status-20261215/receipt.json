@@ -1,0 +1,59 @@
+{
+  "sourceFileSha256": "2e66aea6e81ea0ef296cec8d388f8f8e8617bd959c3ac0d340ca4c3286eea8a6",
+  "projectionSha256": "40f274f8ffa3d35d32b19b3b7ca46b81b53202a99a4be52cb4b4d7bdd0749c31",
+  "asOf": "2026-12-15T16:45:00+08:00",
+  "calendar": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+  "before": {
+    "total": 78,
+    "pending": 3,
+    "matured": 18,
+    "live": 21,
+    "backtest": 0,
+    "posthoc": 57,
+    "void": 0,
+    "invalid": 0,
+    "malformed": 0
+  },
+  "after": {
+    "total": 78,
+    "pending": 3,
+    "matured": 75,
+    "live": 78,
+    "backtest": 0,
+    "posthoc": 0,
+    "void": 0,
+    "invalid": 0,
+    "malformed": 0
+  },
+  "byType": {
+    "yier": {
+      "total": 73,
+      "matured": 70,
+      "pending": 3,
+      "invalid": 0
+    },
+    "lianban": {
+      "total": 5,
+      "matured": 5,
+      "pending": 0,
+      "invalid": 0
+    }
+  },
+  "relayBase": {
+    "postClose": 78,
+    "sealed": 59,
+    "notSealed": 6,
+    "unknown": 13,
+    "notSealedWithNext": 6,
+    "otherOrUnknownClock": 0
+  },
+  "retained": {
+    "nextSealed": 25,
+    "nextNotSealed": 50,
+    "up": 55,
+    "down": 20,
+    "failedWithBaseConflict": 6
+  },
+  "changedOriginals": 0,
+  "trainingAdmissionEvaluated": false
+}

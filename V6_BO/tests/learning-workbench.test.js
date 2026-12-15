@@ -96,3 +96,9 @@ test('a silently changed token rejects runtime response and malformed runtime sa
  const f=fixture(),pending=f.api.requestRuntime();f.get('token').value='expired-without-event';replyRuntime(f,0,runtime());await pending;assert.equal(f.get('learningRuntimeSummary').textContent,'');
  for(const override of [{canTrade:true},{readOnly:false},{schemaVersion:2},{productionWeightsChanged:true}]){const p=f.api.requestRuntime();replyRuntime(f,f.calls.length-1,runtime(override));await p;assert.equal(f.get('learningRuntimeSummary').textContent,'');assert.match(f.get('learningRuntimeStatus').textContent,/格式无效/);}
 });
+test('relay status distinguishes post-close target labels from training and effect',async()=>{
+ const f=fixture(),p=f.api.request();f.reply(0,status({byType:{yier:{total:3,matured:2,pending:1,invalid:0}}}));await p;
+ assert.match(f.get('learningDetails').textContent,/一进二与连板接力核对次日封板/);
+ assert.match(f.get('learningDetails').textContent,/yier实盘总数：3有效已验：2/);
+ assert.match(f.get('learningSummary').textContent,/已验仅表示研究标签已成熟，不代表纳入训练或学习有效/);
+});
