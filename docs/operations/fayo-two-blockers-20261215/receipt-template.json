@@ -1,0 +1,60 @@
+{
+  "planCommit": "e6c91cd5448e93371d142d86ba25229146d8bfa2",
+  "executor": "WorkBuddy independent maintenance",
+  "status": "awaiting_operator",
+  "patchSha256": "210794d15b257fb46aa10ddfb45804ad50aa51b55475d56e7533d7347f36b46f",
+  "acceptedAt": null,
+  "startedAt": null,
+  "finishedAt": null,
+  "preflight": {
+    "independentEntryVerified": null,
+    "threeOriginalHashesMatched": null,
+    "writersDrainedAndStopped": null,
+    "writerEvidence": null,
+    "authorityBaseline": null
+  },
+  "backup": {
+    "name": null,
+    "sha256": null,
+    "bytes": null,
+    "members": null,
+    "verificationError": null,
+    "tarIntegrity": null,
+    "sourceSetStable": null,
+    "restoreManifest": null,
+    "applicableDomains": null,
+    "originalReadersPassed": null,
+    "newRecordsPreserved": null
+  },
+  "diagnostic": {
+    "applied": null,
+    "sessionId": null,
+    "previewPassed": null,
+    "loadedFileHashes": null,
+    "businessRestartedOnce": null,
+    "health": null,
+    "dataContinuity": null,
+    "archiveMemoryPressure": null,
+    "archiveInputLog": null,
+    "fieldCauses": null,
+    "latestSuccessfulArchiveAt": null
+  },
+  "rollback": {
+    "required": null,
+    "performed": null,
+    "threeProgramHashesRestored": null,
+    "privateDataPreserved": null
+  },
+  "restoredRuntime": {
+    "serviceHealthy": null,
+    "guardianReturnedToPriorState": null,
+    "remainingBlockers": null
+  },
+  "scope": {
+    "uiMerged": false,
+    "entrySwitched": false,
+    "formalRelease": false,
+    "newCosts": false
+  },
+  "evidenceReferences": []
+}
