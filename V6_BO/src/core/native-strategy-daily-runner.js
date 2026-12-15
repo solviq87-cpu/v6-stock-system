@@ -37,9 +37,9 @@ function explicitTime(value){
 const commonTimes=['knownAt','firstKnownAt','availableAt','receivedAt','recordedAt',
  'observedAt','retrievedAt','sourceTimestamp','quoteAt','publishedAt','generatedAt'];
 const nullableSourceTimes=new Set(['sourceTimestamp','quoteAt','fundsSourceTimestamp']);
-function availableWithinSession(row,date,{funds=false}={}){
+function availableWithinSession(row,date,{funds=false,cutoff=Date.parse(date+'T23:59:59.999+08:00')}={}){
  if(!row)return true;
- const cutoff=Date.parse(date+'T23:59:59.999+08:00'),times={};
+ const times={};
  for(const key of [...commonTimes,...(funds?['fundsSourceTimestamp','fundsRetrievedAt']:[])]){
   if(!own(row,key))continue;
   if(row[key]===null&&nullableSourceTimes.has(key))continue;
@@ -54,10 +54,10 @@ function availableWithinSession(row,date,{funds=false}={}){
  }
  return true;
 }
-function barRevisionVisibleAt(bar,decisionDay){
+function barRevisionVisibleAt(bar,cutoff){
  if(!own(bar,'revisedAt'))return true;
  const revisedAt=explicitTime(bar.revisedAt);
- if(revisedAt===null||revisedAt>Date.parse(decisionDay+'T23:59:59.999+08:00'))return false;
+ if(revisedAt===null||revisedAt>cutoff)return false;
  const clocks={revisedAt};
  for(const key of receiptFields)if(own(bar,key)){
   const at=explicitTime(bar[key]);if(at===null)return false;clocks[key]=at;
@@ -79,15 +79,15 @@ function adverseBar(bar,allowSynthetic){
  return researchDeclarationProblem(copy);
 }
 // A finalized OHLCV bar can be revised or delivered several sessions later.
-function barVisibleAt(bar,symbol,decisionDay,allowSynthetic){
+function barVisibleAt(bar,symbol,decisionDay,allowSynthetic,cutoff=Date.parse(decisionDay+'T23:59:59.999+08:00')){
  const close=Date.parse(bar.date+'T15:00:00+08:00');
  return explicitModelQualityAccepted(bar)&&!adverseBar(bar,allowSynthetic)&&!contradictory(bar,allowSynthetic)&&bar.closed!==false&&bar.isClosed!==false&&
   bar.suspended!==true&&bar.volume>0&&bar.retractedAt==null&&bar.supersededAt==null&&bar.expiredAt==null&&
-  (bar.expiresAt==null||explicitTime(bar.expiresAt)>Date.parse(decisionDay+'T23:59:59.999+08:00'))&&
+  (bar.expiresAt==null||explicitTime(bar.expiresAt)>cutoff)&&
   ['symbol','code'].every(k=>!own(bar,k)||bar[k]===symbol)&&
   ['tradeDate','observedThrough'].every(k=>!own(bar,k)||normalizeDate(bar[k])===bar.date)&&
   ['knownAt','availableAt','recordedAt','receivedAt','retrievedAt'].every(k=>!own(bar,k)||explicitTime(bar[k])>=close)&&
-  availableWithinSession(bar,decisionDay)&&barRevisionVisibleAt(bar,decisionDay);
+  availableWithinSession(bar,decisionDay,{cutoff})&&barRevisionVisibleAt(bar,cutoff);
 }
 function legacyReceiptTimesVisible(row,date){
  if(!row)return true;

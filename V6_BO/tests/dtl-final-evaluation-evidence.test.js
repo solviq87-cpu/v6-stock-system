@@ -1,0 +1,74 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { runCompleteWorkbench } = require('../src/core/complete-workbench');
+const { buildFinalEvaluationEvidence } = require('../src/core/final-evaluation-evidence');
+
+function history(stockCount = 1, dayCount = 43) {
+  const bars = Array.from({ length: dayCount }, (_, i) => {
+    const date = new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10);
+    const breakoutDay = i === dayCount - 2;
+    const close = 10 + (breakoutDay ? 1 : 0) + i / 100;
+    return { date, open: close, high: close, low: close, close,
+      volume: breakoutDay ? 200000 : 100000, amount: 1000000 };
+  });
+  const stocks = Array.from({ length: stockCount }, (_, i) => ({
+    symbol: String(i + 1).padStart(6, '0'), market: 'main', volumeUnit: 'shares',
+    bars: bars.map(bar => ({ ...bar })),
+  }));
+  return { source: 'fixture', asOf: bars.at(-1).date, stocks };
+}
+
+const breakout = 'playbook:platform_breakout';
+
+test('workbench dated-score playbook cannot use a bar first recorded after its evidence cutoff', () => {
+  const input = history();
+  const late = input.stocks[0].bars.at(-2);
+  const at = Date.parse(late.date + 'T14:00:00+08:00');
+  const features = Object.fromEntries(['lowVolatilityScore','roeQualityScore','resealScore','sealQualityScore'].map(field =>
+    [field, { code:'000001', source:'fixture-provenance', evidenceId:field, unit:'score', value:90,
+      observedAt:at, availableAt:at, recordedAt:at }]));
+  const evidenceByDate = { [late.date]: { '000001': features } };
+  const passes = () => Object.fromEntries(runCompleteWorkbench({ history: input, evidenceByDate })
+    .finalEvaluation80.historicalEvaluation80e.leafEvaluations.map(x => [x.declaredKey,x.pass]));
+  assert.equal(passes()['playbook:low_vol_quality'], 1);
+  late.recordedAt = Date.parse(late.date + 'T16:00:00+08:00');
+  const after = passes();
+  assert.equal(after['playbook:low_vol_quality'], 0);
+  assert.equal(after[breakout], 1);
+  assert.equal(after['playbook:reseal_strength'], 1);
+});
+
+test('the original 3000-cell budget covers the entire symbol-date traversal', () => {
+  const input = history(95, 63);
+  const native = { details: [], subStrategyDetails: [] };
+  for (const { symbol, bars } of input.stocks) {
+    for (const { date } of bars) {
+      native.details.push({ symbol, date });
+      native.subStrategyDetails.push({ symbol, date, subStrategies: [] });
+    }
+  }
+  const report = buildFinalEvaluationEvidence(input, native);
+  assert.ok(report.scope.evaluatedCells <= 3000, `evaluated ${report.scope.evaluatedCells}`);
+  assert.equal(report.scope.evaluatedCells + report.scope.skippedCells, 5985);
+});
+
+test('matrix separates evaluated rejections, unknown and an immature positive from H5 price observations', () => {
+  const input = history();
+  const report = runCompleteWorkbench({ history: input }).finalEvaluation80;
+  const day = input.stocks[0].bars.at(-2).date;
+  const scope = report.historicalEvaluation80e.evidenceScope;
+  assert.deepEqual(scope.suppliedSessionDates, input.stocks[0].bars.map(bar => bar.date));
+  assert.deepEqual(scope.commonFullyEvaluatedDates, []);
+  const leaf = report.historicalEvaluation80e.leafEvaluations.find(x => x.declaredKey === breakout);
+  assert.ok(leaf.evaluatedDates.includes(day));
+  assert.ok(!leaf.missingEvaluationDates.includes(day));
+  const { cells } = report.environmentMatrix80d.observedEvidence.rows.find(x => x.declaredKey === breakout);
+  assert.equal(cells.up.sampled, cells.up.evaluated + cells.up.unknown);
+  assert.equal(cells.up.evaluated, cells.up.pass + cells.up.fail);
+  assert.equal(cells.up.pass, 1);
+  assert.equal(cells.up.immaturePass, 1);
+  assert.equal(cells.up.passH5n, 0);
+  assert.equal(cells.up.passMeanH5Pct, null);
+});

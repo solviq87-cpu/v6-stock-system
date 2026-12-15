@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/workspace/next-strategy/V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py", line 1226, in <module>
+    main()
+  File "/workspace/next-strategy/V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py", line 1216, in main
+    count = validate(data, projection_only=args.projection_only)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/next-strategy/V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py", line 257, in validate
+    assert entry['current'] == {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
