@@ -81,7 +81,7 @@ function leafVerdictsAt(stock, i, nativeDetail, nativeSubs, dayEndBars, closeBar
   out.set('native:bazi', r.bazi?.verdict || 'unknown');
   out.set('native:python', r.python?.verdict || 'unknown');
   for (const sub of nativeSubs || []) out.set('gpt:' + sub.name, sub.verdict);
-  if (!dayEndBars.length) return out;
+  if (!dayEndBars.length && !closeBars.length) return out;
   const date = stock.bars[i].date;
   const code = String(stock.symbol || stock.code);
   const asOf = Date.parse(date + 'T15:00:00+08:00');
@@ -133,19 +133,26 @@ function buildFinalEvaluationEvidence(history, native, evidenceByDate = {}) {
   let detailIdx = 0, evaluatedCells = 0;
   for (const [index,stock] of history.stocks.entries()) {
     const code = String(stock.symbol || stock.code);
-    let dayEndStart=0,closeStart=0;
+    let dayEndStart=0;
     for (let i = 0; i < stock.bars.length; i++, detailIdx++) {
       const date = stock.bars[i].date;
-      // The dated evidence uses the research 15:00 cutoff. Keep the original
-      // day-end cutoff for native daily evidence and bars-only playbooks.
       if (!visible[index][i]) dayEndStart=i+1;
-      if (!barVisibleAt(stock.bars[i],code,date,synthetic,closes[i])) closeStart=i+1;
       if (detailIdx % stride) continue;
       evaluatedCells++;
       const detail = native.details[detailIdx], sub = native.subStrategyDetails[detailIdx];
       if (detail?.symbol!==code || detail.date!==date || sub?.symbol!==code || sub.date!==date)
         throw Error('逐日策略评价与证券或交易日不匹配');
       const dayEndBars = stock.bars.slice(dayEndStart,i+1);
+      // Walk back to the latest gap at this decision's close. A bar already
+      // admitted by an earlier day end remains visible unless it can expire.
+      let closeStart=i;
+      while (closeStart>=0) {
+        const bar = stock.bars[closeStart];
+        const alreadyVisible = closeStart<i && visible[index][closeStart] && bar.expiresAt==null;
+        if (!alreadyVisible && !barVisibleAt(bar,code,date,synthetic,closes[i])) break;
+        closeStart--;
+      }
+      closeStart++;
       const closeBars = closeStart === dayEndStart ? dayEndBars : stock.bars.slice(closeStart,i+1);
       const verdicts = leafVerdictsAt(stock, i, detail, sub.subStrategies,
         dayEndBars, closeBars, evidenceByDate[date]?.[code] || {});

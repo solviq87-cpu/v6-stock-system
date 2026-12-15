@@ -22,22 +22,49 @@ function history(stockCount = 1, dayCount = 43) {
 
 const breakout = 'playbook:platform_breakout';
 
-test('workbench dated-score playbook cannot use a bar first recorded after its evidence cutoff', () => {
-  const input = history();
-  const late = input.stocks[0].bars.at(-2);
-  const at = Date.parse(late.date + 'T14:00:00+08:00');
+function playbookPasses(input, day) {
+  const at = Date.parse(day + 'T14:00:00+08:00');
   const features = Object.fromEntries(['lowVolatilityScore','roeQualityScore','resealScore','sealQualityScore'].map(field =>
     [field, { code:'000001', source:'fixture-provenance', evidenceId:field, unit:'score', value:90,
       observedAt:at, availableAt:at, recordedAt:at }]));
-  const evidenceByDate = { [late.date]: { '000001': features } };
-  const passes = () => Object.fromEntries(runCompleteWorkbench({ history: input, evidenceByDate })
+  const evidenceByDate = { [day]: { '000001': features } };
+  return Object.fromEntries(runCompleteWorkbench({ history: input, evidenceByDate })
     .finalEvaluation80.historicalEvaluation80e.leafEvaluations.map(x => [x.declaredKey,x.pass]));
-  assert.equal(passes()['playbook:low_vol_quality'], 1);
+}
+
+test('workbench dated-score playbook cannot use a bar first recorded after its evidence cutoff', () => {
+  const input = history();
+  const late = input.stocks[0].bars.at(-2);
+  assert.equal(playbookPasses(input, late.date)['playbook:low_vol_quality'], 1);
   late.recordedAt = Date.parse(late.date + 'T16:00:00+08:00');
-  const after = passes();
+  const after = playbookPasses(input, late.date);
   assert.equal(after['playbook:low_vol_quality'], 0);
   assert.equal(after[breakout], 1);
   assert.equal(after['playbook:reseal_strength'], 1);
+});
+
+test('workbench dated-score playbook uses the current decision cutoff for earlier bars', () => {
+  const input = history();
+  const { bars } = input.stocks[0];
+  const today = bars.at(-1);
+  for (const bar of bars.slice(0, -1)) bar.recordedAt = Date.parse(bar.date + 'T16:00:00+08:00');
+  today.recordedAt = Date.parse(today.date + 'T15:00:00+08:00');
+  assert.equal(playbookPasses(input, today.date)['playbook:low_vol_quality'], 1);
+
+  bars.at(-2).recordedAt = Date.parse(today.date + 'T14:00:00+08:00');
+  assert.equal(playbookPasses(input, today.date)['playbook:low_vol_quality'], 1);
+  bars.at(-2).recordedAt = Date.parse(today.date + 'T16:00:00+08:00');
+  assert.equal(playbookPasses(input, today.date)['playbook:low_vol_quality'], 0);
+});
+
+test('workbench dated-score playbook admits a bar valid at decision time and expired by day end', () => {
+  const input = history();
+  const today = input.stocks[0].bars.at(-2);
+  today.recordedAt = Date.parse(today.date + 'T15:00:00+08:00');
+  today.expiresAt = Date.parse(today.date + 'T18:00:00+08:00');
+  const atClose = playbookPasses(input, today.date);
+  assert.equal(atClose['playbook:low_vol_quality'], 1);
+  assert.equal(atClose[breakout], 0);
 });
 
 test('the original 3000-cell budget covers the entire symbol-date traversal', () => {

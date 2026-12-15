@@ -1,0 +1,39 @@
+{
+  "head": "669c3953f3606c9dca6c930844d4455c6ffa673c",
+  "sources": [
+    {
+      "path": "V6_BO/src/core/native-strategy-daily-runner.js",
+      "sha256": "2f1caab35a86ad0942c87c4125a498e9070c36323b27421c0d319379efd990e1"
+    },
+    {
+      "path": "V6_BO/src/core/final-evaluation-evidence.js",
+      "sha256": "a6113d975c6232f62036c29b0b32e6daa7e1135c7f133c95ba3b6a84a212589d"
+    }
+  ],
+  "scope": "Original31.b/51 input cutoff compatibility; no market study, no source mutations",
+  "results": [
+    {
+      "scenario": "undated-bars-compatible",
+      "allBarsKnownByDecision": true,
+      "expectedPasses": 1,
+      "actualPasses": 1,
+      "pass": true
+    },
+    {
+      "scenario": "prior-day16-known-before-today15",
+      "allBarsKnownByDecision": true,
+      "expectedPasses": 1,
+      "actualPasses": 0,
+      "pass": false
+    },
+    {
+      "scenario": "current-day16-not-known-at-today15",
+      "allBarsKnownByDecision": false,
+      "expectedPasses": 0,
+      "actualPasses": 0,
+      "pass": true
+    }
+  ],
+  "pass": 2,
+  "fail": 1
+}

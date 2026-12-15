@@ -30,3 +30,9 @@
 - 原工作台以 15:00 审查评分，却采纳 16:00 才记录的当日 K 线为低波质量战法形成通过；原采样在每只证券重置步幅，对 5,985 个证券日实际访问 3,040 个；原矩阵未输出供给日期、共同完整交集和环境分母。三个控制以最终测试源码在未改运行源码上执行，均保留原失败。[修前日志](before.tap.gz)
 - `node --test V6_BO/tests/dtl-final-evaluation-evidence.test.js V6_BO/tests/dtl-final-evaluation-consumer.test.js V6_BO/tests/dtl-strategy-history-boundaries.test.js V6_BO/tests/strategy-registry-coverage.test.js` 为 25/25，通过同一工作台入口并验证日末仅日线战法和合法评分路径仍可读。`node --test V6_BO/tests/native-strategy-daily.test.js V6_BO/tests/phase4-native-daily-evidence.test.js` 为 19/19。两份源码 `node --check` 和 `git diff --check` 通过。控制使用合成证据，旧真实市场实验未复跑。[修后日志](after.tap) · [原生调用方日志](native-consumers.tap)
 - 共享原验收校验仍按现有 manifest 对逐字节身份报错，本树保留其真实退出 1。主线统一集成时需续接现有 `historicalFinalEvaluationEvidenceBindings20261214` 的 current 身份和 manifest SHA，保留原审计归档和精确断言。正式候选及一次准确完整门禁由主线处理。[共享身份检查记录](canonical-before-integration.txt)
+
+### 独审后补修逐决策可知时点
+
+独审固定 `669c3953f3606c9dca6c930844d4455c6ffa673c`，三控 2 通过、1 失败。过去日期 16:00 入档的 K 线已先于当前 15:00 决策可知，固定旧源码却把这些历史行永久排除。同一时点合同下，当日 15:00 合格但 18:00 过期的 K 线也被当日日末过滤提前排除。工作台两条对应修前控制均失败。[固定源独审](independent-cutoff-669.json) · [工作台修前](cutoff-669-before.tap.gz)
+
+现以正在评价日期的 15:00 为截点检查连续历史前缀，先前已通过日末校验、无到期条件的证券日直接复用。显式迟到或有到期时点的 K 线重新按当次截点检查。当天 16:00 到件保未知，可用历史缺口不跳过，原生和仅日线战法的原日末规则保留。原四文件专项在当前源码为 27/27 通过、零跳过，源语法和 Git 差异检查均通过。原 25/25、19/19 回执仍绑定上一提交。本次使用合成控制，无新增市场样本或验收条目。[修后控制](cutoff-after.tap)
