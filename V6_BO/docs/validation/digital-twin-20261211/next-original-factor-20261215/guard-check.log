@@ -1,0 +1,5 @@
+post-guard identical aggregate projection and paired receipt hashes
+3e735f14f064a60042bf455045197cd5890bf5a610204ae3884501542123739b  result.json
+1bff0b1c2c2253922d1b29309146d5248111cc355192fe2252695303e84fa241  compare.cjs
+e1e88b4280088995670aeae4cfa371cbb27682d2c4e135533d5360968c45d2a0  ../../../../src/core/data-kind-paired-evidence.js
+f94737bcfdd54508eae426c8bfae20c35995058a77fba91b72d66f1141024860  ../../../../src/core/factor-shadow-evolution.js

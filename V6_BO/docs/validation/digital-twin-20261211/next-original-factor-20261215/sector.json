@@ -1,0 +1,268 @@
+{
+  "id": "47.c",
+  "sourceSha256": "c4d140e08058027661c6f753493c6d1009766f11e7f85f1fad4560940115f415",
+  "membershipVersion": "d7aa9f6e09ecf926663f1445a8373dc692ae53e668754f637152fed610d4b1ec",
+  "uniqueSymbols": 80,
+  "formedAt": 1796633040656,
+  "h5KnownAt": 1797312724717,
+  "queryAt": 1797321619291,
+  "wrongDateRejected": "20261215",
+  "scope": "Dec07 fixed active subsets only; Dec07 Dabanke vs Dec15 Eastmoney observations; H5 Dec14 Eastmoney",
+  "rows": [
+    {
+      "id": "theme-01",
+      "active": 6,
+      "original": 5,
+      "h5": 0,
+      "today": 0,
+      "neighbours": [
+        "theme-05",
+        "theme-12",
+        "theme-09",
+        "theme-02",
+        "theme-08",
+        "theme-03",
+        "theme-06",
+        "theme-11",
+        "theme-04",
+        "theme-10"
+      ],
+      "meanH5": 0.03768115942028986,
+      "allH5": 0.052234299516908216
+    },
+    {
+      "id": "theme-02",
+      "active": 8,
+      "original": 3,
+      "h5": 0,
+      "today": 0,
+      "neighbours": [
+        "theme-05",
+        "theme-12",
+        "theme-09",
+        "theme-02",
+        "theme-08",
+        "theme-03",
+        "theme-06",
+        "theme-11",
+        "theme-04",
+        "theme-10"
+      ],
+      "meanH5": 0.03768115942028986,
+      "allH5": 0.052234299516908216
+    },
+    {
+      "id": "theme-03",
+      "active": 5,
+      "original": 2,
+      "h5": 0,
+      "today": 0,
+      "neighbours": [
+        "theme-05",
+        "theme-12",
+        "theme-09",
+        "theme-02",
+        "theme-08",
+        "theme-03",
+        "theme-06",
+        "theme-11",
+        "theme-04",
+        "theme-10"
+      ],
+      "meanH5": 0.03768115942028986,
+      "allH5": 0.052234299516908216
+    },
+    {
+      "id": "theme-04",
+      "active": 3,
+      "original": 2,
+      "h5": 0,
+      "today": 0,
+      "neighbours": [
+        "theme-05",
+        "theme-12",
+        "theme-09",
+        "theme-02",
+        "theme-08",
+        "theme-03",
+        "theme-06",
+        "theme-11",
+        "theme-04",
+        "theme-10"
+      ],
+      "meanH5": 0.03768115942028986,
+      "allH5": 0.052234299516908216
+    },
+    {
+      "id": "theme-05",
+      "active": 23,
+      "original": 3,
+      "h5": 0,
+      "today": 0,
+      "neighbours": [
+        "theme-05",
+        "theme-12",
+        "theme-09",
+        "theme-02",
+        "theme-08",
+        "theme-03",
+        "theme-06",
+        "theme-11",
+        "theme-04",
+        "theme-10"
+      ],
+      "meanH5": 0.03768115942028986,
+      "allH5": 0.052234299516908216
+    },
+    {
+      "id": "theme-06",
+      "active": 15,
+      "original": 7,
+      "h5": 0,
+      "today": 0,
+      "neighbours": [
+        "theme-05",
+        "theme-12",
+        "theme-09",
+        "theme-02",
+        "theme-08",
+        "theme-03",
+        "theme-06",
+        "theme-11",
+        "theme-04",
+        "theme-10"
+      ],
+      "meanH5": 0.03768115942028986,
+      "allH5": 0.052234299516908216
+    },
+    {
+      "id": "theme-07",
+      "active": 4,
+      "original": 3,
+      "h5": 1,
+      "today": 0,
+      "neighbours": [
+        "theme-05",
+        "theme-12",
+        "theme-09",
+        "theme-02",
+        "theme-08",
+        "theme-03",
+        "theme-06",
+        "theme-11",
+        "theme-04",
+        "theme-10"
+      ],
+      "meanH5": 0.03768115942028986,
+      "allH5": 0.052234299516908216
+    },
+    {
+      "id": "theme-08",
+      "active": 23,
+      "original": 9,
+      "h5": 1,
+      "today": 0,
+      "neighbours": [
+        "theme-05",
+        "theme-12",
+        "theme-09",
+        "theme-02",
+        "theme-08",
+        "theme-03",
+        "theme-06",
+        "theme-11",
+        "theme-04",
+        "theme-10"
+      ],
+      "meanH5": 0.03768115942028986,
+      "allH5": 0.052234299516908216
+    },
+    {
+      "id": "theme-09",
+      "active": 7,
+      "original": 2,
+      "h5": 0,
+      "today": 0,
+      "neighbours": [
+        "theme-05",
+        "theme-12",
+        "theme-09",
+        "theme-02",
+        "theme-08",
+        "theme-03",
+        "theme-06",
+        "theme-11",
+        "theme-04",
+        "theme-10"
+      ],
+      "meanH5": 0.03768115942028986,
+      "allH5": 0.052234299516908216
+    },
+    {
+      "id": "theme-10",
+      "active": 3,
+      "original": 2,
+      "h5": 1,
+      "today": 0,
+      "neighbours": [
+        "theme-05",
+        "theme-12",
+        "theme-09",
+        "theme-02",
+        "theme-08",
+        "theme-03",
+        "theme-06",
+        "theme-11",
+        "theme-04",
+        "theme-10"
+      ],
+      "meanH5": 0.03768115942028986,
+      "allH5": 0.052234299516908216
+    },
+    {
+      "id": "theme-11",
+      "active": 12,
+      "original": 6,
+      "h5": 0,
+      "today": 0,
+      "neighbours": [
+        "theme-05",
+        "theme-12",
+        "theme-09",
+        "theme-02",
+        "theme-08",
+        "theme-03",
+        "theme-06",
+        "theme-11",
+        "theme-04",
+        "theme-10"
+      ],
+      "meanH5": 0.03768115942028986,
+      "allH5": 0.052234299516908216
+    },
+    {
+      "id": "theme-12",
+      "active": 7,
+      "original": 1,
+      "h5": 0,
+      "today": 0,
+      "neighbours": [
+        "theme-05",
+        "theme-12",
+        "theme-09",
+        "theme-02",
+        "theme-08",
+        "theme-03",
+        "theme-06",
+        "theme-11",
+        "theme-04",
+        "theme-10"
+      ],
+      "meanH5": 0.03768115942028986,
+      "allH5": 0.052234299516908216
+    }
+  ],
+  "acceptanceRegistered": false,
+  "canTrade": false,
+  "prospective": false
+}
