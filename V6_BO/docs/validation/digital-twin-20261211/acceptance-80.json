@@ -21793,5 +21793,9 @@
   "historicalFinalEvaluationConsumerTestBindings20261215": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/final-consumer-test-source-history-20261215/manifest.json",
     "sha256": "41e8dafa40c9cbfbd1147adb025981a0b37af2f6b274cd7cd23bb8271e52a5e7"
+  },
+  "historicalWorkspaceStoreBindings20261215": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/workspace-store-source-history-20261215/manifest.json",
+    "sha256": "91fada6066d949259cad68785f0d110bcdf1c82d300236dae2becc3ff4be8853"
   }
 }

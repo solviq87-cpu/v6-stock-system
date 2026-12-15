@@ -197,10 +197,12 @@ test('nothing-to-dispatch still leaves plan+result evidence',async t=>{
 test('scheduling templates exist, reference real CLI, claim not deployed',()=>{
  const root=path.join(__dirname,'..','deploy','dtl-research');
  const names=fs.readdirSync(root).sort();
- assert.deepEqual(names,['README.md','crontab.example',
+ assert.deepEqual(names,['PREFLIGHT.md','README.md','crontab.example',
   'fayo-dtl-heartbeat.service.example','fayo-dtl-heartbeat.timer.example',
   'fayo-dtl-research.service.example','fayo-dtl-research.timer.example']);
  const read=n=>fs.readFileSync(path.join(root,n),'utf8');
+ assert.match(read('PREFLIGHT.md'),/NOT DEPLOYED/);
+ assert.match(read('PREFLIGHT.md'),/不带 `--apply`/);
  for(const n of names.filter(n=>n.endsWith('.example')))
   assert.match(read(n),/NOT DEPLOYED/,n);
  assert.match(read('fayo-dtl-research.service.example'),

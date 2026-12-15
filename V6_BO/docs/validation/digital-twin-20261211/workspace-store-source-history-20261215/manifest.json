@@ -1,0 +1,27 @@
+{
+  "audits": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch28-20261213/audit.json",
+      "sha256": "7c962ca60947230403fe2a30f83019071fc064b9f1580213f53a5b04b8d07e48"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch30-20261213/audit.json",
+      "sha256": "b067f488e8d0b45922e5fe10148939f6a745b4975b6d618f64b9e11911d6a443"
+    }
+  ],
+  "path": "V6_BO/src/core/research-workspace-store.js",
+  "current": {
+    "bytes": 16059,
+    "sha256": "2d39d59b0887ef6d5cf16b91200dd13a7f3ef7e02d5ecae686eb49fdef73689f"
+  },
+  "archive": "V6_BO/docs/validation/digital-twin-20261211/workspace-store-source-history-20261215/research-workspace-store.original.js.gz",
+  "archiveEncoding": "gzip",
+  "original": {
+    "bytes": 15996,
+    "sha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63"
+  },
+  "compressed": {
+    "bytes": 6187,
+    "sha256": "18dcae2fe9149599280cbdb5b80c8e2b99854385be6c1c6dd8c8b2204ffdff81"
+  }
+}
