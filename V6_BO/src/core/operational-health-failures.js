@@ -7,7 +7,7 @@
 // cannot silently regress to test-only.
 // Only fixed labels leave the process. Supplier bodies and task error strings
 // may contain private configuration and must never enter an operations notice.
-function operationalHealthFailures({tasks={},labels={},news,lastPush,fundsSupplement,trace,now}={}) {
+function operationalHealthFailures({tasks={},labels={},news,lastPush,fundsSupplement,trace,quoteSsot,now}={}) {
  if(!Number.isSafeInteger(now)||now<=0||now>8e15)return [];
  const recent=at=>Number.isSafeInteger(at)&&at>0&&at<=now&&now-at<=15*60*1000;
  const rows=[];
@@ -45,6 +45,16 @@ function operationalHealthFailures({tasks={},labels={},news,lastPush,fundsSupple
     ['partial','unavailable'].includes(funds.status)&&funds.completeTodayRows<funds.requested){
   rows.push('东财资金补采不完整：当日净额及占比有效 '+funds.completeTodayRows+'/'+funds.requested+
    '；采集结束 '+new Date(funds.finishedAt).toISOString()+'；接收时间不代表原始资金时点，独立技术扫描保持自身门禁。');
+ }
+ // Batch41 #1: quote SSOT diagnostic (read-only, not in the decision chain)
+ // alerts ONLY on same-instant price conflicts. time-skew/unknown counts are
+ // report-only and never become a health fault; only a fixed label + count
+ // leave the process, never supplier bodies or per-stock detail.
+ const ssot=quoteSsot;
+ if(ssot?.diagnosticOnly===true&&ssot?.canTrade===false&&recent(ssot.generatedAt)&&
+    Number.isSafeInteger(ssot.summary?.conflict)&&ssot.summary.conflict>0){
+  rows.push('报价SSOT冲突：同截点价格不一致 '+ssot.summary.conflict+
+   ' 只；仅只读诊断告警，不修正报价、不改变选股与交易资格。');
  }
  return rows.slice(0,12);
 }
