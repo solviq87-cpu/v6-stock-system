@@ -456,6 +456,22 @@ function readableMargin(row){
     ...(previousSummary?{previousSummary:readableMargin(previousSummary)}:{})};
 }
 
+// Describe only the already validated public projection. Keep raw CNY fields
+// for clients and never relabel an older or partial receipt as a new total.
+function marginScopeNote(margin){
+  const amount=value=>Number.isFinite(value)&&value>=0?(value/1e8).toFixed(2)+' 亿元':'暂缺';
+  const line=(label,row)=>row
+    ? label+' · '+(row.date||'数据日期暂缺')+' · 融资余额 '+amount(row.rzBalance)+' · 融券余额 '+amount(row.rqBalance)
+    : label+'暂缺';
+  const summary=row=>line(row.scope==='sse+szse-summary-ex-bse'&&row.partial===false?'沪+深，不含北交所':
+    row.scope==='provider-reported-fields-unverified'?'东财历史值 · 统计范围未核':'统计范围未核',row);
+  if(margin.error)return margin.error;
+  const parts=margin.partial?['数据不完整（不含北交所）',line('沪市',margin.exchanges.sse),line('深市',margin.exchanges.szse)]:[summary(margin)];
+  if(margin.stale)parts.unshift('上次成功值');
+  if(margin.previousSummary)parts.push('历史留存',summary(margin.previousSummary));
+  return parts.join(' · ');
+}
+
 function displayExternalSnapshot(external, asOf=Date.now()){
   const {publicMarginReceiptV1,...selected}=external||{time:'',items:{}};
   // Old archived snapshots may retain dates and source but no public amount.
@@ -465,7 +481,7 @@ function displayExternalSnapshot(external, asOf=Date.now()){
   if (!margin) return selected;
   const error=margin.error||(margin.partial?'沪深同日两融余额暂缺':
     !margin.date||margin.rzBalance===null||margin.rqBalance===null?'两融余额或原披露日期待核':null);
-  return {...selected,items:{...selected.items,margin:{...margin,sourceQuoteAt:null,...displayOnly,...(error?{error}:{})}}};
+  return {...selected,items:{...selected.items,margin:{...margin,note:marginScopeNote(margin),sourceQuoteAt:null,...displayOnly,...(error?{error}:{})}}};
 }
 
 function initExternalData(S, { isPrimary = true, intervalMs = 60 * 1000 } = {}) {

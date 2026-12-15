@@ -32,11 +32,13 @@ async function novaMarginPanel(external){
   setAttribute(key,value){this.attrs[key]=value;}
   contains(){return false;}
   addEventListener(){}
-  find(key){return Object.hasOwn(this.attrs,key)?this:this.children.flatMap(x=>x instanceof Element?[x.find(key)]:[]).find(Boolean);}
  }
  const {document,Node}=global;
  global.Node=Element;global.document={createElement:()=>new Element(),createTextNode:s=>s};
- try{return renderMarket({sub:'global'},{state:{external},role:'view'}).find('data-margin-readout')?.textContent||'';}
+ try{
+  const snapshot=Object.hasOwn(external.items.margin,'note')?external:EXT.displayExternalSnapshot(external,NOW);
+  return renderMarket({sub:'global'},{state:{external:snapshot},role:'view'}).textContent;
+ }
  finally{global.document=document;global.Node=Node;}
 }
 
@@ -246,7 +248,9 @@ test('D4 margin fetch is throttled to hourly and eastmoney dead reports are gone
  const src=fs.readFileSync(path.join(__dirname,'../external_data.js'),'utf8');
  assert.ok(!src.includes("reportName=${"),'no eastmoney datacenter margin request remains');
  assert.ok(src.includes("['margin', fetchMarginThrottled]"),'fetchAll uses throttled margin fetch');
- const app=fs.readFileSync(path.join(__dirname,'../public/nova/market.js'),'utf8');
- assert.ok(app.includes('沪+深，不含北交所'),'panel shows ex-BSE scope note');
- assert.ok(app.includes('数据不完整（不含北交所）'),'panel shows partial note instead of a fake total');
+ const sse=EXT.normalizeSseMarginSummary(sseJson([sseRow()]),NOW)[0];
+ const szse=EXT.normalizeSzseMarginSummary(szseJson(),DAY,NOW);
+ const note=other=>EXT.displayExternalSnapshot({items:{margin:EXT.combineMarginSummaries(sse,other,NOW)}},NOW).items.margin.note;
+ assert.ok(note(szse).includes('沪+深，不含北交所'),'panel shows ex-BSE scope note');
+ assert.ok(note(null).includes('数据不完整（不含北交所）'),'panel shows partial note instead of a fake total');
 });

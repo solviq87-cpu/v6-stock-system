@@ -575,32 +575,6 @@ function sectorFlowSummary(state,ctx){
  return h('div',{class:'fy-stack'},h('p',{},day+' · 已核对 '+flow.rows.length+' / '+flow.total+' 条；只在各类别已核对样本内比较。'),h('p',{class:'fy-muted'},plainResearchMeaning('主力净额')+' 不等于当前实时资金。'),
   ...(flow.rejected.length?[h('p',{class:'fy-note'},'未通过原来源/口径检查的记录 '+flow.rejected.length+' 条，未进入排名。')]:[]),buckets,original());
 }
-function externalFundsEvidence(external,ctx){
- const margin=external?.items?.margin;
- if(!margin)return renderEvidence(external,ctx);
- const amount=value=>Number.isFinite(value)&&value>=0?(value/1e8).toFixed(2)+' 亿元':'暂缺';
- const row=(title,entry)=>h('p',{},title+' · '+(sectorDay(entry.date)||'数据日期暂缺')+' · 融资余额 '+amount(entry.rzBalance)+' · 融券余额 '+amount(entry.rqBalance));
- const summary=entry=>{
-  const {sse,szse}=entry.exchanges||{};
-  const complete=entry.source==='sse+szse'&&entry.scope==='sse+szse-summary-ex-bse'&&entry.partial===false&&!entry.error&&
-   sectorDay(entry.date)&&entry.date===sse?.date&&entry.date===szse?.date&&sse.exchange==='sse'&&szse.exchange==='szse'&&
-   ['rzBalance','rqBalance'].every(key=>Number.isFinite(sse[key])&&Number.isFinite(szse[key])&&entry[key]===sse[key]+szse[key]);
-  return row(complete?'沪+深，不含北交所':entry.scope==='provider-reported-fields-unverified'?'东财历史值 · 统计范围未核':'统计范围未核',entry);
- };
- const exchange=(key,label)=>{
-  const entry=margin.exchanges?.[key];
-  return entry?.exchange===key&&entry.unit==='CNY'?row(label,entry):h('p',{},label+'暂缺');
- };
- const partial=margin.source==='sse+szse'&&margin.partial===true;
- const {margin:rawMargin,...items}=external.items;
- return h('div',{class:'fy-stack'},h('div',{class:'fy-stack','data-margin-readout':''},h('h3',{},'两融余额'),
-  partial?h('div',{},h('p',{class:'fy-muted'},'数据不完整（不含北交所）'),exchange('sse','沪市'),exchange('szse','深市')):
-   summary(margin),
-  margin.stale?h('p',{class:'fy-muted'},'上次成功值'):null,
-  margin.previousSummary?h('div',{},h('p',{class:'fy-muted'},'历史留存'),summary(margin.previousSummary)):null),
-  h('details',{class:'fy-details'},h('summary',{},'查看两融原字段'),renderEvidence(rawMargin,ctx)),
-  renderEvidence({...external,items},ctx));
-}
 export function renderMarket(route,ctx) {
  const sub=route.sub||'sectors';
  if(sub==='review')return renderDailyReview(ctx);
@@ -643,7 +617,7 @@ export function renderMarket(route,ctx) {
   if(!linked&&datasets.contains(document.activeElement)){pendingPaint=true;return;}
   pendingPaint=false;
   const descriptions={sectors:'同日已核对样本，行业与概念分开。',global:'不同市场交易时段与日期可能不同，不自动推断A股方向。',external:'外汇、商品及其他市场原观测；方向关联仍需证据。',preselect:'外部市场研究候选，不是A股正式入选。',bigMoney:'原资金异常观测，需核对来源和统计口径。'};
-  const all=datasetKeys.map(([title,key])=>section(title,descriptions[key]||'同一份服务端市场状态',key==='sectors'&&boardLink?boardPicker(ctx.state||{},boardLink,boardPick):null,key==='sectors'?sectorFlowSummary(ctx.state||{},ctx):key==='mainline'?h('div',{},mainlineReadout(ctx.state?.mainline,ctx),h('details',{class:'fy-details'},h('summary',{},'全部原始主线聚合字段'),renderEvidence(ctx.state?.mainline,ctx))):key==='external'?externalFundsEvidence(ctx.state?.external,ctx):renderEvidence(ctx.state?.[key],ctx)));
+  const all=datasetKeys.map(([title,key])=>section(title,descriptions[key]||'同一份服务端市场状态',key==='sectors'&&boardLink?boardPicker(ctx.state||{},boardLink,boardPick):null,key==='sectors'?sectorFlowSummary(ctx.state||{},ctx):key==='mainline'?h('div',{},mainlineReadout(ctx.state?.mainline,ctx),h('details',{class:'fy-details'},h('summary',{},'全部原始主线聚合字段'),renderEvidence(ctx.state?.mainline,ctx))):renderEvidence(ctx.state?.[key],ctx)));
   if(linked){
    const day=sectorDay(ctx.state?.sectorsDay||ctx.state?.snapshotFieldDays?.sectors);
    updateReadout(datasets,linkedSectorDataset(ctx,sectorReader,boardLink,selectedPick,paintDatasets),
