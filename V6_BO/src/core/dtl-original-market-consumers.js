@@ -53,10 +53,18 @@ function createOriginalMarketConsumers({evidence=null,asOf,journalDir=null}={}){
    const completeWindow=view.coverage.days.length>0&&known.length===view.coverage.days.length&&
     known[0].tradeDate===original.coverageStart&&known.at(-1).tradeDate===original.coverageEnd&&
     known.every(r=>r.knownAt<=original.knownAt&&r.recordedAt<=original.recordedAt);
+   const byDate=new Map(known.map(r=>[r.tradeDate,r]));
+   const extremeSeriesMatches=Array.isArray(original.rows)&&original.rows.length===known.length&&
+    original.rows.every(r=>{
+     const actual=byDate.get(r.date);
+     return actual&&['limitUp','limitDown','advancers','decliners'].every(k=>r[k]===actual[k])&&
+      Number.isFinite(actual.turnoverAmount)&&r.turnover===actual.turnoverAmount;
+    });
    const verified=key==='fund-flow-receipt'
     ?completeWindow&&original.unit==='CNY'&&view.units.fundsComparable&&
      known.every(r=>r.fundScope===original.scope&&typeof r.fundNetFlow==='number'&&Number.isFinite(r.fundNetFlow))
-    :completeWindow&&view.extreme.sessions.every(r=>r.fullyEvaluated);
+    :completeWindow&&view.units.turnoverComparable&&extremeSeriesMatches&&
+     view.extreme.sessions.every(r=>r.fullyEvaluated);
    return verified?{ok:true,status:'original-'+key+'-projection-consumed',
     originalFileSha256:view.inputSha256,observedDays:known.length,
     acceptanceClaimed:false,canTrade:false,canNotify:false}

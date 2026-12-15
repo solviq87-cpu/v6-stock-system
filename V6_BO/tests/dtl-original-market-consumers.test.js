@@ -90,3 +90,23 @@ test('unchanged actual original may settle and remain byte bound',async t=>{
  assert.equal(result.dtlReverified,true);assert.equal(result.dtlStateAdvanced,true);
  assert.equal(readState(section).status,'state-loaded');
 });
+
+function extremeFixture(t,{includeTurnover=true,mixedUnit=false,mixedScope=false,wrongField=null}={}){
+ const f=fixture(t);f.data.qs={extremeThresholds:{broadDeclineMaxAdvShare:0.1,panicMinLimitDownShare:0.1,limitDownCrowdingMinShare:0.1,broadRallyMinAdvShare:0.9,limitUpCrowdingMinShare:0.1}};
+ if(includeTurnover)f.data.snapshots.forEach((r,i)=>Object.assign(r,{turnoverAmount:100,turnoverUnit:mixedUnit&&i===1?'CNY10000':'CNY',turnoverScope:mixedScope&&i===1?'other':'same'}));
+ const raw=Buffer.from(JSON.stringify(f.data));fs.writeFileSync(f.file,raw);
+ const original={...f.evidence['fund-flow-receipt'],originalFileSha256:crypto.createHash('sha256').update(raw).digest('hex'),
+  rows:days.map(date=>({date,limitUp:0,limitDown:0,advancers:50,decliners:50,turnover:100}))};
+ if(wrongField)original.rows[1][wrongField]+=1;
+ const evidence={'extreme-session-coverage':original},current=assess({evidence,asOf}),row=current.rows.find(r=>r.key==='extreme-session-coverage');
+ assert.equal(row.status,'ready-to-consume');
+ return ()=>factory({evidence,asOf})['extreme-session-coverage'].consume({row,researchOnly:true,canTrade:false});
+}
+test('actual five-field same-scope extreme series may be consumed',t=>{
+ assert.equal(extremeFixture(t)().ok,true);
+});
+for(const options of [{includeTurnover:false},{mixedUnit:true},{mixedScope:true},{wrongField:'turnover'},{wrongField:'advancers'},{wrongField:'limitDown'}])
+ test('extreme metadata cannot replace missing or disagreeing actual fields '+JSON.stringify(options),t=>{
+  const result=extremeFixture(t,options)();assert.equal(result.ok,false);
+  assert.equal(result.status,'original-input-does-not-support-ready-receipt');
+ });
