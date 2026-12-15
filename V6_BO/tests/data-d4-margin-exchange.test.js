@@ -23,6 +23,22 @@ function marginPanel(external){
  vm.runInNewContext(appSource.slice(start,end)+'\nrenderExternal(external);',{document,external},{timeout:1000});
  return box.innerHTML;
 }
+async function novaMarginPanel(external){
+ const {renderMarket}=await import('../public/nova/market.js');
+ class Element {
+  constructor(){this.children=[];this.attrs={};}
+  get textContent(){return this.children.map(x=>x instanceof Element?x.textContent:x).join(' ');}
+  append(...children){this.children.push(...children);}
+  setAttribute(key,value){this.attrs[key]=value;}
+  contains(){return false;}
+  addEventListener(){}
+  find(key){return Object.hasOwn(this.attrs,key)?this:this.children.flatMap(x=>x instanceof Element?[x.find(key)]:[]).find(Boolean);}
+ }
+ const {document,Node}=global;
+ global.Node=Element;global.document={createElement:()=>new Element(),createTextNode:s=>s};
+ try{return renderMarket({sub:'global'},{state:{external},role:'view'}).find('data-margin-readout')?.textContent||'';}
+ finally{global.document=document;global.Node=Node;}
+}
 
 test('D4 SSE summary parses CNY amounts and sorts newest first',()=>{
  const rows=EXT.normalizeSseMarginSummary(sseJson([
@@ -112,38 +128,112 @@ test('D4 different exchange dates are not merged into one total',()=>{
  assert.equal(r.exchanges.sse.date,DAY);assert.equal(r.exchanges.szse.date,'2026-12-11');
  assert.equal(EXT.combineMarginSummaries(null,null,NOW),null);
 });
-test('D4 renders original legacy scope and date and labels only verified two-exchange totals',()=>{
+test('D4 renders original legacy scope and date and labels only verified two-exchange totals',async()=>{
  const legacy={scope:'provider-reported-fields-unverified',date:'2026-12-11',rzBalance:1e12,rqBalance:1e10,
   rzBuy:337,reportName:'RPT_MARGIN_TRADE_SUM'};
  const previous={time:'2026-12-11',items:{margin:legacy}};
  const stale=EXT.mergeExt(previous,{time:'2026-12-15',items:{},fail:{margin:'temporary'}});
  assert.equal(stale.items.margin.rzBuy,337);assert.equal(stale.items.margin.scope,legacy.scope);
  assert.equal(stale.items.margin.rzBuyAmount,undefined);
- const staleHtml=marginPanel(stale);
+ const staleHtml=await novaMarginPanel(stale);
  assert.match(staleHtml,/东财历史值 · 统计范围未核 · 2026-12-11/);
- assert.match(staleHtml,/10000亿/);assert.doesNotMatch(staleHtml,/沪\+深，不含北交所/);
- assert.match(marginPanel({time:'2026-12-15',items:{margin:{...legacy,date:null,rzBalance:null}}}),/融资 <b>暂缺.*数据日期暂缺/);
+ assert.match(staleHtml,/10000\.00 亿元/);assert.doesNotMatch(staleHtml,/沪\+深，不含北交所/);
+ assert.match(await novaMarginPanel({time:'2026-12-15',items:{margin:{...legacy,date:null,rzBalance:null}}}),/数据日期暂缺.*融资余额 暂缺/);
  const sse=EXT.normalizeSseMarginSummary(sseJson([sseRow()]),NOW)[0],szse=EXT.normalizeSzseMarginSummary(szseJson(),DAY,NOW);
  const combined=EXT.combineMarginSummaries(sse,szse,NOW);
  assert.equal(combined.rzBuy,undefined);assert.equal(combined.rzBuyAmount,null);
- assert.match(marginPanel({items:{margin:combined}}),/沪\+深，不含北交所 · 2026-12-14/);
- assert.doesNotMatch(marginPanel({items:{margin:{...combined,exchanges:{sse,szse:null}}}}),/沪\+深，不含北交所/);
+ assert.match(await novaMarginPanel({items:{margin:combined}}),/沪\+深，不含北交所 · 2026-12-14/);
+ assert.doesNotMatch(await novaMarginPanel({items:{margin:{...combined,exchanges:{sse,szse:null}}}}),/沪\+深，不含北交所/);
  const partial=EXT.combineMarginSummaries(sse,null,NOW);
  const missing=EXT.mergeExt(previous,{items:{margin:partial},fail:{}});
- const html=marginPanel(missing);
- assert.match(html,/数据不完整（不含北交所）/);assert.match(html,/沪市融资.*2026-12-14.*深市暂缺/);
+ const html=await novaMarginPanel(missing);
+ assert.match(html,/数据不完整（不含北交所）/);assert.match(html,/沪市.*2026-12-14.*深市暂缺/);
  assert.doesNotMatch(html,/沪\+深，不含北交所/);
  assert.match(html,/东财历史值 · 统计范围未核 · 2026-12-11/);
  assert.equal(missing.items.margin.rzBalance,null);
  assert.deepEqual(missing.items.margin.previousSummary,legacy);
  assert.deepEqual(EXT.mergeExt(missing,{items:{margin:partial},fail:{}}).items.margin.previousSummary,legacy);
+ const foreign={items:{margin:{...combined,source:'fixture-private-source'}}};
+ const before=JSON.stringify(foreign);
+ const denied=EXT.displayExternalSnapshot(EXT.prepareExternalSnapshot(foreign));
+ assert.equal(JSON.stringify(foreign),before);
+ assert.equal(denied.items.margin.rzBalance,undefined);
+ assert.doesNotMatch(JSON.stringify(denied),/fixture-private-source/);
+ const conflict={items:{margin:{...combined,rzBalance:combined.rzBalance+1}}};
+ const rejectedTotal=EXT.displayExternalSnapshot(EXT.prepareExternalSnapshot(conflict)).items.margin;
+ assert.equal(rejectedTotal.rzBalance,null);assert.equal(rejectedTotal.scope,null);
+ assert.equal(rejectedTotal.exchanges.sse.rzBalance,sse.rzBalance);
+ assert.equal(rejectedTotal.exchanges.szse.rzBalance,szse.rzBalance);
+ const project=(margin)=>EXT.displayExternalSnapshot(EXT.prepareExternalSnapshot({items:{margin}},NOW),NOW).items.margin;
+ for(const changes of [{receivedAt:NOW+1},{receivedAt:'unknown'},{error:'failed-source'}]){
+  const unavailable=project({...legacy,...changes});
+  assert.ok(unavailable.error);assert.equal(unavailable.rzBalance,undefined);
+ }
+ const lateSse={...sse,receivedAt:NOW+1};
+ const partialClock=project({...combined,exchanges:{...combined.exchanges,sse:lateSse}});
+ assert.equal(partialClock.exchanges.sse,null);
+ assert.equal(partialClock.exchanges.szse.rzBalance,szse.rzBalance);
+ assert.equal(partialClock.rzBalance,null);
+});
+test('D4 state HTTP keeps the exchange receipt and guards the historical renderer against unknown balances',async t=>{
+ const {createFixture}=require('./helpers/v6-studio-fixture');
+ const os=require('node:os'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-margin-display-'));
+ const clock=path.join(temp,'clock'),input=path.join(temp,'external.json');
+ t.after(()=>fs.rmSync(temp,{recursive:true,force:true}));
+ const openedAt=Date.parse('2026-12-15T14:50:00+08:00'),publishedAt=openedAt-5000;
+ const sse=EXT.normalizeSseMarginSummary(sseJson([sseRow({rqylje:0,rzrqjyzl:1153535532551})]),publishedAt)[0];
+ const legacy={scope:'provider-reported-fields-unverified',date:'2026-12-11',rzBalance:1e12,rqBalance:1e10,rzBuy:337};
+ const previous={time:'2026-12-11',items:{margin:legacy}};
+ const original=EXT.mergeExt(previous,{time:'2026-12-15',items:{margin:EXT.combineMarginSummaries(sse,null,publishedAt)},fail:{}});
+ original.items.margin.accountBalance=123456789;
+ Object.assign(original.items.margin.exchanges.sse,{positions:['fixture-private-position'],receiver:'fixture-private-receiver',token:'fixture-private-token'});
+ fs.writeFileSync(clock,String(openedAt));
+ fs.writeFileSync(input,JSON.stringify(original),{mode:0o600});
+ const source=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
+ const entry='function buildDashboardState(_stEdit = false) {';
+ assert.equal(source.split(entry).length,2);
+ // Inject only the public synthetic receipt into the isolated original HTTP server.
+ const stocks=[{code:'600000',price:10,quoteAt:openedAt-1000,receivedAt:openedAt-900,quoteSource:'tencent',priceBasis:'unadjusted'}];
+ const seed='\n S.external=JSON.parse(fs.readFileSync('+JSON.stringify(input)+',"utf8")); S.stocks='+JSON.stringify(stocks)+';';
+ const fixture=await createFixture({count:0,clockFile:clock,serverSource:source.replace(entry,entry+seed)});
+ t.after(()=>fixture.close());
+ const response=await fixture.request('/api/state','GET',null,fixture.viewerToken);
+ assert.equal(response.status,200);
+ const external=response.body.external,margin=external.items.margin;
+ assert.equal(margin.error,'沪深同日两融余额暂缺');
+ assert.equal(margin.partial,true);
+ assert.equal(margin.rzBalance,null);
+ assert.equal(margin.rqBalance,null);
+ assert.equal(margin.exchanges.sse.rzBalance,sse.rzBalance);
+ assert.equal(margin.exchanges.sse.rqBalance,0);
+ assert.equal(margin.exchanges.sse.date,DAY);
+ assert.equal(margin.previousSummary.rzBuy,337);
+ assert.equal(margin.previousSummary.date,legacy.date);
+ assert.equal(margin.accountBalance,undefined);
+ assert.doesNotMatch(JSON.stringify(external),/fixture-private-|publicMarginReceiptV1/);
+ assert.match(marginPanel(external),/本次拉取失败/);
+ assert.doesNotMatch(marginPanel(external),/融资 <b>0亿|融券 <b>0亿/);
+ assert.match(await novaMarginPanel(external),/沪市 · 2026-12-14.*融券余额 0\.00 亿元/);
+
+ const closedAt=Date.parse('2026-12-15T16:05:00+08:00');
+ const laterSse={...sse,rzBalance:sse.rzBalance+1e8};
+ const later=EXT.combineMarginSummaries(laterSse,null,closedAt-100);
+ fs.writeFileSync(input,JSON.stringify({time:'later',items:{margin:later}}));
+ fs.writeFileSync(clock,String(closedAt));
+ const closed=await fixture.request('/api/state','GET',null,fixture.viewerToken);
+ assert.equal(closed.status,200);
+ assert.equal(closed.body.snapshotRetained,true);
+ assert.deepEqual(closed.body.external.items.margin,margin);
+ assert.equal(closed.body.external.items.margin.receivedAt,publishedAt);
+ assert.notEqual(closed.body.external.items.margin.exchanges.sse.rzBalance,laterSse.rzBalance);
+ assert.doesNotMatch(JSON.stringify(closed.body.external),/fixture-private-|publicMarginReceiptV1/);
 });
 test('D4 margin fetch is throttled to hourly and eastmoney dead reports are gone',()=>{
  assert.equal(EXT.MARGIN_MIN_INTERVAL_MS,60*60*1000);
  const src=fs.readFileSync(path.join(__dirname,'../external_data.js'),'utf8');
  assert.ok(!src.includes("reportName=${"),'no eastmoney datacenter margin request remains');
  assert.ok(src.includes("['margin', fetchMarginThrottled]"),'fetchAll uses throttled margin fetch');
- const app=fs.readFileSync(path.join(__dirname,'../public/assets/app.js'),'utf8');
+ const app=fs.readFileSync(path.join(__dirname,'../public/nova/market.js'),'utf8');
  assert.ok(app.includes('沪+深，不含北交所'),'panel shows ex-BSE scope note');
  assert.ok(app.includes('数据不完整（不含北交所）'),'panel shows partial note instead of a fake total');
 });

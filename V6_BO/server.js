@@ -13376,8 +13376,9 @@ function marketCardState(kind,value){
   if(kind!=='state')return closingCardSnapshots.project(kind,value,context);
   // Keep the authenticated overlay outside the shared cache, including on close.
   const {privateFastStockMoves,...shared}=value;
-  const {marketFastStockMoves,...state}=closingCardSnapshots.project(kind,shared,context);
-  return {...state,fastStockMoves:privateFastStockMoves||marketFastStockMoves||null};
+  const asOf=Date.now(),captured={...shared,external:extData.prepareExternalSnapshot(shared.external,asOf)};
+  const {marketFastStockMoves,...state}=closingCardSnapshots.project(kind,captured,context);
+  return {...state,external:extData.displayExternalSnapshot(state.external,asOf),fastStockMoves:privateFastStockMoves||marketFastStockMoves||null};
 }
 function marketCardResponse(kind,board,value,max){const context=marketCardContext();
   if(context.session.trading){

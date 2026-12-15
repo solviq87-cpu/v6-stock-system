@@ -364,6 +364,110 @@ function mergeExt(prev, snap) {
   return merged;
 }
 
+// The shared market archive filters account balance keys. The public margin
+// disclosure travels with that same snapshot under an explicit narrow schema.
+const exchangeMarginScopes = new Set(['sse+szse-summary-ex-bse','sse-only-partial-ex-bse','szse-only-partial-ex-bse','sse+szse-date-mismatch-partial-ex-bse']);
+const legacyMarginReports = new Set(['RPT_RZRQ_TOTALNEW','RPT_MARGIN_TRADE_SUM']);
+const marginAmountKeys = ['rzBalance','rqBalance','rzBalanceSzReported','totalBalance'];
+const publicAmount = value => Number.isFinite(value) && value>=0 ? value : null;
+const publicMarginDate = value => marginDay(value)===value ? value : null;
+const invalidMargin = row => ['conflict','sourceConflict','retracted','withdrawn','revoked'].some(key=>row?.[key]===true)||
+  ['conflict','retracted','withdrawn','revoked','invalid'].includes(row?.status);
+const validMarginClock = (row,asOf) => extClock(asOf)&&(!Object.hasOwn(row,'receivedAt')||extClock(row.receivedAt)&&row.receivedAt<=asOf)&&
+  (!publicMarginDate(row.date)||row.date<=extDay(row.receivedAt??asOf));
+
+function publicMarginFields(row){
+  const fields={date:publicMarginDate(row.date),amounts:marginAmountKeys.map(key=>publicAmount(row[key]))};
+  if (extClock(row.receivedAt)) fields.receivedAt=row.receivedAt;
+  if (row.stale===true) fields.stale=true;
+  return fields;
+}
+
+function publicExchangeMargin(row, exchange, receivedAt){
+  if (row?.exchange!==exchange||row.unit!=='CNY'||!publicMarginDate(row.date)||invalidMargin(row)||!validMarginClock(row,receivedAt)) return null;
+  const rawKeys=exchange==='sse'?['rzmre','rqmcl']:['jrrzrjye','jrrzmr','jrrjmc'];
+  const rawFields={};
+  for (const key of rawKeys) {
+    const {value,label}=row.rawFields?.[key]||{};
+    if (Number.isFinite(value)||typeof value==='string'&&/^[-+\d,.]{1,40}$/.test(value)) {
+      const normalizedLabel=marginLabel(label);
+      const recognized=/^(?:融资(?:融券余额(?:合计)?|净?买入额?)|两融余额(?:合计)?|融券卖出量?)\((?:元|万元|亿元|股|万股|亿股|股\/份)\)$/.test(normalizedLabel);
+      rawFields[key]={value,label:recognized?normalizedLabel:null};
+    }
+  }
+  return {...publicMarginFields(row),exchange,unit:'CNY',rzBuyAmount:publicAmount(row.rzBuyAmount),
+    rqSellShares:publicAmount(row.rqSellShares),rawFields};
+}
+
+function publicMarginReceipt(row, asOf, withPrevious=true){
+  if (!row||typeof row!=='object') return null;
+  if (row.error||invalidMargin(row)||!validMarginClock(row,asOf)) return {error:'两融余额或原披露日期待核'};
+  if (row.scope==='provider-reported-fields-unverified'&&(row.source==null||row.source==='eastmoney')&&
+      (row.reportName==null||legacyMarginReports.has(row.reportName))) {
+    return {...publicMarginFields(row),scope:row.scope,source:'eastmoney',
+      ...(row.reportName?{reportName:row.reportName}:{}),rzBuy:Number.isFinite(row.rzBuy)?row.rzBuy:null,rqSell:publicAmount(row.rqSell)};
+  }
+  if (row.source!=='sse+szse'||!exchangeMarginScopes.has(row.scope)||row.unit!=='CNY'||!extClock(row.receivedAt))
+    return {error:'两融余额或原披露日期待核'};
+  const fields=publicMarginFields(row);
+  const sse=publicExchangeMargin(row.exchanges?.sse,'sse',row.receivedAt),szse=publicExchangeMargin(row.exchanges?.szse,'szse',row.receivedAt);
+  const complete=row.partial===false&&row.scope==='sse+szse-summary-ex-bse'&&fields.date&&sse?.date===fields.date&&szse?.date===fields.date&&
+    [0,1].every(i=>sse.amounts[i]!==null&&szse.amounts[i]!==null&&fields.amounts[i]===sse.amounts[i]+szse.amounts[i]);
+  const previousSummary=withPrevious&&row.partial===true?publicMarginReceipt(row.previousSummary,row.receivedAt,false):null;
+  return {...fields,scope:row.scope,source:row.source,unit:'CNY',partial:!complete,
+    date:complete?fields.date:sse&&szse?null:(sse??szse)?.date??null,
+    amounts:complete?fields.amounts:[null,null,szse?.amounts[0]??null,null],
+    rzBuyAmount:complete?publicAmount(row.rzBuyAmount):null,rqSellShares:complete?publicAmount(row.rqSellShares):null,
+    exchanges:{sse,szse},...(previousSummary&&!previousSummary.error?{previousSummary}:{})};
+}
+
+function combinePublicMarginScope(sse,szse){
+  if (sse&&szse&&sse.date!==szse.date) return 'sse+szse-date-mismatch-partial-ex-bse';
+  if (sse&&!szse) return 'sse-only-partial-ex-bse';
+  if (szse&&!sse) return 'szse-only-partial-ex-bse';
+  return null;
+}
+
+function prepareExternalSnapshot(external, asOf=Date.now()){
+  const {publicMarginReceiptV1:ignored,...selected}=external||{time:'',items:{}};
+  if (!selected.items?.margin) return selected;
+  const {margin,...items}=selected.items;
+  return {...selected,items,publicMarginReceiptV1:publicMarginReceipt(margin,asOf)};
+}
+
+function expandMarginNumbers(row){
+  if (!row||typeof row!=='object') return null;
+  const {amounts,...fields}=row;
+  return {...fields,...Object.fromEntries(marginAmountKeys.map((key,i)=>[key,publicAmount(amounts?.[i])]))};
+}
+
+function unpackMarginReceipt(row, withPrevious=true){
+  const expanded=expandMarginNumbers(row);
+  if (!expanded) return null;
+  return {...expanded,exchanges:{sse:expandMarginNumbers(row.exchanges?.sse),szse:expandMarginNumbers(row.exchanges?.szse)},
+    previousSummary:withPrevious?unpackMarginReceipt(row.previousSummary,false):null};
+}
+
+function readableMargin(row){
+  if (!row||row.error) return row;
+  const {exchanges,previousSummary,...fields}=expandMarginNumbers(row);
+  return {...fields,...(fields.partial?{scope:combinePublicMarginScope(exchanges.sse,exchanges.szse)}:{}),
+    ...(exchanges?{exchanges:{sse:readableMargin(exchanges.sse),szse:readableMargin(exchanges.szse)}}:{}),
+    ...(previousSummary?{previousSummary:readableMargin(previousSummary)}:{})};
+}
+
+function displayExternalSnapshot(external, asOf=Date.now()){
+  const {publicMarginReceiptV1,...selected}=external||{time:'',items:{}};
+  // Old archived snapshots may retain dates and source but no public amount.
+  // Never match them to values from a different state generation.
+  const original=publicMarginReceiptV1?unpackMarginReceipt(publicMarginReceiptV1):selected.items?.margin;
+  const margin=readableMargin(publicMarginReceipt(original,asOf));
+  if (!margin) return selected;
+  const error=margin.error||(margin.partial?'沪深同日两融余额暂缺':
+    !margin.date||margin.rzBalance===null||margin.rqBalance===null?'两融余额或原披露日期待核':null);
+  return {...selected,items:{...selected.items,margin:{...margin,sourceQuoteAt:null,...displayOnly,...(error?{error}:{})}}};
+}
+
 function initExternalData(S, { isPrimary = true, intervalMs = 60 * 1000 } = {}) {
   S.external = loadExt() || { time: '', items: {} };
   let busy = false;
@@ -392,4 +496,5 @@ function initExternalData(S, { isPrimary = true, intervalMs = 60 * 1000 } = {}) 
   return { tick };
 }
 
-module.exports = { initExternalData, fetchAll, loadExt, mergeExt, EXT_FILE, normalizeSseMarginSummary, normalizeSzseMarginSummary, combineMarginSummaries, MARGIN_MIN_INTERVAL_MS };
+module.exports = { initExternalData, fetchAll, loadExt, mergeExt, EXT_FILE, normalizeSseMarginSummary, normalizeSzseMarginSummary, combineMarginSummaries, MARGIN_MIN_INTERVAL_MS,
+  prepareExternalSnapshot,displayExternalSnapshot };
