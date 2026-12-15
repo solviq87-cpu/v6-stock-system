@@ -1,0 +1,820 @@
+{
+  "pins": {
+    "PLAN.md": "09de4ffa5f6e2d91a2b82ce6b2363bcb7d3b96a46032b473e040e46ea7ca40d7",
+    "docs/validation/digital-twin-20261211/next-original-market-20261215/index-10-inputs.json": "644f1b2e0e8127c14cecdd49af77d25aa917bc9b04d0ded0318c2fe562c70bf7",
+    "docs/validation/digital-twin-20261211/next-original-market-20261215/next-extreme/result.json": "96051342659bb2071c338dfcc4170372e345b110ee273f490fe4230fea5dfe67",
+    "docs/validation/digital-twin-20261211/next-original-market-20261215/next-capital/result.json": "f1d5bd1625dfb484c7e0ee205d0f0f329a7126d942a5db645aa6f802092a718d",
+    "config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+    "src/core/decision-model.mjs": "a5dddc81326d84640aa8c116b55ad731a285bdd5c795c6465bcb985cd2068e65",
+    "src/core/observed-market-regime.js": "1278ac4c3f0c4de9f7e18aaea787027726126ffaa7f789b23b51cbbe052455ca"
+  },
+  "asOf": "2026-12-15",
+  "canTrade": false,
+  "canNotify": false,
+  "acceptanceRegistered": false,
+  "historicalKnowledgeCertified": false,
+  "scope": "沪深京 A 股（含 ST）",
+  "capitalScope": "打板客每日龙虎榜单日披露按证券去重的来源净买额合计",
+  "rows": [
+    {
+      "date": "2026-11-20",
+      "archiveSha256": "071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+      "revision": "ceeb5323dcd7ed69",
+      "quoteAt": 1795160495000,
+      "breadthKnownAt": 1795361760029,
+      "disclosureKnownAt": 1795362842029,
+      "up": 313,
+      "down": 5236,
+      "flat": 23,
+      "total": 5580,
+      "missing": 8,
+      "limitUp": 30,
+      "limitDown": 68,
+      "sealed": 28,
+      "touched": 39,
+      "weather": "red",
+      "allMissingLimitDown": "red",
+      "allMissingLimitUp": "red",
+      "netBreadthLower": -4931,
+      "reportedNetCents": 130113000000,
+      "buyLessSellCents": 130326000000
+    },
+    {
+      "date": "2026-11-23",
+      "archiveSha256": "355231c56c0d88ff769bfe3e1d1154cba248bd07539ea2e068ca2ff514982c70",
+      "revision": "5bf96689f824f800",
+      "quoteAt": 1795419961000,
+      "breadthKnownAt": 1795426292487,
+      "disclosureKnownAt": 1795441514753,
+      "up": 4658,
+      "down": 783,
+      "flat": 129,
+      "total": 5581,
+      "missing": 11,
+      "limitUp": 152,
+      "limitDown": 7,
+      "sealed": 146,
+      "touched": 171,
+      "weather": "green",
+      "allMissingLimitDown": "green",
+      "allMissingLimitUp": "green",
+      "netBreadthLower": 3864,
+      "reportedNetCents": 55709000000,
+      "buyLessSellCents": 55505000000
+    },
+    {
+      "date": "2026-11-24",
+      "archiveSha256": "861395ba83d49055f69a76728528491b517fb00ffb11fd8748ef2258e9e25a53",
+      "revision": "e22de44712d9be0e",
+      "quoteAt": 1795506614000,
+      "breadthKnownAt": 1795519501394,
+      "disclosureKnownAt": 1795519506376,
+      "up": 1952,
+      "down": 3498,
+      "flat": 126,
+      "total": 5581,
+      "missing": 5,
+      "limitUp": 64,
+      "limitDown": 4,
+      "sealed": 55,
+      "touched": 130,
+      "weather": "red",
+      "allMissingLimitDown": "red",
+      "allMissingLimitUp": "red",
+      "netBreadthLower": -1551,
+      "reportedNetCents": -76217000000,
+      "buyLessSellCents": -76339000000
+    },
+    {
+      "date": "2026-11-25",
+      "archiveSha256": "241923f90d5350b946b7656373f3992d665fb216c4008f5e4f5578fd1d1fc3ae",
+      "revision": "f8022147d85e7fc2",
+      "quoteAt": 1795592454000,
+      "breadthKnownAt": 1795598951921,
+      "disclosureKnownAt": 1795629084232,
+      "up": 586,
+      "down": 4926,
+      "flat": 61,
+      "total": 5581,
+      "missing": 8,
+      "limitUp": 58,
+      "limitDown": 49,
+      "sealed": 51,
+      "touched": 81,
+      "weather": "red",
+      "allMissingLimitDown": "red",
+      "allMissingLimitUp": "red",
+      "netBreadthLower": -4348,
+      "reportedNetCents": -32696000000,
+      "buyLessSellCents": -32689000000
+    },
+    {
+      "date": "2026-11-26",
+      "archiveSha256": "cb79a946357fbde9b5820b045071df2414d59fd83031d23f7ceeb2fa801c9545",
+      "revision": "da74a8e0a8e34dbc",
+      "quoteAt": 1795679143000,
+      "breadthKnownAt": 1795681850631,
+      "disclosureKnownAt": 1795687403063,
+      "up": 1766,
+      "down": 3642,
+      "flat": 170,
+      "total": 5581,
+      "missing": 3,
+      "limitUp": 70,
+      "limitDown": 9,
+      "sealed": 65,
+      "touched": 99,
+      "weather": "red",
+      "allMissingLimitDown": "red",
+      "allMissingLimitUp": "red",
+      "netBreadthLower": -1879,
+      "reportedNetCents": 110490000000,
+      "buyLessSellCents": 110990000000
+    },
+    {
+      "date": "2026-11-27",
+      "archiveSha256": "200297e81d67742084b6fedb371dbbbfb7e67682b30c02d58b18ec36ca83eb77",
+      "revision": "9538b3f59f2da38a",
+      "quoteAt": 1795765261000,
+      "breadthKnownAt": 1795831680680,
+      "disclosureKnownAt": 1795831682491,
+      "up": 5382,
+      "down": 181,
+      "flat": 13,
+      "total": 5581,
+      "missing": 5,
+      "limitUp": 439,
+      "limitDown": 1,
+      "sealed": 418,
+      "touched": 496,
+      "weather": "green",
+      "allMissingLimitDown": "green",
+      "allMissingLimitUp": "green",
+      "netBreadthLower": 5196,
+      "reportedNetCents": 158468000000,
+      "buyLessSellCents": 158912000000
+    },
+    {
+      "date": "2026-11-30",
+      "archiveSha256": "7ac21a3bb91ef5b5d0f99fd6b66f076e3f94134bd39ba341e684fd2b4b9eba32",
+      "revision": "fd4b48bb72b42f86",
+      "quoteAt": 1796024471000,
+      "breadthKnownAt": 1796051082172,
+      "disclosureKnownAt": 1796051083925,
+      "up": 4958,
+      "down": 525,
+      "flat": 95,
+      "total": 5581,
+      "missing": 3,
+      "limitUp": 235,
+      "limitDown": 0,
+      "sealed": 226,
+      "touched": 271,
+      "weather": "green",
+      "allMissingLimitDown": "green",
+      "allMissingLimitUp": "green",
+      "netBreadthLower": 4430,
+      "reportedNetCents": 77614000000,
+      "buyLessSellCents": 77133000000
+    },
+    {
+      "date": "2026-12-01",
+      "archiveSha256": "682facf3e5f40243c37a8547df2b6cc585dd509ae55f2578bd344ce698d60899",
+      "revision": "0e41b83ddfa9b1c7",
+      "quoteAt": 1796110878000,
+      "breadthKnownAt": 1796115430435,
+      "disclosureKnownAt": 1796142796384,
+      "up": 1533,
+      "down": 3904,
+      "flat": 136,
+      "total": 5581,
+      "missing": 8,
+      "limitUp": 72,
+      "limitDown": 18,
+      "sealed": 65,
+      "touched": 118,
+      "weather": "red",
+      "allMissingLimitDown": "red",
+      "allMissingLimitUp": "red",
+      "netBreadthLower": -2379,
+      "reportedNetCents": 28602000000,
+      "buyLessSellCents": 28704000000
+    },
+    {
+      "date": "2026-12-02",
+      "archiveSha256": "1b769a810ce9b7035d3b9aa6d49f45d41143fb27283e0a06bfc7d314058097c0",
+      "revision": "f8885a77363b5607",
+      "quoteAt": 1796197263000,
+      "breadthKnownAt": 1796202287568,
+      "disclosureKnownAt": 1796219017321,
+      "up": 3803,
+      "down": 1598,
+      "flat": 174,
+      "total": 5582,
+      "missing": 7,
+      "limitUp": 89,
+      "limitDown": 1,
+      "sealed": 85,
+      "touched": 122,
+      "weather": "yellow",
+      "allMissingLimitDown": "yellow",
+      "allMissingLimitUp": "yellow",
+      "netBreadthLower": 2198,
+      "reportedNetCents": 1354000000,
+      "buyLessSellCents": 1571000000
+    },
+    {
+      "date": "2026-12-03",
+      "archiveSha256": "a04d7ae7f6584734c9617af8d6dccb5e6ec3e6e56a7e2d54e6b878ecef382848",
+      "revision": "cdbceeeef9e02b34",
+      "quoteAt": 1796283666000,
+      "breadthKnownAt": 1796323633810,
+      "disclosureKnownAt": 1796323636326,
+      "up": 3534,
+      "down": 1866,
+      "flat": 176,
+      "total": 5583,
+      "missing": 7,
+      "limitUp": 92,
+      "limitDown": 16,
+      "sealed": 88,
+      "touched": 123,
+      "weather": "green",
+      "allMissingLimitDown": "green",
+      "allMissingLimitUp": "green",
+      "netBreadthLower": 1661,
+      "reportedNetCents": 136472000000,
+      "buyLessSellCents": 136563000000
+    },
+    {
+      "date": "2026-12-04",
+      "archiveSha256": "f31b5e8333f1c6305882e8e7e403777bc8b7b97da017f80d6ae8e8b7c639e076",
+      "revision": "edeedaa2d912bbb6",
+      "quoteAt": 1796374126000,
+      "breadthKnownAt": 1796393835232,
+      "disclosureKnownAt": 1796392582829,
+      "up": 460,
+      "down": 5096,
+      "flat": 22,
+      "total": 5582,
+      "missing": 4,
+      "limitUp": 39,
+      "limitDown": 67,
+      "sealed": 37,
+      "touched": 64,
+      "weather": "red",
+      "allMissingLimitDown": "red",
+      "allMissingLimitUp": "red",
+      "netBreadthLower": -4640,
+      "reportedNetCents": 83249000000,
+      "buyLessSellCents": 83320000000
+    },
+    {
+      "date": "2026-12-07",
+      "archiveSha256": "c4d140e08058027661c6f753493c6d1009766f11e7f85f1fad4560940115f415",
+      "revision": "db893f259f3884a8",
+      "quoteAt": 1796632525000,
+      "breadthKnownAt": 1796633040656,
+      "disclosureKnownAt": 1796653808442,
+      "up": 1556,
+      "down": 3887,
+      "flat": 135,
+      "total": 5582,
+      "missing": 4,
+      "limitUp": 53,
+      "limitDown": 49,
+      "sealed": 51,
+      "touched": 79,
+      "weather": "red",
+      "allMissingLimitDown": "red",
+      "allMissingLimitUp": "red",
+      "netBreadthLower": -2335,
+      "reportedNetCents": 20010000000,
+      "buyLessSellCents": 19815000000
+    }
+  ],
+  "research26a": {
+    "scope": "decisionWeather-only",
+    "fiveScoreModelObserved": null,
+    "unknownSessions": 0,
+    "pairs": [
+      {
+        "fromDate": "2026-11-20",
+        "date": "2026-11-23",
+        "from": "red",
+        "to": "green",
+        "retainedNext": false
+      },
+      {
+        "fromDate": "2026-11-23",
+        "date": "2026-11-24",
+        "from": "green",
+        "to": "red",
+        "retainedNext": true
+      },
+      {
+        "fromDate": "2026-11-26",
+        "date": "2026-11-27",
+        "from": "red",
+        "to": "green",
+        "retainedNext": true
+      },
+      {
+        "fromDate": "2026-11-30",
+        "date": "2026-12-01",
+        "from": "green",
+        "to": "red",
+        "retainedNext": false
+      },
+      {
+        "fromDate": "2026-12-01",
+        "date": "2026-12-02",
+        "from": "red",
+        "to": "yellow",
+        "retainedNext": false
+      },
+      {
+        "fromDate": "2026-12-02",
+        "date": "2026-12-03",
+        "from": "yellow",
+        "to": "green",
+        "retainedNext": false
+      },
+      {
+        "fromDate": "2026-12-03",
+        "date": "2026-12-04",
+        "from": "green",
+        "to": "red",
+        "retainedNext": true
+      }
+    ],
+    "matrix": {
+      "red": {
+        "red": 3,
+        "yellow": 1,
+        "green": 2
+      },
+      "yellow": {
+        "red": 0,
+        "yellow": 0,
+        "green": 1
+      },
+      "green": {
+        "red": 3,
+        "yellow": 0,
+        "green": 1
+      }
+    },
+    "runs": [
+      {
+        "weather": "red",
+        "start": "2026-11-20",
+        "sessions": 1,
+        "leftCensored": true,
+        "end": "2026-11-20",
+        "rightCensored": false
+      },
+      {
+        "weather": "green",
+        "start": "2026-11-23",
+        "sessions": 1,
+        "leftCensored": false,
+        "end": "2026-11-23",
+        "rightCensored": false
+      },
+      {
+        "weather": "red",
+        "start": "2026-11-24",
+        "sessions": 3,
+        "leftCensored": false,
+        "end": "2026-11-26",
+        "rightCensored": false
+      },
+      {
+        "weather": "green",
+        "start": "2026-11-27",
+        "sessions": 2,
+        "leftCensored": false,
+        "end": "2026-11-30",
+        "rightCensored": false
+      },
+      {
+        "weather": "red",
+        "start": "2026-12-01",
+        "sessions": 1,
+        "leftCensored": false,
+        "end": "2026-12-01",
+        "rightCensored": false
+      },
+      {
+        "weather": "yellow",
+        "start": "2026-12-02",
+        "sessions": 1,
+        "leftCensored": false,
+        "end": "2026-12-02",
+        "rightCensored": false
+      },
+      {
+        "weather": "green",
+        "start": "2026-12-03",
+        "sessions": 1,
+        "leftCensored": false,
+        "end": "2026-12-03",
+        "rightCensored": false
+      },
+      {
+        "weather": "red",
+        "start": "2026-12-04",
+        "sessions": 2,
+        "leftCensored": false,
+        "end": "2026-12-07",
+        "rightCensored": true
+      }
+    ],
+    "missingSensitivityDates": []
+  },
+  "research30a": [
+    {
+      "numerator": 9,
+      "denominator": 10,
+      "states": [
+        "extreme",
+        "outside",
+        "outside",
+        "outside",
+        "outside",
+        "outside",
+        "outside",
+        "outside",
+        "outside",
+        "outside",
+        "extreme",
+        "outside"
+      ],
+      "episodes": [
+        {
+          "lastExtreme": "2026-11-20",
+          "leftCensored": true,
+          "exit": "2026-11-23",
+          "nextBoundary": "2026-12-04",
+          "boundary": "extreme",
+          "daily": [
+            {
+              "date": "2026-11-23",
+              "breadth": true,
+              "weather": "green",
+              "joint": true,
+              "jointSensitivity": true
+            },
+            {
+              "date": "2026-11-24",
+              "breadth": false,
+              "weather": "red",
+              "joint": false,
+              "jointSensitivity": false
+            },
+            {
+              "date": "2026-11-25",
+              "breadth": false,
+              "weather": "red",
+              "joint": false,
+              "jointSensitivity": false
+            },
+            {
+              "date": "2026-11-26",
+              "breadth": false,
+              "weather": "red",
+              "joint": false,
+              "jointSensitivity": false
+            },
+            {
+              "date": "2026-11-27",
+              "breadth": true,
+              "weather": "green",
+              "joint": true,
+              "jointSensitivity": true
+            },
+            {
+              "date": "2026-11-30",
+              "breadth": true,
+              "weather": "green",
+              "joint": true,
+              "jointSensitivity": true
+            },
+            {
+              "date": "2026-12-01",
+              "breadth": false,
+              "weather": "red",
+              "joint": false,
+              "jointSensitivity": false
+            },
+            {
+              "date": "2026-12-02",
+              "breadth": true,
+              "weather": "yellow",
+              "joint": true,
+              "jointSensitivity": true
+            },
+            {
+              "date": "2026-12-03",
+              "breadth": true,
+              "weather": "green",
+              "joint": true,
+              "jointSensitivity": true
+            }
+          ],
+          "breadth": {
+            "firstHit": "2026-11-23",
+            "crossing": "2026-11-27",
+            "confirmation": "2026-11-30",
+            "failedAfterConfirmation": [
+              "2026-12-01"
+            ],
+            "lastUnconfirmed": null
+          },
+          "joint": {
+            "firstHit": "2026-11-23",
+            "crossing": "2026-11-27",
+            "confirmation": "2026-11-30",
+            "failedAfterConfirmation": [
+              "2026-12-01"
+            ],
+            "lastUnconfirmed": null
+          },
+          "jointSensitivity": {
+            "firstHit": "2026-11-23",
+            "crossing": "2026-11-27",
+            "confirmation": "2026-11-30",
+            "failedAfterConfirmation": [
+              "2026-12-01"
+            ],
+            "lastUnconfirmed": null
+          },
+          "projection": {
+            "status": "recovered-observed",
+            "recoveredDate": "2026-11-27",
+            "sessionsFromTrough": 5,
+            "threshold": {
+              "value": 0,
+              "direction": "at-or-above"
+            },
+            "seriesFingerprint": "1b2d8fdb25882c0883253cae79b90045ec35262f15e47bfa01ceec44e6330dcd"
+          }
+        },
+        {
+          "lastExtreme": "2026-12-04",
+          "leftCensored": false,
+          "exit": "2026-12-07",
+          "nextBoundary": null,
+          "boundary": "end-of-observation",
+          "daily": [
+            {
+              "date": "2026-12-07",
+              "breadth": false,
+              "weather": "red",
+              "joint": false,
+              "jointSensitivity": false
+            }
+          ],
+          "breadth": {
+            "firstHit": null,
+            "crossing": null,
+            "confirmation": null,
+            "failedAfterConfirmation": [],
+            "lastUnconfirmed": null
+          },
+          "joint": {
+            "firstHit": null,
+            "crossing": null,
+            "confirmation": null,
+            "failedAfterConfirmation": [],
+            "lastUnconfirmed": null
+          },
+          "jointSensitivity": {
+            "firstHit": null,
+            "crossing": null,
+            "confirmation": null,
+            "failedAfterConfirmation": [],
+            "lastUnconfirmed": null
+          },
+          "projection": {
+            "status": "not-recovered-in-window",
+            "recoveredDate": null,
+            "threshold": {
+              "value": 0,
+              "direction": "at-or-above"
+            },
+            "seriesFingerprint": "65648ff13e19460991c95ddedec5071b119dad2f63f462abe6f08080bf5214ac"
+          }
+        }
+      ]
+    },
+    {
+      "numerator": 4,
+      "denominator": 5,
+      "states": [
+        "extreme",
+        "outside",
+        "outside",
+        "extreme",
+        "outside",
+        "outside",
+        "outside",
+        "outside",
+        "outside",
+        "outside",
+        "extreme",
+        "outside"
+      ],
+      "episodes": [
+        {
+          "lastExtreme": "2026-11-20",
+          "leftCensored": true,
+          "exit": "2026-11-23",
+          "nextBoundary": "2026-11-25",
+          "boundary": "extreme",
+          "daily": [
+            {
+              "date": "2026-11-23",
+              "breadth": true,
+              "weather": "green",
+              "joint": true,
+              "jointSensitivity": true
+            },
+            {
+              "date": "2026-11-24",
+              "breadth": false,
+              "weather": "red",
+              "joint": false,
+              "jointSensitivity": false
+            }
+          ],
+          "breadth": {
+            "firstHit": "2026-11-23",
+            "crossing": null,
+            "confirmation": null,
+            "failedAfterConfirmation": [],
+            "lastUnconfirmed": null
+          },
+          "joint": {
+            "firstHit": "2026-11-23",
+            "crossing": null,
+            "confirmation": null,
+            "failedAfterConfirmation": [],
+            "lastUnconfirmed": null
+          },
+          "jointSensitivity": {
+            "firstHit": "2026-11-23",
+            "crossing": null,
+            "confirmation": null,
+            "failedAfterConfirmation": [],
+            "lastUnconfirmed": null
+          },
+          "projection": {
+            "status": "not-recovered-in-window",
+            "recoveredDate": null,
+            "threshold": {
+              "value": 0,
+              "direction": "at-or-above"
+            },
+            "seriesFingerprint": "2dd68622b3841bf5a278a18ec9c681b9d4f95f73b78f3819a7c5fcefcd2d1a40"
+          }
+        },
+        {
+          "lastExtreme": "2026-11-25",
+          "leftCensored": false,
+          "exit": "2026-11-26",
+          "nextBoundary": "2026-12-04",
+          "boundary": "extreme",
+          "daily": [
+            {
+              "date": "2026-11-26",
+              "breadth": false,
+              "weather": "red",
+              "joint": false,
+              "jointSensitivity": false
+            },
+            {
+              "date": "2026-11-27",
+              "breadth": true,
+              "weather": "green",
+              "joint": true,
+              "jointSensitivity": true
+            },
+            {
+              "date": "2026-11-30",
+              "breadth": true,
+              "weather": "green",
+              "joint": true,
+              "jointSensitivity": true
+            },
+            {
+              "date": "2026-12-01",
+              "breadth": false,
+              "weather": "red",
+              "joint": false,
+              "jointSensitivity": false
+            },
+            {
+              "date": "2026-12-02",
+              "breadth": true,
+              "weather": "yellow",
+              "joint": true,
+              "jointSensitivity": true
+            },
+            {
+              "date": "2026-12-03",
+              "breadth": true,
+              "weather": "green",
+              "joint": true,
+              "jointSensitivity": true
+            }
+          ],
+          "breadth": {
+            "firstHit": "2026-11-27",
+            "crossing": "2026-11-27",
+            "confirmation": "2026-11-30",
+            "failedAfterConfirmation": [
+              "2026-12-01"
+            ],
+            "lastUnconfirmed": null
+          },
+          "joint": {
+            "firstHit": "2026-11-27",
+            "crossing": "2026-11-27",
+            "confirmation": "2026-11-30",
+            "failedAfterConfirmation": [
+              "2026-12-01"
+            ],
+            "lastUnconfirmed": null
+          },
+          "jointSensitivity": {
+            "firstHit": "2026-11-27",
+            "crossing": "2026-11-27",
+            "confirmation": "2026-11-30",
+            "failedAfterConfirmation": [
+              "2026-12-01"
+            ],
+            "lastUnconfirmed": null
+          },
+          "projection": {
+            "status": "recovered-observed",
+            "recoveredDate": "2026-11-27",
+            "sessionsFromTrough": 2,
+            "threshold": {
+              "value": 0,
+              "direction": "at-or-above"
+            },
+            "seriesFingerprint": "25812537b9d2db5e2451820f8703ad41eda3e215a84f9d15a0159ff6438d65ce"
+          }
+        },
+        {
+          "lastExtreme": "2026-12-04",
+          "leftCensored": false,
+          "exit": "2026-12-07",
+          "nextBoundary": null,
+          "boundary": "end-of-observation",
+          "daily": [
+            {
+              "date": "2026-12-07",
+              "breadth": false,
+              "weather": "red",
+              "joint": false,
+              "jointSensitivity": false
+            }
+          ],
+          "breadth": {
+            "firstHit": null,
+            "crossing": null,
+            "confirmation": null,
+            "failedAfterConfirmation": [],
+            "lastUnconfirmed": null
+          },
+          "joint": {
+            "firstHit": null,
+            "crossing": null,
+            "confirmation": null,
+            "failedAfterConfirmation": [],
+            "lastUnconfirmed": null
+          },
+          "jointSensitivity": {
+            "firstHit": null,
+            "crossing": null,
+            "confirmation": null,
+            "failedAfterConfirmation": [],
+            "lastUnconfirmed": null
+          },
+          "projection": {
+            "status": "not-recovered-in-window",
+            "recoveredDate": null,
+            "threshold": {
+              "value": 0,
+              "direction": "at-or-above"
+            },
+            "seriesFingerprint": "65648ff13e19460991c95ddedec5071b119dad2f63f462abe6f08080bf5214ac"
+          }
+        }
+      ]
+    }
+  ]
+}

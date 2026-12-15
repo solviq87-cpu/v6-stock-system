@@ -1,0 +1,46 @@
+{
+  "outcome": "matched",
+  "scope": "independent method, same workstream, derived data only",
+  "resultSHA256": "48e536228ef496e2c5b49aadfc7ab60a23e1b1735dd9c6863f32843725a790f4",
+  "studySHA256": "73d7fe9308f1c249a52288417b30e0ac49bc1aa57c8e8683d700780f8c98427f",
+  "verifierSHA256": "ee461d5940af9610698229963b5da5ff860787d4e61d54fcfbbc778a2562d765",
+  "joinedInputSHA256": "c9b21c9bba5294b515e144f8b17f32631197cd516a5925ba0a9f26d635a6c748",
+  "sessions": 12,
+  "adverseEndpoints": 24,
+  "pairs": 11,
+  "changes": 7,
+  "segments": 8,
+  "episodes": [
+    {
+      "threshold": "9/10",
+      "anchor": "2026-11-20",
+      "exit": "2026-11-23",
+      "hash": "1b2d8fdb25882c0883253cae79b90045ec35262f15e47bfa01ceec44e6330dcd"
+    },
+    {
+      "threshold": "9/10",
+      "anchor": "2026-12-04",
+      "exit": "2026-12-07",
+      "hash": "65648ff13e19460991c95ddedec5071b119dad2f63f462abe6f08080bf5214ac"
+    },
+    {
+      "threshold": "4/5",
+      "anchor": "2026-11-20",
+      "exit": "2026-11-23",
+      "hash": "2dd68622b3841bf5a278a18ec9c681b9d4f95f73b78f3819a7c5fcefcd2d1a40"
+    },
+    {
+      "threshold": "4/5",
+      "anchor": "2026-11-25",
+      "exit": "2026-11-26",
+      "hash": "25812537b9d2db5e2451820f8703ad41eda3e215a84f9d15a0159ff6438d65ce"
+    },
+    {
+      "threshold": "4/5",
+      "anchor": "2026-12-04",
+      "exit": "2026-12-07",
+      "hash": "65648ff13e19460991c95ddedec5071b119dad2f63f462abe6f08080bf5214ac"
+    }
+  ],
+  "distinctSeries": 4
+}

@@ -14313,7 +14313,7 @@ function marketRecovery(){
       collect:day=>shortlineReader().readMarket(day),
       save:(rows,day)=>require('./src/server/research-workspace-job').runWorkspaceJob({
         action:'shortline-public-market',root:shortlineResearchDir(),rows,day
-      })});
+      },{authorize:()=>researchPrimary()&&latestResearchClose()===day})});
   }
   return publicMarketRecovery;
 }
@@ -15669,7 +15669,9 @@ function pushIntensityOf(type) { const st = pushLearnStats()[type]; return (st &
 
 // lx：「涨停前发现」聚合（速览独立模块·仅开发者可见）——竞价预判 ∩ 涨停池 + 哨兵事件（起涨/冲板/封板）
 function presealAggregate() {
-  const day = todayStr().replace(/-/g, '');
+  const day = todayStr().replace(/-/g, ''),now=Date.now();
+  if (String(S.ztDay || '').replace(/-/g,'') !== day)
+    return {day,sealedN:null,preN:null,preRate:null,items:[],note:'当日涨停池尚未确认'};
   const zt = new Map(((S.ztPool || []).filter(z => z && z.code)).map(z => [z.code, z]));
   const fmt = ts => { try { return new Date(ts).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
   const seen = new Map();
@@ -15680,7 +15682,7 @@ function presealAggregate() {
   }
   // ② 哨兵事件（S.ztSentLog 内存流水）
   for (const e of (S.ztSentLog || [])) {
-    if (!e || !e.code) continue;
+    if (!retainedSentinelEvent(e,day,now)) continue;
     const inZt = zt.get(e.code);
     if (e.type === 'surge') {
       if (!seen.has(e.code)) seen.set(e.code, { code: e.code, name: e.name || '', via: '起涨', at: fmt(e.at), result: inZt ? '封板' : '未封' });
@@ -15696,7 +15698,13 @@ function presealAggregate() {
     }
   }
   const items = [...seen.values()];
-  const pre = items.filter(x => x.sealed && (x.via === '竞价' || x.via.indexOf('冲板') >= 0 || x.via.indexOf('起涨') >= 0));
+  // Only a retained event before a same-day seal can enter the current pool numerator.
+  const firstSeal=new Map(),beforeSeal=new Set();
+  for(const e of S.ztSentLog||[])if(e?.type==='seal'&&retainedSentinelEvent(e,day,now))
+    firstSeal.set(e.code,Math.min(firstSeal.get(e.code)??Infinity,e.at));
+  for(const e of S.ztSentLog||[])if(retainedSentinelEvent(e,day,now)&&
+    (e.type==='rush'||e.type==='surge')&&e.at<firstSeal.get(e.code))beforeSeal.add(e.code);
+  const pre=items.filter(x=>zt.has(x.code)&&(x.via.startsWith('竞价')||beforeSeal.has(x.code)));
   return { day, sealedN: zt.size, preN: pre.length, preRate: zt.size ? +(pre.length / zt.size * 100).toFixed(1) : null, items };
 }
 
@@ -15706,21 +15714,28 @@ function presealAggregate() {
 // + 私密推送当日 top 区分条件，供人工/后续轮次转成侦测条件（次强档即今日产物）。
 const LEARN_MISSED_FILE = path.join(__dirname, 'learn_missed_seals.json');
 let _lastMissLearnDay = '';
+function retainedSentinelEvent(e,day,now) {
+  return !!e?.code && Number.isSafeInteger(e.at) && e.at > 0 && e.at <= now &&
+    new Date(e.at + 28800000).toISOString().slice(0,10).replace(/-/g,'') === day;
+}
 function _median(a) { const s = [...a].sort((x, y) => x - y); const m = s.length; return m ? (m % 2 ? s[(m - 1) / 2] : (s[m / 2 - 1] + s[m / 2]) / 2) : null; }
 function learnMissedSeals() {
   const day = todayStr();
   if (_lastMissLearnDay === day) return;
   const hh = new Date().getHours();
   if (hh < 15) return;   // 只收盘后跑
-  _lastMissLearnDay = day;
   try {
-    const ztItems = (S.ztPool || []).filter(z => z && z.code);
-    if (!ztItems.length) return;
+    const now=Date.now();
+    if (!require('./src/core/learning-outcome-integrity').currentClosedLimitPool(S,day,now)) return;
+    const ztItems = S.ztPool;
     const ztSet = new Set(ztItems.map(z => z.code));
     const aucSet = new Set();
     for (const r of (loadAuctionLog() || [])) if (String(r.date || '').replace(/-/g, '') === day && r.code && r.tier !== 'sub') aucSet.add(r.code);
     const sentSet = new Set();
-    for (const e of (S.ztSentLog || [])) if (e && e.code && (e.type === 'rush' || e.type === 'seal')) sentSet.add(e.code);
+    // The retained sentinel tail spans restarts and can include yesterday.
+    for (const e of (S.ztSentLog || [])) {
+      if (retainedSentinelEvent(e,day,now) && (e.type === 'rush' || e.type === 'seal')) sentSet.add(e.code);
+    }
     const disc = new Set([...aucSet, ...sentSet].filter(c => ztSet.has(c)));
     const featOf = z => {
       const s = ((S.stocks || []).find(x => x.code === z.code)) || {};
@@ -15772,10 +15787,16 @@ function learnMissedSeals() {
       chipPeakMedian: _median(missF.map(f => f.chipPeak && f.chipPeak.peakRatio != null ? f.chipPeak.peakRatio : null).filter(v => v != null)),
       volUpDnMedian: _median(missF.map(f => f.volTen && f.volTen.upDnRatio != null ? f.volTen.upDnRatio : null).filter(v => v != null))
     };
-    const observation={day,sealed:ztItems.length,discovered:disc.size,missed:missF.length,diff,missList:missF.map(f=>f.code),summary};
+    // Path absence cannot establish a rejected or unselected strategy decision.
+    const foundList=discF.map(f=>f.code);
+    const discovery={observedAt:now,scope:'retained-auction-and-sentinel',completeScanVerified:false,
+      auction:foundList.filter(code=>aucSet.has(code)),sentinel:foundList.filter(code=>sentSet.has(code))};
+    const observation={day,sealed:ztItems.length,discovered:disc.size,missed:missF.length,diff,
+      foundList,discovery,missList:missF.map(f=>f.code),summary};
     prev.days = (prev.days || []).concat([observation]).slice(-120);
     prev.updatedAt = new Date().toISOString();
-    atomicWrite(LEARN_MISSED_FILE, JSON.stringify(prev));
+    if (!atomicWrite(LEARN_MISSED_FILE, JSON.stringify(prev))) return;
+    _lastMissLearnDay = day;
     const rc = {};
     for (const f of missF) { const k = String(f.reason || 'D').slice(0, 1); rc[k] = (rc[k] || 0) + 1; }
     console.log(`[learn-missed] ${day} 涨停 ${ztItems.length} · 发现 ${disc.size} · 漏网 ${missF.length}（${JSON.stringify(rc)}）· 区分条件 ${diff.length} 条`);
