@@ -1,0 +1,32 @@
+{
+  "fixed": "0366b36a5ba85a79616ea5e0552aff6eff928849",
+  "nullAndUndefined": {
+    "yier": {
+      "total": 1,
+      "matured": 1,
+      "pending": 0,
+      "invalid": 0
+    },
+    "lianban": {
+      "total": 1,
+      "matured": 1,
+      "pending": 0,
+      "invalid": 0
+    }
+  },
+  "malformedMixedBatch": {
+    "yier": {
+      "total": 1,
+      "matured": 1,
+      "pending": 0,
+      "invalid": 0
+    },
+    "lianban": {
+      "total": 2,
+      "matured": 1,
+      "pending": 0,
+      "invalid": 1
+    }
+  },
+  "operationMatured": 2
+}

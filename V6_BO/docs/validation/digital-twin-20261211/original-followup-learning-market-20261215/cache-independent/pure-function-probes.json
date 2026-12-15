@@ -1,0 +1,490 @@
+{
+  "scope": "PR1118 source review and bounded synthetic pure-function probes only; not production cache scan, market experiment, full regression or browser execution",
+  "prHead": "d2d1b27fdd179be6da7c2ecc0591d50e7c3d38ce",
+  "base": "9df37edf",
+  "quoteCases": [
+    {
+      "name": "same-basis-same-instant positive control",
+      "syntheticLocalInput": true,
+      "expectedStatus": "consistent",
+      "prStatus": "consistent",
+      "prAlert": "none",
+      "currentRootBaseStatus": "consistent",
+      "inputMutated": false,
+      "prRow": {
+        "code": "600001",
+        "observations": {
+          "card": {
+            "present": true,
+            "priceCents": 1000,
+            "price": 10,
+            "quoteAt": 1797300000000,
+            "source": "fixture",
+            "sources": [
+              "fixture"
+            ],
+            "priceBasis": "unadjusted",
+            "duplicateCount": 1,
+            "invalidReason": null
+          },
+          "detail": {
+            "present": true,
+            "priceCents": 1000,
+            "price": 10,
+            "quoteAt": 1797300000000,
+            "source": "fixture",
+            "sources": [
+              "fixture"
+            ],
+            "priceBasis": "unadjusted",
+            "duplicateCount": 1,
+            "invalidReason": null
+          },
+          "opportunity-pool": {
+            "present": true,
+            "priceCents": 1000,
+            "price": 10,
+            "quoteAt": 1797300000000,
+            "source": "fixture",
+            "sources": [
+              "fixture"
+            ],
+            "priceBasis": "unadjusted",
+            "duplicateCount": 1,
+            "invalidReason": null
+          }
+        },
+        "quoteAtSpreadMs": 0,
+        "priceSpreadCents": 0,
+        "status": "consistent",
+        "reasons": []
+      }
+    },
+    {
+      "name": "same-basis time skew positive control",
+      "syntheticLocalInput": true,
+      "expectedStatus": "time-skew",
+      "prStatus": "time-skew",
+      "prAlert": "none",
+      "currentRootBaseStatus": "time-skew",
+      "inputMutated": false,
+      "prRow": {
+        "code": "600001",
+        "observations": {
+          "card": {
+            "present": true,
+            "priceCents": 1000,
+            "price": 10,
+            "quoteAt": 1797300000000,
+            "source": "fixture",
+            "sources": [
+              "fixture"
+            ],
+            "priceBasis": "unadjusted",
+            "duplicateCount": 1,
+            "invalidReason": null
+          },
+          "detail": {
+            "present": true,
+            "priceCents": 1000,
+            "price": 10,
+            "quoteAt": 1797300000000,
+            "source": "fixture",
+            "sources": [
+              "fixture"
+            ],
+            "priceBasis": "unadjusted",
+            "duplicateCount": 1,
+            "invalidReason": null
+          },
+          "opportunity-pool": {
+            "present": true,
+            "priceCents": 1000,
+            "price": 10,
+            "quoteAt": 1797300001000,
+            "source": "fixture",
+            "sources": [
+              "fixture"
+            ],
+            "priceBasis": "unadjusted",
+            "duplicateCount": 1,
+            "invalidReason": null
+          }
+        },
+        "quoteAtSpreadMs": 1000,
+        "priceSpreadCents": 0,
+        "status": "time-skew",
+        "reasons": [
+          "quote-at-differs"
+        ]
+      }
+    },
+    {
+      "name": "same nominal price but known qfq vs raw",
+      "syntheticLocalInput": true,
+      "expectedStatus": "unknown",
+      "prStatus": "consistent",
+      "prAlert": "none",
+      "currentRootBaseStatus": "unknown",
+      "inputMutated": false,
+      "prRow": {
+        "code": "600001",
+        "observations": {
+          "card": {
+            "present": true,
+            "priceCents": 1000,
+            "price": 10,
+            "quoteAt": 1797300000000,
+            "source": "fixture",
+            "sources": [
+              "fixture"
+            ],
+            "priceBasis": "qfq",
+            "duplicateCount": 1,
+            "invalidReason": null
+          },
+          "detail": {
+            "present": true,
+            "priceCents": 1000,
+            "price": 10,
+            "quoteAt": 1797300000000,
+            "source": "fixture",
+            "sources": [
+              "fixture"
+            ],
+            "priceBasis": "unadjusted",
+            "duplicateCount": 1,
+            "invalidReason": null
+          },
+          "opportunity-pool": {
+            "present": true,
+            "priceCents": 1000,
+            "price": 10,
+            "quoteAt": 1797300000000,
+            "source": "fixture",
+            "sources": [
+              "fixture"
+            ],
+            "priceBasis": "unadjusted",
+            "duplicateCount": 1,
+            "invalidReason": null
+          }
+        },
+        "quoteAtSpreadMs": 0,
+        "priceSpreadCents": 0,
+        "status": "consistent",
+        "reasons": []
+      }
+    },
+    {
+      "name": "explicit invalid basis is not comparable",
+      "syntheticLocalInput": true,
+      "expectedStatus": "unknown",
+      "prStatus": "consistent",
+      "prAlert": "none",
+      "currentRootBaseStatus": "unknown",
+      "inputMutated": false,
+      "prRow": {
+        "code": "600001",
+        "observations": {
+          "card": {
+            "present": true,
+            "priceCents": 1000,
+            "price": 10,
+            "quoteAt": 1797300000000,
+            "source": "fixture",
+            "sources": [
+              "fixture"
+            ],
+            "priceBasis": "unknown",
+            "duplicateCount": 1,
+            "invalidReason": null
+          },
+          "detail": {
+            "present": true,
+            "priceCents": 1000,
+            "price": 10,
+            "quoteAt": 1797300000000,
+            "source": "fixture",
+            "sources": [
+              "fixture"
+            ],
+            "priceBasis": "unadjusted",
+            "duplicateCount": 1,
+            "invalidReason": null
+          },
+          "opportunity-pool": {
+            "present": true,
+            "priceCents": 1000,
+            "price": 10,
+            "quoteAt": 1797300000000,
+            "source": "fixture",
+            "sources": [
+              "fixture"
+            ],
+            "priceBasis": "unadjusted",
+            "duplicateCount": 1,
+            "invalidReason": null
+          }
+        },
+        "quoteAtSpreadMs": 0,
+        "priceSpreadCents": 0,
+        "status": "consistent",
+        "reasons": []
+      }
+    },
+    {
+      "name": "impossible ISO date must not normalize",
+      "syntheticLocalInput": true,
+      "expectedStatus": "unknown",
+      "prStatus": "consistent",
+      "prAlert": "none",
+      "currentRootBaseStatus": "unknown",
+      "inputMutated": false,
+      "prRow": {
+        "code": "600001",
+        "observations": {
+          "card": {
+            "present": true,
+            "priceCents": 1000,
+            "price": 10,
+            "quoteAt": 1772416800000,
+            "source": "fixture",
+            "sources": [
+              "fixture"
+            ],
+            "priceBasis": "unadjusted",
+            "duplicateCount": 1,
+            "invalidReason": null
+          },
+          "detail": {
+            "present": true,
+            "priceCents": 1000,
+            "price": 10,
+            "quoteAt": 1772416800000,
+            "source": "fixture",
+            "sources": [
+              "fixture"
+            ],
+            "priceBasis": "unadjusted",
+            "duplicateCount": 1,
+            "invalidReason": null
+          },
+          "opportunity-pool": {
+            "present": true,
+            "priceCents": 1000,
+            "price": 10,
+            "quoteAt": 1772416800000,
+            "source": "fixture",
+            "sources": [
+              "fixture"
+            ],
+            "priceBasis": "unadjusted",
+            "duplicateCount": 1,
+            "invalidReason": null
+          }
+        },
+        "quoteAtSpreadMs": 0,
+        "priceSpreadCents": 0,
+        "status": "consistent",
+        "reasons": []
+      }
+    }
+  ],
+  "turnoverCases": [
+    {
+      "name": "documented raw shares/CNY control",
+      "syntheticLocalInput": true,
+      "input": {
+        "code": "600001",
+        "date": "2026-12-14",
+        "low": 9,
+        "high": 11,
+        "volume": 1000,
+        "amount": 10000,
+        "volumeUnit": "shares",
+        "amountUnit": "CNY",
+        "priceBasis": "unadjusted"
+      },
+      "scopeCorrectComparableVwap": 10,
+      "expectedComparableStatus": "in-range-after-explicit-unit-normalization-or-out-of-scope",
+      "report": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 1,
+          "noTrades": 0,
+          "suspects": 0,
+          "outsideRange": 0,
+          "inconsistentZero": 0,
+          "invalidValues": 0
+        },
+        "suspects": []
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "known lots unit valid after100shares/lot",
+      "syntheticLocalInput": true,
+      "input": {
+        "code": "600001",
+        "date": "2026-12-14",
+        "low": 9,
+        "high": 11,
+        "volume": 10,
+        "amount": 10000,
+        "volumeUnit": "lots",
+        "sharesPerLot": 100,
+        "amountUnit": "CNY",
+        "priceBasis": "unadjusted"
+      },
+      "scopeCorrectComparableVwap": 10,
+      "expectedComparableStatus": "in-range-after-explicit-unit-normalization-or-out-of-scope",
+      "report": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 0,
+          "noTrades": 0,
+          "suspects": 1,
+          "outsideRange": 1,
+          "inconsistentZero": 0,
+          "invalidValues": 0
+        },
+        "suspects": [
+          {
+            "index": 0,
+            "code": "600001",
+            "date": "2026-12-14",
+            "source": null,
+            "status": "outside-range",
+            "low": 9,
+            "high": 11,
+            "volume": 10,
+            "amount": 10000,
+            "vwap": 1000,
+            "deviationBps": 890090.0090009002
+          }
+        ]
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "known CNY10000 amount unit",
+      "syntheticLocalInput": true,
+      "input": {
+        "code": "600001",
+        "date": "2026-12-14",
+        "low": 9,
+        "high": 11,
+        "volume": 1000,
+        "amount": 1,
+        "volumeUnit": "shares",
+        "amountUnit": "CNY10000",
+        "priceBasis": "unadjusted"
+      },
+      "scopeCorrectComparableVwap": 10,
+      "expectedComparableStatus": "in-range-after-explicit-unit-normalization-or-out-of-scope",
+      "report": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 0,
+          "noTrades": 0,
+          "suspects": 1,
+          "outsideRange": 1,
+          "inconsistentZero": 0,
+          "invalidValues": 0
+        },
+        "suspects": [
+          {
+            "index": 0,
+            "code": "600001",
+            "date": "2026-12-14",
+            "source": null,
+            "status": "outside-range",
+            "low": 9,
+            "high": 11,
+            "volume": 1000,
+            "amount": 1,
+            "vwap": 0.001,
+            "deviationBps": 9998.877665544333
+          }
+        ]
+      },
+      "inputMutated": false
+    },
+    {
+      "name": "explicit adjusted OHLC is incomparable with raw VWAP",
+      "syntheticLocalInput": true,
+      "input": {
+        "code": "600001",
+        "date": "2026-12-14",
+        "low": 9,
+        "high": 11,
+        "volume": 1000,
+        "amount": 20000,
+        "volumeUnit": "shares",
+        "amountUnit": "CNY",
+        "priceBasis": "qfq"
+      },
+      "scopeCorrectComparableVwap": null,
+      "expectedComparableStatus": "out-of-scope-not-wrong-volume-suspect",
+      "report": {
+        "schemaVersion": 1,
+        "kind": "turnover-cache-audit",
+        "readOnly": true,
+        "mutated": false,
+        "canTrade": false,
+        "disposition": "report-only-production-disposition-by-owner",
+        "toleranceBps": 100,
+        "summary": {
+          "entries": 1,
+          "inRange": 0,
+          "noTrades": 0,
+          "suspects": 1,
+          "outsideRange": 1,
+          "inconsistentZero": 0,
+          "invalidValues": 0
+        },
+        "suspects": [
+          {
+            "index": 0,
+            "code": "600001",
+            "date": "2026-12-14",
+            "source": null,
+            "status": "outside-range",
+            "low": 9,
+            "high": 11,
+            "volume": 1000,
+            "amount": 20000,
+            "vwap": 20,
+            "deviationBps": 8001.800180018003
+          }
+        ]
+      },
+      "inputMutated": false
+    }
+  ],
+  "noProductionFilesRead": true,
+  "noExternalRequests": true,
+  "noRepositoryFilesMutated": true
+}

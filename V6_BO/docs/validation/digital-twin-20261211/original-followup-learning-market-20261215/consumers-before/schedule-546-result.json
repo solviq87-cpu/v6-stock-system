@@ -1,0 +1,24 @@
+{
+  "head": "546677e4e8e14046cf8531092fa2c7a0cd54bb1e",
+  "scope": "Two independent synthetic schedule-state controls only; no production or old full suites",
+  "cases": [
+    {
+      "scenario": "same-file-and-consistent-rows",
+      "dispatchStatus": "completed",
+      "stateAdvanced": true,
+      "expectedAdvance": true,
+      "unchangedOriginal": true,
+      "pass": true
+    },
+    {
+      "scenario": "explicit-row-future-clock",
+      "dispatchStatus": "completed",
+      "stateAdvanced": true,
+      "expectedAdvance": false,
+      "unchangedOriginal": true,
+      "pass": false
+    }
+  ],
+  "pass": 1,
+  "fail": 1
+}

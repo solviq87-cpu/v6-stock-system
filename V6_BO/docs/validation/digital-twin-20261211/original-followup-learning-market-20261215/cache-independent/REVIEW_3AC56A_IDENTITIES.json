@@ -1,0 +1,19 @@
+{
+  "files": [
+    {
+      "path": "/workspace/recovery-evidence/pr1118-readonly-review/review-3ac56a.cjs",
+      "bytes": 5507,
+      "sha256": "bdd34517bdcc9d6e2ca04e2b012ef81e6b099ef08f122677521084c52f7fe75a"
+    },
+    {
+      "path": "/workspace/recovery-evidence/pr1118-readonly-review/REVIEW_3AC56A_CASES.json",
+      "bytes": 29871,
+      "sha256": "d09dcd31a39cd9bdc8d20b65d99d0ae684bc1d6455fb963869416570e39167c2"
+    },
+    {
+      "path": "/workspace/recovery-evidence/pr1118-readonly-review/REVIEW_3AC56A.md",
+      "bytes": 2121,
+      "sha256": "6a1f784aecb524293f569b52293de411594a356691604476ec66a03e4380a25a"
+    }
+  ]
+}

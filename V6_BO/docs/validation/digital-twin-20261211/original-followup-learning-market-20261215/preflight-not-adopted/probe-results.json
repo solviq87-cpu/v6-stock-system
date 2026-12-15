@@ -1,0 +1,33 @@
+{
+  "missing-base-and-no-sw-helper": {
+    "exitCode": 0,
+    "stdout": "preflight: empty diff, nothing to check\n",
+    "stderr": "fatal: ambiguous argument 'HEAD^...HEAD': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'\nfatal: ambiguous argument 'HEAD^...HEAD': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'\n"
+  },
+  "different-path-same-basename": {
+    "exitCode": 1,
+    "stdout": "preflight: 1 changed file(s) vs 1a3295cb914c5ff7422db44c480266be3c222e7d\npreflight: sw.js hash ok\nWARN removed export y still mentioned in scripts/ci/preflight.cjs — confirm consumers migrated\nFAIL binding: dir-b/shared.js is pinned in manifest.json but no manifest/acceptance-80 changed in this diff\npreflight: 1 hard, 1 warning(s)\n",
+    "stderr": ""
+  },
+  "changed-pinned-bytes-with-unrelated-manifest-edit": {
+    "exitCode": 0,
+    "stdout": "preflight: 2 changed file(s) vs 66aaeaa1d49907e38cf5eeb1c26adde6db61ac1a\npreflight: sw.js hash ok\nWARN binding: pinned.js pinned in main-manifest.json — manifest updated, verify history registration\npreflight: 0 hard, 1 warning(s)\n",
+    "stderr": "",
+    "actualSha256DiffersFromDeclared": true
+  },
+  "same-literal-still-in-revised-line": {
+    "exitCode": 1,
+    "stdout": "preflight: 1 changed file(s) vs eb98d9fc060296b74e284b312709b644df1257c5\npreflight: sw.js hash ok\nFAIL deleted literal still referenced: \"The current label stays here.\" in tests/reference.js\npreflight: 1 hard, 0 warning(s)\n",
+    "stderr": ""
+  },
+  "remaining-reference-in-another-changed-file": {
+    "exitCode": 0,
+    "stdout": "preflight: 2 changed file(s) vs 2552beb7d2cdb712e93b731d0c538656508ebacc\npreflight: sw.js hash ok\npreflight: 0 hard, 0 warning(s)\n",
+    "stderr": ""
+  },
+  "missing-sw-helper-mislabeled-stale": {
+    "exitCode": 1,
+    "stdout": "preflight: 1 changed file(s) vs 82a4b468a758e3a6cd5cc5c26aac27756d8af43d\nFAIL sw.js hash stale: run (cd V6_BO && node scripts/sw-cache-version.js --write). node:internal/modules/cjs/loader:1568\n  throw err;\n  ^\n\nError: Cannot find module '/workspace/recovery-evidence/pr1119-readonly-review/missing-sw-helper-fixture/V6_BO/scripts/sw-cache-version.js'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n    at Module._load (node:internal/modules/cjs/loader:1341:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v24.22.3\npreflight: 1 hard, 0 warning(s)\n",
+    "stderr": "node:internal/modules/cjs/loader:1568\n  throw err;\n  ^\n\nError: Cannot find module '/workspace/recovery-evidence/pr1119-readonly-review/missing-sw-helper-fixture/V6_BO/scripts/sw-cache-version.js'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n    at Module._load (node:internal/modules/cjs/loader:1341:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v24.22.3\n"
+  }
+}

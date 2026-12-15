@@ -1,0 +1,31 @@
+{
+  "head": "f831cf01bc4a71b12effe77599c84454a5dfb323",
+  "tree": "a26cd4f70a8aa676122fe08f1bb945e070ef8865",
+  "prior": "14e9af14b2ae62d3430983409a8a5ccf8fe5aed3",
+  "projectionSha256": "40f274f8ffa3d35d32b19b3b7ca46b81b53202a99a4be52cb4b4d7bdd0749c31",
+  "aggregateSha256": "dd160162cd9ab6dd200f7472bb3ba2be0236222bbe42519eaa7900bb2906fb28",
+  "changed": {
+    "matured->matured": 18,
+    "posthoc->matured": 57,
+    "pending->pending": 3
+  },
+  "retained": {
+    "nextSealed": 25,
+    "nextNotSealed": 50,
+    "up": 55,
+    "down": 20,
+    "failedWithBaseConflict": 6
+  },
+  "controlsExcludingMalformedTarget": 36,
+  "legacyOpMatured": 75,
+  "aggregateRows": {
+    "rows": 78,
+    "eventTargetPresent": 0,
+    "eventTargetConflict": 0,
+    "frozenTargetPresent": 0,
+    "frozenTargetConflict": 0,
+    "histTrue": 0,
+    "ndHistoricalMode": 0,
+    "resolvedHistoricalMode": 0
+  }
+}

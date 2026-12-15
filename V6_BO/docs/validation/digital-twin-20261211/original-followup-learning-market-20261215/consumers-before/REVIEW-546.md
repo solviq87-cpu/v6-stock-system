@@ -1,0 +1,21 @@
+# 两新原件补跑消费者546独立精确预审
+
+准确head546677e4e8e14046cf8531092fa2c7a0cd54bb1e，tree2199b58eeda0e09478a8bf69332512a20fcde9a5，路径/workspace/next-rerun-consumers。基线01c751d92d07ecd24df6952f76bc98ca8a08f40a。只读三个运行差量及原调用方，必要独立合成9控4通过5失败；同一阻断的调度正反两控1通过1失败。未重复作者54专项、旧市场研究、CI或生产；未改任何源码/台账。合成夹具不是实际市场原件，调度文件仅位于本独审目录。
+
+## 阻断：显式元回执行别名冲突仍能消费并推进状态
+
+定位dtl-original-market-consumers.js的recoveryProjection（约64–68行）。目前只校原回执行date/value及维度顶层source/scope/unit；对于rows[i]显式携带的knownAt/recordedAt/source/unit/version没有与实际已验证measurement逐行对照。将coreStocks.rows[1]单个字段分别改为未来knownAt、未来recordedAt、矛盾source、错误CNY单位、不同version，五例均ready-to-consume并返回original-recovery-dimension-series-projection-consumed，应拒绝矛盾原件支持。这里不要求原来未提供的字段新增必填，仅要求显式已有声明不能与已绑定实际值相冲突；scope属于同一已有语义。
+
+独立脚本冻结加载546三个模块、用四天合成实际输入；有效四维正对照通过，实际子原件未来钟拒绝通过、指数原数值错行拒绝通过、默认reader兼容通过。五个修前失败及确切输入构造保存在probe-546.cjs/result.json/log。
+
+实际后果由schedule-546.cjs/result.json/log确认：相同字节/一致元行的prepare→默认consumer→execute→settle可推进为正对照；只把元coreStocks.rows[1].knownAt设为asOf+60s，仍completed/stateAdvanced=true，而期望false。原文件前后未变，错误来自行声明未核而非并发换件。两套合成调度夹具和journal保留，未触及生产。
+
+## 其余已审范围
+
+未发现第二个需要增加原标准的问题。固定四键都经实际私件有界读取/hash绑定，感知、准备及结算重读来自同一固定注册表；更换字节会形成changed且阻止结算。两新consumer调用真实projectIndexBreadthDivergence/projectRecoveryOrder，不是空函数或凭字符串成功。四维缺日/缺定义/缺测量没有seriesFingerprint时拒绝，真实完整未恢复/未确认与恢复分列，未补零。元单位/范围顶层与实际值有对照；待修的是显式逐行别名。
+
+WeakMap只有真实consumer返回对象可取已产生的原件/投影SHA和有界计数，任意回调自报hash不会进入originalProjection摘要；普通代码回调注入仍为原内部接口，非JSON/HTTP代码执行入口。includeOriginalMeasurements只由固定consumer代码传入，当前调用处无HTTP/配置扩散。独立比较相同输入下新默认reader与01返回JSON逐字节相同，测量行未进入默认输出。新增源字段只限内部选择，默认seriesFingerprint算法不因这些内部时间戳改变。
+
+原撤回仍只读投影失效，原元件与旧journal不删不改。注册仅2→4/17、缺口13，新增验收0，不认证生产timer或实际新原件已运行。当前复合结构转换应由真实可得原件和明确方法派生；原30.b是净广度/有效观察，不能为迎合reader改成上涨比例/声明总数，也不能把缺复合格式一概挂外阻。
+
+主线若接入此差量，factor-daily-research-cycle的旧21条件audit源码身份须通过准确原/现source-history桥续接，不能改旧audit。本报告暂不支持546冻结合并；待同一绑定阻断修复后只复核差量/原失败输入，新准确头完整门禁另由ROOT执行。不是DTL正式签认或外部人工A签名。

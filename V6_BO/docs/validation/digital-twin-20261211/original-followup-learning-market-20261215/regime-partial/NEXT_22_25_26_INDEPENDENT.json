@@ -1,0 +1,979 @@
+{
+  "scope": "independent exact-rational checks of new reference-price/interval/identifiability calculations only; no old57 or market-study rerun",
+  "resultPath": "/workspace/recovery-evidence/dat-breadth-review/NEXT_22_25_26_RESULT.json",
+  "resultSha256": "c9b21c9bba5294b515e144f8b17f32631197cd516a5925ba0a9f26d635a6c748",
+  "comparisons": 160,
+  "passed": 160,
+  "failed": [],
+  "checks": [
+    {
+      "name": "2026-11-20/1.000001/new-reference-price-ratio",
+      "pass": true,
+      "actual": -1.225116138662019,
+      "expected": -1.2251161386620155
+    },
+    {
+      "name": "2026-11-20/1.000001/at-or-above-reference",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "2026-11-20/0.399006/new-reference-price-ratio",
+      "pass": true,
+      "actual": -3.5413383612213134,
+      "expected": -3.5413383612213094
+    },
+    {
+      "name": "2026-11-20/0.399006/at-or-above-reference",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "2026-11-20/0.399001/new-reference-price-ratio",
+      "pass": true,
+      "actual": -3.0880534855040165,
+      "expected": -3.088053485504012
+    },
+    {
+      "name": "2026-11-20/0.399001/at-or-above-reference",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "2026-11-20/rawAttackLower",
+      "pass": true,
+      "actual": -10.4264,
+      "expected": -10.4264
+    },
+    {
+      "name": "2026-11-20/rawAttackUpper",
+      "pass": true,
+      "actual": 61.5736,
+      "expected": 61.5736
+    },
+    {
+      "name": "2026-11-20/defensiveLower",
+      "pass": true,
+      "actual": 23.595,
+      "expected": 23.595
+    },
+    {
+      "name": "2026-11-20/defensiveUpper",
+      "pass": true,
+      "actual": 98.595,
+      "expected": 98.595
+    },
+    {
+      "name": "2026-11-20/possible-state-set",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-11-20/actual-observed-regime-remains-null",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "name": "2026-11-20/observed-feature-count",
+      "pass": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "2026-11-23/1.000001/new-reference-price-ratio",
+      "pass": true,
+      "actual": -1.0808861757257593,
+      "expected": -1.0808861757257617
+    },
+    {
+      "name": "2026-11-23/1.000001/at-or-above-reference",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "2026-11-23/0.399006/new-reference-price-ratio",
+      "pass": true,
+      "actual": -0.5728757420393471,
+      "expected": -0.572875742039347
+    },
+    {
+      "name": "2026-11-23/0.399006/at-or-above-reference",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "2026-11-23/0.399001/new-reference-price-ratio",
+      "pass": true,
+      "actual": -1.2173534593115543,
+      "expected": -1.2173534593115658
+    },
+    {
+      "name": "2026-11-23/0.399001/at-or-above-reference",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "2026-11-23/rawAttackLower",
+      "pass": true,
+      "actual": 11.4164,
+      "expected": 11.4164
+    },
+    {
+      "name": "2026-11-23/rawAttackUpper",
+      "pass": true,
+      "actual": 83.4164,
+      "expected": 83.4164
+    },
+    {
+      "name": "2026-11-23/defensiveLower",
+      "pass": true,
+      "actual": 4.092500000000001,
+      "expected": 4.0925
+    },
+    {
+      "name": "2026-11-23/defensiveUpper",
+      "pass": true,
+      "actual": 79.0925,
+      "expected": 79.0925
+    },
+    {
+      "name": "2026-11-23/possible-state-set",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-11-23/actual-observed-regime-remains-null",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "name": "2026-11-23/observed-feature-count",
+      "pass": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "2026-11-24/1.000001/new-reference-price-ratio",
+      "pass": true,
+      "actual": -0.8175826387374796,
+      "expected": -0.8175826387374847
+    },
+    {
+      "name": "2026-11-24/1.000001/at-or-above-reference",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "2026-11-24/0.399006/new-reference-price-ratio",
+      "pass": true,
+      "actual": -0.6256371705572028,
+      "expected": -0.6256371705572042
+    },
+    {
+      "name": "2026-11-24/0.399006/at-or-above-reference",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "2026-11-24/0.399001/new-reference-price-ratio",
+      "pass": true,
+      "actual": -1.5080499251455493,
+      "expected": -1.508049925145542
+    },
+    {
+      "name": "2026-11-24/0.399001/at-or-above-reference",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "2026-11-24/rawAttackLower",
+      "pass": true,
+      "actual": -2.1972000000000005,
+      "expected": -2.1972
+    },
+    {
+      "name": "2026-11-24/rawAttackUpper",
+      "pass": true,
+      "actual": 69.8028,
+      "expected": 69.8028
+    },
+    {
+      "name": "2026-11-24/defensiveLower",
+      "pass": true,
+      "actual": 16.247500000000002,
+      "expected": 16.2475
+    },
+    {
+      "name": "2026-11-24/defensiveUpper",
+      "pass": true,
+      "actual": 91.2475,
+      "expected": 91.2475
+    },
+    {
+      "name": "2026-11-24/possible-state-set",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-11-24/actual-observed-regime-remains-null",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "name": "2026-11-24/observed-feature-count",
+      "pass": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "2026-11-25/1.000001/new-reference-price-ratio",
+      "pass": true,
+      "actual": -2.8272985951554364,
+      "expected": -2.8272985951554386
+    },
+    {
+      "name": "2026-11-25/1.000001/at-or-above-reference",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "2026-11-25/0.399006/new-reference-price-ratio",
+      "pass": true,
+      "actual": -4.785941215919831,
+      "expected": -4.785941215919824
+    },
+    {
+      "name": "2026-11-25/0.399006/at-or-above-reference",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "2026-11-25/0.399001/new-reference-price-ratio",
+      "pass": true,
+      "actual": -4.6946935918461,
+      "expected": -4.694693591846098
+    },
+    {
+      "name": "2026-11-25/0.399001/at-or-above-reference",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "2026-11-25/rawAttackLower",
+      "pass": true,
+      "actual": -9.0572,
+      "expected": -9.0572
+    },
+    {
+      "name": "2026-11-25/rawAttackUpper",
+      "pass": true,
+      "actual": 62.9428,
+      "expected": 62.9428
+    },
+    {
+      "name": "2026-11-25/defensiveLower",
+      "pass": true,
+      "actual": 22.3725,
+      "expected": 22.3725
+    },
+    {
+      "name": "2026-11-25/defensiveUpper",
+      "pass": true,
+      "actual": 97.3725,
+      "expected": 97.3725
+    },
+    {
+      "name": "2026-11-25/possible-state-set",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-11-25/actual-observed-regime-remains-null",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "name": "2026-11-25/observed-feature-count",
+      "pass": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "2026-11-26/1.000001/new-reference-price-ratio",
+      "pass": true,
+      "actual": -2.8158384624415,
+      "expected": -2.8158384624415116
+    },
+    {
+      "name": "2026-11-26/1.000001/at-or-above-reference",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "2026-11-26/0.399006/new-reference-price-ratio",
+      "pass": true,
+      "actual": -4.51389282540503,
+      "expected": -4.51389282540502
+    },
+    {
+      "name": "2026-11-26/0.399006/at-or-above-reference",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "2026-11-26/0.399001/new-reference-price-ratio",
+      "pass": true,
+      "actual": -4.716530079170733,
+      "expected": -4.716530079170731
+    },
+    {
+      "name": "2026-11-26/0.399001/at-or-above-reference",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "2026-11-26/rawAttackLower",
+      "pass": true,
+      "actual": -3.1351999999999993,
+      "expected": -3.1352
+    },
+    {
+      "name": "2026-11-26/rawAttackUpper",
+      "pass": true,
+      "actual": 68.8648,
+      "expected": 68.8648
+    },
+    {
+      "name": "2026-11-26/defensiveLower",
+      "pass": true,
+      "actual": 17.085,
+      "expected": 17.085
+    },
+    {
+      "name": "2026-11-26/defensiveUpper",
+      "pass": true,
+      "actual": 92.085,
+      "expected": 92.085
+    },
+    {
+      "name": "2026-11-26/possible-state-set",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-11-26/actual-observed-regime-remains-null",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "name": "2026-11-26/observed-feature-count",
+      "pass": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "2026-11-27/1.000001/new-reference-price-ratio",
+      "pass": true,
+      "actual": 0.8069610523196991,
+      "expected": 0.8069610523196986
+    },
+    {
+      "name": "2026-11-27/1.000001/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-11-27/0.399006/new-reference-price-ratio",
+      "pass": true,
+      "actual": 6.5677949472865205,
+      "expected": 6.5677949472865365
+    },
+    {
+      "name": "2026-11-27/0.399006/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-11-27/0.399001/new-reference-price-ratio",
+      "pass": true,
+      "actual": 2.180955786168348,
+      "expected": 2.1809557861683473
+    },
+    {
+      "name": "2026-11-27/0.399001/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-11-27/rawAttackLower",
+      "pass": true,
+      "actual": 15.0256,
+      "expected": 15.0256
+    },
+    {
+      "name": "2026-11-27/rawAttackUpper",
+      "pass": true,
+      "actual": 87.0256,
+      "expected": 87.0256
+    },
+    {
+      "name": "2026-11-27/defensiveLower",
+      "pass": true,
+      "actual": 0.870000000000001,
+      "expected": 0.87
+    },
+    {
+      "name": "2026-11-27/defensiveUpper",
+      "pass": true,
+      "actual": 75.87,
+      "expected": 75.87
+    },
+    {
+      "name": "2026-11-27/possible-state-set",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-11-27/actual-observed-regime-remains-null",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "name": "2026-11-27/observed-feature-count",
+      "pass": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "2026-11-30/1.000001/new-reference-price-ratio",
+      "pass": true,
+      "actual": 2.7076659902393274,
+      "expected": 2.707665990239321
+    },
+    {
+      "name": "2026-11-30/1.000001/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-11-30/0.399006/new-reference-price-ratio",
+      "pass": true,
+      "actual": 10.850540390399676,
+      "expected": 10.850540390399688
+    },
+    {
+      "name": "2026-11-30/0.399006/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-11-30/0.399001/new-reference-price-ratio",
+      "pass": true,
+      "actual": 5.39091942288934,
+      "expected": 5.390919422889326
+    },
+    {
+      "name": "2026-11-30/0.399001/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-11-30/rawAttackLower",
+      "pass": true,
+      "actual": 12.886400000000002,
+      "expected": 12.8864
+    },
+    {
+      "name": "2026-11-30/rawAttackUpper",
+      "pass": true,
+      "actual": 84.88640000000001,
+      "expected": 84.8864
+    },
+    {
+      "name": "2026-11-30/defensiveLower",
+      "pass": true,
+      "actual": 2.780000000000001,
+      "expected": 2.78
+    },
+    {
+      "name": "2026-11-30/defensiveUpper",
+      "pass": true,
+      "actual": 77.78,
+      "expected": 77.78
+    },
+    {
+      "name": "2026-11-30/possible-state-set",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-11-30/actual-observed-regime-remains-null",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "name": "2026-11-30/observed-feature-count",
+      "pass": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "2026-12-01/1.000001/new-reference-price-ratio",
+      "pass": true,
+      "actual": 2.1131366662753504,
+      "expected": 2.113136666275345
+    },
+    {
+      "name": "2026-12-01/1.000001/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-01/0.399006/new-reference-price-ratio",
+      "pass": true,
+      "actual": 7.6634884810028225,
+      "expected": 7.663488481002833
+    },
+    {
+      "name": "2026-12-01/0.399006/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-01/0.399001/new-reference-price-ratio",
+      "pass": true,
+      "actual": 3.9520640441212507,
+      "expected": 3.952064044121232
+    },
+    {
+      "name": "2026-12-01/0.399001/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-01/rawAttackLower",
+      "pass": true,
+      "actual": -4.297199999999999,
+      "expected": -4.2972
+    },
+    {
+      "name": "2026-12-01/rawAttackUpper",
+      "pass": true,
+      "actual": 67.7028,
+      "expected": 67.7028
+    },
+    {
+      "name": "2026-12-01/defensiveLower",
+      "pass": true,
+      "actual": 18.1225,
+      "expected": 18.1225
+    },
+    {
+      "name": "2026-12-01/defensiveUpper",
+      "pass": true,
+      "actual": 93.1225,
+      "expected": 93.1225
+    },
+    {
+      "name": "2026-12-01/possible-state-set",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-01/actual-observed-regime-remains-null",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "name": "2026-12-01/observed-feature-count",
+      "pass": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "2026-12-02/1.000001/new-reference-price-ratio",
+      "pass": true,
+      "actual": 2.5195521044717006,
+      "expected": 2.5195521044716878
+    },
+    {
+      "name": "2026-12-02/1.000001/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-02/0.399006/new-reference-price-ratio",
+      "pass": true,
+      "actual": 8.326625509845464,
+      "expected": 8.326625509845456
+    },
+    {
+      "name": "2026-12-02/0.399006/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-02/0.399001/new-reference-price-ratio",
+      "pass": true,
+      "actual": 4.528212817214894,
+      "expected": 4.5282128172149
+    },
+    {
+      "name": "2026-12-02/0.399001/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-02/rawAttackLower",
+      "pass": true,
+      "actual": 7.101600000000001,
+      "expected": 7.1016
+    },
+    {
+      "name": "2026-12-02/rawAttackUpper",
+      "pass": true,
+      "actual": 79.1016,
+      "expected": 79.1016
+    },
+    {
+      "name": "2026-12-02/defensiveLower",
+      "pass": true,
+      "actual": 7.945,
+      "expected": 7.945
+    },
+    {
+      "name": "2026-12-02/defensiveUpper",
+      "pass": true,
+      "actual": 82.945,
+      "expected": 82.945
+    },
+    {
+      "name": "2026-12-02/possible-state-set",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-02/actual-observed-regime-remains-null",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "name": "2026-12-02/observed-feature-count",
+      "pass": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "2026-12-03/1.000001/new-reference-price-ratio",
+      "pass": true,
+      "actual": 2.415013332886118,
+      "expected": 2.4150133328861085
+    },
+    {
+      "name": "2026-12-03/1.000001/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-03/0.399006/new-reference-price-ratio",
+      "pass": true,
+      "actual": 7.463518306471495,
+      "expected": 7.463518306471516
+    },
+    {
+      "name": "2026-12-03/0.399006/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-03/0.399001/new-reference-price-ratio",
+      "pass": true,
+      "actual": 4.270918334372076,
+      "expected": 4.2709183343720865
+    },
+    {
+      "name": "2026-12-03/0.399001/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-03/rawAttackLower",
+      "pass": true,
+      "actual": 5.746400000000001,
+      "expected": 5.7464
+    },
+    {
+      "name": "2026-12-03/rawAttackUpper",
+      "pass": true,
+      "actual": 77.7464,
+      "expected": 77.7464
+    },
+    {
+      "name": "2026-12-03/defensiveLower",
+      "pass": true,
+      "actual": 9.155,
+      "expected": 9.155
+    },
+    {
+      "name": "2026-12-03/defensiveUpper",
+      "pass": true,
+      "actual": 84.155,
+      "expected": 84.155
+    },
+    {
+      "name": "2026-12-03/possible-state-set",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-03/actual-observed-regime-remains-null",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "name": "2026-12-03/observed-feature-count",
+      "pass": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "2026-12-04/1.000001/new-reference-price-ratio",
+      "pass": true,
+      "actual": 1.1479698794170545,
+      "expected": 1.1479698794170425
+    },
+    {
+      "name": "2026-12-04/1.000001/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-04/0.399006/new-reference-price-ratio",
+      "pass": true,
+      "actual": 2.6487981295419516,
+      "expected": 2.6487981295419525
+    },
+    {
+      "name": "2026-12-04/0.399006/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-04/0.399001/new-reference-price-ratio",
+      "pass": true,
+      "actual": 1.1136136088844228,
+      "expected": 1.1136136088844173
+    },
+    {
+      "name": "2026-12-04/0.399001/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-04/rawAttackLower",
+      "pass": true,
+      "actual": -9.69,
+      "expected": -9.69
+    },
+    {
+      "name": "2026-12-04/rawAttackUpper",
+      "pass": true,
+      "actual": 62.31,
+      "expected": 62.31
+    },
+    {
+      "name": "2026-12-04/defensiveLower",
+      "pass": true,
+      "actual": 22.9375,
+      "expected": 22.9375
+    },
+    {
+      "name": "2026-12-04/defensiveUpper",
+      "pass": true,
+      "actual": 97.9375,
+      "expected": 97.9375
+    },
+    {
+      "name": "2026-12-04/possible-state-set",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-04/actual-observed-regime-remains-null",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "name": "2026-12-04/observed-feature-count",
+      "pass": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "2026-12-07/1.000001/new-reference-price-ratio",
+      "pass": true,
+      "actual": 0.6428854937081008,
+      "expected": 0.6428854937081077
+    },
+    {
+      "name": "2026-12-07/1.000001/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-07/0.399006/new-reference-price-ratio",
+      "pass": true,
+      "actual": 0.33710628419136857,
+      "expected": 0.3371062841913679
+    },
+    {
+      "name": "2026-12-07/0.399006/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-07/0.399001/new-reference-price-ratio",
+      "pass": true,
+      "actual": 0.15150421365779376,
+      "expected": 0.1515042136577921
+    },
+    {
+      "name": "2026-12-07/0.399001/at-or-above-reference",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-07/rawAttackLower",
+      "pass": true,
+      "actual": -4.188,
+      "expected": -4.188
+    },
+    {
+      "name": "2026-12-07/rawAttackUpper",
+      "pass": true,
+      "actual": 67.812,
+      "expected": 67.812
+    },
+    {
+      "name": "2026-12-07/defensiveLower",
+      "pass": true,
+      "actual": 18.025,
+      "expected": 18.025
+    },
+    {
+      "name": "2026-12-07/defensiveUpper",
+      "pass": true,
+      "actual": 93.025,
+      "expected": 93.025
+    },
+    {
+      "name": "2026-12-07/possible-state-set",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "2026-12-07/actual-observed-regime-remains-null",
+      "pass": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "name": "2026-12-07/observed-feature-count",
+      "pass": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "first-joint-event",
+      "pass": true,
+      "actual": [
+        "2026-11-27",
+        "2026-11-30"
+      ],
+      "expected": [
+        "2026-11-27",
+        "2026-11-30"
+      ]
+    },
+    {
+      "name": "unknown-sessions",
+      "pass": true,
+      "actual": 12,
+      "expected": 12
+    },
+    {
+      "name": "feasible-transition-lower",
+      "pass": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "feasible-transition-upper",
+      "pass": true,
+      "actual": 11,
+      "expected": 11
+    }
+  ],
+  "sourceCertification": false,
+  "scientificClassesAssigned": false,
+  "old57MeasurementsRecalculated": false
+}
