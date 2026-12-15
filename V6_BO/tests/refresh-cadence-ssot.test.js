@@ -1,0 +1,82 @@
+'use strict';
+// Batch40 #12/#13: panel budget degrade + refresh cadence SSOT reconciliation.
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {REFRESH_LAYERS,SOURCE_CADENCE_MS,PANEL_INTERVALS,PANEL_UNBUDGETED,countdownState}=require('../src/core/refresh-cadence');
+const {createPanelRefreshPolicy,INTERVALS}=require('../src/core/panel-refresh-policy');
+const {createMarketSourceCadence}=require('../src/core/market-source-cadence');
+const server=fs.readFileSync(path.resolve(__dirname,'..','server.js'),'utf8');
+
+test('cadence layers keep 重点5s/板块流60s/全市场90s without conflating the 10s board tick',()=>{
+ assert.equal(REFRESH_LAYERS.focus.producerMs,5000);
+ assert.equal(REFRESH_LAYERS.allMarket.producerMs,90000);
+ assert.equal(REFRESH_LAYERS.sectorFlow.sourceCadenceMs,60000);
+ // Board producer ticks at 10s for limit pools; 60s is only sector-flow recollection.
+ assert.equal(REFRESH_LAYERS.sectorFlow.producerMs,10000);
+ assert.equal(REFRESH_LAYERS.limitPool.sourceCadenceMs,10000);
+ assert.deepEqual({...SOURCE_CADENCE_MS},{'industry-flow':60000,'concept-flow':60000,'cls-review-pool':60000,'limit-up-clock':10000,'limit-down-count':10000});
+});
+
+test('panel intervals are the SSOT budgets with production values unchanged',()=>{
+ assert.equal(INTERVALS,PANEL_INTERVALS);
+ assert.deepEqual({...INTERVALS},{allStocks:90000,global:60000,sectorsZT:60000,auction:60000,pre:120000,
+  review:300000,nextplan:300000,myrules:360000,news:120000,pool:300000,bigmoney:60000,abmove:60000,strategycards:15000});
+ assert.deepEqual([...PANEL_UNBUDGETED],['paper','holdings']);
+});
+
+test('panel budget exceeded degrades to cache with retry time; unknown module cannot bypass',()=>{
+ let at=Date.parse('2026-12-15T10:00:00+08:00');
+ const policy=createPanelRefreshPolicy({now:()=>at});
+ const first=policy.admit('allStocks');
+ assert.deepEqual([first.allowed,first.degraded,first.intervalMs,first.nextAllowedAt],[true,false,90000,at+90000]);
+ at+=1000;
+ const over=policy.admit('allStocks');
+ assert.deepEqual([over.allowed,over.degraded,over.reason,over.retryAfterMs,over.nextAllowedAt],
+  [false,true,'budget-exceeded',89000,at+89000]);
+ // Separate module keeps its own budget; explicit account actions stay unbudgeted.
+ assert.equal(policy.admit('sectorsZT').allowed,true);
+ assert.deepEqual([policy.admit('paper').allowed,policy.admit('paper').budgeted],[true,false]);
+ const unknown=policy.admit('typo-module');
+ assert.deepEqual([unknown.allowed,unknown.degraded,unknown.reason],[false,true,'unknown-panel-module']);
+ at+=89000;assert.equal(policy.admit('allStocks').allowed,true);
+});
+
+test('server timers and source cadence calls consume the SSOT, no drift literals remain',()=>{
+ assert.match(server,/require\('\.\/src\/core\/refresh-cadence'\)/);
+ assert.match(server,/const TICK_MS = REFRESH_LAYERS\.focus\.producerMs/);
+ assert.match(server,/const SECTORS_ZT_MS = REFRESH_LAYERS\.limitPool\.producerMs/);
+ assert.match(server,/tracedInterval\('allstocks'[^\n]*REFRESH_LAYERS\.allMarket\.producerMs\)/);
+ assert.match(server,/tracedInterval\('global'[^\n]*REFRESH_LAYERS\.global\.producerMs\)/);
+ for(const key of Object.keys(SOURCE_CADENCE_MS))
+  assert.ok(server.includes(`SOURCE_CADENCE_MS['${key}']`),key+' wired from SSOT');
+ assert.doesNotMatch(server,/readMarketSource\('(?:industry-flow|concept-flow|cls-review-pool)'[^)]*,\s*60000\s*,/);
+ assert.doesNotMatch(server,/tracedInterval\('allstocks'[^\n]*90 \* 1000/);
+ // Panel degrade path reports budget evidence, not a fake pull countdown.
+ assert.match(server,/_cached\.push\(\{module:name,retryAfterMs:admission\.retryAfterMs,intervalMs:/);
+});
+
+test('countdown derives only from a real pull start; missing evidence stays unknown',()=>{
+ const t0=Date.parse('2026-12-15T10:00:00+08:00');
+ assert.deepEqual(countdownState('allMarket',{now:t0}),
+  {layer:'allMarket',status:'unknown',producerMs:90000,lastStartedAt:null,lastFinishedAt:null,lastOk:null,ageMs:null,nextDueAt:null,remainingMs:null,overdue:false});
+ const waiting=countdownState('focus',{lastStartedAt:t0,lastFinishedAt:t0+800,lastOk:true,now:t0+2000});
+ assert.deepEqual([waiting.status,waiting.ageMs,waiting.remainingMs,waiting.nextDueAt,waiting.overdue],
+  ['waiting',2000,3000,t0+5000,false]);
+ const overdue=countdownState('sectorFlow',{lastStartedAt:t0,lastOk:false,now:t0+25000});
+ assert.deepEqual([overdue.status,overdue.remainingMs,overdue.overdue,overdue.lastOk],['due',0,true,false]);
+ assert.equal(countdownState('nope',{lastStartedAt:t0,now:t0}).status,'unknown-layer');
+});
+
+test('source cadence health next-eligible time tracks the real dispatch',async()=>{
+ let now=100000,calls=0;
+ const read=createMarketSourceCadence(()=>now);
+ const first=await read('industry-flow','s1',SOURCE_CADENCE_MS['industry-flow'],()=>++calls);
+ assert.equal(first.status,'fulfilled');
+ const health=read.health('industry-flow');
+ assert.deepEqual([health.dispatchedAt,health.minIntervalMs,health.nextEligibleAt],[100000,60000,160000]);
+ now+=30000;
+ const reused=await read('industry-flow','s1',SOURCE_CADENCE_MS['industry-flow'],()=>++calls);
+ assert.equal(reused.reused,true);assert.equal(calls,1,'inside cadence the supplier is not re-collected');
+ now+=30000;
+ await read('industry-flow','s1',SOURCE_CADENCE_MS['industry-flow'],()=>++calls);
+ assert.equal(calls,2);
+});
