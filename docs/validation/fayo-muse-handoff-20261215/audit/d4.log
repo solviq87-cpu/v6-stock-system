@@ -1,0 +1,21 @@
+✔ D4 SSE summary parses CNY amounts and sorts newest first (13.675047ms)
+✔ D4 SSE rejects future date, detail rows, unit drift and inconsistent total (1.47799ms)
+✔ D4 SSE quarantines a conflicting date independent of row order, and retains raw unverified fields (0.433974ms)
+✔ D4 SZSE summary converts yi-CNY strings with thousand separators to CNY (1.050633ms)
+✔ D4 Shenzhen optional fields use their own exact units or remain unknown with raw input (0.954653ms)
+✔ D4 SZSE date mismatch, unpublished, unit-label change and bad numbers are refused (0.500033ms)
+✔ D4 same-date SSE+SZSE combine restores panel contract, scope excludes BSE (0.727116ms)
+✔ D4 single exchange is partial and never impersonates the SSE+SZSE total (0.594465ms)
+✔ D4 different exchange dates are not merged into one total (0.807043ms)
+✔ D4 renders original legacy scope and date and labels only verified two-exchange totals (95.383563ms)
+✔ D4 an exchange error leaves only the other exchange in the same-snapshot display (0.657815ms)
+✔ D4 state HTTP keeps the exchange receipt and guards the historical renderer against unknown balances (1214.170938ms)
+✔ D4 margin fetch is throttled to hourly and eastmoney dead reports are gone (0.868245ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2653.260985
