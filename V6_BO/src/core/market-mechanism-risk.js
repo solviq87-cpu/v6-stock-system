@@ -214,7 +214,7 @@ function projectAuctionIntradayWindows(rows,{thresholds=null}={}){
   if(!code(r?.symbol)||!validDay(r?.date)||!Number.isSafeInteger(r?.minute)||
      r.minute<0||r.minute>=1440||seen.has(key)||!finite(r.price)||r.price<=0||
      !finite(r.volume)||r.volume<0||!clock(r.knownAt)||
-     r.knownAt<Date.parse(r.date+'T00:00:00+08:00')+r.minute*60000)
+     Math.floor((r.knownAt-Date.parse(r.date+'T00:00:00+08:00'))/60000)!==r.minute)
    return {...base,reason:'invalid-duplicate-or-lookahead-row'};
   seen.add(key);
   const k=r.symbol+'|'+r.date;
@@ -226,7 +226,8 @@ function projectAuctionIntradayWindows(rows,{thresholds=null}={}){
   const [symbol,date]=k.split('|');
   xs.sort((a,b)=>a.minute-b.minute);
   const auction=xs.find(x=>x.phase==='auction')||null;
-  const openRow=xs.find(x=>x.phase==='open')||xs.find(x=>x.phase!=='auction')||null;
+  // An arbitrary later quote cannot supply the missing opening price.
+  const openRow=xs.find(x=>x.phase==='open')||xs.find(x=>x.phase!=='auction'&&x.minute===9*60+30)||null;
   const prevCloses=new Set(xs.map(x=>x.prevClose).filter(v=>finite(v)&&v>0));
   const prevClose=prevCloses.size===1?[...prevCloses][0]:null;
   const auctionGapPct=auction&&prevClose?+((auction.price/prevClose-1)*100).toFixed(6):null;

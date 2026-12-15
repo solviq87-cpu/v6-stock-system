@@ -1,0 +1,831 @@
+{
+  "asOf": 1797321720000,
+  "inputs": [
+    {
+      "file": "market-recovery-public.json",
+      "sha256": "9e556db5b841633fa50a5439aec86ee1eff4079e58036a8c135cad6f43305122",
+      "bytes": 68188
+    },
+    {
+      "file": "dabanke-20261207.json",
+      "sha256": "c4d140e08058027661c6f753493c6d1009766f11e7f85f1fad4560940115f415",
+      "bytes": 69532
+    },
+    {
+      "file": "original-factor/sealed.meta.json",
+      "sha256": "bc4db45a4d31f76ca1635201dbb0ac3563943ebd43f5b0c322eeed00871d427f",
+      "bytes": 262
+    },
+    {
+      "file": "original-factor/sealed.raw",
+      "sha256": "347cf769d0cf18a0521fb3f954033b94ad009e56f5a333becd787508bffe84a0",
+      "bytes": 10563
+    }
+  ],
+  "sessions": [
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-14",
+    "2026-12-15"
+  ],
+  "retrospective": true,
+  "trading": false,
+  "independentHistoricalKnowledgeCertified": false,
+  "indices": [
+    {
+      "name": "上证指数",
+      "source": "V6/tencent",
+      "knownAt": 1797277551993,
+      "returns": {
+        "2026-12-01": -0.578856,
+        "2026-12-02": 0.398005,
+        "2026-12-03": -0.10197,
+        "2026-12-04": -1.237166,
+        "2026-12-07": -0.499352,
+        "2026-12-08": 1.082314,
+        "2026-12-09": -0.12419,
+        "2026-12-10": 0.485273,
+        "2026-12-11": -0.646369,
+        "2026-12-14": 0.096167
+      },
+      "up": 4,
+      "down": 6,
+      "windowChangePct": -1.140294
+    },
+    {
+      "name": "创业板指",
+      "source": "V6/sina-tencent",
+      "knownAt": 1797277580318,
+      "returns": {
+        "2026-12-01": -2.875089,
+        "2026-12-02": 0.615935,
+        "2026-12-03": -0.796764,
+        "2026-12-04": -4.48033,
+        "2026-12-07": -2.25204,
+        "2026-12-08": 1.511034,
+        "2026-12-09": -1.350776,
+        "2026-12-10": 1.519687,
+        "2026-12-11": -0.955453,
+        "2026-12-14": 0.245279
+      },
+      "up": 4,
+      "down": 6,
+      "windowChangePct": -8.635928
+    },
+    {
+      "name": "深证成指",
+      "source": "V6/sina-tencent",
+      "knownAt": 1797277584237,
+      "returns": {
+        "2026-12-01": -1.365256,
+        "2026-12-02": 0.554245,
+        "2026-12-03": -0.246148,
+        "2026-12-04": -3.027982,
+        "2026-12-07": -0.951513,
+        "2026-12-08": 1.593869,
+        "2026-12-09": -0.935404,
+        "2026-12-10": 1.196631,
+        "2026-12-11": -1.025864,
+        "2026-12-14": 0.603883
+      },
+      "up": 4,
+      "down": 6,
+      "windowChangePct": -3.629797
+    }
+  ],
+  "sessionsByScope": [
+    {
+      "day": "2026-12-07",
+      "source": "打板客收盘涨跌分布",
+      "scope": "沪深京 A 股（含 ST）",
+      "observed": 5578,
+      "total": 5582,
+      "quoteAt": 1796632525000,
+      "knownAt": 1796633040656,
+      "missing": 4,
+      "declinerPct": 69.684475,
+      "data": {
+        "date": "2026-12-07",
+        "universeCount": 5578,
+        "advancers": 1556,
+        "decliners": 3887,
+        "flat": 135,
+        "limitDown": 49,
+        "limitUp": 53,
+        "turnover": 1590000000000
+      },
+      "extreme": {
+        "mode": "extreme-session-projection-v1",
+        "status": "descriptive-unverified",
+        "sessions": [
+          {
+            "date": "2026-12-07",
+            "advShare": 0.278953,
+            "limitDownShare": 0.008785,
+            "limitUpShare": 0.009502,
+            "fullyEvaluated": false,
+            "turnover": 1590000000000,
+            "suspended": null,
+            "labels": [],
+            "verdict": "unknown-qs-thresholds-required"
+          }
+        ],
+        "labelledSessions": null,
+        "exitability": "unknown-daily-data-cannot-prove-exit",
+        "queueFill": "unknown-daily-data-cannot-prove-fill",
+        "limitStreaks": null,
+        "acceptanceClaimed": false,
+        "reason": null,
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "writesAccount": false,
+        "causalPropagationEstablished": false,
+        "actualExecutionVerified": false,
+        "observedLabelledSessions": 0,
+        "unknownSessions": 1
+      },
+      "divergence": [
+        {
+          "name": "上证指数",
+          "date": "2026-12-07",
+          "indexReturnPct": -0.5,
+          "advShare": 0.278953,
+          "limitDownShare": 0.008785,
+          "turnover": 1590000000000,
+          "divergence": false,
+          "weightSupportPattern": false,
+          "riskFacts": {
+            "maxLimitDownShare": 0.008785,
+            "minAdvShare": 0.278953,
+            "sessions": 1,
+            "note": "描述性风险事实；不预设牛熊、不以单指数代全市，风险等级阈值归QS"
+          },
+          "earningEffect": null
+        },
+        {
+          "name": "深证成指",
+          "date": "2026-12-07",
+          "indexReturnPct": -0.95,
+          "advShare": 0.278953,
+          "limitDownShare": 0.008785,
+          "turnover": 1590000000000,
+          "divergence": false,
+          "weightSupportPattern": false,
+          "riskFacts": {
+            "maxLimitDownShare": 0.008785,
+            "minAdvShare": 0.278953,
+            "sessions": 1,
+            "note": "描述性风险事实；不预设牛熊、不以单指数代全市，风险等级阈值归QS"
+          },
+          "earningEffect": null
+        },
+        {
+          "name": "创业板指",
+          "date": "2026-12-07",
+          "indexReturnPct": -2.25,
+          "advShare": 0.278953,
+          "limitDownShare": 0.008785,
+          "turnover": 1590000000000,
+          "divergence": false,
+          "weightSupportPattern": false,
+          "riskFacts": {
+            "maxLimitDownShare": 0.008785,
+            "minAdvShare": 0.278953,
+            "sessions": 1,
+            "note": "描述性风险事实；不预设牛熊、不以单指数代全市，风险等级阈值归QS"
+          },
+          "earningEffect": null
+        },
+        {
+          "name": "科创综指",
+          "date": "2026-12-07",
+          "indexReturnPct": -2.54,
+          "advShare": 0.278953,
+          "limitDownShare": 0.008785,
+          "turnover": 1590000000000,
+          "divergence": false,
+          "weightSupportPattern": false,
+          "riskFacts": {
+            "maxLimitDownShare": 0.008785,
+            "minAdvShare": 0.278953,
+            "sessions": 1,
+            "note": "描述性风险事实；不预设牛熊、不以单指数代全市，风险等级阈值归QS"
+          },
+          "earningEffect": null
+        },
+        {
+          "name": "北证50",
+          "date": "2026-12-07",
+          "indexReturnPct": -4.02,
+          "advShare": 0.278953,
+          "limitDownShare": 0.008785,
+          "turnover": 1590000000000,
+          "divergence": false,
+          "weightSupportPattern": false,
+          "riskFacts": {
+            "maxLimitDownShare": 0.008785,
+            "minAdvShare": 0.278953,
+            "sessions": 1,
+            "note": "描述性风险事实；不预设牛熊、不以单指数代全市，风险等级阈值归QS"
+          },
+          "earningEffect": null
+        }
+      ]
+    },
+    {
+      "day": "2026-12-10",
+      "source": "乐咕乐股收盘赚钱效应",
+      "scope": "沪深两市交易股票（乐咕乐股口径）",
+      "observed": 5222,
+      "total": 5222,
+      "quoteAt": 1796886000000,
+      "knownAt": 1796915112026,
+      "missing": 0,
+      "declinerPct": 14.304864,
+      "data": {
+        "date": "2026-12-10",
+        "universeCount": 5222,
+        "advancers": 4362,
+        "decliners": 747,
+        "flat": 113
+      },
+      "extreme": {
+        "mode": "extreme-session-projection-v1",
+        "status": "descriptive-unverified",
+        "sessions": [
+          {
+            "date": "2026-12-10",
+            "advShare": 0.835312,
+            "limitDownShare": null,
+            "limitUpShare": null,
+            "fullyEvaluated": false,
+            "turnover": null,
+            "suspended": null,
+            "labels": [],
+            "verdict": "unknown-qs-thresholds-required"
+          }
+        ],
+        "labelledSessions": null,
+        "exitability": "unknown-daily-data-cannot-prove-exit",
+        "queueFill": "unknown-daily-data-cannot-prove-fill",
+        "limitStreaks": null,
+        "acceptanceClaimed": false,
+        "reason": null,
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "writesAccount": false,
+        "causalPropagationEstablished": false,
+        "actualExecutionVerified": false,
+        "observedLabelledSessions": 0,
+        "unknownSessions": 1
+      },
+      "divergence": [
+        {
+          "name": "上证指数",
+          "date": "2026-12-10",
+          "indexReturnPct": 0.485273,
+          "advShare": 0.835312,
+          "limitDownShare": null,
+          "turnover": null,
+          "divergence": false,
+          "weightSupportPattern": false,
+          "riskFacts": null,
+          "earningEffect": null
+        },
+        {
+          "name": "创业板指",
+          "date": "2026-12-10",
+          "indexReturnPct": 1.519687,
+          "advShare": 0.835312,
+          "limitDownShare": null,
+          "turnover": null,
+          "divergence": false,
+          "weightSupportPattern": false,
+          "riskFacts": null,
+          "earningEffect": null
+        },
+        {
+          "name": "深证成指",
+          "date": "2026-12-10",
+          "indexReturnPct": 1.196631,
+          "advShare": 0.835312,
+          "limitDownShare": null,
+          "turnover": null,
+          "divergence": false,
+          "weightSupportPattern": false,
+          "riskFacts": null,
+          "earningEffect": null
+        }
+      ]
+    }
+  ],
+  "marketQuoteAt": 1796632200000,
+  "amountLabel": "沪深北成交额",
+  "comparisons": [
+    [
+      "较上一日",
+      -22.3
+    ],
+    [
+      "较5日均量",
+      -19
+    ],
+    [
+      "较20日均量",
+      -4.4
+    ]
+  ],
+  "weather": {
+    "day": "2026-12-07",
+    "status": "red",
+    "metrics": {
+      "breadth": 27.9,
+      "upLimit": 53,
+      "downLimit": 49,
+      "upDownRatio": 1.08,
+      "sealRate": 64.56
+    },
+    "basis": [
+      {
+        "kind": "breadth",
+        "source": "打板客收盘涨跌分布",
+        "scope": "沪深京 A 股（含 ST）",
+        "day": "2026-12-07",
+        "quoteAt": 1796632525000,
+        "knownAt": 1796633040656,
+        "observed": 5578,
+        "total": 5582,
+        "coverage": 0.9992834109638122
+      },
+      {
+        "kind": "sealing",
+        "source": "打板客",
+        "scope": "当日触板池（不含 ST）",
+        "day": "2026-12-07",
+        "knownAt": 1796633040656,
+        "sealed": 51,
+        "touched": 79,
+        "clockBasis": "provider-page-clock",
+        "quoteAt": 1796632200000
+      }
+    ]
+  },
+  "separateModels": {
+    "fiveScoreRegime": null,
+    "reason": "缺少可信日期、来源、股票列表或市场总数",
+    "emotion": "未判定",
+    "missing": [
+      "2026-12-03 连板高度",
+      "2026-12-03 高标平均反馈",
+      "2026-12-04 高标平均反馈",
+      "2026-12-07 高标平均反馈"
+    ]
+  },
+  "flow": {
+    "date": "2026-12-14",
+    "source": "新浪主力净流入（超大单口径）",
+    "scope": "东方财富涨停专题统计池",
+    "poolKnownAt": 1797312724717,
+    "flowKnownAtRange": [
+      1797277635841,
+      1797312724717
+    ],
+    "observed": 50,
+    "positive": 47,
+    "negative": 3,
+    "zero": 0,
+    "netCents": 818332563920,
+    "positiveCents": 821737493522,
+    "negativeCents": -3404929602
+  },
+  "disclosure": {
+    "day": "2026-12-07",
+    "source": "打板客 · 交易所龙虎榜披露",
+    "knownAt": 1796653808442,
+    "publishedAt": 1796649682000,
+    "single": 59,
+    "multiExcluded": 24,
+    "uniqueSingle": 57,
+    "repeatedReasons": 2,
+    "positive": 30,
+    "negative": 27,
+    "zero": 0,
+    "reportedNetCents": 20010000000,
+    "buyLessSellCents": 19815000000,
+    "notExact": 40,
+    "oppositeSigns": 0
+  },
+  "themes": {
+    "days": [
+      {
+        "date": "2026-12-01",
+        "theme": "小金属",
+        "themeKnownAt": 1796114198397,
+        "height": 5,
+        "heightKnownAt": 1796114198397
+      },
+      {
+        "date": "2026-12-02",
+        "theme": null,
+        "themeKnownAt": null,
+        "height": null,
+        "heightKnownAt": null
+      },
+      {
+        "date": "2026-12-03",
+        "theme": null,
+        "themeKnownAt": null,
+        "height": null,
+        "heightKnownAt": null
+      },
+      {
+        "date": "2026-12-04",
+        "theme": "IT服务II",
+        "themeKnownAt": 1796626628535,
+        "height": 3,
+        "heightKnownAt": 1796626625007
+      },
+      {
+        "date": "2026-12-07",
+        "theme": "装修建材",
+        "themeKnownAt": 1796713609203,
+        "height": 4,
+        "heightKnownAt": 1796713609203
+      },
+      {
+        "date": "2026-12-08",
+        "theme": "通用设备",
+        "themeKnownAt": 1796797120139,
+        "height": 4,
+        "heightKnownAt": 1796797120139
+      },
+      {
+        "date": "2026-12-09",
+        "theme": "汽车零部",
+        "themeKnownAt": 1796878733884,
+        "height": 5,
+        "heightKnownAt": 1796878733884
+      },
+      {
+        "date": "2026-12-10",
+        "theme": "旅游及景",
+        "themeKnownAt": 1796962549798,
+        "height": 4,
+        "heightKnownAt": 1796962549798
+      },
+      {
+        "date": "2026-12-11",
+        "theme": "电力",
+        "themeKnownAt": 1796973393294,
+        "height": 5,
+        "heightKnownAt": 1796973393294
+      },
+      {
+        "date": "2026-12-14",
+        "theme": "电力",
+        "themeKnownAt": 1797277745929,
+        "height": 6,
+        "heightKnownAt": 1797277745929
+      }
+    ],
+    "adjacentPairs": 6,
+    "changed": 5,
+    "pocketSource": "打板客复盘宝",
+    "pocketKnownAt": 1796656069557,
+    "briefs": [
+      {
+        "key": "hotwords",
+        "title": "题材变化 封板原因热词",
+        "day": "2026-12-07",
+        "meta": [
+          "热词前6，股数可重叠 · 占比变化对比 12-04"
+        ],
+        "entries": [
+          {
+            "label": "机器人 封板 6只 +6.4个百分点"
+          },
+          {
+            "label": "国企改革 封板 3只 +0.5个百分点"
+          },
+          {
+            "label": "人形机器人 封板 3只 +3.2个百分点"
+          },
+          {
+            "label": "脑机接口 封板 3只 新出现"
+          },
+          {
+            "label": "后量子密码 封板 2只 新出现"
+          },
+          {
+            "label": "光学光电 封板 2只 +1.2个百分点"
+          }
+        ]
+      },
+      {
+        "key": "rotation",
+        "title": "题材轮动",
+        "day": "2026-12-07",
+        "meta": [
+          "较12-04，进退方向各前3"
+        ],
+        "entries": [
+          {
+            "label": "活跃 82"
+          },
+          {
+            "label": "新活跃 63"
+          },
+          {
+            "label": "退出 38"
+          },
+          {
+            "label": "新活跃方向",
+            "value": "烟草 后量子密码 养老"
+          },
+          {
+            "label": "退出活跃方向",
+            "value": "华为鲲鹏 金融IC卡 信创"
+          }
+        ]
+      }
+    ]
+  },
+  "tiers": {
+    "tiers": 101,
+    "touched": 79,
+    "byTime": [
+      {
+        "label": "9:25",
+        "value": "触板 5 · 封板 4 · 炸板 1"
+      },
+      {
+        "label": "9:30-10:00",
+        "value": "触板 39 · 封板 29 · 炸板 10"
+      },
+      {
+        "label": "10:00-11:30",
+        "value": "触板 18 · 封板 11 · 炸板 7"
+      },
+      {
+        "label": "13:00-14:00",
+        "value": "触板 3 · 封板 3 · 炸板 0"
+      },
+      {
+        "label": "14:00-15:00",
+        "value": "触板 9 · 封板 4 · 炸板 5"
+      },
+      {
+        "label": "未列具体时段",
+        "value": "触板 5 · 封板 0 · 炸板 5"
+      }
+    ],
+    "signalQuoteAt": 1796632624000,
+    "sealed": 51,
+    "broken": 28,
+    "brokenNegativeClose": 1,
+    "firstSealMissing": 5,
+    "providerPatterns": [
+      {
+        "name": "一字板",
+        "total": 3,
+        "broken": 0,
+        "sealed": 3,
+        "negativeClose": 0
+      },
+      {
+        "name": "T字板",
+        "total": 2,
+        "broken": 0,
+        "sealed": 2,
+        "negativeClose": 0
+      },
+      {
+        "name": "烂板回封",
+        "total": 9,
+        "broken": 0,
+        "sealed": 9,
+        "negativeClose": 0
+      },
+      {
+        "name": "尾盘板",
+        "total": 0,
+        "broken": 0,
+        "sealed": 0,
+        "negativeClose": 0
+      },
+      {
+        "name": "地天板",
+        "total": 0,
+        "broken": 0,
+        "sealed": 0,
+        "negativeClose": 0
+      },
+      {
+        "name": "反包板",
+        "total": 1,
+        "broken": 0,
+        "sealed": 1,
+        "negativeClose": 0
+      },
+      {
+        "name": "大长腿",
+        "total": 7,
+        "broken": 0,
+        "sealed": 1,
+        "negativeClose": 0
+      },
+      {
+        "name": "放量突破",
+        "total": 21,
+        "broken": 2,
+        "sealed": 15,
+        "negativeClose": 0
+      },
+      {
+        "name": "缩量加速",
+        "total": 1,
+        "broken": 0,
+        "sealed": 1,
+        "negativeClose": 0
+      },
+      {
+        "name": "天地板",
+        "total": 0,
+        "broken": 0,
+        "sealed": 0,
+        "negativeClose": 0
+      },
+      {
+        "name": "炸板大面",
+        "total": 4,
+        "broken": 4,
+        "sealed": 0,
+        "negativeClose": 1
+      },
+      {
+        "name": "高开低走",
+        "total": 6,
+        "broken": 1,
+        "sealed": 0,
+        "negativeClose": 5
+      }
+    ]
+  },
+  "leaders": {
+    "beforeTheme": "电力",
+    "afterTheme": "半导体",
+    "priorBoardHeight": 6,
+    "currentBoardHeight": 3,
+    "priorThemeCount": 8,
+    "afterThemeCount": 5,
+    "multiMemberGroups": 8,
+    "priorLeaderGroups": [
+      {
+        "industry": "电力",
+        "leaderLevel": 2,
+        "leaderPromoted": true,
+        "assists": 7,
+        "assistsPromoted": 0,
+        "nextSealedCount": 2
+      },
+      {
+        "industry": "电网设备",
+        "leaderLevel": 3,
+        "leaderPromoted": false,
+        "assists": 2,
+        "assistsPromoted": 0,
+        "nextSealedCount": null
+      },
+      {
+        "industry": "IT服务II",
+        "leaderLevel": 3,
+        "leaderPromoted": false,
+        "assists": 1,
+        "assistsPromoted": 0,
+        "nextSealedCount": null
+      },
+      {
+        "industry": "环境治理",
+        "leaderLevel": 2,
+        "leaderPromoted": false,
+        "assists": 1,
+        "assistsPromoted": 0,
+        "nextSealedCount": 1
+      }
+    ]
+  },
+  "sealed": [
+    {
+      "day": "2026-12-14",
+      "observed": 50,
+      "height": 6,
+      "firstSeal0925": 8,
+      "reopenedFrom0925": 2,
+      "reopened": 26,
+      "breaks": 69,
+      "firstLastWallSecondsRange": [
+        48,
+        19254
+      ],
+      "firstSealEvents": 50,
+      "completeChains": 0,
+      "segments": {
+        "eventAt->detectedAt": {
+          "count": 0,
+          "medianMs": null,
+          "maxMs": null
+        },
+        "detectedAt->dataUpdatedAt": {
+          "count": 0,
+          "medianMs": null,
+          "maxMs": null
+        },
+        "dataUpdatedAt->strategyRespondedAt": {
+          "count": 0,
+          "medianMs": null,
+          "maxMs": null
+        },
+        "strategyRespondedAt->notifiedAt": {
+          "count": 0,
+          "medianMs": null,
+          "maxMs": null
+        }
+      }
+    },
+    {
+      "day": "2026-12-15",
+      "observed": 40,
+      "height": 3,
+      "firstSeal0925": 1,
+      "reopenedFrom0925": 0,
+      "reopened": 21,
+      "breaks": 39,
+      "firstLastWallSecondsRange": [
+        75,
+        16464
+      ],
+      "firstSealEvents": 40,
+      "completeChains": 0,
+      "segments": {
+        "eventAt->detectedAt": {
+          "count": 0,
+          "medianMs": null,
+          "maxMs": null
+        },
+        "detectedAt->dataUpdatedAt": {
+          "count": 0,
+          "medianMs": null,
+          "maxMs": null
+        },
+        "dataUpdatedAt->strategyRespondedAt": {
+          "count": 0,
+          "medianMs": null,
+          "maxMs": null
+        },
+        "strategyRespondedAt->notifiedAt": {
+          "count": 0,
+          "medianMs": null,
+          "maxMs": null
+        }
+      }
+    }
+  ],
+  "receivedAt15": 1797321619291,
+  "stages": [
+    {
+      "level": 6,
+      "total": 1,
+      "promoted": 0
+    },
+    {
+      "level": 4,
+      "total": 1,
+      "promoted": 0
+    },
+    {
+      "level": 3,
+      "total": 3,
+      "promoted": 0
+    },
+    {
+      "level": 2,
+      "total": 10,
+      "promoted": 1
+    },
+    {
+      "level": 1,
+      "total": 35,
+      "promoted": 5
+    }
+  ],
+  "notPromotedFromTwoOrHigher": 14
+}
