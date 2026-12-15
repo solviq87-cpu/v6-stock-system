@@ -1,3 +1,5 @@
+2026-12-16 两阻塞维护接续。直接继承WorkBuddy run2（UTC 12-15 16:52）及e38723e7回执，不重采写者清单。新增协作排空预加载、Guardian范围修复及原升级引擎1.6.8兼容候选，Node22.13.1最终组合25/25隔离验证通过。代码与负例/原生拒绝记录在 docs/operations/fayo-cooperative-maintenance-20261216。原生gateway_upgrade_begin被当前1.6.8不在兼容列表的门禁拒绝，无会话/上传/提交。旧业务无法安全热加载启动钩子，首轮激活及合法门禁修复入口未成立，候选不可部署。未停写、覆盖、重启或部署，不签首发，不交MUSE承担后台修复。dev d4300fc7eadb4b5065aab0a9ab23c1dadfd876fa、51条延期及#1125冻结保持。
+
 2026-12-15 独立维护前置续接。WorkBuddy blocked_preflight 原始回执6055字节、SHA256 ae71ce8dff008184dedb41491b31af8e8fd38ed1f7c7626f564ed68f380ddaac 已核对。现网独立 Guardian 有启动动作，但包含全机同名进程清理；freeze 没有实际停止业务。新增 docs/operations/fayo-maintenance-prerequisite-20261215/writer-inventory.cjs 只读采集工具，Node22.13.1隔离8/8通过，写入证据仅在生产根外，未部署或执行于生产。实际写者、正常排空/停止及独立恢复流程仍待现场证据，不签停写或首发通过。dev d4300fc7eadb4b5065aab0a9ab23c1dadfd876fa、原三文件诊断授权、51条延期与#1125冻结不变。
 
 2026-12-15 归档失败诊断补齐。现有内存门槛和序列化/校验原格式均保持。内存不足错误仅携带校验后的 bytes、stage（read/write）、availableBytes、heapBytes、systemRequiredBytes、heapRequiredBytes，经工作线程回执进入 marketRecovery.lastArchiveMemoryPressure，非该错误、成功及换日均清空。所需量按原公式重新计算，不采信外部阈值，不输出文件路径或原始异常文本。30/30 定向检查通过，包含原150MiB门槛回归、逐字节包合同、历史保留、错误清除及授权。该补丁提供定位能力，未声称现场故障解除。

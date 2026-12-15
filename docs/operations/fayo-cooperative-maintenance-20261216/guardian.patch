@@ -1,0 +1,130 @@
+--- a/deploy-gateway/guardian.js
++++ b/deploy-gateway/guardian.js
+@@ -92,14 +92,22 @@
+ 
+ function findServerPids() {
+   const out = [];
+-  try {
+-    for (const d of fs.readdirSync('/proc')) {
+-      if (!/^\d+$/.test(d)) continue;
+-      let cmd = '';
+-      try { cmd = fs.readFileSync('/proc/' + d + '/cmdline', 'utf8').replace(/\0/g, ' ').trim(); } catch (e) { continue; }
+-      if (/^node\s+server\.js(\s|$)/.test(cmd)) out.push({ pid: Number(d), cmd });
+-    }
+-  } catch (e) {}
++  for (const d of fs.readdirSync('/proc')) {
++    if (!/^\d+$/.test(d)) continue;
++    try {
++      const base = '/proc/' + d;
++      const raw = fs.readFileSync(base + '/cmdline', 'utf8');
++      const args = raw.split('\0').filter(Boolean);
++      const plain = args.length === 2 && args[1] === 'server.js';
++      const preloaded = args.length === 4 && args[1] === '--require' &&
++        args[2] === path.join(GW, 'server-mount.js') && args[3] === 'server.js';
++      if (path.basename(args[0] || '') !== 'node' || (!plain && !preloaded)) continue;
++      if (fs.realpathSync(base + '/cwd') !== TARGET || path.basename(fs.realpathSync(base + '/exe')) !== 'node') continue;
++      const startTicks = fs.readFileSync(base + '/stat', 'utf8').split(/\) /).pop().split(/\s+/)[19];
++      if (!/^\d+$/.test(startTicks)) continue;
++      out.push({ pid: Number(d), startTicks, preloaded });
++    } catch (e) {}
++  }
+   return out;
+ }
+ 
+@@ -180,15 +188,19 @@
+   };
+ }
+ 
++const MAINTENANCE_PRELOAD_SHA = 'bc45b47118942d009fa84270d549eaf462d2835837967b5b7d61c796a8a51dc8';
+ function startScript() {
++  // No process cleanup. Existing live writers must cooperatively drain first.
+   return [
+     'sleep 1',
+-    `for p in /proc/[0-9]*; do c=$(tr '\\0' ' ' < $p/cmdline 2>/dev/null); [ "$c" = "node server.js " ] && kill ${'${p##*/}'} 2>/dev/null; done`,
+-    'sleep 1',
+-    `cd ${TARGET} && PORT=3000 QD_CLOUD=1 QD_PUBLIC_URL=https://adb726a2f6b5fc66c.app.workbuddy.host TZ=Asia/Shanghai nohup node server.js >> ${path.join(TARGET, 'data', 'server-stdout.log')} 2>&1`,
++    `cd ${TARGET} && PORT=3000 QD_CLOUD=1 QD_PUBLIC_URL=https://adb726a2f6b5fc66c.app.workbuddy.host TZ=Asia/Shanghai NODE_OPTIONS="--require ${path.join(GW, 'server-mount.js')}${'${NODE_OPTIONS:+ ${NODE_OPTIONS}}'}" nohup node server.js >> ${path.join(TARGET, 'data', 'server-stdout.log')} 2>&1`,
+   ].join('; ');
+ }
++
+ function spawnStart(reason) {
++  if (findServerPids().length) return { ok: false, code: 'COOPERATIVE_DRAIN_REQUIRED', scheduled: false };
++  const preload = fs.readFileSync(path.join(GW, 'server-mount.js'));
++  if (sha256(preload) !== MAINTENANCE_PRELOAD_SHA) return { ok: false, code: 'PRELOAD_IDENTITY_CHANGED', scheduled: false };
+   const child = spawn('sh', ['-c', startScript()], { detached: true, stdio: 'ignore', cwd: '/workspace' });
+   child.unref();
+   glog({ action: 'guardian.start', ok: true, reason: redact(String(reason || 'manual')), childPid: child.pid });
+@@ -202,7 +214,9 @@
+   recovering = true;
+   try {
+     const before = await health();
++    if (before.process.running || before.port3000) return { ok: false, code: 'COOPERATIVE_DRAIN_REQUIRED', restartScheduled: false };
+     const r = spawnStart(reason || 'recover');
++    if (r.ok === false) return r;
+     await new Promise(res => setTimeout(res, 5000));
+     const after = await health();
+     const ok = after.port3000 && after.process.running;
+@@ -253,11 +267,37 @@
+   }
+ }
+ 
++async function maintenanceAction(action, args) {
++  args = args || {};
++  const writers = findServerPids();
++  if (writers.length !== 1) return { ok: false, code: 'STARTUP_CONTROLLER_NOT_LOADED', productionMutation: false };
++  if (!audit || !audit.verifyChain().ok) return { ok: false, code: 'AUDIT_CHAIN_INVALID' };
++  if (sha256(fs.readFileSync(path.join(GW, 'server-mount.js'))) !== MAINTENANCE_PRELOAD_SHA) return { ok: false, code: 'PRELOAD_IDENTITY_CHANGED' };
++  if (action !== 'status' && args.confirm !== true) return { ok: false, code: 'CONFIRM_REQUIRED' };
++  const freeze = txEngine && txEngine.freezeStatus();
++  if (['drain', 'stop'].includes(action) && (!freeze || !freeze.valid || !freeze.active)) return { ok: false, code: 'ACTIVE_OWNED_FREEZE_REQUIRED' };
++  if (args.owner && args.owner !== freeze?.owner) return { ok: false, code: 'FREEZE_OWNER_CHANGED' };
++  if (action !== 'status') audit.append({ actor: 'workbuddy-maintenance', action: 'guardian.maintenance.' + action, ok: true, detail: { pid: writers[0].pid, owner: freeze?.owner || null } });
++  // Lazy requiring this module inside Guardian never starts a business controller.
++  // No live injection, signal, shell command or fallback restart is attempted.
++  try {
++    const result = await require(path.join(GW, 'server-mount')).callControl(writers[0], { action, confirm: args.confirm === true, owner: freeze?.owner || null }, GUARD_TOKEN);
++    if (result.ok && (result.pid !== writers[0].pid || result.startTicks !== writers[0].startTicks || result.loadedPreloadSha256 !== MAINTENANCE_PRELOAD_SHA)) return { ok: false, code: 'CONTROL_IDENTITY_CHANGED' };
++    return result;
++  } catch (e) { return { ok: false, code: 'STARTUP_CONTROLLER_NOT_LOADED', productionMutation: false }; }
++}
++
+ const ACTIONS = {
++  maintenance_status: async (a) => maintenanceAction('status', a),
++  maintenance_drain: async (a) => maintenanceAction('drain', a),
++  maintenance_resume: async (a) => maintenanceAction('resume', a),
++  maintenance_stop: async (a) => maintenanceAction('stop', a),
++  maintenance_deactivate: async (a) => maintenanceAction('deactivate', a),
+   status: async () => await health(),
+   start: async (a) => {
+     const h = await health();
+     if (h.port3000 && h.process.running) return { ok: true, alreadyRunning: true, ...h };
++    if (h.port3000 || h.process.running) return { ok: false, code: 'PORT_OR_WRITER_NOT_QUIESCENT', scheduled: false };
+     return spawnStart(a && a.reason || 'guardian.start');
+   },
+   recover: async (a) => await doRecover(a && a.reason, a && a.confirm),
+@@ -300,6 +340,7 @@
+ // 与业务 MCP 一致：initialize/ping/tools/list 免 token；tools/call 需 guardian token；
+ // structuredContent + content 双返回；工具仅映射到 4 个受控 action（非任意命令）。
+ const MCP_TOOLS = [
++  ...['status', 'drain', 'resume', 'stop', 'deactivate'].map(action => ({ name: 'maintenance_' + action, description: '启动期维护控制，仅原鉴权、已加载控制器及受控排空，不发停止信号。', inputSchema: { type: 'object', properties: { confirm: { type: 'boolean' }, owner: { type: 'string' } }, additionalProperties: false } })),
+   { name: 'recovery_status', description: '【只读】查询业务进程/端口/双端健康/版本。独立于 server.js，业务进程挂了也能查。', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
+   { name: 'recovery_start', description: '【受控写】按原参数拉起业务进程；已在运行则幂等返回。需 confirm=true。', inputSchema: { type: 'object', properties: { confirm: { type: 'boolean' }, reason: { type: 'string' } }, additionalProperties: false } },
+   { name: 'recovery_recover', description: '【受控写】受控重启业务进程（保留数据/配置）。需 confirm=true。', inputSchema: { type: 'object', properties: { confirm: { type: 'boolean' }, reason: { type: 'string' } }, additionalProperties: false } },
+@@ -312,7 +353,7 @@
+   { name: 'gateway_upgrade_status', description: '【v1.6.0 只读】查询网关自升级当前版本/已应用历史/待执行授权任务（落盘，不依赖业务进程）。', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, additionalProperties: false } },
+   { name: 'gateway_upgrade_version', description: '【v1.6.0 只读】查询网关自升级通道状态（当前版本/白名单/上限）。', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
+ ];
+-const MCP_ACTION = { recovery_status: 'status', recovery_start: 'start', recovery_recover: 'recover', recovery_rollback: 'rollback', release_task_query: 'task_query', release_freeze: 'freeze', gateway_upgrade_commit: 'su_commit', gateway_upgrade_rollback: 'su_rollback', gateway_upgrade_status: 'su_status', gateway_upgrade_version: 'su_version' };
++const MCP_ACTION = { maintenance_status: 'maintenance_status', maintenance_drain: 'maintenance_drain', maintenance_resume: 'maintenance_resume', maintenance_stop: 'maintenance_stop', maintenance_deactivate: 'maintenance_deactivate', recovery_status: 'status', recovery_start: 'start', recovery_recover: 'recover', recovery_rollback: 'rollback', release_task_query: 'task_query', release_freeze: 'freeze', gateway_upgrade_commit: 'su_commit', gateway_upgrade_rollback: 'su_rollback', gateway_upgrade_status: 'su_status', gateway_upgrade_version: 'su_version' };
+ 
+ async function handleMcpRpc(obj, tokenOK) {
+   const method = obj && obj.method;
+@@ -388,7 +429,7 @@
+     // v1.9.0 纵深防御：/action 层统一校验受控写 confirm（不依赖各 action 自觉）。
+     // status/task_query/freeze 关闭/start(幂等)/probe/su_status/su_version 为只读或幂等，豁免；
+     // 其余写动作（recover/rollback/freeze 置位/su_commit/su_rollback）必须 confirm=true。
+-    const WRITE_ACTIONS = new Set(['recover', 'rollback', 'su_commit', 'su_rollback']);
++    const WRITE_ACTIONS = new Set(['recover', 'rollback', 'su_commit', 'su_rollback', 'maintenance_drain', 'maintenance_resume', 'maintenance_stop', 'maintenance_deactivate']);
+     const freezeEnable = (action === 'freeze' && args && args.active === true);
+     if ((WRITE_ACTIONS.has(action) || freezeEnable) && (!args || args.confirm !== true)) {
+       send(200, { ok: false, error: '需 confirm=true（/action 层校验）' }); return;

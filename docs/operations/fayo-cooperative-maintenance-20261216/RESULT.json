@@ -1,0 +1,76 @@
+{
+  "status": "candidate_not_deployable",
+  "productionProgramsChanged": false,
+  "businessStopped": false,
+  "productionRestarted": false,
+  "diagnosticDeployed": false,
+  "inheritedRun2": {
+    "provenance": "user-supplied WorkBuddy run2 receipt, not a new collection",
+    "asOf": "2026-12-15T16:52:08.788Z",
+    "receiptSha256": "e38723e754f9b4bc22da981da60d60f4db6d444b2111e2bbdaa0605c3727c592",
+    "redactedManifestSha256": "ab3de5afb4911aa03cdec1b6c68aa727367ed35b78b4443db5cb982b2a2b1a45",
+    "privateManifestSha256": "eef8edd7c3ee109b6e7cc5c270e5b6b889afdc1cbc119e6d9cd8de6f9aa6e452",
+    "scanComplete": true,
+    "quiescenceCertified": false,
+    "futureWritersCertified": false
+  },
+  "newValidation": {
+    "node": "22.13.1",
+    "cooperativeChildProcessTests": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "guardianScopeTests": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "upgradeCompatibilityTests": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "originalGuardianVerifierAcceptedIsolatedSignature": true
+    },
+    "totalPassed": 25
+  },
+  "nativeUpgradePreparation": {
+    "action": "gateway_upgrade_begin",
+    "targetVersion": "1.6.9",
+    "ok": false,
+    "error": "当前网关版本不在可升级基线内：1.6.8",
+    "error_code": "INVALID_ARGUMENT",
+    "sessionId": null,
+    "uploadPerformed": false,
+    "commitPerformed": false
+  },
+  "remainingPrerequisites": [
+    "native upgrade baseline rejects the current registered version",
+    "old business process has no startup controller and cannot safely hot-load one using verified existing entries"
+  ],
+  "firstReleaseAccepted": false,
+  "uiPr1125": "frozen",
+  "deferredOriginalClauses": 51,
+  "payloadCandidates": [
+    {
+      "path": "deploy-gateway/guardian.js",
+      "beforeBytes": 27547,
+      "beforeSha256": "966c5375fad98ea862c13a7344e1b35f9ff5796a87c930840cac53eb1e0fc75f",
+      "targetBytes": 31556,
+      "targetSha256": "005cf7ed6dabf834eb6e038885c2d21ed8625d28f66140d79063fe0e08a7f1bb"
+    },
+    {
+      "path": "deploy-gateway/server-mount.js",
+      "targetBytes": 13423,
+      "targetSha256": "bc45b47118942d009fa84270d549eaf462d2835837967b5b7d61c796a8a51dc8"
+    }
+  ],
+  "compatibilityCandidate": {
+    "productionEngineModified": false,
+    "outsideProductionOnly": true,
+    "originalSha256": "458163ce34e87fc763e1653fbc5a693bd28583dba989b94399385c177e60c125",
+    "candidateSha256": "e4f42cf7ef7f57531f824fd20100aafe6891e0869e4b6a25bd1f2456fdf9ad7d",
+    "change": "add actual current 1.6.8 to explicit compatibility list only",
+    "nativeProductionPreviewPassed": false
+  }
+}

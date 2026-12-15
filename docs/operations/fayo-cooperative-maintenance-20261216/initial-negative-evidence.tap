@@ -1,0 +1,128 @@
+TAP version 13
+# Subtest: rejects invalid audit before installing any maintenance hook
+ok 1 - rejects invalid audit before installing any maintenance hook
+  ---
+  duration_ms: 59.902734
+  ...
+# Subtest: requires authentication, exact process identity, confirmation and owned freeze
+ok 2 - requires authentication, exact process identity, confirmation and owned freeze
+  ---
+  duration_ms: 93.918612
+  ...
+# Subtest: fences new requests and periodic work and resumes the same instance without signals
+ok 3 - fences new requests and periodic work and resumes the same instance without signals
+  ---
+  duration_ms: 245.22771
+  ...
+# Subtest: an existing unresolved promise blocks stop; its later write survives drain
+not ok 4 - an existing unresolved promise blocks stop; its later write survives drain
+  ---
+  duration_ms: 1138.714196
+  location: '/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:37:1'
+  failureType: 'testCodeFailure'
+  error: 'not drained {"ok":true,"mode":"draining","pid":51965,"startTicks":"1288654","owner":"release-tx","pendingResources":2,"pendingTypes":{"Timeout":1,"PIPEWRAP":1},"untrackedResources":false,"quietForMs":1,"blockedProducerCalls":69,"ready":false,"signalsSent":0,"publicControlPortsOpened":0}'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.settled (/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:16:150)
+    async TestContext.<anonymous> (/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:41:37)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: a callback write scheduled before admission closes completes before readiness
+not ok 5 - a callback write scheduled before admission closes completes before readiness
+  ---
+  duration_ms: 1145.576429
+  location: '/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:43:1'
+  failureType: 'testCodeFailure'
+  error: 'not drained {"ok":true,"mode":"draining","pid":51972,"startTicks":"1288768","owner":"release-tx","pendingResources":2,"pendingTypes":{"Timeout":1,"PIPEWRAP":1},"untrackedResources":false,"quietForMs":0,"blockedProducerCalls":69,"ready":false,"signalsSent":0,"publicControlPortsOpened":0}'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.settled (/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:16:150)
+    async TestContext.<anonymous> (/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:45:2)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: an unregistered raw listener blocks exit instead of being silently excluded
+not ok 6 - an unregistered raw listener blocks exit instead of being silently excluded
+  ---
+  duration_ms: 1283.410239
+  location: '/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:47:1'
+  failureType: 'testCodeFailure'
+  error: 'not drained {"ok":true,"mode":"draining","pid":51983,"startTicks":"1288882","owner":"release-tx","pendingResources":2,"pendingTypes":{"Timeout":1,"PIPEWRAP":1},"untrackedResources":false,"quietForMs":1,"blockedProducerCalls":72,"ready":false,"signalsSent":0,"publicControlPortsOpened":0}'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.settled (/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:16:150)
+    async TestContext.<anonymous> (/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:51:44)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: an in-flight HTTP response finishes while new ingress is refused
+not ok 7 - an in-flight HTTP response finishes while new ingress is refused
+  ---
+  duration_ms: 1320.809137
+  location: '/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:53:1'
+  failureType: 'testCodeFailure'
+  error: 'not drained {"ok":true,"mode":"draining","pid":51990,"startTicks":"1289011","owner":"release-tx","pendingResources":2,"pendingTypes":{"Timeout":1,"PIPEWRAP":1},"untrackedResources":false,"quietForMs":1,"blockedProducerCalls":79,"ready":false,"signalsSent":0,"publicControlPortsOpened":0}'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.settled (/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:16:150)
+    async TestContext.<anonymous> (/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:56:63)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: an existing SSE stream closes gracefully and does not remain a hidden writer
+not ok 8 - an existing SSE stream closes gracefully and does not remain a hidden writer
+  ---
+  duration_ms: 1118.881658
+  location: '/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:58:1'
+  failureType: 'testCodeFailure'
+  error: 'not drained {"ok":true,"mode":"draining","pid":52001,"startTicks":"1289143","owner":"release-tx","pendingResources":2,"pendingTypes":{"Timeout":1,"PIPEWRAP":1},"untrackedResources":false,"quietForMs":0,"blockedProducerCalls":68,"ready":false,"signalsSent":0,"publicControlPortsOpened":0}'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.settled (/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:16:150)
+    async TestContext.<anonymous> (/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:61:17)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: deadline restores admission on the same PID and never converts an incomplete drain into success
+ok 9 - deadline restores admission on the same PID and never converts an incomplete drain into success
+  ---
+  duration_ms: 287.952804
+  ...
+# Subtest: freeze ownership loss blocks stop even after resources have settled
+not ok 10 - freeze ownership loss blocks stop even after resources have settled
+  ---
+  duration_ms: 1182.298164
+  location: '/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:67:1'
+  failureType: 'testCodeFailure'
+  error: 'not drained {"ok":true,"mode":"draining","pid":52015,"startTicks":"1289284","owner":"release-tx","pendingResources":2,"pendingTypes":{"Timeout":1,"PIPEWRAP":1},"untrackedResources":false,"quietForMs":0,"blockedProducerCalls":71,"ready":false,"signalsSent":0,"publicControlPortsOpened":0}'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.settled (/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:16:150)
+    async TestContext.<anonymous> (/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:68:69)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: cooperative exit is observed as code zero only after drain; audit records the zero pending state
+not ok 11 - cooperative exit is observed as code zero only after drain; audit records the zero pending state
+  ---
+  duration_ms: 1169.309369
+  location: '/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:71:1'
+  failureType: 'testCodeFailure'
+  error: 'not drained {"ok":true,"mode":"draining","pid":52022,"startTicks":"1289402","owner":"release-tx","pendingResources":2,"pendingTypes":{"Timeout":1,"PIPEWRAP":1},"untrackedResources":false,"quietForMs":0,"blockedProducerCalls":69,"ready":false,"signalsSent":0,"publicControlPortsOpened":0}'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.settled (/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:16:150)
+    async TestContext.<anonymous> (/workspace/fayo/docs/operations/fayo-cooperative-maintenance-20261216/cooperative-drain.test.cjs:72:69)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 4
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9119.064682
