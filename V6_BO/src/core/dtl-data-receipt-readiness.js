@@ -656,7 +656,11 @@ async function executeDtlIncrementalRerun({previous=null,current,consumers={},
    if(returnedFailure)results.push({key,action,status:'failed',
     consumerStatus,errorClass:'ConsumerReturnedFailure',
     error:'consumer-returned-failure:'+(consumerStatus??'false')});
-   else results.push({key,action,status:'completed',consumerStatus});
+   else{
+    const proof=action==='rerun'&&['index-breadth-same-window','recovery-dimension-series'].includes(key)
+     ?require('./dtl-original-market-consumers').readOriginalMarketProjectionProof(key,out):null;
+    results.push({key,action,status:'completed',consumerStatus,...(proof?{originalProjection:proof}:{})});
+   }
   }catch(e){
    // Failure evidence is retained per key; the raw error may carry private
    // paths/payloads, so only a bounded class/message crosses this boundary.

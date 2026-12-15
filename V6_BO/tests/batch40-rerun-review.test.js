@@ -21,9 +21,9 @@ function setup(t){
 }
 
 test('#9 registry gaps name every catalog key with its owner; no fake consumer',()=>{
- const registered=['fund-flow-receipt','extreme-session-coverage'];
+ const registered=['fund-flow-receipt','extreme-session-coverage','index-breadth-same-window','recovery-dimension-series'];
  assert.deepEqual(Object.keys(DTL_RERUN_CONSUMERS),registered);
- assert.equal(DTL_RERUN_CONSUMER_GAPS.length,DTL_READINESS_CATALOG.length-2);
+ assert.equal(DTL_RERUN_CONSUMER_GAPS.length,DTL_READINESS_CATALOG.length-registered.length);
  assert.deepEqual(DTL_RERUN_CONSUMER_GAPS.map(g=>g.key),
   DTL_READINESS_CATALOG.filter(c=>!registered.includes(c.key)).map(c=>c.key));
  for(const gap of DTL_RERUN_CONSUMER_GAPS){
@@ -35,10 +35,10 @@ test('#9 registry gaps name every catalog key with its owner; no fake consumer',
  }
  const report=dtlRerunRegistryReport();
  assert.equal(report.totalKeys,DTL_READINESS_CATALOG.length);
- assert.equal(report.registeredConsume,2);
- assert.equal(report.registeredWithdraw,2);
- assert.equal(report.fullyRegistered,2);
- assert.equal(report.gaps.length,report.totalKeys-2);
+ assert.equal(report.registeredConsume,registered.length);
+ assert.equal(report.registeredWithdraw,registered.length);
+ assert.equal(report.fullyRegistered,registered.length);
+ assert.equal(report.gaps.length,report.totalKeys-registered.length);
  assert.equal(report.acceptanceClaimed,false);
  assert.deepEqual(report.gaps.map(g=>g.key),DTL_RERUN_CONSUMER_GAPS.map(g=>g.key));
  for(const key of registered){
@@ -54,7 +54,7 @@ test('#9 registry gaps name every catalog key with its owner; no fake consumer',
  const full=dtlRerunRegistryReport({[key]:{consume:()=>{},withdraw:()=>{}}});
  assert.equal(full.fullyRegistered,1);
  assert.equal(full.gaps.some(g=>g.key===key),false);
- assert.equal(dtlRerunConsumerMap(DTL_RERUN_CONSUMERS).registeredConsume,2);
+ assert.equal(dtlRerunConsumerMap(DTL_RERUN_CONSUMERS).registeredConsume,registered.length);
 });
 
 test('#10 producer freeze reads back next session with original identity, price, version',t=>{

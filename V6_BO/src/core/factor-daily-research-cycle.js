@@ -491,7 +491,7 @@ module.exports.projectRecentMarketCoverage=projectRecentMarketCoverage;
 // Optional private close evidence for the existing daily research driver.
 // The file's actual bytes are pinned; declared receipt/licence/QS fields are
 // retained as declarations, never promoted to independent certification.
-function readCloseMarketResearchEvidence(filename,{asOf=Date.now()}={}){
+function readCloseMarketResearchEvidence(filename,{asOf=Date.now(),includeOriginalMeasurements=false}={}){
  if(!Number.isSafeInteger(asOf)||asOf<946684800000||asOf>=4102444800000)throw Error('收盘研究时钟无效');
  let receipt;
  try{receipt=require('./bounded-evidence-json').readBoundedJsonEvidence(filename,
@@ -532,7 +532,8 @@ function readCloseMarketResearchEvidence(filename,{asOf=Date.now()}={}){
  // The receipt hash identifies the declared snapshot version. It does not
  // authenticate the source; the private file itself is pinned separately.
  const measurement=(row,value,scope,unit)=>({date:row.tradeDate,value,knownAt:currentDay(row.knownAt),
-  source:row.source,version:row.receiptHash,scope,unit});
+  source:row.source,version:row.receiptHash,scope,unit,
+  ...(includeOriginalMeasurements?{knownTimestamp:row.knownAt,recordedTimestamp:row.recordedAt}:{})});
  const breadth=commonBreadth?known.map(r=>measurement(r,r.advancers/r.universeCount,r.universeBasis,'ratio')):[];
  const volumes=known.map(r=>({row:r,raw:snapshots.find(s=>s?.tradeDate===r.tradeDate)}));
  const volumeComparable=volumes.length>0&&volumes.every(x=>Number.isFinite(x.raw?.volume)&&x.raw.volume>=0&&
@@ -557,7 +558,8 @@ function readCloseMarketResearchEvidence(filename,{asOf=Date.now()}={}){
       ['conflict','retracted','withdrawn','revoked','sourceConflict','quoteSourceConflict','synthetic','simulated','mock','fixture'].some(k=>e[k]===true)||
       ['conflict','retracted','withdrawn','revoked','invalid'].includes(e.status))continue;
    rows.push({date:row.tradeDate,knownAt:currentDay(e.knownAt),source:e.source,version:e.version,
-    scope:e.scope,unit:e.unit,value:e.value,receiptHash:row.receiptHash});
+    scope:e.scope,unit:e.unit,value:e.value,receiptHash:row.receiptHash,
+    ...(includeOriginalMeasurements?{knownTimestamp:e.knownAt,recordedTimestamp:recorded}:{})});
   }
   if(rows.every(r=>r.scope===rows[0].scope&&r.unit===rows[0].unit&&r.source===rows[0].source))
    dimensions[dim]=rows;
@@ -575,10 +577,16 @@ function readCloseMarketResearchEvidence(filename,{asOf=Date.now()}={}){
  const artificial=supplied.some(x=>['synthetic','simulated','mock','fixture'].some(k=>x[k]===true));
  const formed=regime.projectRecoveryResearchCandidate({recovery:artificial?null:recovery,
   capital:artificial?null:capital,declaration:d.qs?.recoveryDeclaration??null});
+ // Internal original rerun consumer only. The normal daily research view
+ // continues to expose the existing projections, never the measurement rows.
+ const originalMeasurements=includeOriginalMeasurements?{dimensions,
+  eligible:!artificial&&!['retracted','withdrawn','revoked','conflict','sourceConflict','quoteSourceConflict'].some(k=>d[k]===true)&&
+   !['conflict','retracted','withdrawn','revoked','invalid'].includes(d.status)}:null;
  return {schemaVersion:1,mode:d.mode,inputSha256:require('node:crypto').createHash('sha256').update(receipt.raw).digest('hex'),asOf,
   coverage,extreme,rebound,regimes,recovery,capital,
   recoveryCandidate:{status:formed.status,dimensions:formed.candidate?.dimensions??[],reason:formed.reason??null,evidenceFingerprint:formed.evidenceFingerprint??null},
   units:{turnoverComparable:amountsComparable,volumeComparable,fundsComparable},
+  ...(originalMeasurements?{originalMeasurements}:{}),
   canTrade:false,canNotify:false,acceptanceClaimed:false,
   sourceAuthenticityVerified:false,qsRulingVerified:false};
 }
