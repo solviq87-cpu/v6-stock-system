@@ -1,0 +1,3 @@
+Verified 8 private file commitments, 45 records, 743 auction rows.
+Same-day paired ranks (sealed higher / broken higher / tied): 105 125 23
+December reported misses / sealed / broken / next-day promotions: 194 187 7 39

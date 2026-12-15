@@ -1,0 +1,711 @@
+{
+  "scope": "retrospective-reported-discovery-and-missed-limit-pools-only",
+  "inputs": {
+    "learn-missed-seals.json": "7202408e0e2ce746554f714c7eb372fd9cf42af58d420f45f9e04c500ce6331f",
+    "auction-log.json": "82f277cb2929c76547446f9159e71337df31e41fdb0066aeb7cb1d408f6233c2",
+    "close-review-limit-pools.json": "4ffa1c5a65fc3a37d1fc20f86051cc340e7324827dc71208555773bb3b94ab5c",
+    "close-review-2026-11-24.json": "f164c11b6845adeca068c11ff6975da12707bab451836599ba796312c0fac810",
+    "close-review-2026-11-26.json": "a2803c877f72efa62bf4ab3018972ebb6fbccfa6bf7ab6f0047678cbe9e3fb29",
+    "close-review-2026-12-08.json": "d7752df80919c2019f75fef85aab3c471a05cca0d95a80c7ffa843a3f4517fec",
+    "close-review-2026-12-09.json": "3bdff425041ab7ee34698662564f2679125b41c58a4e14400faf2d3215c791ea",
+    "close-review-2026-12-10.json": "b56337a58c8b4928887dea4a9301900586c12aca5ecf33a523db00d2f873130e"
+  },
+  "calendar": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+  "updatedAt": "2026-12-12T12:15:49.075Z",
+  "rows": 45,
+  "days": [
+    {
+      "day": "2026-11-23",
+      "open": true,
+      "rows": 2,
+      "distinctBodies": 2,
+      "sharedMisses": 119,
+      "versions": [
+        {
+          "copies": 1,
+          "sealed": 138,
+          "discovered": 19,
+          "missed": 119
+        },
+        {
+          "copies": 1,
+          "sealed": 146,
+          "discovered": 20,
+          "missed": 126
+        }
+      ]
+    },
+    {
+      "day": "2026-11-24",
+      "open": true,
+      "rows": 1,
+      "distinctBodies": 1,
+      "sharedMisses": 28,
+      "versions": [
+        {
+          "copies": 1,
+          "sealed": 55,
+          "discovered": 27,
+          "missed": 28
+        }
+      ]
+    },
+    {
+      "day": "2026-11-25",
+      "open": true,
+      "rows": 3,
+      "distinctBodies": 2,
+      "sharedMisses": 25,
+      "versions": [
+        {
+          "copies": 3,
+          "sealed": 51,
+          "discovered": 26,
+          "missed": 25
+        }
+      ]
+    },
+    {
+      "day": "2026-11-26",
+      "open": true,
+      "rows": 1,
+      "distinctBodies": 1,
+      "sharedMisses": 39,
+      "versions": [
+        {
+          "copies": 1,
+          "sealed": 66,
+          "discovered": 27,
+          "missed": 39
+        }
+      ]
+    },
+    {
+      "day": "2026-11-27",
+      "open": true,
+      "rows": 1,
+      "distinctBodies": 1,
+      "sharedMisses": 381,
+      "versions": [
+        {
+          "copies": 1,
+          "sealed": 426,
+          "discovered": 45,
+          "missed": 381
+        }
+      ]
+    },
+    {
+      "day": "2026-11-28",
+      "open": false,
+      "rows": 1,
+      "distinctBodies": 1,
+      "sharedMisses": 410,
+      "versions": [
+        {
+          "copies": 1,
+          "sealed": 426,
+          "discovered": 16,
+          "missed": 410
+        }
+      ]
+    },
+    {
+      "day": "2026-11-29",
+      "open": false,
+      "rows": 4,
+      "distinctBodies": 1,
+      "sharedMisses": 410,
+      "versions": [
+        {
+          "copies": 4,
+          "sealed": 426,
+          "discovered": 16,
+          "missed": 410
+        }
+      ]
+    },
+    {
+      "day": "2026-12-02",
+      "open": true,
+      "rows": 1,
+      "distinctBodies": 1,
+      "sharedMisses": 425,
+      "versions": [
+        {
+          "copies": 1,
+          "sealed": 426,
+          "discovered": 1,
+          "missed": 425
+        }
+      ]
+    },
+    {
+      "day": "2026-12-04",
+      "open": true,
+      "rows": 13,
+      "distinctBodies": 2,
+      "sharedMisses": 21,
+      "versions": [
+        {
+          "copies": 1,
+          "sealed": 30,
+          "discovered": 7,
+          "missed": 23
+        },
+        {
+          "copies": 12,
+          "sealed": 37,
+          "discovered": 7,
+          "missed": 30
+        }
+      ]
+    },
+    {
+      "day": "2026-12-05",
+      "open": false,
+      "rows": 1,
+      "distinctBodies": 1,
+      "sharedMisses": 30,
+      "versions": [
+        {
+          "copies": 1,
+          "sealed": 37,
+          "discovered": 7,
+          "missed": 30
+        }
+      ]
+    },
+    {
+      "day": "2026-12-08",
+      "open": true,
+      "rows": 1,
+      "distinctBodies": 1,
+      "sharedMisses": 94,
+      "versions": [
+        {
+          "copies": 1,
+          "sealed": 94,
+          "discovered": 0,
+          "missed": 94
+        }
+      ]
+    },
+    {
+      "day": "2026-12-09",
+      "open": true,
+      "rows": 8,
+      "distinctBodies": 1,
+      "sharedMisses": 47,
+      "versions": [
+        {
+          "copies": 8,
+          "sealed": 47,
+          "discovered": 0,
+          "missed": 47
+        }
+      ]
+    },
+    {
+      "day": "2026-12-10",
+      "open": true,
+      "rows": 1,
+      "distinctBodies": 1,
+      "sharedMisses": 53,
+      "versions": [
+        {
+          "copies": 1,
+          "sealed": 59,
+          "discovered": 6,
+          "missed": 53
+        }
+      ]
+    },
+    {
+      "day": "2026-12-11",
+      "open": true,
+      "rows": 4,
+      "distinctBodies": 2,
+      "sharedMisses": 54,
+      "versions": [
+        {
+          "copies": 1,
+          "sealed": 54,
+          "discovered": 0,
+          "missed": 54
+        },
+        {
+          "copies": 3,
+          "sealed": 57,
+          "discovered": 0,
+          "missed": 57
+        }
+      ]
+    },
+    {
+      "day": "2026-12-12",
+      "open": false,
+      "rows": 3,
+      "distinctBodies": 1,
+      "sharedMisses": 57,
+      "versions": [
+        {
+          "copies": 3,
+          "sealed": 57,
+          "discovered": 0,
+          "missed": 57
+        }
+      ]
+    }
+  ],
+  "missingDays": [
+    "2026-12-01",
+    "2026-12-03",
+    "2026-12-07"
+  ],
+  "weekendOverlap": 410,
+  "auctionDays": [
+    {
+      "day": "2026-11-23",
+      "rows": 64,
+      "strong": 45,
+      "sub": 19,
+      "signalClocks": 0
+    },
+    {
+      "day": "2026-11-24",
+      "rows": 170,
+      "strong": 50,
+      "sub": 120,
+      "signalClocks": 0
+    },
+    {
+      "day": "2026-11-25",
+      "rows": 52,
+      "strong": 44,
+      "sub": 8,
+      "signalClocks": 0
+    },
+    {
+      "day": "2026-11-26",
+      "rows": 163,
+      "strong": 43,
+      "sub": 120,
+      "signalClocks": 0
+    },
+    {
+      "day": "2026-11-27",
+      "rows": 127,
+      "strong": 66,
+      "sub": 61,
+      "signalClocks": 0
+    },
+    {
+      "day": "2026-11-30",
+      "rows": 167,
+      "strong": 47,
+      "sub": 120,
+      "signalClocks": 0
+    }
+  ],
+  "dates": [
+    {
+      "day": "2026-11-24",
+      "reportReceivedAt": "2026-11-25T06:40:31.779Z",
+      "sourceTimestamp": null,
+      "closePools": {
+        "sealed": 55,
+        "broken": 68,
+        "pairReceipt": null
+      },
+      "reported": {
+        "sealed": 55,
+        "discovered": 27,
+        "missed": 28
+      },
+      "matchedMisses": {
+        "total": 28,
+        "sealed": 28,
+        "broken": 0,
+        "unmatched": 0
+      },
+      "firstSealBefore093600": 18,
+      "firstSealTimeUnknown": 0,
+      "multipleBoards": 14,
+      "medianComparisons": [
+        {
+          "cond": "gap",
+          "discovered": 4.5,
+          "missed": 7.5249999999999995
+        },
+        {
+          "cond": "turnover",
+          "discovered": 6.18335,
+          "missed": 2.935725
+        },
+        {
+          "cond": "capYi",
+          "discovered": 64.8,
+          "missed": 50.45
+        }
+      ],
+      "auction": {
+        "strong": {
+          "total": 50,
+          "sealed": 21,
+          "broken": 8,
+          "unmatched": 21
+        },
+        "sub": {
+          "total": 120,
+          "sealed": 1,
+          "broken": 0,
+          "unmatched": 119
+        },
+        "strongInMissList": 0,
+        "subInMissList": 1,
+        "scoreMedianSealed": 30,
+        "scoreMedianBroken": 33,
+        "matchedScoreComparison": {
+          "byScore": [
+            {
+              "score": 56,
+              "sealed": 1,
+              "broken": 0
+            },
+            {
+              "score": 49,
+              "sealed": 1,
+              "broken": 0
+            },
+            {
+              "score": 46,
+              "sealed": 0,
+              "broken": 1
+            },
+            {
+              "score": 41,
+              "sealed": 1,
+              "broken": 0
+            },
+            {
+              "score": 38,
+              "sealed": 1,
+              "broken": 0
+            },
+            {
+              "score": 36,
+              "sealed": 1,
+              "broken": 0
+            },
+            {
+              "score": 35,
+              "sealed": 1,
+              "broken": 2
+            },
+            {
+              "score": 34,
+              "sealed": 1,
+              "broken": 1
+            },
+            {
+              "score": 32,
+              "sealed": 1,
+              "broken": 1
+            },
+            {
+              "score": 31,
+              "sealed": 1,
+              "broken": 0
+            },
+            {
+              "score": 30,
+              "sealed": 2,
+              "broken": 0
+            },
+            {
+              "score": 29,
+              "sealed": 1,
+              "broken": 1
+            },
+            {
+              "score": 26,
+              "sealed": 5,
+              "broken": 1
+            },
+            {
+              "score": 24,
+              "sealed": 2,
+              "broken": 0
+            },
+            {
+              "score": 23,
+              "sealed": 2,
+              "broken": 1
+            }
+          ],
+          "higherSealed": 67,
+          "higherBroken": 89,
+          "tied": 12,
+          "independentPairs": null
+        }
+      }
+    },
+    {
+      "day": "2026-11-26",
+      "reportReceivedAt": "2026-11-27T06:54:54.873Z",
+      "sourceTimestamp": null,
+      "closePools": {
+        "sealed": 65,
+        "broken": 29,
+        "pairReceipt": null
+      },
+      "reported": {
+        "sealed": 66,
+        "discovered": 27,
+        "missed": 39
+      },
+      "matchedMisses": {
+        "total": 39,
+        "sealed": 39,
+        "broken": 0,
+        "unmatched": 0
+      },
+      "firstSealBefore093600": 11,
+      "firstSealTimeUnknown": 0,
+      "multipleBoards": 5,
+      "medianComparisons": [
+        {
+          "cond": "gap",
+          "discovered": 2.44,
+          "missed": 0.83
+        },
+        {
+          "cond": "turnover",
+          "discovered": 14.83972,
+          "missed": 7.18863
+        },
+        {
+          "cond": "capYi",
+          "discovered": 67.6,
+          "missed": 50.8
+        }
+      ],
+      "auction": {
+        "strong": {
+          "total": 43,
+          "sealed": 17,
+          "broken": 5,
+          "unmatched": 21
+        },
+        "sub": {
+          "total": 120,
+          "sealed": 2,
+          "broken": 0,
+          "unmatched": 118
+        },
+        "strongInMissList": 0,
+        "subInMissList": 1,
+        "scoreMedianSealed": 29,
+        "scoreMedianBroken": 29,
+        "matchedScoreComparison": {
+          "byScore": [
+            {
+              "score": 64,
+              "sealed": 1,
+              "broken": 0
+            },
+            {
+              "score": 57,
+              "sealed": 1,
+              "broken": 0
+            },
+            {
+              "score": 40,
+              "sealed": 2,
+              "broken": 0
+            },
+            {
+              "score": 38,
+              "sealed": 0,
+              "broken": 1
+            },
+            {
+              "score": 37,
+              "sealed": 1,
+              "broken": 0
+            },
+            {
+              "score": 35,
+              "sealed": 1,
+              "broken": 0
+            },
+            {
+              "score": 33,
+              "sealed": 0,
+              "broken": 1
+            },
+            {
+              "score": 32,
+              "sealed": 2,
+              "broken": 0
+            },
+            {
+              "score": 29,
+              "sealed": 3,
+              "broken": 2
+            },
+            {
+              "score": 26,
+              "sealed": 1,
+              "broken": 0
+            },
+            {
+              "score": 23,
+              "sealed": 5,
+              "broken": 1
+            }
+          ],
+          "higherSealed": 38,
+          "higherBroken": 36,
+          "tied": 11,
+          "independentPairs": null
+        }
+      }
+    },
+    {
+      "day": "2026-12-08",
+      "reportReceivedAt": "2026-12-09T06:49:54.390Z",
+      "sourceTimestamp": null,
+      "closePools": {
+        "sealed": 108,
+        "broken": 25,
+        "pairReceipt": null
+      },
+      "reported": {
+        "sealed": 94,
+        "discovered": 0,
+        "missed": 94
+      },
+      "matchedMisses": {
+        "total": 94,
+        "sealed": 94,
+        "broken": 0,
+        "unmatched": 0
+      },
+      "firstSealBefore093600": 17,
+      "firstSealTimeUnknown": 0,
+      "multipleBoards": 11,
+      "medianComparisons": [],
+      "nextSession": {
+        "day": "2026-12-09",
+        "eligible": 94,
+        "alsoSealed": 13,
+        "promoted": 13
+      }
+    },
+    {
+      "day": "2026-12-09",
+      "reportReceivedAt": "2026-12-10T04:58:10.616Z",
+      "sourceTimestamp": null,
+      "closePools": {
+        "sealed": 53,
+        "broken": 21,
+        "pairReceipt": "retained-same-pair"
+      },
+      "reported": {
+        "sealed": 47,
+        "discovered": 0,
+        "missed": 47
+      },
+      "matchedMisses": {
+        "total": 47,
+        "sealed": 47,
+        "broken": 0,
+        "unmatched": 0
+      },
+      "firstSealBefore093600": 11,
+      "firstSealTimeUnknown": 0,
+      "multipleBoards": 12,
+      "medianComparisons": [],
+      "nextSession": {
+        "day": "2026-12-10",
+        "eligible": 47,
+        "alsoSealed": 12,
+        "promoted": 12
+      }
+    },
+    {
+      "day": "2026-12-10",
+      "reportReceivedAt": "2026-12-11T07:06:41.175Z",
+      "sourceTimestamp": null,
+      "closePools": {
+        "sealed": 59,
+        "broken": 30,
+        "pairReceipt": "retained-same-pair"
+      },
+      "reported": {
+        "sealed": 59,
+        "discovered": 6,
+        "missed": 53
+      },
+      "matchedMisses": {
+        "total": 53,
+        "sealed": 46,
+        "broken": 7,
+        "unmatched": 0
+      },
+      "firstSealBefore093600": 18,
+      "firstSealTimeUnknown": 0,
+      "multipleBoards": 12,
+      "medianComparisons": [
+        {
+          "cond": "gap",
+          "discovered": -0.975,
+          "missed": -0.37
+        },
+        {
+          "cond": "turnover",
+          "discovered": 3.7975250000000003,
+          "missed": 5.4472
+        },
+        {
+          "cond": "capYi",
+          "discovered": 184.35000000000002,
+          "missed": 38.7
+        }
+      ],
+      "nextSession": {
+        "day": "2026-12-11",
+        "eligible": 46,
+        "alsoSealed": 14,
+        "promoted": 14
+      }
+    }
+  ],
+  "decemberRecurrence": {
+    "securityDays": 194,
+    "symbols": 166,
+    "countsByAppearances": [
+      143,
+      18,
+      5
+    ]
+  },
+  "dec11Versions": [
+    {
+      "reported": 54,
+      "alsoSealed": 54
+    },
+    {
+      "reported": 57,
+      "alsoSealed": 57
+    }
+  ],
+  "matchedDaysStrongRows": 93,
+  "matchedDaysStrongSymbols": 88,
+  "decisionTimeVerified": false,
+  "fullMarketCertified": false,
+  "statisticalAdvantageVerified": false,
+  "netReturn": null
+}
