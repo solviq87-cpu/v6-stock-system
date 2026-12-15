@@ -1,0 +1,218 @@
+[
+  {
+    "day": "2026-11-20",
+    "sha256": "071d39496b9fa1962193c4c84f2b95641f209765901c36649e50da727585e69a",
+    "revision": "ceeb5323dcd7ed69",
+    "distribution": {
+      "source": "打板客收盘涨跌分布",
+      "scope": "沪深京 A 股（含 ST）",
+      "day": "2026-11-20",
+      "kind": "market-distribution",
+      "adv": 313,
+      "dec": 5236,
+      "flat": 23,
+      "observed": 5572,
+      "total": 5580,
+      "knownAt": 1795361760029,
+      "quoteAt": 1795160495000
+    }
+  },
+  {
+    "day": "2026-11-23",
+    "sha256": "355231c56c0d88ff769bfe3e1d1154cba248bd07539ea2e068ca2ff514982c70",
+    "revision": "5bf96689f824f800",
+    "distribution": {
+      "source": "打板客收盘涨跌分布",
+      "scope": "沪深京 A 股（含 ST）",
+      "day": "2026-11-23",
+      "kind": "market-distribution",
+      "adv": 4658,
+      "dec": 783,
+      "flat": 129,
+      "observed": 5570,
+      "total": 5581,
+      "knownAt": 1795426292487,
+      "quoteAt": 1795419961000
+    }
+  },
+  {
+    "day": "2026-11-24",
+    "sha256": "861395ba83d49055f69a76728528491b517fb00ffb11fd8748ef2258e9e25a53",
+    "revision": "e22de44712d9be0e",
+    "distribution": {
+      "source": "打板客收盘涨跌分布",
+      "scope": "沪深京 A 股（含 ST）",
+      "day": "2026-11-24",
+      "kind": "market-distribution",
+      "adv": 1952,
+      "dec": 3498,
+      "flat": 126,
+      "observed": 5576,
+      "total": 5581,
+      "knownAt": 1795519501394,
+      "quoteAt": 1795506614000
+    }
+  },
+  {
+    "day": "2026-11-25",
+    "sha256": "241923f90d5350b946b7656373f3992d665fb216c4008f5e4f5578fd1d1fc3ae",
+    "revision": "f8022147d85e7fc2",
+    "distribution": {
+      "source": "打板客收盘涨跌分布",
+      "scope": "沪深京 A 股（含 ST）",
+      "day": "2026-11-25",
+      "kind": "market-distribution",
+      "adv": 586,
+      "dec": 4926,
+      "flat": 61,
+      "observed": 5573,
+      "total": 5581,
+      "knownAt": 1795598951921,
+      "quoteAt": 1795592454000
+    }
+  },
+  {
+    "day": "2026-11-26",
+    "sha256": "cb79a946357fbde9b5820b045071df2414d59fd83031d23f7ceeb2fa801c9545",
+    "revision": "da74a8e0a8e34dbc",
+    "distribution": {
+      "source": "打板客收盘涨跌分布",
+      "scope": "沪深京 A 股（含 ST）",
+      "day": "2026-11-26",
+      "kind": "market-distribution",
+      "adv": 1766,
+      "dec": 3642,
+      "flat": 170,
+      "observed": 5578,
+      "total": 5581,
+      "knownAt": 1795681850631,
+      "quoteAt": 1795679143000
+    }
+  },
+  {
+    "day": "2026-11-27",
+    "sha256": "200297e81d67742084b6fedb371dbbbfb7e67682b30c02d58b18ec36ca83eb77",
+    "revision": "9538b3f59f2da38a",
+    "distribution": {
+      "source": "打板客收盘涨跌分布",
+      "scope": "沪深京 A 股（含 ST）",
+      "day": "2026-11-27",
+      "kind": "market-distribution",
+      "adv": 5382,
+      "dec": 181,
+      "flat": 13,
+      "observed": 5576,
+      "total": 5581,
+      "knownAt": 1795831680680,
+      "quoteAt": 1795765261000
+    }
+  },
+  {
+    "day": "2026-11-30",
+    "sha256": "7ac21a3bb91ef5b5d0f99fd6b66f076e3f94134bd39ba341e684fd2b4b9eba32",
+    "revision": "fd4b48bb72b42f86",
+    "distribution": {
+      "source": "打板客收盘涨跌分布",
+      "scope": "沪深京 A 股（含 ST）",
+      "day": "2026-11-30",
+      "kind": "market-distribution",
+      "adv": 4958,
+      "dec": 525,
+      "flat": 95,
+      "observed": 5578,
+      "total": 5581,
+      "knownAt": 1796051082172,
+      "quoteAt": 1796024471000
+    }
+  },
+  {
+    "day": "2026-12-01",
+    "sha256": "682facf3e5f40243c37a8547df2b6cc585dd509ae55f2578bd344ce698d60899",
+    "revision": "0e41b83ddfa9b1c7",
+    "distribution": {
+      "source": "打板客收盘涨跌分布",
+      "scope": "沪深京 A 股（含 ST）",
+      "day": "2026-12-01",
+      "kind": "market-distribution",
+      "adv": 1533,
+      "dec": 3904,
+      "flat": 136,
+      "observed": 5573,
+      "total": 5581,
+      "knownAt": 1796115430435,
+      "quoteAt": 1796110878000
+    }
+  },
+  {
+    "day": "2026-12-02",
+    "sha256": "1b769a810ce9b7035d3b9aa6d49f45d41143fb27283e0a06bfc7d314058097c0",
+    "revision": "f8885a77363b5607",
+    "distribution": {
+      "source": "打板客收盘涨跌分布",
+      "scope": "沪深京 A 股（含 ST）",
+      "day": "2026-12-02",
+      "kind": "market-distribution",
+      "adv": 3803,
+      "dec": 1598,
+      "flat": 174,
+      "observed": 5575,
+      "total": 5582,
+      "knownAt": 1796202287568,
+      "quoteAt": 1796197263000
+    }
+  },
+  {
+    "day": "2026-12-03",
+    "sha256": "a04d7ae7f6584734c9617af8d6dccb5e6ec3e6e56a7e2d54e6b878ecef382848",
+    "revision": "cdbceeeef9e02b34",
+    "distribution": {
+      "source": "打板客收盘涨跌分布",
+      "scope": "沪深京 A 股（含 ST）",
+      "day": "2026-12-03",
+      "kind": "market-distribution",
+      "adv": 3534,
+      "dec": 1866,
+      "flat": 176,
+      "observed": 5576,
+      "total": 5583,
+      "knownAt": 1796323633810,
+      "quoteAt": 1796283666000
+    }
+  },
+  {
+    "day": "2026-12-04",
+    "sha256": "f31b5e8333f1c6305882e8e7e403777bc8b7b97da017f80d6ae8e8b7c639e076",
+    "revision": "edeedaa2d912bbb6",
+    "distribution": {
+      "source": "打板客收盘涨跌分布",
+      "scope": "沪深京 A 股（含 ST）",
+      "day": "2026-12-04",
+      "kind": "market-distribution",
+      "adv": 460,
+      "dec": 5096,
+      "flat": 22,
+      "observed": 5578,
+      "total": 5582,
+      "knownAt": 1796393835232,
+      "quoteAt": 1796374126000
+    }
+  },
+  {
+    "day": "2026-12-07",
+    "sha256": "c4d140e08058027661c6f753493c6d1009766f11e7f85f1fad4560940115f415",
+    "revision": "db893f259f3884a8",
+    "distribution": {
+      "source": "打板客收盘涨跌分布",
+      "scope": "沪深京 A 股（含 ST）",
+      "day": "2026-12-07",
+      "kind": "market-distribution",
+      "adv": 1556,
+      "dec": 3887,
+      "flat": 135,
+      "observed": 5578,
+      "total": 5582,
+      "knownAt": 1796633040656,
+      "quoteAt": 1796632525000
+    }
+  }
+]
