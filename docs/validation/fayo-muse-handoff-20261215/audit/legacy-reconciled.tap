@@ -1,0 +1,11 @@
+✔ official desktop and phone native entry, service and worker use a single release cache version (27.222348ms)
+✔ legacy recovery desktop and phone retain their historical version and exact approved bytes (11.248562ms)
+✔ research UI script URL is bumped after explanation and episode changes (1.970038ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 167.387659

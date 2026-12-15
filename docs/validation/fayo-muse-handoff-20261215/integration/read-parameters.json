@@ -1,0 +1,78 @@
+[
+  {
+    "url": "/api/kline-marks?code=600000",
+    "role": "view",
+    "ok": true,
+    "keys": [
+      "ok",
+      "code",
+      "name",
+      "asOf",
+      "replica",
+      "canSeePaper",
+      "syncedAt",
+      "algo",
+      "flow",
+      "flowWhy",
+      "wash",
+      "paperHidden"
+    ],
+    "flowAvailable": false,
+    "canSeePaper": false,
+    "elapsedMs": 7739
+  },
+  {
+    "url": "/api/kline-marks?code=600000",
+    "role": "edit",
+    "ok": true,
+    "keys": [
+      "ok",
+      "code",
+      "name",
+      "asOf",
+      "replica",
+      "canSeePaper",
+      "syncedAt",
+      "algo",
+      "flow",
+      "flowWhy",
+      "wash",
+      "paper"
+    ],
+    "flowAvailable": false,
+    "canSeePaper": true,
+    "elapsedMs": 8
+  },
+  {
+    "url": "/api/research/stock-observations?symbol=600000&provider=eastmoney",
+    "role": "edit",
+    "ok": true,
+    "keys": [
+      "ok",
+      "result"
+    ],
+    "elapsedMs": 129
+  },
+  {
+    "url": "/api/signals/evidence?code=600000&date=2026-12-15",
+    "role": "edit",
+    "ok": true,
+    "keys": [
+      "ok",
+      "schemaVersion",
+      "canTrade",
+      "records",
+      "total"
+    ],
+    "elapsedMs": 6
+  },
+  {
+    "url": "/api/research/automatic-evidence?symbol=600000",
+    "role": "edit",
+    "ok": false,
+    "http": null,
+    "errorType": "TimeoutError",
+    "keys": [],
+    "elapsedMs": 15006
+  }
+]

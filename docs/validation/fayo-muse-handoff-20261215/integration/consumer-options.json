@@ -1,0 +1,59 @@
+[
+  {
+    "url": "/api/decision-sector-context?date=2026-12-15",
+    "role": "view",
+    "ok": true,
+    "keys": [
+      "ok",
+      "day",
+      "sectorsDay",
+      "rows",
+      "coverage",
+      "missing",
+      "canTrade",
+      "canNotify"
+    ],
+    "elapsedMs": 57
+  },
+  {
+    "url": "/api/decision-sector-context?date=2026-12-15",
+    "role": "edit",
+    "ok": true,
+    "keys": [
+      "ok",
+      "day",
+      "sectorsDay",
+      "rows",
+      "coverage",
+      "missing",
+      "canTrade",
+      "canNotify"
+    ],
+    "elapsedMs": 5
+  },
+  {
+    "url": "/api/research/paper-account?accountId=local_test",
+    "role": "edit",
+    "ok": true,
+    "keys": [
+      "ok",
+      "empty",
+      "account",
+      "report"
+    ],
+    "elapsedMs": 4
+  },
+  {
+    "url": "/api/research/automatic-evidence?symbol=600000",
+    "role": "edit",
+    "ok": false,
+    "http": 422,
+    "errorType": "ApiError",
+    "keys": [
+      "ok",
+      "error",
+      "reuse"
+    ],
+    "elapsedMs": 11845
+  }
+]

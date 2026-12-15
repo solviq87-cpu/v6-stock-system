@@ -1,0 +1,16 @@
+✔ remaining list matches ledger unaccepted set (no fixed progress counts) (3.395626ms)
+✔ diff flags drift in either direction without modifying inputs (6.182143ms)
+✔ empty or malformed ledgers fail closed, never consistent (0.66099ms)
+✔ duplicate or malformed ids cannot mask drift (29.560504ms)
+✔ all-accepted non-empty ledger with empty remaining is consistent (0.564291ms)
+✔ readLedgerProjection consumes original ledger files read-only, fail-closed on missing (19.608421ms)
+✔ current remainder keeps original sentences, owners and whole items distinct from accepted individual rows (1.28667ms)
+✔ DTL original80 saved evidence remains verifiable through the full regression entry (31242.85181ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31380.439345
