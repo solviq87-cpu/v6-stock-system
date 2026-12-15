@@ -8,6 +8,7 @@ const {isDeepStrictEqual}=require('node:util');
 const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
 const {originalMarketInputIdentities,matchesDeclaredRow}=require('./dtl-original-market-consumers');
 const {projectLiquidityRerun}=require('./dtl-original-liquidity-rerun');
+const {dailyEligibilityProjection}=require('./dtl-original-pattern-eligibility-rerun');
 const {aShareCalendarDate}=require('./a-share-calendar');
 const {researchInstant}=require('./observed-market-timing');
 const {digest}=require('./research-workspace-store');
@@ -390,6 +391,7 @@ const ADAPTERS=Object.freeze({
  'auction-minute-method-receipt':auctionMethod,
  'event-original-receipt':eventChain,
  'recovery-contract-receipt':recoveryContract,
+ 'daily-eligibility-receipt':dailyEligibilityProjection,
  'trading-rule-contract-receipt':datedTradingRule,
  'liquidity-original-receipt':projectLiquidityRerun,
  'frozen-cohort-maturity':frozenCohort,

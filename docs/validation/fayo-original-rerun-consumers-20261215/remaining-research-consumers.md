@@ -1,6 +1,6 @@
 # 原80.p现有补跑调用接续
 
-基线为 `deac1393de18789031d5b391351b7753b5fbfa06`。原目录仍为 17 个键，原先通过独审的四个调用方沿用各自消费和撤回。本组接通 12 个键，当前共 16 个键有消费和撤回，剩 1 个仍未接通。合成控制驱动了原函数，未执行新的真实市场研究，未启用生产定时器，也没有新增验收。
+基线为 `deac1393de18789031d5b391351b7753b5fbfa06`。原目录仍为 17 个键，原先通过独审的四个调用方沿用各自消费和撤回。本组接通其余 13 个键，共 17 个键有消费和撤回。合成控制驱动了原函数，未执行新的真实市场研究，未启用生产定时器，也没有新增验收。
 
 ## 私有输入与结果
 
@@ -19,6 +19,7 @@
 | `auction-minute-method-receipt` 16.a/16.b/17.a | 用实读 `method.id/version/hash` 与原分钟 `bars` 调用 `projectAuctionIntradayWindows`，要求当时可知、股数、未复权及原方法定义。 | 真竞价、开盘和弱化/放量窗口的描述。没有用价格或成交量推断资金背离。 |
 | `event-original-receipt` 23.a | `createAnnouncementChain` 消费内含原公告正文摘要、当时可知与修订序列的 `documents`；按主题和原事件根核当前实际生效版本。 | 有效链只读研究；撤销、并行修订冲突和伪造正文均不推进状态。 |
 | `recovery-contract-receipt` 30.a | 以原 `contract`、已知的原结束观察 `anchor` 及 `tradeDates/dimensions` 调用 `projectRecoveryOrder`。必须有实际锚点声明字节、返回逐维原序列指纹；没有自行构造阈值。 | 只计算原声明锚点之后的恢复顺序，保不恢复、未确认。不能据声明认证市场已经结束极端阶段。 |
+| `daily-eligibility-receipt` 32.h/32.j | `inputs` 保存原 `signal/plan/rules/fees/market` 文本和 SHA，回执 `receiptHash` 绑定原计划。形态形成日、证券、形态 ID/版本进入原计划信号，另核原确认、进出规则和费用及同股完整交易日价量，再调用 `replayParticipationPlan`。 | 一个原回执绑定一个已有计划。相同原执行假设下分别记录假设性平仓、未平、未成交和路径歧义，只在原函数算出时保留扣费结果。未保存的真实计划/市场资料和真实成交保持未知。 |
 | `trading-rule-contract-receipt` 36.h | `historicalSecurityState / atLockedLimit / limitPct` 核 `sessions` 逐股逐日板型、ST、有效开盘前时钟与未复权价，执行原买卖两侧规则。 | 保留涨跌停阻断和原适用规则，不冒实际成交。 |
 | `liquidity-original-receipt` 40.a | `inputs` 分别保存 `cohort/features/receipt/liquidity` 四份原 JSON 文本和 SHA，量额件 SHA 与回执 `receiptHash` 一致。同源同口径完整原冻结队列经 `qualified`、`settingsFor` 和 `reservation` 后调用 `capacityScenarios`。三个原函数及默认配置与预算等值校验通过，运行从 `src/core/dtl40-capacity-intake.js` 加载。 | 原容量和估算现金缓冲保留，市值组是模型外分组，不能认证成交或因果。模拟 Docker 的 `/app` 扁平源码目录完成回调与封存；部署无需原审计文档。 |
 | `frozen-cohort-maturity` 09.l/m/n/q、41.a–d、50.e | `freezeEvents` 原事件按原 journal hash 复核，`reviews` 绑定同一冻结行、实际决策及报价时钟、交易日历与成熟原窗。经原行情档案重放后调用 `projectFrozenReviewDiagnostics`。 | 已到期仍缺价的窗口保留，已观察值依旧是毛价格变化。无独立净收益、模型效应或新增控制样本认证。 |
@@ -27,8 +28,8 @@
 | `style-membership-pit` 21.a/21.b | 原 `cohorts` 中逐股冻结时的可见总市值和来源进入 `buildSizePartition`，阅览相对小/大固定分组。 | 分组限该冻结切面，没有行情期末后补市值或擅自认证成长、价值和策略胜出。 |
 | `ablation-independent-sample` 48.c/48.e | 原 `periods` 的参考与独立样本逐证券日期对照双腿实际值、来源和成本口径，沿 `pairedClusterInterval / assessAblationEvidence` 计算。 | 样本同向或反向结果均保留。没有独验 p 值时保留仅描述，不自动删除任何因子。 |
 
-## 仍未注册的原入口
+## 真实运行仍需原件
 
-- `daily-eligibility-receipt`（32.h/32.j）：已验的原形态环境分层是价格标签沿用。六形态来源只给 ID、规则版本、命中状态及计数，没有原形成日信号到按原规则进出决策的身份桥。现有组合回放限定四套原生策略；价格标签或阻断原因不能作为形态实际成交净结果。需要 C/QS 原证券、形态版本和交易日对应的可执行决策与时钟，以及 DAT/C 的实际进出资格、可成交价量、规则/费用及未成交原因。
+- `daily-eligibility-receipt`（32.h/32.j）：已验的原形态环境分层价格标签沿用。C/QS 仍需提供原证券、形态版本和交易日对应的真实计划、决策时钟及执行规则，DAT/C 需给同股各交易日进出资格、原价量、费用及未成交原因。研究回放保留假设性标签；原真实成交、净后效和 80.p 的持续运行仍待原件与实际运行记录。
 
 最早修前注册控制记录 4 ≠ 14，容量单键注册前及目录修复前均实际为 `completed-with-failures`。首个接线控制还保留错用非规范测试 hash 的实际失败。最终六文件 55/55 通过，零跳过。保留原独立容量档案 `consumer.cjs` 字节及 SHA-256 `6b032059f0454831e2991bf75f66ed2249dc36347f30830e6449433e097bf07d`。原源证据及验证日志留在仓外 `/workspace/recovery-evidence/rerun-remaining-*.{tap,log}`，旧市场试验及旧完整 CI 未重复执行。
