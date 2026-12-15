@@ -2,8 +2,9 @@
 // ⛔ 背景：平台已有 em.fetchGlobal()(外围指数 S.global)、em.fetchSectorFlow()(板块主力净流入 S.sectors)、
 //    lhbMapCached()(龙虎榜，供规则引擎)。本模块补平台【缺】的 live 源：
 //    北向(hk2sh+hk2sz)/南向(sh2hk，港股通)/商品(金油银)/财报(RPT_LICO_FN_CPD)/两融。
-// ⛔ 诚实降级（本网络上游确不可达，绝不造假）：两融、解禁、增减持、机构调研、舆情、汇率 ——
+// ⛔ 诚实降级（本网络上游确不可达，绝不造假）：解禁、增减持、机构调研、舆情、汇率 ——
 //    东财 datacenter 这些 reportName 均「报表配置不存在」、gtimg 汇率 none_match → 标记为 error，不假实现。
+//    两融已改走沪深交易所官网汇总（2026-12-15 实测可达，见 fetchMargin），东财失效报表已移除。
 //    付费/注册源（期权/期指/筹码L2/盘口逐笔/另类 U/V 组）按用户「付费不要」跳过。
 // ⛔ 纪律（沿用平台）：① fetch 失败保留上一次有效值，不抹空；② atomicWrite 落盘；
 //    ③ 限流/超时快速失败，不轰炸；④ 双实例各自从其 IP 抓取（云/本机都可达东财腾讯）。
@@ -110,49 +111,140 @@ async function fetchCommodities() {
  return {gold:m.hf_GC??null,oil:m.hf_CL??null,silver:m.hf_SI??null,receivedAt,source:'tencent',...displayOnly};
 }
 
-// ── 两融余额 ── 东财 datacenter 全部 reportName「报表配置不存在」（本网络上游不通），诚实标记不可达，不造假
-const MARGIN_CANDIDATES = ['RPT_RZRQ_TOTALNEW', 'RPT_MARGIN_TRADE_SUM'];
+// ── 两融余额（沪+深交易所汇总，T+1 日频）──
+// 2026-12-15 本机实测（零费用）：
+//   上交所 query.sse.com.cn/marketdata/tradedata/queryMargin.do（tabType= 汇总，须 Referer，
+//     research-curl 已对该域注入官方 Referer）→ pageHelp.data[]，opDate=YYYYMMDD，
+//     rzye(融资余额)/rqylje(融券余额)/rzmre(融资买入)/rzrqjyzl(两融总余额) 单位均为元，
+//     rqmcl(融券卖出量) 单位股。2026-12-14：rzye=1153535532551（11535.36亿）。
+//   深交所 www.szse.cn/api/report/ShowReport/data?CATALOGID=1837_xxpl&TABKEY=tab1&txtDate=YYYY-MM-DD
+//     → [{metadata:{subname:日期,cols:{jrrzye:'融资余额<br>(亿元)',...}},data:[{jrrzye:'10,403.74',...}]}]
+//     金额单位亿元（带千分位字符串）；未发布/非交易日 subname='' 且 data=[]（实测 12-15/12-13）。
+//   合计口径只含沪+深、明示不含北交所（北交所约占全市场 0.3%，冒充全市场即造假）。
+//   东财 datacenter 两融报表（RPT_RZRQ_TOTALNEW/RPT_MARGIN_TRADE_SUM）实测「报表配置不存在」，
+//   已移除，不再每分钟打必失败请求。两融 T+1 日频，抓取降频为每小时至多一次（见 fetchMarginThrottled）。
+const MARGIN_MIN_INTERVAL_MS = 60 * 60 * 1000;
 const marginNumber = value => {
   if (typeof value !== 'number' && (typeof value !== 'string' || !/^\d+(?:\.\d+)?$/.test(value))) return null;
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 ? n : null;
+};
+// 深交所亿元字符串（可带千分位）→ 元；格式不严谨一律拒绝，不猜单位。
+const marginYiToCny = value => {
+  if (typeof value !== 'string' || !/^\d{1,3}(?:,\d{3})*(?:\.\d+)?$|^\d+(?:\.\d+)?$/.test(value)) return null;
+  const n = Number(value.replace(/,/g, ''));
+  return Number.isFinite(n) && n >= 0 ? n * 1e8 : null;
 };
 function marginDay(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?: 00:00:00)?$/.test(value)) return null;
   const day=value.slice(0,10), at=Date.parse(day+'T00:00:00Z');
   return Number.isFinite(at) && new Date(at).toISOString().slice(0,10)===day ? day : null;
 }
-function normalizeMarginResponse(json, reportName, receivedAt) {
-  if (!MARGIN_CANDIDATES.includes(reportName) || !Number.isSafeInteger(receivedAt) || receivedAt<=0 || receivedAt>=8e15 ||
-      json?.success!==true || !Array.isArray(json.result?.data) || json.result.data.length!==1) return null;
-  const row=json.result.data[0], date=marginDay(row?.DATE);
-  if (!date || date>new Date(receivedAt+28800000).toISOString().slice(0,10)) return null;
-  const rzBalance=marginNumber(row.RZYE), rqBalance=marginNumber(row.RQYE), rzBalanceSzReported=marginNumber(row.RZYE_SZ);
-  // Distinct source fields cannot replace one another; zero is an observation.
-  if ([rzBalance,rqBalance,rzBalanceSzReported].every(n=>n===null)) return null;
-  return {date,rzBalance,rqBalance,rzBuy:marginNumber(row.RZJME),rqSell:marginNumber(row.RQMCL),
-    rzBalanceSzReported,reportName,receivedAt,sourceQuoteAt:null,
-    scope:'provider-reported-fields-unverified',verifiedLive:false,canTrade:false};
-}
-async function fetchMargin() {
-  let lastErr = '';
-  for (const rn of MARGIN_CANDIDATES) {
-    try {
-      const j = await jget(`https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=${rn}&columns=ALL&source=WEB&client=WEB&pageSize=1`);
-      const normalized = normalizeMarginResponse(j,rn,Date.now());
-      if (normalized) return normalized;
-      lastErr = (j && j.message) || '空数据:' + rn;
-    } catch (e) {
-      if(e?.code==='MARKET_RESTRICTED'||[401,403,429].includes(e?.status??e?.response?.status))throw e;
-      lastErr = e.message;
-    }
+const marginCompactDay = value => typeof value==='string' && /^\d{8}$/.test(value)
+  ? marginDay(value.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3')) : null;
+// 量级守卫：单所融资余额现为万亿级（2026-12 沪 1.15e12、深 1.04e12 元）。
+// 单位若被上游改成亿元/万元而未察觉，数值会差 1e4~1e8 倍——落在守卫外直接拒绝该所数据。
+const marginPlausible = rz => rz !== null && rz >= 1e11 && rz <= 1e14;
+function normalizeSseMarginSummary(json, receivedAt) {
+  if (!extClock(receivedAt) || !Array.isArray(json?.pageHelp?.data)) return [];
+  const today = extDay(receivedAt), rows = [], seen = new Set();
+  for (const row of json.pageHelp.data) {
+    const date = marginCompactDay(row?.opDate);
+    // 汇总行 stockCode 必须为空；带代码的是明细行，混入即拒绝（防口径串台）。
+    if (!date || date > today || (row.stockCode != null && row.stockCode !== '') || seen.has(date)) continue;
+    const rzBalance = marginNumber(row.rzye), rqBalance = marginNumber(row.rqylje), total = marginNumber(row.rzrqjyzl);
+    if (!marginPlausible(rzBalance) || rqBalance === null || total === null) continue;
+    // 总余额必须与融资+融券自洽（实测精确相等），防字段语义/单位漂移。
+    if (Math.abs(total - rzBalance - rqBalance) > Math.max(1e6, total * 1e-6)) continue;
+    seen.add(date);
+    rows.push({ exchange:'sse', date, rzBalance, rqBalance, rzBuy:marginNumber(row.rzmre),
+      rqSellShares:marginNumber(row.rqmcl), totalBalance:total, unit:'CNY' });
   }
-  throw new Error('两融源暂不可达(东财datacenter报表未注册:' + lastErr + ')');
+  return rows.sort((a,b)=>b.date.localeCompare(a.date));
+}
+function normalizeSzseMarginSummary(json, requestedDate, receivedAt) {
+  if (!extClock(receivedAt) || !marginDay(requestedDate) || !Array.isArray(json) || json.length !== 1) return null;
+  const tab = json[0], meta = tab?.metadata;
+  // 日期不符拒绝：subname 必须等于请求日，未发布时 subname=''、data=[]。
+  if (meta?.catalogid !== '1837_xxpl' || meta?.tabkey !== 'tab1' || meta?.subname !== requestedDate) return null;
+  // 单位标签必须仍是亿元；上游改单位时拒绝而不是按旧倍率换算。
+  if (!/亿元/.test(meta.cols?.jrrzye || '') || !/亿元/.test(meta.cols?.jrrjye || '')) return null;
+  if (!Array.isArray(tab.data) || tab.data.length !== 1) return null;
+  const row = tab.data[0];
+  const rzBalance = marginYiToCny(row.jrrzye), rqBalance = marginYiToCny(row.jrrjye), total = marginYiToCny(row.jrrzrjye);
+  if (!marginPlausible(rzBalance) || rqBalance === null || total === null) return null;
+  // 深市亿元两位小数，总额与分项允许舍入差（实测 10403.74+110.09=10513.83 vs 10513.84）。
+  if (Math.abs(total - rzBalance - rqBalance) > 5e6) return null;
+  const rqSellYiShares = marginNumber(typeof row.jrrjmc==='string' ? row.jrrjmc.replace(/,/g,'') : row.jrrjmc);
+  return { exchange:'szse', date:requestedDate, rzBalance, rqBalance, rzBuy:marginYiToCny(row.jrrzmr),
+    rqSellShares:rqSellYiShares === null ? null : rqSellYiShares * 1e8, totalBalance:total, unit:'CNY' };
+}
+// 双所同日才合并为合计；单所缺失或双所日期不一致 → partial，rzBalance/rqBalance 置 null，
+// 绝不拿单所冒充沪深合计。分所数值保留在 exchanges 供面板明示。
+function combineMarginSummaries(sse, szse, receivedAt) {
+  if (!extClock(receivedAt) || (!sse && !szse)) return null;
+  const exchanges = { sse:sse || null, szse:szse || null };
+  const base = { receivedAt, source:'sse+szse', sourceQuoteAt:null, unit:'CNY', exchanges,
+    rzBalanceSzReported:szse ? szse.rzBalance : null, ...displayOnly };
+  if (sse && szse && sse.date === szse.date) {
+    const sum = key => sse[key] === null || szse[key] === null ? null : sse[key] + szse[key];
+    return { ...base, date:sse.date, partial:false, scope:'sse+szse-summary-ex-bse',
+      rzBalance:sse.rzBalance + szse.rzBalance, rqBalance:sse.rqBalance + szse.rqBalance,
+      rzBuy:sum('rzBuy'), rqSellShares:sum('rqSellShares') };
+  }
+  const present = sse || szse;
+  return { ...base, date:sse && szse ? null : present.date, partial:true,
+    scope:(sse && szse ? 'sse+szse-date-mismatch' : present.exchange + '-only') + '-partial-ex-bse',
+    rzBalance:null, rqBalance:null, rzBuy:null, rqSellShares:null };
+}
+const marginRestricted = e => e?.code === 'MARKET_RESTRICTED' || [401,403,429].includes(e?.status ?? e?.response?.status);
+const marginDayOffset = (day, offset) => new Date(Date.parse(day + 'T00:00:00Z') + offset * 86400000).toISOString().slice(0,10);
+async function fetchMargin() {
+  const startedAt = Date.now();
+  if (!extClock(startedAt)) throw Error('两融采集时钟无效');
+  const today = extDay(startedAt), errors = [];
+  let sseRows = [];
+  try {
+    const begin = marginDayOffset(today,-12).replace(/-/g,'');
+    const j = await jget('https://query.sse.com.cn/marketdata/tradedata/queryMargin.do?isPagination=true&pageHelp.pageSize=10&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=5&stockCode=&beginDate=' + begin + '&endDate=' + today.replace(/-/g,'') + '&tabType=');
+    sseRows = normalizeSseMarginSummary(j, Date.now());
+    if (!sseRows.length) errors.push('上交所汇总无有效行');
+  } catch (e) { if (marginRestricted(e)) throw e; errors.push('上交所:' + e.message); }
+  // 深市按候选日逐日查：优先与沪市同日（深市晚发布时回退到双所共同最新日），
+  // 沪市不可用时从昨日往前探 4 天求深市单所 partial。至多 3~4 次请求、每小时一轮。
+  const candidates = sseRows.length ? sseRows.slice(0,3).map(r=>r.date)
+    : [-1,-2,-3,-4].map(n=>marginDayOffset(today,n));
+  let szse = null;
+  for (const date of candidates) {
+    try {
+      const j = await jget('https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1837_xxpl&TABKEY=tab1&txtDate=' + date);
+      szse = normalizeSzseMarginSummary(j, date, Date.now());
+      if (szse) break;
+    } catch (e) { if (marginRestricted(e)) throw e; errors.push('深交所:' + e.message); break; }
+  }
+  if (!szse && !errors.some(x=>x.startsWith('深交所'))) errors.push('深交所汇总未发布或无有效行');
+  const sse = szse ? (sseRows.find(r=>r.date===szse.date) || null) : (sseRows[0] || null);
+  const combined = combineMarginSummaries(sse, szse, Date.now());
+  if (combined) return combined;
+  throw new Error('两融源暂不可达(沪深交易所汇总:' + errors.join(';') + ')');
+}
+// T+1 日频降频：每小时至多真实抓取一次；间隔内复用上次结果（receivedAt 不刷新，
+// 不冒充新抓取）或重抛上次错误（mergeExt 保留旧值+stale），不再 60 秒一轮打交易所。
+let _marginAttempt = { at:0, result:null, error:null };
+async function fetchMarginThrottled() {
+  const now = Date.now();
+  if (_marginAttempt.at && now - _marginAttempt.at < MARGIN_MIN_INTERVAL_MS) {
+    if (_marginAttempt.result) return _marginAttempt.result;
+    throw _marginAttempt.error;
+  }
+  _marginAttempt = { at:now, result:null, error:null };
+  try { const result = await fetchMargin(); _marginAttempt.result = result; return result; }
+  catch (e) { _marginAttempt.error = e; throw e; }
 }
 
 // ── 财报（业绩预告/财报季，A股年报季报）── datacenter-web RPT_LICO_FN_CPD（2026-10-13 实测可用）
 //    行含 BASIC_EPS/PARENT_NETPROFIT/YSTZ(营收同比)/SJLTZ(净利润同比)/DATATYPE(2025年 年报)。
-//    南向/北向/商品/两融走 kamt/datacenter 其它报表；解禁/增减持/调研/舆情/汇率 本网络报表未注册→诚实降级(见 fetchMargin 同因)。
+//    解禁/增减持/调研/舆情/汇率 本网络报表未注册→诚实降级。
 const FIN_URL = 'https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_LICO_FN_CPD&columns=SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_MARKET,REPORTDATE,BASIC_EPS,PARENT_NETPROFIT,YSTZ,SJLTZ,DATATYPE,UPDATE_DATE&pageSize=40&sortColumns=UPDATE_DATE&sortTypes=-1&source=WEB&client=WEB';
 function normalizeFinancialPage(j,receivedAt){
  if(!extClock(receivedAt)||j?.success!==true||!Array.isArray(j.result?.data)||!j.result.data.length||j.result.data.length>40)
@@ -199,7 +291,7 @@ async function fetchFinancials() {
 async function fetchAll() {
   const snap = { time: new Date().toLocaleString('zh-CN'), items: {}, ok: {}, fail: {} };
   let connect; const sharedConnect=()=>connect??=readConnect();
-  const tasks = [['north',()=>fetchNorth(sharedConnect())], ['south',()=>fetchSouth(sharedConnect())], ['commodities', fetchCommodities], ['margin', fetchMargin], ['financials', fetchFinancials]];
+  const tasks = [['north',()=>fetchNorth(sharedConnect())], ['south',()=>fetchSouth(sharedConnect())], ['commodities', fetchCommodities], ['margin', fetchMarginThrottled], ['financials', fetchFinancials]];
   for (const [k, fn] of tasks) {
     try { snap.items[k] = await fn(); snap.ok[k] = true; }
     catch (e) { snap.fail[k] = e.message; }
@@ -270,4 +362,4 @@ function initExternalData(S, { isPrimary = true, intervalMs = 60 * 1000 } = {}) 
   return { tick };
 }
 
-module.exports = { initExternalData, fetchAll, loadExt, mergeExt, EXT_FILE, normalizeMarginResponse };
+module.exports = { initExternalData, fetchAll, loadExt, mergeExt, EXT_FILE, normalizeSseMarginSummary, normalizeSzseMarginSummary, combineMarginSummaries, MARGIN_MIN_INTERVAL_MS };
