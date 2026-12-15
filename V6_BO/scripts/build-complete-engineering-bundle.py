@@ -18,7 +18,7 @@ import zipfile
 SHA = re.compile(r"[0-9a-f]{40}\Z")
 BUNDLE_ROOT = "V6_FULL_{short}/"
 STAMP = (2026, 11, 14, 0, 0, 0)
-MAX_FILES = 12000
+MAX_FILES = 13000  # repo tree was 11997 files at dev 3618cbcc; cap raised for growth, still bounded
 MAX_FILE_BYTES = 100 * 1024 * 1024
 MAX_TOTAL_BYTES = 512 * 1024 * 1024
 PRIVATE_DIRS = {".fayo-owner-recovery", ".git", "node_modules", "__pycache__", ".workbuddy", ".kline_cache", ".pytest_cache"}
