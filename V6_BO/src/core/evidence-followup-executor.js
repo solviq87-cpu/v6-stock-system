@@ -2,6 +2,28 @@
 // Existing scheduler integration only: no new timer, worker, data provider,
 // database, or wire call. All bindings come from the existing trusted owner.
 // Adapter success is not evidence; reread the original archive after a call.
+//
+// Consumer status (batch40 #15, verified): RESEARCH-ISOLATED, deliberately
+// not wired into the health/evidence main chain. No production owner exists
+// yet that can supply the trusted bindings this executor requires
+// (authorize, readExisting archive, cadence, routeFor, ownerEpoch) without
+// inventing a new scheduler, archive or authorization surface — and the
+// DTL rerun consumer registry that might one day own it is a separate
+// batch/boundary. Wiring it to a fabricated owner would manufacture
+// evidence activity, so it stays test-only until a real owner registers.
+// tests/ops-consumer-status.test.js locks both halves: no production file
+// references this module, and the isolation metadata below stays truthful.
+// Activation requires: a named production owner, its original archive
+// readback, original cadence/route bindings, and owner-epoch revocation —
+// then this block and the isolation test must be updated together.
+const EVIDENCE_FOLLOWUP_ISOLATION=Object.freeze({
+ status:'research-isolated',productionConsumer:null,
+ researchOnly:true,canTrade:false,canNotify:false,canTrain:false,
+ accountMutated:false,productionWeightsChanged:false,independentlyVerified:false,
+ activationRequirements:Object.freeze([
+  'named-production-owner','original-archive-readback',
+  'original-cadence-and-route-bindings','owner-epoch-revocation']),
+});
 const {assessEvidence,matchEvidenceSupply,planEvidenceFollowup,compareEvidenceAssessments}=require('./evidence-contract');
 const stamp=v=>Number.isSafeInteger(v)&&v>0&&v<=253402300799999;
 const epochOK=v=>Number.isSafeInteger(v)&&v>=0||typeof v==='string'&&v.length>0&&v.length<=128;
@@ -80,4 +102,4 @@ async function runEvidenceFollowup(demand,{clock=Date.now,ownerEpoch,authorize,r
   return finish();
  }catch{reason='archive-or-owner-callback-failed';return finish();}
 }
-module.exports={runEvidenceFollowup};
+module.exports={runEvidenceFollowup,EVIDENCE_FOLLOWUP_ISOLATION};

@@ -1,4 +1,10 @@
 'use strict';
+// Consumer status (batch40 #15, verified): WIRED. server.js _pushHealthTick
+// is the production consumer — it calls operationalHealthFailures for task/
+// trace scan faults, last-push delivery faults, funds-supplement faults and
+// news-coverage faults, each under its own daily alert key. This module is
+// not an orphan; tests/ops-consumer-status.test.js locks that wiring so it
+// cannot silently regress to test-only.
 // Only fixed labels leave the process. Supplier bodies and task error strings
 // may contain private configuration and must never enter an operations notice.
 function operationalHealthFailures({tasks={},labels={},news,lastPush,fundsSupplement,trace,now}={}) {
