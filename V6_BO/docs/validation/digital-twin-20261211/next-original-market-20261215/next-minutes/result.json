@@ -1,0 +1,340 @@
+{
+  "plan": "8ce307f65d2c851a4af45fd191087aec5633f932a87550f60028cbe7d3330955",
+  "methods": {
+    "research/shortline-minute-archive.js": "af870e60d05d6fc159379049f7af11da3b3d57d99bf86d7c71db2bd709df99e1",
+    "core/observed-market-timing.js": "100aeef5e738f1af7955837c3b398667dcb4355a544390528e2c18a923c92d63",
+    "core/market-mechanism-risk.js": "76032355abd768072c39f621d05f836834322c802a6b595dc91d6389d730ae60",
+    "core/daily-turnover-sanity.js": "1cc58d39ad9dbe1cc1c29942708cd89b9e5e1ef5dc0f599bce6f01c3be1e37f2"
+  },
+  "manifestSHA": "246f844ceeb6081ae6faf9f9e75d4fb5f4c03efa2ad93549345c53fb9a718b5d",
+  "archiveCutoff": "2026-12-15T16:53:00.000+08:00",
+  "sessions": [
+    {
+      "day": "2026-11-20",
+      "code": "603960",
+      "period": "5m",
+      "files": [
+        {
+          "file": "links-603960.json.gz",
+          "bytes": 148,
+          "sha256": "62a998a9cb5a91bcf2f465bff7054d207762382858dc70ca5f39fab943e49273",
+          "decodedBytes": 169,
+          "decodedSha256": "89aa5cc58a8700a547707d8f86121076d79a3288d3fe46287149000d1bce434d",
+          "payloadSHA": "5f0cf9799b19c57883a728b7c0d51a5cb9bc057e954ba2156f69bbd5ef11189c"
+        },
+        {
+          "file": "stock-603960-5m.json.gz",
+          "bytes": 1004,
+          "sha256": "02b2e0d121aa70aad035f3cb96b95fd067360eb6222a2f47c9868dc2a78f7672",
+          "decodedBytes": 21749,
+          "decodedSha256": "b0be05b5932b6d077f640e00798bb1cf1381f361a14dacac10676153bbe60994",
+          "payloadSHA": "266e2a002c3a583ab2206c7fdb76d0977f4e36dcd46f49fa5eb3ae7122460aab"
+        }
+      ],
+      "sources": [
+        "V6/tencent"
+      ],
+      "rawHashClaims": [
+        "0e1d8298c84b52696b71066d64cd4a11dc52bb10e87d4efa576f8a2e02614e57"
+      ],
+      "barCount": 48,
+      "missingEndpoints": [],
+      "zeroVolume": 0,
+      "stockUnadjustedShares": true,
+      "sessionFlags": {
+        "opened": [
+          "09:35"
+        ],
+        "closed": [
+          "15:00"
+        ]
+      },
+      "turnoverSession": "legacy-without-dispute-history",
+      "amountBarChecks": {
+        "not-supplied": 48
+      },
+      "clockAudit": {
+        "rawReceipts": [
+          "2026-11-23T10:53:35.570+08:00"
+        ],
+        "linksKnown": "2026-11-23T10:55:08.986+08:00",
+        "firstReadable": [
+          "2026-11-23T10:55:08.986+08:00"
+        ],
+        "lowerBoundAfterEndpointMs": [
+          244508986,
+          264008986
+        ],
+        "visibleByMinuteEnd": 0,
+        "visibleWithinMinute": 0,
+        "afterCloseReceipt": 48
+      },
+      "auctionTiming": {
+        "status": "unknown",
+        "reason": "invalid-duplicate-or-lookahead-row",
+        "auctionEvidence": null
+      },
+      "opening": {
+        "from": "09:35",
+        "to": "11:30",
+        "laterBars": 23,
+        "firstBelow": "09:45",
+        "minLaterPct": -1.393443
+      },
+      "steps": {
+        "comparable": 46,
+        "down": 5,
+        "flat": 34,
+        "up": 7,
+        "worstDown": {
+          "from": "09:55",
+          "to": "10:00",
+          "pct": -0.660611
+        }
+      },
+      "response": {
+        "status": "descriptive-unverified",
+        "complete": 0,
+        "partial": 5,
+        "segments": {
+          "eventAt->detectedAt": {
+            "count": 0,
+            "medianMs": null,
+            "maxMs": null
+          },
+          "detectedAt->dataUpdatedAt": {
+            "count": 0,
+            "medianMs": null,
+            "maxMs": null
+          },
+          "dataUpdatedAt->strategyRespondedAt": {
+            "count": 0,
+            "medianMs": null,
+            "maxMs": null
+          },
+          "strategyRespondedAt->notifiedAt": {
+            "count": 0,
+            "medianMs": null,
+            "maxMs": null
+          }
+        }
+      },
+      "maxHighToLaterCloseDrop": {
+        "from": "09:35",
+        "to": "10:00",
+        "pct": -4.372019
+      },
+      "breakouts": [
+        {
+          "volume": "higher",
+          "count": 1,
+          "held": 1,
+          "failed": 0,
+          "unknown": 0
+        },
+        {
+          "volume": "equal",
+          "count": 0,
+          "held": 0,
+          "failed": 0,
+          "unknown": 0
+        },
+        {
+          "volume": "lower",
+          "count": 0,
+          "held": 0,
+          "failed": 0,
+          "unknown": 0
+        }
+      ],
+      "stateSegments": [
+        {
+          "first": "09:35",
+          "last": "11:30",
+          "bars": 24,
+          "directUpDownChanges": 4,
+          "directionTransitions": 5,
+          "aba": 2
+        },
+        {
+          "first": "13:05",
+          "last": "15:00",
+          "bars": 24,
+          "directUpDownChanges": 0,
+          "directionTransitions": 0,
+          "aba": 0
+        }
+      ]
+    },
+    {
+      "day": "2026-11-27",
+      "code": "603960",
+      "period": "1m",
+      "files": [
+        {
+          "file": "links-603960.json.gz",
+          "bytes": 148,
+          "sha256": "f44f9f319ebc225a8a5dcfe5b599e7e4b06e7fd3d9bfdfc5b36453a9284189ca",
+          "decodedBytes": 169,
+          "decodedSha256": "9fc8fea2891cbfb9044c6468709b6ff01e0e77251b38e354b3969978645faef2",
+          "payloadSHA": "d07d26c8f39113ca32fef1361a4fdb2bcd0064cd0c06036cf9c2142a2b4d6591"
+        },
+        {
+          "file": "stock-603960-1m.json.gz",
+          "bytes": 4835,
+          "sha256": "70f007fa47bd9c85b44fd009ab9022d896520d6a0b210d16fdfc0cb1076571bf",
+          "decodedBytes": 112629,
+          "decodedSha256": "40bfead7d1a7aaf7bf8e2fc13d97614ea95ba296b2b823608c0b2216fead3999",
+          "payloadSHA": "f93e67edc8d086284f0a933b3b647edae2f48c89bd4712d11d650b1a223a8e24"
+        }
+      ],
+      "sources": [
+        "V6/eastmoney"
+      ],
+      "rawHashClaims": [
+        "73122b015b40b9280cc3ad8defd467ea8f88bcd68d9a063cbeda9fb8f7e8dfdc"
+      ],
+      "barCount": 240,
+      "missingEndpoints": [],
+      "zeroVolume": 1,
+      "stockUnadjustedShares": true,
+      "sessionFlags": {
+        "opened": [
+          "09:31"
+        ],
+        "closed": [
+          "15:00"
+        ]
+      },
+      "turnoverSession": "available",
+      "amountBarChecks": {
+        "in-range": 239,
+        "no-trades": 1
+      },
+      "clockAudit": {
+        "rawReceipts": [
+          "2026-11-29T13:34:28.788+08:00"
+        ],
+        "linksKnown": "2026-11-29T13:34:35.565+08:00",
+        "firstReadable": [
+          "2026-11-29T13:34:35.565+08:00"
+        ],
+        "lowerBoundAfterEndpointMs": [
+          167675565,
+          187415565
+        ],
+        "visibleByMinuteEnd": 0,
+        "visibleWithinMinute": 0,
+        "afterCloseReceipt": 240
+      },
+      "auctionTiming": {
+        "status": "unknown",
+        "reason": "invalid-duplicate-or-lookahead-row",
+        "auctionEvidence": null
+      },
+      "opening": {
+        "from": "09:31",
+        "to": "11:30",
+        "laterBars": 119,
+        "firstBelow": "09:36",
+        "minLaterPct": -3.92435
+      },
+      "steps": {
+        "comparable": 236,
+        "down": 62,
+        "flat": 113,
+        "up": 61,
+        "worstDown": {
+          "from": "09:35",
+          "to": "09:36",
+          "pct": -2.535211
+        }
+      },
+      "response": {
+        "status": "descriptive-unverified",
+        "complete": 0,
+        "partial": 62,
+        "segments": {
+          "eventAt->detectedAt": {
+            "count": 0,
+            "medianMs": null,
+            "maxMs": null
+          },
+          "detectedAt->dataUpdatedAt": {
+            "count": 0,
+            "medianMs": null,
+            "maxMs": null
+          },
+          "dataUpdatedAt->strategyRespondedAt": {
+            "count": 0,
+            "medianMs": null,
+            "maxMs": null
+          },
+          "strategyRespondedAt->notifiedAt": {
+            "count": 0,
+            "medianMs": null,
+            "maxMs": null
+          }
+        }
+      },
+      "maxHighToLaterCloseDrop": {
+        "from": "09:31",
+        "to": "09:50",
+        "pct": -7.129799
+      },
+      "breakouts": [
+        {
+          "volume": "higher",
+          "count": 3,
+          "held": 2,
+          "failed": 1,
+          "unknown": 0
+        },
+        {
+          "volume": "equal",
+          "count": 0,
+          "held": 0,
+          "failed": 0,
+          "unknown": 0
+        },
+        {
+          "volume": "lower",
+          "count": 1,
+          "held": 1,
+          "failed": 0,
+          "unknown": 0
+        }
+      ],
+      "stateSegments": [
+        {
+          "first": "09:31",
+          "last": "11:30",
+          "bars": 120,
+          "directUpDownChanges": 62,
+          "directionTransitions": 74,
+          "aba": 36
+        },
+        {
+          "first": "13:01",
+          "last": "14:58",
+          "bars": 118,
+          "directUpDownChanges": 6,
+          "directionTransitions": 7,
+          "aba": 5
+        },
+        {
+          "first": "15:00",
+          "last": "15:00",
+          "bars": 1,
+          "directUpDownChanges": 0,
+          "directionTransitions": null,
+          "aba": null
+        }
+      ]
+    }
+  ],
+  "marketInstantCertified": false,
+  "signalObserved": false,
+  "canTrade": false,
+  "canNotify": false
+}
