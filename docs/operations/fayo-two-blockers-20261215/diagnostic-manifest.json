@@ -1,0 +1,23 @@
+[
+  {
+    "path": "src/research/market-recovery.js",
+    "sizeBefore": 23971,
+    "sha256Before": "c0653bfe8b9325e96fd3237f5e888ec543c35c56eab8aad5ef85599f5b4ee93b",
+    "size": 26492,
+    "sha256": "1db1e762dc824f99f460cfd941879b8c8e42949509bd1ae3ec256b87987c0e90"
+  },
+  {
+    "path": "src/research/shortline-archive-capacity.js",
+    "sizeBefore": 5853,
+    "sha256Before": "d6558d62678339d2d9dbb0d07b08b756f92cbbb33c2031da6cc4d677a548cb32",
+    "size": 6944,
+    "sha256": "e59d35ce3a1450dd24a711f3b2892c81e6e76b70407795ef73dfb763f4e985bf"
+  },
+  {
+    "path": "src/server/research-workspace-job.js",
+    "sizeBefore": 21148,
+    "sha256Before": "3acfb7e40a323601038ad806e324bf265935185a85ddee91d7544597e6880de0",
+    "size": 21318,
+    "sha256": "62e226a33aa0eb74ddc0fdb3b372034bb7250a4d15b4d0672ffa3acf60200d6c"
+  }
+]

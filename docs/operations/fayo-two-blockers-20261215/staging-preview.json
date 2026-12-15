@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "sessionId": "mxowbs9c-4dcd002389",
+  "gate": {
+    "ok": true,
+    "failures": [],
+    "records": [],
+    "scope": {
+      "enabled": true,
+      "closureSize": 0,
+      "testOnlyPaths": []
+    },
+    "mode": "semantic+baseline+scope"
+  },
+  "files": [
+    {
+      "path": "src/research/market-recovery.js",
+      "sha256": "1db1e762dc824f99f460cfd941879b8c8e42949509bd1ae3ec256b87987c0e90",
+      "bytes": 26492,
+      "currentSha256": "c0653bfe8b9325e96fd3237f5e888ec543c35c56eab8aad5ef85599f5b4ee93b",
+      "changed": true
+    },
+    {
+      "path": "src/research/shortline-archive-capacity.js",
+      "sha256": "e59d35ce3a1450dd24a711f3b2892c81e6e76b70407795ef73dfb763f4e985bf",
+      "bytes": 6944,
+      "currentSha256": "d6558d62678339d2d9dbb0d07b08b756f92cbbb33c2031da6cc4d677a548cb32",
+      "changed": true
+    },
+    {
+      "path": "src/server/research-workspace-job.js",
+      "sha256": "62e226a33aa0eb74ddc0fdb3b372034bb7250a4d15b4d0672ffa3acf60200d6c",
+      "bytes": 21318,
+      "currentSha256": "3acfb7e40a323601038ad806e324bf265935185a85ddee91d7544597e6880de0",
+      "changed": true
+    }
+  ],
+  "changedCount": 3,
+  "targetSha": "",
+  "version": "20261205aa",
+  "note": "全部文件完整且统一门禁通过，可执行 deploy_commit 原子部署"
+}

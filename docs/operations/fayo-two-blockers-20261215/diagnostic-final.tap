@@ -1,0 +1,37 @@
+TAP version 13
+# Subtest: failed archive emits finite fresh input flags without promoting values or leaking supplier text
+ok 1 - failed archive emits finite fresh input flags without promoting values or leaking supplier text
+  ---
+  duration_ms: 67.517938
+  ...
+# [market-recovery] archive MARKET_ARCHIVE_MEMORY_PRESSURE
+# [market-recovery] archive-input {"day":"2026-11-20","observedAt":1795420800000,"fullBreadthObserved":false,"sourceFailureCounts":{},"sourceStates":[],"daily":[{"date":"2026-11-20","fields":["upLimit"]}]}
+# Subtest: H02 memory pressure keeps only measured resource fields and clears on recovery and day change
+ok 2 - H02 memory pressure keeps only measured resource fields and clears on recovery and day change
+  ---
+  duration_ms: 65.341603
+  ...
+# Subtest: capacity thresholds are exact byte counts, not estimates or caller supplied statuses
+ok 3 - capacity thresholds are exact byte counts, not estimates or caller supplied statuses
+  ---
+  duration_ms: 4.458889
+  ...
+# Subtest: single serialization preserves the original UTF-8 envelope, field order and digest
+ok 4 - single serialization preserves the original UTF-8 envelope, field order and digest
+  ---
+  duration_ms: 1.135535
+  ...
+# Subtest: extended whole-file reads and writes have no fixed archive quota and reject insufficient headroom or native overflow
+ok 5 - extended whole-file reads and writes have no fixed archive quota and reject insufficient headroom or native overflow
+  ---
+  duration_ms: 0.55547
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 231.185647

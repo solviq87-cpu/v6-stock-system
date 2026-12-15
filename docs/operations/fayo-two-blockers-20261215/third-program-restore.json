@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "backup": "v6-fayo-backup-20261211091208-wb-allwriters-20261211.tar.gz",
+  "archive": {
+    "sha256": "3589e06afde2e29a6388ed2b928c887522bcbc15cdd72edde4e4b85be78d1d93",
+    "members": 39810,
+    "expandedBytes": 977735680
+  },
+  "files": {
+    "src/server/research-workspace-job.js": {
+      "bytes": 21148,
+      "sha256": "3acfb7e40a323601038ad806e324bf265935185a85ddee91d7544597e6880de0",
+      "productionSha256": "3acfb7e40a323601038ad806e324bf265935185a85ddee91d7544597e6880de0",
+      "matchesProduction": true
+    }
+  },
+  "restoredManifest": {
+    "files": 1,
+    "bytes": 21148,
+    "sha256": "97270b57365e1866d9cd9aa9308e54974a52faab190b3de1f75f64f9af15fafb",
+    "records": [
+      {
+        "path": "src/server/research-workspace-job.js",
+        "size": 21148,
+        "mode": 420,
+        "sha256": "3acfb7e40a323601038ad806e324bf265935185a85ddee91d7544597e6880de0"
+      }
+    ],
+    "recordsTruncated": false,
+    "complete": true
+  }
+}

@@ -1,0 +1,152 @@
+--- a/src/research/market-recovery.js
++++ b/src/research/market-recovery.js
+@@ -2,7 +2,7 @@
+ const fs=require('node:fs');
+ const {atomicWrite}=require('../core/market-data-center');
+ const {collectionIssue,adapterIssues,archiveIssues,archiveWorkerIssue,archiveReceiptIssue}=require('./market-collection-issue');
+-const {safeCapacityState,receiptCapacityState}=require('./shortline-archive-capacity');
++const {safeCapacityState,receiptCapacityState,safeMemoryPressure,receiptMemoryPressure}=require('./shortline-archive-capacity');
+ const numeric=Number.isFinite;
+ const fields=['adv','dec','amount','upLimit','downLimit','breakRate','height','leader','diffusion','premium','firstBoardPremium','trend','sh','cy','allAClose','allAChange','shClose','shChange','cyClose','cyChange','indexChange','theme','volume'];
+ const essential=['adv','dec','amount','upLimit','downLimit','breakRate','height','leader','diffusion','premium','trend','sh','cy'];
+@@ -62,6 +62,25 @@
+   }
+   state.history=[...merged.values()].sort((a,b)=>a.date.localeCompare(b.date)).slice(-20);
+   return currentReceiptAt;
++}
++// Diagnostic flags only. Failed private archival never publishes these values.
++function archiveInputDiagnostic(rows,result,day,now){
++  const days=[...new Set(rows.map(r=>r.date))].sort().slice(-3);
++  const failures={},sourceStates=[];
++  for(const source of Array.isArray(result.sources)?result.sources:[]){
++    if(source?.status==='retrying'&&adapterIssues.has(source.reason))failures[source.reason]=(failures[source.reason]||0)+1;
++    if(sourceStates.length<32&&['available','retrying'].includes(source?.status)){
++      const name=typeof source.name==='string'?source.name:'';
++      const group=name.includes('同花顺')?'ths':name.startsWith('Agu ')?'agu':name.includes('东方财富')?'eastmoney':name.includes('腾讯')?'tencent':name.includes('乐咕')?'legu':'other';
++      sourceStates.push({group,status:source.status,day:dayOk(source.day)?source.day:null,reason:adapterIssues.has(source.reason)?source.reason:null});
++    }
++  }
++  const fullBreadthObserved=(Array.isArray(result.coverage)?result.coverage:[]).some(r=>r?.day===day&&r.kind==='breadth'&&
++    typeof r.scope==='string'&&r.scope.startsWith('沪深两市交易股票')&&r.complete===true&&
++    Number.isSafeInteger(r.total)&&r.total>0&&r.observed===r.total&&numeric(r.adv)&&numeric(r.dec)&&
++    Number.isSafeInteger(r.knownAt)&&r.knownAt>=Date.parse(day+'T15:00:00+08:00')&&r.knownAt<=now);
++  return {day,observedAt:now,fullBreadthObserved,sourceFailureCounts:failures,sourceStates,
++    daily:days.map(date=>({date,fields:fields.filter(key=>rows.some(r=>r.date===date&&valueOk(key,r[key])))}))};
+ }
+ function marketValues(history){
+   return history.map(r=>({...Object.fromEntries(Object.entries(r.metrics).map(([k,v])=>[k,v.value])),date:r.date,previousDay:r.previousDay,
+@@ -134,7 +153,7 @@
+       if(!stat.isFile()||stat.isSymbolicLink()||stat.size>=524288||stat.mtimeMs<=readMtime)return;
+       const saved=JSON.parse(fs.readFileSync(file,'utf8'));
+       if(projectionShape(saved)){
+-        Object.assign(state,saved.state,{lastArchiveCapacityState:safeCapacityState(saved.state.lastArchiveCapacityState)});
++        Object.assign(state,saved.state,{lastArchiveCapacityState:safeCapacityState(saved.state.lastArchiveCapacityState),lastArchiveMemoryPressure:safeMemoryPressure(saved.state.lastArchiveMemoryPressure)});
+         readMtime=stat.mtimeMs;
+       }
+     }catch{ /* A fresh host can obtain public market measurements directly. */ }
+@@ -159,6 +178,7 @@
+       lastAttemptIssue:newDay?null:status.lastAttemptIssue??null,
+       lastArchiveIssue:!newDay&&status.lastAttemptIssue==='archive-failed'&&archiveIssues.has(status.lastArchiveIssue)?status.lastArchiveIssue:null,
+       lastArchiveCapacityState:newDay?null:safeCapacityState(status.lastArchiveCapacityState),
++      lastArchiveMemoryPressure:!newDay&&status.lastAttemptIssue==='archive-failed'&&status.lastArchiveIssue==='MARKET_ARCHIVE_MEMORY_PRESSURE'?safeMemoryPressure(status.lastArchiveMemoryPressure):null,
+       closeWatch:state.closeWatch?.day===referenceDay?state.closeWatch:null,
+       thsBrief:state.thsBrief?.day===referenceDay?state.thsBrief:null,
+       ...(state.emotion?.date>referenceDay?{emotion:null}:{})};
+@@ -246,8 +266,8 @@
+     const sameDay=state.referenceDay===day;
+     const priorCapacity=sameDay?safeCapacityState(state.lastArchiveCapacityState):null;
+     state={...state,referenceDay:day,phase:'searching',lastAttemptAt:attempt,
+-      missingFields:sameDay?state.missingFields:undefined,lastAttemptIssue:null,lastArchiveIssue:null,lastArchiveCapacityState:null};
+-    let failedStage=null,archiveIssue=null,archiveCapacity=null;
++      missingFields:sameDay?state.missingFields:undefined,lastAttemptIssue:null,lastArchiveIssue:null,lastArchiveCapacityState:null,lastArchiveMemoryPressure:null};
++    let failedStage=null,archiveIssue=null,archiveCapacity=null,archiveMemoryPressure=null,archiveInput=null;
+     try{
+       const result=await collect(day);
+       if(!stillCurrent())return discard();
+@@ -263,10 +283,12 @@
+       // must not refresh the last-success clock or replace earlier visible data.
+       if(rows.length&&!replicaAtStart){
+         failedStage='archive-failed';
++        archiveInput=archiveInputDiagnostic(rows,result,day,now);
+         const durable=await save(rows,day);
+         if(!stillCurrent())return discard();
+         archiveIssue=archiveReceiptIssue(durable);
+         archiveCapacity=receiptCapacityState(durable);
++        archiveMemoryPressure=receiptMemoryPressure(durable);
+         if(archiveCapacity&&archiveCapacity!=='normal'&&archiveCapacity!==priorCapacity)
+           console.warn('[market-recovery] archive capacity '+archiveCapacity);
+         if(archiveIssue)throw Error('等待研究归档');
+@@ -325,6 +347,7 @@
+       if(hasCurrent)next.lastSuccessAt=Math.max(next.lastSuccessAt??0,currentReceiptAt);
+       next.lastAttemptIssue=hasCurrent?null:'no-current-measurements';
+       next.lastArchiveCapacityState=archiveCapacity;
++      next.lastArchiveMemoryPressure=null;
+       next.missingFields=missingCloseFields(next,day);
+       const complete=next.missingFields.length===0;
+       next.phase=complete?'ready':'partial';
+@@ -346,11 +369,15 @@
+       state={...state,phase:'partial',consecutiveMisses:misses,lastAttemptIssue:failedStage||collectionIssue(error),
+         lastArchiveIssue:failedStage==='archive-failed'?(archiveIssue||archiveWorkerIssue(error)):null,
+         lastArchiveCapacityState:failedStage==='archive-failed'&&archiveIssue==='MARKET_ARCHIVE_CAPACITY'?archiveCapacity:null,
++        lastArchiveMemoryPressure:failedStage==='archive-failed'&&(archiveIssue||archiveWorkerIssue(error))==='MARKET_ARCHIVE_MEMORY_PRESSURE'?archiveMemoryPressure||safeMemoryPressure(error.archiveMemoryPressure):null,
+         nextRetryAt:clock()+retryDelayMs(misses)};
+-      if(state.lastArchiveIssue)console.warn('[market-recovery] archive '+state.lastArchiveIssue);
++      if(state.lastArchiveIssue){
++        console.warn('[market-recovery] archive '+state.lastArchiveIssue);
++        if(archiveInput)console.warn('[market-recovery] archive-input '+JSON.stringify(archiveInput));
++      }
+       if(file&&!replicaAtStart){
+         try{atomicWrite(file,JSON.stringify({format:1,state}));}
+-        catch{state.lastAttemptIssue='projection-failed';state.lastArchiveIssue=null;state.lastArchiveCapacityState=null;}
++        catch{state.lastAttemptIssue='projection-failed';state.lastArchiveIssue=null;state.lastArchiveCapacityState=null;state.lastArchiveMemoryPressure=null;}
+       }
+       return cachedDay===day?cachedRows:[];
+     }
+--- a/src/research/shortline-archive-capacity.js
++++ b/src/research/shortline-archive-capacity.js
+@@ -33,12 +33,27 @@
+  const heapNeed=(stage==='read'?3:1)*bytes+64*MiB;
+  return Number.isSafeInteger(availableBytes)&&availableBytes>=systemNeed&&Number.isSafeInteger(heapBytes)&&heapBytes>=heapNeed;
+ }
++// Only measured numeric resource fields leave the private archive boundary.
++function safeMemoryPressure(value){
++ if(!value||typeof value!=='object'||Array.isArray(value))return null;
++ const {bytes,stage,availableBytes,heapBytes}=value;
++ if(!Number.isSafeInteger(bytes)||bytes<=LEGACY_ARCHIVE_BYTES||bytes>MAX_ARCHIVE_BYTES||
++   !['read','write'].includes(stage)||!Number.isSafeInteger(availableBytes)||availableBytes<0||
++   !Number.isSafeInteger(heapBytes)||heapBytes<0||extendedArchiveHeadroom(bytes,stage,availableBytes,heapBytes))return null;
++ return {bytes,stage,availableBytes,heapBytes,systemRequiredBytes:(stage==='read'?4:3)*bytes+64*MiB,
++   heapRequiredBytes:(stage==='read'?3:1)*bytes+64*MiB};
++}
++function receiptMemoryPressure(receipt){
++ return receipt?.ok===false&&receipt.code==='MARKET_ARCHIVE_MEMORY_PRESSURE'&&receipt.httpStatus===503?
++   safeMemoryPressure(receipt.archiveMemoryPressure):null;
++}
+ function assertExtendedArchiveHeadroom(bytes,stage){
+  if(bytes<=LEGACY_ARCHIVE_BYTES)return;
+  const available=typeof process.availableMemory==='function'?process.availableMemory():0;
+  const heap=v8.getHeapStatistics();
+  if(!extendedArchiveHeadroom(bytes,stage,available,heap.heap_size_limit-heap.used_heap_size))
+-  throw Object.assign(Error('研究档案扩容暂缓：运行内存余量不足，保留已有记录'),{httpStatus:503,code:'SHORTLINE_ARCHIVE_MEMORY_PRESSURE'});
++  throw Object.assign(Error('研究档案扩容暂缓：运行内存余量不足，保留已有记录'),{httpStatus:503,code:'SHORTLINE_ARCHIVE_MEMORY_PRESSURE',
++    archiveMemoryPressure:safeMemoryPressure({bytes,stage,availableBytes:available,heapBytes:heap.heap_size_limit-heap.used_heap_size})});
+ }
+ // Preserve the byte-exact v1 envelope and digest contract. Serialize state once,
+ // count UTF-8 bytes before building the final envelope; never truncate records.
+@@ -85,4 +100,4 @@
+  if(receipt?.ok===false&&receipt.code==='MARKET_ARCHIVE_CAPACITY'&&receipt.httpStatus===413&&receipt.archiveCapacityState==='over-limit')return 'over-limit';
+  return null;
+ }
+-module.exports={MAX_ARCHIVE_BYTES,WARN_REMAINING_BYTES,CRITICAL_REMAINING_BYTES,STAMP_BUFFER_BYTES,capacityState,safeCapacityState,encodeArchive,archiveStamp,receiptCapacityState,extendedArchiveHeadroom,assertExtendedArchiveHeadroom};
++module.exports={safeMemoryPressure,receiptMemoryPressure,MAX_ARCHIVE_BYTES,WARN_REMAINING_BYTES,CRITICAL_REMAINING_BYTES,STAMP_BUFFER_BYTES,capacityState,safeCapacityState,encodeArchive,archiveStamp,receiptCapacityState,extendedArchiveHeadroom,assertExtendedArchiveHeadroom};
+--- a/src/server/research-workspace-job.js
++++ b/src/server/research-workspace-job.js
+@@ -213,7 +213,7 @@
+       const code=archiveWorkerIssue(error);
+       return {ok:false,httpStatus:code==='MARKET_ARCHIVE_CAPACITY'?413:code==='MARKET_ARCHIVE_AUTHORITY'?403:
+         ['MARKET_ARCHIVE_MEMORY_PRESSURE','MARKET_ARCHIVE_WORKER_OUT_OF_MEMORY'].includes(code)?503:422,
+-        code,...(code==='MARKET_ARCHIVE_CAPACITY'&&error?.archiveCapacityState==='over-limit'?{archiveCapacityState:'over-limit'}:{}),
++        code,...(code==='MARKET_ARCHIVE_MEMORY_PRESSURE'?{archiveMemoryPressure:require('../research/shortline-archive-capacity').safeMemoryPressure(error.archiveMemoryPressure)}:{}),...(code==='MARKET_ARCHIVE_CAPACITY'&&error?.archiveCapacityState==='over-limit'?{archiveCapacityState:'over-limit'}:{}),
+         error:'公开市场研究归档未完成，原档案保留'};
+     }
+   }

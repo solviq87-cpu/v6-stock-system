@@ -1,0 +1,277 @@
+{
+  "asOf": "2026-12-15T16:01:08.587Z",
+  "mtime": "2026-12-15T15:15:55.202Z",
+  "sha256": "a8471425f16065fe3d145c34fbd32302dc8c4ff8390787953907de4ca8a857d9",
+  "referenceDay": "2026-12-15",
+  "phase": "partial",
+  "lastAttemptAt": 1797347632739,
+  "lastSuccessAt": 1797323269692,
+  "missingFields": [
+    "adv",
+    "dec",
+    "leader",
+    "diffusion",
+    "premium",
+    "trend",
+    "sh",
+    "cy",
+    "continuous-three-session-cohort"
+  ],
+  "sources": [
+    {
+      "name": "东方财富涨停池",
+      "status": "available"
+    },
+    {
+      "name": "东方财富",
+      "status": "available"
+    },
+    {
+      "name": "V6 收盘证据／东方财富跌停池",
+      "status": "available"
+    },
+    {
+      "name": "同花顺 收盘复盘 2026-12-15",
+      "status": "retrying",
+      "reason": "access-denied",
+      "day": "2026-12-15",
+      "checkedAt": 1797323230934
+    },
+    {
+      "name": "同花顺 收盘复盘 2026-12-14",
+      "status": "retrying",
+      "reason": "access-denied",
+      "day": "2026-12-14",
+      "checkedAt": 1797323230934
+    },
+    {
+      "name": "Agu 收盘复盘 2026-12-15",
+      "status": "retrying",
+      "reason": "access-denied",
+      "day": "2026-12-15",
+      "checkedAt": 1797323230939
+    },
+    {
+      "name": "Agu 收盘复盘 2026-12-14",
+      "status": "retrying",
+      "reason": "access-denied",
+      "day": "2026-12-14",
+      "checkedAt": 1797323230939
+    },
+    {
+      "name": "东方财富 涨停池 2026-12-14",
+      "status": "retrying",
+      "reason": "source-failed",
+      "day": "2026-12-14",
+      "checkedAt": 1797323243480
+    },
+    {
+      "name": "东方财富 跌停池 2026-12-14",
+      "status": "retrying",
+      "reason": "no-usable-data",
+      "day": "2026-12-14",
+      "checkedAt": 1797323250616
+    },
+    {
+      "name": "同花顺 收盘复盘 2026-12-11",
+      "status": "retrying",
+      "reason": "access-denied",
+      "day": "2026-12-11",
+      "checkedAt": 1797323250616
+    },
+    {
+      "name": "同花顺 收盘复盘 2026-12-10",
+      "status": "retrying",
+      "reason": "access-denied",
+      "day": "2026-12-10",
+      "checkedAt": 1797323250617
+    },
+    {
+      "name": "Agu 收盘复盘 2026-12-11",
+      "status": "retrying",
+      "reason": "access-denied",
+      "day": "2026-12-11",
+      "checkedAt": 1797323250617
+    },
+    {
+      "name": "Agu 收盘复盘 2026-12-10",
+      "status": "retrying",
+      "reason": "access-denied",
+      "day": "2026-12-10",
+      "checkedAt": 1797323250617
+    },
+    {
+      "name": "东方财富 涨停池 2026-12-11",
+      "status": "retrying",
+      "reason": "source-failed",
+      "day": "2026-12-11",
+      "checkedAt": 1797323258612
+    },
+    {
+      "name": "东方财富 涨停池 2026-12-10",
+      "status": "retrying",
+      "reason": "source-failed",
+      "day": "2026-12-10",
+      "checkedAt": 1797323259614
+    },
+    {
+      "name": "东方财富 跌停池 2026-12-11",
+      "status": "retrying",
+      "reason": "no-usable-data",
+      "day": "2026-12-11",
+      "checkedAt": 1797323269628
+    },
+    {
+      "name": "腾讯原始收盘行情",
+      "status": "available"
+    },
+    {
+      "name": "V6 原始行情和收盘证据",
+      "status": "available"
+    }
+  ],
+  "coverage": [
+    {
+      "kind": "breadth",
+      "day": "2026-12-15",
+      "scope": "V6 股票列表抽样",
+      "observed": 60,
+      "total": 60,
+      "complete": true
+    },
+    {
+      "kind": "sector",
+      "day": "2026-12-10",
+      "scope": "国企改革 · 同日涨停池成员样本",
+      "observed": 18,
+      "total": 18,
+      "complete": true
+    },
+    {
+      "kind": "breadth",
+      "day": "2026-12-10",
+      "scope": "沪深两市交易股票（乐咕乐股口径）",
+      "observed": 5222,
+      "total": 5222,
+      "complete": true
+    },
+    {
+      "kind": "sector",
+      "day": "2026-12-09",
+      "scope": "机器人概念 · 同日涨停池成员样本",
+      "observed": 18,
+      "total": 18,
+      "complete": true
+    },
+    {
+      "kind": "breadth",
+      "day": "2026-12-09",
+      "scope": "V6 行情覆盖样本",
+      "observed": 4,
+      "total": 5581,
+      "complete": false
+    },
+    {
+      "kind": "market-distribution",
+      "day": "2026-12-07",
+      "scope": "沪深京 A 股（含 ST）",
+      "observed": 5578,
+      "total": 5582
+    },
+    {
+      "kind": "sector",
+      "day": "2026-12-07",
+      "scope": "人工智能 · 同日涨停池成员样本",
+      "observed": 12,
+      "total": 12,
+      "complete": true
+    },
+    {
+      "kind": "sector",
+      "day": "2026-12-07",
+      "scope": "人工智能 · cls80207 板块指数",
+      "observed": 1,
+      "total": 1,
+      "complete": true
+    },
+    {
+      "kind": "sector",
+      "day": "2026-12-04",
+      "scope": "国企改革 · cls80218 板块指数",
+      "observed": 1,
+      "total": 1,
+      "complete": true
+    },
+    {
+      "kind": "breadth",
+      "day": "2026-11-27",
+      "scope": "V6 报价样本",
+      "observed": 5574,
+      "complete": false
+    },
+    {
+      "kind": "sector",
+      "day": "2026-11-23",
+      "scope": "机器人概念 · cls80201 板块指数",
+      "observed": 1,
+      "total": 1,
+      "complete": true
+    },
+    {
+      "kind": "sector",
+      "day": "2026-11-20",
+      "scope": "电子 · 同日涨停池成员样本",
+      "observed": 9,
+      "total": 9,
+      "complete": true
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-11",
+      "previousDay": "2026-12-10",
+      "fields": [
+        "amount",
+        "upLimit",
+        "downLimit",
+        "breakRate",
+        "height",
+        "trend",
+        "allAClose",
+        "allAChange",
+        "indexChange",
+        "theme"
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "previousDay": "2026-12-11",
+      "fields": [
+        "amount",
+        "upLimit",
+        "downLimit",
+        "breakRate",
+        "height",
+        "sh",
+        "cy",
+        "shClose",
+        "shChange",
+        "cyClose",
+        "cyChange",
+        "theme"
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "previousDay": "2026-12-14",
+      "fields": [
+        "amount",
+        "upLimit",
+        "downLimit",
+        "breakRate",
+        "height",
+        "theme"
+      ]
+    }
+  ]
+}

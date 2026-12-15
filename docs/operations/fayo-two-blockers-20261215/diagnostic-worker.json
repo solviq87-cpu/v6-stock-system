@@ -1,0 +1,29 @@
+{
+  "fixture": "single ASCII padding; only file length matched",
+  "node": "v22.13.1",
+  "bytes": 83234527,
+  "read": {
+    "system": 400046972,
+    "heap": 316812445,
+    "oneByteBelowRejected": true
+  },
+  "write": {
+    "system": 316812445,
+    "heap": 150343391,
+    "oneByteBelowRejected": true
+  },
+  "archiveMemoryPressure": {
+    "bytes": 83234527,
+    "stage": "read",
+    "availableBytes": 0,
+    "heapBytes": 438534992,
+    "systemRequiredBytes": 400046972,
+    "heapRequiredBytes": 316812445
+  },
+  "saved": false,
+  "code": "MARKET_ARCHIVE_MEMORY_PRESSURE",
+  "http": 503,
+  "unchanged": true,
+  "oldRevision": 1,
+  "newRevision": 1
+}
