@@ -1,0 +1,18 @@
+{
+  "release": "fayo-management-baseline-168-r1",
+  "node": "v22.13.1",
+  "tests": {
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0
+  },
+  "sourceReview": "SOURCE_REVIEW.json",
+  "productionPayloadFiles": 1,
+  "productionSignature": "pending-authorized-WorkBuddy-execution",
+  "workBuddyReceiptReceived": false,
+  "productionInstallPerformedByGPT": false,
+  "businessRestartRequested": false,
+  "guardianReloadRequested": false,
+  "uiPr1125": "frozen",
+  "deferredConditions": 51
+}

@@ -1,0 +1,20 @@
+{
+  "review": "exact-whole-file-delta",
+  "passed": true,
+  "beforeBytes": 22288,
+  "afterBytes": 22297,
+  "byteDelta": 9,
+  "beforeSha256": "458163ce34e87fc763e1653fbc5a693bd28583dba989b94399385c177e60c125",
+  "afterSha256": "e4f42cf7ef7f57531f824fd20100aafe6891e0869e4b6a25bd1f2456fdf9ad7d",
+  "changedProductionFiles": [
+    "deploy-gateway/self-upgrade.js"
+  ],
+  "onlyChange": "Add existing 1.6.8 to SUPPORTED_FROM",
+  "allOtherSourceBytesUnchanged": true,
+  "whitelistUnchanged": true,
+  "monotonicVersionGateUnchanged": true,
+  "nativeSigningAndVerificationUnchanged": true,
+  "nativeCommitAndRollbackUnchanged": true,
+  "productionSigned": false,
+  "productionInstalled": false
+}

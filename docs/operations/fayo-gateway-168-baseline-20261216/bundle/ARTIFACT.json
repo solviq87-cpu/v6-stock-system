@@ -1,0 +1,10 @@
+{
+  "file": "fayo-gateway-168-r1.zip",
+  "bytes": 48451,
+  "sha256": "b771cf11005c764e2906eea3bcd868ed5f8d004928d6d19233433bff3b668a1d",
+  "releaseJsonSha256": "5a102637c8189851ef147f36411f4676842d933517af3fe9295bbc7056d1069d",
+  "zipIntegrity": "passed",
+  "byteReadback": "all-members-identical",
+  "extractedChecksums": "passed",
+  "productionPayloadFiles": 1
+}

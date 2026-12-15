@@ -1,0 +1,22 @@
+{
+  "id": "fayo-management-baseline-168-r1",
+  "target": "deploy-gateway/self-upgrade.js",
+  "requiredRegisteredVersion": "1.6.8",
+  "beforeSha256": "458163ce34e87fc763e1653fbc5a693bd28583dba989b94399385c177e60c125",
+  "afterSha256": "e4f42cf7ef7f57531f824fd20100aafe6891e0869e4b6a25bd1f2456fdf9ad7d",
+  "beforeBytes": 22288,
+  "afterBytes": 22297,
+  "node": "v22.13.1",
+  "productionVersionStateChanged": false,
+  "productionPayloadFiles": 1,
+  "changes": [
+    "Add existing registered 1.6.8 to the explicit upgrade-start compatibility list"
+  ],
+  "fileGuards": {
+    "privateData": true,
+    "credentials": true,
+    "whitelistUnchanged": true,
+    "monotonicTargetCheckUnchanged": true,
+    "signingAndVerificationUnchanged": true
+  }
+}
