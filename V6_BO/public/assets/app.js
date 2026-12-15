@@ -670,7 +670,7 @@ async function refresh() {
       // ⛔ 数据健康度：出网断时显「出网疑似断开」而非「没数据」
       //   判定口径：北向/南向/商品/财报是实测可达源（hb 轮已验证两端 HTTP 200）——若它们同一 tick 全失败，
       //   高概率是出网断了（不是真没数据，mergeExt 会保留上次有效值，恢复后 60s 自动刷新）。
-      //   两融/解禁等属「上游报表未注册」的诚实降级，绝不能误报成出网断。
+      //   两融走沪深交易所汇总（T+1、每小时一抓）；解禁等属「上游报表未注册」的诚实降级，绝不能误报成出网断。
       const REACH = ['north', 'south', 'commodities', 'financials'];
       const fail = ex.fail || {};
       const reachFailed = REACH.filter(k => fail[k]);
@@ -702,7 +702,13 @@ async function refresh() {
       const m = it.margin;
       if (m) {
         if (m.error) h += '<div style="margin:4px 0"><b>💰 两融余额</b> <span class="muted">' + errText(m.error) + '</span></div>';
-        else h += '<div style="margin:4px 0"><b>💰 两融余额</b> <span class="tag">融资 <b>' + (m.rzBalance / 1e8).toFixed(0) + '亿</b></span> <span class="tag">融券 <b>' + (m.rqBalance / 1e8).toFixed(0) + '亿</b></span> <span class="muted">' + (m.date || '') + '</span></div>';
+        else if (m.partial || m.rzBalance == null || m.rqBalance == null) {
+          // 单所缺失/双所日期不一致：只明示分所值，绝不把单所冒充沪深合计。
+          const ex = m.exchanges || {};
+          const one = (x, lbl) => x ? lbl + '融资 <b>' + (x.rzBalance / 1e8).toFixed(0) + '亿</b> <span class="muted">' + (x.date || '') + '</span>' : lbl + '暂缺';
+          h += '<div style="margin:4px 0"><b>💰 两融余额</b> <span class="muted">数据不完整（不含北交所）：</span>' + one(ex.sse, '沪市') + ' · ' + one(ex.szse, '深市') + (m.stale ? ' <span class="muted">上次成功值</span>' : '') + '</div>';
+        }
+        else h += '<div style="margin:4px 0"><b>💰 两融余额</b> <span class="tag">融资 <b>' + (m.rzBalance / 1e8).toFixed(0) + '亿</b></span> <span class="tag">融券 <b>' + (m.rqBalance / 1e8).toFixed(0) + '亿</b></span> <span class="muted">沪+深，不含北交所 · ' + (m.date || '') + (m.stale ? ' · 上次成功值' : '') + '</span></div>';
       }
       const f = it.financials;
       if (f) {
