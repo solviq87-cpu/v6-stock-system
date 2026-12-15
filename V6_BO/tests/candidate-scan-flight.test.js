@@ -28,6 +28,15 @@ test('failure, synchronous throw and unusual rejection release the slot without 
   assert.equal(await runCandidateScan(state,{},()=>5),5);
  }
 });
+test('rebuildPool is the sole candidate scan entry and routes through the flight queue',()=>{
+ const source=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ // One flight wrapping (the formal scan entry) and one candidatePool
+ // publication site: no bypass scan, and risk/account paths never enter
+ // this queue (they do not call runCandidateScan).
+ assert.equal(source.match(/runCandidateScan\(/g).length,1);
+ assert.equal(source.match(/S\.candidatePool\s*=/g).length,1);
+ assert.match(source,/async function rebuildPool\(\{follow = false\} = \{\}\) \{[\s\S]{0,600}runCandidateScan\(S,\{follow\}/);
+});
 test('independent runtime states and unrelated risk work are not blocked by a scan',async()=>{
  const gate=deferred(),state={},first=runCandidateScan(state,{},()=>gate.promise);
  assert.equal(await runCandidateScan({}, {},()=>42),42);
@@ -83,6 +92,11 @@ test('real pool refuses superseded market or parameter inputs and the pending sc
   assert.equal(archive.length,1,change);assert.equal(archive[0],s.stocks,change);
   assert.equal(s.candidateScanReceipt.receivedAt,s.stocksAt,change);
   assert.equal(s.candidateScanReceipt.snapshotVersion,s.stocksVersion,change);
+  // Zero published rows still carry denominator evidence on the receipt.
+  assert.equal(s.candidateScanReceipt.scanEvidence.published,0,change);
+  assert.equal(s.candidateScanReceipt.scanEvidence.expectedListed,null,change);
+  assert.equal(s.candidateScanReceipt.scanEvidence.scope,'source-rows-only',change);
+  assert.equal(s.candidateScanReceipt.scanEvidence.funnelReconciled,true,change);
   assert.deepEqual(publicationOrder,['capture','follow'],change);
   assert.equal(captured.length,1,change);assert.equal(captured[0].producer,'candidate-pool',change);
   assert.equal(captured[0].rows,s.candidatePool,change);assert.equal(captured[0].sourceDay,'2026-12-03',change);
