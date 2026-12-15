@@ -1,0 +1,39 @@
+{
+  "asOf": "2026-12-15T13:57:30.589Z",
+  "phase": "partial",
+  "referenceDay": "2026-12-15",
+  "lastSuccessAt": "2026-12-15T08:27:49.692Z",
+  "nextRetryAt": "2026-12-15T14:07:48.411Z",
+  "currentCoverage": [
+    {
+      "kind": "breadth",
+      "scope": "V6 股票列表抽样",
+      "source": "腾讯原始收盘行情",
+      "day": "2026-12-15",
+      "observed": 60,
+      "total": 60,
+      "adv": 24,
+      "dec": 35,
+      "flat": 1,
+      "amountCny": 10851848900,
+      "meanChange": -0.27683333333333315,
+      "knownAt": 1797323269692,
+      "complete": true
+    }
+  ],
+  "snapshots": {
+    "readable": true,
+    "entryCount": 8,
+    "entries": [
+      "state:all",
+      "mobile:all",
+      "preseal:all",
+      "auction:all",
+      "wash:all",
+      "quant:all",
+      "intraday:all",
+      "shortline:all"
+    ]
+  },
+  "pushlogCount": 501
+}

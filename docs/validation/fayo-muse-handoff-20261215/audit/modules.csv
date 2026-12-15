@@ -1,0 +1,751 @@
+﻿模块,字面引用入口,最短引用链示例,判定
+V6_BO/src/core/a-share-calendar.js,server,V6_BO/server.js → V6_BO/src/core/a-share-calendar.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/a-share-price-limit.js,server,V6_BO/server.js → V6_BO/src/core/advanced-account-risk.js → V6_BO/src/core/a-share-price-limit.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/a-share-session-coverage.js,script/tool,V6_BO/scripts/research-cross-source-history.js → V6_BO/src/core/a-share-session-coverage.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/acceptance-ledger-validator.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js → V6_BO/src/core/acceptance-ledger-validator.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/account-equity-evidence.js,server,V6_BO/server.js → V6_BO/src/core/paper-plan-notice-review.js → V6_BO/src/core/account-equity-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/account-process-lock.js,server,V6_BO/server.js → V6_BO/src/core/paper-durable-order-service.js → V6_BO/src/core/account-process-lock.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/account-reconciliation.js,server,V6_BO/server.js → V6_BO/src/core/account-reconciliation.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/account-safety-risk-evidence.js,server,V6_BO/server.js → V6_BO/src/server/risk-workbench-runtime.js → V6_BO/src/core/account-safety-risk-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/account-safety-state.js,server,V6_BO/server.js → V6_BO/src/core/runtime-acceptance.js → V6_BO/src/core/account-safety-state.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/adaptive-market-lab.js,server,V6_BO/server.js → V6_BO/src/server/adaptive-research-job.js → V6_BO/src/core/adaptive-market-lab.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/adaptive-monitor-archive.js,script/tool,V6_BO/scripts/adaptive-monitor-archive.js → V6_BO/src/core/adaptive-monitor-archive.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/adaptive-research-monitor.js,server,V6_BO/server.js → V6_BO/src/server/adaptive-monitor-view.js → V6_BO/src/core/adaptive-research-monitor.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/adjacent-market-path-review.js,server,V6_BO/server.js → V6_BO/src/core/live-market-research.js → V6_BO/src/core/recent-market-expansion.js → V6_BO/src/core/adjacent-market-path-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/advanced-account-risk.js,server,V6_BO/server.js → V6_BO/src/core/advanced-account-risk.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/advanced-portfolio-evidence.js,server,V6_BO/server.js → V6_BO/src/core/advanced-account-risk.js → V6_BO/src/core/advanced-portfolio-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/advanced-portfolio-runtime.js,server,V6_BO/server.js → V6_BO/src/core/advanced-account-risk.js → V6_BO/src/core/advanced-portfolio-runtime.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/asset-transmission-review.js,server,V6_BO/server.js → V6_BO/src/core/deep-research-workspace.js → V6_BO/src/core/asset-transmission-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/auction-resonance-basis.js,server,V6_BO/server.js → V6_BO/src/core/auction-resonance-basis.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/auction-source-rows.js,server,V6_BO/server.js → V6_BO/src/core/auction-source-rows.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/authority-audit-backup.js,script/tool,V6_BO/scripts/advanced-safety-operations.js → V6_BO/src/core/authority-audit-backup.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/baostock-eod-research-bridge.js,script/tool,V6_BO/scripts/baostock-eod-research.js → V6_BO/src/core/baostock-eod-research-bridge.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/baostock-historical-normalizer.js,script/tool,V6_BO/scripts/research-cross-source-history.js → V6_BO/src/core/baostock-historical-normalizer.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/baostock-industry-membership-adapter.js,script/tool,V6_BO/scripts/normalize-baostock-industry.js → V6_BO/src/core/baostock-industry-membership-adapter.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/bounded-evidence-json.js,server,V6_BO/server.js → V6_BO/src/server/repair-pattern-observation-reader.js → V6_BO/src/core/bounded-evidence-json.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/candidate-fund-evidence.js,server,V6_BO/server.js → V6_BO/src/core/candidate-fund-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/candidate-scan-coverage.js,server,V6_BO/server.js → V6_BO/src/core/candidate-scan-coverage.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/candidate-scan-flight.js,server,V6_BO/server.js → V6_BO/src/core/candidate-scan-flight.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/capital-policy-readout.js,server,V6_BO/server.js → V6_BO/src/core/capital-policy-readout.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/catalyst-window-review.js,server,V6_BO/server.js → V6_BO/src/core/deep-research-workspace.js → V6_BO/src/core/deep-research-evidence.js → V6_BO/src/core/catalyst-window-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/center-history.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/center-history.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/close-response-replay.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/ohlc-volatility-research.js → V6_BO/src/core/close-sequence-research.js → V6_BO/src/core/close-response-replay.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/close-review-evidence.js,server,V6_BO/server.js → V6_BO/src/core/close-review-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/close-review-history.js,server,V6_BO/server.js → V6_BO/src/core/close-review-history.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/close-sequence-research.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/ohlc-volatility-research.js → V6_BO/src/core/close-sequence-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/closing-card-snapshot.js,server,V6_BO/server.js → V6_BO/src/core/closing-card-snapshot.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/cloud-records-cas-store.js,server,V6_BO/server.js → V6_BO/src/core/cloud-records-cas-store.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/cls-limit-up-pool.js,server,V6_BO/server.js → V6_BO/src/core/cls-limit-up-pool.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/cninfo-document-import.js,script/tool,V6_BO/scripts/check-pdf-sandbox-runtime.js → V6_BO/src/core/cninfo-document-import.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/command-selection-view.js,server,V6_BO/server.js → V6_BO/src/core/command-selection-view.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/command-selection.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/research-interaction-workbench.js → V6_BO/src/core/command-selection.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/common-entry-risk.js,server,V6_BO/server.js → V6_BO/src/strategy/position-ledger-backtest.js → V6_BO/src/core/common-entry-risk.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/complete-workbench.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/conditional-market-research.js,server,V6_BO/server.js → V6_BO/src/core/deep-research-workspace.js → V6_BO/src/core/asset-transmission-review.js → V6_BO/src/core/conditional-market-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/conditional-model-research.js,server,V6_BO/server.js → V6_BO/src/core/deep-research-workspace.js → V6_BO/src/core/asset-transmission-review.js → V6_BO/src/core/conditional-model-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/confirmed-position-projection.js,server,V6_BO/server.js → V6_BO/src/core/manual-decision-loop.js → V6_BO/src/core/confirmed-position-projection.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/continuous-research-ops.js,script/tool,V6_BO/scripts/continuous-research.js → V6_BO/src/core/continuous-research-ops.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/corporate-actions.js,server,V6_BO/server.js → V6_BO/src/strategy/position-ledger-backtest.js → V6_BO/src/core/corporate-actions.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/corporate-settlements.js,server,V6_BO/server.js → V6_BO/src/strategy/position-ledger-backtest.js → V6_BO/src/core/corporate-settlements.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/corporate-source-linkage.js,script/tool,V6_BO/scripts/audit-corporate-source-linkage.js → V6_BO/src/core/corporate-source-linkage.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/cross-market-lead-review.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-research.js → V6_BO/src/core/cross-market-lead-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/crowding-close-path-evidence.js,test,V6_BO/tests/c-crowding-close-path.test.js → V6_BO/src/core/crowding-close-path-evidence.js,离线研究、影子评价或独立分析。没有据此启用在线执行。
+V6_BO/src/core/crowding-risk-replay-audit.js,test,V6_BO/tests/c-crowding-close-path-integration.test.js → V6_BO/src/core/crowding-risk-replay-audit.js,离线研究、影子评价或独立分析。没有据此启用在线执行。
+V6_BO/src/core/crowding-shadow-review.js,test,V6_BO/tests/c-crowding-shadow-review.test.js → V6_BO/src/core/crowding-shadow-review.js,离线研究、影子评价或独立分析。没有据此启用在线执行。
+V6_BO/src/core/daily-market-path-review.js,server,V6_BO/server.js → V6_BO/src/core/deep-research-workspace.js → V6_BO/src/core/deep-research-evidence.js → V6_BO/src/core/event-prewindow-research.js → V6_BO/src/core/daily-market-path-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/daily-pick-review.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/daily-research.js,script/tool,V6_BO/scripts/paper-monitor.js → V6_BO/src/core/paper-monitor.js → V6_BO/src/core/daily-research.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/daily-trade-review.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/daily-trade-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/daily-turnover-sanity.js,server,V6_BO/server.js → V6_BO/src/research/shortline-quote-fallback.js → V6_BO/src/core/daily-turnover-sanity.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/dashboard-view.js,server,V6_BO/server.js → V6_BO/src/core/dashboard-view.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/data-archive-append.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/fund-batch-archive.js → V6_BO/src/core/data-archive-append.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/data-kind-paired-evidence.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-experiment-entry.js → V6_BO/src/core/factor-shadow-evolution.js → V6_BO/src/core/data-kind-paired-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/data-source-lineage.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/market-data-evidence.js → V6_BO/src/core/data-source-lineage.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/data-source-readiness-audit.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/dtl-original-research-consumers.js → V6_BO/src/core/data-source-readiness-audit.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/dated-market-coverage.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/fund-batch-archive.js → V6_BO/src/core/dated-market-coverage.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/decision-center.js,server,V6_BO/server.js → V6_BO/src/core/decision-center.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/decision-evidence.js,server,V6_BO/server.js → V6_BO/src/core/decision-center.js → V6_BO/src/core/decision-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/decision-model.mjs,server,V6_BO/server.js → V6_BO/src/core/decision-center.js → V6_BO/src/core/decision-model.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/decision-plan-research.js,server,V6_BO/server.js → V6_BO/src/core/decision-plan-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/decision-quality.js,server,V6_BO/server.js → V6_BO/src/core/decision-center.js → V6_BO/src/core/decision-quality.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/decision-research-pipeline.js,server,V6_BO/server.js → V6_BO/src/core/decision-research-pipeline.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/decision-sector-context.js,server,V6_BO/server.js → V6_BO/src/core/decision-sector-context.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/deep-decision-research.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/deep-decision-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/deep-research-evidence.js,server,V6_BO/server.js → V6_BO/src/core/deep-research-workspace.js → V6_BO/src/core/deep-research-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/deep-research-workspace.js,server,V6_BO/server.js → V6_BO/src/core/deep-research-workspace.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/derivative-risk-research.js,server,V6_BO/server.js → V6_BO/src/core/close-review-evidence.js → V6_BO/src/core/public-market-context.js → V6_BO/src/core/derivative-risk-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/discovery-rule-facts.js,server,V6_BO/server.js → V6_BO/src/server/opportunity-radar.js → V6_BO/src/core/discovery-rule-facts.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/dormant-activity-review.js,server,V6_BO/server.js → V6_BO/src/core/live-market-research.js → V6_BO/src/core/dormant-activity-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/dtl-data-receipt-readiness.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/dtl-data-receipt-readiness.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/dtl-experiment-failure.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-knowledge-index.js → V6_BO/src/core/dtl-experiment-failure.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/dtl-original-liquidity-rerun.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/dtl-original-research-consumers.js → V6_BO/src/core/dtl-original-liquidity-rerun.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/dtl-original-market-consumers.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/dtl-original-market-consumers.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/dtl-original-pattern-eligibility-rerun.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/dtl-original-research-consumers.js → V6_BO/src/core/dtl-original-pattern-eligibility-rerun.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/dtl-original-research-consumers.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/dtl-original-research-consumers.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/dtl-rerun-schedule.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/dtl40-capacity-intake.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/dtl-original-research-consumers.js → V6_BO/src/core/dtl-original-liquidity-rerun.js → V6_BO/src/core/dtl40-capacity-intake.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/e2-baostock-security-basic.js,test,V6_BO/tests/e2-market-research-evidence.test.js → V6_BO/src/core/e2-baostock-security-basic.js,解析或离线归档组件，不代替已获使用权的在线供数。
+V6_BO/src/core/e2-market-evidence-coverage.js,script/tool,V6_BO/scripts/e2-market-evidence-audit.js → V6_BO/src/core/e2-market-evidence-coverage.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/e2-public-market-adapters.js,server,V6_BO/server.js → V6_BO/em.js → V6_BO/src/core/e2-public-market-adapters.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/eastmoney-current-board-members.js,server,V6_BO/server.js → V6_BO/src/server/stock-observation-job.js → V6_BO/src/core/public-sector-research.js → V6_BO/src/core/eastmoney-current-board-members.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/eastmoney-historical-feed.js,script/tool,V6_BO/scripts/eastmoney-historical-import.js → V6_BO/src/core/eastmoney-historical-feed.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/eastmoney-market-snapshot.js,server,V6_BO/server.js → V6_BO/src/core/eastmoney-market-snapshot.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/ecb-cross-reference.js,test,V6_BO/tests/fayo-d24-reference-market.test.js → V6_BO/src/core/ecb-cross-reference.js,解析或离线归档组件，不代替已获使用权的在线供数。
+V6_BO/src/core/ecb-fx-daily.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/market-data-evidence.js → V6_BO/src/core/ecb-fx-daily.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/effective-risk-evidence.js,server,V6_BO/server.js → V6_BO/src/server/risk-workbench-runtime.js → V6_BO/src/core/effective-risk-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/eia-spot-daily.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/market-data-evidence.js → V6_BO/src/core/eia-spot-daily.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/eight-core-opportunity-review.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js → V6_BO/src/core/eight-core-opportunity-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/eight-point-research-pipeline.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js → V6_BO/src/core/eight-point-research-pipeline.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/event-candidate-tracking.js,server,V6_BO/server.js → V6_BO/src/core/deep-research-workspace.js → V6_BO/src/core/deep-research-evidence.js → V6_BO/src/core/event-candidate-tracking.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/event-path-review.js,server,V6_BO/server.js → V6_BO/src/core/deep-research-workspace.js → V6_BO/src/core/deep-research-evidence.js → V6_BO/src/core/event-path-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/event-prewindow-research.js,server,V6_BO/server.js → V6_BO/src/core/deep-research-workspace.js → V6_BO/src/core/deep-research-evidence.js → V6_BO/src/core/event-prewindow-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/evidence-contract.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/dtl-original-research-consumers.js → V6_BO/src/core/data-source-readiness-audit.js → V6_BO/src/core/evidence-contract.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/evidence-followup-executor.js,test,V6_BO/tests/evidence-followup-executor.test.js → V6_BO/src/core/evidence-followup-executor.js,存在执行器或预检合同，未证实被正式调度。原日复盘入口另查 daily-pick-runtime。
+V6_BO/src/core/evidence-gap-ledger.js,server,V6_BO/server.js → V6_BO/src/core/system-readiness.js → V6_BO/src/core/evidence-gap-ledger.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/evidence-reference-review.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/research-interaction-workbench.js → V6_BO/src/core/evidence-reference-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/evidence-workspace-review.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/research-interaction-workbench.js → V6_BO/src/core/evidence-workspace-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/evolution-diagnostic-version.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-evolution.js → V6_BO/src/core/evolution-diagnostic-version.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/evolution-market-evidence.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-evolution.js → V6_BO/src/core/evolution-market-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/evolution-model-causality.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-evolution.js → V6_BO/src/core/evolution-model-causality.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/evolution-operating-evidence.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-evolution.js → V6_BO/src/core/evolution-operating-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/evolution-research-statistics.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/evolution-stratified-evaluation.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-evolution.js → V6_BO/src/core/evolution-stratified-evaluation.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/evolution-workflow.js,server,V6_BO/server.js → V6_BO/src/core/evolution-workflow.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/execution-risk.js,server,V6_BO/server.js → V6_BO/src/strategy/position-ledger-backtest.js → V6_BO/src/core/execution-risk.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/expectation-gap-replay.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/expectation-gap-replay.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-authorized-market-bridge.js,server,V6_BO/server.js → V6_BO/src/core/factor-research-agent.js → V6_BO/src/core/factor-daily-research-cycle.js → V6_BO/src/core/factor-authorized-market-bridge.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-candidate-prereg.js,server,V6_BO/server.js → V6_BO/src/core/factor-research-agent.js → V6_BO/src/core/factor-candidate-prereg.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-chain-readiness.js,server,V6_BO/server.js → V6_BO/src/core/factor-research-agent.js → V6_BO/src/core/factor-daily-research-cycle.js → V6_BO/src/core/factor-chain-readiness.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-daily-research-cycle.js,server,V6_BO/server.js → V6_BO/src/core/factor-research-agent.js → V6_BO/src/core/factor-daily-research-cycle.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-evidence-capture.js,server,V6_BO/server.js → V6_BO/src/core/factor-research-agent.js → V6_BO/src/core/factor-daily-research-cycle.js → V6_BO/scripts/factor-source-preflight.js → V6_BO/src/core/factor-evidence-capture.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-global-trial-budget.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-experiment-entry.js → V6_BO/src/core/factor-global-trial-budget.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-health.js,script/tool,V6_BO/scripts/factor-health.js → V6_BO/src/core/factor-health.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/factor-industry-multihorizon.js,server,V6_BO/server.js → V6_BO/src/core/factor-research-agent.js → V6_BO/src/core/factor-daily-research-cycle.js → V6_BO/scripts/factor-horizon-neutral.js → V6_BO/src/core/factor-industry-multihorizon.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-learning-reliability.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-research.js → V6_BO/src/core/factor-learning-reliability.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-marginal-contribution.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-experiment-entry.js → V6_BO/src/core/factor-shadow-evolution.js → V6_BO/src/core/factor-marginal-contribution.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-maturity-manifest.js,server,V6_BO/server.js → V6_BO/src/core/factor-research-agent.js → V6_BO/src/core/factor-maturity-manifest.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-model-comparison.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/model-forward-evaluation.js → V6_BO/src/core/factor-model-comparison.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-rank-baselines.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-research.js → V6_BO/src/core/factor-rank-baselines.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-redundancy.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-research.js → V6_BO/src/core/factor-redundancy.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-research-agent.js,server,V6_BO/server.js → V6_BO/src/core/factor-research-agent.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-shadow-candidate-proposer.js,server,V6_BO/server.js → V6_BO/src/core/factor-research-agent.js → V6_BO/src/core/factor-daily-research-cycle.js → V6_BO/scripts/factor-shadow-worker.js → V6_BO/src/core/factor-shadow-candidate-proposer.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-shadow-evolution.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-experiment-entry.js → V6_BO/src/core/factor-shadow-evolution.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-shadow-runtime-health.js,server,V6_BO/server.js → V6_BO/src/core/factor-research-agent.js → V6_BO/src/core/factor-daily-research-cycle.js → V6_BO/scripts/factor-shadow-worker.js → V6_BO/src/core/factor-shadow-runtime-health.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/factor-size-style-evidence.js,server,V6_BO/server.js → V6_BO/src/server/advanced-account-risk-job.js → V6_BO/src/core/factor-size-style-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/fast-stock-moves.js,server,V6_BO/server.js → V6_BO/src/core/fast-stock-moves.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/fast-stock-watch.js,server,V6_BO/server.js → V6_BO/src/core/fast-stock-watch.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/fayo-attention-pair.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/research-interaction-workbench.js → V6_BO/src/core/fayo-attention-pair.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/fayo-e3-cninfo-intake.js,test,V6_BO/tests/fayo-e3-cninfo-intake.test.js → V6_BO/src/core/fayo-e3-cninfo-intake.js,解析或离线归档组件，不代替已获使用权的在线供数。
+V6_BO/src/core/fayo-e3-event-clues.js,test,V6_BO/tests/fayo-e3-event-clues.test.js → V6_BO/src/core/fayo-e3-event-clues.js,解析或离线归档组件，不代替已获使用权的在线供数。
+V6_BO/src/core/fayo-e3-evidence-bridge.js,test,V6_BO/tests/fayo-e3-evidence-bridge.test.js → V6_BO/src/core/fayo-e3-evidence-bridge.js,解析或离线归档组件，不代替已获使用权的在线供数。
+V6_BO/src/core/fayo-e3-financial-table.js,server,V6_BO/server.js → V6_BO/src/core/news-evidence-journal.js → V6_BO/src/core/fayo-e3-financial-table.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/fayo-e3-pdf-pages.js,script/tool,V6_BO/scripts/check-pdf-sandbox-runtime.js → V6_BO/src/core/fayo-e3-pdf-pages.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/fayo-e3-text-evidence.js,test,V6_BO/tests/fayo-e3-text-evidence.test.js → V6_BO/src/core/fayo-e3-text-evidence.js,解析或离线归档组件，不代替已获使用权的在线供数。
+V6_BO/src/core/fayo-final-model-review.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/model-forward-evaluation.js → V6_BO/src/core/fayo-final-model-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/fayo-institutional-review.js,server,V6_BO/server.js → V6_BO/src/core/historical-validation.js → V6_BO/src/core/fayo-institutional-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/fayo-joint-outcomes.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/deep-decision-research.js → V6_BO/src/core/fayo-joint-outcomes.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/fayo-model-evidence-audit.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-workspace-diagnostics.js → V6_BO/src/core/fayo-model-evidence-audit.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/fayo-news-attention.js,server,V6_BO/server.js → V6_BO/src/core/news-evidence-journal.js → V6_BO/src/core/fayo-news-attention.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/fayo-policy-macro-study.js,server,V6_BO/server.js → V6_BO/src/core/deep-research-workspace.js → V6_BO/src/core/fayo-policy-macro-study.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/fayo-queued-plan-evidence.js,server,V6_BO/server.js → V6_BO/src/server/risk-workbench-runtime.js → V6_BO/src/core/fayo-queued-plan-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/fayo-research-governance.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/research/shortline/store.mjs → V6_BO/src/core/fayo-research-governance.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/fayo-review-feedback.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/research-interaction-workbench.js → V6_BO/src/core/fayo-review-feedback.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/fayo-risk-replay-review.js,server,V6_BO/server.js → V6_BO/src/core/deep-research-workspace.js → V6_BO/src/core/fayo-risk-replay-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/feed-discrepancy-quarantine.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-experiment-entry.js → V6_BO/src/core/feed-discrepancy-quarantine.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/feishu-receipt.js,server,V6_BO/server.js → V6_BO/src/core/feishu-receipt.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/final-evaluation-artifacts.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js → V6_BO/src/core/final-evaluation-artifacts.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/final-evaluation-evidence.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js → V6_BO/src/core/final-evaluation-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/forward-daily-intake.js,test,V6_BO/tests/forward-daily-integration.test.js → V6_BO/src/core/forward-daily-intake.js,解析或离线归档组件，不代替已获使用权的在线供数。
+V6_BO/src/core/forward-daily-rollup.js,test,V6_BO/tests/fayo-forward-publication-recovery.test.js → V6_BO/src/core/forward-daily-rollup.js,解析或离线归档组件，不代替已获使用权的在线供数。
+V6_BO/src/core/forward-rule-audit.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/forward-tracking-store.js → V6_BO/src/core/forward-rule-audit.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/forward-signal-observer.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/forward-tracking-store.js → V6_BO/src/core/forward-signal-observer.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/forward-tracking-store.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/forward-tracking-store.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/fund-batch-archive.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/fund-batch-archive.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/fund-batch-coverage.js,server,V6_BO/server.js → V6_BO/src/core/candidate-fund-evidence.js → V6_BO/src/core/fund-batch-coverage.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/fund-history-cache.js,server,V6_BO/server.js → V6_BO/src/core/fund-history-cache.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/github-update-source.js,script/tool,V6_BO/scripts/managed-repository-auto-update.js → V6_BO/src/core/github-update-source.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/gross-change-summary.js,server,V6_BO/server.js → V6_BO/src/core/pick-close-scorecard.js → V6_BO/src/core/gross-change-summary.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/high-low-spread-review.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/ohlc-volatility-research.js → V6_BO/src/core/high-low-spread-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/historical-execution-price-basis.js,server,V6_BO/server.js → V6_BO/src/core/historical-execution-price-basis.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/historical-universe.js,server,V6_BO/server.js → V6_BO/src/strategy/position-ledger-backtest.js → V6_BO/src/core/historical-universe.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/historical-validation.js,server,V6_BO/server.js → V6_BO/src/core/historical-validation.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/history-receipt-comparison.js,script/tool,V6_BO/scripts/replay-archived-history.js → V6_BO/src/core/history-receipt-comparison.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/history-receipt-projection.js,script/tool,V6_BO/scripts/replay-archived-history.js → V6_BO/src/core/history-receipt-projection.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/history-session-inventory.js,script/tool,V6_BO/scripts/replay-archived-history.js → V6_BO/src/core/history-session-inventory.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/holding-period-comparison.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js → V6_BO/src/core/holding-period-comparison.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/home-account-readout.js,server,V6_BO/server.js → V6_BO/src/core/home-account-readout.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/ifind-free-budget.js,server,V6_BO/server.js → V6_BO/src/core/ifind-stock-quote.js → V6_BO/src/core/ifind-free-budget.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/ifind-stock-quote.js,server,V6_BO/server.js → V6_BO/src/core/ifind-stock-quote.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/imported-risk-evidence.js,server,V6_BO/server.js → V6_BO/src/core/paper-application-service.js → V6_BO/src/core/imported-risk-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/independent-strategy-attribution.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/native-strategy-experiment.js → V6_BO/src/core/independent-strategy-attribution.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/index-news-association.js,server,V6_BO/server.js → V6_BO/src/core/index-news-association.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/index-window-history.js,server,V6_BO/server.js → V6_BO/src/core/index-window-research.js → V6_BO/src/core/index-window-history.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/index-window-research.js,server,V6_BO/server.js → V6_BO/src/core/index-window-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/industry-catalyst-review.js,server,V6_BO/server.js → V6_BO/src/core/deep-research-workspace.js → V6_BO/src/core/deep-research-evidence.js → V6_BO/src/core/event-path-review.js → V6_BO/src/core/industry-catalyst-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/integrated-run-bundle.js,script/tool,V6_BO/scripts/integrated-run-bundle.js → V6_BO/src/core/integrated-run-bundle.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/intelligence-evolution.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-evolution.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/intelligence-execution-validation.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-research.js → V6_BO/src/core/intelligence-execution-validation.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/intelligence-history.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/center-history.js → V6_BO/src/core/intelligence-history.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/intelligence-research.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/intelligence-templates.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-research.js → V6_BO/src/core/intelligence-templates.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/intelligence-visuals.js,server,V6_BO/server.js → V6_BO/src/core/intelligence-visuals.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/intraday-discoveries.js,server,V6_BO/server.js → V6_BO/src/core/intraday-discoveries.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/investment-assistant-center.js,server,V6_BO/server.js → V6_BO/src/core/investment-assistant-center.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/investment-assistant-horizon.js,server,V6_BO/server.js → V6_BO/src/core/investment-assistant-center.js → V6_BO/src/core/investment-assistant-horizon.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/investment-assistant-message.js,server,V6_BO/server.js → V6_BO/src/core/investment-assistant-message.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/investment-assistant-preferences.js,server,V6_BO/server.js → V6_BO/src/core/investment-assistant-preferences.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/investment-assistant-weekly.js,server,V6_BO/server.js → V6_BO/src/core/investment-assistant-center.js → V6_BO/src/core/investment-assistant-weekly.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/itick-stock-quote.js,server,V6_BO/server.js → V6_BO/src/core/quote-cross-check.js → V6_BO/src/core/multi-source-price-consensus.js → V6_BO/src/core/itick-stock-quote.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/kline-read-pagination.js,server,V6_BO/server.js → V6_BO/src/core/kline-read-pagination.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/kline-score-rows.js,server,V6_BO/server.js → V6_BO/src/core/kline-score-rows.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/kline-source-continuity.js,server,V6_BO/server.js → V6_BO/src/core/kline-source-continuity.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/learning-outcome-integrity.js,server,V6_BO/server.js → V6_BO/src/core/learning-outcome-integrity.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/learning-profile-registry.js,server,V6_BO/server.js → V6_BO/src/core/manual-decision-loop.js → V6_BO/src/core/learning-profile-registry.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/learning-runtime-preflight.js,server,V6_BO/server.js → V6_BO/src/server/advanced-account-risk-job.js → V6_BO/src/core/learning-runtime-preflight.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/legacy-paper-projection.js,server,V6_BO/server.js → V6_BO/src/core/legacy-paper-projection.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/lhb-evidence.js,server,V6_BO/server.js → V6_BO/em.js → V6_BO/src/core/lhb-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/limit-reason-evidence.js,server,V6_BO/server.js → V6_BO/src/core/limit-reason-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/limit-review-pool.js,server,V6_BO/server.js → V6_BO/src/core/limit-review-pool.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/limit-review-verification.js,server,V6_BO/server.js → V6_BO/src/core/limit-review-verification.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/limit-up-supplement.js,server,V6_BO/server.js → V6_BO/src/core/limit-up-supplement.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/linked-market-intelligence.js,server,V6_BO/server.js → V6_BO/src/server/linked-intelligence-job.js → V6_BO/src/core/linked-market-intelligence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/live-candidate-bridge.js,server,V6_BO/server.js → V6_BO/src/core/live-candidate-bridge.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/live-fourteen-evidence.js,server,V6_BO/server.js → V6_BO/src/core/live-fourteen-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/live-market-research.js,server,V6_BO/server.js → V6_BO/src/core/live-market-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/local-model-learning-proposer.js,server,V6_BO/server.js → V6_BO/src/core/factor-research-agent.js → V6_BO/src/core/factor-daily-research-cycle.js → V6_BO/scripts/factor-shadow-worker.js → V6_BO/src/core/local-model-learning-proposer.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/manual-decision-loop.js,server,V6_BO/server.js → V6_BO/src/core/manual-decision-loop.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/manual-holding-risk-watch.js,server,V6_BO/server.js → V6_BO/src/core/research-risk-center.js → V6_BO/src/core/manual-holding-risk-watch.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-breadth-daily.js,server,V6_BO/server.js → V6_BO/src/core/live-market-research.js → V6_BO/src/core/market-breadth-daily.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-breadth.js,server,V6_BO/server.js → V6_BO/src/core/market-breadth.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-data-center.js,server,V6_BO/server.js → V6_BO/src/research/market-recovery.js → V6_BO/src/core/market-data-center.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-data-evidence.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/market-data-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-data-quality.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js → V6_BO/src/core/eight-point-research-pipeline.js → V6_BO/src/core/market-data-quality.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-display-snapshot.js,server,V6_BO/server.js → V6_BO/src/core/market-display-snapshot.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-evidence-quality.js,server,V6_BO/server.js → V6_BO/src/core/historical-validation.js → V6_BO/src/core/market-evidence-quality.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-failover.js,script/tool,V6_BO/scripts/market-failover-sync.js → V6_BO/src/core/market-failover.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/market-feed-consensus.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/market-data-evidence.js → V6_BO/src/core/market-feed-consensus.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-linkage-history.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/market-linkage-history.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-mechanism-journal.js,server,V6_BO/server.js → V6_BO/src/core/deep-research-workspace.js → V6_BO/src/core/market-mechanism-journal.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-mechanism-risk.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/dtl-original-research-consumers.js → V6_BO/src/core/market-mechanism-risk.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-phenomenon-review.js,server,V6_BO/server.js → V6_BO/src/core/live-market-research.js → V6_BO/src/core/market-phenomenon-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-regime.js,server,V6_BO/server.js → V6_BO/src/core/market-regime.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-request-governor.js,server,V6_BO/server.js → V6_BO/em.js → V6_BO/src/core/market-request-governor.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-response-snapshot.js,server,V6_BO/server.js → V6_BO/src/core/market-response-snapshot.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-sector-stock-linkage.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/market-sector-stock-linkage.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-shock-learning-gate.js,server,V6_BO/server.js → V6_BO/src/core/manual-decision-loop.js → V6_BO/src/core/learning-profile-registry.js → V6_BO/src/core/market-shock-learning-gate.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-snapshot-quote-time.js,server,V6_BO/server.js → V6_BO/em.js → V6_BO/src/core/market-snapshot-quote-time.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/market-source-cadence.js,server,V6_BO/server.js → V6_BO/src/core/market-source-cadence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/microstructure-cost-review.js,server,V6_BO/server.js → V6_BO/src/core/deep-research-workspace.js → V6_BO/src/core/deep-research-evidence.js → V6_BO/src/core/microstructure-cost-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/microstructure-evidence-review.js,server,V6_BO/server.js → V6_BO/src/core/deep-research-workspace.js → V6_BO/src/core/deep-research-evidence.js → V6_BO/src/core/microstructure-evidence-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/model-forward-evaluation.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/model-forward-evaluation.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/monitor-capacity.js,server,V6_BO/server.js → V6_BO/src/core/monitor-capacity.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/multi-source-price-consensus.js,server,V6_BO/server.js → V6_BO/src/core/quote-cross-check.js → V6_BO/src/core/multi-source-price-consensus.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/multi-strategy-engine.js,server,V6_BO/server.js → V6_BO/src/strategy/strategy-service.js → V6_BO/src/core/multi-strategy-engine.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/native-adaptive-adapter.js,server,V6_BO/server.js → V6_BO/src/server/adaptive-research-job.js → V6_BO/src/core/adaptive-market-lab.js → V6_BO/src/core/native-adaptive-adapter.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/native-fourteen-evidence.js,server,V6_BO/server.js → V6_BO/src/core/native-strategy-daily-runner.js → V6_BO/src/core/native-fourteen-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/native-pattern-receipt.js,server,V6_BO/server.js → V6_BO/myrules.js → V6_BO/src/core/native-pattern-receipt.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/native-strategy-daily-runner.js,server,V6_BO/server.js → V6_BO/src/core/native-strategy-daily-runner.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/native-strategy-experiment-view.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/native-strategy-experiment-view.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/native-strategy-experiment.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/native-strategy-experiment.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/native-technical-pattern-evidence.js,server,V6_BO/server.js → V6_BO/src/strategy/rule-comparison.js → V6_BO/src/core/native-technical-pattern-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/news-china-clock.js,server,V6_BO/server.js → V6_BO/src/core/news-china-clock.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/news-evidence-journal.js,server,V6_BO/server.js → V6_BO/src/core/news-evidence-journal.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/news-retrieval-coverage.js,server,V6_BO/server.js → V6_BO/src/core/news-retrieval-coverage.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/news-sentiment.js,server,V6_BO/server.js → V6_BO/src/core/news-sentiment.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/news-signal-evidence.js,server,V6_BO/server.js → V6_BO/src/core/news-signal-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/notification-dedup-audit.js,test,V6_BO/tests/notification-dedup-audit.test.js → V6_BO/src/core/notification-dedup-audit.js,四方身份或去重审计，只读诊断，未发现线上定时调用。
+V6_BO/src/core/notification-delivery-view.js,server,V6_BO/server.js → V6_BO/src/core/notification-delivery-view.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/notification-identity-reconciliation.js,test,V6_BO/tests/notification-identity-reconciliation.test.js → V6_BO/src/core/notification-identity-reconciliation.js,四方身份或去重审计，只读诊断，未发现线上定时调用。
+V6_BO/src/core/numeric-factor-model.js,server,V6_BO/server.js → V6_BO/src/core/decision-plan-research.js → V6_BO/src/core/numeric-factor-model.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/numeric-factor-model.mjs,server,V6_BO/server.js → V6_BO/src/research/market-recovery.js → V6_BO/src/core/shortline/market.mjs → V6_BO/src/core/numeric-factor-model.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/observation-execution-projection.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/pick-execution-evidence.js → V6_BO/src/core/observation-execution-projection.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/observed-market-regime.js,server,V6_BO/server.js → V6_BO/src/core/observed-market-regime.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/observed-market-timing.js,server,V6_BO/server.js → V6_BO/src/core/observed-market-regime.js → V6_BO/src/core/observed-market-timing.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/official-security-observations.js,script/tool,V6_BO/scripts/inspect-official-research-inputs.js → V6_BO/src/core/official-security-observations.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/offline-research-closure.js,script/tool,V6_BO/scripts/offline-research-closure.js → V6_BO/src/core/offline-research-closure.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/ohlc-volatility-research.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/ohlc-volatility-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/operational-health-failures.js,server,V6_BO/server.js → V6_BO/src/core/operational-health-failures.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/opportunity-visuals.js,server,V6_BO/server.js → V6_BO/src/server/opportunity-study.js → V6_BO/src/core/opportunity-visuals.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/opportunity-watch.js,server,V6_BO/server.js → V6_BO/src/server/opportunity-study.js → V6_BO/src/core/opportunity-watch.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/optional-research-view.js,server,V6_BO/server.js → V6_BO/src/strategy/universe-scanner.js → V6_BO/src/core/optional-research-view.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/panel-refresh-policy.js,server,V6_BO/server.js → V6_BO/src/core/panel-refresh-policy.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-account-ledger.js,server,V6_BO/server.js → V6_BO/src/core/paper-application-service.js → V6_BO/src/core/paper-account-ledger.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-account-readout.js,server,V6_BO/server.js → V6_BO/src/core/paper-application-service.js → V6_BO/src/core/paper-account-readout.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-account-reconciliation.js,server,V6_BO/server.js → V6_BO/src/core/paper-session.js → V6_BO/src/core/paper-replay.js → V6_BO/src/core/paper-account-reconciliation.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-application-service.js,server,V6_BO/server.js → V6_BO/src/core/paper-application-service.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-audit.js,script/tool,V6_BO/scripts/paper-audit.js → V6_BO/src/core/paper-audit.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/paper-conditional-authorization.js,server,V6_BO/server.js → V6_BO/src/core/paper-conditional-authorization.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-conditional-orders.js,server,V6_BO/server.js → V6_BO/src/core/paper-conditional-orders.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-day-activity.js,server,V6_BO/server.js → V6_BO/src/core/paper-execution-checklist.js → V6_BO/src/core/paper-day-activity.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-decision-plan.js,server,V6_BO/server.js → V6_BO/src/core/paper-decision-plan.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-durable-order-service.js,server,V6_BO/server.js → V6_BO/src/core/paper-durable-order-service.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-execution-checklist.js,server,V6_BO/server.js → V6_BO/src/core/paper-execution-checklist.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-execution-preflight.js,script/tool,V6_BO/scripts/paper-execution-preflight.js → V6_BO/src/core/paper-execution-preflight.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/paper-execution-report-store.js,server,V6_BO/server.js → V6_BO/src/core/paper-execution-report-store.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-fill-evidence.js,server,V6_BO/server.js → V6_BO/src/core/paper-unified-view.js → V6_BO/src/core/paper-fill-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-input-provenance.js,server,V6_BO/server.js → V6_BO/src/core/paper-input-provenance.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-intent-simulator.js,script/tool,V6_BO/scripts/paper-simulate-intents.js → V6_BO/src/core/paper-intent-simulator.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/paper-ledger-reconciliation.js,script/tool,V6_BO/scripts/reconcile-paper-ledger.js → V6_BO/src/core/paper-ledger-reconciliation.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/paper-monitor.js,script/tool,V6_BO/scripts/paper-monitor.js → V6_BO/src/core/paper-monitor.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/paper-order-lifecycle.js,server,V6_BO/server.js → V6_BO/src/core/paper-durable-order-service.js → V6_BO/src/core/paper-order-lifecycle.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-order-state-machine.js,server,V6_BO/server.js → V6_BO/src/core/paper-application-service.js → V6_BO/src/core/paper-order-state-machine.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-order-store.js,test,V6_BO/tests/paper-order-store.test.js → V6_BO/src/core/paper-order-store.js,模拟盘旧存储或影子核对，不能作为实际订单、账户或正式对账回执。
+V6_BO/src/core/paper-plan-entry-binding.js,server,V6_BO/server.js → V6_BO/src/core/paper-plan-entry-binding.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-plan-entry-check.js,server,V6_BO/server.js → V6_BO/src/core/paper-plan-entry-check.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-plan-notice-review.js,server,V6_BO/server.js → V6_BO/src/core/paper-plan-notice-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-plan-observation-store.js,server,V6_BO/server.js → V6_BO/src/core/paper-plan-observation-store.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-plan-observer.js,server,V6_BO/server.js → V6_BO/src/core/paper-plan-observer.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-realized-series.js,server,V6_BO/server.js → V6_BO/src/core/paper-realized-series.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-replay.js,server,V6_BO/server.js → V6_BO/src/core/paper-session.js → V6_BO/src/core/paper-replay.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-service.js,script/tool,V6_BO/scripts/paper-service.js → V6_BO/src/core/paper-service.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/paper-session.js,server,V6_BO/server.js → V6_BO/src/core/paper-session.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/paper-shadow-reconciliation.js,test,V6_BO/tests/paper-shadow-reconciliation.test.js → V6_BO/src/core/paper-shadow-reconciliation.js,模拟盘旧存储或影子核对，不能作为实际订单、账户或正式对账回执。
+V6_BO/src/core/paper-transaction-coordinator.js,script/tool,V6_BO/scripts/paper-transaction-recover.js → V6_BO/src/core/paper-transaction-coordinator.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/paper-unified-view.js,server,V6_BO/server.js → V6_BO/src/core/paper-unified-view.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/parallel-market.js,server,V6_BO/server.js → V6_BO/src/core/dashboard-view.js → V6_BO/src/core/parallel-market.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/participation-candidate-bridge.js,server,V6_BO/server.js → V6_BO/src/core/participation-candidate-bridge.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/participation-monitor.js,server,V6_BO/server.js → V6_BO/src/server/participation-lifecycle-runtime.js → V6_BO/src/core/participation-monitor.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/participation-plan-replay.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/dtl-original-research-consumers.js → V6_BO/src/core/dtl-original-pattern-eligibility-rerun.js → V6_BO/src/core/participation-plan-replay.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/participation-plan.js,server,V6_BO/server.js → V6_BO/src/core/participation-plan.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/performance-statistics.js,server,V6_BO/server.js → V6_BO/src/core/paper-session.js → V6_BO/src/core/paper-replay.js → V6_BO/src/core/performance-statistics.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/pick-close-scorecard.js,server,V6_BO/server.js → V6_BO/src/core/pick-close-scorecard.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/pick-execution-evidence.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/pick-execution-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/pick-producer-freeze.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/pick-producer-freeze.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/pick-review-benchmark.js,server,V6_BO/server.js → V6_BO/src/core/pick-close-scorecard.js → V6_BO/src/core/pick-review-benchmark.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/pick-review-diagnostics.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/pick-review-diagnostics.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/pick-review-horizons.js,server,V6_BO/server.js → V6_BO/src/server/daily-pick-runtime.js → V6_BO/src/core/pick-review-horizons.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/pick-review-precheck.js,test,V6_BO/tests/batch40-rerun-review.test.js → V6_BO/src/core/pick-review-precheck.js,存在执行器或预检合同，未证实被正式调度。原日复盘入口另查 daily-pick-runtime。
+V6_BO/src/core/pick-review-protocol.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/pick-review-protocol.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/pit-calendar-alignment.js,script/tool,V6_BO/scripts/baostock-eod-research.js → V6_BO/src/core/baostock-eod-research-bridge.js → V6_BO/src/core/pit-calendar-alignment.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/portfolio-adverse-path-evidence.js,server,V6_BO/server.js → V6_BO/src/server/risk-workbench-runtime.js → V6_BO/src/core/portfolio-adverse-path-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/portfolio-covariance-diagnostics.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/deep-decision-research.js → V6_BO/src/core/portfolio-covariance-diagnostics.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/portfolio-defense-evidence.js,server,V6_BO/server.js → V6_BO/src/core/advanced-account-risk.js → V6_BO/src/core/advanced-portfolio-runtime.js → V6_BO/src/core/portfolio-defense-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/portfolio-risk-gate.js,server,V6_BO/server.js → V6_BO/src/strategy/position-ledger-backtest.js → V6_BO/src/core/portfolio-risk-gate.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/portfolio-stress-evidence.js,server,V6_BO/server.js → V6_BO/src/server/risk-workbench-runtime.js → V6_BO/src/core/portfolio-stress-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/price-event-research-agent.js,server,V6_BO/server.js → V6_BO/src/core/stock-observation-monitor.js → V6_BO/src/core/price-event-research-agent.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/private-news-relevance.js,server,V6_BO/server.js → V6_BO/src/core/private-news-relevance.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/private-output-directory.js,server,V6_BO/server.js → V6_BO/src/core/paper-application-service.js → V6_BO/src/core/private-output-directory.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/private-risk-feishu-delivery.js,script/tool,V6_BO/scripts/private-risk-notify.js → V6_BO/src/core/private-risk-feishu-delivery.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/probability-contract.js,server,V6_BO/server.js → V6_BO/src/core/probability-contract.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/probability-reliability-sources.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/probability-reliability-store.js → V6_BO/src/core/probability-reliability-sources.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/probability-reliability-store.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/probability-reliability-store.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/probability-reliability.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/probability-reliability-store.js → V6_BO/src/core/probability-reliability.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/process-file-lock.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/forward-tracking-store.js → V6_BO/src/core/process-file-lock.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/product-quality-evaluation.js,server,V6_BO/server.js → V6_BO/src/core/runtime-acceptance.js → V6_BO/src/core/product-quality-evaluation.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/production-signal-journal.js,server,V6_BO/server.js → V6_BO/src/core/production-signal-journal.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/public-market-context.js,server,V6_BO/server.js → V6_BO/src/core/close-review-evidence.js → V6_BO/src/core/public-market-context.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/public-market.js,server,V6_BO/server.js → V6_BO/src/core/public-market.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/public-quote-endpoint-health.js,script/tool,V6_BO/scripts/public-quote-endpoint-health.js → V6_BO/src/core/public-quote-endpoint-health.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/public-quote-probe.js,server,V6_BO/server.js → V6_BO/src/core/dashboard-view.js → V6_BO/src/core/public-quote-probe.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/public-quote-redirect-policy.js,server,V6_BO/server.js → V6_BO/src/core/eastmoney-market-snapshot.js → V6_BO/src/core/public-quote-redirect-policy.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/public-sector-research.js,server,V6_BO/server.js → V6_BO/src/server/stock-observation-job.js → V6_BO/src/core/public-sector-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/public-stock-financials.js,server,V6_BO/server.js → V6_BO/src/core/command-selection-view.js → V6_BO/src/core/public-stock-financials.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/public-stock-history.js,server,V6_BO/server.js → V6_BO/src/research/shortline-v6-data.js → V6_BO/src/core/public-stock-history.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/public-stock-status-evidence.js,server,V6_BO/server.js → V6_BO/src/server/exchange-roster.js → V6_BO/src/core/public-stock-status-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/push-rules/content-safety.js,test,V6_BO/tests/push-rules-content-safety.test.js → V6_BO/src/core/push-rules/content-safety.js,动态消费。由 investment-assistant-policy.js 选择规则目录后 require，index.js 读取 content-safety。
+V6_BO/src/core/push-rules/index.js,test,V6_BO/tests/assistant-active-reservation.test.js → V6_BO/src/core/push-rules/index.js,动态消费。由 investment-assistant-policy.js 选择规则目录后 require，index.js 读取 content-safety。
+V6_BO/src/core/pushed-outcome-review.js,server,V6_BO/server.js → V6_BO/src/core/pushed-outcome-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/python-native-bridge.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-evolution.js → V6_BO/src/core/evolution-model-causality.js → V6_BO/src/core/python-native-bridge.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/python-three-round-evidence.js,server,V6_BO/server.js → V6_BO/src/core/native-strategy-daily-runner.js → V6_BO/src/core/python-three-round-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/quant-picks-eod-freeze.js,server,V6_BO/server.js → V6_BO/src/core/factor-research-agent.js → V6_BO/src/core/factor-daily-research-cycle.js → V6_BO/scripts/factor-source-preflight.js → V6_BO/src/core/factor-evidence-capture.js → V6_BO/src/core/quant-picks-eod-freeze.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/quant-resource-index.js,script/tool,V6_BO/scripts/learning-runtime-preflight.js → V6_BO/src/core/quant-resource-index.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/quote-anomaly-intake.js,server,V6_BO/server.js → V6_BO/src/core/quote-anomaly-intake.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/quote-cross-check.js,server,V6_BO/server.js → V6_BO/src/core/quote-cross-check.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/quote-dual-source-diagnostic.js,server,V6_BO/server.js → V6_BO/src/core/quote-cross-check.js → V6_BO/src/core/quote-dual-source-diagnostic.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/quote-observation-view.js,server,V6_BO/server.js → V6_BO/src/core/quote-observation-view.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/quote-source-window-quality.js,script/tool,V6_BO/scripts/quote-source-window-quality.js → V6_BO/src/core/quote-source-window-quality.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/quote-ssot-audit.js,script/tool,V6_BO/scripts/quote-ssot-diagnostic.js → V6_BO/src/core/quote-ssot-diagnostic.js → V6_BO/src/core/quote-ssot-audit.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/quote-ssot-diagnostic.js,script/tool,V6_BO/scripts/quote-ssot-diagnostic.js → V6_BO/src/core/quote-ssot-diagnostic.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/radar-next-session-review.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/radar-next-session-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/radar-pattern-execution.js,server,V6_BO/server.js → V6_BO/src/strategy/opportunity-observations.js → V6_BO/src/core/radar-pattern-execution.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/radar-public-lifecycle.js,server,V6_BO/server.js → V6_BO/src/server/opportunity-study.js → V6_BO/src/core/radar-public-lifecycle.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/radar-public-strategy-review.js,server,V6_BO/server.js → V6_BO/src/server/opportunity-radar.js → V6_BO/src/core/radar-public-strategy-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/radar-publication-coverage.js,server,V6_BO/server.js → V6_BO/src/core/radar-publication-coverage.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/radar-review-demand.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/radar-review-demand.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/radar-rule-execution.js,server,V6_BO/server.js → V6_BO/src/core/radar-rule-execution.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/radar-scan-readout.js,server,V6_BO/server.js → V6_BO/src/server/opportunity-radar.js → V6_BO/src/core/radar-scan-readout.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/radar-strategy-cohort.js,server,V6_BO/server.js → V6_BO/src/core/radar-strategy-cohort.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/recent-market-expansion.js,server,V6_BO/server.js → V6_BO/src/core/live-market-research.js → V6_BO/src/core/recent-market-expansion.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/recommendation-board-risk.js,server,V6_BO/server.js → V6_BO/src/core/recommendation-board-risk.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/recommendation-evidence-review.js,server,V6_BO/server.js → V6_BO/src/core/recommendation-evidence-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/refresh-cadence.js,server,V6_BO/server.js → V6_BO/src/core/refresh-cadence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/rejection-audit.js,server,V6_BO/server.js → V6_BO/src/core/paper-application-service.js → V6_BO/src/core/rejection-audit.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/release-provenance.js,server,V6_BO/server.js → V6_BO/src/core/release-provenance.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/repository-auto-update.js,script/tool,V6_BO/scripts/managed-repository-auto-update.js → V6_BO/src/core/repository-auto-update.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/research-adaptive-moving-averages.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/research-adaptive-moving-averages.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-announcement-chain.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/dtl-original-research-consumers.js → V6_BO/src/core/research-announcement-chain.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-calendar-source.js,server,V6_BO/server.js → V6_BO/src/core/research-calendar-source.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-causal-cycle.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/research-causal-cycle.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-causal-diagnostics.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/research-causal-diagnostics.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-cohort-coverage.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-research.js → V6_BO/src/core/research-cohort-coverage.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-content-dedup.js,test,V6_BO/tests/intelligent-research-integrity.test.js → V6_BO/src/core/research-content-dedup.js,离线研究、影子评价或独立分析。没有据此启用在线执行。
+V6_BO/src/core/research-covariance-shrinkage.js,test,V6_BO/tests/research-stage4-covariance-g.test.js → V6_BO/src/core/research-covariance-shrinkage.js,离线研究、影子评价或独立分析。没有据此启用在线执行。
+V6_BO/src/core/research-cross-market-clock.js,test,V6_BO/tests/research-stage4-e01-d07.test.js → V6_BO/src/core/research-cross-market-clock.js,离线研究、影子评价或独立分析。没有据此启用在线执行。
+V6_BO/src/core/research-crosswindow-consistency.js,test,V6_BO/tests/research-stage4-e06-c08-boundaries.test.js → V6_BO/src/core/research-crosswindow-consistency.js,离线研究、影子评价或独立分析。没有据此启用在线执行。
+V6_BO/src/core/research-curl-bytes.js,server,V6_BO/server.js → V6_BO/em.js → V6_BO/src/core/research-curl-bytes.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-daily-conclusion.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-daily-conclusion.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-daily-notice.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-daily-notice.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-decision-review.js,server,V6_BO/server.js → V6_BO/src/strategy/universe-scanner.js → V6_BO/src/core/research-decision-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-evaluation-protocol.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-workspace-analytics.js → V6_BO/src/core/research-evaluation-protocol.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-evidence-bundle.js,server,V6_BO/server.js → V6_BO/src/research/automatic-research.js → V6_BO/src/core/research-evidence-bundle.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-experiment-entry.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-experiment-entry.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-explanation-contract.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/research-interaction-workbench.js → V6_BO/src/core/research-explanation-contract.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-explanation-projection.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js → V6_BO/src/core/research-explanation-projection.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-fip.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/research-stage4-indicator-evidence.js → V6_BO/src/core/research-fip.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-fracdiff.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/research-stage4-indicator-evidence.js → V6_BO/src/core/research-fracdiff.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-governance-cache.js,server,V6_BO/server.js → V6_BO/src/core/research-governance-cache.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-group-learning.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/research-stage4-validation-review.js → V6_BO/src/core/research-group-learning.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-interaction-study.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/research-stage4-validation-review.js → V6_BO/src/core/research-interaction-study.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-interaction-workbench.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/research-interaction-workbench.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-job-metadata.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/research-job-metadata.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-json-value.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/dtl-original-research-consumers.js → V6_BO/src/core/research-announcement-chain.js → V6_BO/src/core/research-json-value.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-kalman-trend.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/research-stage4-indicator-evidence.js → V6_BO/src/core/research-kalman-trend.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-knowledge-index.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-knowledge-index.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-missing-features.js,test,V6_BO/tests/research-stage4-g07-e04.test.js → V6_BO/src/core/research-missing-features.js,离线研究、影子评价或独立分析。没有据此启用在线执行。
+V6_BO/src/core/research-momentum-split.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/research-stage4-indicator-evidence.js → V6_BO/src/core/research-momentum-split.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-moving-average-comparison.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/research-moving-average-comparison.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-observation-reconciliation.js,test,V6_BO/tests/research-stage4-g07-e04.test.js → V6_BO/src/core/research-observation-reconciliation.js,离线研究、影子评价或独立分析。没有据此启用在线执行。
+V6_BO/src/core/research-opportunity-review.js,server,V6_BO/server.js → V6_BO/src/core/paper-decision-plan.js → V6_BO/src/core/research-opportunity-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-order-session-rules.js,test,V6_BO/tests/research-stage4-session-g05.test.js → V6_BO/src/core/research-order-session-rules.js,离线研究、影子评价或独立分析。没有据此启用在线执行。
+V6_BO/src/core/research-output-contract.js,test,V6_BO/tests/intelligent-research-integrity.test.js → V6_BO/src/core/research-output-contract.js,离线研究、影子评价或独立分析。没有据此启用在线执行。
+V6_BO/src/core/research-pattern-candidates.js,server,V6_BO/server.js → V6_BO/src/strategy/rule-comparison.js → V6_BO/src/core/native-technical-pattern-evidence.js → V6_BO/src/core/research-pattern-candidates.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-price-cage.js,test,V6_BO/tests/research-stage4-b03-b06.test.js → V6_BO/src/core/research-price-cage.js,离线研究、影子评价或独立分析。没有据此启用在线执行。
+V6_BO/src/core/research-problem-intake.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-problem-intake.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-problem-signal-projection.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-problem-intake.js → V6_BO/src/core/research-problem-signal-projection.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-review-metrics.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-review-metrics.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-review.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/research-interaction-workbench.js → V6_BO/src/core/research-review.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-risk-adjusted-strength.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/research-stage4-indicator-evidence.js → V6_BO/src/core/research-risk-adjusted-strength.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-risk-center.js,server,V6_BO/server.js → V6_BO/src/core/research-risk-center.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-risk-gate.js,server,V6_BO/server.js → V6_BO/src/core/live-market-research.js → V6_BO/src/core/research-risk-gate.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-rsrs.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/research-stage4-indicator-evidence.js → V6_BO/src/core/research-rsrs.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-sector-structure.js,test,V6_BO/tests/research-stage4-sector-d.test.js → V6_BO/src/core/research-sector-structure.js,离线研究、影子评价或独立分析。没有据此启用在线执行。
+V6_BO/src/core/research-stage4-crossasset-cli.js,test,V6_BO/tests/research-stage4-crossasset.test.js → V6_BO/src/core/research-stage4-crossasset-cli.js,独立维护 CLI，未见定时执行。
+V6_BO/src/core/research-stage4-crossasset.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-evolution.js → V6_BO/src/core/research-stage4-crossasset.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-stage4-indicator-evidence.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/research-stage4-indicator-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-stage4-validation-review.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/research-stage4-validation-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-state-review.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-research.js → V6_BO/src/core/research-state-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-statement-comparability.js,server,V6_BO/server.js → V6_BO/src/core/news-evidence-journal.js → V6_BO/src/core/fayo-e3-financial-table.js → V6_BO/src/core/research-statement-comparability.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-stats-validity.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/dtl-original-research-consumers.js → V6_BO/src/core/research-stats-validity.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-storage-review.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-storage-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-task-contract.js,test,V6_BO/tests/research-stage4-i03-i05.test.js → V6_BO/src/core/research-task-contract.js,离线研究、影子评价或独立分析。没有据此启用在线执行。
+V6_BO/src/core/research-theil-sen.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/research-stage4-indicator-evidence.js → V6_BO/src/core/research-theil-sen.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-trading-rule-evidence.js,server,V6_BO/server.js → V6_BO/src/core/paper-application-service.js → V6_BO/src/core/research-trading-rule-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-trend-scan-labels.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/core/research-stage4-indicator-evidence.js → V6_BO/src/core/research-trend-scan-labels.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-validation-suite.js,script/tool,V6_BO/tools/validation-suite.js → V6_BO/src/core/research-validation-suite.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/research-watch-journal.js,script/tool,V6_BO/scripts/eight-point-closure.js → V6_BO/src/core/research-watch-journal.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/research-workspace-analytics.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-workspace-analytics.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-workspace-decision.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-workspace-decision.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-workspace-diagnostics.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-workspace-diagnostics.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-workspace-store.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace-store.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/research-workspace.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/return-distribution.js,server,V6_BO/server.js → V6_BO/src/core/market-breadth.js → V6_BO/src/core/return-distribution.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/review-case-contract.js,server,V6_BO/server.js → V6_BO/src/core/observed-market-regime.js → V6_BO/src/core/review-case-contract.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/risk-action-evidence.js,server,V6_BO/server.js → V6_BO/src/server/risk-workbench-runtime.js → V6_BO/src/core/risk-action-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/risk-alert-lifecycle.js,server,V6_BO/server.js → V6_BO/src/server/repair-pattern-delivery.js → V6_BO/src/core/risk-alert-lifecycle.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/risk-evidence-view.js,server,V6_BO/server.js → V6_BO/src/core/dashboard-view.js → V6_BO/src/core/risk-evidence-view.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/risk-filter.js,script/tool,V6_BO/scripts/strategy-smoke.js → V6_BO/src/core/risk-filter.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/risk-state-contract.js,server,V6_BO/server.js → V6_BO/src/server/repair-pattern-delivery.js → V6_BO/src/core/risk-alert-lifecycle.js → V6_BO/src/core/risk-state-contract.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/risk-workbench.js,server,V6_BO/server.js → V6_BO/src/server/risk-workbench-runtime.js → V6_BO/src/core/risk-workbench.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/runtime-acceptance.js,server,V6_BO/server.js → V6_BO/src/core/runtime-acceptance.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/runtime-trace.js,server,V6_BO/server.js → V6_BO/src/core/runtime-trace.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/sample-quality.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-evolution.js → V6_BO/src/core/sample-quality.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/sample-quality.mjs,server,V6_BO/server.js → V6_BO/src/server/assistant-weekly-source.js → V6_BO/src/core/sample-quality.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/sandbox-rule-priority-learning.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js → V6_BO/src/core/eight-point-research-pipeline.js → V6_BO/src/core/sandbox-rule-priority-learning.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/screening-research-context.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/research-workspace-decision.js → V6_BO/src/core/screening-research-context.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/sec-companyfacts.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/market-data-evidence.js → V6_BO/src/core/sec-companyfacts.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/sector-adjusted-benchmark-reconcile.js,script/tool,V6_BO/scripts/sector-adjusted-benchmark-audit.js → V6_BO/src/core/sector-adjusted-benchmark-reconcile.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/sector-breadth-market-bridge.js,server,V6_BO/server.js → V6_BO/src/core/live-market-research.js → V6_BO/src/core/sector-breadth-market-bridge.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/sector-dual-adjusted-source-audit.js,script/tool,V6_BO/scripts/sector-dual-source-audit.js → V6_BO/src/core/sector-dual-adjusted-source-audit.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/sector-frozen-forward-prices.js,script/tool,V6_BO/scripts/sector-forward-price-research.js → V6_BO/src/core/sector-frozen-forward-prices.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/sector-h5-evidence-readiness.js,script/tool,V6_BO/scripts/sector-h5-evidence-readiness.js → V6_BO/src/core/sector-h5-evidence-readiness.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/sector-h5-full-member-close-freeze.js,script/tool,V6_BO/scripts/sector-h5-full-member-close-freeze.js → V6_BO/src/core/sector-h5-full-member-close-freeze.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/sector-h5-market-regime-stress.js,test,V6_BO/tests/sector-h5-market-regime-stress.test.js → V6_BO/src/core/sector-h5-market-regime-stress.js,离线研究、影子评价或独立分析。没有据此启用在线执行。
+V6_BO/src/core/sector-h5-raw-evidence-replay.js,script/tool,V6_BO/scripts/sector-h5-raw-replay-audit.js → V6_BO/src/core/sector-h5-raw-evidence-replay.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/sector-h5-walkforward-cost-audit.js,script/tool,V6_BO/scripts/sector-h5-raw-replay-audit.js → V6_BO/src/core/sector-h5-raw-evidence-replay.js → V6_BO/src/core/sector-h5-walkforward-cost-audit.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/sector-member-identity-proof.js,server,V6_BO/server.js → V6_BO/src/core/stock-observation-monitor.js → V6_BO/src/core/stock-observation-research.js → V6_BO/src/core/sector-relations-capture-bridge.js → V6_BO/src/core/sector-member-identity-proof.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/sector-provider-pair-registration.js,script/tool,V6_BO/scripts/sector-provider-pair-register.js → V6_BO/src/core/sector-provider-pair-registration.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/sector-provider-pair-rolling-quality.js,script/tool,V6_BO/scripts/sector-provider-pair-quality.js → V6_BO/src/core/sector-provider-pair-rolling-quality.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/sector-relations-capture-bridge.js,server,V6_BO/server.js → V6_BO/src/core/stock-observation-monitor.js → V6_BO/src/core/stock-observation-research.js → V6_BO/src/core/sector-relations-capture-bridge.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/sector-research-evidence-audit.js,script/tool,V6_BO/scripts/sector-forward-price-research.js → V6_BO/src/core/sector-frozen-forward-prices.js → V6_BO/src/core/sector-shadow-learning-preflight.js → V6_BO/src/core/sector-research-evidence-audit.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/sector-shadow-candidate-capture.js,script/tool,V6_BO/scripts/sector-h5-full-member-close-freeze.js → V6_BO/src/core/sector-shadow-candidate-capture.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/sector-shadow-forward-observer.js,test,V6_BO/tests/sector-shadow-forward-observer.test.js → V6_BO/src/core/sector-shadow-forward-observer.js,离线研究、影子评价或独立分析。没有据此启用在线执行。
+V6_BO/src/core/sector-shadow-h5-price-label.js,script/tool,V6_BO/scripts/sector-h5-evidence-readiness.js → V6_BO/src/core/sector-h5-evidence-readiness.js → V6_BO/src/core/sector-shadow-h5-price-label.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/sector-shadow-learning-preflight.js,script/tool,V6_BO/scripts/sector-forward-price-research.js → V6_BO/src/core/sector-frozen-forward-prices.js → V6_BO/src/core/sector-shadow-learning-preflight.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/sector-walkforward-leakage-audit.js,script/tool,V6_BO/scripts/sector-walkforward-audit.js → V6_BO/src/core/sector-walkforward-leakage-audit.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/sector-walkforward-oos-audit.js,script/tool,V6_BO/scripts/sector-walkforward-oos-audit.js → V6_BO/src/core/sector-walkforward-oos-audit.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/security-lifecycle-evidence.js,script/tool,V6_BO/scripts/read-security-lifecycle.js → V6_BO/src/core/security-lifecycle-evidence.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/segmented-audit-store.js,server,V6_BO/server.js → V6_BO/src/server/pushlog-original-archive.js → V6_BO/src/core/segmented-audit-store.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/session-index-feed.js,server,V6_BO/server.js → V6_BO/src/core/session-index-feed.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline-factor-dictionary.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/research/shortline/store.mjs → V6_BO/src/core/shortline-factor-dictionary.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline-pressure.js,server,V6_BO/server.js → V6_BO/src/research/shortline-pressure.js → V6_BO/src/core/shortline-pressure.mjs → V6_BO/src/core/shortline-pressure.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline-pressure.mjs,server,V6_BO/server.js → V6_BO/src/research/shortline-pressure.js → V6_BO/src/core/shortline-pressure.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline-structure.js,server,V6_BO/server.js → V6_BO/src/research/shortline-v6-data.js → V6_BO/src/core/shortline-structure.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/backtest-analytics.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-evolution.js → V6_BO/src/core/shortline/backtest.mjs → V6_BO/src/core/shortline/backtest-analytics.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/backtest.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-evolution.js → V6_BO/src/core/shortline/backtest.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/derived-factor-observations.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/research/shortline/store.mjs → V6_BO/src/core/shortline/derived-factor-observations.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/factor-performance.mjs,server,V6_BO/server.js → V6_BO/src/research/shortline-notice-scheduler.js → V6_BO/src/research/shortline/web-notices.mjs → V6_BO/src/core/shortline/learning.mjs → V6_BO/src/core/shortline/factor-performance.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/import-wizard.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/research/shortline/store.mjs → V6_BO/src/research/shortline/engine.mjs → V6_BO/src/core/shortline/import-wizard.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/index-evidence.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-evolution.js → V6_BO/src/core/shortline/backtest.mjs → V6_BO/src/core/shortline/index-evidence.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/journal-data.mjs,server,V6_BO/server.js → V6_BO/src/research/shortline-notice-scheduler.js → V6_BO/src/research/shortline/web-notices.mjs → V6_BO/src/core/shortline/review.mjs → V6_BO/src/core/shortline/journal-data.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/learning.mjs,server,V6_BO/server.js → V6_BO/src/research/shortline-notice-scheduler.js → V6_BO/src/research/shortline/web-notices.mjs → V6_BO/src/core/shortline/learning.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/market.mjs,server,V6_BO/server.js → V6_BO/src/research/market-recovery.js → V6_BO/src/core/shortline/market.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/model-context.mjs,server,V6_BO/server.js → V6_BO/src/research/shortline-notice-scheduler.js → V6_BO/src/research/shortline/web-notices.mjs → V6_BO/src/core/shortline/review.mjs → V6_BO/src/core/shortline/model-context.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/pattern-evidence.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-evolution.js → V6_BO/src/core/shortline/backtest.mjs → V6_BO/src/core/shortline/pattern-evidence.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/recognize.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-evolution.js → V6_BO/src/core/shortline/backtest.mjs → V6_BO/src/core/shortline/recognize.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/review.mjs,server,V6_BO/server.js → V6_BO/src/research/shortline-notice-scheduler.js → V6_BO/src/research/shortline/web-notices.mjs → V6_BO/src/core/shortline/review.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/settings.mjs,server,V6_BO/server.js → V6_BO/src/research/shortline-notice-scheduler.js → V6_BO/src/research/shortline/web-notices.mjs → V6_BO/src/core/shortline/settings.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/signal-window.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-evolution.js → V6_BO/src/core/shortline/backtest.mjs → V6_BO/src/core/shortline/signal-window.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/stock-risk-evidence.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/intelligence-evolution.js → V6_BO/src/core/shortline/backtest.mjs → V6_BO/src/core/shortline/stock-risk-evidence.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/structure-events.mjs,server,V6_BO/server.js → V6_BO/src/research/shortline-v6-data.js → V6_BO/src/core/shortline/structure-events.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/shortline/structure.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/research/shortline/store.mjs → V6_BO/src/research/shortline/demo.mjs → V6_BO/src/core/shortline/structure.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/signal-evidence-chain.js,server,V6_BO/server.js → V6_BO/src/core/signal-evidence-chain.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/signal-rule-manifest.js,server,V6_BO/server.js → V6_BO/src/core/signal-rule-manifest.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/similar-entity-query.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/research-interaction-workbench.js → V6_BO/src/core/similar-entity-query.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/single-model-interface.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/research-interaction-workbench.js → V6_BO/src/core/single-model-interface.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/six-linkage-research-runner.js,script/tool,V6_BO/scripts/run-six-linkages.js → V6_BO/src/core/six-linkage-research-runner.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/six-photo-backups.js,server,V6_BO/server.js → V6_BO/em.js → V6_BO/src/core/six-photo-backups.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/skill-zero-cost-gate.js,server,V6_BO/server.js → V6_BO/src/core/system-readiness.js → V6_BO/scripts/system-governance.js → V6_BO/src/core/skill-zero-cost-gate.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/source-commercial-evidence.js,server,V6_BO/server.js → V6_BO/src/core/dtl-rerun-schedule.js → V6_BO/src/core/dtl-original-research-consumers.js → V6_BO/src/core/data-source-readiness-audit.js → V6_BO/src/core/source-commercial-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/stock-intelligence-memory.js,server,V6_BO/server.js → V6_BO/src/server/linked-intelligence-job.js → V6_BO/src/core/stock-intelligence-memory.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/stock-list-parser.js,server,V6_BO/server.js → V6_BO/src/server/stock-workbook-job.js → V6_BO/src/core/stock-list-parser.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/stock-observation-monitor.js,server,V6_BO/server.js → V6_BO/src/core/stock-observation-monitor.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/stock-observation-queue.js,server,V6_BO/server.js → V6_BO/src/core/stock-observation-queue.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/stock-observation-research.js,server,V6_BO/server.js → V6_BO/src/core/stock-observation-monitor.js → V6_BO/src/core/stock-observation-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/stock-observation-store.js,server,V6_BO/server.js → V6_BO/src/server/repair-pattern-observation-reader.js → V6_BO/src/core/stock-observation-store.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/stock-provider-links.js,server,V6_BO/server.js → V6_BO/src/core/dashboard-view.js → V6_BO/src/core/public-quote-probe.js → V6_BO/src/core/stock-provider-links.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/stock-research-followups.js,server,V6_BO/server.js → V6_BO/src/core/stock-observation-monitor.js → V6_BO/src/core/stock-research-followups.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/stock-research-watchlist.js,server,V6_BO/server.js → V6_BO/src/core/stock-observation-monitor.js → V6_BO/src/core/stock-research-watchlist.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/strategy-engine.js,server,V6_BO/server.js → V6_BO/src/strategy/strategy-service.js → V6_BO/src/core/multi-strategy-engine.js → V6_BO/src/core/strategy-engine.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/strategy-ensemble-research.js,server,V6_BO/server.js → V6_BO/src/strategy/universe-scanner.js → V6_BO/src/core/strategy-ensemble-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/strategy-evidence-replay.js,server,V6_BO/server.js → V6_BO/src/core/native-strategy-daily-runner.js → V6_BO/src/core/strategy-evidence-replay.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/strategy-health-monitor.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/strategy-health-monitor.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/strategy-paper-intent-plan.js,script/tool,V6_BO/scripts/plan-strategy-paper.js → V6_BO/src/core/strategy-paper-intent-plan.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/strategy-paper-reconciliation.js,script/tool,V6_BO/scripts/reconcile-strategy-paper.js → V6_BO/src/core/strategy-paper-reconciliation.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/strategy-portfolio-lab.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/native-strategy-experiment.js → V6_BO/src/core/strategy-portfolio-lab.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/strategy-registry-coverage.js,server,V6_BO/server.js → V6_BO/src/core/native-strategy-daily-runner.js → V6_BO/src/core/strategy-registry-coverage.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/strategy-report.js,test,V6_BO/tests/fayo-intelligence-candidate-quality.test.js → V6_BO/src/core/strategy-report.js,package.json 的 check:strategy 静态检查，未证实为线上报告源。
+V6_BO/src/core/system-pick-rules.mjs,server,V6_BO/server.js → V6_BO/src/core/system-pick-rules.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/core/system-readiness.js,server,V6_BO/server.js → V6_BO/src/core/system-readiness.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/szse-etf-monthly.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/market-data-evidence.js → V6_BO/src/core/szse-etf-monthly.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/ths-snapshot-evidence.js,server,V6_BO/server.js → V6_BO/src/core/ths-snapshot-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/trading-calendar.js,server,V6_BO/server.js → V6_BO/src/core/trading-calendar.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/trading-fees.js,server,V6_BO/server.js → V6_BO/src/core/trading-fees.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/treasury-yield-curve.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/market-data-evidence.js → V6_BO/src/core/treasury-yield-curve.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/turnover-cache-audit.js,script/tool,V6_BO/scripts/turnover-cache-audit.js → V6_BO/src/core/turnover-cache-audit.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/turnover-crowding.js,server,V6_BO/server.js → V6_BO/src/core/live-market-research.js → V6_BO/src/core/turnover-crowding.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/unified-run-audit.js,server,V6_BO/server.js → V6_BO/src/core/research-workspace.js → V6_BO/src/core/native-strategy-experiment.js → V6_BO/src/core/unified-run-audit.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/unified-strategy-project.js,script/tool,V6_BO/scripts/fayo-operations-browser-check.js → V6_BO/src/core/unified-strategy-project.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/v6-matches-snapshot.js,server,V6_BO/server.js → V6_BO/src/core/v6-matches-snapshot.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/watch-condition-alert.js,server,V6_BO/server.js → V6_BO/src/core/watch-condition-alert.js,从 server.js 可达，运行证据须另核
+V6_BO/src/core/workbuddy-static-publisher.js,script/tool,V6_BO/scripts/managed-repository-auto-update.js → V6_BO/src/core/workbuddy-static-publisher.js,有脚本或工具入口，未证实在线
+V6_BO/src/core/worldbank-indicators.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/market-data-evidence.js → V6_BO/src/core/worldbank-indicators.js,从 server.js 可达，运行证据须另核
+V6_BO/src/data/tactics.ts,no external import,,tsconfig.json 编译至 public/nova/tactics.js，非 Node 启动入口。
+V6_BO/src/research/auction-cutoff.js,server,V6_BO/server.js → V6_BO/src/research/auction-display.js → V6_BO/src/research/auction-cutoff.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/auction-display.js,server,V6_BO/server.js → V6_BO/src/research/auction-display.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/automatic-research.js,server,V6_BO/server.js → V6_BO/src/research/automatic-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/close-stock-details.js,server,V6_BO/server.js → V6_BO/src/research/close-stock-details.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/dabanke-disclosures.js,server,V6_BO/server.js → V6_BO/src/research/dabanke-review.js → V6_BO/src/research/dabanke-disclosures.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/dabanke-html.js,server,V6_BO/server.js → V6_BO/src/research/dabanke-review.js → V6_BO/src/research/dabanke-html.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/dabanke-index.js,server,V6_BO/server.js → V6_BO/src/research/dabanke-review.js → V6_BO/src/research/dabanke-index.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/dabanke-requests.js,server,V6_BO/server.js → V6_BO/src/research/shortline-breadth-fallback.js → V6_BO/src/research/dabanke-requests.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/dabanke-review.js,server,V6_BO/server.js → V6_BO/src/research/dabanke-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/drawer-minutes.js,server,V6_BO/server.js → V6_BO/src/research/drawer-minutes.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/market-collection-issue.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/research/market-collection-issue.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/market-recovery.js,server,V6_BO/server.js → V6_BO/src/research/market-recovery.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/public-history-fallback.js,server,V6_BO/server.js → V6_BO/src/research/public-history-fallback.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline-archive-byte-pack.js,test,V6_BO/tests/shortline-archive-byte-pack-extended.test.js → V6_BO/src/research/shortline-archive-byte-pack.js,离线恢复演练，未作为线上格式。不通过更换存储格式绕过容量保护。
+V6_BO/src/research/shortline-archive-capacity.js,server,V6_BO/server.js → V6_BO/src/server/assistant-weekly-source.js → V6_BO/src/research/shortline-archive-capacity.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline-archive-shards.js,test,V6_BO/tests/shortline-archive-byte-pack.test.js → V6_BO/src/research/shortline-archive-shards.js,离线恢复演练，未作为线上格式。不通过更换存储格式绕过容量保护。
+V6_BO/src/research/shortline-auction-observation.js,server,V6_BO/server.js → V6_BO/src/research/shortline-v6-data.js → V6_BO/src/research/shortline-auction-observation.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline-breadth-fallback.js,server,V6_BO/server.js → V6_BO/src/research/shortline-breadth-fallback.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline-close-runner.js,server,V6_BO/server.js → V6_BO/src/research/shortline-close-runner.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline-manual-import.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/research/shortline/store.mjs → V6_BO/src/research/shortline-manual-import.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline-market-backfill.js,server,V6_BO/server.js → V6_BO/src/research/shortline-market-backfill.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline-minute-archive.js,server,V6_BO/server.js → V6_BO/src/research/drawer-minutes.js → V6_BO/src/research/shortline-minute-archive.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline-notice-scheduler.js,server,V6_BO/server.js → V6_BO/src/research/shortline-notice-scheduler.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline-paper-import.js,server,V6_BO/server.js → V6_BO/src/core/paper-execution-checklist.js → V6_BO/src/research/shortline-paper-import.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline-pressure.js,server,V6_BO/server.js → V6_BO/src/research/shortline-pressure.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline-quote-fallback.js,server,V6_BO/server.js → V6_BO/src/research/shortline-quote-fallback.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline-review-notice-policy.js,server,V6_BO/server.js → V6_BO/src/research/shortline-notice-scheduler.js → V6_BO/src/research/shortline-review-notice-policy.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline-runtime.js,server,V6_BO/server.js → V6_BO/src/research/shortline-runtime.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline-v6-data.js,server,V6_BO/server.js → V6_BO/src/research/shortline-v6-data.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline-window-turnover.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/research/shortline/store.mjs → V6_BO/src/research/shortline-window-turnover.js,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline/bark-notice.mjs,server,V6_BO/server.js → V6_BO/src/research/shortline-notice-scheduler.js → V6_BO/src/research/shortline/web-notices.mjs → V6_BO/src/research/shortline/bark-notice.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline/center-feedback.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/research/shortline/store.mjs → V6_BO/src/research/shortline/center-feedback.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline/demo.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/research/shortline/store.mjs → V6_BO/src/research/shortline/demo.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline/engine.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/research/shortline/store.mjs → V6_BO/src/research/shortline/engine.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline/store.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/research/shortline/store.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline/web-notices.mjs,server,V6_BO/server.js → V6_BO/src/research/shortline-notice-scheduler.js → V6_BO/src/research/shortline/web-notices.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/research/shortline/workbooks.mjs,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/research/shortline/store.mjs → V6_BO/src/research/shortline/workbooks.mjs,从 server.js 可达，运行证据须另核
+V6_BO/src/server/access-settings.js,server,V6_BO/server.js → V6_BO/src/server/access-settings.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/adaptive-monitor-view.js,server,V6_BO/server.js → V6_BO/src/server/adaptive-monitor-view.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/adaptive-research-job.js,server,V6_BO/server.js → V6_BO/src/server/adaptive-research-job.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/advanced-account-risk-job.js,server,V6_BO/server.js → V6_BO/src/server/advanced-account-risk-job.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/approved-factor-cache.js,server,V6_BO/server.js → V6_BO/src/server/approved-factor-cache.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-approved-timing.js,server,V6_BO/server.js → V6_BO/src/server/assistant-approved-timing.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-catalog-rule-adapter.js,server,V6_BO/server.js → V6_BO/src/server/investment-assistant-policy.js → V6_BO/src/server/assistant-catalog-rule-adapter.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-close-review-draft.js,server,V6_BO/server.js → V6_BO/src/server/investment-assistant-runtime.js → V6_BO/src/server/assistant-close-review-draft.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-delivery-history.js,server,V6_BO/server.js → V6_BO/src/server/assistant-delivery-history.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-delivery-readiness.js,server,V6_BO/server.js → V6_BO/src/server/assistant-delivery-readiness.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-dispatch-index.js,server,V6_BO/server.js → V6_BO/src/server/assistant-dispatch-index.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-history-query.js,server,V6_BO/server.js → V6_BO/src/server/assistant-history-query.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-intraday-producer.js,server,V6_BO/server.js → V6_BO/src/server/assistant-intraday-producer.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-news-digest-producer.js,server,V6_BO/server.js → V6_BO/src/server/assistant-news-digest-producer.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-operations-producer.js,server,V6_BO/server.js → V6_BO/src/server/assistant-operations-producer.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-paper-producer.js,server,V6_BO/server.js → V6_BO/src/server/assistant-paper-producer.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-principal-identity.js,server,V6_BO/server.js → V6_BO/src/server/assistant-principal-identity.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-repair-pattern-producer.js,server,V6_BO/server.js → V6_BO/src/server/assistant-repair-pattern-producer.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-research-producer.js,server,V6_BO/server.js → V6_BO/src/server/assistant-research-producer.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-review-producer.js,server,V6_BO/server.js → V6_BO/src/server/assistant-review-producer.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-scheduled-close-facts.js,server,V6_BO/server.js → V6_BO/src/server/assistant-scheduled-close-facts.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-seal-producer.js,server,V6_BO/server.js → V6_BO/src/server/assistant-seal-producer.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-sector-observation-producer.js,server,V6_BO/server.js → V6_BO/src/server/assistant-sector-observation-producer.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-send-authority.js,server,V6_BO/server.js → V6_BO/src/server/assistant-send-authority.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-snapshot-sources.js,server,V6_BO/server.js → V6_BO/src/server/assistant-snapshot-sources.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-stock-producer.js,server,V6_BO/server.js → V6_BO/src/server/assistant-stock-producer.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-stock-summary-producer.js,server,V6_BO/server.js → V6_BO/src/server/assistant-stock-summary-producer.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-wash-producer.js,server,V6_BO/server.js → V6_BO/src/server/assistant-wash-producer.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/assistant-weekly-source.js,server,V6_BO/server.js → V6_BO/src/server/assistant-weekly-source.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/bootstrap.js,server,V6_BO/server.js → V6_BO/src/server/bootstrap.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/client-error-diagnostics.js,server,V6_BO/server.js → V6_BO/src/server/client-error-diagnostics.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/cloud-records-http.js,server,V6_BO/server.js → V6_BO/src/server/cloud-records-http.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/daily-pick-runtime.js,server,V6_BO/server.js → V6_BO/src/server/daily-pick-runtime.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/decision-center-background.js,server,V6_BO/server.js → V6_BO/src/server/decision-center-background.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/decision-evidence-runtime.js,server,V6_BO/server.js → V6_BO/src/server/decision-evidence-runtime.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/decision-feedback-http.js,server,V6_BO/server.js → V6_BO/src/server/decision-feedback-http.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/decision-feedback-runtime.js,server,V6_BO/server.js → V6_BO/src/server/decision-feedback-runtime.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/decision-financial-cache.js,server,V6_BO/server.js → V6_BO/src/server/decision-financial-cache.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/deep-research-http.js,server,V6_BO/server.js → V6_BO/src/server/deep-research-http.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/evolution-http.js,server,V6_BO/server.js → V6_BO/src/server/evolution-http.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/exchange-roster.js,server,V6_BO/server.js → V6_BO/src/server/exchange-roster.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/feishu-archive-admission.js,server,V6_BO/server.js → V6_BO/src/server/feishu-archive-admission.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/feishu-delivery-audit.js,server,V6_BO/server.js → V6_BO/src/server/feishu-delivery-audit.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/feishu-security-queue.js,server,V6_BO/server.js → V6_BO/src/server/feishu-security-queue.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/feishu-settings.js,server,V6_BO/server.js → V6_BO/src/server/feishu-settings.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/feishu-transport-scheduler.js,server,V6_BO/server.js → V6_BO/src/server/feishu-transport-scheduler.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/forward-tracking-projection.js,server,V6_BO/server.js → V6_BO/src/server/bootstrap.js → V6_BO/src/server/forward-tracking-projection.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/fund-batch-capture.js,server,V6_BO/server.js → V6_BO/src/server/fund-batch-capture.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/investment-assistant-policy.js,server,V6_BO/server.js → V6_BO/src/server/investment-assistant-policy.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/investment-assistant-runtime.js,server,V6_BO/server.js → V6_BO/src/server/investment-assistant-runtime.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/investment-assistant-settings.js,server,V6_BO/server.js → V6_BO/src/server/investment-assistant-settings.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/learning-runtime-job.js,server,V6_BO/server.js → V6_BO/src/server/learning-runtime-job.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/linked-intelligence-job.js,server,V6_BO/server.js → V6_BO/src/server/linked-intelligence-job.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/manual-note-request.js,server,V6_BO/server.js → V6_BO/src/server/manual-note-request.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/market-snapshot-commit.js,server,V6_BO/server.js → V6_BO/src/server/market-snapshot-runtime.js → V6_BO/src/server/market-snapshot-commit.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/market-snapshot-runtime.js,server,V6_BO/server.js → V6_BO/src/server/market-snapshot-runtime.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/news-producer-send-guard.js,server,V6_BO/server.js → V6_BO/src/server/news-producer-send-guard.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/opportunity-radar.js,server,V6_BO/server.js → V6_BO/src/server/opportunity-radar.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/opportunity-study.js,server,V6_BO/server.js → V6_BO/src/server/opportunity-study.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/optional-research-control.js,server,V6_BO/server.js → V6_BO/src/server/optional-research-control.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/owner-recovery.js,server,V6_BO/server.js → V6_BO/src/server/owner-recovery.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/paper-execution-checklist-cache.js,server,V6_BO/server.js → V6_BO/src/server/paper-execution-checklist-cache.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/paper-execution-report-runtime.js,server,V6_BO/server.js → V6_BO/src/server/paper-execution-report-runtime.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/participation-lifecycle-runtime.js,server,V6_BO/server.js → V6_BO/src/server/participation-lifecycle-runtime.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/private-otp.js,server,V6_BO/server.js → V6_BO/src/server/private-otp.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/public-factor-job.js,server,V6_BO/server.js → V6_BO/src/server/public-factor-job.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/pushlog-original-archive.js,server,V6_BO/server.js → V6_BO/src/server/pushlog-original-archive.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/repair-pattern-delivery.js,server,V6_BO/server.js → V6_BO/src/server/repair-pattern-delivery.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/repair-pattern-observation-reader.js,server,V6_BO/server.js → V6_BO/src/server/repair-pattern-observation-reader.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/repair-pattern-runtime.js,server,V6_BO/server.js → V6_BO/src/server/repair-pattern-runtime.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/request-security.js,server,V6_BO/server.js → V6_BO/src/server/request-security.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/research-disk-operations.js,server,V6_BO/server.js → V6_BO/src/server/research-disk-operations.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/research-interaction-http.js,server,V6_BO/server.js → V6_BO/src/server/research-interaction-http.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/research-job.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/research-read-reply.js,server,V6_BO/server.js → V6_BO/src/server/research-read-reply.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/research-worker.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/research-workspace-job.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/risk-workbench-runtime.js,server,V6_BO/server.js → V6_BO/src/server/risk-workbench-runtime.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/session-header-token.js,server,V6_BO/server.js → V6_BO/src/server/session-header-token.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/settings-paths.js,server,V6_BO/server.js → V6_BO/src/server/settings-paths.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/shortline-http.js,server,V6_BO/server.js → V6_BO/src/server/shortline-http.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/sms-otp.js,test,V6_BO/tests/complete-development.test.js → V6_BO/src/server/sms-otp.js,可选短信网关合同，未启用。不接入额外收费通道。
+V6_BO/src/server/stock-observation-job.js,server,V6_BO/server.js → V6_BO/src/server/stock-observation-job.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/stock-workbook-job.js,server,V6_BO/server.js → V6_BO/src/server/stock-workbook-job.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/trusted-proxy-ip.js,server,V6_BO/server.js → V6_BO/src/server/trusted-proxy-ip.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/user-config-store.js,server,V6_BO/server.js → V6_BO/src/server/user-config-store.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/worker-admission-budget.js,server,V6_BO/server.js → V6_BO/src/server/worker-admission-budget.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/worker-commit-permit.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/server/worker-commit-permit.js,从 server.js 可达，运行证据须另核
+V6_BO/src/server/worker-runtime-trace.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/server/worker-runtime-trace.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/a-share-patterns.js,server,V6_BO/server.js → V6_BO/src/strategy/repair-pattern-research.js → V6_BO/src/strategy/a-share-patterns.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/auction-evidence-rules.js,server,V6_BO/server.js → V6_BO/src/core/deep-research-workspace.js → V6_BO/src/core/deep-research-evidence.js → V6_BO/src/strategy/auction-evidence-rules.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/cached-kline-adapter.js,server,V6_BO/server.js → V6_BO/src/strategy/cached-kline-adapter.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/candidate-rationale.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js → V6_BO/src/core/research-explanation-projection.js → V6_BO/src/strategy/candidate-rationale.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/china-value.js,script/tool,V6_BO/tools/research-runner.js → V6_BO/src/strategy/model-experiment.js → V6_BO/src/strategy/china-value.js,有脚本或工具入口，未证实在线
+V6_BO/src/strategy/cost-stress.js,script/tool,V6_BO/tools/research-runner.js → V6_BO/src/strategy/cost-stress.js,有脚本或工具入口，未证实在线
+V6_BO/src/strategy/daily-sector-strength.js,server,V6_BO/server.js → V6_BO/src/core/live-market-research.js → V6_BO/src/core/sector-breadth-market-bridge.js → V6_BO/src/strategy/daily-sector-strength.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/dated-research-stock.js,server,V6_BO/server.js → V6_BO/src/core/decision-research-pipeline.js → V6_BO/src/strategy/walk-forward-backtest.js → V6_BO/src/strategy/walk-forward-policy-adapter.js → V6_BO/src/strategy/dated-research-stock.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/early-opportunity-research.js,server,V6_BO/server.js → V6_BO/src/strategy/universe-scanner.js → V6_BO/src/strategy/early-opportunity-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/extended-factor-engine.js,server,V6_BO/server.js → V6_BO/src/strategy/strategy-service.js → V6_BO/src/strategy/extended-factor-engine.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/feed-quality.js,server,V6_BO/server.js → V6_BO/src/strategy/repair-pattern-research.js → V6_BO/src/strategy/feed-quality.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/historical-indicator-dictionary.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/strategy/historical-indicator-dictionary.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/historical-indicators.js,server,V6_BO/server.js → V6_BO/src/strategy/repair-pattern-research.js → V6_BO/src/strategy/historical-indicators.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/historical-refresh.js,server,V6_BO/server.js → V6_BO/src/strategy/historical-refresh.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/historical-session.js,server,V6_BO/server.js → V6_BO/src/strategy/position-ledger-backtest.js → V6_BO/src/strategy/historical-session.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/history-backfill-budget.js,server,V6_BO/server.js → V6_BO/src/strategy/history-backfill-budget.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/history-cache-coverage.js,script/tool,V6_BO/scripts/audit-kline-cache.js → V6_BO/src/strategy/history-cache-coverage.js,有脚本或工具入口，未证实在线
+V6_BO/src/strategy/history-receipt-backfill.js,script/tool,V6_BO/scripts/history-receipt-backfill.js → V6_BO/src/strategy/history-receipt-backfill.js,有脚本或工具入口，未证实在线
+V6_BO/src/strategy/holding-signal-evidence.js,server,V6_BO/server.js → V6_BO/holdings.js → V6_BO/src/strategy/holding-signal-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/holdout-backtest.js,server,V6_BO/server.js → V6_BO/src/core/historical-validation.js → V6_BO/src/strategy/holdout-backtest.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/issuer-event-linkage.js,server,V6_BO/server.js → V6_BO/src/strategy/issuer-event-linkage.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/kline-bar-validation.js,server,V6_BO/server.js → V6_BO/src/core/recommendation-board-risk.js → V6_BO/src/strategy/kline-bar-validation.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/limit-ladder-engine.js,server,V6_BO/server.js → V6_BO/src/strategy/universe-scanner.js → V6_BO/src/strategy/limit-ladder-engine.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/linked-factor-research.js,server,V6_BO/server.js → V6_BO/src/core/native-strategy-daily-runner.js → V6_BO/src/core/strategy-registry-coverage.js → V6_BO/src/strategy/linked-factor-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/market-sector-pattern-linkage.js,server,V6_BO/server.js → V6_BO/src/strategy/universe-scanner.js → V6_BO/src/strategy/market-sector-pattern-linkage.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/market-sector-resilience.js,server,V6_BO/server.js → V6_BO/src/strategy/universe-scanner.js → V6_BO/src/strategy/market-sector-pattern-linkage.js → V6_BO/src/strategy/market-sector-resilience.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/model-evidence-clock.js,server,V6_BO/server.js → V6_BO/src/strategy/public-factor-features.js → V6_BO/src/strategy/model-evidence-clock.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/model-experiment.js,script/tool,V6_BO/tools/research-runner.js → V6_BO/src/strategy/model-experiment.js,有脚本或工具入口，未证实在线
+V6_BO/src/strategy/model-features.js,server,V6_BO/server.js → V6_BO/src/core/historical-validation.js → V6_BO/src/strategy/research-v2-position-ledger-backtest.js → V6_BO/src/strategy/research-v2-universe-scanner.js → V6_BO/src/strategy/model-features.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/model-public-features.js,script/tool,V6_BO/tools/research-runner.js → V6_BO/src/strategy/model-experiment.js → V6_BO/src/strategy/model-public-features.js,有脚本或工具入口，未证实在线
+V6_BO/src/strategy/model-selection-conditions.js,script/tool,V6_BO/tools/research-runner.js → V6_BO/src/strategy/model-experiment.js → V6_BO/src/strategy/model-selection-conditions.js,有脚本或工具入口，未证实在线
+V6_BO/src/strategy/multihorizon-relative-strength.js,server,V6_BO/server.js → V6_BO/src/strategy/universe-scanner.js → V6_BO/src/strategy/multihorizon-relative-strength.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/open-source-research-signals.js,server,V6_BO/server.js → V6_BO/src/core/native-strategy-daily-runner.js → V6_BO/src/core/strategy-registry-coverage.js → V6_BO/src/strategy/open-source-research-signals.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/opportunity-observations.js,server,V6_BO/server.js → V6_BO/src/strategy/opportunity-observations.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/pattern-outcome-study.js,server,V6_BO/server.js → V6_BO/src/core/stock-observation-monitor.js → V6_BO/src/core/stock-observation-research.js → V6_BO/src/strategy/pattern-outcome-study.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/persistent-research-cache.js,server,V6_BO/server.js → V6_BO/src/strategy/persistent-research-cache.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/position-ledger-backtest.js,server,V6_BO/server.js → V6_BO/src/strategy/position-ledger-backtest.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/preopen-watch.js,script/tool,V6_BO/tools/research-runner.js → V6_BO/src/strategy/preopen-watch.js,有脚本或工具入口，未证实在线
+V6_BO/src/strategy/public-factor-features.js,server,V6_BO/server.js → V6_BO/src/strategy/public-factor-features.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/public-rule-forward-audit.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js → V6_BO/src/strategy/public-rule-forward-audit.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/qualified-volume-research.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js → V6_BO/src/core/eight-core-opportunity-review.js → V6_BO/src/strategy/qualified-volume-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/quality-volume-reversal-research.js,server,V6_BO/server.js → V6_BO/src/strategy/repair-pattern-research.js → V6_BO/src/strategy/volume-process-research.js → V6_BO/src/strategy/quality-volume-reversal-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/repair-evidence-identity.js,server,V6_BO/server.js → V6_BO/src/strategy/repair-pattern-research.js → V6_BO/src/strategy/repair-evidence-identity.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/repair-evidence-time.js,server,V6_BO/server.js → V6_BO/src/strategy/repair-pattern-research.js → V6_BO/src/strategy/repair-evidence-time.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/repair-history-source-audit.js,script/tool,V6_BO/scripts/research-repair-patterns.js → V6_BO/src/strategy/repair-history-source-audit.js,有脚本或工具入口，未证实在线
+V6_BO/src/strategy/repair-pattern-evaluation.js,script/tool,V6_BO/scripts/research-repair-patterns.js → V6_BO/src/strategy/repair-pattern-evaluation.js,有脚本或工具入口，未证实在线
+V6_BO/src/strategy/repair-pattern-plan.js,server,V6_BO/server.js → V6_BO/src/strategy/repair-pattern-plan.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/repair-pattern-research.js,server,V6_BO/server.js → V6_BO/src/strategy/repair-pattern-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/research-context-evidence.js,server,V6_BO/server.js → V6_BO/src/strategy/repair-pattern-research.js → V6_BO/src/strategy/research-context-evidence.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/research-playbook-engine.js,server,V6_BO/server.js → V6_BO/src/strategy/strategy-service.js → V6_BO/src/strategy/research-playbook-engine.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/research-rule-weight-review.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js → V6_BO/src/strategy/public-rule-forward-audit.js → V6_BO/src/strategy/research-rule-weight-review.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/research-signal-episodes.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js → V6_BO/src/strategy/public-rule-forward-audit.js → V6_BO/src/strategy/research-signal-episodes.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/research-upload-validator.js,server,V6_BO/server.js → V6_BO/src/strategy/research-upload-validator.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/research-v2-cached-kline-adapter.js,test,V6_BO/tests/a-share-calendar-boundary.test.js → V6_BO/src/strategy/research-v2-cached-kline-adapter.js,研究 V2 独立回测或缓存，未证实接入正式信号。
+V6_BO/src/strategy/research-v2-limit-ladder-engine.js,server,V6_BO/server.js → V6_BO/src/strategy/universe-scanner.js → V6_BO/src/strategy/limit-ladder-engine.js → V6_BO/src/strategy/research-v2-limit-ladder-engine.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/research-v2-persistent-research-cache.js,test,V6_BO/tests/refresh-cache-http-cycle.test.js → V6_BO/src/strategy/research-v2-persistent-research-cache.js,研究 V2 独立回测或缓存，未证实接入正式信号。
+V6_BO/src/strategy/research-v2-position-ledger-backtest.js,server,V6_BO/server.js → V6_BO/src/core/historical-validation.js → V6_BO/src/strategy/research-v2-position-ledger-backtest.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/research-v2-research-playbook-engine.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/strategy/research-v2-strategy-service.js → V6_BO/src/strategy/research-v2-research-playbook-engine.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/research-v2-strategy-service.js,server,V6_BO/server.js → V6_BO/src/server/research-workspace-job.js → V6_BO/src/core/daily-pick-review.js → V6_BO/src/core/evolution-research-statistics.js → V6_BO/src/strategy/research-v2-strategy-service.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/research-v2-universe-scanner.js,server,V6_BO/server.js → V6_BO/src/core/historical-validation.js → V6_BO/src/strategy/research-v2-position-ledger-backtest.js → V6_BO/src/strategy/research-v2-universe-scanner.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/research-v2-walk-forward-backtest.js,test,V6_BO/tests/parallel-market-risk.test.js → V6_BO/src/strategy/research-v2-walk-forward-backtest.js,研究 V2 独立回测或缓存，未证实接入正式信号。
+V6_BO/src/strategy/research36-family-comparison.js,server,V6_BO/server.js → V6_BO/src/strategy/research36.js → V6_BO/src/strategy/research36-family-comparison.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/research36-observation.js,server,V6_BO/server.js → V6_BO/src/research/automatic-research.js → V6_BO/src/strategy/research36-observation.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/research36.js,server,V6_BO/server.js → V6_BO/src/strategy/research36.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/risk-filter.js,server,V6_BO/server.js → V6_BO/src/strategy/strategy-service.js → V6_BO/src/strategy/risk-filter.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/rule-comparison.js,server,V6_BO/server.js → V6_BO/src/strategy/rule-comparison.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/scan-with-rationale.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js → V6_BO/src/core/research-explanation-projection.js → V6_BO/src/strategy/scan-with-rationale.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/sector-cohort-rps.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js → V6_BO/src/core/research-explanation-projection.js → V6_BO/src/strategy/sector-cohort-rps.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/sector-relations.js,server,V6_BO/server.js → V6_BO/src/core/stock-observation-monitor.js → V6_BO/src/core/stock-observation-research.js → V6_BO/src/strategy/sector-relations.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/sector-rotation-history.js,server,V6_BO/server.js → V6_BO/src/strategy/universe-scanner.js → V6_BO/src/strategy/sector-rotation-history.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/signal-confirmation-research.js,server,V6_BO/server.js → V6_BO/src/core/native-strategy-daily-runner.js → V6_BO/src/core/strategy-registry-coverage.js → V6_BO/src/strategy/signal-confirmation-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/signal-outcome-journal.js,script/tool,V6_BO/scripts/run-six-linkages.js → V6_BO/src/core/six-linkage-research-runner.js → V6_BO/src/strategy/signal-outcome-journal.js,有脚本或工具入口，未证实在线
+V6_BO/src/strategy/signal-pool-lifecycle.js,server,V6_BO/server.js → V6_BO/src/strategy/universe-scanner.js → V6_BO/src/strategy/signal-pool-lifecycle.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/snapshot-normalizer.js,server,V6_BO/server.js → V6_BO/src/strategy/strategy-service.js → V6_BO/src/strategy/snapshot-normalizer.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/strategy-input-provenance.js,server,V6_BO/server.js → V6_BO/src/strategy/strategy-service.js → V6_BO/src/strategy/snapshot-normalizer.js → V6_BO/src/strategy/strategy-input-provenance.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/strategy-service.js,server,V6_BO/server.js → V6_BO/src/strategy/strategy-service.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/universe-scanner.js,server,V6_BO/server.js → V6_BO/src/strategy/universe-scanner.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/volume-process-research.js,server,V6_BO/server.js → V6_BO/src/strategy/repair-pattern-research.js → V6_BO/src/strategy/volume-process-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/volume-profile-research.js,server,V6_BO/server.js → V6_BO/src/strategy/repair-pattern-research.js → V6_BO/src/strategy/volume-profile-research.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/walk-forward-backtest.js,server,V6_BO/server.js → V6_BO/src/core/decision-research-pipeline.js → V6_BO/src/strategy/walk-forward-backtest.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/walk-forward-policy-adapter.js,server,V6_BO/server.js → V6_BO/src/core/decision-research-pipeline.js → V6_BO/src/strategy/walk-forward-backtest.js → V6_BO/src/strategy/walk-forward-policy-adapter.js,从 server.js 可达，运行证据须另核
+V6_BO/src/strategy/weak-market-sector-preference.js,server,V6_BO/server.js → V6_BO/src/server/research-job.js → V6_BO/src/server/research-worker.js → V6_BO/src/core/complete-workbench.js → V6_BO/src/core/research-explanation-projection.js → V6_BO/src/strategy/weak-market-sector-preference.js,从 server.js 可达，运行证据须另核
+V6_BO/src/ui/reference-strategy-stats.js,server,V6_BO/server.js → V6_BO/src/ui/reference-strategy-stats.js,从 server.js 可达，运行证据须另核

@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 1,
+  "kind": "quote-ssot-diagnostic",
+  "diagnosticOnly": true,
+  "canTrade": false,
+  "decisionChain": false,
+  "generatedAt": null,
+  "views": [
+    {
+      "view": "strategyPrice",
+      "asOf": null,
+      "snapshotVersion": null,
+      "rowCount": 5,
+      "invalidRows": 0,
+      "duplicateCodes": [],
+      "sources": []
+    },
+    {
+      "view": "statePrice",
+      "asOf": null,
+      "snapshotVersion": null,
+      "rowCount": 5,
+      "invalidRows": 0,
+      "duplicateCodes": [],
+      "sources": []
+    },
+    {
+      "view": "closeWatchPrice",
+      "asOf": null,
+      "snapshotVersion": null,
+      "rowCount": 5,
+      "invalidRows": 0,
+      "duplicateCodes": [],
+      "sources": []
+    }
+  ],
+  "summary": {
+    "codes": 5,
+    "consistent": 0,
+    "timeSkew": 0,
+    "conflict": 0,
+    "unknown": 5
+  },
+  "alert": {
+    "level": "none",
+    "reason": null,
+    "conflictCodes": []
+  },
+  "rows": [
+    {
+      "code": "002674",
+      "observations": {
+        "strategyPrice": {
+          "present": true,
+          "priceCents": 1715,
+          "price": 17.15,
+          "quoteAt": null,
+          "source": null,
+          "sources": [],
+          "priceBasis": null,
+          "duplicateCount": 1,
+          "invalidReason": "quote-at-missing"
+        },
+        "statePrice": {
+          "present": true,
+          "priceCents": 1715,
+          "price": 17.15,
+          "quoteAt": null,
+          "source": null,
+          "sources": [],
+          "priceBasis": null,
+          "duplicateCount": 1,
+          "invalidReason": "quote-at-missing"
+        },
+        "closeWatchPrice": {
+          "present": true,
+          "priceCents": 1715,
+          "price": 17.15,
+          "quoteAt": null,
+          "source": null,
+          "sources": [],
+          "priceBasis": null,
+          "duplicateCount": 1,
+          "invalidReason": "quote-at-missing"
+        }
+      },
+      "quoteAtSpreadMs": null,
+      "priceSpreadCents": null,
+      "status": "unknown",
+      "reasons": [
+        "strategyPrice:quote-at-missing",
+        "statePrice:quote-at-missing",
+        "closeWatchPrice:quote-at-missing"
+      ]
+    },
+    {
+      "code": "600375",
+      "observations": {
+        "strategyPrice": {
+          "present": true,
+          "priceCents": 316,
+          "price": 3.16,
+          "quoteAt": null,
+          "source": null,
+          "sources": [],
+          "priceBasis": null,
+          "duplicateCount": 1,
+          "invalidReason": "quote-at-missing"
+        },
+        "statePrice": {
+          "present": true,
+          "priceCents": 316,
+          "price": 3.16,
+          "quoteAt": null,
+          "source": null,
+          "sources": [],
+          "priceBasis": null,
+          "duplicateCount": 1,
+          "invalidReason": "quote-at-missing"
+        },
+        "closeWatchPrice": {
+          "present": true,
+          "priceCents": 316,
+          "price": 3.16,
+          "quoteAt": null,
+          "source": null,
+          "sources": [],
+          "priceBasis": null,
+          "duplicateCount": 1,
+          "invalidReason": "quote-at-missing"
+        }
+      },
+      "quoteAtSpreadMs": null,
+      "priceSpreadCents": null,
+      "status": "unknown",
+      "reasons": [
+        "strategyPrice:quote-at-missing",
+        "statePrice:quote-at-missing",
+        "closeWatchPrice:quote-at-missing"
+      ]
+    },
+    {
+      "code": "600376",
+      "observations": {
+        "strategyPrice": {
+          "present": true,
+          "priceCents": 288,
+          "price": 2.88,
+          "quoteAt": null,
+          "source": null,
+          "sources": [],
+          "priceBasis": null,
+          "duplicateCount": 1,
+          "invalidReason": "quote-at-missing"
+        },
+        "statePrice": {
+          "present": true,
+          "priceCents": 288,
+          "price": 2.88,
+          "quoteAt": null,
+          "source": null,
+          "sources": [],
+          "priceBasis": null,
+          "duplicateCount": 1,
+          "invalidReason": "quote-at-missing"
+        },
+        "closeWatchPrice": {
+          "present": true,
+          "priceCents": 288,
+          "price": 2.88,
+          "quoteAt": null,
+          "source": null,
+          "sources": [],
+          "priceBasis": null,
+          "duplicateCount": 1,
+          "invalidReason": "quote-at-missing"
+        }
+      },
+      "quoteAtSpreadMs": null,
+      "priceSpreadCents": null,
+      "status": "unknown",
+      "reasons": [
+        "strategyPrice:quote-at-missing",
+        "statePrice:quote-at-missing",
+        "closeWatchPrice:quote-at-missing"
+      ]
+    },
+    {
+      "code": "600719",
+      "observations": {
+        "strategyPrice": {
+          "present": true,
+          "priceCents": 746,
+          "price": 7.46,
+          "quoteAt": null,
+          "source": null,
+          "sources": [],
+          "priceBasis": null,
+          "duplicateCount": 1,
+          "invalidReason": "quote-at-missing"
+        },
+        "statePrice": {
+          "present": true,
+          "priceCents": 746,
+          "price": 7.46,
+          "quoteAt": null,
+          "source": null,
+          "sources": [],
+          "priceBasis": null,
+          "duplicateCount": 1,
+          "invalidReason": "quote-at-missing"
+        },
+        "closeWatchPrice": {
+          "present": true,
+          "priceCents": 746,
+          "price": 7.46,
+          "quoteAt": null,
+          "source": null,
+          "sources": [],
+          "priceBasis": null,
+          "duplicateCount": 1,
+          "invalidReason": "quote-at-missing"
+        }
+      },
+      "quoteAtSpreadMs": null,
+      "priceSpreadCents": null,
+      "status": "unknown",
+      "reasons": [
+        "strategyPrice:quote-at-missing",
+        "statePrice:quote-at-missing",
+        "closeWatchPrice:quote-at-missing"
+      ]
+    },
+    {
+      "code": "605555",
+      "observations": {
+        "strategyPrice": {
+          "present": true,
+          "priceCents": 1196,
+          "price": 11.96,
+          "quoteAt": null,
+          "source": null,
+          "sources": [],
+          "priceBasis": null,
+          "duplicateCount": 1,
+          "invalidReason": "quote-at-missing"
+        },
+        "statePrice": {
+          "present": true,
+          "priceCents": 1196,
+          "price": 11.96,
+          "quoteAt": null,
+          "source": null,
+          "sources": [],
+          "priceBasis": null,
+          "duplicateCount": 1,
+          "invalidReason": "quote-at-missing"
+        },
+        "closeWatchPrice": {
+          "present": true,
+          "priceCents": 1196,
+          "price": 11.96,
+          "quoteAt": null,
+          "source": null,
+          "sources": [],
+          "priceBasis": null,
+          "duplicateCount": 1,
+          "invalidReason": "quote-at-missing"
+        }
+      },
+      "quoteAtSpreadMs": null,
+      "priceSpreadCents": null,
+      "status": "unknown",
+      "reasons": [
+        "strategyPrice:quote-at-missing",
+        "statePrice:quote-at-missing",
+        "closeWatchPrice:quote-at-missing"
+      ]
+    }
+  ],
+  "restriction": "Only prices and receipt time available. No authoritative per-view quote instants. No inference of consistency or conflict."
+}

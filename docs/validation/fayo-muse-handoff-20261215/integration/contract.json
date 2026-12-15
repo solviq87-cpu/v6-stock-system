@@ -1,0 +1,1102 @@
+{
+  "uiSHA256": "8111922bcebb92bb682e03c9541e21714c51eeba2548828fee13091ea0f07392",
+  "mode": "isolated synthetic QD_CLOUD=1, no external data",
+  "requests": [
+    {
+      "role": "view",
+      "path": "/api/state",
+      "result": "json",
+      "keys": [
+        "dashboard",
+        "trading",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "snapshotCapturedAt",
+        "snapshotSource",
+        "canTrade",
+        "marketRecovery",
+        "now",
+        "loop",
+        "auction",
+        "external",
+        "global",
+        "preselect",
+        "stocksAt",
+        "stocksAgeSec",
+        "mood",
+        "mainline3",
+        "poolBasis",
+        "sectors",
+        "sectorsAt",
+        "sectorsAgeSec",
+        "sectorsDay",
+        "ztPool",
+        "ztReviewPool",
+        "ztReviewPoolMeta",
+        "ztReviewVerification",
+        "ztExcluded",
+        "ztDay",
+        "ztDayProbed",
+        "ztDayTag",
+        "nameClans",
+        "panelNotes",
+        "cfgSet",
+        "cfgRange",
+        "needRule",
+        "winRule",
+        "taskState",
+        "remedy",
+        "doneRule",
+        "pushLast",
+        "staleState",
+        "staleRule",
+        "outN",
+        "prevSnap",
+        "ztTopics",
+        "ztTopicSrc",
+        "ztPre",
+        "ztPreProg",
+        "ztPreBasis",
+        "ztPreRules",
+        "learnall",
+        "trendScan",
+        "trendScanProg",
+        "trendScanBasis",
+        "steadyUp",
+        "steadyUpBasis",
+        "modDay",
+        "ztReasonHit",
+        "ztBySector",
+        "pool",
+        "reviewStale",
+        "buzhang",
+        "pre",
+        "bigMoney",
+        "abMove",
+        "learn",
+        "learnHistory",
+        "trendPool",
+        "trendRej",
+        "breadth",
+        "smallyang",
+        "nextplan",
+        "myrules",
+        "signals",
+        "poolSize",
+        "wecomReady",
+        "wecomInvalid",
+        "feishuMask",
+        "feishuSecMask",
+        "feishuSecReady",
+        "mailReady",
+        "probThreshold",
+        "pushGov",
+        "stateCut",
+        "probKind",
+        "skipStat",
+        "empSkip",
+        "paper",
+        "badNews",
+        "goodNews",
+        "yier",
+        "lianban",
+        "yierList",
+        "lianbanList",
+        "yierAsOf",
+        "lianbanAsOf",
+        "replicaAlive",
+        "replicaLastAt",
+        "marketFrozen",
+        "freezeUnavailable",
+        "fastStockMoves",
+        "exchangeListing",
+        "opportunityRadar",
+        "dabanke",
+        "auctionObservations",
+        "intradayDiscoveries",
+        "marketClock",
+        "sessionRole",
+        "snapshotSchemaVersion",
+        "closeSession"
+      ],
+      "arrays": {
+        "global": 0,
+        "mainline3": 0,
+        "sectors": 0,
+        "ztPool": 0,
+        "ztReviewPool": 0,
+        "nameClans": 0,
+        "ztTopics": 0,
+        "ztPre": 0,
+        "ztPreRules": 0,
+        "trendScan": 0,
+        "steadyUp": 0,
+        "ztBySector": 0,
+        "pool": 0,
+        "learnHistory": 1,
+        "trendPool": 0,
+        "signals": 0,
+        "yierList": 0,
+        "lianbanList": 0
+      },
+      "dashboard": [
+        "sixPhotoBackups",
+        "publicQuoteProbe",
+        "parallelMarket",
+        "riskEvidence",
+        "schemaVersion",
+        "observedAt",
+        "indexObservedAt",
+        "snapshotVersion",
+        "source",
+        "verifiedLive",
+        "indices",
+        "mood",
+        "sectors",
+        "counts",
+        "strategies",
+        "factorCatalog",
+        "pushes",
+        "rows",
+        "trading",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "snapshotCapturedAt",
+        "snapshotSource",
+        "canTrade"
+      ],
+      "marketClock": [
+        "day",
+        "trading",
+        "nextOpenAt"
+      ],
+      "sessionRole": "view"
+    },
+    {
+      "role": "view",
+      "path": "/api/quant-picks",
+      "result": "json",
+      "keys": [
+        "items",
+        "candidates",
+        "board",
+        "marketFrozen",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "freezeUnavailable",
+        "canTrade",
+        "canNotify",
+        "note"
+      ],
+      "arrays": {
+        "items": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "role": "view",
+      "path": "/api/auction-resonance",
+      "result": "json",
+      "keys": [
+        "items",
+        "candidates",
+        "board",
+        "marketFrozen",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "freezeUnavailable",
+        "canTrade",
+        "canNotify",
+        "note",
+        "auctionObservations"
+      ],
+      "arrays": {
+        "items": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "role": "view",
+      "path": "/api/intraday-strong",
+      "result": "json",
+      "keys": [
+        "items",
+        "candidates",
+        "board",
+        "marketFrozen",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "freezeUnavailable",
+        "canTrade",
+        "canNotify",
+        "note"
+      ],
+      "arrays": {
+        "items": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "role": "view",
+      "path": "/api/wash-trend",
+      "result": "ApiError",
+      "http": 200,
+      "locked": true,
+      "readOnly": false,
+      "hidden": false
+    },
+    {
+      "role": "view",
+      "path": "/api/preseal",
+      "result": "ApiError",
+      "http": 200,
+      "locked": true,
+      "readOnly": false,
+      "hidden": false
+    },
+    {
+      "role": "view",
+      "path": "/api/shortline",
+      "result": "json",
+      "keys": [
+        "items",
+        "candidates",
+        "board",
+        "marketFrozen",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "freezeUnavailable",
+        "canTrade",
+        "canNotify",
+        "note"
+      ],
+      "arrays": {
+        "items": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "role": "view",
+      "path": "/api/v6/matches",
+      "result": "ApiError",
+      "http": 200,
+      "locked": false,
+      "readOnly": false,
+      "hidden": false
+    },
+    {
+      "role": "view",
+      "path": "/api/analyze?code=600000",
+      "result": "json",
+      "keys": [
+        "ok",
+        "code",
+        "name",
+        "price",
+        "pct",
+        "asOf",
+        "ma",
+        "algo",
+        "flow",
+        "flowWhy",
+        "wash",
+        "brief",
+        "paperHidden"
+      ],
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/kline?code=600000&n=600",
+      "result": "json",
+      "keys": [
+        "ok",
+        "code",
+        "name",
+        "rows",
+        "n",
+        "asOf",
+        "hasMore",
+        "nextEnd",
+        "offlineTheme",
+        "ma",
+        "dataQuality"
+      ],
+      "arrays": {
+        "rows": 240
+      }
+    },
+    {
+      "role": "view",
+      "path": "/api/search?q=600000",
+      "result": "json",
+      "keys": [
+        "ok",
+        "items"
+      ],
+      "arrays": {
+        "items": 1
+      }
+    },
+    {
+      "role": "view",
+      "path": "/api/holdings",
+      "result": "ApiError",
+      "http": 200,
+      "locked": false,
+      "readOnly": false,
+      "hidden": true
+    },
+    {
+      "role": "view",
+      "path": "/api/decision-center/pick-review",
+      "result": "ApiError",
+      "http": 200,
+      "locked": true,
+      "readOnly": true,
+      "hidden": false
+    },
+    {
+      "role": "view",
+      "path": "/api/push-log",
+      "result": "ApiError",
+      "http": 200,
+      "locked": true,
+      "readOnly": true,
+      "hidden": false
+    },
+    {
+      "role": "view",
+      "path": "/api/config",
+      "result": "ApiError",
+      "http": 200,
+      "locked": false,
+      "readOnly": true,
+      "hidden": false
+    },
+    {
+      "role": "view",
+      "path": "/api/fast-stock-moves/watch",
+      "result": "ApiError",
+      "http": 200,
+      "locked": true,
+      "readOnly": true,
+      "hidden": false
+    },
+    {
+      "role": "view",
+      "path": "/api/diag",
+      "result": "json",
+      "keys": [
+        "ok",
+        "at",
+        "ts",
+        "backoff",
+        "dayGuard",
+        "financial",
+        "notificationArchive"
+      ],
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/lock/status",
+      "result": "json",
+      "keys": [
+        "hasPassword",
+        "hasViewPassword",
+        "local",
+        "role",
+        "hasBoundPhone",
+        "boundPhone",
+        "appVer",
+        "pushRole",
+        "feishuReady"
+      ],
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/research/evidence-workbench",
+      "result": "ApiError",
+      "http": 403,
+      "locked": false,
+      "readOnly": false,
+      "hidden": false
+    },
+    {
+      "role": "view",
+      "path": "/api/research/deep/capital-policy",
+      "result": "ApiError",
+      "http": 403,
+      "locked": false,
+      "readOnly": false,
+      "hidden": false
+    },
+    {
+      "role": "view",
+      "path": "/api/lock/devices",
+      "result": "ApiError",
+      "http": 200,
+      "locked": false,
+      "readOnly": true,
+      "hidden": false
+    },
+    {
+      "role": "view",
+      "path": "/api/lock/phone",
+      "result": "json",
+      "keys": [
+        "ok",
+        "bound",
+        "masked",
+        "ownershipVerified"
+      ],
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/state",
+      "result": "json",
+      "keys": [
+        "dashboard",
+        "trading",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "snapshotCapturedAt",
+        "snapshotSource",
+        "canTrade",
+        "marketRecovery",
+        "now",
+        "loop",
+        "auction",
+        "external",
+        "global",
+        "preselect",
+        "stocksAt",
+        "stocksAgeSec",
+        "mood",
+        "mainline3",
+        "poolBasis",
+        "sectors",
+        "sectorsAt",
+        "sectorsAgeSec",
+        "sectorsDay",
+        "ztPool",
+        "ztReviewPool",
+        "ztReviewPoolMeta",
+        "ztReviewVerification",
+        "ztExcluded",
+        "ztDay",
+        "ztDayProbed",
+        "ztDayTag",
+        "nameClans",
+        "panelNotes",
+        "configRevision",
+        "cfgSet",
+        "cfgRange",
+        "needRule",
+        "winRule",
+        "taskState",
+        "remedy",
+        "doneRule",
+        "pushLast",
+        "staleState",
+        "staleRule",
+        "outN",
+        "prevSnap",
+        "ztTopics",
+        "ztTopicSrc",
+        "ztPre",
+        "ztPreProg",
+        "ztPreBasis",
+        "ztPreRules",
+        "learnall",
+        "trendScan",
+        "trendScanProg",
+        "trendScanBasis",
+        "steadyUp",
+        "steadyUpBasis",
+        "modDay",
+        "ztReasonHit",
+        "ztBySector",
+        "pool",
+        "reviewStale",
+        "buzhang",
+        "pre",
+        "bigMoney",
+        "abMove",
+        "learn",
+        "learnHistory",
+        "trendPool",
+        "trendRej",
+        "breadth",
+        "smallyang",
+        "nextplan",
+        "myrules",
+        "signals",
+        "poolSize",
+        "wecomReady",
+        "wecomInvalid",
+        "feishuMask",
+        "feishuSecMask",
+        "feishuSecReady",
+        "mailReady",
+        "probThreshold",
+        "pushGov",
+        "stateCut",
+        "probKind",
+        "skipStat",
+        "empSkip",
+        "paper",
+        "badNews",
+        "goodNews",
+        "yier",
+        "lianban",
+        "yierList",
+        "lianbanList",
+        "yierAsOf",
+        "lianbanAsOf",
+        "replicaAlive",
+        "replicaLastAt",
+        "marketFrozen",
+        "freezeUnavailable",
+        "fastStockMoves",
+        "exchangeListing",
+        "opportunityRadar",
+        "dabanke",
+        "auctionObservations",
+        "intradayDiscoveries",
+        "marketClock",
+        "sessionRole",
+        "snapshotSchemaVersion",
+        "pushLogRevision",
+        "learningRevision",
+        "systemReadiness",
+        "configRevisionHint",
+        "closeSession"
+      ],
+      "arrays": {
+        "global": 0,
+        "mainline3": 0,
+        "sectors": 0,
+        "ztPool": 0,
+        "ztReviewPool": 0,
+        "nameClans": 0,
+        "ztTopics": 0,
+        "ztPre": 0,
+        "ztPreRules": 0,
+        "trendScan": 0,
+        "steadyUp": 0,
+        "ztBySector": 0,
+        "pool": 0,
+        "learnHistory": 1,
+        "trendPool": 0,
+        "signals": 0,
+        "yierList": 0,
+        "lianbanList": 0
+      },
+      "dashboard": [
+        "sixPhotoBackups",
+        "publicQuoteProbe",
+        "parallelMarket",
+        "riskEvidence",
+        "schemaVersion",
+        "observedAt",
+        "indexObservedAt",
+        "snapshotVersion",
+        "source",
+        "verifiedLive",
+        "indices",
+        "mood",
+        "sectors",
+        "counts",
+        "strategies",
+        "factorCatalog",
+        "pushes",
+        "rows",
+        "trading",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "snapshotCapturedAt",
+        "snapshotSource",
+        "canTrade"
+      ],
+      "marketClock": [
+        "day",
+        "trading",
+        "nextOpenAt"
+      ],
+      "sessionRole": "edit"
+    },
+    {
+      "role": "edit",
+      "path": "/api/quant-picks",
+      "result": "json",
+      "keys": [
+        "items",
+        "candidates",
+        "board",
+        "marketFrozen",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "freezeUnavailable",
+        "canTrade",
+        "canNotify",
+        "note"
+      ],
+      "arrays": {
+        "items": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/auction-resonance",
+      "result": "json",
+      "keys": [
+        "items",
+        "candidates",
+        "board",
+        "marketFrozen",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "freezeUnavailable",
+        "canTrade",
+        "canNotify",
+        "note",
+        "auctionObservations"
+      ],
+      "arrays": {
+        "items": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/intraday-strong",
+      "result": "json",
+      "keys": [
+        "items",
+        "candidates",
+        "board",
+        "marketFrozen",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "freezeUnavailable",
+        "canTrade",
+        "canNotify",
+        "note"
+      ],
+      "arrays": {
+        "items": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/wash-trend",
+      "result": "json",
+      "keys": [
+        "items",
+        "candidates",
+        "board",
+        "marketFrozen",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "freezeUnavailable",
+        "canTrade",
+        "canNotify",
+        "note"
+      ],
+      "arrays": {
+        "items": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/preseal",
+      "result": "json",
+      "keys": [
+        "items",
+        "candidates",
+        "board",
+        "marketFrozen",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "freezeUnavailable",
+        "canTrade",
+        "canNotify",
+        "note"
+      ],
+      "arrays": {
+        "items": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/shortline",
+      "result": "json",
+      "keys": [
+        "items",
+        "candidates",
+        "board",
+        "marketFrozen",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "freezeUnavailable",
+        "canTrade",
+        "canNotify",
+        "note"
+      ],
+      "arrays": {
+        "items": 0,
+        "candidates": 0
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/v6/matches",
+      "result": "ApiError",
+      "http": 200,
+      "locked": false,
+      "readOnly": false,
+      "hidden": false
+    },
+    {
+      "role": "edit",
+      "path": "/api/analyze?code=600000",
+      "result": "json",
+      "keys": [
+        "ok",
+        "code",
+        "name",
+        "price",
+        "pct",
+        "asOf",
+        "ma",
+        "algo",
+        "flow",
+        "flowWhy",
+        "wash",
+        "brief",
+        "paper"
+      ],
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/kline?code=600000&n=600",
+      "result": "json",
+      "keys": [
+        "ok",
+        "code",
+        "name",
+        "rows",
+        "n",
+        "asOf",
+        "hasMore",
+        "nextEnd",
+        "offlineTheme",
+        "ma",
+        "dataQuality"
+      ],
+      "arrays": {
+        "rows": 240
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/search?q=600000",
+      "result": "json",
+      "keys": [
+        "ok",
+        "items"
+      ],
+      "arrays": {
+        "items": 1
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/holdings",
+      "result": "json",
+      "keys": [
+        "ok",
+        "recordKind",
+        "userConfirmed",
+        "brokerVerified",
+        "pnlBasis",
+        "holdingPeriodKnown",
+        "canTrade",
+        "items",
+        "level",
+        "time",
+        "allTags",
+        "summary",
+        "cfg"
+      ],
+      "arrays": {
+        "items": 0,
+        "allTags": 0
+      },
+      "summary": [
+        "recordKind",
+        "userConfirmed",
+        "brokerVerified",
+        "pnlBasis",
+        "holdingPeriodKnown",
+        "canTrade",
+        "market",
+        "cost",
+        "profit",
+        "floatPct",
+        "dayPnl",
+        "capital",
+        "positionPct",
+        "count"
+      ],
+      "cfg": [
+        "stopPct",
+        "reducePct",
+        "takePct",
+        "maxPosPct"
+      ]
+    },
+    {
+      "role": "edit",
+      "path": "/api/decision-center/pick-review",
+      "result": [
+        "status",
+        "day",
+        "rows",
+        "counts",
+        "producerReview",
+        "accountReview",
+        "asOf",
+        "reviewHistory",
+        "strategyEvaluation",
+        "reviewReadWindow",
+        "producerStrategyEvaluation",
+        "caseIndex",
+        "controlCaseProjection",
+        "diagnosticsHistory",
+        "hypothesisDrafts",
+        "caseFeatureEvidence",
+        "strategyDegradationEvidence",
+        "fourTypeSampleStudy",
+        "recentStrategyCaseEvidence",
+        "frozenSignalResearch",
+        "fourTypeHypothesisFormation",
+        "multiHorizonClassification",
+        "researchNextActions"
+      ],
+      "keys": [
+        "ok",
+        "result"
+      ],
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/push-log",
+      "result": "json",
+      "keys": [
+        "ok",
+        "replica",
+        "count",
+        "sentToday",
+        "shown",
+        "log",
+        "gov"
+      ],
+      "arrays": {
+        "log": 0
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/config",
+      "result": "json",
+      "keys": [
+        "ok",
+        "revision",
+        "writable",
+        "cfgSet",
+        "cfgRange",
+        "workbenchLayout",
+        "mailReady",
+        "favoriteWorkspaces",
+        "investmentAssistant",
+        "optionalResearchWorkers"
+      ],
+      "arrays": {
+        "favoriteWorkspaces": 0
+      },
+      "investmentAssistant": [
+        "schemaVersion",
+        "enabled",
+        "categories",
+        "mode",
+        "industries",
+        "investmentHorizon",
+        "includeLowConfidence",
+        "minimumPriority",
+        "schedule",
+        "quietHours",
+        "maxOrdinaryPerDay",
+        "cooldownMinutes"
+      ]
+    },
+    {
+      "role": "edit",
+      "path": "/api/fast-stock-moves/watch",
+      "result": "json",
+      "keys": [
+        "ok",
+        "items",
+        "limit"
+      ],
+      "arrays": {
+        "items": 0
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/diag",
+      "result": "json",
+      "keys": [
+        "ok",
+        "at",
+        "ts",
+        "backoff",
+        "dayGuard",
+        "financial",
+        "notificationArchive"
+      ],
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/lock/status",
+      "result": "json",
+      "keys": [
+        "hasPassword",
+        "hasViewPassword",
+        "local",
+        "role",
+        "hasBoundPhone",
+        "boundPhone",
+        "appVer",
+        "pushRole",
+        "feishuReady",
+        "gen",
+        "viewGen",
+        "viewIdleHours"
+      ],
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/research/evidence-workbench",
+      "result": "ApiError",
+      "http": 422,
+      "locked": false,
+      "readOnly": false,
+      "hidden": false
+    },
+    {
+      "role": "edit",
+      "path": "/api/research/deep/capital-policy",
+      "result": [
+        "mode",
+        "asOf",
+        "reportAt",
+        "archiveStatus",
+        "monthly",
+        "windows",
+        "stages",
+        "researchOnly",
+        "canNotify",
+        "canTrade"
+      ],
+      "keys": [
+        "ok",
+        "result"
+      ],
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/lock/devices",
+      "result": "json",
+      "keys": [
+        "ok",
+        "items",
+        "groups",
+        "ips",
+        "viewIdleHours",
+        "viewIdleSoon"
+      ],
+      "arrays": {
+        "items": 2,
+        "groups": 2
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/lock/phone",
+      "result": "json",
+      "keys": [
+        "ok",
+        "bound",
+        "masked",
+        "ownershipVerified"
+      ],
+      "arrays": {}
+    }
+  ],
+  "adapter": [
+    {
+      "path": "/api/push-log",
+      "method": "GET",
+      "http": 200,
+      "locked": true,
+      "needPassword": true,
+      "uiStatus": "ok"
+    },
+    {
+      "path": "/api/quant-picks",
+      "method": "GET",
+      "http": 200,
+      "locked": true,
+      "needPassword": true,
+      "uiStatus": "ok"
+    },
+    {
+      "path": "/api/fast-stock-moves/watch",
+      "method": "POST",
+      "http": 200,
+      "locked": true,
+      "needPassword": true,
+      "uiStatus": "ok"
+    }
+  ],
+  "nativeDeniedUnauthenticatedWrite": true
+}

@@ -1,0 +1,7237 @@
+{
+  "cards": [
+    {
+      "id": "C01",
+      "title": "刷新与时点状态胶囊",
+      "priority": "P0",
+      "uiLines": "1996,2340,2739–2804",
+      "targetRoutes": [
+        "/api/state",
+        "/api/diag"
+      ],
+      "notes": "按 marketClock.trading 与快照日控制轮询。行情年龄取有效 quoteAt，收到 HTTP 只更新 receivedAt。勿将刷新倒计时当报价年龄。"
+    },
+    {
+      "id": "C02",
+      "title": "市场脉冲",
+      "priority": "P0",
+      "uiLines": "2127–2143",
+      "targetRoutes": [
+        "/api/state",
+        "/api/mobile-digest"
+      ],
+      "notes": "用 dashboard.indices、dashboard.mood、snapshotDay。移除 live 的 MOCK.forms 和缺数转零，保留有据的 0。"
+    },
+    {
+      "id": "C03",
+      "title": "机会池（七池）",
+      "priority": "P0",
+      "uiLines": "2102–2165,3026–3053",
+      "targetRoutes": [
+        "/api/quant-picks",
+        "/api/auction-resonance",
+        "/api/intraday-strong",
+        "/api/wash-trend",
+        "/api/preseal",
+        "/api/shortline",
+        "/api/v6/matches"
+      ],
+      "notes": "分接口解析。短线取 candidates，六规则按 nextCursor 翻页，命中依据取 hit。locked、计算中、读失败或快照未就绪均不能显示扫描后零命中。"
+    },
+    {
+      "id": "C04",
+      "title": "竞价复盘",
+      "priority": "P0",
+      "uiLines": "990,1948,2242",
+      "targetRoutes": [
+        "/api/auction-log",
+        "/api/auction-review",
+        "/api/review-detail"
+      ],
+      "notes": "用竞价历史及 code、date 查询 signal 和 outcome。次日选股复盘的日聚合不能代替竞价逐股证据。"
+    },
+    {
+      "id": "C05",
+      "title": "全局搜索",
+      "priority": "P0",
+      "uiLines": "2203–2215,3096",
+      "targetRoutes": [
+        "/api/search"
+      ],
+      "notes": "q 经 URLSearchParams 构造。items 至多 15 条。仅用于检索，未知价和涨幅允许 null，不覆盖原选股证据。"
+    },
+    {
+      "id": "C06",
+      "title": "个股详情",
+      "priority": "P0",
+      "uiLines": "2105–2121,2171–2203,3118,3190–3212",
+      "targetRoutes": [
+        "/api/analyze",
+        "/api/kline",
+        "/api/kline-marks",
+        "/api/stock-news-risk"
+      ],
+      "notes": "保留同股不同上下文，K线按 nextEnd 补页。price、pct 为 null 时禁调 toFixed。brief 与 wash 不得覆盖冻结理由。"
+    },
+    {
+      "id": "C07",
+      "title": "自动推送偏好与实发",
+      "priority": "P0",
+      "uiLines": "2273–2314,2382–2444,2609,2864,3272–3298,3986",
+      "targetRoutes": [
+        "/api/config",
+        "/api/holdings",
+        "/api/fast-stock-moves/watch",
+        "/api/investment-assistant"
+      ],
+      "notes": "助理开关仅控制相应业务。采用编辑起点 revision、typed patch 及服务端回读，静音读 muted。取消前端互斥删除，禁把量比等条件存为普通关注。"
+    },
+    {
+      "id": "C08",
+      "title": "持仓资产簿",
+      "priority": "P0",
+      "uiLines": "2221,2374,3420",
+      "targetRoutes": [
+        "/api/holdings",
+        "/api/holdings/ops"
+      ],
+      "notes": "申报估值可取 view=declared，读 items、summary 和 cfg。缺价、成本或未完成估值不算收益。持仓、风险、偏好可共用一次估值读取。"
+    },
+    {
+      "id": "C09",
+      "title": "风控巡检",
+      "priority": "P0",
+      "uiLines": "2232,2458,3439–3447",
+      "targetRoutes": [
+        "/api/holdings",
+        "/api/risk-workbench",
+        "/api/risk-workbench/alerts"
+      ],
+      "notes": "显示 summary.capital、positionPct 与 cfg.maxPosPct。GET 仅查状态，移除固定一项告警。主动巡检 POST action=check 可能实发，不能自动调用。"
+    },
+    {
+      "id": "C10",
+      "title": "模拟盘",
+      "priority": "P0",
+      "uiLines": "2238,3439",
+      "targetRoutes": [
+        "/api/paper",
+        "/api/paper/ledger",
+        "/api/paper/execution-score",
+        "/api/paper/execution-report"
+      ],
+      "notes": "sim 当前返回 null。模拟账务需取 paper.pool、paper.pre，分别显示。申报持仓不能补模拟账本。导航不执行账户写操作。"
+    },
+    {
+      "id": "C11",
+      "title": "推送记录与回执",
+      "priority": "P0",
+      "uiLines": "2258–2269,2449,3394–3411",
+      "targetRoutes": [
+        "/api/push-log",
+        "/api/investment-assistant/history",
+        "/api/test-push"
+      ],
+      "notes": "取 log、deliveryStatus、deliveryLabel 和 receiverConfirmed。自检只在 ok 为 true 且 gatewayStatus 为 accepted 时可报网关受理。"
+    },
+    {
+      "id": "C12",
+      "title": "检测中心",
+      "priority": "P0",
+      "uiLines": "2316–2327,2464,3451–3492",
+      "targetRoutes": [
+        "/api/diag"
+      ],
+      "notes": "展开 backoff、dayGuard、financial、notificationArchive。新检查按键替换旧说明和状态。诊断 ok=false 保留错误体供展示。"
+    },
+    {
+      "id": "C13",
+      "title": "身份与访问",
+      "priority": "P0",
+      "uiLines": "2478,2556",
+      "targetRoutes": [
+        "/api/lock/status",
+        "/api/lock/unlock",
+        "/api/lock/trust"
+      ],
+      "notes": "身份以 role 为准，移除固定人名。edit 角色与受信设备不同。沿原入口登录和清理会话，退出后清空私有视图与在途请求。"
+    },
+    {
+      "id": "C14",
+      "title": "口令安全（修改密码）",
+      "priority": "P0",
+      "uiLines": "2491–2504,3527–3559",
+      "targetRoutes": [
+        "/api/lock/change",
+        "/api/lock/forgot",
+        "/api/lock/otp-delivery",
+        "/api/lock/verify-code"
+      ],
+      "notes": "已受信编辑设备核验当前编辑密码。用途 change-password，验证码只认对应 ticket 和 otpToken。编辑密码改变后处理旧票失效。"
+    },
+    {
+      "id": "C15",
+      "title": "设备授权与管理",
+      "priority": "P0",
+      "uiLines": "2506–2541,3563–3608",
+      "targetRoutes": [
+        "/api/lock/devices",
+        "/api/lock/pending-list",
+        "/api/lock/pending-approve",
+        "/api/lock/revoke",
+        "/api/auth/code"
+      ],
+      "notes": "真实变更禁止显示模拟确认或模拟回执。撤销按 id，审批按 req。prune 不依赖某个设备 id。获取授权码前校验角色并确认。"
+    },
+    {
+      "id": "C16",
+      "title": "找回手机",
+      "priority": "P0",
+      "uiLines": "2543–2555",
+      "targetRoutes": [
+        "/api/lock/phone",
+        "/api/lock/bind-phone",
+        "/api/lock/forgot",
+        "/api/lock/verify-code"
+      ],
+      "notes": "绑定或改绑用 bind-phone 验证用途。只显示 masked，ownershipVerified=false。当前有适配函数，未见改绑表单调用。"
+    },
+    {
+      "id": "C17",
+      "title": "板块主线与指数",
+      "priority": "P1",
+      "uiLines": "2128,2140,2341",
+      "targetRoutes": [
+        "/api/state",
+        "/api/decision-sector-context",
+        "/api/reference-indexes"
+      ],
+      "notes": "保留原数据日、指数来源及行业统计范围。sectors[].mainInflow 未知保留空值。两融说明取 external.items.margin.note。"
+    },
+    {
+      "id": "C18",
+      "title": "ETF 及大资金",
+      "priority": "P1",
+      "uiLines": "1015,2560",
+      "targetRoutes": [
+        "/api/research/deep/capital-policy"
+      ],
+      "notes": "编辑专用。读取 result，来源日期及缺口按原值展示，研究结论不发信号。已声明函数不代表卡片有调用。"
+    },
+    {
+      "id": "C19",
+      "title": "政策事件与新闻公告",
+      "priority": "P1",
+      "uiLines": "1019,2564",
+      "targetRoutes": [
+        "/api/research/news-evidence",
+        "/api/stock-news-risk"
+      ],
+      "notes": "公告按 symbol、asOf、offset、limit 分页，保留 retrievalCoverage。区分证据不可用与未发现风险。"
+    },
+    {
+      "id": "C20",
+      "title": "策略竞争",
+      "priority": "P1",
+      "uiLines": "2565,3644–3662",
+      "targetRoutes": [
+        "/api/strategy/dashboard",
+        "/api/reference-strategy-stats",
+        "/api/reference-strategy-research"
+      ],
+      "notes": "仪表盘和归属统计走专用读口，四体系研究须显式提交。通用 evidence-workbench 无法替代策略结果。"
+    },
+    {
+      "id": "C21",
+      "title": "AI 研究与因子",
+      "priority": "P1",
+      "uiLines": "2566,3644–3662",
+      "targetRoutes": [
+        "/api/research/agent-status",
+        "/api/research/public-factors",
+        "/api/research/learning-runtime"
+      ],
+      "notes": "先读取能力与状态。公开因子计算是编辑 POST，不由浏览卡片触发。未配置模型时保留原状态。"
+    },
+    {
+      "id": "C22",
+      "title": "历史回测",
+      "priority": "P1",
+      "uiLines": "2567,3644–3662",
+      "targetRoutes": [
+        "/api/backtest",
+        "/api/backtest/result",
+        "/api/research/paper-account"
+      ],
+      "notes": "启动为编辑 POST，结果读 pending、empty、error、recordedAt。未发现停止后台回测路由，取消客户端请求不能显示任务已停止。"
+    },
+    {
+      "id": "C23",
+      "title": "复盘进化与学习",
+      "priority": "P1",
+      "uiLines": "2242,3648",
+      "targetRoutes": [
+        "/api/decision-center/pick-review",
+        "/api/learn-status",
+        "/api/learnall-status",
+        "/api/learn-fused"
+      ],
+      "notes": "只读学习用 GET，复盘按 rows[].windows[].days 取 changePct。复盘记账与处理到期证据分开。"
+    },
+    {
+      "id": "C24",
+      "title": "研究档案",
+      "priority": "P1",
+      "uiLines": "2568,3649",
+      "targetRoutes": [
+        "/api/research/workspace",
+        "/api/research/shortline",
+        "/api/research/evidence-workbench"
+      ],
+      "notes": "阅读、比较、导出复用 workspace。写入按对应版本及请求编号，模板单独处理。区分正式、演示与自定义研究账本。"
+    },
+    {
+      "id": "C25",
+      "title": "通知路由与通道",
+      "priority": "P1",
+      "uiLines": "2449,3394–3416",
+      "targetRoutes": [
+        "/api/settings/feishu",
+        "/api/config",
+        "/api/test-push"
+      ],
+      "notes": "专用通道接口执行身份核验和私密候选阶段确认。test-push 是真实私密发送。当前通道变更按钮仅说明流程。"
+    },
+    {
+      "id": "C26",
+      "title": "数据采集与研究证据",
+      "priority": "P1",
+      "uiLines": "2569,3650",
+      "targetRoutes": [
+        "/api/research/stock-observation-status",
+        "/api/research/stock-observations",
+        "/api/research/stock-memory",
+        "/api/research/observe-stock",
+        "/api/research/public-sectors",
+        "/api/research/sector-capture-relations",
+        "/api/research/eastmoney-breadth",
+        "/api/research/decision-pipeline",
+        "/api/research/import-workbook"
+      ],
+      "notes": "先查状态、档案与记忆。采集、研究执行和导入由用户显式触发。不要将阅读页面当作启动采集的信号。"
+    },
+    {
+      "id": "C27",
+      "title": "权威账本",
+      "priority": "P2",
+      "uiLines": "2575,3665",
+      "targetRoutes": [
+        "/api/research/order-account",
+        "/api/paper/ledger"
+      ],
+      "notes": "研究账户读取用 action=read 或 audit。模拟账本可只读 GET。配置、结算与模拟指令必须独立确认。"
+    },
+    {
+      "id": "C28",
+      "title": "风险证据导入",
+      "priority": "P2",
+      "uiLines": "2581,3666",
+      "targetRoutes": [
+        "/api/research/order-account"
+      ],
+      "notes": "按 risk-evidence-status、preview-risk-evidence-import、import-risk-evidence-batch 区分。批次提交需匹配预检身份、证据列表和版本。"
+    },
+    {
+      "id": "C29",
+      "title": "36 规则",
+      "priority": "P2",
+      "uiLines": "2570,3667",
+      "targetRoutes": [
+        "/api/research/strategy36",
+        "/api/research/strategy36/observe"
+      ],
+      "notes": "GET 读 catalog，显式 POST 评估或观察。不修改正式策略、权重与阈值。"
+    },
+    {
+      "id": "C30",
+      "title": "自适应与完整实验",
+      "priority": "P2",
+      "uiLines": "2571,3668",
+      "targetRoutes": [
+        "/api/research/adaptive-latest",
+        "/api/research/adaptive-market",
+        "/api/research/complete-run"
+      ],
+      "notes": "先读最新状态及 stale。实验是显式任务。未发现通用实验取消路由，超时后结果未知。"
+    },
+    {
+      "id": "C31",
+      "title": "缓存磁盘实验",
+      "priority": "P2",
+      "uiLines": "2582,3669",
+      "targetRoutes": [
+        "/api/research/cache-scan",
+        "/api/research/cache-ledger",
+        "/api/research/disk-save",
+        "/api/research/disk-scan",
+        "/api/research/disk-ledger",
+        "/api/research/history-refresh"
+      ],
+      "notes": "分离内存与磁盘，显式 codes、limit，显示 skipped 及 verifiedLive。不在导航时补采或写盘。"
+    },
+    {
+      "id": "C32",
+      "title": "模型运行与容量检测",
+      "priority": "P2",
+      "uiLines": "2583,3670",
+      "targetRoutes": [
+        "/api/research/learning-runtime",
+        "/api/research/agent-status",
+        "/api/research/capabilities"
+      ],
+      "notes": "用专门的运行、进程、容量读口。POST 仅允许显式 probeModel=true。不能以 diag 代替。"
+    },
+    {
+      "id": "C33",
+      "title": "系统就绪与版本",
+      "priority": "P2",
+      "uiLines": "2584,3671",
+      "targetRoutes": [
+        "/api/system/readiness",
+        "/api/lock/status"
+      ],
+      "notes": "编辑读取 result。appVer 仅版本串，不能证明运行进程与源码一致。前端无权限时不可用。"
+    },
+    {
+      "id": "C34",
+      "title": "受控源码",
+      "priority": "P2",
+      "uiLines": "2577,3672",
+      "targetRoutes": [
+        "/api/source",
+        "/api/source-all"
+      ],
+      "notes": "受控源码为高风险编辑功能。仅按白名单读取，不能把页面浏览当作保存或发布授权。"
+    },
+    {
+      "id": "C35",
+      "title": "发布收件箱",
+      "priority": "P2",
+      "uiLines": "2578,3673",
+      "targetRoutes": [
+        "/api/release/requests",
+        "/api/release/command",
+        "/api/release/update",
+        "/api/release/publish"
+      ],
+      "notes": "只读区只查请求与队列，写请求及发布独立授权。未接线不代表发布完成。"
+    },
+    {
+      "id": "C36",
+      "title": "外观与本机偏好",
+      "priority": "P2",
+      "uiLines": "3636",
+      "targetRoutes": [],
+      "notes": "仅本机外观，无后台请求。"
+    },
+    {
+      "id": "C37",
+      "title": "决策中心与每日选股复盘",
+      "priority": "P0",
+      "uiLines": "2133,2242,2374",
+      "targetRoutes": [
+        "/api/decision-center",
+        "/api/decision-center/pick-review",
+        "/api/decision-center/account-summary"
+      ],
+      "notes": "决策看 cards、conclusions、qualityByCode 与证据，选股复盘单独编辑可见。按 freezeHash 关联，不用现价回填。"
+    },
+    {
+      "id": "C38",
+      "title": "机会雷达与异动盯盘",
+      "priority": "P0",
+      "uiLines": "2133,2423",
+      "targetRoutes": [
+        "/api/state",
+        "/api/opportunity-radar",
+        "/api/opportunity-radar/receiver",
+        "/api/fast-stock-moves",
+        "/api/fast-stock-moves/watch"
+      ],
+      "notes": "读取 opportunityRadar.items、scanProgress 与接收设置，替换固定空数组。已读与关注有独立 revision，不能代替订阅、推送或回执。"
+    },
+    {
+      "id": "C39",
+      "title": "投资助手",
+      "priority": "P1",
+      "uiLines": "2572,3651",
+      "targetRoutes": [
+        "/api/investment-assistant",
+        "/api/investment-assistant/history"
+      ],
+      "notes": "读取 preferences、deliveryReadiness、runtime、historyCoverage。投递历史有范围限制，不将空表标为从未发送。"
+    },
+    {
+      "id": "C40",
+      "title": "证据工作台与深度研究",
+      "priority": "P1",
+      "uiLines": "2573,3652",
+      "targetRoutes": [
+        "/api/research/evidence-workbench",
+        "/api/signals/evidence",
+        "/api/close-review-evidence",
+        "/api/research/automatic-evidence",
+        "/api/research/deep"
+      ],
+      "notes": "按来源分开查证。query.mode 选择模板、反馈或模型状态，工作台不能代替历史信号和收盘原档。"
+    }
+  ],
+  "consumerTypes": {
+    "symbol": "six-digit string including leading zeros",
+    "epoch ms": "positive safe integer in milliseconds since Unix epoch",
+    "price": "finite number in CNY per share, positive when usable",
+    "observation": {
+      "code": "string",
+      "name": "string",
+      "price": "price or index value | null",
+      "pct": "percentage points | null",
+      "quoteAt": "epoch ms | null",
+      "receivedAt": "epoch ms | null",
+      "tradeDate": "date string | null",
+      "quoteSource": "string | null"
+    },
+    "candidate": {
+      "code": "symbol",
+      "name": "string",
+      "score": "number | null",
+      "pct": "percentage points | null",
+      "sector": "string",
+      "quoteAt": "epoch ms | null"
+    },
+    "signal": {
+      "rootSignalId": "opaque string",
+      "revision": "signal version",
+      "code": "symbol",
+      "unread": "boolean | null",
+      "readVersion": "opaque string"
+    },
+    "holding": {
+      "code": "symbol",
+      "cost": "CNY per share",
+      "shares": "number",
+      "price": "price | null",
+      "muted": "boolean",
+      "locked": "boolean",
+      "level": "string",
+      "acts": "array",
+      "quoteQuality": "object"
+    },
+    "window": {
+      "days": "1 | 3 | 5 | 10 | 20 trading sessions",
+      "target": "date string | null",
+      "status": "string",
+      "changePct": "percentage points | null",
+      "netReturn": "null for descriptive observation",
+      "receivedAt": "epoch ms | null"
+    },
+    "delivery": {
+      "time": "local display string",
+      "ts": "epoch ms",
+      "status": "legacy string",
+      "title": "string",
+      "channel": "string",
+      "deliveryStatus": "gateway-accepted | queued | not-sent | unconfirmed | unknown",
+      "deliveryLabel": "string",
+      "deliveryBasis": "string",
+      "gatewayAccepted": "boolean | null",
+      "receiverConfirmed": "false"
+    },
+    "price condition": {
+      "direction": "above | below",
+      "price": "positive CNY",
+      "approachDistance": "0 <= distance < price",
+      "expiresAt": "epoch ms"
+    },
+    "preferences": {
+      "enabled": "boolean",
+      "minimumPriority": "P0 | P1 | P2 | P3",
+      "quietHours.enabled": "boolean",
+      "quietHours.start": "HH:mm UTC+08",
+      "quietHours.end": "HH:mm UTC+08",
+      "maxOrdinaryPerDay": "integer 0..200",
+      "cooldownMinutes": "integer 0..10080",
+      "categories": "map<string,boolean>",
+      "mode": "enum"
+    }
+  },
+  "identity": {
+    "backend": "3dea8e24a226b399869d637d1e4354f1d66476e8",
+    "serverSHA256": "7ae82c33ccb887c35e26ddf6edf153ddaa8448a062c53ba125331336712d5afc",
+    "tianshu": "307e20869d2543eb124ac34bd2fd1348731975c0",
+    "tianshuSHA256": "8111922bcebb92bb682e03c9541e21714c51eeba2548828fee13091ea0f07392"
+  },
+  "counts": {
+    "paths": 162,
+    "operations": 195,
+    "originalIds": 117,
+    "tianshuPaths": 32,
+    "tianshuCards": 40
+  },
+  "scope": "Static HTTP route and field index. Method conventions and intended access are manually reviewed. Original payloads are historical references only. No live certification.",
+  "routes": [
+    {
+      "path": "/api/records",
+      "method": "GET",
+      "access": "E",
+      "feature": "云档案CAS",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok revision records writeContract readOnly accountRecoveryVerified",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24204,
+        24242
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/core/cloud-records-cas-store",
+        "src/server/cloud-records-http"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/records",
+      "method": "POST",
+      "access": "E",
+      "feature": "云档案CAS",
+      "query": "",
+      "body": "name title author content expectedRevision requestId",
+      "actions": "",
+      "response": "ok revision appliedRevision reused writeContract",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24204,
+        24242
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/core/cloud-records-cas-store",
+        "src/server/cloud-records-http"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/records/receipts/{requestId}",
+      "method": "GET",
+      "access": "E",
+      "feature": "云档案回执",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok receipt writeContract accountRecoveryVerified",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24204,
+        24242
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/core/cloud-records-cas-store",
+        "src/server/cloud-records-http"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/client-error",
+      "method": "POST",
+      "access": "A",
+      "feature": "前端异常上报",
+      "query": "",
+      "body": "msg stack where ua url",
+      "actions": "",
+      "response": "ok",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24297,
+        24312
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/server/client-error-diagnostics"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/diag",
+      "method": "GET",
+      "access": "V",
+      "feature": "数据源诊断与投递存档状态",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok at ts backoff dayGuard financial notificationArchive",
+      "consumerFields": {
+        "ok": "boolean",
+        "at": "epoch ms",
+        "ts": "ISO 8601",
+        "backoff": "object | null",
+        "dayGuard": "object | null",
+        "financial": "object | null",
+        "notificationArchive.receiverDeliveryCertified": "false"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        24314,
+        24317
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": [
+        [
+          "diagnostics",
+          1754
+        ]
+      ]
+    },
+    {
+      "path": "/api/test-push",
+      "method": "POST",
+      "access": "E",
+      "feature": "私密飞书实发自检",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok time detail gatewayStatus mask channel tip",
+      "consumerFields": {
+        "ok": "boolean",
+        "gatewayStatus": "accepted | rejected | unknown",
+        "channel": "string",
+        "mask": "masked string",
+        "tip": "string"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        24318,
+        24351
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "testPush"
+      ],
+      "tianshuDeclarations": [
+        [
+          "testPush",
+          1744
+        ]
+      ]
+    },
+    {
+      "path": "/api/settings/feishu",
+      "method": "GET",
+      "access": "T",
+      "feature": "通道设置、验证及私密候选确认",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok revision requiresOtp public private diagnostics continuity pending stage gatewayStatus testedChannel",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24357,
+        24361
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/settings/feishu",
+      "method": "POST",
+      "access": "T",
+      "feature": "通道设置、验证及私密候选确认",
+      "query": "",
+      "body": "channel action expectedRevision webhook secret oldPassword otpToken recoveryCode ticket code",
+      "actions": "save disable test confirm",
+      "response": "ok revision requiresOtp public private diagnostics continuity pending stage gatewayStatus testedChannel",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24357,
+        24361
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/feishu/probe",
+      "method": "POST",
+      "access": "E",
+      "feature": "公共飞书探测",
+      "query": "",
+      "body": "webhook secret",
+      "actions": "",
+      "response": "ok mask detail tip desc",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24362,
+        24379
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/push-note",
+      "method": "POST",
+      "access": "E",
+      "feature": "手动推送",
+      "query": "",
+      "body": "text title private force",
+      "actions": "",
+      "response": "ok time len force",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24382,
+        24419
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/manual-note-request"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/release/sync-box",
+      "method": "POST",
+      "access": "S",
+      "feature": "发布请求同步",
+      "query": "",
+      "body": "requests",
+      "actions": "",
+      "response": "ok count at",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24427,
+        24441
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/release/requests",
+      "method": "GET",
+      "access": "E",
+      "feature": "发布请求读取",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok date count requests syncedAt lastRelease onlineVer",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24442,
+        24467
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "_release_api.js"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "releaseRequests"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/release/update",
+      "method": "POST",
+      "access": "E",
+      "feature": "请求状态变更",
+      "query": "",
+      "body": "file stage detail",
+      "actions": "",
+      "response": "ok file stage detail",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24468,
+        24498
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "_release_api.js",
+        "_post_publish_check.js"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "releaseUpdate"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/release/publish",
+      "method": "POST",
+      "access": "E",
+      "feature": "发布排队",
+      "query": "",
+      "body": "files",
+      "actions": "",
+      "response": "ok queued count dedup existingId note checkResult",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24499,
+        24567
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "_release_api.js",
+        "_release_publish.js"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "releasePublish"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/release/command",
+      "method": "GET",
+      "access": "E",
+      "feature": "命令队列",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok pending status queue files at from force id",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24569,
+        24589
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/release/command/status",
+      "method": "POST",
+      "access": "S",
+      "feature": "发布状态写回",
+      "query": "",
+      "body": "id status result",
+      "actions": "",
+      "response": "ok status",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24591,
+        24608
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/release/command/clear",
+      "method": "POST",
+      "access": "S",
+      "feature": "发布指令归档",
+      "query": "",
+      "body": "id",
+      "actions": "",
+      "response": "ok",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24610,
+        24626
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/news-digest",
+      "method": "POST",
+      "access": "E",
+      "feature": "新闻汇总",
+      "query": "",
+      "body": "holiday",
+      "actions": "",
+      "response": "ok holiday dates label archived",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24628,
+        24694
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/scan-now",
+      "method": "POST",
+      "access": "E",
+      "feature": "即时扫描",
+      "query": "",
+      "body": "dry sim simGap",
+      "actions": "",
+      "response": "ok sim sent fired blocked preview diag",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24699,
+        24796
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/learn-status",
+      "method": "GET",
+      "access": "E",
+      "feature": "学习状态与重算",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok status total voided resolved pending samples ran seeded",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24799,
+        24817
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply"
+      ],
+      "producerHints": [
+        "response"
+      ],
+      "originalIds": [
+        "learnRead"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/learn-status",
+      "method": "POST",
+      "access": "E",
+      "feature": "学习状态与重算",
+      "query": "",
+      "body": "force seed limit",
+      "actions": "",
+      "response": "ok status total voided resolved pending samples ran seeded",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24799,
+        24817
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply"
+      ],
+      "producerHints": [
+        "response"
+      ],
+      "originalIds": [
+        "learnRun"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/push-log",
+      "method": "GET",
+      "access": "E",
+      "feature": "推送流水与计划回溯",
+      "query": "planNotice n only",
+      "body": "",
+      "actions": "",
+      "response": "ok result replica count sentToday shown log gov",
+      "consumerFields": {
+        "log[]": "delivery",
+        "count": "integer",
+        "shown": "integer",
+        "sentToday": "integer",
+        "result": "plan notice detail only"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        24819,
+        24857
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/paper-plan-notice-review",
+        "src/core/notification-delivery-view"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "pushLog"
+      ],
+      "tianshuDeclarations": [
+        [
+          "pushLog",
+          1753
+        ]
+      ]
+    },
+    {
+      "path": "/api/nextplan",
+      "method": "GET",
+      "access": "E",
+      "feature": "次日计划",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok date applyDate time cand universeN missKline plan text message",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24859,
+        24879
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/nextplan",
+      "method": "POST",
+      "access": "E",
+      "feature": "次日计划",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok date applyDate time cand universeN missKline plan text message",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24859,
+        24879
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/myrules",
+      "method": "GET",
+      "access": "E",
+      "feature": "个人规则",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok date time count scanned items all",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24881,
+        24894
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/myrules",
+      "method": "POST",
+      "access": "E",
+      "feature": "个人规则",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok date time count scanned items all",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24881,
+        24894
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/trend-scan",
+      "method": "GET",
+      "access": "E",
+      "feature": "趋势扫描",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok items prog basis",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24933,
+        24936
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/trend-scan",
+      "method": "POST",
+      "access": "E",
+      "feature": "趋势扫描",
+      "query": "",
+      "body": "n",
+      "actions": "",
+      "response": "ok pending note",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24897,
+        24932
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/steady-up",
+      "method": "GET",
+      "access": "E",
+      "feature": "连阳扫描",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok items basis",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24982,
+        24985
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/steady-up",
+      "method": "POST",
+      "access": "E",
+      "feature": "连阳扫描",
+      "query": "",
+      "body": "n",
+      "actions": "",
+      "response": "ok pending note",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24938,
+        24957
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/ztpre",
+      "method": "GET",
+      "access": "V",
+      "feature": "涨停前形态",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok n baseZt rules prog items basis",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24976,
+        24981
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/ztpre",
+      "method": "POST",
+      "access": "E",
+      "feature": "涨停前扫描",
+      "query": "",
+      "body": "n",
+      "actions": "",
+      "response": "ok ingest scan items",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24958,
+        24975
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/kline-backfill",
+      "method": "POST",
+      "access": "E",
+      "feature": "日线补齐",
+      "query": "",
+      "body": "n",
+      "actions": "",
+      "response": "ok pending prog note",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        24986,
+        25006
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/auction-log",
+      "method": "GET",
+      "access": "V",
+      "feature": "竞价历史",
+      "query": "n",
+      "body": "",
+      "actions": "",
+      "response": "ok count items",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25009,
+        25024
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "auctionLog"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/auction-review",
+      "method": "GET",
+      "access": "V",
+      "feature": "竞价复盘",
+      "query": "code date",
+      "body": "",
+      "actions": "",
+      "response": "ok code date signal outcome sigDay",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25025,
+        25042
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "auctionReview"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/decision-sector-context",
+      "method": "GET",
+      "access": "V",
+      "feature": "交易日板块联动",
+      "query": "date",
+      "body": "",
+      "actions": "",
+      "response": "ok rows canTrade",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25045,
+        25051
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/selection-command/context",
+      "method": "GET",
+      "access": "M",
+      "feature": "选股条件与决策背景",
+      "query": "view day financials days",
+      "body": "",
+      "actions": "",
+      "response": "ok day until byCode financialByCode researchOnly canTrade status days expectedDays flowHistory",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25053,
+        25073
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/command-selection-view"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/kline",
+      "method": "GET",
+      "access": "V",
+      "feature": "日K与指定日分钟线",
+      "query": "code period day end n",
+      "body": "",
+      "actions": "",
+      "response": "ok code name rows n asOf hasMore nextEnd offlineTheme ma dataQuality",
+      "consumerFields": {
+        "code": "symbol",
+        "rows[].date": "date string",
+        "rows[].open": "price",
+        "rows[].close": "price",
+        "rows[].high": "price",
+        "rows[].low": "price",
+        "rows[].volume": "number | null",
+        "rows[].amount": "number | null",
+        "n": "integer",
+        "hasMore": "boolean",
+        "nextEnd": "YYYYMMDD | null",
+        "dataQuality.priceBasis": "string",
+        "dataQuality.learningEligible": "boolean",
+        "dataQuality.quoteAt": "null",
+        "dataQuality.amountMethod": "reported | close-times-volume-estimate"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        25076,
+        25109
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/kline-read-pagination",
+        "src/core/quote-observation-view"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "kline"
+      ],
+      "tianshuDeclarations": [
+        [
+          "kline",
+          1750
+        ]
+      ]
+    },
+    {
+      "path": "/api/review-detail",
+      "method": "GET",
+      "access": "V",
+      "feature": "复盘详情",
+      "query": "code date",
+      "body": "",
+      "actions": "",
+      "response": "ok code date name auction nextDayK",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25112,
+        25123
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/kline-marks",
+      "method": "GET",
+      "access": "M",
+      "feature": "K线标注",
+      "query": "code date",
+      "body": "",
+      "actions": "",
+      "response": "ok code name asOf replica canSeePaper syncedAt algo flow flowWhy wash focus paper paperHidden",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25124,
+        25178
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "marks"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/search",
+      "method": "GET",
+      "access": "V",
+      "feature": "代码名称检索",
+      "query": "q",
+      "body": "",
+      "actions": "",
+      "response": "ok items",
+      "consumerFields": {
+        "items[]": "symbol and name, price and pct may be missing",
+        "items[].code": "symbol",
+        "items[].name": "string",
+        "items[].price": "price | null",
+        "items[].pct": "percentage points | null"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        25183,
+        25197
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "search"
+      ],
+      "tianshuDeclarations": [
+        [
+          "search",
+          1754
+        ]
+      ]
+    },
+    {
+      "path": "/api/analyze",
+      "method": "GET",
+      "access": "M",
+      "feature": "个股分析",
+      "query": "code",
+      "body": "",
+      "actions": "",
+      "response": "ok code name price pct asOf ma algo flow flowWhy wash brief paper paperHidden",
+      "consumerFields": {
+        "code": "symbol",
+        "name": "string",
+        "price": "price | null",
+        "pct": "percentage points | null",
+        "asOf": "last bar date",
+        "ma.ma5": "number | null",
+        "ma.ma10": "number | null",
+        "ma.ma20": "number | null",
+        "flowWhy": "string | null",
+        "paperHidden": "string"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        25224,
+        25233
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "analyze"
+      ],
+      "tianshuDeclarations": [
+        [
+          "stock",
+          1750
+        ]
+      ]
+    },
+    {
+      "path": "/api/stock-news-risk",
+      "method": "GET",
+      "access": "V",
+      "feature": "新闻风险",
+      "query": "code",
+      "body": "",
+      "actions": "",
+      "response": "ok code schemaVersion status canRecommend matches reason scope",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25234,
+        25240
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/quote-cross-check",
+      "method": "POST",
+      "access": "E",
+      "feature": "个股报价交叉核验",
+      "query": "code",
+      "body": "",
+      "actions": "",
+      "response": "ok code mode ifindResearch ifindProbe",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25241,
+        25247
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/smallyang",
+      "method": "GET",
+      "access": "E",
+      "feature": "小阳线",
+      "query": "n",
+      "body": "",
+      "actions": "",
+      "response": "ok time scanned klineOk steady jumpy items",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25251,
+        25288
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/kline-score-rows"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/learnall-status",
+      "method": "GET",
+      "access": "E",
+      "feature": "全量学习状态",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok ver n hits hitsZt rate rateZt buckets updatedAt lastDay days codes labelThr kline rulesUp3 rulesZt",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25290,
+        25325
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/learn-fused",
+      "method": "GET",
+      "access": "E",
+      "feature": "融合学习报告",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok report emp la cache",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25327,
+        25341
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/learnall-ingest",
+      "method": "POST",
+      "access": "E",
+      "feature": "学习入库",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok pending note",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25343,
+        25354
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/review-digest",
+      "method": "POST",
+      "access": "E",
+      "feature": "复盘汇总",
+      "query": "",
+      "body": "dry",
+      "actions": "",
+      "response": "ok pending dry note",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25356,
+        25465
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/auction-strong",
+      "method": "POST",
+      "access": "E",
+      "feature": "竞价强势",
+      "query": "",
+      "body": "dry top",
+      "actions": "",
+      "response": "ok sent top validCount strong auctionTime preview pending note",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25468,
+        25513
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/auction-digest",
+      "method": "POST",
+      "access": "E",
+      "feature": "竞价汇总",
+      "query": "",
+      "body": "dry",
+      "actions": "",
+      "response": "ok readyCount strong sectors ztInfers leader auctionTime sent",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25515,
+        25551
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/stream",
+      "method": "GET",
+      "access": "M",
+      "feature": "SSE实时通知",
+      "query": "dev dname",
+      "body": "",
+      "actions": "",
+      "response": "text/event-stream",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25552,
+        25597
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/devices",
+      "method": "GET",
+      "access": "E",
+      "feature": "当前在线设备",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok time edit view items groups ips",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25599,
+        25610
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "online"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/sync/export",
+      "method": "GET",
+      "access": "E",
+      "feature": "私有导出",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok readOnly ts appVer files",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25614,
+        25630
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/lock/status",
+      "method": "GET",
+      "access": "A",
+      "feature": "身份状态",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "hasPassword hasViewPassword local role hasBoundPhone boundPhone appVer pushRole feishuReady gen viewGen viewIdleHours",
+      "consumerFields": {
+        "role": "edit | view | null",
+        "hasPassword": "boolean",
+        "hasViewPassword": "boolean",
+        "hasBoundPhone": "boolean",
+        "boundPhone": "masked string | null",
+        "appVer": "string"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        25632,
+        25641
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [
+        "Object.assign"
+      ],
+      "originalIds": [
+        "authStatus"
+      ],
+      "tianshuDeclarations": [
+        [
+          "auth",
+          1755
+        ]
+      ]
+    },
+    {
+      "path": "/api/heartbeat",
+      "method": "GET",
+      "access": "A",
+      "feature": "实例心跳",
+      "query": "role",
+      "body": "",
+      "actions": "",
+      "response": "ok role",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25643,
+        25647
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/lock/setup",
+      "method": "POST",
+      "access": "A",
+      "feature": "初始化身份",
+      "query": "",
+      "body": "role password currentPassword otpToken",
+      "actions": "",
+      "response": "ok readOnly role note code token",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25648,
+        25707
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "setup"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/lock/unlock",
+      "method": "POST",
+      "access": "A",
+      "feature": "解锁",
+      "query": "",
+      "body": "password role fp name otpToken",
+      "actions": "",
+      "response": "ok role token deviceToken note needViewSetup needSetup",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25710,
+        25763
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "unlock"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/lock/change",
+      "method": "POST",
+      "access": "T",
+      "feature": "口令变更",
+      "query": "",
+      "body": "role password currentPassword newPassword otpToken",
+      "actions": "",
+      "response": "ok readOnly role unchanged note code token",
+      "consumerFields": {
+        "ok": "boolean",
+        "role": "edit | view",
+        "unchanged": "boolean",
+        "token": "private session string",
+        "purpose": "change-password"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        25764,
+        25833
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "password",
+        "viewPassword"
+      ],
+      "tianshuDeclarations": [
+        [
+          "lockChange",
+          1756
+        ]
+      ]
+    },
+    {
+      "path": "/api/lock/pending-status",
+      "method": "GET",
+      "access": "A",
+      "feature": "申请状态",
+      "query": "req",
+      "body": "",
+      "actions": "",
+      "response": "ok state token role",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        25983,
+        26009
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "pendingStatus"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/lock/pending-list",
+      "method": "POST",
+      "access": "E",
+      "feature": "待审设备",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok list stats recent",
+      "consumerFields": {
+        "list[].req": "request id",
+        "list[].name": "string",
+        "list[].ts": "epoch ms",
+        "stats.pending": "integer",
+        "recent[]": "prior decision"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        26010,
+        26029
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "pendingList"
+      ],
+      "tianshuDeclarations": [
+        [
+          "pendingList",
+          1759
+        ]
+      ]
+    },
+    {
+      "path": "/api/lock/pending-approve",
+      "method": "POST",
+      "access": "E",
+      "feature": "批准或拒绝",
+      "query": "",
+      "body": "req allow",
+      "actions": "",
+      "response": "ok state name",
+      "consumerFields": {
+        "state": "allowed | denied",
+        "name": "string"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        26030,
+        26067
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "pendingApprove"
+      ],
+      "tianshuDeclarations": [
+        [
+          "pendingApprove",
+          1759
+        ]
+      ]
+    },
+    {
+      "path": "/api/lock/forgot",
+      "method": "POST",
+      "access": "A",
+      "feature": "私密验证发起",
+      "query": "",
+      "body": "purpose phone authCode password fp",
+      "actions": "",
+      "response": "ok ticket expiresIn resendAfter deliveryStatus deliveryChannel note",
+      "consumerFields": {
+        "ticket": "private string",
+        "expiresIn": "seconds",
+        "resendAfter": "seconds",
+        "deliveryStatus": "string",
+        "deliveryChannel": "private-feishu"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        26074,
+        26102
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [
+        "privateOtp.issue"
+      ],
+      "originalIds": [
+        "forgot"
+      ],
+      "tianshuDeclarations": [
+        [
+          "forgot",
+          1760
+        ]
+      ]
+    },
+    {
+      "path": "/api/lock/otp-delivery",
+      "method": "POST",
+      "access": "A",
+      "feature": "验证码投递状态",
+      "query": "",
+      "body": "purpose fp ticket",
+      "actions": "",
+      "response": "ok deliveryStatus expiresIn",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26103,
+        26108
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [
+        "privateOtp.status"
+      ],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/lock/verify-code",
+      "method": "POST",
+      "access": "A",
+      "feature": "验证码校验",
+      "query": "",
+      "body": "purpose fp ticket code",
+      "actions": "",
+      "response": "ok otpToken expiresIn resetToken",
+      "consumerFields": {
+        "otpToken": "private string",
+        "resetToken": "private string only for reset-password",
+        "expiresIn": "seconds"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        26109,
+        26114
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [
+        "privateOtp.verify"
+      ],
+      "originalIds": [
+        "verifyCode"
+      ],
+      "tianshuDeclarations": [
+        [
+          "verifyCode",
+          1760
+        ]
+      ]
+    },
+    {
+      "path": "/api/lock/reset-pwd",
+      "method": "POST",
+      "access": "A",
+      "feature": "找回重置",
+      "query": "",
+      "body": "resetToken recoveryCode newPassword kick fp name",
+      "actions": "",
+      "response": "ok code role token deviceToken kicked keptDevices note",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26115,
+        26209
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "resetPassword"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/lock/bind-phone",
+      "method": "POST",
+      "access": "T",
+      "feature": "更改找回标识",
+      "query": "",
+      "body": "action phone password currentPassword otpToken",
+      "actions": "bind unbind",
+      "response": "ok bound masked ownershipVerified note",
+      "consumerFields": {
+        "bound": "boolean",
+        "masked": "masked string | null",
+        "ownershipVerified": "false"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        26210,
+        26226
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "bindPhone"
+      ],
+      "tianshuDeclarations": [
+        [
+          "bindPhone",
+          1758
+        ]
+      ]
+    },
+    {
+      "path": "/api/lock/phone",
+      "method": "GET",
+      "access": "A",
+      "feature": "绑定状态（编辑可见掩码）",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok bound masked ownershipVerified",
+      "consumerFields": {
+        "bound": "boolean",
+        "masked": "masked string | null",
+        "ownershipVerified": "false"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        26227,
+        26229
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "phone"
+      ],
+      "tianshuDeclarations": [
+        [
+          "lockPhone",
+          1757
+        ]
+      ]
+    },
+    {
+      "path": "/api/lock/trust",
+      "method": "POST",
+      "access": "A",
+      "feature": "设备信任",
+      "query": "",
+      "body": "password name role fp otpToken",
+      "actions": "",
+      "response": "ok role deviceToken token",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26230,
+        26255
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "trust"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/lock/devices",
+      "method": "GET",
+      "access": "E",
+      "feature": "授权设备与清理",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok readOnly items groups ips viewIdleHours viewIdleSoon",
+      "consumerFields": {
+        "items[].id": "opaque device id",
+        "items[].role": "edit | view",
+        "items[].ts": "epoch ms",
+        "items[].idleLeftHours": "number | null",
+        "viewIdleHours": "number"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        26256,
+        26278
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "devices"
+      ],
+      "tianshuDeclarations": [
+        [
+          "lockDevices",
+          1756
+        ]
+      ]
+    },
+    {
+      "path": "/api/lock/devices",
+      "method": "POST",
+      "access": "E",
+      "feature": "授权设备与清理",
+      "query": "",
+      "body": "action days",
+      "actions": "prune",
+      "response": "ok readOnly removed note",
+      "consumerFields": {
+        "removed": "integer"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        26313,
+        26370
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "devicePrune"
+      ],
+      "tianshuDeclarations": [
+        [
+          "lockDevices",
+          1756
+        ]
+      ]
+    },
+    {
+      "path": "/api/lock/revoke",
+      "method": "POST",
+      "access": "E",
+      "feature": "撤销授权",
+      "query": "",
+      "body": "id",
+      "actions": "",
+      "response": "ok readOnly revoked",
+      "consumerFields": {
+        "revoked": "integer, verify affected count and reread authorized devices"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        26279,
+        26311
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "revoke"
+      ],
+      "tianshuDeclarations": [
+        [
+          "lockRevoke",
+          1757
+        ]
+      ]
+    },
+    {
+      "path": "/api/auth/code",
+      "method": "POST",
+      "access": "E",
+      "feature": "创建设备授权码",
+      "query": "",
+      "body": "role",
+      "actions": "",
+      "response": "ok code role expMin",
+      "consumerFields": {
+        "code": "private 6-digit string",
+        "role": "edit | view",
+        "expMin": "5 minutes"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        26374,
+        26422
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/research/shortline-notice-scheduler"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "authCode"
+      ],
+      "tianshuDeclarations": [
+        [
+          "authCode",
+          1758
+        ]
+      ]
+    },
+    {
+      "path": "/api/auth/redeem",
+      "method": "POST",
+      "access": "A",
+      "feature": "兑换设备授权码",
+      "query": "",
+      "body": "code name fp otpToken",
+      "actions": "",
+      "response": "ok role deviceToken token",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26424,
+        26461
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "redeem"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/evolution",
+      "method": "GET",
+      "access": "E",
+      "feature": "演进研究",
+      "query": "symbol asOf horizon export",
+      "body": "",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26463,
+        26479
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/server/evolution-http",
+        "src/server/research-workspace-job",
+        "src/core/research-calendar-source"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/evolution",
+      "method": "POST",
+      "access": "E",
+      "feature": "演进研究",
+      "query": "",
+      "body": "action requestId expectedRevision value symbol asOf horizon",
+      "actions": "preferences diagnostics",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26463,
+        26479
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/server/evolution-http",
+        "src/server/research-workspace-job",
+        "src/core/research-calendar-source"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/shortline",
+      "method": "GET",
+      "access": "E",
+      "feature": "短线研究档案",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26480,
+        26488
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/server/research-workspace-job",
+        "src/server/shortline-http"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/shortline",
+      "method": "POST",
+      "access": "E",
+      "feature": "短线研究档案",
+      "query": "",
+      "body": "revision action payload",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26480,
+        26488
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/server/research-workspace-job",
+        "src/server/shortline-http"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/evidence-workbench",
+      "method": "GET",
+      "access": "E",
+      "feature": "证据工作台",
+      "query": "mode symbol runId asOf window board include",
+      "body": "",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {
+        "ok": "boolean",
+        "result": "mode-specific object",
+        "result.templates[]": "template in templates mode"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        26492,
+        26500
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/server/research-interaction-http",
+        "src/server/research-workspace-job"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": [
+        [
+          "research",
+          1755
+        ]
+      ]
+    },
+    {
+      "path": "/api/research/evidence-workbench",
+      "method": "POST",
+      "access": "E",
+      "feature": "证据工作台",
+      "query": "",
+      "body": "action + 模板/解释/反馈参数",
+      "actions": "save-template delete-template explain save-feedback",
+      "response": "ok result",
+      "consumerFields": {
+        "ok": "boolean",
+        "result": "mode-specific object",
+        "result.templates[]": "template in templates mode"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        26492,
+        26500
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/server/research-interaction-http",
+        "src/server/research-workspace-job"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": [
+        [
+          "research",
+          1755
+        ]
+      ]
+    },
+    {
+      "path": "/api/participation-lifecycle",
+      "method": "GET",
+      "access": "E",
+      "feature": "参与计划、偏好与回执",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26501,
+        26562
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/research/shortline-notice-scheduler",
+        "src/server/research-read-reply",
+        "src/core/research-workspace-store",
+        "src/server/research-workspace-job",
+        "src/core/manual-decision-loop",
+        "src/core/participation-plan"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/participation-lifecycle",
+      "method": "POST",
+      "access": "E",
+      "feature": "参与计划、偏好与回执",
+      "query": "",
+      "body": "action requestId expectedRevision candidateKey shares planId reason positionId muted locked settings deliveryId receiptId receivedAt confirmed",
+      "actions": "preferences settings confirm-received freeze revise withdraw-plan",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26501,
+        26562
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/research/shortline-notice-scheduler",
+        "src/server/research-read-reply",
+        "src/core/research-workspace-store",
+        "src/server/research-workspace-job",
+        "src/core/manual-decision-loop",
+        "src/core/participation-plan"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/manual-loop",
+      "method": "GET",
+      "access": "E",
+      "feature": "手工执行档案",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26563,
+        26580
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/research-workspace-job"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/manual-loop",
+      "method": "POST",
+      "access": "E",
+      "feature": "手工执行档案",
+      "query": "",
+      "body": "action + 执行记录对象",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26563,
+        26580
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/research-workspace-job"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/workspace",
+      "method": "GET",
+      "access": "E",
+      "feature": "研究工作区",
+      "query": "symbol runId compareId screenId asOf offset experimentOffset limit status minScore export",
+      "body": "",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26581,
+        26624
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/research-workspace",
+        "src/server/research-workspace-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "workspaceRead"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/workspace",
+      "method": "POST",
+      "access": "E",
+      "feature": "研究工作区",
+      "query": "",
+      "body": "action requestId symbol provider nativeEvidence runId prediction problemId expectedRevision evidence hypothesis validUntil value name revision",
+      "actions": "review freeze-forecast register-research-problem preferences restore-preferences preset restore-preset",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26581,
+        26624
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/research-workspace",
+        "src/server/research-workspace-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "workspaceWrite"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/strategy36/observe",
+      "method": "POST",
+      "access": "E",
+      "feature": "36策略观察",
+      "query": "",
+      "body": "symbol provider historyDays config",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26625,
+        26644
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/strategy/research36",
+        "src/server/stock-observation-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "strategy36Observe"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/strategy36",
+      "method": "GET",
+      "access": "E",
+      "feature": "策略目录与评估",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok catalog",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26645,
+        26657
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/strategy/research36"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "strategy36Catalog"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/strategy36",
+      "method": "POST",
+      "access": "E",
+      "feature": "策略目录与评估",
+      "query": "",
+      "body": "stock asOf config",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26645,
+        26657
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/strategy/research36"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "strategy36Evaluate"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/news-evidence",
+      "method": "GET",
+      "access": "E",
+      "feature": "新闻证据",
+      "query": "asOf offset symbol limit",
+      "body": "",
+      "actions": "",
+      "response": "ok result status",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26658,
+        26674
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/news-evidence-journal"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "newsEvidence"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/order-account",
+      "method": "POST",
+      "access": "E",
+      "feature": "研究账户与风控证据",
+      "query": "",
+      "body": "accountId action initialCash order riskContext orderId eventId quote query evidenceList expectedRevision evidence configuration settlement pagination state reason acknowledge",
+      "actions": "initialize submit fill risk-evidence-status preview-risk-evidence-import import-risk-evidence-batch import-risk-evidence configure settle audit reconcile set-defense cancel read",
+      "response": "ok paperOnly verifiedLive brokerConnected result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26675,
+        26708
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/paper-application-service"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "authority.read",
+        "authority.audit",
+        "authority.configure",
+        "authority.settle",
+        "authority.preview-risk-evidence-import",
+        "authority.import-risk-evidence-batch",
+        "authority.risk-evidence-status"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/stock-observation-status",
+      "method": "GET",
+      "access": "E",
+      "feature": "个股观察任务",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok enabled running researchOnly canTrade",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26709,
+        26717
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/stock-observation-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "captureStatus"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/public-sectors",
+      "method": "GET",
+      "access": "E",
+      "feature": "板块存档与采集",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26718,
+        26727
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/stock-observation-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "sectorSaved"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/public-sectors",
+      "method": "POST",
+      "access": "E",
+      "feature": "板块存档与采集",
+      "query": "",
+      "body": "boards",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26718,
+        26727
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/stock-observation-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "sectorCapture"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/observe-stock",
+      "method": "POST",
+      "access": "E",
+      "feature": "个股采集",
+      "query": "",
+      "body": "symbol provider historyDays includeContext sectorCode",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26728,
+        26747
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/stock-observation-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "capture"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/stock-observations",
+      "method": "GET",
+      "access": "E",
+      "feature": "个股原观察",
+      "query": "symbol provider",
+      "body": "",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26728,
+        26747
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/stock-observation-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "captureRead"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/sector-capture-relations",
+      "method": "POST",
+      "access": "E",
+      "feature": "板块关系",
+      "query": "",
+      "body": "sectorIds",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26728,
+        26747
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/stock-observation-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "sectorRelations"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/linked-intelligence",
+      "method": "POST",
+      "access": "E",
+      "feature": "联动研究",
+      "query": "",
+      "body": "联动证据对象",
+      "actions": "",
+      "response": "ok result archive",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26748,
+        26770
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/linked-intelligence-job",
+        "scripts/capture-public-market-context"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "linkedIntelligence"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/stock-memory",
+      "method": "GET",
+      "access": "E",
+      "feature": "个股记忆",
+      "query": "symbol",
+      "body": "",
+      "actions": "",
+      "response": "ok result archive",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26748,
+        26770
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/linked-intelligence-job",
+        "scripts/capture-public-market-context"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "stockMemory"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/public-context",
+      "method": "POST",
+      "access": "E",
+      "feature": "公共资料采集",
+      "query": "",
+      "body": "symbol date sectorCode historyDays",
+      "actions": "",
+      "response": "ok result archive",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26748,
+        26770
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/linked-intelligence-job",
+        "scripts/capture-public-market-context"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "publicContext"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/signals/evidence",
+      "method": "GET",
+      "access": "E",
+      "feature": "信号证据",
+      "query": "code date id limit",
+      "body": "",
+      "actions": "",
+      "response": "ok schemaVersion canTrade records total",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26771,
+        26782
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/risk-workbench",
+      "method": "GET",
+      "access": "E",
+      "feature": "风控证据",
+      "query": "account code",
+      "body": "",
+      "actions": "",
+      "response": "ok result locked readOnly",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26783,
+        26804
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/risk-workbench/alerts",
+      "method": "POST",
+      "access": "E",
+      "feature": "风险提醒状态",
+      "query": "account code",
+      "body": "action accountId accountEpoch rootCauseId classification mutedUntil expectedRevision",
+      "actions": "",
+      "response": "ok result locked readOnly",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26783,
+        26804
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/deep",
+      "method": "GET",
+      "access": "E",
+      "feature": "深度研究",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26805,
+        26827
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/server/deep-research-http",
+        "src/server/research-workspace-job",
+        "src/core/capital-policy-readout",
+        "src/core/release-provenance",
+        "src/core/runtime-acceptance",
+        "config/deep-research-tasks.json"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/deep/acceptance",
+      "method": "GET",
+      "access": "E",
+      "feature": "研究验收读取",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26805,
+        26827
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/server/deep-research-http",
+        "src/server/research-workspace-job",
+        "src/core/capital-policy-readout",
+        "src/core/release-provenance",
+        "src/core/runtime-acceptance",
+        "config/deep-research-tasks.json"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/deep/capital-policy",
+      "method": "GET",
+      "access": "E",
+      "feature": "ETF份额与政策",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {
+        "result": "object",
+        "result.mode": "string",
+        "result.researchOnly": "true",
+        "result.canNotify": "false",
+        "result.canTrade": "false"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        26805,
+        26827
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/server/deep-research-http",
+        "src/server/research-workspace-job",
+        "src/core/capital-policy-readout",
+        "src/core/release-provenance",
+        "src/core/runtime-acceptance",
+        "config/deep-research-tasks.json"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": [
+        [
+          "capitalPolicy",
+          1746
+        ]
+      ]
+    },
+    {
+      "path": "/api/research/deep/evidence",
+      "method": "POST",
+      "access": "E",
+      "feature": "导入研究证据",
+      "query": "",
+      "body": "requestId revision type + 材料",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26805,
+        26827
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/server/deep-research-http",
+        "src/server/research-workspace-job",
+        "src/core/capital-policy-readout",
+        "src/core/release-provenance",
+        "src/core/runtime-acceptance",
+        "config/deep-research-tasks.json"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/deep/alternatives",
+      "method": "POST",
+      "access": "E",
+      "feature": "冻结方案",
+      "query": "",
+      "body": "requestId revision horizonDays selectedId alternatives",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26805,
+        26827
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/server/deep-research-http",
+        "src/server/research-workspace-job",
+        "src/core/capital-policy-readout",
+        "src/core/release-provenance",
+        "src/core/runtime-acceptance",
+        "config/deep-research-tasks.json"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/risk-center",
+      "method": "GET",
+      "access": "E",
+      "feature": "风险中心",
+      "query": "advanced",
+      "body": "",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26828,
+        26858
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/research-risk-center",
+        "src/core/research-governance-cache",
+        "src/research/shortline-notice-scheduler",
+        "src/core/monitor-capacity",
+        "src/core/advanced-account-risk",
+        "src/server/advanced-account-risk-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "riskCenter"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/learning-runtime",
+      "method": "GET",
+      "access": "E",
+      "feature": "学习运行状态",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26859,
+        26877
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/learning-runtime-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "runtimeRead"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/learning-runtime",
+      "method": "POST",
+      "access": "E",
+      "feature": "学习运行状态",
+      "query": "",
+      "body": "probeModel",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26859,
+        26877
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/learning-runtime-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "runtimeProbe"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/agent-status",
+      "method": "GET",
+      "access": "E",
+      "feature": "研究进程状态",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok agent catalog",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26878,
+        26885
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/factor-research-agent",
+        "src/strategy/public-factor-features"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "agentStatus"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/import-workbook",
+      "method": "POST",
+      "access": "E",
+      "feature": "工作簿导入",
+      "query": "",
+      "body": "已解析工作簿对象",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26886,
+        26895
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/stock-workbook-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "workbook"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/public-factors",
+      "method": "POST",
+      "access": "E",
+      "feature": "公开因子",
+      "query": "",
+      "body": "公开因子数据对象",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26896,
+        26903
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/public-factor-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "publicFactors"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/adaptive-latest",
+      "method": "GET",
+      "access": "E",
+      "feature": "最新自适应报告",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok status revision reportFingerprint asOf ageDays maxAgeDays stale sourceStatus result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26904,
+        26915
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/adaptive-monitor-view"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "adaptiveLatest"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/adaptive-market",
+      "method": "POST",
+      "access": "E",
+      "feature": "自适应市场分析",
+      "query": "",
+      "body": "市场研究数据对象",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26916,
+        26923
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/adaptive-research-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "adaptiveRun"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/complete-run",
+      "method": "POST",
+      "access": "E",
+      "feature": "组合研究",
+      "query": "",
+      "body": "history calendar paperConfig snapshots pythonEvidence",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26924,
+        26930
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/research-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "complete"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/paper-account",
+      "method": "GET",
+      "access": "E",
+      "feature": "历史模拟账户",
+      "query": "accountId",
+      "body": "",
+      "actions": "",
+      "response": "ok empty account report updated reconciliation",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26931,
+        26956
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/paper-session",
+        "src/core/historical-validation",
+        "src/core/a-share-calendar",
+        "src/core/account-reconciliation"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/paper-account",
+      "method": "POST",
+      "access": "E",
+      "feature": "历史模拟账户",
+      "query": "",
+      "body": "accountId action history config",
+      "actions": "",
+      "response": "ok empty account report updated reconciliation",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26931,
+        26956
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/paper-session",
+        "src/core/historical-validation",
+        "src/core/a-share-calendar",
+        "src/core/account-reconciliation"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "historicalPaper"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/capabilities",
+      "method": "GET",
+      "access": "E",
+      "feature": "研究能力与历史覆盖",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok verifiedLive capabilities memoryKlineCount diskKlineCountAtMost100 diskError note",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26957,
+        26969
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "capabilities"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/disk-save",
+      "method": "POST",
+      "access": "E",
+      "feature": "日K缓存存盘",
+      "query": "",
+      "body": "codes",
+      "actions": "",
+      "response": "ok saved skipped verifiedLive",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26971,
+        26991
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/research-disk-operations",
+        "src/server/research-workspace-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "diskSave"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/disk-scan",
+      "method": "POST",
+      "access": "E",
+      "feature": "磁盘扫描",
+      "query": "",
+      "body": "codes",
+      "actions": "",
+      "response": "ok verifiedLive provenance selected skipped result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26971,
+        26991
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/research-disk-operations",
+        "src/server/research-workspace-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "diskScan"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/disk-ledger",
+      "method": "POST",
+      "access": "E",
+      "feature": "磁盘账本",
+      "query": "",
+      "body": "codes",
+      "actions": "",
+      "response": "ok verifiedLive provenance selected skipped result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26971,
+        26991
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/server/research-disk-operations",
+        "src/server/research-workspace-job"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "diskLedger"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/history-refresh",
+      "method": "POST",
+      "access": "E",
+      "feature": "历史补采",
+      "query": "",
+      "body": "codes",
+      "actions": "",
+      "response": "ok verifiedLive source retrievedAt requested success accepted rejected warning",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        26994,
+        27012
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "historyRefresh"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/cache-scan",
+      "method": "POST",
+      "access": "E",
+      "feature": "内存扫描",
+      "query": "",
+      "body": "limit codes",
+      "actions": "",
+      "response": "ok selected accepted skipped verifiedLive provenance warning result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27014,
+        27039
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "cacheScan"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/cache-ledger",
+      "method": "POST",
+      "access": "E",
+      "feature": "内存账本",
+      "query": "",
+      "body": "limit codes",
+      "actions": "",
+      "response": "ok selected accepted skipped verifiedLive provenance warning result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27014,
+        27039
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "cacheLedger"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/scan",
+      "method": "POST",
+      "access": "E",
+      "feature": "研究数据扫描",
+      "query": "",
+      "body": "stocks market start end initialCash topN holdDays feeBps slippageBps sellTaxBps lotSize tradingDates strictHistoricalStatus maxParticipationPct minPriorTurnover maxDrawdownPausePct maxDailyLossPausePct feeSchedules riskPolicy universeHistory settlements",
+      "actions": "",
+      "response": "ok verifiedLive provenance warning result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27041,
+        27073
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "scan"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/ledger",
+      "method": "POST",
+      "access": "E",
+      "feature": "研究账本推演",
+      "query": "",
+      "body": "stocks market start end initialCash topN holdDays feeBps slippageBps sellTaxBps lotSize tradingDates strictHistoricalStatus maxParticipationPct minPriorTurnover maxDrawdownPausePct maxDailyLossPausePct feeSchedules riskPolicy universeHistory settlements",
+      "actions": "",
+      "response": "ok verifiedLive provenance warning result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27041,
+        27073
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "ledger"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/holdings",
+      "method": "GET",
+      "access": "E",
+      "feature": "申报持仓、估值、阈值与巡检",
+      "query": "view",
+      "body": "",
+      "actions": "",
+      "response": "ok items summary cfg allTags level time valuationStatus recordKind userConfirmed brokerVerified pnlBasis holdingPeriodKnown canTrade",
+      "consumerFields": {
+        "items[]": "holding",
+        "valuationStatus": "pending | incomplete, may be omitted",
+        "summary.capital": "CNY",
+        "summary.positionPct": "percentage points | null",
+        "summary.market": "CNY | null",
+        "summary.profit": "CNY | null",
+        "cfg.maxPosPct": "percentage points",
+        "cfg.stopPct": "percentage points",
+        "cfg.reducePct": "percentage points",
+        "cfg.takePct": "percentage points",
+        "brokerVerified": "false",
+        "canTrade": "false"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27076,
+        27086
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "holdings.read"
+      ],
+      "tianshuDeclarations": [
+        [
+          "holdings",
+          1751
+        ],
+        [
+          "risk",
+          1751
+        ]
+      ]
+    },
+    {
+      "path": "/api/holdings",
+      "method": "POST",
+      "access": "E",
+      "feature": "申报持仓、估值、阈值与巡检",
+      "query": "",
+      "body": "action item code data capital cfg codes remote locked muted tags",
+      "actions": "add update capital cfg removeMany clear purgeOps lock setlocked mute tags remove check",
+      "response": "ok msg muted fired time",
+      "consumerFields": {
+        "muted": "boolean for mute response",
+        "fired": "integer for check response",
+        "time": "string"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27087,
+        27140
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [
+        "HD.add",
+        "HD.update",
+        "HD.setCapital",
+        "HD.setThresholds",
+        "HD.removeMany",
+        "HD.clearAll",
+        "HD.setLocked",
+        "HD.setMute",
+        "HD.setTags",
+        "HD.remove"
+      ],
+      "originalIds": [
+        "holdings.add",
+        "holdings.update",
+        "holdings.remove",
+        "holdings.removeMany",
+        "holdings.clear",
+        "holdings.mute",
+        "holdings.setlocked",
+        "holdings.lock",
+        "holdings.capital",
+        "holdings.cfg",
+        "holdings.check"
+      ],
+      "tianshuDeclarations": [
+        [
+          "holdings",
+          1751
+        ],
+        [
+          "risk",
+          1751
+        ]
+      ]
+    },
+    {
+      "path": "/api/holdings/ops",
+      "method": "GET",
+      "access": "E",
+      "feature": "持仓操作流水",
+      "query": "n",
+      "body": "",
+      "actions": "",
+      "response": "ok ops snapshots count",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27145,
+        27152
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/holdings/restore",
+      "method": "POST",
+      "access": "E",
+      "feature": "持仓恢复",
+      "query": "",
+      "body": "file",
+      "actions": "",
+      "response": "ok msg",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27153,
+        27161
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/source",
+      "method": "GET",
+      "access": "E",
+      "feature": "白名单源码",
+      "query": "file",
+      "body": "",
+      "actions": "",
+      "response": "ok file content",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27162,
+        27169
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "source"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/source",
+      "method": "POST",
+      "access": "E",
+      "feature": "白名单源码",
+      "query": "",
+      "body": "file content",
+      "actions": "",
+      "response": "ok file time",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27170,
+        27202
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "sourceSave"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/source-all",
+      "method": "GET",
+      "access": "E",
+      "feature": "源码导出",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok count size source",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27206,
+        27227
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "sourceAll"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/srcpkg",
+      "method": "GET",
+      "access": "V",
+      "feature": "源码包元数据",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok has ver name size time",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27231,
+        27235
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/srcpkg",
+      "method": "POST",
+      "access": "E",
+      "feature": "源码包写入",
+      "query": "",
+      "body": "b64 ver name",
+      "actions": "",
+      "response": "ok sent url note",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27236,
+        27245
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/similar",
+      "method": "GET",
+      "access": "M",
+      "feature": "相似标的",
+      "query": "force",
+      "body": "",
+      "actions": "",
+      "response": "ok time items freshness lastTime gate stats",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27248,
+        27273
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/shortline",
+      "method": "GET",
+      "access": "V",
+      "feature": "短线周期与候选",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "strongPositiveRate cycle timing candidates generatedAt marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify",
+      "consumerFields": {
+        "candidates[]": "candidate",
+        "generatedAt": "epoch ms",
+        "timing": "object",
+        "cycle": "object",
+        "marketFrozen": "boolean",
+        "freezeUnavailable": "boolean",
+        "snapshotRetained": "boolean",
+        "snapshotDay": "YYYYMMDD | null"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27274,
+        27281
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [
+        "closedMarketCard"
+      ],
+      "originalIds": [
+        "shortline"
+      ],
+      "tianshuDeclarations": [
+        [
+          "shortline",
+          2103
+        ]
+      ]
+    },
+    {
+      "path": "/api/research/eastmoney-breadth",
+      "method": "POST",
+      "access": "E",
+      "feature": "市场广度",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok verifiedLive",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27286,
+        27293
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "breadth"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/live-market",
+      "method": "POST",
+      "access": "E",
+      "feature": "研究行情",
+      "query": "",
+      "body": "scores scoreSource scoreDate minCoverage",
+      "actions": "",
+      "response": "ok candidateInputScope verifiedLive",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27295,
+        27314
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/core/live-candidate-bridge",
+        "src/core/live-market-research"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "liveMarket"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/decision-pipeline",
+      "method": "POST",
+      "access": "E",
+      "feature": "决策研究",
+      "query": "",
+      "body": "scores scoreSource scoreDate minCoverage",
+      "actions": "",
+      "response": "ok candidateInputScope",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27318,
+        27337
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/core/live-candidate-bridge",
+        "src/core/decision-research-pipeline"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "decisionPipeline"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/automatic-evidence",
+      "method": "GET",
+      "access": "E",
+      "feature": "自动证据",
+      "query": "symbol",
+      "body": "",
+      "actions": "",
+      "response": "ok result reuse",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27338,
+        27364
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-read-reply",
+        "src/research/automatic-research"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/rule-comparison",
+      "method": "POST",
+      "access": "E",
+      "feature": "规则比较",
+      "query": "",
+      "body": "scores myrulesInput baziInput pythonResult",
+      "actions": "",
+      "response": "ok analysis verifiedLive note",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27366,
+        27386
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/strategy/rule-comparison"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "ruleComparison"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/research/observed-regime",
+      "method": "POST",
+      "access": "E",
+      "feature": "已观察环境",
+      "query": "",
+      "body": "snapshot scores scoreSource scoreDate minCoverage",
+      "actions": "",
+      "response": "ok verifiedLive analysis note",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27387,
+        27408
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "observedRegime"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/reference-strategy-research",
+      "method": "POST",
+      "access": "E",
+      "feature": "参考策略研究",
+      "query": "",
+      "body": "history snapshots pythonEvidence splitDay",
+      "actions": "",
+      "response": "ok research note",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27411,
+        27434
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/native-strategy-daily-runner"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "nativeDaily"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/reference-strategy-stats",
+      "method": "GET",
+      "access": "V",
+      "feature": "策略统计",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok items",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27437,
+        27444
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [
+        "V6ReferenceStrategyStats"
+      ],
+      "originalIds": [
+        "strategyStats"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/strategy/dashboard",
+      "method": "GET",
+      "access": "V",
+      "feature": "策略看板",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok code updatedAt market regime items evidence",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27447,
+        27486
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/core/market-regime"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "strategyDashboard"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/close-review-evidence",
+      "method": "GET",
+      "access": "E",
+      "feature": "收盘证据",
+      "query": "list date retained",
+      "body": "",
+      "actions": "",
+      "response": "ok needAuth latestDay recentDays archivedDays result archived",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27488,
+        27520
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/limit-reason-evidence",
+        "src/core/close-review-history",
+        "src/research/dabanke-review"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/system/readiness",
+      "method": "GET",
+      "access": "E",
+      "feature": "系统就绪度",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27522,
+        27527
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/opportunity-radar/receiver",
+      "method": "GET",
+      "access": "V",
+      "feature": "雷达已读与关注",
+      "query": "day",
+      "body": "",
+      "actions": "",
+      "response": "ok locked result",
+      "consumerFields": {
+        "result.receiver.status": "available | unavailable",
+        "result.receiver.revision": "integer | null",
+        "result.receiver.focus": "array<symbol> | null",
+        "result.receiver.preferences.minimumPriority": "1 | 2 | 3"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27528,
+        27540
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/a-share-calendar",
+        "src/server/opportunity-radar"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": [
+        [
+          "radarReceiver",
+          1761
+        ]
+      ]
+    },
+    {
+      "path": "/api/opportunity-radar/receiver",
+      "method": "POST",
+      "access": "V",
+      "feature": "雷达已读与关注",
+      "query": "day",
+      "body": "action revision items preferences focus",
+      "actions": "read preferences",
+      "response": "ok locked result",
+      "consumerFields": {
+        "result.receiver.status": "available | unavailable",
+        "result.receiver.revision": "integer | null",
+        "result.receiver.focus": "array<symbol> | null",
+        "result.receiver.preferences.minimumPriority": "1 | 2 | 3"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27528,
+        27540
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/a-share-calendar",
+        "src/server/opportunity-radar"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": [
+        [
+          "radarReceiver",
+          1761
+        ]
+      ]
+    },
+    {
+      "path": "/api/opportunity-radar",
+      "method": "GET",
+      "access": "M",
+      "feature": "雷达研究与设置",
+      "query": "view day fromDay code until step",
+      "body": "",
+      "actions": "",
+      "response": "ok locked frame result groups",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27541,
+        27582
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/a-share-calendar",
+        "src/server/research-workspace-job",
+        "src/core/radar-strategy-cohort"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/opportunity-radar",
+      "method": "POST",
+      "access": "E",
+      "feature": "雷达设置更新",
+      "query": "",
+      "body": "action revision watch id feedback code day",
+      "actions": "watch-save watch-remove feedback",
+      "response": "ok locked frame result groups",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27541,
+        27582
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/a-share-calendar",
+        "src/server/research-workspace-job",
+        "src/core/radar-strategy-cohort"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/state",
+      "method": "GET",
+      "access": "M",
+      "feature": "行情主状态",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "dashboard now trading snapshotDay marketClock marketRecovery sectors external opportunityRadar exchangeListing auction auctionObservations dabanke intradayDiscoveries indexChannels snapshotSchemaVersion sessionRole closeSession systemReadiness configRevisionHint learningRevision pushLogRevision isSnapshot snapshotRetained snapshotCapturedAt snapshotSource canTrade stocksAt stocksAgeSec sectorsAt sectorsAgeSec sectorsDay fastStockMoves",
+      "consumerFields": {
+        "snapshotSchemaVersion": "1",
+        "sessionRole": "edit | view",
+        "marketClock.day": "YYYY-MM-DD",
+        "marketClock.trading": "boolean",
+        "snapshotDay": "YYYYMMDD | empty | null",
+        "dashboard.observedAt": "epoch ms | null",
+        "dashboard.indices[]": "observation",
+        "dashboard.mood.upRatio": "percentage points | null",
+        "dashboard.rows[]": "candidate",
+        "opportunityRadar.items[]": "signal",
+        "external.items.margin.note": "string",
+        "external.items.margin.rzBalance": "CNY | null",
+        "external.items.margin.rqBalance": "CNY | null",
+        "external.items.margin.totalBalance": "CNY | null",
+        "external.items.margin.date": "string | null",
+        "external.items.margin.partial": "boolean",
+        "external.items.margin.sourceQuoteAt": "null",
+        "closeSession": "object | null",
+        "closeSession.cards": "object",
+        "configRevisionHint": "integer | null"
+      },
+      "projectedKeys": [
+        "dashboard",
+        "marketRecovery",
+        "now",
+        "trading",
+        "loop",
+        "auction",
+        "external",
+        "global",
+        "preselect",
+        "stocksAt",
+        "stocksAgeSec",
+        "mood",
+        "mainline3",
+        "poolBasis",
+        "sectors",
+        "sectorsAt",
+        "sectorsAgeSec",
+        "sectorsDay",
+        "ztPool",
+        "ztReviewPool",
+        "ztReviewPoolMeta",
+        "ztReviewVerification",
+        "ztExcluded",
+        "ztDay",
+        "ztDayProbed",
+        "ztDayTag",
+        "nameClans",
+        "panelNotes",
+        "configRevision",
+        "cfgSet",
+        "cfgRange",
+        "needRule",
+        "winRule",
+        "taskState",
+        "remedy",
+        "doneRule",
+        "pushLast",
+        "staleState",
+        "staleRule",
+        "outN",
+        "prevSnap",
+        "ztTopics",
+        "ztTopicSrc",
+        "ztPre",
+        "ztPreProg",
+        "ztPreBasis",
+        "ztPreRules",
+        "learnall",
+        "trendScan",
+        "trendScanProg",
+        "trendScanBasis",
+        "steadyUp",
+        "steadyUpBasis",
+        "modDay",
+        "ztReasonHit",
+        "ztBySector",
+        "pool",
+        "review",
+        "reviewStale",
+        "buzhang",
+        "pre",
+        "mainline",
+        "bigMoney",
+        "abMove",
+        "marketFastStockMoves",
+        "privateFastStockMoves",
+        "extLink",
+        "learn",
+        "learnHistory",
+        "trendPool",
+        "trendRej",
+        "breadth",
+        "smallyang",
+        "nextplan",
+        "myrules",
+        "signals",
+        "poolSize",
+        "wecomReady",
+        "wecomInvalid",
+        "feishuMask",
+        "feishuSecMask",
+        "feishuSecReady",
+        "mailReady",
+        "probThreshold",
+        "pushGov",
+        "stateCut",
+        "probKind",
+        "skipStat",
+        "empSkip",
+        "paper",
+        "badNews",
+        "goodNews",
+        "yier",
+        "lianban",
+        "yierList",
+        "lianbanList",
+        "yierAsOf",
+        "lianbanAsOf"
+      ],
+      "serverLines": [
+        27583,
+        27585
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [
+        "sharedMarketRead"
+      ],
+      "originalIds": [
+        "state"
+      ],
+      "tianshuDeclarations": [
+        [
+          "state",
+          1743
+        ]
+      ]
+    },
+    {
+      "path": "/api/decision-center/pick-review",
+      "method": "GET",
+      "access": "E",
+      "feature": "选股复盘与冻结版本",
+      "query": "day revision code asOf caseOffset caseLimit caseCode caseCategory",
+      "body": "",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {
+        "result.day": "YYYY-MM-DD | null",
+        "result.status": "string",
+        "result.asOf": "epoch ms",
+        "result.rows[].code": "symbol",
+        "result.rows[].freezeHash": "digest",
+        "result.rows[].price": "price | null",
+        "result.rows[].windows[]": "window"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27586,
+        27604
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/a-share-calendar",
+        "src/server/research-workspace-job"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": [
+        [
+          "review",
+          1752
+        ]
+      ]
+    },
+    {
+      "path": "/api/decision-center/account-summary",
+      "method": "GET",
+      "access": "E",
+      "feature": "账户概要",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok summary",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27605,
+        27628
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-workspace-job",
+        "src/core/home-account-readout",
+        "src/server/assistant-history-query"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/decision-center",
+      "method": "GET",
+      "access": "M",
+      "feature": "决策中心与扫描阶段",
+      "query": "scanCode scanDay",
+      "body": "",
+      "actions": "",
+      "response": "ok cards authority schemaVersion calculatedAt ruleVersion ruleFingerprint resonanceByCode conclusions qualityByCode evidenceByCode approvedFactorRanking authorityNote code day stage finishedAt poolFunds fundsArchive",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27629,
+        27661
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/a-share-calendar",
+        "src/server/research-workspace-job"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/decision-center/visuals",
+      "method": "GET",
+      "access": "M",
+      "feature": "决策证据图",
+      "query": "code section day",
+      "body": "",
+      "actions": "",
+      "response": "ok day authority radar",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27662,
+        27674
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/decision-center",
+        "src/core/intelligence-visuals"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/decision-center/feedback",
+      "method": "POST",
+      "access": "E",
+      "feature": "决策反馈",
+      "query": "",
+      "body": "revision day proposalFingerprint",
+      "actions": "",
+      "response": "ok revision result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27675,
+        27679
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/server/decision-feedback-http",
+        "src/server/research-workspace-job"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/decision-center/research",
+      "method": "GET",
+      "access": "E",
+      "feature": "决策研究",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok result",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27680,
+        27691
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-workspace-job",
+        "src/core/research-governance-cache"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/fast-stock-moves",
+      "method": "GET",
+      "access": "M",
+      "feature": "快速异动",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "schemaVersion servedAt trading isSnapshot fastStockMoves providerLimits",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27692,
+        27701
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/fast-stock-moves/watch",
+      "method": "GET",
+      "access": "E",
+      "feature": "自选监控",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok items limit",
+      "consumerFields": {
+        "items[].code": "symbol",
+        "items[].name": "string",
+        "items[].condition": "price condition, may be omitted",
+        "limit": "20"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27702,
+        27717
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": [
+        [
+          "watch",
+          1761
+        ]
+      ]
+    },
+    {
+      "path": "/api/fast-stock-moves/watch",
+      "method": "POST",
+      "access": "E",
+      "feature": "自选监控",
+      "query": "",
+      "body": "code enabled condition",
+      "actions": "",
+      "response": "ok items limit",
+      "consumerFields": {
+        "items[].code": "symbol",
+        "items[].name": "string",
+        "items[].condition": "price condition, may be omitted",
+        "limit": "20"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27702,
+        27717
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": [
+        [
+          "watch",
+          1761
+        ]
+      ]
+    },
+    {
+      "path": "/api/reference-indexes",
+      "method": "GET",
+      "access": "V",
+      "feature": "指数参照",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok source asOf asOfKind crossValidated items missing",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27719,
+        27759
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/core/public-market",
+        "src/core/quote-observation-view"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "indices"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/mobile-digest",
+      "method": "GET",
+      "access": "M",
+      "feature": "移动摘要",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "dashboard now trading ready isSnapshot snapshotDay stocksAt stocksAgeSec mood auction ztPool marketRecovery snapshotSchemaVersion sessionRole marketClock closeSession systemReadiness configRevisionHint learningRevision pushLogRevision",
+      "consumerFields": {},
+      "projectedKeys": [
+        "dashboard",
+        "marketRecovery",
+        "now",
+        "trading",
+        "ready",
+        "isSnapshot",
+        "snapshotDay",
+        "stocksAt",
+        "stocksAgeSec",
+        "mood",
+        "auction",
+        "ztPool",
+        "sectors",
+        "sectorsAgeSec",
+        "sectorsDay",
+        "mainline",
+        "nextplan",
+        "abMove",
+        "idxDisc",
+        "nameClans",
+        "digestSilent"
+      ],
+      "serverLines": [
+        27762,
+        27764
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [
+        "sharedMarketRead"
+      ],
+      "originalIds": [
+        "digest"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/v6/matches",
+      "method": "GET",
+      "access": "V",
+      "feature": "六规则快照分页",
+      "query": "limit cursor",
+      "body": "",
+      "actions": "",
+      "response": "ok source scope completeForScope liveCertified coverage snapshotId asOf totalScanned totalStocks totalSignals offset limit items hasMore nextCursor",
+      "consumerFields": {
+        "snapshotId": "opaque string",
+        "totalScanned": "integer",
+        "totalStocks": "integer",
+        "totalSignals": "integer",
+        "hasMore": "boolean",
+        "nextCursor": "opaque string | null",
+        "items[]": "candidate",
+        "items[].hit[].id": "string",
+        "items[].hit[].text": "string",
+        "completeForScope": "true",
+        "liveCertified": "false"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27775,
+        27780
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [
+        "v6MatchesSnapshotStore.page"
+      ],
+      "originalIds": [
+        "matches"
+      ],
+      "tianshuDeclarations": [
+        [
+          "matches",
+          2103
+        ]
+      ]
+    },
+    {
+      "path": "/api/quant-picks",
+      "method": "GET",
+      "access": "M",
+      "feature": "量化候选",
+      "query": "force max board",
+      "body": "",
+      "actions": "",
+      "response": "items count total note sentinel marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify",
+      "consumerFields": {
+        "items[]": "candidate",
+        "count": "integer",
+        "boardFallback": "boolean",
+        "note": "string",
+        "items[].currentCardObservation.quote": "observation | null",
+        "marketFrozen": "boolean",
+        "freezeUnavailable": "boolean",
+        "snapshotRetained": "boolean",
+        "snapshotDay": "YYYYMMDD | null"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27781,
+        27795
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [
+        "closedMarketCard"
+      ],
+      "originalIds": [
+        "quant"
+      ],
+      "tianshuDeclarations": [
+        [
+          "opportunities",
+          1749
+        ],
+        [
+          "quant",
+          2102
+        ]
+      ]
+    },
+    {
+      "path": "/api/quant-picks",
+      "method": "POST",
+      "access": "E",
+      "feature": "量化强制重算",
+      "query": "force max board",
+      "body": "",
+      "actions": "",
+      "response": "items count total note sentinel marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify",
+      "consumerFields": {
+        "items[]": "candidate",
+        "count": "integer",
+        "boardFallback": "boolean",
+        "note": "string",
+        "items[].currentCardObservation.quote": "observation | null",
+        "marketFrozen": "boolean",
+        "freezeUnavailable": "boolean",
+        "snapshotRetained": "boolean",
+        "snapshotDay": "YYYYMMDD | null"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27781,
+        27795
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [
+        "closedMarketCard"
+      ],
+      "originalIds": [],
+      "tianshuDeclarations": [
+        [
+          "opportunities",
+          1749
+        ],
+        [
+          "quant",
+          2102
+        ]
+      ]
+    },
+    {
+      "path": "/api/auction-resonance",
+      "method": "GET",
+      "access": "M",
+      "feature": "竞价共振",
+      "query": "force max board",
+      "body": "",
+      "actions": "",
+      "response": "items count note sentinel auctionObservations marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify",
+      "consumerFields": {
+        "items[]": "candidate",
+        "count": "integer",
+        "boardFallback": "boolean",
+        "note": "string",
+        "items[].currentCardObservation.quote": "observation | null",
+        "marketFrozen": "boolean",
+        "freezeUnavailable": "boolean",
+        "snapshotRetained": "boolean",
+        "snapshotDay": "YYYYMMDD | null"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27799,
+        27816
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/core/closing-card-snapshot"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "auction"
+      ],
+      "tianshuDeclarations": [
+        [
+          "auction",
+          2102
+        ]
+      ]
+    },
+    {
+      "path": "/api/auction-resonance",
+      "method": "POST",
+      "access": "E",
+      "feature": "竞价强制重算",
+      "query": "force max board",
+      "body": "",
+      "actions": "",
+      "response": "items count note sentinel auctionObservations marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify",
+      "consumerFields": {
+        "items[]": "candidate",
+        "count": "integer",
+        "boardFallback": "boolean",
+        "note": "string",
+        "items[].currentCardObservation.quote": "observation | null",
+        "marketFrozen": "boolean",
+        "freezeUnavailable": "boolean",
+        "snapshotRetained": "boolean",
+        "snapshotDay": "YYYYMMDD | null"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27799,
+        27816
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/closing-card-snapshot"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": [
+        [
+          "auction",
+          2102
+        ]
+      ]
+    },
+    {
+      "path": "/api/admin/enrich-industry",
+      "method": "POST",
+      "access": "E",
+      "feature": "行业补充写入",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "locked ok n sample note",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27820,
+        27834
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/admin/industry-file",
+      "method": "GET",
+      "access": "E",
+      "feature": "行业表",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "locked empty",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27836,
+        27840
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/preseal",
+      "method": "GET",
+      "access": "E",
+      "feature": "封板前哨",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "day sealedN preN preRate items note marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify",
+      "consumerFields": {
+        "day": "YYYYMMDD",
+        "sealedN": "integer | null",
+        "preN": "integer | null",
+        "preRate": "percentage points | null",
+        "items[].code": "symbol",
+        "items[].via": "string",
+        "items[].result": "string",
+        "marketFrozen": "boolean",
+        "freezeUnavailable": "boolean",
+        "snapshotRetained": "boolean",
+        "snapshotDay": "YYYYMMDD | null"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27842,
+        27847
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [
+        "closedMarketCard",
+        "presealAggregate"
+      ],
+      "originalIds": [
+        "preseal"
+      ],
+      "tianshuDeclarations": [
+        [
+          "preseal",
+          2103
+        ]
+      ]
+    },
+    {
+      "path": "/api/intraday-strong",
+      "method": "GET",
+      "access": "M",
+      "feature": "盘中强势",
+      "query": "force max board",
+      "body": "",
+      "actions": "",
+      "response": "items count total note sentinel marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify",
+      "consumerFields": {
+        "items[]": "candidate",
+        "count": "integer",
+        "boardFallback": "boolean",
+        "note": "string",
+        "items[].currentCardObservation.quote": "observation | null",
+        "marketFrozen": "boolean",
+        "freezeUnavailable": "boolean",
+        "snapshotRetained": "boolean",
+        "snapshotDay": "YYYYMMDD | null"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27848,
+        27859
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [
+        "closedMarketCard"
+      ],
+      "originalIds": [
+        "intraday"
+      ],
+      "tianshuDeclarations": [
+        [
+          "intraday",
+          2102
+        ]
+      ]
+    },
+    {
+      "path": "/api/intraday-strong",
+      "method": "POST",
+      "access": "E",
+      "feature": "强制刷新盘中强势",
+      "query": "force max board",
+      "body": "",
+      "actions": "",
+      "response": "items count total note sentinel marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify",
+      "consumerFields": {
+        "items[]": "candidate",
+        "count": "integer",
+        "boardFallback": "boolean",
+        "note": "string",
+        "items[].currentCardObservation.quote": "observation | null",
+        "marketFrozen": "boolean",
+        "freezeUnavailable": "boolean",
+        "snapshotRetained": "boolean",
+        "snapshotDay": "YYYYMMDD | null"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27848,
+        27859
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [
+        "closedMarketCard"
+      ],
+      "originalIds": [],
+      "tianshuDeclarations": [
+        [
+          "intraday",
+          2102
+        ]
+      ]
+    },
+    {
+      "path": "/api/wash-trend",
+      "method": "GET",
+      "access": "E",
+      "feature": "洗盘趋势",
+      "query": "force max board",
+      "body": "",
+      "actions": "",
+      "response": "items count total note boardFallback marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify",
+      "consumerFields": {
+        "items[]": "candidate",
+        "count": "integer",
+        "boardFallback": "boolean",
+        "note": "string",
+        "marketFrozen": "boolean",
+        "freezeUnavailable": "boolean",
+        "snapshotRetained": "boolean",
+        "snapshotDay": "YYYYMMDD | null"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27862,
+        27881
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [
+        "closedMarketCard"
+      ],
+      "originalIds": [
+        "wash"
+      ],
+      "tianshuDeclarations": [
+        [
+          "wash",
+          2103
+        ]
+      ]
+    },
+    {
+      "path": "/api/wash-trend",
+      "method": "POST",
+      "access": "E",
+      "feature": "洗盘趋势",
+      "query": "force max board",
+      "body": "",
+      "actions": "",
+      "response": "items count total note boardFallback marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify",
+      "consumerFields": {
+        "items[]": "candidate",
+        "count": "integer",
+        "boardFallback": "boolean",
+        "note": "string",
+        "marketFrozen": "boolean",
+        "freezeUnavailable": "boolean",
+        "snapshotRetained": "boolean",
+        "snapshotDay": "YYYYMMDD | null"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        27862,
+        27881
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [
+        "closedMarketCard"
+      ],
+      "originalIds": [],
+      "tianshuDeclarations": [
+        [
+          "wash",
+          2103
+        ]
+      ]
+    },
+    {
+      "path": "/api/abnormal-move",
+      "method": "GET",
+      "access": "E",
+      "feature": "涨幅异动",
+      "query": "force max",
+      "body": "",
+      "actions": "",
+      "response": "locked note count total items",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27883,
+        27892
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/abnormal-move",
+      "method": "POST",
+      "access": "E",
+      "feature": "涨幅异动",
+      "query": "force max",
+      "body": "",
+      "actions": "",
+      "response": "locked note count total items",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27883,
+        27892
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/refresh",
+      "method": "POST",
+      "access": "M",
+      "feature": "模块刷新",
+      "query": "",
+      "body": "module tradeDate",
+      "actions": "",
+      "response": "ok readOnly marketFrozen note module errors skipped cached reviewVerification time",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        27894,
+        28014
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/core/limit-reason-evidence"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/paper/orders/offline",
+      "method": "GET",
+      "access": "E",
+      "feature": "离线模拟指令",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok data",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        28023,
+        28035
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/paper/orders/offline",
+      "method": "POST",
+      "access": "E",
+      "feature": "离线模拟指令",
+      "query": "",
+      "body": "离线模拟指令对象",
+      "actions": "",
+      "response": "ok data",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        28023,
+        28035
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/paper/ledger",
+      "method": "GET",
+      "access": "E",
+      "feature": "模拟账务",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok ts paper",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        28036,
+        28049
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/paper/conditional-orders",
+      "method": "GET",
+      "access": "E",
+      "feature": "模拟条件单",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok replica engine",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        28050,
+        28057
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/paper/execution-score",
+      "method": "GET",
+      "access": "E",
+      "feature": "模拟执行评分",
+      "query": "date",
+      "body": "",
+      "actions": "",
+      "response": "ok replica paper note day dailyReport reportHistory checklist reportRuntime observer",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        28058,
+        28090
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-workspace-job",
+        "src/core/paper-decision-plan",
+        "src/core/paper-execution-checklist"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/paper/execution-report",
+      "method": "GET",
+      "access": "E",
+      "feature": "模拟执行报告",
+      "query": "date",
+      "body": "",
+      "actions": "",
+      "response": "ok replica dailyReport note day reportHistory runtime",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        28091,
+        28103
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/paper",
+      "method": "GET",
+      "access": "E",
+      "feature": "模拟账户操作",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok ts appVer paper",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        28104,
+        28108
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "paper.read"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/paper",
+      "method": "POST",
+      "access": "E",
+      "feature": "模拟账户操作",
+      "query": "",
+      "body": "account action orderId expectedRevision planId requestId code day decisionId amount",
+      "actions": "queuePlan cancelConditionalOrder preparePlan executePlan reset setInitial setInitialKeep toggle repairPositions archivePhantomTrades",
+      "response": "ok msg plan reused enabled changed notes",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        28109,
+        28294
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/research-workspace-job",
+        "src/core/paper-decision-plan",
+        "src/core/decision-plan-research"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "paper.toggle",
+        "paper.reset",
+        "paper.setInitial",
+        "paper.setInitialKeep",
+        "paper.repairPositions",
+        "paper.archivePhantomTrades"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/investment-assistant/history",
+      "method": "GET",
+      "access": "E",
+      "feature": "助理投递历史",
+      "query": "limit cursor q status reportKey fromAt throughAt",
+      "body": "",
+      "actions": "",
+      "response": "ok readOnly canTrade schemaVersion scope coverage wholeHistoryComplete priorHistory query archiveRevision archiveDigest capturedTransitions matchedTransitions offset rows nextCursor receiverConfirmed",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        28295,
+        28315
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/server/assistant-history-query"
+      ],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/investment-assistant",
+      "method": "GET",
+      "access": "E",
+      "feature": "助理状态",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok readOnly canTrade revision preferences defaults session center rules deliveryReadiness preview runtime channel dispatch history historyStatus historyCoverage integration",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        28316,
+        28323
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/config",
+      "method": "GET",
+      "access": "E",
+      "feature": "用户设置",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "ok revision writable cfgSet cfgRange workbenchLayout mailReady favoriteWorkspaces investmentAssistant optionalResearchWorkers",
+      "consumerFields": {
+        "revision": "non-negative integer",
+        "writable": "boolean",
+        "investmentAssistant": "preferences",
+        "cfgSet": "server settings",
+        "cfgRange": "server ranges"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        28324,
+        28328
+      ],
+      "verbInBranch": true,
+      "delegates": [],
+      "producerHints": [
+        "userConfigView"
+      ],
+      "originalIds": [],
+      "tianshuDeclarations": [
+        [
+          "config",
+          1745
+        ],
+        [
+          "pushPrefs",
+          1753
+        ]
+      ]
+    },
+    {
+      "path": "/api/config",
+      "method": "POST",
+      "access": "E",
+      "feature": "用户设置",
+      "query": "",
+      "body": "expectedRevision investmentAssistant favoriteWorkspaces workbenchLayout optionalResearchWorkers cfgSet及cfgRange白名单键 qqMail currentPassword password otpToken 单通道兼容键",
+      "actions": "",
+      "response": "ok revision writable cfgSet cfgRange workbenchLayout mailReady favoriteWorkspaces investmentAssistant optionalResearchWorkers config",
+      "consumerFields": {
+        "revision": "non-negative integer",
+        "writable": "boolean",
+        "investmentAssistant": "preferences",
+        "cfgSet": "server settings",
+        "cfgRange": "server ranges"
+      },
+      "projectedKeys": [],
+      "serverLines": [
+        28329,
+        28426
+      ],
+      "verbInBranch": true,
+      "delegates": [
+        "src/research/shortline-notice-scheduler"
+      ],
+      "producerHints": [
+        "userConfigView"
+      ],
+      "originalIds": [
+        "config"
+      ],
+      "tianshuDeclarations": [
+        [
+          "config",
+          1745
+        ],
+        [
+          "pushPrefs",
+          1753
+        ]
+      ]
+    },
+    {
+      "path": "/api/backtest",
+      "method": "POST",
+      "access": "E",
+      "feature": "回测启动",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "pending",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        28427,
+        28507
+      ],
+      "verbInBranch": false,
+      "delegates": [
+        "src/core/kline-source-continuity"
+      ],
+      "producerHints": [],
+      "originalIds": [
+        "backtestStart"
+      ],
+      "tianshuDeclarations": []
+    },
+    {
+      "path": "/api/backtest/result",
+      "method": "GET",
+      "access": "V",
+      "feature": "回测结果",
+      "query": "",
+      "body": "",
+      "actions": "",
+      "response": "recordedAt pending empty error",
+      "consumerFields": {},
+      "projectedKeys": [],
+      "serverLines": [
+        28509,
+        28511
+      ],
+      "verbInBranch": false,
+      "delegates": [],
+      "producerHints": [],
+      "originalIds": [
+        "backtestRead"
+      ],
+      "tianshuDeclarations": []
+    }
+  ],
+  "historical117": [
+    {
+      "id": "state",
+      "method": "GET",
+      "path": "/api/state",
+      "label": "共享市场状态",
+      "priorRole": "view",
+      "priorPayload": null,
+      "priorRoute": "#/pulse/overview"
+    },
+    {
+      "id": "digest",
+      "method": "GET",
+      "path": "/api/mobile-digest",
+      "label": "手机市场摘要",
+      "priorRole": "view",
+      "priorPayload": null,
+      "priorRoute": "#/pulse/market-overview"
+    },
+    {
+      "id": "quant",
+      "method": "GET",
+      "path": "/api/quant-picks",
+      "label": "量化候选",
+      "priorRole": "view",
+      "priorPayload": null,
+      "priorRoute": "#/opportunities/quant"
+    },
+    {
+      "id": "auction",
+      "method": "GET",
+      "path": "/api/auction-resonance",
+      "label": "竞价共振",
+      "priorRole": "view",
+      "priorPayload": null,
+      "priorRoute": "#/opportunities/auction"
+    },
+    {
+      "id": "intraday",
+      "method": "GET",
+      "path": "/api/intraday-strong",
+      "label": "盘中强势",
+      "priorRole": "view",
+      "priorPayload": null,
+      "priorRoute": "#/opportunities/intraday"
+    },
+    {
+      "id": "wash",
+      "method": "GET",
+      "path": "/api/wash-trend",
+      "label": "洗盘趋势",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/opportunities/wash"
+    },
+    {
+      "id": "preseal",
+      "method": "GET",
+      "path": "/api/preseal",
+      "label": "封板前哨",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/opportunities/preseal"
+    },
+    {
+      "id": "shortline",
+      "method": "GET",
+      "path": "/api/shortline",
+      "label": "短线速览",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/opportunities/shortline"
+    },
+    {
+      "id": "matches",
+      "method": "GET",
+      "path": "/api/v6/matches",
+      "label": "全部命中分页",
+      "priorRole": "view",
+      "priorPayload": null,
+      "priorRoute": "#/opportunities/matches"
+    },
+    {
+      "id": "indices",
+      "method": "GET",
+      "path": "/api/reference-indexes",
+      "label": "指数雷达",
+      "priorRole": "view",
+      "priorPayload": null,
+      "priorRoute": "#/pulse/sectors"
+    },
+    {
+      "id": "strategyStats",
+      "method": "GET",
+      "path": "/api/reference-strategy-stats",
+      "label": "原策略比较统计",
+      "priorRole": "view",
+      "priorPayload": null,
+      "priorRoute": "#/lab/strategies"
+    },
+    {
+      "id": "search",
+      "method": "GET",
+      "path": "/api/search",
+      "label": "搜索股票",
+      "priorRole": "view",
+      "priorPayload": null,
+      "priorRoute": "global command search"
+    },
+    {
+      "id": "analyze",
+      "method": "GET",
+      "path": "/api/analyze",
+      "label": "个股分析",
+      "priorRole": "view",
+      "priorPayload": null,
+      "priorRoute": "stock drawer / 诊断"
+    },
+    {
+      "id": "kline",
+      "method": "GET",
+      "path": "/api/kline",
+      "label": "日/月/年历史K线及旧页",
+      "priorRole": "view",
+      "priorPayload": null,
+      "priorRoute": "stock drawer / 走势"
+    },
+    {
+      "id": "marks",
+      "method": "GET",
+      "path": "/api/kline-marks",
+      "label": "K线策略标记/指定日解释",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "stock drawer / 当日标记"
+    },
+    {
+      "id": "auctionLog",
+      "method": "GET",
+      "path": "/api/auction-log",
+      "label": "竞价复盘列表",
+      "priorRole": "view",
+      "priorPayload": null,
+      "priorRoute": "#/pulse/auction-review"
+    },
+    {
+      "id": "auctionReview",
+      "method": "GET",
+      "path": "/api/auction-review",
+      "label": "竞价原分时与次日表现",
+      "priorRole": "view",
+      "priorPayload": null,
+      "priorRoute": "#/pulse/auction-review"
+    },
+    {
+      "id": "strategyDashboard",
+      "method": "GET",
+      "path": "/api/strategy/dashboard",
+      "label": "策略仪表盘",
+      "priorRole": "view",
+      "priorPayload": null,
+      "priorRoute": "#/lab/strategies"
+    },
+    {
+      "id": "backtestStart",
+      "method": "POST",
+      "path": "/api/backtest",
+      "label": "启动原历史回测",
+      "priorRole": "edit",
+      "priorPayload": {},
+      "priorRoute": "#/lab/backtest"
+    },
+    {
+      "id": "backtestRead",
+      "method": "GET",
+      "path": "/api/backtest/result",
+      "label": "读取回测结果",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/lab/backtest"
+    },
+    {
+      "id": "holdings.read",
+      "method": "GET",
+      "path": "/api/holdings",
+      "label": "读取持仓",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/assets/holdings"
+    },
+    {
+      "id": "holdings.add",
+      "method": "POST",
+      "path": "/api/holdings",
+      "label": "新增持仓",
+      "priorRole": "edit",
+      "priorPayload": {
+        "action": "add",
+        "item": {
+          "code": "6digits",
+          "name": "text",
+          "cost": "number",
+          "shares": "number",
+          "note": "text",
+          "tags": [
+            "text"
+          ],
+          "locked": "boolean",
+          "mute": "boolean"
+        }
+      },
+      "priorRoute": "#/assets/holdings"
+    },
+    {
+      "id": "holdings.update",
+      "method": "POST",
+      "path": "/api/holdings",
+      "label": "编辑持仓",
+      "priorRole": "edit",
+      "priorPayload": {
+        "action": "update",
+        "code": "6digits",
+        "data": {
+          "name": "text",
+          "cost": "number",
+          "shares": "number",
+          "note": "text",
+          "tags": [
+            "text"
+          ],
+          "locked": "boolean",
+          "mute": "boolean"
+        }
+      },
+      "priorRoute": "#/assets/holdings"
+    },
+    {
+      "id": "holdings.remove",
+      "method": "POST",
+      "path": "/api/holdings",
+      "label": "删除持仓",
+      "priorRole": "edit",
+      "priorPayload": {
+        "action": "remove",
+        "code": "6digits"
+      },
+      "priorRoute": "#/assets/holdings"
+    },
+    {
+      "id": "holdings.removeMany",
+      "method": "POST",
+      "path": "/api/holdings",
+      "label": "批量删除持仓",
+      "priorRole": "edit",
+      "priorPayload": {
+        "action": "removeMany",
+        "codes": [
+          "6digits"
+        ]
+      },
+      "priorRoute": "#/assets/holdings"
+    },
+    {
+      "id": "holdings.clear",
+      "method": "POST",
+      "path": "/api/holdings",
+      "label": "清空持仓",
+      "priorRole": "edit",
+      "priorPayload": {
+        "action": "clear"
+      },
+      "priorRoute": "#/assets/holdings"
+    },
+    {
+      "id": "holdings.mute",
+      "method": "POST",
+      "path": "/api/holdings",
+      "label": "持仓静默",
+      "priorRole": "edit",
+      "priorPayload": {
+        "action": "mute",
+        "code": "6digits",
+        "muted": "boolean"
+      },
+      "priorRoute": "#/assets/holdings"
+    },
+    {
+      "id": "holdings.setlocked",
+      "method": "POST",
+      "path": "/api/holdings",
+      "label": "持仓锁定",
+      "priorRole": "edit",
+      "priorPayload": {
+        "action": "setlocked",
+        "code": "6digits",
+        "locked": "boolean"
+      },
+      "priorRoute": "#/assets/holdings"
+    },
+    {
+      "id": "holdings.lock",
+      "method": "POST",
+      "path": "/api/holdings",
+      "label": "快捷锁仓",
+      "priorRole": "edit",
+      "priorPayload": {
+        "action": "lock",
+        "item": {
+          "code": "6digits",
+          "shares": "number",
+          "tags": [
+            "text"
+          ]
+        }
+      },
+      "priorRoute": "#/assets/holdings"
+    },
+    {
+      "id": "holdings.capital",
+      "method": "POST",
+      "path": "/api/holdings",
+      "label": "总资金",
+      "priorRole": "edit",
+      "priorPayload": {
+        "action": "capital",
+        "capital": "number"
+      },
+      "priorRoute": "#/assets/risk"
+    },
+    {
+      "id": "holdings.cfg",
+      "method": "POST",
+      "path": "/api/holdings",
+      "label": "风控参数",
+      "priorRole": "edit",
+      "priorPayload": {
+        "action": "cfg",
+        "cfg": {
+          "stopPct": "number",
+          "reducePct": "number",
+          "takePct": "number",
+          "maxPosPct": "number"
+        }
+      },
+      "priorRoute": "#/assets/risk"
+    },
+    {
+      "id": "holdings.check",
+      "method": "POST",
+      "path": "/api/holdings",
+      "label": "巡检并提醒",
+      "priorRole": "edit",
+      "priorPayload": {
+        "action": "check"
+      },
+      "priorRoute": "#/assets/risk"
+    },
+    {
+      "id": "paper.read",
+      "method": "GET",
+      "path": "/api/paper",
+      "label": "读取双模拟盘",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/assets/paper"
+    },
+    {
+      "id": "paper.toggle",
+      "method": "POST",
+      "path": "/api/paper",
+      "label": "暂停/继续",
+      "priorRole": "edit",
+      "priorPayload": {
+        "account": "pool|pre",
+        "action": "toggle"
+      },
+      "priorRoute": "#/assets/paper"
+    },
+    {
+      "id": "paper.reset",
+      "method": "POST",
+      "path": "/api/paper",
+      "label": "重置账户",
+      "priorRole": "edit",
+      "priorPayload": {
+        "account": "pool|pre",
+        "action": "reset"
+      },
+      "priorRoute": "#/assets/paper"
+    },
+    {
+      "id": "paper.setInitial",
+      "method": "POST",
+      "path": "/api/paper",
+      "label": "改本金并清空",
+      "priorRole": "edit",
+      "priorPayload": {
+        "account": "pool|pre",
+        "action": "setInitial",
+        "amount": "number10000..1e9"
+      },
+      "priorRoute": "#/assets/paper"
+    },
+    {
+      "id": "paper.setInitialKeep",
+      "method": "POST",
+      "path": "/api/paper",
+      "label": "只改本金",
+      "priorRole": "edit",
+      "priorPayload": {
+        "account": "pool|pre",
+        "action": "setInitialKeep",
+        "amount": "number10000..1e9"
+      },
+      "priorRoute": "#/assets/paper"
+    },
+    {
+      "id": "paper.repairPositions",
+      "method": "POST",
+      "path": "/api/paper",
+      "label": "修复持仓账实",
+      "priorRole": "edit",
+      "priorPayload": {
+        "account": "pool|pre",
+        "action": "repairPositions"
+      },
+      "priorRoute": "#/assets/paper"
+    },
+    {
+      "id": "paper.archivePhantomTrades",
+      "method": "POST",
+      "path": "/api/paper",
+      "label": "归档虚假交易",
+      "priorRole": "edit",
+      "priorPayload": {
+        "account": "pool|pre",
+        "action": "archivePhantomTrades"
+      },
+      "priorRoute": "#/assets/paper"
+    },
+    {
+      "id": "authority.read",
+      "method": "POST",
+      "path": "/api/research/order-account",
+      "label": "读取权威账本",
+      "priorRole": "edit",
+      "priorPayload": {
+        "accountId": "ID",
+        "action": "read"
+      },
+      "priorRoute": "#/assets/authority"
+    },
+    {
+      "id": "authority.audit",
+      "method": "POST",
+      "path": "/api/research/order-account",
+      "label": "审计账本",
+      "priorRole": "edit",
+      "priorPayload": {
+        "accountId": "ID",
+        "action": "audit",
+        "pagination": {
+          "limit": 100
+        }
+      },
+      "priorRoute": "#/assets/authority"
+    },
+    {
+      "id": "authority.configure",
+      "method": "POST",
+      "path": "/api/research/order-account",
+      "label": "保存风控上限",
+      "priorRole": "edit",
+      "priorPayload": {
+        "accountId": "ID",
+        "action": "configure",
+        "configuration": {
+          "expectedRevision": "read.revision",
+          "riskPolicy": "object"
+        }
+      },
+      "priorRoute": "#/assets/authority"
+    },
+    {
+      "id": "authority.settle",
+      "method": "POST",
+      "path": "/api/research/order-account",
+      "label": "导入权益结算",
+      "priorRole": "edit",
+      "priorPayload": {
+        "accountId": "ID",
+        "action": "settle",
+        "settlement": "json",
+        "expectedRevision": "read.revision"
+      },
+      "priorRoute": "#/assets/authority"
+    },
+    {
+      "id": "authority.preview-risk-evidence-import",
+      "method": "POST",
+      "path": "/api/research/order-account",
+      "label": "预检风险证据",
+      "priorRole": "edit",
+      "priorPayload": {
+        "accountId": "ID",
+        "action": "preview-risk-evidence-import",
+        "evidenceList": [
+          "1..100records"
+        ],
+        "expectedRevision": "read.revision"
+      },
+      "priorRoute": "#/assets/authority"
+    },
+    {
+      "id": "authority.import-risk-evidence-batch",
+      "method": "POST",
+      "path": "/api/research/order-account",
+      "label": "提交已预检证据",
+      "priorRole": "edit",
+      "priorPayload": {
+        "accountId": "ID",
+        "action": "import-risk-evidence-batch",
+        "evidenceList": [
+          "1..100records"
+        ],
+        "expectedRevision": "preview.accountRevision"
+      },
+      "priorRoute": "#/assets/authority"
+    },
+    {
+      "id": "authority.risk-evidence-status",
+      "method": "POST",
+      "path": "/api/research/order-account",
+      "label": "核对证据齐备",
+      "priorRole": "edit",
+      "priorPayload": {
+        "accountId": "ID",
+        "action": "risk-evidence-status",
+        "query": {
+          "tradeDate": "YYYY-MM-DD",
+          "symbol": "6digits"
+        }
+      },
+      "priorRoute": "#/assets/authority"
+    },
+    {
+      "id": "devices",
+      "method": "GET",
+      "path": "/api/lock/devices",
+      "label": "受信设备",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/settings/devices"
+    },
+    {
+      "id": "online",
+      "method": "GET",
+      "path": "/api/devices",
+      "label": "在线设备",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/settings/devices"
+    },
+    {
+      "id": "phone",
+      "method": "GET",
+      "path": "/api/lock/phone",
+      "label": "找回手机状态",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/settings/security"
+    },
+    {
+      "id": "pushLog",
+      "method": "GET",
+      "path": "/api/push-log",
+      "label": "推送记录",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/inbox/push"
+    },
+    {
+      "id": "source",
+      "method": "GET",
+      "path": "/api/source",
+      "label": "读取源码",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/settings/source"
+    },
+    {
+      "id": "sourceAll",
+      "method": "GET",
+      "path": "/api/source-all",
+      "label": "完整源码",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/settings/source"
+    },
+    {
+      "id": "releaseRequests",
+      "method": "GET",
+      "path": "/api/release/requests",
+      "label": "发布请求",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/settings/release"
+    },
+    {
+      "id": "devicePrune",
+      "method": "POST",
+      "path": "/api/lock/devices",
+      "label": "清理旧设备",
+      "priorRole": "edit",
+      "priorPayload": {
+        "action": "prune",
+        "days": 30
+      },
+      "priorRoute": "#/settings/devices"
+    },
+    {
+      "id": "pendingList",
+      "method": "POST",
+      "path": "/api/lock/pending-list",
+      "label": "读取待批准设备",
+      "priorRole": "edit",
+      "priorPayload": {},
+      "priorRoute": "#/settings/devices"
+    },
+    {
+      "id": "pendingApprove",
+      "method": "POST",
+      "path": "/api/lock/pending-approve",
+      "label": "批准/拒绝设备",
+      "priorRole": "edit",
+      "priorPayload": {
+        "req": "ID",
+        "allow": "boolean"
+      },
+      "priorRoute": "#/settings/devices"
+    },
+    {
+      "id": "revoke",
+      "method": "POST",
+      "path": "/api/lock/revoke",
+      "label": "撤销设备",
+      "priorRole": "edit",
+      "priorPayload": {
+        "id": "ID"
+      },
+      "priorRoute": "#/settings/devices"
+    },
+    {
+      "id": "authCode",
+      "method": "POST",
+      "path": "/api/auth/code",
+      "label": "生成设备授权码",
+      "priorRole": "edit",
+      "priorPayload": {
+        "role": "edit|view"
+      },
+      "priorRoute": "#/settings/security"
+    },
+    {
+      "id": "password",
+      "method": "POST",
+      "path": "/api/lock/change",
+      "label": "修改密码",
+      "priorRole": "edit",
+      "priorPayload": {
+        "password": "secret",
+        "newPassword": "secret"
+      },
+      "priorRoute": "#/settings/security"
+    },
+    {
+      "id": "viewPassword",
+      "method": "POST",
+      "path": "/api/lock/change",
+      "label": "设置观看密码",
+      "priorRole": "edit",
+      "priorPayload": {
+        "role": "view",
+        "newPassword": "secret"
+      },
+      "priorRoute": "#/settings/security"
+    },
+    {
+      "id": "bindPhone",
+      "method": "POST",
+      "path": "/api/lock/bind-phone",
+      "label": "绑定找回手机",
+      "priorRole": "edit",
+      "priorPayload": {
+        "phone": "phone"
+      },
+      "priorRoute": "#/settings/security"
+    },
+    {
+      "id": "config",
+      "method": "POST",
+      "path": "/api/config",
+      "label": "保存通道/策略配置",
+      "priorRole": "edit",
+      "priorPayload": {
+        "feishuWebhook": "optional",
+        "feishuSecret": "optional",
+        "verify": true,
+        "feishuSecWebhook": "optional",
+        "feishuSecSecret": "optional",
+        "secVerify": true,
+        "qqMail": "optional object",
+        "numericGovernanceKeys": "cfgSet ranges; zero valid"
+      },
+      "priorRoute": "#/settings/preferences and #/settings/channels"
+    },
+    {
+      "id": "testPush",
+      "method": "POST",
+      "path": "/api/test-push",
+      "label": "测试推送",
+      "priorRole": "edit",
+      "priorPayload": {},
+      "priorRoute": "#/settings/channels"
+    },
+    {
+      "id": "sourceSave",
+      "method": "POST",
+      "path": "/api/source",
+      "label": "保存源码",
+      "priorRole": "edit",
+      "priorPayload": {
+        "file": "allowlistedpath",
+        "content": "text"
+      },
+      "priorRoute": "#/settings/source"
+    },
+    {
+      "id": "releasePublish",
+      "method": "POST",
+      "path": "/api/release/publish",
+      "label": "确认发布请求",
+      "priorRole": "edit",
+      "priorPayload": {
+        "files": [
+          "optionalIDs"
+        ]
+      },
+      "priorRoute": "#/settings/release"
+    },
+    {
+      "id": "releaseUpdate",
+      "method": "POST",
+      "path": "/api/release/update",
+      "label": "复核发布请求",
+      "priorRole": "edit",
+      "priorPayload": {
+        "file": "ID",
+        "stage": "published|verified|rejected",
+        "detail": "text"
+      },
+      "priorRoute": "#/settings/release"
+    },
+    {
+      "id": "authStatus",
+      "method": "GET",
+      "path": "/api/lock/status",
+      "label": "身份状态",
+      "priorRole": "public",
+      "priorPayload": null,
+      "priorRoute": "authorization gate"
+    },
+    {
+      "id": "unlock",
+      "method": "POST",
+      "path": "/api/lock/unlock",
+      "label": "密码登录",
+      "priorRole": "public",
+      "priorPayload": {
+        "password": "secret",
+        "role": "auto",
+        "fp": "fingerprint",
+        "name": "device"
+      },
+      "priorRoute": "authorization gate"
+    },
+    {
+      "id": "trust",
+      "method": "POST",
+      "path": "/api/lock/trust",
+      "label": "信任本设备",
+      "priorRole": "public",
+      "priorPayload": {
+        "password": "secret",
+        "role": "auto",
+        "fp": "fingerprint",
+        "name": "device"
+      },
+      "priorRoute": "authorization gate"
+    },
+    {
+      "id": "setup",
+      "method": "POST",
+      "path": "/api/lock/setup",
+      "label": "首次配置",
+      "priorRole": "public",
+      "priorPayload": {
+        "password": "secret",
+        "role": "edit"
+      },
+      "priorRoute": "authorization gate"
+    },
+    {
+      "id": "redeem",
+      "method": "POST",
+      "path": "/api/auth/redeem",
+      "label": "授权码登录",
+      "priorRole": "public",
+      "priorPayload": {
+        "code": "6digits",
+        "fp": "fingerprint",
+        "name": "device"
+      },
+      "priorRoute": "authorization gate"
+    },
+    {
+      "id": "pendingStatus",
+      "method": "GET",
+      "path": "/api/lock/pending-status",
+      "label": "等待批准",
+      "priorRole": "public",
+      "priorPayload": null,
+      "priorRoute": "authorization gate"
+    },
+    {
+      "id": "forgot",
+      "method": "POST",
+      "path": "/api/lock/forgot",
+      "label": "发送找回验证码",
+      "priorRole": "public",
+      "priorPayload": {
+        "phone": "phone"
+      },
+      "priorRoute": "authorization gate"
+    },
+    {
+      "id": "verifyCode",
+      "method": "POST",
+      "path": "/api/lock/verify-code",
+      "label": "核对找回验证码",
+      "priorRole": "public",
+      "priorPayload": {
+        "ticket": "fromforgot",
+        "code": "digits"
+      },
+      "priorRoute": "authorization gate"
+    },
+    {
+      "id": "resetPassword",
+      "method": "POST",
+      "path": "/api/lock/reset-pwd",
+      "label": "重置密码",
+      "priorRole": "public",
+      "priorPayload": {
+        "resetToken": "fromverify",
+        "newPassword": "secret",
+        "fp": "fingerprint",
+        "name": "device"
+      },
+      "priorRoute": "authorization gate"
+    },
+    {
+      "id": "workspaceRead",
+      "method": "GET",
+      "path": "/api/research/workspace",
+      "label": "研究档案分页/回放/导出",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/lab/records"
+    },
+    {
+      "id": "workspaceWrite",
+      "method": "POST",
+      "path": "/api/research/workspace",
+      "label": "研究复核/偏好/模板/预测封存",
+      "priorRole": "edit",
+      "priorPayload": {
+        "action": "review|preferences|restore-preferences|preset|restore-preset|freeze-forecast",
+        "requestId": "unique",
+        "expectedRevision": "whenapplicable"
+      },
+      "priorRoute": "#/lab/records"
+    },
+    {
+      "id": "capture",
+      "method": "POST",
+      "path": "/api/research/observe-stock",
+      "label": "采集同股历史",
+      "priorRole": "edit",
+      "priorPayload": {
+        "symbol": "6digits",
+        "provider": "auto|eastmoney|tencent",
+        "historyDays": 120,
+        "includeContext": true
+      },
+      "priorRoute": "#/lab/sources"
+    },
+    {
+      "id": "captureRead",
+      "method": "GET",
+      "path": "/api/research/stock-observations",
+      "label": "读取同股历史",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/lab/sources"
+    },
+    {
+      "id": "captureStatus",
+      "method": "GET",
+      "path": "/api/research/stock-observation-status",
+      "label": "采集队列状态",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/lab/sources"
+    },
+    {
+      "id": "sectorSaved",
+      "method": "GET",
+      "path": "/api/research/public-sectors",
+      "label": "读取板块档案",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/lab/sources"
+    },
+    {
+      "id": "sectorCapture",
+      "method": "POST",
+      "path": "/api/research/public-sectors",
+      "label": "采集板块",
+      "priorRole": "edit",
+      "priorPayload": {
+        "boards": [
+          "optional{category,code}"
+        ]
+      },
+      "priorRoute": "#/lab/sources"
+    },
+    {
+      "id": "sectorRelations",
+      "method": "POST",
+      "path": "/api/research/sector-capture-relations",
+      "label": "板块关联采集",
+      "priorRole": "edit",
+      "priorPayload": {
+        "sectorIds": []
+      },
+      "priorRoute": "#/lab/sources"
+    },
+    {
+      "id": "newsEvidence",
+      "method": "GET",
+      "path": "/api/research/news-evidence",
+      "label": "新闻证据",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/lab/evidence"
+    },
+    {
+      "id": "stockMemory",
+      "method": "GET",
+      "path": "/api/research/stock-memory",
+      "label": "个股研究记忆",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/lab/memory"
+    },
+    {
+      "id": "publicContext",
+      "method": "POST",
+      "path": "/api/research/public-context",
+      "label": "读取公共上下文",
+      "priorRole": "edit",
+      "priorPayload": {
+        "symbol": "optional6digits",
+        "sectorCode": "optionalBK####",
+        "date": "optionalYYYY-MM-DD"
+      },
+      "priorRoute": "#/lab/memory"
+    },
+    {
+      "id": "linkedIntelligence",
+      "method": "POST",
+      "path": "/api/research/linked-intelligence",
+      "label": "联动研究",
+      "priorRole": "edit",
+      "priorPayload": "provenance-rich JSON",
+      "priorRoute": "#/lab/memory"
+    },
+    {
+      "id": "strategy36Catalog",
+      "method": "GET",
+      "path": "/api/research/strategy36",
+      "label": "36规则目录",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/lab/strategies"
+    },
+    {
+      "id": "strategy36Evaluate",
+      "method": "POST",
+      "path": "/api/research/strategy36",
+      "label": "36规则评估",
+      "priorRole": "edit",
+      "priorPayload": {
+        "stock": "object",
+        "asOf": "epoch",
+        "config": {}
+      },
+      "priorRoute": "#/lab/strategies"
+    },
+    {
+      "id": "strategy36Observe",
+      "method": "POST",
+      "path": "/api/research/strategy36/observe",
+      "label": "36规则采集评估",
+      "priorRole": "edit",
+      "priorPayload": {
+        "symbol": "6digits",
+        "provider": "auto",
+        "historyDays": 120,
+        "config": {}
+      },
+      "priorRoute": "#/lab/strategies"
+    },
+    {
+      "id": "riskCenter",
+      "method": "GET",
+      "path": "/api/research/risk-center",
+      "label": "风险研究中心",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/lab/desk"
+    },
+    {
+      "id": "agentStatus",
+      "method": "GET",
+      "path": "/api/research/agent-status",
+      "label": "研究代理状态",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/lab/strategies and #/lab/learning"
+    },
+    {
+      "id": "publicFactors",
+      "method": "POST",
+      "path": "/api/research/public-factors",
+      "label": "因子计算",
+      "priorRole": "edit",
+      "priorPayload": "importedJSON",
+      "priorRoute": "#/lab/strategies"
+    },
+    {
+      "id": "adaptiveLatest",
+      "method": "GET",
+      "path": "/api/research/adaptive-latest",
+      "label": "最近自适应研究",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/lab/strategies"
+    },
+    {
+      "id": "adaptiveRun",
+      "method": "POST",
+      "path": "/api/research/adaptive-market",
+      "label": "自适应研究",
+      "priorRole": "edit",
+      "priorPayload": "provenance-rich JSON",
+      "priorRoute": "#/lab/strategies"
+    },
+    {
+      "id": "complete",
+      "method": "POST",
+      "path": "/api/research/complete-run",
+      "label": "完整历史研究",
+      "priorRole": "edit",
+      "priorPayload": {
+        "history": "dataset",
+        "calendar": "optional",
+        "paperConfig": "optional",
+        "snapshots": "optional",
+        "pythonEvidence": "optional",
+        "validatePublicRules": "boolean",
+        "publicRuleAuditOptions": "optional"
+      },
+      "priorRoute": "#/lab/backtest"
+    },
+    {
+      "id": "historicalPaper",
+      "method": "POST",
+      "path": "/api/research/paper-account",
+      "label": "历史研究账户",
+      "priorRole": "edit",
+      "priorPayload": {
+        "accountId": "ID",
+        "action": "read|append",
+        "history": "dataset",
+        "config": "optional"
+      },
+      "priorRoute": "#/lab/backtest"
+    },
+    {
+      "id": "learnRead",
+      "method": "GET",
+      "path": "/api/learn-status",
+      "label": "学习状态",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/lab/learning"
+    },
+    {
+      "id": "learnRun",
+      "method": "POST",
+      "path": "/api/learn-status",
+      "label": "更新学习",
+      "priorRole": "edit",
+      "priorPayload": {
+        "force": true,
+        "limit": "1..60"
+      },
+      "priorRoute": "#/lab/learning"
+    },
+    {
+      "id": "runtimeRead",
+      "method": "GET",
+      "path": "/api/research/learning-runtime",
+      "label": "研究运行条件",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/lab/learning"
+    },
+    {
+      "id": "runtimeProbe",
+      "method": "POST",
+      "path": "/api/research/learning-runtime",
+      "label": "本地模型检查",
+      "priorRole": "edit",
+      "priorPayload": {
+        "probeModel": true
+      },
+      "priorRoute": "#/lab/learning"
+    },
+    {
+      "id": "capabilities",
+      "method": "GET",
+      "path": "/api/research/capabilities",
+      "label": "研究容量",
+      "priorRole": "edit",
+      "priorPayload": null,
+      "priorRoute": "#/lab/backtest"
+    },
+    {
+      "id": "scan",
+      "method": "POST",
+      "path": "/api/research/scan",
+      "label": "导入历史扫描",
+      "priorRole": "edit",
+      "priorPayload": "historyJSON",
+      "priorRoute": "#/lab/backtest"
+    },
+    {
+      "id": "ledger",
+      "method": "POST",
+      "path": "/api/research/ledger",
+      "label": "导入历史账本",
+      "priorRole": "edit",
+      "priorPayload": "historyJSON",
+      "priorRoute": "#/lab/backtest"
+    },
+    {
+      "id": "cacheScan",
+      "method": "POST",
+      "path": "/api/research/cache-scan",
+      "label": "内存扫描",
+      "priorRole": "edit",
+      "priorPayload": {
+        "limit": 50
+      },
+      "priorRoute": "#/lab/backtest"
+    },
+    {
+      "id": "cacheLedger",
+      "method": "POST",
+      "path": "/api/research/cache-ledger",
+      "label": "内存回测",
+      "priorRole": "edit",
+      "priorPayload": {
+        "limit": 50
+      },
+      "priorRoute": "#/lab/backtest"
+    },
+    {
+      "id": "diskSave",
+      "method": "POST",
+      "path": "/api/research/disk-save",
+      "label": "保存K线缓存",
+      "priorRole": "edit",
+      "priorPayload": {
+        "codes": []
+      },
+      "priorRoute": "#/lab/backtest"
+    },
+    {
+      "id": "diskScan",
+      "method": "POST",
+      "path": "/api/research/disk-scan",
+      "label": "磁盘扫描",
+      "priorRole": "edit",
+      "priorPayload": {
+        "codes": []
+      },
+      "priorRoute": "#/lab/backtest"
+    },
+    {
+      "id": "diskLedger",
+      "method": "POST",
+      "path": "/api/research/disk-ledger",
+      "label": "磁盘回测",
+      "priorRole": "edit",
+      "priorPayload": {
+        "codes": []
+      },
+      "priorRoute": "#/lab/backtest"
+    },
+    {
+      "id": "historyRefresh",
+      "method": "POST",
+      "path": "/api/research/history-refresh",
+      "label": "刷新历史",
+      "priorRole": "edit",
+      "priorPayload": {
+        "codes": []
+      },
+      "priorRoute": "#/lab/backtest"
+    },
+    {
+      "id": "observedRegime",
+      "method": "POST",
+      "path": "/api/research/observed-regime",
+      "label": "导入市场环境",
+      "priorRole": "edit",
+      "priorPayload": {
+        "snapshot": "provenance-richstockarray",
+        "scores": "optional",
+        "scoreSource": "optional",
+        "scoreDate": "optional",
+        "minCoverage": "optional"
+      },
+      "priorRoute": "#/lab/desk"
+    },
+    {
+      "id": "breadth",
+      "method": "POST",
+      "path": "/api/research/eastmoney-breadth",
+      "label": "市场宽度",
+      "priorRole": "edit",
+      "priorPayload": {},
+      "priorRoute": "#/lab/desk"
+    },
+    {
+      "id": "liveMarket",
+      "method": "POST",
+      "path": "/api/research/live-market",
+      "label": "市场与候选交集",
+      "priorRole": "edit",
+      "priorPayload": {
+        "scores": "optional",
+        "scoreSource": "optional",
+        "scoreDate": "optional",
+        "minCoverage": "optional"
+      },
+      "priorRoute": "#/lab/desk"
+    },
+    {
+      "id": "decisionPipeline",
+      "method": "POST",
+      "path": "/api/research/decision-pipeline",
+      "label": "研究主链",
+      "priorRole": "edit",
+      "priorPayload": {
+        "scores": "optional",
+        "scoreSource": "optional",
+        "scoreDate": "optional",
+        "minCoverage": "optional"
+      },
+      "priorRoute": "#/lab/desk"
+    },
+    {
+      "id": "ruleComparison",
+      "method": "POST",
+      "path": "/api/research/rule-comparison",
+      "label": "四体系对照",
+      "priorRole": "edit",
+      "priorPayload": {
+        "scores": "optional",
+        "myrulesInput": "optional",
+        "baziInput": "optional",
+        "pythonResult": "optional"
+      },
+      "priorRoute": "#/lab/strategies"
+    },
+    {
+      "id": "nativeDaily",
+      "method": "POST",
+      "path": "/api/reference-strategy-research",
+      "label": "原生四体系逐日研究",
+      "priorRole": "edit",
+      "priorPayload": {
+        "history": "dataset",
+        "snapshots": {},
+        "pythonEvidence": {},
+        "splitDay": "optional"
+      },
+      "priorRoute": "#/lab/backtest"
+    },
+    {
+      "id": "workbook",
+      "method": "POST",
+      "path": "/api/research/import-workbook",
+      "label": "表格导入",
+      "priorRole": "edit",
+      "priorPayload": "parsed workbook JSON",
+      "priorRoute": "#/lab/sources"
+    }
+  ]
+}

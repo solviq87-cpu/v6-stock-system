@@ -1,0 +1,17 @@
+GET	status	response	ms	bytes
+/api/health	200	locked	26	75
+/api/heartbeat	200	heartbeat	25	21
+/api/diag	200	locked	17	75
+/api/config	200	locked	26	75
+/api/learn-status	200	locked	19	75
+/api/learnall-status	200	locked	18	75
+/api/lock/status	200	lock-status	17	170
+/api/auction-digest	200	locked	18	75
+/api/fast-stock-moves	200	locked	16	75
+/api/intraday-strong	200	locked	2	75
+/api/abnormal-move	200	locked	1	75
+/api/decision-center/research	200	locked	1	75
+/api/kline-marks	200	locked	0	75
+/api/backtest/result	200	locked	1	75
+/api/close-review-evidence	200	locked	1	75
+/api/auction-review	200	locked	1	75

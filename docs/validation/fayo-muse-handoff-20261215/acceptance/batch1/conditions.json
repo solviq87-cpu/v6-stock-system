@@ -1,0 +1,279 @@
+{
+  "inputs": {
+    "acceptance-80.json": "3229601f71a90cd07327a239987787356d152b0e1f8dec7fbe9cf31bbd1ed108",
+    "original-rerun-gap-continuation-20261215/TWO_BATCH_EXECUTION.json": "96d723ae1a7886a9ead0d15db10e14107f5dbe43963d25b95c3ffd22f6cac9e6",
+    "original-rerun-gap-continuation-20261215/SUGGESTIONS.json": "0811d264f29bb6c66e8d7fb4594eee4fa2b394b5dc46b0e2e8378c19c0960d78"
+  },
+  "count": 29,
+  "newlyAccepted": 0,
+  "conditions": [
+    {
+      "id": "09.o",
+      "requirement": "研究正确拒绝的股票",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C原producer/原研究consumer；QS；DTL",
+      "reference": "original-followup-learning-market-20261215/09j-independent/REVIEW-09j-and-exclusions.md",
+      "finding": "原拒绝表为空。已登记者未封 50 次，不能代替真实门禁拒绝和原目标后效。"
+    },
+    {
+      "id": "09.p",
+      "requirement": "研究明显退化策略",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C原producer/原研究consumer；QS；DTL",
+      "reference": "next-original-relay-20261215/README.md",
+      "finding": "75 条次日结果可核。7 对复登全跨版，缺同版、同目标、可比环境的退化证据。"
+    },
+    {
+      "id": "09.r",
+      "requirement": "研究行情异常导致漏选",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C原producer/原研究consumer；QS；DTL",
+      "reference": "original-followup-learning-market-20261215/09j-independent/REVIEW-09j-and-exclusions.md",
+      "finding": "需同股当时异常行情、实际扫描决定和因果链。28 次晚登记只说明时钟晚。"
+    },
+    {
+      "id": "14.b",
+      "requirement": "检查长期重复推荐逐渐失效信号",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C原producer/复盘；QS；DTL",
+      "reference": "next-original-relay-20261215/README.md",
+      "finding": "同类同股可比复登 0 对，长期序列不能由跨版样本拼成。"
+    },
+    {
+      "id": "27.a",
+      "requirement": "全部现有策略按环境建立历史表现矩阵",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C策略注册/原runner；DAT/QS；DTL",
+      "reference": "original-research-paths-20261215/README.md",
+      "finding": "既有 54 叶及附加规则身份已分列。原两环境 108 格 6 可见、102 未知，缺其余实际环境及同窗后效。"
+    },
+    {
+      "id": "28.a",
+      "requirement": "研究极端下仍有统计优势和明显退化的策略",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C策略注册/原runner；DAT/QS；DTL",
+      "reference": "original-research-paths-20261215/README.md",
+      "finding": "原 12 日供应商标签分层不能替代系统策略。需极端环境中的原决定、版本和可比结果。"
+    },
+    {
+      "id": "31.a",
+      "requirement": "全部现有正式策略独立历史验证",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C策略注册/原runner；DAT/QS；DTL",
+      "reference": "original-research-paths-20261215/README.md",
+      "finding": "原 4 体系各 2,500 条历史行均为未知。缺原指标、竞价、资金、行业、快照及 Python 日轮次。"
+    },
+    {
+      "id": "31.b",
+      "requirement": "全部现有研究策略独立历史验证",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C策略注册/原runner；DAT/QS；DTL",
+      "reference": "original-research-paths-20261215/README.md",
+      "finding": "46 项研究规则与附加路径已辨明，仍缺所需资金、财务、分钟、板块或评分的时点原件。"
+    },
+    {
+      "id": "32.j",
+      "requirement": "分析实际可成交表现",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "DAT/C/QS；DTL",
+      "reference": "original-rerun-gap-continuation-20261215/README.md",
+      "finding": "原 9,844 个价格标签仅属事后变动，缺信号日期、双边交易约束和费用冲击证据。"
+    },
+    {
+      "id": "40.a",
+      "requirement": "研究不同成交量、股票规模和市场流动性下的策略可执行程度",
+      "verification": "局部条件实验已实证；整条件未验收",
+      "evidence": [
+        "E-CAPACITY-REPORT",
+        "E-CAPACITY-RESULT",
+        "E-CAPACITY-INDEPENDENT",
+        "E-CAPACITY-RUN",
+        "E-CAPACITY-CONSUMER-CONTINUATION"
+      ],
+      "proofLimit": "仅单股前日量与假设委托敏感性，未覆盖多股票规模、全策略信号及真实可成交。 原归档→消费者→同monitor显式接线及负面/预算工程已实际验证，capacity调用0，合格真实正向未跑；模型不消费size，仅原完整PIT分组为外层观察，不当真实规模研究或已部署。",
+      "originalOwner": "DAT/C原输入；QS口径；DTL",
+      "reference": "original-rerun-gap-continuation-20261215/README.md",
+      "finding": "原 1,071 容量情景继承。缺同源同证券流通规模、前日量额、市场流动性与决策身份的实际联结。"
+    },
+    {
+      "id": "41.c",
+      "requirement": "研究未选中但后来表现突出的股票",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C producer/复盘；QS标签；DTL",
+      "reference": "original-followup-learning-market-20261215/09j-independent/REVIEW-09j-and-exclusions.md",
+      "finding": "原 194 个证券日中有 187 个封住，39 个次日晋级。新增留存路径仍无法证明历史未选决定。"
+    },
+    {
+      "id": "41.d",
+      "requirement": "研究被排除且后来表现不佳的股票",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C producer/复盘；QS标签；DTL",
+      "reference": "original-followup-learning-market-20261215/09j-independent/REVIEW-09j-and-exclusions.md",
+      "finding": "旧市场未匹配和入选后收跌都不能作排除组。需原排除身份和同期限后效。"
+    },
+    {
+      "id": "42.b",
+      "requirement": "区分统计优势和偶然市场上涨",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "QS统计/特征；C原归档；DTL",
+      "reference": "next-original-relay-20261215/result.json",
+      "finding": "新核算 33 条配对、5 个结果日。对同期市场差异可描述，缺同板型匹配基准和独立检验期。"
+    },
+    {
+      "id": "44.a",
+      "requirement": "分析明显上涨股票未选原因",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C原扫描/理由/归档；QS判因；DTL",
+      "reference": "original-followup-learning-market-20261215/09j-independent/REVIEW-09j-and-exclusions.md",
+      "finding": "此前已有原因分类。新增记录区分发现途径，未取得当时明确未选的具体分支及原因。"
+    },
+    {
+      "id": "45.a",
+      "requirement": "观察风险条件/策略门禁排除后的后效",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "QS因果/统计；C原排除记录；DTL",
+      "reference": "original-followup-learning-market-20261215/09j-independent/REVIEW-09j-and-exclusions.md",
+      "finding": "缺真实风险或策略排除与同股实际结果的关联。原方法验证继承。"
+    },
+    {
+      "id": "45.b",
+      "requirement": "验证过滤条件真实价值",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "QS因果/统计；C原排除记录；DTL",
+      "reference": "original-followup-learning-market-20261215/09j-independent/REVIEW-09j-and-exclusions.md",
+      "finding": "缺实际过滤组、同窗可比范围和后效，两日评分排序不代表过滤效果。"
+    },
+    {
+      "id": "48.c",
+      "requirement": "识别有效因子",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "QS统计/因子；DAT/C；DTL",
+      "reference": "volume-reference-replacement-20261213/independent-result.json",
+      "finding": "三项有限替换继承。600050/432 的距离门槛独验差异仍在，仓库未含原 144,444 字节输入，无法断言浮点根因或有效性。"
+    },
+    {
+      "id": "48.e",
+      "requirement": "识别无效因子",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "QS统计/因子；DAT/C；DTL",
+      "reference": "volume-reference-replacement-20261213/independent-result.json",
+      "finding": "原单目标日三组配对均值下降，缺独立时期和同口径的无效或负贡献检验。未检出并不说明无效。"
+    },
+    {
+      "id": "49.b",
+      "requirement": "研究资金独立贡献",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "QS增量口径；C各源consumer；DAT；DTL",
+      "reference": "original-rerun-gap-continuation-20261215/fund-contract/REVIEW.md",
+      "finding": "50 股资金方向可见，金额单位和原模型输入不齐。原概率公式不使用该字段，不能据此填零。"
+    },
+    {
+      "id": "49.d",
+      "requirement": "研究新闻独立贡献",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "QS增量口径；C各源consumer；DAT；DTL",
+      "reference": "next-original-factor-20261215/README.md",
+      "finding": "缺可用新闻正文、首次发布与实收、修订撤回及实际消费者有无新闻的两侧结果。"
+    },
+    {
+      "id": "49.e",
+      "requirement": "研究基本面独立贡献",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "QS增量口径；C各源consumer；DAT；DTL",
+      "reference": "next-original-factor-20261215/README.md",
+      "finding": "缺同股披露、实际取得、修订时钟和固定模型的有无报告对照。"
+    },
+    {
+      "id": "49.g",
+      "requirement": "研究历史经验独立贡献",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "QS增量口径；C各源consumer；DAT；DTL",
+      "reference": "next-original-factor-20261215/README.md",
+      "finding": "缺当时适用知识快照及失效、撤回版本，未取得同消费者的有无经验对照。"
+    },
+    {
+      "id": "51.a",
+      "requirement": "全部策略同数据口径",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C策略注册/评价；QS口径；DAT；DTL",
+      "reference": "original-research-paths-20261215/README.md",
+      "finding": "各叶缺共同截点下的单位、复权、版本及真实特征绑定。已有身份与指纹继承。"
+    },
+    {
+      "id": "51.b",
+      "requirement": "全部策略同时间范围",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C策略注册/评价；QS口径；DAT；DTL",
+      "reference": "original-research-paths-20261215/README.md",
+      "finding": "供数区间与实际可评区间须分开。各叶成熟日期、持有和估值期限没有足够共同交集。"
+    },
+    {
+      "id": "51.c",
+      "requirement": "全部策略同基准",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C策略注册/评价；QS口径；DAT；DTL",
+      "reference": "original-research-paths-20261215/README.md",
+      "finding": "已有基准字段，缺逐会话取值、版本、复权与各叶实际绑定。42.b 的市场涨停率不适用于全策略。"
+    },
+    {
+      "id": "51.d",
+      "requirement": "全部策略同可成交条件",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C策略注册/评价；QS口径；DAT；DTL",
+      "reference": "original-research-paths-20261215/README.md",
+      "finding": "原共用执行模型可用。逐叶真实信号、证券状态、双边量价及费用约束不齐。"
+    },
+    {
+      "id": "53.e",
+      "requirement": "区分真实策略退化",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "QS策略健康；C原记录；DTL",
+      "reference": "next-original-relay-20261215/README.md",
+      "finding": "缺可区分版本、输入、执行及环境变化的连续原策略结果。12 月 16 日仅影响三条接力。"
+    },
+    {
+      "id": "80.i",
+      "requirement": "形成四类样本研究",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C/QS、DTL",
+      "reference": "original-followup-learning-market-20261215/09j-independent/REVIEW-09j-and-exclusions.md",
+      "finding": "成功和失败的留存登记可继承，未选、正确拒绝缺关联身份。旧批次历史标注以当前原表为准。"
+    },
+    {
+      "id": "80.p",
+      "requirement": "上述每项均有实际运行能力及可追溯证据，不能只有报告",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C/总融合；A准确门禁；DTL",
+      "reference": "original-rerun-gap-continuation-20261215/README.md",
+      "finding": "候选已注册全部 17 个补跑键，保留消费和撤回。原 a–o 为 15 个产物，缺部分实际运行及可追溯原件。"
+    }
+  ]
+}

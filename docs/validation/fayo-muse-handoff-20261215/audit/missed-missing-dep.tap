@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: original outcomes notification consumes explicit saved off without disabling statistics
+ok 1 - original outcomes notification consumes explicit saved off without disabling statistics
+  ---
+  duration_ms: 42.842125
+  type: 'test'
+  ...
+# Subtest: original outcomes research summary keeps custom, research and legacy subscriptions private
+ok 2 - original outcomes research summary keeps custom, research and legacy subscriptions private
+  ---
+  duration_ms: 23.920967
+  type: 'test'
+  ...
+# Subtest: queued outcomes research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+ok 3 - queued outcomes research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+  ---
+  duration_ms: 20.532916
+  type: 'test'
+  ...
+# Subtest: queued outcomes research summary rejects changed original facts and a changed day
+ok 4 - queued outcomes research summary rejects changed original facts and a changed day
+  ---
+  duration_ms: 16.711697
+  type: 'test'
+  ...
+# Subtest: queued outcomes research summary retains current primary, private and verified configuration gates
+ok 5 - queued outcomes research summary retains current primary, private and verified configuration gates
+  ---
+  duration_ms: 29.257855
+  type: 'test'
+  ...
+# Subtest: non-trading research setting narrows original post-close research notifications only
+ok 6 - non-trading research setting narrows original post-close research notifications only
+  ---
+  duration_ms: 21.186878
+  type: 'test'
+  ...
+# Subtest: original synchronous queue refusal retains the daily retry for the two report producers
+ok 7 - original synchronous queue refusal retains the daily retry for the two report producers
+  ---
+  duration_ms: 8.967061
+  type: 'test'
+  ...
+# Subtest: read-only original report builders remain usable while saved notifications are off
+ok 8 - read-only original report builders remain usable while saved notifications are off
+  ---
+  duration_ms: 4.740643
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 301.062654
