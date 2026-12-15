@@ -3,7 +3,7 @@ import {PRODUCT_GROUPS,visibleProductRows,activeProduct,distinctDestinations,wor
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
 import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge,createReadingMode,createThemePreference} from './ui.js';
-import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,stateEventAffectsRoute,stateResearchChanged,followStateStream,createSessionRead,createTransportMonitor,assertAuthoritySnapshot,createNetworkStream,createRevisionHintGate} from './client.js';
+import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,stateEventAffectsRoute,stateResearchChanged,followStateStream,createSessionRead,createTransportMonitor,assertAuthoritySnapshot,createNetworkStream,createRevisionHintGate} from './client.js';
 import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderDailyReview,reviewDate,projectClosingWorkspace} from './market.js';
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
 import {createChannelStatusReader} from './push-log-readout.mjs';
@@ -639,7 +639,7 @@ async function enter(nextRole) {
  poll=createSnapshotPoller({signal:controller.signal,
   read:refreshAutomatically,
   resume:()=>refresh(false,{invalidate:true,config:true}),
-  delay:()=>state?.marketClock?.trading===false?10000:5000});
+  delay:()=>state?.marketClock?.trading===false?SNAPSHOT_POLL_CLOSED_MS:SNAPSHOT_POLL_MS});
  if(role==='edit')void import('./shortline/web-notices.mjs').then(m=>{
   if(!controller.signal.aborted&&role==='edit')m.startNoticePolling(context(controller.signal));
  }).catch(()=>{});
