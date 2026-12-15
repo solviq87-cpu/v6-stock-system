@@ -11812,11 +11812,17 @@ function feishuErrTip(msg) {
 //   流水里写清楚「结果未知·未重推」，用户要补可以在面板手动发（manual 不受去重限制）。
 function sendResultUnknown(info) {
   const s = String(info || '');
-  if (/送达结果未知/.test(s)) return true;
   if (!s) return false;                                                    // 没信息就当确认失败
-  if (/超时|timeout|ETIMEDOUT|ESOCKETTIMEDOUT|未回调/i.test(s)) return true;
-  if (/ECONNRESET|ECONNABORTED|EPIPE|socket hang up|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|ECONNREFUSED/i.test(s)) return true;
-  if (/网络异常|请求失败|Premature|aborted/i.test(s)) return true;
+  // 与 feishuq UNKNOWN 及各回执分类器同一口径：裸「结果未知」（调度层
+  // 「结果未知：飞书出站调用异常」）、HTTP 408/5xx、断连、回执矛盾、通用
+  // socket 错误同样是已外发未确认，漏判会撤销去重并重复派发。
+  if (/结果未知/.test(s)) return true;
+  // 明写「未发送」的是派发前确定未外发（如「入队记录未确认，该条未发送」），
+  // 即使带「未确认」字样也必须允许撤销占位补推，不能当未知扣住。
+  if (/未发送/.test(s)) return false;
+  if (/未确认|超时|timeout|timed?\s*out|ETIMEDOUT|ESOCKETTIMEDOUT|未回调/i.test(s)) return true;
+  if (/socket|ECONN|EPIPE|ENOTFOUND|EAI_AGAIN|EHOST|ENET/i.test(s)) return true;
+  if (/网络异常|请求失败|Premature|aborted|断连|回执.*矛盾|HTTP\s+(?:408|5\d\d)\b/i.test(s)) return true;
   return false;   // 其余（code=9499 限频、code=xxxx 业务错误）= 明确拒绝，确认没送到，可以补推
 }
 

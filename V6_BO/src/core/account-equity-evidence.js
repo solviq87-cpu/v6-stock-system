@@ -4,7 +4,7 @@
 // this module never writes cash, positions, orders, settlements or fills.
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const journal = require('./research-workspace-store');
-const {withAccountLock} = require('./account-process-lock');
+const {withAccountLock,isLockRecoveryArtifact} = require('./account-process-lock');
 const {aShareCalendarDate} = require('./a-share-calendar');
 const {quoteObservationView, quoteSourceAllowsUse} = require('./quote-observation-view');
 
@@ -335,7 +335,7 @@ function createAccountEquityEvidenceStore({root,clock=Date.now,canWrite=()=>fals
     allow();const base=scope(evidence.accountId,evidence.accountEpoch,true);
     return withAccountLock(path.join(base,'equity-writer'),()=>{
       allow();
-      const days=fs.readdirSync(base).filter(name=>name!=='equity-writer.guard').sort();
+      const days=fs.readdirSync(base).filter(name=>name!=='equity-writer.guard'&&!isLockRecoveryArtifact('equity-writer',name)).sort();
       if (days.some(day=>!dayOk(day))) throw Error('权益观察日期目录损坏');
       const latestDay=days.at(-1);
       if (latestDay && latestDay>evidence.day) throw Error('权益观察日期倒序，禁止重放旧日');
@@ -361,7 +361,7 @@ function createAccountEquityEvidenceStore({root,clock=Date.now,canWrite=()=>fals
     const base=scope(accountId,accountEpoch),rows=[];
     let truncated=false;
     if (fs.existsSync(base)) {
-      const names=fs.readdirSync(base).filter(name=>name!=='equity-writer.guard');
+      const names=fs.readdirSync(base).filter(name=>name!=='equity-writer.guard'&&!isLockRecoveryArtifact('equity-writer',name));
       if (names.length>10000 || names.some(name=>!dayOk(name))) throw Error('权益观察日期目录损坏或超过容量');
       const dates=names.filter(day=>day<=aShareCalendarDate(now)).sort().reverse();
       for (let i=0;i<dates.length;i++) {

@@ -7,7 +7,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { withAccountLock } = require('./account-process-lock');
+const { withAccountLock, isLockRecoveryArtifact } = require('./account-process-lock');
 const MAX_EVENTS = 10000;
 const MAX_EVENT_BYTES = 12 * 1024 * 1024;
 const MAX_RECORD_BYTES = 4 * 1024 * 1024;
@@ -120,7 +120,7 @@ function inspect(root, trustedReadAnchor=null) {
     throw error('UNRESOLVED_STAGING_ARTIFACT');
   const eventNames = names.filter(name=>EVENT_NAME.test(name)).sort();
   const unknown = names.filter(name=>!EVENT_NAME.test(name) && name !== 'records.guard' &&
-    !/^\.stage-[a-f0-9]{24}$/.test(name));
+    !isLockRecoveryArtifact('records',name) && !/^\.stage-[a-f0-9]{24}$/.test(name));
   if (unknown.length || eventNames.length > MAX_EVENTS) throw error('UNEXPECTED_STORAGE_FILES');
   if (trustedReadAnchor && eventNames.length < trustedReadAnchor.revision)
     throw error('ANCHOR_ROLLBACK_DETECTED');

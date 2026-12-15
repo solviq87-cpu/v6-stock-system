@@ -1,7 +1,7 @@
 'use strict';
 // Private append-only research history. It never owns accounts or production settings.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const {withAccountLock}=require('./account-process-lock');
+const {withAccountLock,isLockRecoveryArtifact}=require('./account-process-lock');
 const {spawnSync}=require('node:child_process');
 const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
 const FLAGS={researchOnly:true,canTrade:false,canNotify:false,productionWeightsChanged:false};
@@ -37,7 +37,7 @@ const STAT={bigint:true};
 const fileIdentity=s=>[s.dev,s.ino,s.mode,s.nlink,s.size,s.mtimeNs,s.ctimeNs].join(':');
 const dirIdentity=s=>[s.dev,s.ino,s.mode].join(':');
 function committedNames(dir){
- const names=fs.readdirSync(dir).filter(n=>n!=='workspace.guard'&&!/^\.stage-[a-f0-9]{24}$/.test(n)).sort();
+ const names=fs.readdirSync(dir).filter(n=>n!=='workspace.guard'&&!isLockRecoveryArtifact('workspace',n)&&!/^\.stage-[a-f0-9]{24}$/.test(n)).sort();
  if(names.length>MAX_EVENTS||names.some(n=>!/^\d{6}\.json$/.test(n)))throw Error('研究历史目录损坏或超限');
  return names;
 }

@@ -4,6 +4,7 @@
 // one behind both before and after linking the permanent name.
 const fs=require('node:fs'),path=require('node:path');
 const {appendEvent}=require('./research-workspace-store');
+const {isLockRecoveryArtifact}=require('./account-process-lock');
 const MAX_STAGES=8,MAX_FILE=2*1024*1024,MAX_TOTAL=128*1024*1024;
 
 function appendDataDiagnostic(root,data,{requestId,expectedRevision,beforeCommit}){
@@ -21,7 +22,7 @@ function appendDataDiagnostic(root,data,{requestId,expectedRevision,beforeCommit
    const seen=new Set();
    let used=0;
    for(const name of names){
-    if(name==='workspace.guard')continue;
+    if(name==='workspace.guard'||isLockRecoveryArtifact('workspace',name))continue;
     const st=fs.lstatSync(path.join(root,name),{bigint:true});
     if(!st.isFile()||st.size>BigInt(MAX_FILE)||(st.mode&0o077n)!==0n)
      throw Error('数据档案暂存文件类型、容量或权限异常');
