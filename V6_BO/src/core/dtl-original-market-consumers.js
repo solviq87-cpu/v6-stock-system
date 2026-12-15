@@ -37,6 +37,18 @@ function coversWindow(rows,receipt,dateKey,knownKey,recordedKey){
  return rows.length>0&&rows[0][dateKey]===receipt.coverageStart&&rows.at(-1)[dateKey]===receipt.coverageEnd&&
   rows.every(r=>r[knownKey]<=receipt.knownAt&&r[recordedKey]<=receipt.recordedAt);
 }
+function matchesDeclaredRow(row,actual){
+ const expected={tradeDate:actual.date,source:actual.source,sourceId:actual.source,
+  scope:actual.scope,universeBasis:actual.scope,unit:actual.unit,
+  version:actual.version,sourceVersion:actual.version,dataVersion:actual.version,receiptHash:actual.receiptHash,
+  knownAt:actual.knownTimestamp,knownTimestamp:actual.knownTimestamp,originalKnownAtMs:actual.knownTimestamp,
+  recordedAt:actual.recordedTimestamp,recordedTimestamp:actual.recordedTimestamp,originalRecordedAtMs:actual.recordedTimestamp,
+  ...Object.fromEntries(['firstKnownAt','receivedAt','availableAt','retrievedAt','quoteAt','sourceTimestamp'].map(k=>[k,actual.originalClocks?.[k]]))};
+ return !['conflict','retracted','withdrawn','revoked','sourceConflict','quoteSourceConflict','synthetic','simulated','mock','fixture'].some(k=>row[k]===true)&&
+  !['conflict','retracted','withdrawn','revoked','invalid'].includes(row.status)&&
+  Object.entries(expected).every(([k,value])=>!Object.hasOwn(row,k)||
+   (value!==undefined&&row[k]===value)||(k==='knownAt'&&row[k]===actual.knownAtDay));
+}
 function indexBreadthProjection(view,original,known){
  if(known.length!==view.coverage.days.length||!coversWindow(known,original,'tradeDate','knownAt','recordedAt')||
    !['ratio','percent'].includes(original.indexReturnUnit)||typeof original.indexId!=='string'||
@@ -47,10 +59,14 @@ function indexBreadthProjection(view,original,known){
  if(!known.every((r,i)=>{
   const row=original.rows[i],point=series[i];
   const indexReturn=original.indexReturnUnit==='ratio'?point.indexReturnPct/100:point.indexReturnPct;
+  const identity={...view.originalMeasurements.snapshots[r.tradeDate],date:r.tradeDate,source:r.source,
+   scope:r.universeBasis,unit:original.indexReturnUnit,receiptHash:r.receiptHash};
+  const optional={flat:point.flat,limitDown:point.limitDown,turnover:point.turnover,indexId:r.indexId,
+   indexReturnUnit:original.indexReturnUnit,indexReturnPct:point.indexReturnPct,indexChangePct:point.indexReturnPct};
   return r.source===original.source&&r.universeBasis===original.scope&&r.indexId===original.indexId&&
    Number.isFinite(point.indexReturnPct)&&Number.isSafeInteger(point.advancers)&&Number.isSafeInteger(point.decliners)&&
    row?.date===point.date&&row.indexReturn===indexReturn&&row.advancers===point.advancers&&row.decliners===point.decliners&&
-   ['flat','limitDown','turnover'].every(field=>!Object.hasOwn(row,field)||row[field]===point[field]);
+   matchesDeclaredRow(row,identity)&&Object.entries(optional).every(([k,value])=>!Object.hasOwn(row,k)||row[k]===value);
  }))return null;
  const result=projectIndexBreadthDivergence(series);
  return result.status==='descriptive-unverified'?result:null;
@@ -62,7 +78,7 @@ function recoveryProjection(view,original){
   if(!declared||!Array.isArray(rows)||!Array.isArray(declared.rows)||rows.length!==declared.rows.length||
    !coversWindow(rows,declared,'date','knownTimestamp','recordedTimestamp')||
    !rows.every((r,i)=>r.source===declared.source&&r.scope===declared.scope&&r.unit===declared.unit&&
-    r.date===declared.rows[i]?.date&&r.value===declared.rows[i].value)||
+    r.date===declared.rows[i]?.date&&r.value===declared.rows[i].value&&matchesDeclaredRow(declared.rows[i],r))||
    !/^[a-f0-9]{64}$/.test(result?.seriesFingerprint??''))return null;
  }
  const dimensions=Object.fromEntries(RECOVERY_DIMENSIONS.map(d=>[d,recovery.dimensions[d]]));

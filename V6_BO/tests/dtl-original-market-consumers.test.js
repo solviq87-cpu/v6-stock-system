@@ -191,6 +191,38 @@ test('same-window and recovery require matching actual units, values, scope and 
  assert.equal(consume(recoveryKey).ok,false);
 });
 
+test('explicit row identity and receipt aliases must agree with the actual original',t=>{
+ const f=seriesFixture(t),actual=f.data.snapshots[1];
+ const recoveryRow=f.evidence[recoveryKey].coreStocks.rows[1];
+ const indexRow=f.evidence[indexKey].rows[1];
+ const actualCore=actual.recoveryDimensions.coreStocks;
+ const consume=key=>{
+  const row=assess({evidence:f.evidence,asOf}).rows.find(r=>r.key===key);
+  assert.equal(row.status,'ready-to-consume');
+  return factory({evidence:f.evidence,asOf})[key].consume({row,researchOnly:true,canTrade:false});
+ };
+ Object.assign(recoveryRow,{knownAt:actualCore.knownAt,recordedAt:actual.recordedAt,source:actualCore.source,
+  scope:actualCore.scope,unit:actualCore.unit,version:actualCore.version,receiptHash:actual.receiptHash});
+ Object.assign(indexRow,{tradeDate:actual.tradeDate,knownTimestamp:actual.knownAt,recordedTimestamp:actual.recordedAt,
+  sourceId:actual.source,universeBasis:actual.universeBasis,indexId:actual.indexId,indexReturnUnit:'ratio',receiptHash:actual.receiptHash});
+ assert.equal(consume(recoveryKey).ok,true);
+ assert.equal(consume(indexKey).ok,true);
+ const acceptedConflicts=[];
+ for(const [key,row,changes] of [[recoveryKey,recoveryRow,{knownAt:asOf+60000,recordedAt:asOf+60000,
+  source:'unrelated',scope:'other',unit:'CNY',version:'other-v1',dataVersion:'other-v1',quoteAt:actual.knownAt,
+  receiptHash:'f'.repeat(64),withdrawn:true}], [indexKey,indexRow,{tradeDate:days[2],knownTimestamp:asOf+60000,
+  recordedTimestamp:asOf+60000,sourceId:'unrelated',universeBasis:'other',indexId:'other',indexReturnUnit:'percent'}]]){
+  for(const [field,value] of Object.entries(changes)){
+   const prior=row[field],present=Object.hasOwn(row,field);
+   row[field]=value;
+   if(consume(key).ok)acceptedConflicts.push([key,field]);
+   if(present)row[field]=prior;
+   else delete row[field];
+  }
+ }
+ assert.deepEqual(acceptedConflicts,[]);
+});
+
 test('both new original inputs are byte-bound through perception, dispatch and settle',async t=>{
  const f=seriesFixture(t),section=schedule(f);
  const {prepareDtlRerun,settleDtlRerun,readState,dtlPerception}=require('../src/core/dtl-rerun-schedule');
