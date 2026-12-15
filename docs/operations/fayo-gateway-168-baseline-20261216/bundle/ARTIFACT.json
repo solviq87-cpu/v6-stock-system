@@ -1,0 +1,12 @@
+{
+  "release": "fayo-management-baseline-168-r2",
+  "file": "fayo-gateway-168-r2.zip",
+  "bytes": 65930,
+  "sha256": "d149e9057017058b304e94f7bd67b0b4779c4987047bedc68baf32f65327260c",
+  "releaseJsonSha256": "d5b560c82593dceee232c148992421fbd882daa7476a8949d6ac1dd82c677339",
+  "executorSha256": "aa0b9017c238f33da30e4c271b5ab5c1c1089347e85a7cb3680d0cd48119096d",
+  "runnerSha256": "c4ffc7054ee26f63431f3ab864fcef57ea6cab5ca9a34f2e01782d06a2d9d3e7",
+  "members": 20,
+  "commitBinding": "Use the exact final PR #1131 head supplied out-of-band; a ZIP cannot contain its own Git commit SHA.",
+  "supersedes": "R1 withdrawn from production candidate status; immutable original commit retained."
+}
