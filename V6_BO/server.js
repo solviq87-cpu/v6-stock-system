@@ -4099,6 +4099,16 @@ try {
 } catch (e) {
   console.error('[learn] 非交易日样本迁移失败，命中率统计会被污染:', (e && e.message) || e);
 }
+// Use the same runtime calendar as the server. Outside its range, retain
+// historical prices without attesting that the requested window is complete.
+em.setProviderCalendar(day => {
+  if (configuredTradingCalendar) {
+    try { return configuredTradingCalendar.isOpen(day); } catch { return null; }
+  }
+  const date = new Date(day + 'T12:00:00+08:00');
+  if (date.getFullYear() < 2026 || date.getFullYear() > HOLIDAY_MAX_YEAR) return null;
+  return isTradeDay(date);
+});
 // ⛔ 2026-10-07 新增（本轮角度：时间线自洽 —— 生成日 ≠ 适用日）。
 //    「次日作战计划」的标题里原来写的是【生成日】（今天），可这份计划的语义是"给下一个交易日用的"。
 //    于是两个方向都会读错：当天收盘后收到，看着像"今天的计划"（今天已收盘，根本执行不了）；
@@ -5337,12 +5347,13 @@ async function rebuildPool({follow = false} = {}) {
     //    可数据源会把节假日/休市日也算成交易日，于是节前最后一天(09-30)写的 5561 个缓存
     //    一夜之间**全部判为失效**，而夜间又拉不到新的 → 实测「K线完成 0 只」、趋势池整片空。
     //    有 09-30 的数据远胜于什么都没有：拉新失败时退回旧缓存。
-    let stale = null;
+    let stale = null, priorRows = 0;
     if (fs.existsSync(cf)) {
       try {
         const mt = fs.statSync(cf).mtime;
         const k = JSON.parse(fs.readFileSync(cf, 'utf8'));
         if (k.rows && k.rows.length) {
+          priorRows = k.rows.length;
           const lastRowDay = String(k.rows[k.rows.length - 1].date || '').slice(0, 10);
           const ageMs = Date.now() - mt.getTime();
           const dow = new Date().getDay();
@@ -5359,7 +5370,10 @@ async function rebuildPool({follow = false} = {}) {
     const k = await em.fetchKline(code, 95);
     if (k && k.rows && k.rows.length) {
       klineSet(code, k);
-      try { fs.writeFileSync(cf, JSON.stringify(k)); } catch (e) { _klineWriteErr(code, e); }
+      // Do not destroy longer evidence on a partial provider response.
+      if (!(k.coverage?.observed < k.coverage?.requested && priorRows > k.rows.length)) {
+        try { fs.writeFileSync(cf, JSON.stringify(k)); } catch (e) { _klineWriteErr(code, e); }
+      }
     }
     if (++kdone % 100 === 0) console.log(`[pool] K线进度 ${kdone}/${codes.length}`);
     if (!(k && k.rows && k.rows.length) && stale) { klineSet(code, stale); kStale++; return stale; }
@@ -5919,7 +5933,7 @@ async function rebuildPool({follow = false} = {}) {
   const trendRej = { cap: 0, jumpy: 0, other: 0 };
   for (const { s, k } of t2) {
     const thsF = thsTrend && thsTrend.get(s.code);
-    const t = A.trendPoolCheck({ rows: k.rows, fundDays: S.fundDays.get(s.code), price: s.price, mainInflow: s.mainInflow, thsNetAmt: thsF && currentThsSnapshot(thsF) ? thsF.netAmt : null, floatCap: s.floatCap, code: s.code, name: s.name });
+    const t = A.trendPoolCheck({ rows: require('./src/core/kline-score-rows').reportedAmountRows(k.rows,k,2), fundDays: S.fundDays.get(s.code), price: s.price, mainInflow: s.mainInflow, thsNetAmt: thsF && currentThsSnapshot(thsF) ? thsF.netAmt : null, floatCap: s.floatCap, code: s.code, name: s.name });
     if (t && !t.ok && (t.capOk === false || t.jumpy)) {
       if (t.capOk === false) trendRej.cap++;
       if (t.jumpy) trendRej.jumpy++;
@@ -7976,6 +7990,10 @@ async function klineRows(code) {
       const ld = klineLastDate(k.rows);
       const curBest = (mem && mem.rows && mem.rows.length) ? mem.rows : (disk ? disk.rows : null);
       const curLast = klineLastDate(curBest);
+      if (k.coverage?.observed < k.coverage?.requested && disk?.rows?.length > k.rows.length && ld >= curLast && _settled(k.rows,k.receivedAt)) {
+        _klineFreshGate.set(code, { date: target, failed: true, at: Date.now(), minimumBars });
+        return read(k.rows,k,'partial-source',k.receivedAt||null);
+      }
       if (ld === target && _settled(k.rows,k.receivedAt)) {                      // 取到最新交易日 → 落盘并返回
         klineSet(code, k);
         try { fs.writeFileSync(cf, JSON.stringify(k)); } catch (e) { _klineWriteErr(code, e); }
@@ -20774,8 +20792,12 @@ async function preBreakoutInner() {
         const ma5 = r5.length >= 5 ? r5.reduce((a, b) => a + b, 0) / 5 : null;
         const aboveMa5 = ma5 ? s.price > ma5 : null;
         // 量能比：今日成交额 / 近5日均额（放大=有资金开始动手）
-        const volToday = s.amount || 0;
-        const vol5 = rows.slice(-6, -1).reduce((a, x) => a + (x.amount || 0), 0) / 5;
+        const meta = typeof _klineReadMeta === 'undefined' ? null : _klineReadMeta.get(s.code)?.snapshot;
+        const history = require('./src/core/kline-score-rows').reportedAmountRows(rows.slice(-6,-1),meta,5);
+        const volToday = Number.isFinite(s.amount) && (s.amountMethod == null || s.amountMethod === 'reported') &&
+          (s.amountUnit == null || s.amountUnit === 'CNY') ? s.amount : null;
+        const vol5 = history.length === 5 && history.every(x=>Number.isFinite(x.amount))
+          ? history.reduce((a,x)=>a+x.amount,0) / 5 : null;
         const volRatio = vol5 > 0 && volToday > 0 ? +(volToday / vol5).toFixed(2) : null;
         // 平台整理：前 10 日振幅越小，越像"憋着的票"
         const win10 = rows.slice(-10);
@@ -25205,11 +25227,11 @@ function handle(req, res, u, body) {
       if (A.isJunkName(s.name || '')) continue;
       let rows = null;
       const mem = S.klines.get(s.code);
-      if (mem && mem.rows && mem.rows.length >= 25) rows = mem.rows;
+      if (mem && mem.rows && mem.rows.length >= 25) rows = require('./src/core/kline-score-rows').reportedAmountRows(mem.rows,mem,2);
       else {
         try {
           const d = JSON.parse(fs.readFileSync(path.join(KLINE_CACHE, s.code + '.json'), 'utf8'));
-          if (d && Array.isArray(d.rows) && d.rows.length >= 25) rows = d.rows;
+          if (d && Array.isArray(d.rows) && d.rows.length >= 25) rows = require('./src/core/kline-score-rows').reportedAmountRows(d.rows,d,2);
         } catch {}
       }
       if (!rows) continue;

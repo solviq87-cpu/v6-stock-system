@@ -29,6 +29,8 @@ function attachAuctionObservation(snapshot, ticks, now) {
       (ticks.symbol!=null&&ticks.symbol!==code)||(ticks.code!=null&&ticks.code!==code)||
       bad(ticks)||adjusted(ticks)||!positive(ticks.preClose)||!clock(ticks.receivedAt)||ticks.receivedAt>cutoff||
       !Array.isArray(ticks.bars)||!ticks.bars.length||ticks.bars.length>11)return false;
+  if(ticks.quoteSource==='tencent-auction'&&(!clock(ticks.preCloseQuoteAt)||ticks.preCloseQuoteAt>ticks.receivedAt||
+      wall(ticks.preCloseQuoteAt).slice(0,10)!==day||ticks.code!==code))return false;
   const minutes=new Set();
   for(const row of ticks.bars){
     if(!matches(row,code,day)||bad(row)||adjusted(row)||(row.source!=null&&row.source!==ticks.quoteSource)||!clock(row.quoteAt)||row.quoteAt>ticks.receivedAt||
@@ -42,6 +44,7 @@ function attachAuctionObservation(snapshot, ticks, now) {
   if(!Number.isFinite(gap)||!clock(snapshot.observedAtMs)||snapshot.observedAtMs>now)return false;
   const knownAt=Math.max(ticks.receivedAt,daily.knownAt);
   const evidence={code,day,source:ticks.quoteSource,preClose:ticks.preClose,auctionPrice:final.price,
+    ...(ticks.quoteSource==='tencent-auction'?{preCloseQuoteAt:ticks.preCloseQuoteAt}:{}),
     dailyOpen:daily.open,quoteAt:final.quoteAt,receivedAt:ticks.receivedAt,knownAt,auctionGap:gap};
   snapshot.stock.auctionGap=gap;
   snapshot.stock.auctionEvidence=evidence;

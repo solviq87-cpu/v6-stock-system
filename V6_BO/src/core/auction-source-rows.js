@@ -29,6 +29,7 @@ function auctionSourceRows(rows,phase,now,tape){
  if(!Array.isArray(tape.indicativeObserved))return [];
  return tape.indicativeObserved.filter(r=>r&&r.day===day&&typeof r.code==='string'&&/^(?:00|30|60|68)\d{4}$/.test(r.code)&&
   (r.symbol==null||r.symbol===r.code)&&!duplicates.has(r.code)&&['东方财富竞价分时','腾讯竞价分时'].includes(r.source)&&
+  (r.source!=='腾讯竞价分时'||Number.isSafeInteger(r.preCloseQuoteAt)&&r.preCloseQuoteAt>=Date.parse(day+'T00:00:00+08:00')&&r.preCloseQuoteAt<=r.receivedAt)&&
   !adverse.some(k=>Object.hasOwn(r,k)&&r[k]!==false)&&!adverse.some(k=>r[k+'At']!=null)&&
   [r.quoteAt,r.receivedAt,r.knownAt].every(Number.isSafeInteger)&&r.quoteAt>=start&&r.quoteAt<=r.receivedAt&&r.receivedAt<=r.knownAt&&r.knownAt<=now&&
   now-r.quoteAt<=120000&&positive(r.price)&&positive(r.preClose)&&Number.isFinite(r.openPct)&&
@@ -36,6 +37,7 @@ function auctionSourceRows(rows,phase,now,tape){
    const meta=byCode.get(r.code);
    return {code:r.code,name:r.name,price:r.price,preClose:r.preClose,open:null,pct:r.openPct,volume:null,amount:null,
     turnover:null,sector:meta?.sector||null,floatCap:meta?.floatCap??null,mktcap:meta?.mktcap??null,listedDate:meta?.listedDate??null,
+    ...(r.source==='腾讯竞价分时'?{preCloseQuoteAt:r.preCloseQuoteAt}:{}),
     quoteSource:r.source==='腾讯竞价分时'?'tencent-auction':'eastmoney-auction',quoteAt:r.quoteAt,receivedAt:r.receivedAt,canNotify:false,canTrade:false,
     auctionEvidenceKind:'indicative-reference'};
   });
