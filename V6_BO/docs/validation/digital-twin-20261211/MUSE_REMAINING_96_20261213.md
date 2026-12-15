@@ -1,6 +1,6 @@
 # 原80/452当前未验条件投影
 
-正式dev3618（#1120）为48/80、398/452，剩32整项、54条件，分别统计。当前本组新增验收0；原80标题/452原句、398已验条件完整对象及所有历史audit保持。
+正式dev5527（继承#1120/#1122）为48/80、398/452，剩32整项、54条件，分别统计。当前本组新增验收0；原80标题/452原句、398已验条件完整对象及所有历史audit保持。
 
 按用户最新要求分[两批执行](original-rerun-gap-continuation-20261215/TWO_BATCH_EXECUTION.md)：策略样本评价29条、数据行情状态恢复25条。当前17工程键均有原consumer，但不等原80.p十五产物全实际运行；研究路径身份和未知按自身窗口分列，不增加策略、账户或原验收条件。
 
@@ -47,6 +47,8 @@
 解除/完成条件：ROOT/DAT/C沿适用官方允许规则/已有授权或已持有合法同范围原件解除；BSE此次302只限该页，不重试/绕过且不外推所有官方源不可用；DTL按有限已发生阶段复核。
 
 源码/证据：`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`；`V6_BO/src/core/observed-market-regime.js`；`V6_BO/src/core/market-regime.js`；`V6_BO/src/core/market-mechanism-risk.js`。
+
+本次新增取得事实：按原市场治理读取深交所12/14官方两融URL一次返回HTTP503，未取得可验原件且失败正文未保存；不重试/绕过，不外推所有来源不可用。合法同范围已持有原件仍可直接继承。
 
 ## 09.o｜近期A股真实行情专项
 

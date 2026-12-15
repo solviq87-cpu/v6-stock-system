@@ -1,0 +1,210 @@
+{
+  "baselineFormalDev": "5527d3f51a1995ee10b3332b45ef033413e20e9e",
+  "candidateSourceBeforeReceipts": "3ba36cd2b9f19c10be10c25823154702b458326f",
+  "bindings": [
+    {
+      "path": "V6_BO/em.js",
+      "bytes": 146431,
+      "sha256": "0833383e0f44e527befafbaacd42756435deb0be7907fad6ed70fd950c196696",
+      "sourceHead": "4853d29f037b9473ca206cd31c6fdc1661835df8",
+      "sourceTree": "4cce15934c1a4b4502fbcf09cde5c7334cbd60f2"
+    },
+    {
+      "path": "V6_BO/external_data.js",
+      "bytes": 26538,
+      "sha256": "ff6284155bde1e0ce3dd80b762ebc0d16d6a0893037ebfa966378130bba9397c",
+      "sourceHead": "aada8bae5552ad21ec1161e82fd414a5ace8178d",
+      "sourceTree": "fbe45da13acb068aac122b8ffb6f1b46789f5c1c"
+    },
+    {
+      "path": "V6_BO/public/assets/app.js",
+      "bytes": 376501,
+      "sha256": "8ee5d559ca67fab3695d184be3e7b6024a68da6cfed27895f680dff2fe6e6da4",
+      "sourceHead": "aada8bae5552ad21ec1161e82fd414a5ace8178d",
+      "sourceTree": "fbe45da13acb068aac122b8ffb6f1b46789f5c1c"
+    },
+    {
+      "path": "V6_BO/public/nova/app.js",
+      "bytes": 65808,
+      "sha256": "ebc8d3ecb87f2290778225e64db0520b207b9d60e41bbeb9d373930670704b78",
+      "sourceHead": "8cc89ee86e9b588011a2d178089fe929ea9f2a90",
+      "sourceTree": "442dacc38d6cf56c01395a8158dc5b4d884ff996"
+    },
+    {
+      "path": "V6_BO/public/nova/client.js",
+      "bytes": 27554,
+      "sha256": "0d7e0db3c9cea1f1e80297ca3f12e58720ed828521948cf104f615e811641ee4",
+      "sourceHead": "8cc89ee86e9b588011a2d178089fe929ea9f2a90",
+      "sourceTree": "442dacc38d6cf56c01395a8158dc5b4d884ff996"
+    },
+    {
+      "path": "V6_BO/public/sw.js",
+      "bytes": 9125,
+      "sha256": "a4d063fe6bf49e643c64fd3c0c426931dc59c2755f086e1b0df10694dcb3d3ce",
+      "sourceHead": "8cc89ee86e9b588011a2d178089fe929ea9f2a90",
+      "sourceTree": "442dacc38d6cf56c01395a8158dc5b4d884ff996"
+    },
+    {
+      "path": "V6_BO/scripts/build-complete-engineering-bundle.py",
+      "bytes": 17908,
+      "sha256": "42c58c0230e0a86e773dbefb43a8214513ff47f4db5a03030d00cbe19a33f864",
+      "sourceHead": "5b65db7fbb3f87e03052fb88a1f5f9f7fab3c168",
+      "sourceTree": "bf03084840b265538e5f95d27d4e0c92f980d0b5"
+    },
+    {
+      "path": "V6_BO/server.js",
+      "bytes": 2087855,
+      "sha256": "d4684d57c3fcc3b3b0f93bc76ee79242570b07e1ae0d69c5533b45323bcac028",
+      "sourceHead": "4853d29f037b9473ca206cd31c6fdc1661835df8",
+      "sourceTree": "4cce15934c1a4b4502fbcf09cde5c7334cbd60f2"
+    },
+    {
+      "path": "V6_BO/src/core/auction-source-rows.js",
+      "bytes": 3400,
+      "sha256": "b84ecaa7133c71ef9a6b17bd04e4d8944f5742645bd2ceaa4536a2fdd9946651",
+      "sourceHead": "4853d29f037b9473ca206cd31c6fdc1661835df8",
+      "sourceTree": "4cce15934c1a4b4502fbcf09cde5c7334cbd60f2"
+    },
+    {
+      "path": "V6_BO/src/core/kline-score-rows.js",
+      "bytes": 1110,
+      "sha256": "7241d830369263443c4fe53b6210663bb16004410e8aca687c98af6f7fe428c3",
+      "sourceHead": "4853d29f037b9473ca206cd31c6fdc1661835df8",
+      "sourceTree": "4cce15934c1a4b4502fbcf09cde5c7334cbd60f2"
+    },
+    {
+      "path": "V6_BO/src/core/notification-dedup-audit.js",
+      "bytes": 4552,
+      "sha256": "77c89edb4b8a04ca64fb83d5db1e3bb7c1897dd03020a9955dbda9aea8261535",
+      "sourceHead": "96f7d8bf06a71348559d2f8665fd79706c7f9afa",
+      "sourceTree": "6244408c196f20c2d20051aa27240e029ea42dc0"
+    },
+    {
+      "path": "V6_BO/src/core/notification-identity-reconciliation.js",
+      "bytes": 10197,
+      "sha256": "35a2ee3779edb298904201ab13f28549b58b5f6de65cb4a0f5364259380eaba0",
+      "sourceHead": "96f7d8bf06a71348559d2f8665fd79706c7f9afa",
+      "sourceTree": "6244408c196f20c2d20051aa27240e029ea42dc0"
+    },
+    {
+      "path": "V6_BO/src/research/auction-cutoff.js",
+      "bytes": 5371,
+      "sha256": "aa921de9d82652f4f0ffaa325d31f5720787d527f43f53b3016469c012978371",
+      "sourceHead": "4853d29f037b9473ca206cd31c6fdc1661835df8",
+      "sourceTree": "4cce15934c1a4b4502fbcf09cde5c7334cbd60f2"
+    },
+    {
+      "path": "V6_BO/src/research/auction-display.js",
+      "bytes": 12591,
+      "sha256": "328bcf384707ca90e174a5472b83f067617a307b3d7d047e57a7b7f9bfe1da49",
+      "sourceHead": "4853d29f037b9473ca206cd31c6fdc1661835df8",
+      "sourceTree": "4cce15934c1a4b4502fbcf09cde5c7334cbd60f2"
+    },
+    {
+      "path": "V6_BO/src/research/shortline-auction-observation.js",
+      "bytes": 5153,
+      "sha256": "bbc70e9b872c74e214b099d4d12532f618f5919e55d8bd36645f78d294d6b1a9",
+      "sourceHead": "4853d29f037b9473ca206cd31c6fdc1661835df8",
+      "sourceTree": "4cce15934c1a4b4502fbcf09cde5c7334cbd60f2"
+    },
+    {
+      "path": "V6_BO/tests/auction-tencent-fallback.test.js",
+      "bytes": 5530,
+      "sha256": "affe7960792be01969619cdb0b52bc8b9c20c5848a78299171c5a88a57e73f32",
+      "sourceHead": "4853d29f037b9473ca206cd31c6fdc1661835df8",
+      "sourceTree": "4cce15934c1a4b4502fbcf09cde5c7334cbd60f2"
+    },
+    {
+      "path": "V6_BO/tests/data-d4-margin-exchange.test.js",
+      "bytes": 10881,
+      "sha256": "39f9f8c4c6efa18366893eeaf416555ac341c553da19f25532bc9cc77c9544fc",
+      "sourceHead": "aada8bae5552ad21ec1161e82fd414a5ace8178d",
+      "sourceTree": "fbe45da13acb068aac122b8ffb6f1b46789f5c1c"
+    },
+    {
+      "path": "V6_BO/tests/em-request-budget.test.js",
+      "bytes": 25469,
+      "sha256": "a999226f99e666ee2909698244111f5a2f1139415dd5c0f5a6f303f7a0d20dc9",
+      "sourceHead": "4853d29f037b9473ca206cd31c6fdc1661835df8",
+      "sourceTree": "4cce15934c1a4b4502fbcf09cde5c7334cbd60f2"
+    },
+    {
+      "path": "V6_BO/tests/fayo-d-external-pool-integrity.test.js",
+      "bytes": 10871,
+      "sha256": "3aaa45e3f6cae7b4b5b327fd5f0b4f7faaf659ab3f515ea82971aa92ae93ffee",
+      "sourceHead": "aada8bae5552ad21ec1161e82fd414a5ace8178d",
+      "sourceTree": "fbe45da13acb068aac122b8ffb6f1b46789f5c1c"
+    },
+    {
+      "path": "V6_BO/tests/fayo-d-market-disclosure-integrity.test.js",
+      "bytes": 9229,
+      "sha256": "8602c2e53e4f4daa2f31fa11f4baf26e654bcde8428fc1c22226f074ef5cfa4a",
+      "sourceHead": "aada8bae5552ad21ec1161e82fd414a5ace8178d",
+      "sourceTree": "fbe45da13acb068aac122b8ffb6f1b46789f5c1c"
+    },
+    {
+      "path": "V6_BO/tests/helpers/v6-studio-fixture.js",
+      "bytes": 10970,
+      "sha256": "28598d089672fa9f797b463f7ce738a0074611c378164651dc458909db81ef8a",
+      "sourceHead": "dde5b9c53e4bc1fcd9dfabfb0a834a2ba0e7345d",
+      "sourceTree": "f9be86a336bc02432246275cfbb4b51d0195ddf0"
+    },
+    {
+      "path": "V6_BO/tests/index-auction-protocol.test.js",
+      "bytes": 6220,
+      "sha256": "524d6ce8c4ef66ae1d266ee5c9dd2aca29436586d4210f71f3f6981eec55d75e",
+      "sourceHead": "4853d29f037b9473ca206cd31c6fdc1661835df8",
+      "sourceTree": "4cce15934c1a4b4502fbcf09cde5c7334cbd60f2"
+    },
+    {
+      "path": "V6_BO/tests/notification-dedup-audit.test.js",
+      "bytes": 5896,
+      "sha256": "3c86d1518dc862c42714e838e8036094ca334c87370bb12699f64469885c80be",
+      "sourceHead": "96f7d8bf06a71348559d2f8665fd79706c7f9afa",
+      "sourceTree": "6244408c196f20c2d20051aa27240e029ea42dc0"
+    },
+    {
+      "path": "V6_BO/tests/notification-identity-reconciliation.test.js",
+      "bytes": 5769,
+      "sha256": "fb5d56c8697ba6b59bd951976426bdf90153c069d8337a201b3e287668b606e5",
+      "sourceHead": "96f7d8bf06a71348559d2f8665fd79706c7f9afa",
+      "sourceTree": "6244408c196f20c2d20051aa27240e029ea42dc0"
+    },
+    {
+      "path": "V6_BO/tests/refresh-cadence-ssot.test.js",
+      "bytes": 6484,
+      "sha256": "9a14731f7852302da5eaa1c7eaf13670c466c33ff5cb5a6c66f8ce061b55a6a4",
+      "sourceHead": "8cc89ee86e9b588011a2d178089fe929ea9f2a90",
+      "sourceTree": "442dacc38d6cf56c01395a8158dc5b4d884ff996"
+    },
+    {
+      "path": "V6_BO/tests/service-worker-upgrade.test.js",
+      "bytes": 6920,
+      "sha256": "36ca843aebbc18d034ef1259f6043c65b0e8487e96be105e8f0ba24b405d3017",
+      "sourceHead": "8cc89ee86e9b588011a2d178089fe929ea9f2a90",
+      "sourceTree": "442dacc38d6cf56c01395a8158dc5b4d884ff996"
+    },
+    {
+      "path": "V6_BO/tests/signal-condition-producers.test.js",
+      "bytes": 22982,
+      "sha256": "f9e05d22c99f8381c8c7e534d05d441fae5eb921d9e508881be60144e5d6b27b",
+      "sourceHead": "4853d29f037b9473ca206cd31c6fdc1661835df8",
+      "sourceTree": "4cce15934c1a4b4502fbcf09cde5c7334cbd60f2"
+    },
+    {
+      "path": "V6_BO/tests/test_complete_engineering_bundle.py",
+      "bytes": 11873,
+      "sha256": "703c8ad709a4b8a3b48efd1f0696fd7ae16578f17b7745dca911e7a7ef855a43",
+      "sourceHead": "5b65db7fbb3f87e03052fb88a1f5f9f7fab3c168",
+      "sourceTree": "bf03084840b265538e5f95d27d4e0c92f980d0b5"
+    }
+  ],
+  "byteEqual": 28,
+  "newAcceptances": 0,
+  "excluded": [
+    "#1123 day-K primary reversal",
+    "#1123 additional preflight",
+    "#1122 unconnected batch41 audit + self-consuming tests",
+    "MAX_FILES increase 12000->13000"
+  ]
+}
