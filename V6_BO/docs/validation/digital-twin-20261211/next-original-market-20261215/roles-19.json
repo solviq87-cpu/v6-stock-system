@@ -1,0 +1,161 @@
+{
+  "methodSha256": "45e388ed7fb66d5edb227d4f96a8d0c1c6593da86aa50adab23493a1b414e3e3",
+  "days": [
+    "2026-12-14",
+    "2026-12-15"
+  ],
+  "knownAt": 1797312724717,
+  "receivedAt": 1797321619291,
+  "grouping": "closeWatch.items.sector (first named ref, provider not retained)",
+  "originalCount": 50,
+  "groups": 32,
+  "all": {
+    "leader": {
+      "count": 32,
+      "promoted": 3
+    },
+    "deputy": {
+      "count": 3,
+      "promoted": 0
+    },
+    "mid": {
+      "count": 6,
+      "promoted": 2
+    },
+    "follow": {
+      "count": 9,
+      "promoted": 1
+    }
+  },
+  "twoOrHigherWithPeers": {
+    "leader": {
+      "count": 4,
+      "promoted": 0
+    },
+    "deputy": {
+      "count": 3,
+      "promoted": 0
+    },
+    "mid": {
+      "count": 2,
+      "promoted": 0
+    },
+    "follow": {
+      "count": 6,
+      "promoted": 1
+    }
+  },
+  "withStrictFollowers": {
+    "leader": {
+      "count": 2,
+      "promoted": 0
+    },
+    "deputy": {
+      "count": 1,
+      "promoted": 0
+    },
+    "mid": {
+      "count": 2,
+      "promoted": 0
+    },
+    "follow": {
+      "count": 6,
+      "promoted": 1
+    }
+  },
+  "byGroup": [
+    {
+      "label": "IT服务II",
+      "firstSealLeaderRole": "leader",
+      "roles": {
+        "leader": {
+          "count": 1,
+          "promoted": 0
+        },
+        "deputy": {
+          "count": 1,
+          "promoted": 0
+        },
+        "mid": {
+          "count": 0,
+          "promoted": 0
+        },
+        "follow": {
+          "count": 0,
+          "promoted": 0
+        }
+      }
+    },
+    {
+      "label": "电力",
+      "firstSealLeaderRole": "follow",
+      "roles": {
+        "leader": {
+          "count": 1,
+          "promoted": 0
+        },
+        "deputy": {
+          "count": 1,
+          "promoted": 0
+        },
+        "mid": {
+          "count": 1,
+          "promoted": 0
+        },
+        "follow": {
+          "count": 5,
+          "promoted": 1
+        }
+      }
+    },
+    {
+      "label": "环境治理",
+      "firstSealLeaderRole": "deputy",
+      "roles": {
+        "leader": {
+          "count": 1,
+          "promoted": 0
+        },
+        "deputy": {
+          "count": 1,
+          "promoted": 0
+        },
+        "mid": {
+          "count": 0,
+          "promoted": 0
+        },
+        "follow": {
+          "count": 0,
+          "promoted": 0
+        }
+      }
+    },
+    {
+      "label": "电网设备",
+      "firstSealLeaderRole": "leader",
+      "roles": {
+        "leader": {
+          "count": 1,
+          "promoted": 0
+        },
+        "deputy": {
+          "count": 0,
+          "promoted": 0
+        },
+        "mid": {
+          "count": 1,
+          "promoted": 0
+        },
+        "follow": {
+          "count": 1,
+          "promoted": 0
+        }
+      }
+    }
+  ],
+  "nextPoolCount": 40,
+  "observedLabelsOnly": true,
+  "pointInTimeCertified": false,
+  "leaderEffectIdentified": false,
+  "canTrade": false
+}
