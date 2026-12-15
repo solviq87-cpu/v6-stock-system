@@ -22,7 +22,7 @@
  */
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {assessDtlDataReceiptReadiness,planDtlIncrementalRerun,
- executeDtlIncrementalRerun,dtlRerunConsumerMap}
+ executeDtlIncrementalRerun,dtlRerunConsumerMap,DTL_READINESS_CATALOG}
  =require('./dtl-data-receipt-readiness');
 const {readJson}=require('./forward-tracking-store');
 const {safeNew}=require('../../scripts/factor-shadow-evolution');
@@ -33,7 +33,38 @@ const inside=(a,b)=>a===b||a.startsWith(b+path.sep);
 
 // Original-owner consumer registry: key -> consume fn or {consume,withdraw}.
 // Owners register here in code review; config JSON can never inject code.
+//
+// Batch-40 audit (2026-12-15): every catalog key was searched across
+// src/scripts for an original in-repo consumer. None exists: no module
+// outside dtl-data-receipt-readiness references any catalog key, and the
+// consumer contract receives only the readiness row, not the evidence
+// payload, so only the catalog owner (DAT/C/QS/A) can supply a handler
+// that re-reads its own original. Registering a no-op here would fake
+// consumption, so the registry stays empty and every key is instead
+// listed explicitly in DTL_RERUN_CONSUMER_GAPS below. This is engineering
+// wiring only; it registers no acceptance for the remaining conditions.
 const DTL_RERUN_CONSUMERS=Object.freeze({});
+const DTL_RERUN_CONSUMER_GAPS=Object.freeze(DTL_READINESS_CATALOG.map(c=>
+ Object.freeze({key:c.key,conditionIds:Object.freeze([...c.conditionIds]),
+  owner:c.owner,kind:c.kind,missingActions:Object.freeze(['consume','withdraw']),
+  gap:'no-original-consumer-in-repo',
+  resolution:'catalog owner registers consume/withdraw in code review'})));
+// Machine-readable registry state: which keys have a real handler (injected
+// or registered above) and which remain explicit gaps. A key leaves the
+// gap list per action only when a real function is present.
+function dtlRerunRegistryReport(consumers){
+ const map=dtlRerunConsumerMap(consumers??DTL_RERUN_CONSUMERS);
+ const gaps=map.rows.filter(r=>r.missingActions.length).map(r=>({
+  key:r.key,conditionIds:r.conditionIds,owner:r.owner,kind:r.kind,
+  missingActions:r.missingActions,gap:'no-original-consumer-in-repo',
+  resolution:'catalog owner registers consume/withdraw in code review'}));
+ return{schemaVersion:1,scope:'dtl-rerun-consumer-registry-report',
+  registryValid:map.registryValid,totalKeys:map.totalKeys,
+  registeredConsume:map.registeredConsume,
+  registeredWithdraw:map.registeredWithdraw,
+  fullyRegistered:map.rows.filter(r=>!r.missingActions.length).length,
+  gaps,acceptanceClaimed:false,canTrade:false,researchOnly:true};
+}
 
 function validateDtlRerunSection(section,{outputDir,cycle}={}){
  if(!record(section)||section.schemaVersion!==1||
@@ -275,7 +306,8 @@ function readDtlEvidenceForReadiness(configFile){
   return dtlEvidenceForReadiness(config.dtlRerun??null);
  }catch{return{status:'evidence-invalid',dtlEvidence:INVALID_EVIDENCE};}
 }
-module.exports={DTL_RERUN_CONSUMERS,validateDtlRerunSection,loadEvidence,
+module.exports={DTL_RERUN_CONSUMERS,DTL_RERUN_CONSUMER_GAPS,
+ dtlRerunRegistryReport,validateDtlRerunSection,loadEvidence,
  executePreparedDtlRerun,dtlEvidenceForReadiness,readDtlEvidenceForReadiness,
  readState,writeState,dtlPerception,prepareDtlRerun,previewDtlRerun,
  settleDtlRerun,dtlSummary,DTL_RERUN_RETRYABLE:RETRYABLE};
