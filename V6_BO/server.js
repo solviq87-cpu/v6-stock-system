@@ -4108,7 +4108,7 @@ em.setProviderCalendar(day => {
   const date = new Date(day + 'T12:00:00+08:00');
   if (date.getFullYear() < 2026 || date.getFullYear() > HOLIDAY_MAX_YEAR) return null;
   return isTradeDay(date);
-});
+}, configuredTradingCalendar?.metadata || {from:'2026-01-01', to:HOLIDAY_MAX_YEAR+'-12-31'});
 // ⛔ 2026-10-07 新增（本轮角度：时间线自洽 —— 生成日 ≠ 适用日）。
 //    「次日作战计划」的标题里原来写的是【生成日】（今天），可这份计划的语义是"给下一个交易日用的"。
 //    于是两个方向都会读错：当天收盘后收到，看着像"今天的计划"（今天已收盘，根本执行不了）；
@@ -5347,14 +5347,14 @@ async function rebuildPool({follow = false} = {}) {
     //    可数据源会把节假日/休市日也算成交易日，于是节前最后一天(09-30)写的 5561 个缓存
     //    一夜之间**全部判为失效**，而夜间又拉不到新的 → 实测「K线完成 0 只」、趋势池整片空。
     //    有 09-30 的数据远胜于什么都没有：拉新失败时退回旧缓存。
-    let stale = null, priorRows = 0;
+    let stale = null, priorDisk = null;
     if (fs.existsSync(cf)) {
       try {
         const mt = fs.statSync(cf).mtime;
         const k = JSON.parse(fs.readFileSync(cf, 'utf8'));
         if (k.rows && k.rows.length) {
-          priorRows = k.rows.length;
           const lastRowDay = String(k.rows[k.rows.length - 1].date || '').slice(0, 10);
+          if (lastRowDay && lastRowDay <= tradeKey) priorDisk = k;
           const ageMs = Date.now() - mt.getTime();
           const dow = new Date().getDay();
           const mins = new Date().getHours() * 60 + new Date().getMinutes();
@@ -5369,11 +5369,20 @@ async function rebuildPool({follow = false} = {}) {
     }
     const k = await em.fetchKline(code, 95);
     if (k && k.rows && k.rows.length) {
-      klineSet(code, k);
-      // Do not destroy longer evidence on a partial provider response.
-      if (!(k.coverage?.observed < k.coverage?.requested && priorRows > k.rows.length)) {
-        try { fs.writeFileSync(cf, JSON.stringify(k)); } catch (e) { _klineWriteErr(code, e); }
+      // A short listing can still supply prices. A truncated or older
+      // response must not evict a better history from either cache.
+      const last = k.rows.at(-1).date;
+      const memory = S.klines.get(code);
+      const better = prior => prior?.rows?.length && prior.rows.at(-1)?.date <= tradeKey &&
+        (last < prior.rows.at(-1).date ||
+          k.rows.length < k.coverage?.requested && prior.rows.length > k.rows.length);
+      if (better(memory)) return memory;
+      if (better(priorDisk)) {
+        if (!memory && stale) { klineSet(code, stale); kStale++; }
+        return memory || stale || k;
       }
+      klineSet(code, k);
+      try { fs.writeFileSync(cf, JSON.stringify(k)); } catch (e) { _klineWriteErr(code, e); }
     }
     if (++kdone % 100 === 0) console.log(`[pool] K线进度 ${kdone}/${codes.length}`);
     if (!(k && k.rows && k.rows.length) && stale) { klineSet(code, stale); kStale++; return stale; }
@@ -7990,7 +7999,7 @@ async function klineRows(code) {
       const ld = klineLastDate(k.rows);
       const curBest = (mem && mem.rows && mem.rows.length) ? mem.rows : (disk ? disk.rows : null);
       const curLast = klineLastDate(curBest);
-      if (k.coverage?.observed < k.coverage?.requested && disk?.rows?.length > k.rows.length && ld >= curLast && _settled(k.rows,k.receivedAt)) {
+      if (k.rows.length < k.coverage?.requested && Math.max(mem?.rows?.length || 0, disk?.rows?.length || 0) > k.rows.length && ld >= curLast && _settled(k.rows,k.receivedAt)) {
         _klineFreshGate.set(code, { date: target, failed: true, at: Date.now(), minimumBars });
         return read(k.rows,k,'partial-source',k.receivedAt||null);
       }

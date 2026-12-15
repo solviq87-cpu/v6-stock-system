@@ -1029,6 +1029,17 @@ function _volUnitOf(rows) {
   }
   return hand >= share ? 100 : 1;
 }
+// Preserve a supplied zero. Number(null) and Number('') would manufacture it.
+function observedTurnover(value) {
+  if (typeof value !== 'number' && !(typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value))) return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? +n.toFixed(2) : null;
+}
+function changedDayCoverage(k) {
+  // Also cover direct cache maintenance outside the provider selection loop.
+  if (k.coverage) k.coverage = {...k.coverage, observed:k.rows.length,
+    last:k.rows.at(-1)?.date ?? null, complete:false};
+}
 // ② 用东财全A快照重建当日行（价格/量能/换手全部换真值）。返回新行，判不出返回 null（调用方退回丢弃）。
 function rebuildDayRow(rows, ref) {
   try {
@@ -1059,7 +1070,7 @@ function rebuildDayRow(rows, ref) {
       amp: +(((high - low) / pre) * 100).toFixed(2),
       pct,
       chg: +(price - pre).toFixed(2),
-      turnover: Number(ref.turnover) > 0 ? +Number(ref.turnover).toFixed(2) : (Number(last.turnover) || 0),
+      turnover: observedTurnover(ref.turnover) ?? observedTurnover(last.turnover),
       rebuilt: true                                   // 留痕：这一行不是数据源原文，是按快照重建的
     };
   } catch (e) { return null; }
@@ -1119,6 +1130,7 @@ function guardDayRow(code, k, now) {
       } else {
         // 口径不一致/快照不全 → 退回丢弃（宁可当日无行等下一轮重取，也绝不写错价）
         k.rows = k.rows.slice(0, -1);
+        changedDayCoverage(k);
         k.dayRowDropped = { date: last.date, close: c, ref: rc, devPct: +(devPct * 100).toFixed(2) };
         _dayGuard.dropped++; _dayGuard.lastAt = Date.now();
         _dayGuard.lastDropped = [..._dayGuard.lastDropped.slice(-19), `${code} ${last.date} ${c}→ref ${rc}`];
@@ -1186,9 +1198,10 @@ function appendDayRow(code, k, now, refMap) {   // refMap 仅供守门注入（�
       amount,
       amp: +(((high - low) / pre) * 100).toFixed(2),
       pct, chg: +(price - pre).toFixed(2),
-      turnover: Number(ref.turnover) > 0 ? +Number(ref.turnover).toFixed(2) : 0,
+      turnover: observedTurnover(ref.turnover),
       rebuilt: true                                  // 留痕：不是数据源原文，是按快照补的
     });
+    changedDayCoverage(k);
     k.dayRowAppended = { date: today, close: price, preClose: pre, from: String(last.date) };
     _dayGuard.appended = (_dayGuard.appended || 0) + 1;
     _dayGuard.lastAt = Date.now();
@@ -1224,10 +1237,11 @@ function backoffStats() {
 
 // Reuse the running server's calendar. Standalone readers may exclude a
 // weekend, but cannot certify a full exchange window without its calendar.
-let providerCalendar;
-function setProviderCalendar(check) {
+let providerCalendar, calendarRange;
+function setProviderCalendar(check, range) {
   if (typeof check !== 'function') throw TypeError('交易日检查器无效');
   providerCalendar = check;
+  calendarRange = range ? {from:Date.parse(range.from),to:Date.parse(range.to)} : null;
 }
 function providerDay(day) {
   const dow = new Date(day).getUTCDay();
@@ -1254,10 +1268,18 @@ function providerCoverage(k, days) {
   const end = closed ? Date.parse(today) : Date.parse(today) - 86400000;
   for (let i=0; i<rows.length; i++) {
     const until = i+1 < rows.length ? Date.parse(rows[i+1].date)-86400000 : end;
-    for (let t=Date.parse(rows[i].date)+86400000; t<=until; t+=86400000) {
+    const from = Date.parse(rows[i].date)+86400000;
+    if (from > until) continue;
+    if (!providerCalendar) { calendarKnown = false; continue; }
+    // Skip only dates outside the declared calendar. An unknown earlier
+    // year does not excuse a missing session in a later covered year.
+    const start = calendarRange ? Math.max(from,calendarRange.from) : from;
+    const stop = calendarRange ? Math.min(until,calendarRange.to) : until;
+    if (start !== from || stop !== until) calendarKnown = false;
+    for (let t=stop; t>=start; t-=86400000) {
       const open = providerDay(new Date(t).toISOString().slice(0,10));
       if (open === true) return null;
-      if (open == null) { calendarKnown = false; break; }
+      if (open == null) calendarKnown = false;
     }
   }
   return { requested:days, observed:rows.length, last, calendarKnown,
@@ -1265,9 +1287,9 @@ function providerCoverage(k, days) {
 }
 
 async function fetchKline(code, days = 95) {
-  return dedup(`k:${code}:${days}`, () => _fetchKlineCore(code, days)).then(k => guardDayRow(code, k));
+  return dedup(`k:${code}:${days}`, () => _fetchKlineCore(code, days));
 }
-// ⛔ 铁律③ 兜底不许静默（2026-10-28 数据源轮）：K线三源（腾讯→东财→同花顺）全失败必须留痕。
+// ⛔ 铁律③ 兜底不许静默（2026-10-28 数据源轮）：K线三源（东财→腾讯→同花顺）全失败必须留痕。
 //    全A补K线是全市场逐票调用，不限频会在数据源整体故障时刷出几千行同款日志、把真正的报错淹掉
 //    （沿用 _emKlineBad「由通转断才打日志」的既有做法），故 60 秒限频 + 累计计数。
 const _klineAllFail = { n: 0, lastAt: 0 };
@@ -1276,29 +1298,26 @@ function _klineAllSrcFail(code, e) {
   const now = Date.now();
   if (now - _klineAllFail.lastAt > 60000) {
     _klineAllFail.lastAt = now;
-    console.warn(`[em] ⛔ K线三源(腾讯→东财→同花顺)全失败（累计 ${_klineAllFail.n} 次，最近 ${code}）：${(e && e.message) || e} —— 该票本轮无K线，返回 null 不拿假数据冒充`);
+    console.warn(`[em] ⛔ K线三源(东财→腾讯→同花顺)全失败（累计 ${_klineAllFail.n} 次，最近 ${code}）：${(e && e.message) || e} —— 该票本轮无K线，返回 null 不拿假数据冒充`);
   }
 }
 async function _fetchKlineCore(code, days = 95) {
   // A supplier restriction belongs to its governor family. It must not skip
   // independent, already configured sources; each physical call still goes
   // through that source's governor (including persisted cooldowns).
-  // D2 主备对调（2026-12-15）：腾讯 fqkline 定主源（东财 push2his 实测基本取不到、
-  // 靠熔断跳过）；东财备、同花顺第三备。⚠️ 口径风险明示：腾讯主源成交额为
-  // close×volume 估算（amountMethod='close-times-volume-estimate'，非 reported 真值），
-  // turnover 缺失保留 null；消费者须按 amountMethod 区分，不得把估算额当 reported 用。
   const sources = emKlineDown() ? [['tx', fetchKlineTx], ['ths', fetchKlineThs]]
-    : [['tx', fetchKlineTx], ['em', fetchKlineEM], ['ths', fetchKlineThs]];
+    : [['em', fetchKlineEM], ['tx', fetchKlineTx], ['ths', fetchKlineThs]];
   let restriction = null, partial = null;
   for (const [source, fetch] of sources) {
     try {
-      const k = await fetch(code, days);
+      // Guard once per physical result inside dedup, before deciding whether
+      // another provider is needed. A removed close cannot count as coverage.
+      const k = guardDayRow(code, await fetch(code, days));
       if (k && k.rows && k.rows.length) {
         const coverage = providerCoverage(k, days);
         if (!coverage) continue;
         k.coverage = coverage;
-        if (source === 'em') _emKlineOk();
-        if (source !== 'tx') k.fallback = true;
+        if (source === 'em') _emKlineOk(); else k.fallback = true;
         // An IPO may have fewer rows. Prefer fuller coverage on the same
         // date and retain the price history even if no source has more.
         if (partial && coverage.last < partial.coverage.last) continue;
