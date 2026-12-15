@@ -1,0 +1,174 @@
+{
+  "asOf": "2026-12-15T05:12:03.607690+00:00",
+  "ledgerHead": "2d7bdab13e5f7920ff8bc6ec1d75c94ee526ed9b",
+  "count": 15,
+  "acceptedByThisReview": 0,
+  "originalBatch3DiffRecovered": false,
+  "rows": [
+    {
+      "id": "09.q",
+      "requirement": "研究评分与实际表现背离",
+      "verification": "未逐条件验收",
+      "owner": "C/QS、DTL",
+      "existingEvidenceAtTriage": "评分分桶已支持冻结身份和未知后效",
+      "gapAtTriage": "缺近期同股原分、首知、分桶边界与真实表现",
+      "releaseCondition": "冻结评分和分桶口径，与同期限有效后效配对查背离",
+      "engineeringAction": "接入原评分校准，保留空桶与未成熟，不宣称 50.e",
+      "thisTurn": "no new original artifact or complete acceptance proof"
+    },
+    {
+      "id": "14.b",
+      "requirement": "检查长期重复推荐逐渐失效信号",
+      "verification": "未逐条件验收",
+      "owner": "C/QS、DTL",
+      "existingEvidenceAtTriage": "有长窗读取及按首次、再次至第 5 次以上分组的衰减方法",
+      "gapAtTriage": "缺同股长期原始推荐序列及各自独立成熟后效",
+      "releaseCondition": "按原决策身份逐次对齐同期限结果，核重复推荐是否逐渐失效",
+      "engineeringAction": "接复盘序次投影，缺后效或样本不足标未知，14.a 不外推",
+      "thisTurn": "no new original artifact or complete acceptance proof"
+    },
+    {
+      "id": "50.e",
+      "requirement": "检验高分历史统计优势",
+      "verification": "未逐条件验收",
+      "owner": "C/QS、DTL",
+      "existingEvidenceAtTriage": "已有评分分层方法和原分冻结入口",
+      "gapAtTriage": "缺独立成熟样本的高分分布、对照和统计检验",
+      "releaseCondition": "按原分组与完整分母核高分相对表现、稳定性及不确定性",
+      "engineeringAction": "真实最高桶空缺时不能把次高桶抬成高分优势",
+      "thisTurn": "no new original artifact or complete acceptance proof"
+    },
+    {
+      "id": "11.a",
+      "requirement": "研究普跌、恐慌抛售、风险扩散、策略集体退化",
+      "verification": "未逐条件验收",
+      "owner": "DAT/C、QS",
+      "existingEvidenceAtTriage": "已有广度、限停拥挤和成交额投影。旧合成压力只验证方法",
+      "gapAtTriage": "缺同范围普跌阶段、风险扩散序列和策略群体后效",
+      "releaseCondition": "以当时可知的广度、成交、限停及冻结策略分时段对齐",
+      "engineeringAction": "接入原极端场景投影，拒绝计数与分母冲突",
+      "thisTurn": "no new original artifact or complete acceptance proof"
+    },
+    {
+      "id": "12.a",
+      "requirement": "研究大量跌停、连续跌停、成交不足、无法合理退出",
+      "verification": "未逐条件验收",
+      "owner": "DAT/C 执行线、QS",
+      "existingEvidenceAtTriage": "可由逐股状态统计连续跌停，日线退出能力仍未知",
+      "gapAtTriage": "缺连续日历上的锁板、停牌、量额与实际可退出证据",
+      "releaseCondition": "逐股对齐真实连续交易日与卖出约束后，研究无法退出的状态",
+      "engineeringAction": "防止跨缺日累计连续跌停，未成交与未委托分开",
+      "thisTurn": "no new original artifact or complete acceptance proof"
+    },
+    {
+      "id": "13.a",
+      "requirement": "研究普涨、大量同时命中、涨停排队和买不进",
+      "verification": "未逐条件验收",
+      "owner": "DAT/C 执行线、QS",
+      "existingEvidenceAtTriage": "已有普涨、限停占比和排队缺证控制",
+      "gapAtTriage": "缺同日大批命中、限停状态、排队与实际买入证据",
+      "releaseCondition": "按真实应扫分母、命中时点和排队结果核对买不进的场景",
+      "engineeringAction": "核逐股交易资格及委托时序，涨停不推定成交",
+      "thisTurn": "no new original artifact or complete acceptance proof"
+    },
+    {
+      "id": "22.b",
+      "requirement": "区分弱反弹、趋势修复、风险释放和真实反转",
+      "verification": "有限日线研究已运行但保独立边界失败；整条件未验收",
+      "owner": "QS、DAT",
+      "existingEvidenceAtTriage": "已有反弹跌幅、量比和广度测量。旧边界差异须保留",
+      "gapAtTriage": "缺原研究方分类口径和独立真实修复窗口",
+      "releaseCondition": "明确数值边界，以真实量价、广度和后续确认区分四类",
+      "engineeringAction": "接原反弹分类器，无声明仅给测量值",
+      "thisTurn": "22.b independent fix in #1109; 30.c/30.h independent fix in #1112"
+    },
+    {
+      "id": "25.a",
+      "requirement": "研究牛、熊、震荡、弱修复、强加速、退潮、流动收缩及其他适用状态",
+      "verification": "未逐条件验收",
+      "owner": "QS、DAT/C",
+      "existingEvidenceAtTriage": "实测缺广度时拒绝分类，已有环境序列统计",
+      "gapAtTriage": "缺覆盖各适用市场状态的真实输入和对应定义",
+      "releaseCondition": "按已有数值分类积累可追溯阶段，明确原各状态的匹配范围",
+      "engineeringAction": "列明原状态与类别的映射缺口，不用标签替代实测",
+      "thisTurn": "no new original artifact or complete acceptance proof"
+    },
+    {
+      "id": "26.a",
+      "requirement": "研究强转弱、弱转强及其他状态转换",
+      "verification": "未逐条件验收",
+      "owner": "QS、DAT/C",
+      "existingEvidenceAtTriage": "原状态转换统计支持未知中断和左截尾",
+      "gapAtTriage": "缺真实连续有效状态及强弱转换口径",
+      "releaseCondition": "同口径交易日序列到齐后核强弱变化和其他实际转换",
+      "engineeringAction": "从原分类结果接转换统计，不跨缺日续接",
+      "thisTurn": "no new original artifact or complete acceptance proof"
+    },
+    {
+      "id": "30.a",
+      "requirement": "研究极端结束后的修复过程",
+      "verification": "未逐条件验收",
+      "owner": "QS、DAT/C",
+      "existingEvidenceAtTriage": "原恢复顺序计算可按维度分别输出，已有合同准入",
+      "gapAtTriage": "缺实际极端结束时点及恢复判据",
+      "releaseCondition": "用可追溯谷底或结束日和真实序列检验修复过程",
+      "engineeringAction": "复用恢复入口，逐维报告未恢复或未确认",
+      "thisTurn": "no new original artifact or complete acceptance proof"
+    },
+    {
+      "id": "30.b",
+      "requirement": "分析市场广度恢复顺序",
+      "verification": "未逐条件验收",
+      "owner": "DAT/C、QS",
+      "existingEvidenceAtTriage": "广度维支持越过阈值及下一交易日确认",
+      "gapAtTriage": "缺同一市场分母上的恢复窗广度",
+      "releaseCondition": "按真实交易日补齐可知的广度并验证恢复先后",
+      "engineeringAction": "缺日不插值，仅影响广度维",
+      "thisTurn": "no new original artifact or complete acceptance proof"
+    },
+    {
+      "id": "30.c",
+      "requirement": "分析资金恢复顺序",
+      "verification": "未逐条件验收",
+      "owner": "DAT/C 资金线、QS",
+      "existingEvidenceAtTriage": "原资金投影只接收显式范围的净流序列",
+      "gapAtTriage": "缺合法同口径连续净流、首知和恢复定义",
+      "releaseCondition": "核每期范围、单位和可知时点，按原定义比较资金与其他同期维度",
+      "engineeringAction": "拒绝缺首知、重复日及未来日，防止误判已恢复",
+      "thisTurn": "22.b independent fix in #1109; 30.c/30.h independent fix in #1112"
+    },
+    {
+      "id": "30.e",
+      "requirement": "分析成交量恢复顺序",
+      "verification": "未逐条件验收",
+      "owner": "DAT/C、QS",
+      "existingEvidenceAtTriage": "09.g 可继承五股量观察，非市场恢复序列",
+      "gapAtTriage": "缺对应阶段市场成交量、单位、范围和比较基线",
+      "releaseCondition": "以连续同范围真实成交量核恢复顺序与确认日",
+      "engineeringAction": "严格区分成交股数、手数和金额",
+      "thisTurn": "no new original artifact or complete acceptance proof"
+    },
+    {
+      "id": "30.h",
+      "requirement": "产生可验证市场恢复研究候选",
+      "verification": "未逐条件验收",
+      "owner": "QS、C",
+      "existingEvidenceAtTriage": "原候选入口需有恢复证据、假设、目标、反证及试验预算",
+      "gapAtTriage": "无合格恢复序列与可证伪声明。现入口只识别资金投影",
+      "releaseCondition": "按实际支持维度形成可检验候选并留证，待原责任方裁定",
+      "engineeringAction": "支持有原件的非资金维度，避免把缺资金扩为全维阻断",
+      "thisTurn": "22.b independent fix in #1109; 30.c/30.h independent fix in #1112"
+    },
+    {
+      "id": "80.p",
+      "requirement": "上述每项均有实际运行能力及可追溯证据，不能只有报告",
+      "verification": "未逐条件验收",
+      "owner": "DTL、C、A",
+      "existingEvidenceAtTriage": "80.a–o 共 15 项，14 条各有限签收，80.i 未签。追溯入口可识别仅有报告的行",
+      "gapAtTriage": "缺每一项可核实的实际入口、运行身份和证据绑定",
+      "releaseCondition": "对 80.a–o 逐项核实实际运行和原件哈希，补齐缺口后独审",
+      "engineeringAction": "接原追溯投影，必须校验上游原件，不能只接受自报哈希",
+      "thisTurn": "no new original artifact or complete acceptance proof"
+    }
+  ]
+}
