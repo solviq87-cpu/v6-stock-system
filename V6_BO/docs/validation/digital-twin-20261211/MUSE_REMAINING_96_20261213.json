@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "purpose": "原80/452未验条件投影。第39批逐一有限核验27.b与36.h。当前整项43/80，条件371/452，保留37个未结整项及81个未验条件。以#168和原条件登记为准。",
+  "purpose": "原80/452未验条件当前投影。第39批当时整项43/80、条件371/452；本次原36独立既有证据组合登记候选44/80、条件371/452，当前剩36个整项和81条原条件。正式数须准确候选门禁及正常合并后以#168为准；保留原历史分流。",
   "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
   "canonicalPath": "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
   "originalItems": 80,
@@ -39,7 +39,6 @@
     "30",
     "31",
     "32",
-    "36",
     "40",
     "41",
     "42",
