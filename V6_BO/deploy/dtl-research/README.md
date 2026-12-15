@@ -51,6 +51,8 @@ invalid-receipt 失败关闭（不抛错、不写盘、状态经 `dtlEvidenceSta
 - `fayo-dtl-heartbeat.service.example` / `fayo-dtl-heartbeat.timer.example`：
   systemd 只读心跳探针。
 - `crontab.example`：等价 cron 写法（二选一，勿同时启用两套）。
+- `PREFLIGHT.md`：启用预检清单（once 预览、journal、权限、回滚）；
+  只读校验 `node scripts/dtl-timer-preflight.js`，不安装/启用任何单元。
 
 ## 部署前置（主 Codex 核对）
 
