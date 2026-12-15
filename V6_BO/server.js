@@ -20275,14 +20275,16 @@ function pushYiEr() {
   if (!toPush.length) return;   // ⛔ 2026-10-09：推送从 top3 扩到 top5（原只推3只，用户投诉"一进二那么多只推了几个"）
   const msg = buildYiErMessage(toPush);
   if (!msg) return;
-  for (const x of toPush) {
+  // Historical dated observations retain their original display date.
+  const current = require('./src/core/learning-outcome-integrity').currentRelayRows('yier',toPush,S,ds,Date.now());
+  for (const x of current) {
     try { logSignal('yier', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { role: x.role, sector: x.sector, sealRatio: x.sealRatio })); } catch {}
   }
   // ⛔ 面板「一进二」卡片已经在上面的 refreshStrategyCards 里刷好了（含完整候选：
   //    主线强度/封单/资金/涨停逻辑），此处不再重复写 —— 推送与展示彻底分家。
   if (pushAll(msg, false, newsRecommendationSendOptions(toPush,{ private: true, newsCoverageRequired:false })) !== false) {
     yierSentDate = ds;
-    S.yierYesterday = { date: ds, items: toPush.map(x => ({ code: x.code, name: x.name, sector: x.sector, role: x.role, prob: x.prob })) };
+    S.yierYesterday = { date: ds, items: current.map(x => ({ code: x.code, name: x.name, sector: x.sector, role: x.role, prob: x.prob })) };
   }
 }
 
@@ -20491,13 +20493,15 @@ function pushLianbanRelay() {
   if (!toPush.length) return;
   const msg = buildLianbanRelayMessage(toPush);
   if (!msg) return;
-  for (const x of toPush) {
+  // Historical dated observations retain their original display date.
+  const current = require('./src/core/learning-outcome-integrity').currentRelayRows('lianban',toPush,S,ds,Date.now());
+  for (const x of current) {
     try { logSignal('lianban', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { role: x.role, sector: x.sector, sealRatio: x.sealRatio, level: x.level })); } catch {}
   }
   // ⛔ 同上面一进二：卡片已在 refreshStrategyCards 里刷新（推送被拦下面板照样有得看），此处不重复写。
   if (pushAll(msg, false, newsRecommendationSendOptions(toPush,{ private: true, newsCoverageRequired:false })) !== false) {
     erjinSanSentDate = ds;
-    S.lianbanYesterday = { date: ds, items: toPush.map(x => ({ code: x.code, name: x.name, sector: x.sector, role: x.role, prob: x.prob, level: x.level })) };
+    S.lianbanYesterday = { date: ds, items: current.map(x => ({ code: x.code, name: x.name, sector: x.sector, role: x.role, prob: x.prob, level: x.level })) };
   }
 }
 

@@ -1,0 +1,20 @@
+'use strict';
+// Check only the added distinction between observation eligibility and label integrity.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const baseline=require('./result.json'),I=require('../../../../src/core/learning-outcome-integrity');
+const [name,hash]=Object.entries(baseline.hashes)[0];
+const raw=fs.readFileSync(path.join(process.argv[2],name));
+assert.equal(require('node:crypto').createHash('sha256').update(raw).digest('hex'),hash);
+const {rows}=JSON.parse(raw),before=JSON.stringify(rows);
+const report=I.status(rows,{});
+assert.deepEqual(report.counts,baseline.status);
+const relay=report.evidenceReview.relayBase;
+assert.equal(relay.postClose,rows.length);
+assert.equal(relay.notSealed,baseline.byBase.notSealed.registered);
+assert.equal(relay.sealed,baseline.byBase.sealed.registered);
+assert.equal(relay.unknown,baseline.byBase.wrongDate.registered+baseline.byBase.missing.registered);
+const failures=rows.filter(r=>I.validSameDay(r)&&r.resolved.limitUp===false);
+assert.equal(failures.length,relay.notSealedWithNext);
+assert(failures.every(r=>r.originalIntegrity.validNext&&I.validNext(r)&&r.nd.limitUp===false));
+assert.equal(before,JSON.stringify(rows));
+console.log(JSON.stringify({relay,unchangedStatus:report.counts,failedNextSealRetained:failures.length,changedOriginals:0},null,2));

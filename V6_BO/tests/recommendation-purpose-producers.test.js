@@ -29,10 +29,50 @@ test('actual post-close relay producers retain dated observations rather than re
  for(const [name,key] of [['pushYiEr','yierList'],['pushLianbanRelay','lianbanList']]){
   const e=engine();e.c.S[key]=[dated(),dated({code:'000002',researchEvidence:null})];e.c[name]();
   assert.equal(e.sent.length,1,name);assert.match(e.sent[0][0],/盘后研究观察 2026-11-12/);
-  assert.equal(e.logged.length,1,'unattributed historical candidate is not registered as a qualified recommendation');
+  assert.equal(e.logged.length,0,'dated observations cannot become a new learning sample today');
   assert.equal(e.c.S[key].length,2,'observation display is preserved');
  }
 });
+function currentRelay(e,key,level=key==='yierList'?1:2,code='000001'){
+ const researchEvidence={tradeDate:'2026-11-13',source:'em',receivedAt:close-600000};
+ const row=dated({code,level,researchEvidence,maxLb:7});
+ const s=e.c.S;
+ s.ztDay='20261113';s[key==='yierList'?'yierAsOf':'lianbanAsOf']=s.ztDay;
+ s.ztPool.push({code,price:row.price,limitUpCount:level,sourceTradeDate:researchEvidence.tradeDate,
+  tradeDate:researchEvidence.tradeDate,src:'em',receivedAt:researchEvidence.receivedAt,researchEvidence:{...researchEvidence}});
+ s.ztPoolFetchOk=true;s.ztPoolSourceStatus={status:'ready',requestedTradeDate:researchEvidence.tradeDate,
+  sourceTradeDate:researchEvidence.tradeDate,receivedAt:researchEvidence.receivedAt};
+ return row;
+}
+for(const [name,key,cache] of [['pushYiEr','yierList','yierYesterday'],['pushLianbanRelay','lianbanList','lianbanYesterday']]){
+ test(name+' preserves the dated observation but only learns matching pool members',()=>{
+  const e=engine(),s=e.c.S;
+  const candidate=currentRelay(e,key);
+  s[key]=[candidate,dated({code:'000002'}),dated({code:'000003',researchEvidence:null})];
+  e.c[name]();
+  assert.equal(e.sent.length,1);assert.match(e.sent[0][0],/2026-11-13,2026-11-12/);
+  assert.deepEqual(e.logged.map(r=>r[1]),[candidate.code]);
+  assert.deepEqual(Array.from(s[cache].items,r=>r.code),[candidate.code]);
+  assert.equal(s[key].length,3);
+ });
+ test(name+' does not project missing, stale, duplicate or conflicting evidence as today',()=>{
+  for(const edit of [
+   s=>s.ztDay='20261112',s=>s[key==='yierList'?'yierAsOf':'lianbanAsOf']='20261112',
+   s=>s.ztPool[0].sourceTradeDate='2026-11-12',s=>s.ztPool[0].researchEvidence.receivedAt--,
+   s=>s.ztPool[0].researchEvidence.source='other',s=>s.ztPool[0].price++,s=>s.ztPool[0].limitUpCount++,
+   s=>s.ztPool.push(s.ztPool[0]),s=>s.ztPool=[],s=>s.ztPoolSourceStatus.receivedAt++,
+   s=>s.ztPoolSourceStatus.status='unavailable',s=>s.ztPool[0].sourceConflict=true,
+   s=>s.ztPoolFetchedAt=s.ztPool[0].receivedAt+1,
+   s=>{const at=Date.parse('2026-11-13T14:59:59+08:00');
+    s.ztPool[0].receivedAt=s.ztPool[0].researchEvidence.receivedAt=s.ztPoolSourceStatus.receivedAt=s[key][0].researchEvidence.receivedAt=at;},
+   s=>s.ztPool[0].researchEvidence.retracted=true,s=>s.ztPool[0].tradeDate='2026-11-12'
+  ]){
+   const e=engine(),s=e.c.S;s[key]=[currentRelay(e,key)];edit(s);e.c[name]();
+   assert.equal(e.logged.length,0,String(edit));assert.equal(e.sent.length,1);
+   assert(!s[cache]?.items.length);
+  }
+ });
+}
 test('actual daily-bar research broadcasts label the originating close and date, never a current quote',()=>{
  for(const [name,key] of [['pushZtPre','ztPre'],['pushSteadyUp','steadyUp'],['pushTrendScan','trendScan']]){
   const e=engine();e.c.S[key]=[dated()];e.c[name]();assert.equal(e.sent.length,1,name);
@@ -139,12 +179,12 @@ test('board-card consumers use one committed quote batch, not independent or cac
 });
 
 test('relay third-board height veto is per security and never vetoes eligible second boards',()=>{
- const e=engine();e.c.S.lianbanList=[dated({code:'000001',level:3,maxLb:4}),dated({code:'000002',level:2,maxLb:4})];
+ const e=engine();e.c.S.lianbanList=[{...currentRelay(e,'lianbanList',3),maxLb:4},{...currentRelay(e,'lianbanList',2,'000002'),maxLb:4}];
  e.c.pushLianbanRelay();assert.equal(e.sent.length,1);assert.equal(e.logged.length,1);assert.equal(e.logged[0][1],'000002');
  for(const maxLb of [4,undefined,NaN]){
   const blocked=engine();blocked.c.S.lianbanList=[dated({level:3,maxLb})];blocked.c.pushLianbanRelay();assert.equal(blocked.sent.length,0);
  }
- const allowed=engine();allowed.c.S.lianbanList=[dated({level:3,maxLb:7})];allowed.c.pushLianbanRelay();assert.equal(allowed.sent.length,1);
+ const allowed=engine();allowed.c.S.lianbanList=[currentRelay(allowed,'lianbanList',3)];allowed.c.pushLianbanRelay();assert.equal(allowed.sent.length,1);assert.equal(allowed.logged.length,1);
 });
 
 test('all five actual daily technical observation senders keep risk review independent of coverage freshness',()=>{
