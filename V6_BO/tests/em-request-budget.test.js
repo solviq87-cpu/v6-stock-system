@@ -183,12 +183,12 @@ test('automatic and concurrent full-market callers share one supplier round', as
 });
 
 test('bulk and individual Kline requests share the canonical in-flight entry', async () => {
-  const rows = Array.from({length: 7}, (_, n) => `2026-11-${String(n + 1).padStart(2, '0')},10,10,11,9,100,100000,2,0,0,1`);
-  const h = fixture({respond: () => ({body: JSON.stringify({data: {name: 'fixture', klines: rows}})})});
+  const qfqday = Array.from({length: 7}, (_, n) => [`2026-11-${String(n + 1).padStart(2, '0')}`,'10','10','11','9','100']);
+  const h = fixture({respond: () => ({body: JSON.stringify({data: {sz000001: {qfqday}}})})});
   const bulk = h.api.fetchKlineBulk(['000001'], 7), single = h.api.fetchKline('000001', 7);
   await h.advance(1); const [batch, item] = await Promise.all([bulk, single]);
   assert.equal(h.starts.length, 1); assert.equal(batch.map.get('000001'), item);
-  assert.equal(item.src, 'em'); assert.equal(item.rows[0].close, 10);
+  assert.equal(item.src, 'tx'); assert.equal(item.fallback, undefined); assert.equal(item.amountMethod,'close-times-volume-estimate'); assert.equal(item.rows[0].turnover,0); assert.equal(item.rows[0].close, 10);
   assert.equal(item.receivedAt,epoch); assert.equal(item.frequency,'1d');
 });
 
@@ -213,7 +213,7 @@ test('ordinary Eastmoney Kline circuit selects Tencent without an Eastmoney wire
   const h = fixture({respond: url => ({body:JSON.stringify(txBars)})});
   openEmCircuit(h);
   const p = h.api.fetchKline('000001', 2); await h.advance(1000);
-  const r = await p; assert.equal(r.src,'tx'); assert.equal(r.fallback,true);
+  const r = await p; assert.equal(r.src,'tx'); assert.equal(r.fallback,undefined);
   assert.equal(h.starts.length,1); assert.equal(new URL(h.starts[0].url).hostname,'web.ifzq.gtimg.cn');
 });
 test('empty Tencent response during ordinary Eastmoney circuit selects independent THS', async () => {
@@ -260,11 +260,11 @@ test('identical EM funds inputs share one request, distinct scopes do not merge'
  assert.equal(x[0].retrievedAt,y[0].retrievedAt);assert.notEqual(x[0],y[0]);
 });
 
-test('Eastmoney restriction does not prevent a valid independent Tencent Kline', async () => {
+test('Tencent primary: valid Tencent Kline never touches Eastmoney', async () => {
  const h=fixture({respond:url=>url.includes('eastmoney.com')?{status:429}:{body:JSON.stringify(txBars)}});
  const p=h.api.fetchKline('000001',2);await h.advance(4000);
- const r=await p;assert.equal(r.src,'tx');assert.equal(r.fallback,true);
- assert.equal(h.starts.filter(x=>x.url.includes('eastmoney.com')).length,1);
+ const r=await p;assert.equal(r.src,'tx');assert.equal(r.fallback,undefined);
+ assert.equal(h.starts.filter(x=>x.url.includes('eastmoney.com')).length,0);
  assert.ok(h.starts.some(x=>x.url.includes('gtimg.cn')));
 });
 test('Tencent restriction during EM circuit still permits independent THS, without retrying Tencent',async()=>{
@@ -272,4 +272,11 @@ test('Tencent restriction during EM circuit still permits independent THS, witho
  const p=h.api.fetchKline('000001',2);await h.advance(4000);
  assert.equal((await p).src,'ths');assert.equal(h.starts.length,2);
  assert.equal(h.starts.filter(x=>x.url.includes('gtimg.cn')).length,1);
+});
+
+test('empty Tencent falls back to Eastmoney reported amount', async () => {
+ const rows=['2026-11-10,10,10,11,9,100,100000,2,0,0,1','2026-11-11,10,10.2,11,9,110,112200,2,2,0.2,1.1'];
+ const h=fixture({respond:url=>url.includes('eastmoney.com')?{body:JSON.stringify({data:{name:'fixture',code:'000001',klines:rows}})}:{body:'{}'}});
+ const p=h.api.fetchKline('000001',2);await h.advance(4000);
+ const r=await p;assert.equal(r.src,'em');assert.equal(r.fallback,true);assert.equal(r.amountMethod,'reported');
 });

@@ -20,7 +20,7 @@ function context(names,extra={},now=friday){
 function wire(symbol='sh000001',at='20261113100000',price='3000',pct='1'){
  const f=Array(40).fill('0');Object.assign(f,{3:price,30:at,32:pct});return `v_${symbol}="${f.join('~')}";`;
 }
-function auction(data,now=friday){return context(['fetchAuctionTicks'],{get:async()=>({data})},now);}
+function auction(data,now=friday){return context(['fetchAuctionTicks','fetchAuctionTicksEM','fetchAuctionTicksTx','parseTxAuctionMinute','txMarket','txRaw'],{get:async()=>({data}),txJSON:async()=>null},now);}
 const bar=(stamp='2026-11-13 09:15',price='10')=>`${stamp},10,${price},10.2,9.8,0`;
 
 test('Tencent real index symbols map to stable public codes',async()=>{

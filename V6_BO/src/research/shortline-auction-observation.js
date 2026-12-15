@@ -1,6 +1,7 @@
 'use strict';
 
-// The native Eastmoney auction reader returns indicative one-minute quotes. A
+// The native Eastmoney auction reader (Tencent minute fallback, same shape)
+// returns indicative one-minute quotes. A
 // positive 09:25 observation that agrees with the independently verified daily
 // open can confirm the opening gap. It has no buyer-side or matched-amount feed.
 const CN=8*3600000;
@@ -24,7 +25,7 @@ function attachAuctionObservation(snapshot, ticks, now) {
   const cutoff=snapshot.latestClosed===true?now:Math.min(now,closing);
   if(!daily||!matches(daily,code,day)||bad(daily)||adjusted(daily)||daily.priceBasis!=='unadjusted'||!positive(daily.open)||
       !clock(daily.knownAt)||daily.knownAt<opening||daily.knownAt>cutoff||
-      ticks?.quoteSource!=='eastmoney-auction'||ticks.tradeDate!==day||
+      !['eastmoney-auction','tencent-auction'].includes(ticks?.quoteSource)||ticks.tradeDate!==day||
       (ticks.symbol!=null&&ticks.symbol!==code)||(ticks.code!=null&&ticks.code!==code)||
       bad(ticks)||adjusted(ticks)||!positive(ticks.preClose)||!clock(ticks.receivedAt)||ticks.receivedAt>cutoff||
       !Array.isArray(ticks.bars)||!ticks.bars.length||ticks.bars.length>11)return false;
@@ -53,7 +54,7 @@ function attachAuctionObservation(snapshot, ticks, now) {
   }
   snapshot.observedAtMs=Math.max(snapshot.observedAtMs,knownAt);
   snapshot.observedAt=wall(snapshot.observedAtMs);
-  snapshot.evidence.push('东财 '+day+' 09:25 竞价价格 '+final.price+' 元与未复权日开盘相符，竞价涨幅 '+gap+'%，竞价记录接收于 '+wall(ticks.receivedAt));
+  snapshot.evidence.push((ticks.quoteSource==='tencent-auction'?'腾讯':'东财')+' '+day+' 09:25 竞价价格 '+final.price+' 元与未复权日开盘相符，竞价涨幅 '+gap+'%，竞价记录接收于 '+wall(ticks.receivedAt));
   return true;
 }
 module.exports={attachAuctionObservation};

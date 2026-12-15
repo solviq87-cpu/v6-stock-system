@@ -12945,7 +12945,7 @@ function auctionLogSignalEvidence(row, au, recordedAt) {
   if(start===null||!Number.isFinite(start)||observedAt<start||observedAt>=end)
     return unknown('observation-outside-auction-phase');
   const sourceOK=phase===3?kind==='provider-opening-field-before-continuous'&&['eastmoney','tencent'].includes(r?.quoteSource)
-    :kind==='indicative-reference'&&r?.quoteSource==='eastmoney-auction';
+    :kind==='indicative-reference'&&['eastmoney-auction','tencent-auction'].includes(r?.quoteSource);
   if(!sourceOK||!r||r.code!==row.code||!clock(r.quoteAt)||!clock(r.receivedAt)||
      r.quoteAt<start||r.quoteAt>r.receivedAt||r.receivedAt>observedAt||
      typeof r.price!=='number'||!Number.isFinite(r.price)||r.price<=0||
