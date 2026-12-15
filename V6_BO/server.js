@@ -1938,8 +1938,9 @@ const FLOW_WIN = '当日累计';
 // ⛔ 只给阈值是"只有结论没有前提"的同类：到线只是**入选**，真要发到手机还得过胜率门 /
 //    每日条数闸门 / 模块节流，被拦下不会补发 —— 这句必须一起给用户看，否则「≥60%自动推送」
 //    是个假承诺（补涨龙全天实际最多 2 条）。
-const TICK_MS = 5000;                 // 主循环（信号扫描）
-const SECTORS_ZT_MS = 10 * 1000;      // 板块涨停池 —— jc 轮用户确认缩短到 10s（原 30s），配合 EM_BACKOFF 退避避免把自己打限流
+const {REFRESH_LAYERS}=require('./src/core/refresh-cadence'); // 刷新周期 SSOT（重点5s/板块流60s/全市场90s，见该模块三层口径）
+const TICK_MS = REFRESH_LAYERS.focus.producerMs; // 主循环（信号扫描）
+const SECTORS_ZT_MS = REFRESH_LAYERS.limitPool.producerMs;      // 板块涨停池 —— jc 轮用户确认缩短到 10s（原 30s），配合 EM_BACKOFF 退避避免把自己打限流
 // hw 轮（2026-10-15 用户「大单推送改实时」）：60s → 30s。
 //   jc 轮（2026-10-20）：30s → 10s，并新增 sectorsAgeSec 下发让面板/手机可见「几秒前」；若东财限流则自动退避沿用旧数据。
 //   TODO：腾讯/同花顺板块流作为辅助校验源（当前仅东财主源）。
@@ -19256,9 +19257,10 @@ async function refreshLimitReviewEvidence(expectedDate) {
     }
     S.ztReviewVerification={...S.ztReviewVerification,requestedDate};
     // 与盘中任务复用同一来源缓存及同一把sectorsZT锁，只补复盘资料，不跑策略/交易/推送。
+    const {SOURCE_CADENCE_MS}=require('./src/core/refresh-cadence');
     const [eastmoney,cls]=await Promise.all([
-      readMarketSource('limit-up-clock',session,SECTORS_ZT_MS,()=>em.fetchZTPool(requestedDate.replaceAll('-',''))),
-      readMarketSource('cls-review-pool',session,60000,()=>require('./src/core/cls-limit-up-pool').fetchClsLimitPool({date:requestedDate}))
+      readMarketSource('limit-up-clock',session,SOURCE_CADENCE_MS['limit-up-clock'],()=>em.fetchZTPool(requestedDate.replaceAll('-',''))),
+      readMarketSource('cls-review-pool',session,SOURCE_CADENCE_MS['cls-review-pool'],()=>require('./src/core/cls-limit-up-pool').fetchClsLimitPool({date:requestedDate}))
     ]);
     const finishedAt=Date.now();
     if(!Number.isSafeInteger(finishedAt)||finishedAt<attemptedAt)throw Error('核验时钟倒退');
@@ -19314,11 +19316,12 @@ async function refreshSectorsZT() {
   const _previousZtByCode = new Map([...(S.ztReviewPool || []),...(S.ztPool || [])].map(row => [row.code,row]));
   const sourceSession = require('./src/core/limit-review-verification').reviewSourceSession(_ztDay,Date.now());
   // First-seal/limit prices and slower board/review data have separate collection cadences.
+  const {SOURCE_CADENCE_MS}=require('./src/core/refresh-cadence');
   const [r1, r2, r3, r4] = await Promise.all([
-    readMarketSource('industry-flow', sourceSession, 60000, () => em.fetchSectorFlow(2)),
-    readMarketSource('concept-flow', sourceSession, 60000, () => em.fetchSectorFlow(3)),
-    readMarketSource('limit-up-clock', sourceSession, SECTORS_ZT_MS, () => em.fetchZTPool(_ztDay)),
-    readMarketSource('cls-review-pool', sourceSession, 60000,
+    readMarketSource('industry-flow', sourceSession, SOURCE_CADENCE_MS['industry-flow'], () => em.fetchSectorFlow(2)),
+    readMarketSource('concept-flow', sourceSession, SOURCE_CADENCE_MS['concept-flow'], () => em.fetchSectorFlow(3)),
+    readMarketSource('limit-up-clock', sourceSession, SOURCE_CADENCE_MS['limit-up-clock'], () => em.fetchZTPool(_ztDay)),
+    readMarketSource('cls-review-pool', sourceSession, SOURCE_CADENCE_MS['cls-review-pool'],
       () => require('./src/core/cls-limit-up-pool').fetchClsLimitPool({date:_ztDay}))
   ]);
   const ind = r1.status === 'fulfilled' ? r1.value : null;
@@ -19378,7 +19381,7 @@ async function refreshSectorsZT() {
   //    独立容错：跌停池拉了失败绝不拖死涨停池主流程；拉不到就保持旧值/空值，marketMood 退回自算并标注。
   try {
     if (typeof em.fetchDTCount === 'function') {
-    const outcome = await readMarketSource('limit-down-count', sourceSession, SECTORS_ZT_MS, () => em.fetchDTCount(_ztDay));
+    const outcome = await readMarketSource('limit-down-count', sourceSession, SOURCE_CADENCE_MS['limit-down-count'], () => em.fetchDTCount(_ztDay));
     if (outcome.status === 'rejected' && !outcome.reused) throw outcome.reason;
     const _dt = outcome.value;
     if (!outcome.reused && _dt && String(_dt.qdate) === String(_ztDay)) S.dtPool = { day: _ztDay, tc: _dt.tc, at: Date.now() };
@@ -21348,7 +21351,7 @@ async function init() {
     else if (m === 15 * 60) await pushDigest('close');
   }), 60 * 1000);
   // 每页 100 只、供应商至少间隔 1s。全 A 一轮需近一分钟，留出一轮间隔供其他任务和失败恢复。
-  tracedInterval('allstocks',guard('allStocks', async () => { if (isTradingTime()) await refreshAllStocks(); }), 90 * 1000);
+  tracedInterval('allstocks',guard('allStocks', async () => { if (isTradingTime()) await refreshAllStocks(); }), REFRESH_LAYERS.allMarket.producerMs);
   // ⛔ if 轮：A股四大指数 15s 实时 —— 市场情绪卡的秒级分量（全A快照 2 分钟一轮是数据源限制，
   //    指数不是；两路各标各的数据时刻，挂在情绪卡上让「实时到什么程度」可见）。
   // The independent exchange-session clock starts the index collector on listen.
@@ -21456,7 +21459,7 @@ async function init() {
   tracedInterval('myrules',guard('myrules', async () => { if (isDataWindow()) { try { await computeMyRules(120); } catch (e) { console.error('[myrules] 定时扫描失败:', e && e.message); } } }), MYRULES_SCAN_MS);
   // 启动后补跑一次（⛔ 只挂定时器不挂启动链会丢首次结果；30s 延后等行情/涨停池先回来）
   setTimeout(() => { if (isDataWindow()) computeMyRules(120).catch(e => console.error('[myrules] 首次扫描失败:', e && e.message)); }, 30000);
-  tracedInterval('global',guard('global', async () => { if (isDataWindow()) await refreshGlobal(); }), 60000);
+  tracedInterval('global',guard('global', async () => { if (isDataWindow()) await refreshGlobal(); }), REFRESH_LAYERS.global.producerMs);
   // 大盘 beta：学习和失败率控制都要拿它当基准，必须每天有值（普跌日才不会误伤选股模型）
   fetchMarketBeta().then(b => { if (b) console.log('[beta] 今日大盘基准已记录:', JSON.stringify(b)); })
     .catch(() => {});
@@ -23004,9 +23007,9 @@ const _httpBootstrap = createDashboardServer({
     // 仅隔离集成测试使用：跳过外部行情拉取、推送和定时任务，真实启动仍执行 init()。
     if (process.env.V6_ISOLATED_BOOT_SMOKE !== '1') {
       _scheduleTrace.expect([
-        ['market-tick',TICK_MS],['sectorszt',SECTORS_ZT_MS],['digest',60000],['allstocks',90000],
+        ['market-tick',TICK_MS],['sectorszt',SECTORS_ZT_MS],['digest',60000],['allstocks',REFRESH_LAYERS.allMarket.producerMs],
         ['holdings',HOLD_WATCH_MS],['pool',POOL_REBUILD_MS],['myrules',MYRULES_SCAN_MS],
-        ['global',60000],['breadth',300000],['news',120000],['session-index',5000],
+        ['global',REFRESH_LAYERS.global.producerMs],['breadth',300000],['news',120000],['session-index',5000],
         ['decision-cross-check',30000],['paper-conditions',5000],['decision-background',60000],
         ['daily-pick-review',15000],['center-evidence',5000],['risk-participation',5000],['execution-evidence',5000],
         ['model-feedback',5000],['runtime-acceptance',60000]
@@ -27871,7 +27874,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     const _g = (name, fn) => {
       if (_taskBusy.has(name)) { _skipped.push(name); return Promise.resolve(); }
       const admission=panelRefreshPolicy.admit(name);
-      if(!admission.allowed){_cached.push({module:name,retryAfterMs:admission.retryAfterMs});return Promise.resolve();}
+      if(!admission.allowed){_cached.push({module:name,retryAfterMs:admission.retryAfterMs,intervalMs:admission.intervalMs??null,nextAllowedAt:admission.nextAllowedAt??null,degraded:true});return Promise.resolve();}
       return guard(name,()=>_stockPoolPublicationContext.run({authorize:()=>isEditorReq(req,_rfTok)},fn))();
     };
     if(mod==='stocks')tasks.push(_g('allStocks',()=>refreshAllStocks()));
