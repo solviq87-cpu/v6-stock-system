@@ -14,8 +14,8 @@ const projectionProofs=new WeakMap();
 // The scheduled perception and post-dispatch seal must also bind the raw
 // originals, not only their metadata envelope. Never expose their private
 // paths. The fixed registry bounds this read to four inputs of at most 5 MiB.
-function originalMarketInputIdentities(evidence,{readyKeys=null}={}){
- return KEYS.filter(key=>!readyKeys||readyKeys.includes(key)).map(key=>{
+function originalMarketInputIdentities(evidence,{readyKeys=null}={},keys=KEYS){
+ return keys.filter(key=>!readyKeys||readyKeys.includes(key)).map(key=>{
   const original=evidence?.[key];
   if(!original||(!Object.hasOwn(original,'originalEvidenceFile')&&
    !Object.hasOwn(original,'originalFileSha256')))
