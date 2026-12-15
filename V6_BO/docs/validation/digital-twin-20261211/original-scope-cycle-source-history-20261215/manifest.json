@@ -1,0 +1,23 @@
+{
+  "audits": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/audit.json",
+      "sha256": "754c83fe911c62e24e4deeb81be1557a2c5c73d20949ae925bd66c3e6d6d5e21"
+    }
+  ],
+  "path": "V6_BO/src/core/factor-daily-research-cycle.js",
+  "current": {
+    "bytes": 38956,
+    "sha256": "45ed1c0553403199e64defffe1c53715e986316e8f10c2c58fa11a07094050cb"
+  },
+  "archive": "V6_BO/docs/validation/digital-twin-20261211/original-scope-cycle-source-history-20261215/factor-daily-research-cycle.original.js.gz",
+  "archiveEncoding": "gzip",
+  "original": {
+    "bytes": 37700,
+    "sha256": "655dc34dfe98509f30e1b35377ae5042b6654e5a712ff857761092c51e989fdb"
+  },
+  "compressed": {
+    "bytes": 12700,
+    "sha256": "c133bebfaddbdba7b15a5156f039f32dc148a1ccb3ce49ca35c286d221d92a66"
+  }
+}

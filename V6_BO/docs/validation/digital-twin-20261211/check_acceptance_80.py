@@ -226,6 +226,8 @@ def validate(data, projection_only=False):
                                 ('historicalSimilarEntityQueryBindings20261214', 1),
                             'V6_BO/src/core/evolution-research-statistics.js':
                                 ('historicalEvolutionResearchStatisticsBindings20261215', 1),
+                            'V6_BO/src/core/factor-daily-research-cycle.js':
+                                ('historicalOriginalScopeMarketCycleBindings20261215', 1),
                             'V6_BO/src/core/final-evaluation-evidence.js':
                                 ('historicalFinalEvaluationEvidenceBindings20261214', 1),
                             'V6_BO/src/core/final-evaluation-artifacts.js':

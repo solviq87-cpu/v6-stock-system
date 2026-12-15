@@ -22327,5 +22327,9 @@
   "historicalResearchWorkspaceStoreBindings20261215": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/research-workspace-store-source-history-20261215/manifest.json",
     "sha256": "a3644892dbc792aefc550e82c8ff782e0e993b7e84ce8b91c78f67fbd79b2ca0"
+  },
+  "historicalOriginalScopeMarketCycleBindings20261215": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/original-scope-cycle-source-history-20261215/manifest.json",
+    "sha256": "cba4d60f2782ab243ffc9ed60e66ff86f459813e5a83a20e3ab4e2020609c3dd"
   }
 }
