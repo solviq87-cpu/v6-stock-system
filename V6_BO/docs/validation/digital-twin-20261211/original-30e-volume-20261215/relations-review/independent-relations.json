@@ -1,0 +1,249 @@
+{
+  "planCommit": "0d13825bce361bd7d774f917a9b461e65d0de02f",
+  "planSha256": "8ddec568b9d12286f6794b48624b54dfc4e162eb779499312765eba66a574c37",
+  "readoutSha256": "10c591f0e98d11cc11c35903fed5cd6815e441d08284baaabd50b4103d869a6a",
+  "readoutCommit": "899ec08c21afe417e92146aedcf2e881732eb001",
+  "reviewedKnownDay": "2026-12-13",
+  "window": [
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11"
+  ],
+  "cases": [
+    {
+      "symbol": "600050",
+      "relations": [
+        "below",
+        "below",
+        "below",
+        "below",
+        "below",
+        "below",
+        "above",
+        "above",
+        "above"
+      ],
+      "binding": {
+        "inputSha256": "5cfbb3959987826419c990d0fda5befd0d02c7fc2ab1329b1f60f7e5c38dc4e9",
+        "labelsSha256": "fdc2399b41f38d38932f115bbd1047c0bd24c9f853155eb245d94658c1478c5e",
+        "rawSha256": "13e660cc6cc8bb1fab48c8c1a840214a0fa6e9c21a90903c3d3cb3608d0b3104",
+        "firstKnownAt": 1797067656732,
+        "provider": "tencent",
+        "priceBasis": "unadjusted",
+        "usagePermission": "private-research permission-pending",
+        "from": "2024-11-21",
+        "through": "2026-12-11"
+      },
+      "counts": {
+        "below": 6,
+        "above": 3
+      },
+      "derivedKnownDay": "2026-12-13",
+      "status": "recovered-observed",
+      "anchor": "2026-12-01",
+      "date": "2026-12-09",
+      "confirmation": "2026-12-10",
+      "sessionsFromAnchor": 6,
+      "crossings": [
+        {
+          "date": "2026-12-09",
+          "nextDate": "2026-12-10",
+          "outcome": "confirmed",
+          "distance": 6
+        }
+      ]
+    },
+    {
+      "symbol": "600276",
+      "relations": [
+        "below",
+        "below",
+        "below",
+        "below",
+        "above",
+        "below",
+        "below",
+        "below",
+        "below"
+      ],
+      "binding": {
+        "inputSha256": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+        "labelsSha256": "7e1c28283b9b01aa6321822d9a2367bdc59aaf22729e94c8c43e28d1bcf11527",
+        "rawSha256": "11cd2f7057239759676d5f07675b4f5b972c78ac09d6f016883518740ede897b",
+        "firstKnownAt": 1797067652788,
+        "provider": "tencent",
+        "priceBasis": "unadjusted",
+        "usagePermission": "private-research permission-pending",
+        "from": "2024-11-21",
+        "through": "2026-12-11"
+      },
+      "counts": {
+        "below": 8,
+        "above": 1
+      },
+      "derivedKnownDay": "2026-12-13",
+      "status": "not-recovered-in-window",
+      "anchor": "2026-12-01",
+      "date": null,
+      "confirmation": null,
+      "sessionsFromAnchor": null,
+      "crossings": [
+        {
+          "date": "2026-12-07",
+          "nextDate": "2026-12-08",
+          "outcome": "isolated-then-below",
+          "distance": 4
+        }
+      ]
+    },
+    {
+      "symbol": "600519",
+      "relations": [
+        "below",
+        "below",
+        "below",
+        "above",
+        "above",
+        "below",
+        "below",
+        "below",
+        "above"
+      ],
+      "binding": {
+        "inputSha256": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a",
+        "labelsSha256": "5c291bd941b16650afd4ba534db2ba9362839920df0d5c93a28cb90f782cb8bc",
+        "rawSha256": "d3707f4018097bf4c58f9552581489acabba7f988f2ad06c3936dd1b9a8a62dd",
+        "firstKnownAt": 1797067651422,
+        "provider": "tencent",
+        "priceBasis": "unadjusted",
+        "usagePermission": "private-research permission-pending",
+        "from": "2024-11-21",
+        "through": "2026-12-11"
+      },
+      "counts": {
+        "below": 6,
+        "above": 3
+      },
+      "derivedKnownDay": "2026-12-13",
+      "status": "recovered-observed",
+      "anchor": "2026-12-01",
+      "date": "2026-12-04",
+      "confirmation": "2026-12-07",
+      "sessionsFromAnchor": 3,
+      "crossings": [
+        {
+          "date": "2026-12-04",
+          "nextDate": "2026-12-07",
+          "outcome": "confirmed",
+          "distance": 3
+        },
+        {
+          "date": "2026-12-11",
+          "nextDate": null,
+          "outcome": "unconfirmed-last",
+          "distance": 8
+        }
+      ]
+    },
+    {
+      "symbol": "601012",
+      "relations": [
+        "below",
+        "below",
+        "below",
+        "below",
+        "below",
+        "below",
+        "below",
+        "below",
+        "above"
+      ],
+      "binding": {
+        "inputSha256": "492164b468ba45194e7cd92a6bb8de2e908523d914749e6125805e0b5553b3a1",
+        "labelsSha256": "0ca2e3ad62b5dd7eb4eb865f8b37babb3f130b5677e89c0afcc4aae52e000426",
+        "rawSha256": "20d62a1ed7f64f2202e6c84dec134fbc4c88bd8d2b773d6c64cf4985405c3132",
+        "firstKnownAt": 1797067655665,
+        "provider": "tencent",
+        "priceBasis": "unadjusted",
+        "usagePermission": "private-research permission-pending",
+        "from": "2024-11-21",
+        "through": "2026-12-11"
+      },
+      "counts": {
+        "below": 8,
+        "above": 1
+      },
+      "derivedKnownDay": "2026-12-13",
+      "status": "crossing-unconfirmed",
+      "anchor": "2026-12-01",
+      "date": null,
+      "confirmation": null,
+      "sessionsFromAnchor": null,
+      "crossings": [
+        {
+          "date": "2026-12-11",
+          "nextDate": null,
+          "outcome": "unconfirmed-last",
+          "distance": 8
+        }
+      ]
+    }
+  ],
+  "scope": [
+    "600000",
+    "600050",
+    "600276",
+    "600519",
+    "601012"
+  ],
+  "unknown": [
+    {
+      "symbol": "600000",
+      "status": "unknown-no-comparable-relation-series",
+      "marketDate": "2026-12-11",
+      "originalLastVolumeShares": 66600900
+    }
+  ],
+  "order": [
+    {
+      "date": "2026-12-04",
+      "symbols": [
+        "600519"
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "symbols": [
+        "600050"
+      ]
+    }
+  ],
+  "counts": {
+    "knownSymbols": 4,
+    "unknownSymbols": 1,
+    "knownRelations": 36,
+    "expectedScopeRelations": 45,
+    "recovered": 2,
+    "notRecovered": 1,
+    "endpointUnconfirmed": 1
+  },
+  "inheritedReadoutIndependentComparisons": 37296,
+  "recalculatedOriginalBars": 0,
+  "recalculatedLabels": 0,
+  "authorConsumerRuns": 0,
+  "marketRequests": 0,
+  "authorComparison": {
+    "commit": "3342cbf18de1b78edc6192f1bb8fe1b7ccc67d02",
+    "sha256": "186e04aa2d4c77016c6f478c6a5db9e3ad45467f54742fbd5a85157e4f0e86e9",
+    "observedRelationsMatched": 36,
+    "seriesFingerprintsMatched": 4,
+    "unresolvedRelations": 9,
+    "differences": []
+  }
+}

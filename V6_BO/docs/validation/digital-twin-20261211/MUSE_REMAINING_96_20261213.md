@@ -1,10 +1,10 @@
-# 原80/452当前未验条件投影
+# 原 80/452 候选剩余 53 条
 
-正式dev5527（继承#1120/#1122）为48/80、398/452，剩32整项、54条件，分别统计。当前本组新增验收0；原80标题/452原句、398已验条件完整对象及所有历史audit保持。
+正式 dev5527 为 48/80、398/452，余 32 整项、54 条件。本次仅 [30.e 有限研究](original-30e-volume-20261215/REGISTRATION.md)进入候选。准确集成门禁及正常合并前，正式计数保持不变。候选为 48/80、399/452，余 32 整项、53 条件，原整项 30 和 54 均未签。
 
-按用户最新要求分[两批执行](original-rerun-gap-continuation-20261215/TWO_BATCH_EXECUTION.md)：策略样本评价29条、数据行情状态恢复25条。当前17工程键均有原consumer，但不等原80.p十五产物全实际运行；研究路径身份和未知按自身窗口分列，不增加策略、账户或原验收条件。
+[原两批执行分组](original-rerun-gap-continuation-20261215/TWO_BATCH_EXECUTION.md)保留 29+25 全部成员。下列候选剩余为策略样本评价 29 条、数据行情状态恢复 24 条。原 17 个工程键均有消费者，原 80.p 的 15 个产物仍须各自的实际运行证据。研究路径按原窗口分别列示，不增加策略、账户或原条件。
 
-54行原文前快照与60/81/83历史保留；[原范围逐条核查](original-rerun-gap-continuation-20261215/SUGGESTIONS.md)为97时点建议，下面本行已续接17键/研究路径最新进展。原件未保存/未取得和未到期才记具体缺口，可自行方法/接线不泛挂外阻；不重开09.b/14.a/47.b。
+[登记前 54 条原文](original-30e-volume-20261215/before-registration/remaining54.md)及 60、81、83 条历史快照保留。[原范围核查](original-rerun-gap-continuation-20261215/SUGGESTIONS.md)记录 97 时点建议。现行条目已接续 17 键及研究路径身份，缺件和未到期情况按各原句保留，不重开 09.b、14.a、47.b。
 
 ## 04.a｜历史全市场重演
 
@@ -350,7 +350,7 @@
 
 状态：未逐条件验收；继承分类：B；责任：C策略注册/原runner；DAT/QS；DTL。
 
-依据：已继承：已有4正式体系、54叶（8原生叶/36研究36/10战法）角色盘点；两环境108格6观察102未知、七环境378格无证实观察；矩阵覆盖/采样/截点已修。 当前剩余：缺各叶实际所需输入与环境原件/同窗成熟后效，另三自适应规则及反转对照在原全策略分母中的角色尚需明确；不是已有46研究ID全缺。 最新接线已核原13条已有入口身份与实际publicAudit返回，同源错指纹拒绝，缺件/未启用保未知或未运行；原角色确认不再等待，旧9/22/0仅原linked三ID，不移名或重跑。
+依据：已继承：已有4正式体系、54叶（8原生叶/36研究36/10战法）角色盘点；两环境108格6观察102未知、七环境378格无证实观察；矩阵覆盖/采样/截点已修。 当前剩余：缺各叶实际所需输入与环境原件/同窗成熟后效；不是已有46研究ID全缺。 最新接线已核原13条已有入口身份与实际publicAudit返回，同源错指纹拒绝，缺件/未启用保未知或未运行；原角色确认不再等待，旧9/22/0仅原linked三ID，不移名或重跑。
 
 接线：原代码角色已自足核明并接到existingResearchPaths：保旧54叶/四账户，公开历史解释8路径、forward审计按validate/linked/quality/confirmation原开关逐项记运行与未运行；自适应三规则和RSV原账本入口分列，RSV同源别名仅一次。各自期限/环境/基准/模型分列，不混统一公平格；不再把C/QS确认角色当外部前置。
 
@@ -397,20 +397,6 @@
 接线：基准与确认判据可由本研究线固定；已有projectRecoveryOrder sector入口可接，不挂外部QS审批。
 
 解除/完成条件：DAT/C给同一固定主题的缺日原测量/可核身份，DTL按固定基准研究顺序及未恢复；源标签误标依errata纠正说明，不改旧结果。
-
-源码/证据：`V6_BO/src/core/observed-market-regime.js`；`V6_BO/src/core/market-regime.js`；`V6_BO/src/core/market-mechanism-risk.js`；`V6_BO/src/core/market-linkage-history.js`；`V6_BO/src/core/research-workspace.js`；`V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`。
-
-## 30.e｜市场风险恢复研究
-
-分析成交量恢复顺序
-
-状态：未逐条件验收；继承分类：B；责任：DAT/C各维来源；QS恢复合同；DTL。
-
-依据：已继承：原五股成交量观测与市场history14日成交额材料、30.h真实股数/手数接线能力继承。 当前剩余：现存市场amount为亿元成交额，不是股数/手数，指数序列无所需逐日量；缺同范围真实成交量恢复序列。
-
-接线：量基准与确认规则可自行冻结，沿现有volume入口；成交额代理可另明示研究但不能直接签原成交量。
-
-解除/完成条件：DAT/C补所研究范围同单位真实成交量及首知，QS/DTL按固定参考分析恢复/未恢复，不以资金或分钟缺失阻该维。
 
 源码/证据：`V6_BO/src/core/observed-market-regime.js`；`V6_BO/src/core/market-regime.js`；`V6_BO/src/core/market-mechanism-risk.js`；`V6_BO/src/core/market-linkage-history.js`；`V6_BO/src/core/research-workspace.js`；`V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`。
 
@@ -462,7 +448,7 @@
 
 状态：未逐条件验收；继承分类：B；责任：C策略注册/原runner；DAT/QS；DTL。
 
-依据：已继承：46项研究目录与54叶已识别；三日线战法各94判断、研究36及7评分战法旧窗unknown；原截点/预算修复及独审继承。 当前剩余：研究36各自所需资金/财务/分钟竞价/板块/评分的时点原件未齐；三个自适应规则和反转比较路线的并列/变体角色需明确。 最新接线已核原13条已有入口身份与实际publicAudit返回，同源错指纹拒绝，缺件/未启用保未知或未运行；原角色确认不再等待，旧9/22/0仅原linked三ID，不移名或重跑。
+依据：已继承：46项研究目录与54叶已识别；三日线战法各94判断、研究36及7评分战法旧窗unknown；原截点/预算修复及独审继承。 当前剩余：研究36各自所需资金/财务/分钟竞价/板块/评分的时点原件未齐。 最新接线已核原13条已有入口身份与实际publicAudit返回，同源错指纹拒绝，缺件/未启用保未知或未运行；原角色确认不再等待，旧9/22/0仅原linked三ID，不移名或重跑。
 
 接线：原代码角色已自足核明并接到existingResearchPaths：保旧54叶/四账户，公开历史解释8路径、forward审计按validate/linked/quality/confirmation原开关逐项记运行与未运行；自适应三规则和RSV原账本入口分列，RSV同源别名仅一次。各自期限/环境/基准/模型分列，不混统一公平格；不再把C/QS确认角色当外部前置。
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "purpose": "原80/452剩54条件当前投影，正式基线5527（继承#1120/#1122）为48整项、398条件，余32整项/54条件。用户已要求两批执行：策略样本评价29、数据行情状态恢复25；不增原条件。本次维护原17工程键/原研究路径角色及54行真实缺口，新增验收0。旧54/60/81/83快照保留。",
+  "purpose": "原80/452候选剩余53条的当前投影。正式dev5527为48/80、398/452，余32整项、54条件。仅30.e新增有限研究候选，正常合并前不计正式。候选为48/80、399/452，余32整项，第一批29条、第二批24条。历史54条及原29+25分组保留。",
   "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
   "canonicalPath": "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
   "originalItems": 80,
@@ -49,7 +49,7 @@
     "54",
     "80"
   ],
-  "remainingConditions": 54,
+  "remainingConditions": 53,
   "historicalClassificationIntersection": {
     "A": 2,
     "B": 57,
@@ -1004,7 +1004,7 @@
       "originalRequirement": "全部现有策略按环境建立历史表现矩阵",
       "originalVerificationUnchanged": "未逐条件验收",
       "category": "B",
-      "reason": "已继承：已有4正式体系、54叶（8原生叶/36研究36/10战法）角色盘点；两环境108格6观察102未知、七环境378格无证实观察；矩阵覆盖/采样/截点已修。 当前剩余：缺各叶实际所需输入与环境原件/同窗成熟后效，另三自适应规则及反转对照在原全策略分母中的角色尚需明确；不是已有46研究ID全缺。 最新接线已核原13条已有入口身份与实际publicAudit返回，同源错指纹拒绝，缺件/未启用保未知或未运行；原角色确认不再等待，旧9/22/0仅原linked三ID，不移名或重跑。",
+      "reason": "已继承：已有4正式体系、54叶（8原生叶/36研究36/10战法）角色盘点；两环境108格6观察102未知、七环境378格无证实观察；矩阵覆盖/采样/截点已修。 当前剩余：缺各叶实际所需输入与环境原件/同窗成熟后效；不是已有46研究ID全缺。 最新接线已核原13条已有入口身份与实际publicAudit返回，同源错指纹拒绝，缺件/未启用保未知或未运行；原角色确认不再等待，旧9/22/0仅原linked三ID，不移名或重跑。",
       "entryRefs": [
         "native",
         "capture",
@@ -1140,53 +1140,6 @@
       ],
       "wiringStatus": "基准与确认判据可由本研究线固定；已有projectRecoveryOrder sector入口可接，不挂外部QS审批。",
       "releaseCondition": "DAT/C给同一固定主题的缺日原测量/可核身份，DTL按固定基准研究顺序及未恢复；源标签误标依errata纠正说明，不改旧结果。",
-      "owner": "DAT/C各维来源；QS恢复合同；DTL",
-      "existingConsumers": [
-        "classifyObservedMarket",
-        "classifyMarket",
-        "enrichMarketLinkageHistory",
-        "workspaceView",
-        "exportResearch",
-        "runNativeDaily",
-        "attributeIndependentStrategies",
-        "replayNativeStrategyEvidence",
-        "createArchiveMonitor",
-        "runDailyCycle",
-        "runProspectiveShadowResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/observed-market-regime.js",
-        "V6_BO/src/core/market-regime.js",
-        "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/src/core/market-linkage-history.js",
-        "V6_BO/src/core/research-workspace.js",
-        "V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json",
-        "V6_BO/src/core/native-strategy-daily-runner.js",
-        "V6_BO/src/core/independent-strategy-attribution.js",
-        "V6_BO/src/core/strategy-evidence-replay.js",
-        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
-        "V6_BO/src/core/factor-daily-research-cycle.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "30.e",
-      "originalTaskNumber": "30",
-      "originalTaskTitle": "市场风险恢复研究",
-      "originalRequirement": "分析成交量恢复顺序",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "已继承：原五股成交量观测与市场history14日成交额材料、30.h真实股数/手数接线能力继承。 当前剩余：现存市场amount为亿元成交额，不是股数/手数，指数序列无所需逐日量；缺同范围真实成交量恢复序列。",
-      "entryRefs": [
-        "market",
-        "linkage",
-        "native",
-        "capture"
-      ],
-      "wiringStatus": "量基准与确认规则可自行冻结，沿现有volume入口；成交额代理可另明示研究但不能直接签原成交量。",
-      "releaseCondition": "DAT/C补所研究范围同单位真实成交量及首知，QS/DTL按固定参考分析恢复/未恢复，不以资金或分钟缺失阻该维。",
       "owner": "DAT/C各维来源；QS恢复合同；DTL",
       "existingConsumers": [
         "classifyObservedMarket",
@@ -1359,7 +1312,7 @@
       "originalRequirement": "全部现有研究策略独立历史验证",
       "originalVerificationUnchanged": "未逐条件验收",
       "category": "B",
-      "reason": "已继承：46项研究目录与54叶已识别；三日线战法各94判断、研究36及7评分战法旧窗unknown；原截点/预算修复及独审继承。 当前剩余：研究36各自所需资金/财务/分钟竞价/板块/评分的时点原件未齐；三个自适应规则和反转比较路线的并列/变体角色需明确。 最新接线已核原13条已有入口身份与实际publicAudit返回，同源错指纹拒绝，缺件/未启用保未知或未运行；原角色确认不再等待，旧9/22/0仅原linked三ID，不移名或重跑。",
+      "reason": "已继承：46项研究目录与54叶已识别；三日线战法各94判断、研究36及7评分战法旧窗unknown；原截点/预算修复及独审继承。 当前剩余：研究36各自所需资金/财务/分钟竞价/板块/评分的时点原件未齐。 最新接线已核原13条已有入口身份与实际publicAudit返回，同源错指纹拒绝，缺件/未启用保未知或未运行；原角色确认不再等待，旧9/22/0仅原linked三ID，不移名或重跑。",
       "entryRefs": [
         "native",
         "capture",
@@ -2230,7 +2183,7 @@
   },
   "currentClassificationIntersection": {
     "E": 17,
-    "B": 33,
+    "B": 32,
     "D": 3,
     "null": 1
   },
@@ -2325,5 +2278,61 @@
       "D": 3,
       "null": 1
     }
+  },
+  "priorSummaryBeforeVolume30e20261215": {
+    "purpose": "原80/452剩54条件当前投影，正式基线5527（继承#1120/#1122）为48整项、398条件，余32整项/54条件。用户已要求两批执行：策略样本评价29、数据行情状态恢复25；不增原条件。本次维护原17工程键/原研究路径角色及54行真实缺口，新增验收0。旧54/60/81/83快照保留。",
+    "remainingConditions": 54,
+    "remainingWholeItemNumbers": [
+      "04",
+      "09",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "20",
+      "21",
+      "22",
+      "23",
+      "25",
+      "26",
+      "27",
+      "28",
+      "30",
+      "31",
+      "32",
+      "40",
+      "41",
+      "42",
+      "44",
+      "45",
+      "48",
+      "49",
+      "51",
+      "53",
+      "54",
+      "80"
+    ],
+    "currentClassificationIntersection": {
+      "E": 17,
+      "B": 33,
+      "D": 3,
+      "null": 1
+    }
+  },
+  "volume30eCandidate": {
+    "condition": "30.e",
+    "candidateOnlyUntilNormalMerge": true,
+    "candidateWhole": 48,
+    "candidateConditions": 399,
+    "audit": {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/audit.json",
+      "sha256": "44a759857ffc7bca7f68d41e05526c43bf1453c4038a09d479bada8ef6e446e9",
+      "newConditionCount": 1
+    },
+    "remaining54Snapshot": "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/before-registration/remaining54.json"
   }
 }

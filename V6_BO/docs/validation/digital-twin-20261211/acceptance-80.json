@@ -1586,6 +1586,13 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/README.md",
       "summary": "仅签真实留存登记成功事件的原形成字段回顾描述：auczt当日封板6条的原score范围29–41、原模型估值8–10，15条未封中11条亦重合；一进二同日确认封住组的次日封19/未封37，原估值中位数92/91、封单比0.46/0.49且分布重叠。输入来自原登记，未用后效生成特征；事后探索范围、版本、选择/剪枝和来源冲突保留，不据重合取值制定新门槛，不签独占特征、统计优势、因果、概率校准、样本外有效或策略晋级。",
       "testedVersion": "冻结原研究/修前失败/独审准确版本及字节见本audit；统一候选准确head门禁与正常合并沿#168"
+    },
+    {
+      "id": "E-ORIGINAL-20261215-30-E",
+      "kind": "原30.e相对成交量顺序研究及两份独立复核",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/REGISTRATION.md",
+      "summary": "仅限原五股在2026-12-01至12-11九个声明会话中的相对成交量恢复顺序。原分母45个证券日，四股36个合资格关系为当日量对本股不含当日的前20根均量。原包、收据、时钟及股数单位逐股绑定，继承原独验，独立复核36个关系及4个序列指纹。以首个低于均量的观察日为锚，锚后达到或超过均量且下一会话保持才确认。600519在12/04越线、12/07确认，先于600050的12/09越线、12/10确认。600519在12/08回落，12/11再越线无后继。600276窗内未恢复，601012末端未确认，600000九日关系未知。序标仅保留比较关系，无法推出绝对量、强度或持续性。仅为事后描述，不签全市场总量、跨维恢复、真实谷底或极端结束、30.a或整项30、历史可知性、供应商或用途认证、预测、训练、交易或收益效果。",
+      "testedVersion": "研究计划0d13825b，结果3342cbf1。仅原30.e为候选，正式48/398不变。准确集成门禁与正常合并以#168为准。"
     }
   ],
   "knownData": [
@@ -6667,7 +6674,29 @@
         "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-capital/verify.txt",
         "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/capital-independent/REVIEW-c8a.md",
         "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/capital-independent/check-capital-identity.py",
-        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/capital-independent/identity-result.json"
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/capital-independent/identity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/REGISTRATION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/PLAN.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/run.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/RESULT.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/scope-review/REVIEW-3342.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/scope-review/identity-review.py",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/scope-review/identity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/relations-review/REVIEW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/relations-review/review_relations.py",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/relations-review/independent-relations.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/before-registration/remaining54.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/before-registration/remaining54.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/before-registration/two-batches54.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/before-registration/two-batches54.md",
+        "V6_BO/docs/validation/digital-twin-20261211/volume-observation-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/volume-observation-20261212-review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/readout.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/consumer.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/independent.py",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/generate-readout.py"
       ],
       "evidence": [
         "E-DATA",
@@ -6675,7 +6704,8 @@
         "E-REMAINING-AUDIT-DATA",
         "E-ORIGINAL-20261215-30-B",
         "E-ORIGINAL-20261215-30-H",
-        "E-ORIGINAL-FOLLOWUP-20261215-30-C"
+        "E-ORIGINAL-FOLLOWUP-20261215-30-C",
+        "E-ORIGINAL-20261215-30-E"
       ],
       "knownLimits": [
         "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。",
@@ -6716,8 +6746,11 @@
         {
           "id": "30.e",
           "requirement": "分析成交量恢复顺序",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-ORIGINAL-20261215-30-E"
+          ],
+          "proofLimit": "仅限原五股在2026-12-01至12-11九个声明会话中的相对成交量恢复顺序。原分母45个证券日，四股36个合资格关系为当日量对本股不含当日的前20根均量。原包、收据、时钟及股数单位逐股绑定，继承原独验，独立复核36个关系及4个序列指纹。以首个低于均量的观察日为锚，锚后达到或超过均量且下一会话保持才确认。600519在12/04越线、12/07确认，先于600050的12/09越线、12/10确认。600519在12/08回落，12/11再越线无后继。600276窗内未恢复，601012末端未确认，600000九日关系未知。序标仅保留比较关系，无法推出绝对量、强度或持续性。仅为事后描述，不签全市场总量、跨维恢复、真实谷底或极端结束、30.a或整项30、历史可知性、供应商或用途认证、预测、训练、交易或收益效果。"
         },
         {
           "id": "30.f",
@@ -21108,8 +21141,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 238,
-    "newCatalogReferences": 127,
+    "catalogAfter": 239,
+    "newCatalogReferences": 128,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -21144,7 +21177,7 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 1346,
+    "assetPathsAfter": 1371,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
@@ -21302,8 +21335,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 238,
-    "newCatalogReferences": 121,
+    "catalogAfter": 239,
+    "newCatalogReferences": 122,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -21739,7 +21772,7 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 1346,
+    "assetPathsAfter": 1371,
     "newLocatedAssetPaths": 127,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
@@ -22213,6 +22246,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/audit.json",
       "sha256": "361ad03c4bf84eb9a0ae000c221de65d235edddc4808e6e655e16f5bb4719b24",
       "newConditionCount": 6
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/audit.json",
+      "sha256": "44a759857ffc7bca7f68d41e05526c43bf1453c4038a09d479bada8ef6e446e9",
+      "newConditionCount": 1
     }
   ],
   "officialArchiveIncrement20261212": {
