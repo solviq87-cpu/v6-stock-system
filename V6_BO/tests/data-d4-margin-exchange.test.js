@@ -175,6 +175,19 @@ test('D4 renders original legacy scope and date and labels only verified two-exc
  assert.equal(partialClock.exchanges.szse.rzBalance,szse.rzBalance);
  assert.equal(partialClock.rzBalance,null);
 });
+test('D4 an exchange error leaves only the other exchange in the same-snapshot display',()=>{
+ const sse=EXT.normalizeSseMarginSummary(sseJson([sseRow()]),NOW)[0];
+ const szse=EXT.normalizeSzseMarginSummary(szseJson(),DAY,NOW);
+ const original=EXT.combineMarginSummaries(sse,szse,NOW);
+ original.exchanges.sse.error='fixture-original-exchange-unavailable';
+ const before=JSON.stringify(original);
+ const captured=EXT.prepareExternalSnapshot({items:{margin:original}},NOW);
+ const result=EXT.displayExternalSnapshot(captured,NOW).items.margin;
+ assert.equal(result.partial,true);assert.equal(result.scope,'szse-only-partial-ex-bse');
+ assert.equal(result.error,'沪深同日两融余额暂缺');assert.equal(result.rzBalance,null);assert.equal(result.rqBalance,null);
+ assert.equal(result.exchanges.sse,null);assert.equal(result.exchanges.szse.rzBalance,szse.rzBalance);
+ assert.equal(result.exchanges.szse.date,DAY);assert.equal(JSON.stringify(original),before);
+});
 test('D4 state HTTP keeps the exchange receipt and guards the historical renderer against unknown balances',async t=>{
  const {createFixture}=require('./helpers/v6-studio-fixture');
  const os=require('node:os'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-margin-display-'));

@@ -384,7 +384,7 @@ function publicMarginFields(row){
 }
 
 function publicExchangeMargin(row, exchange, receivedAt){
-  if (row?.exchange!==exchange||row.unit!=='CNY'||!publicMarginDate(row.date)||invalidMargin(row)||!validMarginClock(row,receivedAt)) return null;
+  if (row?.exchange!==exchange||row.error||row.unit!=='CNY'||!publicMarginDate(row.date)||invalidMargin(row)||!validMarginClock(row,receivedAt)) return null;
   const rawKeys=exchange==='sse'?['rzmre','rqmcl']:['jrrzrjye','jrrzmr','jrrjmc'];
   const rawFields={};
   for (const key of rawKeys) {
