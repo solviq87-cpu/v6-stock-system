@@ -1,0 +1,29 @@
+{
+  "files": [
+    {
+      "path": "/workspace/recovery-evidence/remaining54-gap-update-97cd2a5f/MANIFEST.json",
+      "bytes": 10030,
+      "sha256": "245a952c8938b321b619f7b74ff4be5b926c5c225887dbd4ecde3d7b39c750ec"
+    },
+    {
+      "path": "/workspace/recovery-evidence/remaining54-gap-update-97cd2a5f/MUSE54_SUGGESTED_FIELDS.json",
+      "bytes": 52404,
+      "sha256": "dc8192511bd82cbf4a8d9692d2b33313f08832df0a93aed4bace34f5580574e8"
+    },
+    {
+      "path": "/workspace/recovery-evidence/remaining54-gap-update-97cd2a5f/READOUT_CORRESPONDENCE.json",
+      "bytes": 492,
+      "sha256": "57e49c3eb31a7b86d8693901213164a8483bb8c0ed6a23baaa7547e54f485aaa"
+    },
+    {
+      "path": "/workspace/recovery-evidence/remaining54-gap-update-97cd2a5f/SUGGESTIONS.json",
+      "bytes": 268860,
+      "sha256": "0811d264f29bb6c66e8d7fb4594eee4fa2b394b5dc46b0e2e8378c19c0960d78"
+    },
+    {
+      "path": "/workspace/recovery-evidence/remaining54-gap-update-97cd2a5f/SUGGESTIONS.md",
+      "bytes": 62126,
+      "sha256": "463507a40d0c8ec12004e5e3fc566dcacd66066902f7c082ea965c30f3c5c92a"
+    }
+  ]
+}

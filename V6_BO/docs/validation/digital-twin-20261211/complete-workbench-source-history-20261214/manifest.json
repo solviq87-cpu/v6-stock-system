@@ -7,8 +7,8 @@
   ],
   "path": "V6_BO/src/core/complete-workbench.js",
   "current": {
-    "bytes": 12668,
-    "sha256": "b5b77825f0d3b8814ffd9f60535d78d6777899bb219c8a384360d237eb4583a9"
+    "bytes": 15130,
+    "sha256": "fac848bf66d869aec43cf9c044fcc6ec24ceeb60b2deaa92d421cfe5c4f5e91c"
   },
   "archive": "V6_BO/docs/validation/digital-twin-20261211/complete-workbench-source-history-20261214/complete-workbench.original.js",
   "archiveEncoding": "identity",
@@ -20,5 +20,5 @@
     "bytes": 10151,
     "sha256": "136d38abaaf77bb5a84eb87989c84d2d349aa0385d5c12f5013192612ed3828f"
   },
-  "scope": "DTL integration: selection-loop audit fix (future-window caller cell rejected into rejectedCells) changed this file after batch37 sign-off; original bytes preserved verbatim, old audit unchanged, current bytes pinned. Not an acceptance change. Dedup increment (#1106 vs dev 3b5d1afe): incrementalStudy wiring merged on top; current re-pinned."
+  "scope": "DTL integration: selection-loop audit fix (future-window caller cell rejected into rejectedCells) changed this file after batch37 sign-off; original bytes preserved verbatim, old audit unchanged, current bytes pinned. Not an acceptance change. Dedup increment (#1106 vs dev 3b5d1afe): incrementalStudy wiring merged on top; current re-pinned. 2026-12-15原研究路径身份/实际同源审计并列接线，旧54及四产物指纹保持；只续接现源码/必要测试，旧原件及验收audit不改。"
 }

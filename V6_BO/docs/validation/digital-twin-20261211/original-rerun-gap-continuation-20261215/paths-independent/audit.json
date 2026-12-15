@@ -1,0 +1,57 @@
+{
+  "head": "750bd4f0110068a1a7b214d5282e02407d786b0a",
+  "base": "e679f283742ad29217e9d859071502b79d498408",
+  "tree": "f8d141036977abf0bc84191fbd58502b4c564c76",
+  "first": "3aa83231e91f747cfb5d57521b18e229425cad90",
+  "oldSources": {
+    "src/strategy/public-rule-forward-audit.js": "6d815c281b7e8bbf9750d055e134f61be72f3ec640a266c34b244c0b68bd7ab6",
+    "src/strategy/open-source-research-signals.js": "644b772f25a00ed4454a515ba7e43a6e32ce395f621e04431b41232c5919c076",
+    "src/strategy/linked-factor-research.js": "64284322bab38b526ee90f41a6b7ab475d342f976f859b8bfcf3399dc56ee27c",
+    "src/strategy/quality-volume-reversal-research.js": "76d187b9662190ac1f2dda2c754f6f1e8366e4639288bd00ccf8d5609da57297",
+    "src/strategy/signal-confirmation-research.js": "3d8128dd747837f33252bf9f5c7b7b5a4cd629a84597c81b6c16d39a6eb3ac88",
+    "src/strategy/research36-family-comparison.js": "26dc9916e5b1d1b1bef222fe1940c4a62b1c89d7f498251d87be080b44d78ae3",
+    "src/core/adaptive-market-lab.js": "c3425ae833c1bfadd38e10f6e87f4afa8d4b0f9d2a79fd866cc4fbabbebe8935"
+  },
+  "fingerprints": {
+    "strategyRegistry": [
+      26963,
+      "0c8061b8f65cb9dcb2ab53a32429db4ca94cf3c406225eb76650c0d853f99597"
+    ],
+    "environmentMatrix80d": [
+      71409,
+      "994e079bb8575fe4e41c5ecd0e23068230b4e414130ebf1a569d8463442961ca"
+    ],
+    "historicalEvaluation80e": [
+      83693,
+      "42dac175c3f9d20d57b447394f43b5f8bdc37bb5a917599449b3d522e6830ba6"
+    ],
+    "publicRuleForwardAudit": [
+      27056,
+      "f29f698333d3254c9779dbedc537f04d14bfaceee6b4bd41fdad8c02d6025e04"
+    ]
+  },
+  "calls": 1,
+  "adaptiveCalls": 0,
+  "disabled": 10,
+  "mismatched": 10,
+  "unavailableDefault": 2,
+  "publicIds": [
+    "vnpy_boll_cci_atr",
+    "vnpy_atr_rsi",
+    "donchian20_liquidity",
+    "narrow_range_expansion",
+    "sector_market_relative20",
+    "linear_trend_quality20",
+    "obv_volume_accumulation20",
+    "rsv14_reversal_confirmation",
+    "sma15_30_aroon25",
+    "macd12_26_9_sma30"
+  ],
+  "ledgerAlias": "quality:rsv14_reversal_confirmation",
+  "adaptive": [
+    "ma_cross",
+    "donchian_breakout",
+    "bollinger_reentry"
+  ],
+  "inheritedTests": 17
+}

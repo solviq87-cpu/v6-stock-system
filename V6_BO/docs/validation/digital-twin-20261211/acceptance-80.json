@@ -6332,7 +6332,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/LINKED_THREE_20261212.md",
         "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
         "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json",
-        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-publication.json"
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-research-paths-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/paths-independent/REVIEW.md"
       ],
       "evidence": [
         "E-RESUME-SUMMARY",
@@ -6841,7 +6843,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch5-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/native-strategy-coverage-gap-20261213.md",
         "V6_BO/docs/validation/digital-twin-20261211/research36-current-coverage-20261213/README.md",
-        "V6_BO/docs/validation/digital-twin-20261211/research36-current-coverage-20261213/blocked-plan.json"
+        "V6_BO/docs/validation/digital-twin-20261211/research36-current-coverage-20261213/blocked-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-research-paths-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/paths-independent/REVIEW.md"
       ],
       "evidence": [
         "E-ARCHIVED-REPORT",
@@ -10195,7 +10199,8 @@
         "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/market-code-independent/probe-eef.cjs",
         "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/score-independent/REVIEW-9be.md",
         "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/score-independent/check-50e.py",
-        "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/score-independent/identity-result.json"
+        "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/score-independent/identity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/fund-contract/REVIEW.md"
       ],
       "evidence": [
         "E-ABLATION-REPORT",
@@ -10553,7 +10558,9 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__return-distribution.js.gz",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__pattern-outcome-study.test.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__strategy__pattern-outcome-study.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__strategy__pattern-outcome-study.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/original-research-paths-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/paths-independent/REVIEW.md"
       ],
       "evidence": [
         "E-D06",
@@ -16880,7 +16887,7 @@
       "title": "全系统最终实验评价",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "第18批按自身原文字继承准确旧CI有限研究：80.g；范围与未保存输出边界见各proofLimit。；第32批按原80.f/h自身文字形成有限报告并继承风险暴露/失败索引，不扩为全系统成熟。；第36批按原80.i自身文字形成四类样本研究汇编，真实分母缺口明列unknown、整80不闭合。",
+      "engineeringStatus": "第18批按自身原文字继承准确旧CI有限研究：80.g；范围与未保存输出边界见各proofLimit。；第32批按原80.f/h自身文字形成有限报告并继承风险暴露/失败索引，不扩为全系统成熟。；第36批按原80.i自身文字形成四类样本研究汇编，真实分母缺口明列unknown、整80不闭合。；2026-12-15原17补跑工程键已接原消费/撤回并完成准确差量独审，真实十五产物及完整门禁另核，新增验收0。",
       "experimentStatus": "最终全系统独立评价未执行，本文不是第二验收表；本批只读已有结果和准确原CI，新增市场/统计/测试/fixture/源码函数运行0；人工风险估计与真实市场亏损不混。",
       "dataStatus": {
         "status": "部分成果已保存；最终全系统评价尚未执行",
@@ -16979,7 +16986,11 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/private-preservation-summary.json",
         "V6_BO/src/core/evolution-research-statistics.js",
         "V6_BO/tests/dtl-nextbatch3-consumers.test.js",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch36-20261214/README.md"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch36-20261214/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/TWO_BATCH_EXECUTION.md",
+        "docs/validation/fayo-original-rerun-consumers-20261215/remaining-research-consumers.md",
+        "docs/validation/fayo-original-rerun-consumers-20261215/pattern-eligibility.md"
       ],
       "evidence": [
         "E-REMAINING-AUDIT",
@@ -16995,7 +17006,8 @@
         "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。",
         "第32批80.f报告是事后分类、80.h是两组原人工方法继承；原临时journal清理/完整返回JSON未存，不造值，不称两组件同次联跑、真实市场亏损库或风险模型认证。",
         "报告形成不代28.a统计优势或80.d/e/i/j/p，原值/全部失败/未知继续保留。",
-        "80.i仅形成研究汇编（合成fixture投影），真实四类样本未成立、统计优势未验证。"
+        "80.i仅形成研究汇编（合成fixture投影），真实四类样本未成立、统计优势未验证。",
+        "2026-12-15已有真实成功/失败有限研究继承；未选/正确拒绝身份与四类共同分母仍缺，80.i不签。17工程键全接不等a–o十五产物全实运行，hypothetical回放不等实际成交。"
       ],
       "nextExecutable": "持续执行本附件明确可做事项；其余据真实数据/owner解除条件接续，不能虚称全部独立工作已收口",
       "acceptanceConditions": [
@@ -20952,7 +20964,7 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 1339,
+    "assetPathsAfter": 1346,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
@@ -21547,7 +21559,7 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 1339,
+    "assetPathsAfter": 1346,
     "newLocatedAssetPaths": 127,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
@@ -22511,7 +22523,7 @@
   },
   "historicalCompleteWorkbenchBindings20261214": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/complete-workbench-source-history-20261214/manifest.json",
-    "sha256": "aca0a1b50d62be53bf70fe2199575e41ed180d2da7462d665f10de67b062ab38"
+    "sha256": "fe0fd2663bb9be3417350dc6b06068266fcb0032e573ad048d125eb90aff99f8"
   },
   "historicalSimilarEntityQueryBindings20261214": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/similar-entity-query-source-history-20261214/manifest.json",
@@ -22531,7 +22543,7 @@
   },
   "historicalFinalEvaluationConsumerTestBindings20261215": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/final-consumer-test-source-history-20261215/manifest.json",
-    "sha256": "41e8dafa40c9cbfbd1147adb025981a0b37af2f6b274cd7cd23bb8271e52a5e7"
+    "sha256": "9eabc8259a601ad954285dca7cc922c47a1b7ce6d36a7ff57ee0ca64c52e4f46"
   },
   "historicalWorkspaceStoreBindings20261215": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/workspace-store-source-history-20261215/manifest.json",
