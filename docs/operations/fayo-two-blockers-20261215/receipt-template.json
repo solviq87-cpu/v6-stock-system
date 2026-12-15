@@ -50,11 +50,17 @@
     "guardianReturnedToPriorState": null,
     "remainingBlockers": null
   },
-  "scope": {
+  "evidenceReferences": [],
+  "scopeConstraints": {
     "uiMerged": false,
     "entrySwitched": false,
     "formalRelease": false,
     "newCosts": false
   },
-  "evidenceReferences": []
+  "scopeObserved": {
+    "uiMerged": null,
+    "entrySwitched": null,
+    "formalRelease": null,
+    "newCosts": null
+  }
 }
