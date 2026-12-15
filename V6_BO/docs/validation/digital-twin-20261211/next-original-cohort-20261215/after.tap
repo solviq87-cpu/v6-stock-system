@@ -1,0 +1,970 @@
+TAP version 13
+# Subtest: P0 collector-like bars stay corporate-action-unknown with labelled unadjusted raw change, never observed
+ok 1 - P0 collector-like bars stay corporate-action-unknown with labelled unadjusted raw change, never observed
+  ---
+  duration_ms: 47.902034
+  type: 'test'
+  ...
+# Subtest: P0 declared corporate-action evidence heals unknown windows; defined contradiction still conflicts
+ok 2 - P0 declared corporate-action evidence heals unknown windows; defined contradiction still conflicts
+  ---
+  duration_ms: 65.710785
+  type: 'test'
+  ...
+# Subtest: P0 central worker demand includes corporate-action-unknown, missing bars first
+ok 3 - P0 central worker demand includes corporate-action-unknown, missing bars first
+  ---
+  duration_ms: 189.186024
+  type: 'test'
+  ...
+# Subtest: P0 producer demand includes corporate-action-unknown and heals on declaration
+ok 4 - P0 producer demand includes corporate-action-unknown and heals on declaration
+  ---
+  duration_ms: 80.643593
+  type: 'test'
+  ...
+# Subtest: P1 unavailable calendar preserves observed central and producer receipts on save and read
+ok 5 - P1 unavailable calendar preserves observed central and producer receipts on save and read
+  ---
+  duration_ms: 86.600424
+  type: 'test'
+  ...
+# Subtest: P1 unavailable calendar without a prior observed receipt stays honest calendar-unknown
+ok 6 - P1 unavailable calendar without a prior observed receipt stays honest calendar-unknown
+  ---
+  duration_ms: 29.868871
+  type: 'test'
+  ...
+# Subtest: P1 tampered observed receipt is not preserved under an unavailable calendar
+ok 7 - P1 tampered observed receipt is not preserved under an unavailable calendar
+  ---
+  duration_ms: 40.78666
+  type: 'test'
+  ...
+# Subtest: an unknown action cannot mask conflicting declarations at target or inside longer windows
+ok 8 - an unknown action cannot mask conflicting declarations at target or inside longer windows
+  ---
+  duration_ms: 73.776742
+  type: 'test'
+  ...
+# Subtest: a missing calendar never overrides a later contradictory archive in either review
+ok 9 - a missing calendar never overrides a later contradictory archive in either review
+  ---
+  duration_ms: 95.266867
+  type: 'test'
+  ...
+# Subtest: an available calendar rejecting the frozen day takes precedence over an old receipt
+ok 10 - an available calendar rejecting the frozen day takes precedence over an old receipt
+  ---
+  duration_ms: 70.017207
+  type: 'test'
+  ...
+# Subtest: valid journal hashes cannot authenticate altered producer math, duplicated tasks or substituted identity
+ok 11 - valid journal hashes cannot authenticate altered producer math, duplicated tasks or substituted identity
+  ---
+  duration_ms: 398.834541
+  type: 'test'
+  ...
+# Subtest: an unversioned T+1 receipt cannot substitute later dates or throw on malformed dates
+ok 12 - an unversioned T+1 receipt cannot substitute later dates or throw on malformed dates
+  ---
+  duration_ms: 124.544787
+  type: 'test'
+  ...
+# Subtest: a real later close cannot replace T+1 under a missing calendar, even with coherent price arithmetic
+ok 13 - a real later close cannot replace T+1 under a missing calendar, even with coherent price arithmetic
+  ---
+  duration_ms: 48.800314
+  type: 'test'
+  ...
+# Subtest: mixed publication dates share the calendar but preserve separate registered windows
+ok 14 - mixed publication dates share the calendar but preserve separate registered windows
+  ---
+  duration_ms: 39.521804
+  type: 'test'
+  ...
+# Subtest: the actual native journal freezes once, retains changed and withdrawn selections, and observes a Friday cohort on Monday
+ok 15 - the actual native journal freezes once, retains changed and withdrawn selections, and observes a Friday cohort on Monday
+  ---
+  duration_ms: 109.169573
+  type: 'test'
+  ...
+# Subtest: lost sources, verified empty, no freeze and late snapshots stay distinct
+ok 16 - lost sources, verified empty, no freeze and late snapshots stay distinct
+  ---
+  duration_ms: 20.564373
+  type: 'test'
+  ...
+# Subtest: a pending receipt stops certifying the read view when a trading-day outcome first becomes due
+ok 17 - a pending receipt stops certifying the read view when a trading-day outcome first becomes due
+  ---
+  duration_ms: 35.389006
+  type: 'test'
+  ...
+# Subtest: missing prices and suspensions remain in the denominator and after-close observations cannot enter a historical selection
+ok 18 - missing prices and suspensions remain in the denominator and after-close observations cannot enter a historical selection
+  ---
+  duration_ms: 30.602013
+  type: 'test'
+  ...
+# Subtest: isolated native review endpoint leaves missing records unknown and keeps the viewer outside the private journal
+ok 19 - isolated native review endpoint leaves missing records unknown and keeps the viewer outside the private journal
+  ---
+  duration_ms: 1205.722252
+  type: 'test'
+  ...
+# Subtest: exchange-sample coverage keeps absent prices, explicit suspension, duplicate identifiers and the unknown listed denominator
+ok 20 - exchange-sample coverage keeps absent prices, explicit suspension, duplicate identifiers and the unknown listed denominator
+  ---
+  duration_ms: 0.87993
+  type: 'test'
+  ...
+# Subtest: the aligned benchmark uses a frozen same-second index and an actual archived close; revised closes retain conflict
+ok 21 - the aligned benchmark uses a frozen same-second index and an actual archived close; revised closes retain conflict
+  ---
+  duration_ms: 0.610842
+  type: 'test'
+  ...
+# Subtest: native scheduler retries a rejected freeze and rotates missing original close collection with bounded retries
+ok 22 - native scheduler retries a rejected freeze and rotates missing original close collection with bounded retries
+  ---
+  duration_ms: 3.381696
+  type: 'test'
+  ...
+# Subtest: an opening receipt visible by 09:30 may describe a gap; a later close or a late opening receipt cannot explain it
+ok 23 - an opening receipt visible by 09:30 may describe a gap; a later close or a late opening receipt cannot explain it
+  ---
+  duration_ms: 0.468101
+  type: 'test'
+  ...
+# Subtest: backfill prioritizes the newly due 1, 3 and 5-session cohorts and reserves one slot for older missed dates
+ok 24 - backfill prioritizes the newly due 1, 3 and 5-session cohorts and reserves one slot for older missed dates
+  ---
+  duration_ms: 0.311991
+  type: 'test'
+  ...
+# Subtest: the original selection preregisters disjoint exchange windows with embargo and never substitutes a later matched pair
+ok 25 - the original selection preregisters disjoint exchange windows with embargo and never substitutes a later matched pair
+  ---
+  duration_ms: 1.412787
+  type: 'test'
+  ...
+# Subtest: four-stage review compares consecutive exchange sessions and preserves the original receipt
+ok 26 - four-stage review compares consecutive exchange sessions and preserves the original receipt
+  ---
+  duration_ms: 50.482629
+  type: 'test'
+  ...
+# Subtest: four-stage review accepts the immediately preceding exchange session at the frozen cutoff
+ok 27 - four-stage review accepts the immediately preceding exchange session at the frozen cutoff
+  ---
+  duration_ms: 0.445739
+  type: 'test'
+  ...
+# Subtest: a frozen zero requires a complete original scan; contradictory archived zero stays unknown after restart
+ok 28 - a frozen zero requires a complete original scan; contradictory archived zero stays unknown after restart
+  ---
+  duration_ms: 75.815314
+  type: 'test'
+  ...
+# Subtest: risk-blocked is not a shortcut to a verified zero in the dated view or private close
+ok 29 - risk-blocked is not a shortcut to a verified zero in the dated view or private close
+  ---
+  duration_ms: 105.410516
+  type: 'test'
+  ...
+# Subtest: closed session cannot be backfilled as an originally frozen weekend or lunch candidate
+ok 30 - closed session cannot be backfilled as an originally frozen weekend or lunch candidate
+  ---
+  duration_ms: 2.119622
+  type: 'test'
+  ...
+# Subtest: a new completed scan receipt remains distinguishable even if both observed zero picks
+ok 31 - a new completed scan receipt remains distinguishable even if both observed zero picks
+  ---
+  duration_ms: 17.365334
+  type: 'test'
+  ...
+# Subtest: same-key retry must reconfirm journal directory sync after a write has become visible
+ok 32 - same-key retry must reconfirm journal directory sync after a write has become visible
+  ---
+  duration_ms: 15.057577
+  type: 'test'
+  ...
+# Subtest: ambiguous paper entries and a paper fill without a settled exit have no executable net return
+ok 33 - ambiguous paper entries and a paper fill without a settled exit have no executable net return
+  ---
+  duration_ms: 0.471106
+  type: 'test'
+  ...
+# Subtest: shared PC and mobile view labels reconciled, zero, nonexecuted and unknown returns separately
+ok 34 - shared PC and mobile view labels reconciled, zero, nonexecuted and unknown returns separately
+  ---
+  duration_ms: 12.642949
+  type: 'test'
+  ...
+# Subtest: review backfill retries actual busy receipt on the next sweep and coalesces outstanding reads
+ok 35 - review backfill retries actual busy receipt on the next sweep and coalesces outstanding reads
+  ---
+  duration_ms: 1.550041
+  type: 'test'
+  ...
+# Subtest: review backfill separates permission refusal, incomplete archive and short recoverable failure
+ok 36 - review backfill separates permission refusal, incomplete archive and short recoverable failure
+  ---
+  duration_ms: 0.850366
+  type: 'test'
+  ...
+# Subtest: one repeatedly failed source does not occupy another source for the same stock
+ok 37 - one repeatedly failed source does not occupy another source for the same stock
+  ---
+  duration_ms: 0.314064
+  type: 'test'
+  ...
+# Subtest: runtime and frozen journal retain material control and selected inputs once per original quote
+ok 38 - runtime and frozen journal retain material control and selected inputs once per original quote
+  ---
+  duration_ms: 111.489568
+  type: 'test'
+  ...
+# Subtest: original control journal changes on a new price under the same role and reason
+ok 39 - original control journal changes on a new price under the same role and reason
+  ---
+  duration_ms: 17.186753
+  type: 'test'
+  ...
+# Subtest: a legacy freeze is revalidated under its original receipt without a migration write
+ok 40 - a legacy freeze is revalidated under its original receipt without a migration write
+  ---
+  duration_ms: 23.170139
+  type: 'test'
+  ...
+# Subtest: revoking and restoring primary during collection cannot record success or suppress a fresh epoch
+ok 41 - revoking and restoring primary during collection cannot record success or suppress a fresh epoch
+  ---
+  duration_ms: 0.566387
+  type: 'test'
+  ...
+# Subtest: existing scheduler advances through all five follow-ups and the backlog without another timer
+ok 42 - existing scheduler advances through all five follow-ups and the backlog without another timer
+  ---
+  duration_ms: 0.355536
+  type: 'test'
+  ...
+# Subtest: private closing worker uses the prior session, preserves zero and separates both returns from controls
+ok 43 - private closing worker uses the prior session, preserves zero and separates both returns from controls
+  ---
+  duration_ms: 304.539179
+  type: 'test'
+  ...
+# Subtest: scorecard refuses unsupported conclusions and reports a bounded overflow honestly
+ok 44 - scorecard refuses unsupported conclusions and reports a bounded overflow honestly
+  ---
+  duration_ms: 20.716819
+  type: 'test'
+  ...
+# Subtest: long market summaries cannot silently discard yesterday's selected stocks
+ok 45 - long market summaries cannot silently discard yesterday's selected stocks
+  ---
+  duration_ms: 12.973419
+  type: 'test'
+  ...
+# Subtest: private five-window path rechecks the full archive, orders touches by date, and never counts selection-day extremes
+ok 46 - private five-window path rechecks the full archive, orders touches by date, and never counts selection-day extremes
+  ---
+  duration_ms: 551.729678
+  type: 'test'
+  ...
+# Subtest: full sessions with no favorable move, invalid levels and overlapping thresholds are distinguished
+ok 47 - full sessions with no favorable move, invalid levels and overlapping thresholds are distinguished
+  ---
+  duration_ms: 118.418866
+  type: 'test'
+  ...
+# Subtest: the private closing message reuses only a matching local index before outcome persistence
+ok 48 - the private closing message reuses only a matching local index before outcome persistence
+  ---
+  duration_ms: 607.347093
+  type: 'test'
+  ...
+# Subtest: T+1 full detail drops withdrawn outcomes immediately without rewriting saved history or requiring yesterday’s close
+ok 49 - T+1 full detail drops withdrawn outcomes immediately without rewriting saved history or requiring yesterday’s close
+  ---
+  duration_ms: 561.552807
+  type: 'test'
+  ...
+# Subtest: DTL control projection and diagnostics history enter readPickReviewResearch read-only
+ok 50 - DTL control projection and diagnostics history enter readPickReviewResearch read-only
+  ---
+  duration_ms: 135.528226
+  type: 'test'
+  ...
+# Subtest: 04 roster audit: lifecycle buckets, missing date, unexplained entry/exit, late known
+ok 51 - 04 roster audit: lifecycle buckets, missing date, unexplained entry/exit, late known
+  ---
+  duration_ms: 4.038827
+  type: 'test'
+  ...
+# Subtest: 09k/09s/10a/14a divergence: sign pattern, unknown session, weak rebound needs QS def
+ok 52 - 09k/09s/10a/14a divergence: sign pattern, unknown session, weak rebound needs QS def
+  ---
+  duration_ms: 0.725882
+  type: 'test'
+  ...
+# Subtest: 11/12/13 extreme sessions: labels only with thresholds, exit/queue unknown, streaks
+ok 53 - 11/12/13 extreme sessions: labels only with thresholds, exit/queue unknown, streaks
+  ---
+  duration_ms: 8.220525
+  type: 'test'
+  ...
+# Subtest: 11b strategy extreme exposure: matured-only error rate, duplicate rejected
+ok 54 - 11b strategy extreme exposure: matured-only error rate, duplicate rejected
+  ---
+  duration_ms: 1.142137
+  type: 'test'
+  ...
+# Subtest: 16/17 auction windows: gap/fade/spike measured, verdict unknown without QS, lookahead rejected
+ok 55 - 16/17 auction windows: gap/fade/spike measured, verdict unknown without QS, lookahead rejected
+  ---
+  duration_ms: 1.141927
+  type: 'test'
+  ...
+# Subtest: 15/18 response chain: segment delays, missing unknown, reversed invalid, state reversals
+ok 56 - 15/18 response chain: segment delays, missing unknown, reversed invalid, state reversals
+  ---
+  duration_ms: 0.959528
+  type: 'test'
+  ...
+# Subtest: 21/32/40 stratified outcomes: denominators, unknown bucket, tradable subset, min sample
+ok 57 - 21/32/40 stratified outcomes: denominators, unknown bucket, tradable subset, min sample
+  ---
+  duration_ms: 1.73257
+  type: 'test'
+  ...
+# Subtest: 14b repeat decay + 09q/50e calibration: ordinal/bucket denominators, no claim without min sample
+ok 58 - 14b repeat decay + 09q/50e calibration: ordinal/bucket denominators, no claim without min sample
+  ---
+  duration_ms: 1.456031
+  type: 'test'
+  ...
+# Subtest: 50.e empty declared highest bucket cannot be replaced by an occupied lower bucket
+ok 59 - 50.e empty declared highest bucket cannot be replaced by an occupied lower bucket
+  ---
+  duration_ms: 2.393386
+  type: 'test'
+  ...
+# Subtest: 14.b insufficient mature later recommendations are unknown, not a negative decay finding
+ok 60 - 14.b insufficient mature later recommendations are unknown, not a negative decay finding
+  ---
+  duration_ms: 8.077674
+  type: 'test'
+  ...
+# Subtest: 11/12/13 no threshold is unknown; complete non-hit is a true zero
+ok 61 - 11/12/13 no threshold is unknown; complete non-hit is a true zero
+  ---
+  duration_ms: 1.216487
+  type: 'test'
+  ...
+# Subtest: 11.a impossible market counts cannot produce an extreme label
+ok 62 - 11.a impossible market counts cannot produce an extreme label
+  ---
+  duration_ms: 0.219835
+  type: 'test'
+  ...
+# Subtest: 12.a limit streak cannot bridge missing declared sessions
+ok 63 - 12.a limit streak cannot bridge missing declared sessions
+  ---
+  duration_ms: 0.265072
+  type: 'test'
+  ...
+# Subtest: 25/26 explicit historical cutoff excludes a later-known regime
+ok 64 - 25/26 explicit historical cutoff excludes a later-known regime
+  ---
+  duration_ms: 0.445588
+  type: 'test'
+  ...
+# Subtest: 09.q/14.b original selected rows, gross-only mature window and original denominator
+ok 65 - 09.q/14.b original selected rows, gross-only mature window and original denominator
+  ---
+  duration_ms: 2.143137
+  type: 'test'
+  ...
+# Subtest: frozen caller rejects lateStrategy but retains the selected denominator
+ok 66 - frozen caller rejects lateStrategy but retains the selected denominator
+  ---
+  duration_ms: 0.315556
+  type: 'test'
+  ...
+# Subtest: frozen caller rejects lateFreeze but retains the selected denominator
+ok 67 - frozen caller rejects lateFreeze but retains the selected denominator
+  ---
+  duration_ms: 0.391579
+  type: 'test'
+  ...
+# Subtest: frozen caller rejects staleQuote but retains the selected denominator
+ok 68 - frozen caller rejects staleQuote but retains the selected denominator
+  ---
+  duration_ms: 0.45364
+  type: 'test'
+  ...
+# Subtest: frozen caller rejects badReceipt but retains the selected denominator
+ok 69 - frozen caller rejects badReceipt but retains the selected denominator
+  ---
+  duration_ms: 0.224953
+  type: 'test'
+  ...
+# Subtest: 11.a missing flat count cannot be assumed to be zero
+ok 70 - 11.a missing flat count cannot be assumed to be zero
+  ---
+  duration_ms: 1.133194
+  type: 'test'
+  ...
+# Subtest: frozen duplicate identities exclude both copies rather than selecting the first
+ok 71 - frozen duplicate identities exclude both copies rather than selecting the first
+  ---
+  duration_ms: 0.576992
+  type: 'test'
+  ...
+# Subtest: recent caller reconciles all original days and both roles, without mistaking a formation day for the target cutoff
+ok 72 - recent caller reconciles all original days and both roles, without mistaking a formation day for the target cutoff
+  ---
+  duration_ms: 77.005643
+  type: 'test'
+  ...
+# Subtest: a missing original freeze keeps the whole-period denominator unknown, retaining observed rows
+ok 73 - a missing original freeze keeps the whole-period denominator unknown, retaining observed rows
+  ---
+  duration_ms: 23.209371
+  type: 'test'
+  ...
+# Subtest: recent control cases recheck original receipts after withdrawal instead of inheriting saved success
+ok 74 - recent control cases recheck original receipts after withdrawal instead of inheriting saved success
+  ---
+  duration_ms: 65.948476
+  type: 'test'
+  ...
+# Subtest: recent cases retain original fact-identity conflicts across both days and roles
+ok 75 - recent cases retain original fact-identity conflicts across both days and roles
+  ---
+  duration_ms: 87.57247
+  type: 'test'
+  ...
+# Subtest: recent cases retain original horizon-window conflicts across both days and roles
+ok 76 - recent cases retain original horizon-window conflicts across both days and roles
+  ---
+  duration_ms: 89.071705
+  type: 'test'
+  ...
+# Subtest: declared cost hash and QS inputs cannot turn original gross price windows into net strategy degradation
+ok 77 - declared cost hash and QS inputs cannot turn original gross price windows into net strategy degradation
+  ---
+  duration_ms: 35.345111
+  type: 'test'
+  ...
+# Subtest: original review entry consumes the actual selected freeze and mature prices for calibration and repeat decay
+ok 78 - original review entry consumes the actual selected freeze and mature prices for calibration and repeat decay
+  ---
+  duration_ms: 67.393752
+  type: 'test'
+  ...
+# Subtest: original review entry retains original selected denominator while excluding a late strategy clock
+ok 79 - original review entry retains original selected denominator while excluding a late strategy clock
+  ---
+  duration_ms: 32.565153
+  type: 'test'
+  ...
+# Subtest: original case study keeps late strategies out of success, failure and degradation rows
+ok 80 - original case study keeps late strategies out of success, failure and degradation rows
+  ---
+  duration_ms: 75.306994
+  type: 'test'
+  ...
+# Subtest: original controls received after the signal remain unknown, even with a saved outcome
+ok 81 - original controls received after the signal remain unknown, even with a saved outcome
+  ---
+  duration_ms: 54.044779
+  type: 'test'
+  ...
+# Subtest: original near scope survives the recent and multi-horizon projections
+ok 82 - original near scope survives the recent and multi-horizon projections
+  ---
+  duration_ms: 97.286216
+  type: 'test'
+  ...
+# Subtest: withdrawn evidence cannot revive current-day classifications through an older saved receipt
+ok 83 - withdrawn evidence cannot revive current-day classifications through an older saved receipt
+  ---
+  duration_ms: 114.389361
+  type: 'test'
+  ...
+# Subtest: a conflicted saved outcome is not strategy evidence when prices can be re-read
+ok 84 - a conflicted saved outcome is not strategy evidence when prices can be re-read
+  ---
+  duration_ms: 69.499017
+  type: 'test'
+  ...
+# Subtest: repeat decay compares the same stock with its own first signal, not unrelated one-off winners
+ok 85 - repeat decay compares the same stock with its own first signal, not unrelated one-off winners
+  ---
+  duration_ms: 0.229719
+  type: 'test'
+  ...
+# Subtest: repeat decay cannot substitute another symbol for a missing first outcome
+ok 86 - repeat decay cannot substitute another symbol for a missing first outcome
+  ---
+  duration_ms: 0.138735
+  type: 'test'
+  ...
+# Subtest: repeat decay retains overlapping forward prices without treating them as independent windows
+ok 87 - repeat decay retains overlapping forward prices without treating them as independent windows
+  ---
+  duration_ms: 0.125786
+  type: 'test'
+  ...
+# Subtest: same-day revisions of one decision cannot become independent picks
+ok 88 - same-day revisions of one decision cannot become independent picks
+  ---
+  duration_ms: 59.125129
+  type: 'test'
+  ...
+# Subtest: one symbol repeatedly in the top bucket cannot supply two independent score observations
+ok 89 - one symbol repeatedly in the top bucket cannot supply two independent score observations
+  ---
+  duration_ms: 58.140919
+  type: 'test'
+  ...
+# Subtest: repeating one high-score symbol cannot reverse the equal-symbol comparison
+ok 90 - repeating one high-score symbol cannot reverse the equal-symbol comparison
+  ---
+  duration_ms: 0.235458
+  type: 'test'
+  ...
+# Subtest: fifth and later repeats retain every observation but weight each symbol once for comparison
+ok 91 - fifth and later repeats retain every observation but weight each symbol once for comparison
+  ---
+  duration_ms: 0.281867
+  type: 'test'
+  ...
+# Subtest: 42.a success common features vs failure contrast via original entry
+ok 92 - 42.a success common features vs failure contrast via original entry
+  ---
+  duration_ms: 210.222663
+  type: 'test'
+  ...
+# Subtest: 45.a exclusion strata by structured kind via original entry
+ok 93 - 45.a exclusion strata by structured kind via original entry
+  ---
+  duration_ms: 247.179372
+  type: 'test'
+  ...
+# Subtest: 42.a empty and single success samples are explicitly insufficient
+ok 94 - 42.a empty and single success samples are explicitly insufficient
+  ---
+  duration_ms: 146.278765
+  type: 'test'
+  ...
+# Subtest: L32 original multi-day outcomes reach strategy evaluation with losses and missing frozen samples retained
+ok 95 - L32 original multi-day outcomes reach strategy evaluation with losses and missing frozen samples retained
+  ---
+  duration_ms: 106.012966
+  type: 'test'
+  ...
+# Subtest: L32 original source corrections invalidate current evaluation without rewriting its archived outcomes or historical cutoff
+ok 96 - L32 original source corrections invalidate current evaluation without rewriting its archived outcomes or historical cutoff
+  ---
+  duration_ms: 92.136579
+  type: 'test'
+  ...
+# Subtest: L32 revoked source and unavailable daily journal retain unknown coverage instead of a successful-only cohort
+ok 97 - L32 revoked source and unavailable daily journal retain unknown coverage instead of a successful-only cohort
+  ---
+  duration_ms: 80.054272
+  type: 'test'
+  ...
+# Subtest: L32 an explicit source withdrawal with no replacement bars cannot leave old positive windows current
+ok 98 - L32 an explicit source withdrawal with no replacement bars cannot leave old positive windows current
+  ---
+  duration_ms: 86.920451
+  type: 'test'
+  ...
+# Subtest: L32 identical names with different original rule versions or protocol phases cannot pool strategy evidence
+ok 99 - L32 identical names with different original rule versions or protocol phases cannot pool strategy evidence
+  ---
+  duration_ms: 36.856246
+  type: 'test'
+  ...
+# Subtest: L32 duplicate frozen evidence is quarantined and incomplete days do not enter complete-day means
+ok 100 - L32 duplicate frozen evidence is quarantined and incomplete days do not enter complete-day means
+  ---
+  duration_ms: 38.526329
+  type: 'test'
+  ...
+# Subtest: L32 within-budget original cohorts above ten thousand references retain a complete stable fingerprint
+ok 101 - L32 within-budget original cohorts above ten thousand references retain a complete stable fingerprint
+  ---
+  duration_ms: 314.777756
+  type: 'test'
+  ...
+# Subtest: L32 real worker and private HTTP expose original evaluation, preserve journals, and reject invalid pagination and viewer access
+ok 102 - L32 real worker and private HTTP expose original evaluation, preserve journals, and reject invalid pagination and viewer access
+  ---
+  duration_ms: 1410.741256
+  type: 'test'
+  ...
+# Subtest: complete sessions keep loss, gain and missing days separate in the original strategy distribution
+ok 103 - complete sessions keep loss, gain and missing days separate in the original strategy distribution
+  ---
+  duration_ms: 112.729831
+  type: 'test'
+  ...
+# Subtest: central strategy groups reject premature, altered and unbound observations, even with observed status
+ok 104 - central strategy groups reject premature, altered and unbound observations, even with observed status
+  ---
+  duration_ms: 59.139651
+  type: 'test'
+  ...
+# Subtest: the chart uses whole frozen days, never the reference preview or an incomplete daily mean
+ok 105 - the chart uses whole frozen days, never the reference preview or an incomplete daily mean
+  ---
+  duration_ms: 77.967519
+  type: 'test'
+  ...
+# Subtest: L33 original five-window losses are indexed without changing the original T+1 denominator or inferring a prediction error
+ok 106 - L33 original five-window losses are indexed without changing the original T+1 denominator or inferring a prediction error
+  ---
+  duration_ms: 50.157449
+  type: 'test'
+  ...
+# Subtest: L33 missing original intermediate evidence persists in the journal and replays at the original cutoff after later completion
+ok 107 - L33 missing original intermediate evidence persists in the journal and replays at the original cutoff after later completion
+  ---
+  duration_ms: 51.938285
+  type: 'test'
+  ...
+# Subtest: L33 actual manual not-executed receipt keeps its plan and clock; unknown and future executions never become nonexecution
+ok 108 - L33 actual manual not-executed receipt keeps its plan and clock; unknown and future executions never become nonexecution
+  ---
+  duration_ms: 90.311628
+  type: 'test'
+  ...
+# Subtest: L33 original paper intent expiry/cancellation requires its own identity and update receipt; a pending plan is not a failed fill
+ok 109 - L33 original paper intent expiry/cancellation requires its own identity and update receipt; a pending plan is not a failed fill
+  ---
+  duration_ms: 14.862129
+  type: 'test'
+  ...
+# Subtest: L33 stable case identity deduplicates exact inputs and quarantines contradictory positive/negative receipts in either input order
+ok 110 - L33 stable case identity deduplicates exact inputs and quarantines contradictory positive/negative receipts in either input order
+  ---
+  duration_ms: 20.172085
+  type: 'test'
+  ...
+# Subtest: L33 bounded pagination reports all inspected case counts and over-budget work without changing input or deleting archives
+ok 111 - L33 bounded pagination reports all inspected case counts and over-budget work without changing input or deleting archives
+  ---
+  duration_ms: 183.518247
+  type: 'test'
+  ...
+# Subtest: L33 code and category filters run before pagination while preserving every original case denominator
+ok 112 - L33 code and category filters run before pagination while preserving every original case denominator
+  ---
+  duration_ms: 44.712809
+  type: 'test'
+  ...
+# Subtest: L33 real knowledge counterexamples retain original forecast/model/outcome and version references without claiming selection misjudgment
+ok 113 - L33 real knowledge counterexamples retain original forecast/model/outcome and version references without claiming selection misjudgment
+  ---
+  duration_ms: 443.839412
+  type: 'test'
+  ...
+# Subtest: L33 withdrawn and expired original knowledge stays auditable, unusable and stable across restart and historical replay
+ok 114 - L33 withdrawn and expired original knowledge stays auditable, unusable and stable across restart and historical replay
+  ---
+  duration_ms: 515.765745
+  type: 'test'
+  ...
+# Subtest: L33 later correction keeps archived original model counterexamples but removes current usability and cannot backfill an earlier cutoff
+ok 115 - L33 later correction keeps archived original model counterexamples but removes current usability and cannot backfill an earlier cutoff
+  ---
+  duration_ms: 451.829654
+  type: 'test'
+  ...
+# Subtest: same signal under conflicting original rule fingerprints remains unverified for producer evaluation
+ok 116 - same signal under conflicting original rule fingerprints remains unverified for producer evaluation
+  ---
+  duration_ms: 102.009021
+  type: 'test'
+  ...
+# Subtest: every original producer horizon consumes compatible frozen history, retaining negative outcomes and original identity
+ok 117 - every original producer horizon consumes compatible frozen history, retaining negative outcomes and original identity
+  ---
+  duration_ms: 373.055909
+  type: 'test'
+  ...
+# Subtest: producer-only missing history enters the original worker demand and collection slot, respecting through date
+ok 118 - producer-only missing history enters the original worker demand and collection slot, respecting through date
+  ---
+  duration_ms: 130.663223
+  type: 'test'
+  ...
+# Subtest: the original 870-stock scope saves all 4350 matured windows within the unchanged event budget
+ok 119 - the original 870-stock scope saves all 4350 matured windows within the unchanged event budget
+  ---
+  duration_ms: 1878.020289
+  type: 'test'
+  ...
+# Subtest: both complete independent lists retain original raw rows and five task identities without certifying an unavailable center
+ok 120 - both complete independent lists retain original raw rows and five task identities without certifying an unavailable center
+  ---
+  duration_ms: 65.210676
+  type: 'test'
+  ...
+# Subtest: semantic retries reuse the last producer event; changes, withdrawals and A→B→A keep original versions
+ok 121 - semantic retries reuse the last producer event; changes, withdrawals and A→B→A keep original versions
+  ---
+  duration_ms: 113.55827
+  type: 'test'
+  ...
+# Subtest: invalid, duplicate and incomplete source rows remain counted and cannot invent a withdrawal or security
+ok 122 - invalid, duplicate and incomplete source rows remain counted and cannot invent a withdrawal or security
+  ---
+  duration_ms: 33.802434
+  type: 'test'
+  ...
+# Subtest: weekend and late captures preserve actual availability and original next session without backfilling
+ok 123 - weekend and late captures preserve actual availability and original next session without backfilling
+  ---
+  duration_ms: 21.565223
+  type: 'test'
+  ...
+# Subtest: busy original worker admission retains every detached pending version in FIFO order
+ok 124 - busy original worker admission retains every detached pending version in FIFO order
+  ---
+  duration_ms: 33.952005
+  type: 'test'
+  ...
+# Subtest: revocation and unconfirmed receipts never claim a queued publication was frozen
+ok 125 - revocation and unconfirmed receipts never claim a queued publication was frozen
+  ---
+  duration_ms: 12.936074
+  type: 'test'
+  ...
+# Subtest: actual two producer hooks reach the original authorized worker, journal, metadata and next-session registration
+ok 126 - actual two producer hooks reach the original authorized worker, journal, metadata and next-session registration
+  ---
+  duration_ms: 459.94221
+  type: 'test'
+  ...
+# Subtest: all seven actual publication boundaries freeze raw scope independently of observer filtering or opt-in
+ok 127 - all seven actual publication boundaries freeze raw scope independently of observer filtering or opt-in
+  ---
+  duration_ms: 53.962862
+  type: 'test'
+  ...
+# Subtest: mixed and missing source dates keep the raw batch denominator and each original cohort
+ok 128 - mixed and missing source dates keep the raw batch denominator and each original cohort
+  ---
+  duration_ms: 8.213174
+  type: 'test'
+  ...
+# Subtest: same-original-quote rows use their own provenance without inventing a research quote clock or basis
+ok 129 - same-original-quote rows use their own provenance without inventing a research quote clock or basis
+  ---
+  duration_ms: 19.511338
+  type: 'test'
+  ...
+# Subtest: empty or duplicate task acknowledgements fail explicitly and do not poison another producer
+ok 130 - empty or duplicate task acknowledgements fail explicitly and do not poison another producer
+  ---
+  duration_ms: 18.574625
+  type: 'test'
+  ...
+# Subtest: a later semantic retry rechecks original journal durability and acknowledges the original event clock
+ok 131 - a later semantic retry rechecks original journal durability and acknowledges the original event clock
+  ---
+  duration_ms: 19.515735
+  type: 'test'
+  ...
+# Subtest: the original scanner limits of 129 and 200 rows freeze completely through the existing runtime and writer
+ok 132 - the original scanner limits of 129 and 200 rows freeze completely through the existing runtime and writer
+  ---
+  duration_ms: 384.814488
+  type: 'test'
+  ...
+# Subtest: the original 870-row trend scope writes 4350 compact registrations and the reader preserves old full-task meaning
+ok 133 - the original 870-row trend scope writes 4350 compact registrations and the reader preserves old full-task meaning
+  ---
+  duration_ms: 1006.691718
+  type: 'test'
+  ...
+# Subtest: one rotation keeps the old short horizons and backlog, and visits 10/20 trading-day cohorts
+ok 134 - one rotation keeps the old short horizons and backlog, and visits 10/20 trading-day cohorts
+  ---
+  duration_ms: 2.716093
+  type: 'test'
+  ...
+# Subtest: not-yet-due and unavailable cohorts do not create observations or select a future date
+ok 135 - not-yet-due and unavailable cohorts do not create observations or select a future date
+  ---
+  duration_ms: 0.334975
+  type: 'test'
+  ...
+# Subtest: legacy 1/3/5 receipts are retained by identity; missing and ambiguous 10/20 receipts are not fabricated
+ok 136 - legacy 1/3/5 receipts are retained by identity; missing and ambiguous 10/20 receipts are not fabricated
+  ---
+  duration_ms: 0.246414
+  type: 'test'
+  ...
+# Subtest: read window is cohort plus max horizon and horizons are unchanged
+ok 137 - read window is cohort plus max horizon and horizons are unchanged
+  ---
+  duration_ms: 1.566054
+  type: 'test'
+  ...
+# Subtest: 40-session window lets 20 cohorts mature at T+20 instead of truncating all
+ok 138 - 40-session window lets 20 cohorts mature at T+20 instead of truncating all
+  ---
+  duration_ms: 1.240833
+  type: 'test'
+  ...
+# Subtest: duplicate, out-of-order, invalid and future calendar rows never inflate the denominator
+ok 139 - duplicate, out-of-order, invalid and future calendar rows never inflate the denominator
+  ---
+  duration_ms: 0.409205
+  type: 'test'
+  ...
+# Subtest: short calendar yields a disclosed short window, never fabricated sessions
+ok 140 - short calendar yields a disclosed short window, never fabricated sessions
+  ---
+  duration_ms: 0.164433
+  type: 'test'
+  ...
+# Subtest: integration: research read discloses the 40-session basis and scaled row budget
+ok 141 - integration: research read discloses the 40-session basis and scaled row budget
+  ---
+  duration_ms: 195.827745
+  type: 'test'
+  ...
+# Subtest: day series survives more than 20 selected days up to the read window
+ok 142 - day series survives more than 20 selected days up to the read window
+  ---
+  duration_ms: 5.921259
+  type: 'test'
+  ...
+# Subtest: four case types classified descriptively with caller thresholds
+ok 143 - four case types classified descriptively with caller thresholds
+  ---
+  duration_ms: 3.762859
+  type: 'test'
+  ...
+# Subtest: no declared thresholds or immature outcome => unknown, never invented
+ok 144 - no declared thresholds or immature outcome => unknown, never invented
+  ---
+  duration_ms: 0.4194
+  type: 'test'
+  ...
+# Subtest: missed reason taxonomy requires evidence; design defect never inferred
+ok 145 - missed reason taxonomy requires evidence; design defect never inferred
+  ---
+  duration_ms: 0.753433
+  type: 'test'
+  ...
+# Subtest: 54 hypothesis draft binds identity/hash/target/refutation/budget, pending ruling
+ok 146 - 54 hypothesis draft binds identity/hash/target/refutation/budget, pending ruling
+  ---
+  duration_ms: 1.349734
+  type: 'test'
+  ...
+# Subtest: not risen is not correct-rejection; ordinary non-hit is not missed
+ok 147 - not risen is not correct-rejection; ordinary non-hit is not missed
+  ---
+  duration_ms: 0.430627
+  type: 'test'
+  ...
+# Subtest: multi-horizon requires declared horizon, uses that window only
+ok 148 - multi-horizon requires declared horizon, uses that window only
+  ---
+  duration_ms: 0.296148
+  type: 'test'
+  ...
+# Subtest: learning eligibility gates hypothesis draft admission for all case types
+ok 149 - learning eligibility gates hypothesis draft admission for all case types
+  ---
+  duration_ms: 0.657792
+  type: 'test'
+  ...
+# Subtest: draft admission fail-closed on flag false/missing/forged/conflicting identity
+ok 150 - draft admission fail-closed on flag false/missing/forged/conflicting identity
+  ---
+  duration_ms: 0.417737
+  type: 'test'
+  ...
+# Subtest: draft admission idempotent and does not mutate input
+ok 151 - draft admission idempotent and does not mutate input
+  ---
+  duration_ms: 0.546848
+  type: 'test'
+  ...
+# Subtest: duplicate identity conflict, forged hash, feature passthrough, draft fingerprint
+ok 152 - duplicate identity conflict, forged hash, feature passthrough, draft fingerprint
+  ---
+  duration_ms: 0.691832
+  type: 'test'
+  ...
+# Subtest: frozen adapter injects scan status, denominator disclosed, text reason not guessed
+ok 153 - frozen adapter injects scan status, denominator disclosed, text reason not guessed
+  ---
+  duration_ms: 0.413411
+  type: 'test'
+  ...
+# Subtest: multi-horizon matrix flags cross-horizon contradiction
+ok 154 - multi-horizon matrix flags cross-horizon contradiction
+  ---
+  duration_ms: 0.414542
+  type: 'test'
+  ...
+# Subtest: exclusionKind known mapping, unknown/conflict fail-closed, legacy compat, free text not guessed
+ok 155 - exclusionKind known mapping, unknown/conflict fail-closed, legacy compat, free text not guessed
+  ---
+  duration_ms: 0.904316
+  type: 'test'
+  ...
+# Subtest: control projection: near/contrast/blocked read-only, thresholds caller-declared, source disclosed
+ok 156 - control projection: near/contrast/blocked read-only, thresholds caller-declared, source disclosed
+  ---
+  duration_ms: 0.737509
+  type: 'test'
+  ...
+# Subtest: warnings carry stable codes; cross-day aggregation idempotent, conflict fail-closed, unknown not guessed
+ok 157 - warnings carry stable codes; cross-day aggregation idempotent, conflict fail-closed, unknown not guessed
+  ---
+  duration_ms: 15.866153
+  type: 'test'
+  ...
+# Subtest: draft admission reclassifies from evidence; self-reported eligibility alone rejected; budget capped
+ok 158 - draft admission reclassifies from evidence; self-reported eligibility alone rejected; budget capped
+  ---
+  duration_ms: 0.622359
+  type: 'test'
+  ...
+# Subtest: classification sanity: insane thresholds/outcomes, window conflict, scan not-run, code format
+ok 159 - classification sanity: insane thresholds/outcomes, window conflict, scan not-run, code format
+  ---
+  duration_ms: 0.339061
+  type: 'test'
+  ...
+# Subtest: hypothesis draft chain: declared drafts re-verified, selector fail-closed, no invention
+ok 160 - hypothesis draft chain: declared drafts re-verified, selector fail-closed, no invention
+  ---
+  duration_ms: 0.414733
+  type: 'test'
+  ...
+1..160
+# tests 160
+# suites 0
+# pass 160
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9070.577627

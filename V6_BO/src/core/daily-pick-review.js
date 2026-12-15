@@ -459,6 +459,20 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  }else result.reviewHash=allOutcomesFromReceipt&&latest?.data.lastFreezeHash===last.hash?latest.hash:null;
  return result;
 }
+// A re-read can reveal a withdrawal, but it cannot resolve an ambiguous
+// saved outcome identity. Preserve the dated receipt and gate research only.
+function researchWindows(row,day,sessions,events,now,indexSeries,{bounded,includePath=false}){
+ const problem=require('./pick-review-diagnostics').frozenReviewInputProblem(row,day,now);
+ return horizons.map(h=>{
+  const target=sessions[h-1]||null,saved=savedWindow(row.windows,h);
+  if(saved?.status==='conflict'||saved?.target!==target||saved?.days!==h)
+   return {...windowBase(h,target),status:'conflict'};
+  if(problem||!bounded)return {...windowBase(h,target),status:problem||'source-unavailable'};
+  const w=stockWindow(row,sessions,h,events,now,includePath);
+  return {...w,benchmark:benchmark.closingIndex(row.benchmarkAnchor,target,indexSeries,now,saved.benchmark)};
+ });
+}
+
 // Read the original journals in this same private worker. No new scheduler,
 // outcome store or promotion path is created. A fixed calendar window includes
 // days with missing freezes, so successful days cannot define the denominator.
@@ -499,19 +513,14 @@ function readPickReviewResearch(options={}){
     const dates=calendars.get(exchange),i=dates.indexOf(day);sessions=i<0?[]:dates.slice(i+1);
    }catch{}
    const bounded=++checkedRows<=rowBudget&&sourceStatus==='available';
-   const windows=bounded?horizons.map(h=>stockWindow(row,sessions,h,bySource.get(JSON.stringify([row.code,row.source]))||[],now,day===result.day)):
-    horizons.map(h=>({...windowBase(h,sessions[h-1]),status:'source-unavailable'}));
+   const events=bySource.get(JSON.stringify([row.code,row.source]))||[];
+   const windows=researchWindows(row,day,sessions,events,now,options.indexSeries,
+    {bounded,includePath:day===result.day});
    if(day===result.day){
-    const events=bySource.get(JSON.stringify([row.code,row.source]))||[];
-    const first=row.windows[0]?.status==='conflict'?row.windows[0]:windows[0];
+    const first=windows[0];
     row.nextSession=require('./pick-close-scorecard').nextSessionComparison(row,day,first,events,now);
-    // Keep previous saved receipts intact. A newer withdrawal or conflicting
-    // receipt blocks the live range and must never inherit the historic result.
-    row.reviewPaths=windows.map((w,i)=>{
-     const prior=row.windows[i],base={days:w.days,target:w.target};
-     if(prior?.status==='conflict'||prior?.target!==w.target||prior?.days!==w.days)return {...base,status:'conflict'};
-     return w.path||{...base,status:w.status==='observed'?'invalid-return':w.status,issueDay:w.windowIssueDate||null};
-    });
+    row.reviewPaths=windows.map(w=>w.path||{days:w.days,target:w.target,
+     status:w.status==='observed'?'invalid-return':w.status,issueDay:w.windowIssueDate||null});
    }
    current.rows.push({...row,windows});
   }
@@ -530,11 +539,41 @@ function readPickReviewResearch(options={}){
  const caseBuilder=require('./pick-review-diagnostics').buildReviewCaseIndex;
  if(caseBuilder)result.caseIndex=caseBuilder({day:result.day,rows:result.rows,knowledge,asOf:now,reviewHash:result.reviewHash,
   offset:options.caseOffset??0,limit:options.caseLimit??50,code:options.caseCode,category:options.caseCategory});
+ // Current-day allCases cannot declare a whole-period frozen denominator.
+ // Reuse the original per-day reads and the same checked workspace prefix;
+ // missing original days and bounded omissions stay explicit unknowns.
+ const recentRows=[],missingFreezeDays=[],incompleteFreezeDays=[];
+ let recentCheckedRows=0,frozenRowsRead=0;
+ for(const review of caseReviews){
+  if(!Number.isSafeInteger(review.freezeCount)||review.freezeCount<1||!hash(review.lastFreezeHash))
+   missingFreezeDays.push(review.day);
+  else if(review.status==='coverage-incomplete')incompleteFreezeDays.push(review.day);
+  for(const row of review.rows||[]){
+   frozenRowsRead++;
+   if(recentCheckedRows>=rowBudget)continue;
+   recentCheckedRows++;
+   let sessions=[];
+   try{
+    const exchange=symbolExchange(row.code);
+    if(!calendars.has(exchange))calendars.set(exchange,readResearchCalendar({asOf:now,symbol:row.code,calendarFile:options.calendarFile}).tradeDates);
+    const dates=calendars.get(exchange),i=dates.indexOf(review.day);sessions=i<0?[]:dates.slice(i+1);
+   }catch{}
+   const windows=researchWindows(row,review.day,sessions,
+    bySource.get(JSON.stringify([row.code,row.source]))||[],now,options.indexSeries,
+    {bounded:sourceStatus==='available'});
+   // The original producer retained near/contrast rows from its qualified pool.
+   recentRows.push({...row,windows,inScope:row.inScope===true||['near','contrast'].includes(row.role)});
+  }
+ }
+ const keyOf=row=>JSON.stringify([row.freezeHash,row.code,row.role]);
+ const checkedByFreeze=new Map(recentRows.map(row=>[keyOf(row),row]));
+ // Never backfill a missing or omitted live case with an older saved label.
+ const currentCases=result.rows.map(row=>checkedByFreeze.get(keyOf(row))||{...row,windows:[]});
  // DTL 只读投影：near/contrast/blocked 对照行进入类型化合同视图
  // （来源/排除身份/学习资格披露），阈值仍由调用方声明，未声明时
  // 全部 unknown；不改正式 counts/diagnostics/策略口径，不写回。
  result.controlCaseProjection=require('./review-case-contract').projectReviewControlCases(
-  {day:result.day,asOf:now,rows:result.rows,thresholds:options.caseContractThresholds||{}});
+  {day:result.day,asOf:now,rows:currentCases,thresholds:options.caseContractThresholds||{}});
  // 重复错误跨日聚合：复用本入口已读的逐日 reviews 的原 warnings
  // 类型码与 failureCases，只读汇总；身份冲突 fail-closed、重读幂等。
  result.diagnosticsHistory=require('./pick-review-diagnostics').aggregateReviewDiagnosticsHistory(
@@ -545,7 +584,7 @@ function readPickReviewResearch(options={}){
  const draftThresholds={...(options.caseContractThresholds||{}),
   horizonDays:result.controlCaseProjection.horizonDays,asOf:now};
  const selectedClassification=require('./review-case-contract').classifyReviewCases(
-  result.rows.filter(r=>r.role==='selected'),draftThresholds);
+  currentCases.filter(r=>r.role==='selected'),draftThresholds);
  const allCases=[...result.controlCaseProjection.cases,...selectedClassification.cases];
  result.hypothesisDrafts=require('./review-case-contract').buildHypothesisDrafts(
   allCases,options.hypothesisDraftDeclarations||[],draftThresholds,
@@ -578,39 +617,6 @@ function readPickReviewResearch(options={}){
  result.fourTypeSampleStudy=evo.projectFourTypeSampleStudy(
   {classification:{cases:allCases},thresholds:caseThresholds,
    minSamples:options.caseFeatureMinSamples??null});
- // Current-day allCases cannot declare a whole-period frozen denominator.
- // Reuse the original per-day reads and the same checked workspace prefix;
- // missing original days and bounded omissions stay explicit unknowns.
- const recentRows=[],missingFreezeDays=[],incompleteFreezeDays=[];
- let recentCheckedRows=0,frozenRowsRead=0;
- for(const review of caseReviews){
-  if(!Number.isSafeInteger(review.freezeCount)||review.freezeCount<1||!hash(review.lastFreezeHash))
-   missingFreezeDays.push(review.day);
-  else if(review.status==='coverage-incomplete')incompleteFreezeDays.push(review.day);
-  for(const row of review.rows||[]){
-   frozenRowsRead++;
-   if(recentCheckedRows>=rowBudget)continue;
-   recentCheckedRows++;
-   let sessions=[];
-   try{
-    const exchange=symbolExchange(row.code);
-    if(!calendars.has(exchange))calendars.set(exchange,readResearchCalendar({asOf:now,symbol:row.code,calendarFile:options.calendarFile}).tradeDates);
-    const dates=calendars.get(exchange),i=dates.indexOf(review.day);sessions=i<0?[]:dates.slice(i+1);
-   }catch{}
-   const windows=horizons.map(h=>{
-    const w=sourceStatus==='available'?stockWindow(row,sessions,h,bySource.get(JSON.stringify([row.code,row.source]))||[],now):
-     {...windowBase(h,sessions[h-1]),status:'source-unavailable'};
-    const saved=savedWindow(row.windows,h);
-    // Rechecking price archives cannot settle an ambiguous saved outcome
-    // identity. Keep the dated reader's conflict and exact window binding.
-    if(saved?.status==='conflict'||saved?.target!==w.target||saved?.days!==w.days)
-     return {...windowBase(h,w.target),status:'conflict'};
-    return {...w,benchmark:benchmark.closingIndex(row.benchmarkAnchor,w.target,options.indexSeries,now,
-     saved?.target===w.target?saved.benchmark:undefined)};
-   });
-   recentRows.push({...row,windows});
-  }
- }
  const recentScopeReason=!expectedDays.length?'original-calendar-window-unavailable':
   missingFreezeDays.length?'original-freeze-days-missing':
   incompleteFreezeDays.length?'original-freeze-days-incomplete':
@@ -624,9 +630,8 @@ function readPickReviewResearch(options={}){
   from:expectedDays[0]??null,through:result.day,days:[...expectedDays],missingFreezeDays,incompleteFreezeDays,
   frozenRowsRead,checkedRows:recentCheckedRows,omittedRows:frozenRowsRead-recentCheckedRows,rowBudget,
   sourceStatus,reason:recentScopeReason,fullMarketCertified:false};
- const checkedByFreeze=new Map(recentRows.map(row=>[JSON.stringify([row.freezeHash,row.code,row.role]),row]));
  const frozenDiagnosticsReviews=caseReviews.map(review=>({...review,rows:(review.rows||[]).map(row=>({
-  ...row,windows:checkedByFreeze.get(JSON.stringify([row.freezeHash,row.code,row.role]))?.windows||[]}))}));
+  ...row,windows:checkedByFreeze.get(keyOf(row))?.windows||[]}))}));
  result.frozenSignalResearch={scope:{...result.recentStrategyCaseEvidence.frozenScope},
   horizons:horizons.map(horizonDays=>{
    const projection=require('./pick-review-diagnostics').projectFrozenReviewDiagnostics(frozenDiagnosticsReviews,
@@ -644,7 +649,7 @@ function readPickReviewResearch(options={}){
    declarations:options.hypothesisDraftDeclarations||[],
    thresholds:draftThresholds});
  result.multiHorizonClassification=require('./review-case-contract')
-  .classifyReviewCasesMultiHorizon(result.rows,draftThresholds);
+  .classifyReviewCasesMultiHorizon(currentCases,draftThresholds);
  result.researchNextActions=[result.caseFeatureEvidence.nextAction,
   result.strategyDegradationEvidence.nextAction].filter(Boolean);
  return result;
