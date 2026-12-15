@@ -1,3 +1,5 @@
+> 2026-12-15 原22.b证据边界修复（未部署）：研究分类拒绝未来交易日期及早于资料日期的首知；无效或重复原件不再剔除后签分类。原调用方与研究模块成组发布/回退，保留全部原件、journal和新增事实；不改正式策略或权限。专项51/51与check通过，完整准确head门禁及独审仍须另核。正式43/80、371/452不变。见[证据与恢复缺口](docs/validation/fayo-rebound-evidence-20261215/README.md)。
+
 > 2026-12-15 DTL 第 39 批，未部署。[#1107 已合入](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7712054171) dev d3f7b66d5513980349d8d29aabe08997ca6ae7f4，受测同树 747a6ce0fec741a19c96443af6cac434cd0f8083。此批沿 BO 原研究工作区、nova 研究进化视图与 sw、工作台和策略回放 CLI、原 B02 证券历史规则调用方、Web 源码镜像及分析包成组核验。Web 两次构建一致，analysis.bundle.js SHA-256 为 7f129ef68e5499a9586d589fd01afd92a48514a396f7f3d6ad32dbed55dc3242。阶段关联 1,324/1,324，独审 362/362，Chromium 18/18，Web 43/43，原价限独立比对 5,040 次一致。完整远端门禁、合并与正式计数查 #168，详见[逐条件与先前失败](V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch39-20261215/README.md)。
 >
 > 本批未改部署入口、正式推送、交易、生产权重或权限。回退时沿原入口成组恢复本批前已核准应用及配套静态资源，保留新增事实、journal、冷却、配额、账户与通知原件。03:15 北京时间只读网关进程 20261205aa，入口 SHA-256 为 77a483eb401f82fc811df5efd7528c2c7830452f7921f9331c25a400f70d348b。单入口一致，整程序载入身份未证。九文件及依赖只读预检未停写，待 OPS 与主 Codex 沿 WB-TKO-08 核准目标源码、适用 18 域、外卷、通知原件、权威停写与保新恢复。未发布、未重启、未实发。

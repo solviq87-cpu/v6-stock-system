@@ -128,7 +128,9 @@ function projectReboundDeclineClassification({sessions=[],qs=null,asOf=Date.now(
  for(const s of sessions){
   if(!s||!nb4Day(s.tradeDate)||!nb4Finite(s.indexChangePct)||Math.abs(s.indexChangePct)>50
    ||(s.amount!=null&&(!nb4Finite(s.amount)||s.amount<0))
-   ||(s.firstKnownAt!=null&&(!Number.isSafeInteger(s.firstKnownAt)||s.firstKnownAt>asOf))){invalid++;continue;}
+   ||Date.parse(s.tradeDate+'T00:00:00+08:00')>asOf
+   ||(s.firstKnownAt!=null&&(!Number.isSafeInteger(s.firstKnownAt)||s.firstKnownAt>asOf
+    ||s.firstKnownAt<Date.parse(s.tradeDate+'T00:00:00+08:00')))){invalid++;continue;}
   if(byDate.has(s.tradeDate)){duplicateDays.push(s.tradeDate);continue;}
   byDate.set(s.tradeDate,s);}
  const rows=[...byDate.values()].sort((a,b)=>a.tradeDate<b.tradeDate?-1:1);
@@ -153,6 +155,11 @@ function projectReboundDeclineClassification({sessions=[],qs=null,asOf=Date.now(
  const measurements={sessions:rows.length,invalidRows:invalid,duplicateDays,
   firstDate:rows[0].tradeDate,lastDate:last.tradeDate,peakDate,troughDate,
   declineFromPeakPct,reboundFromTroughPct,volumeRatio,breadthRatio,confirmationSessions};
+ // A filtered row or a duplicate original is an evidence gap, not permission
+ // to classify the remaining subsequence. Keep diagnostics, withhold the verdict.
+ if(invalid||duplicateDays.length)
+  return {...base,status:'unknown',...measurements,classification:'unknown',
+   reason:'session-evidence-invalid-or-duplicate'};
  const qsFields=['weakReboundMaxPct','trendRepairMinPct','trueReversalMinPct',
   'shrinkVolumeRatioMax','expandVolumeRatioMin','riskReleaseDeclinePct',
   'confirmationSessions','breadthConfirmRatioMin'];
