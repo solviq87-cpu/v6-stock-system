@@ -9,9 +9,14 @@ import runpy,json,sys,copy
 from pathlib import Path
 p=Path('V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py')
 ns=runpy.run_path(str(p));d=json.loads(p.with_name('acceptance-80.json').read_text())
-descriptor=d['capabilityAcceptanceFollowups20261212'][-1]
+followups=d['capabilityAcceptanceFollowups20261212']
+whole36_path=p.with_name('whole36-existing-proof-20261215')/'audit.json'
+indexes=[i for i, entry in enumerate(followups) if entry['path']==whole36_path.as_posix()]
+assert len(indexes)==1 and indexes[0]>0, 'expected one original36 audit and its predecessor'
+index=indexes[0]
+descriptor=followups[index]
 a=json.loads(Path(descriptor['path']).read_text())
-previous=json.loads(Path(d['capabilityAcceptanceFollowups20261212'][-2]['path']).read_text())['wholeItemsAfter']
+previous=json.loads(Path(followups[index-1]['path']).read_text())['wholeItemsAfter']
 conditions={c['id']:copy.deepcopy(c) for i in d['items'] for c in i['acceptanceConditions']}
 approved=a['preservedAcceptedConditionIds'];case=sys.argv[1]
 if case=='another-whole': a['taskClosures']=[54]

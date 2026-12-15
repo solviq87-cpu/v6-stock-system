@@ -197,12 +197,10 @@ test('nothing-to-dispatch still leaves plan+result evidence',async t=>{
 test('scheduling templates exist, reference real CLI, claim not deployed',()=>{
  const root=path.join(__dirname,'..','deploy','dtl-research');
  const names=fs.readdirSync(root).sort();
- assert.deepEqual(names,['PREFLIGHT.md','README.md','crontab.example',
+ assert.deepEqual(names,['README.md','crontab.example',
   'fayo-dtl-heartbeat.service.example','fayo-dtl-heartbeat.timer.example',
   'fayo-dtl-research.service.example','fayo-dtl-research.timer.example']);
  const read=n=>fs.readFileSync(path.join(root,n),'utf8');
- assert.match(read('PREFLIGHT.md'),/NOT DEPLOYED/);
- assert.match(read('PREFLIGHT.md'),/不带 `--apply`/);
  for(const n of names.filter(n=>n.endsWith('.example')))
   assert.match(read(n),/NOT DEPLOYED/,n);
  assert.match(read('fayo-dtl-research.service.example'),
@@ -213,6 +211,11 @@ test('scheduling templates exist, reference real CLI, claim not deployed',()=>{
   .split('\n').find(l=>l.startsWith('ExecStart=')),/--apply/);
  assert.match(read('crontab.example'),/factor-research-agent\.js status/);
  const readme=read('README.md');
+ const preflight=readme.split(/^## /m).find(section=>section.startsWith('启用预检清单'));
+ assert.ok(preflight,'README must include the startup preflight checklist');
+ assert.match(preflight,/NOT DEPLOYED/);
+ assert.match(preflight,/不带 `--apply`/);
+ assert.match(preflight,/node scripts\/dtl-timer-preflight\.js/);
  assert.match(readme,/未部署/);
  assert.match(readme,/部署、启用、回滚归主 Codex/);
  assert.match(readme,/不得宣称\s*\n?自动补跑已在生产运行/);
