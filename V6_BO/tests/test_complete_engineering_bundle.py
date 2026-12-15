@@ -1,9 +1,12 @@
 """Offline, fixture-only tests for the immutable complete-source bundle."""
 import importlib.util
+import io
+import json
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'scripts' / 'build-complete-engineering-bundle.py'
@@ -127,6 +130,87 @@ class BundleTests(unittest.TestCase):
         newer = git(self.repo, 'rev-parse', 'HEAD')
         with self.assertRaisesRegex(ValueError, 'incomplete-or-extra|manifest-tree-disagreement|invalid-bundle-manifest'):
             bundle.verify(self.repo, newer, self.out)
+
+    def add_index_files(self, count):
+        # Real Git tree entries at the production boundary, without 12000 working files.
+        oid = git(self.repo, 'rev-parse', 'HEAD:AGENTS.md')
+        rows = ''.join(f'100755 {oid}\tzzfixture/{i:05d}\n' for i in range(count))
+        subprocess.run(['git', '-C', str(self.repo), 'update-index', '--index-info'],
+                       input=rows, text=True, check=True)
+        git(self.repo, 'commit', '-qm', 'volume boundary')
+        return git(self.repo, 'rev-parse', 'HEAD')
+
+    def test_flat_boundary_and_bounded_tree(self):
+        sha = self.add_index_files(bundle.MAX_FILES - len(bundle.REQUIRED) - 1)
+        result = bundle.build(self.repo, sha, self.out)
+        self.assertEqual(result['gitTrackedFiles'], 12000)
+        with zipfile.ZipFile(self.out) as zf:
+            manifest = json.loads(zf.read(bundle.root_name(sha) + 'ENGINEERING_MANIFEST.json'))
+            self.assertEqual(manifest['schemaVersion'], 1)
+            self.assertNotIn('volumes', manifest)
+        overflow = self.add_index_files(24001 - len(bundle.REQUIRED) - 1)
+        with self.assertRaisesRegex(ValueError, 'invalid-tree-size'):
+            bundle.tree_files(self.repo, overflow)
+
+    def test_split_source_and_reject_incomplete_or_forged_volumes(self):
+        sha = self.add_index_files(bundle.MAX_FILES - len(bundle.REQUIRED))
+        output = bundle.build(self.repo, sha, self.out)
+        self.assertEqual(output['gitTrackedFiles'], 12001)
+        self.assertFalse(output['productionDeployed'])
+        prefix = bundle.root_name(sha)
+        key = prefix + 'ENGINEERING_MANIFEST.json'
+        with zipfile.ZipFile(self.out) as zf:
+            parts = {name: zf.read(name) for name in zf.namelist()}
+            stored = sum(m.file_size for m in zf.infolist())
+        manifest = json.loads(parts[key])
+        self.assertEqual(manifest['schemaVersion'], 2)
+        self.assertEqual([v['fileCount'] for v in manifest['volumes']], [12000, 1])
+        self.assertEqual([v['firstFileIndex'] for v in manifest['volumes']], [0, 12000])
+        first, last = [prefix + v['path'] for v in manifest['volumes']]
+        paths = []
+        for part in (first, last):
+            with zipfile.ZipFile(io.BytesIO(parts[part])) as inner:
+                self.assertEqual(inner.comment, sha.encode())
+                paths.extend(inner.namelist())
+        self.assertEqual(paths, [prefix + p for p in sorted(git(self.repo, 'ls-tree', '-r', '--name-only', sha).splitlines())])
+        self.assertEqual(manifest['files'][-1]['mode'], '100755')
+        with self.assertRaises(ValueError):
+            bundle.verify(self.repo, sha, self.out, 'development')
+        # Tighten only the fixture budget to prove the last metadata byte is charged.
+        with mock.patch.object(bundle, 'MAX_TOTAL_BYTES', stored + output['payloadBytes'] - 1):
+            with self.assertRaisesRegex(ValueError, 'total-source-too-large'):
+                bundle.verify(self.repo, sha, self.out)
+
+        def reject(items, reason):
+            bad = self.base / 'mutated.zip'
+            with zipfile.ZipFile(bad, 'w') as target:
+                for name, data in items:
+                    member = bundle.zipinfo(name)
+                    if name.endswith('.zip'):
+                        member.compress_type = zipfile.ZIP_STORED
+                    target.writestr(member, data)
+            with self.assertRaisesRegex(ValueError, reason):
+                bundle.verify(self.repo, sha, bad)
+
+        reject([(p, b) for p, b in parts.items() if p != last], 'incomplete-or-extra')
+        reject({**parts, first: parts[last], last: parts[first]}.items(), 'incomplete-or-extra')
+        reject({**parts, prefix + 'volumes/part-03.zip': parts[last]}.items(), 'incomplete-or-extra')
+        with self.assertWarnsRegex(UserWarning, 'Duplicate name'):
+            reject([*parts.items(), (last, parts[last])], 'duplicate-zip-path')
+        manifest['volumes'][-1]['zipSha256'] = '0' * 64
+        reject({**parts, key: bundle.canonical(manifest)}.items(), 'invalid-bundle-manifest')
+        with zipfile.ZipFile(io.BytesIO(parts[last])) as inner:
+            original = inner.read(paths[-1])
+        for path, mode, data, comment, reason in (
+                (paths[-1], '100755', original, b'0' * 40, 'volume-source-sha-mismatch'),
+                (paths[-2], '100755', original, sha.encode(), 'incomplete-or-extra'),
+                (paths[-1], '100644', original, sha.encode(), 'zip-mode-or-size'),
+                (paths[-1], '100755', b'X' * len(original), sha.encode(), 'zip-payload-mismatch')):
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, 'w') as inner:
+                inner.comment = comment
+                inner.writestr(bundle.zipinfo(path, mode), data)
+            reject({**parts, last: buf.getvalue()}.items(), reason)
 
 
 if __name__ == '__main__':

@@ -1586,6 +1586,13 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/README.md",
       "summary": "仅签真实留存登记成功事件的原形成字段回顾描述：auczt当日封板6条的原score范围29–41、原模型估值8–10，15条未封中11条亦重合；一进二同日确认封住组的次日封19/未封37，原估值中位数92/91、封单比0.46/0.49且分布重叠。输入来自原登记，未用后效生成特征；事后探索范围、版本、选择/剪枝和来源冲突保留，不据重合取值制定新门槛，不签独占特征、统计优势、因果、概率校准、样本外有效或策略晋级。",
       "testedVersion": "冻结原研究/修前失败/独审准确版本及字节见本audit；统一候选准确head门禁与正常合并沿#168"
+    },
+    {
+      "id": "E-ORIGINAL-20261215-30-E",
+      "kind": "原30.e相对成交量顺序研究及两份独立复核",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/REGISTRATION.md",
+      "summary": "仅限原五股在2026-12-01至12-11九个声明会话中的相对成交量恢复顺序。原分母45个证券日，四股36个合资格关系为当日量对本股不含当日的前20根均量。原包、收据、时钟及股数单位逐股绑定，继承原独验，独立复核36个关系及4个序列指纹。以首个低于均量的观察日为锚，锚后达到或超过均量且下一会话保持才确认。600519在12/04越线、12/07确认，先于600050的12/09越线、12/10确认。600519在12/08回落，12/11再越线无后继。600276窗内未恢复，601012末端未确认，600000九日关系未知。序标仅保留比较关系，无法推出绝对量、强度或持续性。仅为事后描述，不签全市场总量、跨维恢复、真实谷底或极端结束、30.a或整项30、历史可知性、供应商或用途认证、预测、训练、交易或收益效果。",
+      "testedVersion": "研究计划0d13825b，结果3342cbf1。仅原30.e为候选，正式48/398不变。准确集成门禁与正常合并以#168为准。"
     }
   ],
   "knownData": [
@@ -2999,7 +3006,20 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch22-20261212/source/V6_BO__tests__helpers__research-workspace-fixtures.js.gz",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch22-20261212/source/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch22-20261212/audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch22-20261212/README.md"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch22-20261212/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/board-fixture-960.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/c160-failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/d4-snapshot-f940.md"
       ],
       "evidence": [
         "E-DTL-52",
@@ -4594,7 +4614,17 @@
         "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/f831-status-before.json",
         "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/null-semantics.cjs",
         "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/null-semantics.json",
-        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/recheck.cjs"
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/recheck.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md"
       ],
       "evidence": [
         "E-RECENT-PARTIAL",
@@ -5370,7 +5400,20 @@
         "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review-verification.json",
         "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
         "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.cjs",
-        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py"
+        "V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window.py",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/board-fixture-960.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/c160-failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/d4-snapshot-f940.md"
       ],
       "evidence": [
         "E-DATA",
@@ -5801,7 +5844,17 @@
         "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/600519-arithmetic.json",
         "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/601012-result.json",
         "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/601012-independent.json",
-        "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/601012-arithmetic.json"
+        "V6_BO/docs/validation/digital-twin-20261211/value-resume-20261213/601012-arithmetic.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md"
       ],
       "evidence": [
         "E-DATA",
@@ -6332,7 +6385,19 @@
         "V6_BO/docs/validation/digital-twin-20261211/LINKED_THREE_20261212.md",
         "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212.json",
         "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-independent.json",
-        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-publication.json"
+        "V6_BO/docs/validation/digital-twin-20261211/linked-three-20261212-publication.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-research-paths-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/paths-independent/REVIEW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md"
       ],
       "evidence": [
         "E-RESUME-SUMMARY",
@@ -6615,7 +6680,29 @@
         "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-capital/verify.txt",
         "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/capital-independent/REVIEW-c8a.md",
         "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/capital-independent/check-capital-identity.py",
-        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/capital-independent/identity-result.json"
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/capital-independent/identity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/REGISTRATION.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/PLAN.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/run.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/RESULT.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/scope-review/REVIEW-3342.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/scope-review/identity-review.py",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/scope-review/identity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/relations-review/REVIEW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/relations-review/review_relations.py",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/relations-review/independent-relations.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/before-registration/remaining54.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/before-registration/remaining54.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/before-registration/two-batches54.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/before-registration/two-batches54.md",
+        "V6_BO/docs/validation/digital-twin-20261211/volume-observation-20261212.json",
+        "V6_BO/docs/validation/digital-twin-20261211/volume-observation-20261212-review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/readout.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/consumer.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/independent.py",
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/generate-readout.py"
       ],
       "evidence": [
         "E-DATA",
@@ -6623,7 +6710,8 @@
         "E-REMAINING-AUDIT-DATA",
         "E-ORIGINAL-20261215-30-B",
         "E-ORIGINAL-20261215-30-H",
-        "E-ORIGINAL-FOLLOWUP-20261215-30-C"
+        "E-ORIGINAL-FOLLOWUP-20261215-30-C",
+        "E-ORIGINAL-20261215-30-E"
       ],
       "knownLimits": [
         "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。",
@@ -6664,8 +6752,11 @@
         {
           "id": "30.e",
           "requirement": "分析成交量恢复顺序",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-ORIGINAL-20261215-30-E"
+          ],
+          "proofLimit": "仅限原五股在2026-12-01至12-11九个声明会话中的相对成交量恢复顺序。原分母45个证券日，四股36个合资格关系为当日量对本股不含当日的前20根均量。原包、收据、时钟及股数单位逐股绑定，继承原独验，独立复核36个关系及4个序列指纹。以首个低于均量的观察日为锚，锚后达到或超过均量且下一会话保持才确认。600519在12/04越线、12/07确认，先于600050的12/09越线、12/10确认。600519在12/08回落，12/11再越线无后继。600276窗内未恢复，601012末端未确认，600000九日关系未知。序标仅保留比较关系，无法推出绝对量、强度或持续性。仅为事后描述，不签全市场总量、跨维恢复、真实谷底或极端结束、30.a或整项30、历史可知性、供应商或用途认证、预测、训练、交易或收益效果。"
         },
         {
           "id": "30.f",
@@ -6841,7 +6932,19 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch5-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/native-strategy-coverage-gap-20261213.md",
         "V6_BO/docs/validation/digital-twin-20261211/research36-current-coverage-20261213/README.md",
-        "V6_BO/docs/validation/digital-twin-20261211/research36-current-coverage-20261213/blocked-plan.json"
+        "V6_BO/docs/validation/digital-twin-20261211/research36-current-coverage-20261213/blocked-plan.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-research-paths-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/paths-independent/REVIEW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md"
       ],
       "evidence": [
         "E-ARCHIVED-REPORT",
@@ -7098,7 +7201,17 @@
         "V6_BO/docs/validation/digital-twin-20261211/risk-expansion-20261213/publication-plan.json",
         "V6_BO/docs/validation/digital-twin-20261211/risk-expansion-20261213/publish.py",
         "V6_BO/docs/validation/digital-twin-20261211/risk-expansion-20261213/static-preparation-receipt.json",
-        "V6_BO/docs/validation/digital-twin-20261211/risk-expansion-20261213/study.cjs"
+        "V6_BO/docs/validation/digital-twin-20261211/risk-expansion-20261213/study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md"
       ],
       "evidence": [
         "E-PATTERN-PUBLIC",
@@ -10195,7 +10308,8 @@
         "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/market-code-independent/probe-eef.cjs",
         "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/score-independent/REVIEW-9be.md",
         "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/score-independent/check-50e.py",
-        "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/score-independent/identity-result.json"
+        "V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/score-independent/identity-result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/fund-contract/REVIEW.md"
       ],
       "evidence": [
         "E-ABLATION-REPORT",
@@ -10553,7 +10667,19 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__core__return-distribution.js.gz",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__tests__pattern-outcome-study.test.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__strategy__pattern-outcome-study.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch23-20261212/source/e10__V6_BO__src__strategy__pattern-outcome-study.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/original-research-paths-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/paths-independent/REVIEW.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md"
       ],
       "evidence": [
         "E-D06",
@@ -12411,7 +12537,17 @@
         "V6_BO/tests/similar-entity-and-risk-queue.test.js",
         "V6_BO/tests/similar-entity-wiring.test.js",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch34-20261214/audit.json",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch34-20261214/README.md"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch34-20261214/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md"
       ],
       "evidence": [
         "E-FLOOD",
@@ -12567,7 +12703,17 @@
         "V6_BO/docs/validation/digital-twin-20261211/RESUMED_20261212.md",
         "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-result.json",
         "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-run-receipt.json",
-        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review.json"
+        "V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-review.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md"
       ],
       "evidence": [
         "E-RECENT-DIAGNOSTIC",
@@ -12704,7 +12850,17 @@
         "V6_BO/docs/validation/digital-twin-20261211/rejection64g-independent-review-20261213/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch27-20261213/README.md",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch27-20261213/audit.json"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch27-20261213/audit.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md"
       ],
       "evidence": [
         "E-DTL-52",
@@ -12863,7 +13019,20 @@
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/fayo-realtime-coordination.test.mjs.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/workbench-sync.mjs.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/workbench-sync.test.mjs.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-b97-frontend-source-20261212/workbench-sync.test.mjs.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/board-fixture-960.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/c160-failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/d4-snapshot-f940.md"
       ],
       "evidence": [
         "E-RESOURCE-INHERITANCE",
@@ -13204,7 +13373,17 @@
         "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final-receipt.json",
         "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stderr.log.gz",
         "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/final.stdout.log.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/manifest.json"
+        "V6_BO/docs/validation/digital-twin-20261211/agent-recovery-20261212/manifest.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md"
       ],
       "evidence": [
         "E-DTL-52",
@@ -13392,7 +13571,17 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch16-20261212/README.md",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/manifest.json",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__production-signal-evidence.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-signal-source-20261212/V6_BO__tests__production-signal-evidence.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md"
       ],
       "evidence": [
         "E-DTL-52",
@@ -13618,7 +13807,17 @@
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-fayo-calendar-reload.test.js.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-fayo-calendar-reload.test.js.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-opportunity-radar.test.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-opportunity-radar.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-opportunity-radar.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md"
       ],
       "evidence": [
         "E-INHERITED-CONTROLS",
@@ -14000,7 +14199,17 @@
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-shortline-notice-faults.test.js.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-shortline-notice-faults.test.js.gz",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/e10-daily-pick-review.test.js.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-daily-pick-review.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-two-version-sources-20261212/7810-daily-pick-review.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md"
       ],
       "evidence": [
         "E-D06",
@@ -14712,7 +14921,20 @@
         "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-loss.stderr.log.gz",
         "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-loss.tap.gz",
         "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-none.json.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-strategy-loss.json.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe-evidence-20261212/strategy-strategy-loss.json.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/board-fixture-960.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/c160-failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/d4-snapshot-f940.md"
       ],
       "evidence": [
         "E-SOURCE-IDENTITY-AUDIT",
@@ -16880,7 +17102,7 @@
       "title": "全系统最终实验评价",
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
-      "engineeringStatus": "第18批按自身原文字继承准确旧CI有限研究：80.g；范围与未保存输出边界见各proofLimit。；第32批按原80.f/h自身文字形成有限报告并继承风险暴露/失败索引，不扩为全系统成熟。；第36批按原80.i自身文字形成四类样本研究汇编，真实分母缺口明列unknown、整80不闭合。",
+      "engineeringStatus": "第18批按自身原文字继承准确旧CI有限研究：80.g；范围与未保存输出边界见各proofLimit。；第32批按原80.f/h自身文字形成有限报告并继承风险暴露/失败索引，不扩为全系统成熟。；第36批按原80.i自身文字形成四类样本研究汇编，真实分母缺口明列unknown、整80不闭合。；2026-12-15原17补跑工程键已接原消费/撤回并完成准确差量独审，真实十五产物及完整门禁另核，新增验收0。",
       "experimentStatus": "最终全系统独立评价未执行，本文不是第二验收表；本批只读已有结果和准确原CI，新增市场/统计/测试/fixture/源码函数运行0；人工风险估计与真实市场亏损不混。",
       "dataStatus": {
         "status": "部分成果已保存；最终全系统评价尚未执行",
@@ -16979,7 +17201,24 @@
         "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/private-preservation-summary.json",
         "V6_BO/src/core/evolution-research-statistics.js",
         "V6_BO/tests/dtl-nextbatch3-consumers.test.js",
-        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch36-20261214/README.md"
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch36-20261214/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/TWO_BATCH_EXECUTION.md",
+        "docs/validation/fayo-original-rerun-consumers-20261215/remaining-research-consumers.md",
+        "docs/validation/fayo-original-rerun-consumers-20261215/pattern-eligibility.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/board-fixture-960.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/c160-failure-receipts.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/d4-snapshot-f940.md"
       ],
       "evidence": [
         "E-REMAINING-AUDIT",
@@ -16995,7 +17234,8 @@
         "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。",
         "第32批80.f报告是事后分类、80.h是两组原人工方法继承；原临时journal清理/完整返回JSON未存，不造值，不称两组件同次联跑、真实市场亏损库或风险模型认证。",
         "报告形成不代28.a统计优势或80.d/e/i/j/p，原值/全部失败/未知继续保留。",
-        "80.i仅形成研究汇编（合成fixture投影），真实四类样本未成立、统计优势未验证。"
+        "80.i仅形成研究汇编（合成fixture投影），真实四类样本未成立、统计优势未验证。",
+        "2026-12-15已有真实成功/失败有限研究继承；未选/正确拒绝身份与四类共同分母仍缺，80.i不签。17工程键全接不等a–o十五产物全实运行，hypothetical回放不等实际成交。"
       ],
       "nextExecutable": "持续执行本附件明确可做事项；其余据真实数据/owner解除条件接续，不能虚称全部独立工作已收口",
       "acceptanceConditions": [
@@ -20916,8 +21156,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 238,
-    "newCatalogReferences": 127,
+    "catalogAfter": 239,
+    "newCatalogReferences": 128,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -20952,7 +21192,7 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 1339,
+    "assetPathsAfter": 1374,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
@@ -21110,8 +21350,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 238,
-    "newCatalogReferences": 121,
+    "catalogAfter": 239,
+    "newCatalogReferences": 122,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -21547,7 +21787,7 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 1339,
+    "assetPathsAfter": 1374,
     "newLocatedAssetPaths": 127,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
@@ -22021,6 +22261,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/audit.json",
       "sha256": "361ad03c4bf84eb9a0ae000c221de65d235edddc4808e6e655e16f5bb4719b24",
       "newConditionCount": 6
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/audit.json",
+      "sha256": "44a759857ffc7bca7f68d41e05526c43bf1453c4038a09d479bada8ef6e446e9",
+      "newConditionCount": 1
     }
   ],
   "officialArchiveIncrement20261212": {
@@ -22511,7 +22756,7 @@
   },
   "historicalCompleteWorkbenchBindings20261214": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/complete-workbench-source-history-20261214/manifest.json",
-    "sha256": "aca0a1b50d62be53bf70fe2199575e41ed180d2da7462d665f10de67b062ab38"
+    "sha256": "fe0fd2663bb9be3417350dc6b06068266fcb0032e573ad048d125eb90aff99f8"
   },
   "historicalSimilarEntityQueryBindings20261214": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/similar-entity-query-source-history-20261214/manifest.json",
@@ -22531,7 +22776,7 @@
   },
   "historicalFinalEvaluationConsumerTestBindings20261215": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/final-consumer-test-source-history-20261215/manifest.json",
-    "sha256": "41e8dafa40c9cbfbd1147adb025981a0b37af2f6b274cd7cd23bb8271e52a5e7"
+    "sha256": "9eabc8259a601ad954285dca7cc922c47a1b7ce6d36a7ff57ee0ca64c52e4f46"
   },
   "historicalWorkspaceStoreBindings20261215": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/workspace-store-source-history-20261215/manifest.json",

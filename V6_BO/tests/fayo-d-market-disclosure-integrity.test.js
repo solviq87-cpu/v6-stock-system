@@ -31,7 +31,7 @@ test('future limit pool request or a throwing start clock makes no supplier call
 const sseMargin=(p={})=>({pageHelp:{data:[{opDate:'20261126',stockCode:null,rzye:1153535532551,
  rqylje:18970250426,rzmre:72760373908,rqmcl:78042290,rzrqjyzl:1172505782977,...p}]}});
 const szseMargin=(p={},meta={})=>[{metadata:{catalogid:'1837_xxpl',tabkey:'tab1',subname:DAY,
- cols:{jrrzye:'融资余额<br>(亿元)',jrrjye:'融券余额<br>(亿元)'},...meta},
+ cols:{jrrzye:'融资余额<br>(亿元)',jrrjye:'融券余额<br>(亿元)',jrrzrjye:'融资融券余额(亿元)'},...meta},
  data:[{jrrzmr:'627.04',jrrzye:'10,403.74',jrrjmc:'0.36',jrrjye:'110.09',jrrzrjye:'10,513.84',...p}]}];
 test('margin exchange summaries keep distinct fields, units and ex-BSE scope',()=>{
  const sse=EXT.normalizeSseMarginSummary(sseMargin(),NOW)[0];
@@ -40,6 +40,7 @@ test('margin exchange summaries keep distinct fields, units and ex-BSE scope',()
  assert.equal(r.rzBalance,2193909532551);assert.equal(r.rzBalanceSzReported,1040374000000);
  assert.equal(r.rqBalance,29979250426);assert.equal(r.date,DAY);
  assert.equal(r.scope,'sse+szse-summary-ex-bse');assert.equal(r.sourceQuoteAt,null);assert.equal(r.canTrade,false);
+ assert.equal(r.rzBuyAmount,null);assert.equal(r.rqSellShares,null);
  const separate=EXT.combineMarginSummaries(null,szse,NOW);
  assert.equal(separate.rzBalance,null);assert.equal(separate.partial,true);
  assert.equal(separate.exchanges.szse.rzBalance,1040374000000);

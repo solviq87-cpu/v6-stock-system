@@ -7,8 +7,8 @@
     }
   ],
   "current": {
-    "bytes": 4513,
-    "sha256": "b398e6d206f47521d9b39142fa292f4ddaae2153ebaf7accdbed077071fc3d85"
+    "bytes": 8910,
+    "sha256": "7708179aaef98df00780e941035ddd7459fa3a9c363d9543d444a60177909516"
   },
   "archive": "V6_BO/docs/validation/digital-twin-20261211/final-consumer-test-source-history-20261215/original.js.gz",
   "archiveEncoding": "gzip",
@@ -20,5 +20,5 @@
     "bytes": 1552,
     "sha256": "1ec436fc28f4b8ff9a142229793b6b0c91b87755cc4d6e9dda39d15e9ffb2afb"
   },
-  "scope": "Only precise original signed bytes and exact continuation bytes; no acceptance addition and no historical audit modified."
+  "scope": "Only precise original signed bytes and exact continuation bytes; no acceptance addition and no historical audit modified. 2026-12-15原研究路径身份/实际同源审计并列接线，旧54及四产物指纹保持；只续接现源码/必要测试，旧原件及验收audit不改。"
 }

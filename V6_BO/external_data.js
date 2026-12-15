@@ -115,12 +115,12 @@ async function fetchCommodities() {
 // 2026-12-15 本机实测（零费用）：
 //   上交所 query.sse.com.cn/marketdata/tradedata/queryMargin.do（tabType= 汇总，须 Referer，
 //     research-curl 已对该域注入官方 Referer）→ pageHelp.data[]，opDate=YYYYMMDD，
-//     rzye(融资余额)/rqylje(融券余额)/rzmre(融资买入)/rzrqjyzl(两融总余额) 单位均为元，
-//     rqmcl(融券卖出量) 单位股。2026-12-14：rzye=1153535532551（11535.36亿）。
+//     rzye(融资余额)/rqylje(融券余额)/rzrqjyzl(两融总余额) 按元核对。
+//     rzmre/rqmcl 缺单列单位标签，保留原值。2026-12-14：rzye=1153535532551（11535.36亿）。
 //   深交所 www.szse.cn/api/report/ShowReport/data?CATALOGID=1837_xxpl&TABKEY=tab1&txtDate=YYYY-MM-DD
 //     → [{metadata:{subname:日期,cols:{jrrzye:'融资余额<br>(亿元)',...}},data:[{jrrzye:'10,403.74',...}]}]
-//     金额单位亿元（带千分位字符串）；未发布/非交易日 subname='' 且 data=[]（实测 12-15/12-13）。
-//   合计口径只含沪+深、明示不含北交所（北交所约占全市场 0.3%，冒充全市场即造假）。
+//     逐列按标注的单位读取；未发布/非交易日 subname='' 且 data=[]（实测 12-15/12-13）。
+//   合计口径只含沪深，页面明示不含北交所。
 //   东财 datacenter 两融报表（RPT_RZRQ_TOTALNEW/RPT_MARGIN_TRADE_SUM）实测「报表配置不存在」，
 //   已移除，不再每分钟打必失败请求。两融 T+1 日频，抓取降频为每小时至多一次（见 fetchMarginThrottled）。
 const MARGIN_MIN_INTERVAL_MS = 60 * 60 * 1000;
@@ -129,11 +129,20 @@ const marginNumber = value => {
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 ? n : null;
 };
-// 深交所亿元字符串（可带千分位）→ 元；格式不严谨一律拒绝，不猜单位。
-const marginYiToCny = value => {
+// 深交所数字字符串可带千分位。倍率来自该列自己的原标签。
+const marginScaled = (value, scale) => {
   if (typeof value !== 'string' || !/^\d{1,3}(?:,\d{3})*(?:\.\d+)?$|^\d+(?:\.\d+)?$/.test(value)) return null;
-  const n = Number(value.replace(/,/g, ''));
-  return Number.isFinite(n) && n >= 0 ? n * 1e8 : null;
+  const n = Number(value.replace(/,/g, '')) * scale;
+  return Number.isFinite(n) && n >= 0 ? n : null;
+};
+const marginRaw = value => typeof value==='string' || Number.isFinite(value) ? value : null;
+const marginRawField = (value, label) => ({value:marginRaw(value), label:typeof label==='string' ? label : null});
+const marginLabel = label => typeof label==='string' ? label.replace(/<br\s*\/?>|\s/g,'').replace(/（/g,'(').replace(/）/g,')') : '';
+const marginUnitScale = Object.freeze({元:1,万元:1e4,亿元:1e8,股:1,万股:1e4,亿股:1e8});
+const marginLabeledValue = (field, pattern) => {
+  const unit=pattern.exec(marginLabel(field.label))?.[1];
+  const value=typeof field.value==='number' ? String(field.value) : field.value;
+  return unit ? marginScaled(value,marginUnitScale[unit]) : null;
 };
 function marginDay(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?: 00:00:00)?$/.test(value)) return null;
@@ -147,55 +156,71 @@ const marginCompactDay = value => typeof value==='string' && /^\d{8}$/.test(valu
 const marginPlausible = rz => rz !== null && rz >= 1e11 && rz <= 1e14;
 function normalizeSseMarginSummary(json, receivedAt) {
   if (!extClock(receivedAt) || !Array.isArray(json?.pageHelp?.data)) return [];
-  const today = extDay(receivedAt), rows = [], seen = new Set();
+  const today = extDay(receivedAt), rows = [], seen = new Map(), conflicts = new Set();
   for (const row of json.pageHelp.data) {
     const date = marginCompactDay(row?.opDate);
-    // 汇总行 stockCode 必须为空；带代码的是明细行，混入即拒绝（防口径串台）。
-    if (!date || date > today || (row.stockCode != null && row.stockCode !== '') || seen.has(date)) continue;
+    if (!date || date > today || (row.stockCode != null && row.stockCode !== '')) continue;
+    const facts = JSON.stringify(['rzye','rqylje','rzrqjyzl','rzmre','rqmcl'].map(k=>marginNumber(row[k]) ?? marginRaw(row[k])));
+    if (seen.has(date)) {
+      if (facts !== seen.get(date)) conflicts.add(date);
+      continue;
+    }
+    seen.set(date,facts);
     const rzBalance = marginNumber(row.rzye), rqBalance = marginNumber(row.rqylje), total = marginNumber(row.rzrqjyzl);
     if (!marginPlausible(rzBalance) || rqBalance === null || total === null) continue;
     // 总余额必须与融资+融券自洽（实测精确相等），防字段语义/单位漂移。
     if (Math.abs(total - rzBalance - rqBalance) > Math.max(1e6, total * 1e-6)) continue;
-    seen.add(date);
-    rows.push({ exchange:'sse', date, rzBalance, rqBalance, rzBuy:marginNumber(row.rzmre),
-      rqSellShares:marginNumber(row.rqmcl), totalBalance:total, unit:'CNY' });
+    rows.push({ exchange:'sse', date, rzBalance, rqBalance, rzBuyAmount:null, rqSellShares:null,
+      totalBalance:total, unit:'CNY', rawFields:{rzmre:marginRawField(row.rzmre),rqmcl:marginRawField(row.rqmcl)} });
   }
-  return rows.sort((a,b)=>b.date.localeCompare(a.date));
+  return rows.filter(row=>!conflicts.has(row.date)).sort((a,b)=>b.date.localeCompare(a.date));
 }
 function normalizeSzseMarginSummary(json, requestedDate, receivedAt) {
-  if (!extClock(receivedAt) || !marginDay(requestedDate) || !Array.isArray(json) || json.length !== 1) return null;
-  const tab = json[0], meta = tab?.metadata;
+  const date=marginDay(requestedDate);
+  if (!extClock(receivedAt) || !date || date!==requestedDate || date>extDay(receivedAt) || !Array.isArray(json) || json.length !== 1) return null;
+  const tab = json[0], meta = tab?.metadata, cols=meta?.cols;
   // 日期不符拒绝：subname 必须等于请求日，未发布时 subname=''、data=[]。
   if (meta?.catalogid !== '1837_xxpl' || meta?.tabkey !== 'tab1' || meta?.subname !== requestedDate) return null;
   // 单位标签必须仍是亿元；上游改单位时拒绝而不是按旧倍率换算。
-  if (!/亿元/.test(meta.cols?.jrrzye || '') || !/亿元/.test(meta.cols?.jrrjye || '')) return null;
+  if (marginLabel(cols?.jrrzye)!=='融资余额(亿元)' || marginLabel(cols?.jrrjye)!=='融券余额(亿元)') return null;
   if (!Array.isArray(tab.data) || tab.data.length !== 1) return null;
   const row = tab.data[0];
-  const rzBalance = marginYiToCny(row.jrrzye), rqBalance = marginYiToCny(row.jrrjye), total = marginYiToCny(row.jrrzrjye);
-  if (!marginPlausible(rzBalance) || rqBalance === null || total === null) return null;
-  // 深市亿元两位小数，总额与分项允许舍入差（实测 10403.74+110.09=10513.83 vs 10513.84）。
-  if (Math.abs(total - rzBalance - rqBalance) > 5e6) return null;
-  const rqSellYiShares = marginNumber(typeof row.jrrjmc==='string' ? row.jrrjmc.replace(/,/g,'') : row.jrrjmc);
-  return { exchange:'szse', date:requestedDate, rzBalance, rqBalance, rzBuy:marginYiToCny(row.jrrzmr),
-    rqSellShares:rqSellYiShares === null ? null : rqSellYiShares * 1e8, totalBalance:total, unit:'CNY' };
+  const rzBalance = marginScaled(row?.jrrzye,1e8), rqBalance = marginScaled(row?.jrrjye,1e8);
+  if (!marginPlausible(rzBalance) || rqBalance === null) return null;
+  const rawFields=Object.fromEntries(['jrrzrjye','jrrzmr','jrrjmc'].map(key=>[key,marginRawField(row[key],cols[key])]));
+  const totalUnit=/^(?:融资融券|两融)余额(?:合计)?\((元|万元|亿元)\)$/.exec(marginLabel(rawFields.jrrzrjye.label))?.[1];
+  const total=totalUnit ? marginScaled(rawFields.jrrzrjye.value,marginUnitScale[totalUnit]) : null;
+  // 深市余额两位小数，已核总额与分项允许原舍入差。
+  if (totalUnit&&(total===null||Math.abs(total - rzBalance - rqBalance)>5e6)) return null;
+  return { exchange:'szse', date, rzBalance, rqBalance,
+    rzBuyAmount:marginLabeledValue(rawFields.jrrzmr,/^融资买入额?\((元|万元|亿元)\)$/),
+    rqSellShares:marginLabeledValue(rawFields.jrrjmc,/^融券卖出量?\((股|万股|亿股)\)$/),
+    totalBalance:total, unit:'CNY',rawFields };
 }
+// rzBuyAmount 是新披露的融资买入额。旧东财缓存的 rzBuy 保留 RZJME 净买入语义。
 // 双所同日才合并为合计；单所缺失或双所日期不一致 → partial，rzBalance/rqBalance 置 null，
 // 绝不拿单所冒充沪深合计。分所数值保留在 exchanges 供面板明示。
 function combineMarginSummaries(sse, szse, receivedAt) {
-  if (!extClock(receivedAt) || (!sse && !szse)) return null;
+  if (!extClock(receivedAt)) return null;
+  const valid = (entry,exchange) => entry?.exchange===exchange && entry.unit==='CNY' &&
+    marginDay(entry.date)===entry.date && entry.date<=extDay(receivedAt) &&
+    [entry.rzBalance,entry.rqBalance].every(v=>Number.isFinite(v)&&v>=0);
+  sse=valid(sse,'sse')?sse:null;
+  szse=valid(szse,'szse')?szse:null;
+  if (!sse && !szse) return null;
   const exchanges = { sse:sse || null, szse:szse || null };
   const base = { receivedAt, source:'sse+szse', sourceQuoteAt:null, unit:'CNY', exchanges,
     rzBalanceSzReported:szse ? szse.rzBalance : null, ...displayOnly };
   if (sse && szse && sse.date === szse.date) {
-    const sum = key => sse[key] === null || szse[key] === null ? null : sse[key] + szse[key];
+    const sum = key => [sse[key],szse[key]].every(Number.isFinite) ? sse[key] + szse[key] : null;
     return { ...base, date:sse.date, partial:false, scope:'sse+szse-summary-ex-bse',
       rzBalance:sse.rzBalance + szse.rzBalance, rqBalance:sse.rqBalance + szse.rqBalance,
-      rzBuy:sum('rzBuy'), rqSellShares:sum('rqSellShares') };
+      rzBuyAmount:sum('rzBuyAmount'), rqSellShares:sum('rqSellShares') };
   }
   const present = sse || szse;
   return { ...base, date:sse && szse ? null : present.date, partial:true,
     scope:(sse && szse ? 'sse+szse-date-mismatch' : present.exchange + '-only') + '-partial-ex-bse',
-    rzBalance:null, rqBalance:null, rzBuy:null, rqSellShares:null };
+    rzBalance:null, rqBalance:null, rzBuyAmount:null, rqSellShares:null };
 }
 const marginRestricted = e => e?.code === 'MARKET_RESTRICTED' || [401,403,429].includes(e?.status ?? e?.response?.status);
 const marginDayOffset = (day, offset) => new Date(Date.parse(day + 'T00:00:00Z') + offset * 86400000).toISOString().slice(0,10);
@@ -319,6 +344,11 @@ function mergeExt(prev, snap) {
   const merged = { time: snap.time, items: {}, ok: snap.ok, fail: snap.fail };
   const prevItems = (prev && prev.items) || {};
   for (const k of Object.keys(snap.items)) merged.items[k] = snap.items[k];
+  if (merged.items.margin?.partial) {
+    const prior = prevItems.margin;
+    const previousSummary = prior?.partial ? prior.previousSummary : prior;
+    if (previousSummary && !previousSummary.error) merged.items.margin = {...merged.items.margin, previousSummary};
+  }
   for (const k of Object.keys(snap.fail)) {
     const pv = prevItems[k];
     if (pv && !pv.error) {
@@ -332,6 +362,126 @@ function mergeExt(prev, snap) {
     } else merged.items[k] = { error: snap.fail[k] };
   }
   return merged;
+}
+
+// The shared market archive filters account balance keys. The public margin
+// disclosure travels with that same snapshot under an explicit narrow schema.
+const exchangeMarginScopes = new Set(['sse+szse-summary-ex-bse','sse-only-partial-ex-bse','szse-only-partial-ex-bse','sse+szse-date-mismatch-partial-ex-bse']);
+const legacyMarginReports = new Set(['RPT_RZRQ_TOTALNEW','RPT_MARGIN_TRADE_SUM']);
+const marginAmountKeys = ['rzBalance','rqBalance','rzBalanceSzReported','totalBalance'];
+const publicAmount = value => Number.isFinite(value) && value>=0 ? value : null;
+const publicMarginDate = value => marginDay(value)===value ? value : null;
+const invalidMargin = row => ['conflict','sourceConflict','retracted','withdrawn','revoked'].some(key=>row?.[key]===true)||
+  ['conflict','retracted','withdrawn','revoked','invalid'].includes(row?.status);
+const validMarginClock = (row,asOf) => extClock(asOf)&&(!Object.hasOwn(row,'receivedAt')||extClock(row.receivedAt)&&row.receivedAt<=asOf)&&
+  (!publicMarginDate(row.date)||row.date<=extDay(row.receivedAt??asOf));
+
+function publicMarginFields(row){
+  const fields={date:publicMarginDate(row.date),amounts:marginAmountKeys.map(key=>publicAmount(row[key]))};
+  if (extClock(row.receivedAt)) fields.receivedAt=row.receivedAt;
+  if (row.stale===true) fields.stale=true;
+  return fields;
+}
+
+function publicExchangeMargin(row, exchange, receivedAt){
+  if (row?.exchange!==exchange||row.error||row.unit!=='CNY'||!publicMarginDate(row.date)||invalidMargin(row)||!validMarginClock(row,receivedAt)) return null;
+  const rawKeys=exchange==='sse'?['rzmre','rqmcl']:['jrrzrjye','jrrzmr','jrrjmc'];
+  const rawFields={};
+  for (const key of rawKeys) {
+    const {value,label}=row.rawFields?.[key]||{};
+    if (Number.isFinite(value)||typeof value==='string'&&/^[-+\d,.]{1,40}$/.test(value)) {
+      const normalizedLabel=marginLabel(label);
+      const recognized=/^(?:融资(?:融券余额(?:合计)?|净?买入额?)|两融余额(?:合计)?|融券卖出量?)\((?:元|万元|亿元|股|万股|亿股|股\/份)\)$/.test(normalizedLabel);
+      rawFields[key]={value,label:recognized?normalizedLabel:null};
+    }
+  }
+  return {...publicMarginFields(row),exchange,unit:'CNY',rzBuyAmount:publicAmount(row.rzBuyAmount),
+    rqSellShares:publicAmount(row.rqSellShares),rawFields};
+}
+
+function publicMarginReceipt(row, asOf, withPrevious=true){
+  if (!row||typeof row!=='object') return null;
+  if (row.error||invalidMargin(row)||!validMarginClock(row,asOf)) return {error:'两融余额或原披露日期待核'};
+  if (row.scope==='provider-reported-fields-unverified'&&(row.source==null||row.source==='eastmoney')&&
+      (row.reportName==null||legacyMarginReports.has(row.reportName))) {
+    return {...publicMarginFields(row),scope:row.scope,source:'eastmoney',
+      ...(row.reportName?{reportName:row.reportName}:{}),rzBuy:Number.isFinite(row.rzBuy)?row.rzBuy:null,rqSell:publicAmount(row.rqSell)};
+  }
+  if (row.source!=='sse+szse'||!exchangeMarginScopes.has(row.scope)||row.unit!=='CNY'||!extClock(row.receivedAt))
+    return {error:'两融余额或原披露日期待核'};
+  const fields=publicMarginFields(row);
+  const sse=publicExchangeMargin(row.exchanges?.sse,'sse',row.receivedAt),szse=publicExchangeMargin(row.exchanges?.szse,'szse',row.receivedAt);
+  const complete=row.partial===false&&row.scope==='sse+szse-summary-ex-bse'&&fields.date&&sse?.date===fields.date&&szse?.date===fields.date&&
+    [0,1].every(i=>sse.amounts[i]!==null&&szse.amounts[i]!==null&&fields.amounts[i]===sse.amounts[i]+szse.amounts[i]);
+  const previousSummary=withPrevious&&row.partial===true?publicMarginReceipt(row.previousSummary,row.receivedAt,false):null;
+  return {...fields,scope:row.scope,source:row.source,unit:'CNY',partial:!complete,
+    date:complete?fields.date:sse&&szse?null:(sse??szse)?.date??null,
+    amounts:complete?fields.amounts:[null,null,szse?.amounts[0]??null,null],
+    rzBuyAmount:complete?publicAmount(row.rzBuyAmount):null,rqSellShares:complete?publicAmount(row.rqSellShares):null,
+    exchanges:{sse,szse},...(previousSummary&&!previousSummary.error?{previousSummary}:{})};
+}
+
+function combinePublicMarginScope(sse,szse){
+  if (sse&&szse&&sse.date!==szse.date) return 'sse+szse-date-mismatch-partial-ex-bse';
+  if (sse&&!szse) return 'sse-only-partial-ex-bse';
+  if (szse&&!sse) return 'szse-only-partial-ex-bse';
+  return null;
+}
+
+function prepareExternalSnapshot(external, asOf=Date.now()){
+  const {publicMarginReceiptV1:ignored,...selected}=external||{time:'',items:{}};
+  if (!selected.items?.margin) return selected;
+  const {margin,...items}=selected.items;
+  return {...selected,items,publicMarginReceiptV1:publicMarginReceipt(margin,asOf)};
+}
+
+function expandMarginNumbers(row){
+  if (!row||typeof row!=='object') return null;
+  const {amounts,...fields}=row;
+  return {...fields,...Object.fromEntries(marginAmountKeys.map((key,i)=>[key,publicAmount(amounts?.[i])]))};
+}
+
+function unpackMarginReceipt(row, withPrevious=true){
+  const expanded=expandMarginNumbers(row);
+  if (!expanded) return null;
+  return {...expanded,exchanges:{sse:expandMarginNumbers(row.exchanges?.sse),szse:expandMarginNumbers(row.exchanges?.szse)},
+    previousSummary:withPrevious?unpackMarginReceipt(row.previousSummary,false):null};
+}
+
+function readableMargin(row){
+  if (!row||row.error) return row;
+  const {exchanges,previousSummary,...fields}=expandMarginNumbers(row);
+  return {...fields,...(fields.partial?{scope:combinePublicMarginScope(exchanges.sse,exchanges.szse)}:{}),
+    ...(exchanges?{exchanges:{sse:readableMargin(exchanges.sse),szse:readableMargin(exchanges.szse)}}:{}),
+    ...(previousSummary?{previousSummary:readableMargin(previousSummary)}:{})};
+}
+
+// Describe only the already validated public projection. Keep raw CNY fields
+// for clients and never relabel an older or partial receipt as a new total.
+function marginScopeNote(margin){
+  const amount=value=>Number.isFinite(value)&&value>=0?(value/1e8).toFixed(2)+' 亿元':'暂缺';
+  const line=(label,row)=>row
+    ? label+' · '+(row.date||'数据日期暂缺')+' · 融资余额 '+amount(row.rzBalance)+' · 融券余额 '+amount(row.rqBalance)
+    : label+'暂缺';
+  const summary=row=>line(row.scope==='sse+szse-summary-ex-bse'&&row.partial===false?'沪+深，不含北交所':
+    row.scope==='provider-reported-fields-unverified'?'东财历史值 · 统计范围未核':'统计范围未核',row);
+  if(margin.error)return margin.error;
+  const parts=margin.partial?['数据不完整（不含北交所）',line('沪市',margin.exchanges.sse),line('深市',margin.exchanges.szse)]:[summary(margin)];
+  if(margin.stale)parts.unshift('上次成功值');
+  if(margin.previousSummary)parts.push('历史留存',summary(margin.previousSummary));
+  return parts.join(' · ');
+}
+
+function displayExternalSnapshot(external, asOf=Date.now()){
+  const {publicMarginReceiptV1,...selected}=external||{time:'',items:{}};
+  // Old archived snapshots may retain dates and source but no public amount.
+  // Never match them to values from a different state generation.
+  const original=publicMarginReceiptV1?unpackMarginReceipt(publicMarginReceiptV1):selected.items?.margin;
+  const margin=readableMargin(publicMarginReceipt(original,asOf));
+  if (!margin) return selected;
+  const error=margin.error||(margin.partial?'沪深同日两融余额暂缺':
+    !margin.date||margin.rzBalance===null||margin.rqBalance===null?'两融余额或原披露日期待核':null);
+  return {...selected,items:{...selected.items,margin:{...margin,note:marginScopeNote(margin),sourceQuoteAt:null,...displayOnly,...(error?{error}:{})}}};
 }
 
 function initExternalData(S, { isPrimary = true, intervalMs = 60 * 1000 } = {}) {
@@ -362,4 +512,5 @@ function initExternalData(S, { isPrimary = true, intervalMs = 60 * 1000 } = {}) 
   return { tick };
 }
 
-module.exports = { initExternalData, fetchAll, loadExt, mergeExt, EXT_FILE, normalizeSseMarginSummary, normalizeSzseMarginSummary, combineMarginSummaries, MARGIN_MIN_INTERVAL_MS };
+module.exports = { initExternalData, fetchAll, loadExt, mergeExt, EXT_FILE, normalizeSseMarginSummary, normalizeSzseMarginSummary, combineMarginSummaries, MARGIN_MIN_INTERVAL_MS,
+  prepareExternalSnapshot,displayExternalSnapshot };

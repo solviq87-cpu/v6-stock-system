@@ -66,12 +66,19 @@ function fixture({respond = () => ({body: '{}'}), curlResponse, cleanupFails = f
         rmSync(...args) { fs.rmSync(...args); if (cleanupFails) throw Error('mock cleanup failed'); }};
       if (['fs', 'path', 'os'].includes(name)) return require(name);
       if (name === './src/core/market-snapshot-quote-time') return require('../src/core/market-snapshot-quote-time');
+      if (name === './src/core/a-share-calendar') return require('../src/core/a-share-calendar');
       if (name === './src/core/public-market') return require('../src/core/public-market');
       if (name === './src/core/kline-source-continuity') return require('../src/core/kline-source-continuity');
       throw Error('unexpected fixture require: ' + name);
     }});
   vm.runInContext(source + '\nmodule.exports.fixture = {getPaged, curlGet, txGet, thsGet, markEmKlineFailure: _emKlineBad};', context);
-  return {api: context.module.exports, governor, starts, temporary, ...time};
+  context.module.exports.setProviderCalendar(day=>day!=='2026-10-01');
+  return {api: context.module.exports, governor, starts, temporary, ...time,
+    setClosingSnapshot(ref) {
+      context.ref=ref;
+      vm.runInContext(`_snapRefMap=()=>new Map([['000001',ref]]);
+        Date.prototype.getHours=function(){return new Date(this.getTime()+28800000).getUTCHours();};`,context);
+    }};
 }
 const rejected = promise => promise.then(() => assert.fail('expected request failure'), error => error);
 
@@ -183,12 +190,12 @@ test('automatic and concurrent full-market callers share one supplier round', as
 });
 
 test('bulk and individual Kline requests share the canonical in-flight entry', async () => {
-  const qfqday = Array.from({length: 7}, (_, n) => [`2026-11-${String(n + 1).padStart(2, '0')}`,'10','10','11','9','100']);
-  const h = fixture({respond: () => ({body: JSON.stringify({data: {sz000001: {qfqday}}})})});
+  const rows = [4,5,6,9,10,11,12].map(n => `2026-11-${String(n).padStart(2, '0')},10,10,11,9,100,100000,2,0,0,1`);
+  const h = fixture({respond: () => ({body: JSON.stringify({data: {name:'fixture',klines:rows}})})});
   const bulk = h.api.fetchKlineBulk(['000001'], 7), single = h.api.fetchKline('000001', 7);
   await h.advance(1); const [batch, item] = await Promise.all([bulk, single]);
   assert.equal(h.starts.length, 1); assert.equal(batch.map.get('000001'), item);
-  assert.equal(item.src, 'tx'); assert.equal(item.fallback, undefined); assert.equal(item.amountMethod,'close-times-volume-estimate'); assert.equal(item.rows[0].turnover,0); assert.equal(item.rows[0].close, 10);
+  assert.equal(item.src, 'em'); assert.equal(item.fallback, undefined); assert.equal(item.amountMethod,'reported'); assert.equal(item.rows[0].turnover,1); assert.equal(item.rows[0].close, 10);
   assert.equal(item.receivedAt,epoch); assert.equal(item.frequency,'1d');
 });
 
@@ -207,13 +214,13 @@ function openEmCircuit(h) {
   for (let i = 0; i < 3; i++) h.api.fixture.markEmKlineFailure();
   assert.equal(h.api.emKlineDown(), true);
 }
-const txBars = {data:{sz000001:{qfqday:[['2026-11-10','10','10','11','9','100'],['2026-11-11','10','10.2','11','9','110']]}}};
-const thsBars = 'quotebridge_v6_line_hs_000001_01_last(' + JSON.stringify({data:'20261110,10,11,9,10,10000,100000,1;20261111,10,11,9,10.2,11000,112200,1'}) + ')';
+const txBars = {data:{sz000001:{qfqday:[['2026-11-11','10','10','11','9','100'],['2026-11-12','10','10.2','11','9','110']]}}};
+const thsBars = 'quotebridge_v6_line_hs_000001_01_last(' + JSON.stringify({data:'20261111,10,11,9,10,10000,100000,1;20261112,10,11,9,10.2,11000,112200,1'}) + ')';
 test('ordinary Eastmoney Kline circuit selects Tencent without an Eastmoney wire start', async () => {
   const h = fixture({respond: url => ({body:JSON.stringify(txBars)})});
   openEmCircuit(h);
   const p = h.api.fetchKline('000001', 2); await h.advance(1000);
-  const r = await p; assert.equal(r.src,'tx'); assert.equal(r.fallback,undefined);
+  const r = await p; assert.equal(r.src,'tx'); assert.equal(r.fallback,true);
   assert.equal(h.starts.length,1); assert.equal(new URL(h.starts[0].url).hostname,'web.ifzq.gtimg.cn');
 });
 test('empty Tencent response during ordinary Eastmoney circuit selects independent THS', async () => {
@@ -260,11 +267,11 @@ test('identical EM funds inputs share one request, distinct scopes do not merge'
  assert.equal(x[0].retrievedAt,y[0].retrievedAt);assert.notEqual(x[0],y[0]);
 });
 
-test('Tencent primary: valid Tencent Kline never touches Eastmoney', async () => {
+test('Eastmoney restriction does not prevent a valid independent Tencent Kline', async () => {
  const h=fixture({respond:url=>url.includes('eastmoney.com')?{status:429}:{body:JSON.stringify(txBars)}});
  const p=h.api.fetchKline('000001',2);await h.advance(4000);
- const r=await p;assert.equal(r.src,'tx');assert.equal(r.fallback,undefined);
- assert.equal(h.starts.filter(x=>x.url.includes('eastmoney.com')).length,0);
+ const r=await p;assert.equal(r.src,'tx');assert.equal(r.fallback,true);
+ assert.equal(h.starts.filter(x=>x.url.includes('eastmoney.com')).length,1);
  assert.ok(h.starts.some(x=>x.url.includes('gtimg.cn')));
 });
 test('Tencent restriction during EM circuit still permits independent THS, without retrying Tencent',async()=>{
@@ -274,9 +281,104 @@ test('Tencent restriction during EM circuit still permits independent THS, witho
  assert.equal(h.starts.filter(x=>x.url.includes('gtimg.cn')).length,1);
 });
 
-test('empty Tencent falls back to Eastmoney reported amount', async () => {
- const rows=['2026-11-10,10,10,11,9,100,100000,2,0,0,1','2026-11-11,10,10.2,11,9,110,112200,2,2,0.2,1.1'];
+test('Eastmoney primary keeps reported amount without querying a backup', async () => {
+ const rows=['2026-11-11,10,10,11,9,100,100000,2,0,0,1','2026-11-12,10,10.2,11,9,110,112200,2,2,0.2,1.1'];
  const h=fixture({respond:url=>url.includes('eastmoney.com')?{body:JSON.stringify({data:{name:'fixture',code:'000001',klines:rows}})}:{body:'{}'}});
  const p=h.api.fetchKline('000001',2);await h.advance(4000);
- const r=await p;assert.equal(r.src,'em');assert.equal(r.fallback,true);assert.equal(r.amountMethod,'reported');
+ const r=await p;assert.equal(r.src,'em');assert.equal(r.fallback,undefined);assert.equal(r.amountMethod,'reported');
+ assert.equal(h.starts.length,1);assert.equal(r.rows.at(-1).amount,112200);
+});
+
+test('closed, stale or gapped Tencent dates cannot hide a current reported fallback',async()=>{
+ for(const dates of [['2026-11-01'],['2026-11-06'],['2026-11-10','2026-11-12'],['2026-10-01','2026-11-12'],
+                     ['2025-12-02'],['2025-12-02','2026-11-12']]){
+  const qfqday=dates.map(date=>[date,'10','10','11','9','100']);
+  const h=fixture({respond:url=>({body:url.includes('10jqka.com.cn')?thsBars:
+    url.includes('gtimg.cn')?JSON.stringify({data:{sz000001:{qfqday}}}):'{}'})});
+  h.api.setProviderCalendar(day=>day<'2026-01-01'?null:day!=='2026-10-01');
+  const p=h.api.fetchKline('000001',2);await h.advance(4000);
+  const r=await p;assert.equal(r.src,'ths');assert.equal(r.coverage.complete,true);
+  assert.equal(h.starts.length,3);assert.equal(r.amountMethod,'reported');
+ }
+});
+test('recent short Tencent history retains prices, separates estimates and makes no full coverage claim',async()=>{
+ const qfqday=[['2026-11-12','10','10','11','9','100']];
+ const h=fixture({respond:url=>({body:JSON.stringify(url.includes('gtimg.cn')?{data:{sz000001:{qfqday}}}:{})})});
+ const p=h.api.fetchKline('000001',95);await h.advance(4000);const r=await p;
+ assert.equal(r.src,'tx');assert.equal(r.rows[0].close,10);assert.equal(r.rows[0].turnover,null);
+ assert.equal(r.rows[0].amountMethod,'close-times-volume-estimate');
+ assert.equal(r.coverage.requested,95);assert.equal(r.coverage.observed,1);assert.equal(r.coverage.complete,false);
+});
+test('canonical auction wrapper preserves Tencent quote, prior and receipt clocks on fallback',async()=>{
+ const qt=Object.assign(['x','样本','600000','10.10','10.00'],{30:'20261113092503'});
+ const packet={code:0,data:{sh600000:{qt:{sh600000:qt},data:{date:'20261113',data:['0925 10.10 100 100000','0930 10.30 50 50000']}}}};
+ const h=fixture({respond:url=>({body:JSON.stringify(url.includes('gtimg.cn')?packet:{data:null})})});
+ const p=h.api.fetchAuctionTicks('600000','2026-11-13');await h.advance(1000);const result=await p;
+ assert.equal(h.starts.length,2);assert.equal(result.quoteSource,'tencent-auction');
+ assert.equal(result.bars[0].quoteAt,epoch-35*60000);assert.equal(result.preCloseQuoteAt,epoch-35*60000+3000);
+ assert.equal(result.receivedAt,epoch+h.starts[1].at);assert.equal(result.bars.length,1);
+});
+test('a current Tencent price before daily finality retains STAR share conversion and partial status',async()=>{
+ const qfqday=[['2026-11-13','10','10','11','9','10000']];
+ const h=fixture({respond:()=>({body:JSON.stringify({data:{sh688001:{qfqday}}})})});
+ const p=h.api.fetchKline('688001',1);await h.advance(1000);const result=await p;
+ assert.equal(result.rows[0].volume,100);assert.equal(result.volumeUnit,'lots');
+ assert.equal(result.rows[0].amount,100000);assert.equal(result.coverage.complete,false);
+});
+test('partial Eastmoney window tries a fuller fallback, without splicing prices or amounts',async()=>{
+ const h=fixture({respond:url=>({body:JSON.stringify(url.includes('eastmoney.com')?
+   {data:{code:'000001',klines:['2026-11-12,10,10.2,11,9,110,182000,2,2,0.2,1.1']}}:txBars)})});
+ const p=h.api.fetchKline('000001',2);await h.advance(4000);
+ const r=await p;assert.equal(r.src,'tx');assert.equal(r.fallback,true);assert.equal(h.starts.length,2);
+ assert.equal(r.rows.length,2);assert.equal(r.coverage.complete,true);
+ assert.equal(r.rows.at(-1).amountMethod,'close-times-volume-estimate');
+ assert.equal(r.rows.at(-1).turnover,null);assert.notEqual(r.rows.at(-1).amount,182000);
+});
+test('day guard runs once before coverage and uses the independent source after dropping a bar',async()=>{
+ const qfqday=['2026-11-12','2026-11-13'].map(day=>[day,'10','10','11','9','100']);
+ const ref={price:10.3,preClose:10,open:10,high:10,low:9,volume:100,amount:100000,volumeUnit:'lots',tradeDate:'2026-11-13'};
+ const ths='quotebridge_v6_line_hs_000001_01_last('+JSON.stringify({data:'20261112,10,11,9,10,10000,100000,1;20261113,10,11,9,10.3,10000,100000,1'})+')';
+ const h=fixture({respond:url=>({body:url.includes('10jqka.com.cn')?ths:
+   url.includes('gtimg.cn')?JSON.stringify({data:{sz000001:{qfqday}}}):'{}'})});
+ h.stall(6*3600000);h.setClosingSnapshot(ref);
+ const a=h.api.fetchKline('000001',2),b=h.api.fetchKline('000001',2);
+ await h.advance(4500);
+ const r=await a;assert.equal(r,await b);assert.equal(h.starts.length,3);
+ assert.equal(r.src,'ths');assert.equal(r.coverage.last,r.rows.at(-1).date);
+ assert.equal(r.coverage.observed,r.rows.length);assert.equal(r.coverage.complete,true);
+ assert.equal(h.api.dayGuardStats().dropped,1);
+ const old={src:'tx',rows:[{date:'2026-11-12',close:10},{date:'2026-11-13',close:10}],
+  coverage:{last:'2026-11-13',observed:2,complete:true,requested:2}};
+ h.api.guardDayRow('000001',old);
+ assert.equal(old.coverage.complete,false);assert.equal(old.coverage.observed,1);assert.equal(old.coverage.last,'2026-11-12');
+});
+test('rebuild and append retain reported zero turnover and preserve missing turnover as unknown',()=>{
+ const h=fixture();
+ for(const turnover of [undefined,null,'',0,'0',1.25]){
+  const ref={price:10.3,preClose:10,open:10,high:11,low:9,volume:100,amount:100000,volumeUnit:'lots',tradeDate:'2026-11-13',turnover};
+  const rows=['2026-11-12','2026-11-13'].map(date=>({date,open:10,close:10,high:11,low:9,volume:100,amount:100000,turnover:null}));
+  const expected=turnover==null||turnover===''?null:Number(turnover);
+  assert.equal(h.api.rebuildDayRow(rows,ref).turnover,expected);
+  const k={src:'tx',rows:rows.slice(0,1),coverage:{requested:2,observed:1,complete:false,last:'2026-11-12'}};
+  h.api.appendDayRow('000001',k,new Date(2026,10,13,16),new Map([['000001',ref]]));
+  assert.equal(k.rows.length,2);assert.equal(k.rows[1].turnover,expected);
+  assert.equal(k.coverage.last,'2026-11-13');assert.equal(k.coverage.observed,2);
+ }
+});
+test('a truncated or older history cannot evict a longer pool history from memory or disk',async()=>{
+ const server=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const start=server.indexOf('    if (Date.now() - _poolT0 > _poolBudget) return null;');
+ const end=server.indexOf('  }, 20);',start);assert.ok(start>0&&end>start);
+ const block=server.slice(start,end);
+ const code='000001',tradeKey='2026-11-13';
+ const old={src:'em',rows:[{date:'2026-11-11'},{date:'2026-11-12'}]};
+ for(const date of ['2025-12-02','2026-11-13']){
+  const response={src:'tx',rows:[{date}],coverage:{observed:1,requested:2,complete:false}};
+  const S={klines:new Map([[code,old]])};let writes=0,sets=0;
+  const ctx={S,code,tradeKey,todayDash:tradeKey,path,KLINE_CACHE:'/fixture',_poolT0:Date.now(),_poolBudget:60000,
+    kdone:0,kHit:0,kStale:0,em:{fetchKline:async()=>response},klineSet:()=>{sets++;},
+    fs:{existsSync:()=>true,readFileSync:()=>JSON.stringify(old),statSync:()=>({mtime:new Date(epoch)}),writeFileSync:()=>{writes++;}}};
+  await vm.runInNewContext('(async()=>{'+block+'})()',ctx);
+  assert.equal(writes,0);assert.equal(sets,0);
+ }
 });

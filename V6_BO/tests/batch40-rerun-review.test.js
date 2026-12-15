@@ -21,7 +21,10 @@ function setup(t){
 }
 
 test('#9 registry gaps name every catalog key with its owner; no fake consumer',()=>{
- const registered=['fund-flow-receipt','extreme-session-coverage','index-breadth-same-window','recovery-dimension-series'];
+ const registered=['fund-flow-receipt','extreme-session-coverage','index-breadth-same-window','recovery-dimension-series',
+  'source-scope-receipt','producer-exclusion-receipt','auction-minute-method-receipt','event-original-receipt','recovery-contract-receipt','daily-eligibility-receipt',
+  'trading-rule-contract-receipt','liquidity-original-receipt','frozen-cohort-maturity','long-window-regime-accumulation','intraday-minute-clock',
+  'style-membership-pit','ablation-independent-sample'];
  assert.deepEqual(Object.keys(DTL_RERUN_CONSUMERS),registered);
  assert.equal(DTL_RERUN_CONSUMER_GAPS.length,DTL_READINESS_CATALOG.length-registered.length);
  assert.deepEqual(DTL_RERUN_CONSUMER_GAPS.map(g=>g.key),

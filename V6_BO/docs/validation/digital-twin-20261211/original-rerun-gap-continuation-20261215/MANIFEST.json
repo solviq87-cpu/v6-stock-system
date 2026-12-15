@@ -1,0 +1,216 @@
+{
+  "reviewedHead": "97cd2a5fe25b2e9ad34bfa22fecd5c1c4ff12953",
+  "requirementsFingerprint": "3d0c6dea7ca50f5d4fa55247e8ea9694821eef5d4e430fce6cc3155ba4dc93d9",
+  "inputFiles": [
+    {
+      "key": "muse",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/MUSE_REMAINING_96_20261213.json",
+      "bytes": 103521,
+      "sha256": "68290b4416a9ca9cedeb25e3861bb666712fa2ec291e8f9db5525ae3bdbd7787"
+    },
+    {
+      "key": "ledger",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+      "bytes": 1426154,
+      "sha256": "18f337dc00d214d86e0483842ff05e3cf1ca2fd1b495ec804e149ff05f08a458"
+    },
+    {
+      "key": "followup",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/README.md",
+      "bytes": 7832,
+      "sha256": "14b4e41a75c87072566dbc003ff23f21219bd933203389a5a219dac2494b75dc"
+    },
+    {
+      "key": "audit",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/audit.json",
+      "bytes": 61557,
+      "sha256": "361ad03c4bf84eb9a0ae000c221de65d235edddc4808e6e655e16f5bb4719b24"
+    },
+    {
+      "key": "seven",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/09j-independent/REVIEW-09j-and-exclusions.md",
+      "bytes": 9647,
+      "sha256": "6b7a85660f1ee4d29a901cee23bbb356bde0eb1e367087bd359397ff7639fba6"
+    },
+    {
+      "key": "learning",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/next-original-learning-20261215/README.md",
+      "bytes": 7183,
+      "sha256": "1dc26d87ab24a770677e3f83bf6a2ad89a7745521e1dc25256a0bb9f5ed8e424"
+    },
+    {
+      "key": "relay",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/next-original-relay-20261215/README.md",
+      "bytes": 7941,
+      "sha256": "92e5f133d6845cda81afce7f5de78f7d347f7569e2aaad9ff4cbaadd33f2bc55"
+    },
+    {
+      "key": "learning-independent",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/learning-independent/REVIEW.md",
+      "bytes": 5547,
+      "sha256": "5ebea2f31ac7a274c68a4c4d97c8d99fcca8ba0923118c9cf192a90769d9106b"
+    },
+    {
+      "key": "status-independent",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/status-independent/REVIEW-0366.md",
+      "bytes": 1832,
+      "sha256": "f878ab059261bf910048a7794cee351428372fa734017a240245393b801eda45"
+    },
+    {
+      "key": "market",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/README.md",
+      "bytes": 13323,
+      "sha256": "c9892a6b14e5e5dd4e9b4a52da5aa71a7bb979bfaca210cb1f1b1596e3943654"
+    },
+    {
+      "key": "extreme",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-extreme/README.md",
+      "bytes": 9279,
+      "sha256": "af6d19b69136b5d2644b040128eee664a7db77ffd7340b04d6b7f5431eebfc54"
+    },
+    {
+      "key": "minutes",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-minutes/README.md",
+      "bytes": 7163,
+      "sha256": "844bd358068be480a4829a13da85153c19208f85c4fd85785aac1acf8bd31f66"
+    },
+    {
+      "key": "regime",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/regime-partial/NEXT_22_25_26_READOUT.md",
+      "bytes": 8359,
+      "sha256": "117f2d0b3d4cd6f345a82e08a2cf8b9f1657fcfc2520ee9c1cfeca8bc8ff8cee"
+    },
+    {
+      "key": "strategy",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/next-original-strategy-20261215/README.md",
+      "bytes": 13242,
+      "sha256": "6ebae13f93ae8b52909dc5cef10fcbc9a63b33ae1bcff82ca2ca717e16c0dac5"
+    },
+    {
+      "key": "strategy-independent",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/strategy-fixed-independent/REVIEW-a912.md",
+      "bytes": 1309,
+      "sha256": "a7ae4cf987d8f399d00375c332ee808366dd0699a0b35c768d2fc40b0d028f50"
+    },
+    {
+      "key": "factor",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/next-original-factor-20261215/README.md",
+      "bytes": 9987,
+      "sha256": "4b60429f4b3e52132ba15f8f6c1f57ae42bf632e94e42c1e94af60002221f204"
+    },
+    {
+      "key": "cohort",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/next-original-cohort-20261215/README.md",
+      "bytes": 10782,
+      "sha256": "d3d2a696b95dc8fbf7685620b49da23e947ca24a3fa9de14855b7900495e45d6"
+    },
+    {
+      "key": "dat",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/recovery-current/DAT18_REVIEW.md",
+      "bytes": 16384,
+      "sha256": "358c974f4d99fd27d707af7576b48f2da84b93abadc71f3461fdeb0d61578e3c"
+    },
+    {
+      "key": "pit",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/recovery-current/official-roster-source-identity.json",
+      "bytes": 31470,
+      "sha256": "bae022e632fffd5a7101a4b46b6838b619668ca2eb5694d54a5c6614f06238e1"
+    },
+    {
+      "key": "recovery",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/recovery-current/RECOVERY_30B_RESULT.md",
+      "bytes": 3224,
+      "sha256": "d9b17d12d6a71debd4f401b12e70d3ad4d2072bca726c588c6cf6930ba918bfa"
+    },
+    {
+      "key": "recovery-result",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/recovery-current/recovery30b-held-originals-result.json",
+      "bytes": 82664,
+      "sha256": "f54d783f8c56df01f51484710c394b7e6aedeae05e803183ebc315dbdd76ea5d"
+    },
+    {
+      "key": "recovery-errata",
+      "path": "/workspace/recovery-evidence/dat-breadth-review/recovery30b-source-label-errata.json",
+      "bytes": 1438,
+      "sha256": "aa6a7a1c7d1a90a664c6cf23709820008241db004e84fcd469160aedf4bcf60b"
+    },
+    {
+      "key": "definition",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/original-scope-acceptance-20261215/recovery-current/RESEARCH_DEFINITION_SCOPE_REVIEW.md",
+      "bytes": 7430,
+      "sha256": "120ddc0de98e1b4a1baf5f3b90c099c8f5a4cf3b38f542514f884d728ab91f5b"
+    },
+    {
+      "key": "capital",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/capital-independent/REVIEW-c8a.md",
+      "bytes": 6100,
+      "sha256": "37649cb5f18c3142e3031fcffe24fe6f08799c6773e5c15872463e5427196ce0"
+    },
+    {
+      "key": "rerun",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/consumers-independent/REVIEW-a135.md",
+      "bytes": 3373,
+      "sha256": "65af3fd88b331fe2c607f7c7935b38b4b380c5e5fc422b459af1defd8371ed90"
+    },
+    {
+      "key": "rerun-source",
+      "path": "/workspace/next-integration/V6_BO/src/core/dtl-rerun-schedule.js",
+      "bytes": 15839,
+      "sha256": "726e476e568e306b79d26812c2a1330dc24fa95c6e0d737f85d6d54894e40763"
+    },
+    {
+      "key": "rerun-catalog",
+      "path": "/workspace/next-integration/V6_BO/src/core/dtl-data-receipt-readiness.js",
+      "bytes": 40235,
+      "sha256": "4c5d4924ead4d652d0d7be7b1172a97cb2b7393a84a0bc871a29000c60c11db2"
+    },
+    {
+      "key": "rerun-consumers",
+      "path": "/workspace/next-integration/V6_BO/src/core/dtl-original-market-consumers.js",
+      "bytes": 11137,
+      "sha256": "48cc7072564a2b7ed750624b3536a753cb9d525cb78facf8ba612f84a460ecf6"
+    },
+    {
+      "key": "hypothesis",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/README.md",
+      "bytes": 7883,
+      "sha256": "b9b3a7f4ae334f4d41201f6b5f0f1364977118b17fe529078633f9ff47142793"
+    },
+    {
+      "key": "source09",
+      "path": "/workspace/recovery-evidence/dat-breadth-review/09a-source-use-review/primary-terms-20261215/REVIEW.md",
+      "bytes": 6482,
+      "sha256": "3a13c8a787fdcdb544bfe67f8caf4aa0664991c05c3e17fca83783deb104541e"
+    },
+    {
+      "key": "official09",
+      "path": "/workspace/recovery-evidence/dat-breadth-review/09a-official-alternative/REVIEW.md",
+      "bytes": 3985,
+      "sha256": "5a3bd44ecd2b7d7f9ede1996737204a5666ad822c168071feebe525a9a4a4f06"
+    },
+    {
+      "key": "bse302",
+      "path": "/workspace/private-prod-evidence/source-terms-review-20261215/bse-statistics.receipt.json",
+      "bytes": 488,
+      "sha256": "3c002daea63e62075b852ef0b0b032d2ae605d93844fd360eb10de9d70751cb7"
+    },
+    {
+      "key": "capacity",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/cap-size-consumer-20261212/README.md",
+      "bytes": 7754,
+      "sha256": "cadd7fe8222cbefeaa8171cfc0db63378a59b0c97d8db43c82b1e59297dc7f27"
+    },
+    {
+      "key": "ablation",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/volume-reference-replacement-20261213/VERIFICATION_CORRECTION.md",
+      "bytes": 3047,
+      "sha256": "e12ac56c14b5c57aa236d744905183a2d0e9d9ca2894b04519aa35f3f08fb324"
+    },
+    {
+      "key": "old-risk",
+      "path": "/workspace/next-integration/V6_BO/docs/validation/digital-twin-20261211/risk-pattern-window-review.md",
+      "bytes": 2411,
+      "sha256": "5732bc189e73b81408167091f8a15a01fdd18f029cb771e524e8a0da71c4868a"
+    }
+  ]
+}

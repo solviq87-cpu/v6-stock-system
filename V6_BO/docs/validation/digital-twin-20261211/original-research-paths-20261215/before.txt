@@ -1,0 +1,40 @@
+✖ existing research paths retain the original audit scope without changing the 54-leaf matrices (257.579341ms)
+✖ existing research paths do not infer results from inactive switches or an unavailable audit (187.826109ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 595.834855
+
+✖ failing tests:
+
+test at tests/dtl-final-evaluation-consumer.test.js:79:1
+✖ existing research paths retain the original audit scope without changing the 54-leaf matrices (257.579341ms)
+  AssertionError [ERR_ASSERTION]: actual audit IDs missing from the workbench coverage: vnpy_boll_cci_atr, vnpy_atr_rsi, donchian20_liquidity, narrow_range_expansion, sector_market_relative20, linear_trend_quality20, obv_volume_accumulation20, rsv14_reversal_confirmation, sma15_30_aroon25, macd12_26_9_sma30
+      at TestContext.<anonymous> (tests/dtl-final-evaluation-consumer.test.js:89:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/dtl-final-evaluation-consumer.test.js:127:1
+✖ existing research paths do not infer results from inactive switches or an unavailable audit (187.826109ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'publicAudit')
+      at read (tests/dtl-final-evaluation-consumer.test.js:130:45)
+      at TestContext.<anonymous> (tests/dtl-final-evaluation-consumer.test.js:131:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

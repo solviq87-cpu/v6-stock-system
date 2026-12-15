@@ -3,6 +3,8 @@
 
 This is a SOURCE archive, not a runtime-data backup, a Git history bundle, or
 proof of production deployment. The manifest verifies every Git tree blob.
+Schema 1 keeps the original flat layout. Larger deliveries use schema 2 with
+bounded ZIP volumes inside the same output ZIP, covered by one root manifest.
 """
 import argparse
 import hashlib
@@ -13,12 +15,14 @@ from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
+import tempfile
 import zipfile
 
 SHA = re.compile(r"[0-9a-f]{40}\Z")
 BUNDLE_ROOT = "V6_FULL_{short}/"
 STAMP = (2026, 11, 14, 0, 0, 0)
-MAX_FILES = 13000  # repo tree was 11997 files at dev 3618cbcc; cap raised for growth, still bounded
+MAX_FILES = 12000
+MAX_VOLUMES = 2
 MAX_FILE_BYTES = 100 * 1024 * 1024
 MAX_TOTAL_BYTES = 512 * 1024 * 1024
 PRIVATE_DIRS = {".fayo-owner-recovery", ".git", "node_modules", "__pycache__", ".workbuddy", ".kline_cache", ".pytest_cache"}
@@ -81,7 +85,7 @@ def tree_files(repo, sha):
         if kind != "blob" or mode not in ("100644", "100755") or not SHA.fullmatch(oid):
             raise ValueError("nonportable-tree-entry: " + name)
         files.append((name, mode, oid))
-    if not files or len(files) > MAX_FILES or len(set(n for n, _, _ in files)) != len(files):
+    if not files or len(files) > MAX_FILES * MAX_VOLUMES or len(set(n for n, _, _ in files)) != len(files):
         raise ValueError("invalid-tree-size-or-duplicates")
     missing = sorted(set(REQUIRED) - {n for n, _, _ in files})
     if missing:
@@ -175,6 +179,154 @@ def canonical(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
 
 
+def manifest_for(sha, profile, entries, excluded, proofs):
+    split = len(entries) > MAX_FILES
+    manifest = {"schemaVersion": 2 if split else 1, "repository": "solviq87-cpu/v6-stock-system",
+                "sourceSha": sha, "scope": "all-Git-tracked-source-docs-tests-and-config-templates" if profile == "full" else profile + "-same-Git-source-selection",
+                "gitHistoryIncluded": False, "runtimePrivateStateIncluded": False,
+                "featureProofPaths": proofs, "files": [], "fileCount": len(entries), "sourceBytes": 0}
+    if split:
+        manifest["volumes"] = []
+    if profile != "full":
+        manifest.update({"deliveryProfile": profile, "excluded": excluded,
+                         "restoreFrom": {"sourceSha": sha, "profile": "full"}})
+    return manifest
+
+
+def metadata(manifest):
+    guide = ("天枢智策 V6 · 完整 Git 源码工程快照\n"
+             "来源提交：" + manifest["sourceSha"] + "\n"
+             "交付形态：" + manifest.get("deliveryProfile", "full") + "。全部来源、文件及排除恢复索引见 ENGINEERING_MANIFEST.json。\n"
+             "不包含 .git 提交历史、未跟踪运行数据、个人持仓、密钥、凭据或云端部署状态。\n"
+             "先核验 ZIP 内 ENGINEERING_MANIFEST.json 的逐文件 SHA-256，再恢复依赖、运行测试。\n"
+             "必须使用仓库既定的 V6_BO/AGENTS.md 与 V6_BO/README.md；本包不是已上线证明。\n")
+    if "volumes" in manifest:
+        guide += ("分卷快照。请先对外层 ZIP 执行原脚本 verify，核验全部分卷。\n"
+                  "按 volumes 顺序将各内层 ZIP 手动展开到同一空目录，保留共同根目录和原相对路径。\n")
+    return {"ENGINEERING_MANIFEST.json": canonical(manifest), "ENGINEERING_README.txt": guide.encode("utf-8")}
+
+
+def check_budget(size):
+    if size > MAX_TOTAL_BYTES:
+        raise ValueError("total-source-too-large")
+
+
+def check_members(zf, paths):
+    names = zf.namelist()
+    if len(names) != len(set(names)):
+        raise ValueError("duplicate-zip-path")
+    if len(names) != len(paths) or set(names) != set(paths) or any(m.filename != m.orig_filename for m in zf.infolist()):
+        raise ValueError("incomplete-or-extra-archive-members")
+
+
+def checked_member(zf, path, mode):
+    member = zf.getinfo(path)
+    if member.is_dir() or member.external_attr >> 16 != int(mode, 8):
+        raise ValueError("zip-mode-or-size-disagreement")
+    return member
+
+
+def read_payload(zf, prefix, entries, available):
+    for name, mode, oid in entries:
+        member = checked_member(zf, prefix + name, mode)
+        if member.file_size > MAX_FILE_BYTES:
+            raise ValueError("oversized-git-blob")
+        available -= member.file_size
+        if available < 0:
+            raise ValueError("total-source-too-large")
+        data = zf.read(member)
+        if (len(data) != member.file_size or
+                hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest() != oid):
+            raise ValueError("zip-payload-mismatch")
+        yield name, mode, oid, data
+
+
+def payload(repo, zf, entries, manifest, used, writing):
+    prefix = root_name(manifest["sourceSha"])
+    blobs = (fetch_blobs(repo, entries) if writing else
+             read_payload(zf, prefix, entries, MAX_TOTAL_BYTES - used))
+    for name, mode, oid, data in blobs:
+        used += len(data)
+        check_budget(used)
+        if writing:
+            zf.writestr(zipinfo(prefix + name, mode), data)
+        manifest["sourceBytes"] += len(data)
+        manifest["files"].append({"path": name, "mode": mode, "gitBlobSha1": oid,
+                                  "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+    return used
+
+
+def transfer_volume(stream, target):
+    digest = hashlib.sha256()
+    for block in iter(lambda: stream.read(1024 * 1024), b""):
+        digest.update(block)
+        target.write(block)
+    return digest.hexdigest()
+
+
+def snapshot(repo, outer, entries, manifest, writing):
+    """Partition from the exact Git tree, never from untrusted manifest fields."""
+    sha = manifest["sourceSha"]
+    prefix = root_name(sha)
+    split = "volumes" in manifest
+    volume_count = (len(entries) + MAX_FILES - 1) // MAX_FILES
+    paths = (["volumes/part-%02d.zip" % (i + 1) for i in range(volume_count)]
+             if split else [name for name, _, _ in entries])
+    if not writing:
+        check_members(outer, [prefix + p for p in paths + ["ENGINEERING_MANIFEST.json", "ENGINEERING_README.txt"]])
+    if not split:
+        used = payload(repo, outer, entries, manifest, 0, writing)
+    else:
+        used = 0
+        for i, path in enumerate(paths):
+            start = i * MAX_FILES
+            group = entries[start:start + MAX_FILES]
+            prior = manifest["sourceBytes"]
+            with tempfile.TemporaryFile() as tmp:
+                if writing:
+                    with zipfile.ZipFile(tmp, "w") as inner:
+                        inner.comment = sha.encode("ascii")
+                        used = payload(repo, inner, group, manifest, used, True)
+                    size = tmp.tell()
+                    used += size
+                    check_budget(used)
+                    tmp.seek(0)
+                    member = zipinfo(prefix + path)
+                    member.compress_type = zipfile.ZIP_STORED
+                    with outer.open(member, "w") as dest:
+                        digest = transfer_volume(tmp, dest)
+                else:
+                    member = checked_member(outer, prefix + path, "100644")
+                    size = member.file_size
+                    if member.compress_type != zipfile.ZIP_STORED or member.compress_size != size:
+                        raise ValueError("invalid-volume-storage")
+                    used += size
+                    check_budget(used)
+                    with outer.open(member) as src:
+                        digest = transfer_volume(src, tmp)
+                    if tmp.tell() != size:
+                        raise ValueError("invalid-volume-size")
+                    with zipfile.ZipFile(tmp) as inner:
+                        if inner.comment != sha.encode("ascii"):
+                            raise ValueError("volume-source-sha-mismatch")
+                        check_members(inner, [prefix + name for name, _, _ in group])
+                        used = payload(repo, inner, group, manifest, used, False)
+            manifest["volumes"].append({"path": path, "firstFileIndex": start, "fileCount": len(group),
+                                        "sourceBytes": manifest["sourceBytes"] - prior,
+                                        "zipBytes": size, "zipSha256": digest})
+    # Count the entire expanded source, every stored volume and both metadata files together.
+    # Verification regenerates canonical metadata (including profile and exclusions) from Git.
+    for name, data in metadata(manifest).items():
+        used += len(data)
+        check_budget(used)
+        if writing:
+            outer.writestr(zipinfo(prefix + name), data)
+        else:
+            member = checked_member(outer, prefix + name, "100644")
+            if member.file_size != len(data) or outer.read(member) != data:
+                raise ValueError("invalid-bundle-manifest-or-guide")
+
+
 def build(repo, sha, output, profile="full"):
     repo, output = Path(repo).resolve(), Path(output).resolve()
     if repo == output or repo in output.parents:
@@ -182,83 +334,30 @@ def build(repo, sha, output, profile="full"):
     if output.exists() or output.is_symlink():
         raise ValueError("output-already-exists")
     entries, excluded, proofs = delivery_entries(repo, sha, profile)
+    manifest = manifest_for(sha, profile, entries, excluded, proofs)
     output.parent.mkdir(parents=True, exist_ok=True)
-    manifest = {"schemaVersion": 1, "repository": "solviq87-cpu/v6-stock-system",
-                "sourceSha": sha, "scope": "all-Git-tracked-source-docs-tests-and-config-templates" if profile == "full" else profile + "-same-Git-source-selection",
-                "gitHistoryIncluded": False, "runtimePrivateStateIncluded": False,
-                "featureProofPaths": proofs, "files": []}
-    if profile != "full":
-        manifest.update({"deliveryProfile": profile, "excluded": excluded,
-                         "restoreFrom": {"sourceSha": sha, "profile": "full"}})
-    total = 0
+    target = output.open("xb")
     try:
-        with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED, allowZip64=True) as zf:
-            for name, mode, oid, data in fetch_blobs(repo, entries):
-                total += len(data)
-                if total > MAX_TOTAL_BYTES:
-                    raise ValueError("total-source-too-large")
-                zf.writestr(zipinfo(root_name(sha) + name, mode), data)
-                manifest["files"].append({"path": name, "mode": mode, "gitBlobSha1": oid,
-                                          "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
-            manifest["fileCount"] = len(entries)
-            manifest["sourceBytes"] = total
-            zf.writestr(zipinfo(root_name(sha) + "ENGINEERING_MANIFEST.json"), canonical(manifest))
-            guide = ("天枢智策 V6 · 完整 Git 源码工程快照\n"
-                     "来源提交：" + sha + "\n"
-                     "交付形态：" + profile + "。全部来源、文件及排除恢复索引见 ENGINEERING_MANIFEST.json。\n"
-                     "不包含 .git 提交历史、未跟踪运行数据、个人持仓、密钥、凭据或云端部署状态。\n"
-                     "先核验 ZIP 内 ENGINEERING_MANIFEST.json 的逐文件 SHA-256，再恢复依赖、运行测试。\n"
-                     "必须使用仓库既定的 V6_BO/AGENTS.md 与 V6_BO/README.md；本包不是已上线证明。\n")
-            zf.writestr(zipinfo(root_name(sha) + "ENGINEERING_README.txt"), guide.encode("utf-8"))
+        with target:
+            with zipfile.ZipFile(target, "w") as zf:
+                snapshot(repo, zf, entries, manifest, True)
+            check_budget(target.tell())
+        return verify(repo, sha, output, profile)
     except BaseException:
-        if output.exists():
-            output.unlink()
+        output.unlink()
         raise
-    return verify(repo, sha, output, profile)
 
 
 def verify(repo, sha, archive, profile="full"):
     entries, excluded, proofs = delivery_entries(Path(repo).resolve(), sha, profile)
-    expected = {n: (mode, oid) for n, mode, oid in entries}
+    manifest = manifest_for(sha, profile, entries, excluded, proofs)
     archive = Path(archive)
     if not archive.is_file() or archive.is_symlink():
         raise ValueError("archive-not-regular-file")
-    seen = set()
+    check_budget(archive.stat().st_size)
     with zipfile.ZipFile(archive) as zf:
-        names = zf.namelist()
-        if len(names) != len(set(names)):
-            raise ValueError("duplicate-zip-path")
-        expected_names = {root_name(sha) + p for p in expected}
-        expected_names.update({root_name(sha) + "ENGINEERING_MANIFEST.json", root_name(sha) + "ENGINEERING_README.txt"})
-        if set(names) != expected_names:
-            raise ValueError("incomplete-or-extra-archive-members")
-        manifest = json.loads(zf.read(root_name(sha) + "ENGINEERING_MANIFEST.json"))
-        if (manifest.get("schemaVersion") != 1 or manifest.get("sourceSha") != sha or
-                manifest.get("fileCount") != len(entries) or manifest.get("featureProofPaths") != proofs or
-                len(manifest.get("files", [])) != len(entries)):
-            raise ValueError("invalid-bundle-manifest")
-        if profile != "full" and (manifest.get("deliveryProfile") != profile or
-                manifest.get("excluded") != excluded or
-                manifest.get("restoreFrom") != {"sourceSha": sha, "profile": "full"}):
-            raise ValueError("delivery-profile-or-restore-index-mismatch")
-        total = 0
-        for item in manifest["files"]:
-            p = check_path(item["path"])
-            if p in seen or p not in expected or tuple((item["mode"], item["gitBlobSha1"])) != expected[p]:
-                raise ValueError("manifest-tree-disagreement")
-            seen.add(p)
-            member = zf.getinfo(root_name(sha) + p)
-            if (member.is_dir() or member.file_size != item["bytes"] or
-                    (member.external_attr >> 16) != int(item["mode"], 8)):
-                raise ValueError("zip-mode-or-size-disagreement")
-            data = zf.read(member)
-            total += len(data)
-            if total > MAX_TOTAL_BYTES or hashlib.sha256(data).hexdigest() != item["sha256"] or \
-                    hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest() != item["gitBlobSha1"]:
-                raise ValueError("zip-payload-mismatch")
-        if seen != set(expected) or manifest.get("sourceBytes") != total:
-            raise ValueError("zip-manifest-count-mismatch")
-        zf.read(root_name(sha) + "ENGINEERING_README.txt")
+        snapshot(repo, zf, entries, manifest, False)
+    total = manifest["sourceBytes"]
     archive_digest = hashlib.sha256()
     with archive.open("rb") as stream:
         for block in iter(lambda: stream.read(1024 * 1024), b""):

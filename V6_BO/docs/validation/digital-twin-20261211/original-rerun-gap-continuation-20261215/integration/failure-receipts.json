@@ -1,0 +1,35 @@
+{
+  "head": "63e55945c0809d4e4e75de17f1f8311ff52260cd",
+  "tree": "c7ca1426dfede7e433963d378bd3130a4b5af888",
+  "localFull": {
+    "pass": 16426,
+    "fail": 7,
+    "skip": 5,
+    "total": 16438
+  },
+  "receipts": [
+    {
+      "kind": "main-ci",
+      "path": "/workspace/recovery-evidence/63-main-ci-failed.log",
+      "bytes": 117474,
+      "sha256": "f8229f7b8cbef7db2f0e44f2bb5451ada9928eeaea45d8422e4274384d674b82",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49530416215"
+    },
+    {
+      "kind": "browser-ci",
+      "path": "/workspace/recovery-evidence/63-browser-ci-failed.log",
+      "bytes": 138081,
+      "sha256": "6f305f2c55570f9fedf02b6c9d31595f324415b6d24a015c1f79d60111b48447",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49530416216"
+    },
+    {
+      "kind": "local-full",
+      "path": "/workspace/recovery-evidence/63e55945-local-full.tap",
+      "bytes": 3990028,
+      "sha256": "fa5fddaaa93d98451a52a65c4d27370bd7f22288b321039d739a9b611db9bcd6",
+      "url": null
+    }
+  ],
+  "oldFailuresRetained": true,
+  "replacedByOldGreen": false
+}

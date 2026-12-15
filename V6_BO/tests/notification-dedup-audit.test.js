@@ -6,7 +6,7 @@ const {createRiskAlertLifecycle} = require('../src/core/risk-alert-lifecycle');
 
 const base = {date: '20261215', code: '600000'};
 
-test('enhanced, risk and correction notices keep independent eligibility after an ordinary notice', () => {
+test('short keys model hypothetical eligibility only', () => {
   const report = auditNotificationDedup({
     reservedKeys: [dedupKeyOf({...base, kind: 'ordinary'})],
     events: [
@@ -18,9 +18,11 @@ test('enhanced, risk and correction notices keep independent eligibility after a
       {...base, kind: 'risk', episode: 2},
     ],
   });
-  assert.deepEqual(report.rows.map(r => r.verdict),
+  assert.deepEqual(report.rows.map(r => r.hypotheticalVerdict),
     ['duplicate', 'independent-eligible', 'independent-eligible', 'independent-eligible', 'duplicate', 'eligible']);
-  assert.equal(report.summary.independentEligible, 3);
+  assert.equal(report.summary.unknown, 6);
+  assert.ok(report.rows.every(row => row.verdict === 'unknown'));
+  assert.equal(report.cooldownCoverage, 'unknown');
   assert.equal(report.canNotify, false);
 });
 
@@ -30,11 +32,21 @@ test('invalid events are counted, never silently eligible', () => {
     {date: '20261215', code: '60000', kind: 'risk'},
     {date: '20261215', code: '600000', kind: 'promo'},
     {date: '20261215', code: '600000', kind: 'risk', episode: 0},
+    {...base, date: '20260230', kind: 'risk'},
     null,
   ]});
-  assert.equal(report.summary.invalid, 5);
+  assert.equal(report.summary.invalid, 6);
   assert.deepEqual(report.rows, []);
   assert.throws(() => auditNotificationDedup({events: {}}), TypeError);
+});
+
+test('different root causes and claimed sends cannot prove actual cooldown or blocking', () => {
+  const risk = {...base, kind: 'risk'}, key = dedupKeyOf({...base, kind: 'ordinary'});
+  const report = auditNotificationDedup({events: [{...risk, rootCauseId: 'a', sent: true},
+    {...risk, rootCauseId: 'b'}], reservedKeys: [null, 'bad-key', key, key]});
+  assert.deepEqual(report.summary.reservedKeys, {supplied: 4, invalid: 2, duplicate: 1});
+  assert.deepEqual(report.rows.map(row => row.verdict), ['unknown', 'unknown']);
+  assert.equal(report.summary.reservationObserved, 0);
 });
 
 // Regression against the real reservation path (fake clock, temp dir, no
@@ -73,6 +85,22 @@ test('real lifecycle: escalated and reopened events reserve despite ordinary ded
     const reopened = store.read(key).groups[0];
     assert.equal(reopened.events.at(-1).kind, 'reopened');
     assert.equal(store.reserveDelivery({...key, rootCauseId: 'quote:600001'}).reserved, true);
+
+    const group = store.read(key).groups[0], events = group.notificationReview.rows;
+    const reservedKeys = events.map(row => row.deliveryId);
+    assert.equal(events.length, 4);
+    for (const input of [{events}, {events: group.events, reservedKeys}]) {
+      const report = auditNotificationDedup({...input, now});
+      assert.equal(report.summary.reservationObserved, 4);
+      assert.equal(report.cooldownCoverage, 'unknown');
+      assert.equal(report.canNotify, false);
+      assert.ok(!JSON.stringify(report).includes('quote:600001'));
+      assert.ok(!JSON.stringify(report).includes(events[0].eventId));
+    }
+    for (const input of [{events: [{...events[0], deliveryId: reservedKeys[1]}]},
+      {events: [events[0], events[0]]}, {events, reservedKeys: []},
+      {events: [group.events[0]], reservedKeys: [reservedKeys[0], reservedKeys[0]]}])
+      assert.equal(auditNotificationDedup({...input, now}).summary.reservationObserved, 0);
   } finally {
     fs.rmSync(root, {recursive: true, force: true});
   }

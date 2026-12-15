@@ -1029,6 +1029,17 @@ function _volUnitOf(rows) {
   }
   return hand >= share ? 100 : 1;
 }
+// Preserve a supplied zero. Number(null) and Number('') would manufacture it.
+function observedTurnover(value) {
+  if (typeof value !== 'number' && !(typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value))) return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? +n.toFixed(2) : null;
+}
+function changedDayCoverage(k) {
+  // Also cover direct cache maintenance outside the provider selection loop.
+  if (k.coverage) k.coverage = {...k.coverage, observed:k.rows.length,
+    last:k.rows.at(-1)?.date ?? null, complete:false};
+}
 // ② 用东财全A快照重建当日行（价格/量能/换手全部换真值）。返回新行，判不出返回 null（调用方退回丢弃）。
 function rebuildDayRow(rows, ref) {
   try {
@@ -1059,7 +1070,7 @@ function rebuildDayRow(rows, ref) {
       amp: +(((high - low) / pre) * 100).toFixed(2),
       pct,
       chg: +(price - pre).toFixed(2),
-      turnover: Number(ref.turnover) > 0 ? +Number(ref.turnover).toFixed(2) : (Number(last.turnover) || 0),
+      turnover: observedTurnover(ref.turnover) ?? observedTurnover(last.turnover),
       rebuilt: true                                   // 留痕：这一行不是数据源原文，是按快照重建的
     };
   } catch (e) { return null; }
@@ -1119,6 +1130,7 @@ function guardDayRow(code, k, now) {
       } else {
         // 口径不一致/快照不全 → 退回丢弃（宁可当日无行等下一轮重取，也绝不写错价）
         k.rows = k.rows.slice(0, -1);
+        changedDayCoverage(k);
         k.dayRowDropped = { date: last.date, close: c, ref: rc, devPct: +(devPct * 100).toFixed(2) };
         _dayGuard.dropped++; _dayGuard.lastAt = Date.now();
         _dayGuard.lastDropped = [..._dayGuard.lastDropped.slice(-19), `${code} ${last.date} ${c}→ref ${rc}`];
@@ -1186,9 +1198,10 @@ function appendDayRow(code, k, now, refMap) {   // refMap 仅供守门注入（�
       amount,
       amp: +(((high - low) / pre) * 100).toFixed(2),
       pct, chg: +(price - pre).toFixed(2),
-      turnover: Number(ref.turnover) > 0 ? +Number(ref.turnover).toFixed(2) : 0,
+      turnover: observedTurnover(ref.turnover),
       rebuilt: true                                  // 留痕：不是数据源原文，是按快照补的
     });
+    changedDayCoverage(k);
     k.dayRowAppended = { date: today, close: price, preClose: pre, from: String(last.date) };
     _dayGuard.appended = (_dayGuard.appended || 0) + 1;
     _dayGuard.lastAt = Date.now();
@@ -1222,10 +1235,61 @@ function backoffStats() {
   };
 }
 
-async function fetchKline(code, days = 95) {
-  return dedup(`k:${code}:${days}`, () => _fetchKlineCore(code, days)).then(k => guardDayRow(code, k));
+// Reuse the running server's calendar. Standalone readers may exclude a
+// weekend, but cannot certify a full exchange window without its calendar.
+let providerCalendar, calendarRange;
+function setProviderCalendar(check, range) {
+  if (typeof check !== 'function') throw TypeError('交易日检查器无效');
+  providerCalendar = check;
+  calendarRange = range ? {from:Date.parse(range.from),to:Date.parse(range.to)} : null;
 }
-// ⛔ 铁律③ 兜底不许静默（2026-10-28 数据源轮）：K线三源（腾讯→东财→同花顺）全失败必须留痕。
+function providerDay(day) {
+  const dow = new Date(day).getUTCDay();
+  if (dow === 0 || dow === 6) return false;
+  return typeof providerCalendar === 'function' ? providerCalendar(day) : null;
+}
+function providerCoverage(k, days) {
+  const { rows, receivedAt } = k;
+  const clock = new Date(receivedAt + 28800000);
+  const today = clock.toISOString().slice(0,10);
+  const minutes = clock.getUTCHours() * 60 + clock.getUTCMinutes();
+  const last = rows.at(-1).date;
+  if (last === today && minutes < 570) return null;
+  let calendarKnown = true;
+  for (const row of rows) {
+    const open = providerDay(row.date);
+    if (open === false) return null;
+    if (open !== true) calendarKnown = false;
+  }
+  // Inspect only missing dates. A gap in known sessions must give the
+  // independent sources a chance. Never splice bars across suppliers.
+  const { SAME_DAY_DAILY_BAR_CUTOFF_MINUTES } = require('./src/core/a-share-calendar');
+  const closed = minutes >= SAME_DAY_DAILY_BAR_CUTOFF_MINUTES;
+  const end = closed ? Date.parse(today) : Date.parse(today) - 86400000;
+  for (let i=0; i<rows.length; i++) {
+    const until = i+1 < rows.length ? Date.parse(rows[i+1].date)-86400000 : end;
+    const from = Date.parse(rows[i].date)+86400000;
+    if (from > until) continue;
+    if (!providerCalendar) { calendarKnown = false; continue; }
+    // Skip only dates outside the declared calendar. An unknown earlier
+    // year does not excuse a missing session in a later covered year.
+    const start = calendarRange ? Math.max(from,calendarRange.from) : from;
+    const stop = calendarRange ? Math.min(until,calendarRange.to) : until;
+    if (start !== from || stop !== until) calendarKnown = false;
+    for (let t=stop; t>=start; t-=86400000) {
+      const open = providerDay(new Date(t).toISOString().slice(0,10));
+      if (open === true) return null;
+      if (open == null) calendarKnown = false;
+    }
+  }
+  return { requested:days, observed:rows.length, last, calendarKnown,
+    complete:calendarKnown && rows.length >= days && (last !== today || closed) };
+}
+
+async function fetchKline(code, days = 95) {
+  return dedup(`k:${code}:${days}`, () => _fetchKlineCore(code, days));
+}
+// ⛔ 铁律③ 兜底不许静默（2026-10-28 数据源轮）：K线三源（东财→腾讯→同花顺）全失败必须留痕。
 //    全A补K线是全市场逐票调用，不限频会在数据源整体故障时刷出几千行同款日志、把真正的报错淹掉
 //    （沿用 _emKlineBad「由通转断才打日志」的既有做法），故 60 秒限频 + 累计计数。
 const _klineAllFail = { n: 0, lastAt: 0 };
@@ -1234,26 +1298,32 @@ function _klineAllSrcFail(code, e) {
   const now = Date.now();
   if (now - _klineAllFail.lastAt > 60000) {
     _klineAllFail.lastAt = now;
-    console.warn(`[em] ⛔ K线三源(腾讯→东财→同花顺)全失败（累计 ${_klineAllFail.n} 次，最近 ${code}）：${(e && e.message) || e} —— 该票本轮无K线，返回 null 不拿假数据冒充`);
+    console.warn(`[em] ⛔ K线三源(东财→腾讯→同花顺)全失败（累计 ${_klineAllFail.n} 次，最近 ${code}）：${(e && e.message) || e} —— 该票本轮无K线，返回 null 不拿假数据冒充`);
   }
 }
 async function _fetchKlineCore(code, days = 95) {
   // A supplier restriction belongs to its governor family. It must not skip
   // independent, already configured sources; each physical call still goes
   // through that source's governor (including persisted cooldowns).
-  // D2 主备对调（2026-12-15）：腾讯 fqkline 定主源（东财 push2his 实测基本取不到、
-  // 靠熔断跳过）；东财备、同花顺第三备。⚠️ 口径风险明示：腾讯主源成交额为
-  // close×volume 估算（amountMethod='close-times-volume-estimate'，非 reported 真值），
-  // turnover 恒 0；消费者须按 amountMethod 区分，不得把估算额当 reported 用。
   const sources = emKlineDown() ? [['tx', fetchKlineTx], ['ths', fetchKlineThs]]
-    : [['tx', fetchKlineTx], ['em', fetchKlineEM], ['ths', fetchKlineThs]];
-  let restriction = null;
+    : [['em', fetchKlineEM], ['tx', fetchKlineTx], ['ths', fetchKlineThs]];
+  let restriction = null, partial = null;
   for (const [source, fetch] of sources) {
     try {
-      const k = await fetch(code, days);
+      // Guard once per physical result inside dedup, before deciding whether
+      // another provider is needed. A removed close cannot count as coverage.
+      const k = guardDayRow(code, await fetch(code, days));
       if (k && k.rows && k.rows.length) {
-        if (source === 'em') _emKlineOk(); if (source !== 'tx') k.fallback = true;
-        return k;
+        const coverage = providerCoverage(k, days);
+        if (!coverage) continue;
+        k.coverage = coverage;
+        if (source === 'em') _emKlineOk(); else k.fallback = true;
+        // An IPO may have fewer rows. Prefer fuller coverage on the same
+        // date and retain the price history even if no source has more.
+        if (partial && coverage.last < partial.coverage.last) continue;
+        if (k.rows.length >= days) return k;
+        if (!partial || coverage.last > partial.coverage.last || k.rows.length > partial.rows.length) partial = k;
+        continue;
       }
       if (source === 'em') _emKlineBad();
     } catch (error) {
@@ -1261,6 +1331,7 @@ async function _fetchKlineCore(code, days = 95) {
       else if (source === 'em') _emKlineBad();
     }
   }
+  if (partial) return partial;
   _klineAllSrcFail(code, '配置的独立日线来源均不可用');
   // Preserve the restriction for the bounded batch stop when no independent
   // source could serve the request. Never retry a blocked family via curl.
@@ -1344,7 +1415,7 @@ async function fetchAuctionTicksEM(code, targetTradeDate) {
     if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(p[0])) continue;
     const tradeDate = p[0].slice(0, 10), hhmm = p[0].slice(11);
     if (hhmm < '09:15' || hhmm > '09:25') continue; // 只留集合竞价段
-    if (!validDate(tradeDate)) continue;
+    if (!validDate(tradeDate) || providerDay(tradeDate) === false) continue;
     if (targetTradeDate !== undefined && tradeDate !== targetTradeDate) continue;
     const quoteAt = Date.parse(p[0].replace(' ', 'T') + ':00+08:00');
     if (!Number.isSafeInteger(quoteAt) || quoteAt > receivedAt) continue;
@@ -1370,18 +1441,25 @@ async function fetchAuctionTicksEM(code, targetTradeDate) {
 // 腾讯竞价窗口内实际返回 0915–0925 行时生效（窗口内未实测），盘后/历史
 // 补拉仍只有东财一源，不冒充已覆盖。
 function parseTxAuctionMinute(j, code, targetTradeDate, receivedAt = Date.now()) {
+  if (typeof code !== 'string' || !/^\d{6}$/.test(code) || !Number.isSafeInteger(receivedAt) ||
+      receivedAt <= 0 || receivedAt >= 8e15 || (j?.code != null && j.code !== 0)) return null;
   const symbol = txMarket(code) + txRaw(code);
   const payload = j && j.data && j.data[symbol];
   const rows = payload && payload.data && payload.data.data;
   const rawDate = payload && payload.data && payload.data.date;
-  if (!Array.isArray(rows) || !/^\d{8}$/.test(String(rawDate || ''))) return null;
+  if (!Array.isArray(rows) || typeof rawDate !== 'string' || !/^\d{8}$/.test(rawDate)) return null;
   const tradeDate = `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`;
   if (!Number.isFinite(Date.parse(tradeDate)) || new Date(tradeDate).toISOString().slice(0, 10) !== tradeDate) return null;
   if (targetTradeDate !== undefined && tradeDate !== targetTradeDate) return null;
   const qt = payload.qt && payload.qt[symbol];
-  if (Array.isArray(qt) && qt[2] !== txRaw(code)) return null; // 身份不符不冒充
+  if (providerDay(tradeDate) === false || !Array.isArray(qt) || qt[2] !== code ||
+      typeof qt[30] !== 'string' || !qt[30].startsWith(rawDate)) return null;
+  let preCloseQuoteAt;
+  try { preCloseQuoteAt = require('./src/core/public-market').timestamp(qt[30]); }
+  catch { return null; }
+  if (preCloseQuoteAt > receivedAt) return null;
   const num = v => typeof v === 'string' && /^\d+(?:\.\d+)?$/.test(v) ? Number(v) : NaN;
-  const preCloseRaw = Array.isArray(qt) ? num(qt[4]) : NaN;
+  const preCloseRaw = num(qt[4]);
   const bars = [], minutes = new Set();
   for (const row of rows) {
     const p = String(row).trim().split(/\s+/);
@@ -1401,7 +1479,7 @@ function parseTxAuctionMinute(j, code, targetTradeDate, receivedAt = Date.now())
   if (!bars.length) return null;
   bars.sort((a, b) => a.quoteAt - b.quoteAt);
   return { code, preClose: Number.isFinite(preCloseRaw) && preCloseRaw > 0 ? preCloseRaw : null,
-    bars, tradeDate, quoteSource: 'tencent-auction', receivedAt };
+    bars, tradeDate, quoteSource: 'tencent-auction', preCloseQuoteAt, receivedAt };
 }
 async function fetchAuctionTicksTx(code, targetTradeDate) {
   const symbol = txMarket(code) + txRaw(code);
@@ -1797,23 +1875,26 @@ async function fetchKlineTx(code, days = 95) {
   const m = txMarket(code);
   const raw = txRaw(code);
   const j = await txJSON(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${m}${raw},day,,,${days},qfq`);
+  if (j?.code != null && j.code !== 0) return null;
   const payload=j?.data?.[m+raw]||{};
   const adjusted=Array.isArray(payload.qfqday)&&payload.qfqday.length>0;
   // An index has no dividend adjustment. A stock's raw day series must not masquerade as qfq.
-  const isIndex=/^[01]\.\d{6}$/.test(code);
+  const isIndex=/^[01]\.(?:000|399)\d{3}$/.test(code);
   const arr=adjusted?payload.qfqday:isIndex?payload.day:null;
-  if(!Array.isArray(arr)||!arr.length)return null;
+  if(!Array.isArray(arr)||!arr.length||arr.some(row=>!Array.isArray(row)||row.length<6||
+    row.slice(1,6).some(v=>!(typeof v==='number'&&Number.isFinite(v)&&v>=0 ||
+      typeof v==='string'&&/^\d+(?:\.\d+)?$/.test(v)))))return null;
   // ⚠️ 2026-10-02 实测修：腾讯对【科创板】(688xxx / 689xxx) 返回的成交量单位是「股」，
   //    其它板块一律是「手」，差整整 100 倍。原来这里无差别按「手」处理并 ×100 算成交额，
   //    结果科创板票的量能被放大 100 倍、成交额算成几千亿（688008 实为 54 亿，算出 5434 亿）。
   //    凡是「放量/缩量/量比/大单流入」的判断，科创板票全是错的。
   //    判据：同花顺 amount/(volume*close) 在科创板上同样是 ≈100（即同花顺是「手」），
   //    而腾讯 688 段的 amount/(vol*close) ≈ 1。以下按板块归一到「手」。
-  const isSTAR = code.startsWith('688') || code.startsWith('689');
+  const isSTAR = raw.startsWith('688') || raw.startsWith('689');
   const unitFix = isSTAR ? 0.01 : 1;   // 股 → 手
   const rows = arr.map(r => ({
     date: r[0], open: +r[1], close: +r[2], high: +r[3], low: +r[4],
-    volume: Math.round(+r[5] * unitFix), amount: 0, amp: 0, pct: 0, chg: 0, turnover: 0
+    volume: Math.round(+r[5] * unitFix), amount: 0, amountMethod:'close-times-volume-estimate', amp: 0, pct: 0, chg: 0, turnover: null
   }));
   for (let i = 1; i < rows.length; i++) {
     rows[i].pct = +(((rows[i].close - rows[i - 1].close) / rows[i - 1].close) * 100).toFixed(2);
@@ -2276,4 +2357,5 @@ async function fetchIndustryAll(progress) {
 
 module.exports = { get, delay, pool, classifyNetErr, fetchAllStocks, fetchAllStocksEM, fetchKlineTx, fetchKlineThs, guardDayRow, rebuildDayRow, appendDayRow, dayGuardStats, thsKlineDown, fetchKlineBulk, emKlineDown, fetchSectorFlow, fetchZTPool, fetchZTPoolThs, fetchZTPoolLatestDay, fetchDTCount, thsHighDays, fetchKline, fetchBatchSnapshot, fetchFundFlowDays, fetchBatchFlowEM, flowBalance, fetchGlobal, fetchIdxRt, fetchBatchSnapshotTx, fetchExtQuotes, fetchSinaSectors, fetchSinaSectorStocks, fetchBoardStocks, fetchStockBoards, fetchThsActive, fetchThsActiveBatch, fetchLhb, judgeWhale, fetchZtReason, WHALE_KEYS, dedup, inflightSize, backoffStats, fetchAuctionTicks, parseTxAuctionMinute, fetchIndustryAll };
 
+module.exports.setProviderCalendar = setProviderCalendar;
 module.exports.requestQuoteBytes = requestQuoteBytes;

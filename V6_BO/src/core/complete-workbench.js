@@ -8,11 +8,48 @@ const {aShareCalendarDate}=require('./a-share-calendar');
 const {historicalExplanations}=require('./research-explanation-projection');
 const {evaluatePublicRuleForwardAudit}=require('../strategy/public-rule-forward-audit');
 const {buildEightPointEvidence}=require('./eight-point-research-pipeline');
-const {projectStrategyRegistryEvidence,buildEnvironmentMatrix}=require('./strategy-registry-coverage');
+const {projectStrategyRegistryEvidence,buildEnvironmentMatrix,existingResearchRulePaths}=require('./strategy-registry-coverage');
 const {projectPatternEnvironmentQuality}=require('./research-pattern-candidates');
 const {loadDataFactorIncrement80j}=require('./final-evaluation-artifacts');
 const {projectDataFactorIncrementalStudy}=require('./factor-shadow-evolution');
 const {buildFinalEvaluationEvidence}=require('./final-evaluation-evidence');
+// Only the audit produced by this workbench call is eligible here. Never
+// accept a caller's report, start another research run or fill a matrix cell.
+function researchPathCoverage(audit,options,fingerprint){
+  const {publicRules,adaptiveRules}=existingResearchRulePaths();
+  const available=audit?.mode==='frozen-public-rule-forward-audit' && audit.status!=='unavailable' &&
+    audit.datasetFingerprint===fingerprint;
+  const rules=publicRules.map(rule=>{
+    const requested=!!audit && (!rule.option || (available?audit.configuration:options)?.[rule.option]===true);
+    const result=requested&&available ? audit.rules.find(r=>r.id===rule.sourceId) : null;
+    return {...rule,status:result?'audited':requested?'unavailable':'not-run',
+      outcomeStatus:result&&Object.values(result.byHorizon).some(x=>x.modeled>0)?'modeled':'unknown',
+      inputDiagnostics:result ? audit.ruleInputDiagnostics?.[rule.sourceId]??null : null,
+      byHorizon:result?.byHorizon??null,byMarketRegime:result?.byMarketRegime??null};
+  });
+  return {
+    originalConditions:['27.a','31.b','51.a','51.b','51.c','51.d'],
+    fairComparisonVerified:false,canTrade:false,addedToLeafMatrices:false,
+    publicAudit:{
+      entry:'V6_BO/src/strategy/public-rule-forward-audit.js evaluatePublicRuleForwardAudit',
+      enable:'validatePublicRules=true，另按各条 publicRuleAuditOptions 开关启用',
+      window:'默认持有1、5、20、60个交易日，实际期限随原审计配置',
+      execution:'次日开盘假设买入，持有期后开盘假设卖出，逐信号扣除模型成本',benchmark:null,
+      status:available?'audited':audit?'unavailable':'not-run',
+      source:available?audit.source:null,datasetFingerprint:available?audit.datasetFingerprint:null,
+      configuration:available?audit.configuration:null,
+      folds:available?audit.folds.map(({statistics,...window})=>window):null,
+      rules
+    },
+    adaptive:{
+      entry:'V6_BO/src/core/adaptive-market-lab.js runAdaptiveResearch',
+      enable:'separate POST /api/research/adaptive-market or scripts/adaptive-research.js',
+      status:'not-run',rules:adaptiveRules,benchmark:null,
+      window:'next open to following open',
+      execution:'各规则按 learningCostBps 扣减开盘价变，模拟账本仅使用融合排名'
+    }
+  };
+}
 function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
   if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error('研究输入必须是对象');
   if(payload.includeStrategyComparison!==undefined&&typeof payload.includeStrategyComparison!=='boolean')throw Error('同条件回放开关必须是布尔值');
@@ -108,6 +145,7 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
   const finalEvaluation80={schemaVersion:1,mode:'dtl-final-evaluation-80dej',canTrade:false,
     historyAsOf:history.asOf,dataFingerprint:native.dataFingerprint,
     autoPromotion:false,contributionVerified:false,
+    existingResearchPaths:researchPathCoverage(publicRuleForwardAudit,payload.publicRuleAuditOptions,native.dataFingerprint),
     environmentMatrix80d:{status:environmentMatrix.status,reason:environmentMatrix.reason,
       environments:environmentMatrix.environments,leafCount:environmentMatrix.leafCount,
       cellCount:environmentMatrix.cellCount,observedCells:environmentMatrix.observedCells,

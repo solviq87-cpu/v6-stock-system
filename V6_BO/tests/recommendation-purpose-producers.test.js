@@ -128,7 +128,7 @@ function boardCardFixture(src, run) {
   const bars=Array.from({length:25},()=>({close:9,high:12,low:8,amount:1e8}));
   const marks={},tasks=[],board={...quote(10),mainPct:40,mainInflow:9e7};
   let boardCalls=0;
-  const globals={S,Date,console:{log(){},error(){}},marketReady:()=>S.stocks.length>0,
+  const globals={S,Date,require:createRequire(serverPath),console:{log(){},error(){}},marketReady:()=>S.stocks.length>0,
     staleMark:(pool,kind)=>marks[pool]=kind,staleOf:pool=>marks[pool],
     taskSet:(pool,value)=>tasks.push(value),outN:()=>1,outWhy:()=>'',emptyWhyOf:()=>'',A:{isJunkName:()=>false},
     em:{fetchBoardStocks:async()=>{boardCalls++;return [board];}},klineRows:async()=>bars,laProb:()=>null,

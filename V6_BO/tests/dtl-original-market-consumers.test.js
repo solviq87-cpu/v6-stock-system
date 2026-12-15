@@ -52,7 +52,7 @@ test('the original schedule prepares closures bound to its actual evidence file'
  fs.writeFileSync(evidenceFile,JSON.stringify({schemaVersion:1,mode:'v6-dtl-rerun-evidence',evidence:f.evidence}),{mode:0o600});
  const section={evidenceFile,journalDir:path.join(f.dir,'scheduled-journal')};
  const {prepareDtlRerun,DTL_RERUN_CONSUMERS}=require('../src/core/dtl-rerun-schedule');
- assert.equal(map(DTL_RERUN_CONSUMERS).registeredConsume,4);
+ assert.equal(map(DTL_RERUN_CONSUMERS).registeredConsume,17);
  const prepared=prepareDtlRerun(section,{now:asOf});assert.equal(prepared.ready,true);
  const r=await execute(prepared.arg);assert.equal(r.status,'completed');assert.equal(r.actualDispatch,true);
  assert.equal(r.results[0].consumerStatus,'original-fund-flow-receipt-projection-consumed');
