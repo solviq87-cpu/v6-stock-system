@@ -98,8 +98,8 @@
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
-      "bytes": 7744,
-      "sha256": "c67925a6807e83c7a3ecc54ac376f4c046d592136e6bd4a267e958dd7c27ece8"
+      "bytes": 8254,
+      "sha256": "abb6ebb234ca1ba13ddf5203da8ba2072baaea7b8b5af144d43a1e9648bc32cb"
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/board-fixture-960.md",
@@ -153,8 +153,8 @@
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
-      "bytes": 9638,
-      "sha256": "03466a64fff08d3fcb663c70c80ba26b98191107c7ad65607d52002e134b032f"
+      "bytes": 9796,
+      "sha256": "0f10b4c507fe552c95ad6c58d2fb8f9cd985b102ddfaec2f4b41f5f1e3bcabd2"
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md",
@@ -284,7 +284,7 @@
       "exactReviewedSourceHead": "94bc6a871726ce0b59f9275457fcb89de1b9f8a7"
     }
   ],
-  "latestIntegratedDev": "5527d3f51a1995ee10b3332b45ef033413e20e9e",
+  "latestIntegratedDev": "00f9dbf6e0deaae51616a423915cce6f8ecd87ff",
   "additionalReviewedSourceHeads": [
     "4853d29f037b9473ca206cd31c6fdc1661835df8",
     "76dbddbc4b74a535a05052fae965206433eedd12",
