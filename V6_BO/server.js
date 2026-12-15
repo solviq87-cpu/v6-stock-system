@@ -14288,7 +14288,7 @@ function manualResearchProjection(){
     if(signature===lastSignature||!researchPrimary())return;
     pending=true;
     try{
-      const result=await require('./src/server/research-workspace-job').runWorkspaceJob({action:'shortline-manual-ledger',root,accountDir,shortlineRoot:shortlineResearchDir()});
+      const result=await require('./src/server/research-workspace-job').runWorkspaceJob({action:'shortline-manual-ledger',root,accountDir,shortlineRoot:shortlineResearchDir()},{authorize:researchPrimary});
       if(result.ok&&!result.result?.retry)lastSignature=signature;
     }finally{pending=false;}
   };

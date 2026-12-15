@@ -1,0 +1,69 @@
+✖ background manual projection worker requires fresh primary authority (455.058466ms)
+✖ background projection cannot publish a staged file after primary epoch changes (326.091265ms)
+✖ background projection scheduler forwards a current primary callback (26.83084ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1076.010777
+
+✖ failing tests:
+
+test at V6_BO/tests/fayo-r-manual-write-authority.test.js:92:1
+✖ background manual projection worker requires fresh primary authority (455.058466ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 403
+  
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/fayo-r-manual-write-authority.test.js:96:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/fayo-r-manual-write-authority.test.js:106:1
+✖ background projection cannot publish a staged file after primary epoch changes (326.091265ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/fayo-r-manual-write-authority.test.js:112:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at V6_BO/tests/fayo-r-manual-write-authority.test.js:116:1
+✖ background projection scheduler forwards a current primary callback (26.83084ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (/workspace/fayo/V6_BO/tests/fayo-r-manual-write-authority.test.js:123:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
