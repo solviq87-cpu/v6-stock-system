@@ -1,0 +1,32 @@
+'use strict';
+// 天枢智策 UI 集成（独立预览页）：完整界面写入 nova/tianshu.html，
+// 不动原 index/mobile 入口；mock 默认标识、live 只走已核对真实路由，
+// 未联调失败显未接通，禁止演示冒充真实。
+const test = require('node:test'), assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const page = fs.readFileSync(path.join(root, 'public/nova/tianshu.html'), 'utf8');
+const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+const srcTree = fs.readdirSync(path.join(root,'src/server')).filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(path.join(root,'src/server',f),'utf8')).join('\n');
+
+test('tianshu page keeps adapter layer and mock/live honesty', () => {
+  assert.match(page, /window\.TIANSHU_CONFIG/);
+  assert.match(page, /window\.TianShuAPI/);
+  assert.match(page, /mode:.*live=1.*mock/);
+  assert.match(page, /NOT_WIRED|未接通/);
+  assert.match(page, /演示/);
+  // UI 层不直接 fetch 真实接口（只经适配层 liveGet）
+  assert.ok(!/fetch\(\s*["']\/api\//.test(page), 'no direct /api fetch outside adapter');
+});
+
+test('every filled endpoint exists as a real server route', () => {
+  const block = page.match(/endpoints: \{([\s\S]*?)\n  \}/)[1];
+  const paths = [...block.matchAll(/"(\/api\/[^"]+)"/g)].map(m => m[1]);
+  assert.ok(paths.length >= 12, 'endpoints filled: ' + paths.length);
+  for (const p of paths) assert.ok(server.includes(p) || srcTree.includes(p.split('/').pop()) && server.includes(p.split('/').slice(0,-1).join('/')), 'route exists: ' + p);
+});
+
+test('original homepages untouched by this integration', () => {
+  // 本页为新增文件；原入口仍映射 nova/index.html（server 路由未改）
+  assert.match(server, /fayoEntries\.has\(p\)\) p = '\/nova\/index\.html'/);
+});
