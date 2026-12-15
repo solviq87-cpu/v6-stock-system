@@ -314,7 +314,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
   for(const row of [...event.data.selected,...event.data.controls]){
    const id=row.role+'/'+row.code,prior=first.get(id);
    if(prior){if(prior.versions.at(-1)!==event.hash)prior.versions.push(event.hash);continue;}
-   first.set(id,{...row,study:event.data.study,protocol:event.data.protocol||null,at:event.data.at,freezeHash:event.hash,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,market:event.data.market||null,versions:[event.hash],
+   first.set(id,{...row,study:event.data.study,protocol:event.data.protocol||null,at:event.data.at,freezeRecordedAt:event.recordedAt,freezeHash:event.hash,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,market:event.data.market||null,versions:[event.hash],
     scanStagesHash:typeof event.data.scan?.receipt?.scanStages?.stagesHash==='string'?event.data.scan.receipt.scanStages.stagesHash:null});
   }
  }
@@ -624,6 +624,21 @@ function readPickReviewResearch(options={}){
   from:expectedDays[0]??null,through:result.day,days:[...expectedDays],missingFreezeDays,incompleteFreezeDays,
   frozenRowsRead,checkedRows:recentCheckedRows,omittedRows:frozenRowsRead-recentCheckedRows,rowBudget,
   sourceStatus,reason:recentScopeReason,fullMarketCertified:false};
+ const checkedByFreeze=new Map(recentRows.map(row=>[JSON.stringify([row.freezeHash,row.code,row.role]),row]));
+ const frozenDiagnosticsReviews=caseReviews.map(review=>({...review,rows:(review.rows||[]).map(row=>({
+  ...row,windows:checkedByFreeze.get(JSON.stringify([row.freezeHash,row.code,row.role]))?.windows||[]}))}));
+ result.frozenSignalResearch={scope:{...result.recentStrategyCaseEvidence.frozenScope},
+  horizons:horizons.map(horizonDays=>{
+   const projection=require('./pick-review-diagnostics').projectFrozenReviewDiagnostics(frozenDiagnosticsReviews,
+    {asOf:now,horizonDays,edges:options.scoreCalibrationEdges??null,
+     minSample:options.frozenSignalMinSample??null,rowBudget});
+   if(recentScopeReason){
+    if(projection.repeat)projection.repeat.decayObserved=null;
+    if(projection.calibration)projection.calibration.highScoreAdvantage=null;
+    projection.scopeReason=recentScopeReason;
+   }
+   return projection;
+  })};
  result.fourTypeHypothesisFormation=require('./review-case-contract')
   .projectFourTypeHypothesisFormation({classification:{cases:allCases},
    declarations:options.hypothesisDraftDeclarations||[],

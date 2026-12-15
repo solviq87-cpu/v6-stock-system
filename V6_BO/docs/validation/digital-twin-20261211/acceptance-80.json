@@ -21760,11 +21760,11 @@
   },
   "historicalDailyPickReviewBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/review-source-history-20261213/manifest.json",
-    "sha256": "d586200630822a6fb69d3286fe6667b902008722b15a9d03155ddc4f70566971"
+    "sha256": "0cfacfc8db4c67bbc0b6219f6ebe4896660e27332b95a49a2d3be68b62da82e7"
   },
   "historicalDiagnosticsBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/diagnostics-source-history-20261213/manifest.json",
-    "sha256": "ab7391879f05531e21e9c22f9a05de085a64617bc3392c3dada5743a1b93de7b"
+    "sha256": "d9ef1e5f8e699bfd6a6542db74887d7ac9a536f0ff4be213fa7c17bc79bf1d97"
   },
   "historicalFeishuqBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/feishuq-source-history-20261213/manifest.json",
@@ -21772,7 +21772,7 @@
   },
   "historicalCompleteWorkbenchBindings20261214": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/complete-workbench-source-history-20261214/manifest.json",
-    "sha256": "98cc57fbfb38c93ea4ceac9afc73b55c0f21b0148dce92a9d63f690061e99df1"
+    "sha256": "aca0a1b50d62be53bf70fe2199575e41ed180d2da7462d665f10de67b062ab38"
   },
   "historicalSimilarEntityQueryBindings20261214": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/similar-entity-query-source-history-20261214/manifest.json",
@@ -21785,5 +21785,13 @@
   "historicalEvolutionResearchStatisticsBindings20261215": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/evolution-research-statistics-source-history-20261215/manifest.json",
     "sha256": "9b924cc3b64b672d25bc9ceb356e8ae14f2e56c14e304c0623706e1fbccbfa1d"
+  },
+  "historicalFinalEvaluationArtifactsBindings20261215": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/final-artifact-source-history-20261215/manifest.json",
+    "sha256": "eef519ae1462c5849a19afec751c0a23c97af9b2f3b32df5a9c78e7dc675ba2d"
+  },
+  "historicalFinalEvaluationConsumerTestBindings20261215": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/final-consumer-test-source-history-20261215/manifest.json",
+    "sha256": "41e8dafa40c9cbfbd1147adb025981a0b37af2f6b274cd7cd23bb8271e52a5e7"
   }
 }

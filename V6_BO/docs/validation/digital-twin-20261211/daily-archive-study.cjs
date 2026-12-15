@@ -55,9 +55,11 @@ function distribution(xs){
   meanPct:n?v.reduce((a,b)=>a+b,0)/n:null,medianPct:n?(n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2):null,
   minPct:n?v[0]:null,maxPct:n?v.at(-1):null};
 }
-function main([input,output,sourceCommit]){
- if(!input||!output||!/^[a-f0-9]{40}$/.test(sourceCommit||''))throw Error('用法: node daily-archive-study.cjs 私有采集回执.json 新私有输出目录 固定源码commit');
+function main([input,output,sourceCommit,marketEvidenceFile,...extra]){
+ if(!input||!output||!/^[a-f0-9]{40}$/.test(sourceCommit||''))throw Error('用法: node daily-archive-study.cjs 私有采集回执.json 新私有输出目录 固定源码commit [私有收盘市场原件.json]');
+ if(extra.length)throw Error('日研究可选原件参数过多');
  validateSourceCommit(sourceCommit);
+ const marketResearch=marketEvidenceFile?require('../../../src/core/factor-daily-research-cycle').readCloseMarketResearchEvidence(marketEvidenceFile,{asOf:Date.now()}):null;
  const receipt=readBoundedJsonEvidence(input,{maxBytes:30*1024*1024}),d=receipt.data;
  if(d.status!=='observed-unverified'||d.researchOnly!==true||d.canTrade!==false||d.canNotify!==false||d.priceBasis!=='unadjusted'||
   !['tencent','eastmoney','sina'].includes(d.provider)||!/^\d{6}$/.test(d.stock?.symbol)||!Number.isSafeInteger(d.retrievedAt)||d.retrievedAt>Date.now())throw Error('需要原隔离采集回执，禁止伪造来源或时点');
@@ -105,6 +107,7 @@ function main([input,output,sourceCommit]){
   pathRisk:volatility.pathRisk??null,volatilityStatus:volatility.status,sequenceStatus:volatility.sequenceResearch?.status??null,
   availableLabels:rows.reduce((n,r)=>n+r.labels.filter(l=>l.state==='available-provided-observation').length,0),beyondProvidedLabels:rows.reduce((n,r)=>n+r.labels.filter(l=>l.state==='beyond-provided-window').length,0)};
  const result={schemaVersion:1,plan,aggregate,summaries,rows,volatility,independentMarketSamples:1,formalEffectSamples:0,classification:'unadjusted-price-description-not-returns-or-causal-replay',canTrade:false,canNotify:false};
+ if(marketResearch)result.marketResearch=marketResearch;
  save('result.json',result);
  const f=v=>v===null||v===undefined?'未知':Number(v).toFixed(6);
  let md=`# 原DTL日线延长样本与近期观察\n\n只研究证券${d.stock.symbol}的已提供价格，不代表A股整体行情。全部日线保留本次实际首次收到时间，形态统计属于事后数学描述，不是历史当时决策或可成交收益。\n\n`;
@@ -113,6 +116,7 @@ function main([input,output,sourceCommit]){
  md+='|原定义|满足|不满足|未知|后5根满足组数量|满足组平均价格变化%|不满足组平均价格变化%|\n|---|---:|---:|---:|---:|---:|---:|\n';
  for(const s of summaries){const g=s.horizons.find(x=>x.horizon===5).groups;md+=`|${s.id}|${s.counts.pass}|${s.counts.fail}|${s.counts.unknown}|${g.pass.n}|${f(g.pass.meanPct)}|${f(g.fail.meanPct)}|\n`;}
  md+=`\n五期限共${aggregate.availableLabels}个可观察价格标签，${aggregate.beyondProvidedLabels}个超出已提供窗口；超窗不补零、不推测目标日。期限为后续第H根已提供日线，未独立认证全段交易日历，不能冒正式T+H复盘成熟。单股重复/重叠窗口不具有独立样本数量，不作显著性、策略排名或因子增量价值结论。未训练、优化或修改正式策略。\n\n缺数项：逐日证券名册、资金/板块/PIT快照、历史证券状态、公司行为与完整全市场广度；须合法补齐后沿原持续研究/成熟检测入口重评。四体系原生回放与组合结果另存，不把未知信号转成买入。\n`;
+ if(marketResearch)md+=`\n可选私有市场原件SHA-256：${marketResearch.inputSha256}；应读${marketResearch.coverage.denominator}日，完整${marketResearch.coverage.completeDays}日。真实来源用途和QS口径仍待独立核实；不以单股日线填补市场原件，市场状态${marketResearch.regimes.status}，恢复${marketResearch.recovery.status}。\n`;
  save('README.md',md);console.log(JSON.stringify({output:path.basename(root),aggregate,counts:summaries.map(s=>({id:s.id,...s.counts})),canTrade:false,canNotify:false}));return result;
  });
 }

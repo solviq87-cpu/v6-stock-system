@@ -33,12 +33,14 @@ const REGIMES=['risk_on','risk_off','trend','mean_reversion','neutral'];
 // DTL 25.a/26.a regime sequence projection: consecutive declared trade dates
 // only; an unknown regime breaks dwell (it is not carried forward), and the
 // first regime is left-censored (its true start is outside the window).
-function projectRegimeTransitions(rows,{tradeDates}={}){
+function projectRegimeTransitions(rows,{tradeDates,asOf}={}){
  const base={status:'unknown',method:'regime-transition-projection-v1',transitions:[],dwell:{},currentRegime:null,currentSince:null,leftCensored:true,canTrade:false};
  if(!Array.isArray(tradeDates)||tradeDates.length<2||tradeDates.length>5000||!tradeDates.every((d,i)=>dayOK(d)&&(!i||d>tradeDates[i-1]))||
     !Array.isArray(rows)||rows.length<2||rows.length>5000)return {...base,reason:'invalid-transition-scope'};
+ const cutoff=asOf===undefined?tradeDates.at(-1):asOf;
+ if(!dayOK(cutoff))return {...base,reason:'invalid-transition-cutoff'};
  const idx=new Map(tradeDates.map((d,i)=>[d,i]));
- if(!rows.every(r=>r&&dayOK(r.date)&&idx.has(r.date)&&(REGIMES.includes(r.regime)||r.regime==='unknown'||r.regime===null)&&dayOK(r.knownAt)&&r.knownAt>=r.date)||
+ if(!rows.every(r=>r&&dayOK(r.date)&&idx.has(r.date)&&(REGIMES.includes(r.regime)||r.regime==='unknown'||r.regime===null)&&dayOK(r.knownAt)&&r.knownAt>=r.date&&r.knownAt<=cutoff&&r.date<=cutoff)||
     rows.some((r,i)=>i&&idx.get(r.date)!==idx.get(rows[i-1].date)+1))return {...base,reason:'rows-not-consecutive-or-knownAt-invalid'};
  const transitions=[],dwell={};let unknownSessions=0;
  rows.forEach((r,i)=>{

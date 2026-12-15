@@ -132,6 +132,9 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
       unknownLeafCount:evidence80de.unknownLeafCount,evidenceScope:evidence80de.scope,
       nextAction:'await-owner-completeness-ruling-and-independent-validation'},
     dataFactorIncrement80j,
+    runEvidence80p:require('./acceptance-ledger-validator').projectRunEvidenceTraceability({
+      declaredConditionIds:Array.from({length:15},(_,i)=>'80.'+String.fromCharCode(97+i)),
+      evidence:payload.finalEvaluationRunEvidence??[]}),
     proofLimit:'只签80.d/e/j形成物被原workbench入口消费、所供历史窗逐叶真实引擎评价与环境格观测及缺口披露；不签27/28/31/41-49/51上游成熟、全部策略已独立验证、统计优势或数据/因子独立贡献。'};
   const eightPointFlow=buildEightPointEvidence({history,selectionEvidence,
     publicRuleForwardAudit,reconciliation,strategies,calendar,previousWatchStates,

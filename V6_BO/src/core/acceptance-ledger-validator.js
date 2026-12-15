@@ -128,7 +128,7 @@ if (require.main === module) {
  * caller-declared condition denominator completeness stays unknown. This
  * projection registers no acceptance and modifies no ledger.
  */
-function projectRunEvidenceTraceability({declaredConditionIds=null,evidence=[]}={}) {
+function projectRunEvidenceTraceability({declaredConditionIds=null,evidence=[],artifactRoot=require('node:path').resolve(__dirname,'../../..')}={}) {
   const declared=Array.isArray(declaredConditionIds)
     ?[...new Set(declaredConditionIds.filter(validId))]:null;
   const byId=new Map();let invalid=0;const dup=new Set();
@@ -147,9 +147,25 @@ function projectRunEvidenceTraceability({declaredConditionIds=null,evidence=[]}=
     if(!validId(e.scope))missing.push('scope');
     if(!validId(e.entryPoint))missing.push('entryPoint');
     if(e.reportOnly===true)missing.push('actual-run-not-report-only');
+    // The old projection only examined caller-supplied strings. Read the
+    // original bounded archive and bind its execution identity to these refs.
+    let artifactVerified=false;
+    const safePath=typeof e.evidencePath==='string'&&
+      e.evidencePath.startsWith('V6_BO/docs/validation/digital-twin-20261211/')&&
+      !e.evidencePath.split('/').some(p=>!p||p==='..'||p==='.')&&e.evidencePath.endsWith('.json');
+    if(safePath&&hash64(e.evidenceHash))try{
+      const file=require('node:path').join(artifactRoot,e.evidencePath);
+      const receipt=require('./bounded-evidence-json').readBoundedJsonEvidence(file,{maxBytes:8*1024*1024});
+      const actualHash=require('node:crypto').createHash('sha256').update(receipt.raw).digest('hex');
+      const d=receipt.data;
+      artifactVerified=actualHash===e.evidenceHash&&isRecord(d)&&
+        d.conditionId===id&&d.runId===e.runId&&d.scope===e.scope&&d.entryPoint===e.entryPoint&&
+        d.reportOnly===false&&d.execution?.exitCode===0;
+    }catch{/* An absent, changed or unreadable original remains unknown. */}
+    if(!artifactVerified)missing.push('verified-original-artifact');
     return missing.length?{conditionId:id,status:'not-traceable',missing}
       :{conditionId:id,status:'traceable-descriptive',runId:e.runId,
-        evidenceHash:e.evidenceHash,scope:e.scope,entryPoint:e.entryPoint};};
+        evidenceHash:e.evidenceHash,scope:e.scope,entryPoint:e.entryPoint,artifactVerified:true};};
   const ids=declared||[...byId.keys()];
   const rows=ids.map(assess);
   const traceable=rows.filter(r=>r.status==='traceable-descriptive').length;
@@ -162,7 +178,7 @@ function projectRunEvidenceTraceability({declaredConditionIds=null,evidence=[]}=
     traceable,notTraceable:rows.length-traceable,invalidEvidenceRows:invalid,
     undeclaredEvidence:declared?[...byId.keys()].filter(id=>!declared.includes(id)):[],
     rows,acceptanceRegistered:false,autoModified:false,canTrade:false,
-    limitations:['可追溯投影不等于独立验收通过；运行身份与证据hash由上游供给、本层不认证来源',
+    limitations:['可追溯投影不等于独立验收通过；本层核原件字节及运行身份绑定；来源真实性、真实执行及独立效果仍须原验收证据',
       '只有报告、无实际运行身份的条目恒not-traceable']};
 }
 module.exports = { remainingLedgerDiff, readLedgerProjection, LEDGER_FILES, projectRunEvidenceTraceability };

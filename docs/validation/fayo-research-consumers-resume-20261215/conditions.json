@@ -1,0 +1,28 @@
+{
+  "originalConditionsHandled": [
+    "09.q",
+    "14.b",
+    "50.e",
+    "11.a",
+    "12.a",
+    "13.a",
+    "22.b",
+    "25.a",
+    "26.a",
+    "30.a",
+    "30.b",
+    "30.c",
+    "30.e",
+    "30.h",
+    "80.p"
+  ],
+  "maintainedAccepted": [
+    "80.j"
+  ],
+  "newConditionAcceptances": [],
+  "newWholeItemAcceptances": [],
+  "formalWholeItems": "43/80",
+  "formalConditions": "371/452",
+  "originalBatch3BytesRecovered": false,
+  "proof": "engineering consumers, synthetic boundary tests and limited real production prefix inspection; no market acceptance"
+}

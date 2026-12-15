@@ -165,6 +165,10 @@ def validate(data, projection_only=False):
                                 ('historicalEvolutionResearchStatisticsBindings20261215', 1),
                             'V6_BO/src/core/final-evaluation-evidence.js':
                                 ('historicalFinalEvaluationEvidenceBindings20261214', 1),
+                            'V6_BO/src/core/final-evaluation-artifacts.js':
+                                ('historicalFinalEvaluationArtifactsBindings20261215', 1),
+                            'V6_BO/tests/dtl-final-evaluation-consumer.test.js':
+                                ('historicalFinalEvaluationConsumerTestBindings20261215', 1),
                         }
                         if artifact['path'] in history_specs:
                             spec_key, audit_count = history_specs[artifact['path']]

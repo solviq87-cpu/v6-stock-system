@@ -81,7 +81,7 @@ const share=(a,b)=>b>0?+(a/b).toFixed(6):null;
  */
 function projectExtremeSessions(series,{thresholds=null,symbolLimitRows=null}={}){
  const base={mode:'extreme-session-projection-v1',status:'unknown',sessions:[],
-  labelledSessions:0,exitability:'unknown-daily-data-cannot-prove-exit',
+  labelledSessions:null,exitability:'unknown-daily-data-cannot-prove-exit',
   queueFill:'unknown-daily-data-cannot-prove-fill',limitStreaks:null,
   acceptanceClaimed:false,reason:null,...flags};
  if(!Array.isArray(series)||!series.length||series.length>5000)
@@ -92,22 +92,25 @@ function projectExtremeSessions(series,{thresholds=null,symbolLimitRows=null}={}
  for(const r of series){
   if(!r||!validDay(r.date)||(prev&&r.date<=prev))return {...base,reason:'invalid-or-unordered-date'};
   prev=r.date;
-  const denom=cnt(r.advancers)&&cnt(r.decliners)&&(r.advancers+r.decliners)>0?
-   r.advancers+r.decliners+(r.flat===undefined?0:cnt(r.flat)?r.flat:NaN):null;
+  const countTotal=cnt(r.advancers)&&cnt(r.decliners)&&cnt(r.flat)?r.advancers+r.decliners+r.flat:null;
+  const denom=countTotal>0&&(r.universeCount===undefined||cnt(r.universeCount)&&r.universeCount===countTotal)?countTotal:null;
   const advShare=denom>0?share(r.advancers,denom):null;
-  const ldShare=denom>0&&cnt(r.limitDown)?share(r.limitDown,denom):null;
-  const luShare=denom>0&&cnt(r.limitUp)?share(r.limitUp,denom):null;
+  const limitsConsistent=(!cnt(r.limitUp)||r.limitUp<=r.advancers)&&(!cnt(r.limitDown)||r.limitDown<=r.decliners)&&
+   (!cnt(r.limitUp)||!cnt(r.limitDown)||r.limitUp+r.limitDown<=denom);
+  const ldShare=denom>0&&limitsConsistent&&cnt(r.limitDown)&&r.limitDown<=denom?share(r.limitDown,denom):null;
+  const luShare=denom>0&&limitsConsistent&&cnt(r.limitUp)&&r.limitUp<=denom?share(r.limitUp,denom):null;
   const labels=[];
   if(th('broadDeclineMaxAdvShare')!==null&&advShare!==null&&advShare<=th('broadDeclineMaxAdvShare'))labels.push('broad-decline');
   if(th('panicMinLimitDownShare')!==null&&ldShare!==null&&ldShare>=th('panicMinLimitDownShare'))labels.push('panic-selling-observed');
   if(th('limitDownCrowdingMinShare')!==null&&ldShare!==null&&ldShare>=th('limitDownCrowdingMinShare'))labels.push('limit-down-crowding');
   if(th('broadRallyMinAdvShare')!==null&&advShare!==null&&advShare>=th('broadRallyMinAdvShare'))labels.push('broad-rally');
   if(th('limitUpCrowdingMinShare')!==null&&luShare!==null&&luShare>=th('limitUpCrowdingMinShare'))labels.push('limit-up-crowding');
-  sessions.push({date:r.date,advShare,limitDownShare:ldShare,limitUpShare:luShare,
+  const fullyEvaluated=['broadDeclineMaxAdvShare','panicMinLimitDownShare','limitDownCrowdingMinShare','broadRallyMinAdvShare','limitUpCrowdingMinShare'].every(k=>th(k)!==null)&&advShare!==null&&ldShare!==null&&luShare!==null;
+  sessions.push({date:r.date,advShare,limitDownShare:ldShare,limitUpShare:luShare,fullyEvaluated,
    turnover:finite(r.turnover)&&r.turnover>=0?r.turnover:null,
    suspended:cnt(r.suspended)?r.suspended:null,
    labels,verdict:labels.length?'labelled-by-caller-thresholds':
-    (advShare===null?'unknown-missing-session-fields':'unknown-qs-thresholds-required')});
+    (fullyEvaluated?'evaluated-no-extreme-label':advShare===null?'unknown-missing-session-fields':'unknown-qs-thresholds-required')});
  }
  let limitStreaks=null;
  if(Array.isArray(symbolLimitRows)&&symbolLimitRows.length&&symbolLimitRows.length<=200000){
@@ -121,11 +124,16 @@ function projectExtremeSessions(series,{thresholds=null,symbolLimitRows=null}={}
    bySymbol.get(r.symbol).push(r);
   }
   if(!bad){
-   let maxDown=0,maxUp=0,unknownStates=0;
+   let maxDown=0,maxUp=0,unknownStates=0,missingSessions=0;
+   const dateIndex=new Map(series.map((r,i)=>[r.date,i]));
    for(const rows of bySymbol.values()){
     rows.sort((a,b)=>a.date.localeCompare(b.date));
-    let down=0,up=0;
+    let down=0,up=0,previous=null;
     for(const r of rows){
+     const current=dateIndex.get(r.date);
+     if(current===undefined){unknownStates++;down=0;up=0;previous=null;continue;}
+     if(previous!==null&&current!==previous+1){missingSessions+=Math.max(0,current-previous-1);down=0;up=0;}
+     previous=current;
      if(r.state==='unknown')unknownStates++;
      down=r.state==='limit-down'?down+1:0;
      up=r.state==='limit-up'?up+1:0;
@@ -133,12 +141,13 @@ function projectExtremeSessions(series,{thresholds=null,symbolLimitRows=null}={}
     }
    }
    limitStreaks={symbols:bySymbol.size,maxConsecutiveLimitDown:maxDown,
-    maxConsecutiveLimitUp:maxUp,unknownStates,
+    maxConsecutiveLimitUp:maxUp,unknownStates,missingSessions,
     note:'连续限停仅按所给逐股状态计数；未知状态中断连板且不推定成交'};
   }
  }
  return {...base,status:sessions.some(s=>s.advShare!==null)?'descriptive-unverified':'unknown',
-  sessions,labelledSessions:sessions.filter(s=>s.labels.length).length,limitStreaks};
+  sessions,labelledSessions:sessions.every(s=>s.fullyEvaluated)?sessions.filter(s=>s.labels.length).length:null,
+  observedLabelledSessions:sessions.filter(s=>s.labels.length).length,unknownSessions:sessions.filter(s=>!s.fullyEvaluated).length,limitStreaks};
 }
 /**
  * Per-strategy exposure inside extreme sessions (11.b). Error-selected rate

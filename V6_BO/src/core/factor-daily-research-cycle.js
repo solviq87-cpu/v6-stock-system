@@ -433,7 +433,12 @@ function projectRecentMarketCoverage({calendar=[],snapshots=[],windowStart='2026
    universeCount:null,limitUp:null,limitDown:null,brokenLimit:null,turnoverAmount:null,fundNetFlow:null,fundScope:null,
    complete:false};
   if(!s||dup.has(day))return {...unknown,reason:dup.has(day)?'duplicate-snapshot-identity':'snapshot-missing'};
-  if(!str(s.source)||!str(s.licenseScope)||s.snapshotScope!=='close'
+  const closeAt=Date.parse(day+'T15:00:00+08:00');
+  const originalClockInvalid=['firstKnownAt','availableAt','receivedAt','retrievedAt','sourceTimestamp','quoteAt']
+   .some(k=>Object.hasOwn(s,k)&&s[k]!=null&&(!stamp(s[k])||s[k]>asOf||s[k]<closeAt||s[k]>s.recordedAt));
+  const withdrawn=['retracted','withdrawn','revoked','sourceConflict','quoteSourceConflict','conflict'].some(k=>s[k]===true)||
+   ['conflict','retracted','withdrawn','revoked','invalid'].includes(s.status);
+  if(withdrawn||originalClockInvalid||!str(s.source)||!str(s.licenseScope)||s.snapshotScope!=='close'
      ||!hash64(s.receiptHash)||!stamp(s.knownAt)||!stamp(s.recordedAt)
      ||s.knownAt>asOf||s.recordedAt<s.knownAt||s.recordedAt>asOf
      ||s.knownAt<Date.parse(day+'T15:00:00+08:00')||!str(s.universeBasis))
@@ -482,3 +487,69 @@ function projectRecentMarketCoverage({calendar=[],snapshots=[],windowStart='2026
    '覆盖投影不等于近期行情结论，验收待真实同窗原件与独立复核']};
 }
 module.exports.projectRecentMarketCoverage=projectRecentMarketCoverage;
+
+// Optional private close evidence for the existing daily research driver.
+// The file's actual bytes are pinned; declared receipt/licence/QS fields are
+// retained as declarations, never promoted to independent certification.
+function readCloseMarketResearchEvidence(filename,{asOf=Date.now()}={}){
+ if(!Number.isSafeInteger(asOf)||asOf<946684800000||asOf>=4102444800000)throw Error('收盘研究时钟无效');
+ let receipt;
+ try{receipt=require('./bounded-evidence-json').readBoundedJsonEvidence(filename,
+  {maxBytes:5*1024*1024,rejectPublic:true,localOnly:true,requireMode600:true});}
+ catch{throw Error('私有收盘研究原件无法通过有界读取或权限核验');}
+ const d=receipt.data;
+ if(d?.schemaVersion!==1||d.mode!=='v6-dtl-close-market-research-evidence'||
+  d.researchOnly!==true||d.canTrade!==false)throw Error('私有收盘研究原件合同无效');
+ const coverage=projectRecentMarketCoverage({calendar:d.calendar,snapshots:d.snapshots,
+  windowStart:d.windowStart??'2026-12-01',asOf});
+ const unknownDays=coverage.days.filter(r=>r.status!=='observed').map(r=>r.tradeDate);
+ const known=coverage.days.filter(r=>r.status==='observed');
+ const regime=require('./observed-market-regime'),mechanism=require('./market-mechanism-risk');
+ const uniform=(rows,key)=>rows.length>0&&rows.every(r=>r[key]!=null&&r[key]===rows[0][key]);
+ const amountsComparable=uniform(known,'turnoverScope')&&uniform(known,'turnoverUnit')&&known[0].turnoverUnit==='CNY';
+ const sessions=coverage.days.map(r=>({date:r.tradeDate,advancers:r.advancers,decliners:r.decliners,
+  flat:r.flat,universeCount:r.universeCount,limitUp:r.limitUp,limitDown:r.limitDown,
+  turnover:amountsComparable?r.turnoverAmount:null}));
+ const extreme=mechanism.projectExtremeSessions(sessions,{thresholds:d.qs?.extremeThresholds??null});
+ const rebound=unknownDays.length?{status:'unknown',classification:'unknown',reason:'market-days-missing'}:
+  regime.projectReboundDeclineClassification({sessions:known.map(r=>({tradeDate:r.tradeDate,
+   indexChangePct:r.indexChangePct,amount:amountsComparable?r.turnoverAmount:null,
+   advancers:r.advancers,decliners:r.decliners,firstKnownAt:r.knownAt})),qs:d.qs?.reboundThresholds??null,asOf});
+ const normalized=new Map(known.map(r=>[r.tradeDate,r]));
+ const snapshots=Array.isArray(d.snapshots)?d.snapshots:[];
+ const stateRows=[];let stateGap=false,definition=null;
+ for(const day of coverage.days){
+  const row=normalized.get(day.tradeDate),raw=snapshots.find(s=>s?.tradeDate===day.tradeDate),e=raw?.regimeEvidence;
+  if(!row||!e||!regime.REGIMES.includes(e.regime)||typeof e.source!=='string'||!e.source.trim()||
+   !/^[a-f0-9]{64}$/.test(e.definitionFingerprint||'')||!Number.isSafeInteger(e.knownAt)||
+   e.knownAt<row.knownAt||e.knownAt>asOf||definition&&definition!==e.definitionFingerprint){stateGap=true;continue;}
+  definition=e.definitionFingerprint;
+  stateRows.push({date:day.tradeDate,knownAt:currentDay(e.knownAt),regime:e.regime});
+ }
+ const regimes=stateGap?{status:'unknown',reason:'original-regime-evidence-missing-or-inconsistent'}:
+  regime.projectRegimeTransitions(stateRows,{tradeDates:coverage.days.map(r=>r.tradeDate),asOf:currentDay(asOf)});
+ const commonBreadth=uniform(known,'universeBasis')&&known.every(r=>r.breadthCoveragePct===100);
+ const breadth=commonBreadth?known.map(r=>({date:r.tradeDate,value:r.advancers/r.universeCount,knownAt:currentDay(r.knownAt)})):[];
+ const volumes=known.map(r=>({row:r,raw:snapshots.find(s=>s?.tradeDate===r.tradeDate)}));
+ const volumeComparable=volumes.length>0&&volumes.every(x=>Number.isFinite(x.raw?.volume)&&x.raw.volume>=0&&
+  ['shares','lots'].includes(x.raw.volumeUnit)&&typeof x.raw.volumeScope==='string'&&x.raw.volumeScope.trim()&&
+  x.raw.volumeUnit===volumes[0].raw.volumeUnit&&x.raw.volumeScope===volumes[0].raw.volumeScope);
+ const volume=volumeComparable?volumes.map(x=>({date:x.row.tradeDate,value:x.raw.volume,knownAt:currentDay(x.row.knownAt)})):[];
+ const calendar=coverage.days.map(r=>r.tradeDate);
+ const recovery=regime.projectRecoveryOrder({tradeDates:calendar,troughDate:d.qs?.troughDate,
+  dimensions:{breadth,volume},thresholds:d.qs?.recoveryThresholds??{},asOf:currentDay(asOf)});
+ const fundUnits=known.map(r=>snapshots.find(s=>s?.tradeDate===r.tradeDate)?.fundUnit);
+ const fundsComparable=uniform(known,'fundScope')&&fundUnits.length>0&&fundUnits.every(u=>u==='CNY');
+ const capital=regime.projectCapitalRecoveryOrder({tradeDates:calendar,troughDate:d.qs?.troughDate,
+  capital:fundsComparable?{scope:known[0].fundScope,rows:known.map(r=>({tradeDate:r.tradeDate,
+   netFlow:r.fundNetFlow,scope:r.fundScope,firstKnownAt:r.knownAt}))}:null,
+  qs:d.qs?.capitalThresholds??null,asOf});
+ const formed=regime.projectRecoveryResearchCandidate({recovery:capital,declaration:d.qs?.recoveryDeclaration??null});
+ return {schemaVersion:1,mode:d.mode,inputSha256:require('node:crypto').createHash('sha256').update(receipt.raw).digest('hex'),asOf,
+  coverage,extreme,rebound,regimes,recovery,capital,
+  recoveryCandidate:{status:formed.status,reason:formed.reason??null,evidenceFingerprint:formed.evidenceFingerprint??null},
+  units:{turnoverComparable:amountsComparable,volumeComparable,fundsComparable},
+  canTrade:false,canNotify:false,acceptanceClaimed:false,
+  sourceAuthenticityVerified:false,qsRulingVerified:false};
+}
+module.exports.readCloseMarketResearchEvidence=readCloseMarketResearchEvidence;

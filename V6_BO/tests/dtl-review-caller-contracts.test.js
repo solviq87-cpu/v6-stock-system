@@ -8,7 +8,7 @@ const {appendEvent,readEvents}=require('../src/core/research-workspace-store');
 const stamp=(d,time='16:10:00')=>Date.parse(d+'T'+time+'+08:00');
 const dates=['2026-11-20','2026-11-23','2026-11-24'],now=stamp(dates[2]);
 
-function fixture(t,{missingSecondFreeze=false}={}){
+function fixture(t,{missingSecondFreeze=false,lateStrategy=false}={}){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-case-caller-'));
  fs.chmodSync(dir,0o700);t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const config={root:path.join(dir,'picks'),workspaceRoot:path.join(dir,'workspace'),
@@ -23,7 +23,7 @@ function fixture(t,{missingSecondFreeze=false}={}){
   if(i===1&&missingSecondFreeze)continue;
   const at=stamp(day,'10:10:00'),decisionId=(i?'b':'a').repeat(64);
   const card={code:'600000',authority:'fayo-decision-center',day,decisionId,
-   reason:'合成原冻结路径',priceBasis:'unadjusted',score:70,frozenWeather:{status:'green'},
+   reason:'合成原冻结路径',priceBasis:'unadjusted',score:70,strategyAt:lateStrategy?at+1:at,frozenWeather:{status:'green'},
    plan:{decisionId,buyLow:9.8,buyHigh:10,target:12,stop:9},
    quoteBasis:{code:'600000',price:10,source:'tencent',quoteAt:at-500,receivedAt:at-200},
    resonanceStrategies:[{id:'volume',label:'合成量价'}],conclusion:{evidence:[]}};
@@ -127,4 +127,23 @@ test('declared cost hash and QS inputs cannot turn original gross price windows 
  assert.equal(r.groups[0].baseline?.meanNetReturnPct,undefined);
  assert.equal(r.groups[0].current?.meanNetReturnPct,undefined);
  assert.equal(r.degradationVerified,false);
+});
+
+
+test('original review entry consumes the actual selected freeze and mature prices for calibration and repeat decay',t=>{
+ const cfg=fixture(t),before=readEvents(cfg.workspaceRoot).length;
+ const r=readPickReviewResearch({...cfg,scoreCalibrationEdges:[60,80],frozenSignalMinSample:1}).frozenSignalResearch;
+ const h=r.horizons.find(x=>x.horizonDays===1);
+ assert.equal(h.denominator.selectedRowsRead,2);assert.equal(h.denominator.eligibleRows,2);
+ assert.equal(h.repeat.ordinals.length,2);assert.equal(h.repeat.decayObserved,true);
+ assert.equal(h.calibration.buckets[1].count,2);assert.equal(h.calibration.highScoreAdvantage,null);
+ assert.equal(h.returnBasis,'gross-price-change-not-net-return');
+ assert.equal(readEvents(cfg.workspaceRoot).length,before);
+});
+test('original review entry retains original selected denominator while excluding a late strategy clock',t=>{
+ const cfg=fixture(t,{lateStrategy:true});
+ const h=readPickReviewResearch({...cfg,scoreCalibrationEdges:[60,80],frozenSignalMinSample:1})
+  .frozenSignalResearch.horizons.find(x=>x.horizonDays===1);
+ assert.equal(h.denominator.selectedRowsRead,2);assert.equal(h.denominator.excludedRows,2);
+ assert.equal(h.excluded['strategy-after-signal'],2);assert.equal(h.repeat.status,'unknown');
 });

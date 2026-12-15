@@ -1,4 +1,6 @@
 <!-- CURRENT_CHECKPOINT_START -->
+2026-12-15 原15条共同依赖继续实现于/workspace/research-resume，原batch3字节未找回，仅重建增量不冒恢复。冻结原入选/成熟窗→评分与重复衰减、原日研究私有市场原件→极端/状态/恢复、80.j实读及80.p固定分母消费已接。首组11修前失败、80.j/p另3修前失败保留，相关67/67，完整最终head门禁待。实际生产冻结前缀11/15日均unavailable、selected0，14日首件缺失，未签新验收；正式43/80、371/452。详docs/validation/fayo-research-consumers-resume-20261215/README.md。
+
 2026-12-15 补充：原30.c日历外资金行原会被排除后仍形成恢复结论，新反例修前失败，现保留计数、恢复未知；相关23/23。最终准确head门禁另核，原batch3差量仍未恢复，第40批不签。
 
 2026-12-15 续接补记：按用户指令仅在新隔离树继续独立修复，不写原三个旧副本。已查本实例worktree/stash/reflog/fsck、常见编辑器历史与备份、工作区/临时/挂载目录和远端原分支，未找到batch3差量；工具未提供原实例访问，不能称原环境已删除。30.c/30.h新增6用例修前5失败1通过，修后组合27/27与check/原台账校验通过，候选存capital-portable；完整门禁/独审待，不称恢复原15条或完成第40批。恢复位置清单见docs/validation/fayo-capital-evidence-portable-20261215/RECOVERY_REPORT.md。下列#1109原head记录继承。
