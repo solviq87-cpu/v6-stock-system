@@ -9,6 +9,8 @@
 - 起点 Git 树中检查了 3,086 份 JSON、JSONL 及对应 gzip 文件。按下方原字段检出 40 个文件，逐类核来源。含 8 条独立发布的[原工作进程评估](../../../../../docs/design/fayo-terminal-20261210/evidence/producer-evidence/report.json)、[盘中雷达](../../../../../docs/validation/fayo-opportunity-radar-20261203/report.json)、[真实价格配隔离选股](../../../../../docs/validation/fayo-stage3/maturity-readback.json)、版本回归的漏选清单等均为隔离样本。其余命中包括接口声明、测试夹具、旧回执和调查报告。源码树 `V6_BO/stats.json` 的 signals 为空，不代表生产记录。另检查 15 份 tar.gz 和 zip 成员名，跟踪和雷达命中为源码或测试日志。此检索不排除树外资料或采用其他字段的档案。
 - 原接线为 `server.js:1422` 的 signal-evidence、`intraday-discoveries.js` 的公共盘中冻结、`server.js:1740` 的 logSignal 和 `stats.json`、`server.js:15679` 的 learn_missed_seals、`server.js:81` 的 research-workspace。信号目录含非公开范围，只取可合法区分的公共证券字段。统计档按日配额剪枝，不能提供全分母。涨停漏选档按竞价和冲板识别范围保留盘后代码及摘要，没有持久化每只股票的当时扫描阶段与排除依据。通知记录不在本次读取范围。
 
+- 12 月 15 日主线补查的目录级回执 `source-directory-metadata-20261215.json` 显示，`data/signal-evidence` 有 13 个日期目录（11 月 23 至 27 日，12 月 2、4、7 至 11、15 日），`data/research-workspace` 有 310 个文件。目录计数无法证明这些文件的信号类别、公开范围、身份、首知、同源价格与后效，也不能据此断言没有真实信号。原有 `server.js` 的 `strategy-cohort` 只读入口通过 `radar-strategy-cohort.js` 与 `radar-next-session-review.js` 区分公共雷达，将根信号、策略和首个价格锚点与下一交易日观察对照。它的毛价变化不能替代中央选股、未选分母或净收益。
+
 在干净起点仓库根目录可复核字段检索。此处只显示路径和文件数。
 
 ```python
