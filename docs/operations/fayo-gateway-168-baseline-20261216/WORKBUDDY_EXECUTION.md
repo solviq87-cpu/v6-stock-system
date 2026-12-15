@@ -1,56 +1,101 @@
-# 交给WorkBuddy的完整执行文本
+# WorkBuddy 原独立维护端执行文本（R2）
 
-仅在用户明确授权此固定发布包后执行。当前资料交付不代表已授权或已经安装。
+当前只执行下述“授权前准备”。生产安装命令仅作为后续可审查方案，未经针对R2固定包的最终授权禁止执行。继承已有MCP版本核查、writer-inventory及原13项有效验证；不再重复采集。
 
-任务为FAYO 1.6.8管理引擎兼容修复。沿原F07授权平台管理维护流程执行，只有deploy-gateway/self-upgrade.js一个生产载荷。原SHA为458163ce34e87fc763e1653fbc5a693bd28583dba989b94399385c177e60c125，目标为e4f42cf7ef7f57531f824fd20100aafe6891e0869e4b6a25bd1f2456fdf9ad7d。由22288字节变为22297字节，只补1.6.8兼容项。
+## 一、原独立主体核包，授权前准备
 
-一、准备
+GPT将提供准确提交、ZIP和release.json的外部可信摘要，见同一固定提交的 `bundle/ARTIFACT.json`。禁止使用撤回的R1包。使用原可信下载/摘要工具取得该提交包，先对原始ZIP字节核验，后解压到生产根外新0700目录；不可先执行包内程序再信任它自己打印的摘要。
 
-继承原独立维护身份、原备份/审计/密钥上下文与已完成版本核查，不再采集writer-inventory，不重复全仓审计。取得GPT提供的固定提交、ZIP及ZIP SHA256，先核验ZIP原始字节，再解压到生产根外0700新目录。不得解压覆盖/workspace/v6-fayo。不要执行reference目录内的Guardian，它仅为隔离测试原件。
+固定R2 ZIP：`fayo-gateway-168-r2.zip`。
+固定ZIP SHA256：以同一固定提交中ZIP外的 `bundle/ARTIFACT.json.sha256` 为准；必须由原可信工具在执行包内脚本前核验。
+固定release.json SHA256：`d5b560c82593dceee232c148992421fbd882daa7476a8949d6ac1dd82c677339`。
+准确40位提交由GPT最终链接提供，不能把dev SHA或生产APP_VER混填为本包身份。
+原生产公钥Ed25519 SPKI DER SHA256：`bf82395a2f775e7a51d9e037942c47073f6e7a35fcdda3a5d2ca1a7a9c9d6316`。
 
-确认用户已授权本包，release.json SHA必须为
-5a102637c8189851ef147f36411f4676842d933517af3fe9295bbc7056d1069d
-
-二、执行
-
-在解压后的包根目录运行以下完整命令。该参数只绑定授权摘要，不能把自行填写参数当作用户已经授权。
-
-```bash
-bash workbuddy-run.sh 5a102637c8189851ef147f36411f4676842d933517af3fe9295bbc7056d1069d
-```
-
-脚本核验SHA256SUMS，使用原Node22.13.1及原现场私钥/公钥、审计模块，先prepare完成程序专属备份、隔离恢复及签名，再apply/verify。备份、授权签名、消费标记、恢复日志位于/workspace/fayo-gateway-baseline-evidence，均在生产根之外。脱敏运行回执位于/workspace/fayo-baseline-run.*，路径由实际运行输出确定。
-
-执行器只原子更换唯一引擎文件，不改真实1.6.8登记，不改白名单，不替换MCP或Guardian程序，不改启动参数，不调用freeze/restart/recover/kill，不新增HTTP端点。它使用的签名用途为管理基线修复授权，不能伪装成原自升级通道接受了引擎自身。
-
-任一门禁失败即停止，不改版本文件、不放宽检查、不重新采集旧清单、不自行改补丁。原件不匹配时回传脱敏错误及实际SHA，不能强行安装。
-
-三、回滚与中断
-
-同一授权包括必要的本次单文件撤回。只有实际需要时才使用prepare返回的真实ID，以下占位符必须替换为该ID。
+完成外部核包后，切到解压目录，用现有Node v22.13.1运行：
 
 ```bash
-node maintenance.cjs rollback ACTUAL_CAPSULE_ID 5a102637c8189851ef147f36411f4676842d933517af3fe9295bbc7056d1069d
+bash workbuddy-run.sh preflight
 ```
 
-执行器意外中断且锁残留时，使用同一已签名ID进行恢复。recover会核对原执行者已退出，绝不为处理锁而停止进程。
+此动作不需要生产安装授权，不停服务、不覆盖、不重启、不改配置、不生成部署授权、不追加生产审计。它在原独立端内部用原私钥对单独随机挑战签名并验原公钥，密钥及签名值均不回传；原公钥、原Guardian/audit/引擎、1.6.8登记、非空审计链、原目录不匹配即停止。生产根外临时程序恢复探针只证明当次读写/恢复能力，不证明平台持久性。
+
+回传实际输出指向的 `preflight.json` 及其SHA256、运行最终JSON/退出码。不得把随机挑战写为“部署已签名”，不得把 `platformPersistenceVerified:null` 改成true。
+
+同时由原管理所有者提供已有机制的脱敏证据：管理事务是否空闲、其他管理写者能否协调暂停、原独立Node恢复主体与原审计密钥/证据盘的访问条件、证据盘原挂载或恢复机制以及覆盖回退窗口的保留期限。用 `site-readiness.receipt.template.json` 填真实值及依据引用/摘要。未知填null；不得靠路径/容量/权限/fsync推定跨容器保留，不新增服务或费用。若原机制不能证明，返回blocked，不进行生产写入，不设计替代权限绕过。
+
+原#1125和入口不动，未进入业务停写或三文件诊断窗口。
+
+## 二、最终授权之后才可进入安装窗口
+
+只有GPT核验上节现场证据并向用户提交最终生产申请、取得固定包授权后，原WorkBuddy主体才创建生产根外0600的 `approval.json` 和 `window.json`。下面是字段结构，不是现成授权，也不得把所有true照抄成现场证明。
+
+`approval.json` 必填：
+
+```json
+{
+  "releaseSha256": "d5b560c82593dceee232c148992421fbd882daa7476a8949d6ac1dd82c677339",
+  "zipSha256": "复制固定提交ZIP外ARTIFACT.json中经外部核验的64位sha256",
+  "commitSha": "从GPT固定链接取得的真实40位提交",
+  "userAuthorizationRef": "本次实际用户授权的可追溯引用"
+}
+```
+
+`window.json` 必填与上文完全一致的releaseSha256、zipSha256、commitSha、userAuthorizationRef，另填：
+
+```json
+{
+  "owner": "WorkBuddy-independent",
+  "originalPublisherIdle": true,
+  "otherManagementWritesPaused": true,
+  "exclusiveWindowConfirmedByOriginalOwner": true,
+  "evidenceRetentionVerified": true,
+  "independentRecoveryContextVerified": true,
+  "retentionEvidenceRef": "原保留及恢复机制真实依据引用",
+  "retentionEvidenceSha256": "脱敏依据原始字节64位SHA256",
+  "evidenceRetainedUntil": 0,
+  "observedAt": 0,
+  "expiresAt": 0,
+  "auditAnchor": {"count": 0, "lastHash": "原所有者现场当前非空可信链尾SHA"}
+}
+```
+
+时间均为真实Unix毫秒；窗口最长30分钟，保留期限覆盖窗口及原回退要求。count必须真实正整数，不能填0；链锚从原审计机制现场只读取得，不能沿用过时链尾。原所有者先实际协调停止其他管理发布和审计写入，保留业务原运行；如做不到即停止，不调用freeze冒充真正排空，不强制kill/restart。
+
+原始ZIP必须仍在，可复制以下命令，将路径替换为实际绝对路径：
 
 ```bash
-node maintenance.cjs recover ACTUAL_CAPSULE_ID 5a102637c8189851ef147f36411f4676842d933517af3fe9295bbc7056d1069d
+bash workbuddy-run.sh execute /ABS/approval.json /ABS/window.json /ABS/fayo-gateway-168-r2.zip
 ```
 
-若拒绝恢复，保留原回执及锁，不手动删锁或覆盖程序。后续真实网关升级改变版本状态后，本次旧回滚应拒绝，不覆盖新登记或新增事实。
+脚本先核ZIP/清单/授权绑定，再prepare专属完整程序备份、登记快照、隔离恢复、原键签署、两份签名及保留恢复副本实读，全部通过才apply唯一生产文件，最后严格verify。原引擎SHA `458163ce34e87fc763e1653fbc5a693bd28583dba989b94399385c177e60c125`，新SHA `e4f42cf7ef7f57531f824fd20100aafe6891e0869e4b6a25bd1f2456fdf9ad7d`。
 
-四、现场验收与脱敏回执
+首行会输出运行目录；签意图后立即输出ID/专属证据路径。shell可捕获的退出会输出完成或失败、阶段、退出码和恢复位置；SIGKILL、主机中断等不可捕获停止不保证生成EXIT回执，使用先前打印的ID/位置及保留材料由原主体对账。保留 stderr 的 events.jsonl；发生中断先记录实际状态，不重跑execute消费同一授权、不手删锁、不修改登记或补丁。
 
-回传prepared.json、applied.json、verified.json原始字节及各自SHA256；回传签名验过、原引擎备份摘要、程序隔离恢复结果、实际安装源摘要、登记快照前后摘要、原审计是否有效，以及是否回滚/恢复及真实结果。只含时间、状态、枚举、计数和摘要，不含token、口令、私钥、Webhook、账户正文或股票私档。
+## 三、必要时回滚/中断恢复的独立入口
 
-program_installed表示本次单文件已安装。supports168来自独立新Node上下文的真实新引擎；onlineMcpCacheVerified=false必须保留，不能写成业务MCP已经重载。业务/Guardian没有被本包请求重启，外部平台事件未知就保留未知，不能仅凭脚本限制预填全局“无重启”证明。
+授权应明确包括本次同范围撤回。正常撤回用 rollback，执行器意外退出且需对账用 recover；必须使用实际ID。先由原所有者在原范围重建真实短窗口及当前审计锚，外部批准提交/ZIP/清单/授权引用保持不变，将实际新窗口写到0600文件。不得复用过期窗口或旧审计尾。
 
-原Guardian验签合同与新准备器兼容已在原版真实进程隔离测过。后续有确切、另获授权的网关包时，原独立维护端可从修复后的原引擎fresh create开始，沿原begin/chunk/preview签名，再交原Guardian commit/rollback。本包不要创建无实际变化的1.6.9任务冒充升级。
+从生产根外保留的精确恢复副本直接运行，不需要交付目录、原ZIP、新payload或现行Guardian源码。命令中ACTUAL_CAPSULE_ID及文件路径替换为现场真实值：
 
-五、范围
+```bash
+node /workspace/fayo-gateway-baseline-evidence/ACTUAL_CAPSULE_ID/recovery/maintenance.cjs rollback ACTUAL_CAPSULE_ID /ABS/approval.json /ABS/current-window.json
+```
 
-本包不解决或代签MARKET_ARCHIVE_MEMORY_PRESSURE、九字段及BACKUP_SOURCE_CHANGED。现场基线修复通过后由GPT继续原两阻塞；原三文件诊断仍必须先满足真实停写、当次一致性业务备份及全根隔离恢复，程序专属备份不替代这些门禁。
+```bash
+node /workspace/fayo-gateway-baseline-evidence/ACTUAL_CAPSULE_ID/recovery/maintenance.cjs recover ACTUAL_CAPSULE_ID /ABS/approval.json /ABS/current-window.json
+```
 
-保留#1125及定版设计，不切UI、不正式发布。51条延期条件保留，零新增费用。GPT核验真实回执前不签后台首发完成、不交MUSE承担未完成后台任务。
+使用原Node v22.13.1和原独立维护上下文。恢复仍要求原公钥、签名意图/授权、保留程序、登记字节、目录身份、原HMAC上下文及本次源/暂存身份吻合；备份损坏、陌生同字节文件、无法认领临时物、执行器仍活着或跨boot/namespace状态均拒绝自动恢复。遇拒绝保留现场，由原管理所有者对账，不杀进程、不删陌生文件、不扩大权限或放宽校验。
+
+本次恢复只还原受影响完整旧管理引擎，登记、配置和后来私有数据不回写。若后续另一次有效网关升级已变登记，本次旧回滚应拒绝。
+
+## 四、现场验收和脱敏回执
+
+回传prepared.json/applied.json/verified.json（若失败则现存阶段文件、events和失败JSON）原始字节及各自SHA256。正常完成须verified.status=installation_verified、原键验签true、专属备份/隔离恢复true、目标SHA精确一致、登记前后字节摘要一致及原审计锚到本次连续成功事件验过。回退/恢复回传真实restored结果和审计尾；未执行字段null，不能预填成功。
+
+程序安装验证不等于在线MCP缓存刷新，必须保留onlineMcpCacheVerified=false。脚本未请求业务/Guardian重启不等于证明外部平台从未重启，外部未知保留未知。
+
+不得回传token、口令、私钥/审计密钥、Webhook、账户正文或股票私档。prepare保留的授权材料只交原合法维护主体，公开仓库仅归档脱敏摘要。
+
+原三文件诊断仍需真实停写、当次全业务一致性备份与全根隔离恢复；本包不代签该门禁，不签两个业务阻塞已解除。51条延期保持，#1125冻结、不切入口、不正式发布、零新增费用。

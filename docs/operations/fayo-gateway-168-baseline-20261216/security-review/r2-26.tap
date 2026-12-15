@@ -1,0 +1,140 @@
+TAP version 13
+# Subtest: R2 verify rejects a merely prepared capsule instead of accepting its readable source hash
+ok 1 - R2 verify rejects a merely prepared capsule instead of accepting its readable source hash
+  ---
+  duration_ms: 153.738256
+  ...
+# Subtest: R2 verify proves committed source identity, registry digests and the exact original audit event
+ok 2 - R2 verify proves committed source identity, registry digests and the exact original audit event
+  ---
+  duration_ms: 199.353439
+  ...
+# Subtest: R2 verify rejects the same program bytes delivered by a different inode
+ok 3 - R2 verify rejects the same program bytes delivered by a different inode
+  ---
+  duration_ms: 215.140019
+  ...
+# Subtest: a valid but truncated audit prefix cannot pass final acceptance
+ok 4 - a valid but truncated audit prefix cannot pass final acceptance
+  ---
+  duration_ms: 187.964547
+  ...
+# Subtest: an empty audit chain is not a trusted original anchor
+ok 5 - an empty audit chain is not a trusted original anchor
+  ---
+  duration_ms: 9.416467
+  ...
+# Subtest: an unexpected audit writer between journal and rename blocks the write
+ok 6 - an unexpected audit writer between journal and rename blocks the write
+  ---
+  duration_ms: 186.038472
+  ...
+# Subtest: the final guard preserves a same-byte foreign identity installed after journal persistence
+ok 7 - the final guard preserves a same-byte foreign identity installed after journal persistence
+  ---
+  duration_ms: 167.078129
+  ...
+# Subtest: automatic restoration never overwrites a foreign same-byte inode after rename
+ok 8 - automatic restoration never overwrites a foreign same-byte inode after rename
+  ---
+  duration_ms: 198.756188
+  ...
+# Subtest: rollback rechecks complete source identity after its own restoration journal is durable
+ok 9 - rollback rechecks complete source identity after its own restoration journal is durable
+  ---
+  duration_ms: 216.086362
+  ...
+# Subtest: installed-source probing cannot silently recreate a missing production su-auth directory
+ok 10 - installed-source probing cannot silently recreate a missing production su-auth directory
+  ---
+  duration_ms: 177.11999
+  ...
+# Subtest: the signature binds executable hashes and the out-of-band fixed archive and commit
+ok 11 - the signature binds executable hashes and the out-of-band fixed archive and commit
+  ---
+  duration_ms: 148.325477
+  ...
+# Subtest: a changed executable runner invalidates the reviewed package before original keys are used
+ok 12 - a changed executable runner invalidates the reviewed package before original keys are used
+  ---
+  duration_ms: 14.726212
+  ...
+# Subtest: a read-only onsite preflight creates no deployment authorization or production audit entry
+ok 13 - a read-only onsite preflight creates no deployment authorization or production audit entry
+  ---
+  duration_ms: 52.417343
+  ...
+# Subtest: preparation interruption has a signed intent, an identified dead lock and a recovery-only exit
+ok 14 - preparation interruption has a signed intent, an identified dead lock and a recovery-only exit
+  ---
+  duration_ms: 120.855204
+  ...
+# Subtest: rollback interruption retains its restoration inode and recovers without the delivery payload or live Guardian module
+ok 15 - rollback interruption retains its restoration inode and recovers without the delivery payload or live Guardian module
+  ---
+  duration_ms: 312.043143
+  ...
+# Subtest: an interrupted install can independently restore through its retained exact executor
+ok 16 - an interrupted install can independently restore through its retained exact executor
+  ---
+  duration_ms: 385.188417
+  ...
+# Subtest: without the original-owner exclusive-window evidence, no production preparation is authorized
+ok 17 - without the original-owner exclusive-window evidence, no production preparation is authorized
+  ---
+  duration_ms: 5.110673
+  ...
+# Subtest: the wrapper prints its recovery locator and a failed outcome even when its first integrity gate stops it
+ok 18 - the wrapper prints its recovery locator and a failed outcome even when its first integrity gate stops it
+  ---
+  duration_ms: 105.627522
+  ...
+# Subtest: a crash after authorization body persistence abandons only the signed preparing intent
+ok 19 - a crash after authorization body persistence abandons only the signed preparing intent
+  ---
+  duration_ms: 260.17569
+  ...
+# Subtest: a crash after authorization signature but before prepared journal remains safely abandonable
+ok 20 - a crash after authorization signature but before prepared journal remains safely abandonable
+  ---
+  duration_ms: 249.475071
+  ...
+# Subtest: an interrupted atomic lock publication always contains its complete record and both names are reconciled
+ok 21 - an interrupted atomic lock publication always contains its complete record and both names are reconciled
+  ---
+  duration_ms: 112.261957
+  ...
+# Subtest: the final guard rejects a replaced named staging inode and preserves that foreign file
+ok 22 - the final guard rejects a replaced named staging inode and preserves that foreign file
+  ---
+  duration_ms: 145.59113
+  ...
+# Subtest: prepared signature and retained recovery claims are verified by actual readback
+ok 23 - prepared signature and retained recovery claims are verified by actual readback
+  ---
+  duration_ms: 118.227665
+  ...
+# Subtest: damaged retained recovery executable blocks the production replacement
+ok 24 - damaged retained recovery executable blocks the production replacement
+  ---
+  duration_ms: 201.819384
+  ...
+# Subtest: retention and independent recovery require original-owner evidence before preparation
+ok 25 - retention and independent recovery require original-owner evidence before preparation
+  ---
+  duration_ms: 5.140453
+  ...
+# Subtest: a crash before temporary identity journaling preserves an unowned file and blocks clean acceptance
+ok 26 - a crash before temporary identity journaling preserves an unowned file and blocks clean acceptance
+  ---
+  duration_ms: 301.181712
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4357.930813

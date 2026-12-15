@@ -1,15 +1,46 @@
 {
-  "release": "fayo-management-baseline-168-r1",
+  "release": "fayo-management-baseline-168-r2",
   "node": "v22.13.1",
   "tests": {
-    "passed": 13,
-    "failed": 0,
-    "skipped": 0
+    "inheritedR1": {
+      "commit": "f6ce9792fe984988ba8d79e73383e1b7bee1bd3f",
+      "passed": 13,
+      "rerun": false,
+      "evidence": "security-review/inherited-r1-13.tap"
+    },
+    "r2SafetyDelta": {
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "security-review/r2-26.tap",
+      "keys": "random-fixture-only"
+    }
   },
   "sourceReview": "SOURCE_REVIEW.json",
+  "independentReview": {
+    "scope": "exact-maintenance-and-runner-sources",
+    "decision": "source-delta-approved-for-package-freeze-not-production",
+    "evidence": "security-review/INDEPENDENT_REVIEW.md",
+    "executorSha256": "aa0b9017c238f33da30e4c271b5ab5c1c1089347e85a7cb3680d0cd48119096d",
+    "runnerSha256": "c4ffc7054ee26f63431f3ab864fcef57ea6cab5ca9a34f2e01782d06a2d9d3e7"
+  },
+  "ci": {
+    "priorHead": "f6ce9792fe984988ba8d79e73383e1b7bee1bd3f",
+    "priorChecks": {
+      "success": 7,
+      "policySkipped": 10,
+      "pending": 0
+    },
+    "r2ExactHead": "see-external-GitHub-checks-on-final-commit",
+    "priorGreenNotR2Acceptance": true
+  },
   "productionPayloadFiles": 1,
-  "productionSignature": "pending-authorized-WorkBuddy-execution",
-  "workBuddyReceiptReceived": false,
+  "productionOnsitePreflightReceipt": null,
+  "productionKeyChallenge": null,
+  "productionDeploySignature": null,
+  "dedicatedProductionBackup": null,
+  "onsiteIndependentRecoveryConditions": null,
+  "productionAuthorizationRequested": false,
   "productionInstallPerformedByGPT": false,
   "businessRestartRequested": false,
   "guardianReloadRequested": false,
