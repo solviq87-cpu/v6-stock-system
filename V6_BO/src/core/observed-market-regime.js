@@ -188,8 +188,8 @@ function projectReboundDeclineClassification({sessions=[],qs=null,asOf=Date.now(
 
 function projectCapitalRecoveryOrder({tradeDates=[],troughDate=null,capital=null,qs=null,asOf=Date.now()}={}){
  const base=nb4Base('dtl-capital-recovery-order',['30.c']);
- const calendar=Array.isArray(tradeDates)?tradeDates.filter(nb4Day):[];
- if(!calendar.length||new Set(calendar).size!==calendar.length||!nb4Day(troughDate)
+ const calendar=Array.isArray(tradeDates)?tradeDates:[];
+ if(!calendar.length||calendar.length>10000||!calendar.every((d,i)=>nb4Day(d)&&(!i||d>calendar[i-1]))||!nb4Day(troughDate)
   ||!calendar.includes(troughDate)||!Number.isSafeInteger(asOf))
   return {...base,status:'invalid',reason:'authorized-calendar-or-trough-invalid',recoveryDate:null};
  const scope=typeof capital?.scope==='string'&&capital.scope.trim()?capital.scope.trim().slice(0,120):null;
@@ -202,7 +202,9 @@ function projectCapitalRecoveryOrder({tradeDates=[],troughDate=null,capital=null
   if(!r||!nb4Day(r.tradeDate)||!nb4Finite(r.netFlow)){invalid++;continue;}
   if(r.scope!=null&&r.scope!==scope){invalid++;continue;}
   if(!calendar.includes(r.tradeDate)){outOfCalendar++;continue;}
-  if(r.firstKnownAt!=null&&(!Number.isSafeInteger(r.firstKnownAt)||r.firstKnownAt>asOf)){futureKnown++;continue;}
+  const sessionStart=Date.parse(r.tradeDate+'T00:00:00+08:00');
+  if(sessionStart>asOf||(r.firstKnownAt!=null&&(!Number.isSafeInteger(r.firstKnownAt)||r.firstKnownAt>asOf))){futureKnown++;continue;}
+  if(r.firstKnownAt!=null&&r.firstKnownAt<sessionStart){invalid++;continue;}
   if(byDate.has(r.tradeDate)){duplicateDays.push(r.tradeDate);continue;}
   byDate.set(r.tradeDate,r.netFlow);}
  const after=calendar.filter(d=>d>troughDate);
@@ -217,16 +219,20 @@ function projectCapitalRecoveryOrder({tradeDates=[],troughDate=null,capital=null
    &&cumulative>=qs.cumulativeRecoveryThreshold){
    recoveryDate=d;sessionsToRecover=after.indexOf(d)+1;}}
  const thresholdDeclared=nb4Finite(qs?.cumulativeRecoveryThreshold);
- return {...base,status:series.some(s=>s.netFlow!=null)?'descriptive-only':'unknown',
+ // Retain partial measurements and input counts, but never let a duplicate or
+ // rejected original turn the surviving subsequence into recovery evidence.
+ const evidenceGap=missingDays.length>0||invalid>0||duplicateDays.length>0||futureKnown>0||after.length===0;
+ return {...base,status:!evidenceGap&&series.some(s=>s.netFlow!=null)?'descriptive-only':'unknown',
   scope,troughDate,series,missingDays,invalidRows:invalid,duplicateDays,
   futureKnownExcluded:futureKnown,outOfCalendarRows:outOfCalendar,
   cumulativeNetFlow:series.some(s=>s.netFlow!=null)?cumulative:null,
-  recoveryDate:missingDays.length?null:recoveryDate,
-  sessionsToRecover:missingDays.length?null:sessionsToRecover,
-  recoveryVerdict:!thresholdDeclared||missingDays.length?'unknown'
+  recoveryDate:evidenceGap?null:recoveryDate,
+  sessionsToRecover:evidenceGap?null:sessionsToRecover,
+  recoveryVerdict:!thresholdDeclared||evidenceGap?'unknown'
    :recoveryDate?'recovered-by-qs-threshold-descriptive':'not-recovered-by-qs-threshold',
   reason:!thresholdDeclared?'qs-recovery-threshold-not-declared'
-   :missingDays.length?'capital-series-missing-days':null,
+   :missingDays.length?'capital-series-missing-days'
+   :evidenceGap?'capital-evidence-invalid-or-duplicate':null,
   capitalInferredFromPrice:false,crossDimensionOrder:'unknown-not-supplied-here',
   limitations:['资金只认显式同scope净流原件，不由价量推断；缺日时恢复日保持unknown',
    '本投影只给资金维恢复时点，跨维恢复顺序须与其余维度同窗序列合并后判定']};
