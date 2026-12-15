@@ -17,3 +17,5 @@
 SHA256SUMS 仅覆盖原交付快照，可在本目录执行 sha256sum -c SHA256SUMS。INDEX.md 是本次新增入口。原回执、失败、原编号和文件正文保留。
 
 [全部原资料 ZIP](downloads/FAYO.zip)。Word 版本见 downloads 目录，正文与上述同名 Markdown 对应。
+
+[首发接口范围更正](SCOPE_CLARIFICATION.md)核对原验收依据。通用实验强停、全通道总开关、量比或证据分独立订阅不属于首发必做后台任务。页面误报仍须修复，详见更正页。原快照正文和摘要保留。
