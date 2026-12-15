@@ -1,0 +1,50 @@
+TAP version 13
+# Subtest: finds live writable production descriptors from processes with unrelated cwd and excludes read-only/outside
+ok 1 - finds live writable production descriptors from processes with unrelated cwd and excludes read-only/outside
+  ---
+  duration_ms: 12.684225
+  ...
+# Subtest: records worker thread count, descendants without current file handles and every Guardian global literal match
+ok 2 - records worker thread count, descendants without current file handles and every Guardian global literal match
+  ---
+  duration_ms: 8.159054
+  ...
+# Subtest: identifies relative Guardian command and supervisor logging writers without including unrelated supervisor descendants
+ok 3 - identifies relative Guardian command and supervisor logging writers without including unrelated supervisor descendants
+  ---
+  duration_ms: 9.1144
+  ...
+# Subtest: deleted writable files remain visible and never become a valid archive exclusion
+ok 4 - deleted writable files remain visible and never become a valid archive exclusion
+  ---
+  duration_ms: 1.676449
+  ...
+# Subtest: unavailable descriptor flags fail scan completeness without stopping services
+ok 5 - unavailable descriptor flags fail scan completeness without stopping services
+  ---
+  duration_ms: 2.349297
+  ...
+# Subtest: PID reuse during observation fails closed
+ok 6 - PID reuse during observation fails closed
+  ---
+  duration_ms: 2.747067
+  ...
+# Subtest: new processes during scan are reported and prevent complete status
+ok 7 - new processes during scan are reported and prevent complete status
+  ---
+  duration_ms: 2.54469
+  ...
+# Subtest: read-only observer has bounded process-count and observation budgets
+ok 8 - read-only observer has bounded process-count and observation budgets
+  ---
+  duration_ms: 1.777236
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 127.722838
