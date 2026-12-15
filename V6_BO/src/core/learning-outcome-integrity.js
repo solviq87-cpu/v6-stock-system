@@ -143,7 +143,8 @@ function statusCategory(s,now=Date.now()){
  if(s.type==='yier'||s.type==='lianban'){
   const d=iso(s.date);
   if(!d||badWithQuality(s)||hasBadIdentity(s,s)||
-     [s.eventTarget,s._fz?.target].some(event=>targetFor(s.type,event)!=='ztNext'))return 'invalid';
+     [s.eventTarget,s._fz?.target].some(event=>
+      (event!=null&&typeof event!=='string')||targetFor(s.type,event)!=='ztNext'))return 'invalid';
   if(!time(now)||!time(s.ts)||s.ts>now)return 'pending';
   if(new Date(s.ts+28800000).toISOString().slice(0,10)>d)return 'posthoc';
   if(!postCloseRelayTime(s,d)||!s.nd)return 'pending';

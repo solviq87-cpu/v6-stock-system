@@ -75,3 +75,16 @@ test('relay status does not infer the original clock, finality or event from a g
  for(const type of ['zt','ztsent','review'])check(record(type),'posthoc');
  for(const type of ['trend','auczt','aucres'])check(sealed(type),'posthoc');
 });
+test('malformed relay event targets invalidate only their own record',()=>{
+ const regular={...sealed('yier'),eventTarget:null,_fz:{target:null}};
+ for(const [patch,invalid] of [
+  [{eventTarget:{toString:'ztToday'}},1],[{_fz:{target:{toString:'up3Next'}}},1],
+  [{eventTarget:[{toString:0}]},1],[{eventTarget:'ztNext'},0],[{_fz:{target:'zt'}},0],[{},0]
+ ]){
+  const rows=[regular,{...sealed('lianban'),code:'000002',...patch}],saved=structuredClone(rows);
+  const {counts,byType}=I.status(rows,{},due);
+  assert.equal(counts.total,2);assert.equal(counts.matured,2-invalid);assert.equal(counts.invalid,invalid);
+  assert.equal(byType.yier.matured,1);assert.equal(byType.lianban.invalid,invalid);
+  assert.deepEqual(rows,saved);
+ }
+});
