@@ -701,14 +701,30 @@ async function refresh() {
       }
       const m = it.margin;
       if (m) {
+        const date = x => typeof x?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? x.date : '';
+        const balance = v => Number.isFinite(v) && v >= 0 ? (v / 1e8).toFixed(0) + '亿' : '暂缺';
+        const exchange = (x, key) => x?.exchange === key && x.unit === 'CNY' && date(x) &&
+          [x.rzBalance,x.rqBalance].every(v => Number.isFinite(v) && v >= 0);
+        const {sse,szse} = m.exchanges || {};
+        const combined = x => {
+          const {sse,szse} = x.exchanges || {};
+          return x.source === 'sse+szse' && x.scope === 'sse+szse-summary-ex-bse' && x.partial === false &&
+            exchange(sse,'sse') && exchange(szse,'szse') && x.date === sse.date && x.date === szse.date &&
+            x.rzBalance === sse.rzBalance + szse.rzBalance && x.rqBalance === sse.rqBalance + szse.rqBalance;
+        };
+        const summary = (x, prior = false) => {
+          const scope = combined(x) ? '沪+深，不含北交所' :
+            x.scope === 'provider-reported-fields-unverified' ? '东财历史值 · 统计范围未核' : '统计范围未核';
+          const context = [scope,date(x) || '数据日期暂缺',prior ? '历史留存' : x.stale ? '上次成功值' : ''].filter(Boolean).join(' · ');
+          return '<span class="tag">融资 <b>' + balance(x.rzBalance) + '</b></span> <span class="tag">融券 <b>' + balance(x.rqBalance) + '</b></span> <span class="muted">' + context + '</span>';
+        };
         if (m.error) h += '<div style="margin:4px 0"><b>💰 两融余额</b> <span class="muted">' + errText(m.error) + '</span></div>';
-        else if (m.partial || m.rzBalance == null || m.rqBalance == null) {
-          // 单所缺失/双所日期不一致：只明示分所值，绝不把单所冒充沪深合计。
-          const ex = m.exchanges || {};
-          const one = (x, lbl) => x ? lbl + '融资 <b>' + (x.rzBalance / 1e8).toFixed(0) + '亿</b> <span class="muted">' + (x.date || '') + '</span>' : lbl + '暂缺';
-          h += '<div style="margin:4px 0"><b>💰 两融余额</b> <span class="muted">数据不完整（不含北交所）：</span>' + one(ex.sse, '沪市') + ' · ' + one(ex.szse, '深市') + (m.stale ? ' <span class="muted">上次成功值</span>' : '') + '</div>';
+        else if (m.partial === true && m.source === 'sse+szse' && (exchange(sse,'sse') || exchange(szse,'szse'))) {
+          const one = (x,key,label) => exchange(x,key) ? label + '融资 <b>' + balance(x.rzBalance) + '</b> <span class="muted">' + date(x) + '</span>' : label + '暂缺';
+          const previous = m.previousSummary ? '<br>' + summary(m.previousSummary,true) : '';
+          h += '<div style="margin:4px 0"><b>💰 两融余额</b> <span class="muted">数据不完整（不含北交所）：</span>' + one(sse,'sse','沪市') + ' · ' + one(szse,'szse','深市') + (m.stale ? ' <span class="muted">上次成功值</span>' : '') + previous + '</div>';
         }
-        else h += '<div style="margin:4px 0"><b>💰 两融余额</b> <span class="tag">融资 <b>' + (m.rzBalance / 1e8).toFixed(0) + '亿</b></span> <span class="tag">融券 <b>' + (m.rqBalance / 1e8).toFixed(0) + '亿</b></span> <span class="muted">沪+深，不含北交所 · ' + (m.date || '') + (m.stale ? ' · 上次成功值' : '') + '</span></div>';
+        else h += '<div style="margin:4px 0"><b>💰 两融余额</b> ' + summary(m) + '</div>';
       }
       const f = it.financials;
       if (f) {
