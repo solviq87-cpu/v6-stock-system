@@ -1,0 +1,59 @@
+{
+  "evidenceSha256": "90b413c10a687cad710bb55696168da518a23f165fd858d5a03bfd83da620177",
+  "days": [
+    {
+      "day": "2026-11-24",
+      "originalAuc": 0.43452380952380953,
+      "excluded": {
+        "sealed": 0,
+        "broken": 0,
+        "unmatched": 0
+      },
+      "counts": {
+        "total": 50,
+        "sealed": 21,
+        "broken": 8,
+        "unmatched": 21
+      },
+      "n": 29,
+      "u": 73,
+      "auc": 0.43452380952380953
+    },
+    {
+      "day": "2026-11-26",
+      "originalAuc": 0.5117647058823529,
+      "excluded": {
+        "sealed": 2,
+        "broken": 0,
+        "unmatched": 3
+      },
+      "counts": {
+        "total": 38,
+        "sealed": 15,
+        "broken": 5,
+        "unmatched": 18
+      },
+      "n": 20,
+      "u": 41,
+      "auc": 0.5466666666666666
+    }
+  ],
+  "distinctSecurities": 88,
+  "matched": 49,
+  "weightedAuc": 0.4802964042759962,
+  "permutation": {
+    "status": "ok",
+    "observed": -0.019703595724003903,
+    "perms": 1000,
+    "pValue": 0.8461538461538461,
+    "strata": 2,
+    "rows": 49,
+    "seed": 42
+  },
+  "exchangeabilityVerified": false,
+  "clusterInterval": {
+    "status": "unknown",
+    "reason": "insufficient-clusters",
+    "clusters": 2
+  }
+}
