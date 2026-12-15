@@ -57,3 +57,36 @@ test('the original schedule prepares closures bound to its actual evidence file'
  const r=await execute(prepared.arg);assert.equal(r.status,'completed');assert.equal(r.actualDispatch,true);
  assert.equal(r.results[0].consumerStatus,'original-fund-flow-receipt-projection-consumed');
 });
+
+function schedule(f){
+ const evidenceFile=path.join(f.dir,'schedule-input.json');
+ fs.writeFileSync(evidenceFile,JSON.stringify({schemaVersion:1,mode:'v6-dtl-rerun-evidence',evidence:f.evidence}),{mode:0o600});
+ return {evidenceFile,journalDir:path.join(f.dir,'scheduled-journal')};
+}
+test('underlying original bytes change scheduled perception even when receipt envelope is unchanged',t=>{
+ const f=fixture(t),section=schedule(f),{dtlPerception}=require('../src/core/dtl-rerun-schedule');
+ const envelope=fs.readFileSync(section.evidenceFile),before=dtlPerception(section);
+ fs.writeFileSync(f.file,JSON.stringify({...f.data,extra:'replacement'}));
+ assert.deepEqual(fs.readFileSync(section.evidenceFile),envelope);
+ assert.notDeepEqual(dtlPerception(section),before);
+ assert.equal(JSON.stringify(dtlPerception(section)).includes(f.dir),false);
+});
+test('raw original replacement between dispatch and settlement cannot advance sealed state',async t=>{
+ const f=fixture(t),section=schedule(f);
+ const {prepareDtlRerun,settleDtlRerun,readState}=require('../src/core/dtl-rerun-schedule');
+ const prepared=prepareDtlRerun(section,{now:asOf});
+ const dtlDispatch=await execute(prepared.arg);assert.equal(dtlDispatch.status,'completed');
+ fs.writeFileSync(f.file,JSON.stringify({...f.data,extra:'replacement'}));
+ const result=settleDtlRerun(section,{now:asOf,prepared,dtlDispatch});
+ assert.equal(result.dtlReverified,false);assert.equal(result.dtlStateAdvanced,false);
+ assert.equal(readState(section).status,'no-state');
+});
+test('unchanged actual original may settle and remain byte bound',async t=>{
+ const f=fixture(t),section=schedule(f);
+ const {prepareDtlRerun,settleDtlRerun,readState}=require('../src/core/dtl-rerun-schedule');
+ const prepared=prepareDtlRerun(section,{now:asOf});
+ const dtlDispatch=await execute(prepared.arg);
+ const result=settleDtlRerun(section,{now:asOf,prepared,dtlDispatch});
+ assert.equal(result.dtlReverified,true);assert.equal(result.dtlStateAdvanced,true);
+ assert.equal(readState(section).status,'state-loaded');
+});

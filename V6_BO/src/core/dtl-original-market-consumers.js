@@ -3,8 +3,31 @@
 // Code selects the consumers; JSON only points to a private, byte-bound
 // original. Missing originals fail the dispatch instead of advancing state.
 const path=require('node:path');
+const crypto=require('node:crypto');
+const {readBoundedEvidenceBytes}=require('./bounded-evidence-json');
 const {readCloseMarketResearchEvidence}=require('./factor-daily-research-cycle');
 const KEYS=Object.freeze(['fund-flow-receipt','extreme-session-coverage']);
+// The scheduled perception and post-dispatch seal must also bind the raw
+// originals, not only their metadata envelope. Never expose their private
+// paths. The fixed registry bounds this read to two inputs of at most 5 MiB.
+function originalMarketInputIdentities(evidence,{readyKeys=null}={}){
+ return KEYS.filter(key=>!readyKeys||readyKeys.includes(key)).map(key=>{
+  const original=evidence?.[key];
+  if(!original||(!Object.hasOwn(original,'originalEvidenceFile')&&
+   !Object.hasOwn(original,'originalFileSha256')))
+   return {key,status:'unbound',actualSha256:null};
+  if(typeof original.originalEvidenceFile!=='string'||
+   !path.isAbsolute(original.originalEvidenceFile)||
+   !/^[a-f0-9]{64}$/.test(original.originalFileSha256||''))
+   return {key,status:'invalid-reference',actualSha256:null};
+  try{
+   const {raw}=readBoundedEvidenceBytes(original.originalEvidenceFile,
+    {maxBytes:5*1024*1024,rejectPublic:true,localOnly:true,requireMode600:true});
+   const actualSha256=crypto.createHash('sha256').update(raw).digest('hex');
+   return {key,status:actualSha256===original.originalFileSha256?'bound':'changed',actualSha256};
+  }catch{return {key,status:'unreadable',actualSha256:null};}
+ });
+}
 function createOriginalMarketConsumers({evidence=null,asOf,journalDir=null}={}){
  const expected=evidence?require('./dtl-data-receipt-readiness').assessDtlDataReceiptReadiness({evidence,asOf}).rows:[];
  const registry={};
@@ -49,4 +72,5 @@ function createOriginalMarketConsumers({evidence=null,asOf,journalDir=null}={}){
  });
  return Object.freeze(registry);
 }
-module.exports={createOriginalMarketConsumers,ORIGINAL_MARKET_CONSUMER_KEYS:KEYS};
+module.exports={createOriginalMarketConsumers,originalMarketInputIdentities,
+ ORIGINAL_MARKET_CONSUMER_KEYS:KEYS};

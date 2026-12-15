@@ -57,8 +57,12 @@ function createMarketSourceCadence(clock=Date.now){
   const slot=slots.get(key);if(!slot)return null;
   const status=slot.pending?(slot.dispatchedAt===null?'queued':'collecting'):
    slot.result?.finishedAt===null?'clock-unverified':slot.result?.status==='fulfilled'?'callback-fulfilled':'callback-rejected';
+  // nextEligibleAt derives from the real dispatch time, so a countdown built
+  // on it tracks actual supplier collection, not a page read.
   return {session:slot.session,status,minIntervalMs:slot.minIntervalMs,dispatchedAt:slot.dispatchedAt,
-   finishedAt:slot.result?.finishedAt??null,evidenceVerified:false,canTrade:false};
+   finishedAt:slot.result?.finishedAt??null,
+   nextEligibleAt:slot.dispatchedAt===null?null:slot.dispatchedAt+slot.minIntervalMs,
+   evidenceVerified:false,canTrade:false};
  };
  return read;
 }
