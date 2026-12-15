@@ -1,3 +1,5 @@
+> 原67/68依赖复核补修：旧锁恢复audit追加使用O_NONBLOCK，防异常FIFO阻塞原守卫；普通文件持久化与隔离历史保留。未生产部署，最终新head完整门禁另核。
+
 > 本次第40批A/B/E集中接入#1117（C/D已合dev继承），发布/回退须包含新增模块、原调用方及实际资产哈希，不能部分复制。旧源码签认字节与两audit保全；最终准确head门禁待，仍未部署/启用timer。方向核对及原编号见docs/validation/fayo-original-rerun-consumers-20261215/SCOPE_ALIGNMENT.md。
 
 > 2026-12-15 集成续接：集中#1117接入dev f6767a03（第40批PR-C/D），两个原件补跑消费者与schedule需成组发布；感知/落账均核底层字节，变更不推进状态。准确新head门禁待，未部署/启用timer/实发/账户操作。只读preflight虽九文件通过，但18域认证false；新备份尝试BACKUP_SOURCE_CHANGED失败，旧备份保留，不能代发布恢复证明。正式43/80、371/452未增。

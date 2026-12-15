@@ -120,7 +120,8 @@ function recoverOldLock(file,info){
  let fd;
  try{
   fd=fs.openSync(file+'.lock.recovery.log',
-   fs.constants.O_CREAT|fs.constants.O_APPEND|fs.constants.O_WRONLY|(fs.constants.O_NOFOLLOW||0),0o600);
+   fs.constants.O_CREAT|fs.constants.O_APPEND|fs.constants.O_WRONLY|
+    (fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0),0o600);
   if(!fs.fstatSync(fd).isFile())throw oldLockError();
   fs.writeSync(fd,record);fs.fsyncSync(fd);
  }catch{throw oldLockError();}
