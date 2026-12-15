@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "error": "备份创建失败；原备份与生产状态保留",
+  "reason": "BACKUP_SOURCE_CHANGED",
+  "stage": "inventory",
+  "measurements": {
+    "totalMs": 90390.044721,
+    "productionRpoMs": null,
+    "productionRtoMs": null
+  },
+  "error_code": "INVALID_ARGUMENT"
+}

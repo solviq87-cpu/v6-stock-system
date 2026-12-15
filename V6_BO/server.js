@@ -27085,11 +27085,30 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     return;
   }
   if (p === '/api/holdings' && req.method === 'POST') {
-    let b = {}, tok = '';
+    let b;
     try { b = JSON.parse(body || '{}'); } catch {}
-    tok = b.token || (u.searchParams && u.searchParams.get('token')) || '';
+    const tok = b?.token || (u.searchParams && u.searchParams.get('token')) || '';
     if (!requireEditor(res, tok, req)) return; // 只读账号不能改持仓
-    const act = (b.action || 'add').trim();
+    const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+    if (!record(b) || (Object.hasOwn(b, 'action') && typeof b.action !== 'string'))
+      return json(res, { ok: false, error: '持仓操作格式错误' });
+    const act = (b.action ?? 'add').trim();
+    // 行内静音用 muted，新增、锁仓和编辑表单用 mute。不能把缺字段或字符串 "false" 当作开启。
+    const switches = ['mute', 'muted', 'locked', 'lock'];
+    const invalidSwitch = () => json(res, { ok: false, error: '持仓静音或锁仓字段错误，请按操作传入布尔值' });
+    if (act === 'mute' || act === 'setlocked') {
+      const field = act === 'mute' ? 'muted' : 'locked';
+      if (typeof b[field] !== 'boolean' || switches.some(k => k !== field && Object.hasOwn(b, k)) ||
+          Object.hasOwn(b, 'item') || Object.hasOwn(b, 'data')) return invalidSwitch();
+    } else if (act === 'add' || act === 'lock' || act === 'update') {
+      const edit = act === 'update';
+      const draft = edit ? b.data : Object.hasOwn(b, 'item') ? b.item : b;
+      if (!record(draft) || Object.hasOwn(b, edit ? 'item' : 'data') ||
+          (draft !== b && switches.some(k => Object.hasOwn(b, k))) ||
+          Object.hasOwn(draft, 'muted') || Object.hasOwn(draft, 'lock') ||
+          ['mute', 'locked'].some(k => Object.hasOwn(draft, k) && typeof draft[k] !== 'boolean') ||
+          (act === 'lock' && draft.locked === false)) return invalidSwitch();
+    }
     try {
       // 写操作统一收口：本地先落盘并秒回前端，成功后再把同一条指令转发线上（方案A）。
       // 同步是"顺手的事"，失败只写日志，不影响本地结果与响应速度。
@@ -27122,9 +27141,9 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
           .catch(e => json(res, { ok: false, error: (e && e.message) || '锁仓失败' }));
         return;
       }
-      if (act === 'setlocked') { fin(HD.setLocked(String(b.code || ''), b.locked !== false)); return; }
+      if (act === 'setlocked') { fin(HD.setLocked(String(b.code || ''), b.locked)); return; }
       // 🔇 暂停推送 / 🔔 恢复推送（单只票静音：面板照常看，手机不再提醒）
-      if (act === 'mute') { fin(HD.setMute(String(b.code || ''), b.muted !== false)); return; }
+      if (act === 'mute') { fin(HD.setMute(String(b.code || ''), b.muted)); return; }
       if (act === 'tags') { fin(HD.setTags(String(b.code || ''), b.tags)); return; }
       if (act === 'remove') {
         // 删除必须"秒回"：不等行情重算，先把结果回给前端；重算放到后台，算完由 SSE 推给面板
