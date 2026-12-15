@@ -37,13 +37,14 @@ function coversWindow(rows,receipt,dateKey,knownKey,recordedKey){
  return rows.length>0&&rows[0][dateKey]===receipt.coverageStart&&rows.at(-1)[dateKey]===receipt.coverageEnd&&
   rows.every(r=>r[knownKey]<=receipt.knownAt&&r[recordedKey]<=receipt.recordedAt);
 }
-function matchesDeclaredRow(row,actual){
+function matchesDeclaredRow(row,actual,additional={}){
  const expected={tradeDate:actual.date,source:actual.source,sourceId:actual.source,
   scope:actual.scope,universeBasis:actual.scope,unit:actual.unit,
   version:actual.version,sourceVersion:actual.version,dataVersion:actual.version,receiptHash:actual.receiptHash,
   knownAt:actual.knownTimestamp,knownTimestamp:actual.knownTimestamp,originalKnownAtMs:actual.knownTimestamp,
   recordedAt:actual.recordedTimestamp,recordedTimestamp:actual.recordedTimestamp,originalRecordedAtMs:actual.recordedTimestamp,
-  ...Object.fromEntries(['firstKnownAt','receivedAt','availableAt','retrievedAt','quoteAt','sourceTimestamp'].map(k=>[k,actual.originalClocks?.[k]]))};
+  ...Object.fromEntries(['firstKnownAt','receivedAt','availableAt','retrievedAt','quoteAt','sourceTimestamp'].map(k=>[k,actual.originalClocks?.[k]])),
+  ...additional};
  return !['conflict','retracted','withdrawn','revoked','sourceConflict','quoteSourceConflict','synthetic','simulated','mock','fixture'].some(k=>row[k]===true)&&
   !['conflict','retracted','withdrawn','revoked','invalid'].includes(row.status)&&
   Object.entries(expected).every(([k,value])=>!Object.hasOwn(row,k)||
@@ -162,5 +163,5 @@ function createOriginalMarketConsumers({evidence=null,asOf,journalDir=null}={}){
  });
  return Object.freeze(registry);
 }
-module.exports={createOriginalMarketConsumers,originalMarketInputIdentities,readOriginalMarketProjectionProof,
+module.exports={createOriginalMarketConsumers,originalMarketInputIdentities,readOriginalMarketProjectionProof,matchesDeclaredRow,
  ORIGINAL_MARKET_CONSUMER_KEYS:KEYS};

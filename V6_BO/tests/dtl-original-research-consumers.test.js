@@ -22,6 +22,18 @@ function snapshot(tradeDate,over={}){
   advancers:40,decliners:50,flat:10,universeCount:100,turnoverAmount:1000000,turnoverScope:'sample',turnoverUnit:'CNY',
   ...over};
 }
+function archivedWindow(row,{target=days[1],last=9,sequence=1,previousHash=null,recordedAt=clock(target),withdrawn=false}={}){
+ const ohlc={open:10,high:12,low:8,close:last},observationHash=sha(row.code+target+recordedAt);
+ const data={symbol:row.code,provider:row.source,priceBasis:'unadjusted',asOf:recordedAt,observationHash,
+  bars:[{...ohlc,date:target,volume:100,knownAt:recordedAt,corporateAction:false,corporateActionKnownAt:recordedAt}],
+  ...(withdrawn?{withdrawn:true}:{})};
+ const body={schemaVersion:1,sequence,revision:sequence,previousHash,requestId:'analysis_'+sequence,
+  kind:'analysis',data,recordedAt,researchOnly:true,canTrade:false,
+  canNotify:false,productionWeightsChanged:false,inputHash:digest({kind:'analysis',data})};
+ const archiveHash=digest(body),text=JSON.stringify({...body,hash:archiveHash});
+ return {archive:{text,sha256:sha(text)},window:{days:1,target,status:'observed',source:row.source,receivedAt:recordedAt,
+  archiveHash,observationHash,changePct:100*(last/row.price-1),ohlc}};
+}
 function fixtures(){
  const scopes={};
  const use=(key,fields,payload,observationCount)=>{scopes[key]={receipt:base(key,fields),payload,observationCount};};
@@ -73,10 +85,10 @@ function fixtures(){
  use('producer-exclusion-receipt',{symbol:control.code,controlIndex:0,exclusionKind:control.exclusionKind,
   freezeEventFileSha256:sha(controlJson)},{freezeEvent:{text:controlJson,sha256:sha(controlJson)}},1);
  const calendar={source:'calendar',tradeDates:days,hash:hash(days)};
+ const observed=archivedWindow(frozen,{last:11});
  scopes['frozen-cohort-maturity']={receipt:{calendar,frozen:[{signalDate:date,freezeHash,horizons:[1]}]},
-  payload:{calendar,freezeEvents:[{...body,hash:freezeHash}],reviews:[{day:date,rows:[{...frozen,freezeHash,at,freezeRecordedAt:at+1,
-   windows:[{days:1,target:days[1],status:'observed',source:frozen.source,receivedAt:clock(days[1]),
-    archiveHash:sha('archive'),observationHash:sha('observation'),changePct:100*(11/10-1),ohlc:{open:10,high:12,low:9,close:11}}]}]}]},
+  payload:{calendar,freezeEvents:[{...body,hash:freezeHash}],archiveEvents:[observed.archive],
+   reviews:[{day:date,rows:[{...frozen,freezeHash,at,freezeRecordedAt:at+1,windows:[observed.window]}]}]},
   observationCount:1};
  const snapshots=days.map(d=>snapshot(d));
  use('long-window-regime-accumulation',{scope:'sample',indexId:'index',coverageEnd:days.at(-1),denominator:5,observedCount:5,
@@ -198,6 +210,63 @@ test('producer control identity cannot be reassigned or upgraded to a fabricated
   const result=await execute(prepared.arg);
   assert.equal(result.status,'completed-with-failures');
   assert.equal(result.results[0].originalProjection,undefined);
+  assert.equal(settleDtlRerun(f.section,{now:asOf,prepared,dtlDispatch:result}).dtlStateAdvanced,false);
+ }
+});
+
+test('producer observed outcome uses the original receive clock and next exchange session',async t=>{
+ const key='producer-exclusion-receipt',source=fixtures()[key],event=JSON.parse(source.payload.freezeEvent.text);
+ const row=event.data.controls[0],observed=archivedWindow(row);
+ const attempt=async({rowOverrides={},window=observed.window,archives=[observed.archive]}={})=>{
+  const reviewRow={...row,freezeHash:event.hash,at:event.data.at,freezeRecordedAt:event.recordedAt,windows:[window],...rowOverrides};
+  const f=setup(t,{[key]:{...source,payload:{...source.payload,reviewRow,archiveEvents:archives}}});
+  const prepared=prepareDtlRerun(f.section,{now:asOf});
+  return {f,prepared,result:await execute(prepared.arg)};
+ };
+ const valid=await attempt();
+ assert.equal(valid.result.status,'completed');
+ assert.equal(valid.result.results[0].originalProjection.observations,1);
+ const t2=archivedWindow(row,{target:days[2]});
+ const withdrawal=archivedWindow(row,{withdrawn:true,sequence:2,previousHash:observed.window.archiveHash,recordedAt:clock(days[1])+100});
+ for(const change of [{rowOverrides:{receivedAt:event.data.at+1}},{rowOverrides:{decisionId:sha('fabricated')}},
+  {window:t2.window,archives:[t2.archive]},{archives:[]},{window:{...observed.window,changePct:10,ohlc:{...observed.window.ohlc,close:11}}},
+  {archives:[observed.archive,withdrawal.archive]}]){
+  const {f,prepared,result}=await attempt(change);
+  assert.equal(result.status,'completed-with-failures');
+  assert.equal(settleDtlRerun(f.section,{now:asOf,prepared,dtlDispatch:result}).dtlStateAdvanced,false);
+ }
+});
+
+test('frozen cohort can replay the archived observation but rejects a substituted or missing original',async t=>{
+ const key='frozen-cohort-maturity',source=fixtures()[key],review=source.payload.reviews[0],row=review.rows[0];
+ const window=row.windows[0],replacement={...window,observationHash:sha('replacement')};
+ const attempt=async(payload)=>{
+  const f=setup(t,{[key]:{...source,payload}}),prepared=prepareDtlRerun(f.section,{now:asOf});
+  return {f,prepared,result:await execute(prepared.arg)};
+ };
+ assert.equal((await attempt(source.payload)).result.status,'completed');
+ for(const payload of [{...source.payload,archiveEvents:[]},
+  {...source.payload,reviews:[{...review,rows:[{...row,windows:[replacement]}]}]}]){
+  const {f,prepared,result}=await attempt(payload);
+  assert.equal(result.status,'completed-with-failures');
+  assert.equal(settleDtlRerun(f.section,{now:asOf,prepared,dtlDispatch:result}).dtlStateAdvanced,false);
+ }
+});
+
+test('long-window explicit metadata binds to the original series without requiring optional fields',async t=>{
+ const key='long-window-regime-accumulation',source=fixtures()[key],original=source.payload.snapshots[1];
+ const attempt=async fields=>{
+  const receipt={...source.receipt,rows:source.receipt.rows.map((row,i)=>i===1?{...row,...fields}:row)};
+  const f=setup(t,{[key]:{...source,receipt}}),prepared=prepareDtlRerun(f.section,{now:asOf});
+  return {f,prepared,result:await execute(prepared.arg)};
+ };
+ const valid=await attempt({sourceId:original.source,scope:original.universeBasis,unit:original.turnoverUnit,
+  version:original.receiptHash,knownTimestamp:original.knownAt,recordedAt:original.recordedAt});
+ assert.equal(valid.result.status,'completed');
+ for(const change of [{knownAt:asOf+1},{recordedTimestamp:original.recordedAt+1},{sourceId:'other'},
+  {universeBasis:'other'},{turnoverScope:'other'},{turnoverUnit:'lots'},{dataVersion:'other'},{receivedAt:original.knownAt}]){
+  const {f,prepared,result}=await attempt(change);
+  assert.equal(result.status,'completed-with-failures');
   assert.equal(settleDtlRerun(f.section,{now:asOf,prepared,dtlDispatch:result}).dtlStateAdvanced,false);
  }
 });

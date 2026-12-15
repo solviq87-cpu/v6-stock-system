@@ -6,7 +6,7 @@ const path=require('node:path');
 const {createHash}=require('node:crypto');
 const {isDeepStrictEqual}=require('node:util');
 const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
-const {originalMarketInputIdentities}=require('./dtl-original-market-consumers');
+const {originalMarketInputIdentities,matchesDeclaredRow}=require('./dtl-original-market-consumers');
 const {projectLiquidityRerun}=require('./dtl-original-liquidity-rerun');
 const {aShareCalendarDate}=require('./a-share-calendar');
 const {researchInstant}=require('./observed-market-timing');
@@ -54,16 +54,60 @@ function sourceScope(data,r,asOf){
   sameWindow:{denominator:coverage.denominator,completeDays:coverage.completeDays},sourceLicenceCertified:false},coverage.observedDays);
 }
 
-function isOriginalFreeze(entry,asOf){
+function isOriginalJournalEvent(entry,kind,asOf){
  if(adverse(entry))return false;
  const {hash:identity,...body}=entry;
+ return hash(identity)&&digest(body)===identity&&entry.inputHash===digest({kind,data:entry.data})&&
+  entry.schemaVersion===1&&entry.kind===kind&&entry.researchOnly===true&&entry.canTrade===false&&entry.canNotify===false&&
+  entry.productionWeightsChanged===false&&Number.isSafeInteger(entry.recordedAt)&&entry.recordedAt>0&&entry.recordedAt<=asOf&&object(entry.data);
+}
+function isOriginalFreeze(entry,asOf){
+ if(!isOriginalJournalEvent(entry,'diagnostic',asOf))return false;
  const freeze=entry.data;
- return hash(identity)&&digest(body)===identity&&entry.inputHash===digest({kind:entry.kind,data:freeze})&&
-  entry.schemaVersion===1&&entry.kind==='diagnostic'&&entry.researchOnly===true&&entry.canTrade===false&&entry.canNotify===false&&
-  entry.productionWeightsChanged===false&&Number.isSafeInteger(entry.recordedAt)&&entry.recordedAt<=asOf&&
-  object(freeze)&&freeze.type==='daily-pick-freeze'&&day(freeze.day)&&Number.isSafeInteger(freeze.at)&&
+ return freeze.type==='daily-pick-freeze'&&day(freeze.day)&&Number.isSafeInteger(freeze.at)&&
   aShareCalendarDate(freeze.at)===freeze.day&&freeze.at<=entry.recordedAt&&
   Array.isArray(freeze.selected)&&Array.isArray(freeze.controls);
+}
+function originalArchiveHistory(files,asOf){
+ if(!rowsOf(files,2000))return null;
+ const history=new Map();
+ let prior=null;
+ for(const file of files){
+  if(typeof file.text!=='string'||!hash(file.sha256)||sha(file.text)!==file.sha256)return null;
+  const entry=JSON.parse(file.text);
+  if(!isOriginalJournalEvent(entry,'analysis',asOf)||!Number.isSafeInteger(entry.sequence)||entry.sequence<1||
+   !Number.isSafeInteger(entry.revision)||entry.revision<1||entry.revision>entry.sequence||
+   typeof entry.requestId!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(entry.requestId)||
+   (entry.sequence===1?entry.previousHash!==null:!hash(entry.previousHash))||
+   prior&&(entry.sequence<=prior.sequence||entry.recordedAt<prior.recordedAt||
+    entry.sequence===prior.sequence+1&&entry.previousHash!==prior.hash)||!code(entry.data.symbol)||
+   !label(entry.data.provider)||!Number.isSafeInteger(entry.data.asOf)||entry.data.asOf>entry.recordedAt)return null;
+  const key=entry.data.symbol+'|'+entry.data.provider;
+  if(!history.has(key))history.set(key,[]);
+  history.get(key).push(entry);
+  prior=entry;
+ }
+ return history;
+}
+function verifiedReviewObservation(row,formationDay,w,history,knownAt,asOf,expectedDates){
+ const {originalWindowObserved}=require('./pick-review-diagnostics');
+ if(!history||!originalWindowObserved(row,w,knownAt))return false;
+ const calendar=require('./research-calendar-source').readResearchCalendar({asOf:w.receivedAt,symbol:row.code});
+ const formed=calendar.tradeDates.indexOf(formationDay),dates=calendar.tradeDates.slice(formed+1,formed+1+w.days);
+ if(calendar.status!=='available'||formed<0||dates.length!==w.days||dates.at(-1)!==w.target||
+  (expectedDates&&!isDeepStrictEqual(expectedDates,dates))||
+  (row.calendarHash!=null&&row.calendarHash!==calendar.metadata.sha256)||
+  (w.windowEvidenceDates!==undefined&&!isDeepStrictEqual(w.windowEvidenceDates,dates)))return false;
+ const archives=history.get(row.code+'|'+row.source)??[];
+ const original=archives.find(e=>e.hash===w.archiveHash);
+ if(!original)return false;
+ const {reviewOriginalPriceWindow}=require('./daily-pick-review');
+ const recorded=reviewOriginalPriceWindow(row,dates,w.days,[original],w.receivedAt);
+ if(recorded.status!=='observed'||recorded.archiveHash!==w.archiveHash||recorded.observationHash!==w.observationHash||
+  recorded.receivedAt!==w.receivedAt||!isDeepStrictEqual(recorded.ohlc,w.ohlc)||Math.abs(recorded.changePct-w.changePct)>1e-8)return false;
+ // Run the currently supplied archive prefix as well so a later conflicting
+ // revision or withdrawal cannot inherit the earlier observed result.
+ return reviewOriginalPriceWindow(row,dates,w.days,archives,asOf).status==='observed';
 }
 
 function producerExclusion(data,r,asOf){
@@ -84,22 +128,25 @@ function producerExclusion(data,r,asOf){
  if(!boundClock(row,event.data.at)||
   (row.quoteAt!=null&&row.receivedAt!=null&&researchInstant(row.quoteAt)>researchInstant(row.receivedAt)))return null;
  const {controlInputs}=require('./daily-pick-review');
- const {dailyDiagnostics,originalWindowObserved}=require('./pick-review-diagnostics');
+ const {dailyDiagnostics}=require('./pick-review-diagnostics');
  const reviewed=data.reviewRow;
  let windows=[];
  if(reviewed!==undefined){
   if(adverse(reviewed)||reviewed.freezeHash!==event.hash||reviewed.at!==event.data.at||
-   reviewed.freezeRecordedAt!==event.recordedAt||!isDeepStrictEqual(controlInputs(reviewed),controlInputs(row))||
+   reviewed.freezeRecordedAt!==event.recordedAt||(reviewed.receivedAt??null)!==(row.receivedAt??null)||
+   (reviewed.decisionId??null)!==(row.decisionId??null)||
+   !isDeepStrictEqual(controlInputs(reviewed),controlInputs(row))||
    !Array.isArray(reviewed.windows)||reviewed.windows.filter(w=>w?.days===1).length!==1)return null;
   const observation=reviewed.windows.find(w=>w?.days===1);
   if(observation.status==='observed'){
-   if(!originalWindowObserved(reviewed,observation,asOf))return null;
+   const history=originalArchiveHistory(data.archiveEvents,asOf);
+   if(!verifiedReviewObservation(reviewed,event.data.day,observation,history,r.knownAt,asOf))return null;
    windows=[observation];
   }
  }
  const diagnostics=dailyDiagnostics([event],[{...row,freezeHash:event.hash,at:event.data.at,windows}],null,asOf);
  return measured({identity:{freezeEventFileSha256:raw.sha256,freezeHash:event.hash,controlIndex,code:row.code,
-  day:event.data.day,at:event.data.at,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint??null,
+  day:event.data.day,at:event.data.at,receivedAt:row.receivedAt??null,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint??null,
   decisionId:row.decisionId??null},control:controlInputs(row),observedOutcome:windows.length>0,
  controls:diagnostics.controls},1);
 }
@@ -183,7 +230,7 @@ function datedTradingRule(data,r,asOf){
 }
 
 function frozenCohort(data,r,asOf){
- const {calendar,reviews,freezeEvents}=data;
+ const {calendar,reviews,freezeEvents,archiveEvents}=data;
  if(!isDeepStrictEqual(calendar,r.calendar)||!rowsOf(reviews)||!rowsOf(freezeEvents)||
   !hash(calendar.hash)||sha(JSON.stringify(calendar.tradeDates))!==calendar.hash)return null;
  const freezes=new Map();
@@ -193,7 +240,9 @@ function frozenCohort(data,r,asOf){
  }
  const expected=r.frozen;
  if(expected.length!==freezes.size||expected.some(f=>freezes.get(f.freezeHash)?.data.day!==f.signalDate))return null;
- const {frozenReviewInputProblem,originalWindowObserved,projectFrozenReviewDiagnostics}=require('./pick-review-diagnostics');
+ const history=originalArchiveHistory(archiveEvents,asOf);
+ if(!history)return null;
+ const {frozenReviewInputProblem,projectFrozenReviewDiagnostics}=require('./pick-review-diagnostics');
  const horizons=unique(expected.flatMap(f=>f.horizons)).map(Number);
  if(!horizons.every(h=>[1,3,5,10,20].includes(h)))return null;
  const byFreeze=new Map(expected.map(f=>[f.freezeHash,f])),seen=new Set(),outcomes=new Set();
@@ -208,9 +257,10 @@ function frozenCohort(data,r,asOf){
     frozenReviewInputProblem(row,review.day,asOf)||!Array.isArray(row.windows))return null;
    for(const h of binding.horizons){
     const options=row.windows.filter(w=>w.days===h),w=options[0];
-    if(options.length!==1||w.target!==calendar.tradeDates[calendar.tradeDates.indexOf(review.day)+h])return null;
+    const formed=calendar.tradeDates.indexOf(review.day),windowDates=calendar.tradeDates.slice(formed+1,formed+1+h);
+    if(options.length!==1||w.target!==calendar.tradeDates[formed+h])return null;
     if(w.status==='observed'){
-     if(!originalWindowObserved(row,w,asOf))return null;
+     if(!verifiedReviewObservation(row,review.day,w,history,asOf,asOf,windowDates))return null;
      outcomes.add(id+'|'+h);
     }
    }
@@ -231,9 +281,21 @@ function longWindow(data,r,asOf){
    s.turnoverUnit!=='CNY'||s.indexId!==r.indexId))return null;
  const coverage=require('./factor-daily-research-cycle').projectRecentMarketCoverage({
   calendar:data.calendar,snapshots,windowStart:r.coverageStart,asOf});
+ const originals=new Map(snapshots.map(s=>[s.tradeDate,s]));
  if(coverage.denominator!==snapshots.length||coverage.observedDays!==coverage.denominator||coverage.ignoredSnapshots!==0||
-  !coverage.days.every((d,i)=>d.tradeDate===r.rows[i].date&&d.advancers===r.rows[i].advancers&&
-   d.decliners===r.rows[i].decliners&&finite(d.turnoverAmount)&&d.turnoverAmount===r.rows[i].turnover&&finite(d.indexChangePct)))return null;
+  !coverage.days.every((d,i)=>{
+   const declared=r.rows[i],original=originals.get(d.tradeDate);
+   const identity={date:d.tradeDate,source:d.source,scope:d.universeBasis,unit:d.turnoverUnit,receiptHash:d.receiptHash,
+    version:original.version??original.dataVersion??original.sourceVersion??d.receiptHash,
+    knownTimestamp:d.knownAt,recordedTimestamp:d.recordedAt,knownAtDay:aShareCalendarDate(d.knownAt),originalClocks:original};
+   const additional={datasetId:original.datasetId,licenseScope:d.licenseScope,snapshotScope:original.snapshotScope,
+    indexId:d.indexId,indexChangePct:d.indexChangePct,indexReturnPct:d.indexChangePct,flat:d.flat,
+    indexReturnUnit:original.indexReturnUnit,indexReturn:original.indexReturn,
+    universeCount:d.universeCount,turnoverAmount:d.turnoverAmount,turnoverScope:d.turnoverScope,turnoverUnit:d.turnoverUnit};
+   return d.tradeDate===declared.date&&d.advancers===declared.advancers&&d.decliners===declared.decliners&&
+    finite(d.turnoverAmount)&&d.turnoverAmount===declared.turnover&&finite(d.indexChangePct)&&
+    matchesDeclaredRow(declared,identity,additional)&&matchesDeclaredRow(original,identity,additional);
+  }))return null;
  const direction=require('./market-regime').projectIndexBreadthDivergence(coverage.days.map(d=>({date:d.tradeDate,
   indexReturnPct:d.indexChangePct,advancers:d.advancers,decliners:d.decliners,flat:d.flat??undefined,
   turnover:d.turnoverAmount})),{weakRebound:data.weakRebound});
