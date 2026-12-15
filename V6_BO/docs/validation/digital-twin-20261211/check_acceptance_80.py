@@ -210,6 +210,8 @@ def validate(data, projection_only=False):
                         # pins the exact original bytes and the current file;
                         # the audit count is fixed per file, never generic.
                         history_specs = {
+                            'V6_BO/src/core/learning-outcome-integrity.js':
+                                ('historicalLearningOutcomeIntegrityBindings20261215', 1),
                             'V6_BO/src/core/research-workspace-store.js':
                                 ('historicalWorkspaceStoreBindings20261215', 2),
                             'V6_BO/src/core/daily-pick-review.js':

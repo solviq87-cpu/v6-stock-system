@@ -22852,5 +22852,9 @@
   "historicalOriginalScopeMarketCycleBindings20261215": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/original-scope-cycle-source-history-20261215/manifest.json",
     "sha256": "cba4d60f2782ab243ffc9ed60e66ff86f459813e5a83a20e3ab4e2020609c3dd"
+  },
+  "historicalLearningOutcomeIntegrityBindings20261215": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/original-learning-outcome-source-history-20261215/manifest.json",
+    "sha256": "194bb60721de30118bb1efd9335eb0fb1f86455d5c74f03d597ba13396c2cc8c"
   }
 }
