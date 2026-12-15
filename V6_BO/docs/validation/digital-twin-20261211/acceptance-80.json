@@ -1593,6 +1593,20 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/REGISTRATION.md",
       "summary": "仅限原五股在2026-12-01至12-11九个声明会话中的相对成交量恢复顺序。原分母45个证券日，四股36个合资格关系为当日量对本股不含当日的前20根均量。原包、收据、时钟及股数单位逐股绑定，继承原独验，独立复核36个关系及4个序列指纹。以首个低于均量的观察日为锚，锚后达到或超过均量且下一会话保持才确认。600519在12/04越线、12/07确认，先于600050的12/09越线、12/10确认。600519在12/08回落，12/11再越线无后继。600276窗内未恢复，601012末端未确认，600000九日关系未知。序标仅保留比较关系，无法推出绝对量、强度或持续性。仅为事后描述，不签全市场总量、跨维恢复、真实谷底或极端结束、30.a或整项30、历史可知性、供应商或用途认证、预测、训练、交易或收益效果。",
       "testedVersion": "研究计划0d13825b，结果3342cbf1。仅原30.e为候选，正式48/398不变。准确集成门禁与正常合并以#168为准。"
+    },
+    {
+      "id": "E-ORIGINAL-20261215-26-A",
+      "kind": "26.a 研究强转弱、弱转强及其他状态转换",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-26a-30a-20261215/README.md",
+      "summary": "仅签 2026-11-20 至 12-07 的 12 份同源收盘档，以原 decisionWeather 绿、黄、红定义强、中间、弱。11 个相邻交易日对中强转弱 3、弱转强 2、涉及中间 2、持平 4。变化后下一会话保持 3/7，缺额极值 24 个不改颜色。原转换函数仅借枚举统计，不替代五评分分类器，不认证八种状态、历史当时可知、供应商、择时或收益。",
+      "testedVersion": "研究输入绑定 25e7d057a17875b4f180dbde0217a19202ea7aa5。统一门禁与正常合并前仅为候选。"
+    },
+    {
+      "id": "E-ORIGINAL-20261215-30-A",
+      "kind": "30.a 研究极端结束后的修复过程",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-26a-30a-20261215/README.md",
+      "summary": "仅签 2026-11-20 至 12-07 以九成下跌为极端边界的退出后修复研究。采用缺额最坏情形的净广度下界及同日单日榜去重披露净额。11/23 退出后单日改善失败，11/27 改善经 11/30 确认，12/01 再失守。12/07 退出后仅一日仍负广度。八成边界多一个事件且改变修复归属。动态披露集合、两渠道时钟及金额差异保留。不证明永久结束、全市场资金流、跨维完整顺序、历史首知、供应商或交易效果。",
+      "testedVersion": "研究输入绑定 25e7d057a17875b4f180dbde0217a19202ea7aa5。统一门禁与正常合并前仅为候选。"
     }
   ],
   "knownData": [
@@ -6307,14 +6321,14 @@
       "originalNumber": "26",
       "title": "市场状态转换",
       "owner": "DTL（隔离实验）",
-      "taskState": "执行中",
+      "taskState": "实际验收通过",
       "engineeringStatus": "原环境/时点接口可做因果前缀状态",
-      "experimentStatus": "真实状态转换历史未实跑",
+      "experimentStatus": "仅签 2026-11-20 至 12-07 的 12 份同源收盘档，以原 decisionWeather 绿、黄、红定义强、中间、弱。11 个相邻交易日对中强转弱 3、弱转强 2、涉及中间 2、持平 4。变化后下一会话保持 3/7，缺额极值 24 个不改颜色。原转换函数仅借枚举统计，不替代五评分分类器，不认证八种状态、历史当时可知、供应商、择时或收益。",
       "dataStatus": {
-        "status": "已有局部证据；完整目标缺少时间序列全市场同口径广度/独立状态标签/第一可知",
-        "scope": "d135固定648f只读实核：合成机制可继承；真实转换需时间序列；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
+        "status": "原收盘颜色观测 12 日、完整 11 对，五评分仍未知",
+        "scope": "沪深京含 ST 涨跌分布，独立非 ST 触板池。每日统计对象可能变化。",
         "missing": [
-          "时间序列全市场同口径广度/独立状态标签/第一可知"
+          "完整五评分与供应商真实首发时钟未认证"
         ],
         "blocksAll80": false
       },
@@ -6328,24 +6342,44 @@
         "V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.md",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/manifest.json",
         "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
-        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/factor-shadow-evolution.test.js.gz"
+        "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/factor-shadow-evolution.test.js.gz",
+        "V6_BO/docs/validation/digital-twin-20261211/original-26a-30a-20261215/PLAN.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-26a-30a-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-26a-30a-20261215/RESULT.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-26a-30a-20261215/run.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-26a-30a-20261215/VERIFY.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-26a-30a-20261215/verify.py",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/index-10-inputs.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-extreme/result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-extreme/study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-capital/result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-capital/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/regime-partial/NEXT_22_25_26_RESULT.json",
+        "V6_BO/config/research-calendar-2026.json",
+        "V6_BO/src/core/decision-model.mjs",
+        "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch4-20261212/audit.json"
       ],
       "evidence": [
         "E-RECENT-PARTIAL",
         "E-REMAINING-AUDIT",
-        "E-REMAINING-AUDIT-DATA"
+        "E-REMAINING-AUDIT-DATA",
+        "E-ORIGINAL-20261215-26-A"
       ],
       "knownLimits": [
         "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。",
-        "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+        "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。",
+        "历史描述按同一渠道同一统计范围核查。渠道实收时点与当前派生时间分列，保留窗口截尾。"
       ],
-      "nextExecutable": "可先以合法合成序列核旧状态不被未来变更，不代真实强弱转换；真实分类后才研究转换",
+      "nextExecutable": "直接继承同口径状态转换与原未来资料拒绝证据。",
       "acceptanceConditions": [
         {
           "id": "26.a",
           "requirement": "研究强转弱、弱转强及其他状态转换",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-ORIGINAL-20261215-26-A"
+          ],
+          "proofLimit": "仅签 2026-11-20 至 12-07 的 12 份同源收盘档，以原 decisionWeather 绿、黄、红定义强、中间、弱。11 个相邻交易日对中强转弱 3、弱转强 2、涉及中间 2、持平 4。变化后下一会话保持 3/7，缺额极值 24 个不改颜色。原转换函数仅借枚举统计，不替代五评分分类器，不认证八种状态、历史当时可知、供应商、择时或收益。"
         },
         {
           "id": "26.b",
@@ -6357,8 +6391,15 @@
           "proofLimit": "原CI3427冻结同期多指数环境，环境资料时钟晚于冻结时点实际返回unknown。签不预标旧状态，不代状态转换预测或市场择时效果。"
         }
       ],
-      "wholeItemAccepted": false,
-      "continuationOwnerDependencies": []
+      "wholeItemAccepted": true,
+      "continuationOwnerDependencies": [],
+      "wholeItemProofLimit": "仅签 2026-11-20 至 12-07 的 12 份同源收盘档，以原 decisionWeather 绿、黄、红定义强、中间、弱。11 个相邻交易日对中强转弱 3、弱转强 2、涉及中间 2、持平 4。变化后下一会话保持 3/7，缺额极值 24 个不改颜色。原转换函数仅借枚举统计，不替代五评分分类器，不认证八种状态、历史当时可知、供应商、择时或收益。 原 26.b 继承 CI3427 的未来资料拒绝证据，本次每个状态只取该会话原色，后继观察不修改旧状态。",
+      "wholeItemAcceptance": {
+        "path": "V6_BO/docs/validation/digital-twin-20261211/original-26a-30a-20261215/audit.json",
+        "sha256": "710da0d3fc1dae74673f63a9ddbd37bc2ccac537d7bb141a2e6df3a8c53af722",
+        "newConditionCount": 2
+      },
+      "wholeItemAcceptanceScope": "限本次 26.a 原颜色转换与 26.b 已验时钟限制。"
     },
     {
       "id": 27,
@@ -6608,10 +6649,10 @@
       "owner": "DTL（隔离实验）",
       "taskState": "执行中",
       "engineeringStatus": "市场/板块/资金/策略恢复入口已映射",
-      "experimentStatus": "没有多维同窗极端结束后修复序列",
+      "experimentStatus": "仅签 2026-11-20 至 12-07 以九成下跌为极端边界的退出后修复研究。采用缺额最坏情形的净广度下界及同日单日榜去重披露净额。11/23 退出后单日改善失败，11/27 改善经 11/30 确认，12/01 再失守。12/07 退出后仅一日仍负广度。八成边界多一个事件且改变修复归属。动态披露集合、两渠道时钟及金额差异保留。不证明永久结束、全市场资金流、跨维完整顺序、历史首知、供应商或交易效果。",
       "dataStatus": {
-        "status": "已有局部证据；完整目标缺少广度、资金、板块、量、核心股、策略信号同窗首次可知序列",
-        "scope": "d135固定648f只读实核：目标恢复研究缺同窗资料；缺项仅绑定资料未提供，不认定其他合法私有库或全世界无数据",
+        "status": "12 日广度和披露净额同窗。完整多维修复顺序仍缺 30.d、30.f、30.g 所需序列。",
+        "scope": "沪深京含 ST 涨跌分布，另按龙虎榜单日披露去重净额观察。",
         "missing": [
           "广度、资金、板块、量、核心股、策略信号同窗首次可知序列"
         ],
@@ -6702,7 +6743,19 @@
         "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/plan.json",
         "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/consumer.cjs",
         "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/independent.py",
-        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/generate-readout.py"
+        "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/generate-readout.py",
+        "V6_BO/docs/validation/digital-twin-20261211/original-26a-30a-20261215/PLAN.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-26a-30a-20261215/README.md",
+        "V6_BO/docs/validation/digital-twin-20261211/original-26a-30a-20261215/RESULT.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-26a-30a-20261215/run.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-26a-30a-20261215/VERIFY.json",
+        "V6_BO/docs/validation/digital-twin-20261211/original-26a-30a-20261215/verify.py",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/index-10-inputs.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-extreme/result.json",
+        "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-extreme/study.cjs",
+        "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/regime-partial/NEXT_22_25_26_RESULT.json",
+        "V6_BO/config/research-calendar-2026.json",
+        "V6_BO/src/core/decision-model.mjs"
       ],
       "evidence": [
         "E-DATA",
@@ -6711,19 +6764,24 @@
         "E-ORIGINAL-20261215-30-B",
         "E-ORIGINAL-20261215-30-H",
         "E-ORIGINAL-FOLLOWUP-20261215-30-C",
-        "E-ORIGINAL-20261215-30-E"
+        "E-ORIGINAL-20261215-30-E",
+        "E-ORIGINAL-20261215-30-A"
       ],
       "knownLimits": [
         "已有环境/风险研究模块；本原条款的完整真实历史场景、覆盖和相同口径结果仍须逐案绑定证据。",
-        "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。"
+        "缺项仅指本审计已绑定资料未提供本条所需完整范围；未核实其他合法私有库，不认定世界无数据或全部外部阻塞。",
+        "历史描述按同一渠道同一统计范围核查。渠道实收时点与当前派生时间分列，保留窗口截尾。"
       ],
-      "nextExecutable": "可定义原候选检验合同并接续已有库；真实恢复顺序待全维序列，不造市场恢复候选通过",
+      "nextExecutable": "按既定身份继续核对板块、核心股和策略信号的逐日证据，缺测不补零。",
       "acceptanceConditions": [
         {
           "id": "30.a",
           "requirement": "研究极端结束后的修复过程",
-          "verification": "未逐条件验收",
-          "evidence": []
+          "verification": "已验收",
+          "evidence": [
+            "E-ORIGINAL-20261215-30-A"
+          ],
+          "proofLimit": "仅签 2026-11-20 至 12-07 以九成下跌为极端边界的退出后修复研究。采用缺额最坏情形的净广度下界及同日单日榜去重披露净额。11/23 退出后单日改善失败，11/27 改善经 11/30 确认，12/01 再失守。12/07 退出后仅一日仍负广度。八成边界多一个事件且改变修复归属。动态披露集合、两渠道时钟及金额差异保留。不证明永久结束、全市场资金流、跨维完整顺序、历史首知、供应商或交易效果。"
         },
         {
           "id": "30.b",
@@ -21156,8 +21214,8 @@
     ],
     "newWholeOrConditionAcceptances": 0,
     "catalogBefore": 111,
-    "catalogAfter": 239,
-    "newCatalogReferences": 128,
+    "catalogAfter": 241,
+    "newCatalogReferences": 130,
     "newPhysicalResearchOrStandaloneReportFiles": 0,
     "bindings": [
       {
@@ -21192,7 +21250,7 @@
       }
     ],
     "assetPathsBefore": 331,
-    "assetPathsAfter": 1374,
+    "assetPathsAfter": 1386,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 111,
       "catalogAfter": 134,
@@ -21350,8 +21408,8 @@
     "exactCombinedGates": "待原C/root在正常继承最新dev后执行；原530绿灯不适用本组合",
     "ledger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7645138964",
     "catalogBefore": 117,
-    "catalogAfter": 239,
-    "newCatalogReferences": 122,
+    "catalogAfter": 241,
+    "newCatalogReferences": 124,
     "previous335AssetPathsAreOldSnapshot": true,
     "assetPathsBefore": 335,
     "bindings": [
@@ -21787,7 +21845,7 @@
     "newMarketOrJsRunsByProjection": 0,
     "newOriginalConditionOrWholeAcceptances": 0,
     "legacyHelpersRunByThisProjection": 0,
-    "assetPathsAfter": 1374,
+    "assetPathsAfter": 1386,
     "newLocatedAssetPaths": 127,
     "priorCatalogCountsAtNumbered14": {
       "catalogBefore": 117,
@@ -22266,6 +22324,11 @@
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/audit.json",
       "sha256": "44a759857ffc7bca7f68d41e05526c43bf1453c4038a09d479bada8ef6e446e9",
       "newConditionCount": 1
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-26a-30a-20261215/audit.json",
+      "sha256": "710da0d3fc1dae74673f63a9ddbd37bc2ccac537d7bb141a2e6df3a8c53af722",
+      "newConditionCount": 2
     }
   ],
   "officialArchiveIncrement20261212": {
@@ -22789,5 +22852,9 @@
   "historicalOriginalScopeMarketCycleBindings20261215": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/original-scope-cycle-source-history-20261215/manifest.json",
     "sha256": "cba4d60f2782ab243ffc9ed60e66ff86f459813e5a83a20e3ab4e2020609c3dd"
+  },
+  "historicalLearningOutcomeIntegrityBindings20261215": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/original-learning-outcome-source-history-20261215/manifest.json",
+    "sha256": "194bb60721de30118bb1efd9335eb0fb1f86455d5c74f03d597ba13396c2cc8c"
   }
 }

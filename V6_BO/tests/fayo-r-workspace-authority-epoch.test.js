@@ -53,3 +53,27 @@ test('fresh authorized requests preserve normal HTTP reports, settings and origi
  const second=await runWorkspaceJob(payload,{authorize:()=>true});assert.equal(second.ok,true);assert.equal(second.reused,true);
  assert.deepEqual(Store.readEvents(root),before);
 });
+test('market archive refuses a stale primary even at the staged rename and preserves authorized retries',async t=>{
+ const root=rootFor(t),file=path.join(root,'research.json'),day='2026-11-20',knownAt=Date.parse('2026-11-23T16:00:00+08:00');
+ const payload={action:'shortline-public-market',root,day,rows:[{date:day,knownAt,source:'fixture',upLimit:1}]};
+ const denied=await runWorkspaceJob(payload);
+ assert.equal(denied.httpStatus,403);assert.equal(fs.existsSync(file),false);
+ const pending=runWorkspaceJob(payload,{authorize:()=>true});
+ await Promise.resolve();revokeNoticeAuthority();
+ assert.equal((await pending).httpStatus,403);assert.equal(fs.existsSync(file),false);
+ const first=await runWorkspaceJob(payload,{authorize:()=>true});assert.equal(first.ok,true);
+ const original=fs.readFileSync(file);
+ const next={...payload,rows:[{...payload.rows[0],knownAt:knownAt+1,upLimit:2}]};
+ let staged=false;
+ const revoked=await runWorkspaceJob(next,{authorize:()=>{
+  if(fs.readdirSync(root).some(f=>f.startsWith('.research.json.')&&f.endsWith('.tmp'))){
+   staged=true;revokeNoticeAuthority();
+  }
+  return true;
+ }});
+ assert.equal(staged,true);assert.equal(revoked.httpStatus,403);assert.deepEqual(fs.readFileSync(file),original);
+ assert.deepEqual(fs.readdirSync(root).filter(f=>f.startsWith('.research.json.')),[]);
+ const retry=await runWorkspaceJob(next,{authorize:()=>true});assert.equal(retry.ok,true);
+ assert.equal(retry.result.revision,first.result.revision+1);
+ assert.equal(JSON.parse(fs.readFileSync(file,'utf8')).state.market.find(r=>r.date===day).upLimit,2);
+});

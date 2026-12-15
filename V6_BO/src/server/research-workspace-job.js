@@ -63,7 +63,7 @@ function runWorkspaceJob(payload,{authorize}={}){
 }
 function runWorker(payload,authorize){
  return observation.trace.async('research.worker-dispatch',span=>new Promise(resolve=>{let worker,timer,done=false;
-  const guarded=payload.guardWorkspaceWrite===true||['fund-batch-archive','research-disk','daily-pick-producer-freeze','intelligence-feedback','intelligence-history-collect','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||
+  const guarded=payload.guardWorkspaceWrite===true||['shortline-public-market','fund-batch-archive','research-disk','daily-pick-producer-freeze','intelligence-feedback','intelligence-history-collect','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||
     payload.action==='shortline'&&(Boolean(payload.input)||Boolean(payload.decisionPlan))||['manual-loop','evidence-workbench'].includes(payload.action)&&Boolean(payload.input);
   const allowed=()=>{try{return typeof authorize==='function'&&authorize()===true;}catch{return false;}};
   if(guarded&&!allowed()){span.mark('blocked','BUSINESS_REJECTED');return resolve({ok:false,httpStatus:403,error:'编辑授权或主实例角色已变化，未开始研究写入'});}
@@ -259,7 +259,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
   if(p.action==='shortline-public-market'){
     try{
       const {saveRecoveredMarket}=await import('../research/shortline/store.mjs');
-      return {ok:true,result:await saveRecoveredMarket(p.root,p.rows,p.day)};
+      return {ok:true,result:await saveRecoveredMarket(p.root,p.rows,p.day,{beforeCommit:authorizedCheckpoint})};
     }catch(error){
       const code=archiveWorkerIssue(error);
       return {ok:false,httpStatus:code==='MARKET_ARCHIVE_CAPACITY'?413:code==='MARKET_ARCHIVE_AUTHORITY'?403:

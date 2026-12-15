@@ -1,8 +1,8 @@
-# 原 80/452 候选剩余 53 条
+# 原 80/452 候选剩余 51 条
 
-正式 dev5527 为 48/80、398/452，余 32 整项、54 条件。本次仅 [30.e 有限研究](original-30e-volume-20261215/REGISTRATION.md)进入候选。准确集成门禁及正常合并前，正式计数保持不变。候选为 48/80、399/452，余 32 整项、53 条件，原整项 30 和 54 均未签。
+承接 [30.e 有限研究](original-30e-volume-20261215/REGISTRATION.md) 和 [26.a 与 30.a 研究](original-26a-30a-20261215/README.md)。候选为 49/80、401/452，余 31 整项、51 条件。准确头门禁及正常合并后才登记。整项 30 和 54 均未签。
 
-[原两批执行分组](original-rerun-gap-continuation-20261215/TWO_BATCH_EXECUTION.md)保留 29+25 全部成员。下列候选剩余为策略样本评价 29 条、数据行情状态恢复 24 条。原 17 个工程键均有消费者，原 80.p 的 15 个产物仍须各自的实际运行证据。研究路径按原窗口分别列示，不增加策略、账户或原条件。
+[原两批执行分组](original-rerun-gap-continuation-20261215/TWO_BATCH_EXECUTION.md)保留 29+25 全部成员。下列候选剩余为策略样本评价 29 条、数据行情状态恢复 22 条。原 17 个工程键均有消费者，原 80.p 的 15 个产物仍须各自的实际运行证据。研究路径按原窗口分别列示，不增加策略、账户或原条件。
 
 [登记前 54 条原文](original-30e-volume-20261215/before-registration/remaining54.md)及 60、81、83 条历史快照保留。[原范围核查](original-rerun-gap-continuation-20261215/SUGGESTIONS.md)记录 97 时点建议。现行条目已接续 17 键及研究路径身份，缺件和未到期情况按各原句保留，不重开 09.b、14.a、47.b。
 
@@ -330,20 +330,6 @@
 
 源码/证据：`V6_BO/src/core/observed-market-regime.js`；`V6_BO/src/core/market-regime.js`；`V6_BO/src/core/market-mechanism-risk.js`。
 
-## 26.a｜市场状态转换
-
-研究强转弱、弱转强及其他状态转换
-
-状态：未逐条件验收；继承分类：D；责任：QS研究价值；C原API；DTL保冻结材料。
-
-依据：已继承：12日明确unknown已实际走projectRegimeTransitions，known转换0只是无可计状态；真实次数逻辑可行0–11的可识别性研究已做。 当前剩余：缺可识别连续真实状态与其形成字段，不能由0known说真实无转换；974f人工7控制不是当前唯一进展。
-
-接线：沿研究权限冻结强弱/其他状态映射及转换问题，已有状态转换API可接；不重跑冻结人工组或等第三方先签。
-
-解除/完成条件：DAT/C补对应状态真实字段/时钟，QS/DTL按固定映射分转换/未定，不用指数涨跌冒正式risk_on/off。
-
-源码/证据：`V6_BO/src/core/strategy-ensemble-research.js`；`https://github.com/solviq87-cpu/v6-stock-system/blob/974f9d058d0587844fa260a2985168449e8cffc9/V6_BO/docs/validation/digital-twin-20261211/market-transition-method-20261212/plan.json`；`V6_BO/src/core/observed-market-regime.js`；`V6_BO/src/core/market-regime.js`；`V6_BO/src/core/market-mechanism-risk.js`。
-
 ## 27.a｜全策略市场适配矩阵
 
 全部现有策略按环境建立历史表现矩阵
@@ -371,20 +357,6 @@
 解除/完成条件：DAT/C提供同策略同目标可比原件及基准，若研究净经济优势则补原执行/费用；允许未检出优势或退化，不要求预设正收益。
 
 源码/证据：`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`；`V6_BO/src/core/evolution-research-statistics.js`；`V6_BO/src/core/research-stats-validity.js`；`V6_BO/tests/evolution-statistics.test.js`。
-
-## 30.a｜市场风险恢复研究
-
-研究极端结束后的修复过程
-
-状态：未逐条件验收；继承分类：B；责任：DAT/C各维来源；QS恢复合同；DTL。
-
-依据：已继承：30.b广度、30.c限定披露资金及30.h可证伪候选成果直接继承；零点修复后再负反证保留，不能再称所有恢复输入皆无。 当前剩余：没有实际可识别“极端结束”的事件/阶段边界及对应后续多维事实，首负锚11/20不是极端结束日。
-
-接线：极端结束/修复研究的可证伪操作判据可由本线冻结，再接已有恢复API；无需第三方先给troughDate才能研究。
-
-解除/完成条件：按明确研究定义核实际极端边界与之后可用维度，缺维分列，不把旧低点/局部修复直接称结束；不强求所有维先齐才研究。
-
-源码/证据：`V6_BO/src/core/observed-market-regime.js`；`V6_BO/src/core/market-regime.js`；`V6_BO/src/core/market-mechanism-risk.js`；`V6_BO/src/core/market-linkage-history.js`；`V6_BO/src/core/research-workspace.js`；`V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json`；`V6_BO/src/core/native-strategy-daily-runner.js`；`V6_BO/src/core/independent-strategy-attribution.js`；`V6_BO/src/core/strategy-evidence-replay.js`；`V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs`；`V6_BO/src/core/factor-daily-research-cycle.js`。
 
 ## 30.d｜市场风险恢复研究
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "purpose": "原80/452候选剩余53条的当前投影。正式dev5527为48/80、398/452，余32整项、54条件。仅30.e新增有限研究候选，正常合并前不计正式。候选为48/80、399/452，余32整项，第一批29条、第二批24条。历史54条及原29+25分组保留。",
+  "purpose": "原80/452待验51条。承接30.e，增加26.a和30.a的有限研究候选。候选49整项、401条件。余31整项，原两批29+22条。正式结果以准确头门禁及合并为准。",
   "canonicalLedger": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
   "canonicalPath": "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
   "originalItems": 80,
@@ -31,7 +31,6 @@
     "22",
     "23",
     "25",
-    "26",
     "27",
     "28",
     "30",
@@ -49,7 +48,7 @@
     "54",
     "80"
   ],
-  "remainingConditions": 53,
+  "remainingConditions": 51,
   "historicalClassificationIntersection": {
     "A": 2,
     "B": 57,
@@ -966,38 +965,6 @@
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },
     {
-      "id": "26.a",
-      "originalTaskNumber": "26",
-      "originalTaskTitle": "市场状态转换",
-      "originalRequirement": "研究强转弱、弱转强及其他状态转换",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "D",
-      "reason": "已继承：12日明确unknown已实际走projectRegimeTransitions，known转换0只是无可计状态；真实次数逻辑可行0–11的可识别性研究已做。 当前剩余：缺可识别连续真实状态与其形成字段，不能由0known说真实无转换；974f人工7控制不是当前唯一进展。",
-      "entryRefs": [
-        "transition",
-        "market"
-      ],
-      "wiringStatus": "沿研究权限冻结强弱/其他状态映射及转换问题，已有状态转换API可接；不重跑冻结人工组或等第三方先签。",
-      "releaseCondition": "DAT/C补对应状态真实字段/时钟，QS/DTL按固定映射分转换/未定，不用指数涨跌冒正式risk_on/off。",
-      "owner": "QS研究价值；C原API；DTL保冻结材料",
-      "existingConsumers": [
-        "prepareStrategyResearch",
-        "compareStrategyEnsemble",
-        "classifyObservedMarket",
-        "classifyMarket"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/strategy-ensemble-research.js",
-        "https://github.com/solviq87-cpu/v6-stock-system/blob/974f9d058d0587844fa260a2985168449e8cffc9/V6_BO/docs/validation/digital-twin-20261211/market-transition-method-20261212/plan.json",
-        "V6_BO/src/core/observed-market-regime.js",
-        "V6_BO/src/core/market-regime.js",
-        "V6_BO/src/core/market-mechanism-risk.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
       "id": "27.a",
       "originalTaskNumber": "27",
       "originalTaskTitle": "全策略市场适配矩阵",
@@ -1074,53 +1041,6 @@
         "V6_BO/src/core/evolution-research-statistics.js",
         "V6_BO/src/core/research-stats-validity.js",
         "V6_BO/tests/evolution-statistics.test.js"
-      ],
-      "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
-    },
-    {
-      "id": "30.a",
-      "originalTaskNumber": "30",
-      "originalTaskTitle": "市场风险恢复研究",
-      "originalRequirement": "研究极端结束后的修复过程",
-      "originalVerificationUnchanged": "未逐条件验收",
-      "category": "B",
-      "reason": "已继承：30.b广度、30.c限定披露资金及30.h可证伪候选成果直接继承；零点修复后再负反证保留，不能再称所有恢复输入皆无。 当前剩余：没有实际可识别“极端结束”的事件/阶段边界及对应后续多维事实，首负锚11/20不是极端结束日。",
-      "entryRefs": [
-        "market",
-        "linkage",
-        "native",
-        "capture"
-      ],
-      "wiringStatus": "极端结束/修复研究的可证伪操作判据可由本线冻结，再接已有恢复API；无需第三方先给troughDate才能研究。",
-      "releaseCondition": "按明确研究定义核实际极端边界与之后可用维度，缺维分列，不把旧低点/局部修复直接称结束；不强求所有维先齐才研究。",
-      "owner": "DAT/C各维来源；QS恢复合同；DTL",
-      "existingConsumers": [
-        "classifyObservedMarket",
-        "classifyMarket",
-        "enrichMarketLinkageHistory",
-        "workspaceView",
-        "exportResearch",
-        "runNativeDaily",
-        "attributeIndependentStrategies",
-        "replayNativeStrategyEvidence",
-        "createArchiveMonitor",
-        "runDailyCycle",
-        "runProspectiveShadowResearch"
-      ],
-      "currentVerification": "未逐条件验收",
-      "currentEvidence": [],
-      "entryPaths": [
-        "V6_BO/src/core/observed-market-regime.js",
-        "V6_BO/src/core/market-regime.js",
-        "V6_BO/src/core/market-mechanism-risk.js",
-        "V6_BO/src/core/market-linkage-history.js",
-        "V6_BO/src/core/research-workspace.js",
-        "V6_BO/docs/validation/digital-twin-20261211/similar-market-sector-contract-gap-20261212/inventory.json",
-        "V6_BO/src/core/native-strategy-daily-runner.js",
-        "V6_BO/src/core/independent-strategy-attribution.js",
-        "V6_BO/src/core/strategy-evidence-replay.js",
-        "V6_BO/docs/validation/digital-twin-20261211/archive-monitor.cjs",
-        "V6_BO/src/core/factor-daily-research-cycle.js"
       ],
       "classificationScope": "原111价值审查的历史分类按当前未验ID求交；不是重新审定全部为外部阻塞。"
     },
@@ -2183,8 +2103,8 @@
   },
   "currentClassificationIntersection": {
     "E": 17,
-    "B": 32,
-    "D": 3,
+    "B": 31,
+    "D": 2,
     "null": 1
   },
   "priorSummaryBeforeOriginalScope20261215": {
@@ -2334,5 +2254,49 @@
       "newConditionCount": 1
     },
     "remaining54Snapshot": "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/before-registration/remaining54.json"
+  },
+  "priorSummaryBefore26a30a20261215": {
+    "purpose": "原80/452候选剩余53条的当前投影。正式dev5527为48/80、398/452，余32整项、54条件。仅30.e新增有限研究候选，正常合并前不计正式。候选为48/80、399/452，余32整项，第一批29条、第二批24条。历史54条及原29+25分组保留。",
+    "remainingConditions": 53,
+    "remainingWholeItemNumbers": [
+      "04",
+      "09",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "20",
+      "21",
+      "22",
+      "23",
+      "25",
+      "26",
+      "27",
+      "28",
+      "30",
+      "31",
+      "32",
+      "40",
+      "41",
+      "42",
+      "44",
+      "45",
+      "48",
+      "49",
+      "51",
+      "53",
+      "54",
+      "80"
+    ],
+    "currentClassificationIntersection": {
+      "E": 17,
+      "B": 32,
+      "D": 3,
+      "null": 1
+    }
   }
 }
