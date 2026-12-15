@@ -1,0 +1,57 @@
+✔ manual source refuses false permission before creating an archive (64.875755ms)
+✔ manual source refuses nonboolean permission before creating an archive (28.962797ms)
+✔ manual source refuses throws permission before creating an archive (24.57237ms)
+✔ manual source rechecks before idempotent replay and preserves the previously authorized record (60.113334ms)
+✔ manual source refuses revocation during staged sync and removes unpublished staging files (57.851405ms)
+✔ manual source normal explicit authorization preserves exact ledger and replay semantics (64.260316ms)
+✔ real manual worker intrinsically guards missing authorization without a caller flag (18.029257ms)
+✔ real manual worker intrinsically guards false authorization without a caller flag (17.638807ms)
+✔ real manual worker intrinsically guards nonboolean authorization without a caller flag (14.444323ms)
+✔ real manual worker intrinsically guards throws authorization without a caller flag (13.925385ms)
+✔ real manual worker fresh commit checkpoint blocks revocation (443.648657ms)
+✔ real manual worker fresh commit checkpoint blocks role-ABA (166.738977ms)
+✔ real authorized manual worker retains source and idempotence with the existing permit (472.586034ms)
+✔ manual read worker remains read-only without a write permit (308.061469ms)
+✔ manual projection refuses revoked permission before creating its derived archive (192.188048ms)
+✔ manual projection rechecks after async imports and at publication, retaining its source (147.822953ms)
+✔ manual projection revocation during staging cannot replace the derived archive (81.062232ms)
+✔ revocation after the real authorized source commit preserves it and defers only its projection (754.924067ms)
+✔ original manual HTTP route forwards live header editor and primary checks to its write worker (18.634927ms)
+✔ background manual projection worker requires fresh primary authority (1032.145963ms)
+✔ background projection cannot publish a staged file after primary epoch changes (412.424529ms)
+✔ background projection scheduler forwards a current primary callback (18.631785ms)
+✔ deep request cannot start a write after the original snapshot crossed a restored role (5.030132ms)
+✔ deep worker callback stays revoked and its late report cannot become current (0.815932ms)
+✔ queued original settings cannot start under a new authority after immediate revocation (4.972863ms)
+✔ actual worker commit handshake cannot revive an authorize callback that returns true after revocation (260.791555ms)
+✔ identical readonly requests share within an authority but cannot join an older authority promise (389.384932ms)
+✔ fresh authorized requests preserve normal HTTP reports, settings and original request idempotence (407.471598ms)
+✔ market archive refuses a stale primary even at the staged rename and preserves authorized retries (1475.113121ms)
+✔ holdings witness rejects old routes, earlier calls, writes and other views; query order remains compatible (5.814007ms)
+✔ holdings witness preserves pending/rejected outcomes instead of treating a request start as completion (6.641944ms)
+✔ the native declared book remains readable while supplier valuation is held, and observes revocation and later writes (3227.987789ms)
+✔ original watch rejects truncated-stage, retries the unsent event and restores dedupe on restart (46.089846ms)
+✔ original watch rejects directory-sync, retries the unsent event and restores dedupe on restart (12.703561ms)
+✔ an empty first boot reports an uninitialized optional dedupe file without a false load failure (5.775104ms)
+✔ missing dedupe history with existing positions keeps the replay limitation visible (1.089188ms)
+✔ a corrupt dedupe file is an actual error and is not replaced by an empty history (0.871318ms)
+✔ permission errors remain visible instead of being classified as a first boot (0.76137ms)
+✔ a valid existing dedupe file is read without refresh, rewrite or reset (1.214908ms)
+[holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+[holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+[holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+[holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+[holdings] 风控去重记录缺失，无法确认既往提醒；当前风险照常核验，首次可能重推，请保留后续生成的状态文件
+✔ 失败的资产簿提交拒绝成功、回滚内存并保留原文件及流水；重试和重启读到同一份记录 (18.842222ms)
+✔ 拒绝损坏的编辑输入后，随后的有效保存不会夹带先前修改 (6.132801ms)
+✔ 两台隔离客户端通过同一 HTTP 资产簿保存与读回，写盘失败时保留上次资金及边界 (1684.564086ms)
+✔ holdings HTTP rejects missing, coercible and misplaced switches without changing the book or dispatching (2806.22727ms)
+✔ holdings HTTP preserves explicit booleans and the existing add, lock, update and read contracts (8594.597657ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17369.376891

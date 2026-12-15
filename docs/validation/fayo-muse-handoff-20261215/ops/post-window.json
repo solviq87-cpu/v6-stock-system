@@ -1,0 +1,16 @@
+{
+  "asOf": "2026-12-15T14:45:59.545Z",
+  "source": "quote_source_probe",
+  "readable": true,
+  "bytes": 62047,
+  "phase": "partial",
+  "referenceDay": "2026-12-15",
+  "lastAttemptAt": "2026-12-15T14:09:26.859Z",
+  "lastSuccessAt": "2026-12-15T08:27:49.692Z",
+  "nextRetryAt": "2026-12-15T14:41:14.505Z",
+  "consecutiveMisses": 5,
+  "lastAttemptIssue": "archive-failed",
+  "circuitState": "降级/重试中",
+  "coverageCount": 12,
+  "historyCount": 19
+}

@@ -1,0 +1,21 @@
+{
+  "fixture": "single ASCII padding; only file length matched",
+  "node": "v22.13.1",
+  "bytes": 83234527,
+  "read": {
+    "system": 400046972,
+    "heap": 316812445,
+    "oneByteBelowRejected": true
+  },
+  "write": {
+    "system": 316812445,
+    "heap": 150343391,
+    "oneByteBelowRejected": true
+  },
+  "saved": true,
+  "code": null,
+  "http": null,
+  "unchanged": false,
+  "oldRevision": 1,
+  "newRevision": 2
+}

@@ -1,0 +1,2 @@
+42.b matched DAT independently, exact daily deltas ['673/2091', '5341/22292', '2614/13945', '14533/27880', '10891/27890']
+two-sided sign flips 2 of 32 with no claim of cross-day independence

@@ -1,0 +1,14 @@
+✔ D4 same-date SSE+SZSE combine restores panel contract, scope excludes BSE (3.706887ms)
+✔ D4 single exchange is partial and never impersonates the SSE+SZSE total (1.000296ms)
+✔ D4 different exchange dates are not merged into one total (0.347736ms)
+✔ D4 renders original legacy scope and date and labels only verified two-exchange totals (75.136807ms)
+✔ D4 an exchange error leaves only the other exchange in the same-snapshot display (0.671735ms)
+✔ D4 state HTTP keeps the exchange receipt and guards the historical renderer against unknown balances (1224.024908ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2619.599228

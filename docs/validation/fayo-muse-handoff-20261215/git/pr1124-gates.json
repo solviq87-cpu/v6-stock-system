@@ -1,0 +1,216 @@
+{
+  "baseRefName": "dev",
+  "headRefName": "dtl/original-two-batch-runtime-20261215",
+  "headRefOid": "154f07c8a3b389a22c4fc3e5042a5dd1bb3b471b",
+  "isDraft": false,
+  "mergeCommit": null,
+  "mergeStateStatus": "CLEAN",
+  "mergeable": "MERGEABLE",
+  "mergedAt": null,
+  "number": 1124,
+  "potentialMergeCommit": {
+    "oid": "193c73d2dcc224d11c77e30d7add55dcbbfffd7b"
+  },
+  "reviewDecision": "",
+  "state": "OPEN",
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:02:50Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557742767/job/152588770479",
+      "name": "verify-web",
+      "startedAt": "2026-12-15T14:01:52Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:03:04Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557742721/job/152588767815",
+      "name": "commit-status-coverage",
+      "startedAt": "2026-12-15T14:01:51Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 PR Commit Coverage"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:01:54Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557724714/job/152588703591",
+      "name": "select",
+      "startedAt": "2026-12-15T14:01:46Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 Per-Commit Smoke"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:31:22Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557742701/job/152588768141",
+      "name": "visual-geometry",
+      "startedAt": "2026-12-15T14:01:51Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 UI Browser Geometry"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:03:08Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557742767/job/152589521971",
+      "name": "cloud-records-backup-preflight",
+      "startedAt": "2026-12-15T14:02:53Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:02:12Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557724714/job/152588851053",
+      "name": "per-sha-f3d8a0c47399cef326316afe433cbd6ad0333973",
+      "startedAt": "2026-12-15T14:01:58Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 Per-Commit Smoke"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:02:09Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557724714/job/152588851109",
+      "name": "per-sha-a7f1a530bd9df5f5d66b95ae3a923cb4c841f8f0",
+      "startedAt": "2026-12-15T14:01:58Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 Per-Commit Smoke"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:02:30Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557724714/job/152588851089",
+      "name": "per-sha-154f07c8a3b389a22c4fc3e5042a5dd1bb3b471b",
+      "startedAt": "2026-12-15T14:01:58Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 Per-Commit Smoke"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:03:05Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557742767/job/152589521955",
+      "name": "cloud-records-ledger-anchor-audit",
+      "startedAt": "2026-12-15T14:02:53Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:02:44Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557724714/job/152589287664",
+      "name": "per-commit-evidence",
+      "startedAt": "2026-12-15T14:02:34Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 Per-Commit Smoke"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:03:07Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557742767/job/152589521943",
+      "name": "cloud-records-cas-client",
+      "startedAt": "2026-12-15T14:02:54Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:03:16Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557742767/job/152589522053",
+      "name": "cloud-records-real-login",
+      "startedAt": "2026-12-15T14:02:54Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:03:13Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557742767/job/152589521953",
+      "name": "cloud-records-http-auth",
+      "startedAt": "2026-12-15T14:02:54Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:03:06Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557742767/job/152589522017",
+      "name": "cloud-records-cas",
+      "startedAt": "2026-12-15T14:02:53Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:03:05Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557742767/job/152589522160",
+      "name": "cloud-ledger-failclosed",
+      "startedAt": "2026-12-15T14:02:53Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:03:07Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557742767/job/152589522030",
+      "name": "workbuddy-readonly-audit",
+      "startedAt": "2026-12-15T14:02:53Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:03:15Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557742767/job/152589522056",
+      "name": "a-share-session-data-quality",
+      "startedAt": "2026-12-15T14:02:54Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:03:11Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557742767/job/152589522014",
+      "name": "multi-source-data-lineage",
+      "startedAt": "2026-12-15T14:02:53Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T14:13:24Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557742767/job/152589522113",
+      "name": "verify",
+      "startedAt": "2026-12-15T14:02:53Z",
+      "status": "COMPLETED",
+      "workflowName": "V6 CI"
+    },
+    {
+      "__typename": "StatusContext",
+      "context": "v6/per-commit-smoke",
+      "startedAt": "2026-12-15T14:02:41Z",
+      "state": "SUCCESS",
+      "targetUrl": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49557724714/attempts/1"
+    }
+  ],
+  "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/1124"
+}

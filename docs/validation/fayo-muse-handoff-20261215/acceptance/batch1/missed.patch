@@ -1,0 +1,202 @@
+--- a/V6_BO/server.js
++++ b/V6_BO/server.js
+@@ -15712,15 +15712,20 @@
+   if (_lastMissLearnDay === day) return;
+   const hh = new Date().getHours();
+   if (hh < 15) return;   // 只收盘后跑
+-  _lastMissLearnDay = day;
+   try {
+-    const ztItems = (S.ztPool || []).filter(z => z && z.code);
+-    if (!ztItems.length) return;
++    const now=Date.now();
++    if (!require('./src/core/learning-outcome-integrity').currentClosedLimitPool(S,day,now)) return;
++    const ztItems = S.ztPool;
+     const ztSet = new Set(ztItems.map(z => z.code));
+     const aucSet = new Set();
+     for (const r of (loadAuctionLog() || [])) if (String(r.date || '').replace(/-/g, '') === day && r.code && r.tier !== 'sub') aucSet.add(r.code);
+     const sentSet = new Set();
+-    for (const e of (S.ztSentLog || [])) if (e && e.code && (e.type === 'rush' || e.type === 'seal')) sentSet.add(e.code);
++    // The retained sentinel tail spans restarts and can include yesterday.
++    for (const e of (S.ztSentLog || [])) {
++      if (!e?.code || (e.type !== 'rush' && e.type !== 'seal') ||
++          !Number.isSafeInteger(e.at) || e.at <= 0 || e.at > now) continue;
++      if (new Date(e.at + 28800000).toISOString().slice(0,10).replace(/-/g,'') === day) sentSet.add(e.code);
++    }
+     const disc = new Set([...aucSet, ...sentSet].filter(c => ztSet.has(c)));
+     const featOf = z => {
+       const s = ((S.stocks || []).find(x => x.code === z.code)) || {};
+@@ -15772,10 +15777,16 @@
+       chipPeakMedian: _median(missF.map(f => f.chipPeak && f.chipPeak.peakRatio != null ? f.chipPeak.peakRatio : null).filter(v => v != null)),
+       volUpDnMedian: _median(missF.map(f => f.volTen && f.volTen.upDnRatio != null ? f.volTen.upDnRatio : null).filter(v => v != null))
+     };
+-    const observation={day,sealed:ztItems.length,discovered:disc.size,missed:missF.length,diff,missList:missF.map(f=>f.code),summary};
++    // Path absence cannot establish a rejected or unselected strategy decision.
++    const foundList=discF.map(f=>f.code);
++    const discovery={observedAt:now,scope:'retained-auction-and-sentinel',completeScanVerified:false,
++      auction:foundList.filter(code=>aucSet.has(code)),sentinel:foundList.filter(code=>sentSet.has(code))};
++    const observation={day,sealed:ztItems.length,discovered:disc.size,missed:missF.length,diff,
++      foundList,discovery,missList:missF.map(f=>f.code),summary};
+     prev.days = (prev.days || []).concat([observation]).slice(-120);
+     prev.updatedAt = new Date().toISOString();
+-    atomicWrite(LEARN_MISSED_FILE, JSON.stringify(prev));
++    if (!atomicWrite(LEARN_MISSED_FILE, JSON.stringify(prev))) return;
++    _lastMissLearnDay = day;
+     const rc = {};
+     for (const f of missF) { const k = String(f.reason || 'D').slice(0, 1); rc[k] = (rc[k] || 0) + 1; }
+     console.log(`[learn-missed] ${day} 涨停 ${ztItems.length} · 发现 ${disc.size} · 漏网 ${missF.length}（${JSON.stringify(rc)}）· 区分条件 ${diff.length} 条`);
+--- a/V6_BO/src/core/learning-outcome-integrity.js
++++ b/V6_BO/src/core/learning-outcome-integrity.js
+@@ -84,6 +84,38 @@
+ function validNext(signal){return temporalNext(signal)&&typeof signal.nd.hit==='boolean';}
+ function validSameDay(s){const r=s?.resolved,d=iso(s?.date);return !!d&&!badWithQuality(s)&&!badWithQuality(r)&&!badWithQuality(r?.integrity)&&!hasBadIdentity(s,s)&&!hasBadIdentity(r,s)&&tradeDay(d)&&iso(r?.date)===d&&finite(r?.nextPct)&&finite(r?.maxGain)&&typeof r?.hit==='boolean'&&typeof r?.limitUp==='boolean';}
+ function hasOutcome(s){return s?.type==='auczt'?validSameDay(s):validNext(s);}
++function closedPoolReceipt(z,state,d,now){
++ const original=z.researchEvidence,source=state.ztPoolSourceStatus;
++ // A receipt before this session closed can still describe an intraday seal.
++ if(original.tradeDate!==d||!time(original.receivedAt)||original.receivedAt>now||
++    original.receivedAt<Date.parse(d+'T15:00:00+08:00')||
++    ['tradeDate','sourceTradeDate'].some(k=>Object.hasOwn(z,k)&&iso(z[k])!==d)||
++    Object.hasOwn(z,'receivedAt')&&z.receivedAt!==original.receivedAt)return false;
++ // Supplementary market snapshots have their own source receipt, distinct
++ // from the Eastmoney pool and its generation.
++ if(z.src==='em'){
++  return original.source==='em'&&z.sourceTradeDate===d&&z.tradeDate===d&&z.receivedAt===original.receivedAt&&
++   state.ztPoolFetchOk===true&&source?.status==='ready'&&!badWithQuality(source)&&
++   (!Object.hasOwn(state,'ztPoolFetchedAt')||state.ztPoolFetchedAt===original.receivedAt)&&
++   source.sourceTradeDate===d&&source.requestedTradeDate===d&&source.receivedAt===original.receivedAt;
++ }
++ return z.src==='derive'&&z.quoteSource===original.source&&
++  require('./limit-up-supplement').eligibleSupplementRows([z],d,now).length===1;
++}
++// The missed-seal denominator is a pool, not a filtered shortlist. A bad row
++// invalidates the observation for this tick instead of shrinking its scope.
++function currentClosedLimitPool(state,registrationDay,now){
++ const d=iso(registrationDay),seen=new Set();
++ if(!d||!time(now)||new Date(now+28800000).toISOString().slice(0,10)!==d||
++    iso(state?.ztDay)!==d||!Array.isArray(state.ztPool)||!state.ztPool.length)return false;
++ for(const z of state.ztPool){
++  if(typeof z?.code!=='string'||!/^\d{6}$/.test(z.code)||seen.has(z.code)||!z.researchEvidence||
++     badWithQuality(z)||badWithQuality(z.researchEvidence)||hasBadIdentity(z,z)||hasBadIdentity(z.researchEvidence,z)||
++     !closedPoolReceipt(z,state,d,now))return false;
++  seen.add(z.code);
++ }
++ return true;
++}
+ // A dated card may remain visible after a failed or empty refresh. Only
+ // register members of this exact day's original pool, without retiming them.
+ function currentRelayRows(type,rows,state,registrationDay,now){
+@@ -93,28 +125,13 @@
+     iso(yi?state.yierAsOf:state.lianbanAsOf)!==d||!Array.isArray(rows)||!Array.isArray(state.ztPool))return [];
+  const pool=new Map();
+  for(const z of state.ztPool)if(z?.code)pool.set(z.code,pool.has(z.code)?null:z);
+- const source=state.ztPoolSourceStatus;
+  return rows.filter(x=>{
+   const z=pool.get(x?.code),original=z?.researchEvidence,card=x?.researchEvidence;
+   if(!z||!original||!card||!/^\d{6}$/.test(x.code)||badWithQuality(z)||badWithQuality(original)||badWithQuality(card)||
+      hasBadIdentity(z,x)||hasBadIdentity(original,x)||!finite(x.price)||x.price<=0||x.price!==z.price||
+      x.level!==z.limitUpCount||!(yi?x.level===1:[2,3].includes(x.level)))return false;
+-  // A receipt before this session closed can still describe an intraday seal.
+-  if(card.tradeDate!==d||original.tradeDate!==d||!time(card.receivedAt)||card.receivedAt>now||
+-     card.receivedAt<Date.parse(d+'T15:00:00+08:00')||
+-     card.receivedAt!==original.receivedAt||!card.source||card.source!==original.source||
+-     ['tradeDate','sourceTradeDate'].some(k=>Object.hasOwn(z,k)&&iso(z[k])!==d)||
+-     Object.hasOwn(z,'receivedAt')&&z.receivedAt!==original.receivedAt)return false;
+-  // Supplementary market snapshots have their own source receipt, distinct
+-  // from the Eastmoney pool and its generation.
+-  if(z.src==='em'){
+-   return original.source==='em'&&z.sourceTradeDate===d&&z.tradeDate===d&&z.receivedAt===original.receivedAt&&
+-    state.ztPoolFetchOk===true&&source?.status==='ready'&&!badWithQuality(source)&&
+-    (!Object.hasOwn(state,'ztPoolFetchedAt')||state.ztPoolFetchedAt===original.receivedAt)&&
+-    source.sourceTradeDate===d&&source.requestedTradeDate===d&&source.receivedAt===original.receivedAt;
+-  }
+-  return z.src==='derive'&&z.quoteSource===original.source&&
+-   require('./limit-up-supplement').eligibleSupplementRows([z],d,now).length===1;
++  return card.tradeDate===d&&card.receivedAt===original.receivedAt&&!!card.source&&
++   card.source===original.source&&closedPoolReceipt(z,state,d,now);
+  });
+ }
+ // Registration provenance is separate from the price outcome: a failed
+@@ -171,4 +188,4 @@
+    independentlyVerifiedStrategyEffect:null,verifiedProductionImprovement:null,sourceAuthenticityCertified:false,
+    autoPromotionApproved:false,canTrade:false,note:'标签时序及结构完整不等于真实收益或独立样本外改善；原失败、旧标签及缺口保留'}};
+ }
+-module.exports={currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,statusCategory,status};
++module.exports={currentClosedLimitPool,currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,statusCategory,status};
+--- a/V6_BO/tests/assistant-research-producer.test.js
++++ b/V6_BO/tests/assistant-research-producer.test.js
+@@ -29,7 +29,9 @@
+   }
+   const c={fs,path,__dirname:dir,process:{env:{V6_PUSH_OUTCOME_ROOT:dir}},require:serverRequire,Date:Clock,
+     S:{config:preferences===null?{}:{investmentAssistant:readAssistantPreferences(preferences)},stocks:[{code:'600000',name:'原样本',price:10,preClose:9,pct:10,open:9,turnover:1}],
+-      ztPool:[{code:'600000',name:'原样本',firstSeal:'093500'}],ztSentLog:[]},
++      ztDay:date,ztPool:[{code:'600000',name:'原样本',firstSeal:'093500',src:'derive',quoteSource:'tencent',
++        tradeDate:'2026-11-12',quoteAt:stamp('15:00'),receivedAt:stamp('15:01'),
++        researchEvidence:{source:'tencent',tradeDate:'2026-11-12',receivedAt:stamp('15:01')}}],ztSentLog:[]},
+     todayStr:()=>day,userConfigStore:{verify:()=>true},isReplica:()=>false,privReady:()=>true,isTradeDay:()=>true,
+     KLINE_CACHE:cache,_kbfProg:{day:date,scanned:1,added:1,fail:0},laDb:()=>learning,zpDb:()=>({n:3}),empTable:()=>({}),EMP_BUCKETS:[],
+     bigMoneyStats:()=>null,similarStats:()=>null,trendStats:()=>null,learnFusedReport:()=>({fusedN:0,rows:[]}),
+@@ -137,3 +139,64 @@
+   assert.equal(typeof h.jobs[0].options.beforeSend,'function');assert.equal(h.jobs[0].options.beforeSend().ok,false);
+   assert.equal(fs.readFileSync(file,'utf8'),'{broken');assert.equal(fs.readdirSync(h.dir).some(name=>name.includes('.corrupt-')),false);
+ });
++
++test('missed seals scope discovery to retained same-day events and preserve known identities',t=>{
++  const h=harness(t),{S}=h.c;
++  for(const code of ['600001','600002','600003','600004','600005','600006'])S.ztPool.push({...S.ztPool[0],code});
++  h.c.loadAuctionLog=()=>[{date,code:'600001'},{date,code:'600002',tier:'sub'},{date:'20261111',code:'600003'}];
++  S.ztSentLog=[
++    {code:'600000',type:'seal',at:stamp('13:30','20261111')},
++    {code:'600001',type:'rush',at:stamp('10:05')},
++    {code:'600003',type:'seal',at:stamp('10:10')},
++    {code:'600003',type:'seal',at:stamp('10:15')},
++    {code:'600004',type:'rush',at:stamp('18:00')},
++    {code:'600005',type:'rush'},
++    {code:'600006',type:'surge',at:stamp('10:20')}];
++  h.run('missed');
++  const row=JSON.parse(fs.readFileSync(h.file('missed'),'utf8')).days[0];
++  assert.equal(row.discovered,2);
++  assert.deepEqual(row.foundList,['600001','600003']);
++  assert.deepEqual(row.missList,['600000','600002','600004','600005','600006']);
++  assert.deepEqual(row.discovery.auction,['600001']);
++  assert.deepEqual(row.discovery.sentinel,['600001','600003']);
++  assert.equal(row.discovery.completeScanVerified,false);
++  assert.equal(row.discovered+row.missed,row.sealed);
++  assert.equal(h.jobs.length,1);
++  assert.equal(h.jobs[0].options.beforeSend().ok,true);
++});
++
++test('missed seals wait for one dated complete pool instead of locking on empty or stale observations',t=>{
++  const h=harness(t),{S}=h.c,row=S.ztPool[0];
++  for(const pool of [[],[row,row],[{...row,quoteAt:stamp('14:59')}],[{...row,tradeDate:'2026-11-11'}],
++    [{...row,receivedAt:stamp('18:00')}],[{...row,researchEvidence:null}],[{...row,sourceConflict:true}]]){
++    S.ztPool=pool;h.run('missed');
++    assert.equal(fs.existsSync(h.file('missed')),false);
++    assert.equal(h.jobs.length,0);
++  }
++  S.ztPool=[row];S.ztDay='20261111';h.run('missed');assert.equal(h.jobs.length,0);
++  S.ztDay=date;h.run('missed');h.run('missed');
++  assert.equal(h.jobs.length,1);
++  assert.equal(JSON.parse(fs.readFileSync(h.file('missed'),'utf8')).days.length,1);
++});
++
++test('missed seals require the matching EM close receipt and reject the retained pool on a later day',t=>{
++  const h=harness(t),{S}=h.c,day='2026-11-12',receivedAt=stamp('15:05');
++  S.ztPool=[{code:'600000',src:'em',tradeDate:day,sourceTradeDate:day,receivedAt,
++    researchEvidence:{tradeDate:day,source:'em',receivedAt}}];
++  S.ztPoolFetchOk=true;
++  S.ztPoolSourceStatus={status:'ready',requestedTradeDate:day,sourceTradeDate:day,receivedAt:stamp('14:50')};
++  h.run('missed');assert.equal(h.jobs.length,0);assert.equal(fs.existsSync(h.file('missed')),false);
++  S.ztPoolSourceStatus.receivedAt=receivedAt;
++  h.run('missed');assert.equal(h.jobs.length,1);
++  h.setDay('20261113');h.setClock(stamp('17:00','20261113'));
++  h.run('missed');assert.equal(h.jobs.length,1);
++});
++
++test('missed seals only lock and queue once the daily observation is durable',t=>{
++  const h=harness(t),write=h.c.atomicWrite;
++  h.c.atomicWrite=()=>false;h.run('missed');
++  assert.equal(h.jobs.length,0);assert.equal(fs.existsSync(h.file('missed')),false);
++  h.c.atomicWrite=write;h.run('missed');h.run('missed');
++  assert.equal(h.jobs.length,1);
++  assert.equal(JSON.parse(fs.readFileSync(h.file('missed'),'utf8')).days.length,1);
++});

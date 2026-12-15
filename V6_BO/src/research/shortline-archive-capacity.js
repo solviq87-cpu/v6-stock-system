@@ -33,12 +33,27 @@ function extendedArchiveHeadroom(bytes,stage,availableBytes,heapBytes){
  const heapNeed=(stage==='read'?3:1)*bytes+64*MiB;
  return Number.isSafeInteger(availableBytes)&&availableBytes>=systemNeed&&Number.isSafeInteger(heapBytes)&&heapBytes>=heapNeed;
 }
+// Only measured numeric resource fields leave the private archive boundary.
+function safeMemoryPressure(value){
+ if(!value||typeof value!=='object'||Array.isArray(value))return null;
+ const {bytes,stage,availableBytes,heapBytes}=value;
+ if(!Number.isSafeInteger(bytes)||bytes<=LEGACY_ARCHIVE_BYTES||bytes>MAX_ARCHIVE_BYTES||
+   !['read','write'].includes(stage)||!Number.isSafeInteger(availableBytes)||availableBytes<0||
+   !Number.isSafeInteger(heapBytes)||heapBytes<0||extendedArchiveHeadroom(bytes,stage,availableBytes,heapBytes))return null;
+ return {bytes,stage,availableBytes,heapBytes,systemRequiredBytes:(stage==='read'?4:3)*bytes+64*MiB,
+   heapRequiredBytes:(stage==='read'?3:1)*bytes+64*MiB};
+}
+function receiptMemoryPressure(receipt){
+ return receipt?.ok===false&&receipt.code==='MARKET_ARCHIVE_MEMORY_PRESSURE'&&receipt.httpStatus===503?
+   safeMemoryPressure(receipt.archiveMemoryPressure):null;
+}
 function assertExtendedArchiveHeadroom(bytes,stage){
  if(bytes<=LEGACY_ARCHIVE_BYTES)return;
  const available=typeof process.availableMemory==='function'?process.availableMemory():0;
  const heap=v8.getHeapStatistics();
  if(!extendedArchiveHeadroom(bytes,stage,available,heap.heap_size_limit-heap.used_heap_size))
-  throw Object.assign(Error('研究档案扩容暂缓：运行内存余量不足，保留已有记录'),{httpStatus:503,code:'SHORTLINE_ARCHIVE_MEMORY_PRESSURE'});
+  throw Object.assign(Error('研究档案扩容暂缓：运行内存余量不足，保留已有记录'),{httpStatus:503,code:'SHORTLINE_ARCHIVE_MEMORY_PRESSURE',
+    archiveMemoryPressure:safeMemoryPressure({bytes,stage,availableBytes:available,heapBytes:heap.heap_size_limit-heap.used_heap_size})});
 }
 // Preserve the byte-exact v1 envelope and digest contract. Serialize state once,
 // count UTF-8 bytes before building the final envelope; never truncate records.
@@ -85,4 +100,4 @@ function receiptCapacityState(receipt){
  if(receipt?.ok===false&&receipt.code==='MARKET_ARCHIVE_CAPACITY'&&receipt.httpStatus===413&&receipt.archiveCapacityState==='over-limit')return 'over-limit';
  return null;
 }
-module.exports={MAX_ARCHIVE_BYTES,WARN_REMAINING_BYTES,CRITICAL_REMAINING_BYTES,STAMP_BUFFER_BYTES,capacityState,safeCapacityState,encodeArchive,archiveStamp,receiptCapacityState,extendedArchiveHeadroom,assertExtendedArchiveHeadroom};
+module.exports={safeMemoryPressure,receiptMemoryPressure,MAX_ARCHIVE_BYTES,WARN_REMAINING_BYTES,CRITICAL_REMAINING_BYTES,STAMP_BUFFER_BYTES,capacityState,safeCapacityState,encodeArchive,archiveStamp,receiptCapacityState,extendedArchiveHeadroom,assertExtendedArchiveHeadroom};

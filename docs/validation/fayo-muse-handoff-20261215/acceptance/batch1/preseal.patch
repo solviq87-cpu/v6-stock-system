@@ -1,0 +1,106 @@
+--- a/V6_BO/server.js
++++ b/V6_BO/server.js
+@@ -15669,7 +15669,9 @@
+ 
+ // lx：「涨停前发现」聚合（速览独立模块·仅开发者可见）——竞价预判 ∩ 涨停池 + 哨兵事件（起涨/冲板/封板）
+ function presealAggregate() {
+-  const day = todayStr().replace(/-/g, '');
++  const day = todayStr().replace(/-/g, ''),now=Date.now();
++  if (String(S.ztDay || '').replace(/-/g,'') !== day)
++    return {day,sealedN:null,preN:null,preRate:null,items:[],note:'当日涨停池尚未确认'};
+   const zt = new Map(((S.ztPool || []).filter(z => z && z.code)).map(z => [z.code, z]));
+   const fmt = ts => { try { return new Date(ts).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+   const seen = new Map();
+@@ -15680,7 +15682,7 @@
+   }
+   // ② 哨兵事件（S.ztSentLog 内存流水）
+   for (const e of (S.ztSentLog || [])) {
+-    if (!e || !e.code) continue;
++    if (!retainedSentinelEvent(e,day,now)) continue;
+     const inZt = zt.get(e.code);
+     if (e.type === 'surge') {
+       if (!seen.has(e.code)) seen.set(e.code, { code: e.code, name: e.name || '', via: '起涨', at: fmt(e.at), result: inZt ? '封板' : '未封' });
+@@ -15706,6 +15708,10 @@
+ // + 私密推送当日 top 区分条件，供人工/后续轮次转成侦测条件（次强档即今日产物）。
+ const LEARN_MISSED_FILE = path.join(__dirname, 'learn_missed_seals.json');
+ let _lastMissLearnDay = '';
++function retainedSentinelEvent(e,day,now) {
++  return !!e?.code && Number.isSafeInteger(e.at) && e.at > 0 && e.at <= now &&
++    new Date(e.at + 28800000).toISOString().slice(0,10).replace(/-/g,'') === day;
++}
+ function _median(a) { const s = [...a].sort((x, y) => x - y); const m = s.length; return m ? (m % 2 ? s[(m - 1) / 2] : (s[m / 2 - 1] + s[m / 2]) / 2) : null; }
+ function learnMissedSeals() {
+   const day = todayStr();
+@@ -15722,9 +15728,7 @@
+     const sentSet = new Set();
+     // The retained sentinel tail spans restarts and can include yesterday.
+     for (const e of (S.ztSentLog || [])) {
+-      if (!e?.code || (e.type !== 'rush' && e.type !== 'seal') ||
+-          !Number.isSafeInteger(e.at) || e.at <= 0 || e.at > now) continue;
+-      if (new Date(e.at + 28800000).toISOString().slice(0,10).replace(/-/g,'') === day) sentSet.add(e.code);
++      if (retainedSentinelEvent(e,day,now) && (e.type === 'rush' || e.type === 'seal')) sentSet.add(e.code);
+     }
+     const disc = new Set([...aucSet, ...sentSet].filter(c => ztSet.has(c)));
+     const featOf = z => {
+--- a/V6_BO/src/core/learning-outcome-integrity.js
++++ b/V6_BO/src/core/learning-outcome-integrity.js
+@@ -106,7 +106,7 @@
+ // invalidates the observation for this tick instead of shrinking its scope.
+ function currentClosedLimitPool(state,registrationDay,now){
+  const d=iso(registrationDay),seen=new Set();
+- if(!d||!time(now)||new Date(now+28800000).toISOString().slice(0,10)!==d||
++ if(!d||!tradeDay(d)||!time(now)||new Date(now+28800000).toISOString().slice(0,10)!==d||
+     iso(state?.ztDay)!==d||!Array.isArray(state.ztPool)||!state.ztPool.length)return false;
+  for(const z of state.ztPool){
+   if(typeof z?.code!=='string'||!/^\d{6}$/.test(z.code)||seen.has(z.code)||!z.researchEvidence||
+--- a/V6_BO/tests/assistant-research-producer.test.js
++++ b/V6_BO/tests/assistant-research-producer.test.js
+@@ -8,6 +8,7 @@
+ const date='20261112',stamp=(clock,ds=date)=>Date.parse(`${ds.slice(0,4)}-${ds.slice(4,6)}-${ds.slice(6,8)}T${clock}:00+08:00`);
+ function slice(from,to){const a=source.indexOf(from),b=source.indexOf(to,a);assert.ok(a>=0&&b>a,from);return source.slice(a,b);}
+ const entries=slice(source.includes('function researchNotificationOptions(')?'function researchNotificationOptions(':'function buildLearnReport() {','// Durable market-only view:');
++const preseal=slice("function presealAggregate() {","const LEARN_MISSED_FILE =");
+ const missed=slice('const LEARN_MISSED_FILE =','setInterval(guard(\'learnMissed\'');
+ const atomic=slice('function atomicWrite(file, text, onFailure) {','// ⛔ 落盘失败统一留痕');
+ const timerStart=source.indexOf('  let learnReportBusy = false;'),timerEnd=source.indexOf('\n  }, 30000);',timerStart)+'\n  }, 30000);'.length;
+@@ -42,7 +43,7 @@
+     setInterval:(fn,ms)=>{timers.push({fn,ms});return timers.length;},
+     remedySkip:(...args)=>remedies.push(['skip',...args]),remedyDone:(...args)=>remedies.push(['done',...args]),
+     pushAll:(text,force,options)=>{jobs.push({text,force,options:{private:true,...options}});return true;}};
+-  vm.createContext(c);vm.runInContext(atomic+'\n'+entries+'\n'+missed+'\n'+source.slice(timerStart,timerEnd)+'\n'+startup+'\nglobalThis.runBoot=_learnReportStartupCheck;',c,{filename:serverFile});
++  vm.createContext(c);vm.runInContext(atomic+'\n'+entries+'\n'+preseal+'\n'+missed+'\n'+source.slice(timerStart,timerEnd)+'\n'+startup+'\nglobalThis.runBoot=_learnReportStartupCheck;',c,{filename:serverFile});
+   return {c,dir,cache,jobs,logs,learning,remedies,timers,
+     run:kind=>c[{learn:'pushLearnReport',missed:'learnMissedSeals',outcomes:'pushOutcomesReport'}[kind]](),
+     tick:()=>timers[0].fn(),boot:()=>c.runBoot(),setClock:value=>{currentTime=value;},setDay:value=>{day=value;},
+@@ -200,3 +201,31 @@
+   assert.equal(h.jobs.length,1);
+   assert.equal(JSON.parse(fs.readFileSync(h.file('missed'),'utf8')).days.length,1);
+ });
++
++test('preseal uses only current sentinel events and cannot mark a retained pool as today',t=>{
++  const h=harness(t),{S}=h.c;
++  S.ztSentLog=[{type:'seal',code:'600000',at:stamp('10:00','20261111')},
++    {type:'seal',code:'600002',at:stamp('18:00')},{type:'rush',code:'600003'},
++    {type:'rush',code:'600000',at:stamp('09:30')}];
++  const result=h.c.presealAggregate();
++  assert.equal(result.items.length,1);
++  assert.equal(result.items[0].via,'冲板');
++  assert.equal(result.preN,0,'a prior day seal cannot confirm today’s rush');
++  S.ztSentLog.push({type:'seal',code:'600000',at:stamp('09:35')});
++  assert.equal(h.c.presealAggregate().preN,1,'same-day seal confirms a retained rush');
++  S.ztDay='20261111';
++  const stale=h.c.presealAggregate();
++  assert.equal(stale.items.length,0);
++  assert.equal(stale.sealedN,null);assert.equal(stale.preRate,null);
++});
++
++test('a pool stamped on a weekend cannot be a new missed-seal session',t=>{
++  const h=harness(t),{S}=h.c,day='20261114',iso='2026-11-14';
++  h.setDay(day);h.setClock(stamp('17:00',day));
++  S.ztDay=day;
++  const receivedAt=stamp('15:10',day);
++  S.ztPool=[{code:'600000',src:'derive',quoteSource:'tencent',tradeDate:iso,
++    quoteAt:stamp('15:00',day),receivedAt,researchEvidence:{tradeDate:iso,receivedAt,source:'tencent'}}];
++  h.run('missed');
++  assert.equal(h.jobs.length,0);assert.equal(fs.existsSync(h.file('missed')),false);
++});

@@ -1,0 +1,1323 @@
+{
+  "ok": true,
+  "backup": "v6-fayo-backup-20261211091208-wb-allwriters-20261211.tar.gz",
+  "files": {
+    "config.json": {
+      "bytes": 950,
+      "matchesProduction": true
+    },
+    "config.json.guard": {
+      "bytes": 0,
+      "matchesProduction": true
+    },
+    "access.json": {
+      "bytes": 6001,
+      "matchesProduction": true
+    },
+    "paper.json": {
+      "bytes": 69892,
+      "matchesProduction": true
+    },
+    "review.json": {
+      "bytes": 73432,
+      "matchesProduction": true
+    },
+    "learn_history.json": {
+      "bytes": 9558,
+      "matchesProduction": true
+    },
+    "sentinel_log.json": {
+      "bytes": 1886,
+      "matchesProduction": false
+    },
+    "learnall.json": {
+      "bytes": 209679,
+      "matchesProduction": false
+    },
+    "pushlog.json": {
+      "bytes": 338383,
+      "matchesProduction": false
+    },
+    "durable/pushlog.json": {
+      "bytes": 338383,
+      "matchesProduction": false
+    },
+    "data/shortline-research/research.json": {
+      "bytes": 83118650,
+      "matchesProduction": false
+    }
+  },
+  "directories": {
+    "data/order-accounts": {
+      "fileCount": 4,
+      "directoryCount": 1,
+      "bytes": 245790,
+      "complete": true
+    },
+    "data/stock-research-watchlist": {
+      "fileCount": 2,
+      "directoryCount": 3,
+      "bytes": 1008,
+      "complete": true
+    },
+    "data/research-workspace": {
+      "fileCount": 44,
+      "directoryCount": 1,
+      "bytes": 482902,
+      "complete": true
+    },
+    "data/daily-pick-research": {
+      "fileCount": 39,
+      "directoryCount": 7,
+      "bytes": 109088,
+      "complete": true
+    },
+    "data/news-evidence": {
+      "fileCount": 4070,
+      "directoryCount": 1,
+      "bytes": 5415933,
+      "complete": true
+    }
+  },
+  "scopeSelection": [
+    {
+      "requestPathSha256": "587cb980af76fdc7e52369fd0b9d926dff266976b6f8ac631e358fecc49ff8cf",
+      "memberPathSha256": "3451085aab3c5ca43fd099b7440c66649163bb07a2210a50e5c22846fb56cb49",
+      "match": "posix-literal"
+    },
+    {
+      "requestPathSha256": "249248572775ab7f9faaa33d2b8b664916fdbb28d483222d127e279a8569235a",
+      "memberPathSha256": "669518d6d188383fef95bd986f96a9ea8143d52fe65ac67b2d4dd4955ced71d9",
+      "match": "posix-literal"
+    },
+    {
+      "requestPathSha256": "836fc7c5639fd69f7b7394cd98db5e8ac2d6c3c5fa362b62be2b0b016cf3565b",
+      "memberPathSha256": "1481a7128e2032a31b242e273b3b56fd735fc2c46efea2e7218319b0c40a6727",
+      "match": "posix-literal"
+    },
+    {
+      "requestPathSha256": "0ef89a7f00c1a76a18c3407d8a156680befad7e016416a0892889a9d3095af97",
+      "memberPathSha256": "d16ae1139c4774a1b75ab20de4af8268ab74d9fb3bf917fed3f5945c3fe9c39d",
+      "match": "posix-literal"
+    },
+    {
+      "requestPathSha256": "431815cb6c26a6d1ab51d1479935608649de9454261879eaacb3305ebf39e0f0",
+      "memberPathSha256": "e82b6b70a33012f1013859951c043f083ea280c16612ec607865fb871cdb5462",
+      "match": "posix-literal"
+    },
+    {
+      "requestPathSha256": "ad37a4d0ee83cbdeac649823a109d907993ac6cc9a9d7a7795698daac07f2dca",
+      "memberPathSha256": "717d1221c7f02ba75761bd0985419425ad0310e88ed91015329a07857d744477",
+      "match": "posix-literal"
+    },
+    {
+      "requestPathSha256": "63632afa0265e07b1711d05f19800a0ffc9a49ffc148234a974d11dfb0e6863a",
+      "memberPathSha256": "7260c0b1edd39e994956d0557a91d4d108a3d2e38a2e1224d83233b8e16f7d20",
+      "match": "posix-literal"
+    },
+    {
+      "requestPathSha256": "8b7d71019155baf53bd9c70735786d37f716801f9c661c2ea995680b2f507d3d",
+      "memberPathSha256": "9dc479ac194464ef7fb8921ee609b37d0ae77f3074e18ccfc8fffc86973b5946",
+      "match": "posix-literal"
+    },
+    {
+      "requestPathSha256": "0856da22cfdacdc1c7d601bf8da3d7971cef2c6206b9456f1ff6c85dd96b29b4",
+      "memberPathSha256": "7f786f910444811d73d5febc7fa2386cbf0831aa4a3bffe382268a06715a8a45",
+      "match": "posix-literal"
+    },
+    {
+      "requestPathSha256": "0c2c0af90005900d2a6b531d846399167f69873989bef39a0f5e8f124fac2a54",
+      "memberPathSha256": "585314d2b2f8558cbceb0d27dc11018839bef74f8b5554128f40a42183247483",
+      "match": "posix-literal"
+    },
+    {
+      "requestPathSha256": "631468190478f4adccdbbaafd39f069cf609b056a87b845a222eee829125f01c",
+      "memberPathSha256": "dcb1430a34d75a451052bd8dac1450a87c5b848afd58ead875a4f62128175c0a",
+      "match": "posix-literal"
+    },
+    {
+      "requestPathSha256": "37a49ba9a9d6c747f61d0ac502e34e68941a06a36bc04b1738a3b4bdee376338",
+      "memberPathSha256": "048451a4e63d10d7cdf56867c8934b724c7971105cfe52b9c3245b4bad113c49",
+      "match": "posix-literal"
+    },
+    {
+      "requestPathSha256": "b3dc443e06b03b2788316a73ce118136eb36a68c4025c6c20861172ff2619382",
+      "memberPathSha256": "c09cec5fd8d547b9054f29dfaa920a2154132d729adbde9dd8eca8539280e46d",
+      "match": "posix-literal"
+    },
+    {
+      "requestPathSha256": "43f46d80b58bc280c535de4bf6917dcafd045f91c98469a8e346887f701cfefa",
+      "memberPathSha256": "e6811f12b71cc49c504e50ee6f22159f3358d3972cb96124a0ccbb2472f6a366",
+      "match": "posix-literal"
+    },
+    {
+      "requestPathSha256": "91cf0660489351a8467e23b23fe5595e334e84acb0094a8d4462d9d6a961ac5c",
+      "memberPathSha256": "3c6a2e63f3b4c0b67bc4607dda19869af3b14f552b22ea7ada8f01f454aec0f1",
+      "match": "posix-literal"
+    },
+    {
+      "requestPathSha256": "812472117ca22d68eeb5a128bee35f3e1d9e011b200805da7b1700fe3c138337",
+      "memberPathSha256": "2fb1ca542f604dbafdb534e3d97acb99fd22237fcd3cdc18308d5c0c40635ddf",
+      "match": "posix-literal"
+    }
+  ],
+  "hardLinkRecovery": {
+    "selectedAliases": 0,
+    "dependencyMembers": 0,
+    "contentSource": "same-verified-archive-only",
+    "independentOrdinaryFiles": true
+  },
+  "archive": {
+    "sha256": "3589e06afde2e29a6388ed2b928c887522bcbc15cdd72edde4e4b85be78d1d93",
+    "members": 39810,
+    "expandedBytes": 977735680
+  },
+  "restoredManifest": {
+    "files": 4170,
+    "bytes": 90421535,
+    "sha256": "1ace7a5c309a9b5e4cdab56ad7c14bd9f41c875ef0b2af7a5408eddddfcd5cd7",
+    "recordsTruncated": true,
+    "complete": true
+  },
+  "restoredDirectoryManifest": {
+    "directories": 17,
+    "sha256": "9579dc37c46acc3d8b47cbda52f3766c080960dcef86f27c16b9f2c0d1fb0056",
+    "recordsTruncated": false,
+    "complete": true
+  },
+  "domainRoots": [
+    {
+      "id": "program",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 39810,
+          "restoredMemberCount": 4183,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "undefined-only",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 39810,
+          "restoredMemberCount": 4183,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        }
+      ]
+    },
+    {
+      "id": "two-notification-settings",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "undefined-only",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 39810,
+          "restoredMemberCount": 4183,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        }
+      ]
+    },
+    {
+      "id": "manual-holdings",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": false,
+          "physicalInsideTarget": null,
+          "archiveMemberCount": 0,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "reason": "not-present"
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": false,
+          "physicalInsideTarget": null,
+          "archiveMemberCount": 0,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "reason": "not-present"
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": false,
+          "physicalInsideTarget": null,
+          "archiveMemberCount": 0,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "reason": "not-present"
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": false,
+          "physicalInsideTarget": null,
+          "archiveMemberCount": 0,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "reason": "not-present"
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": false,
+          "physicalInsideTarget": null,
+          "archiveMemberCount": 0,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "reason": "not-present"
+        }
+      ]
+    },
+    {
+      "id": "paper-authority",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 5,
+          "restoredMemberCount": 5,
+          "completeDirectorySelection": true,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        }
+      ]
+    },
+    {
+      "id": "paper-companion",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 1,
+          "restoredMemberCount": 1,
+          "completeDirectorySelection": true,
+          "externalVolumeCovered": false,
+          "kind": "file",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": false,
+          "physicalInsideTarget": null,
+          "archiveMemberCount": 0,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "reason": "not-present"
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": false,
+          "physicalInsideTarget": null,
+          "archiveMemberCount": 0,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "reason": "not-present"
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": false,
+          "physicalInsideTarget": null,
+          "archiveMemberCount": 0,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "reason": "not-present"
+        }
+      ]
+    },
+    {
+      "id": "watchlists",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": false,
+          "physicalInsideTarget": null,
+          "archiveMemberCount": 0,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "reason": "not-present"
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 5,
+          "restoredMemberCount": 5,
+          "completeDirectorySelection": true,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        }
+      ]
+    },
+    {
+      "id": "workspace",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 45,
+          "restoredMemberCount": 45,
+          "completeDirectorySelection": true,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        }
+      ]
+    },
+    {
+      "id": "model-forecasts",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": true,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": false,
+          "physicalInsideTarget": null,
+          "archiveMemberCount": 0,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "reason": "not-present"
+        }
+      ]
+    },
+    {
+      "id": "shortline",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 1215,
+          "restoredMemberCount": 1,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        }
+      ]
+    },
+    {
+      "id": "adaptive",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": true,
+          "insideTarget": false,
+          "exists": null,
+          "physicalInsideTarget": null,
+          "archiveMemberCount": 0,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false
+        }
+      ]
+    },
+    {
+      "id": "original-freezes",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 46,
+          "restoredMemberCount": 46,
+          "completeDirectorySelection": true,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 5707,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        }
+      ]
+    },
+    {
+      "id": "close-review",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 1,
+          "restoredMemberCount": 1,
+          "completeDirectorySelection": true,
+          "externalVolumeCovered": false,
+          "kind": "file",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 1,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "file",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 17,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 13,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": false,
+          "physicalInsideTarget": null,
+          "archiveMemberCount": 0,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "reason": "not-present"
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 39810,
+          "restoredMemberCount": 4183,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        }
+      ]
+    },
+    {
+      "id": "notification-ledger",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 1,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "file",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 1,
+          "restoredMemberCount": 1,
+          "completeDirectorySelection": true,
+          "externalVolumeCovered": false,
+          "kind": "file",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 1,
+          "restoredMemberCount": 1,
+          "completeDirectorySelection": true,
+          "externalVolumeCovered": false,
+          "kind": "file",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 130,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        }
+      ]
+    },
+    {
+      "id": "risk-and-evidence",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 6080,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 5707,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 4071,
+          "restoredMemberCount": 4071,
+          "completeDirectorySelection": true,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        }
+      ]
+    },
+    {
+      "id": "model-and-learning",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 1,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "file",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 1,
+          "restoredMemberCount": 1,
+          "completeDirectorySelection": true,
+          "externalVolumeCovered": false,
+          "kind": "file",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 1,
+          "restoredMemberCount": 1,
+          "completeDirectorySelection": true,
+          "externalVolumeCovered": false,
+          "kind": "file",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 1,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "file",
+          "pathIsPhysical": true
+        }
+      ]
+    },
+    {
+      "id": "research-source-history",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 39,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 5,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 13,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 5,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 0,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": false,
+          "physicalInsideTarget": null,
+          "archiveMemberCount": 0,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "reason": "not-present"
+        },
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": false,
+          "insideTarget": true,
+          "exists": true,
+          "physicalInsideTarget": true,
+          "archiveMemberCount": 4,
+          "restoredMemberCount": 1,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false,
+          "kind": "directory",
+          "pathIsPhysical": true
+        }
+      ]
+    },
+    {
+      "id": "platform-records",
+      "scope": "fixed-enumerated-original-source-roots",
+      "effectiveRootInventoryComplete": false,
+      "domainApplicabilityCertified": false,
+      "environmentRestorationCertified": false,
+      "roots": [
+        {
+          "configured": false,
+          "envSemantics": "logical-or",
+          "fallbackUsed": true,
+          "derived": false,
+          "valid": true,
+          "notConfigured": true,
+          "insideTarget": false,
+          "exists": null,
+          "physicalInsideTarget": null,
+          "archiveMemberCount": 0,
+          "restoredMemberCount": 0,
+          "completeDirectorySelection": false,
+          "externalVolumeCovered": false
+        }
+      ]
+    }
+  ],
+  "originalReaders": {
+    "scope": "fixed-reviewed-original-reader-subset",
+    "allDomainConsumersCertified": false,
+    "originalDomainCoverageCertified": false,
+    "validatedReaders": 8,
+    "rejectedReaders": 0,
+    "results": [
+      {
+        "domain": "settings",
+        "reader": "openUserConfigStore.verify",
+        "status": "validated",
+        "revision": 10,
+        "authorityIdentityIsIsolatedCopy": true,
+        "readOnly": true
+      },
+      {
+        "domain": "settings",
+        "reader": "readPersistedPrincipalIdentity",
+        "status": "validated",
+        "readOnly": true
+      },
+      {
+        "domain": "two-notification-settings",
+        "reader": "routeDiagnostics",
+        "status": "validated",
+        "environmentRestorationCertified": false,
+        "notificationSent": false,
+        "readOnly": true
+      },
+      {
+        "domain": "watchlists",
+        "reader": "createFastStockWatch.read",
+        "status": "not-in-restored-scope",
+        "readOnly": true
+      },
+      {
+        "domain": "watchlists",
+        "reader": "readResearchWatchlist",
+        "status": "validated",
+        "readOnly": true
+      },
+      {
+        "domain": "workspace",
+        "reader": "research-workspace-store.readEvents",
+        "status": "validated",
+        "events": 43,
+        "validationScope": "original-journal-chain-only",
+        "readOnly": true
+      },
+      {
+        "domain": "model-forecasts",
+        "reader": "research-workspace-store.readEvents",
+        "status": "not-in-restored-scope",
+        "readOnly": true
+      },
+      {
+        "domain": "original-freezes",
+        "reader": "research-workspace-store.readEvents/day",
+        "status": "validated",
+        "days": 6,
+        "events": 33,
+        "validationScope": "original-daily-journal-chains-only",
+        "outcomeSemanticsCertified": false,
+        "readOnly": true
+      },
+      {
+        "domain": "risk-and-evidence",
+        "reader": "news-evidence-journal.readJournal",
+        "status": "validated",
+        "events": 4070,
+        "validationScope": "original-news-journal-chain-only",
+        "readOnly": true
+      },
+      {
+        "domain": "paper-authority",
+        "reader": "createPaperApplicationService.read+rejectionAudit.storageFiles",
+        "status": "validated",
+        "accountMutations": 0,
+        "readOnly": true
+      },
+      {
+        "domain": "program",
+        "status": "unsupported",
+        "reason": "NO_FIXED_REVIEWED_READ_ONLY_ADAPTER",
+        "readOnly": true
+      },
+      {
+        "domain": "manual-holdings",
+        "status": "unsupported",
+        "reason": "NO_FIXED_REVIEWED_READ_ONLY_ADAPTER",
+        "readOnly": true
+      },
+      {
+        "domain": "paper-companion",
+        "status": "unsupported",
+        "reason": "NO_FIXED_REVIEWED_READ_ONLY_ADAPTER",
+        "readOnly": true
+      },
+      {
+        "domain": "shortline",
+        "status": "unsupported",
+        "reason": "NO_FIXED_REVIEWED_READ_ONLY_ADAPTER",
+        "readOnly": true
+      },
+      {
+        "domain": "adaptive",
+        "status": "unsupported",
+        "reason": "NO_FIXED_REVIEWED_READ_ONLY_ADAPTER",
+        "readOnly": true
+      },
+      {
+        "domain": "close-review",
+        "status": "unsupported",
+        "reason": "NO_FIXED_REVIEWED_READ_ONLY_ADAPTER",
+        "readOnly": true
+      },
+      {
+        "domain": "notification-ledger",
+        "status": "unsupported",
+        "reason": "NO_FIXED_REVIEWED_READ_ONLY_ADAPTER",
+        "readOnly": true
+      },
+      {
+        "domain": "model-and-learning",
+        "status": "unsupported",
+        "reason": "NO_FIXED_REVIEWED_READ_ONLY_ADAPTER",
+        "readOnly": true
+      },
+      {
+        "domain": "research-source-history",
+        "status": "unsupported",
+        "reason": "NO_FIXED_REVIEWED_READ_ONLY_ADAPTER",
+        "readOnly": true
+      },
+      {
+        "domain": "platform-records",
+        "status": "unsupported",
+        "reason": "NO_FIXED_REVIEWED_READ_ONLY_ADAPTER",
+        "readOnly": true
+      }
+    ],
+    "implementations": [
+      {
+        "path": "src/server/user-config-store.js",
+        "diskSha256": "4e8e021aeb8dc7527966848a55aaeb8394251f7594f8829446fd445a8d257ef9",
+        "loadedBytesIdentityCertified": false
+      },
+      {
+        "path": "src/server/access-settings.js",
+        "diskSha256": "72c7f97f44adb4fb158ae7a5cb2743035afc6497b29a02bd1d4ee7bf94b59cb5",
+        "loadedBytesIdentityCertified": false
+      },
+      {
+        "path": "src/server/feishu-settings.js",
+        "diskSha256": "101c4229a55f0fac4cbbe0e019f22c87369a33104274d67162d0e54ae1b5059d",
+        "loadedBytesIdentityCertified": false
+      },
+      {
+        "path": "src/core/stock-research-watchlist.js",
+        "diskSha256": "419cbbdd2a3ec5db8aa433ac7a5c1b38f69d0fd7861408ce894bd86a5923d57f",
+        "loadedBytesIdentityCertified": false
+      },
+      {
+        "path": "src/core/research-workspace-store.js",
+        "diskSha256": "a94dcf021cb46cfdb47ac8bf1341f6033b608b1862a2487fc997fa8757ff1e63",
+        "loadedBytesIdentityCertified": false
+      },
+      {
+        "path": "src/core/news-evidence-journal.js",
+        "diskSha256": "8f68121882139ff46e960ce577d2b6be2c646b7861129831f3b791d3247169f0",
+        "loadedBytesIdentityCertified": false
+      },
+      {
+        "path": "src/core/paper-application-service.js",
+        "diskSha256": "68affc58b4516615dcddf8785c0a59239a799f072b1cd9be6c1caa4bc990da80",
+        "loadedBytesIdentityCertified": false
+      },
+      {
+        "path": "src/core/rejection-audit.js",
+        "diskSha256": "29c596d95f08686d2516c47f77f6553b4d52ae79c54aaf8e21bd37fdf2214202",
+        "loadedBytesIdentityCertified": false
+      }
+    ],
+    "businessStarted": false,
+    "notificationSent": false,
+    "trades": 0
+  },
+  "consistency": {
+    "backupCaptureCertified": false,
+    "externalRootRestoreCertified": false,
+    "wholeProcessRecoveryCertified": false,
+    "allDomainConsumersCertified": false,
+    "latestPrivateRecordsCompared": false
+  },
+  "measurements": {
+    "startedAt": 1797347677538,
+    "finishedAt": 1797347698978,
+    "inspectMs": 16668.963171000003,
+    "extractMs": 3741.8054089999932,
+    "verifyMs": 421.9794729999994,
+    "originalReadersMs": 606.8754710000067,
+    "totalMs": 21439.627379000005,
+    "productionRtoMs": null
+  },
+  "note": "完整指定成员在私有临时目录恢复并按原archive逐字节校验；仅固定原只读reader子集，不启动业务或发送通知。未认证备份采集一致性、外部卷完整性、全部消费者或生产切换。"
+}

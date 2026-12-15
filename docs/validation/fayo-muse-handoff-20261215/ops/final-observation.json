@@ -1,0 +1,26 @@
+{
+  "asOf": "2026-12-15T14:49:43.526Z",
+  "source": "business_acceptance.market",
+  "mtime": "2026-12-15T14:11:14.506Z",
+  "sha256": "1bec4a2046d2fa1a4dc20bad28e2926021489decaed578d418e0250959233d77",
+  "referenceDay": "2026-12-15",
+  "phase": "partial",
+  "lastAttemptAt": "2026-12-15T14:09:26.859Z",
+  "lastSuccessAt": "2026-12-15T08:27:49.692Z",
+  "nextRetryAt": "2026-12-15T14:41:14.505Z",
+  "lastAttemptIssue": "archive-failed",
+  "lastArchiveIssue": "MARKET_ARCHIVE_MEMORY_PRESSURE",
+  "lastArchiveCapacityState": null,
+  "consecutiveMisses": 5,
+  "missingFields": [
+    "adv",
+    "dec",
+    "leader",
+    "diffusion",
+    "premium",
+    "trend",
+    "sh",
+    "cy",
+    "continuous-three-session-cohort"
+  ]
+}

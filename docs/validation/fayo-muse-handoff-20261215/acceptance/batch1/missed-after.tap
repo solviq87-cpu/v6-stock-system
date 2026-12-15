@@ -1,0 +1,367 @@
+TAP version 13
+# Subtest: original learn notification consumes explicit saved off without disabling statistics
+ok 1 - original learn notification consumes explicit saved off without disabling statistics
+  ---
+  duration_ms: 21.838917
+  type: 'test'
+  ...
+# Subtest: original learn notification honors research category and the original subscription modes
+ok 2 - original learn notification honors research category and the original subscription modes
+  ---
+  duration_ms: 21.471292
+  type: 'test'
+  ...
+# Subtest: original learn research summary keeps custom, research and legacy subscriptions private
+ok 3 - original learn research summary keeps custom, research and legacy subscriptions private
+  ---
+  duration_ms: 9.372055
+  type: 'test'
+  ...
+# Subtest: queued learn research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+ok 4 - queued learn research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+  ---
+  duration_ms: 6.637318
+  type: 'test'
+  ...
+# Subtest: queued learn research summary rejects changed original facts and a changed day
+ok 5 - queued learn research summary rejects changed original facts and a changed day
+  ---
+  duration_ms: 6.502843
+  type: 'test'
+  ...
+# Subtest: queued learn research summary retains current primary, private and verified configuration gates
+ok 6 - queued learn research summary retains current primary, private and verified configuration gates
+  ---
+  duration_ms: 9.437209
+  type: 'test'
+  ...
+# Subtest: original missed notification consumes explicit saved off without disabling statistics
+ok 7 - original missed notification consumes explicit saved off without disabling statistics
+  ---
+  duration_ms: 6.573156
+  type: 'test'
+  ...
+# Subtest: original missed notification honors research category and the original subscription modes
+ok 8 - original missed notification honors research category and the original subscription modes
+  ---
+  duration_ms: 17.08908
+  type: 'test'
+  ...
+# Subtest: original missed research summary keeps custom, research and legacy subscriptions private
+ok 9 - original missed research summary keeps custom, research and legacy subscriptions private
+  ---
+  duration_ms: 6.811933
+  type: 'test'
+  ...
+# Subtest: queued missed research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+ok 10 - queued missed research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+  ---
+  duration_ms: 6.300169
+  type: 'test'
+  ...
+# Subtest: queued missed research summary rejects changed original facts and a changed day
+ok 11 - queued missed research summary rejects changed original facts and a changed day
+  ---
+  duration_ms: 9.010329
+  type: 'test'
+  ...
+# Subtest: queued missed research summary retains current primary, private and verified configuration gates
+ok 12 - queued missed research summary retains current primary, private and verified configuration gates
+  ---
+  duration_ms: 7.327183
+  type: 'test'
+  ...
+# Subtest: original outcomes notification consumes explicit saved off without disabling statistics
+not ok 13 - original outcomes notification consumes explicit saved off without disabling statistics
+  ---
+  duration_ms: 4.483028
+  type: 'test'
+  location: '/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:54:3'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, open '/tmp/assistant-research-producer-03YhMz/learn_pushed_outcomes_review.json'"
+  code: 'ENOENT'
+  stack: |-
+    Object.readFileSync (node:fs:483:20)
+    TestContext.<anonymous> (/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:57:32)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: original outcomes notification honors research category and the original subscription modes
+ok 14 - original outcomes notification honors research category and the original subscription modes
+  ---
+  duration_ms: 17.665515
+  type: 'test'
+  ...
+# Subtest: original outcomes research summary keeps custom, research and legacy subscriptions private
+not ok 15 - original outcomes research summary keeps custom, research and legacy subscriptions private
+  ---
+  duration_ms: 3.800725
+  type: 'test'
+  location: '/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:67:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:69:57)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: queued outcomes research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+not ok 16 - queued outcomes research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+  ---
+  duration_ms: 4.497298
+  type: 'test'
+  location: '/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:77:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:79:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: queued outcomes research summary rejects changed original facts and a changed day
+not ok 17 - queued outcomes research summary rejects changed original facts and a changed day
+  ---
+  duration_ms: 1.691532
+  type: 'test'
+  location: '/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:84:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:85:43)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: queued outcomes research summary retains current primary, private and verified configuration gates
+not ok 18 - queued outcomes research summary retains current primary, private and verified configuration gates
+  ---
+  duration_ms: 5.960349
+  type: 'test'
+  location: '/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:93:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:95:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: non-trading research setting narrows original post-close research notifications only
+not ok 19 - non-trading research setting narrows original post-close research notifications only
+  ---
+  duration_ms: 11.450834
+  type: 'test'
+  location: '/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:101:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:104:30)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: original learning timer delegates the same checked path without changing its window, once lock or retry
+ok 20 - original learning timer delegates the same checked path without changing its window, once lock or retry
+  ---
+  duration_ms: 3.966764
+  type: 'test'
+  ...
+# Subtest: original learning startup supplement keeps its old window and cannot report a disabled notification as queued
+ok 21 - original learning startup supplement keeps its old window and cannot report a disabled notification as queued
+  ---
+  duration_ms: 4.049801
+  type: 'test'
+  ...
+# Subtest: original synchronous queue refusal retains the daily retry for the two report producers
+not ok 22 - original synchronous queue refusal retains the daily retry for the two report producers
+  ---
+  duration_ms: 4.980605
+  type: 'test'
+  location: '/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:123:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    null !== '20261112'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '20261112'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:128:37)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: read-only original report builders remain usable while saved notifications are off
+not ok 23 - read-only original report builders remain usable while saved notifications are off
+  ---
+  duration_ms: 1.8317
+  type: 'test'
+  location: '/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:132:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'object' !== 'string'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'string'
+  actual: 'object'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:134:82)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: missed research queue rereads damaged original statistics without renaming or replacing them
+ok 24 - missed research queue rereads damaged original statistics without renaming or replacing them
+  ---
+  duration_ms: 3.487927
+  type: 'test'
+  ...
+# Subtest: missed seals scope discovery to retained same-day events and preserve known identities
+ok 25 - missed seals scope discovery to retained same-day events and preserve known identities
+  ---
+  duration_ms: 2.845344
+  type: 'test'
+  ...
+# Subtest: missed seals wait for one dated complete pool instead of locking on empty or stale observations
+ok 26 - missed seals wait for one dated complete pool instead of locking on empty or stale observations
+  ---
+  duration_ms: 3.034195
+  type: 'test'
+  ...
+# Subtest: missed seals require the matching EM close receipt and reject the retained pool on a later day
+ok 27 - missed seals require the matching EM close receipt and reject the retained pool on a later day
+  ---
+  duration_ms: 4.090036
+  type: 'test'
+  ...
+# Subtest: missed seals only lock and queue once the daily observation is durable
+ok 28 - missed seals only lock and queue once the daily observation is durable
+  ---
+  duration_ms: 2.009043
+  type: 'test'
+  ...
+# Subtest: post-close relay conflict is visible without rewriting or hiding the failed next outcome
+ok 29 - post-close relay conflict is visible without rewriting or hiding the failed next outcome
+  ---
+  duration_ms: 12.073615
+  type: 'test'
+  ...
+# Subtest: intraday breaks, uncertain dates and unrelated producers are not post-close contradictions
+ok 30 - intraday breaks, uncertain dates and unrelated producers are not post-close contradictions
+  ---
+  duration_ms: 1.171181
+  type: 'test'
+  ...
+# Subtest: derived close must keep its own original snapshot and cannot inherit an EM batch
+ok 31 - derived close must keep its own original snapshot and cannot inherit an EM batch
+  ---
+  duration_ms: 1.667235
+  type: 'test'
+  ...
+# Subtest: relay status checks the next seal, retaining both misses and gains that did not seal
+ok 32 - relay status checks the next seal, retaining both misses and gains that did not seal
+  ---
+  duration_ms: 2.74448
+  type: 'test'
+  ...
+# Subtest: relay status does not infer the original clock, finality or event from a generic hit
+ok 33 - relay status does not infer the original clock, finality or event from a generic hit
+  ---
+  duration_ms: 1.569182
+  type: 'test'
+  ...
+# Subtest: malformed relay event targets invalidate only their own record
+ok 34 - malformed relay event targets invalidate only their own record
+  ---
+  duration_ms: 3.465552
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 26
+# fail 8
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 347.635464
