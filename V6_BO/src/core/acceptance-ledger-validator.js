@@ -150,7 +150,7 @@ function projectRunEvidenceTraceability({declaredConditionIds=null,evidence=[],a
     // The old projection only examined caller-supplied strings. Read the
     // original bounded archive and bind its execution identity to these refs.
     let artifactVerified=false;
-    const safePath=typeof e.evidencePath==='string'&&
+    const safePath=typeof e.evidencePath==='string'&&/^[A-Za-z0-9_./-]+$/.test(e.evidencePath)&&
       e.evidencePath.startsWith('V6_BO/docs/validation/digital-twin-20261211/')&&
       !e.evidencePath.split('/').some(p=>!p||p==='..'||p==='.')&&e.evidencePath.endsWith('.json');
     if(safePath&&hash64(e.evidenceHash))try{

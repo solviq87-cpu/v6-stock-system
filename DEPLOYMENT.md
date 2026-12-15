@@ -1,3 +1,5 @@
+> 2026-12-15 原DTL补跑登记后续（未部署）：资金/极端市场2个消费者实读字节绑定的私有原件，缺输入或不符时failed不推进状态；其余15个key仍未注册。新增dtl-original-market-consumers与dtl-rerun-schedule调用方成组，依赖同批原私有收盘读取；配置不注入代码。原timer未启用，正式验收无增量。见[本批](docs/validation/fayo-original-rerun-consumers-20261215/README.md)。
+
 > 2026-12-15 原15条件研究消费续接（未部署）：原复盘接冻结评分/重复推荐，原日研究可选私有市场原件，极端/状态/恢复保未知与单位范围，80.j实读及80.p原件身份绑定。研究模块、workbench/CLI调用方及current绑定须成组发布/回退，保留全部原始journal与新增事实。准确head完整门禁待；不增正式验收，43/80、371/452保持。见[本批行为与真实原件边界](docs/validation/fayo-research-consumers-resume-20261215/README.md)。
 
 > 2026-12-15 #1112（未部署）：组合22.b/30.c/30.h有限证据边界，代码及研究消费者须按同一准确head成组发布与回退，保留旧档案。当前仅候选、正式验收43/80和371/452不变；原batch3未恢复，第40批未签，完整远端门禁与独审另核。

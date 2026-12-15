@@ -13,11 +13,9 @@
  * advance state, so the next scheduled run retries exactly the keys that
  * never completed; completed keys are never re-dispatched for one plan.
  *
- * Consumers are original-owner functions registered in code below (or
- * injected by a code caller). The registry ships empty on purpose: until
- * DAT/C/QS register their original consumers here, dispatch truthfully
- * reports missing-consumer with actualDispatch:false instead of pretending
- * a projection writer consumed the evidence. Nothing here trades, notifies,
+ * Consumers are original functions registered in code (or injected by a
+ * code caller). Market consumers require a private original bound by actual
+ * file SHA-256; unsupported keys continue to report missing-consumer. Nothing here trades, notifies,
  * changes formal strategy/weights/thresholds, or claims acceptance.
  */
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
@@ -33,7 +31,8 @@ const inside=(a,b)=>a===b||a.startsWith(b+path.sep);
 
 // Original-owner consumer registry: key -> consume fn or {consume,withdraw}.
 // Owners register here in code review; config JSON can never inject code.
-const DTL_RERUN_CONSUMERS=Object.freeze({});
+const {createOriginalMarketConsumers}=require('./dtl-original-market-consumers');
+const DTL_RERUN_CONSUMERS=createOriginalMarketConsumers();
 
 function validateDtlRerunSection(section,{outputDir,cycle}={}){
  if(!record(section)||section.schemaVersion!==1||
@@ -158,7 +157,7 @@ function prepareDtlRerun(section,{now,consumers}={}){
  return{ready:true,current,previous:state.previous,
   evidenceHash:loaded.evidenceHash,
   arg:{previous:state.previous,current,
-   consumers:consumers??DTL_RERUN_CONSUMERS,
+   consumers:consumers??createOriginalMarketConsumers({evidence:loaded.evidence,asOf:now,journalDir:safeNew(section.journalDir)}),
    admission:{authorized:true,researchOnly:true,canTrade:false},
    journalDir:safeNew(section.journalDir),now}};
 }

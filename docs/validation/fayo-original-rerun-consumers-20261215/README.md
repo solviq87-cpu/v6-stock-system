@@ -1,0 +1,11 @@
+# 原DTL补跑消费者真实登记
+
+沿#168及原factor-research-agent → dtl-rerun-schedule → runDailyCycle → executeDtlIncrementalRerun，未启用生产timer。父候选cb6943a0（#1116）保持原受检head，本组另树开发。
+
+原DTL_RERUN_CONSUMERS空表已替换为两个代码固定消费者：fund-flow-receipt（09.h/30.c），extreme-session-coverage（11.a/11.b/12.a/13.a）。共17个原目录key，实登记consume/withdraw各2，其余15仍明确未注册，不能称全部注册完成。按实际key列原ID，不把第40批缺失的16候选清单补写成新编号。
+
+消费者需要原回执内originalEvidenceFile绝对私有路径及originalFileSha256实际字节身份，调用原readCloseMarketResearchEvidence。核ready row的contentFingerprint与本次原evidence一致、覆盖起止日和knownAt/recordedAt共同约束、单位/范围或完整极端阈值。缺引用、原件不可读/变化、范围不符、输入位于补跑输出目录或取消时，返回ok:false；原执行器记failed且调度状态不前进。配置JSON不能注入代码。原件只读，原journal保留；withdraw仅撤回此只读派生投影，由原补跑journal封存，不改生产缓存/策略/账户。
+
+默认注册旧基线反例0!=2失败日志保留；真实私有原件→原消费者→execute→sealed journal、缺输入/改字节/错范围/未知owner/prepareDtlRerun真实闭包及原agent回归共37/37。边界夹具为合成，消费者调用真实读侧，不当市场或独立验收。完整准确head门禁与审查另核。
+
+80.p的证据路径限固定验证目录且只接受仓库相对ASCII路径，拒绝Windows反斜杠/控制字符绕过；不读任意配置文件。正式43/80、371/452保持，本组新增验收0。零费用、运行API零依赖，无生产部署/实发/账户操作。模块和调度调用方须成组发布/回退，保护原件、journal、冷却配额和新增事实。
