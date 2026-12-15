@@ -16,6 +16,10 @@ DATA = HERE / 'acceptance-80.json'
 DOC = HERE / 'ACCEPTANCE_80.md'
 STATES = ['未开始', '执行中', '代码完成', '已合并', '已部署', '实际验收通过', '外部阻塞', '暂缓']
 
+# Exact scope and independent review identities for this one reviewed whole.
+WHOLE36_PROOF_LIMIT = '仅签原支持A股隔离/纸面模型中36.a–i九条规则模拟的共同能力：实际考虑T+1、限价、停牌、新股特殊边界、声明费用、声明滑点、容量，并按证券板型/日期/ST实际取规则或保守拒绝，存在非理想成交与受阻续持控制。继承各自准确既有执行证据，不新跑市场实验；不认证全证券撮合、真实历史状态/费用数据库、排队/实盘成交、真实收益或其他原研究条件。'
+WHOLE36_REVIEW_BINDINGS = {'whole36Review': {'path': 'V6_BO/docs/validation/digital-twin-20261211/whole36-existing-proof-20261215/REVIEW.md', 'sha256': 'ff7fb5deb9dd5930cf0bb3891c2e1bf62db73ecb88f7715ba8ff3f38ebbf576f'}, 'independentReview': {'path': 'V6_BO/docs/validation/digital-twin-20261211/whole36-existing-proof-20261215/INDEPENDENT_SCOPE_REVIEW.md', 'sha256': 'f934e8f4715c3fc44528c665a58b52bb335125c7b344f1b2b57d0ae44394efc3'}}
+
 
 def link(label, path):
     target = quote(os.path.relpath(REPO / path, HERE).replace(os.sep, '/'), safe='/._-')
@@ -82,6 +86,59 @@ def validate_current_continuation(data):
     # private endpoint, historical Git reconstruction or old helper is invoked.
 
 
+def validate_whole36_composition(audit, actual_conditions, approved, approved_whole, whole_item, descriptor):
+    """One explicit reviewed whole-item delta; never auto-promote 9/9 checks.
+
+    The original condition-acceptance chain stays unchanged. This finite mode
+    permits only original36's separately reviewed composition of already signed
+    executed evidence; it cannot add conditions or close any other whole item.
+    """
+    assert audit['mode'] == 'v6-whole36-existing-proof-composition'
+    assert descriptor['path'] == 'V6_BO/docs/validation/digital-twin-20261211/whole36-existing-proof-20261215/audit.json'
+    assert descriptor['newConditionCount'] == 0
+    assert audit['newConditions'] == []
+    assert audit['taskClosures'] == [36] and 36 not in approved_whole
+    assert audit['wholeItemsAfter'] == sorted([*approved_whole, 36])
+    assert audit['acceptedConditionsAfter'] == len(approved)
+    assert audit['acceptanceBasis'] == 'existing-executed-evidence-composition'
+    assert audit['newBusinessOrMarketExperiments'] == audit['newMarketComputations'] == 0
+    assert audit['previousAuditsRewritten'] is False
+    assert audit['proofLimit'] == WHOLE36_PROOF_LIMIT
+    assert audit['proofLimit'] == audit['whole36Review']['proofLimit']
+    assert whole_item['id'] == 36 and whole_item['title'] == '真实交易规则模拟'
+    assert whole_item['wholeItemAccepted'] is True
+    assert whole_item['wholeItemProofLimit'] == audit['proofLimit']
+    assert whole_item['wholeItemAcceptance'] == descriptor
+    ids = ['36.' + suffix for suffix in 'abcdefghi']
+    assert all(key in approved and actual_conditions[key]['verification'] == '已验收' for key in ids)
+    assert audit['sourceConditionProofs'] == [
+        {key: actual_conditions[cid][key] for key in ['id', 'requirement', 'evidence', 'proofLimit']}
+        for cid in ids]
+    # Re-read the exact earliest preserved ledger bytes; the code-baseline
+    # sourceSnapshot is not passed off as an original request archive.
+    origin = audit['sourceRequirementOrigin']
+    assert origin['commit'] == '3aa83231e91f747cfb5d57521b18e229425cad90'
+    assert origin['rawSha256'] == 'ff84e1bb98d89d20d2b17e232188ace6a5224c7aa8a310337f55a97f4c1756ba'
+    archive = 'V6_BO/docs/validation/digital-twin-20261211/whole36-existing-proof-20261215/original-ledger-3aa.json.gz'
+    assert origin['path'] == archive
+    binding = [row for row in audit['bindings'] if row['path'] == archive]
+    assert len(binding) == 1
+    compressed = (REPO / archive).read_bytes()
+    assert len(compressed) == binding[0]['bytes'] and hashlib.sha256(compressed).hexdigest() == binding[0]['sha256']
+    raw = gzip.decompress(compressed)
+    assert len(raw) == origin['rawBytes'] and hashlib.sha256(raw).hexdigest() == origin['rawSha256']
+    original = json.loads(raw)['items'][35]
+    assert original['id'] == 36 and original['title'] == '真实交易规则模拟'
+    assert [(c['id'], c['requirement']) for c in original['acceptanceConditions']] == [
+        (cid, actual_conditions[cid]['requirement']) for cid in ids]
+    for role in ['whole36Review', 'independentReview']:
+        review = audit[role]
+        assert {key: review[key] for key in ['path', 'sha256']} == WHOLE36_REVIEW_BINDINGS[role]
+        assert sum(row['path'] == review['path'] and row['sha256'] == review['sha256']
+                   for row in audit['bindings']) == 1
+    assert audit['independentReview']['kind'] == 'independent-agent-source-scope-review'
+
+
 def validate(data, projection_only=False):
     validate_current_continuation(data)
     assert data['originalItemCount'] == 80
@@ -124,7 +181,11 @@ def validate(data, projection_only=False):
                     assert audit['parentAuditSha256'] == parent_digest
                 additions = audit['newConditions']
                 ids = {r['id'] for r in additions}
-                assert additions and len(ids) == len(additions) and not ids.intersection(approved)
+                if audit.get('mode') == 'v6-whole36-existing-proof-composition':
+                    assert descriptor['newConditionCount'] == 0
+                    validate_whole36_composition(audit, actual_conditions, approved, approved_whole, data['items'][35], descriptor)
+                else:
+                    assert additions and len(ids) == len(additions) and not ids.intersection(approved)
                 for record in additions:
                     condition = actual_conditions[record['id']]
                     assert condition['verification'] == '已验收'
@@ -905,6 +966,8 @@ def render(data):
             folder = Path(descriptor['path']).parent.name
             number = folder.partition('numbered-batch')[2].split('-')[0]
             label = '第' + number + '批' if number.isdecimal() else '前期记录' + str(i + 1)
+            if folder == 'whole36-existing-proof-20261215':
+                label = '原36整项继承'
             links.append('[' + label + '](' + folder + '/README.md)')
         whole = audit['wholeItemsAfter']
         count = audit['acceptedConditionsAfter']

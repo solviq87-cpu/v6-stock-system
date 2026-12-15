@@ -6,13 +6,13 @@
 
 ## 本次按原条件验收的能力
 
-整项结案 **43/80**，未结 **37** 项。逐条件已验收 **371/452**，未验 **81** 条。两种统计单位分别保留。
+整项结案 **44/80**，未结 **36** 项。逐条件已验收 **371/452**，未验 **81** 条。两种统计单位分别保留。
 
-已签整项为 01、02、03、05、06、07、08、24、29、33、34、35、37、38、39、43、46、52、55、56、57、58、59、60、61、62、63、64、65、66、67、68、69、70、71、72、73、74、75、76、77、78、79。整项另核原证明范围，子条件全部已签也不自动结案。
+已签整项为 01、02、03、05、06、07、08、24、29、33、34、35、36、37、38、39、43、46、52、55、56、57、58、59、60、61、62、63、64、65、66、67、68、69、70、71、72、73、74、75、76、77、78、79。整项另核原证明范围，子条件全部已签也不自动结案。
 
 各批累计增加 336 个子条件。原 452 条文字保持，保存与复现能力不证明收益、策略有效或生产应用。
 
-各批证据见 [前期记录1](capability-acceptance-20261212/README.md)、[前期记录2](capability-acceptance-followup-20261212/README.md)、[前期记录3](capability-acceptance-recovery-20261212/README.md)、[前期记录4](capability-acceptance-failure-20261212/README.md)、[第1批](capability-acceptance-numbered-batch1-20261212/README.md)、[第2批](capability-acceptance-numbered-batch2-20261212/README.md)、[第3批](capability-acceptance-numbered-batch3-20261212/README.md)、[第4批](capability-acceptance-numbered-batch4-20261212/README.md)、[第5批](capability-acceptance-numbered-batch5-20261212/README.md)、[第6批](capability-acceptance-numbered-batch6-20261212/README.md)、[第7批](capability-acceptance-numbered-batch7-20261212/README.md)、[第8批](capability-acceptance-numbered-batch8-20261212/README.md)、[第9批](capability-acceptance-numbered-batch9-20261212/README.md)、[第10批](capability-acceptance-numbered-batch10-20261212/README.md)、[第11批](capability-acceptance-numbered-batch11-20261212/README.md)、[第12批](capability-acceptance-numbered-batch12-20261212/README.md)、[第13批](capability-acceptance-numbered-batch13-20261212/README.md)、[第14批](capability-acceptance-numbered-batch14-20261212/README.md)、[第15批](capability-acceptance-numbered-batch15-20261212/README.md)、[第16批](capability-acceptance-numbered-batch16-20261212/README.md)、[第17批](capability-acceptance-numbered-batch17-20261212/README.md)、[第18批](capability-acceptance-numbered-batch18-20261212/README.md)、[第19批](capability-acceptance-numbered-batch19-20261212/README.md)、[第20批](capability-acceptance-numbered-batch20-20261212/README.md)、[第21批](capability-acceptance-numbered-batch21-20261212/README.md)、[第22批](capability-acceptance-numbered-batch22-20261212/README.md)、[第23批](capability-acceptance-numbered-batch23-20261212/README.md)、[第24批](capability-acceptance-numbered-batch24-20261212/README.md)、[第25批](capability-acceptance-numbered-batch25-20261212/README.md)、[第26批](capability-acceptance-numbered-batch26-20261212/README.md)、[第27批](capability-acceptance-numbered-batch27-20261213/README.md)、[第28批](capability-acceptance-numbered-batch28-20261213/README.md)、[第29批](capability-acceptance-numbered-batch29-20261213/README.md)、[第30批](capability-acceptance-numbered-batch30-20261213/README.md)、[第31批](capability-acceptance-numbered-batch31-20261213/README.md)、[第32批](capability-acceptance-numbered-batch32-20261213/README.md)、[第33批](capability-acceptance-numbered-batch33-20261213/README.md)、[第34批](capability-acceptance-numbered-batch34-20261214/README.md)、[第35批](capability-acceptance-numbered-batch35-20261214/README.md)、[第36批](capability-acceptance-numbered-batch36-20261214/README.md)、[第37批](capability-acceptance-numbered-batch37-20261214/README.md)、[第38批](capability-acceptance-numbered-batch38-20261214/README.md)、[第39批](capability-acceptance-numbered-batch39-20261215/README.md)。历史 35 条与仅 01 整项的快照完整保留，以下旧阶段数字只对应当时。
+各批证据见 [前期记录1](capability-acceptance-20261212/README.md)、[前期记录2](capability-acceptance-followup-20261212/README.md)、[前期记录3](capability-acceptance-recovery-20261212/README.md)、[前期记录4](capability-acceptance-failure-20261212/README.md)、[第1批](capability-acceptance-numbered-batch1-20261212/README.md)、[第2批](capability-acceptance-numbered-batch2-20261212/README.md)、[第3批](capability-acceptance-numbered-batch3-20261212/README.md)、[第4批](capability-acceptance-numbered-batch4-20261212/README.md)、[第5批](capability-acceptance-numbered-batch5-20261212/README.md)、[第6批](capability-acceptance-numbered-batch6-20261212/README.md)、[第7批](capability-acceptance-numbered-batch7-20261212/README.md)、[第8批](capability-acceptance-numbered-batch8-20261212/README.md)、[第9批](capability-acceptance-numbered-batch9-20261212/README.md)、[第10批](capability-acceptance-numbered-batch10-20261212/README.md)、[第11批](capability-acceptance-numbered-batch11-20261212/README.md)、[第12批](capability-acceptance-numbered-batch12-20261212/README.md)、[第13批](capability-acceptance-numbered-batch13-20261212/README.md)、[第14批](capability-acceptance-numbered-batch14-20261212/README.md)、[第15批](capability-acceptance-numbered-batch15-20261212/README.md)、[第16批](capability-acceptance-numbered-batch16-20261212/README.md)、[第17批](capability-acceptance-numbered-batch17-20261212/README.md)、[第18批](capability-acceptance-numbered-batch18-20261212/README.md)、[第19批](capability-acceptance-numbered-batch19-20261212/README.md)、[第20批](capability-acceptance-numbered-batch20-20261212/README.md)、[第21批](capability-acceptance-numbered-batch21-20261212/README.md)、[第22批](capability-acceptance-numbered-batch22-20261212/README.md)、[第23批](capability-acceptance-numbered-batch23-20261212/README.md)、[第24批](capability-acceptance-numbered-batch24-20261212/README.md)、[第25批](capability-acceptance-numbered-batch25-20261212/README.md)、[第26批](capability-acceptance-numbered-batch26-20261212/README.md)、[第27批](capability-acceptance-numbered-batch27-20261213/README.md)、[第28批](capability-acceptance-numbered-batch28-20261213/README.md)、[第29批](capability-acceptance-numbered-batch29-20261213/README.md)、[第30批](capability-acceptance-numbered-batch30-20261213/README.md)、[第31批](capability-acceptance-numbered-batch31-20261213/README.md)、[第32批](capability-acceptance-numbered-batch32-20261213/README.md)、[第33批](capability-acceptance-numbered-batch33-20261213/README.md)、[第34批](capability-acceptance-numbered-batch34-20261214/README.md)、[第35批](capability-acceptance-numbered-batch35-20261214/README.md)、[第36批](capability-acceptance-numbered-batch36-20261214/README.md)、[第37批](capability-acceptance-numbered-batch37-20261214/README.md)、[第38批](capability-acceptance-numbered-batch38-20261214/README.md)、[第39批](capability-acceptance-numbered-batch39-20261215/README.md)、[原36整项继承](whole36-existing-proof-20261215/README.md)。历史 35 条与仅 01 整项的快照完整保留，以下旧阶段数字只对应当时。
 
 ## 如何读状态
 
@@ -329,7 +329,7 @@
 |33|多策略共振实验|实际验收通过|4/4|第18批按自身原文字继承准确旧CI有限研究：33.a,33.b,33.c；范围与未保存输出边界见各proofLimit。|原e10 CI3061/3062原fusion/competition实际执行；共同40合成verdict/后效、8固定变体/6对及等权纸面路径。此前同600000共观察、四family unknown和旧失败原样保留；本批0新运行，完整returned JSON未存。|33.a–d自身研究/证据区分条件已齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |34|策略组合实验|实际验收通过|4/4|本批16按原文独立核证34.a,34.b,34.c,34.d；原已验收条件继承，不附加其他编号成熟前提。|仅继承准确e10原CI中的实际原consumer执行及封存字节；本批业务/实验/测试/checker全0，合成输入/时钟/纸面表现与真实市场/交易/通知严格区分。|本编号自身原条件证据已齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |35|虚拟投资组合|实际验收通过|7/7|35.d已有原冻结全集相对规模风格人工账户方法实证；与35.a/b/c/e/f/g各自旧已验条件组成原35自身结案，不要求全部风格或真实生产覆盖。|本批只继承固定e10原capture/规模分组/条件冲击动态控制及server-owned原接线；0新业务/实验/测试/checker。较小/较大两场景不可相加，actual/realizedLoss保null，旧四体系unknown/费用/可成交边界原样保留。|35.a–g自身方法研究条件已齐；真实市场风格资料仍缺|未登记已证外阻；不得因尚未核实而虚构阻塞|
-|36|真实交易规则模拟|执行中|9/9|按各自原文字及已有实际证据核证；本批11独立验收条件36.d,36.g,36.i，不附加其他编号的独立前提。 第39批消除36.h缺省限幅归属的工程缺口，保留原失效记录与整项边界。|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；非常规费用一次两原API：native11次拒绝透支并保持仓；ledger业务Error无最终状态，采集0不冒业务成功|本批容量输入可用；整条所需范围未齐或未逐项核实|未登记已证外阻；不得因尚未核实而虚构阻塞|
+|36|真实交易规则模拟|实际验收通过|9/9|按各自原文字及已有实际证据核证；本批11独立验收条件36.d,36.g,36.i，不附加其他编号的独立前提。 第39批消除36.h缺省限幅归属的工程缺口，保留原失效记录与整项边界。 本次原36独立组合复核按原九句继承既有实际规则模拟，整项登记候选；不追改第39批仅签h的历史。|局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；非常规费用一次两原API：native11次拒绝透支并保持仓；ledger业务Error无最终状态，采集0不冒业务成功|原九条规则模拟共同范围证据已核；真实市场数据覆盖及撮合未认证|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |37|信号有效窗口|实际验收通过|6/6|本批16按原文独立核证37.a,37.b,37.c,37.d,37.e,37.f；原已验收条件继承，不附加其他编号成熟前提。|仅继承准确e10原CI中的实际原consumer执行及封存字节；本批业务/实验/测试/checker全0，合成输入/时钟/纸面表现与真实市场/交易/通知严格区分。|本编号自身原条件证据已齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |38|持续入选与重复推荐|实际验收通过|5/5|本批16按原文独立核证38.b,38.d,38.e；原已验收条件继承，不附加其他编号成熟前提。|仅继承准确e10原CI中的实际原consumer执行及封存字节；本批业务/实验/测试/checker全0，合成输入/时钟/纸面表现与真实市场/交易/通知严格区分。|本编号自身原条件证据已齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
 |39|风险退出实验|实际验收通过|6/6|39.a已以唯一冻结人工失效观察反事实组完成限定研究；39.b–f继承各自原有限证据，原39自身条件齐备，不将新单组冒全部39或生产退出能力。|原b2基线/7f522运行头的唯一组16控制达预期，0重试；源15静态文件与11已加载源的限定前后身份保持。仅私进程内派生版新增失效观察入口，正式C源码/策略/权限/门禁/账户0改；本批只登记，不重跑。|39.a–f自身限定研究条件已齐|未登记已证外阻；不得因尚未核实而虚构阻塞|
@@ -1449,13 +1449,13 @@
 
 ### 36　真实交易规则模拟
 
-责任：DTL（隔离实验）。当前任务状态：执行中；整条未签收。
+责任：DTL（隔离实验）。当前任务状态：实际验收通过；仅本原项明确范围已签收。
 
-工程：按各自原文字及已有实际证据核证；本批11独立验收条件36.d,36.g,36.i，不附加其他编号的独立前提。 第39批消除36.h缺省限幅归属的工程缺口，保留原失效记录与整项边界。。
+工程：按各自原文字及已有实际证据核证；本批11独立验收条件36.d,36.g,36.i，不附加其他编号的独立前提。 第39批消除36.h缺省限幅归属的工程缺口，保留原失效记录与整项边界。 本次原36独立组合复核按原九句继承既有实际规则模拟，整项登记候选；不追改第39批仅签h的历史。。
 
 实验：局部实际条件实验完成：真实归档600000单股120根，119个提供日期邻接对×9条件=1071主计算；独立Fraction复核1071主行及1071源比较行差异0。只测前日量容量上界，非真实成交、策略信号、收益或12月全市。；非常规费用一次两原API：native11次拒绝透支并保持仓；ledger业务Error无最终状态，采集0不冒业务成功。
 
-数据：本批容量输入可用；整条所需范围未齐或未逐项核实。腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场。
+数据：原九条规则模拟共同范围证据已核；真实市场数据覆盖及撮合未认证。腾讯600000未复权120根2026-06-05至11-30，119日期邻接对；非完整交易日历认证或12月全市场。
 
 已证具体缺项：119个前日样本无成交额字段；供应商终态/合法持续用途与完整交易日历的独立认证未齐。
 
@@ -1482,8 +1482,9 @@
 - 边界：全部行情/身份/状态为simulated，研究calendar仅作日期标签；minFee2000是非常规已准入假设，非真实费率。采集成功不代表ledger业务成功，最终状态未返回，不签bug或真实风险退出效果。
 - 边界：36.h静态发现：historical-session.limitPct固定boardLimits/ST5且未用dated rateBpFor，支持范围内历史日期/板型/ST fallback归属与本仓helper合同不一致；未运行新反例，交原C/A修复或未知拒绝。36其他已签独立边界不因此改写。
 - 边界：第39批按本条件原文有限核验。仅签原B02支持范围内，实际研究回放按证券板型、历史交易日及当日ST状态选择适用限制。保留显式边界和例外，错股、错板、时点不可靠或不支持的制度拒绝或未知。经两套账本、纸面回放、独立归因、组合、连板研究和Web镜像核实。不签全部制度、真实历史状态来源、排队、实际成交、收益或整项36。
+- 边界：本次整36仅在原支持A股隔离/纸面模型的共同范围签认，九条子条件proofLimit不改；既有单批“不签整项”原文保留为当时边界，不借本次回写历史，不外推真实成交。
 
-下一可执行：优先复用已保存规则/容量/费用证据；C原owner审查异常费参数语义，合法日历/历史证券状态/费用/盘口缺项分别补证，不重跑本批，不将局部控制签整项。
+下一可执行：原36整项按支持模型范围继承完成；复用既有规则控制，异常费用原未知与真实历史资格/盘口等缺口仍按其原编号保留，不因本项重复实验或升级实盘。
 
 ### 37　信号有效窗口
 
