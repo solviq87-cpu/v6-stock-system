@@ -1,0 +1,2 @@
+PASS: 12 archived files, 12 same-day intersections, original red filter, 11 successor cohorts, 18 exposure groups
+Signals 504 known outcomes 501

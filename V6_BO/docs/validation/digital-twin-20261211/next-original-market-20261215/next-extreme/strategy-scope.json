@@ -1,0 +1,167 @@
+{
+  "dates": [
+    "2026-11-20",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07"
+  ],
+  "sources": {
+    "linked-three-20261212.json": {
+      "sha256": "2c50c2839dea3f0eed4acfd8fdfa2dd7d144cb86ac32ebae0ed901c85cd909fd",
+      "field": "research",
+      "identifier": "id",
+      "predicate": "status",
+      "dates": [
+        "2026-11-20",
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-07"
+      ],
+      "counts": {
+        "donchian20_liquidity": {
+          "not_matched": 12
+        },
+        "narrow_range_expansion": {
+          "not_matched": 12
+        },
+        "sector_market_relative20": {
+          "insufficient_data": 12
+        }
+      }
+    },
+    "ablation500-20261212.json": {
+      "sha256": "6a86d5eb1611849366bcf48494462b2f211b4dccb3823a9f2aca2666198efce8",
+      "field": "variants",
+      "identifier": "baselineId",
+      "predicate": "baselineStatus",
+      "dates": [
+        "2026-11-20",
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-07"
+      ],
+      "counts": {
+        "fourteen/volume-left-peak": {
+          "fail": 12
+        },
+        "fourteen/ma-glue-break": {
+          "fail": 12
+        }
+      }
+    },
+    "native-pattern-window-baseline-result.json": {
+      "sha256": "6b9f194f7eea6cba7b059417ee8bc7a8464e3f61161a800d4d02942c3bd95443",
+      "field": "patterns",
+      "identifier": "id",
+      "predicate": "status",
+      "dates": [
+        "2026-11-20",
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-30"
+      ],
+      "counts": {
+        "fourteen/volume-left-peak": {
+          "fail": 7
+        },
+        "fourteen/ma-glue-break": {
+          "fail": 7
+        }
+      }
+    },
+    "risk-pattern-window-baseline-result.json": {
+      "sha256": "6c9bfd77e313928c11cc47544d2e227f9e5e70b244ae5d29b94b1cd7ac951e78",
+      "field": "predicateStates",
+      "identifier": "id",
+      "predicate": "state",
+      "dates": [
+        "2026-11-20",
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-30"
+      ],
+      "counts": {
+        "candle/dark-cloud": {
+          "not_matched": 7
+        },
+        "pattern/shooting-star": {
+          "not_matched": 7
+        },
+        "volume/upper-shadow": {
+          "not_matched": 7
+        },
+        "pattern/breakdown20-volume": {
+          "not_matched": 7
+        },
+        "pattern/heavy-distribution": {
+          "not_matched": 7
+        },
+        "pattern/support-stabilization": {
+          "not_matched": 7
+        }
+      }
+    },
+    "learning-recovery-live-20261212.json": {
+      "sha256": "b6d2975043ca1039d53ac764e6341aae967633bad8c43e33fb0528f63496fbc6",
+      "fullArchiveOnly": true,
+      "securities": 5,
+      "bars": 2500,
+      "systems": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 2500,
+          "closedTrades": 0,
+          "meaningfulReturnPct": null
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 2500,
+          "closedTrades": 0,
+          "meaningfulReturnPct": null
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 2500,
+          "closedTrades": 0,
+          "meaningfulReturnPct": null
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 2500,
+          "closedTrades": 0,
+          "meaningfulReturnPct": null
+        }
+      }
+    }
+  }
+}

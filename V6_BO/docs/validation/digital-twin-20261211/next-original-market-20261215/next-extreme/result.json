@@ -1,0 +1,1111 @@
+{
+  "plan": "83bcca926629847373c70546a35d08a47aad1d61af54f3970e76a30cef20a7c4",
+  "methods": {
+    "core/market-mechanism-risk.js": "76032355abd768072c39f621d05f836834322c802a6b595dc91d6389d730ae60",
+    "core/decision-model.mjs": "a5dddc81326d84640aa8c116b55ad731a285bdd5c795c6465bcb985cd2068e65",
+    "research/dabanke-review.js": "3408de2706007955ab7cd503033c4a80d93e7117c7850a9dafa8dcf11914326f"
+  },
+  "asOf": 1797324300000,
+  "rules": [
+    "放量突破",
+    "烂板回封"
+  ],
+  "days": [
+    {
+      "date": "2026-11-20",
+      "advancers": 313,
+      "decliners": 5236,
+      "flat": 23,
+      "total": 5580,
+      "universeCount": 5572,
+      "unobserved": 8,
+      "majority": "down",
+      "robustEvenWithMissing": true,
+      "declineShare": 0.939698,
+      "lowerNegative": 1129,
+      "lowerNegativeShare": 0.20262,
+      "limitDown": 68,
+      "limitUp": 30,
+      "turnover": 1430000000000,
+      "couldReachThousandDown": false,
+      "couldReachThousandUp": false,
+      "adjacentConsecutiveDownUpper": null,
+      "weather": "red",
+      "inputKnownByNextOpen": true,
+      "sealed": 28,
+      "touched": 39,
+      "oneWord": 0,
+      "marked": [
+        4,
+        6
+      ],
+      "unique": 8,
+      "overlap": 2
+    },
+    {
+      "date": "2026-11-23",
+      "advancers": 4658,
+      "decliners": 783,
+      "flat": 129,
+      "total": 5581,
+      "universeCount": 5570,
+      "unobserved": 11,
+      "majority": "up",
+      "robustEvenWithMissing": true,
+      "declineShare": 0.140575,
+      "lowerNegative": 14,
+      "lowerNegativeShare": 0.002513,
+      "limitDown": 7,
+      "limitUp": 152,
+      "turnover": 1570000000000,
+      "couldReachThousandDown": false,
+      "couldReachThousandUp": false,
+      "adjacentConsecutiveDownUpper": 18,
+      "weather": "green",
+      "inputKnownByNextOpen": true,
+      "sealed": 146,
+      "touched": 171,
+      "oneWord": 3,
+      "marked": [
+        12,
+        26
+      ],
+      "unique": 35,
+      "overlap": 3
+    },
+    {
+      "date": "2026-11-24",
+      "advancers": 1952,
+      "decliners": 3498,
+      "flat": 126,
+      "total": 5581,
+      "universeCount": 5576,
+      "unobserved": 5,
+      "majority": "down",
+      "robustEvenWithMissing": true,
+      "declineShare": 0.627331,
+      "lowerNegative": 18,
+      "lowerNegativeShare": 0.003228,
+      "limitDown": 4,
+      "limitUp": 64,
+      "turnover": 1670000000000,
+      "couldReachThousandDown": false,
+      "couldReachThousandUp": false,
+      "adjacentConsecutiveDownUpper": 9,
+      "weather": "red",
+      "inputKnownByNextOpen": true,
+      "sealed": 55,
+      "touched": 130,
+      "oneWord": 10,
+      "marked": [
+        8,
+        12
+      ],
+      "unique": 17,
+      "overlap": 3
+    },
+    {
+      "date": "2026-11-25",
+      "advancers": 586,
+      "decliners": 4926,
+      "flat": 61,
+      "total": 5581,
+      "universeCount": 5573,
+      "unobserved": 8,
+      "majority": "down",
+      "robustEvenWithMissing": true,
+      "declineShare": 0.883905,
+      "lowerNegative": 780,
+      "lowerNegativeShare": 0.139961,
+      "limitDown": 49,
+      "limitUp": 58,
+      "turnover": 1390000000000,
+      "couldReachThousandDown": false,
+      "couldReachThousandUp": false,
+      "adjacentConsecutiveDownUpper": 9,
+      "weather": "red",
+      "inputKnownByNextOpen": true,
+      "sealed": 51,
+      "touched": 81,
+      "oneWord": 3,
+      "marked": [
+        8,
+        12
+      ],
+      "unique": 19,
+      "overlap": 1
+    },
+    {
+      "date": "2026-11-26",
+      "advancers": 1766,
+      "decliners": 3642,
+      "flat": 170,
+      "total": 5581,
+      "universeCount": 5578,
+      "unobserved": 3,
+      "majority": "down",
+      "robustEvenWithMissing": true,
+      "declineShare": 0.652922,
+      "lowerNegative": 63,
+      "lowerNegativeShare": 0.011294,
+      "limitDown": 9,
+      "limitUp": 70,
+      "turnover": 1330000000000,
+      "couldReachThousandDown": false,
+      "couldReachThousandUp": false,
+      "adjacentConsecutiveDownUpper": 12,
+      "weather": "red",
+      "inputKnownByNextOpen": true,
+      "sealed": 65,
+      "touched": 99,
+      "oneWord": 7,
+      "marked": [
+        15,
+        21
+      ],
+      "unique": 29,
+      "overlap": 7
+    },
+    {
+      "date": "2026-11-27",
+      "advancers": 5382,
+      "decliners": 181,
+      "flat": 13,
+      "total": 5581,
+      "universeCount": 5576,
+      "unobserved": 5,
+      "majority": "up",
+      "robustEvenWithMissing": true,
+      "declineShare": 0.032461,
+      "lowerNegative": 5,
+      "lowerNegativeShare": 0.000897,
+      "limitDown": 1,
+      "limitUp": 439,
+      "turnover": 2020000000000,
+      "couldReachThousandDown": false,
+      "couldReachThousandUp": false,
+      "adjacentConsecutiveDownUpper": 6,
+      "weather": "green",
+      "inputKnownByNextOpen": true,
+      "sealed": 418,
+      "touched": 496,
+      "oneWord": 5,
+      "marked": [
+        25,
+        137
+      ],
+      "unique": 153,
+      "overlap": 9
+    },
+    {
+      "date": "2026-11-30",
+      "advancers": 4958,
+      "decliners": 525,
+      "flat": 95,
+      "total": 5581,
+      "universeCount": 5578,
+      "unobserved": 3,
+      "majority": "up",
+      "robustEvenWithMissing": true,
+      "declineShare": 0.09412,
+      "lowerNegative": 3,
+      "lowerNegativeShare": 0.000538,
+      "limitDown": 0,
+      "limitUp": 235,
+      "turnover": 2350000000000,
+      "couldReachThousandDown": false,
+      "couldReachThousandUp": false,
+      "adjacentConsecutiveDownUpper": 3,
+      "weather": "green",
+      "inputKnownByNextOpen": true,
+      "sealed": 226,
+      "touched": 271,
+      "oneWord": 16,
+      "marked": [
+        27,
+        61
+      ],
+      "unique": 83,
+      "overlap": 5
+    },
+    {
+      "date": "2026-12-01",
+      "advancers": 1533,
+      "decliners": 3904,
+      "flat": 136,
+      "total": 5581,
+      "universeCount": 5573,
+      "unobserved": 8,
+      "majority": "down",
+      "robustEvenWithMissing": true,
+      "declineShare": 0.70052,
+      "lowerNegative": 106,
+      "lowerNegativeShare": 0.01902,
+      "limitDown": 18,
+      "limitUp": 72,
+      "turnover": 1920000000000,
+      "couldReachThousandDown": false,
+      "couldReachThousandUp": false,
+      "adjacentConsecutiveDownUpper": 3,
+      "weather": "red",
+      "inputKnownByNextOpen": true,
+      "sealed": 65,
+      "touched": 118,
+      "oneWord": 7,
+      "marked": [
+        13,
+        10
+      ],
+      "unique": 21,
+      "overlap": 2
+    },
+    {
+      "date": "2026-12-02",
+      "advancers": 3803,
+      "decliners": 1598,
+      "flat": 174,
+      "total": 5582,
+      "universeCount": 5575,
+      "unobserved": 7,
+      "majority": "up",
+      "robustEvenWithMissing": true,
+      "declineShare": 0.286637,
+      "lowerNegative": 9,
+      "lowerNegativeShare": 0.001614,
+      "limitDown": 1,
+      "limitUp": 89,
+      "turnover": 1840000000000,
+      "couldReachThousandDown": false,
+      "couldReachThousandUp": false,
+      "adjacentConsecutiveDownUpper": 8,
+      "weather": "yellow",
+      "inputKnownByNextOpen": true,
+      "sealed": 85,
+      "touched": 122,
+      "oneWord": 5,
+      "marked": [
+        28,
+        11
+      ],
+      "unique": 32,
+      "overlap": 7
+    },
+    {
+      "date": "2026-12-03",
+      "advancers": 3534,
+      "decliners": 1866,
+      "flat": 176,
+      "total": 5583,
+      "universeCount": 5576,
+      "unobserved": 7,
+      "majority": "up",
+      "robustEvenWithMissing": true,
+      "declineShare": 0.334648,
+      "lowerNegative": 54,
+      "lowerNegativeShare": 0.009684,
+      "limitDown": 16,
+      "limitUp": 92,
+      "turnover": 1650000000000,
+      "couldReachThousandDown": false,
+      "couldReachThousandUp": false,
+      "adjacentConsecutiveDownUpper": 8,
+      "weather": "green",
+      "inputKnownByNextOpen": true,
+      "sealed": 88,
+      "touched": 123,
+      "oneWord": 5,
+      "marked": [
+        37,
+        4
+      ],
+      "unique": 38,
+      "overlap": 3
+    },
+    {
+      "date": "2026-12-04",
+      "advancers": 460,
+      "decliners": 5096,
+      "flat": 22,
+      "total": 5582,
+      "universeCount": 5578,
+      "unobserved": 4,
+      "majority": "down",
+      "robustEvenWithMissing": true,
+      "declineShare": 0.913589,
+      "lowerNegative": 666,
+      "lowerNegativeShare": 0.119398,
+      "limitDown": 67,
+      "limitUp": 39,
+      "turnover": 2040000000000,
+      "couldReachThousandDown": false,
+      "couldReachThousandUp": false,
+      "adjacentConsecutiveDownUpper": 23,
+      "weather": "red",
+      "inputKnownByNextOpen": true,
+      "sealed": 37,
+      "touched": 64,
+      "oneWord": 5,
+      "marked": [
+        16,
+        11
+      ],
+      "unique": 22,
+      "overlap": 5
+    },
+    {
+      "date": "2026-12-07",
+      "advancers": 1556,
+      "decliners": 3887,
+      "flat": 135,
+      "total": 5582,
+      "universeCount": 5578,
+      "unobserved": 4,
+      "majority": "down",
+      "robustEvenWithMissing": true,
+      "declineShare": 0.696845,
+      "lowerNegative": 215,
+      "lowerNegativeShare": 0.038544,
+      "limitDown": 49,
+      "limitUp": 53,
+      "turnover": 1590000000000,
+      "couldReachThousandDown": false,
+      "couldReachThousandUp": false,
+      "adjacentConsecutiveDownUpper": 53,
+      "weather": "red",
+      "inputKnownByNextOpen": null,
+      "sealed": 51,
+      "touched": 79,
+      "oneWord": 3,
+      "marked": [
+        15,
+        9
+      ],
+      "unique": 18,
+      "overlap": 6
+    }
+  ],
+  "extreme": {
+    "status": "descriptive-unverified",
+    "exitability": "unknown-daily-data-cannot-prove-exit",
+    "queueFill": "unknown-daily-data-cannot-prove-fill",
+    "streak": null,
+    "limitShares": [
+      [
+        "2026-11-20",
+        0.005384,
+        0.012204
+      ],
+      [
+        "2026-11-23",
+        0.027289,
+        0.001257
+      ],
+      [
+        "2026-11-24",
+        0.011478,
+        0.000717
+      ],
+      [
+        "2026-11-25",
+        0.010407,
+        0.008792
+      ],
+      [
+        "2026-11-26",
+        0.012549,
+        0.001613
+      ],
+      [
+        "2026-11-27",
+        0.07873,
+        0.000179
+      ],
+      [
+        "2026-11-30",
+        0.04213,
+        0
+      ],
+      [
+        "2026-12-01",
+        0.012919,
+        0.00323
+      ],
+      [
+        "2026-12-02",
+        0.015964,
+        0.000179
+      ],
+      [
+        "2026-12-03",
+        0.016499,
+        0.002869
+      ],
+      [
+        "2026-12-04",
+        0.006992,
+        0.012011
+      ],
+      [
+        "2026-12-07",
+        0.009502,
+        0.008785
+      ]
+    ],
+    "labelledSessions": null
+  },
+  "all": {
+    "dates": [
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27",
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07"
+    ],
+    "status": "descriptive-unverified",
+    "strategies": [
+      {
+        "strategyId": "放量突破",
+        "selected": {
+          "count": 129,
+          "matured": 128,
+          "unknownLabel": 1,
+          "errorSelected": 55,
+          "errorRate": 0.429688,
+          "meanMaturedReturnPct": 1.872734
+        },
+        "filteredOut": {
+          "count": 64,
+          "matured": 63,
+          "unknownLabel": 1,
+          "errorSelected": 21,
+          "errorRate": 0.333333,
+          "meanMaturedReturnPct": 3.532698
+        },
+        "neither": {
+          "count": 0,
+          "matured": 0,
+          "unknownLabel": 0,
+          "errorSelected": 0,
+          "errorRate": null,
+          "meanMaturedReturnPct": null
+        },
+        "filterValueBasis": "descriptive-cohort-comparison-not-causal",
+        "unfiltered": {
+          "count": 193,
+          "distinctSymbols": 145,
+          "mature": 191,
+          "negative": 76,
+          "flat": 1,
+          "positive": 114,
+          "errorRate": 0.397906,
+          "meanQuoteChangePct": 2.420262,
+          "nextOneWord": 8,
+          "firstSeal0925": 8
+        }
+      },
+      {
+        "strategyId": "烂板回封",
+        "selected": {
+          "count": 239,
+          "matured": 239,
+          "unknownLabel": 0,
+          "errorSelected": 48,
+          "errorRate": 0.200837,
+          "meanMaturedReturnPct": 4.995272
+        },
+        "filteredOut": {
+          "count": 72,
+          "matured": 71,
+          "unknownLabel": 1,
+          "errorSelected": 28,
+          "errorRate": 0.394366,
+          "meanMaturedReturnPct": 2.197324
+        },
+        "neither": {
+          "count": 0,
+          "matured": 0,
+          "unknownLabel": 0,
+          "errorSelected": 0,
+          "errorRate": null,
+          "meanMaturedReturnPct": null
+        },
+        "filterValueBasis": "descriptive-cohort-comparison-not-causal",
+        "unfiltered": {
+          "count": 311,
+          "distinctSymbols": 278,
+          "mature": 310,
+          "negative": 76,
+          "flat": 1,
+          "positive": 233,
+          "errorRate": 0.245161,
+          "meanQuoteChangePct": 4.354452,
+          "nextOneWord": 3,
+          "firstSeal0925": 3
+        }
+      }
+    ]
+  },
+  "majorityDown": {
+    "dates": [
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-12-01",
+      "2026-12-04",
+      "2026-12-07"
+    ],
+    "status": "descriptive-unverified",
+    "strategies": [
+      {
+        "strategyId": "放量突破",
+        "selected": {
+          "count": 76,
+          "matured": 75,
+          "unknownLabel": 1,
+          "errorSelected": 43,
+          "errorRate": 0.573333,
+          "meanMaturedReturnPct": -0.370133
+        },
+        "filteredOut": {
+          "count": 32,
+          "matured": 32,
+          "unknownLabel": 0,
+          "errorSelected": 13,
+          "errorRate": 0.40625,
+          "meanMaturedReturnPct": 1.702187
+        },
+        "neither": {
+          "count": 0,
+          "matured": 0,
+          "unknownLabel": 0,
+          "errorSelected": 0,
+          "errorRate": null,
+          "meanMaturedReturnPct": null
+        },
+        "filterValueBasis": "descriptive-cohort-comparison-not-causal",
+        "unfiltered": {
+          "count": 108,
+          "distinctSymbols": 93,
+          "mature": 107,
+          "negative": 56,
+          "flat": 0,
+          "positive": 51,
+          "errorRate": 0.523364,
+          "meanQuoteChangePct": 0.249626,
+          "nextOneWord": 4,
+          "firstSeal0925": 4
+        }
+      },
+      {
+        "strategyId": "烂板回封",
+        "selected": {
+          "count": 91,
+          "matured": 91,
+          "unknownLabel": 0,
+          "errorSelected": 38,
+          "errorRate": 0.417582,
+          "meanMaturedReturnPct": 0.898132
+        },
+        "filteredOut": {
+          "count": 35,
+          "matured": 35,
+          "unknownLabel": 0,
+          "errorSelected": 19,
+          "errorRate": 0.542857,
+          "meanMaturedReturnPct": -0.386857
+        },
+        "neither": {
+          "count": 0,
+          "matured": 0,
+          "unknownLabel": 0,
+          "errorSelected": 0,
+          "errorRate": null,
+          "meanMaturedReturnPct": null
+        },
+        "filterValueBasis": "descriptive-cohort-comparison-not-causal",
+        "unfiltered": {
+          "count": 126,
+          "distinctSymbols": 121,
+          "mature": 126,
+          "negative": 57,
+          "flat": 1,
+          "positive": 68,
+          "errorRate": 0.452381,
+          "meanQuoteChangePct": 0.54119,
+          "nextOneWord": 2,
+          "firstSeal0925": 2
+        }
+      }
+    ]
+  },
+  "other": {
+    "dates": [
+      "2026-11-23",
+      "2026-11-27",
+      "2026-11-30",
+      "2026-12-02",
+      "2026-12-03"
+    ],
+    "status": "descriptive-unverified",
+    "strategies": [
+      {
+        "strategyId": "放量突破",
+        "selected": {
+          "count": 53,
+          "matured": 53,
+          "unknownLabel": 0,
+          "errorSelected": 12,
+          "errorRate": 0.226415,
+          "meanMaturedReturnPct": 5.046604
+        },
+        "filteredOut": {
+          "count": 32,
+          "matured": 31,
+          "unknownLabel": 1,
+          "errorSelected": 8,
+          "errorRate": 0.258065,
+          "meanMaturedReturnPct": 5.422258
+        },
+        "neither": {
+          "count": 0,
+          "matured": 0,
+          "unknownLabel": 0,
+          "errorSelected": 0,
+          "errorRate": null,
+          "meanMaturedReturnPct": null
+        },
+        "filterValueBasis": "descriptive-cohort-comparison-not-causal",
+        "unfiltered": {
+          "count": 85,
+          "distinctSymbols": 73,
+          "mature": 84,
+          "negative": 20,
+          "flat": 1,
+          "positive": 63,
+          "errorRate": 0.238095,
+          "meanQuoteChangePct": 5.185238,
+          "nextOneWord": 4,
+          "firstSeal0925": 4
+        }
+      },
+      {
+        "strategyId": "烂板回封",
+        "selected": {
+          "count": 148,
+          "matured": 148,
+          "unknownLabel": 0,
+          "errorSelected": 10,
+          "errorRate": 0.067568,
+          "meanMaturedReturnPct": 7.514459
+        },
+        "filteredOut": {
+          "count": 37,
+          "matured": 36,
+          "unknownLabel": 1,
+          "errorSelected": 9,
+          "errorRate": 0.25,
+          "meanMaturedReturnPct": 4.709722
+        },
+        "neither": {
+          "count": 0,
+          "matured": 0,
+          "unknownLabel": 0,
+          "errorSelected": 0,
+          "errorRate": null,
+          "meanMaturedReturnPct": null
+        },
+        "filterValueBasis": "descriptive-cohort-comparison-not-causal",
+        "unfiltered": {
+          "count": 185,
+          "distinctSymbols": 180,
+          "mature": 184,
+          "negative": 19,
+          "flat": 0,
+          "positive": 165,
+          "errorRate": 0.103261,
+          "meanQuoteChangePct": 6.965707,
+          "nextOneWord": 1,
+          "firstSeal0925": 1
+        }
+      }
+    ]
+  },
+  "daily": [
+    {
+      "date": "2026-11-23",
+      "priorWeather": "red",
+      "majority": "up",
+      "signs": [
+        {
+          "n": 4,
+          "meanQuoteChangePct": 7.2025
+        },
+        {
+          "n": 6,
+          "meanQuoteChangePct": 6.268333
+        }
+      ],
+      "bothNegative": false,
+      "uniqueNextOneWord": 0
+    },
+    {
+      "date": "2026-11-24",
+      "priorWeather": "green",
+      "majority": "down",
+      "signs": [
+        {
+          "n": 12,
+          "meanQuoteChangePct": 2.87
+        },
+        {
+          "n": 26,
+          "meanQuoteChangePct": 4.117692
+        }
+      ],
+      "bothNegative": false,
+      "uniqueNextOneWord": 2
+    },
+    {
+      "date": "2026-11-25",
+      "priorWeather": "red",
+      "majority": "down",
+      "signs": [
+        {
+          "n": 8,
+          "meanQuoteChangePct": 2.72375
+        },
+        {
+          "n": 12,
+          "meanQuoteChangePct": -4.735
+        }
+      ],
+      "bothNegative": false,
+      "uniqueNextOneWord": 0
+    },
+    {
+      "date": "2026-11-26",
+      "priorWeather": "red",
+      "majority": "down",
+      "signs": [
+        {
+          "n": 8,
+          "meanQuoteChangePct": 6.2
+        },
+        {
+          "n": 12,
+          "meanQuoteChangePct": 5.2375
+        }
+      ],
+      "bothNegative": false,
+      "uniqueNextOneWord": 0
+    },
+    {
+      "date": "2026-11-27",
+      "priorWeather": "red",
+      "majority": "up",
+      "signs": [
+        {
+          "n": 14,
+          "meanQuoteChangePct": 5.961429
+        },
+        {
+          "n": 20,
+          "meanQuoteChangePct": 5.813
+        }
+      ],
+      "bothNegative": false,
+      "uniqueNextOneWord": 1
+    },
+    {
+      "date": "2026-11-30",
+      "priorWeather": "green",
+      "majority": "up",
+      "signs": [
+        {
+          "n": 25,
+          "meanQuoteChangePct": 9.0032
+        },
+        {
+          "n": 137,
+          "meanQuoteChangePct": 8.243358
+        }
+      ],
+      "bothNegative": false,
+      "uniqueNextOneWord": 4
+    },
+    {
+      "date": "2026-12-01",
+      "priorWeather": "green",
+      "majority": "down",
+      "signs": [
+        {
+          "n": 26,
+          "meanQuoteChangePct": -1.237692
+        },
+        {
+          "n": 61,
+          "meanQuoteChangePct": -0.050656
+        }
+      ],
+      "bothNegative": true,
+      "uniqueNextOneWord": 1
+    },
+    {
+      "date": "2026-12-02",
+      "priorWeather": "red",
+      "majority": "up",
+      "signs": [
+        {
+          "n": 13,
+          "meanQuoteChangePct": 4.293846
+        },
+        {
+          "n": 10,
+          "meanQuoteChangePct": 1.568
+        }
+      ],
+      "bothNegative": false,
+      "uniqueNextOneWord": 0
+    },
+    {
+      "date": "2026-12-03",
+      "priorWeather": "yellow",
+      "majority": "up",
+      "signs": [
+        {
+          "n": 28,
+          "meanQuoteChangePct": 1.513929
+        },
+        {
+          "n": 11,
+          "meanQuoteChangePct": -1.563636
+        }
+      ],
+      "bothNegative": false,
+      "uniqueNextOneWord": 0
+    },
+    {
+      "date": "2026-12-04",
+      "priorWeather": "green",
+      "majority": "down",
+      "signs": [
+        {
+          "n": 37,
+          "meanQuoteChangePct": -0.811351
+        },
+        {
+          "n": 4,
+          "meanQuoteChangePct": -5.56
+        }
+      ],
+      "bothNegative": true,
+      "uniqueNextOneWord": 2
+    },
+    {
+      "date": "2026-12-07",
+      "priorWeather": "red",
+      "majority": "down",
+      "signs": [
+        {
+          "n": 16,
+          "meanQuoteChangePct": -1.0575
+        },
+        {
+          "n": 11,
+          "meanQuoteChangePct": -1.779091
+        }
+      ],
+      "bothNegative": true,
+      "uniqueNextOneWord": 0
+    }
+  ],
+  "reasonCounts": {
+    "name-conflict": 2,
+    "suspended": 1
+  },
+  "terminalUnknown": [
+    15,
+    9
+  ],
+  "themeLag": {
+    "firstHalf": {
+      "pairs": 57,
+      "stillThere": 12,
+      "share": 0.210526
+    },
+    "secondHalf": {
+      "pairs": 60,
+      "stillThere": 12,
+      "share": 0.2
+    },
+    "bridge": {
+      "pairs": 12,
+      "stillThere": 6,
+      "share": 0.5
+    },
+    "leftCensored": 9,
+    "distinct": 88,
+    "perRule": [
+      {
+        "rule": "放量突破",
+        "sameDay": 48,
+        "later": 3,
+        "delayedSessions": [
+          1,
+          1,
+          1
+        ],
+        "interrupted": 27,
+        "rightCensored": 1
+      },
+      {
+        "rule": "烂板回封",
+        "sameDay": 53,
+        "later": 2,
+        "delayedSessions": [
+          1,
+          1
+        ],
+        "interrupted": 23,
+        "rightCensored": 1
+      }
+    ]
+  },
+  "themeNet": [
+    {
+      "day": "2026-11-20",
+      "single": 54,
+      "multiExcluded": 18,
+      "unique": 48,
+      "conflict": 0,
+      "exactLabelAndMember": 0,
+      "groups": []
+    },
+    {
+      "day": "2026-11-23",
+      "single": 65,
+      "multiExcluded": 21,
+      "unique": 55,
+      "conflict": 0,
+      "exactLabelAndMember": 0,
+      "groups": []
+    },
+    {
+      "day": "2026-11-24",
+      "single": 47,
+      "multiExcluded": 23,
+      "unique": 44,
+      "conflict": 0,
+      "exactLabelAndMember": 0,
+      "groups": []
+    },
+    {
+      "day": "2026-11-25",
+      "single": 51,
+      "multiExcluded": 20,
+      "unique": 50,
+      "conflict": 0,
+      "exactLabelAndMember": 0,
+      "groups": []
+    },
+    {
+      "day": "2026-11-26",
+      "single": 61,
+      "multiExcluded": 23,
+      "unique": 54,
+      "conflict": 0,
+      "exactLabelAndMember": 0,
+      "groups": []
+    },
+    {
+      "day": "2026-11-27",
+      "single": 61,
+      "multiExcluded": 15,
+      "unique": 52,
+      "conflict": 0,
+      "exactLabelAndMember": 2,
+      "groups": [
+        {
+          "name": "信创",
+          "count": 2,
+          "reportedNetCents": 5116000000
+        }
+      ]
+    },
+    {
+      "day": "2026-11-30",
+      "single": 59,
+      "multiExcluded": 33,
+      "unique": 52,
+      "conflict": 0,
+      "exactLabelAndMember": 0,
+      "groups": []
+    },
+    {
+      "day": "2026-12-01",
+      "single": 59,
+      "multiExcluded": 44,
+      "unique": 56,
+      "conflict": 0,
+      "exactLabelAndMember": 1,
+      "groups": [
+        {
+          "name": "稀土永磁",
+          "count": 1,
+          "reportedNetCents": 866000000
+        }
+      ]
+    },
+    {
+      "day": "2026-12-02",
+      "single": 59,
+      "multiExcluded": 26,
+      "unique": 54,
+      "conflict": 0,
+      "exactLabelAndMember": 0,
+      "groups": []
+    },
+    {
+      "day": "2026-12-03",
+      "single": 57,
+      "multiExcluded": 25,
+      "unique": 53,
+      "conflict": 0,
+      "exactLabelAndMember": 0,
+      "groups": []
+    },
+    {
+      "day": "2026-12-04",
+      "single": 58,
+      "multiExcluded": 28,
+      "unique": 55,
+      "conflict": 0,
+      "exactLabelAndMember": 1,
+      "groups": [
+        {
+          "name": "量子科技",
+          "count": 1,
+          "reportedNetCents": 9270000000
+        }
+      ]
+    },
+    {
+      "day": "2026-12-07",
+      "single": 59,
+      "multiExcluded": 24,
+      "unique": 57,
+      "conflict": 0,
+      "exactLabelAndMember": 0,
+      "groups": []
+    }
+  ],
+  "historicalInputsCertified": false,
+  "officialStrategyEvaluated": false,
+  "canTrade": false
+}
