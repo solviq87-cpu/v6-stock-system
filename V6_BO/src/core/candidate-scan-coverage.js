@@ -241,4 +241,64 @@ function reconcileScanCoverage(coverage,stages,{listing=null,published=[]}={}){
  }
  return coverage;
 }
-module.exports={scanCoverage,prescreenCandidates,twoDayTurnover,SCAN_STAGES,MAX_SCAN_STAGE_CODES,encodeScanStages,summarizeScanStages,validateScanStageArchive,lookupScanStage,reconcileScanCoverage};
+// --- Zero-result denominator evidence ---
+// A zero-selection receipt alone cannot distinguish "scanned and found
+// nothing" from "never scanned / data missing". This projects the already
+// reconciled scanCoverage funnel into a self-describing evidence record and
+// re-derives the funnel identities from the record alone, so a consumer
+// (opportunity radar valid-empty) never has to trust a bare qualified count.
+// Without a dated listing roster expectedListed stays null and the scope
+// says source-rows-only: it never certifies full-market coverage.
+const EVIDENCE_EXCLUSIONS=['ambiguous-source-security','price-unavailable','not-prescreened','not-scored','outside-dated-listing','listed-without-source-row'];
+const evidenceCount=v=>Number.isSafeInteger(v)&&v>=0;
+function validateScanEvidence(evidence,{day=null,requireZero=false}={}){
+ const missing=[];
+ if(!evidence||typeof evidence!=='object'||Array.isArray(evidence)||evidence.schemaVersion!==1)
+  return {valid:false,missing:['scan-evidence']};
+ if(!validStageDay(evidence.day)||day!==null&&evidence.day!==day)missing.push('evidence-day');
+ const {expectedListed,uniqueReceived,positivePrices,prescreened,scored,published,stageTotal,exclusions}=evidence;
+ if(!(expectedListed===null||evidenceCount(expectedListed)&&expectedListed>0))missing.push('expected-listed');
+ if(!evidenceCount(uniqueReceived)||uniqueReceived===0)missing.push('unique-received');
+ if(!evidenceCount(positivePrices)||evidenceCount(uniqueReceived)&&positivePrices>uniqueReceived)missing.push('positive-prices');
+ if(!evidenceCount(prescreened)||evidenceCount(positivePrices)&&prescreened>positivePrices)missing.push('prescreened');
+ if(!evidenceCount(scored)||evidenceCount(prescreened)&&scored>prescreened)missing.push('scored');
+ if(!evidenceCount(published)||evidenceCount(scored)&&published>scored)missing.push('published');
+ if(requireZero&&published!==0)missing.push('published-not-zero');
+ const exclusionsOK=exclusions&&typeof exclusions==='object'&&!Array.isArray(exclusions)&&
+  Object.keys(exclusions).length===EVIDENCE_EXCLUSIONS.length&&EVIDENCE_EXCLUSIONS.every(k=>evidenceCount(exclusions[k]));
+ if(!exclusionsOK)missing.push('exclusions');
+ if(!evidenceCount(stageTotal)||stageTotal===0)missing.push('stage-total');
+ if(evidence.fullMarketCertified!==false||typeof evidence.scope!=='string'||
+    expectedListed===null&&evidence.scope!=='source-rows-only'||
+    evidenceCount(expectedListed)&&evidence.scope!=='dated-listing-plus-source-rows')missing.push('scope');
+ // Funnel identities from reconcileScanCoverage: every staged security is
+ // either scored (published included) or in exactly one exclusion bucket;
+ // listed-without-source-row is the only bucket beyond received rows, and
+ // outside-dated-listing is the only received bucket beyond the roster.
+ if(exclusionsOK&&[uniqueReceived,scored,stageTotal].every(evidenceCount)){
+  const excluded=EVIDENCE_EXCLUSIONS.reduce((n,k)=>n+exclusions[k],0);
+  const rosterOK=expectedListed===null
+   ?exclusions['listed-without-source-row']===0&&exclusions['outside-dated-listing']===0
+   :evidenceCount(expectedListed)&&expectedListed===stageTotal-exclusions['outside-dated-listing'];
+  if(stageTotal!==scored+excluded||stageTotal!==uniqueReceived+exclusions['listed-without-source-row']||!rosterOK)
+   missing.push('funnel-reconciliation');
+ }
+ if(evidence.funnelReconciled!==true&&!missing.includes('funnel-reconciliation'))missing.push('funnel-reconciliation');
+ return {valid:missing.length===0,missing};
+}
+function buildScanEvidence({coverage,prescreened,published,day}={}){
+ const funnel=coverage?.funnel||{};
+ const evidence={schemaVersion:1,day:validStageDay(day)?day:null,
+  expectedListed:coverage?.expectedListed??null,
+  uniqueReceived:coverage?.uniqueReceived??null,positivePrices:coverage?.positivePrices??null,
+  prescreened:prescreened??null,scored:funnel.scored??null,published:published??null,
+  exclusions:funnel.exclusions?Object.fromEntries(EVIDENCE_EXCLUSIONS.map(k=>[k,funnel.exclusions[k]??null])):null,
+  stageTotal:funnel.stageTotal??null,
+  scope:coverage?.expectedListed!=null?'dated-listing-plus-source-rows':'source-rows-only',
+  fullMarketCertified:false,funnelReconciled:true};
+ const checked=validateScanEvidence(evidence,{day:evidence.day});
+ evidence.funnelReconciled=checked.valid;
+ evidence.missing=checked.missing;
+ return evidence;
+}
+module.exports={scanCoverage,prescreenCandidates,twoDayTurnover,SCAN_STAGES,MAX_SCAN_STAGE_CODES,encodeScanStages,summarizeScanStages,validateScanStageArchive,lookupScanStage,reconcileScanCoverage,buildScanEvidence,validateScanEvidence};

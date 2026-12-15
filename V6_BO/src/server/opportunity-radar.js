@@ -10,6 +10,7 @@ const {quoteUseEligibility,quoteSourceIsLiveObservation,fundsObservationView} = 
 const {publicSignals} = require('../core/intraday-discoveries');
 const {projectRadarScan,createRadarRunLog}=require('../core/radar-scan-readout');
 const {projectPublicStrategyReview}=require('../core/radar-public-strategy-review');
+const {validateScanEvidence}=require('../core/candidate-scan-coverage');
 const {freezeReviewAnchor}=require('../core/radar-next-session-review');
 const dayOf = at => new Date(at + 28800000).toISOString().slice(0, 10);
 const finite = Number.isFinite;
@@ -169,7 +170,7 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     entries.set(entryKey(next),{...next,stateEvidenceId:row.signalId});
     return true;
   }
-  function observe({signals=[],candidates=[],observations=[],quotes=[],publicOnly=false,newsReview=()=>({status:'unknown'}),now=clock(),ruleExecution=null}={}) {
+  function observe({signals=[],candidates=[],observations=[],quotes=[],publicOnly=false,newsReview=()=>({status:'unknown'}),now=clock(),ruleExecution=null,scanEvidence=null}={}) {
     const day=dayOf(now);restore(day);let changed=false;
     const byQuote=new Map(),duplicates=new Set();
     for(const quote of quotes){if(byQuote.has(quote?.code))duplicates.add(quote.code);else byQuote.set(quote?.code,quote);}
@@ -327,7 +328,10 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
       firstQuoteAt=firstQuoteAt===null?q.quoteAt:Math.min(firstQuoteAt,q.quoteAt);
       lastQuoteAt=lastQuoteAt===null?q.quoteAt:Math.max(lastQuoteAt,q.quoteAt);
     }
+    // Denominator evidence from the candidate scan (scanCoverage funnel),
+    // carried verbatim; view() re-validates it before any valid-empty claim.
     scanReceipt={day,checkedAt:now,received:quotes.length,qualified,scope:'original-monitor-input',fullMarketCertified:false,
+      scanEvidence:scanEvidence&&typeof scanEvidence==='object'&&!Array.isArray(scanEvidence)?scanEvidence:null,
       ...(publicOnly?{firstQuoteAt,lastQuoteAt,spanMs:qualified?lastQuoteAt-firstQuoteAt:null}:{})};
     if(publicOnly){publicScanReceipt={...scanReceipt,ruleExecution};try{runLog.recordBatch(publicScanReceipt);}catch{ /* optional readout never blocks observation */ }}
     return changed;
@@ -455,8 +459,14 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
     const {items,receiver}=receiverProjection(rawItems,actor);
     const writeError=failedWrites.public.size>0||(!publicOnly&&failedWrites.private.size>0);
     const viewError=error||(writeError?'状态未保存，原记录保留':null);
+    // Legitimate zero needs all three: today's receipt, qualified quotes,
+    // and a reconciled zero-published scan funnel. Anything missing is
+    // data-unavailable with the missing items named, never valid-empty.
+    const emptyMissing=scanReceipt?.day===day&&!items.length
+      ?[...(scanReceipt.qualified>0?[]:['qualified-quotes']),
+        ...validateScanEvidence(scanReceipt.scanEvidence,{day,requireZero:true}).missing]:[];
     return {schemaVersion:1,day,asOf:now,items,receiver,scanProgress:{...projectRadarScan({day,now,work:publicWork,receipt:publicScanReceipt,items:viewError?null:rawItems}),runtimeLog:runLog.read({day,now})},scanReceipt:scanReceipt?.day===day?scanReceipt:null,total:items.length,categories:CATEGORIES,error:viewError,
-      scope:'original-journal-observed-candidates',status:viewError?'partial':items.length?'observed':publicWork?.failed?'data-unavailable':publicWork?.pending>0?'scanning':scanReceipt?.day===day?(scanReceipt.qualified?'valid-empty':'data-unavailable'):'not-yet-observed',
+      scope:'original-journal-observed-candidates',statusEvidenceMissing:emptyMissing,status:viewError?'partial':items.length?'observed':publicWork?.failed?'data-unavailable':publicWork?.pending>0?'scanning':scanReceipt?.day===day?(emptyMissing.length?'data-unavailable':'valid-empty'):'not-yet-observed',
       system:{publicWork,monitor,listing,lastSuccessfulScanAt:monitor?.checkedAt||null,queue,unreadCount:receiver.status==='available'?items.filter(x=>x.unread).length:null,unreadReason:receiver.status==='available'?null:'接收状态不可用，不能当作零未读'},canTrade:false};
   }
   function watchState(code){restore(dayOf(clock()));const row=entries.get('private:'+code);return row?.watchCondition||null;}

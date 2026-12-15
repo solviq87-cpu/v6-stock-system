@@ -2,6 +2,30 @@ import {layoutLicense} from './treemap-binary.mjs';
 import {h,button,updateReadout,dateTime,format} from './ui.js';
 import {marketRectangles} from './intelligence-view.mjs';
 
+// Empty-state wording for the opportunity radar (batch-40 #6). The server
+// view() status distinguishes a legitimate zero result from missing data;
+// panels must not collapse them into "no filter matches". This only labels
+// the existing status field; it never re-judges the scan. Statuses come
+// from src/server/opportunity-radar.js view(): observed / valid-empty /
+// scanning / data-unavailable / not-yet-observed / partial.
+export function radarEmptyMessage(radar,{pinned=false,total=null}={}){
+ if(pinned)return '当前日期与权限下未找到通知所引用的机会。';
+ const count=Number.isSafeInteger(total)&&total>=0?total:Array.isArray(radar?.items)?radar.items.length:null;
+ // Rows exist but search/category filtered them all out: only then is
+ // "no filter matches" the truthful explanation.
+ if(count!==null&&count>0)return '当前筛选没有记录。';
+ switch(radar?.status){
+  case 'valid-empty':return '原批次有合格行情但零入选：合法空结果，不代表全市场无机会。';
+  case 'scanning':return '原扫描正在处理，机会数量尚未确认，不能当作零机会。';
+  case 'data-unavailable':return '行情数据不可用，暂时无法确认机会，不能当作零机会。';
+  case 'partial':return '原信号档案部分不可读，机会清单不完整，不能当作零机会。';
+  case 'not-yet-observed':return '暂未取得可归档的研究机会，请结合扫描覆盖和数据状态查看。';
+  // Includes 'observed' with zero rows and any missing/unknown status: an
+  // unexplained empty list is unknown, never a legitimate zero.
+  default:return '机会状态待核验，不能当作零机会。';
+ }
+}
+
 // The server has already selected one archived public trigger per security.
 export function discoveryMap(ctx,readRadar=()=>ctx.state?.opportunityRadar,study=null){
  const memory=ctx.viewMemory,saved=memory?.discoveryMap;
@@ -33,7 +57,7 @@ export function discoveryMap(ctx,readRadar=()=>ctx.state?.opportunityRadar,study
    const rows=groups.get(selected)||[];
    list.replaceChildren(...(rows.length?[h('strong',{},selected+' · '+rows.length+' 只'),...rows.map(row=>
     button(row.code+' · '+row.name,e=>ctx.selectStock(row.code,{...row,poolDay:data.day,radarDay:data.day,historicalClose:data!==ctx.state?.opportunityRadar&&data.day!==ctx.state?.opportunityRadar?.day,signalId:row.stateEvidenceId||row.rootSignalId},e.currentTarget),'quiet'))]:
-    [h('p',{},groups.size?'面积表示所选日期雷达已归档的股票数。选择分组查看股票。':'所选日期尚无可见归档记录。')]));
+    [h('p',{},groups.size?'面积表示所选日期雷达已归档的股票数。选择分组查看股票。':radarEmptyMessage(data))]));
   };
   const buttons=marketRectangles(weights,{width:100,height:100,weight:'count'}).map(cell=>{
    const tile=button(cell.name+' · '+cell.count,()=>{selected=cell.name;remember();show();},'quiet');
