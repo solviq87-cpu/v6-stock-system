@@ -253,6 +253,46 @@ test('frozen cohort can replay the archived observation but rejects a substitute
  }
 });
 
+test('frozen cohort eligibility and observed horizons come from their verified originals',async t=>{
+ const key='frozen-cohort-maturity',source=fixtures()[key],review=source.payload.reviews[0],row=review.rows[0];
+ const original=source.payload.freezeEvents[0];
+ const changeFreeze=patch=>{
+  const {hash:ignored,...body}=original;
+  const data={...body.data,selected:[{...body.data.selected[0],...patch}]};
+  const revised={...body,data,inputHash:digest({kind:body.kind,data})};
+  return {...revised,hash:digest(revised)};
+ };
+ const attempt=async (bindings,rows)=>{
+  const frozen=bindings.map(([entry,horizons])=>({signalDate:date,freezeHash:entry.hash,horizons}));
+  const receipt={...source.receipt,frozen};
+  const payload={...source.payload,freezeEvents:bindings.map(([entry])=>entry),
+   method:{edges:[70]},reviews:[{...review,rows}]};
+  const f=setup(t,{[key]:{...source,receipt,payload}}),prepared=prepareDtlRerun(f.section,{now:asOf});
+  const adapter=prepared.arg.consumers[key],current=prepared.current.rows.find(r=>r.key===key);
+  const consumed=adapter.consume({row:current,researchOnly:true,canTrade:false});
+  return {f,prepared,consumed,result:await execute(prepared.arg)};
+ };
+ const known=changeFreeze({strategyAt:row.at-2});
+ const valid=await attempt([[known,[1]]],[{...row,freezeHash:known.hash}]);
+ assert.equal(valid.result.status,'completed');
+ assert.equal(valid.consumed.projection[0].denominator.eligibleRows,1);
+ const altered=await attempt([[known,[1]]],[{...row,freezeHash:known.hash,strategyAt:row.at-1}]);
+ assert.equal(altered.result.status,'completed-with-failures');
+ for(const patch of [{strategyAt:row.at+1},{strategyAt:'invalid'},{withdrawn:true}]){
+  const rejected=changeFreeze(patch);
+  const {f,prepared,result}=await attempt([[rejected,[1]]],[{...row,freezeHash:rejected.hash}]);
+  assert.equal(result.status,'completed-with-failures');
+  assert.equal(settleDtlRerun(f.section,{now:asOf,prepared,dtlDispatch:result}).dtlStateAdvanced,false);
+ }
+ const other=changeFreeze({code:id(2),decisionId:sha('second-decision')});
+ const thirdDay=days[3],extra={...row.windows[0],days:3,target:thirdDay,receivedAt:clock(thirdDay),
+  windowEvidenceVersion:'complete-original-window-v1',windowEvidenceDates:days.slice(1,4)};
+ const both=await attempt([[known,[1]],[other,[3]]],[{...row,freezeHash:known.hash,windows:[...row.windows,extra]},
+  {...row,code:id(2),decisionId:other.data.selected[0].decisionId,freezeHash:other.hash,windows:[{days:3,target:thirdDay,status:'missing-bar'}]}]);
+ assert.equal(both.result.status,'completed');
+ assert.equal(both.consumed.projection.find(p=>p.horizonDays===3).calibration.buckets[1].matured,0);
+});
+
 test('long-window explicit metadata binds to the original series without requiring optional fields',async t=>{
  const key='long-window-regime-accumulation',source=fixtures()[key],original=source.payload.snapshots[1];
  const attempt=async fields=>{

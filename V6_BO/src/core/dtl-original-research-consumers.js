@@ -65,7 +65,7 @@ function isOriginalJournalEvent(entry,kind,asOf){
 function isOriginalFreeze(entry,asOf){
  if(!isOriginalJournalEvent(entry,'diagnostic',asOf))return false;
  const freeze=entry.data;
- return freeze.type==='daily-pick-freeze'&&day(freeze.day)&&Number.isSafeInteger(freeze.at)&&
+ return !adverse(freeze)&&freeze.type==='daily-pick-freeze'&&day(freeze.day)&&Number.isSafeInteger(freeze.at)&&
   aShareCalendarDate(freeze.at)===freeze.day&&freeze.at<=entry.recordedAt&&
   Array.isArray(freeze.selected)&&Array.isArray(freeze.controls);
 }
@@ -247,29 +247,44 @@ function frozenCohort(data,r,asOf){
  const horizons=unique(expected.flatMap(f=>f.horizons)).map(Number);
  if(!horizons.every(h=>[1,3,5,10,20].includes(h)))return null;
  const byFreeze=new Map(expected.map(f=>[f.freezeHash,f])),seen=new Set(),outcomes=new Set();
+ const verifiedReviews=[];
  for(const review of reviews){
   if(!day(review.day)||!Array.isArray(review.rows)||review.rows.length>2000)return null;
+  const verifiedRows=[];
   for(const row of review.rows){
-   const entry=freezes.get(row?.freezeHash),binding=byFreeze.get(row?.freezeHash);
-   const original=[...(entry?.data.selected??[]),...(entry?.data.controls??[])].find(s=>s.code===row.code&&s.role===row.role);
+   if(adverse(row))return null;
+   const entry=freezes.get(row.freezeHash),binding=byFreeze.get(row.freezeHash);
    const id=row.freezeHash+'|'+row.code;
-   if(adverse(row)||!entry||!binding||seen.has(id)||review.day!==entry.data.day||row.at!==entry.data.at||
-    row.freezeRecordedAt!==entry.recordedAt||!original||['decisionId','price','quoteAt','receivedAt','source','priceBasis','score'].some(k=>(row[k]??null)!==(original[k]??null))||
-    frozenReviewInputProblem(row,review.day,asOf)||!Array.isArray(row.windows))return null;
+   if(!entry||!binding||seen.has(id)||review.day!==entry.data.day||row.at!==entry.data.at||
+    row.freezeRecordedAt!==entry.recordedAt||!Array.isArray(row.windows))return null;
+   const original=[...entry.data.selected,...entry.data.controls].find(s=>s?.code===row.code&&s.role===row.role);
+   if(adverse(original)||['decisionId','price','quoteAt','receivedAt','source','priceBasis','score'].some(k=>(row[k]??null)!==(original[k]??null))||
+    (row.strategyAt!=null&&row.strategyAt!==original.strategyAt)||
+    (row.calendarHash!=null&&original.calendarHash!=null&&row.calendarHash!==original.calendarHash))return null;
+   const frozen={...original,freezeHash:entry.hash,at:entry.data.at,freezeRecordedAt:entry.recordedAt};
+   if(frozenReviewInputProblem(frozen,review.day,asOf))return null;
+   // Review rows can carry windows, but only the actual frozen row supplies
+   // the decision facts and eligibility clocks used in the diagnostics.
+   const windows=[];
+   const formed=calendar.tradeDates.indexOf(review.day);
    for(const h of binding.horizons){
-    const options=row.windows.filter(w=>w.days===h),w=options[0];
-    const formed=calendar.tradeDates.indexOf(review.day),windowDates=calendar.tradeDates.slice(formed+1,formed+1+h);
+    const options=row.windows.filter(w=>w?.days===h),w=options[0];
+    const windowDates=calendar.tradeDates.slice(formed+1,formed+1+h);
     if(options.length!==1||w.target!==calendar.tradeDates[formed+h])return null;
     if(w.status==='observed'){
-     if(!verifiedReviewObservation(row,review.day,w,history,asOf,asOf,windowDates))return null;
+     const archiveRow={...frozen,calendarHash:row.calendarHash??frozen.calendarHash};
+     if(!verifiedReviewObservation(archiveRow,review.day,w,history,asOf,asOf,windowDates))return null;
      outcomes.add(id+'|'+h);
     }
+    windows.push(w);
    }
+   verifiedRows.push({...frozen,windows});
    seen.add(id);
   }
+  verifiedReviews.push({day:review.day,rows:verifiedRows});
  }
  if(!outcomes.size||freezeEvents.some(e=>[...e.data.selected,...e.data.controls].some(row=>!seen.has(e.hash+'|'+row.code))))return null;
- const projection=horizons.map(horizonDays=>projectFrozenReviewDiagnostics(reviews,{asOf,horizonDays,
+ const projection=horizons.map(horizonDays=>projectFrozenReviewDiagnostics(verifiedReviews,{asOf,horizonDays,
   edges:data.method?.edges,minSample:data.method?.minSample}));
  if(projection.some(p=>p.denominator.omittedRows!==0))return null;
  return measured(projection,outcomes.size);
