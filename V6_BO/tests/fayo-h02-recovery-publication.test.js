@@ -138,3 +138,20 @@ test('H02 actual archive writer preserves legacy envelope and returns committed 
  assert.equal(raw,JSON.stringify(packet));assert.equal(packet.state.market.find(x=>x.date===day).upLimit,1);
  const again=await saveRecoveredMarket(root,rows,day);assert.equal(again.revision,first.revision);assert.equal(again.archiveCapacityState,'normal');assert.equal(fs.readFileSync(file,'utf8'),raw);
 });
+
+test('H02 memory pressure keeps only measured resource fields and clears on recovery and day change',async()=>{
+ const {safeMemoryPressure,receiptMemoryPressure}=require('../src/research/shortline-archive-capacity');
+ const bytes=83234527,M=1024*1024;
+ const raw={bytes,stage:'read',availableBytes:4*bytes+64*M,heapBytes:3*bytes+64*M-1,privatePath:'/private/no-leak',heapRequiredBytes:0};
+ const pressure=safeMemoryPressure(raw);
+ assert.equal(pressure.heapRequiredBytes,3*bytes+64*M);assert.equal(pressure.privatePath,undefined);
+ for(const v of [null,{},[],{...raw,stage:'unknown'},{...raw,bytes:1},{...raw,heapBytes:'0'},{...raw,availableBytes:-1},{...raw,heapBytes:3*bytes+64*M}])assert.equal(safeMemoryPressure(v),null);
+ assert.equal(receiptMemoryPressure({ok:true,archiveMemoryPressure:raw}),null);
+ let target=day,clock=at,reply={ok:false,httpStatus:503,code:'MARKET_ARCHIVE_MEMORY_PRESSURE',archiveMemoryPressure:raw,error:'/private/no-leak'};
+ const r=createMarketRecovery({getDay:()=>target,clock:()=>clock,collect:async()=>data(target),save:async()=>reply});
+ await r.tick();assert.deepEqual(r.display().lastArchiveMemoryPressure,pressure);assert.equal(r.display().lastSuccessAt,null);
+ assert.ok(!JSON.stringify(r.display()).includes('/private/'));
+ target=next;assert.equal(r.display().lastArchiveMemoryPressure,null);target=day;
+ clock+=3600000;reply={ok:true,result:{revision:2}};await r.tick();
+ assert.equal(r.display().lastArchiveMemoryPressure,null);assert.equal(r.display().lastSuccessAt,at);
+});

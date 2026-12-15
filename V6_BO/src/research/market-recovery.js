@@ -2,7 +2,7 @@
 const fs=require('node:fs');
 const {atomicWrite}=require('../core/market-data-center');
 const {collectionIssue,adapterIssues,archiveIssues,archiveWorkerIssue,archiveReceiptIssue}=require('./market-collection-issue');
-const {safeCapacityState,receiptCapacityState}=require('./shortline-archive-capacity');
+const {safeCapacityState,receiptCapacityState,safeMemoryPressure,receiptMemoryPressure}=require('./shortline-archive-capacity');
 const numeric=Number.isFinite;
 const fields=['adv','dec','amount','upLimit','downLimit','breakRate','height','leader','diffusion','premium','firstBoardPremium','trend','sh','cy','allAClose','allAChange','shClose','shChange','cyClose','cyChange','indexChange','theme','volume'];
 const essential=['adv','dec','amount','upLimit','downLimit','breakRate','height','leader','diffusion','premium','trend','sh','cy'];
@@ -134,7 +134,7 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
       if(!stat.isFile()||stat.isSymbolicLink()||stat.size>=524288||stat.mtimeMs<=readMtime)return;
       const saved=JSON.parse(fs.readFileSync(file,'utf8'));
       if(projectionShape(saved)){
-        Object.assign(state,saved.state,{lastArchiveCapacityState:safeCapacityState(saved.state.lastArchiveCapacityState)});
+        Object.assign(state,saved.state,{lastArchiveCapacityState:safeCapacityState(saved.state.lastArchiveCapacityState),lastArchiveMemoryPressure:safeMemoryPressure(saved.state.lastArchiveMemoryPressure)});
         readMtime=stat.mtimeMs;
       }
     }catch{ /* A fresh host can obtain public market measurements directly. */ }
@@ -159,6 +159,7 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
       lastAttemptIssue:newDay?null:status.lastAttemptIssue??null,
       lastArchiveIssue:!newDay&&status.lastAttemptIssue==='archive-failed'&&archiveIssues.has(status.lastArchiveIssue)?status.lastArchiveIssue:null,
       lastArchiveCapacityState:newDay?null:safeCapacityState(status.lastArchiveCapacityState),
+      lastArchiveMemoryPressure:!newDay&&status.lastAttemptIssue==='archive-failed'&&status.lastArchiveIssue==='MARKET_ARCHIVE_MEMORY_PRESSURE'?safeMemoryPressure(status.lastArchiveMemoryPressure):null,
       closeWatch:state.closeWatch?.day===referenceDay?state.closeWatch:null,
       thsBrief:state.thsBrief?.day===referenceDay?state.thsBrief:null,
       ...(state.emotion?.date>referenceDay?{emotion:null}:{})};
@@ -246,8 +247,8 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
     const sameDay=state.referenceDay===day;
     const priorCapacity=sameDay?safeCapacityState(state.lastArchiveCapacityState):null;
     state={...state,referenceDay:day,phase:'searching',lastAttemptAt:attempt,
-      missingFields:sameDay?state.missingFields:undefined,lastAttemptIssue:null,lastArchiveIssue:null,lastArchiveCapacityState:null};
-    let failedStage=null,archiveIssue=null,archiveCapacity=null;
+      missingFields:sameDay?state.missingFields:undefined,lastAttemptIssue:null,lastArchiveIssue:null,lastArchiveCapacityState:null,lastArchiveMemoryPressure:null};
+    let failedStage=null,archiveIssue=null,archiveCapacity=null,archiveMemoryPressure=null;
     try{
       const result=await collect(day);
       if(!stillCurrent())return discard();
@@ -267,6 +268,7 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
         if(!stillCurrent())return discard();
         archiveIssue=archiveReceiptIssue(durable);
         archiveCapacity=receiptCapacityState(durable);
+        archiveMemoryPressure=receiptMemoryPressure(durable);
         if(archiveCapacity&&archiveCapacity!=='normal'&&archiveCapacity!==priorCapacity)
           console.warn('[market-recovery] archive capacity '+archiveCapacity);
         if(archiveIssue)throw Error('等待研究归档');
@@ -325,6 +327,7 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
       if(hasCurrent)next.lastSuccessAt=Math.max(next.lastSuccessAt??0,currentReceiptAt);
       next.lastAttemptIssue=hasCurrent?null:'no-current-measurements';
       next.lastArchiveCapacityState=archiveCapacity;
+      next.lastArchiveMemoryPressure=null;
       next.missingFields=missingCloseFields(next,day);
       const complete=next.missingFields.length===0;
       next.phase=complete?'ready':'partial';
@@ -346,11 +349,12 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
       state={...state,phase:'partial',consecutiveMisses:misses,lastAttemptIssue:failedStage||collectionIssue(error),
         lastArchiveIssue:failedStage==='archive-failed'?(archiveIssue||archiveWorkerIssue(error)):null,
         lastArchiveCapacityState:failedStage==='archive-failed'&&archiveIssue==='MARKET_ARCHIVE_CAPACITY'?archiveCapacity:null,
+        lastArchiveMemoryPressure:failedStage==='archive-failed'&&(archiveIssue||archiveWorkerIssue(error))==='MARKET_ARCHIVE_MEMORY_PRESSURE'?archiveMemoryPressure||safeMemoryPressure(error.archiveMemoryPressure):null,
         nextRetryAt:clock()+retryDelayMs(misses)};
       if(state.lastArchiveIssue)console.warn('[market-recovery] archive '+state.lastArchiveIssue);
       if(file&&!replicaAtStart){
         try{atomicWrite(file,JSON.stringify({format:1,state}));}
-        catch{state.lastAttemptIssue='projection-failed';state.lastArchiveIssue=null;state.lastArchiveCapacityState=null;}
+        catch{state.lastAttemptIssue='projection-failed';state.lastArchiveIssue=null;state.lastArchiveCapacityState=null;state.lastArchiveMemoryPressure=null;}
       }
       return cachedDay===day?cachedRows:[];
     }

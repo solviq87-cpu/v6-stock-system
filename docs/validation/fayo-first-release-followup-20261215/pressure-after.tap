@@ -1,0 +1,51 @@
+[market-recovery] archive MARKET_ARCHIVE_REJECTED
+[market-recovery] archive MARKET_ARCHIVE_CAPACITY
+[market-recovery] archive MARKET_ARCHIVE_INVALID_RECEIPT
+[market-recovery] archive MARKET_ARCHIVE_CAPACITY
+[market-recovery] archive capacity critical
+[market-recovery] archive capacity over-limit
+[market-recovery] archive MARKET_ARCHIVE_CAPACITY
+[market-recovery] archive WORKSPACE_BUSY
+[market-recovery] archive MARKET_ARCHIVE_MEMORY_PRESSURE
+[market-recovery] archive MARKET_ARCHIVE_WORKER_OUT_OF_MEMORY
+[market-recovery] archive capacity warning
+[market-recovery] archive MARKET_ARCHIVE_INVALID_RECEIPT
+[market-recovery] archive MARKET_ARCHIVE_MEMORY_PRESSURE
+✔ H02 old-day collection is fenced before archive and projection (8.199806ms)
+✔ H02 role change fences public work: initial replica=false (0.684553ms)
+✔ H02 role change fences public work: initial replica=true (0.328657ms)
+✔ H02 failed archive never refreshes current success or cached history (39.509435ms)
+✔ H02 archive receipt arriving after rollover cannot publish stale results (1.155577ms)
+✔ H02 one synchronous detail error does not cancel independently valid evidence (2.528224ms)
+✔ H02 normal collection still coalesces readers and archives once (0.75007ms)
+✔ H02 structured archive receipt distinguishes fixed failure classes and requires a valid revision (1.903099ms)
+✔ H02 capacity rejection preserves old receipts and later valid archive clears the diagnostic (19.929178ms)
+✔ H02 malformed successful-looking archive receipt cannot advance the public snapshot (0.77573ms)
+✔ H02 thrown archive capacity error is classified without exposing its original text (0.567279ms)
+✔ H02 capacity telemetry follows only current durable receipts and never authorizes stale publication (24.369808ms)
+✔ H02 invalid archive success and unrecognized capacity strings do not become capacity evidence (1.468971ms)
+✔ H02 actual archive writer preserves legacy envelope and returns committed capacity on no-op replay (89.558358ms)
+✔ H02 memory pressure keeps only measured resource fields and clears on recovery and day change (2.368131ms)
+✔ deep request cannot start a write after the original snapshot crossed a restored role (5.641402ms)
+✔ deep worker callback stays revoked and its late report cannot become current (1.222699ms)
+✔ queued original settings cannot start under a new authority after immediate revocation (6.194388ms)
+✔ actual worker commit handshake cannot revive an authorize callback that returns true after revocation (245.596633ms)
+✔ identical readonly requests share within an authority but cannot join an older authority promise (171.472983ms)
+✔ fresh authorized requests preserve normal HTTP reports, settings and original request idempotence (286.737772ms)
+✔ market archive refuses a stale primary even at the staged rename and preserves authorized retries (971.646053ms)
+✔ capacity thresholds are exact byte counts, not estimates or caller supplied statuses (1.628541ms)
+✔ single serialization preserves the original UTF-8 envelope, field order and digest (1.451718ms)
+✔ archive beyond the removed 150 MiB quota can be serialized without changing the envelope (2269.046554ms)
+✔ weekly source stamp remains identical to the previous complete-byte SHA contract (18.299444ms)
+✔ large source stamp is bounded and reads exact bytes without rewriting the source (406.826569ms)
+✔ weekly source stamp rejects empty, public, symlink, oversized and non-regular files (1.735274ms)
+✔ only bounded status codes cross the archive receipt boundary (0.69482ms)
+✔ extended whole-file reads and writes have no fixed archive quota and reject insufficient headroom or native overflow (0.271573ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2859.69376

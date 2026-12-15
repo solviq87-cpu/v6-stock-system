@@ -264,7 +264,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
       const code=archiveWorkerIssue(error);
       return {ok:false,httpStatus:code==='MARKET_ARCHIVE_CAPACITY'?413:code==='MARKET_ARCHIVE_AUTHORITY'?403:
         ['MARKET_ARCHIVE_MEMORY_PRESSURE','MARKET_ARCHIVE_WORKER_OUT_OF_MEMORY'].includes(code)?503:422,
-        code,...(code==='MARKET_ARCHIVE_CAPACITY'&&error?.archiveCapacityState==='over-limit'?{archiveCapacityState:'over-limit'}:{}),
+        code,...(code==='MARKET_ARCHIVE_MEMORY_PRESSURE'?{archiveMemoryPressure:require('../research/shortline-archive-capacity').safeMemoryPressure(error.archiveMemoryPressure)}:{}),...(code==='MARKET_ARCHIVE_CAPACITY'&&error?.archiveCapacityState==='over-limit'?{archiveCapacityState:'over-limit'}:{}),
         error:'公开市场研究归档未完成，原档案保留'};
     }
   }

@@ -1,3 +1,5 @@
+2026-12-15 归档失败诊断补齐。现有内存门槛和序列化/校验原格式均保持。内存不足错误仅携带校验后的 bytes、stage（read/write）、availableBytes、heapBytes、systemRequiredBytes、heapRequiredBytes，经工作线程回执进入 marketRecovery.lastArchiveMemoryPressure，非该错误、成功及换日均清空。所需量按原公式重新计算，不采信外部阈值，不输出文件路径或原始异常文本。30/30 定向检查通过，包含原150MiB门槛回归、逐字节包合同、历史保留、错误清除及授权。该补丁提供定位能力，未声称现场故障解除。
+
 2026-12-15 合并候选收口。两处后台修复与原交付资料归档组合核验，归档入口 docs/validation/fayo-muse-handoff-20261215/INDEX.md。268 字段、40 卡、接口、误报、字体失败和原 Excel/ZIP/Word 均在仓库。SCOPE_CLARIFICATION.md 已按原要求排除通用强停、全通道开关及额外订阅触发器等非首发任务。原源码与归档分支提交均保留，未重复全仓审计。首发现场行情、归档内存和一致性恢复缺口未签。
 
 2026-12-15 首发增量修复。持仓 HTTP 的 mute、setlocked、add、lock、update 现只接受原合同的布尔字段，拒绝错键、隐式转换及冲突值，拒绝前不保存、不记操作流水、不同步。修复与人工账本投影主实例提交许可成组验。最新备份尝试在 inventory 阶段返回 BACKUP_SOURCE_CHANGED，未产生可签新备份。旧备份隔离读取 4170 数据文件、8 读取器、7 域通过，其余缺证保留。Node22.13.1 原83MB合成归档路径通过，只证版本和字节规模；现场内存失败尚未解除。首发不得签交。
