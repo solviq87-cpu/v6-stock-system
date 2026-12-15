@@ -23,7 +23,7 @@ function validate(data,day){
  if(roster!=null&&(roster.day!==day||!Number.isSafeInteger(roster.listed)||roster.listed<0||!clock(roster.receivedAt)||dayAt(roster.receivedAt)!==day||roster.receivedAt>at||! /^[a-f0-9]{64}$/.test(roster.sha256)))return false;
  const common=row=>row&&codeOK(row.code)&&(row.symbol==null||row.symbol===row.code)&&row.day===day&&typeof row.name==='string'&&row.name.trim().length>0&&row.name.trim().length<=32&&
   clock(row.quoteAt)&&clock(row.knownAt)&&row.quoteAt<=row.knownAt&&row.knownAt<=at&&!bad(row);
- if(!data.indicative.every(row=>common(row)&&row.source==='东方财富竞价分时'&&row.quoteAt>=at-600000&&row.quoteAt<at&&
+ if(!data.indicative.every(row=>common(row)&&['东方财富竞价分时','腾讯竞价分时'].includes(row.source)&&row.quoteAt>=at-600000&&row.quoteAt<at&&
    clock(row.receivedAt)&&row.quoteAt<=row.receivedAt&&row.receivedAt<=row.knownAt&&positive(row.price)&&positive(row.preClose)&&
    Number.isFinite(row.openPct)&&row.openPct===Math.round((row.price/row.preClose-1)*10000)/100))return false;
  const seen=new Set();
