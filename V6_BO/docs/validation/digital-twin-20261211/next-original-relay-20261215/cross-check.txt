@@ -1,0 +1,5 @@
+Verified retained identities, time windows, labels, type counts, versions and repeats
+2026-12-02 {('yier', 'wrongDate', '首板', '封住'): 2, ('yier', 'notSealed', None, None): 3}
+2026-12-04 {('yier', 'sealed', '首板', '封住'): 5, ('lianban', 'sealed', '1进2', '封住'): 1}
+2026-12-07 {('yier', 'sealed', '1进2', '封住'): 2, ('yier', 'notSealed', '1进2', '炸板'): 1, ('yier', 'notSealed', '1进2', '未晋级'): 1, ('lianban', 'wrongDate', '2进3', '封住'): 1}
+2026-12-10 same-day negative label matched broken, not sealed; price differs, change agrees to two decimals
