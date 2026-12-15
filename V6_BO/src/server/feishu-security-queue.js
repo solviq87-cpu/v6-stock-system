@@ -28,7 +28,10 @@ function createFeishuSecurityQueue({channel,authority,send,now=Date.now,queueOpt
       job.receipt=receipt;
       done(receipt?.ok===true,receipt?.msg||'');
     },()=>done(false,'结果未知：私密安全请求异常'));
-  },{minGap:1200,maxQ:20,retry:0,guardMs:10000,...queueOptions,now,
+  },{minGap:1200,maxQ:20,guardMs:10000,...queueOptions,
+    // Security codes are never auto-retried: a caller-supplied queueOptions
+    // retry must not resurrect a second dispatch of the same code.
+    retry:0,now,
     ...(transportScheduler?{scheduleAttempt:(job,attempt)=>transportScheduler.schedule({key:job.lease.id,...attempt})}:{})});
 
   function enqueue({text,expiresAt,isCurrent},callback){

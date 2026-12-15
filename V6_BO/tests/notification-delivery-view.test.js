@@ -58,3 +58,44 @@ test('private self-test success text cannot override missing, malformed or contr
     assert.doesNotMatch(view.deliveryLabel,/已受理|已送达|送达成功/);
   }
 });
+
+test('three-state sample counts reconcile and unknown is never counted as delivered',()=>{
+  // One row per producer wording the push log actually writes. Expected
+  // buckets follow the dashboard derivation: sent only on gatewayAccepted,
+  // failed on attemptFailed/not-sent, everything else stays unknown.
+  const samples=[
+    [{status:'✅ 网关已受理',detail:'accepted'},'gateway-accepted'],
+    [{status:'✅ 网关已受理(私密)',detail:'accepted'},'gateway-accepted'],
+    [{status:'✅ 已送达'},'gateway-accepted'],
+    [{status:'⚠️ 送达结果未知'},'unconfirmed'],
+    [{status:'⚠️ 送达结果未知(私密)',detail:'unknown'},'unconfirmed'],
+    [{status:'❌ 发送失败',detail:'unknown'},'unconfirmed'],
+    [{status:'✅ 已送达',error:'HTTP 502'},'unconfirmed'],
+    [{status:'✅ 网关已受理'},'unconfirmed'],
+    [{status:'❌ 发送失败'},'unconfirmed'],
+    [{status:'gateway-rejected'},'not-sent'],
+    [{status:'🔒 私密未送达·不外发'},'not-sent'],
+    [{status:'夜间静默拦截'},'not-sent'],
+    [{status:'queued'},'queued'],
+    [{status:'🧠 学习完成'},'unknown'],
+    [{},'unknown'],
+  ];
+  const byStatus={},buckets={sent:0,failed:0,unknown:0};
+  for(const [row,expected] of samples){
+    const view=projectPushLogDelivery(row);
+    assert.equal(view.deliveryStatus,expected,JSON.stringify(row));
+    assert.equal(view.receiverConfirmed,false);
+    byStatus[view.deliveryStatus]=(byStatus[view.deliveryStatus]||0)+1;
+    const sent=view.gatewayAccepted===true;
+    const failed=view.attemptFailed||view.deliveryStatus==='not-sent';
+    assert.ok(!(sent&&failed),JSON.stringify(row));
+    buckets[sent?'sent':failed?'failed':'unknown']++;
+    if(expected!=='gateway-accepted')assert.notEqual(view.gatewayAccepted,true,JSON.stringify(row));
+  }
+  assert.deepEqual(byStatus,{'gateway-accepted':3,unconfirmed:6,'not-sent':3,queued:1,unknown:2});
+  // Delivered 3 / failed 4 (one channel-failure record + three not-sent) /
+  // unknown 8; the three buckets must account for every sample exactly once.
+  assert.deepEqual(buckets,{sent:3,failed:4,unknown:8});
+  assert.equal(buckets.sent+buckets.failed+buckets.unknown,samples.length);
+  assert.equal(Object.values(byStatus).reduce((sum,n)=>sum+n,0),samples.length);
+});
