@@ -67,3 +67,28 @@ test('private representations evict prior shell copies and unlisted report paths
  w.network(async()=>{throw Error('offline');});
  for(const route of [url,'/reports/account.html','/m?account=private'])assert.equal((await w.get(route)).status,503);
 });
+
+test('shell revocation purges the whole cached generation, not only the requested URL',async()=>{
+ const w=worker();
+ w.network(async()=>new Response('shell-fixture'));
+ for(const url of ['/','/m','/nova/app.js?v=fixture'])assert.equal((await w.get(url)).status,200);
+ assert.equal((await w.caches.keys()).length,1);
+ // One gated shell response is revocation evidence for every sibling copy.
+ w.network(async()=>new Response('revoked',{status:401}));
+ assert.equal((await w.get('/')).status,401);
+ assert.deepEqual(await w.caches.keys(),[]);
+ w.network(async()=>{throw Error('offline');});
+ for(const url of ['/','/m','/nova/app.js?v=fixture'])
+  assert.equal((await w.get(url)).status,503,url+' must not resurface offline after revocation');
+});
+
+test('identity-varying shell responses are never seeded into offline storage',async()=>{
+ const w=worker();
+ w.network(async()=>new Response('public-shell'));
+ await w.get('/nova/app.js?v=fixture');
+ w.network(async()=>new Response('identity-shell',{headers:{Vary:'Accept-Encoding, Cookie'}}));
+ assert.equal(await(await w.get('/nova/app.js?v=fixture')).text(),'identity-shell');
+ assert.deepEqual(await w.caches.keys(),[]);
+ w.network(async()=>{throw Error('offline');});
+ assert.equal((await w.get('/nova/app.js?v=fixture')).status,503);
+});

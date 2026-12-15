@@ -80,3 +80,18 @@ test('source cadence health next-eligible time tracks the real dispatch',async()
  await read('industry-flow','s1',SOURCE_CADENCE_MS['industry-flow'],()=>++calls);
  assert.equal(calls,2);
 });
+
+test('nova snapshot poll consumes the focus cadence SSOT, no second literal clock',async()=>{
+ // Browser cannot import the server CJS SSOT, so the exported frontend
+ // constants are bound to it here: either side changing alone fails.
+ const clientSource=fs.readFileSync(path.resolve(__dirname,'../public/nova/client.js'),'utf8');
+ const appSource=fs.readFileSync(path.resolve(__dirname,'../public/nova/app.js'),'utf8');
+ const client=await import('data:text/javascript;base64,'+Buffer.from(clientSource).toString('base64'));
+ assert.equal(client.SNAPSHOT_POLL_MS,REFRESH_LAYERS.focus.producerMs);
+ assert.equal(client.SNAPSHOT_POLL_CLOSED_MS,REFRESH_LAYERS.focus.producerMs*2);
+ // 板块流60s/全市场90s stay server clocks; nova must not re-derive them.
+ assert.doesNotMatch(clientSource,/SNAPSHOT_POLL\w*\s*=\s*(?:60000|90000)\b/);
+ assert.match(appSource,/delay:\(\)=>state\?\.marketClock\?\.trading===false\?SNAPSHOT_POLL_CLOSED_MS:SNAPSHOT_POLL_MS/);
+ assert.doesNotMatch(appSource,/delay:\(\)=>[^\n]*\b(?:5000|10000)\b/);
+ assert.doesNotMatch(clientSource,/delay=\(\)=>5000|:5000;/);
+});

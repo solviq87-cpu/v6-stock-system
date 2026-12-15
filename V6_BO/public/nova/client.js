@@ -19,16 +19,25 @@ export function retainMarket(previous,incoming) {
   return incoming;
 }
 export class ApiError extends Error { constructor(message,status=0,body=null){super(message);this.name='ApiError';this.status=status;this.body=body;} }
-// Five-second cadence reads only the existing authenticated cloud snapshot.
-// It does not call a market provider, trade or refresh the original quote time.
-export function createSnapshotPoller({read,resume,signal,page=document,network=globalThis.window,delay=()=>5000,setInterval:repeat=globalThis.setInterval,clearInterval:cancel=globalThis.clearInterval}) {
+// Snapshot poll cadence mirrors the server refresh-cadence SSOT focus layer
+// (重点 5s; 板块流 60s / 全市场 90s are server producer/source clocks, never
+// re-derived in the browser). The browser cannot import the server module, so
+// tests/refresh-cadence-ssot.test.js binds these constants to REFRESH_LAYERS:
+// changing the SSOT without this file (or vice versa) fails that test instead
+// of silently drifting. Closed-session reads slow to twice the focus cadence.
+// Polling reads only the existing authenticated cloud snapshot; it does not
+// call a market provider, trade or refresh the original quote time, and it is
+// not a producer countdown (no countdown is fabricated from a page read).
+export const SNAPSHOT_POLL_MS=5000;
+export const SNAPSHOT_POLL_CLOSED_MS=SNAPSHOT_POLL_MS*2;
+export function createSnapshotPoller({read,resume,signal,page=document,network=globalThis.window,delay=()=>SNAPSHOT_POLL_MS,setInterval:repeat=globalThis.setInterval,clearInterval:cancel=globalThis.clearInterval}) {
  let timer=null,busy=false,stopped=false,cadence=0,resumeFlight=null;
  const visible=()=>page.visibilityState==='visible'&&network?.navigator?.onLine!==false;
  const clear=()=>{if(timer!==null){cancel(timer);timer=null;}};
  function schedule(){
   if(stopped||signal?.aborted||!visible()){clear();return;}
   let requested;try{requested=delay();}catch{requested=null;}
-  const ms=typeof requested==='number'&&Number.isFinite(requested)&&requested>0?Math.max(1000,Math.min(2147483647,Math.floor(requested))):5000;
+  const ms=typeof requested==='number'&&Number.isFinite(requested)&&requested>0?Math.max(1000,Math.min(2147483647,Math.floor(requested))):SNAPSHOT_POLL_MS;
   if(timer!==null&&cadence===ms)return;
   clear();cadence=ms;timer=repeat(run,ms);
  }
