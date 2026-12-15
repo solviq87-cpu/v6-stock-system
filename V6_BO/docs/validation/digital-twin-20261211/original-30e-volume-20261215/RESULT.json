@@ -1,0 +1,364 @@
+{
+  "condition": "30.e",
+  "planSha256": "8ddec568b9d12286f6794b48624b54dfc4e162eb779499312765eba66a574c37",
+  "driverSha256": "69e98c759fa053ef2e3d1666d834a3f705791597fc25aa9b63cbf0aa83b2f92b",
+  "baseCommit": "c1605e48879f6a439cfc894f71f10617426a3aa8",
+  "startedAt": "2026-12-15T12:34:20.624Z",
+  "finishedAt": "2026-12-15T12:34:20.626Z",
+  "asOf": "2026-12-15",
+  "knownAt": "2026-12-13",
+  "readoutSHA": "10c591f0e98d11cc11c35903fed5cd6815e441d08284baaabd50b4103d869a6a",
+  "derivedRunFinishedUtc": "2026-12-13T07:41:29.267504+00:00",
+  "sourceReadoutRecordedByUtc": "2026-12-13T08:04:02Z",
+  "originalPrimaryIndependentVerifiedFlag": false,
+  "laterIndependent": {
+    "status": "verified",
+    "comparisonCount": 37296,
+    "differences": []
+  },
+  "usagePermission": "private-research permission-pending",
+  "unit": "relative comparison only; equal does not mean zero shares",
+  "declaredSessions": [
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11"
+  ],
+  "scope": [
+    "600000",
+    "600050",
+    "600276",
+    "600519",
+    "601012"
+  ],
+  "cases": [
+    {
+      "symbol": "600000",
+      "rawSha256": "259310ac0356cb8eabc3c1210876f136436beb13576e14a9bb142dc0ba48d732",
+      "receiptSha256": "706c54f545b40ad71c0d607fbe144e16ca4e648ff4851cc2ef8c765a15830738",
+      "inputFirstKnownAt": 1797048553144,
+      "status": "unknown",
+      "reason": "no-same-window-prior20-comparisons",
+      "datesUnavailable": [
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11"
+      ]
+    },
+    {
+      "symbol": "600050",
+      "rawSha256": "13e660cc6cc8bb1fab48c8c1a840214a0fa6e9c21a90903c3d3cb3608d0b3104",
+      "receiptSha256": "5cfbb3959987826419c990d0fda5befd0d02c7fc2ab1329b1f60f7e5c38dc4e9",
+      "inputFirstKnownAt": 1797067656732,
+      "observations": [
+        {
+          "date": "2026-12-01",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-02",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-03",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-04",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-07",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-08",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-09",
+          "relation": "above"
+        },
+        {
+          "date": "2026-12-10",
+          "relation": "above"
+        },
+        {
+          "date": "2026-12-11",
+          "relation": "above"
+        }
+      ],
+      "anchor": "2026-12-01",
+      "projectionStatus": "observed-descriptive",
+      "projectionReason": null,
+      "method": "recovery-order-projection-v1",
+      "status": "recovered-observed",
+      "volume": {
+        "status": "recovered-observed",
+        "recoveredDate": "2026-12-09",
+        "sessionsFromTrough": 6,
+        "threshold": {
+          "direction": "at-or-above",
+          "value": 0
+        },
+        "seriesFingerprint": "70498577badf60abc2738d87beb4c4a2ee0401c7f31447cbe3be0ccf5e420602"
+      },
+      "confirmation": "2026-12-10",
+      "crossingRuns": [
+        {
+          "date": "2026-12-09",
+          "nextSession": "2026-12-10",
+          "outcome": "held"
+        }
+      ]
+    },
+    {
+      "symbol": "600276",
+      "rawSha256": "11cd2f7057239759676d5f07675b4f5b972c78ac09d6f016883518740ede897b",
+      "receiptSha256": "74b6b5112c13219bdfa32a0f1721b8fa2d2b77820c70d89448be1665400d65cf",
+      "inputFirstKnownAt": 1797067652788,
+      "observations": [
+        {
+          "date": "2026-12-01",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-02",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-03",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-04",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-07",
+          "relation": "above"
+        },
+        {
+          "date": "2026-12-08",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-09",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-10",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-11",
+          "relation": "below"
+        }
+      ],
+      "anchor": "2026-12-01",
+      "projectionStatus": "unknown",
+      "projectionReason": "no-dimension-recovered-or-all-unknown",
+      "method": "recovery-order-projection-v1",
+      "status": "not-recovered-in-window",
+      "volume": {
+        "status": "not-recovered-in-window",
+        "recoveredDate": null,
+        "threshold": {
+          "direction": "at-or-above",
+          "value": 0
+        },
+        "seriesFingerprint": "cfd7cd4836a2765f20582aedaa92ca74564c68e34e4b1e519b0408a3ab99f4b0"
+      },
+      "confirmation": null,
+      "crossingRuns": [
+        {
+          "date": "2026-12-07",
+          "nextSession": "2026-12-08",
+          "outcome": "fell-back"
+        }
+      ]
+    },
+    {
+      "symbol": "600519",
+      "rawSha256": "d3707f4018097bf4c58f9552581489acabba7f988f2ad06c3936dd1b9a8a62dd",
+      "receiptSha256": "7249e03c68dbe81131d384a9d81e79931888276610aa4d22c85ad1f17f31384a",
+      "inputFirstKnownAt": 1797067651422,
+      "observations": [
+        {
+          "date": "2026-12-01",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-02",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-03",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-04",
+          "relation": "above"
+        },
+        {
+          "date": "2026-12-07",
+          "relation": "above"
+        },
+        {
+          "date": "2026-12-08",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-09",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-10",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-11",
+          "relation": "above"
+        }
+      ],
+      "anchor": "2026-12-01",
+      "projectionStatus": "observed-descriptive",
+      "projectionReason": null,
+      "method": "recovery-order-projection-v1",
+      "status": "recovered-observed",
+      "volume": {
+        "status": "recovered-observed",
+        "recoveredDate": "2026-12-04",
+        "sessionsFromTrough": 3,
+        "threshold": {
+          "direction": "at-or-above",
+          "value": 0
+        },
+        "seriesFingerprint": "59464e610f4c0101d54bccaba09987718fa2fd63c137e779e371918d29285201"
+      },
+      "confirmation": "2026-12-07",
+      "crossingRuns": [
+        {
+          "date": "2026-12-04",
+          "nextSession": "2026-12-07",
+          "outcome": "held"
+        },
+        {
+          "date": "2026-12-11",
+          "nextSession": null,
+          "outcome": "right-censored"
+        }
+      ]
+    },
+    {
+      "symbol": "601012",
+      "rawSha256": "20d62a1ed7f64f2202e6c84dec134fbc4c88bd8d2b773d6c64cf4985405c3132",
+      "receiptSha256": "492164b468ba45194e7cd92a6bb8de2e908523d914749e6125805e0b5553b3a1",
+      "inputFirstKnownAt": 1797067655665,
+      "observations": [
+        {
+          "date": "2026-12-01",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-02",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-03",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-04",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-07",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-08",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-09",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-10",
+          "relation": "below"
+        },
+        {
+          "date": "2026-12-11",
+          "relation": "above"
+        }
+      ],
+      "anchor": "2026-12-01",
+      "projectionStatus": "unknown",
+      "projectionReason": "no-dimension-recovered-or-all-unknown",
+      "method": "recovery-order-projection-v1",
+      "status": "crossing-unconfirmed",
+      "volume": {
+        "status": "crossing-unconfirmed",
+        "recoveredDate": null,
+        "threshold": {
+          "direction": "at-or-above",
+          "value": 0
+        },
+        "seriesFingerprint": "0e268b71d2ebabc9ba0f64f5ca9a20b1dc106e265c88bc8bc46127c047d0377f"
+      },
+      "confirmation": null,
+      "crossingRuns": [
+        {
+          "date": "2026-12-11",
+          "nextSession": null,
+          "outcome": "right-censored"
+        }
+      ]
+    }
+  ],
+  "order": [
+    {
+      "recoveredDate": "2026-12-04",
+      "symbols": [
+        "600519"
+      ]
+    },
+    {
+      "recoveredDate": "2026-12-09",
+      "symbols": [
+        "600050"
+      ]
+    }
+  ],
+  "counts": {
+    "securities": 5,
+    "completeSeries": 4,
+    "relations": 36,
+    "byStatus": {
+      "unknown": 1,
+      "recovered-observed": 2,
+      "not-recovered-in-window": 1,
+      "crossing-unconfirmed": 1
+    }
+  },
+  "canTrade": false,
+  "canNotify": false,
+  "canTrain": false,
+  "sourceAuthenticated": false,
+  "historicalDecisionClaim": false,
+  "extremeEndEstablished": false,
+  "wholeMarketClaim": false,
+  "acceptanceChanged": false
+}
