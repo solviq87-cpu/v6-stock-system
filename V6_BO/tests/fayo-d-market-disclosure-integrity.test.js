@@ -26,20 +26,30 @@ test('future limit pool request or a throwing start clock makes no supplier call
  const bad=await CLS.fetchClsLimitPool({date:DAY},{now:()=>{throw Error('clock')},requestJson});
  assert.equal(bad.complete,false);assert.equal(calls,0);
 });
-const rn='RPT_RZRQ_TOTALNEW',margin=(row,success=true)=>({success,result:{data:[{DATE:DAY+' 00:00:00',...row}]}});
-test('margin balance retains true zero, missing and distinct RZYE_SZ field',()=>{
- const r=EXT.normalizeMarginResponse(margin({RZYE:0,RZYE_SZ:99,RQYE:'20.5',RZJME:'',RQMCL:0}),rn,NOW);
- assert.equal(r.rzBalance,0);assert.equal(r.rzBalanceSzReported,99);assert.equal(r.rqBalance,20.5);
- assert.equal(r.rzBuy,null);assert.equal(r.rqSell,0);assert.equal(r.date,DAY);assert.equal(r.sourceQuoteAt,null);assert.equal(r.canTrade,false);
- const separate=EXT.normalizeMarginResponse(margin({RZYE_SZ:99}),rn,NOW);
- assert.equal(separate.rzBalance,null);assert.equal(separate.rzBalanceSzReported,99);
+// D4: margin now comes from SSE+SZSE exchange summaries (eastmoney reports removed).
+// Fixture values are the 2026-12-14 exchange figures probed live on 2026-12-15.
+const sseMargin=(p={})=>({pageHelp:{data:[{opDate:'20261126',stockCode:null,rzye:1153535532551,
+ rqylje:18970250426,rzmre:72760373908,rqmcl:78042290,rzrqjyzl:1172505782977,...p}]}});
+const szseMargin=(p={},meta={})=>[{metadata:{catalogid:'1837_xxpl',tabkey:'tab1',subname:DAY,
+ cols:{jrrzye:'融资余额<br>(亿元)',jrrjye:'融券余额<br>(亿元)'},...meta},
+ data:[{jrrzmr:'627.04',jrrzye:'10,403.74',jrrjmc:'0.36',jrrjye:'110.09',jrrzrjye:'10,513.84',...p}]}];
+test('margin exchange summaries keep distinct fields, units and ex-BSE scope',()=>{
+ const sse=EXT.normalizeSseMarginSummary(sseMargin(),NOW)[0];
+ const szse=EXT.normalizeSzseMarginSummary(szseMargin(),DAY,NOW);
+ const r=EXT.combineMarginSummaries(sse,szse,NOW);
+ assert.equal(r.rzBalance,2193909532551);assert.equal(r.rzBalanceSzReported,1040374000000);
+ assert.equal(r.rqBalance,29979250426);assert.equal(r.date,DAY);
+ assert.equal(r.scope,'sse+szse-summary-ex-bse');assert.equal(r.sourceQuoteAt,null);assert.equal(r.canTrade,false);
+ const separate=EXT.combineMarginSummaries(null,szse,NOW);
+ assert.equal(separate.rzBalance,null);assert.equal(separate.partial,true);
+ assert.equal(separate.exchanges.szse.rzBalance,1040374000000);
 });
-test('margin rejects invalid report, dates, false success and coercible or negative balances',()=>{
- for(const row of [{DATE:'2026-02-30',RZYE:10},{DATE:'2026-11-27',RZYE:10},{RZYE:'0x10'},{RZYE:[10]},{RZYE:-1},{RZYE:true}]){
-  assert.equal(EXT.normalizeMarginResponse(margin(row),rn,NOW),null);
+test('margin rejects future or mismatched dates and coercible or negative balances',()=>{
+ for(const p of [{opDate:'20261127'},{opDate:'20260230'},{rzye:'0x10'},{rzye:[10]},{rzye:-1},{rzye:true}]){
+  assert.equal(EXT.normalizeSseMarginSummary(sseMargin(p),NOW).length,0);
  }
- assert.equal(EXT.normalizeMarginResponse(margin({RZYE:10},false),rn,NOW),null);
- assert.equal(EXT.normalizeMarginResponse(margin({RZYE:10}),'unregistered-report',NOW),null);
+ assert.equal(EXT.normalizeSzseMarginSummary(szseMargin({},{subname:'2026-11-25'}),DAY,NOW),null);
+ assert.equal(EXT.normalizeSzseMarginSummary(szseMargin({jrrzye:'-1'}),DAY,NOW),null);
 });
 const raw=(code='news-a',extra={})=>({code,title:'公司公告',summary:'原始内容',showTime:DAY+' 15:00:00',url:'https://example.invalid/news',stockList:['1.600000','0.000001'],...extra});
 function journalRoot(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-d-news-conflict-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return dir;}

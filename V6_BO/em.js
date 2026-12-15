@@ -1225,7 +1225,7 @@ function backoffStats() {
 async function fetchKline(code, days = 95) {
   return dedup(`k:${code}:${days}`, () => _fetchKlineCore(code, days)).then(k => guardDayRow(code, k));
 }
-// ⛔ 铁律③ 兜底不许静默（2026-10-28 数据源轮）：K线三源（东财→腾讯→同花顺）全失败必须留痕。
+// ⛔ 铁律③ 兜底不许静默（2026-10-28 数据源轮）：K线三源（腾讯→东财→同花顺）全失败必须留痕。
 //    全A补K线是全市场逐票调用，不限频会在数据源整体故障时刷出几千行同款日志、把真正的报错淹掉
 //    （沿用 _emKlineBad「由通转断才打日志」的既有做法），故 60 秒限频 + 累计计数。
 const _klineAllFail = { n: 0, lastAt: 0 };
@@ -1234,21 +1234,25 @@ function _klineAllSrcFail(code, e) {
   const now = Date.now();
   if (now - _klineAllFail.lastAt > 60000) {
     _klineAllFail.lastAt = now;
-    console.warn(`[em] ⛔ K线三源(东财→腾讯→同花顺)全失败（累计 ${_klineAllFail.n} 次，最近 ${code}）：${(e && e.message) || e} —— 该票本轮无K线，返回 null 不拿假数据冒充`);
+    console.warn(`[em] ⛔ K线三源(腾讯→东财→同花顺)全失败（累计 ${_klineAllFail.n} 次，最近 ${code}）：${(e && e.message) || e} —— 该票本轮无K线，返回 null 不拿假数据冒充`);
   }
 }
 async function _fetchKlineCore(code, days = 95) {
   // A supplier restriction belongs to its governor family. It must not skip
   // independent, already configured sources; each physical call still goes
   // through that source's governor (including persisted cooldowns).
+  // D2 主备对调（2026-12-15）：腾讯 fqkline 定主源（东财 push2his 实测基本取不到、
+  // 靠熔断跳过）；东财备、同花顺第三备。⚠️ 口径风险明示：腾讯主源成交额为
+  // close×volume 估算（amountMethod='close-times-volume-estimate'，非 reported 真值），
+  // turnover 恒 0；消费者须按 amountMethod 区分，不得把估算额当 reported 用。
   const sources = emKlineDown() ? [['tx', fetchKlineTx], ['ths', fetchKlineThs]]
-    : [['em', fetchKlineEM], ['tx', fetchKlineTx], ['ths', fetchKlineThs]];
+    : [['tx', fetchKlineTx], ['em', fetchKlineEM], ['ths', fetchKlineThs]];
   let restriction = null;
   for (const [source, fetch] of sources) {
     try {
       const k = await fetch(code, days);
       if (k && k.rows && k.rows.length) {
-        if (source === 'em') _emKlineOk(); else k.fallback = true;
+        if (source === 'em') _emKlineOk(); if (source !== 'tx') k.fallback = true;
         return k;
       }
       if (source === 'em') _emKlineBad();
@@ -1316,7 +1320,7 @@ async function fetchKlineEM(code, days = 95) {
 // ⚠️ 实测（2026-10-09）：东财竞价段「成交额」(f57) 恒为 0，但「价」(f53) 与「量(手)」(f56)
 //    每分钟都有 → 足够判价格方向上翘与量能放大（方向性红绿柱用「每分钟价 vs 昨收」近似，
 //    真正的主动买卖方向东财竞价段不给，不硬凑）。trends2 不带 /get 会 404，必须 /get。
-async function fetchAuctionTicks(code, targetTradeDate) {
+async function fetchAuctionTicksEM(code, targetTradeDate) {
   const secid = (code.startsWith('6') || code.startsWith('9') && !code.startsWith('92')) ? `1.${code}` : `0.${code}`;
   const f1 = "f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13";
   const f2 = "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61";
@@ -1357,6 +1361,65 @@ async function fetchAuctionTicks(code, targetTradeDate) {
   bars.sort((a, b) => a.quoteAt - b.quoteAt);
   // The supplier's session survives weekends; reception time never supplies its date.
   return { code, preClose, bars, tradeDate: [...dates][0], quoteSource: 'eastmoney-auction', receivedAt };
+}
+
+// 竞价备胎（腾讯分时）：东财 trends2 在 push2his（已知不稳）且原为单源。
+// 腾讯 minute/query 行格式 "HHMM price volume amount"；只采 09:15–09:25，
+// 无竞价段行诚实返回 null（unknown），不用 0 价或连续竞价行填充。
+// ⚠️ 2026-12-15 盘后实测：minute/query 首行即 0930、无竞价段行；备胎仅在
+// 腾讯竞价窗口内实际返回 0915–0925 行时生效（窗口内未实测），盘后/历史
+// 补拉仍只有东财一源，不冒充已覆盖。
+function parseTxAuctionMinute(j, code, targetTradeDate, receivedAt = Date.now()) {
+  const symbol = txMarket(code) + txRaw(code);
+  const payload = j && j.data && j.data[symbol];
+  const rows = payload && payload.data && payload.data.data;
+  const rawDate = payload && payload.data && payload.data.date;
+  if (!Array.isArray(rows) || !/^\d{8}$/.test(String(rawDate || ''))) return null;
+  const tradeDate = `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`;
+  if (!Number.isFinite(Date.parse(tradeDate)) || new Date(tradeDate).toISOString().slice(0, 10) !== tradeDate) return null;
+  if (targetTradeDate !== undefined && tradeDate !== targetTradeDate) return null;
+  const qt = payload.qt && payload.qt[symbol];
+  if (Array.isArray(qt) && qt[2] !== txRaw(code)) return null; // 身份不符不冒充
+  const num = v => typeof v === 'string' && /^\d+(?:\.\d+)?$/.test(v) ? Number(v) : NaN;
+  const preCloseRaw = Array.isArray(qt) ? num(qt[4]) : NaN;
+  const bars = [], minutes = new Set();
+  for (const row of rows) {
+    const p = String(row).trim().split(/\s+/);
+    if (!/^\d{4}$/.test(p[0] || '')) continue;
+    const t = `${p[0].slice(0, 2)}:${p[0].slice(2, 4)}`;
+    if (t < '09:15' || t > '09:25') continue;
+    const price = num(p[1]);
+    if (!Number.isFinite(price) || price <= 0) continue;
+    if (minutes.has(t)) return null; // 重复分钟=歧义，与东财版一致整段拒绝
+    const quoteAt = Date.parse(`${tradeDate}T${t}:00+08:00`);
+    if (!Number.isSafeInteger(quoteAt) || quoteAt > receivedAt) continue;
+    minutes.add(t);
+    const vol = num(p[2]);
+    bars.push({ t, quoteAt, price, high: null, low: null,
+      vol: Number.isFinite(vol) && vol >= 0 ? vol : null });
+  }
+  if (!bars.length) return null;
+  bars.sort((a, b) => a.quoteAt - b.quoteAt);
+  return { code, preClose: Number.isFinite(preCloseRaw) && preCloseRaw > 0 ? preCloseRaw : null,
+    bars, tradeDate, quoteSource: 'tencent-auction', receivedAt };
+}
+async function fetchAuctionTicksTx(code, targetTradeDate) {
+  const symbol = txMarket(code) + txRaw(code);
+  const j = await txJSON(`https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=${symbol}`);
+  return parseTxAuctionMinute(j, code, targetTradeDate);
+}
+async function fetchAuctionTicks(code, targetTradeDate) {
+  let primaryError;
+  try {
+    const primary = await fetchAuctionTicksEM(code, targetTradeDate);
+    if (primary) return primary;
+  } catch (e) { primaryError = e; }
+  try {
+    const fallback = await fetchAuctionTicksTx(code, targetTradeDate);
+    if (fallback) return fallback;
+  } catch (e) { if (!primaryError) primaryError = e; }
+  if (primaryError) throw primaryError;
+  return null;
 }
 
 // 常规分时（东财 trends2，不带 iscr=1 → 取 09:30–15:00 连续竞价段每分钟的价/均价/量）
@@ -2211,6 +2274,6 @@ async function fetchIndustryAll(progress) {
   return out;
 }
 
-module.exports = { get, delay, pool, classifyNetErr, fetchAllStocks, fetchAllStocksEM, fetchKlineTx, fetchKlineThs, guardDayRow, rebuildDayRow, appendDayRow, dayGuardStats, thsKlineDown, fetchKlineBulk, emKlineDown, fetchSectorFlow, fetchZTPool, fetchZTPoolThs, fetchZTPoolLatestDay, fetchDTCount, thsHighDays, fetchKline, fetchBatchSnapshot, fetchFundFlowDays, fetchBatchFlowEM, flowBalance, fetchGlobal, fetchIdxRt, fetchBatchSnapshotTx, fetchExtQuotes, fetchSinaSectors, fetchSinaSectorStocks, fetchBoardStocks, fetchStockBoards, fetchThsActive, fetchThsActiveBatch, fetchLhb, judgeWhale, fetchZtReason, WHALE_KEYS, dedup, inflightSize, backoffStats, fetchAuctionTicks, fetchIndustryAll };
+module.exports = { get, delay, pool, classifyNetErr, fetchAllStocks, fetchAllStocksEM, fetchKlineTx, fetchKlineThs, guardDayRow, rebuildDayRow, appendDayRow, dayGuardStats, thsKlineDown, fetchKlineBulk, emKlineDown, fetchSectorFlow, fetchZTPool, fetchZTPoolThs, fetchZTPoolLatestDay, fetchDTCount, thsHighDays, fetchKline, fetchBatchSnapshot, fetchFundFlowDays, fetchBatchFlowEM, flowBalance, fetchGlobal, fetchIdxRt, fetchBatchSnapshotTx, fetchExtQuotes, fetchSinaSectors, fetchSinaSectorStocks, fetchBoardStocks, fetchStockBoards, fetchThsActive, fetchThsActiveBatch, fetchLhb, judgeWhale, fetchZtReason, WHALE_KEYS, dedup, inflightSize, backoffStats, fetchAuctionTicks, parseTxAuctionMinute, fetchIndustryAll };
 
 module.exports.requestQuoteBytes = requestQuoteBytes;

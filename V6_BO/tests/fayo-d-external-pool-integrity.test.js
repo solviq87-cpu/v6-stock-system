@@ -106,20 +106,21 @@ test('D09/D17 connect north and south use one original response in the actual fe
   calls.push(url);
   if(url.includes('/kamt/get'))return wire({data:{hk2sh:flow,hk2sz:flow,sh2hk:flow}});
   if(url.includes('hf_GC'))return wire(commodity('hf_GC','110','10','100'));
-  if(url.includes('RPT_RZRQ_TOTALNEW'))return wire({success:true,result:{data:[{DATE:day,RZYE:1}]}});
+  if(url.includes('query.sse.com.cn'))return wire({pageHelp:{data:[{opDate:day.replace(/-/g,''),stockCode:null,rzye:1153535532551,rqylje:18970250426,rzmre:1,rqmcl:1,rzrqjyzl:1172505782977}]}});
+  if(url.includes('szse.cn'))return wire([{metadata:{catalogid:'1837_xxpl',tabkey:'tab1',subname:day,cols:{jrrzye:'融资余额<br>(亿元)',jrrjye:'融券余额<br>(亿元)'}},data:[{jrrzmr:'627.04',jrrzye:'10,403.74',jrrjmc:'0.36',jrrjye:'110.09',jrrzrjye:'10,513.84'}]}]);
   if(url.includes('RPT_LICO_FN_CPD'))return wire(financial([fin()]));
   throw Error('unexpected supplier request');
  });
  const snap=await e.fetchAll();
  assert.equal(calls.filter(x=>x.includes('/kamt/get')).length,1);
- assert.equal(calls.length,4);assert.equal(snap.ok.north,true);assert.equal(snap.ok.south,true);assert.equal(snap.ok.commodities,true);
+ assert.equal(calls.length,5);assert.equal(snap.ok.north,true);assert.equal(snap.ok.south,true);assert.equal(snap.ok.commodities,true);
  assert.equal(snap.ok.margin,true);assert.equal(snap.ok.financials,true);assert.equal(snap.items.north.receivedAt,snap.items.south.receivedAt);
 });
 test('D17 shared connect failure is reported independently without a duplicate physical request',async()=>{
  let calls=0;const e=external(async url=>{if(url.includes('/kamt/get'))calls++;throw Error('unavailable');});
  const snap=await e.fetchAll();assert.equal(calls,1);assert.ok(snap.fail.north);assert.ok(snap.fail.south);
 });
-test('D08/D39 margin restriction never falls through to the alternate same-supplier report',async()=>{
+test('D08/D39 margin restriction aborts before hitting the other exchange',async()=>{
  let calls=0;const e=external(async()=>{calls++;throw Object.assign(Error('restricted'),{code:'MARKET_RESTRICTED'});});
  await assert.rejects(e.fetchMargin(),/restricted/);assert.equal(calls,1);
 });
