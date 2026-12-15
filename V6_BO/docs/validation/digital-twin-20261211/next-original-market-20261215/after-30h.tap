@@ -1,0 +1,334 @@
+TAP version 13
+# Subtest: 30.c duplicate cash-flow originals cannot choose a recovery date by input order
+ok 1 - 30.c duplicate cash-flow originals cannot choose a recovery date by input order
+  ---
+  duration_ms: 2.203105
+  type: 'test'
+  ...
+# Subtest: 30.c calendar preserves invalid and unordered scope as invalid, never filters or reorders
+ok 2 - 30.c calendar preserves invalid and unordered scope as invalid, never filters or reorders
+  ---
+  duration_ms: 0.156521
+  type: 'test'
+  ...
+# Subtest: 30.c future originals without a receipt clock do not establish recovery
+ok 3 - 30.c future originals without a receipt clock do not establish recovery
+  ---
+  duration_ms: 0.160758
+  type: 'test'
+  ...
+# Subtest: 30.c an early receipt clock cannot certify a later daily cash flow
+ok 4 - 30.c an early receipt clock cannot certify a later daily cash flow
+  ---
+  duration_ms: 0.183281
+  type: 'test'
+  ...
+# Subtest: 30.c invalid duplicate evidence cannot be filtered into a completed recovery
+ok 5 - 30.c invalid duplicate evidence cannot be filtered into a completed recovery
+  ---
+  duration_ms: 0.231372
+  type: 'test'
+  ...
+# Subtest: 30.c clean past cash flow retains the original finite descriptive result
+ok 6 - 30.c clean past cash flow retains the original finite descriptive result
+  ---
+  duration_ms: 0.134038
+  type: 'test'
+  ...
+# Subtest: 30.c an extra original outside the declared calendar blocks a recovered verdict
+ok 7 - 30.c an extra original outside the declared calendar blocks a recovered verdict
+  ---
+  duration_ms: 0.127709
+  type: 'test'
+  ...
+# Subtest: original private close reader pins actual bytes, preserves scope and does not create any files
+ok 8 - original private close reader pins actual bytes, preserves scope and does not create any files
+  ---
+  duration_ms: 9.675905
+  type: 'test'
+  ...
+# Subtest: missing market sessions remain unknown and cannot be supplied by another security history
+ok 9 - missing market sessions remain unknown and cannot be supplied by another security history
+  ---
+  duration_ms: 1.148937
+  type: 'test'
+  ...
+# Subtest: private close evidence rejects retracted in the existing coverage gate
+ok 10 - private close evidence rejects retracted in the existing coverage gate
+  ---
+  duration_ms: 1.257218
+  type: 'test'
+  ...
+# Subtest: private close evidence rejects conflict in the existing coverage gate
+ok 11 - private close evidence rejects conflict in the existing coverage gate
+  ---
+  duration_ms: 1.012807
+  type: 'test'
+  ...
+# Subtest: private close receipt with a future explicit clock is not silently accepted
+ok 12 - private close receipt with a future explicit clock is not silently accepted
+  ---
+  duration_ms: 1.021279
+  type: 'test'
+  ...
+# Subtest: mixed funds units and turnover scope cannot enter comparable recovery dimensions
+ok 13 - mixed funds units and turnover scope cannot enter comparable recovery dimensions
+  ---
+  duration_ms: 1.230388
+  type: 'test'
+  ...
+# Subtest: volume recovery uses declared share counts, never turnover amount
+ok 14 - volume recovery uses declared share counts, never turnover amount
+  ---
+  duration_ms: 2.774069
+  type: 'test'
+  ...
+# Subtest: private evidence file symlinks, public locations and loose permissions are rejected
+ok 15 - private evidence file symlinks, public locations and loose permissions are rejected
+  ---
+  duration_ms: 1.324647
+  type: 'test'
+  ...
+# Subtest: 47.b/c candidate admission: historical same-type only, labels mature-known, no score
+ok 16 - 47.b/c candidate admission: historical same-type only, labels mature-known, no score
+  ---
+  duration_ms: 2.53811
+  type: 'test'
+  ...
+# Subtest: 19.a/20.a/09.i rotation: leader change, entered/left top, absence is unknown not a fall
+ok 17 - 19.a/20.a/09.i rotation: leader change, entered/left top, absence is unknown not a fall
+  ---
+  duration_ms: 1.144731
+  type: 'test'
+  ...
+# Subtest: 25.a/26.a transitions: unknown breaks dwell, first regime left-censored
+ok 18 - 25.a/26.a transitions: unknown breaks dwell, first regime left-censored
+  ---
+  duration_ms: 0.499278
+  type: 'test'
+  ...
+# Subtest: 30 recovery order: QS thresholds, confirmation, gap unknown, funds explicit unknown
+ok 19 - 30 recovery order: QS thresholds, confirmation, gap unknown, funds explicit unknown
+  ---
+  duration_ms: 7.24272
+  type: 'test'
+  ...
+# Subtest: 27/28/31/51 matrix: unknown cells, not-wired cannot observe, fair gate needs identical basis
+ok 20 - 27/28/31/51 matrix: unknown cells, not-wired cannot observe, fair gate needs identical basis
+  ---
+  duration_ms: 2.502417
+  type: 'test'
+  ...
+# Subtest: 48/49 ablation gate: same-basis + QS floors + significance, else descriptive/unknown
+ok 21 - 48/49 ablation gate: same-basis + QS floors + significance, else descriptive/unknown
+  ---
+  duration_ms: 0.899008
+  type: 'test'
+  ...
+# Subtest: 09.j/l/m/n/o/r recent case evidence: denominator gate, anomaly candidate only
+ok 22 - 09.j/l/m/n/o/r recent case evidence: denominator gate, anomaly candidate only
+  ---
+  duration_ms: 2.05764
+  type: 'test'
+  ...
+# Subtest: 54.a four-type hypothesis formation: per-type, no invented text
+ok 23 - 54.a four-type hypothesis formation: per-type, no invented text
+  ---
+  duration_ms: 1.648556
+  type: 'test'
+  ...
+# Subtest: 22.b rebound/decline: QS definition gate, measurements only without it
+ok 24 - 22.b rebound/decline: QS definition gate, measurements only without it
+  ---
+  duration_ms: 1.101517
+  type: 'test'
+  ...
+# Subtest: 30.c capital recovery: explicit net flow only, missing day unknown
+ok 25 - 30.c capital recovery: explicit net flow only, missing day unknown
+  ---
+  duration_ms: 0.548851
+  type: 'test'
+  ...
+# Subtest: 30.h recovery candidate: never fabricated without declaration
+ok 26 - 30.h recovery candidate: never fabricated without declaration
+  ---
+  duration_ms: 0.646365
+  type: 'test'
+  ...
+# Subtest: 80.d environment-strategy matrix: unknown cells retained
+ok 27 - 80.d environment-strategy matrix: unknown cells retained
+  ---
+  duration_ms: 1.258108
+  type: 'test'
+  ...
+# Subtest: 80.e all-strategy evaluation: pending/unknown listed, not all verified
+ok 28 - 80.e all-strategy evaluation: pending/unknown listed, not all verified
+  ---
+  duration_ms: 0.456905
+  type: 'test'
+  ...
+# Subtest: 80.i four-type sample study assembly
+ok 29 - 80.i four-type sample study assembly
+  ---
+  duration_ms: 1.087557
+  type: 'test'
+  ...
+# Subtest: 80.j data/factor incremental study assembly
+ok 30 - 80.j data/factor incremental study assembly
+  ---
+  duration_ms: 0.785991
+  type: 'test'
+  ...
+# Subtest: 80.p run-evidence traceability: report-only never traceable
+ok 31 - 80.p run-evidence traceability: report-only never traceable
+  ---
+  duration_ms: 0.625053
+  type: 'test'
+  ...
+# Subtest: registered original market consumers invoke the actual bounded reader and seal a real dispatch
+ok 32 - registered original market consumers invoke the actual bounded reader and seal a real dispatch
+  ---
+  duration_ms: 15.139677
+  type: 'test'
+  ...
+# Subtest: receipt fields alone cannot advance the original consumer without actual input reference
+ok 33 - receipt fields alone cannot advance the original consumer without actual input reference
+  ---
+  duration_ms: 0.864808
+  type: 'test'
+  ...
+# Subtest: changed bytes cannot inherit a ready metadata receipt
+ok 34 - changed bytes cannot inherit a ready metadata receipt
+  ---
+  duration_ms: 1.699431
+  type: 'test'
+  ...
+# Subtest: wrong scope or a changed readiness binding cannot claim original consumption
+ok 35 - wrong scope or a changed readiness binding cannot claim original consumption
+  ---
+  duration_ms: 1.965894
+  type: 'test'
+  ...
+# Subtest: unsupported owner keys stay explicitly unregistered and readonly withdrawal preserves source
+ok 36 - unsupported owner keys stay explicitly unregistered and readonly withdrawal preserves source
+  ---
+  duration_ms: 1.209857
+  type: 'test'
+  ...
+# Subtest: the original schedule prepares closures bound to its actual evidence file
+ok 37 - the original schedule prepares closures bound to its actual evidence file
+  ---
+  duration_ms: 6.214642
+  type: 'test'
+  ...
+# Subtest: underlying original bytes change scheduled perception even when receipt envelope is unchanged
+ok 38 - underlying original bytes change scheduled perception even when receipt envelope is unchanged
+  ---
+  duration_ms: 3.691684
+  type: 'test'
+  ...
+# Subtest: raw original replacement between dispatch and settlement cannot advance sealed state
+ok 39 - raw original replacement between dispatch and settlement cannot advance sealed state
+  ---
+  duration_ms: 6.786516
+  type: 'test'
+  ...
+# Subtest: unchanged actual original may settle and remain byte bound
+ok 40 - unchanged actual original may settle and remain byte bound
+  ---
+  duration_ms: 8.882663
+  type: 'test'
+  ...
+# Subtest: actual five-field same-scope extreme series may be consumed
+ok 41 - actual five-field same-scope extreme series may be consumed
+  ---
+  duration_ms: 1.789634
+  type: 'test'
+  ...
+# Subtest: extreme metadata cannot replace missing or disagreeing actual fields {"includeTurnover":false}
+ok 42 - extreme metadata cannot replace missing or disagreeing actual fields {"includeTurnover":false}
+  ---
+  duration_ms: 0.957995
+  type: 'test'
+  ...
+# Subtest: extreme metadata cannot replace missing or disagreeing actual fields {"mixedUnit":true}
+ok 43 - extreme metadata cannot replace missing or disagreeing actual fields {"mixedUnit":true}
+  ---
+  duration_ms: 1.24556
+  type: 'test'
+  ...
+# Subtest: extreme metadata cannot replace missing or disagreeing actual fields {"mixedScope":true}
+ok 44 - extreme metadata cannot replace missing or disagreeing actual fields {"mixedScope":true}
+  ---
+  duration_ms: 1.082379
+  type: 'test'
+  ...
+# Subtest: extreme metadata cannot replace missing or disagreeing actual fields {"wrongField":"turnover"}
+ok 45 - extreme metadata cannot replace missing or disagreeing actual fields {"wrongField":"turnover"}
+  ---
+  duration_ms: 1.184189
+  type: 'test'
+  ...
+# Subtest: extreme metadata cannot replace missing or disagreeing actual fields {"wrongField":"advancers"}
+ok 46 - extreme metadata cannot replace missing or disagreeing actual fields {"wrongField":"advancers"}
+  ---
+  duration_ms: 0.828974
+  type: 'test'
+  ...
+# Subtest: extreme metadata cannot replace missing or disagreeing actual fields {"wrongField":"limitDown"}
+ok 47 - extreme metadata cannot replace missing or disagreeing actual fields {"wrongField":"limitDown"}
+  ---
+  duration_ms: 1.51682
+  type: 'test'
+  ...
+# Subtest: 30.h observed order binds underlying values and versions, not just the crossing date
+ok 48 - 30.h observed order binds underlying values and versions, not just the crossing date
+  ---
+  duration_ms: 4.629579
+  type: 'test'
+  ...
+# Subtest: 30.h the private reader consumes breadth and share volume without net flow
+ok 49 - 30.h the private reader consumes breadth and share volume without net flow
+  ---
+  duration_ms: 18.759575
+  type: 'test'
+  ...
+# Subtest: 30.h a complete negative window remains testable, without a positive recovery date
+ok 50 - 30.h a complete negative window remains testable, without a positive recovery date
+  ---
+  duration_ms: 1.582128
+  type: 'test'
+  ...
+# Subtest: 30.h no candidate from gaps, invalid clock, missing threshold, definition or budget
+ok 51 - 30.h no candidate from gaps, invalid clock, missing threshold, definition or budget
+  ---
+  duration_ms: 7.149492
+  type: 'test'
+  ...
+# Subtest: 30.h additional series need original measurements of consistent scope and timely provenance
+ok 52 - 30.h additional series need original measurements of consistent scope and timely provenance
+  ---
+  duration_ms: 23.542591
+  type: 'test'
+  ...
+# Subtest: 30.h late or withdrawn nested data do not borrow an accepted parent timestamp
+ok 53 - 30.h late or withdrawn nested data do not borrow an accepted parent timestamp
+  ---
+  duration_ms: 5.679872
+  type: 'test'
+  ...
+# Subtest: 30.h supplied capital threshold and amount series remain separate and selectable
+ok 54 - 30.h supplied capital threshold and amount series remain separate and selectable
+  ---
+  duration_ms: 2.322451
+  type: 'test'
+  ...
+1..54
+# tests 54
+# suites 0
+# pass 54
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 339.228338

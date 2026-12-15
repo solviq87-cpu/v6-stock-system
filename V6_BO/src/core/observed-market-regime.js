@@ -33,12 +33,14 @@ const REGIMES=['risk_on','risk_off','trend','mean_reversion','neutral'];
 // DTL 25.a/26.a regime sequence projection: consecutive declared trade dates
 // only; an unknown regime breaks dwell (it is not carried forward), and the
 // first regime is left-censored (its true start is outside the window).
-function projectRegimeTransitions(rows,{tradeDates}={}){
+function projectRegimeTransitions(rows,{tradeDates,asOf}={}){
  const base={status:'unknown',method:'regime-transition-projection-v1',transitions:[],dwell:{},currentRegime:null,currentSince:null,leftCensored:true,canTrade:false};
  if(!Array.isArray(tradeDates)||tradeDates.length<2||tradeDates.length>5000||!tradeDates.every((d,i)=>dayOK(d)&&(!i||d>tradeDates[i-1]))||
     !Array.isArray(rows)||rows.length<2||rows.length>5000)return {...base,reason:'invalid-transition-scope'};
+ const cutoff=asOf===undefined?tradeDates.at(-1):asOf;
+ if(!dayOK(cutoff))return {...base,reason:'invalid-transition-cutoff'};
  const idx=new Map(tradeDates.map((d,i)=>[d,i]));
- if(!rows.every(r=>r&&dayOK(r.date)&&idx.has(r.date)&&(REGIMES.includes(r.regime)||r.regime==='unknown'||r.regime===null)&&dayOK(r.knownAt)&&r.knownAt>=r.date)||
+ if(!rows.every(r=>r&&dayOK(r.date)&&idx.has(r.date)&&(REGIMES.includes(r.regime)||r.regime==='unknown'||r.regime===null)&&dayOK(r.knownAt)&&r.knownAt>=r.date&&r.knownAt<=cutoff&&r.date<=cutoff)||
     rows.some((r,i)=>i&&idx.get(r.date)!==idx.get(rows[i-1].date)+1))return {...base,reason:'rows-not-consecutive-or-knownAt-invalid'};
  const transitions=[],dwell={};let unknownSessions=0;
  rows.forEach((r,i)=>{
@@ -93,6 +95,14 @@ function projectRecoveryOrder({tradeDates,troughDate,dimensions={},thresholds={}
   out[dim]=recovered?{status:'recovered-observed',recoveredDate:recovered,
      sessionsFromTrough:idx.get(recovered)-idx.get(troughDate),threshold:th}
    :{status:lastCross?'crossing-unconfirmed':'not-recovered-in-window',recoveredDate:null,threshold:th};
+  // Retain the original descriptive projection for anonymous observations.
+  // Only a dated and versioned series can support a research declaration.
+  const series=window.map(d=>byDate.get(d));
+  if(series.every(r=>[r.source,r.version].every(v=>typeof v==='string'&&v.trim())&&
+      !['synthetic','simulated','mock','fixture','retracted','withdrawn','revoked','conflict'].some(k=>r[k]===true)&&
+      r.scope===series[0].scope&&r.unit===series[0].unit))
+   out[dim].seriesFingerprint=nb4Digest({dim,series:series.map(r=>[r.date,r.knownAt,r.source,r.version,
+    r.scope,r.unit,r.value,r.receiptHash]),direction:th.direction,value:th.value});
  }
  out.funds={status:'unknown',reason:'funds-series-not-verified-price-strength-not-substitute',recoveredDate:null};
  const recovered=RECOVERY_DIMENSIONS.filter(d=>out[d].status==='recovered-observed')
@@ -128,7 +138,9 @@ function projectReboundDeclineClassification({sessions=[],qs=null,asOf=Date.now(
  for(const s of sessions){
   if(!s||!nb4Day(s.tradeDate)||!nb4Finite(s.indexChangePct)||Math.abs(s.indexChangePct)>50
    ||(s.amount!=null&&(!nb4Finite(s.amount)||s.amount<0))
-   ||(s.firstKnownAt!=null&&(!Number.isSafeInteger(s.firstKnownAt)||s.firstKnownAt>asOf))){invalid++;continue;}
+   ||Date.parse(s.tradeDate+'T00:00:00+08:00')>asOf
+   ||(s.firstKnownAt!=null&&(!Number.isSafeInteger(s.firstKnownAt)||s.firstKnownAt>asOf
+    ||s.firstKnownAt<Date.parse(s.tradeDate+'T00:00:00+08:00')))){invalid++;continue;}
   if(byDate.has(s.tradeDate)){duplicateDays.push(s.tradeDate);continue;}
   byDate.set(s.tradeDate,s);}
  const rows=[...byDate.values()].sort((a,b)=>a.tradeDate<b.tradeDate?-1:1);
@@ -153,6 +165,11 @@ function projectReboundDeclineClassification({sessions=[],qs=null,asOf=Date.now(
  const measurements={sessions:rows.length,invalidRows:invalid,duplicateDays,
   firstDate:rows[0].tradeDate,lastDate:last.tradeDate,peakDate,troughDate,
   declineFromPeakPct,reboundFromTroughPct,volumeRatio,breadthRatio,confirmationSessions};
+ // A filtered row or a duplicate original is an evidence gap, not permission
+ // to classify the remaining subsequence. Keep diagnostics, withhold the verdict.
+ if(invalid||duplicateDays.length)
+  return {...base,status:'unknown',...measurements,classification:'unknown',
+   reason:'session-evidence-invalid-or-duplicate'};
  const qsFields=['weakReboundMaxPct','trendRepairMinPct','trueReversalMinPct',
   'shrinkVolumeRatioMax','expandVolumeRatioMin','riskReleaseDeclinePct',
   'confirmationSessions','breadthConfirmRatioMin'];
@@ -181,8 +198,8 @@ function projectReboundDeclineClassification({sessions=[],qs=null,asOf=Date.now(
 
 function projectCapitalRecoveryOrder({tradeDates=[],troughDate=null,capital=null,qs=null,asOf=Date.now()}={}){
  const base=nb4Base('dtl-capital-recovery-order',['30.c']);
- const calendar=Array.isArray(tradeDates)?tradeDates.filter(nb4Day):[];
- if(!calendar.length||new Set(calendar).size!==calendar.length||!nb4Day(troughDate)
+ const calendar=Array.isArray(tradeDates)?tradeDates:[];
+ if(!calendar.length||calendar.length>10000||!calendar.every((d,i)=>nb4Day(d)&&(!i||d>calendar[i-1]))||!nb4Day(troughDate)
   ||!calendar.includes(troughDate)||!Number.isSafeInteger(asOf))
   return {...base,status:'invalid',reason:'authorized-calendar-or-trough-invalid',recoveryDate:null};
  const scope=typeof capital?.scope==='string'&&capital.scope.trim()?capital.scope.trim().slice(0,120):null;
@@ -195,7 +212,9 @@ function projectCapitalRecoveryOrder({tradeDates=[],troughDate=null,capital=null
   if(!r||!nb4Day(r.tradeDate)||!nb4Finite(r.netFlow)){invalid++;continue;}
   if(r.scope!=null&&r.scope!==scope){invalid++;continue;}
   if(!calendar.includes(r.tradeDate)){outOfCalendar++;continue;}
-  if(r.firstKnownAt!=null&&(!Number.isSafeInteger(r.firstKnownAt)||r.firstKnownAt>asOf)){futureKnown++;continue;}
+  const sessionStart=Date.parse(r.tradeDate+'T00:00:00+08:00');
+  if(sessionStart>asOf||(r.firstKnownAt!=null&&(!Number.isSafeInteger(r.firstKnownAt)||r.firstKnownAt>asOf))){futureKnown++;continue;}
+  if(r.firstKnownAt!=null&&r.firstKnownAt<sessionStart){invalid++;continue;}
   if(byDate.has(r.tradeDate)){duplicateDays.push(r.tradeDate);continue;}
   byDate.set(r.tradeDate,r.netFlow);}
  const after=calendar.filter(d=>d>troughDate);
@@ -210,29 +229,50 @@ function projectCapitalRecoveryOrder({tradeDates=[],troughDate=null,capital=null
    &&cumulative>=qs.cumulativeRecoveryThreshold){
    recoveryDate=d;sessionsToRecover=after.indexOf(d)+1;}}
  const thresholdDeclared=nb4Finite(qs?.cumulativeRecoveryThreshold);
- return {...base,status:series.some(s=>s.netFlow!=null)?'descriptive-only':'unknown',
+ // Retain partial measurements and input counts, but never let a duplicate or
+ // rejected original turn the surviving subsequence into recovery evidence.
+ const evidenceGap=missingDays.length>0||invalid>0||duplicateDays.length>0||futureKnown>0||outOfCalendar>0||after.length===0;
+ return {...base,status:!evidenceGap&&series.some(s=>s.netFlow!=null)?'descriptive-only':'unknown',
   scope,troughDate,series,missingDays,invalidRows:invalid,duplicateDays,
+  cumulativeRecoveryThreshold:thresholdDeclared?qs.cumulativeRecoveryThreshold:null,
   futureKnownExcluded:futureKnown,outOfCalendarRows:outOfCalendar,
   cumulativeNetFlow:series.some(s=>s.netFlow!=null)?cumulative:null,
-  recoveryDate:missingDays.length?null:recoveryDate,
-  sessionsToRecover:missingDays.length?null:sessionsToRecover,
-  recoveryVerdict:!thresholdDeclared||missingDays.length?'unknown'
+  recoveryDate:evidenceGap?null:recoveryDate,
+  sessionsToRecover:evidenceGap?null:sessionsToRecover,
+  recoveryVerdict:!thresholdDeclared||evidenceGap?'unknown'
    :recoveryDate?'recovered-by-qs-threshold-descriptive':'not-recovered-by-qs-threshold',
   reason:!thresholdDeclared?'qs-recovery-threshold-not-declared'
-   :missingDays.length?'capital-series-missing-days':null,
+   :missingDays.length?'capital-series-missing-days'
+   :evidenceGap?'capital-evidence-invalid-or-duplicate':null,
   capitalInferredFromPrice:false,crossDimensionOrder:'unknown-not-supplied-here',
   limitations:['资金只认显式同scope净流原件，不由价量推断；缺日时恢复日保持unknown',
    '本投影只给资金维恢复时点，跨维恢复顺序须与其余维度同窗序列合并后判定']};
 }
 
-function projectRecoveryResearchCandidate({recovery=null,declaration=null}={}){
+function projectRecoveryResearchCandidate({recovery=null,capital=null,declaration=null}={}){
  const base=nb4Base('dtl-recovery-research-candidate',['30.h']);
- const evidenceOk=recovery&&typeof recovery.kind==='string'
-  &&['dtl-capital-recovery-order'].includes(recovery.kind)
-  &&recovery.status==='descriptive-only';
- const evidenceFingerprint=evidenceOk?nb4Digest({kind:recovery.kind,scope:recovery.scope,
-  troughDate:recovery.troughDate,recoveryDate:recovery.recoveryDate,
-  cumulativeNetFlow:recovery.cumulativeNetFlow,missingDays:recovery.missingDays}):null;
+ const available=new Map();
+ // A completed observation without recovery is evidence too. An unconfirmed
+ // final crossing, a missing row or absent definition cannot supply a date.
+ if(recovery?.method==='recovery-order-projection-v1'&&dayOK(recovery.troughDate)){
+  for(const dim of RECOVERY_DIMENSIONS){
+   const row=recovery.dimensions?.[dim];
+   if(!['recovered-observed','not-recovered-in-window'].includes(row?.status)||
+     !/^[a-f0-9]{64}$/.test(row.seriesFingerprint||''))continue;
+   available.set(dim,{status:row.status,date:row.recoveredDate,seriesFingerprint:row.seriesFingerprint});
+  }
+ }
+ const funds=recovery?.kind==='dtl-capital-recovery-order'?recovery:capital;
+ if(funds?.kind==='dtl-capital-recovery-order'&&funds.status==='descriptive-only'&&
+   ['recovered-by-qs-threshold-descriptive','not-recovered-by-qs-threshold'].includes(funds.recoveryVerdict)&&
+   nb4Finite(funds.cumulativeRecoveryThreshold)&&funds.troughDate===recovery?.troughDate)
+  available.set('funds',{scope:funds.scope,recoveryDate:funds.recoveryDate,series:funds.series,
+   cumulativeNetFlow:funds.cumulativeNetFlow,threshold:funds.cumulativeRecoveryThreshold});
+ const selected=declaration&&Object.hasOwn(declaration,'dimensions')?declaration.dimensions:[...available.keys()];
+ const evidenceOk=Array.isArray(selected)&&selected.length>0&&selected.length<=available.size&&
+  new Set(selected).size===selected.length&&selected.every(dim=>available.has(dim));
+ const evidenceFingerprint=evidenceOk?nb4Digest({troughDate:recovery.troughDate,
+  dimensions:selected.map(dim=>[dim,available.get(dim)])}):null;
  if(!declaration)return {...base,status:'no-declaration',candidate:null,evidenceFingerprint,
   reason:'falsifiable-candidate-declaration-not-supplied-not-fabricated'};
  const text=x=>typeof x==='string'&&x.trim().length>0&&x.length<=600;
@@ -244,7 +284,7 @@ function projectRecoveryResearchCandidate({recovery=null,declaration=null}={}){
  return {...base,status:'pending-qs-ruling',evidenceFingerprint,
   candidate:{hypothesis:declaration.hypothesis.trim(),target:declaration.target.trim(),
    refutation:declaration.refutation.trim(),budget:{maxTrials:declaration.budget.maxTrials},
-   evidenceFingerprint,falsifiable:true,validated:false},
+   dimensions:[...selected],evidenceFingerprint,falsifiable:true,validated:false},
   limitations:['候选待QS基于真实恢复序列裁定；未验证不自动改策略/阈值/权重']};
 }
 module.exports.projectReboundDeclineClassification=projectReboundDeclineClassification;

@@ -1,0 +1,163 @@
+{
+  "head": "54a7a4f61a1a27986abe88387a10251c2cfc2886",
+  "tree": "0ab62e364658b3b76c8c43bc865e8fd59a0689a2",
+  "files": {
+    "docs/validation/digital-twin-20261211/next-original-cohort-20261215/MISSED-RESEARCH.md": "d10908dff7eeb6262e5da0ed8d988a8d91f106baeb83481400d091aefcb6b982",
+    "docs/validation/digital-twin-20261211/next-original-cohort-20261215/missed-study.cjs": "3bf8914d5f5c6318c3d2a771218d76a2c4a687e11a84b20a5d3f8513cc782e73",
+    "docs/validation/digital-twin-20261211/next-original-cohort-20261215/missed-study.json": "90b413c10a687cad710bb55696168da518a23f165fd858d5a03bfd83da620177",
+    "docs/validation/digital-twin-20261211/next-original-cohort-20261215/check-missed.py": "759183bcb9a841598c2e366dea58e0493e7cb9808d51dfc6249fb0c5aeaf4ce3",
+    "server.js": "ee9d1312d5ad57d8b8a9033ea69f6e8056b4530864161bdef2c36f97e2dce54f",
+    "src/core/close-review-evidence.js": "638e7335da95b4dd3fe6fd9da2a23d41f0845631db863f0df91a110199bbca9a",
+    "config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+    "docs/validation/digital-twin-20261211/ACCEPTANCE_80.md": "a8b2a699926d4ab97a5e39b5b7a7b5dd83bf3fa723720904e61f438cc3c6f643"
+  },
+  "receipts": {
+    "learn_missed_seals.json": [
+      65173,
+      "7202408e0e2ce746554f714c7eb372fd9cf42af58d420f45f9e04c500ce6331f"
+    ],
+    "auction_log.json": [
+      237405,
+      "82f277cb2929c76547446f9159e71337df31e41fdb0066aeb7cb1d408f6233c2"
+    ],
+    "data/close-review-limit-pools.json": [
+      13520,
+      "4ffa1c5a65fc3a37d1fc20f86051cc340e7324827dc71208555773bb3b94ab5c"
+    ],
+    "data/close-review-reports/2026-11-24.json": [
+      111737,
+      "f164c11b6845adeca068c11ff6975da12707bab451836599ba796312c0fac810"
+    ],
+    "data/close-review-reports/2026-11-26.json": [
+      34444,
+      "a2803c877f72efa62bf4ab3018972ebb6fbccfa6bf7ab6f0047678cbe9e3fb29"
+    ],
+    "data/close-review-reports/2026-12-08.json": [
+      51213,
+      "d7752df80919c2019f75fef85aab3c471a05cca0d95a80c7ffa843a3f4517fec"
+    ],
+    "data/close-review-reports/2026-12-09.json": [
+      99443,
+      "3bdff425041ab7ee34698662564f2679125b41c58a4e14400faf2d3215c791ea"
+    ],
+    "data/close-review-reports/2026-12-10.json": [
+      32792,
+      "b56337a58c8b4928887dea4a9301900586c12aca5ecf33a523db00d2f873130e"
+    ]
+  },
+  "versions": {
+    "all": 18,
+    "weekend": 9,
+    "missing": [
+      "2026-12-01",
+      "2026-12-03",
+      "2026-12-07"
+    ],
+    "overlap": 410
+  },
+  "auction": [
+    743,
+    295,
+    448
+  ],
+  "november": {
+    "2026-11-24": {
+      "strong": {
+        "total": 50,
+        "sealed": 21,
+        "broken": 8,
+        "unmatched": 21
+      },
+      "sub": {
+        "total": 120,
+        "sealed": 1,
+        "broken": 0,
+        "unmatched": 119
+      },
+      "sealedHigher": 67,
+      "brokenHigher": 89,
+      "equal": 12,
+      "medians": [
+        30,
+        33.0
+      ]
+    },
+    "2026-11-26": {
+      "strong": {
+        "total": 43,
+        "sealed": 17,
+        "broken": 5,
+        "unmatched": 21
+      },
+      "sub": {
+        "total": 120,
+        "sealed": 2,
+        "broken": 0,
+        "unmatched": 118
+      },
+      "sealedHigher": 38,
+      "brokenHigher": 36,
+      "equal": 11,
+      "medians": [
+        29,
+        29
+      ]
+    }
+  },
+  "december": {
+    "2026-12-08": {
+      "missed": {
+        "total": 94,
+        "sealed": 94,
+        "broken": 0,
+        "unmatched": 0
+      },
+      "nextSession": {
+        "day": "2026-12-09",
+        "eligible": 94,
+        "alsoSealed": 13,
+        "promoted": 13
+      },
+      "before0936": 17
+    },
+    "2026-12-09": {
+      "missed": {
+        "total": 47,
+        "sealed": 47,
+        "broken": 0,
+        "unmatched": 0
+      },
+      "nextSession": {
+        "day": "2026-12-10",
+        "eligible": 47,
+        "alsoSealed": 12,
+        "promoted": 12
+      },
+      "before0936": 11
+    },
+    "2026-12-10": {
+      "missed": {
+        "total": 53,
+        "sealed": 46,
+        "broken": 7,
+        "unmatched": 0
+      },
+      "nextSession": {
+        "day": "2026-12-11",
+        "eligible": 46,
+        "alsoSealed": 14,
+        "promoted": 14
+      },
+      "before0936": 18
+    }
+  },
+  "recurrence": {
+    "securityDays": 194,
+    "symbols": 166,
+    "countsByAppearances": [
+      143,
+      18,
+      5
+    ]
+  }
+}

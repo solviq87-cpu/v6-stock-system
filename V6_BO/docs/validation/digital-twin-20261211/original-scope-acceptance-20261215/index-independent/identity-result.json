@@ -1,0 +1,92 @@
+{
+  "head": "420246effea5e6be29b066cf9c31c3acfa7bec92",
+  "tree": "5bb7be88e84042ed9b67b079783bb789ef8f0f4c",
+  "checks": [
+    {
+      "name": "original-byte-and-field-binding-2026-11-20",
+      "pass": true
+    },
+    {
+      "name": "original-byte-and-field-binding-2026-11-23",
+      "pass": true
+    },
+    {
+      "name": "original-byte-and-field-binding-2026-11-24",
+      "pass": true
+    },
+    {
+      "name": "original-byte-and-field-binding-2026-11-25",
+      "pass": true
+    },
+    {
+      "name": "original-byte-and-field-binding-2026-11-26",
+      "pass": true
+    },
+    {
+      "name": "original-byte-and-field-binding-2026-11-27",
+      "pass": true
+    },
+    {
+      "name": "original-byte-and-field-binding-2026-11-30",
+      "pass": true
+    },
+    {
+      "name": "original-byte-and-field-binding-2026-12-01",
+      "pass": true
+    },
+    {
+      "name": "original-byte-and-field-binding-2026-12-02",
+      "pass": true
+    },
+    {
+      "name": "original-byte-and-field-binding-2026-12-03",
+      "pass": true
+    },
+    {
+      "name": "original-byte-and-field-binding-2026-12-04",
+      "pass": true
+    },
+    {
+      "name": "original-byte-and-field-binding-2026-12-07",
+      "pass": true
+    },
+    {
+      "name": "fixed-twelve-record-order",
+      "pass": true
+    },
+    {
+      "name": "original-method-source-identity",
+      "pass": true
+    },
+    {
+      "name": "original-title-and-two-requirements-unchanged",
+      "pass": true
+    },
+    {
+      "name": "already-accepted-10b-object-unchanged",
+      "pass": true
+    },
+    {
+      "name": "source-result-retains-proxy-and-causal-boundaries",
+      "pass": true
+    },
+    {
+      "name": "five-index-series-common-breadth-not-five-independent-markets",
+      "pass": true
+    },
+    {
+      "name": "registered-method-results-aggregate-identity",
+      "pass": true
+    }
+  ],
+  "pass": 19,
+  "fail": 0,
+  "artifactHashes": {
+    "INDEX-10.md": "6bc14248cd4187afcac9cce9f68d3d447d1375305dfe8a04e837f700efb416a2",
+    "index-10-inputs.json": "644f1b2e0e8127c14cecdd49af77d25aa917bc9b04d0ded0318c2fe562c70bf7",
+    "index-10-result.json": "38375a63ca76b8f4575474c1c15119a7c2d77d520139c0c5ca987378dc30e890",
+    "index-10.cjs": "dc090861904c750b1ab87d54e13ebda327cdbcd1729f1e88353bf534fe252236"
+  },
+  "scope": "Original10 original-byte and scope verification only; no re-execution of research",
+  "formalAcceptanceRegistered": false
+}

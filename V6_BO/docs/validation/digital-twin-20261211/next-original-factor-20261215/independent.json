@@ -1,0 +1,41 @@
+{
+  "vectorHash": "60cd81555a313473f38493707b4b79ff30c8ff5783f9fb829975a8953d23008a",
+  "probabilitiesChecked": 200,
+  "pairedComparisons": 150,
+  "checks": {
+    "49.a": {
+      "qualityDeltaPctExact": "-84907/5000",
+      "signs": [
+        12,
+        36,
+        2
+      ],
+      "jsMeanMinusExact": "-4E-15"
+    },
+    "49.c": {
+      "qualityDeltaPctExact": "-35407/5000",
+      "signs": [
+        6,
+        44,
+        0
+      ],
+      "jsMeanMinusExact": "-2E-15"
+    },
+    "49.f": {
+      "qualityDeltaPctExact": "-6579/2500",
+      "signs": [
+        6,
+        44,
+        0
+      ],
+      "jsMeanMinusExact": "0.0000"
+    }
+  },
+  "queries": 12,
+  "uniqueQueryValues": 1,
+  "nearestCompared": 120,
+  "neighbourH5": [
+    "13/345"
+  ],
+  "allH5": "173/3312"
+}

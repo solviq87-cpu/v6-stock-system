@@ -1,0 +1,32 @@
+{
+  "method": "independent Decimal ratios of retained original quoted prices; no rerun of source consumer",
+  "comparisons": 6,
+  "rows": [
+    {
+      "code": "1.000001",
+      "decimalDeclineFromPeakPct": "-1.140294299344943107751007622826569129320",
+      "decimalReboundFromTroughPct": "4.490762181178034040276487356427640681500",
+      "declineAbsDifference": 2.886579864025407e-15,
+      "reboundAbsDifference": 1.7763568394002505e-15,
+      "within1e-10": true
+    },
+    {
+      "code": "0.399006",
+      "decimalDeclineFromPeakPct": "-8.635927718786459820736674242835485421580",
+      "decimalReboundFromTroughPct": "6.368291762533522868824831103360347025800",
+      "declineAbsDifference": 3.019806626980426e-14,
+      "reboundAbsDifference": 6.217248937900877e-15,
+      "within1e-10": true
+    },
+    {
+      "code": "0.399001",
+      "decimalDeclineFromPeakPct": "-3.629797226687093902885992639596275185280",
+      "decimalReboundFromTroughPct": "6.592930375948379439835843635747721846500",
+      "declineAbsDifference": 9.769962616701378e-15,
+      "reboundAbsDifference": 1.2434497875801753e-14,
+      "within1e-10": true
+    }
+  ],
+  "passed": true,
+  "scope": "arithmetic consistency only; not QS classification/source/market certification"
+}

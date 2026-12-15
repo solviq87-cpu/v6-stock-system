@@ -6,6 +6,8 @@ function history(n=65){return {source:'fixture',asOf:'2026-04-30',stocks:[{symbo
 test('80.d/e/j final evaluation is consumed by original complete workbench entry',()=>{
   const r=runCompleteWorkbench({history:history()});
   const f=r.finalEvaluation80;
+  assert.equal(f.runEvidence80p.denominator,15);assert.equal(f.runEvidence80p.traceable,0);
+  assert.equal(f.runEvidence80p.completeness,'incomplete');
   assert.equal(f.environmentMatrix80d.leafCount,54);
   assert.equal(f.environmentMatrix80d.cellCount,378);
   assert.equal(f.environmentMatrix80d.observedCells,0);

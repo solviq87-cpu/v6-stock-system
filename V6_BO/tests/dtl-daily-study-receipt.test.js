@@ -66,3 +66,13 @@ test('DAT keeps its 1MiB default while a bounded explicit caller can retain its 
  const tiny=Buffer.from(JSON.stringify(await syntheticReceipt()));
  for(const maxBytes of [0,-1,1.5,30*1024*1024+1,'30MiB'])await assert.rejects(verifyHistoryReceipt(tiny,{maxBytes}),/限额/);
 });
+
+test('original daily study optional private market evidence is validated before output or business predicates',async t=>{
+ const folder=fs.mkdtempSync(path.join(os.tmpdir(),'dtl-private-market-contract-'));t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));
+ const input=path.join(folder,'synthetic-input.json'),output=path.join(folder,'result'),market=path.join(folder,'market.json');
+ fs.writeFileSync(input,JSON.stringify(await syntheticReceipt()),{mode:0o600});
+ fs.writeFileSync(market,JSON.stringify({schemaVersion:1,mode:'wrong',researchOnly:true,canTrade:false}),{mode:0o600});
+ const c=controller(),head=execFileSync('git',['rev-parse','HEAD'],{cwd:path.resolve(__dirname,'../..'),encoding:'utf8'}).trim();
+ await assert.rejects(async()=>c.main([input,output,head,market]),/收盘研究原件合同无效/);
+ assert.equal(c.calls(),0);assert.equal(fs.existsSync(output),false);
+});

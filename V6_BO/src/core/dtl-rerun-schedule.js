@@ -13,11 +13,9 @@
  * advance state, so the next scheduled run retries exactly the keys that
  * never completed; completed keys are never re-dispatched for one plan.
  *
- * Consumers are original-owner functions registered in code below (or
- * injected by a code caller). The registry ships empty on purpose: until
- * DAT/C/QS register their original consumers here, dispatch truthfully
- * reports missing-consumer with actualDispatch:false instead of pretending
- * a projection writer consumed the evidence. Nothing here trades, notifies,
+ * Consumers are original functions registered in code (or injected by a
+ * code caller). Market consumers require a private original bound by actual
+ * file SHA-256; unsupported keys continue to report missing-consumer. Nothing here trades, notifies,
  * changes formal strategy/weights/thresholds, or claims acceptance.
  */
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
@@ -33,18 +31,11 @@ const inside=(a,b)=>a===b||a.startsWith(b+path.sep);
 
 // Original-owner consumer registry: key -> consume fn or {consume,withdraw}.
 // Owners register here in code review; config JSON can never inject code.
-//
-// Batch-40 audit (2026-12-15): every catalog key was searched across
-// src/scripts for an original in-repo consumer. None exists: no module
-// outside dtl-data-receipt-readiness references any catalog key, and the
-// consumer contract receives only the readiness row, not the evidence
-// payload, so only the catalog owner (DAT/C/QS/A) can supply a handler
-// that re-reads its own original. Registering a no-op here would fake
-// consumption, so the registry stays empty and every key is instead
-// listed explicitly in DTL_RERUN_CONSUMER_GAPS below. This is engineering
-// wiring only; it registers no acceptance for the remaining conditions.
-const DTL_RERUN_CONSUMERS=Object.freeze({});
-const DTL_RERUN_CONSUMER_GAPS=Object.freeze(DTL_READINESS_CATALOG.map(c=>
+const {createOriginalMarketConsumers,originalMarketInputIdentities}=require('./dtl-original-market-consumers');
+const DTL_RERUN_CONSUMERS=createOriginalMarketConsumers();
+// Explicit gaps from PR-C remain for each original key without a real consumer.
+const DTL_RERUN_CONSUMER_GAPS=Object.freeze(DTL_READINESS_CATALOG.filter(c=>
+ !DTL_RERUN_CONSUMERS[c.key]).map(c=>
  Object.freeze({key:c.key,conditionIds:Object.freeze([...c.conditionIds]),
   owner:c.owner,kind:c.kind,missingActions:Object.freeze(['consume','withdraw']),
   gap:'no-original-consumer-in-repo',
@@ -65,6 +56,7 @@ function dtlRerunRegistryReport(consumers){
   fullyRegistered:map.rows.filter(r=>!r.missingActions.length).length,
   gaps,acceptanceClaimed:false,canTrade:false,researchOnly:true};
 }
+
 
 function validateDtlRerunSection(section,{outputDir,cycle}={}){
  if(!record(section)||section.schemaVersion!==1||
@@ -169,6 +161,7 @@ function dtlPerception(section,consumers){
  const loaded=loadEvidence(section);
  const map=dtlRerunConsumerMap(consumers??DTL_RERUN_CONSUMERS);
  return{evidenceStatus:loaded.status,evidenceHash:loaded.evidenceHash,
+  originalInputs:originalMarketInputIdentities(loaded.evidence),
   consumerRegistration:map.rows.map(r=>[r.key,r.registered.consume,
    r.registered.withdraw])};
 }
@@ -188,8 +181,10 @@ function prepareDtlRerun(section,{now,consumers}={}){
   evidence:loaded.evidence});
  return{ready:true,current,previous:state.previous,
   evidenceHash:loaded.evidenceHash,
+  originalInputs:originalMarketInputIdentities(loaded.evidence,
+   {readyKeys:current.rows.filter(r=>r.status==='ready-to-consume').map(r=>r.key)}),
   arg:{previous:state.previous,current,
-   consumers:consumers??DTL_RERUN_CONSUMERS,
+   consumers:consumers??createOriginalMarketConsumers({evidence:loaded.evidence,asOf:now,journalDir:safeNew(section.journalDir)}),
    admission:{authorized:true,researchOnly:true,canTrade:false},
    journalDir:safeNew(section.journalDir),now}};
 }
@@ -215,8 +210,14 @@ function settleDtlRerun(section,{now,prepared,dtlDispatch}={}){
  const loaded=loadEvidence(section);
  let reverified=false;
  if(loaded.status==='evidence-loaded'){
-  try{reverified=assessDtlDataReceiptReadiness({asOf:now,
-   evidence:loaded.evidence}).fingerprint===prepared.current.fingerprint;}
+  try{
+   const originalInputs=originalMarketInputIdentities(loaded.evidence,
+    {readyKeys:prepared.current.rows.filter(r=>r.status==='ready-to-consume').map(r=>r.key)});
+   reverified=assessDtlDataReceiptReadiness({asOf:now,
+    evidence:loaded.evidence}).fingerprint===prepared.current.fingerprint&&
+    originalInputs.every(r=>r.status==='bound'||r.status==='unbound')&&
+    hash(originalInputs)===hash(prepared.originalInputs);
+  }
   catch{reverified=false;}
  }
  const succeeded=(status==='completed'||status==='nothing-to-dispatch'||

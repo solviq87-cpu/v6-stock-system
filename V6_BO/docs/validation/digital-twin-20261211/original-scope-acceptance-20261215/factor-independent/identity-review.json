@@ -1,0 +1,106 @@
+{
+  "head": "86e56fc2f07a2a741b80665a2b5c518a71a17a1d",
+  "tree": "cf3e93a4cd1204f4dff413724cd12d02f5f97ab4",
+  "scope": "Independent stored-original/clock/denominator identity review, no research rerun or source mutation",
+  "checks": [
+    {
+      "name": "original exact bytes market-recovery-public.json",
+      "pass": true
+    },
+    {
+      "name": "original exact bytes dabanke-20261207.json",
+      "pass": true
+    },
+    {
+      "name": "original exact bytes original-factor/sealed.raw",
+      "pass": true
+    },
+    {
+      "name": "original exact bytes original-factor/sealed.meta.json",
+      "pass": true
+    },
+    {
+      "name": "original exact bytes original-factor/cross-check.raw",
+      "pass": true
+    },
+    {
+      "name": "source fixed day complete 50 unique",
+      "pass": true
+    },
+    {
+      "name": "target fixed day complete40",
+      "pass": true
+    },
+    {
+      "name": "same source membership label retained6",
+      "pass": true
+    },
+    {
+      "name": "actual input knownAt target-day13:32",
+      "pass": true
+    },
+    {
+      "name": "every quote and MA feature known by cutoff",
+      "pass": true
+    },
+    {
+      "name": "cutoff precedes target close",
+      "pass": true
+    },
+    {
+      "name": "postclose actual target receipt bound",
+      "pass": true
+    },
+    {
+      "name": "plan commit after close before label request",
+      "pass": true
+    },
+    {
+      "name": "original unchanged probability model bytes",
+      "pass": true
+    },
+    {
+      "name": "all 3 negative comparisons retained50",
+      "pass": true
+    },
+    {
+      "name": "no certified contribution/prospective/trade flags",
+      "pass": true
+    },
+    {
+      "name": "technical feature actually constant positive50",
+      "pass": true
+    },
+    {
+      "name": "32 fixed sector labels",
+      "pass": true
+    },
+    {
+      "name": "12 groups116 member occurrences80 codes",
+      "pass": true
+    },
+    {
+      "name": "Dec07 original counts match its own source tiers",
+      "pass": true
+    },
+    {
+      "name": "historical H5 known before today query",
+      "pass": true
+    },
+    {
+      "name": "12 query zero is only Eastmoney pool intersection",
+      "pass": true
+    },
+    {
+      "name": "independent model vector identity retained",
+      "pass": true
+    },
+    {
+      "name": "five candidate original texts unchanged",
+      "pass": true
+    }
+  ],
+  "pass": 24,
+  "fail": 0,
+  "formalAcceptanceRegistered": false
+}

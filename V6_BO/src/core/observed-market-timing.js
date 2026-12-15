@@ -148,7 +148,7 @@ function projectIntradayResponseChain(events,{asOf=null}={}){
    if(delays[key]!==null)segments[key].push(delays[key]);
   }
   let changes=null,rev=null;
-  if(Array.isArray(e.stateSequence)&&e.stateSequence.length&&e.stateSequence.length<=1000&&
+  if(!invalid&&Array.isArray(e.stateSequence)&&e.stateSequence.length&&e.stateSequence.length<=1000&&
      e.stateSequence.every(s=>typeof s==='string'&&s.length>0&&s.length<=64)){
    changes=0;rev=0;stateKnown++;
    for(let i=1;i<e.stateSequence.length;i++)

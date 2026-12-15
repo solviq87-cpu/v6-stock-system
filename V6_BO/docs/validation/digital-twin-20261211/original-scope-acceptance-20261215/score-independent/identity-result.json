@@ -1,0 +1,132 @@
+{
+  "head": "9be31f7c4419bf5e3ca7b802533ce21d8e4441b4",
+  "tree": "babd9ae9ead0be9035363c9d1724622a75d4ffee",
+  "checks": [
+    {
+      "name": "09q-exact-receipt-reused",
+      "pass": true
+    },
+    {
+      "name": "original-sha-auction-log.json",
+      "pass": true
+    },
+    {
+      "name": "original-sha-close-review-2026-11-24.json",
+      "pass": true
+    },
+    {
+      "name": "original-sha-close-review-2026-11-26.json",
+      "pass": true
+    },
+    {
+      "name": "unique-original-strong-rows-2026-11-24",
+      "pass": true
+    },
+    {
+      "name": "disjoint-complete-pools-2026-11-24",
+      "pass": true
+    },
+    {
+      "name": "first-security-before-outcome-counts-2026-11-24",
+      "pass": true
+    },
+    {
+      "name": "finite-scores-2026-11-24",
+      "pass": true
+    },
+    {
+      "name": "exact-rank-statistic-2026-11-24",
+      "pass": true
+    },
+    {
+      "name": "same-day-midrank-identity-2026-11-24",
+      "pass": true
+    },
+    {
+      "name": "unique-original-strong-rows-2026-11-26",
+      "pass": true
+    },
+    {
+      "name": "disjoint-complete-pools-2026-11-26",
+      "pass": true
+    },
+    {
+      "name": "first-security-before-outcome-counts-2026-11-26",
+      "pass": true
+    },
+    {
+      "name": "finite-scores-2026-11-26",
+      "pass": true
+    },
+    {
+      "name": "exact-rank-statistic-2026-11-26",
+      "pass": true
+    },
+    {
+      "name": "same-day-midrank-identity-2026-11-26",
+      "pass": true
+    },
+    {
+      "name": "first-security-fixed-denominator-88-49-39",
+      "pass": true
+    },
+    {
+      "name": "later-excluded-outcomes-not-selected-to-help",
+      "pass": true
+    },
+    {
+      "name": "exact-weighted-auc",
+      "pass": true
+    },
+    {
+      "name": "original-F02-observed-agrees-with-rank-statistic",
+      "pass": true
+    },
+    {
+      "name": "cluster-insufficiency-and-exchangeability-not-upgraded",
+      "pass": true
+    },
+    {
+      "name": "original-title-and-six-requirements-unchanged",
+      "pass": true
+    },
+    {
+      "name": "five-accepted-condition-objects-unchanged",
+      "pass": true
+    },
+    {
+      "name": "original-auction-composite-and-separate-score-prob-preexist",
+      "pass": true
+    },
+    {
+      "name": "candidate-docs-only",
+      "pass": true
+    }
+  ],
+  "pass": 25,
+  "fail": 0,
+  "exactAuc": "19769/41160",
+  "days": [
+    {
+      "day": "2026-11-24",
+      "n": 29,
+      "u": "73",
+      "auc": "73/168"
+    },
+    {
+      "day": "2026-11-26",
+      "n": 20,
+      "u": "41",
+      "auc": "41/75"
+    }
+  ],
+  "methodSourceSha256": "234125a66e2f0345ed871d8a8387e6a7595e773081023faf9f101c19d82e1703",
+  "artifactHashes": {
+    "SCORE-TEST.md": "765027346b3d945f01547996a09ee6d4828703a478e41a182b88c1570f971ac8",
+    "score-test.cjs": "1d2a3af56e226c127258b5c2a3bc541cb4a3dc87827405d401519408f3e0c6d3",
+    "score-test.json": "68d40922bfadd6dfe7a004d9108c62d1269d030aa27ec73991747598db678656",
+    "missed-study.json": "90b413c10a687cad710bb55696168da518a23f165fd858d5a03bfd83da620177"
+  },
+  "scope": "Original50.e identity/de-duplication/one observed statistic verification only; no F02 permutation rerun",
+  "formalAcceptanceRegistered": false
+}

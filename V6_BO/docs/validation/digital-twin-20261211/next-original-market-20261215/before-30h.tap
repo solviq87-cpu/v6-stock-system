@@ -1,0 +1,126 @@
+TAP version 13
+# Subtest: 30.h observed order binds underlying values and versions, not just the crossing date
+not ok 1 - 30.h observed order binds underlying values and versions, not just the crossing date
+  ---
+  duration_ms: 2.555848
+  type: 'test'
+  location: '/workspace/next-market/V6_BO/tests/dtl-recovery-candidate-dimensions.test.js:31:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'rejected'
+    - 'pending-qs-ruling'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'pending-qs-ruling'
+  actual: 'rejected'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/next-market/V6_BO/tests/dtl-recovery-candidate-dimensions.test.js:36:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 30.h the private reader consumes breadth and share volume without net flow
+not ok 2 - 30.h the private reader consumes breadth and share volume without net flow
+  ---
+  duration_ms: 12.268366
+  type: 'test'
+  location: '/workspace/next-market/V6_BO/tests/dtl-recovery-candidate-dimensions.test.js:48:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'rejected'
+    - 'pending-qs-ruling'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'pending-qs-ruling'
+  actual: 'rejected'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/next-market/V6_BO/tests/dtl-recovery-candidate-dimensions.test.js:52:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 30.h a complete negative window remains testable, without a positive recovery date
+not ok 3 - 30.h a complete negative window remains testable, without a positive recovery date
+  ---
+  duration_ms: 1.25867
+  type: 'test'
+  location: '/workspace/next-market/V6_BO/tests/dtl-recovery-candidate-dimensions.test.js:62:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'rejected'
+    - 'pending-qs-ruling'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'pending-qs-ruling'
+  actual: 'rejected'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/next-market/V6_BO/tests/dtl-recovery-candidate-dimensions.test.js:66:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 30.h no candidate from gaps, invalid clock, missing threshold, definition or budget
+ok 4 - 30.h no candidate from gaps, invalid clock, missing threshold, definition or budget
+  ---
+  duration_ms: 5.585176
+  type: 'test'
+  ...
+# Subtest: 30.h additional series need original measurements of consistent scope and timely provenance
+not ok 5 - 30.h additional series need original measurements of consistent scope and timely provenance
+  ---
+  duration_ms: 1.597742
+  type: 'test'
+  location: '/workspace/next-market/V6_BO/tests/dtl-recovery-candidate-dimensions.test.js:77:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'rejected'
+    - 'pending-qs-ruling'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'pending-qs-ruling'
+  actual: 'rejected'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/next-market/V6_BO/tests/dtl-recovery-candidate-dimensions.test.js:84:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 1
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 144.078177

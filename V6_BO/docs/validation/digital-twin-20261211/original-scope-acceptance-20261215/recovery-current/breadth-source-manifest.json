@@ -1,0 +1,91 @@
+{
+  "reviewedRepositoryHead": "f6901a96fb20adf4d65be009bf50aca72a39d702",
+  "initialReviewRepositoryHead": "f2139dc1233ac194989e1dbc4f7ea2720ee7baef",
+  "gatewayAcquisitionReportedByMainline": "2026-12-15; public recovery acquired at approximately 07:30Z",
+  "files": [
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/src/research/shortline-breadth-fallback.js",
+      "bytes": 27046,
+      "sha256": "09c2156788e8eab345363cfc905d9eeb8a22537a7824123eea94b54487a00030",
+      "relevantLinesOrPointer": "126-168;183-194;238-240;355-364",
+      "purpose": "declared URLs, strict dated aggregation parser, actual receipt time, scope-preserving full-market promotion"
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/src/research/dabanke-index.js",
+      "bytes": 8038,
+      "sha256": "ad91ee719fa7f09f0a61e3bd3d0ce66cb115112fc6260f31510c3a1e15e1a619",
+      "relevantLinesOrPointer": "101-106",
+      "purpose": "owning parser binds date/url/mode/distribution"
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/src/research/dabanke-review.js",
+      "bytes": 6913,
+      "sha256": "3408de2706007955ab7cd503033c4a80d93e7117c7850a9dafa8dcf11914326f",
+      "relevantLinesOrPointer": "8;35-47;58-62;67-98",
+      "purpose": "owning file reader, atomic durable parsed archive and revision contract"
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/src/core/research-curl-bytes.js",
+      "bytes": 5432,
+      "sha256": "305434d74a36558a7699b09365eff582f367d8621a4286d04f5a41e273b10d46",
+      "relevantLinesOrPointer": "36-55",
+      "purpose": "raw bytes returned to parser; temporary response file removed"
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/src/research/market-recovery.js",
+      "bytes": 23951,
+      "sha256": "99884e9ac046714c824696b6a1a8b2f83233cb0ee9cd004ad64a57b2baff7eea",
+      "relevantLinesOrPointer": "305-315",
+      "purpose": "public recovery preserves one latest row per kind/scope, not every historical day"
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/tests/shortline-breadth-fallback.test.js",
+      "bytes": 11461,
+      "sha256": "543080c514b495ada015cf39b0019eb7b7c79fc29fc8c47d53057927b19b9b2a",
+      "relevantLinesOrPointer": "17-24;40-58",
+      "purpose": "synthetic parser controls, not provider-original evidence"
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/tests/market-workspace-refresh.test.js",
+      "bytes": 7873,
+      "sha256": "bf40322ae677c3b90f3dff9f2ebac03cbe2c5a6cae8b95173e5e8c9cbcd9790f",
+      "relevantLinesOrPointer": "17-36",
+      "purpose": "synthetic 11-bin parser controls, not provider-original evidence"
+    },
+    {
+      "path": "/workspace/rerun-consumers/docs/validation/fayo-intelligence-skills-1.2/full-acceptance-20261208/PRODUCTION_READONLY.json",
+      "bytes": 13872,
+      "sha256": "bf34295b2238089652b89324d91269b0300cf5b56d597b09f45b2e4e88f4c942",
+      "relevantLinesOrPointer": "63-153",
+      "purpose": "earlier production-read summary: 61925 bytes and provider available names, no current aggregate body"
+    },
+    {
+      "path": "/workspace/rerun-consumers/docs/validation/fayo-intelligence-skills-1.2/v3/increment-production-observation-current-20261207.json",
+      "bytes": 9462,
+      "sha256": "96fbcf673ce6b1007e302dcae769f266ea73f656a511d354d6ada005a57ae158",
+      "relevantLinesOrPointer": "market.recovery",
+      "purpose": "same earlier summary, not independent vendor response"
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/sprint-a1-20261214/result.json",
+      "bytes": 1493,
+      "sha256": "aeebfea52209016267c2cbb08524711680e32b20d4087bbf9859d5795d1138b2",
+      "relevantLinesOrPointer": "gateChecks",
+      "purpose": "inherited actual four-stock coverage rejection"
+    },
+    {
+      "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/nextunlock-14a-20261214/result.json",
+      "bytes": 22208,
+      "sha256": "538c7f40004da07f2e9dfa7c05471ce93a6fd3fdc47885eefd300f28438d3b79",
+      "relevantLinesOrPointer": "gate09",
+      "purpose": "inherited actual partial-source rejection"
+    }
+  ],
+  "search": {
+    "plainText": "rg fixed exact declared URLs, source labels, receipt timestamps and original publication strings, entire repository; targeted ID/source/receipt searches",
+    "compressedMembersRead": 1934,
+    "compressedMatches": "only before/after.tar.gz members src/research/shortline-breadth-fallback.js; source code copies, no vendor original response",
+    "oversizeOrUnreadableCompressedMembers": 0,
+    "limitation": "search coverage is local repository and the two explicitly supplied private copies; does not claim production has no other archive"
+  }
+}

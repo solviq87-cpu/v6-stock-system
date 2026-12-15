@@ -21,10 +21,11 @@ function setup(t){
 }
 
 test('#9 registry gaps name every catalog key with its owner; no fake consumer',()=>{
- assert.deepEqual({...DTL_RERUN_CONSUMERS},{});
- assert.equal(DTL_RERUN_CONSUMER_GAPS.length,DTL_READINESS_CATALOG.length);
+ const registered=['fund-flow-receipt','extreme-session-coverage'];
+ assert.deepEqual(Object.keys(DTL_RERUN_CONSUMERS),registered);
+ assert.equal(DTL_RERUN_CONSUMER_GAPS.length,DTL_READINESS_CATALOG.length-2);
  assert.deepEqual(DTL_RERUN_CONSUMER_GAPS.map(g=>g.key),
-  DTL_READINESS_CATALOG.map(c=>c.key));
+  DTL_READINESS_CATALOG.filter(c=>!registered.includes(c.key)).map(c=>c.key));
  for(const gap of DTL_RERUN_CONSUMER_GAPS){
   const cat=DTL_READINESS_CATALOG.find(c=>c.key===gap.key);
   assert.equal(gap.owner,cat.owner);
@@ -34,11 +35,16 @@ test('#9 registry gaps name every catalog key with its owner; no fake consumer',
  }
  const report=dtlRerunRegistryReport();
  assert.equal(report.totalKeys,DTL_READINESS_CATALOG.length);
- assert.equal(report.registeredConsume,0);
- assert.equal(report.registeredWithdraw,0);
- assert.equal(report.fullyRegistered,0);
- assert.equal(report.gaps.length,report.totalKeys);
+ assert.equal(report.registeredConsume,2);
+ assert.equal(report.registeredWithdraw,2);
+ assert.equal(report.fullyRegistered,2);
+ assert.equal(report.gaps.length,report.totalKeys-2);
  assert.equal(report.acceptanceClaimed,false);
+ assert.deepEqual(report.gaps.map(g=>g.key),DTL_RERUN_CONSUMER_GAPS.map(g=>g.key));
+ for(const key of registered){
+  assert.equal(typeof DTL_RERUN_CONSUMERS[key].consume,'function');
+  assert.equal(DTL_RERUN_CONSUMERS[key].consume({}).ok,false);
+ }
  // A real injected handler clears only its own action from the gap list.
  const key=DTL_READINESS_CATALOG[0].key;
  const partial=dtlRerunRegistryReport({[key]:{consume:()=>({status:'ok'})}});
@@ -48,7 +54,7 @@ test('#9 registry gaps name every catalog key with its owner; no fake consumer',
  const full=dtlRerunRegistryReport({[key]:{consume:()=>{},withdraw:()=>{}}});
  assert.equal(full.fullyRegistered,1);
  assert.equal(full.gaps.some(g=>g.key===key),false);
- assert.equal(dtlRerunConsumerMap(DTL_RERUN_CONSUMERS).registeredConsume,0);
+ assert.equal(dtlRerunConsumerMap(DTL_RERUN_CONSUMERS).registeredConsume,2);
 });
 
 test('#10 producer freeze reads back next session with original identity, price, version',t=>{

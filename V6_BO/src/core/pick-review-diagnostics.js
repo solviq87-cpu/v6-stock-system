@@ -485,31 +485,47 @@ function projectRepeatRecommendationDecay(rows,{minSample=null}={}){
   if(!bySymbol.has(r.code))bySymbol.set(r.code,[]);
   bySymbol.get(r.code).push(r);
  }
+ // Preserve the complete ordinal summaries. Only compare a later signal
+ // with its own symbol's first observation. Repeated 5+ rows share a symbol
+ // weight. The original T+n sessions begin after the formation day, so a
+ // subsequent formation on the prior target has no shared forward session.
  const byOrdinal=new Map();
  for(const xs of bySymbol.values()){
   xs.sort((a,b)=>a.date.localeCompare(b.date));
-  xs.forEach((r,i)=>{
-   const ord=Math.min(i+1,5); // 5 means fifth-or-later, bounded output
-   if(!byOrdinal.has(ord))byOrdinal.set(ord,[]);
-   byOrdinal.get(ord).push(r);
-  });
+  let through=null;
+  for(const [i,r] of xs.entries()){
+   if(i&&xs[i-1].date===r.date)return {...base,reason:'ambiguous-same-day-recommendation'};
+   const ord=Math.min(i+1,5);
+   if(!byOrdinal.has(ord))byOrdinal.set(ord,{rows:[],pairs:new Map(),overlappingOutcomes:0});
+   const g=byOrdinal.get(ord);
+   g.rows.push(r);
+   if(r.maturedReturnPct===null)continue;
+   if(r.target!=null&&(!nb2Day(r.target)||r.target<=r.date))return {...base,reason:'invalid-recommendation-target'};
+   if(through&&r.date<through)g.overlappingOutcomes++;
+   else {
+    through=r.target??null;
+    if(i&&xs[0].maturedReturnPct!==null){
+     if(!g.pairs.has(r.code))g.pairs.set(r.code,[]);
+     g.pairs.get(r.code).push(r.maturedReturnPct-xs[0].maturedReturnPct);
+    }
+   }
+  }
  }
- const ordinals=[...byOrdinal].sort((a,b)=>a[0]-b[0]).map(([ordinal,xs])=>{
+ const ordinals=[...byOrdinal].sort((a,b)=>a[0]-b[0]).map(([ordinal,{rows:xs,pairs,overlappingOutcomes}])=>{
   const matured=xs.filter(x=>x.maturedReturnPct!==null);
   return {ordinal:ordinal===5?'5+':ordinal,count:xs.length,matured:matured.length,
-   unknownOutcome:xs.length-matured.length,
+   unknownOutcome:xs.length-matured.length,overlappingOutcomes,pairedSymbols:pairs.size,
+   meanPairedDeltaPp:nb2Mean([...pairs.values()].map(nb2Mean)),
    meanMaturedReturnPct:nb2Mean(matured.map(x=>x.maturedReturnPct)),
    winRatePct:matured.length?+(100*matured.filter(x=>x.maturedReturnPct>0).length/matured.length).toFixed(4):null};
  });
- const first=ordinals.find(o=>o.ordinal===1),later=ordinals.filter(o=>o.ordinal!==1);
- const decayObserved=minSample!==null&&first&&first.matured>=minSample&&
-  later.length&&later.every(o=>o.matured>=minSample)&&
-  later.every(o=>o.meanMaturedReturnPct<first.meanMaturedReturnPct)?true:
-  minSample===null?null:false;
+ const later=ordinals.slice(1);
+ const decayComparable=minSample!==null&&later.length>0&&later.every(o=>o.pairedSymbols>=minSample);
+ const decayObserved=decayComparable?later.every(o=>o.meanPairedDeltaPp<0):null;
  return {...base,status:'descriptive-unverified',ordinals,symbols:bySymbol.size,
   decayObserved,
   decayBasis:minSample===null?'unknown-qs-min-sample-required':'caller-min-sample-descriptive',
-  note:'按原冻结推荐序次分组，不事后突出个股反造衰减信号；未成熟不计入均值'};
+  note:'序次均值保留全部成熟观察。衰减只描述同股相对首次的配对差值，重叠后效不入配对，第五次起同股差值先取均值。'};
 }
 /**
  * Score calibration / divergence projection (09.q/50.e). Frozen score at
@@ -543,23 +559,87 @@ function projectScoreCalibration(rows,{edges=null,minSample=null}={}){
  }
  const buckets=groups.map((xs,i)=>{
   const matured=xs.filter(x=>x.maturedReturnPct!==null);
-  return {range:i===0?'<'+edges[0]:i===edges.length?'>='+edges.at(-1):
+  // Legacy stand-alone score tables may have no symbols. In the original
+  // reader each row has a code. Disclose both observation and symbol counts.
+  const bySymbol=new Map();
+  for(const r of matured){
+   if(!bySymbol.has(r.code))bySymbol.set(r.code,[]);
+   bySymbol.get(r.code).push(r.maturedReturnPct);
+  }
+  const maturedSymbols=matured.every(r=>typeof r.code==='string'&&/^\d{6}$/.test(r.code))?bySymbol.size:null;
+  const meanSymbolReturnPct=maturedSymbols===null?null:nb2Mean([...bySymbol.values()].map(nb2Mean));
+  return {maturedSymbols,meanSymbolReturnPct,range:i===0?'<'+edges[0]:i===edges.length?'>='+edges.at(-1):
     edges[i-1]+'-'+edges[i],
    count:xs.length,matured:matured.length,unknownOutcome:xs.length-matured.length,
    meanMaturedReturnPct:nb2Mean(matured.map(x=>x.maturedReturnPct)),
    winRatePct:matured.length?+(100*matured.filter(x=>x.maturedReturnPct>0).length/matured.length).toFixed(4):null,
    sampleBasis:minSample===null?'unknown-qs-min-sample-required':
-    matured.length>=minSample?'meets-caller-min-sample':'below-caller-min-sample-descriptive-only'};
+    maturedSymbols===null?'unknown-symbol-identity':maturedSymbols>=minSample?'meets-caller-min-sample':'below-caller-min-sample-descriptive-only'};
  });
  const comparable=buckets.filter(b=>b.matured>0);
  const monotonic=comparable.length>=2?
   comparable.every((b,i)=>!i||b.meanMaturedReturnPct>=comparable[i-1].meanMaturedReturnPct):null;
- const highScoreAdvantage=minSample!==null&&comparable.length>=2&&
-  comparable.every(b=>b.matured>=minSample)&&monotonic&&
-  comparable.at(-1).meanMaturedReturnPct>comparable[0].meanMaturedReturnPct?true:
-  minSample===null?null:false;
+ const highScoreComparable=minSample!==null&&comparable.length>=2&&
+  buckets.at(-1).sampleBasis==='meets-caller-min-sample'&&
+  comparable.every(b=>b.sampleBasis==='meets-caller-min-sample');
+ const highScoreAdvantage=highScoreComparable?
+  comparable.every((b,i)=>!i||b.meanSymbolReturnPct>=comparable[i-1].meanSymbolReturnPct)&&
+  buckets.at(-1).meanSymbolReturnPct>comparable[0].meanSymbolReturnPct:null;
  return {...base,status:'descriptive-unverified',buckets,monotonicDescriptive:monotonic,
-  highScoreAdvantage,
-  note:'评分须为信号时点冻结值；桶分母与未知全保留，无QS最小样本不宣称高分优势'};
+  highScoreAdvantage,comparisonBasis:'equal-symbol-means-within-bucket-descriptive-only',
+  note:'按信号时点冻结分数分桶，保留未知后效。原复盘按桶内成熟证券去重核对调用方样本要求，描述性均值不证明统计优势。'};
 }
 module.exports={dailyDiagnostics,buildReviewCaseIndex,originalWindowObserved,aggregateReviewDiagnosticsHistory,WARNING_CODES,FAILURE_KINDS,projectRepeatRecommendationDecay,projectScoreCalibration};
+
+// Shared by original case and strategy readers. A retained control has a
+// freeze identity, but unlike a selection it need not have a decision ID.
+function frozenReviewInputProblem(row,day,asOf){
+ return !nb2Day(day)||!caseHash(row.freezeHash)||(row.role==='selected'&&!caseHash(row.decisionId))||
+   !/^\d{6}$/.test(row.code||'')?'missing-original-freeze-identity':
+   !caseTime(row.at)||row.at>asOf||require('./a-share-calendar').aShareCalendarDate(row.at)!==day?'invalid-signal-clock':
+   !caseTime(row.freezeRecordedAt)||row.freezeRecordedAt<row.at||row.freezeRecordedAt>row.at+15000||row.freezeRecordedAt>asOf?'late-or-invalid-freeze':
+   row.strategyAt!=null&&(!caseTime(row.strategyAt)||row.strategyAt>row.at)?'strategy-after-signal':
+   !caseTime(row.quoteAt)||row.quoteAt>row.at||row.at-row.quoteAt>15000?'stale-or-invalid-quote':
+   !caseTime(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>row.at?'invalid-receipt-clock':null;
+}
+module.exports.frozenReviewInputProblem=frozenReviewInputProblem;
+
+// Original review consumer, not an independently supplied performance table.
+// Every horizon reuses the existing full-window validation. Unknown outcomes
+// retain their frozen denominator; rejected clocks never enter calibration.
+function projectFrozenReviewDiagnostics(reviews,{asOf,horizonDays=1,edges=null,minSample=null,rowBudget=2400}={}){
+ const denominator={selectedRowsRead:0,eligibleRows:0,excludedRows:0,omittedRows:0,missingScore:0};
+ const excluded={},repeatRows=[],scoreRows=[],identityCounts=new Map();
+ // The producer binds day and symbol in decisionId. A revised freeze of
+ // the same decision can never supply another independent outcome.
+ const base={mode:'original-frozen-review-diagnostics-v1',horizonDays,
+  returnBasis:'gross-price-change-not-net-return',denominator,excluded,
+  acceptanceClaimed:false,canTrade:false,canNotify:false};
+ if(!caseTime(asOf)||!CASE_HORIZONS.includes(horizonDays)||!Array.isArray(reviews)||
+  !Number.isSafeInteger(rowBudget)||rowBudget<1||rowBudget>200000)
+  return {...base,status:'unknown',reason:'invalid-frozen-review-scope'};
+ for(const review of reviews)for(const row of review.rows||[]){
+  if(row.role!=='selected')continue;
+  const id=row.decisionId;
+  identityCounts.set(id,(identityCounts.get(id)||0)+1);
+ }
+ for(const review of reviews)for(const row of review.rows||[]){
+  if(row.role!=='selected')continue;
+  denominator.selectedRowsRead++;
+  if(denominator.selectedRowsRead>rowBudget){denominator.omittedRows++;continue;}
+  const id=row.decisionId;
+  const reason=frozenReviewInputProblem(row,review.day,asOf)||
+   (identityCounts.get(id)>1?'duplicate-frozen-decision':null);
+  if(reason){denominator.excludedRows++;excluded[reason]=(excluded[reason]||0)+1;continue;}
+  const matches=(row.windows||[]).filter(w=>w.days===horizonDays);
+  const w=matches.length===1?matches[0]:null;
+  const value={decisionId:id,code:row.code,target:w?.target??null,
+   date:review.day,maturedReturnPct:originalWindowObserved(row,w,asOf)?w.changePct:null};
+  repeatRows.push(value);denominator.eligibleRows++;
+  if(nb2Fin(row.score))scoreRows.push({...value,score:row.score});else denominator.missingScore++;
+ }
+ const repeat=projectRepeatRecommendationDecay(repeatRows,{minSample}),calibration=projectScoreCalibration(scoreRows,{edges,minSample});
+ if(denominator.omittedRows){repeat.decayObserved=null;calibration.highScoreAdvantage=null;}
+ return {...base,status:denominator.eligibleRows?'descriptive-unverified':'unknown',repeat,calibration};
+}
+module.exports.projectFrozenReviewDiagnostics=projectFrozenReviewDiagnostics;

@@ -38,25 +38,23 @@ const ALLOWLIST=[
 ];
 const DATA_KINDS=['49.a行情','49.b资金','49.c板块','49.d新闻','49.e基本面','49.f技术形态','49.g历史经验']
   .map(kind=>({kind,independentContribution:'unknown-not-proved'}));
-const cache=new Map();
 function verifyArtifact(entry,rootDir){
   const abs=path.join(rootDir,entry.path);
   let stat;try{stat=fs.statSync(abs);}catch{return{...entry,verified:false,reason:'artifact-file-missing'};}
-  const key=`${abs}|${stat.size}|${stat.mtimeMs}`;
-  if(cache.has(key))return cache.get(key);
   let out;
   try{
-    const bytes=fs.readFileSync(abs);
+    const bytes=require('./bounded-evidence-json').readBoundedEvidenceBytes(abs,{maxBytes:8*1024*1024}).raw;
     const sha256=crypto.createHash('sha256').update(bytes).digest('hex');
     if(sha256!==entry.sha256)out={...entry,verified:false,reason:'artifact-sha256-mismatch',actualSha256:sha256};
     else out={...entry,verified:true,bytes:bytes.length,summary:entry.summarize(JSON.parse(bytes.toString('utf8')))};
   }catch(e){out={...entry,verified:false,reason:'artifact-unreadable-or-invalid-json'};}
-  cache.set(key,out);return out;
+  return out;
 }
 function loadDataFactorIncrement80j(suppliedRefs,{rootDir=REPO_ROOT}={}){
   const rejected=[];
   if(suppliedRefs!==undefined){
     if(!Array.isArray(suppliedRefs))rejected.push({reason:'artifact-references-not-array'});
+    else if(suppliedRefs.length>32)rejected.push({reason:'artifact-references-over-budget'});
     else for(const ref of suppliedRefs.slice(0,32)){
       if(!ref||typeof ref!=='object'||Array.isArray(ref)){rejected.push({reason:'artifact-reference-not-object'});continue;}
       const entry=ALLOWLIST.find(a=>a.path===ref.path);

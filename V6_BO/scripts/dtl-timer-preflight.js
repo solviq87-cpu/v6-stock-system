@@ -91,12 +91,27 @@ function inspectTemplates({ deployDir, readFile = f => fs.readFileSync(f, 'utf8'
 function modeOf(stat) { return stat.mode & 0o777; }
 
 // Stats only: the private config contents are never read here.
-function inspectPaths({ configPath, journalDir, statSync = fs.statSync } = {}) {
+function inspectPaths({ configPath, journalDir, statSync = fs.lstatSync } = {}) {
   const checks = [];
   const add = (level, id, message) => checks.push({ level, id, message });
+  // Match the real agent's local path policy. A leaf-only stat would
+  // follow symlinks and could approve a different owner original.
+  const inspect = filename => {
+    if (typeof filename !== 'string' || !path.isAbsolute(filename) || filename.includes('\0')) return null;
+    const absolute = path.resolve(filename), root = path.parse(absolute).root;
+    let current = root;
+    for (const part of absolute.slice(root.length).split(path.sep).filter(Boolean)) {
+      current = path.join(current, part);
+      const stat = statSync(current);
+      if (stat.isSymbolicLink()) return null;
+      if (current === absolute) return stat;
+      if (!stat.isDirectory()) return null;
+    }
+    return statSync(root);
+  };
   if (configPath !== undefined) {
     let stat = null;
-    try { stat = statSync(configPath); } catch { /* handled below */ }
+    try { stat = inspect(configPath); } catch { /* handled below */ }
     if (!stat || !stat.isFile()) {
       add('fail', 'config-present', 'private config path is missing or not a file (path not echoed)');
     } else if (modeOf(stat) & 0o077) {
@@ -111,7 +126,7 @@ function inspectPaths({ configPath, journalDir, statSync = fs.statSync } = {}) {
   }
   if (journalDir !== undefined) {
     let stat = null;
-    try { stat = statSync(journalDir); } catch { /* handled below */ }
+    try { stat = inspect(journalDir); } catch { /* handled below */ }
     if (!stat || !stat.isDirectory()) {
       add('fail', 'journal-present', 'journal/output directory is missing or not a directory (path not echoed)');
     } else if (modeOf(stat) & 0o077) {
@@ -142,10 +157,17 @@ function runPreflight(options = {}) {
 }
 
 function main(argv) {
-  const args = { json: argv.includes('--json') };
+  const args = {}, seen = new Set();
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--config') args.configPath = argv[++i];
-    else if (argv[i] === '--journal-dir') args.journalDir = argv[++i];
+    const option = argv[i];
+    if (!['--json','--config','--journal-dir'].includes(option) || seen.has(option) ||
+        option !== '--json' && (typeof argv[i+1] !== 'string' || !argv[i+1] || argv[i+1].startsWith('--'))) {
+      console.error('PREFLIGHT FAILED: invalid arguments (nothing was installed, enabled or run)');
+      return 2;
+    }
+    seen.add(option);
+    if (option === '--json') args.json = true;
+    else args[option === '--config' ? 'configPath' : 'journalDir'] = argv[++i];
   }
   const result = runPreflight(args);
   if (args.json) {

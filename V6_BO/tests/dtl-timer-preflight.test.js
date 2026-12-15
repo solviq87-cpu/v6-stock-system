@@ -83,3 +83,26 @@ test('CLI --json reports ok and deployed:false without touching the tree', () =>
   assert.equal(result.ok, true);
   assert.equal(result.deployed, false);
 });
+
+// A successful template check must not silently ignore a malformed operator
+// request or accept a symlink that the actual research entry rejects.
+test('CLI rejects missing, duplicate and unknown options rather than reporting success',()=>{
+ const {spawnSync}=require('node:child_process');
+ for(const args of [['--config'],['--journal-dir'],['--config','--json'],['--unknown'],['--json','--json']]){
+  const r=spawnSync(process.execPath,[path.join(root,'scripts/dtl-timer-preflight.js'),...args],{encoding:'utf8'});
+  assert.equal(r.status,2,JSON.stringify(args));
+ }
+});
+test('preflight rejects symlinked config and symlinked ancestry without reading private content',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'dtl-preflight-link-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const real=path.join(dir,'real');fs.mkdirSync(real,{mode:0o700});
+ const file=path.join(real,'private.json');fs.writeFileSync(file,'{}',{mode:0o600});
+ const link=path.join(dir,'link');fs.symlinkSync(real,link);
+ const fileLink=path.join(dir,'private-link.json');fs.symlinkSync(file,fileLink);
+ for(const configPath of [path.join(link,'private.json'),fileLink]){
+  const checks=preflight.inspectPaths({configPath});
+  assert.ok(checks.some(c=>c.level==='fail'),'symlink must fail');
+  assert.equal(JSON.stringify(checks).includes(dir),false);
+ }
+});

@@ -26,7 +26,7 @@
 //   tick-aligned to cents, quoteAt is not a valid millisecond instant,
 //   duplicate rows in one view disagree, or known price bases differ.
 //   Unknown values stay null; nothing is zero-filled or inferred.
-const {MAX_MARKET_INSTANT} = require('./a-share-calendar');
+const {MAX_MARKET_INSTANT, isAShareCalendarDate} = require('./a-share-calendar');
 const {priceToTickCents} = require('./a-share-price-limit');
 
 const CODE_OK = /^\d{6}$/;
@@ -37,14 +37,15 @@ const KNOWN_BASES = new Set(['unadjusted', 'qfq', 'hfq']);
 
 // Normalize a quote instant to integer milliseconds. Accepts the millisecond
 // integers every nova projection already emits, plus ISO-8601 strings with an
-// explicit offset. Seconds-scale numbers, fractional milliseconds and
-// out-of-range values are rejected rather than guessed: silently scaling or
-// truncating a timestamp would manufacture a same-instant comparison.
+// explicit offset. Numeric inputs follow the native millisecond contract;
+// no unit scaling is inferred. Fractional milliseconds and out-of-range
+// values are rejected: truncation would manufacture a same-instant comparison.
 function normalizeQuoteAtMs(value) {
   if (typeof value === 'number') {
     return Number.isSafeInteger(value) && value > 0 && value <= MAX_MARKET_INSTANT ? value : null;
   }
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/.test(value)) {
+    if (!isAShareCalendarDate(value.slice(0,10))) return null;
     const at = Date.parse(value);
     return Number.isSafeInteger(at) && at > 0 && at <= MAX_MARKET_INSTANT ? at : null;
   }
@@ -56,10 +57,12 @@ function presentAliases(row, aliases) {
 }
 
 function priceBasisOf(row) {
-  const raw = row?.priceBasis ?? row?.adjust ?? row?.adjustment ??
-    (row?.priceAdjustment && typeof row.priceAdjustment === 'object' ? row.priceAdjustment.mode : row?.priceAdjustment);
-  if (raw === undefined || raw === null || raw === '') return null;
-  return KNOWN_BASES.has(raw) ? raw : 'unknown';
+  const values = [row?.priceBasis, row?.adjust, row?.adjustment,
+    row?.priceAdjustment && typeof row.priceAdjustment === 'object' ? row.priceAdjustment.mode : row?.priceAdjustment]
+    .filter(raw => raw !== undefined && raw !== null && raw !== '');
+  if (!values.length) return null;
+  if (values.some(raw => !KNOWN_BASES.has(raw))) return 'unknown';
+  return new Set(values).size > 1 ? 'alias-conflict' : values[0];
 }
 
 // Normalize one projection row. Returns null only when the row carries no
@@ -95,6 +98,10 @@ function normalizeQuoteRow(row) {
   else if (instants.some(at => at === null)) observation.invalidReason ||= 'quote-at-invalid';
   else if (new Set(instants).size > 1) observation.invalidReason ||= 'quote-at-alias-conflict';
   else observation.quoteAt = instants[0];
+  if (observation.priceBasis === 'alias-conflict') {
+    observation.priceBasis = 'unknown';
+    observation.invalidReason ||= 'price-basis-alias-conflict';
+  } else if (observation.priceBasis === 'unknown') observation.invalidReason ||= 'price-basis-invalid';
   return observation;
 }
 
@@ -160,20 +167,19 @@ function classify(code, views) {
     quoteAtSpreadMs: valid.length > 1 ? Math.max(...quoteAts) - Math.min(...quoteAts) : null,
     priceSpreadCents: valid.length > 1 ? Math.max(...cents) - Math.min(...cents) : null};
   if (valid.length !== views.length) return {...base, status: 'unknown', reasons};
+  // A common basis is necessary even when nominal prices happen to match
+  // or the views are skewed. Equal numbers cannot prove equal adjustment.
+  const knownBases = valid.map(row => row.priceBasis).filter(basis => KNOWN_BASES.has(basis));
+  if (new Set(knownBases).size > 1) return {...base, status: 'unknown', reasons: ['price-basis-mismatch']};
   // Same-instant disagreement is a conflict even when another view is skewed;
   // differing known price bases make the comparison undecidable instead,
   // mirroring market-evidence.js projectCardPrices().
-  let basisMismatch = false;
   for (let i = 0; i < valid.length; i++) for (let j = i + 1; j < valid.length; j++) {
     const a = valid[i], b = valid[j];
     if (a.quoteAt !== b.quoteAt || a.priceCents === b.priceCents) continue;
-    const knownDifferentBasis = a.priceBasis && b.priceBasis &&
-      a.priceBasis !== 'unknown' && b.priceBasis !== 'unknown' && a.priceBasis !== b.priceBasis;
-    if (knownDifferentBasis) basisMismatch = true;
-    else reasons.push(`same-quote-at-price-conflict:${a.view}/${b.view}`);
+    reasons.push(`same-quote-at-price-conflict:${a.view}/${b.view}`);
   }
   if (reasons.length) return {...base, status: 'conflict', reasons};
-  if (basisMismatch) return {...base, status: 'unknown', reasons: ['price-basis-mismatch']};
   if (new Set(quoteAts).size === 1) return {...base, status: 'consistent', reasons: []};
   return {...base, status: 'time-skew', reasons: ['quote-at-differs']};
 }

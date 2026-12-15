@@ -1,0 +1,33 @@
+✔ 80.d/e/j final evaluation is consumed by original complete workbench entry (267.524271ms)
+✔ 80.j forged all-a sha256 reference is rejected, stays unknown (161.710041ms)
+✔ 80.j non-allowlisted path and scope mismatch are rejected (11.699694ms)
+✔ 80.j correct allowlisted reference verifies; self-reported differences ignored (153.187754ms)
+✔ 80.j missing artifact files stay unknown (0.33137ms)
+✔ 80.d/e evidence fill: per-leaf real engine evaluation and observed environment cells (132.364024ms)
+✔ workbench dated-score playbook cannot use a bar first recorded after its evidence cutoff (297.548636ms)
+✔ the original 3000-cell budget covers the entire symbol-date traversal (4003.259914ms)
+✔ matrix separates evaluated rejections, unknown and an immature positive from H5 price observations (71.607234ms)
+✔ 51.a-d require a non-conflicting common basis and actual metric, including real zero (5.964787ms)
+✔ 27.a/31.b a current stock score cannot leak backwards into all historical playbooks (143.604369ms)
+✔ 31.b original research36 and score-based playbooks consume only dated evidence of this security (427.830743ms)
+✔ explicitly late bars neither define a formation environment nor complete an H5 observation (72.509089ms)
+✔ 51 workbench rejects both duplicates even when the conflicting row lies beyond history (154.705368ms)
+✔ 31.b explicit conflicting field and signal-day aliases override any positive score (772.120034ms)
+✔ 31.a/b explicit bar withdrawal and stale aliases break the native and playbook windows (53.212756ms)
+✔ registry enumerates source-derivable systems and GPT sub-strategies, scope pending owner ruling (1.962531ms)
+✔ coverage summary: missing rows are unknown, unregistered rows counted separately (0.347483ms)
+✔ runner retains sub-strategy coverage without fabricating GPT results (21.383579ms)
+✔ complete same-session GPT snapshot evaluates every registered sub-strategy (9.842278ms)
+✔ declared leaves: 8 wired native + 3 engine-wired bars-only playbooks + 43 not-wired, completeness never complete (0.494621ms)
+✔ whitelist projections retain registry/coverage evidence identical to runner (203.904601ms)
+✔ registered experiment journal archives sub-strategy evidence; readback and retry are lossless and idempotent (338.271175ms)
+✔ identity conflicts are rejected before archiving, never silently dropped or repaired (393.997097ms)
+✔ GPT evaluator exception emits unknown sub-strategy rows; consumers do not throw (7.540526ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4509.495155

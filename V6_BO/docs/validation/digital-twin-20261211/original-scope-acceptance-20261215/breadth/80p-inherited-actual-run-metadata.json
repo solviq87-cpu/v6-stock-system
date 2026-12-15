@@ -1,0 +1,559 @@
+{
+  "scope": "original80.p only; fixed original80.a-o15 items; actual archive metadata inheritance no new run",
+  "rows": [
+    {
+      "id": "80.a",
+      "originalRequirement": "形成全系统数字孪生能力矩阵",
+      "actualRead": "只读现存档案及其原存元数据、核当前字节SHA；未新跑旧研究",
+      "artifacts": [
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-twin-map.json",
+          "bytes": 107240,
+          "sha256": "798726504bf276cd3145340f58f47aafa54f5e1e96aecadda4ae7cd0a46d7a16",
+          "storedOriginalMetadata": {},
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        },
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/remaining-executability-audit.json",
+          "bytes": 184703,
+          "sha256": "e58441a9e92096aa63829761575970c0b9debd477c60c0c1ea1d2446f91ad32c",
+          "storedOriginalMetadata": {},
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        }
+      ],
+      "reuseBoundary": "原13业务/16条件能力矩阵与原源码/Git/CI绑定；这是原能力形成物，非新运行。",
+      "currentFixed15TraceabilityInputFound": false
+    },
+    {
+      "id": "80.b",
+      "originalRequirement": "形成历史市场回放能力",
+      "actualRead": "只读现存档案及其原存元数据、核当前字节SHA；未新跑旧研究",
+      "artifacts": [
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/automatic-five-20261212.json",
+          "bytes": 5116,
+          "sha256": "a1c935766c809fd01b1b88e3fb75ed233b6e6007bb59f527c20a39f480573f62",
+          "storedOriginalMetadata": {
+            "nativeRunId": "e038637d56db9b92fd5138a0",
+            "sourceCommit": "e171376621047d8642edb398c7e0997dda7315b9",
+            "classification": "actual-isolated-history-queue-and-post-receipt-research-not-historical-decisions",
+            "datasetSha256": "7790995d3bcb786bc11fbd44e1d478ea6cfc0cc794247cafd2a94ca9422d4efe",
+            "originalDeterministicReplayPassed": true
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        },
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/learning-recovery-live-20261212.json",
+          "bytes": 3770,
+          "sha256": "b6d2975043ca1039d53ac764e6341aae967633bad8c43e33fb0528f63496fbc6",
+          "storedOriginalMetadata": {
+            "runId": "67ba3fd7f2098fbc72f66c46",
+            "sourceCommit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+            "sourceAuthenticated": false,
+            "newMarketSamples": 0,
+            "datasetHash": "70054c9116ecb37e8303b8e161f1872e20bd3c8c66fafe7741cd3cae9273bd4a"
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        }
+      ],
+      "reuseBoundary": "原5股2500根实际队列/原生运行元数据；未知与非历史决策边界保留。",
+      "currentFixed15TraceabilityInputFound": false
+    },
+    {
+      "id": "80.c",
+      "originalRequirement": "形成极端行情场景库",
+      "actualRead": "只读现存档案及其原存元数据、核当前字节SHA；未新跑旧研究",
+      "artifacts": [
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/scan-pressure-baseline-summary.json",
+          "bytes": 6111,
+          "sha256": "72b763a953b9564f3d4c5aadf43a9035338d40c715e4419eac4239111d838f1e",
+          "storedOriginalMetadata": {
+            "runId": "baseline",
+            "scope": "DTL original80 61/73/76, scanner-only finite synthetic workload"
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        }
+      ],
+      "reuseBoundary": "原真实scanner执行合成100/1000/5000股场景的baseline运行汇总；不是历史真实极端行情。",
+      "currentFixed15TraceabilityInputFound": false
+    },
+    {
+      "id": "80.d",
+      "originalRequirement": "形成市场环境与策略适配矩阵",
+      "actualRead": "只读现存档案及其原存元数据、核当前字节SHA；未新跑旧研究",
+      "artifacts": [
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch37-20261214/audit.json",
+          "bytes": 16615,
+          "sha256": "c583fa8d91537f113121ef1665a322c824976e167b7b626cd993754306546952",
+          "storedOriginalMetadata": {},
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        },
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch39-20261215/archive-time-result.json",
+          "bytes": 2200,
+          "sha256": "c0b52896c70f7e7dc520fb374d994319302284d7ddadc94b0629f0c1043e98cd",
+          "storedOriginalMetadata": {
+            "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+            "mode": "as-of-negative-control"
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        }
+      ],
+      "reuseBoundary": "第37批形成物旧完整同次workbench输出缺失；第39批是真实后续时点反查，0观测/108未知，不补成第37批6格旧输出。",
+      "currentFixed15TraceabilityInputFound": false
+    },
+    {
+      "id": "80.e",
+      "originalRequirement": "形成全策略历史评价",
+      "actualRead": "只读现存档案及其原存元数据、核当前字节SHA；未新跑旧研究",
+      "artifacts": [
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch37-20261214/audit.json",
+          "bytes": 16615,
+          "sha256": "c583fa8d91537f113121ef1665a322c824976e167b7b626cd993754306546952",
+          "storedOriginalMetadata": {},
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        },
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch39-20261215/archive-time-result.json",
+          "bytes": 2200,
+          "sha256": "c0b52896c70f7e7dc520fb374d994319302284d7ddadc94b0629f0c1043e98cd",
+          "storedOriginalMetadata": {
+            "runId": "67bcb3e42d79e372e96e42b6cd6b143f9bc868e74d06de529baff2e65757a3ed",
+            "mode": "as-of-negative-control"
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        }
+      ],
+      "reuseBoundary": "第37批逐叶旧完整同次workbench输出缺失；第39批54叶未知的实际反查不得冒还原旧3叶。",
+      "currentFixed15TraceabilityInputFound": false
+    },
+    {
+      "id": "80.f",
+      "originalRequirement": "形成策略生存能力报告",
+      "actualRead": "只读现存档案及其原存元数据、核当前字节SHA；未新跑旧研究",
+      "artifacts": [
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/strategy-survival-report-20261213/report.json",
+          "bytes": 143481,
+          "sha256": "91eb0c4820b886ef0b1f0aa073e503acc112eac6a18b8822c2ec31ba1280c0fd",
+          "storedOriginalMetadata": {
+            "classification": "bounded-existing-evidence-survival-review-not-strategy-advantage-certification",
+            "snapshotCommit": "c487348723f7cab9267e7cfbf6df0ca894ce48ea",
+            "originalCalculationTimeInherited": true,
+            "researchId": "DTL80-strategy-survival-report-20261213"
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        }
+      ],
+      "reuseBoundary": "原形成报告有14来源pin/90原值引用，原计算时间继承，未新增研究；不等统计优势。",
+      "currentFixed15TraceabilityInputFound": false
+    },
+    {
+      "id": "80.g",
+      "originalRequirement": "形成多策略共振研究",
+      "actualRead": "只读现存档案及其原存元数据、核当前字节SHA；未新跑旧研究",
+      "artifacts": [
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/audit.json",
+          "bytes": 20771,
+          "sha256": "e9c59f5fbc0a4728f0e21636e4e2c8cd105882186973589aa690c38e888aa434",
+          "storedOriginalMetadata": {
+            "returnedJsonBoundary": {
+              "fullOriginalReturnedJsonSaved": false,
+              "newDynamicValidation": false,
+              "variantSetCoincidence": "structural inference from original synthetic verdict fixture and fixed vote predicates only",
+              "reportAndPositiveFusionSameTest": false
+            },
+            "originalCi": {
+              "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+              "runId": 48746821447,
+              "jobId": 149852928363,
+              "caseNumbers": [
+                3061,
+                3062,
+                13688,
+                2406,
+                3001
+              ],
+              "passingLineArchive": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+              "uncompressedSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13"
+            }
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        },
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch18-20261212/source/manifest.json",
+          "bytes": 5722,
+          "sha256": "f875e759d2ae864bf326ed9a1999544d64902177329f682d861eb5f5a6267638",
+          "storedOriginalMetadata": {
+            "sourceCommit": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+            "classification": "exact old source and fixture snapshots only; no execution"
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        }
+      ],
+      "reuseBoundary": "固定e10准确CI继承原fusion实际执行；非空fusion与报告链是不同测试，完整returned JSON未存。",
+      "currentFixed15TraceabilityInputFound": false
+    },
+    {
+      "id": "80.h",
+      "originalRequirement": "形成风险暴露及失败案例库",
+      "actualRead": "只读现存档案及其原存元数据、核当前字节SHA；未新跑旧研究",
+      "artifacts": [
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch32-20261213/inheritance-80h.json",
+          "bytes": 11172,
+          "sha256": "5e53ae32634823294043095c888ac78029f2131677d9e688553e2cf82fbbbb1c",
+          "storedOriginalMetadata": {
+            "recordedAt": "2026-12-13T06:48:47.616644+00:00",
+            "status": "public-safe-read-only-inheritance-evidence-not-new-run",
+            "ci": [
+              {
+                "head": "e10ffff165ddfa5db4e9c57930ea8613c149f957",
+                "run": 48746821447,
+                "job": 149852928363,
+                "tests": [
+                  10424,
+                  10425,
+                  10426
+                ],
+                "lines": [
+                  "ok 10424 - multi-theme overlap retains each membership but unique portfolio and scenario totals never double count",
+                  "ok 10425 - first-observed classification is usable only from knownAt, without inventing publication time",
+                  "ok 10426 - source conflict remains unknown rather than choosing whichever publisher arrived last"
+                ],
+                "savedLog": {
+                  "path": "V6_BO/docs/validation/digital-twin-20261211/numbered-acceptance-e10-source-20261212/passed-lines.txt.gz",
+                  "representation": "gzip original passing-line extract, not complete job log",
+                  "gzipBytes": 467377,
+                  "gzipSha256": "4b12b70a4e1c35205d7153e7b27c6e0ca61a8923834b53a283fe51cb904023a2",
+                  "decodedBytes": 1436961,
+                  "decodedSha256": "912448cf68e2f03721083524a0aa89f815178d67b94b4683f506989bd8bd4d13"
+                },
+                "sourceTestPath": "V6_BO/tests/portfolio-stress-evidence.test.js",
+                "sourceLines": "14-42",
+                "assertionScope": [
+                  "two original fixture account positions, unique marketValue3000 and uniquePositionCount2",
+                  "two overlapping theme memberships retained; each theme scenario450 without double-counting unique totals; opening-gap300",
+                  "statisticalCorrelation=null; knownAt first-observed and source conflict remain honest"
+                ]
+              },
+              {
+                "head": "7517e5e107390b5f96440b87e6c2da0bc923d582",
+                "run": 49009557579,
+                "job": 150745469436,
+                "tests": [
+                  7686,
+                  7687
+                ],
+                "lines": [
+                  {
+                    "rawLineNumber": 46870,
+                    "line": "2026-12-12T18:29:14.4387935Z ok 7686 - L33 original five-window losses are indexed without changing the original T+1 denominator or inferring a prediction error"
+                  },
+                  {
+                    "rawLineNumber": 46876,
+                    "line": "2026-12-12T18:29:14.4391935Z ok 7687 - L33 missing original intermediate evidence persists in the journal and replays at the original cutoff after later completion"
+                  }
+                ],
+                "savedLog": {
+                  "decodedBytes": 6763758,
+                  "decodedSha256": "9a2ca4fa127a054449cf20d8e88db269a902b255f7edd3d85ceb41c2a8c13a38",
+                  "gzipBytes": 1274974,
+                  "gzipSha256": "4c1689b5df938da28d95fbbfd703b182507bd1f99f780a8670bdb24e3ed45bd0",
+                  "preservedPrivateArchiveRole": "original-7517-main-CI-decoded-and-gzip-already-preserved; no body copied"
+                },
+                "publicProvenance": "V6_BO/docs/validation/digital-twin-20261211/resume-20261212/stage-7517-merged-gates.json",
+                "publicExcerpt": "V6_BO/docs/validation/digital-twin-20261211/failure-case-method-evidence-20261212/ci-excerpt.json",
+                "sourceTestPath": "V6_BO/tests/intelligent-linkage-review-case-index.test.js",
+                "sourceLines": "36-56",
+                "assertionScope": [
+                  "four window-loss cases at H3/5/10/20; counts.loss4; original T+1 down0",
+                  "selectionErrorCertified=false; freezeHash/reviewHash/archiveHash retained",
+                  "index/review repeated at same cutoff exact equal; later completion leaves prior journal prefixes and old missing4 unchanged",
+                  "canTrade/canNotify/changesWeights=false"
+                ]
+              }
+            ]
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        }
+      ],
+      "reuseBoundary": "原e10风险暴露与7517负窗口索引的准确CI/源码身份继承；人工输入、临时journal清理、完整返回未存。",
+      "currentFixed15TraceabilityInputFound": false
+    },
+    {
+      "id": "80.i",
+      "originalRequirement": "形成四类样本研究",
+      "actualRead": "只读现存档案及其原存元数据、核当前字节SHA；未新跑旧研究",
+      "artifacts": [
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/hook-run-receipt-public.json",
+          "bytes": 1080,
+          "sha256": "f205e9f5868eef74abc23525c3890a2ac28cc80f43e3def1a5f95526526e9e07",
+          "storedOriginalMetadata": {
+            "runId": "dtl54-stub-hook-once-20261213",
+            "actualExecutionHead": "33844ec93f377dd292e301e2e01aae867c44c1ea",
+            "sourceBaseHead": "33ee0634c2e3241e6992a7baa47eb61a10959ea7",
+            "businessExit": 0,
+            "effectiveExit": 0,
+            "classification": "redacted-original-stub-hook-engineering-receipt-not-market-study",
+            "sourceUnchanged": true,
+            "newMarketData": 0,
+            "automaticRetries": 0,
+            "attempts": 1
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        },
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/four-class-hypothesis-20261213/hook-result-summary.json",
+          "bytes": 1857,
+          "sha256": "20ca1270ef7ef4bf91cfca8e9183ca75edcdd20c715daaebfe091b72157111d3",
+          "storedOriginalMetadata": {
+            "actualExecutionHead": "33844ec93f377dd292e301e2e01aae867c44c1ea",
+            "businessExit": 0,
+            "effectiveExit": 0,
+            "classification": "explicit-stub-only-hypotheses-hook-controls-not-consumer-or-market-study",
+            "sourceUnchanged": true,
+            "status": "completed-four-stub-hook-controls"
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        }
+      ],
+      "reuseBoundary": "原stub hook实际工程运行exit0及结果在；不是实际真实四类样本研究，不重复旧样本/零成果。",
+      "currentFixed15TraceabilityInputFound": false
+    },
+    {
+      "id": "80.j",
+      "originalRequirement": "形成数据及因子增量价值研究",
+      "actualRead": "只读现存档案及其原存元数据、核当前字节SHA；未新跑旧研究",
+      "artifacts": [
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212.json",
+          "bytes": 618147,
+          "sha256": "6a86d5eb1611849366bcf48494462b2f211b4dccb3823a9f2aca2666198efce8",
+          "storedOriginalMetadata": {
+            "sourceCommit": "e1e85c130e95005e0fed3c1382c8e0f478ba6b6c",
+            "mode": "original-four-ablation-definitions-extended-to-500-provided-observations"
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        },
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/ablation500-20261212-independent.json",
+          "bytes": 9828,
+          "sha256": "3e23badddf57afd9d4695c00367d42a0397a3cc9d818464a50f6d3b8a38ddfec",
+          "storedOriginalMetadata": {
+            "mode": "independent Fraction atoms from original raw response; independent group arithmetic reusing already-verified existing labels"
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        },
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch37-20261214/audit.json",
+          "bytes": 16615,
+          "sha256": "c583fa8d91537f113121ef1665a322c824976e167b7b626cd993754306546952",
+          "storedOriginalMetadata": {},
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        }
+      ],
+      "reuseBoundary": "原数值/独验真实产物与四artifact形成物可继承；失败保留，形成不等独立贡献，旧同次workbench完整返回未造。",
+      "currentFixed15TraceabilityInputFound": false
+    },
+    {
+      "id": "80.k",
+      "originalRequirement": "形成自主学习知识库",
+      "actualRead": "只读现存档案及其原存元数据、核当前字节SHA；未新跑旧研究",
+      "artifacts": [
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/actual-failure-knowledge-20261212.json",
+          "bytes": 3759,
+          "sha256": "b7902493cdafacb69363414a43ea5d2011147e9cc8b00bb760f1031a88ed7af2",
+          "storedOriginalMetadata": {
+            "sourceCommit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+            "mode": "original-workspace-and-knowledge-consumers-query-only",
+            "newMarketSamples": 0,
+            "newMarketCalculations": 0,
+            "readAt": 1797076258592,
+            "datasetSha256": "70054c9116ecb37e8303b8e161f1872e20bd3c8c66fafe7741cd3cae9273bd4a"
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        },
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/automatic-five-20261212.json",
+          "bytes": 5116,
+          "sha256": "a1c935766c809fd01b1b88e3fb75ed233b6e6007bb59f527c20a39f480573f62",
+          "storedOriginalMetadata": {
+            "nativeRunId": "e038637d56db9b92fd5138a0",
+            "sourceCommit": "e171376621047d8642edb398c7e0997dda7315b9",
+            "classification": "actual-isolated-history-queue-and-post-receipt-research-not-historical-decisions",
+            "datasetSha256": "7790995d3bcb786bc11fbd44e1d478ea6cfc0cc794247cafd2a94ca9422d4efe",
+            "originalDeterministicReplayPassed": true
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        }
+      ],
+      "reuseBoundary": "原知识实际读取、事件/分析/知识记录及失败recordId/sourceId/hash；公开投影不是owner原私件。",
+      "currentFixed15TraceabilityInputFound": false
+    },
+    {
+      "id": "80.l",
+      "originalRequirement": "形成策略优化候选",
+      "actualRead": "只读现存档案及其原存元数据、核当前字节SHA；未新跑旧研究",
+      "artifacts": [
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/ci-excerpt.json",
+          "bytes": 6348,
+          "sha256": "527dc04be276c2984261f698148208f3e27772d6e85e9d31e42c1cc494810b11",
+          "storedOriginalMetadata": {},
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        },
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch15-20261212/source-manifest.json",
+          "bytes": 12945,
+          "sha256": "ccb80b59c2db42c16d0fb2f5c97556f1799c36a560b5a319c8365e5a61dc5951",
+          "storedOriginalMetadata": {
+            "scope": "仅这些指定历史文件字节；不声称完整依赖闭包或当前源码运行过旧实验。原fixture/测试源码是合成合同，不是许可认证的市场数据。"
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        }
+      ],
+      "reuseBoundary": "原e10候选预注册/冻结前缀/后续信号消费准确CI元数据；不重跑合成影子研究、不认真实改善。",
+      "currentFixed15TraceabilityInputFound": false
+    },
+    {
+      "id": "80.m",
+      "originalRequirement": "形成系统故障推演工具",
+      "actualRead": "只读现存档案及其原存元数据、核当前字节SHA；未新跑旧研究",
+      "artifacts": [
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/source-fault-cycle-baseline-run-receipt.json",
+          "bytes": 2137,
+          "sha256": "dc1585d399e3295b2b8ffab8d5c5cf51d039caf46586a2fd68c65432b4750d49",
+          "storedOriginalMetadata": {
+            "runId": "baseline",
+            "operation": "original-source-fault-cycle-one-group",
+            "sourceCommit": "1344938b2e37995aa253e7753a52552a081aab59",
+            "automaticRetries": 0
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        },
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/compound-worker-fixed-run-receipt.json",
+          "bytes": 3048,
+          "sha256": "3592a9ad9c408b04357c3df1532a7f12b710fca3e61da465767ecfbedb36bcfd",
+          "storedOriginalMetadata": {
+            "runId": "fixed",
+            "operation": "single-private-real-CPU-disk-EIO-risk-HTTP-group",
+            "sourceCommit": "16df4ce334526788b43aaf95c09ec3e85d5c9f19"
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        }
+      ],
+      "reuseBoundary": "原source-fault baseline和真实CPU/disk EIO/risk HTTP fixed的实际runId及artifact身份。",
+      "currentFixed15TraceabilityInputFound": false
+    },
+    {
+      "id": "80.n",
+      "originalRequirement": "形成版本升级回归场景",
+      "actualRead": "只读现存档案及其原存元数据、核当前字节SHA；未新跑旧研究",
+      "artifacts": [
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/scan-golden-regression-receipt.json",
+          "bytes": 1079,
+          "sha256": "66917feef23375d318ef5ba2041680570352ba025d644f54b5e2b2f78c77a180",
+          "storedOriginalMetadata": {
+            "startedAt": "2026-12-11T08:58:34.199677+00:00",
+            "finishedAt": "2026-12-11T08:58:35.260606+00:00",
+            "command": [
+              "node",
+              "--test",
+              "V6_BO/tests/dtl-scan-golden-replay.test.js"
+            ],
+            "exitCode": 0,
+            "scope": "three small archived synthetic cases; not rerunning 5000 benchmarks or market research"
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        }
+      ],
+      "reuseBoundary": "原golden3/3的执行命令、时间、exit0和原输出哈希；不跑新回归。",
+      "currentFixed15TraceabilityInputFound": false
+    },
+    {
+      "id": "80.o",
+      "originalRequirement": "形成长期实验运行机制",
+      "actualRead": "只读现存档案及其原存元数据、核当前字节SHA；未新跑旧研究",
+      "artifacts": [
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/learning-recovery-cache-20261212.json",
+          "bytes": 673,
+          "sha256": "a9f1456ca5982e8498a0f2473469a40ae4fb8523027666b6fa4b6e8070bb6884",
+          "storedOriginalMetadata": {
+            "runId": "67ba3fd7f2098fbc72f66c46",
+            "sourceCommit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+            "attempts": 3,
+            "successfulRuns": 1,
+            "consumerReused": true,
+            "knowledgeProcessed": 0,
+            "knowledgeReused": 4,
+            "readAt": "2026-12-12T11:56:25.072Z",
+            "datasetHash": "70054c9116ecb37e8303b8e161f1872e20bd3c8c66fafe7741cd3cae9273bd4a"
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        },
+        {
+          "path": "/workspace/rerun-consumers/V6_BO/docs/validation/digital-twin-20261211/learning-recovery-live-20261212.json",
+          "bytes": 3770,
+          "sha256": "b6d2975043ca1039d53ac764e6341aae967633bad8c43e33fb0528f63496fbc6",
+          "storedOriginalMetadata": {
+            "runId": "67ba3fd7f2098fbc72f66c46",
+            "sourceCommit": "f55d4b06d91a45575d09675e4e01d9be595cf2ee",
+            "sourceAuthenticated": false,
+            "newMarketSamples": 0,
+            "datasetHash": "70054c9116ecb37e8303b8e161f1872e20bd3c8c66fafe7741cd3cae9273bd4a"
+          },
+          "strictPerConditionEnvelopePresent": false,
+          "conditionMappingBasis": "原80自身proofLimit/证据和对应既有原运行用途；本报告的mapping不是原运行声明，不能回写成原件。"
+        }
+      ],
+      "reuseBoundary": "原自然轮询attempts3/success1与runId67ba3fd7f2098fbc72f66c46/cache和知识复用；不冒长期生产稳定。",
+      "currentFixed15TraceabilityInputFound": false
+    }
+  ],
+  "denominator": 15,
+  "strictFixed15InputReceiptFound": false,
+  "currentTraceableCount": "not-established-no-real-fixed15-input-read",
+  "historicalMissingThreeHint": "旧交接线索，非当前实际读到的固定15回执；不得称当前缺3已核，不猜ID。",
+  "originalEntryPoint": "complete-workbench.js -> finalEvaluation80.runEvidence80p -> acceptance-ledger-validator.projectRunEvidenceTraceability",
+  "necessaryGap": "仍缺能逐80.a-o绑定真实入口、运行号、scope、实际执行退出及原字节的原档集合/真实调用输入。现有不同schema历史元数据是可继承证据，不应抹消为只有报告；也不能制造wrapper冒旧运行使严格validator通过。",
+  "formalAcceptanceChanged": false,
+  "newStudiesOrTestsRun": 0,
+  "productionCalls": 0
+}

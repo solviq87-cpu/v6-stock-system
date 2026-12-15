@@ -812,7 +812,13 @@ module.exports={normalizeFactorObservation,freezeFeatureEpisode,evolveShadowFact
 // scope stays unknown. Verdict stays unknown without QS minimum pairs.
 // Descriptive only: no factor promotion or weight change is licensed.
 function projectDataKindContribution({arms=[],qs=null,asOf=Date.now()}={}){
- const KINDS={'market-quote':'49.a','technical-pattern':'49.f'};
+ const {sourceIds,validSourcePair}=require('./data-kind-paired-evidence');
+ // Preserve the original two-kind archive and its missing-kind semantics.
+ // Additional sources require revision-aware evidence and paired scores.
+ const KINDS=Object.assign(Object.create(null),{'market-quote':'49.a','technical-pattern':'49.f'});
+ if(Array.isArray(arms)&&arms.length<=100)for(const a of arms){
+  if(typeof a?.dataKind==='string'&&Object.hasOwn(sourceIds,a.dataKind))KINDS[a.dataKind]=sourceIds[a.dataKind];
+ }
  const fin=x=>typeof x==='number'&&Number.isFinite(x);
  const fp=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
  const text=(x,n=160)=>typeof x==='string'&&x.trim().length>0&&x.length<=n;
@@ -820,7 +826,7 @@ function projectDataKindContribution({arms=[],qs=null,asOf=Date.now()}={}){
   &&Number.isFinite(Date.parse(x+'T00:00:00Z'))
   &&new Date(Date.parse(x+'T00:00:00Z')).toISOString().slice(0,10)===x;
  const stamp=x=>Number.isSafeInteger(x)&&x>=946684800000&&x<4102444800000;
- const base={schemaVersion:1,kind:'dtl-data-kind-contribution',originalConditions:['49.a','49.f'],
+ const base={schemaVersion:1,kind:'dtl-data-kind-contribution',originalConditions:Object.values(KINDS),
   asOf,canTrade:false,productionWeightsChanged:false,autoPromotion:false,contributionVerified:false};
  if(!Array.isArray(arms)||arms.length>100||!stamp(asOf))
   return {...base,status:'invalid',reason:'arms-over-budget-or-asof-invalid',results:[],
@@ -833,7 +839,7 @@ function projectDataKindContribution({arms=[],qs=null,asOf=Date.now()}={}){
  const results=arms.map(a=>{
   const unknown={dataKind:a?.dataKind??null,originalCondition:KINDS[a?.dataKind]??null,
    status:'unknown',pairedSamples:0,meanPairedDifferencePct:null,verdict:'unknown'};
-  if(!KINDS[a?.dataKind])return {...unknown,reason:'data-kind-not-in-original-scope'};
+  if(typeof a?.dataKind!=='string'||!KINDS[a.dataKind])return {...unknown,reason:'data-kind-not-in-original-scope'};
   if(dup.has(armKey(a)))return {...unknown,reason:'duplicate-arm-identity'};
   if(a.scope!=='with-vs-without-data-kind')
    return {...unknown,reason:'scope-not-with-vs-without-data-kind',
@@ -844,7 +850,7 @@ function projectDataKindContribution({arms=[],qs=null,asOf=Date.now()}={}){
      ||!text(a.source)||!Array.isArray(a.pairs)||a.pairs.length>100000)
    return {...unknown,reason:'shared-basis-or-paired-originals-missing',
     claimedPairs:Array.isArray(a.pairedDifferences)?a.pairedDifferences.length:0};
-  const pairIds=new Set(),sampleIds=new Set(),diffs=[];let invalid=0;
+  const pairIds=new Set(),sampleIds=new Set(),diffs=[],seenBases=new Map();let invalid=0;
   for(const pair of a.pairs){
    const sampleKey=JSON.stringify([pair?.symbol,pair?.signalDate]);
    const ok=pair&&text(pair.pairId,180)&&!pairIds.has(pair.pairId)
@@ -859,7 +865,7 @@ function projectDataKindContribution({arms=[],qs=null,asOf=Date.now()}={}){
     &&(pair.claimedDifferencePct==null
       ||(fin(pair.claimedDifferencePct)
         &&Math.abs(pair.claimedDifferencePct-(pair.withValuePct-pair.withoutValuePct))<=1e-9));
-   if(!ok){invalid++;continue;}
+   if(!ok||(Object.hasOwn(sourceIds,a.dataKind)||Object.hasOwn(pair,'quality'))&&!validSourcePair(a,pair,seenBases)){invalid++;continue;}
    pairIds.add(pair.pairId);sampleIds.add(sampleKey);
    diffs.push(pair.withValuePct-pair.withoutValuePct);}
   if(invalid||!diffs.length)
@@ -884,7 +890,7 @@ function projectDataKindContribution({arms=[],qs=null,asOf=Date.now()}={}){
    :results.some(r=>r.verdict!=='descriptive-only')?'await-qs-min-pairs-and-valid-paired-originals'
    :'review-descriptive-contribution-with-qs-no-promotion',
   limitations:['配对差由原件with/without值重算，为描述性增量对照，未做多重比较/独立性校正',
-   '行情/技术形态独立贡献裁定待QS与真实同窗配对样本，不触发因子晋级或调权']};
+   '数据源独立贡献裁定待QS与真实同窗配对样本，不触发因子晋级或调权']};
 }
 module.exports.projectDataKindContribution=projectDataKindContribution;
 

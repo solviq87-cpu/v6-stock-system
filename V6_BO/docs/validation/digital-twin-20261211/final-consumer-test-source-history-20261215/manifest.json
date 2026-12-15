@@ -1,0 +1,24 @@
+{
+  "path": "V6_BO/tests/dtl-final-evaluation-consumer.test.js",
+  "audits": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch37-20261214/audit.json",
+      "sha256": "c583fa8d91537f113121ef1665a322c824976e167b7b626cd993754306546952"
+    }
+  ],
+  "current": {
+    "bytes": 4513,
+    "sha256": "b398e6d206f47521d9b39142fa292f4ddaae2153ebaf7accdbed077071fc3d85"
+  },
+  "archive": "V6_BO/docs/validation/digital-twin-20261211/final-consumer-test-source-history-20261215/original.js.gz",
+  "archiveEncoding": "gzip",
+  "original": {
+    "bytes": 4361,
+    "sha256": "a772e55036d755cbf4dd121cbfc24f3a956e92910a42160191927bc13bf9faad"
+  },
+  "compressed": {
+    "bytes": 1552,
+    "sha256": "1ec436fc28f4b8ff9a142229793b6b0c91b87755cc4d6e9dda39d15e9ffb2afb"
+  },
+  "scope": "Only precise original signed bytes and exact continuation bytes; no acceptance addition and no historical audit modified."
+}

@@ -1,0 +1,27 @@
+✔ native daily evaluates each date with prefix only, no fabricated Python or GPT results (38.497292ms)
+✔ native daily has reproducible provenance and no forward leakage from later bars (31.613375ms)
+✔ rejects snapshot observed after signal date or for another stock (4.935209ms)
+✔ missing GPT factor fields never become zero or fake research pass (9.088763ms)
+✔ native runner rejects orphan, future and non-session evidence keys (1.755382ms)
+✔ default native clock is an explicit undated deterministic reconstruction, not a source receipt (37.680746ms)
+✔ a delayed close never enters earlier price-rule replay and does not suppress independent strategies (17.153902ms)
+✔ unfinished, wrong-security, pre-close and suspended daily bars cannot supply native price verdicts (36.45683ms)
+✔ a malformed Python result is quarantined for its own security-day while the other verdicts survive (14.074575ms)
+✔ direct native entry rejects overrides of historical rows and immutable identity (72.14685ms)
+✔ GPT abstains when any market environment input is missing or outside its domain (58.21434ms)
+✔ out-of-range GPT factor values never become a native strategy verdict (40.912129ms)
+✔ explicitly late or malformed original snapshots cannot backfill old decisions (47.325028ms)
+✔ future dated fund history cannot change the native eight-word result (28.829095ms)
+✔ late or invalid Python receipts remain unknown rather than creating historical passes (32.12997ms)
+✔ legitimate same-day GPT inputs preserve original native score and distinct evaluator version (14.290484ms)
+✔ absence of optional evidence remains unknown and preserves native coverage totals (10.421711ms)
+✔ GPT nested factors and market evidence cannot be later than the historical session or parent receipt (47.842908ms)
+✔ Python round-level late or foreign evidence remains unknown even with an on-time parent (32.849322ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 493.921525

@@ -148,3 +148,19 @@ test('strict-directory workspace store keeps working after a stale-lock recovery
  assert.equal(fs.existsSync(lock),false);
  assert.ok(fs.readdirSync(root).some(name=>isLockRecoveryArtifact('workspace',name)));
 });
+
+test('a FIFO recovery audit cannot hang the guarded writer or run its operation',t=>{
+ const x=fixture(t);fs.writeFileSync(x.lock,'');age(x.lock,48);
+ const log=x.file+'.lock.recovery.log';
+ const fifo=spawnSync('mkfifo',[log],{encoding:'utf8'});assert.equal(fifo.status,0);
+ const operationMarker=path.join(x.dir,'operation-ran');
+ const child=spawnSync(process.execPath,['-e',`
+ const {withAccountLock}=require(process.argv[1]);
+ try {withAccountLock(process.argv[2],()=>require('node:fs').writeFileSync(process.argv[3],'ran'));process.exitCode=3;}
+ catch(e){if(!/账户正在处理其他请求或存在旧锁/.test(e.message))process.exitCode=4;}
+ `,require.resolve('../src/core/account-process-lock'),x.file,operationMarker],{encoding:'utf8',timeout:2000});
+ assert.equal(child.error,undefined,'FIFO must fail promptly, not time out');
+ assert.equal(child.status,0);assert.equal(fs.existsSync(operationMarker),false);
+ assert.equal(fs.lstatSync(log).isFIFO(),true);
+ assert.equal(artifacts(x.dir).filter(n=>n.includes('.stale-')).length,1);
+});

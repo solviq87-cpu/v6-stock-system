@@ -188,7 +188,7 @@ test('80.p run-evidence traceability: report-only never traceable',()=>{
   entryPoint:'runDailyCycle',...p});
  const r=projectRunEvidenceTraceability({declaredConditionIds:['09.j','22.b','30.c'],
   evidence:[ev('09.j'),ev('22.b',{reportOnly:true}),ev('99.x')]});
- assert.equal(r.traceable,1);assert.equal(r.completeness,'incomplete');
+ assert.equal(r.traceable,0);assert.equal(r.completeness,'incomplete');
  assert.deepEqual(r.undeclaredEvidence,['99.x']);
  assert.equal(r.rows[1].status,'not-traceable');
  assert.equal(r.rows[2].status,'unknown-not-supplied');

@@ -56,10 +56,10 @@ test('09k/09s/10a/14a divergence: sign pattern, unknown session, weak rebound ne
 });
 
 test('11/12/13 extreme sessions: labels only with thresholds, exit/queue unknown, streaks',()=>{
- const series=[{date:'2026-12-01',advancers:200,decliners:3800,limitDown:600,limitUp:10,turnover:50,suspended:20},
-  {date:'2026-12-02',advancers:3500,decliners:500,limitDown:5,limitUp:400,turnover:200}];
+ const series=[{date:'2026-12-01',advancers:200,decliners:3800,flat:0,limitDown:600,limitUp:10,turnover:50,suspended:20},
+  {date:'2026-12-02',advancers:3500,decliners:500,flat:0,limitDown:5,limitUp:400,turnover:200}];
  const noTh=projectExtremeSessions(series);
- assert.equal(noTh.labelledSessions,0);
+ assert.equal(noTh.labelledSessions,null);
  assert.match(noTh.sessions[0].verdict,/qs-thresholds/);
  assert.match(noTh.exitability,/unknown/);assert.match(noTh.queueFill,/unknown/);
  const th=projectExtremeSessions(series,{thresholds:{broadDeclineMaxAdvShare:0.1,panicMinLimitDownShare:0.1,broadRallyMinAdvShare:0.8,limitUpCrowdingMinShare:0.05},

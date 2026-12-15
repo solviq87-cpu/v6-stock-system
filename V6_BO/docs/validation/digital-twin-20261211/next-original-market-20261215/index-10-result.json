@@ -1,0 +1,338 @@
+{
+  "asOf": 1797323460000,
+  "methodSha256": "42df8be8520960728d91801ef37452ea8ccf3226188f21dae783620dcc95ce29",
+  "scope": "沪深京 A 股（含 ST）",
+  "records": [
+    {
+      "day": "2026-11-20",
+      "indexAt": 1795163400000,
+      "indexKnownAt": 1795361760029,
+      "breadthAt": 1795160495000,
+      "breadthKnownAt": 1795361760029,
+      "observed": 5572,
+      "total": 5580,
+      "adv": 313,
+      "dec": 5236,
+      "flat": 23,
+      "indices": {
+        "上证指数": -1.22,
+        "深证成指": -3.09,
+        "创业板指": -3.54,
+        "科创综指": -5.23,
+        "北证50": -4.85
+      }
+    },
+    {
+      "day": "2026-11-23",
+      "indexAt": 1795426200000,
+      "indexKnownAt": 1795426292487,
+      "breadthAt": 1795419961000,
+      "breadthKnownAt": 1795426292487,
+      "observed": 5570,
+      "total": 5581,
+      "adv": 4658,
+      "dec": 783,
+      "flat": 129,
+      "indices": {
+        "上证指数": 0.15,
+        "深证成指": 1.93,
+        "创业板指": 3.08,
+        "科创综指": 2.62,
+        "北证50": 4.67
+      }
+    },
+    {
+      "day": "2026-11-24",
+      "indexAt": 1795510800000,
+      "indexKnownAt": 1795519501394,
+      "breadthAt": 1795506614000,
+      "breadthKnownAt": 1795519501394,
+      "observed": 5576,
+      "total": 5581,
+      "adv": 1952,
+      "dec": 3498,
+      "flat": 126,
+      "indices": {
+        "上证指数": 0.27,
+        "深证成指": -0.29,
+        "创业板指": -0.05,
+        "科创综指": 1.16,
+        "北证50": -0.22
+      }
+    },
+    {
+      "day": "2026-11-25",
+      "indexAt": 1795595400000,
+      "indexKnownAt": 1795598951921,
+      "breadthAt": 1795592454000,
+      "breadthKnownAt": 1795598951921,
+      "observed": 5573,
+      "total": 5581,
+      "adv": 586,
+      "dec": 4926,
+      "flat": 61,
+      "indices": {
+        "上证指数": -2.03,
+        "深证成指": -3.24,
+        "创业板指": -4.19,
+        "科创综指": -5.93,
+        "北证50": -4.75
+      }
+    },
+    {
+      "day": "2026-11-26",
+      "indexAt": 1795681800000,
+      "indexKnownAt": 1795681850631,
+      "breadthAt": 1795679143000,
+      "breadthKnownAt": 1795681850631,
+      "observed": 5578,
+      "total": 5581,
+      "adv": 1766,
+      "dec": 3642,
+      "flat": 170,
+      "indices": {
+        "上证指数": 0.01,
+        "深证成指": -0.02,
+        "创业板指": 0.29,
+        "科创综指": -1,
+        "北证50": -0.45
+      }
+    },
+    {
+      "day": "2026-11-27",
+      "indexAt": 1795770000000,
+      "indexKnownAt": 1795831680680,
+      "breadthAt": 1795765261000,
+      "breadthKnownAt": 1795831680680,
+      "observed": 5576,
+      "total": 5581,
+      "adv": 5382,
+      "dec": 181,
+      "flat": 13,
+      "indices": {
+        "上证指数": 3.73,
+        "深证成指": 7.24,
+        "创业板指": 11.61,
+        "科创综指": 14.21,
+        "北证50": 13.2
+      }
+    },
+    {
+      "day": "2026-11-30",
+      "indexAt": 1796029200000,
+      "indexKnownAt": 1796051082172,
+      "breadthAt": 1796024471000,
+      "breadthKnownAt": 1796051082172,
+      "observed": 5578,
+      "total": 5581,
+      "adv": 4958,
+      "dec": 525,
+      "flat": 95,
+      "indices": {
+        "上证指数": 1.89,
+        "深证成指": 3.14,
+        "创业板指": 4.02,
+        "科创综指": 6.76,
+        "北证50": 5.04
+      }
+    },
+    {
+      "day": "2026-12-01",
+      "indexAt": 1796113800000,
+      "indexKnownAt": 1796115430435,
+      "breadthAt": 1796110878000,
+      "breadthKnownAt": 1796115430435,
+      "observed": 5573,
+      "total": 5581,
+      "adv": 1533,
+      "dec": 3904,
+      "flat": 136,
+      "indices": {
+        "上证指数": -0.58,
+        "深证成指": -1.37,
+        "创业板指": -2.88,
+        "科创综指": -2.74,
+        "北证50": -4.07
+      }
+    },
+    {
+      "day": "2026-12-02",
+      "indexAt": 1796200200000,
+      "indexKnownAt": 1796202287568,
+      "breadthAt": 1796197263000,
+      "breadthKnownAt": 1796202287568,
+      "observed": 5575,
+      "total": 5582,
+      "adv": 3803,
+      "dec": 1598,
+      "flat": 174,
+      "indices": {
+        "上证指数": 0.4,
+        "深证成指": 0.55,
+        "创业板指": 0.62,
+        "科创综指": 2.14,
+        "北证50": 2.53
+      }
+    },
+    {
+      "day": "2026-12-03",
+      "indexAt": 1796288400000,
+      "indexKnownAt": 1796323633810,
+      "breadthAt": 1796283666000,
+      "breadthKnownAt": 1796323633810,
+      "observed": 5576,
+      "total": 5583,
+      "adv": 3534,
+      "dec": 1866,
+      "flat": 176,
+      "indices": {
+        "上证指数": -0.1,
+        "深证成指": -0.25,
+        "创业板指": -0.8,
+        "科创综指": -0.67,
+        "北证50": -0.06
+      }
+    },
+    {
+      "day": "2026-12-04",
+      "indexAt": 1796373000000,
+      "indexKnownAt": 1796393835232,
+      "breadthAt": 1796374126000,
+      "breadthKnownAt": 1796393835232,
+      "observed": 5578,
+      "total": 5582,
+      "adv": 460,
+      "dec": 5096,
+      "flat": 22,
+      "indices": {
+        "上证指数": -1.24,
+        "深证成指": -3.03,
+        "创业板指": -4.48,
+        "科创综指": -2.75,
+        "北证50": -5.73
+      }
+    },
+    {
+      "day": "2026-12-07",
+      "indexAt": 1796632200000,
+      "indexKnownAt": 1796633040656,
+      "breadthAt": 1796632525000,
+      "breadthKnownAt": 1796633040656,
+      "observed": 5578,
+      "total": 5582,
+      "adv": 1556,
+      "dec": 3887,
+      "flat": 135,
+      "indices": {
+        "上证指数": -0.5,
+        "深证成指": -0.95,
+        "创业板指": -2.25,
+        "科创综指": -2.54,
+        "北证50": -4.02
+      }
+    }
+  ],
+  "result": [
+    {
+      "name": "上证指数",
+      "known": 12,
+      "unknown": 0,
+      "earningEffect": {
+        "firstHalfAdvShare": 0.438245,
+        "secondHalfAdvShare": 0.473547,
+        "deteriorating": false,
+        "sessions": 12
+      },
+      "divergence": [
+        "2026-11-24",
+        "2026-11-26",
+        "2026-12-03"
+      ],
+      "weightSupportPattern": [
+        "2026-11-24",
+        "2026-11-26"
+      ],
+      "indexUpMajorityDownEvenIfAllMissingUp": [
+        "2026-11-24",
+        "2026-11-26"
+      ]
+    },
+    {
+      "name": "深证成指",
+      "known": 12,
+      "unknown": 0,
+      "earningEffect": {
+        "firstHalfAdvShare": 0.438245,
+        "secondHalfAdvShare": 0.473547,
+        "deteriorating": false,
+        "sessions": 12
+      },
+      "divergence": [
+        "2026-12-03"
+      ],
+      "weightSupportPattern": [],
+      "indexUpMajorityDownEvenIfAllMissingUp": []
+    },
+    {
+      "name": "创业板指",
+      "known": 12,
+      "unknown": 0,
+      "earningEffect": {
+        "firstHalfAdvShare": 0.438245,
+        "secondHalfAdvShare": 0.473547,
+        "deteriorating": false,
+        "sessions": 12
+      },
+      "divergence": [
+        "2026-11-26",
+        "2026-12-03"
+      ],
+      "weightSupportPattern": [
+        "2026-11-26"
+      ],
+      "indexUpMajorityDownEvenIfAllMissingUp": [
+        "2026-11-26"
+      ]
+    },
+    {
+      "name": "科创综指",
+      "known": 12,
+      "unknown": 0,
+      "earningEffect": {
+        "firstHalfAdvShare": 0.438245,
+        "secondHalfAdvShare": 0.473547,
+        "deteriorating": false,
+        "sessions": 12
+      },
+      "divergence": [
+        "2026-11-24",
+        "2026-12-03"
+      ],
+      "weightSupportPattern": [
+        "2026-11-24"
+      ],
+      "indexUpMajorityDownEvenIfAllMissingUp": [
+        "2026-11-24"
+      ]
+    },
+    {
+      "name": "北证50",
+      "known": 12,
+      "unknown": 0,
+      "earningEffect": {
+        "firstHalfAdvShare": 0.438245,
+        "secondHalfAdvShare": 0.473547,
+        "deteriorating": false,
+        "sessions": 12
+      },
+      "divergence": [
+        "2026-12-03"
+      ],
+      "weightSupportPattern": [],
+      "indexUpMajorityDownEvenIfAllMissingUp": []
+    }
+  ],
+  "heavyWeightAttributionVerified": false,
+  "netReturnMeasured": false,
+  "acceptanceClaimed": false
+}

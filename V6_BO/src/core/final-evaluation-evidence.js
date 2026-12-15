@@ -31,6 +31,7 @@ const MAX_CELLS = 3000;
 // boundary as backtestResearch36. Never fan out the latest stock scores.
 const scores = ['lowVolatilityScore','roeQualityScore','sealQualityScore','auctionQualityScore',
   'sectorHeatScore','promotionScore','resealScore','leaderStrengthScore','moneyPersistenceScore','fundFlowScore'];
+const barsOnlyPlaybooks = new Set(declaredLeaves().filter(leaf => leaf.supportStatus === 'engine-wired').map(leaf => leaf.sourceId));
 const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 function validateIndex(history, evidence) {
   if (!object(evidence)) throw Error('逐日研究证据必须按日期和证券索引');
@@ -73,30 +74,29 @@ function environmentByDate(history, visibility) {
   });
 }
 
-function leafVerdictsAt(stock, i, nativeDetail, nativeSubs, bars, features) {
+function leafVerdictsAt(stock, i, nativeDetail, nativeSubs, dayEndBars, closeBars, features) {
   const out = new Map();
   const r = nativeDetail?.results || {};
   out.set('native:fourteen', r.fourteen?.verdict || 'unknown');
   out.set('native:bazi', r.bazi?.verdict || 'unknown');
   out.set('native:python', r.python?.verdict || 'unknown');
   for (const sub of nativeSubs || []) out.set('gpt:' + sub.name, sub.verdict);
-  if (!bars.length) return out;
+  if (!dayEndBars.length && !closeBars.length) return out;
   const date = stock.bars[i].date;
   const code = String(stock.symbol || stock.code);
   const asOf = Date.parse(date + 'T15:00:00+08:00');
   features = datedFeatures(features,date);
   try {
-    // A late final bar must not silently turn yesterday's indicator into today's.
-    const current = bars.at(-1);
-    const prefix = current.recordedAt <= asOf && current.availableAt <= asOf ? bars : [];
-    const res = evaluateResearch36({ stock: { code, bars:prefix, features }, asOf });
+    const res = evaluateResearch36({ stock: { code, bars:closeBars, features }, asOf });
     for (const e of res.evaluations) out.set('research36:' + e.id,
       e.status === 'research_candidate' ? 'pass' : e.status === 'not_matched' ? 'fail' : 'unknown');
   } catch { /* identity/clock contract unmet: all research36 stay unknown */ }
   try {
-    const pb = evaluatePlaybooks({code, market:stock.market, bars,
-      ...datedScores(features,code,date,asOf)});
-    for (const p of pb.playbooks) out.set('playbook:' + p.id,
+    const input = {code, market:stock.market, ...datedScores(features,code,date,asOf)};
+    const atClose = evaluatePlaybooks({...input,bars:closeBars}).playbooks;
+    const afterClose = dayEndBars === closeBars ? [] :
+      evaluatePlaybooks({code,market:stock.market,bars:dayEndBars}).playbooks.filter(p => barsOnlyPlaybooks.has(p.id));
+    for (const p of [...atClose,...afterClose]) out.set('playbook:' + p.id,
       p.status === 'candidate' ? 'pass' : p.status === 'not_matched' ? 'fail' : 'unknown');
   } catch { /* playbooks stay unknown */ }
   return out;
@@ -115,37 +115,59 @@ function buildFinalEvaluationEvidence(history, native, evidenceByDate = {}) {
     barVisibleAt(bar, String(stock.symbol || stock.code), bar.date, synthetic)));
   const leaves = declaredLeaves();
   const envs = environmentByDate(history,visible);
+  const dates = envs.map(({date}) => date);
+  const closes = dates.map(date => Date.parse(date+'T15:00:00+08:00'));
   const environmentDays = {up:0,down:0,flat:0,unknown:0};
   for (const {environment} of envs) environmentDays[environment]++;
   const totalCells = history.stocks.reduce((n, s) => n + s.bars.length, 0);
   const stride = totalCells > MAX_CELLS ? Math.ceil(totalCells / MAX_CELLS) : 1;
+  const sampledByEnvironment = {up:0,down:0,flat:0,unknown:0};
+  const cell = () => ({ evaluated: 0, pass: 0, immaturePass: 0, unavailablePass: 0, h5: [] });
   const agg = new Map(leaves.map(l => [l.declaredKey, {
     declaredKey: l.declaredKey, sourceId: l.sourceId, tier: l.tier,
     registrySupportStatus: l.supportStatus, engine: ENGINE_BY_TIER[l.tier] || null,
     evaluated: 0, pass: 0, fail: 0, unknown: 0,
-    cells: { up: { evaluated: 0, pass: 0, immaturePass: 0, unavailablePass: 0, h5: [] }, down: { evaluated: 0, pass: 0, immaturePass: 0, unavailablePass: 0, h5: [] } },
+    evaluatedPerDate: dates.map(() => 0),
+    cells: { up: cell(), down: cell() },
   }]));
   let detailIdx = 0, evaluatedCells = 0;
   for (const [index,stock] of history.stocks.entries()) {
     const code = String(stock.symbol || stock.code);
-    let start=0;
+    let dayEndStart=0;
     for (let i = 0; i < stock.bars.length; i++, detailIdx++) {
-      if (!visible[index][i]) start=i+1;
-      if (i % stride) continue;
-      evaluatedCells++;
       const date = stock.bars[i].date;
+      if (!visible[index][i]) dayEndStart=i+1;
+      if (detailIdx % stride) continue;
+      evaluatedCells++;
       const detail = native.details[detailIdx], sub = native.subStrategyDetails[detailIdx];
       if (detail?.symbol!==code || detail.date!==date || sub?.symbol!==code || sub.date!==date)
         throw Error('逐日策略评价与证券或交易日不匹配');
+      const dayEndBars = stock.bars.slice(dayEndStart,i+1);
+      // Walk back to the latest gap at this decision's close. A bar already
+      // admitted by an earlier day end remains visible unless it can expire.
+      let closeStart=i;
+      while (closeStart>=0) {
+        const bar = stock.bars[closeStart];
+        const alreadyVisible = closeStart<i && visible[index][closeStart] && bar.expiresAt==null;
+        if (!alreadyVisible && !barVisibleAt(bar,code,date,synthetic,closes[i])) break;
+        closeStart--;
+      }
+      closeStart++;
+      const closeBars = closeStart === dayEndStart ? dayEndBars : stock.bars.slice(closeStart,i+1);
       const verdicts = leafVerdictsAt(stock, i, detail, sub.subStrategies,
-        stock.bars.slice(start,i+1), evidenceByDate[date]?.[code] || {});
+        dayEndBars, closeBars, evidenceByDate[date]?.[code] || {});
       const env = envs[i]?.environment;
+      sampledByEnvironment[env]++;
       const fut = stock.bars[i + ENV_DEFINITION.horizonSessions];
       const known = fut && visible[index].slice(i,i+ENV_DEFINITION.horizonSessions+1).every(Boolean);
       const h5 = known && stock.bars[i].close > 0 ? (fut.close / stock.bars[i].close - 1) * 100 : null;
       for (const leaf of leaves) {
         const a = agg.get(leaf.declaredKey), v = verdicts.get(leaf.declaredKey) || 'unknown';
-        if (v === 'pass' || v === 'fail') { a.evaluated++; a[v]++; } else a.unknown++;
+        if (v === 'pass' || v === 'fail') {
+          a.evaluated++;
+          a[v]++;
+          a.evaluatedPerDate[i]++;
+        } else a.unknown++;
         const cell = a.cells[env];
         if (cell && (v === 'pass' || v === 'fail')) {
           cell.evaluated++;
@@ -155,7 +177,8 @@ function buildFinalEvaluationEvidence(history, native, evidenceByDate = {}) {
     }
   }
   const mean = xs => xs.length ? xs.reduce((x, y) => x + y, 0) / xs.length : null;
-  const leafEvaluations = [...agg.values()].map(a => ({
+  const aggregates = [...agg.values()];
+  const leafEvaluations = aggregates.map(a => ({
     declaredKey: a.declaredKey, sourceId: a.sourceId, tier: a.tier,
     registrySupportStatus: a.registrySupportStatus, engine: a.engine,
     wiringBasis: a.registrySupportStatus==='wired'?'native-daily-runner'
@@ -163,15 +186,20 @@ function buildFinalEvaluationEvidence(history, native, evidenceByDate = {}) {
       :'original-engine-outside-native-runner; registry not-wired means absent from native runner, not unimplemented',
     status: a.evaluated ? 'evaluated-on-supplied-history' : 'unknown-insufficient-input',
     evaluated: a.evaluated, pass: a.pass, fail: a.fail, unknown: a.unknown,
+    evaluatedDates: dates.filter((_,i) => a.evaluatedPerDate[i] > 0),
+    missingEvaluationDates: dates.filter((_,i) => a.evaluatedPerDate[i] < history.stocks.length),
   }));
-  const matrixRows = [...agg.values()].map(a => ({
+  const matrixRows = aggregates.map(a => ({
     declaredKey: a.declaredKey,
     cells: Object.fromEntries(['up', 'down'].map(env => {
       const c = a.cells[env];
-      return [env, c.evaluated
-        ? { status: 'observed', evaluated: c.evaluated, pass: c.pass, immaturePass: c.immaturePass, unavailablePass: c.unavailablePass,
-            passMeanH5Pct: mean(c.h5), passH5n: c.h5.length }
-        : { status: 'unknown-not-supplied', evaluated: 0, pass: 0, immaturePass: 0, unavailablePass: 0, passMeanH5Pct: null, passH5n: 0 }];
+      const expected = environmentDays[env]*history.stocks.length;
+      const sampled = sampledByEnvironment[env];
+      return [env, { status: c.evaluated ? 'observed' : 'unknown-not-supplied',
+        expected, sampled, skipped: expected-sampled, unknown: sampled-c.evaluated,
+        evaluated: c.evaluated, pass: c.pass, fail: c.evaluated-c.pass,
+        immaturePass: c.immaturePass, unavailablePass: c.unavailablePass,
+        passMeanH5Pct: mean(c.h5), passH5n: c.h5.length }];
     })),
   }));
   const observedCells = matrixRows.reduce((n, r) => n + ['up', 'down'].filter(e => r.cells[e].status === 'observed').length, 0);
@@ -180,10 +208,14 @@ function buildFinalEvaluationEvidence(history, native, evidenceByDate = {}) {
     scope: { source: history.source, asOf: history.asOf, stocks: history.stocks.length,
       barsPerStock: history.stocks[0].bars.length, evaluatedCells, stride, totalCells,
       skippedCells: totalCells-evaluatedCells, environmentDays,
+      suppliedSessionDates: dates,
+      commonFullyEvaluatedDates: dates.filter((_,i) =>
+        aggregates.every(a => a.evaluatedPerDate[i] === history.stocks.length)),
+      dateCoverageBasis: 'evaluatedDates requires one evaluated security; missingEvaluationDates includes any unevaluated or unsampled security; supplied dates are not a trading calendar certification',
       evidenceByDateFingerprint:createHash('sha256').update(JSON.stringify(evidenceByDate)).digest('hex'),
       evidenceByDateSourceAuthenticated:false,
       playbookCoverage:'dated-scores-only; no latest stock score backfill',
-      sessionPolicy:'same-session-visible bars only; unknown breaks the window',
+      sessionPolicy:'native verdicts, bars-only playbooks and environment use same-session day end; research36 and dated-score playbook inputs use 15:00 Asia/Shanghai; unknown breaks the corresponding window',
       outcomeBasis:'unadjusted close change, not executable return',
       windowStart: history.stocks[0].bars[0]?.date || null, windowEnd: history.stocks[0].bars.at(-1)?.date || null },
     leafEvaluations,
