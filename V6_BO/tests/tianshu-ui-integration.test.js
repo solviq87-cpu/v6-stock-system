@@ -40,3 +40,13 @@ test('write operations wired to real routes with OTP honesty', () => {
   // live 日志不本地伪造、未知不盲重发
   assert.match(page, /未知\/失败不盲目重发/);
 });
+
+test('push wiring: investmentAssistant prefs, holdings mute, fast-stock watch', () => {
+  assert.match(page, /investmentAssistant:ia/);
+  for (const k of ['enabled','minimumPriority','quietHours','maxOrdinaryPerDay','cooldownMinutes'])
+    assert.ok(page.includes(k), 'assistant field: ' + k);
+  assert.match(page, /action:"mute"/);
+  assert.ok(page.includes('/api/fast-stock-moves/watch'));
+  assert.ok(page.includes('/api/opportunity-radar/receiver'));
+  assert.ok(!/后端无对应字段，已登记缺口/.test(page), 'stale gap claim removed');
+});
