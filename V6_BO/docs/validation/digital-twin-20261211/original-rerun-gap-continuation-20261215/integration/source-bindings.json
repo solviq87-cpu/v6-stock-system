@@ -1,6 +1,6 @@
 {
   "baselineFormalDev": "5527d3f51a1995ee10b3332b45ef033413e20e9e",
-  "candidateSourceBeforeReceipts": "3ba36cd2b9f19c10be10c25823154702b458326f",
+  "candidateSourceBeforeReceipts": "8e46dd808c9c5935076c0c328eb8beda309333a9",
   "bindings": [
     {
       "path": "V6_BO/em.js",
@@ -11,17 +11,17 @@
     },
     {
       "path": "V6_BO/external_data.js",
-      "bytes": 26538,
-      "sha256": "ff6284155bde1e0ce3dd80b762ebc0d16d6a0893037ebfa966378130bba9397c",
-      "sourceHead": "aada8bae5552ad21ec1161e82fd414a5ace8178d",
-      "sourceTree": "fbe45da13acb068aac122b8ffb6f1b46789f5c1c"
+      "bytes": 33099,
+      "sha256": "8af5182438932c67d1c31adb8aa9cfc6dacdf7e8bbe63dba6a3537d043b4fa74",
+      "sourceHead": "f9402709607a548d6fa6d7a44ceb0e5c1ac0a31c",
+      "sourceTree": "523e72833a9cb49f66bd76723339d6085e4e9f75"
     },
     {
       "path": "V6_BO/public/assets/app.js",
-      "bytes": 376501,
-      "sha256": "8ee5d559ca67fab3695d184be3e7b6024a68da6cfed27895f680dff2fe6e6da4",
-      "sourceHead": "aada8bae5552ad21ec1161e82fd414a5ace8178d",
-      "sourceTree": "fbe45da13acb068aac122b8ffb6f1b46789f5c1c"
+      "bytes": 374515,
+      "sha256": "f4efdbb54b15325747e8924aa3ce4f37dd17aa642ca756d51c8c1c57e7fc5097",
+      "sourceHead": "f9402709607a548d6fa6d7a44ceb0e5c1ac0a31c",
+      "sourceTree": "523e72833a9cb49f66bd76723339d6085e4e9f75"
     },
     {
       "path": "V6_BO/public/nova/app.js",
@@ -38,11 +38,18 @@
       "sourceTree": "442dacc38d6cf56c01395a8158dc5b4d884ff996"
     },
     {
+      "path": "V6_BO/public/nova/market.js",
+      "bytes": 195576,
+      "sha256": "83ea92d8bfdb5e094138784a68d23f805268125bd0d094bada329b0f15d4f101",
+      "sourceHead": "f9402709607a548d6fa6d7a44ceb0e5c1ac0a31c",
+      "sourceTree": "523e72833a9cb49f66bd76723339d6085e4e9f75"
+    },
+    {
       "path": "V6_BO/public/sw.js",
       "bytes": 9125,
-      "sha256": "a4d063fe6bf49e643c64fd3c0c426931dc59c2755f086e1b0df10694dcb3d3ce",
-      "sourceHead": "8cc89ee86e9b588011a2d178089fe929ea9f2a90",
-      "sourceTree": "442dacc38d6cf56c01395a8158dc5b4d884ff996"
+      "sha256": "c6eff32a511dd550e8991541b0c92a8d1dc637c06ae39676314cfd056faf53c1",
+      "sourceHead": "f9402709607a548d6fa6d7a44ceb0e5c1ac0a31c",
+      "sourceTree": "523e72833a9cb49f66bd76723339d6085e4e9f75"
     },
     {
       "path": "V6_BO/scripts/build-complete-engineering-bundle.py",
@@ -53,10 +60,10 @@
     },
     {
       "path": "V6_BO/server.js",
-      "bytes": 2087855,
-      "sha256": "d4684d57c3fcc3b3b0f93bc76ee79242570b07e1ae0d69c5533b45323bcac028",
-      "sourceHead": "4853d29f037b9473ca206cd31c6fdc1661835df8",
-      "sourceTree": "4cce15934c1a4b4502fbcf09cde5c7334cbd60f2"
+      "bytes": 2088028,
+      "sha256": "7306c76958ba876b888fa05c859ea78f32af5035176b5a5b3cbd1324ae3827b2",
+      "sourceHead": "f9402709607a548d6fa6d7a44ceb0e5c1ac0a31c",
+      "sourceTree": "523e72833a9cb49f66bd76723339d6085e4e9f75"
     },
     {
       "path": "V6_BO/src/core/auction-source-rows.js",
@@ -116,10 +123,10 @@
     },
     {
       "path": "V6_BO/tests/data-d4-margin-exchange.test.js",
-      "bytes": 10881,
-      "sha256": "39f9f8c4c6efa18366893eeaf416555ac341c553da19f25532bc9cc77c9544fc",
-      "sourceHead": "aada8bae5552ad21ec1161e82fd414a5ace8178d",
-      "sourceTree": "fbe45da13acb068aac122b8ffb6f1b46789f5c1c"
+      "bytes": 17891,
+      "sha256": "5e3dfd0c2f1f587c217921d8c3f19bb67184afec756fe0d950929c5394c27431",
+      "sourceHead": "f9402709607a548d6fa6d7a44ceb0e5c1ac0a31c",
+      "sourceTree": "523e72833a9cb49f66bd76723339d6085e4e9f75"
     },
     {
       "path": "V6_BO/tests/em-request-budget.test.js",
@@ -171,6 +178,13 @@
       "sourceTree": "6244408c196f20c2d20051aa27240e029ea42dc0"
     },
     {
+      "path": "V6_BO/tests/recommendation-purpose-producers.test.js",
+      "bytes": 17078,
+      "sha256": "8a1817e6eb4dd1e82ea72731c5c6cfcf55d6bf9456f2c05e2250979a2ba8663b",
+      "sourceHead": "960ee9c6c0d2fe92ea1ab74adb66115cd1e11348",
+      "sourceTree": "3e0f707fcd9b8cd5fd65edee7355654c27632aed"
+    },
+    {
       "path": "V6_BO/tests/refresh-cadence-ssot.test.js",
       "bytes": 6484,
       "sha256": "9a14731f7852302da5eaa1c7eaf13670c466c33ff5cb5a6c66f8ce061b55a6a4",
@@ -199,12 +213,17 @@
       "sourceTree": "bf03084840b265538e5f95d27d4e0c92f980d0b5"
     }
   ],
-  "byteEqual": 28,
+  "byteEqual": 30,
   "newAcceptances": 0,
   "excluded": [
     "#1123 day-K primary reversal",
     "#1123 additional preflight",
     "#1122 unconnected batch41 audit + self-consuming tests",
     "MAX_FILES increase 12000->13000"
+  ],
+  "sourceFixesAfterC160": [
+    "960ee9c6c0d2fe92ea1ab74adb66115cd1e11348",
+    "35c8dd21110338fb003421c4fa09337e5a6a9440",
+    "f9402709607a548d6fa6d7a44ceb0e5c1ac0a31c"
   ]
 }

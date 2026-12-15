@@ -5,7 +5,7 @@
     "94bc6a871726ce0b59f9275457fcb89de1b9f8a7",
     "750bd4f0110068a1a7b214d5282e02407d786b0a"
   ],
-  "newAcceptances": 0,
+  "newAcceptances": 1,
   "originalWhole": 80,
   "originalConditions": 452,
   "formalWhole": 48,
@@ -78,13 +78,13 @@
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/TWO_BATCH_EXECUTION.json",
-      "bytes": 2337,
-      "sha256": "4244e60455cf00517b4bb5e6ff9d06a024a4c1b6d81126aeaa7cb35e8ea3001d"
+      "bytes": 4225,
+      "sha256": "96d723ae1a7886a9ead0d15db10e14107f5dbe43963d25b95c3ffd22f6cac9e6"
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/TWO_BATCH_EXECUTION.md",
-      "bytes": 1000,
-      "sha256": "1c1ae267ea07c242231ac1ae1ee7e14eae6af8d650d2a450b6c12a4051493d93"
+      "bytes": 1792,
+      "sha256": "a637ce504207ff79bfb4890ac23a53fd5bbf0a60b590fd2c816c7e24f493cdf1"
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/fund-contract/REVIEW.json",
@@ -97,44 +97,29 @@
       "sha256": "c14c97e34f631c2ac5550ab6372c0e8dc455f5ec3bac25b6485b53310d348d29"
     },
     {
-      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/paths-independent/REVIEW.md",
-      "bytes": 2846,
-      "sha256": "ff0d6f440eddbedcb87b45657a8e40638f54a164d5b1529a04a981685a158439"
-    },
-    {
-      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/paths-independent/audit.cjs",
-      "bytes": 7889,
-      "sha256": "954d5ed80eef7d9f8abdbfa0b8bbea0027d341bad5ae5d325490c580413ec1d8"
-    },
-    {
-      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/paths-independent/audit.json",
-      "bytes": 2151,
-      "sha256": "48bda229d26ca517fc3b5471c14a084baf36384901862710a5975426713f74df"
-    },
-    {
-      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/remaining54-before-runtime-gap-update.json",
-      "bytes": 103521,
-      "sha256": "68290b4416a9ca9cedeb25e3861bb666712fa2ec291e8f9db5525ae3bdbd7787"
-    },
-    {
-      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/remaining54-before-runtime-gap-update.md",
-      "bytes": 58802,
-      "sha256": "3c5b787b8f1c1918d2b8bccf3bf6ced21988017c90de7234582bbfa5c8484be6"
-    },
-    {
-      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/runtime-independent/REVIEW-94b.md",
-      "bytes": 6523,
-      "sha256": "129124384d11923223b9c7cc5ed467cdcf9393c1b18fc447a3cda94f6dcd3111"
-    },
-    {
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
-      "bytes": 5112,
-      "sha256": "59d9cc1d459975627f077992a59102515ffd88d364614b99b92052e23f8abf84"
+      "bytes": 7744,
+      "sha256": "c67925a6807e83c7a3ecc54ac376f4c046d592136e6bd4a267e958dd7c27ece8"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/board-fixture-960.md",
+      "bytes": 1712,
+      "sha256": "6601f424f57949f9d465446bfb3800c58710eccb15e49ad44a4506b454c67166"
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
       "bytes": 4821,
       "sha256": "c840f5396949a37d83781db3cfb80bd134f8ddfd5d9fc932f812cadf00fb12ed"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/c160-failure-receipts.json",
+      "bytes": 1464,
+      "sha256": "a1c7c374c55b7a80bbf2ce2ec3287558b2206dc4c0d591bc983ff6e5b73c9673"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/d4-snapshot-f940.md",
+      "bytes": 5850,
+      "sha256": "bba735bfe10e8408f8c727b22af0545a81c14337ec434a7b54268acd34f658f9"
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
@@ -168,13 +153,43 @@
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
-      "bytes": 8854,
-      "sha256": "f414c3fdf6fff5130eecec290872239dfe5736cc8400adca025a08119cac4b76"
+      "bytes": 9638,
+      "sha256": "03466a64fff08d3fcb663c70c80ba26b98191107c7ad65607d52002e134b032f"
     },
     {
       "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md",
       "bytes": 6374,
       "sha256": "ac8866426630e8336ef4aa1b6fa659ed6956b7174c4ed4827b4795f6ba92a709"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/paths-independent/REVIEW.md",
+      "bytes": 2846,
+      "sha256": "ff0d6f440eddbedcb87b45657a8e40638f54a164d5b1529a04a981685a158439"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/paths-independent/audit.cjs",
+      "bytes": 7889,
+      "sha256": "954d5ed80eef7d9f8abdbfa0b8bbea0027d341bad5ae5d325490c580413ec1d8"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/paths-independent/audit.json",
+      "bytes": 2151,
+      "sha256": "48bda229d26ca517fc3b5471c14a084baf36384901862710a5975426713f74df"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/remaining54-before-runtime-gap-update.json",
+      "bytes": 103521,
+      "sha256": "68290b4416a9ca9cedeb25e3861bb666712fa2ec291e8f9db5525ae3bdbd7787"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/remaining54-before-runtime-gap-update.md",
+      "bytes": 58802,
+      "sha256": "3c5b787b8f1c1918d2b8bccf3bf6ced21988017c90de7234582bbfa5c8484be6"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/runtime-independent/REVIEW-94b.md",
+      "bytes": 6523,
+      "sha256": "129124384d11923223b9c7cc5ed467cdcf9393c1b18fc447a3cda94f6dcd3111"
     }
   ],
   "reviewedSourceFiles": [
@@ -278,6 +293,10 @@
     "96f7d8bf06a71348559d2f8665fd79706c7f9afa",
     "8cc89ee86e9b588011a2d178089fe929ea9f2a90",
     "5b65db7fbb3f87e03052fb88a1f5f9f7fab3c168",
-    "dde5b9c53e4bc1fcd9dfabfb0a834a2ba0e7345d"
-  ]
+    "dde5b9c53e4bc1fcd9dfabfb0a834a2ba0e7345d",
+    "960ee9c6c0d2fe92ea1ab74adb66115cd1e11348",
+    "35c8dd21110338fb003421c4fa09337e5a6a9440",
+    "f9402709607a548d6fa6d7a44ceb0e5c1ac0a31c"
+  ],
+  "candidateConditions": 399
 }
