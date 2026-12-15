@@ -119,7 +119,7 @@ function createAuctionDisplay({directory,canPersist=()=>true,clock=Date.now,read
       s.cursor=(start+batch.length)%entries.length;s.nextIndicative=now+5000;s.indicativeBusy=true;
       Promise.allSettled(batch.map(async ([code,name])=>{
         const q=await readIndicative(code,day),knownAt=clock();
-        if(!nameOk(name)||q?.code&&q.code!==code||q?.tradeDate!==day||q.quoteSource!=='eastmoney-auction'||
+        if(!nameOk(name)||q?.code&&q.code!==code||q?.tradeDate!==day||!['eastmoney-auction','tencent-auction'].includes(q.quoteSource)||
           !finitePositive(q.preClose)||!Number.isSafeInteger(q.receivedAt)||q.receivedAt>knownAt||knownAt>=at)return;
         const bar=q.bars?.at(-1);
         if(!finitePositive(bar?.price)||!Number.isSafeInteger(bar.quoteAt)||bar.quoteAt<at-600000||bar.quoteAt>=at||
@@ -127,7 +127,7 @@ function createAuctionDisplay({directory,canPersist=()=>true,clock=Date.now,read
         const old=s.indicative.get(code);
         if(old&&(bar.quoteAt<old.quoteAt||bar.quoteAt===old.quoteAt&&bar.price===old.price))return;
         const observation={code,name,day,quoteAt:bar.quoteAt,knownAt,receivedAt:q.receivedAt,price:bar.price,preClose:q.preClose,
-          openPct:Math.round((bar.price/q.preClose-1)*10000)/100,source:'东方财富竞价分时'};
+          openPct:Math.round((bar.price/q.preClose-1)*10000)/100,source:q.quoteSource==='tencent-auction'?'腾讯竞价分时':'东方财富竞价分时'};
         s.series.push(observation);s.indicative.set(code,observation);
       })).finally(()=>{s.indicativeBusy=false;});
     }
