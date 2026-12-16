@@ -60,3 +60,62 @@ test('final integration: locked never success, no external fonts, holdings boole
   assert.match(page, /action:"mute",code:st\.code,muted:!!on/);
   assert.ok(!/action:"mute"[^}]*mute:/.test(page), 'mute action uses muted not mute');
 });
+
+test('live-data special: 40 cards / 105 routes registered and every endpoint consumed', () => {
+  const cards = fs.readFileSync(path.join(root, '..',
+    'docs/validation/fayo-muse-handoff-20261215/integration/cards.csv'), 'utf8');
+  const wanted = [...new Set([...cards.matchAll(/\/api\/[A-Za-z0-9_./-]+/g)].map(m => m[0]))].sort();
+  assert.equal(wanted.length, 105, 'cards.csv route denominator');
+  const start = page.lastIndexOf('window.TIANSHU_CONFIG = window.TIANSHU_CONFIG || {');
+  const block = page.slice(start).match(/endpoints: \{([\s\S]*?)\n  \}/)[1];
+  const present = [...new Set([...block.matchAll(/"(\/api\/[^"]+)"/g)].map(m => m[1]))].sort();
+  assert.deepEqual(present, wanted, 'adapter endpoints exactly cover card routes');
+  const adapter = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
+  const body = adapter.slice(adapter.indexOf('演示数据（mock 专用'));
+  for (const m of block.matchAll(/(\w+):\s*"\/api\/[^"]+"/g))
+    assert.ok(body.includes('CFG.endpoints.' + m[1]), 'endpoint consumed: ' + m[1]);
+});
+
+test('live-data special: deterministic mapping errors stay fixed, no demo residue in live paths', () => {
+  const mapMarket = page.slice(page.indexOf('function mapMarket'), page.indexOf('market: function'));
+  assert.ok(!/MOCK\.forms/.test(mapMarket), 'live mapMarket forms never from mock');
+  assert.ok(!/sim:\s*null/.test(page), 'paper not hard-coded null');
+  assert.match(page, /arr\(d\.log\|\|/, 'push log reads backend log[]');
+  assert.match(page, /windows/, 'review reads windows[]');
+  assert.match(page, /var sum=d\.summary\|\|\{\}/, 'risk reads holdings summary');
+  assert.match(page, /cfg\.maxPosPct|maxPosPct/, 'risk reads cfg cap');
+  assert.match(page, /candidates/, 'shortline candidates accepted');
+  assert.match(page, /nextCursor/, 'matches pagination followed');
+  assert.match(page, /data-card-load/, 'research/advanced cards load real data');
+  assert.match(page, /holdingsAction/, 'holdings write closure');
+  assert.match(page, /paperAction/, 'paper write closure');
+  assert.match(page, /auctionDetail/, 'auction detail closure');
+  assert.match(page, /riskAlertUpdate/, 'risk alerts update closure');
+  assert.match(page, /otpDelivery/, 'otp delivery closure');
+  assert.match(page, /liveCleanse/, 'formal-mode demo cleanse present');
+});
+
+test('live-data special: backend shape corrections (no navigation-triggered compute)', () => {
+  assert.match(page, /alerts\.groups/, 'risk alerts read groups[]');
+  assert.match(page, /mode=evidence-gaps/, 'evidence workbench sends required mode');
+  assert.match(page, /view=market-frame/, 'radar reads market-frame view');
+  assert.ok(page.includes('sectorContext+"?date="'), 'sector context sends required date');
+  assert.match(page, /action:"risk-evidence-status"/, 'order-account POST action');
+  assert.match(page, /brief\.brief/, 'analyze brief path');
+  assert.match(page, /role==="selected"/, 'review controls excluded from denominator');
+  assert.ok(!/liveGet\(CFG\.endpoints\.backtest,/.test(page),
+    'backtest read never triggers GET /api/backtest');
+  assert.ok(!/liveGet\(CFG\.endpoints\.publicFactors/.test(page),
+    'public factors not auto-GET');
+  assert.ok(!/liveGet\(CFG\.endpoints\.cacheLedger/.test(page),
+    'cache ledger not auto-GET');
+  assert.ok(!/liveGet\(CFG\.endpoints\.adaptiveMarket/.test(page),
+    'adaptive market not auto-GET');
+});
+
+test('live-data special: mobile topbar clears the status-bar safe area', () => {
+  assert.match(page, /\.topbar\{[^}]*padding-top:env\(safe-area-inset-top/,
+    'sticky topbar pads for safe-area-inset-top');
+  assert.ok(!/\.topbar\{[^}]*transparent/.test(page),
+    'topbar background is opaque so scrolled content cannot show through');
+});
