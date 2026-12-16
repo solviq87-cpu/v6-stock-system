@@ -181,4 +181,27 @@ function currentMarketRows(input,now=Date.now()){
   quoteWindowMs:15000,scope:'collected-A-share-quote-sample',universeSize:null,missingUniverseSymbols:null,
   fullMarketCertified:false,decisionEligible:rows.length>0&&excludedSymbols===0&&invalidIdentityRows===0}};
 }
-module.exports={analyzeMarketBreadth,summarizeRecentStructure,currentMarketRows};
+// Display only. Use the exact eligible breadth population, never a second scan
+// of the unfiltered market. Exclude estimated turnover and undeclared volume units.
+function turnoverSample(rows){
+ let amountCny=0,amountCount=0,volumeLots=0,volumeCount=0;
+ let hasLegacyAmount=false,hasExplicitAmount=false;
+ for(const r of rows){
+  const legacyAmount=r.amountUnit==null&&r.amountMethod==null;
+  const explicitAmount=r.amountUnit==='CNY'&&r.amountMethod==='reported';
+  if(Number.isFinite(r.amount)&&r.amount>=0&&(legacyAmount||explicitAmount)){
+   amountCny+=r.amount;amountCount++;
+   if(legacyAmount)hasLegacyAmount=true;
+   if(explicitAmount)hasExplicitAmount=true;
+  }
+  if(Number.isFinite(r.volume)&&r.volume>=0&&['lots','shares','share'].includes(r.volumeUnit)){
+   volumeLots+=r.volumeUnit==='lots'?r.volume:r.volume/100;volumeCount++;
+  }
+ }
+ const amountBasis=!amountCount?null:hasLegacyAmount&&hasExplicitAmount?'mixed':
+   hasExplicitAmount?'explicit':'legacy';
+ return {amountCount,volumeCount,amountBasis,
+   amountCny:amountCount&&Number.isFinite(amountCny)?amountCny:null,
+   volumeLots:volumeCount&&Number.isFinite(volumeLots)?volumeLots:null};
+}
+module.exports={turnoverSample,analyzeMarketBreadth,summarizeRecentStructure,currentMarketRows};

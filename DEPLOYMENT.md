@@ -1,3 +1,11 @@
+2026-12-17 天枢智策 P0 第一批 · [#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168) · FAYO-RELEASE-COMPAT
+
+基线 dev d6b9211a（#1140，台账记载已发布）。天枢正式入口 20261217an，前端修订 tianshu-20261217-snapshot1。修复有效 quoteAt 触发 timeText 跨作用域异常，统一刷新、快照与沪深成交口径。复用原市场分布、系统精选、二进三、重点跟踪、复盘投影和后台补采定时器。移除页面驱动的重复补采和首屏设备审批列表请求。交易判定、策略、权重、账户、飞书发送、旧版保留页、授权签名、网关和 Guardian 不变。
+
+Linux Node 22.24.0 定向 85/85，发布兼容 37/37，npm run check 通过。V6_BO 下用原 Playwright 环境运行 node scripts/tianshu-live-browser-check.cjs，360 与 1440 视口通过含时点、宽度、零值、刷新失败恢复及无写入断言。独立以 em.fetchIdxRt 的四行腾讯历史观测进入隔离 server.js，再经 /api/state 和 Chromium 两端核得 12 月 16 日沪深合计 1401739667434 元。此数排除北交所。22 池隔离空档无完整扫描回执，不计生产零命中。完整 CI 以本 PR 检查为准。v6-release-preflight 代码检查通过，生产证据不完整。生产网关发现请求失败，未部署或实发。
+
+按合并 SHA 对比实际运行清单，程序差量涉及 V6_BO/server.js、src/core/{dashboard-view,market-breadth}.js、public/nova/{index,tianshu}.html、public/sw.js。沿用原发布主体、完整备份、独占停写、程序校验及受控复起。核对五入口与真实登录双端的原始字段、交易日、盘面宽度和个股证据，分别核对收盘与盘中，禁止以静态文件匹配签收。异常按本次写前备份保新回退，核验账户、历史及增量记录。80 项、452 条、G01–G22 继承原账。
+
 2026-12-16　FAYO-RELEASE-COMPAT · [#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168)　[WorkBuddy 隔离补丁与接收步骤](docs/operations/fayo-release-gates-20261216/README.md)。基线为 PR #1136 的 dev 合并提交 b3fe95a4。补齐此前仅保存在本地的隔离测试差量，纠正旧进程退出遮住新写者的判断，保留原故障与四项隔离结果。原网关五操作、候选摘要、验签、业务包 0fa43dac 及回退路径不变。临时副本正反向均已逐字节核对。新增两项差量测试通过，完整 CI 以当前提交日志为准。仅在临时副本撤回隔离补丁。未授权、未安装、未停写，现网能力仍须原主体实证。51 条延期保持暂停。
 
 2026-12-16　FAYO-RELEASE-COMPAT ｜ [#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168) 发布兼容性评估
