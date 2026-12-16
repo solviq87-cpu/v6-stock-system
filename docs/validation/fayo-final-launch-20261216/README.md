@@ -62,3 +62,5 @@ MUSE回执承认的手机换绑表单、飞书通道表单、研究子卡深链�
 首头6be8514c4的CI49731871630实际16508/16510，失败仅fayo-product-contract与B35仍要求旧/nova/app.js正式入口；已改成天枢模块和完整定版HTML原文校验，旧隔离/权限/启动断言保留。B35的HTTP测试读取加UTF-8跨块解码，防大页面中文在chunk边界损坏。旧头未完成浏览器49731871628取消，不记通过；最终准确头原门禁另核。预构建6be包只保留历史，不作为最终发布包；最终包绑定合并dev准确SHA重新生成。
 
 最终启动门禁续修：full-server-isolated-smoke 对16个正式入口逐字校验完整天枢HTML及版本/no-store，旧nativeEntry全部断言移至显式认证入口；原五项兼容路由、真实HTTP权限/登录、隔离目录和内核禁止出站检查保持。首次离线运行因末段/m仍误用nativeEntry而失败，改正后原正常初始化/缺行情保持未知全流程通过，见formal-entry-full-server-offline.log。只改测试接线，运行程序字节不变；最终准确提交远端门禁待实际结果。
+
+准确头cb72的CI49737612721为16510/16511，唯一失败为历史current摘要漂移，失败保留。仅更新原native发布研究检查器导航的current.bytes/current.sha256及上层manifest指纹，原audit/original/compressed/实验结果/条件计数不变。历史compound回执还固定旧启动helper，故恢复full-server-isolated-smoke.js为e31原字节，将已审现行启动校验完整移至full-server-release-smoke.js；CI原两个步骤仅换脚本路径、条件与断网参数不变，不重做旧实验或重复运行两套。原保存证据canonical完整验证通过（1/1，仅核验、不新增市场计算），现行正常初始化/内核断网/16正式入口/真实权限全流程通过。两项差量均独审通过，最终准确提交CI仍以PR为准。
