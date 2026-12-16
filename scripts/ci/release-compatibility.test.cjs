@@ -371,3 +371,101 @@ async function scenario(t, fault) {
 }
 for(const fault of ['replay','stale program','loss',null])
   test('candidate transaction '+(fault||'reaches acceptance with distinct programs'),{timeout:30000}, t=>scenario(t,fault));
+
+// WorkBuddy keeps the original adapter private. Pin the exact handoff before
+// loading either side of its isolated writer-selection change. No app port.
+function adapterHandoff() {
+  const zip = path.join(gate, 'FAYO-1136-isolated.zip');
+  assert.equal(sha(fs.readFileSync(zip)), 'c84ca91469091639178971a66a46b98426130f6ec6cb38df1bc56b6abfdb7b1f');
+  const member = name => execFileSync('unzip', ['-p',zip,name], {maxBuffer:128*1024});
+  const receipt = JSON.parse(member('results.json'));
+  const delta = member('isolated-only.patch');
+  assert.equal(sha(delta),'d826ae25744303965aa8d3023b5ceef1bc2dfab4c4faa69ef12eaa3e9e547007');
+  assert.equal(receipt.hashes['isolated-only.patch'],sha(delta));
+  assert.equal(receipt.hashes['wb-adapter-1136.cjs'],'2c98cc0623e3914d86359ec6637179a2b9482d7ac91e96e956ebecd06ccef898');
+  assert.equal(receipt.hashes['isolated-fixed.cjs'],'e47e1bdb88fedf7e226f4231cab476f2fb45067e7109418c1c8995ca920c022c');
+  assert.equal(receipt.hashes['release.patch'],sha(patch));
+  return {member,receipt,lines:delta.toString('utf8').split('\n')};
+}
+test('WorkBuddy handoff preserves the failure and four distinct isolated outcomes',()=>{
+  const {member,receipt}=adapterHandoff();
+  function loadLog(name){
+    const content=member(name);
+    assert.equal(sha(content),receipt.hashes[name]);
+    return JSON.parse(content);
+  }
+  const original=loadLog('original-badpage.result.json').badPage;
+  assert.equal(original.error,'WINDOW_OR_PROOF_LOST');
+  assert.equal(original.freezeActiveAfter,true);
+  const baseline=loadLog('isolated-original.result.json');
+  assert.equal(baseline.valid.ok,true);
+  assert.equal(baseline.restartDenied.state,'ROLLED_BACK');
+  const {valid,badPage,restartDenied,replayedAck}=loadLog('isolated-fixed.result.json');
+  assert.equal(valid.taskState,'PUBLISHED');
+  assert.equal(valid.ok,true);
+  assert.equal(valid.resumed,true);
+  assert.equal(badPage.acceptanceReason,'FORMAL_ENTRY_MISMATCH');
+  assert.equal(badPage.mainWriterOps.prepareCalls,2);
+  assert.equal(restartDenied.mainWriterOps.prepareCalls,1);
+  for(const result of [badPage,restartDenied]){
+    assert.equal(result.ok,false);
+    assert.equal(result.taskState,'ROLLED_BACK');
+    assert.equal(result.rollbackRuntimeValidated,true);
+    assert.equal(result.freezeActiveAfter,false);
+    assert.equal(result.resumed,true);
+  }
+  assert.equal(replayedAck.gate,'DRAIN_UNBOUND');
+  assert.equal(replayedAck.mainWriterOps.activations,0);
+  assert.equal(replayedAck.freezeActiveAfter,true);
+});
+test('a stopped writer cannot hide a live replacement or authorize its writes',{timeout:20000},async t=>{
+  const {lines}=adapterHandoff(), dir=sandbox(t);
+  const first=lines.findIndex(l=>l.trim()==='inspect(binding){');
+  const last=lines.findIndex((l,i)=>i>first&&l.startsWith('+        __diag.push('));
+  assert.ok(first>0&&last>first);
+  function selector(sign,name){
+    const body=lines.slice(first,last+1).filter(l=>l.startsWith(sign)).map(l=>l.slice(1)).join('\n');
+    assert.match(body,/const wState=/);
+    const source=path.join(dir,name+'.cjs');
+    fs.writeFileSync(source,[
+      "'use strict';",
+      'module.exports=({previous,running,sealed,held,ticks})=>{',
+      'const __diag=[],reads=1;',body,
+      'return {writerPid,wState};','};'
+    ].join('\n'));
+    return require(source);
+  }
+  const old=selector('-','previous'), fixed=selector('+','corrected');
+  const entry=path.join(dir,'child.cjs');
+  fs.writeFileSync(entry,"process.on('message',()=>{});process.send('ready');");
+  const children=[];
+  async function stop(child){
+    if(child.exitCode!==null||child.signalCode)return;
+    const done=once(child,'exit',{signal:AbortSignal.timeout(4000)});
+    if(child.connected)child.disconnect();
+    await done;
+  }
+  t.after(async()=>{for(const child of children)await stop(child);});
+  async function start(){
+    const child=fork(entry,[],{cwd:dir,execArgv:[],env:{PATH:process.env.PATH},silent:true});
+    children.push(child);
+    const [message,handle]=await once(child,'message',{signal:AbortSignal.timeout(4000)});
+    assert.equal(message,'ready');
+    assert.equal(handle,undefined);
+    return child;
+  }
+  const previous=await start();
+  const sealed={child:previous,pid:previous.pid,startTicks:tick(previous.pid)};
+  const running=await start();
+  const ctx={previous,running,sealed,held:new Map(),ticks:tick};
+  assert.throws(()=>fixed(ctx),/MULTIPLE_LIVE_WRITERS/);
+  await stop(previous);
+  assert.equal(old(ctx).wState,'stopped');
+  assert.deepEqual(fixed(ctx),{writerPid:running.pid,wState:'running'});
+  ctx.held.set(running,{pid:running.pid,startTicks:'mismatch'});
+  assert.equal(fixed(ctx).wState,'running');
+  ctx.held.set(running,{pid:running.pid,startTicks:tick(running.pid)});
+  assert.deepEqual(fixed(ctx),{writerPid:running.pid,wState:'drained-and-fenced'});
+  await stop(running);
+  assert.deepEqual(fixed(ctx),{writerPid:null,wState:'stopped'});
+});

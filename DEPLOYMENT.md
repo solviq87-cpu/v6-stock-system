@@ -1,3 +1,5 @@
+2026-12-16　FAYO-RELEASE-COMPAT · [#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168)　[WorkBuddy 隔离补丁与接收步骤](docs/operations/fayo-release-gates-20261216/README.md)。基线为 PR #1136 的 dev 合并提交 b3fe95a4。补齐此前仅保存在本地的隔离测试差量，纠正旧进程退出遮住新写者的判断，保留原故障与四项隔离结果。原网关五操作、候选摘要、验签、业务包 0fa43dac 及回退路径不变。临时副本正反向均已逐字节核对。新增两项差量测试通过，完整 CI 以当前提交日志为准。仅在临时副本撤回隔离补丁。未授权、未安装、未停写，现网能力仍须原主体实证。51 条延期保持暂停。
+
 2026-12-16　FAYO-RELEASE-COMPAT ｜ [#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168) 发布兼容性评估
 
 以 dev 的 5a8a0613（#1135）为基线。原认证入口、签名白名单、完整备份与恢复、连续两次业务更新有效。旧接口缺少逐写者排空回执，回退到旧字节后仍需核验真实进程。仅调整[同一工单的两文件候选](docs/operations/fayo-release-gates-20261216/README.md)及回归。增加在途写入落盘确认、原任务备份续接和旧进程读回。原主体若缺少受支持的排空接口，拒绝进入停写。原签名通道隔离安装与成对回退已通过，[42 项隔离集成](docs/operations/fayo-release-gates-20261216/maintenance.tap)通过。按原工单用专属备份成对撤回，保留新增数据。[首轮 CI](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49780634876/job/153363403449) 34/35，原回执路径依赖固定工作目录。临时副本按原清单校验后只映射回执目录，保留真实 mktemp 和全部断言，本地 35/35。远端以最终提交为准。

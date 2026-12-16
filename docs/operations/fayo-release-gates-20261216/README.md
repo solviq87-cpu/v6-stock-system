@@ -2,6 +2,51 @@
 
 本目录随 [#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7764364327) 维护。**仅已完成隔离验证，未取得本次网关生产授权。** 本文补充[首发工单](../FAYO_FIRST_RELEASE_WORKBUDDY.md)，保留其业务验收与保新回退要求。业务包仍为 [0fa43dac](https://github.com/solviq87-cpu/v6-stock-system/commit/0fa43daceee45040cefb0544a737ce0c5d0099b0) 的 1708 份原程序。不得使用随运维资料前移的分支头重新打包。
 
+## WorkBuddy 接收入口 · #1136 之后的隔离适配器差量
+
+[直接下载隔离验证包](FAYO-1136-isolated.zip)。接收时从本文件所在的同一提交取包。无需上传原件、转发聊天、重打业务包或重跑历史测试。仅在原件的**临时副本**核对字节，原文件、网关、Guardian、业务端及生产环境均不写入。
+
+| 对象 | SHA-256 |
+| --- | --- |
+| FAYO-1136-isolated.zip（18816 字节） | `c84ca91469091639178971a66a46b98426130f6ec6cb38df1bc56b6abfdb7b1f` |
+| 原隔离脚本 wb-adapter-1136.cjs | `2c98cc0623e3914d86359ec6637179a2b9482d7ac91e96e956ebecd06ccef898` |
+| 包内 isolated-only.patch | `d826ae25744303965aa8d3023b5ceef1bc2dfab4c4faa69ef12eaa3e9e547007` |
+| 补丁应用后 wb-adapter-1136.cjs（结果表中名为 isolated-fixed.cjs） | `e47e1bdb88fedf7e226f4231cab476f2fb45067e7109418c1c8995ca920c022c` |
+| 包内 isolated-fixed.result.json | `a6fc412431a2f0e64163cf0b83beaabc086593eec5fc0cc885e452dddff5b923` |
+
+原始集成回执摘要为 `063be049f215b511eb3a41e8754d6d9853b5bcd9b96a339bc8ab577e790a7d62`。PR #1136 的源提交为 `e8c7dc53400bb2f2d4d29292a15fd2b90aa62b70`，合并到 dev 的提交为 `b3fe95a4be557fada3e22c17a708a8917638bf2d`。二者文件树相同。下文的网关补丁 `next-release.patch` 在包内 results.json 的 hashes 中沿用隔离生成时的文件名 `release.patch`，请按摘要区分，勿取本目录的历史同名文件。
+
+### 只核验交付，不启动测试服务
+
+原 WorkBuddy 持有 wb-adapter-1136.cjs。以下命令在临时空目录运行，目录中只放该脚本的原件副本和本次下载的 ZIP。Linux 下使用原有工具，任一不符即停止。接收不需要生产授权、控制台截图或停写。
+
+```bash
+set -eu
+echo 'c84ca91469091639178971a66a46b98426130f6ec6cb38df1bc56b6abfdb7b1f  FAYO-1136-isolated.zip' | sha256sum -c -
+echo '2c98cc0623e3914d86359ec6637179a2b9482d7ac91e96e956ebecd06ccef898  wb-adapter-1136.cjs' | sha256sum -c -
+unzip -p FAYO-1136-isolated.zip isolated-only.patch > isolated-only.patch
+echo 'd826ae25744303965aa8d3023b5ceef1bc2dfab4c4faa69ef12eaa3e9e547007  isolated-only.patch' | sha256sum -c -
+git apply --check isolated-only.patch
+git apply isolated-only.patch
+echo 'e47e1bdb88fedf7e226f4231cab476f2fb45067e7109418c1c8995ca920c022c  wb-adapter-1136.cjs' | sha256sum -c -
+node --check wb-adapter-1136.cjs
+```
+
+核对成功即可在原交接记录中区分“隔离差量已接收”和“现网能力已证实”。撤销临时副本的差量可用 `git apply --reverse isolated-only.patch` 并重新比对原件。不得把此脚本部署到业务树。包内测试只可在独立、可丢弃且不共享现网网络的环境运行，测试占用其私有回环端口 3000，禁止在托管现网的终端启动。
+
+### 接口变化与故障验证
+
+- #1136 的五项本地操作、签名、鉴权和两份网关候选字节保持不变。差量只针对 WorkBuddy 的隔离适配器。旧写者已退出时，旧回执会把仍存活的新写者遮住，触发 `WINDOW_OR_PROOF_LOST`。在独立环境使用正确端口仍能复现。
+- `activate` 在候选与恢复进程启动后保持只读，绑定独立挑战、当前 PID、启动刻度、已加载程序和落盘摘要。`inspect` 以当前活进程为准。双进程冲突拒绝，旧进程回执不得证明新进程已停。验收失败时对仍在运行的候选再次实际排空，不能用旧进程退出跳过本次排空。
+- `observe` 必须实读监听响应，失败不得回填子进程 PID。`exercise` 从归档同时恢复程序和页面。包内 boot/open 只用于测试进程的私有通信，不构成生产控制入口或授权。原维护端需要有真实等效的写入准入、受控恢复及读回能力。
+- 包内保留故障日志、原对照和修复结果。四项隔离结果分别为正常发布、重启被拒后回退、错误移动页面二次排空并回退、重放被拒。两条回退链均须确认旧进程及数据读回并恢复准入，发布结果仍失败。CI 直接取包中旧、新两段写者选择逻辑，以真实子进程覆盖旧证明、并存冲突和启动刻度变化。
+
+### 授权次序
+
+授权前仅确认原主体能操作所有适用写者的停写、排空、复起，并确认现有恢复材料可读、覆盖范围和保留期限足够。允许原受支持的等效恢复依据，无需另购快照或把控制台归属治理列为首发条件。能力缺失或无法举证时保持原状。
+
+**先取得一次正式授权，再实际独占并现场重取审计锚。** 管理窗口在 R2 prepare 前取得。业务窗口在管理变更验明后另行开启，按原流程实际排空、备份、恢复演练、写入与验收。不得把生产停写、创建授权文件或当次生产备份作为申请授权的前提。本交付不授予生产权限。
+
 ## 当前候选与原工单差量
 
 以 #1135 为已通过的隔离基线。原 [release.patch](release.patch)、19 项旧测试和结果保留作历史对照。**当前仅用 [next-release.patch](next-release.patch) 从原件直接生成，两份补丁不得叠加。** 只在原隔离副本运行 `git apply --check next-release.patch`、`git apply next-release.patch`，核对下表。基线未变时无需重复其他预检。

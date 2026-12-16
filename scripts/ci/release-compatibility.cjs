@@ -58,7 +58,7 @@ function verify(root, plan) {
     console.log(tap);
     const count = Number(tap.match(/^# tests (\d+)$/m)?.[1]);
     const passed = Number(tap.match(/^# pass (\d+)$/m)?.[1]);
-    if (!(count >= 35 && passed === count) || !/^# skipped 0$/m.test(tap) || !/^# todo 0$/m.test(tap))
+    if (!(count >= 37 && passed === count) || !/^# skipped 0$/m.test(tap) || !/^# todo 0$/m.test(tap))
       throw Error('release compatibility evidence incomplete');
     report.push('隔离回归通过 ' + passed + '/' + count);
   } catch (error) {
