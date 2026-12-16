@@ -7899,6 +7899,7 @@ async function klineRows(code) {
   // Only explicit callers require a longer cached formation window. Legacy
   // callers may inspect shorter retained history and still request 30 on miss.
   const minimumBars = arguments.length > 1 ? arguments[1] : 1;
+  const cacheOnly = arguments[2]?.cacheOnly===true;
   if (!Number.isInteger(minimumBars) || minimumBars < 1 || minimumBars > 240) throw Error('日K请求窗口无效');
   const requestedDate = latestTradeDate(), requestNow = Date.now();
   const requestClock = new Date(requestNow + 28800000);
@@ -7911,7 +7912,7 @@ async function klineRows(code) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(previous) && previous < target) target = previous;
   }
   const read=(rows,snapshot,cacheLayer,cacheAt=null,lastAttemptAt=null)=>{
-    if(typeof _klineReadMeta!=='undefined'){
+    if(!cacheOnly&&typeof _klineReadMeta!=='undefined'){
       if(_klineReadMeta.size>1500)_klineReadMeta.clear();
       _klineReadMeta.set(code,{snapshot:{src:snapshot?.src,source:snapshot?.source,
         ...(snapshot?.code!=null?{code:snapshot.code}:{}),...(snapshot?.symbol!=null?{symbol:snapshot.symbol}:{}),
@@ -7976,11 +7977,14 @@ async function klineRows(code) {
         // An expired memory entry must not be refreshed from the same expired
         // disk bytes. Cache mtime is never substituted for provider receipt time.
         if (!sessionStarted || !isMarketOpenNow() || age < KLINE_INTRADAY_TTL) {
-          klineSet(code, k); return read(k.rows,k,'disk',mt||null);
+          if(!cacheOnly)klineSet(code, k);
+          return read(k.rows,k,'disk',mt||null);
         }
       }
     }
   } catch {}
+  // Read-only screens must not trigger provider calls, writes or refill the chart cache.
+  if(cacheOnly)return [];
   // ③ 当天已回源但源无更优数据（周末/节假日/源滞后）：直接返回缓存，不空转
   //    ⛔ le 轮：盘中的「已试过」不算数 —— 收盘后要允许再试一次（否则盘中失败一次就锁死到明天）
   let gate = _klineFreshGate.get(code);
@@ -15094,24 +15098,48 @@ async function scanAbnormalMove(opts = {}) {
   const sourceBatch=S.stocks,sourceAt=S.stocksAt,sourceVersion=S.stocksVersion;
   const batchCurrent=()=>S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
   const cacheMatches=_abMoveCache.batch===sourceBatch&&_abMoveCache.batchAt===sourceAt&&_abMoveCache.batchVersion===sourceVersion;
-  const awaitingBatch=()=>({asOf:now,status:'computing',count:0,total:0,items:[],note:'全市场行情已更新，等待同批异动结果'});
-  if (!force && cacheMatches && _abMoveCache.data && (now - _abMoveCache.ts) < ABMOVE_CACHE_MS) return _abMoveCache.data;
-  if (_abMoveCache.busy) return (cacheMatches&&_abMoveCache.data) || awaitingBatch();
+  const passive=opts.cacheOnly===true;
+  const awaitingBatch=()=>({asOf:now,status:'computing',count:null,total:null,items:[],note:'全市场行情已更新，等待同批异动结果'});
+  const page=data=>{
+    const items=data.items.slice(0,max);
+    return {...data,count:data.total==null?null:items.length,items};
+  };
+  // A small read cannot cap the full result or suppress background gap recovery.
+  if(!force&&cacheMatches&&_abMoveCache.data&&_abMoveCache.barsVersion===S.klineRevision&&
+     (passive||!_abMoveCache.passive)&&now>=_abMoveCache.ts&&now-_abMoveCache.ts<ABMOVE_CACHE_MS)
+    return page(_abMoveCache.data);
+  if(_abMoveCache.busy)return awaitingBatch();
   _abMoveCache.busy = true;
-  const t0 = Date.now();
+  const t0 = Date.now(),initialBars=S.klineRevision;
   try {
-    const stocks = (sourceBatch || []).filter(s => s && s.code && s.name && s.price > 0 && !A.isJunkName(s.name) && !capTooSmall(s));
-    const items = [];
-    for (const s of stocks) {
-      // 超 20 秒预算就截断，避免阻塞主循环
-      if (Date.now() - t0 > 20000) break;
+    const universe=Array.isArray(sourceBatch)?sourceBatch:[];
+    const unique=new Map();
+    for(const s of universe)if(typeof s?.code==='string'&&/^\d{6}$/.test(s.code))unique.set(s.code,unique.has(s.code)?null:s);
+    const stocks=[...unique.values()].filter(s=>s&&s.name&&Number.isFinite(s.price)&&s.price>0&&
+      !s.sourceConflict&&!s.simulated&&!s.suspended&&!s.halt&&!A.isJunkName(s.name)&&!capTooSmall(s));
+    const items=[],missing=[];
+    let evaluated=0,attempted=0,retried=0;
+    // Complete the local pass before a slow supplier can consume the budget.
+    // Only the existing timer or an explicit POST can collect missing histories.
+    for(let i=0;i<stocks.length+missing.length;i++){
+      if(Date.now()-t0>20000)break;
+      if(i&&i%12===0)await new Promise(resolve=>setImmediate(resolve));
       if(!batchCurrent())return awaitingBatch();
-      const rows = await klineRows(s.code);
+      const local=i<stocks.length;
+      if(!local&&passive)break;
+      const s=local?stocks[i]:missing[(i-stocks.length+(_abMoveCache.offset||0))%missing.length];
+      if(local)attempted++;else retried++;
+      const rows=await klineRows(s.code,4,{cacheOnly:local});
       if(!batchCurrent())return awaitingBatch();
-      if (!rows || rows.length < 4) continue;
-      const r0 = rows[rows.length - 4];
-      const r1 = rows[rows.length - 1];
-      if (!r0 || !r1 || !r0.close || !r1.close) continue;
+      const r0=rows?.at(-4),r1=rows?.at(-1);
+      if(!r0||!r1||!(r0.close>0)||!(r1.close>0)||
+         s.tradeDate!=null&&s.tradeDate!==r1.date||
+         s.quoteAt!=null&&(!Number.isSafeInteger(s.quoteAt)||s.quoteAt<=0||s.quoteAt>now||
+           new Date(s.quoteAt+28800000).toISOString().slice(0,10)!==r1.date)){
+        if(local&&(!r0||!r1))missing.push(s);
+        continue;
+      }
+      evaluated++;
       const gain = (r1.close - r0.close) / r0.close * 100;
       if (!isFinite(gain) || gain <= 0) continue;
       const threshold = abMoveThreshold(s.code);
@@ -15119,7 +15147,7 @@ async function scanAbnormalMove(opts = {}) {
       if (gain < nearThr) continue;
       items.push({
         code: s.code, name: s.name,
-        price: +s.price || 0, pct: +(s.pct || 0),
+        price:s.price,pct:Number.isFinite(s.pct)?s.pct:null,
         ...reviewSnapshotFields(s), evidenceDay:r1.date,
         gain: +gain.toFixed(2), threshold, nearThr,
         status: gain >= threshold ? 'top' : 'near',
@@ -15128,22 +15156,26 @@ async function scanAbnormalMove(opts = {}) {
       });
     }
     items.sort((a, b) => b.gain - a.gain);
-    const top = items.slice(0, max);
-    const data = {
-      asOf: now,
-      stockSnapshotAt: Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null,
-      stockSnapshotVersion: Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now&&typeof sourceVersion==='string'&&/^[a-f0-9]{64}$/.test(sourceVersion)?sourceVersion:null,
-      count: top.length,
-      total: items.length,
-      items: top,
-      note: `扫描 ${stocks.length} 只，命中 ${items.length} 只，展示 TOP ${top.length}；近 3 个交易日累计涨幅。`
+    if(!batchCurrent()||passive&&initialBars!==S.klineRevision)return awaitingBatch();
+    const missingHistory=attempted-evaluated,unprocessed=stocks.length-attempted;
+    const complete=evaluated>0&&!missingHistory&&!unprocessed;
+    const unknown=!complete&&!items.length;
+    const data={
+      asOf:now,status:complete?'ok':evaluated?'partial':'unavailable',totalScanned:evaluated,
+      scanCoverage:{receivedRows:universe.length,eligible:stocks.length,evaluated,missingHistory,unprocessed,retried,
+        completeForEligible:complete,fullMarketCertified:false,zeroHitsVerified:false},
+      stockSnapshotAt:Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null,
+      stockSnapshotVersion:Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now&&typeof sourceVersion==='string'&&/^[a-f0-9]{64}$/.test(sourceVersion)?sourceVersion:null,
+      total:unknown?null:items.length,items:items.slice(0,100),
+      note:'近 3 个交易日累计涨幅，候选 '+stocks.length+' 只，实际判定 '+evaluated+' 只，缺有效日线 '+missingHistory+' 只，尚未处理 '+unprocessed+' 只。'+
+        (unknown?'无法确认命中数。':'已判定样本命中 '+items.length+' 只。')
     };
-    if(!batchCurrent())return awaitingBatch();
-    _abMoveCache = { ts: now, data, busy: false, batch:sourceBatch, batchAt:sourceAt, batchVersion:sourceVersion };
-    return data;
+    _abMoveCache={ts:now,data,busy:false,batch:sourceBatch,batchAt:sourceAt,batchVersion:sourceVersion,passive,
+      barsVersion:S.klineRevision,offset:missing.length?((_abMoveCache.offset||0)+retried)%missing.length:0};
+    return page(data);
   } catch (e) {
-    console.error('[scanAbnormalMove]', e && e.message);
-    return { asOf: now, count: 0, total: 0, items: [], note: '计算异常：' + (e && e.message) };
+    console.error('[scanAbnormalMove]',e&&e.message);
+    return {asOf:now,ok:false,status:'error',count:null,total:null,items:[],note:'异动扫描未完成，命中数未知'};
   } finally {
     _abMoveCache.busy = false;
   }
@@ -27921,7 +27953,10 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   if (p === '/api/quant-picks') {
     const force = isEditorReq(req) && ((u.searchParams.get('force') === '1') || (req.method === 'POST'));
     const requestedMax=Number(u.searchParams.get('max')||20);
-    if(!Number.isSafeInteger(requestedMax)||requestedMax<1)return json(res,{ok:false,error:'请提供正整数条数'},400);
+    if(!Number.isSafeInteger(requestedMax)||requestedMax<1){
+      res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'请提供正整数条数'}));
+    }
     const max = Math.min(50,requestedMax);
     const board = ['main', 'gem'].includes(u.searchParams.get('board')) ? u.searchParams.get('board') : 'all';
     if(retainMarketCardResponse(res,'quant',board,max))return json(res,closedMarketCard('quant',board,max));
@@ -28024,12 +28059,18 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   // jn 轮：「涨幅异动」模块数据源——近 3 个交易日累计涨幅临近/达到交易所披露阈值
   if (p === '/api/abnormal-move') {
     if (!isEditorReq(req)) return json(res, { locked: true, note: '涨幅异动仅开发者可见' });
-    const force = (u.searchParams.get('force') === '1') || (req.method === 'POST');
-    const max = Math.min(100, Math.max(1, +(u.searchParams.get('max') || 100)));
-    (async () => {
-      try { json(res, await scanAbnormalMove({ force, max })); }
-      catch (e) { json(res, { count: 0, total: 0, items: [], note: '计算失败：' + (e && e.message) }); }
-    })();
+    if(!['GET','POST'].includes(req.method)){
+      res.writeHead(405,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'请求方法不支持'}));
+    }
+    const requested=Number(u.searchParams.get('max')||100);
+    if(!Number.isSafeInteger(requested)||requested<1){
+      res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'请提供正整数条数'}));
+    }
+    const force=req.method==='POST';
+    scanAbnormalMove({force,max:Math.min(100,requested),cacheOnly:!force})
+      .then(d=>json(res,d),()=>json(res,{ok:false,status:'error',count:null,total:null,items:[],note:'异动扫描未完成，命中数未知'}));
     return;
   }
   // Explicit card recollection is bounded across browser sessions; ordinary page loading only reads cloud state.

@@ -90,7 +90,8 @@ test('passive reads share the same pass, preserve zero, and never persist a simu
  assert.equal(b.items.find(x=>x.code==='600002').volRatio,0);
  assert.equal((await f.request('/api/v6/matches')).body.snapshotId,first.snapshotId);
  assert.equal(fs.existsSync(path.join(f.tmp,'data','v6-matches-display-snapshot.json')),false);
- assert.equal((await f.request('/api/quant-picks?max=invalid')).body.ok,false);
+ const invalid=await f.request('/api/quant-picks?max=invalid');
+ assert.equal(invalid.body.ok,false);assert.equal(invalid.status,400);
 });
 test('the existing server timer captures the batch without a browser and avoids duplicate work',async t=>{
  const f=await fixture(t,`
@@ -239,4 +240,39 @@ test('a concurrent stock generation change during disk recovery cannot publish a
  assert.equal(r.status,'computing');assert.deepEqual(r.items,[]);
  assert.equal((await f.request('/api/v6/matches')).body.status,'not-ready');
  assert.equal(fs.existsSync(path.join(f.tmp,'data','v6-matches-display-snapshot.json')),false);
+});
+
+test('abnormal movement GET cannot start daily collection or publish a false complete denominator',async t=>{
+ const f=await fixture(t,`
+  const k=S.klines.get('600000');
+  const rows=k.rows.slice(-4).map((r,i)=>({...r,close:i===3?13:10,high:i===3?13:10.6}));
+  S.klines.clear();
+  klineSet('600000',{...k,rows});
+  fs.writeFileSync(path.join(KLINE_CACHE,'600001.json'),JSON.stringify({...k,rows,code:'600001'}));
+  const original=klineRows;
+  klineRows=async(...args)=>{
+    if(!args[2]?.cacheOnly){fs.appendFileSync(path.join(__dirname,'ab-source.txt'),args[0]+'\\n');return [];}
+    return original(...args);
+  };
+ `,4);
+ const view=(await f.request('/api/abnormal-move','GET',null,f.viewerToken)).body;
+ assert.equal(view.locked,true);
+ const r=(await f.request('/api/abnormal-move?max=1&force=1')).body;
+ assert.equal(fs.existsSync(path.join(f.tmp,'ab-source.txt')),false);
+ assert.equal(r.count,1);assert.equal(r.total,2);
+ assert.equal(r.totalScanned,2);assert.equal(r.scanCoverage.eligible,4);
+ assert.equal(r.scanCoverage.missingHistory,2);assert.equal(r.scanCoverage.unprocessed,0);
+ assert.equal(r.scanCoverage.zeroHitsVerified,false);
+ const more=(await f.request('/api/abnormal-move?max=100')).body;
+ assert.deepEqual(more.items.map(x=>x.code),['600000','600001']);
+ assert.equal(more.count,2);
+ assert.equal((await f.request('/api/abnormal-move?max=nan')).status,400);
+ const explicit=(await f.request('/api/abnormal-move?max=1','POST',{})).body;
+ assert.equal(explicit.items.length,1);assert.ok(fs.existsSync(path.join(f.tmp,'ab-source.txt')));
+});
+test('abnormal movement read with no usable cached history reports unknown, never zero',async t=>{
+ const f=await fixture(t,'S.klines.clear();',3);
+ const r=(await f.request('/api/abnormal-move')).body;
+ assert.equal(r.totalScanned,0);assert.equal(r.total,null);assert.equal(r.count,null);
+ assert.equal(r.status,'unavailable');assert.equal(r.scanCoverage.missingHistory,3);
 });
