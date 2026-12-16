@@ -1,0 +1,13 @@
+{
+  "base": "e31ce299dcd05dfd44d243d61388041e6ae671b1",
+  "styleBytesUnchanged": true,
+  "bodyMarkupExceptScriptsUnchanged": true,
+  "styleSHA256": "d694753d7e604a5c670ffe0fb2788d38ce78c7e4187237e309bcf3182da94ce0",
+  "bodyMarkupSHA256": "f1b7fd1e4222d7a709ddb61fd8171a531f781c484b1478688d7fb8868b6ebff9",
+  "headChanges": [
+    "production title",
+    "application-version matches repository APP_VER",
+    "frontend-revision"
+  ],
+  "productionDeviceAcceptance": false
+}

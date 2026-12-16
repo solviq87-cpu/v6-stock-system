@@ -50,7 +50,7 @@ function parseAppVer(source) {
 function assetPathFor(url) {
   const pathname = url.split('?')[0];
   if (pathname === '/' || pathname === '/m' || pathname === '/index.html' || pathname === '/mobile.html') {
-    return 'nova/index.html';
+    return 'nova/tianshu.html';
   }
   return pathname.replace(/^\//, '');
 }

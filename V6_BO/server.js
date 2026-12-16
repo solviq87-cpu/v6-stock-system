@@ -516,7 +516,7 @@ function _clampInt(v, lo, hi, dflt) {
   if (!Number.isFinite(n)) return dflt;
   return Math.max(lo, Math.min(hi, Math.round(n)));
 }
-// 正式电脑/手机入口均由下方路由映射至 public/nova/index.html；服务、原生入口与 SW 同步升版。
+// 正式电脑/手机入口均由下方路由映射至 public/nova/tianshu.html；服务、原生入口与 SW 同步升版。
 // public/index.html、mobile.html 与 assets/app.js 保留恢复证据原字节及历史版本。
 // 手机微信内置浏览器常缓存旧页，页面启动会比对服务端这个值，不一致就强制刷新，从根本上杜绝缓存旧页。
 const radarScoreVersion=require('node:crypto').createHash('sha256')
@@ -28530,7 +28530,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     : { pending: !!S.backtestPending, empty: true, error: S.backtestErr || '' });
   // FAYO owns every current product entry; former documents are recovery-only.
   const fayoEntries = new Set(['/', '/m', '/index.html', '/mobile.html', '/picks.html', '/auction-picks.html', '/research.html', '/model-library.html', '/v6-studio.html', '/v6-matches.html', '/v6-research.html', '/v6-validation.html', '/v6-paper.html', '/v6-market-radar.html', '/reference-dashboard.html', '/nova/']);
-  if (fayoEntries.has(p)) p = '/nova/index.html';
+  if (fayoEntries.has(p)) p = '/nova/tianshu.html';
   // In-place upgrades can leave removed public files on disk. Historical reports are API-only.
   if (/^\/nova\/data\/(?:close-review-\d{8}|tactics)\.js$/.test(p)) {
     res.writeHead(404,{'Cache-Control':'no-store'});return res.end();

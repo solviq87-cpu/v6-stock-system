@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
-const {captureRunningRelease,inspectReleaseProvenance,inspectReleaseProvenanceAsync}=require('../src/core/release-provenance');
+const {captureRunningRelease,inspectReleaseProvenance,inspectReleaseProvenanceAsync,sourceVersions}=require('../src/core/release-provenance');
 const sha='a'.repeat(40),hash=v=>crypto.createHash('sha256').update(v).digest('hex');
 function fixture(t){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-release-')),app=path.join(root,'app');fs.mkdirSync(app,{mode:0o700});
@@ -100,4 +100,14 @@ test('same-SHA manifest replacement cannot certify a process captured before con
  assert.notEqual(result.manifestSha256,f.running.manifestSha256);
  const current=captureRunningRelease({appRoot:f.app,appVersion:'20261126test'});
  assert.equal(inspectReleaseProvenance({appRoot:f.app,running:current}).verifiedInstalled,true);
+});
+
+test('release version identity follows the actual formal TianShu entry and refuses a missing or mismatched new page',t=>{
+ const f=fixture(t),server=path.join(f.app,'server.js'),page=path.join(f.app,'public/nova/tianshu.html');
+ fs.writeFileSync(server,f.files['server.js'].replace('/nova/index.html','/nova/tianshu.html'));
+ assert.equal(sourceVersions(f.app).compatible,false,'old authentication metadata cannot certify a missing formal page');
+ fs.writeFileSync(page,'<meta name="application-version" content="20261126test"><meta name="frontend-revision" content="tianshu-fixture">');
+ assert.equal(sourceVersions(f.app).compatible,true);assert.equal(sourceVersions(f.app).frontendRevision,'tianshu-fixture');
+ fs.writeFileSync(page,'<meta name="application-version" content="wrong"><meta name="frontend-revision" content="tianshu-fixture">');
+ assert.equal(sourceVersions(f.app).compatible,false);
 });

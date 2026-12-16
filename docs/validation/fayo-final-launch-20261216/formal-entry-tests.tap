@@ -1,0 +1,45 @@
+✔ installed source, lock and unified versions verify without claiming signed/CI/dependency-byte approval (25.036687ms)
+✔ changed executable and injected unmanifested code both invalidate installation (10.442825ms)
+✔ unmanifested root and config executables invalidate installed source identity (12.333872ms)
+✔ symlinked source directory cannot bypass complete manifest coverage (7.073166ms)
+✔ manifest update cannot conceal a front/backend version mismatch (7.269789ms)
+✔ installed optional dependency with wrong version is detected and blocks local release verification (7.70557ms)
+✔ symlinks and forged manifest digest are rejected without exposing private content (6.355248ms)
+✔ bounded asynchronous verification produces the same source result (87.716949ms)
+✔ changing an installed source manifest without restarting cannot attest the running process (9.049386ms)
+✔ invalid application roots are harmless unknown evidence (0.218811ms)
+✔ unmanifested static configuration is not covered by an otherwise valid source receipt (11.446883ms)
+✔ same-SHA manifest replacement cannot certify a process captured before configuration changed (12.37267ms)
+✔ release version identity follows the actual formal TianShu entry and refuses a missing or mismatched new page (11.523539ms)
+✔ committed sw.js hash matches precache content (stale-hash gate) (29.224979ms)
+✔ CLI --check passes on the committed tree and writes nothing (144.103315ms)
+✔ changing a precached asset changes the cache hash; unchanged tree is deterministic (6.030603ms)
+✔ missing precache asset fails closed instead of hashing air (4.030852ms)
+✔ assetPathFor maps entry aliases and strips cache-busting queries (0.431244ms)
+✔ TianShu consumes the existing edit session through the original client and a real local HTTP backend (1505.438857ms)
+✔ a revoked session clears private DOM and storage and returns to the original authentication entry (1047.187623ms)
+✔ logout actually ends the local session and cross-origin API bases cannot receive its token (964.867876ms)
+✔ native authentication returns only to the fixed TianShu live entry after an accepted role snapshot (1.352932ms)
+✔ real local editor writes work and viewer denials preserve the valid view session (883.863968ms)
+✔ push self-test uses the session transport and requires explicit acceptance without sending externally (854.777826ms)
+✔ formal aliases serve the exact TianShu document and use real APIs without a live query (883.726441ms)
+✔ demonstration mode requires an explicit choice and remains marked as simulation (1470.690001ms)
+✔ a nested URL parameter cannot accidentally select demonstration mode (949.477323ms)
+✔ tianshu page keeps adapter layer and mock/live honesty (1.721777ms)
+✔ every filled endpoint exists as a real server route (18.492946ms)
+✔ formal desktop/mobile entry serves TianShu while original authentication shell remains available (0.932377ms)
+✔ write operations wired to real routes with OTP honesty (2.425969ms)
+✔ push wiring: investmentAssistant prefs, holdings mute, fast-stock watch (1.088911ms)
+✔ final integration: locked never success, no external fonts, holdings boolean contract (0.879501ms)
+✔ chart fixture serves real HTTP history on weekend without future-session bars (1262.902192ms)
+✔ chart fixture serves real HTTP history on exchange holiday without future-session bars (1005.463237ms)
+✔ legacy fixture version and route adaptation requires exactly one declaration and mapping (57.116698ms)
+✔ actual fixture status matches its selected frontend without writing original product files (2019.436364ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9847.873391

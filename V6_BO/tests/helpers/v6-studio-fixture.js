@@ -17,7 +17,7 @@ function adaptLegacyFrontendSource(source,legacyController){
  const serviceVersions=[...source.matchAll(versionDeclaration)],legacyVersions=[...legacyController.matchAll(versionDeclaration)];
  if(serviceVersions.length!==1)throw Error('legacy fixture service version declaration missing or ambiguous');
  if(legacyVersions.length!==1)throw Error('legacy fixture controller version declaration missing or ambiguous');
- const nativeEntries=/^  const fayoEntries = new Set\([^\n]+\);\r?\n  if \(fayoEntries\.has\(p\)\) p = '\/nova\/index\.html';\r?\n/gm;
+ const nativeEntries=/^  const fayoEntries = new Set\([^\n]+\);\r?\n  if \(fayoEntries\.has\(p\)\) p = '\/nova\/(?:index|tianshu)\.html';\r?\n/gm;
  if([...source.matchAll(nativeEntries)].length!==1)throw Error('legacy fixture native entry anchor missing or ambiguous');
  // Both replacements are confined to the returned disposable server string.
  // A real server-version mismatch makes the retained mobile controller replace
