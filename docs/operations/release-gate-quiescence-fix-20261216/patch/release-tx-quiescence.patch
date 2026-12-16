@@ -1,0 +1,107 @@
+--- orig/release-tx.js	2026-12-16 21:17:37.064611481 +0800
++++ fixed/release-tx.js	2026-12-16 21:18:07.418351456 +0800
+@@ -938,6 +938,69 @@
+     }catch(e){return {ok:false,error:e.code||e.message};}
+     finally{if(fd!==undefined)try{fs.closeSync(fd);}catch{}}
+   }
++  // ---------- 路线A正式门禁：内置真实停写探针（不依赖任何外部注入）----------
++  // 三方交叉取证，全部来自本机真实状态，任一项不满足即 fail-closed：
++  //   (1) freeze 窗口有效、active、owner 精确匹配（Guardian watchdog 已被挡，不会拉起）
++  //   (2) 目标目录内不存在运行中的业务写者进程（解析 /proc/<pid>/cmdline + cwd，精确匹配 server.js 入口）
++  //   (3) 业务监听端口无 LISTEN（读 /proc/net/tcp + tcp6，state=0A）
++  // 外部 deps.writerQuiescence 若存在，只能作为附加 AND 证据，永不替代/覆盖内置结论。
++  function listBusinessWriters() {
++    const out = [];
++    let realTarget;
++    try { realTarget = fs.realpathSync(targetDir); } catch (e) { return null; }
++    const serverEntry = path.join(realTarget, 'server.js');
++    let pids = [];
++    try { pids = fs.readdirSync('/proc').filter(n => /^\d+$/.test(n)); } catch (e) { return null; }
++    for (const pid of pids) {
++      if (pid === String(process.pid)) continue;
++      let argv, cwd;
++      try { argv = fs.readFileSync('/proc/' + pid + '/cmdline', 'utf8').split('\0').filter(Boolean); } catch (e) { continue; }
++      if (!argv.length) continue;
++      const exe = path.basename(argv[0] || '').toLowerCase();
++      // 仅 node 系进程（排除 ssh/supervisord/探针自身 shell）
++      if (!(exe === 'node' || exe === 'nodejs' || /\/node$/.test(argv[0] || ''))) continue;
++      try { cwd = fs.realpathSync('/proc/' + pid + '/cwd'); } catch (e) { continue; }
++      if (cwd !== realTarget) continue;
++      // 精确匹配：某 argv 解析后 === targetDir/server.js（不放宽 includes，避免 -e 脚本文本误命中）
++      const runsServer = argv.slice(1).some(a => {
++        if (!a || a.startsWith('-')) return false;
++        try { return path.resolve(cwd, a) === serverEntry; } catch (e) { return false; }
++      });
++      if (runsServer) out.push({ pid: Number(pid), cwd, argv: argv.slice(0, 4) });
++    }
++    return out;
++  }
++  function listeningOn(port) {
++    const hex = Number(port).toString(16).toUpperCase().padStart(4, '0');
++    const found = [];
++    for (const f of ['/proc/net/tcp', '/proc/net/tcp6']) {
++      let text;
++      try { text = fs.readFileSync(f, 'utf8'); } catch (e) { return null; } // /proc 不可读 → 未知 → fail-closed
++      for (const line of text.split('\n').slice(1)) {
++        const cols = line.trim().split(/\s+/);
++        if (cols.length < 4) continue;
++        const localPort = (cols[1] || '').split(':').pop();
++        if (localPort === hex && cols[3] === '0A') found.push({ file: path.basename(f), local: cols[1], state: cols[3] });
++      }
++    }
++    return found;
++  }
++  async function probeWriterQuiescence(args) {
++    args = args || {};
++    const fz = freezeStatus();
++    if (!fz.valid || fz.active !== true) return { ok: false, allWritersStopped: false, reason: 'FREEZE_NOT_ACTIVE' };
++    const expectedOwner = 'release:' + args.taskId;
++    if (fz.owner !== expectedOwner) return { ok: false, allWritersStopped: false, reason: 'FREEZE_OWNER_MISMATCH', owner: fz.owner, expectedOwner };
++    const writers = listBusinessWriters();
++    if (writers === null) return { ok: false, allWritersStopped: false, reason: 'PROC_SCAN_UNAVAILABLE' };
++    const port = Number(args.port || 3000);
++    const listeners = listeningOn(port);
++    if (listeners === null) return { ok: false, allWritersStopped: false, reason: 'PORT_SCAN_UNAVAILABLE' };
++    if (writers.length > 0 || listeners.length > 0)
++      return { ok: false, allWritersStopped: false, reason: 'WRITERS_OR_PORT_ACTIVE', writers, listeners, port };
++    return { ok: true, allWritersStopped: true, probe: 'builtin:/proc+port+freeze', port, writers: [], listeners: [],
++      note: 'freeze有效且owner匹配 + 目标目录无业务写者进程 + 业务端口无LISTEN（本机真实取证）' };
++  }
+   async function prewriteRecoveryReadiness(args){
+     args=args||{};
+     const g=getTask({id:args.taskId});
+@@ -951,14 +1014,19 @@
+     if(!base||!/^[a-f0-9]{64}$/.test(base.digest||'')||base.presentCount!==base.expectedCount)return {ok:false,error:'RECOVERY_BASELINE_MISSING'};
+     const recovery=await verifyBackupRecoverable(t);
+     if(!recovery.ok)return {ok:false,error:'RECOVERY_BACKUP_NOT_RESTORABLE',detail:recovery};
+-    // 全部写入者停止：由独占维护入口经 deps.writerQuiescence 探针实测；未注入探针 fail-closed。
+-    let quiescence=null;
++    // 路线A正式门禁：内置真实停写探针为唯一权威判据（不依赖外部注入）。
++    // 外部 deps.writerQuiescence 仅在其存在时作为附加 AND 证据校验，永不替代/覆盖内置结论。
++    const builtin=await probeWriterQuiescence({taskId:t.id,port:args.acceptancePort});
++    if(!builtin||builtin.ok!==true||builtin.allWritersStopped!==true)
++      return {ok:false,error:'RECOVERY_WRITERS_NOT_STOPPED',quiescence:builtin};
++    let external=null;
+     if(deps&&typeof deps.writerQuiescence==='function'){
+-      try{quiescence=await deps.writerQuiescence({taskId:t.id,sessionId:t.sessionId});}
+-      catch(e){quiescence={ok:false,error:String(e&&e.message||e)};}
++      try{external=await deps.writerQuiescence({taskId:t.id,sessionId:t.sessionId});}
++      catch(e){external={ok:false,error:String(e&&e.message||e)};}
++      if(!external||external.ok!==true||external.allWritersStopped!==true)
++        return {ok:false,error:'RECOVERY_EXTERNAL_QUIESCENCE_REJECT',external};
+     }
+-    if(!quiescence||quiescence.ok!==true||quiescence.allWritersStopped!==true)
+-      return {ok:false,error:'RECOVERY_WRITERS_NOT_STOPPED',quiescence:quiescence||{ok:false,reason:'NO_WRITER_PROBE'}};
++    const quiescence=Object.assign({},builtin,external?{external}:{});
+     return {ok:true,taskId:t.id,
+       authoritativeWriterQuiescenceCertified:true,  // 探针实测全部写入者停止
+       restorableBackupCertified:true,                // 备份归档已解析且前像成员可恢复
+@@ -991,7 +1059,7 @@
+     // 验收
+     fullAcceptance,
+     // 路线A写前恢复就绪
+-    prewriteRecoveryReadiness, verifyBackupRecoverable,
++    prewriteRecoveryReadiness, verifyBackupRecoverable, probeWriterQuiescence,
+     // 二进制
+     binaryProbe, decodeChunk,
+     // 常量
