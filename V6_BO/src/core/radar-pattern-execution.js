@@ -1,6 +1,7 @@
 'use strict';
 // Six original Radar targets, kept separate from the five live-observation
 // branches. A historical shape never grants notification or trading authority.
+const {validCalendarDate}=require('./kline-source-continuity');
 const {evaluateOne,DEFAULTS}=require('../../myrules');
 const {projectNativeTechnicalPatterns,createTechnicalPatternWindow}=require('./native-technical-pattern-evidence');
 const PATTERNS=Object.freeze([
@@ -74,11 +75,20 @@ function validChecks(checks){
 }
 function createPatternBatch(){
  let evaluated=0,reused=0;
+ const adjusted={priceBasis:'qfq',evaluated:0,reused:0,earliestEnd:null,latestEnd:null};
  const patterns=PATTERNS.map(p=>({...identity(p),...Object.fromEntries(COUNTS.map(k=>[k,0])),reasons:new Map()}));
  function record(mode,checks){
   if(mode!=='evaluated'&&mode!=='reused')return;
   if(mode==='evaluated')evaluated++;else reused++;
   const valid=validChecks(checks);
+  if(valid&&checks[0].historyBasis==='qfq'){
+   const day=checks[0].historyThrough;
+   if(!validCalendarDate(day)||!checks.every(r=>r.historyBasis==='qfq'&&r.historyThrough===day))
+    throw Error('inconsistent adjusted pattern window');
+   adjusted[mode]++;
+   if(!adjusted.earliestEnd||day<adjusted.earliestEnd)adjusted.earliestEnd=day;
+   if(!adjusted.latestEnd||day>adjusted.latestEnd)adjusted.latestEnd=day;
+  }
   for(const p of patterns){
    const r=valid?checks.find(r=>r.id===p.id):null;
    if(!r&&mode==='reused'){p.reusedUnknown++;continue;}
@@ -92,7 +102,8 @@ function createPatternBatch(){
    }
   }
  }
- function finish(){return {schemaVersion:1,scope,evaluated,reused,...restrictions(),patterns:patterns.map(p=>({
+ function finish(){return {schemaVersion:1,scope,evaluated,reused,...restrictions(),
+  ...(adjusted.earliestEnd?{adjustedHistory:{...adjusted}}:{}),patterns:patterns.map(p=>({
   ...identity(p),...Object.fromEntries(COUNTS.map(k=>[k,p[k]])),
   missingReasons:REASONS.filter(r=>p.reasons.has(r)).map(r=>({...p.reasons.get(r)}))
  }))};}
@@ -102,6 +113,10 @@ function projectPatternBatch(value,modes){
  if(!value||value.schemaVersion!==1||value.scope!==scope||value.evaluated!==modes?.evaluated||value.reused!==modes?.reused||
   !count(value.evaluated)||!count(value.reused)||Object.keys(restrictions()).some(k=>value[k]!==false)||
   !Array.isArray(value.patterns)||value.patterns.length!==PATTERNS.length)return null;
+ const a=value.adjustedHistory;
+ if(a!==undefined&&(!a||a.priceBasis!=='qfq'||!count(a.evaluated)||a.evaluated>value.evaluated||
+  !count(a.reused)||a.reused>value.reused||a.evaluated+a.reused===0||
+  !validCalendarDate(a.earliestEnd)||!validCalendarDate(a.latestEnd)||a.earliestEnd>a.latestEnd))return null;
  const patterns=[];
  for(const p of PATTERNS){
   const found=value.patterns.filter(r=>r?.id===p.id),r=found[0];
@@ -118,6 +133,7 @@ function projectPatternBatch(value,modes){
   patterns.push({...identity(p),...Object.fromEntries(COUNTS.map(k=>[k,r[k]])),
    missingReasons:r.missingReasons.map(x=>({reason:x.reason,evaluated:x.evaluated,reused:x.reused}))});
  }
- return {schemaVersion:1,scope,evaluated:value.evaluated,reused:value.reused,...restrictions(),patterns};
+ return {schemaVersion:1,scope,evaluated:value.evaluated,reused:value.reused,...restrictions(),patterns,
+  ...(a?{adjustedHistory:{priceBasis:'qfq',evaluated:a.evaluated,reused:a.reused,earliestEnd:a.earliestEnd,latestEnd:a.latestEnd}}:{})};
 }
 module.exports={PATTERNS,REASONS,patternConfig,capturePatternChecks,createPatternBatch,projectPatternBatch};

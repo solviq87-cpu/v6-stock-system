@@ -3,7 +3,7 @@
 // No extra provider calls, future daily closes, new probability or model weight.
 const A=require('../../analysis');
 const {createHash}=require('node:crypto');
-const {createSettledDailyResearchFilter,dailyKlineMetadataValid}=require('../core/kline-source-continuity');
+const {createSettledDailyResearchFilter,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('../core/kline-source-continuity');
 const {batchDiscoveryCodes}=require('../core/monitor-capacity');
 const {signalFamily}=require('../server/opportunity-radar');
 const {markRule}=require('../core/radar-rule-execution');
@@ -23,6 +23,20 @@ function historyIdentityValid(r,code){
   historyFlags.every(k=>r[k]==null||r[k]===false)&&(r.tradable==null||r.tradable===true)&&
   (r.corporateAction==null||r.corporateAction===false)&&
   !['invalidated','expired','rejected','withdrawn','conflict'].includes(r.status);
+}
+// The three existing daily adapters return qfq. Only closed history can be
+// compared with itself. No current quote, limit, funds or signal may be projected
+// onto these prices. The unadjusted five-branch gate below stays independent.
+function providerShapeHistory(h,rows,code,now){
+ if(!rows.length||!['tx','em','ths'].includes(h.src)||h.adjust!=='qfq'||h.frequency!=='1d'||
+    h.volumeUnit!=='lots'||h.sharesPerLot!==100||
+    !dailyKlineMetadataValid(h,{expectedBasis:'qfq',rows})||
+    !dailyKlineResearchEvidenceValid(h,{rows,observedAt:h.receivedAt,now}))return false;
+ const provider={tx:'tencent',em:'eastmoney',ths:'ths'}[h.src];
+ return [h,...rows].every(r=>historyIdentityValid(r,code)&&
+  [r.source,r.src,r.provider].every(v=>v==null||v===h.src||v===provider)&&
+  (r.volumeUnit==null||r.volumeUnit==='lots')&&(r.sharesPerLot==null||r.sharesPerLot===100)&&
+  ['mock','synthetic','fixture','simulated','imported'].every(k=>r[k]==null||r[k]===false));
 }
 function historyPricesValid(b){
  return [b.close,b.high,b.low,b.volume].every(v=>Number.isFinite(v)&&v>0)&&b.high>=b.close&&b.low<=b.close&&
@@ -66,7 +80,7 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
   const eligible=!blocked&&(admittedHere||sealed||native.length>0||earlyWindow)&&
    (native.length>0||[q.amount,q.turnover,q.floatCap].every(Number.isFinite)&&q.amount>=2e8&&q.turnover>=2&&q.turnover<=15&&q.floatCap>=35e8);
   let bars=null,funds=null,original=[],historyRejected=false,
-   patternRows=[],patternContext=null,patternRejected=false,patternReason=eligible?'history-missing':'evaluator-not-eligible';
+   patternRows=[],patternContext=null,patternRejected=false,adjustedShapes=false,patternReason=eligible?'history-missing':'evaluator-not-eligible';
   const shapeConfig=patternConfig(),noLimit=A.hasNoLimit(q.code);
   if(eligible){
    const snapshot=getHistory(q.code),settledRows=snapshot?settled(snapshot).filter(b=>b.date<today):[],rows=settledRows.slice(-61),shapeRows=settledRows.slice(-80);
@@ -75,13 +89,15 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
     // uncertified; an explicit conflict or withdrawal cannot supply a price.
     historyRejected=!dailyKlineMetadataValid(snapshot,{expectedBasis:'unadjusted',rows})||
      ![snapshot,...rows].every(r=>historyIdentityValid(r,q.code))||!rows.every(historyPricesValid);
-    patternRejected=!dailyKlineMetadataValid(snapshot,{expectedBasis:'unadjusted',rows:shapeRows})||
-     ![snapshot,...shapeRows].every(r=>historyIdentityValid(r,q.code));
+    adjustedShapes=providerShapeHistory(snapshot,shapeRows,q.code,now);
+    patternRejected=!adjustedShapes&&(!dailyKlineMetadataValid(snapshot,{expectedBasis:'unadjusted',rows:shapeRows})||
+     ![snapshot,...shapeRows].every(r=>historyIdentityValid(r,q.code)));
     // The 80-bar identity covers the original 61-bar tail as well. Encode each
     // scalar once, retaining the existing bounded cache-key budget.
     patternContext=[historyMetadata(snapshot),shapeRows.map(r=>[...patternIdentityFields.map(k=>r[k]),r.priceAdjustment?.mode])];
     patternReason=patternRejected?'history-incompatible':null;
-    if(!patternRejected)patternRows=shapeRows.map(b=>pick(b,patternBarFields));
+    if(!patternRejected)patternRows=shapeRows.map(b=>adjustedShapes?
+     {...pick(b,patternBarFields),priceBasis:'qfq'}:pick(b,patternBarFields));
    }
    if(!historyRejected&&rows.length>=27){
     bars=rows.map(b=>pick(b,barFields));
@@ -95,12 +111,15 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
     .map(c=>({label:typeof c.strategy==='string'?c.strategy:typeof c.strategyName==='string'?c.strategyName:null,quoteAt:c.quoteAt,version:c.strategyVersion}))
     .filter(c=>c.label).slice(0,24);
   }
-  const key=historyRejected||patternRejected?null:contextKey([today,quoteFields.map(k=>q[k]),admittedHere,blocked,sealed,earlyWindow,eligible,
+  const key=patternRejected||(historyRejected&&!adjustedShapes)?null:contextKey([today,adjustedShapes,quoteFields.map(k=>q[k]),admittedHere,blocked,sealed,earlyWindow,eligible,
    funds?.map(r=>[r.date,r.main]),noLimit,shapeConfig.glueSpread,shapeConfig.volRatio,patternReason,patternContext,
    original.map(c=>[c.label,c.quoteAt,c.version]),
    native.map(s=>[s.type,s.logic,s.risk,s.invalidWhen,s.version,s.signalId,s.conditionIdentity])]);
   function run(checks){
-   capturePatternChecks(checks,{stock:q,rows:patternRows,config:shapeConfig,reason:patternReason});
+   capturePatternChecks(checks,{stock:adjustedShapes?{code:q.code,name:q.name}:q,rows:patternRows,config:shapeConfig,reason:patternReason});
+   if(adjustedShapes&&checks?.patternChecks){
+    for(const r of checks.patternChecks){r.historyBasis='qfq';r.historyThrough=patternRows.at(-1).date;}
+   }
    if(!eligible)return [];
    const out=[],add=(id,family,label,reason,risk,invalidWhen)=>out.push({id:'radar/'+id,family,label,reason,risk:risk||'流动性、公司风险与正式参与资格仍需原风控核验',invalidWhen,kind:'live-observation',source:q.quoteSource,importance:3});
    if(markRule(checks,'radar/market-discovery',admittedHere))add('market-discovery','intraday','原全市场异动筛查','原监控规则：涨幅2~8%、速度为正、换手2~15%、成交额≥2亿、流通市值≥35亿。','这些条件是行情观察，不证明持续上涨。','不再满足原全市场异动筛查或行情超过15秒');

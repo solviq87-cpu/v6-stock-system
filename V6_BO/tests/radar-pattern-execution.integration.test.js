@@ -132,3 +132,45 @@ test('malformed six-pattern summaries are withheld without erasing valid origina
  const legacy=clone(b.finish());delete legacy.patternExecution;
  assert.equal(projectRuleBatch(legacy,{received:1,qualified:1}).patternExecution,null);
 });
+
+function providerSeries(src='tx'){
+ return {src,adjust:'qfq',frequency:'1d',receivedAt:now-1500,volumeUnit:'lots',sharesPerLot:100,
+  rows:duckBars().map(({priceBasis,...r})=>r)};
+}
+test('original provider daily windows can support the six closed-bar targets without lending adjusted prices to live rules',()=>{
+ for(const src of ['tx','em','ths']){
+  const q=quote(),h=providerSeries(src),e=evaluator(q,h),p=e.prepare(q),checks=createRuleChecks();
+  const noHistory=run(null,q);
+  assert.deepEqual(p.run(checks),noHistory.matches);
+  assert.deepEqual(Object.keys(checks).map(k=>checks[k]),Object.keys(noHistory.checks).map(k=>noHistory.checks[k]));
+  assert.ok(p.key);
+  const direct=run(duckBars()).checks.patternChecks;
+  assert.deepEqual(checks.patternChecks.map(r=>[r.id,r.version,r.status]),direct.map(r=>[r.id,r.version,r.status]));
+  assert.equal(checks.patternChecks.find(r=>r.id==='research/old-duck-head').status,'pass');
+  assert.ok(checks.patternChecks.every(r=>r.historyBasis==='qfq'&&r.historyThrough===h.rows.at(-1).date));
+  const b=createRadarRuleBatch(2);
+  b.record(code,'evaluated',checks);b.record('600002','reused',checks);
+  const raw=b.finish(),read=projectRuleBatch(raw,{received:2,qualified:2}).patternExecution;
+  assert.deepEqual(read.adjustedHistory,{priceBasis:'qfq',evaluated:1,reused:1,earliestEnd:h.rows.at(-1).date,latestEnd:h.rows.at(-1).date});
+  assert.equal(read.canNotify,false);assert.equal(read.canTrade,false);
+  raw.patternExecution.adjustedHistory.evaluated++;
+  assert.equal(projectRuleBatch(raw,{received:2,qualified:2}).patternExecution,null);
+  h.rows.push({...h.rows.at(-1),date:'2026-12-04',close:900,finalized:false});
+  const next=createRuleChecks();e.prepare({...q,price:800}).run(next);
+  assert.deepEqual(next.patternChecks,checks.patternChecks);
+  const previous=e.prepare(q).key;
+  h.rows[0].volume=1000;assert.notEqual(e.prepare(q).key,previous);
+ }
+});
+test('adjusted history never bypasses receipt, instrument, source, unit, basis, or withdrawal conflicts',()=>{
+ for(const mutate of [h=>h.src='demo',h=>h.receivedAt=now+20,h=>delete h.receivedAt,h=>h.frequency='1m',
+   h=>h.code='600002',h=>h.rows[2].symbol='600008',h=>h.rows.at(-1).priceBasis='unadjusted',
+   h=>h.rows.at(-1).retracted=true,h=>h.sourceConflict=true,h=>h.rows.at(-1).fixture=true,
+   h=>h.volumeUnit='shares',h=>h.adjust='hfq',h=>h.sharesPerLot=200,h=>h.source='sina']){
+  const q=quote(),h=providerSeries();mutate(h);
+  const e=evaluator(q,h),checks=createRuleChecks(),p=e.prepare(q);
+  assert.deepEqual(p.run(checks),run(null,q).matches);
+  assert.equal(p.key,null);
+  assert.ok(checks.patternChecks.every(r=>r.status==='unknown'&&!r.historyBasis));
+ }
+});
