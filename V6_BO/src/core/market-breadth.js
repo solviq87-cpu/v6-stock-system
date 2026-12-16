@@ -181,4 +181,20 @@ function currentMarketRows(input,now=Date.now()){
   quoteWindowMs:15000,scope:'collected-A-share-quote-sample',universeSize:null,missingUniverseSymbols:null,
   fullMarketCertified:false,decisionEligible:rows.length>0&&excludedSymbols===0&&invalidIdentityRows===0}};
 }
-module.exports={analyzeMarketBreadth,summarizeRecentStructure,currentMarketRows};
+// Display only. Use the exact eligible breadth population, never a second scan
+// of the unfiltered market. Exclude estimated turnover and undeclared volume units.
+function turnoverSample(rows){
+ let amountCny=0,amountCount=0,volumeLots=0,volumeCount=0;
+ for(const r of rows){
+  if(Number.isFinite(r.amount)&&r.amount>=0&&(r.amountUnit==null||r.amountUnit==='CNY')&&
+       (r.amountMethod==null||r.amountMethod==='reported')){
+   amountCny+=r.amount;amountCount++;
+  }
+  if(Number.isFinite(r.volume)&&r.volume>=0&&['lots','shares','share'].includes(r.volumeUnit)){
+   volumeLots+=r.volumeUnit==='lots'?r.volume:r.volume/100;volumeCount++;
+  }
+ }
+ return {amountCount,volumeCount,amountCny:amountCount&&Number.isFinite(amountCny)?amountCny:null,
+   volumeLots:volumeCount&&Number.isFinite(volumeLots)?volumeLots:null};
+}
+module.exports={turnoverSample,analyzeMarketBreadth,summarizeRecentStructure,currentMarketRows};

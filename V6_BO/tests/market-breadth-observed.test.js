@@ -53,3 +53,14 @@ test('withdrawn or malformed market evidence cannot contribute to qualified brea
  assert.equal(descriptive.canTrade,false);
  assert.equal(analyzeMarketBreadth(synthetic,cfg).decisionUsable,false);
 });
+
+test('sample amounts exclude estimates and volumes require explicit units',()=>{
+ const {turnoverSample}=require('../src/core/market-breadth');
+ assert.deepEqual(turnoverSample([
+  {amount:20,volume:1,volumeUnit:'lots'},
+  {amount:50,amountMethod:'close-times-volume-estimate',volume:250,volumeUnit:'shares'},
+  {amount:99,amountUnit:'USD',volume:50}
+ ]),{amountCount:1,amountCny:20,volumeLots:3.5,volumeCount:2});
+ assert.equal(turnoverSample([]).amountCny,null);
+ assert.equal(turnoverSample([{amount:0}]).amountCny,0);
+});

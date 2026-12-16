@@ -34,7 +34,7 @@ function fixture() {
   fs.writeFileSync(path.join(dir, 'nova/app.js'), 'console.log(1);');
   fs.writeFileSync(path.join(dir, 'manifest.json'), '{}');
   const source = [
-    "const APP_VER = '20261212am';",
+    "const APP_VER = '20261217an';",
     "const CACHE_PREFIX = 'quant-dashboard-m-';",
     "const CACHE_NAME = CACHE_PREFIX + APP_VER + '-h-000000000000';",
     'const PRECACHE = ["/","/m","/manifest.json","/nova/app.js?v=1"];',
@@ -78,6 +78,6 @@ test('missing precache asset fails closed instead of hashing air', () => {
 test('assetPathFor maps entry aliases and strips cache-busting queries', () => {
   assert.equal(sw.assetPathFor('/'), 'nova/tianshu.html');
   assert.equal(sw.assetPathFor('/m'), 'nova/tianshu.html');
-  assert.equal(sw.assetPathFor('/nova/app.js?v=20261212am-x'), 'nova/app.js');
+  assert.equal(sw.assetPathFor('/nova/app.js?v=20261217an-x'), 'nova/app.js');
   assert.equal(sw.assetPathFor('/manifest.json'), 'manifest.json');
 });
