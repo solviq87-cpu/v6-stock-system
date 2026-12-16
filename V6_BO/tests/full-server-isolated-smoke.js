@@ -78,7 +78,7 @@ async function stop(child){
  if(child.exitCode===null&&child.signalCode===null){child.kill('SIGKILL');await exited;}
 }
 async function port(){return new Promise((resolve,reject)=>{const s=net.createServer();s.once('error',reject);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p));});});}
-function get(port,url,headers={}){return new Promise((resolve,reject)=>{const req=http.get({hostname:'127.0.0.1',port,path:url,headers,timeout:1000},res=>{let b='';res.on('data',c=>b+=c);res.on('end',()=>resolve({status:res.statusCode,body:b,headers:res.headers}));});req.on('error',reject);req.on('timeout',()=>req.destroy(Error('timeout')));});}
+function get(port,url,headers={}){return new Promise((resolve,reject)=>{const req=http.get({hostname:'127.0.0.1',port,path:url,headers,timeout:1000},res=>{res.setEncoding('utf8');let b='';res.on('data',c=>b+=c);res.on('end',()=>resolve({status:res.statusCode,body:b,headers:res.headers}));});req.on('error',reject);req.on('timeout',()=>req.destroy(Error('timeout')));});}
 (async()=>{
  const before=sourceDataInventory(),fixture=isolatedFixture();let child,logs='',startError;
  try {
@@ -105,7 +105,7 @@ function get(port,url,headers={}){return new Promise((resolve,reject)=>{const re
   const parsed=JSON.parse(status.body);assert.ok(typeof parsed==='object');
   assert.ok(!Object.hasOwn(parsed,'devPwd')&&!Object.hasOwn(parsed,'viewPwd'));
   const index=await get(p,'/');assert.equal(index.status,200);assert.match(index.body,/<!doctype html|<html/i);
-  for (const asset of ['/sw.js','/nova/app.js','/nova/client.js','/nova/ui.js','/nova/market.js','/nova/market-evidence.js','/nova/close-review.js','/nova/tactics.js','/nova/fayo.css']) {
+  for (const asset of ['/sw.js','/nova/tianshu-session.mjs','/nova/app.js','/nova/client.js','/nova/ui.js','/nova/market.js','/nova/market-evidence.js','/nova/close-review.js','/nova/tactics.js','/nova/fayo.css']) {
     const response=await get(p,asset);
     assert.equal(response.status,200,'release asset must be reachable: '+asset);
     assert.match(response.headers['cache-control'],/no-store/,'release asset must bypass the HTTP cache: '+asset);
@@ -123,9 +123,19 @@ function get(port,url,headers={}){return new Promise((resolve,reject)=>{const re
     assert.match(response.body,/href=["']\/nova\/fayo\.css(?:\?[^"']*)?["']/i,url+' must use the independent native stylesheet');
     assert.doesNotMatch(response.body,/<iframe\b|\/assets\/(?:app|terminal-dashboard|unified-workspace|original-workspace)\.(?:js|css)/i,url+' must not silently return or embed the old interface');
   }
-  nativeEntry(index,'/');
-  // Every former entry now opens the independent product, while its concrete
-  // client route still reaches the corresponding existing business capability.
+  const approvedTianshu=fs.readFileSync(path.join(source,'public','nova','tianshu.html'),'utf8');
+  function formalEntry(response,url){
+    assert.equal(response.status,200,url+' must serve the approved TianShu product');
+    assert.match(response.headers['content-type'],/text\/html/,url+' must be HTML');
+    assert.match(response.headers['cache-control'],/no-store/,url+' must bypass HTTP cache');
+    assert.equal(nativeVersion(response),releaseVersion,url+' and authenticated service release must agree');
+    assert.equal(response.body,approvedTianshu,url+' must serve the complete approved TianShu HTML');
+    assert.doesNotMatch(response.body,/<iframe\b|\/assets\/(?:app|terminal-dashboard|unified-workspace|original-workspace)\.(?:js|css)/i,url+' must not embed a historical interface');
+  }
+  formalEntry(index,'/');
+  nativeEntry(await get(p,'/nova/index.html'),'/nova/index.html');
+  // The explicit authentication/recovery shell retains its native business map.
+  // Formal aliases now serve the complete approved MUSE product instead.
   const nativeApp=await get(p,'/nova/app.js');
   const aliasSource=nativeApp.body.match(/\bconst\s+ALIASES\s*=\s*(\{[\s\S]*?\n\});/);
   assert.ok(aliasSource,'native client must publish a concrete entry-to-workspace map');
@@ -138,9 +148,10 @@ function get(port,url,headers={}){return new Promise((resolve,reject)=>{const re
     ['/model-library.html',['lab','models']],
     ['/research.html',['lab','desk']],
   ]){
-    nativeEntry(await get(p,url),url);
-    assert.deepEqual(routes.get(url),target,url+' must retain its business destination in the new product');
+    formalEntry(await get(p,url),url);
+    assert.deepEqual(routes.get(url),target,url+' must retain its native compatibility destination');
   }
+  for(const url of ['/m','/index.html','/mobile.html','/v6-studio.html','/v6-matches.html','/v6-research.html','/v6-validation.html','/v6-paper.html','/v6-market-radar.html','/nova/'])formalEntry(await get(p,url),url);
   const workbookDenied=await get(p,'/api/research/import-workbook');
   assert.equal(JSON.parse(workbookDenied.body).locked,true,'Excel parser must require real authentication before spawning');
   const catalog=await get(p,'/assets/model-library-catalog.json');
@@ -208,7 +219,7 @@ function get(port,url,headers={}){return new Promise((resolve,reject)=>{const re
   assert.equal(JSON.parse((await get(p,'/api/quote-cross-check?code=600001',headers)).body).ok,false,'GET must never contact providers');
   const missing=await get(p,'/nonexistent-test-asset-xyz');assert.ok([200,404].includes(missing.status));
   if(offlineBoot){
-    nativeEntry(await get(p,'/m'),'/m');
+    formalEntry(await get(p,'/m'),'/m');
     const compared=JSON.parse((await post('/api/research/rule-comparison',{scores:{trendScore:80}},headers)).body);
     assert.equal(compared.ok,true);
     assert.equal(compared.analysis.rankingModified,false);
@@ -221,7 +232,7 @@ function get(port,url,headers={}){return new Promise((resolve,reject)=>{const re
     assert.ok(child.exitCode===null,'正常启动路径应保持可用');
     console.log('PASS: 正常初始化、禁止出站连接、PC/手机共用服务、缺失证据保持未知');
   }
-  console.log('PASS: 完整服务、绯曜原生入口/版本/业务路由映射、恢复资产、404与真实鉴权拒绝/登录');
+  console.log('PASS: 完整服务、16个天枢正式入口、原生认证/版本/兼容路由、恢复资产、404与真实鉴权拒绝/登录');
  } finally {
   await stop(child);
   const violations=fs.existsSync(fixture.violations)?fs.readFileSync(fixture.violations,'utf8'):'';
