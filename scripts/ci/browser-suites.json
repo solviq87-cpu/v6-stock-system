@@ -1,5 +1,8 @@
 [
   [
+    "scripts/tianshu-live-browser-check.cjs"
+  ],
+  [
     "scripts/fayo-browser-check.js"
   ],
   [
