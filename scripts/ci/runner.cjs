@@ -131,6 +131,7 @@ async function main(){fs.mkdirSync(out,{recursive:true});const cmd=process.argv[
  if(cmd==='targeted')return targeted(p);
  if(cmd==='browser')return browserBatch(p);
  if(cmd==='reuse')return reuse(p,suite);
+ if(cmd==='key'&&suite==='backend')require('./release-compatibility.cjs').verify(root,p);
  if(cmd==='key'){const id=identity(p,suite);console.log('FAYO_EVIDENCE_KEY='+hash(id));outputs({key:'fayo-evidence-v1-'+suite+'-'+hash(id)});return;}
  if(cmd==='report')return report(p,suite,process.argv[4]||'failure');
  throw Error('unknown-CI-command');
