@@ -381,7 +381,7 @@ function normalizeStock(d, receipt) {
   return {
     code: d.f12, name: d.f14,
     price, pct: numeric('f3'),
-    volume: numeric('f5'), volumeUnit:'lots', amount: numeric('f6'),
+    volume: numeric('f5'), volumeUnit:'lots', amount: numeric('f6'), amountUnit:'CNY', amountMethod:'reported',
     turnover: numeric('f8'),
     high: numeric('f15'), low: numeric('f16'), open: numeric('f17'), preClose: numeric('f18'),
     mktcap: numeric('f20'), floatCap: numeric('f21'), speed: numeric('f22'),
@@ -992,14 +992,16 @@ function _snapRefMap() {
     return usable.size ? usable : null;
   } catch (e) { return null; }
 }
-// 快照 volume 单位换算到 K线行单位。东财/腾讯快照是手、新浪是股；
+// 快照 volume 单位换算到 K线行单位。东财快照是手、新浪及腾讯科创板是股；
 // 无 volumeUnit 且来源未知时拒绝（返回 null），不猜单位写错 100 倍量能。
 function _refVolumeInKlineUnit(rows, ref) {
   const raw = Number(ref && ref.volume);
   if (!(raw > 0)) return null;
   let refUnit = ref.volumeUnit;
   if (refUnit !== 'lots' && refUnit !== 'shares') {
-    if (ref.quoteSource === 'eastmoney' || ref.quoteSource === 'tencent') refUnit = 'lots';
+    if (ref.quoteSource === 'eastmoney') refUnit = 'lots';
+    else if (ref.quoteSource === 'tencent' && /^\d{6}$/.test(ref.code||''))
+      refUnit = require('./src/core/public-market').tencentVolumeUnit(ref.code);
     else if (ref.quoteSource === 'sina') refUnit = 'shares';
     else return null;
   }
@@ -1890,7 +1892,7 @@ async function fetchKlineTx(code, days = 95) {
   //    凡是「放量/缩量/量比/大单流入」的判断，科创板票全是错的。
   //    判据：同花顺 amount/(volume*close) 在科创板上同样是 ≈100（即同花顺是「手」），
   //    而腾讯 688 段的 amount/(vol*close) ≈ 1。以下按板块归一到「手」。
-  const isSTAR = raw.startsWith('688') || raw.startsWith('689');
+  const isSTAR = require('./src/core/public-market').tencentVolumeUnit(raw)==='shares';
   const unitFix = isSTAR ? 0.01 : 1;   // 股 → 手
   const rows = arr.map(r => ({
     date: r[0], open: +r[1], close: +r[2], high: +r[3], low: +r[4],
@@ -1999,7 +2001,8 @@ async function fetchBatchSnapshotTx(codes) {
           quoteMode:'public-live-unverified',tradeDate:quoteAt?new Date(quoteAt+28800000).toISOString().slice(0,10):null,
           canNotify:quoteFreshness==='recent-unverified',
           code: m[1], name: f[1], price, pct: scaled(f[32]),
-          volume: scaled(f[6]), volumeUnit:'lots', amount: scaled(f[37], 1e4), turnover: scaled(f[38]),
+          volume: scaled(f[6]), volumeUnit:require('./src/core/public-market').tencentVolumeUnit(m[1]),
+          amount: scaled(f[37], 1e4), amountUnit:'CNY', amountMethod:'reported', turnover: scaled(f[38]),
           high: scaled(f[33]), low: scaled(f[34]), open: scaled(f[5]), preClose: scaled(f[4]),
           mktcap: scaled(f[45], 1e8), floatCap: scaled(f[44], 1e8),
           speed: null, listedDate: null, mainInflow: null, mainPct: null
@@ -2081,7 +2084,7 @@ async function fetchAllStocksSina() {
         quoteMode:'public-observation',quoteFreshness:'unknown',canTrade:false,canNotify:false,
         quoteMissingReason:'source-date-unavailable',
         price, pct: observedFlowNumber(d.changepercent),
-        volume: observedFlowNumber(d.volume), volumeUnit:'shares', amount,
+        volume: observedFlowNumber(d.volume), volumeUnit:'shares', amount, amountUnit:'CNY', amountMethod:'reported',
         turnover: observedFlowNumber(d.turnoverratio),
         high: observedFlowNumber(d.high), low: observedFlowNumber(d.low), open: observedFlowNumber(d.open), preClose: observedFlowNumber(d.settlement),
         mktcap: cap === null ? null : cap * 1e4, floatCap: floatCap === null ? null : floatCap * 1e4,

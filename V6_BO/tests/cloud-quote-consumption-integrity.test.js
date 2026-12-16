@@ -189,3 +189,14 @@ test('existing Eastmoney quote, history, auction, board and funds routes preserv
   const targets=await fixture('').route('fetchKlineEM',['1.000001']);
   assert.equal(targets[0].searchParams.get('secid'),'1.000001','explicit index identity remains unchanged');
 });
+
+test('Tencent batch reports STAR shares, other A share lots, and preserves zero and unknown values',async()=>{
+ for(const [code,field,unit,value] of [['688981','37037915','shares',37037915],['689009','0','shares',0],
+   ['600000','441482','lots',441482],['688001','','shares',null],['920001','9767','lots',9767]]){
+  const f=fixture(wire(code,at-1000,{6:field,37:'447815'},code.startsWith('92')?'bj':'sh'));
+  const [row]=await f.direct([code]);
+  assert.equal(row.volumeUnit,unit);assert.equal(row.volume,value);
+  assert.equal(row.amountUnit,'CNY');assert.equal(row.amountMethod,'reported');
+  if(code==='688981')assert.ok(row.amount/row.volume>119&&row.amount/row.volume<123);
+ }
+});

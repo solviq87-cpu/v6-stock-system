@@ -8,6 +8,7 @@
  * systems. It cannot be advertised as a complete all-strategy market universe.
  */
 const crypto = require('node:crypto');
+const {quoteMeasureFields}=require('./quote-observation-view');
 const fs = require('node:fs');
 const path = require('node:path');
 const MAX_STOCKS = 8000;
@@ -33,6 +34,7 @@ function project(item) {
   return Object.freeze({
     code,name:short(item.name,100),sector:short(item.sector,80),
     price:finite(item.price),pct:finite(item.pct),score:finite(item.score),
+    ...quoteMeasureFields(item),
     turnover:finite(item.turnover),volRatio:finite(item.volRatio),
     historyThrough:typeof item.historyThrough==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(item.historyThrough)?item.historyThrough:null,
     quoteAt:finite(item.vendorQuoteAt??item.quoteAt??item.quoteTimestamp),

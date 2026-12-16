@@ -38,7 +38,7 @@ test('Tencent raw day response cannot impersonate adjusted stock history',async(
  const start=source.indexOf('async function fetchKlineTx('),end=source.indexOf('\n}\n',start)+2;
  const fn=new Function('txMarket','txRaw','txJSON','require','Date',source.slice(start,end)+';return fetchKlineTx;');
  const daily=[['2026-11-25','10','10','11','9','100']];
- const make=payload=>fn(()=> 'sz',()=> '000001',async()=>({data:{sz000001:payload}}),()=>continuity,{now:()=>after});
+ const make=payload=>fn(()=> 'sz',()=> '000001',async()=>({data:{sz000001:payload}}),id=>id==='./src/core/public-market'?require('../src/core/public-market'):continuity,{now:()=>after});
  assert.equal(await make({day:daily})('000001'),null);
  const adjusted=await make({qfqday:daily})('000001');assert.equal(adjusted.adjust,'qfq');
  assert.equal(adjusted.rows[0].amount,100000);assert.equal(adjusted.amountMethod,'close-times-volume-estimate');

@@ -1,6 +1,6 @@
 'use strict';
 // Purpose-specific review of this exact row. No code lookup, IO, or permissions are granted here.
-const {quoteUseEligibility,quoteSourceAllowsUse,quoteSnapshotFields}=require('./quote-observation-view');
+const {quoteUseEligibility,quoteSourceAllowsUse,quoteSnapshotFields,quoteMeasureFields}=require('./quote-observation-view');
 const PURPOSES=new Set(['intraday-recommendation','dated-observation','fact-broadcast']);
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const time=value=>Number.isSafeInteger(value)&&value>0&&value<=8e15;
@@ -17,8 +17,8 @@ const activeFlag=value=>value===true||value===1||(typeof value==='string'&&!!tex
 // timestamp, notification permission, or canTrade:true for a scored candidate.
 function reviewQuoteSnapshotFields(row){
  const input=row&&typeof row==='object'?row:{};
- const copied={...quoteSnapshotFields(input)};
-  for(const field of ['mode','simulated','imported','fixture','mock','synthetic','readOnlyBackup','tradable','suspended','halt','riskWarning','isST','volume','amount','selectionEvidenceStatus','limitUpCount','streakCont','boardRiskEvidence','retracted','revoked','withdrawn','invalidated','superseded','expired','retractedAt','revokedAt','withdrawnAt','invalidatedAt','supersededAt','expiresAt','validUntil','kind','evidenceType','status','knownAt','availableAt','recordedAt']){
+ const copied={...quoteSnapshotFields(input),...quoteMeasureFields(input)};
+  for(const field of ['mode','simulated','imported','fixture','mock','synthetic','readOnlyBackup','tradable','suspended','halt','riskWarning','isST','selectionEvidenceStatus','limitUpCount','streakCont','boardRiskEvidence','retracted','revoked','withdrawn','invalidated','superseded','expired','retractedAt','revokedAt','withdrawnAt','invalidatedAt','supersededAt','expiresAt','validUntil','kind','evidenceType','status','knownAt','availableAt','recordedAt']){
   if(Object.hasOwn(input,field))copied[field]=input[field];
  }
  return copied;

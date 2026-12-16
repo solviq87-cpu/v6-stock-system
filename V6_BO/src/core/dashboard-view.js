@@ -3,7 +3,7 @@
 const number=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
 const text=v=>typeof v==='string'?v.slice(0,200):'';
 const isCode=v=>typeof v==='string'&&/^\d{6}$/.test(v);
-const {quoteObservationView,quoteUseEligibility,fundsObservationView}=require('./quote-observation-view');
+const {quoteObservationView,quoteUseEligibility,fundsObservationView,quoteMeasureFields}=require('./quote-observation-view');
 const {linkIssuerEvents}=require('../strategy/issuer-event-linkage');
 const {evaluatePlaybooks}=require('../strategy/research-playbook-engine');
 const factorPack=require('../../strategies/extended-factor-pack.json');
@@ -244,6 +244,7 @@ function pushProjection(state,rows,poolByCode,pushMeta,now){
    pushChannel:text(pushRecord?.channel||''),
    pushNote:text(pushRecord?.note||''),
    rawMessage:text(sig?.msg||''),
+    ...quoteMeasureFields(quote),
     volume:number(quote?.volume),
     amount:number(quote?.amount),
     turnover:number(quote?.turnover),
@@ -301,6 +302,7 @@ function pushProjection(state,rows,poolByCode,pushMeta,now){
    pushChannel:'',
    pushNote:'',
    rawMessage:'',
+   ...quoteMeasureFields(row),
    volume:number(row?.volume),
    amount:number(row?.amount),
    turnover:number(row?.turnover),
@@ -357,7 +359,7 @@ function originalCardQuote(row,publishedAt,now){
    !Number.isSafeInteger(q.receivedAt)||q.receivedAt>publishedAt||
    row.vendorQuoteAt!=null&&row.vendorQuoteAt!==row.quoteAt||row.quoteTimestamp!=null&&row.quoteTimestamp!==row.quoteAt||
    row.priceBasis!=null&&row.priceBasis!=='unadjusted')return null;
- return {code:row.code,price:row.price,pct:number(row.pct),quoteAt:q.quoteAt,receivedAt:q.receivedAt,
+ return {...quoteMeasureFields(row),code:row.code,price:row.price,pct:number(row.pct),quoteAt:q.quoteAt,receivedAt:q.receivedAt,
    tradeDate:q.tradeDate,quoteSource:q.quoteSource,priceBasis:row.priceBasis??null,
    quoteStatus:'recent-unverified',publishedAt,canTrade:false,canNotify:false,verifiedLive:false};
 }
@@ -405,6 +407,7 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
  const sectorCounts=new Map(Object.entries(state.ztBySector||{}).map(([name,list])=>[name,Array.isArray(list)?list.length:0]));
  const currentQuotes=currentCardQuotes(state,pool,now);
  const rows=pool.map(c=>({...quoteObservationView(c,now),priceBasis:recordedPriceBasis(c),currentQuote:currentQuotes.get(c.code)||null,code:text(c.code),name:text(c.name),price:number(c.price),pct:number(c.pct),score:number(c.score),
+   ...quoteMeasureFields(c),
    volume:number(c.volume),amount:number(c.amount),turnover:number(c.turnover),mainInflow:number(c.mainInflow),mainPct:number(c.mainPct),
    blocked:['excluded','blocked','riskBlocked','riskWarning','isST','halt','suspended','synthetic','simulated','fixture','mock','blacklisted','buyHeld','bad'].some(key=>c[key]===true)||
      !!c.heldRecord||c.tradable===false||c.selectionEvidenceStatus==='incomplete'||c.canOpen===false||c.cap==='空仓'||c.currentSourceConfirmed===false||c.decisionReview?.action==='sell',

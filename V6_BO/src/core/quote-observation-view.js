@@ -15,7 +15,8 @@ function conflictingQuoteIdentity(row){
 }
 // A conflict is not an eligible original observation, even if its timestamp is fresh.
 function explicitQuoteConflict(row){
- return invalidBooleanFlags(row,['sourceConflict','quoteSourceConflict','conflict'])||conflictingQuoteIdentity(row)||
+ return invalidBooleanFlags(row,['sourceConflict','quoteSourceConflict','conflict','volumeUnitConflict'])||conflictingQuoteIdentity(row)||
+   row?.volumeUnitConflict===true||((row?.sharesPerLot!=null||row?.volumeShares!=null)&&quoteMeasureFields(row).volumeUnitConflict===true)||
    row?.code!=null&&row?.symbol!=null&&row.code!==row.symbol||
    ['vendorQuoteAt','quoteTimestamp'].some(key=>row?.[key]!=null&&row[key]!==row.quoteAt)||
    row?.sourceConflict===true||row?.quoteSourceConflict===true||row?.conflict===true||row?.evidenceStatus==='conflict'||row?.quoteStatus==='conflict';
@@ -101,6 +102,23 @@ function quoteUseEligibility(row,now=Date.now()){
  view.canTrade=eligible&&row?.canTrade===true;
  view.canNotify=eligible&&!invalidNotify&&row?.canTrade!==false&&row?.canNotify!==false&&(row?.canNotify===true||row?.canTrade===true);
  return view;
+}
+// Preserve the exact source number and its unit. Never infer a unit from the size
+// of a volume, or borrow the current feed's unit for an undated historical row.
+function quoteMeasureFields(row){
+ if(!row||typeof row!=='object'||!Object.hasOwn(row,'volume')&&!Object.hasOwn(row,'amount'))return {};
+ const volume=Number.isFinite(row.volume)?row.volume:null;
+ const volumeUnit=['shares','share','lots'].includes(row.volumeUnit)?row.volumeUnit:null;
+ const shares=volume!=null&&volume>=0&&volumeUnit?volume*(volumeUnit==='lots'?100:1):null;
+ // Carry conflicts across repeated projections, even if the lot-size metadata is stripped.
+ const conflict=row.volumeUnitConflict===true||
+   (volumeUnit==='lots'&&row.sharesPerLot!=null&&row.sharesPerLot!==100)||
+   (row.volumeShares!=null&&row.volumeShares!==shares);
+ const amountUnit=row.amountUnit==='CNY'?'CNY':null;
+ const amountMethod=['reported','market-cap-times-turnover-estimate','close-times-volume-estimate'].includes(row.amountMethod)?row.amountMethod:null;
+ return {volume,volumeUnit,volumeShares:!conflict&&Number.isSafeInteger(shares)?shares:null,
+   ...(conflict?{volumeUnitConflict:true}:{}),
+   amount:Number.isFinite(row.amount)?row.amount:null,amountUnit,amountMethod};
 }
 // Call while copying this row's price, before it becomes a scored pool row.
 // Never look up a different snapshot by code or grant execution permission.
@@ -251,4 +269,4 @@ function valuationObservation(state,code,price,position,provided,now=Date.now())
  return {...quoteObservationView({price,quoteSource:carried?'position-last-price':'position-cost',quoteMode:kind},now),
    valuationKind:kind,missingReason:carried?'last-mark-time-unavailable':'cost-basis-fallback'};
 }
-module.exports={QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
