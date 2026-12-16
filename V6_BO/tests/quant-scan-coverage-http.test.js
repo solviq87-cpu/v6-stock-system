@@ -141,3 +141,102 @@ test('an original roster must reconcile before its denominator survives archivin
   assert.equal(store.page().snapshotId,before.snapshotId);
  }
 });
+
+test('cold and evicted daily bars are read from the existing cache once without replacing hot data or trusting unrelated histories',async t=>{
+ const f=await fixture(t,`
+   const dayBars=S.klines.get('600000');
+   const save=(code,extra={})=>fs.writeFileSync(path.join(KLINE_CACHE,code+'.json'),JSON.stringify({
+     ...dayBars,code,src:'tx',adjust:'qfq',frequency:'1d',...extra
+   }));
+   S.klines.clear();
+   save('600000',{rows:[...dayBars.rows.slice(0,-1),{...dayBars.rows.at(-1),ma5:'10'}]});
+   save('600001',{code:'600007'});
+   save('600002',{frequency:'1m'});
+   save('600003',{receivedAt:Date.now()+10000});
+   save('600004',{adjust:'hfq'});
+   save('600005',{receivedAt:Date.now()-21*60000});
+   save('600006',{rows:[...dayBars.rows.slice(0,-1),{...dayBars.rows.at(-1),symbol:'600001'}]});
+   save('600007',{rows:[...dayBars.rows.slice(0,-1),{...dayBars.rows.at(-1),volume:null}]});
+   save('600012',{rows:[...dayBars.rows.slice(0,-1),{...dayBars.rows.at(-1),turnover:'6'}]});
+   save('600008',{code:'600004'});
+   klineSet('600008',dayBars);
+   fs.writeFileSync(path.join(KLINE_CACHE,'600009.json'),'{');
+   fs.symlinkSync('600000.json',path.join(KLINE_CACHE,'600010.json'));
+   const oldGet=marketDisplaySession;
+   marketDisplaySession=(...args)=>{if(S.klines.size>1)throw Error('read enlarged the hot cache');return oldGet(...args);};
+ `,13);
+ const r=(await f.scan()).body;
+ assert.equal(r.totalScanned,2);
+ assert.equal(r.scanCoverage.diskHistory,1);
+ assert.equal(r.scanCoverage.invalidHistory,10);
+ assert.equal(r.scanCoverage.missingHistory,1);
+ assert.deepEqual(r.items.map(x=>x.code),['600000','600008']);
+ assert.equal(r.items[0].historyStorage,'disk');
+ assert.equal(r.items[1].historyStorage,'memory');
+ const page=(await f.request('/api/v6/matches')).body;
+ assert.equal(page.items[0].historyStorage,'disk');
+ assert.equal(page.scanCoverage.diskHistory,1);
+ assert.equal(page.items[0].historyReceivedAt,r.items[0].historyReceivedAt);
+ // Even after the file disappears, the same publication is served from the original scan cache.
+ fs.unlinkSync(path.join(f.tmp,'.kline_cache','600000.json'));
+ const read=(await f.request('/api/quant-picks?max=20')).body;
+ assert.deepEqual(read.scanCoverage,r.scanCoverage);
+ assert.equal((await f.request('/api/v6/matches')).body.snapshotId,page.snapshotId);
+});
+test('a cold server can capture valid daily files on its own timer with no browser or network',async t=>{
+ const f=await fixture(t,`
+  const k=S.klines.get('600000');
+  fs.writeFileSync(path.join(KLINE_CACHE,'600000.json'),JSON.stringify({...k,src:'tx',adjust:'qfq'}));
+  S.klines.clear();
+  setImmediate(async()=>{
+    const result=await warmQuantPublication(marketDisplaySession());
+    fs.writeFileSync(path.join(__dirname,'warm-test.json'),JSON.stringify({scanned:result?.totalScanned,hot:S.klines.size}));
+  });
+ `,3);
+ const file=path.join(f.tmp,'warm-test.json');
+ for(let i=0;i<60&&!fs.existsSync(file);i++)await new Promise(r=>setTimeout(r,50));
+ assert.deepEqual(JSON.parse(fs.readFileSync(file)),{scanned:1,hot:0});
+ const restored=createV6MatchesSnapshotStore({file:path.join(f.tmp,'data','v6-matches-display-snapshot.json')}).page();
+ assert.equal(restored.scanCoverage.diskHistory,1);
+ assert.equal(restored.items[0].historyStorage,'disk');
+ assert.equal(restored.scanCoverage.zeroHitsVerified,false);
+});
+test('rank across disk and memory excludes corrupt leaders before taking the top 100',async t=>{
+ const f=await fixture(t,`
+   const hot=S.klines.get('600000');
+   hot.rows.at(-5).pct=10;hot.rows.at(-6).pct=10;
+   S.stocks[0].turnover=5;
+   S.stocks[100].turnover=8;
+   S.stocks[101].turnover=20;
+   for(const i of [100,101]){
+    const {code}=S.stocks[i];
+    fs.writeFileSync(path.join(KLINE_CACHE,code+'.json'),JSON.stringify({...hot,code:i===101?'600000':code,adjust:'qfq',src:'tx'}));
+    S.klines.delete(code);
+   }
+ `,102);
+ const r=(await f.scan()).body;
+ assert.equal(r.totalScanned,101);
+ assert.equal(r.scanCoverage.invalidHistory,1);
+ const page=(await f.request('/api/v6/matches?limit=100')).body;
+ assert.equal(page.totalStocks,101);
+ assert.equal(page.items.filter(x=>x.hitIds.includes('1')).length,100);
+ assert.ok(page.items.find(x=>x.code==='600100').hitIds.includes('1'));
+ const next=(await f.request('/api/v6/matches?limit=100&cursor='+page.nextCursor)).body;
+ assert.deepEqual(next.items.map(x=>x.code),['600000']);
+ assert.equal(next.items[0].hitIds.includes('1'),false);
+});
+test('a concurrent stock generation change during disk recovery cannot publish a mixed scan',async t=>{
+ const f=await fixture(t,`
+   S.klines.delete('600000');
+   const list=fs.promises.readdir;
+   fs.promises.readdir=async(...args)=>{
+     const files=await list(...args);
+     if(args[0]===KLINE_CACHE)S.stocksVersion='b'.repeat(64);
+     return files;
+   };
+ `,16);
+ const r=(await f.request('/api/quant-picks?board=all','POST',{})).body;
+ assert.equal(r.status,'computing');assert.deepEqual(r.items,[]);
+ assert.equal((await f.request('/api/v6/matches')).body.status,'not-ready');
+ assert.equal(fs.existsSync(path.join(f.tmp,'data','v6-matches-display-snapshot.json')),false);
+});

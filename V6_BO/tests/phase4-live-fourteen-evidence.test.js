@@ -78,7 +78,7 @@ test('real server projection preserves legacy next-plan fields while using raw e
  // The production projection now preserves the original quote through this
  // real server wrapper. Load its real implementation and module, not a stub
  // that would erase provenance or weaken the fourteen-rule evidence gate.
- const f=new Function(...Object.keys(deps),body('function reviewSnapshotFields(row) {','\nfunction researchSnapshotFields')+'\n'+
+ const f=new Function(...Object.keys(deps),body('function reviewSnapshotFields(','\nfunction researchSnapshotFields')+'\n'+
   body('function nextPlanUniverse() {','\nasync function computeNextPlan')+'\n'+body('async function computeMyRules(limitN) {','\n// 竞价分时缓存（按日）')+'\nreturn {nextPlanUniverse,computeMyRules};')(...Object.values(deps));
  const original=S.ztPool[0],projected=f.nextPlanUniverse()[0];
  assert.equal(projected.limitUpCount,0);

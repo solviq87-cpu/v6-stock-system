@@ -310,7 +310,7 @@ function quantUniverse(rows,now){
  const {quoteObservationView,quoteSourceIsLiveObservation}=require('./quote-observation-view');
  const day=new Date(now+28800000).toISOString().slice(0,10);
  const counts=Object.fromEntries([...quantStages,...quantFields].map(k=>[k,0]));
- counts.receivedRows=rows.length;
+ counts.receivedRows=rows.length;counts.diskHistory=0;
  const unique=new Map(),stocks=[];
  for(const row of rows){
   if(!codeOK(row?.code)){counts.invalidIdentifiers++;continue;}
@@ -342,6 +342,8 @@ function quantCoverage(counts,evaluated,hotSectorsReady){
   if(!Number.isSafeInteger(n)||n<0||n>counts.receivedRows||quantFields.includes(key)&&n>evaluated)return null;
   clean[key]=n;
  }
+ if(counts.diskHistory!=null&&(!Number.isSafeInteger(counts.diskHistory)||counts.diskHistory<0||counts.diskHistory>evaluated))return null;
+ clean.diskHistory=counts.diskHistory??null;
  if(quantStages.reduce((sum,key)=>sum+clean[key],0)!==clean.receivedRows)return null;
  const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)?v:null;
  clean.stockSnapshotAt=Number.isSafeInteger(counts.stockSnapshotAt)&&counts.stockSnapshotAt>0?counts.stockSnapshotAt:null;

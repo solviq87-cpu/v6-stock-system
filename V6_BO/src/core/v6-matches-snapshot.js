@@ -36,6 +36,8 @@ function project(item) {
     price:finite(item.price),pct:finite(item.pct),score:finite(item.score),
     ...quoteMeasureFields(item),
     turnover:finite(item.turnover),volRatio:finite(item.volRatio),
+    historyStorage:['memory','disk'].includes(item.historyStorage)?item.historyStorage:null,
+    historyReceivedAt:Number.isSafeInteger(item.historyReceivedAt)&&item.historyReceivedAt>0?item.historyReceivedAt:null,
     historyThrough:typeof item.historyThrough==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(item.historyThrough)?item.historyThrough:null,
     quoteAt:finite(item.vendorQuoteAt??item.quoteAt??item.quoteTimestamp),
     quoteSource:short(item.quoteSource||item.source,80)||null,
