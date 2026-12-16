@@ -1,0 +1,821 @@
+--- a/deploy-gateway/release-gates.js
++++ b/deploy-gateway/release-gates.js
+@@ -51,3 +51,32 @@
+
++// Independent WorkBuddy ownership is established only during synchronous
++// construction of the original MCP. Its original tokenOK, signing, audit,
++// allowlist, handle and tool table are used without alteration. The original
++// createMcp passes its audit object by identity into this factory. A pending
++// association is single-use, confined to that owner and deleted on all exits.
++const constructing = new WeakMap();
++function createWorkBuddyMcp(options, maintenance) {
++  const {audit,targetDir,workspaceDir}=options;
++  if(!maintenance || !audit || typeof audit.verifyChain!=='function' ||
++      !audit.verifyChain().ok || constructing.has(audit) ||
++      fs.realpathSync(targetDir)!==targetDir || path.resolve(workspaceDir,'v6-fayo')!==targetDir)
++    throw Error('INVALID_MAINTENANCE_OWNER');
++  const entry={targetDir,workspaceDir,maintenance,ready:false};
++  const mcp=require('./mcp');
++  constructing.set(audit,entry);
++  try {
++    const instance=mcp.createMcp(options);
++    if(!entry.ready)throw Error('MAINTENANCE_BINDING_UNAVAILABLE');
++    return instance;
++  } finally { constructing.delete(audit); }
++}
++
+ function create(targetDir, workspaceDir, deps) {
++  const owner=deps?.audit && constructing.get(deps.audit);
++  if(owner) {
++    constructing.delete(deps.audit);
++    if(owner.targetDir!==targetDir || owner.workspaceDir!==workspaceDir)
++      throw Error('MAINTENANCE_TARGET_CHANGED');
++  }
++  deps={...deps,releaseWindow:owner?.maintenance};
+   const audit = deps && deps.audit;
+@@ -289,5 +318,12 @@
+     if(!tx||typeof tx.prepareRollbackPlan!=='function')return {ok:false,error:'保新回滚事务引擎未就绪，禁止发布'};
++    // A process that restarts itself cannot own this transaction to completion.
++    if(!tx.supportsWindow?.())return {ok:false,programMutationAttempted:false,
++      error:'INDEPENDENT_WINDOW_UNAVAILABLE',releaseReady:false};
+     if(!ctx||typeof ctx.execTool!=='function')return {ok:false,error:'发布编排缺少部署执行器'};
++    if(!audit.verifyChain().ok)return {ok:false,error:'AUDIT_CHAIN_INVALID',programMutationAttempted:false};
++    if((args.backupName!==undefined || args.backupSha256!==undefined) && (!args.backupName || !args.backupSha256))
++      return {ok:false,error:'RELEASE_BINDING_REQUIRED',programMutationAttempted:false};
+     if(typeof tx.freezeStatus!=='function'||!tx.freezeStatus().valid)return {ok:false,error:'所有权感知冻结引擎未就绪'};
+-    if(tx.isFrozen&&tx.isFrozen())return {ok:false,error:'已有冻结窗口或恢复检查点，禁止覆盖其所有权'};
++    const continuing=tx.isFrozen&&tx.isFrozen();
++    if(continuing&&(!args.taskId||!args.backupName))return {ok:false,error:'已有冻结窗口或恢复检查点，禁止覆盖其所有权'};
+     const sessionId=String(args.sessionId||'');
+@@ -298,2 +334,11 @@
+     }else task=tx.newTask({targetSha:args.targetSha,sessionId}).task;
++    if(task.sessionId!==sessionId || (args.targetSha && task.targetSha!==args.targetSha))
++      return {ok:false,error:'RELEASE_BINDING_REQUIRED',programMutationAttempted:false};
++    if(continuing||args.backupName!==undefined){
++      const held=task.captured;
++      if(!continuing||!held||tx.freezeStatus().owner!=='release:'+task.id||
++        held.backup!==args.backupName||held.sha256!==args.backupSha256||
++        held.evidence!==task.drainEvidence)return {ok:false,error:'CAPTURE_NOT_BOUND',programMutationAttempted:false};
++    }
++    let capture, recoveryReady,mutationState='COMMIT_ATTEMPTED';
+     const taskId=task.id,steps=[],owner='release:'+task.id;
+@@ -302,3 +347,13 @@
+     let mutationMayHaveStarted=false,rollbackStarted=false,unfreezeAttempted=false,baseline=null,bound=null,preflight=null;
++    let drainStarted=!!continuing;
+     function rejectBeforeWrite(error,extra){
++      // A failed capture may already have stopped some writers. Only the
++      // original owner may release that window after validating the old app.
++      if(drainStarted && ownsFreeze()){
++        const state='RECOVERY_REQUIRED',recordErrors=[];
++        try{tx.transition(taskId,{state,steps,originalRuntimeCheckPending:true});}
++        catch(e){recordErrors.push(e&&e.name||'Error');}
++        return {ok:false,error,state,taskId,steps,recordErrors,programMutationAttempted:false,
++          freezeRetained:true,originalRuntimeCheckPending:true,releaseReady:false,...extra};
++      }
+       let off={ok:false},recordErrors=[];
+@@ -313,2 +368,13 @@
+       if(!ownsFreeze())return {ok:false,error:'冻结所有权变化，禁止在其他窗口写回程序',taskId,releaseReady:false,state:'RECOVERY_REQUIRED'};
++      let stoppedBaseline;
++      try {
++        const {plan,p}=tx.recheckWindow(recoveryReady,mutationState);
++        await tx.drainWriters(plan.binding,'rollback',ownsFreeze,p.seal);
++        tx.requireStopped(tx.recheckWindow(recoveryReady,mutationState).view);
++        stoppedBaseline=tx.baselineFingerprint();
++      } catch {
++        tx.transition(taskId,{state:'RECOVERY_REQUIRED',steps});
++        return {ok:false,error:'WINDOW_OR_PROOF_LOST',taskId,releaseReady:false,
++          freezeRetained:true,state:'RECOVERY_REQUIRED',programMutationAttempted:true};
++      }
+       rollbackStarted=true;
+@@ -318,16 +384,39 @@
+       let rollback;
+-      try{rollback=await tx.rollbackProgram({confirm:true,taskId});}
++      try{rollback=await tx.rollbackProgram({confirm:true,taskId},tx.rollbackWindowGuard(recoveryReady));}
+       catch(e){rollback={ok:false,error:'独立程序回滚异常，须由原恢复入口核对',errorType:e&&e.name||'Error'};}
+       try{step('auto_program_rollback',rollback&&rollback.ok===true);}catch(e){recordErrors.push(e&&e.name||'Error');}
+-      // rollbackProgram restores program disk bytes. It does not prove old
+-      // runtime activation, complete-domain consumers or retention of new data.
+-      // Keep watchdog frozen until the original recovery owner verifies those.
+-      const restored=rollback&&rollback.ok===true;
+-      const state=restored&&!recordErrors.length?'PROGRAM_RESTORED_PENDING_RUNTIME_VALIDATION':'RECOVERY_REQUIRED';
+-      record({state,steps,rollbackActivationPending:true});
++      const restored=rollback?.ok===true&&rollback.programDiskRestored===true;
++      let runtime,reason;
++      if(restored&&!recordErrors.length){
++        try{
++          runtime=await tx.recoverOldRuntime(recoveryReady,stoppedBaseline,
++            ()=>ctx.execTool('business_acceptance',{view:'consistency'},ctx.gwToken));
++        }catch(e){reason=e.gateReason||'ORIGINAL_RUNTIME_UNVERIFIED';}
++      }
++      const pending=restored&&!recordErrors.length?'PROGRAM_RESTORED_PENDING_RUNTIME_VALIDATION':'RECOVERY_REQUIRED';
++      let state=pending;
++      if(runtime&&ownsFreeze()){
++        record({state:'ROLLBACK_VALIDATED_PENDING_UNFREEZE',steps,rollbackRuntimeEvidence:runtime.digest});
++        if(!recordErrors.length){
++          try{
++            const off=tx.freezeWrite({active:false,expectedOwner:owner});
++            if(off.ok===true)state='ROLLED_BACK';
++            else state='RECOVERY_REQUIRED';
++          }catch{state='RECOVERY_REQUIRED';}
++        }
++      }
++      record({state,steps,rollbackActivationPending:!runtime,rollbackRuntimeValidated:!!runtime});
++      if(recordErrors.length)state='RECOVERY_REQUIRED';
+       return {ok:false,error,taskId,steps,programMutationAttempted:true,autoFullRollback:rollback,
+-        programRestored:restored,rollbackRuntimeValidated:false,freezeRetained:true,
+-        full18DomainRecoveryCertified:false,releaseReady:false,state,recoveryRecordErrors:recordErrors,...extra};
++        programRestored:restored,rollbackRuntimeValidated:!!runtime,rollbackRuntime:runtime,
++        rollbackReason:reason,freezeRetained:ownsFreeze(),full18DomainRecoveryCertified:false,
++        releaseReady:false,state,recoveryRecordErrors:recordErrors,...extra};
+     }
+     try{
++      const preview=await ctx.execTool('deploy_preview',{sessionId},ctx.gwToken);
++      step('deploy_preview',preview&&preview.ok===true);
++      if(!preview||preview.ok!==true||preview.gate?.ok!==true||
++        preview.sessionId!==sessionId||preview.targetSha!==task.targetSha)return rejectBeforeWrite('统一预检拒绝；未写生产，不执行程序回滚',{preview});
++      if(!/^[a-f0-9]{40}$/.test(task.targetSha))
++        return rejectBeforeWrite('TARGET_IDENTITY_INVALID',{});
+       const fz=tx.freezeWrite({active:true,reason:owner,owner});
+@@ -335,3 +424,6 @@
+       if(fz.ok!==true)return rejectBeforeWrite('watchdog冻结未确认，禁止写入',{});
+-      preflight=releasePreflight({freeze:true});baseline=baselineFingerprint();
++      drainStarted=true;
++      capture=await tx.captureInWindow(taskId,continuing?args:null);
++      step(continuing?'reuse_bound_capture':'capture_in_window',true,{sha256:capture.sha256});
++      preflight=releasePreflight({freeze:true});baseline=preflight.baseline;
+       tx.transition(taskId,{baseline,state:'BASELINE_CAPTURED'});
+@@ -339,8 +431,5 @@
+       if(preflight.preflightPassed!==true)return rejectBeforeWrite('发布前有限门禁未通过，禁止覆盖',{preflight});
+-      bound=tx.bindBackup({id:taskId,backupName:args.backupName||preflight.latestBackup,expectedSha256:args.backupSha256});
++      bound=tx.bindBackup({id:taskId,backupName:capture?.backup||args.backupName,expectedSha256:capture?.sha256||args.backupSha256});
+       step('bind_backup',bound.ok===true);
+       if(bound.ok!==true)return rejectBeforeWrite('专属备份绑定失败',{bind:bound});
+-      const preview=await ctx.execTool('deploy_preview',{sessionId},ctx.gwToken);
+-      step('deploy_preview',preview&&preview.ok===true);
+-      if(!preview||preview.ok!==true)return rejectBeforeWrite('统一预检拒绝；未写生产，不执行程序回滚',{preview});
+       const plan=await tx.prepareRollbackPlan({id:taskId,sessionId});step('bind_rollback_plan',plan&&plan.ok===true);
+@@ -349,3 +438,3 @@
+       // the limited nine-file preflight and a metadata plan cannot authorize it.
+-      const recoveryReady=typeof tx.prewriteRecoveryReadiness==='function'?await tx.prewriteRecoveryReadiness({taskId,planDigest:plan.planDigest,baseline}):null;
++      recoveryReady=typeof tx.prewriteRecoveryReadiness==='function'?await tx.prewriteRecoveryReadiness({taskId,planDigest:plan.planDigest,baseline,capture}):null;
+       if(!recoveryReady||recoveryReady.ok!==true||recoveryReady.full18DomainRecoveryCertified!==true||recoveryReady.authoritativeWriterQuiescenceCertified!==true||recoveryReady.oldRuntimeNoLossRollbackCertified!==true)return rejectBeforeWrite('全部适用恢复/实际停写/旧运行保新证据未齐，程序未提交',{recoveryReady:recoveryReady||{ok:false,reason:'ACTUAL_INTERNAL_RECOVERY_PRODUCER_NOT_COMPLETE'}});
+@@ -354,3 +443,8 @@
+       if(!ownsFreeze())return rejectBeforeWrite('冻结所有权已变化，未提交程序',{});
+-      tx.transition(taskId,{state:'COMMIT_ATTEMPTED',steps});
++      audit.append({actor:'release',action:'prewrite.verified',ok:true,
++        detail:{taskId,digest:recoveryReady.evidenceDigest}});
++      if(audit.verifyChain().ok!==true)return rejectBeforeWrite('AUDIT_CHAIN_INVALID',{});
++      tx.recheckWindow(recoveryReady,'ROLLBACK_PLAN_BOUND',true);
++      tx.transition(taskId,{state:'COMMIT_ATTEMPTED',steps,prewriteEvidence:recoveryReady.evidenceDigest});
++      tx.recheckWindow(recoveryReady,'COMMIT_ATTEMPTED');
+       mutationMayHaveStarted=true;
+@@ -359,12 +453,29 @@
+       if(!commit||commit.ok!==true)return await failedAfterWrite('部署未通过，执行独立程序恢复并保留运行验收门禁',{commit});
++      tx.validateCommit(recoveryReady,commit);
+       tx.transition(taskId,{state:'RESTART_REQUESTED',steps});
+-      const restart=await ctx.execTool('restart_service',{confirm:true},ctx.gwToken);
++      mutationState='RESTART_REQUESTED';
++      // Restart through the owner of the original maintenance window. Calling
++      // restart_service on an already stopped server cannot resume this task.
++      const restart=await deps.releaseWindow.activate({taskId,sessionId});
+       step('restart_requested',restart&&restart.ok===true);
+       if(!restart||restart.ok!==true)return await failedAfterWrite('重启请求未确认；须核实际运行身份',{restart});
+-      await new Promise(r=>setTimeout(r,3500));
+-      const acceptance=await tx.fullAcceptance({baseline});
+-      const complete=(acceptance&&acceptance.ok===true&&acceptance.full18DomainRecoveryCertified===true&&acceptance.loadedProgramIdentityCertified===true);
++      // Only the independent owner may wait across a real process restart.
++      const deadline=performance.now()+30000;
++      let acceptance;
++      do {
++        tx.recheckWindow(recoveryReady,mutationState);
++        acceptance=await tx.fullAcceptance({baseline},recoveryReady,
++          ()=>ctx.execTool('business_acceptance',{view:'consistency'},ctx.gwToken));
++        if(!['LIMITED_CHECKS_FAILED','OLD_PROCESS_STILL_ACTIVE'].includes(acceptance.reason))break;
++        if(performance.now()>=deadline)break;
++        await new Promise(resolve=>setTimeout(resolve,250));
++      } while(performance.now()<deadline);
++      const complete=(acceptance&&acceptance.ok===true&&acceptance.oldRuntimeNoLossRollbackCertified===true&&acceptance.full18DomainRecoveryCertified===true&&acceptance.loadedProgramIdentityCertified===true);
+       step('full_acceptance',complete);
+       if(!complete)return await failedAfterWrite('运行或完整恢复证据未通过；不将有限核验冒充发布成功',{acceptance});
+-      tx.transition(taskId,{state:'VALIDATED_PENDING_UNFREEZE',steps});
++      audit.append({actor:'release',action:'restart.verified',ok:true,
++        detail:{taskId,digest:acceptance.evidenceDigest}});
++      if(!audit.verifyChain().ok)throw Error('AUDIT_CHAIN_INVALID');
++      tx.recheckWindow(recoveryReady,mutationState);
++      tx.transition(taskId,{state:'VALIDATED_PENDING_UNFREEZE',steps,acceptanceEvidence:acceptance.evidenceDigest});
+       unfreezeAttempted=true;
+@@ -372,3 +483,5 @@
+       if(off.ok!==true){tx.transition(taskId,{state:'RECOVERY_REQUIRED',steps});return {ok:false,taskId,steps,error:'watchdog原状态尚未恢复',releaseReady:false};}
+-      tx.transition(taskId,{state:'PUBLISHED',steps});
++      const published=tx.transition(taskId,{state:'PUBLISHED',steps});
++      if(!published || tx.getTask({id:taskId}).task?.state!=='PUBLISHED')
++        throw Error('FINAL_CHECKPOINT_UNCONFIRMED');
+       return {ok:true,asOf:now(),taskId,steps,sessionId,acceptance,
+@@ -377,2 +490,4 @@
+       const detail={errorType:e&&e.name||'Error'};
++      if(typeof e?.gateReason==='string' && /^[A-Z_]{1,64}$/.test(e.gateReason))
++        detail.gateReason=e.gateReason;
+       if(unfreezeAttempted)return {ok:false,error:'解除冻结后的终态回执未确认，须先对账；禁止自动程序回滚',taskId,steps,releaseReady:false,state:'FINALIZATION_REQUIRES_RECONCILIATION',...detail};
+@@ -410,2 +525,3 @@
+
++  if(owner)owner.ready=tx?.supportsWindow?.()===true;
+   return { exec, TOOL_NAMES, baselineFingerprint, BASELINE_FILES, tx, devPkg };
+@@ -413,2 +529,2 @@
+
+-module.exports = { TOOL_NAMES, create };
++module.exports = { TOOL_NAMES, create, createWorkBuddyMcp };
+--- a/deploy-gateway/release-tx.js
++++ b/deploy-gateway/release-tx.js
+@@ -388,2 +388,54 @@
+
++// Process-local admission for the original writer entrypoints. Construct
++// before accepting work. The caller must await all child work (including
++// queued writes) or register it separately. No signal handler or public API.
++function createWriterFence({id, flush}) {
++  if(typeof id!=='string'||!id||typeof flush!=='function')throw Error('WRITER_BINDING_REQUIRED');
++  const active=new Set();
++  let closed=false,accepted=0,completed=0,failed=0,closing=null,owner=null;
++  function run(work) {
++    if(closed)throw Object.assign(Error('WRITE_ADMISSION_CLOSED'),{code:'WRITE_ADMISSION_CLOSED'});
++    if(typeof work!=='function')throw Error('WRITER_CALLBACK_REQUIRED');
++    accepted++;
++    // Register before execution, even for reentrant work. Retain the entire
++    // write promise, independently of HTTP client disconnects.
++    const op=Promise.resolve().then(work);
++    active.add(op);
++    op.then(()=>{completed++;active.delete(op);},()=>{
++      if(closed)failed++;
++      completed++;active.delete(op);
++    });
++    return op;
++  }
++  async function prepare(request) {
++    if(closing||closed||request?.id!==id||typeof request.binding!=='string'||typeof request.challenge!=='string'||!/^[a-f0-9]{64}$/.test(request.binding)||!/^[a-f0-9]{64}$/.test(request.challenge)||
++      !Number.isSafeInteger(request.deadline)||request.deadline<=Date.now())throw Error('DRAIN_BINDING_INVALID');
++    closed=true;
++    owner={challenge:request.challenge,binding:request.binding};
++    const start=accepted, initial=active.size, held=owner;
++    closing=Promise.allSettled([...active]);
++    await closing;
++    if(failed||active.size||completed!==start||Date.now()>=request.deadline)throw Error('WRITES_NOT_FINISHED');
++    const flushed=await flush();
++    if(!/^[a-f0-9]{64}$/.test(flushed)||typeof flushed!=='string'||Date.now()>=request.deadline)
++      throw Error('FLUSH_NOT_VERIFIED');
++    if(owner!==held)throw Error('DRAIN_ABANDONED');
++    const stat=fs.readFileSync('/proc/self/stat','utf8');
++    return Object.freeze({id,challenge:request.challenge,binding:request.binding,pid:process.pid,
++      startTicks:stat.slice(stat.lastIndexOf(')')+2).trim().split(/\s+/)[19],
++      accepted:start,initial,completed,pending:active.size,flushed});
++  }
++  // Private cancellation only by the owner of this same, still-live writer.
++  // No reset on timeout, foreign request or unfinished write.
++  async function resume(request){
++    const held=owner;
++    if(!held||request?.id!==id||request.challenge!==held.challenge||
++      request.binding!==held.binding||active.size||failed||!closed)throw Error('RESUME_DENIED');
++    const digest=await flush();
++    if(typeof digest!=='string'||!/^[a-f0-9]{64}$/.test(digest)||owner!==held)throw Error('RESUME_DENIED');
++    owner=null;closing=null;closed=false;
++  }
++  return Object.freeze({run,prepare,resume,get closed(){return closed;},get pending(){return active.size;}});
++}
++
+ function create(targetDir, workspaceDir, deps) {
+@@ -629,3 +681,9 @@
+       if(inspectedBackup.sha256!==t.backupSha256||inspectedBackup.identity!==f03Identity(backupStat)||f03Identity(backupStat)!==f03Identity(fs.lstatSync(backupFile,{bigint:true})))throw Error('PLAN_BACKUP_CHANGED');
+-      const backupMembers=new Map(inspectedBackup.members.map(m=>[m.path,m]));if(backupMembers.get('v6-fayo/server.js')?.type!=='file')throw Error('PLAN_BACKUP_PROGRAM_ROOT');
++      const backupMembers=new Map(inspectedBackup.members.map(m=>[m.path,m]));
++      for (const rel of BASELINE_FILES) {
++        const row=backupMembers.get('v6-fayo/'+rel), source=t.baseline?.files?.[rel];
++        if(!source?.exists || row?.type!=='file' || row.size!==source.bytes ||
++            row.sha256!==source.sha256) throw Error('PLAN_BACKUP_AUTHORITY_MISMATCH');
++      }
++      if(backupMembers.get('v6-fayo/server.js')?.type!=='file')throw Error('PLAN_BACKUP_PROGRAM_ROOT');
+       for(const f of canonicalPlan.files){const m=backupMembers.get('v6-fayo/'+f.path);if(f.before.exists?(!m||m.type!=='file'||m.size!==f.before.bytes||m.sha256!==f.before.sha256):!!m)throw Error('PLAN_BACKUP_BEFORE_MISMATCH');}
+@@ -671,3 +729,3 @@
+   // 供 Guardian 独立进程直接调用。只还原程序文件白名单，保留全部数据/配置/密钥/网关。
+-  async function rollbackProgram(args) {
++  async function rollbackProgram(args,windowGuard) {
+     args=args||{};
+@@ -687,3 +745,6 @@
+     if(args.backupName!==undefined&&args.backupName!==name||args.backup!==undefined&&args.backup!==name||args.backupSha256!==undefined&&args.backupSha256!==expectedSha)return reject('ROLLBACK_CALLER_BINDING_CONFLICT');
+-    const owns=()=>{const s=freezeStatus();return s.valid&&s.active===true&&s.owner===owner;};
++    const owns=()=>{
++      const s=freezeStatus();
++      return s.valid&&s.active===true&&s.owner===owner&&(!windowGuard||windowGuard());
++    };
+     if(!owns())return reject('ROLLBACK_FREEZE_OWNER_REQUIRED');
+@@ -831,3 +892,465 @@
+   // ---------- 发布后完整验收（真实进程/版本/双端/业务API/数据）----------
+-  async function fullAcceptance(args) {
++  // Trusted facilities belong to the independent release process. Never resolve
++  // them from an MCP argument, file of flags, environment or business module.
++  const windowHost = deps && Object.hasOwn(deps, 'releaseWindow') && deps.releaseWindow;
++  const proofByObject = new WeakMap();
++  const domains = [
++    'program','settings','two-notification-settings','manual-holdings','paper-authority',
++    'paper-companion','watchlists','workspace','model-forecasts','shortline','adaptive',
++    'original-freezes','close-review','notification-ledger','risk-and-evidence',
++    'model-and-learning','research-source-history','platform-records'
++  ];
++  const hashObject = obj => sha256(Buffer.from(canonical(obj)));
++  const hexDigest = s => typeof s==='string' && /^[a-f0-9]{64}$/.test(s);
++  function requireProof(test, reason) {
++    if (!test) throw Object.assign(new Error(reason), {gateReason:reason});
++  }
++  function supportsWindow() {
++    return !!windowHost && ['inspect','exercise','observe','drain','activate'].every(k =>
++      typeof windowHost[k]==='function') && typeof windowHost.drain.prepare==='function' && typeof audit?.verifyChain==='function' &&
++      typeof audit.append==='function';
++  }
++  // Independent OS observation supplements (never replaces) the owner's
++  // writer inventory. An unexpected process using the deployment tree fails
++  // the drain even if the original PID has already exited.
++  function requireStopped(view) {
++    requireProof(view.writers.every(w=>w.state==='stopped') &&
++      Number.isSafeInteger(view.oldPid) && view.oldPid>0 &&
++      !fs.existsSync('/proc/'+view.oldPid),'WRITERS_NOT_DRAINED');
++    for(const name of fs.readdirSync('/proc')) {
++      if(!/^\d+$/.test(name))continue;
++      const proc='/proc/'+name;
++      let argv;
++      try {argv=fs.readFileSync(proc+'/cmdline','utf8').split('\0');}
++      catch(e){if(e.code==='ENOENT'||e.code==='ESRCH')continue;throw e;}
++      if(!/(^|\/)node$/.test(argv[0]) ||
++         !argv.slice(1).some(x=>/(^|\/)server\.js$/.test(x)))continue;
++      let cwd;
++      try {cwd=fs.realpathSync(proc+'/cwd');}
++      catch(e){if(e.code==='ENOENT'||e.code==='ESRCH')continue;throw e;}
++      requireProof(!argv.slice(1).some(x=>x && path.resolve(cwd,x)===path.join(targetDir,'server.js')),
++        'WRITERS_NOT_DRAINED');
++    }
++  }
++  function inspectWindow(binding, previous) {
++    requireProof(supportsWindow(), 'INDEPENDENT_WINDOW_UNAVAILABLE');
++    const view = windowHost.inspect(binding);
++    requireProof(view && view.sessionId===binding.sessionId && view.targetSha===binding.targetSha &&
++      typeof view.lease==='string' && view.lease.length>=16 &&
++      Number.isSafeInteger(view.heldSince) && view.heldSince>0 && view.heldSince<=Date.now() &&
++      Number.isSafeInteger(view.validUntil) && view.validUntil>Date.now() &&
++      view.admission==='closed' && view.inFlight===0 && view.outstandingWrites===0 &&
++      view.scope==='all-authoritative-writers' && view.executorPid===process.pid &&
++      Array.isArray(view.writers) && view.writers.length>0 &&
++      new Set(view.writers.map(w=>w.id)).size===view.writers.length &&
++      view.writers.every(w=>typeof w.id==='string' && w.id && w.pending===0 &&
++        ['stopped','drained-and-fenced'].includes(w.state)), 'WRITERS_NOT_DRAINED');
++    const seal = hashObject([view.lease,view.heldSince,view.writers.map(w=>w.id).sort(),
++      view.oldPid,String(view.oldStartTicks),view.manifestDigest,view.version]);
++    requireProof(!previous || seal===previous, 'WINDOW_CHANGED');
++    return {view,seal};
++  }
++  // Only called by the authenticated independent owner after taking the
++  // original watchdog guard. No backup argument means capture once, never
++  // silently substitute the most recent archive. No retry on source drift.
++  // WorkBuddy's private adapter collects the acknowledgements over its
++  // existing local owner channel. No success values are taken from MCP args.
++  async function drainWriters(binding,phase,stillOwned,previousSeal) {
++    const current=windowHost.inspect(binding);
++    const ids=current?.writers?.map(w=>w.id);
++    requireProof(Array.isArray(ids)&&ids.length&&new Set(ids).size===ids.length&&
++      ids.every(id=>typeof id==='string'&&id)&&current.sessionId===binding.sessionId&&
++      current.targetSha===binding.targetSha&&current.executorPid===process.pid&&
++      typeof current.lease==='string'&&current.lease.length>=16&&Number.isSafeInteger(current.heldSince)&&
++      current.heldSince>0&&current.heldSince<=Date.now()&&current.scope==='all-authoritative-writers'&&Number.isSafeInteger(current.validUntil)&&
++      current.validUntil>Date.now()&&stillOwned(),'DRAIN_OWNER_INVALID');
++    if(phase==='rollback' && current.writers.every(w=>w.state==='stopped')){
++      // The new process did not start. Do not replay the original stop.
++      const same=inspectWindow(binding,previousSeal);
++      requireStopped(same.view);
++      return same;
++    }
++    const deadline=current.validUntil;
++    const challenge=crypto.randomBytes(32).toString('hex');
++    const digest=hashObject([binding,phase,current.lease,current.heldSince,ids,challenge]);
++    const request=Object.freeze({...binding,phase,challenge,binding:digest,deadline,ids:Object.freeze(ids)});
++    let timer,acks;
++    try {
++      acks=await Promise.race([windowHost.drain.prepare(request),new Promise((_,reject)=>{
++        timer=setTimeout(()=>reject(Object.assign(Error('DRAIN_EXPIRED'),{gateReason:'DRAIN_EXPIRED'})),
++          Math.min(deadline-Date.now(),2147483647));
++      })]);
++    }finally{clearTimeout(timer);}
++    const ready=inspectWindow(binding,previousSeal);
++    const {view,seal}=ready;
++    requireProof(stillOwned()&&view.lease===current.lease&&view.heldSince===current.heldSince&&
++      view.oldPid===current.oldPid&&view.oldStartTicks===current.oldStartTicks&&Date.now()<deadline&&
++      ids.length===view.writers.length&&view.writers.every(w=>ids.includes(w.id)&&w.state==='drained-and-fenced')&&
++      Array.isArray(acks)&&acks.length===ids.length&&new Set(acks.map(a=>a.id)).size===ids.length,
++      'DRAIN_INCOMPLETE');
++    for(const row of acks){
++      const writer=view.writers.find(w=>w.id===row.id);
++      requireProof(writer&&row.challenge===challenge&&row.binding===digest&&
++        Number.isSafeInteger(row.pid)&&row.pid>0&&row.pid!==process.pid&&
++        row.pid===writer.pid&&row.startTicks===writer.startTicks&&
++        Number.isSafeInteger(row.accepted)&&row.accepted>=0&&row.accepted===row.completed&&
++        row.pending===0&&hexDigest(row.flushed),'DRAIN_UNBOUND');
++      const stat=fs.readFileSync('/proc/'+row.pid+'/stat','utf8');
++      requireProof(stat.slice(stat.lastIndexOf(')')+2).trim().split(/\s+/)[19]===row.startTicks,
++        'DRAIN_WRITER_CHANGED');
++    }
++    if(phase==='before-backup')requireProof(acks.some(row=>row.pid===view.oldPid&&
++      row.startTicks===String(view.oldStartTicks)),'ORIGINAL_WRITER_MISSING');
++    const evidence=hashObject([digest,acks]);
++    audit.append({actor:'release',action:'writers.drained',ok:true,
++      detail:{taskId:binding.taskId,phase,evidence,count:acks.length}});
++    requireProof(audit.verifyChain().ok&&stillOwned()&&Date.now()<deadline,'DRAIN_OWNER_LOST');
++    const confirmed=inspectWindow(binding,seal).view;
++    requireProof(confirmed.writers.every(w=>w.state==='drained-and-fenced'&&
++      acks.some(a=>a.id===w.id&&a.pid===w.pid&&a.startTicks===w.startTicks)),'DRAIN_WRITER_CHANGED');
++    const stopped=await windowHost.drain({...request,evidence});
++    requireProof(stopped?.ok===true&&stopped.challenge===challenge&&stillOwned()&&
++      Date.now()<deadline&&acks.every(a=>!fs.existsSync('/proc/'+a.pid)),'STOP_NOT_VERIFIED');
++    const final=inspectWindow(binding,seal);
++    requireStopped(final.view);
++    requireProof(transition(binding.taskId,{[phase==='before-backup'?'drainEvidence':'rollbackDrainEvidence']:evidence}),'DRAIN_CHECKPOINT_LOST');
++    return {...final,evidence};
++  }
++  async function captureInWindow(taskId,supplied) {
++    const task=getTask({id:taskId}).task;
++    const owns=()=>{
++      const f=freezeStatus();
++      return f.valid && f.active && f.owner==='release:'+taskId &&
++        getTask({id:taskId}).task?.state==='CREATED';
++    };
++    requireProof(task && owns(),'CAPTURE_OWNER_MISSING');
++    const binding={taskId,sessionId:task.sessionId,targetSha:task.targetSha};
++    if(supplied){
++      const {view,seal}=inspectWindow({...binding,backupName:task.captured?.backup,backupSha256:task.captured?.sha256});
++      const held=task.captured;
++      requireStopped(view);
++      requireProof(held&&held.seal===seal&&held.backup===supplied.backupName&&
++        held.sha256===supplied.backupSha256&&held.evidence===task.drainEvidence&&
++        view.backupSha256===held.sha256&&hexDigest(held.evidence),'CAPTURE_NOT_BOUND');
++      return Object.freeze(held);
++    }
++    const {view,seal,evidence}=await drainWriters(binding,'before-backup',owns);
++    const drainedAt=Date.now();
++    const ops=require('./ops-extended').create(targetDir,workspaceDir,deps);
++    const b=await ops.createBackup({confirm:true,label:taskId});
++    requireProof(b.ok && b.tarIntegrity && b.consistency?.fixedSetObservedStable &&
++      hexDigest(b.sha256) && b.consistency.sourceCollectionStartedAt>=Math.max(drainedAt,view.heldSince),
++      /^[A-Z0-9_]{1,64}$/.test(b.reason||'')?b.reason:'CAPTURE_FAILED');
++    requireStopped(inspectWindow(binding,seal).view);
++    requireProof(owns(),'CAPTURE_OWNER_LOST');
++    const captured={backup:b.backup,sha256:b.sha256,seal,evidence};
++    requireProof(transition(taskId,{captured})&&owns(),'CAPTURE_OWNER_LOST');
++    return Object.freeze(captured);
++  }
++  function taskForProof(ref, phase) {
++    const t=getTask({id:ref.taskId}).task, f=freezeStatus();
++    requireProof(t && t.id===ref.taskId && t.state===phase && f.valid && f.active &&
++      f.owner==='release:'+ref.taskId && t.rollbackPlan?.digest===ref.planDigest &&
++      hexDigest(t.baseline?.digest) && t.baseline.digest===ref.baseline.digest &&
++      baselineDigest(t.baseline.files)===t.baseline.digest &&
++      baselineDigest(ref.baseline.files)===t.baseline.digest,'TASK_OR_BASELINE_CHANGED');
++    const plan=verifyBoundRollbackPlan(t);
++    const file=path.join(workspaceDir,t.backupName);
++    requireProof(f03Identity(fs.lstatSync(file,{bigint:true}))===
++      t.rollbackPlan.backupProgramCheck.archiveIdentity,'BACKUP_REPLACED');
++    return {t,plan};
++  }
++  function checkManifest(plan, side) {
++    for(const f of plan.files) {
++      requireProof(canonical(observedProgram(f.path))===canonical({path:f.path,...f[side]}),
++        'PROGRAM_MANIFEST_CHANGED');
++    }
++  }
++  function verifyStage(t,version) {
++    const dir=path.join(workspaceDir,'.deploy-session-'+t.sessionId);
++    const meta=JSON.parse(stableProgramBytes(path.join(dir,'meta.json'),dir,8*1024*1024).bytes);
++    const expected=t.rollbackPlan.canonicalPlan.files;
++    requireProof(meta.id===t.sessionId && meta.targetSha===t.targetSha &&
++      meta.declared.length===expected.length && new Set(meta.declared.map(d=>d.path)).size===expected.length,
++      'STAGED_MANIFEST_CHANGED');
++    requireProof(meta.version===version &&
++      typeof meta.version==='string' && meta.version.length>0,'VERSION_BINDING_CHANGED');
++    const declarations=new Map(meta.declared.map(d=>[d.path,d]));
++    for(const f of expected) {
++      const d=declarations.get(f.path);
++      requireProof(d && d.sha256===f.expectedAfter.sha256 && d.size===f.expectedAfter.bytes &&
++        sha256(stableProgramBytes(path.join(dir,'files',f.path.replace(/[\\/]/g,'__')),dir).bytes)===d.sha256,
++        'STAGED_BYTES_CHANGED');
++    }
++  }
++  function domainMap(rows) {
++    requireProof(Array.isArray(rows) && rows.length===domains.length,'DOMAIN_SET_INCOMPLETE');
++    const byId=new Map(rows.map(r=>[r.id,r]));
++    requireProof(domains.every(id=>byId.has(id)),'DOMAIN_SET_MISMATCH');
++    return byId;
++  }
++  function rootsFor(drill) {
++    const map=domainMap(drill.domainRoots);
++    return domains.map(id=>{
++      const row=map.get(id);
++      requireProof(Array.isArray(row.roots) && row.roots.length &&
++        row.roots.every(r=>r.valid===true && (r.notConfigured===true && !r.configured ||
++          r.insideTarget===true && (r.exists===false && r.reason==='not-present' ||
++            r.exists===true && r.pathIsPhysical && r.physicalInsideTarget &&
++            r.completeDirectorySelection===true && r.archiveMemberCount>0 &&
++            r.archiveMemberCount===r.restoredMemberCount))), 'ROOT_COVERAGE_UNPROVEN');
++      return {id, roots:row.roots.map(r=>[r.envKey,r.pathSha256,r.exists,r.notConfigured]),
++        routeKeys:row.routeEnvironmentKeysPresent};
++    });
++  }
++  // Compare the original consumer projections on live, restored, new and
++  // rolled-back data. The extra record is created only in a disposable copy.
++  function verifyTrial(trial, request, server) {
++    requireProof(trial && trial.challenge===request.challenge &&
++      trial.bindingDigest===request.bindingDigest && trial.backupSha256===request.backupSha256 &&
++      trial.restoredManifest===request.restoredManifest &&
++      trial.beforeLoaded===server.before.sha256 && trial.afterLoaded===server.expectedAfter.sha256 &&
++      trial.rollbackLoaded===server.before.sha256 && trial.programBefore===request.beforeManifest &&
++      trial.programAfter===request.afterManifest && trial.programRolledBack===request.beforeManifest,
++      'ROLLBACK_TRIAL_UNBOUND');
++    const rows=domainMap(trial.readings);
++    let probed=false;
++    const projections=request.roots.map(root=>{
++      const r=rows.get(root.id);
++      // Program bytes are supposed to change. Authenticate each phase
++      // against its own effective manifest. Data domains still compare
++      // against their original consumer projections below.
++      if(root.id==='program'){
++        requireProof(r.rootDigest===hashObject(root) && hexDigest(r.readerDigest) &&
++          r.probeDigest===null && r.live===request.beforeManifest && r.restored===r.live &&
++          r.candidate===request.afterManifest && r.withAddition===r.candidate &&
++          r.rollback===r.live && hexDigest(r.environmentDigest) &&
++          r.environmentDigest===r.restoredEnvironmentDigest,'PROGRAM_TRIAL_MISMATCH');
++        return {id:root.id,digest:r.candidate,rootDigest:r.rootDigest,environmentDigest:r.environmentDigest};
++      }
++      const added=r.probeDigest!==null;
++      if(added) {
++        requireProof(r.probeDigest===hashObject([request.challenge,root.id]) &&
++          r.withAddition!==r.live && root.id!=='program','PRESERVATION_PROBE_INVALID');
++        probed=true;
++      } else requireProof(r.withAddition===r.live,'UNEXPLAINED_TRIAL_CHANGE');
++      requireProof(r.rootDigest===hashObject(root) && hexDigest(r.readerDigest) &&
++        hexDigest(r.live) && r.live===r.restored && r.live===r.candidate &&
++        hexDigest(r.withAddition) && r.rollback===r.withAddition &&
++        hexDigest(r.environmentDigest) && r.environmentDigest===r.restoredEnvironmentDigest,
++        'CONSUMER_OR_PRESERVATION_FAILED');
++      return {id:root.id,digest:r.live,rootDigest:r.rootDigest,environmentDigest:r.environmentDigest};
++    });
++    requireProof(probed,'PRESERVATION_PROBE_MISSING');
++    return projections;
++  }
++  async function prewriteRecoveryReadiness(ref) {
++    try {
++      const {t,plan}=taskForProof(ref,'ROLLBACK_PLAN_BOUND');
++      requireProof(hexDigest(t.drainEvidence)&&ref.capture?.evidence===t.drainEvidence,'NO_DRAIN_EVIDENCE');
++      const {view,seal}=inspectWindow(plan.binding);
++      requireStopped(view);
++      requireProof(audit.verifyChain().ok===true,'AUDIT_CHAIN_INVALID');
++      const manifest=hashObject(t.rollbackPlan.canonicalPlan.files.map(f=>[f.path,f.expectedAfter.bytes,f.expectedAfter.sha256]));
++      const server=plan.files.find(f=>f.path==='server.js');
++      const entry=plan.files.find(f=>f.path==='public/nova/tianshu.html');
++      requireProof(entry?.expectedAfter.exists && entry.expectedAfter.bytes>0 &&
++        hexDigest(entry.expectedAfter.sha256),'FORMAL_ENTRY_NOT_BOUND');
++      requireProof(server?.before.exists && manifest===view.manifestDigest &&
++        (ref.capture ? ref.capture.seal===seal && ref.capture.backup===t.backupName &&
++          ref.capture.sha256===t.backupSha256 : view.backupSha256===t.backupSha256) &&
++        view.oldPid!==process.pid &&
++        Number.isSafeInteger(view.oldPid) && view.oldPid>0 && !fs.existsSync('/proc/'+view.oldPid) && /^[0-9]+$/.test(view.oldStartTicks) &&
++        Date.parse(t.backupMtime)>=view.heldSince && Date.parse(t.backupMtime)<=Date.now(),
++        'WINDOW_BINDING_INVALID');
++      const ops=require('./ops-extended').create(targetDir,workspaceDir,deps);
++      const verified=await ops.verifyAny({backup:t.backupName});
++      requireProof(verified.ok && verified.tarIntegrity && verified.sha256===t.backupSha256 &&
++        verified.bytes===t.backupBytes && verified.fileCount===t.rollbackPlan.backupProgramCheck.archiveMembers,
++        'BACKUP_VERIFICATION_FAILED');
++      const drill=await ops.restoreAny({backup:t.backupName,files:['.']});
++      requireProof(drill.ok && drill.backup===t.backupName && drill.archive?.sha256===t.backupSha256 &&
++        drill.archive.members===verified.fileCount && drill.directories?.['.']?.complete &&
++        drill.restoredManifest?.complete && drill.restoredDirectoryManifest?.complete &&
++        drill.restoredManifest.files+drill.restoredDirectoryManifest.directories===verified.fileCount &&
++        drill.originalReaders?.rejectedReaders===0 &&
++        hexDigest(drill.restoredManifest.sha256),'FULL_RESTORE_FAILED');
++      const roots=rootsFor(drill);
++      const isolatedRoot=path.join(drill.drillDir,'v6-fayo');
++      requireProof(fs.realpathSync(isolatedRoot)===isolatedRoot &&
++        !f03Inside(targetDir,isolatedRoot) && !f03Inside(isolatedRoot,targetDir) &&
++        (fs.statSync(drill.drillDir).mode & 0o077)===0,'DRILL_NOT_ISOLATED');
++      for(const rel of BASELINE_FILES) {
++        const restored=f03FileDigest(path.join(isolatedRoot,rel),isolatedRoot);
++        requireProof(restored.sha256===t.baseline.files[rel].sha256,'AUTHORITY_DRILL_MISMATCH');
++      }
++      const request={challenge:crypto.randomBytes(32).toString('hex'),bindingDigest:hashObject([plan.binding,ref.planDigest,t.baseline.digest,seal,t.drainEvidence]),
++        backupSha256:t.backupSha256,restoredManifest:drill.restoredManifest.sha256,roots,
++        beforeManifest:hashObject(plan.files.map(f=>[f.path,f.before])),
++        afterManifest:hashObject(plan.files.map(f=>[f.path,f.expectedAfter]))};
++      const trial=await windowHost.exercise(JSON.parse(JSON.stringify(request)),isolatedRoot);
++      const projections=verifyTrial(trial,request,server);
++      const ticket=Object.freeze({ok:true,full18DomainRecoveryCertified:true,
++        authoritativeWriterQuiescenceCertified:true,oldRuntimeNoLossRollbackCertified:true,
++        evidenceDigest:hashObject([request,trial])});
++      const saved={ref,seal,projections,beforeManifest:request.beforeManifest,version:view.version,bindingDigest:request.bindingDigest,oldPid:view.oldPid,
++        oldTicks:String(view.oldStartTicks),serverHash:server.expectedAfter.sha256};
++      proofByObject.set(ticket,saved);
++      recheckWindow(ticket,'ROLLBACK_PLAN_BOUND');
++      return ticket;
++    } catch(e) {
++      return {ok:false,reason:e.gateReason||'RECOVERY_PROOF_UNAVAILABLE',releaseReady:false};
++    }
++  }
++  function rollbackWindowGuard(ticket){
++    const {plan,p}=recheckWindow(ticket,'RECOVERY_IN_PROGRESS');
++    return ()=>{
++      try{
++        const {view}=inspectWindow(plan.binding,p.seal);
++        return view.writers.every(w=>w.state==='stopped');
++      }catch{return false;}
++    };
++  }
++  function recheckWindow(ticket,state,before=false) {
++    const p=proofByObject.get(ticket);
++    requireProof(p,'NO_INTERNAL_PROOF');
++    const {t,plan}=taskForProof(p.ref,state);
++    requireProof(t.drainEvidence===p.ref.capture.evidence,'DRAIN_EVIDENCE_CHANGED');
++    if(state!=='ROLLBACK_PLAN_BOUND')
++      requireProof(t.prewriteEvidence===ticket.evidenceDigest,'PREWRITE_CHECKPOINT_CHANGED');
++    if(before) {
++      verifyStage(t,p.version);
++      checkManifest(plan,'before');
++      requireProof(baselineFingerprint().digest===t.baseline.digest,'AUTHORITY_CHANGED');
++    }
++    const {view}=inspectWindow(plan.binding,p.seal);
++    if(before||state==='COMMIT_ATTEMPTED'||state==='ROLLBACK_PLAN_BOUND')requireStopped(view);
++    return {p,plan,t,view};
++  }
++  function validateCommit(ticket,commit) {
++    const {plan}=recheckWindow(ticket,'COMMIT_ATTEMPTED');
++    requireProof(commit?.ok===true && commit.feishuContinuity===true &&
++      commit.sessionId===plan.binding.sessionId && commit.code===200 &&
++      Array.isArray(commit.written) && commit.written.length===plan.files.length,'COMMIT_NOT_VERIFIED');
++    const written=new Map(commit.written.map(r=>[r.path,r]));
++    for(const f of plan.files) {
++      const row=written.get(f.path);
++      requireProof(row?.sha256===f.expectedAfter.sha256 && row.bytes===f.expectedAfter.bytes,'COMMIT_CONTENT_MISMATCH');
++    }
++    checkManifest(plan,'expectedAfter');
++  }
++  async function verifyBusinessFingerprints(readBusiness){
++    // Read through the original authenticated MCP only. No credentials,
++    // request headers or caller-supplied success flags enter the proof.
++    const business=await readBusiness();
++    const rows=business?.sources?.consistency?.accountFingerprint?.files;
++    const observed=baselineFingerprint(), required=['config.json','access.json','learnall.json','pushlog.json'];
++    requireProof(business?.ok===true && business.readOnly===true && business.view==='consistency' &&
++      business.lockStatus?.locked===false && business.lockStatus?.isLockPage===false &&
++      Array.isArray(rows) && rows.length===required.length &&
++      required.every(name=>rows.some(row=>row.source===name && row.present===true &&
++        row.bytes===observed.files[name]?.bytes && hexDigest(row.sha256) &&
++        row.sha256===observed.files[name]?.sha256)), 'AUTHENTICATED_READBACK_FAILED');
++    return {ok:true,scope:'four account and history fingerprints',digest:hashObject(rows)};
++  }
++  // Restart the unmodified previous server only while this transaction
++  // still owns admission. It may serve a different page from the new UI.
++  async function recoverOldRuntime(ticket,stoppedBaseline,readBusiness){
++    const state='PROGRAM_RESTORED_PENDING_RUNTIME_VALIDATION';
++    const {p,plan,t,view}=recheckWindow(ticket,state);
++    requireStopped(view);
++    checkManifest(plan,'before');
++    requireProof(t.rollback?.programDiskRestored===true&&t.rollback.backupSha256===t.backupSha256&&
++      compareBaseline(t.baseline,stoppedBaseline).noDataLoss&&
++      compareBaseline(stoppedBaseline,baselineFingerprint()).noDataLoss&&
++      audit.verifyChain().ok,'RESTORE_IDENTITY_OR_DATA_CHANGED');
++    const original=plan.files.find(f=>f.path==='server.js').before.sha256;
++    const boot=await windowHost.activate({phase:'restore',taskId:t.id,sessionId:t.sessionId});
++    requireProof(boot?.ok===true,'ORIGINAL_ACTIVATION_FAILED');
++    const until=Math.min(view.validUntil,Date.now()+30000);
++    let observation;
++    do{
++      recheckWindow(ticket,state);
++      observation=await fullAcceptance({baseline:stoppedBaseline});
++      if(observation.limitedChecksPassed)break;
++      await new Promise(resolve=>setTimeout(resolve,250));
++    }while(Date.now()<until);
++    const {checks}=observation;
++    requireProof(observation.limitedChecksPassed&&checks.identity.serverSha256===original&&
++      checks.pc.bytes>0&&checks.mobile.bytes>0,'ORIGINAL_HEALTH_NOT_VERIFIED');
++    const current=checks.process.observations[0],pid=Number(current.pid);
++    const challenge=crypto.randomBytes(32).toString('hex');
++    const live=await windowHost.observe({phase:'restore',challenge,bindingDigest:p.bindingDigest,
++      pid,startTicks:current.startTicks});
++    requireProof(pid!==p.oldPid&&pid!==process.pid&&BigInt(current.startTicks)>BigInt(p.oldTicks)&&
++      live?.challenge===challenge&&live.bindingDigest===p.bindingDigest&&
++      live.pid===pid&&live.httpOwnerPid===pid&&live.startTicks===current.startTicks&&
++      live.loadedVersion===checks.apiHealth.version&&live.serverSha256===original,
++      'ORIGINAL_RUNTIME_MISMATCH');
++    const readings=domainMap(live.readings);
++    for(const before of p.projections){
++      const actual=readings.get(before.id);
++      requireProof(actual.digest===(before.id==='program'?p.beforeManifest:before.digest)&&
++        actual.environmentDigest===before.environmentDigest&&actual.rootDigest===before.rootDigest,
++        'ORIGINAL_READER_CHANGED');
++    }
++    await verifyBusinessFingerprints(readBusiness);
++    checkManifest(plan,'before');
++    const stat=fs.readFileSync('/proc/'+pid+'/stat','utf8');
++    requireProof(stat.slice(stat.lastIndexOf(')')+2).trim().split(/\s+/)[19]===current.startTicks&&
++      fs.realpathSync('/proc/'+pid+'/cwd')===targetDir&&
++      compareBaseline(stoppedBaseline,baselineFingerprint()).noDataLoss,'ORIGINAL_RUNTIME_CHANGED');
++    const digest=hashObject([ticket.evidenceDigest,t.backupSha256,live,stoppedBaseline.digest]);
++    audit.append({actor:'release',action:'rollback.runtime.verified',ok:true,detail:{taskId:t.id,digest}});
++    requireProof(audit.verifyChain().ok,'AUDIT_CHAIN_INVALID');
++    recheckWindow(ticket,state);
++    return {digest,pid,version:live.loadedVersion};
++  }
++  async function certifyRestart(ticket,checks,allOk,readBusiness) {
++    const {p,plan,t}=recheckWindow(ticket,'RESTART_REQUESTED');
++    const entry=plan.files.find(f=>f.path==='public/nova/tianshu.html')?.expectedAfter;
++    if(checks.apiHealth.http===200 && !checks.apiHealth.error)
++      requireProof(checks.apiHealth.valid && checks.apiHealth.version===checks.identity.version,
++        'RUNTIME_STATUS_MISMATCH');
++    for(const response of [checks.pc,checks.mobile]){
++      if(response.http===200 && !response.error)
++        requireProof(entry?.exists && response.sha256===entry.sha256 &&
++          response.bytes===entry.bytes,'FORMAL_ENTRY_MISMATCH');
++    }
++    requireProof(checks.identity.serverSha256===p.serverHash,'INSTALLED_SERVER_CHANGED');
++    requireProof(checks.continuity.noDataLoss===true,'RESTART_CONTINUITY_FAILED');
++    requireProof(allOk,'LIMITED_CHECKS_FAILED');
++    const current=checks.process.observations[0];
++    const pid=Number(current.pid);
++    requireProof(pid!==p.oldPid && pid!==process.pid &&
++      BigInt(current.startTicks)>BigInt(p.oldTicks) &&
++      !fs.existsSync('/proc/'+p.oldPid),'OLD_PROCESS_STILL_ACTIVE');
++    const challenge=crypto.randomBytes(32).toString('hex');
++    const live=await windowHost.observe({challenge,bindingDigest:p.bindingDigest,pid,startTicks:current.startTicks});
++    requireProof(live && live.challenge===challenge && live.bindingDigest===p.bindingDigest &&
++      live.pid===pid && live.startTicks===current.startTicks && live.httpOwnerPid===pid &&
++      live.serverSha256===p.serverHash && live.targetSha===t.targetSha &&
++      typeof live.loadedVersion==='string' && !!live.loadedVersion &&
++      live.loadedVersion===checks.identity.version,
++      'LOADED_IDENTITY_MISMATCH');
++    checks.authenticatedReadback=await verifyBusinessFingerprints(readBusiness);
++    const observations=domainMap(live.readings);
++    for(const before of p.projections) {
++      const after=observations.get(before.id);
++      requireProof(after.digest===before.digest && after.environmentDigest===before.environmentDigest &&
++        after.rootDigest===before.rootDigest,'RESTART_CONSUMER_CHANGED');
++    }
++    checkManifest(plan,'expectedAfter');
++    requireProof(compareBaseline(t.baseline,baselineFingerprint()).noDataLoss,'RESTART_CONTINUITY_FAILED');
++    const stat=fs.readFileSync('/proc/'+pid+'/stat','utf8');
++    requireProof(stat.slice(stat.lastIndexOf(')')+2).trim().split(/\s+/)[19]===current.startTicks &&
++      fs.realpathSync('/proc/'+pid+'/cwd')===targetDir,'RESTART_PROCESS_CHANGED');
++    recheckWindow(ticket,'RESTART_REQUESTED');
++    requireProof(audit.verifyChain().ok===true,'AUDIT_CHAIN_INVALID');
++    return {ok:true,checks,asOf:now(),limitedChecksPassed:true,scope:'bound-release',
++      loadedProgramIdentityCertified:true,full18DomainRecoveryCertified:true,
++      oldRuntimeNoLossRollbackCertified:true,releaseReady:true,evidenceDigest:hashObject([ticket.evidenceDigest,live,checks.authenticatedReadback.digest,checks.pc.sha256,checks.mobile.sha256,checks.apiHealth.version])};
++  }
++
++  async function fullAcceptance(args, ticket, readBusiness) {
+     const checks = {};
+@@ -861,3 +1384,3 @@
+     checks.identity = {
+-      version: (srvStr.match(/20\d{6}[a-z]{2}/) || [])[0] || null,
++      version: (srvStr.match(/^\s*const\s+APP_VER\s*=\s*['"](20\d{6}[a-z]{2})['"]/m) || [])[1] || null,
+       serverSha256: sha256(srv),
+@@ -876,3 +1399,15 @@
+               if(bytes>8*1024*1024){finish({error:'RESPONSE_LIMIT',http:res.statusCode});res.destroy();req.destroy();return;}chunks.push(b);});
+-            res.on('end', () => {if(finished)return;const raw=Buffer.concat(chunks).toString('utf8');finish({ http: res.statusCode, bytes, locked: /访问码|访问密码|access.?code/i.test(raw) });});
++            res.on('end', () => {
++              if(finished)return;
++              const raw=Buffer.concat(chunks);
++              if(path!=='/api/lock/status')
++                return finish({http:res.statusCode,bytes,sha256:sha256(raw)});
++              let body;
++              try{body=JSON.parse(raw.toString('utf8'));}catch{}
++              const valid=!!body && !body.error && body.ok!==false &&
++                !body.locked && !body.needPassword && typeof body.hasPassword==='boolean' &&
++                ['primary','replica'].includes(body.pushRole) &&
++                typeof body.appVer==='string' && /^20\d{6}[a-z]{2}$/.test(body.appVer);
++              finish({http:res.statusCode,bytes,valid,version:valid?body.appVer:null});
++            });
+             res.on('error',()=>finish({error:'RESPONSE_ERROR'}));res.on('aborted',()=>finish({error:'RESPONSE_ABORTED'}));
+@@ -888,6 +1423,6 @@
+     checks.mobile = await httpCheck('/m');
+-    checks.apiHealth = await httpCheck('/api/health');
++    checks.apiHealth = await httpCheck('/api/lock/status');
+     checks.endpoints = {
+       ok: !checks.pc.error && !checks.mobile.error && !checks.apiHealth.error &&
+-        checks.pc.http === 200 && checks.mobile.http === 200 && checks.apiHealth.http === 200 && !checks.apiHealth.locked,
++        checks.pc.http === 200 && checks.mobile.http === 200 && checks.apiHealth.http === 200 && checks.apiHealth.valid && checks.apiHealth.version===checks.identity.version,
+     };
+@@ -900,2 +1435,6 @@
+     log({ action: 'acceptance.limited', ok: allOk, detail: { version: checks.identity.version, pids: pids.length, fullAcceptancePassed:false } });
++    if (ticket) {
++      try { return await certifyRestart(ticket, checks, allOk, readBusiness); }
++      catch(e) { return {ok:false,releaseReady:false,reason:e.gateReason||'POST_RESTART_UNVERIFIED'}; }
++    }
+     return { ok:false, limitedChecksPassed:allOk, asOf: now(), checks,
+@@ -928,3 +1467,3 @@
+     // 验收
+-    fullAcceptance,
++    supportsWindow, requireStopped, rollbackWindowGuard, recoverOldRuntime, drainWriters, captureInWindow, prewriteRecoveryReadiness, recheckWindow, validateCommit, fullAcceptance,
+     // 二进制
+@@ -936,2 +1475,2 @@
+
+-module.exports = { create, PROGRAM_PREFIXES, PROGRAM_FILES, BASELINE_FILES, isProgramFile };
++module.exports = { create, createWriterFence, PROGRAM_PREFIXES, PROGRAM_FILES, BASELINE_FILES, isProgramFile };

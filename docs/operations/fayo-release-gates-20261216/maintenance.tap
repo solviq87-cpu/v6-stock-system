@@ -1,0 +1,261 @@
+TAP version 13
+# {"mode":"tamperCapture","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"err":"专属备份绑定失败","committed":0,"starts":0}
+# Subtest: tamperCapture
+ok 1 - tamperCapture
+  ---
+  duration_ms: 263.545726
+  ...
+# {"mode":"resumeCapture","fileCount":2,"success":true,"committed":1,"starts":1}
+# Subtest: resumeCapture
+ok 2 - resumeCapture
+  ---
+  duration_ms: 747.970205
+  ...
+# {"mode":"badRestore","fileCount":2,"state":"PROGRAM_RESTORED_PENDING_RUNTIME_VALIDATION","success":false,"err":"运行或完整恢复证据未通过；不将有限核验冒充发布成功","acceptance":"LOADED_IDENTITY_MISMATCH","committed":1,"starts":2}
+# Subtest: badRestore
+ok 3 - badRestore
+  ---
+  duration_ms: 799.764933
+  ...
+# {"mode":"wrongHash","fileCount":2,"state":"ROLLED_BACK","success":false,"err":"运行或完整恢复证据未通过；不将有限核验冒充发布成功","acceptance":"LOADED_IDENTITY_MISMATCH","committed":1,"starts":2}
+# Subtest: wrongHash
+ok 4 - wrongHash
+  ---
+  duration_ms: 770.459402
+  ...
+# {"mode":"postLoss","fileCount":2,"state":"ROLLED_BACK","success":false,"err":"运行或完整恢复证据未通过；不将有限核验冒充发布成功","acceptance":"RESTART_CONSUMER_CHANGED","committed":1,"starts":2}
+# Subtest: postLoss
+ok 5 - postLoss
+  ---
+  duration_ms: 719.546156
+  ...
+# {"mode":"restartDenied","fileCount":2,"state":"ROLLED_BACK","success":false,"err":"重启请求未确认；须核实际运行身份","committed":1,"starts":2}
+# Subtest: restartDenied
+ok 6 - restartDenied
+  ---
+  duration_ms: 647.616669
+  ...
+# {"mode":"unbound","fileCount":2,"success":false,"err":"CAPTURE_NOT_BOUND","committed":0,"starts":0}
+# Subtest: unbound
+ok 7 - unbound
+  ---
+  duration_ms: 114.733078
+  ...
+# {"mode":"pending","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"WRITERS_NOT_DRAINED","err":"写入前异常，生产程序未提交","committed":0,"starts":0}
+# Subtest: pending
+ok 8 - pending
+  ---
+  duration_ms: 118.222692
+  ...
+# Subtest: missingPrepare
+ok 9 - missingPrepare
+  ---
+  duration_ms: 61.660088
+  ...
+# {"mode":"lostOwner","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"DRAIN_INCOMPLETE","err":"写入前异常，生产程序未提交","committed":0,"starts":0}
+# Subtest: lostOwner
+ok 10 - lostOwner
+  ---
+  duration_ms: 108.720672
+  ...
+# {"mode":"ackAbsent","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"DRAIN_INCOMPLETE","err":"写入前异常，生产程序未提交","committed":0,"starts":0}
+# Subtest: ackAbsent
+ok 11 - ackAbsent
+  ---
+  duration_ms: 117.500571
+  ...
+# {"mode":"staleAck","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"DRAIN_UNBOUND","err":"写入前异常，生产程序未提交","committed":0,"starts":0}
+# Subtest: staleAck
+ok 12 - staleAck
+  ---
+  duration_ms: 132.815762
+  ...
+# {"mode":"flushFail","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"err":"写入前异常，生产程序未提交","committed":0,"starts":0}
+# Subtest: flushFail
+ok 13 - flushFail
+  ---
+  duration_ms: 137.278561
+  ...
+# {"mode":"wrongPid","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"DRAIN_UNBOUND","err":"写入前异常，生产程序未提交","committed":0,"starts":0}
+# Subtest: wrongPid
+ok 14 - wrongPid
+  ---
+  duration_ms: 136.003994
+  ...
+# {"mode":"missing","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"DOMAIN_SET_INCOMPLETE","err":"全部适用恢复/实际停写/旧运行保新证据未齐，程序未提交","committed":0,"starts":0}
+# Subtest: missing
+ok 15 - missing
+  ---
+  duration_ms: 498.426173
+  ...
+# {"mode":"loss","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"CONSUMER_OR_PRESERVATION_FAILED","err":"全部适用恢复/实际停写/旧运行保新证据未齐，程序未提交","committed":0,"starts":0}
+# Subtest: loss
+ok 16 - loss
+  ---
+  duration_ms: 466.696214
+  ...
+# {"mode":"busy","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"WRITERS_NOT_DRAINED","err":"写入前异常，生产程序未提交","committed":0,"starts":0}
+# Subtest: busy
+ok 17 - busy
+  ---
+  duration_ms: 150.599409
+  ...
+# {"mode":"changed","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"AUTHORITY_CHANGED","err":"写入前异常，生产程序未提交","committed":0,"starts":0}
+# Subtest: changed
+ok 18 - changed
+  ---
+  duration_ms: 430.988806
+  ...
+# {"mode":"stale","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"ROLLBACK_TRIAL_UNBOUND","err":"全部适用恢复/实际停写/旧运行保新证据未齐，程序未提交","committed":0,"starts":0}
+# Subtest: stale
+ok 19 - stale
+  ---
+  duration_ms: 456.859908
+  ...
+# {"mode":"stage","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"STAGED_BYTES_CHANGED","err":"写入前异常，生产程序未提交","committed":0,"starts":0}
+# Subtest: stage
+ok 20 - stage
+  ---
+  duration_ms: 532.988665
+  ...
+# {"mode":"noConfirm","fileCount":2,"success":false,"err":"需 confirm=true 才执行正式发布编排","committed":0,"starts":0}
+# Subtest: noConfirm
+ok 21 - noConfirm
+  ---
+  duration_ms: 128.638552
+  ...
+# {"mode":"brokenAudit","fileCount":2,"success":false,"err":"AUDIT_CHAIN_INVALID","committed":0,"starts":0}
+# Subtest: brokenAudit
+ok 22 - brokenAudit
+  ---
+  duration_ms: 127.225549
+  ...
+# {"mode":"absent","fileCount":2,"success":false,"err":"INDEPENDENT_WINDOW_UNAVAILABLE","committed":0,"starts":0}
+# Subtest: absent
+ok 23 - absent
+  ---
+  duration_ms: 143.778049
+  ...
+# {"mode":"oldProgram","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"PROGRAM_TRIAL_MISMATCH","err":"全部适用恢复/实际停写/旧运行保新证据未齐，程序未提交","committed":0,"starts":0}
+# Subtest: oldProgram
+ok 24 - oldProgram
+  ---
+  duration_ms: 654.884007
+  ...
+# {"mode":"secondRelease","fileCount":2,"success":true,"committed":1,"starts":1}
+# Second release verified, separate task, session, lease and backup.
+# Subtest: secondRelease
+ok 25 - secondRelease
+  ---
+  duration_ms: 1726.689086
+  ...
+# {"mode":"managed","fileCount":2,"success":true,"committed":1,"starts":1}
+# Subtest: managed
+ok 26 - managed
+  ---
+  duration_ms: 806.958567
+  ...
+# {"mode":"revision","fileCount":2,"success":true,"committed":1,"starts":1}
+# Subtest: revision
+ok 27 - revision
+  ---
+  duration_ms: 886.803612
+  ...
+# {"mode":"mount","fileCount":2,"success":true,"committed":1,"starts":1}
+# Subtest: mount
+ok 28 - mount
+  ---
+  duration_ms: 787.177536
+  ...
+# {"mode":"valid","fileCount":2,"success":true,"committed":1,"starts":1}
+# Subtest: valid
+ok 29 - valid
+  ---
+  duration_ms: 912.763031
+  ...
+# {"mode":"captureBusy","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"STOP_NOT_VERIFIED","err":"写入前异常，生产程序未提交","committed":0,"starts":0}
+# Subtest: captureBusy
+ok 30 - captureBusy
+  ---
+  duration_ms: 162.052312
+  ...
+# {"mode":"newWriter","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"WRITERS_NOT_DRAINED","err":"写入前异常，生产程序未提交","committed":0,"starts":0}
+# Subtest: newWriter
+ok 31 - newWriter
+  ---
+  duration_ms: 243.139467
+  ...
+# {"mode":"drainDenied","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"STOP_NOT_VERIFIED","err":"写入前异常，生产程序未提交","committed":0,"starts":0}
+# Subtest: drainDenied
+ok 32 - drainDenied
+  ---
+  duration_ms: 179.03517
+  ...
+# {"mode":"lease","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"WINDOW_CHANGED","err":"全部适用恢复/实际停写/旧运行保新证据未齐，程序未提交","committed":0,"starts":0}
+# Subtest: lease
+ok 33 - lease
+  ---
+  duration_ms: 651.347617
+  ...
+# {"mode":"locked","fileCount":2,"state":"ROLLED_BACK","success":false,"err":"运行或完整恢复证据未通过；不将有限核验冒充发布成功","acceptance":"RUNTIME_STATUS_MISMATCH","committed":1,"starts":2}
+# Subtest: locked
+ok 34 - locked
+  ---
+  duration_ms: 1081.684029
+  ...
+# {"mode":"wrongPage","fileCount":2,"state":"ROLLED_BACK","success":false,"err":"运行或完整恢复证据未通过；不将有限核验冒充发布成功","acceptance":"FORMAL_ENTRY_MISMATCH","committed":1,"starts":2}
+# Subtest: wrongPage
+ok 35 - wrongPage
+  ---
+  duration_ms: 1106.955497
+  ...
+# {"mode":"staleVersion","fileCount":2,"state":"ROLLED_BACK","success":false,"err":"运行或完整恢复证据未通过；不将有限核验冒充发布成功","acceptance":"RUNTIME_STATUS_MISMATCH","committed":1,"starts":2}
+# Subtest: staleVersion
+ok 36 - staleVersion
+  ---
+  duration_ms: 1124.402934
+  ...
+# {"mode":"badJSON","fileCount":2,"state":"ROLLED_BACK","success":false,"err":"运行或完整恢复证据未通过；不将有限核验冒充发布成功","acceptance":"RUNTIME_STATUS_MISMATCH","committed":1,"starts":2}
+# Subtest: badJSON
+ok 37 - badJSON
+  ---
+  duration_ms: 1009.903548
+  ...
+# {"mode":"noReader","fileCount":2,"state":"PROGRAM_RESTORED_PENDING_RUNTIME_VALIDATION","success":false,"err":"运行或完整恢复证据未通过；不将有限核验冒充发布成功","acceptance":"AUTHENTICATED_READBACK_FAILED","committed":1,"starts":2}
+# Subtest: noReader
+ok 38 - noReader
+  ---
+  duration_ms: 1053.791685
+  ...
+# {"mode":"oldResponse","fileCount":2,"state":"ROLLED_BACK","success":false,"err":"运行或完整恢复证据未通过；不将有限核验冒充发布成功","acceptance":"LOADED_IDENTITY_MISMATCH","committed":1,"starts":2}
+# Subtest: oldResponse
+ok 39 - oldResponse
+  ---
+  duration_ms: 1108.523469
+  ...
+# {"mode":"drainFailure","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"err":"WINDOW_OR_PROOF_LOST","committed":1,"starts":1}
+# Subtest: drainFailure
+ok 40 - drainFailure
+  ---
+  duration_ms: 1003.500751
+  ...
+# Subtest: auth
+ok 41 - auth
+  ---
+  duration_ms: 171.343032
+  ...
+# {"mode":"leaseAfter","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"err":"WINDOW_OR_PROOF_LOST","committed":1,"starts":1}
+# Subtest: leaseAfter
+ok 42 - leaseAfter
+  ---
+  duration_ms: 883.491694
+  ...
+1..42
+# tests 42
+# suites 0
+# pass 42
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23441.289279
