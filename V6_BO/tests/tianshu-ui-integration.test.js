@@ -119,3 +119,23 @@ test('live-data special: mobile topbar clears the status-bar safe area', () => {
   assert.ok(!/\.topbar\{[^}]*transparent/.test(page),
     'topbar background is opaque so scrolled content cannot show through');
 });
+
+test('batch1: real quote time, no placeholder overwrite, volRatio wired', () => {
+  assert.ok(!/\$\("#pulseTime"\)\.textContent=clock\(new Date\(\)\)/.test(page),
+    'pulseTime never page clock');
+  assert.match(page, /tradeDate.*quoteSource|quoteSource.*tradeDate/s, 'index identity kept');
+  assert.match(page, /"reasons"/, 'evidenceText reads reasons[]');
+  assert.match(page, /lv\.stop/, 'levels stop/t1 read');
+  assert.ok(!/填好 apiBase/.test(page), 'no developer apiBase prompt in formal page');
+  const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+  assert.match(server, /volRatio: qratio/, 'quant picks publish volRatio field');
+});
+
+test('batch2: original 22 pools and six forms restored', () => {
+  for (const k of ['ranked','relay-first','relay-second','relay-next','movement','conditions',
+    'focused','trend','ztpre','scan','steady','smallyang','pre','buzhang','limits'])
+    assert.ok(page.includes(k), 'state pool: ' + k);
+  for (const f of ['N字反转','倍量过左峰','均线粘合','箱体突破','老鸭头','强势趋势'])
+    assert.ok(page.includes(f), 'form: ' + f);
+  assert.match(page, /POOL_ORDER/, '22 pool order present');
+});

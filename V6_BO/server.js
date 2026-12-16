@@ -14575,7 +14575,7 @@ async function quantPicksScan(opts = {}) {
         out.push({
           ...reviewSnapshotFields(s),
           code, name: s.name,
-          price, pct, turnover,
+          price, pct, turnover, volRatio: qratio,
           chipVol: _chipVol,
           score: _sm.score, rawScore: _sm.rawScore, trend: _sm.trend, trendText: _sm.trendText,
           profitRatio: profitRatio != null ? +profitRatio.toFixed(1) : null,
