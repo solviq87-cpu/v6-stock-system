@@ -1,3 +1,4 @@
+import {returnToTianshu} from './tianshu-session.mjs';
 import {createRadarNotifier} from './opportunity-radar.js';
 import {PRODUCT_GROUPS,visibleProductRows,activeProduct,distinctDestinations,workspaceSubLabel,researchNavigationIntent,createResearchNavigation} from './product-workspaces.mjs';
 import {createQuoteTrail} from './stock-timeline.js';
@@ -569,6 +570,7 @@ async function readState({manual,showSuccess,config=false,domains,invalidate=fal
  if(researchReceiptChanged){invalidateDecision();invalidate=true;if(domains)domains=[...new Set([...domains,'research','evidence','model','risk'])];}
  if(oldState&&oldState.marketClock?.day!==next.marketClock?.day)invalidateDecision();
  state=next;lastRead=Date.now();lastReadMonotonic=performance.now();online=true;
+ if(returnToTianshu({url:location.href,snapshot:incoming}))return true;
  // A missed event can be repaired by the next ordinary authority snapshot.
  if(!config&&role==='edit'&&revisionHints.shouldRead(incoming.configRevisionHint,favoritesRevision))syncConfig();
  runReadConsumer(()=>{

@@ -1,0 +1,16 @@
+{
+  "scope": "offline-disposable-real-HTTP-fixture",
+  "source": "fc32f5073b45baedd54660b9e57691c263e1fafa",
+  "existingEditSessionAvailable": true,
+  "originalAuthenticatedRequest": {
+    "http": 200,
+    "ok": true,
+    "locked": false
+  },
+  "tianshuAdapter": {
+    "status": "error",
+    "errorCode": "LOCKED"
+  },
+  "productionAccess": false,
+  "externalSend": false
+}

@@ -91,6 +91,7 @@ test('the native client mirrors one bounded session to both headers and cannot r
   await client.api('/api/state',{headers:{authorization:'Bearer stale-fixture', 'x-QD-token':'stale-fixture','X-Request-Id':'fixture-request'}});
   assert.equal(calls[0].url.origin,'http://fayo.test');
   assert.equal(calls[0].options.credentials,'same-origin');
+  assert.equal(calls[0].options.redirect,'error');
   assert.equal(calls[0].options.headers.Authorization,'Bearer fixture-current-session');
   assert.equal(calls[0].options.headers['X-QD-Token'],'fixture-current-session');
   assert.equal(calls[0].options.headers['X-Request-Id'],'fixture-request');

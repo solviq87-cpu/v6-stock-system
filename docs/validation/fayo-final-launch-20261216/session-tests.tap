@@ -1,0 +1,41 @@
+✔ weekend display retention preserves original quotes while keeping current news and does not mutate either response (21.095123ms)
+✔ an explicitly live weekday response is not silently replaced with a prior Friday pool (0.95623ms)
+✔ server market fields keep their original dates while an explicit new empty scope stays empty (1.124717ms)
+✔ retention never fabricates a Friday history when no actual prior snapshot exists (2.930129ms)
+✔ revoked authorization aborts concurrent requests and late private responses cannot return to the caller (2.352752ms)
+✔ the new transport refuses external services and URL credentials before making any request (1.34937ms)
+✔ the native client mirrors one bounded session to both headers and cannot reuse caller-supplied credentials (1.799699ms)
+✔ retained Friday cards keep their matching counts rather than presenting a false zero pool (0.663659ms)
+✔ server-owned closed-session relay and movement data preserves each original result and its own source day atomically (0.947975ms)
+✔ closed-session retention never resurrects private relay rows after explicit viewer or hidden projections (0.9545ms)
+✔ a semantic read-only denial does not revoke an otherwise valid reader session (1.071938ms)
+✔ readonly review rows and metadata remain one server-owned pair across closed-session failures and new dates (0.537598ms)
+✔ closed snapshots never restore previous identity data after auth failure or explicit role change (0.80922ms)
+✔ logout and credential rotation in another tab invalidate reads without clearing the new identity (3.593982ms)
+✔ versioned authority envelope rejects unsupported version, malformed clock and private viewer projection (2.083996ms)
+✔ permission projection changes cannot revive previous private state (0.738588ms)
+✔ committed sw.js hash matches precache content (stale-hash gate) (27.186049ms)
+✔ CLI --check passes on the committed tree and writes nothing (104.739501ms)
+✔ changing a precached asset changes the cache hash; unchanged tree is deterministic (5.079005ms)
+✔ missing precache asset fails closed instead of hashing air (3.379797ms)
+✔ assetPathFor maps entry aliases and strips cache-busting queries (0.470513ms)
+✔ TianShu consumes the existing edit session through the original client and a real local HTTP backend (1311.607514ms)
+✔ a revoked session clears private DOM and storage and returns to the original authentication entry (1068.795042ms)
+✔ logout actually ends the local session and cross-origin API bases cannot receive its token (1109.634041ms)
+✔ native authentication returns only to the fixed TianShu live entry after an accepted role snapshot (1.217103ms)
+✔ real local editor writes work and viewer denials preserve the valid view session (959.412799ms)
+✔ push self-test uses the session transport and requires explicit acceptance without sending externally (872.647893ms)
+✔ tianshu page keeps adapter layer and mock/live honesty (2.777298ms)
+✔ every filled endpoint exists as a real server route (19.77383ms)
+✔ original homepages untouched by this integration (0.982603ms)
+✔ write operations wired to real routes with OTP honesty (0.80963ms)
+✔ push wiring: investmentAssistant prefs, holdings mute, fast-stock watch (1.025299ms)
+✔ final integration: locked never success, no external fonts, holdings boolean contract (0.842654ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6625.925658
