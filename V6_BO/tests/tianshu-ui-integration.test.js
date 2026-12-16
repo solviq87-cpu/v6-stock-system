@@ -130,3 +130,12 @@ test('batch1: real quote time, no placeholder overwrite, volRatio wired', () => 
   const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
   assert.match(server, /volRatio: qratio/, 'quant picks publish volRatio field');
 });
+
+test('batch2: original 22 pools and six forms restored', () => {
+  for (const k of ['ranked','relay-first','relay-second','relay-next','movement','conditions',
+    'focused','trend','ztpre','scan','steady','smallyang','pre','buzhang','limits'])
+    assert.ok(page.includes(k), 'state pool: ' + k);
+  for (const f of ['N字反转','倍量过左峰','均线粘合','箱体突破','老鸭头','强势趋势'])
+    assert.ok(page.includes(f), 'form: ' + f);
+  assert.match(page, /POOL_ORDER/, '22 pool order present');
+});
