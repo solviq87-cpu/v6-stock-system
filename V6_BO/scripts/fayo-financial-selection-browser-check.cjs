@@ -30,7 +30,7 @@ const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
   page.on('console',message=>{if(message.type()==='error')report.consoleErrors.push({width,message:message.text()});});
   page.on('request',request=>{if(!['GET','HEAD'].includes(request.method()))report.browserWrites.push({width,method:request.method(),path:new URL(request.url()).pathname});});
   const entry={width,readings:[]};report.viewports.push(entry);views.push({page,context,entry});
-  await page.goto(origin+(width===390?'/m':'/'),{waitUntil:'domcontentloaded'});
+  await page.goto(origin+'/nova/index.html',{waitUntil:'domcontentloaded'});
   const served=await page.request.get(origin+'/nova/decision-view.mjs');assert.equal(served.status(),200);
   entry.loadedOriginalViewSha256=hash(await served.body());assert.equal(entry.loadedOriginalViewSha256,hash(fs.readFileSync(path.join(app.root,'public/nova/decision-view.mjs'))));
  }

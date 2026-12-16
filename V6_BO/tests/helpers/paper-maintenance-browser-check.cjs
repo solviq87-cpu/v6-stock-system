@@ -33,7 +33,7 @@ async function checkPaperMaintenance({browser,output}){
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():(externalRequests.push(new URL(route.request().url()).origin),route.abort()));
    await context.addInitScript(({token,role,now})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role',role);Object.defineProperty(Navigator.prototype,'onLine',{get:()=>true});const D=Date;globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{token,role,now});
    const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',error=>pageErrors.push(error.message));
-   await page.goto(origin+(width===390?'/m':'/')+'#/assets/paper');
+   await page.goto(origin+'/nova/index.html'+'#/assets/paper');
    return page;
   };
   const closePage=async()=>{await context?.close();context=null;};

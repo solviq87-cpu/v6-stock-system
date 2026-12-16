@@ -1,0 +1,173 @@
+{
+  "scope": "only nine failed existing browser suites, unmodified assertions, isolated synthetic fixtures",
+  "baseSha": "3f19130430cb5e6a828da2df329d5b384439cbe0",
+  "productionWrites": 0,
+  "results": [
+    {
+      "args": [
+        "scripts/fayo-capability-market-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 101.333,
+      "archivedLog": "docs/validation/fayo-final-launch-20261216/browser-navigation-repair/fayo-capability-market-browser-check.txt",
+      "logSha256": "9355a87787d1219bfdcf570e348d29d4978c445fcfe70640fbd278643fe6a9ff"
+    },
+    {
+      "args": [
+        "scripts/fayo-evolution-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 325.225,
+      "archivedLog": "docs/validation/fayo-final-launch-20261216/browser-navigation-repair/fayo-evolution-browser-check.txt",
+      "logSha256": "6e33f50742d130122b12711d82abad9fa10fc78ef6dad5955d5d729636091a8f"
+    },
+    {
+      "args": [
+        "scripts/fayo-theme-risk-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 14.644,
+      "archivedLog": "docs/validation/fayo-final-launch-20261216/browser-navigation-repair/fayo-theme-risk-browser.txt",
+      "logSha256": "cdee8ce9ec645101e3c13b3f0f9fa58029c1556c1195bfc7ba835953dd66e3ee"
+    },
+    {
+      "args": [
+        "tests/helpers/stage4-research-layers-browser-check.cjs"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 31.202,
+      "archivedLog": "docs/validation/fayo-final-launch-20261216/browser-navigation-repair/stage4-research-layers-browser-check.txt",
+      "logSha256": "839a1dbb06f87312ba9dde13671be70e2e489e514178b84b906aa2339e0c120f"
+    },
+    {
+      "args": [
+        "scripts/fayo-authority-cost-browser.cjs"
+      ],
+      "exitCode": 1,
+      "durationSeconds": 35.411,
+      "archivedLog": "docs/validation/fayo-final-launch-20261216/browser-navigation-repair/fayo-authority-cost-browser.txt",
+      "logSha256": "03174563605743dd75e49ad477049d2dd838e61dadcd59a263cc9684da4030f1"
+    },
+    {
+      "args": [
+        "scripts/fayo-opportunity-visual-browser.cjs"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 65.965,
+      "archivedLog": "docs/validation/fayo-final-launch-20261216/browser-navigation-repair/fayo-opportunity-visual-browser.txt",
+      "logSha256": "d56a911c7b933c379b3cd48a2738ba7990a4cf9fa60564b97534b8bfa10eb75d"
+    },
+    {
+      "args": [
+        "scripts/fayo-settings-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 43.858,
+      "archivedLog": "docs/validation/fayo-final-launch-20261216/browser-navigation-repair/fayo-settings-browser-check.txt",
+      "logSha256": "9887881f035a60edc08101577ff526805f32591ed2caf14e02905183286e8fb6"
+    },
+    {
+      "args": [
+        "scripts/fayo-assistant-browser-check.js"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 56.307,
+      "archivedLog": "docs/validation/fayo-final-launch-20261216/browser-navigation-repair/fayo-assistant-browser-check.txt",
+      "logSha256": "484919572aefa22220f4cad59fe0629de914ecbb053ab1142a75d443cd830e09"
+    },
+    {
+      "args": [
+        "scripts/fayo-financial-selection-browser-check.cjs"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 12.41,
+      "archivedLog": "docs/validation/fayo-final-launch-20261216/browser-navigation-repair/fayo-financial-selection-browser-check.txt",
+      "logSha256": "8887c74088e34f21806325731ca63ce93e6ee27597b9b8c1a755d9553a6c8d15"
+    }
+  ],
+  "reruns": [
+    {
+      "args": [
+        "scripts/fayo-authority-cost-browser.cjs"
+      ],
+      "exitCode": 0,
+      "environment": {
+        "FAYO_EXPECT_POSITION_READOUT": "1"
+      },
+      "reason": "match original existing CI environment; initial local run omitted this flag, assertions unmodified",
+      "archivedLog": "docs/validation/fayo-final-launch-20261216/browser-navigation-repair/fayo-authority-cost-browser-ci-env.txt",
+      "logSha256": "de1ae22a6565225458b3316114d952ce5b4a19fe9157d6765129423db122dcdb"
+    }
+  ],
+  "effectiveUniqueSuitesPassed": 9,
+  "firstLocalRunFailureRetained": true,
+  "physicalDevices": false,
+  "realMessagesSent": 0,
+  "changedCheckSourceFiles": [
+    {
+      "path": ".github/workflows/v6-ui-browser.yml",
+      "bytes": 15318,
+      "sha256": "f893a28a8dab5bf928633432114f12d67ebd9772cb7c408d728a84587f963ecb"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-financial-selection-browser-check.cjs",
+      "bytes": 6434,
+      "sha256": "7884a5c716d5514ef1ed987f1df84170ce6e1b033c5476202f57923fac6e939a"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-settings-browser-check.js",
+      "bytes": 22346,
+      "sha256": "e6580f5945923fc5c05d7492e2d870e7966cd53c48190892ce717669ed72a872"
+    },
+    {
+      "path": "V6_BO/scripts/fayo-theme-risk-browser.cjs",
+      "bytes": 5908,
+      "sha256": "73940ed08978225bdba790846c4aa58046a40964d0ea2687301684e5c033def5"
+    },
+    {
+      "path": "V6_BO/tests/helpers/account-protection-browser.cjs",
+      "bytes": 9713,
+      "sha256": "f4889b2472e30133411aef7bf68ba46299b6e517287b7adfbb9595ab636cb3f4"
+    },
+    {
+      "path": "V6_BO/tests/helpers/assistant-preview-empty-browser-check.cjs",
+      "bytes": 6364,
+      "sha256": "91865d2b53cfac200ab568fb074333fec6f0a57bddd7d3ed885d9dfa9fd6bb39"
+    },
+    {
+      "path": "V6_BO/tests/helpers/dividend-native-browser.cjs",
+      "bytes": 9740,
+      "sha256": "85dc67c851456740d023a0ef06b7fac8a2df100ec0e527ff5d269dcc12584b26"
+    },
+    {
+      "path": "V6_BO/tests/helpers/evolution-layout-draft-browser.cjs",
+      "bytes": 12240,
+      "sha256": "e65b7671c39ca31b642a82a9221b91d5323d861a499562bda7403d8c3b40b2af"
+    },
+    {
+      "path": "V6_BO/tests/helpers/paper-maintenance-browser-check.cjs",
+      "bytes": 14042,
+      "sha256": "48f41c88243fac94c3c05a580325d0c0e56ae2a3602032019b6349cfa0a6b969"
+    },
+    {
+      "path": "V6_BO/tests/helpers/plan-notice-browser.cjs",
+      "bytes": 6961,
+      "sha256": "51038e5fc7a683ef45bc58194447de733de942d80b5ea33c1421191d6dfa65c1"
+    },
+    {
+      "path": "V6_BO/tests/helpers/research-history-reuse-browser.cjs",
+      "bytes": 6040,
+      "sha256": "bb10a0587430a9874a7983373cb10f1fd6f837a8cc7299c982a57a457dc44916"
+    },
+    {
+      "path": "V6_BO/tests/helpers/signal-field-groups-browser-check.cjs",
+      "bytes": 11636,
+      "sha256": "6a78cc1c1e1d3d76531da0c396d537f864be44cc6535ad00351a130f6be68dde"
+    },
+    {
+      "path": "V6_BO/tests/helpers/stage4-research-layers-browser-check.cjs",
+      "bytes": 17762,
+      "sha256": "902c2a23a62c3fc1e82798111064147f56d38f2a898d3f4004783130c57afe82"
+    }
+  ]
+}

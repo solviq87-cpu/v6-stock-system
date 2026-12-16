@@ -34,7 +34,7 @@ async function checkSignalFieldGroups({browser,output,artifactHtml}={}){
     page.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))result.mutationRequests.push({method:r.method(),path:new URL(r.url()).pathname});});
     let states=0,stream=false;page.on('response',r=>{if(new URL(r.url()).pathname==='/api/stream'&&r.status()===200)stream=true;});
     const ready=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/state'&&r.status()===200&&++states>=2&&stream);
-    await page.goto(origin+(width===390?'/m':'/'));await(await ready).finished();
+    await page.goto(origin+(artifactHtml?(width===390?'/m':'/'):'/nova/index.html'));await(await ready).finished();
     const parent=page.locator('.fy-radar-preview');if(!await parent.evaluate(n=>n.open))await parent.locator(':scope > summary').click();
     const disclosure=page.locator('.fy-signal-field-disclosure');await disclosure.locator(':scope > summary').click();
     const field=page.locator('[data-signal-field]');await field.getByText(/可读唯一证券 100 只 \/ 100 组/).waitFor();

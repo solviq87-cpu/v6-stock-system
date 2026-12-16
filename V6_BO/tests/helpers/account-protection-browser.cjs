@@ -24,7 +24,7 @@ async function checkAccountProtection({browser,output}){
     await context.addInitScript(({token,now})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');const D=Date;globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{token:fixture.token,now});
     const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
     page.on('request',request=>{requests.push(request);if(new URL(request.url()).pathname==='/api/research/order-account'&&request.method()==='POST'&&!['read','reconcile'].includes(request.postDataJSON()?.action))writes.push(request.postDataJSON()?.action);});
-    await page.goto(origin+(width===390?'/m':'/')+'#/assets/authority');
+    await page.goto(origin+'/nova/index.html'+'#/assets/authority');
     const start=requests.length,isReconcile=request=>request.method()==='POST'&&new URL(request.url()).origin===origin&&new URL(request.url()).pathname==='/api/research/order-account'&&request.postDataJSON()?.action==='reconcile'&&request.postDataJSON()?.accountId==='pool';
     const awaited=page.waitForResponse(r=>requests.slice(start).includes(r.request())&&isReconcile(r.request()));
     await page.getByRole('button',{name:'读取账户',exact:true}).click();const response=await awaited,body=await response.json();await response.finished();
@@ -68,7 +68,7 @@ async function checkAccountProtection({browser,output}){
     const deniedRisk=await fixture.request('/api/research/risk-center?advanced=1','GET',null,token);assert.notEqual(deniedRisk.body?.ok,true);assert.equal(deniedRisk.body?.result,undefined);
    }
    const context=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'});await context.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');},fixture.viewerToken);
-   const page=await context.newPage();await page.goto(origin+'/m#/assets/authority');await page.getByText('这是你的私人工作区',{exact:true}).waitFor();assert.equal(await page.locator('[data-authority-reconciliation]').count(),0);assert.doesNotMatch(await page.locator('.fy-main').innerText(),/98,955|cent-rights|权益结算现金与成本金额/);await context.close();
+   const page=await context.newPage();await page.goto(origin+'/nova/index.html#/assets/authority');await page.getByText('这是你的私人工作区',{exact:true}).waitFor();assert.equal(await page.locator('[data-authority-reconciliation]').count(),0);assert.doesNotMatch(await page.locator('.fy-main').innerText(),/98,955|cent-rights|权益结算现金与成本金额/);await context.close();
    assert.deepEqual(fs.readFileSync(file),bytes);
   }finally{await fixture?.close();fs.rmSync(root,{recursive:true,force:true});}
  }

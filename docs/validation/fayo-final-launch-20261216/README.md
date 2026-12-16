@@ -64,3 +64,5 @@ MUSE回执承认的手机换绑表单、飞书通道表单、研究子卡深链�
 最终启动门禁续修：full-server-isolated-smoke 对16个正式入口逐字校验完整天枢HTML及版本/no-store，旧nativeEntry全部断言移至显式认证入口；原五项兼容路由、真实HTTP权限/登录、隔离目录和内核禁止出站检查保持。首次离线运行因末段/m仍误用nativeEntry而失败，改正后原正常初始化/缺行情保持未知全流程通过，见formal-entry-full-server-offline.log。只改测试接线，运行程序字节不变；最终准确提交远端门禁待实际结果。
 
 准确头cb72的CI49737612721为16510/16511，唯一失败为历史current摘要漂移，失败保留。仅更新原native发布研究检查器导航的current.bytes/current.sha256及上层manifest指纹，原audit/original/compressed/实验结果/条件计数不变。历史compound回执还固定旧启动helper，故恢复full-server-isolated-smoke.js为e31原字节，将已审现行启动校验完整移至full-server-release-smoke.js；CI原两个步骤仅换脚本路径、条件与断网参数不变，不重做旧实验或重复运行两套。原保存证据canonical完整验证通过（1/1，仅核验、不新增市场计算），现行正常初始化/内核断网/16正式入口/真实权限全流程通过。两项差量均独审通过，最终准确提交CI仍以PR为准。
+
+3f191304准确主CI49739724901通过：16511/16511，零失败/取消/跳过，后续21/41/27/19及现行两启动门禁全过。该头浏览器49739724312为77套68过9失败，均为被调用的旧native helper或3份漏接主脚本仍导航正式根。现只改12份检查中15处导航/变量及4条派生回执路径；产物模式原双根、专用挂载和真正离线入口保持，不改MUSE运行程序。9个失败套件在原隔离真实HTTP/worker/浏览器/合成身份中均有效通过，见browser-navigation-repair.json及原始日志；authority首次本地漏带原CI持仓开关失败保留，按原CI FAYO_EXPECT_POSITION_READOUT=1重跑通过，无断言改动。保存证据canonical验证继续通过，未新增市场计算或生产动作。独审无剩余阻断。CI仅启用原有受>=4核且>=8GiB门槛保护的双worker，77项/独占会话套件/35分钟总时限/失败门禁均保持，不新增机器或付费。最终准确头门禁以PR记录为准。
