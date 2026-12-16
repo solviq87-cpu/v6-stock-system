@@ -139,3 +139,8 @@ test('batch2: original 22 pools and six forms restored', () => {
     assert.ok(page.includes(f), 'form: ' + f);
   assert.match(page, /POOL_ORDER/, '22 pool order present');
 });
+
+test('batch4: 22-pool labels, no seven-pool residue', () => {
+  assert.ok(!/机会池七池|机会池<em>七池/.test(page), 'seven-pool label gone');
+  assert.match(page, /复盘中心 · 13 项/, 'review center present');
+});
