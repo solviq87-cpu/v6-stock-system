@@ -829,7 +829,7 @@ body.mobi .bind-row .cell::before{content:attr(data-label);display:inline-block;
   <nav class="desk-nav" aria-label="股票主线">
     <div class="nav-label">盯盘</div>
     <button data-go="home" class="active"><span class="ic">市</span><span class="lb">市场行情</span></button>
-    <button data-go="opp"><span class="ic">机</span><span class="lb">机会池七池</span></button>
+    <button data-go="opp"><span class="ic">机</span><span class="lb">机会池22池</span></button>
     <button data-go="assets"><span class="ic">仓</span><span class="lb">持仓与风控</span></button>
     <button data-go="stock"><span class="ic">股</span><span class="lb">个股详情</span></button>
     <button data-go="review"><span class="ic">盘</span><span class="lb">次日成绩单 · 复盘</span></button>
@@ -967,7 +967,7 @@ body.mobi .bind-row .cell::before{content:attr(data-label);display:inline-block;
   <!-- ================= 机会与市场 ================= -->
   <section class="view" id="view-opp">
     <div class="view-head">
-      <h1>机会池<em>七池</em></h1>
+      <h1>机会池<em>22池</em></h1>
       <p>每池标注新鲜度与状态；过期结果标黄，仅供参考。名称下方即命中依据摘要，左滑看完整证据。</p>
       <div class="rule"></div>
     </div>
@@ -981,7 +981,7 @@ body.mobi .bind-row .cell::before{content:attr(data-label);display:inline-block;
     </article>
 
     <article class="card" style="margin-top:16px">
-      <div class="card-head"><span class="card-title">六大形态（与七池分开）</span>
+      <div class="card-head"><span class="card-title">六大形态（与22池分开）</span>
         <span class="stamp warn">策略 / 研究能力 · 不与机会池混算</span></div>
       <p class="small muted" style="margin-bottom:12px">机会池是分类入口，六大形态是原策略 / 研究能力：形态命中不等于入池准入，正式 / 观察 / 研究身份以原信号为准。形态依据多来自已确认日K，与盘中报价变化分开看（演示）。</p>
       <div class="form-grid" id="formGrid"></div>
@@ -1113,7 +1113,7 @@ body.mobi .bind-row .cell::before{content:attr(data-label);display:inline-block;
     <div class="review-stats" id="reviewStats"></div>
     <article class="card">
       <div class="card-head"><span class="card-title">入选记录与到期表现</span>
-        <span class="stamp ready" id="reviewStamp">演示记录</span></div>
+        <span class="stamp ready" id="reviewStamp">待读取</span></div>
       <div style="overflow-x:auto">
       <table><thead><tr><th>股票 / 入选池</th><th class="r">选中价</th><th class="r">T+1</th><th class="r hide-m">T+3</th><th class="r hide-m">T+5</th><th class="r hide-m">T+10</th><th class="r hide-m">T+20</th><th>状态</th></tr></thead>
       <tbody id="reviewRows"></tbody></table>
@@ -4311,7 +4311,7 @@ $("#radarList").innerHTML=RADAR.length?RADAR.map(function(r){
   return '<div class="list-item"><span class="dot '+r[2]+'"></span><div><b>'+r[0]+'</b><div class="small muted">'+r[1]+"</div></div></div>";
 }).join(""):"<p class='small muted' style='padding:10px 2px'>异动盯盘当前无真实信号（零命中与未接通分开：接口状态见检测中心）。</p>";
 
-/* ---------- 机会池七池 ---------- */
+/* ---------- 机会池22池 ---------- */
 
 var curPool=0,poolReqSeq=0;
 async function renderPools(){
@@ -4381,7 +4381,7 @@ $("#formGrid").innerHTML=FORMS.length?FORMS.map(function(f){
 }).join(""):"<div class='state-box'>策略/形态接口暂无可显示条目（未接通或后端未返回），不以演示形态填充。点研究页「策略系统」读取真实状态。</div>";
 $("#formGrid").addEventListener("click",function(e){
   var b=e.target.closest("[data-form]");if(!b)return;
-  toast("形态「"+b.getAttribute("data-form")+"」是策略 / 研究能力，与机会池七池分开，不混算准入"+(isLive()?"":"（演示）"));
+  toast("形态「"+b.getAttribute("data-form")+"」是策略 / 研究能力，与机会池22池分开，不混算准入"+(isLive()?"":"（演示）"));
 });
 
 /* ---------- 个股：搜索 / 详情 / K线 ---------- */
@@ -5047,7 +5047,7 @@ $("#dangerBtns").innerHTML=["清空 / 批量删持仓","重置模拟盘","撤销
 
 var HUB=[
  ["决策首页","市场脉冲、决策中心、机会雷达、检测摘要","C01 C02 C12 C37 C38","home"],
- ["机会与市场","机会池七池、竞价复盘、板块、ETF、政策事件","C03 C04 C17 C18 C19","opp"],
+ ["机会与市场","机会池22池、竞价复盘、板块、ETF、政策事件","C03 C04 C17 C18 C19","opp"],
  ["个股研究","全局搜索、个股详情、自动推送例外","C05 C06 C07","stock"],
  ["飞书推送","自动推送偏好、推送记录、通道路由","C07 C11 C25","push"],
  ["资产与风控","持仓资产簿、风控巡检、模拟盘","C08 C09 C10","assets"],
@@ -5062,7 +5062,7 @@ $("#hubGrid").innerHTML=HUB.map(function(h){
 
 var CARDS=[
  ["C01","刷新与时点状态胶囊","P0","顶部小胶囊","home"],["C02","市场脉冲","P0","决策首页","home"],
- ["C03","机会池（七池）","P0","机会与市场","opp"],["C04","竞价复盘","P0","机会与市场","opp"],
+ ["C03","机会池（22池）","P0","机会与市场","opp"],["C04","竞价复盘","P0","机会与市场","opp"],
  ["C05","全局搜索","P0","个股研究","stock"],["C06","个股详情","P0","个股研究","stock"],
  ["C07","自动推送偏好与实发","P0","飞书推送","push"],["C08","持仓资产簿","P0","资产与风控","assets"],
  ["C09","风控巡检","P0","资产与风控","assets"],["C10","模拟盘","P0","资产与风控","assets"],
