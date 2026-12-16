@@ -462,7 +462,7 @@ html[data-theme="light"] body{background-image:radial-gradient(900px 420px at 85
 /* ===== 左右滑动卡：行情 / 选中证据 / 风险与操作 ===== */
 #homeStockList,#homeHoldings,#poolList{background:none;border:0;overflow:visible;display:flex;flex-direction:column;gap:10px}
 .swipe-card{background:linear-gradient(165deg,color-mix(in srgb,var(--surface2) 45%,var(--surface)),var(--surface) 65%);border:1px solid var(--line-soft);border-radius:16px;overflow:hidden;box-shadow:var(--card-shadow)}
-.swipe-track{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;transition:height .28s ease}
+html,body{overflow-x:hidden;max-width:100vw}.shell{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}.swipe-track{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;transition:height .28s ease}
 @media (prefers-reduced-motion:reduce){.swipe-track{transition:none}}
 .swipe-track::-webkit-scrollbar{display:none}
 .swipe-track:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -2285,7 +2285,7 @@ window.TIANSHU_CLUES = [
   }
   function evidenceText(raw){
     var parts=[];
-    ["why","reason","note","verdict","summary","explanation","pathWhy","signals","hit","hits","rules","evidence"]
+    ["why","reason","reasons","note","verdict","summary","explanation","pathWhy","signals","hit","hits","rules","evidence","support","conditions"]
       .forEach(function(k){
         var v=raw&&raw[k];
         if(Array.isArray(v))v.forEach(function(x){
@@ -2323,27 +2323,39 @@ window.TIANSHU_CLUES = [
     var vol=firstNum(raw,["volRatio","volumeRatio","vol","ratio"]);
     var quoteAt=firstNum(raw,["quoteAt","observedAt","receivedAt","at","ts"]);
     if(quoteAt==null)quoteAt=firstNum(q,["quoteAt","observedAt","receivedAt","at"]);
+    var lv=(raw.levels&&typeof raw.levels==="object")?raw.levels:{};
+    var opp=arr(raw.opposition).map(function(x){
+      return typeof x==="string"?x:firstStr(x,["text","label","reason"])}).filter(Boolean);
     var st={name:firstStr(raw,["name","stockName"])||code,code:code,price:price,pct:pct,
-      why:ev.length?ev.join("；"):"后端未提供命中依据字段",
+      why:ev.length?ev.join("；"):null,
       pool:poolName||firstStr(raw,["pool","poolName","source"])||"机会池",
-      score:score,vol:vol!=null?String(vol):"未知",
-      sector:firstStr(raw,["sector","industry","board","theme"])||"板块未知",
+      score:score!=null?score:firstNum(raw,["finalScore"]),
+      vol:vol!=null?String(vol):null,
+      amount:firstNum(raw,["amount","turnoverAmount","amt"]),
+      volume:firstNum(raw,["volume","volShares","hands"]),
+      turnover:firstNum(raw,["turnover","turnoverRate","hs"]),
+      cap:firstNum(raw,["floatCap","capYi","marketCap","cap"]),
+      strategyVersion:firstStr(raw,["strategyVersion","repairStrategyVersion","version"]),
+      sector:firstStr(raw,["sector","industry","board","theme","sectorLabel"]),
       factor:firstStr(raw,["factor","factorLabel"])||
-        (num(raw.factorRank)!=null?"因子排名 "+raw.factorRank:"因子未知"),
-      rules:ev.length?ev:["后端未提供规则明细"],
+        (num(raw.factorRank)!=null?"因子排名 "+raw.factorRank:null),
+      rules:ev.length?ev:null,
       parts:arr(raw.parts||raw.scoreParts).map(function(x){
         return Array.isArray(x)?[String(x[0]),num(x[1])]:
           [firstStr(x,["label","name","key"])||"分项",firstNum(x,["value","score","points"])];
       }).filter(function(x){return x[1]!=null}),
       evTime:quoteAt!=null?timeText(quoteAt):(firstStr(raw,["evTime","evidenceAt","tradeDate","day"])||"未知"),
       source:"真实接口 "+(poolName||firstStr(raw,["source"])||""),
-      invalid:firstStr(raw,["invalid","invalidation","invalidCondition","stopCondition"])||"失效条件以后端证据为准",
-      risk:firstStr(raw,["risk","riskNote","counterEvidence"])||
-        (raw.bad===true?"后端标记风险（利空/拦截），详情见证据区":"风险字段后端未提供，不编造"),
-      support:raw.support!=null?String(raw.support):
-        (raw.levels&&raw.levels.support!=null?String(raw.levels.support):"未知"),
+      invalid:firstStr(raw,["invalid","invalidation","invalidCondition","stopCondition","invalidWhen"])||
+        (opp.length?"反证："+opp.join("；"):null),
+      risk:(typeof raw.risk==="string"?raw.risk:null)||
+        firstStr(raw,["riskNote","counterEvidence"])||
+        (raw.risk&&typeof raw.risk==="object"?firstStr(raw.risk,["label","text","summary","level"]):null)||
+        (raw.bad===true?"后端标记风险（利空/拦截），详情见证据区":null),
+      support:raw.support!=null&&typeof raw.support!=="object"?String(raw.support):
+        (lv.support!=null?String(lv.support):(lv.stop!=null?String(lv.stop):null)),
       resist:raw.resist!=null?String(raw.resist):
-        (raw.levels&&raw.levels.resistance!=null?String(raw.levels.resistance):"未知"),
+        (lv.resistance!=null?String(lv.resistance):(lv.t1!=null?String(lv.t1):null)),
       quoteAt:quoteAt,canTrade:raw.canTrade===true,canNotify:raw.canNotify!==false,
       raw:raw};
     var i=LIVE_BY_CODE[code];
@@ -2351,12 +2363,15 @@ window.TIANSHU_CLUES = [
     else{
       var old=LIVE_STOCKS[i];
       Object.keys(st).forEach(function(k){
+        if(k==="raw")return;
         if(st[k]!=null&&st[k]!=="未知"&&st[k]!==""&&!(Array.isArray(st[k])&&!st[k].length))old[k]=st[k];
       });
+      old.raw=Object.assign({},old.raw,raw);
       if(old.price==null&&st.price!=null)old.price=st.price;
       if(old.pct==null&&st.pct!=null)old.pct=st.pct;
     }
-    LIVE_STATUS[i]=statusText(raw);
+    var newStatus=statusText(raw);
+    if(!LIVE_STATUS[i]||newStatus!=="观察")LIVE_STATUS[i]=newStatus;
     LIVE_FRESH[i]="证据 "+LIVE_STOCKS[i].evTime;
     return i;
   }
@@ -2527,7 +2542,8 @@ window.TIANSHU_CLUES = [
     arr(dash.rows).forEach(function(x){regStock(x,"机会池重点股")});
     arr(d.pool).forEach(function(x){regStock(x,"精选池")});
     return {indices:idx.map(function(x){return{name:x.name,val:num(x.price),pct:num(x.pct),
-        code:x.code||null,quoteAt:x.quoteAt||null}}),
+        code:x.code||null,quoteAt:x.quoteAt||null,tradeDate:x.tradeDate||tradeDate,
+        quoteSource:x.quoteSource||x.source||null,quoteStatus:x.quoteStatus||null}}),
       sectors:sectors,radar:mapRadar(d),forms:mapForms(strat||dash),
       sentiment:sentiment,
       dashboard:{kpis:kpis,segs:segs,funds:funds,nav:nav,bench:[],
@@ -3975,7 +3991,7 @@ function applyQuoteData(data){
     sq.textContent=fmtPct(currentStock.pct);
     sq.className="num "+pctCls(currentStock.pct);sq.style.fontSize="19px";sq.style.fontWeight="600";
   }
-  $("#pulseTime").textContent=clock(new Date());
+  var _qa=INDICES.map(function(x){return x.quoteAt}).filter(Boolean).sort()[0];$("#pulseTime").textContent=_qa?timeText(_qa):"未知（后端未提供报价时点）";
 }
 async function fetchChan(c){
   if(c.fetching)return;
@@ -4203,11 +4219,17 @@ document.addEventListener("pointerdown",function(e){
 /* ---------- 首页渲染 ---------- */
 $("#indexRow").innerHTML=INDICES.length?INDICES.map(function(ix){
   return '<div class="index-cell"><div class="nm">'+esc(ix.name)+'</div><div class="vl">'+fmtPrice(ix.val)+
-   '</div><div class="pc '+pctCls(ix.pct)+'">'+fmtPct(ix.pct)+"</div></div>";
+   '</div><div class="pc '+pctCls(ix.pct)+'">'+fmtPct(ix.pct)+"</div>"+
+   '<div class="small muted">'+esc(ix.tradeDate||"交易日未知")+" · "+esc(ix.quoteSource||"来源未知")+"</div></div>";
 }).join(""):"<div class='state-box'>指数未接通或后端暂无指数读数，不以演示指数填充。</div>";
-$("#pulseTime").textContent=clock(new Date());
+var _qa=INDICES.map(function(x){return x.quoteAt}).filter(Boolean).sort()[0];$("#pulseTime").textContent=_qa?timeText(_qa):"未知（后端未提供报价时点）";
 
-$("#homeStockList").innerHTML=STOCKS.length?STOCKS.map(function(s,i){return swipeCard(i)}).join("")
+$("#homeStockList").innerHTML=STOCKS.length?STOCKS.map(function(s,i){return i})
+  .sort(function(a,b){var sa=STOCKS[a],sb=STOCKS[b];
+    var ra=sa.canNotify===false?1:0,rb=sb.canNotify===false?1:0;
+    if(ra!==rb)return ra-rb;
+    return (sb.score==null?-1:sb.score)-(sa.score==null?-1:sa.score)})
+  .map(function(i){return swipeCard(i)}).join("")
   :"<div class='state-box'>机会池未接通：暂无数据，不以演示数据填充。去「接口对接」页查看状态。</div>";
 fitAllTracks();
 
@@ -5112,7 +5134,7 @@ $$(".desk-groups .dgroup-head").forEach(function(h){
   /* 机会池宽表 */
   $("#dashOppRows").innerHTML=STOCKS.length?STOCKS.map(function(s,i){
     return '<tr class="rowlink" data-stock="'+i+'"><td><b>'+esc(s.name)+'</b> <span class="muted num">'+s.code+'</span>'+
-      '<div class="small muted">'+esc(s.why)+'</div></td>'+
+      '<div class="small muted">'+esc(s.why||"后端未提供命中依据字段")+'</div></td>'+
       '<td class="r num col-opt">'+fmtPrice(s.price)+'</td>'+
       '<td class="r num '+pctCls(s.pct)+'">'+fmtPct(s.pct)+'</td>'+
       '<td class="r num col-opt">'+esc(s.vol||"未知")+'</td><td class="col-opt"><span class="tag">'+esc(s.pool)+'</span></td>'+
@@ -5337,7 +5359,7 @@ function showModeBanner(env){
   var b=$("#modeBanner");if(!b)return;
   var msg=env&&env.error?env.error.message:"接口未接通";
   b.innerHTML="<b>live 未接通</b> · "+esc(msg)+"。页面保留旧值并标过期，不以演示数据冒充真实行情；"+
-    "填好 apiBase 并逐卡核对 endpoints 后再切 live。";
+    "请稍后重试；持续失败请在检测中心查看原因。";
   b.classList.add("show");
 }
 function hideModeBanner(){var b=$("#modeBanner");if(b)b.classList.remove("show")}
