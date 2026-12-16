@@ -1994,7 +1994,7 @@ window.TIANSHU_CLUES = [
   var failNextFocus = false;
   function nowISO(){ return new Date().toISOString(); }
   function envelope(data, status, error, sourceAt){
-    var e = { data: data, sourceAt: sourceAt || nowISO(), receivedAt: nowISO(), status: status || "ok" };
+    var e = { data: data, sourceAt: sourceAt || (CFG.mode === "live" ? null : nowISO()), receivedAt: nowISO(), status: status || "ok" };
     if (error) e.error = error;
     return e;
   }
@@ -2003,18 +2003,30 @@ window.TIANSHU_CLUES = [
     return envelope(null, "error", { code: "NOT_WIRED",
       message: what + " 未接通：后端路径待与仓库核对（endpoints 未填），不回退演示数据" });
   }
+  var sessionPromise=null;
+  function nativeSession(){
+    if(!sessionPromise)sessionPromise=import("/nova/tianshu-session.mjs").then(function(m){return m.createTianshuSession()});
+    return sessionPromise;
+  }
+  function sessionRequest(path,options){
+    return nativeSession().then(function(session){return session.api((CFG.apiBase||"")+path,options)});
+  }
+  function requestFailure(err,what,write){
+    var body=err&&err.body||null;
+    var readOnly=body&&body.readOnly===true&&err.status!==401;
+    var locked=!readOnly&&(body&&(body.locked===true||body.needPassword===true)||err&&err.status===401);
+    var uncertain=write&&(!body||body.gatewayStatus==="unknown");
+    return envelope(body,"error",{code:readOnly?"READ_ONLY":locked?"LOCKED":body&&body.code|| (uncertain?"UNCONFIRMED":"UNREACHABLE"),
+      message:readOnly?what+" 需要编辑权限，当前只读会话仍有效":locked?what+" 已锁定：请重新登录，未保存":uncertain?what+" 结果未确认，请先回读状态，勿盲目重试":body&&(body.error||body.message)||what+" 未完成，请核对状态",
+      purpose:body&&body.purpose||null});
+  }
   /* live 请求：只走已核实路径；超时/非 2xx/形状不符都返回 error 信封 */
   function liveGet(path, what, pick){
     if (!path) return Promise.resolve(notWired(what));
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 6000) : null;
-    return fetch((CFG.apiBase || "") + path, { credentials: "same-origin",
-        signal: ctrl ? ctrl.signal : undefined })
-      .then(function(res){
-        if (timer) clearTimeout(timer);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
-      })
+    return sessionRequest(path,{signal:ctrl?ctrl.signal:undefined,timeoutMs:6000})
+      .then(function(json){if(timer)clearTimeout(timer);return json})
       .then(function(json){
         if (json && (json.locked === true || json.needPassword === true))
           return envelope(null, "error", { code: "LOCKED",
@@ -2029,22 +2041,19 @@ window.TIANSHU_CLUES = [
       })
       .catch(function(err){
         if (timer) clearTimeout(timer);
-        return envelope(null, "error", { code: "UNREACHABLE",
-          message: what + " 未接通：" + (err && err.name === "AbortError" ? "请求超时" : "网络请求失败（后端未启动或地址不对）") });
+        return requestFailure(err,what,false);
       });
   }
-  /* live 写请求：同源 cookie 沿原会话；ok:false 原样透传（含 OTP_REQUIRED），不假装成功 */
+  /* live 写请求沿原客户端会话；ok:false 原样透传（含 OTP_REQUIRED），不假装成功 */
   function livePost(path, body, what){
     if (!path) return Promise.resolve(notWired(what));
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 8000) : null;
-    return fetch((CFG.apiBase || "") + path, { method: "POST", credentials: "same-origin",
-        headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}),
-        signal: ctrl ? ctrl.signal : undefined })
-      .then(function(res){ if (timer) clearTimeout(timer); return res.json().catch(function(){ return null; }); })
+    return sessionRequest(path,{method:"POST",body:body||{},signal:ctrl?ctrl.signal:undefined,timeoutMs:8000})
+      .then(function(json){if(timer)clearTimeout(timer);return json})
       .then(function(json){
         if (!json || typeof json !== "object")
-          return envelope(null, "error", { code: "SHAPE_TODO", message: what + " 已连通但回执形状待核对" });
+          return envelope(null, "error", { code: "UNCONFIRMED", message: what + " 回执未确认，请先回读状态，勿盲目重试" });
         if (json.locked === true || json.needPassword === true)
           return envelope(json, "error", { code: "LOCKED",
             message: what + " 已锁定：需先解锁，未保存" });
@@ -2055,8 +2064,7 @@ window.TIANSHU_CLUES = [
       })
       .catch(function(err){
         if (timer) clearTimeout(timer);
-        return envelope(null, "error", { code: "UNREACHABLE",
-          message: what + " 未接通：" + (err && err.name === "AbortError" ? "请求超时，结果未知请查状态勿盲目重试" : "网络请求失败") });
+        return requestFailure(err,what,true);
       });
   }
   function mockEnv(data, ms){
@@ -2453,11 +2461,12 @@ window.TIANSHU_CLUES = [
     },
     testPush: function(){
       if (CFG.mode === "live")
-        return fetch((CFG.apiBase||"")+CFG.endpoints.testPush,{method:"POST",credentials:"same-origin",
-          headers:{"Content-Type":"application/json"},body:"{}"})
-          .then(function(r){return r.json()}).then(function(j){
-            return envelope(j,j&&j.ok===false?"error":"ok",j&&j.ok===false?{code:"PUSH_FAIL",message:j.error||"通道自检失败"}:null);})
-          .catch(function(e){return envelope(null,"error",{code:"UNREACHABLE",message:"testPush 未接通："+e.message})});
+        return livePost(CFG.endpoints.testPush,{},"testPush").then(function(r){
+          if(r.status==="error")return r;
+          if(r.data.ok!==true||r.data.gatewayStatus!=="accepted")
+            return envelope(r.data,"error",{code:"UNCONFIRMED",message:"测试推送结果未确认，请先回读日志，勿盲目重发"});
+          return r;
+        });
       return mockEnv({ ok: true, simulated: true, note: "原型模拟，未真实发送" }, 400);
     },
     riskCheck: function(){
@@ -2483,7 +2492,7 @@ window.TIANSHU_CLUES = [
       me: function(){
         if (CFG.mode === "live") return liveGet(CFG.endpoints.auth, "auth.me()", function(d){
           if(!d||typeof d!=="object")return null;
-          return { identity:{ name:"李保", role:d.role==="edit"?"编辑身份":d.role==="view"?"只读身份":"未登录",
+          return { identity:{ name:"当前会话", role:d.role==="edit"?"编辑身份":d.role==="view"?"只读身份":"身份未确认",
               trusted:d.role==="edit" },
             hasPassword:!!d.hasPassword, hasViewPassword:!!d.hasViewPassword,
             boundPhone:d.boundPhone||null, hasBoundPhone:!!d.hasBoundPhone,
@@ -2558,8 +2567,11 @@ window.TIANSHU_CLUES = [
         if(otpToken)body.otpToken=otpToken;
         return livePost(CFG.endpoints.bindPhone,body,"auth.bindPhone()");
       },
-      switchIdentity: function(){ return writeResult("auth.switchIdentity()"); },
-      logout: function(){ return writeResult("auth.logout()"); }
+      switchIdentity: function(){return this.logout()},
+      logout: function(){
+        if(CFG.mode!=="live")return writeResult("auth.logout()");
+        return nativeSession().then(function(session){session.end();return envelope({ok:true},"ok")});
+      }
     },
     research: {
       capitalPolicy: function(){
@@ -2621,6 +2633,10 @@ var bootError = [boot.market, boot.opportunities, boot.holdings, boot.risk, boot
 
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+if(TIANSHU_CONFIG.mode==="live"){
+  var liveIdentity=bootData(boot.auth,{}).identity;
+  $("#identityName").textContent=liveIdentity?liveIdentity.name+" · "+liveIdentity.role:"身份未确认";
+}
 function pad(n){return (n<10?"0":"")+n}
 function clock(d){return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -2869,7 +2885,7 @@ function syncPushButtons(){
 async function toggleMute(si){
   var on=!mutedStocks[si];
   var env=await TianShuAPI.setException(si,"mute",on);
-  if(env.status==="error"){toast(env.error.message+"，状态未保存");return}
+  if(env.status==="error"){toast(env.error.message);return}
   if(on){mutedStocks[si]=true;delete starredStocks[si];
     toast(STOCKS[si].name+" 已静音：普通信号不再推送，风险触发仍会发"+(TIANSHU_CONFIG.mode==="live"?"":"（模拟）"))}
   else{delete mutedStocks[si];toast(STOCKS[si].name+" 已取消静音，恢复自动推送"+(TIANSHU_CONFIG.mode==="live"?"":"（模拟）"))}
@@ -2878,7 +2894,7 @@ async function toggleMute(si){
 async function toggleStar(si){
   var on=!starredStocks[si];
   var env=await TianShuAPI.setException(si,"star",on);
-  if(env.status==="error"){toast(env.error.message+"，状态未保存");return}
+  if(env.status==="error"){toast(env.error.message);return}
   if(on){starredStocks[si]=true;delete mutedStocks[si];
     toast(STOCKS[si].name+" 已设为特别关注（自选监控，上限20只）"+(TIANSHU_CONFIG.mode==="live"?"":"（模拟）"))}
   else{delete starredStocks[si];toast(STOCKS[si].name+" 已取消特别关注"+(TIANSHU_CONFIG.mode==="live"?"":"（模拟）"))}
@@ -3286,7 +3302,7 @@ $("#prefOn").addEventListener("change",async function(){
   var on=this.checked;
   if(TIANSHU_CONFIG.mode==="live"&&!window.confirm(on?"开启自动推送（investmentAssistant.enabled=true）？":"关闭自动推送（investmentAssistant.enabled=false）？风险通知口径以后端为准。")){this.checked=pushPrefs.on;return}
   var env=await TianShuAPI.savePushPrefs({on:on});
-  if(env.status==="error"){this.checked=pushPrefs.on;toast(env.error.message+"，状态未保存");return}
+  if(env.status==="error"){this.checked=pushPrefs.on;toast(env.error.message);return}
   pushPrefs.on=on;renderPrefState();
   toast((pushPrefs.on?"自动推送已开启：系统盯盘，命中即发":"自动推送已关闭，不再发送飞书")+(TIANSHU_CONFIG.mode==="live"?"":"（模拟）"));
 });
@@ -3297,7 +3313,7 @@ $("#prefForm").addEventListener("submit",async function(e){
     digest:$("#prefDigest").value,channel:$("#prefChannel").value};
   if(TIANSHU_CONFIG.mode==="live"&&!window.confirm("保存推送偏好到 investmentAssistant（等级/静默/上限/冷却）？"))return;
   var env=await TianShuAPI.savePushPrefs(next);
-  if(env.status==="error"){toast(env.error.message+"，偏好未保存");return}
+  if(env.status==="error"){toast(env.error.message);return}
   Object.assign(pushPrefs,next);
   renderPrefState();
   toast("推送偏好已保存"+(TIANSHU_CONFIG.mode==="live"?"（investmentAssistant）":"（模拟）")+"："+pushPrefs.level+" · "+pushPrefs.quiet+" · 每日上限 "+pushPrefs.cap+" 条");
@@ -3584,7 +3600,7 @@ $("#deviceList").addEventListener("click",async function(e){
   var ok=e.target.closest("[data-dev-ok]"),no=e.target.closest("[data-dev-no]"),rv=e.target.closest("[data-dev-revoke]");
   async function act(action,i,msg){
     var env=await TianShuAPI.auth.deviceAction(action,i,devices[i]);
-    if(env.status==="error"){toast(env.error.message+"，状态未变更");return}
+    if(env.status==="error"){toast(env.error.message);return}
     if(TIANSHU_CONFIG.mode==="live"){
       var fresh=await TianShuAPI.auth.devices();
       if(fresh.status!=="error")devices=fresh.data.devices;
@@ -3616,7 +3632,7 @@ $("#genAuthCode").addEventListener("click",async function(){
   toast("已生成"+$("#authRole").value+"授权码（"+(TIANSHU_CONFIG.mode==="live"?"真实，":"演示，")+"5 分钟一次有效）");
 });
 function switchIdentity(){
-  if(TIANSHU_CONFIG.mode==="live"){toast("live：身份由服务端会话决定，请用对应口令重新登录切换");return}
+  if(TIANSHU_CONFIG.mode==="live"){openModal("切换登录身份","<p>结束本页会话，并使用原安全入口重新验证身份。</p>","重新登录",function(){void TianShuAPI.auth.switchIdentity()});return}
   openModal("切换登录身份","<p>当前：<b style='color:var(--text)'>编辑身份</b>。切换到只读观看后，持仓、推送、运维等编辑控件将隐藏（服务端鉴权为准）。</p>"+
    "<p style='margin-top:8px'>原型演示切换效果，可随时切回。</p>","切换为只读（演示）",function(){
      $("#identityName").textContent="李保 · 只读身份";
@@ -3626,7 +3642,7 @@ function switchIdentity(){
 $("#switchIdentity").addEventListener("click",switchIdentity);
 $("#switchIdentity2").addEventListener("click",switchIdentity);
 function logout(){
-  if(TIANSHU_CONFIG.mode==="live"){toast("live：请用正式入口退出会话（本预览页不持有会话令牌）");return}
+  if(TIANSHU_CONFIG.mode==="live"){openModal("退出当前会话","<p>退出后清理本页私人视图，回到原安全验证入口。</p>","确认退出",function(){void TianShuAPI.auth.logout()},true);return}
   openModal("退出当前会话","<p>退出后私有视图立即清理，迟到响应不会回填。原型演示锁定屏。</p>","确认退出（演示）",function(){
     $("#lockedScreen").classList.add("open");
   },true);
@@ -3992,7 +4008,7 @@ $("#selfSubForm").addEventListener("submit",async function(e){
   var st=STOCKS[+$("#selfSubStock").value];if(!st){toast("暂无股票数据");return}
   var sub={name:st.name+" "+st.code,code:st.code,index:+$("#selfSubStock").value,cond:$("#selfSubCond").value,preview:$("#selfSubPreview").checked};
   var env=await TianShuAPI.addSelfSub(sub);
-  if(env.status==="error"){toast(env.error.message+"，未保存");return}
+  if(env.status==="error"){toast(env.error.message);return}
   if(selfSubs.indexOf(sub)<0)selfSubs.push(sub);
   renderSelfSubs();
   toast("自选订阅已保存"+(TIANSHU_CONFIG.mode==="live"?"（自选监控）":"（模拟）")+"；正式自动推送不受预览确认影响");
@@ -4000,7 +4016,7 @@ $("#selfSubForm").addEventListener("submit",async function(e){
 $("#selfSubList").addEventListener("click",async function(e){
   var b=e.target.closest("[data-selfsub-del]");if(!b)return;
   var i=+b.getAttribute("data-selfsub-del"),env=await TianShuAPI.removeSelfSub(i,selfSubs[i]);
-  if(env.status==="error"){toast(env.error.message+"，未删除");return}
+  if(env.status==="error"){toast(env.error.message);return}
   if(selfSubs[i])selfSubs.splice(i,1);
   renderSelfSubs();
   toast("自选订阅已删除"+(TIANSHU_CONFIG.mode==="live"?"":"（模拟）"));

@@ -101,7 +101,7 @@ export function createClient({onUnauthorized=()=>{},getToken=getSession,monitor}
       if(signal){if(signal.aborted)abort();else signal.addEventListener('abort',abort,{once:true});}
       assertCurrent();
       if(options.body!==undefined)headers['Content-Type']='application/json';
-      const response=await fetch(url,{method,headers,cache:'no-store',credentials:'same-origin',signal:controller.signal,...(options.body!==undefined?{body:JSON.stringify(options.body)}:{})});
+      const response=await fetch(url,{method,headers,cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal,...(options.body!==undefined?{body:JSON.stringify(options.body)}:{})});
       httpStatus=response.status;outcome='decode';assertCurrent();
       let data,parseFailed=false;try{data=await response.json();}catch{parseFailed=true;}
       assertCurrent();
