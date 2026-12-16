@@ -144,3 +144,27 @@ test('batch4: 22-pool labels, no seven-pool residue', () => {
   assert.ok(!/机会池七池|机会池<em>七池/.test(page), 'seven-pool label gone');
   assert.match(page, /复盘中心 · 13 项/, 'review center present');
 });
+
+test('batch2 interfaces: required params from backend context, partial errors downgrade', () => {
+  // C28 nested query, C38 day, C17 backend sector day (no browser date)
+  assert.match(page, /query:\{tradeDate:ctx\.data\.day,symbol:ctx\.data\.symbol\}/);
+  assert.match(page, /view=market-frame&day=/);
+  assert.match(page, /sectorContext\+"?\?date="\+encodeURIComponent\(ctx\.data\.day\)/);
+  assert.ok(!/sectorContext\+"?\?date="\+new Date\(\)/.test(page), 'sector date never browser date');
+  // C22 accountId, C26 symbol/provider
+  assert.match(page, /paperAccount\+"?\?accountId=pool"/);
+  assert.match(page, /stockMemory\+"?\?symbol=/);
+  assert.match(page, /stockObservations\+"?\?symbol=[\s\S]*?provider=eastmoney/);
+  // C24/C40 evidence params; deep/close-review stay bare per backend contract
+  assert.match(page, /mode=evidence-gaps/);
+  assert.match(page, /automaticEvidence\+[\s\S]*?\?symbol=/);
+  assert.match(page, /signalsEvidence\+"?\?code=/);
+  assert.ok(!/endpoints\.deep\+/.test(page), 'deep takes no query params');
+  assert.match(page, /liveGet\(CFG\.endpoints\.closeReviewEvidence,"closeReviewEvidence\(\)"\)/,
+    'evidence close-review defaults to latest closed day');
+  // partialErrors: stale downgrade, card passthrough, warn stamp instead of ready
+  assert.match(page, /function partialEnvelope/);
+  assert.match(page, /code:"PARTIAL"/);
+  assert.match(page, /部分未接通/);
+  assert.ok(!/return envelope\(out,"ok"\)/.test(page), 'aggregates never mask partial errors as ok');
+});

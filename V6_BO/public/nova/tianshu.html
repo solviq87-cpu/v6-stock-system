@@ -2469,6 +2469,85 @@ window.TIANSHU_CLUES = [
       stockStatus:LIVE_STOCKS.map(function(s,i){return LIVE_STATUS[i]||"观察"}),
       stockFresh:LIVE_STOCKS.map(function(s,i){return LIVE_FRESH[i]||("证据 "+s.evTime)})};
   }
+  /* 研究上下文：最近交易日/板块日/首选股票只来自后端 state/market，
+     休市日沿用后端下发的最近交易日，不用浏览器日期、不写死股票。 */
+  var RESEARCH_CONTEXT={tradeDate:null,sectorDay:null,snapshotDay:null,symbol:null};
+  function normalizeResearchDay(v){
+    var s=String(v||"").trim();
+    if(/^\d{8}$/.test(s))s=s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6,8);
+    return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:null;
+  }
+  function researchSymbol(v){
+    var s=String(v||"").trim();
+    return /^\d{6}$/.test(s)?s:null;
+  }
+  function rememberResearchContext(market,state){
+    var m=market||{},s=state||{},clock=s.marketClock||{},dashboard=s.dashboard||{};
+    var tradeDate=normalizeResearchDay(m.tradeDate);
+    var sectorDay=normalizeResearchDay(m.sectorDay);
+    var snapshotDay=normalizeResearchDay(m.snapshotDay);
+    var stateSnapshotDay=normalizeResearchDay(s.snapshotDay)||normalizeResearchDay(clock.day);
+    var stateSectorDay=normalizeResearchDay(s.sectorsDay);
+    if(tradeDate)RESEARCH_CONTEXT.tradeDate=tradeDate;
+    if(sectorDay)RESEARCH_CONTEXT.sectorDay=sectorDay;
+    if(snapshotDay)RESEARCH_CONTEXT.snapshotDay=snapshotDay;
+    if(stateSnapshotDay){
+      RESEARCH_CONTEXT.snapshotDay=stateSnapshotDay;
+      if(!RESEARCH_CONTEXT.tradeDate)RESEARCH_CONTEXT.tradeDate=stateSnapshotDay;
+    }
+    if(stateSectorDay)RESEARCH_CONTEXT.sectorDay=stateSectorDay;
+    var symbol=null;
+    if(Array.isArray(m.home)){
+      m.home.some(function(index){
+        var stock=LIVE_STOCKS[Number(index)];
+        symbol=stock&&researchSymbol(stock.code);
+        return !!symbol;
+      });
+    }
+    if(!symbol&&Array.isArray(s.pool)&&s.pool[0])symbol=researchSymbol(s.pool[0].code);
+    if(!symbol&&Array.isArray(dashboard.rows)&&dashboard.rows[0])
+      symbol=researchSymbol(dashboard.rows[0].code);
+    if(!symbol&&LIVE_STOCKS[0])symbol=researchSymbol(LIVE_STOCKS[0].code);
+    if(symbol)RESEARCH_CONTEXT.symbol=symbol;
+  }
+  function researchContext(options){
+    var opt=options||{};
+    rememberResearchContext(opt.market,null);
+    function value(){
+      var day=opt.day==="sector"?
+        (RESEARCH_CONTEXT.sectorDay||RESEARCH_CONTEXT.tradeDate):
+        (RESEARCH_CONTEXT.tradeDate||RESEARCH_CONTEXT.snapshotDay);
+      var symbol=RESEARCH_CONTEXT.symbol;
+      if(opt.day&&!day)return null;
+      if(opt.symbol&&!symbol)return null;
+      return {day:day||null,symbol:symbol||null,
+        tradeDate:RESEARCH_CONTEXT.tradeDate,
+        sectorDay:RESEARCH_CONTEXT.sectorDay,
+        snapshotDay:RESEARCH_CONTEXT.snapshotDay};
+    }
+    var cached=value();
+    if(cached&&(cached.day||cached.symbol))return Promise.resolve(envelope(cached,"ok"));
+    return liveGet(CFG.endpoints.state,"researchContext()").then(function(result){
+      if(result.status!=="error")rememberResearchContext(null,result.data);
+      var current=value();
+      if(current)return envelope(current,"ok",null,result.sourceAt);
+      return envelope(null,"error",{code:"CONTEXT_MISSING",
+        message:opt.day&&opt.symbol?"最近交易日或股票代码上下文缺失，未发无效请求":
+          (opt.day?"最近交易日上下文缺失，未发无效请求":"股票代码上下文缺失，未发无效请求")},
+        result.sourceAt);
+    });
+  }
+  /* 聚合降级：子接口部分失败时 status=stale 并带 PARTIAL 错误，
+     不再以 ok/ready 掩盖；全失败由调用方先行返回 error。 */
+  function partialEnvelope(out,r,sourceAt){
+    var failed=(r||[]).filter(function(item){return item&&item.status==="error"});
+    var msgs=failed.map(function(item){
+      return item.error&&item.error.message?item.error.message:"未知错误"});
+    out.partialErrors=msgs;
+    if(!failed.length)return envelope(out,"ok",null,sourceAt);
+    return envelope(out,"stale",{code:"PARTIAL",
+      message:"部分子接口未接通："+msgs.join("；")},sourceAt);
+  }
   function poolItems(d){
     if(!d||typeof d!=="object")return null;
     var list=d.items||d.candidates||d.picks||d.rows||d.list||d.results||null;
@@ -2712,13 +2791,12 @@ window.TIANSHU_CLUES = [
           }
           if(!state)return r[0];
           var mapped=mapMarket(state,strat);
+          rememberResearchContext(mapped,state);
           if(!mapped)return envelope(null,"error",{code:"SHAPE_TODO",
             message:"market() 已连通但指数/板块/情绪均缺失，暂不渲染，避免错读"},sourceAtOf(state));
           mapped.strategy=strat;
           mapped.mobileDigest=r[2]&&r[2].status!=="error"?r[2].data:null;
-          mapped.partialErrors=[r[1],r[2]].filter(function(e){return e&&e.status==="error"})
-            .map(function(e){return e.error&&e.error.message});
-          return envelope(mapped,"ok",null,mapped.quoteAt);
+          return partialEnvelope(mapped,[r[1],r[2]],mapped.quoteAt);
         });
       }
       return mockEnv({ indices: MOCK.indices, sectors: MOCK.sectors, radar: MOCK.radar,
@@ -3109,15 +3187,14 @@ window.TIANSHU_CLUES = [
         liveGet(CFG.endpoints.reviewDetail+"?code="+code+"&date="+d,"reviewDetail()")
       ]).then(function(r){
         if(r[0].status==="error"&&r[1].status==="error")return r[0];
-        return envelope({signal:r[0].status!=="error"?(r[0].data.signal||null):null,
+        return partialEnvelope({signal:r[0].status!=="error"?(r[0].data.signal||null):null,
           outcome:r[0].status!=="error"?(r[0].data.outcome||null):null,
           sigDay:r[0].status!=="error"?(r[0].data.sigDay||null):null,
           detail:r[1].status!=="error"?r[1].data:null,
           rows:summarizeRaw({signal:r[0].status!=="error"?r[0].data.signal:null,
             outcome:r[0].status!=="error"?r[0].data.outcome:null,
             detail:r[1].status!=="error"?r[1].data:null},24),
-          partialErrors:r.filter(function(e){return e.status==="error"})
-            .map(function(e){return e.error&&e.error.message})},"ok");
+          partialErrors:[]},r);
       });
     },
     riskAlertUpdate: function(body){
@@ -3273,6 +3350,7 @@ window.TIANSHU_CLUES = [
         return liveGet(CFG.endpoints.state,label).then(function(env){
           if(env.status==="error")return env;
           var mapped=mapMarket(env.data,opts.strategy);
+          rememberResearchContext(mapped,env.data);
           if(!mapped)return envelope(null,"error",{code:"SHAPE_TODO",
             message:label+" 已连通但指数/板块/情绪均缺失，保留旧值标过期"},sourceAtOf(env.data));
           var quote=null;
@@ -3577,12 +3655,11 @@ window.TIANSHU_CLUES = [
           liveGet(CFG.endpoints.refStrategyStats,"referenceStrategyStats()")
         ]).then(function(r){
           if(r.every(function(e){return e.status==="error"}))return r[0];
-          return envelope({dashboard:r[0].status!=="error"?r[0].data:null,
+          return partialEnvelope({dashboard:r[0].status!=="error"?r[0].data:null,
             research:r[1].status!=="error"?r[1].data:null,
             stats:r[2].status!=="error"?r[2].data:null,
             forms:mapForms(r[0].status!=="error"?r[0].data:null),
-            partialErrors:r.filter(function(e){return e.status==="error"})
-              .map(function(e){return e.error&&e.error.message})},"ok");
+            partialErrors:[]},r);
         });
       },
       factors: function(){
@@ -3593,13 +3670,12 @@ window.TIANSHU_CLUES = [
           liveGet(CFG.endpoints.capabilities,"capabilities()")
         ]).then(function(r){
           if(r.every(function(e){return e.status==="error"}))return r[0];
-          return envelope({factors:null,
+          return partialEnvelope({factors:null,
             factorsNote:"公共因子为显式计算（POST /api/research/public-factors），导航不自动触发",
             agent:r[0].status!=="error"?r[0].data:null,
             learning:r[1].status!=="error"?r[1].data:null,
             capabilities:r[2].status!=="error"?r[2].data:null,
-            partialErrors:r.filter(function(e){return e.status==="error"})
-              .map(function(e){return e.error&&e.error.message})},"ok");
+            partialErrors:[]},r);
         });
       },
       publicFactors: function(body){
@@ -3613,30 +3689,33 @@ window.TIANSHU_CLUES = [
             "research.backtest("+action+")");
         return Promise.all([
           liveGet(CFG.endpoints.backtestResult,"backtestResult()"),
-          liveGet(CFG.endpoints.paperAccount,"paperAccount()")
+          liveGet(CFG.endpoints.paperAccount+"?accountId=pool","paperAccount()")
         ]).then(function(r){
           if(r.every(function(e){return e.status==="error"}))return r[0];
-          return envelope({status:null,
+          return partialEnvelope({status:null,
             statusNote:"启动回测为显式 POST，读取不触发计算",
             result:r[0].status!=="error"?r[0].data:null,
             account:r[1].status!=="error"?r[1].data:null,
-            partialErrors:r.filter(function(e){return e.status==="error"})
-              .map(function(e){return e.error&&e.error.message})},"ok");
+            partialErrors:[]},r);
         });
       },
       archive: function(){
         if(CFG.mode!=="live")return mockEnv({note:"演示"});
-        return Promise.all([
-          liveGet(CFG.endpoints.workspace,"researchWorkspace()"),
-          liveGet(CFG.endpoints.shortlineResearch,"shortlineResearch()"),
-          liveGet(CFG.endpoints.research+"?mode=evidence-gaps","evidenceWorkbench()")
-        ]).then(function(r){
+        return researchContext().then(function(ctx){
+          var context=ctx&&ctx.data?ctx.data:{};
+          var workbenchUrl=CFG.endpoints.research+"?mode=evidence-gaps";
+          if(context.symbol)workbenchUrl+="&symbol="+encodeURIComponent(context.symbol);
+          workbenchUrl+="&asOf="+encodeURIComponent(Date.now());
+          return Promise.all([
+            liveGet(CFG.endpoints.workspace,"researchWorkspace()"),
+            liveGet(CFG.endpoints.shortlineResearch,"shortlineResearch()"),
+            liveGet(workbenchUrl,"evidenceWorkbench()")
+          ]);
+        }).then(function(r){
           if(r.every(function(e){return e.status==="error"}))return r[0];
-          return envelope({workspace:r[0].status!=="error"?r[0].data:null,
+          return partialEnvelope({workspace:r[0].status!=="error"?r[0].data:null,
             shortline:r[1].status!=="error"?r[1].data:null,
-            evidence:r[2].status!=="error"?r[2].data:null,
-            partialErrors:r.filter(function(e){return e.status==="error"})
-              .map(function(e){return e.error&&e.error.message})},"ok");
+            evidence:r[2].status!=="error"?r[2].data:null},r);
         });
       },
       collect: function(action,body){
@@ -3645,21 +3724,26 @@ window.TIANSHU_CLUES = [
           return livePost(CFG.endpoints.observeStock,body||{},"research.observeStock()");
         if(action==="import")
           return livePost(CFG.endpoints.importWorkbook,body||{},"research.importWorkbook()");
-        return Promise.all([
-          liveGet(CFG.endpoints.decisionPipeline,"decisionPipeline()"),
-          liveGet(CFG.endpoints.eastmoneyBreadth,"eastmoneyBreadth()"),
-          liveGet(CFG.endpoints.publicSectors,"publicSectors()"),
-          liveGet(CFG.endpoints.sectorCapture,"sectorCapture()"),
-          liveGet(CFG.endpoints.stockMemory,"stockMemory()"),
-          liveGet(CFG.endpoints.stockObsStatus,"stockObservationStatus()"),
-          liveGet(CFG.endpoints.stockObservations,"stockObservations()")
-        ]).then(function(r){
+        return researchContext({symbol:true}).then(function(ctx){
+          var symbol=ctx.status!=="error"?ctx.data.symbol:null;
+          return Promise.all([
+            liveGet(CFG.endpoints.decisionPipeline,"decisionPipeline()"),
+            liveGet(CFG.endpoints.eastmoneyBreadth,"eastmoneyBreadth()"),
+            liveGet(CFG.endpoints.publicSectors,"publicSectors()"),
+            liveGet(CFG.endpoints.sectorCapture,"sectorCapture()"),
+            symbol?liveGet(CFG.endpoints.stockMemory+"?symbol="+encodeURIComponent(symbol),
+              "stockMemory()"):Promise.resolve(envelope(null,"error",ctx.error)),
+            liveGet(CFG.endpoints.stockObsStatus,"stockObservationStatus()"),
+            symbol?liveGet(CFG.endpoints.stockObservations+"?symbol="+
+              encodeURIComponent(symbol)+"&provider=eastmoney","stockObservations()"):
+              Promise.resolve(envelope(null,"error",ctx.error))
+          ]);
+        }).then(function(r){
           if(r.every(function(e){return e.status==="error"}))return r[0];
           var keys=["pipeline","breadth","sectors","capture","memory","obsStatus","observations"];
-          var out={partialErrors:r.filter(function(e){return e.status==="error"})
-            .map(function(e){return e.error&&e.error.message})};
+          var out={};
           keys.forEach(function(k,i){out[k]=r[i].status!=="error"?r[i].data:null});
-          return envelope(out,"ok");
+          return partialEnvelope(out,r);
         });
       },
       rules: function(observe){
@@ -3677,11 +3761,10 @@ window.TIANSHU_CLUES = [
           liveGet(CFG.endpoints.adaptiveLatest,"adaptiveLatest()")
         ]).then(function(r){
           if(r.every(function(e){return e.status==="error"}))return r[0];
-          return envelope({latest:r[0].status!=="error"?r[0].data:null,
+          return partialEnvelope({latest:r[0].status!=="error"?r[0].data:null,
             market:null,complete:null,
             note:"市场适配与完整实验为显式 POST 计算，导航不自动触发",
-            partialErrors:r.filter(function(e){return e.status==="error"})
-              .map(function(e){return e.error&&e.error.message})},"ok");
+            partialErrors:[]},r);
         });
       },
       assistant: function(){
@@ -3691,25 +3774,38 @@ window.TIANSHU_CLUES = [
           liveGet(CFG.endpoints.assistantHistory,"assistantHistory()")
         ]).then(function(r){
           if(r[0].status==="error"&&r[1].status==="error")return r[0];
-          return envelope({state:r[0].status!=="error"?r[0].data:null,
-            history:r[1].status!=="error"?r[1].data:null},"ok");
+          return partialEnvelope({state:r[0].status!=="error"?r[0].data:null,
+            history:r[1].status!=="error"?r[1].data:null},r);
         });
       },
       evidence: function(){
         if(CFG.mode!=="live")return mockEnv({note:"演示"});
-        return Promise.all([
-          liveGet(CFG.endpoints.research+"?mode=evidence-gaps","evidenceWorkbench()"),
-          liveGet(CFG.endpoints.deep,"deepResearch()"),
-          liveGet(CFG.endpoints.automaticEvidence,"automaticEvidence()"),
-          liveGet(CFG.endpoints.closeReviewEvidence,"closeReviewEvidence()"),
-          liveGet(CFG.endpoints.signalsEvidence,"signalsEvidence()")
-        ]).then(function(r){
+        return researchContext().then(function(ctx){
+          var context=ctx&&ctx.data?ctx.data:{};
+          var workbenchUrl=CFG.endpoints.research+"?mode=evidence-gaps";
+          if(context.symbol)workbenchUrl+="&symbol="+encodeURIComponent(context.symbol);
+          workbenchUrl+="&asOf="+encodeURIComponent(Date.now());
+          var automaticUrl=CFG.endpoints.automaticEvidence+
+            (context.symbol?"?symbol="+encodeURIComponent(context.symbol):"");
+          var signalsRequest=context.symbol&&context.day?
+            liveGet(CFG.endpoints.signalsEvidence+"?code="+
+              encodeURIComponent(context.symbol)+"&date="+encodeURIComponent(context.day),
+              "signalsEvidence()"):
+            Promise.resolve(envelope(null,"error",{code:"CONTEXT_MISSING",
+              message:"signalsEvidence() 缺少股票或交易日上下文，未发无效请求"}));
+          return Promise.all([
+            liveGet(workbenchUrl,"evidenceWorkbench()"),
+            liveGet(CFG.endpoints.deep,"deepResearch()"),
+            liveGet(automaticUrl,"automaticEvidence()"),
+            liveGet(CFG.endpoints.closeReviewEvidence,"closeReviewEvidence()"),
+            signalsRequest
+          ]);
+        }).then(function(r){
           if(r.every(function(e){return e.status==="error"}))return r[0];
           var keys=["workbench","deep","automatic","closeReview","signals"];
-          var out={partialErrors:r.filter(function(e){return e.status==="error"})
-            .map(function(e){return e.error&&e.error.message})};
+          var out={};
           keys.forEach(function(k,i){out[k]=r[i].status!=="error"?r[i].data:null});
-          return envelope(out,"ok");
+          return partialEnvelope(out,r);
         });
       }
     },
@@ -3721,11 +3817,10 @@ window.TIANSHU_CLUES = [
         liveGet(CFG.endpoints.holdingsOps,"holdingsOps()")
       ]).then(function(r){
         if(r.every(function(e){return e.status==="error"}))return r[0];
-        return envelope({ledger:r[0].status!=="error"?r[0].data:null,
+        return partialEnvelope({ledger:r[0].status!=="error"?r[0].data:null,
           orderAccount:r[1].status!=="error"?r[1].data:null,
           holdingsOps:r[2].status!=="error"?r[2].data:null,
-          partialErrors:r.filter(function(e){return e.status==="error"})
-            .map(function(e){return e.error&&e.error.message})},"ok");
+          partialErrors:[]},r);
       });
     },
     system: {
@@ -3736,8 +3831,8 @@ window.TIANSHU_CLUES = [
           liveGet(CFG.endpoints.auth,"lockStatus()")
         ]).then(function(r){
           if(r[0].status==="error")return r[0];
-          return envelope({readiness:r[0].data,
-            session:r[1].status!=="error"?r[1].data:null},"ok");
+          return partialEnvelope({readiness:r[0].data,
+            session:r[1].status!=="error"?r[1].data:null},r);
         });
       },
       source: function(action,body){
@@ -3748,8 +3843,8 @@ window.TIANSHU_CLUES = [
           liveGet(CFG.endpoints.sourceAll,"sourceAll()")
         ]).then(function(r){
           if(r[0].status==="error"&&r[1].status==="error")return r[0];
-          return envelope({source:r[0].status!=="error"?r[0].data:null,
-            all:r[1].status!=="error"?r[1].data:null},"ok");
+          return partialEnvelope({source:r[0].status!=="error"?r[0].data:null,
+            all:r[1].status!=="error"?r[1].data:null},r);
         });
       },
       releases: function(action,body){
@@ -3783,9 +3878,9 @@ window.TIANSHU_CLUES = [
           liveGet(CFG.endpoints.learningRuntime,"learningRuntime()")
         ]).then(function(r){
           if(r.every(function(e){return e.status==="error"}))return r[0];
-          return envelope({capabilities:r[0].status!=="error"?r[0].data:null,
+          return partialEnvelope({capabilities:r[0].status!=="error"?r[0].data:null,
             agent:r[1].status!=="error"?r[1].data:null,
-            learning:r[2].status!=="error"?r[2].data:null},"ok");
+            learning:r[2].status!=="error"?r[2].data:null},r);
         });
       }
     },
@@ -3800,13 +3895,19 @@ window.TIANSHU_CLUES = [
         C11:function(){return API.pushLog()},C12:function(){return API.diagnostics()},
         C13:function(){return API.auth.me()},C14:function(){return API.auth.me()},
         C15:function(){return API.auth.devices()},C16:function(){return API.auth.phone()},
-        C17:function(){return Promise.all([API.market(),
-          liveGet(CFG.endpoints.referenceIndexes,"referenceIndexes()"),
-          liveGet(CFG.endpoints.sectorContext+"?date="+new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Shanghai"}).replace(/-/g,""),"sectorContext()")])
-          .then(function(r){return envelope({market:r[0].data,
+        C17:function(){return API.market().then(function(market){
+          return researchContext({day:"sector",market:market.data}).then(function(ctx){
+            return Promise.all([Promise.resolve(market),
+              liveGet(CFG.endpoints.referenceIndexes,"referenceIndexes()"),
+              ctx.status!=="error"?
+                liveGet(CFG.endpoints.sectorContext+"?date="+encodeURIComponent(ctx.data.day),
+                  "sectorContext()"):Promise.resolve(ctx)]);
+          });
+        }).then(function(r){
+          if(r.every(function(e){return e.status==="error"}))return r[0];
+          return partialEnvelope({market:r[0].status!=="error"?r[0].data:null,
             referenceIndexes:r[1].status!=="error"?r[1].data:null,
-            sectorContext:r[2].status!=="error"?r[2].data:null},
-            r[0].status,r[0].error,r[0].sourceAt)})},
+            sectorContext:r[2].status!=="error"?r[2].data:null},r,r[0].sourceAt)})},
         C18:function(){return API.research.capitalPolicy()},
         C19:function(){return API.research.news()},
         C20:function(){return API.research.strategies()},
@@ -3827,15 +3928,19 @@ window.TIANSHU_CLUES = [
         C35:function(){return API.system.releases()},
         C36:function(){return mockEnv({note:"外观与本机偏好仅本机保存"})},
         C37:function(){return API.review()},
-        C38:function(){return Promise.all([
-          liveGet(CFG.endpoints.radar+"?view=market-frame","opportunityRadar(market-frame)"),
-          liveGet(CFG.endpoints.fastMoves,"fastStockMoves()"),
-          liveGet(CFG.endpoints.radarReceiver,"radarReceiver()")])
-          .then(function(r){
+        C38:function(){return researchContext({day:"trade"}).then(function(ctx){
+          return Promise.all([
+            ctx.status!=="error"?
+              liveGet(CFG.endpoints.radar+"?view=market-frame&day="+
+                encodeURIComponent(ctx.data.day),"opportunityRadar(market-frame)"):
+              Promise.resolve(ctx),
+            liveGet(CFG.endpoints.fastMoves,"fastStockMoves()"),
+            liveGet(CFG.endpoints.radarReceiver,"radarReceiver()")]);
+        }).then(function(r){
             if(r.every(function(e){return e.status==="error"}))return r[0];
-            return envelope({radar:r[0].status!=="error"?r[0].data:null,
+            return partialEnvelope({radar:r[0].status!=="error"?r[0].data:null,
               fastMoves:r[1].status!=="error"?r[1].data:null,
-              receiver:r[2].status!=="error"?r[2].data:null},"ok");})},
+              receiver:r[2].status!=="error"?r[2].data:null},r);})},
         C39:function(){return API.research.assistant()},
         C40:function(){return API.research.evidence()}
       };
@@ -3845,15 +3950,24 @@ window.TIANSHU_CLUES = [
       if(CFG.mode!=="live")return mockEnv({note:"演示模式："+cardId+" 卡片数据为演示"});
       return fn().then(function(env){
         if(env.status==="error")return env;
-        return envelope({card:cardId,rows:summarizeRaw(env.data,28),raw:env.data},
-          env.status,null,env.sourceAt);
+        var partialErrors=(env.data&&env.data.partialErrors)||[];
+        if(!Array.isArray(partialErrors))partialErrors=[partialErrors];
+        if(!partialErrors.length&&env.error)
+          partialErrors=[env.error.message||String(env.error)];
+        return envelope({card:cardId,rows:summarizeRaw(env.data,28),raw:env.data,
+          partialErrors:partialErrors},env.status,env.error,env.sourceAt);
       });
     }
   };
   API.ledger.riskEvidence = function(){
     if(CFG.mode!=="live")return writeResult("ledger.riskEvidence()");
-    return livePost(CFG.endpoints.orderAccount,
-      {accountId:"pool",action:"risk-evidence-status"},"orderAccount(risk-evidence-status)");
+    return researchContext({day:"trade",symbol:true}).then(function(ctx){
+      if(ctx.status==="error")return ctx;
+      return livePost(CFG.endpoints.orderAccount,
+        {accountId:"pool",action:"risk-evidence-status",
+         query:{tradeDate:ctx.data.day,symbol:ctx.data.symbol}},
+        "orderAccount(risk-evidence-status)");
+    });
   };
   API.diagnostics.cache = function(){ return API.system.cache(); };
   API.diagnostics.models = function(){ return API.system.models(); };
@@ -5205,12 +5319,27 @@ function renderCardRows(cardId,env){
     if(stamp){stamp.textContent="error · 未接通";stamp.className="stamp error"}
     return;
   }
+  var partialErrors=(env.data&&env.data.partialErrors)||[];
+  if(!Array.isArray(partialErrors))partialErrors=[partialErrors];
+  if(env.status==="stale"&&!partialErrors.length&&env.error)
+    partialErrors=[env.error.message||String(env.error)];
   var rows=(env.data&&env.data.rows)||[];
-  box.innerHTML=rows.length?"<dl class='kv'>"+rows.map(function(r){
+  var warning=partialErrors.length?
+    "<div class='state-box'>部分未接通<ul>"+partialErrors.map(function(error){
+      return "<li>"+esc(error&&error.message?error.message:error)+"</li>"}).join("")+
+    "</ul></div>":"";
+  box.innerHTML=warning+(rows.length?"<dl class='kv'>"+rows.map(function(r){
       return "<dt>"+esc(r[0])+"</dt><dd>"+esc(r[1])+"</dd>"}).join("")+"</dl>"
-    :"<div class='state-box'>接口已连通但暂无可展示字段（空/未运行，不以演示填充）。</div>";
-  if(stamp){stamp.textContent=(isLive()?"ready · live":"ready · 演示")+" · "+clock(new Date());
-    stamp.className="stamp ready"}
+    :"<div class='state-box'>接口已连通但暂无可展示字段（空/未运行，不以演示填充）。</div>");
+  if(stamp){
+    if(env.status==="stale"||partialErrors.length){
+      stamp.textContent="部分未接通 · "+clock(new Date());
+      stamp.className="stamp warn";
+    }else{
+      stamp.textContent=(isLive()?"ready · live":"ready · 演示")+" · "+clock(new Date());
+      stamp.className="stamp ready";
+    }
+  }
 }
 document.addEventListener("click",async function(e){
   var b=e.target.closest("[data-card-load]");if(!b)return;
