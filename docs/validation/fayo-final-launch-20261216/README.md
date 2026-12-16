@@ -41,4 +41,8 @@ MUSE回执承认的手机换绑表单、飞书通道表单、研究子卡深链�
 
 已向用户提供完整只读转交文本：固定R2 ZIP核验后执行原 `workbuddy-run.sh preflight`，回传实际JSON/摘要/退出码及原site-readiness模板；只补本包未执行项目，引用此前 `5275769edf519516fb912ec4a6e64cbd457d03b4faaa5b541a2f058122ab8f09` 回执，不重核四项/旧五文件/写者清单。
 
-原平台所有者另提供已有管理独占窗口、证据盘保留期，以及协作候选的合法正常启动激活/完整回退依据；没有则明确 `blocked_activation`，不以裸kill、暂停watchdog、freeze或在线备份代替。仅允许独立暂存与只读挑战，随机签名挑战不是生产部署签名。当前尚未收到本轮真实回执；没有可直接调用的WorkBuddy独立维护终端，需用户转交，不宣称已协调执行或成功。
+原平台所有者另提供已有管理独占窗口、证据盘保留期，以及协作候选的合法正常启动激活/完整回退依据；没有则明确 `blocked_activation`，不以裸kill、暂停watchdog、freeze或在线备份代替。仅允许独立暂存与只读挑战，随机签名挑战不是生产部署签名。已收到并直接核验[05:05Z差额回执](site-readiness-20261216T0505Z.json)，4303字节、SHA256 `7ddfeb67c2222200e14de25d0aee786f25c6ed6d0981f020d6f03870b9f53e39`。该原件保留不改：其中 releaseSha256 只有58位且与固定R2清单不符；evidencePersistence.verified=true 与目录ABSENT、retainedUntil=null及证据摘要null矛盾，不能采信新目录持久性通过。ZIP核验/preflight仍未执行，合法激活仍blocked_activation。已提供仅补缺项的完整核包/preflight文本，明确授权前准备不等待安装授权；保留机制/期限和合法激活/完整回退仍须原平台所有者实际依据。没有可直接调用的WorkBuddy独立维护终端，需用户转交，不宣称已执行或成功。
+
+## 首轮准确head回归失败及最小续修
+
+`87053386f4ac2842b8dc0eb26187cb75982bd294` 的主CI [49722857629](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49722857629) 为16506项、16505通过、1失败，失败不抹除，见[原失败记录](CI_R1_FAILURE.md)。唯一失败是原VM抽取readState的测试缺少新增真实依赖（returnToTianshu未定义），不是放宽原回归条件的理由。仅在原测试导入实际模块、传入普通原入口location和实际函数，原断言与异常场景保留；该原测试文件87/87通过，见[定向结果](realtime-reader-tests.tap)，独立差量复核通过。运行程序未因本次测试接线修正而改变，原33项和[4组合Chromium证据](browser-smoke.json)按原范围继承；最终准确head完整门禁另以PR实际记录为准，不能借局部成功代签。

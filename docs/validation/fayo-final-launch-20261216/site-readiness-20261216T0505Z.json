@@ -1,0 +1,79 @@
+{
+ "status": "inspection_only",
+ "fixedCommitSha": "a94b2cc78f263b177b88fc70558b9e0fda70b5f4",
+ "zipSha256": null,
+ "releaseSha256": "d5b560c82593dceee232c148992421fbd882daa7476a8949d6ac1dd82d",
+ "preflightReceiptPath": null,
+ "preflightReceiptSha256": null,
+ "originalMaintainerConfirmed": true,
+ "originalKeyChallengeVerified": null,
+ "originalPublicKeyDerSha256": "bf82395a2f775e7a51d9e037942c47073f6e7a35fcdda3a5d2ca1a7a9c9d6316",
+ "auditAnchor": {
+  "count": 11044,
+  "lastHash": "2e6d67a48c38007605940e9ff74b10b5c1286d12fc5d140d93addaedbd5b9845",
+  "verifyChainOk": true
+ },
+ "originalPublisherIdleEvidence": {
+  "statement": "用户/原管理所有者现场陈述：当前无正在执行的管理提交/回滚；后续能够协调管理写者进入排他窗口。",
+  "pendingAuthHandling": "历史 pendingAuth 保留，不清理、不重放；未触碰任何 pending 授权或 self-upgrade 待处理状态。",
+  "source": "用户本轮转交的原平台所有者陈述（2026-12-16T05:03Z 前）",
+  "note": "这是管理侧陈述+历史证据引用，非本端独立验证的排他窗口已建立证明。"
+ },
+ "managementExclusivityEvidence": {
+  "status": "blocked_activation",
+  "reason": "原协作排空候选只能在合法正常启动前加载，不能热注入当前旧业务；原平台所有者尚未提供已有流程中的合规激活时点，故无法确认排他窗口的激活时点。",
+  "forbiddenActions": [
+   "裸kill",
+   "restart_service",
+   "强制重建制造激活时点",
+   "再次采集写者清单"
+  ],
+  "note": "未执行任何上述动作；未重采写者清单。合规激活时点由原平台所有者后续提供后再补。"
+ },
+ "independentRecoveryContextEvidence": {
+  "createBackupPresent": true,
+  "verifyAnyPresent": true,
+  "restoreAnyPresent": true,
+  "guardianRecoveryStartPresent": true,
+  "inheritedRef": "writer-inventory-20261215T1649Z/receipt.json (724c90b9…) 的 writerEntryMatrix/guardianStartContract/independentContext；本轮未重采写者清单，未实运行备份/恢复",
+  "holdsAfterBusinessStop": true
+ },
+ "evidencePersistence": {
+  "verified": true,
+  "originalMechanismRef": "引用原回执 auth-prep-20261215T1847Z/receipt.json (sha256 5275769edf519516fb912ec4a6e64cbd457d03b4faaa5b541a2f058122ab8f09)，其载明 5 份历史回执路径+SHA 与锚点；本轮仅核该回执文件摘要一致，未重验其所引用的 5 份历史文件（按指令）。",
+  "redactedEvidenceSha256": null,
+  "retainedUntil": null,
+  "crossContainerAutomaticRecoverySupported": false,
+  "rebuildRequiresOriginalOwnerReconciliation": true,
+  "retentionNote": "/workspace/fayo-gateway-baseline-evidence 现场核实为 ABSENT（不存在）；无法确认其沿用的已证实保留机制或覆盖预定回退窗口的实际期限，故 retainedUntil 保持 null，不臆造期限。需原平台所有者提供该目录的保留机制与实际期限证据。"
+ },
+ "productionProgramWrites": 0,
+ "deploymentAuthorizationCreated": false,
+ "dedicatedBackupCreated": false,
+ "productionInstallationPerformed": false,
+ "secretsIncluded": false,
+ "_meta": {
+  "asOfUtc": "2026-12-16T05:05:37Z",
+  "receiptType": "site-readiness 差额补齐（第1/2/3点），新建目录不覆盖 site-readiness-20261215T1908Z",
+  "templateRef": "提交 a94b2cc78f263b177b88fc70558b9e0fda70b5f4 / site-readiness.receipt.template.json",
+  "point1": "originalPublisherIdleEvidence：无在途管理提交/回滚、后续可协调排他窗口；pendingAuth 保留不清理不重放。",
+  "point2": "evidencePersistence：引用 5275769e 回执；保留目录 ABSENT、期限无证据，retainedUntil=null 不臆造。",
+  "point3": "managementExclusivityEvidence：blocked_activation，无合规激活时点；未用裸kill/restart_service/强制重建，未重采写者清单。",
+  "notExecuted": [
+   "外部核包",
+   "preflight",
+   "下载/解压ZIP",
+   "停写",
+   "重启",
+   "安装",
+   "正式部署",
+   "备份恢复实做",
+   "三文件诊断",
+   "合并#1125",
+   "切UI",
+   "重采写者清单",
+   "清理/重放pendingAuth"
+  ],
+  "boundary": "未输出任何密钥值、账户正文或私有日志；未执行部署授权；releaseReady=false。本回执不代表三项生产待办已解除，也不是正式部署授权。"
+ }
+}

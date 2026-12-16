@@ -1,0 +1,42 @@
+{
+  "scope": "disposable real HTTP + Chromium; synthetic sessions only; no production/send; SW blocked",
+  "source": "87053386f4ac2842b8dc0eb26187cb75982bd294",
+  "cases": [
+    {
+      "width": 390,
+      "role": "edit",
+      "identityMatches": true,
+      "authenticatedRead": true,
+      "privateViewDenied": false,
+      "pageErrors": [],
+      "externalRequests": 0
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "identityMatches": true,
+      "authenticatedRead": false,
+      "privateViewDenied": true,
+      "pageErrors": [],
+      "externalRequests": 0
+    },
+    {
+      "width": 1366,
+      "role": "edit",
+      "identityMatches": true,
+      "authenticatedRead": true,
+      "privateViewDenied": false,
+      "pageErrors": [],
+      "externalRequests": 0
+    },
+    {
+      "width": 1366,
+      "role": "view",
+      "identityMatches": true,
+      "authenticatedRead": false,
+      "privateViewDenied": true,
+      "pageErrors": [],
+      "externalRequests": 0
+    }
+  ]
+}
