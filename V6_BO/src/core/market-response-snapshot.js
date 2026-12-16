@@ -5,7 +5,7 @@ const {quoteSnapshotFields,quoteObservationView}=require('./quote-observation-vi
 const {writePrivateSettings}=require('../server/settings-paths');
 const kinds=new Set(['quant','auction']),boards=new Set(['all','main','gem']);
 const forbidden=/secret|token|password|credential|cookie|account|cash|balance|holding|webhook|private|sentinel/i;
-const fields=['asOf','board','totalScanned','candidateCount','count','items','sectorView','note','auctionEvidence','isSnapshot','completeForScope','completeForBoard'];
+const fields=['asOf','board','totalScanned','scanCoverage','candidateCount','count','items','sectorView','note','auctionEvidence','isSnapshot','completeForScope','completeForBoard'];
 const completeness=new Set(['completeForScope','completeForBoard']);
 const MAX_BYTES=16*1024*1024;
 const dayOf=at=>Number.isSafeInteger(at)&&at>0&&at<8e15?new Date(at+28800000).toISOString().slice(0,10).replaceAll('-',''):'';

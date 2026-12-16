@@ -33,6 +33,8 @@ function project(item) {
   return Object.freeze({
     code,name:short(item.name,100),sector:short(item.sector,80),
     price:finite(item.price),pct:finite(item.pct),score:finite(item.score),
+    turnover:finite(item.turnover),volRatio:finite(item.volRatio),
+    historyThrough:typeof item.historyThrough==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(item.historyThrough)?item.historyThrough:null,
     quoteAt:finite(item.vendorQuoteAt??item.quoteAt??item.quoteTimestamp),
     quoteSource:short(item.quoteSource||item.source,80)||null,
     riskLevel:short(item.riskLevel,60),blocked:item.blocked===true,
@@ -42,13 +44,16 @@ function project(item) {
 }
 function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
   let active=null,restoring=false;
-  function publish({items,asOf,totalScanned,board,evidence={}}){
+  function publish({items,asOf,totalScanned,board,evidence={},persist=true}){
     if(board!=='all')return {ok:false,error:'only all-board snapshots are supported'};
     if(!Array.isArray(items)||items.length>MAX_STOCKS||
        !Number.isSafeInteger(asOf)||asOf<=0||
        !Number.isSafeInteger(totalScanned)||totalScanned<items.length){
       return {ok:false,error:'invalid complete scan evidence'};
     }
+    const scanCoverage=evidence.scanCoverage==null?null:require('./candidate-scan-coverage')
+      .quantCoverage(evidence.scanCoverage,totalScanned,evidence.hotSectorsReady);
+    if(evidence.scanCoverage!=null&&(!scanCoverage||!totalScanned||scanCoverage.stockSnapshotAt>asOf))return {ok:false,error:'invalid scan denominator'};
     const map=new Map();
     for(const raw of items){
       const item=project(raw);
@@ -58,7 +63,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
     }
     const rows=Object.freeze([...map.values()]);
     const snapshot=Object.freeze({
-      id:crypto.randomBytes(12).toString('hex'),asOf,totalScanned,
+      id:crypto.randomBytes(12).toString('hex'),asOf,totalScanned,scanCoverage,
       totalStocks:rows.length,
       totalSignals:rows.reduce((n,x)=>n+x.hit.length,0),
       scope:'quant-picks-six-rules',
@@ -69,12 +74,12 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
       rows
     });
     active=snapshot;
-    if(file&&!restoring){
+    if(file&&!restoring&&persist){
       try{
         fs.mkdirSync(path.dirname(file),{recursive:true});
         const temp=file+'.'+process.pid+'.tmp';
         fs.writeFileSync(temp,JSON.stringify({schemaVersion:1,asOf,totalScanned,
-          rows,evidence:{hotSectorsReady:evidence.hotSectorsReady===true}}),{mode:0o600});
+          rows,evidence:{hotSectorsReady:evidence.hotSectorsReady===true,scanCoverage}}),{mode:0o600});
         fs.renameSync(temp,file);
       }catch{onError('v6-matches-display-snapshot-write');}
     }
@@ -105,7 +110,8 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
     const nextCursor=hasMore?Buffer.from(active.id+':'+end).toString('base64url'):null;
     return {
       ok:true,source:'quant-picks-scan',scope:active.scope,
-      completeForScope:true,liveCertified:false,
+      completeForScope:active.scanCoverage?.completeForScope??true,liveCertified:false,
+      scanCoverage:active.scanCoverage,
       coverage:active.coverage,
       snapshotId:active.id,asOf:active.asOf,totalScanned:active.totalScanned,
       totalStocks:active.totalStocks,totalSignals:active.totalSignals,
