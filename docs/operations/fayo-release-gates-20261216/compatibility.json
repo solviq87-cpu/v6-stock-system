@@ -1,0 +1,27 @@
+{
+  "scope": "isolated same-version compatibility fixture, ephemeral keys. No Guardian or production action",
+  "node": "v22.13.1",
+  "originalError": "当前网关版本不在可升级基线内：1.6.8",
+  "unchangedAllowlist": true,
+  "equalVersionRejected": true,
+  "signedByExistingR2InIsolation": true,
+  "verifiedByOriginalEngine": true,
+  "applied": [
+    "release-gates.js",
+    "release-tx.js"
+  ],
+  "readBack": [
+    {
+      "path": "release-gates.js",
+      "sha256": "0746dde1472865e0da810bf22638c1ce2c7756b9efddeaf8763dde056e4f24ff",
+      "size": 32220
+    },
+    {
+      "path": "release-tx.js",
+      "sha256": "7078e22297c9f152dcc332d48c3119f37fe96d6ac97172bec57dc3f87e2585de",
+      "size": 110604
+    }
+  ],
+  "restoredVersion": "1.6.8",
+  "restoredExact": true
+}
