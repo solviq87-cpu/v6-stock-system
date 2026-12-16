@@ -301,4 +301,67 @@ function buildScanEvidence({coverage,prescreened,published,day}={}){
  evidence.missing=checked.missing;
  return evidence;
 }
-module.exports={scanCoverage,prescreenCandidates,twoDayTurnover,SCAN_STAGES,MAX_SCAN_STAGE_CODES,encodeScanStages,summarizeScanStages,validateScanStageArchive,lookupScanStage,reconcileScanCoverage,buildScanEvidence,validateScanEvidence};
+// The six-condition scanner has a different denominator from candidate scoring.
+// Only the exclusive stage counts below sum to receivedRows. Missing fields overlap.
+const quantStages=['invalidIdentifiers','duplicateRows','ambiguousSymbols','invalidQuote',
+ 'outsideBoard','excludedByPolicy','missingHistory','invalidHistory','evaluated'];
+const quantFields=['missingPct','missingTurnover','missingQuoteTime','missingQuoteSource','shortHistory','missingTurnoverRank'];
+function quantUniverse(rows,now){
+ const {quoteObservationView,quoteSourceIsLiveObservation}=require('./quote-observation-view');
+ const day=new Date(now+28800000).toISOString().slice(0,10);
+ const counts=Object.fromEntries([...quantStages,...quantFields].map(k=>[k,0]));
+ counts.receivedRows=rows.length;counts.diskHistory=0;
+ const unique=new Map(),stocks=[];
+ for(const row of rows){
+  if(!codeOK(row?.code)){counts.invalidIdentifiers++;continue;}
+  if(unique.has(row.code)){counts.duplicateRows++;unique.set(row.code,null);}
+  else unique.set(row.code,row);
+ }
+ for(const row of unique.values()){
+  if(!row){counts.ambiguousSymbols++;continue;}
+  const price=row.price;
+  if(!positive(price)||typeof row.name!=='string'||!row.name.trim()){counts.invalidQuote++;continue;}
+  const q=quoteObservationView(row,now);
+  if(!quoteSourceIsLiveObservation(row)||q.missingReason==='conflicting-quote-evidence'||q.missingReason==='invalid-reception-time'||
+    q.quoteStatus==='future'||q.tradeDate&&q.tradeDate!==day||row.quoteAt!=null&&q.quoteAt==null||
+    row.suspended===true||row.halt===true||row.retracted===true||row.invalidated===true||
+    row.quoteStatus==='future'||row.quoteStatus==='invalid'){
+   counts.invalidQuote++;continue;
+  }
+  stocks.push({...row,pct:Number.isFinite(row.pct)?row.pct:null,
+   turnover:Number.isFinite(row.turnover)&&row.turnover>=0?row.turnover:null});
+ }
+ return {stocks,counts,day};
+}
+// Validate on both sides of persistence. No arbitrary nested data enters the public archive.
+function quantCoverage(counts,evaluated,hotSectorsReady){
+ if(!counts||!Number.isSafeInteger(evaluated)||counts.evaluated!==evaluated)return null;
+ const clean={};
+ for(const key of ['receivedRows',...quantStages,...quantFields]){
+  const n=counts[key];
+  if(!Number.isSafeInteger(n)||n<0||n>counts.receivedRows||quantFields.includes(key)&&n>evaluated)return null;
+  clean[key]=n;
+ }
+ if(counts.diskHistory!=null&&(!Number.isSafeInteger(counts.diskHistory)||counts.diskHistory<0||counts.diskHistory>evaluated))return null;
+ clean.diskHistory=counts.diskHistory??null;
+ if(quantStages.reduce((sum,key)=>sum+clean[key],0)!==clean.receivedRows)return null;
+ const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)?v:null;
+ clean.stockSnapshotAt=Number.isSafeInteger(counts.stockSnapshotAt)&&counts.stockSnapshotAt>0?counts.stockSnapshotAt:null;
+ clean.stockSnapshotVersion=clean.stockSnapshotAt?hash(counts.stockSnapshotVersion):null;
+ clean.rosterHash=hash(counts.rosterHash);
+ for(const key of ['expectedListed','listedWithoutSource','outsideListing']){
+  if(counts[key]!=null&&(!Number.isSafeInteger(counts[key])||counts[key]<0))return null;
+  clean[key]=counts[key]??null;
+ }
+ if(clean.rosterHash){
+  if(!clean.expectedListed||clean.listedWithoutSource==null||clean.outsideListing==null||
+     clean.listedWithoutSource>clean.expectedListed||
+     clean.expectedListed-clean.listedWithoutSource+clean.outsideListing!==
+      clean.receivedRows-clean.invalidIdentifiers-clean.duplicateRows)return null;
+ }else if([clean.expectedListed,clean.listedWithoutSource,clean.outsideListing].some(x=>x!=null))return null;
+ const completeForScope=evaluated>0&&!clean.invalidIdentifiers&&!clean.ambiguousSymbols&&
+  !clean.invalidQuote&&!clean.missingHistory&&!clean.invalidHistory&&!clean.missingPct&&!clean.missingTurnover;
+ return Object.freeze({...clean,completeForScope,rule5:hotSectorsReady===true?'available':'not-evaluated',
+  scope:'received-stock-rows',fullMarketCertified:false,zeroHitsVerified:false});
+}
+module.exports={quantUniverse,quantCoverage,scanCoverage,prescreenCandidates,twoDayTurnover,SCAN_STAGES,MAX_SCAN_STAGE_CODES,encodeScanStages,summarizeScanStages,validateScanStageArchive,lookupScanStage,reconcileScanCoverage,buildScanEvidence,validateScanEvidence};

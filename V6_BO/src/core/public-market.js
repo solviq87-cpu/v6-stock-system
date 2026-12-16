@@ -4,9 +4,12 @@ const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const IDS=['tencent','eastmoney','sina'];
 function security(code){if(typeof code!=='string'||!/^(?:60|68|00|30)\d{4}$/.test(code))throw Error('仅支持沪深A股代码');return {code,exchange:code.startsWith('6')?'SH':'SZ',prefix:code.startsWith('6')?'sh':'sz'};}
 function timestamp(s){if(!/^\d{14}$/.test(s))throw Error('报价时间无效');const iso=s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8)+'T'+s.slice(8,10)+':'+s.slice(10,12)+':'+s.slice(12,14)+'+08:00',n=Date.parse(iso);if(!Number.isFinite(n)||new Date(n+28800000).toISOString().replace(/[-:T]/g,'').slice(0,14)!==s)throw Error('报价日期无效');return n;}
+// Tencent field 6 and daily bars use shares for STAR, lots for the other A-share boards.
+// A-share volume per lot is independent of a board's minimum order size.
+function tencentVolumeUnit(code){return /^68[89]\d{3}$/.test(code)?'shares':'lots';}
 function parse(id,raw,code){if(!IDS.includes(id))throw Error('未知公开报价来源');const s=security(code);let price,previousClose,volume,time;
  if(id==='eastmoney'){const x=JSON.parse(raw);if(x.rc!==0||x.data?.f57!==code)throw Error('证券不匹配');const d=x.data;price=d.f43;previousClose=d.f60;volume=typeof d.f47==='number'?d.f47*100:NaN;time=typeof d.f86==='number'?d.f86*1000:NaN;}
- else {const pattern=id==='tencent'?new RegExp('^\\s*v_'+s.prefix+code+'="([^"\\r\\n]*)";?\\s*$'):new RegExp('^\\s*var hq_str_'+s.prefix+code+'="([^"\\r\\n]*)";?\\s*$');const m=raw.match(pattern);if(!m)throw Error('报价文本或证券不匹配');const a=m[1].split(id==='tencent'?'~':',');const n=i=>a[i]!==undefined&&a[i].trim()!==''?Number(a[i]):NaN;if(id==='tencent'){if(a[2]!==code)throw Error('证券不匹配');price=n(3);previousClose=n(4);volume=n(6)*100;time=timestamp(a[30]||'');}else{price=n(3);previousClose=n(2);volume=n(8);time=timestamp((a[30]||'').replace(/-/g,'')+(a[31]||'').replace(/:/g,''));}}
+ else {const pattern=id==='tencent'?new RegExp('^\\s*v_'+s.prefix+code+'="([^"\\r\\n]*)";?\\s*$'):new RegExp('^\\s*var hq_str_'+s.prefix+code+'="([^"\\r\\n]*)";?\\s*$');const m=raw.match(pattern);if(!m)throw Error('报价文本或证券不匹配');const a=m[1].split(id==='tencent'?'~':',');const n=i=>a[i]!==undefined&&a[i].trim()!==''?Number(a[i]):NaN;if(id==='tencent'){if(a[2]!==code)throw Error('证券不匹配');price=n(3);previousClose=n(4);volume=n(6)*(tencentVolumeUnit(code)==='shares'?1:100);time=timestamp(a[30]||'');}else{price=n(3);previousClose=n(2);volume=n(8);time=timestamp((a[30]||'').replace(/-/g,'')+(a[31]||'').replace(/:/g,''));}}
  if(![price,previousClose,volume,time].every(Number.isFinite)||price<=0||previousClose<=0||volume<0||!Number.isSafeInteger(time)||time<=0)throw Error('无效报价，停牌/空字段不补零');
  return {exchange:s.exchange,code,currency:'CNY',adjustment:'unadjusted',volumeUnit:'share',status:'normal',timestamp:time,price,previousClose,volume};
 }
@@ -127,4 +130,4 @@ function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,time
   }finally{busy=false;}
  }};
 }
-module.exports={createPublicMarket,parse,address,timestamp,quoteTransportFailureKind,summarizePublicQuoteFailure,safeClock,quoteClock,boundedQuoteBody,decodeQuote,BodyLimitError};
+module.exports={tencentVolumeUnit,createPublicMarket,parse,address,timestamp,quoteTransportFailureKind,summarizePublicQuoteFailure,safeClock,quoteClock,boundedQuoteBody,decodeQuote,BodyLimitError};

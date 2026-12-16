@@ -1,11 +1,11 @@
 'use strict';
 // Completed public scan responses are display evidence, never execution state.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const {quoteSnapshotFields,quoteObservationView}=require('./quote-observation-view');
+const {quoteSnapshotFields,quoteObservationView,quoteMeasureFields}=require('./quote-observation-view');
 const {writePrivateSettings}=require('../server/settings-paths');
 const kinds=new Set(['quant','auction']),boards=new Set(['all','main','gem']);
 const forbidden=/secret|token|password|credential|cookie|account|cash|balance|holding|webhook|private|sentinel/i;
-const fields=['asOf','board','totalScanned','candidateCount','count','items','sectorView','note','auctionEvidence','isSnapshot','completeForScope','completeForBoard'];
+const fields=['asOf','board','totalScanned','scanCoverage','candidateCount','count','items','sectorView','note','auctionEvidence','isSnapshot','completeForScope','completeForBoard'];
 const completeness=new Set(['completeForScope','completeForBoard']);
 const MAX_BYTES=16*1024*1024;
 const dayOf=at=>Number.isSafeInteger(at)&&at>0&&at<8e15?new Date(at+28800000).toISOString().slice(0,10).replaceAll('-',''):'';
@@ -60,13 +60,25 @@ function markComparableQuoteConflicts(result){
    if(mode!==null&&typeof mode!=='string'||currency!==null&&typeof currency!=='string')continue;
    const key=JSON.stringify([row.code,row.quoteSource,row.quoteAt,row.priceBasis,mode,currency]);
    let bucket=buckets.get(key);
-   if(!bucket){bucket={price:row.price,conflict:false,rows:[]};buckets.set(key,bucket);}
-   if(bucket.price!==row.price)bucket.conflict=true;
+   if(!bucket){bucket={price:row.price,rows:[]};buckets.set(key,bucket);}
+   if(bucket.price!==row.price)bucket.priceConflict=true;
+   const m=quoteMeasureFields(row);
+   if(m.volumeShares!=null){
+    bucket.shares??=m.volumeShares;
+    if(bucket.shares!==m.volumeShares)bucket.volumeConflict=true;
+   }
+   if(m.amount!=null&&m.amountMethod==='reported'&&m.amountUnit==='CNY'){
+    bucket.amount??=m.amount;
+    if(bucket.amount!==m.amount)bucket.amountConflict=true;
+   }
    bucket.rows.push(row);
   }
  }
- for(const bucket of buckets.values())if(bucket.conflict)for(const row of bucket.rows){
-  row.sourceConflict=true;row.snapshotPriceConflict=true;
+ for(const bucket of buckets.values())if(bucket.priceConflict||bucket.volumeConflict||bucket.amountConflict)for(const row of bucket.rows){
+  row.sourceConflict=true;
+  if(bucket.priceConflict)row.snapshotPriceConflict=true;
+  if(bucket.volumeConflict)row.snapshotVolumeConflict=true;
+  if(bucket.amountConflict)row.snapshotAmountConflict=true;
  }
 }
 function sanitizeResponse(response){

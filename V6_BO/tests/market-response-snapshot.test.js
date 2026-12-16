@@ -176,3 +176,25 @@ test('explicit incomplete scope survives storage and filtered empty is not proof
  assert.equal(gem.items.length,0);assert.equal(gem.snapshotAvailableCount,0);assert.equal(gem.count,0);
  assert.equal(gem.boardFallback,true);assert.equal(gem.completeForBoard,false);assert.equal(gem.completeForScope,false);
 });
+
+test('compare the same raw observation in shares and reported CNY only, preserving differences on restart',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'v6-scan-measure-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ let index=0;
+ const raw={volume:1,volumeUnit:'lots',amount:1000,amountUnit:'CNY',amountMethod:'reported'};
+ for(const [extra,conflict] of [[{},null],[{volume:100,volumeUnit:'shares'},null],[{volume:100,volumeUnit:null},null],
+   [{amount:930,amountMethod:'close-times-volume-estimate'},null],[{volume:0},'snapshotVolumeConflict'],
+   [{amount:990},'snapshotAmountConflict'],[{volume:0,quoteAt:scanAt-1000},null]]){
+  const file=path.join(dir,String(++index)+'.json');
+  const store=createMarketResponseSnapshot({file,clock:()=>readAt});
+  const input=scan({items:[quoteRow(raw)],sectorView:[{name:'a',picks:[quoteRow({...raw,...extra})]}]});
+  assert.ok(store.remember('quant','all',input,{day:scanDay}));
+  const result=createMarketResponseSnapshot({file,clock:()=>sunday}).read('quant','all');
+  for(const row of [result.items[0],result.sectorView[0].picks[0]]){
+   assert.equal(row.sourceConflict===true,!!conflict);
+   if(conflict)assert.equal(row[conflict],true);
+   assert.notEqual(row.snapshotPriceConflict,true);
+  }
+  assert.equal(result.items[0].volume,1);assert.equal(result.sectorView[0].picks[0].volume,extra.volume??1);
+  assert.equal(input.items[0].sourceConflict,undefined);
+ }
+});

@@ -1,0 +1,278 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const {createOpenFixture}=require('./helpers/v6-studio-fixture');
+const {createV6MatchesSnapshotStore}=require('../src/core/v6-matches-snapshot');
+const source=fs.readFileSync(path.resolve(__dirname,'../server.js'),'utf8');
+const anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';
+async function fixture(t,setup,count=10){
+ assert.ok(source.includes(anchor));
+ const serverSource=source.replace(anchor,anchor+`
+  S.stocksAt=Date.now()-500;
+  S.stocksVersion='a'.repeat(64);
+  for(const row of S.stocks)Object.assign(row,{quoteAt:Date.now()-1000,receivedAt:S.stocksAt,quoteSource:'tencent'});
+  ${setup}
+ `);
+ const f=await createOpenFixture({serverSource,count,barEndAtLatestSession:true});
+ t.after(()=>f.close());
+ return f;
+}
+test('quant HTTP keeps live zero and missing distinct from prior K bars and reconciles the actual scan',async t=>{
+ const f=await fixture(t,`
+  S.stocks[0].pct=0;
+  S.stocks[1].turnover=0;
+  S.klines.delete('600002');
+  S.stocks.push({...S.stocks[3],price:88});
+  delete S.stocks[5].pct; delete S.stocks[5].turnover;
+  S.stocks[6].sourceConflict=true;
+  S.stocks[7].quoteAt=Date.now()+1000;
+  S.stocks[9].floatCap=1000000;
+ `);
+ const reply=(await f.request('/api/quant-picks?board=all&max=50','POST',{})).body,items=reply.items;
+ assert.ok(!items.some(x=>x.code==='600000'),'unchanged stock must not inherit a 4% gain from its K bar');
+ assert.deepEqual(items.map(x=>x.code).sort(),['600001','600004','600008']);
+ const zero=items.find(x=>x.code==='600001');
+ assert.equal(zero.turnover,0);assert.equal(zero.volRatio,0);
+ assert.deepEqual(zero.hitIds,[2]);
+ const coverage=reply.scanCoverage;
+ assert.equal(reply.totalScanned,5);
+ assert.equal(coverage.receivedRows,11);
+ assert.equal(coverage.duplicateRows,1);
+ assert.equal(coverage.ambiguousSymbols,1);
+ assert.equal(coverage.missingHistory,1);
+ assert.equal(coverage.invalidQuote,2);
+ assert.equal(coverage.excludedByPolicy,1);
+ assert.equal(coverage.missingPct,1);
+ assert.equal(coverage.missingTurnover,1);
+ assert.equal(coverage.evaluated,reply.totalScanned);
+ assert.equal(coverage.fullMarketCertified,false);
+ assert.equal(coverage.zeroHitsVerified,false);
+ assert.equal(reply.completeForScope,false);
+ const matches=(await f.request('/api/v6/matches?limit=1')).body;
+ assert.equal(matches.totalScanned,5);assert.equal(matches.totalStocks,3);
+ assert.equal(matches.completeForScope,false);
+ assert.deepEqual(matches.scanCoverage,coverage);
+ const file=path.join(f.tmp,'data','v6-matches-display-snapshot.json');
+ const restored=createV6MatchesSnapshotStore({file}).page({limit:50});
+ assert.deepEqual(restored.scanCoverage,coverage);
+ assert.equal(restored.completeForScope,false);
+ assert.equal(restored.items.find(x=>x.code===zero.code).volRatio,0);
+ assert.equal(restored.items.find(x=>x.code===zero.code).turnover,0);
+});
+test('no usable K bars never certify a zero-hit scan or a completed matches snapshot',async t=>{
+ const f=await fixture(t,'S.klines.clear();',3);
+ const r=(await f.scan()).body;
+ assert.equal(r.totalScanned,0);assert.equal(r.count,null);
+ assert.equal(r.scanCoverage.missingHistory,3);
+ assert.equal(r.status,'unavailable');
+ assert.equal(r.completeForScope,false);
+ assert.equal(r.scanCoverage.zeroHitsVerified,false);
+ assert.equal((await f.request('/api/v6/matches')).body.status,'not-ready');
+});
+test('passive reads share the same pass, preserve zero, and never persist a simulated trend or a public snapshot',async t=>{
+ const f=await fixture(t,`
+   S.ztDay='20261116'; S.ztDayProbed=true;
+   S.mainline={sourceDay:'20261113',items:[{sector:'旧主线'}]};
+   S.stocks[1].pct=0; S.stocks[2].turnover=0;
+   const smooth=scoreSmoothOf;
+   scoreSmoothOf=(code,raw,dry)=>{
+     if(!dry)throw Error('GET must not change score history');
+     return smooth(code,raw,dry);
+   };
+ `,4);
+ const a=(await f.request('/api/quant-picks?max=1')).body;
+ assert.equal(a.items.length,1);
+ assert.equal(a.scanCoverage.rule5,'not-evaluated');
+ const first=(await f.request('/api/v6/matches')).body;
+ const b=(await f.request('/api/quant-picks?max=50')).body;
+ assert.equal(b.items.length,3);
+ assert.equal(b.items.find(x=>x.code==='600002').volRatio,0);
+ assert.equal((await f.request('/api/v6/matches')).body.snapshotId,first.snapshotId);
+ assert.equal(fs.existsSync(path.join(f.tmp,'data','v6-matches-display-snapshot.json')),false);
+ const invalid=await f.request('/api/quant-picks?max=invalid');
+ assert.equal(invalid.body.ok,false);assert.equal(invalid.status,400);
+});
+test('the existing server timer captures the batch without a browser and avoids duplicate work',async t=>{
+ const f=await fixture(t,`
+   setImmediate(async()=>{
+     const first=await warmQuantPublication(marketDisplaySession());
+     const again=await warmQuantPublication(marketDisplaySession());
+     fs.writeFileSync(path.join(__dirname,'warm-test.json'),JSON.stringify({scanned:first?.totalScanned,skipped:again===undefined}));
+   });
+ `,4);
+ const warmFile=path.join(f.tmp,'warm-test.json');
+ for(let i=0;i<60&&!fs.existsSync(warmFile);i++)await new Promise(r=>setTimeout(r,50));
+ assert.deepEqual(JSON.parse(fs.readFileSync(warmFile)),{scanned:4,skipped:true});
+ const snapshot=(await f.request('/api/v6/matches')).body;
+ assert.equal(snapshot.totalScanned,4);
+ assert.equal(snapshot.scanCoverage.stockSnapshotVersion,'a'.repeat(64));
+ assert.equal(snapshot.scanCoverage.expectedListed,null);
+ assert.ok(fs.existsSync(path.join(f.tmp,'data','v6-matches-display-snapshot.json')));
+});
+test('future and corrupt daily bars cannot enter ranking or turn the whole batch into a failure',async t=>{
+ const f=await fixture(t,`
+   klineSet('600000',{rows:[{date:'2026-11-17',close:10,turnover:99}]});
+   klineSet('600001',{rows:[null,{date:'2026-11-16',close:10,turnover:99}]});
+   S.stocks[3].quoteAt=Date.parse('2026-11-13T15:00:00+08:00');
+   S.stocks[4].simulated=true;
+ `,5);
+ const r=(await f.scan()).body;
+ assert.equal(r.totalScanned,1);
+ assert.equal(r.scanCoverage.invalidQuote,2);
+ assert.equal(r.scanCoverage.invalidHistory,2);
+ assert.deepEqual(r.items.map(x=>x.code),['600002']);
+});
+test('an original roster must reconcile before its denominator survives archiving',()=>{
+ const {quantUniverse,quantCoverage}=require('../src/core/candidate-scan-coverage');
+ const now=Date.parse('2026-11-16T14:00:00+08:00');
+ const {counts}=quantUniverse([{code:'000001',name:'样本',price:10,quoteAt:now,quoteSource:'tencent'}],now);
+ Object.assign(counts,{evaluated:1,expectedListed:2,listedWithoutSource:1,outsideListing:0,
+  rosterHash:'a'.repeat(64),stockSnapshotAt:now,stockSnapshotVersion:'b'.repeat(64)});
+ const coverage=quantCoverage(counts,1,true);
+ assert.equal(coverage.expectedListed,2);
+ assert.equal(coverage.fullMarketCertified,false);
+ const store=createV6MatchesSnapshotStore();
+ const publish=scanCoverage=>store.publish({items:[],asOf:now,totalScanned:1,board:'all',evidence:{scanCoverage}});
+ assert.equal(publish({...coverage,privateInfo:'must not project'}).ok,true);
+ const before=store.page();
+ assert.equal(before.scanCoverage.privateInfo,undefined);
+ for(const patch of [{listedWithoutSource:0},{stockSnapshotAt:now+1},{missingHistory:3},{missingPct:2}]){
+  assert.equal(publish({...coverage,...patch}).ok,false);
+  assert.equal(store.page().snapshotId,before.snapshotId);
+ }
+});
+
+test('cold and evicted daily bars are read from the existing cache once without replacing hot data or trusting unrelated histories',async t=>{
+ const f=await fixture(t,`
+   const dayBars=S.klines.get('600000');
+   const save=(code,extra={})=>fs.writeFileSync(path.join(KLINE_CACHE,code+'.json'),JSON.stringify({
+     ...dayBars,code,src:'tx',adjust:'qfq',frequency:'1d',...extra
+   }));
+   S.klines.clear();
+   save('600000',{rows:[...dayBars.rows.slice(0,-1),{...dayBars.rows.at(-1),ma5:'10'}]});
+   save('600001',{code:'600007'});
+   save('600002',{frequency:'1m'});
+   save('600003',{receivedAt:Date.now()+10000});
+   save('600004',{adjust:'hfq'});
+   save('600005',{receivedAt:Date.now()-21*60000});
+   save('600006',{rows:[...dayBars.rows.slice(0,-1),{...dayBars.rows.at(-1),symbol:'600001'}]});
+   save('600007',{rows:[...dayBars.rows.slice(0,-1),{...dayBars.rows.at(-1),volume:null}]});
+   save('600012',{rows:[...dayBars.rows.slice(0,-1),{...dayBars.rows.at(-1),turnover:'6'}]});
+   save('600008',{code:'600004'});
+   klineSet('600008',dayBars);
+   fs.writeFileSync(path.join(KLINE_CACHE,'600009.json'),'{');
+   fs.symlinkSync('600000.json',path.join(KLINE_CACHE,'600010.json'));
+   const oldGet=marketDisplaySession;
+   marketDisplaySession=(...args)=>{if(S.klines.size>1)throw Error('read enlarged the hot cache');return oldGet(...args);};
+ `,13);
+ const r=(await f.scan()).body;
+ assert.equal(r.totalScanned,2);
+ assert.equal(r.scanCoverage.diskHistory,1);
+ assert.equal(r.scanCoverage.invalidHistory,10);
+ assert.equal(r.scanCoverage.missingHistory,1);
+ assert.deepEqual(r.items.map(x=>x.code),['600000','600008']);
+ assert.equal(r.items[0].historyStorage,'disk');
+ assert.equal(r.items[1].historyStorage,'memory');
+ const page=(await f.request('/api/v6/matches')).body;
+ assert.equal(page.items[0].historyStorage,'disk');
+ assert.equal(page.scanCoverage.diskHistory,1);
+ assert.equal(page.items[0].historyReceivedAt,r.items[0].historyReceivedAt);
+ // Even after the file disappears, the same publication is served from the original scan cache.
+ fs.unlinkSync(path.join(f.tmp,'.kline_cache','600000.json'));
+ const read=(await f.request('/api/quant-picks?max=20')).body;
+ assert.deepEqual(read.scanCoverage,r.scanCoverage);
+ assert.equal((await f.request('/api/v6/matches')).body.snapshotId,page.snapshotId);
+});
+test('a cold server can capture valid daily files on its own timer with no browser or network',async t=>{
+ const f=await fixture(t,`
+  const k=S.klines.get('600000');
+  fs.writeFileSync(path.join(KLINE_CACHE,'600000.json'),JSON.stringify({...k,src:'tx',adjust:'qfq'}));
+  S.klines.clear();
+  setImmediate(async()=>{
+    const result=await warmQuantPublication(marketDisplaySession());
+    fs.writeFileSync(path.join(__dirname,'warm-test.json'),JSON.stringify({scanned:result?.totalScanned,hot:S.klines.size}));
+  });
+ `,3);
+ const file=path.join(f.tmp,'warm-test.json');
+ for(let i=0;i<60&&!fs.existsSync(file);i++)await new Promise(r=>setTimeout(r,50));
+ assert.deepEqual(JSON.parse(fs.readFileSync(file)),{scanned:1,hot:0});
+ const restored=createV6MatchesSnapshotStore({file:path.join(f.tmp,'data','v6-matches-display-snapshot.json')}).page();
+ assert.equal(restored.scanCoverage.diskHistory,1);
+ assert.equal(restored.items[0].historyStorage,'disk');
+ assert.equal(restored.scanCoverage.zeroHitsVerified,false);
+});
+test('rank across disk and memory excludes corrupt leaders before taking the top 100',async t=>{
+ const f=await fixture(t,`
+   const hot=S.klines.get('600000');
+   hot.rows.at(-5).pct=10;hot.rows.at(-6).pct=10;
+   S.stocks[0].turnover=5;
+   S.stocks[100].turnover=8;
+   S.stocks[101].turnover=20;
+   for(const i of [100,101]){
+    const {code}=S.stocks[i];
+    fs.writeFileSync(path.join(KLINE_CACHE,code+'.json'),JSON.stringify({...hot,code:i===101?'600000':code,adjust:'qfq',src:'tx'}));
+    S.klines.delete(code);
+   }
+ `,102);
+ const r=(await f.scan()).body;
+ assert.equal(r.totalScanned,101);
+ assert.equal(r.scanCoverage.invalidHistory,1);
+ const page=(await f.request('/api/v6/matches?limit=100')).body;
+ assert.equal(page.totalStocks,101);
+ assert.equal(page.items.filter(x=>x.hitIds.includes('1')).length,100);
+ assert.ok(page.items.find(x=>x.code==='600100').hitIds.includes('1'));
+ const next=(await f.request('/api/v6/matches?limit=100&cursor='+page.nextCursor)).body;
+ assert.deepEqual(next.items.map(x=>x.code),['600000']);
+ assert.equal(next.items[0].hitIds.includes('1'),false);
+});
+test('a concurrent stock generation change during disk recovery cannot publish a mixed scan',async t=>{
+ const f=await fixture(t,`
+   S.klines.delete('600000');
+   const list=fs.promises.readdir;
+   fs.promises.readdir=async(...args)=>{
+     const files=await list(...args);
+     if(args[0]===KLINE_CACHE)S.stocksVersion='b'.repeat(64);
+     return files;
+   };
+ `,16);
+ const r=(await f.request('/api/quant-picks?board=all','POST',{})).body;
+ assert.equal(r.status,'computing');assert.deepEqual(r.items,[]);
+ assert.equal((await f.request('/api/v6/matches')).body.status,'not-ready');
+ assert.equal(fs.existsSync(path.join(f.tmp,'data','v6-matches-display-snapshot.json')),false);
+});
+
+test('abnormal movement GET cannot start daily collection or publish a false complete denominator',async t=>{
+ const f=await fixture(t,`
+  const k=S.klines.get('600000');
+  const rows=k.rows.slice(-4).map((r,i)=>({...r,close:i===3?13:10,high:i===3?13:10.6}));
+  S.klines.clear();
+  klineSet('600000',{...k,rows});
+  fs.writeFileSync(path.join(KLINE_CACHE,'600001.json'),JSON.stringify({...k,rows,code:'600001'}));
+  const original=klineRows;
+  klineRows=async(...args)=>{
+    if(!args[2]?.cacheOnly){fs.appendFileSync(path.join(__dirname,'ab-source.txt'),args[0]+'\\n');return [];}
+    return original(...args);
+  };
+ `,4);
+ const view=(await f.request('/api/abnormal-move','GET',null,f.viewerToken)).body;
+ assert.equal(view.locked,true);
+ const r=(await f.request('/api/abnormal-move?max=1&force=1')).body;
+ assert.equal(fs.existsSync(path.join(f.tmp,'ab-source.txt')),false);
+ assert.equal(r.count,1);assert.equal(r.total,2);
+ assert.equal(r.totalScanned,2);assert.equal(r.scanCoverage.eligible,4);
+ assert.equal(r.scanCoverage.missingHistory,2);assert.equal(r.scanCoverage.unprocessed,0);
+ assert.equal(r.scanCoverage.zeroHitsVerified,false);
+ const more=(await f.request('/api/abnormal-move?max=100')).body;
+ assert.deepEqual(more.items.map(x=>x.code),['600000','600001']);
+ assert.equal(more.count,2);
+ assert.equal((await f.request('/api/abnormal-move?max=nan')).status,400);
+ const explicit=(await f.request('/api/abnormal-move?max=1','POST',{})).body;
+ assert.equal(explicit.items.length,1);assert.ok(fs.existsSync(path.join(f.tmp,'ab-source.txt')));
+});
+test('abnormal movement read with no usable cached history reports unknown, never zero',async t=>{
+ const f=await fixture(t,'S.klines.clear();',3);
+ const r=(await f.request('/api/abnormal-move')).body;
+ assert.equal(r.totalScanned,0);assert.equal(r.total,null);assert.equal(r.count,null);
+ assert.equal(r.status,'unavailable');assert.equal(r.scanCoverage.missingHistory,3);
+});
