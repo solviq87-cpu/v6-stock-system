@@ -112,3 +112,10 @@ test('live-data special: backend shape corrections (no navigation-triggered comp
   assert.ok(!/liveGet\(CFG\.endpoints\.adaptiveMarket/.test(page),
     'adaptive market not auto-GET');
 });
+
+test('live-data special: mobile topbar clears the status-bar safe area', () => {
+  assert.match(page, /\.topbar\{[^}]*padding-top:env\(safe-area-inset-top/,
+    'sticky topbar pads for safe-area-inset-top');
+  assert.ok(!/\.topbar\{[^}]*transparent/.test(page),
+    'topbar background is opaque so scrolled content cannot show through');
+});
