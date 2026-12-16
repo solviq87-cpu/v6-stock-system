@@ -219,3 +219,32 @@ test('original L01/B01 similar scanner never mixes publications or replaces the 
  const after=await c.findSimilarStocks();assert.equal(after.length,1);assert.equal(after[0].price,11);
  c.S.stocks=[];await assert.rejects(c.findSimilarStocks(),/SIMILAR_MARKET_PUBLICATION_UNAVAILABLE/);
 });
+test('pre-breakout uses five reported amounts only, while preserving prices from the same bars',async()=>{
+ async function score(src,amountMethod){
+  const {c,run}=sandbox();
+  c.S.ztPool=[stock({code:'000008',limitUpCount:2})];c.S.ztBySector={'板块':c.S.ztPool};c.S.sectors=[{name:'板块',code:'BK0001',pct:1,mainInflow:1e8}];
+  c.S.stocks=[stock({amount:15000000})];c.S.stocksVersion='fixture-publication';c.em.fetchBoardStocks=async()=>c.S.stocks;
+  c.laProb=()=>null; // Isolate the original amount branch before model blending.
+  c._klineReadMeta=new Map([['000001',{snapshot:{src,amountMethod,amountUnit:'CNY'}}]]);
+  for(const helper of ['boardQuotePublication','boardQuotePublicationCurrent','boardQuoteIndex','boardQuoteRows','preBreakoutInner'])run(helper);
+  return (await c.preBreakoutInner())[0];
+ }
+ const tx=await score('tx','close-times-volume-estimate'),em=await score('em','reported');
+ assert.equal(tx.volRatio,null);assert.equal(em.volRatio,1.5);assert.equal(tx.aboveMa5,em.aboveMa5);
+ assert.equal(tx.prob+10,em.prob);
+});
+test('trend amount proxy retains reported amounts but never scores estimates or absent prior amount',()=>{
+ const {reportedAmountRows}=require('../src/core/kline-score-rows');
+ const A=require('../analysis');
+ const input=bars(),before=structuredClone(input);
+ function check(src,amountMethod,rows=input){
+  return A.trendPoolCheck({rows:reportedAmountRows(rows,{src,amountMethod},2),price:10.3,code:'000001',name:'测试',floatCap:5e9});
+ }
+ assert.equal(check('em','reported').proxy,true);
+ assert.equal(check('ths',null).proxy,true);
+ assert.equal(check('tx','close-times-volume-estimate').proxy,false);
+ assert.equal(check('tx',null).proxy,false);
+ const missing=structuredClone(input);missing.at(-2).amount=null;
+ assert.equal(check('em','reported',missing).proxy,false);
+ assert.deepEqual(input,before);
+});

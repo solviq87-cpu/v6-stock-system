@@ -1,0 +1,14 @@
+{
+  "kind": "read-only-document-correspondence-check-not-business-test",
+  "rows": 54,
+  "uniqueIds": 54,
+  "originalItems": 80,
+  "originalConditions": 452,
+  "originalRequirementsOwnersAndStatesMatch": true,
+  "allEvidenceInputByteIdentitiesStillMatch": true,
+  "requirementsFingerprint": "3d0c6dea7ca50f5d4fa55247e8ea9694821eef5d4e430fce6cc3155ba4dc93d9",
+  "remaining54Unchanged": true,
+  "newAcceptanceClaims": 0,
+  "prior26RowsStillRemaining": 20,
+  "newMarketOrTestExecution": false
+}

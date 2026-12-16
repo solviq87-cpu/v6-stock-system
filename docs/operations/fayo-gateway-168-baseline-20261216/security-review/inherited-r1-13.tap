@@ -1,0 +1,75 @@
+TAP version 13
+# Subtest: prepare signs with the original key and restores the actual original program outside production
+ok 1 - prepare signs with the original key and restores the actual original program outside production
+  ---
+  duration_ms: 111.964104
+  ...
+# Subtest: apply changes exactly one engine file; rollback restores its bytes and preserves later private facts and version state
+ok 2 - apply changes exactly one engine file; rollback restores its bytes and preserves later private facts and version state
+  ---
+  duration_ms: 115.342219
+  ...
+# Subtest: wrong approval, forged signature and modified backup are refused without a production change
+ok 3 - wrong approval, forged signature and modified backup are refused without a production change
+  ---
+  duration_ms: 63.550123
+  ...
+# Subtest: expiration and replay remain blocked while an explicitly authorized later rollback can use its signed backup
+ok 4 - expiration and replay remain blocked while an explicitly authorized later rollback can use its signed backup
+  ---
+  duration_ms: 97.824442
+  ...
+# Subtest: registry drift and unknown source changes block application or rollback rather than overwriting newer state
+ok 5 - registry drift and unknown source changes block application or rollback rather than overwriting newer state
+  ---
+  duration_ms: 61.17329
+  ...
+# Subtest: a source replacement after a successful install is not overwritten by rollback
+ok 6 - a source replacement after a successful install is not overwritten by rollback
+  ---
+  duration_ms: 86.511091
+  ...
+# Subtest: a post-rename failure restores the program and keeps the authorization consumed
+ok 7 - a post-rename failure restores the program and keeps the authorization consumed
+  ---
+  duration_ms: 82.995488
+  ...
+# Subtest: an existing maintenance lock blocks a second writer
+ok 8 - an existing maintenance lock blocks a second writer
+  ---
+  duration_ms: 3.481317
+  ...
+# Subtest: real original Guardian accepts a task prepared by the repaired engine and independently restores its prior program
+ok 9 - real original Guardian accepts a task prepared by the repaired engine and independently restores its prior program
+  ---
+  duration_ms: 213.628024
+  ...
+# Subtest: an interrupted operator can be recovered from its signed capsule only after that exact operator has exited
+ok 10 - an interrupted operator can be recovered from its signed capsule only after that exact operator has exited
+  ---
+  duration_ms: 137.92172
+  ...
+# Subtest: recovery refuses to remove a lock belonging to the still active operator
+ok 11 - recovery refuses to remove a lock belonging to the still active operator
+  ---
+  duration_ms: 70.960997
+  ...
+# Subtest: installation preserves all other production files and the original program ownership and permissions
+ok 12 - installation preserves all other production files and the original program ownership and permissions
+  ---
+  duration_ms: 75.648403
+  ...
+# Subtest: an unexpected registered version or a symlink cannot be used as the repair baseline
+ok 13 - an unexpected registered version or a symlink cannot be used as the repair baseline
+  ---
+  duration_ms: 7.807878
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1217.303381

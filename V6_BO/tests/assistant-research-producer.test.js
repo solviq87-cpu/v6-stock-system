@@ -8,6 +8,7 @@ const serverFile=path.join(__dirname,'../server.js'),source=fs.readFileSync(serv
 const date='20261112',stamp=(clock,ds=date)=>Date.parse(`${ds.slice(0,4)}-${ds.slice(4,6)}-${ds.slice(6,8)}T${clock}:00+08:00`);
 function slice(from,to){const a=source.indexOf(from),b=source.indexOf(to,a);assert.ok(a>=0&&b>a,from);return source.slice(a,b);}
 const entries=slice(source.includes('function researchNotificationOptions(')?'function researchNotificationOptions(':'function buildLearnReport() {','// Durable market-only view:');
+const preseal=slice("function presealAggregate() {","const LEARN_MISSED_FILE =");
 const missed=slice('const LEARN_MISSED_FILE =','setInterval(guard(\'learnMissed\'');
 const atomic=slice('function atomicWrite(file, text, onFailure) {','// ⛔ 落盘失败统一留痕');
 const timerStart=source.indexOf('  let learnReportBusy = false;'),timerEnd=source.indexOf('\n  }, 30000);',timerStart)+'\n  }, 30000);'.length;
@@ -29,7 +30,9 @@ function harness(t,preferences={enabled:true}){
   }
   const c={fs,path,__dirname:dir,process:{env:{V6_PUSH_OUTCOME_ROOT:dir}},require:serverRequire,Date:Clock,
     S:{config:preferences===null?{}:{investmentAssistant:readAssistantPreferences(preferences)},stocks:[{code:'600000',name:'原样本',price:10,preClose:9,pct:10,open:9,turnover:1}],
-      ztPool:[{code:'600000',name:'原样本',firstSeal:'093500'}],ztSentLog:[]},
+      ztDay:date,ztPool:[{code:'600000',name:'原样本',firstSeal:'093500',src:'derive',quoteSource:'tencent',
+        tradeDate:'2026-11-12',quoteAt:stamp('15:00'),receivedAt:stamp('15:01'),
+        researchEvidence:{source:'tencent',tradeDate:'2026-11-12',receivedAt:stamp('15:01')}}],ztSentLog:[]},
     todayStr:()=>day,userConfigStore:{verify:()=>true},isReplica:()=>false,privReady:()=>true,isTradeDay:()=>true,
     KLINE_CACHE:cache,_kbfProg:{day:date,scanned:1,added:1,fail:0},laDb:()=>learning,zpDb:()=>({n:3}),empTable:()=>({}),EMP_BUCKETS:[],
     bigMoneyStats:()=>null,similarStats:()=>null,trendStats:()=>null,learnFusedReport:()=>({fusedN:0,rows:[]}),
@@ -40,7 +43,7 @@ function harness(t,preferences={enabled:true}){
     setInterval:(fn,ms)=>{timers.push({fn,ms});return timers.length;},
     remedySkip:(...args)=>remedies.push(['skip',...args]),remedyDone:(...args)=>remedies.push(['done',...args]),
     pushAll:(text,force,options)=>{jobs.push({text,force,options:{private:true,...options}});return true;}};
-  vm.createContext(c);vm.runInContext(atomic+'\n'+entries+'\n'+missed+'\n'+source.slice(timerStart,timerEnd)+'\n'+startup+'\nglobalThis.runBoot=_learnReportStartupCheck;',c,{filename:serverFile});
+  vm.createContext(c);vm.runInContext(atomic+'\n'+entries+'\n'+preseal+'\n'+missed+'\n'+source.slice(timerStart,timerEnd)+'\n'+startup+'\nglobalThis.runBoot=_learnReportStartupCheck;',c,{filename:serverFile});
   return {c,dir,cache,jobs,logs,learning,remedies,timers,
     run:kind=>c[{learn:'pushLearnReport',missed:'learnMissedSeals',outcomes:'pushOutcomesReport'}[kind]](),
     tick:()=>timers[0].fn(),boot:()=>c.runBoot(),setClock:value=>{currentTime=value;},setDay:value=>{day=value;},
@@ -136,4 +139,97 @@ test('missed research queue rereads damaged original statistics without renaming
   const h=harness(t);h.run('missed');assert.equal(h.jobs.length,1);const file=h.file('missed');fs.writeFileSync(file,'{broken');
   assert.equal(typeof h.jobs[0].options.beforeSend,'function');assert.equal(h.jobs[0].options.beforeSend().ok,false);
   assert.equal(fs.readFileSync(file,'utf8'),'{broken');assert.equal(fs.readdirSync(h.dir).some(name=>name.includes('.corrupt-')),false);
+});
+
+test('missed seals scope discovery to retained same-day events and preserve known identities',t=>{
+  const h=harness(t),{S}=h.c;
+  for(const code of ['600001','600002','600003','600004','600005','600006'])S.ztPool.push({...S.ztPool[0],code});
+  h.c.loadAuctionLog=()=>[{date,code:'600001'},{date,code:'600002',tier:'sub'},{date:'20261111',code:'600003'}];
+  S.ztSentLog=[
+    {code:'600000',type:'seal',at:stamp('13:30','20261111')},
+    {code:'600001',type:'rush',at:stamp('10:05')},
+    {code:'600003',type:'seal',at:stamp('10:10')},
+    {code:'600003',type:'seal',at:stamp('10:15')},
+    {code:'600004',type:'rush',at:stamp('18:00')},
+    {code:'600005',type:'rush'},
+    {code:'600006',type:'surge',at:stamp('10:20')}];
+  h.run('missed');
+  const row=JSON.parse(fs.readFileSync(h.file('missed'),'utf8')).days[0];
+  assert.equal(row.discovered,2);
+  assert.deepEqual(row.foundList,['600001','600003']);
+  assert.deepEqual(row.missList,['600000','600002','600004','600005','600006']);
+  assert.deepEqual(row.discovery.auction,['600001']);
+  assert.deepEqual(row.discovery.sentinel,['600001','600003']);
+  assert.equal(row.discovery.completeScanVerified,false);
+  assert.equal(row.discovered+row.missed,row.sealed);
+  assert.equal(h.jobs.length,1);
+  assert.equal(h.jobs[0].options.beforeSend().ok,true);
+});
+
+test('missed seals wait for one dated complete pool instead of locking on empty or stale observations',t=>{
+  const h=harness(t),{S}=h.c,row=S.ztPool[0];
+  for(const pool of [[],[row,row],[{...row,quoteAt:stamp('14:59')}],[{...row,tradeDate:'2026-11-11'}],
+    [{...row,receivedAt:stamp('18:00')}],[{...row,researchEvidence:null}],[{...row,sourceConflict:true}]]){
+    S.ztPool=pool;h.run('missed');
+    assert.equal(fs.existsSync(h.file('missed')),false);
+    assert.equal(h.jobs.length,0);
+  }
+  S.ztPool=[row];S.ztDay='20261111';h.run('missed');assert.equal(h.jobs.length,0);
+  S.ztDay=date;h.run('missed');h.run('missed');
+  assert.equal(h.jobs.length,1);
+  assert.equal(JSON.parse(fs.readFileSync(h.file('missed'),'utf8')).days.length,1);
+});
+
+test('missed seals require the matching EM close receipt and reject the retained pool on a later day',t=>{
+  const h=harness(t),{S}=h.c,day='2026-11-12',receivedAt=stamp('15:05');
+  S.ztPool=[{code:'600000',src:'em',tradeDate:day,sourceTradeDate:day,receivedAt,
+    researchEvidence:{tradeDate:day,source:'em',receivedAt}}];
+  S.ztPoolFetchOk=true;
+  S.ztPoolSourceStatus={status:'ready',requestedTradeDate:day,sourceTradeDate:day,receivedAt:stamp('14:50')};
+  h.run('missed');assert.equal(h.jobs.length,0);assert.equal(fs.existsSync(h.file('missed')),false);
+  S.ztPoolSourceStatus.receivedAt=receivedAt;
+  h.run('missed');assert.equal(h.jobs.length,1);
+  h.setDay('20261113');h.setClock(stamp('17:00','20261113'));
+  h.run('missed');assert.equal(h.jobs.length,1);
+});
+
+test('missed seals only lock and queue once the daily observation is durable',t=>{
+  const h=harness(t),write=h.c.atomicWrite;
+  h.c.atomicWrite=()=>false;h.run('missed');
+  assert.equal(h.jobs.length,0);assert.equal(fs.existsSync(h.file('missed')),false);
+  h.c.atomicWrite=write;h.run('missed');h.run('missed');
+  assert.equal(h.jobs.length,1);
+  assert.equal(JSON.parse(fs.readFileSync(h.file('missed'),'utf8')).days.length,1);
+});
+
+test('preseal uses only current sentinel events and cannot mark a retained pool as today',t=>{
+  const h=harness(t),{S}=h.c;
+  S.ztSentLog=[{type:'seal',code:'600000',at:stamp('10:00','20261111')},
+    {type:'seal',code:'600002',at:stamp('18:00')},{type:'rush',code:'600003'},
+    {type:'rush',code:'600000',at:stamp('09:30')}];
+  const result=h.c.presealAggregate();
+  assert.equal(result.items.length,1);
+  assert.equal(result.items[0].via,'冲板');
+  assert.equal(result.preN,0,'a prior day seal cannot confirm today’s rush');
+  S.ztSentLog.push({type:'seal',code:'600000',at:stamp('09:35')});
+  assert.equal(h.c.presealAggregate().preN,1,'same-day seal confirms a retained rush');
+  S.ztSentLog.push({type:'seal',code:'600007',at:stamp('11:00')},{type:'rush',code:'600007',at:stamp('10:00')});
+  assert.equal(h.c.presealAggregate().preRate,100,'off-pool events cannot inflate the denominator-based rate');
+  S.ztSentLog.push({type:'seal',code:'600000',at:stamp('09:29')});
+  assert.equal(h.c.presealAggregate().preN,0,'a rush after the first retained seal is not prior discovery');
+  S.ztDay='20261111';
+  const stale=h.c.presealAggregate();
+  assert.equal(stale.items.length,0);
+  assert.equal(stale.sealedN,null);assert.equal(stale.preRate,null);
+});
+
+test('a pool stamped on a weekend cannot be a new missed-seal session',t=>{
+  const h=harness(t),{S}=h.c,day='20261114',iso='2026-11-14';
+  h.setDay(day);h.setClock(stamp('17:00',day));
+  S.ztDay=day;
+  const receivedAt=stamp('15:10',day);
+  S.ztPool=[{code:'600000',src:'derive',quoteSource:'tencent',tradeDate:iso,
+    quoteAt:stamp('15:00',day),receivedAt,researchEvidence:{tradeDate:iso,receivedAt,source:'tencent'}}];
+  h.run('missed');
+  assert.equal(h.jobs.length,0);assert.equal(fs.existsSync(h.file('missed')),false);
 });

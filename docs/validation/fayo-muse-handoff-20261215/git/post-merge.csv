@@ -1,0 +1,7 @@
+﻿PR,实际合并提交,自动检查,结果,结束时间 UTC,回执
+1124,98da69895f5b175967323df6d658ba83771d9451,V6 UI Browser Geometry,通过,2026-12-15T14:59:48Z,https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49564050703
+1124,98da69895f5b175967323df6d658ba83771d9451,V6 CI,16481/16481,2026-12-15T14:48:23Z,https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49564050617
+1124,98da69895f5b175967323df6d658ba83771d9451,V6 Per-Commit Smoke,通过,2026-12-15T14:35:49Z,https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49564050649
+1126,3dea8e24a226b399869d637d1e4354f1d66476e8,V6 UI Browser Geometry,通过,2026-12-15T15:00:18Z,https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49564124979
+1126,3dea8e24a226b399869d637d1e4354f1d66476e8,V6 Per-Commit Smoke,通过,2026-12-15T14:33:26Z,https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49564124992
+1126,3dea8e24a226b399869d637d1e4354f1d66476e8,V6 CI,16488/16488,2026-12-15T14:44:19Z,https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49564124995

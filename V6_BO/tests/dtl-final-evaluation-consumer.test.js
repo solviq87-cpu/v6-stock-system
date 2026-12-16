@@ -75,3 +75,73 @@ test('80.d/e evidence fill: per-leaf real engine evaluation and observed environ
     else assert.equal(c.passMeanH5Pct,null);
   }
 });
+
+test('existing research paths retain the original audit scope without changing the 54-leaf matrices',()=>{
+  const h=history();
+  h.priceAdjustment={mode:'unadjusted',provider:'fixture'};
+  const options={windows:1,testDays:8,horizons:[1,3],includeLinkedRules:true,includeQualityRules:true,includeSignalConfirmation:true};
+  const r=runCompleteWorkbench({history:h,validatePublicRules:true,publicRuleAuditOptions:options});
+  const audit=r.publicRuleForwardAudit,paths=r.finalEvaluation80.existingResearchPaths;
+  assert.equal(audit.rules.length,10);
+  const original=r.strategies.strategyRegistry.entries.map(x=>x.sourceId);
+  assert.equal(original.length,54);
+  assert.ok(audit.rules.every(x=>!original.includes(x.id)));
+  assert.ok(paths,'actual audit IDs missing from the workbench coverage: '+audit.rules.map(x=>x.id).join(', '));
+  assert.equal(paths.fairComparisonVerified,false);
+  assert.equal(paths.canTrade,false);
+  const pub=paths.publicAudit;
+  assert.equal(pub.source,'fixture');
+  assert.equal(pub.datasetFingerprint,r.finalEvaluation80.dataFingerprint);
+  assert.deepEqual(pub.configuration,audit.configuration);
+  assert.deepEqual(pub.folds,audit.folds.map(({statistics,...window})=>window));
+  assert.deepEqual(pub.rules.map(x=>x.sourceId),audit.rules.map(x=>x.id));
+  for(const row of pub.rules){
+    const source=audit.rules.find(x=>x.id===row.sourceId);
+    assert.equal(row.status,'audited');
+    assert.deepEqual(row.byHorizon,source.byHorizon);
+    assert.deepEqual(row.byMarketRegime,source.byMarketRegime);
+    assert.deepEqual(row.inputDiagnostics,audit.ruleInputDiagnostics?.[source.id]??null);
+  }
+  const relative=pub.rules.find(x=>x.sourceId==='sector_market_relative20');
+  assert.equal(relative.outcomeStatus,'unknown');
+  assert.equal(relative.inputDiagnostics.unverifiedInputDays,8);
+  assert.equal(relative.byHorizon[1].averageNetReturnPct,null);
+  const trend=pub.rules.find(x=>x.sourceId==='linear_trend_quality20');
+  assert.ok(trend.byHorizon[1].blocked['unverified-corporate-actions']>0);
+  assert.equal(trend.byHorizon[1].modeled,0);
+  assert.equal(trend.outcomeStatus,'unknown');
+  assert.deepEqual(Object.keys(trend.byHorizon),['1','3']);
+  assert.equal(pub.rules.filter(x=>x.ledgerRoute).length,1);
+  const reversal=pub.rules.find(x=>x.sourceId==='rsv14_reversal_confirmation');
+  assert.equal(reversal.alias,'quality:rsv14_reversal_confirmation');
+  assert.equal(reversal.ledgerRoute.status,'not-run');
+  assert.ok(original.includes('oversold'));
+  assert.deepEqual(paths.adaptive.rules.map(x=>x.sourceId),['ma_cross','donchian_breakout','bollinger_reentry']);
+  assert.equal(paths.adaptive.status,'not-run');
+  const off=runCompleteWorkbench({history:h,publicRuleForwardAudit:audit,adaptive:{status:'audited'}});
+  assert.deepEqual(off.finalEvaluation80.environmentMatrix80d,r.finalEvaluation80.environmentMatrix80d);
+  assert.deepEqual(off.finalEvaluation80.historicalEvaluation80e,r.finalEvaluation80.historicalEvaluation80e);
+  assert.equal(off.strategies.strategyRegistry.systems.length,4);
+  assert.equal(off.finalEvaluation80.existingResearchPaths.adaptive.status,'not-run');
+  assert.ok(off.finalEvaluation80.existingResearchPaths.publicAudit.rules.every(x=>x.status==='not-run'&&x.byHorizon===null));
+});
+
+test('existing research paths do not infer results from inactive switches or an unavailable audit',()=>{
+  const h=history(),options={windows:1,testDays:5,horizons:[1],includeLinkedRules:true};
+  const read=()=>runCompleteWorkbench({history:h,validatePublicRules:true,publicRuleAuditOptions:options})
+    .finalEvaluation80.existingResearchPaths.publicAudit;
+  const missing=read();
+  assert.equal(missing.status,'unavailable');
+  assert.equal(missing.rules.filter(x=>x.status==='unavailable').length,5);
+  assert.ok(missing.rules.every(x=>x.byHorizon===null));
+  h.priceAdjustment={mode:'unadjusted',provider:'fixture'};
+  h.stocks[0].corporateActionsVerified=true;
+  h.stocks[0].limitPct=10;
+  options.includeLinkedRules=false;
+  options.includeQualityRules=true;
+  const enabled=read();
+  assert.equal(enabled.rules.find(x=>x.sourceId==='linear_trend_quality20').outcomeStatus,'modeled');
+  assert.equal(enabled.rules.filter(x=>x.status==='audited').length,5);
+  assert.equal(enabled.rules.filter(x=>x.status==='not-run').length,5);
+  assert.ok(enabled.rules.filter(x=>x.status==='not-run').every(x=>x.byMarketRegime===null));
+});

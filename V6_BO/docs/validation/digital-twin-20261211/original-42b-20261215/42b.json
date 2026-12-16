@@ -1,0 +1,441 @@
+{
+  "id": "42.b",
+  "inputs": {
+    "42b-plan.md": "644b3abdd0a96e17d40a7b43e4e4fb3882a29674fee8aab7fe7e20c8aa593410",
+    "next-original-relay-20261215/result.json": "25b59644c1c76852d7a8e170fd5288b54826d30fa1deed7b3daf4a14b4207378",
+    "next-original-market-20261215/next-extreme/result.json": "96051342659bb2071c338dfcc4170372e345b110ee273f490fe4230fea5dfe67",
+    "config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+    "src/core/research-stats-validity.js": "234125a66e2f0345ed871d8a8387e6a7595e773081023faf9f101c19d82e1703"
+  },
+  "eligible": {
+    "registered": 56,
+    "symbols": 53,
+    "nextValid": 56,
+    "notDue": 0,
+    "missingDue": 0,
+    "invalidDue": 0,
+    "nextSealed": 19,
+    "highHit": 51,
+    "oneLine": 6,
+    "nextUp": 43,
+    "nextFlat": 0,
+    "nextDown": 13,
+    "changeRange": [
+      -10,
+      5.199999999999999,
+      14.22
+    ]
+  },
+  "all": {
+    "registered": 73,
+    "symbols": 67,
+    "nextValid": 70,
+    "notDue": 3,
+    "missingDue": 0,
+    "invalidDue": 0,
+    "nextSealed": 22,
+    "highHit": 59,
+    "oneLine": 7,
+    "nextUp": 50,
+    "nextFlat": 0,
+    "nextDown": 20,
+    "changeRange": [
+      -10,
+      4.275,
+      14.22
+    ]
+  },
+  "rows": [
+    {
+      "date": "2026-11-23",
+      "next": "2026-11-24",
+      "version": "bf38df1fe1c85d0342fae41477d4f389043a98189e1b5171d5d7fbd3e25bced8",
+      "n": 9,
+      "k": 3,
+      "regime": "down",
+      "observed": 5576,
+      "limitUp": 64,
+      "gap": 5,
+      "priorLimitUp": 152,
+      "market": 0.011477761836441894,
+      "marketMax": 0.012363375739114854,
+      "consecutiveMax": 0.45394736842105265
+    },
+    {
+      "date": "2026-11-24",
+      "next": "2026-11-25",
+      "version": "bf38df1fe1c85d0342fae41477d4f389043a98189e1b5171d5d7fbd3e25bced8",
+      "n": 4,
+      "k": 1,
+      "regime": "down",
+      "observed": 5573,
+      "limitUp": 58,
+      "gap": 8,
+      "priorLimitUp": 64,
+      "market": 0.01040732101202225,
+      "marketMax": 0.011825837663501164,
+      "consecutiveMax": 1
+    },
+    {
+      "date": "2026-11-25",
+      "next": "2026-11-26",
+      "version": "bf38df1fe1c85d0342fae41477d4f389043a98189e1b5171d5d7fbd3e25bced8",
+      "n": 4,
+      "k": 1,
+      "regime": "down",
+      "observed": 5578,
+      "limitUp": 70,
+      "gap": 3,
+      "priorLimitUp": 58,
+      "market": 0.01254930082466834,
+      "marketMax": 0.01308009317326644,
+      "consecutiveMax": 1
+    },
+    {
+      "date": "2026-11-25",
+      "next": "2026-11-26",
+      "version": "a1db722ca92a4b8833bf45354b1a169c9df594a64c3a926d62a5c58b31be4444",
+      "n": 1,
+      "k": 0,
+      "regime": "down",
+      "observed": 5578,
+      "limitUp": 70,
+      "gap": 3,
+      "priorLimitUp": 58,
+      "market": 0.01254930082466834,
+      "marketMax": 0.01308009317326644,
+      "consecutiveMax": 1
+    },
+    {
+      "date": "2026-11-26",
+      "next": "2026-11-27",
+      "version": "a1db722ca92a4b8833bf45354b1a169c9df594a64c3a926d62a5c58b31be4444",
+      "n": 10,
+      "k": 6,
+      "regime": "up",
+      "observed": 5576,
+      "limitUp": 439,
+      "gap": 5,
+      "priorLimitUp": 70,
+      "market": 0.07873027259684362,
+      "marketMax": 0.07955563519082602,
+      "consecutiveMax": 1
+    },
+    {
+      "date": "2026-12-04",
+      "next": "2026-12-07",
+      "version": "0efa6b7dd00233a21c5bcc0cdeb8d96da5adb71c45c6259c150c15ebdffb1993",
+      "n": 5,
+      "k": 2,
+      "regime": "down",
+      "observed": 5578,
+      "limitUp": 53,
+      "gap": 4,
+      "priorLimitUp": 39,
+      "market": 0.0095016134815346,
+      "marketMax": 0.010211393765675385,
+      "consecutiveMax": 1
+    }
+  ],
+  "unpaired": [
+    {
+      "date": "2026-12-07",
+      "next": "2026-12-08",
+      "version": "bb2d2c7f74917c24990010a3717421b0835a20c426d9ea3aaeca788dd3c026a6",
+      "n": 2,
+      "k": 1,
+      "missingPrior": false,
+      "missingNext": true
+    },
+    {
+      "date": "2026-12-08",
+      "next": "2026-12-09",
+      "version": "bb2d2c7f74917c24990010a3717421b0835a20c426d9ea3aaeca788dd3c026a6",
+      "n": 5,
+      "k": 2,
+      "missingPrior": true,
+      "missingNext": true
+    },
+    {
+      "date": "2026-12-09",
+      "next": "2026-12-10",
+      "version": "bb2d2c7f74917c24990010a3717421b0835a20c426d9ea3aaeca788dd3c026a6",
+      "n": 6,
+      "k": 1,
+      "missingPrior": true,
+      "missingNext": true
+    },
+    {
+      "date": "2026-12-10",
+      "next": "2026-12-11",
+      "version": "d35b5c0d679b8dd7f392cb9b3794314a2a7ddcc2e146baff6e2e710fbb3f6cd1",
+      "n": 6,
+      "k": 1,
+      "missingPrior": true,
+      "missingNext": true
+    },
+    {
+      "date": "2026-12-11",
+      "next": "2026-12-14",
+      "version": "d35b5c0d679b8dd7f392cb9b3794314a2a7ddcc2e146baff6e2e710fbb3f6cd1",
+      "n": 4,
+      "k": 1,
+      "missingPrior": true,
+      "missingNext": true
+    }
+  ],
+  "excluded": [
+    {
+      "date": "2026-11-23",
+      "next": "2026-11-24",
+      "version": "bf38df1fe1c85d0342fae41477d4f389043a98189e1b5171d5d7fbd3e25bced8",
+      "count": 2,
+      "immature": 0
+    },
+    {
+      "date": "2026-11-24",
+      "next": "2026-11-25",
+      "version": "bf38df1fe1c85d0342fae41477d4f389043a98189e1b5171d5d7fbd3e25bced8",
+      "count": 1,
+      "immature": 0
+    },
+    {
+      "date": "2026-11-25",
+      "next": "2026-11-26",
+      "version": "bf38df1fe1c85d0342fae41477d4f389043a98189e1b5171d5d7fbd3e25bced8",
+      "count": 1,
+      "immature": 0
+    },
+    {
+      "date": "2026-12-02",
+      "next": "2026-12-03",
+      "version": "a1a1003318b6f32057d032298b226c9bdaa5fdaea917a1484b818626c1553440",
+      "count": 5,
+      "immature": 0
+    },
+    {
+      "date": "2026-12-07",
+      "next": "2026-12-08",
+      "version": "bb2d2c7f74917c24990010a3717421b0835a20c426d9ea3aaeca788dd3c026a6",
+      "count": 2,
+      "immature": 0
+    },
+    {
+      "date": "2026-12-10",
+      "next": "2026-12-11",
+      "version": "d35b5c0d679b8dd7f392cb9b3794314a2a7ddcc2e146baff6e2e710fbb3f6cd1",
+      "count": 1,
+      "immature": 0
+    },
+    {
+      "date": "2026-12-11",
+      "next": "2026-12-14",
+      "version": "d35b5c0d679b8dd7f392cb9b3794314a2a7ddcc2e146baff6e2e710fbb3f6cd1",
+      "count": 2,
+      "immature": 0
+    },
+    {
+      "date": "2026-12-15",
+      "next": "2026-12-16",
+      "version": "d35b5c0d679b8dd7f392cb9b3794314a2a7ddcc2e146baff6e2e710fbb3f6cd1",
+      "count": 3,
+      "immature": 3
+    }
+  ],
+  "byDay": [
+    {
+      "day": "2026-11-24",
+      "n": 9,
+      "k": 3,
+      "rate": 0.3333333333333333,
+      "regime": "down",
+      "market": 0.011477761836441894,
+      "delta": 0.3218555714968914,
+      "deltaAtMarketMax": 0.3209699575942185,
+      "consecutiveDeltaLow": -0.12061403508771934,
+      "consecutiveDeltaHigh": 0.3333333333333333
+    },
+    {
+      "day": "2026-11-25",
+      "n": 4,
+      "k": 1,
+      "rate": 0.25,
+      "regime": "down",
+      "market": 0.01040732101202225,
+      "delta": 0.23959267898797776,
+      "deltaAtMarketMax": 0.23817416233649882,
+      "consecutiveDeltaLow": -0.75,
+      "consecutiveDeltaHigh": 0.25
+    },
+    {
+      "day": "2026-11-26",
+      "n": 5,
+      "k": 1,
+      "rate": 0.2,
+      "regime": "down",
+      "market": 0.01254930082466834,
+      "delta": 0.18745069917533166,
+      "deltaAtMarketMax": 0.18691990682673357,
+      "consecutiveDeltaLow": -0.8,
+      "consecutiveDeltaHigh": 0.2
+    },
+    {
+      "day": "2026-11-27",
+      "n": 10,
+      "k": 6,
+      "rate": 0.6,
+      "regime": "up",
+      "market": 0.07873027259684362,
+      "delta": 0.5212697274031564,
+      "deltaAtMarketMax": 0.520444364809174,
+      "consecutiveDeltaLow": -0.4,
+      "consecutiveDeltaHigh": 0.6
+    },
+    {
+      "day": "2026-12-07",
+      "n": 5,
+      "k": 2,
+      "rate": 0.4,
+      "regime": "down",
+      "market": 0.0095016134815346,
+      "delta": 0.3904983865184654,
+      "deltaAtMarketMax": 0.38978860623432465,
+      "consecutiveDeltaLow": -0.6,
+      "consecutiveDeltaHigh": 0.4
+    }
+  ],
+  "combined": {
+    "n": 33,
+    "k": 13,
+    "clusters": 5,
+    "meanRate": 0.35666666666666663,
+    "meanMarket": 0.02453325395030214,
+    "meanDelta": 0.33213341271636454,
+    "meanDeltaAtMarketMax": 0.3312593995601899,
+    "conservativeConsecutiveDeltaBounds": [
+      -0.5341228070175439,
+      0.35666666666666663
+    ],
+    "F05": {
+      "status": "ok",
+      "clusters": 5,
+      "rows": 5,
+      "meanDelta": 0.33213341271636454,
+      "se": 0.05864363764166515,
+      "ci": [
+        0.16931257203516994,
+        0.49495425339755916
+      ],
+      "confidence": 0.95,
+      "degreesOfFreedom": 4,
+      "criticalValue": 2.7764451051977987,
+      "criticalMethod": "conservative-tabulated-student-t-95",
+      "crossDayIndependenceVerified": false,
+      "naiveSe": 0.05864363764166515
+    }
+  },
+  "signFlip": {
+    "tails": 2,
+    "possible": 32,
+    "twoSided": 0.0625,
+    "independentSymmetricSignsVerified": false
+  },
+  "byMarketMajority": {
+    "down": {
+      "n": 23,
+      "k": 7,
+      "clusters": 4,
+      "meanRate": 0.2958333333333333,
+      "meanMarket": 0.010983999288666772,
+      "meanDelta": 0.28484933404466656,
+      "meanDeltaAtMarketMax": 0.2839631582479439,
+      "conservativeConsecutiveDeltaBounds": [
+        -0.5676535087719299,
+        0.2958333333333333
+      ],
+      "F05": {
+        "status": "unknown",
+        "reason": "insufficient-clusters",
+        "clusters": 4
+      }
+    },
+    "up": {
+      "n": 10,
+      "k": 6,
+      "clusters": 1,
+      "meanRate": 0.6,
+      "meanMarket": 0.07873027259684362,
+      "meanDelta": 0.5212697274031564,
+      "meanDeltaAtMarketMax": 0.520444364809174,
+      "conservativeConsecutiveDeltaBounds": [
+        -0.4,
+        0.6
+      ],
+      "F05": {
+        "status": "unknown",
+        "reason": "insufficient-clusters",
+        "clusters": 1
+      }
+    }
+  },
+  "byVersion": {
+    "bf38df1fe1c85d0342fae41477d4f389043a98189e1b5171d5d7fbd3e25bced8": {
+      "n": 17,
+      "k": 5,
+      "clusters": 3,
+      "meanRate": 0.27777777777777773,
+      "meanMarket": 0.011478127891044161,
+      "meanDelta": 0.26629964988673366,
+      "meanDeltaAtMarketMax": 0.265354675585817,
+      "conservativeConsecutiveDeltaBounds": [
+        -0.5402046783625731,
+        0.27777777777777773
+      ],
+      "F05": {
+        "status": "unknown",
+        "reason": "insufficient-clusters",
+        "clusters": 3
+      }
+    },
+    "a1db722ca92a4b8833bf45354b1a169c9df594a64c3a926d62a5c58b31be4444": {
+      "n": 11,
+      "k": 6,
+      "clusters": 2,
+      "meanRate": 0.3,
+      "meanMarket": 0.045639786710755983,
+      "meanDelta": 0.254360213289244,
+      "meanDeltaAtMarketMax": 0.2536821358179538,
+      "conservativeConsecutiveDeltaBounds": [
+        -0.7,
+        0.3
+      ],
+      "F05": {
+        "status": "unknown",
+        "reason": "insufficient-clusters",
+        "clusters": 2
+      }
+    },
+    "0efa6b7dd00233a21c5bcc0cdeb8d96da5adb71c45c6259c150c15ebdffb1993": {
+      "n": 5,
+      "k": 2,
+      "clusters": 1,
+      "meanRate": 0.4,
+      "meanMarket": 0.0095016134815346,
+      "meanDelta": 0.3904983865184654,
+      "meanDeltaAtMarketMax": 0.38978860623432465,
+      "conservativeConsecutiveDeltaBounds": [
+        -0.6,
+        0.4
+      ],
+      "F05": {
+        "status": "unknown",
+        "reason": "insufficient-clusters",
+        "clusters": 1
+      }
+    }
+  },
+  "sameTierBenchmarkObserved": false,
+  "independentHoldout": false,
+  "statisticalEdge": "unknown",
+  "acceptanceChanged": false
+}

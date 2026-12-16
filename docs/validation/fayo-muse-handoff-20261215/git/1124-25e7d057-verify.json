@@ -1,0 +1,63 @@
+{
+  "pr": 1124,
+  "job": "verify",
+  "bundle": [
+    {
+      "gitTrackedFiles": 12064,
+      "output": "/home/runner/work/_temp/v6-complete-source-ci-987d6e21ab8c723b7b03f925e01503d8c98decf0.zip",
+      "payloadBytes": 301463622,
+      "productionDeployed": false,
+      "result": "verified",
+      "sourceSha": "987d6e21ab8c723b7b03f925e01503d8c98decf0",
+      "zipBytes": 183609877,
+      "zipSha256": "fee42336f4bf88f21ed9988d88227b6f8c6b6ea8e818faabcb36e5180a926c15"
+    },
+    {
+      "gitTrackedFiles": 12064,
+      "output": "/home/runner/work/_temp/v6-complete-source-ci-987d6e21ab8c723b7b03f925e01503d8c98decf0.zip",
+      "payloadBytes": 301463622,
+      "productionDeployed": false,
+      "result": "verified",
+      "sourceSha": "987d6e21ab8c723b7b03f925e01503d8c98decf0",
+      "zipBytes": 183609877,
+      "zipSha256": "fee42336f4bf88f21ed9988d88227b6f8c6b6ea8e818faabcb36e5180a926c15"
+    }
+  ],
+  "testSummaryLines": [
+    "verify\tVerify source and run tests\t2026-12-15T13:49:15.6552971Z # tests 16481",
+    "verify\tVerify source and run tests\t2026-12-15T13:49:15.6553456Z # pass 16481",
+    "verify\tVerify source and run tests\t2026-12-15T13:49:15.6553612Z # fail 0",
+    "verify\tVerify source and run tests\t2026-12-15T13:49:15.6553775Z # cancelled 0",
+    "verify\tVerify source and run tests\t2026-12-15T13:49:15.6553934Z # skipped 0",
+    "verify\tVerify source and run tests\t2026-12-15T13:49:15.6554094Z # todo 0",
+    "verify\tVerify source and run tests\t2026-12-15T13:49:15.6554281Z # duration_ms 520799.278036",
+    "verify\tVerify independent A-share strategy lab\t2026-12-15T13:49:15.9901213Z # tests 21",
+    "verify\tVerify independent A-share strategy lab\t2026-12-15T13:49:15.9901952Z # pass 21",
+    "verify\tVerify independent A-share strategy lab\t2026-12-15T13:49:15.9902157Z # fail 0",
+    "verify\tVerify independent A-share strategy lab\t2026-12-15T13:49:15.9902362Z # cancelled 0",
+    "verify\tVerify independent A-share strategy lab\t2026-12-15T13:49:15.9902574Z # skipped 0",
+    "verify\tVerify independent A-share strategy lab\t2026-12-15T13:49:15.9902772Z # todo 0",
+    "verify\tVerify independent A-share strategy lab\t2026-12-15T13:49:15.9902999Z # duration_ms 142.760085",
+    "verify\tEight-point integration regression (offline evidence only)\t2026-12-15T13:49:18.5328843Z # tests 41",
+    "verify\tEight-point integration regression (offline evidence only)\t2026-12-15T13:49:18.5329162Z # pass 41",
+    "verify\tEight-point integration regression (offline evidence only)\t2026-12-15T13:49:18.5329319Z # fail 0",
+    "verify\tEight-point integration regression (offline evidence only)\t2026-12-15T13:49:18.5329473Z # cancelled 0",
+    "verify\tEight-point integration regression (offline evidence only)\t2026-12-15T13:49:18.5329635Z # skipped 0",
+    "verify\tEight-point integration regression (offline evidence only)\t2026-12-15T13:49:18.5329780Z # todo 0",
+    "verify\tEight-point integration regression (offline evidence only)\t2026-12-15T13:49:18.5329958Z # duration_ms 2492.466915",
+    "verify\tFour-yellow remediation regression (network is mocked, never deliver externally)\t2026-12-15T13:49:18.7806721Z # tests 27",
+    "verify\tFour-yellow remediation regression (network is mocked, never deliver externally)\t2026-12-15T13:49:18.7807338Z # pass 27",
+    "verify\tFour-yellow remediation regression (network is mocked, never deliver externally)\t2026-12-15T13:49:18.7807543Z # fail 0",
+    "verify\tFour-yellow remediation regression (network is mocked, never deliver externally)\t2026-12-15T13:49:18.7807708Z # cancelled 0",
+    "verify\tFour-yellow remediation regression (network is mocked, never deliver externally)\t2026-12-15T13:49:18.7807926Z # skipped 0",
+    "verify\tFour-yellow remediation regression (network is mocked, never deliver externally)\t2026-12-15T13:49:18.7808444Z # todo 0",
+    "verify\tFour-yellow remediation regression (network is mocked, never deliver externally)\t2026-12-15T13:49:18.7808787Z # duration_ms 143.379146",
+    "verify\tNormal initialization and offline research with kernel-enforced egress denial\t2026-12-15T13:49:35.1343798Z # tests 19",
+    "verify\tNormal initialization and offline research with kernel-enforced egress denial\t2026-12-15T13:49:35.1344188Z # pass 19",
+    "verify\tNormal initialization and offline research with kernel-enforced egress denial\t2026-12-15T13:49:35.1344377Z # fail 0",
+    "verify\tNormal initialization and offline research with kernel-enforced egress denial\t2026-12-15T13:49:35.1344539Z # cancelled 0",
+    "verify\tNormal initialization and offline research with kernel-enforced egress denial\t2026-12-15T13:49:35.1344717Z # skipped 0",
+    "verify\tNormal initialization and offline research with kernel-enforced egress denial\t2026-12-15T13:49:35.1344869Z # todo 0",
+    "verify\tNormal initialization and offline research with kernel-enforced egress denial\t2026-12-15T13:49:35.1345050Z # duration_ms 210.28116"
+  ]
+}

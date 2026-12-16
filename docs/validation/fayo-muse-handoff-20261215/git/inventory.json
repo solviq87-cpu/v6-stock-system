@@ -1,0 +1,153 @@
+{
+  "asOf": "2026-12-15T15:01:00+00:00",
+  "dev": "3dea8e24a226b399869d637d1e4354f1d66476e8",
+  "branches": 1275,
+  "uniqueHeads": 1263,
+  "branchDelta": [
+    "dev",
+    "dtl/original-two-batch-runtime-20261215",
+    "fix/fayo-archive-and-missed-receipts",
+    "fix/pr2-legacy-pin-20261215"
+  ],
+  "pullRequests": 1117,
+  "prStatus": {
+    "MERGED": 757,
+    "CLOSED": 359,
+    "OPEN": 1
+  },
+  "mergedToDev": 752,
+  "openPRs": [
+    1125
+  ],
+  "updates": [
+    {
+      "baseRefName": "dev",
+      "closedAt": "2026-12-15T13:58:48Z",
+      "createdAt": "2026-12-15T13:54:18Z",
+      "headRefName": "fix/pr2-legacy-pin-20261215",
+      "headRefOid": "f3d8a0c47399cef326316afe433cbd6ad0333973",
+      "mergeCommit": {
+        "oid": "a7f1a530bd9df5f5d66b95ae3a923cb4c841f8f0"
+      },
+      "mergedAt": "2026-12-15T13:58:48Z",
+      "number": 1127,
+      "state": "MERGED",
+      "title": "fix(ci): 同步D4两融展示后的legacy字节pin（#1123第二轮verify根因）",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/1127"
+    },
+    {
+      "baseRefName": "dev",
+      "closedAt": "2026-12-15T14:32:29Z",
+      "createdAt": "2026-12-15T13:43:14Z",
+      "headRefName": "fix/fayo-archive-and-missed-receipts",
+      "headRefOid": "a19b930461ffb7d1a0ec047709495b806602c383",
+      "mergeCommit": {
+        "oid": "3dea8e24a226b399869d637d1e4354f1d66476e8"
+      },
+      "mergedAt": "2026-12-15T14:32:29Z",
+      "number": 1126,
+      "state": "MERGED",
+      "title": "后台收口：归档写入复核、漏选当日证据与原 26.a / 30.a",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/1126"
+    },
+    {
+      "baseRefName": "dev",
+      "closedAt": null,
+      "createdAt": "2026-12-15T11:49:18Z",
+      "headRefName": "ui/tianshu-integration",
+      "headRefOid": "307e20869d2543eb124ac34bd2fd1348731975c0",
+      "mergeCommit": null,
+      "mergedAt": null,
+      "number": 1125,
+      "state": "OPEN",
+      "title": "天枢智策完整前后台集成：nova/tianshu.html 独立预览页，live 接真实API（暂不合并/不切换入口/不部署）",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/1125"
+    },
+    {
+      "baseRefName": "dev",
+      "closedAt": "2026-12-15T14:32:08Z",
+      "createdAt": "2026-12-15T11:33:14Z",
+      "headRefName": "dtl/original-two-batch-runtime-20261215",
+      "headRefOid": "154f07c8a3b389a22c4fc3e5042a5dd1bb3b471b",
+      "mergeCommit": {
+        "oid": "98da69895f5b175967323df6d658ba83771d9451"
+      },
+      "mergedAt": "2026-12-15T14:32:08Z",
+      "number": 1124,
+      "state": "MERGED",
+      "title": "原80/452集中收口：两处门禁修复及30.e有限量恢复验收",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/1124"
+    },
+    {
+      "baseRefName": "dev",
+      "closedAt": "2026-12-15T13:03:42Z",
+      "createdAt": "2026-12-15T11:26:09Z",
+      "headRefName": "batch41/pr2-data-preflight",
+      "headRefOid": "64c3416ef5836b852a6844cd277226a609747c0b",
+      "mergeCommit": {
+        "oid": "00f9dbf6e0deaae51616a423915cce6f8ecd87ff"
+      },
+      "mergedAt": "2026-12-15T13:03:42Z",
+      "number": 1123,
+      "state": "MERGED",
+      "title": "data(batch41 PR2): 竞价腾讯备胎+日K腾讯主+两融交易所替代+preflight确定性检查",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/1123"
+    },
+    {
+      "baseRefName": "dev",
+      "closedAt": "2026-12-15T12:20:12Z",
+      "createdAt": "2026-12-15T11:18:32Z",
+      "headRefName": "batch41/pr-b-notify-audit",
+      "headRefOid": "eff137af6a95ebf1137a9cbb62c04383040d48ac",
+      "mergeCommit": {
+        "oid": "5527d3f51a1995ee10b3332b45ef033413e20e9e"
+      },
+      "mergedAt": "2026-12-15T12:20:12Z",
+      "number": 1122,
+      "state": "MERGED",
+      "title": "第41批 PR1 剩余10条整合（通知对账/去重/刷新/SW/扫描回执/多策略/T+/成绩单/预检/UI去向）",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/1122"
+    },
+    {
+      "baseRefName": "dev",
+      "closedAt": "2026-12-15T13:03:53Z",
+      "createdAt": "2026-12-15T11:17:40Z",
+      "headRefName": "data/d1-auction-fallback",
+      "headRefOid": "cf5274cee94ab39e1205861e1f009aaeba3e7f1a",
+      "mergeCommit": null,
+      "mergedAt": null,
+      "number": 1121,
+      "state": "CLOSED",
+      "title": "data(d1): 竞价分时补腾讯备胎，消费者兼容 tencent-auction 如实标注",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/1121"
+    },
+    {
+      "baseRefName": "dev",
+      "closedAt": "2026-12-15T11:14:50Z",
+      "createdAt": "2026-12-15T10:43:30Z",
+      "headRefName": "dtl/original-next-integration-20261215",
+      "headRefOid": "97cd2a5fe25b2e9ad34bfa22fecd5c1c4ff12953",
+      "mergeCommit": {
+        "oid": "3618cbcc7d2f9659c49c8a9c2c26ac7fe3d36916"
+      },
+      "mergedAt": "2026-12-15T11:14:50Z",
+      "number": 1120,
+      "state": "MERGED",
+      "title": "原80/452：六条有限研究候选及学习、补跑、单位资格修复",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/1120"
+    },
+    {
+      "baseRefName": "dev",
+      "closedAt": "2026-12-15T13:36:52Z",
+      "createdAt": "2026-12-13T12:22:17Z",
+      "headRefName": "dtl/historical-limit-regime-20261213",
+      "headRefOid": "4568ec51237b415c96f77b98132fdeef81079054",
+      "mergeCommit": null,
+      "mergedAt": null,
+      "number": 1068,
+      "state": "CLOSED",
+      "title": "[superseded/do-not-merge] DTL 36.h: 历史回放 caller 按日期/板型/ST 制度取涨跌停率",
+      "url": "https://github.com/solviq87-cpu/v6-stock-system/pull/1068"
+    }
+  ]
+}

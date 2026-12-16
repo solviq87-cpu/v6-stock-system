@@ -1,0 +1,291 @@
+{
+  "inputs": {
+    "25e7d057a17875b4f180dbde0217a19202ea7aa5:acceptance-80.json": "3229601f71a90cd07327a239987787356d152b0e1f8dec7fbe9cf31bbd1ed108",
+    "c92c9cf771487e6ab1dc3c3d8b64daabd7381eeb:acceptance-80.json": "1b3a81ceae4dd1b8e710d98838afb1dbc7719a493e2c16d4b763a8fa1d4e0c71",
+    "25e7d057a17875b4f180dbde0217a19202ea7aa5:original-rerun-gap-continuation-20261215/TWO_BATCH_EXECUTION.json": "96d723ae1a7886a9ead0d15db10e14107f5dbe43963d25b95c3ffd22f6cac9e6",
+    "25e7d057a17875b4f180dbde0217a19202ea7aa5:original-rerun-gap-continuation-20261215/SUGGESTIONS.json": "0811d264f29bb6c66e8d7fb4594eee4fa2b394b5dc46b0e2e8378c19c0960d78",
+    "25e7d057a17875b4f180dbde0217a19202ea7aa5:original-scope-acceptance-20261215/recovery-current/official-roster-source-identity.json": "bae022e632fffd5a7101a4b46b6838b619668ca2eb5694d54a5c6614f06238e1",
+    "25e7d057a17875b4f180dbde0217a19202ea7aa5:original-rerun-gap-continuation-20261215/SUGGESTIONS.md": "463507a40d0c8ec12004e5e3fc566dcacd66066902f7c082ea965c30f3c5c92a",
+    "25e7d057a17875b4f180dbde0217a19202ea7aa5:next-original-market-20261215/next-extreme/README.md": "af6d19b69136b5d2644b040128eee664a7db77ffd7340b04d6b7f5431eebfc54",
+    "25e7d057a17875b4f180dbde0217a19202ea7aa5:next-original-market-20261215/next-minutes/README.md": "844bd358068be480a4829a13da85153c19208f85c4fd85785aac1acf8bd31f66",
+    "25e7d057a17875b4f180dbde0217a19202ea7aa5:original-followup-learning-market-20261215/regime-partial/NEXT_22_25_26_READOUT.md": "117f2d0b3d4cd6f345a82e08a2cf8b9f1657fcfc2520ee9c1cfeca8bc8ff8cee",
+    "25e7d057a17875b4f180dbde0217a19202ea7aa5:next-original-factor-20261215/README.md": "4b60429f4b3e52132ba15f8f6c1f57ae42bf632e94e42c1e94af60002221f204",
+    "c92c9cf771487e6ab1dc3c3d8b64daabd7381eeb:original-26a-30a-20261215/README.md": "7411f02099e44905f8087f02f32b2cb589541c5abf387621fcdadf9d50781901",
+    "25e7d057a17875b4f180dbde0217a19202ea7aa5:original-scope-acceptance-20261215/recovery-current/RECOVERY_30B_RESULT.md": "d9b17d12d6a71debd4f401b12e70d3ad4d2072bca726c588c6cf6930ba918bfa",
+    "25e7d057a17875b4f180dbde0217a19202ea7aa5:original-scope-acceptance-20261215/recovery-current/DAT18_REVIEW.md": "358c974f4d99fd27d707af7576b48f2da84b93abadc71f3461fdeb0d61578e3c"
+  },
+  "count": 24,
+  "newlyAccepted": 0,
+  "candidateDelta": [
+    "26.a",
+    "30.a"
+  ],
+  "candidateOnlyUntilNormalMerge": true,
+  "conditions": [
+    {
+      "id": "04.a",
+      "requirement": "在合法历史数据范围按历史交易日真实名册扫描全市场",
+      "verification": "部分工程控制已实证；整条件未验收",
+      "evidence": [
+        "E-DTL-52"
+      ],
+      "proofLimit": "显式名册提供时的收盘扫描/开盘买入控制通过；全市场范围和名册真实性未认证",
+      "originalOwner": "DAT/C供数合同；DTL按支持范围回放",
+      "reference": "original-scope-acceptance-20261215/recovery-current/official-roster-source-identity.json",
+      "finding": "已有 3,478 个官方身份及上交所当前名称。按历史交易日提供当时可知的全市场名册、版本和行情，逐日完整扫描。",
+      "candidateVerification": "部分工程控制已实证；整条件未验收"
+    },
+    {
+      "id": "04.b",
+      "requirement": "覆盖当时股票、新股、退市股、停牌股和特殊状态",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "DAT/C供数合同；DTL按支持范围回放",
+      "reference": "original-scope-acceptance-20261215/recovery-current/official-roster-source-identity.json",
+      "finding": "已有 213 个终止实例及历史存续期推导。补同日新股、退市、停牌、风险警示与更名记录，不能由当前名称倒推。",
+      "candidateVerification": "未逐条件验收"
+    },
+    {
+      "id": "09.a",
+      "requirement": "纳入2026年12月以来已发生且有合法完整数据支持的阶段",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "DAT/C；DTL",
+      "reference": "original-rerun-gap-continuation-20261215/SUGGESTIONS.md",
+      "finding": "三指数 12 月 1–14 日各 10 个会话。取得与本研究读取和留存方式匹配的可用依据，或合法完整的同段原件。北交所原统计页 302 未取正文。",
+      "candidateVerification": "未逐条件验收"
+    },
+    {
+      "id": "11.a",
+      "requirement": "研究普跌、恐慌抛售、风险扩散、策略集体退化",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "DAT/C/QS；DTL",
+      "reference": "next-original-market-20261215/next-extreme/README.md",
+      "finding": "12 个同口径收盘档，7 日多数下跌。对齐可观察抛售压力和原策略群同版本选择及成熟后效。外部形态标签无法识别系统集体退化。",
+      "candidateVerification": "未逐条件验收"
+    },
+    {
+      "id": "11.b",
+      "requirement": "分析不同策略风险暴露、错误入选比例、风险过滤价值",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "DAT/C/QS；DTL",
+      "reference": "next-original-market-20261215/next-extreme/README.md",
+      "finding": "两类标签共 457 个去重证券日。补同日原策略入选、过滤和对照组，按同期限目标计错选率和过滤效果。",
+      "candidateVerification": "未逐条件验收"
+    },
+    {
+      "id": "12.a",
+      "requirement": "研究大量跌停、连续跌停、成交不足、无法合理退出",
+      "verification": "未逐条件验收",
+      "evidence": [
+        "E-EXECUTION-RULES-REPORT",
+        "E-EXECUTION-RULES-EVIDENCE"
+      ],
+      "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。",
+      "originalOwner": "DAT/C执行数据；QS；DTL",
+      "reference": "next-original-market-20261215/next-extreme/README.md",
+      "finding": "日跌停最高观测 68，计缺额上界 76。补连续逐股封死、解锁、停牌及量价，结合可卖约束和规模估计退出能力。",
+      "candidateVerification": "未逐条件验收"
+    },
+    {
+      "id": "13.a",
+      "requirement": "研究普涨、大量同时命中、涨停排队和买不进",
+      "verification": "未逐条件验收",
+      "evidence": [
+        "E-EXECUTION-RULES-REPORT",
+        "E-EXECUTION-RULES-EVIDENCE"
+      ],
+      "proofLimit": "T+1、开盘涨停买/跌停卖拒绝、逐日停牌/ST、费用版本/部分成交/结算与容量已有原控制；不重跑旧有效测试，不签盘口、全市场或全证券规则。",
+      "originalOwner": "DAT/C执行数据；QS；DTL",
+      "reference": "next-original-market-20261215/next-extreme/README.md",
+      "finding": "11 月 27 日上涨 5,382/5,576，涨停 439。接实际扫描、命中时间、限价、可买量和排队约束。形态名单不能证明系统命中。",
+      "candidateVerification": "未逐条件验收"
+    },
+    {
+      "id": "15.a",
+      "requirement": "研究指数、板块、个股快速下跌",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "DAT/C/A原时序/风险；DTL",
+      "reference": "next-original-market-20261215/next-minutes/README.md",
+      "finding": "603960 两日共 288 根原生分钟记录。补同期同周期指数、板块和成员时效。五分钟记录不拆成一分钟。",
+      "candidateVerification": "未逐条件验收"
+    },
+    {
+      "id": "15.b",
+      "requirement": "验证风险识别、数据更新、策略响应和通知延迟",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "DAT/C/A原时序/风险；DTL",
+      "reference": "next-original-market-20261215/next-minutes/README.md",
+      "finding": "已核 90 个首封、67 个下跌步，四段延迟均不可计算。按同一事件关联识别、更新、策略响应与通知回执，保留缺段未知。",
+      "candidateVerification": "未逐条件验收"
+    },
+    {
+      "id": "16.a",
+      "requirement": "研究强竞价后开盘快速转弱",
+      "verification": "有限日线研究已运行但保独立边界失败；整条件未验收",
+      "evidence": [
+        "E-RISK-PATTERN-REVIEW"
+      ],
+      "originalOwner": "QS原方法；DAT/C输入；DTL保失败",
+      "reference": "next-original-market-20261215/next-minutes/README.md",
+      "finding": "已有该股两日开盘后转弱路径。补同股当日 09:25、前收、独立开盘和信号时点，不能拿首根分钟价代竞价。",
+      "candidateVerification": "有限日线研究已运行但保独立边界失败；整条件未验收"
+    },
+    {
+      "id": "16.b",
+      "requirement": "分析竞价信号有效窗口和失败特征",
+      "verification": "有限日线研究已运行但保独立边界失败；整条件未验收",
+      "evidence": [
+        "E-RISK-PATTERN-REVIEW"
+      ],
+      "originalOwner": "QS原方法；DAT/C输入；DTL保失败",
+      "reference": "next-original-market-20261215/next-minutes/README.md",
+      "finding": "已有分钟截点及日末封板分组。补原竞价信号形成、有效窗口、失效事件和同股分钟路径。",
+      "candidateVerification": "有限日线研究已运行但保独立边界失败；整条件未验收"
+    },
+    {
+      "id": "17.a",
+      "requirement": "研究放量冲高回落、假突破、诱多、价格资金背离",
+      "verification": "有限日线研究已运行但保独立边界失败；整条件未验收",
+      "evidence": [
+        "E-RISK-PATTERN-REVIEW"
+      ],
+      "originalOwner": "QS原方法；DAT/C输入；DTL保失败",
+      "reference": "next-original-market-20261215/next-minutes/README.md",
+      "finding": "有放量突破和次分钟失守反例。补同股同窗方向、单位及范围明确的资金记录。不同日期净额不能证明资金背离。",
+      "candidateVerification": "有限日线研究已运行但保独立边界失败；整条件未验收"
+    },
+    {
+      "id": "18.a",
+      "requirement": "研究极端日内反转、信号状态快速变化",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "DAT/C/A原时序/风险；DTL",
+      "reference": "next-original-market-20261215/next-minutes/README.md",
+      "finding": "已有方向变化和两日池内开板次数。补同股触限、开板或解锁、反转和信号状态变更时序。",
+      "candidateVerification": "未逐条件验收"
+    },
+    {
+      "id": "20.a",
+      "requirement": "研究板块频繁切换、资金迁移、热点持续缩短和策略滞后",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C/QS/DAT；DTL",
+      "reference": "next-original-market-20261215/next-extreme/README.md",
+      "finding": "12 档题材切换及 3 个非相邻披露截面。补同一口径连续成员、资金和策略响应时间。缺榜不能推定资金迁移。",
+      "candidateVerification": "未逐条件验收"
+    },
+    {
+      "id": "21.a",
+      "requirement": "研究权重、小盘、成长、价值分化",
+      "verification": "局部证据已实证；整条件未验收",
+      "evidence": [
+        "E-INDEX-REPORT",
+        "E-INDEX-RESULT",
+        "E-INDEX-INDEPENDENT",
+        "E-INDEX-RUN"
+      ],
+      "proofLimit": "只完成指数和单股的有限方向对照，不是大小盘/成长/价值分组研究。",
+      "originalOwner": "DAT/QS/C；DTL",
+      "reference": "next-original-market-20261215/next-extreme/README.md",
+      "finding": "有三指数同窗差异。补当期有效的权重、小盘、成长、价值分组清单与同窗行情。",
+      "candidateVerification": "局部证据已实证；整条件未验收"
+    },
+    {
+      "id": "21.b",
+      "requirement": "评价各策略适配范围",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "DAT/QS/C；DTL",
+      "reference": "next-original-market-20261215/next-extreme/README.md",
+      "finding": "有原策略运行入口及环境观测。按上述分组联接真实策略信号、版本与成熟目标，逐策略评价适配。",
+      "candidateVerification": "未逐条件验收"
+    },
+    {
+      "id": "22.b",
+      "requirement": "区分弱反弹、趋势修复、风险释放和真实反转",
+      "verification": "有限日线研究已运行但保独立边界失败；整条件未验收",
+      "evidence": [
+        "E-RISK-PATTERN-REVIEW"
+      ],
+      "originalOwner": "QS原方法owner；DTL",
+      "reference": "original-followup-learning-market-20261215/regime-partial/NEXT_22_25_26_READOUT.md",
+      "finding": "有三指数、广度、风险压力与修复后再弱的反证。四类需要可证伪的量价定义、同口径输入和独立后效。未按事后结果调参补签。",
+      "candidateVerification": "有限日线研究已运行但保独立边界失败；整条件未验收"
+    },
+    {
+      "id": "23.a",
+      "requirement": "仅研究合法历史资料支持的政策、重大公告和外围冲击",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "C事件接口/DAT合法源；QS；DTL",
+      "reference": "next-original-factor-20261215/README.md",
+      "finding": "有事件时点、修订和撤回控制。补适用的合法政策、重大公告、外围冲击正文及原发布时间、实收时间和同窗反应。",
+      "candidateVerification": "未逐条件验收"
+    },
+    {
+      "id": "25.a",
+      "requirement": "研究牛、熊、震荡、弱修复、强加速、退潮、流动收缩及其他适用状态",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "DAT/QS/C；DTL",
+      "reference": "original-followup-learning-market-20261215/regime-partial/NEXT_22_25_26_READOUT.md",
+      "finding": "12 日原评分仅 1/6 可见，另有三色规则。补八状态的真实形成字段与多阶段样本，不将三色映射到牛熊或缺失的五个评分。",
+      "candidateVerification": "未逐条件验收"
+    },
+    {
+      "id": "26.a",
+      "requirement": "研究强转弱、弱转强及其他状态转换",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "QS研究价值；C原API；DTL保冻结材料",
+      "reference": "original-26a-30a-20261215/README.md",
+      "finding": "仅签 2026-11-20 至 12-07 的 12 份同源收盘档，以原 decisionWeather 绿、黄、红定义强、中间、弱。11 个相邻交易日对中强转弱 3、弱转强 2、涉及中间 2、持平 4。变化后下一会话保持 3/7，缺额极值 24 个不改颜色。原转换函数仅借枚举统计，不替代五评分分类器，不认证八种状态、历史当时可知、供应商、择时或收益。",
+      "candidateVerification": "已验收"
+    },
+    {
+      "id": "30.a",
+      "requirement": "研究极端结束后的修复过程",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "DAT/C各维来源；QS恢复合同；DTL",
+      "reference": "original-26a-30a-20261215/README.md",
+      "finding": "仅签 2026-11-20 至 12-07 以九成下跌为极端边界的退出后修复研究。采用缺额最坏情形的净广度下界及同日单日榜去重披露净额。11/23 退出后单日改善失败，11/27 改善经 11/30 确认，12/01 再失守。12/07 退出后仅一日仍负广度。八成边界多一个事件且改变修复归属。动态披露集合、两渠道时钟及金额差异保留。不证明永久结束、全市场资金流、跨维完整顺序、历史首知、供应商或交易效果。",
+      "candidateVerification": "已验收"
+    },
+    {
+      "id": "30.d",
+      "requirement": "分析板块恢复顺序",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "DAT/C各维来源；QS恢复合同；DTL",
+      "reference": "original-scope-acceptance-20261215/recovery-current/RECOVERY_30B_RESULT.md",
+      "finding": "原固定 9 主题各仅 1–6 个交易日有值。补相同成员版本和连续测量，不拿缺榜作零。",
+      "candidateVerification": "未逐条件验收"
+    },
+    {
+      "id": "30.f",
+      "requirement": "分析核心股票恢复顺序",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "DAT/C各维来源；QS恢复合同；DTL",
+      "reference": "original-scope-acceptance-20261215/recovery-current/RECOVERY_30B_RESULT.md",
+      "finding": "固定梯队 3 股仅 3 日齐，缺 18 个证券日。补真实核心角色及这组固定证券的缺日报价，不用每日最高板替换成员。",
+      "candidateVerification": "未逐条件验收"
+    },
+    {
+      "id": "30.g",
+      "requirement": "分析策略信号恢复顺序",
+      "verification": "未逐条件验收",
+      "evidence": [],
+      "originalOwner": "DAT/C各维来源；QS恢复合同；DTL",
+      "reference": "original-scope-acceptance-20261215/recovery-current/DAT18_REVIEW.md",
+      "finding": "原策略冻结与研究入口已有记录。补同一版本、同窗应扫与实际命中，按无信号和缺测分别记录。",
+      "candidateVerification": "未逐条件验收"
+    }
+  ]
+}

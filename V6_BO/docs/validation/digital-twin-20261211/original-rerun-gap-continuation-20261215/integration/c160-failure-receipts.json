@@ -1,0 +1,57 @@
+{
+  "head": "c1605e48879f6a439cfc894f71f10617426a3aa8",
+  "tree": "a02605c6ca95d7a837cc906424fe8dfb7d6c19c6",
+  "ciSyntheticMerge": "3fc0b8dc9a3d63c7ba1c699b92220478940e70c2",
+  "sameTreeVerified": true,
+  "main": {
+    "run": 49539958285,
+    "job": 152526975880,
+    "pass": 16477,
+    "fail": 2,
+    "skip": 0,
+    "total": 16479,
+    "conclusion": "failure"
+  },
+  "local": {
+    "pass": 16472,
+    "fail": 2,
+    "skip": 5,
+    "total": 16479,
+    "conclusion": "failure"
+  },
+  "failureTests": [
+    "recommendation-purpose-producers.test.js:144",
+    "research-cache-version-parity.test.js:24"
+  ],
+  "coverage": {
+    "run": 49539958302,
+    "conclusion": "success"
+  },
+  "introducedCommitSmoke": {
+    "run": 49539945626,
+    "commits": 16,
+    "conclusion": "success"
+  },
+  "browser": {
+    "run": 49539958290,
+    "job": 152526204768,
+    "status": "completed",
+    "conclusion": "success",
+    "finishedByUtc": "2026-12-15T12:56:19Z"
+  },
+  "files": [
+    {
+      "path": "/workspace/recovery-evidence/c1605e48-local-full.tap",
+      "bytes": 3996034,
+      "sha256": "262ba9ec2678feb223311ed135f54d970510275922b09d6b3c9f30f6a4e700e7"
+    },
+    {
+      "path": "/workspace/recovery-evidence/c160-main-ci-failed.log",
+      "bytes": 10492646,
+      "sha256": "d12beb7d96ee49e3e1f239ae0c86b826828c602607637723969b4ae68395e817"
+    }
+  ],
+  "newFormalAcceptances": 0,
+  "keepOld63Failures": true,
+  "oldFailureCannotBeOverriddenByTargetedPass": true
+}

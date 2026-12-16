@@ -1,0 +1,84 @@
+{
+  "condition": "30.e 分析成交量恢复顺序",
+  "originalTitle": "30 市场风险恢复研究",
+  "baseCommit": "c1605e48879f6a439cfc894f71f10617426a3aa8",
+  "frozenAtUtc": "2026-12-15T12:33:08.263Z",
+  "priorExposure": "事后问题。已见原09.g的12/11值、四股报告近期组计数及末行关系、旧30.b/c结果；尚未读取九日逐股逐日关系顺序或运行本投影。非盲测、OOS或事前登记。",
+  "sources": [
+    {
+      "path": "docs/validation/digital-twin-20261211/volume-observation-20261212.json",
+      "sha256": "a2d95ac4b40035ac692270e508aa7bad0ed4222b6925817c0b3737d55fc05fff"
+    },
+    {
+      "path": "docs/validation/digital-twin-20261211/volume-observation-20261212-review.json",
+      "sha256": "318dac272117f4e045f73d1a2149fa1baa9409bbb2ceeaf9b681071b9c4527f1"
+    },
+    {
+      "path": "docs/validation/digital-twin-20261211/chronic-underwater-20261213/readout.json",
+      "sha256": "10c591f0e98d11cc11c35903fed5cd6815e441d08284baaabd50b4103d869a6a"
+    },
+    {
+      "path": "docs/validation/digital-twin-20261211/chronic-underwater-20261213/plan.json",
+      "sha256": "9bf0d7daa1bb3dd49ab7c73c91768644c77f534ad7772a100dffb1f70a004249"
+    },
+    {
+      "path": "docs/validation/digital-twin-20261211/chronic-underwater-20261213/consumer.cjs",
+      "sha256": "c5f3f940874ecc8cd8b5b1701d384d9584882b74c01d01f12272567b31dae8cd"
+    },
+    {
+      "path": "docs/validation/digital-twin-20261211/chronic-underwater-20261213/independent.py",
+      "sha256": "16212a95a1ff23e0897bd61cfdf4c5c461ac621205de1d676a80fd7b891577b9"
+    },
+    {
+      "path": "docs/validation/digital-twin-20261211/chronic-underwater-20261213/generate-readout.py",
+      "sha256": "8af7654d20ba94259987ad7a99d8bdfa1dcfecaf116c3ac61a12acfc442e4d8c"
+    },
+    {
+      "path": "src/core/observed-market-regime.js",
+      "sha256": "1278ac4c3f0c4de9f7e18aaea787027726126ffaa7f789b23b51cbbe052455ca"
+    }
+  ],
+  "sourceReadoutCommit": "899ec08c21afe417e92146aedcf2e881732eb001",
+  "sourceReadoutRecordedByUtc": "2026-12-13T08:04:02Z",
+  "derivedRunFinishedUtc": "2026-12-13T07:41:29.267504+00:00",
+  "scope": [
+    "600000",
+    "600050",
+    "600276",
+    "600519",
+    "601012"
+  ],
+  "derivedCoverage": [
+    "600050",
+    "600276",
+    "600519",
+    "601012"
+  ],
+  "window": [
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11"
+  ],
+  "scopeRule": "沿09.g既有五股及四股原报告recentRows共同九会话，全纳不换股不删日。600000当期只有末日绝对量和取整比，关系未知，11月旧窗异源不可拼。各股原始500根、标签及原谓词不重算。",
+  "input": "只读已公开四股readout中的事后派生volumeRelation，逐股绑定09.g原raw、收据、首知、单位及日期。原消费为当日股数与不含当日的前20根股数均量比较，21根须正安全整数。原独验为Fraction。资格不足、缺日、撤回、重复或冲突不插补、不改作0；若发现身份漂移停用。真实零与缺失有别，原资格排零，未能从派生状态识别原因时保未知。",
+  "relationEncoding": {
+    "below": -1,
+    "equal": 0,
+    "above": 1
+  },
+  "equivalence": "仅对原已合资格行，设V为日量、M为前20均量。原分类 below iff V<M，equal iff V=M，above iff V>M。因此编码>=0 当且仅当 V>=M。0仅表示相等，不是零股。该编码只对比较保真，不表达强度、股数或比例。",
+  "consumer": "src/core/observed-market-regime.js#projectRecoveryOrder / recovery-order-projection-v1",
+  "threshold": {
+    "direction": "at-or-above",
+    "value": 0
+  },
+  "procedure": "每个有连续合资格关系的证券单独投影。troughDate仅为首个低于前20均量的观察锚，非真实谷底或极端结束。沿原函数，锚后首次回到或高于前20均量且下一声明会话保持，首日为恢复日，次日为确认日。已知日采用原派生研究完成日，精确收件与Git归档日另列，asOf=2026-12-15。无锚、缺资料和末端无后继不冒已恢复。按恢复日期排序，同日并列；标记孤立穿越、末日未确认、未恢复、未知。无恢复亦保原结果，不另选窗口。",
+  "output": "一次离线研究，输出每股来源/日关系/锚/越线及落回/确认/距锚声明日数/原维度状态、原consumer指纹、按日期分组的顺序与分母。仅描述同窗四股相对量，未恢复不冒永久失败。原30标题是市场风险恢复，30.a的极端结束须独立证据；无该锚不签极端后结论或预签30.e。无交易、通知、训练、权重或验收变更。",
+  "permission": "只读已有派生公开证据，未采集与重新分发原包。原Tencent private-research permission-pending与observed-unverified、空sourceRefs、不认证市场、用途、历史首知与供应商定稿均保留。"
+}

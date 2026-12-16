@@ -1,0 +1,28 @@
+{
+  "status": null,
+  "fixedCommitSha": null,
+  "zipSha256": null,
+  "releaseSha256": null,
+  "preflightReceiptPath": null,
+  "preflightReceiptSha256": null,
+  "originalMaintainerConfirmed": null,
+  "originalKeyChallengeVerified": null,
+  "originalPublicKeyDerSha256": null,
+  "auditAnchor": null,
+  "originalPublisherIdleEvidence": null,
+  "managementExclusivityEvidence": null,
+  "independentRecoveryContextEvidence": null,
+  "evidencePersistence": {
+    "verified": null,
+    "originalMechanismRef": null,
+    "redactedEvidenceSha256": null,
+    "retainedUntil": null,
+    "crossContainerAutomaticRecoverySupported": false,
+    "rebuildRequiresOriginalOwnerReconciliation": true
+  },
+  "productionProgramWrites": 0,
+  "deploymentAuthorizationCreated": false,
+  "dedicatedBackupCreated": false,
+  "productionInstallationPerformed": false,
+  "secretsIncluded": false
+}

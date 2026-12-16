@@ -1,0 +1,93 @@
+{
+  "head": "3342cbf18de1b78edc6192f1bb8fe1b7ccc67d02",
+  "tree": "c0201f40cda967962f87addfa57b67968402d51d",
+  "base": "c1605e48879f6a439cfc894f71f10617426a3aa8",
+  "checks": {
+    "exact_head_tree": true,
+    "parent_plan_then_c160": true,
+    "only_four_new_evidence_files": true,
+    "plan_only_frozen_first": true,
+    "clean_tree": true,
+    "original_30e_literal_same": true,
+    "original_title_same": true,
+    "ledger_entire_raw_unchanged": true,
+    "all_eight_source_pins_fixed_to_base": true,
+    "plan_driver_result_hashes_exact": true,
+    "plan_before_run_then_result_commit": true,
+    "source_readout_exact_899e": true,
+    "source_recorded_and_completed_before_current": true,
+    "source_execution_intact": true,
+    "original_primary_false_later_independent_verified_preserved": true,
+    "original_readout_generator_and_frozen_bindings": true,
+    "original09g_review_projection_same": true,
+    "five_scope_four_source_identities_retained": true,
+    "shares_units_and_declared_source_multiplier": true,
+    "unknown_fifth_not_replaced_or_filled": true,
+    "encoding_threshold_exact_comparison_only": true,
+    "no_trading_training_or_certification_claim": true
+  },
+  "sourcePins": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/volume-observation-20261212.json",
+      "valid": true
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/volume-observation-20261212-review.json",
+      "valid": true
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/readout.json",
+      "valid": true
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/plan.json",
+      "valid": true
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/consumer.cjs",
+      "valid": true
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/independent.py",
+      "valid": true
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/chronic-underwater-20261213/generate-readout.py",
+      "valid": true
+    },
+    {
+      "path": "V6_BO/src/core/observed-market-regime.js",
+      "valid": true
+    }
+  ],
+  "caseSourceIdentity": [
+    {
+      "symbol": "600050",
+      "valid": true
+    },
+    {
+      "symbol": "600276",
+      "valid": true
+    },
+    {
+      "symbol": "600519",
+      "valid": true
+    },
+    {
+      "symbol": "601012",
+      "valid": true
+    }
+  ],
+  "fileSHA256": {
+    "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/PLAN.json": "8ddec568b9d12286f6794b48624b54dfc4e162eb779499312765eba66a574c37",
+    "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/README.md": "4e61bcb4a0ce79108488ec9e41ffbe2ad85c79d89606b496a15f2660b459fc32",
+    "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/run.cjs": "69e98c759fa053ef2e3d1666d834a3f705791597fc25aa9b63cbf0aa83b2f92b",
+    "V6_BO/docs/validation/digital-twin-20261211/original-30e-volume-20261215/RESULT.json": "186e04aa2d4c77016c6f478c6a5db9e3ad45467f54742fbd5a85157e4f0e86e9"
+  },
+  "inheritedIndependentSHA256": {
+    "/workspace/recovery-evidence/original-30e-volume-independent/REVIEW.md": "4d84a7b7fc2884f8a6a9868d279f16fac56802e659100673131f72ffdcbeb87f",
+    "/workspace/recovery-evidence/original-30e-volume-independent/independent-relations.json": "d7b0d23295fe5c7bdc0d3ffdb8a404758dc8760ba0872b91b344a3ddd2fb1ecf",
+    "/workspace/recovery-evidence/original-30e-volume-independent/review_relations.py": "73dfba03b8743effac8d885584105774a55d0b4a312c55aef91a4c4ba0df6a23"
+  },
+  "notRerun": "No projectRecoveryOrder, old 37296 comparisons, 500-bar labels, author driver, independent arithmetic, test, market or production run."
+}

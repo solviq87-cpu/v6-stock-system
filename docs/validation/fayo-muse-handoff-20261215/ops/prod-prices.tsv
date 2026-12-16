@@ -1,0 +1,6 @@
+code	tradeDate	source	receivedAt	strategyPrice	statePrice	closeWatchPrice	probKind	calibrationCertified	conditionCoverage
+002674	2026-12-15	em	1797317333713	17.15	17.15	17.15	model-estimate	false	partial
+600375	2026-12-15	em	1797317333713	3.16	3.16	3.16	model-estimate	false	partial
+605555	2026-12-15	em	1797317333713	11.96	11.96	11.96	model-estimate	false	partial
+600719	2026-12-15	em	1797317333713	7.46	7.46	7.46	model-estimate	false	partial
+600376	2026-12-15	em	1797317333713	2.88	2.88	2.88	model-estimate	false	partial

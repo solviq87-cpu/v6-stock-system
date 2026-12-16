@@ -4099,6 +4099,16 @@ try {
 } catch (e) {
   console.error('[learn] 非交易日样本迁移失败，命中率统计会被污染:', (e && e.message) || e);
 }
+// Use the same runtime calendar as the server. Outside its range, retain
+// historical prices without attesting that the requested window is complete.
+em.setProviderCalendar(day => {
+  if (configuredTradingCalendar) {
+    try { return configuredTradingCalendar.isOpen(day); } catch { return null; }
+  }
+  const date = new Date(day + 'T12:00:00+08:00');
+  if (date.getFullYear() < 2026 || date.getFullYear() > HOLIDAY_MAX_YEAR) return null;
+  return isTradeDay(date);
+}, configuredTradingCalendar?.metadata || {from:'2026-01-01', to:HOLIDAY_MAX_YEAR+'-12-31'});
 // ⛔ 2026-10-07 新增（本轮角度：时间线自洽 —— 生成日 ≠ 适用日）。
 //    「次日作战计划」的标题里原来写的是【生成日】（今天），可这份计划的语义是"给下一个交易日用的"。
 //    于是两个方向都会读错：当天收盘后收到，看着像"今天的计划"（今天已收盘，根本执行不了）；
@@ -5337,13 +5347,14 @@ async function rebuildPool({follow = false} = {}) {
     //    可数据源会把节假日/休市日也算成交易日，于是节前最后一天(09-30)写的 5561 个缓存
     //    一夜之间**全部判为失效**，而夜间又拉不到新的 → 实测「K线完成 0 只」、趋势池整片空。
     //    有 09-30 的数据远胜于什么都没有：拉新失败时退回旧缓存。
-    let stale = null;
+    let stale = null, priorDisk = null;
     if (fs.existsSync(cf)) {
       try {
         const mt = fs.statSync(cf).mtime;
         const k = JSON.parse(fs.readFileSync(cf, 'utf8'));
         if (k.rows && k.rows.length) {
           const lastRowDay = String(k.rows[k.rows.length - 1].date || '').slice(0, 10);
+          if (lastRowDay && lastRowDay <= tradeKey) priorDisk = k;
           const ageMs = Date.now() - mt.getTime();
           const dow = new Date().getDay();
           const mins = new Date().getHours() * 60 + new Date().getMinutes();
@@ -5358,6 +5369,18 @@ async function rebuildPool({follow = false} = {}) {
     }
     const k = await em.fetchKline(code, 95);
     if (k && k.rows && k.rows.length) {
+      // A short listing can still supply prices. A truncated or older
+      // response must not evict a better history from either cache.
+      const last = k.rows.at(-1).date;
+      const memory = S.klines.get(code);
+      const better = prior => prior?.rows?.length && prior.rows.at(-1)?.date <= tradeKey &&
+        (last < prior.rows.at(-1).date ||
+          k.rows.length < k.coverage?.requested && prior.rows.length > k.rows.length);
+      if (better(memory)) return memory;
+      if (better(priorDisk)) {
+        if (!memory && stale) { klineSet(code, stale); kStale++; }
+        return memory || stale || k;
+      }
       klineSet(code, k);
       try { fs.writeFileSync(cf, JSON.stringify(k)); } catch (e) { _klineWriteErr(code, e); }
     }
@@ -5919,7 +5942,7 @@ async function rebuildPool({follow = false} = {}) {
   const trendRej = { cap: 0, jumpy: 0, other: 0 };
   for (const { s, k } of t2) {
     const thsF = thsTrend && thsTrend.get(s.code);
-    const t = A.trendPoolCheck({ rows: k.rows, fundDays: S.fundDays.get(s.code), price: s.price, mainInflow: s.mainInflow, thsNetAmt: thsF && currentThsSnapshot(thsF) ? thsF.netAmt : null, floatCap: s.floatCap, code: s.code, name: s.name });
+    const t = A.trendPoolCheck({ rows: require('./src/core/kline-score-rows').reportedAmountRows(k.rows,k,2), fundDays: S.fundDays.get(s.code), price: s.price, mainInflow: s.mainInflow, thsNetAmt: thsF && currentThsSnapshot(thsF) ? thsF.netAmt : null, floatCap: s.floatCap, code: s.code, name: s.name });
     if (t && !t.ok && (t.capOk === false || t.jumpy)) {
       if (t.capOk === false) trendRej.cap++;
       if (t.jumpy) trendRej.jumpy++;
@@ -7976,6 +7999,10 @@ async function klineRows(code) {
       const ld = klineLastDate(k.rows);
       const curBest = (mem && mem.rows && mem.rows.length) ? mem.rows : (disk ? disk.rows : null);
       const curLast = klineLastDate(curBest);
+      if (k.rows.length < k.coverage?.requested && Math.max(mem?.rows?.length || 0, disk?.rows?.length || 0) > k.rows.length && ld >= curLast && _settled(k.rows,k.receivedAt)) {
+        _klineFreshGate.set(code, { date: target, failed: true, at: Date.now(), minimumBars });
+        return read(k.rows,k,'partial-source',k.receivedAt||null);
+      }
       if (ld === target && _settled(k.rows,k.receivedAt)) {                      // 取到最新交易日 → 落盘并返回
         klineSet(code, k);
         try { fs.writeFileSync(cf, JSON.stringify(k)); } catch (e) { _klineWriteErr(code, e); }
@@ -12945,7 +12972,7 @@ function auctionLogSignalEvidence(row, au, recordedAt) {
   if(start===null||!Number.isFinite(start)||observedAt<start||observedAt>=end)
     return unknown('observation-outside-auction-phase');
   const sourceOK=phase===3?kind==='provider-opening-field-before-continuous'&&['eastmoney','tencent'].includes(r?.quoteSource)
-    :kind==='indicative-reference'&&r?.quoteSource==='eastmoney-auction';
+    :kind==='indicative-reference'&&['eastmoney-auction','tencent-auction'].includes(r?.quoteSource);
   if(!sourceOK||!r||r.code!==row.code||!clock(r.quoteAt)||!clock(r.receivedAt)||
      r.quoteAt<start||r.quoteAt>r.receivedAt||r.receivedAt>observedAt||
      typeof r.price!=='number'||!Number.isFinite(r.price)||r.price<=0||
@@ -13349,8 +13376,9 @@ function marketCardState(kind,value){
   if(kind!=='state')return closingCardSnapshots.project(kind,value,context);
   // Keep the authenticated overlay outside the shared cache, including on close.
   const {privateFastStockMoves,...shared}=value;
-  const {marketFastStockMoves,...state}=closingCardSnapshots.project(kind,shared,context);
-  return {...state,fastStockMoves:privateFastStockMoves||marketFastStockMoves||null};
+  const asOf=Date.now(),captured={...shared,external:extData.prepareExternalSnapshot(shared.external,asOf)};
+  const {marketFastStockMoves,...state}=closingCardSnapshots.project(kind,captured,context);
+  return {...state,external:extData.displayExternalSnapshot(state.external,asOf),fastStockMoves:privateFastStockMoves||marketFastStockMoves||null};
 }
 function marketCardResponse(kind,board,value,max){const context=marketCardContext();
   if(context.session.trading){
@@ -14260,7 +14288,7 @@ function manualResearchProjection(){
     if(signature===lastSignature||!researchPrimary())return;
     pending=true;
     try{
-      const result=await require('./src/server/research-workspace-job').runWorkspaceJob({action:'shortline-manual-ledger',root,accountDir,shortlineRoot:shortlineResearchDir()});
+      const result=await require('./src/server/research-workspace-job').runWorkspaceJob({action:'shortline-manual-ledger',root,accountDir,shortlineRoot:shortlineResearchDir()},{authorize:researchPrimary});
       if(result.ok&&!result.result?.retry)lastSignature=signature;
     }finally{pending=false;}
   };
@@ -14285,7 +14313,7 @@ function marketRecovery(){
       collect:day=>shortlineReader().readMarket(day),
       save:(rows,day)=>require('./src/server/research-workspace-job').runWorkspaceJob({
         action:'shortline-public-market',root:shortlineResearchDir(),rows,day
-      })});
+      },{authorize:()=>researchPrimary()&&latestResearchClose()===day})});
   }
   return publicMarketRecovery;
 }
@@ -15641,7 +15669,9 @@ function pushIntensityOf(type) { const st = pushLearnStats()[type]; return (st &
 
 // lx：「涨停前发现」聚合（速览独立模块·仅开发者可见）——竞价预判 ∩ 涨停池 + 哨兵事件（起涨/冲板/封板）
 function presealAggregate() {
-  const day = todayStr().replace(/-/g, '');
+  const day = todayStr().replace(/-/g, ''),now=Date.now();
+  if (String(S.ztDay || '').replace(/-/g,'') !== day)
+    return {day,sealedN:null,preN:null,preRate:null,items:[],note:'当日涨停池尚未确认'};
   const zt = new Map(((S.ztPool || []).filter(z => z && z.code)).map(z => [z.code, z]));
   const fmt = ts => { try { return new Date(ts).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
   const seen = new Map();
@@ -15652,7 +15682,7 @@ function presealAggregate() {
   }
   // ② 哨兵事件（S.ztSentLog 内存流水）
   for (const e of (S.ztSentLog || [])) {
-    if (!e || !e.code) continue;
+    if (!retainedSentinelEvent(e,day,now)) continue;
     const inZt = zt.get(e.code);
     if (e.type === 'surge') {
       if (!seen.has(e.code)) seen.set(e.code, { code: e.code, name: e.name || '', via: '起涨', at: fmt(e.at), result: inZt ? '封板' : '未封' });
@@ -15668,7 +15698,13 @@ function presealAggregate() {
     }
   }
   const items = [...seen.values()];
-  const pre = items.filter(x => x.sealed && (x.via === '竞价' || x.via.indexOf('冲板') >= 0 || x.via.indexOf('起涨') >= 0));
+  // Only a retained event before a same-day seal can enter the current pool numerator.
+  const firstSeal=new Map(),beforeSeal=new Set();
+  for(const e of S.ztSentLog||[])if(e?.type==='seal'&&retainedSentinelEvent(e,day,now))
+    firstSeal.set(e.code,Math.min(firstSeal.get(e.code)??Infinity,e.at));
+  for(const e of S.ztSentLog||[])if(retainedSentinelEvent(e,day,now)&&
+    (e.type==='rush'||e.type==='surge')&&e.at<firstSeal.get(e.code))beforeSeal.add(e.code);
+  const pre=items.filter(x=>zt.has(x.code)&&(x.via.startsWith('竞价')||beforeSeal.has(x.code)));
   return { day, sealedN: zt.size, preN: pre.length, preRate: zt.size ? +(pre.length / zt.size * 100).toFixed(1) : null, items };
 }
 
@@ -15678,21 +15714,28 @@ function presealAggregate() {
 // + 私密推送当日 top 区分条件，供人工/后续轮次转成侦测条件（次强档即今日产物）。
 const LEARN_MISSED_FILE = path.join(__dirname, 'learn_missed_seals.json');
 let _lastMissLearnDay = '';
+function retainedSentinelEvent(e,day,now) {
+  return !!e?.code && Number.isSafeInteger(e.at) && e.at > 0 && e.at <= now &&
+    new Date(e.at + 28800000).toISOString().slice(0,10).replace(/-/g,'') === day;
+}
 function _median(a) { const s = [...a].sort((x, y) => x - y); const m = s.length; return m ? (m % 2 ? s[(m - 1) / 2] : (s[m / 2 - 1] + s[m / 2]) / 2) : null; }
 function learnMissedSeals() {
   const day = todayStr();
   if (_lastMissLearnDay === day) return;
   const hh = new Date().getHours();
   if (hh < 15) return;   // 只收盘后跑
-  _lastMissLearnDay = day;
   try {
-    const ztItems = (S.ztPool || []).filter(z => z && z.code);
-    if (!ztItems.length) return;
+    const now=Date.now();
+    if (!require('./src/core/learning-outcome-integrity').currentClosedLimitPool(S,day,now)) return;
+    const ztItems = S.ztPool;
     const ztSet = new Set(ztItems.map(z => z.code));
     const aucSet = new Set();
     for (const r of (loadAuctionLog() || [])) if (String(r.date || '').replace(/-/g, '') === day && r.code && r.tier !== 'sub') aucSet.add(r.code);
     const sentSet = new Set();
-    for (const e of (S.ztSentLog || [])) if (e && e.code && (e.type === 'rush' || e.type === 'seal')) sentSet.add(e.code);
+    // The retained sentinel tail spans restarts and can include yesterday.
+    for (const e of (S.ztSentLog || [])) {
+      if (retainedSentinelEvent(e,day,now) && (e.type === 'rush' || e.type === 'seal')) sentSet.add(e.code);
+    }
     const disc = new Set([...aucSet, ...sentSet].filter(c => ztSet.has(c)));
     const featOf = z => {
       const s = ((S.stocks || []).find(x => x.code === z.code)) || {};
@@ -15744,10 +15787,16 @@ function learnMissedSeals() {
       chipPeakMedian: _median(missF.map(f => f.chipPeak && f.chipPeak.peakRatio != null ? f.chipPeak.peakRatio : null).filter(v => v != null)),
       volUpDnMedian: _median(missF.map(f => f.volTen && f.volTen.upDnRatio != null ? f.volTen.upDnRatio : null).filter(v => v != null))
     };
-    const observation={day,sealed:ztItems.length,discovered:disc.size,missed:missF.length,diff,missList:missF.map(f=>f.code),summary};
+    // Path absence cannot establish a rejected or unselected strategy decision.
+    const foundList=discF.map(f=>f.code);
+    const discovery={observedAt:now,scope:'retained-auction-and-sentinel',completeScanVerified:false,
+      auction:foundList.filter(code=>aucSet.has(code)),sentinel:foundList.filter(code=>sentSet.has(code))};
+    const observation={day,sealed:ztItems.length,discovered:disc.size,missed:missF.length,diff,
+      foundList,discovery,missList:missF.map(f=>f.code),summary};
     prev.days = (prev.days || []).concat([observation]).slice(-120);
     prev.updatedAt = new Date().toISOString();
-    atomicWrite(LEARN_MISSED_FILE, JSON.stringify(prev));
+    if (!atomicWrite(LEARN_MISSED_FILE, JSON.stringify(prev))) return;
+    _lastMissLearnDay = day;
     const rc = {};
     for (const f of missF) { const k = String(f.reason || 'D').slice(0, 1); rc[k] = (rc[k] || 0) + 1; }
     console.log(`[learn-missed] ${day} 涨停 ${ztItems.length} · 发现 ${disc.size} · 漏网 ${missF.length}（${JSON.stringify(rc)}）· 区分条件 ${diff.length} 条`);
@@ -20774,8 +20823,12 @@ async function preBreakoutInner() {
         const ma5 = r5.length >= 5 ? r5.reduce((a, b) => a + b, 0) / 5 : null;
         const aboveMa5 = ma5 ? s.price > ma5 : null;
         // 量能比：今日成交额 / 近5日均额（放大=有资金开始动手）
-        const volToday = s.amount || 0;
-        const vol5 = rows.slice(-6, -1).reduce((a, x) => a + (x.amount || 0), 0) / 5;
+        const meta = typeof _klineReadMeta === 'undefined' ? null : _klineReadMeta.get(s.code)?.snapshot;
+        const history = require('./src/core/kline-score-rows').reportedAmountRows(rows.slice(-6,-1),meta,5);
+        const volToday = Number.isFinite(s.amount) && (s.amountMethod == null || s.amountMethod === 'reported') &&
+          (s.amountUnit == null || s.amountUnit === 'CNY') ? s.amount : null;
+        const vol5 = history.length === 5 && history.every(x=>Number.isFinite(x.amount))
+          ? history.reduce((a,x)=>a+x.amount,0) / 5 : null;
         const volRatio = vol5 > 0 && volToday > 0 ? +(volToday / vol5).toFixed(2) : null;
         // 平台整理：前 10 日振幅越小，越像"憋着的票"
         const win10 = rows.slice(-10);
@@ -25205,11 +25258,11 @@ function handle(req, res, u, body) {
       if (A.isJunkName(s.name || '')) continue;
       let rows = null;
       const mem = S.klines.get(s.code);
-      if (mem && mem.rows && mem.rows.length >= 25) rows = mem.rows;
+      if (mem && mem.rows && mem.rows.length >= 25) rows = require('./src/core/kline-score-rows').reportedAmountRows(mem.rows,mem,2);
       else {
         try {
           const d = JSON.parse(fs.readFileSync(path.join(KLINE_CACHE, s.code + '.json'), 'utf8'));
-          if (d && Array.isArray(d.rows) && d.rows.length >= 25) rows = d.rows;
+          if (d && Array.isArray(d.rows) && d.rows.length >= 25) rows = require('./src/core/kline-score-rows').reportedAmountRows(d.rows,d,2);
         } catch {}
       }
       if (!rows) continue;
@@ -27032,11 +27085,30 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     return;
   }
   if (p === '/api/holdings' && req.method === 'POST') {
-    let b = {}, tok = '';
+    let b;
     try { b = JSON.parse(body || '{}'); } catch {}
-    tok = b.token || (u.searchParams && u.searchParams.get('token')) || '';
+    const tok = b?.token || (u.searchParams && u.searchParams.get('token')) || '';
     if (!requireEditor(res, tok, req)) return; // 只读账号不能改持仓
-    const act = (b.action || 'add').trim();
+    const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+    if (!record(b) || (Object.hasOwn(b, 'action') && typeof b.action !== 'string'))
+      return json(res, { ok: false, error: '持仓操作格式错误' });
+    const act = (b.action ?? 'add').trim();
+    // 行内静音用 muted，新增、锁仓和编辑表单用 mute。不能把缺字段或字符串 "false" 当作开启。
+    const switches = ['mute', 'muted', 'locked', 'lock'];
+    const invalidSwitch = () => json(res, { ok: false, error: '持仓静音或锁仓字段错误，请按操作传入布尔值' });
+    if (act === 'mute' || act === 'setlocked') {
+      const field = act === 'mute' ? 'muted' : 'locked';
+      if (typeof b[field] !== 'boolean' || switches.some(k => k !== field && Object.hasOwn(b, k)) ||
+          Object.hasOwn(b, 'item') || Object.hasOwn(b, 'data')) return invalidSwitch();
+    } else if (act === 'add' || act === 'lock' || act === 'update') {
+      const edit = act === 'update';
+      const draft = edit ? b.data : Object.hasOwn(b, 'item') ? b.item : b;
+      if (!record(draft) || Object.hasOwn(b, edit ? 'item' : 'data') ||
+          (draft !== b && switches.some(k => Object.hasOwn(b, k))) ||
+          Object.hasOwn(draft, 'muted') || Object.hasOwn(draft, 'lock') ||
+          ['mute', 'locked'].some(k => Object.hasOwn(draft, k) && typeof draft[k] !== 'boolean') ||
+          (act === 'lock' && draft.locked === false)) return invalidSwitch();
+    }
     try {
       // 写操作统一收口：本地先落盘并秒回前端，成功后再把同一条指令转发线上（方案A）。
       // 同步是"顺手的事"，失败只写日志，不影响本地结果与响应速度。
@@ -27069,9 +27141,9 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
           .catch(e => json(res, { ok: false, error: (e && e.message) || '锁仓失败' }));
         return;
       }
-      if (act === 'setlocked') { fin(HD.setLocked(String(b.code || ''), b.locked !== false)); return; }
+      if (act === 'setlocked') { fin(HD.setLocked(String(b.code || ''), b.locked)); return; }
       // 🔇 暂停推送 / 🔔 恢复推送（单只票静音：面板照常看，手机不再提醒）
-      if (act === 'mute') { fin(HD.setMute(String(b.code || ''), b.muted !== false)); return; }
+      if (act === 'mute') { fin(HD.setMute(String(b.code || ''), b.muted)); return; }
       if (act === 'tags') { fin(HD.setTags(String(b.code || ''), b.tags)); return; }
       if (act === 'remove') {
         // 删除必须"秒回"：不等行情重算，先把结果回给前端；重算放到后台，算完由 SSE 推给面板

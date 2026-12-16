@@ -1,0 +1,23 @@
+{
+  "audits": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-followup-learning-market-20261215/audit.json",
+      "sha256": "361ad03c4bf84eb9a0ae000c221de65d235edddc4808e6e655e16f5bb4719b24"
+    }
+  ],
+  "path": "V6_BO/src/core/learning-outcome-integrity.js",
+  "current": {
+    "bytes": 13798,
+    "sha256": "c29d02a9bd1455c4869f75f63fb5d0285067d9cfa9e67090c7c7801c2f00ca0b"
+  },
+  "archive": "V6_BO/docs/validation/digital-twin-20261211/original-learning-outcome-source-history-20261215/learning-outcome-integrity.original.js.gz",
+  "archiveEncoding": "gzip",
+  "original": {
+    "bytes": 12881,
+    "sha256": "4b14c1e9f0b319c26236638ada9900e9b332d5b744eb7fd0957cefdb58ff4ec8"
+  },
+  "compressed": {
+    "bytes": 4836,
+    "sha256": "b2ef477adc2409856d20b210e68f1adf0f4664003c1b632c1fd70408438206ec"
+  }
+}

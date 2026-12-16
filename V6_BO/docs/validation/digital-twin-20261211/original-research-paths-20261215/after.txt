@@ -1,0 +1,25 @@
+✔ 80.d/e/j final evaluation is consumed by original complete workbench entry (255.678258ms)
+✔ 80.j forged all-a sha256 reference is rejected, stays unknown (152.78313ms)
+✔ 80.j non-allowlisted path and scope mismatch are rejected (11.560924ms)
+✔ 80.j correct allowlisted reference verifies; self-reported differences ignored (161.436422ms)
+✔ 80.j missing artifact files stay unknown (0.356426ms)
+✔ 80.d/e evidence fill: per-leaf real engine evaluation and observed environment cells (136.614968ms)
+✔ existing research paths retain the original audit scope without changing the 54-leaf matrices (325.512795ms)
+✔ existing research paths do not infer results from inactive switches or an unavailable audit (296.872723ms)
+✔ registry enumerates source-derivable systems and GPT sub-strategies, scope pending owner ruling (2.829412ms)
+✔ coverage summary: missing rows are unknown, unregistered rows counted separately (0.614128ms)
+✔ runner retains sub-strategy coverage without fabricating GPT results (37.916348ms)
+✔ complete same-session GPT snapshot evaluates every registered sub-strategy (11.924012ms)
+✔ declared leaves: 8 wired native + 3 engine-wired bars-only playbooks + 43 not-wired, completeness never complete (0.535771ms)
+✔ whitelist projections retain registry/coverage evidence identical to runner (253.794003ms)
+✔ registered experiment journal archives sub-strategy evidence; readback and retry are lossless and idempotent (371.285604ms)
+✔ identity conflicts are rejected before archiving, never silently dropped or repaired (445.18734ms)
+✔ GPT evaluator exception emits unknown sub-strategy rows; consumers do not throw (12.188692ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1482.290328

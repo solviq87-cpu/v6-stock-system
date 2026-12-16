@@ -1,0 +1,10 @@
+✔ session expiry, role projection, original settings revision and read-back (2271.432548ms)
+✔ never replace unavailable observations by zero or treat acceptance as delivery (1.281429ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3544.33251

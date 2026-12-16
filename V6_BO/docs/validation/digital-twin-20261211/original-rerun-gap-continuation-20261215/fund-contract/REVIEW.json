@@ -1,0 +1,44 @@
+{
+  "condition": "49.b",
+  "status": "insufficient-input-for-existing-model-pair",
+  "contribution": null,
+  "codeCommit": "2d7bdab13e5f7920ff8bc6ec1d75c94ee526ed9b",
+  "pairCommit": "86e56fc2f07a2a741b80665a2b5c518a71a17a1d",
+  "privateRoot": "/workspace/private-prod-evidence",
+  "formation": {
+    "path": "market-recovery-public.json",
+    "bytes": 68188,
+    "sha256": "9e556db5b841633fa50a5439aec86ee1eff4079e58036a8c135cad6f43305122",
+    "identityInheritedFrom": "09.h + next-original-factor-20261215/compare.cjs",
+    "field": "state.closeWatch.items",
+    "day": "2026-12-14",
+    "count": 50,
+    "flow": "Sina r0_net -> mainInflow",
+    "positive": 47,
+    "negative": 3,
+    "sourceUnitIndependentlyDeclared": false,
+    "wholePacketKnownAt": "2026-12-15T13:32:04.717+08:00"
+  },
+  "heldFiles": [
+    {"path":"original-factor/sealed.raw","bytes":10563,"sha256":"347cf769d0cf18a0521fb3f954033b94ad009e56f5a333becd787508bffe84a0","shape":"data.qdate/tc/pool","qdate":20261215,"tc":40,"pool":40,"role":"original-target"},
+    {"path":"original-factor/sealed.meta.json","bytes":262,"sha256":"bc4db45a4d31f76ca1635201dbb0ac3563943ebd43f5b0c322eeed00871d427f","kind":"sealed","requested":"2026-12-15","receivedAt":1797321619291,"status":200,"complete":true,"fetched":40,"total":40,"role":"target-receipt"},
+    {"path":"original-factor/cross-check.raw","bytes":13493,"sha256":"0498ca4a5339ff717fe29cd0c1f163eba4381922f108bb4c7383edfa28c3ec7c","shape":"data.qdate/tc/pool","qdate":20261215,"tc":51,"pool":51,"role":"separate-response-excluded"}
+  ],
+  "inheritedTarget": "2026-12-15 sealed-pool membership",
+  "inheritedIntersectionCount": 6,
+  "sources": [
+    ["src/research/close-stock-details.js:26-28","r0_net with source and receipt, no unit declaration"],
+    ["src/core/public-market-context.js:51","sealed fund is order amount, not stock net flow"],
+    ["analysis.js:1034","nextDayLimitProb has no net flow term"],
+    ["bazi.js:95-118","dimFund needs at least 10 daily bars"],
+    ["nextplan.js:89-90,105-108,125-173","fundOf fallback; evaluate needs 25 bars and excludes limit-up by default"],
+    ["server.js:928-954","analyzePreBuy excludes sealed stocks"],
+    ["analysis.js:522-551","trendPoolCheck needs 25 daily bars and may use volume-price fallback"],
+    ["src/core/linked-market-intelligence.js:173-174","Eastmoney source required"],
+    ["src/strategy/research36-observation.js:61-70","five daily Eastmoney CNY records required"],
+    ["src/core/data-kind-paired-evidence.js:18-22,42-78","funds requires stock CNY net, temporal source identity and actual paired scores"]
+  ],
+  "newExperiments": 0,
+  "newMarketFetches": 0,
+  "acceptanceRegistered": false
+}

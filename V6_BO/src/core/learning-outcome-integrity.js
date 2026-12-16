@@ -84,6 +84,38 @@ function temporalNext(signal){const n=signal?.nd,day=nextDay(signal?.date);retur
 function validNext(signal){return temporalNext(signal)&&typeof signal.nd.hit==='boolean';}
 function validSameDay(s){const r=s?.resolved,d=iso(s?.date);return !!d&&!badWithQuality(s)&&!badWithQuality(r)&&!badWithQuality(r?.integrity)&&!hasBadIdentity(s,s)&&!hasBadIdentity(r,s)&&tradeDay(d)&&iso(r?.date)===d&&finite(r?.nextPct)&&finite(r?.maxGain)&&typeof r?.hit==='boolean'&&typeof r?.limitUp==='boolean';}
 function hasOutcome(s){return s?.type==='auczt'?validSameDay(s):validNext(s);}
+function closedPoolReceipt(z,state,d,now){
+ const original=z.researchEvidence,source=state.ztPoolSourceStatus;
+ // A receipt before this session closed can still describe an intraday seal.
+ if(original.tradeDate!==d||!time(original.receivedAt)||original.receivedAt>now||
+    original.receivedAt<Date.parse(d+'T15:00:00+08:00')||
+    ['tradeDate','sourceTradeDate'].some(k=>Object.hasOwn(z,k)&&iso(z[k])!==d)||
+    Object.hasOwn(z,'receivedAt')&&z.receivedAt!==original.receivedAt)return false;
+ // Supplementary market snapshots have their own source receipt, distinct
+ // from the Eastmoney pool and its generation.
+ if(z.src==='em'){
+  return original.source==='em'&&z.sourceTradeDate===d&&z.tradeDate===d&&z.receivedAt===original.receivedAt&&
+   state.ztPoolFetchOk===true&&source?.status==='ready'&&!badWithQuality(source)&&
+   (!Object.hasOwn(state,'ztPoolFetchedAt')||state.ztPoolFetchedAt===original.receivedAt)&&
+   source.sourceTradeDate===d&&source.requestedTradeDate===d&&source.receivedAt===original.receivedAt;
+ }
+ return z.src==='derive'&&z.quoteSource===original.source&&
+  require('./limit-up-supplement').eligibleSupplementRows([z],d,now).length===1;
+}
+// The missed-seal denominator is a pool, not a filtered shortlist. A bad row
+// invalidates the observation for this tick instead of shrinking its scope.
+function currentClosedLimitPool(state,registrationDay,now){
+ const d=iso(registrationDay),seen=new Set();
+ if(!d||!tradeDay(d)||!time(now)||new Date(now+28800000).toISOString().slice(0,10)!==d||
+    iso(state?.ztDay)!==d||!Array.isArray(state.ztPool)||!state.ztPool.length)return false;
+ for(const z of state.ztPool){
+  if(typeof z?.code!=='string'||!/^\d{6}$/.test(z.code)||seen.has(z.code)||!z.researchEvidence||
+     badWithQuality(z)||badWithQuality(z.researchEvidence)||hasBadIdentity(z,z)||hasBadIdentity(z.researchEvidence,z)||
+     !closedPoolReceipt(z,state,d,now))return false;
+  seen.add(z.code);
+ }
+ return true;
+}
 // A dated card may remain visible after a failed or empty refresh. Only
 // register members of this exact day's original pool, without retiming them.
 function currentRelayRows(type,rows,state,registrationDay,now){
@@ -93,28 +125,13 @@ function currentRelayRows(type,rows,state,registrationDay,now){
     iso(yi?state.yierAsOf:state.lianbanAsOf)!==d||!Array.isArray(rows)||!Array.isArray(state.ztPool))return [];
  const pool=new Map();
  for(const z of state.ztPool)if(z?.code)pool.set(z.code,pool.has(z.code)?null:z);
- const source=state.ztPoolSourceStatus;
  return rows.filter(x=>{
   const z=pool.get(x?.code),original=z?.researchEvidence,card=x?.researchEvidence;
   if(!z||!original||!card||!/^\d{6}$/.test(x.code)||badWithQuality(z)||badWithQuality(original)||badWithQuality(card)||
      hasBadIdentity(z,x)||hasBadIdentity(original,x)||!finite(x.price)||x.price<=0||x.price!==z.price||
      x.level!==z.limitUpCount||!(yi?x.level===1:[2,3].includes(x.level)))return false;
-  // A receipt before this session closed can still describe an intraday seal.
-  if(card.tradeDate!==d||original.tradeDate!==d||!time(card.receivedAt)||card.receivedAt>now||
-     card.receivedAt<Date.parse(d+'T15:00:00+08:00')||
-     card.receivedAt!==original.receivedAt||!card.source||card.source!==original.source||
-     ['tradeDate','sourceTradeDate'].some(k=>Object.hasOwn(z,k)&&iso(z[k])!==d)||
-     Object.hasOwn(z,'receivedAt')&&z.receivedAt!==original.receivedAt)return false;
-  // Supplementary market snapshots have their own source receipt, distinct
-  // from the Eastmoney pool and its generation.
-  if(z.src==='em'){
-   return original.source==='em'&&z.sourceTradeDate===d&&z.tradeDate===d&&z.receivedAt===original.receivedAt&&
-    state.ztPoolFetchOk===true&&source?.status==='ready'&&!badWithQuality(source)&&
-    (!Object.hasOwn(state,'ztPoolFetchedAt')||state.ztPoolFetchedAt===original.receivedAt)&&
-    source.sourceTradeDate===d&&source.requestedTradeDate===d&&source.receivedAt===original.receivedAt;
-  }
-  return z.src==='derive'&&z.quoteSource===original.source&&
-   require('./limit-up-supplement').eligibleSupplementRows([z],d,now).length===1;
+  return card.tradeDate===d&&card.receivedAt===original.receivedAt&&!!card.source&&
+   card.source===original.source&&closedPoolReceipt(z,state,d,now);
  });
 }
 // Registration provenance is separate from the price outcome: a failed
@@ -171,4 +188,4 @@ function status(signals,operation,now=Date.now()){
    independentlyVerifiedStrategyEffect:null,verifiedProductionImprovement:null,sourceAuthenticityCertified:false,
    autoPromotionApproved:false,canTrade:false,note:'标签时序及结构完整不等于真实收益或独立样本外改善；原失败、旧标签及缺口保留'}};
 }
-module.exports={currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,statusCategory,status};
+module.exports={currentClosedLimitPool,currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,statusCategory,status};

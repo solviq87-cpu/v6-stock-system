@@ -1,0 +1,114 @@
+TAP version 13
+# Subtest: original missed notification consumes explicit saved off without disabling statistics
+ok 1 - original missed notification consumes explicit saved off without disabling statistics
+  ---
+  duration_ms: 34.432089
+  type: 'test'
+  ...
+# Subtest: original missed notification honors research category and the original subscription modes
+ok 2 - original missed notification honors research category and the original subscription modes
+  ---
+  duration_ms: 21.322304
+  type: 'test'
+  ...
+# Subtest: original missed research summary keeps custom, research and legacy subscriptions private
+ok 3 - original missed research summary keeps custom, research and legacy subscriptions private
+  ---
+  duration_ms: 9.634947
+  type: 'test'
+  ...
+# Subtest: queued missed research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+ok 4 - queued missed research summary rechecks withdrawal and never treats deleted settings as legacy opt-in
+  ---
+  duration_ms: 10.575666
+  type: 'test'
+  ...
+# Subtest: queued missed research summary rejects changed original facts and a changed day
+ok 5 - queued missed research summary rejects changed original facts and a changed day
+  ---
+  duration_ms: 5.918174
+  type: 'test'
+  ...
+# Subtest: queued missed research summary retains current primary, private and verified configuration gates
+ok 6 - queued missed research summary retains current primary, private and verified configuration gates
+  ---
+  duration_ms: 8.882056
+  type: 'test'
+  ...
+# Subtest: non-trading research setting narrows original post-close research notifications only
+ok 7 - non-trading research setting narrows original post-close research notifications only
+  ---
+  duration_ms: 40.28193
+  type: 'test'
+  ...
+# Subtest: missed research queue rereads damaged original statistics without renaming or replacing them
+ok 8 - missed research queue rereads damaged original statistics without renaming or replacing them
+  ---
+  duration_ms: 4.71406
+  type: 'test'
+  ...
+# Subtest: missed seals scope discovery to retained same-day events and preserve known identities
+ok 9 - missed seals scope discovery to retained same-day events and preserve known identities
+  ---
+  duration_ms: 27.67697
+  type: 'test'
+  ...
+# Subtest: missed seals wait for one dated complete pool instead of locking on empty or stale observations
+ok 10 - missed seals wait for one dated complete pool instead of locking on empty or stale observations
+  ---
+  duration_ms: 5.620273
+  type: 'test'
+  ...
+# Subtest: missed seals require the matching EM close receipt and reject the retained pool on a later day
+ok 11 - missed seals require the matching EM close receipt and reject the retained pool on a later day
+  ---
+  duration_ms: 4.664435
+  type: 'test'
+  ...
+# Subtest: missed seals only lock and queue once the daily observation is durable
+ok 12 - missed seals only lock and queue once the daily observation is durable
+  ---
+  duration_ms: 3.566407
+  type: 'test'
+  ...
+# Subtest: preseal uses only current sentinel events and cannot mark a retained pool as today
+not ok 13 - preseal uses only current sentinel events and cannot mark a retained pool as today
+  ---
+  duration_ms: 31.484138
+  type: 'test'
+  location: '/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:205:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/batch1/work/V6_BO/tests/assistant-research-producer.test.js:213:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a pool stamped on a weekend cannot be a new missed-seal session
+ok 14 - a pool stamped on a weekend cannot be a new missed-seal session
+  ---
+  duration_ms: 3.30553
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 13
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 346.030995

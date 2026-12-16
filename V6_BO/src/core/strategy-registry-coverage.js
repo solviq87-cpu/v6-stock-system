@@ -80,6 +80,33 @@ function declaredLeaves() {
   return leaves.map(x => ({ ...x, identityBasis: IDENTITY_BASIS, classificationBasis: 'source-derived' }));
 }
 
+// These original research entry points have different decisions and clocks.
+// Keep their identities outside the archived native registry and its 54 leaves.
+function existingResearchRulePaths() {
+  const { NATIVE_REVERSAL } = require('../strategy/research36-family-comparison');
+  const groups = [
+    [require('../strategy/open-source-research-signals').catalog, 'open-source-research-signals', 'opensource', null],
+    [require('../strategy/linked-factor-research').catalog, 'linked-factor-research', 'linked', 'includeLinkedRules'],
+    [require('../strategy/quality-volume-reversal-research').catalog, 'quality-volume-reversal-research', 'quality', 'includeQualityRules'],
+    [require('../strategy/signal-confirmation-research').catalog, 'signal-confirmation-research', null, 'includeSignalConfirmation'],
+  ];
+  const publicRules = groups.flatMap(([catalog, moduleName, prefix, option]) => catalog.map(({id, label}) => {
+    const alias = prefix ? prefix + ':' + id : null;
+    return {sourceId:id, label, alias, sourceRef:'V6_BO/src/strategy/' + moduleName + '.js', option,
+      // The standalone ledger reuses this rule under its existing alias.
+      ...(alias === NATIVE_REVERSAL ? {ledgerRoute:{
+        entry:'V6_BO/scripts/research36.js backtest / compare', status:'not-run',
+        enable:'strategyId or strategyIds includes this alias',
+        window:'北京时间15时，同源未复权已完结日线前缀，按 start/end/holdDays 运行',
+        execution:'position-ledger', benchmark:'同池等额定期持有基准'
+      }} : {})};
+  }));
+  const adaptiveRules = require('./adaptive-market-lab').RULES
+    .filter(rule => !SYSTEMS.some(s => s.system === rule.id))
+    .map(({id, label}) => ({sourceId:id, label, declaredKey:'adaptive:' + id}));
+  return {publicRules, adaptiveRules};
+}
+
 function buildStrategyRegistry() {
   const subs = gptSubStrategies();
   const identities = subs.map(s => s.identity);
@@ -419,7 +446,7 @@ function buildEnvironmentMatrix({ environments, cells, leaves, historyAsOf } = {
     leafCount: rows.length, cellCount: rows.length * environments.length, observedCells, rows, rankingGate, rejected };
 }
 
-module.exports = { buildEnvironmentMatrix, buildStrategyRegistry, summarizeSubStrategyCoverage, gptSubStrategies, declaredLeaves, MARKET_FIELDS, extractSubStrategyRows, subStrategyEvidenceFingerprint, strategyRegistryEvidenceConsistent, projectStrategyRegistryEvidence, STRATEGY_REGISTRY_EVIDENCE_KEYS, IDENTITY_BASIS };
+module.exports = { existingResearchRulePaths, buildEnvironmentMatrix, buildStrategyRegistry, summarizeSubStrategyCoverage, gptSubStrategies, declaredLeaves, MARKET_FIELDS, extractSubStrategyRows, subStrategyEvidenceFingerprint, strategyRegistryEvidenceConsistent, projectStrategyRegistryEvidence, STRATEGY_REGISTRY_EVIDENCE_KEYS, IDENTITY_BASIS };
 
 // DTL 80.d/80.e preparation assemblies over the ORIGINAL declared-leaf
 // registry. Forming the matrix/evaluation never claims every strategy is

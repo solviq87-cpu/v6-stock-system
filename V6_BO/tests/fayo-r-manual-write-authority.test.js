@@ -88,3 +88,38 @@ test('original manual HTTP route forwards live header editor and primary checks 
  assert.equal(typeof received?.authorize,'function');assert.equal(received.authorize(),true);
  state.editor=false;assert.equal(received.authorize(),false);state.editor=true;state.primary=false;assert.equal(received.authorize(),false);
 });
+
+test('background manual projection worker requires fresh primary authority',async t=>{
+ const x=setup(t);M.execute(x.root,x.input,x.options);const original=S.readEvents(x.root);
+ const payload={action:'shortline-manual-ledger',root:x.root,shortlineRoot:x.shortlineRoot};
+ const missing=await runWorkspaceJob(payload);
+ assert.equal(missing.httpStatus,403);assert.equal(fs.existsSync(x.shortlineRoot),false);
+ let checkpoints=0;
+ const revoked=await runWorkspaceJob(payload,{authorize:()=>++checkpoints===1});
+ assert.equal(revoked.httpStatus,403);assert.equal(fs.existsSync(path.join(x.shortlineRoot,'research.json')),false);
+ assert.deepEqual(S.readEvents(x.root),original);
+ const retry=await runWorkspaceJob(payload,{authorize:()=>true});assert.equal(retry.ok,true,JSON.stringify(retry));
+ const file=path.join(x.shortlineRoot,'research.json'),saved=fs.readFileSync(file);
+ const replay=await runWorkspaceJob(payload,{authorize:()=>true});assert.equal(replay.ok,true);
+ assert.deepEqual(fs.readFileSync(file),saved);assert.deepEqual(S.readEvents(x.root),original);
+});
+test('background projection cannot publish a staged file after primary epoch changes',async t=>{
+ const x=setup(t);M.execute(x.root,x.input,x.options);let staged=false;
+ const result=await runWorkspaceJob({action:'shortline-manual-ledger',root:x.root,shortlineRoot:x.shortlineRoot},{authorize:()=>{
+  if(fs.existsSync(x.shortlineRoot)&&fs.readdirSync(x.shortlineRoot).some(n=>n.startsWith('.research.json.')&&n.endsWith('.tmp'))){staged=true;revokeNoticeAuthority();}
+  return true;
+ }});
+ assert.equal(staged,true);assert.equal(result.httpStatus,403);
+ assert.equal(fs.existsSync(path.join(x.shortlineRoot,'research.json')),false);
+ assert.ok(!fs.readdirSync(x.shortlineRoot).some(n=>n.endsWith('.tmp')));
+});
+test('background projection scheduler forwards a current primary callback',async()=>{
+ const text=fs.readFileSync(require.resolve('../server.js'),'utf8'),a=text.indexOf('function manualResearchProjection(){'),b=text.indexOf('const previousResearchDay=',a);
+ assert.ok(a>=0&&b>a);let options,primary=true;
+ const tick=vm.runInNewContext(text.slice(a,b)+';manualResearchProjection()',{
+  fs:{statSync:()=>({ino:1,mtimeMs:1,size:1})},path,Date,process:{env:{}},researchPrimary:()=>primary,
+  manualResearchLedgerDir:()=>'/fixture/manual',shortlineResearchDir:()=>'/fixture/shortline',__dirname:'/fixture',
+  require:()=>({runWorkspaceJob:async(p,o)=>{options=o;return {ok:true}}})});
+ await tick();assert.equal(typeof options?.authorize,'function');assert.equal(options.authorize(),true);
+ primary=false;assert.equal(options.authorize(),false);
+});

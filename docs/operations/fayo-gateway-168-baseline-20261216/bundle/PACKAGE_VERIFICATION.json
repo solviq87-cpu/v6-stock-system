@@ -1,0 +1,23 @@
+{
+  "release": "fayo-management-baseline-168-r2",
+  "passed": true,
+  "checks": {
+    "actualManifestExecutorDigest": true,
+    "actualManifestRunnerDigest": true,
+    "payloadAndOriginalSourceDigests": true,
+    "sourceByteDelta9": true,
+    "inheritedR1TestSourceAndTapByteIdentical": true,
+    "zipCrc": true,
+    "exactMemberSetAndEveryMemberBytes": true,
+    "extractedSha256Sums": true,
+    "extractedActualPackageInfoNoFixtureOverrides": true
+  },
+  "archiveSha256": "d149e9057017058b304e94f7bd67b0b4779c4987047bedc68baf32f65327260c",
+  "releaseJsonSha256": "d5b560c82593dceee232c148992421fbd882daa7476a8949d6ac1dd82c677339",
+  "members": 20,
+  "r2TestEvidenceSha256": "3e10de4d25034630b63a822e29802686ae4b53ac541f3a5f3c0af758bbf9abdf",
+  "productionAccess": false,
+  "productionKeysUsed": false,
+  "productionWrites": 0,
+  "doesNotProve": "WorkBuddy onsite signing/backup/persistence/recovery conditions or business acceptance"
+}

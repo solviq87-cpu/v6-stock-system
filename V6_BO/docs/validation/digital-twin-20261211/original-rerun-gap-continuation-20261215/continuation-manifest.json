@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "baselineMergedDev": "3618cbcc7d2f9659c49c8a9c2c26ac7fe3d36916",
+  "sourceReviewedHeads": [
+    "94bc6a871726ce0b59f9275457fcb89de1b9f8a7",
+    "750bd4f0110068a1a7b214d5282e02407d786b0a"
+  ],
+  "newAcceptances": 1,
+  "originalWhole": 80,
+  "originalConditions": 452,
+  "formalWhole": 48,
+  "formalConditions": 398,
+  "batches": [
+    29,
+    25
+  ],
+  "privateOriginalsPublished": false,
+  "publicMinuteSourceReferencesInheritedFrom": "V6_BO/docs/validation/digital-twin-20261211/next-original-market-20261215/next-minutes/README.md",
+  "sourceHistoryPins": [
+    {
+      "key": "historicalCompleteWorkbenchBindings20261214",
+      "current": {
+        "bytes": 15130,
+        "sha256": "fac848bf66d869aec43cf9c044fcc6ec24ceeb60b2deaa92d421cfe5c4f5e91c"
+      },
+      "original": {
+        "bytes": 10151,
+        "sha256": "136d38abaaf77bb5a84eb87989c84d2d349aa0385d5c12f5013192612ed3828f"
+      }
+    },
+    {
+      "key": "historicalFinalEvaluationConsumerTestBindings20261215",
+      "current": {
+        "bytes": 8910,
+        "sha256": "7708179aaef98df00780e941035ddd7459fa3a9c363d9543d444a60177909516"
+      },
+      "original": {
+        "bytes": 4361,
+        "sha256": "a772e55036d755cbf4dd121cbfc24f3a956e92910a42160191927bc13bf9faad"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/MANIFEST.json",
+      "bytes": 10030,
+      "sha256": "245a952c8938b321b619f7b74ff4be5b926c5c225887dbd4ecde3d7b39c750ec"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/MUSE54_SUGGESTED_FIELDS.json",
+      "bytes": 52404,
+      "sha256": "dc8192511bd82cbf4a8d9692d2b33313f08832df0a93aed4bace34f5580574e8"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/OUTPUT_IDENTITIES.json",
+      "bytes": 1102,
+      "sha256": "df1b35cd1c929f9ff60f1a2ea844b3acbf9acc6357f6c1e5f1bfaf9dbe7d3008"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/README.md",
+      "bytes": 3224,
+      "sha256": "0a3ce3bcfda3405e204b1febcaddfef0d9545b829fef30879d3f47ce9b75e426"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/READOUT_CORRESPONDENCE.json",
+      "bytes": 492,
+      "sha256": "57e49c3eb31a7b86d8693901213164a8483bb8c0ed6a23baaa7547e54f485aaa"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/SUGGESTIONS.json",
+      "bytes": 268860,
+      "sha256": "0811d264f29bb6c66e8d7fb4594eee4fa2b394b5dc46b0e2e8378c19c0960d78"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/SUGGESTIONS.md",
+      "bytes": 62126,
+      "sha256": "463507a40d0c8ec12004e5e3fc566dcacd66066902f7c082ea965c30f3c5c92a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/TWO_BATCH_EXECUTION.json",
+      "bytes": 4225,
+      "sha256": "96d723ae1a7886a9ead0d15db10e14107f5dbe43963d25b95c3ffd22f6cac9e6"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/TWO_BATCH_EXECUTION.md",
+      "bytes": 1792,
+      "sha256": "a637ce504207ff79bfb4890ac23a53fd5bbf0a60b590fd2c816c7e24f493cdf1"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/fund-contract/REVIEW.json",
+      "bytes": 2687,
+      "sha256": "7a3eb3ecd3551682243822bbc79ad2da8f55c0937559948b18ab51981f2974aa"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/fund-contract/REVIEW.md",
+      "bytes": 5311,
+      "sha256": "c14c97e34f631c2ac5550ab6372c0e8dc455f5ec3bac25b6485b53310d348d29"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/README.md",
+      "bytes": 8254,
+      "sha256": "abb6ebb234ca1ba13ddf5203da8ba2072baaea7b8b5af144d43a1e9648bc32cb"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/board-fixture-960.md",
+      "bytes": 1712,
+      "sha256": "6601f424f57949f9d465446bfb3800c58710eccb15e49ad44a4506b454c67166"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/bundle-5b.md",
+      "bytes": 4821,
+      "sha256": "c840f5396949a37d83781db3cfb80bd134f8ddfd5d9fc932f812cadf00fb12ed"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/c160-failure-receipts.json",
+      "bytes": 1464,
+      "sha256": "a1c7c374c55b7a80bbf2ce2ec3287558b2206dc4c0d591bc983ff6e5b73c9673"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/d4-snapshot-f940.md",
+      "bytes": 5850,
+      "sha256": "bba735bfe10e8408f8c727b22af0545a81c14337ec434a7b54268acd34f658f9"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-4853.md",
+      "bytes": 2110,
+      "sha256": "1b0e4a161fe1c4a7b14d252a423794737e5ce1833d0395121d2d3c3f54beb671"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/data-choice-4853.md",
+      "bytes": 3094,
+      "sha256": "605e9e88b5b6f75597fe065f0a99c4c3dae445fe9abe2de5d61bb0f54378b83d"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/failure-receipts.json",
+      "bytes": 1128,
+      "sha256": "517749bbe2ce00ecdf3d0bdc5521606e3947fafc944bc37ceca7a7f4288bfa38"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/fixture-dde.md",
+      "bytes": 1133,
+      "sha256": "f63f5cbc2efd967a2ac852d414a4967bf6b9727d9e2e2c96e595d1e960908c4a"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/margin-aada.md",
+      "bytes": 4443,
+      "sha256": "2c9444f14cee3234c2823cacf0561939d5cb0d76745c60f35910342d346f42a3"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/notification-96f.md",
+      "bytes": 2146,
+      "sha256": "17ae95d116f16971c032a2bb3965cdb5011de1b9fac41151e224e796782e3b47"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/source-bindings.json",
+      "bytes": 9796,
+      "sha256": "0f10b4c507fe552c95ad6c58d2fb8f9cd985b102ddfaec2f4b41f5f1e3bcabd2"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/integration/ui-sw-8cc.md",
+      "bytes": 6374,
+      "sha256": "ac8866426630e8336ef4aa1b6fa659ed6956b7174c4ed4827b4795f6ba92a709"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/paths-independent/REVIEW.md",
+      "bytes": 2846,
+      "sha256": "ff0d6f440eddbedcb87b45657a8e40638f54a164d5b1529a04a981685a158439"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/paths-independent/audit.cjs",
+      "bytes": 7889,
+      "sha256": "954d5ed80eef7d9f8abdbfa0b8bbea0027d341bad5ae5d325490c580413ec1d8"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/paths-independent/audit.json",
+      "bytes": 2151,
+      "sha256": "48bda229d26ca517fc3b5471c14a084baf36384901862710a5975426713f74df"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/remaining54-before-runtime-gap-update.json",
+      "bytes": 103521,
+      "sha256": "68290b4416a9ca9cedeb25e3861bb666712fa2ec291e8f9db5525ae3bdbd7787"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/remaining54-before-runtime-gap-update.md",
+      "bytes": 58802,
+      "sha256": "3c5b787b8f1c1918d2b8bccf3bf6ced21988017c90de7234582bbfa5c8484be6"
+    },
+    {
+      "path": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/runtime-independent/REVIEW-94b.md",
+      "bytes": 6523,
+      "sha256": "129124384d11923223b9c7cc5ed467cdcf9393c1b18fc447a3cda94f6dcd3111"
+    }
+  ],
+  "reviewedSourceFiles": [
+    {
+      "path": "V6_BO/src/core/complete-workbench.js",
+      "bytes": 15130,
+      "sha256": "fac848bf66d869aec43cf9c044fcc6ec24ceeb60b2deaa92d421cfe5c4f5e91c",
+      "exactReviewedSourceHead": "750bd4f0110068a1a7b214d5282e02407d786b0a"
+    },
+    {
+      "path": "V6_BO/src/core/dtl-data-receipt-readiness.js",
+      "bytes": 40987,
+      "sha256": "f74b97b57bdc41559b22f4041aa4e7601bdbc6f03ce8baff5ac813c72ea3a3fe",
+      "exactReviewedSourceHead": "94bc6a871726ce0b59f9275457fcb89de1b9f8a7"
+    },
+    {
+      "path": "V6_BO/src/core/dtl-original-liquidity-rerun.js",
+      "bytes": 4288,
+      "sha256": "cfa97a4e7401da2d371c9c5b4a0634bac9871a6f0eb100d2e8f8c4e461dc9412",
+      "exactReviewedSourceHead": "94bc6a871726ce0b59f9275457fcb89de1b9f8a7"
+    },
+    {
+      "path": "V6_BO/src/core/dtl-original-market-consumers.js",
+      "bytes": 11197,
+      "sha256": "240be6500f346b5ac1a8506361a29500ba715e2a6ce36fa1394cd73a9f6a6635",
+      "exactReviewedSourceHead": "94bc6a871726ce0b59f9275457fcb89de1b9f8a7"
+    },
+    {
+      "path": "V6_BO/src/core/dtl-original-pattern-eligibility-rerun.js",
+      "bytes": 10947,
+      "sha256": "ff6fe01b33ed33ccaec6a302c56442a31dc793e889c927713854d1f395a2dfa6",
+      "exactReviewedSourceHead": "94bc6a871726ce0b59f9275457fcb89de1b9f8a7"
+    },
+    {
+      "path": "V6_BO/src/core/dtl-original-research-consumers.js",
+      "bytes": 30112,
+      "sha256": "9424b33a4b6ec7d0b1014b470cc5573b23880075ac7bb6bfeaf2c417d644351a",
+      "exactReviewedSourceHead": "94bc6a871726ce0b59f9275457fcb89de1b9f8a7"
+    },
+    {
+      "path": "V6_BO/src/core/dtl-rerun-schedule.js",
+      "bytes": 16211,
+      "sha256": "29a3cac03e16104250ac455762c5f3b7cf510dbfdd8dc709570dd9356b5928a2",
+      "exactReviewedSourceHead": "94bc6a871726ce0b59f9275457fcb89de1b9f8a7"
+    },
+    {
+      "path": "V6_BO/src/core/dtl40-capacity-intake.js",
+      "bytes": 9080,
+      "sha256": "1a3709249c6860e093a28ccf214caf8f9b8aeb65536048d657b9ae766243a7e1",
+      "exactReviewedSourceHead": "94bc6a871726ce0b59f9275457fcb89de1b9f8a7"
+    },
+    {
+      "path": "V6_BO/src/core/strategy-registry-coverage.js",
+      "bytes": 35312,
+      "sha256": "8034dbba16bba814e03e108a4af653b22d64f4141107e832672177584c1c0117",
+      "exactReviewedSourceHead": "750bd4f0110068a1a7b214d5282e02407d786b0a"
+    },
+    {
+      "path": "V6_BO/tests/batch40-rerun-review.test.js",
+      "bytes": 8307,
+      "sha256": "59c57656f043c65c6069af4644369cf779c784fa9cec5ed61ea77ac68ca8d6b4",
+      "exactReviewedSourceHead": "94bc6a871726ce0b59f9275457fcb89de1b9f8a7"
+    },
+    {
+      "path": "V6_BO/tests/dtl-final-evaluation-consumer.test.js",
+      "bytes": 8910,
+      "sha256": "7708179aaef98df00780e941035ddd7459fa3a9c363d9543d444a60177909516",
+      "exactReviewedSourceHead": "750bd4f0110068a1a7b214d5282e02407d786b0a"
+    },
+    {
+      "path": "V6_BO/tests/dtl-original-liquidity-rerun.test.js",
+      "bytes": 9169,
+      "sha256": "4f2a7cbd691d76f07223bf0455dd96e7d9a79180b2f23c3d68a5aba844c09161",
+      "exactReviewedSourceHead": "94bc6a871726ce0b59f9275457fcb89de1b9f8a7"
+    },
+    {
+      "path": "V6_BO/tests/dtl-original-market-consumers.test.js",
+      "bytes": 17592,
+      "sha256": "1ba74f9f1556b3e6b4b83899960657801b4b4f6ff8c634476e059c9e820f2eeb",
+      "exactReviewedSourceHead": "94bc6a871726ce0b59f9275457fcb89de1b9f8a7"
+    },
+    {
+      "path": "V6_BO/tests/dtl-original-pattern-eligibility-rerun.test.js",
+      "bytes": 10455,
+      "sha256": "c850c12d7dd939a260ab5fb6e46dc92f53c090da9582f2ee3cb668aedbd25751",
+      "exactReviewedSourceHead": "94bc6a871726ce0b59f9275457fcb89de1b9f8a7"
+    },
+    {
+      "path": "V6_BO/tests/dtl-original-research-consumers.test.js",
+      "bytes": 22370,
+      "sha256": "8553cc227d9fd68d193ea07c06fdd4a4072b0a1f696deb96be4c93ea6d45dfb1",
+      "exactReviewedSourceHead": "94bc6a871726ce0b59f9275457fcb89de1b9f8a7"
+    }
+  ],
+  "latestIntegratedDev": "00f9dbf6e0deaae51616a423915cce6f8ecd87ff",
+  "additionalReviewedSourceHeads": [
+    "4853d29f037b9473ca206cd31c6fdc1661835df8",
+    "76dbddbc4b74a535a05052fae965206433eedd12",
+    "7db5c175487d1a5881845a5c1b037874a54baeb3",
+    "aada8bae5552ad21ec1161e82fd414a5ace8178d",
+    "96f7d8bf06a71348559d2f8665fd79706c7f9afa",
+    "8cc89ee86e9b588011a2d178089fe929ea9f2a90",
+    "5b65db7fbb3f87e03052fb88a1f5f9f7fab3c168",
+    "dde5b9c53e4bc1fcd9dfabfb0a834a2ba0e7345d",
+    "960ee9c6c0d2fe92ea1ab74adb66115cd1e11348",
+    "35c8dd21110338fb003421c4fa09337e5a6a9440",
+    "f9402709607a548d6fa6d7a44ceb0e5c1ac0a31c"
+  ],
+  "candidateConditions": 399
+}

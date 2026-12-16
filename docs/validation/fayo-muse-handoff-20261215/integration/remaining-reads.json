@@ -1,0 +1,1541 @@
+{
+  "serverSHA256": "7ae82c33ccb887c35e26ddf6edf153ddaa8448a062c53ba125331336712d5afc",
+  "uiSHA256": "8111922bcebb92bb682e03c9541e21714c51eeba2548828fee13091ea0f07392",
+  "mode": "local synthetic QD_CLOUD=1, GET only, no external data",
+  "excluded": [
+    "source",
+    "source-all",
+    "release/command",
+    "release/requests",
+    "settings/feishu"
+  ],
+  "requests": [
+    {
+      "role": "view",
+      "path": "/api/learn-status",
+      "url": "/api/learn-status",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/learn-status",
+      "url": "/api/learn-status",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "status",
+        "total",
+        "voided",
+        "resolved",
+        "pending",
+        "samples",
+        "hits",
+        "hitRate",
+        "buckets",
+        "groups",
+        "scoreThreshold",
+        "probThreshold",
+        "byType"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/auction-log",
+      "url": "/api/auction-log",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "count",
+        "items"
+      ],
+      "result": "json",
+      "arrays": {
+        "items": 0
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/auction-log",
+      "url": "/api/auction-log",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "count",
+        "items"
+      ],
+      "result": "json",
+      "arrays": {
+        "items": 0
+      }
+    },
+    {
+      "role": "view",
+      "path": "/api/auction-review",
+      "url": "/api/auction-review?code=600000&date=2026-12-15",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "code",
+        "date"
+      ],
+      "result": "error",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/auction-review",
+      "url": "/api/auction-review?code=600000&date=2026-12-15",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "code",
+        "date"
+      ],
+      "result": "error",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/decision-sector-context",
+      "url": "/api/decision-sector-context",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error"
+      ],
+      "result": "error",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/decision-sector-context",
+      "url": "/api/decision-sector-context",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error"
+      ],
+      "result": "error",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/review-detail",
+      "url": "/api/review-detail?code=600000&date=2026-12-15",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "code",
+        "date",
+        "name",
+        "auction",
+        "nextDayK"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/review-detail",
+      "url": "/api/review-detail?code=600000&date=2026-12-15",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "code",
+        "date",
+        "name",
+        "auction",
+        "nextDayK"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/kline-marks",
+      "url": "/api/kline-marks?code=600000",
+      "access": "M",
+      "result": "request-error",
+      "http": null
+    },
+    {
+      "role": "edit",
+      "path": "/api/kline-marks",
+      "url": "/api/kline-marks?code=600000",
+      "access": "M",
+      "result": "request-error",
+      "http": null
+    },
+    {
+      "role": "view",
+      "path": "/api/stock-news-risk",
+      "url": "/api/stock-news-risk?code=600000",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "schemaVersion",
+        "code",
+        "status",
+        "canRecommend",
+        "reason",
+        "matches",
+        "scope",
+        "verified"
+      ],
+      "result": "json",
+      "state": "unknown",
+      "arrays": {
+        "matches": 0
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/stock-news-risk",
+      "url": "/api/stock-news-risk?code=600000",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "schemaVersion",
+        "code",
+        "status",
+        "canRecommend",
+        "reason",
+        "matches",
+        "scope",
+        "verified"
+      ],
+      "result": "json",
+      "state": "unknown",
+      "arrays": {
+        "matches": 0
+      }
+    },
+    {
+      "role": "view",
+      "path": "/api/learnall-status",
+      "url": "/api/learnall-status",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/learnall-status",
+      "url": "/api/learnall-status",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "ver",
+        "n",
+        "hits",
+        "hitsZt",
+        "rate",
+        "rateZt",
+        "buckets",
+        "updatedAt",
+        "lastDay",
+        "days",
+        "codes",
+        "labelThr",
+        "kline",
+        "rulesUp3",
+        "rulesZt"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/learn-fused",
+      "url": "/api/learn-fused",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/learn-fused",
+      "url": "/api/learn-fused",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "report",
+        "emp",
+        "la",
+        "cache"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/research/shortline",
+      "url": "/api/research/shortline",
+      "access": "E",
+      "http": 403,
+      "keys": [
+        "ok",
+        "readOnly",
+        "error"
+      ],
+      "result": "restricted",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/research/shortline",
+      "url": "/api/research/shortline",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "state"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/research/workspace",
+      "url": "/api/research/workspace",
+      "access": "E",
+      "http": 403,
+      "keys": [
+        "ok",
+        "error"
+      ],
+      "result": "error",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/research/workspace",
+      "url": "/api/research/workspace",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "result"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/research/strategy36",
+      "url": "/api/research/strategy36",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/research/strategy36",
+      "url": "/api/research/strategy36",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "catalog"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/research/news-evidence",
+      "url": "/api/research/news-evidence",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/research/news-evidence",
+      "url": "/api/research/news-evidence",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "result"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/research/stock-observation-status",
+      "url": "/api/research/stock-observation-status",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/research/stock-observation-status",
+      "url": "/api/research/stock-observation-status",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "enabled",
+        "error",
+        "running",
+        "queue",
+        "researchFollowups",
+        "priceEventResearch",
+        "dailyResearch",
+        "researchOnly",
+        "canTrade"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/research/public-sectors",
+      "url": "/api/research/public-sectors",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/research/public-sectors",
+      "url": "/api/research/public-sectors",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "result"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/research/stock-observations",
+      "url": "/api/research/stock-observations?symbol=600000",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/research/stock-observations",
+      "url": "/api/research/stock-observations?symbol=600000",
+      "access": "E",
+      "http": 400,
+      "keys": [
+        "ok",
+        "error"
+      ],
+      "result": "error",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/research/stock-memory",
+      "url": "/api/research/stock-memory?symbol=600000",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/research/stock-memory",
+      "url": "/api/research/stock-memory?symbol=600000",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "result"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/signals/evidence",
+      "url": "/api/signals/evidence?code=600000",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/signals/evidence",
+      "url": "/api/signals/evidence?code=600000",
+      "access": "E",
+      "http": 422,
+      "keys": [
+        "ok",
+        "error"
+      ],
+      "result": "error",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/risk-workbench",
+      "url": "/api/risk-workbench",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/risk-workbench",
+      "url": "/api/risk-workbench",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "result"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/research/deep",
+      "url": "/api/research/deep",
+      "access": "E",
+      "http": 403,
+      "keys": [
+        "ok",
+        "error"
+      ],
+      "result": "error",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/research/deep",
+      "url": "/api/research/deep",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "result"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/research/learning-runtime",
+      "url": "/api/research/learning-runtime",
+      "access": "E",
+      "http": 403,
+      "keys": [
+        "ok",
+        "locked",
+        "readOnly",
+        "error"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/research/learning-runtime",
+      "url": "/api/research/learning-runtime",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "result"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/research/agent-status",
+      "url": "/api/research/agent-status",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/research/agent-status",
+      "url": "/api/research/agent-status",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "agent",
+        "catalog"
+      ],
+      "result": "json",
+      "arrays": {
+        "catalog": 4
+      }
+    },
+    {
+      "role": "view",
+      "path": "/api/research/adaptive-latest",
+      "url": "/api/research/adaptive-latest",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/research/adaptive-latest",
+      "url": "/api/research/adaptive-latest",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "status",
+        "canTrade",
+        "verifiedLive",
+        "brokerConnected"
+      ],
+      "result": "json",
+      "state": "unconfigured",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/research/paper-account",
+      "url": "/api/research/paper-account",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/research/paper-account",
+      "url": "/api/research/paper-account",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error"
+      ],
+      "result": "error",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/research/capabilities",
+      "url": "/api/research/capabilities",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/research/capabilities",
+      "url": "/api/research/capabilities",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "verifiedLive",
+        "capabilities",
+        "memoryKlineCount",
+        "diskKlineCountAtMost100",
+        "diskError",
+        "note"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/holdings/ops",
+      "url": "/api/holdings/ops",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/holdings/ops",
+      "url": "/api/holdings/ops",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "ops",
+        "snapshots",
+        "count"
+      ],
+      "result": "json",
+      "arrays": {
+        "ops": 0,
+        "snapshots": 0
+      }
+    },
+    {
+      "role": "view",
+      "path": "/api/research/automatic-evidence",
+      "url": "/api/research/automatic-evidence?symbol=600000",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/research/automatic-evidence",
+      "url": "/api/research/automatic-evidence?symbol=600000",
+      "access": "E",
+      "result": "request-error",
+      "http": null
+    },
+    {
+      "role": "view",
+      "path": "/api/reference-strategy-stats",
+      "url": "/api/reference-strategy-stats",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "source",
+        "asOf",
+        "candidatePoolSize",
+        "explicitUnique",
+        "unresolvedRows",
+        "items",
+        "note"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/reference-strategy-stats",
+      "url": "/api/reference-strategy-stats",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "source",
+        "asOf",
+        "candidatePoolSize",
+        "explicitUnique",
+        "unresolvedRows",
+        "items",
+        "note"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/strategy/dashboard",
+      "url": "/api/strategy/dashboard",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "code",
+        "error",
+        "updatedAt",
+        "market",
+        "regime",
+        "items",
+        "evidence"
+      ],
+      "result": "error",
+      "code": "MARKET_INPUTS_INCOMPLETE",
+      "arrays": {
+        "items": 0
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/strategy/dashboard",
+      "url": "/api/strategy/dashboard",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "code",
+        "error",
+        "updatedAt",
+        "market",
+        "regime",
+        "items",
+        "evidence"
+      ],
+      "result": "error",
+      "code": "MARKET_INPUTS_INCOMPLETE",
+      "arrays": {
+        "items": 0
+      }
+    },
+    {
+      "role": "view",
+      "path": "/api/close-review-evidence",
+      "url": "/api/close-review-evidence?list=1",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "latestDay",
+        "recentDays",
+        "archivedDays"
+      ],
+      "result": "json",
+      "arrays": {
+        "recentDays": 5,
+        "archivedDays": 0
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/close-review-evidence",
+      "url": "/api/close-review-evidence?list=1",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "latestDay",
+        "recentDays",
+        "archivedDays"
+      ],
+      "result": "json",
+      "arrays": {
+        "recentDays": 5,
+        "archivedDays": 0
+      }
+    },
+    {
+      "role": "view",
+      "path": "/api/system/readiness",
+      "url": "/api/system/readiness",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/system/readiness",
+      "url": "/api/system/readiness",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "result"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/opportunity-radar/receiver",
+      "url": "/api/opportunity-radar/receiver",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "result"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/opportunity-radar/receiver",
+      "url": "/api/opportunity-radar/receiver",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "result"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/opportunity-radar",
+      "url": "/api/opportunity-radar",
+      "access": "M",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error"
+      ],
+      "result": "error",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/opportunity-radar",
+      "url": "/api/opportunity-radar",
+      "access": "M",
+      "http": 200,
+      "keys": [
+        "ok",
+        "result"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/decision-center/account-summary",
+      "url": "/api/decision-center/account-summary",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/decision-center/account-summary",
+      "url": "/api/decision-center/account-summary",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "summary"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/decision-center",
+      "url": "/api/decision-center",
+      "access": "M",
+      "http": 200,
+      "keys": [
+        "ok",
+        "day",
+        "generatedAt",
+        "sessionOpen",
+        "weather",
+        "cards",
+        "emptyMessage",
+        "reasons",
+        "blockedCounts",
+        "blockedKindCounts",
+        "qualifiedCount",
+        "examined",
+        "validQuotes",
+        "unassessed",
+        "checklist",
+        "scan",
+        "authority",
+        "schemaVersion",
+        "calculatedAt",
+        "ruleVersion",
+        "ruleFingerprint",
+        "resonanceByCode",
+        "conclusions",
+        "qualityByCode",
+        "evidenceByCode",
+        "approvedFactorRanking",
+        "authorityNote"
+      ],
+      "result": "json",
+      "arrays": {
+        "cards": 0,
+        "reasons": 4,
+        "checklist": 4
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/decision-center",
+      "url": "/api/decision-center",
+      "access": "M",
+      "http": 200,
+      "keys": [
+        "ok",
+        "day",
+        "generatedAt",
+        "sessionOpen",
+        "weather",
+        "cards",
+        "reviewStudy",
+        "reviewControls",
+        "emptyMessage",
+        "reasons",
+        "blockedCounts",
+        "blockedKindCounts",
+        "qualifiedCount",
+        "examined",
+        "validQuotes",
+        "unassessed",
+        "checklist",
+        "reviewIndices",
+        "scan",
+        "authority",
+        "schemaVersion",
+        "calculatedAt",
+        "ruleVersion",
+        "ruleFingerprint",
+        "resonanceByCode",
+        "conclusions",
+        "qualityByCode",
+        "evidenceByCode",
+        "approvedFactorRanking",
+        "authorityNote",
+        "executionChecklist"
+      ],
+      "result": "json",
+      "arrays": {
+        "cards": 0,
+        "reviewControls": 0,
+        "reasons": 4,
+        "checklist": 4,
+        "reviewIndices": 0
+      }
+    },
+    {
+      "role": "view",
+      "path": "/api/fast-stock-moves",
+      "url": "/api/fast-stock-moves",
+      "access": "M",
+      "http": 200,
+      "keys": [
+        "schemaVersion",
+        "servedAt",
+        "trading",
+        "isSnapshot",
+        "fastStockMoves"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/fast-stock-moves",
+      "url": "/api/fast-stock-moves",
+      "access": "M",
+      "http": 200,
+      "keys": [
+        "schemaVersion",
+        "servedAt",
+        "trading",
+        "isSnapshot",
+        "fastStockMoves",
+        "providerLimits"
+      ],
+      "result": "json",
+      "arrays": {
+        "providerLimits": 4
+      }
+    },
+    {
+      "role": "view",
+      "path": "/api/reference-indexes",
+      "url": "/api/reference-indexes",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "source",
+        "asOf",
+        "items",
+        "missing",
+        "error"
+      ],
+      "result": "error",
+      "arrays": {
+        "missing": 4
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/reference-indexes",
+      "url": "/api/reference-indexes",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "ok",
+        "source",
+        "asOf",
+        "items",
+        "missing",
+        "error"
+      ],
+      "result": "error",
+      "arrays": {
+        "missing": 4
+      }
+    },
+    {
+      "role": "view",
+      "path": "/api/mobile-digest",
+      "url": "/api/mobile-digest",
+      "access": "M",
+      "http": 200,
+      "keys": [
+        "dashboard",
+        "marketRecovery",
+        "now",
+        "trading",
+        "ready",
+        "isSnapshot",
+        "snapshotDay",
+        "stocksAt",
+        "stocksAgeSec",
+        "mood",
+        "auction",
+        "ztPool",
+        "sectors",
+        "sectorsAgeSec",
+        "sectorsDay",
+        "mainline",
+        "nextplan",
+        "abMove",
+        "idxDisc",
+        "nameClans",
+        "digestSilent",
+        "marketFrozen",
+        "freezeUnavailable",
+        "exchangeListing",
+        "opportunityRadar",
+        "dabanke",
+        "auctionObservations",
+        "intradayDiscoveries",
+        "marketClock",
+        "sessionRole",
+        "snapshotSchemaVersion",
+        "closeSession"
+      ],
+      "result": "json",
+      "arrays": {
+        "sectors": 0,
+        "mainline": 0
+      }
+    },
+    {
+      "role": "edit",
+      "path": "/api/mobile-digest",
+      "url": "/api/mobile-digest",
+      "access": "M",
+      "http": 200,
+      "keys": [
+        "dashboard",
+        "marketRecovery",
+        "now",
+        "trading",
+        "ready",
+        "isSnapshot",
+        "snapshotDay",
+        "stocksAt",
+        "stocksAgeSec",
+        "mood",
+        "auction",
+        "ztPool",
+        "sectors",
+        "sectorsAgeSec",
+        "sectorsDay",
+        "mainline",
+        "nextplan",
+        "abMove",
+        "idxDisc",
+        "nameClans",
+        "digestSilent",
+        "marketFrozen",
+        "freezeUnavailable",
+        "exchangeListing",
+        "opportunityRadar",
+        "dabanke",
+        "auctionObservations",
+        "intradayDiscoveries",
+        "marketClock",
+        "sessionRole",
+        "snapshotSchemaVersion",
+        "pushLogRevision",
+        "learningRevision",
+        "systemReadiness",
+        "configRevisionHint",
+        "closeSession"
+      ],
+      "result": "json",
+      "arrays": {
+        "sectors": 0,
+        "mainline": 0
+      }
+    },
+    {
+      "role": "view",
+      "path": "/api/paper/ledger",
+      "url": "/api/paper/ledger",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error"
+      ],
+      "result": "error",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/paper/ledger",
+      "url": "/api/paper/ledger",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "ts",
+        "paper"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/paper/execution-score",
+      "url": "/api/paper/execution-score",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/paper/execution-score",
+      "url": "/api/paper/execution-score",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "day",
+        "dailyReport",
+        "reportHistory",
+        "checklist",
+        "reportRuntime",
+        "observer",
+        "paper"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/paper/execution-report",
+      "url": "/api/paper/execution-report",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/paper/execution-report",
+      "url": "/api/paper/execution-report",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "day",
+        "dailyReport",
+        "reportHistory",
+        "runtime"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/paper",
+      "url": "/api/paper",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error"
+      ],
+      "result": "error",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/paper",
+      "url": "/api/paper",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "ts",
+        "appVer",
+        "paper"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/investment-assistant/history",
+      "url": "/api/investment-assistant/history",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/investment-assistant/history",
+      "url": "/api/investment-assistant/history",
+      "access": "E",
+      "http": 503,
+      "keys": [
+        "ok",
+        "code",
+        "error",
+        "wholeHistoryComplete"
+      ],
+      "result": "error",
+      "code": "ASSISTANT_HISTORY_QUERY_UNAVAILABLE",
+      "arrays": {}
+    },
+    {
+      "role": "view",
+      "path": "/api/investment-assistant",
+      "url": "/api/investment-assistant",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "error",
+        "locked",
+        "readOnly"
+      ],
+      "result": "locked",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/investment-assistant",
+      "url": "/api/investment-assistant",
+      "access": "E",
+      "http": 200,
+      "keys": [
+        "ok",
+        "readOnly",
+        "canTrade",
+        "revision",
+        "preferences",
+        "defaults",
+        "session",
+        "center",
+        "rules",
+        "deliveryReadiness",
+        "preview",
+        "runtime",
+        "channel",
+        "dispatch",
+        "history",
+        "historyStatus",
+        "historyCoverage",
+        "integration"
+      ],
+      "result": "restricted",
+      "arrays": {
+        "dispatch": 0,
+        "history": 0
+      }
+    },
+    {
+      "role": "view",
+      "path": "/api/backtest/result",
+      "url": "/api/backtest/result",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "pending",
+        "empty",
+        "error"
+      ],
+      "result": "json",
+      "arrays": {}
+    },
+    {
+      "role": "edit",
+      "path": "/api/backtest/result",
+      "url": "/api/backtest/result",
+      "access": "V",
+      "http": 200,
+      "keys": [
+        "pending",
+        "empty",
+        "error"
+      ],
+      "result": "json",
+      "arrays": {}
+    }
+  ]
+}

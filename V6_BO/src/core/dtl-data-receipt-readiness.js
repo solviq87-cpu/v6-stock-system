@@ -69,8 +69,8 @@ const CATALOG=[
   release:'DAT/C取得合格资金回执及统计范围/单位/首次可知；价格强弱不代净流入、不补零',
   next:'obtain-fund-flow-receipt',fields:['unit','scope']},
  {key:'producer-exclusion-receipt',ids:['09.o','09.r'],kind:'receipt',owner:'C原producer',
-  release:'producer冻结行带exclusionKind/decisionId/freezeHash后沿原复盘消费；缺字段保持unknown',
-  next:'obtain-producer-exclusion-fields',fields:['exclusionKind','decisionId','freezeHash']},
+  release:'沿原中央决策身份或原冻结事件字节及控制行位置复验排除；缺逐股依据或后效仍unknown',
+  next:'obtain-producer-exclusion-fields',fields:['exclusionKind']},
  {key:'auction-minute-method-receipt',ids:['16.a','16.b','17.a'],kind:'receipt',owner:'QS方法/DAT竞价分钟',
   release:'QS明确旧窗口方法数值语义且DAT给竞价/分钟/资金及首次可知',
   next:'obtain-qs-method-ruling-and-auction-data',fields:['methodId','methodVersion','methodHash']},
@@ -145,6 +145,17 @@ function fieldMissing(r,fields){
   else if(!idOK(v)&&!(typeof v==='string'&&v.trim().length>0&&v.length<=128))m.push(f);
  }
  return m;
+}
+function producerExclusionCheck(r,asOf){
+ const missing=[...envelopeMissing(r,asOf),...fieldMissing(r,['exclusionKind'])];
+ if(r?.decisionId!=null)missing.push(...fieldMissing(r,['decisionId','freezeHash']));
+ else{
+  if(!hash64(r?.freezeEventFileSha256))missing.push('freezeEventFileSha256');
+  if(!Number.isSafeInteger(r?.controlIndex)||r.controlIndex<0)missing.push('controlIndex');
+  if(typeof r?.symbol!=='string'||!/^\d{6}$/.test(r.symbol))missing.push('symbol');
+  if(r?.freezeHash!==undefined&&!hash64(r.freezeHash))missing.push('freezeHash');
+ }
+ return {missing,detail:{identity:r?.decisionId!=null?'central-decision':'original-control-row'}};
 }
 function seriesCheck(r,asOf,fields){
  const m=envelopeMissing(r,asOf);
@@ -292,7 +303,8 @@ function checkOne(cat,evidence,asOf){
    contentFingerprint:null};
  const contentFingerprint=contentFingerprintOf(r);
  let out;
- if(cat.key==='frozen-cohort-maturity')out=cohortCheck(r,asOf);
+ if(cat.key==='producer-exclusion-receipt')out=producerExclusionCheck(r,asOf);
+ else if(cat.key==='frozen-cohort-maturity')out=cohortCheck(r,asOf);
  else if(cat.key==='intraday-minute-clock')out=intradayCheck(r,asOf);
  else if(cat.key==='recovery-dimension-series')out=recoveryCheck(r,asOf,cat.dimensions);
  else if(cat.key==='ablation-independent-sample')out=ablationCheck(r,asOf);
@@ -657,8 +669,9 @@ async function executeDtlIncrementalRerun({previous=null,current,consumers={},
     consumerStatus,errorClass:'ConsumerReturnedFailure',
     error:'consumer-returned-failure:'+(consumerStatus??'false')});
    else{
-    const proof=action==='rerun'&&['index-breadth-same-window','recovery-dimension-series'].includes(key)
-     ?require('./dtl-original-market-consumers').readOriginalMarketProjectionProof(key,out):null;
+    const proof=action==='rerun'?
+     require('./dtl-original-market-consumers').readOriginalMarketProjectionProof(key,out)??
+     require('./dtl-original-research-consumers').readOriginalResearchProjectionProof(key,out):null;
     results.push({key,action,status:'completed',consumerStatus,...(proof?{originalProjection:proof}:{})});
    }
   }catch(e){

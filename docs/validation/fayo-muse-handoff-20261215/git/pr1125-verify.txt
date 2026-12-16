@@ -1,0 +1,6 @@
+2026-12-15T12:51:48.2828041Z Ran 18 tests in 1.665s
+2026-12-15T12:51:48.2828247Z 
+2026-12-15T12:51:48.2828352Z OK
+2026-12-15T12:52:06.4876337Z Forbidden hosted-model/third-party telemetry runtime indicator, external page resource or unreadable runtime file detected:
+2026-12-15T12:52:06.4877607Z  - V6_BO/public/nova/tianshu.html: external page resource
+2026-12-15T12:52:06.4954991Z ##[error]Process completed with exit code 1.

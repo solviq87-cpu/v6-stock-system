@@ -176,10 +176,18 @@ export async function syncManualLedger(root,ledgerRoot,accountDir,{beforeCommit}
   });
 }
 // Market-only recovery also runs when the user's research and candidate pools are empty.
-export async function saveRecoveredMarket(root,rows,day){
+export async function saveRecoveredMarket(root,rows,day,{beforeCommit}={}){
   const {applyShortlineV6Source}=await import('../shortline-v6-data.js');
+  // A revoked worker reply alone cannot undo a persisted archive. Use the
+  // original permit again after lock acquisition and just before replacement.
+  const authorize=()=>{
+    try{if(beforeCommit===undefined||typeof beforeCommit==='function'&&beforeCommit()===true)return true;}catch{}
+    throw Object.assign(error('主实例角色或收盘日已变化，研究归档取消',403),{code:'WORKSPACE_AUTHORIZATION'});
+  };
+  authorize();
   const dir=workspaceStore.privateRoot(root,true);
   return accountLock.withAccountLock(path.join(dir,'shortline'),()=>{
+    authorize();
     const state=load(dir),previousCandidateIds=state.candidates.map(c=>c.id);
     const changed=applyShortlineV6Source(state,{day,bars:[],market:rows,missing:[],evidence:[],latestClosed:false});
     if(changed.daysAdded||changed.daysRevised){
@@ -187,7 +195,7 @@ export async function saveRecoveredMarket(root,rows,day){
       const now=Date.now();
       state.marketResearchAsOf={day,knownAt:now};
       refreshDailyReview(state,day);
-      persist(dir,state,{previousCandidateIds});
+      persist(dir,state,{previousCandidateIds,beforeCommit:authorize});
     }
     return {revision:state.revision,archiveCapacityState:archiveCapacities.get(state)??null};
   });

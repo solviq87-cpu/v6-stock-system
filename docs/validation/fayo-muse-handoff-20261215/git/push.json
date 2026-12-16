@@ -1,0 +1,62 @@
+[
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-15T14:32:32Z",
+    "databaseId": 49564124979,
+    "headSha": "3dea8e24a226b399869d637d1e4354f1d66476e8",
+    "name": "V6 UI Browser Geometry",
+    "status": "completed",
+    "updatedAt": "2026-12-15T15:00:18Z",
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49564124979"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-15T14:32:32Z",
+    "databaseId": 49564124992,
+    "headSha": "3dea8e24a226b399869d637d1e4354f1d66476e8",
+    "name": "V6 Per-Commit Smoke",
+    "status": "completed",
+    "updatedAt": "2026-12-15T14:33:26Z",
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49564124992"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-15T14:32:32Z",
+    "databaseId": 49564124995,
+    "headSha": "3dea8e24a226b399869d637d1e4354f1d66476e8",
+    "name": "V6 CI",
+    "status": "completed",
+    "updatedAt": "2026-12-15T14:44:19Z",
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49564124995"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-15T14:32:11Z",
+    "databaseId": 49564050703,
+    "headSha": "98da69895f5b175967323df6d658ba83771d9451",
+    "name": "V6 UI Browser Geometry",
+    "status": "completed",
+    "updatedAt": "2026-12-15T14:59:48Z",
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49564050703"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-15T14:32:11Z",
+    "databaseId": 49564050617,
+    "headSha": "98da69895f5b175967323df6d658ba83771d9451",
+    "name": "V6 CI",
+    "status": "completed",
+    "updatedAt": "2026-12-15T14:48:23Z",
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49564050617"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-15T14:32:11Z",
+    "databaseId": 49564050649,
+    "headSha": "98da69895f5b175967323df6d658ba83771d9451",
+    "name": "V6 Per-Commit Smoke",
+    "status": "completed",
+    "updatedAt": "2026-12-15T14:35:49Z",
+    "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49564050649"
+  }
+]

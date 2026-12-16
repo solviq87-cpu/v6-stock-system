@@ -32,7 +32,11 @@ const inside=(a,b)=>a===b||a.startsWith(b+path.sep);
 // Original-owner consumer registry: key -> consume fn or {consume,withdraw}.
 // Owners register here in code review; config JSON can never inject code.
 const {createOriginalMarketConsumers,originalMarketInputIdentities}=require('./dtl-original-market-consumers');
-const DTL_RERUN_CONSUMERS=createOriginalMarketConsumers();
+const {createOriginalResearchConsumers,originalResearchInputIdentities}=require('./dtl-original-research-consumers');
+const originalConsumers=options=>Object.freeze({...createOriginalMarketConsumers(options),...createOriginalResearchConsumers(options)});
+const originalInputIdentities=(evidence,options)=>[
+ ...originalMarketInputIdentities(evidence,options),...originalResearchInputIdentities(evidence,options)];
+const DTL_RERUN_CONSUMERS=originalConsumers();
 // Explicit gaps from PR-C remain for each original key without a real consumer.
 const DTL_RERUN_CONSUMER_GAPS=Object.freeze(DTL_READINESS_CATALOG.filter(c=>
  !DTL_RERUN_CONSUMERS[c.key]).map(c=>
@@ -161,7 +165,7 @@ function dtlPerception(section,consumers){
  const loaded=loadEvidence(section);
  const map=dtlRerunConsumerMap(consumers??DTL_RERUN_CONSUMERS);
  return{evidenceStatus:loaded.status,evidenceHash:loaded.evidenceHash,
-  originalInputs:originalMarketInputIdentities(loaded.evidence),
+  originalInputs:originalInputIdentities(loaded.evidence),
   consumerRegistration:map.rows.map(r=>[r.key,r.registered.consume,
    r.registered.withdraw])};
 }
@@ -181,10 +185,10 @@ function prepareDtlRerun(section,{now,consumers}={}){
   evidence:loaded.evidence});
  return{ready:true,current,previous:state.previous,
   evidenceHash:loaded.evidenceHash,
-  originalInputs:originalMarketInputIdentities(loaded.evidence,
+  originalInputs:originalInputIdentities(loaded.evidence,
    {readyKeys:current.rows.filter(r=>r.status==='ready-to-consume').map(r=>r.key)}),
   arg:{previous:state.previous,current,
-   consumers:consumers??createOriginalMarketConsumers({evidence:loaded.evidence,asOf:now,journalDir:safeNew(section.journalDir)}),
+   consumers:consumers??originalConsumers({evidence:loaded.evidence,asOf:now,journalDir:safeNew(section.journalDir)}),
    admission:{authorized:true,researchOnly:true,canTrade:false},
    journalDir:safeNew(section.journalDir),now}};
 }
@@ -211,7 +215,7 @@ function settleDtlRerun(section,{now,prepared,dtlDispatch}={}){
  let reverified=false;
  if(loaded.status==='evidence-loaded'){
   try{
-   const originalInputs=originalMarketInputIdentities(loaded.evidence,
+   const originalInputs=originalInputIdentities(loaded.evidence,
     {readyKeys:prepared.current.rows.filter(r=>r.status==='ready-to-consume').map(r=>r.key)});
    reverified=assessDtlDataReceiptReadiness({asOf:now,
     evidence:loaded.evidence}).fingerprint===prepared.current.fingerprint&&
