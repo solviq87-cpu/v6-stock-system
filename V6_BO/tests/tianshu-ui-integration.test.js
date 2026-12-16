@@ -152,16 +152,18 @@ test('batch2 interfaces: required params from backend context, partial errors do
   assert.match(page, /sectorContext\+"?\?date="\+encodeURIComponent\(ctx\.data\.day\)/);
   assert.ok(!/sectorContext\+"?\?date="\+new Date\(\)/.test(page), 'sector date never browser date');
   // C22 accountId, C26 symbol/provider
-  assert.match(page, /paperAccount\+"?\?accountId=pool"/);
+  assert.match(page, /paperAccount\+"?\?accountId="\+encodeURIComponent\(accountId\)/);
+  assert.match(page, /id='researchAccountId'[^>]*value='research'/);
+  assert.doesNotMatch(page, /rememberResearchContext|RESEARCH_CONTEXT/);
   assert.match(page, /stockMemory\+"?\?symbol=/);
   assert.match(page, /stockObservations\+"?\?symbol=[\s\S]*?provider=eastmoney/);
-  // C24/C40 evidence params; deep/close-review stay bare per backend contract
+  // C24/C40 evidence params; deep has no parameters, C40 reads only the requested retained close
   assert.match(page, /mode=evidence-gaps/);
   assert.match(page, /automaticEvidence\+[\s\S]*?\?symbol=/);
   assert.match(page, /signalsEvidence\+"?\?code=/);
   assert.ok(!/endpoints\.deep\+/.test(page), 'deep takes no query params');
-  assert.match(page, /liveGet\(CFG\.endpoints\.closeReviewEvidence,"closeReviewEvidence\(\)"\)/,
-    'evidence close-review defaults to latest closed day');
+  assert.match(page, /closeReviewEvidence\+"\?date="\+encodeURIComponent\(context\.day\)\+\s*"&retained=1"/,
+    'evidence close-review is scoped to the selected day and cannot initiate supplementary capture');
   // partialErrors: stale downgrade, card passthrough, warn stamp instead of ready
   assert.match(page, /function partialEnvelope/);
   assert.match(page, /code:"PARTIAL"/);
