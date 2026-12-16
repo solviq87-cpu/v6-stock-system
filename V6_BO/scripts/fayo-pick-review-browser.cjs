@@ -46,7 +46,7 @@ async function run(){
    {now:laterAt,authorize});
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   const views=[];
-  for(const [width,route] of [[1440,'/'],[390,'/m']]){
+  for(const [width,route] of [[1440,'/nova/index.html'],[390,'/nova/index.html']]){
    const context=await browser.newContext({viewport:{width,height:width===390?844:900},serviceWorkers:'block'}),page=await context.newPage();
    const external=[],writes=[];
    await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==origin){external.push(u.hostname);return r.abort();}if(r.request().method()!=='GET')writes.push(u.pathname);return r.continue();});

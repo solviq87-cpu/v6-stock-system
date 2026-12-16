@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="application-version" content="20261212am">
 <meta name="frontend-revision" content="tianshu-20261216-live1">
+<link rel="manifest" href="/manifest.json">
 <title>天枢智策 · 绯曜 FAYO</title>
 <style>
 /* ============================================================
@@ -2614,6 +2615,7 @@ window.TIANSHU_CLUES = [
    不直接 fetch、不写死行情数据；live 未接通时保留旧值标过期。
    ============================================================ */
 (async function(){
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
 var bootView = document.getElementById("identityName");
 var boot = await TianShuAPI.bootstrap();
 // A locked/expired bootstrap can clear the view before navigation commits.

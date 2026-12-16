@@ -33,7 +33,7 @@ async function exercise(browser, server, width, expectedPreference) {
   page.on('pageerror', error => report.pageErrors.push(error.message));
   const main = page.locator('.fy-main');
   const button = label => main.getByRole('button',{name:label,exact:true}).first();
-  const entry = width===390?'/m':'/';
+  const entry = '/nova/index.html';
   async function route(route, title) {
     const link=page.locator('a[href="#'+route+'"]:visible').first();
     if(await link.count())await link.click();
@@ -155,7 +155,7 @@ async function exercise(browser, server, width, expectedPreference) {
     await step('同一会话切端与退出',async()=>{
       const other=await context.newPage();
       await other.setViewportSize({width:width===390?1440:390,height:900});
-      await other.goto(origin+(width===390?'/':'/m')+'#/assets/risk');
+      await other.goto(origin+'/nova/index.html'+'#/assets/risk');
       await other.getByRole('heading',{name:'统一风险工作台'}).waitFor();
       await page.getByRole('button',{name:'账户与授权'}).click();
       await page.getByRole('button',{name:'退出当前会话'}).click();

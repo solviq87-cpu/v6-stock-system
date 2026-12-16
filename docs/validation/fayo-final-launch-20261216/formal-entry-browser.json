@@ -1,11 +1,12 @@
 {
-  "scope": "disposable real HTTP + Chromium; synthetic sessions only; no production/send; SW blocked",
+  "scope": "disposable real HTTP + Chromium; synthetic sessions only; no production/send; SW enabled",
   "sourceBase": "e31ce299dcd05dfd44d243d61388041e6ae671b1",
   "runtimeFiles": {
     "server.js": "9012afaf68adafac4236f9e128818ee9d9c14cedac819d1f4f6f76d28f03c635",
-    "public/nova/tianshu.html": "7cd0da19a6096642250458c25d4996edc26ab9d5d86831c67c049f7304e3f964",
+    "public/nova/tianshu.html": "29c3a30a75fb33d5e3d622dd9975250bbe6ddd28c1632852cff82a3eb15a0b18",
     "public/nova/tianshu-session.mjs": "82a871402ea74ee083899bdef2b8bddf0285517f5fe2f6bb15d522bf0ed42990",
-    "public/nova/client.js": "4f8a026952df1e2c3c2793a75b5c9c55d360c43c84f1e6895dd6ba8a7f5c813f"
+    "public/nova/client.js": "4f8a026952df1e2c3c2793a75b5c9c55d360c43c84f1e6895dd6ba8a7f5c813f",
+    "public/sw.js": "bfbad0f5e5eb97a886073f656dc4dd54702ff7509cb0c16d334fb45db17d5d0b"
   },
   "cases": [
     {

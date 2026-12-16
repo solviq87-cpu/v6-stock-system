@@ -51,7 +51,7 @@ async function run(){
   const origin='http://127.0.0.1:'+fixture.port;
   browser=await chromium.launch({headless:true,executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   const pages=[];
-  for(const viewport of [{width:1366,height:900,path:'/'},{width:390,height:844,path:'/m'}]){
+  for(const viewport of [{width:1366,height:900,path:'/nova/index.html'},{width:390,height:844,path:'/nova/index.html'}]){
    const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},serviceWorkers:'block'});
    await context.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');},fixture.token);
    const page=await context.newPage(),errors=[],reads=[],saves=[];

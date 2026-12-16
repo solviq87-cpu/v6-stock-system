@@ -46,6 +46,7 @@ function request(port, url, {method = 'GET', body, token} = {}) {
       agent: false, timeout: 3000, headers: {Connection: 'close',
         ...(serialized ? {'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(serialized)} : {}),
         ...(token ? {Authorization: 'Bearer ' + token} : {})}}, res => {
+      res.setEncoding('utf8');
       let text = '';
       res.on('data', chunk => { text += chunk; });
       res.on('end', () => resolve({status: res.statusCode, text, headers: res.headers}));
@@ -134,7 +135,7 @@ async function observe(mode) {
     for (const url of ['/', '/m']) {
       const response = await request(port, url);
       assert.equal(response.status, 200);
-      assert.match(response.text, /\/nova\/app\.js/);
+      assert.equal(response.text, fs.readFileSync(path.join(__dirname,'../public/nova/tianshu.html'),'utf8'), 'formal TianShu document remains usable during optional SDK isolation');
     }
     const denied = await request(port, '/api/stock-news-risk?code=600001');
     assert.equal(JSON.parse(denied.text).locked, true);

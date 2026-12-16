@@ -60,7 +60,7 @@ async function check(){
     });
     const page=await context.newPage(),errors=[];
     page.on('pageerror',error=>errors.push(error.message));page.setDefaultTimeout(18000);
-    const route=(width===390?'/m':'/')+'#/lab/shortline-settings';
+    const route='/nova/index.html'+'#/lab/shortline-settings';
     await page.goto(origin+route,{waitUntil:'domcontentloaded'});
     await page.locator('[data-enable-research-notify]').click();
     const dialog=page.locator('dialog[open]');

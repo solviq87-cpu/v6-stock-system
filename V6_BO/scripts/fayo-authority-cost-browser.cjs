@@ -34,7 +34,7 @@ async function run(){
    await context.addInitScript(({token,now})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');const D=Date;globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{token:fixture.token,now});
    const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
    page.on('request',request=>{if(new URL(request.url()).pathname==='/api/research/order-account'){const body=request.postDataJSON();if(!['read','reconcile'].includes(body.action))writes.push(body.action);}});
-   await page.goto(origin+(width===390?'/m':'/')+'#/assets/authority');
+   await page.goto(origin+'/nova/index.html'+'#/assets/authority');
    await page.getByRole('button',{name:'读取账户',exact:true}).click();
    await page.getByText('主账户已读取 · 原始账务与委托相互核对。',{exact:true}).waitFor();
    const holdings=page.locator('.fy-operations table').first(),row=holdings.locator('tbody tr').filter({has:page.getByRole('button',{name:'000001',exact:true})});

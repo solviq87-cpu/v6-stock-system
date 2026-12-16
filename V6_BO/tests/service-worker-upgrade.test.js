@@ -14,7 +14,7 @@ function worker(){
  };
  let network=async()=>new Response('fresh');
  vm.runInNewContext(source,{URL,Response,caches,self:{location:{origin:'https://v6.test'},clients:{claim:async()=>{}},skipWaiting:async()=>{},addEventListener:(n,f)=>listeners[n]=f},fetch:async(r,opts)=>{calls.push({url:r.url,opts});return network(r);}});
- return {stores,caches,calls,network(fn){network=fn;},async event(name){let job;listeners[name]({waitUntil:p=>job=p});await job;},async get(url,options){let response;listeners.fetch({request:new Request(new URL(url,'https://v6.test'),options),respondWith:p=>response=p});return response;}};
+ return {stores,caches,calls,network(fn){network=fn;},async event(name){let job;listeners[name]({waitUntil:p=>job=p});await job;},async get(url,options){const {navigation,...requestOptions}=options||{};const request=new Request(new URL(url,'https://v6.test'),requestOptions);if(navigation)Object.defineProperty(request,'mode',{value:'navigate'});let response;listeners.fetch({request,respondWith:p=>response=p});return response;}};
 }
 test('old worker caches removed on activation without deleting another application cache',async()=>{
  const w=worker();await w.caches.open('quant-dashboard-m-20261109cv');await w.caches.open('another-application');await w.event('activate');
@@ -91,4 +91,19 @@ test('identity-varying shell responses are never seeded into offline storage',as
  assert.deepEqual(await w.caches.keys(),[]);
  w.network(async()=>{throw Error('offline');});
  assert.equal((await w.get('/nova/app.js?v=fixture')).status,503);
+});
+
+test('offline formal navigation uses the same-generation safe authentication shell and keeps API network-only',async()=>{
+ const w=worker();w.network(async r=>new Response(new URL(r.url).pathname==='/nova/index.html'?'authentication-shell':'live-shell'));
+ await w.get('/nova/index.html');await w.get('/');w.network(async()=>{throw Error('offline');});
+ for(const root of ['/','/m']){
+  const r=await w.get(root,{navigation:true});assert.equal(r.status,302);
+  assert.equal(r.headers.get('location'),'https://v6.test/nova/index.html?fayoReturn=tianshu');
+  assert.equal(r.headers.get('cache-control'),'no-store');
+ }
+ assert.equal(await(await w.get('/nova/index.html?fayoReturn=tianshu',{navigation:true})).text(),'authentication-shell');
+ for(const store of w.stores.values())assert.ok(!store.has('https://v6.test/nova/index.html?fayoReturn=tianshu'),'query responses stay out of cache');
+ assert.equal((await w.get('/api/state')).status,503);
+ w.network(async()=>new Response('revoked',{status:401}));await w.get('/nova/index.html');w.network(async()=>{throw Error('offline');});
+ assert.equal((await w.get('/',{navigation:true})).status,503,'a revoked generation cannot resurrect the authentication shell');
 });

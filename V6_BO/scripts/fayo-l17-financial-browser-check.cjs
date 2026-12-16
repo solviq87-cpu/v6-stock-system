@@ -24,7 +24,7 @@ const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
   const page=await context.newPage();failedPage=page;page.setDefaultTimeout(20000);
   page.on('pageerror',error=>report.pageErrors.push({width,message:error.message}));
   page.on('console',message=>{if(message.type()==='error')report.consoleErrors.push({width,message:message.text()});});
-  await page.goto(origin+(width===390?'/m':'/')+'#/lab/evolution');const root=page.locator('[data-testid="evolution-workbench"]');await root.waitFor();
+  await page.goto(origin+'/nova/index.html'+'#/lab/evolution');const root=page.locator('[data-testid="evolution-workbench"]');await root.waitFor();
   await page.waitForFunction(()=>{const button=[...document.querySelectorAll('.fy-evolution button')].find(el=>el.textContent==='保存双端布局');return button&&!button.disabled;});
   const script=await page.request.get(origin+'/nova/evolution-view.js');assert.equal(script.status(),200);
   const servedHash=hash(await script.body());assert.equal(servedHash,hash(fs.readFileSync(path.join(app.root,'public/nova/evolution-view.js'))));

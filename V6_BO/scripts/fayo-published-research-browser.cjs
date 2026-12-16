@@ -15,7 +15,7 @@ const out=process.env.FAYO_PUBLICATIONS_QA_DIR||(process.env.V6_UI_QA_DIR?path.j
    await context.addInitScript(({token,theme})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');localStorage.setItem('fayo-ui-theme-v2',theme);},{token:fixture.token,theme});
    const page=await context.newPage(),requests=[];page.on('pageerror',e=>report.errors.push(e.message));page.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/api/')){let action=null;try{action=r.postDataJSON()?.action||null;}catch{}requests.push({method:r.method(),path:new URL(r.url()).pathname,action});}});
    await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
-   await page.goto(origin+(width===390?'/m':'/')+'#/lab/evolution');await page.locator('.fy-evolution').waitFor();
+   await page.goto(origin+'/nova/index.html'+'#/lab/evolution');await page.locator('.fy-evolution').waitFor();
    await page.waitForFunction(()=>[...document.querySelectorAll('.fy-evolution button')].some(b=>b.textContent==='保存双端布局'&&!b.disabled));
    const panel=page.locator('[data-published-research]');await panel.locator(':scope>summary').click();await page.waitForFunction(()=>document.querySelector('[data-published-research]')?.dataset.publicationStatus==='ready');
    await panel.getByRole('button',{name:'仅在本目录查看全部证券',exact:true}).click();const totalPublishedCards=await panel.locator('.fy-publication-card:visible').count();assert.equal(totalPublishedCards,16);
@@ -76,7 +76,7 @@ const out=process.env.FAYO_PUBLICATIONS_QA_DIR||(process.env.V6_UI_QA_DIR?path.j
   }
   // Independent replacement/role/abort, using the same real modules and exact
   // publications, without relying on the surrounding live report.
-  const page=await browser.newPage();await page.goto(origin+'/');
+  const page=await browser.newPage();await page.goto(origin+'/nova/index.html');
   await page.evaluate(async()=>{
    const {createPublishedResearch}=await import('/nova/published-research-view.mjs'),controller=new AbortController();
    const ctx={role:'edit',canEdit:true,signal:controller.signal},view=createPublishedResearch(ctx);document.body.replaceChildren(view.node);view.node.open=true;window.publicationQA={ctx,view,abort:()=>controller.abort()};

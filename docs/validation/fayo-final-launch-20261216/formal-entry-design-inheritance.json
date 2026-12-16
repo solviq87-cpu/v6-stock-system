@@ -7,7 +7,8 @@
   "headChanges": [
     "production title",
     "application-version matches repository APP_VER",
-    "frontend-revision"
+    "frontend-revision",
+    "existing PWA manifest link"
   ],
   "productionDeviceAcceptance": false
 }

@@ -55,7 +55,7 @@ async function run(){
     if(url.pathname==='/api/decision-center/pick-review')reads.push({query:url.search,status:response.status()});
     if(['/nova/daily-pick-review.mjs','/nova/operations.js','/nova/app.js'].includes(url.pathname))assetPromises.push(response.body().then(bytes=>({width,path:url.pathname,sha256:sha(bytes)})));
    });
-   const route=(width===390?'/m':'/')+'#/assets/daily-review';await page.goto(origin+route);
+   const route='/nova/index.html'+'#/assets/daily-review';await page.goto(origin+route);
    const section=page.locator('.fy-pick-review');await section.getByText('逐股依据和后续走势',{exact:true}).click();
    await section.getByLabel('冻结名单日期',{exact:true}).fill(f.day);
    const evaluationPanel=section.locator('[data-review-strategy-evaluation]'),evaluation=wholePeriod.strategyEvaluation;
@@ -209,7 +209,7 @@ async function run(){
   await viewer.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');},server.viewerToken);
   await viewer.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
   const viewerPage=await viewer.newPage();viewerPage.on('request',r=>{if(new URL(r.url()).pathname==='/api/decision-center/pick-review')viewerRequests.push(r.url());});
-  await viewerPage.goto(origin+'/m#/assets/daily-review');await viewerPage.getByText('这是你的私人工作区',{exact:true}).first().waitFor();
+  await viewerPage.goto(origin+'/nova/index.html#/assets/daily-review');await viewerPage.getByText('这是你的私人工作区',{exact:true}).first().waitFor();
   assert.equal(await viewerPage.locator('[data-review-case-index]').count(),0);assert.deepEqual(viewerRequests,[]);await viewer.close();
   const assets=await Promise.all(assetPromises);assert.ok(assets.filter(a=>a.path==='/nova/daily-pick-review.mjs').length>=2);
   for(const asset of assets)assert.equal(asset.sha256,sha(fs.readFileSync(path.join(__dirname,'../public',asset.path))),'actual native asset bytes match source');

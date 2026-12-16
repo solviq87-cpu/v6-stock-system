@@ -52,7 +52,7 @@ const report={complete:false,fixtureOnly:true,productionMessages:0,actualPhoneDe
   await context.addInitScript(({token})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');Object.defineProperty(Navigator.prototype,'onLine',{get:()=>true});},{token:app.token});
   const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>report.pageErrors.push(e.message));
   const cdp=await context.newCDPSession(page);await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
-  await page.goto(origin+(width===390?'/m':'/')+'#/lab/evidence');await page.locator('.fy-main').waitFor();
+  await page.goto(origin+'/nova/index.html'+'#/lab/evidence');await page.locator('.fy-main').waitFor();
   const room=page.locator('.fy-main section').filter({has:page.getByRole('heading',{name:'原文证据室',exact:true})}).first();
   const input=room.getByLabel('证券代码（留空查看全部）',{exact:true});await input.fill('600001');
   const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/news-evidence'&&r.request().method()==='GET');

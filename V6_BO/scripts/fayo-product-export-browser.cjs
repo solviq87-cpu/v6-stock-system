@@ -26,7 +26,7 @@ async function run(){
    await context.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');},fixture.token);
    const page=await context.newPage(),requestIds=new WeakMap();let requestCount=0;page.on('pageerror',e=>errors.push(e.message));
    page.on('request',r=>{if(new URL(r.url()).pathname==='/api/research/workspace'&&r.method()==='GET')requestIds.set(r,++requestCount);});
-   await page.goto(origin+(width===390?'/m':'/')+'?symbol=000001#/lab/records');
+   await page.goto(origin+'/nova/index.html'+'?symbol=000001#/lab/records');
    const records=page.locator('.fy-record-layout').locator('..');await records.waitFor();
    const beforeRead=requestCount,reading=page.waitForResponse(r=>(requestIds.get(r.request())||0)>beforeRead&&new URL(r.url()).pathname==='/api/research/workspace'&&!new URL(r.url()).searchParams.has('export')&&r.request().method()==='GET');
    await records.getByRole('button',{name:'读取研究档案',exact:true}).click();

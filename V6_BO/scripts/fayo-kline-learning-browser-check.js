@@ -152,7 +152,7 @@ async function geometry(page, label) {
         if (url.origin !== origin) { external.push(url.href); return route.abort(); }
         return route.continue();
       });
-      await page.goto(origin + '/#/lab/learning');
+      await page.goto(origin + '/nova/index.html#/lab/learning');
       await page.getByRole('heading', { name: '战法验证与智能学习中心', exact: true }).waitFor();
       const tabs = page.getByRole('navigation', { name: '智能学习中心分区', exact: true });
       await tabs.getByRole('button', { name: '已有学习进度', exact: true }).waitFor();

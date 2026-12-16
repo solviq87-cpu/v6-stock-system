@@ -1,0 +1,27 @@
+{
+  "scope": "isolated real HTTP and Chromium; browser network toggled; synthetic password only; no production/send",
+  "runtimeFiles": {
+    "public/sw.js": "bfbad0f5e5eb97a886073f656dc4dd54702ff7509cb0c16d334fb45db17d5d0b",
+    "public/nova/tianshu.html": "29c3a30a75fb33d5e3d622dd9975250bbe6ddd28c1632852cff82a3eb15a0b18",
+    "public/nova/tianshu-session.mjs": "82a871402ea74ee083899bdef2b8bddf0285517f5fe2f6bb15d522bf0ed42990",
+    "public/nova/app.js": "e5b68fe8e475e09b2fe3e7bb902e1b016b741f162ecb3219c707e06351ebe811"
+  },
+  "cases": [
+    {
+      "width": 390,
+      "offlineGate": true,
+      "reconnectedNativePasswordLogin": true,
+      "returnedToTianShuLive": true,
+      "privateCache": [],
+      "pageErrors": []
+    },
+    {
+      "width": 1366,
+      "offlineGate": true,
+      "reconnectedNativePasswordLogin": true,
+      "returnedToTianShuLive": true,
+      "privateCache": [],
+      "pageErrors": []
+    }
+  ]
+}
