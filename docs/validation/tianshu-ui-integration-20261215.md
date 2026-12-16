@@ -64,3 +64,22 @@
   4) 真实数据正确性：本地无行情快照/飞书配置，验收=生产环境逐卡 live 核对；
   5) 基线 verify/visual 失败：GPT 全仓审计处理后本 PR 重跑 CI。
 - 冻结：本候选保留 PR #1125，暂不合并、不切换正式入口、不部署。
+
+## 最终前后台统一集成（2026-12-16）
+- 同步最终 dev `b23623a7`（合并无冲突），继承交接资料 `docs/validation/fayo-muse-handoff-20261215/`
+  （268 字段记录、40 卡验收表原字节保留）；51 条延期不变，三项生产待办
+  （网关兼容/归档内存与九字段/BACKUP_SOURCE_CHANGED）保留归 GPT/WorkBuddy，不阻塞工程集成。
+- 修复三处锁定误报：liveGet/livePost 统一判定 `locked/needPassword===true` 返回 LOCKED 错误信封，
+  覆盖 GET /api/quant-picks、GET /api/push-log、POST /api/fast-stock-moves/watch，锁定不渲染成功、写不显示已保存。
+- 外部字体门禁：移除 Google Fonts 外部资源，改系统字体回退（Songti/PingFang/YaHei/ui-monospace），
+  保留定版视觉令牌与布局，不新增外部依赖/费用。
+- 持仓布尔约定：mute 动作使用 `{action:"mute",code,muted:boolean}`，与当前合同一致，测试锁定。
+- 自定义 apiBase 切换整页重载（apiBase 仅接受 https），避免演示数据残留与旧身份在途操作。
+- 验证：定向测试 tianshu-ui-integration 6/6；`npm run check` 通过；隔离服务实测
+  `/nova/tianshu.html` 200、`/api/lock/status` 200（feishuReady=false 如实）、
+  `/api/quant-picks` 200（本地无归档空池）、`/api/push-log` 200。
+  本地全量 `npm test`（并发 2）：16500 tests / 16439 pass / 55 fail / 1 cancelled / 5 skipped，
+  失败均为基线负载/ML-Python/日历锁类且与本改动无交集（无 tianshu 用例失败），如实登记不冒充零 fail；
+  以 CI verify/visual 终态为准。
+- 逐卡验收：40 卡真实路由映射与写操作接通见上文及交接 cards.csv；真实数据正确性、iOS 真机、
+  飞书实发、正式入口切换属生产待验证，合并后等待统一生产发布，不部署、不切换现网、不虚假签署生产验收。

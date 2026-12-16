@@ -50,3 +50,11 @@ test('push wiring: investmentAssistant prefs, holdings mute, fast-stock watch', 
   assert.ok(page.includes('/api/opportunity-radar/receiver'));
   assert.ok(!/后端无对应字段，已登记缺口/.test(page), 'stale gap claim removed');
 });
+
+test('final integration: locked never success, no external fonts, holdings boolean contract', () => {
+  assert.ok(!/fonts\.googleapis|fonts\.gstatic/.test(page), 'no external font resources');
+  assert.match(page, /json\.locked === true \|\| json\.needPassword === true/);
+  assert.match(page, /code: "LOCKED"/);
+  assert.match(page, /action:"mute",code:st\.code,muted:!!on/);
+  assert.ok(!/action:"mute"[^}]*mute:/.test(page), 'mute action uses muted not mute');
+});

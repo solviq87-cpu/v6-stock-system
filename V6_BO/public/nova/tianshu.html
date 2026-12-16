@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>天枢智策 · 界面原型</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
    天枢智策 · 单文件结构（便于导出进仓库 V6_BO/public/nova 集成）
@@ -26,8 +24,8 @@
   --chip:#0d1c3a; --shadow:0 20px 48px rgba(0,4,18,.6);
   --card-shadow:inset 0 1px 0 rgba(147,224,255,.09),0 14px 34px rgba(0,4,18,.38);
   --glow:0 0 20px rgba(47,224,255,.38); --radius:18px;
-  --serif:"Noto Serif SC","Songti SC",serif; --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --serif:"Songti SC","STSong","SimSun",serif; --sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 html[data-theme="light"]{
   --bg:#eaf1fb; --surface:#ffffff; --surface2:#e2edfa; --line:#aec6e6; --line-soft:#d2e1f3;
@@ -1736,7 +1734,8 @@ body.mobi .bind-row .cell::before{content:attr(data-label);display:inline-block;
    - 集成步骤：填 apiBase、逐卡核对后补 endpoints、mode 改 'live'
    ============================================================ */
 window.TIANSHU_CONFIG = window.TIANSHU_CONFIG || {
-  apiBase: "",
+  apiBase: (function(){ try{ var v=new URLSearchParams(location.search).get("apiBase")||"";
+    return /^https:\/\//.test(v)?v.replace(/\/+$/,""):""; }catch(e){ return ""; } })(),
   mode: (typeof location!=="undefined" && /[?&](live=1|mode=live)/.test(location.search)) ? "live" : "mock",
   refresh: { focus: 5000, sector: 60000, market: 90000 },
   endpoints: {
@@ -2017,6 +2016,9 @@ window.TIANSHU_CLUES = [
         return res.json();
       })
       .then(function(json){
+        if (json && (json.locked === true || json.needPassword === true))
+          return envelope(null, "error", { code: "LOCKED",
+            message: what + " 已锁定：需先解锁，锁定状态不作成功渲染" }, json.sourceAt);
         var data = (json && json.data !== undefined) ? json.data : json;
         if (pick) data = pick(data);
         if (data === null || data === undefined)
@@ -2043,6 +2045,9 @@ window.TIANSHU_CLUES = [
       .then(function(json){
         if (!json || typeof json !== "object")
           return envelope(null, "error", { code: "SHAPE_TODO", message: what + " 已连通但回执形状待核对" });
+        if (json.locked === true || json.needPassword === true)
+          return envelope(json, "error", { code: "LOCKED",
+            message: what + " 已锁定：需先解锁，未保存" });
         if (json.ok === false)
           return envelope(json, "error", { code: json.code || "REJECTED",
             message: json.error || (what + " 被后端拒绝"), purpose: json.purpose || null });
@@ -4073,7 +4078,8 @@ async function setDataMode(mode){
   if(TIANSHU_CONFIG.mode===mode){renderModeUI();return}
   /* 切模式整页重载重新 bootstrap，避免 live 下半屏演示数据 */
   var base=$("#apiBaseInput").value.trim();
-  if(!base){location.search=mode==="live"?"?live=1":"";return}
+  /* 自定义 apiBase 同样整页重载，避免演示数据残留与旧身份在途操作 */
+  location.search=mode==="live"?("?live=1"+(base?"&apiBase="+encodeURIComponent(base):"")):"";return;
   TIANSHU_CONFIG.mode=mode;
   TIANSHU_CONFIG.apiBase=$("#apiBaseInput").value.trim();
   renderModeUI();
