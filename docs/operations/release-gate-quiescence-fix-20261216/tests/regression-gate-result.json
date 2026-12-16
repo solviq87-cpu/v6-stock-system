@@ -1,0 +1,18 @@
+{
+ "suite": "gate-fix-builtin-quiescence",
+ "ranAt": "2026-12-16T13:19:21.699Z",
+ "engineSha": "fbdc28a94dee100303edf1464736fe5405d0f33f34b92ff3a14ec423eaa4cf3c",
+ "externalProbeInjected": false,
+ "pass": 15,
+ "fail": 0,
+ "total": 15,
+ "note": "真实子进程+真实端口正反夹具；不注入外部探针(模拟现网)；外部假探针报true无法覆盖内置拒绝。生产两文件/3000端口零触碰。",
+ "keyCases": [
+  {"name": "场景A 写者存活+端口监听 → 内置探针 fail-closed", "expect": "RECOVERY_WRITERS_NOT_STOPPED", "pass": true},
+  {"name": "防伪造：外部假探针报true无法覆盖内置拒绝", "expect": "RECOVERY_WRITERS_NOT_STOPPED", "pass": true},
+  {"name": "场景B 真实停写后放行（四项认证齐备）", "expect": "ok:true + 4 flags true", "pass": true},
+  {"name": "场景C freeze owner 不匹配拒绝", "expect": "FREEZE_OWNER_MISMATCH", "pass": true}
+ ],
+ "production3000Touched": false,
+ "productionFilesTouched": false
+}
