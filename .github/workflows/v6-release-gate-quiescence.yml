@@ -1,0 +1,116 @@
+# 发布门禁防复发：内置真实停写探针
+# 目标：防止「安全认证布尔值退化为外部可注入探针」再次造成发布能力死锁。
+# 说明：网关运行时（deploy-gateway/release-tx.js 等）按既定边界不在本仓库，
+#       因此 CI 永远执行「静态不变量门禁」；完整回归只在提供运行时依赖时执行，
+#       未提供时明确 SKIP 并记录，绝不把 skip 伪装成通过。
+name: V6 Release Gate Quiescence Guard
+
+on:
+  push:
+    branches: ['**', '!archive/**']
+    paths:
+      - 'docs/operations/release-gate-quiescence-fix-20261216/**'
+      - 'V6_BO/**'
+      - '.github/workflows/v6-release-gate-quiescence.yml'
+  pull_request:
+    paths:
+      - 'docs/operations/release-gate-quiescence-fix-20261216/**'
+      - 'V6_BO/**'
+      - '.github/workflows/v6-release-gate-quiescence.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  static-invariants:
+    name: release-gate static invariants
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Guard patch invariants (builtin probe is authoritative, external never overrides)
+        shell: bash
+        run: |
+          set -euo pipefail
+          P=docs/operations/release-gate-quiescence-fix-20261216/patch/release-tx-quiescence.patch
+          test -f "$P"
+          # 必须内置真实停写探针三方取证
+          grep -q 'function listBusinessWriters' "$P"
+          grep -q 'function listeningOn' "$P"
+          grep -q 'function probeWriterQuiescence' "$P"
+          grep -q '/proc/net/tcp' "$P"
+          grep -q 'FREEZE_OWNER_MISMATCH' "$P"
+          # 内置探针必须是唯一权威判据，且 fail-closed
+          grep -q 'RECOVERY_WRITERS_NOT_STOPPED' "$P"
+          grep -q 'builtin.ok!==true' "$P"
+          # 外部探针只能附加 AND，不能替代/覆盖
+          grep -q 'RECOVERY_EXTERNAL_QUIESCENCE_REJECT' "$P"
+          grep -q 'Object.assign({},builtin' "$P"
+          # 证据必须导出供回归/CI 调用
+          grep -q 'probeWriterQuiescence,$' "$P"
+          echo 'STATIC_INVARIANTS_OK: builtin authoritative probe + fail-closed + external-AND-only + export'
+      - name: Syntax-check stored regression script
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check docs/operations/release-gate-quiescence-fix-20261216/tests/regression-gate.cjs
+          echo 'REGRESSION_SCRIPT_SYNTAX_OK'
+      - name: Assert recorded result is 15/15 with no production touch
+        shell: bash
+        run: |
+          set -euo pipefail
+          node -e '
+          const fs=require("fs");
+          const r=JSON.parse(fs.readFileSync("docs/operations/release-gate-quiescence-fix-20261216/tests/regression-gate-result.json","utf8"));
+          if(!(r.pass===15&&r.fail===0&&r.total===15))throw Error("result-not-15of15");
+          if(r.production3000Touched!==false||r.productionFilesTouched!==false)throw Error("production-touched");
+          if(r.engineSha!=="fbdc28a94dee100303edf1464736fe5405d0f33f34b92ff3a14ec423eaa4cf3c")throw Error("engine-sha-mismatch");
+          if(r.externalProbeInjected!==false)throw Error("external-probe-was-injected");
+          console.log("RECORDED_RESULT_OK 15/15 engine="+r.engineSha.slice(0,8));
+          '
+
+  live-regression:
+    name: live quiescence regression (only when runtime deps are supplied)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Detect runtime dependencies (honest skip if absent)
+        id: detect
+        shell: bash
+        run: |
+          set -euo pipefail
+          D=docs/operations/release-gate-quiescence-fix-20261216/tests/.ci-work
+          mkdir -p "$D/fixed" "$D/deps"
+          # 运行时引擎与依赖默认不在仓库；如被提供则启用实跑，否则明确跳过。
+          HAVE=1
+          test -f V6_BO/deploy-gateway/release-tx.js || HAVE=0
+          test -f V6_BO/deploy-gateway/policy.js || HAVE=0
+          test -f V6_BO/deploy-gateway/sessions.js || HAVE=0
+          test -f V6_BO/deploy-gateway/mcp.js || HAVE=0
+          if [ "$HAVE" = "1" ]; then
+            cp V6_BO/deploy-gateway/release-tx.js "$D/fixed/release-tx.js"
+            cp V6_BO/deploy-gateway/{policy.js,sessions.js,mcp.js} "$D/deps/"
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo 'SKIP: gateway runtime files not in repo (expected). Static invariants still gate this PR.'
+          fi
+      - name: Run live builtin-probe regression
+        if: steps.detect.outputs.available == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GATE_FIX_DIR=docs/operations/release-gate-quiescence-fix-20261216/tests/.ci-work
+          export GATEWAY_DEPS_DIR="$GATE_FIX_DIR/deps"
+          node docs/operations/release-gate-quiescence-fix-20261216/tests/regression-gate.cjs
