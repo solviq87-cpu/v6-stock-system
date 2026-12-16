@@ -54,13 +54,29 @@ test('withdrawn or malformed market evidence cannot contribute to qualified brea
  assert.equal(analyzeMarketBreadth(synthetic,cfg).decisionUsable,false);
 });
 
-test('sample amounts exclude estimates and volumes require explicit units',()=>{
+test('sample amounts accept legacy or explicit reported CNY and volumes require explicit units',()=>{
  const {turnoverSample}=require('../src/core/market-breadth');
  assert.deepEqual(turnoverSample([
   {amount:20,volume:1,volumeUnit:'lots'},
-  {amount:50,amountMethod:'close-times-volume-estimate',volume:250,volumeUnit:'shares'},
-  {amount:99,amountUnit:'USD',volume:50}
- ]),{amountCount:1,amountCny:20,volumeLots:3.5,volumeCount:2});
- assert.equal(turnoverSample([]).amountCny,null);
- assert.equal(turnoverSample([{amount:0}]).amountCny,0);
+  {amount:30,amountUnit:'CNY',amountMethod:'reported'},
+  {amount:50,amountUnit:'CNY',amountMethod:'close-times-volume-estimate',volume:250,volumeUnit:'shares'},
+  {amount:40,amountUnit:'CNY'},
+  {amount:60,amountMethod:'reported'},
+  {amount:99,amountUnit:'USD',amountMethod:'reported',volume:50}
+ ]),{amountCount:2,amountBasis:'mixed',amountCny:50,volumeLots:3.5,volumeCount:2});
+ assert.deepEqual(turnoverSample([]),{
+  amountCount:0,volumeCount:0,amountBasis:null,amountCny:null,volumeLots:null
+ });
+ assert.deepEqual(turnoverSample([{amount:0}]),{
+  amountCount:1,volumeCount:0,amountBasis:'legacy',amountCny:0,volumeLots:null
+ });
+ assert.deepEqual(turnoverSample([{amount:10,amountUnit:'CNY',amountMethod:'reported'}]),{
+  amountCount:1,volumeCount:0,amountBasis:'explicit',amountCny:10,volumeLots:null
+ });
+ assert.deepEqual(turnoverSample([
+  {amount:10,amountUnit:'CNY'},
+  {amount:20,amountMethod:'reported'},
+  {amount:30,amountUnit:'USD',amountMethod:'reported'},
+  {amount:40,amountUnit:'CNY',amountMethod:'estimated'}
+ ]),{amountCount:0,volumeCount:0,amountBasis:null,amountCny:null,volumeLots:null});
 });
