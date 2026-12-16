@@ -138,7 +138,7 @@ async function checkRadarWorkspace(browser,f,out,errors){
   const page=await context.newPage();page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(e.message));
   const expand=async summary=>{if(!await summary.evaluate(e=>e.parentElement.open))await summary.click();};
   try{
-   await page.goto(origin+(width===390?'/m':'/')+'#/opportunities/intraday');
+   await page.goto(origin+'/nova/index.html'+'#/opportunities/intraday');
    const panel=page.getByRole('region',{name:'盘中新机会',exact:true}),receipt=panel.locator('[data-radar-receipt-panel]');
    await panel.getByRole('heading',{name:'实时机会雷达',exact:true}).waitFor();
    const progress=panel.getByLabel('名册实算覆盖',{exact:true});await progress.waitFor();
@@ -246,7 +246,7 @@ async function checkRadarWorkspace(browser,f,out,errors){
    const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
    await context.addInitScript(({token,offset})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');const Clock=Date;window.Date=class extends Clock{constructor(...args){super(...(args.length?args:[Clock.now()+offset]));}static now(){return Clock.now()+offset;}};},{token:f.token,offset});
-   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(origin+(width===390?'/m':'/')+'#/pulse/overview');
+   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(origin+'/nova/index.html'+'#/pulse/overview');
    const panel=page.getByRole('region',{name:'盘中新机会',exact:true});await panel.getByRole('heading',{name:'实时机会雷达',exact:true}).waitFor();assert.equal(await page.locator('.fy-home-layout [data-card-id="opportunity"] [data-opportunity-radar]').count(),1);assert.ok((await panel.boundingBox()).y<550,'independent radar is on the native first screen');clients.push({page,panel,width});
   }
   const editor=clients[0].panel;await editor.getByText('自定义价格观察',{exact:true}).click();

@@ -35,7 +35,7 @@ async function checkAssistantPreviewEmptyStates({browser,output}){
     await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():(external.push(new URL(route.request().url()).origin),route.abort()));
     await context.addInitScript(({token,now})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');const D=Date;globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{token:server.token,now});
     const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(!['GET','HEAD'].includes(request.method()))writes.push(new URL(request.url()).pathname);});
-    const pending=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/investment-assistant'&&r.request().method()==='GET');await page.goto(origin+(width===390?'/m':'/')+'#/inbox/assistant');
+    const pending=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/investment-assistant'&&r.request().method()==='GET');await page.goto(origin+'/nova/index.html'+'#/inbox/assistant');
     const actual=await(await pending).json();assert.equal(actual.preview.status,view.preview.status);assert.deepEqual(actual.preview.schedule,view.preview.schedule);
     const panel=page.getByRole('heading',{name:'实际消息预览',exact:true}).locator('xpath=ancestor::section[1]');await panel.getByText(scenario.title,{exact:true}).waitFor();
     if(scenario.id!=='verified-empty')assert.equal(await panel.getByText('当前没有到时报告',{exact:true}).count(),0);

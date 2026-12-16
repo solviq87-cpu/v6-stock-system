@@ -11,7 +11,7 @@ const {chromium}=require('playwright'),{createFixture}=require('../tests/helpers
    const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
    await ctx.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');},f.token);
    const page=await ctx.newPage();page.setDefaultTimeout(10000);
-   await page.goto('http://127.0.0.1:'+f.port+(width===390?'/m':'/'));
+   await page.goto('http://127.0.0.1:'+f.port+'/nova/index.html');
    const ui=page.locator('#fy-decision-query');await ui.waitFor({state:'attached'});await ui.locator('summary').first().click();
    const originalButton=ui.getByRole('button',{name:original,exact:true});
    for(let attempt=0;attempt<14&&!await originalButton.isVisible();attempt++){

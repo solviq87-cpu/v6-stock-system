@@ -117,7 +117,7 @@ async function run(){
    assert.fail('real execution cache did not reach '+state+' for '+orderId+'; '+JSON.stringify(diagnostic));
   }
   browser=await chromium.launch({headless:true,executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
-  for(const [scenario,viewport] of [{width:1366,height:900,path:'/'},{width:390,height:844,path:'/m'}].entries()){
+  for(const [scenario,viewport] of [{width:1366,height:900,path:'/nova/index.html'},{width:390,height:844,path:'/nova/index.html'}].entries()){
    // The previous browser advances twice by 3 s below. Start the next causal
    // create/cancel sequence after it, using the same server and browser clock.
    // Original quotes stay untouched; even the final browser read is <15 s old.
@@ -358,7 +358,7 @@ async function run(){
    assert.equal(denied.body?.dailyReport,undefined);assert.equal(denied.body?.report,undefined);
    assert.equal(denied.body?.checklist,undefined);assert.equal(denied.body?.paper,undefined);
   }
-  for(const viewport of [{width:1366,height:900,path:'/'},{width:390,height:844,path:'/m'}]){
+  for(const viewport of [{width:1366,height:900,path:'/nova/index.html'},{width:390,height:844,path:'/nova/index.html'}]){
    const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},serviceWorkers:'block'});
    await context.addInitScript(({token,at})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');
     const OriginalDate=Date;window.Date=class extends OriginalDate{constructor(...args){super(...(args.length?args:[at]));}static now(){return at;}};

@@ -28,8 +28,8 @@ test('legacy fixture version and route adaptation requires exactly one declarati
  const adapted=adaptLegacyFrontendSource(service,controller);
  assert.equal(version(adapted),version(controller));
  assert.equal((adapted.match(/^const APP_VER = /gm)||[]).length,1);
- assert.doesNotMatch(adapted,/if \(fayoEntries\.has\(p\)\) p = '\/nova\/index\.html'/);
- assert.match(service,/if \(fayoEntries\.has\(p\)\) p = '\/nova\/index\.html'/,'input source is untouched');
+ assert.doesNotMatch(adapted,/if \(fayoEntries\.has\(p\)\) p = '\/nova\/tianshu\.html'/);
+ assert.match(service,/if \(fayoEntries\.has\(p\)\) p = '\/nova\/tianshu\.html'/,'input source is untouched');
  for(const invalid of [service.replace(/^const APP_VER = '[^']+';/m,''),service+"\nconst APP_VER = '20260101aa';\n"])
   assert.throws(()=>adaptLegacyFrontendSource(invalid,controller),/service version declaration missing or ambiguous/);
  for(const invalid of ['',controller+"\nconst APP_VER = '20260101aa';\n"])

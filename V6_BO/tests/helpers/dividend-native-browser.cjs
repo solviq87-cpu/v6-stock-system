@@ -17,7 +17,7 @@ async function verifyNativeDividends({fixture,browser,clockOffsetMs,output}){
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():(external.push(new URL(route.request().url()).origin),route.abort()));
    await context.addInitScript(({token,offset})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');const D=Date;globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[D.now()+offset]));}static now(){return D.now()+offset;}};},{token:login.body.token,offset:clockOffsetMs});
    const page=await context.newPage();page.setDefaultTimeout(15000);page.on('request',r=>requests.push(r));page.on('requestfailed',r=>failed.push(r));page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(origin+(width===390?'/m':'/')+'#/opportunities/quant');let drawer=await openStock(page,'600000'),fold=drawer.locator('[data-dividend-evidence="600000"]');await fold.waitFor();
+   await page.goto(origin+'/nova/index.html'+'#/opportunities/quant');let drawer=await openStock(page,'600000'),fold=drawer.locator('[data-dividend-evidence="600000"]');await fold.waitFor();
    assert.equal(requests.filter(r=>new URL(r.url()).pathname==='/api/research/stock-observations').length,0,'a closed native disclosure must not fetch research');
    async function read(symbol,provider,trigger){
     const start=requests.length,pending=page.waitForResponse(r=>requests.slice(start).includes(r.request())&&isArchive(r.request(),symbol,provider));await trigger();const response=await pending,reply=await response.json();await response.finished();
@@ -68,7 +68,7 @@ async function verifyNativeDividends({fixture,browser,clockOffsetMs,output}){
  const context=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'}),reads=[];
  try{
   await context.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');},fixture.viewerToken);const page=await context.newPage();page.on('request',r=>{if(new URL(r.url()).pathname==='/api/research/stock-observations')reads.push(r);});
-  await page.goto(origin+'/m#/opportunities/quant');const drawer=await openStock(page,'600000'),fold=drawer.locator('[data-dividend-evidence="600000"]');await fold.locator(':scope > summary').click();await fold.getByText('需要当前原编辑身份才能读取私人研究档案。',{exact:true}).waitFor();assert.equal(reads.length,0);assert.doesNotMatch(await fold.innerText(),/合成分红计划/);
+  await page.goto(origin+'/nova/index.html#/opportunities/quant');const drawer=await openStock(page,'600000'),fold=drawer.locator('[data-dividend-evidence="600000"]');await fold.locator(':scope > summary').click();await fold.getByText('需要当前原编辑身份才能读取私人研究档案。',{exact:true}).waitFor();assert.equal(reads.length,0);assert.doesNotMatch(await fold.innerText(),/合成分红计划/);
  }finally{await context.close();}
  return {scope:'original native company tab + original archived HTTP and original frozen evidence; synthetic supplier bytes, not real-market or physical-device proof',realApprovedViewerDenied:true,anonymousDenied:true,actualDevice:false,realExternalMessages:0,realTrades:0,results};
 }

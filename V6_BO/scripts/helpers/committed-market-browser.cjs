@@ -21,7 +21,7 @@ module.exports=async function committedMarketBrowser(browser){
    if(['/nova/app.js','/nova/market.js','/nova/market-evidence.js','/nova/client.js'].includes(p))
     assetReads.push(response.body().then(body=>assets.set(width+':'+p,hash(body))));
   });
-  await page.goto(origin+(width===390?'/m':'/')+'#/opportunities/focused');
+  await page.goto(origin+'/nova/index.html'+'#/opportunities/focused');
   const card=page.locator('.fy-pool-board .fy-stock-card').first();
   await card.waitFor();
   const reader={context,page,card,width,errors};readers.push(reader);return reader;

@@ -448,12 +448,12 @@ jobs:
       - name: Isolated full-server HTTP startup smoke
         if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         id: smokecheck
-        run: node tests/full-server-isolated-smoke.js
+        run: node tests/full-server-release-smoke.js
       - name: Normal initialization and offline research with kernel-enforced egress denial
         if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         id: offlineboot
         run: |
-          node tests/full-server-isolated-smoke.js --offline-normal-boot
+          node tests/full-server-release-smoke.js --offline-normal-boot
           python3 tests/helpers/deny-network-connect.py node --test \
             tests/offline-research-closure.test.js tests/historical-validation-integration.test.js tests/research-risk-gate.test.js
       - name: Record backend CI evidence in workflow summary

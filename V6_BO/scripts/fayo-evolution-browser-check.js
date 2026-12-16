@@ -25,7 +25,7 @@ async function main(){
    {requestId:'browser_ohlc_arithmetic_only',now:received});
   browser=await chromium.launch({headless:true,executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   let savedRevision=0;
-  for(const [id,entry,viewport]of [['desktop','/',{width:1440,height:1000}],['mobile','/m',{width:390,height:844}]]){
+  for(const [id,entry,viewport]of [['desktop','/nova/index.html',{width:1440,height:1000}],['mobile','/nova/index.html',{width:390,height:844}]]){
    const context=await browser.newContext({viewport,serviceWorkers:'block',acceptDownloads:true});
    await context.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');},fixture.token);
    const page=await context.newPage();pageAtFailure=page;page.on('pageerror',error=>report.errors.push({id,message:error.message}));
@@ -163,7 +163,7 @@ async function main(){
   }
   await require('../tests/helpers/evolution-layout-draft-browser.cjs')({browser,fixture});
   const viewer=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});await viewer.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');},fixture.viewerToken);
-  const p=await viewer.newPage();await p.goto(origin+'/m#/lab/evolution');await p.getByText('需要研究编辑权限',{exact:true}).waitFor();assert.equal(await p.locator('.fy-evolution').count(),0);await viewer.close();
+  const p=await viewer.newPage();await p.goto(origin+'/nova/index.html#/lab/evolution');await p.getByText('需要研究编辑权限',{exact:true}).waitFor();assert.equal(await p.locator('.fy-evolution').count(),0);await viewer.close();
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));report.checks.push('viewer cannot render or export private report','real desktop/mobile diagnostic and export','stale CAS preserves local draft','private report never put into URL credentials');
   fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({ok:true,output,...report}));
  }catch(error){if(pageAtFailure&&!pageAtFailure.isClosed()){await pageAtFailure.screenshot({path:path.join(output,'failure.png'),fullPage:false});fs.writeFileSync(path.join(output,'failure.html'),await pageAtFailure.content());}fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({message:error.message,stack:error.stack,report,server:fixture?.logs().slice(-1800)},null,2));throw error;}

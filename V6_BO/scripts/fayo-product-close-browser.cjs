@@ -37,7 +37,7 @@ async function run(){
    page.on('request',r=>{if(new URL(r.url()).pathname==='/api/push-log'&&r.method()==='GET')requestIds.set(r,++requestCount);});
    page.on('pageerror',e=>errors.push(e.message));
    page.on('response',r=>{if(new URL(r.url()).pathname==='/api/push-log'&&r.request().method()==='GET')reads.push(r.status());});
-   await page.goto(origin+(width===390?'/m':'/')+'#/inbox/push');
+   await page.goto(origin+'/nova/index.html'+'#/inbox/push');
    const invalid=page.locator('.fy-push-record').filter({has:page.getByRole('heading',{name:'合成错误日期记录',exact:true})});
    await invalid.waitFor();
    assert.match(await invalid.innerText(),/流水时间 时间未知/);

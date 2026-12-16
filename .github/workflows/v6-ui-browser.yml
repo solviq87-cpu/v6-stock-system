@@ -173,6 +173,7 @@ jobs:
           FAYO_RADAR_QA_DIR: ${{ runner.temp }}/v6-ui-report/opportunity-radar
           FAYO_RADAR_CARD_QA_DIR: ${{ runner.temp }}/v6-ui-report/radar-card
           V6_UI_SCREENSHOTS: '1'
+          FAYO_CI_BROWSER_WORKERS: '2'
         run: |
           set -euo pipefail
           # Ubuntu 24.04 permits userns creation but denies capabilities inside

@@ -6,8 +6,8 @@ const CACHE_PREFIX = 'quant-dashboard-m-';
 // (covers APP_VER, PRECACHE and every precached asset). Do not hand-edit it:
 // after touching public/ assets run `node scripts/sw-cache-version.js --write`;
 // `--check` fails when the hash is stale.
-const CACHE_NAME = CACHE_PREFIX + APP_VER + '-h-543e26ea76bf';
-const PRECACHE = ["/","/m","/manifest.json","/nova/mark.svg","/nova/product-shell.css","/nova/decision-brief.css","/nova/product-workspaces.mjs","/nova/decision-brief.mjs","/nova/daily-pick-review.mjs","/nova/capital-policy-workspaces.mjs","/nova/fayo.css?v=20261212am-unified-acceptance1","/nova/app.js?v=20261212am-unified-acceptance1","/nova/client.js","/nova/ui.js","/nova/push-log-readout.mjs","/nova/mobile-viewport.mjs","/nova/account-readout.mjs","/nova/opportunity-radar.js","/nova/radar-receipt-view.mjs","/nova/radar-cohort-view.mjs","/nova/discovery-map.mjs","/nova/treemap-binary.mjs","/nova/relative-charts.mjs","/nova/market.js","/nova/stock-daily-facts.mjs","/nova/market-evidence.js","/nova/review-pool.js","/nova/terminal-workbench.js","/nova/cockpit-centers.mjs","/nova/home-layout.js","/nova/home-session.mjs","/nova/home-pick-readout.mjs","/nova/system-picks.mjs","/nova/stock-timeline.js","/nova/close-review.js","/nova/tactics-view.js","/nova/tactics.js","/nova/evolution-view.js","/nova/research-status-card.mjs","/nova/deep-research.js","/nova/automatic-research.js","/nova/native-pattern-readout.mjs","/nova/research-card-archive.mjs","/nova/stock-roles.js","/nova/dabanke-view.js","/nova/shortline/context.mjs","/nova/decision-view.mjs","/nova/card-system.mjs","/nova/station-cards.mjs","/nova/published-research-contract.mjs","/nova/published-research-data.mjs","/nova/published-research-view.mjs","/nova/sealed-research-data.mjs","/nova/dividend-evidence-view.mjs","/nova/sealed-research-catalogue.mjs","/nova/similar-case-readout.mjs","/nova/mainline-readout.mjs","/nova/shortline-theme.css","/nova/review-day-series.mjs","/nova/frozen-opportunities.mjs","/nova/producer-review-readout.mjs","/nova/producer-review-contract.mjs","/nova/producer-strategy-evaluation.mjs","/nova/linked-stock-chart.mjs","/nova/historical-candle-chart.mjs","/nova/research-workbench.mjs","/nova/workbench-sync.mjs","/nova/workbench-editor.mjs","/nova/workbench-layout.mjs","/nova/daily-candle-chart.mjs","/nova/decision-sector-context.mjs","/nova/execution-evidence.mjs","/nova/shortline/sample-quality.js","/nova/shortline/sample-quality.mjs","/nova/shortline/pressure.js","/nova/shortline/pressure.mjs","/nova/shortline/numeric-factors.js","/nova/shortline/numeric-factors.mjs","/nova/decision-mini-kline.mjs","/nova/decision-model.mjs","/nova/command-selection.mjs","/nova/intelligence-view.mjs","/nova/evidence-workbench.mjs","/nova/forecast-horizon-view.mjs","/nova/event-research.mjs","/nova/research-review.mjs","/nova/risk-workbench-view.mjs","/nova/risk-workbench-read-scope.mjs","/nova/index-continuity-view.mjs","/nova/market-expansion-view.mjs","/nova/turnover-crowding-view.mjs","/nova/participation-lifecycle.js","/nova/opportunity-map.mjs","/nova/opportunity-watch.mjs","/nova/tianshu.html","/nova/tianshu-session.mjs"];
+const CACHE_NAME = CACHE_PREFIX + APP_VER + '-h-d9b049bb40ff';
+const PRECACHE = ["/","/m","/manifest.json","/nova/mark.svg","/nova/product-shell.css","/nova/decision-brief.css","/nova/product-workspaces.mjs","/nova/decision-brief.mjs","/nova/daily-pick-review.mjs","/nova/capital-policy-workspaces.mjs","/nova/fayo.css?v=20261212am-unified-acceptance1","/nova/app.js?v=20261212am-unified-acceptance1","/nova/client.js","/nova/ui.js","/nova/push-log-readout.mjs","/nova/mobile-viewport.mjs","/nova/account-readout.mjs","/nova/opportunity-radar.js","/nova/radar-receipt-view.mjs","/nova/radar-cohort-view.mjs","/nova/discovery-map.mjs","/nova/treemap-binary.mjs","/nova/relative-charts.mjs","/nova/market.js","/nova/stock-daily-facts.mjs","/nova/market-evidence.js","/nova/review-pool.js","/nova/terminal-workbench.js","/nova/cockpit-centers.mjs","/nova/home-layout.js","/nova/home-session.mjs","/nova/home-pick-readout.mjs","/nova/system-picks.mjs","/nova/stock-timeline.js","/nova/close-review.js","/nova/tactics-view.js","/nova/tactics.js","/nova/evolution-view.js","/nova/research-status-card.mjs","/nova/deep-research.js","/nova/automatic-research.js","/nova/native-pattern-readout.mjs","/nova/research-card-archive.mjs","/nova/stock-roles.js","/nova/dabanke-view.js","/nova/shortline/context.mjs","/nova/decision-view.mjs","/nova/card-system.mjs","/nova/station-cards.mjs","/nova/published-research-contract.mjs","/nova/published-research-data.mjs","/nova/published-research-view.mjs","/nova/sealed-research-data.mjs","/nova/dividend-evidence-view.mjs","/nova/sealed-research-catalogue.mjs","/nova/similar-case-readout.mjs","/nova/mainline-readout.mjs","/nova/shortline-theme.css","/nova/review-day-series.mjs","/nova/frozen-opportunities.mjs","/nova/producer-review-readout.mjs","/nova/producer-review-contract.mjs","/nova/producer-strategy-evaluation.mjs","/nova/linked-stock-chart.mjs","/nova/historical-candle-chart.mjs","/nova/research-workbench.mjs","/nova/workbench-sync.mjs","/nova/workbench-editor.mjs","/nova/workbench-layout.mjs","/nova/daily-candle-chart.mjs","/nova/decision-sector-context.mjs","/nova/execution-evidence.mjs","/nova/shortline/sample-quality.js","/nova/shortline/sample-quality.mjs","/nova/shortline/pressure.js","/nova/shortline/pressure.mjs","/nova/shortline/numeric-factors.js","/nova/shortline/numeric-factors.mjs","/nova/decision-mini-kline.mjs","/nova/decision-model.mjs","/nova/command-selection.mjs","/nova/intelligence-view.mjs","/nova/evidence-workbench.mjs","/nova/forecast-horizon-view.mjs","/nova/event-research.mjs","/nova/research-review.mjs","/nova/risk-workbench-view.mjs","/nova/risk-workbench-read-scope.mjs","/nova/index-continuity-view.mjs","/nova/market-expansion-view.mjs","/nova/turnover-crowding-view.mjs","/nova/participation-lifecycle.js","/nova/opportunity-map.mjs","/nova/opportunity-watch.mjs","/nova/index.html","/nova/tianshu.html","/nova/tianshu-session.mjs"];
 
 self.addEventListener('install', event => {
   // A fresh cache name alone cannot invalidate the browser HTTP cache. Re-fetch
@@ -45,7 +45,7 @@ async function networkOnly(request) {
   }
 }
 
-async function publicShell(request) {
+async function publicShell(request, authenticationReturn = false) {
   try {
     // Revalidate even unchanged resource URLs. A cache-first worker previously
     // kept old CSS/JS alive after a successful server deployment.
@@ -64,7 +64,7 @@ async function publicShell(request) {
       await caches.delete(CACHE_NAME).catch(() => {});
       return response;
     }
-    if (response.status === 200 && response.type !== 'opaque') {
+    if (response.status === 200 && response.type !== 'opaque' && !authenticationReturn) {
       try {
         const cache = await caches.open(CACHE_NAME);
         await cache.put(request, response.clone());
@@ -74,6 +74,17 @@ async function publicShell(request) {
   } catch (_) {
     try {
       const cache = await caches.open(CACHE_NAME);
+      if (authenticationReturn) return (await cache.match('/nova/index.html')) || unavailable();
+      // A disconnected first navigation must show the safe authentication
+      // shell; the live document cannot establish a server-backed identity.
+      const pathname = new URL(request.url).pathname;
+      if (request.mode === 'navigate' && ['/', '/m', '/index.html', '/mobile.html'].includes(pathname)) {
+        if (!(await cache.match('/nova/index.html'))) return unavailable();
+        return new Response(null, {status:302, headers:{
+          Location:new URL('/nova/index.html?fayoReturn=tianshu', self.location.origin).href,
+          'Cache-Control':'no-store'
+        }});
+      }
       return (await cache.match(request)) || unavailable();
     } catch (_) { return unavailable(); }
   } finally {
@@ -93,6 +104,12 @@ self.addEventListener('fetch', event => {
     return;
   }
   const entry = ['/', '/index.html', '/m', '/mobile.html'].includes(url.pathname);
+  // This fixed handoff never caches query responses or arbitrary return URLs.
+  if (request.mode === 'navigate' && url.pathname === '/nova/index.html' &&
+      [...url.searchParams.keys()].length === 1 && url.searchParams.get('fayoReturn') === 'tianshu') {
+    event.respondWith(publicShell(request, true));
+    return;
+  }
   const asset = /\.(?:html|mjs|js|css|png|jpg|jpeg|gif|svg|woff2?|ico)$/.test(url.pathname) ||
     url.pathname === '/manifest.json';
   if (entry || asset) {

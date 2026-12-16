@@ -3,13 +3,13 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {pathToFileURL}=require('node:url');
 const {createFixture}=require('./helpers/v6-studio-fixture');
 const root=path.resolve(__dirname,'..');
-async function adapter(t,{invalid=false,apiBase=''}={}){
+async function adapter(t,{invalid=false,apiBase='',search=''}={}){
  const f=await createFixture({count:2});t.after(()=>f.close());
  const prior=Object.fromEntries(['location','localStorage','document','fetch'].map(k=>[k,global[k]]));
  t.after(()=>{for(const [k,v]of Object.entries(prior)){if(v===undefined)delete global[k];else global[k]=v;}});
  const values=new Map([['qd_device',invalid?'invalid-fixture-token':f.token],['qd_role','edit']]),redirects=[],requests=[];
  const storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
- const origin='http://127.0.0.1:'+f.port,location={origin,href:origin+'/nova/tianshu.html?live=1',pathname:'/nova/tianshu.html',search:'?live=1',replace:p=>redirects.push(p)};
+ const origin='http://127.0.0.1:'+f.port,location={origin,href:origin+'/nova/tianshu.html'+search,pathname:'/nova/tianshu.html',search,replace:p=>redirects.push(p)};
  global.location=location;global.localStorage=storage;global.document={body:{textContent:'private fixture view'}};
  global.fetch=(url,options)=>{requests.push(new URL(url,origin).origin);return prior.fetch(url,options);};
  const native=await import(pathToFileURL(path.join(root,'public/nova/tianshu-session.mjs')).href);
@@ -21,7 +21,7 @@ async function adapter(t,{invalid=false,apiBase=''}={}){
  const ctx={location,localStorage:storage,document:global.document,console,setTimeout,clearTimeout,URLSearchParams,URL,AbortController,Date,__nativeSessionModule:native};ctx.window=ctx;
  vm.createContext(ctx);vm.runInContext(source.replace(marker,'Promise.resolve(__nativeSessionModule)'),ctx,{timeout:1000});
  ctx.TIANSHU_CONFIG.apiBase=apiBase;
- return {f,api:ctx.TianShuAPI,values,redirects,requests,native};
+ return {f,api:ctx.TianShuAPI,config:ctx.TIANSHU_CONFIG,values,redirects,requests,native};
 }
 test('TianShu consumes the existing edit session through the original client and a real local HTTP backend',async t=>{
  const a=await adapter(t),baseline=await a.f.request('/api/holdings?view=declared');assert.equal(baseline.body.ok,true);
@@ -65,4 +65,24 @@ test('push self-test uses the session transport and requires explicit acceptance
  const otp=await a.api.testPush();assert.equal(otp.error.code,'OTP_REQUIRED');assert.equal(otp.error.purpose,'test-fixture');
  global.fetch=async()=>{throw Error('fixture uncertain network failure');};
  const uncertain=await a.api.testPush();assert.equal(uncertain.status,'error');assert.match(uncertain.error.message,/先回读.*勿盲目重试/);assert.equal(calls,6);
+});
+
+test('formal aliases serve the exact TianShu document and use real APIs without a live query',async t=>{
+ const a=await adapter(t);assert.equal(a.config.mode,'live');
+ const page=fs.readFileSync(path.join(root,'public/nova/tianshu.html'),'utf8');
+ const server=fs.readFileSync(path.join(root,'server.js'),'utf8');
+ const list=server.match(/const fayoEntries = new Set\(\[([^\]]+)\]\)/)[1];
+ const aliases=[...list.matchAll(/'([^']+)'/g)].map(m=>m[1]);assert.equal(aliases.length,16);
+ for(const alias of aliases){const r=await a.f.request(alias);assert.equal(r.status,200,alias);assert.equal(r.raw,page,alias);}
+ const identity=await a.api.auth.me();assert.equal(identity.status,'ok');assert.equal(identity.data.identity.role,'编辑身份');
+ const auth=await a.f.request('/nova/index.html?fayoReturn=tianshu');assert.equal(auth.status,200);assert.notEqual(auth.raw,page);assert.match(auth.raw,/\/nova\/app\.js/);
+});
+test('demonstration mode requires an explicit choice and remains marked as simulation',async t=>{
+ const a=await adapter(t,{search:'?mode=mock'});assert.equal(a.config.mode,'mock');
+ const result=await a.api.testPush();assert.equal(result.data.simulated,true);assert.equal(a.requests.length,0);
+});
+
+test('a nested URL parameter cannot accidentally select demonstration mode',async t=>{
+ const a=await adapter(t,{search:'?next=/foo?mode=mock'});assert.equal(a.config.mode,'live');
+ const result=await a.api.auth.me();assert.equal(result.status,'ok');assert.equal(result.data.identity.name,'当前会话');
 });

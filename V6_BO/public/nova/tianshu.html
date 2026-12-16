@@ -4,7 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>天枢智策 · 界面原型</title>
+<meta name="application-version" content="20261212am">
+<meta name="frontend-revision" content="tianshu-20261216-live1">
+<link rel="manifest" href="/manifest.json">
+<title>天枢智策 · 绯曜 FAYO</title>
 <style>
 /* ============================================================
    天枢智策 · 单文件结构（便于导出进仓库 V6_BO/public/nova 集成）
@@ -1736,7 +1739,9 @@ body.mobi .bind-row .cell::before{content:attr(data-label);display:inline-block;
 window.TIANSHU_CONFIG = window.TIANSHU_CONFIG || {
   apiBase: (function(){ try{ var v=new URLSearchParams(location.search).get("apiBase")||"";
     return /^https:\/\//.test(v)?v.replace(/\/+$/,""):""; }catch(e){ return ""; } })(),
-  mode: (typeof location!=="undefined" && /[?&](live=1|mode=live)/.test(location.search)) ? "live" : "mock",
+  mode: (function(){try{var q=new URLSearchParams(location.search);
+    return q.get("mock")==="1"||q.get("mode")==="mock"?"mock":"live";
+  }catch(e){return "live";}})(),
   refresh: { focus: 5000, sector: 60000, market: 90000 },
   endpoints: {
     state: "/api/state",                              /* 已核对存在：快照/状态（dashboard 指数等） */
@@ -2610,7 +2615,11 @@ window.TIANSHU_CLUES = [
    不直接 fetch、不写死行情数据；live 未接通时保留旧值标过期。
    ============================================================ */
 (async function(){
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
+var bootView = document.getElementById("identityName");
 var boot = await TianShuAPI.bootstrap();
+// A locked/expired bootstrap can clear the view before navigation commits.
+if(!bootView || !bootView.isConnected)return;
 function bootData(env, fallback){ return (env && env.status !== "error" && env.data) ? env.data : fallback; }
 var _mkt = bootData(boot.market, {}), _opp = bootData(boot.opportunities, {});
 var STOCKS = _opp.stocks || [], STOCK_STATUS = _opp.stockStatus || [], STOCK_FRESH = _opp.stockFresh || [];
@@ -4095,7 +4104,7 @@ async function setDataMode(mode){
   /* 切模式整页重载重新 bootstrap，避免 live 下半屏演示数据 */
   var base=$("#apiBaseInput").value.trim();
   /* 自定义 apiBase 同样整页重载，避免演示数据残留与旧身份在途操作 */
-  location.search=mode==="live"?("?live=1"+(base?"&apiBase="+encodeURIComponent(base):"")):"";return;
+  location.search=mode==="live"?("?live=1"+(base?"&apiBase="+encodeURIComponent(base):"")):"?mode=mock";return;
   TIANSHU_CONFIG.mode=mode;
   TIANSHU_CONFIG.apiBase=$("#apiBaseInput").value.trim();
   renderModeUI();

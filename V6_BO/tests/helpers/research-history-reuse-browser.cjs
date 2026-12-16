@@ -29,7 +29,7 @@ const historyLabel='同类历史样本后来怎样？';
      const url=new URL(request.url());
      if(url.pathname===evidencePath)historyRequests.push({method:request.method(),query:Object.fromEntries(url.searchParams)});
     });
-    await page.goto(origin+(width===390?'/m':'/')+'#/lab/records',{waitUntil:'domcontentloaded'});
+    await page.goto(origin+'/nova/index.html'+'#/lab/records',{waitUntil:'domcontentloaded'});
     const read=page.getByRole('button',{name:'读取研究档案',exact:true});
     const manualRead=page.waitForResponse(response=>new URL(response.url()).pathname==='/api/research/workspace');
     await read.click();await manualRead;

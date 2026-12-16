@@ -84,7 +84,7 @@ async function run(){
    page.on('request',r=>{const u=new URL(r.url());if(u.origin===origin&&r.method()==='GET'&&['/api/research/deep','/api/decision-center/pick-review'].includes(u.pathname))started.push(u.pathname);});
    page.on('response',r=>{const u=new URL(r.url());if(u.origin===origin&&r.request().method()==='GET'&&['/api/research/deep','/api/decision-center/pick-review'].includes(u.pathname))reads.push(r.json().then(body=>({path:u.pathname,status:r.status(),ok:body.ok===true})));});
    const readCount=async p=>(await Promise.all(reads)).filter(r=>r.path===p&&r.status===200&&r.ok).length;
-   page.on('pageerror',e=>errors.push(e.message));await page.goto(origin+(width===390?'/m':'/')+'#/lab/desk');
+   page.on('pageerror',e=>errors.push(e.message));await page.goto(origin+'/nova/index.html'+'#/lab/desk');
    const panel=page.locator('[data-deep-research]');await readCurrent(panel,page);
    await panel.getByLabel('深度研究主题',{exact:true}).selectOption('portfolio');await panel.getByText('原历史证据与描述性参照',{exact:true}).click();
    if(process.env.FAYO_EVIDENCE_BASELINE==='1'){
@@ -101,7 +101,7 @@ async function run(){
    if(width===390){const wrap=quality.locator('.fy-table-wrap').first();await wrap.evaluate(el=>{el.scrollLeft=el.scrollWidth;});assert.ok(await wrap.evaluate(el=>el.scrollWidth<=el.clientWidth||el.scrollLeft>0),'narrow matrix must permit horizontal reading inside its original table');}
    assert.equal(await readCount('/api/research/deep'),deepReadsBefore,'folds must not add a completed deep GET');assert.equal(started.filter(p=>p==='/api/research/deep').length,deepStartsBefore,'folds must not start another deep GET, including a failed attempt');
    if(out)await quality.screenshot({path:path.join(out,'covariance-private-'+width+'.png')});
-   await page.goto(origin+(width===390?'/m':'/')+'#/opportunities/intraday');const review=page.getByRole('region',{name:'盘中新机会'});
+   await page.goto(origin+'/nova/index.html'+'#/opportunities/intraday');const review=page.getByRole('region',{name:'盘中新机会'});
    await review.locator('summary').filter({hasText:'上一交易日选股复盘'}).click();await review.getByLabel('冻结名单日期',{exact:true}).fill(day);
    await review.getByRole('heading',{name:/600000.*首次入选/}).waitFor();const reviewReadsBefore=await readCount('/api/decision-center/pick-review');assert.ok(reviewReadsBefore>0,'must observe this page completed a successful original private pick GET');const reviewStartsBefore=started.filter(p=>p==='/api/decision-center/pick-review').length;const manualCard=review.locator('article').filter({has:page.getByRole('heading',{name:/600000.*首次入选/})});await manualCard.locator('[data-observation-execution] summary').click();
    const manualDetail=manualCard.locator('[data-observation-execution]');assert.match(await manualDetail.innerText(),/人工对账净盈亏 67\.00 元/);assert.match(await manualDetail.innerText(),/原模拟账本净收益：未知/);assert.match(await manualDetail.innerText(),/交易所申报：未知/);
@@ -122,20 +122,20 @@ async function run(){
    const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
    await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
    await context.addInitScript(({token,now})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');const D=Date;globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{token:app.token,now});
-   const page=await context.newPage();await page.goto(origin+(width===390?'/m':'/')+'#/lab/desk');const panel=page.locator('[data-deep-research]');
+   const page=await context.newPage();await page.goto(origin+'/nova/index.html'+'#/lab/desk');const panel=page.locator('[data-deep-research]');
    await readCurrent(panel,page);await panel.getByLabel('深度研究主题',{exact:true}).selectOption('portfolio');await panel.getByText('原历史证据与描述性参照',{exact:true}).click();
    const quality=panel.locator('[data-covariance-diagnostics]');await quality.locator('summary').first().click();assert.match(await quality.innerText(),/共同窗口协方差质量未知/);assert.equal(await quality.locator('table').count(),0);if(out)await quality.screenshot({path:path.join(out,'covariance-missing-'+width+'.png')});missingViews.push({width,originalReportRead:true,unknownRendered:true,matrixCount:0});await context.close();
    for(const authorization of [{role:'view',token:viewToken},{role:'anonymous',token:''}]){
     const denied=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
     await denied.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
     await denied.addInitScript(({token,now})=>{if(token){localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');}const D=Date;globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{...authorization,now});
-    const restricted=await denied.newPage();await restricted.goto(origin+(width===390?'/m':'/')+'#/lab/desk');
+    const restricted=await denied.newPage();await restricted.goto(origin+'/nova/index.html'+'#/lab/desk');
     if(authorization.role==='view'){
      const original=restricted.locator('[data-deep-research]');await original.getByText('需要原编辑者身份才能读取私有研究。',{exact:true}).waitFor();assert.equal(await original.getByRole('button',{name:'读取当前证据',exact:true}).isDisabled(),true);
      assert.equal(await original.locator('[data-covariance-diagnostics]').count(),0);
     }else await restricted.getByLabel('登录身份',{exact:true}).waitFor();
     assert.doesNotMatch(await restricted.locator('body').innerText(),/人工对账净盈亏 67|original-calendar-aligned-gross/);
-    await restricted.goto(origin+(width===390?'/m':'/')+'#/opportunities/intraday');
+    await restricted.goto(origin+'/nova/index.html'+'#/opportunities/intraday');
     if(authorization.role==='view')await restricted.getByRole('region',{name:'盘中新机会'}).waitFor();else await restricted.getByLabel('登录身份',{exact:true}).waitFor();
     assert.equal(await restricted.locator('[data-observation-execution]').count(),0);assert.equal(await restricted.getByLabel('冻结名单日期',{exact:true}).count(),0);assert.doesNotMatch(await restricted.locator('body').innerText(),/人工对账净盈亏 67/);
     negativeViews.push({width,role:authorization.role,mountedBoundary:authorization.role==='view'?'readonly-deep-and-public-radar':'original-login-gate',privateFieldsAbsent:true});await denied.close();

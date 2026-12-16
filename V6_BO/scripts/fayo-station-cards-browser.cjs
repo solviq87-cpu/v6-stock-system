@@ -17,7 +17,7 @@ const routes=process.env.FAYO_STATION_ROUTES?process.env.FAYO_STATION_ROUTES.spl
    await context.addInitScript(({token,theme})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');localStorage.setItem('fayo-ui-theme-v2',theme);},{token:fixture.token,theme});
    const page=await context.newPage();activePage=page;page.on('pageerror',e=>errors.push({width,theme,error:e.message,route:page.url().split('#')[1]}));
    await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
-   await page.goto(origin+(width===390?'/m':'/'));await page.locator('.fy-main').waitFor();
+   await page.goto(origin+'/nova/index.html');await page.locator('.fy-main').waitFor();
    const searchLabel=page.getByRole('button',{name:'搜索股票与功能',exact:true}).locator('span');
    assert.ok((await searchLabel.boundingBox()).height<=13,'explicit search label stays on one line');
    for(const route of routes){

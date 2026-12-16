@@ -30,7 +30,7 @@ test('CLI --check passes on the committed tree and writes nothing', () => {
 function fixture() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sw-cache-'));
   fs.mkdirSync(path.join(dir, 'nova'));
-  fs.writeFileSync(path.join(dir, 'nova/index.html'), '<html>shell v1</html>');
+  fs.writeFileSync(path.join(dir, 'nova/tianshu.html'), '<html>shell v1</html>');
   fs.writeFileSync(path.join(dir, 'nova/app.js'), 'console.log(1);');
   fs.writeFileSync(path.join(dir, 'manifest.json'), '{}');
   const source = [
@@ -51,7 +51,7 @@ test('changing a precached asset changes the cache hash; unchanged tree is deter
     fs.writeFileSync(path.join(dir, 'nova/app.js'), 'console.log(2);');
     const afterAsset = sw.computeCacheHash({ publicDir: dir, swSource: source });
     assert.notEqual(afterAsset, first, 'asset change must change cache name');
-    fs.writeFileSync(path.join(dir, 'nova/index.html'), '<html>shell v2</html>');
+    fs.writeFileSync(path.join(dir, 'nova/tianshu.html'), '<html>shell v2</html>');
     assert.notEqual(sw.computeCacheHash({ publicDir: dir, swSource: source }), afterAsset,
       'entry shell (/, /m) change must change cache name');
     const logicChanged = source.replace("addEventListener('install'", "addEventListener('activate'");
@@ -76,8 +76,8 @@ test('missing precache asset fails closed instead of hashing air', () => {
 });
 
 test('assetPathFor maps entry aliases and strips cache-busting queries', () => {
-  assert.equal(sw.assetPathFor('/'), 'nova/index.html');
-  assert.equal(sw.assetPathFor('/m'), 'nova/index.html');
+  assert.equal(sw.assetPathFor('/'), 'nova/tianshu.html');
+  assert.equal(sw.assetPathFor('/m'), 'nova/tianshu.html');
   assert.equal(sw.assetPathFor('/nova/app.js?v=20261212am-x'), 'nova/app.js');
   assert.equal(sw.assetPathFor('/manifest.json'), 'manifest.json');
 });

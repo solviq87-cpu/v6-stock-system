@@ -35,12 +35,14 @@ function regularBytes(file, limit = 8 * 1024 * 1024) {
 
 function sourceVersions(appRoot) {
   const text = file => { try { return regularBytes(path.join(appRoot, file), 4 * 1024 * 1024).toString('utf8'); } catch { return ''; } };
-  const server = text('server.js'), page = text('public/nova/index.html'), sw = text('public/sw.js');
+  const server = text('server.js'), sw = text('public/sw.js');
+  const entryMatch = /if\s*\(fayoEntries\.has\(p\)\)\s*p\s*=\s*['"](\/nova\/(?:index|tianshu)\.html)['"]/.exec(server);
+  const page = text('public' + (entryMatch?.[1] || '/nova/index.html'));
   const appVersion = /\bconst\s+APP_VER\s*=\s*['"]([A-Za-z0-9._-]+)['"]/.exec(server)?.[1] || null;
   const frontendVersion = /<meta\s+name=["']application-version["']\s+content=["']([A-Za-z0-9._-]+)["']/.exec(page)?.[1] || null;
   const frontendRevision = /<meta\s+name=["']frontend-revision["']\s+content=["']([A-Za-z0-9._-]+)["']/.exec(page)?.[1] || null;
   const serviceWorkerVersion = /\bconst\s+APP_VER\s*=\s*['"]([A-Za-z0-9._-]+)['"]/.exec(sw)?.[1] || null;
-  const sharedEntry = /if\s*\(fayoEntries\.has\(p\)\)\s*p\s*=\s*['"]\/nova\/index\.html['"]/.test(server);
+  const sharedEntry = !!entryMatch;
   return {appVersion, frontendVersion, frontendRevision, serviceWorkerVersion,
     desktopAndMobileShareEntry: sharedEntry,
     compatible: !!(appVersion && frontendRevision && appVersion === frontendVersion && appVersion === serviceWorkerVersion && sharedEntry),

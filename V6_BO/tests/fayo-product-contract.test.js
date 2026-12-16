@@ -16,13 +16,13 @@ test('every existing product entry serves the independent FAYO application witho
    assert.equal(response.status,200,entry+' keeps its public application shell');
    assert.match(response.headers['content-type'],/text\/html/,entry);
    assert.match(response.raw,/绯曜|FAYO/i,entry+' new product identity');
-   assert.match(response.raw,/\/nova\/app\.js/,entry+' native app entry');
-   assert.match(response.raw,/\/nova\/fayo\.css/,entry+' independent visual system');
+   assert.match(response.raw,/\/nova\/tianshu-session\.mjs/,entry+' TianShu session entry');
+   assert.equal(response.raw,fs.readFileSync(path.join(__dirname,'../public/nova/tianshu.html'),'utf8'),entry+' complete approved document and inline visual system');
    assert.doesNotMatch(response.raw,/<iframe\b|\/assets\/(?:app|terminal-dashboard|unified-workspace|original-workspace|v6-design|reference-match)\.(?:js|css)/i,entry+' must not embed or reskin the old frontend');
    assert.doesNotMatch(response.raw,/studio-fixture-only-password|synthetic-context-editor/,entry+' public shell has no account data');
    assert.match(response.headers['cache-control'],/no-store/,entry+' deployment updates must revalidate');
   }
-  for(const resource of ['/nova/app.js','/nova/client.js','/nova/ui.js','/nova/market.js','/nova/research.js','/nova/operations.js','/nova/fayo.css']){
+  for(const resource of ['/nova/tianshu-session.mjs','/nova/app.js','/nova/client.js','/nova/ui.js','/nova/market.js','/nova/research.js','/nova/operations.js','/nova/fayo.css']){
    const response=await service.request(resource,'GET',null,'');
    assert.equal(response.status,200,resource+' is served as an independent module');
    assert.match(response.headers['cache-control'],/no-store/,resource+' is not stuck behind the old worker cache');

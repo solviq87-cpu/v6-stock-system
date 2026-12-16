@@ -28,7 +28,7 @@ async function check(browser,width){
    return r.continue();
   });
   const select=page.getByRole('combobox',{name:'当前研究账户'}),sheet=page.locator('.sheet-body');
-  await page.goto(origin+'/#/lab/shortline-setup',{waitUntil:'domcontentloaded'});
+  await page.goto(origin+'/nova/index.html#/lab/shortline-setup',{waitUntil:'domcontentloaded'});
   await sheet.getByText('主研究账户 · 开始使用').waitFor();
   assert.match(await sheet.innerText(),/已有 0 根 K 线、0 笔交易、0 条校验/);
   assert.equal(await select.inputValue(),'main');

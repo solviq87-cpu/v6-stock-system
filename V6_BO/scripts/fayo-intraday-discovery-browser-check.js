@@ -92,7 +92,7 @@ function instrument({token,offset}){
    evidenceArchiveStatus:'archived',qualityEvidence:{canNotify:true},logic:'隔离冻结条件'}],quotes:[q]});
 
   const frozenArchive=archive.view({day:'2026-11-30',quotes:[q]}).items[0];
-  for(const [width,route] of [[1440,'/#/pulse/overview'],[390,'/m#/opportunities/intraday']]){
+  for(const [width,route] of [[1440,'/nova/index.html#/pulse/overview'],[390,'/nova/index.html#/opportunities/intraday']]){
    const context=await browser.newContext({viewport:{width,height:850},serviceWorkers:'block'});
    await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
    await context.addInitScript(instrument,{token:f.token,offset});
@@ -120,7 +120,7 @@ function instrument({token,offset}){
   }));
   // The full radar shares its archive with the home preview on both clients.
   for(const {page,width} of clients){
-   await page.goto(origin+(width===390?'/m':'/')+'#/opportunities/intraday');
+   await page.goto(origin+'/nova/index.html'+'#/opportunities/intraday');
    const radar=page.getByRole('region',{name:'盘中新机会',exact:true});
    await radar.getByText('机会热力图',{exact:true}).click();
    await radar.getByLabel('机会分组').selectOption('stage');
@@ -165,7 +165,7 @@ function instrument({token,offset}){
    await page.getByRole('button',{name:'关闭股票研究面板'}).click();
    await radar.getByRole('button',{name:'返回当日机会'}).click();
    await record.waitFor();
-   const linked=new URL(origin+(width===390?'/m':'/')+'#/opportunities/intraday');
+   const linked=new URL(origin+'/nova/index.html'+'#/opportunities/intraday');
    linked.search=new URLSearchParams({symbol:'600322',day:'2026-11-30',signal:frozenArchive.stateEvidenceId});
    await page.goto(linked.href);await radar.getByRole('button',{name:'读取通知引用的冻结依据'}).click();
    await radar.getByText(/original-candidate-observation/).last().waitFor();

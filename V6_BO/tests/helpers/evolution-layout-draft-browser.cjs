@@ -22,7 +22,7 @@ module.exports=async({browser,fixture:provided,publicRoot,widths=[320,360,375,39
    }return route.continue();
   });
   try{
-   await page.goto(origin+'/#/lab/evolution');const root=page.locator('.fy-evolution'),save=root.getByRole('button',{name:'保存双端布局',exact:true}),status=root.locator('output');
+   await page.goto(origin+'/nova/index.html#/lab/evolution');const root=page.locator('.fy-evolution'),save=root.getByRole('button',{name:'保存双端布局',exact:true}),status=root.locator('output');
    await page.waitForFunction(()=>[...document.querySelectorAll('.fy-evolution button')].find(b=>b.textContent==='保存双端布局')?.disabled===false);
    await root.locator('details[data-section=lifecycle]').evaluate(el=>el.open=true);await root.getByText('我的布局与筛选模板',{exact:true}).click();
    const search=root.getByRole('searchbox',{name:'候选搜索'}),groupName=root.getByLabel('新分组名称',{exact:true}),codes=root.getByLabel('分组证券代码',{exact:true}),template=root.getByLabel('筛选模板名称',{exact:true}),density=root.getByLabel('显示密度',{exact:true});

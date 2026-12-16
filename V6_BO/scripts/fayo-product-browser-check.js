@@ -32,7 +32,7 @@ async function check() {
         external.push(host);
         return route.abort();
       });
-      await page.goto(origin + (width===390?'/m':'/'));
+      await page.goto(origin + '/nova/index.html');
       await page.locator('.fy-gate input[name=password]').fill(server.password);
       await page.getByRole('button',{name:'进入绯曜',exact:true}).click();
       const heading = page.locator('.fy-product-title h1');

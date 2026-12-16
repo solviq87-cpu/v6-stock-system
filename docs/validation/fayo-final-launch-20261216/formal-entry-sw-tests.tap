@@ -1,0 +1,24 @@
+✔ old worker caches removed on activation without deleting another application cache (56.571615ms)
+✔ unchanged CSS/JS URL refreshes online and only new release shell is used offline (11.836592ms)
+✔ cached private quotes, identity and account are never returned offline (4.485103ms)
+✔ late writes from a retired worker are purged after a current private request (4.279399ms)
+✔ server revocation is returned unchanged; a previous successful API response is never cached (2.939529ms)
+✔ source downloads, credential URLs and Authorization assets never enter offline storage (3.341687ms)
+✔ HTTP errors never silently fall back to old styles and cache quota failure preserves fresh response (3.625078ms)
+✔ private representations evict prior shell copies and unlisted report paths stay network-only (7.232989ms)
+✔ shell revocation purges the whole cached generation, not only the requested URL (7.127653ms)
+✔ identity-varying shell responses are never seeded into offline storage (10.268651ms)
+✔ offline formal navigation uses the same-generation safe authentication shell and keeps API network-only (11.729965ms)
+✔ committed sw.js hash matches precache content (stale-hash gate) (23.932462ms)
+✔ CLI --check passes on the committed tree and writes nothing (103.667296ms)
+✔ changing a precached asset changes the cache hash; unchanged tree is deterministic (2.61202ms)
+✔ missing precache asset fails closed instead of hashing air (2.376576ms)
+✔ assetPathFor maps entry aliases and strips cache-busting queries (0.215737ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 252.615466

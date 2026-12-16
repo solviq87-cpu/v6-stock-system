@@ -39,7 +39,7 @@ async function run(){
       const page=await context.newPage();page.setDefaultTimeout(12000);
       const errors=[],posts=[];page.on('pageerror',error=>errors.push(error.name+': '+error.message));
       page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname==='/api/config')posts.push(request.postDataJSON());});
-      await page.goto(url+(width===390?'/m':'/')+'#/inbox/assistant');
+      await page.goto(url+'/nova/index.html'+'#/inbox/assistant');
       await page.locator('.fy-gate input[name=password]').fill(server.password);
       await page.getByRole('button',{name:'进入绯曜',exact:true}).click();
       const form=page.locator('[data-investment-assistant] form[data-setting-form]');

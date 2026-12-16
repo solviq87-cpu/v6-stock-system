@@ -56,7 +56,7 @@ async function verify({extra,archive,output,decisionId}) {
     fs.mkdirSync(output,{recursive:true});
     browser=await chromium.launch({headless:true,executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox']});
     const views=[];
-    for(const [width,height,route] of [[1536,1000,'/'],[390,844,'/m']]){
+    for(const [width,height,route] of [[1536,1000,'/nova/index.html'],[390,844,'/nova/index.html']]){
       const ctx=await browser.newContext({viewport:{width,height},serviceWorkers:'block'});
       try {
         const page=await ctx.newPage(),external=[],writes=[],reviewResponses=[];

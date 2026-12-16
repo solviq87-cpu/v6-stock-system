@@ -89,7 +89,7 @@ async function run(){
    await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
    await ctx.addInitScript(({token,now})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');const D=Date;globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{token:fixture.token,now});
    const page=await ctx.newPage();page.setDefaultTimeout(12000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(origin+(width===390?'/m':'/'));
+   await page.goto(origin+'/nova/index.html');
    const shell=page.locator('.fy-product-shell');
    if(measureThemes){
     assert.equal(await shell.evaluate(el=>getComputedStyle(el).colorScheme),colorScheme);
@@ -161,7 +161,7 @@ async function run(){
     await viewerContext.addInitScript(({token,now})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');const D=Date;globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{token:fixture.viewerToken,now});
     const viewerPage=await viewerContext.newPage(),viewerRequests=[];
     viewerPage.on('request',req=>{if(isCohort(req.url()))viewerRequests.push(req.url());});
-    await viewerPage.goto(origin+(width===390?'/m':'/')+'#/opportunities/intraday');
+    await viewerPage.goto(origin+'/nova/index.html'+'#/opportunities/intraday');
     const viewerRadar=viewerPage.locator('.fy-opportunity-radar [data-radar-receipt-panel]').last();
     await viewerRadar.waitFor({state:'visible'});
     assert.equal(await viewerRadar.getByText('每日战绩、跨日策略与历史表现观察',{exact:true}).isVisible(),false,'viewer must not see editor cohort panel');
@@ -271,14 +271,14 @@ async function run(){
    // rootSignalId is only the stable candidate identity in this case.
    const signal=linkedRow.stateEvidenceId;assert.match(signal,/^[a-f0-9]{64}$/);
    const link=new URLSearchParams({symbol:'600000',signal,day:'2026-12-02'});
-   await page.goto(origin+(width===390?'/m':'/')+'?'+link+'#/opportunities/intraday');
+   await page.goto(origin+'/nova/index.html'+'?'+link+'#/opportunities/intraday');
    await radar.getByText('通知引用的归档 · 2026-12-02 · '+signal,{exact:true}).waitFor();
    const originalRead=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/signals/evidence'&&new URL(r.url()).searchParams.get('id')===signal);
    await radar.getByRole('button',{name:'读取通知引用的冻结依据',exact:true}).click();
    const originalEvidence=await (await originalRead).json();assert.ok(Array.isArray(originalEvidence.records),JSON.stringify(originalEvidence));assert.ok(originalEvidence.records.some(r=>r.evidence?.signalId===signal&&r.evidence?.code==='600000'),'deep link reads the original signal identity');
    if(out)await capture(radar,'fixture-notification-identity-'+fileTag+'.png');
    link.set('signal','f'.repeat(64));
-   await page.goto(origin+(width===390?'/m':'/')+'?'+link+'#/opportunities/intraday');
+   await page.goto(origin+'/nova/index.html'+'?'+link+'#/opportunities/intraday');
    await radar.getByText('当前日期与权限下未找到通知所引用的机会。',{exact:true}).waitFor();
    assert.equal(await radar.getByRole('button',{name:'读取通知引用的冻结依据',exact:true}).count(),0,'missing historical identity cannot fall back to the latest opportunity');
    results.push({width,colorScheme,...(measureThemes?{probes,focus}:{}),heatGroups:archive.frames.at(-1).groups.length,frames:archive.frames.length,scoreSnapshots:stock.scores.length,drilldown:true,namedGroupTransitions:true,viewerGroupAccessDenied:true,candleClick:true,attributionClick:true,frozenEvidence:true,replayIsolation:true,radarViewRestored:true,focusIdentityIsolated:true,notificationIdentityExact:true,missingNotificationNeverFallsBack:true,cohortEditorNativeRead:true,cohortSamples:cohortCounts.samples,cohortObserved:cohortCounts.observed,cohortUnknown:cohortCounts.unknown,cohortDailyConserved:true,cohortUnknownNotZero:true,cohortScopeCleared:true,cohortInvalidRangeNoRequest:true,cohortViewerDenied:true,cohortNoHorizontalOverflow:true,errors});await ctx.close();

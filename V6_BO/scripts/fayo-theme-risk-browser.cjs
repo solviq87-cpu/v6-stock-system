@@ -22,7 +22,7 @@ async function run(){
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{const u=new URL(r.url());if(u.pathname==='/api/close-review-evidence')reads.push({path:u.pathname+u.search,status:r.status()});
    if(u.pathname==='/nova/close-review.js')assets.push(r.body().then(bytes=>({width,sha256:sha(bytes)})));});
-  await page.goto(origin+(width===390?'/m':'/')+'#/pulse/review');
+  await page.goto(origin+'/nova/index.html'+'#/pulse/review');
   const risk=page.locator('[data-review-section="risks"]'),themes=page.locator('[data-review-section="themes"]');
   await risk.getByRole('heading',{name:'题材炸板观察',exact:true}).waitFor();
   const reader={context,page,risk,themes,width,reads};readers.push(reader);return reader;

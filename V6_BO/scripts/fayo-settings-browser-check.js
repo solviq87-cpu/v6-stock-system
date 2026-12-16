@@ -50,7 +50,7 @@ async function run() {
       page.setDefaultTimeout(10000);
       const errors = [];
       page.on('pageerror', error => errors.push(error.name));
-      await page.goto(url + (width===390?'/m':'/') + '#/settings/security');
+      await page.goto(url + '/nova/index.html' + '#/settings/security');
       await page.locator('.fy-gate input[name=password]').fill(server.password);
       await page.getByRole('button',{name:'进入绯曜',exact:true}).click();
       const phone = page.locator('form').filter({has:page.getByRole('heading',{name:'找回手机号',exact:true})});
@@ -104,7 +104,7 @@ async function run() {
       // The opposite entry uses the same context and persisted backend.
       const opposite=await context.newPage();
       try{
-        await opposite.goto(url+(width===390?'/':'/m')+'#/settings/preferences');
+        await opposite.goto(url+'/nova/index.html'+'#/settings/preferences');
         const otherForm=opposite.locator('form').filter({has:opposite.getByRole('heading',{name:'自动化偏好',exact:true})});
         const otherToggle=otherForm.locator('input[type=checkbox]').first();
         await otherToggle.waitFor();
@@ -141,7 +141,7 @@ async function run() {
         await address.fill('');
         await page.evaluate(value=>navigator.clipboard.writeText(value),fixtureAddress+'/');
         await address.press('Control+v');assert.equal(await address.inputValue(),fixtureAddress+'/');
-        fs.writeFileSync(path.join(qa,'paste-'+width+'.json'),JSON.stringify({width,route:width===390?'/m':'/',
+        fs.writeFileSync(path.join(qa,'paste-'+width+'.json'),JSON.stringify({width,route:'/nova/index.html',
           realChromiumPaste:true,crlfRejected:true,lfRejected:true,trailingSpaceUnchanged:true,
           optionalSlashUnchanged:true,invalidDraftPosts:posts.length}));
         assert.equal(posts.length,0);
@@ -235,7 +235,7 @@ async function run() {
             assert.equal(attempted.length,0,'a rejected paste must never test the inherited original public route');
             assert.equal(await publicAddress.evaluate(e=>e.validity.customError),true);
             fs.writeFileSync(path.join(qa,'saved-route-paste-'+width+'.json'),JSON.stringify({
-              width,entry:width===390?'/m':'/',authorityRevision:expected,postCount:attempted.length,
+              width,entry:'/nova/index.html',authorityRevision:expected,postCount:attempted.length,
               rejectedDraftPreserved:true,publicRouteConfigured:true,configReadStatus:configRead.status()
             },null,2)+'\n');
           }finally{page.off('request',capture);}
@@ -270,7 +270,7 @@ async function run() {
         assert.equal(server.readDeliveries().length,deliveredBefore,'external preference synchronization never sends a message');
         await page.locator('[data-channel-config-kind=private]').screenshot({path:path.join(qa,'candidate-rejection-'+width+'.png')});
         fs.writeFileSync(path.join(qa,'channel-readbacks-'+width+'.json'),JSON.stringify({
-          entry:width===390?'/m':'/',width,afterPublic,afterWrong,privateConfigured:retained.private.configured,
+          entry:'/nova/index.html',width,afterPublic,afterWrong,privateConfigured:retained.private.configured,
           publicConfigured:retained.public.configured,candidatePending:true,privateRejectionVisible:true,
           siblingDraftClearanceVisible:true,mailboxDeltaOnRead:0
         },null,2)+'\n');

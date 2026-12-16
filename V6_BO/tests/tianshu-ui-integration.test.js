@@ -1,6 +1,6 @@
 'use strict';
 // 天枢智策 UI 集成（独立预览页）：完整界面写入 nova/tianshu.html，
-// 不动原 index/mobile 入口；mock 默认标识、live 只走已核对真实路由，
+// 正式入口默认live，显式mock仍标演示；live只走已核对真实路由，
 // 未联调失败显未接通，禁止演示冒充真实。
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
@@ -12,7 +12,7 @@ const srcTree = fs.readdirSync(path.join(root,'src/server')).filter(f=>f.endsWit
 test('tianshu page keeps adapter layer and mock/live honesty', () => {
   assert.match(page, /window\.TIANSHU_CONFIG/);
   assert.match(page, /window\.TianShuAPI/);
-  assert.match(page, /mode:.*live=1.*mock/);
+  assert.match(page, /q\.get\("mock"\)===\s*"1"\|\|q\.get\("mode"\)===\s*"mock"\?"mock":"live"/);
   assert.match(page, /NOT_WIRED|未接通/);
   assert.match(page, /演示/);
   // UI 层不直接 fetch 真实接口（只经适配层 liveGet）
@@ -20,15 +20,17 @@ test('tianshu page keeps adapter layer and mock/live honesty', () => {
 });
 
 test('every filled endpoint exists as a real server route', () => {
-  const block = page.match(/endpoints: \{([\s\S]*?)\n  \}/)[1];
+  const start=page.indexOf('window.TIANSHU_CONFIG = window.TIANSHU_CONFIG || {');
+  assert.ok(start>=0,'runtime configuration exists');
+  const block = page.slice(start).match(/endpoints: \{([\s\S]*?)\n  \}/)[1];
   const paths = [...block.matchAll(/"(\/api\/[^"]+)"/g)].map(m => m[1]);
   assert.ok(paths.length >= 12, 'endpoints filled: ' + paths.length);
   for (const p of paths) assert.ok(server.includes(p) || srcTree.includes(p.split('/').pop()) && server.includes(p.split('/').slice(0,-1).join('/')), 'route exists: ' + p);
 });
 
-test('original homepages untouched by this integration', () => {
-  // 本页为新增文件；原入口仍映射 nova/index.html（server 路由未改）
-  assert.match(server, /fayoEntries\.has\(p\)\) p = '\/nova\/index\.html'/);
+test('formal desktop/mobile entry serves TianShu while original authentication shell remains available', () => {
+  // 用户进入正式首发阶段：所有正式入口切同一新页，原登录壳仍保留。
+  assert.match(server, /fayoEntries\.has\(p\)\) p = '\/nova\/tianshu\.html'/);
 });
 
 test('write operations wired to real routes with OTP honesty', () => {

@@ -26,7 +26,7 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
    // that authority recovery complete before testing a manual frozen study;
    // it must remain able to invalidate a study started before recovery.
    const initialState=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/state'&&r.status()===200&&++startupStates>=2&&streamConnected);
-   await page.goto(origin+(width===390?'/m':'/')+'#/lab/strategies');await(await initialState).finished();
+   await page.goto(origin+'/nova/index.html'+'#/lab/strategies');await(await initialState).finished();
    const main=page.locator('.fy-main');
    const panel=title=>main.locator('section').filter({has:page.getByRole('heading',{name:title,exact:true})}).first();
    const submit=async(region,label,endpoint)=>{
@@ -107,7 +107,7 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
    for(const [label,value]of [['股票代码','600000'],['股票名称','隔离闭环资产'],['成本价','10'],['股数','100']])await holdingForm.getByLabel(label,{exact:true}).fill(value);
    await holdAction(holdingForm.getByRole('button',{name:'加入资产簿',exact:true}),'add');await card().getByText('隔离闭环资产',{exact:true}).waitFor();assert.equal(stored().items[0].shares,100);
    report.cases.push({width,id:'holdings.add',nativeForm:true,persistedShares:100,nativeReload:true});
-   const peer=await context.newPage();peer.setDefaultTimeout(15000);await peer.goto(origin+(width===390?'/':'/m')+'#/assets/holdings');
+   const peer=await context.newPage();peer.setDefaultTimeout(15000);await peer.goto(origin+'/nova/index.html'+'#/assets/holdings');
    const peerCard=peer.locator('[data-holding-code="600000"]');await peerCard.getByText('100',{exact:true}).waitFor();
    await card().getByRole('button',{name:'编辑',exact:true}).click();holdingForm=main.locator('form').filter({has:page.getByRole('heading',{name:'调整持仓',exact:true})});await holdingForm.getByLabel('股数',{exact:true}).fill('200');
    await holdAction(holdingForm.getByRole('button',{name:'保存调整',exact:true}),'update');await card().getByText('200',{exact:true}).waitFor();assert.equal(stored().items[0].shares,200);
@@ -159,7 +159,7 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
     await context.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
     await context.addInitScript(()=>Object.defineProperty(Navigator.prototype,'onLine',{get:()=>true}));
     const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>report.pageErrors.push(e.message));const cdp=await context.newCDPSession(page);await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
-    await page.goto(base+(width===390?'/m':'/'));
+    await page.goto(base+'/nova/index.html');
     const gate=page.locator('.fy-gate');await gate.getByLabel('访问口令',{exact:true}).fill(bootstrap.password);
     await gate.getByLabel('初始化凭证（按部署要求填写）',{exact:true}).fill(bootstrap.setupToken);
     const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/lock/setup');await gate.getByRole('button',{name:'创建口令并进入绯曜',exact:true}).click();assert.equal((await(await response).json()).ok,true);
