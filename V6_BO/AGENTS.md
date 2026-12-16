@@ -14,7 +14,7 @@
 9. 合法更换工具、AI 账号或执行者必须保持原部署能力。按原授权主体、签名和任务证据交接，不绑定聊天、个人账号或工具名，不复制凭据或扩大权限。
 10. 后续执行者从仓库继承本规范及既有有效机制，沿用唯一任务记录和已有验证。不依赖历史聊天、不重复建设、零新增费用，保持原业务、安全和数据保护标准。
 
-仓库根目录使用 Linux 和 Node 22 运行 `node --test --test-concurrency=1 scripts/ci/release-compatibility.test.cjs docs/operations/fayo-gateway-168-baseline-20261216/security-review.delta.test.cjs`。私有网关实接差量按原隔离工单补验。CI 结果、合并、生产安装与实际业务验收分别记录。
+仓库根目录使用 Linux 和 Node 22 运行 `node scripts/ci/release-compatibility.cjs`。私有网关实接差量按原隔离工单补验。CI 结果、合并、生产安装与实际业务验收分别记录。
 <!-- /FAYO-RELEASE-COMPAT -->
 
 > **2026-12-12 强制架构约束**：OpenAI API仅作仓库外独立环境的临时开发工具。正式仓库/生产/数字孪生运行模块禁止API调用、SDK依赖、密钥、相关环境配置或运行依赖；额度耗尽、密钥失效、服务停止不得影响FAYO任何功能或产生额外费用。覆盖历史开发器例外，主Codex保留唯一正式合并发布权。见根目录EXTERNAL_DEVELOPMENT_BOUNDARY.md。

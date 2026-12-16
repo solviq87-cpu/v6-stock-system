@@ -1,6 +1,6 @@
 2026-12-16　FAYO-RELEASE-COMPAT ｜ [#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168) 发布兼容性评估
 
-以 dev 的 5a8a0613（#1135）为基线。原认证入口、签名白名单、完整备份与恢复、连续两次业务更新有效。旧接口缺少逐写者排空回执，回退到旧字节后仍需核验真实进程。仅调整[同一工单的两文件候选](docs/operations/fayo-release-gates-20261216/README.md)及回归。增加在途写入落盘确认、原任务备份续接和旧进程读回。原主体若缺少受支持的排空接口，拒绝进入停写。原签名通道隔离安装与成对回退已通过，[42 项隔离集成](docs/operations/fayo-release-gates-20261216/maintenance.tap)通过。按原工单用专属备份成对撤回，保留新增数据。V6 CI 以对应提交的实际结果为准。
+以 dev 的 5a8a0613（#1135）为基线。原认证入口、签名白名单、完整备份与恢复、连续两次业务更新有效。旧接口缺少逐写者排空回执，回退到旧字节后仍需核验真实进程。仅调整[同一工单的两文件候选](docs/operations/fayo-release-gates-20261216/README.md)及回归。增加在途写入落盘确认、原任务备份续接和旧进程读回。原主体若缺少受支持的排空接口，拒绝进入停写。原签名通道隔离安装与成对回退已通过，[42 项隔离集成](docs/operations/fayo-release-gates-20261216/maintenance.tap)通过。按原工单用专属备份成对撤回，保留新增数据。[首轮 CI](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/49780634876/job/153363403449) 34/35，原回执路径依赖固定工作目录。临时副本按原清单校验后只映射回执目录，保留真实 mktemp 和全部断言，本地 35/35。远端以最终提交为准。
 
 业务仍固定 `0fa43daceee45040cefb0544a737ce0c5d0099b0` 的 1708 份程序。无业务、MUSE、策略、Guardian 或生产改动。未授权安装本次候选，未实发。51 条延期继续暂停。
 
@@ -18,7 +18,7 @@
 9. 合法更换工具、AI 账号或执行者必须保持原部署能力。按原授权主体、签名和任务证据交接，不绑定聊天、个人账号或工具名，不复制凭据或扩大权限。
 10. 后续执行者从仓库继承本规范及既有有效机制，沿用唯一任务记录和已有验证。不依赖历史聊天、不重复建设、零新增费用，保持原业务、安全和数据保护标准。
 
-仓库根目录使用 Linux 和 Node 22 运行 `node --test --test-concurrency=1 scripts/ci/release-compatibility.test.cjs docs/operations/fayo-gateway-168-baseline-20261216/security-review.delta.test.cjs`。私有网关实接差量按原隔离工单补验。CI 结果、合并、生产安装与实际业务验收分别记录。
+仓库根目录使用 Linux 和 Node 22 运行 `node scripts/ci/release-compatibility.cjs`。私有网关实接差量按原隔离工单补验。CI 结果、合并、生产安装与实际业务验收分别记录。
 <!-- /FAYO-RELEASE-COMPAT -->
 
 2026-12-16 天枢智策发布机制修复接续（#168）　仅更新[原维护工单与网关差量](docs/operations/fayo-release-gates-20261216/README.md)。业务发布仍固定 0fa43daceee45040cefb0544a737ce0c5d0099b0。原 R2 管理窗口和业务排空分阶段，修复写前恢复、真实停写核对及重启后验收。Node 22 隔离差量 19/19 通过，含同一网关连续两次业务更新，原签名引擎成对安装回退隔离通过。需原主体确认恢复材料保留期及实际维护能力，未取得本次网关生产授权，未安装、停写、切入口或实发。51 条延期保持暂停。
