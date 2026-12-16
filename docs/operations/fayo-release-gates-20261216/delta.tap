@@ -1,0 +1,124 @@
+TAP version 13
+# {"mode":"oldProgram","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"PROGRAM_TRIAL_MISMATCH","err":"全部适用恢复/实际停写/旧运行保新证据未齐，程序未提交","committed":0,"starts":0}
+# Subtest: oldProgram
+ok 1 - oldProgram
+  ---
+  duration_ms: 536.986174
+  ...
+# {"mode":"secondRelease","fileCount":2,"success":true,"committed":1,"starts":1}
+# Second release verified, separate task, session, lease and backup.
+# Subtest: secondRelease
+ok 2 - secondRelease
+  ---
+  duration_ms: 1159.145016
+  ...
+# {"mode":"managed","fileCount":2,"success":true,"committed":1,"starts":1}
+# Subtest: managed
+ok 3 - managed
+  ---
+  duration_ms: 601.527651
+  ...
+# {"mode":"revision","fileCount":2,"success":true,"committed":1,"starts":1}
+# Subtest: revision
+ok 4 - revision
+  ---
+  duration_ms: 569.993573
+  ...
+# {"mode":"mount","fileCount":2,"success":true,"committed":1,"starts":1}
+# Subtest: mount
+ok 5 - mount
+  ---
+  duration_ms: 557.960112
+  ...
+# {"mode":"valid","fileCount":2,"success":true,"committed":1,"starts":1}
+# Subtest: valid
+ok 6 - valid
+  ---
+  duration_ms: 619.150073
+  ...
+# {"mode":"captureBusy","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"WRITERS_NOT_DRAINED","err":"写入前异常，生产程序未提交","committed":0,"starts":0}
+# Subtest: captureBusy
+ok 7 - captureBusy
+  ---
+  duration_ms: 117.153986
+  ...
+# {"mode":"newWriter","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"WRITERS_NOT_DRAINED","err":"写入前异常，生产程序未提交","committed":0,"starts":0}
+# Subtest: newWriter
+ok 8 - newWriter
+  ---
+  duration_ms: 142.588902
+  ...
+# {"mode":"drainDenied","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"DRAIN_REFUSED","err":"写入前异常，生产程序未提交","committed":0,"starts":0}
+# Subtest: drainDenied
+ok 9 - drainDenied
+  ---
+  duration_ms: 102.490368
+  ...
+# {"mode":"lease","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"gate":"WINDOW_CHANGED","err":"全部适用恢复/实际停写/旧运行保新证据未齐，程序未提交","committed":0,"starts":0}
+# Subtest: lease
+ok 10 - lease
+  ---
+  duration_ms: 415.833532
+  ...
+# {"mode":"locked","fileCount":2,"state":"PROGRAM_RESTORED_PENDING_RUNTIME_VALIDATION","success":false,"err":"运行或完整恢复证据未通过；不将有限核验冒充发布成功","acceptance":"RUNTIME_STATUS_MISMATCH","committed":1,"starts":1}
+# Subtest: locked
+ok 11 - locked
+  ---
+  duration_ms: 677.270513
+  ...
+# {"mode":"wrongPage","fileCount":2,"state":"PROGRAM_RESTORED_PENDING_RUNTIME_VALIDATION","success":false,"err":"运行或完整恢复证据未通过；不将有限核验冒充发布成功","acceptance":"FORMAL_ENTRY_MISMATCH","committed":1,"starts":1}
+# Subtest: wrongPage
+ok 12 - wrongPage
+  ---
+  duration_ms: 664.225858
+  ...
+# {"mode":"staleVersion","fileCount":2,"state":"PROGRAM_RESTORED_PENDING_RUNTIME_VALIDATION","success":false,"err":"运行或完整恢复证据未通过；不将有限核验冒充发布成功","acceptance":"RUNTIME_STATUS_MISMATCH","committed":1,"starts":1}
+# Subtest: staleVersion
+ok 13 - staleVersion
+  ---
+  duration_ms: 657.133506
+  ...
+# {"mode":"badJSON","fileCount":2,"state":"PROGRAM_RESTORED_PENDING_RUNTIME_VALIDATION","success":false,"err":"运行或完整恢复证据未通过；不将有限核验冒充发布成功","acceptance":"RUNTIME_STATUS_MISMATCH","committed":1,"starts":1}
+# Subtest: badJSON
+ok 14 - badJSON
+  ---
+  duration_ms: 618.266853
+  ...
+# {"mode":"noReader","fileCount":2,"state":"PROGRAM_RESTORED_PENDING_RUNTIME_VALIDATION","success":false,"err":"运行或完整恢复证据未通过；不将有限核验冒充发布成功","acceptance":"AUTHENTICATED_READBACK_FAILED","committed":1,"starts":1}
+# Subtest: noReader
+ok 15 - noReader
+  ---
+  duration_ms: 679.180424
+  ...
+# {"mode":"oldResponse","fileCount":2,"state":"PROGRAM_RESTORED_PENDING_RUNTIME_VALIDATION","success":false,"err":"运行或完整恢复证据未通过；不将有限核验冒充发布成功","acceptance":"LOADED_IDENTITY_MISMATCH","committed":1,"starts":1}
+# Subtest: oldResponse
+ok 16 - oldResponse
+  ---
+  duration_ms: 613.875227
+  ...
+# {"mode":"drainFailure","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"err":"WINDOW_OR_PROOF_LOST","committed":1,"starts":1}
+# Subtest: drainFailure
+ok 17 - drainFailure
+  ---
+  duration_ms: 589.207953
+  ...
+# Subtest: auth
+ok 18 - auth
+  ---
+  duration_ms: 92.145791
+  ...
+# {"mode":"leaseAfter","fileCount":2,"state":"RECOVERY_REQUIRED","success":false,"err":"WINDOW_OR_PROOF_LOST","committed":1,"starts":1}
+# Subtest: leaseAfter
+ok 19 - leaseAfter
+  ---
+  duration_ms: 518.785914
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10002.734651
