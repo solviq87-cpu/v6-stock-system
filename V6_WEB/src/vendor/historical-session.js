@@ -184,7 +184,14 @@ function visibleCloseFactors(bar) {
 }
 
 function historicalStock(stock, day, source, timestamp) {
-  const bars = stock.bars.slice(0, day + 1);
+  // The selector receives both top-level scores and the underlying candles.
+  // Apply the same publication cutoff to each candle's embedded factors.
+  const bars = stock.bars.slice(0, day + 1).map(row => {
+    if (!row || row.factors === undefined || row.factorsPublishedAt === undefined ||
+        visibleCloseFactors(row) !== undefined) return row;
+    const {factors, ...visible} = row;
+    return visible;
+  });
   const bar = bars[day];
   const prev = bars[day - 1];
   // Only dated, as-of-close factors are eligible. Latest stock-level scores never travel back in time.

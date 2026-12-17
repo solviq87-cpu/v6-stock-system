@@ -96,6 +96,12 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
     const scanCoverage=evidence.scanCoverage==null?null:require('./candidate-scan-coverage')
       .quantCoverage(evidence.scanCoverage,totalScanned,evidence.hotSectorsReady);
     if(evidence.scanCoverage!=null&&(!scanCoverage||!totalScanned||scanCoverage.stockSnapshotAt>asOf))return {ok:false,error:'invalid scan denominator'};
+    // Completion order is not market order. Keep the current page set (and
+    // its cursor) when an earlier scan or an earlier batch finishes late.
+    const batchAt=scanCoverage?.stockSnapshotAt,priorAt=active?.scanCoverage?.stockSnapshotAt;
+    if(active&&(asOf<active.asOf || (priorAt&&batchAt&&batchAt<priorAt))){
+      return {ok:false,status:'superseded',error:'拒绝以较早扫描或行情批次覆盖当前快照'};
+    }
     const map=new Map();
     for(const raw of items){
       const item=project(raw);

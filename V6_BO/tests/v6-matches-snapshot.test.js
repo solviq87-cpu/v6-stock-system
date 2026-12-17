@@ -127,3 +127,28 @@ test('all-matches pages bind the frozen stock batch to its Shanghai day, never t
  store.publish({...input,evidence:{}});
  assert.equal(store.page().snapshotDay,null);
 });
+
+test('a late completion cannot rewind a newer six-rule page set or its persisted archive',t=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'v6-matches-late-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const file=path.join(dir,'public.json'),store=createV6MatchesSnapshotStore({file});
+ const input={board:'all',totalScanned:3,asOf:1794299400000,items:mk(3)};
+ assert.equal(store.publish(input).ok,true);
+ const first=store.page({limit:1}),bytes=fs.readFileSync(file);
+ const older=store.publish({...input,asOf:input.asOf-86400000,items:[]});
+ assert.equal(older.ok,false);
+ assert.equal(store.page({cursor:first.nextCursor}).snapshotId,first.snapshotId);
+ assert.deepEqual(fs.readFileSync(file),bytes);
+ assert.equal(createV6MatchesSnapshotStore({file}).page().asOf,input.asOf);
+});
+
+test('six-rule page clocks reject earlier source batches even after later processing',()=>{
+ const store=createV6MatchesSnapshotStore(),at=Date.parse('2026-12-17T10:12:23+08:00');
+ const {counts}=require('../src/core/candidate-scan-coverage').quantUniverse([],at);
+ const publish=(asOf,stockSnapshotAt)=>store.publish({board:'all',totalScanned:3,asOf,items:mk(3),
+  evidence:{scanCoverage:{...counts,receivedRows:3,evaluated:3,stockSnapshotAt}}});
+ const first=publish(at+200,at);assert.equal(first.ok,true);
+ assert.equal(publish(at+500,at-1000).ok,false);
+ assert.equal(store.page().snapshotId,first.snapshotId);
+});
