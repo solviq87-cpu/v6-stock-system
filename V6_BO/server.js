@@ -14837,16 +14837,20 @@ async function quantPicksScan(opts = {}) {
   const archive=opts.internal===true||opts.archive===true;
   const mainline=S.mainline,limits=S.ztBySector,limitDay=S.ztDayProbed===true?S.ztDay:null;
   const session=marketDisplaySession(now);
+  // Each board ranks against the same dated all-market input. Invalidate a
+  // cached or in-flight rank if its roster is replaced, even on unchanged ticks.
+  const rosterDay=new Date(now+28800000).toISOString().slice(0,10);
+  const roster=exchangeRoster.forDay(rosterDay),rosterVersion=roster?.sha256??null;
   let validUntil=Infinity;
   const sameSession=at=>{
     const next=marketDisplaySession(at);
     return at>=now&&at<=validUntil&&next.day===session.day&&next.trading===session.trading;
   };
-  const batchCurrent=()=>sameSession(Date.now())&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion&&
+  const batchCurrent=()=>sameSession(Date.now())&&(exchangeRoster.forDay(rosterDay)?.sha256??null)===rosterVersion&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion&&
     S.klines?.size===barCount&&S.mainline===mainline&&S.ztBySector===limits&&
     barsVersion===S.klineRevision&&(S.ztDayProbed===true?S.ztDay:null)===limitDay;
   const awaitingBatch=()=>({asOf:now,board,status:'computing',completeForScope:false,count:null,items:[],note:'全市场行情已更新，等待同批策略结果'});
-  const cacheMatches=now<=_quantPicksCache.validUntil&&session.day===_quantPicksCache.day&&session.trading===_quantPicksCache.live&&_quantPicksCache.batch===sourceBatch&&_quantPicksCache.batchAt===sourceAt&&_quantPicksCache.batchVersion===sourceVersion&&
+  const cacheMatches=rosterVersion===_quantPicksCache.rosterVersion&&now<=_quantPicksCache.validUntil&&session.day===_quantPicksCache.day&&session.trading===_quantPicksCache.live&&_quantPicksCache.batch===sourceBatch&&_quantPicksCache.batchAt===sourceAt&&_quantPicksCache.batchVersion===sourceVersion&&
     _quantPicksCache.barsVersion===barsVersion&&_quantPicksCache.barCount===barCount&&
     _quantPicksCache.mainline===mainline&&_quantPicksCache.limits===limits&&
     (_quantPicksCache.limitDay??null)===limitDay&&now>=_quantPicksCache.ts;
@@ -14856,14 +14860,13 @@ async function quantPicksScan(opts = {}) {
   try {
     const {quantUniverse,quantCoverage,twoDayTurnover}=require('./src/core/candidate-scan-coverage');
     const universe=Array.isArray(sourceBatch)?sourceBatch:[];
-    const {stocks,counts,day}=quantUniverse(universe,now,{live:session.trading});
+    const listing=require('./src/server/exchange-roster').reconcile(roster,universe,rosterDay,sourceAt);
+    const {stocks,counts,day}=quantUniverse(universe,now,{live:session.trading,outside:listing?new Set(listing.outside):null});
     // Cross-sectional ranks depend on every admitted input, even non-winners.
     if(session.trading){
       const {QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
       for(const stock of stocks)validUntil=Math.min(validUntil,stock.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS);
     }
-    const roster=board==='all'?exchangeRoster.forDay(day):null;
-    const listing=require('./src/server/exchange-roster').reconcile(roster,universe,day,sourceAt);
     counts.expectedListed=listing?.listed??null;
     counts.listedWithoutSource=listing?.missing.length??null;
     counts.outsideListing=listing?.outside.length??null;
@@ -15120,7 +15123,7 @@ async function quantPicksScan(opts = {}) {
     };
     if(!batchCurrent())return awaitingBatch();
     _quantPicksCache = {ts:now,data:{...data,items:uniq.slice(0,50)},busy:false,max:50,
-      day:session.day,live:session.trading,validUntil,batch:sourceBatch,batchAt:sourceAt,batchVersion:sourceVersion,barsVersion,barCount,mainline,limits,limitDay,archived:archive};
+      rosterVersion,day:session.day,live:session.trading,validUntil,batch:sourceBatch,batchAt:sourceAt,batchVersion:sourceVersion,barsVersion,barCount,mainline,limits,limitDay,archived:archive};
     if(archive)rememberMarketScan('quant',board,_quantPicksCache.data);
     return data;
   } catch (e) {

@@ -306,7 +306,7 @@ function buildScanEvidence({coverage,prescreened,published,day}={}){
 const quantStages=['invalidIdentifiers','duplicateRows','ambiguousSymbols','invalidQuote',
  'outsideBoard','excludedByPolicy','missingHistory','invalidHistory','evaluated'];
 const quantFields=['missingPct','missingTurnover','missingQuoteTime','missingQuoteSource','shortHistory','missingTurnoverRank'];
-function quantUniverse(rows,now,{live=false}={}){
+function quantUniverse(rows,now,{live=false,outside=null}={}){
  const {quoteObservationView,quoteSourceIsLiveObservation,quoteSourceAllowsUse}=require('./quote-observation-view');
  const day=new Date(now+28800000).toISOString().slice(0,10);
  const counts=Object.fromEntries([...quantStages,...quantFields].map(k=>[k,0]));
@@ -317,7 +317,9 @@ function quantUniverse(rows,now,{live=false}={}){
   if(unique.has(row.code)){counts.duplicateRows++;unique.set(row.code,null);}
   else unique.set(row.code,row);
  }
- for(const row of unique.values()){
+ counts.excludedOutsideListing=0;
+ for(const [code,row] of unique){
+  if(outside?.has(code)){counts.excludedOutsideListing++;continue;}
   if(!row){counts.ambiguousSymbols++;continue;}
   const price=row.price;
   if(!positive(price)||typeof row.name!=='string'||!row.name.trim()){counts.invalidQuote++;continue;}
@@ -346,7 +348,11 @@ function quantCoverage(counts,evaluated,hotSectorsReady){
  }
  if(counts.diskHistory!=null&&(!Number.isSafeInteger(counts.diskHistory)||counts.diskHistory<0||counts.diskHistory>evaluated))return null;
  clean.diskHistory=counts.diskHistory??null;
- if(quantStages.reduce((sum,key)=>sum+clean[key],0)!==clean.receivedRows)return null;
+ // Older archived passes counted outsiders inside their existing stages.
+ const excluded=counts.excludedOutsideListing===undefined?0:counts.excludedOutsideListing;
+ if(!Number.isSafeInteger(excluded)||excluded<0||excluded>clean.receivedRows||
+    quantStages.reduce((sum,key)=>sum+clean[key],excluded)!==clean.receivedRows)return null;
+ if(counts.excludedOutsideListing!==undefined)clean.excludedOutsideListing=excluded;
  const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)?v:null;
  clean.stockSnapshotAt=Number.isSafeInteger(counts.stockSnapshotAt)&&counts.stockSnapshotAt>0?counts.stockSnapshotAt:null;
  clean.stockSnapshotVersion=clean.stockSnapshotAt?hash(counts.stockSnapshotVersion):null;
@@ -361,6 +367,7 @@ function quantCoverage(counts,evaluated,hotSectorsReady){
      clean.expectedListed-clean.listedWithoutSource+clean.outsideListing!==
       clean.receivedRows-clean.invalidIdentifiers-clean.duplicateRows)return null;
  }else if([clean.expectedListed,clean.listedWithoutSource,clean.outsideListing].some(x=>x!=null))return null;
+ if(excluded&&(excluded!==clean.outsideListing||!clean.rosterHash))return null;
  const completeForScope=evaluated>0&&!clean.invalidIdentifiers&&!clean.ambiguousSymbols&&
   !clean.invalidQuote&&!clean.missingHistory&&!clean.invalidHistory&&!clean.missingPct&&!clean.missingTurnover;
  return Object.freeze({...clean,completeForScope,rule5:hotSectorsReady===true?'available':'not-evaluated',

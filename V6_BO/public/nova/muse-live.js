@@ -5,7 +5,7 @@ import {createExpiryRepaint} from './ui.js';
 import {groupRoles} from './stock-roles.js';
 import {projectForwardTracking,requirePoolReady} from './market-evidence.js';
 import {createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,assertAuthoritySnapshot,createClient} from './client.js';
-import {forwardObservationPanel,marketOverviewCards,closingWatch,closingWatchPanel,fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,systemPicks} from './market.js';
+import {forwardObservationPanel,marketOverviewCards,closingWatch,closingWatchPanel,fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,verifiedEmptyPool,systemPicks} from './market.js';
 const {api}=createClient({onUnauthorized:()=>{document.body.replaceChildren();location.replace('/nova/index.html')}});
 const main=$('#main'), num=(n,u='')=>Number.isFinite(n)?n.toLocaleString('zh-CN',{maximumFractionDigits:4})+u:'未知';
 const stamp=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15?new Date(t+28800000).toISOString().slice(0,19).replace('T',' '):'时点未知';
@@ -620,7 +620,7 @@ function poolReceipt(data,def,box){
   const c=data.scanCoverage;
   items.push(['原行情批次',stamp(data.stockSnapshotAt)],['分析时点',stamp(data.asOf)],
    ['原批次版本',text(data.stockSnapshotVersion)],['名册摘要',text(c?.rosterHash)],
-   ['名册总数',num(c?.expectedListed)],['名册内缺报',num(c?.listedWithoutSource)],['名册外',num(c?.outsideListing)],
+   ['名册总数',num(c?.expectedListed)],['名册内缺报',num(c?.listedWithoutSource)],['名册外',num(c?.outsideListing)],['排名前剔除名册外',c?.rosterHash?num(c?.excludedOutsideListing):'无同批名册，待核对'],
    ['收到的行情行数',num(c?.receivedRows)],['代码无效',num(c?.invalidIdentifiers)],['重复行',num(c?.duplicateRows)],
    ['代码存在歧义',num(c?.ambiguousSymbols)],['报价无效',num(c?.invalidQuote)],['不在当前板块',num(c?.outsideBoard)],
    ['规则排除',num(c?.excludedByPolicy)],['缺历史',num(c?.missingHistory)],['历史无效',num(c?.invalidHistory)],
@@ -695,7 +695,7 @@ function poolReadout(data,def,box){
  if(!day||scope.state==='date-conflict'||day>state.marketClock.day)return message(raw.length?'日期缺失或冲突，已隔离':'缺可验证日期和扫描回执，不能判作零命中');
  const items=sameDayRows(raw,day);
  const rejected=raw.length-items.length;
- if(!items.length)return message(rejected?'存在重复、冲突或跨日记录，未作为有效结果':data.completeForScope===true&&data.count===0&&!data.boardFallback&&(def[0]!=='quant'||data.scanCoverage?.zeroHitsVerified===true)?day+' · 本次已完成范围内零命中':data.note||'未取得完整扫描回执，不能判作零命中');
+ if(!items.length)return message(rejected?'存在重复、冲突或跨日记录，未作为有效结果':verifiedEmptyPool(data,def[0],scope)?day+' · 本次已完成范围内零命中':'未取得完整扫描回执，不能判作零命中'+(data.note?' · 来源说明 '+data.note:''));
  const provider=archive?state.ztReviewPoolMeta?.source:def[3];
  selection=items.map(r=>({...r,fromPool:def[1],poolSource:provider,poolDay:day,archive}));
  const held=items.filter(r=>r.heldRecord||r.currentSourceConfirmed===false).length;
@@ -712,6 +712,7 @@ function poolReadout(data,def,box){
   ['开板后回封',known.length?known.filter(r=>r.breakCount>0).length+' 只':'未知'],['封单合计',seals.length?num(seals.reduce((a,r)=>a+r.sealAmount,0),' 元')+'（'+seals.length+' 只）':'未知']])+
   '<p class="hint" id="limitLadder">原池连板分布 · '+ladder.map(([k,n])=>levelLabel(k)+' '+n+' 只').join(' · ')+'。按来源连续板数分组，未把统计天数或池外补充当作板位。</p>'+sourceReviewDetails(items,day,known):'';
  box.innerHTML='<p class="hint">'+day+' · '+text(provider)+' · 可查看 '+items.length+' 只 · 排除 '+rejected+' 条'+
+  (def[0]==='quant'&&data.scanCoverage?.fullMarketCertified!==true?' · 仅限本次样本，未证实全市场覆盖':'')+
   (data.publishedOnly?' · '+stamp(data.asOf)+' 观察记录，非实时价格':'')+(held?' · '+held+' 条为保留档案，启动后未复核':'')+(scope.state==='historical'?' · 历史交易日':'')+'</p>'+stats+
   '<div class="acts"><input id="poolFind" aria-label="池内搜索" placeholder="代码或名称"><select id="poolSector" aria-label="板块筛选"><option value="">全部板块</option></select>'+
   (archive?'<select id="poolLevel" aria-label="连板筛选"><option value="">全部板位</option></select>':'')+

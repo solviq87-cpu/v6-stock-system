@@ -548,3 +548,35 @@ test('four pool POST actions require edit and reject ambiguous limits before inv
   }
  }
 });
+
+test('dated roster filters before ranking for all and main boards',async t=>{
+ const f=await fixture(t,`
+  const realScan=quantPicksScan;
+  let rosterMode=0;
+  quantPicksScan=opts=>{
+   rosterMode=opts.max-48;
+   return realScan(opts);
+  };
+  exchangeRoster.forDay=day=>{
+   const codes=new Set(S.stocks.slice(1).map(s=>s.code));
+   if(rosterMode===1)codes.add('600000');
+   return {day,codes,sha256:String(rosterMode).repeat(64),receivedAt:S.stocksAt+(rosterMode===2?1:0)};
+  };
+ `);
+ const read=async (board,max=48)=>(await f.request('/api/quant-picks?board='+board+'&max='+max)).body;
+ const data=await read('all');
+ assert.equal(data.scanCoverage.outsideListing,1);
+ assert.equal(data.scanCoverage.excludedOutsideListing,1);
+ assert.equal(data.totalScanned,9);
+ assert.equal(data.items.some(r=>r.code==='600000'),false);
+ const main=await read('main');
+ assert.equal(main.totalScanned,9);
+ assert.equal(main.scanCoverage.excludedOutsideListing,1);
+ const next=await read('main',49);
+ assert.equal(next.scanCoverage.rosterHash,'1'.repeat(64));
+ assert.equal(next.totalScanned,10);
+ const later=await read('main',50);
+ assert.equal(later.scanCoverage.rosterHash,null);
+ assert.equal(later.scanCoverage.outsideListing,null);
+ assert.equal(later.scanCoverage.fullMarketCertified,false);
+});

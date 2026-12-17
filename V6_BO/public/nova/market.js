@@ -880,6 +880,20 @@ export function closedPoolArchiveState(data={},target) {
  if(!day)return {state:'undated',day};
  return {state:day===closedDay?'same-session':day<closedDay?'historical':'date-conflict',day};
 }
+// Retention proves that a response was stored, not that every candidate was evaluated.
+// Inspect the raw array before rowsFrom discards malformed securities.
+export function verifiedEmptyPool(data,key,archive){
+ if(!archive?.day||!['live','same-session'].includes(archive.state)||
+    poolArchiveDate(data?.snapshotDay)!==archive.day||data.completeForScope!==true||
+    data.freezeUnavailable||data.boardFallback||data.completeForBoard===false||
+    data.ok===false||data.error||data.status&&data.status!=='ok'||
+    data.count!==0||!Array.isArray(data.items)||data.items.length!==0||data.hasMore)return false;
+ const coverage=data.scanCoverage;
+ if(data.totalScanned!==undefined&&(!Number.isSafeInteger(data.totalScanned)||data.totalScanned<=0))return false;
+ if(coverage?.completeForScope===false||coverage?.zeroHitsVerified===false||
+    (coverage?.reportedHits!==undefined&&coverage.reportedHits!==0))return false;
+ return key!=='quant'||coverage?.zeroHitsVerified===true;
+}
 function historicalPoolStockCard(row,ctx,day){
  const {currentQuote,currentCardObservation,valuationQuote,...original}=row;
  const cutoff=Date.parse(day+'T23:59:59.999+08:00');
@@ -1030,7 +1044,7 @@ export function renderOpportunities(route,ctx) {
    archiveState=archive.state;archiveDay=day;
    const outsideSession=archiveState!=='live'&&archiveState!=='same-session';
    summaryView.replaceChildren(...(outsideSession?[]:['cycle','timing','feedback','sectorView']).filter(key=>data[key]).map(key=>h('details',{class:'fy-details'},h('summary',{},({cycle:'短线周期',timing:'时机反馈',feedback:'历史反馈',sectorView:'板块结构'})[key]),renderEvidence(data[key]))));
-   const completeEmpty=!outsideSession&&!data.freezeUnavailable&&!data.boardFallback&&(!Object.hasOwn(data,'count')||data.count===0)&&(data.completeForScope===true||data.completeForScope!==false&&data.snapshotRetained===true&&data.count===0&&day===target);
+   const completeEmpty=!outsideSession&&verifiedEmptyPool(data,active[0],archive);
    emptyReceipt=!current.length&&completeEmpty?[day?'原始交易日 '+day:'',active[1]+' · 当前范围已完成筛选，0只'].filter(Boolean).join(' · '):'';
    unarchived=outsideSession||!current.length&&!completeEmpty&&!!(target||!active[3].startsWith('state:'));
    closeWatch=target&&(unarchived||day&&day!==target)?closingWatch(state):null;
