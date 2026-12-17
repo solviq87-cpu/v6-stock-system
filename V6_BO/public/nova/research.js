@@ -147,7 +147,16 @@ function renderReport(result,ctx,includeRules=true){
   if(m){const panel=box('历史研究指标','只展示原研究账本返回的数值；不代表实盘收益。',metrics([['期末研究资产',number(m.finalEquity)],['研究收益率',finite(m.returnPct)?number(m.returnPct)+'%':'未知'],['最大回撤',finite(m.maxDrawdownPct)?number(m.maxDrawdownPct)+'%':'未知'],['已平仓笔数',m.closedTrades??'未知']]));panel.classList.add('fy-signal-backtest-metrics');el.append(panel);}
   const rows=r.ranked||r.items||r.candidateIntersection?.items||r.stocks;
   if(Array.isArray(rows))el.append(box('逐票研究结果','评分沿用服务端定义，缺失来源与证据不会补造。',stockRows(rows,ctx)));
-  if(r.evaluations)for(const row of r.evaluations)el.append(box(row.name||row.id,val(row.status),metrics([['条件分',row.score??'未知'],['支持',arr(row.support).length],['反对',arr(row.opposition).length],['缺失',arr(row.missing).length]]),facts([['失效条件',row.invalidation]]),professionalDetail('逐项证据',evidenceTree({support:row.support,opposition:row.opposition,missing:row.missing}))));
+  if(Array.isArray(r.evaluations)&&r.catalogVersion){
+    const candidates=r.evaluations.filter(x=>x.status==='research_candidate').length;
+    const insufficient=r.evaluations.filter(x=>x.status==='insufficient_data').length;
+    el.append(box('战法研究 · '+val(r.code),'仅用于研究，证据不足的规则不作否定判断。',
+      facts([['研究时点',clock(r.asOf)],['规则版本',r.catalogVersion],['规则总数',r.evaluations.length],['满足研究条件',candidates],['证据不足',insufficient]]),
+      detail('核对本次输入及参数',facts([['输入摘要',r.inputHash],['配置摘要',r.configHash]]))));
+  }
+  if(r.evaluations)for(const row of r.evaluations)el.append(box(row.name||row.id,({insufficient_data:'证据不足',disabled:'已停用',not_matched:'未满足',research_candidate:'满足研究条件'})[row.status]||val(row.status),metrics([['条件分',row.score??'未知'],['支持',arr(row.support).length],['反对',arr(row.opposition).length],['缺失',arr(row.missing).length]]),facts([['失效条件',row.invalidation]]),detail('逐项证据',...arr(row.checks).map(c=>detail(val(c.field)+' · '+(c.pass===true?'满足':c.pass===false?'不满足':'未知'),
+    facts([['判断条件',({gt:'大于',gte:'大于等于',lt:'小于',lte:'小于等于',eq:'等于',between:'闭区间'})[c.op]+' '+val(c.threshold)],['实际值',c.value],['单位',c.unit],['缺项原因',c.missing??'无'],['证券',c.evidence?.code],['来源',c.evidence?.source],['原始时间',clock(c.evidence?.observedAt)],['可得时间',clock(c.evidence?.availableAt)],['记录时间',clock(c.evidence?.recordedAt)],['证据编号',c.evidence?.evidenceId]]))),
+    professionalDetail('原始分组',evidenceTree({support:row.support,opposition:row.opposition,missing:row.missing})))));
   if(r.patternPools)el.append(box('形态研究分池','同一只股票可命中多项研究条件。',...Object.entries(r.patternPools).map(([name,list])=>detail(name+' · '+arr(list).length+'只',stockRows(list,ctx)))));
   if(r.strategyComparison)el.append(renderStrategyComparison(r.strategyComparison));
   if(r.holdingPeriodComparison)el.append(renderHoldingPeriodComparison(r.holdingPeriodComparison));
@@ -184,6 +193,10 @@ function workbench(ctx,title,description,inputs=[]){
       try{const data=await read({current:()=>current(turn)});if(!current(turn))return;const next=JSON.stringify(data);
         if(displayedAction!==button||!(options.auto||options.archive)||next!==fingerprint||!output.firstChild){output.replaceChildren(options.render?options.render(data):renderReport(data,ctx));fingerprint=next;displayedAction=button;}
         const result=data?.result??data,rows=Array.isArray(result)?result:result?.items??result?.ranked??result?.rows;
+        const rules=result?.research36??result;
+        if(rules?.catalogVersion&&arr(rules.evaluations).length&&rules.evaluations.every(r=>['disabled','insufficient_data'].includes(r.status))){
+          setScope('insufficient','无可判定规则 · 请查看各项证据');status.textContent='规则已停用或缺少有效证据，不能判断是否命中。';return;
+        }
         if(result?.status==='unavailable'){
           setScope('insufficient','本次数据不可用 · 未取得可核验结果');
           status.textContent='请核对来源、采集时点和下方缺项后重试。';return;
@@ -279,8 +292,26 @@ function strategies(ctx){
       card.append(n('p','失效条件：'+val(s.invalidation),'fy-muted'));catalog.append(card);
     }return n('p','规则目录已载入。修改仅用于这次实验。','fy-note');
   }});
-  study.action('采集并检验所选股票',async()=>request(ctx,'/api/research/strategy36/observe',{symbol:symbolValue(code,true)||(await readAutomatic(ctx)).symbol,config}));
-  file.element.append(study.action('检验导入证据',async()=>request(ctx,'/api/research/strategy36',{...await file.read(),config})));root.append(study.body);
+  study.action('采集并检验所选股票',async({current})=>{
+    const symbol=symbolValue(code,true)||(await readAutomatic(ctx)).symbol;
+    if(!current())throw Error('标的已变化，未采集。');
+    const response=await request(ctx,'/api/research/strategy36/observe',{symbol,config});
+    const result=response.result;
+    if(result?.stock?.symbol!==symbol||result?.research36?.code!==symbol||result?.research36?.asOf!==result?.asOf)
+      throw Error('采集结果与规则的证券或时点不一致，未展示。');
+    return response;
+  });
+  file.element.append(study.action('检验导入证据',async({current})=>{
+    const selected=symbolValue(code,true),payload=await file.read();
+    if(!current())throw Error('研究输入已变化，请重新检验。');
+    const imported=payload.stock?.code;
+    if(typeof imported!=='string'||!/^\d{6}$/.test(imported))throw Error('证据缺少六位证券代码。');
+    if(selected&&selected!==imported)throw Error('证据属于 '+imported+'，与所选 '+selected+' 不一致，未执行。');
+    if(Object.hasOwn(payload,'config')&&Object.keys(config).length)throw Error('文件配置与页面配置同时存在，请只保留一套研究参数。');
+    const response=await request(ctx,'/api/research/strategy36',Object.hasOwn(payload,'config')?payload:{...payload,config});
+    if(response.result?.code!==imported||response.result?.asOf!==payload.asOf)throw Error('回执证券或时点不一致，未展示。');
+    return response;
+  }));root.append(study.body);
   const factors=importEvidence('公开因子输入'),factor=workbench(ctx,'因子与研究代理','展示已有量价因子证据，可按需重新计算。',[factors.element]);
   factor.action('读取代理状态',()=>request(ctx,'/api/research/agent-status'));
   // Switching into this workspace only reads the existing server observation.

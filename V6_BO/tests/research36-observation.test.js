@@ -70,3 +70,19 @@ test('compiled close facts match original lab 33.3 and 33.6 at the same cutoff',
  delete obs.stock.bars.at(-3).corporateAction;obs.stock.bars.at(-1).code='600001';
  assert.equal(run().pipeline.barsUsed,0);
 });
+
+test('raw declarations and later clocks cannot be stripped when adapting 36-rule observations',()=>{
+ for(const patch of [{retracted:true},{quoteFreshness:'stale'},{securityCode:'000001'},{sourceConflict:true},{simulated:true},{final:false}]){
+  const {obs,dates}=fixture();
+  Object.assign(obs.stock.bars.at(-1),patch);
+  assert.equal(compileObservation(obs,{tradingDates:dates}).input.stock.bars.length,0,JSON.stringify(patch));
+ }
+ const {obs,dates}=fixture();
+ obs.marketContext.funds.stock.records[1].code='000001';
+ obs.marketContext.indices.records.at(-1).retracted=true;
+ const features=compileObservation(obs,{tradingDates:dates}).input.stock.features;
+ assert.equal(features.netFlow5,undefined);
+ assert.equal(features.relativeReturn20Pct,undefined);
+ const other=fixture();other.obs.marketContext.funds.stock.records[0].receivedAt=other.obs.asOf+1;
+ assert.equal(compileObservation(other.obs,{tradingDates:other.dates}).input.stock.features.netFlow5,undefined);
+});
