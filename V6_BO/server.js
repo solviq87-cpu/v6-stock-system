@@ -23526,7 +23526,7 @@ function sseSendEdit(evt, data) { _write(SSE_EDIT, evt, data); }
 // privReady 注入：持仓模块据此决定推送里要不要写金额（私密机器人已配 → 写；否则抹掉）
 // isReplica 注入给持仓模块：清空这类"最重操作"的提醒【只由线上实例发】，
 // 副本那一份必须闭嘴（2026-10-06：副本连发导致手机一次操作收到两条）。
-const HD = createHoldings({ fs, path, dir: __dirname, S, em, sseSend, sseSendEdit, pushAll, privReady, isReplica, dataWindow: isDataWindow,
+const HD = createHoldings({ fs, path, dir: __dirname, S, em, sseSend, sseSendEdit, pushAll, privReady, isReplica, dataWindow: isDataWindow, isTradingTime,
   confirmedPositionContext:()=>({status:'available',positions:require('./src/core/manual-decision-loop').view(manualResearchLedgerDir()).activePositions}),
   newsContext: () => ({...newsEvidenceVisibleState(S).news,evidenceStatus:newsRiskSnapshotView().status}) });
 // ⛔ lc 轮（2026-10-27）：上一行 dataWindow 注入是风控"盘外不推送"闸的唯一开关 —— la/lb 发布时
@@ -28848,6 +28848,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       const c = JSON.parse(body || '{}');
       if(!requireEditor(res,c.token,req))return;
       refreshPaperAuthority();
+      if (['reset','setInitial','setInitialKeep','toggle','repairPositions','archivePhantomTrades'].includes(c.action) &&
+          !['pre','pool'].includes(c.account)) return json(res,{ok:false,error:'请明确指定有效模拟账户'});
       const key = c.account === 'pre' ? 'pre' : 'pool';
       if(c.action==='queuePlan'||c.action==='cancelConditionalOrder'){
         return (async()=>{try{
@@ -28920,7 +28922,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       }
       if (c.action === 'reset') {
         if (!requireEditor(res, c.token, req)) return;
-        PAPER[key] = { cash: PAPER_CFG[key].initial, realized: 0, enabled: true, positions: {}, trades: [] };
+        PAPER[key] = { cash: PAPER_CFG[key].initial, realized: 0, enabled: PAPER[key].enabled !== false, positions: {}, trades: [] };
         // ⛔ 2026-10-06 补：模拟盘的持仓与成交只有 paper.json 一份，写不进去就等于
         //    这次操作（以及之后所有买卖）在重启后全部蒸发。以前 savePaper(c.action,key) 的返回值没人看，
         //    落盘失败照样回 ok:true。现在失败就抛，由外层 catch 把原因回给用户并提示重试。
@@ -28933,9 +28935,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       // 改完 PAPER_CFG.initial 后「重置」按钮也会回到这个新本金。
       if (c.action === 'setInitial') {
         if (!requireEditor(res, c.token, req)) return;
-        const amt = Math.round(Number(c.amount));
-        if (!Number.isFinite(amt) || amt < 10000 || amt > 1e9) {
-          json(res, { ok: false, error: '本金需在 1 万 ~ 10 亿之间' });
+        const amt = typeof c.amount === 'number' || (typeof c.amount === 'string' && /^[0-9]+$/.test(c.amount))
+          ? Number(c.amount) : NaN;
+        if (!Number.isSafeInteger(amt) || amt < 10000 || amt > 1e9) {
+          json(res, { ok: false, error: '本金需为 1 万至 10 亿之间的整数元' });
           return;
         }
         PAPER_CFG[key].initial = amt;
@@ -28948,9 +28951,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       // 仅修正本金、不动持仓与记录：用于修复「设过本金但被重启回退」的收益率分母错位
       if (c.action === 'setInitialKeep') {
         if (!requireEditor(res, c.token, req)) return;
-        const amt = Math.round(Number(c.amount));
-        if (!Number.isFinite(amt) || amt < 10000 || amt > 1e9) {
-          json(res, { ok: false, error: '本金需在 1 万 ~ 10 亿之间' });
+        const amt = typeof c.amount === 'number' || (typeof c.amount === 'string' && /^[0-9]+$/.test(c.amount))
+          ? Number(c.amount) : NaN;
+        if (!Number.isSafeInteger(amt) || amt < 10000 || amt > 1e9) {
+          json(res, { ok: false, error: '本金需为 1 万至 10 亿之间的整数元' });
           return;
         }
         PAPER_CFG[key].initial = amt;
@@ -28961,6 +28965,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       }
       if (c.action === 'toggle') {
         if (!requireEditor(res, c.token, req)) return;
+        if (Object.hasOwn(c,'expectedEnabled') && (typeof c.expectedEnabled !== 'boolean' || c.expectedEnabled !== PAPER[key].enabled))
+          return json(res,{ok:false,error:'跟踪状态已变化，请刷新后重新确认'});
         PAPER[key].enabled = !PAPER[key].enabled;
         if (!savePaper(c.action,key)) throw new Error('启停状态已改，但没能写入 paper.json');
         json(res, { ok: true, enabled: PAPER[key].enabled });
@@ -28979,7 +28985,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         //    全是本地旧流水里的历史票；点一次"修复持仓"，面板就凭空多出 4 只根本不存在的仓位。
         //    副本只把指令转给线上，由线上用它自己完整的流水执行（线上 dPos=0 时 changed=0，无副作用）。
         if (isReplica()) {
-          json(res, { ok: true, changed: 0, notes: ['本机为副本：持仓修复已转线上执行（本地流水含历史、不作为权威，故不在本机重建）'] });
+          json(res, {ok:true,changed:0,notes:['本机为副本，持仓修复需核实主实例结果'],tone:'info',msg:'本机未执行持仓修复，主实例执行结果待核实'});
           syncUpstream('/api/paper', c);
           return;
         }
@@ -28987,7 +28993,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         if (r.changed > 0) {
           if (!savePaper(c.action,key)) throw new Error('持仓已修复，但没能写入 paper.json');
         }
-        json(res, { ok: true, changed: r.changed, notes: r.notes });
+        json(res, { ok: true, changed: r.changed, notes: r.notes, msg: `持仓修复 · 变更 ${r.changed} 项` });
         syncUpstream('/api/paper', c);
         return;
       }
@@ -28999,7 +29005,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       if (c.action === 'archivePhantomTrades') {
         if (!requireEditor(res, c.token, req)) return;
         if (isReplica()) {
-          json(res, { ok: true, changed: 0, notes: ['本机为副本：幽灵流水归档已转线上执行（本机流水为混合来源，不在本机清理）'] });
+          json(res, {ok:true,changed:0,notes:['本机为副本，幽灵流水归档需核实主实例结果'],tone:'info',msg:'本机未执行幽灵流水归档，主实例执行结果待核实'});
           syncUpstream('/api/paper', c);
           return;
         }
@@ -29007,7 +29013,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         if (r.changed > 0) {
           if (!savePaper(c.action,key)) throw new Error('幽灵流水已归档，但没能写入 paper.json');
         }
-        json(res, { ok: true, changed: r.changed, notes: r.notes });
+        json(res, { ok: true, changed: r.changed, notes: r.notes, msg: `幽灵流水归档 · 变更 ${r.changed} 项` });
         syncUpstream('/api/paper', c);
         return;
       }

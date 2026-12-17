@@ -513,23 +513,23 @@ FN019,今日,Muse,backtestStart · 启动原历史回测 POST /api/backtest,未�
 FN020,今日,Muse,backtestRead · 读取回测结果 GET /api/backtest/result,处理中,C22 act24log 双宽度读取，暂无已存结果。仅局部证据，非整项新版验收,按 edit 权限在冻结位置完成业务动作和结果核对
 FN021,今日,Muse,holdings.read · 读取持仓 GET /api/holdings,处理中,117功能实际请求 22 行 · 编辑 GET 200,按 edit 权限在冻结位置完成业务动作和结果核对
 FN022,今日,Muse,holdings.add · 新增持仓 POST /api/holdings,处理中,原界面 hold17b，隔离加仓、静音、风控巡检。仅局部证据，非整项新版验收,按 edit 权限在冻结位置完成业务动作和结果核对
-FN023,今日,Muse,holdings.update · 编辑持仓 POST /api/holdings,未见启动证据,117功能实际请求 24 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN024,今日,Muse,holdings.remove · 删除持仓 POST /api/holdings,未见启动证据,117功能实际请求 25 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN025,今日,Muse,holdings.removeMany · 批量删除持仓 POST /api/holdings,未见启动证据,117功能实际请求 26 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN026,今日,Muse,holdings.clear · 清空持仓 POST /api/holdings,未见启动证据,117功能实际请求 27 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN023,今日,Muse,holdings.update · 编辑持仓 POST /api/holdings,处理中,原Nova 390触控/1440鼠标隔离临时输入，hd43log。持仓100股改200股,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
+FN024,今日,Muse,holdings.remove · 删除持仓 POST /api/holdings,处理中,原Nova 390触控/1440鼠标隔离临时输入，hd43log。取消后记录未变，确认只移除指定申报,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
+FN025,今日,Muse,holdings.removeMany · 批量删除持仓 POST /api/holdings,处理中,原Nova 390触控/1440鼠标隔离临时输入，hd43log。批选2笔取消后确认，仅余未选1笔,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
+FN026,今日,Muse,holdings.clear · 清空持仓 POST /api/holdings,处理中,原Nova 390触控/1440鼠标隔离临时输入，hd43log。清空后重载申报为空，资金和阈值保留,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
 FN027,今日,Muse,holdings.mute · 持仓静默 POST /api/holdings,处理中,原界面 hold17b，隔离加仓、静音、风控巡检。仅局部证据，非整项新版验收,按 edit 权限在冻结位置完成业务动作和结果核对
-FN028,今日,Muse,holdings.setlocked · 持仓锁定 POST /api/holdings,未见启动证据,117功能实际请求 29 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN029,今日,Muse,holdings.lock · 快捷锁仓 POST /api/holdings,未见启动证据,117功能实际请求 30 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN030,今日,Muse,holdings.capital · 总资金 POST /api/holdings,未见启动证据,117功能实际请求 31 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN031,今日,Muse,holdings.cfg · 风控参数 POST /api/holdings,未见启动证据,117功能实际请求 32 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN028,今日,Muse,holdings.setlocked · 持仓锁定 POST /api/holdings,处理中,原Nova 390触控/1440鼠标隔离临时输入，hd43log。单笔锁定并解锁,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
+FN029,今日,Muse,holdings.lock · 快捷锁仓 POST /api/holdings,处理中,原Nova 390触控/1440鼠标隔离临时输入，hd43log。快捷锁仓200改300股，原成本保留。新增锁仓行情身份和15秒仅工程反例，待自然盘中真实读屏,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
+FN030,今日,Muse,holdings.capital · 总资金 POST /api/holdings,处理中,原Nova 390触控/1440鼠标隔离临时输入，hd43log。单改总资金12345.67，另一端新保存的止盈参数保留,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
+FN031,今日,Muse,holdings.cfg · 风控参数 POST /api/holdings,处理中,原Nova 390触控/1440鼠标隔离临时输入，hd43log。仅提交被改字段并还原临时参数，其他阈值保留,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
 FN032,今日,Muse,holdings.check · 巡检并提醒 POST /api/holdings,处理中,原界面 hold17b，隔离加仓、静音、风控巡检。仅局部证据，非整项新版验收,按 edit 权限在冻结位置完成业务动作和结果核对
 FN033,今日,Muse,paper.read · 读取双模拟盘 GET /api/paper,处理中,117功能实际请求 34 行 · 编辑 GET 200,按 edit 权限在冻结位置完成业务动作和结果核对
-FN034,今日,Muse,paper.toggle · 暂停/继续 POST /api/paper,未见启动证据,117功能实际请求 35 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN035,今日,Muse,paper.reset · 重置账户 POST /api/paper,未见启动证据,117功能实际请求 36 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN036,今日,Muse,paper.setInitial · 改本金并清空 POST /api/paper,未见启动证据,117功能实际请求 37 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN037,今日,Muse,paper.setInitialKeep · 只改本金 POST /api/paper,未见启动证据,117功能实际请求 38 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN038,今日,Muse,paper.repairPositions · 修复持仓账实 POST /api/paper,未见启动证据,117功能实际请求 39 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN039,今日,Muse,paper.archivePhantomTrades · 归档虚假交易 POST /api/paper,未见启动证据,117功能实际请求 40 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN034,今日,Muse,paper.toggle · 暂停/继续 POST /api/paper,处理中,原Nova 390触控/1440鼠标隔离临时输入，pa42log。暂停后重置保持暂停，另一账户未变。陈旧开关请求拒绝,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
+FN035,今日,Muse,paper.reset · 重置账户 POST /api/paper,处理中,原Nova 390触控/1440鼠标隔离临时输入，pa42log。修前暂停后重置恢复跟踪，修后保持暂停，五种无效账户均拦截,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
+FN036,今日,Muse,paper.setInitial · 改本金并清空 POST /api/paper,处理中,原Nova 390触控/1440鼠标隔离临时输入，pa42log。改本金并清空为130000，现金同步，开关保留,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
+FN037,今日,Muse,paper.setInitialKeep · 只改本金 POST /api/paper,处理中,原Nova 390触控/1440鼠标隔离临时输入，pa42log。只改本金至120000，现金仍为100000，参考累计盈亏变化来自本金基准调整,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
+FN038,今日,Muse,paper.repairPositions · 修复持仓账实 POST /api/paper,处理中,原Nova 390触控/1440鼠标隔离临时输入，pa42log。空账户核对变更0项，未验存在差异的完整流水及副本结果,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
+FN039,今日,Muse,paper.archivePhantomTrades · 归档虚假交易 POST /api/paper,处理中,原Nova 390触控/1440鼠标隔离临时输入，pa42log。空账户归档变更0项，未验真实异常流水和副本结果,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
 FN040,今日,Muse,authority.read · 读取权威账本 POST /api/research/order-account,处理中,acc11b 临时隔离账户 read、audit、risk-evidence-status。仅局部证据，非整项新版验收,按 edit 权限在冻结位置完成业务动作和结果核对
 FN041,今日,Muse,authority.audit · 审计账本 POST /api/research/order-account,处理中,acc11b 临时隔离账户 read、audit、risk-evidence-status。仅局部证据，非整项新版验收,按 edit 权限在冻结位置完成业务动作和结果核对
 FN042,今日,Muse,authority.configure · 保存风控上限 POST /api/research/order-account,未见启动证据,117功能实际请求 43 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对

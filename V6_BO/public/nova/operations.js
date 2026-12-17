@@ -116,6 +116,8 @@ function holdingCards(ctx,host,items,reload,selected,onSelectionChange=()=>{}) {
     const factRows=[['申报资产估值',yuan(item.price)],['申报成本价',yuan(item.cost)],['申报股数',fmt(item.shares,0)],['申报仓位比例',pct(item.weight)],['申报估算盈亏',yuan(item.profitAmt)],['申报当日估算',yuan(item.dayPnl)],['主力净额',yuan(item.mainIn)],['行情近高回撤',pct(item.drawdown)]];
     const facts=rows=>el('dl',{class:'fy-detail-grid'},rows.map(([label,value])=>el('div',{},el('dt',{},label),el('dd',{},value))));
     card.append(el('p',{class:'fy-signal-account-scope'},'手工申报记录 · 非确认成交持仓'),el('p',{},item.level==='danger'?'原提醒：需要重点核对风险':item.level==='warn'?'原提醒：需要关注':item.valuationOnly?'仅估值，不是实时可执行报价':'本条风险以原提醒和证据为准'),facts(factRows.slice(0,6)),el('details',{class:'fy-details'},el('summary',{},'完整专业数据'),facts(factRows.slice(6))));
+    const basis=item.costObservation;
+    if(basis?.code===item.code&&basis.priceBasis==='unadjusted')card.append(el('p',{class:'fy-muted'},'锁仓时申报成本依据 · '+basis.quoteSource+' · 未复权 '+basis.price+' 元 · 原始时间 '+date(basis.quoteAt)+' · 接收 '+date(basis.receivedAt)+' · 记录 '+date(basis.observedAt)+' · 非成交回执'));
     if(item.note)card.append(el('p',{class:'fy-muted'},item.note));
     const acts=accountRows(item.acts);
     card.append(el('div',{class:'fy-action-reasons'},acts?.length?acts.map(a=>el('p',{},el('strong',{},a.type||'观察'),a.text&&' · '+a.text,el('small',{},a.why||''))):el('p',{class:'fy-status',role:'status'},el('strong',{},acts!==null?'未触发持仓处理条件':'持仓处理条件待核验'),acts!==null?'；本次未触发，不代表无风险。':'；原处理条件尚未返回或格式异常，风险不能确认。')));
@@ -145,12 +147,23 @@ function holdings(ctx,risk=false) {
     const clearSelection=action('清除全部选择',()=>{selected.clear();render();},'quiet');
     search.addEventListener('input',render);tags.addEventListener('change',render);
     const tools=el('div',{class:'fy-toolbar fy-signal-asset-tools'},search,tags,clearSelection,action('记录持仓',()=>holdingForm(ctx,host,reload),'primary'),action('锁定一笔仓位',()=>{
-      const code=input('code','','text',{required:true,pattern:'[0-9]{6}',maxlength:6}),shares=input('shares','','number',{required:true,min:1,step:1});const node=form('快速锁仓','已存在的持仓会沿用服务器记录。',[field('股票代码',code),field('股数',shares)],'确认锁仓',data=>mutation(ctx,'/api/holdings',{action:'lock',item:{code:String(data.get('code')),shares:Number(data.get('shares'))}},reload));host.prepend(node);
+      const code=input('code','','text',{required:true,pattern:'[0-9]{6}',maxlength:6}),shares=input('shares','','number',{required:true,min:1,step:1});const node=form('快速锁仓','已有记录将以输入股数替换原股数，保留原成本。新增记录按有效未复权现价申报，不代表真实成交。',[field('股票代码',code),field('股数',shares)],'确认锁仓',data=>mutation(ctx,'/api/holdings',{action:'lock',item:{code:String(data.get('code')),shares:Number(data.get('shares'))}},reload));host.prepend(node);
     }),action('移除所选',()=>{if(!selected.size)return ctx.notify('先选择要移除的资产','info');const codes=[...selected],counts=holdingSelectionReadout(visibleRows,selected);review(ctx,host,'移除 '+codes.length+' 条持仓记录','其中当前筛选隐藏 '+counts.hidden+' 条；确认后这些记录会从资产簿移除，不会执行证券交易。',()=>mutation(ctx,'/api/holdings',{action:'removeMany',codes},reload));},'danger'),action('刷新',reload));
     if(risk){
       const thresholds=form('风险边界','所有阈值由服务端按原有规则判定，保存不会直接执行买卖。',[field('总资金（元）',input('capital',summary.capital??'','number',{min:0,step:0.01})),field('止损幅度 %',input('stopPct',cfg.stopPct==null?'':Math.abs(cfg.stopPct),'number',{min:0,step:0.1,required:true})),field('减仓预警 %',input('reducePct',cfg.reducePct==null?'':Math.abs(cfg.reducePct),'number',{min:0,step:0.1,required:true})),field('止盈幅度 %',input('takePct',cfg.takePct??'','number',{min:0,step:0.1,required:true})),field('仓位上限 %',input('maxPosPct',cfg.maxPosPct??'','number',{min:0,max:100,step:0.1,required:true}))],'保存边界',async values=>{
-        const settings=Object.fromEntries(['stopPct','reducePct','takePct','maxPosPct'].map(key=>[key,Number(values.get(key))]));
-        if(String(values.get('capital'))!=='')settings.capital=Number(values.get('capital'));
+        // Submit only edited fields: an older tab must not undo another device's risk changes.
+        const settings={};
+        for(const key of ['stopPct','reducePct','takePct','maxPosPct']){
+          const value=Number(values.get(key));
+          if(cfg[key]==null||value!==Math.abs(cfg[key]))settings[key]=value;
+        }
+        const capital=values.get('capital');
+        if(capital!==''&&Number(capital)!==summary.capital){
+          if(!Object.keys(settings).length)return mutation(ctx,'/api/holdings',{action:'capital',capital:Number(capital)},reload);
+          settings.capital=Number(capital);
+        }
+        if(!Object.keys(settings).length)return {note:'未修改资金或风控参数'};
+
         return mutation(ctx,'/api/holdings',{action:'cfg',cfg:settings},reload);
       });
       wrap.append(thresholds,panel('需要关注的资产','风险、暂停、锁定和估值状态均沿用服务端证据。',el('div',{class:'fy-toolbar'},action('立即巡检',()=>review(ctx,host,'立即巡检持仓','巡检会按现有策略检查持仓；符合条件时会向已配置的私密通道发送提醒。',async()=>{receipt.hidden=false;
@@ -391,7 +404,7 @@ function paper(ctx,ledger=false) {
       const quote=account.pxBasis;card.append(el('div',{class:'fy-metrics'},metric('账面参考权益',yuan(account.equity)),metric('账面现金',yuan(account.cash)),metric('可用资金',yuan(account.availableCash)),metric('参考累计盈亏',yuan(account.totalPnl),pct(account.totalPct)),metric('初始资金',yuan(account.initial))));
       card.append(notice('报价缺失时以上估值可能沿用历史时点；风险中心分别展示核验时点权益、已结算与持仓浮盈亏。'),action('查看权益与风险证据',()=>ctx.navigate('assets','risk')));
       if(quote)card.append(notice(quote.note||quote.label||'账户估值沿用原始行情快照'));
-      card.append(el('div',{class:'fy-toolbar'},typeof account.enabled==='boolean'?action(account.enabled===false?'恢复策略跟踪':'暂停策略跟踪',()=>review(ctx,host,'切换策略跟踪状态',account.enabled===false?'恢复后，现有策略将在满足服务端交易与风控门禁时继续模拟跟踪。':'暂停后不再由该模拟账户继续自动跟踪。',()=>mutation(ctx,'/api/paper',{account:key,action:'toggle'},reload)),'primary'):notice('自动跟踪状态未知，重新读取后操作。'),action('刷新账户',()=>{scoreCache=null;scoreAt=0;return reload();})));
+      card.append(el('div',{class:'fy-toolbar'},typeof account.enabled==='boolean'?action(account.enabled===false?'恢复策略跟踪':'暂停策略跟踪',()=>review(ctx,host,'切换策略跟踪状态',account.enabled===false?'恢复后，现有策略将在满足服务端交易与风控门禁时继续模拟跟踪。':'暂停后不再由该模拟账户继续自动跟踪。',()=>mutation(ctx,'/api/paper',{account:key,action:'toggle',expectedEnabled:account.enabled},reload)),'primary'):notice('自动跟踪状态未知，重新读取后操作。'),action('刷新账户',()=>{scoreCache=null;scoreAt=0;return reload();})));
       const curve=arr(account.realizedSeries).map(x=>({at:Date.parse(x.day+'T00:00:00+08:00'),value:x.value,day:x.day}));
       card.append(el('section',{class:'fy-signal-settled-curve'},el('h3',{},'已实现收益曲线 · 非账户权益'),el('small',{},'仅本模拟账户按成交日累计，单位为元，未计持仓浮盈；不用于计算账户净值或连续回撤。'),
         curve.length?priceLine(curve,'模拟账户已实现收益曲线',{timeLabel:p=>p.day}):empty('暂无可核实的成交流水'),action('查看原权益与分段回撤',()=>ctx.navigate('assets','risk'),'quiet')));
@@ -406,7 +419,7 @@ function paper(ctx,ledger=false) {
       const audit=account.audit||{};card.append(notice(audit.replica===true?'当前是副本视图，账户以主实例为准。':audit.incomplete===true?'对账证据不完整，保留未知。':audit.ok===true?'账户与流水核对通过':audit.note||'账户对账状态待核验'));
       const initial=input('amount',account.initial??'','number',{min:10000,max:1e9,step:1,required:true});
       const maintain=form('账户维护','调整本金或修复记录前，请核对将影响的账户。',[field('新本金（元）',initial)],'预览本金调整',async values=>{const amount=Number(values.get('amount'));review(ctx,host,'调整模拟账户本金',`将 ${account.name||key} 的本金改为 ${yuan(amount)}，保留当前持仓与流水。`,()=>mutation(ctx,'/api/paper',{account:key,action:'setInitialKeep',amount},reload));return{note:'请在上方预览中确认执行'};});
-      maintain.append(el('div',{class:'fy-toolbar'},action('重新开始账户',()=>review(ctx,host,'重置模拟账户',`将清空 ${account.name||key} 的持仓与交易记录，本金回到 ${yuan(account.initial)}。`,()=>mutation(ctx,'/api/paper',{account:key,action:'reset'},reload)),'danger'),action('改本金并清空记录',()=>{const amount=Number(initial.value);if(!Number.isFinite(amount)||amount<10000||amount>1e9)return ctx.notify('本金需在1万至10亿之间','error');review(ctx,host,'改本金并重新开始',`本金将改为 ${yuan(amount)}，同时清空本账户持仓与交易记录。`,()=>mutation(ctx,'/api/paper',{account:key,action:'setInitial',amount},reload));},'danger'),action('核对并修复仓位',()=>review(ctx,host,'按完整流水修复仓位','服务端将按原有权威规则处理；副本只转交主实例，不用本地混合流水重建。',()=>mutation(ctx,'/api/paper',{account:key,action:'repairPositions'},reload))),action('归档多余流水',()=>review(ctx,host,'归档未匹配的流水','以账户现有仓位为准，服务端会把未匹配的流水移入归档，保留证据。',()=>mutation(ctx,'/api/paper',{account:key,action:'archivePhantomTrades'},reload)))));
+      maintain.append(el('div',{class:'fy-toolbar'},action('重新开始账户',()=>review(ctx,host,'重置模拟账户',`将清空 ${account.name||key} 的持仓与交易记录，本金回到 ${yuan(account.initial)}，保留当前跟踪开关。`,()=>mutation(ctx,'/api/paper',{account:key,action:'reset'},reload)),'danger'),action('改本金并清空记录',()=>{const amount=Number(initial.value);if(!Number.isSafeInteger(amount)||amount<10000||amount>1e9)return ctx.notify('本金需为1万至10亿之间的整数元','error');review(ctx,host,'改本金并重新开始',`本金将改为 ${yuan(amount)}，同时清空本账户持仓与交易记录。`,()=>mutation(ctx,'/api/paper',{account:key,action:'setInitial',amount},reload));},'danger'),action('核对并修复仓位',()=>review(ctx,host,'按完整流水修复仓位','服务端将按原有权威规则处理；副本只转交主实例，不用本地混合流水重建。',()=>mutation(ctx,'/api/paper',{account:key,action:'repairPositions'},reload))),action('归档多余流水',()=>review(ctx,host,'归档未匹配的流水','以账户现有仓位为准，服务端会把未匹配的流水移入归档，保留证据。',()=>mutation(ctx,'/api/paper',{account:key,action:'archivePhantomTrades'},reload)))));
       const maintenanceId='fy-paper-maintenance-'+key;
       const maintenance=el('details',{class:'fy-advanced',id:maintenanceId,'data-paper-maintenance':key},el('summary',{},'维护与校验'),maintain);
       maintenance.open=opened.has(maintenanceId);card.append(maintenance);return card;
