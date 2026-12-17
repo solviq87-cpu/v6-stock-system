@@ -1158,7 +1158,7 @@ async function sectorSurgeScan() {
           //    而 S.ztBySector 的键是【主线归并口径】（电池·储能）—— 两套命名对不上，
           //    sectorZT 恒为 0，nextDayLimitProb 的板块效应维度一直是空转的。
           //    修法：查表前用 themeOfSec 归并到主线（与 S.ztBySector 建键同一入口）。
-          const p = A.nextDayLimitProb({ limitUpCount: 1, sealRatio: 0, breakCount: 0, firstSeal: null, sectorZT: ((S.ztBySector || {})[_secKey] || []).length, turnover: sn.turnover || 5, aboveMa5: true });
+          const p = A.nextDayLimitProb({ limitUpCount: 1, sealRatio: 0, breakCount: 0, firstSeal: null, sectorZT: ((S.ztBySector || {})[_secKey] || []).length, turnover: sn.turnover, aboveMa5: true });
           cands.push({ ...reviewSnapshotFields(sn), code: sn.code, name: nameOf.get(sn.code) || sn.code, price: sn.price, pct: sn.pct, prob: Math.round(calibratedProb(p)), mainPct: sn.mainPct });
           // CONDITION_EVIDENCE_BEGIN
           annotateSignalConditions(cands[cands.length-1],'sectorSurgeScan',[
@@ -20726,7 +20726,7 @@ function scanYiEr() {
     const sealStrength = (_fcN > 0 && observedSeal!=null) ? +(_seal / _fcN * 100).toFixed(2) : null;
     let prob = A.nextDayLimitProb({
       limitUpCount: 1, sealRatio, sealStrength, breakCount: z.breakCount ?? null, firstSeal: z.firstSeal || null,
-      sectorZT, turnover: z.turnover || 0, aboveMa5: flags ? flags.aboveMa5 : false,
+      sectorZT, turnover: z.turnover, aboveMa5: flags ? flags.aboveMa5 : false,
       // gq 轮（I6/M4/V13 市值分档 + I7 位置分档实证后接入）：单位亿；缺 floatCap 传 0 = 不判
       capYi: (Number(z.floatCap) || 0) / 1e8,
       rangePos: flags ? flags.rangePos : null,
@@ -20768,7 +20768,7 @@ function scanYiEr() {
     const _cciY = flags ? flags.cci : null;
     if (_cciY != null && _cciY > 150) why.push('CCI' + _cciY + '·强势');
     else if (_cciY != null && _cciY <= 50) why.push('CCI' + _cciY + '·弱势');
-    const to = z.turnover || 0;
+    const to = Number.isFinite(z.turnover) && z.turnover >= 0 ? z.turnover : null;
     if (to >= 3 && to <= 15) { prob += 3; why.push('换手适中'); }
     else if (to > 25) { prob -= 4; why.push('换手过高'); }
     else if (to > 0 && to < 2) { prob -= 2; why.push('换手过低'); }
@@ -20933,7 +20933,7 @@ function scanLianbanRelay() {
       const sealStrength = (_fcN > 0 && observedSeal!=null) ? +(_seal / _fcN * 100).toFixed(2) : null;
       let prob = A.nextDayLimitProb({
         limitUpCount: level, sealRatio, sealStrength, breakCount: z.breakCount ?? null, firstSeal: z.firstSeal || null,
-        sectorZT, turnover: z.turnover || 0, aboveMa5: flags ? flags.aboveMa5 : false,
+        sectorZT, turnover: z.turnover, aboveMa5: flags ? flags.aboveMa5 : false,
         // gq 轮（I6/M4/V13 市值分档 + I7 位置分档实证后接入）：单位亿；缺 floatCap 传 0 = 不判
         capYi: (Number(z.floatCap) || 0) / 1e8,
         rangePos: flags ? flags.rangePos : null,
@@ -20972,7 +20972,7 @@ function scanLianbanRelay() {
     const _cciL = flags ? flags.cci : null;
     if (_cciL != null && _cciL > 150) why.push('CCI' + _cciL + '·强势');
     else if (_cciL != null && _cciL <= 50) why.push('CCI' + _cciL + '·弱势');
-      const to = z.turnover || 0;
+      const to = Number.isFinite(z.turnover) && z.turnover >= 0 ? z.turnover : null;
       if (to >= 3 && to <= 15) { prob += 2; why.push('换手适中'); }
       else if (to > 25) { prob -= 3; why.push('换手过高'); }
       if (marketMood !== 0) { prob += marketMood; why.push(marketMood > 0 ? '情绪积极' : '情绪谨慎'); }

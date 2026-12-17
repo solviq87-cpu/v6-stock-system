@@ -1109,9 +1109,9 @@ function nextDayLimitProb({ limitUpCount, sealRatio, sealStrength, breakCount, s
   // ⛔ 2026-10-07 补（本轮角度：兜底路径从来没被真跑过一次）：
   //    `limitUpCount - 1` 与 `Math.min(sealRatio, 1)` 在入参是 undefined / NaN 时会把整个 z 变成 NaN，
   //    于是这个概率返回 NaN —— 而它会被存进复盘 items 并参与排序、进推送文案（打出 "NaN%"）。
-  //    外部数据源缺字段是常态，这里统一按 0 处理，保证【任何输入都返回一个 0~100 的数】。
+  //    除换手率外，以下缺值沿用原有数值处理，保证【任何输入都返回一个 0~100 的数】。
   const _n = v => { const n = Number(v); return isFinite(n) ? n : 0; };
-  const lu = _n(limitUpCount), sr = _n(sealRatio), to = _n(turnover), sz = _n(sectorZT);
+  const lu = _n(limitUpCount), sr = _n(sealRatio), to = Number.isFinite(turnover) && turnover >= 0 ? turnover : null, sz = _n(sectorZT);
   let z = -2.1;
   z += 0.55 * Math.min(lu - 1, 4);                  // 连板高度
   z += 2.0 * Math.min(sr, 1);                       // 封成比（封单额/成交额）
@@ -1198,7 +1198,7 @@ function nextDayLimitProb({ limitUpCount, sealRatio, sealStrength, breakCount, s
   z -= 0.3 * (_n(breakCount));                      // 炸板拖累
   z += 0.16 * Math.min(sz, 8);                      // 板块效应
   if (to >= 5 && to <= 20) z += 0.3;                // 换手充分
-  if (to < 1) z += 0.15;                            // 一字缩量
+  if (to !== null && to < 1) z += 0.15;                            // 一字缩量
   if (to > 35) z -= 0.4;                            // 巨量分歧
   if (aboveMa5) z += 0.2;
   const p = +(100 / (1 + Math.exp(-z))).toFixed(0);
