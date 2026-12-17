@@ -334,7 +334,7 @@ async function fetchAllStocksTx(base, universeRows = base) {
     // The full-A display keeps the dated contradictory observation, without
     // renewing its quality or use permissions at a later publication time.
     if (hasConflict(r)) Object.assign(current, {quoteFreshness:'unknown',canTrade:false});
-    const quote = {...current, canNotify: current.canTrade,
+    const quote = {...current, canNotify: current.canTrade && current.canNotify !== false,
       quoteMissingReason: hasConflict(r) ? 'conflicting-quote-evidence' : current.quoteFreshness === 'recent-unverified' ? null : current.quoteFreshness};
     if (r === emMap.get(code)) return quote;
     // 腾讯没有主力净流入，用东财已到手的数据补回去
@@ -1594,7 +1594,11 @@ function batchQuoteAtPublication(row, now) {
     else if (now - quoteAt > 15000 || day(quoteAt) !== day(now)) quoteFreshness = 'stale';
     else quoteFreshness = 'recent-unverified';
   }
-  return { ...row, quoteFreshness, canTrade: row?.canTrade === true && quoteFreshness === 'recent-unverified' };
+  const recent=quoteFreshness==='recent-unverified';
+  // A later batch may outlive this tick. Never retain its original grant or
+  // infer a fresh notification grant from trading eligibility.
+  return { ...row, quoteFreshness, canTrade: row?.canTrade === true && recent,
+    ...(row?.canNotify!==undefined?{canNotify:row.canNotify===true&&recent}:{}) };
 }
 function batchQuoteWarn(provider, codes, reason) {
   // Only bounded public stock identifiers and fixed reason classes; no raw URL/error body.

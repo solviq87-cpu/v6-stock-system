@@ -276,3 +276,30 @@ test('abnormal movement read with no usable cached history reports unknown, neve
  assert.equal(r.totalScanned,0);assert.equal(r.total,null);assert.equal(r.count,null);
  assert.equal(r.status,'unavailable');assert.equal(r.scanCoverage.missingHistory,3);
 });
+test('abnormal movement reconciles failed history inside missing, including stale receipt, basis and identity',async t=>{
+ const f=await fixture(t,`
+   const daily=S.klines.get('600000');
+   S.klines.delete('600001');
+   klineSet('600002',{...daily,receivedAt:Date.now()-6*60000});
+   klineSet('600003',{...daily,rows:daily.rows.slice(-3)});
+   klineSet('600004',{...daily,rows:daily.rows.slice(0,-1)});
+   klineSet('600005',{...daily,priceBasis:'unadjusted'});
+   klineSet('600006',{...daily,code:'600000'});
+   fs.writeFileSync(path.join(KLINE_CACHE,'600007.json'),'{');
+   S.klines.delete('600007');
+   S.stocks[8].tradeDate='2000-01-01';
+   S.klines.delete('600009');
+   klineSet('600010',{...daily,receivedAt:null});
+   klineSet('600011',{...daily,rows:daily.rows.map((row,i)=>i?row:{...row,mock:true})});
+ `,12);
+ const r=(await f.request('/api/abnormal-move')).body,c=r.scanCoverage;
+ assert.equal(c.eligible,12);assert.equal(c.evaluated,1);
+ assert.equal(c.evaluated+c.missingHistory+c.unprocessed,c.eligible);
+ assert.equal(c.failedWithinMissing,4);
+ assert.deepEqual(c.missingByReason,{cacheMiss:2,expired:1,shortHistory:1,wrongSession:1,
+   invalidHistory:3,cacheReadFailed:1,quoteMismatch:1,unknownReceipt:1});
+ assert.equal(c.missingSamples.length,c.missingHistory);
+ assert.equal(c.evaluatedByLayer.memory,1);
+ assert.equal(c.reportedHits,null);
+ assert.equal(c.fullMarketCertified,false);
+});
