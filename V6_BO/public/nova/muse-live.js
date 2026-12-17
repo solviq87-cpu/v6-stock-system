@@ -221,7 +221,7 @@ async function mountPanel(){
   if(!edit&&!['C02','C04','C17','C18','C19','C37','C38'].includes(id)){
    host.textContent='当前只读身份无权读取该工作区的私有记录，未发起私密请求。'+(id==='C16'?'换绑须使用专用验证码，当前环境不发码、不换绑。':'请用隔离编辑身份核验原有权限。');return;
   }
-  const ctx={state,role:state.sessionRole,canEdit:edit,signal,workspaceNavigation:true,viewMemory:{},stock:current,
+  const ctx={accountProjection:true,state,role:state.sessionRole,canEdit:edit,signal,workspaceNavigation:true,viewMemory:{},stock:current,
    notify:toast,openStock,selectStock:openStock,refresh:()=>location.reload(),
    navigate:(v,s)=>{
     if(v==='opportunities')return go('radar');
@@ -244,6 +244,10 @@ async function mountPanel(){
   const result=await render({view,sub},ctx);
   if(signal.aborted)return;
   host.replaceChildren(result);
+  if(id==='C27'){
+   const authority=await render({view:'assets',sub:'authority'},ctx);
+   if(!signal.aborted)host.prepend(authority);
+  }
   if(id==='C19'){
    const {renderOperations}=await import('./operations.js');
    if(!signal.aborted)host.append(await renderOperations({view:'inbox',sub:'all'},ctx));

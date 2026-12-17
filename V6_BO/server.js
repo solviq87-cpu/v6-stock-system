@@ -27220,10 +27220,31 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   if(p==='/api/research/order-account'){
     res.setHeader('Cache-Control','no-store');
     const reply=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
-    if(req.method!=='POST')return reply(405,{ok:false,error:'仅允许POST'});
+    const projection=req.method==='GET';
+    if(!projection&&req.method!=='POST')return reply(405,{ok:false,error:'请求方法无效'});
     if(!requireEditor(res,req.__tok,req))return;
     try{
-      const b=JSON.parse(body||'{}');if(!/^[A-Za-z0-9_-]{1,40}$/.test(b.accountId||''))throw Error('账户ID无效');
+      let b;
+      if(projection){
+        const q=u.searchParams,accountId=q.get('accountId'),view=q.get('view');
+        const allowed=['accountId','view'];
+        if(view==='risk-evidence-status')allowed.push('tradeDate','symbol');
+        if(view==='audit')allowed.push('afterSequence');
+        if(!['pool','pre'].includes(accountId)||!['read','audit','reconcile','risk-evidence-status'].includes(view)||
+           [...q.keys()].some(k=>!allowed.includes(k)||q.getAll(k).length!==1))throw Error('只读账务查询无效');
+        b={accountId,action:view};
+        if(view==='audit'){
+          const cursor=q.get('afterSequence')??'0';
+          if(!/^(0|[1-9]\d{0,14})$/.test(cursor))throw Error('审计位置无效');
+          b.pagination={limit:100,afterSequence:Number(cursor)};
+        }
+        if(view==='risk-evidence-status'){
+          const tradeDate=q.get('tradeDate'),symbol=q.get('symbol');
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(tradeDate)||!/^\d{6}$/.test(symbol))throw Error('证据日期或证券无效');
+          b.query={tradeDate,symbol};
+        }
+      }else b=JSON.parse(body||'{}');
+      if(!/^[A-Za-z0-9_-]{1,40}$/.test(b.accountId||''))throw Error('账户ID无效');
       const readOnly=['read','audit','reconcile','risk-evidence-status','preview-risk-evidence-import'].includes(b.action);
       if(isReplica()&&!readOnly)throw Error('副本实例禁止写入权威订单账户');
       const file=path.join(process.env.V6_ORDER_ACCOUNTS_DIR||path.join(__dirname,'data','order-accounts'),b.accountId+'.json');
@@ -27249,7 +27270,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       else if(b.action==='read')result=service.read();
       else throw Error('未知账户操作');
       return reply(200,{ok:true,paperOnly:true,verifiedLive:false,brokerConnected:false,result});
-    }catch(e){return reply(400,{ok:false,error:String(e.message).slice(0,200)});}
+    }catch(e){return reply(400,{ok:false,error:projection?(e.code==='ENOENT'?'尚无可读取的模拟账户快照':'账务查询未确认，请核对参数和账户完整性'):String(e.message).slice(0,200)});}
   }
   if (p==='/api/research/stock-observation-status') {
     if(!requireEditor(res,req.__tok,req))return;

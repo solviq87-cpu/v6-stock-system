@@ -1128,7 +1128,40 @@ function authority(ctx) {
   const plan=()=>({accountId:account.value,generation});
   const live=p=>!ctx.signal?.aborted&&p.accountId===account.value&&p.generation===generation;
   const ensure=p=>{if(!live(p))throw Error('账户或文件已变更，请重新读取并预检。');};
-  const call=async(p,action,extra={})=>{ensure(p);const r=await request(ctx,'/api/research/order-account',{method:'POST',body:{accountId:p.accountId,action,...extra}});ensure(p);return r.result;};
+  const call=async(p,action,extra={})=>{
+    ensure(p);
+    const path='/api/research/order-account';
+    if(!ctx.accountProjection){
+      const r=await request(ctx,path,{method:'POST',body:{accountId:p.accountId,action,...extra}});
+      ensure(p);return r.result;
+    }
+    if(!['read','audit','reconcile','risk-evidence-status'].includes(action))throw Error('隔离预览只允许查询，不导入或修改账户。');
+    const query=new URLSearchParams({accountId:p.accountId,view:action,...extra.query});
+    if(action==='audit')query.set('afterSequence',String(extra.pagination.afterSequence));
+    const r=await request(ctx,path+'?'+query);
+    ensure(p);
+    if(r?.ok!==true||r.paperOnly!==true||r.brokerConnected!==false||!r.result)throw Error('模拟账户回执未确认');
+    return r.result;
+  };
+  let readTurn=0;
+  async function audit(afterSequence=0){
+    const p=plan(),turn=++readTurn;
+    output.replaceChildren();status.textContent='正在核验拒单记录…';
+    try{
+      const result=await call(p,'audit',{pagination:{limit:100,afterSequence}});
+      if(!live(p)||turn!==readTurn)return;
+      const rows=result?.events,total=result?.total;
+      if(result?.verified!==true||!Array.isArray(rows)||!Number.isSafeInteger(total)||total<afterSequence+rows.length||
+        (!rows.length&&afterSequence<total)||rows.some((r,i)=>r.sequence!==afterSequence+i+1))throw Error('审计记录未核实，请重新读取。');
+      output.replaceChildren(notice('审计记录 '+total+' 条 · 本页 '+rows.length+' 条'),
+        table([['序号',r=>text(r.sequence)],['时间',r=>date(r.at)],['资产',r=>text(r.request?.symbol)],
+        ['委托',r=>text(r.request?.orderId)],['原因',r=>arr(r.reasonCodes).join(' · ')||'未知'],
+        ['策略版本',r=>text(r.policyVersion)],['账户版本',r=>text(r.accountRevision)],['证据指纹',r=>el('code',{style:'overflow-wrap:anywhere'},text(r.fingerprint))]],rows));
+      if(afterSequence>0)output.append(action('上一页审计',()=>audit(Math.max(0,afterSequence-100))));
+      if(afterSequence+rows.length<total)output.append(action('下一页审计',()=>audit(afterSequence+rows.length)));
+      status.textContent='已读取拒单审计';
+    }catch(error){if(live(p)&&turn===readTurn)status.textContent=error.message;}
+  }
   const show=(data,reconciliation)=>{
     current=data;const root=data.account||{},availability=authorityAvailability(data,reconciliation?.positionReadout),positions=Object.entries(root.positions||{}).map(([symbol,item])=>({symbol,...item,readout:authorityPositionReadout(item)})),orders=Object.values(data.orders||{});
     const receipt=reconciliation?.positionReadout;
@@ -1167,13 +1200,13 @@ function authority(ctx) {
     for(const [key]of fields)policyInputs[key].value=data.riskPolicy?.[key]??'';
     return safety;
   };
-  const read=async()=>{const p=plan();status.textContent='正在读取主账户…';try{const data=await call(p,'read');if(!live(p))return;let reconciliation=null;
-    try{reconciliation=await call(p,'reconcile');}catch{if(!live(p))return;}
-    if(!live(p))return;const safety=show(data,reconciliation);status.textContent=safety.state==='consistent'?'主账户已读取 · 原始账务与委托相互核对。':
+  const read=async()=>{const p=plan(),turn=++readTurn;output.replaceChildren();status.textContent='正在读取主账户…';try{const data=await call(p,'read');if(!live(p)||turn!==readTurn)return;let reconciliation=null;
+    try{reconciliation=await call(p,'reconcile');}catch{if(!live(p)||turn!==readTurn)return;}
+    if(!live(p)||turn!==readTurn)return;const safety=show(data,reconciliation);status.textContent=safety.state==='consistent'?'主账户已读取 · 原始账务与委托相互核对。':
       safety.state==='restricted'?'主账户已读取 · 已限制新增风险，请查看原核验原因。':safety.state==='mismatch'?'主账户已读取 · 账务核验异常，请查看原核验原因。':'主账户已读取 · 账务核验未知，请核对当前版本。';
-  }catch(error){if(live(p))status.textContent=error.message;}};
+  }catch(error){if(live(p)&&turn===readTurn)status.textContent=error.message;}};
   account.addEventListener('change',()=>{generation++;preview=null;current=null;output.replaceChildren();for(const node of Object.values(policyInputs))node.value='';status.textContent='账户已切换，请重新读取；尚未发起任何账户写入。';});
-  host.append(panel('权威账务工作台','这是既有模拟订单与资金的同一份权威快照，和研究预演账户分开。',el('div',{class:'fy-toolbar'},account,action('读取账户',read,'primary'),action('读取拒单审计',async()=>{const p=plan();try{const result=await call(p,'audit',{pagination:{limit:100}});if(!live(p))return;output.replaceChildren(notice('审计记录 '+text(result.total)+' 条 · 当前最多显示100条'),table([['时间',r=>date(r.at||r.recordedAt||r.ts)],['资产',r=>text(r.symbol||r.order?.symbol)],['原因',r=>arr(r.reasonCodes).join(' · ')||text(r.reason)],['依据',r=>text(r.note||r.message)]],arr(result.items||result.records)));status.textContent='已读取拒单审计';}catch(error){if(live(p))status.textContent=error.message;}})),status,output));
+  host.append(panel('权威账务工作台','这是既有模拟订单与资金的同一份权威快照，和研究预演账户分开。',el('div',{class:'fy-toolbar'},account,action('读取账户',read,'primary'),action('读取拒单审计',()=>audit())),status,output));
   const policyFields=fields.map(([key,label,max])=>{const node=input(key,'','number',{min:key==='maxConsecutiveLosses'?1:0.01,max,step:key==='maxConsecutiveLosses'?1:0.01});policyInputs[key]=node;return field(label,node,'留空表示该项未配置');});
   host.append(form('统一新增仓位边界','保存前读取当前账户版本；账户已变化时，服务端拒绝覆盖。',policyFields,'预览风险配置',async values=>{
     const p=plan(),rendered=current,displayed=rendered?.riskPolicy||{},before=await call(p,'read');
@@ -1206,7 +1239,30 @@ function authority(ctx) {
     const p=plan(),file=evidenceFile.files[0];try{preview=null;importButton.disabled=true;if(!file||file.size>2*1024*1024)throw Error('请选择2MB以内的证据数组。');const records=JSON.parse(await file.text());if(!Array.isArray(records)||!records.length||records.length>100)throw Error('文件必须包含1至100条证据数组。');ensure(p);const before=await call(p,'read'),result=await call(p,'preview-risk-evidence-import',{expectedRevision:before.revision,evidenceList:records});ensure(p);if(evidenceFile.files[0]!==file)return;preview={...p,file,records,revision:result.accountRevision};importButton.disabled=false;evidenceOutput.replaceChildren(notice('预检通过 · 新增 '+text(result.imported)+' 条 · 重复 '+text(result.unchanged)+' 条 · 尚未导入'));}catch(error){if(live(p))evidenceOutput.replaceChildren(notice(error.message));}
   }),importButton),evidenceOutput));
   const day=input('tradeDate','','date',{required:true}),symbol=input('symbol',ctx.stock||'','text',{required:true,pattern:'[0-9]{6}',maxlength:6});
-  host.append(form('检查证据覆盖','按指定交易日和股票核对当前风险规则所需证据。',[field('交易日',day),field('股票代码',symbol)],'核对所需证据',async values=>{const p=plan(),result=await call(p,'risk-evidence-status',{query:{tradeDate:String(values.get('tradeDate')),symbol:String(values.get('symbol'))}});evidenceOutput.replaceChildren(notice(result.evidenceReady?'当前规则所需证据齐备；仍需通过执行风控。':'证据不完整，请查看缺失项目。'),table([['证据类型',r=>text(r.kind)],['需要',r=>r.required?'需要':'未要求'],['覆盖',r=>r.ready?'齐备':'缺失'],['原因',r=>arr(r.reasonCodes).join(' · ')||'—'],['缺失股票',r=>arr(r.missingSymbols).join('、')||'—']],arr(result.checks)));return{note:'证据核对已完成'};}));
+  const coverage=el('div',{'role':'status'});
+  let checkTurn=0;
+  const resetCoverage=()=>{checkTurn++;coverage.replaceChildren();};
+  for(const node of [day,symbol,account])for(const event of ['change','input'])node.addEventListener(event,resetCoverage);
+  account.addEventListener('change',()=>{importButton.disabled=true;evidenceOutput.replaceChildren();});
+  host.append(form('检查证据覆盖','按指定交易日和股票核对当前风险规则所需证据。',[field('交易日',day),field('股票代码',symbol)],'核对所需证据',async values=>{
+    resetCoverage();
+    const turn=checkTurn,p=plan(),query={tradeDate:String(values.get('tradeDate')),symbol:String(values.get('symbol'))};
+    const result=await call(p,'risk-evidence-status',{query});
+    if(turn!==checkTurn)return {note:'查询条件已更改，请重新核对'};
+    const checks=result?.checks;
+    if(result?.symbol!==query.symbol||result.tradeDate!==query.tradeDate||!Number.isSafeInteger(result.accountRevision)||
+       !Array.isArray(checks)||!['sector','previous-close'].every(k=>checks.some(r=>r.kind===k))||
+       checks.some(r=>typeof r.ready!=='boolean'||typeof r.required!=='boolean')||
+       result.evidenceReady!==checks.every(r=>r.ready))throw Error('风险证据与查询不匹配，请重新核对。');
+    coverage.replaceChildren(notice(p.accountId+' · '+query.symbol+' · '+query.tradeDate+' · 核对于 '+date(result.observedAt)),
+      notice('账户版本 '+result.accountRevision+' · 规则版本 '+(result.policyVersion||'未配置')),
+      notice(!checks.some(r=>r.required)?'当前策略未要求这两类凭据，不代表执行风险已通过。':
+        result.evidenceReady?'当前规则所需证据齐备，仍需通过执行风控。':'证据不完整，请查看缺失项目。'),
+      table([['证据类型',r=>text(r.kind)],['需要',r=>r.required?'需要':'未要求'],['覆盖',r=>!r.required?'不适用':r.ready?'齐备':'缺失'],
+        ['原因',r=>arr(r.reasonCodes).join(' · ')||'—'],['缺失股票',r=>arr(r.missingSymbols).join('、')||'—'],
+        ['证据引用',r=>arr(r.evidenceRefs).length?el('code',{style:'overflow-wrap:anywhere'},JSON.stringify(r.evidenceRefs)):'—']],checks));
+    return{note:'证据核对已完成'};
+  }),coverage);
   return host;
 }
 
