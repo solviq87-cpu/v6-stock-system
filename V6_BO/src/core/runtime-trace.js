@@ -355,6 +355,19 @@ function createScheduledTrace({clock=Date.now,monotonic=()=>performance.now(),re
    calls:0,active:new Map(),dropped:0,badClock:false});
   return true;
  }
+ // Native timers have no promise consumer. Keep failures local but distinguish
+ // them from an ordinary return, without exporting exceptions or task inputs.
+ const containedFailure=Symbol('contained-scheduler-failure');
+ function contain(onFailure,...jobs){
+  if(!jobs.length||jobs.some(job=>typeof job!=='function'))throw TypeError('缺少定时任务');
+  return async()=>{
+   const settled=await Promise.allSettled(jobs.map(job=>Promise.resolve().then(()=>job())));
+   if(settled.some(x=>x.status==='rejected')){
+    try{onFailure?.();}catch{}
+    return containedFailure;
+   }
+  };
+ }
  function wrap(id,fn,intervalMs){
   const r=rows.get(id);
   if(typeof fn!=='function')throw TypeError('定时回调必须为函数');
@@ -375,7 +388,7 @@ function createScheduledTrace({clock=Date.now,monotonic=()=>performance.now(),re
    try{
     const value=fn.apply(this,args);
     if(value&&typeof value.then==='function')
-     return Promise.resolve(value).then(v=>{finish('returned');return v;},e=>{finish('rejected');throw e;});
+     return Promise.resolve(value).then(v=>{if(v===containedFailure){finish('rejected');return;}finish('returned');return v;},e=>{finish('rejected');throw e;});
     finish('returned');return value;
    }catch(error){finish('rejected');throw error;}
   };
@@ -406,7 +419,7 @@ function createScheduledTrace({clock=Date.now,monotonic=()=>performance.now(),re
    tasks.every(r=>r.status==='callback-returned'||r.status==='callback-running')?'callbacks-observed':'warming',
    observedAt:now?.wall??null,tasks,businessSuccessCertified:false,externalSupervisorCertified:false,canTrade:false,canNotify:false};
  }
- return {expect,wrap,report};
+ return {expect,wrap,report,contain};
 }
 function projectScheduledTrace(raw,now){
  const unavailable=status=>({schemaVersion:1,scope:SCHEDULE_SCOPE,status,observedAt:null,tasks:[],
