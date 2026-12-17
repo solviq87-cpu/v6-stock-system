@@ -96,7 +96,21 @@ function renderReport(result,ctx,includeRules=true){
     const values=observations.filter(scalar);
     if(values.length)el.append(metrics(values.map(o=>[o.name,val(o.value)+(typeof o.unit==='string'&&o.unit?' '+o.unit:'')])));
     const structured=observations.filter(row=>!scalar(row));
+    const factors=structured.flatMap(row=>arr(row.factors).map(f=>({symbol:row.symbol,asOf:row.asOf,f,reasons:arr(row.reasons)})));
+    if(factors.length)el.append(box('因子计算核对','按股票与日期核对。数值缺失时保留拒绝原因。',
+      dataTable([['证券',x=>x.symbol],['日期',x=>x.asOf],['因子',x=>x.f.id],['值',x=>x.f.value??'未知'],
+        ['状态',x=>x.f.status],['原因',x=>x.reasons.includes('ADJUSTMENT_OR_VOLUME_UNIT_UNVERIFIED')?'价格复权、成交量调整或单位未核实':x.reasons.join('、')||x.f.reason||'未提供']],factors)));
     if(structured.length)el.append(box('逐股因子观察','按原字段展示；缺失值保持未知，不补成零。',evidenceTree(structured)));
+  }
+  if(r.mode==='independent-research'&&r.systems?.fourteen?.coverage){
+    const {fourteen,bazi,python,gpt}=r.systems,c=fourteen.coverage;
+    el.append(box('四套规则独立核对','不合并评分，不改变原排名。未知条件不按失败计。',
+      facts([['十四条件已知',val(c.known)+' / '+val(c.total)],['满足',c.passed],['未满足',c.failed],['未知',c.unknown],
+        ['八字',bazi?.reason??bazi?.verdict],['Python',python?.reason??python?.verdict]]),
+      dataTable([['原条件',x=>x.label],['状态',x=>({pass:'满足',fail:'未满足',unknown:'未知'})[x.status]??x.status],
+        ['观测值',x=>x.observed&&typeof x.observed==='object'?evidenceTree(x.observed):x.observed??'未知'],
+        ['原阈值',x=>x.threshold&&typeof x.threshold==='object'?evidenceTree(x.threshold):x.threshold??'未提供'],['依据',x=>x.reason]],fourteen.rules),
+      detail('GPT 各策略规则',evidenceTree(gpt)),detail('原始四体系证据',evidenceTree(r.systems))));
   }
   if(Array.isArray(r.systems))for(const sys of r.systems){
     const support=arr(sys.support).map(v=>v?.label||v?.reason).filter(Boolean),opposition=arr(sys.opposition).map(v=>v?.label||v?.reason).filter(Boolean);
@@ -109,7 +123,13 @@ function renderReport(result,ctx,includeRules=true){
     el.append(box((stock.name||'研究股票')+' '+(stock.symbol||stock.code||''),'来源、价格基准与覆盖日期独立核对。',facts([['数据源',stock.provider||stock.source],['价格基准',stock.priceBasis],['日K数量',bars.length||'未返回'],['最后交易日',last?.date||r.history?.lastDate],['档案时点',clock(stock.observedAt||r.asOf)]])));
   }
   const breadth=r.breadth||r.market?.breadth;
-  if(breadth)el.append(metrics([['市场覆盖率',finite(breadth.coverage)?number(breadth.coverage*100)+'%':'未知'],['上涨 / 下跌',val(breadth.up)+' / '+val(breadth.down)],['上涨占比',finite(breadth.breadthScore)?number(breadth.breadthScore)+'%':'未知'],['市场环境',typeof r.regime==='string'?r.regime:r.regime?.regime||r.market?.regime?.regime||'待证据']]));
+  if(breadth&&finite(breadth.qualifiedObserved)){
+    const b=breadth;
+    el.append(box('市场宽度核对',val(b.source)+' · '+val(b.date)+' · 原始记录仅供回看，不能代表实时覆盖。',
+      facts([['判断合格数',val(b.qualifiedObserved)+' / '+val(b.universeSize)],['判断覆盖率',finite(b.decisionCoverage)?number(b.decisionCoverage*100)+'%':'未知'],
+        ['剔除证券',b.rejectedDecisionSymbols],['宽度门禁',b.decisionUsable===true?'仅满足宽度条件':'未通过，暂停判断']])));
+  }
+  if(breadth)el.append(metrics([['记录覆盖率',finite(breadth.coverage)?number(breadth.coverage*100)+'%':'未知'],['平盘',val(breadth.flat)],['未纳入记录',val(breadth.invalid)],['上涨 / 下跌',val(breadth.up)+' / '+val(breadth.down)],['上涨占比',finite(breadth.breadthScore)?number(breadth.breadthScore)+'%':'未知'],['市场环境',typeof r.regime==='string'?r.regime:r.regime?.regime||r.market?.regime?.regime||'待证据']]));
   const structure=r.recentStructure||r.market?.recentStructure;
   if(structure){
     const sample=val(structure.observed)+' / '+val(structure.universeSize)+' 只 · '+val(structure.source)+' · 采样截至 '+clock(structure.asOf);
