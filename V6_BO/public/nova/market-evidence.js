@@ -269,7 +269,7 @@ export function latestSourcedNews(state,{now=Date.now()}={}){
 }
 
 const reviewDay=value=>{const day=typeof value==='string'?value.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'):'';return validDay(day)?day:null;};
-function firstSealTime(value,day,receivedAt){
+export function firstSealTime(value,day,receivedAt){
  if(typeof value!=='string'||!/^\d{6}$/.test(value))return null;
  const time=value.match(/../g).join(':'),at=Date.parse(day+'T'+time+'+08:00');
  // The opening match and the two trading sessions share the same provider field.

@@ -3,7 +3,7 @@
 import {firstRadarOrigin,scanReadout,publicationProgress} from './radar-receipt-view.mjs';
 import {createExpiryRepaint} from './ui.js';
 import {groupRoles} from './stock-roles.js';
-import {projectForwardTracking,requirePoolReady} from './market-evidence.js';
+import {projectForwardTracking,requirePoolReady,firstSealTime} from './market-evidence.js';
 import {createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,assertAuthoritySnapshot,createClient,createWorkspaceReader} from './client.js';
 import {forwardObservationPanel,marketOverviewCards,nextPlanCards,closingWatch,closingWatchPanel,fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,verifiedEmptyPool,systemPicks} from './market.js';
 const {api}=createClient({onUnauthorized:()=>{document.body.replaceChildren();location.replace('/nova/index.html')}});
@@ -702,24 +702,60 @@ function poolReceipt(data,def,box){
  }
  archiveCheck(detail,def);box.append(detail);
 }
+// A provider total is not the denominator of a deduplicated multi-provider pool.
+function reviewGroupCoverage(meta,items,day){
+ const merged=meta?.completenessScope==='observed-provider-union';
+ const count=Number.isSafeInteger(meta?.uniqueCount)&&meta.uniqueCount>=0?meta.uniqueCount:null;
+ const retained=meta?.status==='retained'||items.some(r=>r.heldRecord===true);
+ const scope=merged?'东财与财联社同日去重范围':meta?.source==='eastmoney'?'东财当日来源范围':'来源范围待核对';
+ const finish=reason=>({complete:!reason,count,scope,retained,reason});
+ if(!day||meta?.tradeDate!==day||!items.length||meta.providerComplete!==true||meta.partial===true||
+    !['ready','retained'].includes(meta.status))return finish('缺少同日完整来源回执');
+ if(count!==items.length||meta.rowCount!==count||new Set(items.map(r=>r.code)).size!==count||
+    items.some(r=>r.tradeDate!==day||r.sourceTradeDate!==day||!/^\d{6}$/.test(r.code))||
+    meta.invalidCount!==0||meta.duplicateCount!==0||meta.derivedCount!==0)
+  return finish('记录数量、日期、重复项或推导记录待核对');
+ if(!merged)return finish(meta.source==='eastmoney'&&meta.completenessScope==='provider-response-only'&&
+   meta.totalCount===count&&meta.fetchedCount===count&&items.every(r=>r.src==='em')?null:'单源返回数量或来源待核对');
+ const sources=meta.sources;
+ if(!Array.isArray(sources)||sources.length!==2||meta.totalCount!==null||retained||
+    meta.heldSourceRecordCount!==0||items.some(r=>r.currentSourceConfirmed!==true||
+     !Array.isArray(r.sources)||!r.sources.length||r.sources.some(s=>!['eastmoney','cls'].includes(s))||
+     new Set(r.sources).size!==r.sources.length))
+  return finish('双源记录有留存或来源未确认，需重新核对');
+ for(const name of ['eastmoney','cls']){
+  const source=sources.find(s=>s?.source===name);
+  const observed=items.filter(r=>r.sources.includes(name)).length;
+  if(!observed||source?.status!=='available'||source.providerComplete!==true||source.tradeDate!==day||
+     [source.totalCount,source.uniqueCount,source.fetchedCount].some(n=>n!==observed))
+   return finish('分来源返回数与实际证券集合不符');
+ }
+ const both=items.filter(r=>r.sources.length===2).length;
+ return finish(meta.intersectionCount===both&&meta.fetchedCount===count+both?null:'交集与去重分母不符');
+}
 function sourceReviewDetails(items,day,known){
  const opened=known.filter(r=>r.breakCount>0);
  const groupRows=new Map();
  for(const row of items){
   const sector=typeof row.sector==='string'?row.sector.trim():'';
-  if(!sector||/^(未知|其他|暂无|待核验|未分类|[-—]+)$/.test(sector))continue;
+  if(!sector||/^(未知|其他|暂无|待核验|行业待核实|全A|全市场|未分类|[-—]+)$/.test(sector))continue;
   if(!groupRows.has(sector))groupRows.set(sector,[]);
   groupRows.get(sector).push(row);
  }
  const meta=state.ztReviewPoolMeta;
- const complete=meta?.providerComplete===true&&meta.tradeDate===day&&
-  meta.totalCount===items.length&&meta.uniqueCount===items.length&&meta.invalidCount===0&&meta.duplicateCount===0;
+ const audit=reviewGroupCoverage(meta,items,day),complete=audit.complete;
+ const seal=row=>{
+  const at=row.poolEvidence?.receivedAt??row.receivedAt;
+  if(!Number.isSafeInteger(at)||at<=0||at>Date.now()||
+    row.receivedAt!=null&&row.receivedAt!==at||row.poolEvidence?.tradeDate!=null&&dateOf(row.poolEvidence.tradeDate)!==day)return null;
+  return firstSealTime(row.firstSeal,day,at);
+ };
  const leaders=[],pending=[];
- const inputs=row=>levelLabel(archivedLevel(row))+' · 首封 '+text(row.firstSeal)+' · 成交额 '+num(row.amount,' 元')+' · 流通市值 '+num(row.floatCap,' 元');
+ const inputs=row=>levelLabel(archivedLevel(row))+' · 首封 '+text(seal(row)||'时点待核')+' · 成交额 '+num(row.amount,' 元')+' · 流通市值 '+num(row.floatCap,' 元');
  const waiting=(row,reason)=>pending.push('<p>'+link(row,'review')+' · '+text(row.sector)+' · 角色待判：'+reason+'<br>'+inputs(row)+'</p>');
  const grouped=new Set();
  for(const [sector,rows] of groupRows){
-  const roles=complete&&rows.every(r=>archivedLevel(r)!=="unknown")?groupRoles(rows.map(r=>({...r,level:r.limitUpCount,lb:null})),sector):new Map();
+  const roles=complete&&rows.every(r=>archivedLevel(r)!=="unknown")?groupRoles(rows.map(r=>({...r,firstSeal:seal(r),level:r.limitUpCount,lb:null})),sector):new Map();
   for(const row of rows){
    grouped.add(row.code);
    const role=roles.get(row.code);
@@ -729,7 +765,9 @@ function sourceReviewDetails(items,day,known){
   }
  }
  for(const row of items)if(!grouped.has(row.code))waiting(row,'缺有效板块名称');
- const scope='<p class="hint">'+text(day)+' · 仅限本次来源档案，含启动后未复核记录，非当前市场结论。</p>';
+ const scope='<p class="hint">'+text(day)+' · '+text(audit.scope)+' · 去重分母 '+num(audit.count,' 只')+
+  (audit.retained?' · 含启动后未复核记录':'')+'。仅反映来源档案。</p>'+
+  (complete?'':'<p>原池完整性未确认 · '+text(audit.reason)+'</p>');
  const buttonList=opened.map(r=>'<p>'+link(r,'review')+' · 开板 '+r.breakCount+' 次 · 首封 '+text(r.firstSeal)+'</p>').join('');
  return '<details id="reviewReclosed"><summary>开板后回封记录 · '+(known.length?opened.length+' 只':'次数未知')+'</summary>'+scope+
   '<p>可核对开板次数 '+known.length+'/'+items.length+'。来源不含全部未回封股票，缺开板时点、原因与完整触板分母，封板率和炸板率待核验。</p>'+buttonList+'</details>'+

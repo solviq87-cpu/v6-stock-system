@@ -249,3 +249,9 @@ test('tracking rejects observation not yet known at review cutoff and reveals ba
  assert.equal(r.entries[0].baselineClose,100);assert.equal(r.entries[0].signalAt,p.records[0].signalAt);
  assert.equal(r.observedAt,now);
 });
+test('archived group timing uses the existing session boundaries and original receipt cutoff',async()=>{
+ const {firstSealTime}=await api,day='2026-12-17',end=Date.parse(day+'T15:00:00+08:00');
+ for(const time of ['092500','113000','130000','150000'])assert.ok(firstSealTime(time,day,end));
+ for(const time of ['092459','113001','120000','125959','150001','096000',null])assert.equal(firstSealTime(time,day,end),null);
+ assert.equal(firstSealTime('150000',day,end-1),null);
+});

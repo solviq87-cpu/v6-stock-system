@@ -88,3 +88,23 @@ test('analysis refresh can reuse only a chart for the same stock, period, time, 
   {dataQuality:{...chart.dataQuality,source:'em'}},{dataQuality:{...chart.dataQuality,receivedAt:d.historyReceivedAt+1}}])
   assert.equal(c.sameAnalysisHistory(code,d,{...chart,...bad}),false);
 });
+
+test('review groups reconcile the two source populations and their intersection without treating null as zero',()=>{
+ const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+ const scope={};vm.runInNewContext(ui.slice(ui.indexOf('function reviewGroupCoverage('),ui.indexOf('function sourceReviewDetails(')),scope);
+ const {mergeLimitReviewPools,buildLimitReviewPool}=require('../src/core/limit-review-pool');
+ const day='2026-12-17',receivedAt=Date.parse(day+'T15:30:00+08:00');
+ const row=(code,src)=>({code,tradeDate:day,sourceTradeDate:day,receivedAt,src});
+ const eastmoneyRows=['000001','000002'].map(c=>row(c,'em'));
+ const cls={status:'available',complete:true,source:'cls',tradeDate:day,totalCount:2,fetchedCount:2,uniqueCount:2,
+   items:['000002','000003'].map(c=>row(c,'cls'))};
+ const {rows,meta}=mergeLimitReviewPools({tradeDate:day,eastmoneyRows,eastmoneyMeta:{totalCount:2,receivedAt},cls});
+ const check=(patch={},items=rows)=>scope.reviewGroupCoverage({...meta,...patch},items,day).complete;
+ assert.equal(meta.totalCount,null);assert.equal(rows.length,3);assert.equal(check(),true);
+ for(const patch of [{intersectionCount:0},{partial:true},{tradeDate:'2026-12-16'},{status:'retained'},
+    {sources:[meta.sources[0],meta.sources[0]]},{heldSourceRecordCount:1},{derivedCount:1}])assert.equal(check(patch),false);
+ assert.equal(check({},rows.slice(1)),false);
+ assert.equal(check({},[rows[0],rows[0],rows[1]]),false);
+ const single=buildLimitReviewPool(eastmoneyRows,{providerMeta:{totalCount:2},tradeDate:day});
+ assert.equal(scope.reviewGroupCoverage({...single.meta,status:'retained'},single.rows,day).complete,true);
+});
