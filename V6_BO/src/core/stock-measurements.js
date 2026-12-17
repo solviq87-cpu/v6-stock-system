@@ -56,27 +56,48 @@ function quoteNumbers(row){
 }
 // Source identity and time are atomic. An equal-time contradiction must not
 // be decided by arrival order. A newer partial observation never borrows data.
+const comparisonFields=['price','pct','preClose','high','low','open','amountYuan','volumeShares','turnover','floatCap','mktcap','priceBasis'];
 function comparableConflict(a,b){
- return ['price','pct','preClose','high','low','open','amountYuan','volumeShares','turnover','floatCap','mktcap','priceBasis']
-  .some(key=>a[key]!=null&&b[key]!=null&&a[key]!==b[key]);
+ return comparisonFields.some(key=>a[key]!=null&&b[key]!=null&&a[key]!==b[key]);
+}
+// Retain one witness per observed field, never a synthesized quote. A later
+// sparse packet must not erase an earlier zero or conceal a contradiction.
+function comparisonWitnesses(first){
+ const seen=new Map();
+ function compare(row){
+  const values=quoteNumbers(row);
+  for(const key of comparisonFields){
+   const value=key==='priceBasis'?row.priceBasis:values[key];
+   if(value==null)continue;
+   const prior=seen.get(key);
+   if(!prior)seen.set(key,{value,row});
+   else if(prior.value!==value)return [prior.row,row];
+  }
+  return null;
+ }
+ compare(first);
+ return compare;
 }
 function latestQuote(rows,code,now,review){
- let chosen=null,conflict=false;
+ let chosen=null,conflict=false,compare=null,pairEvidence=null;
  for(const row of rows||[]){
   if(row?.code!==code||!rawDay(row.quoteAt)||row.quoteAt>now)continue;
-  if(!chosen||row.quoteAt>chosen.quoteAt){chosen=row;conflict=false;continue;}
+  if(!chosen||row.quoteAt>chosen.quoteAt){chosen=row;conflict=false;compare=null;pairEvidence=null;continue;}
   if(row.quoteAt!==chosen.quoteAt)continue;
-  if(contaminated(row,code,now)||contaminated(chosen,code,now)||
-    comparableConflict({...quoteNumbers(row),priceBasis:row.priceBasis},{...quoteNumbers(chosen),priceBasis:chosen.priceBasis}))conflict=true;
+  compare??=comparisonWitnesses(chosen);
+  pairEvidence??=compare(row);
+  if(contaminated(row,code,now)||contaminated(chosen,code,now)||pairEvidence)conflict=true;
   if(row.receivedAt>chosen.receivedAt)chosen=row;
  }
  if(review&&chosen&&(conflict||chosen.sourceConflict===true||chosen.quoteSourceConflict===true)){
   review.status='conflict';
-  const pair=Array.isArray(chosen.quoteConflictEvidence)?chosen.quoteConflictEvidence:rows;
+  const pair=pairEvidence||(Array.isArray(chosen.quoteConflictEvidence)?chosen.quoteConflictEvidence:rows);
   review.observations=pair.filter(r=>r?.code===code&&r.quoteAt===chosen.quoteAt&&positive(r.price)&&
    rawDay(r.receivedAt)&&r.quoteAt<=r.receivedAt&&r.receivedAt<=now&&typeof r.quoteSource==='string')
-   .slice(0,2).map(r=>({price:r.price,quoteAt:r.quoteAt,receivedAt:r.receivedAt,quoteSource:r.quoteSource,
+   .slice(0,2).map(r=>({...quoteNumbers(r),price:r.price,quoteAt:r.quoteAt,receivedAt:r.receivedAt,quoteSource:r.quoteSource,
     priceBasis:typeof r.priceBasis==='string'?r.priceBasis:null,quoteRecordId:quoteRecordId(r)}));
+  const [a,b]=review.observations;
+  review.conflictFields=a&&b?comparisonFields.filter(k=>a[k]!=null&&b[k]!=null&&a[k]!==b[k]):[];
  }
  if(conflict||!chosen||!retainableQuote(chosen)||contaminated(chosen,code,now)||!positive(chosen.price)||!chosen.quoteSource||
     !rawDay(chosen.receivedAt)||chosen.receivedAt<chosen.quoteAt||chosen.tradeDate!=null&&chosen.tradeDate!==rawDay(chosen.quoteAt)||
@@ -263,4 +284,4 @@ function profitEvidence(stock,rows){
  if(value==null||value>1)return {profitRatio:null,profitRatioBasis:null};
  return {profitRatio:value,profitRatioBasis:!supplied?'turnover-model':unit==='ratio'?'snapshot-ratio':'snapshot-percent'};
 }
-module.exports={profitEvidence,dailyBar,analysisBarPrice,stockMeasurements,latestQuote,comparableConflict,quoteNumbers,tradingMinutes,chartSeries};
+module.exports={profitEvidence,dailyBar,analysisBarPrice,stockMeasurements,latestQuote,comparableConflict,comparisonWitnesses,quoteNumbers,tradingMinutes,chartSeries};

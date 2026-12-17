@@ -910,9 +910,11 @@ async function detail(code,recovered=null){
  try{
  const d=recovered?.analysis??await api('/api/analyze?code='+code);if(turn!==request)return;
  if(d.code!==code||d.currentQuote&&d.currentQuote.code!==code)throw Error('证券不匹配');
- detailQuote=d.currentQuote;
  const disputed=d.quoteReview?.status==='conflict';
- const q=d.currentQuote||{},v=q.volumeStats||{},r=origin?.code===code?origin:null;
+ detailQuote=disputed?null:d.currentQuote;
+ const conflictLabels={price:'价格（元）',pct:'涨跌幅（%）',preClose:'前收（元）',high:'最高（元）',low:'最低（元）',open:'开盘（元）',amountYuan:'成交额（元）',volumeShares:'成交量（股）',turnover:'换手率（%）',floatCap:'流通市值',mktcap:'总市值',priceBasis:'复权口径'};
+ const conflictFields=Object.keys(conflictLabels).filter(k=>d.quoteReview?.conflictFields?.includes(k));
+ const q=detailQuote||{},v=q.volumeStats||{},r=origin?.code===code?origin:null;
  const metrics=[['前收',num(q.preClose)],['开盘',num(q.open)],['最高',num(q.high)],['最低',num(q.low)],['成交量',num(q.volumeShares,' 股')],['成交额',num(q.amountYuan,' 元')],['换手率',num(q.turnover,'%')],[v.status==='close'?'收盘量比':'盘中量比',num(v.status==='close'?v.dayVolumeMultiple:v.liveVolumeRatio)],['流通市值',num(Number.isFinite(q.floatCap)?q.floatCap/1e8:null,' 亿')],['支撑',num(q.levels?.supports?.[0]?.price)],['压力',num(q.levels?.resistances?.[0]?.price)]];
  const levels=q.levels;
  const levelsHtml=['supports','resistances'].map((key,i)=>(levels?.[key]||[]).map(level=>
@@ -941,7 +943,8 @@ async function detail(code,recovered=null){
  '<section class="stock-hero"><div class="sh-top"><div class="sh-id"><span class="sh-name">'+text(d.name)+'</span> <span class="sh-code">'+code+'</span><div class="sh-sub">'+text(q.quoteSource)+' · '+stamp(q.quoteAt)+' · '+text(q.priceBasis)+' · 仅作原时点观察</div><div class="hint" style="overflow-wrap:anywhere">'+
  (q.quoteRecordId?'报价编号 '+text(q.quoteRecordId)+' · ':'')+
  observationStatus(q,disputed)+'</div></div><button class="btn ghost sm" onclick="openSearch()">切换股票</button></div>'+
- (disputed?'<details><summary>冲突原价 · 不参与判断</summary>'+(d.quoteReview.observations||[]).map(x=>'<p style="overflow-wrap:anywhere">'+text(x.quoteSource)+' · '+stamp(x.quoteAt)+' · '+num(x.price,' 元')+' · '+text(x.priceBasis)+' · 接收 '+stamp(x.receivedAt)+' · '+text(x.quoteRecordId)+'</p>').join('')+'</details>':'')+
+ (disputed?'<details><summary>冲突原价 · 不参与判断</summary>'+(d.quoteReview.observations||[]).map(x=>'<p style="overflow-wrap:anywhere">'+text(x.quoteSource)+' · '+stamp(x.quoteAt)+' · '+num(x.price,' 元')+' · '+text(x.priceBasis)+' · 接收 '+stamp(x.receivedAt)+' · '+text(x.quoteRecordId)+
+   conflictFields.map(k=>'<br>'+conflictLabels[k]+' '+text(x[k])).join('')+'</p>').join('')+'</details>':'')+
  '<div class="sh-price-row"><span class="sh-price '+(q.pct>0?'up':q.pct<0?'down':'')+'">'+num(q.price)+'</span><span class="sh-chg">'+num(q.pct,'%')+'</span></div><div class="ind-strip">'+metrics.map(([k,n])=>'<div class="ind-cell"><div class="ic-name">'+k+'</div><div class="ic-val">'+n+'</div></div>').join('')+'</div><p class="hint">接收 '+stamp(q.receivedAt)+(q.volumeShares===0?' · 来源报零成交量，不判定涨跌平或停牌':'')+' · '+text(v.reason||(v.status==='close'?'盘后按全日成交量与前五日均量之比展示':'量比按对应交易时段计算，缺数不作零处理'))+'</p></section>'+
  '<div class="grid">'+card('K 线','日线来源 '+text(d.historySource)+' · 截至 '+text(d.historyThrough)+' · 均线仅按已取得周期计算','<div class="k-toolbar"><div class="seg sm">'+Object.entries(periods).map(([k,n])=>'<button data-period="'+k+'" onclick="loadChart(this.dataset.period)">'+n+'线</button>').join('')+'</div><button class="btn ghost sm" id="full">全屏</button></div><div id="kline"></div><div class="kline-read" id="kread"></div><div id="kBasis" class="hint"></div><div id="kPages" class="actions"></div>','span8')+
  card('判断证据','涨停池收录与策略推荐分开，历史记录不用于当前交易。',evidence,'span4')+basis+analysisPanel(d)+fundsPanel(d)+'</div>';

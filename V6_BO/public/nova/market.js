@@ -88,11 +88,21 @@ export function independentCardQuote(state,row,now=Date.now()){
  // A newer shared generation invalidates cached overlays, even when the
  // symbol has disappeared from its selected rows or now has no eligible quote.
  const sharedAt=dashboard?.observedAt??shared?.publishedAt;
+ const usable=quote&&quote.code===row.code&&quote.publishedAt===publishedAt&&
+    quote.canTrade===false&&quote.canNotify===false&&quote.verifiedLive===false;
+ // Compare the actual source clocks before choosing between publications.
+ // A newer generation can revoke a price, never roll its timestamp back.
+ if(usable&&shared&&Number.isSafeInteger(shared.quoteAt)&&Number.isSafeInteger(quote.quoteAt)&&
+    shared.tradeDate===quote.tradeDate&&shared.priceBasis===quote.priceBasis){
+  if(shared.quoteAt===quote.quoteAt&&shared.quoteSource!==quote.quoteSource&&shared.price!==quote.price)
+   return {code:row.code,quoteSourceConflict:true,observations:[shared,quote]};
+  if(sharedAt>publishedAt&&shared.quoteAt<quote.quoteAt)return null;
+  if(sharedAt<publishedAt&&shared.quoteAt>quote.quoteAt)return shared;
+ }
  if(sharedAt>publishedAt)return shared;
  if(sharedAt===publishedAt&&dashboard?.snapshotVersion&&dashboard.snapshotVersion!==snapshotVersion)return null;
- if(!quote||quote.code!==row.code||quote.publishedAt!==publishedAt||
-    quote.canTrade!==false||quote.canNotify!==false||quote.verifiedLive!==false)return null;
- if(shared?.publishedAt===publishedAt&&!['price','pct','quoteAt','receivedAt','tradeDate','quoteSource','priceBasis'].every(key=>shared[key]===quote[key]))return null;
+ if(!usable)return null;
+ if(shared?.publishedAt===publishedAt&&!['price','pct','quoteAt','receivedAt','tradeDate','quoteSource','priceBasis','quoteRecordId'].every(key=>shared[key]===quote[key]))return null;
  return quote;
 }
 export function stockPriceReadout(row,ctx){
@@ -107,6 +117,8 @@ export function stockPriceReadout(row,ctx){
    q?h('strong',{class:direction(q.pct)},format(q.price)):h('strong',{},'待核验'),
    q&&Number.isFinite(q.pct)?h('span',{class:direction(q.pct)},percent(q.pct)):null),
   !archived&&h('small',{class:'fy-quote-time'},q?proof(q)+(observation?.quoteRecordId?' · 报价编号 '+observation.quoteRecordId:''):read.reason),
+  observation?.quoteSourceConflict===true&&Array.isArray(observation.observations)&&h('small',{class:'fy-quote-time','data-conflicting-quotes':''},
+   '待核对 · '+observation.observations.map(x=>[x.quoteSource,format(x.price),dateTime(x.quoteAt),'接收 '+dateTime(x.receivedAt),x.quoteRecordId||'编号缺失'].join(' ')).join(' / ')),
   h('div',{class:'fy-stock-meta','data-price-role':'record'},h('small',{},'原记录价（非当前行情）'),
    r.price!==null?h('strong',{},format(r.price)):h('small',{},'价格未知'),
    Number.isFinite(r.pct)?h('span',{},percent(r.pct)):null),
@@ -136,6 +148,11 @@ export function stockCard(row,ctx) {
   h('div',{class:'fy-reason-tags'},matched.slice(0,3).map(reason=>h('span',{class:'fy-tag'},reason))),
   row.auctionPct!=null&&h('small',{class:'fy-muted'},'竞价涨幅 '+percent(row.auctionPct)),
   row.at&&h('small',{class:'fy-muted'},'原信号 '+dateTime(row.at)),
+  row.closeObservation&&h('small',{class:'fy-quote-time'},['独立收盘观察',row.poolDay,
+   row.closeObservation.quoteSource||row.closeObservation.detailSource||'来源待核对',
+   quoteAt(row.closeObservation)?dateTime(quoteAt(row.closeObservation)):'源时点未知',
+   '换手率 '+(Number.isFinite(row.closeObservation.turnover)?percent(row.closeObservation.turnover):'未知'),
+   row.closeObservation.quoteRecordId?'报价编号 '+row.closeObservation.quoteRecordId:'编号未知'].join(' · ')),
   row.pickSource==='收盘观察精选'&&h('small',{class:'fy-quote-time'},[row.poolDay,reviewSupplier(row.detailSource||row.pickSource)].join(' · ')),
   h('p',{class:'fy-pick-why fy-signal-stock-basis'},h('strong',{},'研究依据 · '),why||'原记录未提供具体依据'),
   row.selectionWhy&&detail&&(detail.performance||detail.history||detail.patterns?.length||detail.risks?.length||detail.dragon)&&h('p',{class:'fy-muted'},[detail.performance,detail.history,...(detail.patterns||[]),...(detail.risks||[]),...(detail.dragon?['龙虎榜披露买入第 '+detail.dragon.rank+' 名']:[])].filter(Boolean).join(' · ')),
@@ -1100,10 +1117,14 @@ export function selectResearchPicks(state={}, {level,board='all',query='',native
   const why=pickReasons(row);
   if(!why.length&&native&&level)why.push('已列入 '+own+' 的'+(level===1?'一进二':'二进三')+'策略归档');
   if(!why.length)continue;
-  const combined={...observed,...row,poolDay:own};
-  // Enrich research facts only. Never splice another row's price or quote time.
-  for(const key of ['price','pct','preClose','open','high','low','quoteAt','vendorQuoteAt','quoteTimestamp','receivedAt','quoteSource','quoteProvider','source','tradeDate','sourceTradeDate','quoteStatus','quoteFreshness','freshness','quoteMode','mode','priceBasis','currentQuote'])
-   if(!Object.hasOwn(row,key))delete combined[key];
+  // Only same-day review facts may annotate a selection. Preserve the
+  // separate observation so future vendor fields cannot leak into its quote.
+  const combined={...row,poolDay:own};
+  if(observed){
+   combined.closeObservation=observed;
+   for(const key of ['name','sector','industry','level','firstSeal','lastSeal','breakCount','reasonRaw','reason','reasonSource','reasonTradeDate','reasonDateStatus','detailSource'])
+    if(!Object.hasOwn(row,key)&&Object.hasOwn(observed,key))combined[key]=observed[key];
+  }
   qualified.push({...combined,selectionWhy:why.slice(0,3).join('；'),selectionRisk:risks(combined),pickSource:'V6 策略命中'});
  }
  if(qualified.length)return {day:target||qualified[0].poolDay,label:'策略精选',items:topSystemPicks(qualified.filter(matches))};

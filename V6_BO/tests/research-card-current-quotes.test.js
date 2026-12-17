@@ -146,3 +146,41 @@ test('card, detail and batch evaluator refer to the same original receipt withou
  assert.equal(quoteRecordId({...row,sourceConflict:true}),null);
  assert.equal(byCode(projectMarketCardQuotes('quant',payload,batch([row]),row.quoteAt+15001)),null);
 });
+
+test('arrival order cannot revive older stock prices across card and dashboard publications',async()=>{
+ const [{independentCardQuote},{projectCardPrices}]=await ui;
+ const quote=byCode(overlay([approved]));
+ const make=(delta,age,price=11,quoteSource='tencent')=>({...quote,publishedAt:publishedAt+delta,quoteAt:approved.quoteAt-age,price,quoteSource});
+ const read=(shared,local)=>{
+  const state={dashboard:{observedAt:shared.publishedAt,rows:[{code:stock,currentQuote:shared}]},marketClock:{trading:true}};
+  const card={...original,currentCardObservation:{publishedAt:local.publishedAt,snapshotVersion:mode.snapshotVersion,quote:local}};
+  return projectCardPrices(card,independentCardQuote(state,card,now),now);
+ };
+ const late=make(20,1000);
+ for(const x of [read(quote,late),read(late,quote)]){
+  assert.notEqual(x.current?.price,11);
+  assert.equal(x.record.price,8.25);
+ }
+ assert.equal(read(quote,late).current?.price,12);
+ assert.equal(read(late,quote).current,null);
+ for(const q of [make(20,0,11,'sina'),make(-20,0,11,'sina')]){
+  const x=read(quote,q);
+  assert.equal(x.current,null);assert.match(x.reason,/冲突/);
+ }
+ assert.equal(read({...quote,quoteRecordId:'f'.repeat(64)},quote).current,null);
+});
+
+test('a partial tick cannot hide two conflicting measurements at one source instant',()=>{
+ const {latestQuote}=require('../src/core/stock-measurements');
+ const a={...approved,turnover:0},partial={...approved,receivedAt:now-400},b={...approved,turnover:3,receivedAt:now-300};
+ for(const rows of [[a,partial,b],[b,a,partial],[partial,b,a],[a,b,partial],[b,partial,a],[partial,a,b]]){
+  const review={};
+  assert.equal(latestQuote(rows,stock,now,review),null);
+  assert.equal(byCode(overlay(rows)),null);
+  assert.deepEqual(review.conflictFields,['turnover']);
+  assert.deepEqual(review.observations.map(x=>x.turnover).sort(),[0,3]);
+ }
+ const newer={...partial,quoteAt:now-250,receivedAt:now-150};
+ assert.equal(latestQuote([a,partial,b,newer],stock,now),newer);
+ assert.equal(byCode(overlay([a,partial,b,newer])).turnover,null);
+});
