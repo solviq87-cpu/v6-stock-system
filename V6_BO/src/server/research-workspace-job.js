@@ -45,7 +45,7 @@ function requiresCommitPermit(payload){
  return payload.guardWorkspaceWrite===true||['shortline-manual-ledger','shortline-public-market','fund-batch-archive','research-disk','daily-pick-producer-freeze','intelligence-feedback','intelligence-history-collect','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||
     payload.action==='shortline'&&(Boolean(payload.input)||Boolean(payload.decisionPlan))||['manual-loop','evidence-workbench'].includes(payload.action)&&Boolean(payload.input);
 }
-function runWorkspaceJob(payload,{authorize}={}){
+function runWorkspaceJob(payload,{authorize,connected}={}){
  const authority=noticeAuthorityVersion();
  const sameAuthority=()=>authority===noticeAuthorityVersion();
  const boundAuthorize=()=>{try{return sameAuthority()&&typeof authorize==='function'&&authorize()===true&&sameAuthority();}catch{return false;}};
@@ -53,7 +53,16 @@ function runWorkspaceJob(payload,{authorize}={}){
  const readOnly=!requiresCommitPermit(payload)&&!payload.input&&['home-account-read','daily-pick-read','scan-stage-read','radar-next-session-read','radar-strategy-cohort-read','shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background'].includes(payload.action);
  const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['shortline-manual-ledger','fund-batch-archive','research-disk','daily-pick-freeze','daily-pick-producer-freeze','daily-pick-update','intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
  const key=readOnly?authority+'/'+epoch+'/'+JSON.stringify(payload):null;
- if(key&&reads.has(key))return reads.get(key).task;
+ const shared=key&&reads.get(key);
+ if(shared){
+  // One closed tab must not cancel another tab's identical request. Stop
+  // retaining callbacks for internal consumers or large fan-outs.
+  if(shared.waiters){
+   if(typeof connected!=='function'||shared.waiters.size>=8)shared.waiters=null;
+   else shared.waiters.add(connected);
+  }
+  return shared.task;
+ }
  // The archive card requests these three distinct projections together.
  // Complete that set serially. Do not widen admission for duplicate queries,
  // writes, exports, an edit already waiting, or any other job combination.
@@ -65,13 +74,22 @@ function runWorkspaceJob(payload,{authorize}={}){
  const canQueueEdit=edit&&!waitingEdit&&reads.size>0;
  if(tail&&(readOnly?reads.size>=2&&!trio:!canQueueEdit))return busy();
  if(edit){waitingEdit=true;epoch++;}
- const task=(tail||Promise.resolve()).then(()=>sameAuthority()?runWorker(payload,boundAuthorize):revoked())
+ const entry={archiveRead,waiters:archiveRead&&typeof connected==='function'?new Set([connected]):null};
+ const task=(tail||Promise.resolve()).then(()=>{
+  if(!sameAuthority())return revoked();
+  const pending=entry.waiters;
+  entry.waiters=null;
+  // Only skip before worker admission. Never cancel a started job or a write.
+  if(pending&&[...pending].every(check=>{try{return check()===false;}catch{return false;}}))
+   return {ok:false,httpStatus:499,code:'WORKSPACE_READ_ABANDONED',error:'排队读取的页面均已离开'};
+  return runWorker(payload,boundAuthorize);
+ })
  .then(result=>sameAuthority()?result:revoked()).finally(()=>{
   if(key)reads.delete(key);
   if(edit)waitingEdit=false;
   if(tail===task)tail=null;
  });
- if(key)reads.set(key,{task,archiveRead});
+ if(key){entry.task=task;reads.set(key,entry);}
  tail=task;
  return task;
 }

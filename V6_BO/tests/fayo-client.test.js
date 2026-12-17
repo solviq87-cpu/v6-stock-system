@@ -215,3 +215,41 @@ test('permission projection changes cannot revive previous private state',async(
  assert.deepEqual(next.dashboard.rows,[],'a permission-projected empty result remains authoritative');
  assert.equal(previous.dashboard.rows[0].quoteAt,quoteAt,'source history is not mutated');
 });
+
+test('rapid archive switches preserve busy backoff without holding prices, exports, writes or abandoned reads',async()=>{
+ const {createWorkspaceReader}=await load();
+ const busy=Object.assign(Error('busy'),{status:503,body:{code:'WORKSPACE_BUSY'}});
+ const calls=[],controller=new AbortController(),later=new AbortController();
+ const read=createWorkspaceReader(async path=>{calls.push(path);if(calls.length===1)throw busy;return path;});
+ const url='/api/research/workspace';
+ await assert.rejects(read(url,{retryWorkspaceBusy:false},controller.signal),e=>e===busy);
+ const pending=read(url,{},later.signal);
+ assert.equal(await read('/api/state',{},controller.signal),'/api/state');
+ later.abort();await assert.rejects(pending,{name:'AbortError'});
+ assert.deepEqual(calls,[url,'/api/state']);
+ for(const [path,opts] of [[url+'?export=1',{}],[url,{method:'POST'}],[url,{body:'{}'}]]){
+  let n=0;
+  const deny=createWorkspaceReader(async()=>{n++;throw busy;});
+  await assert.rejects(deny(path,opts,controller.signal),e=>e===busy);
+  assert.equal(n,1);
+ }
+});
+
+test('workspace adapter retries only explicit congestion, never a denied, malformed or failed read',async()=>{
+ const {createWorkspaceReader}=await load();
+ const signal=new AbortController().signal;
+ for(const [status,code] of [[403,'WORKSPACE_BUSY'],[503,'ARCHIVE_UNAVAILABLE'],[422,'WORKSPACE_BUSY'],[500,undefined]]){
+  let attempts=0;
+  const failure=Object.assign(Error('not retryable'),{status,body:{code}});
+  const read=createWorkspaceReader(async()=>{attempts++;throw failure;});
+  await assert.rejects(read('/api/research/workspace',{},signal),e=>e===failure);
+  assert.equal(attempts,1);
+ }
+ let attempts=0;
+ const retry=createWorkspaceReader(async()=>{
+  if(!attempts++)throw Object.assign(Error('occupied'),{status:422,body:{code:'WORKSPACE_BUSY'}});
+  return {ok:true};
+ });
+ assert.equal((await retry('/api/research/stock-observations',{},signal)).ok,true);
+ assert.equal(attempts,2);
+});

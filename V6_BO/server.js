@@ -27290,7 +27290,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const options=stockObservationOptions(),workspace=require('./src/core/research-workspace'),root=workspace.rootOf(options);
     const job=payload=>require('./src/server/research-workspace-job').runWorkspaceJob(
       {...payload,...(req.method==='POST'?{guardWorkspaceWrite:true}:{})},
-      {authorize:()=>isEditorReq(req,req.__tok)&&!isReplica()}
+      {authorize:()=>isEditorReq(req,req.__tok)&&!isReplica(),connected:()=>res.destroyed!==true}
     ).then(result=>{
       if(!isEditorReq(req,req.__tok))return reply({ok:false,error:'研究授权已失效，请重新登录'},403);
       const {httpStatus,...value}=result;reply(value,httpStatus||(result.ok?200:422));

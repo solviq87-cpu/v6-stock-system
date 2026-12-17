@@ -460,3 +460,35 @@ export function createRevisionHintGate({now=()=>performance.now(),interval=15000
   reset(){observed=null;last=-Infinity;}
  };
 }
+
+// Only the deadline survives a route change. No credentials, results or stock
+// data are reused. Price requests and other API routes never wait on research.
+export function createWorkspaceReader(api){
+ let retryAt=0;
+ function wait(ms,signal){
+  return new Promise((resolve,reject)=>{
+   const cancel=()=>{clearTimeout(timer);reject(new DOMException('已离开工作区','AbortError'));};
+   const timer=setTimeout(()=>{signal.removeEventListener('abort',cancel);resolve();},ms);
+   if(signal.aborted)cancel();
+   else signal.addEventListener('abort',cancel,{once:true});
+  });
+ }
+ return async function readWorkspace(path,opts,signal){
+  const url=new URL(path,globalThis.location?.href||'http://localhost/');
+  const busy422=['/api/research/public-sectors','/api/research/stock-memory','/api/research/stock-observations'].includes(url.pathname);
+  const eligible=(opts.method||'GET').toUpperCase()==='GET'&&opts.body==null&&!url.searchParams.has('export')&&
+   (busy422||['/api/research/workspace','/api/research/shortline','/api/research/evidence-workbench','/api/research/evolution'].includes(url.pathname));
+  for(let i=0;;i++){
+   const delay=eligible?retryAt-performance.now():0;
+   if(delay>0)await wait(Math.ceil(delay),signal);
+   if(signal.aborted)throw new DOMException('已离开工作区','AbortError');
+   try{return await api(path,{...opts,signal})}
+   catch(e){
+    if(!eligible||e.body?.code!=='WORKSPACE_BUSY'||!(e.status===503||busy422&&e.status===422))throw e;
+    retryAt=Math.max(retryAt,performance.now()+400*2**Math.min(i,3));
+    // Shortline owns its own finite retry loop.
+    if(opts.retryWorkspaceBusy===false||i>=4)throw e;
+   }
+  }
+ };
+}

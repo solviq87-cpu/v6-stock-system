@@ -120,3 +120,15 @@ test('only current evidence selections replay CAS conflicts, retaining the origi
   assert.deepEqual(calls,current?['POST','GET','POST','GET','POST','GET']:['POST','GET']);
  }
 });
+
+test('shortline tells the surrounding read adapter not to multiply its own busy retries',async()=>{
+ const {createResearchSession}=await load();
+ const requests=[];
+ const session=createResearchSession({canEdit:true,api:async(url,opts)=>{
+  requests.push(opts.retryWorkspaceBusy);
+  if(requests.length===1)throw Object.assign(Error('busy'),{status:503,body:{code:'WORKSPACE_BUSY'}});
+  return {state:{revision:1},result:{}};
+ }},{});
+ await session.refresh();
+ assert.deepEqual(requests,[false,false]);
+});

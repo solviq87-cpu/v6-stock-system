@@ -4,7 +4,7 @@ import {firstRadarOrigin,scanReadout,publicationProgress} from './radar-receipt-
 import {createExpiryRepaint} from './ui.js';
 import {groupRoles} from './stock-roles.js';
 import {projectForwardTracking,requirePoolReady} from './market-evidence.js';
-import {createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,assertAuthoritySnapshot,createClient} from './client.js';
+import {createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,assertAuthoritySnapshot,createClient,createWorkspaceReader} from './client.js';
 import {forwardObservationPanel,marketOverviewCards,closingWatch,closingWatchPanel,fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,verifiedEmptyPool,systemPicks} from './market.js';
 const {api}=createClient({onUnauthorized:()=>{document.body.replaceChildren();location.replace('/nova/index.html')}});
 const main=$('#main'), num=(n,u='')=>Number.isFinite(n)?n.toLocaleString('zh-CN',{maximumFractionDigits:4})+u:'未知';
@@ -242,24 +242,7 @@ async function identityPanel(host,signal,id){
    ['已采样交易日',num(o?.observedTradingDays)],['完整观察日',num(o?.completeObservationDays)],['长期验收',o?.longTermAccepted===true?'原服务报告通过':'未确认']]);
  }catch{if(!signal.aborted)receipt.textContent='未取得可核实的部署提交与采样记录。'}
 }
-async function readWorkspace(path,opts,signal){
- for(let i=0;;i++){
-  if(signal.aborted)throw new DOMException('已离开工作区','AbortError');
-  try{return await api(path,{...opts,signal})}
-  catch(e){
-   const url=new URL(path,location.href);
-   const busy422=['/api/research/public-sectors','/api/research/stock-memory','/api/research/stock-observations'].includes(url.pathname);
-   const retryable=busy422||['/api/research/workspace','/api/research/shortline','/api/research/evidence-workbench','/api/research/evolution'].includes(url.pathname);
-   // The legacy archive reader historically returns HTTP 422 on contention. Do
-   // not retry a genuine validation error or a request with unknown status.
-   if(i>=4||!retryable||e.body?.code!=='WORKSPACE_BUSY'||!(e.status===503||busy422&&e.status===422))throw e;
-   // Only a refused, read-only workspace hydration can retry. Exports and
-   // mutations must never be duplicated when two devices open the archive.
-   if(url.searchParams.has('export'))throw e;
-   await new Promise(resolve=>setTimeout(resolve,400*2**i));
-  }
- }
-}
+const readWorkspace=createWorkspaceReader(api);
 function openRadarStock(code,row){
  const first=firstRadarOrigin(row,dateOf(row?.radarDay||row?.poolDay),Date.now());
  if(!first||first.code!==code){toast('缺少唯一可核对的首次雷达信号，请展开各来源依据');return}
@@ -375,7 +358,9 @@ async function mountPanel(){
       /(?:^|\/)(?:test-push|publish|update|command|wash-trend|refresh|send|trigger|revoke|grant|unlock|logout|forgot|bind-phone)(?:\/|$)/.test(url.pathname)||
       [...url.searchParams.keys()].some(k=>/token|password|force|secret|refresh|write|send|action|trigger/i.test(k)))
       throw Error('只读联调禁止写入、外发和触发任务');
-    return readWorkspace(path,opts,signal);
+    const scope=opts.signal&&opts.signal!==signal&&typeof AbortSignal.any==='function'
+     ?AbortSignal.any([signal,opts.signal]):signal;
+    return readWorkspace(path,opts,scope);
    }};
   if(edit&&id==='C09'){
    // Reuse the authenticated configuration readout, scoped to this risk view.
