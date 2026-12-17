@@ -701,7 +701,9 @@ function poolReadout(data,def,box){
   const level=archivedLevel(item);levels.set(level,(levels.get(level)||0)+1);
  }
  const ladder=[...levels].sort(([a],[b])=>(Number(a)||Infinity)-(Number(b)||Infinity));
- const stats=archive?kv([['无开板记录（次数为零）',known.length?known.filter(r=>r.breakCount===0).length+' / '+known.length+' 只有次数数据':'未知'],
+ const probed=state.ztDayProbed===true?dateOf(state.ztDay):null;
+ const stats=archive?kv([['复盘档案日',text(day)],['涨停池数据日探测',!probed?'未核实，仅看档案':probed===day?text(probed)+' · 与档案同日':text(probed)+' · 与档案分列'],
+  ['无开板记录（次数为零）',known.length?known.filter(r=>r.breakCount===0).length+' / '+known.length+' 只有次数数据':'未知'],
   ['开板后回封',known.length?known.filter(r=>r.breakCount>0).length+' 只':'未知'],['封单合计',seals.length?num(seals.reduce((a,r)=>a+r.sealAmount,0),' 元')+'（'+seals.length+' 只）':'未知']])+
   '<p class="hint" id="limitLadder">原池连板分布 · '+ladder.map(([k,n])=>levelLabel(k)+' '+n+' 只').join(' · ')+'。按来源连续板数分组，未把统计天数或池外补充当作板位。</p>'+sourceReviewDetails(items,day,known):'';
  box.innerHTML='<p class="hint">'+day+' · '+text(provider)+' · 可查看 '+items.length+' 只 · 排除 '+rejected+' 条'+

@@ -93,7 +93,7 @@ function admission(rows,{prior=[{code:'600001',tradeDate:'2026-11-12'}],stocks=[
  require:name=>name==='./src/core/cls-limit-up-pool'?{fetchClsLimitPool:async()=>cls}:require('node:module').createRequire(path.join(root,'server.js'))(name),
  em:{fetchSectorFlow:async()=>[],fetchZTPool:async()=>rows},reviewSnapshotFields:snapshot,
  marketReady:()=>true,deriveLimitUpMissed:()=>derived,enrichMissedStreak:async()=>{},enrichZTPoolMeta:async()=>{},A:{ztDroppedOf:()=>[],countsInZtTally:()=>true,isJunkName:()=>false}});
- vm.runInContext(code,ctx);return {state,run:ctx.refreshSectorsZT};
+ vm.runInContext(code,ctx);return {state,context:ctx,run:ctx.refreshSectorsZT};
 }
 test('accepted limit pool map reaches committed rows with source-bound fact/research evidence',async()=>{
  const a=admission([{code:'600000',src:'em',tradeDate:'2026-11-13',sourceTradeDate:'2026-11-13',receivedAt:now-1000}]);await a.run();
@@ -276,4 +276,17 @@ test('incomplete board height cannot become first, drive Top 5 or assign relativ
  assert.equal(complete.items[0].maxLb,2);assert.equal(c.classifySectorRoles([a,b]).leader,a);
  assert.equal(c.themePersistOf('银行').score,25);
  assert.equal(c.classifySectorRoles([a,{...b,limitUpCount:0,strong:true}]).leader,a);
+});
+test('a stale day probe cannot replace newer strategy or review rows even after enrichment',async()=>{
+ const rows=[{code:'600000',src:'em',tradeDate:'2026-11-13',sourceTradeDate:'2026-11-13',receivedAt:now-1000}];
+ for(const when of ['before','enrich','review']){
+  const a=admission(rows),fresh=[{code:'600999',tradeDate:'2026-11-16'}];
+  const newer=()=>Object.assign(a.state,{ztPool:fresh,ztDay:'20261116',ztDayProbed:true});
+  if(when==='before')newer();
+  if(when==='review')a.state.ztReviewPoolMeta={tradeDate:'2026-11-16'};
+  if(when==='enrich')a.context.enrichZTPoolMeta=async()=>newer();
+  await a.run();
+  if(when==='review')assert.equal(a.state.ztReviewPoolMeta.tradeDate,'2026-11-16');
+  else {assert.equal(a.state.ztPool,fresh);assert.equal(a.state.ztDay,'20261116');}
+ }
 });

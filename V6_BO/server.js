@@ -590,10 +590,8 @@ const S = {
   //    两个不同的集合，文案却写死一个"昨日"。学习库里的因子名也跟着它一起说错。
   ztDay: '',
   // ⛔ ig 轮：ztDay 这个戳是探测出来的还是机器日期兜底的（#262）。
-  //    false = dataTradeDay 的基准股探测失败、戳退回了 lastTradeDay() —— 盘前时段这个戳
-  //    会把「昨日的数据」盖成「今日」（2026-10-16 实测：ztDay=20261016 而池子是 10-15 的 36 只）。
-  //    每日可信度自检（credibilityDiag）据此报「戳不可信」，绝不静默。
-  ztDayProbed: true,
+  // 未探测、探测失败及仅保留恢复档案时都不能声明日期已验证。
+  ztDayProbed: false,
   ztPoolFetchedAt: 0,     // ⛔ 复盘空池保护（2026-10-27）：涨停池接口**本周期真的返回过**的时间戳；0=从未成功拉取。与 poolConfirmedEmpty() 配合，区分"真无涨停"与"没拉到"
   ztPoolFetchOk: false,   // ⛔ 2026-10-28 补：本周期 fetchZTPool 是否成功（true=成功/false=rejected）。poolConfirmedEmpty 必查此项，杜绝"接口挂+旧时间戳新鲜"误判确认空谎报
   dtPool: { day: '', tc: 0, at: 0 },  // ⛔ 跌停家数权威源（2026-10-29「跌停128依据」深挖后补）：东财 getTopicDTPool 的 tc；与涨停同铁律「唯一权威=东财封板池」。at=0 表示从未拉到，marketMood 退回自算近似并显式标注
@@ -5296,43 +5294,50 @@ function lastTradeDay() {
 }
 
 // 数据源真实最新交易日：用一只基准股探测，避免机器日期/节假日与东财数据错配导致缓存误判失效
-// ig 轮（#262）：探测成功与否记 _dataDayOk —— 失败时退回 lastTradeDay()（仅周末回退），
+// ig 轮（#262）：探测成功与否记 _dataDayOk —— 失败时按交易日历和开盘阶段推断，
 //   而盘前 00:00~9:25 lastTradeDay 返回的是"今天"，今天的数据还没生成 → 戳会说的是今天、
 //   数据其实是昨天的。调用方（refreshSectorsZT）拿这个标记把"戳不可信"报进每日自检。
-let _dataDay = { v: null, t: 0 }, _dataDayOk = false;
+let _dataDay = { v: null, t: 0 }, _dataDayOk = false, _dayProbe = null;
 async function dataTradeDay() {
-  if (_dataDay.v && Date.now() - _dataDay.t < 30 * 60 * 1000) return _dataDay.v;
-  let v = null;
-  // ⛔ 2026-10-28 修（探测诚实性·与 10-19 事故同族）：原来 `_dataDayOk` 只在这两处赋值，
-  //    而 fetchKline **成功返回但内容为空**（k=null / rows=[]，三源都失败却被内部 catch 降级）时
-  //    走不进 if、又不抛异常 → 不清零，于是 `_dataDayOk` 保持**上一次的 true**：
-  //    「本次根本没探测到」被记成「探测成功」，S.ztDayProbed=true 假绿，而涨停池日期其实是
-  //    lastTradeDay() 的日历推断值（仅挪周末、不看节假日表）——错停一天也照样通过自检。
-  //    现在「本次是否真探测到」独立记账：只有某条源真的给出日期才 true，纯日历兜底一律 false。
-  let _probeOk = false;
-  try {
-    const k = await em.fetchKline('000001', 5);
-    if (k && k.rows && k.rows.length) { v = String(k.rows[k.rows.length - 1].date).slice(0, 10); _probeOk = !!v; }
-  } catch { }
-  // ⛔ is 轮（2026-10-19 故障复盘）：涨停池接口 qdate 交叉验证。
-  //    原判据只认「基准股 000001 的 K 线末行日期」，K 线三源一旦同时失效（东财 Node 反爬
-  //    socket hang up / 腾讯 WAF 拦截返回 501 / 同花顺日K延迟），探测就错停在上一交易日 ——
-  //    2026-10-19 实测探测成 10-16，而涨停池接口 qdate 明确返回 10-19，于是涨停池/板块/
-  //    精选池评分基准日整体错停一天（拿上周五 61 只涨停冒充今天的 46 只复盘）。
-  //    修法：取「K 线末行日期」与「涨停池 qdate」两者中更新者。涨停池探测失败不影响原逻辑
-  //    （仍用 K 线结果），是增强不是替换。
-  try {
-    const _zq = await em.fetchZTPoolLatestDay();
-    if (_zq && /^\d{8}$/.test(_zq)) {
-      const _zv = `${_zq.slice(0, 4)}-${_zq.slice(4, 6)}-${_zq.slice(6, 8)}`;
-      if (!v || _zv > v) { v = _zv; _probeOk = true; }
-    }
-  } catch { }
-  if (!v) { const t = lastTradeDay(); v = `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)}`; }
-  // ⛔ 统一在最后赋值：只反映「本次真探测到了没有」，日历兜底绝不算成功
-  _dataDayOk = _probeOk;
-  _dataDay = { v, t: Date.now() };
-  return v;
+  // Only the calendar lookup is cached here, never the underlying quotes.
+  const {normalizeDay}=require('./src/core/limit-reason-evidence');
+  const scope=at=>{
+    const {day,minute,openDay}=marketDisplaySession(at);
+    const phase=openDay?[555,565,570,690,780,900].filter(edge=>minute>=edge).length:0;
+    return {key:day+':'+Number(openDay)+':'+phase,day:normalizeDay(day),started:openDay&&minute>=565};
+  };
+  const start=Date.now(), session=scope(start);
+  const current=entry=>entry?.key===session.key && start>=entry.t && start-entry.t<30*60*1000;
+  if (_dataDay.v && current(_dataDay) && start<_dataDay.until) return _dataDay.v;
+  if (current(_dayProbe)) return _dayProbe.promise;
+  const ticket={key:session.key,t:start};
+  _dayProbe=ticket;
+  _dataDayOk=false;
+  ticket.promise=(async()=>{
+    const valid=value=>{
+      const day=normalizeDay(value);
+      return day && day<=session.day && (day!==session.day || session.started) &&
+        isTradeDay(new Date(day+'T12:00:00+08:00')) ? day : null;
+    };
+    const [bar,pool]=await Promise.allSettled([
+      (async()=>valid((await em.fetchKline('000001',5))?.rows?.at(-1)?.date))(),
+      (async()=>valid(await em.fetchZTPoolLatestDay()))()
+    ]);
+    const end=Date.now();
+    if (_dayProbe!==ticket || end<start || end-start>=30*60*1000 || scope(end).key!==ticket.key)
+      throw Error('交易日探测已跨时段或时钟异常，等待本时段重新核对');
+    const observed=[bar.value,pool.value].filter(Boolean).sort().at(-1);
+    const v=observed || (session.started?session.day:prevTradeDay(new Date(session.day+'T12:00:00+08:00')));
+    if(!v)throw Error('交易日历缺少有效交易日，未取得数据日');
+    _dataDayOk=!!observed;
+    // Retry a lagging day on the existing sector source cadence, not every caller.
+    const ttl=(!observed || session.started && observed!==session.day)
+      ? require('./src/core/refresh-cadence').SOURCE_CADENCE_MS['industry-flow'] : 30*60*1000;
+    _dataDay={v,t:end,key:ticket.key,until:end+ttl};
+    return v;
+  })();
+  try { return await ticket.promise; }
+  finally { if(_dayProbe===ticket)_dayProbe=null; }
 }
 
 // ---- 选股逻辑与原因：面板 + 所有推送共用，保证每只被推出的股票都能自解释"为什么选它" ----
@@ -8889,8 +8894,8 @@ function credibilityDiag() {
   // ⛔ is 轮续：探测「成功」≠探测「正确」——2026-10-19 事故里 ztDayProbed=true 但 ztDay=10-16
   //   （K线三源挂，探测错停上一交易日），旧判据只看 ztDayProbed 就报「✅ 可信」，数据错停一整天没人知道。
   const _ztD = String(S.ztDay || '').replace(/-/g, '');
-  if (S.ztDayProbed === false) {
-    lines.push('⚠️ 涨停池归属日不可信：探测失败（S.ztDayProbed=false），戳是机器日期兜底的——盘前/休市时段面板「今日涨停 N 只」可能是上一交易日');
+  if (S.ztDayProbed !== true || !/^\d{8}$/.test(_ztD)) {
+    lines.push('⚠️ 涨停池归属日不可信，未完成来源核对。日历推断与恢复档案不能证明当天已收到数据。');
   } else if (_ztD && /^\d{8}$/.test(_ztD) && _ztD !== ds) {
     lines.push(`⚠️ 涨停池归属日是 ${_ztD}（≠今天 ${ds}）——探测虽「成功」但结果落后，涨停池/复盘显示的是上一交易日数据`);
   } else {
@@ -17402,7 +17407,7 @@ function buildDashboardState(_stEdit = false) {
       ztDay: D.ztDay || '',
       // ⛔ ig 轮（#262）：这个戳是探测出来的（true）还是机器日期兜底的（false）——false 时
       //    盘前它会把昨日数据说成今日，面板/诊断必须能看见"戳不可信"，不许静默展示。
-      ztDayProbed: D.ztDayProbed !== false,
+      ztDayProbed: D.ztDayProbed === true && !!require('./src/core/limit-reason-evidence').normalizeDay(D.ztDay),
       // ⛔ 同一个日子给前端也发一份**说人话的标签**（dd 轮）：面板上「今日涨停 N 只」把日子
       //    写死了，而这份池子在竞价时段/休市日其实是上一交易日的 —— 与推送共用同一个 ztDayTag。
       ztDayTag: ztDayTag(D.ztDay) || '',
@@ -20047,10 +20052,15 @@ async function refreshSectorsZT() {
   //    与 2026-09-29「10:02 自称 9:25」同族：拉取时刻 ≠ 数据归属日。
   //    改法：用 dataTradeDay() 探测数据源真实最新交易日（基准股K线末行日期，30 分钟缓存）——
   //    盘前=昨日、盘中=今日（K线当日 bar 一生效就翻）、周末=上周五，全部与池子真实归属一致。
-  //    探测失败（_dataDayOk=false）→ 退回 lastTradeDay 并记 S.ztDayProbed=false，每日自检曝光。
+  //    探测失败（_dataDayOk=false）→ 按交易日历推断并记 S.ztDayProbed=false，每日自检曝光。
   const _dataDay = await dataTradeDay();
   const _ztDay = _dataDay.replace(/-/g, '');
   const ztDayProbed = _dataDayOk;
+  const {normalizeDay:poolDay}=require('./src/core/limit-reason-evidence');
+  const initialPool=S.ztPool, initialDay=S.ztDay;
+  const supersededPool=()=>S.ztPool!==initialPool || S.ztDay!==initialDay ||
+    poolDay(S.ztDay)>_dataDay || poolDay(S.ztReviewPoolMeta?.tradeDate)>_dataDay;
+  if(supersededPool())return;
   const _previousZtByCode = new Map([...(S.ztReviewPool || []),...(S.ztPool || [])].map(row => [row.code,row]));
   const sourceSession = require('./src/core/limit-review-verification').reviewSourceSession(_ztDay,Date.now());
   // First-seal/limit prices and slower board/review data have separate collection cadences.
@@ -20062,6 +20072,7 @@ async function refreshSectorsZT() {
     readMarketSource('cls-review-pool', sourceSession, SOURCE_CADENCE_MS['cls-review-pool'],
       () => require('./src/core/cls-limit-up-pool').fetchClsLimitPool({date:_ztDay}))
   ]);
+  if(supersededPool())return;
   const ind = r1.status === 'fulfilled' ? r1.value : null;
   const con = r2.status === 'fulfilled' ? r2.value : null;
   const requestedTradeDate = _ztDay.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
@@ -20120,6 +20131,7 @@ async function refreshSectorsZT() {
   try {
     if (typeof em.fetchDTCount === 'function') {
     const outcome = await readMarketSource('limit-down-count', sourceSession, SOURCE_CADENCE_MS['limit-down-count'], () => em.fetchDTCount(_ztDay));
+    if(supersededPool())return;
     if (outcome.status === 'rejected' && !outcome.reused) throw outcome.reason;
     const _dt = outcome.value;
     if (!outcome.reused && _dt && String(_dt.qdate) === String(_ztDay)) S.dtPool = { day: _ztDay, tc: _dt.tc, at: Date.now() };
@@ -20198,6 +20210,7 @@ async function refreshSectorsZT() {
     const _derived = require('./src/core/limit-up-supplement').eligibleSupplementRows(_derivedEvidence(deriveLimitUpMissed(_datedStocks, [])), _ztDay);
     if (_derived.length) {
       await enrichMissedStreak(_derived, _ztDay);
+      if(supersededPool())return;
       zt = _derived;
       console.log(`[ztPool] 接口空池，从全A快照重建 ${_derived.length} 只收盘封板票`);
     }
@@ -20217,6 +20230,7 @@ async function refreshSectorsZT() {
     if (_missed.length) {
       // 补漏票连板数从 K 线派生（东财/同花顺源的连板数已有，补漏票拿不到 → 这里补）
       await enrichMissedStreak(_missed, _ztDay);
+      if(supersededPool())return;
       zt = zt.concat(_missed);
       console.log(`[ztPool] 涨停补漏 +${_missed.length} 只：${_missed.map(m => m.code + m.name).join('、')}`);
     }
@@ -20238,6 +20252,7 @@ async function refreshSectorsZT() {
     }
     // ny：为当日涨停票附加筹码峰/十日量能/K线形态（只读内存已有K线，不触发新网络请求）
     await enrichZTPoolMeta(zt);
+    if(supersededPool())return;
     // nz：玄学字辈批量涨停检测（羊洋阳扬杨/龙/华…含同音字根族）+ nz-2 全市场补涨扫描
     try {
       S.ztNameClans = (typeof A.analyzeNameClans === 'function') ? A.analyzeNameClans(zt, 3) : [];
@@ -20286,6 +20301,7 @@ async function refreshSectorsZT() {
     let rm = new Map();
     try { rm = await ztReasonCached(_ztDay); }
     catch (e) { console.error('[zt] 同花顺涨停原因获取失败，保留同日已核验原因:', (e && e.message) || e); }
+    if(S.ztPool!==zt||S.ztDay!==_ztDay)return;
     const {applyDatedLimitReason} = require('./src/core/limit-reason-evidence');
     let hitN = 0;
     const reviewReasonRows=S.ztReviewPoolMeta?.tradeDate===requestedTradeDate?S.ztReviewPool:[];
@@ -20313,6 +20329,7 @@ async function refreshSectorsZT() {
     };
     // ---- 题材归类：个股真实所属题材优先，纠正东财 hybk 单一行业错标 ----
     await ensureStockBoards(zt.map(z => z.code)); // 涨停池全覆盖（不再只取前80）
+    if(S.ztPool!==zt||S.ztDay!==_ztDay)return;
     const boardStat = {}; // 题材热度：该题材当日涨停家数（越多说明越像主线题材）
     for (const z of zt) {
       for (const b of (boardsOf(z.code) || [])) {
