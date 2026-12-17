@@ -40,7 +40,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false}=
  const filters=h('div',{class:'fy-inline fy-radar-filters'},query,category,order);
  const filterDisclosure=compactControls?h('details',{class:'fy-details fy-radar-filter-disclosure'},h('summary',{},'筛选、排序与扫描范围'),filters,receiptPanel.host):null;
  const counts=h('p',{class:'fy-muted','aria-live':'polite'}),summary=h('summary',{},'机会、筛选与跟踪'),content=h('div',{},
-  button('刷新雷达',async()=>{try{const reply=await ctx.api('/api/refresh',{method:'POST',body:{module:'stocks'},signal:ctx.signal});if(reply.ok===false)throw Error(reply.error);await ctx.refresh(false);}catch(e){receipt.textContent=e.message;}},'quiet'),button('形态、强度与样本外研究',()=>ctx.navigate('lab','backtest'),'quiet'),filterDisclosure||filters,status,compactControls?null:receiptPanel.host,body);
+  ctx.readOnlyPreview?button('重新读取雷达快照',()=>ctx.refresh(false),'quiet'):button('刷新雷达',async()=>{try{const reply=await ctx.api('/api/refresh',{method:'POST',body:{module:'stocks'},signal:ctx.signal});if(reply.ok===false)throw Error(reply.error);await ctx.refresh(false);}catch(e){receipt.textContent=e.message;}},'quiet'),button('形态、强度与样本外研究',()=>ctx.navigate('lab','backtest'),'quiet'),filterDisclosure||filters,status,compactControls?null:receiptPanel.host,body);
  const coverageText=preview?h('p',{class:'fy-muted'}):null;
  const coverage=preview?h('details',{class:'fy-details'},h('summary',{},'采样范围与原行情时点'),coverageText):null;
  if(coverage)content.append(coverage);
@@ -65,11 +65,14 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false}=
    if(ticket!==historyRequest||ctx.signal?.aborted)return;
    if(!reply.ok||reply.result?.day!==day)throw Error(reply.error||'归档日期无法核对');
    historyData=reply.result;receipt.textContent='';syncArchiveDay?.();
-  }catch(e){if(ticket===historyRequest&&!ctx.signal?.aborted)receipt.textContent=e.message;}
+  }catch(e){if(ticket===historyRequest&&!ctx.signal?.aborted){
+    historyDate.value=historyData?.day||'';remember();
+    receipt.textContent=day+' 查询失败，仍显示 '+(historyData?.day||ctx.state?.opportunityRadar?.day||'原快照')+' · '+e.message;
+   }}
   finally{if(ticket===historyRequest){loadingHistory=false;paint();}}
  }
  async function update(payload){
-  if(saving||loadingHistory)return;
+  if(ctx.readOnlyPreview||saving||loadingHistory)return;
   const day=historyData?.day,ticket=historyRequest;
   saving=true;paint();
   try{
@@ -87,9 +90,9 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false}=
  const popup=h('input',{type:'checkbox','aria-label':'页面机会提醒'}),sound=h('input',{type:'checkbox','aria-label':'机会声音提醒'}),desktop=h('input',{type:'checkbox','aria-label':'机会浏览器通知'}),minimum=h('select',{'aria-label':'机会提醒级别'},h('option',{value:3},'包含提前观察'),h('option',{value:2},'已确认原条件'),h('option',{value:1},'仅正式重点机会（待独立资格）'));
  const preference=h('details',{class:'fy-details'},h('summary',{},'提醒方式'),h('div',{class:'fy-inline'},h('label',{},popup,'页面提示'),h('label',{},sound,'声音'),h('label',{},desktop,'浏览器通知'),minimum),button('保存机会提醒',async()=>{if(sound.checked)await unlockRadarSound();if(desktop.checked&&globalThis.Notification?.permission==='default')await Notification.requestPermission();const saved=await update({revision:draftRevision??ctx.state?.opportunityRadar?.receiver?.revision,action:'preferences',preferences:{popup:popup.checked,sound:sound.checked,desktop:desktop.checked,minimumPriority:Number(minimum.value)}});if(saved){preferenceDraft=false;draftRevision=null;paint();}}),button('重新读取提醒设置',async()=>{preferenceDraft=false;draftRevision=null;await ctx.refresh(false);paint();},'quiet'),h('p',{class:'fy-muted'},'声音和系统通知须当前设备许可；网页关闭后的手机通知沿原飞书后台，受理不代表送达。'));
  for(const field of [popup,sound,desktop,minimum])field.addEventListener('input',()=>{if(!preferenceDraft)draftRevision=ctx.state?.opportunityRadar?.receiver?.revision;preferenceDraft=true;});
- content.append(h('div',{class:'fy-inline'},historyDate,button('查询历史机会',queryHistory,'quiet'),button('返回当日机会',returnToday,'quiet')),preference,receipt);
+ content.append(h('div',{class:'fy-inline'},historyDate,button('查询历史机会',queryHistory,'quiet'),button('返回当日机会',returnToday,'quiet')),ctx.readOnlyPreview?h('p',{class:'fy-muted'},'只读查档，接收设置和已读状态不会变更。'):preference,receipt);
  if(!preview&&ctx.role==='edit')content.append(createDailyPickReview(ctx,{embedded:true}).node);
- if(ctx.role==='edit') {
+ if(ctx.role==='edit'&&!ctx.readOnlyPreview) {
   const code=h('input',{name:'radar-code',pattern:'[0-9]{6}',required:true,placeholder:'六位股票代码','aria-label':'条件股票代码'});
   const direction=h('select',{'aria-label':'价格方向'},h('option',{value:'above'},'价格不低于'),h('option',{value:'below'},'价格不高于'));
   const price=h('input',{type:'number',step:'0.001',min:'0.001',required:true,'aria-label':'观察价格',placeholder:'观察价格'});
@@ -147,7 +150,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false}=
  category.addEventListener('change',()=>{selected=category.value;remember();paint();});order.addEventListener('change',()=>{remember();paint();});
  query.addEventListener('input',()=>{pinned=false;search=query.value.trim().toLowerCase();remember();paint();});
  const expiry=createExpiryRepaint({signal:ctx.signal,repaint:paint});
- function rowAction(...args){const b=button(...args);b.disabled=saving||loadingHistory;return b;}
+ function rowAction(...args){const b=button(...args);b.disabled=!!ctx.readOnlyPreview||saving||loadingHistory;return b;}
  function paint() {
   if(ctx.signal?.aborted)return;
   const radar=historyData||ctx.state?.opportunityRadar;

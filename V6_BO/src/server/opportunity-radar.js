@@ -67,13 +67,16 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
   const receiverFile=path.join(root,'receiver-preferences.json');let receiverCache=null,receiverIdentity=null;
   const receiverDefault=()=>({revision:0,actors:{}});
   const defaultPreferences=()=>({popup:false,sound:false,desktop:false,minimumPriority:3});
+  const objectRecord=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+  const validFocus=xs=>Array.isArray(xs)&&xs.length<=100&&xs.every(x=>typeof x==='string'&&/^\d{6}$/.test(x))&&new Set(xs).size===xs.length;
+  const receiverMaxBytes=512*1024;
   function receiverRead(){
     require('../core/research-workspace-store').privateRoot(root);let st;try{st=fs.lstatSync(receiverFile,{bigint:true});}catch(e){if(e.code!=='ENOENT'||receiverCache?.revision>0)throw e;return receiverDefault();}
     const identity=[st.ino,st.size,st.mtimeNs,st.ctimeNs].join(':');if(receiverIdentity===identity)return receiverCache;
-    const receipt=require('../core/bounded-evidence-json').readBoundedJsonEvidence(receiverFile,{maxBytes:512*1024,rejectPublic:true}),data=receipt.data;
-    if((receipt.stat.mode&0o077n)!==0n||receipt.stat.nlink!==1n||data.schemaVersion!==1||!Number.isSafeInteger(data.revision)||data.revision<0||receiverCache&&data.revision<receiverCache.revision||!data.actors||Object.keys(data.actors).some(k=>!['edit','view'].includes(k)))throw Error('接收状态不可用');
+    const receipt=require('../core/bounded-evidence-json').readBoundedJsonEvidence(receiverFile,{maxBytes:receiverMaxBytes,rejectPublic:true}),data=receipt.data;
+    if((receipt.stat.mode&0o077n)!==0n||receipt.stat.nlink!==1n||data.schemaVersion!==1||!Number.isSafeInteger(data.revision)||data.revision<0||receiverCache&&data.revision<receiverCache.revision||!objectRecord(data.actors)||Object.keys(data.actors).some(k=>!['edit','view'].includes(k)))throw Error('接收状态不可用');
     for(const a of Object.values(data.actors)){
-      if(!a||!a.read||Array.isArray(a.read)||Object.keys(a.read).length>1200||Object.entries(a.read).some(([k,v])=>!/^[-a-f0-9]{64}$/.test(k)||typeof v!=='string'||v.length>300)||!Array.isArray(a.focus)||a.focus.length>100||a.focus.some(x=>!/^\d{6}$/.test(x))||!a.preferences||Object.keys(a.preferences).length!==4||Object.entries(defaultPreferences()).some(([k])=>k==='minimumPriority'?![1,2,3].includes(a.preferences[k]):typeof a.preferences[k]!=='boolean'))throw Error('接收状态结构无效');
+      if(!objectRecord(a)||!objectRecord(a.read)||Object.keys(a.read).length>1200||Object.entries(a.read).some(([k,v])=>!/^[-a-f0-9]{64}$/.test(k)||typeof v!=='string'||v.length>300)||!validFocus(a.focus)||!objectRecord(a.preferences)||Object.keys(a.preferences).length!==4||Object.entries(defaultPreferences()).some(([k])=>k==='minimumPriority'?![1,2,3].includes(a.preferences[k]):typeof a.preferences[k]!=='boolean'))throw Error('接收状态结构无效');
     }
     receiverIdentity=identity;receiverCache=data;return data;
   }
@@ -128,10 +131,14 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false}={}) {
         for(const mark of payload.items){const row=current.find(r=>r.rootSignalId===mark?.id);if(!row||mark.version!==row.readVersion)throw Object.assign(Error('观察状态已变化'),{statusCode:409});a.read[row.rootSignalId]=row.readVersion;}
         a.read=Object.fromEntries(Object.entries(a.read).slice(-1200));
       }else if(payload.action==='preferences'){
-        if(payload.focus!==undefined){if(!Array.isArray(payload.focus)||payload.focus.length>100||payload.focus.some(x=>!/^\d{6}$/.test(x))||new Set(payload.focus).size!==payload.focus.length)throw Error('关注范围无效');a.focus=payload.focus;}
-        if(payload.preferences!==undefined){const prefs=payload.preferences;if(!prefs||Object.keys(prefs).some(k=>!Object.keys(defaultPreferences()).includes(k)))throw Error('提醒设置无效');for(const[k,v]of Object.entries(prefs)){if(k==='minimumPriority'?![1,2,3].includes(v):typeof v!=='boolean')throw Error('提醒设置无效');a.preferences[k]=v;}}
+        if(payload.focus!==undefined){if(!validFocus(payload.focus))throw Error('关注范围无效');a.focus=payload.focus;}
+        if(payload.preferences!==undefined){const prefs=payload.preferences;if(!objectRecord(prefs)||Object.keys(prefs).some(k=>!Object.keys(defaultPreferences()).includes(k)))throw Error('提醒设置无效');for(const[k,v]of Object.entries(prefs)){if(k==='minimumPriority'?![1,2,3].includes(v):typeof v!=='boolean')throw Error('提醒设置无效');a.preferences[k]=v;}}
       }else throw Error('接收状态操作无效');
-      data.schemaVersion=1;data.revision++;require('./settings-paths').writePrivateSettings(receiverFile,JSON.stringify(data));receiverIdentity=null;return data.revision;
+      data.schemaVersion=1;data.revision++;
+      const raw=JSON.stringify(data);
+      if(!Number.isSafeInteger(data.revision)||Buffer.byteLength(raw)>receiverMaxBytes||
+         Object.values(a.read).some(value=>typeof value!=='string'||value.length>300))throw Error('接收状态超过保存上限');
+      require('./settings-paths').writePrivateSettings(receiverFile,raw);receiverIdentity=null;return data.revision;
     });
   }
   function restore(day) {

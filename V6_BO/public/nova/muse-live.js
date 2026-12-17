@@ -185,6 +185,21 @@ async function receiverStatus(host,ctx){
   ['设置版本',num(r?.revision)],['关注记录',Array.isArray(r?.focus)?num(r.focus.length):'未知'],
   ['页面提示',flag(p?.popup)],['声音',flag(p?.sound)],['桌面',flag(p?.desktop)],['最低优先级',num(p?.minimumPriority)]])+
   '<p>读取当前快照的接收偏好，不能证明设备已收到通知。</p><h3>异动盯盘条件</h3>';
+ const panel=document.createElement('div');panel.id='radarHistory';
+ host.prepend(panel);
+ import('./opportunity-radar.js').then(({opportunityRadarPanel})=>{
+  if(ctx.signal.aborted)return;
+  panel.append(opportunityRadarPanel({...ctx,
+   navigate:(view,sub)=>view==='opportunities'&&sub==='intraday'?selectPool('intraday'):ctx.navigate(view,sub),
+   selectStock:(code,row)=>{
+    const day=dateOf(row?.radarDay||row?.poolDay);
+    if(!day||row.code!==code||!sameDayRows([{code,quoteAt:row.firstQuoteAt}],day).length||
+       !Number.isSafeInteger(row.firstQuoteAt)||!row.firstSource){toast('缺少可核对的原始雷达时点或来源');return}
+    openStock(code,{radar:true,code,poolDay:day,poolSource:row.firstSource,fromPool:'机会雷达',
+     price:row.firstPrice,sector:row.sector,quoteAt:row.firstQuoteAt,signalId:row.signalId||row.rootSignalId,
+     strategyVersion:row.strategyVersion,stage:row.stage,firstDiscoveredAt:row.firstDiscoveredAt});
+   }},{preview:true}));
+ }).catch(()=>{if(!ctx.signal.aborted)panel.textContent='雷达历史工作区加载失败，请重新进入。'});
  const check=document.createElement('button'),readout=document.createElement('div');
  check.id='receiverRead';check.className='btn ghost';check.textContent='核对接收配置与关注代码';
  readout.id='receiverResult';readout.setAttribute('role','status');
@@ -585,7 +600,7 @@ function render(){
 }
 function openStock(code,context){
  if(!valid(code))return;
- const selected=context==='comparison'?comparisonRows().find(r=>r.code===code):context==='pool'?selection.find(r=>r.code===code):context==='yes'?review().find(r=>r.code===code):null;
+ const selected=context?.radar===true&&context.code===code?context:context==='comparison'?comparisonRows().find(r=>r.code===code):context==='pool'?selection.find(r=>r.code===code):context==='yes'?review().find(r=>r.code===code):null;
  if(cur!=='stock')navStack.push({id:cur,top:main.scrollTop||scrollY,pool:selectedPool,moduleId,poolQuery,poolGroup,poolOrder});
  origin=selected||null;current=code;go('stock',true);
 }
@@ -664,7 +679,9 @@ async function detail(code){
  '<p>支撑与压力 · 历史截至 '+text(levels?.throughDay)+'</p>'+(levelsHtml||text(q.levelReason||'缺少已确认的历史价位')),'span12');
  const hits=Array.isArray(r?.hit)?r.hit.filter(h=>h&&typeof h.text==='string'&&h.text.trim()):[];
  const hitText=hits.map(h=>'<p>'+text(h.id)+' · '+text(h.text)+'</p>').join('');
- const evidence=r?kv([['来源',text(r.poolDay||r.tradeDate)+' · '+text(r.src||r.poolSource)],['入口',text(r.fromPool||'涨停复盘')],['归档价',num(r.price,' 元')],['来源状态',r.heldRecord||r.currentSourceConfirmed===false?'启动后未复核，保留档案':'来源记录'],['记录接收',stamp(r.receivedAt)],['板块',text(r.sector)],['首次封板',text(r.firstSeal)],['开板次数',num(r.breakCount)],['封单金额',num(r.sealAmount,' 元')]])+hitText+'<p>'+text(r.why||r.reason||r.pathWhy||(hits.length?'按原始命中条件列出，未作交易判断':'缺少具体判断依据，不能推断策略命中'))+'</p>':'当前入口没有携带涨停复盘证据。请从对应交易日的涨停复盘进入，其他策略命中需独立证据。';
+ const evidence=r?.radar?kv([['雷达交易日',text(r.poolDay)],['首次来源',text(r.poolSource)],['原始行情',stamp(r.quoteAt)],
+  ['首次发现',stamp(r.firstDiscoveredAt)],['首次价格',num(r.price,' 元')],['阶段',text(r.stage)],['策略版本',text(r.strategyVersion)]])+
+  '<p style="overflow-wrap:anywhere">归档标识 · '+text(r.signalId)+'</p><p>仅列原始观察，缺少策略条件不得推断命中。</p>':r?kv([['来源',text(r.poolDay||r.tradeDate)+' · '+text(r.src||r.poolSource)],['入口',text(r.fromPool||'涨停复盘')],['归档价',num(r.price,' 元')],['来源状态',r.heldRecord||r.currentSourceConfirmed===false?'启动后未复核，保留档案':'来源记录'],['记录接收',stamp(r.receivedAt)],['板块',text(r.sector)],['首次封板',text(r.firstSeal)],['开板次数',num(r.breakCount)],['封单金额',num(r.sealAmount,' 元')]])+hitText+'<p>'+text(r.why||r.reason||r.pathWhy||(hits.length?'按原始命中条件列出，未作交易判断':'缺少具体判断依据，不能推断策略命中'))+'</p>':'当前入口没有携带涨停复盘证据。请从对应交易日的涨停复盘进入，其他策略命中需独立证据。';
  main.innerHTML=head(PAGES.find(p=>p.id==='stock'),'行情与历史入池依据分时点显示')+
  '<section class="stock-hero"><div class="sh-top"><div class="sh-id"><span class="sh-name">'+text(d.name)+'</span> <span class="sh-code">'+code+'</span><div class="sh-sub">'+text(q.quoteSource)+' · '+stamp(q.quoteAt)+' · '+text(q.priceBasis)+' · 仅作原时点观察</div></div><button class="btn ghost sm" onclick="openSearch()">切换股票</button></div>'+
  '<div class="sh-price-row"><span class="sh-price '+(q.pct>0?'up':q.pct<0?'down':'')+'">'+num(q.price)+'</span><span class="sh-chg">'+num(q.pct,'%')+'</span></div><div class="ind-strip">'+metrics.map(([k,n])=>'<div class="ind-cell"><div class="ic-name">'+k+'</div><div class="ic-val">'+n+'</div></div>').join('')+'</div><p class="hint">接收 '+stamp(q.receivedAt)+(q.volumeShares===0?' · 来源报零成交量，不判定涨跌平或停牌':'')+' · '+text(v.reason||(v.status==='close'?'盘后按全日成交量与前五日均量之比展示':'量比按对应交易时段计算，缺数不作零处理'))+'</p></section>'+
