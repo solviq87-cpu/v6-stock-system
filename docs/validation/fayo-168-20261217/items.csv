@@ -532,10 +532,10 @@ FN038,今日,Muse,paper.repairPositions · 修复持仓账实 POST /api/paper,�
 FN039,今日,Muse,paper.archivePhantomTrades · 归档虚假交易 POST /api/paper,处理中,原Nova 390触控/1440鼠标隔离临时输入，pa42log。空账户归档变更0项，未验真实异常流水和副本结果,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
 FN040,今日,Muse,authority.read · 读取权威账本 POST /api/research/order-account,处理中,acc11b 临时隔离账户 read、audit、risk-evidence-status。仅局部证据，非整项新版验收,按 edit 权限在冻结位置完成业务动作和结果核对
 FN041,今日,Muse,authority.audit · 审计账本 POST /api/research/order-account,处理中,acc11b 临时隔离账户 read、audit、risk-evidence-status。仅局部证据，非整项新版验收,按 edit 权限在冻结位置完成业务动作和结果核对
-FN042,今日,Muse,authority.configure · 保存风控上限 POST /api/research/order-account,未见启动证据,117功能实际请求 43 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN043,今日,Muse,authority.settle · 导入权益结算 POST /api/research/order-account,未见启动证据,117功能实际请求 44 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN044,今日,Muse,authority.preview-risk-evidence-import · 预检风险证据 POST /api/research/order-account,未见启动证据,117功能实际请求 45 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN045,今日,Muse,authority.import-risk-evidence-batch · 提交已预检证据 POST /api/research/order-account,未见启动证据,117功能实际请求 46 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN042,今日,Muse,authority.configure · 保存风控上限 POST /api/research/order-account,处理中,原Nova 390触控/1440鼠标隔离临时输入，a47log。风控预览显示改前改后，预览后改输入拒绝，重预览后临时配置写入,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
+FN043,今日,Muse,authority.settle · 导入权益结算 POST /api/research/order-account,处理中,原Nova 390触控/1440鼠标隔离临时输入，s47log、a47log。无效结算拒绝；临时模拟账本合法测试凭据首次增加10，重复提交仍一笔，来源与重复回执可查看,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
+FN044,今日,Muse,authority.preview-risk-evidence-import · 预检风险证据 POST /api/research/order-account,处理中,原Nova 390触控/1440鼠标隔离临时输入，a47log。换文件禁导入，预检显示原始记录、首次获知时间和指纹，账号类型歧义已修复,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
+FN045,今日,Muse,authority.import-risk-evidence-batch · 提交已预检证据 POST /api/research/order-account,处理中,原Nova 390触控/1440鼠标隔离临时输入，a47log。导入后版本2到3，重复预检0新增且禁止重复写，按股票与日期查覆盖,待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入
 FN046,今日,Muse,authority.risk-evidence-status · 核对证据齐备 POST /api/research/order-account,处理中,acc11b 临时隔离账户 read、audit、risk-evidence-status。仅局部证据，非整项新版验收,按 edit 权限在冻结位置完成业务动作和结果核对
 FN047,今日,Muse,devices · 受信设备 GET /api/lock/devices,处理中,117功能实际请求 48 行 · 编辑 GET 200,按 edit 权限在冻结位置完成业务动作和结果核对
 FN048,今日,Muse,online · 在线设备 GET /api/devices,处理中,117功能实际请求 49 行 · 编辑 GET 200,按 edit 权限在冻结位置完成业务动作和结果核对

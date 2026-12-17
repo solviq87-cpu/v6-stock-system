@@ -1239,16 +1239,18 @@ function authority(ctx) {
   const call=async(p,action,extra={})=>{
     ensure(p);
     const path='/api/research/order-account';
+    let r;
     if(!ctx.accountProjection){
-      const r=await request(ctx,path,{method:'POST',body:{accountId:p.accountId,action,...extra}});
-      ensure(p);return r.result;
+      r=await request(ctx,path,{method:'POST',body:{accountId:p.accountId,action,...extra}});
+    }else{
+      if(!['read','audit','reconcile','risk-evidence-status'].includes(action))throw Error('隔离预览只允许查询，不导入或修改账户。');
+      const query=new URLSearchParams({accountId:p.accountId,view:action,...extra.query});
+      if(action==='audit')query.set('afterSequence',String(extra.pagination.afterSequence));
+      r=await request(ctx,path+'?'+query);
     }
-    if(!['read','audit','reconcile','risk-evidence-status'].includes(action))throw Error('隔离预览只允许查询，不导入或修改账户。');
-    const query=new URLSearchParams({accountId:p.accountId,view:action,...extra.query});
-    if(action==='audit')query.set('afterSequence',String(extra.pagination.afterSequence));
-    const r=await request(ctx,path+'?'+query);
     ensure(p);
-    if(r?.ok!==true||r.paperOnly!==true||r.brokerConnected!==false||!r.result)throw Error('模拟账户回执未确认');
+    if(r?.ok!==true||r.accountId!==p.accountId||r.paperOnly!==true||r.verifiedLive!==false||r.brokerConnected!==false||!r.result)
+      throw Error('模拟账户回执未确认，请重新读取并核对账户。');
     return r.result;
   };
   let readTurn=0;
@@ -1305,6 +1307,17 @@ function authority(ctx) {
       notice('剩余批次成本包含已归属的买入费用；缺成本或批次数量不一致时显示未知。可卖权限以当前日期的原账务核验为准。'),
       el('h3',{},'委托状态'),table([['订单',r=>text(r.order?.orderId)],['资产',r=>text(r.order?.symbol)],['方向',r=>text(r.order?.side)],['状态',r=>text(r.state?.status||r.state?.phase)],['剩余数量',r=>fmt(r.state?.remainingQuantity,0)]],orders),
       el('h3',{},'账户事件'),table([['成交时间',accountEventTime],['方向',r=>text(r.side)],['资产',r=>text(r.symbol)],['数量',r=>fmt(r.quantity,0)],['成交价',r=>yuan(r.price)],['手续费',r=>yuan(r.fee)]],arr(root.events)),ruleDetails);
+    const settled=data.corporateEvents;
+    if(Array.isArray(settled)&&settled.length){
+      const receipts=table([['证券',r=>text(r.symbol)],['类型',r=>text(r.kind)],['生效日',r=>text(r.effectiveDate)],
+        ['现金变动',r=>yuan(r.cashDelta)],['股数变动',r=>fmt(r.shareDelta,0)],['成本变动',r=>yuan(r.basisDelta)],
+        ['提供方',r=>text(r.provider)],['原始记录',r=>text(r.sourceRecordId)],['公布时间',r=>date(r.publishedAt)],
+        ['事件编号',r=>text(r.eventId)],['入账版本',r=>text(r.accountRevision)],
+        ['请求指纹',r=>el('code',{style:'overflow-wrap:anywhere'},text(r.requestHash))]],settled);
+      receipts.querySelector('table').style.minWidth='1380px';
+      output.append(el('details',{class:'fy-details','data-settlement-history':true},
+        el('summary',{},'权益结算凭据 · '+settled.length+' 条'),notice('模拟账户导入记录，未经外部核验。'),receipts));
+    }
     for(const [key]of fields)policyInputs[key].value=data.riskPolicy?.[key]??'';
     return safety;
   };
@@ -1330,21 +1343,60 @@ function authority(ctx) {
     }
     if(!changed)return {note:'没有需要保存的风险边界修改。'};
     if(!fields.some(([key])=>riskPolicy[key]!=null))throw Error('至少填写一项风险边界。');
-    review(ctx,host,'保存账户风险边界','将更新 '+p.accountId+' 的风险配置，预检版本 '+before.revision+'；不会创建或成交任何委托。',async()=>{ensure(p);const result=await call(p,'configure',{configuration:{expectedRevision:before.revision,riskPolicy}});if(live(p))show(result);return{msg:'统一风险边界已保存'};});return{note:'请在上方核对并确认。'};
+    const changes=fields.filter(([key])=>(before.riskPolicy?.[key]??null)!==(riskPolicy[key]??null))
+      .map(([key,label])=>label+' '+(before.riskPolicy?.[key]??'未配置')+' → '+(riskPolicy[key]??'未配置'));
+    const draft=fields.map(([key])=>String(values.get(key)??''));
+    review(ctx,host,'保存账户风险边界','目标 '+p.accountId+' · 版本 '+before.revision+' · '+changes.join('，')+'。不会创建或成交任何委托。',async()=>{ensure(p);
+      if(fields.some(([key],i)=>policyInputs[key].value!==draft[i]))throw Error('参数已修改，请重新预览。');
+      const result=await call(p,'configure',{configuration:{expectedRevision:before.revision,riskPolicy}});if(live(p))show(result);return{msg:'统一风险边界已保存'};});return{note:'请在上方核对并确认。'};
   }));
   const optional=el('details',{class:'fy-details'},el('summary',{},'补充账户结算或风险凭据（可选）'));host.append(optional);
-  const settlementFile=input('settlement','','file',{accept:'.json,application/json'});settlementFile.addEventListener('change',()=>{generation++;preview=null;});
+  const settlementFile=input('settlement','','file',{accept:'.json,application/json'});settlementFile.addEventListener('change',()=>{generation++;preview=null;importButton.disabled=true;evidenceOutput.replaceChildren();});
   optional.append(form('权益结算凭据','导入已有的公司行为结算凭据，服务端会核对账户版本与证据。',[field('结算 JSON',settlementFile)],'预览权益结算',async()=>{
     const p=plan(),file=settlementFile.files[0];if(!file||file.size>1024*1024)throw Error('请选择1MB以内的结算凭据。');const settlement=JSON.parse(await file.text());ensure(p);const before=await call(p,'read');
-    review(ctx,host,'导入权益结算','将以 '+file.name+' 结算 '+p.accountId+'，账户版本 '+before.revision+'。',async()=>{ensure(p);if(settlementFile.files[0]!==file)throw Error('结算文件已更换，请重新预览。');const result=await call(p,'settle',{settlement,expectedRevision:before.revision});show(result);return{msg:'权益结算已入账'};});return{note:'请在上方核对并确认。'};
+    const prior=arr(before.corporateEvents).find(row=>row.eventId===settlement?.eventId);
+    const summary=[file.name,p.accountId+' · 账户版本 '+before.revision,text(settlement?.symbol),text(settlement?.kind),
+      '生效日 '+text(settlement?.effectiveDate),'现金变动 '+yuan(settlement?.cashDelta),'股数变动 '+fmt(settlement?.shareDelta,0),
+      '成本变动 '+yuan(settlement?.basisDelta),'原始记录 '+text(settlement?.sourceRecordId),
+      prior?'已有同编号事件，将核对是否重复':'待服务端核验'].join(' · ');
+    review(ctx,host,'导入权益结算',summary,async()=>{
+      ensure(p);if(settlementFile.files[0]!==file)throw Error('结算文件已更换，请重新预览。');
+      const result=await call(p,'settle',{settlement,expectedRevision:before.revision});
+      const records=arr(result.corporateEvents).filter(row=>row.eventId===settlement.eventId);
+      if(records.length!==1||records[0].symbol!==settlement.symbol||records[0].effectiveDate!==settlement.effectiveDate||
+         !Number.isSafeInteger(records[0].accountRevision)||records[0].accountRevision>result.revision)
+        throw Error('结算回执未匹配，请重新读取账户核对。');
+      show(result);
+      const msg=prior||records[0].accountRevision!==result.revision?'已核对原结算记录，未重复入账':'权益结算已入账';
+      output.prepend(notice(msg+' · '+settlement.symbol+' · 版本 '+records[0].accountRevision));
+      return{msg};
+    });return{note:'请在上方核对并确认。'};
   }));
   const evidenceFile=input('evidence','','file',{accept:'.json,application/json'}),evidenceOutput=el('div'),importButton=action('导入已预检证据',()=>{
     const stored=preview;if(!stored||!live(stored)||evidenceFile.files[0]!==stored.file)return ctx.notify('请先预检当前账户与文件','info');
-    review(ctx,host,'导入 '+stored.records.length+' 条风险证据','目标账户 '+stored.accountId+' · 预检版本 '+stored.revision+'。证据齐备不代表允许开仓。',async()=>{ensure(stored);if(preview!==stored||evidenceFile.files[0]!==stored.file)throw Error('预检上下文已变更。');preview=null;importButton.disabled=true;const result=await call(stored,'import-risk-evidence-batch',{expectedRevision:stored.revision,evidenceList:stored.records});show(result);return{msg:'证据批次已导入'};});
+    review(ctx,host,'导入 '+stored.records.length+' 条风险证据','目标账户 '+stored.accountId+' · 预检版本 '+stored.revision+'。证据齐备不代表允许开仓。',async()=>{ensure(stored);if(preview!==stored||evidenceFile.files[0]!==stored.file)throw Error('预检上下文已变更。');preview=null;importButton.disabled=true;const result=await call(stored,'import-risk-evidence-batch',{expectedRevision:stored.revision,evidenceList:stored.records});
+      if(result.revision!==stored.revision+1)throw Error('导入版本未确认，请重新读取账户。');
+      show(result);evidenceOutput.firstElementChild.replaceWith(notice(stored.accountId+' · 已导入 '+stored.imported+' 条 · 账户版本 '+result.revision));return{msg:'证据批次已导入'};});
   },'primary');importButton.disabled=true;
   evidenceFile.addEventListener('change',()=>{generation++;preview=null;importButton.disabled=true;evidenceOutput.replaceChildren();});
   optional.append(panel('风险证据入库','只有同一账户、同一文件的有效预检才能导入；每批1至100条。',field('证据 JSON 数组',evidenceFile),el('div',{class:'fy-toolbar'},action('预检文件',async()=>{
-    const p=plan(),file=evidenceFile.files[0];try{preview=null;importButton.disabled=true;if(!file||file.size>2*1024*1024)throw Error('请选择2MB以内的证据数组。');const records=JSON.parse(await file.text());if(!Array.isArray(records)||!records.length||records.length>100)throw Error('文件必须包含1至100条证据数组。');ensure(p);const before=await call(p,'read'),result=await call(p,'preview-risk-evidence-import',{expectedRevision:before.revision,evidenceList:records});ensure(p);if(evidenceFile.files[0]!==file)return;preview={...p,file,records,revision:result.accountRevision};importButton.disabled=false;evidenceOutput.replaceChildren(notice('预检通过 · 新增 '+text(result.imported)+' 条 · 重复 '+text(result.unchanged)+' 条 · 尚未导入'));}catch(error){if(live(p))evidenceOutput.replaceChildren(notice(error.message));}
+    const p=plan(),file=evidenceFile.files[0];try{preview=null;importButton.disabled=true;if(!file||file.size>2*1024*1024)throw Error('请选择2MB以内的证据数组。');const records=JSON.parse(await file.text());if(!Array.isArray(records)||!records.length||records.length>100)throw Error('文件必须包含1至100条证据数组。');ensure(p);const before=await call(p,'read'),result=await call(p,'preview-risk-evidence-import',{expectedRevision:before.revision,evidenceList:records});ensure(p);if(evidenceFile.files[0]!==file)return;
+      if(result.previewOnly!==true||result.paperOnly!==true||result.verifiedLive!==false||
+         !Number.isSafeInteger(before.revision)||result.accountRevision!==before.revision||
+         ![result.imported,result.unchanged].every(n=>Number.isSafeInteger(n)&&n>=0)||
+         result.imported+result.unchanged!==records.length||!Array.isArray(result.evidenceRefs)||
+         result.evidenceRefs.length!==records.length||result.evidenceRefs.some((ref,i)=>
+           !ref||['kind','provider','version'].some(k=>ref[k]!==records[i][k])||typeof ref.fingerprint!=='string'||!/^[a-f0-9]{64}$/.test(ref.fingerprint)))
+        throw Error('预检版本、数量或凭据引用不匹配，请重新读取。');
+      if(result.imported>0){
+        preview={...p,file,records,revision:result.accountRevision,imported:result.imported};
+        importButton.disabled=false;
+      }
+      evidenceOutput.replaceChildren(notice(p.accountId+' · 版本 '+result.accountRevision+' · 预检通过 · 新增 '+result.imported+' 条 · 重复 '+result.unchanged+(result.imported?' 条 · 尚未导入':' 条 · 无需重复导入')),
+        table([['类型',r=>r.kind],['提供方',r=>r.provider],['版本',r=>r.version],
+          ['来源记录',(_,i)=>records[i].sourceRecordId],['交易日',(_,i)=>records[i].tradeDate],
+          ['公布时间',(_,i)=>date(records[i].publishedAt)],['首次获知',(_,i)=>date(records[i].knownAt)],
+          ['指纹',r=>el('code',{style:'overflow-wrap:anywhere'},r.fingerprint)]],result.evidenceRefs));}catch(error){if(live(p))evidenceOutput.replaceChildren(notice(error.message));}
   }),importButton),evidenceOutput));
   const day=input('tradeDate','','date',{required:true}),symbol=input('symbol',ctx.stock||'','text',{required:true,pattern:'[0-9]{6}',maxlength:6});
   const coverage=el('div',{'role':'status'});

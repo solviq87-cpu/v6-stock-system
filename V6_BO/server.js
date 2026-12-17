@@ -27319,7 +27319,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
           b.query={tradeDate,symbol};
         }
       }else b=JSON.parse(body||'{}');
-      if(!/^[A-Za-z0-9_-]{1,40}$/.test(b.accountId||''))throw Error('账户ID无效');
+      if(typeof b?.accountId!=='string'||!/^[A-Za-z0-9_-]{1,40}$/.test(b.accountId))throw Error('账户ID无效');
       const readOnly=['read','audit','reconcile','risk-evidence-status','preview-risk-evidence-import'].includes(b.action);
       if(isReplica()&&!readOnly)throw Error('副本实例禁止写入权威订单账户');
       const file=path.join(process.env.V6_ORDER_ACCOUNTS_DIR||path.join(__dirname,'data','order-accounts'),b.accountId+'.json');
@@ -27344,7 +27344,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       else if(b.action==='cancel')result=service.cancel(b.orderId,b.eventId);
       else if(b.action==='read')result=service.read();
       else throw Error('未知账户操作');
-      return reply(200,{ok:true,paperOnly:true,verifiedLive:false,brokerConnected:false,result});
+      return reply(200,{ok:true,accountId:b.accountId,paperOnly:true,verifiedLive:false,brokerConnected:false,result});
     }catch(e){return reply(400,{ok:false,error:projection?(e.code==='ENOENT'?'尚无可读取的模拟账户快照':'账务查询未确认，请核对参数和账户完整性'):String(e.message).slice(0,200)});}
   }
   if (p==='/api/research/stock-observation-status') {
