@@ -1,0 +1,87 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+const chart=fs.readFileSync(require.resolve('../public/nova/muse-charts.js'),'utf8');
+const at=Date.parse('2026-12-17T14:30:00+08:00');
+const availability={unavailable:0,notDispatched:0,withheld:0,blockedByDispute:0,consecutiveUnavailable:0};
+const observation={batches:2,asOf:at,requested:10,inWindow:3,conflict:2,staleAtReceipt:1,expiredWaiting:1,
+ invalid:1,noRow:2,consecutiveEmpty:0,coveragePct:30,...availability};
+
+async function render(focusQuotes){
+ const response={ok:true,at,ts:new Date(at).toISOString(),backoff:{focusQuotes,
+  marketRequests:Object.keys(focusQuotes).map(provider=>({provider}))}};
+ const scope={document:{querySelector:()=>null},api:async()=>response};
+ const slice=(s,start,end)=>s.slice(s.indexOf(start),s.indexOf(end,s.indexOf(start)));
+ vm.runInNewContext(slice(chart,'var $=','function bar(')+slice(ui,'const main=','const catalog=')+
+  slice(ui,'async function diagnostics(','async function identityPanel('),scope);
+ const host={};
+ await scope.diagnostics(host,{aborted:false});
+ assert.ok(host.innerHTML,host.textContent);
+ return host.innerHTML;
+}
+
+function source(html,provider){
+ const start=html.indexOf('<summary>'+provider);
+ assert.ok(start>=0,provider);
+ return html.slice(start,html.indexOf('</details>',start));
+}
+
+function value(html,key){
+ const field=[...html.matchAll(/<span>([^<]+)<\/span><b[^>]*>([^<]*)<\/b>/g)].find(([,label])=>label===key);
+ assert.ok(field,key);
+ return field[2];
+}
+
+test('focus receipt reports each source sample, withheld rows and cross-source disputes with the original denominators',async()=>{
+ const tencent={...observation,requested:8,inWindow:1,noRow:0,invalid:0,unavailable:1,notDispatched:1,withheld:1,
+  blockedByDispute:1,consecutiveEmpty:1,consecutiveUnavailable:1,coveragePct:12.5};
+ const html=await render({eastmoney:observation,tencent});
+ const primary=source(html,'eastmoney'),backup=source(html,'tencent');
+ assert.equal(value(primary,'逻辑请求股次'),'10');
+ assert.equal(value(primary,'15 秒时窗覆盖'),'30%');
+ assert.equal(value(backup,'逻辑请求股次'),'8');
+ assert.equal(value(backup,'可核对股次'),'5');
+ assert.equal(value(backup,'15 秒时窗覆盖'),'12.5%');
+ assert.equal(value(backup,'到达已过期'),'1');
+ assert.equal(value(backup,'汇总等待过期'),'1');
+ assert.equal(value(backup,'过期占比'),'25%');
+ assert.equal(value(backup,'因争议拦下股次'),'2');
+ assert.equal(value(backup,'其中因另一路争议拦下'),'1');
+ assert.equal(value(backup,'争议拦下占比'),'25%');
+ assert.equal(value(backup,'请求不可用股次'),'1');
+ assert.equal(value(backup,'未派发股次'),'1');
+ assert.equal(value(backup,'已返回但受限撤下股次'),'1');
+ assert.equal(value(backup,'连续无时窗内报价批次（含不可用）'),'1');
+ assert.equal(value(backup,'连续不可核批次'),'1');
+ assert.match(backup,/全部逻辑请求股次为分母/);
+ assert.match(backup,/腾讯仅补东财缺口[^<]*样本和批次窗各自独立/);
+});
+
+test('focus receipt shows unknown ratios without auditable responses, including on the old wire format',async()=>{
+ const modern={...observation,requested:4,inWindow:0,conflict:0,staleAtReceipt:0,expiredWaiting:0,invalid:0,noRow:0,
+  unavailable:2,notDispatched:1,withheld:1,consecutiveUnavailable:2,consecutiveEmpty:2,coveragePct:null};
+ const old={...modern,unavailable:4,coveragePct:0};
+ for(const key of ['notDispatched','withheld','blockedByDispute','consecutiveUnavailable'])delete old[key];
+ const html=await render({eastmoney:modern,tencent:old});
+ for(const provider of ['eastmoney','tencent']){
+  const content=source(html,provider);
+  assert.equal(value(content,'可核对股次'),'0');
+  for(const key of ['15 秒时窗覆盖','过期占比','争议拦下占比'])assert.equal(value(content,key),'未知');
+  assert.match(content,/未取得可核对的来源回执/);
+ }
+ const empty=source(await render({eastmoney:{...modern,noRow:4,unavailable:0,notDispatched:0,withheld:0,
+  consecutiveUnavailable:0,coveragePct:0}}),'eastmoney');
+ assert.equal(value(empty,'可核对股次'),'4');
+ assert.equal(value(empty,'15 秒时窗覆盖'),'0%');
+ assert.doesNotMatch(empty,/未取得可核对的来源回执/);
+});
+
+test('focus receipt rejects unreconciled counts, timestamps and the cross-source conflict subset',async()=>{
+ for(const patch of [{requested:11},{notDispatched:1},{withheld:null},{blockedByDispute:3},
+  {consecutiveUnavailable:1},{asOf:at+1},{coveragePct:70}]){
+  const html=source(await render({tencent:{...observation,...patch}}),'tencent');
+  assert.match(html,/时点或分母不一致/);
+  assert.doesNotMatch(html,/因争议拦下股次|逻辑请求股次/);
+ }
+});

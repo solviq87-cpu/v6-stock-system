@@ -12,6 +12,15 @@ function sameTick(a,b){return a&&b&&identity.every(k=>a[k]===b[k]);}
 // A transport replay of an identical tick cannot renew its receipt, nor
 // invalidate the original judgement. Commit still requires its exact ID.
 function repeatedDelivery(a,b){return a&&b&&identity.every(k=>k==='receivedAt'||a[k]===b[k]);}
+// A provider switch is only a possible repair of a missing percentage.
+// Never mix the two packets or reuse a decision from the incomplete one.
+function percentageRepair(a,b){
+ if(!a||a.quoteSource!=='eastmoney'||b.quoteSource!=='tencent'||a.pct!=null||!Number.isFinite(b.pct)||
+    a.code!==b.code||a.priceBasis!=='unadjusted'||b.priceBasis!==a.priceBasis||a.price!==b.price||
+    a.quoteAt!==b.quoteAt||b.receivedAt<a.receivedAt||a.tradeDate!=null&&b.tradeDate!=null&&a.tradeDate!==b.tradeDate||
+    ['tradable','suspended','halt'].some(key=>a[key]!==b[key]))return false;
+ return !require('./stock-measurements').comparisonWitnesses(a)(b);
+}
 function summarizeChecks(checks){
  const rows=checks?.patternChecks;
  if(!Array.isArray(rows)||rows.length!==PATTERNS.length||
@@ -64,7 +73,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     if(staged.has(q.code)){
       const previous=staged.get(q.code);
       if(q.quoteAt<previous.quoteAt)continue;
-      if(q.quoteAt===previous.quoteAt){
+      if(q.quoteAt===previous.quoteAt&&!percentageRepair(previous.q,q)){
        // Retain the disputed source clock. Only a strictly newer tick
        // can start a fresh evaluation within this acquisition.
        if(!repeatedDelivery(q,previous.q))staged.set(q.code,{quoteAt:q.quoteAt,disputed:true});

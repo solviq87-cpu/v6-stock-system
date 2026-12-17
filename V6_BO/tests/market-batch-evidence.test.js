@@ -310,3 +310,20 @@ test('a session closing during evaluation cannot stage the result or process the
  assert.deepEqual(calls,['600000']);assert.equal(r.assessedInBatches,0);
  assert.equal(r.batchTimings[0].firstDecisionAt,null);assert.equal(r.batchTimings[0].firstHistoryDecisionAt,null);
 });
+
+test('same instant backup with missing primary percentage is re-evaluated, but disagreements are never a rescue',async()=>{
+ const roster={codes:new Set(['600000']),day:'2026-11-16',receivedAt:at};
+ const primary=quote('600000',{quoteSource:'eastmoney',pct:null,quoteAt:at-2,receivedAt:at-1});
+ for(const change of [{},{price:11},{turnover:0},{preClose:11},{volume:101},{priceBasis:'qfq'},{tradeDate:'2026-11-15'}]){
+  const w=stage(),backup=quote('600000',{quoteAt:at-2,...change});
+  w.onPrimary([primary],roster,at,at,'returned');
+  await w.onBatch([primary]);await w.onBatch([backup]);await w.finish();
+  const {prepared,result}=w.commit([backup],version,at,roster);
+  if(!Object.keys(change).length){
+   assert.equal(result.sourceComparison.backupRescued,1);
+   assert.equal(result.rosterQuality.conflict,0);assert(prepared.has(primary.code));
+  }else{
+   assert.equal(result.sourceComparison.backupRescued,0);assert.equal(prepared.has(primary.code),false);
+  }
+ }
+});

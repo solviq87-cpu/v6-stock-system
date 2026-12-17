@@ -76,6 +76,11 @@ function fixture({respond = () => ({body: '{}'}), curlResponse, cleanupFails = f
   context.module.exports.setProviderCalendar(day=>day!=='2026-10-01');
   return {api: context.module.exports, governor, starts, temporary, ...time,
     inject(start){context.start=start;vm.runInContext("getPaged=start;fetchKline=start",context);},
+    marketRound(readSpare,options){
+      context.readSpare=readSpare;
+      const codes=vm.runInContext("fetchBatchSnapshotTx=readSpare;new Set(Array.from({length:4000},(_,i)=>String(i+1).padStart(6,'0')))",context);
+      return context.module.exports.fetchAllStocks({roster:{codes,receivedAt:epoch,day:'2026-11-13'},incremental:true,...options});
+    },
     setClosingSnapshot(ref) {
       context.ref=ref;
       vm.runInContext(`_snapRefMap=()=>new Map([['000001',ref]]);
@@ -469,6 +474,60 @@ test('a local failure breaker retains the completed page while real provider res
  }
 });
 
+test('a restricted full sweep retains primary observations and disputes from draining pages',async()=>{
+ for(const delta of [-1,0,1]){
+  const h=fixture(),pages=[],spares=[],primary=[];
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  const row=(f12,f2)=>({f12,f2,f3:0,f124:epoch/1000});
+  h.inject(async url=>{
+   const pn=Number(new URL(url).searchParams.get('pn'));pages.push(pn);
+   if(pn===1)return {data:{total:900,diff:[row('000001',10),row('000002',12)]}};
+   if(pn===2)throw Object.assign(Error('restricted'),{code:'MARKET_RESTRICTED'});
+   await gate;
+   return {data:{total:900,diff:pn===3?[row('000001',11),row('000003',13)]:[]}};
+  });
+  const job=h.marketRound(async codes=>{
+   spares.push(...codes);
+   return ['000001','000004'].map(code=>({code,quoteAt:epoch+delta,receivedAt:h.now(),price:14,pct:1,
+     quoteSource:'tencent',priceBasis:'unadjusted',canTrade:true,canNotify:true}));
+  },{onPrimary:(rows,roster,start,end,outcome)=>primary.push({rows,outcome,end}),onBatch:()=>{}});
+  await flush();
+  assert.equal(primary.length,0);assert.equal(spares.length,0);
+  h.stall(1000);release();
+  const result=await job;
+  assert.deepEqual(pages,[1,2,3,4,5,6]);
+  assert.equal(primary.length,1);assert.equal(primary[0].outcome,'failed');assert.equal(primary[0].end,epoch+1000);
+  assert.deepEqual(Array.from(primary[0].rows,q=>q.code),['000001','000002','000003']);
+  assert.equal(primary[0].rows[0].sourceConflict,true);
+  assert.equal(spares.includes('000002')||spares.includes('000003'),false);
+  assert.deepEqual(Array.from(result,r=>r.code),['000001','000002','000003','000004']);
+  assert.equal(result[1].receivedAt,epoch);assert.equal(result[2].receivedAt,epoch+1000);
+  assert.equal(result[3].quoteSource,'tencent');
+  if(delta>0){assert.equal(result[0].quoteSource,'tencent');assert.equal(result[0].quoteAt,epoch+delta);}
+  else{
+   assert.equal(result[0].sourceConflict,true);assert.equal(result[0].canTrade,false);assert.equal(result[0].canNotify,false);
+   assert.deepEqual(Array.from(result[0].quoteConflictEvidence,q=>q.price),[10,11]);
+  }
+ }
+});
+test('a denied repair keeps the first receipt, expires it after waiting and propagates an empty restriction',async()=>{
+ const h=fixture(),denied=Object.assign(Error('restricted'),{code:'MARKET_RESTRICTED'});
+ let pages=0;
+ h.inject(async()=>{
+  if(++pages===1)return {data:{total:2,diff:[{f12:'000001',f2:10,f3:0,f124:epoch/1000}]}};
+  h.stall(15001);throw denied;
+ });
+ let primary;
+ const result=await h.marketRound(async()=>[],{onPrimary:rows=>{primary=rows}});
+ assert.equal(pages,2);assert.equal(primary[0].receivedAt,epoch);
+ assert.equal(primary[0].quoteFreshness,'stale');assert.equal(primary[0].canTrade,false);
+ assert.equal(result[0].quoteAt,epoch);assert.equal(result[0].canNotify,false);
+ const empty=fixture();
+ empty.inject(async()=>{throw denied});
+ assert.equal(await rejected(empty.marketRound(async()=>[])),denied);
+});
+
 test('roster-scoped primary ticks reach the batch consumer before the second page starts',async()=>{
  const events=[];
  const h=fixture({respond:url=>{
@@ -539,4 +598,21 @@ test('bulk day history coalesces repeated symbols even after their individual fl
  const result=await h.api.fetchKlineBulk(['000001','000002','000001'],7,1);
  assert.deepEqual(seen,['000001','000002']);
  assert.equal(result.n,3);assert.equal(result.added,2);assert.equal(result.duplicates,1);
+});
+
+test('an intervening sparse page cannot hide same-provider changes to speed or funds at the same quote clock',async()=>{
+ for(const [field,key] of [['f22','speed'],['f62','mainInflow'],['f184','mainPct']]){
+  const h=fixture({respond:url=>{
+   const pn=Number(new URL(url).searchParams.get('pn'));
+   const diff=Array.from({length:pn<3?100:1},(_,i)=>({
+    f12:i?String((pn-1)*100+i+1).padStart(6,'0'):'000001',f14:'fixture',f2:10,f124:epoch/1000,
+    [field]:pn===1?0:pn===2?null:3
+   }));
+   return {body:JSON.stringify({data:{total:201,diff}})};
+  }});
+  const pending=h.api.fetchAllStocksEM({probeFirst:true});await h.advance(30000);
+  const row=(await pending).find(r=>r.code==='000001');
+  assert.equal(row.sourceConflict,true,key);assert.equal(row.canTrade,false);assert.equal(row.canNotify,false);
+  assert.deepEqual(Array.from(row.quoteConflictEvidence,r=>r[key]),[0,3]);
+ }
 });

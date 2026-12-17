@@ -255,11 +255,19 @@ async function fetchAllStocksOnce() {
   let eastmoney = [];
   const stream=!!listed&&options?.incremental===true&&typeof options.onBatch==='function';
   const primaryStart=Date.now();
+  const partial={};
   try {
-    eastmoney = (await fetchAllStocksEM({probeFirst:!!listed&&options?.incremental===true,...(stream?{scope:new Set(listed),onBatch:options.onBatch}:{})})) || [];
+    eastmoney = (await fetchAllStocksEM({partial,probeFirst:!!listed&&options?.incremental===true,
+      ...(stream?{scope:new Set(listed),onBatch:options.onBatch}:{})})) || [];
     if (eastmoney.length >= FULL_MIN_OK && !listed && !options?.incremental) return eastmoney;
-    if (eastmoney.length > best.length) best = eastmoney;
-  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction ||= e; lastErr = e; }
+  } catch (e) {
+    if (e?.code==='MARKET_RESTRICTED') {
+      restriction ||= e;
+      eastmoney=partial.rows||[];
+    }
+    lastErr=e;
+  }
+  if (eastmoney.length > best.length) best = eastmoney;
   // Bind the original attempt to this roster. A deduplicated caller with
   // no receipt cannot claim that the fallback rescued a primary miss.
   if(listed&&options?.onPrimary)options.onPrimary(eastmoney,roster,primaryStart,Date.now(),lastErr?'failed':'returned');
@@ -334,14 +342,31 @@ function conflictPair(a,b){
  return [a,b].map(r=>({code:r.code,price:r.price,priceBasis:r.priceBasis,quoteSource:r.quoteSource,
   quoteAt:r.quoteAt,receivedAt:r.receivedAt,pct:r.pct,volume:r.volume,volumeUnit:r.volumeUnit,volumeShares:r.volumeShares,sharesPerLot:r.sharesPerLot,
   amount:r.amount,amountMethod:r.amountMethod,amountUnit:r.amountUnit,turnover:r.turnover,preClose:r.preClose,
-  open:r.open,high:r.high,low:r.low,floatCap:r.floatCap,mktcap:r.mktcap}));
+  open:r.open,high:r.high,low:r.low,floatCap:r.floatCap,mktcap:r.mktcap,speed:r.speed,
+  mainPct:r.mainPct,mainInflow:r.mainInflow,fundsSource:r.fundsSource,fundsMethod:r.fundsMethod,
+  fundsUnit:r.fundsUnit,fundsSourceTimestamp:r.fundsSourceTimestamp,fundsRetrievedAt:r.fundsRetrievedAt}));
 }
 // Use the detail view's canonical units and field witnesses. A missing
 // intermediate packet cannot erase a zero or create a synthetic record.
 function duplicateEvidence(witnesses,previous,row){
  let compare=witnesses.get(row.code);
  if(!compare){
-  compare=require('./src/core/stock-measurements').comparisonWitnesses(previous);
+  const standard=require('./src/core/stock-measurements').comparisonWitnesses(previous);
+  // Only compare the same provider's additional raw fields. Two inconsistent
+  // packages cannot be treated as identical. A price clock never dates funds.
+  const extras=new Map();
+  const checkExtras=r=>{
+    if(r.quoteSource!=='eastmoney')return null;
+    for(const key of ['speed','mainInflow','mainPct']){
+      if(!Number.isFinite(r[key]))continue;
+      const first=extras.get(key);
+      if(!first){extras.set(key,r);continue;}
+      if(first[key]!==r[key])return [first,r];
+    }
+    return null;
+  };
+  checkExtras(previous);
+  compare=r=>standard(r)||checkExtras(r);
   witnesses.set(row.code,compare);
  }
  return compare(row);
@@ -375,6 +400,16 @@ async function fetchAllStocksEM() {
   const observed=new Map(),witnesses=new Map();
   const tick=x=>Number.isSafeInteger(x?.quoteAt)&&x.quoteAt>0&&x.quoteAt<=x.receivedAt?x.quoteAt:0;
   const stream=arguments[0];
+  // Take the final primary observations only after all admitted pages drain.
+  // Streamed winners alone omit same-tick disputes. Keep the restriction
+  // intact and the partial result out of the universe cache.
+  function restricted(error){
+    if(error?.code==='MARKET_RESTRICTED'&&stream?.partial){
+      const now=Date.now();
+      stream.partial.rows=Array.from(observed.values(),row=>batchQuoteAtPublication(row,now));
+    }
+    throw error;
+  }
   const recordPage = (i, j, startedAt) => {
     const receivedAt=Date.now();
     const receipt=(rows,outcome)=>stream?.scope&&stream.onBatch?
@@ -421,7 +456,7 @@ async function fetchAllStocksEM() {
   // remaining time before each admission, including after an early probe.
   await pool(Array.from({length:EM_PAGES-cursor},(_,i)=>i+cursor),
     i=>loadPage(i,5000,2),CONC,{singleAttempt:true,observe:_batchObserved,
-      admit:i=>!stopped&&(!total||i<Math.ceil(total/100))&&left()>=2000});
+      admit:i=>!stopped&&(!total||i<Math.ceil(total/100))&&left()>=2000}).catch(restricted);
 
   // ② 串行补漏（最多 2 轮，只补真正需要的页，超预算就收工）
   for (let round = 0; round < 2 && left() > 2000 && !stopped; round++) {
@@ -438,7 +473,7 @@ async function fetchAllStocksEM() {
     if (!miss.length) break;
     for (const i of miss) {
       if (left() < 1500 || stopped) break;
-      await loadPage(i,6000,3);
+      await loadPage(i,6000,3).catch(restricted);
       await delay(60);
     }
   }
@@ -506,12 +541,18 @@ async function fetchAllStocksTx(base, universeRows = base) {
   const onSpareFailure=arguments[4];
   let rows=[];
   if(missing.length){
-    try{rows=await fetchBatchSnapshotTx(missing,options);}
+    // A limit on a later block cannot erase earlier, separately completed
+    // responses. Preserve them only for this acquisition and recheck at publish.
+    let completedBlocks;
+    const readOptions=options?.incremental&&typeof onSpareFailure==='function'?
+      {...options,onRestrictedPrefix:prefix=>{completedBlocks=prefix;}}:options;
+    try{rows=await fetchBatchSnapshotTx(missing,readOptions);}
     catch(error){
       // Complete the same deduplication and publication checks even on failure.
       // The outer acquisition still propagates a restriction without usable rows.
       if(typeof onSpareFailure!=='function')throw error;
       onSpareFailure(error);
+      if(error?.code==='MARKET_RESTRICTED'&&completedBlocks)rows=completedBlocks;
     }
   }
   for(const row of rows||[]){
@@ -545,7 +586,7 @@ async function fetchAllStocksTx(base, universeRows = base) {
     // The full-A display keeps the dated contradictory observation, without
     // renewing its quality or use permissions at a later publication time.
     if (hasConflict(r)) Object.assign(current, {quoteFreshness:'unknown',canTrade:false});
-    const quote = {...current, canNotify: current.canTrade && current.canNotify !== false,
+    const quote = {...current, canNotify: current.canTrade && current.canNotify === true,
       quoteMissingReason: hasConflict(r) ? 'conflicting-quote-evidence' : current.quoteFreshness === 'recent-unverified' ? null : current.quoteFreshness};
     if (r === emMap.get(code)) return quote;
     // 腾讯没有主力净流入，用东财已到手的数据补回去
@@ -1756,7 +1797,8 @@ async function fetchBatchSnapshot(codes) {
     if(rejected)mark(rejected);
     if(Object.hasOwn(quality,provider)&&quality[provider].has(row.code))mark(quality[provider]);
   };
-  let lastError, restriction;
+  const blockedByDispute=new Set();
+  let lastError, restriction, tencentRestricted=false;
   const refresh = now => {
     for (const [code, row] of chosen) {
       const current = batchQuoteAtPublication(row, now);
@@ -1768,7 +1810,7 @@ async function fetchBatchSnapshot(codes) {
   const evidenceFields = ['price','preClose','pct','open','high','low','volume','amount','turnover','mktcap','floatCap','speed','mainPct','mainInflow','priceBasis','volumeUnit','amountUnit','canTrade','canNotify'];
   // This index is local to one monitor request. Record corrections before
   // latest-per-code reduction, even when an endpoint is no longer live.
-  const endpoints=Array.isArray(conflictTicks)?new Map():null;
+  const endpoints=fastMonitor?new Map():null;
   // Permissions expire between wire receipt and aggregate publication.
   // Do not mistake that local revocation for a provider correction.
   const originalFields=evidenceFields.filter(k=>k!=='canTrade'&&k!=='canNotify');
@@ -1780,7 +1822,10 @@ async function fetchBatchSnapshot(codes) {
     const prior=endpoints.get(key);
     if(prior===null)return;
     if(conflictOf(row)||prior&&originalFields.some(k=>!Object.is(row[k]??null,prior[k]??null))){
-      conflictTicks.push({code,quoteAt,quoteSource:provider});
+      if(Array.isArray(conflictTicks))conflictTicks.push({code,quoteAt,quoteSource:provider});
+      // Retain same-source contradictions even if aggregation has just
+      // moved both copies outside the window. A later valid tick still wins.
+      if(quality?.[provider]?.has(code))reject(row,true,provider);
       endpoints.set(key,null);
     }else if(!prior)endpoints.set(key,row);
   };
@@ -1813,6 +1858,7 @@ async function fetchBatchSnapshot(codes) {
       const unresolved=dispute&&current.quoteAt<=dispute.row.quoteAt;
       if(result.blocked||unresolved){
         if(provider!=='research')reject(current,unresolved,provider);
+        if(quality&&unresolved&&!result.blocked&&provider==='tencent'&&dispute.row.quoteSource==='eastmoney')blockedByDispute.add(code);
         // D06 preserves a separate same-instant witness, never as a live recovery.
         if(!fastMonitor&&!result.blocked&&provider==='tencent'&&current.quoteAt===dispute.row.quoteAt){
           const isolated={sourceConflict:true,quoteFreshness:'unknown',quoteMissingReason:'conflicting-quote-evidence',
@@ -1830,16 +1876,33 @@ async function fetchBatchSnapshot(codes) {
   };
   const fetchMissing = async (provider, fetchRows, wanted) => {
     if (!wanted.length) return;
-    if(quality)for(const code of wanted)quality[provider].set(code,'noRow');
-    if (provider === 'tencent') for (const code of wanted) txAttempted.add(code);
+    const spare=provider==='tencent',report=quality?.[provider];
+    if(spare&&tencentRestricted){
+      if(report)for(const code of wanted)report.set(code,'notDispatched');
+      return;
+    }
+    if(report)for(const code of wanted)report.set(code,'noRow');
+    if(spare)for(const code of wanted)txAttempted.add(code);
+    const trace=spare&&report?{states:new Map()}:null;
+    const reconcile=aborted=>{
+      if(!trace?.started)return;
+      for(const code of wanted){
+        const outcome=trace.states.get(code);
+        if(!outcome)report.set(code,'notDispatched');
+        else if(outcome==='unavailable')report.set(code,'unavailable');
+        else if(aborted&&outcome==='returned')report.set(code,'withheld');
+      }
+    };
     try {
-      const rows = await fetchRows(wanted,provider==='tencent'&&fastMonitor?{monitor:true,noteEndpoint:endpoints?noteEndpoint:undefined}:undefined), now = Date.now();
+      const rows = await fetchRows(wanted,trace?{monitor:true,noteEndpoint,trace}:undefined), now = Date.now();
+      reconcile(false);
       refresh(now);
       collect(rows, wanted, now, provider);
     } catch (e) {
-      if(e?.code==='MARKET_RESTRICTED')restriction ||= e;
+      if(e?.code==='MARKET_RESTRICTED'){restriction ||= e;if(spare)tencentRestricted=true;}
       lastError = e;
-      if(quality)for(const code of wanted)quality[provider].set(code,'unavailable');
+      if(trace?.started)reconcile(true);
+      else if(report)for(const code of wanted)report.set(code,'unavailable');
       batchQuoteWarn(provider, wanted, classifyNetErr(String(e && e.message || e)));
     }
   };
@@ -1869,7 +1932,7 @@ async function fetchBatchSnapshot(codes) {
   const publishedAt=Date.now();
   refresh(publishedAt);
   for(const [code,row] of observationsOnly)if(batchQuoteAtPublication(row,publishedAt).quoteFreshness!=="recent-unverified")observationsOnly.delete(code);
-  if(quality)recordFocusQuotes(quality,publishedAt);
+  if(quality)recordFocusQuotes(quality,publishedAt,blockedByDispute);
   if(rejected)for(const [code,row] of chosen)if(row.canTrade===true||row.canNotify===true)rejected.delete(code);
   if (!chosen.size && (restriction || lastError)) throw restriction || lastError;
   return requested.map(code => chosen.get(code)||observationsOnly.get(code)).filter(Boolean);
@@ -1898,11 +1961,12 @@ function batchQuoteAtPublication(row, now) {
 // possible second pass for newly expired rows. No symbol or raw payload is
 // retained. This does not change provider credentials or dispatch policy.
 const focusWindows={eastmoney:[],tencent:[]};
-function recordFocusQuotes(quality,asOf){
+function recordFocusQuotes(quality,asOf,blockedByDispute){
   for(const [provider,window] of Object.entries(focusWindows)){
     const current=quality[provider];
     if(!current.size)continue;
-    const counts={requested:current.size,inWindow:0,conflict:0,staleAtReceipt:0,expiredWaiting:0,invalid:0,noRow:0,unavailable:0};
+    const counts={requested:current.size,inWindow:0,conflict:0,staleAtReceipt:0,expiredWaiting:0,invalid:0,noRow:0,unavailable:0,notDispatched:0,withheld:0,blockedByDispute:0};
+    if(provider==='tencent')for(const code of blockedByDispute)if(current.get(code)==='conflict')counts.blockedByDispute++;
     for(const reason of current.values())counts[reason]++;
     if(asOf<window.at(-1)?.asOf)window.length=0;
     window.push({asOf,counts});
@@ -1912,12 +1976,13 @@ function recordFocusQuotes(quality,asOf){
 function focusQuoteSummary(){
   const result={};
   for(const [provider,window] of Object.entries(focusWindows)){
-    const sums={batches:window.length,asOf:window.at(-1)?.asOf??null,consecutiveEmpty:0,coveragePct:null};
+    const sums={batches:window.length,asOf:window.at(-1)?.asOf??null,consecutiveEmpty:0,consecutiveUnavailable:0,coveragePct:null};
     for(const {counts} of window){
       for(const [key,count] of Object.entries(counts))sums[key]=(sums[key]??0)+count;
       sums.consecutiveEmpty=counts.inWindow?0:sums.consecutiveEmpty+1;
+      sums.consecutiveUnavailable=counts.requested===counts.unavailable+counts.notDispatched+counts.withheld?sums.consecutiveUnavailable+1:0;
     }
-    if(sums.requested)sums.coveragePct=Math.round(10000*sums.inWindow/sums.requested)/100;
+    if(sums.requested>sums.unavailable+sums.notDispatched+sums.withheld)sums.coveragePct=Math.round(10000*sums.inWindow/sums.requested)/100;
     result[provider]=sums;
   }
   return result;
@@ -2307,16 +2372,23 @@ async function collectTencentBlocks(requested,options){
   const todo=[...regular.slice(offset),...regular.slice(0,offset),...sorted.filter(c=>focus.has(c))];
   const chosen=new Map();
   let limit=options.monitor?220:600,consecutive=0,completed=0,lastError;
-  const sparse=[];
+  const sparse=[],trace=options.monitor?options.trace:null;
+  if(trace)trace.started=true;
   const read=async codes=>{
     const startedAt=Date.now();
+    if(trace)for(const code of codes)if(!trace.states.has(code))trace.states.set(code,'unavailable');
     let rows,failed=false;
     try{
       rows=await fetchBatchSnapshotTx(codes,{wire:true,noteEndpoint:options.noteEndpoint});
+      if(trace){
+        for(const code of codes)trace.states.set(code,'noRow');
+        for(const r of rows)trace.states.set(r.code,'returned');
+      }
       completed++;
     }catch(error){
       if(error?.code==='MARKET_RESTRICTED'){
         if(options.onBatch)await options.onBatch([],{provider:'tencent',startedAt,requested:codes.length,outcome:'restricted',attemptEndedAt:Date.now()});
+        if(!options.monitor&&chosen.size&&typeof options.onRestrictedPrefix==='function')options.onRestrictedPrefix([...chosen.values()]);
         throw error;
       }
       failed=true;lastError=error;rows=[];

@@ -62,7 +62,7 @@ function harness({now = start, primary = async () => [], secondary, backup = () 
   c.fixtureWarn = (...args) => warnings.push(args);
   vm.runInContext('fetchBatchSnapshotEM = fixturePrimary; txGet = fixtureTx; _srcWarn = fixtureWarn;' +
     (secondary ? 'fetchBatchSnapshotTx = fixtureSecondary;' : ''), c);
-  return {api: c.module.exports, primaryCalls, secondaryCalls, wireCalls, backupCalls, warnings, ...control};
+  return {full:vm.runInContext('fetchAllStocksTx',c),api: c.module.exports, primaryCalls, secondaryCalls, wireCalls, backupCalls, warnings, ...control};
 }
 
 test('final batch publication uses original 15-second boundary rather than freshness labels', async () => {
@@ -493,7 +493,7 @@ test('an unresolved primary conflict blocks older and equal backup ticks includi
    assert.deepEqual([...rejected.keys()].sort(),[a,b,d]);
    assert.ok([...rejected.values()].every(v=>v==='conflict'));
    const stats=h.api.backoffStats().focusQuotes;
-   assert.equal(stats.tencent.inWindow,1);assert.equal(stats.tencent.conflict,3);
+   assert.equal(stats.tencent.inWindow,1);assert.equal(stats.tencent.conflict,3);assert.equal(stats.tencent.blockedByDispute,3);
   }
  }
 });
@@ -560,4 +560,68 @@ test('expiry while waiting for another Tencent block is not a source correction'
  }});
  const rows=await h.api.fetchBatchSnapshot(requested,{monitor:true,conflictTicks});
  assert.equal(rows.length,1);assert.equal(conflictTicks.length,0);
+});
+
+test('focused receipt separates unavailable, skipped, withheld and omitted symbols without granting a partial restricted batch',async()=>{
+ const fail=()=>{throw Object.assign(Error('limited'),{code:'MARKET_RESTRICTED'})};
+ for(const restricted of [false,true]){
+  const h=harness({rawTx:async(part,c,i)=>{
+   if(i===0)return Buffer.from(part.map(k=>wire(k,c.now())).join('\n'));
+   if(restricted)return fail();
+   throw Error('transport');
+  }});
+  const run=h.api.fetchBatchSnapshot(codes(221),{monitor:true});
+  if(restricted)await assert.rejects(run,{code:'MARKET_RESTRICTED'});
+  else assert.equal((await run).length,220);
+  const q=h.api.backoffStats().focusQuotes.tencent;
+  assert.equal(q.requested,221);assert.equal(q.unavailable,1);assert.equal(q.noRow,0);
+  assert.equal(q.notDispatched,0);assert.equal(q.withheld,restricted?220:0);
+  assert.equal(q.consecutiveUnavailable,restricted?1:0);
+  assert.equal(q.coveragePct,restricted?null:99.55);
+  assert.equal(h.wireCalls.length,2);
+ }
+ const h=harness({rawTx:async()=>{throw Error('down')}});
+ await assert.rejects(h.api.fetchBatchSnapshot(codes(441),{monitor:true}),/down/);
+ const q=h.api.backoffStats().focusQuotes.tencent;
+ assert.equal(q.unavailable,220);assert.equal(q.notDispatched,221);
+ assert.equal(q.noRow,0);assert.equal(q.coveragePct,null);
+ assert.equal(h.wireCalls.length,4);
+});
+test('a newly expired primary cannot reopen a restricted spare during the same acquisition',async()=>{
+ const [a,b]=codes(2),h=harness({primary:async()=>[quote(a,start-15000,{receivedAt:start})],
+   rawTx:async(part,c)=>{c.advance(1);throw Object.assign(Error('stop'),{code:'MARKET_RESTRICTED'})}});
+ await assert.rejects(h.api.fetchBatchSnapshot([a,b],{monitor:true}),{code:'MARKET_RESTRICTED'});
+ assert.deepEqual(h.wireCalls,[[b]]);
+ const q=h.api.backoffStats().focusQuotes;
+ assert.equal(q.eastmoney.expiredWaiting,1);assert.equal(q.tencent.notDispatched,1);
+ assert.equal(q.tencent.unavailable,1);assert.equal(q.tencent.coveragePct,null);
+});
+test('same-tick contradiction remains a conflict even after waiting past the time limit',async()=>{
+ const [a]=codes(1),h=harness({primary:async(ids,c)=>{c.advance(1);
+  return [10,11].map(price=>quote(a,start-15000,{receivedAt:start,price}));},secondary:async()=>[]});
+ const conflictTicks=[];
+ assert.equal((await h.api.fetchBatchSnapshot([a],{monitor:true,conflictTicks})).length,0);
+ assert.equal(conflictTicks.length,1);
+ const q=h.api.backoffStats().focusQuotes.eastmoney;
+ assert.equal(q.conflict,1);assert.equal(q.expiredWaiting,0);assert.equal(q.blockedByDispute,0);
+});
+test('a restricted spare retains independently completed full-market blocks and rechecks their publication time',async()=>{
+ for(const delay of [15000,15001]){
+  const wanted=codes(5000),events=[],denied=[];
+  const h=harness({rawTx:async(part,c,i)=>{
+   if(i===0)return Buffer.from(part.map(k=>wire(k,c.now())).join('\n'));
+   c.advance(delay);throw Object.assign(Error('limited'),{code:'MARKET_RESTRICTED'});
+  }});
+  const rows=await h.full([],[],{incremental:true,onBatch:async(part,meta)=>events.push([part.length,meta.outcome])},wanted,e=>denied.push(e.code));
+  assert.equal(rows.length,600);assert.equal(h.wireCalls.length,2);
+  assert.deepEqual(events,[[600,'returned'],[0,'restricted']]);assert.deepEqual(denied,['MARKET_RESTRICTED']);
+  assert(rows.every(r=>r.receivedAt===start&&r.quoteAt===start&&r.canTrade===(delay===15000)&&r.canNotify===(delay===15000)));
+ }
+});
+test('a primary trading flag cannot create a missing or malformed notification flag during full assembly',async()=>{
+ const wanted=codes(5000),h=harness();
+ const input=wanted.map((k,i)=>quote(k,start,{canNotify:[undefined,null,1,true,false][i%5]}));
+ const rows=await h.full(input,[],{},wanted);
+ assert.equal(rows.length,wanted.length);assert.equal(h.wireCalls.length,0);
+ assert.deepEqual(Array.from(rows.slice(0,5),r=>r.canNotify),[false,false,false,true,false]);
 });

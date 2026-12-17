@@ -196,19 +196,30 @@ async function diagnostics(host,signal){
    const q=d.backoff?.focusQuotes?.[provider],count=v=>Number.isSafeInteger(v)&&v>=0;
    const label='<h4>重点股 · 最近最多 128 批</h4>';
    if(!q||!q.batches)return label+'<p>无可核实的重点股批次，覆盖率未知。</p>';
-   const reasons=['inWindow','conflict','staleAtReceipt','expiredWaiting','invalid','noRow','unavailable'];
+   const extensions=['notDispatched','withheld','blockedByDispute','consecutiveUnavailable'];
+   const legacy=extensions.every(key=>!Object.hasOwn(q,key));
+   const extension=key=>Object.hasOwn(q,key)?q[key]:0;
+   const notDispatched=extension('notDispatched'),withheld=extension('withheld');
+   const blockedByDispute=extension('blockedByDispute'),consecutiveUnavailable=extension('consecutiveUnavailable');
+   const reasons=[q.inWindow,q.conflict,q.staleAtReceipt,q.expiredWaiting,q.invalid,q.noRow,q.unavailable,notDispatched,withheld];
+   const auditable=q.requested-q.unavailable-notDispatched-withheld;
+   const coverage=auditable>0?Math.round(10000*q.inWindow/q.requested)/100:null;
    if(!count(q.batches)||q.batches>128||!count(q.requested)||q.requested===0||
       !count(q.asOf)||!q.asOf||!count(d.at)||q.asOf>d.at||
       !count(q.consecutiveEmpty)||q.consecutiveEmpty>q.batches||
-      !reasons.every(key=>count(q[key]))||reasons.reduce((sum,key)=>sum+q[key],0)!==q.requested||
-      Math.round(10000*q.inWindow/q.requested)/100!==q.coveragePct)
+      !count(blockedByDispute)||blockedByDispute>q.conflict||!count(consecutiveUnavailable)||consecutiveUnavailable>q.consecutiveEmpty||
+      !reasons.every(count)||reasons.reduce((sum,n)=>sum+n,0)!==q.requested||
+      (coverage!==q.coveragePct&&!(legacy&&coverage===null&&q.coveragePct===0)))
     return label+'<p>时点或分母不一致，暂不显示覆盖率。</p>';
-   const rate=n=>num(Math.round(10000*n/q.requested)/100,'%');
-   return label+kv([['最后发布核对',stamp(q.asOf)],['逻辑批次',num(q.batches)],['请求股次',num(q.requested)],
-    ['发布时窗内股次',num(q.inWindow)],['15 秒时窗覆盖',num(q.coveragePct,'%')],['到达已过期',num(q.staleAtReceipt)],
-    ['汇总等待过期',num(q.expiredWaiting)],['过期率',rate(q.expiredWaiting+q.staleAtReceipt)],['冲突',num(q.conflict)],['冲突率',rate(q.conflict)],['其他无效',num(q.invalid)],
-    ['缺行',num(q.noRow)],['请求不可用股次',num(q.unavailable)],['窗口内连续无有效报价批次',num(q.consecutiveEmpty)]])+
-    '<p>各源按实际请求股次统计。备用只补缺口，不能直接比较主备覆盖率。时窗内不保证可交易或获准发送。</p>';
+   const rate=n=>auditable>0?num(Math.round(10000*n/q.requested)/100,'%'):'未知';
+   return label+kv([['最后发布核对',stamp(q.asOf)],['逻辑批次',num(q.batches)],['逻辑请求股次',num(q.requested)],['可核对股次',num(auditable)],
+    ['发布时窗内股次',num(q.inWindow)],['15 秒时窗覆盖',num(coverage,'%')],['到达已过期',num(q.staleAtReceipt)],
+    ['汇总等待过期',num(q.expiredWaiting)],['过期占比',rate(q.expiredWaiting+q.staleAtReceipt)],['因争议拦下股次',num(q.conflict)],
+    ['其中因另一路争议拦下',num(legacy?null:blockedByDispute)],['争议拦下占比',rate(q.conflict)],['其他无效',num(q.invalid)],
+    ['缺行',num(q.noRow)],['请求不可用股次',num(q.unavailable)],['未派发股次',num(notDispatched)],['已返回但受限撤下股次',num(withheld)],
+    ['连续无时窗内报价批次（含不可用）',num(q.consecutiveEmpty)],['连续不可核批次',num(legacy?null:consecutiveUnavailable)]])+
+    (auditable===0?'<p>本窗口未取得可核对的来源回执，覆盖、过期和争议拦下占比均未知。</p>':'')+
+    '<p>比例以该来源全部逻辑请求股次为分母。腾讯仅补东财缺口，两者的样本和批次窗各自独立。比较来源表现须用同一批次和股票样本。时窗内仍需按具体用途核验。</p>';
   };
   const breaker=c=>!c?'未知':c.probing?'正在试读':c.resumeAt==null?'未熔断':
    !Number.isSafeInteger(d.at)?'时点未知':d.at<c.resumeAt?'暂停请求':'等待下一次普通请求试读';
