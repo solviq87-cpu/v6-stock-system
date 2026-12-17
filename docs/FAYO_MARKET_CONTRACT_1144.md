@@ -72,6 +72,8 @@
 
 第 08 池读 /api/state 的 abMove.items，移动速览读 /api/mobile-digest 的 abMove.top（前五）。同版本已完成的扫描可在 validThrough 内复用。status=stale 时 count 为空，previousObservation 是原观察记录。不要将历史条目或手机截取的前五条当作当前全量。
 
+第 19 池中 src=derive 表示按原快照补出的封板事实。limitUpCount、streak 为空时读 streakMissingReason，不能按首板归类。missingHistory、shortHistory 分别表示缺日线和窗口不足，wrongSession、sessionGap 表示前序交易日不匹配或中间有缺口。previousCloseMismatch 是昨收口径冲突。另有 unverifiedQuote、historyBasis、unverifiedHistory、missingDailyInput、readFailed。可确认时 streakEvidence 给出前序日线源 source、接收时点 receivedAt、末日 through、中断日 breakDay 和当日快照 quoteAt、quoteSource。第 05、06、07 池按原生产者的独立入选结果读取，不能把板位确认当成策略命中。
+
 ## 原卡片请求约束
 
 - C20 的 /api/reference-strategy-research 需要带明确历史输入的 POST。C26 的 /api/research/decision-pipeline 和 /api/research/sector-capture-relations 也只接收 POST。正式接入时从被动 GET 列表移除这三个错误调用。计算或采集只在原授权的明确操作后发起，保留待计算或缺档状态。

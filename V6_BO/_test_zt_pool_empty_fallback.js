@@ -23,8 +23,11 @@ function st(code, name, preClose, price, pct, open) {
 
 console.log('① 新兜底代码块存在且条件正确');
 ok(src.indexOf('接口空池，从全A快照重建') >= 0, 'F1 server.js 含空池兜底注释');
-ok(/if \(\(!zt \|\| !zt\.length\) && Array\.isArray\(S\.stocks\) && S\.stocks\.length && marketReady\(\)\)/.test(src), 'F2 空池兜底条件：zt 空 + S.stocks 有数据 + marketReady');
-ok(/deriveLimitUpMissed\(S\.stocks, \[\]\)/.test(src), 'F3 空池时以空数组为 pool 调用 deriveLimitUpMissed');
+ok(src.includes('const _datedStocks = (Array.isArray(S.stocks) ? S.stocks : [])') &&
+   src.includes('if ((!zt || !zt.length) && !S.ztPool.length && _datedStocks.length && marketReady())'),
+   'F2 空池兜底仅使用有时点的全A快照，保留既有有效池');
+ok(src.includes('eligibleSupplementRows(_derivedEvidence(deriveLimitUpMissed(_datedStocks, [])), _ztDay)') &&
+   !src.includes('deriveLimitUpMissed(S.stocks, [])'), 'F3 空池补漏必须校验请求交易日及时效');
 ok(/await enrichMissedStreak\(_derived, _ztDay\)/.test(src), 'F4 重建后回填连板数');
 
 console.log('\n② 空 pool 时 deriveLimitUpMissed 能重建全部收盘封板票');

@@ -19655,7 +19655,7 @@ function deriveLimitUpMissed(stocks, pool) {
       amount: +(s.amount || 0), floatCap: +(s.floatCap || 0), turnover: +(s.turnover || 0),
       // 新浪快照没有连板数/封单额/炸板数/首封时间 → 显式 null，绝不拿 0 冒充"缺数据"
       limitUpCount: null, sealAmount: null, breakCount: null,
-      sector: '', streak: 1, firstSeal: null, src: 'derive',
+      sector: '', streak: null, firstSeal: null, src: 'derive', preClose:pc,
       quoteAt:s.quoteAt ?? null, receivedAt:s.receivedAt ?? null, quoteSource:s.quoteSource ?? null,
       openPct, lowOpen            // 低开拉板特征（快照层启发式）
     });
@@ -19670,7 +19670,7 @@ function deriveLimitUpMissed(stocks, pool) {
 // 纯函数：从 K 线算「今天涨停」的连板数。
 //   · 最后一天就是今天 → 从今天这根往回数连续涨停（含今天，今天涨停 → ≥1）
 //   · 最后一天是昨天/更早（K线源延迟）→ 今天涨停已知，连板 = 最后一天起往回数连续涨停 + 1
-//   · 无 K 线 → 只能认「今天涨停 = 首板」，返回 1（⛔ 不拿 0 冒充「没涨停」，今天涨停是铁的事实）
+//   · 无 K 线的 1 仅为封板下限。实际板位发布须由 supplementStreakEvidence 核验连续交易日。
 function deriveStreakFromRows(rows, code, name, today) {
   const t = String(today || '').replace(/-/g, '');
   if (!Array.isArray(rows) || !rows.length) return 1;
@@ -19679,34 +19679,31 @@ function deriveStreakFromRows(rows, code, name, today) {
   if (t && lastDate === t) return Math.max(A.limitUpStreak(rows, idx, code, name, 0.3, 0), 1);
   return A.limitUpStreak(rows, idx, code, name, 0.3, 0) + 1;
 }
-// 回填补漏票的连板数（limitUpCount/streak）：逐只 await K 线，算不出回填 1（今天涨停是事实）。
-// ⛔ 只处理 src==='derive' 的票（东财/同花顺源的连板数已有），且每只独立 try-catch，
-//   一只 K 线取不到不许拖死整批。
+// 已封板与确认为首板分开。先复用已定稿前序日线，缺证据才沿用原回源路径。
 async function enrichMissedStreak(missed, todayStr) {
   if (!Array.isArray(missed) || !missed.length) return;
-  let triedN = 0, failN = 0;
-  const failSamples = []; // 仅留前 3 只样本，避免整批刷屏
-  for (const m of missed) {
-    if (!m || m.src !== 'derive') continue;
+  const {supplementStreakEvidence}=require('./src/core/limit-up-supplement');
+  const deps={derive:deriveStreakFromRows,previous:day=>prevTradeDay(day+'T12:00:00+08:00')};
+  let triedN=0,failN=0;
+  for(const m of missed){
+    if(m?.src!=='derive')continue;
     triedN++;
-    let n = 1;
-    try {
-      const rows = await klineRows(m.code);
-      n = deriveStreakFromRows(rows, m.code, m.name, todayStr);
-    } catch (e) {
-      // ⛔ 判不出不硬判：K线取不到按 1 兜底可以（今天涨停是事实），但**不许静默填数**，必须留痕
-      n = 1;
-      failN++;
-      if (failSamples.length < 3) failSamples.push(`${m.code}${m.name || ''}(${(e && e.message) || e})`);
+    try{
+      for(const cacheOnly of [true,false]){
+        const receipt={};
+        const rows=await klineRows(m.code,1,{cacheOnly,retainDated:true,receipt});
+        const history={...receipt.meta?.snapshot,rows};
+        Object.assign(m,supplementStreakEvidence(m,history,todayStr,deps));
+        if(m.limitUpCount!=null||m.streakMissingReason==='unverifiedQuote')break;
+      }
+    }catch{
+      Object.assign(m,{limitUpCount:null,streak:null,streakEvidence:null,streakMissingReason:'readFailed'});
     }
-    m.limitUpCount = n;
-    m.streak = n;
-    if (n > 1) console.log(`[ztPool] 补漏票 ${m.code}${m.name} 连板数 ${n}（K线派生，两源连续漏板）`);
+    if(m.limitUpCount==null)failN++;
   }
-  if (failN) console.warn(`[ztPool] 补漏票连板数派生失败 ${failN}/${triedN} 只，已按 1 兜底（留痕，不猜多板；样本：${failSamples.join('、')}）`);
+  if(failN)console.warn(`[ztPool] 补漏票连板数派生失败 ${failN}/${triedN} 只，保留封板记录，板位待核实`);
 }
 
-// ny：为涨停池个股附加筹码峰/十日量能/K线形态（只读内存已有K线，不触发新网络请求）
 async function enrichZTPoolMeta(zt) {
   if (!Array.isArray(zt) || !zt.length) return;
   let n = 0, fail = 0;

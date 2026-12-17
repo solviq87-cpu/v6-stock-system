@@ -147,3 +147,57 @@ test('limit-up pool restriction skips same-family curl but retains independent u
  assert.equal(rows[0].sourceDateStatus,'unknown');assert.equal(rows[0].tradeDate,null);assert.equal(rows[0].canNotify,false);
  c.fetchZTPoolThs=async()=>[];await assert.rejects(c.fetchZTPool('20261113'),{code:'MARKET_RESTRICTED'});
 });
+
+const streakBasis=require('../src/core/limit-up-supplement').supplementStreakEvidence;
+const analysis=require('../analysis');
+const derive=vm.runInNewContext('('+fn(server,'deriveStreakFromRows')+')',{A:analysis});
+const previous=d=>({'2026-11-16':'2026-11-13','2026-11-13':'2026-11-12','2026-11-12':'2026-11-11'}[d]);
+const closeAt=Date.parse('2026-11-16T15:02:00+08:00');
+const seal={code:'600000',name:'浦发银行',priceBasis:'unadjusted',src:'derive',price:12.1,
+ preClose:11,quoteSource:'tencent',tradeDate:'2026-11-16',quoteAt:closeAt,receivedAt:closeAt+1200};
+const settled={src:'ths',adjust:'qfq',frequency:'1d',receivedAt:Date.parse('2026-11-13T15:30:00+08:00'),
+ rows:['2026-11-11','2026-11-12','2026-11-13'].map((date,i)=>({
+ date,open:10,high:11,low:9,close:i===2?11:10,volume:500,pct:i===2?10:0}))};
+test('derived seals distinguish a proved first board, a continued streak and an unproved lower bound',()=>{
+ const count=(k,row=seal)=>streakBasis(row,k,'20261116',{derive,previous,now:closeAt+3000});
+ const verified=count(settled);
+ assert.equal(verified.limitUpCount,2);
+ assert.equal(verified.streakEvidence.breakDay,'2026-11-12');
+ assert.equal(verified.streakEvidence.through,'2026-11-13');
+ const first=structuredClone(settled);
+ Object.assign(first.rows.at(-1),{pct:0,open:11});first.rows[1].close=11;
+ assert.equal(count(first).limitUpCount,1);
+ const provisional={...settled,receivedAt:closeAt,rows:[...settled.rows,{date:seal.tradeDate,pct:0}]};
+ assert.deepEqual(count(provisional).limitUpCount,2);
+ assert.equal(count({...settled,rows:settled.rows.slice(1)}).streakMissingReason,'shortHistory');
+ assert.equal(count({...settled,rows:settled.rows.slice(0,-1)}).streakMissingReason,'wrongSession');
+ assert.equal(count(settled,{...seal,preClose:9}).streakMissingReason,'previousCloseMismatch');
+ for(const [key,value] of [['date','2026-11-10'],['mock',true],['code','600001'],['volume',0],['pct',null]]){
+   const k=structuredClone(settled);k.rows[1][key]=value;
+   assert.equal(count(k).limitUpCount,null,key);
+ }
+ for(const patch of [{adjust:'hfq'},{receivedAt:closeAt+4000},{receivedAt:0},{synthetic:true},{rows:[]}]){
+   assert.equal(count({...settled,...patch}).limitUpCount,null);
+ }
+});
+test('supplement only retries missing history and never upgrades an unavailable streak to first board',async()=>{
+ const reads=[],ctx=vm.createContext({require:id=>{
+     assert.equal(id,'./src/core/limit-up-supplement');
+     return {supplementStreakEvidence:(row,k,day,options)=>streakBasis(row,k,day,{...options,now:closeAt+3000})};
+   },
+   prevTradeDay:d=>previous(d.slice(0,10)),deriveStreakFromRows:derive,console:{warn(){}},
+   klineRows:async (code,n,{receipt,cacheOnly})=>{
+     reads.push([code,cacheOnly]);
+     if(code==='600001'&&cacheOnly)return [];
+     if(code==='600002')throw Error('no data');
+     if(code==='600003')return [];
+     receipt.meta={snapshot:settled};return settled.rows;
+   }});
+ vm.runInContext(fn(server,'enrichMissedStreak'),ctx);
+ const rows=[seal,{...seal,code:'600001'},{...seal,code:'600002'},{...seal,code:'600003'},{src:'em',limitUpCount:3}].map(r=>({...r}));
+ await ctx.enrichMissedStreak(rows,'20261116');
+ assert.deepEqual(rows.map(r=>r.limitUpCount),[2,2,null,null,3]);
+ assert.deepEqual(reads,[['600000',true],['600001',true],['600001',false],['600002',true],['600003',true],['600003',false]]);
+ assert.equal(rows[2].streakMissingReason,'readFailed');
+ assert.equal(rows[3].streakMissingReason,'missingHistory');
+});
