@@ -85,7 +85,7 @@ function review(ctx,host,title,description,run) {
   host.querySelector('[data-operation-review]')?.remove();
   const box=el('section',{class:'fy-review',role:'alertdialog','aria-label':title,'data-operation-review':true,tabindex:'-1'},el('h3',{},title),el('p',{},description));
   const cancel=action('取消',()=>box.remove());
-  const confirm=action('确认执行',async()=>{confirm.disabled=true;cancel.disabled=true;try{const response=await run();if(ctx.signal?.aborted)return;box.remove();ctx.notify(response?.msg||response?.note||'操作已完成','success');}catch(error){if(ctx.signal?.aborted)return;confirm.disabled=false;cancel.disabled=false;box.append(notice(error.message));}},'danger');
+  const confirm=action('确认执行',async()=>{confirm.disabled=true;cancel.disabled=true;try{const response=await run();if(ctx.signal?.aborted)return;box.remove();ctx.notify(response?.msg||response?.note||'操作已完成',response?.tone||'success');}catch(error){if(ctx.signal?.aborted)return;confirm.disabled=false;cancel.disabled=false;box.append(notice(error.message));}},'danger');
   box.append(el('div',{class:'fy-toolbar'},cancel,confirm));host.prepend(box);box.focus();return box;
 }
 async function mutation(ctx,path,body,reload) { const data=await request(ctx,path,{method:'POST',body}); if(reload&&!ctx.signal?.aborted)await reload(); return data; }
@@ -125,7 +125,10 @@ function holdingCards(ctx,host,items,reload,selected,onSelectionChange=()=>{}) {
 }
 function holdings(ctx,risk=false) {
   const host=el('div',{class:'fy-stack'});if(!editor(ctx))return privateView();
-  if(!risk)host.append(renderParticipationLifecycle(ctx,{scope:'positions'}));
+  const receipt=el('p',{role:'status','data-holding-check':true});
+  receipt.hidden=true;
+  if(risk)host.append(receipt);
+  else host.append(renderParticipationLifecycle(ctx,{scope:'positions'}));
   host.append(asyncRegion(ctx,()=>request(ctx,'/api/holdings?view=declared'),(data,reload)=>{
     const maintenanceOpen=host.querySelector('details[data-holdings-maintenance]')?.open===true;
     const items=accountRows(data?.items),summary=data?.summary||{},cfg=data?.cfg||{},selected=new Set();
@@ -150,7 +153,18 @@ function holdings(ctx,risk=false) {
         if(String(values.get('capital'))!=='')settings.capital=Number(values.get('capital'));
         return mutation(ctx,'/api/holdings',{action:'cfg',cfg:settings},reload);
       });
-      wrap.append(thresholds,panel('需要关注的资产','风险、暂停、锁定和估值状态均沿用服务端证据。',el('div',{class:'fy-toolbar'},action('立即巡检',()=>review(ctx,host,'立即巡检持仓','巡检会按现有策略检查持仓；符合条件时会向已配置的私密通道发送提醒。',async()=>{const response=await mutation(ctx,'/api/holdings',{action:'check'},reload);return{msg:'巡检完成 · 触发 '+text(response.fired)+' 项；提醒送达请查看投递追踪。'};}),'primary')),items.filter(item=>item.level==='danger'||item.level==='warn').length?holdingCards(ctx,host,items.filter(item=>item.level==='danger'||item.level==='warn'),reload,selected):empty(data.valuationStatus?'行情估值完整后可核对风险':'当前未返回需要处理的资产','这不代表行情或风险已完成实时认证。')));
+      wrap.append(thresholds,panel('需要关注的资产','风险、暂停、锁定和估值状态均沿用服务端证据。',el('div',{class:'fy-toolbar'},action('立即巡检',()=>review(ctx,host,'立即巡检持仓','巡检会按现有策略检查持仓；符合条件时会向已配置的私密通道发送提醒。',async()=>{receipt.hidden=false;
+        receipt.textContent='正在巡检申报持仓…';
+        try {
+          const response=await mutation(ctx,'/api/holdings',{action:'check'},reload);
+          if(!Number.isSafeInteger(response.fired)||response.fired<0||typeof response.time!=='string'||!/^([01]?\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(response.time))
+            throw new Error('巡检时间或触发数无效，请核对服务记录');
+          receipt.textContent='本次巡检 · 服务端时间 '+response.time+' · 触发 '+response.fired+' 项。仅统计符合提醒条件且未被静音或抑制的动作。零触发不能证明行情完整或没有风险。送达情况请查看投递追踪。';
+          return {msg:'巡检完成 · 触发 '+response.fired+' 项'};
+        } catch(error) {
+          receipt.textContent='巡检结果未确认，请先核对投递追踪再决定是否重试。';
+          throw error;
+        }}),'primary')),items.filter(item=>item.level==='danger'||item.level==='warn').length?holdingCards(ctx,host,items.filter(item=>item.level==='danger'||item.level==='warn'),reload,selected):empty(data.valuationStatus?'行情估值完整后可核对风险':'当前未返回需要处理的资产','这不代表行情或风险已完成实时认证。')));
     }else wrap.append(panel('资产簿',data.time?'服务端更新时间 '+date(data.time):'同一服务端账户',tools,selectionStatus,list));
     wrap.append(el('details',{class:'fy-advanced','data-holdings-maintenance':true,open:maintenanceOpen},el('summary',{},'资产簿维护'),el('p',{},'清空仅影响资产簿，保留总资金和风险边界。'),action('清空资产簿',()=>review(ctx,host,'清空全部持仓记录','将移除 '+items.length+' 条持仓记录。建议先在变更历史中确认可用快照；不会执行券商交易。',()=>mutation(ctx,'/api/holdings',{action:'clear'},reload)),'danger')));render();return wrap;
   }));return host;
@@ -998,12 +1012,35 @@ function channels(ctx) {
   const channelStatus=el('div',{'aria-live':'polite'});
   watchChannelStatus(ctx,()=>{if(!editor(ctx)||ctx.signal?.aborted){channelStatus.replaceChildren();return;}const pub=channelStatusFor(ctx,'public'),priv=channelStatusFor(ctx,'private');replacePassiveReadout(channelStatus,el('div',{class:'fy-channel-health-grid'},[['public','公共 / 主推送',pub],['private','私密推送',priv]].map(([kind,label,v])=>el('section',{class:'fy-push-channel-summary','data-channel-kind':kind,'data-channel-health':v.status},el('h3',{},label),el('strong',{},v.label),el('p',{},v.reason),el('small',{},'设备送达未核验')))));});
   const host=el('div',{class:'fy-stack'},panel('当前双通道状态','原配置表单与实时状态分离，读取失败不代表未配置。',channelStatus),feishu,mail);
-  if(ctx.auth?.pushRole!=='replica')host.append(action('发送通道自检',()=>review(ctx,host,'发送一条私密通道自检消息',
-    '将向当前已配置的私密机器人发送一条自检消息。',async()=>{
-      const r=await mutation(ctx,'/api/test-push',{});
-      if(r?.gatewayStatus!=='accepted')throw Error('没有取得私密网关受理回执。');
-      return {msg:'私密网关已受理，设备接收待确认。'};
-    })));
+  if(!ctx.readOnlyPreview&&ctx.auth?.pushRole!=='replica'){
+    const receipt=el('p',{role:'status','data-private-probe':true});
+    receipt.hidden=true;
+    host.append(action('发送通道自检',()=>review(ctx,host,'发送一条私密通道自检消息',
+      '将向当前已配置的私密机器人发送一条自检消息。',async()=>{
+        receipt.hidden=false;
+        receipt.textContent='正在等待私密通道回执，请勿重复发送。';
+        let r;
+        try { r=await mutation(ctx,'/api/test-push',{}); }
+        catch(error) {
+          if(ctx.signal?.aborted||!editor(ctx)){receipt.textContent='';throw error;}
+          if(!error.body?.gatewayStatus){
+            receipt.textContent='未取得自检回执，请先核对通道配置和投递记录，勿重复发送。';
+            throw error;
+          }
+          r=error.body;
+        }
+        if(ctx.signal?.aborted||!editor(ctx)){receipt.textContent='';return;}
+        const status=r?.gatewayStatus;
+        const valid=r?.channel==='飞书·私密'&&/^[\w-]{2,4}\*{4}(?:[\w-]{4})?$/.test(r.mask)&&
+          typeof r.time==='string'&&/^[0-9年月日/: .-]{8,32}$/.test(r.time);
+        const accepted=valid&&status==='accepted'&&r.ok===true;
+        const rejected=valid&&status==='rejected'&&r.ok===false;
+        const hint=rejected&&typeof r.tip==='string'&&!/飞书返回|https?:|hook|token|secret/i.test(r.tip)?r.tip.slice(0,140):'';
+        const msg=accepted?'私密网关已受理，设备接收待确认。':rejected?'网关已拒绝，未发送。'+hint:'送达结果未知，请先核对飞书和投递记录，勿重复发送。';
+        receipt.textContent=(valid?[r.time,r.channel,r.mask].join(' · ')+' · ':'')+msg;
+        return {msg,tone:accepted?'success':rejected?'error':'info'};
+      })),receipt);
+  }
   return host;
 }
 function devices(ctx) {

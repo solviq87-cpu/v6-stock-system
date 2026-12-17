@@ -15086,7 +15086,7 @@ async function auctionResonanceScan(opts = {}) {
       if (board === 'gem') return A.isGEM(s.code);
       return A.isMainOrGEM(s.code);
     });
-    if (!stocks.length) return { asOf: now, count: 0, items: [], note: '行情未就绪' };
+    if (!stocks.length) return {asOf:now,board,status:'unavailable',completeForScope:false,items:[],note:'行情未就绪'};
 
     const hist = loadSectorHistory();
     const today = todayStr();
@@ -15321,7 +15321,7 @@ async function auctionResonanceScan(opts = {}) {
     return data;
   } catch (e) {
     console.error('[auctionResonanceScan]', e && e.message);
-    return { asOf: now, count: 0, items: [], note: '计算异常：' + (e && e.message) };
+    return {asOf:now,board,ok:false,status:'error',completeForScope:false,items:[],note:'计算异常：命中数未知',error:'股票池计算异常，命中数未知'};
   } finally {
     cache.busy = false;
   }
@@ -15558,18 +15558,20 @@ async function intradayStrongScan(opts = {}) {
   const cacheKey = board + ':' + max;
   const cache = _intradayStrongCache.get(cacheKey) || { ts: 0, data: null, busy: false };
   _intradayStrongCache.set(cacheKey, cache);
-  const sourceBatch=S.stocks;
+  const sourceBatch=S.stocks,sourceAt=S.stocksAt,sourceVersion=S.stocksVersion;
+  const sameBatch=cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion;
+  const batchCurrent=()=>S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
   if (cache.busy) {
-    return { ...(cache.batch===sourceBatch&&cache.data || { asOf: now, count: 0, total: 0, items: [] }), board,
+    return { ...(sameBatch&&cache.data || { asOf: now, completeForScope:false, items: [] }), board,
       status: 'computing', note: '正在计算...' };
   }
-  if (!force && cache.batch===sourceBatch && cache.data && (now - cache.ts) < INTRADAY_STRONG_CACHE_MS) return cache.data;
+  if (!force && sameBatch && cache.data && (now - cache.ts) < INTRADAY_STRONG_CACHE_MS) return cache.data;
   cache.busy = true;
   try {
     const stocks = (S.stocks || []).filter(s => s && s.code && s.name && s.price > 0 && !A.isJunkName(s.name));
     if (!stocks.length) {
-      cache.batch=sourceBatch;cache.ts = now;
-      cache.data = { asOf: now, board, status: 'unavailable', count: 0, total: 0, items: [], note: '行情未就绪' };
+      cache.batch=sourceBatch;cache.batchAt=sourceAt;cache.batchVersion=sourceVersion;cache.ts = now;
+      cache.data = { asOf: now, board, status: 'unavailable', completeForScope:false, items: [], note: '行情未就绪' };
       return cache.data;
     }
 
@@ -15748,13 +15750,13 @@ async function intradayStrongScan(opts = {}) {
       sectorView,
       note: `扫描 ${stocks.length} 只，候选 ${candidates.length} 只，展示 TOP ${top.length}；量价异动 + 主力资金 + 板块热度 + 技术位置综合评分。`
     };
-    if(S.stocks!==sourceBatch)return {board,status:'computing',items:[],note:'全市场行情已更新，等待同批策略结果'};
-    cache.batch=sourceBatch;cache.ts = now;
+    if(!batchCurrent())return {board,status:'computing',items:[],note:'全市场行情已更新，等待同批策略结果'};
+    cache.batch=sourceBatch;cache.batchAt=sourceAt;cache.batchVersion=sourceVersion;cache.ts = now;
     cache.data = data;
     return data;
   } catch (e) {
     console.error('[intradayStrongScan]', e && e.message);
-    return { asOf: now, board, status: 'error', count: 0, total: 0, items: [], note: '计算异常：' + (e && e.message) };
+    return {asOf:now,board,ok:false,status:'error',completeForScope:false,items:[],note:'计算异常：命中数未知',error:'股票池计算异常，命中数未知'};
   } finally {
     cache.busy = false;
   }
@@ -16710,7 +16712,7 @@ async function washTrendScan(opts = {}) {
   } catch (error) {
     if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
       S.nextplan.plan.repairResearch, [], {now});
-    return {asOf: now, count: 0, total: 0, items: [], board, researchOnly: true,
+    return {asOf: now, status:'unavailable', completeForScope:false, items: [], board, researchOnly: true,
       repairStatus: 'archive-unavailable', note: '修复研究档案当前无法核验，暂停发布新判断'};
   }
   if (S.washTrend) S.washTrend.repairSignals = repairBefore.signals;
@@ -16814,7 +16816,7 @@ async function washTrendScan(opts = {}) {
         S.nextplan.plan.repairResearch, missing.signals, {now});
       flushRepairChanges(missing.changes);
       cache.ts = now;
-      cache.data = {...(preserveFrozen || {asOf: now, ...sourceIdentity, count: 0, total: 0, items: [], day, frozen: afterClose, board}),
+      cache.data = {...(preserveFrozen || {asOf: now, ...sourceIdentity, status:'unavailable', completeForScope:false, items: [], day, frozen: afterClose, board}),
         repairSignals: missing.signals, repairChanges: missing.changes,
         repairNotificationStatus: require('./src/server/assistant-repair-pattern-producer').NOTIFICATION_STATUS,
         note: '行情未就绪，已跟踪判断暂停核验'};
@@ -17051,7 +17053,7 @@ async function washTrendScan(opts = {}) {
     console.error('[washTrendScan]', e && e.message);
     if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
       S.nextplan.plan.repairResearch, [], {now: Date.now()});
-    return { asOf: now, count: 0, total: 0, items: [], repairStatus: 'evaluation-unavailable', note: '计算异常：' + (e && e.message) };
+    return {asOf:now,board,ok:false,status:'error',completeForScope:false,items:[],repairStatus:'evaluation-unavailable',note:'计算异常：命中数未知',error:'股票池计算异常，命中数未知'};
   } finally {
     cache.busy = false;
   }
@@ -28458,7 +28460,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       // lm：哨兵动态（起涨/冲板/封板事件流水）随竞价卡下发，速览页可见
       try { const d = await auctionResonanceScan({ force, max, board }); if (d && !d.locked) d.sentinel = (S.ztSentLog || []).filter(x => isMainBoardCode(x.code)).slice(0, 12);  // 哨兵动态只留主板（60/000/001/002/003）
         json(res, {...d,auctionObservations}); }
-      catch (e) { json(res, { count: 0, items: [], auctionObservations, note: '计算失败：' + (e && e.message) }); }
+      catch { json(res, {ok:false,status:'error',completeForScope:false,items:[],auctionObservations,error:'股票池计算失败，命中数未知'}); }
     })();
     return;
   }
@@ -28491,7 +28493,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if (!isEditorReq(req)) return json(res, { locked: true, note: '仅开发者可见' });
     if(archiveOnly)return replyArchive('preseal');
     if(retainMarketCardResponse(res,'preseal'))return json(res,closedMarketCard('preseal','all'));
-    try { json(res, presealAggregate()); } catch (e) { json(res, { items: [], note: '计算失败：' + (e && e.message) }); }
+    try { json(res, presealAggregate()); } catch { json(res, {ok:false,status:'error',completeForScope:false,items:[],error:'股票池计算失败，命中数未知'}); }
     return;
   }
   if (p === '/api/intraday-strong') {
@@ -28503,7 +28505,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     (async () => {
       try { const d = await intradayStrongScan({ force, max, board }); if (d && !d.locked) d.sentinel = (S.ztSentLog || []).filter(x => isMainBoardCode(x.code)).slice(0, 12);  // 哨兵动态只留主板（60/000/001/002/003）
         json(res, d); }
-      catch (e) { json(res, { count: 0, total: 0, items: [], note: '计算失败：' + (e && e.message) }); }
+      catch { json(res, {ok:false,status:'error',completeForScope:false,items:[],error:'股票池计算失败，命中数未知'}); }
     })();
     return;
   }
@@ -28520,13 +28522,13 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       try {
         let d = await washTrendScan({ force, max, board });
         // lp：主板/创业板视图无票时自动回退全板块（弱势日板块闸+资金闸叠加常把单板块清空），note 明示
-        if (d && !d.locked && d.status!=='computing' && !(d.items || []).length && board !== 'all') {
+        if (d && !d.locked && d.ok!==false && d.completeForScope!==false && !['computing','error','unavailable'].includes(d.status) && Array.isArray(d.items) && !d.items.length && d.count===0 && board !== 'all') {
           d = await washTrendScan({ force: false, max, board: 'all' });
           if (d && !d.locked) { d.boardFallback = true; d.note = (d.note || '') + '（' + board + ' 视图无命中，已回退全板块）'; }
         }
         json(res, d);
       }
-      catch (e) { json(res, { count: 0, total: 0, items: [], note: '计算失败：' + (e && e.message) }); }
+      catch { json(res, {ok:false,status:'error',completeForScope:false,items:[],error:'股票池计算失败，命中数未知'}); }
     })();
     return;
   }

@@ -423,3 +423,17 @@ test('archive-only GET after reopening never starts a new scan and preserves vie
  }
  assert.equal((await f.request('/api/v6/matches')).body.status,'not-ready');
 });
+
+test('pool failures are neither a zero-hit archive nor a wider board fallback',async t=>{
+ const f=await fixture(t,`
+  const failScan=async()=>{throw Error('internal scan context');};
+  auctionResonanceScan=intradayStrongScan=washTrendScan=quantPicksScan=failScan;
+ `);
+ for(const path of ['quant-picks','auction-resonance','intraday-strong','wash-trend']){
+  const r=(await f.request('/api/'+path+'?board=main','POST',{})).body;
+  assert.equal(r.ok,false,path);assert.equal(r.status,'error',path);
+  assert.equal(r.count,undefined);assert.equal(r.total,undefined);
+  assert.notEqual(r.boardFallback,true);assert.doesNotMatch(JSON.stringify(r),/internal scan context/);
+  assert.equal((await f.request('/api/'+path+'?board=main&archiveOnly=1')).body.freezeUnavailable,true);
+ }
+});

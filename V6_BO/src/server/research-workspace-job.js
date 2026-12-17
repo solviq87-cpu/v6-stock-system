@@ -93,7 +93,7 @@ function runWorker(payload,authorize){
   }catch{void finish(failed('研究档案任务无法启动','MARKET_ARCHIVE_WORKER_START'),'start-failed');}
  }));
 }
-if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerData,W=require('../core/research-workspace'),parent=observation.take(p);observation.execute(parent,'research.worker-execute',()=>require('../core/research-job-metadata').withResearchExecution(p,async()=>{
+if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerData,parent=observation.take(p);observation.execute(parent,'research.worker-execute',()=>require('../core/research-job-metadata').withResearchExecution(p,async()=>{
  try{
   const authorizedCheckpoint=()=>requestCommit(p.__v6CenterCommitPermit,parentPort);
   if(p.action==='fund-batch-archive'){
@@ -113,7 +113,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
         error:denied?'原主实例授权已变化，未保存资金批次':conflict?'资金档案版本冲突，请重新核对原批次':'资金批次输入或私有档案未通过核验，原件保留'};
     }
   }
-  if(p.action==='research-disk')return require('./research-disk-operations').runDiskOperation(p,{beforeCommit:authorizedCheckpoint,saveScreen:W.saveScreen});
+  if(p.action==='research-disk')return require('./research-disk-operations').runDiskOperation(p,{beforeCommit:authorizedCheckpoint,saveScreen:require('../core/research-workspace').saveScreen});
   if(p.action==='home-account-read'){
     let manual=null,pickReview=null;
     try{const ledger=require('../core/manual-decision-loop').view(p.manualRoot);
@@ -303,6 +303,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     catch(e){return {ok:false,httpStatus:e.httpStatus||422,error:'研究证据请求未通过身份、时点、版本或档案校验；原记录保留'};}
   }
   if(p.action==='view'){
+   const W=require('../core/research-workspace');
    try{
     // DTL detection projection producer: the original daily-pick review
     // entry (readPickReviewResearch, read-only, asOf-bounded) already
@@ -344,6 +345,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
    }
   }
   const commitOptions=p.guardWorkspaceWrite||['forecast','research-problem'].includes(p.action)?{beforeCommit:authorizedCheckpoint}:{};
+  const W=require('../core/research-workspace');
   if(p.action==='review')return await W.reviewStored(p.input,p.options,commitOptions);
   if(p.action==='forecast')return W.saveModelForecast(p.root,p.input,commitOptions);
   if(p.action==='research-problem')return W.saveResearchProblem(p.root,p.input,commitOptions);

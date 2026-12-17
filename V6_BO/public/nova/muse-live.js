@@ -328,10 +328,14 @@ async function mountPanel(){
   if(id==='C16'){
    const phone=host.querySelector('input[name="phone"]')?.closest('form');
    if(phone)phone.scrollIntoView({block:'center'});
-   else host.querySelector('input[name="phone"]')||new MutationObserver((changes,observer)=>{
+   else if(!signal.aborted){
+    const observer=new MutationObserver(()=>{
     const form=host.querySelector('input[name="phone"]')?.closest('form');
     if(signal.aborted||form){observer.disconnect();if(!signal.aborted)form?.scrollIntoView({block:'center'})}
-   }).observe(host,{childList:true,subtree:true});
+    });
+    observer.observe(host,{childList:true,subtree:true});
+    signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
+   }
   }
  }catch(e){if(!signal.aborted)host.textContent='工作区未能读取 · '+e.message}
 }
@@ -340,7 +344,7 @@ function inspectCard(id){
  const [,name,check,path]=catalog.find(row=>row[0]===id);
  const destinations={C01:'command',C02:'market',C03:'pick',C05:'stock',C06:'stock',C12:'twin',C26:'twin',C33:'twin',C37:'review',C38:'radar'};
  const dest=views[id]?id:destinations[id];
- const note=id==='C16'?'换绑需要专用验证码，当前只读环境不发码、不换绑。待隔离验证取消、错码和过期。':
+ const note=id==='C16'?'换绑需要专用验证码，当前只读环境不发码、不换绑。已隔离验证取消、错码和过期。真实设备收件仍待验证。':
  dest?'仅开放部分只读信息，仍需逐项验证下列原要求。':'尚未接入可核验的业务数据与操作回执。待原权限和同场景数据核对后复验。';
  closeSearch();
  openSheet('<button class="btn ghost sm" onclick="closeSheet()">关闭</button><h2>'+id+' '+text(name)+'</h2><p>'+text(path)+'</p><p class="hint">'+note+'</p><p>'+text(check)+'</p>'+
