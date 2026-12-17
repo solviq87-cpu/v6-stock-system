@@ -232,4 +232,4 @@ function chartSeries(history,{period='day',code,session,now=Date.now(),end=''}={
  if(evidence.levels)Object.assign(evidence.levels,{period,priceBasis:basis,referenceDay:complete.at(-1).date});
  return {period,rows:bars,...evidence,volumeMAUnit:'shares',priceBasis:basis??null};
 }
-module.exports={analysisBarPrice,stockMeasurements,latestQuote,comparableConflict,quoteNumbers,tradingMinutes,chartSeries};
+module.exports={dailyBar,analysisBarPrice,stockMeasurements,latestQuote,comparableConflict,quoteNumbers,tradingMinutes,chartSeries};

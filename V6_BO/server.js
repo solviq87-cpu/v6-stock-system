@@ -8096,6 +8096,17 @@ async function klineRows(code) {
     if(!k.receivedAt||new Date(k.receivedAt+28800000).toISOString().slice(0,10)<last){
       audit.reason='unknownReceipt';return false;
     }
+    if(audit.quote&&last===target&&k.rows.length>=minimumBars&&_settled(k.rows,k.receivedAt)){
+      const conflict=require('./src/core/abnormal-move-evidence').closingMoveConflict(audit.quote,k,Date.now());
+      if(conflict){
+        audit.closingConflict=conflict;
+        audit.last=last;
+        return false;
+      }
+    }
+    // A lagging retry cannot evict the newer disputed record. A consistent
+    // same-session disk copy or provider refresh can still resolve the gap.
+    if(audit.closingConflict&&last!==target)return false;
     audit.last=last;
     audit.reason=last!==target?'wrongSession':k.rows.length<minimumBars?'shortHistory':
       !_settled(k.rows,k.receivedAt)?'unsettled':'expired';
@@ -15359,7 +15370,7 @@ async function scanAbnormalMove(opts = {}) {
         start=next<0?0:next;
       }
       const index=(i-stocks.length+start)%missing.length;
-      const s=local?stocks[i]:missing[index],audit=local?{quote:s}:{};
+      const s=local?stocks[i]:missing[index],audit={quote:s};
       if(local)attempted++;
       else{
         // Advance before awaiting a provider. Superseding the market batch
@@ -15374,6 +15385,7 @@ async function scanAbnormalMove(opts = {}) {
       const tick=audit.endpoint,r0=tick?.start||rows?.at(-4);
       const endDay=tick?.endDay||rows?.at(-1)?.date,endPrice=tick?.endPrice??rows?.at(-1)?.close;
       let reason=tick?null:audit.reason;
+      if(!tick&&!rows?.length&&audit.closingConflict)reason=audit.closingConflict;
       if(!r0||!endDay)reason=reason||(local?'cacheMiss':'sourceUnavailable');
       else if(!Number.isFinite(r0.close)||!Number.isFinite(endPrice)||r0.close<=0||endPrice<=0)reason='invalidHistory';
       else if(s.tradeDate!=null&&s.tradeDate!==endDay||
@@ -15428,7 +15440,8 @@ async function scanAbnormalMove(opts = {}) {
     let failed=0;
     for(const {reason} of gaps.values()){
       reasons[reason]=(reasons[reason]||0)+1;
-      if(['readFailed','sourceUnavailable','cacheReadFailed','invalidHistory'].includes(reason))failed++;
+      if(['readFailed','sourceUnavailable','cacheReadFailed','invalidHistory',
+          'closingBasisConflict','closingPriceConflict','closingVolumeConflict'].includes(reason))failed++;
     }
     const complete=evaluated>0&&!missingHistory&&!unprocessed;
     const unknown=!complete&&!items.length;

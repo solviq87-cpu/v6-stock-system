@@ -68,6 +68,8 @@
 - movement 是分批三日异动观察，保留 candidates、evaluated、hits、missingByReason。GET /api/abnormal-move?max=100 另取当前仍有效的结果。scanCoverage.intradayEndpoints 区分原末日错位和盘中缓存过期，endpointExcluded 解释未采用原因。
 - 若 historyEvidence.endBasis 为 intraday-quote，读 endPrice、endQuoteAt、endSource、expiresAt 和 historyThrough。endClose 为空，禁止画成日收盘。仅连续竞价内有效，到期重读。daily-bar 路径按原日线证据展示。不能把分批累计命中与当前池相加。
 
+收盘核对只用于排除冲突，不延长实时有效期。scanCoverage.missingByReason 中 closingBasisConflict 表示前收或除权口径不符，closingPriceConflict 表示同日收盘价不一致，closingVolumeConflict 表示日线接收不早于收盘报价且累计成交量少了至少一手。三项均包含在 missingHistory 和 failedWithinMissing 内，不重复累加。无可比的收盘报价不能据此宣称多源一致。异动 GET 仅编辑者可直接读取，locked 不能解释成空池。
+
 第 08 池读 /api/state 的 abMove.items，移动速览读 /api/mobile-digest 的 abMove.top（前五）。同版本已完成的扫描可在 validThrough 内复用。status=stale 时 count 为空，previousObservation 是原观察记录。不要将历史条目或手机截取的前五条当作当前全量。
 
 ## 原卡片请求约束

@@ -1,7 +1,7 @@
 'use strict';
 // A three-session intraday change needs three *completed* preceding sessions
 // and a price at the endpoint. Do not manufacture a fourth daily bar.
-const {quoteMeasureFields,quoteUseEligibility,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
+const {retainableQuote,quoteMeasureFields,quoteUseEligibility,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
 const {aShareCalendarDate}=require('./a-share-calendar');
 const {dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('./kline-source-continuity');
 
@@ -35,4 +35,29 @@ function intradayMoveEvidence(q,k,{now,previous,continuous}){
  return {start:rows[0],endPrice:q.price,endDay:date,expiresAt:q.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS,
   historyThrough:rows[2].date,source:k.src,receivedAt:k.receivedAt};
 }
-module.exports={intradayMoveEvidence};
+// A provider can serve a dated intraday candle even after settlement.
+// A retained closing observation can veto contradictory evidence. It cannot
+// fill an absent bar, confer freshness or grant signal eligibility.
+function closingMoveConflict(q,k,now){
+ const last=k.rows.at(-1);
+ if(!q||!last||q.tradeDate!==last.date||q.priceBasis!=='unadjusted'||
+    !['eastmoney','tencent'].includes(q.quoteSource)||!retainableQuote(q)||
+    !Number.isSafeInteger(q.quoteAt)||q.quoteAt<Date.parse(last.date+'T15:00:00+08:00')||
+    !Number.isSafeInteger(q.receivedAt)||q.receivedAt<q.quoteAt||q.receivedAt>now||
+    aShareCalendarDate(q.quoteAt)!==last.date||!Number.isFinite(q.price)||q.price<=0)return null;
+ const prev=k.rows.at(-2)?.close;
+ if(q.exRights||q.corporateAction||k.dayRowAdjMismatch||
+    Number.isFinite(q.preClose)&&q.preClose>0&&Number.isFinite(prev)&&Math.abs(prev-q.preClose)>=0.005)
+   return 'closingBasisConflict';
+ if(Math.abs(last.close-q.price)>=0.005)return 'closingPriceConflict';
+ const shares=quoteMeasureFields(q).volumeShares;
+ if(shares>0){
+   const daily=require('./stock-measurements').dailyBar(last,k);
+   // A-share adapters may round to whole lots. Do not compare two
+   // differently timed post-close totals for equality (late trades).
+   if(daily.volumeShares!=null&&shares-daily.volumeShares>=100&&k.receivedAt>=q.quoteAt)
+     return 'closingVolumeConflict';
+ }
+ return null;
+}
+module.exports={intradayMoveEvidence,closingMoveConflict};

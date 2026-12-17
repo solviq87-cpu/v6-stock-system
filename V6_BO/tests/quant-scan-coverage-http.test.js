@@ -375,3 +375,34 @@ test('an expired or superseded movement record stays historical for both project
  assert.equal(project(data,'state',true,14).count,null);
  assert.equal(data.items.length,1);
 });
+
+test('dated but partial closing candles stay out of pool 08 on both read and retry',async t=>{
+ const {createFixture}=require('./helpers/v6-studio-fixture');
+ const serverSource=source.replace(anchor,anchor+`
+   S.stocksAt=Date.now()-500;
+   S.stocksVersion='e'.repeat(64);
+   const closeBars=new Map();
+   for(const [i,q] of S.stocks.entries()){
+     Object.assign(q,{quoteSource:'tencent',price:12.5,priceBasis:'unadjusted',preClose:10,
+       tradeDate:'2026-11-16',quoteAt:Date.parse('2026-11-16T15:01:00+08:00'),
+       receivedAt:Date.now()-60000,quoteFreshness:'stale',volume:20000,volumeUnit:'shares',canTrade:false,canNotify:false});
+     const rows=['2026-11-11','2026-11-12','2026-11-13','2026-11-16'].map((date,j)=>({
+       date,open:10,high:13,low:9,close:j!==3?10:i===1?12.51:12.5,volume:i===2?80:200}));
+     const k={rows,src:'ths',volumeUnit:'lots',frequency:'1d',adjust:'qfq',receivedAt:Date.now()-1000};
+     klineSet(q.code,k);
+     closeBars.set(q.code,k);
+   }
+   em.fetchKline=async code=>closeBars.get(code);
+ `);
+ const f=await createFixture({count:3,serverSource,clockOffsetMs:Date.parse('2026-11-16T15:30:00+08:00')-Date.now()});
+ t.after(()=>f.close());
+ for(const method of ['GET','POST']){
+   const r=(await f.request('/api/abnormal-move?max=100',method,method==='POST'?{}:null)).body;
+   assert.deepEqual(r.scanCoverage.missingByReason,{closingPriceConflict:1,closingVolumeConflict:1});
+   assert.equal(r.scanCoverage.failedWithinMissing,2);
+   assert.equal(r.scanCoverage.retried,method==='POST'?2:0);
+   assert.equal(r.scanCoverage.evaluated,1);
+   assert.equal(r.scanCoverage.zeroHitsVerified,false);
+   assert.deepEqual(r.items.map(x=>x.code),['600000']);
+ }
+});

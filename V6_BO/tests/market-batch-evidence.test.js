@@ -70,3 +70,22 @@ test('intraday endpoint requires original receipt, calendar adjacency, identity 
  assert.equal(run({}, {rows:rows.slice(1)}).reason,'shortHistory');
  assert.equal(run({}, {rows:[rows[0],{...rows[1],corporateAction:true},rows[2]]}).reason,'historyUnverified');
 });
+
+test('retained closing quotes veto inconsistent prices, bases and volumes without becoming live',()=>{
+ const {closingMoveConflict:conflict}=require('../src/core/abnormal-move-evidence');
+ const tick=at+3600000,now=tick+1800000;
+ const q=quote('600000',{quoteAt:tick,receivedAt:tick+500,quoteFreshness:'stale',canTrade:false,canNotify:false});
+ const k={src:'ths',adjust:'qfq',receivedAt:now,volumeUnit:'lots',
+   rows:[{date:'2026-11-13',close:10},{date:q.tradeDate,close:10,volume:100,reportedVolumeShares:9970}]};
+ assert.equal(conflict(q,k,now),null);
+ assert.equal(conflict({...q,preClose:10.01},k,now),'closingBasisConflict');
+ assert.equal(conflict({...q,price:9.99},k,now),'closingPriceConflict');
+ const shares={...q,volume:20000,volumeUnit:'shares'};
+ assert.equal(conflict(shares,k,now),'closingVolumeConflict');
+ assert.equal(conflict(shares,{...k,receivedAt:tick-1},now),null);
+ for(const patch of [{quoteAt:tick-1},{receivedAt:now+1},{tradeDate:'2026-11-17'},{mock:true},{sourceConflict:true}]){
+   assert.equal(conflict({...shares,...patch},k,now),null);
+ }
+ assert.equal(q.canNotify,false);
+ assert.equal(k.rows.at(-1).reportedVolumeShares,9970);
+});
