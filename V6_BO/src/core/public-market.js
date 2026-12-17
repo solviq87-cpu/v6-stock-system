@@ -36,7 +36,7 @@ const validHttpStatus=status=>Number.isInteger(status)&&status>=100&&status<=599
 const httpFailureKind=status=>status===401||status===403?'access-denied':status===429?'rate-limited':
  status>=300&&status<400?'redirect-refused':status>=400?'http-error':'invalid-response';
 const FAILURE_KINDS=new Set([...Object.values(TRANSPORT_FAILURES),'transport-error',
- 'invalid-response','invalid-quote','invalid-quote-evidence','response-too-large','unclassified-failure']);
+ 'cooldown','state-unavailable','invalid-response','invalid-quote','invalid-quote-evidence','response-too-large','unclassified-failure']);
 function summarizePublicQuoteFailure(row){
  const legacy=typeof row?.error==='string'?/^HTTP ([1-5][0-9]{2})$/.exec(row.error):null;
  const httpStatus=legacy?Number(legacy[1]):validHttpStatus(row?.httpStatus)?row.httpStatus:null;
@@ -70,6 +70,27 @@ async function boundedQuoteBody(response,limit){
  return Buffer.concat(chunks);
 }
 function decodeQuote(id,raw){return new TextDecoder(id==='eastmoney'?'utf-8':'gb18030',{fatal:true}).decode(raw);}
+// The built-in fetch path shares the server supplier budget. Explicit test
+// transports run offline and must not mutate the operator's cooldown file.
+function readPublicQuote(url,options,fetchImpl,consume){
+ const native=fetchImpl===globalThis.fetch;
+ const governor=native?require('./market-request-governor').marketRequests:null;
+ const read=async()=>{
+  // The caller may have timed out while waiting for the supplier slot.
+  if(options.signal.aborted)throw Error('quote request expired');
+  const response=await fetchImpl(url,options);
+  if(governor&&(response?.status===429||response?.status===403)){
+   try{governor.checkResponse(url,response.status,response.headers);}
+   catch(error){
+    // Preserve the first real HTTP status. A subsequent local refusal has
+    // no response and must never claim to have contacted the provider.
+    if(error.code!=='MARKET_RESTRICTED'||error.stateUnavailable)throw error;
+   }
+  }
+  return consume(response);
+ };
+ return governor?governor.run(url,read):read();
+}
 function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,timeoutMs=8000,providers=IDS}={}){
  security(code);
  if(!Array.isArray(providers)||!providers.length||providers.length>3||new Set(providers).size!==providers.length||
@@ -87,9 +108,8 @@ function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,time
     const c=new AbortController(),generic='网络、超时或格式校验失败';
     function reject(kind,error=generic){failureKind=kind;legacyError=error;throw Error(error);}
     try{
-     const work=(async()=>{
-      const requestUrl=address(id,code);
-      const r=await fetchImpl(requestUrl,{signal:c.signal,redirect:'manual'});
+     const requestUrl=address(id,code);
+     const work=readPublicQuote(requestUrl,{signal:c.signal,redirect:'manual'},fetchImpl,async r=>{
       stage='response';
       httpStatus=validHttpStatus(r?.status)?r.status:null;
       if(hasQuoteRedirect(r,requestUrl)){
@@ -106,7 +126,7 @@ function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,time
       catch(e){if(e instanceof BodyLimitError)reject('response-too-large');throw e;}
       stage='quote';
       return parse(id,decodeQuote(id,raw),code);
-     })();
+     });
      const q=await Promise.race([work,new Promise((_,reject)=>{timer=setTimeout(()=>{c.abort();reject(Error('timeout'));},timeoutMs);})]);
      const observedAt=timing.read();
      if(q.timestamp>observedAt)reject('invalid-quote-evidence');
@@ -114,6 +134,7 @@ function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,time
      try{validateSnapshot(snapshot,id,observedAt);return {id,status:'ok',snapshot};}
      catch{return {id,status:'stale-or-invalid',lastQuote:q,receivedAt:observedAt};}
     }catch(e){
+     if(e?.code==='MARKET_RESTRICTED'&&stage==='transport')failureKind=e.stateUnavailable?'state-unavailable':'cooldown';
      const transport=quoteTransportFailureKind(e);
      const kind=c.signal.aborted?'timeout':failureKind||
       (stage==='quote'?'invalid-quote':transport!=='transport-error'?transport:
@@ -130,4 +151,4 @@ function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,time
   }finally{busy=false;}
  }};
 }
-module.exports={tencentVolumeUnit,createPublicMarket,parse,address,timestamp,quoteTransportFailureKind,summarizePublicQuoteFailure,safeClock,quoteClock,boundedQuoteBody,decodeQuote,BodyLimitError};
+module.exports={readPublicQuote,tencentVolumeUnit,createPublicMarket,parse,address,timestamp,quoteTransportFailureKind,summarizePublicQuoteFailure,safeClock,quoteClock,boundedQuoteBody,decodeQuote,BodyLimitError};
