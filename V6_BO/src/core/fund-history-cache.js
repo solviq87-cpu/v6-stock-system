@@ -49,6 +49,9 @@ function verifiedRows(input,{day,now,code}={}){
    ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt'].some(key=>value[key]!=null)||
    value.fundsMethod!=='vendor-order-size-estimate'||(value.fundsUnit||value.unit)!=='CNY'||
    !validTime(receivedAt)||receivedAt>now||receivedAt<Date.parse(date+'T00:00:00+08:00')||
+   ['firstObservedAt','firstKnownAt','observedAt','receivedAt','knownAt','availableAt','recordedAt'].some(k=>
+    value[k]!=null&&(!validTime(value[k])||value[k]>receivedAt||value[k]<Date.parse(date+'T00:00:00+08:00')))||
+   value.quoteSourceConflict===true||value.quoteWithdrawnAt!=null||value.quoteRetractedAt!=null||
    value.main!==null&&!finite(value.main)||value.tradeDate!=null&&dayOf(value.tradeDate)!==date||
    value.sourceTimestamp!=null&&(!validTime(value.sourceTimestamp)||value.sourceTimestamp>receivedAt||
     new Date(value.sourceTimestamp+28800000).toISOString().slice(0,10)!==date))return null;

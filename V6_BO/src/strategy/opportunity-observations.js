@@ -4,6 +4,8 @@
 const A=require('../../analysis');
 const {createHash}=require('node:crypto');
 const {createSettledDailyResearchFilter,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('../core/kline-source-continuity');
+const {verifiedRows}=require('../core/fund-history-cache');
+const {assessDailyBarFinality}=require('../core/a-share-calendar');
 const {batchDiscoveryCodes}=require('../core/monitor-capacity');
 const {signalFamily}=require('../server/opportunity-radar');
 const {markRule}=require('../core/radar-rule-execution');
@@ -122,8 +124,17 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
    }
    if(!historyRejected&&rows.length>=27){
     bars=rows.map(b=>pick(b,barFields));
-    const rawFunds=getFundDays(q.code),recentFunds=Array.isArray(rawFunds)?rawFunds.slice(-3):[];
-    if(recentFunds.length===3&&recentFunds.every((r,i)=>r&&typeof r.date==='string'&&r.date<=today&&(!i||recentFunds[i-1].date<r.date)))funds=recentFunds.map(r=>pick(r,['date','main']));
+    // The cache may be revised between admission and evaluation. Recheck
+    // the actual receipt and identity at the quote, including in-place edits.
+    const rawFunds=getFundDays(q.code);
+    const recent=verifiedRows(rawFunds,{code:q.code,day:today,now:q.quoteAt})?.slice(-3)
+     .map(r=>({...r,date:r.date.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3')}));
+    if(recent?.length===3&&recent.every((r,i)=>r.date===bars.at(i-3).date&&
+       Number.isFinite(r.main)&&dailyEvidenceAvailable(r,r.retrievedAt)&&
+       assessDailyBarFinality(r.date,{observedAt:r.retrievedAt,now:q.quoteAt}).usable&&
+       (r.sourceTimestamp==null||r.sourceTimestamp>=Date.parse(r.date+'T15:00:00+08:00')))){
+     funds=recent.map(r=>({...pick(r,['date','main','retrievedAt','sourceTimestamp']),source:r.source||r.upstream}));
+    }
    }
    // A candidate from a different original print remains in its owning
    // candidate archive; it must not be relabelled as this print's match.
@@ -133,7 +144,7 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
     .filter(c=>c.label).slice(0,24);
   }
   const key=patternRejected||(historyRejected&&!adjustedShapes)?null:contextKey([today,adjustedShapes,quoteFields.map(k=>q[k]),admittedHere,blocked,sealed,earlyWindow,eligible,
-   funds?.map(r=>[r.date,r.main]),noLimit,shapeConfig.glueSpread,shapeConfig.volRatio,patternReason,patternContext,
+   funds?.map(r=>[r.date,r.main,r.source,r.retrievedAt,r.sourceTimestamp]),noLimit,shapeConfig.glueSpread,shapeConfig.volRatio,patternReason,patternContext,
    original.map(c=>[c.label,c.quoteAt,c.version]),
    native.map(s=>[s.type,s.logic,s.risk,s.invalidWhen,s.version,s.signalId,s.conditionIdentity])]);
   function run(checks){
@@ -151,7 +162,7 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
     const priorHigh20=Math.max(...bars.slice(-20).map(b=>b.high));
     if(markRule(checks,'radar/prior-high',admittedHere&&q.price>priorHigh20&&hygiene.capOk===true&&!A.trendVerdict(hygiene,'强势').jumpy))add('prior-high','trend','原趋势条件：突破前高','当前原始报价超过原趋势口径（含昨日）的前高 '+priorHigh20+'；参考K线截至 '+bars.at(-1).date+'。',null,'报价不再高于原参考前高，或参考行情/公司行为发生修订');
     if(markRule(checks,'radar/small-up',gentle&&earlyWindow&&tr?.aboveMa5&&tr.up3&&tr.shrinkUp))add('small-up','latent','原连续小阳线观察','沿用原trendCheck连续上涨、缩量且站在均线之上的条件；不是买入信号。',null,'不再满足连续上涨、缩量或均线条件');
-    if(markRule(checks,'radar/flow-trend',gentle&&tr?.aboveMa5&&tr.fund3d))add('flow-trend','funds','原三日资金与均线观察','原资金记录连续三日为正且原趋势条件站上均线。','资金统计为供应商口径，不认定真实机构交易。','资金记录不连续、转负或价格失守均线');
+    if(funds&&markRule(checks,'radar/flow-trend',gentle&&tr?.aboveMa5&&tr.fund3d))add('flow-trend','funds','原三日资金与均线观察','原趋势条件站上均线，三日资金净流入（元） '+funds.map(r=>r.date+' '+r.main).join('、')+'，来源 '+funds[0].source+'，末次接收 '+new Date(Math.max(...funds.map(r=>r.retrievedAt))).toISOString(),'资金统计为供应商口径，不认定真实机构交易。','资金记录不连续、转负或价格失守均线');
    }
    if(markRule(checks,'radar/limit-observation',sealed))add('limit-observation','relay','涨停及连板观察','当前报价满足原涨停判据；板位与晋级研究沿用原连板模块。','涨停不代表可以买到；四连板及以上仍受原策略排除规则约束。','打开涨停、停牌、风险变化或报价过期');
    for(const c of original)add('original-'+c.label,'resonance',c.label,'同日原候选策略 '+c.label+'，原策略报价 '+new Date(c.quoteAt).toISOString()+'。','各策略可能共享同一行情，不能按命中数量提高事实置信度。','原候选撤销、跨交易日或相应证据失效');
