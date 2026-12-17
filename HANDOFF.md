@@ -1,5 +1,7 @@
 2026-12-17 [#168 后台续接](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7795747010) · 原 09.r、31.a、41.c · FAYO-RELEASE-COMPAT
 
+#1145 选中 600098 再读，复现 C24 研究档案三路只读互斥导致 503，以及 C26 板块、状态、观察档案并读报忙。V6_BO/src/server/research-workspace-job.js 仅允许 view、shortline、evidence-workbench 三个不同读操作共用原串行执行器。stock-observation-job.js 对 status、read-public-sectors、read 各限一个并串行执行，等待期间不占工位。原并发预算、独立采集、自动任务、写权限及返回前权限检查继续生效。双端重读不再报忙，仍缺封存研究、个股记忆和观察档案。原工作台与采集接口不开放无参数 GET。另用原免费日线通道补核 64 只，61 只更新到当日，收盘独立样本可判数从 2 升至 60，缺口继续保留。未写生产数据。
+
 #1145 补充。以 78b86cd 同一盘中回放重现第 08 池断点，异动接口返回 2 股，state 缺结果，手机速览计为 0。现由 server.js 对同版本、同日、时效内的异动缓存做只读投影。过期观察保留来源与时点，退出当前计数。编辑与观看两种身份的 state 及 mobile-digest 均复核为同一 2 股，22 池各有 3 个池返回记录。原定时器、归档、通知及页面不变。专项 16 项通过。
 
 基线为 dev 89e8ed0（#1144）。[Muse 行情接口交接](docs/FAYO_MARKET_CONTRACT_1144.md)列出六接口、单位、时效、冻结证据与待设计交接的前端问题。本次只改 V6_BO/em.js、server.js、src/strategy/opportunity-observations.js 和 src/core 下的 market-batch-evidence.js、abnormal-move-evidence.js，附专项回归。复用原行情调度、限频、缓存、快照提交、六形态评估与三日异动门槛。原量价及技术位算法、UI、入口、权限和发布链不变。

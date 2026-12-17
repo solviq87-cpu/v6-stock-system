@@ -138,3 +138,54 @@ test('fund archive is one guarded write behind a read and never coalesces with a
  authorized=false;x.workers[0].emit('message',{ok:true});await read;
  assert.equal((await write).httpStatus,403);assert.equal(x.workers.length,1,'revoked queued write cannot start a worker');
 });
+
+test('C24 archive and C26 observation read fan-outs run sequentially within each original worker lane',async t=>{
+ const x=harness(),archive=x.load('research-workspace-job'),stock=x.load('stock-observation-job');
+ t.after(()=>{for(const worker of x.workers)worker.emit('message',{ok:true});});
+ for(const actions of [['view','shortline','evidence-workbench'],['status','read','read-public-sectors']]){
+   const base=x.workers.length,workspace=actions[0]==='view';
+   const read=(action,symbol='600000')=>workspace?
+     archive.runWorkspaceJob({action,root:'/unused',query:{symbol}}):
+     stock.runStockObservationJob({symbol},{action,workspaceRoot:'/unused'});
+   const jobs=actions.map(a=>read(a));
+   if(workspace)assert.equal(jobs[0],read(actions[0]));
+   assert.equal((await read(actions[1],'600001')).code,'WORKSPACE_BUSY');
+   for(const [i,action] of actions.entries()){
+     await tick();
+     assert.equal(x.workers.length,base+i+1);
+     assert.equal(budget.stats().background.active,1);
+     const worker=x.workers.at(-1);
+     worker.emit('message',{ok:true,result:{action}});
+     assert.equal((await jobs[i]).result.action,action);
+   }
+   assert.equal(budget.stats().background.active,0);
+ }
+});
+test('C26 does not enqueue a capture behind a read and releases the lane after a failed read',async t=>{
+ const x=harness(),stock=x.load('stock-observation-job');
+ t.after(()=>{for(const worker of x.workers)worker.emit('message',{ok:true});});
+ const first=stock.runStockObservationJob({},{action:'status'});
+ const queued=stock.runStockObservationJob({symbol:'600000'},{action:'read'});
+ const blocked=await stock.runStockObservationJob({},{action:'capture-public-sectors'},{authorize:()=>true});
+ assert.equal(blocked.code,'WORKSPACE_BUSY');
+ assert.equal(x.workers.length,1);
+ x.workers[0].emit('error',Error('test'));
+ assert.equal((await first).ok,false);
+ await tick();
+ assert.equal(x.workers.length,2);
+ x.workers[1].emit('message',{ok:true});
+ assert.equal((await queued).ok,true);
+ assert.equal(budget.stats().background.active,0);
+});
+test('C26 drops pending and completed private reads if the authority changes before reply',async t=>{
+ const x=harness(),stock=x.load('stock-observation-job');
+ t.after(()=>{for(const worker of x.workers)worker.emit('message',{ok:true});});
+ const current=stock.runStockObservationJob({},{action:'status'});
+ const next=stock.runStockObservationJob({symbol:'600000'},{action:'read'});
+ require('../src/research/shortline-notice-scheduler').revokeNoticeAuthority();
+ x.workers[0].emit('message',{ok:true,result:{privateRecord:1}});
+ for(const result of await Promise.all([current,next])){
+   assert.equal(result.httpStatus,403);assert.equal(result.result,undefined);
+ }
+ assert.equal(x.workers.length,1);assert.equal(budget.stats().background.active,0);
+});

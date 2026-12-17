@@ -47,9 +47,17 @@ function runWorkspaceJob(payload,{authorize}={}){
  const readOnly=!payload.input&&['home-account-read','daily-pick-read','scan-stage-read','radar-next-session-read','radar-strategy-cohort-read','shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background'].includes(payload.action);
  const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['shortline-manual-ledger','fund-batch-archive','research-disk','daily-pick-freeze','daily-pick-producer-freeze','daily-pick-update','intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
  const key=readOnly?authority+'/'+epoch+'/'+JSON.stringify(payload):null;
- if(key&&reads.has(key))return reads.get(key);
+ if(key&&reads.has(key))return reads.get(key).task;
+ // The archive card requests these three distinct projections together.
+ // Complete that set serially. Do not widen admission for duplicate queries,
+ // writes, exports, an edit already waiting, or any other job combination.
+ const archiveRead=readOnly&&!payload.workspaceWrite&&!payload.decisionPlan&&!payload.export&&
+   ['view','shortline','evidence-workbench'].includes(payload.action)?payload.action:null;
+ const trio=archiveRead&&!waitingEdit&&reads.size===2&&
+   [...reads.values()].every(r=>r.archiveRead)&&
+   new Set([archiveRead,...Array.from(reads.values(),r=>r.archiveRead)]).size===3;
  const canQueueEdit=edit&&!waitingEdit&&reads.size>0;
- if(tail&&(readOnly?reads.size>=2:!canQueueEdit))return busy();
+ if(tail&&(readOnly?reads.size>=2&&!trio:!canQueueEdit))return busy();
  if(edit){waitingEdit=true;epoch++;}
  const task=(tail||Promise.resolve()).then(()=>sameAuthority()?runWorker(payload,boundAuthorize):revoked())
  .then(result=>sameAuthority()?result:revoked()).finally(()=>{
@@ -57,7 +65,7 @@ function runWorkspaceJob(payload,{authorize}={}){
   if(edit)waitingEdit=false;
   if(tail===task)tail=null;
  });
- if(key)reads.set(key,task);
+ if(key)reads.set(key,{task,archiveRead});
  tail=task;
  return task;
 }

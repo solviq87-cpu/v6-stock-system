@@ -5,7 +5,31 @@ const {requestCommit,answerCommit}=require('./worker-commit-permit');
 const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
 const denied=()=>({ok:false,httpStatus:403,code:'WORKSPACE_AUTH_REVOKED',error:'原采集授权或主实例角色已变化'});
 const active=new Set();
-function runStockObservationJob(payload,options={},{authorize}={}){
+const busy=()=>Promise.resolve({ok:false,code:'WORKSPACE_BUSY',error:'股票观察任务正在运行'});
+// C26 reads status, the public sector archive and a stock's existing history
+// concurrently. Serialize at most one of each, without holding worker slots
+// while waiting. Neither capture jobs nor automatic work join this queue.
+const readers=new Set();
+let readTail=null;
+function runStockObservationJob(payload,options={},permission={}){
+ const action=options.action;
+ if(options.jobGroup!=null||permission.authorize!==undefined||
+    !['status','read-public-sectors','read'].includes(action))
+   return runWorker(payload,options,permission);
+ if(readers.has(action))return busy();
+ const epoch=noticeAuthorityVersion(),input={...payload},settings={...options};
+ const start=()=>epoch===noticeAuthorityVersion()?runWorker(input,settings):denied();
+ readers.add(action);
+ const task=Promise.resolve(readTail?readTail.then(start):start())
+  .then(result=>epoch===noticeAuthorityVersion()?result:denied())
+  .finally(()=>{
+    readers.delete(action);
+    if(readTail===task)readTail=null;
+  });
+ readTail=task;
+ return task;
+}
+function runWorker(payload,options,{authorize}={}){
  const group=options.jobGroup==='automatic'?'automatic':'interactive';
  // Automated selection research cannot infer permission merely from an
  // unchanged role epoch. Require the existing caller's explicit authority.
@@ -19,9 +43,9 @@ function runStockObservationJob(payload,options={},{authorize}={}){
   return !revoked;
  };
  if(!allowed())return Promise.resolve(denied());
- if(active.has(group))return Promise.resolve({ok:false,code:'WORKSPACE_BUSY',error:'股票观察任务正在运行'});
+ if(active.has(group))return busy();
  const lease=workerBudget.tryAcquire('stock-observation');
- if(!lease)return Promise.resolve({ok:false,code:'WORKSPACE_BUSY',error:'股票观察任务正在运行'});
+ if(!lease)return busy();
  active.add(group);
  return new Promise(resolve=>{
   let worker,timer,done=false,progress=null;

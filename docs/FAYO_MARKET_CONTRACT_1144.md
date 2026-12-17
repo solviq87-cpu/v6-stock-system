@@ -70,4 +70,10 @@
 
 第 08 池读 /api/state 的 abMove.items，移动速览读 /api/mobile-digest 的 abMove.top（前五）。同版本已完成的扫描可在 validThrough 内复用。status=stale 时 count 为空，previousObservation 是原观察记录。不要将历史条目或手机截取的前五条当作当前全量。
 
+## 原卡片请求约束
+
+- C20 的 /api/reference-strategy-research 需要带明确历史输入的 POST。C26 的 /api/research/decision-pipeline 和 /api/research/sector-capture-relations 也只接收 POST。正式接入时从被动 GET 列表移除这三个错误调用。计算或采集只在原授权的明确操作后发起，保留待计算或缺档状态。
+- C24、C26、C28、C40 需要当前股票上下文。交接后入口先传股票和所需交易日，再读取研究或风险证据，切股取消旧结果。C27 与 C28 的账户读取分别为 action=read 和 risk-evidence-status，不能替换为委托或导入动作。
+- C17 需要同日有时点的板块记录，C34 的 /api/source 需要明确的允许文件参数与编辑权限，C39 需要可核验的历史存储。均不能在缺少依据时将“未取得”展示成“没有记录”。
+
 对应实现位于 V6_BO/server.js、analysis.js、src/core/stock-measurements.js、quote-observation-view.js、dashboard-view.js、v6-matches-snapshot.js 和 market-batch-evidence.js。接口门禁、原策略参数、生产授权保持原样。
