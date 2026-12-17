@@ -13503,6 +13503,7 @@ function marketCardResponse(kind,board,value,max){const context=marketCardContex
     // The display overlay belongs to the live HTTP response only, after the
     // original (unmodified) research result has been archived.
     const batch=boardQuotePublication();
+    if(kind==='quant')value=require('./src/core/quote-observation-view').quantVolumeAtRead(value,Date.now());
     return require('./src/core/dashboard-view').projectMarketCardQuotes(kind,value,
       {stocks:batch.rows,stocksAt:batch.at,stocksVersion:batch.version,klines:S.klines,measureSession});
   }
@@ -13516,7 +13517,7 @@ function closedMarketCard(kind,board,max){
   if(!result&&['quant','auction'].includes(kind)){const legacy=marketResponseSnapshots.read(kind,board,{max:max||50});if(legacy)result={...legacy,marketFrozen:true};}
   if(!result)result={items:[],candidates:[],board,marketFrozen:true,isSnapshot:true,snapshotRetained:false,snapshotDay:null,freezeUnavailable:true,canTrade:false,canNotify:false,note:'本池尚无盘中归档'};
   if(Number.isFinite(max)&&Array.isArray(result.items))result.items=result.items.slice(0,Math.max(1,Math.floor(max)));
-  return result;
+  return kind==='quant'?require('./src/core/quote-observation-view').quantVolumeAtRead(result,Date.now(),true):result;
 }
 function retainMarketCardResponse(res,kind,board='all',max){
   if(!marketDisplaySession().trading)return true;

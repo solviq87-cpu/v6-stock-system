@@ -26,11 +26,16 @@ function tradingMinutes(at){
 function dailyBar(bar,history){
  const volumeUnit=bar.volumeUnit??history.volumeUnit;
  const sharesPerLot=bar.sharesPerLot??history.sharesPerLot;
- const {volumeShares}=quoteMeasureFields({...bar,volume:bar.volume,volumeUnit,sharesPerLot});
+ // Provider adapters preserve integer lots for existing strategy calculations.
+ // Project the exact reported shares only when that legacy row agrees.
+ const exact=bar.reportedVolumeShares;
+ const volume=exact===undefined?bar.volume:
+   volumeUnit==='lots'&&Number.isSafeInteger(exact)&&exact>=0&&Math.round(exact/100)===bar.volume?exact/100:null;
+ const {volumeShares}=quoteMeasureFields({...bar,volume,volumeUnit,sharesPerLot});
  const amountMethod=bar.amountMethod??history.amountMethod;
  const amountYuan=(bar.amountUnit??history.amountUnit)==='CNY'&&amountMethod==='reported'&&
    !(volumeShares>0&&bar.amount===0)?quantity(bar.amount):null;
- return {...bar,volumeShares,volumeUnit,amountMethod,amountYuan,turnover:quantity(bar.turnover)};
+ return {...bar,volume,volumeShares,volumeUnit,amountMethod,amountYuan,turnover:quantity(bar.turnover)};
 }
 function contaminated(row,code,now){
  return !row||row.code!=null&&row.code!==code||row.symbol!=null&&row.symbol!==code||

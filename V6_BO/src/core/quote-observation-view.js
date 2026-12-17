@@ -277,4 +277,25 @@ function valuationObservation(state,code,price,position,provided,now=Date.now())
  return {...quoteObservationView({price,quoteSource:carried?'position-last-price':'position-cost',quoteMode:kind},now),
    valuationKind:kind,missingReason:carried?'last-mark-time-unavailable':'cost-basis-fallback'};
 }
-module.exports={retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+// Reassess the displayed rate at read time without rewriting admission evidence.
+function volumeAtRead(row,now,archived=false){
+ const stats=row?.volumeStats;
+ if(!stats){
+  if(!Number.isFinite(row?.volRatio))return row;
+  // Older quant rows stored the six-condition turnover multiple in volRatio.
+  return {...row,turnoverRatio:row.turnoverRatio??row.volRatio,volRatio:null,volumeRatio:null};
+ }
+ if(stats.status!=='intraday'&&stats.liveVolumeRatio==null)return row;
+ if(!archived&&stats.quoteAt===row.quoteAt&&quoteObservationView(row,now).missingReason===null)return row;
+ return {...row,volRatio:null,volumeRatio:null,volumeStats:{...stats,liveVolumeRatio:null,
+  volumeChange:null,status:'stale',reason:'盘中报价已过期，仅保留原时点测量'}};
+}
+function quantVolumeAtRead(response,now,archived=false){
+ const project=row=>volumeAtRead(row,now,archived);
+ if(!Array.isArray(response?.items))return response;
+ const result={...response,items:response.items.map(project)};
+ if(Array.isArray(response.sectorView))result.sectorView=response.sectorView.map(group=>
+   Array.isArray(group?.picks)?{...group,picks:group.picks.map(project)}:group);
+ return result;
+}
+module.exports={volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

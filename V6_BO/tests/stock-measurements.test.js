@@ -167,3 +167,47 @@ test('six HTTP contracts agree, reuse daily and funds requests, separate archive
  assert.equal(prior.currentQuote,undefined);assert.equal(prior.asOf,'2026-11-13');assert.equal(prior.levels,null);assert.equal(prior.flow,null);
  assert.equal((await get('kline-marks?code=600000&date=20261115')).ok,false);
 });
+test('provider adapters preserve reported shares and reject blank volume, amount and turnover',async()=>{
+ const source=require('node:fs').readFileSync(require.resolve('../em'),'utf8');
+ const provider=(name,bindings)=>{
+  const start=source.indexOf('async function '+name+'('),end=source.indexOf('\n}\n',start)+2;
+  const args={require:id=>require('../'+id),Date:{now:()=>now},...bindings};
+  return new Function(...Object.keys(args),source.slice(start,end)+';return '+name)(...Object.values(args));
+ };
+ const tx=provider('fetchKlineTx',{txMarket:()=> 'sh',txRaw:()=> '688981',
+  txJSON:async()=>({data:{sh688981:{qfqday:[[day,'10','10','11','9','25792318']]}}})});
+ const ths=provider('fetchKlineThs',{thsKlineDown:()=>false,THS_LINE:'',_thsKFail:0,
+  thsGet:async()=> 'quotebridge_v6_line_hs_688981_01_last({"data":"20261116,10,11,9,10,25792318,,,0"})'});
+ const em=volume=>provider('fetchKlineEM',{EMH:'',get:async()=>({data:{klines:[
+  [day,10,10,11,9,volume,'',0,0,0,''].join(',')]}})})('688981');
+ assert.equal(await em(''),null);
+ const zero=(await em('0')).rows[0];
+ assert.deepEqual([zero.volume,zero.turnover,zero.amount],[0,null,null]);
+ for(const h of [await ths('688981'),await tx('688981')]){
+  const chart=()=>chartSeries(h,{code:'688981',session,now}).rows[0];
+  const bar=chart();
+  assert.equal(bar.volumeShares,25792318);assert.equal(bar.volume,257923.18);
+  assert.equal(h.rows[0].volume,257923);assert.equal(bar.amountYuan,null);assert.equal(bar.turnover,null);
+  h.rows[0].reportedVolumeShares*=100;
+  assert.equal(chart().volumeShares,null);
+ }
+});
+test('cached quant, sector and matches reads expire a live ratio without changing the frozen observation',()=>{
+ const {quantVolumeAtRead}=require('../src/core/quote-observation-view');
+ const row={...stock,...observe()},scan={items:[row],sectorView:[{picks:[row]}]};
+ const read=(t,archived)=>quantVolumeAtRead(scan,t,archived);
+ assert.equal(read(now+15000).items[0].volumeRatio,2);
+ const store=require('../src/core/v6-matches-snapshot').createV6MatchesSnapshotStore();
+ assert.ok(store.publish({items:[{...row,quoteAt:1,receivedAt:1,volumeStats:{...row.volumeStats,quoteAt:1}}],
+  board:'all',totalScanned:1,asOf:now}).ok);
+ for(const view of [read(now+15001).items[0],read(now+15001).sectorView[0].picks[0],
+  read(now,true).items[0],store.page().items[0]]){
+  assert.equal(view.volumeStats.observedRatio,2);
+  assert.equal(view.volumeStats.liveVolumeRatio,null);
+  assert.equal(view.volumeRatio,null);assert.equal(view.volRatio,null);
+ }
+ assert.equal(row.volumeStats.liveVolumeRatio,2);
+ assert.equal(row.volRatio,2);
+ const old=quantVolumeAtRead({items:[{volRatio:1.6}]},now,true).items[0];
+ assert.equal(old.turnoverRatio,1.6);assert.equal(old.volRatio,null);
+});

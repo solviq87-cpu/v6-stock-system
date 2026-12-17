@@ -1,7 +1,7 @@
 'use strict';
 // Completed public scan responses are display evidence, never execution state.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const {quoteSnapshotFields,quoteObservationView,quoteMeasureFields}=require('./quote-observation-view');
+const {quoteSnapshotFields,quoteObservationView,quoteMeasureFields,volumeAtRead}=require('./quote-observation-view');
 const {writePrivateSettings}=require('../server/settings-paths');
 const kinds=new Set(['quant','auction']),boards=new Set(['all','main','gem']);
 const forbidden=/secret|token|password|credential|cookie|account|cash|balance|holding|webhook|private|sentinel/i;
@@ -169,8 +169,8 @@ function createMarketResponseSnapshot({file,clock=Date.now,onError=()=>{}}={}){
   const limit=Number.isFinite(max)?Math.max(1,Math.min(50,Math.floor(max))):20;
   const retainedRow=row=>{
    const view=quoteObservationView(row,now);
-   const legacy=kind==='quant'&&!row.volumeStats&&Number.isFinite(row.volRatio);
-   return {...row,...(legacy?{turnoverRatio:row.volRatio,volRatio:null,volumeRatio:null}:{}),quoteStatus:view.quoteStatus,quoteAgeMs:view.quoteAgeMs,quoteFreshness:view.freshness,
+   const display=kind==='quant'?volumeAtRead(row,now,true):row;
+   return {...display,quoteStatus:view.quoteStatus,quoteAgeMs:view.quoteAgeMs,quoteFreshness:view.freshness,
     scanSnapshotVersion,scanSnapshotBoard,scanSnapshotAsOf,
     canTrade:false,canNotify:false,verifiedLive:false,canTrain:false,snapshotDisplayOnly:true};
   };

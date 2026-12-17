@@ -8,7 +8,7 @@
  * systems. It cannot be advertised as a complete all-strategy market universe.
  */
 const crypto = require('node:crypto');
-const {quoteMeasureFields}=require('./quote-observation-view');
+const {quoteMeasureFields,volumeAtRead}=require('./quote-observation-view');
 const fs = require('node:fs');
 const path = require('node:path');
 const MAX_STOCKS = 8000;
@@ -113,6 +113,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
     return {ok:true,snapshotId:snapshot.id,totalStocks:rows.length,totalSignals:snapshot.totalSignals};
   }
   function page({limit=50,cursor=''}={}){
+    const readAt=Date.now();
     if(!active) return {ok:false,status:'not-ready',error:'尚无已完成的量化六条件扫描快照',scope:'quant-picks-six-rules'};
     if(typeof limit!=='number'||!Number.isSafeInteger(limit)||limit<1||limit>MAX_PAGE)
       return {ok:false,status:'invalid-limit',error:'limit必须为1至100的整数'};
@@ -142,7 +143,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
       coverage:active.coverage,
       snapshotId:active.id,asOf:active.asOf,totalScanned:active.totalScanned,
       totalStocks:active.totalStocks,totalSignals:active.totalSignals,
-      offset,limit,items:active.rows.slice(offset,end),hasMore,nextCursor
+      offset,limit,items:active.rows.slice(offset,end).map(row=>volumeAtRead(row,readAt)),hasMore,nextCursor
     };
   }
   if(file){
