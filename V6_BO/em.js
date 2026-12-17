@@ -826,15 +826,17 @@ async function fetchZTPoolLatestDay() {
 // ⚠️ 同花顺 high_days 是「N天M板」字符串，不是纯连板数：
 //      "首板"  = 1          "2天2板" = 连续2板
 //      "4天2板" = 4天里2个板（中间断过，不能当连板2用）
-//    → 连板数取 M，另存 streakDays=N 与 cont(是否连续)，调用方要分清。
+//    → 窗口涨停数取 M，只有明确连续才提供连板数。
 function thsHighDays(s) {
-  s = String(s || '').trim();
-  if (!s || s === '首板') return { lbc: 1, days: 1, cont: true };
-  let m = /(\d+)天(\d+)板/.exec(s);
-  if (m) return { lbc: +m[2], days: +m[1], cont: +m[1] === +m[2] };
-  m = /(\d+)板/.exec(s);
-  if (m) return { lbc: +m[1], days: +m[1], cont: true };
-  return { lbc: 1, days: 1, cont: true };
+  s = typeof s==='string' ? s.trim() : '';
+  if (s === '首板') return { lbc: 1, days: 1, cont: true };
+  const m = /^([1-9]\d*)天([1-9]\d*)板$/.exec(s);
+  if (m && Number.isSafeInteger(+m[1]) && +m[2]<=+m[1])
+    return { lbc: +m[2], days: +m[1], cont: +m[1] === +m[2] };
+  const single = /^([1-9]\d*)连?板$/.exec(s);
+  if (single && Number.isSafeInteger(+single[1]))
+    return { lbc: +single[1], days: +single[1], cont: true };
+  return { lbc: null, days: null, cont: null };
 }
 
 // 同花顺涨停池兜底（数据口径与东财有差异，标注 src='ths' 让调用方知道）
@@ -879,7 +881,7 @@ async function fetchZTPoolThs(date) {
         estimatedAmount: Number.isFinite(estimate)?Math.round(estimate):null,
         amountMethod:'market-cap-times-turnover-estimate',amountUnit:'CNY',
         floatCap: cap, turnover,
-        limitUpCount: hd.lbc, streak: hd.days, streakCont: hd.cont,
+        limitUpCount: hd.cont === true ? hd.lbc : null, windowLimitCount: hd.lbc, streak: hd.days, streakCont: hd.cont,
         sealAmount: observedFlowNumber(x.order_amount),
         breakCount: observedFlowCount(x.open_num),
         sector: '',
