@@ -220,11 +220,21 @@ async function fetchAllStocksOnce() {
     try {
       const filled = await fetchAllStocksTx(eastmoney, best, stream?{...options,primaryStreamed:true}:options, listed);
       if (filled && filled.length >= FULL_MIN_OK) return filled;
-      if (filled && filled.length > best.length) best = filled;
+      // The merged rows include original observations for missing codes.
+      // A rescue or conflict can change evidence without adding a symbol.
+      if (filled?.length && (listed || filled.length >= best.length)) best = filled;
     } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction ||= e; console.error('[em] 腾讯补价失败:', e.message); }
   }
   if (listed && best.length < FULL_MIN_USE && !restriction) {
-    try { const rows=await fetchAllStocksSina(); if(rows?.length>best.length)best=rows; }
+    try {
+      // A larger undated list can extend scope, never replace a dated
+      // observation or import a security outside the verified roster.
+      const observed=new Map(best.filter(r=>roster.codes.has(r.code)).map(r=>[r.code,r]));
+      for(const row of await fetchAllStocksSina()||[]){
+        if(roster.codes.has(row.code)&&!observed.has(row.code))observed.set(row.code,row);
+      }
+      best=listed.filter(code=>observed.has(code)).map(code=>observed.get(code));
+    }
     catch(e){ if(e?.code==='MARKET_RESTRICTED')restriction=e; }
   }
   if (best.length >= FULL_MIN_USE) { console.error('[em] 全A仅取到 ' + best.length + ' 只，降级使用'); return best; }

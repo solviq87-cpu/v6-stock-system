@@ -297,3 +297,28 @@ test('valuation cache retains explicit conflicting source and trade date evidenc
   assert.deepEqual(cache,{...base,...patch});
  }
 });
+test('partial universe preserves dated fallback even when the number of symbols stays unchanged',async()=>{
+ const listed=Array.from({length:1200},(_,i)=>quote({code:String(600000+i),quoteSource:'sina',quoteAt:null,
+   quoteFreshness:'unknown',canTrade:false,canNotify:false}));
+ const c=run(em,['fetchAllStocksOnce','fetchAllStocksTx','batchQuoteAtPublication'],{
+  FULL_MIN_OK:4800,FULL_MIN_USE:800,UNIVERSE_CACHE:'isolated-unused',fs:{existsSync:()=>false},
+  saveUniverse(){},loadUniverse:()=>[],fetchAllStocksSina:async()=>listed,fetchAllStocksEM:async()=>[],
+  fetchBatchSnapshotTx:async codes=>codes.slice(0,3).map(code=>quote({code,volume:100,priceBasis:'unadjusted',quoteSource:'tencent'}))
+ });
+ const rows=await c.fetchAllStocksOnce();
+ assert.equal(rows.length,1200);assert.equal(rows.filter(r=>r.quoteSource==='tencent').length,3);
+ assert.equal(rows[3].quoteAt,null);assert.equal(rows[3].canNotify,false);
+ assert.equal(require('../src/core/market-breadth').currentMarketRows(rows,now).quality.fullMarketCertified,false);
+});
+test('sparse official roster keeps valid observations when an undated list is larger',async()=>{
+ const listed=Array.from({length:4800},(_,i)=>({code:String(600000+i),quoteSource:'sina',quoteAt:null,canTrade:false,canNotify:false}));
+ const codes=new Set(listed.map(r=>r.code));
+ const c=run(em,['fetchAllStocksOnce','fetchAllStocksTx','batchQuoteAtPublication'],{
+  Set,FULL_MIN_OK:4800,FULL_MIN_USE:800,UNIVERSE_CACHE:'isolated-unused',fs:{existsSync:()=>false},
+  saveUniverse(){},loadUniverse:()=>[],fetchAllStocksSina:async()=>[...listed,{code:'999999'}],fetchAllStocksEM:async()=>[],
+  fetchBatchSnapshotTx:async ids=>ids.slice(0,2).map(code=>quote({code,volume:100,priceBasis:'unadjusted',quoteSource:'tencent'}))
+ });
+ const rows=await c.fetchAllStocksOnce({roster:{codes,day:'2026-11-13',receivedAt:now}});
+ assert.equal(rows.length,4800);assert.equal(rows.filter(r=>r.quoteSource==='tencent').length,2);
+ assert.equal(rows.some(r=>!codes.has(r.code)),false);assert.equal(rows[2].quoteAt,null);
+});
