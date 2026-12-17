@@ -746,12 +746,21 @@ export function renderEvidence(data,ctx,depth=0) {
 }
 const seconds=ms=>Number.isFinite(ms)?format(ms/1000,1)+' 秒':'待核验';
 const fastPhase=phase=>({'auction-revocable':'竞价初段','auction-fixed':'竞价后段',morning:'上午',afternoon:'下午'})[phase]||phase;
+function fastMoveDeadline(data){
+ if(!Number.isSafeInteger(data?.checkedAt)||data.checkedAt<=0)return null;
+ let at=data.checkedAt;
+ for(const row of data.items||[]){
+  if(!Number.isSafeInteger(row?.quoteAt)||row.quoteAt<=0||row.quoteAt>data.checkedAt)return null;
+  at=Math.min(at,row.quoteAt);
+ }
+ return at+15001;
+}
 export function fastMovesPanel(state,ctx,auctionOnly,expanded){
  const data=state.fastStockMoves;
  const auction=data?.phase?.startsWith('auction-');
  if(!data?.phase||auctionOnly&&!auction)return empty('当前没有可比较的重点股时点');
- const age=Date.now()-data.checkedAt;
- const cached=state.trading!==true||state.isSnapshot===true||!Number.isSafeInteger(data.checkedAt)||age<0||age>15000;
+ const now=Date.now(),deadline=fastMoveDeadline(data);
+ const cached=state.trading!==true||state.isSnapshot===true||deadline===null||now<data.checkedAt||now>=deadline;
  const c=data.cadence;
  const counts=['noRow','duplicate','conflict','invalid','staleAtReceipt','expiredWaiting'];
  const pairs=['withinTarget','unchanged','longInterval','unpaired'];
@@ -769,11 +778,14 @@ export function fastMovesPanel(state,ctx,auctionOnly,expanded){
   h('p',{},'本轮因同源端点冲突或更正撤回的历史涨速线索 '+(valid(c.retractedClues)&&c.retractedClues<=data.requested?c.retractedClues+' 条':'未知')+'。'),
   h('small',{},'按本轮请求名册统计，未包含排队未入选的证券。轮次空档不能直接推断漏扫次数或设备送达。')):
   h('p',{class:'fy-muted'},'缺少可核实的 5 秒采样记录，无法判断本轮监控时效。');
+ const judged=!data.failed&&valid(data.requested)&&valid(data.observed)&&data.observed<=data.requested&&
+  valid(data.comparable)&&data.comparable>0&&data.comparable<=data.observed&&valid(data.count)&&data.count<=data.comparable&&
+  Array.isArray(data.items)&&data.items.length===Math.min(data.count,20)&&Number.isFinite(data.thresholdPct);
  const status=(cached?'历史观察 · ':'')+dayLabel(data.tradeDate)+' · '+dateTime(data.checkedAt);
  const caption=state.readAt?'最近读取 '+dateTime(state.readAt):null;
  const stockRows=(items,retained=false)=>h('div',{class:'fy-stack'},items.map(row=>{
   const oldest=state.servedAt-row.quoteAt+state.readMs;
-  return h('div',{class:'fy-item'},h('div',{class:'fy-inline'},
+  return h('div',{class:'fy-item','data-move-key':[row.code,row.quoteSource,row.quoteAt,retained].join('|')},h('div',{class:'fy-inline'},
    button(row.name&&row.name!==row.code?row.name+' '+row.code:row.code,()=>ctx.selectStock(row.code,{...row,poolDay:data.tradeDate}),'quiet'),
    h('strong',{class:'fy-positive'},'+'+format(row.risePct,2)+'% / '+Math.round(row.spanMs/1000)+' 秒')),
    h('small',{class:'fy-muted'},format(row.basePrice)+' → '+format(row.price)+' · '+quoteLabel(row)),
@@ -787,10 +799,10 @@ export function fastMovesPanel(state,ctx,auctionOnly,expanded){
  const limits=(state.providerLimits||[]).map(row=>h('li',{},reviewSupplier(row.provider)+' · HTTP 403 '+row.responses403+' 次 · HTTP 429 '+row.responses429+' 次'+
    (row.stateUnavailable?' · 限流状态不可读':row.cooldownLeftMs>0?' · 退避剩余 '+seconds(row.cooldownLeftMs):'')));
  return h('div',{class:'fy-stack'},h('p',{class:'fy-muted'},(auction?'集合竞价虚拟匹配价 · ':'盘中报价 · ')+status),
-  h('p',{class:'fy-muted'},'有效报价 '+data.observed+' / '+data.requested+' 只 · 可比较 '+data.comparable+' 只 · 达到 '+data.thresholdPct+'% '+data.count+' 只'),
+  h('p',{class:'fy-muted'},'有效报价 '+data.observed+' / '+data.requested+' 只 · 可比较 '+data.comparable+' 只 · '+(judged?'可比较样本中达到 '+data.thresholdPct+'% '+data.count+' 只':'达标数未知')),
   timing,caption&&h('small',{class:'fy-muted','data-fast-read-time':''},caption),
   data.watchTotal>0&&h('small',{class:'fy-muted'},'自选本轮纳入 '+data.watchRequested+' / '+data.watchTotal+' 只'),
-  data.items?.length?stockRows(data.items):empty(data.failed?'这轮采集失败':data.comparable?'这轮未见达到门槛的重点股':'待取得两个同源时点'),
+  data.items?.length?stockRows(data.items):empty(data.failed?'这轮采集失败':judged?'可比较样本中未见达标股票':data.comparable?'本轮统计待核对':'待取得两个同源时点'),
   data.recentItems?.length&&h('details',{class:'fy-details','data-fast-section':'recent',open:expanded.has('recent')},
    h('summary',{},(cached?'该快照前的近期异动':'最近三分钟异动')+' · '+data.recentItems.length+' 只'),stockRows(data.recentItems,true)),
   (sources.length+totals.length+limits.length>0)&&h('details',{class:'fy-details','data-fast-section':'quality',open:expanded.has('quality')},
@@ -1010,14 +1022,21 @@ export function renderOpportunities(route,ctx) {
   const stageStrip=h('div',{class:'fy-stage-strip','aria-label':'观察阶段数量'},groups.map(([label,list])=>h('span',{class:'fy-stage-chip'},label,h('b',{},list.length))));
   replaceList(stageStrip,populatedGroups.length?h('div',{class:'fy-pool-board fy-lanes-'+populatedGroups.length},populatedGroups.map(([label,list,description])=>h('section',{class:'fy-pool-column'},h('header',{},h('h2',{},label),h('span',{class:'fy-tag'},list.length)),h('p',{class:'fy-muted'},description),h('div',{class:'fy-stock-grid'},list.map(r=>stockCard(r,ctx)))))):auctionHost?h('p',{class:'fy-muted'},strategyIssue||'本轮没有通过板块共振条件的策略信号。'):empty('当前筛选没有匹配',emptyReceipt),...(observation?[observation]:[]));
  }
+ const fastExpiry=fastMoves&&createExpiryRepaint({signal:ctx.signal,repaint:paintFastMoves});
  function paintFastMoves() {
-  if(!fastMoves||fastMoves.contains(document.activeElement)&&document.activeElement.tagName!=='SUMMARY')return;
+  if(!fastMoves)return;
+  const selected=fastMoves.contains(document.activeElement)?document.activeElement.closest('[data-move-key]')?.dataset.moveKey:null;
   const expanded=new Set([...fastMoves.querySelectorAll('details[open][data-fast-section]')].map(node=>node.dataset.fastSection));
   const focused=fastMoves.contains(document.activeElement)?document.activeElement.parentElement.dataset.fastSection:null;
   const frame=ctx.fastFrame,shared=ctx.state||{};
   const source=frame&&frame.servedAt>=(shared.now||0)?frame:shared;
+  fastExpiry.watch(source.trading===true&&!source.isSnapshot?[fastMoveDeadline(source.fastStockMoves)]:[]);
   fastMoves.replaceChildren(fastMovesPanel(source,ctx,active[0]==='auction',expanded));
-  if(focused)fastMoves.querySelector('[data-fast-section="'+focused+'"] summary')?.focus({preventScroll:true});
+  if(selected){
+   const retained=[...fastMoves.querySelectorAll('[data-move-key]')].find(el=>el.dataset.moveKey===selected);
+   (retained?.querySelector('button')||fastMovesCard.querySelector('summary')).focus({preventScroll:true});
+  }
+  if(focused)(fastMoves.querySelector('[data-fast-section="'+focused+'"] summary')||fastMovesCard.querySelector('summary')).focus({preventScroll:true});
  }
  async function load(append=false,background=false) {
   paintOpening();
