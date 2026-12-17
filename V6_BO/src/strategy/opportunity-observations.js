@@ -3,7 +3,7 @@
 // No extra provider calls, future daily closes, new probability or model weight.
 const A=require('../../analysis');
 const {createHash}=require('node:crypto');
-const {createSettledDailyResearchFilter,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('../core/kline-source-continuity');
+const {createSettledDailyResearchFilter,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('../core/kline-source-continuity');
 const {batchDiscoveryCodes}=require('../core/monitor-capacity');
 const {signalFamily}=require('../server/opportunity-radar');
 const {markRule}=require('../core/radar-rule-execution');
@@ -87,14 +87,31 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
    patternRows=[],patternContext=null,patternRejected=false,adjustedShapes=false,patternReason=eligible?'history-missing':'evaluator-not-eligible';
   const shapeConfig=patternConfig(),noLimit=A.hasNoLimit(q.code);
   if(eligible){
-   const snapshot=getHistory(q.code),settledRows=snapshot?settled(snapshot).filter(b=>b.date<today):[],rows=settledRows.slice(-61),shapeRows=settledRows.slice(-80);
+   const snapshot=getHistory(q.code);
+   // Keep the two original lookbacks independent. Dropping a revoked tail
+   // and silently moving the window back one session can recreate an old hit.
+   const raw=Array.isArray(snapshot?.rows)?snapshot.rows:[];
+   const ordered=raw.every((b,i)=>typeof b?.date==='string'&&(!i||raw[i-1].date<b.date));
+   const prior=ordered?raw.filter(b=>b.date<today):[];
+   const shapeRows=prior.slice(-80),rows=shapeRows.slice(-61);
    if(snapshot!=null){
+    const cutoff=Math.min(now,q.quoteAt);
+    const timely=r=>dailyEvidenceAvailable(r,cutoff)&&
+     ['observedAt','receivedAt'].every(k=>r[k]==null||Number.isSafeInteger(r[k])&&r[k]<=cutoff);
+    const validWindow=window=>{
+     if(!ordered||!timely(snapshot)||!window.every(timely))return false;
+     const page={...snapshot,rows:window};
+     if(raw.at(-1)?.date>=today){delete page.complete;delete page.finalized;}
+     return settled(page).length===window.length;
+    };
+    const shapeValid=validWindow(shapeRows);
+    const trendValid=shapeValid||rows.length<shapeRows.length&&validWindow(rows);
     // Public quote prices are unadjusted. Legacy absent metadata stays
     // uncertified; an explicit conflict or withdrawal cannot supply a price.
-    historyRejected=!dailyKlineMetadataValid(snapshot,{expectedBasis:'unadjusted',rows})||
+    historyRejected=!trendValid||!dailyKlineMetadataValid(snapshot,{expectedBasis:'unadjusted',rows})||
      ![snapshot,...rows].every(r=>historyIdentityValid(r,q.code))||!rows.every(historyPricesValid);
-    adjustedShapes=providerShapeHistory(snapshot,shapeRows,q.code,now);
-    patternRejected=!adjustedShapes&&(!dailyKlineMetadataValid(snapshot,{expectedBasis:'unadjusted',rows:shapeRows})||
+    adjustedShapes=shapeValid&&providerShapeHistory(snapshot,shapeRows,q.code,now);
+    patternRejected=!shapeValid||!adjustedShapes&&(!dailyKlineMetadataValid(snapshot,{expectedBasis:'unadjusted',rows:shapeRows})||
      ![snapshot,...shapeRows].every(r=>historyIdentityValid(r,q.code)));
     // The 80-bar identity covers the original 61-bar tail as well. Encode each
     // scalar once, retaining the existing bounded cache-key budget.

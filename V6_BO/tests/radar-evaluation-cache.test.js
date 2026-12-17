@@ -27,6 +27,10 @@ test('explicit incompatible original price basis or contradictory provider canno
 test('native actual condition value and observation clock changes invalidate the cache without changing the original threshold',()=>{const q=quote(),s={code,type:'趋势票',originalQuote:{...q},conditionEvidence:[{id:'x',operator:'>',threshold:1,value:2,source:'tencent',updatedAt:q.quoteAt}]};const e=setup(q,{nativeSignals:[s]}),first=e.prepare(q);s.conditionEvidence[0].value=3;const second=e.prepare(q);a.notEqual(first.key,second.key);s.conditionEvidence[0].updatedAt=q.quoteAt+1;a.notEqual(second.key,e.prepare(q).key);const expired=createOpportunityEvaluator({quotes:[q],now:q.quoteAt+15001,nativeSignals:[s]}).prepare(q);a.ok(!ids(expired.run()).includes('native/趋势票'));});
 
 for(const [label,change] of [
+ ['invalid row',h=>h.rows[2]=null],
+ ['out of order today',h=>h.rows[1].date='2026-12-04'],
+ ['snapshot after quote',h=>h.receivedAt=now-499],
+ ['revision after quote',h=>h.rows.at(-1).firstKnownAt=now-499],
  ['snapshot adjusted basis',h=>h.priceBasis='qfq'],
  ['row adjusted basis',h=>h.rows.at(-1).priceBasis='hfq'],
  ['nested adjusted basis',h=>h.priceAdjustment={mode:'qfq'}],
@@ -71,4 +75,11 @@ test('early admission uses the actual radar conditions without constructing hist
   const first=e.requiresHistory(q);a.equal(accessed,0);
   a.equal(first,e.prepare(q).eligible);
  }
+});
+
+test('future-only suffix cannot change the already settled radar window',()=>{
+ const q=quote(),h=history(),e=setup(q,{getHistory:()=>h}),before=e.prepare(q);
+ h.rows.push({...h.rows.at(-1),date:'2026-12-05',close:900});
+ const after=e.prepare(q);
+ a.equal(after.key,before.key);a.deepEqual(after.run(),before.run());
 });
