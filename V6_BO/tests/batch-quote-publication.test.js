@@ -162,7 +162,9 @@ for (const size of [61, 121, 220]) {
     assert.equal(rows[0].receivedAt, start);
     assert.equal(rows[0].quoteFreshness, 'stale');
     assert.equal(rows[0].canTrade, false);
+    assert.equal(rows[0].canNotify, false);
     assert.equal(rows.at(-1).quoteFreshness, 'recent-unverified');
+    assert.equal(rows.at(-1).canNotify, true);
   });
 }
 

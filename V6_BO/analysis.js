@@ -855,20 +855,89 @@ function bigMoneyContext({ rows, price }) {
 // 压力位：60日内摆动高点（局部高点）聚类；止损：5日线与3日最低取近者，保底-8%；
 // 止盈：第一目标=第一压力位，第二目标=第二压力位，附盈亏比
 // todayHigh/todayLow：盘中实时最高/最低——价格创新高后压力位实时上移
-function computeLevels(rows, price, todayHigh, todayLow) {
+// A swing becomes known only after two subsequent completed bars. The
+// legacy trading plan and observational levels share that confirmation rule.
+function levelPivots(rows, field) {
+  const out = [], sign = field === 'high' ? 1 : -1;
+  for (let i = 2; i < rows.length - 2; i++) {
+    if ([-2, -1, 1, 2].every(d => sign * rows[i][field] > sign * rows[i + d][field]))
+      out.push({bar:rows[i], confirmed:rows[i+2].date});
+  }
+  return out;
+}
+function observedLevels(recent, price, reference) {
+  if (!Number.isFinite(reference) || reference <= 0 || !Number.isFinite(price) || price <= 0 ||
+      recent.some(r => !r || ![r.low,r.high,r.close].every(v => Number.isFinite(v) && v > 0) ||
+        r.low > r.close || r.high < r.close)) return null;
+  const points = new Map(), throughDay = recent.at(-1).date;
+  const add = (value, reason) => {
+    const p = Math.round(value * 100) / 100;
+    if (!(p > 0)) return;
+    if (!points.has(p)) points.set(p, []);
+    points.get(p).push(reason);
+  };
+  for (const field of ['low','high']) {
+    for (const {bar,confirmed} of levelPivots(recent,field)) {
+      const reason = {kind:field==='low'?'swing-low':'swing-high',date:bar.date,confirmed};
+      // Compare only complete, equally denominated volumes at the pivot.
+      const i = recent.indexOf(bar), prior = recent.slice(Math.max(0,i-5),i);
+      if (prior.length===5 && prior.every(r=>Number.isFinite(r.volumeShares)&&r.volumeShares>=0) &&
+          Number.isFinite(bar.volumeShares) && bar.volumeShares>=0) {
+        const sum = prior.reduce((a,r)=>a+r.volumeShares,0);
+        if (sum>0) reason.volumeVsPrior5 = +(bar.volumeShares*5/sum).toFixed(4);
+      }
+      add(bar[field],reason);
+    }
+    const window=recent.slice(-20);
+    // Repeated equal-price tests of a platform are not strict swing points.
+    // Require an intervening retreat and keep the actual dates of the tests.
+    const seen=new Map();
+    for (let i=0;i<window.length;i++) {
+      const p=window[i][field], first=seen.get(p);
+      if (first===undefined) {seen.set(p,i);continue;}
+      if (first<0||!window.slice(first+1,i).some(bar=>field==='low'?bar.low>p:bar.high<p)) continue;
+      add(p,{kind:field==='low'?'platform-low':'platform-high',date:window[first].date,confirmed:window[i].date});
+      seen.set(p,-1);
+    }
+    const edge=(field==='low'?Math.min:Math.max)(...window.map(r=>r[field]));
+    add(edge,{kind:field==='low'?'range-low':'range-high',from:window[0].date,throughDay,
+      touches:window.filter(r=>r[field]===edge).length});
+  }
+  for (const n of [5,10,20,60]) if (recent.length>=n)
+    add(recent.slice(-n).reduce((sum,r)=>sum+r.close,0)/n,{kind:'ma',periods:n,throughDay});
+  function side(support) {
+    const options = [...points.keys()].filter(p=>support?p<reference:p>reference)
+      .sort((a,b)=>support?b-a:a-b);
+    const levels = [];
+    for (const p of options) {
+      // Reuse the existing 0.5% spacing. Never manufacture a second point.
+      if (levels.length && Math.abs(p/levels[0].price-1)<=0.005) continue;
+      const distancePct=(p/price-1)*100;
+      const crossed=support?price<p:price>p;
+      const status=crossed?(support?'跌破支撑':'突破压力'):Math.abs(distancePct)<=0.5?
+        (support?'接近支撑':'接近压力'):(support?'支撑上方':'压力下方');
+      levels.push({price:p,distancePct:+distancePct.toFixed(3),status,reasons:points.get(p)});
+      if (levels.length===2) break;
+    }
+    return levels;
+  }
+  const supports=side(true),resistances=side(false);
+  return {reference,throughDay,supports,resistances,
+    s1:supports[0]?.price??null,s2:supports[1]?.price??null,
+    r1:resistances[0]?.price??null,r2:resistances[1]?.price??null,
+    reason:supports.length<2||resistances.length<2?'已确认的独立价位不足两档':null};
+}
+function computeLevels(rows, price, todayHigh, todayLow, options) {
   if (!rows || rows.length < 25 || !price) return null;
   const recent = rows.slice(-60);
-  const highs = [];
-  for (let i = 2; i < recent.length - 2; i++) {
-    const h = recent[i].high;
-    if (h > recent[i - 1].high && h > recent[i - 2].high && h > recent[i + 1].high && h > recent[i + 2].high) highs.push(h);
-  }
+  if (options?.technical===true) return observedLevels(recent,price,options.reference);
+  const highs = levelPivots(recent,'high').map(p=>p.bar.high);
   // 把当日盘中最高价也纳入候选压力位（实时变动）
   const above = [...new Set(highs.map(h => Math.round(h * 100) / 100))];
   if (todayHigh && todayHigh > price * 1.005) above.push(Math.round(todayHigh * 100) / 100);
   const aboveSorted = above.filter(h => h > price * 1.005).sort((a, b) => a - b);
   const r1 = aboveSorted[0] || +(Math.max(...recent.slice(-20).map(r => r.high))).toFixed(2);
-  const r2 = aboveSorted.find(h => h > r1 * 1.005) || +(r1 * 1.1).toFixed(2);
+  const observedR2 = aboveSorted.find(h => h > r1 * 1.005) ?? null;
   const closes = rows.map(r => r.close);
   const ma5 = +(closes.slice(-5).reduce((s, v) => s + v, 0) / 5).toFixed(2);
   const low3 = +Math.min(...rows.slice(-3).map(r => r.low)).toFixed(2);
@@ -877,7 +946,7 @@ function computeLevels(rows, price, todayHigh, todayLow) {
   stop = Math.max(stop, +(price * 0.92).toFixed(2));
   stop = Math.min(stop, +(price * 0.97).toFixed(2)); // 止损不会贴得太近（<3%无意义）
   const t1 = +(r1 * 0.995).toFixed(2); // 压力位前一点兑现
-  const t2 = +r2.toFixed(2);
+  const t2 = +(observedR2 ?? r1 * 1.1).toFixed(2); // legacy target only, never a resistance observation
   const rr = price - stop > 0 ? +(((t1 - price) / (price - stop))).toFixed(1) : null;
   // 加减仓思路（结合价位与资金留存）
   const advice = [
@@ -889,7 +958,7 @@ function computeLevels(rows, price, todayHigh, todayLow) {
     { type: '止损', text: `跌破${stop.toFixed(2)}（5日线${ma5}与3日最低${low3}先到先走）→ 无条件离场` }
   ];
   if (rr != null) advice.push({ type: '纪律', text: `盈亏比 1:${rr}${rr >= 2 ? '（合格，可按计划执行）' : '（偏低，轻仓试探或放弃）'}` });
-  return { r1, r2, ma5, low3, stop: +stop.toFixed(2), t1, t2, rr, advice };
+  return { r1:r1>price?r1:null, r2:observedR2, ma5, low3, stop: +stop.toFixed(2), t1, t2, rr, advice };
 }
 
 // ---------- 复盘模块：涨停股形态标记 + 涨停原因归因 + 次日涨停概率 ----------

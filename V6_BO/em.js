@@ -334,7 +334,7 @@ async function fetchAllStocksTx(base, universeRows = base) {
     // The full-A display keeps the dated contradictory observation, without
     // renewing its quality or use permissions at a later publication time.
     if (hasConflict(r)) Object.assign(current, {quoteFreshness:'unknown',canTrade:false});
-    const quote = {...current, canNotify: current.canTrade,
+    const quote = {...current, canNotify: current.canTrade && current.canNotify !== false,
       quoteMissingReason: hasConflict(r) ? 'conflicting-quote-evidence' : current.quoteFreshness === 'recent-unverified' ? null : current.quoteFreshness};
     if (r === emMap.get(code)) return quote;
     // 腾讯没有主力净流入，用东财已到手的数据补回去
@@ -1375,12 +1375,14 @@ async function fetchKlineEM(code, days = 95) {
     `&lmt=${days}&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61`;
   const j = await get(u, 6000);
   if (!Array.isArray(j?.data?.klines) || j.data.code!=null&&String(j.data.code)!==secid.split('.').pop()) return null;
+  // Empty strings and provider placeholders are unavailable, never a zero trade.
+  const observed = v => /^\d+(?:\.\d+)?$/.test(v) && Number.isFinite(+v) ? +v : null;
   const rows = j.data.klines.map(s => {
     const p = s.split(',');
     return {
       date: p[0], open: +p[1], close: +p[2], high: +p[3], low: +p[4],
-      volume: +p[5], amount: +p[6], amp: +p[7], pct: +p[8],
-      chg: +p[9], turnover: +p[10]
+      volume: observed(p[5]), amount: observed(p[6]), amp: +p[7], pct: +p[8],
+      chg: +p[9], turnover: observed(p[10])
     };
   });
   if(!require('./src/core/kline-source-continuity').dailyProviderRowsValid(rows,Date.now()))return null;
@@ -1594,7 +1596,11 @@ function batchQuoteAtPublication(row, now) {
     else if (now - quoteAt > 15000 || day(quoteAt) !== day(now)) quoteFreshness = 'stale';
     else quoteFreshness = 'recent-unverified';
   }
-  return { ...row, quoteFreshness, canTrade: row?.canTrade === true && quoteFreshness === 'recent-unverified' };
+  const recent=quoteFreshness==='recent-unverified';
+  // A later batch may outlive this tick. Never retain its original grant or
+  // infer a fresh notification grant from trading eligibility.
+  return { ...row, quoteFreshness, canTrade: row?.canTrade === true && recent,
+    ...(row?.canNotify!==undefined?{canNotify:row.canNotify===true&&recent}:{}) };
 }
 function batchQuoteWarn(provider, codes, reason) {
   // Only bounded public stock identifiers and fixed reason classes; no raw URL/error body.
@@ -1893,9 +1899,11 @@ async function fetchKlineTx(code, days = 95) {
   //    判据：同花顺 amount/(volume*close) 在科创板上同样是 ≈100（即同花顺是「手」），
   //    而腾讯 688 段的 amount/(vol*close) ≈ 1。以下按板块归一到「手」。
   const isSTAR = require('./src/core/public-market').tencentVolumeUnit(raw)==='shares';
-  const unitFix = isSTAR ? 0.01 : 1;   // 股 → 手
+  // Keep integer lots for legacy strategies; preserve odd shares for measurements.
+  const unitFix = isSTAR ? 0.01 : 1;
   const rows = arr.map(r => ({
     date: r[0], open: +r[1], close: +r[2], high: +r[3], low: +r[4],
+    ...(isSTAR ? {reportedVolumeShares:+r[5]} : {}),
     volume: Math.round(+r[5] * unitFix), amount: 0, amountMethod:'close-times-volume-estimate', amp: 0, pct: 0, chg: 0, turnover: null
   }));
   for (let i = 1; i < rows.length; i++) {
@@ -1936,12 +1944,14 @@ async function fetchKlineThs(code, days = 95) {
     const o = JSON.parse(m[1]);
     const raw = String(o.data || '').split(';').filter(Boolean);
     if (!raw.length||raw.some(s=>!/^\d{8},/.test(s))) return null;
+    const observed = v => /^\d+(?:\.\d+)?$/.test(v) && Number.isFinite(+v) ? +v : null;
     let arr = raw.map(s => s.split(',')).map(f => ({
       date: `${f[0].slice(0, 4)}-${f[0].slice(4, 6)}-${f[0].slice(6, 8)}`,
       open: +f[1] || 0, high: +f[2] || 0, low: +f[3] || 0, close: +f[4] || 0,
-      volume: Math.round((+f[5] || 0) / 100),   // 股 → 手，与腾讯/东财口径一致
-      amount: +f[6] || 0,                        // 成交额（元），同花顺直接给真值
-      turnover: +f[7] || 0,                      // 换手率(%)，腾讯没有，这算是同花顺的加分项
+      reportedVolumeShares: observed(f[5]),
+      volume: observed(f[5])==null ? null : Math.round(+f[5] / 100),
+      amount: observed(f[6]),
+      turnover: observed(f[7]),
       amp: 0, pct: 0, chg: 0
     })).filter(r => r.close > 0 && r.volume > 0);
     // ⚠️ 2026-10-19 it2：过滤条件加 `r.volume > 0`——同花顺对「当天成交未结算」的票会返回

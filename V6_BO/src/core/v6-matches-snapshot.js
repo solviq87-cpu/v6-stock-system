@@ -8,7 +8,7 @@
  * systems. It cannot be advertised as a complete all-strategy market universe.
  */
 const crypto = require('node:crypto');
-const {quoteMeasureFields}=require('./quote-observation-view');
+const {quoteMeasureFields,volumeAtRead}=require('./quote-observation-view');
 const fs = require('node:fs');
 const path = require('node:path');
 const MAX_STOCKS = 8000;
@@ -23,6 +23,27 @@ function short(v, max) {
 function stockCode(v) {
   return typeof v === 'string' && /^\d{6}$/.test(v) ? v : '';
 }
+// Only retain typed public measurements, never arbitrary archive payloads.
+// Prior six-condition rows used volRatio for the turnover-based rule.
+function frozenVolume(item){
+ const v=item.volumeStats;
+ const measured=v?.unit==='shares'&&v.quoteAt===item.quoteAt;
+ const turnoverRatio=finite(item.turnoverRatio??(!measured?item.volRatio:null));
+ if(!measured)return {turnoverRatio,volumeRatio:null,volRatio:null,volumeStats:null};
+ const numbers=['avgVolume5','avgVolume10','avgVolume20','tradingMinutes','observedRatio',
+  'liveVolumeRatio','dayVolumeMultiple','averageVolume5To20','amountMultiple','turnoverMultiple','historyReceivedAt'];
+ const ratio=finite(item.volRatio);
+ const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)?x:null;
+ return {turnoverRatio,volRatio:ratio,volumeRatio:ratio,volumeStats:Object.freeze({
+  ...Object.fromEntries(numbers.map(k=>[k,finite(v[k])])),unit:'shares',quoteAt:finite(v.quoteAt),
+  tradeDate:day(v.tradeDate),historyThrough:day(v.historyThrough),
+  historySource:['tx','em','ths'].includes(v.historySource)?v.historySource:null,
+  status:['intraday','close','stale','unavailable'].includes(v.status)?v.status:'unavailable',
+  volumeChange:['放量','缩量','持平'].includes(v.volumeChange)?v.volumeChange:null,
+  priceChange:['上涨','下跌','平盘'].includes(v.priceChange)?v.priceChange:null,
+  reason:short(v.reason,100)||null
+ })};
+}
 function project(item) {
   if (!item || typeof item !== 'object') return null;
   const code=stockCode(item.code);
@@ -35,7 +56,9 @@ function project(item) {
     code,name:short(item.name,100),sector:short(item.sector,80),
     price:finite(item.price),pct:finite(item.pct),score:finite(item.score),
     ...quoteMeasureFields(item),
-    turnover:finite(item.turnover),volRatio:finite(item.volRatio),
+    turnover:finite(item.turnover),...frozenVolume(item),
+    receivedAt:finite(item.receivedAt),amountYuan:finite(item.amountYuan),volumeLots:finite(item.volumeLots),
+    priceBasis:item.priceBasis==='unadjusted'?'unadjusted':null,
     historyStorage:['memory','disk'].includes(item.historyStorage)?item.historyStorage:null,
     historyReceivedAt:Number.isSafeInteger(item.historyReceivedAt)&&item.historyReceivedAt>0?item.historyReceivedAt:null,
     historyThrough:typeof item.historyThrough==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(item.historyThrough)?item.historyThrough:null,
@@ -90,6 +113,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
     return {ok:true,snapshotId:snapshot.id,totalStocks:rows.length,totalSignals:snapshot.totalSignals};
   }
   function page({limit=50,cursor=''}={}){
+    const readAt=Date.now();
     if(!active) return {ok:false,status:'not-ready',error:'尚无已完成的量化六条件扫描快照',scope:'quant-picks-six-rules'};
     if(typeof limit!=='number'||!Number.isSafeInteger(limit)||limit<1||limit>MAX_PAGE)
       return {ok:false,status:'invalid-limit',error:'limit必须为1至100的整数'};
@@ -119,7 +143,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
       coverage:active.coverage,
       snapshotId:active.id,asOf:active.asOf,totalScanned:active.totalScanned,
       totalStocks:active.totalStocks,totalSignals:active.totalSignals,
-      offset,limit,items:active.rows.slice(offset,end),hasMore,nextCursor
+      offset,limit,items:active.rows.slice(offset,end).map(row=>volumeAtRead(row,readAt)),hasMore,nextCursor
     };
   }
   if(file){
