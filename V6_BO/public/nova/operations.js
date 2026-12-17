@@ -1089,6 +1089,14 @@ function devices(ctx) {
     return {authorized:results[0].value,online:results[1].value,errors:results.filter(r=>r.status==='rejected').map(r=>r.reason.message)};
   },(data,reload)=>{
     const all=arr(data.authorized?.items),online=arr(data.online?.items);
+    const idle=data.authorized?.viewIdleHours;
+    const limit=Number.isFinite(idle)&&idle>0?idle:null;
+    const idleLabel=d=>{
+      if(d.role==='edit')return '不适用';
+      const hours=d.idleLeftHours;
+      if(d.role!=='view'||!limit||!Number.isSafeInteger(hours)||hours<0||hours>Math.ceil(limit))return '待核对';
+      return hours===0?'0 小时 · 已到期，撤权待核':'约 '+hours+' 小时';
+    };
     const pending=el('div');
     const revoke=d=>review(ctx,host,'撤销设备访问',text(d.name||d.dev)+' · '+text(d.id)+' 将失去当前访问授权。',async()=>{
       const result=await mutation(ctx,'/api/lock/revoke',{id:d.id});
@@ -1108,9 +1116,10 @@ function devices(ctx) {
     });
     const wrap=el('div',{class:'fy-stack'},data.errors.length?notice(data.errors.join('；')):null,
       panel('已授权设备','撤销后，该设备需要重新认证。',
+        metric('只读空闲期限',limit===null?'待核对':limit+' 小时','含周末和休市日，剩余小时向上取整，以读取时为准。'),
         !Array.isArray(data.authorized?.items)?notice('未能核对授权设备'):table([
           ['设备',d=>text(d.name||d.dev)],['设备标识',d=>text(d.id)],['身份',d=>d.role==='edit'?'编辑':d.role==='view'?'只读':'待核对'],
-          ['最近活跃',d=>date(d.ts||d.at)],['网络',d=>text(d.ip)],['状态',d=>d.revoked?'已撤销':'已授权'],
+          ['最近活跃',d=>date(d.ts||d.at)],['网络',d=>text(d.ip)],['空闲剩余',idleLabel],['状态',d=>d.revoked?'已撤销':d.role==='view'&&d.idleLeftHours===0?'待核对':'已授权'],
           ['操作',d=>locked?'只读':!d.id||all.filter(x=>x.id===d.id).length!==1?'标识待核对':action('撤销',()=>revoke(d),'danger')]
         ],all),
         el('div',{class:'fy-toolbar'},action('刷新设备',reload),locked?null:action('清理30天未活跃授权',prune))),
@@ -1144,6 +1153,15 @@ function devices(ctx) {
     return wrap;
   }));return host;
 }
+// Only render an already masked identifier. Snapshot disagreement is
+// neither proof of removal nor permission to show a raw identifier.
+function recoveryReadout(phone,status){
+  if(phone?.ok!==true||typeof phone.bound!=='boolean')return null;
+  if(status&&(phone.bound!==status.hasBoundPhone||phone.masked!==status.boundPhone))return null;
+  if(!phone.bound)return phone.masked===null?'未绑定':null;
+  if(typeof phone.masked!=='string'||!/^\d{3}\*{2,10}\d{2}$/.test(phone.masked))return null;
+  return phone.masked;
+}
 function security(ctx) {
   if(!editor(ctx))return privateView();
   return settingsRead(ctx,async()=>{
@@ -1152,10 +1170,15 @@ function security(ctx) {
     return {status,phone};
   },({status,phone})=>{
     const host=el('div',{class:'fy-stack'});
-    const masked=metric('找回标识',phone.bound?phone.masked||'已登记':'未绑定');
-    const viewSet=metric('只读口令',status.hasViewPassword?'已设置':'未设置');
-    host.append(el('div',{class:'fy-metrics'},metric('当前身份','编辑'),metric('编辑口令',status.hasPassword?'已设置':'未设置'),viewSet,masked));
+    const recovery=recoveryReadout(phone,status);
+    const masked=metric('找回标识',recovery??'找回标识待核对',
+      phone.ownershipVerified===false?'未验证号码归属':'号码归属待核对');
+    const viewSet=metric('只读口令',status.hasViewPassword===true?'已设置':status.hasViewPassword===false?'未设置':'待核对');
+    host.append(el('div',{class:'fy-metrics'},metric('当前身份','编辑'),metric('编辑口令',status.hasPassword===true?'已设置':status.hasPassword===false?'未设置':'待核对'),viewSet,masked));
     const secret=(name,attrs={})=>input(name,'','password',{required:true,minlength:4,maxlength:200,autocomplete:'new-password',...attrs});
+    if(typeof status.hasPassword!=='boolean'){
+      host.append(notice('口令状态待核对，请刷新后重试。'));return host;
+    }
     if(!status.hasPassword){
       host.append(settingForm(ctx,{title:'创建编辑口令',controls:[field('新的编辑口令',secret('password')),
         field('初始化凭证（按部署要求填写）',secret('setupToken',{required:false,minlength:32,maxlength:256,autocomplete:'off'}))],save:async values=>{
@@ -1193,24 +1216,28 @@ function security(ctx) {
           return result.unchanged?'只读口令与已保存值一致。':'只读口令已更新。';
         }}));
     }
-    const phoneMode=select('action',[['bind',phone.bound?'换绑找回标识':'绑定找回标识'],['unbind','解除绑定']],'bind');
-    const number=input('phone','','tel',{required:true,maxlength:32,autocomplete:'off'});
-    const otp=challenge('bind-phone');
-    let bound=phone.bound;
-    const syncMode=()=>{number.disabled=phoneMode.value==='unbind';number.required=!number.disabled;phoneMode.options[1].disabled=!bound;};
-    syncMode();phoneMode.addEventListener('change',syncMode);
-    host.append(settingForm(ctx,{title:'找回手机号',description:'号码用于账户找回身份匹配。验证码通过已配置的私密飞书投递，绑定操作无法验证手机所有权。',
-      controls:[field('操作',phoneMode),field('新的手机号',number),confirmPassword(),otp.element],
-      cancel:()=>{otp.clear();syncMode();},save:async values=>{
-        const action=values.get('action');
-        const r=await guarded('/api/lock/bind-phone',{action,password:values.get('password'),
-          ...(action==='bind'?{phone:values.get('phone')}:{})},otp);
-        const now=await request(ctx,'/api/lock/phone');
-        if(r?.ok!==true||r.bound!==(action==='bind')||now?.ok!==true||now.bound!==r.bound||now.masked!==r.masked)
-          throw Error('找回标识读回不一致，请刷新后核对。');
-        if(!ctx.signal?.aborted){bound=now.bound;masked.querySelector('strong').textContent=bound?now.masked:'未绑定';phoneMode.options[0].textContent=bound?'换绑找回标识':'绑定找回标识';}
-        return bound?'已读回脱敏找回标识。':'找回标识已解除绑定。';
-      }}));
+    if(recovery===null){
+      host.append(notice('绑定结果缺失、冲突或未脱敏。请重新读取后再操作。'));
+    }else{
+      const phoneMode=select('action',[['bind',phone.bound?'换绑找回标识':'绑定找回标识'],['unbind','解除绑定']],'bind');
+      const number=input('phone','','tel',{required:true,maxlength:32,autocomplete:'off'});
+      const otp=challenge('bind-phone');
+      let bound=phone.bound;
+      const syncMode=()=>{number.disabled=phoneMode.value==='unbind';number.required=!number.disabled;phoneMode.options[1].disabled=!bound;};
+      syncMode();phoneMode.addEventListener('change',syncMode);
+      host.append(settingForm(ctx,{title:'找回手机号',description:'号码用于账户找回身份匹配。验证码通过已配置的私密飞书投递，绑定操作无法验证手机所有权。',
+        controls:[field('操作',phoneMode),field('新的手机号',number),confirmPassword(),otp.element],
+        cancel:()=>{otp.clear();syncMode();},save:async values=>{
+          const action=values.get('action');
+          const r=await guarded('/api/lock/bind-phone',{action,password:values.get('password'),
+            ...(action==='bind'?{phone:values.get('phone')}:{})},otp);
+          const now=await request(ctx,'/api/lock/phone');
+          if(r?.ok!==true||r.bound!==(action==='bind')||now?.ok!==true||now.bound!==r.bound||now.masked!==r.masked||recoveryReadout(now)===null)
+            throw Error('找回标识读回不一致，请刷新后核对。');
+          if(!ctx.signal?.aborted){bound=now.bound;masked.querySelector('strong').textContent=bound?now.masked:'未绑定';phoneMode.options[0].textContent=bound?'换绑找回标识':'绑定找回标识';}
+          return bound?'已读回脱敏找回标识。':'找回标识已解除绑定。';
+        }}));
+    }
     const role=select('role',[['view','只读观看'],['edit','编辑管理']],'view');
     const codeBox=notice('');
     host.append(panel('另一台设备登录','授权码五分钟内有效，可使用一次。',field('授权身份',role),
