@@ -28333,21 +28333,30 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       { key: 'cyb', code: 'sz399006', name: '创业板指' },
       { key: 'kc50', code: 'sh000688', name: '科创50' }
     ];
+    res.setHeader('Cache-Control','private, no-store');
     const request = em.requestQuoteBytes('https://qt.gtimg.cn/q=' + codes.map(x => x.code).join(','))
       .then(bytes => new TextDecoder('gbk').decode(bytes));
     request.then(raw => {
-      const byCode = new Map();
+      const byCode = new Map(),rejected={},receivedAt=Date.now();
       for (const line of String(raw).split(';')) {
-        const m = line.match(/v_(sh\d{6}|sz\d{6})="([^"]*)"/);
+        const m = line.match(/^\s*v_(sh\d{6}|sz\d{6})="([^"\r\n]*)"\s*$/);
         if (!m) continue;
         const fields = m[2].split('~');
-        const code = m[1];
+        const code = m[1],item=codes.find(entry=>entry.code===code);
+        if(!item||rejected[item.key])continue;
+        const reject=why=>{byCode.delete(code);rejected[item.key]=why;};
+        if(fields[2]!==code.slice(2)){reject('code-mismatch');continue;}
         const current = Number(fields[3]);
         const previous = Number(fields[4]);
-        if (!Number.isFinite(current) || current <= 0 || !Number.isFinite(previous) || previous <= 0) continue;
-        const receivedAt = Date.now();
-        let quoteAt = null;
+        if (!Number.isFinite(current) || current <= 0 || !Number.isFinite(previous) || previous <= 0 ||
+            ![fields[3],fields[4]].every(v=>/^\d+(?:\.\d+)?$/.test(v))){reject('invalid-price');continue;}
+        let quoteAt=null;
         try { quoteAt = require('./src/core/public-market').timestamp(fields[30] || ''); } catch {}
+        if(!quoteAt||quoteAt>receivedAt){reject('invalid-clock');continue;}
+        const old=byCode.get(code);
+        if(old&&(old.quoteAt!==quoteAt||old.price!==current||old.previousClose!==previous)){
+          reject('conflicting-values');continue;
+        }
         byCode.set(code, {
           ...require('./src/core/quote-observation-view').quoteObservationView({price:current,quoteAt,receivedAt,quoteSource:'tencent-index',quoteMode:'index-observation'},receivedAt),
           price: current,
@@ -28360,10 +28369,12 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         const quote = byCode.get(item.code);
         if (quote) items[item.key] = { ...quote, code: item.code, name: item.name };
       }
-      json(res, { ok: Object.keys(items).length > 0, source: 'tencent-qt', asOf: new Date().toISOString(), asOfKind:'retrieved-at-not-quote-time', crossValidated:false, items,
+      json(res, { ok: Object.keys(items).length > 0, source: 'tencent-qt', asOf: new Date(receivedAt).toISOString(), asOfKind:'retrieved-at-not-quote-time', crossValidated:false, items,rejected,
+        ...(!Object.keys(items).length?{error:'指数原始身份、价格或日期无法核实'}:{}),
         missing: codes.filter(x => !items[x.key]).map(x => x.key) });
     }).catch(error => {
-      json(res, { ok: false, source: 'tencent-qt', asOf: new Date().toISOString(), items: {}, missing: codes.map(x => x.key), error: /timeout/i.test(String(error?.message)) ? '指数行情源超时' : String(error && error.message || error) });
+      json(res, { ok: false, source: 'tencent-qt', asOf: new Date().toISOString(), items: {}, missing: codes.map(x => x.key), failureKind:require('./src/core/public-market').quoteTransportFailureKind(error),
+        error: /timeout/i.test(String(error?.message)) ? '指数行情源超时' : '指数行情传输失败，请稍后重新展开核对' });
     });
     return;
   }

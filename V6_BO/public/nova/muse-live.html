@@ -821,6 +821,10 @@ body.frame.land .stock-hero .ind-strip{grid-template-columns:repeat(auto-fit,min
 #nativeView :is(.fy-panel,.fy-details,.fy-empty,.fy-section){border:1px solid var(--line);padding:12px;border-radius:12px;min-width:0;overflow:auto}
 #nativeView :is(.fy-muted,.fy-note,dt){color:var(--muted)}
 #nativeView dd{margin:0}
+#nativeView .fy-index-receipt-row{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:5px 12px;padding:12px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+#nativeView .fy-index-receipt-row b{text-align:right}
+#nativeView .fy-index-receipt-row small{grid-column:1/-1;line-height:1.5}
+#nativeView .fy-index-receipt-row small:last-child{color:var(--muted)}
 #nativeView :is(svg,canvas,img){max-width:100%}
 #nativeView :is(table,pre){display:block;overflow:auto}
 #nativeView [hidden]{display:none}

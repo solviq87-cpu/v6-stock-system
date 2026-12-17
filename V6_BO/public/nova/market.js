@@ -451,10 +451,37 @@ export function marketDigestDetails(ctx) {
  ctx.onState?.(syncRole);
  return details;
 }
+function referenceIndexDetails(ctx){
+  const status=h('small',{class:'fy-muted',role:'status'}),receipt=h('div');
+  const details=h('details',{class:'fy-details'},h('summary',{},'查看四大指数原始回执'),status,receipt);
+  let reading=false,lastReceiptAt=-Infinity;
+  details.addEventListener('toggle',async()=>{
+   if(!details.open||reading||performance.now()-lastReceiptAt<5000)return;
+   reading=true;status.textContent='正在读取指数回执…';
+   try{
+    const result=await ctx.api('/api/reference-indexes',{signal:ctx.signal});
+    if(ctx.signal?.aborted)return;
+    const quotes=Object.values(result.items||{}).filter(row=>row?.name&&row.price>0&&Number.isFinite(row.price)&&
+     Number.isSafeInteger(quoteAt(row))&&quoteAt(row)>0&&quoteAt(row)<=Date.now()&&row.quoteStatus!=='future');
+    const cards=quotes.map(row=>h('article',{class:'fy-index-receipt-row'},h('strong',{},row.name),
+     h('b',{class:direction(row.changePct)},format(row.price),Number.isFinite(row.changePct)?'　'+percent(row.changePct):''),
+     Number.isFinite(row.previousClose)?h('small',{},'昨收 '+format(row.previousClose)):null,
+     h('small',{},'源端 '+dateTime(quoteAt(row))+' · 接收 '+dateTime(row.receivedAt)),
+     h('small',{class:'fy-muted'},row.receivedAt-quoteAt(row)>15000?'到达时已过期，仅作历史参考':'仅作原时点参考，未独立校验')));
+    const reasons={'code-mismatch':'证券代码与响应不符','invalid-clock':'原始时钟无效','invalid-price':'价格无效','conflicting-values':'同批记录冲突'};
+    const gaps=Object.entries({sh:'上证指数',sz:'深证成指',cyb:'创业板指',kc50:'科创50'}).filter(([k])=>!quotes.includes(result.items?.[k])).map(([k,label])=>h('p',{},label+' · '+(reasons[result.rejected?.[k]]||'无可核实记录')));
+    receipt.replaceChildren(...cards,...gaps,h('details',{class:'fy-details'},h('summary',{},'查看原始字段'),renderEvidence(result)));
+    if(quotes.length)lastReceiptAt=performance.now();
+    status.textContent=[indexProvider(result.source),quotes.length+' 个指数有原始报价',result.asOf?'取回于 '+dateTime(result.asOf):''].filter(Boolean).join(' · ');
+   }catch(error){if(!ctx.signal?.aborted){status.textContent='本次未取得可核对指数 · '+error.message;receipt.replaceChildren();}}
+   finally{reading=false;}
+  });
+  return details;
+}
 export function renderPulse(route,ctx) {
  if(!route.sub||route.sub==='overview')return renderAllOpportunities(ctx);
  if(route.sub!=='market-overview')return renderMarket(route,ctx);
- const view=h('div',{class:'fy-market-workspace fy-stack'}),digest=marketDigestDetails(ctx);
+ const view=h('div',{class:'fy-market-workspace fy-stack'}),digest=marketDigestDetails(ctx),indices=referenceIndexDetails(ctx);
  function paint(){
  const state=ctx.state||{},dashboard=state.dashboard||{},rows=unique(rowsFrom(dashboard.rows)),mood=dashboard.mood||{};
  const counters=[['候选',dashboard.counts?.candidates,'opportunities','all'],['重点跟踪',dashboard.counts?.focused,'opportunities','focused'],
@@ -467,7 +494,7 @@ export function renderPulse(route,ctx) {
  updateReadout(view,
   h('header',{class:'fy-view-heading'},h('h1',{},'实时行情'),h('p',{},marketDay?'原始快照 '+marketDay:'原始交易日待核验'),h('p',{class:'fy-muted'},state.trading===false||state.isSnapshot===true||dashboard.isSnapshot===true?'当前为休市或历史快照，不能当作实时信号。':'报价仍需逐股核对原始时点与来源。')),
   h('p',{class:'fy-muted'},listingLabel(state.exchangeListing)),
-  section('大盘总体情况','原指数观测及其来源',ticker(state,{verifiedOnly:true})),
+  section('大盘总体情况','原指数观测及其来源',ticker(state,{verifiedOnly:true}),indices),
   section('市场情绪与风险','先看原判断、依据与风险，不以单个指数推断全市场。',h('div',{class:'fy-overview-six'},parts.sentiment,parts.environment,parts.risk)),
   h('nav',{class:'fy-inline','aria-label':'市场相关研究'},button('强弱板块与资金',()=>ctx.navigate('pulse','sectors'),'quiet'),button('国际市场与外部影响',()=>ctx.navigate('pulse','global'),'quiet'),button('政策与重要事件',()=>ctx.navigate('pulse','events'),'quiet')),
   h('div',{class:'fy-grid four'},counters.filter(([,n])=>Number.isFinite(n)).map(([label,count,view,sub])=>
@@ -632,27 +659,7 @@ export function renderMarket(route,ctx) {
  if(sub==='sectors'){
   const radar=h('div',{},marketOverviewCards(ctx.state||{}));
   ctx.onState?.(()=>updateReadout(radar,marketOverviewCards(ctx.state||{})));
-  const status=h('small',{class:'fy-muted',role:'status'}),receipt=h('div');
-  const details=h('details',{class:'fy-details'},h('summary',{},'查看四大指数原始回执'),status,receipt);
-  let reading=false,lastReceiptAt=-Infinity;
-  details.addEventListener('toggle',async()=>{
-   if(!details.open||reading||performance.now()-lastReceiptAt<5000)return;
-   reading=true;status.textContent='正在读取指数回执…';
-   try{
-    const result=await ctx.api('/api/reference-indexes',{signal:ctx.signal});
-    if(ctx.signal.aborted)return;
-    const quotes=Object.values(result.items||{}).filter(row=>row?.name&&row.price>0&&Number.isFinite(row.price)&&
-     Number.isSafeInteger(quoteAt(row))&&quoteAt(row)>0&&quoteAt(row)<=Date.now()&&row.quoteStatus!=='future');
-    const cards=quotes.map(row=>h('article',{class:'fy-index-receipt-row'},h('strong',{},row.name),
-     h('b',{class:direction(row.changePct)},format(row.price),Number.isFinite(row.changePct)?'　'+percent(row.changePct):''),
-     Number.isFinite(row.previousClose)?h('small',{},'昨收 '+format(row.previousClose)):null,
-     h('small',{},'源端 '+dateTime(quoteAt(row)))));
-    receipt.replaceChildren(...cards,h('details',{class:'fy-details'},h('summary',{},'查看原始字段'),renderEvidence(result)));
-    if(quotes.length)lastReceiptAt=performance.now();
-    status.textContent=[indexProvider(result.source),quotes.length+' 个指数有原始报价',result.asOf?'取回于 '+dateTime(result.asOf):''].filter(Boolean).join(' · ');
-   }catch(error){if(!ctx.signal.aborted)status.textContent=error.message;}
-   finally{reading=false;}
-  });
+  const details=referenceIndexDetails(ctx);
   view.append(section('指数雷达','',radar,details));
  }
  if(ctx.role==='edit')view.append(section('刷新专项数据','主动重算与普通读取分别操作',h('div',{class:'fy-inline'},[['sectors','板块'],['global','全球'],['auction','竞价'],['pool','候选'],['ext','外围联动'],['yier','一进二'],['lianban','连板']].map(([module,label])=>button(label+'重算',async()=>{try{await ctx.api('/api/refresh',{method:'POST',body:{module}});await ctx.refresh();ctx.notify('专项刷新已提交');}catch(error){ctx.notify(error.message,'error');}})))));
