@@ -476,3 +476,23 @@ test('live pool evidence date follows the original quote publication, never the 
  const legacy=(await old.request('/api/quant-picks?max=50')).body;
  assert.notEqual(legacy.snapshotDay,'20261116');
 });
+
+test('quant live ranking rejects unclocked, stale and source-disabled observations before ranking and expires the entire cached ranking',async t=>{
+ const f=await fixture(t,`
+  S.stocks[0].quoteAt=Date.now()-15001;
+  S.stocks[1].quoteAt=Date.now()-15000;
+  delete S.stocks[2].quoteAt;
+  delete S.stocks[3].receivedAt;
+  S.stocks[4].canTrade=false;
+  const originalNow=Date.now;
+  Date.now=()=>originalNow()+(globalThis.advanceQuoteClock||0);
+  const previousQuantScan=quantPicksScan;
+  quantPicksScan=async o=>{const x=await previousQuantScan(o);globalThis.advanceQuoteClock=1;return x;};
+ `);
+ const first=(await f.request('/api/quant-picks?max=50')).body;
+ assert.equal(first.scanCoverage.invalidQuote,4);
+ assert.ok(first.items.some(x=>x.code==='600001'));
+ const next=(await f.request('/api/quant-picks?max=50')).body;
+ assert.equal(next.scanCoverage.invalidQuote,5);
+ assert.ok(!next.items.some(x=>x.code==='600001'));
+});
