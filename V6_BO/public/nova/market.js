@@ -628,7 +628,7 @@ export function renderMarket(route,ctx) {
  datasets.addEventListener('focusout',()=>queueMicrotask(()=>{if(pendingPaint)paintDatasets();}));
  paintDatasets();if(sectorReader)sectorReader.subscribe(paintDatasets);else ctx.onState?.(paintDatasets);
  view.append(h('header',{class:'fy-view-heading'},h('span',{class:'fy-eyebrow'},'FAYO / CONTEXT'),h('h1',{},labels.find(x=>x[0]===sub)?.[1]||'市场上下文')),
-  sub==='sectors'?linkedDecisionPanel(ctx):null,datasets);
+  ...(sub==='sectors'?[linkedDecisionPanel(ctx)].filter(Boolean):[]),datasets);
  if(sub==='sectors'){
   const radar=h('div',{},marketOverviewCards(ctx.state||{}));
   ctx.onState?.(()=>updateReadout(radar,marketOverviewCards(ctx.state||{})));

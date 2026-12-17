@@ -4459,10 +4459,11 @@ function listedDaysAgo(ld, asOf=Date.now()) {
 // ⚠️ 天数阈值取【自然日】而不是交易日：5 个交易日 ≈ 7 个自然日（含周末），
 //    宁可多排除两天，也不能把"新股大涨"误判成封板。
 const NO_LIMIT_DAYS = 8;
-let _ldIdx = null, _ldIdxN = -1;
+let _ldIdx = null, _ldIdxN = -1, _ldSource, _ldVersion;
 function listedDateOf(code) {
   const n = (S.stocks || []).length;
-  if (!_ldIdx || _ldIdxN !== n) {
+  if (!_ldIdx || _ldIdxN !== n || _ldSource !== S.stocks || _ldVersion !== S.stocksVersion) {
+    _ldSource = S.stocks; _ldVersion = S.stocksVersion;
     _ldIdx = new Map(); _ldIdxN = n;
     for (const s of (S.stocks || [])) if (s && s.code) _ldIdx.set(String(s.code), s.listedDate || 0);
   }
@@ -8310,7 +8311,7 @@ function paperHoldsOf(code) {
   return out;
 }
 // K线标注主函数：rows 为日K（旧→新，通常取最近 60 根）；返回两层标注
-function klineMarksOf(code, rows) {
+function klineMarksOf(code, rows, includePaper = false) {
   const c = String(code || '');
   const dOf = s => String(s || '').replace(/-/g, '');
   const dates = rows.map(r => dOf(r.date));
@@ -8331,15 +8332,20 @@ function klineMarksOf(code, rows) {
   for (const r of rows) {
     const cl = Number(r.close) || 0;
     if (!(cl > 0)) continue;
-    const amp = ((Number(r.high) || 0) - (Number(r.low) || 0)) / cl;
+    if (!Number.isFinite(r.high) || !Number.isFinite(r.low) || r.low <= 0 || r.high < cl || r.low > cl) continue;
+    const amp = (r.high - r.low) / cl;
     if (amp >= KL_T_AMP) t.push({ date: dOf(r.date), low: +(Number(r.low) || 0).toFixed(3), high: +(Number(r.high) || 0).toFixed(3), amp: +(amp * 100).toFixed(1) });
   }
   // ── 算法层·锁仓：趋势未破（收盘>MA20 且 MA20 上行）──
   // 只对「当前持仓」或「窗口内有买入信号」的票出标记 —— 否则满图都是锁，等于没标。
-  const holds = paperHoldsOf(c);
+  const holds = includePaper === true ? paperHoldsOf(c) : [];
   const lock = [];
   if (holds.length || buy.length) {
     for (let i = 0; i < rows.length; i++) {
+      // An observation must not unlock earlier candles. Undated holdings
+      // remain available to the editor but cannot back-fill a historical mark.
+      if (!buy.some(x => x.date <= dates[i]) &&
+          !holds.some(x => /^\d{8}$/.test(x.buyDate) && x.buyDate <= dates[i])) continue;
       const m20 = ma.ma20[i], m20p = i > 0 ? ma.ma20[i - 1] : null;
       const cl = Number(rows[i].close) || 0;
       if (m20 == null || m20p == null || !(cl > m20) || !(m20 > m20p)) continue;
@@ -8348,7 +8354,7 @@ function klineMarksOf(code, rows) {
   }
   // ── 模拟盘成交层：实际买卖流水（只画窗口内的；成本/止损/止盈线不受窗口限）──
   const trades = [];
-  for (const key of Object.keys(PAPER_CFG)) {
+  if (includePaper === true) for (const key of Object.keys(PAPER_CFG)) {
     for (const x of ((PAPER[key] && PAPER[key].trades) || [])) {
       if (String(x.code) !== c) continue;
       const d = dayKeyOf(x.t);
@@ -8365,9 +8371,9 @@ function briefOfDay(rows, idx, mk, code, name) {
   const r = rows[idx]; if (!r) return null;
   const ma = klineMaOf(rows);
   const ma5 = ma.ma5[idx], ma10 = ma.ma10[idx], ma20 = ma.ma20[idx];
-  const cl = Number(r.close) || 0;
-  const above5 = ma5 != null ? (cl > ma5) : null;
-  const above10 = ma10 != null ? (cl > ma10) : null;
+  const cl = Number.isFinite(r.close) && r.close > 0 ? r.close : null;
+  const above5 = cl !== null && ma5 != null ? (cl > ma5) : null;
+  const above10 = cl !== null && ma10 != null ? (cl > ma10) : null;
   const ma20p = idx > 0 ? ma.ma20[idx - 1] : null;
   const ma20Up = (ma20 != null && ma20p != null) ? (ma20 > ma20p) : null;
   const dOf = s => String(s || '').replace(/-/g, '');
@@ -8377,8 +8383,13 @@ function briefOfDay(rows, idx, mk, code, name) {
   const lockDay = (mk.algo.lock || []).filter(x => x.date === day);
   const trades = (mk.paper && mk.paper.trades || []).filter(x => x.date === day);
   const parts = [];
-  parts.push(`收 ${cl}（${Number(r.pct) >= 0 ? '+' : ''}${(+r.pct || 0).toFixed(2)}%）`);
-  parts.push(`量 ${(Number(r.volume) / 1e4).toFixed(0)}万手 · 换手 ${(+r.turnover || 0).toFixed(1)}%`);
+  const pct = Number.isFinite(r.pct) ? (r.pct >= 0 ? '+' : '') + r.pct.toFixed(2) + '%' : '涨跌幅未知';
+  parts.push('收 ' + (cl ?? '未知') + '（' + pct + '）');
+  const unit = r.volumeUnit ?? 'lots';
+  const volume = Number.isFinite(r.volume) && r.volume >= 0 && ['lots','shares'].includes(unit)
+    ? String(r.volume) + (unit === 'lots' ? '手' : '股') : '未知';
+  const turnover = Number.isFinite(r.turnover) && r.turnover >= 0 ? String(r.turnover) + '%' : '未知';
+  parts.push('量 ' + volume + ' · 换手 ' + turnover);
   if (above5 != null) parts.push(`站上MA5 ${above5 ? '是' : '否'}`);
   if (above10 != null) parts.push(`站上MA10 ${above10 ? '是' : '否'}`);
   if (ma20 != null) parts.push(`MA20 ${ma20}（${ma20Up === true ? '上行' : ma20Up === false ? '下行' : '方向判不出'}）`);
@@ -8398,11 +8409,15 @@ const _klFlowCache = new Map();   // code -> { at, data|null, why }
 async function klineFlowOf(code) {
   const c = String(code || '');
   const hit = _klFlowCache.get(c);
-  if (hit && Date.now() - hit.at < KL_FLOW_TTL) return hit;
+  if (hit && Date.now() >= hit.at && Date.now() - hit.at < KL_FLOW_TTL &&
+      aShareCalendarDate(hit.at) === aShareCalendarDate(Date.now())) {
+    if (!hit.data || hit.observation || Date.now() - hit.data.sourceTimestamp <= 15000) return hit;
+    return {...hit,observation:{...hit.data,code:c,canTrade:false,canNotify:false},why:'缓存资金流已过期'};
+  }
   const rec = { at: Date.now(), data: null, why: '' };
   try {
     const arr = await em.fetchBatchFlowEM([c]);
-    const f = (arr || [])[0];
+    const f = Array.isArray(arr) && arr.length === 1 && (arr[0]?.code == null || arr[0].code === c) ? arr[0] : null;
     if (f) {
       rec.data = {
         source: 'em', upstream: 'eastmoney', fundsMethod: f.fundsMethod,
@@ -8423,6 +8438,7 @@ async function klineFlowOf(code) {
         if (th?.providerTradeDate === aShareCalendarDate(Date.now()) && (fundsNumber(th.netAmt) !== null || fundsNumber(th.activePct) !== null)) {
           rec.data = {
             source: 'ths', upstream: 'ths', fundsMethod: 'vendor-active-order-estimate',
+            retrievedAt: fundsNumber(th.retrievedAt), sourceTimestamp: fundsNumber(th.sourceTimestamp),
             mainPct: fundsNumber(th.activePct),                             // 主动买占比（与东财主力净占比量级可比）
             today: fundsRounded(th.netAmt),                 // 主动净买额（元）
             providerUpdatedAt: th.providerUpdatedAt, providerTradeDate: th.providerTradeDate,
@@ -8433,6 +8449,16 @@ async function klineFlowOf(code) {
       } catch (e2) { rec.why = '资金流未取到（东财无数据，同花顺兜底失败：' + ((e2 && e2.message) || e2) + '）'; }
     }
   } catch (e) { rec.why = '资金流拉取失败：' + ((e && e.message) || String(e)); }
+  // Keep raw order-size estimates available for inspection, including real
+  // zeroes. Never promote a receipt time to an original market timestamp.
+  if (rec.data) {
+    const t=rec.data.sourceTimestamp,now=Date.now(),received=rec.data.retrievedAt;
+    if (!Number.isSafeInteger(t)||!Number.isSafeInteger(received)||t<=0||t>received||received>now||
+        now-t>15000||aShareCalendarDate(t)!==aShareCalendarDate(now)) {
+      rec.observation = {...rec.data,code:c,canTrade:false,canNotify:false};
+      rec.why = t == null ? '缺少资金流原始时点，仅展示供应商观察值' : '资金流时点无效或已过期';
+    }
+  }
   if (_klFlowCache.size > 50) _klFlowCache.clear();          // 面板翻页不会无限涨
   _klFlowCache.set(c, rec);
   return rec;
@@ -8448,12 +8474,17 @@ function washVsDistribute(rows, flowRec, dayRef) {
   const last = rows[n - 1];
   const lastDate = String(last.date || '').replace(/-/g, '');
   const today = String((typeof dayRef === 'string' && dayRef) || todayStr() || '').replace(/-/g, '');
-  if (lastDate && lastDate !== today) {
+  if (!lastDate || lastDate !== today) {
     return { verdict: 'unknown', score: 0, reasons: [{ side: 'note', text: `K线数据非今日（最新 ${last.date || '无日期'}），陈旧数据不硬判` }] };
   }
-  const num = v => { const x = Number(v); return isFinite(x) ? x : 0; };
-  const cl = num(last.close), op = num(last.open), hi = num(last.high), lo = num(last.low);
-  const pct = num(last.pct);
+  const sample=rows.slice(-20);
+  if (sample.some(r=>![r.open,r.close,r.high,r.low].every(v=>Number.isFinite(v)&&v>0) ||
+      r.high<Math.max(r.open,r.close)||r.low>Math.min(r.open,r.close)) ||
+      rows.slice(-3).some(r=>!Number.isFinite(r.pct))) {
+    return {verdict:'unknown',score:null,reasons:[{side:'note',text:'缺少可核实的日线价格、涨跌幅或高低价冲突'}]};
+  }
+  const cl = last.close, op = last.open, hi = last.high, lo = last.low;
+  const pct = last.pct;
   const rng = hi - lo;
   const closePos = rng > 0 ? (cl - lo) / rng : null;                       // 收盘在日内振幅中的位置 0~1
   const bodyPct = cl > 0 ? Math.abs(cl - op) / cl : 0;                     // 实体占比
@@ -8475,11 +8506,11 @@ function washVsDistribute(rows, flowRec, dayRef) {
   if (ma20p == null) { for (let i = 0; i < n - 1; i++) { if (ma.ma20[i] != null) { ma20p = ma.ma20[i]; break; } } }
   const maUp = ma20 == null || ma20p == null ? null : ma20 > ma20p;   // null = 判不出，不参与打分
   const aboveMa = ma20 != null && cl > ma20;
-  const lows20 = Math.min(...rows.slice(-20).map(r => num(r.low)));
-  const highs20 = Math.max(...rows.slice(-20).map(r => num(r.high)));
+  const lows20 = Math.min(...rows.slice(-20).map(r => r.low));
+  const highs20 = Math.max(...rows.slice(-20).map(r => r.high));
   const rangePos = highs20 > lows20 ? (cl - lows20) / (highs20 - lows20) : null;  // 现价在 20 日区间中的位置
-  const pct3 = rows.slice(-3).reduce((a, r) => a + num(r.pct), 0);         // 近 3 日累计涨跌 %
-  const fl = flowRec && flowRec.data ? flowRec.data : null;                // 资金流缺省不阻塞判定
+  const pct3 = rows.slice(-3).reduce((a, r) => a + r.pct, 0);         // 近 3 日累计涨跌 %
+  const fl = flowRec && !flowRec.observation && flowRec.data ? flowRec.data : null;                // 资金流缺省不阻塞判定
   const reasons = [];
   let score = 0;
   const pctStr = x => (x >= 0 ? '+' : '') + x.toFixed(1) + '%';
@@ -8565,7 +8596,7 @@ async function scanWashDistributeAlerts() {
       const rs = (w.reasons || []).filter(r => r.side === w.verdict).map(r => r.text).slice(0, 2).join('；');
       if (w.verdict === 'distribute') {
         // ⚠️ 风险预警：出货信号（仅提示，不自动卖出）
-        pushAll(`═══ 🔻 持仓历史形态观察·出货特征 ═══\n${name}(${code})\n数据日期 ${datedRow.researchEvidence.tradeDate} · 来源 ${datedRow.researchEvidence.source}\n判定：出货特征（得分 ${w.score}）\n依据：${rs || '量价与资金流指向向下'}\n历史形态观察，不代表当前卖出指令。`, false, { private: true });
+        pushAll(`═══ 🔻 持仓历史形态观察·出货特征 ═══\n${name}(${code})\n数据日期 ${datedRow.researchEvidence.tradeDate} · 来源 ${datedRow.researchEvidence.source}\n判定：出货特征（得分 ${w.score}）\n依据：${rs || '量价与资金流指向向下'}\n历史形态观察，仅预警，不自动操作，不代表当前卖出指令。`, false, { private: true });
       } else if (w.verdict === 'wash') {
         // 洗盘观察：非卖出信号，仅提示
         const metadata=snapshot=>Object.fromEntries(['src','source','receivedAt','adjust','adjustment','priceBasis','frequency','period']
@@ -14016,6 +14047,13 @@ function sharedMarketRead(kind,edit) {
     (!day||day.replaceAll('-','')===new Date(acquisition.publishedAt+28800000).toISOString().slice(0,10).replaceAll('-','')))
     state.marketAcquisition=acquisition;
   state.exchangeListing=exchangeRoster.display(day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),S.stocks,S.stocksAt,Date.now());
+  if(kind==='state'&&state.exchangeListing?.listed&&state.ztReviewPoolMeta?.providerComplete){
+    const date=state.exchangeListing.day;
+    state.limitCloseComparison=require('./src/core/limit-up-supplement').compareClosingLimits({
+      day:date,roster:exchangeRoster.forDay(date),rows:S.stocks,receivedAt:S.stocksAt,
+      providerRows:state.ztReviewPool,providerMeta:state.ztReviewPoolMeta,derive:deriveLimitUpMissed,minimumListingDays:NO_LIMIT_DAYS
+    });
+  }
   state.opportunityRadar=opportunityRadar().view({day:day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),
     quotes:Object.values(participationQuotes()),publicOnly:!edit,monitor:S.loop.monitor,listing:state.exchangeListing,pushes:edit?PUSH_LOG:[],
     queue:edit?{scope:'original-p03-merge-buffer',pendingSignals:INTRADAY.buf.size,pendingSegments:INTRADAY.parts.length,lastSubmittedAt:INTRADAY.lastSent||null}:null});
@@ -15783,7 +15821,7 @@ const num = v => { const x = Number(v); return isFinite(x) ? x : 0; };
   const pct3 = rows.slice(-3).reduce((a, r) => a + num(r.pct), 0);
   const vol3 = vol.slice(-3).reduce((a, b) => a + b, 0) / 3;
   const volPrev3 = vol.slice(-6, -3).reduce((a, b) => a + b, 0) / 3;
-  const fl = flowRec && flowRec.data ? flowRec.data : null;
+  const fl = flowRec && !flowRec.observation && flowRec.data ? flowRec.data : null;
   const pctStr = x => (x >= 0 ? '+' : '') + x.toFixed(1) + '%';
   const reasons = [];
   let score = 0;
@@ -16877,7 +16915,7 @@ async function washTrendScan(opts = {}) {
         const flowRec = await klineFlowOf(s.code);
         if(!batchCurrent())return null;
         judged++;
-        const fl = flowRec && flowRec.data;
+        const fl = flowRec && !flowRec.observation && flowRec.data;
         if (!(fl && (fl.today > 2e6 || fl.mainPct > 0.8))) return;   // ⛔ 核心前提：主力净流入未撤（大单在）；kt：3e6/1%→2e6/0.8% 适度放宽治池小
         keptFlow++;
         // 双判定（kk 轮+kl 轮增强）：先洗盘（washVsDistribute 或用户「上升中继洗盘」relayWashOf 模型任一成立），
@@ -19632,9 +19670,16 @@ function startSelfWake() {
 function deriveLimitUpMissed(stocks, pool) {
   if (!Array.isArray(stocks) || !stocks.length) return [];
   const have = new Set((pool || []).map(p => p && p.code));
-  const out = [];
+  const out = [], seen = new Set(), duplicates = new Set();
+  for (const row of stocks) {
+    if (!row?.code) continue;
+    if (seen.has(row.code)) duplicates.add(row.code);
+    seen.add(row.code);
+  }
+  const observed = v => Number.isFinite(v) ? v : null;
   for (const s of stocks) {
-    if (!s || !s.code || have.has(s.code)) continue;
+    if (!s || typeof s.code!=='string' || !/^\d{6}$/.test(s.code) || have.has(s.code) || duplicates.has(s.code) ||
+        [s.simulated,s.fixture,s.mock,s.synthetic,s.conflict,s.priceConflict,s.suspended,s.halt].includes(true)) continue;
     const pc = +s.preClose, price = +s.price;
     if (!(pc > 0) || !(price > 0)) continue;
     if (A.hasNoLimit(s.code)) continue;                     // 新股无限制期：涨多少都不算封板
@@ -19651,8 +19696,8 @@ function deriveLimitUpMissed(stocks, pool) {
     const openPct = open > 0 ? +(((open / pc - 1) * 100).toFixed(2)) : null;
     const lowOpen = openPct != null && openPct < 3;
     out.push({
-      code: s.code, name: s.name, price, pct: +(s.pct || 0),
-      amount: +(s.amount || 0), floatCap: +(s.floatCap || 0), turnover: +(s.turnover || 0),
+      code: s.code, name: s.name, price, pct: observed(s.pct),
+      amount: observed(s.amount), floatCap: observed(s.floatCap), turnover: observed(s.turnover),
       // 新浪快照没有连板数/封单额/炸板数/首封时间 → 显式 null，绝不拿 0 冒充"缺数据"
       limitUpCount: null, sealAmount: null, breakCount: null,
       sector: '', streak: null, firstSeal: null, src: 'derive', preClose:pc,
@@ -19875,15 +19920,15 @@ async function refreshSectorsZT() {
   }
   // Snapshot reconstruction also needs the same original stock row's date.
   // Missing-date Sina lists cannot acquire a date from this request.
-  const _datedStockByCode = new Map();
+  const _datedStockByCode = new Map(), _repeatedQuoteCodes = new Set();
   const _datedStocks = (Array.isArray(S.stocks) ? S.stocks : []).filter(row => row &&
     Number.isSafeInteger(row.quoteAt) && row.quoteAt > 0 && row.quoteAt <= observedAt &&
     Number.isSafeInteger(row.receivedAt) && row.receivedAt >= row.quoteAt && row.receivedAt <= observedAt &&
     typeof row.quoteSource === 'string' && row.quoteSource.trim() &&
     new Date(row.quoteAt + 28800000).toISOString().slice(0,10) === requestedTradeDate).filter(row => {
-      if (_datedStockByCode.has(row.code)) return false;
+      if (_datedStockByCode.has(row.code)) { _repeatedQuoteCodes.add(row.code); return false; }
       _datedStockByCode.set(row.code,row); return true;
-    });
+    }).filter(row => !_repeatedQuoteCodes.has(row.code));
   const _derivedEvidence = rows => rows.map(row => {
     const original = _datedStockByCode.get(row.code);
     return {...row,...reviewSnapshotFields(original),tradeDate:new Date(original.quoteAt + 28800000).toISOString().slice(0,10),
@@ -25624,7 +25669,7 @@ function handle(req, res, u, body) {
         //    面板上显示 syncedAt，让"数据是哪一刻的"看得见，不拿旧数据冒充实时。
         if (isReplica()) { try { pullPaperDownstream().catch(() => {}); } catch {} }
         const canPaper = isEditorReq(req, mkTok);
-        const mk = klineMarksOf(code, tail);
+        const mk = canPaper ? klineMarksOf(code, tail, true) : klineMarksOf(code, tail);
         // 用户 2026-10-14 要求「大单情况、洗盘还是出货都要显示」：拉当日四级资金流 + 量价判定
         // （klineFlowOf 自带 30s 节流缓存；失败只降级不阻断 K 线面板）
         // ⚠️ 聚焦历史日时资金流只当日可得 → 不把今日流量冒充历史日，显式说明。
@@ -25646,8 +25691,8 @@ function handle(req, res, u, body) {
           replica: isReplica(), canSeePaper: !!canPaper,
           syncedAt: isReplica() ? (_pullPaper.lastOkAt || null) : null,
           algo: mk.algo,
-          flow: flowRec && flowRec.data ? flowRec.data : null,
-          flowWhy: flowRec && flowRec.data ? null : ((flowRec && flowRec.why) || '资金流未取到'),
+          flow: flowRec && !flowRec.observation && flowRec.data ? flowRec.data : null, flowObservation:flowRec?.observation??null,
+          flowWhy: flowRec && !flowRec.observation && flowRec.data ? null : ((flowRec && flowRec.why) || '资金流未取到'),
           wash,
           focus: focus || undefined,
         };
@@ -25697,9 +25742,11 @@ function handle(req, res, u, body) {
     }
     const tail = rows.slice(-60);
     const ma = klineMaOf(tail);
-    const mk = klineMarksOf(code, tail);
+    const mk = canPaper ? klineMarksOf(code, tail, true) : klineMarksOf(code, tail);
     let flowRec = null;
-    try { flowRec = await detailFlow(code); } catch (e) { flowRec = { at: Date.now(), data: null, why: (e && e.message) || '资金流未取到' }; }
+    const barDay = String(tail.at(-1).date).replace(/-/g, '');
+    if (barDay !== todayStr()) flowRec = { data:null, why:'历史日线不混用当前资金流' };
+    else try { flowRec = await detailFlow(code); } catch (e) { flowRec = { at: Date.now(), data: null, why: (e && e.message) || '资金流未取到' }; }
     const wash = washVsDistribute(tail, flowRec);
     const brief = briefOfDay(tail, tail.length - 1, mk, code, stockNameOf(code));
     const currentQuote=detailQuote(code,history,Date.now());
@@ -25710,8 +25757,8 @@ function handle(req, res, u, body) {
       asOf: tail[tail.length - 1].date,
       ma: { ma5: ma.ma5[ma.ma5.length - 1], ma10: ma.ma10[ma.ma10.length - 1], ma20: ma.ma20[ma.ma20.length - 1], ma60:ma.ma60.at(-1) },
       algo: mk.algo,
-      flow: flowRec && flowRec.data ? flowRec.data : null,
-      flowWhy: flowRec && flowRec.data ? null : ((flowRec && flowRec.why) || '资金流未取到'),
+      flow: flowRec && !flowRec.observation && flowRec.data ? flowRec.data : null, flowObservation:flowRec?.observation??null,
+      flowWhy: flowRec && !flowRec.observation && flowRec.data ? null : ((flowRec && flowRec.why) || '资金流未取到'),
       wash, brief,
     };
     if (canPaper) out.paper = mk.paper;

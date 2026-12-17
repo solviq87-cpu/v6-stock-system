@@ -56,3 +56,51 @@ function supplementStreakEvidence(row,history,day,{previous,derive,now=Date.now(
       breakDay:rows[1].date,quoteAt:row.quoteAt,quoteSource:row.quoteSource}};
 }
 module.exports = {eligibleSupplementRows,supplementStreakEvidence};
+
+// A comparison of archived provider membership with the matched closing
+// snapshot. This never updates the provider list, streaks or strategy inputs.
+function compareClosingLimits({roster,day,rows,receivedAt,providerRows,providerMeta,derive,minimumListingDays,now=Date.now()}){
+ const close=Date.parse(day+'T15:00:00+08:00');
+ if(!Number.isSafeInteger(minimumListingDays)||minimumListingDays<0||!Number.isSafeInteger(close)||!Number.isSafeInteger(now)||now<close||
+    !Number.isSafeInteger(receivedAt)||receivedAt<close||receivedAt>now||
+    receivedAt>=close+9*3600000||providerMeta?.receivedAt>=close+9*3600000||roster?.day!==day||roster.changes?.status==='differences-pending'||!(roster.codes instanceof Set)||
+    !(roster.listedDates instanceof Map)||!roster.codes.size||!Array.isArray(rows)||
+    providerMeta?.tradeDate!==day||!providerMeta.providerComplete||!Array.isArray(providerRows)||
+    !Number.isSafeInteger(providerMeta.receivedAt)||providerMeta.receivedAt<close||providerMeta.receivedAt>now||
+    typeof derive!=='function')return null;
+ const em=providerRows.filter(r=>r?.src==='em');
+ if(em.length!==providerMeta.totalCount||!em.length||new Set(em.map(r=>r.code)).size!==em.length||
+   em.some(r=>!roster.codes.has(r.code)||r.tradeDate!==day||r.sourceTradeDate!==day||
+      r.sourceDateStatus!=='matched'||!Number.isFinite(r.price)||r.price<=0))return null;
+ const byCode=new Map();
+ for(const row of rows){
+  if(!roster.codes.has(row?.code))continue;
+  if(byCode.has(row.code)){byCode.set(row.code,null);continue}
+  const listed=roster.listedDates.get(row.code);
+  const eligible=listed&&listed<=day&&row.priceBasis==='unadjusted'&&row.tradeDate===day&&
+    row.quoteAt>=close&&row.receivedAt<=receivedAt&&row.volume>0&&
+    Number.isFinite(row.price)&&row.price>0&&Number.isFinite(row.preClose)&&row.preClose>0&&
+    ![row.halt,row.suspended,row.simulated,row.mock,row.fixture,row.synthetic,row.conflict,row.priceConflict].includes(true);
+  byCode.set(row.code,eligible?row:null);
+ }
+ const sample=eligibleSupplementRows([...byCode.values()].filter(Boolean),day,receivedAt);
+ const valid=new Map(sample.map(r=>[r.code,r]));
+ let matched=0,conflicting=0;
+ for(const row of em){
+  const quote=valid.get(row.code);
+  if(quote){if(quote.price===row.price)matched++;else conflicting++}
+ }
+ const seasoned=sample.filter(r=>{
+  const start=Date.parse(roster.listedDates.get(r.code)+'T15:00:00+08:00');
+  return Number.isFinite(start)&&close-start>=minimumListingDays*86400000;
+ });
+ const extra=derive(seasoned,em).map(r=>({
+  code:r.code,name:r.name,tradeDate:day,price:r.price,preClose:r.preClose,pct:r.pct,
+  quoteAt:r.quoteAt,receivedAt:r.receivedAt,quoteSource:r.quoteSource,
+  canTrade:false,canNotify:false,src:'derive',limitUpCount:null,streakMissingReason:'未核对连续前序交易日'
+ }));
+ return {day,receivedAt,source:'eastmoney',reported:em.length,matched,conflicting,
+  unknown:em.length-matched-conflicting,compared:sample.length,screened:seasoned.length,listed:roster.codes.size,extra,
+  canTrade:false,canNotify:false,fullMarketCertified:false};
+}
+module.exports.compareClosingLimits=compareClosingLimits;

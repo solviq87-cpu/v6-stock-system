@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"/>
+<meta name="application-version" content="20261217ao">
+<meta name="frontend-revision" content="muse-readonly-20261217-b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light dark"/>
 <link rel="icon" href="data:,"/>
@@ -809,7 +811,23 @@ body.frame table.excl-tbl td,body.frame table.excl-tbl th{white-space:normal;min
 body.frame .stock-hero .ind-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
 body.frame.land .stock-hero .ind-strip{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
 </style>
-</head>
+<style>
+#snapshotNotice{padding:8px 16px;background:var(--surface2);color:var(--amber);overflow-wrap:anywhere}
+#nativeView{margin-top:18px;overflow-wrap:anywhere}
+#nativeView :is(button,select,input,textarea),#poolBody :is(input,select),#focusDate{max-width:100%;background:var(--surface2);color:inherit;border:1px solid var(--line);border-radius:9px;padding:9px;font:inherit;min-height:40px}
+#nativeView button{cursor:pointer}
+#nativeView :is(.fy-stack,.fy-grid,.fy-facts,.fy-form){display:grid;gap:12px;min-width:0}
+#nativeView .fy-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+#nativeView :is(.fy-panel,.fy-details,.fy-empty,.fy-section){border:1px solid var(--line);padding:12px;border-radius:12px;min-width:0;overflow:auto}
+#nativeView :is(.fy-muted,.fy-note,dt){color:var(--muted)}
+#nativeView dd{margin:0}
+#nativeView :is(svg,canvas,img){max-width:100%}
+#nativeView :is(table,pre){display:block;overflow:auto}
+#nativeView [hidden]{display:none}
+#poolBody .acts{margin:12px 0;gap:6px}
+#poolBody select option,#focusDate option{color:#10172e;background:white}
+#nativeView summary,#runtimeDiag summary{padding:10px 0;cursor:pointer}
+</style></head>
 <body>
 <header class="topbar">
  <button class="btn ghost sm" id="navToggle" aria-label="收起或展开导航">☰</button>
@@ -820,7 +838,7 @@ body.frame.land .stock-hero .ind-strip{grid-template-columns:repeat(auto-fit,min
  <span class="demo-badge">行情联调 · 只读</span>
  <div class="sp"></div>
  <button class="btn ghost sm search-entry" onclick="openSearch()" aria-label="搜索股票、策略或功能"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="se-label">搜索</span></button>
-<button class="btn ghost sm" onclick="document.body.classList.toggle('light')">深浅色</button></header>
+<button class="btn ghost sm" onclick="theme()">深浅色</button></header>
 
 <div class="shell" id="shell">
  <div class="notch"></div>
