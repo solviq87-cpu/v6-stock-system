@@ -791,8 +791,8 @@ async function refresh() {
           const zpWarn = zpg.ok === false
             ? ` ⚠️ 本轮未跑成(${zpg.error || '未知原因'})，以下为上次结果`
             : '';
-          document.getElementById('zpInfo').textContent =
-            `全市场扫 ${zpg.scanned || 0} 只 → 有效 ${poolN(s, 'ztpre', zpg.total || 0)} 只${poolCut(poolN(s, 'ztpre', zpg.total || 0), poolShown(s, 'ztpre', (s.ztPre || []).length))} · 次日封板基准 ${p0.base != null ? p0.base + '%' : '—'}${zpWarn}` + basisTxt(s.ztPreBasis);
+          document.getElementById('zpInfo').textContent = !zpg.t ? '未见扫描回执，以下仅为保留记录' : zpg.ok !== true ? '以下仅为保留记录' + zpWarn :
+            `全市场扫 ${zpg.scanned ?? '未知'} 只 → 有效 ${poolN(s, 'ztpre', zpg.total || 0)} 只${poolCut(poolN(s, 'ztpre', zpg.total || 0), poolShown(s, 'ztpre', (s.ztPre || []).length))} · 次日封板基准 ${p0.base != null ? p0.base + '%' : '—'}${zpWarn}` + basisTxt(s.ztPreBasis);
           // 把机器挖出来的规律直接摆在面板上：只给结论不给依据 = 用户没法判断该不该信
           const zpr = document.getElementById('zpRules');
           if (zpr) {
@@ -830,7 +830,7 @@ async function refresh() {
           const _tsWarn = _tsp.ok === false
             ? ` ⚠️ 本轮未跑成(${_tsp.error || '未知原因'})，以下为上次结果`
             : '';
-          document.getElementById('tsInfo').textContent = `学习库 ${(s.learnall && s.learnall.n) || 0} 条样本 · 全市场扫 ${_tsp.scanned || 0} 只 → 有效 ${poolN(s, 'trendScan', _tsp.total || 0)} 只${poolCut(poolN(s, 'trendScan', _tsp.total || 0), poolShown(s, 'trendScan', (s.trendScan || []).length))} · 按相对基准溢价排序${_tsWarn}` + basisTxt(s.trendScanBasis);
+          document.getElementById('tsInfo').textContent = !_tsp.t ? '未见扫描回执，以下仅为保留记录' : _tsp.ok !== true ? '以下仅为保留记录' + _tsWarn : `学习库 ${_tsp.n ?? '未知'} 条样本 · 全市场扫 ${_tsp.scanned ?? '未知'} 只 → 有效 ${poolN(s, 'trendScan', _tsp.total || 0)} 只${poolCut(poolN(s, 'trendScan', _tsp.total || 0), poolShown(s, 'trendScan', (s.trendScan || []).length))} · 按相对基准溢价排序${_tsWarn}` + basisTxt(s.trendScanBasis);
           tsBox.innerHTML = ts.slice(0, 12).map(x => `
             <div class="rvc sm">
               <div class="rvc-h"><span class="tag" style="background:#e7f5ff;color:#1971c2" title="相对全市场基准的封板概率溢价，单位是百分点（pp），不是百分比">溢价${sign(x.lift)}pp</span><b>${x.name}</b><span class="muted">${x.code}</span></div>

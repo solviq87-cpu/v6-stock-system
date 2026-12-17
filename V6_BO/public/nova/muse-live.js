@@ -594,6 +594,23 @@ function archiveCheck(detail,def){
  };
 }
 function poolReceipt(data,def,box){
+ if(def[0]==='ztpre'||def[0]==='scan'){
+  const pre=def[0]==='ztpre',p=pre?state.ztPreProg:state.trendScanProg,b=pre?state.ztPreBasis:state.trendScanBasis;
+  const model=pre?state.ztPreModel:state.learnall;
+  const attempted=Number.isSafeInteger(p?.t)&&p.t>0&&p.t<=Date.now(),ok=attempted&&p.ok===true;
+  const detail=document.createElement('details');detail.id='poolReceipt';
+  const count=v=>Number.isSafeInteger(v)&&v>=0?num(v):'未知';
+  const status=ok?'最近扫描已返回':attempted?'本轮未完成':p?.t?'扫描时点待核对':'未见扫描回执';
+  const items=[['来源',text('/api/state · '+def[3].slice(6))],['学习库',pre?'涨停前形态 ztpre':'全市场 learnall'],
+   ['当前载入样本',model?.n>0?count(model.n):'缺少可核实样本'],['当前库版本',count(model?.ver)],
+   ['扫描时间',stamp(p?.t)],['该轮样本数',ok?count(p.n):'未知'],['该轮模型版本',ok?count(p.ver):'未知'],
+   ['枚举日线文件',ok?count(p.scanned):'未知'],['截取前入选数',ok?count(p.total):'未知'],
+   ['原榜主要日线日',text(dateOf(b?.day))],['原榜预期日',text(dateOf(b?.expect))],['原榜同日数',count(b?.freshN)],['原榜基准分母',count(b?.totalN)]];
+  detail.innerHTML='<summary>模型与扫描依据 · '+status+'</summary>'+kv(items)+
+   '<p>'+(!ok?'旧榜不能当成本轮结果。'+text(p?.error||'缺少有效扫描凭据。'):'')+
+   '枚举文件数不等于有效判断数，未证实完整名册覆盖。当前模型不能替代原扫描版本。</p>';
+  box.append(detail);return;
+ }
  if(!def[3].startsWith('/api/'))return;
  const flag=x=>x===true?'是':x===false?'否':'未知';
  const items=[['来源',text(def[3]+(data.publishedOnly?'/published':''))],['归档日',text(dateOf(data.snapshotDay))],['冻结',flag(data.marketFrozen)],

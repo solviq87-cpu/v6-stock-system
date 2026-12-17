@@ -22,6 +22,7 @@ const val=value=>value===null||value===undefined||value===''?'未知':typeof val
 const number=value=>finite(value)?value.toLocaleString('zh-CN',{maximumFractionDigits:3}):'未知';
 const clock=value=>{
   if(value===null||value===undefined||value==='')return '原始时间未知';
+  if(typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value))return value+'（仅日期）';
   const at=typeof value==='number'?value:typeof value==='string'?Date.parse(value):NaN;
   return Number.isFinite(at)&&at>0?new Date(at).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'原始时间未知';
 };
@@ -83,6 +84,20 @@ function renderReport(result,ctx,includeRules=true){
   const el=n('div',undefined,'fy-stack fy-signal-research-report');
   if(!r||typeof r!=='object')return empty('尚无完整研究结果','本次服务未返回可核验的结果。');
   const overview=['status','tradeDate','date','source','provider','asOf','totalScanned','accepted','selected','note','reason','warning'].filter(key=>r[key]!==undefined&&r[key]!==null&&typeof r[key]!=='object').map(key=>[key==='asOf'&&r.screeningFunnel?'扫描计算时间':labels[key]||key,key==='asOf'?clock(r[key]):r[key]]);
+  if(r.mode==='adaptive-market-research'){
+    const latest=r.latest;
+    const reasons={AVOID_DEFENSIVE_SECTOR:'回避防御板块',AVOID_INDEX_HEAVYWEIGHT:'回避指数权重股',CONFLICTING_INDEX_WEIGHT_EVIDENCE:'指数权重冲突',
+     HISTORY_NOT_KNOWN_AT_DECISION:'当时尚未取得该历史证据',INSUFFICIENT_MARKET_FORECAST_SAMPLES:'市场预测样本不足',
+     MARKET_FORECAST_WEAK:'市场预测未过门槛',MARKET_RISK_OFF:'市场风险限制',MISSING_FOUR_INDEX_CONTEXT:'缺少四指数证据',
+     MISSING_INDEX_WEIGHT_EVIDENCE:'缺指数权重',MISSING_OR_CONFLICTING_SECTOR_EVIDENCE:'板块证据缺失或冲突',
+     MISSING_SECTOR_EVIDENCE:'缺板块归属',MISSING_TRADABILITY_EVIDENCE:'缺交易状态',ST_OR_UNTRADABLE:'风险警示或不可交易'};
+    el.append(box('自适应研究 · '+val(r.asOf),'历史研究，不产生交易指令。',
+      facts([['实际决策截点',clock(r.decisionAt)],['末次有记录日期',latest?.date],['原始输入指纹',r.datasetFingerprint],
+       ['学习版本',latest?.version],['市场证据',r.market?.usable===true?'已提供':'不足']]),
+      arr(latest?.ranking).length?dataTable([['证券',x=>x.symbol],['形态规则',x=>arr(x.rules).join('、')||'未提供命中'],
+       ['原评分',x=>number(x.score)],['符合研究条件',x=>val(x.eligible)],['原排除依据',x=>arr(x.gate?.reasons).map(id=>reasons[id]||id).join('、')||'未提供排除项']],latest.ranking):
+       n('p','没有可用的逐股判定，不能判作零命中。')));
+  }
   if(overview.length)el.append(readingLayer(facts(overview),'conclusion'));
   // Keep the actual release gate ahead of charts/metrics; never derive an approval from an empty blocker list.
   if(r.releaseGate)el.append(readingLayer(box('研究门禁',arr(r.releaseGate.blockers).join('；')||'研究检查结果不等于交易授权。',evidenceTree(r.releaseGate)),'risk'));
@@ -271,6 +286,9 @@ function workbench(ctx,title,description,inputs=[]){
         const rules=result?.research36??result;
         if(rules?.catalogVersion&&arr(rules.evaluations).length&&rules.evaluations.every(r=>['disabled','insufficient_data'].includes(r.status))){
           setScope('insufficient','无可判定规则 · 请查看各项证据');status.textContent='规则已停用或缺少有效证据，不能判断是否命中。';return;
+        }
+        if(Array.isArray(result?.rejected)&&result.rejected.length&&Array.isArray(result.accepted)&&result.verifiedLive===false){
+          setScope('insufficient','历史更新有缺项，请逐股核对');status.textContent='未更新 '+result.rejected.length+' 只。';return;
         }
         if(result?.catalogue&&(!arr(result.catalogue.records??result.catalogue).length||result.status==='unknown')){
           setScope('insufficient','目录取证不足 · 无法确认当前板块范围');
@@ -576,7 +594,19 @@ function backtestBench(ctx,experimentsOnly){
       return report;
     }
   });
-  cache.action('明确更新历史K线',()=>{const values=codesValue();if(!values.length||values.some(x=>!/^\d{6}$/.test(x)))throw Error('请指定要更新的六位代码。');return request(ctx,'/api/research/history-refresh',{codes:values});});
+  cache.action('明确更新历史K线',async()=>{
+    const values=[...new Set(codesValue())];
+    if(!values.length||values.length>20||values.some(x=>!/^\d{6}$/.test(x)))throw Error('请指定1至20个不同的六位代码。');
+    const data=await request(ctx,'/api/research/history-refresh',{codes:values});
+    const codes=[...arr(data.accepted),...arr(data.rejected)].map(x=>x.code);
+    if(codes.length!==values.length||new Set(codes).size!==values.length||values.some(x=>!codes.includes(x)))throw Error('返回范围与本次代码不符，请重查。');
+    return data;
+  },{render:data=>box('历史日线 · 已更新 '+data.success+' / '+data.requested,'不作实时行情，不代表已保存至磁盘。',
+    facts([['批次开始',clock(data.startedAt)],['批次完成',clock(data.retrievedAt)]]),
+    ...data.accepted.map(r=>box(r.code+' · '+r.lastBarDate,'仅核对本次历史输入',facts([
+      ['实际来源',r.provider==='tx'?'腾讯（tx）':r.provider],['价格口径',r.priceBasis==='qfq'?'前复权（qfq）':r.priceBasis],['根数',r.rows],['成交量单位',r.volumeUnit==='lots'?'手（lots）':r.volumeUnit],['成交额口径',r.amountMethod==='close-times-volume-estimate'?'按收盘价和成交量估算，非实报':r.amountMethod],
+      ['开始',clock(r.startedAt)],['接收',clock(r.receivedAt)],['原始采集',clock(r.sourceReceivedAt)]]))),
+    ...data.rejected.map(r=>n('p',r.code+' · 未更新 · '+r.reason)),n('p',data.warning,'fy-note'))});
   cache.action('读取数据能力',()=>request(ctx,'/api/research/capabilities'),{auto:true});root.append(cache.body);
   const account=input('text','research',{maxlength:'40'}),paper=workbench(ctx,'研究模拟账本','独立历史研究账户，保留日历、费用、冲突与重复记账检查。',[field('研究账户ID',account)]);
   paper.action('恢复账本',()=>request(ctx,'/api/research/paper-account?accountId='+encodeURIComponent(account.value.trim())),{
@@ -588,12 +618,20 @@ function backtestBench(ctx,experimentsOnly){
 function learningCount(value){return Number.isSafeInteger(value)&&value>=0?value:'未知';}
 function learningStatus(ctx){
   const root=n('div',undefined,'fy-stack'),limit=input('number','30',{min:'1',max:'60',step:'1'}),progress=workbench(ctx,'学习进度与复访','只把具备独立目标日证据的研究计入完成；历史匹配频率与实际收益分开。',[field('本次最多处理',limit)]);
-  const render=data=>{const s=data?.result??(typeof data?.status==='object'&&data.status!==null?data.status:data),c=s?.counts||{};return append(n('div',undefined,'fy-stack'),metrics([['总记录',learningCount(c.total)],['待到期',learningCount(c.pending)],['已成熟记录',learningCount(c.matured)],['无效证据',learningCount(c.invalid)]]),n('p','成熟记录数不等于独立成熟样本数，也不证明预测能力提高。独立性和样本外效果以原验证报告为准。','fy-note'),n('p','待到期表示尚不能评价；无效证据不是预测错误，成熟也不是预测正确。正确、错误及独立样本数量不能从这四项计数推算。','fy-note'),professionalDetail('完整学习记录、验证依据与限制',evidenceTree(s)));};
+  const render=data=>{const s=data?.result??(typeof data?.status==='object'&&data.status!==null?data.status:data),c=s?.counts||{};return append(n('div',undefined,'fy-stack'),metrics([['总记录',learningCount(c.total)],['待到期',learningCount(c.pending)],['已成熟记录',learningCount(c.matured)],['无效证据',learningCount(c.invalid)]]),n('p','成熟记录数不等于独立成熟样本数，也不证明预测能力提高。独立性和样本外效果以原验证报告为准。','fy-note'),n('p','待到期表示尚不能评价；无效证据不是预测错误，成熟也不是预测正确。正确、错误及独立样本数量不能从这四项计数推算。','fy-note'),data.ran&&facts([['处理前待补证',learningCount(data.ran.pending)],['尝试补采代码',learningCount(data.ran.attempted)],['成功补采代码',learningCount(data.ran.fetched)],['结果更新次数（非独立样本数）',learningCount(data.ran.resolved)]]),professionalDetail('完整学习记录、验证依据与限制',evidenceTree(s)));};
   progress.action('读取学习进度',()=>request(ctx,'/api/learn-status'),{render,auto:true});
   progress.action('处理已到期证据',()=>{const value=Number(limit.value);if(!Number.isInteger(value)||value<1||value>60)throw Error('每次处理数量需要在1到60之间。');return request(ctx,'/api/learn-status',{force:true,limit:value});},{render});root.append(progress.body);
   const runtime=workbench(ctx,'本地研究运行条件','当前预检、模型摘要与上次运行记录分别呈现，不把历史成功当作后台仍在运行。');
-  runtime.action('检查当前运行条件',()=>request(ctx,'/api/research/learning-runtime'),{render:data=>evidenceTree(data.result||data)});
-  runtime.action('核对本地模型摘要',()=>request(ctx,'/api/research/learning-runtime',{probeModel:true}),{render:data=>evidenceTree(data.result||data)});
+  const runtimeReport=data=>{
+    const r=data.result||data;
+    return box('运行预检 · '+clock(r.checkedAt),'本地模型摘要一致不能证明推理可用。',
+      facts([['研究配置',({unconfigured:'未配置',configured:'已配置',invalid:'无效'})[r.configuration?.status]||r.configuration?.status],
+        ['本地模型',({disabled:'未启用',unavailable:'不可用','not-probed':'尚未检查','digest-mismatch':'摘要不符'})[r.model?.status]||r.model?.status],
+        ['模型核对时间',clock(r.model?.checkedAt)],['推理验证',r.model?.inferenceVerified===true?'有证据':'未验证'],
+        ['原始状态',r.overall],['待办',r.nextAction]]),detail('原始预检与运行档案',evidenceTree(r)));
+  };
+  runtime.action('检查当前运行条件',()=>request(ctx,'/api/research/learning-runtime'),{render:runtimeReport});
+  runtime.action('核对本地模型摘要',()=>request(ctx,'/api/research/learning-runtime',{probeModel:true}),{render:runtimeReport});
   runtime.action('读取研究代理状态',()=>request(ctx,'/api/research/agent-status'));root.append(runtime.body);return root;
 }
 function learning(ctx){

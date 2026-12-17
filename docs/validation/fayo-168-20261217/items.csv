@@ -567,7 +567,7 @@ FN073,今日,Muse,forgot · 发送找回验证码 POST /api/lock/forgot,处理�
 FN074,今日,Muse,verifyCode · 核对找回验证码 POST /api/lock/verify-code,处理中,mail17log 临时信箱签发、核验、换绑。仅局部证据，非整项新版验收,按 public 权限在冻结位置完成业务动作和结果核对
 FN075,今日,Muse,resetPassword · 重置密码 POST /api/lock/reset-pwd,处理中,reset18log 隔离重置及旧会话拒绝。仅局部证据，非整项新版验收,按 public 权限在冻结位置完成业务动作和结果核对
 FN076,今日,Muse,workspaceRead · 研究档案分页/回放/导出 GET /api/research/workspace,处理中,117功能实际请求 77 行 · 编辑 GET 200、编辑 GET 503,按 edit 权限在冻结位置完成业务动作和结果核对
-FN077,今日,Muse,workspaceWrite · 研究复核/偏好/模板/预测封存 POST /api/research/workspace,未见启动证据,117功能实际请求 78 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN077,今日,Muse,workspaceWrite · 研究复核/偏好/模板/预测封存 POST /api/research/workspace,处理中,w149log 隔离临时编辑保存筛选模板，w150log 双宽度重开可读版本1。,未取得真实预测报告和对应原始输入，复核与封存仍待验。
 FN078,今日,Muse,capture · 采集同股历史 POST /api/research/observe-stock,处理中,C26 原Nova 390触控与1440鼠标，id48log 复现读板块冲突，id49log 修复后离线三根测试日线采集、原档读取、换股清空。不得据此签收真实来源。,按 edit 权限在冻结位置完成业务动作和结果核对
 FN079,今日,Muse,captureRead · 读取同股历史 GET /api/research/stock-observations,处理中,C26 act24log 双宽度读腾讯000586原始档案，档案为空。仅局部证据，非整项新版验收,按 edit 权限在冻结位置完成业务动作和结果核对
 FN080,今日,Muse,captureStatus · 采集队列状态 GET /api/research/stock-observation-status,处理中,117功能实际请求 81 行 · 编辑 GET 200,按 edit 权限在冻结位置完成业务动作和结果核对
@@ -585,13 +585,13 @@ FN091,今日,Muse,riskCenter · 风险研究中心 GET /api/research/risk-center
 FN092,今日,Muse,agentStatus · 研究代理状态 GET /api/research/agent-status,处理中,117功能实际请求 93 行 · 编辑 GET 200,按 edit 权限在冻结位置完成业务动作和结果核对
 FN093,今日,Muse,publicFactors · 因子计算 POST /api/research/public-factors,处理中,原Nova隔离编辑，390触控与1440鼠标，audit105log。两股各4项因子展开，成交量复权和调整版本无证明，8格未知，未用收盘价乘量替代成交额。,待带有效调整时点的价格与量、报告成交额复测，待Muse及真机。
 FN094,今日,Muse,adaptiveLatest · 最近自适应研究 GET /api/research/adaptive-latest,处理中,117功能实际请求 95 行 · 编辑 GET 200,按 edit 权限在冻结位置完成业务动作和结果核对
-FN095,今日,Muse,adaptiveRun · 自适应研究 POST /api/research/adaptive-market,未见启动证据,117功能实际请求 96 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN095,今日,Muse,adaptiveRun · 自适应研究 POST /api/research/adaptive-market,处理中,fn148log 双宽度原Nova自适应研究000586，日期12/17，决策截点12/18，缺指数、板块、权重及当时可知历史，不符合。,补可知时点覆盖、样本外及市场权重原证。
 FN096,今日,Muse,complete · 完整历史研究 POST /api/research/complete-run,处理中,原Nova隔离编辑，390触控与1440鼠标，imp100log。000586/002045腾讯前复权 7/30至12/17。完整实验、原策略回放和多期限均以未复权价格缺失拒绝，未形成报告。,需合法未复权日线、首次可知时点及历史证券状态。待Muse对应入口和双端正向实测。
 FN097,今日,Muse,historicalPaper · 历史研究账户 POST /api/research/paper-account,处理中,原Nova隔离编辑，390触控与1440鼠标，paper101log 临时空账本恢复、追加腾讯前复权失败、再恢复仍为空。未操作任何真实账户。,待未复权历史及状态证据正向追加、恢复核对，待Muse及真机。
 FN098,今日,Muse,learnRead · 学习状态 GET /api/learn-status,处理中,117功能实际请求 99 行 · 编辑 GET 200,按 edit 权限在冻结位置完成业务动作和结果核对
-FN099,今日,Muse,learnRun · 更新学习 POST /api/learn-status,未见启动证据,117功能实际请求 100 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN099,今日,Muse,learnRun · 更新学习 POST /api/learn-status,处理中,fn148log 两宽隔离编辑处理到期证据，本次待补0，未发起补采。,待原始跨日信号及独立目标日证据，不把空库算完成。
 FN100,今日,Muse,runtimeRead · 研究运行条件 GET /api/research/learning-runtime,处理中,117功能实际请求 101 行 · 编辑 GET 200,按 edit 权限在冻结位置完成业务动作和结果核对
-FN101,今日,Muse,runtimeProbe · 本地模型检查 POST /api/research/learning-runtime,未见启动证据,117功能实际请求 102 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN101,今日,Muse,runtimeProbe · 本地模型检查 POST /api/research/learning-runtime,处理中,fn148log 双宽度本地模型预检，配置未提供、模型未启用、推理未验证。,待原私有本地模型配置、摘要、推理及独立验证。
 FN102,今日,Muse,capabilities · 研究容量 GET /api/research/capabilities,处理中,117功能实际请求 103 行 · 编辑 GET 200,按 edit 权限在冻结位置完成业务动作和结果核对
 FN103,今日,Muse,scan · 导入历史扫描 POST /api/research/scan,处理中,原Nova隔离编辑，390触控与1440鼠标，imp100log。000586/002045腾讯前复权 7/30至12/17。导入两股各95根，原页面逐股列示扫描结果；刚进入时曾遇权威状态变动而原结果清空，重核后显示。,需合法未复权日线、首次可知时点及历史证券状态。待Muse对应入口和双端正向实测。
 FN104,今日,Muse,ledger · 导入历史账本 POST /api/research/ledger,处理中,原Nova隔离编辑，390触控与1440鼠标，imp100log。000586/002045腾讯前复权 7/30至12/17。研究账本0成交，前复权声明逐票可见，未形成策略表现证据。,需合法未复权日线、首次可知时点及历史证券状态。待Muse对应入口和双端正向实测。
@@ -600,14 +600,14 @@ FN106,今日,Muse,cacheLedger · 内存回测 POST /api/research/cache-ledger,�
 FN107,今日,Muse,diskSave · 保存K线缓存 POST /api/research/disk-save,处理中,原 Nova 390触控、1440鼠标临时空环境，research87red/green、research87final。磁盘保存先全批核对身份，未命中两只逐股说明，保存0只。,待有真实可知时间历史的成功样本及Muse编辑入口复验
 FN108,今日,Muse,diskScan · 磁盘扫描 POST /api/research/disk-scan,处理中,真实 000586/002045 腾讯前复权日线磁盘档，原 Nova 双宽度逐股展开17条件，恢复日期、判据、原始指标与版本。real91log。。basis97red/green 修复调整标记丢失，real97log、ind97log双股日线核对，调整价不得模拟成交。,待全范围独立抽核、历史首次可知时间与Muse编辑链路；非实时、非正式策略签收。
 FN109,今日,Muse,diskLedger · 磁盘回测 POST /api/research/disk-ledger,处理中,原记录起日不一 422。显式共同区间按原日历核对 7/30–12/17 连续95日，未删中间日期，0订单、胜率未知。缺同日首次可知档案，不签策略收益。。basis97red/green 修复调整标记丢失，real97log、ind97log双股日线核对，调整价不得模拟成交。,待全范围独立抽核、历史首次可知时间与Muse编辑链路；非实时、非正式策略签收。
-FN110,今日,Muse,historyRefresh · 刷新历史 POST /api/research/history-refresh,未见启动证据,117功能实际请求 111 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN110,今日,Muse,historyRefresh · 刷新历史 POST /api/research/history-refresh,处理中,fn148log 000586腾讯前复权日线120根至12/17，两宽度分列手、估算额与原始采集时点，刷新不等于落盘。,需复核独立未复权源和冲突、其他供应商及时效。
 FN111,今日,Muse,observedRegime · 导入市场环境 POST /api/research/observed-regime,处理中,原Nova隔离编辑，390触控与1440鼠标，audit105log。audit102 过期错误合格5581，audit105复验判断0/5581，历史涨2725跌2615平236未判5，15秒和15001ms分界回归。,待自然盘同名册、独立评分及源端时点核验，待Muse及真机。
 FN112,今日,Muse,breadth · 市场宽度 POST /api/research/eastmoney-breadth,处理中,原Nova隔离编辑390触控、1440鼠标。fail113log 断开外网显示本次未完成。市场宽度 HTTP200 ok=false,待自然盘真实市场快照和原候选、独立评分，恢复前后核对、Muse及真机。
 FN113,今日,Muse,liveMarket · 市场与候选交集 POST /api/research/live-market,处理中,原Nova隔离编辑390触控、1440鼠标。fail113log 断开外网显示本次未完成。公开市场交集 HTTP200 ok=false,待自然盘真实市场快照和原候选、独立评分，恢复前后核对、Muse及真机。
 FN114,今日,Muse,decisionPipeline · 研究主链 POST /api/research/decision-pipeline,处理中,原Nova隔离编辑390触控、1440鼠标。fail113log 断开外网显示本次未完成。决策链 HTTP500 ok=false。12/17 盘后回放：以涨停复盘48代码作诊断输入，腾讯5581样本逐项查源时点，48过期、可用交集空。非实际选股。replay113log,待自然盘真实市场快照和原候选、独立评分，恢复前后核对、Muse及真机。
 FN115,今日,Muse,ruleComparison · 四体系对照 POST /api/research/rule-comparison,处理中,原Nova隔离编辑，390触控与1440鼠标，audit105log。000586十四条件2满足2未满足10未知。展开嵌套原阈值、观测与原因。缺八字、GPT及Python有效独立输入，不合并评分。,待同股同日完整四体系输入与独立逐项验证，待Muse及真机。
 FN116,今日,Muse,nativeDaily · 原生四体系逐日研究 POST /api/reference-strategy-research,处理中,原Nova隔离编辑，390触控与1440鼠标，imp100log。000586/002045腾讯前复权 7/30至12/17。原策略历史对照HTTP 200但业务失败，页面提示成交账本要求未复权价格。,需合法未复权日线、首次可知时点及历史证券状态。待Muse对应入口和双端正向实测。
-FN117,今日,Muse,workbook · 表格导入 POST /api/research/import-workbook,未见启动证据,117功能实际请求 118 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN117,今日,Muse,workbook · 表格导入 POST /api/research/import-workbook,处理中,w149log 真实名册两工作表逐次选择000586和002045，分别去重1行，切表清旧选择，打开002045研究抽屉。,待Muse对应入口、真机及完整异常格式复验。
 FD001,今日,P0-02,C01、C12 GET /api/diag ok,处理中,字段实测 2 行 · 原 GET 请求 · 尚未逐项核实页面对应值,核对原值、计算口径、时间、页面展示、缺值与真零
 FD002,今日,P0-02,C01、C12 GET /api/diag at,处理中,字段实测 3 行 · 原 GET 请求 · 尚未逐项核实页面对应值,核对原值、计算口径、时间、页面展示、缺值与真零
 FD003,今日,P0-02,C01、C12 GET /api/diag ts,处理中,字段实测 4 行 · 原 GET 请求 · 尚未逐项核实页面对应值,核对原值、计算口径、时间、页面展示、缺值与真零
@@ -1130,7 +1130,7 @@ SYS40,今日,P0-04,预注册与历史样本首次可知时间独立审计,处理
 SYS41,今日,P0-04,持仓集中度、避险权重、公告风险联动,未见启动证据,本轮未定位实施凭据,按该项原标准取得独立证据、实操并复查
 SYS42,今日,P0-04,统一命中库跨日全策略游标与跨快照拒绝,处理中,隔离工程证据 · red82 迟到扫描和旧行情覆盖，match82tap 42项通过。仅量化六条件，未扩大为全策略。,按该项原标准取得独立证据、实操并复查
 SYS43,今日,P0-04,所有者Ubuntu全量回归与开机自启、WSL更新,等待外部,#168 P0,需所有者本机环境
-SYS44,今日,P0-04,BO/BS 70MB旧包与dev逐路径核对，凭据持仓分存,未见启动证据,本轮未定位实施凭据,按该项原标准取得独立证据、实操并复查
+SYS44,今日,P0-04,BO/BS 70MB旧包与dev逐路径核对，凭据持仓分存,处理中,bo149.csv 按BO原清单4354行对dev e59f7a0和13873c3。dev一致1361，同名差异309，缺2684，含历史2349、生成289、敏感14、根目录旧脚本32。,BS仅有历史摘要，缺整包或可信逐文件清单。待隔离对照、逐项差异复核与凭据业务分存恢复演练。
 SYS45,今日,P0-04,Gitee国内镜像及联网可达性,等待外部,#168 P1,等专门镜像授权及配置
 SYS46,今日,P0-04,前向60交易日因子研究与升级守门,处理中,隔离工程证据 · src/core/factor-shadow-evolution.js 210–258 原1/5/20/60协议与 sys81tap 33/40/53 分割和升级门禁。未取得自然60交易日。,按该项原标准取得独立证据、实操并复查
 SYS47,今日,P0-04,手机远程HTTPS及零费用运行核验,处理中,现有隔离预览，真机未验,按该项原标准取得独立证据、实操并复查
@@ -1157,7 +1157,7 @@ EV05,今日,P0-02,风险提示逐笔绑定行情、来源与计算时点,处理�
 EV06,今日,P0-02,复盘结论和图表逐值回查当时原始记录,处理中,calc77log 000586 121根日线 Decimal 复算7个月份及1年内区间OHLC、六组有量月份，截断标记保留。只有单股，未验全量。,按该项原标准取得独立证据、实操并复查
 EV07,今日,P0-02,策略证据工作台切股清空，按股、日、场景匹配,处理中,f8b2bec、016be44,按该项原标准取得独立证据、实操并复查
 EV08,今日,P0-02,无行池区分没运行、未判及有效零命中,处理中,f0e5d6e,按该项原标准取得独立证据、实操并复查
-EV09,今日,P0-02,学习池13和全市场池14补充模型和学习档案,未见启动证据,本轮未定位实施凭据,按该项原标准取得独立证据、实操并复查
+EV09,今日,P0-02,学习池13和全市场池14补充模型和学习档案,处理中,learn143red 第14池误用第13池样本，失败继承旧计数。pools144log 双宽实点分库显示缺档，失败计数清空。,待真实ztpre和learnall原档及模型训练回执，不将未加载当零。
 EV10,今日,P0-02,系统精选518/55输入与失效隔离追踪,处理中,交接总档D行113记载初选518、评分55、2股失效，尚未取得逐股原始票据。pick141red 复现精选继承独立收盘换手率，reg142 改为独立观察，禁拼接编号。,待定位原批次518与55逐票差集、2股失效凭证及通知隔离，不根据摘要推断当前信号。
 EV11,今日,P0-02,异动3006候选的批次与汇总时效核对,处理中,ev114log C12缺入口，补接后ev115fixed 双宽度检索C12。12/17盘后同名册5581，原条件2993候选均接收时超时，发布合格0、命中未知。proof114log独立重算。,原3006不是该次样本，待其原明细及自然盘同轮源时点、接收、判断与发布复核；本地判断不作供应商事件。
 EV12,今日,P0-02,接力05、06、07分开核对真实封单和晋级,处理中,交接48+2，未签,按该项原标准取得独立证据、实操并复查

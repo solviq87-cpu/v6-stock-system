@@ -3068,7 +3068,7 @@ async function scanZtPre(topN) {
     S.ztPreBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：同上
     freezePublishedPickRows('ztPre',S.ztPre,S.ztPreBasis?.day,{sourceContext:S.ztPreBasis});
     publishIndependentScanObservations('ztPre',S.ztPre,S.ztPreBasis,scanObservationAuthority);
-    zpProgSet({ ok: true, error: '', scanned: files.length, total: out.length, ms: Date.now() - t0, n: db.n });
+    zpProgSet({ ok: true, error: '', scanned: files.length, total: out.length, ms: Date.now() - t0, n: db.n, ver: db.ver??null });
     try{sseSend('strategy',{module:'ztpre'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
     return { ok: true, scanned: files.length, total: out.length, top: S.ztPre.length, ms: Date.now() - t0 };
   } catch (e) {
@@ -3089,6 +3089,7 @@ async function scanZtPre(topN) {
 let _zpBusy = false, _zpProg = { ok: false, error: '', scanned: 0, total: 0, t: 0, ms: 0, n: 0 };
 // 三个出口共用的写入口 —— 别再散落各处只写成功那一次
 function zpProgSet(patch) {
+  if(patch.ok===false)patch={...patch,scanned:null,total:null,n:null,ver:null,ms:null};
   _zpProg = Object.assign({}, _zpProg, patch, { t: Date.now() });
   // 并入统一的「本轮跑没跑成」出口（dk 轮）：面板只看 taskState，不再每个模块各读一处
   taskSet('ztpre', { ok: !!_zpProg.ok, error: _zpProg.error || '', n: outN('ztpre', _zpProg.total), ms: _zpProg.ms || 0,
@@ -3404,6 +3405,7 @@ let _tsBusy = false;
 //    看不出这一轮究竟跑没跑成。三个出口统一走 tsProgSet。
 const _tsProg = { ok: false, error: '', t: 0, scanned: 0, total: 0, elapsedMs: 0, ver: 0 };
 function tsProgSet(patch) {
+  if(patch.ok===false)patch={...patch,scanned:null,total:null,n:null,ver:null,elapsedMs:null};
   Object.assign(_tsProg, patch, { t: Date.now() });
   taskSet('trendScan', { ok: !!_tsProg.ok, error: _tsProg.error || '', n: outN('trendScan', _tsProg.total), ms: _tsProg.elapsedMs || 0,
                          empty: outWhy(_tsProg.total) });
@@ -3515,7 +3517,7 @@ async function scanTrendUniverse(topN) {
     S.trendScanBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：这份榜单到底是哪个收盘日的形态
     freezePublishedPickRows('trendScan',S.trendScan,S.trendScanBasis?.day,{sourceContext:S.trendScanBasis});
     publishIndependentScanObservations('trendScan',S.trendScan,S.trendScanBasis,scanObservationAuthority);
-    tsProgSet({ ok: true, error: '', scanned: files.length, total: out.length, elapsedMs: Date.now() - t0, ver: db.ver || 0 });
+    tsProgSet({ ok: true, error: '', scanned: files.length, total: out.length, elapsedMs: Date.now() - t0, n: db.n, ver: db.ver??null });
     try{sseSend('strategy',{module:'trendScan'});}catch{/* Completed zero and nonzero scans remain authoritative. */}
     console.log(`[trendscan] 全市场 ${files.length} 只票扫描完成，有效 ${out.length} 只，取 TOP ${S.trendScan.length}（${_tsProg.elapsedMs}ms）`);
     return { ok: true, total: out.length, top: S.trendScan.slice(0, 10), prog: _tsProg };
@@ -17348,6 +17350,7 @@ function buildDashboardState(_stEdit = false) {
       //    结果面板永远空白（2026-10-01 联动验证查出）。改面板字段时两端一起改。
       ztPre: (D.ztPre || []).slice(0, 20),
       ztPreProg: _zpProg,
+      ztPreModel: { n: Number.isSafeInteger(ZP_DB?.n)&&ZP_DB.n>0?ZP_DB.n:null, ver:ZP_DB?.ver??null },
       // ⛔ 基准日：这三个池的 price/pct 取自 K 线最后一根，K 线没回填到今天时是【上一交易日收盘】
       //    而同一屏的精选池/涨停池/持仓用的是实时行情 → 一屏两个价。前端必须把这个基准日显示出来，
       //    否则用户无从分辨（与推送文案里的 basisLine 同源同一份对象）。
@@ -17359,11 +17362,10 @@ function buildDashboardState(_stEdit = false) {
         return pick('S').concat(pick('P'));
       })(),
       // 全市场趋势扫描：不依赖任何候选集，用学习模型把全市场筛一遍的结果
-      // ⛔ 2026-10-07 补：前端「全市场趋势扫描」标题行一直在读 s.learnall.n（学习库样本数），
-      //    而本接口从来没下发过 learnall 这个键 —— 面板于是永远显示「学习库 0 条样本」，
-      //    看着像"模型没学"，其实学了几万条。同一个概念在两端对不上：后端叫 zpDb().n / learn.samples，
-      //    前端叫 learnall.n。这里按前端的口径补发（它驱动的是趋势扫描，样本数就是 ztpre 学习库的 n）。
-      learnall: { n: (zpDb() || {}).n || 0 },
+      // The current cached model and the model used by the last scan can differ.
+      // Reading state must not load, repair or retrain either database.
+      learnall: { n: Number.isSafeInteger(LA_DB?.n)&&LA_DB.n>0?LA_DB.n:null,
+        ver: Number.isSafeInteger(LA_DB?.ver)&&LA_DB.ver>0?LA_DB.ver:null },
       trendScan: (D.trendScan || []).slice(0, 30),
       trendScanProg: _tsProg,
       trendScanBasis: D.trendScanBasis || null,   // 基准日（同上，见 ztPreBasis 注释）
@@ -27705,12 +27707,21 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       const batch=await V6HistoricalRefresh({codes,fetchKline:(code,n)=>em.fetchKline(code,n),adapt:V6AdaptCache});
       const accepted=[],rejected=[];
       for(const x of batch.items){
-        if(x.ok){klineSet(x.code,x.kline);accepted.push({code:x.code,lastBarDate:x.stock.dataAudit.lastBarDate,
-          barAgeDays:x.stock.dataAudit.barAgeDays,rows:x.stock.bars.length});}
-        else rejected.push({code:x.code,reason:x.error});
+        if(!x.ok){rejected.push({code:x.code,reason:x.error});continue;}
+        const prior=S.klines.get(x.code),lastBarDate=x.stock.dataAudit.lastBarDate;
+        const priorDay=prior?.rows?.at(-1)?.date,sourceReceived=x.stock.dataAudit.observedAt;
+        if(priorDay&&(priorDay>lastBarDate||priorDay===lastBarDate&&
+            (prior.receivedAt??_klineAt.get(x.code))>sourceReceived)){
+          rejected.push({code:x.code,reason:'已有更新的日线或接收记录，未覆盖原缓存'});continue;
+        }
+        klineSet(x.code,x.kline);
+        accepted.push({code:x.code,lastBarDate,startedAt:x.startedAt,receivedAt:x.receivedAt,
+          sourceReceivedAt:sourceReceived,provider:x.kline.src??null,priceBasis:x.stock.priceBasis??null,
+          volumeUnit:x.kline.volumeUnit??null,amountMethod:x.kline.amountMethod??null,
+          barAgeDays:x.stock.dataAudit.barAgeDays,rows:x.stock.bars.length});
       }
-      return json(res,{ok:true,verifiedLive:false,source:batch.source,retrievedAt:batch.retrievedAt,
-        requested:batch.requested,success:batch.success,accepted,rejected,warning:batch.warning});
+      return json(res,{ok:true,verifiedLive:false,source:batch.source,startedAt:batch.startedAt,retrievedAt:batch.retrievedAt,
+        requested:batch.requested,success:accepted.length,accepted,rejected,warning:batch.warning});
     }catch(e){return json(res,{ok:false,error:String(e.message||e).slice(0,240)});}})();
   }
   // Cached OHLCV research: no outbound network and no live-price claims.

@@ -46,7 +46,7 @@ async function refreshHistorical({codes,fetchKline,adapt,now=Date.now(),concurre
        const item=adapt(code,k,{cachedAt:observedAt,now:observedAt});
        if(!item?.stock)throw Error(item?.error||'历史数据校验失败');
        attempts.push({provider:provider.name,ok:true,durationMs:Date.now()-started});
-       out[idx]={code,ok:true,kline:k,stock:item.stock,provider:provider.name,attempts};
+       out[idx]={code,ok:true,startedAt:started,receivedAt:observedAt,kline:k,stock:item.stock,provider:provider.name,attempts};
        break;
       }catch(error){
        lastError=error;
@@ -62,7 +62,7 @@ async function refreshHistorical({codes,fetchKline,adapt,now=Date.now(),concurre
  });
  await Promise.all(workers);
  return {requested:unique.length,success:out.filter(x=>x.ok).length,items:out,
-  verifiedLive:false,source:'external-history-fetch-unverified',retrievedAt:now,
+  verifiedLive:false,source:'external-history-fetch-unverified',startedAt:now,retrievedAt:Date.now(),
   warning:'联网历史K线可能延迟或复权不一致；未验证供应商真实性，不是交易所认证实时行情'};
 }
 module.exports={refreshHistorical,boundedFetch};
