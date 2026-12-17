@@ -4305,7 +4305,7 @@ function marketSnapshotRuntime() {
           return history;
         }
       });
-      const options={incremental:true,roster,focus,offset,onBatch:work.onBatch};
+      const options={incremental:true,roster,focus,offset,onBatch:work.onBatch,onPrimary:work.onPrimary};
       offset=(offset+600)%Math.max(1,roster?.codes?.size||6000);
       const rows=await em.fetchAllStocks(options);
       await work.finish();

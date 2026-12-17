@@ -21,6 +21,19 @@ function summarizeChecks(checks){
 function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,candidates,prior,movement}){
  const staged=new Map(),startedAt=clock();
  let batches=0,errors=0,firstReceivedAt=null,lastReceivedAt=null;
+ let attempt=null;
+ function onPrimary(rows,roster,start,end,outcome){
+  if(!Array.isArray(rows)||!(roster?.codes instanceof Set)||!Number.isSafeInteger(start)||start<startedAt||
+    !Number.isSafeInteger(end)||end<start||!['failed','returned'].includes(outcome))return;
+  const seen=new Map(),outside=new Set();
+  for(const row of rows){
+   if(typeof row?.code!=='string'||!/^\d{6}$/.test(row.code))continue;
+   if(!roster.codes.has(row.code)){outside.add(row.code);continue;}
+   seen.set(row.code,seen.has(row.code)?null:row);
+  }
+  attempt={seen,roster,end,summary:{outcome,durationMs:end-start,returned:seen.size,
+   absent:roster.codes.size-seen.size,outside:outside.size}};
+ }
  async function inspect(batch){
   batches++;
   for(const q of batch)if(Number.isSafeInteger(q.receivedAt)&&q.receivedAt>0&&q.receivedAt<=clock()){
@@ -89,7 +102,42 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
      missing:roster.codes.size-covered};
   }else result.listings=null;
   if(result.listings)result.listingWithinWindow=0;
+  const validAt=(row,time)=>{
+   if(!row||!retainableQuote(row)||!Number.isFinite(row.pct))return false;
+   const q=quoteObservationView(row,time);
+   return q.quoteStatus==='recent-unverified'&&!q.missingReason&&q.tradeDate===day;
+  };
+  // Compare with the very same roster object, never a replacement list
+  // of equal length. No ranking, strategy decisions or grants here.
+  const primary=attempt&&result.listings&&attempt.roster===roster&&attempt.end<=at?attempt:null;
+  if(primary){
+   const stats=result.sourceComparison={...primary.summary,primaryFresh:0,primaryUnusable:0,backupRescued:0,
+    duplicatePrimary:0,conflicts:0,outsidePublished:0,backupPublished:0,primaryPublished:0};
+   for(const [code,row] of primary.seen){
+    if(!row)stats.duplicatePrimary++;
+    if(row?.quoteSource==='eastmoney'&&validAt(row,primary.end))stats.primaryFresh++;
+    else stats.primaryUnusable++;
+   }
+  }
   for(const [code,row] of groups){
+   if(primary){
+    const stats=result.sourceComparison;
+    if(!roster.codes.has(code))stats.outsidePublished++;
+    else if(row){
+     const original=primary.seen.get(code);
+     const conflict=q=>q&&(q.sourceConflict===true||q.quoteSourceConflict===true||q.conflict===true||
+       q.quoteStatus==='conflict'||q.evidenceStatus==='conflict'||q.quoteMissingReason==='conflicting-quote-evidence');
+     if(conflict(row)||conflict(original))stats.conflicts++;
+     else if(validAt(row,at)){
+      if(row.quoteSource==='eastmoney')stats.primaryPublished++;
+      if(row.quoteSource==='tencent'){
+       stats.backupPublished++;
+       if(row.receivedAt>=primary.end&&original!==null&&
+        !(original?.quoteSource==='eastmoney'&&validAt(original,primary.end)))stats.backupRescued++;
+      }
+     }
+    }
+   }
    if(!row){result.duplicateCodes++;continue;}
    const view=quoteObservationView(row,at);
    if(view.quoteStatus==='recent-unverified'&&!view.missingReason){
@@ -149,6 +197,6 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   result.notAssessed=groups.size-result.assessedInBatches;
   return {result,prepared};
  }
- return {onBatch,finish:()=>pending,commit};
+ return {onPrimary,onBatch,finish:()=>pending,commit};
 }
 module.exports={createMarketBatchEvidence};

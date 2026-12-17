@@ -146,3 +146,21 @@ test('concurrent batch callbacks serialize history reads and finish waits for bo
  assert.equal(readers,0);
  assert.equal(work.commit(rows,version,at).result.assessedInBatches,2);
 });
+
+test('same roster rescue requires a unique current backup at publication, and excludes conflicts and duplicates',()=>{
+ const work=stage(),codes=Array.from({length:7},(_,i)=>String(600000+i)),roster={codes:new Set(codes),day:'2026-11-16',receivedAt:at};
+ const em=(n,patch)=>quote(codes[n],{quoteSource:'eastmoney',...patch});
+ work.onPrimary([em(0),em(1,{quoteAt:at-16000}),em(2,{sourceConflict:true}),em(3),em(3),quote('000001')],roster,at,at,'returned');
+ const rows=[em(0),quote(codes[1]),quote(codes[2]),quote(codes[3]),quote(codes[4]),quote(codes[5],{quoteAt:at-14999}),quote(codes[6]),quote(codes[6]),quote('000001')];
+ const x=work.commit(rows,version,at+5,roster).result;
+ assert.deepEqual(x.sourceComparison,{outcome:'returned',durationMs:0,returned:4,absent:3,outside:1,primaryFresh:1,primaryUnusable:3,duplicatePrimary:1,backupRescued:2,conflicts:1,outsidePublished:1,backupPublished:3,primaryPublished:1});
+ assert.equal(x.expiry.afterReceipt,1);
+});
+test('deduplicated caller or changed roster cannot backfill a rescue claim',()=>{
+ const roster={codes:new Set(['600000']),day:'2026-11-16',receivedAt:at};
+ for(const received of [false,true]){
+  const w=stage();
+  if(received)w.onPrimary([],roster,at,at,'failed');
+  assert.equal(w.commit([quote()],version,at,{...roster}).result.sourceComparison,undefined);
+ }
+});

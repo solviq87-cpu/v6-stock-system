@@ -205,11 +205,15 @@ async function fetchAllStocksOnce() {
 
   // ② 东财只跑一轮，分页器自带缺页重试。保留两路中覆盖较大的单源快照。
   let eastmoney = [];
+  const primaryStart=Date.now();
   try {
     eastmoney = (await fetchAllStocksEM({probeFirst:!!listed&&options?.incremental===true})) || [];
     if (eastmoney.length >= FULL_MIN_OK && !listed && !options?.incremental) return eastmoney;
     if (eastmoney.length > best.length) best = eastmoney;
   } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction ||= e; lastErr = e; }
+  // Bind the original attempt to this roster. A deduplicated caller with
+  // no receipt cannot claim that the fallback rescued a primary miss.
+  if(listed&&options?.onPrimary)options.onPrimary(eastmoney,roster,primaryStart,Date.now(),lastErr?'failed':'returned');
   // ③ 腾讯使用已缓存的代码清单补价。资金字段仍以东财原记录为依据。
   if (listed || best.length || fs.existsSync(UNIVERSE_CACHE)) {
     try {
@@ -339,9 +343,23 @@ async function fetchAllStocksTx(base, universeRows = base) {
   codes = codes.slice(0, 6000);
   // Reuse only native, current quote rows. Unknown-date list prices still need a quote.
   const emMap = new Map();
-  for (const x of (base || [])) emMap.set(x.code, x);
+  // Pagination can repeat a security. A later page is not proof of a
+  // later original tick. Preserve same-tick disagreement across all copies.
+  for(const x of base||[]){
+    if(!validCode(x?.code))continue;
+    const prev=emMap.get(x.code);
+    if(!prev){emMap.set(x.code,x);continue;}
+    const time=r=>Number.isSafeInteger(r.quoteAt)&&r.quoteAt>0&&Number.isSafeInteger(r.receivedAt)&&
+      r.quoteAt<=r.receivedAt&&r.receivedAt<=Date.now()?r.quoteAt:0;
+    const before=time(prev),next=time(x);
+    if(next>before){emMap.set(x.code,x);continue;}
+    if(next<before)continue;
+    if(hasConflict(prev)||hasConflict(x)||prev.price!==x.price||prev.priceBasis!==x.priceBasis){
+      emMap.set(x.code,{...prev,sourceConflict:true,canTrade:false,canNotify:false});
+    }
+  }
   const originalMap = new Map();
-  for(const row of [...(universeRows||[]),...(base||[])])if(validCode(row?.code))originalMap.set(row.code,row);
+  for(const row of [...(universeRows||[]),...emMap.values()])if(validCode(row?.code))originalMap.set(row.code,row);
   const now = Date.now();
   const quotes = new Map();
   for (const code of codes) {
@@ -352,7 +370,14 @@ async function fetchAllStocksTx(base, universeRows = base) {
   const missing = codes.filter(code => !quotes.has(code));
   if(quotes.size&&options?.onBatch)await options.onBatch([...quotes.values()]);
   const rows = missing.length ? await fetchBatchSnapshotTx(missing,options) : [];
-  for (const row of rows || []) if (!quotes.has(row.code)) quotes.set(row.code, row);
+  for(const row of rows||[]){
+    if(quotes.has(row.code))continue;
+    const primary=emMap.get(row.code);
+    // A spare copy cannot clear a known contradiction at the same instant.
+    if(hasConflict(primary)&&Number.isSafeInteger(primary.quoteAt)&&
+       (!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=primary.quoteAt))continue;
+    quotes.set(row.code,row);
+  }
   // Retained row stamps never change. Reassess freshness after all batches finish.
   const completedAt = Date.now();
   return codes.filter(code => quotes.has(code)||originalMap.has(code)).map(code => {
@@ -368,7 +393,7 @@ async function fetchAllStocksTx(base, universeRows = base) {
     if (r === emMap.get(code)) return quote;
     // 腾讯没有主力净流入，用东财已到手的数据补回去
     const e = emMap.get(r.code);
-    if (!e) return quote;
+    if (!e || hasConflict(e)) return quote;
     const toObservedNumber = v => {
       if (v === null || v === undefined) return null;
       if (typeof v === 'string' && v.trim() === '') return null;
