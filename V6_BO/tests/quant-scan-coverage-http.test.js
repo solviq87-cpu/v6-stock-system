@@ -437,3 +437,42 @@ test('pool failures are neither a zero-hit archive nor a wider board fallback',a
   assert.equal((await f.request('/api/'+path+'?board=main&archiveOnly=1')).body.freezeUnavailable,true);
  }
 });
+
+test('published wash read never starts the producer, even on a miss, forced request or stale publication',async t=>{
+ const f=await fixture(t,`
+  washTrendScan=async()=>{throw Error('unexpected producer');};
+  setTimeout(()=>{
+   for(const board of ['main','gem']){
+    const now=Date.now();
+    _washTrendCache[board]={ts:now,batch:S.stocks,batchAt:S.stocksAt,batchVersion:S.stocksVersion,
+     data:{board,day:'20261116',asOf:now,stockSnapshotAt:S.stocksAt,stockSnapshotVersion:board==='main'?S.stocksVersion:'b'.repeat(64),
+      items:[{code:'600000',price:10}],count:1}};
+   }
+  },0);
+ `);
+ const url='/api/wash-trend?publishedOnly=1&force=1';
+ for(const board of ['all','gem']){
+  const r=await f.request(url+'&board='+board);
+  assert.equal(r.body.status,'not-ready');assert.equal(r.body.count,undefined);
+  assert.match(r.headers['cache-control'],/no-store/);
+ }
+ const r=(await f.request(url+'&board=main')).body;
+ assert.equal(r.snapshotDay,'20261116');assert.equal(r.items[0].code,'600000');
+ assert.equal(r.canNotify,false);assert.equal(r.canTrade,false);assert.equal(r.liveCertified,false);
+ assert.equal((await f.request('/api/wash-trend?archiveOnly=1')).body.freezeUnavailable,true);
+ const viewer=await f.request(url+'&board=main','GET',null,f.viewerToken);
+ assert.ok(viewer.status===403||viewer.body.locked);
+});
+
+test('live pool evidence date follows the original quote publication, never the request or an index',async t=>{
+ const f=await fixture(t,'');
+ const r=(await f.request('/api/quant-picks?max=50')).body;
+ assert.equal(r.snapshotDay,'20261116');
+ assert.equal(r.stockSnapshotVersion,'a'.repeat(64));
+ const old=await fixture(t,`
+  for(const row of S.stocks)row.quoteAt-=3*86400000;
+  S.candidatePool=[{code:'600002',quoteAt:Date.now()-100,price:11,quoteSource:'tencent'}];
+ `);
+ const legacy=(await old.request('/api/quant-picks?max=50')).body;
+ assert.notEqual(legacy.snapshotDay,'20261116');
+});

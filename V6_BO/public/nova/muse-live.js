@@ -443,6 +443,28 @@ function poolReceipt(data,def,box){
  const items=[['来源',text(def[3])],['归档日',text(dateOf(data.snapshotDay))],['冻结',flag(data.marketFrozen)],
   ['保留快照',flag(data.snapshotRetained)],['未获得归档',flag(data.freezeUnavailable)],['板块回退',flag(data.boardFallback)],
   ['来源声明数量',num(data.count)],['说明',text(data.note||data.error)]];
+ if(def[0]==='quant'){
+  const c=data.scanCoverage;
+  items.push(['原行情批次',stamp(data.stockSnapshotAt)],['分析时点',stamp(data.asOf)],
+   ['原批次版本',text(data.stockSnapshotVersion)],['名册摘要',text(c?.rosterHash)],
+   ['名册总数',num(c?.expectedListed)],['名册内缺报',num(c?.listedWithoutSource)],['名册外',num(c?.outsideListing)],
+   ['收到的行情行数',num(c?.receivedRows)],['代码无效',num(c?.invalidIdentifiers)],['重复行',num(c?.duplicateRows)],
+   ['代码存在歧义',num(c?.ambiguousSymbols)],['报价无效',num(c?.invalidQuote)],['不在当前板块',num(c?.outsideBoard)],
+   ['规则排除',num(c?.excludedByPolicy)],['缺历史',num(c?.missingHistory)],['历史无效',num(c?.invalidHistory)],
+   ['实际判断',num(c?.evaluated)],['涨跌幅缺失（可重叠）',num(c?.missingPct)],['换手缺失（可重叠）',num(c?.missingTurnover)],
+   ['时点缺失（可重叠）',num(c?.missingQuoteTime)],['来源缺失（可重叠）',num(c?.missingQuoteSource)],
+   ['历史不足（可重叠）',num(c?.shortHistory)],['换手排名缺失（可重叠）',num(c?.missingTurnoverRank)],
+   ['条件五板块依据',c?.rule5==='available'?'可用':c?.rule5==='not-evaluated'?'未判定':'未知'],
+   ['全市场认证',flag(c?.fullMarketCertified)],['零命中已核实',flag(c?.zeroHitsVerified)]);
+ }
+ if(def[0]==='auction'){
+  const a=data.auctionEvidence;
+  items.push(['竞价归属日',text(dateOf(a?.auctionDay))],['行情归属日',text(dateOf(a?.stockSnapshotDay))],
+   ['竞价阶段',num(a?.phase)],['来源时间',stamp(a?.providerQuoteAt)],['采集时间',stamp(a?.capturedAt)],
+   ['可用于竞价判断',flag(a?.eligibleForAuctionEvidence)],['实际成交额认证',flag(a?.executedAmountCertified)],
+   ['实时认证',flag(a?.verifiedLive)],['核验依据',text(a?.reason)]);
+ }
+ if(data.publishedOnly)items.push(['采集批次',stamp(data.stockSnapshotAt)],['批次版本',text(data.stockSnapshotVersion)],['分析时点',stamp(data.asOf)],['实时认证','否，仅供观察']);
  if(def[0]==='matches')items.push(['快照标识',text(data.snapshotId)],['已扫描',num(data.totalScanned)],['股票范围',num(data.totalStocks)],
   ['信号数',num(data.totalSignals)],['还有分页',flag(data.hasMore)],['当前范围完整',flag(data.completeForScope)],['实时认证',flag(data.liveCertified)]);
  if(def[0]==='preseal')items.push(['交易日',text(dateOf(data.day))],['封板数',num(data.sealedN)],['前哨数',num(data.preN)],['原始比例',num(data.preRate)]);
@@ -457,10 +479,12 @@ function poolReadout(data,def,box){
  const raw=rowsFrom(data);
  const message=msg=>{box.textContent=msg+' · '+def[1]+' · '+def[3]};
  if(data.freezeUnavailable===true)return message(data.note||'当日尚无盘中归档');
+ if(def[0]==='auction'&&data.auctionEvidence?.stale===true&&!state.closeSession)
+  return message(data.auctionEvidence.reason||'竞价依据待核实，暂不作为当日结果');
  if(!day||scope.state==='date-conflict'||day>state.marketClock.day)return message(raw.length?'日期缺失或冲突，已隔离':'缺可验证日期和扫描回执，不能判作零命中');
  const items=sameDayRows(raw,day);
  const rejected=raw.length-items.length;
- if(!items.length)return message(rejected?'存在重复、冲突或跨日记录，未作为有效结果':data.completeForScope===true&&data.count===0&&!data.boardFallback?day+' · 本次已完成范围内零命中':data.note||'未取得完整扫描回执，不能判作零命中');
+ if(!items.length)return message(rejected?'存在重复、冲突或跨日记录，未作为有效结果':data.completeForScope===true&&data.count===0&&!data.boardFallback&&(def[0]!=='quant'||data.scanCoverage?.zeroHitsVerified===true)?day+' · 本次已完成范围内零命中':data.note||'未取得完整扫描回执，不能判作零命中');
  const provider=archive?state.ztReviewPoolMeta?.source:def[3];
  selection=items.map(r=>({...r,fromPool:def[1],poolSource:provider,poolDay:day,archive}));
  const held=items.filter(r=>r.heldRecord||r.currentSourceConfirmed===false).length;
@@ -471,7 +495,7 @@ function poolReadout(data,def,box){
  const stats=archive?kv([['无开板记录（次数为零）',known.filter(r=>r.breakCount===0).length+' / '+known.length+' 只有次数数据'],
   ['开板后回封',known.filter(r=>r.breakCount>0).length+' 只'],['封单合计',seals.length?num(seals.reduce((a,r)=>a+r.sealAmount,0),' 元')+'（'+seals.length+' 只）':'未知']]):'';
  box.innerHTML='<p class="hint">'+day+' · '+text(provider)+' · 可查看 '+items.length+' 只 · 排除 '+rejected+' 条'+
-  (held?' · '+held+' 条为保留档案，启动后未复核':'')+(scope.state==='historical'?' · 历史交易日':'')+'</p>'+stats+
+  (data.publishedOnly?' · '+stamp(data.asOf)+' 观察记录，非实时价格':'')+(held?' · '+held+' 条为保留档案，启动后未复核':'')+(scope.state==='historical'?' · 历史交易日':'')+'</p>'+stats+
   '<div class="acts"><input id="poolFind" aria-label="池内搜索" placeholder="代码或名称"><select id="poolSector" aria-label="板块筛选"><option value="">全部板块</option></select>'+
   '<select id="poolOrder" aria-label="池内排序"><option value="original">来源顺序</option><option value="pct">涨幅从高到低</option><option value="sealAmount">封单从高到低</option></select></div><p class="hint" id="poolCount"></p><div id="poolRows"></div>';
  const find=$('#poolFind'),group=$('#poolSector'),order=$('#poolOrder');
@@ -501,9 +525,8 @@ async function readPool(){
    data=state.closeSession.cards?.[id];
    if(!data){box.textContent='收盘快照未包含此池，未触发主动扫描。';return}
   }else{
-   if(id==='wash'){box.textContent='此接口缓存未命中时可能触发通知。只读模式仅读取已有归档。';return}
    poolFlight=new AbortController();
-   data=await api(path+(id==='matches'?'?limit=50':'?board=all&max=50'),{signal:poolFlight.signal,timeoutMs:60000});
+   data=await api(path+(id==='matches'?'?limit=50':id==='wash'?'?publishedOnly=1&board=all&max=30':'?board=all&max=50'),{signal:poolFlight.signal,timeoutMs:60000});
    if(turn!==request)return;
   }
   // Restore only the single last page set, and only after checking the

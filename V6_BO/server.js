@@ -13627,6 +13627,17 @@ function marketCardResponse(kind,board,value,max){const context=marketCardContex
     // The display overlay belongs to the live HTTP response only, after the
     // original (unmodified) research result has been archived.
     const batch=boardQuotePublication();
+    // A current index or an older candidate list cannot date a stock scan.
+    // Attach the live session only to the exact source publication. Keep
+    // archive metadata and existing per-security clocks unchanged.
+    if(['quant','intraday','auction','wash'].includes(kind)&&value?.snapshotDay==null&&
+      !value?.isSnapshot&&!value?.marketFrozen&&!value?.snapshotRetained&&!value?.frozen&&!value?.error&&
+      value?.stockSnapshotAt===batch.at&&Number.isSafeInteger(batch.at)&&batch.at>0&&
+      batch.at<=value.asOf&&value.asOf<=Date.now()&&value.stockSnapshotVersion===batch.version&&
+      typeof batch.version==='string'&&/^[a-f0-9]{64}$/.test(batch.version)&&
+      (value.day==null||value.day===context.session.day)&&
+      require('./src/core/market-display-snapshot').originalQuoteDay({stocks:batch.rows},Date.now())===context.session.day)
+      value={...value,snapshotDay:context.session.day};
     if(kind==='quant')value=require('./src/core/quote-observation-view').quantVolumeAtRead(value,Date.now());
     return require('./src/core/dashboard-view').projectMarketCardQuotes(kind,value,
       {stocks:batch.rows,stocksAt:batch.at,stocksVersion:batch.version,klines:S.klines,measureSession});
@@ -15744,6 +15755,8 @@ async function intradayStrongScan(opts = {}) {
       asOf: now,
       board,
       status: top.length ? 'ready' : 'empty',
+      stockSnapshotAt:Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null,
+      stockSnapshotVersion:typeof sourceVersion==='string'&&/^[a-f0-9]{64}$/.test(sourceVersion)?sourceVersion:null,
       count: top.length,
       total: candidates.length,
       items: top,
@@ -16691,9 +16704,11 @@ function _washTrendPersist() {
 }
 async function washTrendScan(opts = {}) {
   const max = Math.min(30, Math.max(1, opts.max || 10));
-  const force = opts.force || false;
+  // A page can request analysis, but delivery belongs to the scheduler.
+  const interactive=opts.interactive===true;
   const board = ['main', 'gem'].includes(opts.board) ? opts.board : 'all';
   const cache = _washTrendCache[board] || (_washTrendCache[board] = { ts: 0, data: null, busy: false });
+  const force=opts.force===true||(!interactive&&cache.awaitingProducer===true);
   const now = Date.now();
   const sourceBatch=S.stocks, sourceAt=S.stocksAt, sourceVersion=S.stocksVersion;
   const batchCurrent=()=>S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
@@ -16719,7 +16734,7 @@ async function washTrendScan(opts = {}) {
   const ds = todayStr();
   if (_washTrendPushDay !== ds) { _washTrendPushDay = ds; _washTrendPushed.clear(); }
   const publishRepairChanges = (events, limit = WASH_TREND_MAX_PUSH) => {
-    if (board !== 'all' || isReplica() || !isDataWindow()) return 0;
+    if (interactive || board !== 'all' || isReplica() || !isDataWindow()) return 0;
     let pushed = 0;
     const producer = require('./src/server/assistant-repair-pattern-producer');
     for (const event of events || []) {
@@ -17024,13 +17039,13 @@ async function washTrendScan(opts = {}) {
     S.washTrend = data;
     if (S.nextplan?.plan?.repairResearch) S.nextplan.plan.repairResearch = RepairPlans.reconcileRepairPlans(
       S.nextplan.plan.repairResearch, captured.signals, {now: Date.now()});
-    cache.ts = now; cache.data = data;
+    cache.ts = now; cache.data = data; cache.awaitingProducer=interactive;
     cache.batch=sourceBatch; cache.batchAt=sourceAt; cache.batchVersion=sourceVersion;   // busy 释放走外层 finally（锁配对守门只认 finally）
     if (data.frozen) _washTrendPersist();   // kj：收盘后冷启动补算的冻结结果直接落盘
 
     // 新命中私密推送（当日按代码去重、单次限量、仅主实例+数据窗口内；观察池提示非买入建议）
     // ⛔ 只在「全部」口径推送（ki 轮）：板块切换扫描不重复外发，与竞价共振 Top3 只在默认口径同纪律
-    if (board === 'all' && !isReplica() && isDataWindow()) {
+    if (!interactive && board === 'all' && !isReplica() && isDataWindow()) {
       let pushed = flushRepairChanges(captured.changes);
       for (const x of top) {
         if (pushed >= WASH_TREND_MAX_PUSH) break;
@@ -28517,14 +28532,33 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const max = Math.min(30, Math.max(1, +(u.searchParams.get('max') || 12)));   // kt：默认展示 10→12 治池小
     const board = ['main', 'gem'].includes(u.searchParams.get('board')) ? u.searchParams.get('board') : 'all';
     if(archiveOnly)return replyArchive('wash');
+    if(u.searchParams.has('publishedOnly')){
+      res.setHeader('Cache-Control','private, no-store');
+      if(req.method!=='GET')return json(res,{ok:false,error:'已发布结果仅供读取'});
+      const session=marketDisplaySession();
+      if(!session.trading)return json(res,closedMarketCard('wash',board,max));
+      const cache=_washTrendCache[board],d=cache?.data,now=Date.now();
+      if(!d||d.board!==board||d.day!==session.day||d.frozen||d.ok===false||d.status==='unavailable'||
+        !Number.isSafeInteger(d.asOf)||d.asOf>now||now-d.asOf>=WASH_TREND_CACHE_MS||
+        !Number.isSafeInteger(d.stockSnapshotAt)||d.stockSnapshotAt<=0||d.stockSnapshotAt>d.asOf||
+        typeof d.stockSnapshotVersion!=='string'||!/^[a-f0-9]{64}$/.test(d.stockSnapshotVersion)||
+        d.stockSnapshotVersion!==S.stocksVersion||d.stockSnapshotAt!==S.stocksAt||
+        !boardQuotePublicationCurrent({rows:cache.batch,at:cache.batchAt,version:cache.batchVersion})||
+        !Array.isArray(d.items)||d.items.length!==d.count||
+        require('./src/core/market-display-snapshot').originalQuoteDay({stocks:S.stocks},now)!==session.day)
+        return json(res,{status:'not-ready',items:[],board,completeForScope:false,canTrade:false,canNotify:false,
+          note:'尚无同批次洗盘观察结果，等待后台发布，未触发扫描或通知'});
+      return json(res,{...d,items:d.items.slice(0,max),snapshotDay:session.day,publishedOnly:true,
+        marketFrozen:false,canTrade:false,canNotify:false,liveCertified:false});
+    }
     if(retainMarketCardResponse(res,'wash',board,max))return json(res,closedMarketCard('wash',board,max));
     (async () => {
       try {
-        let d = await washTrendScan({ force, max, board });
+        let d = await washTrendScan({ force, max, board, interactive:true });
         // lp：主板/创业板视图无票时自动回退全板块（弱势日板块闸+资金闸叠加常把单板块清空），note 明示
         if (d && !d.locked && d.ok!==false && d.completeForScope!==false && !['computing','error','unavailable'].includes(d.status) && Array.isArray(d.items) && !d.items.length && d.count===0 && board !== 'all') {
-          d = await washTrendScan({ force: false, max, board: 'all' });
-          if (d && !d.locked) { d.boardFallback = true; d.note = (d.note || '') + '（' + board + ' 视图无命中，已回退全板块）'; }
+          d = await washTrendScan({ force: false, max, board: 'all', interactive:true });
+          if (d && !d.locked && d.ok!==false && d.completeForScope!==false) d={...d,boardFallback:true,note:(d.note||'')+'（'+board+' 视图无命中，已回退全板块）'};
         }
         json(res, d);
       }
