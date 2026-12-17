@@ -28511,14 +28511,23 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const cursor = u.searchParams.get('cursor') || '';
     return json(res, v6MatchesSnapshotStore.page({ limit, cursor }));
   }
+  // Keep the GET observation path separate from an editor's explicit scan.
+  let poolLimit;
+  if (['/api/quant-picks','/api/auction-resonance','/api/intraday-strong','/api/wash-trend','/api/wash-trend/published'].includes(p)) {
+    const wash = p.startsWith('/api/wash-trend');
+    if ((req.method === 'POST' || wash) && !requireEditor(res, req.__tok, req)) return;
+    const limits = u.searchParams.getAll('max');
+    const size = limits.length === 0 ? (wash ? 12 : 20)
+      : limits.length === 1 && /^\d+$/.test(limits[0]) ? Number(limits[0]) : NaN;
+    if (!Number.isSafeInteger(size) || size < 1 || (req.method === 'POST' && u.searchParams.has('archiveOnly'))) {
+      res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:req.method === 'POST' && u.searchParams.has('archiveOnly') ? '历史查档仅供读取' : '请提供正整数条数'}));
+    }
+    poolLimit = Math.min(wash ? 30 : 50, size);
+  }
   if (p === '/api/quant-picks') {
     const force = isEditorReq(req) && ((u.searchParams.get('force') === '1') || (req.method === 'POST'));
-    const requestedMax=Number(u.searchParams.get('max')||20);
-    if(!Number.isSafeInteger(requestedMax)||requestedMax<1){
-      res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
-      return res.end(JSON.stringify({ok:false,error:'请提供正整数条数'}));
-    }
-    const max = Math.min(50,requestedMax);
+    const max = poolLimit;
     const board = ['main', 'gem'].includes(u.searchParams.get('board')) ? u.searchParams.get('board') : 'all';
     if(archiveOnly)return replyArchive('quant');
     if(retainMarketCardResponse(res,'quant',board,max))return json(res,closedMarketCard('quant',board,max));
@@ -28537,7 +28546,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   // ju 轮：force 重算同样收回给开发者（理由同上）
   if (p === '/api/auction-resonance') {
     const force = isEditorReq(req) && ((u.searchParams.get('force') === '1') || (req.method === 'POST'));
-    const max = Math.min(50, Math.max(1, +(u.searchParams.get('max') || 20)));
+    const max = poolLimit;
     const board = ['main', 'gem'].includes(u.searchParams.get('board')) ? u.searchParams.get('board') : 'all';
     if(archiveOnly)return replyArchive('auction');
     const session=marketDisplaySession(),closedDay=require('./src/core/closing-card-snapshot').closeDisplayDay(session,previousResearchDay);
@@ -28588,12 +28597,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   }
   if (p === '/api/intraday-strong') {
     const force = isEditorReq(req) && ((u.searchParams.get('force') === '1') || (req.method === 'POST'));
-    const requestedMax=Number(u.searchParams.get('max')||20);
-    if(!Number.isSafeInteger(requestedMax)||requestedMax<1){
-      res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
-      return res.end(JSON.stringify({ok:false,error:'请提供正整数条数'}));
-    }
-    const max=Math.min(50,requestedMax);
+    const max = poolLimit;
     const board = ['main', 'gem'].includes(u.searchParams.get('board')) ? u.searchParams.get('board') : 'all';
     if(archiveOnly)return replyArchive('intraday');
     if(retainMarketCardResponse(res,'intraday',board,max))return json(res,closedMarketCard('intraday',board,max));
@@ -28609,7 +28613,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (p === '/api/wash-trend' || p === '/api/wash-trend/published') {
     if (!isEditorReq(req)) return json(res, { locked: true, note: '洗盘趋势仅开发者可见' });
     const force = (u.searchParams.get('force') === '1') || (req.method === 'POST');
-    const max = Math.min(30, Math.max(1, +(u.searchParams.get('max') || 12)));   // kt：默认展示 10→12 治池小
+    const max = poolLimit;
     const board = ['main', 'gem'].includes(u.searchParams.get('board')) ? u.searchParams.get('board') : 'all';
     if(archiveOnly)return replyArchive('wash');
     if(p==='/api/wash-trend/published'||u.searchParams.has('publishedOnly')){

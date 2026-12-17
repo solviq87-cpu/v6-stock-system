@@ -453,7 +453,7 @@
 80.p,原452,DTL,全系统最终实验评价 · 上述每项均有实际运行能力及可追溯证据，不能只有报告,处理中, ,持续执行本附件明确可做事项；其余据真实数据/owner解除条件接续，不能虚称全部独立工作已收口
 C01,今日,P0-03,刷新与时点状态胶囊 · 交易日、行情时点、收件时间分列，切后台再返回不能刷新旧时点,处理中,9947703 双端读屏 2 行，断网恢复、时点保留。缺跨日和连续盘中证据。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
 C02,今日,P0-03,市场脉冲 · 同一批次核对两端指数、涨跌家数、样本范围和更新时间，缺数保留未判定,处理中,9947703 双端读屏 3 行，实点四指数，原时点价格和前收双宽度一致，均已过期。隔离环境另验断网不填旧值。同日 5581 只，手 4964 股 617，展开八字段和报零股票，点进 301611。未通过盘中覆盖验收。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
-C03,今日,P0-03,机会池（七池） · 七池分别核日期、状态、分母、分页与去重。锁页、未发布、快照和零命中可区分,处理中,9947703 双端读屏 4 行，51cb554 隔离时钟验证已发布洗盘只读无通知、量化批次分母与竞价缺档原因。未用作盘中验收。c366107 版 22 池只读及编辑实点。隔离异常不报零，不写收盘，按时钟与版本失效旧缓存。六池原接口缺归档，全部命中未运行。隔离工程 111 条分页、末条进出、筛选回到 1 / 111。未有实盘分页。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C03,今日,P0-03,机会池（七池） · 七池分别核日期、状态、分母、分页与去重。锁页、未发布、快照和零命中可区分,处理中,9947703 双端读屏 4 行，51cb554 隔离时钟验证已发布洗盘只读无通知、量化批次分母与竞价缺档原因。未用作盘中验收。c366107 版 22 池只读及编辑实点。隔离异常不报零，不写收盘，按时钟与版本失效旧缓存。六池原接口缺归档，全部命中未运行。隔离工程 111 条分页、末条进出、筛选回到 1 / 111。未有实盘分页。 ui74blog 原Nova双宽度隔离故障注入，切板清除旧依据及下一页。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
 C04,今日,P0-03,竞价复盘 · 同代码与竞价日核对冻结信号、日线字段和下个交易日，缺档显示原因,处理中,9947703 双端读屏 5 行，读取竞价流水并查 000586 12/17。HTTP 200、业务明确缺信号档案。未验下一日。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
 C05,今日,P0-03,全局搜索 · 保留六位代码前导零，快速连搜只显示最后一次的结果,处理中,9947703 双端读屏 6 行，000586 历史日线、切月清空、换股重查已操作。当前观察与前复权图表分列。其他股票及真机待核。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
 C06,今日,P0-03,个股详情 · 日线与标注按所选日期对齐。无成交量或资金流保持未知，只读不展示私有成交,处理中,9947703 双端读屏 7 行，四股 484 根，480 对前复权日线独立校验涨跌幅与振幅。修正 000001 的 1.875% 舍入。日线金额仍为估算，另列同日来源报送值。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
@@ -794,15 +794,15 @@ FD183,今日,P0-02,C03 GET /api/quant-picks marketFrozen,处理中,字段实测 
 FD184,今日,P0-02,C03 GET /api/quant-picks freezeUnavailable,处理中,字段实测 185 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
 FD185,今日,P0-02,C03 GET /api/quant-picks snapshotRetained,处理中,字段实测 186 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
 FD186,今日,P0-02,C03 GET /api/quant-picks snapshotDay,处理中,字段实测 187 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD187,今日,P0-02,C03 POST /api/quant-picks items[],未见启动证据,字段实测 188 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD188,今日,P0-02,C03 POST /api/quant-picks count,未见启动证据,字段实测 189 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD189,今日,P0-02,C03 POST /api/quant-picks boardFallback,未见启动证据,字段实测 190 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD190,今日,P0-02,C03 POST /api/quant-picks note,未见启动证据,字段实测 191 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD191,今日,P0-02,C03 POST /api/quant-picks items[].currentCardObservation.quote,未见启动证据,字段实测 192 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD192,今日,P0-02,C03 POST /api/quant-picks marketFrozen,未见启动证据,字段实测 193 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD193,今日,P0-02,C03 POST /api/quant-picks freezeUnavailable,未见启动证据,字段实测 194 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD194,今日,P0-02,C03 POST /api/quant-picks snapshotRetained,未见启动证据,字段实测 195 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD195,今日,P0-02,C03 POST /api/quant-picks snapshotDay,未见启动证据,字段实测 196 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
+FD187,今日,P0-02,C03 POST /api/quant-picks items[],处理中,probe74log 编辑隔离空目录盘后 POST max=50 · items[]=空列表，缺档不能判零,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD188,今日,P0-02,C03 POST /api/quant-picks count,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · count=未返回，未知,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD189,今日,P0-02,C03 POST /api/quant-picks boardFallback,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · boardFallback=未返回，未验证回退,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD190,今日,P0-02,C03 POST /api/quant-picks note,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · note=本池尚无盘中归档,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD191,今日,P0-02,C03 POST /api/quant-picks items[].currentCardObservation.quote,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · items[].currentCardObservation.quote=无股票，无法核对报价,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD192,今日,P0-02,C03 POST /api/quant-picks marketFrozen,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · marketFrozen=true,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD193,今日,P0-02,C03 POST /api/quant-picks freezeUnavailable,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · freezeUnavailable=true,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD194,今日,P0-02,C03 POST /api/quant-picks snapshotRetained,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · snapshotRetained=false,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD195,今日,P0-02,C03 POST /api/quant-picks snapshotDay,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · snapshotDay=null，无归档日,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
 FD196,今日,P0-02,C03 GET /api/auction-resonance items[],处理中,字段实测 197 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
 FD197,今日,P0-02,C03 GET /api/auction-resonance count,处理中,字段实测 198 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
 FD198,今日,P0-02,C03 GET /api/auction-resonance boardFallback,处理中,字段实测 199 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
@@ -812,15 +812,15 @@ FD201,今日,P0-02,C03 GET /api/auction-resonance marketFrozen,处理中,字段�
 FD202,今日,P0-02,C03 GET /api/auction-resonance freezeUnavailable,处理中,字段实测 203 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
 FD203,今日,P0-02,C03 GET /api/auction-resonance snapshotRetained,处理中,字段实测 204 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
 FD204,今日,P0-02,C03 GET /api/auction-resonance snapshotDay,处理中,字段实测 205 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD205,今日,P0-02,C03 POST /api/auction-resonance items[],未见启动证据,字段实测 206 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD206,今日,P0-02,C03 POST /api/auction-resonance count,未见启动证据,字段实测 207 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD207,今日,P0-02,C03 POST /api/auction-resonance boardFallback,未见启动证据,字段实测 208 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD208,今日,P0-02,C03 POST /api/auction-resonance note,未见启动证据,字段实测 209 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD209,今日,P0-02,C03 POST /api/auction-resonance items[].currentCardObservation.quote,未见启动证据,字段实测 210 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD210,今日,P0-02,C03 POST /api/auction-resonance marketFrozen,未见启动证据,字段实测 211 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD211,今日,P0-02,C03 POST /api/auction-resonance freezeUnavailable,未见启动证据,字段实测 212 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD212,今日,P0-02,C03 POST /api/auction-resonance snapshotRetained,未见启动证据,字段实测 213 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD213,今日,P0-02,C03 POST /api/auction-resonance snapshotDay,未见启动证据,字段实测 214 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
+FD205,今日,P0-02,C03 POST /api/auction-resonance items[],处理中,probe74log 编辑隔离空目录盘后 POST max=50 · items[]=空列表，缺档不能判零,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD206,今日,P0-02,C03 POST /api/auction-resonance count,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · count=未返回，未知,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD207,今日,P0-02,C03 POST /api/auction-resonance boardFallback,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · boardFallback=未返回，未验证回退,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD208,今日,P0-02,C03 POST /api/auction-resonance note,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · note=本池尚无盘中归档,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD209,今日,P0-02,C03 POST /api/auction-resonance items[].currentCardObservation.quote,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · items[].currentCardObservation.quote=无股票，无法核对报价,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD210,今日,P0-02,C03 POST /api/auction-resonance marketFrozen,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · marketFrozen=true,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD211,今日,P0-02,C03 POST /api/auction-resonance freezeUnavailable,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · freezeUnavailable=true,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD212,今日,P0-02,C03 POST /api/auction-resonance snapshotRetained,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · snapshotRetained=false,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD213,今日,P0-02,C03 POST /api/auction-resonance snapshotDay,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · snapshotDay=null，无归档日,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
 FD214,今日,P0-02,C03 GET /api/preseal day,处理中,字段实测 215 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
 FD215,今日,P0-02,C03 GET /api/preseal sealedN,处理中,字段实测 216 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
 FD216,今日,P0-02,C03 GET /api/preseal preN,处理中,字段实测 217 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
@@ -841,15 +841,15 @@ FD230,今日,P0-02,C03 GET /api/intraday-strong marketFrozen,处理中,字段实
 FD231,今日,P0-02,C03 GET /api/intraday-strong freezeUnavailable,处理中,字段实测 232 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
 FD232,今日,P0-02,C03 GET /api/intraday-strong snapshotRetained,处理中,字段实测 233 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
 FD233,今日,P0-02,C03 GET /api/intraday-strong snapshotDay,处理中,字段实测 234 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD234,今日,P0-02,C03 POST /api/intraday-strong items[],未见启动证据,字段实测 235 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD235,今日,P0-02,C03 POST /api/intraday-strong count,未见启动证据,字段实测 236 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD236,今日,P0-02,C03 POST /api/intraday-strong boardFallback,未见启动证据,字段实测 237 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD237,今日,P0-02,C03 POST /api/intraday-strong note,未见启动证据,字段实测 238 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD238,今日,P0-02,C03 POST /api/intraday-strong items[].currentCardObservation.quote,未见启动证据,字段实测 239 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD239,今日,P0-02,C03 POST /api/intraday-strong marketFrozen,未见启动证据,字段实测 240 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD240,今日,P0-02,C03 POST /api/intraday-strong freezeUnavailable,未见启动证据,字段实测 241 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD241,今日,P0-02,C03 POST /api/intraday-strong snapshotRetained,未见启动证据,字段实测 242 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD242,今日,P0-02,C03 POST /api/intraday-strong snapshotDay,未见启动证据,字段实测 243 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
+FD234,今日,P0-02,C03 POST /api/intraday-strong items[],处理中,probe74log 编辑隔离空目录盘后 POST max=50 · items[]=空列表，缺档不能判零,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD235,今日,P0-02,C03 POST /api/intraday-strong count,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · count=未返回，未知,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD236,今日,P0-02,C03 POST /api/intraday-strong boardFallback,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · boardFallback=未返回，未验证回退,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD237,今日,P0-02,C03 POST /api/intraday-strong note,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · note=本池尚无盘中归档,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD238,今日,P0-02,C03 POST /api/intraday-strong items[].currentCardObservation.quote,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · items[].currentCardObservation.quote=无股票，无法核对报价,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD239,今日,P0-02,C03 POST /api/intraday-strong marketFrozen,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · marketFrozen=true,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD240,今日,P0-02,C03 POST /api/intraday-strong freezeUnavailable,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · freezeUnavailable=true,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD241,今日,P0-02,C03 POST /api/intraday-strong snapshotRetained,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · snapshotRetained=false,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD242,今日,P0-02,C03 POST /api/intraday-strong snapshotDay,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · snapshotDay=null，无归档日,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
 FD243,今日,P0-02,C03 GET /api/wash-trend items[],处理中,字段实测 244 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
 FD244,今日,P0-02,C03 GET /api/wash-trend count,处理中,字段实测 245 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
 FD245,今日,P0-02,C03 GET /api/wash-trend boardFallback,处理中,字段实测 246 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
@@ -858,14 +858,14 @@ FD247,今日,P0-02,C03 GET /api/wash-trend marketFrozen,处理中,字段实测 2
 FD248,今日,P0-02,C03 GET /api/wash-trend freezeUnavailable,处理中,字段实测 249 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
 FD249,今日,P0-02,C03 GET /api/wash-trend snapshotRetained,处理中,字段实测 250 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
 FD250,今日,P0-02,C03 GET /api/wash-trend snapshotDay,处理中,字段实测 251 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD251,今日,P0-02,C03 POST /api/wash-trend items[],未见启动证据,字段实测 252 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD252,今日,P0-02,C03 POST /api/wash-trend count,未见启动证据,字段实测 253 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD253,今日,P0-02,C03 POST /api/wash-trend boardFallback,未见启动证据,字段实测 254 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD254,今日,P0-02,C03 POST /api/wash-trend note,未见启动证据,字段实测 255 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD255,今日,P0-02,C03 POST /api/wash-trend marketFrozen,未见启动证据,字段实测 256 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD256,今日,P0-02,C03 POST /api/wash-trend freezeUnavailable,未见启动证据,字段实测 257 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD257,今日,P0-02,C03 POST /api/wash-trend snapshotRetained,未见启动证据,字段实测 258 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
-FD258,今日,P0-02,C03 POST /api/wash-trend snapshotDay,未见启动证据,字段实测 259 行 · 未提交 · 联调未提交。需隔离写回核验，外发与现场操作另授权。,核对原值、计算口径、时间、页面展示、缺值与真零
+FD251,今日,P0-02,C03 POST /api/wash-trend items[],处理中,probe74log 编辑隔离空目录盘后 POST max=50 · items[]=空列表，缺档不能判零,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD252,今日,P0-02,C03 POST /api/wash-trend count,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · count=未返回，未知,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD253,今日,P0-02,C03 POST /api/wash-trend boardFallback,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · boardFallback=未返回，未验证回退,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD254,今日,P0-02,C03 POST /api/wash-trend note,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · note=本池尚无盘中归档,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD255,今日,P0-02,C03 POST /api/wash-trend marketFrozen,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · marketFrozen=true,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD256,今日,P0-02,C03 POST /api/wash-trend freezeUnavailable,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · freezeUnavailable=true,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD257,今日,P0-02,C03 POST /api/wash-trend snapshotRetained,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · snapshotRetained=false,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+FD258,今日,P0-02,C03 POST /api/wash-trend snapshotDay,处理中,probe74log 编辑隔离空目录盘后 POST max=50 · snapshotDay=null，无归档日,未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
 FD259,今日,P0-02,C07、C25 GET /api/config revision,处理中,字段实测 260 行 · 原 GET 请求 · 尚未逐项核实页面对应值,核对原值、计算口径、时间、页面展示、缺值与真零
 FD260,今日,P0-02,C07、C25 GET /api/config writable,处理中,字段实测 261 行 · 原 GET 请求 · 尚未逐项核实页面对应值,核对原值、计算口径、时间、页面展示、缺值与真零
 FD261,今日,P0-02,C07、C25 GET /api/config investmentAssistant,处理中,字段实测 262 行 · 原 GET 请求 · 尚未逐项核实页面对应值,核对原值、计算口径、时间、页面展示、缺值与真零
@@ -878,7 +878,7 @@ FD267,今日,P0-02,C07、C25 POST /api/config cfgSet,处理中,字段实测 268 
 FD268,今日,P0-02,C07、C25 POST /api/config cfgRange,处理中,字段实测 269 行 · 隔离原界面 POST · 临时服务原页面操作，见隔离回执。无实盘、真实收件或真实权限证据。,核对原值、计算口径、时间、页面展示、缺值与真零
 RT001,今日,P0-04,/api/analyze 路由权限及异常边界 GET M,处理中,105原路由 4 行 · 只读 GET 200、编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT002,今日,P0-04,/api/auction-log 路由权限及异常边界 GET V,处理中,105原路由 5 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT003,今日,P0-04,/api/auction-resonance 路由权限及异常边界 GET M、POST E,处理中,105原路由 6 行 · 只读 GET 200、编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT003,今日,P0-04,/api/auction-resonance 路由权限及异常边界 GET M、POST E,处理中,105原路由 6 行 · 只读 GET 200、编辑 GET 200。probe74log 只读POST明确拒绝，编辑无效条数400，盘后无归档未返回命中数。,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT004,今日,P0-04,/api/auction-review 路由权限及异常边界 GET V,处理中,105原路由 7 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT005,今日,P0-04,/api/auth/code 路由权限及异常边界 POST E,处理中,sec16b 原身份页面签码、兑换、改密和新登录，缺完整权限矩阵,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT006,今日,P0-04,/api/backtest 路由权限及异常边界 POST E,未见启动证据,105原路由 9 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
@@ -894,7 +894,7 @@ RT015,今日,P0-04,/api/fast-stock-moves 路由权限及异常边界 GET M,未�
 RT016,今日,P0-04,/api/fast-stock-moves/watch 路由权限及异常边界 GET E、POST E,处理中,105原路由 19 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT017,今日,P0-04,/api/holdings 路由权限及异常边界 GET E、POST E,处理中,105原路由 20 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT018,今日,P0-04,/api/holdings/ops 路由权限及异常边界 GET E,未见启动证据,105原路由 21 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT019,今日,P0-04,/api/intraday-strong 路由权限及异常边界 GET M、POST E,处理中,105原路由 22 行 · 只读 GET 200、编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT019,今日,P0-04,/api/intraday-strong 路由权限及异常边界 GET M、POST E,处理中,105原路由 22 行 · 只读 GET 200、编辑 GET 200。probe74log 只读POST明确拒绝，编辑无效条数400，盘后无归档未返回命中数。,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT020,今日,P0-04,/api/investment-assistant 路由权限及异常边界 GET E,处理中,105原路由 23 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT021,今日,P0-04,/api/investment-assistant/history 路由权限及异常边界 GET E,未见启动证据,105原路由 24 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT022,今日,P0-04,/api/kline 路由权限及异常边界 GET V,处理中,105原路由 25 行 · 只读 GET 200、编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
@@ -924,7 +924,7 @@ RT045,今日,P0-04,/api/paper/execution-score 路由权限及异常边界 GET E,
 RT046,今日,P0-04,/api/paper/ledger 路由权限及异常边界 GET E,处理中,105原路由 49 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT047,今日,P0-04,/api/preseal 路由权限及异常边界 GET E,处理中,105原路由 50 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT048,今日,P0-04,/api/push-log 路由权限及异常边界 GET E,处理中,105原路由 51 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT049,今日,P0-04,/api/quant-picks 路由权限及异常边界 GET M、POST E,处理中,105原路由 52 行 · 只读 GET 200、编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT049,今日,P0-04,/api/quant-picks 路由权限及异常边界 GET M、POST E,处理中,105原路由 52 行 · 只读 GET 200、编辑 GET 200。probe74log 只读POST明确拒绝，编辑无效条数400，盘后无归档未返回命中数。,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT050,今日,P0-04,/api/reference-indexes 路由权限及异常边界 GET V,处理中,C02原指数核对 · compareindices、finalindex3000，缺完整权限矩阵,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT051,今日,P0-04,/api/reference-strategy-research 路由权限及异常边界 POST E,未见启动证据,105原路由 54 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT052,今日,P0-04,/api/reference-strategy-stats 路由权限及异常边界 GET V,处理中,105原路由 55 行 · 只读 GET 200、编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
@@ -980,7 +980,7 @@ RT101,今日,P0-04,/api/strategy/dashboard 路由权限及异常边界 GET V,处
 RT102,今日,P0-04,/api/system/readiness 路由权限及异常边界 GET E,未见启动证据,105原路由 105 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT103,今日,P0-04,/api/test-push 路由权限及异常边界 POST E,处理中,cfg17log 原配置读回和临时收件箱，缺完整权限矩阵,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT104,今日,P0-04,/api/v6/matches 路由权限及异常边界 GET V,处理中,105原路由 107 行 · 只读 GET 200、编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT105,今日,P0-04,/api/wash-trend 路由权限及异常边界 GET E、POST E,处理中,105原路由 108 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT105,今日,P0-04,/api/wash-trend 路由权限及异常边界 GET E、POST E,处理中,105原路由 108 行 · 编辑 GET 200。probe74log 只读POST明确拒绝，编辑无效条数400，盘后无归档未返回命中数。,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 POOL01,今日,Muse,01 系统精选 · 智能选股→22池目录→系统精选详情（七大聚合亦可达）,处理中,Muse冻结迁移 44 行 · 池已切换，只有涨停复盘返回可展示记录；22池实点 2 行,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
 POOL02,今日,Muse,02 量化发现 · 智能选股→22池目录→量化发现详情（七大聚合亦可达）,处理中,Muse冻结迁移 45 行 · 池已切换，只有涨停复盘返回可展示记录；22池实点 3 行,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
 POOL03,今日,Muse,03 竞价引力 · 智能选股→22池目录→竞价引力详情（七大聚合亦可达）,处理中,Muse冻结迁移 46 行 · 池已切换，只有涨停复盘返回可展示记录；22池实点 4 行,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零

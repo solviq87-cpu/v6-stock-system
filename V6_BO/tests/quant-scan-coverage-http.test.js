@@ -527,3 +527,24 @@ test('six-rule profit evidence retains precise units, zero and missing after res
   for(const row of rows.slice(4))assert.equal(row.profitRatioBasis,null);
  }
 });
+
+test('four pool POST actions require edit and reject ambiguous limits before invoking any producer',async t=>{
+ const f=await fixture(t,`
+  auctionResonanceScan=intradayStrongScan=washTrendScan=quantPicksScan=async()=>{throw Error('unexpected scan');};
+ `);
+ for(const name of ['quant-picks','auction-resonance','intraday-strong','wash-trend']){
+  const url='/api/'+name;
+  const denied=await f.request(url,'POST',{},f.viewerToken);
+  assert.equal(denied.body.locked,true,name);
+  assert.equal(denied.body.readOnly,true,name);
+  assert.equal(denied.body.items,undefined);
+  const archived=(await f.request(url+'?archiveOnly=1','GET',null,f.viewerToken)).body;
+  assert.equal(name==='wash-trend'?archived.locked:archived.freezeUnavailable,true,name);
+  for(const query of ['max=x','max=1.5','max=0','max=-1','max=5&max=2','max=1e2','archiveOnly=1']){
+   const r=await f.request(url+'?'+query,'POST',{});
+   assert.equal(r.status,400,name+query);
+   assert.equal(r.body.ok,false);
+   assert.equal(r.body.items,undefined);
+  }
+ }
+});
