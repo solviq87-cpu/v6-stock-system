@@ -75,7 +75,7 @@ ok(/function saveAuctionLog\(\)/.test(SRC), 'saveAuctionLog 已定义');
 ok(/auction_log\.json/.test(SRC), '竞价信号留档路径 auction_log.json');
 
 // ═══ dy 轮 #290：前端双口径聚合头（index.html 纯前端聚合，/api/auction-log 契约零改动）═══
-const HTML = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+const HTML = ['assets/app.js','nova/auction-review-summary.mjs'].map(file=>fs.readFileSync(path.join(__dirname,'public',file),'utf8')).join('\n');
 // ① 结构断言
 ok(/function arAggregate\(items\)/.test(HTML), '前端 arAggregate(items) 已定义');
 ok(/function arOutcomeBadges\(o\)/.test(HTML), '前端 arOutcomeBadges(o) 已定义（列表/弹窗共用一份）');
@@ -125,7 +125,9 @@ ok(arOutcomeBadges(null).includes('次日待生成'), '徽章：outcome 缺失�
 ok(arOutcomeBadges({ pending: true }).includes('次日待生成'), '徽章：pending → 次日待生成');
 ok(arOutcomeBadges({ pending: false, nd_limit: true, closePct: 0.11 }).includes('高·触板'), '徽章：最高触板 → 高·触板');
 ok(arOutcomeBadges({ pending: false, nd_p3: true, closePct: 0.01 }).includes('高·+3%'), '徽章：最高+3% → 高·+3%');
-ok(arOutcomeBadges({ pending: false, closePct: -0.02 }).includes('高·&lt;3%'), '徽章：最高<3% → 高·<3%');
+ok(arOutcomeBadges({pending:false,closePct:0}).includes('收·平'),'平盘不是下跌');
+ok(arOutcomeBadges({pending:false,closePct:0}).includes('高·?'),'缺少最高判断不当成小于3%');
+ok(arOutcomeBadges({ pending: false, nd_p3:false, closePct: -0.02 }).includes('高·&lt;3%'), '徽章：最高<3% → 高·<3%');
 ok(arOutcomeBadges({ pending: false, nd_p3: true, closePct: 0.04 }).includes('收·+3%'), '徽章：收盘≥+3% → 收·+3%');
 ok(arOutcomeBadges({ pending: false, nd_p3: true, closePct: 0.008 }).includes('收·涨'), '徽章：收盘小涨 → 收·涨');
 ok(arOutcomeBadges({ pending: false, nd_p3: true, closePct: -0.02 }).includes('收·跌'), '徽章：收盘跌 → 收·跌');
@@ -146,6 +148,10 @@ const IT = [
   mkIt('20261015', 55, { pending: true, reason: 'x', sameDayLimit: null }),
 ];
 const agg = arAggregate(IT);
+const withSub=arAggregate([...IT,{...IT[0],tier:'sub'}]);
+ok(withSub.includes('次强档另列 1 条')&&withSub.includes('50.0%')&&withSub.includes('(2/4)'),'次强档不混入强势档分母');
+ok(arAggregate([{...IT[0],outcome:{...IT[0].outcome,closePct:null}}]).includes('暂无已出次日结果的样本'),'收盘回报缺失不得冒充收跌');
+
 ok(agg.includes('共 6 条留档，其中 4 条已出次日结果'), '样本口径：6 条留档 / 4 条已出结果（pending 剔除）');
 ok(agg.includes('窗口 10-13 ~ 10-15'), '窗口起止按实际数据写明');
 ok(agg.includes('最高≥+3% <b style="color:#c92a2a">50.0%</b> <span class="muted">(2/4)</span>'), '日内最高≥3% = 2/4 = 50.0%');
@@ -181,7 +187,7 @@ ok(arAggregate(IT.filter(x => !x.outcome)).includes('暂无已出次日结果的
 //    ⛔ 加载不了 jsdom 直接红，不静默跳过（判不出不当通过）。
 let JSDOMX;
 try { ({ JSDOM: JSDOMX } = require('jsdom')); }
-catch (_) { ({ JSDOM: JSDOMX } = require('C:/Users/28957/.workbuddy/binaries/node/workspace/node_modules/jsdom')); }
+catch (_) { ({ JSDOM: JSDOMX } = require(require.resolve('jsdom',{paths:[path.resolve(__dirname,'../V6_WEB')]}))); }
 const domX = new JSDOMX('<div id="aggx">' + agg + '</div>');
 const box = domX.window.document.getElementById('aggx');
 const txtX = box.textContent || '';

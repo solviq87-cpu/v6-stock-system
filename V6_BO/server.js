@@ -13196,7 +13196,7 @@ function mergeAuctionLogs(existing, incoming, cap) {
   }
   out.sort((a, b) => String(a.date).localeCompare(String(b.date)));
   const c = typeof cap === 'number' ? cap : 1500;
-  if (out.length > c) out.length = c;
+  if (out.length > c) out.splice(0, out.length - c);
   return out;
 }
 function loadAuctionLog() {
@@ -13204,25 +13204,39 @@ function loadAuctionLog() {
   const file = readJsonSafe(AUCTION_LOG_FILE, 'auction_log.json（竞价信号留档·供复盘）');
   const dur = readJsonSafe(AUCTION_DURABLE_FILE, 'durable/auction_log.json（竞价留档本地耐久副本）');
   const base = Array.isArray(file) ? file : [];
-  const merged = mergeAuctionLogs(base, dur, 1500);
+  const merged = mergeAuctionLogs(base, dur, Infinity);
   _auctionLog = merged;
   // 合并出增量就落盘一次：否则 durable 与主文件会一直分叉，下次启动又要重算，
   // 而且「恢复了 N 条」这件事只活在内存里（§10 教训：改内存≠改磁盘）。
-  if (merged.length > base.length) {
+  const changedWindow = merged.length > base.length && (base.length<1500 || JSON.stringify(merged.slice(-1500))!==JSON.stringify(base));
+  if (changedWindow || base.length>1500) {
     try { saveAuctionLog(); console.log('[durable] 竞价留档启动合并：' + base.length + ' → ' + merged.length + ' 条'); } catch (e) {}
   }
+  if(_auctionLog.length>1500)_auctionLog.splice(0,_auctionLog.length-1500);
   return _auctionLog;
 }
 function mirrorAuctionDurable() {
   try {
     const dir = path.join(__dirname, 'durable');
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    atomicWrite(AUCTION_DURABLE_FILE, JSON.stringify(_auctionLog || []));  // ⛔ 不裁容量：durable 存全量
+    // Never replace the durable history with the bounded display window.
+    const prior = fs.existsSync(AUCTION_DURABLE_FILE) ? JSON.parse(fs.readFileSync(AUCTION_DURABLE_FILE,'utf8')) : [];
+    if(!Array.isArray(prior))throw Error('竞价历史格式无效，保留原件');
+    const history = mergeAuctionLogs(prior,_auctionLog,Infinity);
+    if(!atomicWrite(AUCTION_DURABLE_FILE,JSON.stringify(history)))throw Error('竞价历史写入失败');
+    return true;
   } catch (e) { console.error('[durable] 竞价留档镜像失败（本地耐久降级，不影响主流程）:', (e && e.message) || e); }
 }
 function saveAuctionLog() {
-  const _o = atomicWrite(AUCTION_LOG_FILE, JSON.stringify(_auctionLog));
-  mirrorAuctionDurable();
+  // A previous degraded save may have preserved more than the display window.
+  if(fs.existsSync(AUCTION_LOG_FILE)){
+    const stored=readJsonSafe(AUCTION_LOG_FILE,'auction_log.json');
+    if(Array.isArray(stored)&&stored.length>1500)_auctionLog=mergeAuctionLogs(stored,_auctionLog,Infinity);
+  }
+  const mirrored = mirrorAuctionDurable();
+  // If the mirror is unavailable keep the untrimmed primary recoverable.
+  const _o = atomicWrite(AUCTION_LOG_FILE, JSON.stringify(mirrored ? _auctionLog.slice(-1500) : _auctionLog));
+  if((_o || mirrored) && _auctionLog.length>1500)_auctionLog.splice(0,_auctionLog.length-1500);
   return _o ? true : _diskFail(AUCTION_LOG_FILE);
 }
 // captureAuction 跑完（已算分/概率）后调用：把本轮强势票写入留档。tickMap 是本轮补拉的竞价分时（仅 _ph>=2 才有）。
@@ -13266,7 +13280,7 @@ function logAuctionSignals(tickMap) {
     const _subList = (au.subStrong || []).filter(x => x && x.code && !_strongCodes.has(x.code));
     for (const x of _subList) {
       if (seen.has(ds + '|' + x.code)) continue;
-      log.push({ date: ds, code: x.code, name: x.name, auctionPct: x.auctionPct, floatCap: x.floatCap || 0,
+      log.push({ date: ds, code: x.code, name: x.name, auctionPct: x.auctionPct, floatCap: Number.isFinite(x.floatCap) ? x.floatCap : null,
         mainInflow: typeof x.mainInflow==='number'&&Number.isFinite(x.mainInflow)?x.mainInflow:null, score: null, tier: 'sub', why: ['次强档：竞价温和高开留档（漏网学习）'], ticks: null,
         auctionSignalEvidence:auctionLogSignalEvidence(x,au,recordedAt) });
       seen.add(ds + '|' + x.code); added++;
@@ -13276,20 +13290,19 @@ function logAuctionSignals(tickMap) {
       const tk = (tickMap && tickMap.get(x.code)) || null;
       const rec = {
         date: ds, code: x.code, name: x.name,
-        auctionPct: x.auctionPct, floatCap: x.floatCap || 0, mainInflow: typeof x.mainInflow==='number'&&Number.isFinite(x.mainInflow)?x.mainInflow:null,
+        auctionPct: x.auctionPct, floatCap: Number.isFinite(x.floatCap) ? x.floatCap : null, mainInflow: typeof x.mainInflow==='number'&&Number.isFinite(x.mainInflow)?x.mainInflow:null,
         score: x.score, trap: !!x.trap, trapWhy: x.trapWhy || '',
         why: x.why || [], risk: x.risk || [], factors: x.factors || [],
-        prob: (ztMap[x.code] && ztMap[x.code].prob) || null,
+        prob: Number.isFinite(ztMap[x.code]?.prob) ? ztMap[x.code].prob : null,
         mktUpRatio: _up,
         auctionSignalEvidence:auctionLogSignalEvidence(x,au,recordedAt),
         ticks: (tk && tk.bars && tk.bars.length)
           ? { preClose: tk.preClose, bars: tk.bars.map(b => ({ t: b.t, price: b.price, high: b.high, low: b.low, volume: b.volume })) }
           : null,
       };
-      log.push(rec); added++;
+      log.push(rec); seen.add(ds + '|' + x.code); added++;
     }
     if (added) {
-      if (log.length > 1500) log.splice(0, log.length - 1500);
       saveAuctionLog();
       console.log(`[auction] 竞价信号留档 +${added} 条（累计 ${log.length}）`);
     }
@@ -25627,13 +25640,16 @@ function handle(req, res, u, body) {
     return;
   }
   if (p === '/api/auction-review' && req.method === 'GET') {
-    const code = String(u.searchParams.get('code') || '').replace(/[^0-9]/g, '');
-    const date = String(u.searchParams.get('date') || '').replace(/[^0-9]/g, '');
-    if (!/^[0-9]{6}$/.test(code) || !/^\d{8}$/.test(date)) return json(res, { ok: false, error: '参数格式不正确（code 应为6位数字，date 应为8位YYYYMMDD）' });
+    const code = u.searchParams.get('code');
+    const date = require('./src/core/limit-reason-evidence').normalizeDay(u.searchParams.get('date'))?.replaceAll('-','');
+    if (u.searchParams.getAll('code').length!==1 || u.searchParams.getAll('date').length!==1 || !/^[0-9]{6}$/.test(code) || !date)
+      return json(res, {ok:false,error:'请指定唯一的六位代码和有效交易日期'});
     (async () => {
       try {
         const log = loadAuctionLog();
-        const rec = log.find(r => r.code === code && r.date === date);
+        const matches = log.filter(r => r.code === code && r.date === date);
+        if(matches.length>1)return json(res,{ok:false,error:'同股同日存在多份竞价记录，待核对原始时点',code,date});
+        const rec = matches[0];
         if (!rec) return json(res, { ok: false, error: '未找到该日竞价信号留档（可能早于留档启用日，或当日未进强势池）', code, date });
         const outcome = await auctionNextDayOutcome(code, rec.name, date);
         // Both projections use the same checked K-line receipt; never refetch

@@ -612,11 +612,34 @@ export function renderMarket(route,ctx) {
  if(sub==='auction-review') {
   const code=h('input',{name:'code',inputmode:'numeric',pattern:'[0-9]{6}',placeholder:'六位股票代码',value:ctx.stock||'',required:true});
   const date=h('input',{name:'date',type:'date',value:closeSessionDay(ctx.state||{})||reviewDate(ctx.state?.auction?.date)||''}),output=h('div'),archive=h('div');
+  let turn=0;
+  const clear=()=>{turn++;output.replaceChildren()};
+  for(const control of [code,date])for(const event of ['input','change'])control.addEventListener(event,clear);
+  async function readAuction(log){
+   const id=++turn,symbol=code.value,day=date.value;
+   const current=()=>!ctx.signal.aborted&&id===turn&&symbol===code.value&&day===date.value;
+   output.textContent='读取中…';
+   try{
+    if(!log&&(!/^\d{6}$/.test(symbol)||!poolArchiveDate(day)))throw Error('请填写六位代码与交易日');
+    const url=log?'/api/auction-log?n=80':'/api/auction-review?'+new URLSearchParams({code:symbol,date:day});
+    const r=await ctx.api(url,{signal:ctx.signal});
+    if(!current())return;
+    if(!r?.ok)throw Error(r?.error||'未取得竞价记录');
+    if(!log&&(r.signal?.code!==symbol||poolArchiveDate(r.signal.date)!==day||
+      [r.sigDay,r.outcome?.signalDay].some(bar=>bar!=null&&poolArchiveDate(bar.date)!==day)||
+      r.outcome?.pending===false&&!(poolArchiveDate(r.outcome.date)>day)))throw Error('竞价证据与所选股票或交易日不符');
+    const {arAggregate,arOutcomeBadges}=await import('./auction-review-summary.mjs');
+    if(!current())return;
+    if(log&&(!Array.isArray(r.items)||r.items.length!==r.count||r.items.some(x=>!x?.outcome||!poolArchiveDate(x.date)||!/^\d{6}$/.test(x.code))))throw Error('竞价流水数量或身份待核对');
+    const summary=h('div');
+    summary.innerHTML=log?arAggregate(r.items):arOutcomeBadges(r.outcome);
+    output.replaceChildren(summary,renderEvidence(r));
+   }catch(error){if(current())output.textContent=error.message}
+  }
   const logButton=button('读取最近竞价流水',async()=>{
    if(logButton.disabled)return;
    logButton.disabled=true;logButton.textContent='正在读取竞价流水…';
-   try{const result=await ctx.api('/api/auction-log?n=80',{signal:ctx.signal});if(!ctx.signal.aborted)output.replaceChildren(renderEvidence(result));}
-   catch(error){if(!ctx.signal.aborted)ctx.notify(error.message,'error');}
+   try{await readAuction(true)}
    finally{logButton.disabled=false;logButton.textContent='读取最近竞价流水';}
   });
   const paintAuction=()=>{
@@ -629,7 +652,7 @@ export function renderMarket(route,ctx) {
     opening?[]:[h('p',{class:'fy-muted'},'正在读取当日竞价流水。')]));
   };
   paintAuction();ctx.onState?.(paintAuction);
-  view.append(section('开盘前发生了什么','竞价原始记录与逐股复盘',archive,h('form',{class:'fy-form',onSubmit:async e=>{e.preventDefault();try{const q=new URLSearchParams({code:code.value,date:date.value});const r=await ctx.api('/api/auction-review?'+q,{signal:ctx.signal});output.replaceChildren(renderEvidence(r));}catch(error){ctx.notify(error.message,'error');}}},h('div',{class:'fy-grid two'},field('股票代码',code),field('交易日',date)),h('button',{type:'submit',class:'fy-button primary'},'读取竞价复盘')),logButton,output));
+  view.append(section('开盘前发生了什么','竞价原始记录与逐股复盘',archive,h('form',{class:'fy-form',onSubmit:e=>{e.preventDefault();return readAuction(false)}},h('div',{class:'fy-grid two'},field('股票代码',code),field('交易日',date)),h('button',{type:'submit',class:'fy-button primary'},'读取竞价复盘')),logButton,output));
   return view;
  }
  const datasetKeys=sub==='sectors'?[['板块强度','sectors'],['涨停题材','ztBySector'],['市场主线','mainline'],['板块联动','extLink']]:sub==='global'?[['全球市场','global'],['外部资金与商品','external'],['外围预选','preselect'],['资金异动','bigMoney']]:sub==='plans'?[['下一交易日计划','nextplan'],['十四条判定','myrules'],['启动前埋伏','pre'],['补涨线索','buzhang']]:[['复盘','review'],['历史学习','learn'],['学习记录','learnHistory'],['宽度与纪律','breadth']];

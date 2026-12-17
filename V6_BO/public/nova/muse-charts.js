@@ -107,11 +107,11 @@ function drawKline(hostId,readId,full){
  if(full){
   var bodyEl=host.parentElement,availH=bodyEl?bodyEl.clientHeight:520;
   var readEl=bodyEl?bodyEl.querySelector(".kline-read"):null;
-  var readH=readEl?readEl.offsetHeight+6:28;
+  var readH=readEl?Math.max(readEl.offsetHeight,hostW<380?74:40)+6:28;
   /* 按实际宽高重布局：宽=容器实宽，高=可用高-图例-图注预留-读数行，
      竖屏全屏/图内横屏/设备横屏均充分利用空间不留大空白、不横滚裁切 */
   W=Math.max(260,Math.floor(hostW));
-  var footReserve=availH<460?30:(W<560?58:24);
+  var footReserve=W<380?48:availH<460?24:(W<560?58:24);
   H=Math.max(150,Math.floor(availH-legendH-footReserve-readH));
  }else{
   W=Math.max(280,Math.floor(hostW));
@@ -181,7 +181,9 @@ function drawKline(hostId,readId,full){
  var svg=host.querySelector(".kSvg"),tip=host.querySelector(".kTip"),
      cv=host.querySelector(".kCrossV"),ch=host.querySelector(".kCrossH"),longPressed=false,pressTimer=null;
  function showAt(clientX,clientY){
-  var r=svg.getBoundingClientRect(),ratio=(clientX-r.left)/r.width;
+  if(!svg.isConnected)return;
+  var matrix=svg.getScreenCTM();if(!matrix)return;
+  var ratio=new DOMPoint(clientX,clientY).matrixTransform(matrix.inverse()).x/W;
   var i=Math.max(0,Math.min(show-1,Math.floor((ratio*W-padL)/(W-padL-padR)*show)));
   var d=view[i],prevC=(off+i>0&&!d.partial&&!data[off+i-1].partial)?data[off+i-1].c:null,chg=prevC?(d.c-prevC)/prevC*100:null; /* 涨跌幅对前收，与首屏口径一致 */
   cv.setAttribute("x1",X(i));cv.setAttribute("x2",X(i));cv.style.display="";
@@ -193,6 +195,7 @@ function drawKline(hostId,readId,full){
   var tipW=tip.offsetWidth||200,tipH=tip.offsetHeight||120;
   /* 浮窗避让：按选中蜡烛位置自动换向——蜡烛在右半区浮窗放左侧、
      在下半区放上方，始终不遮挡当前蜡烛且不出图表边界 */
+  var r={width:svg.clientWidth,height:svg.clientHeight};
   var px=X(i)/W*r.width,py=Y(d.c)/H*r.height;
   var tx=px>r.width/2?px-tipW-16:px+16;
   var ty=py>r.height/2?py-tipH-14:py+14;

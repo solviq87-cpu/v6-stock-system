@@ -812,6 +812,20 @@ body.frame .stock-hero .ind-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
 body.frame.land .stock-hero .ind-strip{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
 </style>
 <style>
+/* Keep every period and zoom button reachable when the chart rotates inside a phone. */
+#kFull .kfull-head{flex-wrap:wrap}
+#kFull .kfull-head>*{flex-shrink:0}
+#kFull .k-zoom{display:inline-flex;white-space:nowrap}
+#kFull .kline-read{overflow-wrap:anywhere}
+#kFull .kfull-body{overscroll-behavior:contain}
+@media (max-height:350px),(max-width:350px){
+ #kFull.show{padding:4px 6px}
+ #kFull .kfull-head{gap:3px;padding-right:69px;margin-bottom:3px}
+ #kFull.rot .kfull-inner{padding:3px}
+ #kFull .kfull-head :is(.btn,.seg button){padding:0 6px;font-size:12px;min-height:32px}
+ #kFull .kline-read,#kFull .chart-foot{font-size:11px;line-height:1.2}
+ #kFull .kline-legend{margin:2px 0}
+}
 #snapshotNotice{padding:8px 16px;background:var(--surface2);color:var(--amber);overflow-wrap:anywhere}
 #nativeView{margin-top:18px;overflow-wrap:anywhere}
 #nativeView :is(button,select,input,textarea),#poolBody :is(input,select),#focusDate{max-width:100%;background:var(--surface2);color:inherit;border:1px solid var(--line);border-radius:9px;padding:9px;font:inherit;min-height:40px}

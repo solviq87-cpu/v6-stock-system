@@ -447,6 +447,7 @@ function inspectCard(id){
 function showDirectory(){openSheet('<button class="btn ghost sm" onclick="closeSheet()">关闭</button><h2>40 卡目录</h2>'+directory())}
 Object.assign(window,{inspectCard,showDirectory});
 function go(id,back=false){
+ closeKlineFull();
  if(!back&&cur!==id)navStack.push({id:cur,top:main.scrollTop||scrollY,pool:selectedPool,code:current,origin,moduleId,poolQuery,poolGroup,poolLevel,poolOrder});
  if(!back&&id==='review'){selectedPool='limits';poolQuery='';poolGroup='';poolLevel='';poolOrder='original'}
  moduleFlight?.abort();poolFlight?.abort();selection=[];cur=id;request++;chartTurn++;series=null;closeSearch();closeSheet();renderNav();
@@ -837,7 +838,7 @@ async function detail(code){
  '<div class="sh-price-row"><span class="sh-price '+(q.pct>0?'up':q.pct<0?'down':'')+'">'+num(q.price)+'</span><span class="sh-chg">'+num(q.pct,'%')+'</span></div><div class="ind-strip">'+metrics.map(([k,n])=>'<div class="ind-cell"><div class="ic-name">'+k+'</div><div class="ic-val">'+n+'</div></div>').join('')+'</div><p class="hint">接收 '+stamp(q.receivedAt)+(q.volumeShares===0?' · 来源报零成交量，不判定涨跌平或停牌':'')+' · '+text(v.reason||(v.status==='close'?'盘后按全日成交量与前五日均量之比展示':'量比按对应交易时段计算，缺数不作零处理'))+'</p></section>'+
  '<div class="grid">'+card('K 线','日线来源 '+text(d.historySource)+' · 截至 '+text(d.historyThrough)+' · 均线仅按已取得周期计算','<div class="k-toolbar"><div class="seg sm">'+Object.entries(periods).map(([k,n])=>'<button data-period="'+k+'" onclick="loadChart(this.dataset.period)">'+n+'线</button>').join('')+'</div><button class="btn ghost sm" id="full">全屏</button></div><div id="kline"></div><div class="kline-read" id="kread"></div><div id="kBasis" class="hint"></div><div id="kPages" class="actions"></div>','span8')+
  card('判断证据','涨停池收录与策略推荐分开，历史记录不用于当前交易。',evidence,'span4')+basis+analysisPanel(d)+fundsPanel(d)+'</div>';
- $('#full').onclick=()=>{const c=$('#kline').closest('.card');if(document.fullscreenElement)document.exitFullscreen();else if(c.requestFullscreen)c.requestFullscreen().catch(()=>toast('设备不支持全屏'));else toast('设备不支持全屏')};
+ $('#full').onclick=()=>openKlineFull(d,q);
  loadChart('day');
  }catch{if(turn===request)main.innerHTML='<button class="btn" onclick="goBack()">返回</button><p>个股资料缺失或响应异常，已停止展示。请重新查询。</p>'}
 }
@@ -845,7 +846,11 @@ async function loadChart(period,end='',stack=[]){
  if(!Object.hasOwn(periods,period))return;
  const t=++chartTurn,code=current;
  series=null;kPeriod=period;kZoom=0;
- document.querySelectorAll('[data-period]').forEach(b=>b.classList.toggle('on',b.dataset.period===period));
+ document.querySelectorAll('[data-period]').forEach(b=>{
+  b.classList.toggle('on',b.dataset.period===period);b.setAttribute('aria-pressed',String(b.dataset.period===period));
+ });
+ $('#full').disabled=true;
+ if($('#klineFull')){$('#klineFull').textContent='读取中…';$('#kreadFull').textContent=''}
  $('#kline').textContent='读取中…';$('#kread').textContent='';$('#kBasis').textContent='';$('#kPages').replaceChildren();
  wireHistory(code,[]);
  if($('#focusDate'))$('#focusDate').disabled=period!=='day';
@@ -872,13 +877,73 @@ async function loadChart(period,end='',stack=[]){
   const action=(label,run)=>{const b=document.createElement('button');b.className='btn sm ghost';b.textContent=label;b.onclick=run;$('#kPages').append(b)};
   if(k.hasMore)action('更早记录',()=>loadChart(period,first,[...stack,end]));
   if(stack.length)action('更新记录',()=>loadChart(period,stack.at(-1),stack.slice(0,-1)));
-  draw();
- }catch{if(t===chartTurn){series=null;$('#kline').textContent='缺少可核对的前复权量价记录，点击周期重新读取。'}}
+  draw();$('#full').disabled=false;
+ }catch{if(t===chartTurn){series=null;$('#kline').textContent='缺少可核对的前复权量价记录，点击周期重新读取。';if($('#klineFull'))$('#klineFull').textContent=$('#kline').textContent}}
 }
-function draw(){if(series&&$('#kline'))drawKline()}
+function openKlineFull(d,q){
+ var box=$('#kFull');
+ if(!series||d.code!==current)return;
+ box.innerHTML='<div class="kfull-inner" style="display:flex;flex-direction:column;flex:1;min-height:0">'+
+  '<button class="btn sm kfull-close" onclick="closeKlineFull()" aria-label="关闭全屏">✕ 关闭</button>'+
+  '<div class="kfull-head"><b>'+text(d.name)+" "+text(d.code)+"</b>"+
+  '<span class="num">'+num(q.price,' 元')+' '+num(q.pct,'%')+'</span><span class="hint">'+stamp(q.quoteAt)+'</span>'+
+  '<div class="seg sm" role="group" aria-label="K线周期">'+[["day","日线"],["month","月线"],["year","年线"]].map(function(pp){
+   return '<button class="'+(kPeriod===pp[0]?"on":"")+'" aria-pressed="'+(kPeriod===pp[0])+'" data-period="'+pp[0]+'" onclick="loadChart(\''+pp[0]+'\')">'+pp[1]+"</button>"}).join("")+"</div>"+
+  '<span class="k-zoom" role="group" aria-label="K线缩放">'+
+  '<button class="btn ghost sm" onclick="kZoomSet(-6)" aria-label="放大K线">放大</button>'+
+  '<button class="btn ghost sm" onclick="kZoomSet(6)" aria-label="缩小K线">缩小</button>'+
+  '<button class="btn ghost sm" onclick="kZoom=0;redrawKlines()">重置</button></span>'+
+  '<span class="sp"></span>'+
+  '<button class="btn ghost sm" id="kRotBtn" onclick="rotateKlineFull()">'+"横屏"+'</button></div>'+
+  '<div class="kfull-body"><div id="klineFull"></div><div class="kline-read" id="kreadFull"></div></div></div>';
+ box.classList.add('show');
+ for(const node of box.parentElement.children)if(node!==box&&!node.inert){node.inert=true;node.dataset.kPaused='';}
+ draw();
+ var c=box.querySelector(".kfull-close");if(c)c.focus();
+}
+function kDeviceLandscape(){
+ /* 设备/预览容器是否已横屏：真实设备看视口方向，手机预览看横屏预览开关 */
+ if(document.body.classList.contains("frame"))return document.body.classList.contains("land");
+ return window.innerWidth>window.innerHeight;
+}
+function kSyncOrientBtn(){
+ var box=$("#kFull"),b=$("#kRotBtn");if(!b)return;
+ var devLand=kDeviceLandscape(),rot=box.classList.contains("rot");
+ if(devLand&&!rot){b.textContent="已横屏";b.disabled=true;b.setAttribute("aria-label","设备已横屏，无需旋转")}
+ else{b.disabled=false;b.textContent=rot?"竖屏":"横屏";b.setAttribute("aria-label",rot?"恢复竖屏查看":"横屏查看")}
+}
+function rotateKlineFull(){
+ var box=$("#kFull");
+ /* 已横屏（设备横屏且未做内部旋转）禁止重复旋转，避免叠加 90° 裁切 */
+ if(kDeviceLandscape()&&!box.classList.contains("rot")){
+  toast("设备已横屏，图表已按横屏尺寸显示，无需再次旋转");
+  draw();return;
+ }
+ var rot=box.classList.toggle("rot");
+ kSyncOrientBtn();
+ requestAnimationFrame(draw);
+}
+
+function closeKlineFull(){
+ const box=$('#kFull');
+ if(!box.classList.contains('show'))return;
+ box.classList.remove('show','rot');box.replaceChildren();
+ for(const node of box.parentElement.querySelectorAll('[data-k-paused]')){node.inert=false;delete node.dataset.kPaused}
+ $('#full')?.focus({preventScroll:true});
+}
+Object.assign(window,{closeKlineFull,rotateKlineFull});
+function draw(){
+ const box=$('#kFull');
+ if(series&&$('#kline'))drawKline();
+ if(!box.classList.contains('show'))return;
+ if(kDeviceLandscape())box.classList.remove('rot');
+ kSyncOrientBtn();
+ if(series)drawKline('#klineFull','#kreadFull',true);
+}
+
 window.addEventListener('resize',draw);
 document.addEventListener('fullscreenchange',draw);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSearch();closeSheet()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeKlineFull();closeSearch();closeSheet()}});
 function acquisitionPanel(){
  const a=state.marketAcquisition;
  if(!a||!a.snapshotVersion||stamp(a.publishedAt).slice(0,10)!==state.marketClock.day)
