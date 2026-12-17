@@ -203,15 +203,32 @@ export function sectorRoleCards(state,day,ctx) {
   }))))):empty('本期无板块分类记录');
 }
 export function nextPlanCards(state,day,ctx) {
- const plan=state.nextplan,sourceDay=reviewDate(plan?.date);
+ const plan=state.nextplan,sourceDay=poolArchiveDate(plan?.date);
+ if(!sourceDay)return note('未取得可核验的计划生成日，不能判定为零命中。需补同日扫描及计划记录后核对。');
+ if(plan?.plan?.date!=null&&poolArchiveDate(plan.plan.date)!==sourceDay||
+    plan?.plan?.applyDate!=null&&poolArchiveDate(plan.plan.applyDate)!==poolArchiveDate(plan.applyDate))
+  return note('计划日期冲突，暂停展示，待核对原计划。');
  if(!day||sourceDay!==day)return note('次日计划生成日 '+(sourceDay||'未知')+'，未与本次复盘一致，暂不混入。');
- const rows=[...(Array.isArray(plan?.plan?.picked)?plan.plan.picked:[]),...(Array.isArray(plan?.relay)?plan.relay:[])];
- return h('div',{class:'fy-stack'},h('p',{},'生成日 '+sourceDay+' · 适用 '+(reviewDate(plan.applyDate)||'下一交易日（日期待核验）')),
-  rows.length?rows.map(row=>h('article',{class:'fy-item'},button(symbolName(row)+' '+row.code,()=>ctx.selectStock(row.code,row),'quiet'),h('p',{},'参考区间 '+(Array.isArray(row.entry)&&row.entry.length===2?row.entry.map(x=>format(x)).join(' ～ '):'未知')+' · 失效参考 '+format(row.stop)+' · 目标参考 '+format(row.target)),
-   h('p',{},'依据：'+(Array.isArray(row.reasons)?row.reasons.join('；'):row.reason||'未返回')),
-   h('p',{},'风险：'+(Array.isArray(row.risks)?row.risks.join('；'):row.risk||'未返回风险，不代表无风险')),
-   h('p',{},'确认条件：'+(Array.isArray(row.confirm)?row.confirm.join('；'):'未返回')),
-   Array.isArray(row.invalid)&&h('p',{},'失效条件：'+row.invalid.join('；')))):empty('同日计划没有候选'),
+ const picked=plan.plan?.picked??plan.picked;
+ const apply=poolArchiveDate(plan.applyDate);
+ const rows=[...(Array.isArray(picked)?picked:[]),...(Array.isArray(plan.relay)?plan.relay:[])];
+ const values=(arr,alt)=>Array.isArray(arr)&&arr.length?arr.join('；'):alt||'未返回';
+ return h('div',{class:'fy-stack'},h('p',{},'生成日 '+sourceDay+' · 适用 '+(apply&&apply>day?apply:'下一交易日（日期待核验）')),
+  rows.length?rows.map(row=>{
+   const p=row?.participationPlan;
+   const stop=p?.state==='invalid'||p?.state==='over-limit'||p?.monitoringDegraded||
+    Number.isSafeInteger(p?.expiresAt)&&p.expiresAt<=Date.now();
+   const dims=['板块','资金','量比','技术','纪律'].map(k=>k+' '+(Number.isFinite(row?.dims?.[k])?row.dims[k]:'未知'));
+   if(!row||typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||row.symbol!=null&&row.symbol!==row.code||p?.code!=null&&p.code!==row.code)
+    return note('证券编号缺失或冲突，不展示该条计划。');
+   return h('article',{class:'fy-item'},button(symbolName(row)+' '+row.code,()=>ctx.selectStock(row.code,row),'quiet'),
+    h('p',{},(Array.isArray(picked)&&picked.includes(row)?'主计划':'涨停接力')+' · 评分 '+(Number.isFinite(row.score)?row.score:'未知')+' · '+dims.join(' / ')),
+    h('p',{},stop?'已失效或暂停，仅供历史核查':'生成时状态 · '+(p?.stateLabel||row.grade||'未核验')),
+    p?.stateReason&&h('p',{},'原判定：'+p.stateReason),
+    h('p',{},'历史参考区间 '+(Array.isArray(row.entry)&&row.entry.length===2&&row.entry.every(Number.isFinite)?row.entry.map(x=>format(x)).join(' ～ '):'未知')+' · 失效参考 '+format(row.stop)+' · 目标参考 '+format(row.target)),
+    h('p',{},'依据：'+values(row.reasons,row.reason)),h('p',{},'风险：'+values(row.risks,row.risk||'未返回风险，不代表无风险')),
+    h('p',{},'确认条件：'+values(row.confirm)),h('p',{},'失效条件：'+values(row.invalid)));
+  }):empty(Array.isArray(picked)&&plan.empty==null?'本次记录未列入选股票，需核实扫描范围':'缺少可核验计划，不能判定为零命中'),
   note('展示现有模型计划，价位为生成时参考；需结合下一交易日新行情确认，未确认时不执行。'));
 }
 const indexProvider=source=>({'tencent-index':'腾讯指数','tencent-qt':'腾讯行情','sina-index':'新浪指数'})[source]||source;

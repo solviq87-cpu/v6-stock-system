@@ -122,3 +122,12 @@ test('trend consumers use the original quote cutoff, fixed dates and one stock w
  assert.equal(trendFundWindow(input,{...stock,quoteAt:now+1},bars,now),null);
  assert.equal(trendFundWindow(input,stock,bars.slice(1),now),null);
 });
+
+test('plan streak preserves four completed bars and excludes late receipts, other stocks and gaps',()=>{
+ const {planFundWindow}=require('../src/core/fund-history-cache');
+ const now=at('2026-12-04'),stock={code:'600000',quoteAt:now-1000};
+ const input=rows('2026-12-03',stock.quoteAt,4),bars=input.map(({date})=>({date}));
+ assert.equal(planFundWindow(input,stock,bars,now)?.length,4);
+ for(const patch of [{retrievedAt:now},{code:'600001'},{withdrawn:true},{date:'2026-11-27'}])
+  assert.equal(planFundWindow([{...input[0],...patch},...input.slice(1)],stock,bars,now),null);
+});

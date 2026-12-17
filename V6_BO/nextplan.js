@@ -20,10 +20,8 @@ const pct1 = v => (v == null || !isFinite(v) ? null : +(+v).toFixed(1));
 // ⚠️ 踩过一次的坑：new Date().toISOString() 给的是 **UTC** 日期。
 // 国内时区凌晨生成的计划会被标成"前一天"（例如 03:20 CST → UTC 还是昨天），
 // 推送标题上写错日期会让整套计划的可信度崩塌。
-function localDate(d) {
-  const t = d || new Date();
-  const p = n => String(n).padStart(2, '0');
-  return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
+function localDate(d=new Date()) {
+  return require('./src/core/a-share-calendar').aShareCalendarDate(d.getTime());
 }
 const yi = v => {
   if (v == null || !isFinite(v)) return '-';
@@ -104,10 +102,13 @@ function techOf(rows) {
 // ── 资金：连续性与守恒校验（和用户第7问同一套逻辑）─────────────────
 function fundOf(stock, fundDays) {
   // fundDays: 最近若干日 [ {date, main(net), super, big, mid, small} ] 升序
-  if (!fundDays || !fundDays.length) return { net: stock && stock.mainInflow, cont: 0, valid: false, note: '无多日资金数据' };
+  if (!fundDays || !fundDays.length) return { net: Number.isFinite(stock?.mainInflow)?stock.mainInflow:null, cont: 0, valid: false, note: '无多日资金数据' };
   let cont = 0;
-  for (let i = fundDays.length - 1; i >= 0; i--) { if ((+fundDays[i].main || 0) > 0) cont++; else break; }
+  for (let i = fundDays.length - 1; i >= 0; i--) { if (Number.isFinite(fundDays[i]?.main)&&fundDays[i].main > 0) cont++; else break; }
   let last = fundDays[fundDays.length - 1];
+  if(!Number.isFinite(last?.main))return {net:null,cont:0,valid:false,note:'末日资金缺失'};
+  if(![last.super,last.big,last.mid,last.small].every(Number.isFinite))
+    return {net:last.main,cont,valid:false,note:'订单分项不足，无法核对资金守恒'};
   let valid = true, note = '';
   const s = +last.super || 0, b = +last.big || 0, m = +last.mid || 0, sm = +last.small || 0;
   if (Math.abs(s + b + m + sm) > Math.max(1, Math.abs(+last.main || 0)) * 0.35) {
@@ -167,7 +168,7 @@ function evaluate(o, cfg) {
     if (f.cont >= 2) fundScore += 8;
     if (f.cont >= 3) fundScore += 6;
     if (f.net < 0) fundScore -= 12;
-    reasons.push(`主力净${f.net >= 0 ? '流入' : '流出'} ${yi(f.net)}${f.cont >= 2 ? `，已连续${f.cont}日流入` : ''}`);
+    reasons.push(f.net===0?'主力净额为0':`主力净${f.net>0?'流入':'流出'} ${yi(Math.abs(f.net))}${f.cont>=2?`，已连续${f.cont}日流入`:''}`);
   }
   if (!f.valid && f.note) risks.push(f.note);
   D.资金 += fundScore;
@@ -175,12 +176,17 @@ function evaluate(o, cfg) {
   // ④ 板块效应
   let secScore = 0;
   if (sector) {
-    const heat = +(sector.ztCount || 0);
-    const sp = +(sector.pct || 0);
+    const heat=Number.isSafeInteger(sector.ztCount)&&sector.ztCount>=0?sector.ztCount:null;
+    const sp=Number.isFinite(sector.pct)?sector.pct:null;
+    const flow=Number.isFinite(sector.mainInflow)?sector.mainInflow:null;
     if (heat >= 3) secScore += 14; else if (heat === 2) secScore += 9; else if (heat === 1) secScore += 4;
     if (sp >= 2) secScore += 6; else if (sp >= 0.5) secScore += 3;
-    if (sector.mainInflow > 0) secScore += 4;
-    reasons.push(`所属板块【${sector.name}】当日${heat}只涨停、板块涨${pct1(sp)}%、板块主力${sector.mainInflow > 0 ? '净流入' : '净流出'} ${yi(sector.mainInflow)}`);
+    if (flow > 0) secScore += 4;
+    const evidence=[heat===null?'涨停家数缺失':`当日${heat}只涨停`,
+      sp===null?'涨跌幅缺失':`涨跌幅${pct1(sp)}%`,
+      flow===null?'主力资金缺失':flow===0?'主力净额为0':`主力净${flow>0?'流入':'流出'} ${yi(Math.abs(flow))}`];
+    reasons.push(`所属板块【${sector.name}】${evidence.join('、')}`);
+    if([heat,sp,flow].includes(null))risks.push('板块依据不足，缺失项未计分');
     if (heat === 0 && sp < 0) risks.push('所属板块当日无涨停且板块下跌，缺乏板块效应支撑');
   } else {
     risks.push('未匹配到所属板块，板块效应无法评估');
@@ -289,7 +295,7 @@ function evaluate(o, cfg) {
     signalId:'nextplan-'+digest({code:stock.code,dataAt,rule:'nextplan-score-20261130.1'}).slice(0,32),signalVersion:1,
     code:stock.code,name:stock.name,strategyId:'nextplan',strategyName:'次日条件参与研究',strategyVersion:'nextplan-score-20261130.1',
     dataAt,expiresAt:o.expiresAt??cfg.planExpiresAt??null,horizon:{tradingDays:1},stage:'candidate',
-    evidence:[{source:quote.quoteSource??null,dataAt:quote.quoteAt??null,availableAt:quote.receivedAt??null,
+    evidence:quote.quoteSource==null&&quote.quoteAt==null&&quote.receivedAt==null?[]:[{source:quote.quoteSource??null,dataAt:quote.quoteAt??null,availableAt:quote.receivedAt??null,
       description:'原评分使用的同一逐票报价；接收时刻不替代原报价时刻'}],counterEvidence:risks,risks,
     confirmation:{mode,conditions:conditionFields.map(field=>({id:field,field,operator:'eq',value:true,
       description:field==='supportHeld'?'参考支撑仍有效':field==='reboundConfirmed'?'回调后已有回升确认':
@@ -301,7 +307,7 @@ function evaluate(o, cfg) {
     createParticipationPlan({signal,quote,history,market:o.market||{},settings:cfg.participation||{},
       previousPlan:o.previousPlan||null,revisionReason:o.revisionReason||null,now});
   const grade=participationPlan.stateLabel;
-  if(participationPlan.missing.length)risks.push('参与计划依据不足，保持观察：'+participationPlan.missing.join('、'));
+  if(participationPlan.missing.length)risks.push((participationPlan.state==='invalid'?'参与计划已失效：':'参与计划依据不足，保持观察：')+participationPlan.missing.join('、'));
 
   return {
     code: stock.code, name: stock.name, price, pct: pct1(dp), turnover: pct1(to),
@@ -360,7 +366,9 @@ function formatPlan(p) {
     if (x.sector) L.push(`  板块：${x.sector}`);
     L.push(`  【为什么选它】`);
     x.reasons.slice(0, 4).forEach(s => L.push(`    · ${s}`));
-    if(x.entry?.every(value=>typeof value==='number'&&Number.isFinite(value)))
+    if(x.participationPlan?.state==='invalid'||x.participationPlan?.state==='over-limit'||x.participationPlan?.monitoringDegraded)
+      L.push('  【怎么动手】暂停参与提示，'+(x.participationPlan.stateReason||x.grade));
+    else if(x.entry?.length===2&&x.entry.every(value=>typeof value==='number'&&Number.isFinite(value)))
       L.push(`  【怎么动手】条件计划：参考区间 ${x.entry[0]}~${x.entry[1]}；不追高上限 ${x.participationPlan?.entry?.noChase??x.entry[1]}；风险线 ${x.stop}；阶段目标 ${x.target}；进入区间仍需确认`);
     else L.push('  【怎么动手】仅观察；原时点、结构、波动、成本或风险空间不足，尚未生成价位');
     L.push(`  【什么情况算我错了】`);

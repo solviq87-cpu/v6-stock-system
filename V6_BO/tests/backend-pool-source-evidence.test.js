@@ -272,6 +272,13 @@ test('incomplete board height cannot become first, drive Top 5 or assign relativ
   assert.equal(c.isMainlineStock(a,strength).ok,false);
  }
  Object.assign(b,{limitUpCount:1,streakCont:true});
+ assert.equal(c.themeStrengthOf(a).inflowSum,null);
+ S.stocks=[{code:a.code,mainInflow:1e8},{code:b.code,mainInflow:null}];
+ assert.equal(c.themeStrengthOf(a).inflowSum,null);
+ S.stocks[1].mainInflow=-1e8;
+ assert.equal(c.themeStrengthOf(a).inflowSum,0);
+ S.stocks[1].fundsConflict=true;
+ assert.equal(c.themeStrengthOf(a).inflowSum,null);
  const complete=c.computeMainline();assert.equal(complete.items[0].lbSum,3);
  assert.equal(complete.items[0].maxLb,2);assert.equal(c.classifySectorRoles([a,b]).leader,a);
  assert.equal(c.themePersistOf('银行').score,25);

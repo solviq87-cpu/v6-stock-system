@@ -5,7 +5,7 @@ import {createExpiryRepaint} from './ui.js';
 import {groupRoles} from './stock-roles.js';
 import {projectForwardTracking,requirePoolReady} from './market-evidence.js';
 import {createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,assertAuthoritySnapshot,createClient,createWorkspaceReader} from './client.js';
-import {forwardObservationPanel,marketOverviewCards,closingWatch,closingWatchPanel,fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,verifiedEmptyPool,systemPicks} from './market.js';
+import {forwardObservationPanel,marketOverviewCards,nextPlanCards,closingWatch,closingWatchPanel,fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,verifiedEmptyPool,systemPicks} from './market.js';
 const {api}=createClient({onUnauthorized:()=>{document.body.replaceChildren();location.replace('/nova/index.html')}});
 const main=$('#main'), num=(n,u='')=>Number.isFinite(n)?n.toLocaleString('zh-CN',{maximumFractionDigits:4})+u:'未知';
 const stamp=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15?new Date(t+28800000).toISOString().slice(0,19).replace('T',' '):'时点未知';
@@ -446,6 +446,9 @@ async function mountPanel(){
     (panel?'以下仅为同日收盘观察。':'未取得同日可复核的收盘观察清单。')+
     '次日观察条件、风险和失效依据未齐时不生成计划。';
    readout.append(note);if(panel)readout.append(panel);
+   const plans=document.createElement('details'),title=document.createElement('summary');
+   plans.id='reviewNextPlan';plans.className='fy-details';title.textContent='明日观察计划 · 评分与失效条件';
+   plans.append(title,nextPlanCards(state,d,ctx));readout.append(plans);
    host.prepend(readout);
   }
   if(id==='C37'&&edit){

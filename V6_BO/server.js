@@ -12986,7 +12986,8 @@ async function computeNextPlan(limitN) {
     if ((!rows || rows.length < 25) && (!repairRows || repairRows.length < 25)) return null;
     const repairRowsDataFingerprint = repairRows ? RepairPatterns.evaluateRepairPattern(repairInput).dataFingerprint : null;
     const secName = (c.sector && c.sector !== '未知') ? c.sector : sectorOfStock({ code: c.code, name: c.name });
-    const sec = (S.sectors || []).find(x => x.name === secName);
+    const matching=(S.sectors||[]).filter(x=>x?.name===secName);
+    const sec=matching.length===1?matching[0]:null;
     // ⛔ 2026-10-08 修：与板块强度同一个病根 —— S.sectors 是东财BK涨幅榜（固态电池BK0968／钠离子电池BK0988…），
     //    secName 是 ztPool 的题材名（电力设备／电池／电池技术…），两套命名 20 个里只有 2 个能对上 →
     //    sec 恒为 null → 板块涨幅(最多+6) 与 板块资金(+4) 恒为 0，每只票凭空少 10 分；
@@ -12997,11 +12998,12 @@ async function computeNextPlan(limitN) {
     const _ts = themeStrengthOf({ sector: secName, reason: c.reason || '' });
     const sector = (secName && secName !== '未知') ? {
       name: _ts.theme || secName,
-      ztCount: (_ts.sectorZT > 0) ? _ts.sectorZT : (((S.ztBySector || {})[secName] || []).length),
-      pct: sec ? +sec.pct || 0 : 0,
-      mainInflow: _ts.inflowSum || 0,
+      ztCount: (_ts.sectorZT > 0) ? _ts.sectorZT : (S.ztBySector?.[secName]?.length??null),
+      pct: Number.isFinite(sec?.pct)&&!sec.conflict&&!sec.stale&&S.sectorsDay&&S.ztDay&&(
+        String(S.sectorsDay).replace(/-/g,'')===String(S.ztDay).replace(/-/g,''))?sec.pct:null,
+      mainInflow: _ts.sectorZT>0&&Number.isFinite(_ts.inflowSum)?_ts.inflowSum:null,
     } : null;
-    const fd = (S.fundDays && S.fundDays.get) ? (S.fundDays.get(c.code) || []) : [];
+    const fd = require('./src/core/fund-history-cache').planFundWindow(S.fundDays?.get?.(c.code),c,rows)||[];
     return {
       stock: { ...reviewSnapshotFields(c),
         ...(c.symbol!=null?{symbol:c.symbol}:{}),...(c.priceBasis!=null?{priceBasis:c.priceBasis}:{}),
@@ -13042,7 +13044,8 @@ async function computeNextPlan(limitN) {
     return { code: x.code, name: x.name, price: x.price, score: x.score, grade: x.grade, sector: x.sector,
       limitUpCount: c.limitUpCount || 0, sealAmount: c.sealAmount || 0,
       entry: x.entry, stop: x.stop, target: x.target,participationPlan:x.participationPlan,canParticipate:x.canParticipate,
-      reason: (x.reasons || [])[0] || '', risk: (x.risks || [])[0] || '', confirm: (x.confirm || []).slice(0, 2) };
+      reason: (x.reasons || [])[0] || '', risk: (x.risks || [])[0] || '',
+      reasons:x.reasons,risks:x.risks,invalid:x.invalid,confirm:x.confirm,dims:x.dims };
   });
   // ⛔ 适用日必须在排版之前注入 plan —— NP.formatPlan(plan) 会把这个日期写进正文首行。
   //    plan.date 是【生成日】（今天），适用日是下一个交易日（可能是下周甚至节后）。
@@ -20538,7 +20541,11 @@ function themeStrengthOf(z) {
   const sIdx = new Map((S.stocks || []).map(v => [v.code, v]));
   for (const x of arr) {
     const s = sIdx.get(x.code);
-    inflowSum += (s && s.mainInflow) || 0;
+    if(!Number.isFinite(s?.mainInflow)||s.fundsConflict||s.fundsSourceConflict||s.stale){
+      inflowSum=null;
+      break;
+    }
+    inflowSum += s.mainInflow;
   }
   const fundScore = inflowSum >= 5e8 ? 10 : inflowSum >= 2e8 ? 7 : inflowSum >= 5e7 ? 4 : inflowSum > 0 ? 2 : 0;
   const score = scaleScore + roleScore + heightScore + sealScore + fundScore;

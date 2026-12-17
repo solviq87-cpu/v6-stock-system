@@ -215,7 +215,7 @@ sec('⑧ 自主 review 修复项的回归锁 —— 这些改动极易被改回�
 
   // ── 修复⑤：日期必须是本地日期，不能用 UTC ─────────────────────
   // 凌晨生成的计划若写成前一天，整套计划的可信度直接崩塌。
-  const early = new Date(2026, 8, 29, 3, 20);   // 2026-09-29 03:20 本地
+  const early = new Date('2026-09-29T03:20:00+08:00');   // 2026-09-29 03:20 本地
   ok('本地日期：凌晨3点不会被记成前一天', N.localDate(early) === '2026-09-29', N.localDate(early));
   ok('UTC 写法确实会错（确认这个坑真实存在）', early.toISOString().slice(0, 10) !== '2026-09-29', early.toISOString().slice(0, 10));
   ok('buildPlan 的 date 字段与本地日期一致', N.buildPlan([], {}).date === N.localDate());

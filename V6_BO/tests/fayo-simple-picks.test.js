@@ -207,3 +207,13 @@ test('a board change or failed first-page read clears prior pool evidence and pa
  assert.equal(more.hidden,true);
  ctx.controller.abort();
 });
+test('next plan rejects conflicting dates or symbol and labels invalid legacy prices as history',async()=>{
+ dom();const {nextPlanCards}=await api,ctx=context({});
+ const p={date:'20261117',applyDate:'20261118',picked:[{code:'600001',name:'计划乙',entry:[10,11],
+  participationPlan:{code:'600001',state:'invalid'},dims:{资金:0},invalid:['压力位失守']}]};
+ const read=plan=>text(nextPlanCards({nextplan:plan},'2026-11-17',ctx));
+ for(const reason of ['已失效或暂停','资金 0','历史参考区间','压力位失守'])assert.ok(read(p).includes(reason));
+ for(const bad of [{date:'20261117bad'},{plan:{date:'20261116'}},{plan:{applyDate:'20261119'}},
+   {picked:[{...p.picked[0],symbol:'600003'}]}])assert.doesNotMatch(read({...p,...bad}),/计划乙/);
+ assert.match(read({}),/不能判定为零命中/);
+});
