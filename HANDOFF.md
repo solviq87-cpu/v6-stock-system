@@ -1,3 +1,9 @@
+2026-12-18 北京时间 · #168 / #1148 · POOL02、POOL04 / C03 · 开发分支，预览仍固定 9093294
+
+量化和盘中动量板块排序均在生成 avgPct 前读取它，产生 NaN，且把未知分组和缺涨幅纳入。原 server.js 两处分组归入 rankedPoolSectors，仍按原只数、平均涨幅、热度公式取前四，缺证组暂不参与，原个股列表和策略评分不变。Muse 的来源与范围展开区核对评分，缺档和跨范围不排榜。原实现故障复现为未知组和 NaN。backend-pool-source-evidence、quant-scan-coverage-http、market-response-snapshot、auction-resonance-read-isolation 模块回归 77 项通过。独立实例 390 触控、1440 鼠标打开两池回执，真实档案缺失均标暂不排名。正向分组仅工程验证，仍待同批真实入池证据。不切正式入口，隔离回退可用 9093294，数据目录不变。
+
+9093294 的 12/17 九股四种均线与 TA-Lib 0.8.4 独立复核，两个屏宽各 36 值一致。环境重启中断早期三轮全量回归，研究服务接口一次响应头超时，原定时限单项复验通过，未签收。后续按模块集中验证，正式候选再执行全量回归、双端、发布门禁和打包恢复。严格预检仍缺行情授权、原生三轮 Python、真机生产 HTTPS 和恢复凭证。
+
 2026-12-18 北京时间 · [#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7801310973) · #1148 · MD09 / MD10 / MD13 / MD17 / MD18 / C12
 
 在 V6_BO/em.js 原 pool 移植 [async v3.2.6 eachOfLimit](https://github.com/caolan/async/blob/85fb18f3d319d14d893ec24648929ff0eb908768/lib/internal/eachOfLimit.js) 的 running、done、replenish 控制流。上游文件 SHA256 2ec61531b784f46d5d2090ae49daa5874a58ce3a280e7f2f974cbd35097ccf70。原 MIT 声明随源码和运行包保留。Promise 适配增加限制后等待在途收尾，沿用原供应商治理，不新增依赖、数据渠道、重试层或额度。fetchAllStocksEM 逐次核页数和剩余预算，fetchKlineBulk 同轮去重。/api/diag 经 backoffStats 到 public/nova/muse-live.js 的 C12 展示轮次、收尾、拒绝分项与重复量。无数据库变更，隔离撤回本批可用 5075e69 整包，保留数据。

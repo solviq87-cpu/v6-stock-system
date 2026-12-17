@@ -15146,20 +15146,7 @@ async function quantPicksScan(opts = {}) {
     }
 
     // lo：板块视图（与竞价共振同款）——按板块聚合命中票，板块强度前4各取前4只
-    const qAgg = new Map();
-    for (const x of uniq) {
-      const sec = x.sector || '未知';
-      const g = qAgg.get(sec) || { name: sec, n: 0, pctSum: 0, picks: [] };
-      g.n++; g.pctSum += +x.pct || 0; g.picks.push(x);
-      qAgg.set(sec, g);
-    }
-    const sectorView = [...qAgg.values()].map(g => {
-      const h = sectorHeat(g.name) || {};
-      return { name: g.name, n: g.n, avgPct: +((g.pctSum / g.n).toFixed(2)), rank: h.hot ? (h.rank || null) : null,
-        hot: h.hot === true,
-        secScore: Math.round(g.n * 10 + Math.max(0, g.avgPct) * 3 + (h.hot ? 15 : 0)),
-        picks: g.picks.slice(0, 4).map(p => ({ code: p.code, name: p.name, score: p.score, pct: p.pct, trend: p.trend, hitIds: p.hitIds })) };
-    }).sort((a, b) => b.secScore - a.secScore).slice(0, 4);
+    const sectorView = rankedPoolSectors(uniq);
 
     const data = {
       asOf: now,
@@ -15711,6 +15698,30 @@ function abnormalMoveView(original,kind,live,now=Date.now()){
 //     ⑦ 距涨停越近越好（gapToLimit 小）；
 //     ⑧ 流通市值 ≥35 亿（防微盘操纵），但 >500 亿大盘股权重降权。
 const INTRADAY_STRONG_CACHE_MS = 30 * 1000;
+// A display ranking over this specific pool. Keep unresolved stocks in
+// the original list, and never substitute zero for an unknown return.
+function rankedPoolSectors(rows) {
+  const groups=new Map();
+  for(const row of rows){
+    const name=typeof row.sector==='string'?row.sector.trim():'';
+    if(!name||/^(未知|其他|暂无|待核验|行业待核实|未分类|全A|全市场|[-—]+)$/.test(name))continue;
+    if(!groups.has(name))groups.set(name,[]);
+    groups.get(name).push(row);
+  }
+  const ranked=[];
+  for(const [name,members] of groups){
+    if(!members.every(row=>Number.isFinite(row.pct)))continue;
+    const n=members.length,heat=sectorHeat(name)||{},hot=heat.hot===true;
+    const avgPct=+(members.reduce((sum,row)=>sum+row.pct,0)/n).toFixed(2);
+    const secScore=Math.round(n*10+Math.max(0,avgPct)*3+(hot?15:0));
+    if(!Number.isSafeInteger(secScore))continue;
+    ranked.push({name,n,avgPct,rank:hot?(heat.rank||null):null,hot,secScore,
+      picks:members.slice(0,4).map(({code,name,score,pct,trend,hitIds})=>
+        ({code,name,score,pct,trend,...(hitIds?{hitIds}:{})}))});
+  }
+  return ranked.sort((a,b)=>b.secScore-a.secScore).slice(0,4);
+}
+
 const _intradayStrongCache = new Map();
 async function intradayStrongScan(opts = {}) {
   const max = Math.min(50, Math.max(1, Math.floor(Number(opts.max) || 20)));
@@ -15900,20 +15911,7 @@ async function intradayStrongScan(opts = {}) {
     top.sort((a, b) => b.score - a.score);
 
     // lp：板块视图（与竞价共振/量化选股同款）
-    const isAgg = new Map();
-    for (const x of top) {
-      const sec = x.sector || '未知';
-      const g = isAgg.get(sec) || { name: sec, n: 0, pctSum: 0, picks: [] };
-      g.n++; g.pctSum += +x.pct || 0; g.picks.push(x);
-      isAgg.set(sec, g);
-    }
-    const sectorView = [...isAgg.values()].map(g => {
-      const h = sectorHeat(g.name) || {};
-      return { name: g.name, n: g.n, avgPct: +((g.pctSum / g.n).toFixed(2)), rank: h.hot ? (h.rank || null) : null,
-        hot: h.hot === true,
-        secScore: Math.round(g.n * 10 + Math.max(0, g.avgPct) * 3 + (h.hot ? 15 : 0)),
-        picks: g.picks.slice(0, 4).map(x => ({ code: x.code, name: x.name, score: x.score, pct: x.pct, trend: x.trend })) };
-    }).sort((a, b) => b.secScore - a.secScore).slice(0, 4);
+    const sectorView = rankedPoolSectors(top);
     const data = {
       asOf: now,
       board,

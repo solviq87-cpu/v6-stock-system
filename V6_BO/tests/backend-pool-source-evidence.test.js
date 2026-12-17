@@ -297,3 +297,17 @@ test('a stale day probe cannot replace newer strategy or review rows even after 
   else {assert.equal(a.state.ztPool,fresh);assert.equal(a.state.ztDay,'20261116');}
  }
 });
+test('momentum ranks only known sectors by the original finite score without dropping unknown-sector stocks',async()=>{
+ const r=await scanner([stock(),stock('000002'),stock('000003')],{
+  sectorOfStock:x=>x.code==='000001'?'未知':'电子'
+ }).scan({board:'main',max:3});
+ assert.equal(r.count,3);
+ assert.deepEqual(Array.from(r.sectorView,g=>[g.name,g.n,g.avgPct,g.secScore]),[['电子',2,4,32]]);
+});
+test('quant groups require all returns, preserve true zero, hit IDs, and the hot sector bonus',()=>{
+ const {c}=scanner([],{sectorHeat:name=>({hot:name==='乙',rank:2})});
+ const rows=[{sector:'甲',pct:0,hitIds:[1]},{sector:'乙',pct:1.5},{sector:'丙',pct:null},{sector:'丙',pct:10},{sector:' 未知 ',pct:9}];
+ const groups=c.rankedPoolSectors(rows);
+ assert.deepEqual(Array.from(groups,g=>[g.name,g.avgPct,g.secScore]),[['乙',1.5,30],['甲',0,10]]);
+ assert.deepEqual(groups[1].picks[0].hitIds,[1]);
+});

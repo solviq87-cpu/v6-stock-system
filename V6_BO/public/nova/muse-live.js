@@ -682,6 +682,19 @@ function poolReceipt(data,def,box){
  if(def[0]==='shortline')items.push(['生成时间',stamp(data.generatedAt)],['择时',text(data.timing?.label||data.timing?.status)],['周期',text(data.cycle?.label||data.cycle?.stage)]);
  const detail=document.createElement('details');detail.id='poolReceipt';
  detail.innerHTML='<summary>查看来源、快照与扫描范围</summary>'+kv(items)+'<p>来源记录不等于逐股有效覆盖。缺档时不能判作零命中。</p>';
+ if(['quant','intraday'].includes(def[0])){
+  const groups=data.sectorView;
+  const valid=Array.isArray(groups)&&groups.length>0&&groups.length<=4&&!data.boardFallback&&
+   !data.freezeUnavailable&&data.ok!==false&&!data.locked&&!data.needAuth&&
+   groups.every(g=>typeof g?.name==='string'&&g.name.trim()&&g.name!=='未知'&&
+    Number.isSafeInteger(g.n)&&g.n>0&&Number.isFinite(g.avgPct)&&typeof g.hot==='boolean'&&
+    Number.isSafeInteger(g.secScore)&&g.secScore===Math.round(g.n*10+Math.max(0,g.avgPct)*3+(g.hot?15:0)));
+  detail.innerHTML+='<h4>板块强度 · '+(def[0]==='quant'?'本轮量化命中':'本轮动量展示样本')+'</h4>'+
+   (valid?'<p>仅列板块和涨幅齐备的组，最多四组。组内只数 × 10 ＋ 正平均涨幅百分点 × 3 ＋ 热门加 15，四舍五入。仅反映原批次。</p>'+
+     groups.map(g=>'<p>'+text(g.name)+' · '+num(g.n,' 只')+' · 平均涨幅 '+num(g.avgPct,'%')+
+      ' · '+(g.hot?'热门加 15':'未加热门分')+' · 强度 '+num(g.secScore)+'</p>').join(''):
+    '<p>缺少可核验的同范围板块评分，暂不排名。需补齐本轮板块、涨幅和热度依据。</p>');
+ }
  archiveCheck(detail,def);box.append(detail);
 }
 function sourceReviewDetails(items,day,known){
