@@ -23,7 +23,8 @@ const riskOracleTimer=setInterval(async()=>{
   fetchNewsPage=async()=>({data:{fastNewsList:[]}});await refreshNews();await tick();
   const denial=command.streak>=4?govTake(code,'trendsig',true,99.9,{...q,type:'趋势票'}):null;
   const evidence=S.signals.filter(r=>r.code===code).map(r=>({type:r.type,id:r.signalId,publicMarketDiscovery:r.publicMarketDiscovery,canTrade:r.canTrade,evidenceReview:r.evidenceReview,governanceEvidence:r.governanceEvidence}));
-  fs.writeFileSync(path.join(__dirname,'risk-oracle-done.json'),JSON.stringify({streak:command.streak,observedStreak,quote:q,trend,monitored:monitorCodes.includes(code),signals:evidence,denial,queue:[...INTRADAY.buf.values()].map(x=>({code:x.row.code,id:x.row.signalId})),learning:S.learn.signals.filter(r=>r.code===code).map(r=>({type:r.type,code:r.code,date:r.date,price:r.price}))}));
+  fs.writeFileSync(path.join(__dirname,'risk-oracle-done.tmp'),JSON.stringify({streak:command.streak,observedStreak,quote:q,trend,monitored:monitorCodes.includes(code),signals:evidence,denial,queue:[...INTRADAY.buf.values()].map(x=>({code:x.row.code,id:x.row.signalId})),learning:S.learn.signals.filter(r=>r.code===code).map(r=>({type:r.type,code:r.code,date:r.date,price:r.price}))}));
+  fs.renameSync(path.join(__dirname,'risk-oracle-done.tmp'),path.join(__dirname,'risk-oracle-done.json'));
  }catch(e){fs.writeFileSync(path.join(__dirname,'risk-oracle-error.json'),JSON.stringify({error:e.message,stack:e.stack}));}
 },15).unref();
 `;

@@ -378,6 +378,12 @@ function reviewProducerPublications({root,workspaceRoot,calendarFile,day,now=Dat
     JSON.stringify(locked.filter(e=>e.data.type===TYPE).map(e=>e.hash))===JSON.stringify(result.sourceHashes)});
   result.reviewHash=event.hash;
  }
+ // Expose the original verification result only on full read projections.
+ // Saved task bodies, source hashes and outcome identities stay immutable.
+ if(!save&&!summaryOnly)for(const row of result.rows){
+  row.tasks=row.tasks.map(t=>t.status!=='observed'?t:{...t,originalWindowVerified:
+   row.canObserve===true&&row.sourceDay===day&&producerTaskStatus(row,t,now,historyStatus)==='observed'});
+ }
  return result;
 }
 // Historical scanCode readback: the in-memory latest stages die with the

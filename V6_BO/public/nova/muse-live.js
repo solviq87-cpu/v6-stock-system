@@ -912,10 +912,20 @@ function wireHistory(code,rows,volumeMAUnit){
       stamp(q.quoteAt).slice(0,10)===date&&stamp(q.quoteAt).slice(11,16)>='15:00'){
     const match=q.price===bar.close&&q.open===bar.open&&q.high===bar.high&&q.low===bar.low&&
       Number.isSafeInteger(q.volumeShares)&&q.volumeShares===bar.volumeShares;
+    const units={lots:' 手',shares:' 股','手':' 手','股':' 股','万手':' 万手'};
+    const sourceVolume=Object.hasOwn(units,q.volumeUnit)?num(q.volume,units[q.volumeUnit]):'未知';
+    const diff=Number.isSafeInteger(q.volumeShares)&&Number.isSafeInteger(bar.volumeShares)?
+     num(q.volumeShares-bar.volumeShares,' 股'):'未知';
+    // Keep the distinct original scales even for sub-lot differences.
+    // Never impute the adjusted series from the quote or infer rounding.
+    const separate=match?'':'<p>两种口径的价量未能对齐，保留各自记录，不补写日线。差异原因待核对。</p>'+
+     kv([['不复权开盘',num(q.open,' 元')],['不复权最高',num(q.high,' 元')],['不复权最低',num(q.low,' 元')],
+      ['不复权报价',num(q.price,' 元')],['来源成交量',sourceVolume],['折合股数',num(q.volumeShares,' 股')],
+      ['股数差（报价减日线）',diff]]);
     body.insertAdjacentHTML('beforeend','<h3>同日不复权观察 · '+text(q.quoteSource)+'</h3><p>原始 '+stamp(q.quoteAt)+' · 接收 '+stamp(q.receivedAt)+
-     ' · 不用于实时判断</p>'+(match?kv([['来源报送成交额',num(q.amountUnit==='CNY'&&q.amountMethod==='reported'?q.amountYuan:null,' 元')],
-       ['来源换手率',num(q.turnover,'%')],['不复权前收',num(q.preClose,' 元')]]):
-      '<p>两种口径的价量未能对齐，保留各自记录，不补写日线。</p>'));
+     ' · 不用于实时判断</p>'+separate+kv([['来源报送成交额',num(q.amountUnit==='CNY'&&q.amountMethod==='reported'?q.amountYuan:null,' 元')],
+       ['来源换手率',num(q.turnover,'%')],['不复权前收',num(q.preClose,' 元')]])+
+     '<p style="overflow-wrap:anywhere">报价编号 · '+text(q.quoteRecordId)+'</p>');
    }
   }catch{if(t===focusTurn&&turn===request)body.textContent='没有可核实的同股同日日线简析，请重新选择。'}
  };
