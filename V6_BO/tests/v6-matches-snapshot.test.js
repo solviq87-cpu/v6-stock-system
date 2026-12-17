@@ -138,6 +138,8 @@ test('a late completion cannot rewind a newer six-rule page set or its persisted
  const first=store.page({limit:1}),bytes=fs.readFileSync(file);
  const older=store.publish({...input,asOf:input.asOf-86400000,items:[]});
  assert.equal(older.ok,false);
+ const withdrawn=store.publish({...input,asOf:input.asOf+1,items:[]},()=>false);
+ assert.equal(withdrawn.status,"withdrawn");
  assert.equal(store.page({cursor:first.nextCursor}).snapshotId,first.snapshotId);
  assert.deepEqual(fs.readFileSync(file),bytes);
  assert.equal(createV6MatchesSnapshotStore({file}).page().asOf,input.asOf);

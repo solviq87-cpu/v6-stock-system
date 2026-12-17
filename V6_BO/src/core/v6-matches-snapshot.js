@@ -86,7 +86,7 @@ function frozenScanDay(coverage,asOf,rows){
 }
 function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
   let active=null,restoring=false;
-  function publish({items,asOf,totalScanned,board,evidence={},persist=true}){
+  function publish({items,asOf,totalScanned,board,evidence={},persist=true},beforeActivate){
     if(board!=='all')return {ok:false,error:'only all-board snapshots are supported'};
     if(!Array.isArray(items)||items.length>MAX_STOCKS||
        !Number.isSafeInteger(asOf)||asOf<=0||
@@ -122,6 +122,10 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
       // A complete scan of this particular six-rule system only.
       rows
     });
+    // Projection can outlive a tick. Check the producer's original batch at
+    // activation, before replacing the current cursor or persisting any rows.
+    if(beforeActivate!==undefined&&beforeActivate()!==true)
+      return {ok:false,status:'withdrawn',error:'行情已更新，保留上一批快照'};
     active=snapshot;
     if(file&&!restoring&&persist){
       try{

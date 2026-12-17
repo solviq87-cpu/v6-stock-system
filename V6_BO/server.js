@@ -14907,7 +14907,7 @@ async function quantPicksScan(opts = {}) {
     _quantPicksCache.barsVersion===barsVersion&&_quantPicksCache.barCount===barCount&&
     _quantPicksCache.mainline===mainline&&_quantPicksCache.limits===limits&&
     (_quantPicksCache.limitDay??null)===limitDay&&now>=_quantPicksCache.ts;
-  if (!force && cacheMatches && (!archive||_quantPicksCache.archived) && _quantPicksCache.data?.board===board && _quantPicksCache.max>=max && (now - _quantPicksCache.ts) < 60 * 1000) return {..._quantPicksCache.data,items:_quantPicksCache.data.items.slice(0,max)};
+  if (!force && cacheMatches && (opts.internal!==true||_quantPicksCache.internal) && (!archive||_quantPicksCache.archived) && _quantPicksCache.data?.board===board && _quantPicksCache.max>=max && (now - _quantPicksCache.ts) < 60 * 1000) return {..._quantPicksCache.data,items:_quantPicksCache.data.items.slice(0,max)};
   if (_quantPicksCache.busy) return awaitingBatch();
   _quantPicksCache.busy = true;
   try {
@@ -15111,12 +15111,13 @@ async function quantPicksScan(opts = {}) {
     t2List.sort((a,b)=>b.t2d-a.t2d);
     const top100=new Set(t2List.slice(0,100).map(x=>x.code));
     const out=[];
+    const staged=opts.internal===true&&listing&&session.trading?new Map():null;
     for(const {scoreAdjustment,...row} of pending){
       if(row.hit[0]?.id===1&&!top100.has(row.code)){
         row.hit.shift();
       }
       if(!row.hit.length)continue;
-      const sm=scoreSmoothOf(row.code,row.hit.length*20+(row.pct??0)+scoreAdjustment,!opts.internal);
+      const sm=scoreSmoothOf(row.code,row.hit.length*20+(row.pct??0)+scoreAdjustment,true,staged);
       out.push({...row,hitIds:row.hit.map(h=>h.id),score:sm.score,rawScore:sm.rawScore,trend:sm.trend,trendText:sm.trendText});
     }
 
@@ -15136,18 +15137,22 @@ async function quantPicksScan(opts = {}) {
       status:'unavailable',ok:false,count:null,items:[],error:'暂无可判定的量化样本，请核查行情、选股范围和日线覆盖',
       note:'收到 '+counts.receivedRows+' 行，未能判定命中数量'};
 
-    // Freeze this completed six-condition pass before the existing response cap.
-    // Reading pages of the frozen snapshot never schedules another scanner pass.
-    if(!batchCurrent())return awaitingBatch();
-    if (board === 'all' && marketDisplaySession().trading) {
-      const published = v6MatchesSnapshotStore.publish({ items: uniq, asOf: now,
-        totalScanned, board, persist:archive, evidence: { hotSectorsReady,scanCoverage } });
-      if (!published.ok) console.warn('[v6 full matches]', published.error);
-    }
-
     // lo：板块视图（与竞价共振同款）——按板块聚合命中票，板块强度前4各取前4只
     const sectorView = rankedPoolSectors(uniq);
 
+    if(!batchCurrent())return awaitingBatch();
+    // Prepare every result first. The full list and its trend samples share
+    // one synchronous activation check after the store has projected all rows.
+    const activate=()=>staged?.size?commitScanScores(staged,batchCurrent):batchCurrent();
+    if (board === 'all' && session.trading) {
+      const published = v6MatchesSnapshotStore.publish({ items: uniq, asOf: now,
+        totalScanned, board, persist:archive, evidence: { hotSectorsReady,scanCoverage } },activate);
+      if(!published.ok){
+        if(published.status==='withdrawn'||published.status==='superseded')return awaitingBatch();
+        throw Error(published.error);
+      }
+      if(!batchCurrent())return awaitingBatch();
+    }else if(!activate())return awaitingBatch();
     const data = {
       asOf: now,
       stockSnapshotAt:scanCoverage.stockSnapshotAt,stockSnapshotVersion:scanCoverage.stockSnapshotVersion,
@@ -15161,8 +15166,7 @@ async function quantPicksScan(opts = {}) {
         (uniq.length?'':' 本轮不能证明全市场零命中。')+
         (hotSectorsReady ? '' : ' ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是"没判"，不是"都不满足"。')
     };
-    if(!batchCurrent())return awaitingBatch();
-    _quantPicksCache = {ts:now,data:{...data,items:uniq.slice(0,50)},busy:false,max:50,
+    _quantPicksCache = {ts:now,internal:opts.internal===true,data:{...data,items:uniq.slice(0,50)},busy:false,max:50,
       rosterVersion,day:session.day,live:session.trading,validUntil,batch:sourceBatch,batchAt:sourceAt,batchVersion:sourceVersion,barsVersion,barCount,mainline,limits,limitDay,archived:archive};
     if(archive)rememberMarketScan('quant',board,_quantPicksCache.data);
     return data;

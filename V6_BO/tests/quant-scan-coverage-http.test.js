@@ -580,3 +580,28 @@ test('dated roster filters before ranking for all and main boards',async t=>{
  assert.equal(later.scanCoverage.outsideListing,null);
  assert.equal(later.scanCoverage.fullMarketCertified,false);
 });
+
+test('quant timer commits scores only after final ranking validation with an applicable roster',async t=>{
+ const f=await fixture(t,`
+  let mode;
+  exchangeRoster.forDay=day=>mode===48?null:({day,codes:new Set(S.stocks.map(x=>x.code)),sha256:'b'.repeat(64),receivedAt:S.stocksAt});
+  const real=quantPicksScan,smooth=scoreSmoothOf;
+  scoreSmoothOf=(...args)=>{
+   const x=smooth(...args);
+   if(mode===49)S.stocksVersion='d'.repeat(64);
+   return x;
+  };
+  quantPicksScan=async opts=>{
+   mode=opts.max;
+   const result=await real({...opts,internal:true,force:true});
+   return {...result,observedWrites:_scoreHist.size};
+  };
+ `,4);
+ const read=async max=>(await f.request('/api/quant-picks?max='+max)).body;
+ const withdrawn=await read(49);
+ assert.equal(withdrawn.status,'computing');assert.equal(withdrawn.observedWrites,0);
+ const unknown=await read(48);
+ assert.ok(unknown.items.length);assert.equal(unknown.observedWrites,0);
+ const accepted=await read(50);
+ assert.ok(accepted.items.length);assert.equal(accepted.observedWrites,accepted.items.length);
+});
