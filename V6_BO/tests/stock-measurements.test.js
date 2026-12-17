@@ -244,3 +244,16 @@ test('2026-10-26 000001 range at the exact half basis point rounds to 1.88%',()=
  const bar=chartSeries(h,{session,now,code:h.code}).rows[1];
  assert.equal(bar.amp,1.88);assert.equal(bar.pct,0.89);
 });
+
+test('no reported shares cannot establish flat trading or support an incompatible amount',()=>{
+ for(const patch of [{volume:0,amount:0},{volume:0,amount:1},{volume:null},{suspended:true},{tradable:false}]){
+  const result=observe({...patch,pct:0});
+  assert.equal(result.volumeStats.priceChange,null);
+ }
+ assert.equal(observe({volume:0,amount:1}).amountYuan,null);
+ assert.equal(observe({volume:0,amount:0}).amountYuan,0);
+ assert.equal(observe({volume:0,amount:0}).volumeStats.volumeChange,null);
+ assert.equal(observe({pct:0}).volumeStats.priceChange,'平盘');
+ const bars=series();bars.rows.at(-2).volume=0;
+ assert.equal(chartSeries(bars,{code:stock.code,session}).rows.at(-2).amountYuan,null);
+});

@@ -2069,3 +2069,7 @@ DTL原编号验收接续：#1053统一受检分支已登记四批15/15/15/16条�
 ## #168 · 进化诊断与长任务状态
 
 以 790baa2 为增量基线。保持 package-lock.json 以及诊断实现依赖完整，使用匹配版本 Node，部署前核对 diagnosticImplementationManifest()。原 adaptive-market 与 complete-run 的请求路径增加 job=status 只读查询和 job=cancel 显式取消，仅同一编辑会话且标识匹配可取消。无新增定时器任务或持久化表。切换前排空原 worker。回退应同时恢复 server.js、src/server 相关任务模块、nova 模块和配套测试，不动研究原件。旧页面不能确认后台任务结束，重启后不从缺失状态推断已完成。
+
+## #168 · 同日原始单位和零成交分类
+
+基线 9acb65b。/api/state 新增 exchangeListing.quotes.measurements，同一快照按来源衍生，未增加轮询、数据库迁移或供应商请求。隔离页 /nova/muse-live.html 核对八项统计和零成交代码。旧后端无字段时不展示统计。回退同时还原 exchange-roster.js、stock-measurements.js、muse-live.js 及相关测试与交接文件，不重写行情或历史。回退后需人工排除零成交和撤回记录，禁止当作实时行情。

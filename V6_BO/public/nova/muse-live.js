@@ -244,6 +244,7 @@ async function mountPanel(){
   const result=await render({view,sub},ctx);
   if(signal.aborted)return;
   host.replaceChildren(result);
+  if(id==='C02'&&!main.querySelector('#sourceCoverage'))host.insertAdjacentHTML('afterbegin',sourceMeasurements());
   if(id==='C23'){
    const section=document.createElement('details'),label=document.createElement('summary');
    label.textContent='展开研究进化工作台';
@@ -470,6 +471,24 @@ function comparisonCard(){
  '<p>原池以外另有 '+extra.length+' 只符合封板价格条件。仅列出差异，不推断首板、主线或策略命中。</p>'+
  extra.map(r=>'<div class="kv">'+link(r,'comparison')+'<span>'+num(r.price,' 元')+' · '+num(r.pct,'%')+'</span></div>').join(''),'span12');
 }
+function sourceMeasurements(){
+ const q=state.exchangeListing?.quotes;
+ if(!Array.isArray(q?.measurements)||!q.measurements.length)return '';
+ const labels={preClose:'前收',open:'开盘',high:'最高',low:'最低',volumeShares:'成交量（股）',amountYuan:'成交额（元）',turnover:'换手率',pct:'涨跌幅'};
+ return '<details class="card span12" id="sourceCoverage"><summary>同日行情 · 按来源核对字段与过期原因</summary>'+
+   '<p class="hint">按原批次同日唯一代码统计。列出非零与零值，排除估算金额；单一来源未报冲突不能证明独立校验通过。</p>'+
+   q.measurements.map(r=>'<h3>'+text(r.provider)+' · '+num(r.dated)+' 只</h3>'+
+   '<p>来源时点 '+stamp(r.earliest)+' 至 '+stamp(r.latest)+' · 采集结束 '+stamp(q.batchAt)+'</p>'+
+   '<p>有效成交量原始单位 · '+(Object.entries(r.volumeUnits||{}).map(([unit,count])=>text(({lots:'手（每手 100 股）',shares:'股',share:'股'})[unit]||unit)+' '+num(count)+' 只').join(' · ')||'未取得')+'</p>'+
+   kv([['到达时已过期',num(r.staleOnArrival)],['等待期间过期',num(r.expiredWhileWaiting)],['原批次时间窗内',num(r.inWindowAtBatch)]])+
+   (r.zeroVolume?.length?'<details id="zero-'+text(r.provider)+'"><summary>来源报零成交量 · '+num(r.zeroVolume.length)+' 只</summary><p>不计入涨跌平，缺少公告不能推断停牌。点代码查看个股最新可查记录，注意核对时点。</p>'+
+    r.zeroVolume.filter(x=>valid(x.code)).map(x=>'<div><button class="btn text" data-observed="'+x.code+'" onclick="openStock(this.dataset.observed)">'+x.code+'</button> · 来源 '+stamp(x.quoteAt)+' · 接收 '+stamp(x.receivedAt)+(x.zeroAmount?' · 成交额 0 元':'')+(x.invalidPrices?.length?' · 无效价格 '+x.invalidPrices.map(k=>text(labels[k])).join('、'):'')+'</div>').join('')+'</details>':'')+
+   Object.entries(labels).map(([key,label])=>{
+    const f=r.fields?.[key];
+    return '<details id="measure-'+text(r.provider)+'-'+key+'"><summary>'+label+' · 来源有值 '+num(Number.isSafeInteger(f?.present)&&Number.isSafeInteger(f?.zero)?f.present+f.zero:null)+' / '+num(r.dated)+'</summary>'+
+      kv([['非零',num(f?.present)],['来源零值',num(f?.zero)],['缺失',num(f?.missing)],['格式或单位无效',num(f?.invalid)],['估算',num(f?.estimated)],['冲突',num(f?.conflict)]])+'</details>';
+   }).join('')).join('')+'</details>';
+}
 function overview(){
  const l=state.exchangeListing,q=l?.quotes;
  if(!q)return card('市场范围待核','当日名册或同日快照未就绪，不能计算全市场覆盖率。','仍可搜索带日期的个股或查看历史复盘。','span12');
@@ -480,7 +499,7 @@ function render(){
  const page=PAGES.find(p=>p.id===cur)||PAGES[0];
  let body='';
  if(['command','market','pick','review'].includes(cur)){
-  body=overview()+card('市场与选股','上海、深圳、北京 · 仅供查阅','<div class="acts"><button class="btn" id="limits" onclick="selectPool(\'limits\')">涨停复盘</button><button class="btn ghost" onclick="openSearch()">搜索股票</button><button class="btn ghost" onclick="location.reload()">刷新</button><button class="btn ghost" onclick="showDirectory()">40 卡目录</button></div>','span12');
+  body=overview()+sourceMeasurements()+card('市场与选股','上海、深圳、北京 · 仅供查阅','<div class="acts"><button class="btn" id="limits" onclick="selectPool(\'limits\')">涨停复盘</button><button class="btn ghost" onclick="openSearch()">搜索股票</button><button class="btn ghost" onclick="location.reload()">刷新</button><button class="btn ghost" onclick="showDirectory()">40 卡目录</button></div>','span12');
   if(cur==='pick'||cur==='review')body+=poolCard();
   else body+=card('最近一次涨停复盘',text(state.ztReviewPoolMeta?.tradeDate)+' · 保留档案，非实时，点击查看封板依据',review().slice(0,6).map(r=>'<div class="kv">'+link(r,'review')+'<b>'+num(r.price,' 元')+'</b></div>').join('')||'暂无原始记录，需重新核对来源。','span12');
  }else if(cur==='twin'){
@@ -584,7 +603,7 @@ async function detail(code){
  const evidence=r?kv([['来源',text(r.poolDay||r.tradeDate)+' · '+text(r.src||r.poolSource)],['入口',text(r.fromPool||'涨停复盘')],['归档价',num(r.price,' 元')],['来源状态',r.heldRecord||r.currentSourceConfirmed===false?'启动后未复核，保留档案':'来源记录'],['记录接收',stamp(r.receivedAt)],['板块',text(r.sector)],['首次封板',text(r.firstSeal)],['开板次数',num(r.breakCount)],['封单金额',num(r.sealAmount,' 元')]])+hitText+'<p>'+text(r.why||r.reason||r.pathWhy||(hits.length?'按原始命中条件列出，未作交易判断':'缺少具体判断依据，不能推断策略命中'))+'</p>':'当前入口没有携带涨停复盘证据。请从对应交易日的涨停复盘进入，其他策略命中需独立证据。';
  main.innerHTML=head(PAGES.find(p=>p.id==='stock'),'行情与历史入池依据分时点显示')+
  '<section class="stock-hero"><div class="sh-top"><div class="sh-id"><span class="sh-name">'+text(d.name)+'</span> <span class="sh-code">'+code+'</span><div class="sh-sub">'+text(q.quoteSource)+' · '+stamp(q.quoteAt)+' · '+text(q.priceBasis)+' · 仅作原时点观察</div></div><button class="btn ghost sm" onclick="openSearch()">切换股票</button></div>'+
- '<div class="sh-price-row"><span class="sh-price '+(q.pct>0?'up':q.pct<0?'down':'')+'">'+num(q.price)+'</span><span class="sh-chg">'+num(q.pct,'%')+'</span></div><div class="ind-strip">'+metrics.map(([k,n])=>'<div class="ind-cell"><div class="ic-name">'+k+'</div><div class="ic-val">'+n+'</div></div>').join('')+'</div><p class="hint">接收 '+stamp(q.receivedAt)+' · '+text(v.reason||(v.status==='close'?'盘后按全日成交量与前五日均量之比展示':'量比按对应交易时段计算，缺数不作零处理'))+'</p></section>'+
+ '<div class="sh-price-row"><span class="sh-price '+(q.pct>0?'up':q.pct<0?'down':'')+'">'+num(q.price)+'</span><span class="sh-chg">'+num(q.pct,'%')+'</span></div><div class="ind-strip">'+metrics.map(([k,n])=>'<div class="ind-cell"><div class="ic-name">'+k+'</div><div class="ic-val">'+n+'</div></div>').join('')+'</div><p class="hint">接收 '+stamp(q.receivedAt)+(q.volumeShares===0?' · 来源报零成交量，不判定涨跌平或停牌':'')+' · '+text(v.reason||(v.status==='close'?'盘后按全日成交量与前五日均量之比展示':'量比按对应交易时段计算，缺数不作零处理'))+'</p></section>'+
  '<div class="grid">'+card('K 线','日线来源 '+text(d.historySource)+' · 截至 '+text(d.historyThrough)+' · 均线仅按已取得周期计算','<div class="k-toolbar"><div class="seg sm">'+Object.entries(periods).map(([k,n])=>'<button data-period="'+k+'" onclick="loadChart(this.dataset.period)">'+n+'线</button>').join('')+'</div><button class="btn ghost sm" id="full">全屏</button></div><div id="kline"></div><div class="kline-read" id="kread"></div><div id="kBasis" class="hint"></div><div id="kPages" class="actions"></div>','span8')+
  card('判断证据','涨停池收录与策略推荐分开，历史记录不用于当前交易。',evidence,'span4')+basis+analysisPanel(d)+fundsPanel(d)+'</div>';
  $('#full').onclick=()=>{const c=$('#kline').closest('.card');if(document.fullscreenElement)document.exitFullscreen();else if(c.requestFullscreen)c.requestFullscreen().catch(()=>toast('设备不支持全屏'));else toast('设备不支持全屏')};
@@ -691,7 +710,11 @@ async function poll(){
     next.marketClock.trading!==state.marketClock.trading;
   if(cur==='command'){
    state=next;
-   if(changed)render();
+   if(changed){
+    const expanded=[...document.querySelectorAll('#sourceCoverage[open],#sourceCoverage details[open]')].map(d=>d.id);
+    render();
+    for(const id of expanded){const d=document.getElementById(id);if(d?.tagName==='DETAILS')d.open=true;}
+   }
    else if($('.market-strip')&&state.exchangeListing?.quotes){
     const template=document.createElement('template');template.innerHTML=overview();
     $('.market-strip').replaceWith(template.content);

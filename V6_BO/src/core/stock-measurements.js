@@ -34,7 +34,7 @@ function dailyBar(bar,history){
  const {volumeShares}=quoteMeasureFields({...bar,volume,volumeUnit,sharesPerLot});
  const amountMethod=bar.amountMethod??history.amountMethod;
  const amountYuan=(bar.amountUnit??history.amountUnit)==='CNY'&&amountMethod==='reported'&&
-   !(volumeShares>0&&bar.amount===0)?quantity(bar.amount):null;
+   !(volumeShares>0&&bar.amount===0||volumeShares===0&&bar.amount>0)?quantity(bar.amount):null;
  return {...bar,volume,volumeShares,volumeUnit,amountMethod,amountYuan,turnover:quantity(bar.turnover)};
 }
 function contaminated(row,code,now){
@@ -49,7 +49,7 @@ function quoteNumbers(row){
  const m=quoteMeasureFields(row);
  const price=positive(row.price)?row.price:null,preClose=positive(row.preClose)?row.preClose:null;
  return {...m,volumeShares:m.volumeShares??null,volumeLots:m.volumeShares==null?null:m.volumeShares/100,
-  amountYuan:m.amountUnit==='CNY'&&m.amountMethod==='reported'&&!(m.volumeShares>0&&m.amount===0)?quantity(m.amount):null,
+  amountYuan:m.amountUnit==='CNY'&&m.amountMethod==='reported'&&!(m.volumeShares>0&&m.amount===0||m.volumeShares===0&&m.amount>0)?quantity(m.amount):null,
   price,pct:finite(row.pct)?row.pct:null,preClose,change:price&&preClose?rounded(price-preClose):null,
   open:positive(row.open)?row.open:null,high:positive(row.high)?row.high:null,low:positive(row.low)?row.low:null,
   turnover:quantity(row.turnover),floatCap:quantity(row.floatCap),mktcap:quantity(row.mktcap)};
@@ -149,8 +149,8 @@ function stockMeasurements(row,history,{now=Date.now(),session,withLevels=true}=
  const volumeStats={
   quoteAt:q.quoteAt,tradeDate:day,historyThrough:prior.at(-1)?.date??null,
   historyReceivedAt:prior.length?history.receivedAt:null,historySource:prior.length?(history.src||history.source||null):null,
-  volumeChange:volRatio==null?null:volRatio>1?'放量':volRatio<1?'缩量':'持平',
-  priceChange:data.pct==null?null:data.pct>0?'上涨':data.pct<0?'下跌':'平盘',
+  volumeChange:volRatio==null||!cumulative?null:volRatio>1?'放量':volRatio<1?'缩量':'持平',
+  priceChange:!valid||!cumulative||data.pct==null?null:data.pct>0?'上涨':data.pct<0?'下跌':'平盘',
   unit:'shares',avgVolume5:rounded(mean5),avgVolume10:rounded(mean10),avgVolume20:rounded(mean20),
   tradingMinutes:rounded(minutes),observedRatio:ratio,liveVolumeRatio:current&&!close?ratio:null,
   dayVolumeMultiple:close?divide(cumulative,mean5):null,averageVolume5To20:divide(mean5,mean20),
