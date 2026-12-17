@@ -685,7 +685,24 @@ export function fastMovesPanel(state,ctx,auctionOnly,expanded){
  const data=state.fastStockMoves;
  const auction=data?.phase?.startsWith('auction-');
  if(!data?.phase||auctionOnly&&!auction)return empty('当前没有可比较的重点股时点');
- const cached=state.trading===false||state.isSnapshot===true||Date.now()-data.checkedAt>15000;
+ const age=Date.now()-data.checkedAt;
+ const cached=state.trading!==true||state.isSnapshot===true||!Number.isSafeInteger(data.checkedAt)||age<0||age>15000;
+ const c=data.cadence;
+ const counts=['noRow','duplicate','conflict','invalid','staleAtReceipt','expiredWaiting'];
+ const pairs=['withinTarget','unchanged','longInterval','unpaired'];
+ const valid=n=>Number.isSafeInteger(n)&&n>=0;
+ const sum=keys=>keys.reduce((total,key)=>total+c[key],0);
+ const coherent=c&&c.targetMs===5000&&valid(data.requested)&&valid(data.observed)&&
+  (c.intervalMs===null||valid(c.intervalMs))&&[...counts,...pairs,'overAge'].every(k=>valid(c[k]))&&
+  sum(counts)+data.observed===data.requested&&sum(pairs)===data.observed&&c.overAge+c.withinTarget<=data.observed&&
+  (!c.withinTarget||c.intervalMs>0&&c.intervalMs<=c.targetMs);
+ const timing=coherent?h('details',{class:'fy-details','data-fast-section':'cadence',open:expanded.has('cadence')},
+  h('summary',{},'5 秒监控核对 · '+(!data.requested?'未请求证券':c.intervalMs===null?'缺前轮':c.withinTarget+' / '+data.requested+' 只符合本轮条件')),
+  h('p',{},'同一时段相邻两轮完成间隔 '+(c.intervalMs===null?'未知':c.intervalMs+' 毫秒')+'。同股同源报价须前进，报价间隔、本轮报价年龄和两轮完成间隔均不超过 5 秒。'),
+  h('p',{},'有效报价中，重复时点 '+c.unchanged+'，间隔超标 '+c.longInterval+'，其余不可比较或不符合 '+c.unpaired+'。其中报价年龄超过 5 秒 '+c.overAge+'（不重复计数）。'),
+  h('p',{},'未返回 '+c.noRow+'，重复行 '+c.duplicate+'，冲突 '+c.conflict+'，到达已超 15 秒 '+c.staleAtReceipt+'，等待后超 15 秒 '+c.expiredWaiting+'，其余无效 '+c.invalid+'。'),
+  h('small',{},'按本轮请求名册统计，未包含排队未入选的证券。轮次空档不能直接推断漏扫次数或设备送达。')):
+  h('p',{class:'fy-muted'},'缺少可核实的 5 秒采样记录，无法判断本轮监控时效。');
  const status=(cached?'历史观察 · ':'')+dayLabel(data.tradeDate)+' · '+dateTime(data.checkedAt);
  const caption=state.readAt?'最近读取 '+dateTime(state.readAt):null;
  const stockRows=(items,retained=false)=>h('div',{class:'fy-stack'},items.map(row=>{
@@ -698,12 +715,14 @@ export function fastMovesPanel(state,ctx,auctionOnly,expanded){
     !cached&&oldest>=0&&h('small',{class:'fy-muted'},'到页面约不超过 '+seconds(oldest)));
  }));
  const sources=(data.sources||[]).map(row=>h('li',{},reviewSupplier(row.source)+' · '+row.observed+' 只 · 原始报价到服务端中位 '+seconds(row.medianAgeMs)+' · 95 分位 '+seconds(row.p95AgeMs)));
- const totals=(data.sessionTotals||[]).map(row=>h('li',{},fastPhase(row.phase)+' · '+row.rounds+' 轮 · 有效 '+row.observed+' / '+row.requested+' 次 · 可比较 '+row.comparable+' 次 · 采集失败 '+row.failedRounds+' 轮'));
+ const totals=(data.sessionTotals||[]).map(row=>h('li',{},fastPhase(row.phase)+' · '+row.rounds+' 轮 · 有效 '+row.observed+' / '+row.requested+' 次 · 可比较 '+row.comparable+' 次 · 采集失败 '+row.failedRounds+' 轮'+
+  (valid(row.overTargetRounds)&&valid(row.withinTarget)&&row.withinTarget<=row.observed&&row.overTargetRounds<row.rounds?
+   ' · 超过 5 秒的完成间隔 '+row.overTargetRounds+' 次 · 符合本轮条件累计 '+row.withinTarget+' 股次':'')));
  const limits=(state.providerLimits||[]).map(row=>h('li',{},reviewSupplier(row.provider)+' · HTTP 403 '+row.responses403+' 次 · HTTP 429 '+row.responses429+' 次'+
    (row.stateUnavailable?' · 限流状态不可读':row.cooldownLeftMs>0?' · 退避剩余 '+seconds(row.cooldownLeftMs):'')));
  return h('div',{class:'fy-stack'},h('p',{class:'fy-muted'},(auction?'集合竞价虚拟匹配价 · ':'盘中报价 · ')+status),
   h('p',{class:'fy-muted'},'有效报价 '+data.observed+' / '+data.requested+' 只 · 可比较 '+data.comparable+' 只 · 达到 '+data.thresholdPct+'% '+data.count+' 只'),
-  caption&&h('small',{class:'fy-muted','data-fast-read-time':''},caption),
+  timing,caption&&h('small',{class:'fy-muted','data-fast-read-time':''},caption),
   data.watchTotal>0&&h('small',{class:'fy-muted'},'自选本轮纳入 '+data.watchRequested+' / '+data.watchTotal+' 只'),
   data.items?.length?stockRows(data.items):empty(data.failed?'这轮采集失败':data.comparable?'这轮未见达到门槛的重点股':'待取得两个同源时点'),
   data.recentItems?.length&&h('details',{class:'fy-details','data-fast-section':'recent',open:expanded.has('recent')},
