@@ -409,3 +409,33 @@ test('a full sweep coalesces scattered omissions without re-reading successful s
   assert.deepEqual(h.wireCalls.at(-1),[wanted[0],wanted[600],wanted[1200]]);
   assert.deepEqual(Array.from(result,r=>r.code),wanted);
 });
+
+test('监控仅透传最终未救回的拒绝原因，旧价与冲突行不进入发布报价',async()=>{
+ const requested=codes(6),rejected=new Map();
+ const h=harness({primary:async()=>[
+  quote(requested[0],start-15001,{receivedAt:start}),
+  quote(requested[1],start-15000,{receivedAt:start}),
+  quote(requested[2],start-15001,{receivedAt:start}),
+  quote(requested[3],start,{sourceConflict:true}),
+  quote(requested[4],start,{quoteAt:null}),
+  quote('000099',start-30000,{receivedAt:start})],
+  secondary:async(ids,c)=>{c.advance(1);return [quote(requested[2],start,{quoteSource:'tencent'})]}});
+ const rows=await h.api.fetchBatchSnapshot(requested,{monitor:true,rejected});
+ assert.deepEqual(plain(rows.map(r=>r.code)),[requested[2]]);
+ assert.deepEqual([...rejected].sort(),[[requested[0],'staleAtReceipt'],[requested[1],'expiredWaiting'],[requested[3],'conflict'],[requested[4],'invalid']]);
+ assert.equal(JSON.stringify(rows).includes('expiredWaiting'),false);
+});
+
+test('已有过期证据在备用限频时仍能归因，拒绝不可变成正常空批',async()=>{
+ const rejected=new Map();
+ const h=harness({primary:async()=>[quote('000001',start-15001,{receivedAt:start})],
+  secondary:async()=>{throw Object.assign(Error('restricted'),{code:'MARKET_RESTRICTED'});}});
+ await assert.rejects(h.api.fetchBatchSnapshot(['000001'],{monitor:true,rejected}),{code:'MARKET_RESTRICTED'});
+ assert.deepEqual([...rejected],[['000001','staleAtReceipt']]);
+});
+test('未选择监控诊断的调用不写入拒绝归因',async()=>{
+ const rejected=new Map(),h=harness({primary:async()=>[quote('000001',start-15001,{receivedAt:start})],secondary:async()=>[]});
+ const result=await h.api.fetchBatchSnapshot(['000001'],{rejected});
+ assert.equal(result.length,0);
+ assert.equal(rejected.size,0);
+});

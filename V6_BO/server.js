@@ -7182,19 +7182,20 @@ async function tick() {
     const requestedCodes = new Set(plan.strategyCodes);
     for (const code of S.inflowHistory.keys()) if (!requestedCodes.has(code)) S.inflowHistory.delete(code);
     const startedAt = Date.now();
+    const rejected=new Map();
     let snaps;
     try { snaps = await trace.async('market.snapshot',async span=>{
-      const rows=await em.fetchBatchSnapshot(codes,{monitor:true});if(!Array.isArray(rows)||!rows.length)span.mark('unknown','SOURCE_UNAVAILABLE');return rows;
+      const rows=await em.fetchBatchSnapshot(codes,{monitor:true,rejected});if(!Array.isArray(rows)||!rows.length)span.mark('unknown','SOURCE_UNAVAILABLE');return rows;
     }); }
     catch (e) {
       S.loop.monitor = monitorCoverage(plan, [], Date.now(), 'fetch-failed', PAPER);
-      publishFastStockMoves(plan, [], Date.now(), {startedAt, failed:true});
+      publishFastStockMoves(plan, [], Date.now(), {startedAt, failed:true,rejected});
       for (const code of codes) S.inflowHistory.delete(code);
       throw e;
     }
     S.loop.monitor = monitorCoverage(plan, snaps, Date.now(), 'observed', PAPER);
     const now = Date.now();
-    publishFastStockMoves(plan, snaps, now, {startedAt});
+    publishFastStockMoves(plan, snaps, now, {startedAt,rejected});
     const watchQuotes=snaps;
     // Watch-only quotes cannot alter the price table, strategy or paper inputs.
     snaps = snaps.filter(row => requestedCodes.has(row.code));

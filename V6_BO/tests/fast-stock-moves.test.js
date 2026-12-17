@@ -193,3 +193,12 @@ test('切源、跨日、缺轮及零分母不产生5秒连续达标记录',()=>{
  assert.equal(after.sessionTotals[0].overTargetRounds,0);
  assert.equal(after.sessionTotals[0].withinTarget,0);
 });
+
+test('采集层丢弃的时效证据按公私名册投影且不覆盖成功报价',()=>{
+ const observe=createFastStockMoves();
+ const r=observe(codes,[row(base,100)],base+200,{rejected:new Map([['600519','conflict'],['000858','expiredWaiting'],['600000','staleAtReceipt']])});
+ assert.equal(r.observed,1);
+ assert.equal(r.cadence.expiredWaiting,1);
+ assert.equal(r.cadence.noRow+r.cadence.conflict+r.cadence.staleAtReceipt,0);
+ assert.equal(JSON.stringify(r).includes('600000'),false);
+});

@@ -1611,12 +1611,26 @@ async function fetchAuctionTicks(code, targetTradeDate) {
 async function fetchBatchSnapshot(codes) {
   const requested = [...new Set(codes)], chosen = new Map();
   const txAttempted = new Set(), fastMonitor=arguments[1]?.monitor===true;
+  // Tick-local diagnostics only. Do not attach rejected rows to the published
+  // array or persist private watch identities. A successful rescue wins.
+  const rejected=fastMonitor?arguments[1]?.rejected:null;
+  const reject=(row,conflict=false)=>{
+    if(!rejected)return;
+    const old=rejected.get(row.code);
+    if(conflict||row.sourceConflict===true||row.quoteSourceConflict===true||row.conflict===true||
+       row.quoteStatus==='conflict'||row.evidenceStatus==='conflict')rejected.set(row.code,'conflict');
+    else if(row.quoteFreshness==='stale'&&old!=='conflict'){
+      const arrival=batchQuoteAtPublication(row,row.receivedAt);
+      if(arrival.quoteFreshness==='recent-unverified')rejected.set(row.code,'expiredWaiting');
+      else if(!old||old==='invalid')rejected.set(row.code,'staleAtReceipt');
+    }else if(!old)rejected.set(row.code,'invalid');
+  };
   let lastError, restriction;
   const refresh = now => {
     for (const [code, row] of chosen) {
       const current = batchQuoteAtPublication(row, now);
       if (current.quoteFreshness === 'recent-unverified') chosen.set(code, current);
-      else chosen.delete(code);
+      else {reject(current);chosen.delete(code);}
     }
   };
   const missing = () => requested.filter(code => !chosen.has(code));
@@ -1627,7 +1641,7 @@ async function fetchBatchSnapshot(codes) {
     for (const row of rows) {
       if (!row || !allowed.has(row.code)) continue;
       const current = batchQuoteAtPublication(row, now);
-      if (current.quoteFreshness !== 'recent-unverified') continue;
+      if (current.quoteFreshness !== 'recent-unverified') {if(provider!=='research')reject(current);continue;}
       // A wrong source label cannot establish recovery of the primary route.
       const blocked = provider !== 'research' && current.quoteSource !== provider ||
         ['synthetic','simulated','mock','fixture','testSample','sourceConflict','quoteSourceConflict','conflict'].some(k => row[k] === true) ||
@@ -1636,10 +1650,10 @@ async function fetchBatchSnapshot(codes) {
       const prior = observations.get(row.code);
       if (!prior || current.quoteAt > prior.row.quoteAt) observations.set(row.code, {row:current,blocked});
       else if (current.quoteAt === prior.row.quoteAt &&
-          (blocked || current.quoteSource !== prior.row.quoteSource || evidenceFields.some(k => !Object.is(current[k] ?? null, prior.row[k] ?? null)))) prior.blocked = true;
+          (blocked || current.quoteSource !== prior.row.quoteSource || evidenceFields.some(k => !Object.is(current[k] ?? null, prior.row[k] ?? null)))) prior.blocked = prior.contradiction = true;
     }
     for (const [code, result] of observations) {
-      if (result.blocked) continue;
+      if (result.blocked) {if(provider!=='research')reject(result.row,result.contradiction);continue;}
       const current = result.row, previous = chosen.get(code);
       if (!previous || (previous.quoteSource === current.quoteSource && current.quoteAt > previous.quoteAt)) chosen.set(code, current);
     }
@@ -1681,6 +1695,7 @@ async function fetchBatchSnapshot(codes) {
   }
   // One clock for the entire published batch, after every request/backup read.
   refresh(Date.now());
+  if(rejected)for(const [code,row] of chosen)if(row.canTrade===true||row.canNotify===true)rejected.delete(code);
   if (!chosen.size && (restriction || lastError)) throw restriction || lastError;
   return requested.map(code => chosen.get(code)).filter(Boolean);
 }

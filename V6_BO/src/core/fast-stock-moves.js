@@ -20,7 +20,7 @@ function phaseAt(at){
 function createFastStockMoves(){
  const history=new Map(),recent=new Map(),sessions=new Map();
  let day='',lastCheckedAt=null;
- function observe(codes,rows,now,{startedAt=now,failed=false}={}){
+ function observe(codes,rows,now,{startedAt=now,failed=false,rejected:upstream=null}={}){
   const phase=phaseAt(now),tradeDate=aShareCalendarDate(now),observations=new Map(),seen=new Set(),duplicates=new Set();
   const requested=new Set(codes),items=[];
   // A regressed local clock cannot retain observations or counts from its future.
@@ -60,7 +60,9 @@ function createFastStockMoves(){
   }
   for(const code of duplicates)observations.delete(code);
   if(phase)for(const code of requested)if(!observations.has(code)){
-   const reason=!seen.has(code)?'noRow':duplicates.has(code)?'duplicate':rejected.get(code)||'invalid';
+   const prior=upstream?.get(code);
+   const reason=duplicates.has(code)?'duplicate':rejected.get(code)||
+    (['conflict','expiredWaiting','staleAtReceipt','invalid'].includes(prior)?prior:seen.has(code)?'invalid':'noRow');
    cadence[reason]++;
   }
   for(const code of history.keys())if(!observations.has(code))history.delete(code);
