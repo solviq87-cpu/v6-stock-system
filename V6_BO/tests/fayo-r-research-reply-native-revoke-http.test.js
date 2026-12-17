@@ -4,7 +4,8 @@ const {createFixture}=require('./helpers/v6-studio-fixture');
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 test('actual native device revocation blocks the delayed original adaptive research HTTP body',async t=>{
  const source=process.env.FAYO_REPLY_BASELINE_SOURCE?fs.readFileSync(process.env.FAYO_REPLY_BASELINE_SOURCE,'utf8'):fs.readFileSync(require.resolve('../server.js'),'utf8');
- const call="require('./src/server/adaptive-research-job').runAdaptiveJob(payload)";
+ const baseCall="require('./src/server/adaptive-research-job').runAdaptiveJob(payload)";
+ const call=source.includes(baseCall)?baseCall:"require('./src/server/adaptive-research-job').runAdaptiveJob(payload,{owner:req.__tok})";
  assert.equal(source.split(call).length,2,'exact original compute call is replaced only in the disposable server');
  // Hold only the computation, never the real router, login, device ledger or
  // revocation mechanism. No production fixture endpoint is introduced.

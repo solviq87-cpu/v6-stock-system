@@ -86,7 +86,7 @@ const views={
  C10:'assets/paper',C11:'inbox/push',C13:'identity',C14:'settings/security',C15:'settings/devices',
  C16:'settings/security',C17:'market/sectors',C18:'pulse/etf',C19:'pulse/events',C20:'scores',
  C21:'lab/strategies',C22:'lab/backtest',C23:'lab/learning',C24:'lab/records',C25:'settings/channels',
- C26:'lab/sources',C27:'assets/ledger',C28:'assets/authority',C29:'lab/strategies',C30:'lab/learning',
+ C26:'lab/sources',C27:'assets/ledger',C28:'assets/authority',C29:'lab/strategies',C30:'lab/experiments',
  C31:'lab/backtest',C32:'lab/models',C33:'identity',C34:'settings/source',C35:'settings/release',C36:'theme',
  C37:'market/review',C38:'receiver',C39:'inbox/assistant',C40:'lab/evidence'
 };
@@ -166,7 +166,7 @@ async function readWorkspace(path,opts,signal){
   catch(e){
    const url=new URL(path,location.href);
    const sectors=url.pathname==='/api/research/public-sectors';
-   const retryable=sectors||['/api/research/workspace','/api/research/shortline','/api/research/evidence-workbench'].includes(url.pathname);
+   const retryable=sectors||['/api/research/workspace','/api/research/shortline','/api/research/evidence-workbench','/api/research/evolution'].includes(url.pathname);
    // The sector reader historically returns HTTP 422 on contention. Do
    // not retry a genuine validation error or a request with unknown status.
    if(i>=4||!retryable||e.body?.code!=='WORKSPACE_BUSY'||!(e.status===503||sectors&&e.status===422))throw e;
@@ -221,7 +221,7 @@ async function mountPanel(){
   if(!edit&&!['C02','C04','C17','C18','C19','C37','C38'].includes(id)){
    host.textContent='当前只读身份无权读取该工作区的私有记录，未发起私密请求。'+(id==='C16'?'换绑须使用专用验证码，当前环境不发码、不换绑。':'请用隔离编辑身份核验原有权限。');return;
   }
-  const ctx={accountProjection:true,state,role:state.sessionRole,canEdit:edit,signal,workspaceNavigation:true,viewMemory:{},stock:current,
+  const ctx={readOnlyPreview:true,accountProjection:true,state,role:state.sessionRole,canEdit:edit,signal,workspaceNavigation:true,viewMemory:{},stock:current,
    notify:toast,openStock,selectStock:openStock,refresh:()=>location.reload(),
    navigate:(v,s)=>{
     if(v==='opportunities')return go('radar');
@@ -244,6 +244,22 @@ async function mountPanel(){
   const result=await render({view,sub},ctx);
   if(signal.aborted)return;
   host.replaceChildren(result);
+  if(id==='C23'){
+   const section=document.createElement('details'),label=document.createElement('summary');
+   label.textContent='展开研究进化工作台';
+   section.append(label);
+   let pending=false;
+   section.ontoggle=async()=>{
+    if(!section.open||pending||signal.aborted||section.querySelector('.fy-evolution'))return;
+    pending=true;
+    try{
+     const workspace=await render({view:'lab',sub:'evolution'},ctx);
+     if(!signal.aborted)section.replaceChildren(label,workspace);
+    }catch{if(!signal.aborted)section.replaceChildren(label,'研究模块未能加载，请折叠后重试。');}
+    finally{pending=false;}
+   };
+   host.append(section);
+  }
   if(id==='C27'){
    const authority=await render({view:'assets',sub:'authority'},ctx);
    if(!signal.aborted)host.prepend(authority);

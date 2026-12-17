@@ -44,12 +44,36 @@ async function verify(browser,f,width){
  await byText('previous-close').waitFor();
  await p.fill('input[name=symbol]','600519');assert.equal(await byText('previous-close').count(),0);
  assert.deepEqual(views,['pool/read','pool/reconcile','pool/audit','pool/audit','pool/audit','pre/read','pre/reconcile','pool/risk-evidence-status']);
+ await card('C30');
+ await byText('自适应研究任务').waitFor();
+ await byText('完整实验任务').waitFor();
+ await button('读取最新归档');
+ await p.getByText(/自适应归档目录未配置/).first().waitFor();
+ await button('查询任务状态');
+ await p.waitForFunction(()=>document.querySelectorAll('output').length>=2&&
+   [...document.querySelectorAll('output')].filter(n=>n.textContent.includes('当前会话没有可核对')).length===2);
+ assert.equal(await p.getByText('取消本次计算',{exact:true}).count(),0);
+ console.log(width,'C30 both task receipts, archive unconfigured, no cancellation in read-only preview');
+ await card('C23');
+ await button('展开研究进化工作台');
+ const workspace=p.locator('[data-testid=evolution-workbench]');
+ await workspace.waitFor();
+ await workspace.getByText('研究进化工作台',{exact:true}).first().waitFor();
+ await workspace.locator('input[maxlength="6"]').first().fill('600001');
+ const response=p.waitForResponse(r=>r.url().includes('/api/research/evolution?')&&r.url().includes('symbol=600001'),{timeout:30000});
+ const refresh=workspace.getByText('刷新证据',{exact:true}).first();
+ await refresh.click({timeout:30000});
+ const data=await (await response).json();
+ assert.equal(data.result?.code,'600001');
+ await p.waitForFunction(()=>!document.querySelector('[data-testid=evolution-workbench] button:disabled.fy-button.primary')||
+   [...document.querySelectorAll('[data-testid=evolution-workbench] button')].some(b=>b.textContent==='刷新证据'&&!b.disabled),undefined,{timeout:30000});
+ console.log(width,'C23 editor workbench queried symbol 600001');
  assert.deepEqual(errors,[]);
  console.log(width,views,'cleared after symbol change');
  await p.close();
 }
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.V6_CHROMIUM_PATH||process.env.CHROMIUM_PATH||'/usr/bin/chromium'});
+ const browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||process.env.V6_CHROMIUM_PATH||process.env.CHROMIUM_PATH||'/usr/bin/chromium'});
  try{
   const f=await createFixture({count:0});
   try{

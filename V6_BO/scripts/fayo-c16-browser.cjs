@@ -65,7 +65,7 @@ async function run(browser,width,viewer){
  }finally{await p.close();await f.close();}
 }
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.V6_CHROMIUM_PATH||process.env.CHROMIUM_PATH||'/usr/bin/chromium'});
+ const browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||process.env.V6_CHROMIUM_PATH||process.env.CHROMIUM_PATH||'/usr/bin/chromium'});
  try{for(const width of [1440,390])for(const viewer of [false,true])await run(browser,width,viewer);}
  finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

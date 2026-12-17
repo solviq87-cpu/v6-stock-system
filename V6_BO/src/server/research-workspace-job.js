@@ -172,7 +172,13 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     }catch{output.radarReview={scope:'original-public-radar-review-demand-v1',status:'unavailable',needed:[]};}
     return {ok:true,result:output};
   }
-  if(p.action==='evolution')return require('../core/intelligence-evolution').readEvolutionReport(p);
+  if(p.action==='evolution'){
+    try{return await require('../core/intelligence-evolution').readEvolutionReport(p);}
+    catch(error){
+      if(error?.code==='DIAGNOSTIC_IMPLEMENTATION_UNAVAILABLE')return diagnosticFailure(error);
+      throw error;
+    }
+  }
   if(p.action==='evolution-preferences'){
     if(p.replica||!authorizedCheckpoint())return {ok:false,httpStatus:403,error:'编辑授权或主实例角色已变化，未保存偏好'};
     try{

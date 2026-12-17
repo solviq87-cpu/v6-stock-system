@@ -27479,20 +27479,36 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     });
     return reply(result.ok?200:422,result);
   }
+  if (['/api/research/adaptive-market','/api/research/complete-run'].includes(p)&&u.searchParams.has('job')) {
+    const owner=sessionHeaderToken(req);
+    if(!owner||!isEditorReq(req,owner)){res.writeHead(403,{'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8'});return res.end(JSON.stringify({ok:false,readOnly:true,error:'需要当前编辑会话'}));}
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,owner));
+    const job=p.endsWith('/complete-run')?require('./src/server/research-job'):require('./src/server/adaptive-research-job');
+    const op=u.searchParams.get('job');
+    if([...u.searchParams].length!==1)return reply(400,{ok:false,error:'任务参数无效'});
+    if(op==='status'&&req.method==='GET')return reply(200,{ok:true,result:{run:job.readStatus(owner)}});
+    if(op==='cancel'&&req.method==='POST'){
+      let id;
+      try{const input=JSON.parse(body);if(Object.keys(input).length===1)id=input.id;}catch{}
+      if(typeof id!=='string'||id.length!==36)return reply(400,{ok:false,error:'缺少原任务标识'});
+      return job.cancel(owner,id).then(stopped=>stopped?reply(200,{ok:true,cancelled:true,id}):reply(409,{ok:false,error:'原任务已结束或不属于本会话，请重新读取'}));
+    }
+    return reply(405,{ok:false,error:'不支持的任务操作'});
+  }
   if (p === '/api/research/adaptive-market') {
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     if(req.method!=='POST')return reply(405,{ok:false,error:'仅允许POST'});
     if(!requireEditor(res,req.__tok,req))return;
     if(Buffer.byteLength(body||'','utf8')>2*1024*1024)return reply(413,{ok:false,error:'研究数据超过2MiB'});
     let payload;try{payload=JSON.parse(body||'{}');}catch{return reply(400,{ok:false,error:'JSON格式错误'});}
-    return require('./src/server/adaptive-research-job').runAdaptiveJob(payload).then(result=>reply(result.ok?200:422,result));
+    return require('./src/server/adaptive-research-job').runAdaptiveJob(payload,{owner:req.__tok}).then(result=>reply(result.ok?200:422,result));
   }
   if (p === '/api/research/complete-run') {
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     if(req.method!=='POST')return reply(405,{ok:false,error:'仅允许POST'});
     if(!requireEditor(res,req.__tok,req))return;
     let payload;try{payload=JSON.parse(body||'{}');}catch{return reply(400,{ok:false,error:'JSON格式错误'});}
-    return require('./src/server/research-job').runResearchJob(payload).then(result=>reply(result.ok?200:422,result));
+    return require('./src/server/research-job').runResearchJob(payload,{owner:req.__tok}).then(result=>reply(result.ok?200:422,result));
   }
   if (p === '/api/research/paper-account') {
     res.setHeader('Cache-Control','no-store');
