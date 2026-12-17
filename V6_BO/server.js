@@ -20625,14 +20625,14 @@ async function _computeReviewInner() {
       reasonDateStatus: z.reasonDateStatus || 'unknown', reasonDateBasis: z.reasonDateBasis || null,
       reasonSourceTimestamp: z.reasonSourceTimestamp ?? null, reasonReceivedAt: z.reasonReceivedAt ?? null,
       reasonSrc: S.ztTopicSrc || '',               // 题材来源（同花顺涨停原因 / 东财题材统计）可追溯
-      floatCap: z.floatCap || 0,                   // 流通市值
-      turnover: +(Number(z.turnover) || 0).toFixed(1),
+      floatCap: z.floatCap ?? null,                   // 流通市值
+      turnover: Number.isFinite(z.turnover) ? +z.turnover.toFixed(1) : null,
       sealRatio: observedRatio==null?null:+observedRatio.toFixed(2),            // 封板强度 = 封单额/成交额
       sealStrength,                                 // gm 轮：封单强度比 = 封单额/流通市值(%)，打板第一因子
       sealAmount: observedSeal,               // 封单金额
       breakCount: z.breakCount ?? null,               // 盘中开板次数
-      amount: z.amount || 0,                       // 成交额
-      mainPct: snap && snap.mainPct ? snap.mainPct : null,
+      amount: z.amount ?? null,                       // 成交额
+      mainPct: snap?.mainPct ?? null,
       aboveMa5: flags ? flags.aboveMa5 : null,
       brokeHighHold: flags ? flags.brokeHighHold : null,
       volPriceUp: flags ? flags.volPriceUp : null,
@@ -20819,7 +20819,7 @@ function scanYiEr() {
       pct: (z.pct != null && isFinite(Number(z.pct))) ? +Number(z.pct).toFixed(1) : null,
       sector: z.sector, sectorZT, sealRatio: observedRatio==null?null:+observedRatio.toFixed(2), sealStrength,
       breakCount: z.breakCount ?? null, sealAmount: observedSeal,
-      turnover: to, floatCap: fc, role: role || 'follow',
+      turnover: z.turnover ?? null, floatCap: z.floatCap ?? null, role: role || 'follow',
       ..._funds,
       prob, fused: useProb, delta: _fz.delta, src: _fz.src || '',
       probKind: _fz.modelKind, fusedKind: _fz.valueKind, eventTarget: _fz.target, calibrationCertified: false, _fz,
@@ -20861,7 +20861,7 @@ function buildYiErMessage(items) {
     const reasons = (x.why || '首板基础分').split('·');
     msg += `   📌 涨停逻辑（${reasons.length}项）：\n`;
     reasons.forEach(r => { msg += `      ▪ ${r}\n`; });
-    msg += `   封板强度${Number.isFinite(x.sealRatio)?Math.round(Math.min(x.sealRatio, 1.5) * 100)+'%':'未取得'} · 开板${Number.isSafeInteger(x.breakCount)?x.breakCount+'次':'次数未取得'} · 换手${x.turnover.toFixed(1)}% · 流通${x.floatCap >= 1e8 ? (x.floatCap / 1e8).toFixed(1) + '亿' : Math.round(x.floatCap / 1e4) + '万'}\n`;
+    msg += `   封板强度${Number.isFinite(x.sealRatio)?Math.round(Math.min(x.sealRatio, 1.5) * 100)+'%':'未取得'} · 开板${Number.isSafeInteger(x.breakCount)?x.breakCount+'次':'次数未取得'} · 换手${Number.isFinite(x.turnover)?x.turnover.toFixed(1)+'%':'未取得'} · 流通${!Number.isFinite(x.floatCap) ? '未取得' : x.floatCap >= 1e8 ? (x.floatCap / 1e8).toFixed(1) + '亿' : Math.round(x.floatCap / 1e4) + '万'}\n`;
     msg += `   💰 ${researchFundsMessage(x)} · 封单 ${Number.isFinite(x.sealAmount)?inf(x.sealAmount):'未取得'}\n`;
     // ⛔ 主线强度展示（2026-10-08 重构）：展示归并后的主线，而非被拆散的孤立板块名
     const ss = x.sectorStrength;
@@ -21019,7 +21019,7 @@ function scanLianbanRelay() {
       pct: (z.pct != null && isFinite(Number(z.pct))) ? +Number(z.pct).toFixed(1) : null,
         sector: z.sector, sectorZT, sealRatio: observedRatio==null?null:+observedRatio.toFixed(2), sealStrength,
         breakCount: z.breakCount ?? null, sealAmount: observedSeal,
-        turnover: to, floatCap: fc, role: role || 'follow',
+        turnover: z.turnover ?? null, floatCap: z.floatCap ?? null, role: role || 'follow',
         ..._funds,
         prob, fused: useProb, delta: _fz.delta, src: _fz.src || '',
         probKind: _fz.modelKind, fusedKind: _fz.valueKind, eventTarget: _fz.target, calibrationCertified: false, _fz,
@@ -21067,7 +21067,7 @@ function buildLianbanRelayMessage(items) {
       msg += fuseLine(x) + '\n';
       msg += `  📌 连板逻辑（${reasons.length}项）：\n`;
       reasons.forEach(r => { msg += `     ▪ ${r}\n`; });
-      msg += `  💰 ${researchFundsMessage(x)} · 封单 ${Number.isFinite(x.sealAmount)?inf(x.sealAmount):'未取得'} · 换手${x.turnover.toFixed(1)}%\n`;
+      msg += `  💰 ${researchFundsMessage(x)} · 封单 ${Number.isFinite(x.sealAmount)?inf(x.sealAmount):'未取得'} · 换手${Number.isFinite(x.turnover)?x.turnover.toFixed(1)+'%':'未取得'}\n`;
       const ss = x.sectorStrength;
       if (ss) {
         msg += `  🔥 ${ss.theme}主线${ss.score}分·${ss.grade}（涨停${ss.sectorZT}只·最高${ss.maxLb}板·梯队${ss.roleScore >= 20 ? '完整' : ss.roleScore >= 12 ? '有龙二' : '缺龙二'})\n`;
@@ -21083,7 +21083,7 @@ function buildLianbanRelayMessage(items) {
       msg += fuseLine(x) + '\n';
       msg += `  📌 连板逻辑（${reasons.length}项）：\n`;
       reasons.forEach(r => { msg += `     ▪ ${r}\n`; });
-      msg += `  💰 ${researchFundsMessage(x)} · 封单 ${Number.isFinite(x.sealAmount)?inf(x.sealAmount):'未取得'} · 换手${x.turnover.toFixed(1)}%\n`;
+      msg += `  💰 ${researchFundsMessage(x)} · 封单 ${Number.isFinite(x.sealAmount)?inf(x.sealAmount):'未取得'} · 换手${Number.isFinite(x.turnover)?x.turnover.toFixed(1)+'%':'未取得'}\n`;
       const ss = x.sectorStrength;
       if (ss) {
         msg += `  🔥 ${ss.theme}主线${ss.score}分·${ss.grade}（涨停${ss.sectorZT}只·最高${ss.maxLb}板·梯队${ss.roleScore >= 20 ? '完整' : ss.roleScore >= 12 ? '有龙二' : '缺龙二'})\n`;
@@ -25654,7 +25654,7 @@ function handle(req, res, u, body) {
   // 两个接口：/api/kline 给日K+均线（任何已登录设备可见，行情数据不涉私密），
   // /api/kline-marks 给两层标注（模拟盘成交层按 requireEditor 裁，只读设备只看算法层 —— 与持仓铁律一致）。
   if (p === '/api/kline' && req.method === 'GET') {
-    const code = String(u.searchParams.get('code') || '').replace(/[^0-9A-Za-z]/g, '');
+    const code = String(u.searchParams.get('code') || '');
     if (!/^[0-9]{6}$/.test(code)) return json(res, { ok: false, error: '股票代码格式不正确（应为6位数字）' });
     if (u.searchParams.get('period')==='minute') {
       return readDrawerMinutes(code,u.searchParams.get('day')).then(result=>json(res,{ok:true,...result,
@@ -25662,13 +25662,10 @@ function handle(req, res, u, body) {
     }
     (async () => {
       try {
+        const cursor=require('./src/core/kline-read-pagination').parseCursor(u.searchParams.get('end'));
+        if (cursor===null) return json(res,{ok:false,error:'K线历史游标格式无效（YYYYMMDD）'});
         const {rows,history,meta}=await detailBars(code);
         if (!rows.length) return json(res, { ok: false, error: '暂无K线数据（本地缓存与行情接口都没取到）', code });
-        const cursorRaw = u.searchParams.get('end') || '';
-        const cursor = cursorRaw.replace(/-/g, '');
-        if (cursorRaw && !/^\d{8}$/.test(cursor)) {
-          return json(res, { ok: false, error: 'K线历史游标格式无效（YYYYMMDD）' });
-        }
         // Existing n cap (240) and public route stay unchanged. Historical
         // pagination must find the FIRST bar on/after end, not the first
         // earlier bar (which points at the beginning of an ascending series).

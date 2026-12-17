@@ -114,3 +114,13 @@ test('month/year lazy loading asks for more real pages while day-only selection 
  assert.match(els.periodStatus.textContent,/权限已失效/);
  assert.equal(els.periodChart.children[0].textContent,'没有已选择的股票');
 });
+test('invalid instrument or malformed date never issues a history read',async()=>{
+ const a=server.indexOf("if (p === '/api/kline' && req.method");
+ const route=server.slice(a,server.indexOf("if (p === '/api/review-detail'",a));
+ const run=new Function('u','detailBars','json','require',"const p='/api/kline',req={method:'GET'},res={};"+route);
+ for(const [query,count] of [['code=60-0000',0],['code=600000&end=2026-02-29',0],['code=600000&end=20261-2-16',0],['code=600000&end=2024-02-29',1],['code=600000&end=20261216',1]]){
+  let reads=0;
+  const result=await new Promise(resolve=>run(new URL('http://localhost/?'+query),async()=>{reads++;return {rows:[]};},(_,body)=>resolve(body),require('node:module').createRequire(path.join(root,'server.js'))));
+  assert.equal(reads,count,query);assert.equal(result.ok,false);assert.match(result.error,count?/暂无/:/格式/);
+ }
+});

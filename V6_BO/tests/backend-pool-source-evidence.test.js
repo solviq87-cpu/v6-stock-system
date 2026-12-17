@@ -239,3 +239,16 @@ test('live momentum rejects old rows and rechecks the oldest contributing tick a
  assert.equal(expired.count,null);
  assert.equal(expired.items.length,0);
 });
+
+test('Eastmoney pool distinguishes missing, invalid, zero, window and continuous level',async()=>{
+ for(const v of [null,undefined,'','   ',false,'-',-1,Infinity,'0x00',{},[]]){
+  const payload=emWire(20261113);
+  Object.assign(payload.data.pool[0],{hs:v,fund:v,zbc:v,lbc:v,amount:v,ltsz:v,p:v,fbt:v,zttj:{days:v}});
+  const [row]=await pool(payload)('20261113');
+  for(const k of ['turnover','sealAmount','breakCount','limitUpCount','amount','floatCap','price','firstSeal','streak'])assert.equal(row[k],null,k);
+ }
+ const payload=emWire(20261113);
+ Object.assign(payload.data.pool[0],{hs:'0',fund:0,zbc:0,lbc:'2',amount:0,ltsz:0,fbt:93005,zttj:{days:8}});
+ const [r]=await pool(payload)('20261113');
+ assert.deepEqual([r.turnover,r.sealAmount,r.breakCount,r.amount,r.floatCap,r.limitUpCount,r.streak,r.firstSeal,r.price],[0,0,0,0,0,2,8,'093005',11]);
+});

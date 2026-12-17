@@ -402,8 +402,8 @@ function inspectCard(id){
 function showDirectory(){openSheet('<button class="btn ghost sm" onclick="closeSheet()">关闭</button><h2>40 卡目录</h2>'+directory())}
 Object.assign(window,{inspectCard,showDirectory});
 function go(id,back=false){
- if(!back&&cur!==id)navStack.push({id:cur,top:main.scrollTop||scrollY,pool:selectedPool,code:current,origin,moduleId,poolQuery,poolGroup,poolOrder});
- if(!back&&id==='review'){selectedPool='limits';poolQuery='';poolGroup='';poolOrder='original'}
+ if(!back&&cur!==id)navStack.push({id:cur,top:main.scrollTop||scrollY,pool:selectedPool,code:current,origin,moduleId,poolQuery,poolGroup,poolLevel,poolOrder});
+ if(!back&&id==='review'){selectedPool='limits';poolQuery='';poolGroup='';poolLevel='';poolOrder='original'}
  moduleFlight?.abort();poolFlight?.abort();selection=[];cur=id;request++;chartTurn++;series=null;closeSearch();closeSheet();renderNav();
  main.scrollTop=0;scrollTo(0,0);
  if(id==='command'&&navStack.length)void poll();
@@ -413,7 +413,7 @@ function go(id,back=false){
 }
 function goBack(){
  const prior=navStack.pop();if(!prior)return go('command',true);
- ({moduleId,poolQuery,poolGroup,poolOrder}=prior);selectedPool=prior.pool;current=prior.code;origin=prior.origin;go(prior.id,true);
+ ({moduleId,poolQuery,poolGroup,poolLevel,poolOrder}=prior);selectedPool=prior.pool;current=prior.code;origin=prior.origin;go(prior.id,true);
  requestAnimationFrame(()=>{main.scrollTop=prior.top;scrollTo(0,prior.top)})
 }
 function dateOf(value){
@@ -441,9 +441,15 @@ function review(){
  const day=dateOf(state.ztReviewPoolMeta?.tradeDate);
  return sameDayRows(state.ztReviewPool,day).filter(r=>dateOf(r.tradeDate)===day&&r.canNotify===false&&r.canTrade===false);
 }
-let matchPage=null,selection=[],poolQuery='',poolGroup='',poolOrder='original',poolFlight;
+let matchPage=null,selection=[],poolQuery='',poolGroup='',poolLevel='',poolOrder='original',poolFlight;
+function archivedLevel(row){
+ return Number.isSafeInteger(row.limitUpCount)&&row.limitUpCount>0?String(row.limitUpCount):'unknown';
+}
+function levelLabel(level){
+ return level==='unknown'?'板位未知':level==='1'?'首板':level+' 连板';
+}
 function selectPool(id){
- if(id!==selectedPool){poolQuery='';poolGroup='';poolOrder='original'}
+ if(id!==selectedPool){poolQuery='';poolGroup='';poolLevel='';poolOrder='original'}
  selectedPool=id;go('pick')
 }
 function poolCard(){
@@ -540,23 +546,36 @@ function poolReadout(data,def,box){
  for(const r of items)if(typeof r.sector==='string'&&r.sector.trim())groups.set(r.sector,(groups.get(r.sector)||0)+1);
  const known=items.filter(r=>Number.isSafeInteger(r.breakCount)&&r.breakCount>=0);
  const seals=items.filter(r=>Number.isFinite(r.sealAmount)&&r.sealAmount>=0);
+ const levels=new Map();
+ if(archive)for(const item of items){
+  const level=archivedLevel(item);levels.set(level,(levels.get(level)||0)+1);
+ }
+ const ladder=[...levels].sort(([a],[b])=>(Number(a)||Infinity)-(Number(b)||Infinity));
  const stats=archive?kv([['无开板记录（次数为零）',known.filter(r=>r.breakCount===0).length+' / '+known.length+' 只有次数数据'],
-  ['开板后回封',known.filter(r=>r.breakCount>0).length+' 只'],['封单合计',seals.length?num(seals.reduce((a,r)=>a+r.sealAmount,0),' 元')+'（'+seals.length+' 只）':'未知']]):'';
+  ['开板后回封',known.filter(r=>r.breakCount>0).length+' 只'],['封单合计',seals.length?num(seals.reduce((a,r)=>a+r.sealAmount,0),' 元')+'（'+seals.length+' 只）':'未知']])+
+  '<p class="hint" id="limitLadder">原池连板分布 · '+ladder.map(([k,n])=>levelLabel(k)+' '+n+' 只').join(' · ')+'。按来源连续板数分组，未把统计天数或池外补充当作板位。</p>':'';
  box.innerHTML='<p class="hint">'+day+' · '+text(provider)+' · 可查看 '+items.length+' 只 · 排除 '+rejected+' 条'+
   (data.publishedOnly?' · '+stamp(data.asOf)+' 观察记录，非实时价格':'')+(held?' · '+held+' 条为保留档案，启动后未复核':'')+(scope.state==='historical'?' · 历史交易日':'')+'</p>'+stats+
   '<div class="acts"><input id="poolFind" aria-label="池内搜索" placeholder="代码或名称"><select id="poolSector" aria-label="板块筛选"><option value="">全部板块</option></select>'+
+  (archive?'<select id="poolLevel" aria-label="连板筛选"><option value="">全部板位</option></select>':'')+
   '<select id="poolOrder" aria-label="池内排序"><option value="original">来源顺序</option><option value="pct">涨幅从高到低</option><option value="sealAmount">封单从高到低</option></select></div><p class="hint" id="poolCount"></p><div id="poolRows"></div>';
+ const level=$('#poolLevel');
+ if(level){
+  for(const [k,n] of ladder)level.add(new Option(levelLabel(k)+'（'+n+'）',k));
+  level.value=levels.has(poolLevel)?poolLevel:'';
+ }
  const find=$('#poolFind'),group=$('#poolSector'),order=$('#poolOrder');
  for(const [name,count] of [...groups].sort((a,b)=>b[1]-a[1]))group.add(new Option(name+'（'+count+'）',name));
  find.value=poolQuery;group.value=groups.has(poolGroup)?poolGroup:'';order.value=poolOrder;
  function paint(){
-  poolQuery=find.value;poolGroup=group.value;poolOrder=order.value;
-  const subset=selection.filter(r=>(!poolGroup||r.sector===poolGroup)&&(r.code+' '+(r.name||'')).toLowerCase().includes(poolQuery.trim().toLowerCase()));
+  poolQuery=find.value;poolGroup=group.value;poolLevel=level?.value||'';poolOrder=order.value;
+  const subset=selection.filter(r=>(!poolLevel||archivedLevel(r)===poolLevel)&&(!poolGroup||r.sector===poolGroup)&&(r.code+' '+(r.name||'')).toLowerCase().includes(poolQuery.trim().toLowerCase()));
   const value=r=>Number.isFinite(r[poolOrder])?r[poolOrder]:-Infinity;
   if(poolOrder!=='original')subset.sort((a,b)=>value(b)-value(a));
   $('#poolCount').textContent='筛选结果 '+subset.length+' / '+selection.length+' · 价格为入池记录，详情报价另列';
-  $('#poolRows').innerHTML=subset.map(r=>'<div class="kv">'+link(r,'pool')+'<span>'+text(r.sector)+' · '+num(r.price,' 元')+' · '+num(r.pct,'%')+'</span></div>').join('');
+  $('#poolRows').innerHTML=subset.map(r=>'<div class="kv">'+link(r,'pool')+'<span>'+(archive?levelLabel(archivedLevel(r))+' · ':'')+text(r.sector)+' · '+num(r.price,' 元')+' · '+num(r.pct,'%')+'</span></div>').join('');
  }
+ if(level)level.onchange=paint;
  find.oninput=group.onchange=order.onchange=paint;paint();
 }
 async function readPool(){
@@ -676,7 +695,7 @@ function render(){
 function openStock(code,context){
  if(!valid(code))return;
  const selected=context?.radar===true&&context.code===code?context:context==='comparison'?comparisonRows().find(r=>r.code===code):context==='pool'?selection.find(r=>r.code===code):context==='yes'?review().find(r=>r.code===code):null;
- if(cur!=='stock')navStack.push({id:cur,top:main.scrollTop||scrollY,pool:selectedPool,moduleId,poolQuery,poolGroup,poolOrder});
+ if(cur!=='stock')navStack.push({id:cur,top:main.scrollTop||scrollY,pool:selectedPool,moduleId,poolQuery,poolGroup,poolLevel,poolOrder});
  origin=selected||null;current=code;go('stock',true);
 }
 function analysisPanel(d){
@@ -756,7 +775,9 @@ async function detail(code){
  const hitText=hits.map(h=>'<p>'+text(h.id)+' · '+text(h.text)+'</p>').join('');
  const evidence=r?.radar?kv([['雷达交易日',text(r.poolDay)],['首次来源',text(r.poolSource)],['原始行情',stamp(r.quoteAt)],
   ['首次发现',stamp(r.firstDiscoveredAt)],['首次价格',num(r.price,' 元')],['阶段',text(r.stage)],['策略版本',text(r.strategyVersion)]])+
-  '<p style="overflow-wrap:anywhere">归档标识 · '+text(r.signalId)+'</p><p>仅列原始观察，缺少策略条件不得推断命中。</p>':r?kv([['来源',text(r.poolDay||r.tradeDate)+' · '+text(r.src||r.poolSource)],['入口',text(r.fromPool||'涨停复盘')],['归档价',num(r.price,' 元')],['来源状态',r.heldRecord||r.currentSourceConfirmed===false?'启动后未复核，保留档案':'来源记录'],['记录接收',stamp(r.receivedAt)],['板块',text(r.sector)],['首次封板',text(r.firstSeal)],['开板次数',num(r.breakCount)],['封单金额',num(r.sealAmount,' 元')]])+hitText+'<p>'+text(r.why||r.reason||r.pathWhy||(hits.length?'按原始命中条件列出，未作交易判断':'缺少具体判断依据，不能推断策略命中'))+'</p>':'当前入口没有携带涨停复盘证据。请从对应交易日的涨停复盘进入，其他策略命中需独立证据。';
+  '<p style="overflow-wrap:anywhere">归档标识 · '+text(r.signalId)+'</p><p>仅列原始观察，缺少策略条件不得推断命中。</p>':r?kv([['来源',text(r.poolDay||r.tradeDate)+' · '+text(r.src||r.poolSource)],['入口',text(r.fromPool||'涨停复盘')],['归档价',num(r.price,' 元')],['来源状态',r.heldRecord||r.currentSourceConfirmed===false?'启动后未复核，保留档案':'来源记录'],['记录接收',stamp(r.receivedAt)],['板块',text(r.sector)],...(r.archive||r.poolEvidence?[
+   ['连续板位',levelLabel(archivedLevel(r))],['池内成交额',num(r.amount,' 元')],['池内换手率',num(r.turnover,'%')],['流通市值',num(r.floatCap,' 元')]
+  ]:[]),['首次封板',text(r.firstSeal)],['开板次数',num(r.breakCount)],['封单金额',num(r.sealAmount,' 元')]])+hitText+'<p>'+text(r.why||r.reason||r.pathWhy||(hits.length?'按原始命中条件列出，未作交易判断':'缺少具体判断依据，不能推断策略命中'))+'</p>':'当前入口没有携带涨停复盘证据。请从对应交易日的涨停复盘进入，其他策略命中需独立证据。';
  main.innerHTML=head(PAGES.find(p=>p.id==='stock'),'行情与历史入池依据分时点显示')+
  '<section class="stock-hero"><div class="sh-top"><div class="sh-id"><span class="sh-name">'+text(d.name)+'</span> <span class="sh-code">'+code+'</span><div class="sh-sub">'+text(q.quoteSource)+' · '+stamp(q.quoteAt)+' · '+text(q.priceBasis)+' · 仅作原时点观察</div></div><button class="btn ghost sm" onclick="openSearch()">切换股票</button></div>'+
  '<div class="sh-price-row"><span class="sh-price '+(q.pct>0?'up':q.pct<0?'down':'')+'">'+num(q.price)+'</span><span class="sh-chg">'+num(q.pct,'%')+'</span></div><div class="ind-strip">'+metrics.map(([k,n])=>'<div class="ind-cell"><div class="ic-name">'+k+'</div><div class="ic-val">'+n+'</div></div>').join('')+'</div><p class="hint">接收 '+stamp(q.receivedAt)+(q.volumeShares===0?' · 来源报零成交量，不判定涨跌平或停牌':'')+' · '+text(v.reason||(v.status==='close'?'盘后按全日成交量与前五日均量之比展示':'量比按对应交易时段计算，缺数不作零处理'))+'</p></section>'+

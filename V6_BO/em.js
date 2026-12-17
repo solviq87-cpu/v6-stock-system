@@ -659,21 +659,26 @@ async function fetchZTPool(date) {
       reportedCount:Number.isSafeInteger(reported) && reported >= 0 ? reported : null,
       returnedCount:j.data.pool.length,
       uniqueCount:new Set(j.data.pool.map(d => d && d.c).filter(c => /^\d{6}$/.test(c || ''))).size};
+    // Provider blanks are not zero observations. A multi-day window is not a ladder level.
+    const observed = v => {
+      if (typeof v !== 'number' && !(typeof v === 'string' && /^\d+(?:\.\d+)?$/.test(v.trim()))) return null;
+      const n = Number(v);
+      return Number.isFinite(n) && n >= 0 ? n : null;
+    };
+    const count = (v,min=0) => {
+      const n = observed(v);
+      return Number.isSafeInteger(n) && n >= min ? n : null;
+    };
+    const sealTime = v => {
+      const time = String(v).padStart(6,'0');
+      return /^(?:09|1[0-4])[0-5]\d[0-5]\d$|^150000$/.test(time) ? time : null;
+    };
     const rows = j.data.pool.map(d => ({
       poolEvidence,
-      code: d.c, name: d.n, price: d.p / 1000, pct: d.zdp,
-      // ⛔ turnover 必须兜底：东财快讯偶发缺 hs 字段 → undefined 一路传到复盘里
-      //    z.turnover.toFixed(1) 直接抛 TypeError → 整份每日复盘报废、面板停留在昨天那版。
-      //    同花顺兜底源写的是 `+x.turnover_rate || 0`（正确），主源这里原来漏了。
-      amount: d.amount, floatCap: d.ltsz, turnover: +d.hs || 0,
-      limitUpCount: d.lbc,           // 连板数
-      sealAmount: d.fund,            // 封单资金(元)
-      breakCount: d.zbc,             // 炸板次数
-      sector: d.hybk,                // 所属行业
-      streak: d.zttj ? d.zttj.days : 1,
-      // hj2 轮：首次封板时间（HHMMSS，东财 fbt 字段），供 nextDayLimitProb 封板时间因子。
-      //   同花顺兜底源无此字段 → 该处显式置 null（见 fetchZTPoolThs），绝不拿 0 冒充"缺数据"。
-      firstSeal: d.fbt != null ? String(d.fbt).padStart(6, '0') : null,
+      code: d.c, name: d.n, price: observed(d.p)>0 ? Number(d.p)/1000 : null, pct: observed(d.zdp),
+      amount: observed(d.amount), floatCap: observed(d.ltsz), turnover: observed(d.hs),
+      limitUpCount: count(d.lbc,1), sealAmount: observed(d.fund), breakCount: count(d.zbc),
+      sector: d.hybk, streak: count(d.zttj?.days,1), firstSeal: sealTime(d.fbt),
       src: 'em', tradeDate, sourceTradeDate: tradeDate, sourceDateStatus: 'matched', receivedAt
     }));
     rows.poolMeta = require('./src/core/limit-review-pool').auditLimitPoolRows(rows,{
