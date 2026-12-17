@@ -164,3 +164,21 @@ test('deduplicated caller or changed roster cannot backfill a rescue claim',()=>
   assert.equal(w.commit([quote()],version,at,{...roster}).result.sourceComparison,undefined);
  }
 });
+
+test('roster buckets exclude outsiders, conserve the original denominator and freeze receipt facts',()=>{
+ const w=stage(),codes=Array.from({length:8},(_,i)=>String(600000+i));
+ const roster={codes:new Set(codes),day:'2026-11-16',receivedAt:at};
+ const first=quote(codes[0],{quoteSource:'eastmoney',sourceConflict:true});
+ w.onPrimary([first],roster,at,at,'returned');
+ first.sourceConflict=false;
+ const rows=[quote(codes[0]),quote(codes[1]),quote(codes[1]),quote(codes[2],{quoteAt:at-15001}),
+  quote(codes[3],{quoteAt:at-14999}),quote(codes[4],{quoteAt:null}),quote(codes[5],{pct:null}),
+  quote(codes[6]),quote('000001',{quoteAt:at-16000})];
+ const r=w.commit(rows,version,at+10,roster).result;
+ assert.deepEqual(r.rosterQuality,{outside:1,duplicate:1,absent:1,conflict:1,beforeReceipt:1,afterReceipt:1,
+  unclassified:0,unknown:1,incomplete:1,usableTime:1});
+ assert.equal(r.expiry.beforeReceipt,2);
+ assert.equal(r.sourceComparison.conflicts,1);
+ roster.codes.delete(codes[7]);roster.codes.add('000001');
+ assert.equal(w.commit(rows,version,at+10,roster).result.sourceComparison,undefined);
+});

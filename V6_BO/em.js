@@ -343,14 +343,14 @@ async function fetchAllStocksTx(base, universeRows = base) {
   codes = codes.slice(0, 6000);
   // Reuse only native, current quote rows. Unknown-date list prices still need a quote.
   const emMap = new Map();
+  const time=r=>Number.isSafeInteger(r.quoteAt)&&r.quoteAt>0&&Number.isSafeInteger(r.receivedAt)&&
+      r.quoteAt<=r.receivedAt&&r.receivedAt<=Date.now()?r.quoteAt:0;
   // Pagination can repeat a security. A later page is not proof of a
   // later original tick. Preserve same-tick disagreement across all copies.
   for(const x of base||[]){
     if(!validCode(x?.code))continue;
     const prev=emMap.get(x.code);
     if(!prev){emMap.set(x.code,x);continue;}
-    const time=r=>Number.isSafeInteger(r.quoteAt)&&r.quoteAt>0&&Number.isSafeInteger(r.receivedAt)&&
-      r.quoteAt<=r.receivedAt&&r.receivedAt<=Date.now()?r.quoteAt:0;
     const before=time(prev),next=time(x);
     if(next>before){emMap.set(x.code,x);continue;}
     if(next<before)continue;
@@ -376,6 +376,18 @@ async function fetchAllStocksTx(base, universeRows = base) {
     // A spare copy cannot clear a known contradiction at the same instant.
     if(hasConflict(primary)&&Number.isSafeInteger(primary.quoteAt)&&
        (!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=primary.quoteAt))continue;
+    // Missing percent does not erase an observed price. A delayed
+    // fallback must not roll the clock backwards or launder a conflict.
+    if(primary&&Number.isFinite(primary.price)&&primary.price>0&&time(primary)>0){
+      if(time(row)<time(primary)){
+        quotes.set(row.code,{...primary,canTrade:false,canNotify:false});
+        continue;
+      }
+      if(time(row)===time(primary)&&(primary.price!==row.price||primary.priceBasis!==row.priceBasis)){
+        quotes.set(row.code,{...primary,sourceConflict:true,canTrade:false,canNotify:false});
+        continue;
+      }
+    }
     quotes.set(row.code,row);
   }
   // Retained row stamps never change. Reassess freshness after all batches finish.

@@ -49,7 +49,7 @@ async function verify(browser,f,width){
  await p.close();
 }
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'});
+ const browser=await chromium.launch({executablePath:process.env.V6_CHROMIUM_PATH||process.env.CHROMIUM_PATH||'/usr/bin/chromium'});
  try{
   const f=await createFixture({count:0});
   try{

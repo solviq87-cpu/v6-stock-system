@@ -617,14 +617,20 @@ function acquisitionPanel(){
  const a=state.marketAcquisition;
  if(!a||!a.snapshotVersion||stamp(a.publishedAt).slice(0,10)!==state.marketClock.day)
   return card('全市场分批回执','未取得本交易日对应版本的发布回执','无法核算主备救回、时效及六形态命中。名册报价数不能代替有效覆盖。','span12');
- const l=a.listings,c=a.sourceComparison;
+ const l=a.listings,c=a.sourceComparison,q=a.rosterQuality;
+ const quality=q&&l?.expected>0?'<h3>同一名册 · 发布时逐股核对</h3>'+kv([
+  ['缺码',num(q.absent)],['重复无法确定',num(q.duplicate)],['价格或来源冲突',num(q.conflict)],
+  ['到达时已过期',num(q.beforeReceipt)],['到达后等待过期',num(q.afterReceipt)],['过期原因未明',num(q.unclassified)],
+  ['时点未知',num(q.unknown)],['窗口内字段不足',num(q.incomplete)],['通过时点及基础字段检查',num(q.usableTime)+' / '+num(l.expected)],
+  ['时点及基础字段覆盖',num(Number.isSafeInteger(q.usableTime)?100*q.usableTime/l.expected:null,'%')],['另计名册外',num(q.outside)]])+
+  '<p>名册外单列。通过时间与基础字段检查不代表已获交易许可。</p>':'';
  const grid=kv([['批次数',num(a.batches)],['接收条数',num(a.received)],['不同代码',num(a.distinct)],['重复代码',num(a.duplicateCodes)],
   ['名册应有',num(l?.expected)],['名册匹配',num(l?.covered)],['名册缺失',num(l?.missing)],['名册内发布时 15 秒内',num(a.listingWithinWindow)],
   ['发布时已过期',num(a.staleAtPublication)],['接收即过期（含传输）',num(a.expiry?.beforeReceipt)],['等待后过期',num(a.expiry?.afterReceipt)],
   ['过期原因未知',num(a.expiry?.unclassified)],['时效未知',num(a.unknownAtPublication)],['已评估',num(a.assessedInBatches)],
   ['排除',num(a.excluded)],['数据不足',num(a.insufficient)],['完成计算',num(a.completed)],['命中股票',num(a.matchedStocks)]]);
  return card('全市场分批回执','快照 '+text(a.snapshotVersion)+' · 开始 '+stamp(a.startedAt)+' · 发布 '+stamp(a.publishedAt),
-  grid+'<h3>同一名册 · 东财主源与腾讯补读</h3>'+(c?kv([
+  grid+quality+'<h3>同一名册 · 东财主源与腾讯补读</h3>'+(c?kv([
    ['东财本轮耗时',num(c.durationMs,' 毫秒')],['东财缺码',num(c.absent)],['东财有记录但不可用',num(c.primaryUnusable)],
    ['其中重复代码',num(c.duplicatePrimary)],['东财取回时有效时点',num(c.primaryFresh)],['东财名册外',num(c.outside)],
    ['发布时东财窗口内',num(c.primaryPublished)],['发布时腾讯窗口内',num(c.backupPublished)],['腾讯补回且发布时仍在窗口内',num(c.backupRescued)],
