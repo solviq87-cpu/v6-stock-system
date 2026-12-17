@@ -307,6 +307,15 @@ async function mountPanel(){
       throw Error('只读联调禁止写入、外发和触发任务');
     return readWorkspace(path,opts,signal);
    }};
+  if(edit&&id==='C09'){
+   // Reuse the authenticated configuration readout, scoped to this risk view.
+   const {createChannelStatusReader}=await import('./push-log-readout.mjs');
+   if(signal.aborted)return;
+   ctx.channelReader=createChannelStatusReader({
+    active:()=>state.sessionRole==='edit'&&!signal.aborted&&navigator.onLine!==false,
+    read:options=>ctx.api('/api/settings/feishu',options)
+   });
+  }
   if(id==='C38')return await receiverStatus(host,ctx);
   const render=id==='C02'?renderPulse:view==='pulse'?(await import('./capital-policy-workspaces.mjs')).renderCapitalPolicy:view==='market'?renderMarket:view==='lab'?(await import('./research.js')).renderResearch:(await import('./operations.js')).renderOperations;
   if(signal.aborted)return;
