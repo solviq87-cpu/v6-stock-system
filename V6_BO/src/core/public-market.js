@@ -75,10 +75,12 @@ function decodeQuote(id,raw){return new TextDecoder(id==='eastmoney'?'utf-8':'gb
 function readPublicQuote(url,options,fetchImpl,consume){
  const native=fetchImpl===globalThis.fetch;
  const governor=native?require('./market-request-governor').marketRequests:null;
- const read=async()=>{
+ const read=async receipt=>{
   // The caller may have timed out while waiting for the supplier slot.
   if(options.signal.aborted)throw Error('quote request expired');
+  receipt?.fetchStart?.();
   const response=await fetchImpl(url,options);
+  receipt?.fetchStatus?.(response?.status);
   if(governor&&(response?.status===429||response?.status===403)){
    try{governor.checkResponse(url,response.status,response.headers);}
    catch(error){

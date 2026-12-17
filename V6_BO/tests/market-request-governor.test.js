@@ -649,3 +649,63 @@ test('transport quality windows are bounded per provider and do not count refusa
  assert.equal(JSON.stringify(g.measure(EM)).includes('secret'),false);
  await g.run(EM,ok);assert.equal(g.measure(EM).recent.consecutiveFailures,0);
 });
+
+test('three observed upstream errors open a local breaker, shed queued work and allow a single ordinary recovery read',async()=>{
+ const clock=fakeClock(),g=create(clock,{minIntervalMs:0,maxActive:2});
+ const bad=r=>{r.start('node-https');r.response(503);throw Error('HTTP 503');};
+ const good=r=>{r.start('curl');r.response(200);return 1;};
+ const blocked=e=>isMarketRestrictionError(e)&&e.restrictionOrigin==='transport-circuit'&&e.status===null;
+ for(let i=0;i<2;i++)await assert.rejects(g.run(EM,bad),/HTTP 503/);
+ const old=deferred(),held=g.run(EM_HISTORY,async r=>{r.start('curl');await old.promise;r.response(200);});
+ const trigger=g.run(EM,bad);
+ let sends=0;
+ const queued=g.run(EM_NUMBERED,()=>sends++);
+ await Promise.all([assert.rejects(trigger,/HTTP 503/),assert.rejects(queued,blocked)]);
+ old.resolve();await held;
+ assert.equal(g.measure(EM).circuit.openings,1);
+ assert.equal(await g.run(TX,good),1);
+ await clock.advance(29999);
+ await assert.rejects(g.run(EM,()=>sends++),blocked);
+ await clock.advance(1);
+ const pause=deferred();
+ const probe=g.run(EM,async r=>{r.start('curl');await pause.promise;r.response(502);throw Error('bad gateway');});
+ assert.equal(g.measure(EM).circuit.probing,true);
+ await assert.rejects(g.run(EM_HISTORY,()=>sends++),blocked);
+ pause.resolve();await assert.rejects(probe,/bad gateway/);
+ assert.equal(g.measure(EM).circuit.openings,2);
+ await clock.advance(30000);
+ assert.equal(await g.run(EM,good),1);
+ assert.equal(g.measure(EM).circuit.resumeAt,null);
+ assert.equal(g.measure(EM).circuit.recoveries,1);
+ assert.equal(sends,0);
+ assert.equal(g.measure(EM).businessSuccessObserved,false);
+});
+
+test('transport outage cannot shorten a mandatory cooldown or transfer to a different supplier',async()=>{
+ const clock=fakeClock(),g=create(clock,{minIntervalMs:0});
+ const failed=r=>{r.start('node-https');throw Error('socket timeout');};
+ for(let i=0;i<3;i++)await assert.rejects(g.run(TX,failed),/socket timeout/);
+ assert.equal(g.measure(TX).circuit.openings,1);
+ assert.throws(()=>g.checkResponse(TX_HISTORY,429,{'Retry-After':'120'}),isMarketRestrictionError);
+ await clock.advance(30000);
+ await assert.rejects(g.run(TX,()=>assert.fail('provider cooldown')),e=>e.status===429);
+ assert.equal(g.measure(TX).circuit.probing,false);
+ assert.equal(g.measure(EM).circuit.openings,0);
+ await clock.advance(90000);
+ await g.run(TX,r=>{r.start('curl');r.response(200);});
+ assert.equal(g.measure(TX).circuit.recoveries,1);
+});
+
+test('a native fetch outage trips the same breaker without creating synthetic curl or node-https measurements',async()=>{
+ const clock=fakeClock(),g=create(clock,{minIntervalMs:0});
+ for(let i=0;i<3;i++)await assert.rejects(g.run(TX,r=>{r.fetchStart();throw Error('offline');}),/offline/);
+ assert.equal(g.measure(TX).recent.count,0);
+ await assert.rejects(g.run(TX,()=>assert.fail()),isMarketRestrictionError);
+ await clock.advance(30000);
+ await g.run(TX,r=>{r.fetchStart();r.fetchStatus(503);return 'HTTP error status read';});
+ assert.equal(g.measure(TX).circuit.openings,2);
+ await clock.advance(30000);
+ await g.run(TX,r=>{r.fetchStart();r.fetchStatus(200);});
+ assert.equal(g.measure(TX).circuit.recoveries,1);
+ assert.equal(g.measure(TX).recent.count,0);
+});
