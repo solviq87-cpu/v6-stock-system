@@ -591,6 +591,14 @@ function poolReceipt(data,def,box){
    ['扫描时间',stamp(p?.t)],['该轮样本数',ok?count(p.n):'未知'],['该轮模型版本',ok?count(p.ver):'未知'],
    ['枚举日线文件',ok?count(p.scanned):'未知'],['截取前入选数',ok?count(p.total):'未知'],
    ['原榜主要日线日',text(dateOf(b?.day))],['原榜预期日',text(dateOf(b?.expect))],['原榜同日数',count(b?.freshN)],['原榜基准分母',count(b?.totalN)]];
+  if(pre){
+   const rec=p?.ingest;
+   const reasons={'legacy-index':'旧库只有行号，需原始日期锚点','window-gap':'日线窗口缺衔接记录','invalid-day-order':'日线日期重复或无序','invalid-cursor':'历史日期游标异常','incomplete-sample':'次日标签或指标证据不足','invalid-code':'证券代码待核','short-history':'预热历史不足'};
+   items.push(['学习入库',text(({saved:'已核对',partial:'部分待核',unavailable:'无法读写'})[rec?.status]||'未见入库回执')],
+    ['入库核对时间',stamp(rec?.at)],['核对证券',count(rec?.checked)],['本轮新增样本',count(rec?.added)]);
+   if(rec?.reason)items.push(['入库异常',text(rec.reason)]);
+   for(const [key,n] of Object.entries(rec?.groups||{}))items.push([reasons[key]||'原因未识别',count(n)+' 只']);
+  }
   detail.innerHTML='<summary>模型与扫描依据 · '+status+'</summary>'+kv(items)+
    '<p>'+(!ok?'旧榜不能当成本轮结果。'+text(p?.error||'缺少有效扫描凭据。'):'')+
    '枚举文件数不等于有效判断数，未证实完整名册覆盖。当前模型不能替代原扫描版本。</p>';

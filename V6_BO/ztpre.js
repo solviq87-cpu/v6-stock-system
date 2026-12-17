@@ -188,9 +188,10 @@ function labelOf(rows, i, opt = {}) {
   const nx = rows[i + 1];
   if (!nx) return null;
   const c = nN(rows[i], ['close', 'c']);
-  const hi = nN(nx, ['high', 'h']), pct = nN(nx, ['pct']);
-  if (!(c > 0)) return null;
-  const maxGain = hi > 0 ? (hi - c) / c * 100 : 0;
+  const hi = nx.high ?? nx.h, pct = nx.pct;
+  if (!(c>0) || !Number.isFinite(hi) || hi<=0 || !Number.isFinite(pct) ||
+      nx.complete===false || nx.closed===false || nx.partial===true) return null;
+  const maxGain = (hi - c) / c * 100;
   // ⛔ 没有注入 isLimitUp 时也不能退回写死的 9.8（那是主板口径，会漏光 20cm/30cm 的涨停样本）：
   //   走唯一入口，按 code/name 自己判断板块限幅与新股无限制期。
   const zt = typeof opt.isLimitUp === 'function'
@@ -206,30 +207,31 @@ function newDb() {
 let _db = null;
 function db() {
   if (_db) return _db;
-  try {
-    const txt = fs.readFileSync(DB_FILE, 'utf8');
-    try {
-      const j = JSON.parse(txt);
-      if (j && j.ver === VER && j.stat) { _db = j; return _db; }
-    } catch (e) {
-      // 半截文件必须留档：直接 newDb() 等于把几十万条形态样本判死刑
-      try {
-        const bad = DB_FILE + '.corrupt-' + Date.now();
-        fs.renameSync(DB_FILE, bad);
-        console.error(`[ztpre] ⚠️ 形态库解析失败，坏文件已留档 ${bad} —— 样本未丢失，勿重建覆盖`);
-      } catch {}
-    }
-  } catch { }
-  _db = newDb();
-  return _db;
+  let txt;
+  try { txt=fs.readFileSync(DB_FILE,'utf8'); }
+  catch(error){
+    if(error.code!=='ENOENT') throw error;
+    return _db=newDb();
+  }
+  // Keep the exact source in place for recovery, including after a restart.
+  let j;
+  try { j=JSON.parse(txt); } catch { throw Error('形态库损坏，已停写并保留原档'); }
+  const record=x=>x && typeof x==='object' && !Array.isArray(x);
+  if (!j || j.ver!==VER || !record(j.stat) || !record(j.prog) || !record(j.days) ||
+      ('throughDay' in j && !record(j.throughDay)) ||
+      ![j.n,j.zt,j.hit].every(v=>Number.isSafeInteger(v)&&v>=0&&v<=j.n))
+    throw Error('形态库版本或结构异常，已停写并保留原档');
+  return _db=j;
 }
 function save() {
-  const d = db();
-  d.updatedAt = Date.now();
-  // 原子写：写 .tmp 再 rename，避免进程被 kill 时留下半截 JSON
-  const tmp = DB_FILE + '.tmp';
-  try { fs.writeFileSync(tmp, JSON.stringify(d)); fs.renameSync(tmp, DB_FILE); }
-  catch (e) { /* 只读环境不写 */ try { fs.unlinkSync(tmp); } catch {} }
+  const d=db(),updatedAt=Date.now();
+  try {
+    require('./src/core/market-data-center').atomicWrite(DB_FILE,JSON.stringify({...d,updatedAt}));
+    d.updatedAt=updatedAt;
+  } catch(error) {
+    _db=null;
+    throw error;
+  }
 }
 function load() {
   _db = null;
@@ -238,17 +240,30 @@ function load() {
   return d;
 }
 
-// 入库：一只票一段 K 线。幂等靠 prog[code] 游标（已处理到的日期）
+// throughDay is the last outcome day actually consumed, not a mutable array offset.
+function validBarDay(day) {
+  return typeof day==='string' && /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+    Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0,10)===day;
+}
 function ingest(rows, code, opt = {}) {
   const d = db();
-  if (!rows || rows.length < 40) return { added: 0 };
-  const from = d.prog[code] || 30;         // 前 30 根留作指标预热
-  let added = 0;
-  for (let i = Math.max(30, from); i < rows.length - 1; i++) {
+  if (!Array.isArray(rows) || rows.length < 40) return { added:0, pending:'short-history' };
+  if(!/^\d{6}$/.test(code))return {added:0,pending:'invalid-code'};
+  const dates=rows.map(r=>r?.date);
+  for(let i=0;i<dates.length;i++){
+    if(!validBarDay(dates[i]) || (i>0 && dates[i]<=dates[i-1]))return {added:0,pending:'invalid-day-order'};
+  }
+  const last=d.throughDay?.[code];
+  if(last===undefined && Object.hasOwn(d.prog,code))return {added:0,pending:'legacy-index'};
+  if(last!==undefined && !validBarDay(last))return {added:0,pending:'invalid-cursor'};
+  if(last && dates.at(-1)<=last)return {added:0,n:d.n,baseZt:d.baseZt};
+  const from=last ? dates.indexOf(last) : 30;
+  if(from<30)return {added:0,pending:'window-gap'};
+  let added = 0, pending;
+  for (let i = from; i < rows.length - 1; i++) {
     const f = extract(rows, i, opt);
-    if (!f) continue;
     const lb = labelOf(rows, i, opt);
-    if (!lb) continue;
+    if (!f || !lb) { pending='incomplete-sample'; break; }
     for (let di = 0; di < f.keys.length; di++) {
       let e = d.stat[f.keys[di]];
       if (!e) e = d.stat[f.keys[di]] = [0, 0, 0];
@@ -272,17 +287,19 @@ function ingest(rows, code, opt = {}) {
     const dt = String(rows[i].date || '').slice(0, 10);
     if (dt) d.days[dt] = (d.days[dt] || 0) + 1;
     added++;
+    (d.throughDay??={})[code]=dates[i+1];
+    d.prog[code]=i+1;
   }
-  d.prog[code] = Math.max(0, rows.length - 1);
   d.baseZt = d.n ? d.zt / d.n : 0;
   d.baseHit = d.n ? d.hit / d.n : 0;
-  return { added, n: d.n, baseZt: d.baseZt };
+  return { added, n: d.n, baseZt: d.baseZt, ...(pending?{pending}:{}) };
 }
 
 // 批量入库
 function ingestAll(rowsByCode, opt = {}) {
   const d = db();
   let added = 0, codes = 0;
+  const pending={};
   const names = opt.names || {};
   for (const code of Object.keys(rowsByCode)) {
     const rows = rowsByCode[code];
@@ -298,12 +315,13 @@ function ingestAll(rowsByCode, opt = {}) {
           : (pct => A.isNearLimitUp(code, nm, pct, 0.5))
       });
       const r = ingest(rows, code, o);
-      added += r.added; codes++;
-    } catch { }
+      added += r.added;
+      if(r.pending)pending[code]=r.pending; else codes++;
+    } catch(error) { _db=null; throw error; }
   }
   d.rules = mineRules(d);
-  save();
-  return { ok: true, added, codes, n: d.n, baseZt: d.baseZt, baseHit: d.baseHit, rules: d.rules.length };
+  if(added)save();
+  return { ok: !Object.keys(pending).length, pending, added, codes, n: d.n, baseZt: d.baseZt, baseHit: d.baseHit, rules: d.rules.length };
 }
 
 // 挖规律：哪些单维度档位的"次日封板率"显著高于基准

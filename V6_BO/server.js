@@ -2991,10 +2991,10 @@ function laRefresh() { try { LA_DB = LEARNALL.load(); } catch {} return LA_DB; }
 let ZP_DB = null;
 function zpDb() {
   if (ZP_DB) return ZP_DB;
-  try { ZP_DB = ZTPRE.load(); } catch { ZP_DB = null; }
+  try { ZP_DB = ZTPRE.load(); } catch { ZP_DB = null; _zpProg.ingest={status:'unavailable',reason:'形态库无法读取，保留原档待恢复'}; }
   return ZP_DB;
 }
-function zpRefresh() { try { ZP_DB = ZTPRE.load(); } catch { } return ZP_DB; }
+function zpRefresh() { ZP_DB=null; return zpDb(); }
 
 // 全市场扫描：不依赖任何候选集，把所有有 K 线的票用"涨停前形态模型"算一遍，
 // 按【相对基准溢价】排序 —— 要的是"这只票自己有戏"，不是"大盘整体好"。
@@ -3064,6 +3064,11 @@ async function scanZtPre(topN) {
       });
     }
     out.sort((a, b) => (b.lift - a.lift) || (b.ztP - a.ztP));
+    if (typeof ZP_DB!=='undefined' && ZP_DB!==db) {
+      const changed={ok:false,error:'模型已更换，未发布旧轮次'};
+      zpProgSet(changed);
+      return changed;
+    }
     S.ztPre = out.slice(0, topN || 20);
     S.ztPreBasis = basisOf(_bd, _bTot, _expDay);   // 基准日：同上
     freezePublishedPickRows('ztPre',S.ztPre,S.ztPreBasis?.day,{sourceContext:S.ztPreBasis});
@@ -3115,11 +3120,27 @@ async function runZtpreIngest() {
     }
   } catch { }
   const cnt = Object.keys(rowsByCode).length;
-  if (!cnt) return { added: 0, total: (zpDb() || {}).n || 0 };
+  if (!cnt) {
+    const store=zpDb();
+    _zpProg.ingest={status:'unavailable',at:Date.now(),reason:'未取得满足预热要求的日线，未入库'};
+    return {ok:false,added:0,total:store?.n??null};
+  }
   // ⚠️ 涨停限幅必须按板块传，不能让 ztpre 退化成写死 9.8（20cm 票会一条都学不到）
-  const r = ZTPRE.ingestAll(rowsByCode, { names, limitOf: (code, name) => A.limitPctOf(code, name || '') });
-  zpRefresh();
-  return { added: r.added, codes: r.codes, total: r.n, baseZt: r.baseZt, rules: r.rules };
+  // Never mutate the database pinned by a scan while it yields to other jobs.
+  try {
+    ZTPRE.load();
+    const r = ZTPRE.ingestAll(rowsByCode, { names, limitOf: (code, name) => A.limitPctOf(code, name || '') });
+    const groups={};
+    for(const reason of Object.values(r.pending))groups[reason]=(groups[reason]||0)+1;
+    if(!zpRefresh())throw Error('形态库落盘复读失败');
+    _zpProg.ingest={status:r.ok?'saved':'partial',at:Date.now(),added:r.added,checked:cnt,groups};
+    return { ok:r.ok,pending:r.pending,added:r.added,codes:r.codes,total:r.n,baseZt:r.baseZt,rules:r.rules };
+  } catch (error) {
+    ZP_DB=null;
+    _zpProg.ingest={status:'unavailable',at:Date.now(),reason:'形态库读写失败，保留原档，核对版本与恢复记录'};
+    zpProgSet({ok:false,error:_zpProg.ingest.reason});
+    throw Error(_zpProg.ingest.reason,{cause:error});
+  }
 }
 
 // 推送文案：少而精（用户要"推送的内容可以少但是要精准"）—— 只推溢价最高的前 3 只
@@ -25656,14 +25677,14 @@ function handle(req, res, u, body) {
         const iz = await runZtpreIngest();
         // ⚠️ body 是原始字符串，不能写 (body && body.n) —— 那样永远取不到调用方给的条数
         const rz = await scanZtPre(zpN);
-        json(res, { ok: true, ingest: iz, scan: rz, items: (S.ztPre || []).slice(0, 20) });
+        json(res, { ok: iz.ok!==false && rz.ok===true, ingest: iz, scan: rz, items: (S.ztPre || []).slice(0, 20) });
       } catch (e) { json(res, { ok: false, error: e && e.message }); }
     });
     return;
   }
   if (p === '/api/ztpre' && req.method === 'GET') {
     const db = zpDb();
-    json(res, { ok: true, n: db ? db.n : 0, baseZt: db ? +(db.baseZt * 100).toFixed(2) : null,
+    json(res, { ok: !!db, n: db ? db.n : null, baseZt: db ? +(db.baseZt * 100).toFixed(2) : null,
       rules: (db && db.rules || []).slice(0, 10), prog: _zpProg, items: S.ztPre || [], basis: S.ztPreBasis || null });
     return;
   }
