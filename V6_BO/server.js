@@ -26316,7 +26316,9 @@ if (p === '/api/lock/unlock' && req.method === 'POST') {
   }
   if (p === '/api/lock/change' && req.method === 'POST') {
     let pwd = '', npwd = '', tok = '', role = 'edit';
-    try { const b = JSON.parse(body || '{}'); pwd = (b.password || '').trim(); npwd = (b.newPassword || '').trim(); tok = b.token; role = b.role === 'view' ? 'view' : 'edit'; } catch {}
+    try { const b = JSON.parse(body || '{}'); pwd = (b.password || '').trim(); npwd = (b.newPassword || '').trim(); tok = b.token; role = b.role===undefined?'edit':b.role; } catch {}
+    // The original desktop editor omits role. Reject explicitly malformed selections.
+    if(role!=='view'&&role!=='edit')return json(res,{ok:false,error:'口令身份无效'});
     if (!npwd || npwd.length < 4 || npwd.length > PWD_MAXLEN) return json(res, { ok: false, error: '新密码至少 4 位，且不超过 200 位' });
     if (!confirmAccountSetting(req, res, JSON.parse(body), 'change-password')) return;
     if (role === 'view') {
@@ -26332,7 +26334,7 @@ if (p === '/api/lock/unlock' && req.method === 'POST') {
       //       于是面板从此再也没法显示只读密码 —— 用户要的「开发者面板能看到只读密码」形同虚设。
       try {
         if (pwdOk(npwd, 'view')) {
-return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码未变化，已授权只读设备保持有效（无需重新登录）' });
+return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged: true, note: '观看密码未变化，已授权只读设备保持有效（无需重新登录）' });
         }
       } catch {}
       const salt = crypto.randomBytes(16).toString('hex');
@@ -26351,7 +26353,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
       _vtokens.clear(); _viewSessionDevices.clear();
       closeRevokedSseConnections();
       return json(res, {
-        ok: true, role: 'view',
+        ok: true, role: 'view', purpose:'change-password', unchanged:false,
         note: `观看密码已更新；${_oldN} 台已授权只读设备已全部作废，需重新申请并由你确认`
       });
     }
@@ -26380,7 +26382,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     //    ① 其它设备已全部掉线，这是**预期行为**不是故障；② 本机这个登录也只有 1 小时。
     //    否则用户在手机上改完密码，回头发现电脑端掉了，会以为改密码把系统改坏了。
     return json(res, {
-      ok: true, role: 'edit', token: issueToken('edit', null, { passwordOnly: true }),
+      ok: true, role: 'edit', purpose:'change-password', unchanged:false, token: issueToken('edit', null, { passwordOnly: true }),
       note: '密码已更新：其它设备上的登录已全部失效（这是预期行为），本机本次登录 1 小时内有效。想长期免密，请在登录框里正常登录一次（会绑定指纹）'
     });
   }
@@ -26481,7 +26483,9 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     //    连续请求分别是 117.85.x / 1.71.x / 117.40.x），只按 IP 认设备的话，
     //    同一个人点一次登录会被当成好几台新设备 → 每新建一条就给开发者推一条通知，
     //    表现为「点一次弹出好多申请通知」。所以只要指纹对得上，就一定是同一台设备。
-    const _sameDev = it => (_fp && it.fp === _fp) || (ip && it.ip === ip);
+    // Shared exits can supersede a pending application but never identify
+    // its owner. Keep address-based denial throttling separate from grants.
+    const _sameDev = it => !!_fp && it.fp === _fp;
     // ① 已放行、但令牌还没被取走的：直接复用这一条，不再生成新申请
     for (const k of Object.keys(bag)) {
       const it = bag[k];
@@ -26494,12 +26498,12 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     //     否则对方每点一次登录就生成一条新申请 + 一条推送，等于被刷屏。
     for (const k of Object.keys(bag)) {
       const it = bag[k];
-      if (it && it.state === 'denied' && _sameDev(it) && Date.now() - (it.ts || 0) < 30 * 60 * 1000) {
+      if (it && it.state === 'denied' && (_sameDev(it)||(ip&&it.ip===ip)) && Date.now() - (it.ts || 0) < 30 * 60 * 1000) {
         json(res, { ok: false, role: 'view', denied: true, error: '开发者已拒绝过这台设备，30 分钟后可再次申请' });
         return true;
       }
     }
-    // ② 同一指纹（或同一 IP）重复提交只更新那一条，避免刷出一堆待确认
+    // ② 同一指纹重复提交只更新那一条，避免刷出一堆待确认
     let rid = '', _isNew = false;
     for (const k of Object.keys(bag)) {
       const it = bag[k];
@@ -26560,11 +26564,12 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     if (it.state !== 'pending') return json(res, {ok:false,state:'gone',error:'原申请已被替换或失效，请重新申请'});
     return json(res, { ok: true, state: 'pending' });
   }
-  if (p === '/api/lock/pending-list' && req.method === 'POST') {
+  if (p === '/api/lock/pending-list' && ['POST','GET'].includes(req.method)) {
     let tok = ''; try { tok = (JSON.parse(body || '{}').token || ''); } catch {}
     if (!requireEditor(res, tok, req)) return;
-    _vpSweep();
-    const bag = _vpBag();
+    if(req.method==='POST')_vpSweep();
+    res.setHeader('Cache-Control','private, no-store');
+    const now=Date.now(),bag=Object.fromEntries(Object.entries(accessSecret?.view?.pending||{}).filter(([,v])=>_vpLive(v,now)));
     const list = Object.keys(bag).filter(k => bag[k] && bag[k].state === 'pending')
       .map(k => ({ req: k, name: bag[k].name, ip: bag[k].ip, at: bag[k].at, ts: bag[k].ts }))
       .sort((a, b) => b.ts - a.ts);
@@ -26582,9 +26587,10 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   }
   if (p === '/api/lock/pending-approve' && req.method === 'POST') {
     let b = {}; try { b = JSON.parse(body || '{}'); } catch {}
-    if (!requireEditor(res, b.token, req)) return;
-    const bag = _vpBag(), it = _vpGet(b.req);
+    if (!requireEditor(res, b?.token, req)) return;
+    const bag = _vpBag(), it = _vpGet(b?.req);
     if (!_vpLive(it) || it.state !== 'pending') return json(res, { ok: false, error: '申请不存在、已处理或已过期' });
+    if(typeof b.allow!=='boolean')return json(res,{ok:false,error:'请明确选择允许或拒绝，申请仍待处理'});
     if (b.allow === false) {
       const _pv = it.state, _pd = it.doneAt;
       it.state = 'denied'; it.doneAt = new Date().toLocaleString('zh-CN');
@@ -26593,7 +26599,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
         it.state = _pv; it.doneAt = _pd;
         return json(res, { ok: false, error: '拒绝没能写入 access.json（申请仍是待确认状态），请重试一次；若反复失败多为磁盘只读或空间不足。' });
       }
-      return json(res, { ok: true, state: 'denied' });
+      return json(res, { ok: true, state: 'denied', name:it.name });
     }
     // 放行：签发长期只读令牌并登记进只读台账（带指纹 → 以后这台设备免二次确认）
     const dt = mkDeviceToken('view');
@@ -26810,7 +26816,17 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     // 授权设备总表：支持 Authorization Bearer；保留旧 URL 令牌兼容。
     const tok = req.__tok || '';
     if (!isEditorReq(req, tok)) return json(res, { ok: false, error: '需要开发者权限才能查看/管理授权设备', readOnly: true });
-    const pack = (bag, role) => Object.entries(bag || {}).map(([d, v]) => ({ id: d.slice(0, 8), ...v, role: (v && v.role) || role }));
+    res.setHeader('Cache-Control','private, no-store');
+    const prefixes=new Map();
+    for(const bag of [accessSecret?.devices,viewStore()?.devices]){
+      for(const key of Object.keys(bag||{})){
+        const prefix=key.slice(0,8);
+        prefixes.set(prefix,(prefixes.get(prefix)||0)+1);
+      }
+    }
+    const pack = (bag, role) => Object.entries(bag || {}).map(([d, v]) => ({
+      ...v,id:d.slice(0,prefixes.get(d.slice(0,8))===1?8:16),role:(v&&v.role)||role
+    }));
     const items = [...pack(accessSecret && accessSecret.devices, 'edit'), ...pack(viewStore() && viewStore().devices, 'view')]
       .sort((a, b) => (b.ts || 0) - (a.ts || 0));
     // 剩余小时数与自动撤权统一使用连续自然时间（含周末和休市日）。
@@ -26840,6 +26856,9 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     //    撤销是写名单的，重启也不会回来；发起操作的这台自己也在这份名单里，当场被踢下线。
     //    一次空 id 的请求 = 全站设备清零 + 自己锁死在门外，且没有任何二次确认。
     if (!id) return json(res, { ok: false, error: '未指定要撤销的设备（id 不能为空；空 id 会被当成"匹配所有设备"，已按非法请求拒绝）' });
+    if(!/^[a-f0-9]{8,64}$/.test(id))return json(res,{ok:false,error:'设备标识无效，请重新读取设备列表'});
+    const targets=[...Object.keys(accessSecret?.devices||{}),...Object.keys(viewStore()?.devices||{})].filter(key=>key.startsWith(id));
+    if(targets.length!==1)return json(res,{ok:false,revoked:0,error:targets.length?'设备标识不唯一，请刷新列表':'授权不存在或已撤销，请刷新列表'});
     const beforeRevoke = structuredClone(accessSecret);
     let hit = 0;
     let revokedView = false;
@@ -26849,7 +26868,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     // 开发者设备与只读设备都可撤销（这正是保留在开发者手里的"收回观看权"开关）
     for (const [index, bag] of [(accessSecret && accessSecret.devices) || {}, (viewStore() && viewStore().devices) || {}].entries()) {
       for (const d of Object.keys(bag)) {
-        if (d.startsWith(id)) { delete bag[d]; rev[d] = Date.now(); hit++; if (index === 1) { revokedView = true; revokedViewDigests.push(d); } else revokedEditDigests.push(d); }
+        if (d===targets[0]) { delete bag[d]; rev[d] = Date.now(); hit++; if (index === 1) { revokedView = true; revokedViewDigests.push(d); } else revokedEditDigests.push(d); }
       }
     }
     // 自证令牌不依赖 access.json 验真，撤销必须同时写进 revoked 名单，否则撤了还能进
@@ -26925,10 +26944,11 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   // 已登录的手机/电脑生成一个 6 位数字码，另一台设备手打这 6 位数就能授权登录（5 分钟内有效）
   // 生成授权码（需开发者权限）
   if (p === '/api/auth/code' && req.method === 'POST') {
-    let tok = '', role = 'edit';
-    try { const b = JSON.parse(body || '{}'); tok = b.token || ''; role = b.role === 'view' ? 'view' : 'edit'; } catch {}
+    let tok = '', role;
+    try { const b = JSON.parse(body || '{}'); tok = b.token || ''; role = b.role; } catch {}
     if (!requireEditor(res, tok, req)) return;
     res.setHeader('Cache-Control', 'no-store');
+    if(role!=='view'&&role!=='edit')return json(res,{ok:false,error:'请选择授权身份'});
     if (S.config?.pushRole === 'replica' || isReplica())
       return json(res, { ok: false, error: '请在正式主实例生成设备授权码' });
     _sweepCodes();

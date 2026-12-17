@@ -38,3 +38,15 @@ test('real isolated authorization HTTP refuses a grant after its issuing device 
   assert.equal(result.body.ok,false);assert.match(result.body.error,/失效/);
   t.diagnostic('realHttp=true; realGateway=false; original persisted device revoke invalidates grant');
 });
+
+test('unknown or missing grants are never silently upgraded to an editor device code',async t=>{
+ const f=await createFixture({count:0});t.after(()=>f.close());
+ for(const role of [undefined,null,'View',['view'],false]){
+  const r=await f.request('/api/auth/code','POST',{role});
+  assert.equal(r.body.ok,false);
+  assert.equal(r.body.code,undefined);
+ }
+ const result=await f.request('/api/lock/change','POST',{role:'View',password:f.password,newPassword:'isolated-other-password'});
+ assert.equal(result.body.ok,false);
+ assert.equal((await f.request('/api/lock/status')).body.role,'edit');
+});

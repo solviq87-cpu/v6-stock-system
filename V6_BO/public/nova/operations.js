@@ -1007,11 +1007,69 @@ function channels(ctx) {
   return host;
 }
 function devices(ctx) {
-  if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});
-  host.append(asyncRegion(ctx,async()=>{const results=await Promise.allSettled([request(ctx,'/api/lock/devices'),request(ctx,'/api/devices')]);return{authorized:results[0].status==='fulfilled'?results[0].value:null,online:results[1].status==='fulfilled'?results[1].value:null,errors:results.filter(x=>x.status==='rejected').map(x=>x.reason.message)};},(data,reload)=>{
-    const all=arr(data.authorized?.items),online=arr(data.online?.items);const wrap=el('div',{class:'fy-stack'},data.errors.length?notice(data.errors.join('；')):null,panel('已授权设备','撤销后，该设备需要重新认证。',table([['设备',d=>text(d.name||d.dev)],['身份',d=>d.role==='edit'?'编辑':'只读'],['最近活跃',d=>date(d.ts||d.at)],['网络',d=>text(d.ip)],['状态',d=>d.revoked?'已撤销':'已授权'],['操作',d=>action('撤销',()=>review(ctx,host,'撤销设备访问',text(d.name||d.id)+' 将失去当前访问授权。',()=>mutation(ctx,'/api/lock/revoke',{id:d.id},reload)),'danger')]],all),el('div',{class:'fy-toolbar'},action('刷新设备',reload),action('清理30天未活跃授权',()=>review(ctx,host,'清理历史授权','将按服务端规则合并重复设备，清理30天未活跃的授权。',()=>mutation(ctx,'/api/lock/devices',{action:'prune',days:30},reload))))),panel('正在访问','来自当前服务端的在线设备台账。',table([['设备',d=>text(d.name||d.dev)],['身份',d=>d.role==='edit'?'编辑':'只读'],['活跃时刻',d=>date(d.at||d.ts)],['设备ID',d=>text(d.id)]],online)));
-    const pending=el('div');const pendingButton=action('读取访问申请',async()=>{pendingButton.disabled=true;try{const r=await request(ctx,'/api/lock/pending-list',{method:'POST',body:{}});if(ctx.signal?.aborted)return;pending.replaceChildren(arr(r.list).length?el('div',{class:'fy-list'},arr(r.list).map(d=>el('article',{class:'fy-item'},el('strong',{},d.name||'新设备'),el('span',{},text(d.ip)+' · '+text(d.at)),el('div',{class:'fy-toolbar'},action('允许',()=>review(ctx,host,'允许只读访问',text(d.name||d.ip)+' 将可访问公开行情与研究结果，不能查看私人资产或修改配置。',()=>mutation(ctx,'/api/lock/pending-approve',{req:d.req,allow:true},reload)),'primary'),action('拒绝',()=>review(ctx,host,'拒绝访问申请',text(d.name||d.ip)+' 的本次访问申请将被拒绝。',()=>mutation(ctx,'/api/lock/pending-approve',{req:d.req,allow:false},reload)),'danger'))))):empty('没有待处理的访问申请'));}catch(e){failure(pending,e);}finally{pendingButton.disabled=false;}});
-    wrap.append(panel('新设备申请','只读设备输入正确口令后，仍需要你明确放行。',pendingButton,pending));return wrap;
+  if(!editor(ctx))return privateView();
+  const host=el('div',{class:'fy-stack'}),locked=!!ctx.readOnlyPreview;
+  const stats={pending:'待处理',allowed:'已允许',denied:'已拒绝',superseded:'已替代'};
+  let pendingShown=false;
+  const listPending=passive=>request(ctx,'/api/lock/pending-list',locked||passive?{}:{method:'POST',body:{}});
+  host.append(asyncRegion(ctx,async()=>{
+    const results=await Promise.allSettled([request(ctx,'/api/lock/devices'),request(ctx,'/api/devices')]);
+    return {authorized:results[0].value,online:results[1].value,errors:results.filter(r=>r.status==='rejected').map(r=>r.reason.message)};
+  },(data,reload)=>{
+    const all=arr(data.authorized?.items),online=arr(data.online?.items);
+    const pending=el('div');
+    const revoke=d=>review(ctx,host,'撤销设备访问',text(d.name||d.dev)+' · '+text(d.id)+' 将失去当前访问授权。',async()=>{
+      const result=await mutation(ctx,'/api/lock/revoke',{id:d.id});
+      if(result?.revoked!==1)throw Error('未确认唯一设备撤销，请刷新列表');
+      let confirmed=false;
+      try{
+        const fresh=await request(ctx,'/api/lock/devices');
+        confirmed=Array.isArray(fresh.items)&&!fresh.items.some(x=>x.id===d.id);
+      }catch{}
+      await reload();
+      return {msg:confirmed?'已撤销 1 台并回读设备列表':'服务端报告撤销 1 台，列表回读待核对'};
+    });
+    const prune=()=>review(ctx,host,'清理历史授权','将按服务端规则合并重复设备，清理30天未活跃的授权。',async()=>{
+      const r=await mutation(ctx,'/api/lock/devices',{action:'prune',days:30},reload);
+      if(!Number.isSafeInteger(r?.removed)||r.removed<0)throw Error('未取得清理数量，请刷新核对');
+      return {msg:'本次清理 '+r.removed+' 条设备授权'};
+    });
+    const wrap=el('div',{class:'fy-stack'},data.errors.length?notice(data.errors.join('；')):null,
+      panel('已授权设备','撤销后，该设备需要重新认证。',
+        !Array.isArray(data.authorized?.items)?notice('未能核对授权设备'):table([
+          ['设备',d=>text(d.name||d.dev)],['设备标识',d=>text(d.id)],['身份',d=>d.role==='edit'?'编辑':d.role==='view'?'只读':'待核对'],
+          ['最近活跃',d=>date(d.ts||d.at)],['网络',d=>text(d.ip)],['状态',d=>d.revoked?'已撤销':'已授权'],
+          ['操作',d=>locked?'只读':!d.id||all.filter(x=>x.id===d.id).length!==1?'标识待核对':action('撤销',()=>revoke(d),'danger')]
+        ],all),
+        el('div',{class:'fy-toolbar'},action('刷新设备',reload),locked?null:action('清理30天未活跃授权',prune))),
+      panel('正在访问','来自当前服务端的在线设备台账。',!Array.isArray(data.online?.items)?notice('在线记录暂不可读'):
+        table([['设备',d=>text(d.name||d.dev)],['身份',d=>text(d.role)],['活跃时刻',d=>date(d.at||d.ts)],['设备ID',d=>text(d.id)]],online)));
+    const decide=(d,allow)=>review(ctx,host,allow?'允许只读访问':'拒绝访问申请',
+      text(d.name||d.ip)+' · '+date(d.ts)+(allow?' 将可访问公开行情与研究结果，不能查看私人资产或修改配置。':' 的本次访问申请将被拒绝。'),async()=>{
+        const r=await mutation(ctx,'/api/lock/pending-approve',{req:d.req,allow});
+        if(r?.state!==(allow?'allowed':'denied'))throw Error('审批结果与请求不符，请重新读取');
+        const verified=await loadPending(d.req);
+        if(!ctx.signal?.aborted)await reload();
+        return {msg:(allow?'已允许只读访问':'已拒绝申请')+(verified?'，已回读待处理列表':'，待核对申请列表')};
+      });
+    const pendingButton=action('读取访问申请',()=>loadPending());
+    async function loadPending(previous,passive=false){
+      pendingShown=true;pendingButton.disabled=true;
+      try{
+        const r=await listPending(passive);if(ctx.signal?.aborted)return false;
+        if(!Array.isArray(r.list)||!Array.isArray(r.recent)||r.stats?.pending!==r.list.length)throw Error('申请统计与清单未能核对');
+        pending.replaceChildren(
+          notice(Object.entries(stats).map(([k,name])=>name+' '+(Number.isSafeInteger(r.stats[k])?r.stats[k]:'未知')).join(' · ')),
+          r.list.length?el('div',{class:'fy-list'},r.list.map(d=>el('article',{class:'fy-item'},el('strong',{},d.name||'新设备'),
+            el('span',{},text(d.ip)+' · '+date(d.ts)),
+            locked?null:el('div',{class:'fy-toolbar'},action('允许',()=>decide(d,true),'primary'),action('拒绝',()=>decide(d,false),'danger'))))):empty('没有待处理的访问申请'),
+          el('h3',{},'最近处理'),table([['设备',d=>text(d.name)],['结果',d=>stats[d.state]||'未知'],['处理时间',d=>text(d.at)]],r.recent));
+        return !r.list.some(x=>x.req===previous);
+      }catch(e){failure(pending,e);return false;}finally{pendingButton.disabled=false;}
+    }
+    if(pendingShown)void loadPending(undefined,true);
+    wrap.append(panel('新设备申请','只读设备输入正确口令后，仍需要你明确放行。',pendingButton,pending));
+    return wrap;
   }));return host;
 }
 function security(ctx) {
