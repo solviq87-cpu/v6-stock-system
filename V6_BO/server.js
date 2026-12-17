@@ -14911,7 +14911,27 @@ async function* quantHistoryBatches(stocks,day,priorSession,now,direct=false) {
   };
   for(let start=0;start<stocks.length;start+=12){
     if(start)await new Promise(resolve=>setImmediate(resolve));
-    yield await Promise.all(stocks.slice(start,start+12).map(read));
+    const slice=stocks.slice(start,start+12);
+    // Only direct single-stock observations may overtake a blocked disk
+    // read. A cross-sectional scan keeps the exact original input order.
+    if(direct){
+      const hot=[],cold=[];
+      for(const stock of slice)(S.klines.has(stock.code)?hot:cold).push(stock);
+      if(hot.length&&cold.length){
+        // Launch the same bounded set once. Drain outstanding reads even
+        // when the market closes while the caller handles the first group.
+        const resident=Promise.all(hot.map(read));
+        const disk=Promise.allSettled(cold.map(read));
+        let settled;
+        try {yield await resident;} finally {settled=await disk;}
+        yield settled.map(result=>{
+          if(result.status==='rejected')throw result.reason;
+          return result.value;
+        });
+        continue;
+      }
+    }
+    yield await Promise.all(slice.map(read));
   }
 }
 async function quantPicksScan(opts = {}) {

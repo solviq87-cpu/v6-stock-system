@@ -327,3 +327,79 @@ test('same instant backup with missing primary percentage is re-evaluated, but d
   }
  }
 });
+
+test('mixed direct history group reads resident stocks before a stalled file, but market ordering stays intact',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const src=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const a=src.indexOf('async function* quantHistoryBatches('),end=src.indexOf('\nasync function quantPicksScan(',a);
+ assert(a>0&&end>a);
+ const day='2026-11-16',prev='2026-11-13',code='600001',snap={code,src:'tx',receivedAt:at-3600000,
+  frequency:'1d',adjust:'qfq',rows:[{date:prev,open:9,high:10,low:9,close:10,volume:100}]};
+ const S={klines:new Map([[code,snap]])},order=[];
+ let now=at,reads=0;
+ const fixture={constants:fs.constants,promises:{
+  readdir:async()=>['600000.json'],
+  async open(){
+   reads++;await new Promise(resolve=>setImmediate(resolve));
+   order.push('disk-miss');now=at+15001;throw Error('unavailable');
+  }
+ }};
+ const groups=vm.runInNewContext(src.slice(a,end)+'\nquantHistoryBatches',{
+  S,require:require('node:module').createRequire(require.resolve('../server.js')),
+  fs:fixture,path,KLINE_CACHE:'isolated',Buffer,setImmediate
+ });
+ const batch=[quote(),quote(code)];
+ const work=stage({clock:()=>now,movement:{candidate:()=>true,evaluate(q,h){
+  order.push(q.code);assert.equal(h?.code,code);return {hit:true};
+ }},readHistory:stocks=>groups(stocks,day,prev,at,true)});
+ await work.onBatch(batch);await work.finish();
+ assert.deepEqual(order,[code,'disk-miss']);
+ const {result,prepared}=work.commit(batch,version,now);
+ assert.equal(reads,1);assert.equal(result.errors,0);assert.equal(result.batchTimings[0].historyGroups,2);
+ assert.equal(result.batchTimings[0].firstHistoryDecisionAt,at);
+ assert.equal(result.batchTimings[0].historyCompletedAt,at+15001);
+ assert.equal(result.assessedInBatches,1);assert.equal(result.staleAtPublication,2);
+ assert.equal(prepared.size,0,'earlier evaluation does not renew the original clock');
+ const market=[];
+ for await(const group of groups(batch,day,prev,at,false))market.push(...group);
+ assert.deepEqual(market.map(x=>x.s.code),batch.map(x=>x.code));
+ assert.equal(market[0].invalid,true);assert.equal(market[1].storage,'memory');
+ assert.equal(reads,2);assert.equal(S.klines.size,1);
+ // Closing after the first yield must drain the already started file read,
+ // and must not touch the next slice.
+ let release,closed=0;
+ const hold=new Promise(resolve=>{release=resolve;});
+ fixture.promises.open=async()=>{
+  reads++;
+  return {async stat(){await hold;return {isFile:()=>false};},async close(){closed++;}};
+ };
+ const iterator=groups([...batch,...Array.from({length:11},(_,i)=>quote(String(600010+i)))],day,prev,at,true);
+ const first=await iterator.next();
+ assert.equal(first.value.length,1);assert.equal(first.value[0].s.code,code);
+ let done=false;
+ const drain=iterator.return().then(()=>{done=true;});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(done,false);assert.equal(closed,0);
+ release();await drain;
+ assert.equal(closed,11);assert.equal(reads,13);
+
+});
+
+test('a second tick with missing daily bars cannot inherit a history from an earlier streamed group or this one',async()=>{
+ for(const split of [true,false]){
+ const seen=[];
+ const work=stage({movement:{candidate:()=>true,evaluate(q,h){
+  seen.push([q.quoteAt,h?.code]);return {hit:false};
+ }},readHistory:async function*(rows){
+  const pair=[{s:rows[0],k:{code:rows[0].code}},{s:rows[1],invalid:true}];
+  if(split){for(const row of pair)yield [row];}
+  else yield pair;
+ }});
+ const rows=[quote('600000',{quoteAt:at-10}),quote()];
+ await work.onBatch(rows);await work.finish();
+ const {prepared,result}=work.commit(rows,version,at);
+ assert.equal(result.errors,0);
+ assert.deepEqual(seen,[[at-10,'600000'],[at,undefined]]);
+ assert.equal(result.duplicateCodes,1);assert.equal(prepared.size,0);
+ }
+});

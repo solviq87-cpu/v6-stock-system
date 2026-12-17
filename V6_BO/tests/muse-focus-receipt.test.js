@@ -8,9 +8,10 @@ const availability={unavailable:0,notDispatched:0,withheld:0,blockedByDispute:0,
 const observation={batches:2,asOf:at,requested:10,inWindow:3,conflict:2,staleAtReceipt:1,expiredWaiting:1,
  invalid:1,noRow:2,consecutiveEmpty:0,coveragePct:30,...availability};
 
-async function render(focusQuotes){
+async function render(focusQuotes,patch={}){
  const response={ok:true,at,ts:new Date(at).toISOString(),backoff:{focusQuotes,
   marketRequests:Object.keys(focusQuotes).map(provider=>({provider}))}};
+ Object.assign(response,patch);
  const scope={document:{querySelector:()=>null},api:async()=>response};
  const slice=(s,start,end)=>s.slice(s.indexOf(start),s.indexOf(end,s.indexOf(start)));
  vm.runInNewContext(slice(chart,'var $=','function bar(')+slice(ui,'const main=','const catalog=')+
@@ -84,4 +85,16 @@ test('focus receipt rejects unreconciled counts, timestamps and the cross-source
   assert.match(html,/时点或分母不一致/);
   assert.doesNotMatch(html,/因争议拦下股次|逻辑请求股次/);
  }
+});
+
+test('diagnostic timestamp must belong to that receipt and false is not a delivery confirmation',async()=>{
+ const ts=new Date(at).toISOString();
+ const text=await render({},{notificationArchive:{receiverDeliveryCertified:false}});
+ assert(text.includes(ts));assert(text.includes('未认证'));assert(text.includes('暂无财报档案'));
+ for(const ts of [new Date(at-1).toISOString(),'bad',false,0,'',{}]){
+  const html=await render({},{ts});
+  assert(html.includes('生成时点不一致，待核对'));
+ }
+ assert((await render({},{ts:null})).includes('生成时点缺失'));
+ assert((await render({},{at:null})).includes('生成时点缺失'));
 });

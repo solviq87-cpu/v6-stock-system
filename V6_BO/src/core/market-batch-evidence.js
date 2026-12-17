@@ -60,15 +60,16 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   const before=clock(),fresh=batch.filter(q=>quoteUseEligibility(q,before).canNotify);
   const admission=createOpportunityEvaluator({quotes:fresh,now:before});
   const wanted=fresh.filter(q=>movement?.candidate(q)||admission.requiresHistory(q));
-  const histories=new Map(),unread=new Set(wanted);
+  const unread=new Set(wanted);
   // Preserve batch-wide admission (including duplicate detection). Only the
   // K-line I/O is streamed. Never rank each small disk group as a new market.
-  let evaluate;
+  let evaluate,currentHistory;
   function assess(ready){
    if(!ready.length||!active())return;
-   evaluate??=createOpportunityEvaluator({quotes:fresh,now:clock(),getHistory:c=>histories.get(c),
+   evaluate??=createOpportunityEvaluator({quotes:fresh,now:clock(),getHistory:c=>currentHistory?.s.code===c?currentHistory.k:undefined,
     getFundDays:readFunds,candidateRows:candidates()});
-   for(const q of ready){
+   for(const row of ready){
+    const q=row.s;
     if(!active())return;
     if(staged.has(q.code)){
       const previous=staged.get(q.code);
@@ -83,42 +84,44 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     if(!quoteUseEligibility(q,clock()).canNotify)continue;
     const cached=prior(q.code);
     if(cached&&cached.quoteAt>q.quoteAt)continue;
+    // Bind history to this exact input row, never a previous packet of the same code.
+    currentHistory=row;
     timing.strategyReadAt??=clock();
     const prepared=evaluate.prepare(q),key=prepared.key;
     const reused=key!==null&&cached?.key===key;
     const ruleChecks=reused?cached.ruleChecks:createRuleChecks();
     const matches=reused?cached.matches:prepared.run(ruleChecks);
-    const move=movement?.candidate(q)?movement.evaluate(q,histories.get(q.code),clock()):null;
+    const move=movement?.candidate(q)?movement.evaluate(q,currentHistory?.k,clock()):null;
     const at=clock();
     if(!active())return;
     if(!quoteUseEligibility(q,at).canNotify)continue;
-    if(histories.has(q.code))timing.firstHistoryDecisionAt??=at;
+    if(currentHistory?.k)timing.firstHistoryDecisionAt??=at;
     timing.firstDecisionAt??=at;
     staged.set(q.code,{q,quoteRecordId:quoteRecordId(q),move,eligible:prepared.eligible,key,matches,quoteAt:q.quoteAt,ruleChecks,at,reused});
    }
   }
-  assess(fresh.filter(q=>!unread.has(q)));
+  assess(fresh.filter(q=>!unread.has(q)).map(s=>({s})));
   if(!wanted.length||!active())return;
   timing.historyStartedAt=clock();
   const input=await readHistory(wanted,before);
   if(input instanceof Map){
-   for(const [code,k] of input)histories.set(code,k);
    timing.historyGroups=1;
    timing.historyCompletedAt=clock();
-   assess(wanted);
+   assess(wanted.map(s=>({s,k:input.get(s.code)})));
    return;
   }
   for await(const group of input){
    if(!active())return;
    const ready=[];
-   for(const {s,k} of group){
+   for(const row of group){
+    const {s}=row;
     if(!unread.delete(s))throw Error('Unexpected history row');
-    if(k)histories.set(s.code,k);
-    ready.push(s);
+    ready.push(row);
    }
    timing.historyGroups++;
    if(!unread.size)timing.historyCompletedAt=clock();
    assess(ready);
+   currentHistory=undefined;
   }
   if(unread.size)throw Error('Incomplete history stream');
  }

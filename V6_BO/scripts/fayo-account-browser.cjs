@@ -24,6 +24,26 @@ async function verify(browser,f,width){
   await click(p.locator('#searchResults [data-card='+id+']'));await click(p.locator('#sheet [data-to]').first());
  }
  await p.goto(origin+'/nova/muse-live.html');
+ // A textContent assertion alone also passed when .subnote was display:none
+ // on phones. Require visible state and a real round-trip to its source.
+ const readout=p.locator('#snapshotReadout');
+ await readout.waitFor({state:'visible'});
+ assert.match(await readout.innerText(),/服务端日期 \d{4}-\d{2}-\d{2}/);
+ const diagnostic=p.waitForResponse(r=>r.url()===origin+'/api/diag'&&r.request().method()==='GET');
+ await click(p.locator('#inspectDiag'));
+ const source=await (await diagnostic).json();
+ const evidence=p.locator('#diagEvidence');
+ await evidence.waitFor({state:'visible'});
+ assert.equal(new Date(source.ts).toISOString(),source.ts);
+ const fields=await evidence.innerText();
+ assert(fields.includes(source.ts));
+ assert.equal(source.notificationArchive.receiverDeliveryCertified,false);
+ assert(fields.includes('未认证'));
+ if(source.financial===null)assert(fields.includes('暂无财报档案'));
+ await click(p.locator('button[aria-label="返回上一页"]').first());
+ await readout.waitFor({state:'visible'});
+ assert.equal(await evidence.count(),0);
+ console.log(width,'C01 clock visible, C12 raw UTC and delivery status matched, returned');
  await card('C27');
  await button('读取账户');
  await p.locator('[data-authority-reconciliation]').waitFor();

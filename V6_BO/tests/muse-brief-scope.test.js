@@ -3,6 +3,52 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const src=fs.readFileSync(require.resolve('../server.js'),'utf8');
 const block=src.slice(src.indexOf('function klineMaOf('),src.indexOf('\n}',src.indexOf('function briefOfDay('))+2);
+
+test('Muse batch receipts show local timing differences, preserve raw clocks and keep unknowns distinct from zero',()=>{
+ const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+ const charts=fs.readFileSync(require.resolve('../public/nova/muse-charts.js'),'utf8');
+ const numLine=ui.split('\n').find(line=>line.includes('const main='));
+ const stampLine=ui.split('\n').find(line=>line.startsWith('const stamp='));
+ const textLine=ui.split('\n').find(line=>line.startsWith('const text='));
+ const day='2026-12-17',at=Date.parse(day+'T10:00:00+08:00');
+ const acquisition={snapshotVersion:'batch-test',publishedAt:at+600,startedAt:at};
+ const scope={document:{querySelector:()=>null},state:{marketClock:{day},marketAcquisition:acquisition}};
+ vm.runInNewContext(charts.slice(0,charts.indexOf('function bar(')),scope);
+ const render=vm.runInContext([numLine,stampLine,textLine,
+  ui.slice(ui.indexOf('function acquisitionPanel('),ui.indexOf('function fundsPanel(')),'acquisitionPanel'].join('\n'),scope);
+ const read=patch=>{
+  acquisition.batchTimings=[{provider:'eastmoney',page:2,outcome:'returned',returned:12,
+   enqueuedAt:at+10,workStartedAt:at+25,historyStartedAt:at+30,historyGroups:2,
+   firstDecisionAt:at+25,firstHistoryDecisionAt:at+130,historyCompletedAt:at+430,...patch}];
+  return render();
+ };
+ const match=(html,label,content)=>assert.ok(html.includes('<span>'+label+'</span><b class="">'+content+'</b>'),label+' → '+content);
+ const queue='计算排队耗时',first='开始读日线至首条有日线的判定',comparison='首条有日线的判定与末组返回相比';
+ const positive=read();
+ assert.match(positive,/第 1 批 · eastmoney 第 2 页 · 有返回 · 提交 12 条/);
+ match(positive,'首条有日线的判定','10:00:00.130');
+ match(positive,'末组日线返回','10:00:00.430');
+ match(positive,queue,'15 毫秒');
+ match(positive,first,'100 毫秒');
+ match(positive,comparison,'提前 300 毫秒');
+ match(read({historyCompletedAt:at+100}),comparison,'晚于末组返回 30 毫秒');
+ const zero=read({workStartedAt:at+10,historyStartedAt:at+130,historyCompletedAt:at+130});
+ match(zero,queue,'0 毫秒');
+ match(zero,first,'0 毫秒');
+ match(zero,comparison,'同一毫秒');
+ const missing=read({workStartedAt:null,firstHistoryDecisionAt:null});
+ match(missing,queue,'时点缺失');
+ match(missing,first,'时点缺失');
+ match(missing,comparison,'时点缺失');
+ match(read({historyCompletedAt:null}),comparison,'时点缺失');
+ const invalid=read({workStartedAt:at+5,firstHistoryDecisionAt:at+20});
+ match(invalid,queue,'时点顺序异常');
+ match(invalid,first,'时点顺序异常');
+ match(invalid,comparison,'时点顺序异常');
+ match(read({historyCompletedAt:at+29}),comparison,'时点顺序异常');
+ match(read({workStartedAt:String(at+25)}),queue,'时点异常');
+});
+
 function run(signals=[],paper=false){
  const trades=[{code:'000001',side:'买入',price:30,t:1}];
  const scope={S:{signals},PAPER_CFG:{x:{}},PAPER:{x:{positions:{},trades}},dayKeyOf:()=> '20261224'};

@@ -224,9 +224,12 @@ async function diagnostics(host,signal){
   const breaker=c=>!c?'未知':c.probing?'正在试读':c.resumeAt==null?'未熔断':
    !Number.isSafeInteger(d.at)?'时点未知':d.at<c.resumeAt?'暂停请求':'等待下一次普通请求试读';
   const f=d.financial,delivered=d.notificationArchive?.receiverDeliveryCertified;
+  const generated=d.ts==null||d.at==null?'生成时点缺失':
+   Number.isSafeInteger(d.at)&&d.at>0&&d.at<=8e15&&new Date(d.at).toISOString()===d.ts?
+    d.ts:'生成时点不一致，待核对';
   const finance=!f?'暂无财报档案':f.error?'源或档案读取失败':f.stale?'已过期 · 仅留档':!f.receivedAt?'收件时点未知':'仅供查档';
   host.innerHTML='<h3>诊断快照</h3><div id="diagEvidence">'+kv([
-   ['自检',d.ok===true?'正常':'部分异常'],['生成时间（UTC）',text(d.ts)],
+   ['自检',d.ok===true?'正常':'部分异常'],['生成时间（UTC）',text(generated)],
    ['终端送达认证',delivered===false?'未认证':delivered===true?'有认证记录，逐笔另核':'未知'],
    ['财报档案',finance],['财报来源',f?.source==='eastmoney'?'东方财富':'未知'],
    ['报告期',text(f?.season)],['来源更新',text(f?.updated)],['财报收件',stamp(f?.receivedAt)],
@@ -1194,7 +1197,12 @@ function render(){
  if(cur==='twin')body+=card('来源监测','独立区分传输、原始时点和业务质量','<div id="runtimeDiag"></div>','span12');
  body+=panelMarkup();
  const clockNote=['command','market','radar'].includes(cur)?'<br><span id="snapshotReadout">'+snapshotReadout(state)+'</span>':'';
- main.innerHTML=head(page,'绯曜 FAYO · 北京时间 · 只读，不执行交易和发送'+clockNote)+'<div class="grid">'+body+'</div>';
+ const evidenceLink=cur==='command'?' <button class="btn ghost sm" id="inspectDiag">核对诊断时点与来源</button>':'';
+ main.innerHTML=head(page,'绯曜 FAYO · 北京时间 · 只读，不执行交易和发送'+clockNote+evidenceLink)+'<div class="grid">'+body+'</div>';
+ if(cur==='command')$('#inspectDiag').onclick=()=>{
+  go('twin');
+  $('#runtimeDiag')?.scrollIntoView({block:'start'});
+ };
  if(cur==='radar'){
   const snapshot=state.opportunityRadar;
   const rows=(snapshot?.items||[]).filter(row=>valid(row?.code));
@@ -1633,15 +1641,33 @@ function acquisitionPanel(){
  const rosterMatch=!l||!a.rosterSha256||!current?.sha256?'缺少摘要，不能跨批对比':
   current.sha256===a.rosterSha256&&current.day===l.day&&current.listed===l.expected&&current.receivedAt===l.receivedAt?
    '同日、同版本':'名册版本不同，仅展示原批次，不与当前名册合计';
- const instant=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15?new Date(t+28800000).toISOString().slice(11,23):'未记录';
+ const validInstant=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15;
+ const instant=t=>validInstant(t)?new Date(t+28800000).toISOString().slice(11,23):'未记录';
+ const timingIssue=(start,end)=>{
+  if(start==null||end==null)return '时点缺失';
+  if(!validInstant(start)||!validInstant(end))return '时点异常';
+  return '';
+ };
+ const elapsed=(start,end)=>timingIssue(start,end)||(end<start?'时点顺序异常':num(end-start,' 毫秒'));
+ const historyLead=({historyStartedAt,firstHistoryDecisionAt,historyCompletedAt})=>{
+  const issue=timingIssue(firstHistoryDecisionAt,historyCompletedAt);
+  if(issue)return issue;
+  if(historyStartedAt!=null&&!validInstant(historyStartedAt))return '时点异常';
+  if(validInstant(historyStartedAt)&&Math.min(firstHistoryDecisionAt,historyCompletedAt)<historyStartedAt)return '时点顺序异常';
+  const delta=historyCompletedAt-firstHistoryDecisionAt;
+  if(delta===0)return '同一毫秒';
+  return (delta>0?'提前 ':'晚于末组返回 ')+num(Math.abs(delta),' 毫秒');
+ };
  const outcomes={empty:'空结果',failed:'请求失败',restricted:'访问受限',invalid:'响应无有效记录','no-winner':'没有可新增的名册报价',returned:'有返回'};
  const timing=Array.isArray(a.batchTimings)&&a.batchTimings.length?
-  '<details id="batchTiming"><summary>逐批时点 · 北京时间</summary><p>开始含排队，接收按原记录，读取为该批首次逐股判定。计算结束不代表命中。整轮发布 '+instant(a.publishedAt)+'。</p>'+
+  '<details id="batchTiming"><summary>逐批时点 · 北京时间</summary><p>批次开始含排队，收到时点沿用原记录。耗时按本批所列时点计算。整轮发布 '+instant(a.publishedAt)+'。</p>'+
   a.batchTimings.map((t,i)=>'<h4>第 '+(i+1)+' 批 · '+text(t.provider)+(t.page?' 第 '+num(t.page)+' 页':'')+' · '+(outcomes[t.outcome]||'')+' · 提交 '+num(t.returned)+' 条'+(t.failed?' · 计算异常':'')+'</h4>'+
    kv([['批次开始',instant(t.startedAt)],['请求结束',instant(t.attemptEndedAt)],['原响应记录数',num(t.sourceRows)],['原报价范围',instant(t.firstQuoteAt)+' 至 '+instant(t.lastQuoteAt)],['收到',instant(t.receivedAt)],
-       ['进入计算队列',instant(t.enqueuedAt)],['开始处理',instant(t.workStartedAt)],
+       ['进入计算队列',instant(t.enqueuedAt)],['开始处理',instant(t.workStartedAt)],['计算排队耗时',elapsed(t.enqueuedAt,t.workStartedAt)],
        ['日线开始读取',instant(t.historyStartedAt)],['日线读取组数',num(t.historyGroups)],['末组日线返回',instant(t.historyCompletedAt)],
-       ['策略首次读取',instant(t.strategyReadAt)],['首次判定（含初筛排除）',instant(t.firstDecisionAt)],['首条有日线的判定',instant(t.firstHistoryDecisionAt)],['计算结束',instant(t.completedAt)]] )).join('')+'</details>':'';
+       ['策略首次读取',instant(t.strategyReadAt)],['首次判定（含初筛排除）',instant(t.firstDecisionAt)],['首条有日线的判定',instant(t.firstHistoryDecisionAt)],
+       ['开始读日线至首条有日线的判定',elapsed(t.historyStartedAt,t.firstHistoryDecisionAt)],['首条有日线的判定与末组返回相比',historyLead(t)],
+       ['计算结束',instant(t.completedAt)]] )).join('')+'</details>':'';
  const quality=q&&l?.expected>0?'<h3>同一名册 · 发布时逐股核对</h3>'+kv([
   ['横向覆盖',Number.isSafeInteger(q.usableTime)&&q.usableTime<l.expected?'部分覆盖 · 不作完整排名':'未认证完整排名'],
   ['未通过基础检查',num(Number.isSafeInteger(q.usableTime)?l.expected-q.usableTime:null)],

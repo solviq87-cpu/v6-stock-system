@@ -851,6 +851,10 @@ body.frame.land .stock-hero .ind-strip{grid-template-columns:repeat(auto-fit,min
 #nativeView [hidden]{display:none}
 #poolBody .acts{margin:12px 0;gap:6px}
 #poolBody select option,#focusDate option{color:#10172e;background:white}
+/* The frozen template hides introductory notes on phones. The live clock
+   and its evidence navigation are functional content on every viewport. */
+#main .subnote:has(#snapshotReadout){display:block;overflow-wrap:anywhere}
+#inspectDiag{margin-top:4px}
 #nativeView summary,#runtimeDiag summary{padding:10px 0;cursor:pointer}
 </style></head>
 <body>
