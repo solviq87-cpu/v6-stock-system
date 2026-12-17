@@ -2259,3 +2259,5 @@ EV15 STR08 仅隔离。9228a21 及先前版本不用于三日资金判定，回�
 8fc3e89 仅隔离核验，runtime ZIP SHA256 0f3affa8ebbe7d83388ebb58db62c89adf7aae79f412a27d7ef37a4bf8834426。独立解压读屏与工程验证不构成上线许可。受测代码与后续台账补证分开记录。
 
 C03 POOL12 仅隔离。需配套更新 server.js、fund-history-cache、command-selection-view、opportunity-observations 和 Nova 资源及服务工作线程。隔离预览只读允许 selection-command/context 的 days=1至10 或既有条件读取及 opportunity-radar 的 market-frame 日期查询，禁止写入和真实外发。回退停用旧版趋势资金判断，保留原始流水。未切生产。
+
+POOL01 C03 仅隔离预览。共享展示快照新增可选 candidateProof，仅为扫描范围证明。旧版不能识别有效空池，切回前保留原档并禁用旧版精选池判定，重验当轮扫描和页面。SYS49 回放只用隔离合成样本，禁止写入真实历史。

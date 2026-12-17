@@ -143,6 +143,23 @@ function marketFieldDay(key,state,now,isSessionDay=defaultSessionDay) {
   const day=days.size===1?[...days][0]:null;
   return day&&sessionDayAllowed(day,isSessionDay)?day:null;
 }
+// Only a reconciled publication can explicitly clear the prior pool. This
+// describes the scan's own input scope, never full-market certification.
+function candidatePublication(receipt,day,now,count=0){
+  const r=receipt,e=r?.scanEvidence;
+  if(!r||!e||adverseEnvelope(r)||adverseEnvelope(e)||r.ok===false||r.error||r.pending||
+     !publicationVersion(r.receivedAt,r.snapshotVersion,now)||normalizedDay(r.day)!==day||
+     dayOf(r.receivedAt)!==day||!validTime(r.finishedAt)||dayOf(r.finishedAt)!==day||
+     r.finishedAt<r.receivedAt||r.finishedAt>now||r.published!==count||e.published!==count||
+     r.observed!==e.uniqueReceived||r.prescreened!==e.prescreened||r.scored!==e.scored||
+     !require('./candidate-scan-coverage').validateScanEvidence(e,{day:r.day,requireZero:count===0}).valid)return null;
+  const {schemaVersion,expectedListed,uniqueReceived,positivePrices,prescreened,scored,published,
+    stageTotal,scope,fullMarketCertified,funnelReconciled}=e;
+  return {day:r.day,receivedAt:r.receivedAt,finishedAt:r.finishedAt,snapshotVersion:r.snapshotVersion,
+    observed:uniqueReceived,prescreened,scored,published,scanEvidence:{schemaVersion,day:r.day,expectedListed,
+    uniqueReceived,positivePrices,prescreened,scored,published,stageTotal,scope,fullMarketCertified,funnelReconciled,
+    exclusions:Object.fromEntries(Object.entries(e.exclusions))}};
+}
 function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSessionDay=defaultSessionDay}={}) {
   let saved = null, lastWrite=0, dirty=false,lastClock=null;
   function sample(){
@@ -174,6 +191,10 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
       saved={schemaVersion:1,day:data.day,capturedAt:data.capturedAt,fields,
         stockPublication:savedPublication(data.stockPublication,fields,data.capturedAt),
         fieldDays:Object.fromEntries(Object.keys(fields).map(key=>[key,marketFieldDay(key,fields,data.capturedAt,isSessionDay)])),mood:safe(data.mood)};
+      if(Array.isArray(fields.candidatePool)){
+        saved.candidateProof=candidatePublication(data.candidateProof,data.day,data.capturedAt,fields.candidatePool.length);
+        if(saved.candidateProof?.published===0)saved.fieldDays.candidatePool=data.day;
+      }
     }
     }
   } catch(error) { if(error.code!=='ENOENT')onError('market-display-snapshot-read'); }
@@ -186,16 +207,39 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
     // Friday's durable snapshot with a weekend recomputation or a Sunday receipt.
     const liveWindow=require('./closing-card-snapshot').beforeClose(now);
     const replaceCurrent=openDay&&liveWindow&&sourceDay===today&&(!saved||saved.day<=sourceDay);
-    const fillClosed=saved?.day===sourceDay&&MARKET_FIELDS.some(key=>!populated(saved.fields[key])&&populated(state[key]));
+    const fillClosed=saved?.day===sourceDay&&MARKET_FIELDS.some(key=>!(key==='candidatePool'&&saved.candidateProof?.published===0)&&!populated(saved.fields[key])&&populated(state[key]));
     // A newer validated provider session may recover after close or on a non-trading day.
     // Only same-session fields stay frozen; an older session must not block recovery.
     const canCapture=sourceDay && sourceDay<=today && (!saved || saved.day<sourceDay || replaceCurrent || fillClosed&&!openDay);
+    let cleared=false;
     if(canCapture) {
       const previous=saved?.day===sourceDay?saved.fields:{};
       const fields={...previous},fieldDays=saved?.day===sourceDay?{...saved.fieldDays}:{};
       let stockPublication=saved?.day===sourceDay?saved.stockPublication:null;
+      let proof=saved?.day===sourceDay?saved.candidateProof:null;
+      const receipt=state.candidateScanReceipt;
+      const publication=replaceCurrent&&Array.isArray(state.candidatePool)&&
+        Array.isArray(state.stocks)&&state.stocks.length&&receipt?.observed<=state.stocks.length&&
+        receipt?.receivedAt===state.stocksAt&&receipt?.snapshotVersion===state.stocksVersion&&
+        (!stockPublication||state.stocksAt>=stockPublication.at)&&
+        (!proof||receipt.receivedAt>=proof.receivedAt&&(receipt.finishedAt>proof.finishedAt||
+          receipt.finishedAt===proof.finishedAt&&receipt.snapshotVersion===proof.snapshotVersion&&receipt.published===proof.published))&&
+        candidatePublication(receipt,sourceDay,now,state.candidatePool.length);
+      if(publication&&publication.published===0){
+        const zero=publication;
+        cleared=proof?.published!==0;
+        proof=zero;fields.candidatePool=[];fieldDays.candidatePool=sourceDay;
+      }
       for(const key of MARKET_FIELDS) if((replaceCurrent || !populated(fields[key])) && (populated(state[key]) || !(key in fields))) {
         if(state[key]!==undefined && validField(key,state[key])) {
+          if(key==='candidatePool'&&proof?.published===0){
+            // Neither a restart nor a late older publication may resurrect
+            // rows. Allow a later live pool to replace the empty publication.
+            if(!publication||
+               marketFieldDay(key,state,now,isSessionDay)!==sourceDay)continue;
+            cleared=true;
+          }
+          if(key==='candidatePool'&&publication)proof=publication;
           fields[key]=safe(state[key]);
           if(key==='stocksAt'){
             const version=Array.isArray(state.stocks)&&state.stocks.length?publicationVersion(state.stocksAt,state.stocksVersion,now):null;
@@ -204,12 +248,12 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
           fieldDays[key]=marketFieldDay(key,state,now,isSessionDay);
         }
       }
-      const next={schemaVersion:1,day:sourceDay,capturedAt:now,fields,stockPublication,fieldDays,mood:(!replaceCurrent&&saved?.day===sourceDay&&saved.mood)||safe(mood)||null};
+      const next={schemaVersion:1,day:sourceDay,capturedAt:now,fields,stockPublication,fieldDays,...(proof?{candidateProof:proof}:{}),mood:(!replaceCurrent&&saved?.day===sourceDay&&saved.mood)||safe(mood)||null};
       saved=next;dirty=true;
     }
     // A failed/throttled write still needs to be retried after the market closes,
     // when another capture may never be admitted for this original quote day.
-    if(file && dirty && (!liveWindow || fillClosed || now-lastWrite>=30000)) {
+    if(file && dirty && (cleared || !liveWindow || fillClosed || now-lastWrite>=30000)) {
       const temp=file+'.'+require('node:crypto').randomBytes(12).toString('hex')+'.tmp';let fd,owned=false;
       try {
         const raw=JSON.stringify(saved);
@@ -231,6 +275,7 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
       const fields={};
       for(const key of MARKET_FIELDS) if(key in saved.fields &&
           (retained || ((!sourceDay || sourceDay===saved.day) && !populated(state[key])))) fields[key]=safe(saved.fields[key]);
+      if(saved.candidateProof?.published===0&&saved.day===sourceDay)fields.candidatePool=[];
       // A restored timestamp and its generation are one identity. Do not
       // persist another full universe or overwrite any execution-state rows.
       if(retained||Object.hasOwn(fields,'stocksAt')){
