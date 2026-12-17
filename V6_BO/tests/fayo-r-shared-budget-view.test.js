@@ -75,3 +75,19 @@ test('the original viewer restriction hides private shared budget evidence witho
  const batch=calculate([plan(1),plan(2)]),before=JSON.stringify(batch),text=render(batch,{viewer:true});
  assert.match(text,/需要原编辑身份/);assert.doesNotMatch(text,/共同资金与风险预算|7,500\.00/);assert.equal(JSON.stringify(batch),before);
 });
+
+test('reverse concentration displays percentage points and separates account versions and zero from unavailable',()=>{
+ const ref='a'.repeat(64),checkedAt=1780000000000;
+ const input={account:'pool',accountRevision:4,accountEvidenceRef:ref,checkedAt,mode:'original-account-portfolio-evidence',canTrade:false,writesAccount:false,
+  defense:{version:'fayo-portfolio-defense-research-v1',account:'pool',accountRevision:4,accountEvidenceRef:ref,checkedAt,canTrade:false,writesAccount:false,canNotify:false,researchOnly:true,
+    reverseStress:{singlePositionLimitPct:35,canTrade:false,writesAccount:false,heldOnly:[{symbol:'600000',currentPct:35,alreadyAboveLimit:false,touchReachable:true,lossToTouch:0}]}}};
+ const run=()=>{
+  const sandbox={Node:Element,document:{createElement:tag=>new Element(tag),createTextNode:value=>new Element('#text',String(value))},input};
+  vm.runInNewContext(ui+'\n'+view+'\nglobalThis.output=portfolioView(input);',sandbox);return sandbox.output.textContent;
+ };
+ const page=run();assert.match(page,/600000/);assert.match(page,/35(?:\.00)?%/);assert.doesNotMatch(page,/3,?500(?:\.00)?%/);
+ assert.match(page,/已触线，未超限/);assert.match(page,/未取得冻结买单全成证据/);
+ for(const [key,value] of [['account','other'],['accountRevision',3],['accountEvidenceRef','b'.repeat(64)],['checkedAt',checkedAt+1]]){
+  const original=input.defense[key];input.defense[key]=value;assert.doesNotMatch(run(),/600000/);input.defense[key]=original;
+ }
+});
