@@ -928,8 +928,10 @@ function openStock(code,context){
 }
 function analysisPanel(d){
  const day=dateOf(d.historyThrough),brief=d.brief,w=d.wash;
+ const selector='<label>历史日线核查 <select id="focusDate" aria-label="历史日线核查"><option value="">选择交易日</option></select></label><div id="focusBody" aria-live="polite"></div>';
  if(!day||!brief||dateOf(brief.date)!==day||day!==dateOf(d.asOf))
-  return card('策略与量价证据','缺少同日分析',text(d.historyReason||'分析日期无法核对，暂不展示结论。'),'span12');
+  return card('策略与量价证据','缺少同日分析','<p>'+text(d.historyReason||'分析日期无法核对，暂不展示结论。')+'</p>'+
+   '<button id="retryAnalysis" type="button" class="btn ghost">重新读取分析</button>'+selector,'span12');
  const yes=value=>value===true?'是':value===false?'否':'未知';
  const signals=Array.isArray(brief.buy)?brief.buy.filter(b=>dateOf(b.date)===day):null;
  const reasons=Array.isArray(w?.reasons)?w.reasons.filter(r=>typeof r.text==='string'&&r.text.trim()):[];
@@ -942,7 +944,7 @@ function analysisPanel(d){
   '<h3>量价研判 · '+text(reasons.length&&verdict?verdict:'依据不足')+'</h3>'+
   reasons.map(r=>'<p>'+text(r.text)+'</p>').join('')+
   '<p class="hint">资金流 · '+text(d.flowWhy|| (d.flow?'取得资金记录':'未取得'))+'。未取得当时的策略版本与完整扫描证据前，不据此判断正式入选。</p>'+
-  '<label>历史日线核查 <select id="focusDate" aria-label="历史日线核查"><option value="">选择交易日</option></select></label><div id="focusBody" aria-live="polite"></div>','span12');
+  selector,'span12');
 }
 let focusTurn=0,detailQuote=null;
 function wireHistory(code,rows,volumeMAUnit){
@@ -1027,12 +1029,33 @@ function wireTrackingArchive(code,turn){
   finally{button.disabled=false}
  };
 }
+function sameAnalysisHistory(code,d,chart){
+ const meta=chart?.dataQuality;
+ return !!chart&&chart.code===code&&chart.period==='day'&&chart.priceBasis==='qfq'&&
+  d?.code===code&&d.historyThrough===chart.asOf&&Number.isSafeInteger(meta?.receivedAt)&&
+  meta.receivedAt>0&&meta.receivedAt<=Date.now()&&d.historyReceivedAt===meta.receivedAt&&
+  typeof meta.source==='string'&&!!meta.source.trim()&&d.historySource===meta.source;
+}
 async function detail(code,recovered=null){
  detailQuote=null;
  const turn=++request;
  main.innerHTML='<p role="status">正在核对 '+code+' 行情与日线…</p>';
  try{
- const d=recovered?.analysis??await api('/api/analyze?code='+code);if(turn!==request)return;
+ let d=recovered?.analysis;
+ if(!d)try{d=await api('/api/analyze?code='+code);}
+ catch(error){
+  if(turn!==request)return;
+  // The chart and pool have separate receipts. Do not use these paths
+  // after access denial, identity change or a rejected business result.
+  if(error?.status===403){
+   main.innerHTML='<button class="btn" onclick="goBack()">返回</button><p>当前身份无权查看个股分析，已停止读取。</p>';return;
+  }
+  if(error?.body?.locked||error?.body?.needAuth||error?.body?.invalid||error?.body?.needPassword||
+     !([502,503,504].includes(error?.status)||error?.name==='TypeError'||error?.name==='TimeoutError'))throw error;
+  d={code,name:origin?.code===code?origin.name:null,historyStatus:'analysis-outage',
+    historyReason:'分析接口暂不可用。仅列独立读取的日线和原入池记录，不能确认策略命中。'};
+ }
+ if(turn!==request)return;
  if(d.code!==code||d.currentQuote&&d.currentQuote.code!==code)throw Error('证券不匹配');
  const disputed=d.quoteReview?.status==='conflict';
  detailQuote=disputed?null:d.currentQuote;
@@ -1080,23 +1103,31 @@ async function detail(code,recovered=null){
  card('同股冻结跟踪','查阅截至读取时的独立档案，不随历史日线切换。不证明本次入池、飞书送达或成交。',
   '<button class="btn ghost" id="readTracking">核对同股冻结跟踪</button><div id="trackingArchive" role="status"></div>','span12')+'</div>';
  wireTrackingArchive(code,turn);
+ let retryChart=null;
+ const retry=$('#retryAnalysis');
+ if(retry)retry.onclick=async()=>{
+  if(turn!==request||code!==current||retry.disabled)return;
+  retry.disabled=true;
+  await detail(code,retryChart&&chartTurn===retryChart.turn?{retryChart:retryChart.chart}:null);
+ };
  refreshQuoteLabels();
  $('#full').onclick=()=>openKlineFull(d,q);
- const chart=await loadChart('day','',[],recovered?.chart);
+ const retained=recovered?.chart??(sameAnalysisHistory(code,d,recovered?.retryChart)?recovered.retryChart:null);
+ const firstTurn=chartTurn+1;
+ const chart=await loadChart('day','',[],retained);
+ if(chart&&turn===request&&firstTurn===chartTurn)retryChart={chart,turn:firstTurn};
  // A cold history request can outlive detailBars' bounded wait. If the
  // next read found bars, resolve the original evidence once, without
  // reloading the chart or changing a newer selection.
  if(!recovered&&d.historyStatus==='unavailable'&&chart&&turn===request&&q.quoteRecordId){
-  const chartId=chartTurn,focusId=focusTurn,meta=chart.dataQuality;
+  const chartId=chartTurn,focusId=focusTurn;
   const unchanged=()=>turn===request&&current===code&&chartId===chartTurn&&focusId===focusTurn&&
     !$('#klineFull')&&!kZoom;
   if(!unchanged())return;
   const next=await api('/api/analyze?code='+code).catch(()=>null);
   if(!unchanged())return;
   if(next?.code===code&&next.currentQuote?.code===code&&next.currentQuote.quoteRecordId===q.quoteRecordId&&
-     !disputed&&next.quoteReview?.status!=='conflict'&&next.historyThrough===chart.asOf&&
-     Number.isSafeInteger(meta?.receivedAt)&&next.historyReceivedAt===meta.receivedAt&&
-     meta.source&&next.historySource===meta.source){
+     !disputed&&next.quoteReview?.status!=='conflict'&&sameAnalysisHistory(code,next,chart)){
    return detail(code,{analysis:next,chart});
   }
   $('#kBasis').textContent+=' · 日线已返回，分析与报价或日线回执未对齐，请重新查询。';
@@ -1114,7 +1145,7 @@ async function loadChart(period,end='',stack=[],retainedChart=null){
  if($('#klineFull')){$('#klineFull').textContent='读取中…';$('#kreadFull').textContent=''}
  $('#kline').textContent='读取中…';$('#kread').textContent='';$('#kBasis').textContent='';$('#kPages').replaceChildren();
  wireHistory(code,[]);
- if($('#focusDate'))$('#focusDate').disabled=period!=='day';
+ if($('#focusDate'))$('#focusDate').disabled=true;
  try{
   const k=retainedChart??await api('/api/kline?code='+code+'&period='+period+'&n=120'+(end?'&end='+encodeURIComponent(end):''));
   if(t!==chartTurn)return;
@@ -1131,7 +1162,7 @@ async function loadChart(period,end='',stack=[],retainedChart=null){
     vm:k.volumeMAUnit==='shares'&&r.periodComplete===true?[r.volumeMA5,r.volumeMA10,r.volumeMA20]:null};
   });
   series={data,dates:k.rows.map(r=>r.date),total:data.length,n:Math.min(data.length,{day:36,month:24,year:14}[period])};
-  if(period==='day')wireHistory(code,k.rows,k.volumeMAUnit);
+  if(period==='day'){wireHistory(code,k.rows,k.volumeMAUnit);if($('#focusDate'))$('#focusDate').disabled=false;}
   const meta=k.dataQuality;
   const archiveOnly=meta.quoteAt===null?'无实时行情时点':'行情时点待核对';
   const eligible=meta.learningEligible===true&&meta.quoteAt===null?'通过历史日线门槛':'未通过或待核对';

@@ -25819,7 +25819,9 @@ function handle(req, res, u, body) {
   // /api/kline-marks 给两层标注（模拟盘成交层按 requireEditor 裁，只读设备只看算法层 —— 与持仓铁律一致）。
   if (p === '/api/kline' && req.method === 'GET') {
     const code = String(u.searchParams.get('code') || '');
-    if (!/^[0-9]{6}$/.test(code)) return json(res, { ok: false, error: '股票代码格式不正确（应为6位数字）' });
+    if (u.searchParams.getAll('code').length!==1||!/^[0-9]{6}$/.test(code)) return json(res, { ok: false, error: '股票代码格式不正确（应为6位数字）' });
+    if(['period','end','day'].some(k=>u.searchParams.getAll(k).length>1))
+      return json(res,{ok:false,error:'K线周期或日期参数重复'});
     if (u.searchParams.get('period')==='minute') {
       return readDrawerMinutes(code,u.searchParams.get('day')).then(result=>json(res,{ok:true,...result,
         offlineTheme:typeof S.themeMap?.[code]==='string'?S.themeMap[code]:null}));
@@ -25866,15 +25868,17 @@ function handle(req, res, u, body) {
     return;
   }
   if (p === '/api/kline-marks' && req.method === 'GET') {
-    const code = String(u.searchParams.get('code') || '').replace(/[^0-9A-Za-z]/g, '');
+    const code = String(u.searchParams.get('code') || '');
     const mkTok = (u.searchParams && u.searchParams.get('token')) || '';
-    if (!/^[0-9]{6}$/.test(code)) return json(res, { ok: false, error: '股票代码格式不正确（应为6位数字）' });
+    if (u.searchParams.getAll('code').length!==1||!/^[0-9]{6}$/.test(code)) return json(res, { ok: false, error: '股票代码格式不正确（应为6位数字）' });
+    const focusDate=require('./src/core/kline-read-pagination').parseCursor(u.searchParams.get('date'));
+    if(u.searchParams.has('date')&&(!focusDate||u.searchParams.getAll('date').length!==1))
+      return json(res,{ok:false,error:'日线核查日期须为唯一有效日期（YYYYMMDD 或 YYYY-MM-DD）'});
     (async () => {
       try {
         const {rows,history}=await detailBars(code);
         if (!rows.length) return json(res, { ok: false, error: '暂无K线数据', code });
         const lastDate = rows.length ? String(rows[rows.length - 1].date).replace(/-/g, '') : '';
-        const focusDate = (u.searchParams.get('date') || '').replace(/[^0-9]/g, '');
         let tail = rows.slice(-60);
         if (focusDate) {
           // ③d：蜡烛图点开某一天 → 以该日结尾取窗口（保证 wash/brief 有 ≥15 根上下文）
@@ -25986,9 +25990,9 @@ function handle(req, res, u, body) {
     return out;
   }
   if (p === '/api/analyze' && req.method === 'GET') {
-    const code = String(u.searchParams.get('code') || '').replace(/[^0-9A-Za-z]/g, '');
+    const code = String(u.searchParams.get('code') || '');
     const tok = (u.searchParams && u.searchParams.get('token')) || '';
-    if (!/^[0-9]{6}$/.test(code)) return json(res, { ok: false, error: '股票代码格式不正确（应为6位数字）' });
+    if (u.searchParams.getAll('code').length!==1||!/^[0-9]{6}$/.test(code)) return json(res, { ok: false, error: '股票代码格式不正确（应为6位数字）' });
     (async () => {
       try { json(res, await analyzeStock(code, isEditorReq(req, tok))); }
       catch (e) { json(res, { ok: false, error: (e && e.message) || String(e), code }); }

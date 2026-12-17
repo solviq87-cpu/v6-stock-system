@@ -124,3 +124,23 @@ test('invalid instrument or malformed date never issues a history read',async()=
   assert.equal(reads,count,query);assert.equal(result.ok,false);assert.match(result.error,count?/暂无/:/格式/);
  }
 });
+test('detail routes reject ambiguous identifiers and invalid focus days before history, analysis or private reads',async()=>{
+ const r=require('node:module').createRequire(path.join(root,'server.js'));
+ for(const p of ['/api/analyze','/api/kline-marks','/api/kline']){
+  const start=server.indexOf("if (p === '"+p+"' && req.method");
+  assert.ok(start>0);
+  const route=server.slice(start,server.indexOf('\n  }',start)+4);
+  const run=new Function('u','p','detailBars','analyzeStock','isEditorReq','json','require',"const req={method:'GET'},res={};"+route);
+  const checks=[['code=00-0586',0],['code=000586&code=600000',0],['code=000586',1]];
+  if(p==='/api/kline-marks')checks.push(...['20261216x','2026-02-29','2026-1-216','20261216&date=20261217','today',''].map(date=>['code=000586&date='+date,0]),
+    ['code=000586&date=20261216',1],['code=000586&date=2026-12-16',1]);
+  if(p==='/api/kline')checks.push(['code=000586&end=20261216&end=20261217',0],['code=000586&period=day&period=month',0]);
+  for(const [query,count] of checks){
+   let reads=0,roles=0;
+   const read=async()=>{reads++;return {rows:[],ok:false}};
+   const reply=await new Promise(resolve=>run(new URL('http://localhost/?'+query),p,read,read,()=>{roles++;return false;},(_,body)=>resolve(body),r));
+   assert.equal(reads,count,p+' '+query);
+   if(!count){assert.equal(roles,0);assert.equal(reply.ok,false);}
+  }
+ }
+});

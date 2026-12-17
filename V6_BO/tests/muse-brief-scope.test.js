@@ -76,3 +76,15 @@ test('Muse keeps the original daily chart during brief outage and refuses a revi
  const prior=select.onchange();ctx.request++;body.innerHTML='different-stock';done(original);await prior;
  assert.equal(body.innerHTML,'different-stock');
 });
+test('analysis refresh can reuse only a chart for the same stock, period, time, source and adjustment',()=>{
+ const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+ const c={Date:{now:()=>1797500414167}};vm.runInNewContext(ui.slice(ui.indexOf('function sameAnalysisHistory('),ui.indexOf('async function detail(')),c);
+ const code='000586',d={code,historyThrough:'2026-12-17',historySource:'tx',historyReceivedAt:1797500414067};
+ const chart={code,period:'day',priceBasis:'qfq',asOf:d.historyThrough,dataQuality:{source:'tx',receivedAt:d.historyReceivedAt}};
+ assert.equal(c.sameAnalysisHistory(code,d,chart),true);
+ for(const receivedAt of [0,-1,1797500414168])
+  assert.equal(c.sameAnalysisHistory(code,{...d,historyReceivedAt:receivedAt},{...chart,dataQuality:{source:'tx',receivedAt}}),false);
+ for(const bad of [{code:'600000'},{period:'month'},{priceBasis:'raw'},{asOf:'2026-12-16'},
+  {dataQuality:{...chart.dataQuality,source:'em'}},{dataQuality:{...chart.dataQuality,receivedAt:d.historyReceivedAt+1}}])
+  assert.equal(c.sameAnalysisHistory(code,d,{...chart,...bad}),false);
+});
