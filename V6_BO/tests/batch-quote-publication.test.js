@@ -467,3 +467,49 @@ test('重点监控只保留最近128批且无返回不计成功',async()=>{
  const r=h.api.backoffStats().focusQuotes.eastmoney;
  assert.deepEqual([r.batches,r.requested,r.inWindow,r.noRow,r.coveragePct,r.consecutiveEmpty],[128,128,0,128,0,128]);
 });
+
+test('an unresolved primary conflict blocks older and equal backup ticks including research fallback',async()=>{
+ for(const monitor of [true,false]){
+  const [a,b,c,d]=codes(4),rejected=new Map();
+  const h=harness({primary:async()=>[
+   quote(a),quote(a,start,{price:11}),quote(b,start,{sourceConflict:true}),
+   quote(c,start,{quoteSourceConflict:true}),quote(d,start,{quoteMissingReason:'conflicting-quote-evidence'})],
+   secondary:async(ids,clock)=>{clock.advance(1);return ids.map(code=>quote(code,start+(code===b?-1:code===c?1:0),{quoteSource:'tencent'}));},
+   backup:ids=>ids.map(code=>quote(code,start+1,{quoteSource:'research'}))});
+  const rows=await h.api.fetchBatchSnapshot([a,b,c,d],{monitor,rejected});
+  assert.deepEqual(h.backupCalls,[]);
+  assert.deepEqual(plain(rows.filter(r=>r.canTrade).map(r=>r.code)),[c]);
+  assert.deepEqual(plain(rows.map(r=>r.code)),monitor?[c]:[a,c,d]);
+  if(!monitor){
+   assert.deepEqual(plain(rows[0].quoteConflictEvidence.map(r=>r.price)),[10,11]);
+   assert.equal(rows[0].sourceConflict,true);assert.equal(rows[0].canNotify,false);
+   for(const witness of rows[0].quoteConflictEvidence){
+    const checked=require('../src/core/quote-observation-view').quoteUseEligibility(witness,start+1);
+    assert.equal(checked.canTrade,false);assert.equal(checked.canNotify,false);
+    assert.equal(witness.reportedCanTrade,true);
+   }
+  }
+  if(monitor){
+   assert.deepEqual([...rejected.keys()].sort(),[a,b,d]);
+   assert.ok([...rejected.values()].every(v=>v==='conflict'));
+   const stats=h.api.backoffStats().focusQuotes;
+   assert.equal(stats.tencent.inWindow,1);assert.equal(stats.tencent.conflict,3);
+  }
+ }
+});
+
+test('same-clock turnover, capitalization, speed and funds disagreements never enter monitor output',async()=>{
+ for(const key of ['turnover','mktcap','floatCap','speed','mainPct','mainInflow']){
+  const h=harness({primary:async()=>[quote('000001',start,{[key]:0}),quote('000001',start,{[key]:2})]});
+  assert.equal((await h.api.fetchBatchSnapshot(['000001'],{monitor:true})).length,0,key);
+  assert.equal(h.api.backoffStats().focusQuotes.eastmoney.conflict,1);
+ }
+});
+
+test('observation-only conflict witnesses expire during the remaining fallback reads',async()=>{
+ const h=harness({primary:async()=>[quote('000001',start,{sourceConflict:true})],
+  secondary:async(ids,c)=>{c.advance(15000);return [quote('000001',start,{quoteSource:'tencent'})]},
+  backup:()=>{h.advance(1);return []}});
+ assert.equal((await h.api.fetchBatchSnapshot(['000001','000002'])).length,0);
+ assert.deepEqual(h.backupCalls,[['000002']]);
+});

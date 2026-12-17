@@ -1731,10 +1731,14 @@ async function fetchBatchSnapshot(codes) {
   // array or persist private watch identities. A successful rescue wins.
   const rejected=fastMonitor?arguments[1]?.rejected:null;
   const quality=fastMonitor?{eastmoney:new Map(),tencent:new Map()}:null;
+  // A second provider repeating an already disputed instant is not a repair.
+  // Keep this clock local to the acquisition, including the read-only fallback.
+  const disputedAt=new Map(),observationsOnly=new Map();
+  const conflictOf=row=>row.sourceConflict===true||row.quoteSourceConflict===true||row.conflict===true||
+    row.quoteStatus==='conflict'||row.evidenceStatus==='conflict'||row.quoteMissingReason==='conflicting-quote-evidence';
   const reject=(row,conflict=false,provider=row.quoteSource)=>{
     if(!quality)return;
-    const kind=conflict||row.sourceConflict===true||row.quoteSourceConflict===true||row.conflict===true||
-     row.quoteStatus==='conflict'||row.evidenceStatus==='conflict'?'conflict':
+    const kind=conflict||conflictOf(row)?'conflict':
      row.quoteFreshness!=='stale'?'invalid':
      batchQuoteAtPublication(row,row.receivedAt).quoteFreshness==='recent-unverified'?'expiredWaiting':'staleAtReceipt';
     const mark=map=>{
@@ -1757,24 +1761,43 @@ async function fetchBatchSnapshot(codes) {
   const collect = (rows, wanted, now, provider) => {
     if (!Array.isArray(rows)) return;
     const allowed = new Set(wanted), observations = new Map();
-    const evidenceFields = ['price','preClose','pct','open','high','low','volume','amount','canTrade','canNotify'];
+    const evidenceFields = ['price','preClose','pct','open','high','low','volume','amount','turnover','mktcap','floatCap','speed','mainPct','mainInflow','priceBasis','volumeUnit','amountUnit','canTrade','canNotify'];
     for (const row of rows) {
       if (!row || !allowed.has(row.code)) continue;
       const current = batchQuoteAtPublication(row, now);
       if (current.quoteFreshness !== 'recent-unverified') {if(provider!=='research')reject(current,false,provider);continue;}
       // A wrong source label cannot establish recovery of the primary route.
       const blocked = provider !== 'research' && current.quoteSource !== provider ||
-        ['synthetic','simulated','mock','fixture','testSample','sourceConflict','quoteSourceConflict','conflict'].some(k => row[k] === true) ||
-        row.quoteStatus === 'conflict' || row.evidenceStatus === 'conflict';
+        ['synthetic','simulated','mock','fixture','testSample'].some(k => row[k] === true) || conflictOf(row);
       if (provider === 'research') Object.assign(current,{canTrade:false,canNotify:false,verifiedLive:false,canTrain:false});
       const prior = observations.get(row.code);
       if (!prior || current.quoteAt > prior.row.quoteAt) observations.set(row.code, {row:current,blocked});
       else if (current.quoteAt === prior.row.quoteAt &&
-          (blocked || current.quoteSource !== prior.row.quoteSource || evidenceFields.some(k => !Object.is(current[k] ?? null, prior.row[k] ?? null)))) prior.blocked = prior.contradiction = true;
+          (blocked || current.quoteSource !== prior.row.quoteSource || evidenceFields.some(k => !Object.is(current[k] ?? null, prior.row[k] ?? null)))) {
+        prior.blocked = prior.contradiction = true;
+        prior.other??=current;
+      }
     }
     for (const [code, result] of observations) {
-      if (result.blocked) {if(provider!=='research')reject(result.row,result.contradiction,provider);continue;}
       const current = result.row, previous = chosen.get(code);
+      const priorConflict=disputedAt.get(code);
+      if((result.contradiction||conflictOf(current))&&(!priorConflict||current.quoteAt>priorConflict.row.quoteAt))
+        disputedAt.set(code,result);
+      const dispute=disputedAt.get(code);
+      const unresolved=dispute&&current.quoteAt<=dispute.row.quoteAt;
+      if(result.blocked||unresolved){
+        if(provider!=='research')reject(current,unresolved,provider);
+        // D06 preserves a separate same-instant witness, never as a live recovery.
+        if(!fastMonitor&&!result.blocked&&provider==='tencent'&&current.quoteAt===dispute.row.quoteAt){
+          const isolated={sourceConflict:true,quoteFreshness:'unknown',quoteMissingReason:'conflicting-quote-evidence',
+            canTrade:false,canNotify:false,canTrain:false,verifiedLive:false};
+          const evidence=[dispute.row,dispute.other].filter(Boolean).map(r=>({
+            ...Object.fromEntries(['code','quoteSource','quoteAt','receivedAt',...evidenceFields].map(k=>[k,r[k]])),
+            reportedCanTrade:r.canTrade,reportedCanNotify:r.canNotify,...isolated}));
+          observationsOnly.set(code,{...current,quoteConflictEvidence:evidence,...isolated});
+        }
+        continue;
+      }
       if(quality&&provider!=='research')quality[provider].set(code,'inWindow');
       if (!previous || (previous.quoteSource === current.quoteSource && current.quoteAt > previous.quoteAt)) chosen.set(code, current);
     }
@@ -1803,7 +1826,7 @@ async function fetchBatchSnapshot(codes) {
   refresh(Date.now());
   await fetchMissing('tencent', fetchBatchSnapshotTx, missing().filter(code => !txAttempted.has(code)));
   refresh(Date.now());
-  const remaining = missing();
+  const remaining = missing().filter(code=>!disputedAt.has(code));
   if (remaining.length) {
     try {
       const rows = require('./src/core/six-photo-backups').photoQuoteFallback(remaining);
@@ -1819,10 +1842,11 @@ async function fetchBatchSnapshot(codes) {
   // One clock for the entire published batch, after every request/backup read.
   const publishedAt=Date.now();
   refresh(publishedAt);
+  for(const [code,row] of observationsOnly)if(batchQuoteAtPublication(row,publishedAt).quoteFreshness!=="recent-unverified")observationsOnly.delete(code);
   if(quality)recordFocusQuotes(quality,publishedAt);
   if(rejected)for(const [code,row] of chosen)if(row.canTrade===true||row.canNotify===true)rejected.delete(code);
   if (!chosen.size && (restriction || lastError)) throw restriction || lastError;
-  return requested.map(code => chosen.get(code)).filter(Boolean);
+  return requested.map(code => chosen.get(code)||observationsOnly.get(code)).filter(Boolean);
 }
 
 function batchQuoteAtPublication(row, now) {

@@ -20794,7 +20794,7 @@ async function _computeReviewInner() {
   const snapByCode = new Map();
   try {
     const snaps = await em.fetchBatchSnapshot(S.ztPool.map(z => z.code));
-    for (const s of snaps) snapByCode.set(s.code, s);
+    for (const s of snaps) if(s.sourceConflict!==true)snapByCode.set(s.code, s);
   } catch (e) {
     // ⛔ 复盘模块修（2026-10-28）：原来裸 `catch {}` —— 快照挂了也一个字不留，
     //    结果每只票的主力净占比都显示"缺失"，看起来像"数据本来就没有"，而不是"这次没取到"。
