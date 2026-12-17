@@ -264,7 +264,19 @@ const EM_PAGES = 60;
 function conflictPair(a,b){
  if(a.sourceConflict===true&&Array.isArray(a.quoteConflictEvidence))return a.quoteConflictEvidence;
  return [a,b].map(r=>({code:r.code,price:r.price,priceBasis:r.priceBasis,quoteSource:r.quoteSource,
-  quoteAt:r.quoteAt,receivedAt:r.receivedAt,pct:r.pct,volume:r.volume,volumeUnit:r.volumeUnit,amount:r.amount}));
+  quoteAt:r.quoteAt,receivedAt:r.receivedAt,pct:r.pct,volume:r.volume,volumeUnit:r.volumeUnit,volumeShares:r.volumeShares,sharesPerLot:r.sharesPerLot,
+  amount:r.amount,amountMethod:r.amountMethod,amountUnit:r.amountUnit,turnover:r.turnover,preClose:r.preClose,
+  open:r.open,high:r.high,low:r.low,floatCap:r.floatCap,mktcap:r.mktcap}));
+}
+// Use the detail view's canonical units and field witnesses. A missing
+// intermediate packet cannot erase a zero or create a synthetic record.
+function duplicateEvidence(witnesses,previous,row){
+ let compare=witnesses.get(row.code);
+ if(!compare){
+  compare=require('./src/core/stock-measurements').comparisonWitnesses(previous);
+  witnesses.set(row.code,compare);
+ }
+ return compare(row);
 }
 async function fetchAllStocksEM() {
   const CONC = 5;
@@ -290,7 +302,7 @@ async function fetchAllStocksEM() {
     return recordPage(i,data,startedAt);
   }
   const validCode=c=>typeof c==='string'&&/^\d{6}$/.test(c);
-  const observed=new Map();
+  const observed=new Map(),witnesses=new Map();
   const tick=x=>Number.isSafeInteger(x?.quoteAt)&&x.quoteAt>0&&x.quoteAt<=x.receivedAt?x.quoteAt:0;
   const stream=arguments[0];
   const recordPage = (i, j, startedAt) => {
@@ -305,9 +317,11 @@ async function fetchAllStocksEM() {
       if(!batch.length){if(++consecutiveFailures>=4)stopped=true;return receipt([],'invalid');}
       for(const row of batch){
         const previous=observed.get(row.code);
-        if(!previous||tick(row)>tick(previous))observed.set(row.code,row);
-        else if(tick(row)===tick(previous)&&(row.price!==previous.price||row.priceBasis!==previous.priceBasis)){
-          observed.set(row.code,{...previous,sourceConflict:true,quoteConflictEvidence:conflictPair(previous,row),canTrade:false,canNotify:false});
+        if(!previous||tick(row)>tick(previous)){witnesses.delete(row.code);observed.set(row.code,row);}
+        else if(tick(row)===tick(previous)&&!previous.sourceConflict){
+          const pair=duplicateEvidence(witnesses,previous,row);
+          if(pair||row.price!==previous.price||row.priceBasis!==previous.priceBasis)
+           observed.set(row.code,{...previous,sourceConflict:true,quoteConflictEvidence:conflictPair(...(pair||[previous,row])),canTrade:false,canNotify:false});
         }
       }
       const ids=new Set(batch.map(x=>x.code));
@@ -394,7 +408,7 @@ async function fetchAllStocksTx(base, universeRows = base) {
   if (codes.length < 1000) return [];
   codes = codes.slice(0, 6000);
   // Reuse only native, current quote rows. Unknown-date list prices still need a quote.
-  const emMap = new Map();
+  const emMap = new Map(),witnesses=new Map();
   const time=r=>Number.isSafeInteger(r.quoteAt)&&r.quoteAt>0&&Number.isSafeInteger(r.receivedAt)&&
       r.quoteAt<=r.receivedAt&&r.receivedAt<=Date.now()?r.quoteAt:0;
   // Pagination can repeat a security. A later page is not proof of a
@@ -404,10 +418,11 @@ async function fetchAllStocksTx(base, universeRows = base) {
     const prev=emMap.get(x.code);
     if(!prev){emMap.set(x.code,x);continue;}
     const before=time(prev),next=time(x);
-    if(next>before){emMap.set(x.code,x);continue;}
+    if(next>before){witnesses.delete(x.code);emMap.set(x.code,x);continue;}
     if(next<before)continue;
-    if(hasConflict(prev)||hasConflict(x)||prev.price!==x.price||prev.priceBasis!==x.priceBasis){
-      emMap.set(x.code,{...prev,sourceConflict:true,quoteConflictEvidence:conflictPair(prev,x),canTrade:false,canNotify:false});
+    const pair=duplicateEvidence(witnesses,prev,x);
+    if(pair||hasConflict(prev)||hasConflict(x)||prev.price!==x.price||prev.priceBasis!==x.priceBasis){
+      emMap.set(x.code,{...prev,sourceConflict:true,quoteConflictEvidence:hasConflict(prev)?conflictPair(prev,x):hasConflict(x)?conflictPair(x,prev):conflictPair(...(pair||[prev,x])),canTrade:false,canNotify:false});
     }
   }
   const originalMap = new Map();
@@ -435,8 +450,9 @@ async function fetchAllStocksTx(base, universeRows = base) {
         quotes.set(row.code,{...primary,canTrade:false,canNotify:false});
         continue;
       }
-      if(time(row)===time(primary)&&(primary.price!==row.price||primary.priceBasis!==row.priceBasis)){
-        quotes.set(row.code,{...primary,sourceConflict:true,quoteConflictEvidence:conflictPair(primary,row),canTrade:false,canNotify:false});
+      const pair=time(row)===time(primary)&&duplicateEvidence(witnesses,primary,row);
+      if(time(row)===time(primary)&&(pair||primary.price!==row.price||primary.priceBasis!==row.priceBasis)){
+        quotes.set(row.code,{...primary,sourceConflict:true,quoteConflictEvidence:conflictPair(...(pair||[primary,row])),canTrade:false,canNotify:false});
         continue;
       }
     }

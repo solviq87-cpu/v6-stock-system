@@ -223,3 +223,34 @@ test('transport-only receipts cannot fabricate a strategy run, successful quote 
  assert.equal(receipt.outcome,'failed');assert.equal(receipt.attemptEndedAt,at);
  for(const k of ['enqueuedAt','receivedAt','completedAt','strategyReadAt'])assert.equal(receipt[k],null);
 });
+
+test('a conflicting instant blocks repeat and delayed ticks, not a later source observation',async()=>{
+ const a=quote('600000',{quoteAt:at-1000}),b={...a,price:11},newer={...a,quoteAt:at},older={...a,quoteAt:at-2000};
+ for(const last of [a,older,newer]){
+  const work=stage();
+  for(const row of [a,b,last])await work.onBatch([row]);
+  await work.finish();
+  const {prepared}=work.commit([last],version,at);
+  assert.equal(prepared.has(a.code),last===newer);
+ }
+});
+
+test('only strictly newer eligible backup can supersede an earlier primary conflict',async()=>{
+ const roster={codes:new Set(['600000']),day:'2026-11-16',receivedAt:at};
+ for(const delta of [-1,0,1]){
+  const w=stage(),row=quote('600000',{quoteAt:at-10+delta});
+  w.onPrimary([quote('600000',{quoteSource:'eastmoney',quoteAt:at-10,sourceConflict:true})],roster,at,at,'returned');
+  await w.onBatch([row]);await w.finish();
+  const {prepared,result}=w.commit([row],version,at,roster);
+  assert.equal(prepared.has(row.code),delta===1);
+  assert.equal(result.sourceComparison.backupRescued,delta===1?1:0);
+  assert.equal(result.rosterQuality.conflict,delta===1?0:1);
+ }
+});
+
+test('a repeat delivery does not invalidate the original matching strategy receipt',async()=>{
+ const w=stage(),a=quote('600000',{quoteAt:at-1000,receivedAt:at-500});
+ await w.onBatch([a]);await w.onBatch([{...a,receivedAt:at}]);await w.finish();
+ const {prepared}=w.commit([a],version,at);
+ assert.equal(prepared.get(a.code)?.q.receivedAt,a.receivedAt);
+});

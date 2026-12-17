@@ -67,6 +67,7 @@ function fixture({respond = () => ({body: '{}'}), curlResponse, cleanupFails = f
       if (['fs', 'path', 'os'].includes(name)) return require(name);
       if (name === './src/core/market-snapshot-quote-time') return require('../src/core/market-snapshot-quote-time');
       if (name === './src/core/a-share-calendar') return require('../src/core/a-share-calendar');
+      if (name === './src/core/stock-measurements') return require('../src/core/stock-measurements');
       if (name === './src/core/public-market') return require('../src/core/public-market');
       if (name === './src/core/kline-source-continuity') return require('../src/core/kline-source-continuity');
       throw Error('unexpected fixture require: ' + name);
@@ -464,4 +465,15 @@ test('empty, off-roster and failed probe pages leave distinct timing receipts wi
   assert.equal(m.outcome,outcome);assert.ok(m.attemptEndedAt>=epoch);
   if(outcome==='failed')assert.equal(m.receivedAt,null);
  }
+});
+
+test('equal-time sparse page cannot erase zero turnover or mask a conflicting measurement',async()=>{
+ const h=fixture({respond:url=>{
+  const rows=[0,null,2].map(f8=>({f12:'000001',f14:'fixture',f2:10,f8,f124:epoch/1000}));
+  return {body:JSON.stringify({data:{total:3,diff:rows}})};
+ }});
+ const pending=h.api.fetchAllStocksEM({probeFirst:true});await h.advance(30000);
+ const [row]=await pending;
+ assert.equal(row.sourceConflict,true);assert.equal(row.canNotify,false);
+ assert.deepEqual(Array.from(row.quoteConflictEvidence,x=>x.turnover),[0,2]);
 });

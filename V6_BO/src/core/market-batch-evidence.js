@@ -9,6 +9,9 @@ const {PATTERNS}=require('./radar-pattern-execution');
 const identity=['code','quoteAt','receivedAt','quoteSource','priceBasis','price','pct','volume','volumeUnit',
  'sharesPerLot','volumeShares','amount','amountUnit','amountMethod','turnover','name','preClose','open','high','low','speed','floatCap','mktcap','tradable','suspended','halt'];
 function sameTick(a,b){return a&&b&&identity.every(k=>a[k]===b[k]);}
+// A transport replay of an identical tick cannot renew its receipt, nor
+// invalidate the original judgement. Commit still requires its exact ID.
+function repeatedDelivery(a,b){return a&&b&&identity.every(k=>k==='receivedAt'||a[k]===b[k]);}
 function summarizeChecks(checks){
  const rows=checks?.patternChecks;
  if(!Array.isArray(rows)||rows.length!==PATTERNS.length||
@@ -54,9 +57,11 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   for(const q of fresh){
    if(staged.has(q.code)){
      const previous=staged.get(q.code);
-     if(!previous||q.quoteAt<previous.quoteAt)continue;
+     if(q.quoteAt<previous.quoteAt)continue;
      if(q.quoteAt===previous.quoteAt){
-      if(!sameTick(q,previous.q))staged.set(q.code,null);
+      // Retain the disputed source clock. Only a strictly newer tick
+      // can start a fresh evaluation within this acquisition.
+      if(!repeatedDelivery(q,previous.q))staged.set(q.code,{quoteAt:q.quoteAt,disputed:true});
       continue;
      }
    }
@@ -161,7 +166,11 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     result.lastQuoteAt=Math.max(result.lastQuoteAt??row.quoteAt,row.quoteAt);
    }
    if(result.listings&&!scoped)result.rosterQuality.outside++;
-   const disputed=conflict(row)||conflict(primary?.seen.get(code));
+   const first=primary?.seen.get(code),priorStage=staged.get(code);
+   const newerThan=q=>Number.isSafeInteger(q?.quoteAt)&&q.quoteAt>0&&Number.isSafeInteger(row?.quoteAt)&&
+    row.quoteAt>q.quoteAt&&row.receivedAt>=row.quoteAt&&row.receivedAt<=at&&validAt(row,at);
+   const disputed=conflict(row)||(conflict(first)&&!newerThan(first))||
+    (priorStage?.disputed&&!newerThan(priorStage));
    if(primary){
     const stats=result.sourceComparison;
     if(!roster.codes.has(code))stats.outsidePublished++;
