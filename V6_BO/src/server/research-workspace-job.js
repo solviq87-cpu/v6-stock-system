@@ -299,7 +299,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     }catch(e){return {ok:false,httpStatus:e.code==='WORKSPACE_AUTHORIZATION'?403:e.code==='LOOP_CONFLICT'?409:422,error:e.code==='WORKSPACE_AUTHORIZATION'?'编辑授权或主实例角色已变化，研究写入取消':/^LOOP_/.test(e.code||'')?e.message:'闭环输入或私有档案校验失败，原记录保留'};}
   }
   if(p.action==='evidence-workbench'){
-    try{return {ok:true,result:await require('../core/research-interaction-workbench').run(p.roots,p.query,p.input,{authorize:authorizedCheckpoint})};}
+    try{return {ok:true,result:await runWorkbenchRequest(p,authorizedCheckpoint)};}
     catch(e){return {ok:false,httpStatus:e.httpStatus||422,error:'研究证据请求未通过身份、时点、版本或档案校验；原记录保留'};}
   }
   if(p.action==='view'){
@@ -369,4 +369,13 @@ async function readWorkspaceReceipt(payload,{active,read=runWorkspaceJob}){
  }
  return reply;
 }
-module.exports={runWorkspaceJob,readWorkspaceReceipt};
+async function runWorkbenchRequest({roots,query,input},authorize){
+ const workbench=require('../core/research-interaction-workbench');
+ const receipt=await workbench.run(roots,query,input,{authorize});
+ if(!['save-template','delete-template'].includes(input?.action))return receipt;
+ // A replayed receipt can precede a later deletion. Never overwrite its tombstone.
+ if(!authorize())throw Object.assign(Error('设备授权已变化'),{httpStatus:403});
+ try{return {...receipt,templates:workbench.readTemplates(roots.root).templates};}
+ catch{return {...receipt,templates:null,readbackUnavailable:true};}
+}
+module.exports={runWorkspaceJob,readWorkspaceReceipt,runWorkbenchRequest};

@@ -1443,12 +1443,13 @@ async function fetchKlineEM(code, days = 95) {
   if (!Array.isArray(j?.data?.klines) || j.data.code!=null&&String(j.data.code)!==secid.split('.').pop()) return null;
   // Empty strings and provider placeholders are unavailable, never a zero trade.
   const observed = v => /^\d+(?:\.\d+)?$/.test(v) && Number.isFinite(+v) ? +v : null;
+  const signed = v => /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(v) && Number.isFinite(+v) ? +v : null;
   const rows = j.data.klines.map(s => {
     const p = s.split(',');
     return {
       date: p[0], open: +p[1], close: +p[2], high: +p[3], low: +p[4],
-      volume: observed(p[5]), amount: observed(p[6]), amp: +p[7], pct: +p[8],
-      chg: +p[9], turnover: observed(p[10])
+      volume: observed(p[5]), amount: observed(p[6]), amp: observed(p[7]), pct: signed(p[8]),
+      chg: signed(p[9]), turnover: observed(p[10])
     };
   });
   if(!require('./src/core/kline-source-continuity').dailyProviderRowsValid(rows,Date.now()))return null;
@@ -1970,19 +1971,16 @@ async function fetchKlineTx(code, days = 95) {
   const rows = arr.map(r => ({
     date: r[0], open: +r[1], close: +r[2], high: +r[3], low: +r[4],
     ...(isSTAR ? {reportedVolumeShares:+r[5]} : {}),
-    volume: Math.round(+r[5] * unitFix), amount: 0, amountMethod:'close-times-volume-estimate', amp: 0, pct: 0, chg: 0, turnover: null
+    volume: Math.round(+r[5] * unitFix), amountMethod:'close-times-volume-estimate', turnover: null
   }));
-  for (let i = 1; i < rows.length; i++) {
-    rows[i].pct = +(((rows[i].close - rows[i - 1].close) / rows[i - 1].close) * 100).toFixed(2);
-  }
   // The original estimate does not require a prior bar. Include the first row.
   for (const row of rows) {
-    const amount = row.volume * row.close * 100;
+    const amount = (row.reportedVolumeShares ?? row.volume * 100) * row.close;
     if (!Number.isFinite(amount)) return null;
     row.amount = amount;
   }
   if(!require('./src/core/kline-source-continuity').dailyProviderRowsValid(rows,Date.now()))return null;
-  return { name: '', rows, src: 'tx', adjust: adjusted?'qfq':'unadjusted',frequency:'1d',receivedAt:Date.now(),
+  return { name: '', rows:require('./src/core/kline-source-continuity').dailyProviderChanges(rows), src: 'tx', adjust: adjusted?'qfq':'unadjusted',frequency:'1d',receivedAt:Date.now(),
     volumeUnit:'lots',sharesPerLot:100,amountUnit:'CNY',amountMethod:'close-times-volume-estimate' };
 }
 
@@ -2018,22 +2016,15 @@ async function fetchKlineThs(code, days = 95) {
       volume: observed(f[5])==null ? null : Math.round(+f[5] / 100),
       amount: observed(f[6]),
       turnover: observed(f[7]),
-      amp: 0, pct: 0, chg: 0
     })).filter(r => r.close > 0 && r.volume > 0);
     // ⚠️ 2026-10-19 it2：过滤条件加 `r.volume > 0`——同花顺对「当天成交未结算」的票会返回
     //   close 有值但 volume=0 的半成品柱（is 轮奥士康实证：10-19 那根 close=75 但 vol=0，
     //   且同花顺随后把 10-19 整根撤回、最新退回 10-16）。这种柱 close 也可能是盘中价不是收盘价，
     //   整根不可信，必须丢弃等数据源就绪重拉，绝不能写进 .kline_cache 再被 volPricePattern 等当「缩量」误判。
     if (days > 0 && arr.length > days) arr = arr.slice(-days);
-    for (let i = 1; i < arr.length; i++) {
-      const prev = arr[i - 1].close;
-      arr[i].chg = +(arr[i].close - prev).toFixed(3);
-      arr[i].pct = prev > 0 ? +(((arr[i].close - prev) / prev) * 100).toFixed(2) : 0;
-      arr[i].amp = arr[i].low > 0 ? +(((arr[i].high - arr[i].low) / arr[i].low) * 100).toFixed(2) : 0;
-    }
     if(!require('./src/core/kline-source-continuity').dailyProviderRowsValid(arr,Date.now()))return null;
     _thsKFail = 0;
-    return { name: o.name || '', rows: arr, src: 'ths', adjust: 'qfq',frequency:'1d',receivedAt:Date.now(),
+    return { name: o.name || '', rows: require('./src/core/kline-source-continuity').dailyProviderChanges(arr), src: 'ths', adjust: 'qfq',frequency:'1d',receivedAt:Date.now(),
       volumeUnit:'lots',sharesPerLot:100,amountUnit:'CNY',amountMethod:'reported' };
   } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;
     if (++_thsKFail >= THS_K_FAIL_MAX) {

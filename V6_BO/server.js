@@ -8021,6 +8021,12 @@ async function klineRows(code) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(previous) && previous < target) target = previous;
   }
   const read=(rows,snapshot,cacheLayer,cacheAt=null,lastAttemptAt=null)=>{
+    // Legacy TX/THS files stored zero placeholders or a low-based range.
+    // Derive a separate view; keep the provider snapshot and its clock intact.
+    if(['tx','ths'].includes(snapshot?.src)&&Array.isArray(rows)&&rows.length&&
+       !Object.hasOwn(rows[0],'changeBasis')&&typeof require==='function'){
+      rows=require('./src/core/kline-source-continuity').dailyProviderChanges(rows);
+    }
     if(audit){
       audit.layer=cacheLayer;
       audit.last=klineLastDate(rows)||null;

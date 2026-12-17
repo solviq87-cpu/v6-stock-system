@@ -257,3 +257,27 @@ test('no reported shares cannot establish flat trading or support an incompatibl
  const bars=series();bars.rows.at(-2).volume=0;
  assert.equal(chartSeries(bars,{code:stock.code,session}).rows.at(-2).amountYuan,null);
 });
+
+test('daily adapters never manufacture zero changes, and use the prior reported close for amplitude',async()=>{
+ const source=require('node:fs').readFileSync(require.resolve('../em'),'utf8');
+ const provider=(name,bindings)=>{
+  const start=source.indexOf('async function '+name+'('),end=source.indexOf('\n}\n',start)+2;
+  const args={require:id=>require('../'+id),Date:{now:()=>now},...bindings};
+  return new Function(...Object.keys(args),source.slice(start,end)+';return '+name)(...Object.values(args));
+ };
+ const tx=provider('fetchKlineTx',{txMarket:()=> 'sh',txRaw:()=> '688981',
+  txJSON:async()=>({data:{sh688981:{qfqday:[['2026-11-12','8','8','8','8','12345'],['2026-11-13','8','8.15','8.2','7.8','12345']]}}})});
+ const ths=provider('fetchKlineThs',{thsKlineDown:()=>false,THS_LINE:'',_thsKFail:0,
+  thsGet:async()=> 'quotebridge_v6_line_hs_688981_01_last({"data":"20261112,8,8,8,8,12345,,,0;20261113,8,8.2,7.8,8.15,12345,,,0"})'});
+ for(const h of [await tx('688981'),await ths('688981')]){
+  const [first,last]=h.rows;
+  assert.deepEqual([first.pct,first.chg,first.amp],[null,null,null]);
+  assert.deepEqual([last.pct,last.chg,last.amp],[1.88,0.15,5]);
+  if(h.src==='tx')assert.equal(first.amount,98760);
+ }
+ const em=provider('fetchKlineEM',{EMH:'',get:async()=>({data:{klines:[
+  '2026-11-12,8,8,8,8,100,80000,,,-,','2026-11-13,8,8,8,8,100,80000,0,0,0,0']}})});
+ const [a,b]=(await em('688981')).rows;
+ assert.deepEqual([a.amp,a.pct,a.chg],[null,null,null]);
+ assert.deepEqual([b.amp,b.pct,b.chg],[0,0,0]);
+});

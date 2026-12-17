@@ -3,7 +3,7 @@
 // wall-clock refresh, signal eligibility, or write is owned by this module.
 const {quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
 const {aShareCalendarDate,isAShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
-const {dailyKlineMetadataValid}=require('./kline-source-continuity');
+const {dailyKlineMetadataValid,chartPercent}=require('./kline-source-continuity');
 const {computeLevels}=require('../../analysis');
 const finite=Number.isFinite;
 const positive=x=>finite(x)&&x>0;
@@ -171,15 +171,6 @@ function stockMeasurements(row,history,{now=Date.now(),session,withLevels=true}=
 
 // Aggregate before pagination. A clipped first period or an internal gap is
 // not a zero-volume session. Keep incomplete current periods explicitly dated.
-// Chart prices have at most six decimals. Scale each operand before
-// subtracting so that exact half basis points round away from zero.
-function chartPercent(upper,lower,base){
- const scaled=[upper,lower,base].map(n=>Math.round(n*1e6));
- if(!scaled.every((x,i)=>Number.isSafeInteger(x)&&x/1e6===[upper,lower,base][i])||scaled[2]<=0)return null;
- const [a,b,d]=scaled.map(BigInt),delta=a-b;
- const hundredths=((delta<0n?-delta:delta)*20000n+d)/(2n*d);
- return Number(delta<0n?-hundredths:hundredths)/100;
-}
 function chartSeries(history,{period='day',code,session,now=Date.now(),end=''}={}){
  if(!['day','month','year'].includes(period))throw Error('K线周期无效');
  const today=rawDay(now),bars=[],groups=[],length={day:10,month:7,year:4}[period];

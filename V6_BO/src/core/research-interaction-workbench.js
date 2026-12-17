@@ -798,16 +798,7 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
  }
 }
 async function run(roots,query,input,{authorize=()=>false}={}){
- if(input){if(input.action==='save-feedback')return Feedback.saveFeedback(roots.root,input,{authorize});
-  if(input.action==='save-template'||input.action==='delete-template'){
-   const receipt=input.action==='save-template'?await saveTemplate(roots.root,input,{authorize}):deleteTemplate(roots.root,input,{authorize});
-   // A replayed receipt can precede a later deletion. Read the current
-   // archive without merging the tombstone list into receipt.removed.
-   if(!authorize())throw Object.assign(Error('设备授权已变化'),{httpStatus:403});
-   try{return {...receipt,templates:readTemplates(roots.root).templates};}
-   catch{return {...receipt,templates:null,readbackUnavailable:true};}
-  }
-  if(input.action==='explain')return explain(roots.root,input,{authorize,newsRoot:roots.newsRoot});throw Error('未知研究操作');}
+ if(input){if(input.action==='save-feedback')return Feedback.saveFeedback(roots.root,input,{authorize});if(input.action==='save-template')return saveTemplate(roots.root,input,{authorize});if(input.action==='delete-template')return deleteTemplate(roots.root,input,{authorize});if(input.action==='explain')return explain(roots.root,input,{authorize,newsRoot:roots.newsRoot});throw Error('未知研究操作');}
  if(query.mode==='feedback'){only(query,['mode','symbol','runId','asOf']);return Feedback.readFeedback(roots.root,{symbol:query.symbol,runId:query.runId,...(query.asOf===undefined?{}:{asOf:query.asOf})});}
  if(query.mode==='templates'){only(query,['mode']);return readTemplates(roots.root);}
  if(query.mode==='model-status'){only(query,['mode']);return modelStatus();}

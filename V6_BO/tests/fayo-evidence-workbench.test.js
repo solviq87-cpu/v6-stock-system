@@ -104,7 +104,7 @@ test('shared template deletion keeps the original CAS and audit, rejects stale d
 test('workbench POST reports the current active list separately from the idempotent receipt',async t=>{
  const {root}=setup(t),authorize=()=>true;
  const save={action:'save-template',raw:'精选评分前5',expectedRevision:0,requestId:'template_projection_001'};
- const post=input=>W.run({root},{},input,{authorize});
+ const post=input=>require('../src/server/research-workspace-job').runWorkbenchRequest({roots:{root},query:{},input},authorize);
  const saved=await post(save);
  assert.deepEqual(saved.templates,W.readTemplates(root).templates);
  assert.equal(saved.templates[0].revision,1);
