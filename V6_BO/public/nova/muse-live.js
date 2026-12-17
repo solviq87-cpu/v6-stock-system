@@ -2,7 +2,7 @@
 // Never import the prototype's generated quotes, positions, timers or signals.
 import {requirePoolReady} from './market-evidence.js';
 import {createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,assertAuthoritySnapshot,createClient} from './client.js';
-import {renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,systemPicks} from './market.js';
+import {fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,systemPicks} from './market.js';
 const {api}=createClient({onUnauthorized:()=>{document.body.replaceChildren();location.replace('/nova/index.html')}});
 const main=$('#main'), num=(n,u='')=>Number.isFinite(n)?n.toLocaleString('zh-CN',{maximumFractionDigits:4})+u:'未知';
 const stamp=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15?new Date(t+28800000).toISOString().slice(0,19).replace('T',' '):'时点未知';
@@ -215,6 +215,17 @@ async function receiverStatus(host,ctx){
   ['设置版本',num(r?.revision)],['关注记录',Array.isArray(r?.focus)?num(r.focus.length):'未知'],
   ['页面提示',flag(p?.popup)],['声音',flag(p?.sound)],['桌面',flag(p?.desktop)],['最低优先级',num(p?.minimumPriority)]])+
   '<p>读取当前快照的接收偏好，不能证明设备已收到通知。</p><h3>异动盯盘条件</h3>';
+ const moves=document.createElement('details');
+ moves.id='moveOrigins';
+ moves.innerHTML='<summary>重点股涨速与原始异动来源</summary>'+
+  '<p>以下是服务端用同源报价计算的近一分钟涨速，仅展示已读快照。5 秒为重点股监控目标，尚缺盘中连续采样证据。</p>'+
+  '<p>原始盘口异动、板块异动均未取得可核实的事件回执。无法确认事件数量，本地涨速不计入原始事件。</p>';
+ try{
+  // The existing risk view consumes the role-filtered state. Do not promote
+  // a retained observation into a current event on historical navigation.
+  moves.append(fastMovesPanel({fastStockMoves:ctx.state.fastStockMoves,isSnapshot:true},ctx,false,new Set()));
+ }catch{moves.append('涨速快照结构异常，无法核对。')}
+ host.prepend(moves);
  const panel=document.createElement('div');panel.id='radarHistory';
  host.prepend(panel);
  import('./opportunity-radar.js').then(({opportunityRadarPanel})=>{
