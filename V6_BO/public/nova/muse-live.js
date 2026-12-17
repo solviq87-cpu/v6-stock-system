@@ -1,9 +1,10 @@
 // Isolated read-only entry. Frozen layout and chart renderer from #1146 fd1d898.
 // Never import the prototype's generated quotes, positions, timers or signals.
 import {firstRadarOrigin,scanReadout,publicationProgress} from './radar-receipt-view.mjs';
+import {groupRoles} from './stock-roles.js';
 import {requirePoolReady} from './market-evidence.js';
 import {createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,assertAuthoritySnapshot,createClient} from './client.js';
-import {fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,systemPicks} from './market.js';
+import {marketOverviewCards,closingWatch,closingWatchPanel,fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,systemPicks} from './market.js';
 const {api}=createClient({onUnauthorized:()=>{document.body.replaceChildren();location.replace('/nova/index.html')}});
 const main=$('#main'), num=(n,u='')=>Number.isFinite(n)?n.toLocaleString('zh-CN',{maximumFractionDigits:4})+u:'未知';
 const stamp=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15?new Date(t+28800000).toISOString().slice(0,19).replace('T',' '):'时点未知';
@@ -321,7 +322,14 @@ async function mountPanel(){
    host.textContent='当前只读身份无权读取该工作区的私有记录，未发起私密请求。'+(id==='C16'?'换绑须使用专用验证码，当前环境不发码、不换绑。':'请用隔离编辑身份核验原有权限。');return;
   }
   const ctx={readOnlyPreview:true,accountProjection:true,state,role:state.sessionRole,canEdit:edit,signal,workspaceNavigation:true,viewMemory:{},stock:current,
-   notify:toast,openStock,selectStock:openStock,refresh:()=>location.reload(),
+   notify:toast,openStock,selectStock:(code,row)=>{
+    if(id==='C37'&&row?.code===code&&dateOf(row.poolDay)){
+     const match=review().find(item=>item.code===code&&dateOf(item.tradeDate)===dateOf(row.poolDay)&&
+       item.receivedAt===row.receivedAt&&item.price===row.price&&item.src===row.quoteSource);
+     if(match&&Number.isSafeInteger(match.receivedAt)&&match.receivedAt<=Date.now())return openStock(code,'yes');
+    }
+    openStock(code);
+   },refresh:()=>location.reload(),
    navigate:(v,s)=>{
     if(v==='opportunities')return go('radar');
     if(v==='inbox'&&s==='signals')return visitModule('C19');
@@ -395,6 +403,22 @@ async function mountPanel(){
   if(id==='C19'){
    const {renderOperations}=await import('./operations.js');
    if(!signal.aborted)host.append(await renderOperations({view:'inbox',sub:'all'},ctx));
+  }
+  if(id==='C37'){
+   const readout=document.createElement('details');
+   readout.id='reviewDaily';readout.className='fy-details';
+   const label=document.createElement('summary');label.textContent='每日市场复盘与下一交易日观察';
+   readout.append(label,marketOverviewCards(state));
+   const note=document.createElement('p'),watch=closingWatch(state);
+   const d=dateOf(state.closeSession?.day||state.marketRecovery?.referenceDay);
+   const panel=d&&watch?.day===d?closingWatchPanel(watch,ctx):null;
+   note.textContent=(d||'交易日待核验')+' · '+
+    (state.marketRecovery?.missingFields?.includes('downLimit')?'缺少可核对的全市场跌停统计。':'')+
+    '跌停原因、所属板块及连续跌停天数须逐股核实，不能由下跌家数推断。'+
+    (panel?'以下仅为同日收盘观察。':'未取得同日可复核的收盘观察清单。')+
+    '次日观察条件、风险和失效依据未齐时不生成计划。';
+   readout.append(note);if(panel)readout.append(panel);
+   host.prepend(readout);
   }
   if(id==='C37'&&edit){
    const {createDailyPickReview}=await import('./daily-pick-review.mjs');
@@ -573,6 +597,33 @@ function poolReceipt(data,def,box){
  detail.innerHTML='<summary>查看来源、快照与扫描范围</summary>'+kv(items)+'<p>来源记录不等于逐股有效覆盖。缺档时不能判作零命中。</p>';
  archiveCheck(detail,def);box.append(detail);
 }
+function sourceReviewDetails(items,day,known){
+ const opened=known.filter(r=>r.breakCount>0);
+ const groupRows=new Map();
+ for(const row of items){
+  const sector=typeof row.sector==='string'?row.sector.trim():'';
+  if(!sector||/^(未知|其他|暂无|待核验|未分类|[-—]+)$/.test(sector))continue;
+  if(!groupRows.has(sector))groupRows.set(sector,[]);
+  groupRows.get(sector).push(row);
+ }
+ const leaders=[];
+ for(const [sector,rows] of groupRows){
+  const roles=groupRoles(rows.map(r=>({...r,level:r.limitUpCount,lb:null})),sector);
+  for(const row of rows){
+   const role=roles.get(row.code);
+   if(role)leaders.push('<p>'+link(row,'review')+' · '+text(role.label)+' · '+text(role.evidence)+
+     (role.also?'<br>'+text(role.also.label)+' · '+text(role.also.evidence):'')+'</p>');
+  }
+ }
+ const scope='<p class="hint">'+text(day)+' · 仅限本次来源档案，含启动后未复核记录，非当前市场结论。</p>';
+ const buttonList=opened.map(r=>'<p>'+link(r,'review')+' · 开板 '+r.breakCount+' 次 · 首封 '+text(r.firstSeal)+'</p>').join('');
+ return '<details id="reviewReclosed"><summary>开板后回封记录 · '+(known.length?opened.length+' 只':'次数未知')+'</summary>'+scope+
+  '<p>可核对开板次数 '+known.length+'/'+items.length+'。来源不含全部未回封股票，缺开板时点、原因与完整触板分母，封板率和炸板率待核验。</p>'+buttonList+'</details>'+
+  '<details id="reviewGroups"><summary>题材分布与组内角色依据</summary>'+scope+
+  '<p>按来源板块分组。分类名可能截短，缺跨日强度、联动与持续性证据，不能确认市场主线、全市场龙头或补涨关系。</p>'+
+  [...groupRows].sort((a,b)=>b[1].length-a[1].length).map(([name,rows])=>'<p>'+text(name)+' · '+rows.length+' 只</p>').join('')+
+  (leaders.join('')||'<p>没有可核对的组内角色依据。</p>')+'</details>';
+}
 function poolReadout(data,def,box){
  const archive=def[0]==='limits',day=dateOf(data.snapshotDay);
  const scope=closedPoolArchiveState(data,state.closeSession?.day);
@@ -597,9 +648,9 @@ function poolReadout(data,def,box){
   const level=archivedLevel(item);levels.set(level,(levels.get(level)||0)+1);
  }
  const ladder=[...levels].sort(([a],[b])=>(Number(a)||Infinity)-(Number(b)||Infinity));
- const stats=archive?kv([['无开板记录（次数为零）',known.filter(r=>r.breakCount===0).length+' / '+known.length+' 只有次数数据'],
-  ['开板后回封',known.filter(r=>r.breakCount>0).length+' 只'],['封单合计',seals.length?num(seals.reduce((a,r)=>a+r.sealAmount,0),' 元')+'（'+seals.length+' 只）':'未知']])+
-  '<p class="hint" id="limitLadder">原池连板分布 · '+ladder.map(([k,n])=>levelLabel(k)+' '+n+' 只').join(' · ')+'。按来源连续板数分组，未把统计天数或池外补充当作板位。</p>':'';
+ const stats=archive?kv([['无开板记录（次数为零）',known.length?known.filter(r=>r.breakCount===0).length+' / '+known.length+' 只有次数数据':'未知'],
+  ['开板后回封',known.length?known.filter(r=>r.breakCount>0).length+' 只':'未知'],['封单合计',seals.length?num(seals.reduce((a,r)=>a+r.sealAmount,0),' 元')+'（'+seals.length+' 只）':'未知']])+
+  '<p class="hint" id="limitLadder">原池连板分布 · '+ladder.map(([k,n])=>levelLabel(k)+' '+n+' 只').join(' · ')+'。按来源连续板数分组，未把统计天数或池外补充当作板位。</p>'+sourceReviewDetails(items,day,known):'';
  box.innerHTML='<p class="hint">'+day+' · '+text(provider)+' · 可查看 '+items.length+' 只 · 排除 '+rejected+' 条'+
   (data.publishedOnly?' · '+stamp(data.asOf)+' 观察记录，非实时价格':'')+(held?' · '+held+' 条为保留档案，启动后未复核':'')+(scope.state==='historical'?' · 历史交易日':'')+'</p>'+stats+
   '<div class="acts"><input id="poolFind" aria-label="池内搜索" placeholder="代码或名称"><select id="poolSector" aria-label="板块筛选"><option value="">全部板块</option></select>'+

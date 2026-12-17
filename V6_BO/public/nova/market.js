@@ -357,7 +357,13 @@ export function marketOverviewParts(state,{homeDay}={}){
  const breadth=fromLive?sample.ratio:wide?.observed>0?100*wide.adv/wide.observed:null;
  const env=!target||wide?.kind==='market-distribution-intraday'?null:trend&&trend.date===day?trend.value:histories.find(r=>r.code==='1.000985')?.trend;
  const breadthEnvironment=fromLive?(breadth>=70?'样本涨多':native.downN/native.scope.sample>=.7?'样本跌多':'样本涨跌分化'):wide&&wide.observed===wide.total&&(wide.dec/wide.observed>=.7?'普跌':wide.adv/wide.observed>=.7?'普涨':'涨跌分化');
- const riskCount=state.dashboard?.counts?.risk,shSeries=histories.find(r=>r.code==='1.000001');
+ const retained=state.dashboard?.snapshotRetained===true||state.dashboard?.isSnapshot===true;
+ const riskDay=reviewDate(state.dashboard?.snapshotDay);
+ const riskValue=state.dashboard?.counts?.risk;
+ const riskCount=Number.isSafeInteger(riskValue)&&riskValue>=0&&
+  (!retained||riskDay&&riskDay===(target||currentDay))&&
+  (riskValue>0||Array.isArray(state.dashboard?.rows)&&state.dashboard.rows.length>0)?riskValue:null;
+ const shSeries=histories.find(r=>r.code==='1.000001');
  const closes=(shSeries?.bars||[]).map(b=>b[1]).filter(v=>Number.isFinite(v)&&v>0);
  let peak=0,drawdown=0;
  for(const close of closes){peak=Math.max(peak,close);drawdown=Math.max(drawdown,(1-close/peak)*100);}
@@ -374,7 +380,7 @@ export function marketOverviewParts(state,{homeDay}={}){
    sealing?h('small',{},'短线池封板（不含ST） '+sealing+' · '+external.day+' · '+external.mode+'记录 · 打板客 · 原始统计时点未提供 · 取得 '+dateTime(external.knownAt)):null);
  const judgment=(fromLive&&breadthEnvironment)||env||breadthEnvironment;
  const up=fromLive?native.upN:wide?.adv,down=fromLive?native.downN:wide?.dec;
- const breadthSentence=Number.isInteger(up)&&Number.isInteger(down)?'上涨 '+up+' 家 / 下跌 '+down+' 家，'+(up>down?'上涨家数占优，不代表账户盈利。':down>up?'下跌家数占优，需关注风险。':'涨跌家数持平。'):'本期没有同一范围的涨跌家数。';
+ const breadthSentence=Number.isInteger(up)&&Number.isInteger(down)?'上涨 '+up+' 家 / 下跌 '+down+' 家，'+(up>down?'上涨家数占优，不代表账户盈利。':down>up?'下跌家数占优，需关注风险。':'涨跌家数持平。'):'市场分布回执缺少同口径涨跌家数，名册快照另列。';
  const environment=h('article',{},h('h3',{},'市场环境判断'),h('strong',{},judgment||'市场宽度观察'),h('p',{},breadthSentence),
    external?.amount?h('small',{},external.amount.label+' '+external.amount.text+' · '+external.day+' · '+external.amount.status+' · 打板客 · 源端 '+dateTime(external.amount.quoteAt)+' · 取得 '+dateTime(external.knownAt)):h('small',{class:'fy-muted'},'本期成交额待核验；历史收盘参考另列。'),
    h('small',{},fromLive?'同批行情 '+native.scope.sample+' 只':env?day+' 收盘 · 中证全指 5 / 10 / 20 日均线':wide?wide.day:''));
@@ -382,7 +388,7 @@ export function marketOverviewParts(state,{homeDay}={}){
  const hasBreaks=!!reviewDay&&reviewDay<=(target||currentDay)&&summary.observed.opened>0;
  const hasRisk=Number.isInteger(riskCount)||!!wide||Array.isArray(state.abMove?.items)||closes.length>1||hasBreaks;
  const risk=h('article',{class:'fy-overview-risk'},h('h3',{},'风险提示'),
-   Number.isInteger(riskCount)?h('p',{},'先核对高风险候选 ',h('b',{},riskCount+' 只')):null,
+   Number.isInteger(riskCount)?h('p',{},retained?riskDay+' 归档候选中高风险 ':'先核对高风险候选 ',h('b',{},riskCount+' 只')):null,
    Array.isArray(state.abMove?.items)?h('p',{},'复查异动预警 ',h('b',{},new Set(state.abMove.items.filter(r=>r.code).map(r=>r.code)).size+' 只')):null,
    wide?h('p',{},'统计范围跌停 ',h('b',{},wide.downLimit+' 家'),h('small',{},wide.scope+' · '+wide.day+' · '+(wide.kind==='market-distribution-intraday'?'盘中统计':'收盘参考')+' · '+dateTime(wide.quoteAt)+' · '+wide.source)):null,
    closes.length>1?h('p',{title:shSeries.day+' · '+shSeries.source},'上证近 '+closes.length+' 日最大回撤 ',h('b',{},format(drawdown,1)+'%')):null,
