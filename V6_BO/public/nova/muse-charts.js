@@ -80,6 +80,11 @@ function fmtVol(wanShou){
  return shares+" 股";
 }
 function kDate(absIdx){return genSeries(kPeriod).dates[absIdx]}
+function candleMetrics(bar){
+ function value(x,unit){return Number.isFinite(x)&&x>=0?x.toLocaleString('zh-CN',{maximumFractionDigits:3})+unit:'未知'}
+ return ' · 成交额 '+value(bar.amount,' 元')+(kPeriod==='day'?' · 换手 '+value(bar.turnover,'%'):'')+
+  (bar.partial?' · 周期未完整，均量暂缺':' · 5/10/20 期均量（股） '+[0,1,2].map(function(i){return value(bar.vm?.[i],'')}).join(' / '));
+}
 function drawKline(hostId,readId,full){
  var host=$(hostId||"#kline");if(!host)return;
  var srs=genSeries(kPeriod),data=srs.data,n=srs.n,total=srs.total,q=stockQuote();
@@ -172,12 +177,13 @@ function drawKline(hostId,readId,full){
    " 收 "+last.c.toFixed(2)+" "+q.arrow+" 量 "+fmtVol(last.v)
   :"末根读数 · "+fmtDateCN(q.date)+" 开 "+last.o.toFixed(2)+" 高 "+last.h.toFixed(2)+" 低 "+last.l.toFixed(2)+
    " 收 "+last.c.toFixed(2)+" "+q.arrow+" 量 "+fmtVol(last.v);
+ if(kr)kr.textContent+=candleMetrics(last);
  var svg=host.querySelector(".kSvg"),tip=host.querySelector(".kTip"),
      cv=host.querySelector(".kCrossV"),ch=host.querySelector(".kCrossH"),longPressed=false,pressTimer=null;
  function showAt(clientX,clientY){
   var r=svg.getBoundingClientRect(),ratio=(clientX-r.left)/r.width;
   var i=Math.max(0,Math.min(show-1,Math.floor((ratio*W-padL)/(W-padL-padR)*show)));
-  var d=view[i],prevC=(off+i>0)?data[off+i-1].c:null,chg=prevC?(d.c-prevC)/prevC*100:null; /* 涨跌幅对前收，与首屏口径一致 */
+  var d=view[i],prevC=(off+i>0&&!d.partial&&!data[off+i-1].partial)?data[off+i-1].c:null,chg=prevC?(d.c-prevC)/prevC*100:null; /* 涨跌幅对前收，与首屏口径一致 */
   cv.setAttribute("x1",X(i));cv.setAttribute("x2",X(i));cv.style.display="";
   ch.setAttribute("y1",Y(d.c));ch.setAttribute("y2",Y(d.c));ch.style.display="";
   var maTxt=MAS.map(function(m){var v=maVal(m[1],off+i);return m[0]+" "+(v===null?"—":v.toFixed(2))}).join(" · ");
@@ -193,7 +199,7 @@ function drawKline(hostId,readId,full){
   tip.style.left=Math.max(0,Math.min(r.width-tipW-4,tx))+"px";
   tip.style.top=Math.max(0,Math.min(r.height-tipH-4,ty))+"px";
   if(kr)kr.textContent="行情读数 · "+fmtDateCN(kDate(off+i))+" 开 "+d.o.toFixed(2)+" 高 "+d.h.toFixed(2)+" 低 "+d.l.toFixed(2)+
-   " 收 "+d.c.toFixed(2)+" "+(chg==null?"未知":(chg>=0?"▲+":"▼")+chg.toFixed(2)+"%")+" 量 "+fmtVol(d.v);
+   " 收 "+d.c.toFixed(2)+" "+(chg==null?"未知":(chg>=0?"▲+":"▼")+chg.toFixed(2)+"%")+" 量 "+fmtVol(d.v)+candleMetrics(d);
  }
  svg.addEventListener("pointerdown",function(e){
   longPressed=false;
