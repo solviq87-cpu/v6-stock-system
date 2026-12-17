@@ -13172,6 +13172,8 @@ async function lhbMapCached() {
 async function computeMyRules(limitN) {
   const inputGate = require('./src/core/live-fourteen-evidence');
   const targetDate = latestTradeDate();
+  const phase=at=>at<Date.parse(targetDate+'T15:00:00+08:00')?0:at<Date.parse(targetDate+'T15:10:00+08:00')?1:2;
+  const started=phase(Date.now());
   // Newly appended formation research must not change the original fourteen-rule universe.
   const cands = nextPlanUniverse().filter(c => !c.repairResearchOnly).slice(0, limitN || 120);
   if (!cands.length) {
@@ -13188,8 +13190,13 @@ async function computeMyRules(limitN) {
   let lhbMap = new Map();
   try { lhbMap = await lhbMapCached(); } catch (e) { console.error('[myrules] 龙虎榜拉取失败:', e && e.message); }
   const built = await em.pool(cands, async c => {
-    const rows = await klineRows(c.code);
-    if (!inputGate.usableKline(rows, _klineReadMeta.get(c.code), targetDate, Date.now())) return null;
+    // The same symbol may be refreshed by a chart while the scan is running.
+    // Bind the actual rows to this call's receipt, never the latest global entry.
+    const receipt={};
+    const rows = await klineRows(c.code,60,{receipt});
+    const meta=receipt.meta,bar=meta?.snapshot;
+    if (!inputGate.usableKline(rows,meta,targetDate,Date.now())||
+        [bar?.code,bar?.symbol].some(code=>code!=null&&code!==c.code)) return null;
     const secName = (c.sector && c.sector !== '未知') ? c.sector : sectorOfStock({ code: c.code, name: c.name });
     const sector = inputGate.projectSector(secName, S.sectors, S.ztBySector, S.ztDay,
       S.ztReviewPoolMeta, targetDate, Date.now(), MYRULES.DEFAULTS.secZtMin);
@@ -13198,12 +13205,20 @@ async function computeMyRules(limitN) {
     const au = inputGate.projectAuction(auctionSnapshot, c.code, targetDate, Date.now());
     let ticks = null;
     try { ticks = await auctionTicksFor(c.code, targetDate); } catch (e) { console.error('[myrules] 竞价分时拉取失败 ' + c.code + ':', e && e.message); }
+    const stock=inputGate.projectStock(c,targetDate,Date.now());
+    const raw=stock.price!=null?c.fourteenRaw:null,lhb=inputGate.seatEvidence(lhbMap,c.code,targetDate,Date.now());
+    const fromPool=raw?.src==='em'&&raw.factEvidence?.kind==='provider-limit-up-pool-record';
     return {
-      stock: inputGate.projectStock(c, targetDate, Date.now()),
+      stock,
+      receipt:{tradeDate:targetDate,historyThrough:rows.at(-1).date,historyReceivedAt:bar.receivedAt,
+        seatSource:lhb?.source??null,seatDate:lhb?.sourceTradeDate??null,seatReceivedAt:lhb?.receivedAt??null,
+        historySource:bar.src||bar.source||null,historyPriceBasis:bar.priceBasis||bar.adjustment||bar.adjust||null,
+        inputSource:fromPool?raw.src:raw?.quoteSource||null,receivedAt:raw?.receivedAt??null,
+        quoteAt:fromPool?null:raw?.quoteAt??null,canTrade:false,canNotify:false},
       rows, sector,
       auction: au,
       profitRatio: pr,
-      lhb: lhbMap.get(c.code) || null,
+      lhb,
       aucTicks: inputGate.projectTicks(ticks, c.code, targetDate, Date.now()),
     };
   }, 8);
@@ -13214,9 +13229,22 @@ async function computeMyRules(limitN) {
     return S.myrules;
   }
   const r = MYRULES.scan(list, {});
+  const evaluatedAt=Date.now(),inputs=new Map();
+  // Never publish rows read across a closing auction or finality boundary.
+  if(phase(evaluatedAt)!==started||latestTradeDate()!==targetDate){
+    staleMark('myrules','held');return S.myrules;
+  }
+  for(const input of list)inputs.set(input.stock.code,inputs.has(input.stock.code)?null:input.receipt);
+  for(const row of r.all){
+    const receipt=inputs.get(row.code);
+    if(!receipt){staleMark('myrules','held');return S.myrules;}
+    Object.assign(row,receipt,{evaluatedAt,minHits:MYRULES.DEFAULTS.minHits});
+  }
   S.myrules = {
+    evaluatedAt,evaluated:r.all.length,undecided:r.all.filter(x=>x.verdict==='unknown').length,
+    candidates:cands.length,withoutInputs:cands.length-list.length,
     date: targetDate, generatedDate: NP.localDate(), time: new Date().toLocaleTimeString('zh-CN'),
-    observationMode: Date.now() < Date.parse(targetDate+'T15:10:00+08:00') ? 'intraday-research' : 'dated-research',
+    observationMode: evaluatedAt < Date.parse(targetDate+'T15:10:00+08:00') ? 'intraday-research' : 'dated-research',
     canTrade: false, canNotify: false,
     count: r.count, scanned: list.length,
     items: r.all.filter(x => x.pass).slice(0, 12),
@@ -26066,6 +26094,12 @@ function handle(req, res, u, body) {
       flowWhy: flowRec && !flowRec.observation && flowRec.data ? null : ((flowRec && flowRec.why) || '资金流未取到'),
       wash, brief,
     };
+    try{
+      out.fourteenReview=require('./src/core/live-fourteen-evidence').closeReview(code,out.name,history,currentQuote,Date.now(),
+        {meta:S.ztReviewPoolMeta,rows:S.ztReviewPool});
+    }catch{
+      out.fourteenReview={status:'unavailable',reason:'十四条件复算未完成',retrospective:true,canTrade:false,canNotify:false,canTrain:false};
+    }
     if (canPaper) out.paper = mk.paper;
     else out.paperHidden = '模拟盘成交层属私密数据，只读（观看）权限不可查看';
     return out;

@@ -108,3 +108,180 @@ test('review groups reconcile the two source populations and their intersection 
  const single=buildLimitReviewPool(eastmoneyRows,{providerMeta:{totalCount:2},tradeDate:day});
  assert.equal(scope.reviewGroupCoverage({...single.meta,status:'retained'},single.rows,day).complete,true);
 });
+
+const poolDay='2026-12-17';
+const quoteAt=Date.parse(poolDay+'T14:30:00+08:00');
+const evaluatedAt=quoteAt+3000;
+function poolRenderers(now=evaluatedAt+1000){
+ const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+ const chart=fs.readFileSync(require.resolve('../public/nova/muse-charts.js'),'utf8');
+ const scope={document:{querySelector:()=>null,createElement:()=>({})},Date:class extends Date{static now(){return now}},
+  reviewDate:d=>d.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3')};
+ const between=(s,start,end)=>s.slice(s.indexOf(start),s.indexOf(end,s.indexOf(start)));
+ vm.runInNewContext(between(chart,'var $=','function bar(')+between(ui,'const main=','const catalog=')+
+  between(ui,'function dateOf(','function review(')+between(ui,'function fourteenReadout(','function reviewGroupCoverage(')+
+  between(ui,'function sameAnalysisHistory(','async function detail('),scope);
+ return scope;
+}
+
+function fourteenStock(stockFields={}){
+ const {evaluateOne,DEFAULTS}=require('../myrules');
+ const stock={code:'600101',name:'样本股',price:20,floatCap:6e9,limitUpCount:0,...stockFields};
+ const rows=Array.from({length:61},(_,i)=>({close:10+i/4,high:10.1+i/4,pct:0,volume:i===60?2000:1000}));
+ const result=evaluateOne({stock,rows,sector:{name:'<em>样本板块',ztCount:0,pct:0}});
+ return {...result,fromPool:'十四条件',poolSource:'state:myrules',poolDay,tradeDate:poolDay,
+  quoteAt,receivedAt:quoteAt+200,historyThrough:poolDay,historyReceivedAt:quoteAt+1000,
+  evaluatedAt,minHits:DEFAULTS.minHits,inputSource:'<source>行情'};
+}
+
+test('Muse renders all original fourteen rule outcomes, including unobserved rules and zero values',()=>{
+ const {fourteenReadout,poolJudgement}=poolRenderers(),row=fourteenStock();
+ assert.equal(row.pass,true);
+ assert.ok(row.hits>0&&row.missList.length>0&&row.unknown>0);
+ const html=fourteenReadout(row,poolDay);
+ assert.match(poolJudgement(row),/十四条件[^<]*600101/);
+ for(const [label,count] of [['命中',row.hits],['未命中',row.missList.length],['未判定',row.unknown]]){
+  assert.match(html,new RegExp(`${label} ${count}\\b`));
+ }
+ assert.match(html,/600101/);
+ assert.match(html,/2026-12-17/);
+ assert.match(html,/符合体系/);
+ const rendered=[...html.matchAll(/>(\d+) · [^<]+ · (未判定|未命中|命中)</g)];
+ assert.deepEqual(rendered.map(([,i,status])=>[Number(i),status]),row.items.map(item=>
+  [item.i,item.unknown?'未判定':item.ok?'命中':'未命中']));
+ assert.match(html,/原始判定值[^<]*zt 0[^<]*sp 0/);
+ assert.match(html,/原始判定值 未知/);
+ assert.match(html,/&lt;em[^<]*样本板块/);
+ assert.match(html,/&lt;source[^<]*行情/);
+ assert.doesNotMatch(html,/<(?:em|source)>/);
+ const pending=fourteenStock({limitUpCount:null});
+ assert.equal(pending.verdict,'unknown');
+ assert.match(fourteenReadout(pending,poolDay),/待核对/);
+});
+
+test('Muse refuses inconsistent fourteen rule identity, history dates and summary evidence',()=>{
+ const {fourteenReadout,poolJudgement}=poolRenderers(),row=fourteenStock();
+ for(const patch of [{code:'60010x'},{tradeDate:'2026-12-16'},{historyThrough:'2026-12-16'},
+  {evaluatedAt:quoteAt-1},{historyReceivedAt:evaluatedAt+1},{hits:row.hits+1},
+  {known:row.known-1},{unknown:row.unknown-1},{hitList:row.hitList.slice(1)},
+  {items:[row.items[0],...row.items.slice(0,13)]},{pass:false},{minHits:row.hits+1}]){
+  const html=fourteenReadout({...row,...patch},poolDay);
+  assert.match(html,/不一致|待核对/);
+  assert.doesNotMatch(html,/符合体系|原始判定值|样本板块/);
+ }
+ const noDate=poolJudgement({...row,poolDay:null});
+ assert.match(noDate,/待核对/);
+ assert.doesNotMatch(noDate,/原始判定值/);
+});
+
+test('Muse renders only same-stock same-day pool conditions and discloses missing evidence',()=>{
+ const {poolJudgement}=poolRenderers();
+ const row={code:'600101',fromPool:'竞价引力',poolSource:'/api/auction-resonance',poolDay,tradeDate:poolDay,quoteAt,
+  reasons:['<img>原始依据','第二条原始依据'],mainInflow:0};
+ const condition={id:'auction',label:'<b>竞价原门槛',value:3,operator:'>=',threshold:2,source:'<cite>原策略',
+  code:row.code,tradeDate:poolDay,updatedAt:evaluatedAt};
+ const checks=[condition,{...condition,label:'串股线索',code:'600102'},
+  {...condition,label:'跨日线索',tradeDate:'2026-12-16'},
+  {...condition,label:'旧日时点',updatedAt:evaluatedAt-86400000},
+  {...condition,label:'提前判定',updatedAt:quoteAt-1},
+  {...condition,label:'未来判定',updatedAt:evaluatedAt+2000}];
+ const coverage={missing:[{id:'板块缺档',source:'原批次'}]};
+ const html=poolJudgement({...row,conditionEvidence:checks,conditionCoverage:coverage});
+ assert.match(html,/入池评分及条件依据[^<]*600101/);
+ assert.match(html,/竞价原门槛[^<]*3[^<]*2/);
+ assert.match(html,/原策略/);
+ assert.match(html,/原始依据/);
+ assert.match(html,/第二条原始依据/);
+ assert.match(html,/主力净额(?:<[^>]*>)*0 元/);
+ assert.match(html,/尚缺依据[^<]*板块缺档/);
+ assert.match(html,/待核对/);
+ assert.doesNotMatch(html,/串股线索|跨日线索|旧日时点|提前判定|未来判定|<(?:img|cite)>|<b>竞价原门槛/);
+ assert.match(poolJudgement({...row,reasons:[],conditionCoverage:coverage}),/尚缺依据[^<]*板块缺档/);
+ assert.doesNotMatch(poolJudgement({...row,reasons:[]}),/竞价原门槛|条件已命中|零命中/);
+ assert.doesNotMatch(poolJudgement({...row,tradeDate:'2026-12-16',conditionEvidence:[condition]}),/竞价原门槛|原始依据/);
+});
+
+test('Muse rejects inverted verdicts even when the pass flag and verdict agree with each other',()=>{
+ const {fourteenReadout}=poolRenderers();
+ const rows=[
+  {original:fourteenStock(),originalVerdict:'pass',forged:{pass:false,verdict:'fail'}},
+  {original:fourteenStock({limitUpCount:null}),originalVerdict:'unknown',forged:{pass:false,verdict:'fail'}},
+  {original:fourteenStock({limitUpCount:4}),originalVerdict:'fail',forged:{pass:false,verdict:'unknown'}}
+ ];
+ for(const {original,originalVerdict,forged} of rows){
+  assert.equal(original.verdict,originalVerdict);
+  assert.match(fourteenReadout(original,poolDay),/原始判定值/);
+  const html=fourteenReadout({...original,...forged},poolDay);
+  assert.match(html,/不一致/);
+  assert.doesNotMatch(html,/原始判定值/);
+ }
+});
+
+test('Muse close-only rules require the original closing quote and the matching finalized chart',()=>{
+ const close=Date.parse(poolDay+'T15:00:00+08:00'),historyReceivedAt=close+600000;
+ const {closedRulesPanel}=poolRenderers(historyReceivedAt+10000);
+ const base=fourteenStock({limitUpCount:null}),code=base.code;
+ const quote={code,tradeDate:poolDay,price:base.price,quoteRecordId:'close-id',quoteAt:close,receivedAt:close+500,quoteSource:'腾讯'};
+ const receipt={...base,status:'available',retrospective:true,canTrade:false,canNotify:false,canTrain:false,
+  quoteAt:quote.quoteAt,receivedAt:quote.receivedAt,quoteRecordId:quote.quoteRecordId,inputSource:quote.quoteSource,
+  historyPriceBasis:'qfq',historySource:'tx',historyReceivedAt,evaluatedAt:historyReceivedAt+500};
+ const analysis={code,currentQuote:quote,fourteenReview:receipt,historySource:receipt.historySource,historyThrough:poolDay,historyReceivedAt};
+ const chart={code,period:'day',priceBasis:'qfq',asOf:poolDay,dataQuality:{source:analysis.historySource,receivedAt:historyReceivedAt}};
+ const render=(patch={},bars=chart)=>closedRulesPanel(code,{...analysis,...patch},bars);
+ const good=render();
+ assert.match(good,/收盘[^<]*20 元/);
+ assert.match(good,/复算判定/);
+ assert.match(good,/原始判定值 未知/);
+ assert.match(good,/close-id/);
+ const noEvidence=render({fourteenReview:null});
+ assert.match(noEvidence,/缺少[^<]*未复算/);
+ const unavailable=render({fourteenReview:{status:'unavailable',reason:'<img>缺失日线'}});
+ assert.match(unavailable,/&lt;img[^<]*缺失日线/);
+ assert.doesNotMatch(unavailable,/<img>/);
+ const conflict=render({quoteReview:{status:'conflict'}});
+ assert.match(conflict,/报价冲突/);
+ for(const rejected of [
+  render({},null),render({currentQuote:null}),render({currentQuote:{...quote,quoteRecordId:'other-close'}}),
+  render({fourteenReview:{...receipt,code:'600102'}}),render({fourteenReview:{...receipt,receivedAt:receipt.receivedAt+1}}),
+  render({}, {...chart,asOf:'2026-12-16'}),render({}, {...chart,dataQuality:{...chart.dataQuality,receivedAt:historyReceivedAt-1}}),
+  render({currentQuote:{...quote,quoteAt:close-1},fourteenReview:{...receipt,quoteAt:close-1}})
+ ]){
+  assert.match(rejected,/未能对齐|暂不展示/);
+  assert.doesNotMatch(rejected,/原始判定值|close-id/);
+ }
+});
+
+test('Muse rules batch keeps thirty retained rows apart from evaluated and undecided totals',()=>{
+ const scope=poolRenderers();
+ const pending=fourteenStock({limitUpCount:null});
+ const all=Array.from({length:30},(_,i)=>({...pending,code:String(600101+i)}));
+ const batch={date:poolDay,evaluatedAt,candidates:41,scanned:37,evaluated:37,withoutInputs:4,undecided:37,count:0,items:[],all};
+ assert.equal(scope.rulesBatch(batch,poolDay),batch);
+ const receipt=m=>{
+  scope.state={myrules:m,marketClock:{day:poolDay}};
+  let html='';
+  scope.poolReceipt({snapshotDay:poolDay},['conditions'],{append(el){html=el.innerHTML}});
+  return html;
+ };
+ const html=receipt(batch);
+ assert.match(html,/30 条可核记录/);
+ assert.match(html,/送评范围内符合体系(?:<[^>]*>)*0</);
+ assert.match(html,/结论待核对(?:<[^>]*>)*37</);
+ assert.match(html,/输入不足未送评(?:<[^>]*>)*4</);
+ assert.equal([...html.matchAll(/十四条件 · (\d{6})/g)].length,30);
+ for(const code of [all[0].code,all.at(-1).code])assert.match(html,new RegExp(`十四条件 · ${code}`));
+ assert.doesNotMatch(html,/零命中|全市场零/);
+ const withoutReceipt={...batch,evaluatedAt:null};
+ assert.equal(scope.rulesBatch(withoutReceipt,poolDay),null);
+ assert.match(receipt(withoutReceipt),/送评范围内符合体系(?:<[^>]*>)*未知</);
+ for(const patch of [
+  {date:'2026-12-16'},{evaluatedAt:evaluatedAt+2000},{all:all.slice(1)},{all:[...all,all[0]]},
+  {undecided:29},{withoutInputs:0},{all:[all[0],...all.slice(0,29)]},
+  {all:[{...all[0],evaluatedAt:evaluatedAt-1},...all.slice(1)]},
+  {all:[{...all[0],historyThrough:'2026-12-16'},...all.slice(1)]}
+ ])assert.equal(scope.rulesBatch({...batch,...patch},poolDay),null);
+ const passed=fourteenStock({code:all[0].code});
+ const mixed={...batch,count:1,undecided:36,all:[passed,...all.slice(1)],items:[passed]};
+ assert.equal(scope.rulesBatch(mixed,poolDay),mixed);
+ assert.equal(scope.rulesBatch({...mixed,items:[{...passed,code:'600900'}]},poolDay),null);
+});

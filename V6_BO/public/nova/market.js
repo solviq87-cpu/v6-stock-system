@@ -1114,6 +1114,18 @@ export function isSecondBoard(row) {
 export function poolStateResult(pool,state) {
  const key=pool[3].slice(6);
  let items=rowsFrom(key==='focused'?(state.dashboard?.rows||[]).filter(row=>row.focused):state[key]);
+ const isSnapshot=state.isSnapshot||state.dashboard?.isSnapshot;
+ if(key==='myrules'){
+  const day=poolArchiveDate(state.myrules?.date),fieldDay=state.snapshotFieldDays?.myrules,now=Date.now();
+  // These rows are rule evaluations. Their batch date comes from the producer,
+  // while any supplied row dates and quote clocks must agree with it.
+  const matches=day&&day<=new Date(now+28800000).toISOString().slice(0,10)&&
+   (fieldDay==null||poolArchiveDate(fieldDay)===day)&&items.every(row=>
+    [row.tradeDate,row.sourceTradeDate,row.poolDay].every(value=>value==null||poolArchiveDate(value)===day)&&
+    [row.quoteAt,row.vendorQuoteAt,row.quoteTimestamp].every(at=>at==null||Number.isSafeInteger(at)&&at>0&&at<=now&&
+     new Date(at+28800000).toISOString().slice(0,10)===day));
+  return {items,snapshotDay:matches?day:null,isSnapshot};
+ }
  if(pool[0]==='relay-second')items=items.filter(isSecondBoard);
  const field=key==='pool'?'candidatePool':key==='focused'?'dashboard':key;
  const dates=[...new Set(items.map(row=>{
@@ -1123,7 +1135,7 @@ export function poolStateResult(pool,state) {
  const quotedDay=dates.length===1?dates[0]:null;
  const day=key==='yierList'?(state.yierAsOf||quotedDay):key==='lianbanList'?(state.lianbanAsOf||quotedDay):
   key==='ztPool'?state.ztDay:dates.length>1?null:dates[0]||state.snapshotFieldDays?.[field];
- return {items,snapshotDay:reviewDate(day)||null,isSnapshot:state.isSnapshot||state.dashboard?.isSnapshot};
+ return {items,snapshotDay:reviewDate(day)||null,isSnapshot};
 }
 export function systemPicks(state={}) {
  const dashboardRows=rowsFrom(state.dashboard?.rows),useDashboard=dashboardRows.length>0;

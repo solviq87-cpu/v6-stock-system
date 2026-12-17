@@ -116,6 +116,27 @@ function populated(value) {
   }
   return value !== undefined && value !== null && value !== '' && value !== 0;
 }
+// computeMyRules keeps at most 30 evaluations, separately from the passing
+// stocks. A completed batch can have no passes, including undecided samples.
+function evaluatedRulesZero(r,day,now){
+  if(!day||r?.count!==0||!Array.isArray(r.items)||r.items.length||adverseEnvelope(r)||
+     r.error||r.pending||r.ok===false||r.retrospective||normalizedDay(r.date)!==day||
+     dayOf(r.evaluatedAt)!==day||r.evaluatedAt>now||!Number.isSafeInteger(r.scanned)||
+     r.scanned<=0||r.evaluated!==r.scanned||!dense(r.all)||r.all.length!==Math.min(r.evaluated,30))return false;
+  const codes=new Set();
+  for(const row of r.all){
+    if(!row||typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||codes.has(row.code)||
+       invalidIdentity(row)||row.retrospective||row.pass!==false||!['fail','unknown'].includes(row.verdict)||
+       !dense(row.items)||row.items.length!==14||row.items.some((item,i)=>item?.i!==i+1||typeof item.ok!=='boolean')||
+       row.sourceTradeDate!=null&&normalizedDay(row.sourceTradeDate)!==day||
+       row.evaluatedAt!==r.evaluatedAt||normalizedDay(row.tradeDate)!==day||
+       normalizedDay(row.historyThrough)!==day||dayOf(row.historyReceivedAt)!==day||
+       row.historyReceivedAt>r.evaluatedAt||row.receivedAt!=null&&(dayOf(row.receivedAt)!==day||row.receivedAt>r.evaluatedAt)||
+       row.quoteAt!=null&&dayOf(originalTime(row,r.evaluatedAt))!==day)return false;
+    codes.add(row.code);
+  }
+  return true;
+}
 function marketFieldDay(key,state,now,isSessionDay=defaultSessionDay) {
   const value=state[key];
   // A dated child cannot certify a withdrawn/expired containing receipt.
@@ -191,6 +212,7 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
       saved={schemaVersion:1,day:data.day,capturedAt:data.capturedAt,fields,
         stockPublication:savedPublication(data.stockPublication,fields,data.capturedAt),
         fieldDays:Object.fromEntries(Object.keys(fields).map(key=>[key,marketFieldDay(key,fields,data.capturedAt,isSessionDay)])),mood:safe(data.mood)};
+      if(evaluatedRulesZero(fields.myrules,data.day,data.capturedAt))saved.fieldDays.myrules=data.day;
       if(Array.isArray(fields.candidatePool)){
         saved.candidateProof=candidatePublication(data.candidateProof,data.day,data.capturedAt,fields.candidatePool.length);
         if(saved.candidateProof?.published===0)saved.fieldDays.candidatePool=data.day;
@@ -207,7 +229,19 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
     // Friday's durable snapshot with a weekend recomputation or a Sunday receipt.
     const liveWindow=require('./closing-card-snapshot').beforeClose(now);
     const replaceCurrent=openDay&&liveWindow&&sourceDay===today&&(!saved||saved.day<=sourceDay);
-    const fillClosed=saved?.day===sourceDay&&MARKET_FIELDS.some(key=>!(key==='candidatePool'&&saved.candidateProof?.published===0)&&!populated(saved.fields[key])&&populated(state[key]));
+    const priorRules=saved?.day===sourceDay?saved.fields.myrules:null;
+    const priorZero=priorRules?.count===0&&priorRules.items?.length===0&&saved.fieldDays.myrules===sourceDay;
+    const rules=state.myrules;
+    const newerRules=replaceCurrent&&normalizedDay(rules?.date)===sourceDay&&dayOf(rules.evaluatedAt)===sourceDay&&
+      rules.evaluatedAt<=now&&(!validTime(priorRules?.evaluatedAt)||rules.evaluatedAt>priorRules.evaluatedAt);
+    const clearRules=newerRules&&evaluatedRulesZero(rules,sourceDay,now);
+    // Neither an incomplete empty response nor an older positive result can
+    // supersede a confirmed publication. Closed sessions remain frozen.
+    const replaceZero=priorZero&&newerRules&&Number.isSafeInteger(rules.count)&&rules.count>0&&
+      dense(rules.items)&&rules.items.length>0&&!adverseEnvelope(rules)&&!rules.error&&!rules.pending&&rules.ok!==false;
+    const keepRules=!clearRules&&(priorZero&&!replaceZero||rules?.count===0&&populated(priorRules));
+    const fillClosed=saved?.day===sourceDay&&MARKET_FIELDS.some(key=>!(key==='candidatePool'&&saved.candidateProof?.published===0)&&
+      !(key==='myrules'&&priorZero)&&!populated(saved.fields[key])&&populated(state[key]));
     // A newer validated provider session may recover after close or on a non-trading day.
     // Only same-session fields stay frozen; an older session must not block recovery.
     const canCapture=sourceDay && sourceDay<=today && (!saved || saved.day<sourceDay || replaceCurrent || fillClosed&&!openDay);
@@ -230,7 +264,12 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
         cleared=proof?.published!==0;
         proof=zero;fields.candidatePool=[];fieldDays.candidatePool=sourceDay;
       }
+      if(clearRules){
+        fields.myrules=safe(rules);fieldDays.myrules=sourceDay;
+        if(!priorZero)cleared=true;
+      }else if(replaceZero)cleared=true;
       for(const key of MARKET_FIELDS) if((replaceCurrent || !populated(fields[key])) && (populated(state[key]) || !(key in fields))) {
+        if(key==='myrules'&&(clearRules||keepRules))continue;
         if(state[key]!==undefined && validField(key,state[key])) {
           if(key==='candidatePool'&&proof?.published===0){
             // Neither a restart nor a late older publication may resurrect
@@ -274,7 +313,7 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
       const retained=!trading || !sourceDay || sourceDay!==today;
       const fields={};
       for(const key of MARKET_FIELDS) if(key in saved.fields &&
-          (retained || ((!sourceDay || sourceDay===saved.day) && !populated(state[key])))) fields[key]=safe(saved.fields[key]);
+          (retained || key==='myrules'&&keepRules || ((!sourceDay || sourceDay===saved.day) && !populated(state[key])))) fields[key]=safe(saved.fields[key]);
       if(saved.candidateProof?.published===0&&saved.day===sourceDay)fields.candidatePool=[];
       // A restored timestamp and its generation are one identity. Do not
       // persist another full universe or overwrite any execution-state rows.

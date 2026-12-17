@@ -218,6 +218,38 @@ function openEmCircuit(h) {
 }
 const txBars = {data:{sz000001:{qfqday:[['2026-11-11','10','10','11','9','100'],['2026-11-12','10','10.2','11','9','110']]}}};
 const thsBars = 'quotebridge_v6_line_hs_000001_01_last(' + JSON.stringify({data:'20261111,10,11,9,10,10000,100000,1;20261112,10,11,9,10.2,11000,112200,1'}) + ')';
+test('daily adapters retain only verified provider stock identities and preserve code-less legacy bars',async()=>{
+ const klines=['2026-11-11,10,10,11,9,100,100000,2,0,0,1','2026-11-12,10,10.2,11,9,110,112200,2,2,0.2,1.1'];
+ const read=async({em,tx,ths},code='000001')=>{
+  const h=fixture({respond:url=>({body:url.includes('eastmoney.com')?JSON.stringify({data:em}):
+    url.includes('gtimg.cn')?JSON.stringify(tx||{}):ths||'{}'})});
+  const p=h.api.fetchKline(code,2);await h.advance(4000);return p;
+ };
+ for(const [src,input] of [['em',{em:{code:'000001',market:0,klines}}],['tx',{tx:txBars}],['ths',{ths:thsBars}]]){
+  const result=await read(input);
+  assert.equal(result.src,src);assert.equal(result.code,'000001',src);
+  assert.equal(result.rows.length,2);assert.equal(result.rows[1].close,10.2);
+ }
+ const legacy=await read({em:{klines}});
+ assert.equal(legacy.src,'em');assert.equal(legacy.code,undefined);
+ const index=await read({em:{code:'000001',market:1,klines}},'1.000001');
+ assert.equal(index.src,'em');assert.equal(index.code,undefined);
+ const txIndex=await read({tx:{data:{sh000001:{day:txBars.data.sz000001.qfqday}}}},'1.000001');
+ assert.equal(txIndex.src,'tx');assert.equal(txIndex.code,undefined);assert.equal(txIndex.adjust,'unadjusted');
+ for(const patch of [{code:'600001'},{code:['000001']},{code:'000001',market:1}]){
+  const fallback=await read({em:{klines,...patch},tx:txBars});
+  assert.equal(fallback.src,'tx');assert.equal(fallback.code,'000001');
+ }
+ for(const tx of [{data:{sh000001:txBars.data.sz000001}},
+  {data:{sz000001:{...txBars.data.sz000001,code:'000002'}}},
+  {data:{sz000001:{...txBars.data.sz000001,qt:{sz000001:['','name','000002']}}}}]){
+  assert.equal((await read({tx,ths:thsBars})).src,'ths');
+ }
+ for(const ths of [thsBars.replace('000001','000002'),thsBars.replace('_01_','_11_'),
+   thsBars.replace('{"data"', '{"code":"hs_000002","data"')]){
+  assert.equal(await read({ths}),null);
+ }
+});
 test('ordinary Eastmoney Kline circuit selects Tencent without an Eastmoney wire start', async () => {
   const h = fixture({respond: url => ({body:JSON.stringify(txBars)})});
   openEmCircuit(h);

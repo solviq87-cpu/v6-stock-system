@@ -1591,7 +1591,13 @@ async function fetchKlineEM(code, days = 95) {
   const u = `${EMH}/api/qt/stock/kline/get?secid=${secid}&klt=101&fqt=1` +
     `&lmt=${days}&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61`;
   const j = await get(u, 6000);
-  if (!Array.isArray(j?.data?.klines) || j.data.code!=null&&String(j.data.code)!==secid.split('.').pop()) return null;
+  if (!Array.isArray(j?.data?.klines)) return null;
+  // Retain the response identity. Older responses without f1 can still
+  // supply chart bars, but a requested symbol alone cannot certify them.
+  const supplied=j.data.code,stock=/^\d{6}$/.test(code);
+  if (supplied!=null&&(!(typeof supplied==='string'||Number.isSafeInteger(supplied))||
+      String(supplied)!==secid.split('.').pop())) return null;
+  if (stock&&j.data.market!=null&&j.data.market!==secid[0]&&j.data.market!==Number(secid[0])) return null;
   // Empty strings and provider placeholders are unavailable, never a zero trade.
   const observed = v => /^\d+(?:\.\d+)?$/.test(v) && Number.isFinite(+v) ? +v : null;
   const signed = v => /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(v) && Number.isFinite(+v) ? +v : null;
@@ -1604,7 +1610,7 @@ async function fetchKlineEM(code, days = 95) {
     };
   });
   if(!require('./src/core/kline-source-continuity').dailyProviderRowsValid(rows,Date.now()))return null;
-  return { name: j.data.name, rows,src:'em',adjust:'qfq',frequency:'1d',receivedAt:Date.now(),
+  return { ...(stock&&supplied!=null?{code:String(supplied)}:{}),name: j.data.name, rows,src:'em',adjust:'qfq',frequency:'1d',receivedAt:Date.now(),
     volumeUnit:'lots',sharesPerLot:100,amountUnit:'CNY',amountMethod:'reported' };
 }
 
@@ -2198,7 +2204,13 @@ async function fetchKlineTx(code, days = 95) {
   const raw = txRaw(code);
   const j = await txJSON(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${m}${raw},day,,,${days},qfq`);
   if (j?.code != null && j.code !== 0) return null;
-  const payload=j?.data?.[m+raw]||{};
+  // The provider key includes the exchange. Do not reduce an index such as
+  // sh000001 to a bare stock identity on the returned history.
+  const key=Object.keys(j?.data||{}).find(k=>k===m+raw);
+  if(!key)return null;
+  const payload=j.data[key]||{};
+  const supplied=key.slice(m.length),stock=/^\d{6}$/.test(code);
+  if(stock&&(supplied!==code||[payload.code,payload.qt?.[key]?.[2]].some(v=>v!=null&&v!==supplied&&v!==key)))return null;
   const adjusted=Array.isArray(payload.qfqday)&&payload.qfqday.length>0;
   // An index has no dividend adjustment. A stock's raw day series must not masquerade as qfq.
   const isIndex=/^[01]\.(?:000|399)\d{3}$/.test(code);
@@ -2227,7 +2239,7 @@ async function fetchKlineTx(code, days = 95) {
     row.amount = amount;
   }
   if(!require('./src/core/kline-source-continuity').dailyProviderRowsValid(rows,Date.now()))return null;
-  return { name: '', rows:require('./src/core/kline-source-continuity').dailyProviderChanges(rows), src: 'tx', adjust: adjusted?'qfq':'unadjusted',frequency:'1d',receivedAt:Date.now(),
+  return { ...(stock?{code:supplied}:{}),name: '', rows:require('./src/core/kline-source-continuity').dailyProviderChanges(rows), src: 'tx', adjust: adjusted?'qfq':'unadjusted',frequency:'1d',receivedAt:Date.now(),
     volumeUnit:'lots',sharesPerLot:100,amountUnit:'CNY',amountMethod:'close-times-volume-estimate' };
 }
 
@@ -2250,9 +2262,10 @@ async function fetchKlineThs(code, days = 95) {
   if (thsKlineDown()) return null;
   try {
     const text = await thsGet(`${THS_LINE}${code}/01/last.js`, 12000);
-    const m = /quotebridge_v6_line_hs_\w+_\d+_last\(([\s\S]*)\)/.exec(text);
-    if (!m) return null;
-    const o = JSON.parse(m[1]);
+    const m = /^\s*quotebridge_v6_line_hs_(\d{6})_01_last\(([\s\S]*)\);?\s*$/.exec(text);
+    if (!m||m[1]!==code) return null;
+    const o = JSON.parse(m[2]);
+    if(o?.code!=null&&o.code!==m[1]&&o.code!=='hs_'+m[1])return null;
     const raw = String(o.data || '').split(';').filter(Boolean);
     if (!raw.length||raw.some(s=>!/^\d{8},/.test(s))) return null;
     const observed = v => /^\d+(?:\.\d+)?$/.test(v) && Number.isFinite(+v) ? +v : null;
@@ -2271,7 +2284,7 @@ async function fetchKlineThs(code, days = 95) {
     if (days > 0 && arr.length > days) arr = arr.slice(-days);
     if(!require('./src/core/kline-source-continuity').dailyProviderRowsValid(arr,Date.now()))return null;
     _thsKFail = 0;
-    return { name: o.name || '', rows: require('./src/core/kline-source-continuity').dailyProviderChanges(arr), src: 'ths', adjust: 'qfq',frequency:'1d',receivedAt:Date.now(),
+    return { code:m[1],name: o.name || '', rows: require('./src/core/kline-source-continuity').dailyProviderChanges(arr), src: 'ths', adjust: 'qfq',frequency:'1d',receivedAt:Date.now(),
       volumeUnit:'lots',sharesPerLot:100,amountUnit:'CNY',amountMethod:'reported' };
   } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;
     if (++_thsKFail >= THS_K_FAIL_MAX) {

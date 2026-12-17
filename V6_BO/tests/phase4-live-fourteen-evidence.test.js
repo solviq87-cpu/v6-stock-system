@@ -61,14 +61,15 @@ const source=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
 function body(from,to){const a=source.indexOf(from),b=source.indexOf(to,a);assert.ok(a>=0&&b>a);return source.slice(a,b);}
 test('real server projection preserves legacy next-plan fields while using raw evidence in fourteen scan',async()=>{
  const S={ztPool:[raw({limitUpCount:undefined})],stocks:[],bigMoney:{items:[]},trendPool:[],sectors:[],ztBySector:{},ztDay:date,auction:auction(),myrules:{date:'2026-11-25',count:9}};
- let captured=null,marks=[];
- const DateFixture=class extends Date{static now(){return now;}};
+ let captured=null,marks=[],overrideReceipt;
+ let clock=now,boundary;
+ const DateFixture=class extends Date{static now(){return clock;}};
  const actualRepairPlans=require('../src/strategy/repair-pattern-plan');
  let appendResearchOnly=false;
  const deps={S,RepairPlans:{...actualRepairPlans,joinRepairCandidates(...args){const rows=actualRepairPlans.joinRepairCandidates(...args);return appendResearchOnly?[...rows,{...rows[0],code:'600001',repairResearchOnly:true}]:rows;}},A:{isJunkName:()=>false,calcProfitRatio:()=>null},capTooSmall:()=>false,buzhangItems:()=>[],latestTradeDate:()=>date,NP:{localDate:()=>date},
   em:{pool:(items,fn)=>Promise.all(items.map(fn))},marketReady:()=>true,emptyWhyOf:()=>'',staleMark:(k,v)=>marks.push(v),
-  klineRows:async()=>rows,_klineReadMeta:new Map([[code,meta()]]),sectorOfStock:()=>'银行',
-  auctionTicksFor:async()=>null,lhbMapCached:async()=>new Map(),MYRULES:{DEFAULTS:MR.DEFAULTS,scan:list=>{captured=list;return MR.scan(list);}},
+  klineRows:async(key,n,opts)=>{assert.equal(n,60);if(opts?.receipt)opts.receipt.meta=overrideReceipt||deps._klineReadMeta.get(key);return rows;},_klineReadMeta:new Map([[code,meta()]]),sectorOfStock:()=>'银行',
+  auctionTicksFor:async()=>{if(boundary)clock=boundary;return null;},lhbMapCached:async()=>new Map(),MYRULES:{DEFAULTS:MR.DEFAULTS,scan:list=>{captured=list;return MR.scan(list);}},
   Date:DateFixture,console:{log(){},error(){}},require:id=>{
    if(id==='./src/core/live-fourteen-evidence')return gate;
    if(id==='./src/core/recommendation-evidence-review')return require('../src/core/recommendation-evidence-review');
@@ -95,7 +96,23 @@ test('real server projection preserves legacy next-plan fields while using raw e
  appendResearchOnly=false;
  assert.equal(captured[0].stock.limitUpCount,null);assert.equal(captured[0].sector.ztCount,null);assert.equal(S.myrules.count,0);
  assert.equal(S.myrules.date,date);assert.equal(S.myrules.canTrade,false);
+ const record=S.myrules.all[0];
+ assert.equal(record.tradeDate,date);assert.equal(record.evaluatedAt,now);
+ assert.equal(record.historyThrough,date);assert.equal(record.historyReceivedAt,at('15:20:00'));
+ assert.equal(record.receivedAt,original.receivedAt);assert.equal(record.quoteAt,null);
+ assert.equal(record.inputSource,'em');assert.equal(record.items.length,14);
+ assert.equal(record.canTrade,false);assert.equal(record.canNotify,false);
+ assert.equal(record.minHits,MR.DEFAULTS.minHits);
  const previous=S.myrules;
+ for(const patch of [{code:'600001'},{symbol:'600001'},{withdrawn:true},{complete:false},{mock:true},{availableAt:at('15:20:01')}]){
+  overrideReceipt=meta({snapshot:{receivedAt:at('15:20:00'),...patch}});
+  await f.computeMyRules(120);assert.equal(S.myrules,previous);assert.equal(marks.at(-1),'held');
+ }
+ for(const end of [at('15:00:00'),at('15:10:00')]){
+  clock=end-1;boundary=end;overrideReceipt=meta({snapshot:{receivedAt:clock}});
+  await f.computeMyRules(120);assert.equal(clock,end);assert.equal(S.myrules,previous);assert.equal(marks.at(-1),'held');
+ }
+ clock=now;boundary=null;overrideReceipt=null;
  deps._klineReadMeta.set(code,meta({cacheLayer:'held-after-source-failure'}));
  await f.computeMyRules(120);assert.equal(S.myrules,previous);assert.equal(marks.at(-1),'held');
  // A later same-code source can supply the existing funds fallback, but must
@@ -157,4 +174,59 @@ test('fourteen input adapter rejects duplicate, future, reversed, invalid and ex
   assert.equal(gate.usableKline(a,meta(),date,now),false);
  }
  assert.equal(gate.usableKline(rows,meta(),date,now),true);
+});
+
+test('post-close analysis binds its exact daily receipt and cannot feed a scan or backdate a later calculation',()=>{
+ const bars=rows.map(x=>({...x,open:10,high:10,low:10,pct:0,volume:100,turnover:1}));
+ bars.at(-1).close=11;bars.at(-1).high=11;
+ const receivedAt=at('15:25:00'),quoteAt=at('15:15:00');
+ const history={code,rows:bars,src:'em',adjust:'qfq',frequency:'1d',volumeUnit:'lots',sharesPerLot:100,receivedAt};
+ const quote={code,tradeDate:date,quoteAt,receivedAt:at('15:20:00'),quoteSource:'tencent',priceBasis:'unadjusted',price:11,preClose:10};
+ const quoteRecordId=require('../src/core/quote-observation-view').quoteRecordId(quote);
+ quote.quoteRecordId=quoteRecordId;
+ const volumeStats={status:'close',tradeDate:date,quoteAt,historyReceivedAt:receivedAt,historySource:'em',historyThrough:bars.at(-2).date};
+ const later={code,tradeDate:date,quoteAt,quoteRecordId,computedAt:now,retrospective:true,canTrade:false,canNotify:false,volumeStats};
+ const review=(q={},h={},a)=>gate.closeReview(code,'测试', {...history,...h},{...quote,closeReview:later,...q},now,a);
+ const r=review();
+ assert.equal(r.status,'available',r.reason);
+ assert.equal(r.quoteRecordId,quoteRecordId);
+ assert.equal(r.retrospective,true);assert.deepEqual([r.canTrade,r.canNotify,r.canTrain],[false,false,false]);
+ assert.equal(r.items.length,14);assert.equal(r.items[10].unknown,true);assert.equal(r.pass,false);
+ assert(r.profitRatio>0.8);assert.equal(r.items[9].ok,false);
+ assert.equal(review({},{rows:bars.map(b=>({...b,turnover:null}))}).items[9].ok,true);
+ for(const patch of [{code:'600001'},{tradeDate:'2026-11-25'},{price:10},{quoteRecordId:'foreign'},
+  {sourceConflict:true},{preClose:9.98},{closeReview:null,volumeStats},
+  ...[{code:'600001'},{computedAt:receivedAt-1},{computedAt:now+1},{quoteRecordId:'foreign'},
+    {canNotify:true},{canTrade:true},{retrospective:false},{volumeStats:{...volumeStats,historySource:'tx'}},
+    {volumeStats:{...volumeStats,historyReceivedAt:receivedAt-1}}].map(x=>({closeReview:{...later,...x}}))]){
+  assert.equal(review(patch).status,'unavailable');
+ }
+ for(const patch of [{code:null},{symbol:'600001'},{code:'600001'},{receivedAt:now+1},{complete:false},{withdrawn:true},
+  {adjust:'unadjusted'},{rows:[{...bars[0],code:'600001'},...bars.slice(1)]}])
+  assert.equal(review({},patch).status,'unavailable');
+ const poolEvidence={source:'em',scope:'eastmoney-limit-up-pool',tradeDate:date,requestedDay:date,receivedAt,reportedCount:1,returnedCount:1,uniqueCount:1};
+ const board=raw({price:11,receivedAt,poolEvidence,canTrade:false,canNotify:false,heldRecord:true,limitUpCount:2});
+ const meta={tradeDate:date,source:'eastmoney',receivedAt,totalCount:1,providerComplete:true,status:'retained'};
+ const boardReview=(changes={},other={})=>review({},{},{rows:[{...board,...changes}],meta,...other});
+ const full=boardReview();
+ assert.equal(full.board.retained,true);assert.equal(full.items[8].ok,false);assert.equal(full.items[8].unknown,undefined);
+ assert.equal(full.items[10].ok,true);assert.equal(full.board.breakCount,0);
+ for(const [patch,other] of [[{price:12}],[{code:'600001'}],[{sourceTradeDate:'2026-11-25'}],[{mock:true}],
+   [{streak:3}],[{poolEvidence:{...poolEvidence,reportedCount:2}}],[{sourceConflict:true}],[{clsObservation:{price:9}}],
+   [{},{rows:[board,board]}],[{},{meta:{...meta,providerComplete:false}}]]){
+   const x=boardReview(patch,other);
+   assert.equal(x.board,null);assert.equal(x.items[8].unknown,true);assert.equal(x.items[10].unknown,true);
+ }
+});
+
+test('seat facts require completed, matching dated receipts; no future or unpublished seats',()=>{
+ const receivedAt=at('15:30:00'),source='eastmoney',sourceTradeDate=date;
+ const value={source,sourceTradeDate,receivedAt,whale:false,netBuy:0};
+ const seat=(patch={},batch={})=>gate.seatEvidence(Object.assign(new Map([[code,{...value,...patch}]]),{
+   lhbEvidence:{source,sourceTradeDate,receivedAt,requestedDate:date,complete:true,...batch}
+ }),code,date,now);
+ assert.deepEqual(seat(),value);
+ for(const patch of [{receivedAt:now+1},{sourceTradeDate:'2026-11-27'},{code:'600001'},{sourceConflict:true},{source:'unknown'}])
+  assert.equal(seat(patch),null);
+ for(const batch of [{complete:false},{requestedDate:'2026-11-25'},{receivedAt:receivedAt+1}])assert.equal(seat({},batch),null);
 });

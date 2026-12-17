@@ -80,12 +80,94 @@ function usableKline(rows,meta,date,now){
   previous=row.date;
  }
  const at=meta.snapshot?.receivedAt,final=Date.parse(date+'T15:10:00+08:00');
- if(!stamp(at)||at>now||chinaDay(at)<date)return false;
- if(now>=final&&(at<final||rows.at(-1).complete===false||rows.at(-1).finalized===false))return false;
+ const {dailyEvidenceAvailable,dailyKlineResearchEvidenceValid}=require('./kline-source-continuity');
+ if(!stamp(at)||at>now||chinaDay(at)<date||rejected(meta.snapshot)||
+    !dailyEvidenceAvailable(meta.snapshot,at)||rows.some(r=>!dailyEvidenceAvailable(r,at)))return false;
+ if(now>=final&&(at<final||!dailyKlineResearchEvidenceValid(meta.snapshot,{rows,observedAt:at,now})))return false;
  return true;
+}
+function seatEvidence(map,code,date,now){
+ const batch=map?.lhbEvidence,r=map?.get(code),d=day(r?.sourceTradeDate);
+ if(!bounds(date,now)||!d||d>date||!r||rejected(r)||rejected(batch)||!batch?.complete||
+    r.source!=='eastmoney'||batch.source!==r.source||day(batch.requestedDate)!==d||
+    day(batch.sourceTradeDate)!==d||r.receivedAt!==batch.receivedAt||!stamp(r.receivedAt)||
+    r.receivedAt<closeTime(d)||r.receivedAt>now||r.code!=null&&r.code!==code)return null;
+ return r;
 }
 function projectTicks(ticks,code,date,now){
  return !rejected(ticks)&&ticks?.code===code&&day(ticks.tradeDate)===date&&stamp(ticks.receivedAt)&&ticks.receivedAt<=now&&
   chinaDay(ticks.receivedAt)>=date?ticks:null;
 }
-module.exports={projectStock,projectSector,projectAuction,usableKline,projectTicks};
+// Read the provider's sealed-board facts only for retrospective rules 9 and 11.
+// Stored observations cannot attest to today's feed, or to an original signal.
+function archivedBoard(code,date,price,archive,now){
+ const meta=archive?.meta,list=archive?.rows;
+ if(!Array.isArray(list)||!meta||day(meta.tradeDate)!==date||rejected(meta))return null;
+ const selected=list.filter(r=>r?.code===code);
+ if(selected.length!==1)return null;
+ const row=selected[0],batch=row.poolEvidence,received=row.receivedAt;
+ const source=meta.source==='eastmoney'?meta:meta.sources?.find?.(s=>s?.source==='eastmoney');
+ const {dailyEvidenceAvailable}=require('./kline-source-continuity');
+ if(row.src!=='em'||row.canTrade!==false||row.canNotify!==false||row.price!==price||
+    row.sourceDateStatus!=='matched'||day(row.tradeDate)!==date||day(row.sourceTradeDate)!==date||
+    !source||source.providerComplete!==true||day(source.tradeDate)!==date||source.receivedAt!==received||
+    !stamp(received)||chinaDay(received)!==date||received<closeTime(date)||received>now||
+    batch?.source!=='em'||batch.scope!=='eastmoney-limit-up-pool'||day(batch.tradeDate)!==date||
+    day(batch.requestedDay)!==date||batch.receivedAt!==received||
+    !Number.isSafeInteger(batch.reportedCount)||batch.reportedCount<1||batch.reportedCount!==batch.returnedCount||
+    batch.uniqueCount!==batch.reportedCount||source.totalCount!==batch.reportedCount||
+    [row,meta,source,batch].some(x=>rejected(x)||!dailyEvidenceAvailable(x,now))||
+    row.clsObservation?.price!=null&&row.clsObservation.price!==price||
+    row.limitUpCount!=null&&row.streak!=null&&row.limitUpCount!==row.streak)return null;
+ const rows=list.filter(r=>r?.src==='em'&&r.poolEvidence?.receivedAt===received&&day(r.tradeDate)===date);
+ if(!require('./limit-review-pool').auditLimitPoolRows(rows,{totalCount:batch.reportedCount}).providerComplete)return null;
+ const money=k=>finite(row[k])&&row[k]>=0&&[row.amountUnit,row.currency].every(x=>x==null||['CNY','yuan','元'].includes(x))?row[k]:null;
+ const count=k=>Number.isSafeInteger(row[k])&&row[k]>=0?row[k]:null;
+ return {code,tradeDate:date,price,source:'eastmoney',receivedAt:received,retained:row.heldRecord===true||meta.status==='retained',
+   limitUpCount:count('limitUpCount'),breakCount:count('breakCount'),sealAmount:money('sealAmount'),amount:money('amount')};
+}
+// Descriptive close-only recalculation. It never enters S.myrules, a scanner,
+// signal history, learning, permissions or order handling. Do not borrow live
+// sector/auction/seat facts to fill a historical gap.
+function closeReview(code,name,history,quote,now,archive){
+ const rows=history?.rows,last=Array.isArray(rows)?rows.at(-1):null,date=last?.date;
+ const unavailable=reason=>({status:'unavailable',reason,retrospective:true,canTrade:false,canNotify:false,canTrain:false});
+ if(history&&history.code==null&&history.symbol==null)return unavailable('日线缺少可核对的证券标识');
+ if(!bounds(date,now)||!Array.isArray(rows)||rows.length<60||rejected(history)||
+    [history?.code,history?.symbol].some(x=>x!=null&&x!==code)||history.code!==code&&history.symbol!==code||
+    rows.some(r=>!r||r.code!=null&&r.code!==code||r.symbol!=null&&r.symbol!==code||rejected(r)))
+   return unavailable('缺少同股且足量的日线');
+ const {klineObservation,quoteRecordId}=require('./quote-observation-view');
+ const quality=klineObservation(history,rows,{now});
+ if(!quality.learningEligible||!quality.dailyBarFinalityUsable||quality.priceBasis!=='qfq'||
+    !['em','tx','ths'].includes(quality.source)||chinaDay(quality.receivedAt)!==date||
+    quality.receivedAt<Date.parse(date+'T15:10:00+08:00'))
+   return unavailable('日线来源、接收日或定稿状态待核验');
+ // A history downloaded later must come through the explicitly dated
+ // close-only projection. Never backdate a newer history to the quote.
+ const later=quote?.closeReview;
+ const bound=later?.retrospective===true&&later.canTrade===false&&later.canNotify===false&&
+   later.code===code&&later.tradeDate===date&&later.quoteRecordId===quote.quoteRecordId&&
+   later.quoteAt===quote.quoteAt&&stamp(later.computedAt)&&later.computedAt>=quality.receivedAt&&
+   later.computedAt>=quote.receivedAt&&later.computedAt<=now&&!rejected(later);
+ const stats=quality.receivedAt>quote?.quoteAt?(bound?later.volumeStats:null):quote?.volumeStats;
+ if(!quote||quote.code!==code||quote.tradeDate!==date||!originalQuote(quote,date,now)||
+    quote.priceBasis!=='unadjusted'||!finite(quote.price)||quote.price<=0||
+    stats?.historyReceivedAt!==quality.receivedAt||stats.historySource!==quality.source||
+    stats.tradeDate!==date||stats.historyThrough!==rows.at(-2).date||rejected(stats)||
+    !quote.quoteRecordId||quoteRecordId(quote)!==quote.quoteRecordId||quote.quoteAt<closeTime(date)||
+    quote.price!==last.close||stats.status!=='close'||stats.quoteAt!==quote.quoteAt||
+    !finite(quote.preClose)||Math.abs(quote.preClose-rows.at(-2).close)>=0.005)
+   return unavailable('收盘价、前收、原始报价时点或复权基准无法对齐');
+ const evaluator=require('../../myrules');
+ const stock={code,name,price:quote.price,floatCap:quote.floatCap,preClose:quote.preClose};
+ const board=archivedBoard(code,date,quote.price,archive,now);
+ if(board)Object.assign(stock,{limitUpCount:board.limitUpCount,breakCount:board.breakCount,sealAmount:board.sealAmount,amount:board.amount});
+ const profitRatio=require('../../analysis').calcProfitRatio(rows);
+ const result=evaluator.evaluateOne({stock,rows,profitRatio});
+ return {...result,profitRatio,board,status:'available',tradeDate:date,quoteAt:quote.quoteAt,receivedAt:quote.receivedAt,
+   inputSource:quote.quoteSource,quoteRecordId:quote.quoteRecordId,historyThrough:date,
+   historySource:quality.source,historyPriceBasis:quality.priceBasis,historyReceivedAt:quality.receivedAt,
+   evaluatedAt:now,minHits:evaluator.DEFAULTS.minHits,retrospective:true,canTrade:false,canNotify:false,canTrain:false};
+}
+module.exports={closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};

@@ -255,3 +255,21 @@ test('archived group timing uses the existing session boundaries and original re
  for(const time of ['092459','113001','120000','125959','150001','096000',null])assert.equal(firstSealTime(time,day,end),null);
  assert.equal(firstSealTime('150000',day,end-1),null);
 });
+
+test('涨停归档原因沿用同股同日的原来源，独立于入池报价来源',async()=>{
+ const {limitReasonEvidence,reviewSupplier}=await api;
+ const {mergeLimitReviewPools}=require('../src/core/limit-review-pool');
+ const day='2026-11-13',receivedAt=Date.parse(day+'T15:05:00+08:00');
+ const eastmoney={code:'600101',src:'em',tradeDate:day,sourceTradeDate:day,price:10,receivedAt};
+ const clsRow={...eastmoney,src:'cls',reason:'供应商原标注',reasonTradeDate:day,reasonDateStatus:'matched',reasonSource:'cls'};
+ const {rows}=mergeLimitReviewPools({tradeDate:day,eastmoneyRows:[eastmoney],eastmoneyMeta:{totalCount:1,receivedAt},
+  cls:{status:'available',complete:true,tradeDate:day,totalCount:1,fetchedCount:1,uniqueCount:1,items:[clsRow]}});
+ const [row]=rows,reason=limitReasonEvidence(row,row.reason,row.tradeDate);
+ assert.equal(row.code,eastmoney.code);
+ assert.equal(reviewSupplier(row.src),'东方财富');
+ assert.deepEqual(reason,{reason:clsRow.reason,reasonSource:'cls',reasonDay:day});
+ assert.equal(reviewSupplier(reason.reasonSource),'财联社');
+ assert.equal(limitReasonEvidence(row,row.reason,'2026-11-12'),null);
+ assert.equal(limitReasonEvidence({...row,reasonDateStatus:'unknown'},row.reason,day),null);
+ assert.equal(limitReasonEvidence({...row,reasonSource:null},row.reason,day),null);
+});
