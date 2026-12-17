@@ -3,9 +3,9 @@
 import {firstRadarOrigin,scanReadout,publicationProgress} from './radar-receipt-view.mjs';
 import {createExpiryRepaint} from './ui.js';
 import {groupRoles} from './stock-roles.js';
-import {requirePoolReady} from './market-evidence.js';
+import {projectForwardTracking,requirePoolReady} from './market-evidence.js';
 import {createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,assertAuthoritySnapshot,createClient} from './client.js';
-import {marketOverviewCards,closingWatch,closingWatchPanel,fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,systemPicks} from './market.js';
+import {forwardObservationPanel,marketOverviewCards,closingWatch,closingWatchPanel,fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,systemPicks} from './market.js';
 const {api}=createClient({onUnauthorized:()=>{document.body.replaceChildren();location.replace('/nova/index.html')}});
 const main=$('#main'), num=(n,u='')=>Number.isFinite(n)?n.toLocaleString('zh-CN',{maximumFractionDigits:4})+u:'未知';
 const stamp=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15?new Date(t+28800000).toISOString().slice(0,19).replace('T',' '):'时点未知';
@@ -920,6 +920,30 @@ function wireHistory(code,rows,volumeMAUnit){
   }catch{if(t===focusTurn&&turn===request)body.textContent='没有可核实的同股同日日线简析，请重新选择。'}
  };
 }
+function wireTrackingArchive(code,turn){
+ const button=$('#readTracking'),out=$('#trackingArchive');
+ button.onclick=async()=>{
+  if(button.disabled)return;
+  button.disabled=true;out.textContent='正在核对原量化归档…';
+  try{
+   const data=await api('/api/quant-picks?archiveOnly=1');
+   if(turn!==request||!out.isConnected||code!==current)return;
+   if(data.locked){out.textContent='当前身份无权核对。';return}
+   if(data.ok===false||data.isMock||data.simulated||data.freezeUnavailable||data.snapshotRetained===false||!Array.isArray(data.items)){
+    out.textContent='原量化归档缺失或无效，跟踪状态未知。';return;
+   }
+   if(!data.items.some(item=>(item?.code||item?.symbol)===code)){
+    out.textContent='量化首屏归档未含该股，不能据此判断是否命中或是否已通知。';return;
+   }
+   const report=data.forwardTracking;
+   if(report&&(!Number.isSafeInteger(report.observedAt)||report.feed?.source!=='imported'||report.feed?.priceBasis!=='unadjusted')){
+    out.textContent='缺少原始导入来源、未复权口径或实际观察时点，暂不展示。';return;
+   }
+   out.replaceChildren(forwardObservationPanel(projectForwardTracking(report,code)));
+  }catch{out.textContent='原量化归档读取失败，未取得跟踪证据。'}
+  finally{button.disabled=false}
+ };
+}
 async function detail(code,recovered=null){
  detailQuote=null;
  const turn=++request;
@@ -964,7 +988,10 @@ async function detail(code,recovered=null){
    conflictFields.map(k=>'<br>'+conflictLabels[k]+' '+text(x[k])).join('')+'</p>').join('')+'</details>':'')+
  '<div class="sh-price-row"><span class="sh-price '+(q.pct>0?'up':q.pct<0?'down':'')+'">'+num(q.price)+'</span><span class="sh-chg">'+num(q.pct,'%')+'</span></div><div class="ind-strip">'+metrics.map(([k,n])=>'<div class="ind-cell"><div class="ic-name">'+k+'</div><div class="ic-val">'+n+'</div></div>').join('')+'</div><p class="hint">接收 '+stamp(q.receivedAt)+(q.volumeShares===0?' · 来源报零成交量，不判定涨跌平或停牌':'')+' · '+text(v.reason||(v.status==='close'?'盘后按全日成交量与前五日均量之比展示':'量比按对应交易时段计算，缺数不作零处理'))+'</p></section>'+
  '<div class="grid">'+card('K 线','日线来源 '+text(d.historySource)+' · 截至 '+text(d.historyThrough)+' · 均线仅按已取得周期计算','<div class="k-toolbar"><div class="seg sm">'+Object.entries(periods).map(([k,n])=>'<button data-period="'+k+'" onclick="loadChart(this.dataset.period)">'+n+'线</button>').join('')+'</div><button class="btn ghost sm" id="full">全屏</button></div><div id="kline"></div><div class="kline-read" id="kread"></div><div id="kBasis" class="hint"></div><div id="kPages" class="actions"></div>','span8')+
- card('判断证据','涨停池收录与策略推荐分开，历史记录不用于当前交易。',evidence,'span4')+basis+analysisPanel(d)+fundsPanel(d)+'</div>';
+ card('判断证据','涨停池收录与策略推荐分开，历史记录不用于当前交易。',evidence,'span4')+basis+analysisPanel(d)+fundsPanel(d)+
+ card('同股冻结跟踪','查阅截至读取时的独立档案，不随历史日线切换。不证明本次入池、飞书送达或成交。',
+  '<button class="btn ghost" id="readTracking">核对同股冻结跟踪</button><div id="trackingArchive" role="status"></div>','span12')+'</div>';
+ wireTrackingArchive(code,turn);
  refreshQuoteLabels();
  $('#full').onclick=()=>openKlineFull(d,q);
  const chart=await loadChart('day','',[],recovered?.chart);

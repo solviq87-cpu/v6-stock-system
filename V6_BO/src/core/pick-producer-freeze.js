@@ -85,6 +85,18 @@ function matchesRegisteredProducerTask(row,task,asOf){
  return task.id===store.digest({producer,sourceDay,code,originalOrdinal,signalId,calendarHash,registeredAt,capturedAt,prospective,days,target,status:'registered'});
 }
 
+// Both the private daily readout and the effectiveness cohort must validate
+// the same registration, archived prices, receipt clocks and arithmetic.
+function producerTaskStatus(row,task,asOf,historyStatus){
+ if(!task||!['observed','pending-close'].includes(task.status))return task?.status;
+ const registered=matchesRegisteredProducerTask(row,task,asOf)&&horizons.includes(task.days)&&
+  isAShareCalendarDate(task.target)&&task.target>row.sourceDay&&task.dueAt===close(task.target);
+ if(registered&&task.status==='pending-close'&&task.dueAt>asOf)return 'pending-close';
+ if(registered&&task.status==='observed'&&historyStatus==='available'&&clock(row.firstCapturedAt)&&row.firstCapturedAt<=asOf&&
+    require('./pick-review-diagnostics').originalWindowObserved({...row,at:row.firstCapturedAt},task,asOf))return 'observed';
+ return 'unverified-original-task';
+}
+
 function freezeProducerPublication(root,input,{now=Date.now(),authorize,calendarFile}={}){
  if(typeof authorize!=='function'||!authorize())throw Error('主实例授权已失效');
  if(!clock(input?.capturedAt))throw Error('原策略发布冻结时钟或指纹无效');
@@ -393,4 +405,4 @@ function readFrozenScanStage({root,day,code,now=Date.now()}={}){
   capturedAt:latest.data.capturedAt??null,stagesHash:found.stagesHash,freezeHash:latest.hash,
   freezeCount:freezes.length};
 }
-module.exports={captureProducerPublication,freezeProducerPublication,reviewProducerPublications,matchesRegisteredProducerTask,frozenScanStageArchives,readFrozenScanStage};
+module.exports={producerTaskStatus,captureProducerPublication,freezeProducerPublication,reviewProducerPublications,matchesRegisteredProducerTask,frozenScanStageArchives,readFrozenScanStage};

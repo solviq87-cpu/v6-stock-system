@@ -1,7 +1,7 @@
 import {daySeriesChart} from './review-day-series.mjs';
 import {createFrozenOpportunities} from './frozen-opportunities.mjs';
 import {h,dateTime,format ,createLocalRenderQueue} from './ui.js';
-import {createProducerReviewReadout} from './producer-review-readout.mjs';
+import {createProducerReviewReadout,frozenScanText} from './producer-review-readout.mjs';
 import {createProducerStrategyEvaluation,completeDaySpread} from './producer-strategy-evaluation.mjs';
 
 const labels={'calendar-unknown':'日历缺失','pending-close':'待收盘','missing-bar':'缺少同口径收盘档案',
@@ -260,12 +260,28 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
   h('label',{class:'fy-field'},h('span',{},'案例证券'),caseCode),h('label',{class:'fy-field'},h('span',{},'案例类型'),caseCategory),
   h('label',{class:'fy-field'},h('span',{},'回验记录'),caseHistory),h('button',{type:'submit',class:'fy-button quiet'},'检索原案例'),caseNotice);
  const filterStatus=h('p',{class:'fy-review-filter-status',role:'status'},'尚未读取冻结名单');
- const reset=h('button',{type:'button',class:'fy-button quiet',onClick:()=>{producers.filterCode('');filter.value='';roleFilter.value='all';stateFilter.value='all';limit=15;redraw();}},'清除筛选');
+ const reset=h('button',{type:'button',class:'fy-button quiet',onClick:()=>{clearScan();producers.filterCode('');filter.value='';roleFilter.value='all';stateFilter.value='all';limit=15;redraw();}},'清除筛选');
  const filterBar=h('div',{class:'fy-review-filter-bar'},h('label',{class:'fy-field'},h('span',{},'冻结名单日期'),day),
   h('label',{class:'fy-field'},h('span',{},'股票或策略'),filter),h('label',{class:'fy-field'},h('span',{},'冻结角色'),roleFilter),
   h('label',{class:'fy-field'},h('span',{},'次日回验状态'),stateFilter),reset);
+ const scanInfo=h('p',{class:'fy-muted',role:'status',style:'overflow-wrap:anywhere'});
+ let scanGeneration=0;
+ const clearScan=()=>{scanGeneration++;scanInfo.textContent='';};
+ day.addEventListener('input',clearScan);filter.addEventListener('input',clearScan);
+ const scan=h('button',{type:'button',class:'fy-button quiet',onClick:async()=>{
+  const code=filter.value.trim(),date=day.value,token=++scanGeneration;
+  if(ctx.role!=='edit'||ctx.signal?.aborted)return;
+  if(!/^\d{6}$/.test(code)){scanInfo.textContent='请在股票或策略中输入六位股票代码。';return;}
+  if(!date||data?.day!==date||reviewAsOf){scanInfo.textContent='请先读取该日最新复盘，历史版本不引入后续扫描。';return;}
+  scanInfo.textContent='正在读取原扫描档案…';
+  const current=()=>token===scanGeneration&&!ctx.signal?.aborted&&ctx.role==='edit'&&day.value===date&&filter.value.trim()===code;
+  try{
+   const value=await ctx.api('/api/decision-center?scanCode='+code+'&scanDay='+date,{signal:ctx.signal});
+   if(current())scanInfo.textContent=frozenScanText(value,code,date);
+  }catch{if(current())scanInfo.textContent='原扫描档案暂不可读。';}
+ }},'核对当日最后一次冻结扫描');
  const reload=h('button',{type:'button',class:'fy-button quiet',onClick:()=>{if(!reload.disabled)void refresh();}},'重新读取原复盘');
- const detail=h('details',{class:'fy-details fy-pick-review-detail'},h('summary',{},'逐股依据和后续走势'),h('div',{class:'fy-toolbar'},reload),filterBar,filterStatus,body);
+ const detail=h('details',{class:'fy-details fy-pick-review-detail'},h('summary',{},'逐股依据和后续走势'),h('div',{class:'fy-toolbar'},reload),filterBar,scan,scanInfo,filterStatus,body);
  let node;
  if(embedded){
   detail.firstElementChild.replaceChildren(title);
@@ -275,7 +291,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
  let data=null,fullRead=false,sequence=0,limit=15,accountLimit=15,requested=linked?.day||'',busyRetry=null,caseOffset=0,reviewAsOf='';
  const producers=createProducerReviewReadout(ctx);
  const opportunities=createFrozenOpportunities(ctx,code=>{
-  filter.value=code;roleFilter.value=stateFilter.value='all';limit=15;
+  clearScan();filter.value=code;roleFilter.value=stateFilter.value='all';limit=15;
   producers.filterCode(code);opportunities.node.open=false;redraw();filter.focus();
  });
  const producerEvaluation=createProducerStrategyEvaluation(ctx);
@@ -438,6 +454,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
    redraw();
  }
  async function refresh(attempt=0){
+  clearScan();
   cancelRetry();retry.hidden=true;reload.disabled=true;const id=++sequence;
   if(ctx.role!=='edit'||ctx.signal?.aborted||typeof ctx.api!=='function'){data=null;detail.hidden=true;summary.textContent=ctx.role!=='edit'?'仅编辑可见':'复盘读取通道不可用';redraw();return;}
   detail.hidden=false;

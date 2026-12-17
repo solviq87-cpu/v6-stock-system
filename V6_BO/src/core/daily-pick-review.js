@@ -652,6 +652,12 @@ function readPickReviewResearch(options={}){
   .classifyReviewCasesMultiHorizon(currentCases,draftThresholds);
  result.researchNextActions=[result.caseFeatureEvidence.nextAction,
   result.strategyDegradationEvidence.nextAction].filter(Boolean);
+ // Attach only to the response, after all frozen evaluations. No journal mutation.
+ const {producerTaskStatus}=require('./pick-producer-freeze');
+ for(const row of result.producerReview?.rows||[]){
+  row.tasks=row.tasks.map(t=>t.status!=='observed'?t:{...t,originalWindowVerified:
+   row.canObserve===true&&row.sourceDay===result.day&&producerTaskStatus(row,t,now,result.producerReview.historyStatus)==='observed'});
+ }
  return result;
 }
 

@@ -1,3 +1,4 @@
+import {SCAN_STAGE_LABELS as stages} from './producer-review-contract.mjs';
 import {historicalCandleChart as chart} from './historical-candle-chart.mjs';
 import {mainlineReadout} from './mainline-readout.mjs';
 import {opportunityRadarPanel} from './opportunity-radar.js';
@@ -1285,10 +1286,6 @@ export function renderAllOpportunities(ctx) {
   const code=search.value.trim(),turn=++lookupGeneration;
   if(!/^\d{6}$/.test(code)){lookupStatus.textContent='请先输入六位股票代码';return;}
   lookupStatus.textContent='正在读取 '+code+' 的原扫描记录';
-  const stages={'not-recorded':'尚无可查询的逐股扫描回执','outside-dated-listing':'来源返回，但不在当日沪深北 A 股挂牌名册','listed-without-source-row':'已挂牌，本批未取得行情','outside-received-universe':'该批来源未收到此证券',
-   'ambiguous-source-security':'来源中证券身份重复，结果待核实','price-unavailable':'缺少有效价格',
-   'not-prescreened':'未进入该批预筛名单','not-scored':'已进入预筛，尚无可用的评分结果',
-   scored:'已评分，未进入该批最终精选名单',published:'已进入该批最终精选名单'};
   try{
    const value=await ctx.api('/api/decision-center?scanCode='+code,{signal:ctx.signal});
    if(ctx.signal?.aborted||turn!==lookupGeneration||ctx.role!=='edit')return;
@@ -1913,14 +1910,11 @@ export function createStockDrawer(ctx) {
    });
    body.replaceChildren(quoteCrossCheckPanel(ctx,()=>requested,signal),section('新闻与推送避险','使用推送前的新闻规则检查该股票。',relatedNews,news,output));
   }else if(tab==='tracking'){
-   const tracking=projectForwardTracking(row?.forwardTracking,code);
-   const tracked = tracking.entries.map(entry => {
-    const windows = entry.windows.map(window => h('div',{class:'fy-kpi fy-stock-followup-window','data-window-state':window.state},h('span',{},'T+'+window.days+' 交易日'),h('strong',{class:direction(window.pct)},window.pct==null?window.label:percent(window.pct)),h('small',{},window.date||'目标日期待核验'),h('small',{},window.label)));
-    return h('article',{class:'fy-item fy-stock-followup-card'},h('strong',{},entry.date+' · '+entry.system),h('p',{class:'fy-muted'},'原冻结信号 '+entry.signalId+' · '+entry.cohort),h('div',{class:'fy-grid four fy-stock-followup-grid'},windows));
-   });
-   body.replaceChildren(stockRadarTimelineView(researchTimeline()),section('信号后的原价格观察','T+1 / T+5 / T+20 / T+60 交易日与今日涨跌、模拟和人工成交分开',note(tracking.note),
-    tracking.asOf?h('p',{class:'fy-muted'},'观察档案截至 '+tracking.asOf+' · 显示 '+tracked.length+' 份原冻结信号'+(Number.isSafeInteger(tracking.totalSignals)?' / '+tracking.totalSignals+' 份':'')):null,
-    tracked.length?h('div',{class:'fy-stack'},tracked):empty('尚无与该股匹配的有效跟踪证据','不会显示其他股票或未经协议验证的收益。')),
+   const report=row?.forwardTracking;
+   const historical=row?.historicalClose;
+   const cutoff=historical?Math.min(Date.now(),Date.parse(chartDay+'T23:59:59+08:00')):Date.now();
+   const tracking=projectForwardTracking(historical&&report&&!Number.isFinite(report.observedAt)?{...report,observedAt:null}:report,code,{now:cutoff});
+   body.replaceChildren(stockRadarTimelineView(researchTimeline()),forwardObservationPanel(tracking),
     section('执行与复盘证据','此处的雷达和价格观察不提供成交认证；未关联的成交、复盘或收益保持待核验。',
      ctx.canEdit&&ctx.role==='edit'?button('进入原联动回放',()=>{tab='replay';paint();revealDetailTab(tabNav.querySelector('[data-detail-tab="replay"]'));},'quiet'):note('私有执行及复盘证据需要已授权身份。')));
   }else if(tab==='replay'){
@@ -2157,4 +2151,24 @@ export function createStockDrawer(ctx) {
   else void checkShortline(nextCode,row,controller.signal,generation);
  }
  return {element:h('div',{class:'fy-drawer-layer'},overlay,drawer),open,close,update,isOpen:()=>!drawer.hidden,clear:()=>{close();code='';row=null;daily=[];title.textContent='';quote.replaceChildren();meta.textContent='';body.replaceChildren();}};
+}
+
+export function forwardObservationPanel(tracking){
+   let start=0;
+   const list=h('div',{class:'fy-stack'}),pages=h('div',{class:'fy-actions'});
+   function show(){
+   const tracked = tracking.entries.slice(start,start+8).map(entry => {
+    const windows = entry.windows.map(window => h('div',{class:'fy-kpi fy-stock-followup-window','data-window-state':window.state},h('span',{},'T+'+window.days+' 交易日'),h('strong',{class:direction(window.pct)},window.pct==null?window.label:percent(window.pct)),h('small',{},window.date||'目标日期待核验'),h('small',{},window.label)));
+    return h('article',{class:'fy-item fy-stock-followup-card'},h('strong',{},entry.date+' · '+entry.system),h('p',{class:'fy-muted'},'原冻结信号 '+entry.signalId+' · '+entry.cohort),entry.baselineClose?h('p',{class:'fy-muted'},'信号时点 '+(entry.signalAt?dateTime(entry.signalAt):'未知')+' · 未复权基准收盘 '+entry.baselineClose+' 元'):null,h('div',{class:'fy-grid four fy-stock-followup-grid'},windows));
+   });
+   list.replaceChildren(...tracked);
+   const prev=button('上一页信号',()=>{start-=8;show()},'quiet');
+   const next=button('下一页信号',()=>{start+=8;show()},'quiet');
+   prev.disabled=start===0;next.disabled=start+8>=tracking.entries.length;
+   pages.replaceChildren(prev,h('span',{'aria-live':'polite'},(start+1)+'–'+(start+tracked.length)+' / '+tracking.entries.length),next);
+   }
+   if(tracking.entries.length)show();
+   return section('信号后的原价格观察','T+1 / T+5 / T+20 / T+60 交易日与今日涨跌、模拟和人工成交分开',note(tracking.note),
+    tracking.asOf?h('p',{class:'fy-muted'},'观察档案截至 '+tracking.asOf+' · 实际观察 '+(tracking.observedAt?dateTime(tracking.observedAt):'未知')+' · 共 '+tracking.entries.length+' 份原冻结信号'):null,
+    tracking.entries.length>8?pages:null,tracking.entries.length?list:empty('尚无与该股匹配的有效跟踪证据','不会显示其他股票或未经协议验证的收益。'));
 }
