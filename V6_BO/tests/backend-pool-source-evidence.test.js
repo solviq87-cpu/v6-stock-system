@@ -376,6 +376,7 @@ test('momentum previews and obsolete scans leave the real shared score history u
  a.set(['000001']);
  const hist=new Map();
  a.c._scoreHist=hist;
+ vm.runInContext(server.match(/function commitScanScores\(staged,batchCurrent\) \{[\s\S]*?\n\}/)[0],a.c);
  vm.runInContext(server.match(/function scoreSmoothOf\(code, raw, dryRun = false\) \{[\s\S]*?\n\}/)[0],a.c);
  await a.scan();assert.equal(hist.size,0);
  await a.scan({internal:true});assert.equal(hist.get('000001').hist.length,1);

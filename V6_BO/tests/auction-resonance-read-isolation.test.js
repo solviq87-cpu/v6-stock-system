@@ -21,11 +21,12 @@ function engine(){
     {code:'000002',auctionPct:2.3,score:70,auctionAmount:4000000}
    ]}
  };
- class Clock extends Date{static now(){return now;}}
+ class Clock extends Date{static now(){return now+(events.elapsed||0);}}
  const context={
   Date:Clock,Math,Number,Map,Set,String,Buffer,SignalEvidence:require('../src/core/signal-evidence-chain'),
   S,AUCTION_RESONANCE_CACHE_MS:30000,_auctionResonanceCache:new Map(),
   require:name=>{
+   if(name==='./src/core/quote-observation-view')return require('../src/core/quote-observation-view');
    if(name==='./src/core/auction-resonance-basis')
     return require('../src/core/auction-resonance-basis');
    if(name==='./src/core/news-china-clock')
@@ -44,21 +45,20 @@ function engine(){
   todayStr:()=> '20261109', // legacy sector-history day label; not market quote provenance
   buildZTRoleMap:()=>new Map(),
   maxDrawdown:()=>null,
-  scoreSmoothOf:(code,score,dryRun=false)=>{
-   if(dryRun)events.smoothPreviews++;else events.smoothWrites++;
-   return {score:Math.round(score),rawScore:Math.round(score),trend:0,trendText:'平稳'};
-  },
+  _scoreHist:new class extends Map{set(k,v){events.smoothWrites++;return super.set(k,v);}}(),
   empNdProb:()=>null,
   isTradeDay:()=>true,
   isTradingTime:()=>true,
-  klineRows:async()=>{events.klineFetches++;if(events.advanceBatchOnKline){events.advanceBatchOnKline=false;S.stocks=S.stocks.map(row=>({...row}));S.stocksAt=now-500;S.stocksVersion='c'.repeat(64);}return [];},
+  klineRows:async()=>{events.klineFetches++;if(events.onRead)events.onRead();if(events.advanceBatchOnKline){events.advanceBatchOnKline=false;S.stocks=S.stocks.map(row=>({...row}));S.stocksAt=now-500;S.stocksVersion='c'.repeat(64);}return [];},
   pushAuctionResonanceTop3:()=>{events.pushed++;},
   logSignal:()=>{events.logged++;},
   productionSignalVersion:()=> 'fixture-v1',
   console:{error:(...args)=>events.errors.push(args.map(String).join(' '))}
  };
  const helper=name=>{const start=server.indexOf('function '+name+'('),end=server.indexOf('\n}\n',start)+2;assert.ok(start>=0&&end>start);return server.slice(start,end);};
- const scan=vm.runInNewContext(['reviewRecommendation','reviewedRows','reviewSnapshotFields','signalCondition','annotateSignalConditions','learningSignalExtra'].map(helper).join('\n')+'\n'+match[0]+'\nauctionResonanceScan;',context);
+ const scan=vm.runInNewContext(['commitScanScores','reviewRecommendation','reviewedRows','reviewSnapshotFields','signalCondition','annotateSignalConditions','learningSignalExtra'].map(helper).join('\n')+'\n'+match[0]+'\nauctionResonanceScan;',context);
+ const smooth=vm.runInNewContext(helper('scoreSmoothOf')+'\nscoreSmoothOf;',context);
+ context.scoreSmoothOf=(...args)=>{if(args[2])events.smoothPreviews++;return smooth(...args);};
  return {scan,S,events};
 }
 function attachOpeningReceipts(S){
@@ -138,7 +138,7 @@ test('Friday recovered auction and Monday stock quotes never mix; internal tick 
  S.auction.date='20261106';
  const r=await scan({board:'all',max:2,internal:true,force:true});
  assert.ok(r.auctionEvidence,JSON.stringify({result:r,events}));
- assert.equal(r.auctionEvidence.status,'stale-auction-snapshot');
+ assert.equal(r.auctionEvidence.status,'stale-auction-snapshot');assert.equal(events.smoothWrites,0);
  assert.equal(r.auctionEvidence.eligibleForAuctionEvidence,false);
  assert.equal(r.items.length,2,'sector-only read-only observations can remain visible');
  assert.ok(r.items.every(x=>x.auctionPct===null&&x.auctionInputStatus==='sector-only'));
@@ -157,6 +157,7 @@ test('an internal scan cannot notify or log recommendations with missing candida
  S.stocks[0].quoteAt=null;S.stocks[1].canNotify=false;
  const result=await scan({board:'all',max:2,internal:true,force:true});
  assert.equal(result.items.length,2,'unverified candidates remain visible for observation');
+ assert.equal(events.smoothWrites,0);
  assert.equal(events.logged,0);assert.equal(events.pushed,0);
 });
 test('dated cache alone cannot authorize a matched shortlist and missing flows cannot masquerade as zero',async()=>{
@@ -221,4 +222,28 @@ test('public browser route does not pass hidden internal flag; server scheduler 
  assert.match(scheduler,/minute >= 9 \* 60 \+ 30/);
  assert.match(scheduler,/Date\.now\(\)-S\.stocksAt > 120000/);
  assert.match(scheduler,/await auctionResonanceScan\(\{force:true,max:40,board:'all',internal:true\}\)/);
+});
+
+test('withdrawn auction score pass cannot write EMA, publish or log after a dependency changes',async()=>{
+ for(const cause of ['version','auction','sectors','roles','pool','day','clock']){
+  const {scan,S,events}=engine();attachOpeningReceipts(S);
+  events.onRead=()=>{
+   if(cause==='version')S.stocksVersion='d'.repeat(64);
+   if(cause==='auction')S.auction={...S.auction};
+   if(cause==='sectors')S.sectors=S.sectors.slice();
+   if(cause==='roles')S.ztBySector={};
+   if(cause==='pool')S.ztPool=[];
+   if(cause==='day')S.ztDay='20261109';
+   if(cause==='clock')events.elapsed=14001;
+  };
+  const r=await scan({force:true,internal:true});
+  assert.equal(events.smoothWrites,0,cause);assert.equal(r.status,'computing',cause);
+  assert.equal(events.logged,0);assert.equal(events.pushed,0);
+ }
+});
+
+test('auction cache cannot outlive role groups or their date',async()=>{
+ const {scan,S,events}=engine();
+ await scan();S.ztBySector={};await scan();S.ztDay='20261109';await scan();await scan();
+ assert.equal(events.computed,3);
 });

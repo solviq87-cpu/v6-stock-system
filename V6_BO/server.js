@@ -15216,16 +15216,22 @@ async function auctionResonanceScan(opts = {}) {
     return Math.round(n) + '';
   };
   const sourceBatch=S.stocks, sourceAt=S.stocksAt, sourceVersion=S.stocksVersion;
-  const batchCurrent=()=>S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
+  const auction=S.auction,sectors=S.sectors,auctionDay=auction?.date,phase=auction?.phase,entries=auction?.strong;
+  const limitPool=S.ztPool,roles=S.ztBySector,roleDay=S.ztDay;
+  let validUntil=Infinity;
+  const batchCurrent=()=>{
+    const at=Date.now();
+    return at>=now&&at<=validUntil&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion&&
+      S.ztPool===limitPool&&S.ztBySector===roles&&S.ztDay===roleDay&&S.auction===auction&&S.sectors===sectors&&auction?.date===auctionDay&&auction?.phase===phase&&auction?.strong===entries;
+  };
   const awaitingBatch=()=>({asOf:now,board,status:'computing',completeForScope:false,count:null,items:[],note:'全市场行情已更新，等待同批策略结果'});
   const cache = _auctionResonanceCache.get(board) || { ts: 0, data: null, busy: false, max: 0 };
-  const cacheMatches=cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion;
-  if (!force && cacheMatches && cache.data && cache.max >= max && (now - cache.ts) < AUCTION_RESONANCE_CACHE_MS) {
+  const cacheMatches=cache.limitPool===limitPool&&cache.roles===roles&&cache.roleDay===roleDay&&cache.auction===auction&&cache.sectors===sectors&&cache.auctionDay===auctionDay&&cache.phase===phase&&
+    cache.entries===entries&&now>=cache.ts&&now<=cache.validUntil&&cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion;
+  if ((!force || cache.busy) && cacheMatches && cache.data && cache.max >= max && (now - cache.ts) < AUCTION_RESONANCE_CACHE_MS) {
     return {...cache.data,items:cache.data.items.slice(0,max),count:Math.min(cache.data.items.length,max)};
   }
-  if (cache.busy) {
-    return (cacheMatches&&cache.data) || awaitingBatch();
-  }
+  if (cache.busy) return awaitingBatch();
   cache.busy = true;
   _auctionResonanceCache.set(board, cache);
   try {
@@ -15267,6 +15273,15 @@ async function auctionResonanceScan(opts = {}) {
       candidates.push({ stock: s, auc, sector });
     }
 
+    // Prior opening snapshots remain historical evidence. A timer must not
+    // write an EMA sample or dispatch a result once a contributing tick expires.
+    const staged=internal?new Map():null;
+    const {QUOTE_NOTIFY_MAX_AGE_MS,quoteUseEligibility}=require('./src/core/quote-observation-view');
+    const recent=stock=>Number.isSafeInteger(stock.quoteAt)&&stock.quoteAt>0&&stock.quoteAt<=now&&
+      now-stock.quoteAt<=QUOTE_NOTIFY_MAX_AGE_MS;
+    for(const {stock} of candidates)if(recent(stock))
+      validUntil=Math.min(validUntil,stock.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS);
+    if(!batchCurrent())return awaitingBatch();
     const scored = candidates.map(({ stock, auc, sector }) => {
       const code = stock.code, name = stock.name;
       const sectorRow = (S.sectors || []).find(s => s.name === sector);
@@ -15326,7 +15341,7 @@ async function auctionResonanceScan(opts = {}) {
 
       score = Math.max(0, Math.min(100, Math.round(score)));
       // ln：磁滞平滑+持续性趋势（rawScore=本秒原始分，score=EMA 平滑分，trend=惯性方向）
-      const _sm = scoreSmoothOf(code, score, !internal);
+      const _sm = scoreSmoothOf(code, score, true, staged&&opening&&auctionEvidence.eligibleForAuctionEvidence&&quoteUseEligibility(stock,now).canNotify?staged:null);
 
       // jy 轮：auczt 双口径并列——当日封板概率 + 次日+3%命中率。
       const probToday = (auc && S.auction && S.auction.ztProbMap && S.auction.ztProbMap[code])
@@ -15454,6 +15469,8 @@ async function auctionResonanceScan(opts = {}) {
       note: `【${boardLabel}】扫描 ${stocks.length} 只，候选 ${candidates.length} 只，展示 TOP ${top.length}；竞价分+板块强度+近5日净流入+近3日回撤综合评分。板块视图（lf）：先看板块竞价强度，再取板块内未封板可买票。`
     };
     if(!batchCurrent())return awaitingBatch();
+    if(staged?.size&&!commitScanScores(staged,batchCurrent))return awaitingBatch();
+    Object.assign(cache,{limitPool,roles,roleDay,auction,sectors,auctionDay,phase,entries,validUntil});
     cache.ts = now; cache.data = data; cache.max = max;
     cache.batch=sourceBatch;cache.batchAt=sourceAt;cache.batchVersion=sourceVersion;
     rememberMarketScan('auction',board,data);
@@ -15974,14 +15991,7 @@ async function intradayStrongScan(opts = {}) {
           note:'行情、必需指标或名册覆盖不完整，未能确认命中数'};
       }
     }
-    if(staged?.size){
-      for(const [code,entry] of staged){
-        const current=_scoreHist.get(code);
-        if(current!==entry.original||JSON.stringify(current)!==entry.before)return waiting();
-      }
-      if(!batchCurrent())return waiting();
-      for(const [code,entry] of staged)_scoreHist.set(code,entry.next);
-    }
+    if(staged?.size&&!commitScanScores(staged,batchCurrent))return waiting();
     cache.internal=internal;cache.rosterVersion=rosterVersion;
     cache.validUntil=validUntil;cache.day=session.day;cache.live=session.trading;
     data.invalidQuote=rejected;
@@ -16322,6 +16332,15 @@ function aKillOf(rows) {
 // scoreSmoothOf：EMA 平滑（新分 = 0.55×当前 + 0.45×历史 EMA，分钟级噪声被 damping；30 分钟未见重置）；
 // trendOf：近 5 次 EMA 的斜率 → 走强/走平/转弱 ——「下一秒还行不行」由惯性是否在回答，而非单秒快照。
 const _scoreHist = new Map();
+function commitScanScores(staged,batchCurrent) {
+  for(const [code,entry] of staged){
+    const current=_scoreHist.get(code);
+    if(current!==entry.original||JSON.stringify(current)!==entry.before)return false;
+  }
+  if(!batchCurrent())return false;
+  for(const [code,entry] of staged)_scoreHist.set(code,entry.next);
+  return true;
+}
 function scoreSmoothOf(code, raw, dryRun = false) {
   const now = Date.now();
   const original=_scoreHist.get(code), staged=dryRun?arguments[3]:null;
