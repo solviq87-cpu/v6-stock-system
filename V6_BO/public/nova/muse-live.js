@@ -505,7 +505,7 @@ function analysisPanel(d){
   '<label>历史日线核查 <select id="focusDate" aria-label="历史日线核查"><option value="">选择交易日</option></select></label><div id="focusBody" aria-live="polite"></div>','span12');
 }
 let focusTurn=0;
-function wireHistory(code,rows){
+function wireHistory(code,rows,volumeMAUnit){
  const select=$('#focusDate'),body=$('#focusBody');
  if(!select)return;
  focusTurn++;body.textContent='';
@@ -519,7 +519,13 @@ function wireHistory(code,rows){
    const data=await api('/api/kline-marks?code='+code+'&date='+date);
    if(t!==focusTurn||turn!==request)return;
    if(data.code!==code||dateOf(data.asOf)!==date||dateOf(data.focus?.date)!==date||typeof data.focus?.brief!=='string')throw Error();
-   body.textContent=date+' · '+data.focus.brief+' · '+(data.flowWhy||'仅展示当日简析');
+   const bar=rows.find(row=>row.date===date);
+   if(!bar)throw Error();
+   const metrics=[['开盘',num(bar.open,' 元')],['最高',num(bar.high,' 元')],['最低',num(bar.low,' 元')],['收盘',num(bar.close,' 元')],
+    ['成交量',num(bar.volumeShares,' 股')],['实际成交额',num(bar.amountYuan,' 元')],['换手率',num(bar.turnover,'%')],
+    ...[5,10,20].map(n=>[n+' 日均量',num(volumeMAUnit==='shares'&&bar.periodComplete===true?bar['volumeMA'+n]:null,' 股')])];
+   body.innerHTML='<p>'+text(date)+' · '+text(data.focus.brief)+' · '+text(data.flowWhy||'仅展示当日简析')+'</p>'+
+    '<p>日线前复权 · 均量包含所选交易日 · 金额排除估算值</p>'+kv(metrics);
   }catch{if(t===focusTurn&&turn===request)body.textContent='没有可核实的同股同日日线简析，请重新选择。'}
  };
 }
@@ -572,7 +578,7 @@ async function loadChart(period,end='',stack=[]){
     vm:k.volumeMAUnit==='shares'&&r.periodComplete===true?[r.volumeMA5,r.volumeMA10,r.volumeMA20]:null};
   });
   series={data,dates:k.rows.map(r=>r.date),total:data.length,n:Math.min(data.length,{day:36,month:24,year:14}[period])};
-  if(period==='day')wireHistory(code,k.rows);
+  if(period==='day')wireHistory(code,k.rows,k.volumeMAUnit);
   const meta=k.dataQuality;
   $('#kBasis').textContent=k.rows[0].date+' 至 '+last+' · '+(meta?.source||'来源未知')+' · 接收 '+stamp(meta?.receivedAt)+
    (meta?.amountMethod==='close-times-volume-estimate'?' · 仅有估算金额，未按实际成交额展示':'')+
