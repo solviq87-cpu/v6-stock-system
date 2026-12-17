@@ -130,7 +130,7 @@ const modules={
  notify:['C07','C11','C25','C39'],settings:['C36','C13','C14','C15','C16','C34','C35'],
  radar:['C38'],twin:['C33','C26','C31','C32']
 };
-let moduleId=null,moduleFlight=null;
+let moduleId=null,moduleFlight=null,selectionFlight=null;
 function visitModule(id){
  const dest=Object.keys(modules).find(c=>modules[c].includes(id));
  if(!dest)return;
@@ -502,7 +502,7 @@ function go(id,back=false){
  closeKlineFull();
  if(!back&&cur!==id)navStack.push({id:cur,top:main.scrollTop||scrollY,pool:selectedPool,code:current,origin,moduleId,poolQuery,poolGroup,poolLevel,poolOrder});
  if(!back&&id==='review'){selectedPool='limits';poolQuery='';poolGroup='';poolLevel='';poolOrder='original'}
- moduleFlight?.abort();poolFlight?.abort();selection=[];cur=id;request++;chartTurn++;series=null;closeSearch();closeSheet();renderNav();
+ moduleFlight?.abort();poolFlight?.abort();selectionFlight?.abort();selection=[];cur=id;request++;chartTurn++;series=null;closeSearch();closeSheet();renderNav();
  main.scrollTop=0;scrollTo(0,0);
  if(id==='command'&&navStack.length)void poll();
  if(id==='stock'&&current)return detail(current);
@@ -550,10 +550,36 @@ function selectPool(id){
  if(id!==selectedPool){poolQuery='';poolGroup='';poolLevel='';poolOrder='original'}
  selectedPool=id;go('pick')
 }
+async function mountSelection(){
+ const host=$('#selectionWorkspace');
+ if(!host)return;
+ selectionFlight?.abort();
+ selectionFlight=new AbortController();
+ const {signal}=selectionFlight,snapshot=state;
+ try{
+  const {createCommandSelection,selectionCommandDay}=await import('./command-selection.mjs');
+  if(signal.aborted||!host.isConnected)return;
+  const day=selectionCommandDay(snapshot);
+  const panel=createCommandSelection({state:snapshot,signal,role:'view',
+   api:(path,opts={})=>{
+    const url=new URL(path,location.href);
+    if(url.origin!==location.origin||(opts.method||'GET')!=='GET'||opts.body!=null||
+      !(url.pathname==='/api/selection-command/context'||
+        url.pathname==='/api/opportunity-radar'&&url.searchParams.get('view')==='market-frame'))
+     throw Error('仅可读取已有筛选依据');
+    return api(path,{signal});
+   },
+   selectStock:(code,row)=>{
+    if(!signal.aborted&&row?.code===code&&row.commandDay===day&&row.commandObservation===true)
+     openStock(code,{...row,fromPool:'一句话选股',poolSource:'已接收候选',why:row.selectionWhy});
+   }});
+  host.replaceChildren(panel);
+ }catch{if(!signal.aborted)host.textContent='选股查询暂不可用，请重新打开股票池。'}
+}
 function poolCard(){
  const def=POOLS.find(p=>p[0]===selectedPool);
  const tabs=POOLS.map(([id,name])=>'<button class="btn sm '+(id===selectedPool?'':'ghost')+'" data-pool="'+id+'" onclick="selectPool(this.dataset.pool)">'+text(name)+'</button>').join(' ');
- return card('股票池 · '+text(def?.[1]),text(def?.[2])+' · 仅查阅，不发信号。','<details><summary>切换股票池</summary><div class="acts">'+tabs+'</div></details><div id="poolBody" aria-live="polite">核对数据中…</div>','span12');
+ return card('股票池 · '+text(def?.[1]),text(def?.[2])+' · 仅查阅，不发信号。','<div id="selectionWorkspace"></div><details><summary>切换股票池</summary><div class="acts">'+tabs+'</div></details><div id="poolBody" aria-live="polite">核对数据中…</div>','span12');
 }
 // Re-read only the archived first page on request. The original evidence stays
 // pinned even if a new scan is published while the comparison is in flight.
@@ -688,6 +714,32 @@ function sourceReviewDetails(items,day,known){
   (leaders.join('')||'<p>没有可核对的组内角色依据。</p>')+
   (pending.length?'<details id="reviewRolesPending"><summary>逐股查看角色待判原因与原值</summary>'+pending.join('')+'</details>':'')+'</details>';
 }
+function trendDetails(r){
+ const e=r.trendEvidence;
+ const bound=e&&e.code===r.code&&Number.isSafeInteger(r.quoteAt)&&r.quoteAt>0&&e.quoteAt===r.quoteAt&&
+  Number.isSafeInteger(e.computedAt)&&e.computedAt>=e.quoteAt&&e.computedAt<=Date.now();
+ const days=bound&&!e.proxy&&Number.isFinite(r.fund3dSum)&&Array.isArray(e.days)&&e.days.length===3&&e.days.every((d,i)=>d&&
+  typeof d.date==='string'&&dateOf(d.date)===d.date&&(!i||e.days[i-1].date<d.date)&&d.unit==='CNY'&&Number.isFinite(d.main)&&
+  d.source&&d.source===e.days[0].source&&Number.isSafeInteger(d.retrievedAt)&&d.retrievedAt>0&&d.retrievedAt<=e.quoteAt)
+  &&e.days[2].date===dateOf(e.historyThrough)&&
+  +(e.days.reduce((n,d)=>n+d.main,0)/10000).toFixed(0)===r.fund3dSum?e.days:null;
+ const basis=days?'三日供应商估算':bound&&e.proxy?'量价代理，未核实资金流入':r.fundSource==='ths'?'同花顺主动净买':
+  Number.isFinite(r.fund3dSum)?'三日汇总，缺原始明细':'资金依据待核验';
+ return '<details class="trend-proof"><summary>趋势依据 · '+text(r.code)+'</summary>'+
+  '<p>'+text(r.why||'缺入池说明')+'</p>'+kv([
+   ['原始报价',stamp(r.quoteAt)],['计算时间',stamp(bound?e.computedAt:null)],
+   ['通道',text(r.channel)],['趋势评分',num(r.trendScore)],['5日乖离',num(r.dev,'%')],
+   ...[5,20,60].map(n=>[n+'日均线',num(r['ma'+n],' 元')]),
+   ['20日涨幅',num(r.r20,'%')],['距60日高点回撤',num(r.dd60,'%')],['20日平均振幅',num(r.amp20,'%')],
+   ['近8日小阳',num(r.yang8,' 天')],['最长连涨',num(r.runMax,' 天')],
+   ['KDJ',text(r.kdj?.txt)],['分型',text(r.fenxing?.last)],['量价',text(r.volPrice?.kind)],
+   ['历史来源',text(bound?e.historySource:null)],['历史截至',text(bound?e.historyThrough:null)],
+   ['历史接收',stamp(bound?e.historyReceivedAt:null)],['资金依据',basis],
+   ['三日净额（万元，取整）',num(r.fund3dSum)],['同花顺主动净买',num(r.thsNetAmt,' 元')]
+  ])+(days?days.map(d=>'<p>'+text(d.date)+' · '+text(d.source)+' · '+num(d.main,' 元')+
+   '<br>源时点 '+stamp(d.sourceTimestamp)+' · 接收 '+stamp(d.retrievedAt)+'</p>').join(''):
+   '<p>缺同股同报价的完整三日明细，不据此确认连续流入。</p>')+'</details>';
+}
 function poolReadout(data,def,box){
  const archive=def[0]==='limits',day=dateOf(data.snapshotDay);
  const scope=closedPoolArchiveState(data,state.closeSession?.day);
@@ -737,7 +789,7 @@ function poolReadout(data,def,box){
   const value=r=>Number.isFinite(r[poolOrder])?r[poolOrder]:-Infinity;
   if(poolOrder!=='original')subset.sort((a,b)=>value(b)-value(a));
   $('#poolCount').textContent='筛选结果 '+subset.length+' / '+selection.length+' · 价格为入池记录，详情报价另列';
-  $('#poolRows').innerHTML=subset.map(r=>'<div class="kv">'+link(r,'pool')+'<span>'+(archive?levelLabel(archivedLevel(r))+' · ':'')+text(r.sector)+' · '+num(r.price,' 元')+' · '+num(r.pct,'%')+'</span></div>').join('');
+  $('#poolRows').innerHTML=subset.map(r=>'<div class="kv">'+link(r,'pool')+'<span>'+(archive?levelLabel(archivedLevel(r))+' · ':'')+text(r.sector)+' · '+num(r.price,' 元')+' · '+num(r.pct,'%')+'</span></div>'+(def[0]==='trend'?trendDetails(r):'')).join('');
  }
  if(level)level.onchange=paint;
  find.oninput=group.onchange=order.onchange=paint;paint();
@@ -862,12 +914,12 @@ function render(){
   const rows=(snapshot?.items||[]).filter(row=>valid(row?.code));
   main.querySelectorAll('#radarLinks button').forEach((b,i)=>b.onclick=()=>openRadarStock(b.dataset.code,{...rows[i],radarDay:snapshot.day}));
  }
- if($('#poolBody'))readPool();
+ if($('#poolBody')){readPool();void mountSelection();}
  mountPanel();
 }
 function openStock(code,context){
  if(!valid(code))return;
- const selected=context?.radar===true&&context.code===code?context:context==='comparison'?comparisonRows().find(r=>r.code===code):context==='pool'?selection.find(r=>r.code===code):context==='yes'?review().find(r=>r.code===code):null;
+ const selected=(context?.radar===true||context?.commandObservation===true)&&context.code===code?context:context==='comparison'?comparisonRows().find(r=>r.code===code):context==='pool'?selection.find(r=>r.code===code):context==='yes'?review().find(r=>r.code===code):null;
  if(cur!=='stock')navStack.push({id:cur,top:main.scrollTop||scrollY,pool:selectedPool,moduleId,poolQuery,poolGroup,poolLevel,poolOrder});
  origin=selected||null;current=code;go('stock',true);
 }

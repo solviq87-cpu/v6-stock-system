@@ -61,6 +61,27 @@ function verifiedRows(input,{day,now,code}={}){
  return rows.sort((a,b)=>dayOf(a.date).localeCompare(dayOf(b.date))).slice(-WINDOW);
 }
 
+// Use the same dated three-session inputs in trend pools and radar. Neither
+// a late cache fill nor a future quote can authorize a previous decision.
+function trendFundWindow(input,stock,bars,now=Date.now()){
+ const code=stock?.code,stamp=stock?.quoteAt;
+ if(!validTime(stamp)||!validTime(now)||stamp>now||typeof code!=='string'||!/^\d{6}$/.test(code)||
+    !Array.isArray(bars)||bars.length<3||!Array.isArray(input)||input.length<3)return null;
+ const day=currentDay(stamp);
+ if(stock.tradeDate!=null&&dayOf(stock.tradeDate)!==day)return null;
+ const recent=verifiedRows(input,{code,day,now:stamp})?.slice(-3);
+ if(!recent||recent.length!==3)return null;
+ const {assessDailyBarFinality}=require('./a-share-calendar');
+ const {dailyEvidenceAvailable}=require('./kline-source-continuity');
+ for(const [i,row] of recent.entries()){
+  row.date=dayOf(row.date);
+  if(row.date!==dayOf(bars.at(i-3)?.date)||!finite(row.main)||!dailyEvidenceAvailable(row,row.retrievedAt)||
+     !assessDailyBarFinality(row.date,{observedAt:row.retrievedAt,now:stamp}).usable||
+     row.sourceTimestamp!=null&&row.sourceTimestamp<Date.parse(row.date+'T15:00:00+08:00'))return null;
+ }
+ return recent;
+}
+
 function currentDay(now){return validTime(now)?new Date(now+28800000).toISOString().slice(0,10):null;}
 function newerReceipt(rows,previous){
  if(!previous?.length)return true;
@@ -238,4 +259,4 @@ function inspectWindow({code,day,asOf,rows,calendarFile}={},read){
   receivedAt:Math.max(...window.map(r=>r.retrievedAt)),sourceTimes:window.map(r=>r.sourceTimestamp??null),
   evidenceHash:require('./research-workspace-store').digest(window)};
 }
-module.exports={createFundHistoryCache,verifiedRows,consistentNetBuckets,inspectThreeSessionFunds,createThreeSessionInspector,REFRESH_MS,WINDOW};
+module.exports={createFundHistoryCache,verifiedRows,trendFundWindow,consistentNetBuckets,inspectThreeSessionFunds,createThreeSessionInspector,REFRESH_MS,WINDOW};

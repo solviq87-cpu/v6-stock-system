@@ -4,8 +4,7 @@
 const A=require('../../analysis');
 const {createHash}=require('node:crypto');
 const {createSettledDailyResearchFilter,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('../core/kline-source-continuity');
-const {verifiedRows}=require('../core/fund-history-cache');
-const {assessDailyBarFinality}=require('../core/a-share-calendar');
+const {trendFundWindow}=require('../core/fund-history-cache');
 const {batchDiscoveryCodes}=require('../core/monitor-capacity');
 const {signalFamily}=require('../server/opportunity-radar');
 const {markRule}=require('../core/radar-rule-execution');
@@ -126,13 +125,8 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
     bars=rows.map(b=>pick(b,barFields));
     // The cache may be revised between admission and evaluation. Recheck
     // the actual receipt and identity at the quote, including in-place edits.
-    const rawFunds=getFundDays(q.code);
-    const recent=verifiedRows(rawFunds,{code:q.code,day:today,now:q.quoteAt})?.slice(-3)
-     .map(r=>({...r,date:r.date.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3')}));
-    if(recent?.length===3&&recent.every((r,i)=>r.date===bars.at(i-3).date&&
-       Number.isFinite(r.main)&&dailyEvidenceAvailable(r,r.retrievedAt)&&
-       assessDailyBarFinality(r.date,{observedAt:r.retrievedAt,now:q.quoteAt}).usable&&
-       (r.sourceTimestamp==null||r.sourceTimestamp>=Date.parse(r.date+'T15:00:00+08:00')))){
+    const recent=trendFundWindow(getFundDays(q.code),q,bars,now);
+    if(recent){
      funds=recent.map(r=>({...pick(r,['date','main','retrievedAt','sourceTimestamp']),source:r.source||r.upstream}));
     }
    }

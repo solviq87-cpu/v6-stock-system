@@ -810,6 +810,13 @@ body.frame table.excl-tbl td,body.frame table.excl-tbl th{white-space:normal;min
 @media(max-width:820px){.stock-hero .ind-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
 body.frame .stock-hero .ind-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
 body.frame.land .stock-hero .ind-strip{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+#selectionWorkspace{margin-bottom:12px;overflow-wrap:anywhere}
+#selectionWorkspace :is(input,select,button,textarea){max-width:100%;min-width:0;white-space:normal;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px}
+#selectionWorkspace :is(.fy-inline,.fy-toolbar){display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#selectionWorkspace .fy-toolbar input{flex:1 1 260px}
+#selectionWorkspace .fy-command-stock{display:grid;gap:5px;text-align:left;width:100%}
+#selectionWorkspace .fy-muted{color:var(--muted)}
+#selectionWorkspace button:disabled{opacity:.5}
 </style>
 <style>
 /* Keep every period and zoom button reachable when the chart rotates inside a phone. */

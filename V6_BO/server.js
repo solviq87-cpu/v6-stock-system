@@ -5912,8 +5912,8 @@ async function rebuildPool({follow = false} = {}) {
   // 东财资金接口被限流（fundDays 为空）时批量拉同花顺兜底，避免整池都退化成"量价代理·限流中"
   let thsTrend = null;
   // 只对「本来会退化成量价代理」的股票取同花顺（东财三日缺失 且 当日主力净流入不为正），不发无谓请求
-  const lackFund = t2.filter(({ s }) => {
-    const fd = S.fundDays.get(s.code);
+  const lackFund = t2.filter(({ s, k }) => {
+    const fd = require('./src/core/fund-history-cache').trendFundWindow(S.fundDays.get(s.code),s,k.rows);
     return !(fd && fd.length >= 3) && !((s.mainInflow || 0) > 0);
   });
   if (lackFund.length) {
@@ -6050,7 +6050,8 @@ async function rebuildPool({follow = false} = {}) {
   const trendRej = { cap: 0, jumpy: 0, other: 0 };
   for (const { s, k } of t2) {
     const thsF = thsTrend && thsTrend.get(s.code);
-    const t = A.trendPoolCheck({ rows: require('./src/core/kline-score-rows').reportedAmountRows(k.rows,k,2), fundDays: S.fundDays.get(s.code), price: s.price, mainInflow: s.mainInflow, thsNetAmt: thsF && currentThsSnapshot(thsF) ? thsF.netAmt : null, floatCap: s.floatCap, code: s.code, name: s.name });
+    const trendFunds=require('./src/core/fund-history-cache').trendFundWindow(S.fundDays.get(s.code),s,k.rows);
+    const t = A.trendPoolCheck({ rows: require('./src/core/kline-score-rows').reportedAmountRows(k.rows,k,2), fundDays: trendFunds, price: s.price, mainInflow: s.mainInflow, thsNetAmt: thsF && currentThsSnapshot(thsF) ? thsF.netAmt : null, floatCap: s.floatCap, code: s.code, name: s.name });
     if (t && !t.ok && (t.capOk === false || t.jumpy)) {
       if (t.capOk === false) trendRej.cap++;
       if (t.jumpy) trendRej.jumpy++;
@@ -6079,13 +6080,13 @@ async function rebuildPool({follow = false} = {}) {
       const prob = +calibratedProb(probRaw * 100).toFixed(0);
       // ── 资金情况（2026-10-01 加细）：以前只有一句"资金流入"，看不出强弱 ──
       //    现在给出「净额 + 占成交比 + 连续流入天数」，这三个才是判断"真买还是假买"的依据。
-      const mainPctTxt = (s.mainPct != null && s.mainPct !== 0) ? `占成交${(+s.mainPct).toFixed(1)}%` : null;
-      const streakTxt = (s.inflowStreakMin > 0) ? `连续${s.inflowStreakMin}日净流入` : null;
+      const mainPctTxt = Number.isFinite(s.mainPct) ? `占成交${(+s.mainPct).toFixed(1)}%` : null;
+      const streakTxt = (Number.isFinite(s.inflowStreakMin) && s.inflowStreakMin > 0) ? `连续${s.inflowStreakMin}分钟净流入` : null;
       const fundDetail = [mainPctTxt, streakTxt].filter(Boolean).join('·');
       const fundTxt = t.fund3dSum != null
         ? `近3日主力净流入${Math.round(t.fund3dSum)}万${fundDetail ? '（' + fundDetail + '）' : ''}`
         : t.source === 'ths' ? `同花顺主动净买${Math.round((t.thsNetAmt || 0) / 1e4)}万${fundDetail ? '（' + fundDetail + '）' : ''}`
-        : (t.proxy ? '资金流接口限流中，量价代理判定为有资金参与' : '当日主力净流入为正');
+        : (t.proxy ? '缺少可核验的直接资金记录，按量价代理判断' : '当日主力净流入为正');
       // why 差异化（2026-09-30）：以前 41 只票共用一句模板（"沿5日线上行…属多头趋势未破坏的
       // 回踩中继形态"），一字不差 —— 用户说「怎么都是那些」，一半是这个观感造成的。
       // 现在按它【真实处在的位置】说不同的话：多头排列主升 / 中长趋势向上 / 中期刚转强。
@@ -6142,6 +6143,10 @@ async function rebuildPool({follow = false} = {}) {
       ...reviewSnapshotFields(s),
         code: s.code, name: s.name, price: s.price, pct: s.pct,
         ma5: t.ma5, dev: t.dev, fund3dSum: t.fund3dSum,
+        trendEvidence:{code:s.code,quoteAt:s.quoteAt,computedAt:Date.now(),channel:t.channel,
+          historyThrough:k.rows.at(-1)?.date,historyReceivedAt:k.receivedAt,historySource:k.src,
+          proxy:t.proxy,days:trendFunds?.map(r=>({date:r.date,main:r.main,source:r.source||r.upstream,
+            retrievedAt:r.retrievedAt,sourceTimestamp:r.sourceTimestamp,unit:'CNY'}))??null},
         // 中期趋势（面板据此显示"它站在哪条线上、离高点多远"）
         ma20: t.ma20, ma60: t.ma60, aboveMa20: t.aboveMa20, aboveMa60: t.aboveMa60,
         dd60: t.dd60, r20: t.r20, trendScore: t.trendScore,
@@ -6165,7 +6170,7 @@ async function rebuildPool({follow = false} = {}) {
           t.capYi != null ? `流通市值${t.capYi >= 1000 ? (t.capYi / 1000).toFixed(1) + '千亿' : t.capYi + '亿'}` : null,
           t.steadyRun ? `📶连涨${t.runMax}天` : (t.smallYang ? '📶小阳为主' : null),
           t.amp20 != null ? `日均振幅${t.amp20}%` : null,
-          t.source === 'ths' ? '资金流入(同花顺主动净买)' : t.proxy ? '资金流入(量价代理·限流中)' : t.fund3dSum != null ? '三日主力净流入' : '当日主力流入'].filter(Boolean)
+          t.source === 'ths' ? '资金流入(同花顺主动净买)' : t.proxy ? '量价代理(缺直接资金证据)' : t.fund3dSum != null ? '三日主力净流入' : '当日主力流入'].filter(Boolean)
       });
       // CONDITION_EVIDENCE_BEGIN
       annotateSignalConditions(trend[trend.length-1],'rebuildPool.trend',[
@@ -7414,7 +7419,7 @@ async function tick() {
       // ⛔ 同上：原写 `s.pct < A.limitPctOf(...) - 0.25`（容差 0.25 是这一路自己的松紧要求，保留），
       //   但限幅规则与新股无限制期必须走同一个入口。
       if (k && k.rows && k.rows.length >= 25 && (s.mainInflow || 0) > 0 && !A.isNearLimitUp(s.code, s.name, s.pct, 0.25)) {
-        const tr = strategies.run(()=>A.trendCheck({ rows: k.rows, fundDays: S.fundDays.get(s.code), price: s.price }));
+        const tr = strategies.run(()=>A.trendCheck({ rows: k.rows, fundDays: require('./src/core/fund-history-cache').trendFundWindow(S.fundDays.get(s.code),s,k.rows), price: s.price }));
         if (tr) {
           const ts = S.trendState.get(s.code) || { belowMa5: !tr.aboveMa5, aboveTicks: 0, belowHigh: !tr.brokeHigh, highTicks: 0, firedMa5: false, firedHigh: false };
           const priorTrendState = {...ts};
@@ -26013,7 +26018,7 @@ function handle(req, res, u, body) {
         } catch {}
       }
       if (!rows) continue;
-      const t = A.trendPoolCheck({ rows, fundDays: S.fundDays.get(s.code), price: s.price, mainInflow: s.mainInflow, floatCap: s.floatCap, code: s.code, name: s.name });
+      const t = A.trendPoolCheck({ rows, fundDays: require('./src/core/fund-history-cache').trendFundWindow(S.fundDays.get(s.code),s,rows), price: s.price, mainInflow: s.mainInflow, floatCap: s.floatCap, code: s.code, name: s.name });
       if (!t || !(t.smallYang || t.steadyRun)) continue;
       out.push({
         code: s.code, name: s.name, price: s.price, pct: +(+s.pct).toFixed(2),

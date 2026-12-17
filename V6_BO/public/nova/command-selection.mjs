@@ -383,11 +383,11 @@ export function evaluateSelectionCommand(command, {state = {}, flowContext = nul
   }
   ranked.sort((a, b) => b.commandValue - a.commandValue || a.code.localeCompare(b.code));
   const items = ranked.slice(0, query.limit);
-  const status = items.length ? (missing || conflicting ? 'partial' : 'observed') : conflicting ? 'evidence-conflict' : missing ? 'data-missing' : 'no-match';
+  const status = !rows.length ? 'data-missing' : items.length ? (missing || conflicting ? 'partial' : 'observed') : conflicting ? 'evidence-conflict' : missing ? 'data-missing' : 'no-match';
   const base = `${day} · 已接收候选 ${rows.length} 只 · 题材匹配 ${matched.length} 只 · 依据完整 ${matched.length - missing - conflicting} 只`;
   const missingText = missing ? `；${missing} 只缺少${Object.keys(missingConditions).length?Object.keys(missingConditions).join('、')+'的原值、单位或时点':query.metric === 'flow' ? '完整 ' + query.days + ' 个交易日的资金日期、数值或来源' : metricNames[query.metric] + '依据'}` : '';
   return {ok: true, status, query, day, items, coverage: {observed: rows.length, matched: matched.length, missing, conflicting, filtered,missingConditions,ranked: ranked.length},
-    message: base + missingText + (conflicting ? `；${conflicting} 只存在报价证据冲突，已排除` : '') +(filters.length?'；已逐项核对 '+filters.length+' 个附加条件，排除 '+filtered+' 只':'')+ (items.length ? `；在依据完整的样本中返回前 ${items.length} 只。` : missing || conflicting ? '，暂不生成排名。' : '；没有满足本次条件的标的。'),
+    message: !rows.length ? day+' · 尚无可核验的同日候选，无法判断命中或生成排名。' : base + missingText + (conflicting ? `；${conflicting} 只存在报价证据冲突，已排除` : '') +(filters.length?'；已逐项核对 '+filters.length+' 个附加条件，排除 '+filtered+' 只':'')+ (items.length ? `；在依据完整的样本中返回前 ${items.length} 只。` : missing || conflicting ? '，暂不生成排名。' : '；没有满足本次条件的标的。'),
     scope: '当前已接收候选池，非全市场排名', canTrade: false};
 }
 

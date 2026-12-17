@@ -106,3 +106,19 @@ test('an older-day query and a clock-regressed response never overwrite newer ca
  assert.equal(await other.read('600000',{day:'2026-11-26'}),old);
  assert.equal(cache.get('600000'),old);
 });
+
+test('trend consumers use the original quote cutoff, fixed dates and one stock without mutating cache',()=>{
+ const {trendFundWindow}=require('../src/core/fund-history-cache');
+ const now=at('2026-12-04'),stock={code:'600000',quoteAt:now-1000};
+ const input=rows('2026-12-03',stock.quoteAt,3),bars=input.map(({date})=>({date}));
+ input[0].date='20261201';input[0].main=0;
+ const prior=structuredClone(input),window=trendFundWindow(input,stock,bars,now);
+ assert.equal(window[0].date,'2026-12-01');assert.equal(window[0].main,0);
+ assert.deepEqual(input,prior);
+ for(const patch of [{code:'600001'},{receivedAt:now},{main:null},{withdrawn:true},{retrievedAt:now},
+  {sourceTimestamp:at('2026-12-01','14:57:00')},{date:'2026-11-30'}]){
+  assert.equal(trendFundWindow([{...input[0],...patch},...input.slice(1)],stock,bars,now),null);
+ }
+ assert.equal(trendFundWindow(input,{...stock,quoteAt:now+1},bars,now),null);
+ assert.equal(trendFundWindow(input,stock,bars.slice(1),now),null);
+});
