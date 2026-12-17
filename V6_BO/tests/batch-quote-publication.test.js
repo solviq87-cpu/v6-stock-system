@@ -439,3 +439,31 @@ test('未选择监控诊断的调用不写入拒绝归因',async()=>{
  assert.equal(result.length,0);
  assert.equal(rejected.size,0);
 });
+
+test('重点监控按供应商最终发布时钟计数，备用救回、冲突和过期分列，不泄漏名单',async()=>{
+ const requested=codes(5);
+ const h=harness({primary:async()=>[
+  quote(requested[0],start-15000,{receivedAt:start}),
+  quote(requested[1],start-15001,{receivedAt:start}),
+  quote(requested[2]),quote(requested[2],start,{price:11}),
+  quote(requested[3]),quote('000099')],
+  secondary:async(ids,c)=>{c.advance(1);return ids.filter(k=>k===requested[0]||k===requested[1]).map(k=>quote(k,start,{quoteSource:'tencent'}))}});
+ const report=()=>h.api.backoffStats().focusQuotes;
+ assert.equal(report().eastmoney.coveragePct,null);
+ const rows=await h.api.fetchBatchSnapshot(requested,{monitor:true});
+ assert.equal(rows.length,3);
+ const stats=report(),a=stats.eastmoney,b=stats.tencent;
+ assert.deepEqual([a.requested,a.inWindow,a.staleAtReceipt,a.expiredWaiting,a.conflict,a.noRow,a.coveragePct],[5,1,1,1,1,1,20]);
+ assert.deepEqual([b.requested,b.inWindow,b.noRow,b.coveragePct,b.batches],[4,2,2,50,1]);
+ assert.equal(JSON.stringify(stats).includes('000001'),false);
+ assert.equal(a.asOf,start+2);
+ await h.api.fetchBatchSnapshot(requested);
+ assert.equal(report().eastmoney.batches,1);
+});
+test('重点监控只保留最近128批且无返回不计成功',async()=>{
+ const h=harness({primary:async(ids,c)=>c.now()===start?[quote(ids[0])]:[],secondary:async()=>[]});
+ await h.api.fetchBatchSnapshot(['000001'],{monitor:true});h.advance(1);
+ for(let i=0;i<128;i++)await h.api.fetchBatchSnapshot(['000001'],{monitor:true});
+ const r=h.api.backoffStats().focusQuotes.eastmoney;
+ assert.deepEqual([r.batches,r.requested,r.inWindow,r.noRow,r.coveragePct,r.consecutiveEmpty],[128,128,0,128,0,128]);
+});

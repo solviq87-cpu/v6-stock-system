@@ -154,6 +154,25 @@ async function diagnostics(host,signal){
   if(signal.aborted)return;
   const sources=d.backoff?.marketRequests;
   if(!Array.isArray(sources))throw Error('缺少来源状态');
+  const focusReadout=provider=>{
+   if(!['tencent','eastmoney'].includes(provider))return '';
+   const q=d.backoff?.focusQuotes?.[provider],count=v=>Number.isSafeInteger(v)&&v>=0;
+   const label='<h4>重点股 · 最近最多 128 批</h4>';
+   if(!q||!q.batches)return label+'<p>无可核实的重点股批次，覆盖率未知。</p>';
+   const reasons=['inWindow','conflict','staleAtReceipt','expiredWaiting','invalid','noRow','unavailable'];
+   if(!count(q.batches)||q.batches>128||!count(q.requested)||q.requested===0||
+      !count(q.asOf)||!q.asOf||!count(d.at)||q.asOf>d.at||
+      !count(q.consecutiveEmpty)||q.consecutiveEmpty>q.batches||
+      !reasons.every(key=>count(q[key]))||reasons.reduce((sum,key)=>sum+q[key],0)!==q.requested||
+      Math.round(10000*q.inWindow/q.requested)/100!==q.coveragePct)
+    return label+'<p>时点或分母不一致，暂不显示覆盖率。</p>';
+   const rate=n=>num(Math.round(10000*n/q.requested)/100,'%');
+   return label+kv([['最后发布核对',stamp(q.asOf)],['逻辑批次',num(q.batches)],['请求股次',num(q.requested)],
+    ['发布时窗内股次',num(q.inWindow)],['15 秒时窗覆盖',num(q.coveragePct,'%')],['到达已过期',num(q.staleAtReceipt)],
+    ['汇总等待过期',num(q.expiredWaiting)],['过期率',rate(q.expiredWaiting+q.staleAtReceipt)],['冲突',num(q.conflict)],['冲突率',rate(q.conflict)],['其他无效',num(q.invalid)],
+    ['缺行',num(q.noRow)],['请求不可用股次',num(q.unavailable)],['窗口内连续无有效报价批次',num(q.consecutiveEmpty)]])+
+    '<p>各源按实际请求股次统计。备用只补缺口，不能直接比较主备覆盖率。时窗内不保证可交易或获准发送。</p>';
+  };
   const breaker=c=>!c?'未知':c.probing?'正在试读':c.resumeAt==null?'未熔断':
    !Number.isSafeInteger(d.at)?'时点未知':d.at<c.resumeAt?'暂停请求':'等待下一次普通请求试读';
   host.innerHTML='<h3>行情请求与排队</h3><p class="hint">'+stamp(d.at)+' · 本进程启动以来的传输统计。熔断暂停结束后仅用下一次普通请求试读，仍须遵守来源冷却。传输恢复不能证明行情有效。</p>'+
@@ -165,7 +184,7 @@ async function diagnostics(host,signal){
      ['本地拦截次数',num(s.measurement?.circuit?.refused)],['传输恢复次数',num(s.measurement?.circuit?.recoveries)],
      ['允许试读时点',s.measurement?.circuit?.resumeAt===null?'未安排':stamp(s.measurement?.circuit?.resumeAt)],
      ['连续传输任务失败',num(s.measurement?.recent?.consecutiveFailures)],['提交至发起 P95',num(s.measurement?.recent?.queueP95Ms,' 毫秒')],
-     ['发起至结束 P95',num(s.measurement?.recent?.transportP95Ms,' 毫秒')]])+'</details>').join('')+
+     ['发起至结束 P95',num(s.measurement?.recent?.transportP95Ms,' 毫秒')]])+focusReadout(s.provider)+'</details>').join('')+
     '<h3>日线检查</h3>'+kv([['丢弃',num(d.dayGuard?.dropped)],['复权不一致',num(d.dayGuard?.adjMismatch)],['未核实',num(d.dayGuard?.unverified)],['无快照',num(d.dayGuard?.noSnap)]]);
  }catch(e){if(!signal.aborted)host.textContent='诊断未取得 · '+e.message}
 }

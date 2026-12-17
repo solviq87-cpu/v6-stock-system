@@ -1322,6 +1322,7 @@ function dayGuardStats() {
 // 2026-10-27 自检：退避/并发观测（供 server.js runDataAccuracyMonitor 采集，纯只读、不改任何取数行为）
 function backoffStats() {
   return {
+    focusQuotes:focusQuoteSummary(),
     emRateTriggers: _emRateTriggers,
     emRateLastAt: _emRateLastAt,
     emRateCooldownLeft: marketRequests.state(EM).cooldownLeftMs,
@@ -1614,16 +1615,20 @@ async function fetchBatchSnapshot(codes) {
   // Tick-local diagnostics only. Do not attach rejected rows to the published
   // array or persist private watch identities. A successful rescue wins.
   const rejected=fastMonitor?arguments[1]?.rejected:null;
-  const reject=(row,conflict=false)=>{
-    if(!rejected)return;
-    const old=rejected.get(row.code);
-    if(conflict||row.sourceConflict===true||row.quoteSourceConflict===true||row.conflict===true||
-       row.quoteStatus==='conflict'||row.evidenceStatus==='conflict')rejected.set(row.code,'conflict');
-    else if(row.quoteFreshness==='stale'&&old!=='conflict'){
-      const arrival=batchQuoteAtPublication(row,row.receivedAt);
-      if(arrival.quoteFreshness==='recent-unverified')rejected.set(row.code,'expiredWaiting');
-      else if(!old||old==='invalid')rejected.set(row.code,'staleAtReceipt');
-    }else if(!old)rejected.set(row.code,'invalid');
+  const quality=fastMonitor?{eastmoney:new Map(),tencent:new Map()}:null;
+  const reject=(row,conflict=false,provider=row.quoteSource)=>{
+    if(!quality)return;
+    const kind=conflict||row.sourceConflict===true||row.quoteSourceConflict===true||row.conflict===true||
+     row.quoteStatus==='conflict'||row.evidenceStatus==='conflict'?'conflict':
+     row.quoteFreshness!=='stale'?'invalid':
+     batchQuoteAtPublication(row,row.receivedAt).quoteFreshness==='recent-unverified'?'expiredWaiting':'staleAtReceipt';
+    const mark=map=>{
+      const old=map.get(row.code);
+      if(old==='conflict'||old==='expiredWaiting'&&kind!=='conflict'||old==='staleAtReceipt'&&kind==='invalid')return;
+      map.set(row.code,kind);
+    };
+    if(rejected)mark(rejected);
+    if(Object.hasOwn(quality,provider)&&quality[provider].has(row.code))mark(quality[provider]);
   };
   let lastError, restriction;
   const refresh = now => {
@@ -1641,7 +1646,7 @@ async function fetchBatchSnapshot(codes) {
     for (const row of rows) {
       if (!row || !allowed.has(row.code)) continue;
       const current = batchQuoteAtPublication(row, now);
-      if (current.quoteFreshness !== 'recent-unverified') {if(provider!=='research')reject(current);continue;}
+      if (current.quoteFreshness !== 'recent-unverified') {if(provider!=='research')reject(current,false,provider);continue;}
       // A wrong source label cannot establish recovery of the primary route.
       const blocked = provider !== 'research' && current.quoteSource !== provider ||
         ['synthetic','simulated','mock','fixture','testSample','sourceConflict','quoteSourceConflict','conflict'].some(k => row[k] === true) ||
@@ -1653,13 +1658,15 @@ async function fetchBatchSnapshot(codes) {
           (blocked || current.quoteSource !== prior.row.quoteSource || evidenceFields.some(k => !Object.is(current[k] ?? null, prior.row[k] ?? null)))) prior.blocked = prior.contradiction = true;
     }
     for (const [code, result] of observations) {
-      if (result.blocked) {if(provider!=='research')reject(result.row,result.contradiction);continue;}
+      if (result.blocked) {if(provider!=='research')reject(result.row,result.contradiction,provider);continue;}
       const current = result.row, previous = chosen.get(code);
+      if(quality&&provider!=='research')quality[provider].set(code,'inWindow');
       if (!previous || (previous.quoteSource === current.quoteSource && current.quoteAt > previous.quoteAt)) chosen.set(code, current);
     }
   };
   const fetchMissing = async (provider, fetchRows, wanted) => {
     if (!wanted.length) return;
+    if(quality)for(const code of wanted)quality[provider].set(code,'noRow');
     if (provider === 'tencent') for (const code of wanted) txAttempted.add(code);
     try {
       const rows = await fetchRows(wanted,provider==='tencent'&&fastMonitor?{monitor:true}:undefined), now = Date.now();
@@ -1668,6 +1675,7 @@ async function fetchBatchSnapshot(codes) {
     } catch (e) {
       if(e?.code==='MARKET_RESTRICTED')restriction ||= e;
       lastError = e;
+      if(quality)for(const code of wanted)quality[provider].set(code,'unavailable');
       batchQuoteWarn(provider, wanted, classifyNetErr(String(e && e.message || e)));
     }
   };
@@ -1694,7 +1702,9 @@ async function fetchBatchSnapshot(codes) {
     }
   }
   // One clock for the entire published batch, after every request/backup read.
-  refresh(Date.now());
+  const publishedAt=Date.now();
+  refresh(publishedAt);
+  if(quality)recordFocusQuotes(quality,publishedAt);
   if(rejected)for(const [code,row] of chosen)if(row.canTrade===true||row.canNotify===true)rejected.delete(code);
   if (!chosen.size && (restriction || lastError)) throw restriction || lastError;
   return requested.map(code => chosen.get(code)).filter(Boolean);
@@ -1718,6 +1728,34 @@ function batchQuoteAtPublication(row, now) {
   // infer a fresh notification grant from trading eligibility.
   return { ...row, quoteFreshness, canTrade: row?.canTrade === true && recent,
     ...(row?.canNotify!==undefined?{canNotify:row.canNotify===true&&recent}:{}) };
+}
+// One observation per supplier and logical monitor batch, including a
+// possible second pass for newly expired rows. No symbol or raw payload is
+// retained. This does not change provider credentials or dispatch policy.
+const focusWindows={eastmoney:[],tencent:[]};
+function recordFocusQuotes(quality,asOf){
+  for(const [provider,window] of Object.entries(focusWindows)){
+    const current=quality[provider];
+    if(!current.size)continue;
+    const counts={requested:current.size,inWindow:0,conflict:0,staleAtReceipt:0,expiredWaiting:0,invalid:0,noRow:0,unavailable:0};
+    for(const reason of current.values())counts[reason]++;
+    if(asOf<window.at(-1)?.asOf)window.length=0;
+    window.push({asOf,counts});
+    if(window.length>128)window.shift();
+  }
+}
+function focusQuoteSummary(){
+  const result={};
+  for(const [provider,window] of Object.entries(focusWindows)){
+    const sums={batches:window.length,asOf:window.at(-1)?.asOf??null,consecutiveEmpty:0,coveragePct:null};
+    for(const {counts} of window){
+      for(const [key,count] of Object.entries(counts))sums[key]=(sums[key]??0)+count;
+      sums.consecutiveEmpty=counts.inWindow?0:sums.consecutiveEmpty+1;
+    }
+    if(sums.requested)sums.coveragePct=Math.round(10000*sums.inWindow/sums.requested)/100;
+    result[provider]=sums;
+  }
+  return result;
 }
 function batchQuoteWarn(provider, codes, reason) {
   // Only bounded public stock identifiers and fixed reason classes; no raw URL/error body.
