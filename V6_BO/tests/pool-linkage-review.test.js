@@ -46,6 +46,10 @@ test('unknown board levels never become first-board candidates and known stages 
  assert.deepEqual(Array.from(h.c.scanYiEr(),x=>x.code),['600004']);
  const relay=h.c.scanLianbanRelay();assert.deepEqual(Array.from(relay,x=>x.level).sort(),[2,3]);
  assert.ok(relay.every(x=>x.targetLevel===x.level+1));
+ assert.ok(relay.every(x=>x.maxLb===null));
+ assert.match(relay.find(x=>x.level===3).why,/市场最高板待核验/);
+ h.S.ztPool[5].streakCont=false;
+ assert.deepEqual(Array.from(h.c.scanLianbanRelay(),x=>x.level),[3]);
 });
 test('equal-ranked relay candidates remain deterministic across provider ordering',()=>{
  const h=harness(10),a=Array.from(h.c.scanYiEr(),x=>x.code);h.S.ztPool.reverse();

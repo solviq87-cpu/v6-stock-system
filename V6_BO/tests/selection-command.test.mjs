@@ -383,3 +383,32 @@ test('bounded nested grammar refuses unknown nodes, duplicated evidence, in-grou
  const original='组合【旧式】任一：评分前3且股价<9元且股价>20元且排除ST';
  const old=parseSelectionCommand(original);assert.equal(old.ok,true);assert.equal(old.raw,original);assert.equal(old.tree,undefined);
 });
+
+test('command funds reject foreign, withdrawn, late and contradictory evidence before projection',()=>{
+ for(const patch of [{code:'600002'},{symbol:'600002'},{fundsConflict:true},{withdrawn:true},
+  {knownAt:now+1},{availableAt:now+1},{upstream:'other'},{fundsUnit:'shares'},{mainInflow:999}]){
+  const args=scenario(),cache=args.server.fundDays.get('600001');
+  Object.assign(cache[2],patch);
+  args.flowContext=commandSelectionContext(args.server,{day,days:5,now,isTradingDay});
+  assert.equal(args.flowContext.coverage.complete,2,JSON.stringify(patch));
+  const result=evaluateSelectionCommand('近5日主力净流入前5的芯片股',{...args,now});
+  assert.deepEqual(result.items.map(r=>r.code),['600002']);
+  assert.equal(result.status,'partial');
+ }
+});
+test('an invalid duplicate cannot leave an apparently unique good match or leak next-day receipts',()=>{
+ const {server}=scenario(),cache=server.fundDays.get('600001');
+ cache.push({...cache[0],withdrawn:true});
+ server.fundDays.get('600002')[0].retrievedAt=now+86400000;
+ const result=commandSelectionContext(server,{day,days:5,now:now+86400000,isTradingDay});
+ assert.equal(result.coverage.complete,1);
+ for(const code of ['600001','600002'])assert.equal(result.flowHistory[code].some(r=>r.date===dates[0]),false);
+});
+
+test('no verifiable candidate rows cannot be described as a checked negative result',()=>{
+ const result=evaluateSelectionCommand('精选评分前3',{state:{marketClock:{day},pool:[]},now});
+ assert.equal(result.status,'data-missing');
+ assert.equal(commandSelectionContext({candidatePool:[]},{day,days:5,now,isTradingDay}).status,'data-missing');
+ assert.match(result.message,/无法判断命中/);
+ assert.deepEqual(result.items,[]);
+});

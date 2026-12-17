@@ -22805,6 +22805,10 @@
     "path": "V6_BO/docs/validation/digital-twin-20261211/review-case-test-history-20261214/manifest.json",
     "sha256": "20fb527c58407afb71512545a463fb233fb2fe31ccaaca0eccac7af95693d689"
   },
+  "historicalInteractionWorkbenchBindings20261217": {
+    "path": "V6_BO/docs/validation/digital-twin-20261211/interaction-source-history-20261217/manifest.json",
+    "sha256": "50e73bdb06dd3d1c6db0f7501b783b874cffcde10b44adffb94369f369736cb6"
+  },
   "historicalDailyPickReviewBindings20261213": {
     "path": "V6_BO/docs/validation/digital-twin-20261211/review-source-history-20261213/manifest.json",
     "sha256": "a139a47e4c42837fc3fb789c681055cc7c2716bc3a22a40dc0a08f4d3d1cbb25"

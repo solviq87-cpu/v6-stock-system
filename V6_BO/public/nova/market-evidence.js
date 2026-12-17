@@ -78,11 +78,31 @@ export function projectForwardTracking(payload,code,{now=Date.now()}={}) {
     return {...empty,state:'invalid',note:'跟踪证据协议不完整或不可信，已停止展示收益数值。'};
   }
   const entries=[],seen=new Set();
+  if(!Number.isFinite(now)||now<=0||now>=8e15||Date.parse(payload.asOf+'T16:00:00+08:00')>now||
+     (payload.observedAt!==undefined&&(!Number.isFinite(payload.observedAt)||payload.observedAt>now||
+      payload.observedAt<Date.parse(payload.asOf+'T16:00:00+08:00'))))
+    return {...empty,state:'invalid',note:'观察时点超出回看范围或无效，已停止展示收益数值。'};
+  const first=new Map(),conflicts=new Set();
+  for(const item of payload.records){
+    if(item?.symbol!==code||typeof item.signalId!=='string')continue;
+    const signature=JSON.stringify([item.signalDate,item.signalAt,item.baselineClose,item.system,item.cohort,
+      item.forwardRegistration,Array.isArray(item.windows)?item.windows.map(w=>[w?.tradingDays,w?.status,w?.targetDate,w?.priceReturnPct]):null]);
+    if(first.has(item.signalId)&&first.get(item.signalId)!==signature)conflicts.add(item.signalId);
+    else first.set(item.signalId,signature);
+  }
   for(const record of payload.records) {
     if(!record||record.symbol!==code||!validDay(record.signalDate)||record.signalDate>payload.asOf||
        typeof record.signalId!=='string'||!record.signalId.trim()||record.signalId.length>200||
        seen.has(record.signalId)||!Array.isArray(record.windows)||record.windows.length!==horizons.length||
        !finite(record.baselineClose)||record.baselineClose<=0)continue;
+    if(conflicts.has(record.signalId)){
+      seen.add(record.signalId);
+      entries.push({signalId:record.signalId,date:'日期待核对',system:'同编号冲突',cohort:'待核对',
+        windows:horizons.map(days=>({days,state:'unknown',label:'证据冲突',pct:null,date:null}))});
+      continue;
+    }
+    if(record.signalAt!==undefined&&(!Number.isFinite(record.signalAt)||record.signalAt<Date.parse(record.signalDate+'T16:00:00+08:00')||
+       record.signalAt>(payload.observedAt??now)))continue;
     const windows=[];
     for(let index=0;index<horizons.length;index++) {
       const window=record.windows[index],days=horizons[index];
@@ -99,15 +119,15 @@ export function projectForwardTracking(payload,code,{now=Date.now()}={}) {
         pct:null,date:plausibleDate?window.targetDate:null});
     }
     seen.add(record.signalId);
-    entries.push({signalId:short(record.signalId,200),date:record.signalDate,
+    entries.push({baselineClose:record.baselineClose,signalAt:record.signalAt??null,signalId:short(record.signalId,200),date:record.signalDate,
       system:short(record.system,60)||'来源未知',cohort:short(record.cohort,80)||'条件组未知',windows});
   }
   if(!entries.length)return {...empty,asOf:payload.asOf,
     note:'没有与这只股票代码匹配的冻结信号，不能套用其他股票或本次涨跌幅。'};
-  return {state:'available',asOf:payload.asOf,entries:entries.slice(0,8),totalSignals:entries.length,
+  return {state:'available',observedAt:payload.observedAt??null,asOf:payload.asOf,entries,totalSignals:entries.length,
     observed:entries.reduce((count,entry)=>count+entry.windows.filter(window=>window.state==='observed').length,0),
     unresolved:entries.reduce((count,entry)=>count+entry.windows.filter(window=>window.state!=='observed').length,0),
-    note:'基于冻结信号日收盘价的未复权价格变化，非可成交净收益；来源与指纹未在浏览器独立认证，不可作为策略有效性结论。'};
+    note:(conflicts.size?'同一冻结编号证据冲突，相关收益待核对。':'')+'基于冻结信号日收盘价的未复权价格变化，非可成交净收益；来源与指纹未在浏览器独立认证，不可作为策略有效性结论。'};
 }
 
 // Provenance-first, read-only interpretation of existing server dashboard rows.
@@ -452,6 +472,11 @@ const badQuote=r=>['sourceConflict','quoteSourceConflict','conflict','synthetic'
  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt'].some(k=>r?.[k]!=null)||
  ['conflict','conflicting','unknown','future','invalid','retracted','withdrawn','revoked','invalidated','superseded','expired'].includes(r?.evidenceStatus)||['conflict','future'].includes(r?.quoteStatus)||
  /simulat|synthetic|mock|fixture|imported|readonlybackup/i.test([r?.quoteMode,r?.mode,r?.quoteSource].filter(Boolean).join(' '));
+// A fresh-looking timestamp cannot promote a delayed or rejected source
+// to the independent current-price slot. Preserve the original record below.
+const rejectedCurrent=q=>q.delayed===true||q.isDelayed===true||!!q.missingReason||!!q.quoteMissingReason||
+ [q.quoteMode,q.mode,q.evidenceStatus,q.quoteFreshness,q.freshness,q.quoteSource,q.quoteProvider].some(v=>
+  typeof v==='string'&&/(?:^|[-_:/\.\s])(?:delay|delayed|stale|expired)(?:$|[-_:/\.\s])/i.test(v.trim()));
 export function projectCardPrices(row={},q=null,now=Date.now()){
  const at=row.vendorQuoteAt??row.quoteAt??row.quoteTimestamp;
  const t=priceTime(at)&&at<=now?at:null;
@@ -467,8 +492,8 @@ export function projectCardPrices(row={},q=null,now=Date.now()){
   receivedAt:priceTime(row.receivedAt)&&row.receivedAt<=now?row.receivedAt:null,day:validDay(day)?day:null,source,priceBasis:basis,
   status:bad?'原记录待核验':row.historicalClose||row.pickSource||now-t>15000?'历史/入选快照（非当前行情）':'原记录（非独立当前行情）'};
  let reason='尚无独立当前源端报价';
- if(q?.code===row.code){
-  if(badQuote(q)||/histor|research|carried|cost/i.test([q.quoteMode,q.mode].filter(Boolean).join(' ')))reason='独立报价来源冲突或无效';
+ if(typeof q?.code==='string'&&/^\d{6}$/.test(q.code)&&q.code===row.code){
+  if(badQuote(q)||rejectedCurrent(q)||/histor|research|carried|cost/i.test([q.quoteMode,q.mode].filter(Boolean).join(' ')))reason='独立报价来源冲突或无效';
   else if(!finite(q.price)||q.price<=0||!quoteText(q.quoteSource)||!priceTime(q.quoteAt)||!priceTime(q.receivedAt)||
    q.quoteAt>q.receivedAt||q.receivedAt>now||q.tradeDate!==chinaDay(q.quoteAt)||q.tradeDate!==chinaDay(now)||
    q.quoteStatus!=='recent-unverified'||currentBasis!==null&&currentBasis!=='unadjusted'||

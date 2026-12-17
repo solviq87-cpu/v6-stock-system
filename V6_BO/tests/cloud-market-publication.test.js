@@ -144,3 +144,17 @@ test('a partial universe cannot advance the prior collection or saved generation
  assert.equal(after.consumerVersion,before.consumerVersion);assert.equal(h.ingested.length,1);
  assert.equal(after.status,'missing-data');assert.equal(after.consecutiveFailures,1);
 });
+test('listing supplement honors the current Tencent denial without blocking later clean rounds',async t=>{
+ const h=harness(t);let supplements=0,source='tencent';
+ h.c.supplementMarketListings=async(_roster,input)=>{supplements++;return input;};
+ h.c.em.fetchAllStocks=async options=>{
+  if(source)await options.onBatch([],{provider:source,outcome:'restricted',attemptEndedAt:now});
+  return rows();
+ };
+ await h.c.refreshAllStocks();
+ assert.equal(supplements,0);
+ source='eastmoney';await h.c.refreshAllStocks();
+ assert.equal(supplements,1);
+ source=null;await h.c.refreshAllStocks();
+ assert.equal(supplements,2);
+});

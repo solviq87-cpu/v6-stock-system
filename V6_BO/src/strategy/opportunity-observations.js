@@ -3,7 +3,8 @@
 // No extra provider calls, future daily closes, new probability or model weight.
 const A=require('../../analysis');
 const {createHash}=require('node:crypto');
-const {createSettledDailyResearchFilter,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('../core/kline-source-continuity');
+const {createSettledDailyResearchFilter,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('../core/kline-source-continuity');
+const {trendFundWindow}=require('../core/fund-history-cache');
 const {batchDiscoveryCodes}=require('../core/monitor-capacity');
 const {signalFamily}=require('../server/opportunity-radar');
 const {markRule}=require('../core/radar-rule-execution');
@@ -66,7 +67,7 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
  const admitted=new Set(batchDiscoveryCodes({rows:quotes,receivedAt:now,now}));
  const candidates=new Map();for(const r of candidateRows||[]){if(!candidates.has(r?.code))candidates.set(r?.code,[]);candidates.get(r?.code).push(r);}
  const settled=createSettledDailyResearchFilter(now),today=new Date(now+28800000).toISOString().slice(0,10);
- function prepare(input){
+ function admission(input){
   // A synchronous prepared snapshot supplies BOTH cache identity and execution.
   // No object-identity shortcut for mutable K-line or fund cache rows.
   const q=pick(input,quoteFields),admittedHere=admitted.has(q.code),blocked=A.isJunkName(q.name||'')||q.suspended===true||q.tradable===false;
@@ -79,18 +80,39 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
   const earlyWindow=Number.isFinite(q.pct)&&q.pct>=-1&&q.pct<2;
   const eligible=!blocked&&(admittedHere||sealed||native.length>0||earlyWindow)&&
    (native.length>0||[q.amount,q.turnover,q.floatCap].every(Number.isFinite)&&q.amount>=2e8&&q.turnover>=2&&q.turnover<=15&&q.floatCap>=35e8);
+  return {q,admittedHere,blocked,sealed,native,earlyWindow,eligible};
+ }
+ function prepare(input){
+  const {q,admittedHere,blocked,sealed,native,earlyWindow,eligible}=admission(input);
   let bars=null,funds=null,original=[],historyRejected=false,
    patternRows=[],patternContext=null,patternRejected=false,adjustedShapes=false,patternReason=eligible?'history-missing':'evaluator-not-eligible';
   const shapeConfig=patternConfig(),noLimit=A.hasNoLimit(q.code);
   if(eligible){
-   const snapshot=getHistory(q.code),settledRows=snapshot?settled(snapshot).filter(b=>b.date<today):[],rows=settledRows.slice(-61),shapeRows=settledRows.slice(-80);
+   const snapshot=getHistory(q.code);
+   // Keep the two original lookbacks independent. Dropping a revoked tail
+   // and silently moving the window back one session can recreate an old hit.
+   const raw=Array.isArray(snapshot?.rows)?snapshot.rows:[];
+   const ordered=raw.every((b,i)=>typeof b?.date==='string'&&(!i||raw[i-1].date<b.date));
+   const prior=ordered?raw.filter(b=>b.date<today):[];
+   const shapeRows=prior.slice(-80),rows=shapeRows.slice(-61);
    if(snapshot!=null){
+    const cutoff=Math.min(now,q.quoteAt);
+    const timely=r=>dailyEvidenceAvailable(r,cutoff)&&
+     ['observedAt','receivedAt'].every(k=>r[k]==null||Number.isSafeInteger(r[k])&&r[k]<=cutoff);
+    const validWindow=window=>{
+     if(!ordered||!timely(snapshot)||!window.every(timely))return false;
+     const page={...snapshot,rows:window};
+     if(raw.at(-1)?.date>=today){delete page.complete;delete page.finalized;}
+     return settled(page).length===window.length;
+    };
+    const shapeValid=validWindow(shapeRows);
+    const trendValid=shapeValid||rows.length<shapeRows.length&&validWindow(rows);
     // Public quote prices are unadjusted. Legacy absent metadata stays
     // uncertified; an explicit conflict or withdrawal cannot supply a price.
-    historyRejected=!dailyKlineMetadataValid(snapshot,{expectedBasis:'unadjusted',rows})||
+    historyRejected=!trendValid||!dailyKlineMetadataValid(snapshot,{expectedBasis:'unadjusted',rows})||
      ![snapshot,...rows].every(r=>historyIdentityValid(r,q.code))||!rows.every(historyPricesValid);
-    adjustedShapes=providerShapeHistory(snapshot,shapeRows,q.code,now);
-    patternRejected=!adjustedShapes&&(!dailyKlineMetadataValid(snapshot,{expectedBasis:'unadjusted',rows:shapeRows})||
+    adjustedShapes=shapeValid&&providerShapeHistory(snapshot,shapeRows,q.code,now);
+    patternRejected=!shapeValid||!adjustedShapes&&(!dailyKlineMetadataValid(snapshot,{expectedBasis:'unadjusted',rows:shapeRows})||
      ![snapshot,...shapeRows].every(r=>historyIdentityValid(r,q.code)));
     // The 80-bar identity covers the original 61-bar tail as well. Encode each
     // scalar once, retaining the existing bounded cache-key budget.
@@ -101,8 +123,12 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
    }
    if(!historyRejected&&rows.length>=27){
     bars=rows.map(b=>pick(b,barFields));
-    const rawFunds=getFundDays(q.code),recentFunds=Array.isArray(rawFunds)?rawFunds.slice(-3):[];
-    if(recentFunds.length===3&&recentFunds.every((r,i)=>r&&typeof r.date==='string'&&r.date<=today&&(!i||recentFunds[i-1].date<r.date)))funds=recentFunds.map(r=>pick(r,['date','main']));
+    // The cache may be revised between admission and evaluation. Recheck
+    // the actual receipt and identity at the quote, including in-place edits.
+    const recent=trendFundWindow(getFundDays(q.code),q,bars,now);
+    if(recent){
+     funds=recent.map(r=>({...pick(r,['date','main','retrievedAt','sourceTimestamp']),source:r.source||r.upstream}));
+    }
    }
    // A candidate from a different original print remains in its owning
    // candidate archive; it must not be relabelled as this print's match.
@@ -112,7 +138,7 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
     .filter(c=>c.label).slice(0,24);
   }
   const key=patternRejected||(historyRejected&&!adjustedShapes)?null:contextKey([today,adjustedShapes,quoteFields.map(k=>q[k]),admittedHere,blocked,sealed,earlyWindow,eligible,
-   funds?.map(r=>[r.date,r.main]),noLimit,shapeConfig.glueSpread,shapeConfig.volRatio,patternReason,patternContext,
+   funds?.map(r=>[r.date,r.main,r.source,r.retrievedAt,r.sourceTimestamp]),noLimit,shapeConfig.glueSpread,shapeConfig.volRatio,patternReason,patternContext,
    original.map(c=>[c.label,c.quoteAt,c.version]),
    native.map(s=>[s.type,s.logic,s.risk,s.invalidWhen,s.version,s.signalId,s.conditionIdentity])]);
   function run(checks){
@@ -130,7 +156,7 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
     const priorHigh20=Math.max(...bars.slice(-20).map(b=>b.high));
     if(markRule(checks,'radar/prior-high',admittedHere&&q.price>priorHigh20&&hygiene.capOk===true&&!A.trendVerdict(hygiene,'强势').jumpy))add('prior-high','trend','原趋势条件：突破前高','当前原始报价超过原趋势口径（含昨日）的前高 '+priorHigh20+'；参考K线截至 '+bars.at(-1).date+'。',null,'报价不再高于原参考前高，或参考行情/公司行为发生修订');
     if(markRule(checks,'radar/small-up',gentle&&earlyWindow&&tr?.aboveMa5&&tr.up3&&tr.shrinkUp))add('small-up','latent','原连续小阳线观察','沿用原trendCheck连续上涨、缩量且站在均线之上的条件；不是买入信号。',null,'不再满足连续上涨、缩量或均线条件');
-    if(markRule(checks,'radar/flow-trend',gentle&&tr?.aboveMa5&&tr.fund3d))add('flow-trend','funds','原三日资金与均线观察','原资金记录连续三日为正且原趋势条件站上均线。','资金统计为供应商口径，不认定真实机构交易。','资金记录不连续、转负或价格失守均线');
+    if(funds&&markRule(checks,'radar/flow-trend',gentle&&tr?.aboveMa5&&tr.fund3d))add('flow-trend','funds','原三日资金与均线观察','原趋势条件站上均线，三日资金净流入（元） '+funds.map(r=>r.date+' '+r.main).join('、')+'，来源 '+funds[0].source+'，末次接收 '+new Date(Math.max(...funds.map(r=>r.retrievedAt))).toISOString(),'资金统计为供应商口径，不认定真实机构交易。','资金记录不连续、转负或价格失守均线');
    }
    if(markRule(checks,'radar/limit-observation',sealed))add('limit-observation','relay','涨停及连板观察','当前报价满足原涨停判据；板位与晋级研究沿用原连板模块。','涨停不代表可以买到；四连板及以上仍受原策略排除规则约束。','打开涨停、停牌、风险变化或报价过期');
    for(const c of original)add('original-'+c.label,'resonance',c.label,'同日原候选策略 '+c.label+'，原策略报价 '+new Date(c.quoteAt).toISOString()+'。','各策略可能共享同一行情，不能按命中数量提高事实置信度。','原候选撤销、跨交易日或相应证据失效');
@@ -140,6 +166,7 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
   return {key,run,eligible};
  }
  const evaluate=(q,checks)=>prepare(q).run(checks);
+ evaluate.requiresHistory=q=>admission(q).eligible;
  evaluate.prepare=prepare;
  evaluate.contextFor=q=>prepare(q).key;
  return evaluate;

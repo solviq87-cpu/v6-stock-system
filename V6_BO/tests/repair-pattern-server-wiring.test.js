@@ -192,6 +192,7 @@ test('actual retained unadjusted evidence reaches a bounded original planner dra
   x.state.ztPool = Array.from({length: 80}, (_, index) => stock({code: String(601000 + index), mainInflow: 2e7}));
   x.state.sectors = [{name: '电子', pct: 3}];
   x.state.fundDays = new Map([['600001', observedRows.slice(-3).map(row => ({date: row.date,
+    code:'600001',source:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',retrievedAt:initialTime-2000,
     main: 2e7, super: 1e7, big: 1e7, mid: -1e7, small: -1e7}))]]);
   const NP = serverRequire('./nextplan'), planCalls = [];
   Object.assign(x.context, {
@@ -663,6 +664,8 @@ test('confirmation regression uses the original correction priority and only byp
       }, options: {repairPatternEvent: {eventId: pending.eventId}}};
     }
   } : originalRequire(id);
+  await x.context.washTrendScan({interactive:true,force:true});
+  assert.equal(x.calls.push.length,0,"a page cannot flush even priority corrections");
   await x.scan();
   const sent = x.calls.push.map(([, , options]) => options.repairPatternEvent?.eventId).filter(Boolean);
   assert.equal(sent.length, 3);

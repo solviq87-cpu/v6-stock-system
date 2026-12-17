@@ -23,17 +23,23 @@ function ok(name, cond, extra) {
 
 console.log('── A. 静态：降级链与导出 ──');
 
-// 1) fetchKline 东财判死分支：原来只试腾讯就 return，腾讯一挂整函数在熔断期内是死的
-ok('fetchKline 东财熔断分支也走同花顺兜底',
-  /if \(emKlineDown\(\)\) \{[\s\S]{0,400}?fetchKlineTx[\s\S]{0,300}?fetchKlineThs[\s\S]{0,200}?\}/.test(s));
-
-// 2) fetchKline catch 分支（东财抛错）：腾讯 → 同花顺
-ok('fetchKline catch 分支为 腾讯→同花顺 三级',
-  /\} catch \(e\) \{[\s\S]{0,100}?_emKlineBad\(\);[\s\S]{0,300}?fetchKlineTx[\s\S]{0,250}?fetchKlineThs/.test(s));
-
-// 3) fetchKline 东财「返回空但没抛错」分支：也要有同花顺
-ok('fetchKline 东财返回空分支为 腾讯→同花顺',
-  /东财返回空（没抛错）也要有数据[\s\S]{0,400}?fetchKlineTx[\s\S]{0,250}?fetchKlineThs/.test(s));
+// Test the real fallback loop with controlled failures before external reads.
+async function verifyFallbackRoutes(){
+  const core=s.slice(s.indexOf('async function _fetchKlineCore('),s.indexOf('\n}',s.indexOf('async function _fetchKlineCore('))+2);
+  for(const [mode,label] of Object.entries({'down': 'fetchKline 东财熔断分支也走同花顺兜底', 'throw': 'fetchKline catch 分支为 腾讯→同花顺 三级', 'empty': 'fetchKline 东财返回空分支为 腾讯→同花顺'})){
+    const calls=[];let bad=0;
+    const scan=require('node:vm').runInNewContext(core+'\n_fetchKlineCore',{
+      emKlineDown:()=>mode==='down',_emKlineBad:()=>bad++,
+      fetchKlineEM:async()=>{calls.push('em');if(mode==='throw')throw Error('offline');return {rows:[]};},
+      fetchKlineTx:async()=>{calls.push('tx');return null;},
+      fetchKlineThs:async()=>{calls.push('ths');return {src:'ths',rows:[{}]};},
+      guardDayRow:(_,value)=>value,providerCoverage:()=>({last:'2026-09-30'})
+    });
+    const result=await scan('600000',1);
+    ok(label,result?.src==='ths'&&result.fallback===true&&calls.join()===
+      (mode==='down'?'tx,ths':'em,tx,ths')&&bad===(mode==='down'?0:1));
+  }
+}
 
 // 4) 全市场批量补齐 fetchKlineBulk 也要有同花顺（1480 只缺口全靠这条路径）
 ok('fetchKlineBulk 补齐同花顺兜底',
@@ -59,7 +65,7 @@ ok('同花顺字段顺序为 开/高/低/收',
 
 // 9) 成交量必须 股→手（/100），否则与腾讯/东财口径不一致
 ok('同花顺成交量做 股→手 换算',
-  /volume: Math\.round\(\(\+f\[5\] \|\| 0\) \/ 100\)/.test(s));
+  s.includes('volume: observed(f[5])==null ? null : Math.round(+f[5] / 100)') && s.includes('reportedVolumeShares: observed(f[5])'));
 
 // 9bis) it2（2026-10-19）：同花顺对「当天成交未结算」的票会返回 close 有值但 volume=0 的半成品柱，
 //   必须被过滤掉，绝不能写进 .kline_cache 再被 volPricePattern 等当「缩量」误判（is 轮奥士康实证）。
@@ -68,7 +74,9 @@ ok('同花顺丢弃 volume=0 的半成品柱（当天成交未结算）',
 
 // 10) 科创板量单位归一（腾讯返回「股」，其它板块是「手」）
 ok('腾讯K线对科创板(688/689)做量单位归一',
-  /const isSTAR = code\.startsWith\('688'\) \|\| code\.startsWith\('689'\);/.test(s) &&
+  s.includes("const isSTAR = require('./src/core/public-market').tencentVolumeUnit(raw)==='shares'") &&
+  ['688008','689009','600519'].map(require('./src/core/public-market').tencentVolumeUnit).join()==='shares,shares,lots' &&
+  s.includes('const unitFix = isSTAR ? 0.01 : 1;') &&
   /volume: Math\.round\(\+r\[5\] \* unitFix\)/.test(s));
 
 console.log('\n── A2. 静态：涨停池兜底 ──');
@@ -118,7 +126,7 @@ ok('sectorOfStock 涨停池 sector 为空时继续走后三层，不直接返回
 
 // 17) computeMainline 不能造出名为 '' 的假主线（同花顺兜底源下会把全部涨停塞进一组）
 ok('computeMainline 跳过无归属的票，不造空组主线',
-  /const sec0 = z\.sector \|\| '';[\s\S]{0,200}?if \(!sec0\) continue;/.test(sv));
+  /const sec0 = z\.sector \|\| '';[\s\S]{0,200}?if \(!sec0 \|\| sec0 === '未知'\) continue;/.test(sv));
 
 // 18) 涨停池落库前必须补行业归属（兜底源没有该字段）
 // ⚠️ 窗口给宽一点：S.ztPool = zt 与补行业之间还夹着 S.ztCodes 的同步更新与它的说明注释
@@ -134,6 +142,7 @@ const CASES = [
 ];
 
 (async () => {
+  await verifyFallbackRoutes();
   let ohlcAll = true, volAll = true, thsAlive = 0;
   for (const [c, tag] of CASES) {
     let tx = null, ths = null;
@@ -207,7 +216,9 @@ const CASES = [
     ok('涨停池字段齐全（封单额/流通市值/换手/连板/题材）',
       a.sealAmount > 0 && a.floatCap > 0 && a.turnover > 0 && a.limitUpCount >= 1 && !!a.name);
     ok('成交额由 流通市值×换手率 推算且与量价自洽（非 0 / 非 NaN）',
-      Number.isFinite(a.amount) && a.amount > 0);
+      a.amount===null && a.amountMethod==='market-cap-times-turnover-estimate' &&
+      Number.isFinite(a.estimatedAmount) && a.estimatedAmount>0 &&
+      a.estimatedAmount===Math.round(a.floatCap*a.turnover/100));
     const maxLb = Math.max(...ztThs.map(x => x.limitUpCount));
     ok(`连板梯队可算（最高 ${maxLb} 板，共 ${ztThs.length} 只）`, maxLb >= 1);
     ok('兜底数据标 src=ths（调用方据此知道无行业字段）', ztThs.every(x => x.src === 'ths'));

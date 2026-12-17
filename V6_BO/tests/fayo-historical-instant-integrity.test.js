@@ -26,3 +26,17 @@ for(const publishedAt of valid.slice(2)){
  test('valid prior corporate action timestamp '+publishedAt,()=>assert.equal(action(publishedAt).publishedAt,publishedAt));
 }
 test('impossible timestamp in declared dated fee schedule',()=>assert.throws(()=>validateFeeSchedules([{...policy,effectiveFrom:'2026-11-01',knownAt:'2026-02-30T12:00:00+08:00'}]),/费率已知时点/));
+
+for(const [name,reader] of [['server',server],['browser',browser]]){
+ test(name+' selector cannot recover hidden closing factors through nested candles',()=>{
+  const stock={symbol:'600000',market:'main',bars:[
+   {date:'2026-11-04',close:10,factors:{score:78},factorsPublishedAt:'2026-11-04T15:00:00+08:00'},
+   {date,close:11,factors:{score:99},factorsPublishedAt:'2026-11-05T16:00:00+08:00'}
+  ]};
+  const row=reader.historicalStock(stock,1,'imported',Date.parse(date+'T15:00:00+08:00'));
+  assert.equal(row.score,undefined);
+  assert.equal(row.bars[0].factors.score,78);
+  assert.equal(row.bars[1].factors,undefined);
+  assert.equal(stock.bars[1].factors.score,99);
+ });
+}

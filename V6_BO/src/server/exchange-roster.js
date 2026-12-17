@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {execFile,execFileSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
+const {quoteObservationView,quoteMeasureFields,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('../core/quote-observation-view');
 const dayAt=at=>new Date(at+28800000).toISOString().slice(0,10);
 const boards=new Set(['沪市主板','科创板','深市主板','创业板','北交所']);
 
@@ -65,10 +66,46 @@ function reconcile(roster,universe,day,cutoff){
   matched:roster.codes.size-missing.length,missing,outside};
 }
 
+// Denominator is dated, non-conflicting identities, never requests. An
+// observation may be stale yet valid for checking its own dated units.
+function observeMeasurements(sources,row,q,batchAt){
+ const provider=['tencent','eastmoney','sina','ths','ifind','itick'].includes(q.quoteSource)?q.quoteSource:'other';
+ let summary=sources.get(provider);
+ if(!summary){
+  summary={provider,dated:0,staleOnArrival:0,expiredWhileWaiting:0,inWindowAtBatch:0,fields:{},zeroVolume:[],volumeUnits:{},earliest:q.quoteAt,latest:q.quoteAt};
+  sources.set(provider,summary);
+ }
+ summary.dated++;
+ summary.earliest=Math.min(summary.earliest,q.quoteAt);
+ summary.latest=Math.max(summary.latest,q.quoteAt);
+ if(q.receivedAt-q.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS)summary.staleOnArrival++;
+ else if(batchAt-q.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS)summary.expiredWhileWaiting++;
+ else summary.inWindowAtBatch++;
+ const m=quoteMeasureFields(row);
+ if(m.volumeShares!=null)summary.volumeUnits[m.volumeUnit]=(summary.volumeUnits[m.volumeUnit]||0)+1;
+ if(m.volumeShares===0)summary.zeroVolume.push({code:row.code,quoteAt:q.quoteAt,receivedAt:q.receivedAt,
+  zeroAmount:m.amountMethod==='reported'&&m.amountUnit==='CNY'&&m.amount===0,
+  invalidPrices:['open','high','low'].filter(k=>Number.isFinite(row[k])&&row[k]<=0)});
+ function field(name,value,issue){
+  const counts=summary.fields[name]??={present:0,zero:0,missing:0,invalid:0,estimated:0,conflict:0};
+  const state=issue||(value==null?'missing':!Number.isFinite(value)?'invalid':value===0?'zero':'present');
+  counts[state]++;
+ }
+ for(const k of ['preClose','open','high','low']){
+  const v=row[k];
+  field(k,v,Number.isFinite(v)&&v<=0?'invalid':null);
+ }
+ field('volumeShares',m.volumeShares,m.volumeUnitConflict?'conflict':row.volume!=null&&m.volumeShares==null?'invalid':null);
+ field('amountYuan',row.amount,row.amount==null?null:
+   !Number.isFinite(row.amount)||row.amount<0||m.amountUnit!=='CNY'?'invalid':
+   m.amountMethod!=='reported'?m.amountMethod?'estimated':'invalid':
+   row.amount===0&&m.volumeShares>0||row.amount>0&&m.volumeShares===0?'conflict':null);
+ field('turnover',row.turnover,Number.isFinite(row.turnover)&&row.turnover<0?'invalid':null);
+ field('pct',row.pct);
+}
 // Count only a dated, actually acquired batch. The archive can arrive after
 // the batch for a retrospective display; a frozen scan uses reconcile's cutoff.
 function quoteCounts(roster,rows,batchAt){
- const {quoteObservationView}=require('../core/quote-observation-view');
  const byCode=new Map(),conflicts=new Set();
  for(const row of rows){
   if(!roster.codes.has(row?.code))continue;
@@ -77,19 +114,20 @@ function quoteCounts(roster,rows,batchAt){
  }
  const totals={matched:byCode.size,absent:roster.codes.size-byCode.size,conflict:0,unknown:0,priorDay:0,dated:0,
   rising:0,falling:0,flat:0,changeUnknown:0};
- const times=[];
+ const times=[],sources=new Map();
  for(const [code,row] of byCode){
   const q=quoteObservationView(row,batchAt);
   if(conflicts.has(code)||q.missingReason==='conflicting-quote-evidence'){totals.conflict++;continue;}
-  if(!q.quoteSource||!q.quoteAt||!q.receivedAt||q.receivedAt>batchAt||q.quoteAt>q.receivedAt||
+  if(!retainableQuote(row)||!q.quoteSource||!q.quoteAt||!q.receivedAt||q.receivedAt>batchAt||q.quoteAt>q.receivedAt||
      !Number.isFinite(row.price)||row.price<=0||[row.mode,row.quoteMode,row.quoteSource].some(v=>/mock|fixture|synthetic|simulat/i.test(v))||
      [row.simulated,row.fixture,row.mock,row.synthetic].includes(true)){totals.unknown++;continue;}
   if(dayAt(q.quoteAt)!==roster.day){totals.priorDay++;continue;}
   totals.dated++;times.push(q.quoteAt);
-  if(!Number.isFinite(row.pct)||!(row.volume>0)||row.suspended===true||row.halt===true)totals.changeUnknown++;
+  observeMeasurements(sources,row,q,batchAt);
+  if(!Number.isFinite(row.pct)||!Number.isFinite(row.volume)||!(row.volume>0)||row.suspended===true||row.halt===true||row.tradable===false)totals.changeUnknown++;
   else if(row.pct>0)totals.rising++;else if(row.pct<0)totals.falling++;else totals.flat++;
  }
- return {totals,times:times.sort((a,b)=>a-b)};
+ return {totals,times:times.sort((a,b)=>a-b),measurements:[...sources.values()]};
 }
 
 // One existing provider batch per acquisition. Remember failed identities so a
@@ -97,7 +135,7 @@ function quoteCounts(roster,rows,batchAt){
 function createListingSupplement(){
  let prior=null,attempts=new Map();
  return async function supplement(roster,rows,read,now=Date.now()){
-  if(!roster||dayAt(now)!==roster.day||roster.receivedAt>now||!Array.isArray(rows)||!rows.length)return rows;
+  if(!roster||dayAt(now)!==roster.day||roster.receivedAt>now||roster.changes?.status==='differences-pending'||!Array.isArray(rows)||!rows.length)return rows;
   if(roster!==prior){prior=roster;attempts=new Map();}
   const supplied=new Set(rows.map(row=>row?.code)),batch=[];
   for(const code of roster.codes){
@@ -107,23 +145,30 @@ function createListingSupplement(){
    if(batch.length<60)batch.push(code);
   }
   if(batch.length){
-   for(const code of batch)attempts.set(code,{at:now});
+   // An earlier round may return after a replacement roster or a primary
+   // refresh. Only the owner of the original missing-code slot may fill it.
+   const slots=attempts,ticket={at:now},digest=roster.sha256;
+   for(const code of batch)slots.set(code,ticket);
    try{
     const requested=new Set(batch),received=new Map();
     for(const row of await read(batch)){
      if(!requested.has(row?.code))continue;
      received.set(row.code,received.has(row.code)?null:row);
     }
+    if(attempts!==slots||digest!==roster.sha256||roster.changes?.status==='differences-pending')return rows;
     for(const [code,row] of received){
+     if(slots.get(code)!==ticket||!roster.codes.has(code))continue;
      if(row?.quoteSource!=='tencent'||!Number.isSafeInteger(row.quoteAt)||!Number.isSafeInteger(row.receivedAt)||
-       row.receivedAt<now||row.receivedAt<row.quoteAt||dayAt(row.quoteAt)!==roster.day||
+       row.receivedAt<now||row.receivedAt<row.quoteAt||row.receivedAt>8e15||row.quoteAt<=0||
+       dayAt(row.receivedAt)!==roster.day||dayAt(row.quoteAt)!==roster.day||
+       row.tradeDate!=null&&row.tradeDate!==roster.day||!retainableQuote(row)||
        !Number.isFinite(row.price)||row.price<=0)continue;
      attempts.set(code,{at:now,row:{...row,listingSupplement:true,canTrade:false,canNotify:false}});
     }
-   }catch(error){if(error?.code==='MARKET_RESTRICTED')throw error;}
+   }catch(error){if(error?.code==='MARKET_RESTRICTED')throw error;if(attempts!==slots||digest!==roster.sha256)return rows;}
   }
   const extra=[];
-  for(const entry of attempts.values())if(entry.row){
+  for(const entry of attempts.values())if(entry.row&&entry.at<=now&&roster.codes.has(entry.row.code)&&!supplied.has(entry.row.code)){
    const q=entry.row,age=Math.max(now,q.receivedAt)-q.quoteAt;
    extra.push({...q,quoteFreshness:age>15000?'stale':'recent-unverified',quoteMode:'public-observation',
     quoteMissingReason:age>15000?'stale':'research-only'});
@@ -222,7 +267,7 @@ function createExchangeRoster(app){
   const {times,totals}=cachedBatch;
   let lo=0,hi=times.length;
   while(lo<hi){const mid=(lo+hi)>>>1;if(times[mid]<now-15000)lo=mid+1;else hi=mid;}
-  return {...result,quotes:{...totals,batchAt,evaluatedAt:now,within15s:times.length-lo,olderThan15s:lo}};
+  return {...result,quotes:{...totals,measurements:structuredClone(cachedBatch.measurements),batchAt,evaluatedAt:now,within15s:times.length-lo,olderThan15s:lo}};
  }
  return {forDay,refresh,display};
 }

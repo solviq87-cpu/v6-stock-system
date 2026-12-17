@@ -17,14 +17,17 @@ const riskOracleTimer=setInterval(async()=>{
   const quote=price=>{const q=parse('eastmoney',JSON.stringify({rc:0,data:{f57:code,f43:price,f60:previous,f47:5000,f86:(now-1000)/1000}}),code);return {code,name:'明确合成板高对照',price:q.price,preClose:q.previousClose,pct:Math.round((price/previous-1)*10000)/100,speed:1,volume:q.volume,turnover:5,amount:5e8,floatCap:5e9,mktcap:8e9,mainInflow:3e7,mainPct:6,quoteSource:'eastmoney',quoteMode:'public-live-unverified',canNotify:true,canTrade:true,tradeDate:'2026-12-02',quoteAt:q.timestamp,receivedAt:now};};
   const q=quote(Math.round(previous*1.05*100)/100);
   S.candidatePool=[];S.stocks=[quote(Math.round(previous*1.03*100)/100)];S.stocksAt=now;
-  S.klines.set(code,{rows,name:q.name,code,src:'eastmoney',adjust:'unadjusted',receivedAt:Date.parse('2026-12-01T15:10:00+08:00')});S.fundDays.set(code,[{main:10000000},{main:20000000},{main:30000000}]);
+  S.klines.set(code,{rows,name:q.name,code,src:'eastmoney',adjust:'unadjusted',receivedAt:Date.parse('2026-12-01T15:10:00+08:00')});// Synthetic control only. Keep the three amounts, binding each to its completed bar.
+  S.fundDays.set(code,rows.slice(-3).map(({date},i)=>({code,date,main:(i+1)*10000000,source:'eastmoney',
+   fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',retrievedAt:Date.parse(date+'T15:10:00+08:00'),sourceTimestamp:null})));
   const observedStreak=A.limitUpStreak(rows,rows.length-1,code,q.name,.5,1),trend=A.trendCheck({rows,price:q.price,fundDays:S.fundDays.get(code)});
   em.fetchBatchSnapshot=async codes=>codes.includes(code)?[q]:[];
   fetchNewsPage=async()=>({data:{fastNewsList:[]}});await refreshNews();await tick();
   const denial=command.streak>=4?govTake(code,'trendsig',true,99.9,{...q,type:'趋势票'}):null;
   const evidence=S.signals.filter(r=>r.code===code).map(r=>({type:r.type,id:r.signalId,publicMarketDiscovery:r.publicMarketDiscovery,canTrade:r.canTrade,evidenceReview:r.evidenceReview,governanceEvidence:r.governanceEvidence}));
-  fs.writeFileSync(path.join(__dirname,'risk-oracle-done.json'),JSON.stringify({streak:command.streak,observedStreak,quote:q,trend,monitored:monitorCodes.includes(code),signals:evidence,denial,queue:[...INTRADAY.buf.values()].map(x=>({code:x.row.code,id:x.row.signalId})),learning:S.learn.signals.filter(r=>r.code===code).map(r=>({type:r.type,code:r.code,date:r.date,price:r.price}))}));
- }catch(e){fs.writeFileSync(path.join(__dirname,'risk-oracle-error.json'),JSON.stringify({error:e.message,stack:e.stack}));}
+  fs.writeFileSync(path.join(__dirname,'risk-oracle-done.tmp'),JSON.stringify({streak:command.streak,observedStreak,quote:q,trend,monitored:monitorCodes.includes(code),signals:evidence,denial,queue:[...INTRADAY.buf.values()].map(x=>({code:x.row.code,id:x.row.signalId})),learning:S.learn.signals.filter(r=>r.code===code).map(r=>({type:r.type,code:r.code,date:r.date,price:r.price}))}));
+  fs.renameSync(path.join(__dirname,'risk-oracle-done.tmp'),path.join(__dirname,'risk-oracle-done.json'));
+ }catch(e){fs.writeFileSync(path.join(__dirname,'risk-oracle-error.tmp'),JSON.stringify({error:e.message,stack:e.stack}));fs.renameSync(path.join(__dirname,'risk-oracle-error.tmp'),path.join(__dirname,'risk-oracle-error.json'));}
 },15).unref();
 `;
 (async()=>{
@@ -34,7 +37,8 @@ const riskOracleTimer=setInterval(async()=>{
   try{
    const source=fs.readFileSync(path.join(root,'V6_BO/server.js'),'utf8'),anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';assert.equal(source.split(anchor).length,2);
    f=await createFixture({count:1,clockFile:clock,serverSource:source.replace(anchor,anchor+injection)});
-   fs.writeFileSync(path.join(f.tmp,'risk-oracle-command.json'),JSON.stringify({streak,rows:history(streak)}));
+   fs.writeFileSync(path.join(f.tmp,'risk-oracle-command.tmp'),JSON.stringify({streak,rows:history(streak)}));
+   fs.renameSync(path.join(f.tmp,'risk-oracle-command.tmp'),path.join(f.tmp,'risk-oracle-command.json'));
    const done=path.join(f.tmp,'risk-oracle-done.json'),err=path.join(f.tmp,'risk-oracle-error.json');
    for(let i=0;i<500&&!fs.existsSync(done);i++){if(fs.existsSync(err))throw Error(fs.readFileSync(err,'utf8'));await delay(20);}
    assert.ok(fs.existsSync(done),'original tick completed');const receipt=JSON.parse(fs.readFileSync(done));

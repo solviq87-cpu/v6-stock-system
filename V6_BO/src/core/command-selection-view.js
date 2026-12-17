@@ -2,6 +2,7 @@
 
 // Read-only projection of already collected daily funds. The request must never
 // turn an absent history, an unknown amount or reception time into market data.
+const {verifiedRows} = require('./fund-history-cache');
 const LIMIT = 200;
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 function dayOf(value) {
@@ -37,32 +38,32 @@ function commandSelectionContext(state, {day: rawDay, days = 5, now = Date.now()
   if (day > new Date(now + 28800000).toISOString().slice(0, 10))
     return {ok: false, status: 'future-day', error: '不能读取未来交易日的选股依据。'};
   const expectedDays = expectedWindow(day, days, isTradingDay);
+  const cutoff = Math.min(now, Date.parse(day + 'T23:59:59.999+08:00'));
   const original = Array.isArray(state?.candidatePool) ? state.candidatePool : [];
   const allCodes = [...new Set(original.map(row => row?.code).filter(code => /^\d{6}$/.test(code || '')))];
   const codes = allCodes.slice(0, LIMIT), flowHistory = Object.create(null);
   let complete = 0, rejectedRecords = 0;
   for (const code of codes) {
     const history = state?.fundDays instanceof Map ? state.fundDays.get(code) : null;
-    const projected = [];
+    const projected = [], invalid = new Set();
     for (const row of Array.isArray(history) ? history : []) {
-      const date = dayOf(row?.date), knownAt = observedAt(row?.retrievedAt, now);
-      const conflict = row?.tradeDate != null && row.tradeDate !== '' && dayOf(row.tradeDate) !== date;
-      // The provider supplies a daily date even when its intraday timestamp is
-      // unknown. Keep the two separate; never borrow the stock's price time.
-      if (!date || date > day || conflict || !knownAt || knownAt < Date.parse(date + 'T00:00:00+08:00') ||
-          ['synthetic', 'fixture', 'mock', 'simulated'].some(key => row?.[key] === true)) {
-        rejectedRecords++; continue;
+      const date = dayOf(row?.date);
+      // Check the raw provider record before dropping its identity, units
+      // and revision flags. A rejected duplicate must not clear a conflict.
+      if (!verifiedRows([row], {code, day, now: cutoff})) {
+        rejectedRecords++;
+        if (date) invalid.add(date);
+        continue;
       }
-      const source = boundedText(row.source || row.upstream), method = boundedText(row.fundsMethod);
-      const unit = boundedText(row.fundsUnit || row.unit, 12);
-      const sourceTimestamp = row.sourceTimestamp == null ? null : observedAt(row.sourceTimestamp, knownAt);
-      if (!source || /synthetic|fixture|mock|demo/i.test(source) || method !== 'vendor-order-size-estimate' || unit !== 'CNY' ||
-          (row.sourceTimestamp != null && (!sourceTimestamp || new Date(sourceTimestamp + 28800000).toISOString().slice(0, 10) !== date))) { rejectedRecords++; continue; }
-      projected.push({date, main: finite(row.main) ? row.main : null, source, fundsMethod: method, unit,
-        retrievedAt: knownAt, knownAt, sourceTimestamp, canTrade: false});
+      const source = boundedText(row.source || row.upstream);
+      projected.push({date, main: row.main, source, fundsMethod: row.fundsMethod, unit: 'CNY',
+        retrievedAt: row.retrievedAt, knownAt: row.retrievedAt, sourceTimestamp: row.sourceTimestamp ?? null, canTrade: false});
     }
-    // Do not deduplicate contradictory same-day records: the consumer rejects
-    // ambiguous windows instead of choosing whichever amount happens to sort first.
+    // Retain valid duplicates for explicit ambiguity checks. If a rejected
+    // copy existed, withhold the whole date from ranking and coverage.
+    for (let i = projected.length - 1; i >= 0; i--) {
+      if (invalid.has(projected[i].date)) projected.splice(i, 1);
+    }
     projected.sort((a, b) => a.date.localeCompare(b.date));
     flowHistory[code] = projected.filter(row => !expectedDays.length || row.date >= expectedDays[0]).slice(-24);
     if (expectedDays.length && expectedDays.every(date => {
@@ -70,7 +71,7 @@ function commandSelectionContext(state, {day: rawDay, days = 5, now = Date.now()
       return matches.length === 1 && finite(matches[0].main);
     }) && new Set(projected.filter(row => expectedDays.includes(row.date)).map(row => row.source)).size === 1) complete++;
   }
-  return {ok: true, status: expectedDays.length ? 'observed' : 'missing-calendar', day, days, expectedDays, flowHistory,
+  return {ok: true, status: !expectedDays.length ? 'missing-calendar' : !complete ? 'data-missing' : complete < allCodes.length ? 'partial' : 'observed', day, days, expectedDays, flowHistory,
     coverage: {scope: 'existing-candidate-pool', total: allCodes.length, returned: codes.length, complete,
       missing: codes.length - complete, truncated: codes.length < allCodes.length, rejectedRecords},
     note: expectedDays.length ? '仅投影已采集候选的逐日资金回执；不触发采集。' : '缺少覆盖此窗口的交易日历，无法核对连续交易日。',

@@ -1,5 +1,5 @@
 import {h,dateTime,format} from './ui.js';
-import {PRODUCER_LABELS,PRODUCER_WINDOW_STATES as states} from './producer-review-contract.mjs';
+import {SCAN_STAGE_LABELS,PRODUCER_LABELS,PRODUCER_WINDOW_STATES as states} from './producer-review-contract.mjs';
 export {PRODUCER_LABELS} from './producer-review-contract.mjs';
 
 const count=n=>Number.isSafeInteger(n)&&n>=0;
@@ -28,15 +28,32 @@ export function readProducerReview(value){
 }
 export function producerWindowReadout(row,task){
  const valid=windows.has(task?.days),status=valid&&Object.hasOwn(states,task.status)?task.status:'unknown';
- const observed=status==='observed'&&task.performanceCertified===false&&task.netReturn===null&&
+ const observed=status==='observed'&&task.originalWindowVerified===true&&digest(row?.signalId)&&
+  ['signalId','producer','sourceDay','code','source'].every(key=>row[key]===task[key])&&
+  day(row.sourceDay)&&task.target>row.sourceDay&&task.performanceCertified===false&&task.netReturn===null&&
   row?.canObserve===true&&row.priceBasis==='unadjusted'&&['tencent','eastmoney'].includes(row.source)&&
   Number.isFinite(task.changePct)&&day(task.target);
  const o=observed?task.ohlc:null;
  const prices=o&&['open','high','low','close'].every(k=>Number.isFinite(o[k])&&o[k]>0)?o:null;
  return {days:valid?task.days:null,target:day(task?.target)?task.target:null,
   label:status==='observed'&&!observed?'原窗口依据待核验':states[status]||'原窗口状态待核验',changePct:observed?task.changePct:null,prices,
-  outcome:typeof task?.outcomeStatus==='string'?task.outcomeStatus:null,
+  outcome:(observed||task?.outcomeStatus!=='observed')&&typeof task?.outcomeStatus==='string'?task.outcomeStatus:null,
   missing:Array.isArray(task?.missingOriginal)?task.missingOriginal.filter(v=>typeof v==='string'):[]};
+}
+
+export function frozenScanText(value,code,date,now=Date.now()){
+ const unknown='原扫描阶段待核对，不能推断未命中。';
+ if(!day(date)||!/^\d{6}$/.test(code)||value?.ok!==true||value.source!=='frozen-candidate-pool-archive'||
+    value.rejectionCauseVerified!==false||value.code!==code||value.day!==date)return unknown;
+ const label=date+' · '+code+' · ';
+ if(value.status==='unknown'&&value.reason==='no-candidate-pool-freeze-for-day')
+  return label+'没有当日精选池冻结记录，是否入池未知。';
+ if(value.status!=='valid'||!digest(value.stagesHash)||!digest(value.freezeHash)||
+    !Object.hasOwn(SCAN_STAGE_LABELS,value.stage)||value.stage==='not-recorded'||
+    !Number.isSafeInteger(value.capturedAt)||value.capturedAt<=0||value.capturedAt>now||
+    !Number.isSafeInteger(value.finishedAt)||value.finishedAt<=0||value.finishedAt>value.capturedAt)return label+unknown;
+ return label+SCAN_STAGE_LABELS[value.stage]+' · 扫描完成 '+dateTime(value.finishedAt)+' · 冻结 '+dateTime(value.capturedAt)+
+  ' · 阶段凭据 '+value.stagesHash+' · 冻结凭据 '+value.freezeHash+'。阶段不证明具体拒绝原因或通知送达。';
 }
 
 export function createProducerReviewReadout(ctx){
@@ -69,7 +86,11 @@ export function createProducerReviewReadout(ctx){
     h('p',{},'原报价 '+dateTime(row.quoteAt)+' · 原来源接收 '+dateTime(row.sourceReceivedAt)),
     h('p',{},'首次捕获 '+dateTime(row.firstCapturedAt)+' · 首次归档 '+dateTime(row.firstRecordedAt)),
     h('p',{},'信号 '+row.signalId),h('p',{},'首次冻结 '+(digest(row.firstFreezeHash)?row.firstFreezeHash:'未知')),
-    h('p',{},'原策略版本 '+(row.strategyVersion||'未提供')));
+    h('p',{},'原策略版本 '+(row.strategyVersion||'未提供')),
+    h('p',{},'原规则指纹 '+(row.ruleFingerprintConflict?'版本冲突':digest(row.ruleFingerprint)?row.ruleFingerprint:'未知')));
+   if(row.producer==='candidate-pool')details.append(h('p',{},'首次冻结扫描阶段 · '+
+    (row.scanStageStatus==='valid'&&digest(row.scanStagesHash)&&digest(row.firstFreezeHash)&&Object.hasOwn(SCAN_STAGE_LABELS,row.scanStage)?
+     SCAN_STAGE_LABELS[row.scanStage]+' · '+row.scanStagesHash:'待核对')));
    for(const v of Array.isArray(row.versions)?row.versions:[])details.append(h('small',{},'版本 '+(digest(v.freezeHash)?v.freezeHash:'未知')+' · 捕获 '+dateTime(v.capturedAt)+' · 归档 '+dateTime(v.recordedAt)));
   });
   return h('article',{class:'fy-producer-row','data-producer-code':row.code,'data-producer':row.producer},

@@ -314,3 +314,42 @@ test('L01 a recovered display clock never borrows a different committed stock ge
  const same=h.open().select(initial,{openDay:true});
  assert.equal(same.state.stocksVersion,version);assert.equal(same.state.stocks,initial.stocks);
 });
+
+test('a reconciled zero publication displaces old picks without reviving them after restart',t=>{
+ const h=fixture(t),store=h.open(),session={trading:true,openDay:true};
+ const {scanCoverage,reconcileScanCoverage,buildScanEvidence}=require('../src/core/candidate-scan-coverage');
+ const day='2026-11-13',snapshotVersion='a'.repeat(64),receivedAt=friday+1000;
+ const initial={...market(),stocksAt:friday,stocksVersion:'b'.repeat(64)};
+ store.select(initial,session);
+ h.setNow(friday+2000);
+ const stages=new Map(),coverage=scanCoverage({universe:initial.stocks,prescreened:['600001'],scored:initial.stocks},stages);
+ reconcileScanCoverage(coverage,stages,{published:[]});
+ const scanEvidence=buildScanEvidence({coverage,prescreened:1,published:0,day});
+ assert.equal(scanEvidence.funnelReconciled,true);
+ const candidateScanReceipt={day,receivedAt,snapshotVersion,finishedAt:friday+1500,observed:1,prescreened:1,scored:1,published:0,scanEvidence};
+ const current={...initial,candidatePool:[],stocksAt:receivedAt,stocksVersion:snapshotVersion,candidateScanReceipt};
+ for(const bad of [{published:1},{receivedAt:friday},{snapshotVersion:'c'.repeat(64)},{day:'2026-11-12'},
+  {finishedAt:friday+3000},{finishedAt:friday},{scored:2},{withdrawn:true},{scanEvidence:{...scanEvidence,stageTotal:99}}]){
+  const r=store.select({...current,candidateScanReceipt:{...candidateScanReceipt,...bad}},session);
+  assert.equal(r.state.candidatePool.length,1,JSON.stringify(bad));
+ }
+ const next=store.select(current,session);
+ assert.deepEqual(next.state.candidatePool,[]);
+ assert.equal(next.state.trendPool.length,1);
+ assert.equal(next.meta.snapshotFieldDays.candidatePool,'20261113');
+ const disk=fs.readFileSync(h.file);
+ assert.deepEqual(store.select(initial,session).state.candidatePool,[]);
+ assert.deepEqual(store.select({...current,candidatePool:initial.candidatePool},session).state.candidatePool,[]);
+ const freshEvidence=buildScanEvidence({coverage,prescreened:1,published:1,day});
+ const positive={...current,candidatePool:initial.candidatePool,
+  candidateScanReceipt:{...candidateScanReceipt,finishedAt:friday+1900,published:1,scanEvidence:freshEvidence}};
+ assert.equal(store.select(positive,session).state.candidatePool.length,1);
+ assert.equal(JSON.parse(fs.readFileSync(h.file)).fields.candidatePool.length,1);
+ assert.equal(h.open().select(current,session).state.candidatePool.length,1);
+ fs.writeFileSync(h.file,disk);
+ h.setNow(sunday);
+ const restored=h.open().select(initial,{trading:false,openDay:false});
+ assert.deepEqual(restored.state.candidatePool,[]);
+ assert.equal(restored.meta.snapshotFieldDays.candidatePool,'20261113');
+ assert.equal(restored.state.trendPool.length,1);
+});

@@ -20,9 +20,42 @@ test('new native client keeps Bearer identity across status, holdings, native so
   assert.equal(login.pending,true);assert.equal((await server.request('/api/lock/pending-approve','POST',{req:login.req,allow:true})).body.ok,true);
   const token=(await server.request('/api/lock/pending-status?req='+login.req,'GET',null,'')).body.token;assert.ok(token);
   assert.equal((await server.request('/api/lock/status','GET',null,token)).body.role,'view');
-  for(const endpoint of ['/api/source?file=public%2Fnova%2Fapp.js','/api/holdings']){const denied=await server.request(endpoint,'GET',null,token);assert.notEqual(denied.body.ok,true,endpoint+' remains private');assert.equal(denied.body.content,undefined);assert.equal(denied.body.items,undefined);}
+  for(const endpoint of ['/api/source?file=public%2Fnova%2Fapp.js','/api/source-all','/api/holdings']){const denied=await server.request(endpoint,'GET',null,token);assert.notEqual(denied.body.ok,true,endpoint+' remains private');assert.equal(denied.body.content,undefined);assert.equal(denied.body.items,undefined);}
+  const deniedSave=await server.request('/api/source','POST',{file,content:'// viewer cannot write'},token);
+  assert.notEqual(deniedSave.body.ok,true);
+  assert.ok(fs.readFileSync(target,'utf8')===before);
+  const trust=(await server.request('/api/lock/trust','POST',{role:'view',password:'fayo-isolated-view-password',fp:'isolated-second-viewer',name:'secondary'},'')).body;
+  assert.equal(trust.pending,true);
+  assert.equal(trust.deviceToken,undefined);
+  assert.equal(trust.token,undefined);
   const changed=await server.request('/api/lock/change','POST',{password:server.password,newPassword:'fayo-isolated-new-editor-password'});assert.equal(changed.body.ok,true,'valid current password plus Bearer can change developer password');
   assert.ok(changed.body.token,'server issues a replacement session');
   assert.equal((await server.request('/api/lock/status')).body.role,null,'old session is invalid after password change');
  }finally{await server.close();}
+});
+
+test('isolated source snapshots reject a stale editor and a syntax failure preserves the prior rollback',async()=>{
+ const f=await createFixture({count:0});
+ try{
+  const file='public/nova/client.js',target=path.join(f.tmp,file);
+  const read=async()=>(await f.request('/api/source?file='+encodeURIComponent(file))).body;
+  const original=await read(),save=async(content,expectedRevision)=>(await f.request('/api/source','POST',{file,content,expectedRevision})).body;
+  const next=original.content+'\n// isolated test copy\n';
+  const first=await save(next,original.revision);
+  assert.equal(first.ok,true);
+  assert.equal((await save('export const = invalid;',first.revision)).ok,false);
+  assert.ok(fs.readFileSync(target+'.bak','utf8')===original.content,'previous backup overwritten on invalid draft');
+  assert.match(original.revision,/^[a-f0-9]{64}$/);
+  assert.equal(first.revision,(await read()).revision);
+  assert.equal((await save(next,first.revision)).unchanged,true);
+  assert.equal((await save(original.content,original.revision)).ok,false);
+  assert.ok(fs.readFileSync(target,'utf8')===next);
+  assert.ok(fs.readFileSync(target+'.bak','utf8')===original.content);
+  fs.renameSync(target,target+'.moved');
+  const partial=(await f.request('/api/source-all')).body;
+  assert.equal(partial.complete,false);
+  assert.ok(partial.missing.includes(file));
+  assert.equal(partial.expectedCount,partial.count+partial.missing.length);
+  assert.equal(partial.size,partial.source.length);
+ }finally{await f.close()}
 });

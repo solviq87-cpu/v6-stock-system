@@ -89,3 +89,224 @@ test('retained closing quotes veto inconsistent prices, bases and volumes withou
  assert.equal(q.canNotify,false);
  assert.equal(k.rows.at(-1).reportedVolumeShares,9970);
 });
+
+test('publication age separates late arrivals, queue expiry, missing receipts and off-roster symbols',()=>{
+ const roster={codes:new Set(['600000','600001','600002','600003','600004']),day:'2026-11-16',receivedAt:at};
+ const rows=[quote(),quote('600001',{quoteAt:at-15001,quoteFreshness:'stale'}),
+   quote('600002',{quoteAt:at-15000,quoteFreshness:'stale'}),
+   quote('600003',{quoteAt:at-16000,receivedAt:null}),
+   quote('600005'),quote('600006',{sourceConflict:true})];
+ const {result:r}=stage().commit(rows,version,at+15000,roster);
+ assert.deepEqual(r.expiry,{beforeReceipt:1,afterReceipt:1,unclassified:1});
+ assert.equal(r.staleAtPublication,3);
+ assert.equal(r.withinWindowAtPublication,2);
+ assert.equal(r.listingWithinWindow,1);
+ assert.equal(r.listings.missing,1);
+ assert.equal(r.fullMarketCertified,false);
+});
+
+test('queued work cannot follow later mutation of the same quote object or a revised unit contract',async()=>{
+ const rows=[quote('600000'),quote('600001'),quote('600002'),quote('600003')];
+ const work=stage();
+ const pending=work.onBatch(rows);
+ rows[0].price=12;
+ await pending;
+ await work.finish();
+ rows[1].volume=101;
+ rows[2].sharesPerLot=10;
+ const {result,prepared}=work.commit(rows,version,at);
+ assert.equal(result.assessedInBatches,1);
+ assert.deepEqual([...prepared.keys()],['600003']);
+});
+
+test('a relabelled prior-day roster or numeric identity cannot define same-day coverage',()=>{
+ const roster={codes:new Set(['600000']),day:'2026-11-16',receivedAt:at};
+ for(const patch of [{receivedAt:at-86400000},{codes:new Set([600000])},{changes:{status:'differences-pending'}}]){
+  const {result}=stage().commit([quote()],version,at,{...roster,...patch});
+  assert.equal(result.listings,null);
+  assert.equal(result.listingWithinWindow,undefined);
+ }
+ const {result}=stage().commit([quote(600000)],version,at,roster);
+ assert.equal(result.listings.missing,1);
+ assert.equal(result.withinWindowAtPublication,0);
+});
+
+test('concurrent batch callbacks serialize history reads and finish waits for both',async()=>{
+ let readers=0,peak=0;
+ const work=stage({readHistory:async()=>{
+  peak=Math.max(peak,++readers);
+  await new Promise(resolve=>setImmediate(resolve));
+  readers--;
+  return new Map();
+ }});
+ const rows=[quote(),quote('600001')];
+ await Promise.all(rows.map(q=>work.onBatch([q])));
+ await work.finish();
+ assert.equal(peak,1);
+ assert.equal(readers,0);
+ assert.equal(work.commit(rows,version,at).result.assessedInBatches,2);
+});
+
+test('same roster rescue requires a unique current backup at publication, and excludes conflicts and duplicates',()=>{
+ const work=stage(),codes=Array.from({length:7},(_,i)=>String(600000+i)),roster={codes:new Set(codes),day:'2026-11-16',receivedAt:at};
+ const em=(n,patch)=>quote(codes[n],{quoteSource:'eastmoney',...patch});
+ work.onPrimary([em(0),em(1,{quoteAt:at-16000}),em(2,{sourceConflict:true}),em(3),em(3),quote('000001')],roster,at,at,'returned');
+ const rows=[em(0),quote(codes[1]),quote(codes[2]),quote(codes[3]),quote(codes[4]),quote(codes[5],{quoteAt:at-14999}),quote(codes[6]),quote(codes[6]),quote('000001')];
+ const x=work.commit(rows,version,at+5,roster).result;
+ assert.deepEqual(x.sourceComparison,{outcome:'returned',durationMs:0,returned:4,absent:3,outside:1,primaryFresh:1,primaryUnusable:3,duplicatePrimary:1,backupRescued:2,conflicts:1,outsidePublished:1,backupPublished:3,primaryPublished:1});
+ assert.equal(x.expiry.afterReceipt,1);
+});
+test('deduplicated caller or changed roster cannot backfill a rescue claim',()=>{
+ const roster={codes:new Set(['600000']),day:'2026-11-16',receivedAt:at};
+ for(const received of [false,true]){
+  const w=stage();
+  if(received)w.onPrimary([],roster,at,at,'failed');
+  assert.equal(w.commit([quote()],version,at,{...roster}).result.sourceComparison,undefined);
+ }
+});
+
+test('roster buckets exclude outsiders, conserve the original denominator and freeze receipt facts',()=>{
+ const w=stage(),codes=Array.from({length:8},(_,i)=>String(600000+i));
+ const roster={codes:new Set(codes),day:'2026-11-16',receivedAt:at};
+ const first=quote(codes[0],{quoteSource:'eastmoney',sourceConflict:true});
+ w.onPrimary([first],roster,at,at,'returned');
+ first.sourceConflict=false;
+ const rows=[quote(codes[0]),quote(codes[1]),quote(codes[1]),quote(codes[2],{quoteAt:at-15001}),
+  quote(codes[3],{quoteAt:at-14999}),quote(codes[4],{quoteAt:null}),quote(codes[5],{pct:null}),
+  quote(codes[6]),quote('000001',{quoteAt:at-16000})];
+ const r=w.commit(rows,version,at+10,roster).result;
+ assert.deepEqual(r.rosterQuality,{outside:1,duplicate:1,absent:1,conflict:1,beforeReceipt:1,afterReceipt:1,
+  unclassified:0,unknown:1,incomplete:1,usableTime:1});
+ assert.equal(r.expiry.beforeReceipt,2);
+ assert.equal(r.sourceComparison.conflicts,1);
+ roster.codes.delete(codes[7]);roster.codes.add('000001');
+ assert.equal(w.commit(rows,version,at+10,roster).result.sourceComparison,undefined);
+});
+
+test('newer repair replaces earlier staged work and preserves per-batch wait evidence',async()=>{
+ let now=at;
+ const work=stage({clock:()=>now}),early=quote(),late=quote('600000',{quoteAt:at+1000,receivedAt:at+1200,price:11});
+ await work.onBatch([early],{startedAt:at,provider:'eastmoney'});await work.finish();
+ now+=1200;
+ await work.onBatch([late],{startedAt:at+500,provider:'tencent'});await work.finish();
+ const x=work.commit([late],version,now+20);
+ assert.equal(x.result.assessedInBatches,1);
+ assert.equal(x.result.batchTimings.length,2);
+ const last=x.result.batchTimings[1];
+ assert.equal(last.startedAt,at+500);assert.equal(last.receivedAt,now);assert.equal(last.strategyReadAt,now);
+ assert.equal(last.completedAt,now);assert.equal(x.result.publishedAt,now+20);
+});
+test('local movement evidence separates arrival, decision and publication on the same roster',async()=>{
+ let now=at;
+ const w=stage({clock:()=>now,movement:{candidate:()=>true,evaluate:()=>({hit:true})}});
+ const a=quote(),b=quote('600001',{quoteAt:at-15001}),c=quote('600002',{quoteAt:at+1,receivedAt:at+1});
+ const d=quote('600003',{sourceConflict:true}),outside=quote('600004');
+ await w.onBatch([a,b]);await w.finish();now++;
+ await w.onBatch([c,d,outside]);await w.finish();
+ const roster={day:a.tradeDate,codes:new Set([a.code,b.code,c.code,d.code]),receivedAt:at};
+ const rows=[a,b,c,d,outside];
+ const {result:r}=w.commit(rows,version,at+15001,roster);
+ assert.deepEqual(r.movement.publication,{candidates:4,beforeReceipt:1,afterReceipt:1,conflict:1,unresolved:0,
+  withinWindow:1,evaluated:1,hits:1,expiredAfterEvaluation:1});
+ assert.equal(w.commit(rows,version,at+15001).result.movement.publication,null);
+ const expired=w.commit(rows,version,at+15002,roster).result.movement.publication;
+ assert.equal(expired.hits,null);assert.equal(expired.expiredAfterEvaluation,2);
+ assert.equal(expired.withinWindow,0);
+});
+test('transport-only receipts cannot fabricate a strategy run, successful quote or receive time',async()=>{
+ const w=stage();
+ await w.onBatch([],{provider:'tencent',requested:80,startedAt:at-50,attemptEndedAt:at,outcome:'failed'});
+ await w.finish();
+ const {result}=w.commit([],version,at);
+ assert.equal(result.batches,0);assert.equal(result.assessedInBatches,0);
+ const [receipt]=result.batchTimings;
+ assert.equal(receipt.outcome,'failed');assert.equal(receipt.attemptEndedAt,at);
+ for(const k of ['enqueuedAt','receivedAt','completedAt','strategyReadAt'])assert.equal(receipt[k],null);
+});
+
+test('a conflicting instant blocks repeat and delayed ticks, not a later source observation',async()=>{
+ const a=quote('600000',{quoteAt:at-1000}),b={...a,price:11},newer={...a,quoteAt:at},older={...a,quoteAt:at-2000};
+ for(const last of [a,older,newer]){
+  const work=stage();
+  for(const row of [a,b,last])await work.onBatch([row]);
+  await work.finish();
+  const {prepared}=work.commit([last],version,at);
+  assert.equal(prepared.has(a.code),last===newer);
+ }
+});
+
+test('only strictly newer eligible backup can supersede an earlier primary conflict',async()=>{
+ const roster={codes:new Set(['600000']),day:'2026-11-16',receivedAt:at};
+ for(const delta of [-1,0,1]){
+  const w=stage(),row=quote('600000',{quoteAt:at-10+delta});
+  w.onPrimary([quote('600000',{quoteSource:'eastmoney',quoteAt:at-10,sourceConflict:true})],roster,at,at,'returned');
+  await w.onBatch([row]);await w.finish();
+  const {prepared,result}=w.commit([row],version,at,roster);
+  assert.equal(prepared.has(row.code),delta===1);
+  assert.equal(result.sourceComparison.backupRescued,delta===1?1:0);
+  assert.equal(result.rosterQuality.conflict,delta===1?0:1);
+ }
+});
+
+test('a repeat delivery does not invalidate the original matching strategy receipt',async()=>{
+ const w=stage(),a=quote('600000',{quoteAt:at-1000,receivedAt:at-500});
+ await w.onBatch([a]);await w.onBatch([{...a,receivedAt:at}]);await w.finish();
+ const {prepared}=w.commit([a],version,at);
+ assert.equal(prepared.get(a.code)?.q.receivedAt,a.receivedAt);
+});
+
+test('same-size roster substitution and knowledge after primary start cannot certify a rescue',()=>{
+ const hash='d'.repeat(64);
+ for(const mode of ['exact','replaced','late','invalid']){
+  const roster={codes:new Set(['600000']),day:'2026-11-16',receivedAt:mode==='late'?at+1:at,sha256:mode==='invalid'?'bad':hash};
+  const w=stage();w.onPrimary([],roster,at,at+3,'failed');
+  if(mode==='replaced')roster.sha256='e'.repeat(64);
+  const {result}=w.commit([quote('600000',{receivedAt:at+4})],version,at+5,roster);
+  if(mode==='exact'){
+   assert.equal(result.sourceComparison.backupRescued,1);
+   assert.equal(result.rosterSha256,hash);
+   roster.sha256='f'.repeat(64);
+   assert.equal(result.rosterSha256,hash);
+  }else assert.equal(result.sourceComparison,undefined);
+  if(mode==='invalid')assert.equal(result.listings,null);
+ }
+});
+test('the first local history group is evaluated before the next read; late records cannot renew eligibility',async()=>{
+ let now=at,firstBeforeSecond=false;
+ const rows=[quote(),quote('600001')],calls=[];
+ const work=stage({clock:()=>now,movement:{candidate:()=>true,evaluate(q,h){calls.push([q.code,h?.code,now]);return {hit:true};}},
+  readHistory:async function*(stocks){
+   now+=100;yield [{s:stocks[0],k:{code:stocks[0].code}}];
+   firstBeforeSecond=calls.length===1;
+   now=at+15001;yield [{s:stocks[1],k:{code:stocks[1].code}}];
+  }});
+ await work.onBatch(rows);await work.finish();
+ assert.equal(firstBeforeSecond,true);
+ assert.deepEqual(calls,[['600000','600000',at+100]]);
+ const roster={day:'2026-11-16',codes:new Set(rows.map(r=>r.code)),receivedAt:at};
+ const {result:r,prepared}=work.commit(rows,version,now,roster);
+ assert.equal(r.errors,0);assert.equal(r.assessedInBatches,1);assert.equal(prepared.size,0);
+ assert.equal(r.rosterQuality.afterReceipt,2);assert.equal(r.movement.publication.expiredAfterEvaluation,1);
+ const [t]=r.batchTimings;
+ assert.equal(t.strategyReadAt,at+100);assert.equal(t.firstDecisionAt,at+100);assert.equal(t.firstHistoryDecisionAt,at+100);
+ assert.equal(t.historyCompletedAt,now);assert.equal(t.historyGroups,2);
+ assert.equal(t.historyStartedAt,at);assert.equal(t.workStartedAt,at);
+});
+test('a partial history stream reports failure without inventing decisions for unread stocks',async()=>{
+ const rows=[quote(),quote('600001')],used=[];
+ const work=stage({movement:{candidate:()=>true,evaluate(q){used.push(q.code);return {hit:false};}},
+  readHistory:async function*(stocks){yield [{s:stocks[0]}];throw Error('history unavailable');}});
+ await work.onBatch(rows);await work.finish();
+ const {result:r}=work.commit(rows,version,at);
+ assert.deepEqual(used,['600000']);assert.equal(r.errors,1);assert.equal(r.notAssessed,1);
+ assert.equal(r.batchTimings[0].historyCompletedAt,null);assert.equal(r.movement.hits,null);
+});
+test('a session closing during evaluation cannot stage the result or process the next security',async()=>{
+ let open=true;
+ const rows=[quote(),quote('600001')],calls=[];
+ const work=stage({active:()=>open,movement:{candidate:()=>true,evaluate(q){calls.push(q.code);open=false;return {hit:true};}}});
+ await work.onBatch(rows);await work.finish();
+ const {result:r}=work.commit(rows,version,at);
+ assert.deepEqual(calls,['600000']);assert.equal(r.assessedInBatches,0);
+ assert.equal(r.batchTimings[0].firstDecisionAt,null);assert.equal(r.batchTimings[0].firstHistoryDecisionAt,null);
+});

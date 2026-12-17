@@ -203,3 +203,21 @@ test('31.b a delayed close or intervening hole cannot create a prior-day substit
   if(index===27)assert.equal(result.research36.signals.find(x=>x.day===28).status,'research_candidate');
  }
 });
+
+test('36 rule evidence respects archived quote freshness, identity and receipt time aliases',()=>{
+ const check=extra=>analyze({dailyReturnPct:proof(2,'percent',extra)}).evaluations.flatMap(r=>r.checks).find(x=>x.field==='dailyReturnPct');
+ assert.equal(check({}).pass,true);
+ for(const extra of [{quoteFreshness:'stale'},{quoteFreshness:'expired',status:'ok'},{quoteMode:'simulated'},{quoteAt:now+100},{quoteAt:now-2000},{securityCode:'000001'},{receivedAt:now,availableAt:now-500},{sourceConflict:'TRUE'}]){
+  assert.equal(check(extra).pass,null,JSON.stringify(extra));
+ }
+});
+
+test('F21 both arms abstain when raw market declarations are withdrawn, conflicting or late',()=>{
+ const input=routeFixture();
+ const invalid=[{withdrawn:true},{quality:{fresh:false}},{quoteFreshness:'expired'},{receivedAt:Date.parse('2099-01-01')},{source:'unknown'}];
+ Object.values(input.marketByDate).forEach((r,i)=>Object.assign(r,invalid[i%invalid.length]));
+ for(const w of engine.experimentResearch36(input).windows){
+  assert.ok(w.trace.every(t=>t.market===null&&t.skipReason==='MARKET_EVIDENCE_UNKNOWN'));
+  assert.ok(Object.values(w.arms).every(a=>a.buyFills===0&&a.markedReturnPct===null));
+ }
+});

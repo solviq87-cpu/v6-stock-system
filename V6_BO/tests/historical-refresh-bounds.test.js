@@ -20,3 +20,15 @@ const slow=await refreshHistorical({codes:['000001'],timeoutMs:100,adapt,fetchKl
 eq(slow.success,0);eq(aborted,true);eq(Date.now()-start<800,true);eq(slow.items[0].error.includes('超时')||slow.items[0].error.includes('aborted'),true);
 console.log('PASS '+count+' refresh bounded concurrency and timeout assertions');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+require('node:test')('history refresh keeps per-code receipts separate from the batch completion',async()=>{
+ const started=Date.now();
+ const result=await refreshHistorical({codes:['600000','000001'],now:started,
+  fetchKline:async code=>{await new Promise(resolve=>setTimeout(resolve,code==='600000'?30:1));return {code,rows:[{}]};},
+  adapt:symbol=>({stock:{symbol}})});
+ assert.equal(result.startedAt,started);
+ for(const x of result.items){
+  assert.ok(started<=x.startedAt&&x.startedAt<=x.receivedAt&&x.receivedAt<=result.retrievedAt);
+ }
+ assert.ok(result.retrievedAt>result.startedAt);
+});

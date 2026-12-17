@@ -28,7 +28,7 @@ test('auction cache requires supplier date and supports explicit compact target 
  const invalid=auction(()=>ticks('2026-02-30'));assert.equal(await invalid.scan('600000','2026-02-30'),null);assert.equal(invalid.calls.length,0);
 });
 function scanner(stocks,extra={}){
- const ctx=vm.createContext({Date:Clock,S:{stocks,candidatePool:[]},A:{isJunkName:()=>false,limitUpProbability:()=>0.5},
+ const ctx=vm.createContext({Date:Clock,marketDisplaySession:()=>({trading:false}),S:{stocks,candidatePool:[]},A:{isJunkName:()=>false,limitUpProbability:()=>0.5},
   reviewSnapshotFields:snapshot,sectorOfStock:()=>'',sectorHeat:()=>null,numGapRaw:()=>5,
   scoreSmoothOf:(_code,score)=>({score,rawScore:score,trend:'flat',trendText:''}),calibratedProb:x=>x,
   numNeutral:(_field,x)=>x??0,klineRows:async()=>[],console:quiet,...extra});
@@ -93,7 +93,7 @@ function admission(rows,{prior=[{code:'600001',tradeDate:'2026-11-12'}],stocks=[
  require:name=>name==='./src/core/cls-limit-up-pool'?{fetchClsLimitPool:async()=>cls}:require('node:module').createRequire(path.join(root,'server.js'))(name),
  em:{fetchSectorFlow:async()=>[],fetchZTPool:async()=>rows},reviewSnapshotFields:snapshot,
  marketReady:()=>true,deriveLimitUpMissed:()=>derived,enrichMissedStreak:async()=>{},enrichZTPoolMeta:async()=>{},A:{ztDroppedOf:()=>[],countsInZtTally:()=>true,isJunkName:()=>false}});
- vm.runInContext(code,ctx);return {state,run:ctx.refreshSectorsZT};
+ vm.runInContext(code,ctx);return {state,context:ctx,run:ctx.refreshSectorsZT};
 }
 test('accepted limit pool map reaches committed rows with source-bound fact/research evidence',async()=>{
  const a=admission([{code:'600000',src:'em',tradeDate:'2026-11-13',sourceTradeDate:'2026-11-13',receivedAt:now-1000}]);await a.run();
@@ -206,7 +206,7 @@ test('unknown sectors cannot form a mainline, even when a previous cached group 
  const c=vm.createContext({S:{ztDay:'20261116',ztPool:[
    ...Array.from({length:50},()=>({sector:'未知',limitUpCount:1})),{sector:'银行',limitUpCount:2}]},
    GEO_BOARD_RE:/^地域$/,fundsNumber:v=>v});
- vm.runInContext(fn(server,'computeMainline')+'\n'+fn(server,'isMainlineStock'),c);
+ vm.runInContext(fn(server,'boardHeight')+'\n'+fn(server,'computeMainline')+'\n'+fn(server,'isMainlineStock'),c);
  const groups=c.computeMainline().items;
  assert.equal(groups.length,1);assert.equal(groups[0].sector,'银行');
  c.S.mainline={items:[...groups,{sector:'未知',count:50,maxLb:4}]};
@@ -218,4 +218,82 @@ test('unknown sectors cannot form a mainline, even when a previous cached group 
  assert.match(unknown,/开板次数未取得/);
  const actual=analysis.buildZTReason({zt:{sector:'银行',breakCount:0,sealAmount:0,limitUpCount:1},sectorZT:3,sealRatio:0});
  assert.match(actual,/全天未开板/);assert.match(actual,/首板/);
+});
+
+test('live momentum rejects old rows and rechecks the oldest contributing tick after awaiting K lines',async()=>{
+ let tick=now;
+ const marketDisplaySession=()=>({trading:true,day:'20261116'});
+ const live={marketDisplaySession,Date:class extends Clock{static now(){return tick;}},require:require('node:module').createRequire(path.join(root,'server.js'))};
+ const recent=stock('000002',{quoteAt:now-15000});
+ const a=scanner([stock(),recent],live);
+ const result=await a.scan();
+ assert.equal(result.count,1);
+ assert.equal(result.invalidQuote,1);
+ assert.equal(result.items[0].code,'000002');
+ tick++;
+ assert.equal((await a.scan()).status,'unavailable');
+ tick=now;
+ const b=scanner([recent],{...live,klineRows:async()=>{tick++;return [];}});
+ const expired=await b.scan();
+ assert.equal(expired.status,'computing');
+ assert.equal(expired.count,null);
+ assert.equal(expired.items.length,0);
+});
+
+test('Eastmoney pool distinguishes missing, invalid, zero, window and continuous level',async()=>{
+ for(const v of [null,undefined,'','   ',false,'-',-1,Infinity,'0x00',{},[]]){
+  const payload=emWire(20261113);
+  Object.assign(payload.data.pool[0],{hs:v,fund:v,zbc:v,lbc:v,amount:v,ltsz:v,p:v,fbt:v,zttj:{days:v}});
+  const [row]=await pool(payload)('20261113');
+  for(const k of ['turnover','sealAmount','breakCount','limitUpCount','amount','floatCap','price','firstSeal','streak'])assert.equal(row[k],null,k);
+ }
+ const payload=emWire(20261113);
+ Object.assign(payload.data.pool[0],{hs:'0',fund:0,zbc:0,lbc:'2',amount:0,ltsz:0,fbt:93005,zttj:{days:8}});
+ const [r]=await pool(payload)('20261113');
+ assert.deepEqual([r.turnover,r.sealAmount,r.breakCount,r.amount,r.floatCap,r.limitUpCount,r.streak,r.firstSeal,r.price],[0,0,0,0,0,2,8,'093005',11]);
+});
+
+test('incomplete board height cannot become first, drive Top 5 or assign relative roles',()=>{
+ const a={sector:'银行',code:'600000',limitUpCount:2,amount:500},b={sector:'银行',code:'601000',limitUpCount:null,amount:1000};
+ const S={ztPool:[a,b,{sector:'电力',code:'600001',limitUpCount:1}],ztBySector:{银行:[a,b]},ztDay:'20261217',stocks:[]};
+ const c=vm.createContext({S,GEO_BOARD_RE:/^地域$/,fundsNumber:v=>v,themeKeyOf:r=>r.sector});
+ vm.runInContext(['boardHeight','computeMainline','isMainlineStock','classifySectorRoles','buildZTRoleMap','themeStrengthOf','themePersistOf'].map(n=>fn(server,n)).join('\n'),c);
+ for(const patch of [{limitUpCount:null},{limitUpCount:2,streakCont:false},{limitUpCount:'1'},{limitUpCount:-1},{limitUpCount:1.5}]){
+  Object.assign(b,{streakCont:true},patch);
+  S.mainline=c.computeMainline();
+  assert.equal(S.mainline.items.length,0);
+  assert.equal(S.mainline.incompleteGroups.find(g=>g.sector==='银行').lbSum,null);
+  assert.equal(S.mainline.incompleteGroups.find(g=>g.sector==='银行').stocks.find(x=>x.code===b.code).lb,null);
+  assert.equal(c.classifySectorRoles([a,b]).leader,null);
+  assert.equal(c.buildZTRoleMap().get(b.code).lb,null);
+  assert.equal(c.themePersistOf('银行').score,null);
+  const strength=c.themeStrengthOf(a);assert.equal(strength.score,null);
+  S.mainline={items:[{sector:'银行',count:2,maxLb:2}]};
+  assert.equal(c.isMainlineStock(a,strength).ok,false);
+ }
+ Object.assign(b,{limitUpCount:1,streakCont:true});
+ assert.equal(c.themeStrengthOf(a).inflowSum,null);
+ S.stocks=[{code:a.code,mainInflow:1e8},{code:b.code,mainInflow:null}];
+ assert.equal(c.themeStrengthOf(a).inflowSum,null);
+ S.stocks[1].mainInflow=-1e8;
+ assert.equal(c.themeStrengthOf(a).inflowSum,0);
+ S.stocks[1].fundsConflict=true;
+ assert.equal(c.themeStrengthOf(a).inflowSum,null);
+ const complete=c.computeMainline();assert.equal(complete.items[0].lbSum,3);
+ assert.equal(complete.items[0].maxLb,2);assert.equal(c.classifySectorRoles([a,b]).leader,a);
+ assert.equal(c.themePersistOf('银行').score,25);
+ assert.equal(c.classifySectorRoles([a,{...b,limitUpCount:0,strong:true}]).leader,a);
+});
+test('a stale day probe cannot replace newer strategy or review rows even after enrichment',async()=>{
+ const rows=[{code:'600000',src:'em',tradeDate:'2026-11-13',sourceTradeDate:'2026-11-13',receivedAt:now-1000}];
+ for(const when of ['before','enrich','review']){
+  const a=admission(rows),fresh=[{code:'600999',tradeDate:'2026-11-16'}];
+  const newer=()=>Object.assign(a.state,{ztPool:fresh,ztDay:'20261116',ztDayProbed:true});
+  if(when==='before')newer();
+  if(when==='review')a.state.ztReviewPoolMeta={tradeDate:'2026-11-16'};
+  if(when==='enrich')a.context.enrichZTPoolMeta=async()=>newer();
+  await a.run();
+  if(when==='review')assert.equal(a.state.ztReviewPoolMeta.tradeDate,'2026-11-16');
+  else {assert.equal(a.state.ztPool,fresh);assert.equal(a.state.ztDay,'20261116');}
+ }
 });

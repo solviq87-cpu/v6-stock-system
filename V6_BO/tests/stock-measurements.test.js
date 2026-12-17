@@ -224,3 +224,141 @@ test('a dated analysis bar retains its own price without creating a current tick
  }
  h.rows.at(-1).date='2026-11-17';assert.equal(read().price,null);
 });
+
+test('TX and THS chart change and range use only consecutive settled qfq bars, with genuine zero distinct from unknown',()=>{
+ for(const src of ['tx','ths']){
+  const h=series('2026-11-09','2026-11-13');h.src=src;
+  h.rows.forEach(r=>Object.assign(r,{amp:0,chg:0,pct:0,close:10,open:10,high:11,low:9}));
+  h.rows[1].close=10.25;
+  h.rows.splice(2,1);
+  const rows=chartSeries(h,{session,now,code:h.code}).rows;
+  assert.deepEqual(rows.map(r=>[r.adjustedPreviousClose,r.chg,r.pct,r.amp]),
+   [[null,null,null,null],[10,0.25,2.5,20],[null,null,null,null],[10,0,0,20]]);
+  assert.equal(h.rows[1].chg,0);
+ }
+});
+test('2026-10-26 000001 range at the exact half basis point rounds to 1.88%',()=>{
+ const h=series('2026-10-23','2026-10-26');h.src='tx';h.code='000001';
+ Object.assign(h.rows[0],{open:11.27,high:11.35,low:11.17,close:11.2});
+ Object.assign(h.rows[1],{open:11.15,high:11.34,low:11.13,close:11.3});
+ const bar=chartSeries(h,{session,now,code:h.code}).rows[1];
+ assert.equal(bar.amp,1.88);assert.equal(bar.pct,0.89);
+});
+
+test('no reported shares cannot establish flat trading or support an incompatible amount',()=>{
+ for(const patch of [{volume:0,amount:0},{volume:0,amount:1},{volume:null},{suspended:true},{tradable:false}]){
+  const result=observe({...patch,pct:0});
+  assert.equal(result.volumeStats.priceChange,null);
+ }
+ assert.equal(observe({volume:0,amount:1}).amountYuan,null);
+ assert.equal(observe({volume:0,amount:0}).amountYuan,0);
+ assert.equal(observe({volume:0,amount:0}).volumeStats.volumeChange,null);
+ assert.equal(observe({pct:0}).volumeStats.priceChange,'平盘');
+ const bars=series();bars.rows.at(-2).volume=0;
+ assert.equal(chartSeries(bars,{code:stock.code,session}).rows.at(-2).amountYuan,null);
+});
+
+test('daily adapters never manufacture zero changes, and use the prior reported close for amplitude',async()=>{
+ const source=require('node:fs').readFileSync(require.resolve('../em'),'utf8');
+ const provider=(name,bindings)=>{
+  const start=source.indexOf('async function '+name+'('),end=source.indexOf('\n}\n',start)+2;
+  const args={require:id=>require('../'+id),Date:{now:()=>now},...bindings};
+  return new Function(...Object.keys(args),source.slice(start,end)+';return '+name)(...Object.values(args));
+ };
+ const tx=provider('fetchKlineTx',{txMarket:()=> 'sh',txRaw:()=> '688981',
+  txJSON:async()=>({data:{sh688981:{qfqday:[['2026-11-12','8','8','8','8','12345'],['2026-11-13','8','8.15','8.2','7.8','12345']]}}})});
+ const ths=provider('fetchKlineThs',{thsKlineDown:()=>false,THS_LINE:'',_thsKFail:0,
+  thsGet:async()=> 'quotebridge_v6_line_hs_688981_01_last({"data":"20261112,8,8,8,8,12345,,,0;20261113,8,8.2,7.8,8.15,12345,,,0"})'});
+ for(const h of [await tx('688981'),await ths('688981')]){
+  const [first,last]=h.rows;
+  assert.deepEqual([first.pct,first.chg,first.amp],[null,null,null]);
+  assert.deepEqual([last.pct,last.chg,last.amp],[1.88,0.15,5]);
+  if(h.src==='tx')assert.equal(first.amount,98760);
+ }
+ const em=provider('fetchKlineEM',{EMH:'',get:async()=>({data:{klines:[
+  '2026-11-12,8,8,8,8,100,80000,,,-,','2026-11-13,8,8,8,8,100,80000,0,0,0,0']}})});
+ const [a,b]=(await em('688981')).rows;
+ assert.deepEqual([a.amp,a.pct,a.chg],[null,null,null]);
+ assert.deepEqual([b.amp,b.pct,b.chg],[0,0,0]);
+});
+
+test('latest conflicting ticks remain inspectable without a selected current price',()=>{
+ const second={...stock,quoteSource:'eastmoney',price:10.22,receivedAt:now+1};
+ const review={};
+ assert.equal(latestQuote([stock,second],stock.code,now+1,review),null);
+ assert.equal(review.status,'conflict');
+ assert.deepEqual(review.observations.map(o=>o.price),[10.2,10.22]);
+ assert.equal(new Set(review.observations.map(o=>o.quoteRecordId)).size,2);
+ const folded={...stock,sourceConflict:true,quoteConflictEvidence:[stock,second]};
+ const again={};assert.equal(latestQuote([folded],stock.code,now+1,again),null);
+ assert.deepEqual(again,review);
+});
+
+test('a later cache read cannot finalize rejected daily evidence for chart, volume or research',()=>{
+ const {klineObservation}=require('../src/core/quote-observation-view');
+ const end='2026-11-13',early=Date.parse(end+'T11:00:00+08:00');
+ const valid=series('2026-09-01',end);
+ assert.equal(klineObservation(valid,valid.rows,{now}).learningEligible,true);
+ assert.equal(observe({},valid).volRatio,2);
+ for(const patch of [{complete:false},{finalized:false},{observedAt:early},{receivedAt:early}]){
+  const h=structuredClone(valid);Object.assign(h.rows.at(-1),patch);
+  const last=chartSeries(h,{session,now,code:stock.code}).rows.at(-1);
+  assert.equal(last.periodComplete,false,JSON.stringify(patch));
+  assert.equal(klineObservation(h,h.rows,{now}).learningEligible,false);
+  assert.equal(observe({},h).volRatio,null);
+  assert.equal(observe({},h).levels,null);
+ }
+ const partial={...valid,complete:false};
+ assert.equal(observe({},partial).volRatio,null);
+ assert.equal(chartSeries(partial,{session,code:stock.code,now}).rows.at(-1).periodComplete,false);
+ const today={...series(),complete:false};
+ assert.equal(observe({},today).volRatio,2,'today’s unfinished tail must not invalidate earlier completed days');
+});
+test('same-day history received after a market decision cannot form its prior-volume evidence',()=>{
+ const h=series();h.receivedAt=now+250;
+ const activity=observe({},h,now+500);
+ assert.equal(activity.volRatio,null);assert.equal(activity.levels,null);
+ assert.equal(activity.volumeStats.historyThrough,null);
+});
+test('later same-day close research stays outside tick-time indicators and cannot authorize usage',()=>{
+ const t=at('16:00:00'),h=series();h.receivedAt=t+60000;
+ const read=()=>observe({quoteAt:t,receivedAt:t},h,h.receivedAt+1);
+ const x=read();
+ assert.equal(x.volRatio,null);assert.equal(x.levels,null);assert.equal(x.volumeStats.dayVolumeMultiple,null);
+ assert.equal(x.closeReview.volumeStats.dayVolumeMultiple,1.5);
+ assert.equal(x.closeReview.quoteRecordId,x.quoteRecordId);assert.equal(x.closeReview.canTrade,false);assert.equal(x.closeReview.canNotify,false);
+ assert.equal(x.closeReview.volumeStats.historyReceivedAt,h.receivedAt);
+ assert.equal(observe({},h,h.receivedAt+1).closeReview,undefined);
+ h.rows.at(-2).complete=false;assert.equal(read().closeReview,undefined);
+ h.rows.at(-2).complete=true;h.receivedAt+=86400000;assert.equal(read().closeReview,undefined);
+});
+test('daily evidence declared unavailable at receipt cannot feed signals or historical learning',()=>{
+ const {klineObservation}=require('../src/core/quote-observation-view');
+ const {createSettledDailyResearchFilter}=require('../src/core/kline-source-continuity');
+ const settled=createSettledDailyResearchFilter(now+1000);
+ for(const patch of [{knownAt:now+1},{availableAt:now+1},{withdrawn:true},{knownAt:'bad'},{sourceConflict:true}]){
+  for(const scope of ['snapshot','row']){
+   const h=series('2026-09-01','2026-11-13');
+   Object.assign(scope==='snapshot'?h:h.rows.at(-1),patch);
+   const label=scope+JSON.stringify(patch);
+   assert.equal(require('../src/core/stock-measurements').analysisBarPrice(stock.code,h,now+1000).price,null,label);
+   if(!patch.sourceConflict&&patch.knownAt!=='bad'){
+    const chart=chartSeries(h,{session,code:stock.code,now:now+1000});
+    assert.equal(chart.rows.at(-1).volumeMA5,null,label);
+    assert.equal(chart.rows.at(-1).periodComplete,false,label);
+   }
+   const result=observe({},h,now+1000);
+   assert.equal(result.volRatio,null,label);
+   assert.equal(result.levels,null,label);
+   assert.equal(klineObservation(h,h.rows,{now:now+1000}).learningEligible,false,label);
+   assert.equal(settled(h).length,scope==='snapshot'?0:h.rows.length-1,label);
+  }
+ }
+ const intact=series('2026-09-01','2026-11-13');
+ intact.knownAt=intact.receivedAt;
+ assert.equal(observe({},intact).volRatio,2);
+ assert.equal(settled(intact).length,intact.rows.length);
+ const today=series();
+ today.availableAt=now+1;
+ assert.equal(observe({},today,now+1000).volRatio,null);
+});

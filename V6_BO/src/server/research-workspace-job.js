@@ -39,15 +39,30 @@ function preferenceFailure(error){
  return {ok:false,httpStatus:systemError?422:['WORKSPACE_AUTH_REVOKED','WORKSPACE_AUTHORIZATION'].includes(error.code)?403:/版本冲突|conflict/i.test(error.message)?409:422,
   error:systemError?'研究偏好读取或保存失败，原档案保留':error.message};
 }
-function runWorkspaceJob(payload,{authorize}={}){
+// A guarded request must never inherit another caller's authorization or result,
+// including when the caller supplies a plan but has not provided an input yet.
+function requiresCommitPermit(payload){
+ return payload.guardWorkspaceWrite===true||['shortline-manual-ledger','shortline-public-market','fund-batch-archive','research-disk','daily-pick-producer-freeze','intelligence-feedback','intelligence-history-collect','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||
+    payload.action==='shortline'&&(Boolean(payload.input)||Boolean(payload.decisionPlan))||['manual-loop','evidence-workbench'].includes(payload.action)&&Boolean(payload.input);
+}
+function runWorkspaceJob(payload,{authorize,connected}={}){
  const authority=noticeAuthorityVersion();
  const sameAuthority=()=>authority===noticeAuthorityVersion();
  const boundAuthorize=()=>{try{return sameAuthority()&&typeof authorize==='function'&&authorize()===true&&sameAuthority();}catch{return false;}};
  const revoked=()=>({ok:false,httpStatus:403,error:'原实例角色已撤销，本次研究结果不再用于当前请求，已存档案保留'});
- const readOnly=!payload.input&&['home-account-read','daily-pick-read','scan-stage-read','radar-next-session-read','radar-strategy-cohort-read','shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background'].includes(payload.action);
+ const readOnly=!requiresCommitPermit(payload)&&!payload.input&&['home-account-read','daily-pick-read','scan-stage-read','radar-next-session-read','radar-strategy-cohort-read','shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background'].includes(payload.action);
  const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['shortline-manual-ledger','fund-batch-archive','research-disk','daily-pick-freeze','daily-pick-producer-freeze','daily-pick-update','intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
  const key=readOnly?authority+'/'+epoch+'/'+JSON.stringify(payload):null;
- if(key&&reads.has(key))return reads.get(key).task;
+ const shared=key&&reads.get(key);
+ if(shared){
+  // One closed tab must not cancel another tab's identical request. Stop
+  // retaining callbacks for internal consumers or large fan-outs.
+  if(shared.waiters){
+   if(typeof connected!=='function'||shared.waiters.size>=8)shared.waiters=null;
+   else shared.waiters.add(connected);
+  }
+  return shared.task;
+ }
  // The archive card requests these three distinct projections together.
  // Complete that set serially. Do not widen admission for duplicate queries,
  // writes, exports, an edit already waiting, or any other job combination.
@@ -59,20 +74,28 @@ function runWorkspaceJob(payload,{authorize}={}){
  const canQueueEdit=edit&&!waitingEdit&&reads.size>0;
  if(tail&&(readOnly?reads.size>=2&&!trio:!canQueueEdit))return busy();
  if(edit){waitingEdit=true;epoch++;}
- const task=(tail||Promise.resolve()).then(()=>sameAuthority()?runWorker(payload,boundAuthorize):revoked())
+ const entry={archiveRead,waiters:archiveRead&&typeof connected==='function'?new Set([connected]):null};
+ const task=(tail||Promise.resolve()).then(()=>{
+  if(!sameAuthority())return revoked();
+  const pending=entry.waiters;
+  entry.waiters=null;
+  // Only skip before worker admission. Never cancel a started job or a write.
+  if(pending&&[...pending].every(check=>{try{return check()===false;}catch{return false;}}))
+   return {ok:false,httpStatus:499,code:'WORKSPACE_READ_ABANDONED',error:'排队读取的页面均已离开'};
+  return runWorker(payload,boundAuthorize);
+ })
  .then(result=>sameAuthority()?result:revoked()).finally(()=>{
   if(key)reads.delete(key);
   if(edit)waitingEdit=false;
   if(tail===task)tail=null;
  });
- if(key)reads.set(key,{task,archiveRead});
+ if(key){entry.task=task;reads.set(key,entry);}
  tail=task;
  return task;
 }
 function runWorker(payload,authorize){
  return observation.trace.async('research.worker-dispatch',span=>new Promise(resolve=>{let worker,timer,done=false;
-  const guarded=payload.guardWorkspaceWrite===true||['shortline-manual-ledger','shortline-public-market','fund-batch-archive','research-disk','daily-pick-producer-freeze','intelligence-feedback','intelligence-history-collect','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||
-    payload.action==='shortline'&&(Boolean(payload.input)||Boolean(payload.decisionPlan))||['manual-loop','evidence-workbench'].includes(payload.action)&&Boolean(payload.input);
+  const guarded=requiresCommitPermit(payload);
   const allowed=()=>{try{return typeof authorize==='function'&&authorize()===true;}catch{return false;}};
   if(guarded&&!allowed()){span.mark('blocked','BUSINESS_REJECTED');return resolve({ok:false,httpStatus:403,error:'编辑授权或主实例角色已变化，未开始研究写入'});}
   const lease=workerBudget.tryAcquire('research-workspace');
@@ -93,7 +116,7 @@ function runWorker(payload,authorize){
   }catch{void finish(failed('研究档案任务无法启动','MARKET_ARCHIVE_WORKER_START'),'start-failed');}
  }));
 }
-if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerData,W=require('../core/research-workspace'),parent=observation.take(p);observation.execute(parent,'research.worker-execute',()=>require('../core/research-job-metadata').withResearchExecution(p,async()=>{
+if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerData,parent=observation.take(p);observation.execute(parent,'research.worker-execute',()=>require('../core/research-job-metadata').withResearchExecution(p,async()=>{
  try{
   const authorizedCheckpoint=()=>requestCommit(p.__v6CenterCommitPermit,parentPort);
   if(p.action==='fund-batch-archive'){
@@ -113,7 +136,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
         error:denied?'原主实例授权已变化，未保存资金批次':conflict?'资金档案版本冲突，请重新核对原批次':'资金批次输入或私有档案未通过核验，原件保留'};
     }
   }
-  if(p.action==='research-disk')return require('./research-disk-operations').runDiskOperation(p,{beforeCommit:authorizedCheckpoint,saveScreen:W.saveScreen});
+  if(p.action==='research-disk')return require('./research-disk-operations').runDiskOperation(p,{beforeCommit:authorizedCheckpoint,saveScreen:require('../core/research-workspace').saveScreen});
   if(p.action==='home-account-read'){
     let manual=null,pickReview=null;
     try{const ledger=require('../core/manual-decision-loop').view(p.manualRoot);
@@ -172,7 +195,13 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     }catch{output.radarReview={scope:'original-public-radar-review-demand-v1',status:'unavailable',needed:[]};}
     return {ok:true,result:output};
   }
-  if(p.action==='evolution')return require('../core/intelligence-evolution').readEvolutionReport(p);
+  if(p.action==='evolution'){
+    try{return await require('../core/intelligence-evolution').readEvolutionReport(p);}
+    catch(error){
+      if(error?.code==='DIAGNOSTIC_IMPLEMENTATION_UNAVAILABLE')return diagnosticFailure(error);
+      throw error;
+    }
+  }
   if(p.action==='evolution-preferences'){
     if(p.replica||!authorizedCheckpoint())return {ok:false,httpStatus:403,error:'编辑授权或主实例角色已变化，未保存偏好'};
     try{
@@ -293,10 +322,11 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     }catch(e){return {ok:false,httpStatus:e.code==='WORKSPACE_AUTHORIZATION'?403:e.code==='LOOP_CONFLICT'?409:422,error:e.code==='WORKSPACE_AUTHORIZATION'?'编辑授权或主实例角色已变化，研究写入取消':/^LOOP_/.test(e.code||'')?e.message:'闭环输入或私有档案校验失败，原记录保留'};}
   }
   if(p.action==='evidence-workbench'){
-    try{return {ok:true,result:await require('../core/research-interaction-workbench').run(p.roots,p.query,p.input,{authorize:authorizedCheckpoint})};}
+    try{return {ok:true,result:await runWorkbenchRequest(p,authorizedCheckpoint)};}
     catch(e){return {ok:false,httpStatus:e.httpStatus||422,error:'研究证据请求未通过身份、时点、版本或档案校验；原记录保留'};}
   }
   if(p.action==='view'){
+   const W=require('../core/research-workspace');
    try{
     // DTL detection projection producer: the original daily-pick review
     // entry (readPickReviewResearch, read-only, asOf-bounded) already
@@ -338,6 +368,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
    }
   }
   const commitOptions=p.guardWorkspaceWrite||['forecast','research-problem'].includes(p.action)?{beforeCommit:authorizedCheckpoint}:{};
+  const W=require('../core/research-workspace');
   if(p.action==='review')return await W.reviewStored(p.input,p.options,commitOptions);
   if(p.action==='forecast')return W.saveModelForecast(p.root,p.input,commitOptions);
   if(p.action==='research-problem')return W.saveResearchProblem(p.root,p.input,commitOptions);
@@ -361,4 +392,13 @@ async function readWorkspaceReceipt(payload,{active,read=runWorkspaceJob}){
  }
  return reply;
 }
-module.exports={runWorkspaceJob,readWorkspaceReceipt};
+async function runWorkbenchRequest({roots,query,input},authorize){
+ const workbench=require('../core/research-interaction-workbench');
+ const receipt=await workbench.run(roots,query,input,{authorize});
+ if(!['save-template','delete-template'].includes(input?.action))return receipt;
+ // A replayed receipt can precede a later deletion. Never overwrite its tombstone.
+ if(!authorize())throw Object.assign(Error('设备授权已变化'),{httpStatus:403});
+ try{return {...receipt,templates:workbench.readTemplates(roots.root).templates};}
+ catch{return {...receipt,templates:null,readbackUnavailable:true};}
+}
+module.exports={runWorkspaceJob,readWorkspaceReceipt,runWorkbenchRequest};

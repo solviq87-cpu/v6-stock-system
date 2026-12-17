@@ -1,6 +1,7 @@
 'use strict';
 
-const {quoteUseEligibility}=require('./quote-observation-view');
+const {producerMs:TARGET_MS}=require('./refresh-cadence').REFRESH_LAYERS.focus;
+const {QUOTE_NOTIFY_MAX_AGE_MS,quoteUseEligibility}=require('./quote-observation-view');
 const {aShareCalendarDate}=require('./a-share-calendar');
 const WINDOW_MS=60000;
 const MIN_GAP_MS=5000;
@@ -19,13 +20,20 @@ function phaseAt(at){
 function createFastStockMoves(){
  const history=new Map(),recent=new Map(),sessions=new Map();
  let day='',lastCheckedAt=null;
- function observe(codes,rows,now,{startedAt=now,failed=false}={}){
+ function observe(codes,rows,now,{startedAt=now,failed=false,rejected:upstream=null}={}){
   const phase=phaseAt(now),tradeDate=aShareCalendarDate(now),observations=new Map(),seen=new Set(),duplicates=new Set();
   const requested=new Set(codes),items=[];
   // A regressed local clock cannot retain observations or counts from its future.
   if(day!==tradeDate||lastCheckedAt!==null&&now<lastCheckedAt){
    history.clear();recent.clear();sessions.clear();day=tradeDate;
   }
+  // Intervals describe observed completions, not timer firings. Never
+  // attribute a gap to a particular skipped job without a scheduler receipt.
+  const intervalMs=phase&&day===tradeDate&&lastCheckedAt!==null&&now>=lastCheckedAt&&
+   aShareCalendarDate(lastCheckedAt)===tradeDate&&phaseAt(lastCheckedAt)===phase?now-lastCheckedAt:null;
+  const cadence={targetMs:TARGET_MS,intervalMs,noRow:0,duplicate:0,conflict:0,invalid:0,
+   staleAtReceipt:0,expiredWaiting:0,overAge:0,unchanged:0,longInterval:0,withinTarget:0,unpaired:0};
+  const rejected=new Map();
   lastCheckedAt=now;
   let comparable=0;
   if(phase)for(const row of rows){
@@ -46,8 +54,17 @@ function createFastStockMoves(){
    if(seen.has(row.code)){duplicates.add(row.code);continue;}
    seen.add(row.code);
    if(proof.canNotify&&proof.tradeDate===tradeDate&&phaseAt(proof.quoteAt)===phase)observations.set(row.code,row);
+   else if(proof.missingReason==='conflicting-quote-evidence')rejected.set(row.code,'conflict');
+   else if(proof.missingReason==='stale-original-time'&&proof.receivedAt!=null&&proof.quoteAt!=null)
+    rejected.set(row.code,proof.receivedAt-proof.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS?'staleAtReceipt':'expiredWaiting');
   }
   for(const code of duplicates)observations.delete(code);
+  if(phase)for(const code of requested)if(!observations.has(code)){
+   const prior=upstream?.get(code);
+   const reason=duplicates.has(code)?'duplicate':rejected.get(code)||
+    (['conflict','expiredWaiting','staleAtReceipt','invalid'].includes(prior)?prior:seen.has(code)?'invalid':'noRow');
+   cadence[reason]++;
+  }
   for(const code of history.keys())if(!observations.has(code))history.delete(code);
   const agesBySource=new Map();
   for(const [code,row] of observations){
@@ -56,6 +73,14 @@ function createFastStockMoves(){
    agesBySource.get(quoteSource).push(now-quoteAt);
    const recorded=history.get(code),latest=recorded?.points.at(-1);
    const same=recorded?.tradeDate===tradeDate&&recorded.phase===phase&&recorded.source===quoteSource;
+   // A fresh-looking repeat cannot prove a new five-second quote. Require
+   // both clocks to advance and the end quote itself to be within target.
+   if(now-quoteAt>TARGET_MS)cadence.overAge++;
+   if(!same||intervalMs===null||quoteAt<latest.at||quoteAt===latest.at&&price!==latest.price)cadence.unpaired++;
+   else if(quoteAt===latest.at)cadence.unchanged++;
+   else if(intervalMs>TARGET_MS||quoteAt-latest.at>TARGET_MS)cadence.longInterval++;
+   else if(intervalMs>0&&now-quoteAt<=TARGET_MS)cadence.withinTarget++;
+   else cadence.unpaired++;
    // A provenance change, backward clock, conflicting same-timestamp observation,
    // or missed symbol starts a new comparison window.
    let points=same&&(latest.at<quoteAt||latest.at===quoteAt&&latest.price===price)?recorded.points:[];
@@ -93,14 +118,16 @@ function createFastStockMoves(){
    const old=sessions.get(phase)||{phase,rounds:0,requested:0,observed:0,comparable:0,failedRounds:0};
    sessions.set(phase,{phase,rounds:old.rounds+1,requested:old.requested+requested.size,
     observed:old.observed+observations.size,comparable:old.comparable+comparable,
-    failedRounds:old.failedRounds+Number(failed),checkedAt:now});
+    failedRounds:old.failedRounds+Number(failed),checkedAt:now,
+    overTargetRounds:(old.overTargetRounds??0)+Number(intervalMs!==null&&intervalMs>TARGET_MS),
+    withinTarget:(old.withinTarget??0)+cadence.withinTarget});
   }
   const sources=[...agesBySource].map(([source,ages])=>{
    ages.sort((a,b)=>a-b);
    return {source,observed:ages.length,medianAgeMs:ages[Math.ceil(ages.length*0.5)-1],
     p95AgeMs:ages[Math.ceil(ages.length*0.95)-1]};
   });
-  return {tradeDate,phase,checkedAt:now,requested:requested.size,observed:observations.size,comparable,
+  return {tradeDate,phase,cadence:phase?cadence:null,checkedAt:now,requested:requested.size,observed:observations.size,comparable,
    count:items.length,items:items.slice(0,20),recentItems,sources,fetchMs:Math.max(0,now-startedAt),
    failed,sessionTotals:[...sessions.values()],windowSeconds:WINDOW_MS/1000,thresholdPct:THRESHOLD_PCT};
  }

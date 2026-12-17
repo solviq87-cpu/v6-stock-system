@@ -31,7 +31,7 @@ async function buildDecisionResearch({fetchSnapshot,now=Date.now(),candidates=[]
   canTrade:false,market,ranked,systems,historical,
   opportunityDensity:summarizeCandidateOpportunities(candidates,market.riskEvidence,market.candidateIntersection,decisionAt),
   releaseGate:{eligible:false,blockers:[
-   ...(!market.breadth.usable?['行情覆盖率未通过']:[]),
+   ...(!market.breadth.usable||market.breadth.decisionUsable===false?['行情覆盖率未通过']:[]),
    ...(!market.regime.usable?['市场环境独立证据不足']:[]),
    ...(!ranked.length?['原候选池为空，保留等待状态']:[]),
    ...(ranked.some(x=>!x.evidenceReady||x.riskStatus==='blocked')?['候选股存在未知或禁止交易证据']:[]),

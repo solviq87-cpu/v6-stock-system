@@ -148,3 +148,57 @@ test('public market broadcasts and state expose only independently public frozen
  assert.deepEqual(publicSignals([common,{...common,code:'600002',publicMarketDiscovery:false},
   {...common,code:'600003',publicMarketDiscovery:undefined},{...common,code:'600004',evidenceArchiveStatus:'unavailable'}]),[common]);
 });
+
+test('same-day provider fields preserve zero, estimate, contradiction, bad units, outsiders and time boundaries',()=>{
+ const codes=['600001','600002','600003','600004','600005','600006'];
+ const roster={codes:new Set(codes),day};
+ const rows=codes.map(code=>row(code,{volumeUnit:'lots',amountUnit:'CNY',amountMethod:'reported'}));
+ Object.assign(rows[0],{volume:0,amount:0,turnover:0,preClose:0,quoteAt:at-15000});
+ Object.assign(rows[1],{amount:0,volume:1,turnover:null,quoteAt:at-15001,receivedAt:at-1});
+ Object.assign(rows[2],{amountMethod:'close-times-volume-estimate',volumeUnit:'bad',quoteAt:at-15001});
+ Object.assign(rows[3],{quoteSource:'tencent',turnover:'0'});rows[5].volumeShares=1;
+ rows.push(row(codes[4]),row('000001'));
+ const {measurements:[em,tx],totals}=quoteCounts(roster,rows,at);
+ assert.equal(totals.conflict,2);assert.equal(totals.dated,4);
+ assert.deepEqual([em.dated,em.staleOnArrival,em.expiredWhileWaiting,em.inWindowAtBatch],[3,1,1,1]);
+ assert.deepEqual(em.fields.amountYuan,{zero:1,conflict:1,estimated:1,missing:0,present:0,invalid:0});
+ assert.deepEqual(em.volumeUnits,{lots:2});assert.deepEqual([em.earliest,em.latest],[at-15001,at-15000]);
+ assert.deepEqual(em.zeroVolume,[{code:codes[0],quoteAt:at-15000,receivedAt:at,zeroAmount:true,invalidPrices:[]}]);
+ assert.equal(em.fields.preClose.invalid,1);assert.equal(em.fields.turnover.zero,1);
+ assert.equal(em.fields.volumeShares.invalid,1);assert.equal(tx.fields.volumeShares.present,1);
+ assert.equal(tx.fields.turnover.invalid,1);
+ for(const s of [em,tx])for(const field of Object.values(s.fields))assert.equal(Object.values(field).reduce((a,b)=>a+b),s.dated);
+});
+
+test('dated breadth rejects retracted, superseded, adjusted and offline prices while retaining a stale original',()=>{
+ const codes=['601001','601002','601003','601004','601005','601006'];
+ const rows=[{withdrawn:true},{supersededAt:at},{priceBasis:'qfq'},{quoteMode:'demo'},{fixture:'no'},
+  {quoteAt:at-15001,quoteFreshness:'stale',canTrade:false}].map((patch,i)=>row(codes[i],patch));
+ const {totals,measurements}=quoteCounts({codes:new Set(codes),day},rows,at);
+ assert.equal(totals.unknown,5);assert.equal(totals.dated,1);assert.equal(measurements[0].staleOnArrival,1);
+});
+
+test('supplement responses cannot cross a roster swap or replace a later primary row',async()=>{
+ for(const swap of [true,false]){
+  const supplement=createListingSupplement(),roster={day,codes:new Set(['600001','600002']),receivedAt:at};
+  const next=swap?{...roster,codes:new Set(['600001','600003'])}:roster;
+  const rows=[row('600001')];
+  let release;
+  const delayed=supplement(roster,rows,()=>new Promise(resolve=>{release=resolve;}),at);
+  const current=[...rows,row(swap?'600003':'600002')];
+  const never=async()=>{throw Error('unexpected call');};
+  await supplement(next,current,never,at+5);
+  release([row('600002',{quoteSource:'tencent'})]);
+  assert.deepEqual(await delayed,rows);
+  const follow=await supplement(next,rows,async()=>[],at+10);
+  assert.deepEqual(follow,rows);
+ }
+});
+test('supplement rejects synthetic, disputed, delayed and wrong-day identities before retention',async()=>{
+ const roster={day,codes:new Set(['600001','600002']),receivedAt:at};
+ for(const patch of [{synthetic:true},{sourceConflict:true},{delayed:true},{tradeDate:'2026-12-01'},{receivedAt:at+86400000}]){
+  const rows=[row('600001')];
+  const result=await createListingSupplement()(roster,rows,async()=>[row('600002',{quoteSource:'tencent',...patch})],at);
+  assert.deepEqual(result,rows,JSON.stringify(patch));
+ }
+});

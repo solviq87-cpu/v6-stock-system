@@ -468,3 +468,14 @@ test('fully observed negative facts are genuine zero counts; recovered high flag
   assert.doesNotMatch(stats,/缺项/);
  }finally{await tick();ctx.controller.abort();}
 });
+
+test('retained empty dashboard is not proof of zero high-risk candidates',async()=>{
+ dom();const {marketOverviewParts}=await import('../public/nova/market.js');
+ const day='2026-12-17',state={closeSession:{day},marketClock:{trading:false},dashboard:{counts:{risk:0},rows:[],snapshotDay:'20261217',snapshotRetained:true}};
+ const risk=()=>textOf(marketOverviewParts(state).risk);
+ assert.doesNotMatch(risk(),/高风险候选\s*0/);
+ state.dashboard.rows=[{code:'000586'}];
+ assert.match(risk(),/归档候选.*0/);
+ state.dashboard.snapshotDay='20261216';
+ assert.doesNotMatch(risk(),/归档候选.*0/);
+});

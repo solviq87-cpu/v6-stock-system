@@ -212,3 +212,19 @@ test('42.a empty and single success samples are explicitly insufficient', t => {
   assert.deepEqual(
     none.caseFeatureEvidence.classes.success.features.sector.counts, {});
 });
+
+test('isolated C37 uses frozen denominators, rejects mixed clocks and never certifies filter value',async t=>{
+ const {reviewCaseLines}=await import('../public/nova/daily-pick-review.mjs');
+ const view=runEntry(t,SELECTED,BLOCKED);
+ const lines=reviewCaseLines(view).join('\n');
+ assert.match(lines,/原始案例 15，核对 13/);
+ assert.match(lines,/成功 4 .*超额均值 5\.50%/);
+ assert.match(lines,/排除后效/);
+ assert.match(lines,/不能证明过滤有效/);
+ const c=view.caseFeatureEvidence;
+ for(const invalid of [{...view,asOf:view.asOf+1},{...view,caseFeatureEvidence:{...c,verifiedCases:14}},
+   {...view,caseFeatureEvidence:{...c,canTrade:true}},{...view,day:'wrong'}]){
+   assert.match(reviewCaseLines(invalid)[0],/未核齐/);
+ }
+ assert.match(reviewCaseLines({status:'no-freeze'})[0],/数量未知/);
+});

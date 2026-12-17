@@ -6,7 +6,8 @@ const fs = require('fs');
 const path = require('path');
 
 function buildSelfCheck(em) {
-  const snap = { ok: true, at: Date.now(), ts: new Date().toISOString(), backoff: null, dayGuard: null, financial: null };
+  const snap = { ok: true, at: Date.now(), ts: null, backoff: null, dayGuard: null, financial: null };
+  snap.ts = new Date(snap.at).toISOString();
   try {
     snap.backoff = (em && typeof em.backoffStats === 'function') ? em.backoffStats() : null;
   } catch (e) { snap.backoff = { error: String((e && e.message) || e) }; }
@@ -19,9 +20,21 @@ function buildSelfCheck(em) {
     if (fs.existsSync(f)) {
       const j = JSON.parse(fs.readFileSync(f, 'utf8'));
       const fin = j && j.items && j.items.financials;
-      snap.financial = { updated: j.time || null, season: (fin && fin.reportSeason) || null, total: (fin && fin.total) || null };
+      // mergeExt may carry an old financial section through a newer
+      // refresh of unrelated sections. Only expose this section's clocks.
+      if (fin?.error) snap.financial = {error:'financial-source-unavailable'};
+      else if (fin && typeof fin === 'object' && !Array.isArray(fin)) {
+        snap.financial = {
+          updated: typeof fin.updated === 'string' ? fin.updated : null,
+          receivedAt: Number.isSafeInteger(fin.receivedAt) && fin.receivedAt > 0 && fin.receivedAt <= snap.at ? fin.receivedAt : null,
+          season: fin.reportSeason ?? null,
+          total: Number.isSafeInteger(fin.total) && fin.total >= 0 ? fin.total : null,
+          stale: fin.stale === true,
+          source: fin.source === 'eastmoney' ? fin.source : null
+        };
+      }
     }
-  } catch (e) { snap.financial = { error: String((e && e.message) || e) }; }
+  } catch (e) { snap.financial = { error: 'financial-archive-unavailable' }; }
   // ok must reflect section failures/missing source, never stay恒绿.
   snap.ok = Boolean(snap.backoff && !snap.backoff.error && snap.dayGuard && !snap.dayGuard.error && !(snap.financial && snap.financial.error));
   return snap;

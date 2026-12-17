@@ -383,11 +383,11 @@ export function evaluateSelectionCommand(command, {state = {}, flowContext = nul
   }
   ranked.sort((a, b) => b.commandValue - a.commandValue || a.code.localeCompare(b.code));
   const items = ranked.slice(0, query.limit);
-  const status = items.length ? (missing || conflicting ? 'partial' : 'observed') : conflicting ? 'evidence-conflict' : missing ? 'data-missing' : 'no-match';
+  const status = !rows.length ? 'data-missing' : items.length ? (missing || conflicting ? 'partial' : 'observed') : conflicting ? 'evidence-conflict' : missing ? 'data-missing' : 'no-match';
   const base = `${day} · 已接收候选 ${rows.length} 只 · 题材匹配 ${matched.length} 只 · 依据完整 ${matched.length - missing - conflicting} 只`;
   const missingText = missing ? `；${missing} 只缺少${Object.keys(missingConditions).length?Object.keys(missingConditions).join('、')+'的原值、单位或时点':query.metric === 'flow' ? '完整 ' + query.days + ' 个交易日的资金日期、数值或来源' : metricNames[query.metric] + '依据'}` : '';
   return {ok: true, status, query, day, items, coverage: {observed: rows.length, matched: matched.length, missing, conflicting, filtered,missingConditions,ranked: ranked.length},
-    message: base + missingText + (conflicting ? `；${conflicting} 只存在报价证据冲突，已排除` : '') +(filters.length?'；已逐项核对 '+filters.length+' 个附加条件，排除 '+filtered+' 只':'')+ (items.length ? `；在依据完整的样本中返回前 ${items.length} 只。` : missing || conflicting ? '，暂不生成排名。' : '；没有满足本次条件的标的。'),
+    message: !rows.length ? day+' · 尚无可核验的同日候选，无法判断命中或生成排名。' : base + missingText + (conflicting ? `；${conflicting} 只存在报价证据冲突，已排除` : '') +(filters.length?'；已逐项核对 '+filters.length+' 个附加条件，排除 '+filtered+' 只':'')+ (items.length ? `；在依据完整的样本中返回前 ${items.length} 只。` : missing || conflicting ? '，暂不生成排名。' : '；没有满足本次条件的标的。'),
     scope: '当前已接收候选池，非全市场排名', canTrade: false};
 }
 
@@ -418,7 +418,10 @@ export function createCommandSelection(ctx) {
       const r=reply.result,removed=r?.removed??[];
       if(!reply.ok||r?.researchOnly!==true||r.canTrade!==false||!Array.isArray(r.templates)||r.templates.length>50||
         !Array.isArray(removed)||removed.length>2000||removed.some(t=>!templateId(t)||!revisionValid(t)))throw Error('共享模板合同无效');
-      shared=r.templates.filter(t=>typeof t.raw==='string'&&parseSelectionCommand(t.raw).ok&&revisionValid(t));
+      if(r.templates.some(t=>!templateId(t)||typeof t.raw!=='string'||!parseSelectionCommand(t.raw).ok||!revisionValid(t))||
+        new Set([...r.templates,...removed].map(t=>t.id)).size!==r.templates.length+removed.length)
+        throw Error('共享模板身份、内容或版本异常，请核对原档案');
+      shared=r.templates;
       removedTemplates=removed;sharedReady=true;
       // The authoritative read replaces stale device-local shortcuts.
       memory.commandTemplates=shared.map(t=>t.raw).slice(0,6);
@@ -456,8 +459,10 @@ export function createCommandSelection(ctx) {
       if(!templateAllowed()||turn!==templateTurn)return;
       const reply=await ctx.api('/api/research/evidence-workbench',{method:'POST',body:{action:'save-template',raw:q.raw,expectedRevision,requestId:requestId()},signal:ctx.signal});
       if(!templateAllowed()||turn!==templateTurn)return;
-      if(!reply.ok||reply.result?.raw!==q.raw||reply.result.canTrade!==false)throw Error('保存回执未核验');
-      if(await readShared())sharedStatus.textContent='已取得服务器持久化回执；另一设备可读取。';
+      if(!reply.ok||reply.result?.raw!==q.raw||reply.result.canTrade!==false||!templateId(reply.result)||
+        reply.result.revision!==expectedRevision+1)throw Error('保存回执未核验');
+      if(await readShared())sharedStatus.textContent=shared.some(t=>t.id===reply.result.id&&t.raw===q.raw&&t.revision===reply.result.revision)
+        ?'已取得服务器持久化回执；另一设备可读取。':'保存回执与当前列表不同，请核对另一设备的修改。';
     }catch(error){if(templateAllowed())sharedStatus.textContent='保存未完成：'+error.message+'；请读取服务器模板后重试。';}
     finally{busyState(false);}
   },'quiet');save.disabled=!templateAllowed();
@@ -475,7 +480,8 @@ export function createCommandSelection(ctx) {
       shared=shared.filter(t=>t.id!==template.id);
       memory.commandTemplates=shared.map(t=>t.raw).slice(0,6);
       paintSaved();
-      if(await readShared())sharedStatus.textContent='已删除共享模板；另一设备重新读取后同步，原审计记录保留。';
+      if(await readShared())sharedStatus.textContent=removedTemplates.some(t=>t.id===template.id&&t.revision===reply.result.revision)
+        ?'已删除共享模板；另一设备重新读取后同步，原审计记录保留。':'删除回执与当前列表不同，请核对另一设备的修改。';
     }catch(error){if(templateAllowed())sharedStatus.textContent='删除未完成或结果未知：'+error.message+'；请重新读取，不自动重试。';}
     finally{busyState(false);}
   }

@@ -189,3 +189,29 @@ test('C26 drops pending and completed private reads if the authority changes bef
  }
  assert.equal(x.workers.length,1);assert.equal(budget.stats().background.active,0);
 });
+
+test('archive reads skip abandoned waiters but preserve shared demand, exports and guarded writes',async()=>{
+ const x=harness(),{runWorkspaceJob:run}=x.load('research-workspace-job');
+ const view={action:'view',root:'/unused-cancel'},gone={connected:()=>false};
+ const first=run({action:'shortline',root:'/unused-running'});
+ let open=true;
+ const abandoned=run(view,{connected:()=>open});
+ await tick();assert.equal(x.workers.length,1);open=false;
+ x.workers[0].emit('message',{ok:true});await first;await tick();
+ if(x.workers[1])x.workers[1].emit('message',{ok:true});
+ assert.equal((await abandoned).code,'WORKSPACE_READ_ABANDONED');
+ assert.equal(x.workers.length,1);
+ const shared=run(view,gone);
+ assert.equal(run(view,{connected:()=>true}),shared);
+ const finish=async task=>{
+  const n=x.workers.length;await tick();assert.equal(x.workers.length,n+1);
+  x.workers[n].emit('message',{ok:true});assert.equal((await task).ok,true);
+ };
+ await finish(shared);
+ const internal=run(view,gone);assert.equal(run(view),internal);await finish(internal);
+ await finish(run({...view,export:true},gone));
+ await finish(run({...view,guardWorkspaceWrite:true},{...gone,authorize:()=>true}));
+ for(const action of ['shortline','evidence-workbench']){
+  assert.equal((await run({action},gone)).code,'WORKSPACE_READ_ABANDONED');
+ }
+});

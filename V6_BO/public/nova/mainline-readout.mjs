@@ -4,7 +4,11 @@ const text=s=>typeof s==='string'&&s.trim()&&s.length<=160;
 const day=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
 export function readMainline(value){
  if(!value||!Array.isArray(value.items))return null;
- return {clock:text(value.time)?value.time:null,day:day(value.sourceDay)?value.sourceDay:day(value.day)?value.day:null,source:text(value.source)?value.source:null,rows:value.items.filter(r=>text(r?.sector)),total:value.items.length};
+ const raw=value.sourceDay;
+ const sourceDay=typeof raw==='string'?raw.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'):raw;
+ const incomplete=Array.isArray(value.incompleteGroups)&&value.incompleteGroups.length>0;
+ const groups=incomplete?value.incompleteGroups:value.items;
+ return {incomplete,clock:text(value.time)?value.time:null,day:day(sourceDay)?sourceDay:day(value.day)?value.day:null,source:text(value.source)?value.source:null,rows:groups.filter(r=>text(r?.sector)),total:groups.length};
 }
 // Keep original aggregation/order. A clock without a date cannot prove a
 // current observation, and one snapshot cannot establish sector rotation.
@@ -13,6 +17,7 @@ export function mainlineReadout(value,ctx){
  if(!data){node.append(h('p',{class:'fy-note'},'主线聚合尚未提供；不能由空数据判断没有主线。'));return node;}
  node.append(h('p',{class:'fy-note'},'原涨停样本聚合 · '+(data.clock?'原聚合时钟 '+data.clock:'聚合时钟未知')+' · 原来源日 '+(data.day||'未提供')+' · '+(data.source||'逐条行情来源待核验')+'；保留原记录，不据此认证当前行情。'),
   h('p',{class:'fy-muted'},'顺序、涨停家数及连板高度沿原后台。本页不重算强弱或推断龙头资格；本读出只消费单次聚合，热点轮动须有独立的同源时序依据。'));
+ if(data.incomplete)node.append(h('p',{class:'fy-note'},'连续板位不全，主线排名待核验。下列为未排名的原始分组，未知板位不计作首板。'));
  const rows=h('div',{class:'fy-mainline-grid'});
  for(const row of data.rows.slice(0,20)){
   const stocks=Array.isArray(row.stocks)?row.stocks.filter(s=>/^\d{6}$/.test(s?.code||'')):[];

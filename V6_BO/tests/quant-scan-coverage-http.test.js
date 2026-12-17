@@ -220,10 +220,12 @@ test('rank across disk and memory excludes corrupt leaders before taking the top
  assert.equal(r.scanCoverage.invalidHistory,1);
  const page=(await f.request('/api/v6/matches?limit=100')).body;
  assert.equal(page.totalStocks,101);
+ assert.equal(page.snapshotDay,new Date(page.scanCoverage.stockSnapshotAt+28800000).toISOString().slice(0,10));
  assert.equal(page.items.filter(x=>x.hitIds.includes('1')).length,100);
  assert.ok(page.items.find(x=>x.code==='600100').hitIds.includes('1'));
  const next=(await f.request('/api/v6/matches?limit=100&cursor='+page.nextCursor)).body;
  assert.deepEqual(next.items.map(x=>x.code),['600000']);
+ assert.equal(next.snapshotDay,page.snapshotDay);
  assert.equal(next.items[0].hitIds.includes('1'),false);
 });
 test('a concurrent stock generation change during disk recovery cannot publish a mixed scan',async t=>{
@@ -237,7 +239,7 @@ test('a concurrent stock generation change during disk recovery cannot publish a
    };
  `,16);
  const r=(await f.request('/api/quant-picks?board=all','POST',{})).body;
- assert.equal(r.status,'computing');assert.deepEqual(r.items,[]);
+ assert.equal(r.status,'computing');assert.deepEqual(r.items,[]);assert.equal(r.count,null);assert.equal(r.completeForScope,false);
  assert.equal((await f.request('/api/v6/matches')).body.status,'not-ready');
  assert.equal(fs.existsSync(path.join(f.tmp,'data','v6-matches-display-snapshot.json')),false);
 });
@@ -405,4 +407,176 @@ test('dated but partial closing candles stay out of pool 08 on both read and ret
    assert.equal(r.scanCoverage.zeroHitsVerified,false);
    assert.deepEqual(r.items.map(x=>x.code),['600000']);
  }
+});
+
+test('archive-only GET after reopening never starts a new scan and preserves viewer boundaries',async t=>{
+ const f=await fixture(t,'');
+ for(const path of ['quant-picks','intraday-strong','auction-resonance','shortline','preseal','wash-trend']){
+  const url='/api/'+path+'?archiveOnly=1';
+  const editor=await f.request(url);
+  assert.equal(editor.body.freezeUnavailable,true,path);
+  assert.equal(editor.body.marketFrozen,true,path);
+  assert.match(editor.headers['cache-control'],/no-store/);
+  const viewer=await f.request(url,'GET',null,f.viewerToken);
+  if(['shortline','preseal','wash-trend'].includes(path))assert.ok(viewer.status===403||viewer.body.locked,path);
+  else assert.equal(viewer.body.freezeUnavailable,true,path);
+ }
+ assert.equal((await f.request('/api/v6/matches')).body.status,'not-ready');
+});
+
+test('pool failures are neither a zero-hit archive nor a wider board fallback',async t=>{
+ const f=await fixture(t,`
+  const failScan=async()=>{throw Error('internal scan context');};
+  auctionResonanceScan=intradayStrongScan=washTrendScan=quantPicksScan=failScan;
+ `);
+ for(const path of ['quant-picks','auction-resonance','intraday-strong','wash-trend']){
+  const r=(await f.request('/api/'+path+'?board=main','POST',{})).body;
+  assert.equal(r.ok,false,path);assert.equal(r.status,'error',path);
+  assert.equal(r.count,undefined);assert.equal(r.total,undefined);
+  assert.notEqual(r.boardFallback,true);assert.doesNotMatch(JSON.stringify(r),/internal scan context/);
+  assert.equal((await f.request('/api/'+path+'?board=main&archiveOnly=1')).body.freezeUnavailable,true);
+ }
+});
+
+test('published wash read never starts the producer, even on a miss, forced request or stale publication',async t=>{
+ const f=await fixture(t,`
+  washTrendScan=async()=>{throw Error('unexpected producer');};
+  setTimeout(()=>{
+   for(const board of ['main','gem']){
+    const now=Date.now();
+    _washTrendCache[board]={ts:now,batch:S.stocks,batchAt:S.stocksAt,batchVersion:S.stocksVersion,
+     data:{board,day:'20261116',asOf:now,stockSnapshotAt:S.stocksAt,stockSnapshotVersion:board==='main'?S.stocksVersion:'b'.repeat(64),
+      items:[{code:'600000',price:10}],count:1}};
+   }
+  },0);
+ `);
+ const url='/api/wash-trend/published?force=1';
+ for(const board of ['all','gem']){
+  const r=await f.request(url+'&board='+board);
+  assert.equal(r.body.status,'not-ready');assert.equal(r.body.count,undefined);
+  assert.match(r.headers['cache-control'],/no-store/);
+ }
+ const r=(await f.request(url+'&board=main')).body;
+ assert.equal(r.snapshotDay,'20261116');assert.equal(r.items[0].code,'600000');
+ assert.equal(r.canNotify,false);assert.equal(r.canTrade,false);assert.equal(r.liveCertified,false);
+ assert.equal((await f.request('/api/wash-trend?archiveOnly=1')).body.freezeUnavailable,true);
+ const viewer=await f.request(url+'&board=main','GET',null,f.viewerToken);
+ assert.ok(viewer.status===403||viewer.body.locked);
+});
+
+test('live pool evidence date follows the original quote publication, never the request or an index',async t=>{
+ const f=await fixture(t,'');
+ const r=(await f.request('/api/quant-picks?max=50')).body;
+ assert.equal(r.snapshotDay,'20261116');
+ assert.equal(r.stockSnapshotVersion,'a'.repeat(64));
+ const old=await fixture(t,`
+  for(const row of S.stocks)row.quoteAt-=3*86400000;
+  S.candidatePool=[{code:'600002',quoteAt:Date.now()-100,price:11,quoteSource:'tencent'}];
+ `);
+ const legacy=(await old.request('/api/quant-picks?max=50')).body;
+ assert.notEqual(legacy.snapshotDay,'20261116');
+});
+
+test('quant live ranking rejects unclocked, stale and source-disabled observations before ranking and expires the entire cached ranking',async t=>{
+ const f=await fixture(t,`
+  S.stocks[0].quoteAt=Date.now()-15001;
+  S.stocks[1].quoteAt=Date.now()-15000;
+  delete S.stocks[2].quoteAt;
+  delete S.stocks[3].receivedAt;
+  S.stocks[4].canTrade=false;
+  const originalNow=Date.now;
+  Date.now=()=>originalNow()+(globalThis.advanceQuoteClock||0);
+  const previousQuantScan=quantPicksScan;
+  quantPicksScan=async o=>{const x=await previousQuantScan(o);globalThis.advanceQuoteClock=1;return x;};
+ `);
+ const first=(await f.request('/api/quant-picks?max=50')).body;
+ assert.equal(first.scanCoverage.invalidQuote,4);
+ assert.ok(first.items.some(x=>x.code==='600001'));
+ const next=(await f.request('/api/quant-picks?max=50')).body;
+ assert.equal(next.scanCoverage.invalidQuote,5);
+ assert.ok(!next.items.some(x=>x.code==='600001'));
+});
+
+test('intraday HTTP: an expired feed is unknown, never empty, and invalid limits cannot poison the cache',async t=>{
+ const f=await fixture(t,`
+  for(const row of S.stocks)row.quoteAt=Date.now()-15001;
+ `,3);
+ const r=(await f.request('/api/intraday-strong')).body;
+ assert.equal(r.status,'unavailable');
+ assert.equal(r.count,null);
+ assert.equal(r.invalidQuote,3);
+ for(const max of ['x','2.3','0','-1']){
+  assert.equal((await f.request('/api/intraday-strong?max='+max)).status,400);
+ }
+});
+
+test('six-rule profit evidence retains precise units, zero and missing after restart',async t=>{
+ const f=await fixture(t,`
+  [0.694,0,1,75,105,true,'0.8',-1,0.5].forEach((v,i)=>S.stocks[i].profitRatio=v);
+  S.stocks[2].profitRatioUnit='percent';
+  S.stocks[8].profitRatioUnit='unverified-unit';
+ `,9);
+ const reply=(await f.request('/api/quant-picks?board=all&max=50','POST',{})).body;
+ const stored=createV6MatchesSnapshotStore({file:path.join(f.tmp,'data','v6-matches-display-snapshot.json')}).page({limit:50});
+ for(const output of [reply,stored]){
+  const rows=output.items.slice().sort((a,b)=>a.code.localeCompare(b.code));
+  assert.equal(rows.length,9);
+  assert.deepEqual(rows.map(x=>x.profitRatio),[0.694,0,0.01,0.75,null,null,null,null,null]);
+  assert.equal(rows[0].profitRatioBasis,'snapshot-ratio');
+  assert.equal(rows[2].profitRatioBasis,'snapshot-percent');
+  for(const row of rows.slice(4))assert.equal(row.profitRatioBasis,null);
+ }
+});
+
+test('four pool POST actions require edit and reject ambiguous limits before invoking any producer',async t=>{
+ const f=await fixture(t,`
+  auctionResonanceScan=intradayStrongScan=washTrendScan=quantPicksScan=async()=>{throw Error('unexpected scan');};
+ `);
+ for(const name of ['quant-picks','auction-resonance','intraday-strong','wash-trend']){
+  const url='/api/'+name;
+  const denied=await f.request(url,'POST',{},f.viewerToken);
+  assert.equal(denied.body.locked,true,name);
+  assert.equal(denied.body.readOnly,true,name);
+  assert.equal(denied.body.items,undefined);
+  const archived=(await f.request(url+'?archiveOnly=1','GET',null,f.viewerToken)).body;
+  assert.equal(name==='wash-trend'?archived.locked:archived.freezeUnavailable,true,name);
+  for(const query of ['max=x','max=1.5','max=0','max=-1','max=5&max=2','max=1e2','archiveOnly=1']){
+   const r=await f.request(url+'?'+query,'POST',{});
+   assert.equal(r.status,400,name+query);
+   assert.equal(r.body.ok,false);
+   assert.equal(r.body.items,undefined);
+  }
+ }
+});
+
+test('dated roster filters before ranking for all and main boards',async t=>{
+ const f=await fixture(t,`
+  const realScan=quantPicksScan;
+  let rosterMode=0;
+  quantPicksScan=opts=>{
+   rosterMode=opts.max-48;
+   return realScan(opts);
+  };
+  exchangeRoster.forDay=day=>{
+   const codes=new Set(S.stocks.slice(1).map(s=>s.code));
+   if(rosterMode===1)codes.add('600000');
+   return {day,codes,sha256:String(rosterMode).repeat(64),receivedAt:S.stocksAt+(rosterMode===2?1:0)};
+  };
+ `);
+ const read=async (board,max=48)=>(await f.request('/api/quant-picks?board='+board+'&max='+max)).body;
+ const data=await read('all');
+ assert.equal(data.scanCoverage.outsideListing,1);
+ assert.equal(data.scanCoverage.excludedOutsideListing,1);
+ assert.equal(data.totalScanned,9);
+ assert.equal(data.items.some(r=>r.code==='600000'),false);
+ const main=await read('main');
+ assert.equal(main.totalScanned,9);
+ assert.equal(main.scanCoverage.excludedOutsideListing,1);
+ const next=await read('main',49);
+ assert.equal(next.scanCoverage.rosterHash,'1'.repeat(64));
+ assert.equal(next.totalScanned,10);
+ const later=await read('main',50);
+ assert.equal(later.scanCoverage.rosterHash,null);
+ assert.equal(later.scanCoverage.outsideListing,null);
+ assert.equal(later.scanCoverage.fullMarketCertified,false);
 });

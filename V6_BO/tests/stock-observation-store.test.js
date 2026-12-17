@@ -167,3 +167,12 @@ test('two processes racing the same content publish one revision and loser reuse
  try{await Promise.all(workers.map(w=>w.ready));fs.writeFileSync(barrier,'go');const results=await Promise.all(workers.map(w=>w.done));assert.equal(results.filter(r=>r.changed).length,1);assert.equal(results.filter(r=>!r.changed).length,1);assert.equal(read(root,'600001',choice).revision,2);}
  finally{for(const w of workers)if(w.child.exitCode===null)w.child.kill();}
 }));
+
+test('原始观察拒绝冲突别名与数组证券标识，旧档不被改写',()=>temp(root=>{
+ retain(root,{stock:stock(),observedAt:baseTime});
+ for(const patch of [{code:'600002'},{symbol:['600001']},{symbol:'',code:'600001'}]){
+   assert.throws(()=>retain(root,{stock:stock(patch),observedAt:baseTime+1}),/股票代码/);
+ }
+ assert.equal(files(root).length,1);
+ assert.equal(read(root,'600001',choice).stock.bars[0].firstObservedAt,baseTime);
+}));

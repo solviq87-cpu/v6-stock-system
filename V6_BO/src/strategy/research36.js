@@ -38,10 +38,13 @@ function accepts(value,r){
 function declaredProofProblem(p,code,asOf){
  const bad=['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','superseded','invalidated','conflict','sourceConflict','stale','expired'];
  const unavailable=v=>typeof v==='string'&&/^(?:unknown|unavailable|partial|partial-evidence|retracted|withdrawn|revoked|superseded|invalid|invalidated|conflict|stale|expired|simulated|simulation|synthetic|mock|fixture)$/i.test(v.trim());
- if(bad.some(k=>[true,1,'true','1','是'].includes(p[k]))||unavailable(p.status)||unavailable(p.evidenceStatus)||unavailable(p.mode)||
-    unavailable(p.feedStatus)||unavailable(p.quoteStatus)||unavailable(p.quality?.status)||p.quality?.usable===false||p.quality?.fresh===false||
+ if(typeof p.quoteFreshness==='string'&&/^(stale|expired)$/i.test(p.quoteFreshness.trim()))return '原始行情已过期，不能作为有效规则证据';
+ if(bad.some(k=>p[k]===true||p[k]===1||typeof p[k]==='string'&&/^(true|1|是)$/i.test(p[k].trim()))||unavailable(p.status)||unavailable(p.evidenceStatus)||unavailable(p.mode)||
+    unavailable(p.feedStatus)||unavailable(p.quoteStatus)||unavailable(p.quoteFreshness)||unavailable(p.quoteMode)||unavailable(p.quality?.status)||p.quality?.usable===false||p.quality?.fresh===false||
     ['retractedAt','withdrawnAt','revokedAt','supersededAt','invalidatedAt','expiredAt'].some(k=>p[k]!=null))return '证据声明冲突、撤回、失效或非真实';
- if(p.symbol!=null&&p.symbol!==code)return '证据标的不一致';
+ if([p.symbol,p.securityCode,p.stockCode].some(id=>id!=null&&id!==code))return '证据标的不一致';
+ if(p.quoteAt!=null&&(!clock(p.quoteAt)||p.quoteAt!==p.observedAt))return '报价时点与原始证据不一致';
+ if(p.receivedAt!=null&&p.receivedAt>p.availableAt)return '本地接收晚于声明可用时点';
  if(typeof p.source==='string'&&/^(?:unknown|unavailable|missing|pending|n\/a|未知|待核验)$/i.test(p.source.trim()))return '缺少有效来源';
  if(Object.hasOwn(p,'observedThrough')){
   const d=p.observedThrough;
@@ -239,7 +242,7 @@ const validLabel=s=>typeof s==='string'&&s.trim()===s&&s.length>0&&s.length<=240
 function routeMarketReceipt(row,date,asOf){
  // The original classifier's neutral fallback is not admissible route evidence.
  if(!plain(row)||row.date!==date||!validLabel(row.source)||!validLabel(row.evidenceId)||
-  row.simulated===true||row.synthetic===true||row.retracted===true||row.sourceConflict===true||
+  declaredProofProblem(row,undefined,asOf)||
   ![row.observedAt,row.availableAt,row.recordedAt].every(clock)||
   row.observedAt<Date.parse(date+'T00:00:00+08:00')||row.observedAt>row.availableAt||
   row.availableAt>row.recordedAt||row.recordedAt>asOf||!plain(row.scores)||
@@ -369,4 +372,4 @@ function compareResearch36(input={}){
  const definitions=[...settings(input.config||{}),{id:NATIVE_REVERSAL,family:'reversal-confirmation',rules:[]}];
  return compareResearchFamilies(input,definitions,backtestResearch36);
 }
-module.exports={getCatalog,settings,technicalFeatures,proofProblem,datedFeatures,evaluateResearch36,backtestResearch36,researchMetrics,experimentResearch36,compareResearchRoutes,summarizeRouteEconomics,compareResearch36};
+module.exports={getCatalog,settings,technicalFeatures,declaredProofProblem,proofProblem,datedFeatures,evaluateResearch36,backtestResearch36,researchMetrics,experimentResearch36,compareResearchRoutes,summarizeRouteEconomics,compareResearch36};
