@@ -1118,6 +1118,10 @@ function acquisitionPanel(){
  if(!a||!a.snapshotVersion||stamp(a.publishedAt).slice(0,10)!==state.marketClock.day)
   return card('全市场分批回执','未取得本交易日对应版本的发布回执','无法核算主备救回、时效及六形态命中。名册报价数不能代替有效覆盖。','span12');
  const l=a.listings,c=a.sourceComparison,q=a.rosterQuality;
+ const current=state.exchangeListing;
+ const rosterMatch=!l||!a.rosterSha256||!current?.sha256?'缺少摘要，不能跨批对比':
+  current.sha256===a.rosterSha256&&current.day===l.day&&current.listed===l.expected&&current.receivedAt===l.receivedAt?
+   '同日、同版本':'名册版本不同，仅展示原批次，不与当前名册合计';
  const instant=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15?new Date(t+28800000).toISOString().slice(11,23):'未记录';
  const outcomes={empty:'空结果',failed:'请求失败',restricted:'访问受限',invalid:'响应无有效记录','no-winner':'没有可新增的名册报价',returned:'有返回'};
  const timing=Array.isArray(a.batchTimings)&&a.batchTimings.length?
@@ -1141,6 +1145,7 @@ function acquisitionPanel(){
   '<p>按该轮发布时点复核。未返回的股票不推断候选资格。未完整判定时仅列已知命中，不能据此排全市场名次。此处没有供应商原始异动或实时信号。</p>':
   '<p>缺同轮名册或异动回执，无法比较。</p>');
  const grid=kv([['进入计算的批次',num(a.batches)],['接收条数',num(a.received)],['不同代码',num(a.distinct)],['重复代码',num(a.duplicateCodes)],
+  ['发布批次名册摘要',text(a.rosterSha256||'未记录')],['本批名册收到时间',stamp(l?.receivedAt)],['与当前名册核对',rosterMatch],
   ['名册应有',num(l?.expected)],['名册匹配',num(l?.covered)],['名册缺失',num(l?.missing)],['名册内发布时 15 秒内',num(a.listingWithinWindow)],
   ['发布时已过期',num(a.staleAtPublication)],['接收即过期（含传输）',num(a.expiry?.beforeReceipt)],['等待后过期',num(a.expiry?.afterReceipt)],
   ['过期原因未知',num(a.expiry?.unclassified)],['时效未知',num(a.unknownAtPublication)],['已评估',num(a.assessedInBatches)],

@@ -254,3 +254,20 @@ test('a repeat delivery does not invalidate the original matching strategy recei
  const {prepared}=w.commit([a],version,at);
  assert.equal(prepared.get(a.code)?.q.receivedAt,a.receivedAt);
 });
+
+test('same-size roster substitution and knowledge after primary start cannot certify a rescue',()=>{
+ const hash='d'.repeat(64);
+ for(const mode of ['exact','replaced','late','invalid']){
+  const roster={codes:new Set(['600000']),day:'2026-11-16',receivedAt:mode==='late'?at+1:at,sha256:mode==='invalid'?'bad':hash};
+  const w=stage();w.onPrimary([],roster,at,at+3,'failed');
+  if(mode==='replaced')roster.sha256='e'.repeat(64);
+  const {result}=w.commit([quote('600000',{receivedAt:at+4})],version,at+5,roster);
+  if(mode==='exact'){
+   assert.equal(result.sourceComparison.backupRescued,1);
+   assert.equal(result.rosterSha256,hash);
+   roster.sha256='f'.repeat(64);
+   assert.equal(result.rosterSha256,hash);
+  }else assert.equal(result.sourceComparison,undefined);
+  if(mode==='invalid')assert.equal(result.listings,null);
+ }
+});

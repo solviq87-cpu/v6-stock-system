@@ -30,7 +30,7 @@ test('public research quotes reuse the candidate projector without disclosing th
 
 test('reject old, future, invalid, conflicted and uncommitted source receipts; keep private and closed payloads unchanged',()=>{
  for(const patch of [{quoteAt:now-15001},{quoteAt:now+1},{receivedAt:now-10},{sourceConflict:true},
-  {withdrawn:true},{quoteStatus:'stale'},{fixture:true},{canTrade:false,canNotify:false},{quoteMode:'delayed'},
+  {withdrawn:true},{quoteStatus:'stale'},{fixture:true},{canTrade:false,canNotify:false},{quoteMode:'delayed'},{delayed:true},{isDelayed:true},
   {price:null},{priceBasis:'qfq'},{tradeDate:'2026-11-13'},{vendorQuoteAt:now-801}]){
   assert.equal(byCode(overlay([{...approved,...patch}])),null,JSON.stringify(patch));
  }

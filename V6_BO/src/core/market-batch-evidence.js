@@ -35,7 +35,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    if(!roster.codes.has(row.code)){outside.add(row.code);continue;}
    seen.set(row.code,seen.has(row.code)?null:{...row});
   }
-  attempt={seen,roster,codes:new Set(roster.codes),receivedAt:roster.receivedAt,day:roster.day,end,summary:{outcome,durationMs:end-start,returned:seen.size,
+  attempt={seen,roster,start,sha256:roster.sha256,codes:new Set(roster.codes),receivedAt:roster.receivedAt,day:roster.day,end,summary:{outcome,durationMs:end-start,returned:seen.size,
    absent:roster.codes.size-seen.size,outside:outside.size}};
  }
  async function inspect(batch,timing){
@@ -117,12 +117,16 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   }
   result.distinct=groups.size;
   const day=new Date(at+28800000).toISOString().slice(0,10);
-  if(roster?.day===day&&roster.changes?.status!=='differences-pending'&&roster.codes instanceof Set&&
+  if(roster?.day===day&&(roster.sha256===undefined||typeof roster.sha256==='string'&&/^[a-f0-9]{64}$/.test(roster.sha256))&&
+    roster.changes?.status!=='differences-pending'&&roster.codes instanceof Set&&
     roster.codes.size&&roster.codes.size<=6000&&Number.isSafeInteger(roster.receivedAt)&&roster.receivedAt>0&&
     roster.receivedAt<=at&&new Date(roster.receivedAt+28800000).toISOString().slice(0,10)===day&&
     [...roster.codes].every(code=>typeof code==='string'&&/^\d{6}$/.test(code))){
    let covered=0;
    for(const code of roster.codes)if(groups.get(code))covered++;
+   // Bind the original source bytes to this publication. A later exchange
+   // refresh of the same size must not silently become its denominator.
+   result.rosterSha256=roster.sha256??null;
    result.listings={day,receivedAt:roster.receivedAt,expected:roster.codes.size,covered,
      missing:roster.codes.size-covered};
   }else result.listings=null;
@@ -146,6 +150,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   // Compare with the very same roster object, never a replacement list
   // of equal length. No ranking, strategy decisions or grants here.
   const primary=attempt&&result.listings&&attempt.roster===roster&&attempt.end<=at&&
+   attempt.receivedAt<=attempt.start&&attempt.sha256===roster.sha256&&
    attempt.receivedAt===roster.receivedAt&&attempt.day===roster.day&&attempt.codes.size===roster.codes.size&&
    [...attempt.codes].every(code=>roster.codes.has(code))?attempt:null;
   if(primary){

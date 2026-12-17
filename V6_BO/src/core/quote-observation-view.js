@@ -22,7 +22,7 @@ function explicitQuoteConflict(row){
    row?.sourceConflict===true||row?.quoteSourceConflict===true||row?.conflict===true||row?.evidenceStatus==='conflict'||row?.quoteStatus==='conflict';
 }
 // A delayed feed remains delayed even if its wrapper declares a recent clock.
-const declaredDelayedQuote=row=>['quoteMode','mode','evidenceStatus','quoteStatus','quoteFreshness','freshness','quoteSource','quoteProvider'].some(key=>
+const declaredDelayedQuote=row=>row?.delayed===true||row?.isDelayed===true||['quoteMode','mode','evidenceStatus','quoteStatus','quoteFreshness','freshness','quoteSource','quoteProvider'].some(key=>
  typeof row?.[key]==='string'&&/(?:^|[-_:/\.\s])(?:delay|delayed)(?:$|[-_:/\.\s])/i.test(row[key].trim()));
 // Describe this exact row; borrowing another price's timestamp would invent provenance.
 function quoteObservationView(row,now=Date.now()){

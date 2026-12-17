@@ -135,7 +135,7 @@ function quoteCounts(roster,rows,batchAt){
 function createListingSupplement(){
  let prior=null,attempts=new Map();
  return async function supplement(roster,rows,read,now=Date.now()){
-  if(!roster||dayAt(now)!==roster.day||roster.receivedAt>now||!Array.isArray(rows)||!rows.length)return rows;
+  if(!roster||dayAt(now)!==roster.day||roster.receivedAt>now||roster.changes?.status==='differences-pending'||!Array.isArray(rows)||!rows.length)return rows;
   if(roster!==prior){prior=roster;attempts=new Map();}
   const supplied=new Set(rows.map(row=>row?.code)),batch=[];
   for(const code of roster.codes){
@@ -145,23 +145,30 @@ function createListingSupplement(){
    if(batch.length<60)batch.push(code);
   }
   if(batch.length){
-   for(const code of batch)attempts.set(code,{at:now});
+   // An earlier round may return after a replacement roster or a primary
+   // refresh. Only the owner of the original missing-code slot may fill it.
+   const slots=attempts,ticket={at:now},digest=roster.sha256;
+   for(const code of batch)slots.set(code,ticket);
    try{
     const requested=new Set(batch),received=new Map();
     for(const row of await read(batch)){
      if(!requested.has(row?.code))continue;
      received.set(row.code,received.has(row.code)?null:row);
     }
+    if(attempts!==slots||digest!==roster.sha256||roster.changes?.status==='differences-pending')return rows;
     for(const [code,row] of received){
+     if(slots.get(code)!==ticket||!roster.codes.has(code))continue;
      if(row?.quoteSource!=='tencent'||!Number.isSafeInteger(row.quoteAt)||!Number.isSafeInteger(row.receivedAt)||
-       row.receivedAt<now||row.receivedAt<row.quoteAt||dayAt(row.quoteAt)!==roster.day||
+       row.receivedAt<now||row.receivedAt<row.quoteAt||row.receivedAt>8e15||row.quoteAt<=0||
+       dayAt(row.receivedAt)!==roster.day||dayAt(row.quoteAt)!==roster.day||
+       row.tradeDate!=null&&row.tradeDate!==roster.day||!retainableQuote(row)||
        !Number.isFinite(row.price)||row.price<=0)continue;
      attempts.set(code,{at:now,row:{...row,listingSupplement:true,canTrade:false,canNotify:false}});
     }
-   }catch(error){if(error?.code==='MARKET_RESTRICTED')throw error;}
+   }catch(error){if(error?.code==='MARKET_RESTRICTED')throw error;if(attempts!==slots||digest!==roster.sha256)return rows;}
   }
   const extra=[];
-  for(const entry of attempts.values())if(entry.row){
+  for(const entry of attempts.values())if(entry.row&&entry.at<=now&&roster.codes.has(entry.row.code)&&!supplied.has(entry.row.code)){
    const q=entry.row,age=Math.max(now,q.receivedAt)-q.quoteAt;
    extra.push({...q,quoteFreshness:age>15000?'stale':'recent-unverified',quoteMode:'public-observation',
     quoteMissingReason:age>15000?'stale':'research-only'});

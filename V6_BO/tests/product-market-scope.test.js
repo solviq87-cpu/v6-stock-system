@@ -177,3 +177,28 @@ test('dated breadth rejects retracted, superseded, adjusted and offline prices w
  const {totals,measurements}=quoteCounts({codes:new Set(codes),day},rows,at);
  assert.equal(totals.unknown,5);assert.equal(totals.dated,1);assert.equal(measurements[0].staleOnArrival,1);
 });
+
+test('supplement responses cannot cross a roster swap or replace a later primary row',async()=>{
+ for(const swap of [true,false]){
+  const supplement=createListingSupplement(),roster={day,codes:new Set(['600001','600002']),receivedAt:at};
+  const next=swap?{...roster,codes:new Set(['600001','600003'])}:roster;
+  const rows=[row('600001')];
+  let release;
+  const delayed=supplement(roster,rows,()=>new Promise(resolve=>{release=resolve;}),at);
+  const current=[...rows,row(swap?'600003':'600002')];
+  const never=async()=>{throw Error('unexpected call');};
+  await supplement(next,current,never,at+5);
+  release([row('600002',{quoteSource:'tencent'})]);
+  assert.deepEqual(await delayed,rows);
+  const follow=await supplement(next,rows,async()=>[],at+10);
+  assert.deepEqual(follow,rows);
+ }
+});
+test('supplement rejects synthetic, disputed, delayed and wrong-day identities before retention',async()=>{
+ const roster={day,codes:new Set(['600001','600002']),receivedAt:at};
+ for(const patch of [{synthetic:true},{sourceConflict:true},{delayed:true},{tradeDate:'2026-12-01'},{receivedAt:at+86400000}]){
+  const rows=[row('600001')];
+  const result=await createListingSupplement()(roster,rows,async()=>[row('600002',{quoteSource:'tencent',...patch})],at);
+  assert.deepEqual(result,rows,JSON.stringify(patch));
+ }
+});

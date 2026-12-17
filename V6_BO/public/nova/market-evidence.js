@@ -472,6 +472,11 @@ const badQuote=r=>['sourceConflict','quoteSourceConflict','conflict','synthetic'
  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt'].some(k=>r?.[k]!=null)||
  ['conflict','conflicting','unknown','future','invalid','retracted','withdrawn','revoked','invalidated','superseded','expired'].includes(r?.evidenceStatus)||['conflict','future'].includes(r?.quoteStatus)||
  /simulat|synthetic|mock|fixture|imported|readonlybackup/i.test([r?.quoteMode,r?.mode,r?.quoteSource].filter(Boolean).join(' '));
+// A fresh-looking timestamp cannot promote a delayed or rejected source
+// to the independent current-price slot. Preserve the original record below.
+const rejectedCurrent=q=>q.delayed===true||q.isDelayed===true||!!q.missingReason||!!q.quoteMissingReason||
+ [q.quoteMode,q.mode,q.evidenceStatus,q.quoteFreshness,q.freshness,q.quoteSource,q.quoteProvider].some(v=>
+  typeof v==='string'&&/(?:^|[-_:/\.\s])(?:delay|delayed|stale|expired)(?:$|[-_:/\.\s])/i.test(v.trim()));
 export function projectCardPrices(row={},q=null,now=Date.now()){
  const at=row.vendorQuoteAt??row.quoteAt??row.quoteTimestamp;
  const t=priceTime(at)&&at<=now?at:null;
@@ -487,8 +492,8 @@ export function projectCardPrices(row={},q=null,now=Date.now()){
   receivedAt:priceTime(row.receivedAt)&&row.receivedAt<=now?row.receivedAt:null,day:validDay(day)?day:null,source,priceBasis:basis,
   status:bad?'原记录待核验':row.historicalClose||row.pickSource||now-t>15000?'历史/入选快照（非当前行情）':'原记录（非独立当前行情）'};
  let reason='尚无独立当前源端报价';
- if(q?.code===row.code){
-  if(badQuote(q)||/histor|research|carried|cost/i.test([q.quoteMode,q.mode].filter(Boolean).join(' ')))reason='独立报价来源冲突或无效';
+ if(typeof q?.code==='string'&&/^\d{6}$/.test(q.code)&&q.code===row.code){
+  if(badQuote(q)||rejectedCurrent(q)||/histor|research|carried|cost/i.test([q.quoteMode,q.mode].filter(Boolean).join(' ')))reason='独立报价来源冲突或无效';
   else if(!finite(q.price)||q.price<=0||!quoteText(q.quoteSource)||!priceTime(q.quoteAt)||!priceTime(q.receivedAt)||
    q.quoteAt>q.receivedAt||q.receivedAt>now||q.tradeDate!==chinaDay(q.quoteAt)||q.tradeDate!==chinaDay(now)||
    q.quoteStatus!=='recent-unverified'||currentBasis!==null&&currentBasis!=='unadjusted'||
