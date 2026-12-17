@@ -2,7 +2,7 @@
 // Run only inside the original admitted research worker. No market collection,
 // notification, account operation or provider certification belongs here.
 const cache=require('../strategy/persistent-research-cache');
-const validCodes=codes=>Array.isArray(codes)&&codes.length<=100&&codes.every(c=>/^\d{6}$/.test(String(c)));
+const validCodes=codes=>Array.isArray(codes)&&codes.length<=100&&codes.every(c=>(typeof c==="string"||Number.isSafeInteger(c))&&/^\d{6}$/.test(String(c)));
 function authorize(beforeCommit){
  if(typeof beforeCommit!=='function'||beforeCommit()!==true)
   throw Object.assign(Error('研究编辑授权已变化，未继续保存'),{code:'WORKSPACE_AUTHORIZATION'});
@@ -26,6 +26,9 @@ function runDiskOperation(p,{beforeCommit,storage=cache,saveScreen}={}){
  if(!['save','scan','ledger'].includes(p.operation)||p.codes!==undefined&&!validCodes(p.codes))throw Error('磁盘研究参数无效');
  if(p.operation==='save'){
   if(!p.codes?.length||!Array.isArray(p.entries)||p.entries.length>100)throw Error('磁盘研究参数无效');
+  const requested=[...new Set(p.codes.map(String))];
+  if(requested.length!==p.entries.length||requested.some((code,i)=>p.entries[i]?.code!==code))
+   throw Error('磁盘研究参数与待保存证券范围不一致');
   const saved=[],skipped=[];
   for(const [index,item] of p.entries.entries()){
    authorize(beforeCommit);
@@ -65,4 +68,4 @@ function runDiskOperation(p,{beforeCommit,storage=cache,saveScreen}={}){
  return {ok:true,verifiedLive:false,provenance:'persisted-unverified-cache',selected:codes.length,
   accepted:stocks.length,skipped,warning:'磁盘缓存不是实时行情；没有验证真实供应商及成交可行性',result};
 }
-module.exports={snapshotInputs,runDiskOperation};
+module.exports={validCodes,snapshotInputs,runDiskOperation};

@@ -595,11 +595,11 @@ FN101,今日,Muse,runtimeProbe · 本地模型检查 POST /api/research/learning
 FN102,今日,Muse,capabilities · 研究容量 GET /api/research/capabilities,处理中,117功能实际请求 103 行 · 编辑 GET 200,按 edit 权限在冻结位置完成业务动作和结果核对
 FN103,今日,Muse,scan · 导入历史扫描 POST /api/research/scan,未见启动证据,117功能实际请求 104 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
 FN104,今日,Muse,ledger · 导入历史账本 POST /api/research/ledger,未见启动证据,117功能实际请求 105 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN105,今日,Muse,cacheScan · 内存扫描 POST /api/research/cache-scan,未见启动证据,117功能实际请求 106 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN106,今日,Muse,cacheLedger · 内存回测 POST /api/research/cache-ledger,未见启动证据,117功能实际请求 107 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN107,今日,Muse,diskSave · 保存K线缓存 POST /api/research/disk-save,未见启动证据,117功能实际请求 108 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN108,今日,Muse,diskScan · 磁盘扫描 POST /api/research/disk-scan,未见启动证据,117功能实际请求 109 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN109,今日,Muse,diskLedger · 磁盘回测 POST /api/research/disk-ledger,未见启动证据,117功能实际请求 110 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN105,今日,Muse,cacheScan · 内存扫描 POST /api/research/cache-scan,处理中,原 Nova 390触控、1440鼠标临时空环境，research87red/green、research87final。内存形态扫描曾忽略指定证券，现两只均明确提交，缺缓存2只。,待有真实可知时间历史的成功样本及Muse编辑入口复验
+FN106,今日,Muse,cacheLedger · 内存回测 POST /api/research/cache-ledger,处理中,原 Nova 390触控、1440鼠标临时空环境，research87red/green、research87final。内存账本拒绝超限截断，两只均提交，缺历史拒绝回测。,待有真实可知时间历史的成功样本及Muse编辑入口复验
+FN107,今日,Muse,diskSave · 保存K线缓存 POST /api/research/disk-save,处理中,原 Nova 390触控、1440鼠标临时空环境，research87red/green、research87final。磁盘保存先全批核对身份，未命中两只逐股说明，保存0只。,待有真实可知时间历史的成功样本及Muse编辑入口复验
+FN108,今日,Muse,diskScan · 磁盘扫描 POST /api/research/disk-scan,处理中,原 Nova 390触控、1440鼠标临时空环境，research87red/green、research87final。磁盘扫描拒绝错误类型扩大范围，原版两股均缺缓存。,待有真实可知时间历史的成功样本及Muse编辑入口复验
+FN109,今日,Muse,diskLedger · 磁盘回测 POST /api/research/disk-ledger,处理中,原 Nova 390触控、1440鼠标临时空环境，research87red/green、research87final。缺任一指定档案拒绝磁盘回测，未生成收益。,待有真实可知时间历史的成功样本及Muse编辑入口复验
 FN110,今日,Muse,historyRefresh · 刷新历史 POST /api/research/history-refresh,未见启动证据,117功能实际请求 111 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
 FN111,今日,Muse,observedRegime · 导入市场环境 POST /api/research/observed-regime,未见启动证据,117功能实际请求 112 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
 FN112,今日,Muse,breadth · 市场宽度 POST /api/research/eastmoney-breadth,未见启动证据,117功能实际请求 113 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对

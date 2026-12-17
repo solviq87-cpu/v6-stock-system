@@ -467,10 +467,29 @@ function backtestBench(ctx,experimentsOnly){
   w.action('多期限原回测',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/complete-run',{...(i.history?i:{history:i}),includeHoldingPeriodComparison:true});},{freezeAuto:true});
   root.append(w.body);
   if(experimentsOnly)return root;
-  const cache=workbench(ctx,'服务端历史库','读取已有日K或明确更新历史。每个来源的缺失、陈旧与拒绝原因分别保留。',[field('股票代码（逗号分隔）',codes)]);
+  const cache=workbench(ctx,'服务端历史库','内存和磁盘均按指定代码研究，留空读取各自缓存前50只。保存和更新必须指定代码。每个来源的缺失、陈旧与拒绝原因分别保留。',[field('股票代码（逗号分隔）',codes)]);
   const codesValue=()=>codes.value.split(/[\s,，]+/).map(x=>x.trim()).filter(Boolean);
-  for(const [label,path]of [['内存形态扫描','cache-scan'],['内存账本实验','cache-ledger'],['磁盘形态扫描','disk-scan'],['磁盘账本实验','disk-ledger']])cache.action(label,()=>request(ctx,'/api/research/'+path,path.startsWith('cache')?{limit:50}:{codes:codesValue()}));
-  cache.action('保存指定历史到磁盘',()=>{const values=codesValue();if(!values.length||values.some(x=>!/^\d{6}$/.test(x)))throw Error('请指定有效的六位代码。');return request(ctx,'/api/research/disk-save',{codes:values});});
+  const cacheScope=required=>{
+    const values=codesValue();
+    if(values.length>100||values.some(x=>!/^\d{6}$/.test(x))||!values.length&&(required||codes.value.trim()))
+      throw Error('请指定1至100个六位代码。');
+    return [...new Set(values)];
+  };
+  for(const [label,path]of [['内存形态扫描','cache-scan'],['内存账本实验','cache-ledger'],['磁盘形态扫描','disk-scan'],['磁盘账本实验','disk-ledger']]){
+    cache.action(label,()=>{
+      const values=cacheScope(false);
+      return request(ctx,'/api/research/'+path,values.length?{codes:values}:path.startsWith('cache')?{limit:50}:{});
+    });
+  }
+  cache.action('保存指定历史到磁盘',()=>request(ctx,'/api/research/disk-save',{codes:cacheScope(true)}),{
+    render:data=>{
+      const report=renderReport(data,ctx);
+      if(!Array.isArray(data.saved)||!Array.isArray(data.skipped))throw Error('未取得保存明细，不能确认已落盘。');
+      report.prepend(n('p','已保存 '+data.saved.length+' 只 · 未保存 '+data.skipped.length+' 只'),
+        ...data.skipped.map(x=>n('p',x.code+' · '+x.reason)));
+      return report;
+    }
+  });
   cache.action('明确更新历史K线',()=>{const values=codesValue();if(!values.length||values.some(x=>!/^\d{6}$/.test(x)))throw Error('请指定要更新的六位代码。');return request(ctx,'/api/research/history-refresh',{codes:values});});
   cache.action('读取数据能力',()=>request(ctx,'/api/research/capabilities'),{auto:true});root.append(cache.body);
   const account=input('text','research',{maxlength:'40'}),paper=workbench(ctx,'研究模拟账本','独立历史研究账户，保留日历、费用、冲突与重复记账检查。',[field('研究账户ID',account)]);

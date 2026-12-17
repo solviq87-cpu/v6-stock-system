@@ -98,3 +98,13 @@ for(const initiallyExists of [false,true])test('directory sync failure preserves
  assert.equal(recovered.ok,true);assert.equal(recovered.saved.length,2);
  assert.equal(fs.statSync(file).ino,inode);assert.deepEqual(fs.readFileSync(file),visible);
 });
+
+test('disk save validates every requested identity before committing even the first cache entry',t=>{
+ const p=setup(t),second={...p.entries[0],code:'600001'};
+ const {runDiskOperation}=require('../src/server/research-disk-operations');
+ let writes=0;
+ for(const entries of [[second],[],[p.entries[0],second],[p.entries[0],p.entries[0]]]){
+  assert.throws(()=>runDiskOperation({...p,entries},{beforeCommit:()=>true,storage:{store(){writes++;}}}),/磁盘研究参数/);
+ }
+ assert.equal(writes,0);
+});

@@ -27675,12 +27675,12 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const root=process.env.V6_RESEARCH_CACHE_DIR || require('node:path').join(__dirname,'data','research-kline-cache');
     if(!b||typeof b!=='object'||Array.isArray(b))return json(res,{ok:false,error:'需要磁盘研究参数对象'});
     const operation=p.endsWith('disk-save')?'save':p.endsWith('disk-scan')?'scan':'ledger';
-    const codes=Array.isArray(b.codes)?b.codes:operation==='save'?[]:undefined;
-    if(codes&&(codes.length>100||codes.some(c=>!/^\d{6}$/.test(String(c)))||operation==='save'&&!codes.length))
-      return json(res,{ok:false,error:'指定1至100个六位股票代码'});
+    const disk=require('./src/server/research-disk-operations');
+    if(b.codes!==undefined&&(!disk.validCodes(b.codes)||!b.codes.length)||operation==='save'&&!b.codes)
+      return json(res,{ok:false,error:'研究范围无效，请指定1至100个六位股票代码'});
+    const codes=b.codes===undefined?undefined:[...new Set(b.codes.map(String))];
     const authorize=()=>isEditorReq(req,req.__tok);
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,authorize);
-    const disk=require('./src/server/research-disk-operations');
     // Collection/strategy timers retain the main event loop. Use the original
     // shared research admission, deadline and per-commit authority protocol.
     return require('./src/server/research-workspace-job').runWorkspaceJob({action:'research-disk',operation,root,
@@ -27715,10 +27715,13 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if (req.method !== 'POST') return json(res,{ok:false,error:'仅允许POST'});
     if (!requireEditor(res, req.__tok, req)) return;
     let args;try{args=JSON.parse(body||'{}');}catch{return json(res,{ok:false,error:'无效JSON'});}
-    const max=Math.min(100,Math.max(1,Number.isInteger(args.limit)?args.limit:50));
-    const codes=Array.isArray(args.codes)?args.codes:[];
-    if(codes.length>100||codes.some(c=>!/^\d{6}$/.test(String(c))))return json(res,{ok:false,error:'代码格式错误或超过100只'});
-    const selected=codes.length?[...new Set(codes.map(String))].slice(0,max):[...S.klines.keys()].slice(0,max);
+    const {validCodes}=require('./src/server/research-disk-operations');
+    if(!args||typeof args!=='object'||Array.isArray(args)||
+       args.limit!==undefined&&(!Number.isSafeInteger(args.limit)||args.limit<1||args.limit>100)||
+       args.codes!==undefined&&(!validCodes(args.codes)||!args.codes.length))
+      return json(res,{ok:false,error:'研究范围无效，请核对证券代码及数量上限'});
+    const selected=args.codes===undefined?[...S.klines.keys()].slice(0,args.limit??50):[...new Set(args.codes.map(String))];
+    if(selected.length>(args.limit??100))return json(res,{ok:false,error:'研究范围无效，指定证券超出数量上限，未截取部分样本'});
     const stocks=[],skipped=[];
     for(const code of selected){
       const k=S.klines.get(code);

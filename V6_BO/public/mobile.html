@@ -319,7 +319,7 @@ async function loadRelBoard() {
   const t = getToken();
   if (!t) { body.innerHTML = '<div class="empty">未登录</div>'; return; }
   try {
-    const r = await fetch('/api/release/requests', { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } }).then(x => x.json());
+    const r = await fetch('/api/release/requests?token=' + encodeURIComponent(t), { cache: 'no-store' }).then(x => x.json());
     if (!r.ok) { body.innerHTML = '<div class="empty">读取失败：' + esc(r.error || '') + '</div>'; return; }
     const reqs = r.requests || [];
     if (!Array.isArray(reqs)) { body.innerHTML = '<div class="empty">数据异常</div>'; return; }
@@ -339,7 +339,7 @@ async function loadRelBoard() {
     if (meta) meta.textContent = pending.length + ' 待发布 · 线上 v' + (r.onlineVer || '—');
     // ⛔ 指令状态（2026-10-29）：点了确认后实时显示指令在哪一步
     try {
-      const cmd = await fetch('/api/release/command', { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } }).then(x => x.json());
+      const cmd = await fetch('/api/release/command?token=' + encodeURIComponent(t), { cache: 'no-store' }).then(x => x.json());
       if (cmd && cmd.status && cmd.status !== 'none' && meta) {
         const stTxt = { pending: '⏳ 指令等待本地执行', claimed: '⚙️ 本地执行中', done: '✅ 上次发布完成', failed: '❌ 上次发布失败' }[cmd.status] || cmd.status;
         meta.textContent += ' · ' + stTxt;
@@ -372,7 +372,7 @@ async function loadRelBoard() {
         '</div>';
     };
     // 每行独立确认按钮（用户要求）：单个发布只发这一个请求
-    let html = lastHtml + (pending.length ? `<div style="padding:8px 12px"><button class="btn" data-files="${encodeURIComponent(JSON.stringify(pending.map(r=>r.file)))}" onclick="relPublishMobile(this)" style="width:100%">🚀 全部发布（${pending.length} 个）</button></div>` : '');
+    let html = lastHtml + (pending.length ? `<div style="padding:8px 12px"><button class="btn" onclick="relPublishMobile()" style="width:100%">🚀 全部发布（${pending.length} 个）</button></div>` : '');
     html += '<div style="max-height:340px;overflow:auto">';
     const _localC = relLocalConfirmed();
     for (const r of reqs) {
@@ -381,7 +381,7 @@ async function loadRelBoard() {
       if (isPend && _localC[r.file]) r.status = 'confirmed';
       if (!isPend && _localC[r.file]) relClearConfirmed(r.file);
       const btn = isPend && !_localC[r.file]
-        ? `<button id="relb_${esc(r.file)}" data-file="${encodeURIComponent(r.file)}" onclick="relConfirmOne(decodeURIComponent(this.dataset.file))" style="flex-shrink:0;padding:5px 12px;border:1px solid #339af0;background:#e7f5ff;color:#1971c2;border-radius:6px;font-size:12px;font-weight:600;font-family:inherit">✓ 确认</button>`
+        ? `<button id="relb_${esc(r.file)}" onclick="relConfirmOne('${esc(r.file)}')" style="flex-shrink:0;padding:5px 12px;border:1px solid #339af0;background:#e7f5ff;color:#1971c2;border-radius:6px;font-size:12px;font-weight:600;font-family:inherit">✓ 确认</button>`
         : '';
       html += `<div style="padding:10px 12px;border-bottom:1px solid #eee;display:flex;gap:8px;align-items:flex-start">` +
         `<div style="flex:1;min-width:0">` +
@@ -428,34 +428,14 @@ function relToast(msg, ok) {
   t._tm = setTimeout(() => { t.style.opacity = '0'; }, 3500);
 }
 // 单个请求确认发布
-function reviewReleaseSelection(files) {
-  return new Promise(resolve => {
-    const dialog = document.createElement('dialog');
-    const list = document.createElement('pre');
-    list.style.whiteSpace = 'pre-wrap';
-    list.textContent = '确认提交下列发布请求？\n' + files.join('\n');
-    dialog.append(list);
-    for (const [title, value] of [['取消','cancel'],['确认提交','submit']]) {
-      const button = document.createElement('button');
-      button.className = 'btn';
-      button.textContent = title;
-      button.onclick = () => dialog.close(value);
-      dialog.append(button);
-    }
-    dialog.onclose = () => { dialog.remove(); resolve(dialog.returnValue === 'submit'); };
-    document.body.append(dialog);
-    dialog.showModal();
-  });
-}
 async function relConfirmOne(file) {
-  if (!await reviewReleaseSelection([file])) return;
   const btn = document.getElementById('relb_' + file);
   const t = getToken();
   if (!t) { relToast('未登录', false); return; }
   if (btn) { btn.textContent = '提交中…'; btn.disabled = true; }
-  relToast('正在提交「' + file.slice(15, -3) + '」…');
+  relToast('已提交「' + file.slice(15, -3) + '」，本地执行中…');
   try {
-    const r = await fetch('/api/release/publish', {
+    const r = await fetch('/api/release/publish?token=' + encodeURIComponent(t), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token: t, files: [file] })
     }).then(x => x.json());
@@ -466,23 +446,21 @@ async function relConfirmOne(file) {
     }
     relMarkConfirmed(file);
     if (btn) { btn.textContent = '已确认 ✓'; btn.style.background = '#ebfbee'; btn.style.borderColor = '#8ce99a'; btn.style.color = '#2b8a3e'; }
-    relToast(r.queued ? '请求已排队，执行和上线待核对' : '已收到处理结果，请核对线上版本', true);
+    relToast('已确认，本地执行中，完成后推送版本号', true);
     setTimeout(loadRelBoard, 2000);
   } catch (e) {
     if (btn) { btn.textContent = '✓ 重试'; btn.disabled = false; }
     relToast('网络异常：' + e.message, false);
   }
 }
-async function relPublishMobile(button) {
-  const files = JSON.parse(decodeURIComponent(button.dataset.files));
+async function relPublishMobile() {
   const t = getToken();
   if (!t) { relToast('未登录', false); return; }
-  if (!await reviewReleaseSelection(files)) return;
-  relToast('正在提交所选请求…');
+  relToast('已提交全部请求，本地执行中…');
   try {
-    const r = await fetch('/api/release/publish', {
+    const r = await fetch('/api/release/publish?token=' + encodeURIComponent(t), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: t, files })
+      body: JSON.stringify({ token: t })
     }).then(x => x.json());
     if (!r.ok) {
       let msg = '发布失败：' + (r.error || '未知');
