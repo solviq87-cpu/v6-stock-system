@@ -175,6 +175,16 @@ function retryAfterMs(headers, at) {
   } catch { return 0; }
 }
 
+// Timing is diagnostic only. Use a monotonic clock independent of the
+// regulated wall clock, TTL policy and durable Retry-After state.
+const elapsedClock=require('node:perf_hooks').performance;
+function timingWindow(bucket){
+ const values=bucket?.recentAttempts||[],n=values.length;
+ const p95=key=>n?Math.ceil(values.map(r=>r[key]).sort((a,b)=>a-b)[Math.ceil(n*.95)-1]):null;
+ const success=values.filter(v=>v.completed).length;
+ return Object.freeze({limit:128,count:n,completed:success,completionPct:n?Math.round(success*10000/n)/100:null,
+  consecutiveFailures:bucket?.consecutiveFailures??0,queueP95Ms:p95('queue'),transportP95Ms:p95('wire')});
+}
 function createMarketRequestGovernor({
   now = Date.now, setTimeout: setTimer = global.setTimeout,
   clearTimeout: clearTimer = global.clearTimeout,
@@ -212,7 +222,7 @@ function createMarketRequestGovernor({
   }
   function bucketFor(provider) {
     if (!buckets.has(provider)) buckets.set(provider, {
-      provider, active: 0, queue: [], lastStartAt: null,
+      provider, active: 0, queue: [], lastStartAt: null, recentAttempts:[], consecutiveFailures:0,
       measurement:{submitted:0,dispatched:0,queued:0,rejectedBeforeStart:0,rejectedAfterStart:0,cooldownRejected:0,stateRejected:0,queueRejected:0,
         transports:{'node-https':emptyTransport(),curl:emptyTransport()}},
       responses403: 0, responses429: 0,
@@ -325,7 +335,7 @@ function createMarketRequestGovernor({
     bucket.active++;
     bucket.lastStartAt = at;
     item.dispatched=true;bucket.measurement.dispatched++;
-    let transport=null,responseSeen=false,settled=false;
+    let transport=null,responseSeen=false,settled=false,wireStart;
     const receipt=Object.freeze({
       start(kind){
         if(settled||transport||!Object.hasOwn(bucket.measurement.transports,kind))throw Error('Invalid market transport observation');
@@ -335,7 +345,7 @@ function createMarketRequestGovernor({
         // at the same time when the event loop is descheduled. Measure the
         // next interval from the later timestamp, not from preparation.
         bucket.lastStartAt=Math.max(bucket.lastStartAt,wireAt);
-        transport=kind;bucket.measurement.transports[kind].attempts++;
+        wireStart=elapsedClock.now();transport=kind;bucket.measurement.transports[kind].attempts++;
       },
       response(status){
         if(!settled&&transport&&!responseSeen&&Number.isSafeInteger(status)&&status>=100&&status<=599){
@@ -343,7 +353,15 @@ function createMarketRequestGovernor({
         }
       }
     });
-    const complete=published=>{settled=true;if(transport)bucket.measurement.transports[transport][published?'completedTasks':'rejectedTasks']++;};
+    const complete=published=>{
+      settled=true;
+      if(!transport)return;
+      bucket.measurement.transports[transport][published?'completedTasks':'rejectedTasks']++;
+      bucket.consecutiveFailures=published?0:bucket.consecutiveFailures+1;
+      const recent=bucket.recentAttempts;
+      recent.push({completed:published,queue:wireStart-item.submittedAt,wire:elapsedClock.now()-wireStart});
+      if(recent.length>128)recent.shift();
+    };
     let result;
     try { result = item.task(receipt); }
     catch (error) { result = Promise.reject(error); }
@@ -408,7 +426,7 @@ function createMarketRequestGovernor({
     const bucket = bucketFor(provider);
     bucket.measurement.submitted++;
     return new Promise((resolve, reject) => {
-      const item={task,resolve,legacyOtherEligible,dispatched:false,reject(error){
+      const item={task,resolve,submittedAt:elapsedClock.now(),legacyOtherEligible,dispatched:false,reject(error){
         bucket.measurement[item.dispatched?'rejectedAfterStart':'rejectedBeforeStart']++;
         if(error?.stateUnavailable)bucket.measurement.stateRejected++;
         else if(isMarketRestrictionError(error))bucket.measurement.cooldownRejected++;
@@ -468,7 +486,7 @@ function createMarketRequestGovernor({
   function measure(target){
     const {provider}=requestIdentity(target),bucket=buckets.get(provider);
     const observedAttempts=['node-https','curl'].reduce((n,kind)=>n+(bucket?.measurement.transports[kind].attempts??0),0);
-    return Object.freeze({scope:'this-governor-instance-since-start',observationId,provider,
+    return Object.freeze({scope:'this-governor-instance-since-start',observationId,provider,recent:timingWindow(bucket),
         meaning:'transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success',
         submitted:bucket?.measurement.submitted??0,dispatched:bucket?.measurement.dispatched??0,queued:bucket?.measurement.queued??0,
         rejectedBeforeStart:bucket?.measurement.rejectedBeforeStart??0,rejectedAfterStart:bucket?.measurement.rejectedAfterStart??0,

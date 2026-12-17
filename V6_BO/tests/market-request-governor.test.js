@@ -632,3 +632,20 @@ test('cooldown state swapped to FIFO cannot block the request event loop', t => 
   assert.equal(result.error, undefined, 'reader must return without blocking: ' + result.error?.code);
   assert.equal(result.status, 0, result.stderr);
 });
+
+test('transport quality windows are bounded per provider and do not count refusals or unobserved tasks as successful data',async()=>{
+ const g=createMarketRequestGovernor({minIntervalMs:1,now:(()=>{let t=1750000000000;return ()=>++t})()});
+ assert.equal(g.measure(EM).recent.completionPct,null);
+ const ok=receipt=>{receipt.start('node-https');receipt.response(200)};
+ const failed=receipt=>{receipt.start('curl');throw Error('timeout')};
+ await g.run(EM,()=>true);
+ assert.equal(g.measure(EM).recent.count,0);
+ for(let i=0;i<129;i++)await g.run(EM,ok);
+ for(let i=0;i<2;i++)await assert.rejects(g.run(EM,failed),/timeout/);
+ const r=g.measure(EM).recent;
+ assert.equal(r.count,128);assert.equal(r.completed,126);assert.equal(r.completionPct,98.44);
+ assert.equal(r.consecutiveFailures,2);assert.ok(r.queueP95Ms>=0&&r.transportP95Ms>=0);
+ assert.equal(g.measure(TX).recent.count,0);assert.equal(g.measure(EM).businessSuccessObserved,false);
+ assert.equal(JSON.stringify(g.measure(EM)).includes('secret'),false);
+ await g.run(EM,ok);assert.equal(g.measure(EM).recent.consecutiveFailures,0);
+});
