@@ -86,11 +86,12 @@ function atLockedLimit(bar, prior, stock, side, dataset) {
     return {blocked:true,reason:'该证券类型不适用当前 A 股涨跌停制度'};
   let declared=false;
   try{
-    for(const record of [dataset,stock,prior,bar]){
+    for(const record of [dataset,stock,stock?.feed,prior,bar]){
       // Project only the current basis declarations. Passing stock.bars here
       // would let a later bar change an earlier opening decision.
       const basis=assertUnadjustedExecutionPriceBasis({priceBasis:record?.priceBasis,
-        priceAdjustment:record?.priceAdjustment,provider:record?.provider});
+        priceAdjustment:record?.priceAdjustment,provider:record?.provider,
+        adjust:record?.adjust,adjustment:record?.adjustment,source:record?.source});
       if(basis.basis==='declared-unadjusted-unverified')declared=true;
     }
   }catch(error){return {blocked:true,reason:error.message};}

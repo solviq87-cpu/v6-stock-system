@@ -82,7 +82,7 @@ function renderReport(result,ctx,includeRules=true){
   if(r?.research36&&Object.keys(r).length===1)r=r.research36;
   const el=n('div',undefined,'fy-stack fy-signal-research-report');
   if(!r||typeof r!=='object')return empty('尚无完整研究结果','本次服务未返回可核验的结果。');
-  const overview=['status','tradeDate','date','source','provider','asOf','totalScanned','accepted','selected','note','reason','warning'].filter(key=>r[key]!==undefined&&r[key]!==null&&typeof r[key]!=='object').map(key=>[labels[key]||key,key==='asOf'?clock(r[key]):r[key]]);
+  const overview=['status','tradeDate','date','source','provider','asOf','totalScanned','accepted','selected','note','reason','warning'].filter(key=>r[key]!==undefined&&r[key]!==null&&typeof r[key]!=='object').map(key=>[key==='asOf'&&r.screeningFunnel?'扫描计算时间':labels[key]||key,key==='asOf'?clock(r[key]):r[key]]);
   if(overview.length)el.append(readingLayer(facts(overview),'conclusion'));
   // Keep the actual release gate ahead of charts/metrics; never derive an approval from an empty blocker list.
   if(r.releaseGate)el.append(readingLayer(box('研究门禁',arr(r.releaseGate.blockers).join('；')||'研究检查结果不等于交易授权。',evidenceTree(r.releaseGate)),'risk'));
@@ -150,8 +150,8 @@ function renderReport(result,ctx,includeRules=true){
   if(result.window?.sessions)el.append(box('共同研究区间',result.window.from+' 至 '+result.window.to+' · '+result.window.sessions+' 个交易日',
     ...arr(result.window.inputs).map(x=>n('p',x.symbol+' · 原始起点 '+x.from))));
   if(result.warning)el.append(n('p',result.warning,'fy-muted'));
-  if(Array.isArray(result.cacheEvidence))el.append(box('日线输入','报价来源按缓存声明列示，未认证实时性和历史首次可知时间。',
-    dataTable([['证券',x=>x.symbol],['原来源',x=>x.provider],['接收时间',x=>clock(x.observedAt)],['起止日',x=>x.from+' 至 '+x.to],['根数',x=>x.bars]],result.cacheEvidence)));
+  if(Array.isArray(result.cacheEvidence))el.append(box(result.provenance==='user-uploaded-unverified'?'导入日线输入':'日线输入','来源、接收时间按原输入声明列示，未认证实时性和历史首次可知时间。前复权和后复权日线可研究形态，不能作为模拟成交价。',
+    dataTable([['证券',x=>x.symbol],['原来源',x=>x.provider],['复权口径',x=>x.priceBasis==='qfq'?'前复权 (qfq)':x.priceBasis??'未声明'],['接收时间',x=>clock(x.observedAt)],['起止日',x=>x.from+' 至 '+x.to],['根数',x=>x.bars]],result.cacheEvidence)));
   const m=r.metrics||r.backtest?.metrics||r.report?.metrics;
   if(r.researchOnly===true&&Array.isArray(r.orders)&&!r.orders.length&&m?.closedTrades===0)
     el.append(n('p','本次未产生订单，无已平仓样本，不能评价胜率或策略有效性。'));

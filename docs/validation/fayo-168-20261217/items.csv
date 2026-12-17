@@ -586,27 +586,27 @@ FN092,今日,Muse,agentStatus · 研究代理状态 GET /api/research/agent-stat
 FN093,今日,Muse,publicFactors · 因子计算 POST /api/research/public-factors,未见启动证据,117功能实际请求 94 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
 FN094,今日,Muse,adaptiveLatest · 最近自适应研究 GET /api/research/adaptive-latest,处理中,117功能实际请求 95 行 · 编辑 GET 200,按 edit 权限在冻结位置完成业务动作和结果核对
 FN095,今日,Muse,adaptiveRun · 自适应研究 POST /api/research/adaptive-market,未见启动证据,117功能实际请求 96 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN096,今日,Muse,complete · 完整历史研究 POST /api/research/complete-run,未见启动证据,117功能实际请求 97 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN096,今日,Muse,complete · 完整历史研究 POST /api/research/complete-run,处理中,原Nova隔离编辑，390触控与1440鼠标，imp100log。000586/002045腾讯前复权 7/30至12/17。完整实验、原策略回放和多期限均以未复权价格缺失拒绝，未形成报告。,需合法未复权日线、首次可知时点及历史证券状态。待Muse对应入口和双端正向实测。
 FN097,今日,Muse,historicalPaper · 历史研究账户 POST /api/research/paper-account,未见启动证据,117功能实际请求 98 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
 FN098,今日,Muse,learnRead · 学习状态 GET /api/learn-status,处理中,117功能实际请求 99 行 · 编辑 GET 200,按 edit 权限在冻结位置完成业务动作和结果核对
 FN099,今日,Muse,learnRun · 更新学习 POST /api/learn-status,未见启动证据,117功能实际请求 100 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
 FN100,今日,Muse,runtimeRead · 研究运行条件 GET /api/research/learning-runtime,处理中,117功能实际请求 101 行 · 编辑 GET 200,按 edit 权限在冻结位置完成业务动作和结果核对
 FN101,今日,Muse,runtimeProbe · 本地模型检查 POST /api/research/learning-runtime,未见启动证据,117功能实际请求 102 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
 FN102,今日,Muse,capabilities · 研究容量 GET /api/research/capabilities,处理中,117功能实际请求 103 行 · 编辑 GET 200,按 edit 权限在冻结位置完成业务动作和结果核对
-FN103,今日,Muse,scan · 导入历史扫描 POST /api/research/scan,未见启动证据,117功能实际请求 104 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN104,今日,Muse,ledger · 导入历史账本 POST /api/research/ledger,未见启动证据,117功能实际请求 105 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN103,今日,Muse,scan · 导入历史扫描 POST /api/research/scan,处理中,原Nova隔离编辑，390触控与1440鼠标，imp100log。000586/002045腾讯前复权 7/30至12/17。导入两股各95根，原页面逐股列示扫描结果；刚进入时曾遇权威状态变动而原结果清空，重核后显示。,需合法未复权日线、首次可知时点及历史证券状态。待Muse对应入口和双端正向实测。
+FN104,今日,Muse,ledger · 导入历史账本 POST /api/research/ledger,处理中,原Nova隔离编辑，390触控与1440鼠标，imp100log。000586/002045腾讯前复权 7/30至12/17。研究账本0成交，前复权声明逐票可见，未形成策略表现证据。,需合法未复权日线、首次可知时点及历史证券状态。待Muse对应入口和双端正向实测。
 FN105,今日,Muse,cacheScan · 内存扫描 POST /api/research/cache-scan,处理中,原 Nova 390触控、1440鼠标临时空环境，research87red/green、research87final。内存形态扫描曾忽略指定证券，现两只均明确提交，缺缓存2只。,待有真实可知时间历史的成功样本及Muse编辑入口复验
-FN106,今日,Muse,cacheLedger · 内存回测 POST /api/research/cache-ledger,处理中,原 Nova 390触控、1440鼠标临时空环境，research87red/green、research87final。内存账本拒绝超限截断，两只均提交，缺历史拒绝回测。,待有真实可知时间历史的成功样本及Muse编辑入口复验
+FN106,今日,Muse,cacheLedger · 内存回测 POST /api/research/cache-ledger,处理中,原 Nova 390触控、1440鼠标临时空环境，research87red/green、research87final。内存账本拒绝超限截断，两只均提交，缺历史拒绝回测。。basis97red/green 修复调整标记丢失，real97log、ind97log双股日线核对，调整价不得模拟成交。,待有真实可知时间历史的成功样本及Muse编辑入口复验
 FN107,今日,Muse,diskSave · 保存K线缓存 POST /api/research/disk-save,处理中,原 Nova 390触控、1440鼠标临时空环境，research87red/green、research87final。磁盘保存先全批核对身份，未命中两只逐股说明，保存0只。,待有真实可知时间历史的成功样本及Muse编辑入口复验
-FN108,今日,Muse,diskScan · 磁盘扫描 POST /api/research/disk-scan,处理中,真实 000586/002045 腾讯前复权日线磁盘档，原 Nova 双宽度逐股展开17条件，恢复日期、判据、原始指标与版本。real91log。,待全范围独立抽核、历史首次可知时间与Muse编辑链路；非实时、非正式策略签收。
-FN109,今日,Muse,diskLedger · 磁盘回测 POST /api/research/disk-ledger,处理中,原记录起日不一 422。显式共同区间按原日历核对 7/30–12/17 连续95日，未删中间日期，0订单、胜率未知。缺同日首次可知档案，不签策略收益。,待全范围独立抽核、历史首次可知时间与Muse编辑链路；非实时、非正式策略签收。
+FN108,今日,Muse,diskScan · 磁盘扫描 POST /api/research/disk-scan,处理中,真实 000586/002045 腾讯前复权日线磁盘档，原 Nova 双宽度逐股展开17条件，恢复日期、判据、原始指标与版本。real91log。。basis97red/green 修复调整标记丢失，real97log、ind97log双股日线核对，调整价不得模拟成交。,待全范围独立抽核、历史首次可知时间与Muse编辑链路；非实时、非正式策略签收。
+FN109,今日,Muse,diskLedger · 磁盘回测 POST /api/research/disk-ledger,处理中,原记录起日不一 422。显式共同区间按原日历核对 7/30–12/17 连续95日，未删中间日期，0订单、胜率未知。缺同日首次可知档案，不签策略收益。。basis97red/green 修复调整标记丢失，real97log、ind97log双股日线核对，调整价不得模拟成交。,待全范围独立抽核、历史首次可知时间与Muse编辑链路；非实时、非正式策略签收。
 FN110,今日,Muse,historyRefresh · 刷新历史 POST /api/research/history-refresh,未见启动证据,117功能实际请求 111 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
 FN111,今日,Muse,observedRegime · 导入市场环境 POST /api/research/observed-regime,未见启动证据,117功能实际请求 112 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
 FN112,今日,Muse,breadth · 市场宽度 POST /api/research/eastmoney-breadth,未见启动证据,117功能实际请求 113 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
 FN113,今日,Muse,liveMarket · 市场与候选交集 POST /api/research/live-market,未见启动证据,117功能实际请求 114 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
 FN114,今日,Muse,decisionPipeline · 研究主链 POST /api/research/decision-pipeline,未见启动证据,117功能实际请求 115 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
 FN115,今日,Muse,ruleComparison · 四体系对照 POST /api/research/rule-comparison,未见启动证据,117功能实际请求 116 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN116,今日,Muse,nativeDaily · 原生四体系逐日研究 POST /api/reference-strategy-research,未见启动证据,117功能实际请求 117 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN116,今日,Muse,nativeDaily · 原生四体系逐日研究 POST /api/reference-strategy-research,处理中,原Nova隔离编辑，390触控与1440鼠标，imp100log。000586/002045腾讯前复权 7/30至12/17。原策略历史对照HTTP 200但业务失败，页面提示成交账本要求未复权价格。,需合法未复权日线、首次可知时点及历史证券状态。待Muse对应入口和双端正向实测。
 FN117,今日,Muse,workbook · 表格导入 POST /api/research/import-workbook,未见启动证据,117功能实际请求 118 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
 FD001,今日,P0-02,C01、C12 GET /api/diag ok,处理中,字段实测 2 行 · 原 GET 请求 · 尚未逐项核实页面对应值,核对原值、计算口径、时间、页面展示、缺值与真零
 FD002,今日,P0-02,C01、C12 GET /api/diag at,处理中,字段实测 3 行 · 原 GET 请求 · 尚未逐项核实页面对应值,核对原值、计算口径、时间、页面展示、缺值与真零
