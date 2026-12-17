@@ -97,7 +97,7 @@ if(process.argv[2]==='--local-phase'){
     console.error(err);process.exitCode=1;
   });
 }else{
-  function run(t,action){
+  function run(t,action,beforeRestart){
     const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-recovery-integration-'));
     t.after(()=>fs.rmSync(dir,{force:true,recursive:true}));
     // A valid legacy index and unrelated local quota predate the history archive.
@@ -118,6 +118,7 @@ if(process.argv[2]==='--local-phase'){
     }
     assert.equal(initial.sends,1);
     assert.equal(initial.repeat.dispatched,0);
+    beforeRestart?.(dir);
     const recovered=call('restart');
     assert.equal(recovered.sends,0);
     assert.equal(recovered.repeat.dispatched,0);
@@ -130,6 +131,53 @@ if(process.argv[2]==='--local-phase'){
     assert.equal(recovered.callback.evidenceVerified,false);
     return {dir,initial,recovered,call};
   }
+  test('restore encrypted access, historical records and three dispatch outcomes into empty directories before restarting',t=>{
+    const {backup,verify,restore}=require('../scripts/disaster-recovery');
+    const {encrypt,decrypt}=require('../scripts/secure-backup');
+    const crypto=require('node:crypto');
+    for(const action of ['accept','inflight','withdraw']){
+      // Preserve the actual pre-restart log, then compare a clean restore
+      // with the ordinary in-place recovery without replaying side effects.
+      let preRestart;
+      const {dir,initial,recovered}=run(t,action,root=>{
+        preRestart=fs.readFileSync(path.join(root,'pushgov.json'));
+      });
+      fs.writeFileSync(path.join(dir,'pushgov.json'),preRestart);
+      const files=['access.json','learn_history.json','pushgov.json'];
+      fs.writeFileSync(path.join(dir,files[0]),JSON.stringify({devices:{test:{role:'view'}},view:{devices:{}}}),{mode:0o600});
+      fs.writeFileSync(path.join(dir,files[1]),JSON.stringify([{day,source:'isolated-test',outcome:null}]),{mode:0o600});
+      const at=name=>path.join(dir,name),key=crypto.randomBytes(32).toString('hex');
+      const inputs=files.map(at);
+      const original=inputs.map(file=>fs.readFileSync(file));
+      backup(inputs,at('offline'));encrypt(at('offline'),at('encrypted'),key);
+      fs.rmSync(at('offline'),{recursive:true});for(const file of inputs)fs.unlinkSync(file);
+      assert.throws(()=>decrypt(at('encrypted'),at('rejected'),key+'!'));
+      assert.equal(fs.existsSync(at('rejected')),false);
+      decrypt(at('encrypted'),at('verified'),key);
+      verify(at('verified'));
+      const target=at('fayo-recovery-integration-restored');
+      fs.mkdirSync(target,{mode:0o700});
+      assert.equal(restore(at('verified'),target,{apply:true}).restored,true);
+      const read=name=>fs.readFileSync(path.join(target,name));
+      files.forEach((name,i)=>assert.deepEqual(read(name),original[i]));
+      fs.writeFileSync(path.join(target,'.local-recovery-test'),'isolated-fixture',{mode:0o600});
+      const child=spawnSync(process.execPath,[__filename,'--local-phase',target,'restart'],{
+        encoding:'utf8',timeout:10000,env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}});
+      assert.equal(child.status,0,child.stderr);
+      const after=JSON.parse(child.stdout);
+      const status={accept:'gateway-accepted',inflight:'unknown',withdraw:'revoked'}[action];
+      assert.equal(after.latest.status,status);
+      assert.equal(after.latest.gatewayAccepted,{accept:true,inflight:null,withdraw:false}[action]);
+      assert.equal(after.preview.dispatchEligible,false);
+      assert.equal(after.latest.messageId,initial.latest.messageId);
+      assert.equal(after.latest.receiverConfirmed,false);
+      assert.equal(after.sends,0);assert.equal(after.repeat.dispatched,0);
+      assert.equal(after.quota,initial.quota);
+      assert.deepEqual(after.archive,[['queued',1],['sending',2],[status,3]]);
+      assert.deepEqual(after.archive,recovered.archive);
+      for(let i=0;i<2;i++)assert.deepEqual(read(files[i]),original[i]);
+    }
+  });
   test('preview observes the actual send committed while the original report build was suspended',t=>{
     const {initial}=run(t,'overlap');
     assert.equal(initial.latest.status,'gateway-accepted');
