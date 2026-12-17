@@ -82,10 +82,12 @@ test('production scheduled evidence rejects one failed sibling, waits for both a
  const source=fs.readFileSync(require.resolve('../server.js'),'utf8');
  const line=source.split('\n').find(x=>x.includes("tracedInterval('risk-participation'"));
  const f=fixture();let run,release,fail=true,started=0;
+ const adapter=source.slice(source.indexOf('function scheduledTraceForTimers('),source.indexOf('const _scheduleTrace='));
+ const observed=require('node:vm').runInNewContext(adapter+'\nscheduledTraceForTimers')(f.trace);
  const error=()=>{throw Error('private-identity-NOT-IN-REPORT');};
  require('node:vm').runInNewContext(line,{
-  _scheduleTrace:f.trace,tracedInterval:(id,fn,ms)=>{
-   assert.equal(id,'risk-participation');run=f.trace.wrap('risk',fn,ms);return {unref(){}};
+  _scheduleTrace:observed,tracedInterval:(id,fn,ms)=>{
+   assert.equal(id,'risk-participation');run=observed.wrap('risk',fn,ms);return {unref(){}};
   },
   riskWorkbenchRuntime:()=>({tick:async()=>fail?error():true}),
   participationLifecycleRuntime:()=>({tick:()=>{started++;return new Promise(resolve=>release=resolve);}})

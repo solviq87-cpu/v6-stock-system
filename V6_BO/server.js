@@ -677,7 +677,30 @@ setInterval(() => {
 // 超时不代表原 Promise 已取消；提前放行会重复采集/写入，旧 finally 还会误删新锁。
 // 各网络请求负责自身超时；真正不结束的任务须诊断或安全重启，不能启动第二个写者。
 const _taskBusy = new Map();   // name -> { startedAt, warned }
-const _scheduleTrace=require('./src/core/runtime-trace').createScheduledTrace();
+// The original trace must see a rejection before the timer boundary handles it.
+// Do not retain exception text or finish a group while a sibling is still running.
+function scheduledTraceForTimers(trace){
+  const handlers=new WeakMap();
+  return {...trace,
+    contain(onFailure,...jobs){
+      const grouped=async()=>{
+        const results=await Promise.allSettled(jobs.map(job=>Promise.resolve().then(()=>job())));
+        if(results.some(result=>result.status==='rejected'))throw Error('scheduled task failed');
+      };
+      handlers.set(grouped,onFailure);
+      return grouped;
+    },
+    wrap(id,fn,ms){
+      const observed=trace.wrap(id,fn,ms);
+      if(!handlers.has(fn))return observed;
+      return async()=>{
+        try{await observed();}
+        catch{try{handlers.get(fn)?.();}catch{}}
+      };
+    }
+  };
+}
+const _scheduleTrace=scheduledTraceForTimers(require('./src/core/runtime-trace').createScheduledTrace());
 function tracedInterval(name,fn,ms){return setInterval(_scheduleTrace.wrap(name,fn,ms),ms);}
 const panelRefreshPolicy=require('./src/core/panel-refresh-policy').createPanelRefreshPolicy();
 function guard(name, fn) {
@@ -27845,23 +27868,19 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     try { const q = u.searchParams; f = q.get('file') || ''; tok = q.get('token') || ''; } catch {}
     if (!EDITABLE_SRC.includes(f)) return json(res, { ok: false, error: '文件不在允许清单内' });
     if (!requireEditor(res, tok, req)) return; // 只读账号不能读/改源码
-    try { return json(res, { ok: true, file: f, content: fs.readFileSync(path.join(__dirname, f), 'utf8') }); }
+    res.setHeader('Cache-Control','no-store');
+    try {
+      const bytes=fs.readFileSync(path.join(__dirname,f));
+      return json(res,{ok:true,file:f,content:bytes.toString('utf8'),revision:crypto.createHash('sha256').update(bytes).digest('hex')});
+    }
     catch (e) { return json(res, { ok: false, error: '读取失败' }); }
   }
   if (p === '/api/source' && req.method === 'POST') {
-    let f = '', content = '', tok = '';
-    try { const b = JSON.parse(body || '{}'); f = b.file || ''; content = b.content; tok = b.token; } catch {}
+    let f = '', content = '', tok = '',expectedRevision;
+    try { const b = JSON.parse(body || '{}'); f = b.file || ''; content = b.content; tok = b.token; expectedRevision=b.expectedRevision; } catch {}
     if (!EDITABLE_SRC.includes(f)) return json(res, { ok: false, error: '文件不在允许清单内' });
     if (!requireEditor(res, tok, req)) return; // 只读账号不能读/改源码
     if (typeof content !== 'string' || !content.length) return json(res, { ok: false, error: '内容为空' });
-    // 落盘前先备份，并做语法检查（js 文件语法错误直接拒绝写入，避免改坏服务）
-    // ⛔ 2026-10-06 修：备份失败原来是空 catch —— 下面"改坏了还能回滚"这份信心完全建立在 .bak 上，
-    //    它没写成却不吭声，等于给了一个假的兜底。备份不成就直接中止，绝不冒险动原文件。
-    try {
-      fs.writeFileSync(path.join(__dirname, f + '.bak'), fs.readFileSync(path.join(__dirname, f)));
-    } catch (e) {
-      return json(res, { ok: false, error: '备份失败，已中止保存（原文件未被改动）：' + ((e && e.message) || e) });
-    }
     if (/\.(js)$/.test(f)) {
       try {
         if (f.startsWith('public/nova/')) {
@@ -27871,6 +27890,18 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       }
       catch (e) { return json(res, { ok: false, error: '语法错误，已拒绝保存：' + (e && e.message) }); }
     }
+    // A rejected draft must never replace the last good rollback copy.
+    const revision=crypto.createHash('sha256').update(content).digest('hex');
+    try {
+      const current=fs.readFileSync(path.join(__dirname,f));
+      const prior=crypto.createHash('sha256').update(current).digest('hex');
+      if(expectedRevision!==undefined&&expectedRevision!==prior)
+        return json(res,{ok:false,code:'SOURCE_CHANGED',error:'文件已由其他操作更新，请保留草稿，重新读取并核对。'});
+      if(prior===revision)return json(res,{ok:true,file:f,unchanged:true,revision,time:new Date().toLocaleTimeString('zh-CN')});
+      if(!atomicWrite(path.join(__dirname,f+'.bak'),current))throw Error();
+    }catch{
+      return json(res,{ok:false,error:'备份失败，已中止保存（原文件未被改动）'});
+    }
     // ⛔ 2026-10-06 修（本轮角度：磁盘状态的一致性 —— 而这里改写的正是**源码本身**）：
     //    原来直接 writeFileSync 覆盖目标文件（非原子）。写到一半进程被回收 / 磁盘满，
     //    磁盘上就留下一个被截断的 server.js —— 服务下一次启动直接起不来，
@@ -27879,7 +27910,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if (!atomicWrite(path.join(__dirname, f), content)) {
       return json(res, { ok: false, error: '写入失败（原文件未被改动，上一版已备份在 ' + f + '.bak）' });
     }
-    return json(res, { ok: true, file: f, time: new Date().toLocaleTimeString('zh-CN') });
+    return json(res, { ok: true, file: f, revision, time: new Date().toLocaleTimeString('zh-CN') });
   }
   // ── 复制所有源码：聚合白名单源码返回纯文本（开发者专用，剪贴板/下载用）──
   // 仅含真正源码：server.js + 全部根目录 *.js + public/index.html + package.json；
@@ -27891,17 +27922,18 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       const root = __dirname;
       const jsFiles = fs.readdirSync(root).filter(f => /\.js$/.test(f));
       const extra = ['public/index.html', 'package.json', ...FAYO_SRC];
-      const files = jsFiles.concat(extra);
+      res.setHeader('Cache-Control','no-store');
+      const files = [...new Set(jsFiles.concat(extra))],missing=[];
       const parts = [];
       for (const f of files) {
         let txt;
-        try { txt = fs.readFileSync(path.join(root, f), 'utf8'); } catch (_) { continue; }
+        try { txt = fs.readFileSync(path.join(root, f), 'utf8'); } catch (_) { missing.push(f);continue; }
         parts.push('\n/* ═══════════ source: ' + f + ' (' + txt.length + ' chars) ═══════════ */\n' + txt);
       }
       const body = parts.join('\n');
       // ⛔ 必须与 /api/source 一致返回 JSON（routes_smoke 断言所有 200 响应均合法 JSON；
       //    纯 text 会被判为「点了没反应的破路由」而归入红灯）。源码内容放 source 字段，前端取出再复制。
-      return json(res, { ok: true, count: files.length, size: body.length, source: body });
+      return json(res, { ok: true, count: parts.length,expectedCount:files.length,complete:missing.length===0,missing,size:body.length,source:body });
     } catch (e) {
       return json(res, { ok: false, error: '读取源码失败: ' + ((e && e.message) || e) });
     }
