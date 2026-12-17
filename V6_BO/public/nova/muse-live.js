@@ -530,7 +530,7 @@ function review(){
 }
 let matchPage=null,selection=[],poolQuery='',poolGroup='',poolLevel='',poolOrder='original',poolFlight;
 function archivedLevel(row){
- return Number.isSafeInteger(row.limitUpCount)&&row.limitUpCount>0?String(row.limitUpCount):'unknown';
+ return row.streakCont!==false&&Number.isSafeInteger(row.limitUpCount)&&row.limitUpCount>0?String(row.limitUpCount):'unknown';
 }
 function levelLabel(level){
  return level==='unknown'?'板位未知':level==='1'?'首板':level+' 连板';
@@ -648,7 +648,7 @@ function sourceReviewDetails(items,day,known){
  const waiting=(row,reason)=>pending.push('<p>'+link(row,'review')+' · '+text(row.sector)+' · 角色待判：'+reason+'<br>'+inputs(row)+'</p>');
  const grouped=new Set();
  for(const [sector,rows] of groupRows){
-  const roles=complete?groupRoles(rows.map(r=>({...r,level:r.limitUpCount,lb:null})),sector):new Map();
+  const roles=complete&&rows.every(r=>archivedLevel(r)!=="unknown")?groupRoles(rows.map(r=>({...r,level:r.limitUpCount,lb:null})),sector):new Map();
   for(const row of rows){
    grouped.add(row.code);
    const role=roles.get(row.code);

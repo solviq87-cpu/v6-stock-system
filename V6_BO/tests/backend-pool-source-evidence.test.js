@@ -206,7 +206,7 @@ test('unknown sectors cannot form a mainline, even when a previous cached group 
  const c=vm.createContext({S:{ztDay:'20261116',ztPool:[
    ...Array.from({length:50},()=>({sector:'未知',limitUpCount:1})),{sector:'银行',limitUpCount:2}]},
    GEO_BOARD_RE:/^地域$/,fundsNumber:v=>v});
- vm.runInContext(fn(server,'computeMainline')+'\n'+fn(server,'isMainlineStock'),c);
+ vm.runInContext(fn(server,'boardHeight')+'\n'+fn(server,'computeMainline')+'\n'+fn(server,'isMainlineStock'),c);
  const groups=c.computeMainline().items;
  assert.equal(groups.length,1);assert.equal(groups[0].sector,'银行');
  c.S.mainline={items:[...groups,{sector:'未知',count:50,maxLb:4}]};
@@ -251,4 +251,29 @@ test('Eastmoney pool distinguishes missing, invalid, zero, window and continuous
  Object.assign(payload.data.pool[0],{hs:'0',fund:0,zbc:0,lbc:'2',amount:0,ltsz:0,fbt:93005,zttj:{days:8}});
  const [r]=await pool(payload)('20261113');
  assert.deepEqual([r.turnover,r.sealAmount,r.breakCount,r.amount,r.floatCap,r.limitUpCount,r.streak,r.firstSeal,r.price],[0,0,0,0,0,2,8,'093005',11]);
+});
+
+test('incomplete board height cannot become first, drive Top 5 or assign relative roles',()=>{
+ const a={sector:'银行',code:'600000',limitUpCount:2,amount:500},b={sector:'银行',code:'601000',limitUpCount:null,amount:1000};
+ const S={ztPool:[a,b,{sector:'电力',code:'600001',limitUpCount:1}],ztBySector:{银行:[a,b]},ztDay:'20261217',stocks:[]};
+ const c=vm.createContext({S,GEO_BOARD_RE:/^地域$/,fundsNumber:v=>v,themeKeyOf:r=>r.sector});
+ vm.runInContext(['boardHeight','computeMainline','isMainlineStock','classifySectorRoles','buildZTRoleMap','themeStrengthOf','themePersistOf'].map(n=>fn(server,n)).join('\n'),c);
+ for(const patch of [{limitUpCount:null},{limitUpCount:2,streakCont:false},{limitUpCount:'1'},{limitUpCount:-1},{limitUpCount:1.5}]){
+  Object.assign(b,{streakCont:true},patch);
+  S.mainline=c.computeMainline();
+  assert.equal(S.mainline.items.length,0);
+  assert.equal(S.mainline.incompleteGroups.find(g=>g.sector==='银行').lbSum,null);
+  assert.equal(S.mainline.incompleteGroups.find(g=>g.sector==='银行').stocks.find(x=>x.code===b.code).lb,null);
+  assert.equal(c.classifySectorRoles([a,b]).leader,null);
+  assert.equal(c.buildZTRoleMap().get(b.code).lb,null);
+  assert.equal(c.themePersistOf('银行').score,null);
+  const strength=c.themeStrengthOf(a);assert.equal(strength.score,null);
+  S.mainline={items:[{sector:'银行',count:2,maxLb:2}]};
+  assert.equal(c.isMainlineStock(a,strength).ok,false);
+ }
+ Object.assign(b,{limitUpCount:1,streakCont:true});
+ const complete=c.computeMainline();assert.equal(complete.items[0].lbSum,3);
+ assert.equal(complete.items[0].maxLb,2);assert.equal(c.classifySectorRoles([a,b]).leader,a);
+ assert.equal(c.themePersistOf('银行').score,25);
+ assert.equal(c.classifySectorRoles([a,{...b,limitUpCount:0,strong:true}]).leader,a);
 });

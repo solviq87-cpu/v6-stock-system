@@ -6248,6 +6248,11 @@ async function rebuildPool({follow = false} = {}) {
 }
 
 // ---------------- 市场主线分析：按涨停家数/连板高度聚合 ----------------
+// Statistical windows (e.g. 4 days / 2 limits) are not consecutive heights.
+function boardHeight(row) {
+  if (row?.streakCont === false || !Number.isSafeInteger(row?.limitUpCount)) return null;
+  return row.limitUpCount > 0 || (row.limitUpCount === 0 && row.strong === true) ? row.limitUpCount : null;
+}
 function computeMainline() {
   if (!S.ztPool.length) return null;
   const stats = {};
@@ -6262,9 +6267,13 @@ function computeMainline() {
     if (GEO_BOARD_RE.test(sec0) || (typeof BOARD_BLACKLIST !== 'undefined' && BOARD_BLACKLIST.indexOf(sec0) >= 0)) continue;
     const g = stats[z.sector] = stats[z.sector] || { sector: z.sector, count: 0, maxLb: 0, lbSum: 0, stocks: [] };
     g.count++;
-    const lb = z.limitUpCount || 1;
-    g.lbSum += lb;
-    if (lb > g.maxLb) g.maxLb = lb;
+    const lb = boardHeight(z);
+    if (lb === null) {
+      g.lbSum = g.maxLb = null;
+    } else if (g.lbSum !== null) {
+      g.lbSum += lb;
+      if (lb > g.maxLb) g.maxLb = lb;
+    }
     g.stocks.push({ name: z.name, code: z.code, lb, prob: null });
   }
   const flow = new Map((S.sectors || []).map(s => [s.name, fundsNumber(s.mainInflow)]));
@@ -6273,6 +6282,10 @@ function computeMainline() {
     g.stocks.sort((a, b) => b.lb - a.lb);
     g.inflow = flow.get(g.sector) ?? null;
   }
+  // A group with unknown height can displace a complete group. Preserve all
+  // rows for inspection but do not publish a fabricated cross-group Top 5.
+  if (arr.some(g => g.lbSum === null)) return { time: new Date().toLocaleTimeString('zh-CN'),
+    sourceDay:S.ztDay, items:[], incompleteGroups:arr, reason:'连续板位不全，主线排名待核验' };
   // 主线强度 = 涨停家数×2 + 连板总高度（板块资金流可用时作参考展示）
   arr.sort((a, b) => (b.count * 2 + b.lbSum) - (a.count * 2 + a.lbSum));
   return { time: new Date().toLocaleTimeString('zh-CN'), sourceDay:S.ztDay, items: arr.slice(0, 5) };
@@ -6552,7 +6565,7 @@ function buildZTRoleMap() {
       const { map } = classifySectorRoles(arr);
       // ⛔ secZTDay 必须跟着 secZT 一起带出去：数量词和它所数的那批涨停不能分开走，
       //    否则下游拿到一个裸数字，只能靠猜（猜的结果就是写死"昨日"）。
-      for (const z of arr) roleOf.set(z.code, { role: map.get(z.code), lb: z.limitUpCount || 1, secZT: arr.length, secZTDay: S.ztDay || '', sector: sec });
+      for (const z of arr) roleOf.set(z.code, { role: map.get(z.code), lb: boardHeight(z), secZT: arr.length, secZTDay: S.ztDay || '', sector: sec });
     }
   } catch {}
   return roleOf;
@@ -6792,7 +6805,7 @@ function inferZTProb() {
     //    现在：用快照自带行业 sector + why 文本做主线归并（与 themeStrengthOf 同一把尺子）；
     //    归不出主线（theme='未知'）就承认判不出 —— 乘数走中性 1、不落因子、不展示题材字段。
     const _th = themeStrengthOf({ sector: x.sector || '', reason: (x.why || []).join(' ') });
-    const _thKnown = !!(_th && _th.theme && _th.theme !== '未知');
+    const _thKnown = !!(_th && !_th.incomplete && _th.theme && _th.theme !== '未知');
     const _ps = _thKnown ? themePersistOf(_th.theme) : { score: 0, grade: null, contLb: 0, maxLb: 1 };
     // jy 轮：题材梯队因子接入——把 themeStrengthOf 的结果真正反馈到概率上。
     //   按主线强度给一个小幅度乘数：强主线 +6%，中主线持平，弱主线 −8%（幅度保守）。
@@ -6981,7 +6994,10 @@ function buildAuctionAlertMessage(au, manual) {
   zi = _ziDedup.slice(0, 6); // 阈值由 AUCZT_PUSH_PROB 定（面板 panelNotes().ztInferN 同读这一处）
   // ⛔ 2026-10-28：标题不许再写「回测概率>55%」—— 55 是永假闸（auczt 封顶 45），且 18% 也不是回测胜率。
   if (zi.length) msg += '\n【当日封板研究 · 原策略筛选】\n' + zi.map(x=>
-    `▪ ${x.name}(${x.code}) · 竞价涨幅 ${x.auctionPct}% · ${x.reason||'原始依据待核验'}`).join('\n')
+    `▪ ${x.name}(${x.code}) · 竞价涨幅 ${x.auctionPct}% · ${x.reason||'原始依据待核验'}`+
+    (x.theme && x.theme!=='未知' ? ' · 板块:'+x.theme+
+      (['强','中','弱'].includes(x.themeStrength)?' 强度'+x.themeStrength:'')+
+      (['高','中','低'].includes(x.persist)?' · 持久度:'+x.persist+'（当日梯队代理）':'') : ' · 题材待核验')).join('\n')
     +'\n封板模型尚缺本范围独立校准结果，开盘后复核。';
   if (!strong.length && !secs.length && !zi.length) msg += `⚠️ 竞价快照有效样本仅 ${readyCount} 只，内容为空（行情源未刷新出竞价结果）`;
   if (!isLate) msg += auctionFrontRunNote(au.time);
@@ -17424,7 +17440,7 @@ function buildDashboardState(_stEdit = false) {
         const rank = { leader: 0, deputy: 1, mid: 2, follow: 3 };
         return {
           sector: k, count: v.length,
-          stocks: [...v, ...ext].map(x => ({ code:x.code, name: x.name, lb: x.limitUpCount || 0, role: map.get(x.code) || 'follow', strong: !!x.strong }))
+          stocks: [...v, ...ext].map(x => ({ code:x.code, name: x.name, lb: boardHeight(x), role: map.get(x.code) ?? null, strong: !!x.strong }))
             .sort((a, b) => rank[a.role] - rank[b.role] || b.lb - a.lb).slice(0, 10)
         };
       }).sort((a, b) => b.count - a.count),
@@ -20459,6 +20475,8 @@ function themeStrengthOf(z) {
   const arr = theme && theme !== '未知' ? ztAll.filter(x => themeKeyOf(x) === theme) : [];
   const n = arr.length;
   if (!n) return { score: 0, grade: '弱', theme, sectorZT: 0, maxLb: 1, roleScore: 0, sealSum: 0, inflowSum: 0 };
+  if (arr.some(x=>boardHeight(x)===null)) return { score:null, grade:null, theme, sectorZT:n, maxLb:null,
+    roleScore:null, sealSum:null, inflowSum:null, incomplete:true, reason:'连续板位不全' };
   // ① 梯队规模（40）：主线涨停家数 —— 梯队有多宽，才是「强不强的直接证据」；按主线合并后统计，不再被板块名拆散
   const scaleScore = n >= 15 ? 40 : n >= 10 ? 32 : n >= 6 ? 24 : n >= 4 ? 16 : n >= 2 ? 8 : 3;
   // ② 梯队完整度（20）：龙头 + 龙二（+中军）齐全 = 主线有人气有承接，不是孤军
@@ -20467,7 +20485,7 @@ function themeStrengthOf(z) {
   if (roles.leader && roles.deputy) roleScore = n >= 3 ? 20 : 12;
   else if (roles.leader) roleScore = n >= 3 ? 8 : 5;
   // ③ 连板高度（20）：主线最高板决定空间高度
-  const maxLb = Math.max(...arr.map(x => x.limitUpCount || 1), 1);
+  const maxLb = Math.max(...arr.map(x => x.limitUpCount));
   const heightScore = maxLb >= 5 ? 20 : maxLb >= 4 ? 16 : maxLb >= 3 ? 12 : maxLb >= 2 ? 6 : 0;
   // ④ 封单强度（10）：主线封单总额 —— 真金白银的承接力度
   let sealSum = 0;
@@ -20495,8 +20513,9 @@ function themePersistOf(theme) {
   const arr = theme && theme !== '未知' ? ztAll.filter(x => themeKeyOf(x) === theme) : [];
   const n = arr.length;
   if (!n) return { score: 0, grade: '低', contLb: 0, maxLb: 1 };
-  const contLb = arr.filter(x => (x.limitUpCount || 1) >= 2).length;  // 连板票数
-  const maxLb = Math.max(...arr.map(x => x.limitUpCount || 1), 1);
+  if (arr.some(x=>boardHeight(x)===null)) return { score:null, grade:null, contLb:null, maxLb:null, incomplete:true };
+  const contLb = arr.filter(x => x.limitUpCount >= 2).length;  // 连板票数
+  const maxLb = Math.max(...arr.map(x => x.limitUpCount));
   const score = contLb * 15 + Math.min(maxLb - 1, 5) * 5 + Math.min(Math.floor(n / 2) * 5, 20);
   const grade = score >= 30 ? '高' : score >= 15 ? '中' : '低';
   return { score, grade, contLb, maxLb };
@@ -20510,6 +20529,7 @@ function themePersistOf(theme) {
 //   绝不再去碰那套对不上的 S.sectors（es 轮同款教训）。
 //   返回 { ok, reason }：reason 原样进 why，让「为什么推它」看得见、可复盘。
 function isMainlineStock(z, secStrength) {
+  if (secStrength.incomplete) return {ok:false, reason:'连续板位不全，主线强度待核验'};
   const ml = (S.mainline && S.mainline.items) || [];
   const theme = secStrength.theme;
   // 主判据：个股归并后的主线恰好在当日主流板块榜上（同主线涨停家数最多、连板最高）
@@ -20531,7 +20551,8 @@ function classifySectorRoles(arr) {
   const map = new Map();
   if (!arr || !arr.length) return { map, leader: null, mid: null, deputy: null };
   // 连板高度：涨停池≥1板；扩展的题材强势股显式0板（未涨停但带动性强，同样可评龙一/龙二/中军）
-  const lbOf = x => (x.limitUpCount == null ? 1 : x.limitUpCount);
+  const lbOf = boardHeight;
+  if (arr.some(x=>lbOf(x)===null)) return {map, leader:null, mid:null, deputy:null, incomplete:true};
   const sorted = [...arr].sort((a, b) =>
     lbOf(b) - lbOf(a) || (b.amount || 0) - (a.amount || 0));
   const leader = sorted[0];
@@ -20694,7 +20715,7 @@ async function _computeReviewInner() {
     const roles = classifySectorRoles([...ztArr, ...extArr]);
     const peers = [...ztArr, ...extArr].filter(x => x.code !== z.code)
       .sort((a, b) => (b.limitUpCount || 0) - (a.limitUpCount || 0) || (b.amount || 0) - (a.amount || 0)).slice(0, 6)
-      .map(x => ({ code:x.code, n: x.name, lb: x.limitUpCount || 0, role: roles.map.get(x.code) || 'follow', strong: !!x.strong })); // role: leader=龙头 deputy=龙二 mid=中军 follow=跟风
+      .map(x => ({ code:x.code, n: x.name, lb: x.streakCont===false ? null : x.limitUpCount ?? null, role: roles.map.get(x.code) ?? null, strong: !!x.strong })); // role: leader=龙头 deputy=龙二 mid=中军 follow=跟风
     items.push({
       code: z.code, name: z.name, price, researchEvidence:z.researchEvidence || null,
       quoteAt:z.quoteAt ?? null, receivedAt:z.receivedAt ?? null, quoteSource:z.quoteSource ?? null,
@@ -20790,7 +20811,7 @@ function scanYiEr() {
   // ⛔ jn 轮（2026-10-21）：涨停池是市场真相口径，含 ST 封板股（东财/同花顺接口侧都按名排除 ST，
   //    靠 deriveLimitUpMissed 从全A快照补）；但推荐侧维持 jj 轮既定口径 —— ST 不进选股/推送
   //    （与 scanZtPre 同款理由：风险警示股的形态与次日连板规律不适用于本模型）。
-  const pool = ztAll.filter(z => z.limitUpCount === 1 && !A.isJunkName(z.name));
+  const pool = ztAll.filter(z => z.limitUpCount === 1 && z.streakCont !== false && !A.isJunkName(z.name));
   if (!pool.length) return [];
   const beta = todayBeta();
   const marketMood = (beta != null && beta <= -1.5) ? -4 : (beta != null && beta >= 1.5) ? 3 : 0;
@@ -20934,7 +20955,7 @@ function buildYiErMessage(items) {
     for (const k of keys) { totalN += emp[k].n; totalHit += emp[k].hit; }
     if (totalN >= 10) statLine = `\n📊 未启动类次日最高涨≥${HIT_THR}%历史频率 ${Math.round(totalHit / totalN * 100)}%（${totalN}条样本；不是封板率）`;
   } catch {}
-  let msg = `═══ 🎯 一进二 · 次日连板潜力榜 ═══\n${dstr} 生成 · 盘后研究观察，非即时交易推荐\n从 ${(S.ztPool || []).filter(z => (z.limitUpCount || 1) === 1).length} 只首板中筛出 ${items.length} 只${statLine}\n`;
+  let msg = `═══ 🎯 一进二 · 次日连板潜力榜 ═══\n${dstr} 生成 · 盘后研究观察，非即时交易推荐\n从 ${(S.ztPool || []).filter(z => z.limitUpCount === 1 && z.streakCont !== false).length} 只首板中筛出 ${items.length} 只${statLine}\n`;
   items.forEach((x, i) => {
     const roleTag = x.role === 'leader' ? '🟥龙头' : x.role === 'deputy' ? '🟧龙二' : x.role === 'mid' ? '🟨中军' : '跟风';
     msg += `\n${i + 1}️⃣ ${x.name}(${x.code}) ${x.sector} ${roleTag}\n`;
@@ -20995,12 +21016,14 @@ function pushYiEr() {
 // 推送：每日一次（收盘后），走私密通道，只读不可见。
 function scanLianbanRelay() {
   const ztAll = S.ztPool || [];
-  const maxLb = Math.max(...ztAll.map(z => z.limitUpCount || 1), 1);
+  const knownHeights = ztAll.filter(z=>Number.isSafeInteger(z.limitUpCount)&&z.limitUpCount>0&&z.streakCont!==false).map(z=>z.limitUpCount);
+  const observedMax = knownHeights.length ? Math.max(...knownHeights) : null;
+  const maxLb = knownHeights.length === ztAll.length ? observedMax : null;
   const beta = todayBeta();
   const marketMood = (beta != null && beta <= -1.5) ? -4 : (beta != null && beta >= 1.5) ? 3 : 0;
   const out = [];
   for (const level of [2, 3]) {
-    const pool = ztAll.filter(z => z.limitUpCount === level && !A.isJunkName(z.name));   // jn 轮：ST 只进池不进推荐（同 scanYiEr）
+    const pool = ztAll.filter(z => z.limitUpCount === level && z.streakCont !== false && !A.isJunkName(z.name));   // jn 轮：ST 只进池不进推荐（同 scanYiEr）
     if (!pool.length) continue;
     for (const z of pool) {
       const k = S.klines.get(z.code);
@@ -21068,7 +21091,8 @@ function scanLianbanRelay() {
       const _mainPct = _funds.mainPct;
       if (snap && _funds.fundsScoreEligible && _mainPct > 0) { prob += 2; why.push('供应商资金占比正向'); }
       // Positive news classification does not change the probability estimate.
-      if (level >= 3 && maxLb < 7) { prob -= 10; why.push('高度不足·谨慎'); }
+      if (level >= 3 && observedMax < 7) { prob -= 10; why.push(maxLb===null?'已知板位未达7板·谨慎':'高度不足·谨慎'); }
+      if (level >= 3 && maxLb===null) why.push('市场最高板待核验·仅研究');
       // ⛔ 主线强度接入（2026-10-08 重构）：按主线聚合，不再被多个板块名拆散
       const secStrength = themeStrengthOf(z);
       // ⛔ ge 轮：主流板块硬闸门（用户要求「有依据、基于主流板块、不瞎推」）
@@ -21140,10 +21164,10 @@ function buildLianbanRelayMessage(items) {
     if (totalN >= 10) statLine = `📊 追高类次日最高涨≥${HIT_THR}%历史频率 ${Math.round(totalHit / totalN * 100)}%（${totalN}条样本；不是封板率）\n`;
   } catch {}
   let msg = `═══ 🎯 连板接力 · 二进三${san.length ? ' + 三进四' : ''} ═══\n${dstr} 生成 · 盘后研究观察，非即时交易推荐`;
-  if (san.length) msg += ` · 市场最高板 ${san[0].maxLb} 板`;
+  if (san.length) msg += Number.isFinite(san[0].maxLb) ? ` · 市场最高板 ${san[0].maxLb} 板` : " · 市场最高板待核验";
   msg += '\n' + statLine;
   if (er.length) {
-    msg += `\n【二进三】从 ${(S.ztPool || []).filter(z => (z.limitUpCount || 1) === 2).length} 只2板中筛出 ${er.length} 只\n`;
+    msg += `\n【二进三】从 ${(S.ztPool || []).filter(z => z.limitUpCount === 2 && z.streakCont !== false).length} 只2板中筛出 ${er.length} 只\n`;
     er.forEach((x, i) => {
       const roleTag = x.role === 'leader' ? '🟥龙头' : x.role === 'deputy' ? '🟧龙二' : x.role === 'mid' ? '🟨中军' : '跟风';
       const reasons = (x.why || '连板基础分').split('·');
@@ -21159,7 +21183,7 @@ function buildLianbanRelayMessage(items) {
     });
   }
   if (san.length) {
-    msg += `\n【三进四】从 ${(S.ztPool || []).filter(z => (z.limitUpCount || 1) === 3).length} 只3板中筛出 ${san.length} 只（最高板≥7触发）\n`;
+    msg += `\n【三进四】从 ${(S.ztPool || []).filter(z => z.limitUpCount === 3 && z.streakCont !== false).length} 只3板中筛出 ${san.length} 只（最高板≥7触发）\n`;
     san.forEach((x, i) => {
       const roleTag = x.role === 'leader' ? '🟥龙头' : x.role === 'deputy' ? '🟧龙二' : x.role === 'mid' ? '🟨中军' : '跟风';
       const reasons = (x.why || '连板基础分').split('·');
@@ -21255,7 +21279,7 @@ function scanYiErAuction() {
   // 昨日首板池：优先用收盘后保存的候选，否则从当前涨停池（=昨日涨停池，竞价时）中筛首板
   const yest = (S.yierYesterday && S.yierYesterday.items) || [];
   // jn 轮：回退路径同样挂 ST 闸门（yest 来自已过滤的 toPush，这条是兜底）
-  const pool = yest.length ? yest : (S.ztPool || []).filter(z => z.limitUpCount === 1 && !A.isJunkName(z.name))
+  const pool = yest.length ? yest : (S.ztPool || []).filter(z => z.limitUpCount === 1 && z.streakCont !== false && !A.isJunkName(z.name))
     .map(z => ({ code: z.code, name: z.name, sector: z.sector, role: 'follow', prob: 0 }));
   if (!pool.length) return [];
   const out = [];
@@ -21417,7 +21441,8 @@ async function preBreakoutInner() {
     for (const [sec, arr] of Object.entries(S.ztBySector)) {
       const n = (arr || []).length;
       if (!sec || !n) continue;
-      const lb = Math.max(...arr.map(z => z.limitUpCount || 1));
+      if (arr.some(z=>!Number.isSafeInteger(z.limitUpCount)||z.limitUpCount<1||z.streakCont===false)) continue;
+      const lb = Math.max(...arr.map(z => z.limitUpCount));
       // ▼ 起爆阈值。以前硬卡「板块里 ≥2 只涨停」才认，离线回放实测的代价是：
       //   要等到板块内【第 2 只】封板才开始扫，而 2026-09-28 央国企改革当天 11 只涨停、
       //   26/33 是首板 —— 第一批跟风的票在第 2 只封板前就已经启动了，等于白等。
@@ -21693,7 +21718,7 @@ async function computeBuZhang() {
   }
   const cands = Object.entries(S.ztBySector).map(([sec, arr]) => {
     const { leader } = classifySectorRoles(arr);
-    const lb = leader ? (leader.limitUpCount || 1) : 1;
+    const lb = leader?.limitUpCount ?? null;
     return { sec, arr, leader, lb, score: arr.length * 10 + lb * 20 };
   // ⚠️ 2026-09-29 放宽入口：以前要求「龙头连板≥2 + 只取前4板块 + 个股涨幅≥0.5% + 主力净流入>0 +
   //    推送门槛 prob≥75」，窄到 2026-09-28 全天只产出 0 条推送 —— 而那天恰恰有 33 只涨停、
@@ -22362,12 +22387,12 @@ async function init() {
       if (!(S.ztPool || []).length) { remedySkip('yierBoot', 'yierNoPool'); return; }
       if (!sentToday(yierSentDate, todayStr(), /一进二 · 次日连板潜力榜/, 15 * 60 + 30)) {
         pushYiEr();
-        remedyDone('yierBoot', { ok: true, level: 1 }, (S.ztPool || []).filter(z => (z.limitUpCount || 1) === 1).length);
+        remedyDone('yierBoot', { ok: true, level: 1 }, (S.ztPool || []).filter(z => z.limitUpCount === 1 && z.streakCont !== false).length);
         console.log('[一进二] 启动补发完成');
       }
       if (!sentToday(erjinSanSentDate, todayStr(), /连板接力/, 15 * 60 + 30)) {
         pushLianbanRelay();
-        remedyDone('yierBoot', { ok: true, level: 'relay' }, (S.ztPool || []).filter(z => (z.limitUpCount || 1) >= 2).length);
+        remedyDone('yierBoot', { ok: true, level: 'relay' }, (S.ztPool || []).filter(z => z.limitUpCount >= 2 && z.streakCont !== false).length);
         console.log('[连板接力] 启动补发完成');
       }
     } catch {}
