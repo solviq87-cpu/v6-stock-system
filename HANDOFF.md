@@ -1,5 +1,7 @@
 2026-12-17 [#168 后台续接](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7795747010) · 09.r、31.a、41.c · FAYO-RELEASE-COMPAT
 
+PR #1144 首次完整回归发现 P02 洗盘观察生产者的 7 项隔离失败。现将资金流并发合并限制在个股详情入口，原后台提醒继续独立调用原函数。原生产者及同股测量联合补测 25 项通过，未实际发送通知。需核验更新后 PR 头的完整回归。
+
 基线为 dev #1143 b1a3bfa。0e08eaa 修复批量报价超时后的通知许可、异动扫描缺口分项及补采轮转，雷达按原门禁复用被逐出的日线。9673329 接入原 state、analyze、kline、kline-marks、quant-picks、v6/matches。沿用原交易日历、computeLevels 确认规则及三源日线，未改选股条件、权重或交易权限。按所有者最后指令暂停页面工作，未改 public、设计或正式入口。旧 regStock、首屏、月年线展示、十字线及双端消费仍需在界面交接后核验。
 
 原始成交量保留声明单位，volumeShares 与均量按股，amountYuan 仅认实报人民币。volumeStats.observedRatio 对应原报价时点，liveVolumeRatio 受时效门禁约束。午休排除，前五个完整交易日缺量、错日、停牌或无有效分母不出实时量比。六条件原换手倍数另存 turnoverRatio，历史未注明新字段的六条件档案不追认为实时量比。交易计划 stop、t1、t2 独立保留。技术位返回已确认的高低点、平台、区间、均线、距离和状态。历史截点无法证明时不生成技术位。个股历史与资金流请求复用在途结果，等待超预算时保留真实日期和缺失原因。

@@ -7916,7 +7916,7 @@ async function detailWithin(work,ms) {
   } finally {clearTimeout(timer);}
 }
 async function detailFlow(code) {
-  return await detailWithin(klineFlowOf(code),1200)||
+  return await detailWithin(em.dedup('detail-flow:'+code,()=>klineFlowOf(code)),1200)||
     {data:null,why:'资金流尚未返回，本次未参与量价判断'};
 }
 async function detailBars(code) {
@@ -8303,10 +8303,7 @@ function briefOfDay(rows, idx, mk, code, name) {
 // 当日四级资金流（超大单/大单/中单/小单净额 + 主力净占比）：取不到返回 null + why，⛔ 不拿 0 冒充
 const KL_FLOW_TTL = 30 * 1000;    // 同一只票 30 秒内复用（面板定时刷新不重复打东财，被限流会连累其他模块）
 const _klFlowCache = new Map();   // code -> { at, data|null, why }
-function klineFlowOf(code) {
-  return em.dedup('detail-flow:'+code,()=>loadDetailFlow(code));
-}
-async function loadDetailFlow(code) {
+async function klineFlowOf(code) {
   const c = String(code || '');
   const hit = _klFlowCache.get(c);
   if (hit && Date.now() - hit.at < KL_FLOW_TTL) return hit;
