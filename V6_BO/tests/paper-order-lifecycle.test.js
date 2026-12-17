@@ -155,3 +155,29 @@ test('unsafe order amount is rejected without mutating the ledger', () => {
   assert.equal(a.snapshot().orders.length, 0);
   assert.equal(a.audit().ok, true);
 });
+
+test('A/B paper books reject fractional-cent crossings without rounding a buy up or a sell down',()=>{
+ for(const id of ['A','B']){
+  const a=ledger(),buy={id,side:'BUY',code:'600000',quantity:100,limitPrice:10,tradingDay:day1};
+  a.submit(buy);
+  const before=a.snapshot();
+  assert.throws(()=>a.fill(id,{quantity:100,price:10.001,tradingDay:day1}),/限价|精度/);
+  assert.deepEqual(a.snapshot(),before);
+  a.fill(id,{quantity:100,price:10,tradingDay:day1});a.advanceTradingDay(day2);
+  a.submit({...buy,id:'S',side:'SELL',tradingDay:day2});
+  const sell=a.snapshot();assert.throws(()=>a.fill('S',{quantity:100,price:9.999,tradingDay:day2}),/限价|精度/);
+  assert.deepEqual(a.snapshot(),sell);
+  a.fill('S',{quantity:100,price:10,tradingDay:day2});assert.equal(a.audit().ok,true);
+ }
+});
+test('a rejected order cannot pin the account day or alter its stated price',()=>{
+ const a=ledger(),buy={id:'A',side:'BUY',code:'600000',quantity:100,limitPrice:10,tradingDay:day1};
+ assert.throws(()=>a.submit({...buy,limitPrice:10.001}),/精度/);
+ assert.throws(()=>a.submit({...buy,quantity:1000000}),/资金/);
+ assert.equal(a.submit({...buy,tradingDay:day2}).tradingDay,day2);
+});
+test('partial fills maintain the weighted average without rounding intermediate prices',()=>{
+ const a=ledger();a.submit({id:'A',side:'BUY',code:'600000',quantity:300,limitPrice:11,tradingDay:day1});
+ for(const price of [10,10.01,10])a.fill('A',{quantity:100,price,tradingDay:day1});
+ assert.ok(Math.abs(a.snapshot().orders[0].averageFillPrice-3001/300)<1e-12);
+});

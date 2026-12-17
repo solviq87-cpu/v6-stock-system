@@ -375,7 +375,7 @@ function markSignalAccount(node,key,kind='paper') {
 function paper(ctx,ledger=false) {
   if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});
   if(!ledger)host.append(createDisciplineWorkbench(ctx,{symbol:ctx.decisionSelection?.code||'',memory:ctx.viewMemory}));
-  let reloadAccounts=null,reloadConditions=null,scoreCache=null,scoreAt=0,scoreDay='';
+  let reloadAccounts=null,reloadConditions=null,scoreCache=null,scoreAt=0,scoreDay='',selectedBook='pool';
   if(!ledger)host.append(paperPlanDraft(ctx,host,async()=>{scoreCache=null;scoreAt=0;await reloadAccounts?.();await reloadConditions?.();ctx.refresh?.();}));
   if(!ledger)host.append(conditionalOrdersRegion(ctx,host,reload=>{reloadConditions=reload;}));
   const load=async()=>{
@@ -397,7 +397,8 @@ function paper(ctx,ledger=false) {
   host.append(asyncRegion(ctx,load,(data,reload)=>{
     reloadAccounts=reload;
     const opened=new Set([...host.querySelectorAll('[data-execution-evidence] details[open][id], details[data-paper-maintenance][open][id]')].map(node=>node.id));
-    const records=data?.paper||{};if(records.hidden===true)return privateView();return el('div',{class:'fy-stack'},['pool','pre'].map(key=>{
+    const records=data?.paper||{};if(records.hidden===true)return privateView();
+    const accountPanel=key=>{
       const account=records[key];if(!account||typeof account!=='object'||Array.isArray(account))return panel(key==='pool'?'策略跟踪账户':'机会预选账户','',empty('账户数据尚未返回'));
       if(ledger)return renderLedgerAccount(account,key,ctx);
       const card=markSignalAccount(panel(account.name||(key==='pool'?'策略跟踪账户':'机会预选账户'),account.enabled===false?'自动跟踪已暂停':account.enabled===true?'保留策略、T+1与报价门禁':'自动跟踪状态待核验'),key);
@@ -423,7 +424,28 @@ function paper(ctx,ledger=false) {
       const maintenanceId='fy-paper-maintenance-'+key;
       const maintenance=el('details',{class:'fy-advanced',id:maintenanceId,'data-paper-maintenance':key},el('summary',{},'维护与校验'),maintain);
       maintenance.open=opened.has(maintenanceId);card.append(maintenance);return card;
-    }));
+    };
+    if(!ctx.readOnlyPreview||ledger)return el('div',{class:'fy-stack'},['pool','pre'].map(accountPanel));
+    // Only switch the existing account projection. Conditional plans and
+    // research records are separate and cannot certify a paper fill.
+    const tabs=el('div',{class:'tabs',role:'group','aria-label':'模拟盘账户切换'});
+    const current=el('div',{class:'fy-stack','aria-live':'polite'});
+    function activate(key){
+      if(ctx.signal?.aborted)return;
+      selectedBook=key;
+      current.replaceChildren();
+      for(const btn of tabs.querySelectorAll('button')){
+        const active=btn.dataset.book===key;
+        btn.classList.toggle('on',active);btn.setAttribute('aria-pressed',String(active));
+      }
+      current.append(accountPanel(key));
+    }
+    for(const [key,label]of [['pool','A'],['pre','B']]){
+      tabs.append(el('button',{type:'button',class:'chip','data-book':key,onclick:()=>activate(key)},'模拟盘 '+label));
+    }
+    activate(selectedBook);
+    return el('div',{class:'fy-stack'},tabs,
+      notice('仅切换下方模拟账户。条件计划与研究记录单独列示。缺少原委托编号和限价时，不能凭成交价反推委托价。'),current);
   }));return host;
 }
 function renderLedgerAccount(account,key,ctx) {
