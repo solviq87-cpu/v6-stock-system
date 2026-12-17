@@ -74,6 +74,8 @@
 
 第 19 池中 src=derive 表示按原快照补出的封板事实。limitUpCount、streak 为空时读 streakMissingReason，不能按首板归类。missingHistory、shortHistory 分别表示缺日线和窗口不足，wrongSession、sessionGap 表示前序交易日不匹配或中间有缺口。previousCloseMismatch 是昨收口径冲突。另有 unverifiedQuote、historyBasis、unverifiedHistory、missingDailyInput、readFailed。可确认时 streakEvidence 给出前序日线源 source、接收时点 receivedAt、末日 through、中断日 breakDay 和当日快照 quoteAt、quoteSource。第 05、06、07 池按原生产者的独立入选结果读取，不能把板位确认当成策略命中。
 
+封单额 sealAmount 使用元，封单额与成交额之比 sealRatio 使用比例，封单额与流通市值之比 sealStrength 使用百分数。breakCount 是开板次数。缺失值为空，只有明确 0 次才支持未开板结论。板块为“未知”时不得当作同题材、板块联动或主线。
+
 ## 原卡片请求约束
 
 - C20 的 /api/reference-strategy-research 需要带明确历史输入的 POST。C26 的 /api/research/decision-pipeline 和 /api/research/sector-capture-relations 也只接收 POST。正式接入时从被动 GET 列表移除这三个错误调用。计算或采集只在原授权的明确操作后发起，保留待计算或缺档状态。

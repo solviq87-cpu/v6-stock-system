@@ -6231,7 +6231,7 @@ function computeMainline() {
     // ⚠️ 2026-10-02 修：原来空 sector 会造出一个名为 '' 的分组，把当天全部涨停票
     //    塞进同一个"主线"里 —— 同花顺兜底源（无行业字段）下就是「 52只」这种废主线。
     //    归不出的票宁可不入主线，也不能编一条假主线。
-    if (!sec0) continue;
+    if (!sec0 || sec0 === '未知') continue;
     if (GEO_BOARD_RE.test(sec0) || (typeof BOARD_BLACKLIST !== 'undefined' && BOARD_BLACKLIST.indexOf(sec0) >= 0)) continue;
     const g = stats[z.sector] = stats[z.sector] || { sector: z.sector, count: 0, maxLb: 0, lbSum: 0, stocks: [] };
     g.count++;
@@ -20205,6 +20205,7 @@ async function refreshSectorsZT() {
       //   否则东财"电池"行业与同花顺归并出的"电池·储能"会各自成键，主线又被拆成两半。
       //   themeOfSec 对非主线行业名（服装家纺/出版）原样返回，不误伤。
       z.sector = themeOfSec(z.sector);
+      if(z.sector==='未知')continue; // Missing sector labels are not a common theme.
       (bySec[z.sector] = bySec[z.sector] || []).push(z);
     }
     // Enrichment awaited several sources. Never attach an old grouping to a newer pool.
@@ -20333,7 +20334,7 @@ function isMainlineStock(z, secStrength) {
   const ml = (S.mainline && S.mainline.items) || [];
   const theme = secStrength.theme;
   // 主判据：个股归并后的主线恰好在当日主流板块榜上（同主线涨停家数最多、连板最高）
-  const hit = ml.find(m => m.sector === theme || m.sector === (z && z.sector));
+  const hit = ml.find(m => m.sector && m.sector !== '未知' && (m.sector === theme || m.sector === z?.sector));
   if (hit) return { ok: true, reason: `${theme}(当日主流·同主线涨停${hit.count}只·最高${hit.maxLb}板)` };
   // 兜底：主线强度达中档(>=40)也算够主流，避免 Top5 边界上的强主线被误杀（但弱主线绝不许蒙混）
   if (secStrength.score >= 40) return { ok: true, reason: `${theme}·主线强度${secStrength.score}·中(准主流)` };
@@ -20482,13 +20483,16 @@ async function _computeReviewInner() {
     //    原写法只在 `z.amount > 0` 时算，可 amount 有值而 sealAmount 缺失时 `undefined/正数` = NaN，
     //    Math.min(NaN, 1.5) 仍是 NaN —— 这个 NaN 会一路流进 items.sealRatio、次日涨停概率，
     //    最后在文案里打成 "占成交额NaN%"、"概率NaN%"。NaN 不报错，只是悄悄把一整行的数都毁掉。
+    // Keep the model’s finite fallback private. Evidence requires a reported numerator and valid denominator.
     const _amt = Number(z.amount), _seal = Number(z.sealAmount);
     const _sr = _amt > 0 ? _seal / _amt : 0;
     const sealRatio = isFinite(_sr) ? Math.min(_sr, 1.5) : 0;
+    const observedSeal = Number.isFinite(z.sealAmount)&&_seal>=0?_seal:null;
+    const observedRatio = observedSeal!=null&&Number.isFinite(z.amount)&&_amt>0?sealRatio:null;
     // gm 轮：封单强度比 = 封单额/流通市值（%）—— 打板第一因子（强板>0.5% 次日胜率 70.4% vs 弱板<0.3% 29.7%）。
     //   与封成比（封单额/成交额）是两把尺子：小盘股封 3000 万可以是硬板，大盘股封 3 亿可能只是薄板。
     const _fcN = Number(z.floatCap);
-    const sealStrength = (_fcN > 0 && _seal > 0) ? +(_seal / _fcN * 100).toFixed(2) : 0;
+    const sealStrength = (_fcN > 0 && observedSeal!=null) ? +(_seal / _fcN * 100).toFixed(2) : null;
     const snap = snapByCode.get(z.code);
     const prob = A.nextDayLimitProb({
       limitUpCount: z.limitUpCount, sealRatio, sealStrength, breakCount: z.breakCount, firstSeal: z.firstSeal || null,
@@ -20528,16 +20532,16 @@ async function _computeReviewInner() {
       reasonSrc: S.ztTopicSrc || '',               // 题材来源（同花顺涨停原因 / 东财题材统计）可追溯
       floatCap: z.floatCap || 0,                   // 流通市值
       turnover: +(Number(z.turnover) || 0).toFixed(1),
-      sealRatio: +sealRatio.toFixed(2),            // 封板强度 = 封单额/成交额
+      sealRatio: observedRatio==null?null:+observedRatio.toFixed(2),            // 封板强度 = 封单额/成交额
       sealStrength,                                 // gm 轮：封单强度比 = 封单额/流通市值(%)，打板第一因子
-      sealAmount: z.sealAmount || 0,               // 封单金额
-      breakCount: z.breakCount || 0,               // 盘中开板次数
+      sealAmount: observedSeal,               // 封单金额
+      breakCount: z.breakCount ?? null,               // 盘中开板次数
       amount: z.amount || 0,                       // 成交额
       mainPct: snap && snap.mainPct ? snap.mainPct : null,
       aboveMa5: flags ? flags.aboveMa5 : null,
       brokeHighHold: flags ? flags.brokeHighHold : null,
       volPriceUp: flags ? flags.volPriceUp : null,
-      reason: A.buildZTReason({ zt: z, sectorZT, sectorInflow: sec ? sec.mainInflow : null, sealRatio }),
+      reason: A.buildZTReason({ zt: z, sectorZT, sectorInflow: sec ? sec.mainInflow : null, sealRatio:observedRatio }),
       peers,                                        // 同板块其他涨停股（板块效应挖掘好标的）
       leader: sec ? sec.leader : '',                // 板块领涨股
       sectorInflow: sec ? sec.mainInflow : null,       // 板块主力净流入（⛔ 缺失时显式 null，不冒充 0；与 mainPct:null 口径一致）
@@ -20580,7 +20584,7 @@ async function _computeReviewInner() {
       if (goods.length) {
         const inf = v => v >= 1e8 ? (v / 1e8).toFixed(1) + '亿' : Math.round((v || 0) / 1e4) + '万';
         const msg = '═══ 🎯 涨停复盘 · 好标的挖掘 ═══\n' + goods.map(x =>
-          `▪ ${x.name}(${x.limitUpCount > 1 ? x.limitUpCount + '板' : '首板'}) ${probDef('ztNext')}概率${x.prob}% | ${x.sector} 主力净流入${x.sectorInflow != null ? inf(x.sectorInflow) : '缺失'}（${FLOW_WIN}）\n  封板强度${Math.round(Math.min(x.sealRatio, 1.5) * 100)}% 开板${x.breakCount}次\n  ${pickLogic({ reason: x.why })}` +
+          `▪ ${x.name}(${x.limitUpCount > 1 ? x.limitUpCount + '板' : '首板'}) ${probDef('ztNext')}概率${x.prob}% | ${x.sector} 主力净流入${x.sectorInflow != null ? inf(x.sectorInflow) : '缺失'}（${FLOW_WIN}）\n  封板强度${Number.isFinite(x.sealRatio)?Math.round(Math.min(x.sealRatio, 1.5) * 100)+'%':'未取得'} 开板${Number.isSafeInteger(x.breakCount)?x.breakCount+'次':'次数未取得'}\n  ${pickLogic({ reason: x.why })}` +
           `\n  同板强势: ${(x.peers || []).map(p => typeof p === 'string' ? p : (p.role === 'leader' ? '🟥' : p.role === 'deputy' ? '🟧' : p.role === 'mid' ? '🟨' : '') + `${p.n}${p.lb > 1 ? `(${p.lb}板)` : ''}`).join('、') || '无'}${x.leader ? ` | 板块领涨: ${x.leader}` : ''}`
         ).join('\n') + '\n完整复盘见面板';
         // ⛔ 2026-10-08 修：用户要求"每日复盘/涨停分析全部走私密通道" —— 涨停复盘·好标的挖掘改私密机器人
@@ -20616,14 +20620,17 @@ function scanYiEr() {
     const k = S.klines.get(z.code);
     const flags = k && k.rows ? A.reviewFlags(k.rows, z.price) : null;
     const sectorZT = (S.ztBySector[z.sector] || []).length;
+    // Keep the model’s finite fallback private. Evidence requires a reported numerator and valid denominator.
     const _amt = Number(z.amount), _seal = Number(z.sealAmount);
     const _sr = _amt > 0 ? _seal / _amt : 0;
     const sealRatio = isFinite(_sr) ? Math.min(_sr, 1.5) : 0;
+    const observedSeal = Number.isFinite(z.sealAmount)&&_seal>=0?_seal:null;
+    const observedRatio = observedSeal!=null&&Number.isFinite(z.amount)&&_amt>0?sealRatio:null;
     // gm 轮：封单强度比 = 封单额/流通市值（%）—— 打板第一因子，模型内已计入，这里只作依据展示
     const _fcN = Number(z.floatCap);
-    const sealStrength = (_fcN > 0 && _seal > 0) ? +(_seal / _fcN * 100).toFixed(2) : 0;
+    const sealStrength = (_fcN > 0 && observedSeal!=null) ? +(_seal / _fcN * 100).toFixed(2) : null;
     let prob = A.nextDayLimitProb({
-      limitUpCount: 1, sealRatio, sealStrength, breakCount: z.breakCount || 0, firstSeal: z.firstSeal || null,
+      limitUpCount: 1, sealRatio, sealStrength, breakCount: z.breakCount ?? null, firstSeal: z.firstSeal || null,
       sectorZT, turnover: z.turnover || 0, aboveMa5: flags ? flags.aboveMa5 : false,
       // gq 轮（I6/M4/V13 市值分档 + I7 位置分档实证后接入）：单位亿；缺 floatCap 传 0 = 不判
       capYi: (Number(z.floatCap) || 0) / 1e8,
@@ -20641,9 +20648,9 @@ function scanYiEr() {
     // gm 轮：封单强度比依据（强弱阈值来自实测：>0.5% 强板 / <0.3% 弱板）
     if (sealStrength >= 0.5) why.push('封单强度' + sealStrength + '%·强板');
     else if (sealStrength > 0 && sealStrength < 0.3) why.push('封单强度' + sealStrength + '%·弱板');
-    if ((z.breakCount || 0) === 0) { prob += 8; why.push('硬板无开板'); }
-    if (_seal >= 1e8) { prob += 6; why.push('封单超1亿'); }
-    else if (_seal >= 5e7) { prob += 3; why.push('封单超5000万'); }
+    if (z.breakCount === 0) { prob += 8; why.push('硬板无开板'); }
+    if (observedSeal >= 1e8) { prob += 6; why.push('封单超1亿'); }
+    else if (observedSeal >= 5e7) { prob += 3; why.push('封单超5000万'); }
     const ztArr = S.ztBySector[z.sector] || [];
     const roles = classifySectorRoles(ztArr);
     const role = roles.map.get(z.code);
@@ -20705,7 +20712,7 @@ function scanYiEr() {
       ['ranking-floor','实际研究排序门',useProb,ZT_INFER_PUSH_PROB,'>=']],
       ['NEXT_DAY_LIMIT_REVIEW_FLAGS_MAINLINE_AND_ROLE_INTERNALS_NOT_EXPANDED','NEWS_SUPPORT_AND_HISTORY_POINT_IN_TIME_NOT_FULLY_FROZEN'],
       {rawBoard:{limitUpCount:z.limitUpCount,amount:z.amount,sealAmount:z.sealAmount,floatCap:z.floatCap,turnover:z.turnover,breakCount:z.breakCount,firstSeal:z.firstSeal},
-        evaluationBars:k?.rows||null,sealRatio,sealStrength,flags,beta,marketMood,sectorZT,role:role||null,mainFlowInput:_funds,
+        evaluationBars:k?.rows||null,sealRatio:observedRatio,sealStrength,flags,beta,marketMood,sectorZT,role:role||null,mainFlowInput:_funds,
         secStrength,mainlineDecision:_ml,modelAfterLocalAdjustments:prob,ranking:_fz,
         scoreBranchThresholds:{noBreak:0,seal:[5e7,1e8],turnover:[2,3,15,25],sectorCount:[3,5],amount:5e8,mainPercent:0,themeScore:[40,60],themeInflow:1e8}});
     // CONDITION_EVIDENCE_END
@@ -20715,8 +20722,8 @@ function scanYiEr() {
       //    服务端只留一行 console。判不出就显式 null（前端 sign(null) 显示 '-'），绝不拿 0 冒充。
       code: z.code, name: z.name, price: z.price, level: 1, targetLevel: 2,
       pct: (z.pct != null && isFinite(Number(z.pct))) ? +Number(z.pct).toFixed(1) : null,
-      sector: z.sector, sectorZT, sealRatio: +sealRatio.toFixed(2), sealStrength,
-      breakCount: z.breakCount || 0, sealAmount: _seal,
+      sector: z.sector, sectorZT, sealRatio: observedRatio==null?null:+observedRatio.toFixed(2), sealStrength,
+      breakCount: z.breakCount ?? null, sealAmount: observedSeal,
       turnover: to, floatCap: fc, role: role || 'follow',
       ..._funds,
       prob, fused: useProb, delta: _fz.delta, src: _fz.src || '',
@@ -20759,8 +20766,8 @@ function buildYiErMessage(items) {
     const reasons = (x.why || '首板基础分').split('·');
     msg += `   📌 涨停逻辑（${reasons.length}项）：\n`;
     reasons.forEach(r => { msg += `      ▪ ${r}\n`; });
-    msg += `   封板强度${Math.round(Math.min(x.sealRatio, 1.5) * 100)}% · 开板${x.breakCount}次 · 换手${x.turnover.toFixed(1)}% · 流通${x.floatCap >= 1e8 ? (x.floatCap / 1e8).toFixed(1) + '亿' : Math.round(x.floatCap / 1e4) + '万'}\n`;
-    msg += `   💰 ${researchFundsMessage(x)} · 封单 ${inf(x.sealAmount)}\n`;
+    msg += `   封板强度${Number.isFinite(x.sealRatio)?Math.round(Math.min(x.sealRatio, 1.5) * 100)+'%':'未取得'} · 开板${Number.isSafeInteger(x.breakCount)?x.breakCount+'次':'次数未取得'} · 换手${x.turnover.toFixed(1)}% · 流通${x.floatCap >= 1e8 ? (x.floatCap / 1e8).toFixed(1) + '亿' : Math.round(x.floatCap / 1e4) + '万'}\n`;
+    msg += `   💰 ${researchFundsMessage(x)} · 封单 ${Number.isFinite(x.sealAmount)?inf(x.sealAmount):'未取得'}\n`;
     // ⛔ 主线强度展示（2026-10-08 重构）：展示归并后的主线，而非被拆散的孤立板块名
     const ss = x.sectorStrength;
     if (ss) {
@@ -20820,14 +20827,17 @@ function scanLianbanRelay() {
       const k = S.klines.get(z.code);
       const flags = k && k.rows ? A.reviewFlags(k.rows, z.price) : null;
       const sectorZT = (S.ztBySector[z.sector] || []).length;
+      // Keep the model’s finite fallback private. Evidence requires a reported numerator and valid denominator.
       const _amt = Number(z.amount), _seal = Number(z.sealAmount);
       const _sr = _amt > 0 ? _seal / _amt : 0;
       const sealRatio = isFinite(_sr) ? Math.min(_sr, 1.5) : 0;
+      const observedSeal = Number.isFinite(z.sealAmount)&&_seal>=0?_seal:null;
+      const observedRatio = observedSeal!=null&&Number.isFinite(z.amount)&&_amt>0?sealRatio:null;
       // gm 轮：封单强度比 = 封单额/流通市值（%）—— 打板第一因子，模型内已计入，这里只作依据展示
       const _fcN = Number(z.floatCap);
-      const sealStrength = (_fcN > 0 && _seal > 0) ? +(_seal / _fcN * 100).toFixed(2) : 0;
+      const sealStrength = (_fcN > 0 && observedSeal!=null) ? +(_seal / _fcN * 100).toFixed(2) : null;
       let prob = A.nextDayLimitProb({
-        limitUpCount: level, sealRatio, sealStrength, breakCount: z.breakCount || 0, firstSeal: z.firstSeal || null,
+        limitUpCount: level, sealRatio, sealStrength, breakCount: z.breakCount ?? null, firstSeal: z.firstSeal || null,
         sectorZT, turnover: z.turnover || 0, aboveMa5: flags ? flags.aboveMa5 : false,
         // gq 轮（I6/M4/V13 市值分档 + I7 位置分档实证后接入）：单位亿；缺 floatCap 传 0 = 不判
         capYi: (Number(z.floatCap) || 0) / 1e8,
@@ -20843,8 +20853,8 @@ function scanLianbanRelay() {
       });
       prob -= (level - 1) * 3; // 连板越高自然衰减
       const why = [];
-      if ((z.breakCount || 0) === 0) { prob += 6; why.push('硬板'); }
-      if (_seal >= 1e8) { prob += 4; why.push('封单超1亿'); }
+      if (z.breakCount === 0) { prob += 6; why.push('硬板'); }
+      if (observedSeal >= 1e8) { prob += 4; why.push('封单超1亿'); }
       // gm 轮：封单强度比依据（强弱阈值来自实测：>0.5% 强板 / <0.3% 弱板；概率影响已在模型内，这里不重复加减）
       if (sealStrength >= 0.5) why.push('封单强度' + sealStrength + '%·强板');
       else if (sealStrength > 0 && sealStrength < 0.3) why.push('封单强度' + sealStrength + '%·弱板');
@@ -20902,7 +20912,7 @@ function scanLianbanRelay() {
         ['ranking-floor','实际研究排序门',useProb,ZT_INFER_PUSH_PROB,'>=']],
         ['NEXT_DAY_LIMIT_REVIEW_FLAGS_MAINLINE_AND_ROLE_INTERNALS_NOT_EXPANDED','NEWS_SUPPORT_AND_HISTORY_POINT_IN_TIME_NOT_FULLY_FROZEN'],
         {level,maxLb,rawBoard:{limitUpCount:z.limitUpCount,amount:z.amount,sealAmount:z.sealAmount,floatCap:z.floatCap,turnover:z.turnover,breakCount:z.breakCount,firstSeal:z.firstSeal},
-          evaluationBars:k?.rows||null,sealRatio,sealStrength,flags,beta,marketMood,sectorZT,role:role||null,mainFlowInput:_funds,
+          evaluationBars:k?.rows||null,sealRatio:observedRatio,sealStrength,flags,beta,marketMood,sectorZT,role:role||null,mainFlowInput:_funds,
           secStrength,mainlineDecision:_ml,modelAfterLocalAdjustments:prob,ranking:_fz,
           scoreBranchThresholds:{noBreak:0,seal:1e8,turnover:[3,15,25],sectorCount:5,amount:5e8,mainPercent:0,marketHeight:7,themeScore:[40,60],themeInflow:1e8}});
       // CONDITION_EVIDENCE_END
@@ -20912,8 +20922,8 @@ function scanLianbanRelay() {
       //    服务端只留一行 console。判不出就显式 null（前端 sign(null) 显示 '-'），绝不拿 0 冒充。
       code: z.code, name: z.name, price: z.price,
       pct: (z.pct != null && isFinite(Number(z.pct))) ? +Number(z.pct).toFixed(1) : null,
-        sector: z.sector, sectorZT, sealRatio: +sealRatio.toFixed(2), sealStrength,
-        breakCount: z.breakCount || 0, sealAmount: _seal,
+        sector: z.sector, sectorZT, sealRatio: observedRatio==null?null:+observedRatio.toFixed(2), sealStrength,
+        breakCount: z.breakCount ?? null, sealAmount: observedSeal,
         turnover: to, floatCap: fc, role: role || 'follow',
         ..._funds,
         prob, fused: useProb, delta: _fz.delta, src: _fz.src || '',
@@ -20962,7 +20972,7 @@ function buildLianbanRelayMessage(items) {
       msg += fuseLine(x) + '\n';
       msg += `  📌 连板逻辑（${reasons.length}项）：\n`;
       reasons.forEach(r => { msg += `     ▪ ${r}\n`; });
-      msg += `  💰 ${researchFundsMessage(x)} · 封单 ${inf(x.sealAmount)} · 换手${x.turnover.toFixed(1)}%\n`;
+      msg += `  💰 ${researchFundsMessage(x)} · 封单 ${Number.isFinite(x.sealAmount)?inf(x.sealAmount):'未取得'} · 换手${x.turnover.toFixed(1)}%\n`;
       const ss = x.sectorStrength;
       if (ss) {
         msg += `  🔥 ${ss.theme}主线${ss.score}分·${ss.grade}（涨停${ss.sectorZT}只·最高${ss.maxLb}板·梯队${ss.roleScore >= 20 ? '完整' : ss.roleScore >= 12 ? '有龙二' : '缺龙二'})\n`;
@@ -20978,7 +20988,7 @@ function buildLianbanRelayMessage(items) {
       msg += fuseLine(x) + '\n';
       msg += `  📌 连板逻辑（${reasons.length}项）：\n`;
       reasons.forEach(r => { msg += `     ▪ ${r}\n`; });
-      msg += `  💰 ${researchFundsMessage(x)} · 封单 ${inf(x.sealAmount)} · 换手${x.turnover.toFixed(1)}%\n`;
+      msg += `  💰 ${researchFundsMessage(x)} · 封单 ${Number.isFinite(x.sealAmount)?inf(x.sealAmount):'未取得'} · 换手${x.turnover.toFixed(1)}%\n`;
       const ss = x.sectorStrength;
       if (ss) {
         msg += `  🔥 ${ss.theme}主线${ss.score}分·${ss.grade}（涨停${ss.sectorZT}只·最高${ss.maxLb}板·梯队${ss.roleScore >= 20 ? '完整' : ss.roleScore >= 12 ? '有龙二' : '缺龙二'})\n`;

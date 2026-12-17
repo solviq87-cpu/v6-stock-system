@@ -201,3 +201,21 @@ test('supplement only retries missing history and never upgrades an unavailable 
  assert.equal(rows[2].streakMissingReason,'readFailed');
  assert.equal(rows[3].streakMissingReason,'missingHistory');
 });
+
+test('unknown sectors cannot form a mainline, even when a previous cached group remains',()=>{
+ const c=vm.createContext({S:{ztDay:'20261116',ztPool:[
+   ...Array.from({length:50},()=>({sector:'未知',limitUpCount:1})),{sector:'银行',limitUpCount:2}]},
+   GEO_BOARD_RE:/^地域$/,fundsNumber:v=>v});
+ vm.runInContext(fn(server,'computeMainline')+'\n'+fn(server,'isMainlineStock'),c);
+ const groups=c.computeMainline().items;
+ assert.equal(groups.length,1);assert.equal(groups[0].sector,'银行');
+ c.S.mainline={items:[...groups,{sector:'未知',count:50,maxLb:4}]};
+ const check=sector=>c.isMainlineStock({sector},{theme:sector,score:0}).ok;
+ assert.equal(check('未知'),false);
+ assert.equal(check('银行'),true);
+ const unknown=analysis.buildZTReason({zt:{sector:'未知'},sectorZT:50});
+ assert.doesNotMatch(unknown,/首板|全天未开板|封单偏弱|板块爆发|缩量加速/);
+ assert.match(unknown,/开板次数未取得/);
+ const actual=analysis.buildZTReason({zt:{sector:'银行',breakCount:0,sealAmount:0,limitUpCount:1},sectorZT:3,sealRatio:0});
+ assert.match(actual,/全天未开板/);assert.match(actual,/首板/);
+});

@@ -111,3 +111,19 @@ test('suspension needs an explicit original quote status; titles cannot invent o
  const locked=holdings('AI要求立即清仓',{locked:true}).run({price:3.4});
  assert.equal(locked.locked,true);assert.ok(locked.acts.some(a=>/锁仓/.test(a.text)),'existing explicit user lock remains effective');
 });
+
+test('missing breaks and unreported seal size cannot earn hard-board points or appear as observed zeros',()=>{
+ for(const [name,level,points] of [['scanYiEr',1,8],['scanLianbanRelay',2,6]]){
+  const {c,stock}=scannerContext();
+  c.ZT_INFER_PUSH_PROB=0;
+  Object.assign(stock,{limitUpCount:level,sealAmount:null,breakCount:null});
+  const [unknown]=c[name]();
+  for(const k of ['sealRatio','sealStrength','sealAmount','breakCount'])assert.equal(unknown[k],null,k);
+  assert.doesNotMatch(unknown.why,/硬板/);
+  stock.breakCount=0;
+  const [reported]=c[name]();
+  assert.match(reported.why,/硬板/);
+  assert.equal(reported.prob-unknown.prob,points);
+  assert.equal(reported.breakCount,0);
+ }
+});
