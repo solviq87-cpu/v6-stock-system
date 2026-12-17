@@ -250,10 +250,10 @@ function klineObservation(snapshot,rows,{targetDate='',cacheLayer='unknown',cach
  const receivedAt=validObservationTime(snapshot?.receivedAt)?snapshot.receivedAt:null;
  const future=date&&date>aShareCalendarDate(now);
  const finality=date?assessDailyBarFinality(date,{observedAt:receivedAt,now}):null;
- const {dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid}=require('./kline-source-continuity');
+ const {dailyEvidenceAvailable,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid}=require('./kline-source-continuity');
  const metadataValid=dailyKlineMetadataValid(snapshot,{rows});
  const tailMetadata=Array.isArray(snapshot?.rows)&&snapshot.rows.at(-1)?.date!==date?{}:snapshot;
- const settled=!!(finality?.usable&&dailyKlineResearchEvidenceValid(tailMetadata,{rows:[last],observedAt:receivedAt,now}));
+ const settled=!!(finality?.usable&&dailyEvidenceAvailable(snapshot,receivedAt)&&dailyKlineResearchEvidenceValid(tailMetadata,{rows:[last],observedAt:receivedAt,now}));
  const learningEligible=!!(settled&&metadataValid&&source&&snapshot?.adjust==='qfq'&&!future&&
    dailyProviderRowsValid(rows,now)&&dailyKlineResearchEvidenceValid(tailMetadata,{rows,observedAt:receivedAt,now})&&
    [snapshot,...rows].every(r=>!['fixture','simulated','mock','synthetic','sourceConflict','quoteSourceConflict','withdrawn','invalidated','retracted'].some(k=>r[k]===true)));

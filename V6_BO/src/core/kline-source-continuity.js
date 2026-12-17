@@ -123,6 +123,14 @@ function dailyKlineMetadataValid(snapshot,{expectedBasis=null,rows=snapshot?.row
   }
   return true;
 }
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
+// A tail may still be forming. Availability and withdrawal, however, apply
+// to the entire source snapshot, including a page sliced before that tail.
+function dailyEvidenceAvailable(row,cutoff){
+  if(!record(row)||!safeClock(cutoff)||marketEvidenceAdverse(row))return false;
+  return ['knownAt','firstKnownAt','availableAt','recordedAt','retrievedAt'].every(k=>
+    row[k]==null||safeClock(row[k])&&row[k]<=cutoff);
+}
 // Provider daily rows can still be displayed intraday. Only the research
 // adapters call this gate, so an explicit unfinished original observation
 // cannot become a completed sample merely because the cache was refreshed.
@@ -131,7 +139,7 @@ function dailyKlineResearchEvidenceValid(snapshot,{rows=snapshot?.rows,observedA
      !safeClock(observedAt)||!safeClock(now)||observedAt>now)return false;
   const entries=[[snapshot,rows.at(-1)?.date],...rows.map(row=>[row,row?.date])];
   for(const [row,date] of entries){
-    if(!record(row)||!validDate(date))return false;
+    if(!dailyEvidenceAvailable(row,observedAt)||!validDate(date))return false;
     if(['complete','finalized'].some(k=>own(row,k)&&row[k]!=null&&row[k]!==true))return false;
     for(const key of ['observedAt','receivedAt']){
       if(!own(row,key)||row[key]==null)continue;
@@ -158,6 +166,8 @@ function createSettledDailyResearchFilter(now=Date.now()){
   return snapshot=>{
     if(!record(snapshot)||!Array.isArray(snapshot.rows)||!dailyKlineMetadataValid(snapshot))return [];
     const observations=['receivedAt','observedAt'].filter(k=>snapshot[k]!=null).map(k=>snapshot[k]);
+    const original=observations.length?Math.min(...observations):now;
+    if(!dailyEvidenceAvailable(snapshot,original))return [];
     const ends=(observations.length?observations:[undefined]).map(cutoff);
     if(ends.some(day=>day==null))return [];
     const end=ends.reduce((a,b)=>a<b?a:b);
@@ -167,7 +177,7 @@ function createSettledDailyResearchFilter(now=Date.now()){
       if(!record(row)||!valid(row.date))return [];
       if(previous!=null&&row.date<=previous)return [];
       previous=row.date;
-      if(row.date>end||['complete','finalized'].some(k=>own(row,k)&&row[k]!=null&&row[k]!==true)||
+      if(row.date>end||!dailyEvidenceAvailable(row,original)||['complete','finalized'].some(k=>own(row,k)&&row[k]!=null&&row[k]!==true)||
         row===snapshot.rows.at(-1)&&['complete','finalized'].some(k=>own(snapshot,k)&&snapshot[k]!=null&&snapshot[k]!==true)){excluded=true;continue;}
       if(['observedAt','receivedAt'].some(k=>own(row,k)&&row[k]!=null&&
         (!safeClock(row[k])||row[k]>now||observations.some(stamp=>row[k]>stamp)||!assessDailyBarFinality(row.date,{observedAt:row[k],now}).usable))){excluded=true;continue;}
@@ -210,4 +220,4 @@ function dailyProviderChanges(rows){
    amp:usable?chartPercent(row.high,row.low,previous):null};
  });
 }
-module.exports = { chartPercent,dailyProviderChanges,auditKlineSourceContinuity, validCalendarDate: validDate,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid,createSettledDailyResearchFilter };
+module.exports = { dailyEvidenceAvailable,chartPercent,dailyProviderChanges,auditKlineSourceContinuity, validCalendarDate: validDate,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid,createSettledDailyResearchFilter };

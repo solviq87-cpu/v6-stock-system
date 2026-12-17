@@ -332,3 +332,33 @@ test('later same-day close research stays outside tick-time indicators and canno
  h.rows.at(-2).complete=false;assert.equal(read().closeReview,undefined);
  h.rows.at(-2).complete=true;h.receivedAt+=86400000;assert.equal(read().closeReview,undefined);
 });
+test('daily evidence declared unavailable at receipt cannot feed signals or historical learning',()=>{
+ const {klineObservation}=require('../src/core/quote-observation-view');
+ const {createSettledDailyResearchFilter}=require('../src/core/kline-source-continuity');
+ const settled=createSettledDailyResearchFilter(now+1000);
+ for(const patch of [{knownAt:now+1},{availableAt:now+1},{withdrawn:true},{knownAt:'bad'},{sourceConflict:true}]){
+  for(const scope of ['snapshot','row']){
+   const h=series('2026-09-01','2026-11-13');
+   Object.assign(scope==='snapshot'?h:h.rows.at(-1),patch);
+   const label=scope+JSON.stringify(patch);
+   assert.equal(require('../src/core/stock-measurements').analysisBarPrice(stock.code,h,now+1000).price,null,label);
+   if(!patch.sourceConflict&&patch.knownAt!=='bad'){
+    const chart=chartSeries(h,{session,code:stock.code,now:now+1000});
+    assert.equal(chart.rows.at(-1).volumeMA5,null,label);
+    assert.equal(chart.rows.at(-1).periodComplete,false,label);
+   }
+   const result=observe({},h,now+1000);
+   assert.equal(result.volRatio,null,label);
+   assert.equal(result.levels,null,label);
+   assert.equal(klineObservation(h,h.rows,{now:now+1000}).learningEligible,false,label);
+   assert.equal(settled(h).length,scope==='snapshot'?0:h.rows.length-1,label);
+  }
+ }
+ const intact=series('2026-09-01','2026-11-13');
+ intact.knownAt=intact.receivedAt;
+ assert.equal(observe({},intact).volRatio,2);
+ assert.equal(settled(intact).length,intact.rows.length);
+ const today=series();
+ today.availableAt=now+1;
+ assert.equal(observe({},today,now+1000).volRatio,null);
+});

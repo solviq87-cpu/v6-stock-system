@@ -3,7 +3,7 @@
 // wall-clock refresh, signal eligibility, or write is owned by this module.
 const {quoteRecordId,quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
 const {aShareCalendarDate,isAShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
-const {dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,chartPercent}=require('./kline-source-continuity');
+const {dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,chartPercent}=require('./kline-source-continuity');
 const {computeLevels,calcProfitRatio}=require('../../analysis');
 const finite=Number.isFinite;
 const positive=x=>finite(x)&&x>0;
@@ -111,7 +111,7 @@ function historyWindow(row,history,day,now,session,cutoff){
  const bars=history.rows,prior=[];
  // A newly fetched adjusted series cannot be used as if it was known on an
  // older session. Only a same-day reference can align raw and adjusted prices.
- if(history.receivedAt>cutoff||rawDay(history.receivedAt)>day||bars.at(-1).date>day)return [];
+ if(!dailyEvidenceAvailable(history,history.receivedAt)||history.receivedAt>cutoff||rawDay(history.receivedAt)>day||bars.at(-1).date>day)return [];
  for(let i=bars.length-1;i>=0&&prior.length<60;i--){
   const bar=bars[i];
   if(!isAShareCalendarDate(bar.date)||i&&bar.date<=bars[i-1].date||contaminated(bar,row.code,now))return [];
@@ -152,6 +152,7 @@ function analysisBarPrice(code,history,now){
  const row=history?.rows?.at(-1);
  const quality=require('./quote-observation-view').klineObservation(history,history?.rows,{now});
  const usable=quality.tradeDate&&rawDay(quality.receivedAt)&&rawDay(quality.receivedAt)>=quality.tradeDate&&
+  dailyEvidenceAvailable(history,quality.receivedAt)&&dailyEvidenceAvailable(row,quality.receivedAt)&&
   !contaminated(history,code,now)&&!contaminated(row,code,now)&&hasPrices(row)&&
   dailyKlineMetadataValid(history,{expectedBasis:'qfq'});
  return {price:usable?row.close:null,pct:usable&&finite(row.pct)?row.pct:null,
@@ -235,6 +236,7 @@ function chartSeries(history,{period='day',code,session,now=Date.now(),end=''}={
   if(!groups.length||key(last)!==key(groups.at(-1)[0].date))groups.push([]);
   groups.at(-1).push(bar);
  }
+ const available=dailyEvidenceAvailable(history,history.receivedAt);
  const complete=[];
  for(const slice of groups){
   const first=slice[0],final=slice.at(-1),date=final.date;
@@ -244,7 +246,7 @@ function chartSeries(history,{period='day',code,session,now=Date.now(),end=''}={
   const missingTail=period!=='day'&&(!next||key(next)===key(date)&&next<today);
   const whole=!gap&&!missingTail&&session(date);
   const settled=rawDay(history.receivedAt)&&assessDailyBarFinality(date,{observedAt:history.receivedAt,now:history.receivedAt}).usable;
-  const closed=whole&&!!settled&&(period==='day'||key(next)!==key(date))&&
+  const closed=available&&whole&&!!settled&&(period==='day'||key(next)!==key(date))&&
     dailyKlineResearchEvidenceValid(date===history.rows.at(-1).date?history:{},{rows:slice,observedAt:history.receivedAt,now});
   const sum=k=>{
    if(!whole||slice.some(r=>quantity(r[k])==null))return null;
@@ -274,7 +276,10 @@ function chartSeries(history,{period='day',code,session,now=Date.now(),end=''}={
     amp:prior?chartPercent(candle.high,candle.low,prior):null
    });
   }
-  const line=[...complete.slice(-19),candle];
+  // Live partial bars retain the existing provisional chart. A withdrawn
+  // observation or a later revision cannot supply even a provisional mean.
+  const line=available&&slice.every(r=>dailyEvidenceAvailable(r,history.receivedAt))?
+    [...complete.slice(-19),candle]:[];
   Object.assign(candle,{period,sessionCount:slice.length,periodComplete:closed,
    volumeReason:!whole?'周期截断或交易日有缺口':volumeShares==null?'成交量或单位缺失':null,
    volumeMA5:rounded(mean(line,5,'volumeShares')),volumeMA10:rounded(mean(line,10,'volumeShares')),
@@ -289,7 +294,7 @@ function chartSeries(history,{period='day',code,session,now=Date.now(),end=''}={
  const focus=bars.at(-1);
  if(complete.at(-1)===focus)complete.pop();
  const observed=rawDay(history.receivedAt),basis=history.adjust??history.priceBasis??history.adjustment;
- const evidence=focus&&observed===focus.date&&basis==='qfq'&&positive(focus.close)?
+ const evidence=available&&focus&&dailyEvidenceAvailable(focus,history.receivedAt)&&observed===focus.date&&basis==='qfq'&&positive(focus.close)?
   levelsAt(complete.slice(-60),focus.close,complete.at(-1)?.close,true):
   {levels:null,levelReason:'没有对应日期可核验的同口径历史价格快照'};
  if(evidence.levels)Object.assign(evidence.levels,{period,priceBasis:basis,referenceDay:complete.at(-1).date});
