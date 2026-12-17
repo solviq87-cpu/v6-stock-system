@@ -1,0 +1,216 @@
+'use strict';
+// Pure views over one published tick and its own daily history. No provider,
+// wall-clock refresh, signal eligibility, or write is owned by this module.
+const {quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
+const {aShareCalendarDate,isAShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
+const {dailyKlineMetadataValid}=require('./kline-source-continuity');
+const {computeLevels}=require('../../analysis');
+const finite=Number.isFinite;
+const positive=x=>finite(x)&&x>0;
+const quantity=x=>finite(x)&&x>=0?x:null;
+const rounded=x=>finite(x)?+x.toFixed(6):null;
+const divide=(a,b)=>quantity(a)!=null&&positive(b)?rounded(a/b):null;
+const mean=(rows,n,key)=>{
+ if(rows.length<n)return null;
+ const values=rows.slice(-n).map(r=>r[key]);
+ return values.every(x=>quantity(x)!=null)?values.reduce((a,b)=>a+b,0)/n:null;
+};
+const rawDay=at=>Number.isSafeInteger(at)&&at>0&&at<8e15?aShareCalendarDate(at):null;
+const sessionTime=at=>new Date(at+28800000);
+function tradingMinutes(at){
+ if(!rawDay(at))return null;
+ const china=sessionTime(at);
+ const minute=china.getUTCHours()*60+china.getUTCMinutes()+china.getUTCSeconds()/60;
+ return Math.min(120,Math.max(0,minute-570))+Math.min(120,Math.max(0,minute-780));
+}
+function dailyBar(bar,history){
+ const volumeUnit=bar.volumeUnit??history.volumeUnit;
+ const sharesPerLot=bar.sharesPerLot??history.sharesPerLot;
+ const {volumeShares}=quoteMeasureFields({...bar,volume:bar.volume,volumeUnit,sharesPerLot});
+ const amountMethod=bar.amountMethod??history.amountMethod;
+ const amountYuan=(bar.amountUnit??history.amountUnit)==='CNY'&&amountMethod==='reported'&&
+   !(volumeShares>0&&bar.amount===0)?quantity(bar.amount):null;
+ return {...bar,volumeShares,volumeUnit,amountMethod,amountYuan,turnover:quantity(bar.turnover)};
+}
+function contaminated(row,code,now){
+ return !row||row.code!=null&&row.code!==code||row.symbol!=null&&row.symbol!==code||
+  ['mock','fixture','simulated','synthetic','sourceConflict','quoteSourceConflict','retracted','invalidated'].some(k=>row[k]===true)||
+  ['receivedAt','knownAt','availableAt'].some(k=>row[k]!=null&&(!rawDay(row[k])||row[k]>now));
+}
+function hasPrices(row){
+ return [row.open,row.close,row.high,row.low].every(positive)&&row.low<=Math.min(row.open,row.close)&&row.high>=Math.max(row.open,row.close);
+}
+function quoteNumbers(row){
+ const m=quoteMeasureFields(row);
+ const price=positive(row.price)?row.price:null,preClose=positive(row.preClose)?row.preClose:null;
+ return {...m,volumeShares:m.volumeShares??null,volumeLots:m.volumeShares==null?null:m.volumeShares/100,
+  amountYuan:m.amountUnit==='CNY'&&m.amountMethod==='reported'&&!(m.volumeShares>0&&m.amount===0)?quantity(m.amount):null,
+  price,pct:finite(row.pct)?row.pct:null,preClose,change:price&&preClose?rounded(price-preClose):null,
+  open:positive(row.open)?row.open:null,high:positive(row.high)?row.high:null,low:positive(row.low)?row.low:null,
+  turnover:quantity(row.turnover),floatCap:quantity(row.floatCap),mktcap:quantity(row.mktcap)};
+}
+// Source identity and time are atomic. An equal-time contradiction must not
+// be decided by arrival order. A newer partial observation never borrows data.
+function comparableConflict(a,b){
+ return ['price','pct','preClose','high','low','open','amountYuan','volumeShares','turnover','floatCap','mktcap','priceBasis']
+  .some(key=>a[key]!=null&&b[key]!=null&&a[key]!==b[key]);
+}
+function latestQuote(rows,code,now){
+ let chosen=null,conflict=false;
+ for(const row of rows||[]){
+  if(row?.code!==code||!rawDay(row.quoteAt)||row.quoteAt>now)continue;
+  if(!chosen||row.quoteAt>chosen.quoteAt){chosen=row;conflict=false;continue;}
+  if(row.quoteAt!==chosen.quoteAt)continue;
+  if(contaminated(row,code,now)||contaminated(chosen,code,now)||
+    comparableConflict({...quoteNumbers(row),priceBasis:row.priceBasis},{...quoteNumbers(chosen),priceBasis:chosen.priceBasis}))conflict=true;
+  if(row.receivedAt>chosen.receivedAt)chosen=row;
+ }
+ if(conflict||!chosen||!retainableQuote(chosen)||contaminated(chosen,code,now)||!positive(chosen.price)||!chosen.quoteSource||
+    !rawDay(chosen.receivedAt)||chosen.receivedAt<chosen.quoteAt||chosen.tradeDate!=null&&chosen.tradeDate!==rawDay(chosen.quoteAt)||
+    chosen.priceBasis!=null&&chosen.priceBasis!=='unadjusted')return null;
+ return chosen;
+}
+function historyWindow(row,history,day,now,session){
+ if(!day||!session||!session(day))return [];
+ if(!history?.rows?.length||!rawDay(history.receivedAt)||contaminated(history,row.code,now)||
+    !dailyKlineMetadataValid(history,{expectedBasis:'qfq'}))return [];
+ const bars=history.rows,prior=[];
+ // A newly fetched adjusted series cannot be used as if it was known on an
+ // older session. Only a same-day reference can align raw and adjusted prices.
+ if(rawDay(history.receivedAt)>day||bars.at(-1).date>day)return [];
+ for(let i=bars.length-1;i>=0&&prior.length<60;i--){
+  const bar=bars[i];
+  if(!isAShareCalendarDate(bar.date)||i&&bar.date<=bars[i-1].date||contaminated(bar,row.code,now))return [];
+  if(bar.date===day)continue;
+  if(bar.knownAt>row.quoteAt||bar.availableAt>row.quoteAt)return [];
+  if(!assessDailyBarFinality(bar.date,{observedAt:history.receivedAt,now:history.receivedAt}).usable)return [];
+  prior.push(bar);
+ }
+ let date=day,valid=[];
+ for(const bar of prior){
+  const expected=shiftSession(date,-1,session);
+  if(bar.date!==expected||bar.suspended||bar.halt)break;
+  valid.push(dailyBar(bar,history));date=bar.date;
+ }
+ return valid.reverse();
+}
+function shiftSession(day,step,session){
+ let time=Date.parse(day+'T04:00:00Z');
+ for(let i=0;i<31;i++){
+  time+=step*86400000;
+  const date=aShareCalendarDate(time);
+  if(session(date))return date;
+ }
+ return null;
+}
+function levelsAt(prior,price,reference,aligned){
+ if(!aligned)return {levels:null,levelReason:'原始报价与历史价格口径未对齐'};
+ if(prior.length<25||!prior.every(hasPrices))return {levels:null,levelReason:'不足 25 根连续有效的已完成周期或价格缺失'};
+ const levels=computeLevels(prior,price,null,null,{technical:true,reference});
+ return {levels,levelReason:levels?.reason??null};
+}
+function stockMeasurements(row,history,{now=Date.now(),session,withLevels=true}={}){
+ const q=quoteObservationView(row,now),day=rawDay(row.quoteAt);
+ const data=quoteNumbers(row),minutes=tradingMinutes(row.quoteAt);
+ const halted=!!(row.suspended||row.halt||row.tradable===false);
+ const valid=!!(day&&retainableQuote(row)&&data.price&&q.quoteSource&&rawDay(row.receivedAt)&&row.receivedAt>=row.quoteAt&&
+   row.receivedAt<=now&&day===q.tradeDate&&!contaminated(row,row.code,now)&&!data.volumeUnitConflict&&
+   (!row.priceBasis||row.priceBasis==='unadjusted')&&q.missingReason!=='conflicting-quote-evidence'&&session?.(day));
+ const prior=valid?historyWindow(row,history,day,now,session):[];
+ const mean5=mean(prior,5,'volumeShares'),mean10=mean(prior,10,'volumeShares'),mean20=mean(prior,20,'volumeShares');
+ const cumulative=halted?null:data.volumeShares;
+ const ratio=minutes>0?divide(cumulative,mean5*minutes/240):null;
+ const close=minutes===240;
+ const current=valid&&!halted&&q.quoteStatus==='recent-unverified'&&q.missingReason===null;
+ const reason=!valid?'行情身份、时点或交易日不可核验':halted?'停牌或不可交易':
+   minutes===0?'连续交易尚未开始':cumulative==null?'缺少成交量或明确单位':
+   mean5==null?'前 5 个完整交易日成交量不足':mean5===0?'历史均量为零':
+   !current&&!close?'盘中报价已过期，仅保留原时点测量':null;
+ const volRatio=current||close?ratio:null;
+ const volumeStats={
+  quoteAt:q.quoteAt,tradeDate:day,historyThrough:prior.at(-1)?.date??null,
+  historyReceivedAt:prior.length?history.receivedAt:null,historySource:prior.length?(history.src||history.source||null):null,
+  volumeChange:volRatio==null?null:volRatio>1?'放量':volRatio<1?'缩量':'持平',
+  priceChange:data.pct==null?null:data.pct>0?'上涨':data.pct<0?'下跌':'平盘',
+  unit:'shares',avgVolume5:rounded(mean5),avgVolume10:rounded(mean10),avgVolume20:rounded(mean20),
+  tradingMinutes:rounded(minutes),observedRatio:ratio,liveVolumeRatio:current&&!close?ratio:null,
+  dayVolumeMultiple:close?divide(cumulative,mean5):null,averageVolume5To20:divide(mean5,mean20),
+  amountMultiple:!halted?divide(data.amountYuan,mean(prior,5,'amountYuan')):null,
+  turnoverMultiple:!halted?divide(data.turnover,mean(prior,5,'turnover')):null,
+  status:ratio==null?'unavailable':close?'close':current?'intraday':'stale',reason
+ };
+ const result={...data,volRatio,volumeRatio:volRatio,volumeStats};
+ if(withLevels){
+  const basis=history?.adjust??history?.adjustment??history?.priceBasis;
+  const aligned=valid&&!halted&&row.priceBasis==='unadjusted'&&basis==='qfq'&&positive(data.preClose)&&
+    Math.abs((prior.at(-1)?.close??NaN)-data.preClose)<0.005;
+  Object.assign(result,levelsAt(prior,data.price,data.preClose,aligned));
+  if(result.levels)Object.assign(result.levels,{period:'day',priceBasis:basis,referenceDay:prior.at(-1).date});
+ }
+ return result;
+}
+
+// Aggregate before pagination. A clipped first period or an internal gap is
+// not a zero-volume session. Keep incomplete current periods explicitly dated.
+function chartSeries(history,{period='day',code,session,now=Date.now(),end=''}={}){
+ if(!['day','month','year'].includes(period))throw Error('K线周期无效');
+ const today=rawDay(now),bars=[],groups=[],length={day:10,month:7,year:4}[period];
+ if(!history?.rows?.length||contaminated(history,code,now)||!dailyKlineMetadataValid(history,{expectedBasis:'qfq'}))
+  throw Error('K线身份、日期或复权口径不符');
+ const key=date=>date?.slice(0,length);
+ let last='';
+ for(const row of history.rows){
+  if(!isAShareCalendarDate(row.date)||row.date>today||row.date<=last||contaminated(row,code,now))throw Error('日线身份或日期无效');
+  if(end&&row.date.replaceAll('-','')>=end)break;
+  last=row.date;
+  const bar=dailyBar(row,history);
+  if(!groups.length||key(last)!==key(groups.at(-1)[0].date))groups.push([]);
+  groups.at(-1).push(bar);
+ }
+ const complete=[];
+ for(const slice of groups){
+  const first=slice[0],final=slice.at(-1),date=final.date;
+  const next=shiftSession(date,1,session),prev=shiftSession(first.date,-1,session);
+  const gap=period!=='day'&&(!prev||key(prev)===key(date)||slice.some((r,i)=>!session(r.date)||
+   i>0&&shiftSession(slice[i-1].date,1,session)!==r.date));
+  const missingTail=period!=='day'&&(!next||key(next)===key(date)&&next<today);
+  const whole=!gap&&!missingTail&&session(date);
+  const settled=rawDay(history.receivedAt)&&assessDailyBarFinality(date,{observedAt:history.receivedAt,now:history.receivedAt}).usable;
+  const closed=whole&&!!settled&&(period==='day'||key(next)!==key(date));
+  const sum=k=>{
+   if(!whole||slice.some(r=>quantity(r[k])==null))return null;
+   const value=slice.reduce((s,r)=>s+r[k],0);
+   return finite(value)&&(k!=='volumeShares'||Number.isSafeInteger(value))?value:null;
+  };
+  const volumeShares=sum('volumeShares'),amountYuan=sum('amountYuan');
+  const validPrices=slice.every(hasPrices);
+  const candle=period==='day'?{...final,volumeShares,amountYuan}:{
+   date,from:first.date,open:validPrices?first.open:null,close:validPrices?final.close:null,
+   high:validPrices?Math.max(...slice.map(r=>r.high)):null,low:validPrices?Math.min(...slice.map(r=>r.low)):null,
+   volume:volumeShares,volumeUnit:'shares',volumeShares,amount:amountYuan,amountYuan,amountUnit:'CNY',
+   amountMethod:amountYuan!=null?'reported':null
+  };
+  const previous=bars.at(-1);
+  if(previous&&(!prev||key(prev)!==key(previous.date)))complete.length=0;
+  const line=[...complete.slice(-19),candle];
+  Object.assign(candle,{period,sessionCount:slice.length,periodComplete:closed,
+   volumeReason:!whole?'周期截断或交易日有缺口':volumeShares==null?'成交量或单位缺失':null,
+   volumeMA5:rounded(mean(line,5,'volumeShares')),volumeMA10:rounded(mean(line,10,'volumeShares')),
+   volumeMA20:rounded(mean(line,20,'volumeShares'))});
+  bars.push(candle);
+  if(closed&&validPrices)complete.push(candle);
+  else if(slice!==groups.at(-1))complete.length=0;
+ }
+ // Reference levels for the latest visible candle never include that candle.
+ // A later download can render a retrospective chart but cannot prove that
+ // adjusted levels were knowable on the selected historical day.
+ const focus=bars.at(-1);
+ if(complete.at(-1)===focus)complete.pop();
+ const observed=rawDay(history.receivedAt),basis=history.adjust??history.priceBasis??history.adjustment;
+ const evidence=focus&&observed===focus.date&&basis==='qfq'&&positive(focus.close)?
+  levelsAt(complete.slice(-60),focus.close,complete.at(-1)?.close,true):
+  {levels:null,levelReason:'没有对应日期可核验的同口径历史价格快照'};
+ if(evidence.levels)Object.assign(evidence.levels,{period,priceBasis:basis,referenceDay:complete.at(-1).date});
+ return {period,rows:bars,...evidence,volumeMAUnit:'shares',priceBasis:basis??null};
+}
+module.exports={stockMeasurements,latestQuote,comparableConflict,quoteNumbers,tradingMinutes,chartSeries};

@@ -33,7 +33,7 @@ test('quant HTTP keeps live zero and missing distinct from prior K bars and reco
  assert.ok(!items.some(x=>x.code==='600000'),'unchanged stock must not inherit a 4% gain from its K bar');
  assert.deepEqual(items.map(x=>x.code).sort(),['600001','600004','600008']);
  const zero=items.find(x=>x.code==='600001');
- assert.equal(zero.turnover,0);assert.equal(zero.volRatio,0);
+ assert.equal(zero.turnover,0);assert.equal(zero.turnoverRatio,0);assert.equal(zero.volRatio,null);
  assert.deepEqual(zero.hitIds,[2]);
  const coverage=reply.scanCoverage;
  assert.equal(reply.totalScanned,5);
@@ -57,7 +57,7 @@ test('quant HTTP keeps live zero and missing distinct from prior K bars and reco
  const restored=createV6MatchesSnapshotStore({file}).page({limit:50});
  assert.deepEqual(restored.scanCoverage,coverage);
  assert.equal(restored.completeForScope,false);
- assert.equal(restored.items.find(x=>x.code===zero.code).volRatio,0);
+ assert.equal(restored.items.find(x=>x.code===zero.code).turnoverRatio,0);
  assert.equal(restored.items.find(x=>x.code===zero.code).turnover,0);
 });
 test('no usable K bars never certify a zero-hit scan or a completed matches snapshot',async t=>{
@@ -87,7 +87,7 @@ test('passive reads share the same pass, preserve zero, and never persist a simu
  const first=(await f.request('/api/v6/matches')).body;
  const b=(await f.request('/api/quant-picks?max=50')).body;
  assert.equal(b.items.length,3);
- assert.equal(b.items.find(x=>x.code==='600002').volRatio,0);
+ assert.equal(b.items.find(x=>x.code==='600002').turnoverRatio,0);
  assert.equal((await f.request('/api/v6/matches')).body.snapshotId,first.snapshotId);
  assert.equal(fs.existsSync(path.join(f.tmp,'data','v6-matches-display-snapshot.json')),false);
  const invalid=await f.request('/api/quant-picks?max=invalid');

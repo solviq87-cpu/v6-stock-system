@@ -4,6 +4,7 @@ const number=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
 const text=v=>typeof v==='string'?v.slice(0,200):'';
 const isCode=v=>typeof v==='string'&&/^\d{6}$/.test(v);
 const {quoteObservationView,quoteUseEligibility,fundsObservationView,quoteMeasureFields}=require('./quote-observation-view');
+const {quoteNumbers,stockMeasurements,comparableConflict}=require('./stock-measurements');
 const {linkIssuerEvents}=require('../strategy/issuer-event-linkage');
 const {evaluatePlaybooks}=require('../strategy/research-playbook-engine');
 const factorPack=require('../../strategies/extended-factor-pack.json');
@@ -359,11 +360,11 @@ function originalCardQuote(row,publishedAt,now){
    !Number.isSafeInteger(q.receivedAt)||q.receivedAt>publishedAt||
    row.vendorQuoteAt!=null&&row.vendorQuoteAt!==row.quoteAt||row.quoteTimestamp!=null&&row.quoteTimestamp!==row.quoteAt||
    row.priceBasis!=null&&row.priceBasis!=='unadjusted')return null;
- return {...quoteMeasureFields(row),code:row.code,price:row.price,pct:number(row.pct),quoteAt:q.quoteAt,receivedAt:q.receivedAt,
+ return {...quoteNumbers(row),code:row.code,price:row.price,pct:number(row.pct),quoteAt:q.quoteAt,receivedAt:q.receivedAt,
    tradeDate:q.tradeDate,quoteSource:q.quoteSource,priceBasis:row.priceBasis??null,
    quoteStatus:'recent-unverified',publishedAt,canTrade:false,canNotify:false,verifiedLive:false};
 }
-function currentCardQuotes(state,items,now){
+function currentCardQuotes(state,items,now,session=state.measureSession){
  const wanted=new Set(items.map(r=>r?.code).filter(isCode)),latest=new Map(),result=new Map();
  const publishedAt=publishedAtFor(state,now);
  // A current display quote belongs to the last published market batch, not
@@ -374,12 +375,16 @@ function currentCardQuotes(state,items,now){
   const old=latest.get(row.code);
   if(old&&row.quoteAt<old.at)continue;
   const q=originalCardQuote(row,publishedAt,now);
-  if(!old||row.quoteAt>old.at){latest.set(row.code,{at:row.quoteAt,q,conflict:false});continue;}
-  if(!q||!old.q||q.price!==old.q.price||q.pct!=null&&old.q.pct!=null&&q.pct!==old.q.pct||
-    q.priceBasis!=null&&old.q.priceBasis!=null&&q.priceBasis!==old.q.priceBasis)old.conflict=true;
-  else if(old.q.pct===null&&q.pct!==null)old.q=q;
+  if(!old||row.quoteAt>old.at){latest.set(row.code,{at:row.quoteAt,row,q,conflict:false});continue;}
+  if(!q||!old.q||comparableConflict(q,old.q))old.conflict=true;
+  else if(q.receivedAt>old.q.receivedAt||q.receivedAt===old.q.receivedAt&&old.q.pct===null&&q.pct!==null){
+   old.q=q;old.row=row;
+  }
  }
- for(const [code,{q,conflict}] of latest)if(q&&!conflict)result.set(code,q);
+ for(const [code,{q,row,conflict}] of latest)if(q&&!conflict){
+  const measurements=stockMeasurements(row,state.klines?.get?.(code),{now,session});
+  result.set(code,{...q,...measurements});
+ }
  return result;
 }
 // Decorate only already-returned public research rows. Scan output, archives,
@@ -405,7 +410,7 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
  const observed=Number.isSafeInteger(state.stocksAt)&&state.stocksAt>0&&state.stocksAt<=now;
  const fourteenCodes=new Set((state.myrules?.items||[]).filter(Boolean).map(x=>x.code));
  const sectorCounts=new Map(Object.entries(state.ztBySector||{}).map(([name,list])=>[name,Array.isArray(list)?list.length:0]));
- const currentQuotes=currentCardQuotes(state,pool,now);
+ const currentQuotes=currentCardQuotes(state,pool,now,meta.measureSession);
  const rows=pool.map(c=>({...quoteObservationView(c,now),priceBasis:recordedPriceBasis(c),currentQuote:currentQuotes.get(c.code)||null,code:text(c.code),name:text(c.name),price:number(c.price),pct:number(c.pct),score:number(c.score),
    ...quoteMeasureFields(c),
    volume:number(c.volume),amount:number(c.amount),turnover:number(c.turnover),mainInflow:number(c.mainInflow),mainPct:number(c.mainPct),

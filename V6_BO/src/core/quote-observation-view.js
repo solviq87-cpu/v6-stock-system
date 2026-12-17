@@ -61,7 +61,7 @@ function quoteModesAllowUse(row){
   ['priceBasis','adjustment','adjust','priceAdjustment'].every(key=>!Object.hasOwn(row||{},key)||row[key]==='unadjusted');
 }
 const observationFlags=['simulated','readOnlyBackup','imported','fixture','mock','synthetic','retracted','withdrawn','revoked','invalidated','superseded','expired'];
-const negativeQuoteDeclaration=(row,{ignoreConflict=false}={})=>['evidenceStatus','quoteStatus','quoteFreshness','freshness'].some(k=>typeof row?.[k]==='string'&&!(ignoreConflict&&/^(?:conflict|conflicting)$/i.test(row[k].trim()))&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|expired|conflict|conflicting|simulation|simulated|synthetic|mock|fixture|demo|paper|backtest|stale|historical|future|unknown|not-realtime)$/i.test(row[k].trim()))||
+const negativeQuoteDeclaration=(row,{ignoreConflict=false,retainStale=false}={})=>['evidenceStatus','quoteStatus','quoteFreshness','freshness'].some(k=>typeof row?.[k]==='string'&&!(retainStale&&row[k].trim()==='stale')&&!(ignoreConflict&&/^(?:conflict|conflicting)$/i.test(row[k].trim()))&&/^(?:retracted|withdrawn|revoked|invalidated|superseded|expired|conflict|conflicting|simulation|simulated|synthetic|mock|fixture|demo|paper|backtest|stale|historical|future|unknown|not-realtime)$/i.test(row[k].trim()))||
  ['retractedAt','withdrawnAt','revokedAt','supersededAt','invalidatedAt','expiredAt',
   'quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteSupersededAt','quoteInvalidatedAt','quoteExpiredAt'].some(k=>row?.[k]!=null);
 const commonUseFlags=[...observationFlags,'canTrade','tradable','suspended','halt'];
@@ -79,6 +79,11 @@ function sourceObservationBasis(row,options){
  return quoteModesAllowUse(row)&&!declaredDelayedQuote(row)&&!negativeQuoteDeclaration(row,options)&&!invalidBooleanFlags(row,observationFlags)&&
    !quoteSourceIsOffline(row)&&
    !observationFlags.some(flag=>row?.[flag]===true);
+}
+// Retention only. A dated stale observation can describe the original tick
+// but is never eligible for a live overlay, notification or trade.
+function retainableQuote(row){
+ return !explicitQuoteConflict(row)&&sourceObservationBasis(row,{retainStale:true});
 }
 function quoteSourceAllowsUse(row){
  return !invalidBooleanFlags(row,['canTrade','tradable','suspended','halt'])&&row?.canTrade!==false&&quoteSourceIsLiveObservation(row)&&row?.tradable!==false&&row?.suspended!==true&&row?.halt!==true;
@@ -105,14 +110,17 @@ function quoteUseEligibility(row,now=Date.now()){
 }
 // Preserve the exact source number and its unit. Never infer a unit from the size
 // of a volume, or borrow the current feed's unit for an undated historical row.
+const volumeUnits=new Map([['share',1],['shares',1],['股',1],['lots',100],['手',100],
+ ['万股',10000],['万手',1000000],['亿股',100000000]]);
 function quoteMeasureFields(row){
  if(!row||typeof row!=='object'||!Object.hasOwn(row,'volume')&&!Object.hasOwn(row,'amount'))return {};
  const volume=Number.isFinite(row.volume)?row.volume:null;
- const volumeUnit=['shares','share','lots'].includes(row.volumeUnit)?row.volumeUnit:null;
- const shares=volume!=null&&volume>=0&&volumeUnit?volume*(volumeUnit==='lots'?100:1):null;
+ const volumeUnit=volumeUnits.has(row.volumeUnit)?row.volumeUnit:null;
+ const raw=volume!=null&&volume>=0&&volumeUnit?volume*volumeUnits.get(volumeUnit):null;
+ const shares=raw!=null&&Math.abs(raw-Math.round(raw))<=Math.abs(raw)*Number.EPSILON?Math.round(raw):null;
  // Carry conflicts across repeated projections, even if the lot-size metadata is stripped.
  const conflict=row.volumeUnitConflict===true||
-   (volumeUnit==='lots'&&row.sharesPerLot!=null&&row.sharesPerLot!==100)||
+   (['lots','手','万手'].includes(volumeUnit)&&row.sharesPerLot!=null&&row.sharesPerLot!==100)||
    (row.volumeShares!=null&&row.volumeShares!==shares);
  const amountUnit=row.amountUnit==='CNY'?'CNY':null;
  const amountMethod=['reported','market-cap-times-turnover-estimate','close-times-volume-estimate'].includes(row.amountMethod)?row.amountMethod:null;
@@ -269,4 +277,4 @@ function valuationObservation(state,code,price,position,provided,now=Date.now())
  return {...quoteObservationView({price,quoteSource:carried?'position-last-price':'position-cost',quoteMode:kind},now),
    valuationKind:kind,missingReason:carried?'last-mark-time-unavailable':'cost-basis-fallback'};
 }
-module.exports={quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

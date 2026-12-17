@@ -169,7 +169,8 @@ function createMarketResponseSnapshot({file,clock=Date.now,onError=()=>{}}={}){
   const limit=Number.isFinite(max)?Math.max(1,Math.min(50,Math.floor(max))):20;
   const retainedRow=row=>{
    const view=quoteObservationView(row,now);
-   return {...row,quoteStatus:view.quoteStatus,quoteAgeMs:view.quoteAgeMs,quoteFreshness:view.freshness,
+   const legacy=kind==='quant'&&!row.volumeStats&&Number.isFinite(row.volRatio);
+   return {...row,...(legacy?{turnoverRatio:row.volRatio,volRatio:null,volumeRatio:null}:{}),quoteStatus:view.quoteStatus,quoteAgeMs:view.quoteAgeMs,quoteFreshness:view.freshness,
     scanSnapshotVersion,scanSnapshotBoard,scanSnapshotAsOf,
     canTrade:false,canNotify:false,verifiedLive:false,canTrain:false,snapshotDisplayOnly:true};
   };
