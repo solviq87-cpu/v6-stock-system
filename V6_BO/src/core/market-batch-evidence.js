@@ -1,0 +1,135 @@
+'use strict';
+// Temporary work for one original market refresh. This object cannot publish
+// a universe, send alerts, archive results, change a clock or grant permission.
+const {quoteUseEligibility,quoteObservationView,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
+const {createOpportunityEvaluator}=require('../strategy/opportunity-observations');
+const {createRuleChecks}=require('./radar-rule-execution');
+const {PATTERNS}=require('./radar-pattern-execution');
+
+const identity=['code','quoteAt','receivedAt','quoteSource','priceBasis','price','pct','volume','volumeUnit',
+ 'amount','amountUnit','turnover','name','preClose','open','high','low','speed','floatCap','mktcap','tradable','suspended','halt'];
+function sameTick(a,b){return a&&b&&identity.every(k=>a[k]===b[k]);}
+function summarizeChecks(checks){
+ const rows=checks?.patternChecks;
+ if(!Array.isArray(rows)||rows.length!==PATTERNS.length||
+  !PATTERNS.every((p,i)=>rows[i]?.id===p.id&&rows[i].version===p.version&&rows[i].kind===p.kind))return null;
+ const excluded=rows.every(r=>r.status==='unknown'&&r.reason==='evaluator-not-eligible');
+ const checked=rows.filter(r=>r.status==='pass'||r.status==='fail');
+ return {excluded,complete:checked.length===PATTERNS.length,checked:checked.map(r=>r.id),
+  hits:checked.filter(r=>r.status==='pass').map(r=>r.id)};
+}
+function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,candidates,prior,movement}){
+ const staged=new Map(),startedAt=clock();
+ let batches=0,errors=0,firstReceivedAt=null,lastReceivedAt=null;
+ async function inspect(batch){
+  batches++;
+  for(const q of batch)if(Number.isSafeInteger(q.receivedAt)&&q.receivedAt>0&&q.receivedAt<=clock()){
+   firstReceivedAt=Math.min(firstReceivedAt??q.receivedAt,q.receivedAt);
+   lastReceivedAt=Math.max(lastReceivedAt??q.receivedAt,q.receivedAt);
+  }
+  if(!active())return;
+  // Do not promote disk histories to the hot chart cache. Pre-filter with
+  // the evaluator's own admission decision, never a second set of thresholds.
+  const before=clock(),fresh=batch.filter(q=>quoteUseEligibility(q,before).canNotify);
+  const admission=createOpportunityEvaluator({quotes:fresh,now:before});
+  const wanted=fresh.filter(q=>movement?.candidate(q)||admission.prepare(q).eligible);
+  const histories=wanted.length?await readHistory(wanted,before):new Map();
+  if(!active())return;
+  const now=clock(),evaluate=createOpportunityEvaluator({quotes:fresh,now,getHistory:c=>histories.get(c),
+    getFundDays:readFunds,candidateRows:candidates()});
+  for(const q of fresh){
+   if(staged.has(q.code)){staged.set(q.code,null);continue;}
+   if(!quoteUseEligibility(q,clock()).canNotify)continue;
+   const cached=prior(q.code);
+   if(cached&&cached.quoteAt>q.quoteAt)continue;
+   const prepared=evaluate.prepare(q),key=prepared.key;
+   const reused=key!==null&&cached?.key===key;
+   const ruleChecks=reused?cached.ruleChecks:createRuleChecks();
+   const matches=reused?cached.matches:prepared.run(ruleChecks);
+   const move=movement?.candidate(q)?movement.evaluate(q,histories.get(q.code),clock()):null;
+   const at=clock();
+   if(!quoteUseEligibility(q,at).canNotify)continue;
+   staged.set(q.code,{q,move,eligible:prepared.eligible,key,matches,quoteAt:q.quoteAt,ruleChecks,at,reused});
+  }
+ }
+ // Permit only one batch of computation to overlap the following transport.
+ // A failed optional evaluation is reported, never interpreted as no matches.
+ let pending=Promise.resolve();
+ async function onBatch(rows){
+  await pending;
+  pending=inspect(rows).catch(()=>{errors++;});
+ }
+ function commit(rows,version,at,roster){
+  const patterns=PATTERNS.map(({id,version})=>({id,version,checked:0,hits:0}));
+  const result={snapshotVersion:version,startedAt,publishedAt:at,firstReceivedAt,lastReceivedAt,batches,errors,
+   received:rows.length,distinct:0,duplicateCodes:0,withinWindowAtPublication:0,staleAtPublication:0,
+   unknownAtPublication:0,assessedInBatches:0,reusedInBatches:0,excluded:0,insufficient:0,completed:0,
+   matchedStocks:0,matchedChecks:0,patterns,fullMarketCertified:false,canTrade:false,canNotify:false};
+  // A dated receipt of per-batch decisions only. It does not replace the
+  // live move pool, authorize a message or imply simultaneous coverage.
+  if(movement)result.movement={candidates:0,evaluated:0,hits:null,missingByReason:{}};
+  const groups=new Map(),prepared=new Map();
+  for(const row of rows){
+   if(!/^\d{6}$/.test(row?.code))continue;
+   groups.set(row.code,groups.has(row.code)?null:row);
+  }
+  result.distinct=groups.size;
+  const day=new Date(at+28800000).toISOString().slice(0,10);
+  if(roster?.day===day&&roster.changes?.status!=='differences-pending'&&roster.codes instanceof Set&&
+    roster.codes.size&&Number.isSafeInteger(roster.receivedAt)&&roster.receivedAt>0&&roster.receivedAt<=at){
+   let covered=0;
+   for(const code of roster.codes)if(groups.get(code))covered++;
+   result.listings={day,receivedAt:roster.receivedAt,expected:roster.codes.size,covered,
+     missing:roster.codes.size-covered};
+  }else result.listings=null;
+  for(const [code,row] of groups){
+   if(!row){result.duplicateCodes++;continue;}
+   const view=quoteObservationView(row,at);
+   if(view.quoteStatus==='recent-unverified'&&!view.missingReason)result.withinWindowAtPublication++;
+   else if(view.quoteStatus==='stale'||row.quoteFreshness==='stale'&&retainableQuote(row)&&
+      view.quoteAgeMs>QUOTE_NOTIFY_MAX_AGE_MS&&view.receivedAt>=view.quoteAt&&view.receivedAt<=at&&
+      view.quoteSource&&Number.isFinite(row.price)&&row.price>0&&(!row.tradeDate||row.tradeDate===view.tradeDate))result.staleAtPublication++;
+   else result.unknownAtPublication++;
+   const saved=staged.get(code);
+   const usable=saved&&saved.at<=at&&sameTick(saved.q,row)&&retainableQuote(row);
+   if(movement?.candidate(row)){
+    const m=result.movement;
+    m.candidates++;
+    const move=usable?saved.move:null;
+    if(typeof move?.hit==='boolean'){
+     m.evaluated++;
+     if(move.hit)m.hits=(m.hits??0)+1;
+    }else{
+     const reason=move?.reason||'notAssessed';
+     m.missingByReason[reason]=(m.missingByReason[reason]||0)+1;
+    }
+   }
+   if(!usable)continue;
+   const summary=summarizeChecks(saved.ruleChecks);
+   if(!summary){result.errors++;continue;}
+   result.assessedInBatches++;
+   if(saved.reused)result.reusedInBatches++;
+   const missingInput=![row.pct,row.turnover,row.amount,row.floatCap].every(Number.isFinite);
+   result[summary.excluded&&!missingInput?'excluded':summary.complete?'completed':'insufficient']++;
+   if(summary.hits.length)result.matchedStocks++;
+   result.matchedChecks+=summary.hits.length;
+   for(const p of patterns){
+    if(summary.checked.includes(p.id))p.checked++;
+    if(summary.hits.includes(p.id))p.hits++;
+   }
+   // A stale assessment is historical evidence only. The radar rechecks
+   // the tick, history, trading session and evaluation key again at dequeue.
+   if(saved.key!==null&&quoteUseEligibility(row,at).canNotify)prepared.set(code,saved);
+  }
+  for(const p of patterns){
+   p.excluded=result.excluded;
+   p.insufficient=result.assessedInBatches-p.excluded-p.checked;
+  }
+  const m=result.movement;
+  if(m&&m.candidates>0&&m.evaluated===m.candidates&&!result.duplicateCodes&&!errors)m.hits??=0;
+  result.notAssessed=groups.size-result.assessedInBatches;
+  return {result,prepared};
+ }
+ return {onBatch,finish:()=>pending,commit};
+}
+module.exports={createMarketBatchEvidence};

@@ -4277,11 +4277,55 @@ function setAllStocks(rows) {
   return marketSnapshotRuntime().save(rows);
 }
 function marketSnapshotRuntime() {
-  return _stocksSnapshotRuntime || (_stocksSnapshotRuntime = require('./src/server/market-snapshot-runtime').createMarketSnapshotRuntime({
+  if(_stocksSnapshotRuntime)return _stocksSnapshotRuntime;
+  const pending=new WeakMap();
+  let offset=0;
+  return (_stocksSnapshotRuntime = require('./src/server/market-snapshot-runtime').createMarketSnapshotRuntime({
     file: STOCKS_SNAP_FILE, fetchRows: async () => {
-      const rows=await em.fetchAllStocks(),now=Date.now();
-      const roster=exchangeRoster.forDay(new Date(now+28800000).toISOString().slice(0,10));
-      return supplementMarketListings(roster,rows,em.fetchBatchSnapshotTx,now);
+      const now=Date.now(),day=new Date(now+28800000).toISOString().slice(0,10);
+      const roster=exchangeRoster.forDay(day);
+      const focus=[...(S.candidatePool||[]).slice(0,100).map(r=>r?.code),
+        ...(S.sectors||[]).slice(0,20).map(r=>r?.leaderCode)].filter(c=>/^\d{6}$/.test(c));
+      const work=require('./src/core/market-batch-evidence').createMarketBatchEvidence({
+        active:()=>typeof isContinuousTrading==='function'&&isContinuousTrading()&&typeof isReplica==='function'&&!isReplica(),
+        movement:{
+          candidate:q=>abMoveCandidate(q),
+          evaluate:(q,k,at)=>{
+            const endpoint=intradayEndpoint(q,k,at);
+            return endpoint.reason?{reason:endpoint.reason}:
+              {hit:!!abMoveResult(q.code,endpoint.start.close,endpoint.endPrice)};
+          }
+        },
+        candidates:()=>S.candidatePool,readFunds:code=>S.fundDays?.get(code),
+        prior:code=>_radarEvaluatedQuotes.get(code),
+        readHistory:async (stocks,at)=>{
+          const history=new Map(),priorDay=prevTradeDay(day+'T12:00:00+08:00');
+          for await(const group of quantHistoryBatches(stocks,day,priorDay,at,true))
+            for(const {s,k} of group)if(k)history.set(s.code,k);
+          return history;
+        }
+      });
+      const options={incremental:true,roster,focus,offset,onBatch:work.onBatch};
+      offset=(offset+600)%Math.max(1,roster?.codes?.size||6000);
+      const rows=await em.fetchAllStocks(options);
+      await work.finish();
+      const completedAt=Date.now(),current=exchangeRoster.forDay(new Date(completedAt+28800000).toISOString().slice(0,10));
+      const result=await supplementMarketListings(current,rows,em.fetchBatchSnapshotTx,completedAt);
+      if(!Array.isArray(result))return result;
+      // The final computation and a listing supplement can cross the TTL.
+      // Revoke expired capabilities without altering any original receipt.
+      const at=Date.now();
+      let ready=result;
+      result.forEach((row,i)=>{
+        if(row?.quoteFreshness!=='recent-unverified'||!Number.isSafeInteger(row.quoteAt))return row;
+        const {quoteObservationView}=require('./src/core/quote-observation-view');
+        const view=quoteObservationView(row,at);
+        if(view.quoteStatus==='recent-unverified'&&!view.missingReason)return row;
+        if(ready===result)ready=result.slice();
+        ready[i]={...row,quoteFreshness:view.quoteStatus,quoteMissingReason:view.missingReason,canTrade:false,canNotify:false};
+      });
+      pending.set(ready,{work,roster:current});
+      return ready;
     }, now: () => Date.now(),
     onWriteFailure: () => _diskFail('stocks_snapshot.json', true),
     publish: (rows, at, version) => {
@@ -4293,7 +4337,16 @@ function marketSnapshotRuntime() {
       const changed=S.stocksVersion!==version;
       S.stocks = rows; S.stocksAt = at; S.stocksVersion = version;
       if(typeof bigMoneyPublicationChanged==='function')bigMoneyPublicationChanged();
-      if(changed&&typeof observePublicRadarQuotes==='function')observePublicRadarQuotes(rows,'all-market-publication',{receivedAt:at,snapshotVersion:version});
+      let staged;
+      if(changed){
+        const run=pending.get(rows);
+        pending.delete(rows);
+        try{staged=run?.work.commit(rows,version,Date.now(),run.roster);}
+        catch{/* Failure of optional diagnostics cannot authorize or discard a committed quote. */}
+        S.marketAcquisition=staged?.result??null;
+      }
+      if(changed&&typeof observePublicRadarQuotes==='function')observePublicRadarQuotes(rows,'all-market-publication',
+        {receivedAt:at,snapshotVersion:version},staged?.prepared);
       if(changed&&typeof publishOpportunityStudy==='function')publishOpportunityStudy(rows,at,true);
       // Record only a committed original publication; no synchronous network call.
       if(changed)try{observeQuoteAnomalies(rows,at,version);}catch{/* The committed market generation remains authoritative. */}
@@ -7012,7 +7065,7 @@ let _radarPublicationCoverage=null,_radarQueueFailure=null;
 function reportRadarWork(work){
  opportunityRadar().setWork({...work,...(_radarQueueFailure||{}),publicationCoverage:_radarPublicationCoverage?.receipt()??null});
 }
-function observePublicRadarQuotes(quotes,scope,publication=null){
+function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=null){
  if(typeof isReplica!=='function'||isReplica()||typeof isContinuousTrading!=='function'||!isContinuousTrading()||!Array.isArray(quotes))return;
  const grouped=new Map();for(const q of quotes){if(!/^\d{6}$/.test(q?.code||''))continue;const group=grouped.get(q.code)||[];if(group.length<2)group.push({...q});grouped.set(q.code,group);}
  // The original market publication, never the monitor subset, owns the roster denominator.
@@ -7031,6 +7084,7 @@ function observePublicRadarQuotes(quotes,scope,publication=null){
   const prior=_radarPendingQuotes.get(code),at=group[0].quoteAt;
   if(!prior||!Number.isSafeInteger(at)||!Number.isSafeInteger(prior[0].quoteAt)||at>=prior[0].quoteAt){
    if(prior)_radarPublicationCoverage?.record(code,prior,'superseded',queuedAt);
+   if(preparedBatch?.has(code)&&group.length===1)group.prepared=preparedBatch.get(code);
    _radarPendingQuotes.set(code,group);
   }else _radarPublicationCoverage?.record(code,group,'superseded',queuedAt);
  }
@@ -7047,7 +7101,7 @@ function observePublicRadarQuotes(quotes,scope,publication=null){
    // Restore evicted daily evidence only for admitted quotes in this bounded
    // group. No full-directory scan, hot-cache promotion or network I/O here.
    const cold=new Map(),started=Date.now();
-   const pending=rows.filter(q=>/^\d{6}$/.test(q.code)&&!S.klines.has(q.code)&&
+   const pending=rows.filter(q=>selectedGroups.get(q.code)?.prepared?.eligible!==false&&/^\d{6}$/.test(q.code)&&!S.klines.has(q.code)&&
      require('./src/core/quote-observation-view').quoteUseEligibility(q,started).canNotify);
    if(pending.length&&typeof quantHistoryBatches==='function'){
     const day=new Date(started+28800000).toISOString().slice(0,10);
@@ -7068,8 +7122,10 @@ function observePublicRadarQuotes(quotes,scope,publication=null){
     const prior=_radarEvaluatedQuotes.get(q.code);
     if(prior && q.quoteAt<prior.quoteAt){recordRuleReceipt(q.code,'older-quote');continue;}
     const prepared=evaluate.prepare(q),key=prepared.key;
-    const reused=key!==null&&prior?.key===key,ruleChecks=reused?prior.ruleChecks:createRuleChecks();
-    const matches=reused?prior.matches:prepared.run(ruleChecks);
+    const staged=selectedGroups.get(q.code)?.prepared;
+    const cached=key!==null&&(prior?.key===key?prior:staged?.key===key?staged:null);
+    const reused=!!cached,ruleChecks=reused?cached.ruleChecks:createRuleChecks();
+    const matches=reused?cached.matches:prepared.run(ruleChecks);
     recordRuleReceipt(q.code,reused?'reused':'evaluated',ruleChecks);
     _radarEvaluatedQuotes.set(q.code,{key,matches,quoteAt:q.quoteAt,ruleChecks});
     if(!matches.length){const old=_radarPublicObservations.get(q.code);if(old)_radarPublicObservations.set(q.code,{...old,...q,ts:now,status:'withdrawn',retracted:true});continue;}
@@ -7126,7 +7182,7 @@ async function tick() {
     const startedAt = Date.now();
     let snaps;
     try { snaps = await trace.async('market.snapshot',async span=>{
-      const rows=await em.fetchBatchSnapshot(codes);if(!Array.isArray(rows)||!rows.length)span.mark('unknown','SOURCE_UNAVAILABLE');return rows;
+      const rows=await em.fetchBatchSnapshot(codes,{monitor:true});if(!Array.isArray(rows)||!rows.length)span.mark('unknown','SOURCE_UNAVAILABLE');return rows;
     }); }
     catch (e) {
       S.loop.monitor = monitorCoverage(plan, [], Date.now(), 'fetch-failed', PAPER);
@@ -7976,6 +8032,12 @@ async function klineRows(code) {
       }
       if(rows.length<minimumBars){audit.reason='shortHistory';return [];}
       audit.reason=null;
+      if(audit.last===new Date(Date.now()+28800000).toISOString().slice(0,10)){
+        const settlement=Date.parse(audit.last+'T15:10:00+08:00');
+        if(audit.receivedAt<settlement)audit.until=settlement-1;
+        if(isMarketOpenNow()&&sessionStarted)
+          audit.until=Math.min(audit.until??Infinity,audit.receivedAt+KLINE_INTRADAY_TTL-1);
+      }
       return rows;
     }
     if(receipt)receipt.meta={snapshot:{...snapshot,rows:undefined},cacheLayer,cacheAt,lastAttemptAt,targetDate:target};
@@ -8072,6 +8134,25 @@ async function klineRows(code) {
   }
   // Read-only screens must not trigger provider calls, writes or refill the chart cache.
   if(cacheOnly){
+    if(audit&&audit.quote&&(disk||mem)&&audit.reason!=='cacheReadFailed'){
+      // Only the newest usable history can establish a baseline. Never
+      // revive today's expired candle by touching disk or copying its close.
+      const held=[mem,disk].filter(Boolean).sort((a,b)=>klineLastDate(b.rows).localeCompare(klineLastDate(a.rows))||
+        b.receivedAt-a.receivedAt)[0];
+      audit.last=klineLastDate(held.rows);
+      audit.receivedAt=held.receivedAt;
+      audit.source=held.src;
+      audit.reason=audit.last!==target?'wrongSession':held.rows.length<minimumBars?'shortHistory':
+        !_settled(held.rows,held.receivedAt)?'unsettled':'expired';
+      if(['wrongSession','expired'].includes(audit.reason)){
+        const aligned=intradayEndpoint(audit.quote,held,Date.now());
+        if(aligned.reason)audit.endpointReason=aligned.reason;
+        else{
+          audit.endpoint=aligned;
+          audit.layer=held===mem?'memory':'disk';
+        }
+      }
+    }
     if(arguments[2]?.retainDated){
       const retained=[mem,disk].filter(Boolean).sort((a,b)=>klineLastDate(b.rows).localeCompare(klineLastDate(a.rows))||
         (b.receivedAt||0)-(a.receivedAt||0))[0];
@@ -13917,6 +13998,12 @@ function sharedMarketRead(kind,edit) {
   const day=require('./src/core/closing-card-snapshot').closeDisplayDay(session,previousResearchDay);
   // The existing background displaySnapshotTimer owns recovery attempts, independent of page reads.
   const state=marketCardState(kind,kind==='state'?buildDashboardState(edit):buildMobileDigest(edit));
+  // This receipt describes one original acquisition, never a historical card
+  // selected for a different day or evidence of execution authority.
+  const acquisition=S.marketAcquisition;
+  if(acquisition&&acquisition.snapshotVersion===S.stocksVersion&&
+    (!day||day.replaceAll('-','')===new Date(acquisition.publishedAt+28800000).toISOString().slice(0,10).replaceAll('-','')))
+    state.marketAcquisition=acquisition;
   state.exchangeListing=exchangeRoster.display(day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),S.stocks,S.stocksAt,Date.now());
   state.opportunityRadar=opportunityRadar().view({day:day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),
     quotes:Object.values(participationQuotes()),publicOnly:!edit,monitor:S.loop.monitor,listing:state.exchangeListing,pushes:edit?PUSH_LOG:[],
@@ -14569,7 +14656,13 @@ async function* quantHistoryBatches(stocks,day,priorSession,now,direct=false) {
     // A recent filesystem write is not an original observation. Apply the
     // existing pool's 20-minute intraday bound to the actual disk receipt.
     if(k.receivedAt!=null&&new Date(k.receivedAt+28800000).toISOString().slice(0,10)<last)return invalid;
-    if(!memory&&(!k.receivedAt||last===day&&now-k.receivedAt>=20*60000))return invalid;
+    if(!memory&&!k.receivedAt)return invalid;
+    if(!memory&&last===day&&now-k.receivedAt>=20*60000){
+      // Radar uses only settled bars before the quote day. Never grant
+      // a new TTL to the expired last bar, or change quant scan eligibility.
+      if(!direct||rows.at(-2)?.date!==priorSession)return invalid;
+      k={...k,rows:rows.slice(0,-1)};
+    }
     for(const r of [k,...rows]){
       if(r.code!=null&&r.code!==code||r.symbol!=null&&r.symbol!==code||
          r.turnover!=null&&(!Number.isFinite(r.turnover)||r.turnover<0)||
@@ -15204,6 +15297,21 @@ function abMoveThreshold(code) {
   if (c.startsWith('8') || c.startsWith('4') || c.startsWith('92')) return 40; // 北交所
   return 20;                                                                   // 沪深主板 / 中小板
 }
+function intradayEndpoint(q,history,now){
+  return require('./src/core/abnormal-move-evidence').intradayMoveEvidence(q,history,{
+    now,previous:date=>prevTradeDay(date+'T12:00:00+08:00'),
+    continuous:at=>isContinuousTrading(new Date(at))});
+}
+function abMoveCandidate(s){
+  return s&&s.name&&Number.isFinite(s.price)&&s.price>0&&
+      !s.sourceConflict&&!s.simulated&&!s.suspended&&!s.halt&&!A.isJunkName(s.name)&&!capTooSmall(s);
+}
+function abMoveResult(code,start,end){
+  const gain=(end-start)/start*100;
+  const threshold=abMoveThreshold(code),nearThr=threshold*0.8;
+  if(!Number.isFinite(gain)||gain<nearThr)return null;
+  return {gain:+gain.toFixed(2),threshold,nearThr,status:gain>=threshold?'top':'near'};
+}
 async function scanAbnormalMove(opts = {}) {
   const max = Math.min(100, Math.max(1, opts.max || 100));
   const force = opts.force || false;
@@ -15219,6 +15327,7 @@ async function scanAbnormalMove(opts = {}) {
   };
   // A small read cannot cap the full result or suppress background gap recovery.
   if(!force&&cacheMatches&&_abMoveCache.data&&_abMoveCache.barsVersion===S.klineRevision&&
+     (!_abMoveCache.validThrough||now<=_abMoveCache.validThrough&&(!_abMoveCache.hasTicks||isContinuousTrading(new Date(now))))&&
      (passive||!_abMoveCache.passive)&&now>=_abMoveCache.ts&&now-_abMoveCache.ts<ABMOVE_CACHE_MS)
     return page(_abMoveCache.data);
   if(_abMoveCache.busy)return awaitingBatch();
@@ -15228,9 +15337,10 @@ async function scanAbnormalMove(opts = {}) {
     const universe=Array.isArray(sourceBatch)?sourceBatch:[];
     const unique=new Map();
     for(const s of universe)if(typeof s?.code==='string'&&/^\d{6}$/.test(s.code))unique.set(s.code,unique.has(s.code)?null:s);
-    const stocks=[...unique.values()].filter(s=>s&&s.name&&Number.isFinite(s.price)&&s.price>0&&
-      !s.sourceConflict&&!s.simulated&&!s.suspended&&!s.halt&&!A.isJunkName(s.name)&&!capTooSmall(s));
-    const items=[],missing=[],gaps=new Map();
+    const stocks=[...unique.values()].filter(abMoveCandidate);
+    let items=[];
+    const missing=[],gaps=new Map(),intraday=new Map(),aligned={wrongSession:0,expired:0};
+    let validThrough=null;
     const byLayer={memory:0,disk:0,source:0};
     let evaluated=0,attempted=0,retried=0,start=0;
     // Complete the local pass before a slow supplier can consume the budget.
@@ -15246,7 +15356,7 @@ async function scanAbnormalMove(opts = {}) {
         start=next<0?0:next;
       }
       const index=(i-stocks.length+start)%missing.length;
-      const s=local?stocks[i]:missing[index],audit={};
+      const s=local?stocks[i]:missing[index],audit=local?{quote:s}:{};
       if(local)attempted++;
       else{
         // Advance before awaiting a provider. Superseding the market batch
@@ -15258,44 +15368,60 @@ async function scanAbnormalMove(opts = {}) {
       try{rows=await klineRows(s.code,4,{cacheOnly:local,scanAudit:audit});}
       catch{audit.reason='readFailed';}
       if(!batchCurrent())return awaitingBatch();
-      const r0=rows?.at(-4),r1=rows?.at(-1);
-      let reason=audit.reason;
-      if(!r0||!r1)reason=reason||(local?'cacheMiss':'sourceUnavailable');
-      else if(!Number.isFinite(r0.close)||!Number.isFinite(r1.close)||r0.close<=0||r1.close<=0)reason='invalidHistory';
-      else if(s.tradeDate!=null&&s.tradeDate!==r1.date||
+      const tick=audit.endpoint,r0=tick?.start||rows?.at(-4);
+      const endDay=tick?.endDay||rows?.at(-1)?.date,endPrice=tick?.endPrice??rows?.at(-1)?.close;
+      let reason=tick?null:audit.reason;
+      if(!r0||!endDay)reason=reason||(local?'cacheMiss':'sourceUnavailable');
+      else if(!Number.isFinite(r0.close)||!Number.isFinite(endPrice)||r0.close<=0||endPrice<=0)reason='invalidHistory';
+      else if(s.tradeDate!=null&&s.tradeDate!==endDay||
          s.quoteAt!=null&&(!Number.isSafeInteger(s.quoteAt)||s.quoteAt<=0||s.quoteAt>now||
-           new Date(s.quoteAt+28800000).toISOString().slice(0,10)!==r1.date))reason='quoteMismatch';
+           new Date(s.quoteAt+28800000).toISOString().slice(0,10)!==endDay))reason='quoteMismatch';
       if(reason){
         const prior=gaps.get(s.code);
+        const endpointReason=audit.endpointReason||prior?.endpointReason;
         gaps.set(s.code,{code:s.code,reason,last:audit.last||prior?.last||null,
-          ...(prior?{initialReason:prior.reason}:{})});
+          ...(endpointReason?{endpointReason}:{}),...(prior?{initialReason:prior.reason}:{})});
         if(local&&reason!=='quoteMismatch')missing.push(s);
         continue;
       }
       gaps.delete(s.code);
       if(audit.layer)byLayer[['memory','disk'].includes(audit.layer)?audit.layer:'source']++;
       evaluated++;
-      const gain = (r1.close - r0.close) / r0.close * 100;
-      if (!isFinite(gain) || gain <= 0) continue;
-      const threshold = abMoveThreshold(s.code);
-      const nearThr = threshold * 0.8;
-      if (gain < nearThr) continue;
+      if(tick||audit.until)intraday.set(s.code,{expiresAt:tick?.expiresAt??audit.until,
+        tick:!!tick,layer:byLayer[audit.layer]!=null?audit.layer:'source',reason:audit.reason||'expired',last:audit.last});
+      const result=abMoveResult(s.code,r0.close,endPrice);
+      if(!result)continue;
       items.push({
         code: s.code, name: s.name,
         price:s.price,pct:Number.isFinite(s.pct)?s.pct:null,
-        ...reviewSnapshotFields(s), evidenceDay:r1.date,
-        historyEvidence:{startDay:r0.date,endDay:r1.date,startClose:r0.close,endClose:r1.close,
+        ...reviewSnapshotFields(s), evidenceDay:endDay,
+        historyEvidence:{startDay:r0.date,endDay,startClose:r0.close,endClose:tick?null:endPrice,
+          ...(tick?{endBasis:'intraday-quote',endPrice,endQuoteAt:s.quoteAt,endSource:s.quoteSource,
+            historyThrough:tick.historyThrough,expiresAt:tick.expiresAt}:{endBasis:'daily-bar'}),
           source:audit.source||null,receivedAt:audit.receivedAt||null},
-        gain: +gain.toFixed(2), threshold, nearThr,
-        status: gain >= threshold ? 'top' : 'near',
+        ...result,
         days: 3,
         sector: sectorOfStock(s) || s.sector || ''
       });
     }
     items.sort((a, b) => b.gain - a.gain);
     if(!batchCurrent()||passive&&initialBars!==S.klineRevision)return awaitingBatch();
+    // A slow retry for a different stock must not renew the endpoint.
+    const checkedAt=Date.now();
+    for(const [code,tick] of intraday){
+      if(checkedAt>tick.expiresAt||checkedAt<now||tick.tick&&!isContinuousTrading(new Date(checkedAt))){
+        evaluated--;byLayer[tick.layer]--;
+        gaps.set(code,{code,reason:tick.reason,last:tick.last,endpointReason:'expiredWhileScanning'});
+      }else{
+        if(tick.tick)aligned[tick.reason]++;
+        validThrough=Math.min(validThrough??tick.expiresAt,tick.expiresAt);
+      }
+    }
+    if(intraday.size)items=items.filter(item=>!gaps.has(item.code));
     const missingHistory=gaps.size,unprocessed=stocks.length-attempted;
-    const reasons={};
+    const reasons={},endpointExcluded={};
+    for(const gap of gaps.values())if(gap.endpointReason)
+      endpointExcluded[gap.endpointReason]=(endpointExcluded[gap.endpointReason]||0)+1;
     let failed=0;
     for(const {reason} of gaps.values()){
       reasons[reason]=(reasons[reason]||0)+1;
@@ -15307,7 +15433,7 @@ async function scanAbnormalMove(opts = {}) {
       asOf:now,status:complete?'ok':evaluated?'partial':'unavailable',totalScanned:evaluated,
       scanCoverage:{receivedRows:universe.length,excludedRows:universe.length-stocks.length,
         eligible:stocks.length,evaluated,missingHistory,unprocessed,retried,failedWithinMissing:failed,
-        evaluatedByLayer:byLayer,missingByReason:reasons,missingSamples:Array.from(gaps.values()).slice(0,100),
+        evaluatedByLayer:byLayer,intradayEndpoints:aligned,endpointExcluded,missingByReason:reasons,missingSamples:Array.from(gaps.values()).slice(0,100),
         reportedHits:unknown?null:items.length,missingSamplesTruncated:missingHistory>100,
         completeForEligible:complete,fullMarketCertified:false,zeroHitsVerified:false},
       stockSnapshotAt:Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null,
@@ -15317,7 +15443,7 @@ async function scanAbnormalMove(opts = {}) {
         (unknown?'无法确认命中数。':'已判定样本命中 '+items.length+' 只。')
     };
     _abMoveCache={ts:now,data,busy:false,batch:sourceBatch,batchAt:sourceAt,batchVersion:sourceVersion,passive,
-      barsVersion:S.klineRevision,nextCode:_abMoveCache.nextCode};
+      barsVersion:S.klineRevision,validThrough,hasTicks:!!(aligned.wrongSession+aligned.expired),nextCode:_abMoveCache.nextCode};
     return page(data);
   } catch (e) {
     console.error('[scanAbnormalMove]',e&&e.message);

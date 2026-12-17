@@ -303,3 +303,29 @@ test('abnormal movement reconciles failed history inside missing, including stal
  assert.equal(c.reportedHits,null);
  assert.equal(c.fullMarketCertified,false);
 });
+
+test('intraday move uses a fresh original tick and three preceding sessions without renewing expired daily bars',async t=>{
+ const f=await fixture(t,`
+   const dates=['2026-11-11','2026-11-12','2026-11-13','2026-11-16'];
+   const bars=dates.map((date,i)=>({date,open:10,high:11,low:9,close:i===3?9:10,volume:500}));
+   for(const [i,q] of S.stocks.entries()){
+     Object.assign(q,{price:12.5,priceBasis:'unadjusted',preClose:i===2?11:10,tradeDate:dates[3],
+       volume:200,volumeUnit:'lots',canNotify:true,canTrade:true,quoteAt:Date.now()-(i===3?16001:1000)});
+     klineSet(q.code,{rows:i===1?bars:bars.slice(0,3),src:'tx',frequency:'1d',adjust:'qfq',receivedAt:Date.now()-360000});
+   }
+ `,4);
+ const r=(await f.request('/api/abnormal-move')).body,c=r.scanCoverage;
+ assert.deepEqual(c.intradayEndpoints,{wrongSession:1,expired:1});
+ assert.deepEqual(c.endpointExcluded,{previousCloseMismatch:1,unusableQuote:1});
+ assert.equal(c.evaluated,2);
+ assert.equal(c.missingHistory,2);
+ assert.equal(c.reportedHits,2);assert.equal(c.fullMarketCertified,false);
+ assert.equal(r.items.length,2);
+ for(const {historyEvidence:e} of r.items){
+   assert.equal(e.endBasis,'intraday-quote');
+   assert.equal(e.endClose,null);
+   assert.equal(e.endPrice,12.5);
+   assert.equal(e.historyThrough,'2026-11-13');
+   assert.equal(e.expiresAt-e.endQuoteAt,15000);
+ }
+});

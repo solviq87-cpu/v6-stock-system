@@ -359,3 +359,43 @@ test('all-source restriction still rejects rather than returning a clean empty s
  const fail=async()=>{throw Object.assign(Error('restricted'),{code:'MARKET_RESTRICTED'});};
  const h=harness({primary:fail,secondary:fail});await assert.rejects(h.api.fetchBatchSnapshot(['000001']),{code:'MARKET_RESTRICTED'});
 });
+
+test('governed full refresh rotates ordinary blocks, keeps focus late and never renews early grants', async () => {
+  const wanted=codes(5581),seen=[];
+  const h=harness({rawTx:async (part,clock)=>{
+    clock.advance(2000);
+    return Buffer.from(part.map(c=>wire(c,clock.now())).join('\n'));
+  }});
+  const rows=await h.api.fetchBatchSnapshotTx([...wanted,wanted[0]],{
+    incremental:true,focus:wanted.slice(0,51),offset:600,
+    onBatch:part=>{seen.push(part.length);part[0].price=99;}
+  });
+  assert.deepEqual(seen,[...Array(9).fill(600),181]);
+  assert.equal(h.wireCalls[0][0],wanted[651]);
+  assert.ok(wanted.slice(0,51).every(c=>h.wireCalls.at(-1).includes(c)));
+  assert.deepEqual(Array.from(rows,r=>r.code),wanted);
+  assert.equal(rows[651].price,10);
+  assert.equal(rows[651].receivedAt,start+2000);
+  assert.equal(rows[651].canNotify,false);
+  assert.equal(rows[651].canTrade,false);
+  assert.equal(rows[0].canNotify,true);
+});
+
+test('incremental collection repairs only missing identities and respects a source restriction', async () => {
+  const wanted=codes(140);
+  const h=harness({rawTx:async (part,clock,index)=>
+    Buffer.from(part.slice(index===0?2:0).map(c=>wire(c,clock.now())).join('\n'))});
+  const result=await h.api.fetchBatchSnapshotTx(wanted,{incremental:true});
+  assert.equal(result.length,140);
+  assert.deepEqual(h.wireCalls,[wanted,wanted.slice(0,2)]);
+  const blocked=harness({rawTx:async ()=>{throw Object.assign(Error('cooldown'),{code:'MARKET_RESTRICTED'});}});
+  await assert.rejects(blocked.api.fetchBatchSnapshotTx(wanted,{incremental:true}),{code:'MARKET_RESTRICTED'});
+  assert.equal(blocked.wireCalls.length,1);
+});
+
+test('the priority monitor uses bounded batches independently of the market sweep', async () => {
+  const h=harness();
+  const rows=await h.api.fetchBatchSnapshot(codes(221),{monitor:true});
+  assert.equal(rows.length,221);
+  assert.deepEqual(h.wireCalls.map(r=>r.length),[220,1]);
+});

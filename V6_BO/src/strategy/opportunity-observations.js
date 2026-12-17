@@ -137,7 +137,7 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
    for(const s of native)out.push({id:'native/'+s.type,family:signalFamily(s.type),label:s.type,kind:'native-observation',conditionShape:s.conditionShape.map(c=>[...c]),reason:s.logic||'原盘中策略命中；正式通知仍须原审核',risk:s.risk||'独立风险尚需核验',invalidWhen:s.invalidWhen||'原策略条件失效',source:q.quoteSource,importance:3});
    return out.slice(0,24);
   }
-  return {key,run};
+  return {key,run,eligible};
  }
  const evaluate=(q,checks)=>prepare(q).run(checks);
  evaluate.prepare=prepare;
