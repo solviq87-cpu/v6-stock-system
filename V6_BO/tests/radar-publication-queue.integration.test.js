@@ -14,7 +14,7 @@ function setup(){
  const radar={setWork(w){work={...w,asOf:now}},observe(){observeCalls++;if(fail)throw Error('injected original observe failure');return false;}};
  const modules={
   './src/core/a-share-calendar':calendar,'./src/core/radar-publication-coverage':coverage,
-  './src/core/radar-rule-execution':rules,
+  './src/core/radar-rule-execution':rules,'./src/core/stock-measurements':require('../src/core/stock-measurements'),
   './src/core/quote-observation-view':{quoteUseEligibility:q=>({canNotify:q.allow!==false})},
   './src/strategy/opportunity-observations':{createOpportunityEvaluator:()=>({prepare:q=>({key:JSON.stringify([q.quoteAt,q.price]),run:()=>[]})})}
  };

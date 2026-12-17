@@ -7092,6 +7092,25 @@ let _radarPublicationCoverage=null,_radarQueueFailure=null;
 function reportRadarWork(work){
  opportunityRadar().setWork({...work,...(_radarQueueFailure||{}),publicationCoverage:_radarPublicationCoverage?.receipt()??null});
 }
+// Carry field witnesses only across the same source instant in the
+// original queue and its bounded evaluated cache, never into a later tick.
+function radarQueueClock(q,now){
+ return Number.isSafeInteger(q?.quoteAt)&&q.quoteAt>0&&q.quoteAt<=now&&
+  (q.receivedAt==null||Number.isSafeInteger(q.receivedAt)&&q.receivedAt>=q.quoteAt&&q.receivedAt<=now);
+}
+function reconcileRadarTick(group,prior){
+ const q=group[0],old=prior?.[0];
+ if(group.length!==1||!old||old.quoteAt!==q.quoteAt||!Number.isSafeInteger(q.quoteAt))return;
+ const {comparisonWitnesses,quoteNumbers}=require('./src/core/stock-measurements');
+ const compare=group.compare=prior.compare||comparisonWitnesses(old);
+ const pair=compare(q);
+ if(!pair&&!old.sourceConflict&&prior.length===1)return;
+ const evidence=old.quoteConflictEvidence||((pair||[old,prior[1]]).filter(Boolean).map(r=>({
+  ...quoteNumbers(r),code:r.code,quoteSource:r.quoteSource,quoteAt:r.quoteAt,receivedAt:r.receivedAt,priceBasis:r.priceBasis
+ })));
+ group[0]={...q,sourceConflict:true,canTrade:false,canNotify:false,quoteConflictEvidence:evidence};
+ delete group.prepared;
+}
 function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=null){
  if(typeof isReplica!=='function'||isReplica()||typeof isContinuousTrading!=='function'||!isContinuousTrading()||!Array.isArray(quotes))return;
  const grouped=new Map();for(const q of quotes){if(!/^\d{6}$/.test(q?.code||''))continue;const group=grouped.get(q.code)||[];if(group.length<2)group.push({...q});grouped.set(q.code,group);}
@@ -7109,9 +7128,12 @@ function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=nu
  }
  for(const[code,group]of grouped){
   const prior=_radarPendingQuotes.get(code),at=group[0].quoteAt;
-  if(!prior||!Number.isSafeInteger(at)||!Number.isSafeInteger(prior[0].quoteAt)||at>=prior[0].quoteAt){
+  const validClock=radarQueueClock(group[0],queuedAt);
+  if(!prior||!radarQueueClock(prior[0],queuedAt)||(validClock&&at>=prior[0].quoteAt)){
+   if(!validClock)group[0]={...group[0],canNotify:false,canTrade:false};
+   else reconcileRadarTick(group,radarQueueClock(prior?.[0],queuedAt)?prior:_radarEvaluatedQuotes.get(code)?.receipt);
    if(prior)_radarPublicationCoverage?.record(code,prior,'superseded',queuedAt);
-   if(preparedBatch?.has(code)&&group.length===1)group.prepared=preparedBatch.get(code);
+   if(preparedBatch?.has(code)&&group.length===1&&!group[0].sourceConflict)group.prepared=preparedBatch.get(code);
    _radarPendingQuotes.set(code,group);
   }else _radarPublicationCoverage?.record(code,group,'superseded',queuedAt);
  }
@@ -7138,6 +7160,17 @@ function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=nu
     }
     if(isReplica()||!isContinuousTrading()){_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();break;}
    }
+   // A second packet may have arrived while this batch awaited disk.
+   // Do not issue a transient match on a now-superseded observation.
+   for(const q of rows){
+    const next=_radarPendingQuotes.get(q.code);
+    if(!next||!radarQueueClock(next[0],Date.now())||next[0].quoteAt<q.quoteAt)continue;
+    reconcileRadarTick(next,selectedGroups.get(q.code));
+    if(next[0].quoteAt>q.quoteAt||next[0].sourceConflict){
+     q.canNotify=false;q.canTrade=false;
+     if(next[0].quoteAt===q.quoteAt){q.sourceConflict=true;q.quoteConflictEvidence=next[0].quoteConflictEvidence;}
+    }
+   }
    const history=code=>S.klines.has(code)?S.klines.get(code):cold.get(code);
    const now=Date.now(),evaluate=require('./src/strategy/opportunity-observations').createOpportunityEvaluator({quotes:rows,now,getHistory:history,getFundDays:code=>S.fundDays.get(code),candidateRows:S.candidatePool}),counts=new Map();
    for(const q of rows)counts.set(q.code,(counts.get(q.code)||0)+1);
@@ -7145,6 +7178,13 @@ function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=nu
    const ruleBatch=createRadarRuleBatch(rows.length),reportedDuplicates=new Set(),recordedModes=new Map();let ruleReceiptValid=true;
    const recordRuleReceipt=(code,mode,checks)=>{try{ruleBatch.record(code,mode,checks);recordedModes.set(code,mode);}catch{ruleReceiptValid=false;}};
    for(const q of rows){if(counts.get(q.code)!==1){if(!reportedDuplicates.has(q.code)){reportedDuplicates.add(q.code);recordRuleReceipt(q.code,'duplicate');}continue;}
+    if(q.sourceConflict===true&&radarQueueClock(q,now)&&
+       q.quoteAt>=(_radarEvaluatedQuotes.get(q.code)?.quoteAt||0)){
+     _radarEvaluatedQuotes.set(q.code,{quoteAt:q.quoteAt,receipt:selectedGroups.get(q.code),key:null});
+     const old=_radarPublicObservations.get(q.code);
+     if(old)_radarPublicObservations.set(q.code,{...old,ts:now,status:'withdrawn',retracted:true,sourceConflict:true,canNotify:false,canTrade:false});
+     recordRuleReceipt(q.code,'quote-blocked');continue;
+    }
     if(!require('./src/core/quote-observation-view').quoteUseEligibility(q,now).canNotify){recordRuleReceipt(q.code,'quote-blocked');continue;}
     const prior=_radarEvaluatedQuotes.get(q.code);
     if(prior && q.quoteAt<prior.quoteAt){recordRuleReceipt(q.code,'older-quote');continue;}
@@ -7154,7 +7194,8 @@ function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=nu
     const reused=!!cached,ruleChecks=reused?cached.ruleChecks:createRuleChecks();
     const matches=reused?cached.matches:prepared.run(ruleChecks);
     recordRuleReceipt(q.code,reused?'reused':'evaluated',ruleChecks);
-    _radarEvaluatedQuotes.set(q.code,{key,matches,quoteAt:q.quoteAt,ruleChecks});
+    const receipt=selectedGroups.get(q.code);delete receipt.prepared;
+    _radarEvaluatedQuotes.set(q.code,{key,matches,quoteAt:q.quoteAt,ruleChecks,receipt});
     if(!matches.length){const old=_radarPublicObservations.get(q.code);if(old)_radarPublicObservations.set(q.code,{...old,...q,ts:now,status:'withdrawn',retracted:true});continue;}
     const boardRisk=require('./src/core/recommendation-board-risk').assessRecommendationBoardRisk(q,{now,history:history(q.code),
       isTradeDay:typeof isTradeDay==='function'?isTradeDay:null,previousTradeDay:typeof prevTradeDay==='function'?prevTradeDay:null});
