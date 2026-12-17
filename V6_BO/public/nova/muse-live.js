@@ -184,7 +184,10 @@ function strategyRow(r){
 }
 async function diagnostics(host,signal){
  try{
-  const d=await api('/api/diag',{signal});
+  const d=await api('/api/diag',{signal}).catch(e=>{
+   if(e.status===200&&e.body?.ok===false&&e.body?.financial?.error)return e.body;
+   throw e;
+  });
   if(signal.aborted)return;
   const sources=d.backoff?.marketRequests;
   if(!Array.isArray(sources))throw Error('缺少来源状态');
@@ -209,7 +212,15 @@ async function diagnostics(host,signal){
   };
   const breaker=c=>!c?'未知':c.probing?'正在试读':c.resumeAt==null?'未熔断':
    !Number.isSafeInteger(d.at)?'时点未知':d.at<c.resumeAt?'暂停请求':'等待下一次普通请求试读';
-  host.innerHTML='<h3>行情请求与排队</h3><p class="hint">'+stamp(d.at)+' · 本进程启动以来的传输统计。熔断暂停结束后仅用下一次普通请求试读，仍须遵守来源冷却。传输恢复不能证明行情有效。</p>'+
+  const f=d.financial,delivered=d.notificationArchive?.receiverDeliveryCertified;
+  const finance=!f?'暂无财报档案':f.error?'源或档案读取失败':f.stale?'已过期 · 仅留档':!f.receivedAt?'收件时点未知':'仅供查档';
+  host.innerHTML='<h3>诊断快照</h3><div id="diagEvidence">'+kv([
+   ['自检',d.ok===true?'正常':'部分异常'],['生成时间（UTC）',text(d.ts)],
+   ['终端送达认证',delivered===false?'未认证':delivered===true?'有认证记录，逐笔另核':'未知'],
+   ['财报档案',finance],['财报来源',f?.source==='eastmoney'?'东方财富':'未知'],
+   ['报告期',text(f?.season)],['来源更新',text(f?.updated)],['财报收件',stamp(f?.receivedAt)],
+   ['本页财报记录',num(f?.total)]])+'<p>财报仅统计来源当页。诊断生成时间不代表财报更新或消息实收。</p></div>'+
+   '<h3>行情请求与排队</h3><p class="hint">'+stamp(d.at)+' · 本进程启动以来的传输统计。熔断暂停结束后仅用下一次普通请求试读，仍须遵守来源冷却。传输恢复不能证明行情有效。</p>'+
    sources.map(s=>'<details><summary>'+text(s.provider)+' · 排队 '+num(s.queued)+' · 冷却 '+num(s.cooldownLeftMs,' 毫秒')+'</summary>'+
     kv([['运行中',num(s.active)],['最近发起',stamp(s.lastStartAt)],['HTTP 403',num(s.responses403)],['HTTP 429',num(s.responses429)],['调度',num(s.measurement?.dispatched)],['启动前拒绝',num(s.measurement?.rejectedBeforeStart)],['启动后拒绝',num(s.measurement?.rejectedAfterStart)],
      ['近期传输样本（最多128）',num(s.measurement?.recent?.count)],['传输任务完成率',num(s.measurement?.recent?.completionPct,'%')],
