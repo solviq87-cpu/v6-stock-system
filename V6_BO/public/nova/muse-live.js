@@ -1,5 +1,6 @@
 // Isolated read-only entry. Frozen layout and chart renderer from #1146 fd1d898.
 // Never import the prototype's generated quotes, positions, timers or signals.
+import {firstRadarOrigin,scanReadout,publicationProgress} from './radar-receipt-view.mjs';
 import {requirePoolReady} from './market-evidence.js';
 import {createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,assertAuthoritySnapshot,createClient} from './client.js';
 import {fastMovesPanel,renderPulse,renderMarket,POOLS,poolStateResult,reviewDate,rowsFrom,closedPoolArchiveState,systemPicks} from './market.js';
@@ -226,6 +227,11 @@ async function readWorkspace(path,opts,signal){
   }
  }
 }
+function openRadarStock(code,row){
+ const first=firstRadarOrigin(row,dateOf(row?.radarDay||row?.poolDay),Date.now());
+ if(!first||first.code!==code){toast('缺少唯一可核对的首次雷达信号，请展开各来源依据');return}
+ openStock(code,first);
+}
 async function receiverStatus(host,ctx){
  const flag=value=>value===true?'开启':value===false?'关闭':'未知';
  const radar=ctx.state.opportunityRadar;
@@ -251,14 +257,8 @@ async function receiverStatus(host,ctx){
   if(ctx.signal.aborted)return;
   panel.append(opportunityRadarPanel({...ctx,
    navigate:(view,sub)=>view==='opportunities'&&sub==='intraday'?selectPool('intraday'):ctx.navigate(view,sub),
-   selectStock:(code,row)=>{
-    const day=dateOf(row?.radarDay||row?.poolDay);
-    if(!day||row.code!==code||!sameDayRows([{code,quoteAt:row.firstQuoteAt}],day).length||
-       !Number.isSafeInteger(row.firstQuoteAt)||!row.firstSource){toast('缺少可核对的原始雷达时点或来源');return}
-    openStock(code,{radar:true,code,poolDay:day,poolSource:row.firstSource,fromPool:'机会雷达',
-     price:row.firstPrice,sector:row.sector,quoteAt:row.firstQuoteAt,signalId:row.signalId||row.rootSignalId,
-     strategyVersion:row.strategyVersion,stage:row.stage,firstDiscoveredAt:row.firstDiscoveredAt});
-   }},{preview:true}));
+   selectStock:openRadarStock
+   },{preview:true,expandEvidence:true}));
  }).catch(()=>{if(!ctx.signal.aborted)panel.textContent='雷达历史工作区加载失败，请重新进入。'});
  const check=document.createElement('button'),readout=document.createElement('div');
  check.id='receiverRead';check.className='btn ghost';check.textContent='核对接收配置与关注代码';
@@ -726,7 +726,11 @@ function render(){
   body=card('采集与恢复','仅展示当前只读会话的服务端记录',kv([['会话',text(state.sessionRole)],['快照结构版本',num(state.snapshotSchemaVersion)],['名册接收',stamp(l?.receivedAt)],['数据日',text(l?.day)],['恢复阶段',text(m?.phase)],['最近成功',stamp(m?.lastSuccessAt)]])+'<p style="overflow-wrap:anywhere">名册 SHA-256 · '+text(l?.sha256)+'</p><p>市场缺项 · '+text(m?.missingFields?.join('、'))+'</p>','span12');
  }else if(cur==='radar'){
   const r=state.opportunityRadar;
-  body=card('机会雷达','来源日期 '+text(r?.day)+' · '+stamp(r?.asOf),kv([['任务状态',text(({unknown:'未知',pending:'待处理',running:'运行中',completed:'已完成'})[r?.scanProgress?.work?.status]||r?.scanProgress?.work?.status)],['待处理',num(r?.scanProgress?.work?.pending)],['扫描进度',num(r?.scanProgress?.progressPercent,'%')],['全市场核验',r?.scanProgress?.fullMarketCertified===true?'已核验':'未确认']])+((r?.items||[]).map(link).join('')||'没有可展示的信号证据，待盘中扫描，不能判定全市场无命中。'),'span12');
+  const now=Date.now(),progress=publicationProgress(r,now);
+  body=card('机会雷达','来源日期 '+text(r?.day)+' · '+stamp(r?.asOf),
+   kv([['快照任务状态',text(scanReadout(r,now)[0])],['已处理 / 名册',progress?progress.processed+'/'+progress.listed:'待核验'],
+    ['实算 / 名册',progress?progress.evaluated+'/'+progress.listed:'待核验'],['全市场核验','未确认']])+
+   '<div id="radarLinks">'+((r?.items||[]).filter(row=>valid(row?.code)).map(row=>'<button class="btn text stock-link" data-code="'+row.code+'">'+text(row.name)+' · '+row.code+'</button>').join('')||'没有可展示的信号证据，待盘中扫描，不能判定全市场无命中。')+'</div>','span12');
  }else if(!modules[cur]){
   body=card(page.name,'联调中 · 尚未完成真实业务验收','本页暂缺对应的真实数据、权限或操作回执。未接通内容不提供判断或写入。<button class="btn ghost" onclick="showDirectory()">40 卡目录</button><div class="acts"><a class="btn ghost" href="/nova/tianshu.html?live=1">打开原版</a></div>','span12');
  }
@@ -735,6 +739,11 @@ function render(){
  if(cur==='twin')body+=card('来源监测','独立区分传输、原始时点和业务质量','<div id="runtimeDiag"></div>','span12');
  body+=panelMarkup();
  main.innerHTML=head(page,'绯曜 FAYO · 北京时间 · 只读，不执行交易和发送')+'<div class="grid">'+body+'</div>';
+ if(cur==='radar'){
+  const snapshot=state.opportunityRadar;
+  const rows=(snapshot?.items||[]).filter(row=>valid(row?.code));
+  main.querySelectorAll('#radarLinks button').forEach((b,i)=>b.onclick=()=>openRadarStock(b.dataset.code,{...rows[i],radarDay:snapshot.day}));
+ }
  if($('#poolBody'))readPool();
  mountPanel();
 }
