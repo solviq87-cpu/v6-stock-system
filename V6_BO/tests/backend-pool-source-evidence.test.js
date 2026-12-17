@@ -318,3 +318,74 @@ test('quant groups require all returns, preserve true zero, hit IDs, and the hot
  assert.deepEqual(Array.from(groups,g=>[g.name,g.avgPct,g.secScore]),[['乙',1.5,30],['甲',0,10]]);
  assert.deepEqual(groups[1].picks[0].hitIds,[1]);
 });
+
+function momentumFixture(rows){
+ let t=now,roster=null;
+ const reads=[];
+ const h=scanner(rows,{
+  marketDisplaySession:()=>({trading:true,day:'20261116'}),
+  Date:class extends Clock{static now(){return t;}},
+  exchangeRoster:{forDay(){return roster;}},
+  require:require('node:module').createRequire(path.join(root,'server.js')),
+  klineRows:async code=>{reads.push(code);return [];}
+ });
+ h.c.S.stocksAt=now-500;h.c.S.stocksVersion='1'.repeat(64);
+ return {...h,reads,advance(ms){t+=ms;},set(codes,id='a',at=now-2000){
+  roster={day:'2026-11-16',codes:new Set(codes),receivedAt:at,sha256:id.repeat(64)};
+ }};
+}
+const momentumRow=(code,extra={})=>stock(code,{quoteAt:now-1500,...extra});
+test('momentum excludes nonmembers before scoring, reconciles coverage and expires the cache on roster replacement',async()=>{
+ const a=momentumFixture([momentumRow('000001'),momentumRow('000002'),stock('000003'),momentumRow('000004',{speed:null})]);
+ a.set(['000001','000003','000004','000005']);
+ const first=await a.scan();
+ assert.deepEqual(a.reads,['000001']);
+ assert.equal(first.count,1);
+ const x=first.momentumScope;
+ assert.deepEqual([x.expectedListed,x.outsideListing,x.listedWithoutSource,x.receivedRows,x.invalidQuote,x.eligibleQuotes,x.missingInputs],[4,1,1,4,1,2,1]);
+ assert.equal(first.completeForScope,false);
+ assert.equal(await a.scan(),first);
+ a.set(['000002'],'b');
+ assert.equal((await a.scan()).items[0].code,'000002');
+});
+test('momentum stops daily enrichment before another request after expiry or roster change',async()=>{
+ for(const method of ['expiry','roster']){
+  const a=momentumFixture([momentumRow('000001'),momentumRow('000002')]);
+  a.set(['000001','000002']);
+  a.c.klineRows=async code=>{a.reads.push(code);if(method==='expiry')a.advance(13501);else a.set(['000002'],'b');return []};
+  const r=await a.scan();
+  assert.equal(a.reads.length,1);assert.equal(r.status,'computing');assert.equal(r.count,null);
+ }
+});
+test('momentum cannot certify a zero from missing fields, unknown roster, or all outside rows',async()=>{
+ const a=momentumFixture([momentumRow('000001',{amount:null})]);
+ const r=await a.scan();assert.equal(r.count,null);assert.equal(r.momentumScope.expectedListed,null);
+ a.set(['000002']);
+ const outside=await a.scan();assert.equal(outside.count,null);assert.equal(outside.momentumScope.outsideListing,1);
+});
+test('momentum keeps repeated outside rows distinct from rejected inside quotes',async()=>{
+ const a=momentumFixture([momentumRow('000001',{pct:1}),momentumRow('000002'),momentumRow('000002')]);
+ a.set(['000001']);
+ const r=await a.scan();
+ assert.equal(r.invalidQuote,0);assert.equal(r.status,'empty');
+ assert.equal(r.momentumScope.outsideListing,1);assert.equal(r.momentumScope.outsideRows,2);
+ assert.equal(r.momentumScope.eligibleQuotes,1);
+});
+test('momentum previews and obsolete scans leave the real shared score history untouched',async()=>{
+ const a=momentumFixture([momentumRow('000001')]);
+ a.set(['000001']);
+ const hist=new Map();
+ a.c._scoreHist=hist;
+ vm.runInContext(server.match(/function scoreSmoothOf\(code, raw, dryRun = false\) \{[\s\S]*?\n\}/)[0],a.c);
+ await a.scan();assert.equal(hist.size,0);
+ await a.scan({internal:true});assert.equal(hist.get('000001').hist.length,1);
+ await a.scan({internal:true});assert.equal(hist.get('000001').hist.length,1);
+ const before=JSON.stringify([...hist]);
+ a.c.klineRows=async()=>{a.set(['000002'],'b');return [];};
+ assert.equal((await a.scan({internal:true,force:true})).status,'computing');
+ assert.equal(JSON.stringify([...hist]),before);
+ a.set(['000001'],'c');
+ a.c.klineRows=async()=>{a.c.scoreSmoothOf('000001',80);return [];};
+ assert.equal((await a.scan({internal:true,force:true})).status,'computing');
+ assert.equal(hist.get('000001').hist.length,2);
+});

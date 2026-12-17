@@ -15744,40 +15744,57 @@ async function intradayStrongScan(opts = {}) {
   const board = ['main', 'gem'].includes(opts.board) ? opts.board : 'all';   // lp：对齐竞价共振的板块切换
   const force = opts.force || false;
   const now = Date.now();
+  const session=marketDisplaySession(now);
+  const internal=opts.internal===true&&session.trading===true;
   const cacheKey = board + ':' + max;
   const cache = _intradayStrongCache.get(cacheKey) || { ts: 0, data: null, busy: false };
   _intradayStrongCache.set(cacheKey, cache);
   const sourceBatch=S.stocks,sourceAt=S.stocksAt,sourceVersion=S.stocksVersion;
-  const session=marketDisplaySession(now);
-  const sameBatch=cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion&&
+  const day=new Date(now+28800000).toISOString().slice(0,10);
+  const rosterForBatch=()=>{
+    if(!session.trading||!Number.isSafeInteger(sourceAt)||sourceAt<=0||sourceAt>now)return null;
+    const roster=exchangeRoster.forDay(day);
+    return roster?.day===day&&roster.receivedAt<=sourceAt?roster:null;
+  };
+  const roster=rosterForBatch(),rosterVersion=roster?.sha256??null;
+  const sameBatch=cache.rosterVersion===rosterVersion&&cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion&&
     cache.day===session.day&&cache.live===session.trading&&now>=cache.ts&&now<=cache.validUntil;
   const waiting=()=>({asOf:now,board,status:'computing',count:null,total:null,completeForScope:false,
     items:[],note:'正在等待同批次有效行情，命中数未知'});
   if(cache.busy)return waiting();
-  if(!force&&sameBatch&&cache.data&&now-cache.ts<INTRADAY_STRONG_CACHE_MS)return cache.data;
+  if(!force&&sameBatch&&cache.data&&(!internal||cache.internal)&&now-cache.ts<INTRADAY_STRONG_CACHE_MS)return cache.data;
   cache.busy=true;
   try {
-    let inputs=sourceBatch||[],validUntil=Infinity,rejected=0;
+    let inputs=sourceBatch||[],validUntil=Infinity,rejected=0,momentumScope=null;
     if(session.trading){
       const {quantUniverse}=require('./src/core/candidate-scan-coverage');
       const {QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
-      const universe=quantUniverse(inputs,now,{live:true});
+      const listing=require('./src/server/exchange-roster').reconcile(roster,inputs,day,sourceAt);
+      const outside=listing?new Set(listing.outside):null;
+      // The roster is a set of securities, while receivedRows counts every wire row.
+      const outsideRows=outside?.size?inputs.reduce((n,r)=>n+Number(outside.has(r?.code)),0):0;
+      const universe=quantUniverse(inputs,now,{live:true,outside});
       inputs=universe.stocks;
-      rejected=universe.counts.receivedRows-inputs.length;
+      rejected=universe.counts.receivedRows-inputs.length-outsideRows;
+      momentumScope={day,rosterHash:listing?.sha256??null,expectedListed:listing?.listed??null,
+        listedWithoutSource:listing?.missing.length??null,outsideListing:listing?.outside.length??null,outsideRows:listing?outsideRows:null,
+        receivedRows:universe.counts.receivedRows,invalidQuote:rejected,eligibleQuotes:inputs.length,
+        missingInputs:null,fullMarketCertified:false,zeroHitsVerified:false};
       for(const row of inputs)validUntil=Math.min(validUntil,row.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS);
     }
     const batchCurrent=()=>{
       const at=Date.now(),end=marketDisplaySession(at);
       return at>=now&&at<=validUntil&&session.day===end.day&&session.trading===end.trading&&
-        S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
+        (rosterForBatch()?.sha256??null)===rosterVersion&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
     };
     const stocks=inputs.filter(s=>s&&s.code&&s.name&&s.price>0&&!A.isJunkName(s.name));
     if (!stocks.length) {
-      return { asOf:now, board, ...(session.trading?{count:null,total:null,invalidQuote:rejected}:{}),status: 'unavailable', completeForScope:false, items: [], note: '行情未就绪' };
+      return { asOf:now, board, ...(session.trading?{count:null,total:null,invalidQuote:rejected,momentumScope,stockSnapshotAt:sourceAt??null}:{}),status: 'unavailable', completeForScope:false, items: [], note: '行情未就绪' };
     }
 
     const candidateIdx = new Map((S.candidatePool || []).map(c => [c.code, c]));
     const candidates = [];
+    let missingInputs=0;
     for (const s of stocks) {
       const c = String(s.code || '');
       if (board === 'main' && !(c.startsWith('00') || c.startsWith('60'))) continue;
@@ -15791,7 +15808,8 @@ async function intradayStrongScan(opts = {}) {
       const capYi = s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : 0;
 
       // 基础过滤：已启动但还没板、分时未回落、换手温和、成交活跃、市值够
-      if ([pct,speed,turnover,amount].some(value=>value===null)||pct < 2 || pct >= 8) continue;
+      if ([pct,speed,turnover,amount].some(value=>value===null)){missingInputs++;continue;}
+      if (pct < 2 || pct >= 8) continue;
       if (speed < 0) continue;
       if (turnover < 2 || turnover > 15) continue;
       if (amount < 2e8) continue;
@@ -15800,6 +15818,11 @@ async function intradayStrongScan(opts = {}) {
       candidates.push(s);
     }
 
+    if(momentumScope)momentumScope.missingInputs=missingInputs;
+    if(!batchCurrent())return waiting();
+    // Only a dated timer scan may publish smoothing history. Readers and
+    // superseded scans cannot leave speculative samples in another strategy.
+    const staged=internal&&rosterVersion?new Map():null;
     const scored = candidates.map(s => {
       const code = s.code, name = s.name;
       const pct = fundsNumber(s.pct);
@@ -15871,7 +15894,7 @@ async function intradayStrongScan(opts = {}) {
 
       score = Math.max(0, Math.min(100, Math.round(score)));
       // ln：磁滞平滑+持续性趋势（与竞价共振同一把尺子）
-      const _sm2 = scoreSmoothOf(code, score);
+      const _sm2 = scoreSmoothOf(code, score, true, staged);
 
       // 涨停概率：复用后排股模型 + 学习校准
       const prob = +calibratedProb(A.limitUpProbability({
@@ -15912,6 +15935,7 @@ async function intradayStrongScan(opts = {}) {
 
     // ls：盘中强势同样强制过筹码+十日量能（全页面统一）
     for (const it of top) {
+      if(!batchCurrent())return waiting();
       try {
         const rows = await klineRows(it.code);
         if (!rows || rows.length < 15) continue;
@@ -15941,6 +15965,24 @@ async function intradayStrongScan(opts = {}) {
       note: `扫描 ${stocks.length} 只，候选 ${candidates.length} 只，展示 TOP ${top.length}；量价异动 + 主力资金 + 板块热度 + 技术位置综合评分。`
     };
     if(!batchCurrent())return waiting();
+    if(momentumScope){
+      data.momentumScope=momentumScope;
+      data.completeForScope=false;
+      if(!rosterVersion)data.note+=' 缺同日名册，结果仅供观察。';
+      if(!top.length&&(rejected||missingInputs||!rosterVersion||momentumScope.listedWithoutSource)){
+        return {...data,status:'unavailable',count:null,total:null,invalidQuote:rejected,
+          note:'行情、必需指标或名册覆盖不完整，未能确认命中数'};
+      }
+    }
+    if(staged?.size){
+      for(const [code,entry] of staged){
+        const current=_scoreHist.get(code);
+        if(current!==entry.original||JSON.stringify(current)!==entry.before)return waiting();
+      }
+      if(!batchCurrent())return waiting();
+      for(const [code,entry] of staged)_scoreHist.set(code,entry.next);
+    }
+    cache.internal=internal;cache.rosterVersion=rosterVersion;
     cache.validUntil=validUntil;cache.day=session.day;cache.live=session.trading;
     data.invalidQuote=rejected;
     if(rejected)data.completeForScope=false;
@@ -16282,7 +16324,8 @@ function aKillOf(rows) {
 const _scoreHist = new Map();
 function scoreSmoothOf(code, raw, dryRun = false) {
   const now = Date.now();
-  let e = _scoreHist.get(code);
+  const original=_scoreHist.get(code), staged=dryRun?arguments[3]:null;
+  let e = original;
   // A page view is not a new observation: preview from a copy, not the
   // shared trend history used by the internal scheduled scan.
   if (dryRun && e) e = {...e,hist:Array.isArray(e.hist)?e.hist.slice():[]};
@@ -16293,6 +16336,7 @@ function scoreSmoothOf(code, raw, dryRun = false) {
     e.at = now;
   }
   if (!dryRun) _scoreHist.set(code, e);
+  else if(staged)staged.set(code,{original,before:JSON.stringify(original),next:e});
   const h = e.hist;
   let trend = 'flat', trendText = '持续性：样本积累中';
   if (h.length >= 3) {
@@ -23874,7 +23918,7 @@ const _httpBootstrap = createDashboardServer({
           closingCardSnapshots.warmBeforeClose(session,{
             quant:()=>quantPicksScan({max:50,board:'all',internal:true}),
             auction:()=>auctionResonanceScan({max:50,board:'all'}),
-            intraday:()=>intradayStrongScan({max:50,board:'all'}),
+            intraday:()=>intradayStrongScan({max:50,board:'all',internal:true}),
             shortline:()=>analyzeShortline(S,em)
           },marketCardContext);
         }else {closingCardSnapshots.flush(true);runShortlineClose().catch(()=>console.error('[shortline] 收盘研究待下次重试'));}

@@ -668,6 +668,14 @@ function poolReceipt(data,def,box){
    ['条件五板块依据',c?.rule5==='available'?'可用':c?.rule5==='not-evaluated'?'未判定':'未知'],
    ['全市场认证',flag(c?.fullMarketCertified)],['零命中已核实',flag(c?.zeroHitsVerified)]);
  }
+ if(def[0]==='intraday'){
+  const c=data.momentumScope;
+  items.push(['原行情批次',stamp(data.stockSnapshotAt)],['统计交易日',text(c?.day)],
+   ['同日名册摘要',text(c?.rosterHash)],['同日名册总数',num(c?.expectedListed)],
+   ['名册内缺报',num(c?.listedWithoutSource)],['名册外股票',num(c?.outsideListing,' 只')],['名册外返回行数',num(c?.outsideRows,' 行')],
+   ['全批收到的行情行数',num(c?.receivedRows)],['全批无效报价数',num(c?.invalidQuote)],
+   ['全批合格报价数',num(c?.eligibleQuotes)],['分板后缺必需指标股票数',num(c?.missingInputs)]);
+ }
  if(def[0]==='auction'){
   const a=data.auctionEvidence;
   items.push(['竞价归属日',text(dateOf(a?.auctionDay))],['行情归属日',text(dateOf(a?.stockSnapshotDay))],
@@ -682,6 +690,8 @@ function poolReceipt(data,def,box){
  if(def[0]==='shortline')items.push(['生成时间',stamp(data.generatedAt)],['择时',text(data.timing?.label||data.timing?.status)],['周期',text(data.cycle?.label||data.cycle?.stage)]);
  const detail=document.createElement('details');detail.id='poolReceipt';
  detail.innerHTML='<summary>查看来源、快照与扫描范围</summary>'+kv(items)+'<p>来源记录不等于逐股有效覆盖。缺档时不能判作零命中。</p>';
+ if(def[0]==='intraday')detail.innerHTML+='<p>'+(data.momentumScope?.rosterHash?
+  '名册外股票不参与筛选，也不计入无效报价。':'本池缺少同日名册核对回执，不能据此判断覆盖率。')+'本次统计未做全市场认证。</p>';
  if(['quant','intraday'].includes(def[0])){
   const groups=data.sectorView;
   const valid=Number.isSafeInteger(data.asOf)&&data.asOf>0&&data.asOf<=Date.now()&&Array.isArray(groups)&&groups.length>0&&groups.length<=4&&!data.boardFallback&&
