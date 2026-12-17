@@ -4,7 +4,8 @@ const fs = require('node:fs'),
   path = require('node:path');
 const S = require('./research-workspace-store');
 const { createTradingCalendar } = require('./trading-calendar');
-const L = require('./learning-profile-registry');
+// Each journal request starts a separate worker. Load strategy validation only
+// for proposal and validation, never on ordinary reads or reconciliation.
 const {projectConfirmedPositions,securityOf} = require('./confirmed-position-projection');
 const FLAGS = {
   ...S.FLAGS,
@@ -711,7 +712,7 @@ function execute(root, input, options = {}) {
       object(input.parameters, ['learningConfig', 'selectionPolicy']);
       data.reviewId = p.review.id;
       data.hypothesis = text(input.hypothesis, 1000);
-      data.parameters = L.config(input.parameters);
+      data.parameters = require('./learning-profile-registry').config(input.parameters);
       data.protocol = protocol(input.protocol, now);
       // Each immutable experiment gets a fresh future validation/holdout span.
       // Reopening a review cannot erase a previously read holdout.
@@ -743,6 +744,7 @@ function execute(root, input, options = {}) {
         ...c.protocol,
         candidates: [{ id: 'candidate', parameters: c.parameters }],
       };
+      const L = require('./learning-profile-registry');
       const evaluation = L.validation(source, plan),
         holdout = L.holdout(source, plan, evaluation);
       data.candidateId = c.id;

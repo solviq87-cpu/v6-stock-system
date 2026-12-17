@@ -253,3 +253,16 @@ test('workspace adapter retries only explicit congestion, never a denied, malfor
  assert.equal((await retry('/api/research/stock-observations',{},signal)).ok,true);
  assert.equal(attempts,2);
 });
+
+test('manual sample tab retries refused reads only, never journal submissions',async()=>{
+ const {createWorkspaceReader}=await load();
+ const url='/api/research/manual-loop',signal=new AbortController().signal;
+ for(const method of ['GET','POST']){
+  let attempts=0;
+  const failure=Object.assign(Error('busy'),{status:503,body:{code:'WORKSPACE_BUSY'}});
+  const read=createWorkspaceReader(async()=>{if(!attempts++)throw failure;return {ok:true};});
+  if(method==='GET')assert.equal((await read(url,{method},signal)).ok,true);
+  else await assert.rejects(read(url,{method,body:{action:'fill'}},signal),e=>e===failure);
+  assert.equal(attempts,method==='GET'?2:1);
+ }
+});

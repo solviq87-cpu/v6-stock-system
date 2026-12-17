@@ -477,7 +477,7 @@ export function createWorkspaceReader(api){
   const url=new URL(path,globalThis.location?.href||'http://localhost/');
   const busy422=['/api/research/public-sectors','/api/research/stock-memory','/api/research/stock-observations'].includes(url.pathname);
   const eligible=(opts.method||'GET').toUpperCase()==='GET'&&opts.body==null&&!url.searchParams.has('export')&&
-   (busy422||['/api/research/workspace','/api/research/shortline','/api/research/evidence-workbench','/api/research/evolution'].includes(url.pathname));
+   (busy422||['/api/research/workspace','/api/research/manual-loop','/api/research/shortline','/api/research/evidence-workbench','/api/research/evolution'].includes(url.pathname));
   for(let i=0;;i++){
    const delay=eligible?retryAt-performance.now():0;
    if(delay>0)await wait(Math.ceil(delay),signal);
