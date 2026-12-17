@@ -956,17 +956,28 @@ function wireHistory(code,rows,volumeMAUnit){
   body.textContent=date?'核对日线…':'';
   if(!date)return;
   try{
-   const data=await api('/api/kline-marks?code='+code+'&date='+date);
+   let data=null;
+   try{data=await api('/api/kline-marks?code='+code+'&date='+date);}catch{}
    if(t!==focusTurn||turn!==request)return;
-   if(data.code!==code||dateOf(data.asOf)!==date||dateOf(data.focus?.date)!==date||typeof data.focus?.brief!=='string')throw Error();
    const bar=rows.find(row=>row.date===date);
    if(!bar)throw Error();
+   // A second request can observe a revised adjusted bar on the same day.
+   // Never bind that explanation to the previously loaded chart.
+   const anchor=data?.focusBar;
+   const equal=data?.ok===true&&data.code===code&&dateOf(data.asOf)===date&&dateOf(data.focus?.date)===date&&
+    data.priceBasis==='qfq'&&anchor?.date===date&&[anchor.code,anchor.symbol,data.focus.code,data.focus.symbol].every(v=>v==null||v===code)&&
+    ['open','close','high','low','volumeShares','amountYuan','turnover','periodComplete','adjustedPreviousClose','changeBasis','chg','pct','amp']
+     .every(key=>anchor[key]===bar[key]);
+   const brief=equal&&typeof data.focus.brief==='string'&&data.focus.brief.trim()?
+    data.focus.brief+' · '+(data.flowWhy||'仅展示当日简析'):
+    data?.ok===true&&!equal?'简析与图表的证券、日期或价量口径不一致，待核对。下列仅为原图表记录。':
+    '简析暂不可用，保留已加载日线。恢复后可重新选择日期。';
    const metrics=[['开盘',num(bar.open,' 元')],['最高',num(bar.high,' 元')],['最低',num(bar.low,' 元')],['收盘',num(bar.close,' 元')],
     ['成交量',num(bar.volumeShares,' 股')],['日线实际成交额',num(bar.amountYuan,' 元')],['日线换手率',num(bar.turnover,'%')],
     ...[5,10,20].map(n=>[n+' 日均量',num(volumeMAUnit==='shares'&&bar.periodComplete===true?bar['volumeMA'+n]:null,' 股')])];
    if(bar.changeBasis==='qfq-adjacent-session')metrics.push(['前一交易日收盘',num(bar.adjustedPreviousClose,' 元')],
     ['涨跌额',num(bar.chg,' 元')],['涨跌幅',num(bar.pct,'%')],['振幅',num(bar.amp,'%')]);
-   body.innerHTML='<p>'+text(date)+(bar.periodComplete===true?'':' · 未确认完整，仅供查档')+' · '+text(data.focus.brief)+' · '+text(data.flowWhy||'仅展示当日简析')+'</p>'+
+   body.innerHTML='<p>'+text(date)+(bar.periodComplete===true?'':' · 未确认完整，仅供查档')+' · '+text(brief)+'</p>'+
     '<p>日线前复权 · 均量含当日 · 涨跌幅及振幅以相邻交易日前复权收盘为分母 · 金额排除估算值</p>'+kv(metrics);
    const q=detailQuote;
    if(q?.code===code&&q.tradeDate===date&&q.priceBasis==='unadjusted'&&q.quoteSource&&bar.periodComplete===true&&

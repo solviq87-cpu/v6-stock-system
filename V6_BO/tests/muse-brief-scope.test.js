@@ -54,3 +54,25 @@ test('Muse trend readout requires the same stock, cutoff and rounded total for t
  days[0].retrievedAt=quoteAt+1;
  assert.ok(!read(r).includes('eastmoney'));
 });
+
+test('Muse keeps the original daily chart during brief outage and refuses a revised anchor or a late selection',async()=>{
+ const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+ const select={replaceChildren(){},add(){}},body={},code='000586',date='2026-12-16';
+ const bar={date,close:10.24,low:10,open:10.1,high:10.45,volumeShares:0,periodComplete:true};
+ const original={ok:true,code,priceBasis:'qfq',asOf:date,focusBar:{...bar},focus:{date,brief:'same-bar'}};
+ const ctx={$:s=>s==='#focusDate'?select:body,Option:class{},request:1,api:async()=>original,
+  dateOf:v=>v,text:String,num:String,kv:JSON.stringify};
+ vm.runInNewContext(ui.slice(ui.indexOf('let focusTurn='),ui.indexOf('function wireTrackingArchive(')),ctx);
+ ctx.wireHistory(code,[bar],'shares');select.value=date;await select.onchange();
+ assert.match(body.innerHTML,/same-bar/);
+ for(const patch of [{priceBasis:'raw'},{code:'000585'},{asOf:'2026-12-17'},
+   {focusBar:{...bar,close:10.25}},{focusBar:{...bar,volumeShares:null}},{focusBar:{...bar,symbol:'000585'}}]){
+  ctx.api=async()=>({...original,...patch});await select.onchange();
+  assert.doesNotMatch(body.innerHTML,/same-bar/);assert.match(body.innerHTML,/待核对/);assert.match(body.innerHTML,/10.24/);
+ }
+ ctx.api=async()=>{throw Error('offline')};await select.onchange();
+ assert.match(body.innerHTML,/简析暂不可用/);assert.match(body.innerHTML,/10.24/);
+ let done;ctx.api=()=>new Promise(resolve=>{done=resolve});
+ const prior=select.onchange();ctx.request++;body.innerHTML='different-stock';done(original);await prior;
+ assert.equal(body.innerHTML,'different-stock');
+});

@@ -2265,3 +2265,5 @@ POOL01 C03 仅隔离预览。共享展示快照新增可选 candidateProof，仅
 REVIEW12 MD26 C37 仅隔离。配套 server.js、nextplan.js、fund-history-cache、Nova market.js 与 muse-live.js、sw.js，未改正式入口或阈值。旧包 93e50b6 不用于次日计划、零流向或主线成分缺失判定。回退保留原始快照，禁以历史区间参与。未作生产发布、发信或交易。
 
 MD02 MD07 MD09 仅隔离 em.js 与 server.js 同步。058f1cc 及之前禁用于备用源异常下的全市场判定。回退时暂停相关判定并保留主备回执及原名册，重核无越界、冲突、重复请求后才可恢复。未切生产。
+
+C06 MD11 仅隔离 Muse 的 muse-live.js。旧版 f410234 及以前不据独立简析作同股同日判断。预览保留原始 K 线，简析与图表冲突或接口故障须单独核验。未改正式入口。
