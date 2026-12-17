@@ -29180,10 +29180,17 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       _btTok = _btTok || ((u.searchParams && u.searchParams.get('token')) || '');
       if (!requireEditor(res, _btTok, req)) return;
     }
-    if (S.backtestPending) return json(res, { pending: true });
+    if(req.method!=='POST'){
+      res.writeHead(405,{'Allow':'POST','Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'请使用 POST 启动回测'}));
+    }
+    if (S.backtestPending) return json(res,{pending:true,runId:S.backtestPendingId,reused:true});
+    const runId=require('node:crypto').randomUUID();
+    S.backtestPendingId=runId;
+    S.backtestFailureId=null;
     S.backtestPending = true;
     S.backtestErr = '';   // ⛔ 新一轮必须先清掉上一轮的失败态，否则本次明明在跑、前端却先收到上次的报错
-    json(res, { pending: true });
+    json(res,{pending:true,runId,reused:false});
     // ⛔⛔ 2026-10-22 ju 轮自查修复：原写法在本处理器里【同步】跑完整个回测 —— 全市场约 5000 只
     //    ×35 个交易日≈17.5 万次评分，实测把事件循环堵死 3 分钟：那 3 分钟里 /api/state、
     //    /api/mobile-digest、SSE 全部排队，线上观看设备看到的就是「面板卡死」；冒烟测试
@@ -29202,10 +29209,14 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         const settledRows=require('./src/core/kline-source-continuity').createSettledDailyResearchFilter(inputAsOf);
         let excludedBars=0;
         const admitBacktest=(code,name,snapshot)=>{
-          const rows=settledRows(snapshot);
+          const sameStock=row=>['code','symbol'].every(k=>row?.[k]==null||row[k]===code);
+          const settled=settledRows(snapshot);
+          const rows=sameStock(snapshot)&&settled.every(sameStock)?settled:[];
           excludedBars+=Math.max(0,(snapshot?.rows?.length||0)-rows.length);
           if(rows.length<45)return false;
-          universe.push({code,name,rows});_seen.add(code);return true;
+          const label=value=>typeof value==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(value)?value:null;
+          universe.push({code,name,rows,source:label(snapshot.src||snapshot.provider),adjust:label(snapshot.adjust||snapshot.priceBasis),
+            observedAt:snapshot.receivedAt??snapshot.observedAt??null});_seen.add(code);return true;
         };
         let examined=0;
         for (const [code, k] of S.klines) {
@@ -29232,6 +29243,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         S.backtest.inputQuality={asOf:inputAsOf,eligibleStocks:universe.length,excludedBars,
           scope:'settled-original-observations-only',providerFinalityCertified:false};
         S.backtestRecordedAt=Date.now();
+        S.backtestResultId=runId;
         console.log('[backtest] 完成', S.backtest.总样本, '样本');
       } catch (e) {
         // ⛔ 2026-10-06 补（本轮角度：pending 承诺必须有收尾）：
@@ -29242,19 +29254,25 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         //    而前端那个 setInterval **没有次数上限**，会每 3 秒打一次直到关页面。
         //    现在把原因挂到 S.backtestErr，由 result 接口一并回给前端去收尾；
         //    同时进推送流水发声（与趋势扫描等后台任务同一通道，_test_pending_promise 钉住）。
+        S.backtestFailureId=runId;
         S.backtestErr = (e && e.message) || String(e);
         pushLog('❌ 回测失败', '═══ 🧪 回测 ═══', { error: S.backtestErr });
         console.error('[backtest]', S.backtestErr);
       } finally {
+        S.backtestPendingId=null;
         S.backtestPending = false;   // 异常也不能让 pending 永久悬着（重启归零兜底，但这一轮要当场收尾）
       }
     })();
     return;
   }
   // ⛔ 失败时 S.backtest 里是上一次的成绩，绝不能再原样回给前端冒充本次结果
-  if (p === '/api/backtest/result') return json(res, (S.backtest && !S.backtestErr)
-    ? {...S.backtest,recordedAt:S.backtestRecordedAt||null,pending:!!S.backtestPending}
-    : { pending: !!S.backtestPending, empty: true, error: S.backtestErr || '' });
+  if (p === '/api/backtest/result') {
+    res.setHeader('Cache-Control','no-store');
+    const pending=!!S.backtestPending,pendingRunId=pending?S.backtestPendingId||null:null;
+    return json(res,(S.backtest&&!S.backtestErr)
+      ? {...S.backtest,runId:S.backtestResultId||null,recordedAt:S.backtestRecordedAt||null,pending,pendingRunId}
+      : {pending,pendingRunId,runId:null,failedRunId:S.backtestFailureId||null,empty:true,error:S.backtestErr||''});
+  }
   // FAYO owns every current product entry; former documents are recovery-only.
   const fayoEntries = new Set(['/', '/m', '/index.html', '/mobile.html', '/picks.html', '/auction-picks.html', '/research.html', '/model-library.html', '/v6-studio.html', '/v6-matches.html', '/v6-research.html', '/v6-validation.html', '/v6-paper.html', '/v6-market-radar.html', '/reference-dashboard.html', '/nova/']);
   if (fayoEntries.has(p)) p = '/nova/tianshu.html';

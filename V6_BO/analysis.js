@@ -17,6 +17,10 @@ function calcProfitRatio(rows) {
   };
   const recent = rows.slice(-90);
   for (const r of recent) {
+    if (!r || ![r.open,r.high,r.low,r.close].every(p=>Number.isFinite(p) && p>0)
+        || r.low>Math.min(r.open,r.close) || r.high<Math.max(r.open,r.close)) return null;
+    if (!Number.isFinite(r.turnover) || r.turnover < 0) return null;
+    if (r.turnover === 0) continue;
     const t = Math.min(Math.max(r.turnover, 0.1), 100) / 100; // 换手比例
     const avg = (r.open + r.close + r.high + r.low) / 4;
     const remain = 1 - t;
@@ -248,24 +252,29 @@ function scoreStock(o) {
   //    现在 3连阳且累计温和(<=12%)才拿满档；3连阳但累计过大只留基础分
   //    （降温不是判死：仍高于 2 阳档，更高于 0）。
   const last3 = rows.slice(-3);
-  const upDays = last3.filter(r => r.pct > 0).length;
-  const cum3 = last3.reduce((a, r) => a + (Number(r.pct) || 0), 0);
-  detail['3日上涨'] = `${upDays}/3` + (upDays >= 3 ? `·累${cum3.toFixed(1)}%` : '');
-  s += upDays >= 3 ? (cum3 <= 12 ? 10 : 4) : upDays === 2 ? 6 : 0;
-  avail += 10;
-  if (rows.length < 3) partial.push(`近3日上涨（仅${rows.length}日，满窗需3日）`);
-  // 2. 涨幅温和 ≤7%（涨停首板放行给一半分）
-  const maxPct3 = Math.max(...last3.map(r => r.pct));
-  if (maxPct3 <= 7) s += 8;
-  else if (maxPct3 <= 9.9) s += 4;
-  avail += 8;
-  detail['3日最大涨幅'] = `${maxPct3.toFixed(1)}%`;
+  if (last3.every(r=>Number.isFinite(r.pct))) {
+    const upDays = last3.filter(r => r.pct > 0).length;
+    const cum3 = last3.reduce((a, r) => a + r.pct, 0);
+    detail['3日上涨'] = `${upDays}/3` + (upDays >= 3 ? `·累${cum3.toFixed(1)}%` : '');
+    s += upDays >= 3 ? (cum3 <= 12 ? 10 : 4) : upDays === 2 ? 6 : 0;
+    avail += 10;
+    if (rows.length < 3) partial.push(`近3日上涨（仅${rows.length}日，满窗需3日）`);
+    // 2. 涨幅温和 ≤7%（涨停首板放行给一半分）
+    const maxPct3 = Math.max(...last3.map(r => r.pct));
+    if (maxPct3 <= 7) s += 8;
+    else if (maxPct3 <= 9.9) s += 4;
+    avail += 8;
+    detail['3日最大涨幅'] = `${maxPct3.toFixed(1)}%`;
+  } else {
+    missing.push('3日上涨','3日最大涨幅');
+    detail['3日上涨']=detail['3日最大涨幅']='未知';
+  }
   // 3. 获利筹码
-  const pr = profitRatio == null ? 0 : profitRatio * 100;
-  detail['获利筹码'] = `${pr.toFixed(0)}%`;
+  const pr = Number.isFinite(profitRatio) ? profitRatio * 100 : null;
+  detail['获利筹码'] = pr===null?'未知':`${pr.toFixed(0)}%`;
   // ⛔ 获利盘算不出来（K线不足 5 根）时这一项**不计入 avail**，而不是按 0 计分：
   //    按 0 计 = 悄悄扣掉 15 分还装作判过了。
-  if (profitRatio == null) missing.push('获利筹码');
+  if (pr === null) missing.push('获利筹码');
   else { avail += 15; s += pr >= 85 ? 15 : pr >= 70 ? 11 : pr >= 50 ? 6 : 0; }
   // 4. 两日换手排名（gm 轮：15→12 分，权重让给第 9 项「近5日涨停基因」）
   const rk = Number.isFinite(turnoverRank2d) && turnoverRank2d > 0 ? turnoverRank2d : null;
@@ -274,9 +283,11 @@ function scoreStock(o) {
   else { s += rk <= 100 ? 12 : rk <= 300 ? 7 : rk <= 600 ? 4 : 0; avail += 12; }
   // 5. 90日涨停次数（gm 轮：15→9 分。它回答「这只票历史有没有股性」；
   //    而实测「近5日涨停」的次日涨停率约40%，是最强单一因子，回答「现在正不正在风头上」）
-  detail['90日涨停'] = `${zt90}次`;
-  s += zt90 >= 3 ? 9 : zt90 === 2 ? 6 : zt90 === 1 ? 3 : 0;
-  avail += 9;
+  if(Number.isSafeInteger(zt90)&&zt90>=0){
+    detail['90日涨停'] = `${zt90}次`;
+    s += zt90 >= 3 ? 9 : zt90 === 2 ? 6 : zt90 === 1 ? 3 : 0;
+    avail += 9;
+  }else{detail['90日涨停']='未知';missing.push('90日涨停基因');}
   // 窗口不足 90 根时，这一项算的是「N 日内涨停几次」而不是「90 日内」—— 天然偏低
   if (rows.length < 90) partial.push(`90日涨停基因（仅${rows.length}日窗口，满窗需90日）`);
   // 6. 主力资金
@@ -285,13 +296,20 @@ function scoreStock(o) {
   if (mp === null) missing.push('主力净占比');
   else { s += mp > 0 ? 6 : 0; s += mp >= 10 ? 8 : mp >= 5 ? 5 : 0; avail += 14; }
   // 7. 当日涨幅处于后排蓄势区(2~7%)更适合跟风
-  if (pct >= 2 && pct <= 7) s += 10; else if (pct > 0 && pct < 2) s += 5;
-  avail += 10;
+  if (Number.isFinite(pct)) {
+    if (pct >= 2 && pct <= 7) s += 10; else if (pct > 0 && pct < 2) s += 5;
+    avail += 10;
+  } else missing.push('当日涨幅');
   // 8. 换手温和不过热
   const t1 = rows[rows.length - 1].turnover;
-  if (t1 >= 3 && t1 <= 20) s += 5;
-  avail += 5;
-  detail['今日换手'] = `${t1.toFixed(1)}%`;
+  if (Number.isFinite(t1) && t1 >= 0) {
+    if (t1 >= 3 && t1 <= 20) s += 5;
+    avail += 5;
+    detail['今日换手'] = `${t1.toFixed(1)}%`;
+  } else {
+    detail['今日换手']='未知';
+    missing.push('今日换手');
+  }
   // 9. 近5日涨停基因（gm 轮新增，10 分）
   // 实测依据：近5日板过的票次日涨停率约40%，是单一因子里的最强者；
   // 90日窗口回答「历史有没有股性」，这一项回答「现在正不正在风头上」。
@@ -302,7 +320,7 @@ function scoreStock(o) {
     s += zt5 >= 2 ? 10 : zt5 === 1 ? 6 : 0;
     avail += 10;
     if (rows.length < 5) partial.push(`近5日涨停基因（仅${rows.length}日，满窗需5日）`);
-  } else missing.push('近5日涨停基因');
+  } else { missing.push('近5日涨停基因');detail['近5日涨停']='未知'; }
   // 10. 量能结构：缩量 vs 爆量（gm 轮新增，5 分）
   // 实测依据：缩量首板晋级率 20.3% vs 放量首板 15.1%；且 A股短期反转下
   // 「爆量」是情绪高潮（接力资金已经进场、分歧巨大），不是强势信号。
@@ -372,9 +390,9 @@ function* backtestSteps(universe, tradingDaysBack = 40) {
       const day = String(d.date || '').replace(/-/g, '');
       if (/^\d{8}$/.test(day)) days.add(day);
       const pr = calcProfitRatio(hist);
-      const zt90 = hist.slice(-90).filter(r => isLimitUp(st.code, st.name, r.pct)).length;
-      // gm 轮：近5日涨停基因（与实盘同一把尺子，回测才量得出新因子到底有没有用）
-      const zt5 = hist.slice(-5).filter(r => isLimitUp(st.code, st.name, r.pct)).length;
+      const countLimits=window=>window.every(r=>Number.isFinite(r.pct))?
+        window.filter(r=>isLimitUp(st.code,st.name,r.pct)).length:null;
+      const zt90=countLimits(hist.slice(-90)),zt5=countLimits(hist.slice(-5));
       // 没有历史全市场横截面排名，不能用绝对换手编造排名；资金仅接受当时可得证据。
       const cutoff = /^\d{8}$/.test(day) ? Date.parse(day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6,8)+'T15:00:00+08:00') : null;
       const fundsKnown = Number.isFinite(d.mainPct) && Number.isFinite(d.fundsKnownAt) &&
@@ -387,7 +405,8 @@ function* backtestSteps(universe, tradingDaysBack = 40) {
       const hit = isLimitUp(st.code, st.name, next.pct) || next.pct >= 5;
       const bk = sc >= 80 ? '80-100' : sc >= 60 ? '60-79' : sc >= 40 ? '40-59' : '0-39';
       buckets[bk].n++; if (hit) buckets[bk].hit++;
-      perDay.push({ date: d.date, code: st.code, name: st.name, score: sc, scoreBasis: score.basis, nextPct: next.pct, hit });
+      perDay.push({ date: d.date, code: st.code, name: st.name, score: sc, scoreBasis: score.basis, scoreDetail:score.detail,
+        source:st.source??null,adjust:st.adjust??null,observedAt:st.observedAt??null,nextDate:next.date,nextPct: next.pct, hit });
     }
     yield;   // 每只票算完让出一次（异步版的让出点；同步版只是空转一次，代价可忽略）
   }
