@@ -124,7 +124,8 @@ function poolRenderers(now=evaluatedAt+1000){
   reviewDate:d=>d.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3')};
  const between=(s,start,end)=>s.slice(s.indexOf(start),s.indexOf(end,s.indexOf(start)));
  vm.runInNewContext(between(chart,'var $=','function bar(')+between(ui,'const main=','const catalog=')+
-  between(ui,'function dateOf(','function review(')+between(ui,'function fourteenReadout(','function reviewGroupCoverage(')+
+  between(ui,'function dateOf(','function review(')+between(ui,'function archivedLevel(','function selectPool(')+
+  between(ui,'function fourteenReadout(','function reviewGroupCoverage(')+
   between(ui,'function sameAnalysisHistory(','async function detail('),scope);
  return scope;
 }
@@ -222,10 +223,10 @@ test('Muse rejects inverted verdicts even when the pass flag and verdict agree w
  }
 });
 
-function closingRulesFixture(sector=null){
+function closingRulesFixture(sector=null,boardFields={limitUpCount:null}){
  const close=Date.parse(poolDay+'T15:00:00+08:00'),historyReceivedAt=close+600000;
  const {closedRulesPanel}=poolRenderers(historyReceivedAt+10000);
- const base=fourteenStock({limitUpCount:null},sector),code=base.code;
+ const base=fourteenStock(boardFields,sector),code=base.code;
  const quote={code,tradeDate:poolDay,price:base.price,quoteRecordId:'close-id',quoteAt:close,receivedAt:close+500,quoteSource:'腾讯'};
  const receipt={...base,status:'available',retrospective:true,canTrade:false,canNotify:false,canTrain:false,
   quoteAt:quote.quoteAt,receivedAt:quote.receivedAt,quoteRecordId:quote.quoteRecordId,inputSource:quote.quoteSource,
@@ -259,6 +260,52 @@ test('Muse close-only rules require the original closing quote and the matching 
  ]){
   assert.match(rejected,/未能对齐|暂不展示/);
   assert.doesNotMatch(rejected,/原始判定值|close-id/);
+ }
+});
+
+test('Muse stock archive keeps original Eastmoney window days separate from continuous boards',()=>{
+ const {archivedLevel,archiveBoardReadout,kv}=poolRenderers();
+ const entry={src:'em',limitUpCount:2,streak:8,breakCount:0};
+ const html=kv(archiveBoardReadout(entry));
+ assert.match(html,/连续板位(?:<[^>]*>)*2 连板/);
+ assert.match(html,/原始统计区间(?:<[^>]*>)*8 天/);
+ assert.doesNotMatch(html,/8 板/);
+ assert.match(kv(archiveBoardReadout({...entry,limitUpCount:1})),/连续板位(?:<[^>]*>)*首板/);
+ assert.match(kv(archiveBoardReadout({...entry,limitUpCount:null})),/连续板位(?:<[^>]*>)*板位未知/);
+ assert.match(kv(archiveBoardReadout({...entry,streakCont:false})),/连续板位(?:<[^>]*>)*板位未知/);
+ assert.match(kv(archiveBoardReadout({...entry,streak:null})),/原始统计区间(?:<[^>]*>)*未知/);
+ assert.doesNotMatch(kv(archiveBoardReadout({...entry,src:'cls'})),/原始统计区间|8 天/);
+ for(const patch of [{streak:1},{streak:0},{streak:2.5},{streak:'8'}]){
+  const rejected=kv(archiveBoardReadout({...entry,...patch}));
+  assert.equal(archivedLevel({...entry,...patch}),'unknown');
+  assert.match(rejected,/连续板位(?:<[^>]*>)*板位未知/);
+  assert.match(rejected,/原始统计区间(?:<[^>]*>)*待核对/);
+  assert.doesNotMatch(rejected,/2 连板|8 天/);
+ }
+});
+
+test('Muse closing board reads the original continuous boards, window days and observed zero openings',()=>{
+ const boardFields={limitUpCount:2,breakCount:0,sealAmount:176236318,amount:600000000};
+ const {code,close,receipt,render}=closingRulesFixture(null,boardFields);
+ const board={code,source:'eastmoney',tradeDate:poolDay,price:receipt.price,receivedAt:close+30000,...boardFields,windowDays:8};
+ const show=(nextBoard,items=receipt.items)=>render({fourteenReview:{...receipt,board:nextBoard,items}});
+ const html=show(board);
+ assert.match(html,/连板数(?:<[^>]*>)*2 板/);
+ assert.match(html,/原始统计区间(?:<[^>]*>)*8 天/);
+ assert.match(html,/开板次数(?:<[^>]*>)*0 次/);
+ assert.match(html,/11 · 排除4连板以上 · 命中<\/b><br>2板，未超限/);
+ assert.doesNotMatch(html,/8 板|8板，/);
+ assert.match(show({...board,windowDays:null}),/原始统计区间(?:<[^>]*>)*未知/);
+ for(const patch of [{windowDays:1},{windowDays:0},{windowDays:2.5},{windowDays:'8'},{limitUpCount:-1},{breakCount:0.5}]){
+  const rejected=show({...board,...patch});
+  assert.match(rejected,/未能对齐/);
+  assert.doesNotMatch(rejected,/原始判定值/);
+ }
+ const withVal=(id,val)=>receipt.items.map(item=>item.i===id?{...item,val}:item);
+ for(const rejected of [show(null),show({...board,limitUpCount:null}),
+  show(board,withVal(11,8)),show(board,withVal(9,{lb:8,brk:0})),show(board,withVal(9,{lb:2,brk:1}))]){
+  assert.match(rejected,/第 9、11 条与原始涨停记录未能对齐/);
+  assert.doesNotMatch(rejected,/原始判定值/);
  }
 });
 
@@ -395,4 +442,75 @@ test('server date, collection time and retained date stay independent even after
  assert.match(read({...s,dashboard:{},snapshotDay:null}),/快照日期 未提供 · 面板采集 未知/);
  assert.match(read({...s,snapshotDay:'2026-12-19',dashboard:{observedAt:86}}),/日期异常，待核对 · 面板采集 时点异常，待核对/);
  assert.match(read({...s,marketClock:{...s.marketClock,trading:true},sessionRole:'edit'}),/交易时段内.*编辑身份（本页只读）/);
+});
+
+function museNavigation(){
+ const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+ const slice=(start,end)=>ui.slice(ui.indexOf(start),ui.indexOf(end,ui.indexOf(start)));
+ const entries=[null],animations=[],renders=[],nodes={};
+ let position=0,backCalls=0,key=0;
+ const scope={
+  cur:'command',navStack:[],scrollY:0,current:'',origin:null,request:0,chartTurn:0,focusTurn:0,refreshTurn:0,
+  poolQuery:'',poolGroup:'',poolLevel:'',poolOrder:'original',selectedPool:'limits',moduleId:null,
+  moduleFlight:null,poolFlight:null,selectionFlight:null,selection:[],
+  crypto:{getRandomValues:values=>values.fill(++key)},
+  history:{
+   replaceState(state){entries[position]=structuredClone(state)},
+   pushState(state){entries.splice(++position,entries.length,structuredClone(state))},
+   back(){backCalls++}
+  },
+  main:{scrollTop:0,replaceChildren(){renders.push('cleared')}},
+  $:selector=>nodes[selector]??={value:'',replaceChildren(){}},
+  closeKlineFull(){},closeSearch(){},closeSheet(){},renderNav(){},openSearch(){},scrollTo(){},poll(){},
+  requestAnimationFrame:fn=>animations.push(fn),render:()=>renders.push(scope.cur),detail:code=>renders.push(code),
+  valid:code=>/^\d{6}$/.test(code)
+ };
+ vm.runInNewContext(slice('let navigationKey=','function dateOf(')+slice('function selectPool(','async function mountSelection(')+
+  slice('function openStock(','function analysisPanel(')+'\nresetNavigation();navigationReady=true;',scope);
+ return {scope,entries,renders,animations,backCalls:()=>backCalls,travel(to){position=to;scope.onNavigationPop({state:entries[to]})},
+  restart(){vm.runInNewContext('clearNavigationContext();resetNavigation();go("command",true)',scope)}};
+}
+
+test('Muse browser Back, Forward and page return share one stack and restore pool filters',()=>{
+ const {scope,entries,animations,travel,backCalls}=museNavigation();
+ scope.selectPool('limits');
+ Object.assign(scope,{poolQuery:'002045',poolGroup:'通信设备',poolLevel:'2',poolOrder:'sealAmount',
+  selection:[{code:'002045',fromPool:'涨停图谱',privateFact:'hidden'}]});
+ scope.main.scrollTop=420;
+ scope.openStock('002045','pool');
+ assert.equal(scope.cur,'stock');assert.equal(scope.origin.privateFact,'hidden');
+ assert.equal(entries.length,3);
+ for(const [index,entry] of entries.entries()){
+  assert.deepEqual(Object.keys(entry).sort(),['muse','position']);
+  assert.equal(entry.position,index);
+  assert.equal(entry.muse,entries[0].muse);
+ }
+ assert.doesNotMatch(JSON.stringify(entries),/002045|通信设备|涨停图谱|hidden/);
+ travel(1);animations.shift()();
+ assert.equal(scope.cur,'pick');assert.equal(scope.main.scrollTop,420);
+ assert.deepEqual([scope.poolQuery,scope.poolGroup,scope.poolLevel,scope.poolOrder],['002045','通信设备','2','sealAmount']);
+ travel(2);assert.equal(scope.cur,'stock');assert.equal(scope.origin.privateFact,'hidden');
+ scope.goBack();scope.goBack();assert.equal(backCalls(),1);assert.equal(scope.cur,'stock');
+ travel(1);assert.equal(scope.cur,'pick');assert.equal(scope.navStack.length,1);
+ scope.go('market');assert.equal(entries.length,3);assert.equal(scope.cur,'market');
+ travel(0);assert.equal(scope.cur,'command');
+ scope.goBack();assert.equal(backCalls(),1);
+});
+
+test('Muse stale browser history after refresh or identity reset cannot restore prior content or repaint a late frame',()=>{
+ const {scope,entries,renders,animations,travel,restart}=museNavigation();
+ scope.selectPool('limits');scope.openStock('002045',{code:'002045',radar:true});
+ const stale=entries[2];
+ travel(1);const previousScroll=animations.at(-1);
+ restart();assert.notEqual(entries[1].muse,stale.muse);
+ scope.main.scrollTop=17;previousScroll();assert.equal(scope.main.scrollTop,17);
+ travel(2);assert.equal(scope.cur,'command');assert.equal(scope.origin,null);assert.equal(scope.current,'');
+ assert.equal(entries.length,3);assert.equal(scope.navStack.length,0);
+ scope.openStock('002046',{code:'002046',radar:true});
+ const before=scope.request;
+ scope.retireNavigation();scope.retireNavigation();
+ assert.ok(scope.request>before);assert.equal(scope.origin,null);
+ const atReset=renders.length;
+ travel(1);scope.openStock('002045');scope.goBack();
+ assert.equal(renders.length,atReset);assert.equal(scope.current,'');
 });

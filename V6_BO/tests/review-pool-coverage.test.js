@@ -96,3 +96,47 @@ test('close comparison separates archived membership from confirmed overlap and 
  assert.equal(compareClosingLimits({...base,day:'2026-12-16'}),null);
  assert.equal(compareClosingLimits({...base,roster:{...base.roster,changes:{status:'differences-pending'}}}),null);
 });
+
+test('closing comparison reads only the dated EM child receipt, including a complete source in a partial union',()=>{
+ const {compareClosingLimits}=require('../src/core/limit-up-supplement');
+ const {mergeLimitReviewPools}=require('../src/core/limit-review-pool');
+ const day='2026-12-17',at=Date.parse(day+'T15:30:00+08:00');
+ const rows=['600001','600002'].map(code=>({code,tradeDate:day,priceBasis:'unadjusted',quoteSource:'tencent',
+  price:11,preClose:10,volume:100,quoteAt:at-1000,receivedAt:at}));
+ const roster={day,codes:new Set(rows.map(r=>r.code)),listedDates:new Map(rows.map(r=>[r.code,'2020-01-01']))};
+ const em={...rows[0],src:'em',sourceTradeDate:day,sourceDateStatus:'matched'};
+ const base={eastmoneyRows:[em],eastmoneyMeta:{receivedAt:at,totalCount:1},tradeDate:day};
+ const run=(pool,stocks=rows)=>compareClosingLimits({day,rows:stocks,roster,receivedAt:at,now:at,minimumListingDays:8,
+  providerMeta:pool.meta,providerRows:pool.rows,derive:(all,src)=>all.filter(r=>!src.some(s=>s.code===r.code))});
+ const partial=mergeLimitReviewPools(base);
+ const all=mergeLimitReviewPools({...base,cls:{status:'available',source:'cls',complete:true,tradeDate:day,receivedAt:at,
+   totalCount:1,fetchedCount:1,uniqueCount:1,items:[{...em,src:'cls'}]}});
+ assert.equal(partial.meta.providerComplete,false);assert.equal(all.meta.providerComplete,true);
+ for(const pool of [partial,all]){
+  assert.equal(pool.meta.totalCount,null);
+  const x=run(pool);
+  assert.equal(x?.reported,1);assert.equal(x.matched,1);assert.equal(x.providerReceivedAt,at);
+  assert.equal(x.fullMarketCertified,false);assert.equal(x.canNotify,false);
+  assert.deepEqual(x.extra.map(r=>r.code),['600002']);
+  const patchSource=patch=>({...pool,meta:{...pool.meta,sources:[{...pool.meta.sources[0],...patch},...pool.meta.sources.slice(1)]}});
+  for(const patch of [{status:'unavailable'},{tradeDate:'2026-12-16'},{totalCount:0},{receivedAt:at-1},
+    {providerComplete:false},{receivedAt:at+1},{source:'cls'},{invalidCount:1},{withdrawn:true}])
+    assert.equal(run(patchSource(patch)),null);
+  assert.equal(run({...pool,meta:{...pool.meta,sources:[...pool.meta.sources,pool.meta.sources[0]]}}),null);
+  for(const patch of [{receivedAt:at-1},{sourceConflict:true},{mock:true},{sourceDateStatus:'mismatch'}])
+   assert.equal(run({...pool,rows:[{...pool.rows[0],...patch}]}),null);
+  const conflict=run({...pool,rows:[{...pool.rows[0],clsObservation:{price:10}}]});
+  assert.equal(conflict.matched,0);assert.equal(conflict.conflicting,1);
+  assert.equal(run(pool,[{...rows[0],sourceConflict:true},rows[1]]).unknown,1);
+  for(const quoteSource of ['eastmoney','efinance','akshare-em-daily','stock-data-hub-efinance']){
+   const same=run(pool,[{...rows[0],quoteSource},rows[1]]);
+   assert.equal(same.matched,0);assert.equal(same.unknown,1);assert.equal(same.sameUpstream,1);
+  }
+  for(const patch of [{quoteSource:'unregistered-quote'},{quoteSource:'akshare-tencent-daily'},
+    {upstreamGroup:'sina'},{quoteUpstreamGroup:'other'},{quoteSource:'tencent',sourceConflict:true}]){
+   const suspect=run(pool,[{...rows[0],...patch},rows[1]]);
+   assert.equal(suspect.matched,0);assert.equal(suspect.unknown,1);
+  }
+  assert.deepEqual(x.quotePublishers,['tencent']);assert.equal(x.verifiedIndependent,false);
+ }
+});

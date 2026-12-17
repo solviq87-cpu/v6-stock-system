@@ -14,6 +14,12 @@ test('live candidate cannot convert missing original streak to a known exclusion
  assert.equal(rule(missing,11).unknown,true);assert.equal(MR.evaluateOne({stock:missing,rows:[]}).pass,false);
  assert.equal(project(raw({limitUpCount:0})).limitUpCount,0);
  assert.equal(rule(project(raw({limitUpCount:4})),11).ok,false);
+ assert.equal(project(raw({limitUpCount:2,streak:8})).limitUpCount,2);
+ for(const patch of [{streak:1},{streakCont:false},{streak:0},{streak:-1}]){
+  const projected=project(raw({limitUpCount:2,...patch}));
+  assert.equal(projected.limitUpCount,null);assert.equal(rule(projected,11).unknown,true);
+ }
+ assert.equal(project(raw({limitUpCount:null,streak:8})).limitUpCount,null);
 });
 test('old, derived, wrong-stock or unsupported original streak is unknown',()=>{
  for(const r of [raw({sourceTradeDate:'2026-11-25'}),raw({src:'derive'}),raw({receivedAt:now+1}),raw({code:'600001'}),raw({factEvidence:null}),
@@ -80,9 +86,14 @@ test('real server projection preserves legacy next-plan fields while using raw e
  // real server wrapper. Load its real implementation and module, not a stub
  // that would erase provenance or weaken the fourteen-rule evidence gate.
  const f=new Function(...Object.keys(deps),body('function reviewSnapshotFields(','\nfunction researchSnapshotFields')+'\n'+
-  body('function nextPlanUniverse() {','\nasync function computeNextPlan')+'\n'+body('async function computeMyRules(limitN) {','\n// 竞价分时缓存（按日）')+'\nreturn {nextPlanUniverse,computeMyRules};')(...Object.values(deps));
+  body('function boardHeight(row) {','\nfunction computeMainline')+'\n'+body('function nextPlanUniverse() {','\nasync function computeNextPlan')+'\n'+body('async function computeMyRules(limitN) {','\n// 竞价分时缓存（按日）')+'\nreturn {nextPlanUniverse,computeMyRules};')(...Object.values(deps));
  const original=S.ztPool[0],projected=f.nextPlanUniverse()[0];
- assert.equal(projected.limitUpCount,0);
+ assert.equal(projected.limitUpCount,null);
+ for(const sealAmount of [0,null,undefined,-1]){
+  S.ztPool[0]={...original,sealAmount};
+  assert.equal(f.nextPlanUniverse()[0].sealAmount,sealAmount===0?0:null);
+ }
+ S.ztPool[0]=original;
  for(const field of ['code','name','price','sealAmount','floatCap','amount','breakCount'])assert.equal(projected[field],original[field]);
  assert.deepEqual(projected.fourteenRaw,original);assert.notEqual(projected.fourteenRaw,original);
  assert.equal(projected.fourteenRaw.limitUpCount,undefined);
@@ -212,11 +223,26 @@ test('post-close analysis binds its exact daily receipt and cannot feed a scan o
  assert.equal(full.board.retained,true);assert.equal(full.items[8].ok,false);assert.equal(full.items[8].unknown,undefined);
  assert.equal(full.items[10].ok,true);assert.equal(full.board.breakCount,0);
  for(const [patch,other] of [[{price:12}],[{code:'600001'}],[{sourceTradeDate:'2026-11-25'}],[{mock:true}],
-   [{streak:3}],[{poolEvidence:{...poolEvidence,reportedCount:2}}],[{sourceConflict:true}],[{clsObservation:{price:9}}],
+   [{streak:1}],[{streak:0}],[{streak:3,streakCont:false}],[{streak:2.5}],[{streak:'8'}],[{poolEvidence:{...poolEvidence,reportedCount:2}}],[{sourceConflict:true}],[{clsObservation:{price:9}}],
    [{},{rows:[board,board]}],[{},{meta:{...meta,providerComplete:false}}]]){
    const x=boardReview(patch,other);
    assert.equal(x.board,null);assert.equal(x.items[8].unknown,true);assert.equal(x.items[10].unknown,true);
  }
+ // The original EM adapter maps lbc and zttj.days separately. A valid
+ // eight-day window can end with only two consecutive boards (002045).
+ for(const days of [2,3,8]){
+  const x=boardReview({streak:days});
+  assert.equal(x.board?.limitUpCount,2);
+  assert.equal(x.board.windowDays,days);
+  assert.equal(x.items[8].val.brk,0);
+  assert.equal(x.items[8].val.lb,2);
+  assert.equal(x.items[10].val,2);
+  assert.equal(x.items[10].ok,true);
+ }
+ assert.equal(boardReview({streak:8,limitUpCount:null}).items[10].unknown,true);
+ assert.equal(boardReview({streak:8,breakCount:null}).items[8].unknown,true);
+ assert.equal(boardReview({streak:null}).board.windowDays,null);
+ assert.equal(boardReview({limitUpCount:0}).items[10].unknown,true);
  // One confirmed source still has an aggregate totalCount of null. Only the
  // nested provider receipt can attest this pool's completeness.
  const paired={...poolEvidence,reportedCount:2,returnedCount:2,uniqueCount:2};

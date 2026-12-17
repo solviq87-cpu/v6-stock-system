@@ -12853,7 +12853,10 @@ function buildReviewMessage(options) {
   const cnt = k => it.filter(x => x[k]).length;
   // ⛔ 本轮（fy）：把「同花顺涨停原因覆盖了多少只」也写进统计 —— 取不到时要让人一眼看见是取数问题，
   //    而不是以为系统压根没有这项数据（实测本地 69/69、线上 12/69，云端取同花顺被限流）。
-  const stat = `形态统计: 站上5日线 ${cnt('aboveMa5')}只 · 破前高站稳 ${cnt('brokeHighHold')}只 · 量价齐升 ${cnt('volPriceUp')}只 | 首板${it.filter(x => !(x.limitUpCount > 1)).length}只 连板${it.filter(x => x.limitUpCount > 1).length}只 | 同花顺涨停原因 ${S.ztReasonHit || '-'}`;
+  const first=it.filter(x=>boardHeight(x)===1).length;
+  const consecutive=it.filter(x=>boardHeight(x)>1).length;
+  const unknown=it.length-first-consecutive;
+  const stat = `形态统计: 站上5日线 ${cnt('aboveMa5')}只 · 破前高站稳 ${cnt('brokeHighHold')}只 · 量价齐升 ${cnt('volPriceUp')}只 | 首板${first}只 连板${consecutive}只${unknown?' 板位未知'+unknown+'只':''} | 同花顺涨停原因 ${S.ztReasonHit || '-'}`;
   const top = it.slice(0, 8).map(x => {
     const shape = [x.aboveMa5 ? '站5日线' : null, x.brokeHighHold ? '破前高' : null, x.volPriceUp ? '量价齐升' : null].filter(Boolean).join('·') || '形态待定';
     // ⛔ 本轮（fy）：同花顺涨停原因一直【取到了却没显示】—— 旧文案只渲染 A.buildZTReason 合成的
@@ -12867,7 +12870,8 @@ function buildReviewMessage(options) {
     const brk = x.breakCount != null ? `开板${x.breakCount}次` : '';
     // ⚠️ peers 是 {n,lb,role,strong} 对象数组，直接 join 会变成 [object Object]
     const peers = (x.peers || []).length ? `\n  同板强势: ${(x.peers || []).map(p => typeof p === 'string' ? p : (p.role === 'leader' ? '🟥' : p.role === 'deputy' ? '🟧' : p.role === 'mid' ? '🟨' : '') + `${p.n}${p.lb > 1 ? `(${p.lb}板)` : ''}`).join('、')}` : '';
-    return `▪ ${x.name}(${x.limitUpCount > 1 ? x.limitUpCount + '板' : '首板'}) ${probDef('ztNext')}概率${x.prob}% | ${shape} ${seal} ${brk}${_thsLine}${reason ? '\n  归因: ' + reason : ''}${peers}`;
+    const height=boardHeight(x);
+    return `▪ ${x.name}(${height>1?height+'板':height===1?'首板':'板位未知'}) ${probDef('ztNext')}概率${x.prob}% | ${shape} ${seal} ${brk}${_thsLine}${reason ? '\n  归因: ' + reason : ''}${peers}`;
   }).join('\n');
   return finish(`═══ 📋 每日复盘 · 涨停形态与归因 ═══\n${_rvHead}${stat}\n\n【关注度Top8】\n${top}${poolBlock}\n完整复盘见面板${tail}`);
 }
@@ -12945,8 +12949,8 @@ function nextPlanUniverse() {
       mainInflow: (s.mainInflow != null) ? s.mainInflow : (_sn ? _sn.mainInflow : undefined),
       from,
       reason: s.reason || '',   // ⛔ 供主线归并识别当日真实驱动（themeKeyOf 优先看 reason）
-      limitUpCount: s.limitUpCount || 0, sealAmount: s.sealAmount || 0,
-      floatCap: s.floatCap || 0, amount: s.amount || 0, breakCount: s.breakCount,
+      limitUpCount: boardHeight(s), sealAmount: Number.isFinite(s.sealAmount)&&s.sealAmount>=0?s.sealAmount:null,
+      floatCap: s.floatCap ?? null, amount: s.amount ?? null, breakCount: s.breakCount,
       // Retain the uncoerced original input for fourteen-rule research only.
       fourteenRaw: { ...s },
     });
@@ -13047,7 +13051,7 @@ async function computeNextPlan(limitN) {
   const relay = (relayRaw.picked || []).map(x => {
     const c = candMap.get(x.code) || {};
     return { code: x.code, name: x.name, price: x.price, score: x.score, grade: x.grade, sector: x.sector,
-      limitUpCount: c.limitUpCount || 0, sealAmount: c.sealAmount || 0,
+      limitUpCount: c.limitUpCount ?? null, sealAmount: c.sealAmount ?? null,
       entry: x.entry, stop: x.stop, target: x.target,participationPlan:x.participationPlan,canParticipate:x.canParticipate,
       reason: (x.reasons || [])[0] || '', risk: (x.risks || [])[0] || '',
       reasons:x.reasons,risks:x.risks,invalid:x.invalid,confirm:x.confirm,dims:x.dims };
@@ -13539,8 +13543,10 @@ function buildNextPlanMessage() {
 function relaySection(list) {
   const L = ['⚡ 涨停接力（高风险 · 只在你能盯盘时做）', '以下今日已封板，纪律分已扣；不是推荐追板，是把接力的前置条件摆清楚：'];
   for (const x of list) {
-    const lb = x.limitUpCount > 1 ? `${x.limitUpCount}连板` : '首板';
-    const seal = x.sealAmount ? `封单${(x.sealAmount / 1e8).toFixed(1)}亿` : '';
+    const height=boardHeight(x);
+    const lb = height>1 ? `${height}连板` : height===1?'首板':'板位未知';
+    const seal = Number.isFinite(x.sealAmount)&&x.sealAmount>=0?
+      (x.sealAmount>=1e8?`封单${(x.sealAmount / 1e8).toFixed(1)}亿`:`封单${x.sealAmount}元`):'封单未知';
     L.push(`▌${x.name}(${x.code}) ${x.price}元 ${lb}${seal ? ' · ' + seal : ''} · ${x.score}分`);
     L.push(`  进场 ${x.entry ? x.entry[0] + '~' + x.entry[1] : '-'} · 止损 ${x.stop} · 目标 ${x.target}`);
     if (x.reason) L.push(`  依据: ${x.reason}`);
@@ -13559,14 +13565,15 @@ function todayHead() {
     if (!ztAll.length) return '';
     const lb = {};
     for (const z of ztAll) {
-      const n = (z.limitUpCount || 0) > 1 ? (z.limitUpCount + '板') : '首板';
+      const height=boardHeight(z);
+      const n = height>1 ? (height+'板') : height===1?'首板':'板位未知';
       lb[n] = (lb[n] || 0) + 1;
     }
-    const ladders = ['8板', '7板', '6板', '5板', '4板', '3板', '2板', '首板']
-      .filter(k => lb[k]).map(k => `${k} ${lb[k]}只`);
+    const levels=Object.keys(lb).filter(k=>/^\d+板$/.test(k)).sort((a,b)=>parseInt(b,10)-parseInt(a,10));
+    const ladders = [...levels,'首板','板位未知'].filter(k=>lb[k]).map(k=>`${k} ${lb[k]}只`);
     let head = `今日涨停 ${ztAll.length} 只${ladders.length ? '｜' + ladders.join(' · ') : ''}\n`;
     // 最高板代表妖股（连板≥3，最多列3只）
-    const hi = ztAll.filter(z => (z.limitUpCount || 0) >= 3)
+    const hi = ztAll.filter(z => boardHeight(z) >= 3)
       .sort((a, b) => (b.limitUpCount || 0) - (a.limitUpCount || 0)).slice(0, 3);
     if (hi.length) head += `最高板: ${hi.map(x => `${x.name} ${x.limitUpCount}板`).join('、')}\n`;
     // 主线板块（板块涨停潮 = 当天资金主线）
@@ -13581,7 +13588,7 @@ function todayHead() {
       head += `【涨停题材】${tp.slice(0, 5).map(x => `${x[0]} ${x[1]}只`).join('、')}\n`;
     }
     // 封单最强（资金认可度最高的三只）
-    const seal = ztAll.filter(z => (z.sealAmount || 0) > 0)
+    const seal = ztAll.filter(z => Number.isFinite(z.sealAmount)&&z.sealAmount>0)
       .sort((a, b) => (b.sealAmount || 0) - (a.sealAmount || 0)).slice(0, 3);
     if (seal.length) {
       const inf = v => v >= 1e8 ? (v / 1e8).toFixed(1) + '亿' : Math.round(v / 1e4) + '万';
@@ -14226,7 +14233,7 @@ function sharedMarketRead(kind,edit) {
     (!day||day.replaceAll('-','')===new Date(acquisition.publishedAt+28800000).toISOString().slice(0,10).replaceAll('-','')))
     state.marketAcquisition=acquisition;
   state.exchangeListing=exchangeRoster.display(day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),S.stocks,S.stocksAt,Date.now());
-  if(kind==='state'&&state.exchangeListing?.listed&&state.ztReviewPoolMeta?.providerComplete){
+  if(kind==='state'&&state.exchangeListing?.listed&&state.ztReviewPoolMeta){
     const date=state.exchangeListing.day;
     state.limitCloseComparison=require('./src/core/limit-up-supplement').compareClosingLimits({
       day:date,roster:exchangeRoster.forDay(date),rows:S.stocks,receivedAt:S.stocksAt,

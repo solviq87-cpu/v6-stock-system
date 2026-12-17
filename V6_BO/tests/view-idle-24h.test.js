@@ -17,8 +17,12 @@ test('account recovery readout rejects unknown or contradictory bindings without
  const begin=ui.indexOf('function recoveryReadout(');
  assert.ok(begin>=0);
  const read=vm.runInNewContext(ui.slice(begin,ui.indexOf('\n}',begin)+2)+';recoveryReadout');
- const masked='155******03',phone={ok:true,bound:true,masked},identity={hasBoundPhone:true,boundPhone:masked};
+ const masked='155******03',phone={ok:true,bound:true,masked,ownershipVerified:false},identity={hasBoundPhone:true,boundPhone:masked};
  assert.equal(read(phone,identity),masked);
+ for(const ownershipVerified of [true,null,'false',0,undefined]){
+   assert.equal(read({...phone,ownershipVerified},identity),null);
+   assert.equal(read({...phone,bound:false,masked:null,ownershipVerified},{hasBoundPhone:false,boundPhone:null}),null);
+ }
  assert.equal(read({...phone,bound:false,masked:null},{hasBoundPhone:false,boundPhone:null}),'未绑定');
  for(const raw of [null,undefined,'15500000003','155*03','155******03 extra','',42]){
    assert.equal(read({...phone,masked:raw},{...identity,boundPhone:raw}),null);

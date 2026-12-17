@@ -30,7 +30,7 @@ function harness(preferences={enabled:true,mode:'custom'}){
   c.marketMood=()=>null;c.pickLogic=()=>'';c.AUCZT_PUSH_PROB=18;
   c.NP={formatPlan:p=>p.picked.map(row=>`${row.name}(${row.code}) 原研究条件`).join('\n')};
   c.setInterval=(fn,ms)=>{timers.push({fn,ms});return timers.length;};
-  for(const name of ['extractStockCodes','auctionSendOptions','nextPlanNewsOptions','buildNextPlanMessage','relaySection','buildAuctionAlertMessage','auctionFrontRunNote','scanYiErAuction','buildYiErAuctionMessage'])vm.runInContext(actual(name),c);
+  for(const name of ['extractStockCodes','auctionSendOptions','nextPlanNewsOptions','buildNextPlanMessage','boardHeight','relaySection','buildAuctionAlertMessage','auctionFrontRunNote','scanYiErAuction','buildYiErAuctionMessage'])vm.runInContext(actual(name),c);
   vm.runInContext(source.slice(previewStart,previewEnd),c,{filename:serverFile});
   const sendPrivate=c.feishuSendPrivate;c.feishuSendPrivate=(text,options)=>{jobs.push({text,options});return sendPrivate(text,options);};
   const build=kind=>kind==='nextplan'?c.buildNextPlanMessage():c.buildAuctionAlertMessage(c.S.auction,false);

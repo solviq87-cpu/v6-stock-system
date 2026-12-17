@@ -31,6 +31,14 @@ function originalQuote(row,date,now){
   stamp(row.quoteAt)&&chinaDay(row.quoteAt)===date&&stamp(row.receivedAt)&&row.receivedAt>=row.quoteAt&&row.receivedAt<=now&&
   quoteObservationView(row,now).missingReason!=='conflicting-quote-evidence';
 }
+// Eastmoney's lbc is the continuous board height. zttj.days (streak in
+// our adapter) is the width of a statistical window, never a replacement
+// for lbc. Missing window days are allowed; an impossible pair is not.
+function validPoolHeight(row){
+ return row.streakCont!==false&&
+  (row.streak==null||Number.isSafeInteger(row.streak)&&row.streak>=1&&
+   (row.limitUpCount==null||Number.isSafeInteger(row.limitUpCount)&&row.limitUpCount<=row.streak));
+}
 function projectStock(candidate,date,now){
  const r=candidate?.fourteenRaw;
  const bound=!!r&&r.code===candidate.code&&(originalPoolRow(r,date,now)||originalQuote(r,date,now)&&(now<closeTime(date)||r.quoteAt>=closeTime(date)));
@@ -39,7 +47,7 @@ function projectStock(candidate,date,now){
  const count=k=>pool&&Number.isSafeInteger(r[k])&&r[k]>=0?r[k]:null;
  return {code:candidate.code,name:candidate.name,price:bound&&finite(r.price)&&r.price>0?r.price:null,
   pct:bound&&finite(r.pct)?r.pct:null,floatCap:amount('floatCap'),amount:amount('amount'),
-  sealAmount:pool?amount('sealAmount'):null,limitUpCount:count('limitUpCount'),breakCount:count('breakCount'),
+  sealAmount:pool?amount('sealAmount'):null,limitUpCount:pool&&validPoolHeight(r)?count('limitUpCount'):null,breakCount:count('breakCount'),
   preClose:bound&&finite(r.preClose)&&r.preClose>0?r.preClose:null,
   amountUnit:bound?r.amountUnit:undefined,currency:bound?r.currency:undefined};
 }
@@ -147,15 +155,11 @@ function archivedBoard(code,date,price,archive,now){
  const selected=list.filter(r=>r?.code===code);
  if(selected.length!==1)return null;
  const row=selected[0],batch=row.poolEvidence,received=row.receivedAt;
- // A merged receipt deliberately has no aggregate total, even if only
- // one source is active. Never promote that null into a provider count.
- if(meta.sources!=null&&!Array.isArray(meta.sources))return null;
- const providers=meta.sources?.filter(s=>s?.source==='eastmoney')||[];
- const source=meta.sources?.length?(providers.length===1?providers[0]:null):meta.source==='eastmoney'?meta:null;
+ const source=require('./limit-review-pool').eastmoneyPoolReceipt(meta,date,now);
  const {dailyEvidenceAvailable}=require('./kline-source-continuity');
  if(row.src!=='em'||row.canTrade!==false||row.canNotify!==false||row.price!==price||
     row.sourceDateStatus!=='matched'||day(row.tradeDate)!==date||day(row.sourceTradeDate)!==date||
-    !source||source.providerComplete!==true||source.status!=null&&!['available','retained','ready'].includes(source.status)||day(source.tradeDate)!==date||source.receivedAt!==received||
+    !source||source.receivedAt!==received||
     !stamp(received)||chinaDay(received)!==date||received<closeTime(date)||received>now||
     batch?.source!=='em'||batch.scope!=='eastmoney-limit-up-pool'||day(batch.tradeDate)!==date||
     day(batch.requestedDay)!==date||batch.receivedAt!==received||
@@ -163,14 +167,14 @@ function archivedBoard(code,date,price,archive,now){
     batch.uniqueCount!==batch.reportedCount||source.totalCount!==batch.reportedCount||
     [row,meta,source,batch].some(x=>rejected(x)||!dailyEvidenceAvailable(x,now))||
     row.clsObservation?.price!=null&&row.clsObservation.price!==price||
-    row.limitUpCount!=null&&row.streak!=null&&row.limitUpCount!==row.streak)return null;
+    !validPoolHeight(row))return null;
  const rows=list.filter(r=>r?.src==='em'&&r.poolEvidence?.receivedAt===received&&day(r.tradeDate)===date);
  if(!require('./limit-review-pool').auditLimitPoolRows(rows,{totalCount:batch.reportedCount}).providerComplete)return null;
  const money=k=>finite(row[k])&&row[k]>=0&&[row.amountUnit,row.currency].every(x=>x==null||['CNY','yuan','元'].includes(x))?row[k]:null;
  const count=k=>Number.isSafeInteger(row[k])&&row[k]>=0?row[k]:null;
  return {code,tradeDate:date,price,source:'eastmoney',receivedAt:received,retained:row.heldRecord===true||source.status==='retained'||meta.status==='retained',
    ...sectorReceipts(row,rows,source.status==='retained'?{}:archive,date,now),
-   limitUpCount:count('limitUpCount'),breakCount:count('breakCount'),sealAmount:money('sealAmount'),amount:money('amount')};
+   windowDays:count('streak'),limitUpCount:count('limitUpCount')||null,breakCount:count('breakCount'),sealAmount:money('sealAmount'),amount:money('amount')};
 }
 // Descriptive close-only recalculation. It never enters S.myrules, a scanner,
 // signal history, learning, permissions or order handling. Do not borrow live

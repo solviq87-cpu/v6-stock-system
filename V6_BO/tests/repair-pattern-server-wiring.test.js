@@ -130,7 +130,7 @@ function fixture({stocks = [stock()], tracked = [], newsBlocked = false, primary
     const result = actualRelay(...args); calls.relay.at(-1).result = result; return result;
   };
   vm.runInContext([productionFunction('capTooSmall'), productionFunction('repairHistoryInput'), productionFunction('washTrendScan'),
-    productionFunction('nextPlanUniverse')].join('\n'), context);
+    productionFunction('boardHeight'),productionFunction('nextPlanUniverse')].join('\n'), context);
   return {context, state, calls, runtime, bars,
     scan: () => context.washTrendScan({force: true}),
     nextPlan: () => context.nextPlanUniverse(),
