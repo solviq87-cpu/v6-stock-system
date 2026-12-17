@@ -239,7 +239,7 @@ test('a concurrent stock generation change during disk recovery cannot publish a
    };
  `,16);
  const r=(await f.request('/api/quant-picks?board=all','POST',{})).body;
- assert.equal(r.status,'computing');assert.deepEqual(r.items,[]);
+ assert.equal(r.status,'computing');assert.deepEqual(r.items,[]);assert.equal(r.count,null);assert.equal(r.completeForScope,false);
  assert.equal((await f.request('/api/v6/matches')).body.status,'not-ready');
  assert.equal(fs.existsSync(path.join(f.tmp,'data','v6-matches-display-snapshot.json')),false);
 });
@@ -495,4 +495,17 @@ test('quant live ranking rejects unclocked, stale and source-disabled observatio
  const next=(await f.request('/api/quant-picks?max=50')).body;
  assert.equal(next.scanCoverage.invalidQuote,5);
  assert.ok(!next.items.some(x=>x.code==='600001'));
+});
+
+test('intraday HTTP: an expired feed is unknown, never empty, and invalid limits cannot poison the cache',async t=>{
+ const f=await fixture(t,`
+  for(const row of S.stocks)row.quoteAt=Date.now()-15001;
+ `,3);
+ const r=(await f.request('/api/intraday-strong')).body;
+ assert.equal(r.status,'unavailable');
+ assert.equal(r.count,null);
+ assert.equal(r.invalidQuote,3);
+ for(const max of ['x','2.3','0','-1']){
+  assert.equal((await f.request('/api/intraday-strong?max='+max)).status,400);
+ }
 });

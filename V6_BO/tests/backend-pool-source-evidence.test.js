@@ -28,7 +28,7 @@ test('auction cache requires supplier date and supports explicit compact target 
  const invalid=auction(()=>ticks('2026-02-30'));assert.equal(await invalid.scan('600000','2026-02-30'),null);assert.equal(invalid.calls.length,0);
 });
 function scanner(stocks,extra={}){
- const ctx=vm.createContext({Date:Clock,S:{stocks,candidatePool:[]},A:{isJunkName:()=>false,limitUpProbability:()=>0.5},
+ const ctx=vm.createContext({Date:Clock,marketDisplaySession:()=>({trading:false}),S:{stocks,candidatePool:[]},A:{isJunkName:()=>false,limitUpProbability:()=>0.5},
   reviewSnapshotFields:snapshot,sectorOfStock:()=>'',sectorHeat:()=>null,numGapRaw:()=>5,
   scoreSmoothOf:(_code,score)=>({score,rawScore:score,trend:'flat',trendText:''}),calibratedProb:x=>x,
   numNeutral:(_field,x)=>x??0,klineRows:async()=>[],console:quiet,...extra});
@@ -218,4 +218,24 @@ test('unknown sectors cannot form a mainline, even when a previous cached group 
  assert.match(unknown,/开板次数未取得/);
  const actual=analysis.buildZTReason({zt:{sector:'银行',breakCount:0,sealAmount:0,limitUpCount:1},sectorZT:3,sealRatio:0});
  assert.match(actual,/全天未开板/);assert.match(actual,/首板/);
+});
+
+test('live momentum rejects old rows and rechecks the oldest contributing tick after awaiting K lines',async()=>{
+ let tick=now;
+ const marketDisplaySession=()=>({trading:true,day:'20261116'});
+ const live={marketDisplaySession,Date:class extends Clock{static now(){return tick;}},require:require('node:module').createRequire(path.join(root,'server.js'))};
+ const recent=stock('000002',{quoteAt:now-15000});
+ const a=scanner([stock(),recent],live);
+ const result=await a.scan();
+ assert.equal(result.count,1);
+ assert.equal(result.invalidQuote,1);
+ assert.equal(result.items[0].code,'000002');
+ tick++;
+ assert.equal((await a.scan()).status,'unavailable');
+ tick=now;
+ const b=scanner([recent],{...live,klineRows:async()=>{tick++;return [];}});
+ const expired=await b.scan();
+ assert.equal(expired.status,'computing');
+ assert.equal(expired.count,null);
+ assert.equal(expired.items.length,0);
 });
