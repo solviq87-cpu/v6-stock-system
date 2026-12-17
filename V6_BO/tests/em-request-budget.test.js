@@ -412,6 +412,7 @@ test('a repeated page cannot inflate coverage or average two prices for the same
  assert.equal(rows.length,100);assert.equal(new Set(rows.map(r=>r.code)).size,100);
  const conflict=rows.find(r=>r.code==='000001');
  assert.equal(conflict.sourceConflict,true);assert.equal(conflict.canTrade,false);assert.equal(conflict.canNotify,false);
+ assert.deepEqual(Array.from(conflict.quoteConflictEvidence,r=>r.price),[10,12]);
  assert.notEqual(conflict.price,11);assert.ok(h.starts.length<=4);
 });
 
@@ -432,4 +433,21 @@ test('a local failure breaker retains the completed page while real provider res
    assert.equal(value.status,status);assert.equal(value.code,'MARKET_RESTRICTED');assert.equal(h.starts.length,2);
   }
  }
+});
+
+test('roster-scoped primary ticks reach the batch consumer before the second page starts',async()=>{
+ const events=[];
+ const h=fixture({respond:url=>{
+  const p=Number(new URL(url).searchParams.get('pn'));
+  events.push('page'+p);
+  return {body:JSON.stringify({data:{total:101,diff:Array.from({length:p===1?100:1},(_,i)=>({
+   f12:String((p-1)*100+i+1).padStart(6,'0'),f14:'fixture',f2:11,f3:1,f124:epoch/1000
+  }))}})};
+ }});
+ const pending=h.api.fetchAllStocksEM({probeFirst:true,scope:new Set(['000001','000101']),onBatch:(part,m)=>{
+  events.push(part.map(r=>r.code).join(',')+'@'+(m.startedAt-epoch));part[0].price=99;
+ }});
+ await h.advance(30000);const rows=await pending;
+ assert.deepEqual(events,['page1','000001@0','page2','000101@0']);
+ assert.equal(rows[0].price,11);
 });

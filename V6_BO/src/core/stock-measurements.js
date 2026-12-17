@@ -1,7 +1,7 @@
 'use strict';
 // Pure views over one published tick and its own daily history. No provider,
 // wall-clock refresh, signal eligibility, or write is owned by this module.
-const {quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
+const {quoteRecordId,quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
 const {aShareCalendarDate,isAShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
 const {dailyKlineMetadataValid,chartPercent}=require('./kline-source-continuity');
 const {computeLevels,calcProfitRatio}=require('../../analysis');
@@ -60,7 +60,7 @@ function comparableConflict(a,b){
  return ['price','pct','preClose','high','low','open','amountYuan','volumeShares','turnover','floatCap','mktcap','priceBasis']
   .some(key=>a[key]!=null&&b[key]!=null&&a[key]!==b[key]);
 }
-function latestQuote(rows,code,now){
+function latestQuote(rows,code,now,review){
  let chosen=null,conflict=false;
  for(const row of rows||[]){
   if(row?.code!==code||!rawDay(row.quoteAt)||row.quoteAt>now)continue;
@@ -69,6 +69,14 @@ function latestQuote(rows,code,now){
   if(contaminated(row,code,now)||contaminated(chosen,code,now)||
     comparableConflict({...quoteNumbers(row),priceBasis:row.priceBasis},{...quoteNumbers(chosen),priceBasis:chosen.priceBasis}))conflict=true;
   if(row.receivedAt>chosen.receivedAt)chosen=row;
+ }
+ if(review&&chosen&&(conflict||chosen.sourceConflict===true||chosen.quoteSourceConflict===true)){
+  review.status='conflict';
+  const pair=Array.isArray(chosen.quoteConflictEvidence)?chosen.quoteConflictEvidence:rows;
+  review.observations=pair.filter(r=>r?.code===code&&r.quoteAt===chosen.quoteAt&&positive(r.price)&&
+   rawDay(r.receivedAt)&&r.quoteAt<=r.receivedAt&&r.receivedAt<=now&&typeof r.quoteSource==='string')
+   .slice(0,2).map(r=>({price:r.price,quoteAt:r.quoteAt,receivedAt:r.receivedAt,quoteSource:r.quoteSource,
+    priceBasis:typeof r.priceBasis==='string'?r.priceBasis:null,quoteRecordId:quoteRecordId(r)}));
  }
  if(conflict||!chosen||!retainableQuote(chosen)||contaminated(chosen,code,now)||!positive(chosen.price)||!chosen.quoteSource||
     !rawDay(chosen.receivedAt)||chosen.receivedAt<chosen.quoteAt||chosen.tradeDate!=null&&chosen.tradeDate!==rawDay(chosen.quoteAt)||
@@ -158,7 +166,7 @@ function stockMeasurements(row,history,{now=Date.now(),session,withLevels=true}=
   turnoverMultiple:!halted?divide(data.turnover,mean(prior,5,'turnover')):null,
   status:ratio==null?'unavailable':close?'close':current?'intraday':'stale',reason
  };
- const result={...data,volRatio,volumeRatio:volRatio,volumeStats};
+ const result={...data,quoteRecordId:quoteRecordId(row),volRatio,volumeRatio:volRatio,volumeStats};
  if(withLevels){
   const basis=history?.adjust??history?.adjustment??history?.priceBasis;
   const aligned=valid&&!halted&&row.priceBasis==='unadjusted'&&basis==='qfq'&&positive(data.preClose)&&

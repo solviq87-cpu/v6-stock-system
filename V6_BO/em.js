@@ -205,9 +205,10 @@ async function fetchAllStocksOnce() {
 
   // ② 东财只跑一轮，分页器自带缺页重试。保留两路中覆盖较大的单源快照。
   let eastmoney = [];
+  const stream=!!listed&&options?.incremental===true&&typeof options.onBatch==='function';
   const primaryStart=Date.now();
   try {
-    eastmoney = (await fetchAllStocksEM({probeFirst:!!listed&&options?.incremental===true})) || [];
+    eastmoney = (await fetchAllStocksEM({probeFirst:!!listed&&options?.incremental===true,...(stream?{scope:new Set(listed),onBatch:options.onBatch}:{})})) || [];
     if (eastmoney.length >= FULL_MIN_OK && !listed && !options?.incremental) return eastmoney;
     if (eastmoney.length > best.length) best = eastmoney;
   } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction ||= e; lastErr = e; }
@@ -217,7 +218,7 @@ async function fetchAllStocksOnce() {
   // ③ 腾讯使用已缓存的代码清单补价。资金字段仍以东财原记录为依据。
   if (listed || best.length || fs.existsSync(UNIVERSE_CACHE)) {
     try {
-      const filled = await fetchAllStocksTx(eastmoney, best, options, listed);
+      const filled = await fetchAllStocksTx(eastmoney, best, stream?{...options,primaryStreamed:true}:options, listed);
       if (filled && filled.length >= FULL_MIN_OK) return filled;
       if (filled && filled.length > best.length) best = filled;
     } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction ||= e; console.error('[em] 腾讯补价失败:', e.message); }
@@ -258,6 +259,13 @@ const EM_PAGES = 60;
 
 // ① 并发抢页：交易时段东财约 50% 随机断连，串行 56 页要 30 秒以上；
 //    先 5 路并发把大部分页拿到，再串行补漏 —— 部分成功即采用，绝不整轮作废。
+// Keep both public observations behind the veto, without nesting or
+// copying unrelated provider payloads. A third repetition cannot clear it.
+function conflictPair(a,b){
+ if(a.sourceConflict===true&&Array.isArray(a.quoteConflictEvidence))return a.quoteConflictEvidence;
+ return [a,b].map(r=>({code:r.code,price:r.price,priceBasis:r.priceBasis,quoteSource:r.quoteSource,
+  quoteAt:r.quoteAt,receivedAt:r.receivedAt,pct:r.pct,volume:r.volume,volumeUnit:r.volumeUnit,amount:r.amount}));
+}
 async function fetchAllStocksEM() {
   const CONC = 5;
   const T0 = Date.now();
@@ -276,7 +284,8 @@ async function fetchAllStocksEM() {
   const validCode=c=>typeof c==='string'&&/^\d{6}$/.test(c);
   const observed=new Map();
   const tick=x=>Number.isSafeInteger(x?.quoteAt)&&x.quoteAt>0&&x.quoteAt<=x.receivedAt?x.quoteAt:0;
-  const recordPage = (i, j) => {
+  const stream=arguments[0];
+  const recordPage = (i, j, startedAt) => {
     if (Array.isArray(j?.data?.diff) && j.data.diff.length) {
       const receivedAt=Date.now();
       const batch=j.data.diff.filter(row=>validCode(row?.f12)).map(row=>normalizeStock(row,{receivedAt}));
@@ -287,12 +296,18 @@ async function fetchAllStocksEM() {
         const previous=observed.get(row.code);
         if(!previous||tick(row)>tick(previous))observed.set(row.code,row);
         else if(tick(row)===tick(previous)&&(row.price!==previous.price||row.priceBasis!==previous.priceBasis)){
-          observed.set(row.code,{...previous,sourceConflict:true,canTrade:false,canNotify:false});
+          observed.set(row.code,{...previous,sourceConflict:true,quoteConflictEvidence:conflictPair(previous,row),canTrade:false,canNotify:false});
         }
       }
       const ids=new Set(batch.map(x=>x.code));
       if(!pages[i]||ids.size>=pages[i].size)pages[i]=ids;
       consecutiveFailures = 0;
+      if(stream?.scope&&stream.onBatch){
+        // Only new winners from this page. A repair may supersede an
+        // earlier tick, but only final reconciliation can publish it.
+        const winners=batch.filter(row=>stream.scope.has(row.code)&&observed.get(row.code)===row);
+        if(winners.length)return stream.onBatch(winners.map(row=>({...row})),{provider:'eastmoney',startedAt,receivedAt,page:i+1});
+      }
     } else if (!total || i < Math.ceil(total / 100)) {
       if (++consecutiveFailures >= 4) stopped = true;
     }
@@ -302,7 +317,7 @@ async function fetchAllStocksEM() {
   // the shared request queue ahead of the prices. Keep normal gap repair
   // when the supplier actually responds.
   if(arguments[0]?.probeFirst){
-    try{recordPage(0,await getPaged(EM_PAGE_URL(1),5000,1));}
+    try{const startedAt=Date.now();await recordPage(0,await getPaged(EM_PAGE_URL(1),5000,1),startedAt);}
     catch(e){if(e?.restrictionOrigin!=='transport-circuit')throw e;return [];}
     if(!pages[0])return [];
     cursor=1;
@@ -312,7 +327,7 @@ async function fetchAllStocksEM() {
       const i = cursor++;
       if (i >= EM_PAGES || (total && i >= Math.ceil(total / 100)) || left() < 2000) return;
       try {
-        recordPage(i, await getPaged(EM_PAGE_URL(i + 1), 5000, 2));
+        const startedAt=Date.now();await recordPage(i, await getPaged(EM_PAGE_URL(i + 1), 5000, 2),startedAt);
       } catch (e) { pageFailure(i,e); }
     }
   };
@@ -334,7 +349,7 @@ async function fetchAllStocksEM() {
     for (const i of miss) {
       if (left() < 1500 || stopped) break;
       try {
-        recordPage(i, await getPaged(EM_PAGE_URL(i + 1), 6000, 3));
+        const startedAt=Date.now();await recordPage(i, await getPaged(EM_PAGE_URL(i + 1), 6000, 3),startedAt);
       } catch (e) { pageFailure(i,e); }
       await delay(60);
     }
@@ -367,7 +382,7 @@ async function fetchAllStocksTx(base, universeRows = base) {
     row?.quoteStatus === 'conflict' || row?.evidenceStatus === 'conflict';
   const supplied = [...(universeRows || []), ...(base || [])].map(row => row?.code).filter(validCode);
   const options=arguments[2],listed=arguments[3];
-  let codes = [...new Set([...(listed||[]),...supplied])];
+  let codes = listed ? [...listed] : [...new Set(supplied)];
   if (codes.length < FULL_MIN_OK) codes = [...new Set([...codes, ...loadUniverse().filter(validCode)])];
   if (codes.length < 1000) return [];
   codes = codes.slice(0, 6000);
@@ -385,7 +400,7 @@ async function fetchAllStocksTx(base, universeRows = base) {
     if(next>before){emMap.set(x.code,x);continue;}
     if(next<before)continue;
     if(hasConflict(prev)||hasConflict(x)||prev.price!==x.price||prev.priceBasis!==x.priceBasis){
-      emMap.set(x.code,{...prev,sourceConflict:true,canTrade:false,canNotify:false});
+      emMap.set(x.code,{...prev,sourceConflict:true,quoteConflictEvidence:conflictPair(prev,x),canTrade:false,canNotify:false});
     }
   }
   const originalMap = new Map();
@@ -398,7 +413,7 @@ async function fetchAllStocksTx(base, universeRows = base) {
         Number.isFinite(row.pct)) quotes.set(code, row);
   }
   const missing = codes.filter(code => !quotes.has(code));
-  if(quotes.size&&options?.onBatch)await options.onBatch([...quotes.values()]);
+  if(quotes.size&&options?.onBatch&&!options.primaryStreamed)await options.onBatch([...quotes.values()]);
   const rows = missing.length ? await fetchBatchSnapshotTx(missing,options) : [];
   for(const row of rows||[]){
     if(quotes.has(row.code))continue;
@@ -414,7 +429,7 @@ async function fetchAllStocksTx(base, universeRows = base) {
         continue;
       }
       if(time(row)===time(primary)&&(primary.price!==row.price||primary.priceBasis!==row.priceBasis)){
-        quotes.set(row.code,{...primary,sourceConflict:true,canTrade:false,canNotify:false});
+        quotes.set(row.code,{...primary,sourceConflict:true,quoteConflictEvidence:conflictPair(primary,row),canTrade:false,canNotify:false});
         continue;
       }
     }
@@ -2137,6 +2152,7 @@ async function collectTencentBlocks(requested,options){
   let limit=options.monitor?220:600,consecutive=0,completed=0,lastError;
   const sparse=[];
   const read=async codes=>{
+    const startedAt=Date.now();
     let rows;
     try{
       rows=await fetchBatchSnapshotTx(codes,{wire:true});
@@ -2145,10 +2161,13 @@ async function collectTencentBlocks(requested,options){
       if(error?.code==='MARKET_RESTRICTED')throw error;
       lastError=error;rows=[];
     }
-    if(!rows.length){consecutive++;return;}
+    if(!rows.length){
+      if(options.onBatch)await options.onBatch([],{provider:'tencent',startedAt,requested:codes.length});
+      consecutive++;return;
+    }
     consecutive=0;
     for(const row of rows)chosen.set(row.code,row);
-    if(options.onBatch)await options.onBatch(rows.map(r=>({...r})));
+    if(options.onBatch)await options.onBatch(rows.map(r=>({...r})),{provider:'tencent',startedAt,requested:codes.length});
   };
   for(let i=0;i<todo.length&&consecutive<4;){
     const block=todo.slice(i,i+limit);
@@ -2242,14 +2261,14 @@ async function fetchBatchSnapshotTx(codes) {
     if (!previous || priority(current) > priority(previous) ||
         (priority(current) === priority(previous) && originalTime(current) > originalTime(previous))) selected.set(row.code, {row:current,conflict:false});
     else if (priority(current) === priority(previous) && originalTime(current) === originalTime(previous) &&
-        evidenceFields.some(key => !Object.is(current[key], previous[key]))) entry.conflict = true;
+        evidenceFields.some(key => !Object.is(current[key], previous[key]))) {entry.conflict=true;entry.pair??=conflictPair(previous,current);}
   }
   // Keep the conflict beside the selected raw tick until all duplicates have
   // been examined. A third equal copy cannot clear it; a newer valid tick can.
   return requested.map(code => {
     const entry = selected.get(code);
     if (!entry) return null;
-    return entry.conflict ? {...entry.row,sourceConflict:true,quoteSourceConflict:true,
+    return entry.conflict ? {...entry.row,sourceConflict:true,quoteSourceConflict:true,quoteConflictEvidence:entry.pair,
       quoteFreshness:'unknown',quoteMissingReason:'conflicting-quote-evidence',canTrade:false,canNotify:false} : entry.row;
   }).filter(Boolean);
 }

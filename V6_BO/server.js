@@ -8016,9 +8016,9 @@ async function detailBars(code) {
   const rows=await klineRows(code,1,{cacheOnly:true,receipt,retainDated:true});
   return {rows,meta:receipt.meta||{},history:{...receipt.meta?.snapshot,rows}};
 }
-function detailQuote(code,history,now) {
+function detailQuote(code,history,now,review) {
   const {latestQuote,stockMeasurements}=require('./src/core/stock-measurements');
-  const row=latestQuote(S.stocks,code,now);
+  const row=latestQuote(S.stocks,code,now,review);
   if(!row)return null;
   const info=require('./src/core/quote-observation-view').quoteObservationView(row,now);
   return {code,...info,priceBasis:row.priceBasis??null,
@@ -25828,9 +25828,10 @@ function handle(req, res, u, body) {
     return {levels:view.levels,levelReason:view.levelReason,focusBar:view.rows.at(-1),priceBasis:view.priceBasis};
   }
   async function analyzeStock(code, canPaper) {
-    const {rows,history}=await detailBars(code);
+    const {rows,history}=await detailBars(code),review={};
     if(!rows.length){
-      const currentQuote=detailQuote(code,history,Date.now());
+      const currentQuote=detailQuote(code,history,Date.now(),review);
+      if(!currentQuote&&review.status==='conflict')return {ok:true,code,name:stockNameOf(code),currentQuote:null,quoteReview:review,historyStatus:'unavailable',ma:null};
       if(!currentQuote)return {ok:false,error:'暂无K线和可核验的行情',code};
       return {...currentQuote,ok:true,code,name:stockNameOf(code),currentQuote,
         asOf:currentQuote.tradeDate,historyStatus:'unavailable',historyReason:'没有可用日线',ma:null};
@@ -25844,9 +25845,9 @@ function handle(req, res, u, body) {
     else try { flowRec = await detailFlow(code); } catch (e) { flowRec = { at: Date.now(), data: null, why: (e && e.message) || '资金流未取到' }; }
     const wash = washVsDistribute(tail, flowRec);
     const brief = briefOfDay(tail, tail.length - 1, mk, code, stockNameOf(code));
-    const currentQuote=detailQuote(code,history,Date.now());
+    const currentQuote=detailQuote(code,history,Date.now(),review);
     const out = {
-      ok: true, code, name: stockNameOf(code),currentQuote,
+      ok: true, code, name: stockNameOf(code),currentQuote,...(review.status?{quoteReview:review}:{}),
       ...(currentQuote||require('./src/core/stock-measurements').analysisBarPrice(code,history,Date.now())),
       historyThrough:tail.at(-1).date,historySource:history.src??null,historyReceivedAt:history.receivedAt??null,
       asOf: tail[tail.length - 1].date,

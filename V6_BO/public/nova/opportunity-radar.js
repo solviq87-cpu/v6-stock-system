@@ -200,6 +200,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
     h('p',{},'支持依据 '+(row.support.join('；')||'原规则细节待核验')),
     h('p',{},'反向证据 '+(row.opposition.join('；')||'尚无已核对反证')),
     h('p',{},'行情'+(fresh?'可用于观察':'待核验')+' · '+feasibility),
+    fresh&&row.currentQuoteRecordId?h('p',{style:'overflow-wrap:anywhere'},'报价编号 '+row.currentQuoteRecordId):null,
     h('p',{},'当前未知 '+row.unknown.join('；')),
     h('p',{},'失效条件 '+(row.invalidWhen||'待原规则核对')),
     h('p',{},'策略版本 '+(row.strategyVersion||'待核验')+' · 同股信号 '+row.signalIds.length+' 项'),

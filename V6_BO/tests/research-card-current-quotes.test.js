@@ -130,3 +130,19 @@ test('original durable publisher reaches the existing authenticated public resea
  const frozen=await read(routes[0]);assert.equal(frozen.marketFrozen,true);
  assert.ok(frozen.items.every(item=>!Object.hasOwn(item,'currentCardObservation')));
 });
+
+test('card, detail and batch evaluator refer to the same original receipt without extending freshness',async()=>{
+ const {quoteRecordId}=require('../src/core/quote-observation-view');
+ const {stockMeasurements,latestQuote}=require('../src/core/stock-measurements');
+ const {createMarketBatchEvidence}=require('../src/core/market-batch-evidence');
+ const row={...approved,turnover:3,amount:3e8,floatCap:9e9};
+ const work=createMarketBatchEvidence({clock:()=>now,active:()=>true,readHistory:()=>new Map(),readFunds:()=>null,candidates:()=>[],prior:()=>null});
+ await work.onBatch([row]);await work.finish();
+ const ref=quoteRecordId(row);assert.match(ref,/^[a-f0-9]{64}$/);
+ assert.equal(byCode(overlay([row])).quoteRecordId,ref);
+ assert.equal(stockMeasurements(latestQuote([row],stock,now),null,{now}).quoteRecordId,ref);
+ assert.equal(work.commit([row],mode.snapshotVersion,now).prepared.get(stock).quoteRecordId,ref);
+ assert.notEqual(quoteRecordId({...row,receivedAt:row.receivedAt+1}),ref);
+ assert.equal(quoteRecordId({...row,sourceConflict:true}),null);
+ assert.equal(byCode(projectMarketCardQuotes('quant',payload,batch([row]),row.quoteAt+15001)),null);
+});

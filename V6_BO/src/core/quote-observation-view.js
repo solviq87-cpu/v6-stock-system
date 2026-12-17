@@ -302,4 +302,13 @@ function quantVolumeAtRead(response,now,archived=false){
    Array.isArray(group?.picks)?{...group,picks:group.picks.map(project)}:group);
  return result;
 }
-module.exports={negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+// Identity only. A reference to a historical receipt never grants live use.
+function quoteRecordId(row){
+ if(!row||typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||!validObservationTime(row.quoteAt)||
+    !validObservationTime(row.receivedAt)||row.receivedAt<row.quoteAt||typeof row.quoteSource!=='string'||
+    !row.quoteSource.trim()||row.priceBasis!=='unadjusted'||!Number.isFinite(row.price)||row.price<=0||
+    row.tradeDate!=null&&row.tradeDate!==aShareCalendarDate(row.quoteAt)||snapshotSourceConflict(row))return null;
+ return require('node:crypto').createHash('sha256').update(JSON.stringify([row.code,row.quoteAt,row.receivedAt,
+  row.quoteSource,row.priceBasis,row.price])).digest('hex');
+}
+module.exports={quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

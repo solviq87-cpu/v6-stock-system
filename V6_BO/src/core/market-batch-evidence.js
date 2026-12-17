@@ -1,7 +1,7 @@
 'use strict';
 // Temporary work for one original market refresh. This object cannot publish
 // a universe, send alerts, archive results, change a clock or grant permission.
-const {quoteUseEligibility,quoteObservationView,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
+const {quoteRecordId,quoteUseEligibility,quoteObservationView,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
 const {createOpportunityEvaluator}=require('../strategy/opportunity-observations');
 const {createRuleChecks}=require('./radar-rule-execution');
 const {PATTERNS}=require('./radar-pattern-execution');
@@ -22,6 +22,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
  const staged=new Map(),startedAt=clock();
  let batches=0,errors=0,firstReceivedAt=null,lastReceivedAt=null;
  let attempt=null;
+ const batchTimings=[];
  function onPrimary(rows,roster,start,end,outcome){
   if(!Array.isArray(rows)||!(roster?.codes instanceof Set)||!Number.isSafeInteger(start)||start<startedAt||
     !Number.isSafeInteger(end)||end<start||!['failed','returned'].includes(outcome))return;
@@ -34,7 +35,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   attempt={seen,roster,codes:new Set(roster.codes),receivedAt:roster.receivedAt,day:roster.day,end,summary:{outcome,durationMs:end-start,returned:seen.size,
    absent:roster.codes.size-seen.size,outside:outside.size}};
  }
- async function inspect(batch){
+ async function inspect(batch,timing){
   batches++;
   for(const q of batch)if(Number.isSafeInteger(q.receivedAt)&&q.receivedAt>0&&q.receivedAt<=clock()){
    firstReceivedAt=Math.min(firstReceivedAt??q.receivedAt,q.receivedAt);
@@ -51,8 +52,16 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   const now=clock(),evaluate=createOpportunityEvaluator({quotes:fresh,now,getHistory:c=>histories.get(c),
     getFundDays:readFunds,candidateRows:candidates()});
   for(const q of fresh){
-   if(staged.has(q.code)){staged.set(q.code,null);continue;}
+   if(staged.has(q.code)){
+     const previous=staged.get(q.code);
+     if(!previous||q.quoteAt<previous.quoteAt)continue;
+     if(q.quoteAt===previous.quoteAt){
+      if(!sameTick(q,previous.q))staged.set(q.code,null);
+      continue;
+     }
+   }
    if(!quoteUseEligibility(q,clock()).canNotify)continue;
+   timing.strategyReadAt??=clock();
    const cached=prior(q.code);
    if(cached&&cached.quoteAt>q.quoteAt)continue;
    const prepared=evaluate.prepare(q),key=prepared.key;
@@ -62,23 +71,32 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    const move=movement?.candidate(q)?movement.evaluate(q,histories.get(q.code),clock()):null;
    const at=clock();
    if(!quoteUseEligibility(q,at).canNotify)continue;
-   staged.set(q.code,{q,move,eligible:prepared.eligible,key,matches,quoteAt:q.quoteAt,ruleChecks,at,reused});
+   staged.set(q.code,{q,quoteRecordId:quoteRecordId(q),move,eligible:prepared.eligible,key,matches,quoteAt:q.quoteAt,ruleChecks,at,reused});
   }
  }
  // Permit only one batch of computation to overlap the following transport.
  // A failed optional evaluation is reported, never interpreted as no matches.
  let pending=Promise.resolve();
- async function onBatch(rows){
+ async function onBatch(rows,meta={}){
   // Capture scalar observations before yielding. A reused caller buffer
   // must not silently rewrite the evidence of an earlier computation.
   const snapshot=rows.map(row=>({...row}));
+  const enqueuedAt=clock();
+  const receipts=snapshot.map(q=>q.receivedAt).filter(t=>Number.isSafeInteger(t)&&t>0&&t<=enqueuedAt);
+  const sources=snapshot.map(q=>q.quoteAt).filter(t=>Number.isSafeInteger(t)&&t>0&&t<=enqueuedAt);
+  const timing={firstQuoteAt:sources.length?Math.min(...sources):null,lastQuoteAt:sources.length?Math.max(...sources):null,
+   provider:meta.provider??null,page:meta.page??null,requested:meta.requested??null,returned:rows.length,
+   startedAt:meta.startedAt??null,receivedAt:receipts.length?Math.max(...receipts):meta.receivedAt??null,enqueuedAt,
+   strategyReadAt:null,completedAt:null};
+  batchTimings.push(timing);
   const previous=pending;
-  pending=previous.then(()=>inspect(snapshot)).catch(()=>{errors++;});
+  pending=previous.then(()=>inspect(snapshot,timing)).catch(()=>{errors++;timing.failed=true;})
+   .finally(()=>{timing.completedAt=clock();});
   await previous;
  }
  function commit(rows,version,at,roster){
   const patterns=PATTERNS.map(({id,version})=>({id,version,checked:0,hits:0}));
-  const result={snapshotVersion:version,startedAt,publishedAt:at,firstReceivedAt,lastReceivedAt,batches,errors,
+  const result={snapshotVersion:version,batchTimings:batchTimings.map(t=>({...t})),startedAt,publishedAt:at,firstReceivedAt,lastReceivedAt,batches,errors,
    received:rows.length,distinct:0,duplicateCodes:0,withinWindowAtPublication:0,staleAtPublication:0,
    unknownAtPublication:0,expiry:{beforeReceipt:0,afterReceipt:0,unclassified:0},assessedInBatches:0,reusedInBatches:0,excluded:0,insufficient:0,completed:0,
    matchedStocks:0,matchedChecks:0,patterns,fullMarketCertified:false,canTrade:false,canNotify:false};
@@ -132,6 +150,10 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     q.quoteStatus==='conflict'||q.evidenceStatus==='conflict'||q.quoteMissingReason==='conflicting-quote-evidence');
   for(const [code,row] of groups){
    const scoped=result.listings&&roster.codes.has(code)?result.rosterQuality:null;
+   if(scoped&&Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&row.quoteAt<=at){
+    result.firstQuoteAt=Math.min(result.firstQuoteAt??row.quoteAt,row.quoteAt);
+    result.lastQuoteAt=Math.max(result.lastQuoteAt??row.quoteAt,row.quoteAt);
+   }
    if(result.listings&&!scoped)result.rosterQuality.outside++;
    const disputed=conflict(row)||conflict(primary?.seen.get(code));
    if(primary){

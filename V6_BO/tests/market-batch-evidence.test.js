@@ -182,3 +182,17 @@ test('roster buckets exclude outsiders, conserve the original denominator and fr
  roster.codes.delete(codes[7]);roster.codes.add('000001');
  assert.equal(w.commit(rows,version,at+10,roster).result.sourceComparison,undefined);
 });
+
+test('newer repair replaces earlier staged work and preserves per-batch wait evidence',async()=>{
+ let now=at;
+ const work=stage({clock:()=>now}),early=quote(),late=quote('600000',{quoteAt:at+1000,receivedAt:at+1200,price:11});
+ await work.onBatch([early],{startedAt:at,provider:'eastmoney'});await work.finish();
+ now+=1200;
+ await work.onBatch([late],{startedAt:at+500,provider:'tencent'});await work.finish();
+ const x=work.commit([late],version,now+20);
+ assert.equal(x.result.assessedInBatches,1);
+ assert.equal(x.result.batchTimings.length,2);
+ const last=x.result.batchTimings[1];
+ assert.equal(last.startedAt,at+500);assert.equal(last.receivedAt,now);assert.equal(last.strategyReadAt,now);
+ assert.equal(last.completedAt,now);assert.equal(x.result.publishedAt,now+20);
+});

@@ -97,7 +97,8 @@ export function independentCardQuote(state,row,now=Date.now()){
 }
 export function stockPriceReadout(row,ctx){
  const archived=row.historicalStrategyArchive===true;
- const read=projectCardPrices(row,archived?null:independentCardQuote(ctx.state,row)),r=read.record,q=read.current;
+ const observation=archived?null:independentCardQuote(ctx.state,row);
+ const read=projectCardPrices(row,observation),r=read.record,q=read.current;
  const proof=x=>[x.day||'交易日未知',x.quoteAt?dateTime(x.quoteAt):'源端报价时间未知',x.source||'来源未知',
   x.receivedAt?'取得 '+dateTime(x.receivedAt):'采集时间未知',
   ({unadjusted:'未复权口径',qfq:'前复权口径',hfq:'后复权口径',unknown:'价格口径待核验'})[x.priceBasis]||null,x.status].filter(Boolean).join(' · ');
@@ -105,7 +106,7 @@ export function stockPriceReadout(row,ctx){
   !archived&&h('div',{class:'fy-stock-meta','data-price-role':'current'},h('small',{},'当前行情'),
    q?h('strong',{class:direction(q.pct)},format(q.price)):h('strong',{},'待核验'),
    q&&Number.isFinite(q.pct)?h('span',{class:direction(q.pct)},percent(q.pct)):null),
-  !archived&&h('small',{class:'fy-quote-time'},q?proof(q):read.reason),
+  !archived&&h('small',{class:'fy-quote-time'},q?proof(q)+(observation?.quoteRecordId?' · 报价编号 '+observation.quoteRecordId:''):read.reason),
   h('div',{class:'fy-stock-meta','data-price-role':'record'},h('small',{},'原记录价（非当前行情）'),
    r.price!==null?h('strong',{},format(r.price)):h('small',{},'价格未知'),
    Number.isFinite(r.pct)?h('span',{},percent(r.pct)):null),

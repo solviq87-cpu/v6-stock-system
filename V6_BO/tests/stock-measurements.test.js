@@ -281,3 +281,15 @@ test('daily adapters never manufacture zero changes, and use the prior reported 
  assert.deepEqual([a.amp,a.pct,a.chg],[null,null,null]);
  assert.deepEqual([b.amp,b.pct,b.chg],[0,0,0]);
 });
+
+test('latest conflicting ticks remain inspectable without a selected current price',()=>{
+ const second={...stock,quoteSource:'eastmoney',price:10.22,receivedAt:now+1};
+ const review={};
+ assert.equal(latestQuote([stock,second],stock.code,now+1,review),null);
+ assert.equal(review.status,'conflict');
+ assert.deepEqual(review.observations.map(o=>o.price),[10.2,10.22]);
+ assert.equal(new Set(review.observations.map(o=>o.quoteRecordId)).size,2);
+ const folded={...stock,sourceConflict:true,quoteConflictEvidence:[stock,second]};
+ const again={};assert.equal(latestQuote([folded],stock.code,now+1,again),null);
+ assert.deepEqual(again,review);
+});
