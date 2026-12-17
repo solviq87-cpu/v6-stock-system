@@ -265,11 +265,33 @@ async function fetchAllStocksEM() {
   const left = () => BUDGET - (Date.now() - T0);
   const pages = new Array(EM_PAGES).fill(null);
   let total = 0, cursor = 0, consecutiveFailures = 0, stopped = false;
+  // A local outage stops this sweep, retaining earlier receipts for the
+  // fallback. Supplier denials and unavailable cooldown state still propagate.
+  const pageFailure=(i,e)=>{
+    if(e?.code==='MARKET_RESTRICTED'){
+      if(e.restrictionOrigin!=='transport-circuit')throw e;
+      stopped=true;
+    }else recordPage(i,null);
+  };
+  const validCode=c=>typeof c==='string'&&/^\d{6}$/.test(c);
+  const observed=new Map();
+  const tick=x=>Number.isSafeInteger(x?.quoteAt)&&x.quoteAt>0&&x.quoteAt<=x.receivedAt?x.quoteAt:0;
   const recordPage = (i, j) => {
     if (Array.isArray(j?.data?.diff) && j.data.diff.length) {
       const receivedAt=Date.now();
-      pages[i] = j.data.diff.map(row=>normalizeStock(row,{receivedAt}));
-      if (j.data.total) total = Math.max(total, j.data.total);
+      const batch=j.data.diff.filter(row=>validCode(row?.f12)).map(row=>normalizeStock(row,{receivedAt}));
+      const reported=Number(j.data.total);
+      if(Number.isSafeInteger(reported)&&reported>0)total=Math.max(total,reported);
+      if(!batch.length){if(++consecutiveFailures>=4)stopped=true;return;}
+      for(const row of batch){
+        const previous=observed.get(row.code);
+        if(!previous||tick(row)>tick(previous))observed.set(row.code,row);
+        else if(tick(row)===tick(previous)&&(row.price!==previous.price||row.priceBasis!==previous.priceBasis)){
+          observed.set(row.code,{...previous,sourceConflict:true,canTrade:false,canNotify:false});
+        }
+      }
+      const ids=new Set(batch.map(x=>x.code));
+      if(!pages[i]||ids.size>=pages[i].size)pages[i]=ids;
       consecutiveFailures = 0;
     } else if (!total || i < Math.ceil(total / 100)) {
       if (++consecutiveFailures >= 4) stopped = true;
@@ -280,8 +302,8 @@ async function fetchAllStocksEM() {
   // the shared request queue ahead of the prices. Keep normal gap repair
   // when the supplier actually responds.
   if(arguments[0]?.probeFirst){
-    const page=await getPaged(EM_PAGE_URL(1),5000,1);
-    recordPage(0,page);
+    try{recordPage(0,await getPaged(EM_PAGE_URL(1),5000,1));}
+    catch(e){if(e?.restrictionOrigin!=='transport-circuit')throw e;return [];}
     if(!pages[0])return [];
     cursor=1;
   }
@@ -291,7 +313,7 @@ async function fetchAllStocksEM() {
       if (i >= EM_PAGES || (total && i >= Math.ceil(total / 100)) || left() < 2000) return;
       try {
         recordPage(i, await getPaged(EM_PAGE_URL(i + 1), 5000, 2));
-      } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; recordPage(i, null); }
+      } catch (e) { pageFailure(i,e); }
     }
   };
   await Promise.all(Array.from({ length: CONC }, worker));
@@ -300,23 +322,31 @@ async function fetchAllStocksEM() {
   for (let round = 0; round < 2 && left() > 2000 && !stopped; round++) {
     const needPages = total ? Math.min(EM_PAGES, Math.ceil(total / 100)) : EM_PAGES;
     const miss = [];
-    for (let i = 0; i < needPages; i++) if (!pages[i]) miss.push(i);
+    const assigned=new Set();
+    for(let i=0;i<needPages;i++){
+      const ids=pages[i];
+      if(!ids){miss.push(i);continue;}
+      const expected=total?Math.min(100,total-i*100):null;
+      if((expected!==null&&ids.size<expected)||Array.from(ids).some(code=>assigned.has(code)))miss.push(i);
+      for(const code of ids)assigned.add(code);
+    }
     if (!miss.length) break;
     for (const i of miss) {
       if (left() < 1500 || stopped) break;
       try {
         recordPage(i, await getPaged(EM_PAGE_URL(i + 1), 6000, 3));
-      } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; recordPage(i, null); }
+      } catch (e) { pageFailure(i,e); }
       await delay(60);
     }
   }
-  const out = [];
-  for (const p of pages) if (p) out.push(...p);
+  const codes=new Set();
+  for(const page of pages)if(page)for(const code of page)codes.add(code);
+  const out=Array.from(codes,code=>observed.get(code));
   // Each page has its own receipt. Waiting for page 60 must never renew page 1.
   const now=Date.now();
   const rows = out.map(row=>batchQuoteAtPublication(row,now));
   console.error('[em] 东财全A分页：拿到 ' + rows.length + '/' + (total || '?') + ' 条');
-  if (rows.length >= FULL_MIN_OK) saveUniverse(rows.map(x => x.code));
+  if (rows.length >= FULL_MIN_OK && total===rows.length && !stopped) saveUniverse(rows.map(x => x.code));
   return rows;
 }
 
