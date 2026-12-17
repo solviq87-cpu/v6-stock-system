@@ -1,3 +1,11 @@
+2026-12-18 北京时间 · [#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7801310973) · #1148 · MD09 / MD10 / MD13 / MD17 / MD18 / C12
+
+在 V6_BO/em.js 原 pool 移植 [async v3.2.6 eachOfLimit](https://github.com/caolan/async/blob/85fb18f3d319d14d893ec24648929ff0eb908768/lib/internal/eachOfLimit.js) 的 running、done、replenish 控制流。上游文件 SHA256 2ec61531b784f46d5d2090ae49daa5874a58ce3a280e7f2f974cbd35097ccf70。原 MIT 声明随源码和运行包保留。Promise 适配增加限制后等待在途收尾，沿用原供应商治理，不新增依赖、数据渠道、重试层或额度。fetchAllStocksEM 逐次核页数和剩余预算，fetchKlineBulk 同轮去重。/api/diag 经 backoffStats 到 public/nova/muse-live.js 的 C12 展示轮次、收尾、拒绝分项与重复量。无数据库变更，隔离撤回本批可用 5075e69 整包，保留数据。
+
+V6_BO/tests/em-request-budget.test.js 的 paged / history restriction 与 bulk day history 三例在 5075e69 失败。并发 2 时限制注入后历史补采由启动 4 项降至 2 项，两路均不再提前释放。连同 candidate-scan-flight、market-consumer-contract、history-backfill-budget、market-request-governor、batch-quote-publication、fayo-b34-physical-transport 共 184 项通过。九股存档分别输入两遍，读取由 18 次变 9 次，961 根结果 SHA256 同为 1a8ae14139e735c7c4bcf608e7ec73a3b4653e5752e02e657ca6c213e1d745d4。390 触控及 1440 鼠标两身份逐源核 C12 与诊断一致。存档重复输入和限制注入不代表盘中提速或覆盖率。
+
+MD34 / MD35 核对 AKShare 1.17.90 与 1.20.81 的 stock_pankou_em.py。stock_changes_em 单类型第一页仅时分秒，stock_board_change_em 返回板块聚合。代码许可未提供行情授权，不调用未获准接口，不作为今天的原始事件。
+
 2026-12-18 北京时间 · [#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7801310973) · #1148 · C06 / RT001 / RT022 / RT023
 
 基线 c192c1c。个股分析超时曾导致原入池证据和日线一起消失。隔离 Muse 页现在保留独立日线与原记录，明确分析缺失，拒绝跨股、越权回退。重试仅复用同股同日同源同接收时点的前复权日线。三条接口拒绝歧义证券代码，日线及标注拒绝重复时间参数。无数据迁移，未变更正式入口、策略、权限或定时任务。需要撤回本批时在隔离环境换回已校验的 c192c1c 整包，保留数据目录，不改写分支历史。

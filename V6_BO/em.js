@@ -1,4 +1,4 @@
-// 东方财富公开接口客户端 + 腾讯行情接口（均免费公开）
+// 东方财富及腾讯行情适配器。可访问性不代表已获自动化、存档或再分发授权。
 const https = require('https');
 const fs = require('fs');
 const path = require('path');
@@ -93,30 +93,77 @@ async function doGet(url, timeout = 10000) {
   catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; throw new Error('bad market json'); }
 }
 
+/* Portions adapted from https://github.com/caolan/async/blob/85fb18f3d319d14d893ec24648929ff0eb908768/lib/internal/eachOfLimit.js
+Copyright (c) 2010-2018 Caolan McMahon
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
 // 并发受限的批量执行
 async function pool(items, worker, limit = 6) {
+  // Adapted from async v3.2.6 eachOfLimit (MIT, notice above).
+  // Promise settlement replaces callback guards. Close admission on error,
+  // but keep the caller's slot until the final active receipt is accounted for.
+  const {singleAttempt=false,admit,observe}=arguments[3]||{};
+  if(observe){observe.started++;observe.active++;}
   const ret = new Array(items.length);
-  let i = 0, restricted = null;
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (!restricted && i < items.length) {
-      const idx = i++;
-      for (let t = 0; t < 2; t++) {
-        if (restricted) return;
-        try { ret[idx] = await worker(items[idx], idx); break; }
-        catch (e) {
-          if (e && e.code === 'MARKET_RESTRICTED') {
-            // Preserve the first restriction, stop admitting work, and drain
-            // already-running workers before the caller releases its scan slot.
-            restricted ||= e;
-            return;
-          }
-          if (restricted) return;
-          if (t === 1) ret[idx] = null; else await delay(500);
+  let cursor=0, running=0, done=false, failure, failed=false;
+  function stop(error){
+    if(failed)return;
+    failed=true;failure=error;done=true;
+    if(observe&&error?.code==='MARKET_RESTRICTED'){
+      observe.restricted++;
+      observe.draining++;
+    }
+  }
+  async function run(idx){
+    for(let attempt=0;attempt<2&&!failed;attempt++){
+      try { ret[idx]=await worker(items[idx],idx);return; }
+      catch(error){
+        if(singleAttempt||error?.code==='MARKET_RESTRICTED'){
+          stop(error);
+          return;
         }
+        if(attempt===1)ret[idx]=null;
+        else if(!failed)await delay(500);
       }
     }
-  }));
-  if (restricted) throw restricted;
+  }
+  await new Promise(resolve=>{
+    function replenish(){
+      while(running<limit&&!done){
+        if(cursor>=items.length||(admit&&!admit(items[cursor]))){done=true;break;}
+        running++;
+        run(cursor++).then(finish,error=>{
+          stop(error);
+          finish();
+        });
+      }
+      if(!running)resolve();
+    }
+    function finish(){running--;replenish();}
+    replenish();
+  });
+  if(observe){
+    observe.active--;
+    if(failed&&failure?.code==='MARKET_RESTRICTED')observe.draining--;
+  }
+  if(failed)throw failure;
   return ret;
 }
 
@@ -137,6 +184,7 @@ async function pool(items, worker, limit = 6) {
 //   ⚠️ 只合并「入参完全相同」的请求：days 不同就是不同的数据，不能混。
 const _inflight = new Map();
 const _inflightObserved={calls:0,reused:0,producers:0};
+const _batchObserved={started:0,active:0,draining:0,restricted:0,historyDuplicates:0};
 function dedup(key, fn) {
   _inflightObserved.calls++;
   const hit = _inflight.get(key);
@@ -312,6 +360,8 @@ async function fetchAllStocksEM() {
     let data;
     try{data=await getPaged(EM_PAGE_URL(i+1),timeout,attempts);}
     catch(e){
+      // Close admission before awaiting the failure receipt, not after it.
+      if(e?.code==='MARKET_RESTRICTED'||e?.restrictionOrigin==='transport-circuit')stopped=true;
       if(stream?.scope&&stream.onBatch)await stream.onBatch([],{provider:'eastmoney',page:i+1,startedAt,
         receivedAt:null,attemptEndedAt:Date.now(),outcome:e?.code==='MARKET_RESTRICTED'?'restricted':'failed'});
       if(e?.restrictionOrigin==='transport-circuit'){stopped=true;return;}
@@ -367,14 +417,11 @@ async function fetchAllStocksEM() {
     if(!pages[0])return [];
     cursor=1;
   }
-  const worker = async () => {
-    while (!stopped) {
-      const i = cursor++;
-      if (i >= EM_PAGES || (total && i >= Math.ceil(total / 100)) || left() < 2000) return;
-      await loadPage(i,5000,2);
-    }
-  };
-  await Promise.all(Array.from({ length: CONC }, worker));
+  // getPaged owns all transport retries. Recheck the live page count and
+  // remaining time before each admission, including after an early probe.
+  await pool(Array.from({length:EM_PAGES-cursor},(_,i)=>i+cursor),
+    i=>loadPage(i,5000,2),CONC,{singleAttempt:true,observe:_batchObserved,
+      admit:i=>!stopped&&(!total||i<Math.ceil(total/100))&&left()>=2000});
 
   // ② 串行补漏（最多 2 轮，只补真正需要的页，超预算就收工）
   for (let round = 0; round < 2 && left() > 2000 && !stopped; round++) {
@@ -1393,6 +1440,7 @@ function dayGuardStats() {
 function backoffStats() {
   return {
     focusQuotes:focusQuoteSummary(),
+    batchWork:Object.freeze({..._batchObserved}),
     emRateTriggers: _emRateTriggers,
     emRateLastAt: _emRateLastAt,
     emRateCooldownLeft: marketRequests.state(EM).cooldownLeftMs,
@@ -1519,23 +1567,20 @@ async function _fetchKlineCore(code, days = 95) {
 // 返回 { ok, n, added, fail, failed: [code...] }
 async function fetchKlineBulk(codes, days = 60, conc = 10) {
   const out = new Map(), failed = [];
-  let i = 0;
-  async function worker() {
-    while (i < codes.length) {
-      const code = codes[i++];
-      try {
-        // The canonical path owns source fallback, restriction handling and dedup.
-        const k = await fetchKline(code, days);
-        if (k && k.rows && k.rows.length >= 6) out.set(code, k);
-        else failed.push(code);
-      } catch (e) {
-        if (e && e.code === 'MARKET_RESTRICTED') throw e;
-        failed.push(code);
-      }
+  const unique=[...new Set(codes)];
+  _batchObserved.historyDuplicates+=codes.length-unique.length;
+  const limit=Number.isFinite(+conc)?Math.max(1,Math.min(Math.floor(+conc),24)):1;
+  await pool(unique,async code=>{
+    try {
+      const k=await fetchKline(code,days);
+      if(k?.rows?.length>=6)out.set(code,k);
+      else failed.push(code);
+    } catch(error) {
+      if(error?.code==='MARKET_RESTRICTED')throw error;
+      failed.push(code);
     }
-  }
-  await Promise.all(Array.from({ length: Math.max(1, Math.min(conc, 24)) }, worker));
-  return { ok: true, n: codes.length, added: out.size, fail: failed.length, map: out, failed };
+  },limit,{singleAttempt:true,observe:_batchObserved});
+  return {ok:true,n:codes.length,duplicates:codes.length-unique.length,added:out.size,fail:failed.length,map:out,failed};
 }
 
 async function fetchKlineEM(code, days = 95) {

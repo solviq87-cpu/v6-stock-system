@@ -75,6 +75,7 @@ function fixture({respond = () => ({body: '{}'}), curlResponse, cleanupFails = f
   vm.runInContext(source + '\nmodule.exports.fixture = {getPaged, curlGet, txGet, thsGet, markEmKlineFailure: _emKlineBad};', context);
   context.module.exports.setProviderCalendar(day=>day!=='2026-10-01');
   return {api: context.module.exports, governor, starts, temporary, ...time,
+    inject(start){context.start=start;vm.runInContext("getPaged=start;fetchKline=start",context);},
     setClosingSnapshot(ref) {
       context.ref=ref;
       vm.runInContext(`_snapRefMap=()=>new Map([['000001',ref]]);
@@ -476,4 +477,34 @@ test('equal-time sparse page cannot erase zero turnover or mask a conflicting me
  const [row]=await pending;
  assert.equal(row.sourceConflict,true);assert.equal(row.canNotify,false);
  assert.deepEqual(Array.from(row.quoteConflictEvidence,x=>x.turnover),[0,2]);
+});
+
+for (const mode of ['paged','history']) test(mode+' restriction drains in-flight work before returning and stops admission',async()=>{
+ const seen=[],denied=Object.assign(Error('restricted'),{code:'MARKET_RESTRICTED'});
+ let release,settled=false;
+ const gate=new Promise(resolve=>{release=resolve});
+ const start=async key=>{
+  seen.push(key);
+  if(seen.length===1)throw denied;
+  await gate;
+  return mode==='paged'?{data:{total:800,diff:[]}}:null;
+ };
+ const h=fixture();
+ h.inject(start);
+ const job=mode==='paged'?h.api.fetchAllStocksEM():h.api.fetchKlineBulk(['000001','000002','000003','000004'],7,2);
+ const end=job.catch(error=>{settled=true;return error});
+ await flush();const early=settled;
+ const waiting=h.api.backoffStats().batchWork;
+ release();await h.advance(10000);
+ assert.equal(await end,denied);
+ assert.deepEqual({...waiting},{started:1,active:1,restricted:1,draining:1,historyDuplicates:0});
+ assert.deepEqual({...h.api.backoffStats().batchWork},{...waiting,active:0,draining:0});
+ assert.deepEqual({early,starts:seen.length},{early:false,starts:mode==='paged'?5:2});
+});
+test('bulk day history coalesces repeated symbols even after their individual flight has settled',async()=>{
+ const h=fixture(),seen=[];
+ h.inject(async code=>{seen.push(code);return {rows:Array(7).fill({})};});
+ const result=await h.api.fetchKlineBulk(['000001','000002','000001'],7,1);
+ assert.deepEqual(seen,['000001','000002']);
+ assert.equal(result.n,3);assert.equal(result.added,2);assert.equal(result.duplicates,1);
 });

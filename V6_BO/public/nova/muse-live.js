@@ -221,8 +221,13 @@ async function diagnostics(host,signal){
    ['报告期',text(f?.season)],['来源更新',text(f?.updated)],['财报收件',stamp(f?.receivedAt)],
    ['本页财报记录',num(f?.total)]])+'<p>财报仅统计来源当页。诊断生成时间不代表财报更新或消息实收。</p></div>'+
    '<h3>行情请求与排队</h3><p class="hint">'+stamp(d.at)+' · 本进程启动以来的传输统计。熔断暂停结束后仅用下一次普通请求试读，仍须遵守来源冷却。传输恢复不能证明行情有效。</p>'+
+   kv([['全市场分页与日线补采轮次',num(d.backoff?.batchWork?.started)],['尚未结束',num(d.backoff?.batchWork?.active)],
+    ['受限后等待收尾',num(d.backoff?.batchWork?.draining)],['因受限停止派发',num(d.backoff?.batchWork?.restricted)],
+    ['日线批内重复代码',num(d.backoff?.batchWork?.historyDuplicates)],['共用在途请求次数',num(d.backoff?.logicalInflight?.reused)]])+
+   '<p>轮次仅统计进入并发池的批次，不含首页预探。共用次数按本进程全部合并调用统计，不等于节省的网络请求数。</p>'+
    sources.map(s=>'<details><summary>'+text(s.provider)+' · 排队 '+num(s.queued)+' · 冷却 '+num(s.cooldownLeftMs,' 毫秒')+'</summary>'+
-    kv([['运行中',num(s.active)],['最近发起',stamp(s.lastStartAt)],['HTTP 403',num(s.responses403)],['HTTP 429',num(s.responses429)],['调度',num(s.measurement?.dispatched)],['启动前拒绝',num(s.measurement?.rejectedBeforeStart)],['启动后拒绝',num(s.measurement?.rejectedAfterStart)],
+    kv([['运行中',num(s.active)],['最近发起',stamp(s.lastStartAt)],['HTTP 403',num(s.responses403)],['HTTP 429',num(s.responses429)],['累计提交',num(s.measurement?.submitted)],['累计入队',num(s.measurement?.queued)],['调度',num(s.measurement?.dispatched)],
+     ['队满或等待超时',num(s.measurement?.queueRejected)],['来源受限拦截',num(s.measurement?.cooldownRejected)],['治理状态异常拦截',num(s.measurement?.stateRejected)],['启动前拒绝',num(s.measurement?.rejectedBeforeStart)],['启动后拒绝',num(s.measurement?.rejectedAfterStart)],
      ['近期传输样本（最多128）',num(s.measurement?.recent?.count)],['传输任务完成率',num(s.measurement?.recent?.completionPct,'%')],
      ['本进程故障熔断',breaker(s.measurement?.circuit)],['连续故障阈值',num(s.measurement?.circuit?.failureLimit,' 次')],
      ['熔断暂停时长',num(s.measurement?.circuit?.recoveryDelay,' 毫秒')],['熔断次数',num(s.measurement?.circuit?.openings)],
