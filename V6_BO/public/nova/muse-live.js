@@ -1138,7 +1138,9 @@ function acquisitionPanel(){
   '<details id="batchTiming"><summary>逐批时点 · 北京时间</summary><p>开始含排队，接收按原记录，读取为该批首次逐股判定。计算结束不代表命中。整轮发布 '+instant(a.publishedAt)+'。</p>'+
   a.batchTimings.map((t,i)=>'<h4>第 '+(i+1)+' 批 · '+text(t.provider)+(t.page?' 第 '+num(t.page)+' 页':'')+' · '+(outcomes[t.outcome]||'')+' · 提交 '+num(t.returned)+' 条'+(t.failed?' · 计算异常':'')+'</h4>'+
    kv([['批次开始',instant(t.startedAt)],['请求结束',instant(t.attemptEndedAt)],['原响应记录数',num(t.sourceRows)],['原报价范围',instant(t.firstQuoteAt)+' 至 '+instant(t.lastQuoteAt)],['收到',instant(t.receivedAt)],
-       ['进入计算队列',instant(t.enqueuedAt)],['策略首次读取',instant(t.strategyReadAt)],['计算结束',instant(t.completedAt)]] )).join('')+'</details>':'';
+       ['进入计算队列',instant(t.enqueuedAt)],['开始处理',instant(t.workStartedAt)],
+       ['日线开始读取',instant(t.historyStartedAt)],['日线读取组数',num(t.historyGroups)],['末组日线返回',instant(t.historyCompletedAt)],
+       ['策略首次读取',instant(t.strategyReadAt)],['首次判定（含初筛排除）',instant(t.firstDecisionAt)],['首条有日线的判定',instant(t.firstHistoryDecisionAt)],['计算结束',instant(t.completedAt)]] )).join('')+'</details>':'';
  const quality=q&&l?.expected>0?'<h3>同一名册 · 发布时逐股核对</h3>'+kv([
   ['横向覆盖',Number.isSafeInteger(q.usableTime)&&q.usableTime<l.expected?'部分覆盖 · 不作完整排名':'未认证完整排名'],
   ['未通过基础检查',num(Number.isSafeInteger(q.usableTime)?l.expected-q.usableTime:null)],

@@ -39,6 +39,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    absent:roster.codes.size-seen.size,outside:outside.size}};
  }
  async function inspect(batch,timing){
+  timing.workStartedAt=clock();
   batches++;
   for(const q of batch)if(Number.isSafeInteger(q.receivedAt)&&q.receivedAt>0&&q.receivedAt<=clock()){
    firstReceivedAt=Math.min(firstReceivedAt??q.receivedAt,q.receivedAt);
@@ -49,35 +50,68 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   // the evaluator's own admission decision, never a second set of thresholds.
   const before=clock(),fresh=batch.filter(q=>quoteUseEligibility(q,before).canNotify);
   const admission=createOpportunityEvaluator({quotes:fresh,now:before});
-  const wanted=fresh.filter(q=>movement?.candidate(q)||admission.prepare(q).eligible);
-  const histories=wanted.length?await readHistory(wanted,before):new Map();
-  if(!active())return;
-  const now=clock(),evaluate=createOpportunityEvaluator({quotes:fresh,now,getHistory:c=>histories.get(c),
+  const wanted=fresh.filter(q=>movement?.candidate(q)||admission.requiresHistory(q));
+  const histories=new Map(),unread=new Set(wanted);
+  // Preserve batch-wide admission (including duplicate detection). Only the
+  // K-line I/O is streamed. Never rank each small disk group as a new market.
+  let evaluate;
+  function assess(ready){
+   if(!ready.length||!active())return;
+   evaluate??=createOpportunityEvaluator({quotes:fresh,now:clock(),getHistory:c=>histories.get(c),
     getFundDays:readFunds,candidateRows:candidates()});
-  for(const q of fresh){
-   if(staged.has(q.code)){
-     const previous=staged.get(q.code);
-     if(q.quoteAt<previous.quoteAt)continue;
-     if(q.quoteAt===previous.quoteAt){
-      // Retain the disputed source clock. Only a strictly newer tick
-      // can start a fresh evaluation within this acquisition.
-      if(!repeatedDelivery(q,previous.q))staged.set(q.code,{quoteAt:q.quoteAt,disputed:true});
-      continue;
-     }
+   for(const q of ready){
+    if(!active())return;
+    if(staged.has(q.code)){
+      const previous=staged.get(q.code);
+      if(q.quoteAt<previous.quoteAt)continue;
+      if(q.quoteAt===previous.quoteAt){
+       // Retain the disputed source clock. Only a strictly newer tick
+       // can start a fresh evaluation within this acquisition.
+       if(!repeatedDelivery(q,previous.q))staged.set(q.code,{quoteAt:q.quoteAt,disputed:true});
+       continue;
+      }
+    }
+    if(!quoteUseEligibility(q,clock()).canNotify)continue;
+    const cached=prior(q.code);
+    if(cached&&cached.quoteAt>q.quoteAt)continue;
+    timing.strategyReadAt??=clock();
+    const prepared=evaluate.prepare(q),key=prepared.key;
+    const reused=key!==null&&cached?.key===key;
+    const ruleChecks=reused?cached.ruleChecks:createRuleChecks();
+    const matches=reused?cached.matches:prepared.run(ruleChecks);
+    const move=movement?.candidate(q)?movement.evaluate(q,histories.get(q.code),clock()):null;
+    const at=clock();
+    if(!active())return;
+    if(!quoteUseEligibility(q,at).canNotify)continue;
+    if(histories.has(q.code))timing.firstHistoryDecisionAt??=at;
+    timing.firstDecisionAt??=at;
+    staged.set(q.code,{q,quoteRecordId:quoteRecordId(q),move,eligible:prepared.eligible,key,matches,quoteAt:q.quoteAt,ruleChecks,at,reused});
    }
-   if(!quoteUseEligibility(q,clock()).canNotify)continue;
-   timing.strategyReadAt??=clock();
-   const cached=prior(q.code);
-   if(cached&&cached.quoteAt>q.quoteAt)continue;
-   const prepared=evaluate.prepare(q),key=prepared.key;
-   const reused=key!==null&&cached?.key===key;
-   const ruleChecks=reused?cached.ruleChecks:createRuleChecks();
-   const matches=reused?cached.matches:prepared.run(ruleChecks);
-   const move=movement?.candidate(q)?movement.evaluate(q,histories.get(q.code),clock()):null;
-   const at=clock();
-   if(!quoteUseEligibility(q,at).canNotify)continue;
-   staged.set(q.code,{q,quoteRecordId:quoteRecordId(q),move,eligible:prepared.eligible,key,matches,quoteAt:q.quoteAt,ruleChecks,at,reused});
   }
+  assess(fresh.filter(q=>!unread.has(q)));
+  if(!wanted.length||!active())return;
+  timing.historyStartedAt=clock();
+  const input=await readHistory(wanted,before);
+  if(input instanceof Map){
+   for(const [code,k] of input)histories.set(code,k);
+   timing.historyGroups=1;
+   timing.historyCompletedAt=clock();
+   assess(wanted);
+   return;
+  }
+  for await(const group of input){
+   if(!active())return;
+   const ready=[];
+   for(const {s,k} of group){
+    if(!unread.delete(s))throw Error('Unexpected history row');
+    if(k)histories.set(s.code,k);
+    ready.push(s);
+   }
+   timing.historyGroups++;
+   if(!unread.size)timing.historyCompletedAt=clock();
+   assess(ready);
+  }
+  if(unread.size)throw Error('Incomplete history stream');
  }
  // Permit only one batch of computation to overlap the following transport.
  // A failed optional evaluation is reported, never interpreted as no matches.
@@ -93,7 +127,8 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    outcome:meta.outcome??null,attemptEndedAt:meta.attemptEndedAt??null,sourceRows:meta.sourceRows??null,
    provider:meta.provider??null,page:meta.page??null,requested:meta.requested??null,returned:rows.length,
    startedAt:meta.startedAt??null,receivedAt:receipts.length?Math.max(...receipts):meta.receivedAt??null,enqueuedAt,
-   strategyReadAt:null,completedAt:null};
+   workStartedAt:null,historyStartedAt:null,historyCompletedAt:null,historyGroups:0,
+   strategyReadAt:null,firstDecisionAt:null,firstHistoryDecisionAt:null,completedAt:null};
   batchTimings.push(timing);
   if(!snapshot.length){timing.enqueuedAt=null;return;}
   const previous=pending;

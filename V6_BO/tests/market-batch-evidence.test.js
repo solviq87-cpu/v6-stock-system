@@ -271,3 +271,42 @@ test('same-size roster substitution and knowledge after primary start cannot cer
   if(mode==='invalid')assert.equal(result.listings,null);
  }
 });
+test('the first local history group is evaluated before the next read; late records cannot renew eligibility',async()=>{
+ let now=at,firstBeforeSecond=false;
+ const rows=[quote(),quote('600001')],calls=[];
+ const work=stage({clock:()=>now,movement:{candidate:()=>true,evaluate(q,h){calls.push([q.code,h?.code,now]);return {hit:true};}},
+  readHistory:async function*(stocks){
+   now+=100;yield [{s:stocks[0],k:{code:stocks[0].code}}];
+   firstBeforeSecond=calls.length===1;
+   now=at+15001;yield [{s:stocks[1],k:{code:stocks[1].code}}];
+  }});
+ await work.onBatch(rows);await work.finish();
+ assert.equal(firstBeforeSecond,true);
+ assert.deepEqual(calls,[['600000','600000',at+100]]);
+ const roster={day:'2026-11-16',codes:new Set(rows.map(r=>r.code)),receivedAt:at};
+ const {result:r,prepared}=work.commit(rows,version,now,roster);
+ assert.equal(r.errors,0);assert.equal(r.assessedInBatches,1);assert.equal(prepared.size,0);
+ assert.equal(r.rosterQuality.afterReceipt,2);assert.equal(r.movement.publication.expiredAfterEvaluation,1);
+ const [t]=r.batchTimings;
+ assert.equal(t.strategyReadAt,at+100);assert.equal(t.firstDecisionAt,at+100);assert.equal(t.firstHistoryDecisionAt,at+100);
+ assert.equal(t.historyCompletedAt,now);assert.equal(t.historyGroups,2);
+ assert.equal(t.historyStartedAt,at);assert.equal(t.workStartedAt,at);
+});
+test('a partial history stream reports failure without inventing decisions for unread stocks',async()=>{
+ const rows=[quote(),quote('600001')],used=[];
+ const work=stage({movement:{candidate:()=>true,evaluate(q){used.push(q.code);return {hit:false};}},
+  readHistory:async function*(stocks){yield [{s:stocks[0]}];throw Error('history unavailable');}});
+ await work.onBatch(rows);await work.finish();
+ const {result:r}=work.commit(rows,version,at);
+ assert.deepEqual(used,['600000']);assert.equal(r.errors,1);assert.equal(r.notAssessed,1);
+ assert.equal(r.batchTimings[0].historyCompletedAt,null);assert.equal(r.movement.hits,null);
+});
+test('a session closing during evaluation cannot stage the result or process the next security',async()=>{
+ let open=true;
+ const rows=[quote(),quote('600001')],calls=[];
+ const work=stage({active:()=>open,movement:{candidate:()=>true,evaluate(q){calls.push(q.code);open=false;return {hit:true};}}});
+ await work.onBatch(rows);await work.finish();
+ const {result:r}=work.commit(rows,version,at);
+ assert.deepEqual(calls,['600000']);assert.equal(r.assessedInBatches,0);
+ assert.equal(r.batchTimings[0].firstDecisionAt,null);assert.equal(r.batchTimings[0].firstHistoryDecisionAt,null);
+});

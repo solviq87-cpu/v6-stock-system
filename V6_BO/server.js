@@ -4343,11 +4343,9 @@ function marketSnapshotRuntime() {
         },
         candidates:()=>S.candidatePool,readFunds:code=>S.fundDays?.get(code),
         prior:code=>_radarEvaluatedQuotes.get(code),
-        readHistory:async (stocks,at)=>{
-          const history=new Map(),priorDay=prevTradeDay(day+'T12:00:00+08:00');
-          for await(const group of quantHistoryBatches(stocks,day,priorDay,at,true))
-            for(const {s,k} of group)if(k)history.set(s.code,k);
-          return history;
+        readHistory:(stocks,at)=>{
+          const priorDay=prevTradeDay(day+'T12:00:00+08:00');
+          return quantHistoryBatches(stocks,day,priorDay,at,true);
         }
       });
       const options={incremental:true,roster,focus,offset,onBatch:work.onBatch,onPrimary:work.onPrimary};

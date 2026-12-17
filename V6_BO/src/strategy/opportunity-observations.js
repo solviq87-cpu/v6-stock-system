@@ -66,7 +66,7 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
  const admitted=new Set(batchDiscoveryCodes({rows:quotes,receivedAt:now,now}));
  const candidates=new Map();for(const r of candidateRows||[]){if(!candidates.has(r?.code))candidates.set(r?.code,[]);candidates.get(r?.code).push(r);}
  const settled=createSettledDailyResearchFilter(now),today=new Date(now+28800000).toISOString().slice(0,10);
- function prepare(input){
+ function admission(input){
   // A synchronous prepared snapshot supplies BOTH cache identity and execution.
   // No object-identity shortcut for mutable K-line or fund cache rows.
   const q=pick(input,quoteFields),admittedHere=admitted.has(q.code),blocked=A.isJunkName(q.name||'')||q.suspended===true||q.tradable===false;
@@ -79,6 +79,10 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
   const earlyWindow=Number.isFinite(q.pct)&&q.pct>=-1&&q.pct<2;
   const eligible=!blocked&&(admittedHere||sealed||native.length>0||earlyWindow)&&
    (native.length>0||[q.amount,q.turnover,q.floatCap].every(Number.isFinite)&&q.amount>=2e8&&q.turnover>=2&&q.turnover<=15&&q.floatCap>=35e8);
+  return {q,admittedHere,blocked,sealed,native,earlyWindow,eligible};
+ }
+ function prepare(input){
+  const {q,admittedHere,blocked,sealed,native,earlyWindow,eligible}=admission(input);
   let bars=null,funds=null,original=[],historyRejected=false,
    patternRows=[],patternContext=null,patternRejected=false,adjustedShapes=false,patternReason=eligible?'history-missing':'evaluator-not-eligible';
   const shapeConfig=patternConfig(),noLimit=A.hasNoLimit(q.code);
@@ -140,6 +144,7 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
   return {key,run,eligible};
  }
  const evaluate=(q,checks)=>prepare(q).run(checks);
+ evaluate.requiresHistory=q=>admission(q).eligible;
  evaluate.prepare=prepare;
  evaluate.contextFor=q=>prepare(q).key;
  return evaluate;

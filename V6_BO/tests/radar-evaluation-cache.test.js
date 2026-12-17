@@ -64,3 +64,11 @@ test('unusable history cannot suppress an independent original limit observation
  const matches=setup(q,{getHistory:()=>h})(q,checks);
  a.ok(ids(matches).includes('radar/limit-observation'));a.equal(checks['radar/prior-high'],'not-checked');
 });
+test('early admission uses the actual radar conditions without constructing history or decision evidence',()=>{
+ for(const patch of [{},{pct:-1},{pct:0},{pct:2},{pct:8},{pct:10},{turnover:null},{amount:1},{suspended:true},{name:'ST样本'}]){
+  const q={...quote(),...patch};let accessed=0;
+  const e=setup(q,{getHistory:()=>{accessed++;return null;},getFundDays:()=>{accessed++;return null;}});
+  const first=e.requiresHistory(q);a.equal(accessed,0);
+  a.equal(first,e.prepare(q).eligible);
+ }
+});
