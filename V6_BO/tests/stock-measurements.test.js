@@ -293,3 +293,30 @@ test('latest conflicting ticks remain inspectable without a selected current pri
  const again={};assert.equal(latestQuote([folded],stock.code,now+1,again),null);
  assert.deepEqual(again,review);
 });
+
+test('a later cache read cannot finalize rejected daily evidence for chart, volume or research',()=>{
+ const {klineObservation}=require('../src/core/quote-observation-view');
+ const end='2026-11-13',early=Date.parse(end+'T11:00:00+08:00');
+ const valid=series('2026-09-01',end);
+ assert.equal(klineObservation(valid,valid.rows,{now}).learningEligible,true);
+ assert.equal(observe({},valid).volRatio,2);
+ for(const patch of [{complete:false},{finalized:false},{observedAt:early},{receivedAt:early}]){
+  const h=structuredClone(valid);Object.assign(h.rows.at(-1),patch);
+  const last=chartSeries(h,{session,now,code:stock.code}).rows.at(-1);
+  assert.equal(last.periodComplete,false,JSON.stringify(patch));
+  assert.equal(klineObservation(h,h.rows,{now}).learningEligible,false);
+  assert.equal(observe({},h).volRatio,null);
+  assert.equal(observe({},h).levels,null);
+ }
+ const partial={...valid,complete:false};
+ assert.equal(observe({},partial).volRatio,null);
+ assert.equal(chartSeries(partial,{session,code:stock.code,now}).rows.at(-1).periodComplete,false);
+ const today={...series(),complete:false};
+ assert.equal(observe({},today).volRatio,2,'today’s unfinished tail must not invalidate earlier completed days');
+});
+test('same-day history received after a market decision cannot form its prior-volume evidence',()=>{
+ const h=series();h.receivedAt=now+250;
+ const activity=observe({},h,now+500);
+ assert.equal(activity.volRatio,null);assert.equal(activity.levels,null);
+ assert.equal(activity.volumeStats.historyThrough,null);
+});

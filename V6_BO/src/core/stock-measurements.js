@@ -3,7 +3,7 @@
 // wall-clock refresh, signal eligibility, or write is owned by this module.
 const {quoteRecordId,quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
 const {aShareCalendarDate,isAShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
-const {dailyKlineMetadataValid,chartPercent}=require('./kline-source-continuity');
+const {dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,chartPercent}=require('./kline-source-continuity');
 const {computeLevels,calcProfitRatio}=require('../../analysis');
 const finite=Number.isFinite;
 const positive=x=>finite(x)&&x>0;
@@ -111,13 +111,16 @@ function historyWindow(row,history,day,now,session){
  const bars=history.rows,prior=[];
  // A newly fetched adjusted series cannot be used as if it was known on an
  // older session. Only a same-day reference can align raw and adjusted prices.
- if(rawDay(history.receivedAt)>day||bars.at(-1).date>day)return [];
+ if(history.receivedAt>row.quoteAt||rawDay(history.receivedAt)>day||bars.at(-1).date>day)return [];
  for(let i=bars.length-1;i>=0&&prior.length<60;i--){
   const bar=bars[i];
   if(!isAShareCalendarDate(bar.date)||i&&bar.date<=bars[i-1].date||contaminated(bar,row.code,now))return [];
   if(bar.date===day)continue;
   if(bar.knownAt>row.quoteAt||bar.availableAt>row.quoteAt)return [];
-  if(!assessDailyBarFinality(bar.date,{observedAt:history.receivedAt,now:history.receivedAt}).usable)return [];
+  // An incomplete live tail is not a veto over settled earlier sessions.
+  // Stop at the first unconfirmed bar; do not splice across a gap.
+  if(!assessDailyBarFinality(bar.date,{observedAt:history.receivedAt,now:history.receivedAt}).usable||
+     !dailyKlineResearchEvidenceValid(i===bars.length-1?history:{},{rows:[bar],observedAt:history.receivedAt,now}))break;
   prior.push(bar);
  }
  let date=day,valid=[];
@@ -224,7 +227,8 @@ function chartSeries(history,{period='day',code,session,now=Date.now(),end=''}={
   const missingTail=period!=='day'&&(!next||key(next)===key(date)&&next<today);
   const whole=!gap&&!missingTail&&session(date);
   const settled=rawDay(history.receivedAt)&&assessDailyBarFinality(date,{observedAt:history.receivedAt,now:history.receivedAt}).usable;
-  const closed=whole&&!!settled&&(period==='day'||key(next)!==key(date));
+  const closed=whole&&!!settled&&(period==='day'||key(next)!==key(date))&&
+    dailyKlineResearchEvidenceValid(date===history.rows.at(-1).date?history:{},{rows:slice,observedAt:history.receivedAt,now});
   const sum=k=>{
    if(!whole||slice.some(r=>quantity(r[k])==null))return null;
    const value=slice.reduce((s,r)=>s+r[k],0);

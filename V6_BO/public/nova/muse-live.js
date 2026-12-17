@@ -911,7 +911,7 @@ function wireHistory(code,rows,volumeMAUnit){
     ...[5,10,20].map(n=>[n+' 日均量',num(volumeMAUnit==='shares'&&bar.periodComplete===true?bar['volumeMA'+n]:null,' 股')])];
    if(bar.changeBasis==='qfq-adjacent-session')metrics.push(['前一交易日收盘',num(bar.adjustedPreviousClose,' 元')],
     ['涨跌额',num(bar.chg,' 元')],['涨跌幅',num(bar.pct,'%')],['振幅',num(bar.amp,'%')]);
-   body.innerHTML='<p>'+text(date)+' · '+text(data.focus.brief)+' · '+text(data.flowWhy||'仅展示当日简析')+'</p>'+
+   body.innerHTML='<p>'+text(date)+(bar.periodComplete===true?'':' · 未确认完整，仅供查档')+' · '+text(data.focus.brief)+' · '+text(data.flowWhy||'仅展示当日简析')+'</p>'+
     '<p>日线前复权 · 均量含当日 · 涨跌幅及振幅以相邻交易日前复权收盘为分母 · 金额排除估算值</p>'+kv(metrics);
    const q=detailQuote;
    if(q?.code===code&&q.tradeDate===date&&q.priceBasis==='unadjusted'&&q.quoteSource&&bar.periodComplete===true&&
@@ -1049,7 +1049,8 @@ async function loadChart(period,end='',stack=[],retainedChart=null){
   if(t!==chartTurn)return;
   if(k.code!==code||k.period!==period||k.priceBasis!=='qfq'||!k.rows?.length)throw Error();
   const first=k.rows[0].date?.replaceAll('-',''),last=k.rows.at(-1).date;
-  if(k.asOf!==last||end&&last.replaceAll('-','')>=end||k.hasMore&&k.nextEnd!==first)throw Error();
+  if(k.n!==k.rows.length||k.dataQuality?.priceBasis!==k.priceBasis||k.dataQuality?.tradeDate!==last||
+     k.dataQuality?.mode!=='historical-bars'||k.asOf!==last||end&&last.replaceAll('-','')>=end||k.hasMore&&k.nextEnd!==first)throw Error();
   const data=k.rows.map((r,i)=>{
    if(!dateOf(r.date)||r.code!=null&&r.code!==code||r.date>state.marketClock.day||i&&r.date<=k.rows[i-1].date||
       ![r.open,r.high,r.low,r.close].every(x=>Number.isFinite(x)&&x>0)||r.low>Math.min(r.open,r.close)||r.high<Math.max(r.open,r.close)||
@@ -1061,7 +1062,12 @@ async function loadChart(period,end='',stack=[],retainedChart=null){
   series={data,dates:k.rows.map(r=>r.date),total:data.length,n:Math.min(data.length,{day:36,month:24,year:14}[period])};
   if(period==='day')wireHistory(code,k.rows,k.volumeMAUnit);
   const meta=k.dataQuality;
-  $('#kBasis').textContent=k.rows[0].date+' 至 '+last+' · '+(meta?.source||'来源未知')+' · 接收 '+stamp(meta?.receivedAt)+
+  const archiveOnly=meta.quoteAt===null?'无实时行情时点':'行情时点待核对';
+  const eligible=meta.learningEligible===true&&meta.quoteAt===null?'通过历史日线门槛':'未通过或待核对';
+  $('#kBasis').textContent=k.rows[0].date+' 至 '+last+' · '+periods[period]+'线 '+k.n+' 根 · 前复权 · '+(meta.source||'来源未知')+' · 接收 '+stamp(meta.receivedAt)+
+   ' · '+archiveOnly+' · 底层日线学习资格 '+eligible+'（不代表已学习）'+
+   (k.rows.at(-1).periodComplete===true?'':' · 末周期尚未确认完整')+
+   (meta.freshness==='source-lagging'&&!end?' · 未达到目标日 '+(meta.targetDate||'未知'):'')+
    (meta?.amountMethod==='close-times-volume-estimate'?' · 仅有估算金额，未按实际成交额展示':'')+
    (end?' · 历史翻页，上方报价与入池依据保留各自原时点':'');
   const action=(label,run)=>{const b=document.createElement('button');b.className='btn sm ghost';b.textContent=label;b.onclick=run;$('#kPages').append(b)};
