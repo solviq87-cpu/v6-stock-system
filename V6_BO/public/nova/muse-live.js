@@ -164,10 +164,15 @@ async function readWorkspace(path,opts,signal){
   if(signal.aborted)throw new DOMException('已离开工作区','AbortError');
   try{return await api(path,{...opts,signal})}
   catch(e){
-   if(i>=3||!(path.startsWith('/api/research/workspace?')||path==='/api/research/shortline'||path==='/api/research/evidence-workbench?mode=model-status')||e.status!==503||e.body?.code!=='WORKSPACE_BUSY')throw e;
+   const url=new URL(path,location.href);
+   const sectors=url.pathname==='/api/research/public-sectors';
+   const retryable=sectors||['/api/research/workspace','/api/research/shortline','/api/research/evidence-workbench'].includes(url.pathname);
+   // The sector reader historically returns HTTP 422 on contention. Do
+   // not retry a genuine validation error or a request with unknown status.
+   if(i>=4||!retryable||e.body?.code!=='WORKSPACE_BUSY'||!(e.status===503||sectors&&e.status===422))throw e;
    // Only a refused, read-only workspace hydration can retry. Exports and
    // mutations must never be duplicated when two devices open the archive.
-   if(new URL(path,location.href).searchParams.has('export'))throw e;
+   if(url.searchParams.has('export'))throw e;
    await new Promise(resolve=>setTimeout(resolve,400*2**i));
   }
  }
