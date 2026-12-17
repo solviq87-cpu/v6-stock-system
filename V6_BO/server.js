@@ -25109,19 +25109,23 @@ function handle(req, res, u, body) {
     } catch {}
     if (!rTok) rTok = (u.searchParams && u.searchParams.get('token')) || '';
     if (!requireEditor(res, rTok, req)) return;
-    // ⛔ 线上（primary）：不直接执行发布（跑不了 git/python），写指令文件，本地副本拉走执行
-    if (!isReplica()) {
+    // A missing or malformed selection must never become a batch release.
+    const releaseApi = require('./_release_api.js');
+    const files = rBody?.files;
+    if (!Array.isArray(files) || !files.length || !files.every(releaseApi.validRequestName)
+        || new Set(files).size !== files.length || (Object.hasOwn(rBody,'force') && typeof rBody.force !== 'boolean')) {
+      return json(res,{ok:false,error:'请刷新并明确选择待发布请求'});
+    }
+    const replica = isReplica();
+    try {
+      const requests = replica ? releaseApi.loadRequests() : JSON.parse(fs.readFileSync(_syncBoxFile(),'utf8')).requests;
+      const pending = new Set(requests.filter(x=>String(x.status || 'pending').startsWith('pending')).map(x=>x.file));
+      if (!files.every(file=>pending.has(file))) return json(res,{ok:false,error:'请求状态已变更，请重新核对'});
+    } catch {
+      return json(res,{ok:false,error:'无法核对待发布请求，未提交'});
+    }
+    if (!replica) {
       try {
-        const releaseApi = require('./_release_api.js');
-        let files = rBody.files;
-        if (!Array.isArray(files) || !files.length) {
-          // 线上读快照里的 pending 请求
-          let snap = null;
-          try { snap = JSON.parse(fs.readFileSync(_syncBoxFile(), 'utf8')); } catch (e) {}
-          const reqs = (snap && snap.requests) || [];
-          files = reqs.filter(x => (x.status || 'pending') === 'pending' || String(x.status).indexOf('pending') === 0).map(x => x.file);
-        }
-        if (!files.length) return json(res, { ok: false, error: '没有待发布的请求（快照可能未同步，等本地收箱器下一轮）' });
         // ⛔ 多槽队列（2026-10-29）：每条指令一个文件，逐条确认不再互相覆盖（00:11 用户连点 9 次只有最后 1 次生效的事故根治）
         const _cmdDir = path.join(__dirname, 'release_command.d');
         fs.mkdirSync(_cmdDir, { recursive: true });
@@ -25157,11 +25161,6 @@ function handle(req, res, u, body) {
     // 本地副本（replica）：直接执行发布
     try {
       const rpub = require('./_release_publish.js');
-      const releaseApi = require('./_release_api.js');
-      let files = rBody.files;
-      if (!Array.isArray(files) || !files.length) {
-        files = releaseApi.loadRequests().filter(x => (x.status || 'pending') === 'pending' || String(x.status).indexOf('pending') === 0).map(x => x.file);
-      }
       rpub.publish(files, (t, force, opts) => pushAll(t, force, opts), (stage, file, version) => {
         try { sseSend('release', { stage, file, version, time: new Date().toLocaleTimeString('zh-CN') }); } catch (_) {}
       }, rBody.force === true, (status, text, extra) => pushLog(status, text, extra)).then(r => json(res, r)).catch(e => json(res, { ok: false, error: '一键发布失败：' + e.message, checkResult: e.checkResult || null }));

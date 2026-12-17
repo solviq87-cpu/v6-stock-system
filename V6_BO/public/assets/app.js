@@ -30,7 +30,7 @@ async function loadReleaseBoard() {
     const stat = document.getElementById('relStat');
     const t = getRelToken();
     if (!t) { box.innerHTML = '<span class="muted">未登录，无法读取发布看板</span>'; return; }
-    const r = await fetch('/api/release/requests?token=' + encodeURIComponent(t), { cache: 'no-store' }).then(x => x.json());
+    const r = await fetch('/api/release/requests', { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } }).then(x => x.json());
     if (!r.ok) { box.innerHTML = '<span class="muted">读取失败：' + esc(r.error || '未知') + '</span>'; return; }
     window._relLastRelease = r.lastRelease || null;
     renderReleaseBoard(r.requests || []);
@@ -78,7 +78,7 @@ function renderReleaseBoard(reqs) {
       if (isPend && r && _localC[r.file]) r.status = 'confirmed';
       if (!isPend && r && _localC[r.file]) relClearConfirmed(r.file);
       const oneBtn = (isPend && r && !_localC[r.file])
-        ? '<button onclick="relConfirmOne(\'' + esc(r.file) + '\', this)" style="padding:3px 10px;border:1px solid #339af0;background:#e7f5ff;color:#1971c2;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">✓ 确认</button>'
+        ? '<button data-file="' + encodeURIComponent(r.file) + '" onclick="relConfirmOne(decodeURIComponent(this.dataset.file), this)" style="padding:3px 10px;border:1px solid #339af0;background:#e7f5ff;color:#1971c2;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">✓ 确认</button>'
         : '';
       return '<tr style="' + (r && r.urgent ? 'background:#fff5f5' : '') + '">' +
       '<td><b>' + esc(r && r.space) + '</b>' + (r && r.urgent ? ' <span style="color:#c92a2a">🔥急修</span>' : '') + '<br><span class="muted">' + esc(r && r.ts) + '</span></td>' +
@@ -88,7 +88,7 @@ function renderReleaseBoard(reqs) {
       '</tr>';
     } catch (e) { return '<tr><td colspan="4" class="muted">（一条记录渲染异常）</td></tr>'; }
   }).join('');
-  const btn = (isEdit && pending.length) ? `<div style="margin-bottom:10px"><button class="btn" onclick="relPublish()">🚀 确定发布 ${pending.length} 个待处理请求</button> <span class="muted">自动 bump 版本号 → git commit → sync+apply → 标记 published → 回告 → 复核</span></div>` : '';
+  const btn = (isEdit && pending.length) ? `<div style="margin-bottom:10px"><button class="btn" data-files="${encodeURIComponent(JSON.stringify(pending.map(r=>r.file)))}" onclick="relPublish(this)">🚀 确定发布 ${pending.length} 个待处理请求</button> <span class="muted">自动 bump 版本号 → git commit → sync+apply → 标记 published → 回告 → 复核</span></div>` : '';
   box.innerHTML = lastHtml + btn + '<div class="scrolly" style="max-height:360px"><table><tr><th>空间/时间</th><th>改动摘要</th><th>状态</th><th>操作</th></tr>' + rows + '</table></div>';
 }
 // 单个请求确认发布（每行独立按钮，2026-10-28）
@@ -105,10 +105,11 @@ function relClearConfirmed(file) {
 async function relConfirmOne(file, btn) {
   const t = getRelToken();
   if (!t) { pageMsg('未登录', 'err'); return; }
+  if (!await uiConfirm('确认提交发布请求？\n' + file, '确认发布', '取消')) return;
   if (btn) { btn.textContent = '提交中…'; btn.disabled = true; }
-  pageMsg('已提交「' + file.slice(15, -3) + '」，本地执行中…', 'ok');
+  pageMsg('正在提交「' + file.slice(15, -3) + '」…', 'ok');
   try {
-    const r = await fetch('/api/release/publish?token=' + encodeURIComponent(t), {
+    const r = await fetch('/api/release/publish', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token: t, files: [file] })
     }).then(x => x.json());
@@ -119,32 +120,33 @@ async function relConfirmOne(file, btn) {
     }
     relMarkConfirmed(file);
     if (btn) { btn.textContent = '已确认 ✓'; btn.style.background = '#ebfbee'; btn.style.borderColor = '#8ce99a'; btn.style.color = '#2b8a3e'; }
-    pageMsg('已确认，本地执行中，完成后推送版本号', 'ok');
+    pageMsg(r.queued ? '请求已排队，执行和上线待核对' : '已收到处理结果，请核对线上版本', 'ok');
     setTimeout(loadReleaseBoard, 2000);
   } catch (e) {
     if (btn) { btn.textContent = '✓ 重试'; btn.disabled = false; }
     pageMsg('网络异常：' + e.message, 'err');
   }
 }
-async function relPublish() {
+async function relPublish(button) {
+  const files = JSON.parse(decodeURIComponent(button.dataset.files));
   const t = getRelToken();
   if (!t) { await uiAlert('未登录'); return; }
   if (!(await uiConfirm('确认发布所有待处理请求？\n将自动 bump 版本号、提交 git、标记 published、回告、触发复核。', '确认发布', '取消'))) return;
   try {
-    const r = await fetch('/api/release/publish?token=' + encodeURIComponent(t), {
+    const r = await fetch('/api/release/publish', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: t })
+      body: JSON.stringify({ token: t, files })
     }).then(x => x.json());
     if (!r.ok) {
       let msg = '发布失败：' + (r.error || '未知');
       if (r.checkResult && r.checkResult.red && r.checkResult.red.length) {
         msg += '\n\n联检红灯：' + r.checkResult.red.join('、');
         if (await uiConfirm(msg + '\n\n是否强制发布？', '强制发布', '取消')) {
-          const r2 = await fetch('/api/release/publish?token=' + encodeURIComponent(t), {
+          const r2 = await fetch('/api/release/publish', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ token: t, force: true })
+            body: JSON.stringify({ token: t, files, force: true })
           }).then(x => x.json());
-          if (r2.ok) await uiAlert('✅ 已强制发布：' + r2.version);
+          if (r2.ok) await uiAlert(r2.queued ? '请求已排队，尚未确认上线' : '✅ 已强制发布：' + r2.version);
           else await uiAlert('强制发布失败：' + (r2.error || '未知'));
           loadReleaseBoard();
           return;
@@ -154,7 +156,7 @@ async function relPublish() {
       loadReleaseBoard();
       return;
     }
-    if (r.queued) await uiAlert('✅ 已收到发布确认（' + r.count + ' 个请求）\n本地副本正在执行，完成后推送版本号。');
+    if (r.queued) await uiAlert('✅ 已收到发布确认（' + r.count + ' 个请求）\n请求已排队，执行和上线待核对。');
     else await uiAlert('✅ 已发布：' + r.version + '\n共 ' + r.count + ' 个请求');
     loadReleaseBoard();
   } catch (e) { await uiAlert('网络异常：' + e.message); }
@@ -171,7 +173,7 @@ async function relUpdate(file, stage) {
   if (stage === 'verified') { const v = await uiPrompt('请输入复核版本号（如 20261027mq）：', ''); if (v === null) return; detail = v; }
   if (stage === 'rejected') { const v = await uiPrompt('请输入驳回原因：', ''); if (v === null) return; detail = v; }
   try {
-    const r = await fetch('/api/release/update?token=' + encodeURIComponent(t), {
+    const r = await fetch('/api/release/update', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token: t, file, stage, detail })
     }).then(x => x.json());

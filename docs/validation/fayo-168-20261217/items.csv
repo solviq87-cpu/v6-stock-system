@@ -485,7 +485,7 @@ C31,今日,P0-03,缓存磁盘实验 · 区分扫描、缓存及持久化，写�
 C32,今日,P0-03,模型运行与容量检测 · 资源不足时展示拒绝原因和上次成功，实验可用性与生产就绪分列,处理中,9947703 双端读屏 33 行，首次读曾忙，复测两个尺寸均显示未配置。未调用模型。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
 C33,今日,P0-03,系统就绪与版本 · 页面版本、服务运行版本、部署提交独立显示。未知版本不能标为已更新,处理中,9947703 双端读屏 34 行，未取得签名安装及长期运行证据。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
 C34,今日,P0-03,受控源码 · 核对授权显示与受限状态，不抓取受控源码作为页面示例，不在附件保留内容,处理中,9947703 双端读屏 35 行，工作区实点，详见双端读屏。缺本卡全部原判据的逐项实证，写入和现场流程未签收。 src72log 临时副本，附件不包含受控文件下载内容。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
-C35,今日,P0-03,发布收件箱 · 本阶段只对照权限与流程，不入发布队列或触发命令。正式部署仅限 WorkBuddy,处理中,9947703 双端读屏 36 行，工作区实点，详见双端读屏。缺本卡全部原判据的逐项实证，写入和现场流程未签收。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C35,今日,P0-03,发布收件箱 · 本阶段只对照权限与流程，不入发布队列或触发命令。正式部署仅限 WorkBuddy,处理中,9947703 双端读屏 36 行，工作区实点，详见双端读屏。缺本卡全部原判据的逐项实证，写入和现场流程未签收。 ui75log 编辑复核取消未发，red75log 隔离回归空选错误已修。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
 C36,今日,P0-03,外观与本机偏好 · 只核本机偏好与不同屏幕适配，保留定版设计，不声称云端同步,处理中,9947703 双端读屏 37 行，工作区实点，详见双端读屏。缺本卡全部原判据的逐项实证，写入和现场流程未签收。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
 C37,今日,P0-03,决策中心与每日选股复盘 · 按决策、批次和版本追踪入选、拒绝、待回验及实际到账结果，保留分母,处理中,9947703 双端读屏 38 行，编辑端选 12/16，筛 000586。原始冻结名单缺失，未把未知计零。 新版复盘案例对照，双宽跨日无冻结显示未知。只读无私有请求。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
 C38,今日,P0-03,机会雷达与异动盯盘 · 雷达接收与异动订阅区分。目标身份、启用状态和支持的触发条件必须可回读,处理中,9947703 双端读屏 39 行，原 C38 查询 12/16，拒绝未来日，恢复 12/17。另开临时身份经原界面保存级别 2 和观察价，Muse 两宽度回读版本 1。未外发，缺实盘信号。；复用market.fastMovesPanel标明计算口径，双角色390/1440历史切换及恢复实测，盘后无可比点。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
@@ -555,8 +555,8 @@ FN061,今日,Muse,bindPhone · 绑定找回手机 POST /api/lock/bind-phone,处�
 FN062,今日,Muse,config · 保存通道/策略配置 POST /api/config,处理中,cfg17log 原配置读回和临时收件箱。仅局部证据，非整项新版验收,按 edit 权限在冻结位置完成业务动作和结果核对
 FN063,今日,Muse,testPush · 测试推送 POST /api/test-push,处理中,cfg17log 原配置读回和临时收件箱。仅局部证据，非整项新版验收,按 edit 权限在冻结位置完成业务动作和结果核对
 FN064,今日,Muse,sourceSave · 保存源码 POST /api/source,处理中,src72log/ src72tap 原Nova 390触控1440鼠标临时账户与授权测试。临时副本取消后未写，确认后回读文件及备份。防止语法失败或重复保存覆盖回退点，携带版本的过期草稿拒绝。旧调用不带版本仍需迁移。,按 edit 权限在冻结位置完成业务动作和结果核对
-FN065,今日,Muse,releasePublish · 确认发布请求 POST /api/release/publish,未见启动证据,117功能实际请求 66 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN066,今日,Muse,releaseUpdate · 复核发布请求 POST /api/release/update,未见启动证据,117功能实际请求 67 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN065,今日,Muse,releasePublish · 确认发布请求 POST /api/release/publish,处理中,ui75log 390/1440 原Nova临时收件箱选择、复核、取消，变更后确认失效。未实发。red75log 空选误入临时队列，green75log 整改后6组错误输入均零入队。,按 edit 权限在冻结位置完成业务动作和结果核对
+FN066,今日,Muse,releaseUpdate · 复核发布请求 POST /api/release/update,处理中,ui75log 390/1440 原Nova临时收件箱选择、复核、取消，变更后确认失效。未实发。原_test_release_api 临时目录核对阶段、文件及说明。,按 edit 权限在冻结位置完成业务动作和结果核对
 FN067,今日,Muse,authStatus · 身份状态 GET /api/lock/status,处理中,117功能实际请求 68 行 · 只读 GET 200、编辑 GET 200,按 public 权限在冻结位置完成业务动作和结果核对
 FN068,今日,Muse,unlock · 密码登录 POST /api/lock/unlock,处理中,sec16b 原身份页面签码、兑换、改密和新登录。仅局部证据，非整项新版验收；50a208e gate39 原页面两宽度申请、待批、二次确认批准和拒绝，申请端状态对应。,按 public 权限在冻结位置完成业务动作和结果核对
 FN069,今日,Muse,trust · 信任本设备 POST /api/lock/trust,处理中,src72log/ src72tap 原Nova 390触控1440鼠标临时账户与授权测试。原Nova登录已由unlock签发长期设备身份，不重复签发。另行隔离测试trust取设备凭证，观看身份须审批，未验外部受信真机。,按 public 权限在冻结位置完成业务动作和结果核对
@@ -881,103 +881,103 @@ RT002,今日,P0-04,/api/auction-log 路由权限及异常边界 GET V,处理中,
 RT003,今日,P0-04,/api/auction-resonance 路由权限及异常边界 GET M、POST E,处理中,105原路由 6 行 · 只读 GET 200、编辑 GET 200。probe74log 只读POST明确拒绝，编辑无效条数400，盘后无归档未返回命中数。,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT004,今日,P0-04,/api/auction-review 路由权限及异常边界 GET V,处理中,105原路由 7 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT005,今日,P0-04,/api/auth/code 路由权限及异常边界 POST E,处理中,sec16b 原身份页面签码、兑换、改密和新登录，缺完整权限矩阵,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT006,今日,P0-04,/api/backtest 路由权限及异常边界 POST E,未见启动证据,105原路由 9 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT006,今日,P0-04,/api/backtest 路由权限及异常边界 POST E,处理中,rt75log/retry75log 临时隔离 POST 匿名:200 locked、POST 观看:200 locked。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT007,今日,P0-04,/api/backtest/result 路由权限及异常边界 GET V,处理中,105原路由 10 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT008,今日,P0-04,/api/close-review-evidence 路由权限及异常边界 GET E,未见启动证据,105原路由 11 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT008,今日,P0-04,/api/close-review-evidence 路由权限及异常边界 GET E,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 payload、GET 编辑:200 payload。列表查询 list=1，原详情请求5秒内未返回。原表 E 与现有登录可读范围有差异，待核历史授权。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT009,今日,P0-04,/api/config 路由权限及异常边界 GET E、POST E,处理中,105原路由 12 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT010,今日,P0-04,/api/decision-center 路由权限及异常边界 GET M,未见启动证据,105原路由 13 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT011,今日,P0-04,/api/decision-center/account-summary 路由权限及异常边界 GET E,未见启动证据,105原路由 14 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT010,今日,P0-04,/api/decision-center 路由权限及异常边界 GET M,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 payload、GET 编辑:200 payload。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+RT011,今日,P0-04,/api/decision-center/account-summary 路由权限及异常边界 GET E,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 locked、GET 编辑:200 payload。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT012,今日,P0-04,/api/decision-center/pick-review 路由权限及异常边界 GET E,处理中,105原路由 15 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT013,今日,P0-04,/api/decision-sector-context 路由权限及异常边界 GET V,未见启动证据,105原路由 16 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT013,今日,P0-04,/api/decision-sector-context 路由权限及异常边界 GET V,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 rejected、GET 编辑:200 rejected。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT014,今日,P0-04,/api/diag 路由权限及异常边界 GET V,处理中,105原路由 17 行 · 只读 GET 200、编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT015,今日,P0-04,/api/fast-stock-moves 路由权限及异常边界 GET M,未见启动证据,105原路由 18 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT015,今日,P0-04,/api/fast-stock-moves 路由权限及异常边界 GET M,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 payload、GET 编辑:200 payload。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT016,今日,P0-04,/api/fast-stock-moves/watch 路由权限及异常边界 GET E、POST E,处理中,105原路由 19 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT017,今日,P0-04,/api/holdings 路由权限及异常边界 GET E、POST E,处理中,105原路由 20 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT018,今日,P0-04,/api/holdings/ops 路由权限及异常边界 GET E,未见启动证据,105原路由 21 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT018,今日,P0-04,/api/holdings/ops 路由权限及异常边界 GET E,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 locked、GET 编辑:200 payload。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT019,今日,P0-04,/api/intraday-strong 路由权限及异常边界 GET M、POST E,处理中,105原路由 22 行 · 只读 GET 200、编辑 GET 200。probe74log 只读POST明确拒绝，编辑无效条数400，盘后无归档未返回命中数。,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT020,今日,P0-04,/api/investment-assistant 路由权限及异常边界 GET E,处理中,105原路由 23 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT021,今日,P0-04,/api/investment-assistant/history 路由权限及异常边界 GET E,未见启动证据,105原路由 24 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT021,今日,P0-04,/api/investment-assistant/history 路由权限及异常边界 GET E,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 locked、GET 编辑:503 rejected。编辑503，不作空历史。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT022,今日,P0-04,/api/kline 路由权限及异常边界 GET V,处理中,105原路由 25 行 · 只读 GET 200、编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT023,今日,P0-04,/api/kline-marks 路由权限及异常边界 GET M,处理中,105原路由 26 行 · 只读 GET 200、编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT024,今日,P0-04,/api/learn-fused 路由权限及异常边界 GET E,未见启动证据,105原路由 27 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT024,今日,P0-04,/api/learn-fused 路由权限及异常边界 GET E,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 locked、GET 编辑:200 payload。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT025,今日,P0-04,/api/learn-status 路由权限及异常边界 GET E、POST E,处理中,105原路由 28 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT026,今日,P0-04,/api/learnall-status 路由权限及异常边界 GET E,未见启动证据,105原路由 29 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT026,今日,P0-04,/api/learnall-status 路由权限及异常边界 GET E,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 locked、GET 编辑:200 payload。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT027,今日,P0-04,/api/lock/bind-phone 路由权限及异常边界 POST T,处理中,mail17log 临时信箱签发、核验、换绑，缺完整权限矩阵,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT028,今日,P0-04,/api/lock/change 路由权限及异常边界 POST T,处理中,sec16b 原身份页面签码、兑换、改密和新登录，缺完整权限矩阵,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT029,今日,P0-04,/api/lock/devices 路由权限及异常边界 GET E、POST E,处理中,105原路由 32 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT030,今日,P0-04,/api/lock/forgot 路由权限及异常边界 POST A,处理中,mail17log 临时信箱签发、核验、换绑，缺完整权限矩阵,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT031,今日,P0-04,/api/lock/otp-delivery 路由权限及异常边界 POST A,未见启动证据,105原路由 34 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT031,今日,P0-04,/api/lock/otp-delivery 路由权限及异常边界 POST A,处理中,green75log 匿名、观看缺票据均拒绝，未发码。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT032,今日,P0-04,/api/lock/pending-approve 路由权限及异常边界 POST E,处理中,d16logd 原设备管理 POST 与 Muse 回读，缺完整权限矩阵；50a208e gate39 原页面两宽度申请、待批、二次确认批准和拒绝，申请端状态对应。,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT033,今日,P0-04,/api/lock/pending-list 路由权限及异常边界 POST E,处理中,d16logd 原设备管理 POST 与 Muse 回读，缺完整权限矩阵；50a208e gate39 原页面两宽度申请、待批、二次确认批准和拒绝，申请端状态对应。,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT034,今日,P0-04,/api/lock/phone 路由权限及异常边界 GET A,处理中,105原路由 37 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT035,今日,P0-04,/api/lock/revoke 路由权限及异常边界 POST E,处理中,d16logd 原设备管理 POST 与 Muse 回读，缺完整权限矩阵,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT036,今日,P0-04,/api/lock/status 路由权限及异常边界 GET A,处理中,105原路由 39 行 · 只读 GET 200、编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT037,今日,P0-04,/api/lock/trust 路由权限及异常边界 POST A,未见启动证据,105原路由 40 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT037,今日,P0-04,/api/lock/trust 路由权限及异常边界 POST A,处理中,src72log 临时设备编辑受信，观看待审批，未签真机。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT038,今日,P0-04,/api/lock/unlock 路由权限及异常边界 POST A,处理中,sec16b 原身份页面签码、兑换、改密和新登录，缺完整权限矩阵；50a208e gate39 原页面两宽度申请、待批、二次确认批准和拒绝，申请端状态对应。,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT039,今日,P0-04,/api/lock/verify-code 路由权限及异常边界 POST A,处理中,mail17log 临时信箱签发、核验、换绑，缺完整权限矩阵,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT040,今日,P0-04,/api/mobile-digest 路由权限及异常边界 GET M,处理中,105原路由 43 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT041,今日,P0-04,/api/opportunity-radar 路由权限及异常边界 GET M、POST E,未见启动证据,105原路由 44 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT041,今日,P0-04,/api/opportunity-radar 路由权限及异常边界 GET M、POST E,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 rejected、GET 编辑:200 payload、POST 匿名:200 locked、POST 观看:200 rejected。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT042,今日,P0-04,/api/opportunity-radar/receiver 路由权限及异常边界 GET V、POST V,处理中,105原路由 45 行 · 只读 GET 200、编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT043,今日,P0-04,/api/paper 路由权限及异常边界 GET E、POST E,处理中,105原路由 46 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT044,今日,P0-04,/api/paper/execution-report 路由权限及异常边界 GET E,未见启动证据,105原路由 47 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT044,今日,P0-04,/api/paper/execution-report 路由权限及异常边界 GET E,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 locked、GET 编辑:200 payload。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT045,今日,P0-04,/api/paper/execution-score 路由权限及异常边界 GET E,处理中,105原路由 48 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT046,今日,P0-04,/api/paper/ledger 路由权限及异常边界 GET E,处理中,105原路由 49 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT047,今日,P0-04,/api/preseal 路由权限及异常边界 GET E,处理中,105原路由 50 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT048,今日,P0-04,/api/push-log 路由权限及异常边界 GET E,处理中,105原路由 51 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT049,今日,P0-04,/api/quant-picks 路由权限及异常边界 GET M、POST E,处理中,105原路由 52 行 · 只读 GET 200、编辑 GET 200。probe74log 只读POST明确拒绝，编辑无效条数400，盘后无归档未返回命中数。,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT050,今日,P0-04,/api/reference-indexes 路由权限及异常边界 GET V,处理中,C02原指数核对 · compareindices、finalindex3000，缺完整权限矩阵,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT051,今日,P0-04,/api/reference-strategy-research 路由权限及异常边界 POST E,未见启动证据,105原路由 54 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT051,今日,P0-04,/api/reference-strategy-research 路由权限及异常边界 POST E,处理中,rt75log/retry75log 临时隔离 POST 匿名:200 locked、POST 观看:200 locked。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT052,今日,P0-04,/api/reference-strategy-stats 路由权限及异常边界 GET V,处理中,105原路由 55 行 · 只读 GET 200、编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT053,今日,P0-04,/api/release/command 路由权限及异常边界 GET E,未见启动证据,105原路由 56 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT054,今日,P0-04,/api/release/publish 路由权限及异常边界 POST E,未见启动证据,105原路由 57 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT053,今日,P0-04,/api/release/command 路由权限及异常边界 GET E,处理中,green75log 匿名锁定、观看拒绝、临时编辑无待执行命令。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+RT054,今日,P0-04,/api/release/publish 路由权限及异常边界 POST E,处理中,green75log 匿名、观看拒绝，临时编辑空选拒绝。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT055,今日,P0-04,/api/release/requests 路由权限及异常边界 GET E,处理中,105原路由 58 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT056,今日,P0-04,/api/release/update 路由权限及异常边界 POST E,未见启动证据,105原路由 59 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT056,今日,P0-04,/api/release/update 路由权限及异常边界 POST E,处理中,green75log 匿名、观看拒绝，ui75log 编辑取消，原模块临时目录测试。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT057,今日,P0-04,/api/research/adaptive-latest 路由权限及异常边界 GET E,处理中,105原路由 60 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT058,今日,P0-04,/api/research/adaptive-market 路由权限及异常边界 POST E,处理中,105原路由 61 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT059,今日,P0-04,/api/research/agent-status 路由权限及异常边界 GET E,处理中,105原路由 62 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT060,今日,P0-04,/api/research/automatic-evidence 路由权限及异常边界 GET E,未见启动证据,105原路由 63 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT061,今日,P0-04,/api/research/cache-ledger 路由权限及异常边界 POST E,未见启动证据,105原路由 64 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT062,今日,P0-04,/api/research/cache-scan 路由权限及异常边界 POST E,未见启动证据,105原路由 65 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT060,今日,P0-04,/api/research/automatic-evidence 路由权限及异常边界 GET E,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 locked。编辑缺省标的两次未在5秒内取得，待核默认查询耗时。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+RT061,今日,P0-04,/api/research/cache-ledger 路由权限及异常边界 POST E,处理中,rt75log/retry75log 临时隔离 POST 匿名:200 locked、POST 观看:200 locked。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+RT062,今日,P0-04,/api/research/cache-scan 路由权限及异常边界 POST E,处理中,rt75log/retry75log 临时隔离 POST 匿名:200 locked、POST 观看:200 locked。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT063,今日,P0-04,/api/research/capabilities 路由权限及异常边界 GET E,处理中,105原路由 66 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT064,今日,P0-04,/api/research/complete-run 路由权限及异常边界 POST E,处理中,105原路由 67 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT065,今日,P0-04,/api/research/decision-pipeline 路由权限及异常边界 POST E,未见启动证据,105原路由 68 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT066,今日,P0-04,/api/research/deep 路由权限及异常边界 GET E,未见启动证据,105原路由 69 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT065,今日,P0-04,/api/research/decision-pipeline 路由权限及异常边界 POST E,处理中,rt75log/retry75log 临时隔离 POST 匿名:200 locked、POST 观看:200 locked。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+RT066,今日,P0-04,/api/research/deep 路由权限及异常边界 GET E,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:403 rejected、GET 编辑:200 payload。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT067,今日,P0-04,/api/research/deep/capital-policy 路由权限及异常边界 GET E,处理中,105原路由 70 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT068,今日,P0-04,/api/research/disk-ledger 路由权限及异常边界 POST E,未见启动证据,105原路由 71 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT069,今日,P0-04,/api/research/disk-save 路由权限及异常边界 POST E,未见启动证据,105原路由 72 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT070,今日,P0-04,/api/research/disk-scan 路由权限及异常边界 POST E,未见启动证据,105原路由 73 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT071,今日,P0-04,/api/research/eastmoney-breadth 路由权限及异常边界 POST E,未见启动证据,105原路由 74 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT068,今日,P0-04,/api/research/disk-ledger 路由权限及异常边界 POST E,处理中,rt75log/retry75log 临时隔离 POST 匿名:200 locked、POST 观看:200 locked。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+RT069,今日,P0-04,/api/research/disk-save 路由权限及异常边界 POST E,处理中,rt75log/retry75log 临时隔离 POST 匿名:200 locked、POST 观看:200 locked。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+RT070,今日,P0-04,/api/research/disk-scan 路由权限及异常边界 POST E,处理中,rt75log/retry75log 临时隔离 POST 匿名:200 locked、POST 观看:200 locked。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+RT071,今日,P0-04,/api/research/eastmoney-breadth 路由权限及异常边界 POST E,处理中,rt75log/retry75log 临时隔离 POST 匿名:200 locked、POST 观看:200 locked。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT072,今日,P0-04,/api/research/evidence-workbench 路由权限及异常边界 GET E、POST E,处理中,105原路由 75 行 · 编辑 GET 200、编辑 GET 503,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT073,今日,P0-04,/api/research/history-refresh 路由权限及异常边界 POST E,未见启动证据,105原路由 76 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT074,今日,P0-04,/api/research/import-workbook 路由权限及异常边界 POST E,未见启动证据,105原路由 77 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT073,今日,P0-04,/api/research/history-refresh 路由权限及异常边界 POST E,处理中,rt75log/retry75log 临时隔离 POST 匿名:200 locked、POST 观看:200 locked。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+RT074,今日,P0-04,/api/research/import-workbook 路由权限及异常边界 POST E,处理中,rt75log/retry75log 临时隔离 POST 匿名:200 locked、POST 观看:200 locked。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT075,今日,P0-04,/api/research/learning-runtime 路由权限及异常边界 GET E、POST E,处理中,105原路由 78 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT076,今日,P0-04,/api/research/news-evidence 路由权限及异常边界 GET E,处理中,C40 act24log 双宽度点新闻公告，暂无原文记录，缺完整权限矩阵,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT077,今日,P0-04,/api/research/observe-stock 路由权限及异常边界 POST E,未见启动证据,105原路由 80 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT077,今日,P0-04,/api/research/observe-stock 路由权限及异常边界 POST E,处理中,rt75log/retry75log 临时隔离 POST 匿名:200 locked、POST 观看:200 locked。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT078,今日,P0-04,/api/research/order-account 路由权限及异常边界 POST E,处理中,acc11b 临时隔离账户 read、audit、risk-evidence-status，缺完整权限矩阵,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT079,今日,P0-04,/api/research/paper-account 路由权限及异常边界 GET E、POST E,处理中,105原路由 82 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT080,今日,P0-04,/api/research/public-factors 路由权限及异常边界 POST E,未见启动证据,105原路由 83 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT080,今日,P0-04,/api/research/public-factors 路由权限及异常边界 POST E,处理中,rt75log/retry75log 临时隔离 POST 匿名:200 locked、POST 观看:200 locked。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT081,今日,P0-04,/api/research/public-sectors 路由权限及异常边界 GET E、POST E,处理中,105原路由 84 行 · 编辑 GET 200、编辑 GET 422,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT082,今日,P0-04,/api/research/sector-capture-relations 路由权限及异常边界 POST E,未见启动证据,105原路由 85 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT082,今日,P0-04,/api/research/sector-capture-relations 路由权限及异常边界 POST E,处理中,rt75log/retry75log 临时隔离 POST 匿名:200 locked、POST 观看:200 locked。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT083,今日,P0-04,/api/research/shortline 路由权限及异常边界 GET E、POST E,处理中,105原路由 86 行 · 编辑 GET 200、编辑 GET 503,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT084,今日,P0-04,/api/research/stock-memory 路由权限及异常边界 GET E,处理中,C40 act24log 双宽度核对记忆返回标的000586，缺完整权限矩阵,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT085,今日,P0-04,/api/research/stock-observation-status 路由权限及异常边界 GET E,处理中,105原路由 88 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT086,今日,P0-04,/api/research/stock-observations 路由权限及异常边界 GET E,处理中,C26 act24log 双宽度读腾讯000586原始档案，档案为空，缺完整权限矩阵,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT087,今日,P0-04,/api/research/strategy36 路由权限及异常边界 GET E、POST E,处理中,105原路由 90 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT088,今日,P0-04,/api/research/strategy36/observe 路由权限及异常边界 POST E,未见启动证据,105原路由 91 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT088,今日,P0-04,/api/research/strategy36/observe 路由权限及异常边界 POST E,处理中,rt75log/retry75log 临时隔离 POST 匿名:200 locked、POST 观看:200 locked。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT089,今日,P0-04,/api/research/workspace 路由权限及异常边界 GET E、POST E,处理中,105原路由 92 行 · 编辑 GET 200、编辑 GET 503,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT090,今日,P0-04,/api/review-detail 路由权限及异常边界 GET V,未见启动证据,105原路由 93 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT090,今日,P0-04,/api/review-detail 路由权限及异常边界 GET V,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 rejected、GET 编辑:200 rejected。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT091,今日,P0-04,/api/risk-workbench 路由权限及异常边界 GET E,处理中,105原路由 94 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT092,今日,P0-04,/api/risk-workbench/alerts 路由权限及异常边界 POST E,未见启动证据,105原路由 95 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT092,今日,P0-04,/api/risk-workbench/alerts 路由权限及异常边界 POST E,处理中,rt75log/retry75log 临时隔离 POST 匿名:200 locked、POST 观看:200 locked。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT093,今日,P0-04,/api/search 路由权限及异常边界 GET V,处理中,105原路由 96 行 · 只读 GET 200、编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT094,今日,P0-04,/api/settings/feishu 路由权限及异常边界 GET T、POST T,处理中,105原路由 97 行 · 编辑 GET 200、编辑 GET 403,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT095,今日,P0-04,/api/shortline 路由权限及异常边界 GET V,处理中,105原路由 98 行 · 编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT096,今日,P0-04,/api/signals/evidence 路由权限及异常边界 GET E,未见启动证据,105原路由 99 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT097,今日,P0-04,/api/source 路由权限及异常边界 GET E、POST E,未见启动证据,105原路由 100 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT098,今日,P0-04,/api/source-all 路由权限及异常边界 GET E,未见启动证据,105原路由 101 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT096,今日,P0-04,/api/signals/evidence 路由权限及异常边界 GET E,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 locked、GET 编辑:422 rejected。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+RT097,今日,P0-04,/api/source 路由权限及异常边界 GET E、POST E,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 readOnly、GET 编辑:200 rejected、POST 匿名:200 locked、POST 观看:200 readOnly。临时编辑实测见src72log。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+RT098,今日,P0-04,/api/source-all 路由权限及异常边界 GET E,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 locked、GET 编辑:200 payload。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT099,今日,P0-04,/api/state 路由权限及异常边界 GET M,处理中,105原路由 102 行 · 只读 GET 200、编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT100,今日,P0-04,/api/stock-news-risk 路由权限及异常边界 GET V,未见启动证据,105原路由 103 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT100,今日,P0-04,/api/stock-news-risk 路由权限及异常边界 GET V,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 rejected、GET 编辑:200 rejected。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT101,今日,P0-04,/api/strategy/dashboard 路由权限及异常边界 GET V,处理中,105原路由 104 行 · 只读 GET 200、编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
-RT102,今日,P0-04,/api/system/readiness 路由权限及异常边界 GET E,未见启动证据,105原路由 105 行 · 本轮未采到该路由,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+RT102,今日,P0-04,/api/system/readiness 路由权限及异常边界 GET E,处理中,rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 locked、GET 编辑:200 payload。,仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
 RT103,今日,P0-04,/api/test-push 路由权限及异常边界 POST E,处理中,cfg17log 原配置读回和临时收件箱，缺完整权限矩阵,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT104,今日,P0-04,/api/v6/matches 路由权限及异常边界 GET V,处理中,105原路由 107 行 · 只读 GET 200、编辑 GET 200,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
 RT105,今日,P0-04,/api/wash-trend 路由权限及异常边界 GET E、POST E,处理中,105原路由 108 行 · 编辑 GET 200。probe74log 只读POST明确拒绝，编辑无效条数400，盘后无归档未返回命中数。,核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
