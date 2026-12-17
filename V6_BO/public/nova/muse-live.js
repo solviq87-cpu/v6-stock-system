@@ -508,7 +508,7 @@ function analysisPanel(d){
   '<p class="hint">资金流 · '+text(d.flowWhy|| (d.flow?'取得资金记录':'未取得'))+'。未取得当时的策略版本与完整扫描证据前，不据此判断正式入选。</p>'+
   '<label>历史日线核查 <select id="focusDate" aria-label="历史日线核查"><option value="">选择交易日</option></select></label><div id="focusBody" aria-live="polite"></div>','span12');
 }
-let focusTurn=0;
+let focusTurn=0,detailQuote=null;
 function wireHistory(code,rows,volumeMAUnit){
  const select=$('#focusDate'),body=$('#focusBody');
  if(!select)return;
@@ -526,19 +526,34 @@ function wireHistory(code,rows,volumeMAUnit){
    const bar=rows.find(row=>row.date===date);
    if(!bar)throw Error();
    const metrics=[['开盘',num(bar.open,' 元')],['最高',num(bar.high,' 元')],['最低',num(bar.low,' 元')],['收盘',num(bar.close,' 元')],
-    ['成交量',num(bar.volumeShares,' 股')],['实际成交额',num(bar.amountYuan,' 元')],['换手率',num(bar.turnover,'%')],
+    ['成交量',num(bar.volumeShares,' 股')],['日线实际成交额',num(bar.amountYuan,' 元')],['日线换手率',num(bar.turnover,'%')],
     ...[5,10,20].map(n=>[n+' 日均量',num(volumeMAUnit==='shares'&&bar.periodComplete===true?bar['volumeMA'+n]:null,' 股')])];
+   if(bar.changeBasis==='qfq-adjacent-session')metrics.push(['前一交易日收盘',num(bar.adjustedPreviousClose,' 元')],
+    ['涨跌额',num(bar.chg,' 元')],['涨跌幅',num(bar.pct,'%')],['振幅',num(bar.amp,'%')]);
    body.innerHTML='<p>'+text(date)+' · '+text(data.focus.brief)+' · '+text(data.flowWhy||'仅展示当日简析')+'</p>'+
-    '<p>日线前复权 · 均量包含所选交易日 · 金额排除估算值</p>'+kv(metrics);
+    '<p>日线前复权 · 均量含当日 · 涨跌幅及振幅以相邻交易日前复权收盘为分母 · 金额排除估算值</p>'+kv(metrics);
+   const q=detailQuote;
+   if(q?.code===code&&q.tradeDate===date&&q.priceBasis==='unadjusted'&&q.quoteSource&&bar.periodComplete===true&&
+      Number.isSafeInteger(q.quoteAt)&&Number.isSafeInteger(q.receivedAt)&&q.receivedAt>=q.quoteAt&&q.receivedAt<=Date.now()&&
+      stamp(q.quoteAt).slice(0,10)===date&&stamp(q.quoteAt).slice(11,16)>='15:00'){
+    const match=q.price===bar.close&&q.open===bar.open&&q.high===bar.high&&q.low===bar.low&&
+      Number.isSafeInteger(q.volumeShares)&&q.volumeShares===bar.volumeShares;
+    body.insertAdjacentHTML('beforeend','<h3>同日不复权观察 · '+text(q.quoteSource)+'</h3><p>原始 '+stamp(q.quoteAt)+' · 接收 '+stamp(q.receivedAt)+
+     ' · 不用于实时判断</p>'+(match?kv([['来源报送成交额',num(q.amountUnit==='CNY'&&q.amountMethod==='reported'?q.amountYuan:null,' 元')],
+       ['来源换手率',num(q.turnover,'%')],['不复权前收',num(q.preClose,' 元')]]):
+      '<p>两种口径的价量未能对齐，保留各自记录，不补写日线。</p>'));
+   }
   }catch{if(t===focusTurn&&turn===request)body.textContent='没有可核实的同股同日日线简析，请重新选择。'}
  };
 }
 async function detail(code){
+ detailQuote=null;
  const turn=++request;
  main.innerHTML='<p role="status">正在核对 '+code+' 行情与日线…</p>';
  try{
  const d=await api('/api/analyze?code='+code);if(turn!==request)return;
  if(d.code!==code||d.currentQuote&&d.currentQuote.code!==code)throw Error('证券不匹配');
+ detailQuote=d.currentQuote;
  const q=d.currentQuote||{},v=q.volumeStats||{},r=origin?.code===code?origin:null;
  const metrics=[['前收',num(q.preClose)],['开盘',num(q.open)],['最高',num(q.high)],['最低',num(q.low)],['成交量',num(q.volumeShares,' 股')],['成交额',num(q.amountYuan,' 元')],['换手率',num(q.turnover,'%')],['量比',num(q.volumeRatio)],['流通市值',num(Number.isFinite(q.floatCap)?q.floatCap/1e8:null,' 亿')],['支撑',num(q.levels?.supports?.[0]?.price)],['压力',num(q.levels?.resistances?.[0]?.price)]];
  const levels=q.levels;
@@ -566,7 +581,8 @@ async function loadChart(period,end='',stack=[]){
  series=null;kPeriod=period;kZoom=0;
  document.querySelectorAll('[data-period]').forEach(b=>b.classList.toggle('on',b.dataset.period===period));
  $('#kline').textContent='读取中…';$('#kread').textContent='';$('#kBasis').textContent='';$('#kPages').replaceChildren();
- if(period==='day')wireHistory(code,[]);
+ wireHistory(code,[]);
+ if($('#focusDate'))$('#focusDate').disabled=period!=='day';
  try{
   const k=await api('/api/kline?code='+code+'&period='+period+'&n=120'+(end?'&end='+encodeURIComponent(end):''));
   if(t!==chartTurn)return;

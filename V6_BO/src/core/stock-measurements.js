@@ -171,6 +171,15 @@ function stockMeasurements(row,history,{now=Date.now(),session,withLevels=true}=
 
 // Aggregate before pagination. A clipped first period or an internal gap is
 // not a zero-volume session. Keep incomplete current periods explicitly dated.
+// Chart prices have at most six decimals. Scale each operand before
+// subtracting so that exact half basis points round away from zero.
+function chartPercent(upper,lower,base){
+ const scaled=[upper,lower,base].map(n=>Math.round(n*1e6));
+ if(!scaled.every((x,i)=>Number.isSafeInteger(x)&&x/1e6===[upper,lower,base][i])||scaled[2]<=0)return null;
+ const [a,b,d]=scaled.map(BigInt),delta=a-b;
+ const hundredths=((delta<0n?-delta:delta)*20000n+d)/(2n*d);
+ return Number(delta<0n?-hundredths:hundredths)/100;
+}
 function chartSeries(history,{period='day',code,session,now=Date.now(),end=''}={}){
  if(!['day','month','year'].includes(period))throw Error('K线周期无效');
  const today=rawDay(now),bars=[],groups=[],length={day:10,month:7,year:4}[period];
@@ -211,6 +220,19 @@ function chartSeries(history,{period='day',code,session,now=Date.now(),end=''}={
   };
   const previous=bars.at(-1);
   if(previous&&(!prev||key(prev)!==key(previous.date)))complete.length=0;
+  // TX caches used zero placeholders for change and range. Legacy THS
+  // ranges divide by the low. Derive comparable chart fields from the
+  // adjacent settled qfq session only, before slicing a page for the UI.
+  if(period==='day'&&['tx','ths'].includes(history.src)){
+   const prior=validPrices&&closed&&previous?.periodComplete&&previous.date===prev&&
+    hasPrices(previous)?previous.close:null;
+   Object.assign(candle,{
+    adjustedPreviousClose:prior,changeBasis:'qfq-adjacent-session',
+    chg:prior?rounded(candle.close-prior):null,
+    pct:prior?chartPercent(candle.close,prior,prior):null,
+    amp:prior?chartPercent(candle.high,candle.low,prior):null
+   });
+  }
   const line=[...complete.slice(-19),candle];
   Object.assign(candle,{period,sessionCount:slice.length,periodComplete:closed,
    volumeReason:!whole?'周期截断或交易日有缺口':volumeShares==null?'成交量或单位缺失':null,

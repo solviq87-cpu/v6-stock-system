@@ -224,3 +224,23 @@ test('a dated analysis bar retains its own price without creating a current tick
  }
  h.rows.at(-1).date='2026-11-17';assert.equal(read().price,null);
 });
+
+test('TX and THS chart change and range use only consecutive settled qfq bars, with genuine zero distinct from unknown',()=>{
+ for(const src of ['tx','ths']){
+  const h=series('2026-11-09','2026-11-13');h.src=src;
+  h.rows.forEach(r=>Object.assign(r,{amp:0,chg:0,pct:0,close:10,open:10,high:11,low:9}));
+  h.rows[1].close=10.25;
+  h.rows.splice(2,1);
+  const rows=chartSeries(h,{session,now,code:h.code}).rows;
+  assert.deepEqual(rows.map(r=>[r.adjustedPreviousClose,r.chg,r.pct,r.amp]),
+   [[null,null,null,null],[10,0.25,2.5,20],[null,null,null,null],[10,0,0,20]]);
+  assert.equal(h.rows[1].chg,0);
+ }
+});
+test('2026-10-26 000001 range at the exact half basis point rounds to 1.88%',()=>{
+ const h=series('2026-10-23','2026-10-26');h.src='tx';h.code='000001';
+ Object.assign(h.rows[0],{open:11.27,high:11.35,low:11.17,close:11.2});
+ Object.assign(h.rows[1],{open:11.15,high:11.34,low:11.13,close:11.3});
+ const bar=chartSeries(h,{session,now,code:h.code}).rows[1];
+ assert.equal(bar.amp,1.88);assert.equal(bar.pct,0.89);
+});

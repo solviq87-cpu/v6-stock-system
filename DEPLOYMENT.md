@@ -2057,3 +2057,7 @@ DTL原编号验收接续：#1053统一受检分支已登记四批15/15/15/16条�
 ## #168 · C16 换绑与模拟账本查询兼容
 
 仅独立分支。保留 POST 和原权限，新增同一路径 GET /api/research/order-account 供编辑身份读取 pool 或 pre，view 只允许 read、reconcile、audit、risk-evidence-status。禁止转发凭据到 URL，代理不得缓存。新页面与服务同版使用。只读预览不开放写入或外发。两个 fayo 浏览器脚本只用于临时测试环境，需要本机已有 Playwright 与 Chromium，不能指向生产。不引入数据迁移。回退时恢复上版 server.js、nova 资源及匹配的 sw.js，清除旧页面缓存，保留账户和审计目录，不用旧数据覆盖新增流水。
+
+## #168 · 日线显示口径
+
+基线 1634e15。仅调整 chartSeries 日线展示和隔离 Muse 历史详情，不写回缓存，不改策略或交易门禁。旧版本客户端需要能处理未知涨跌额和振幅。回退恢复同一版本的 stock-measurements.js、muse-live.js，重启隔离服务，刷新页面后核对日线，禁止覆盖实盘数据。
