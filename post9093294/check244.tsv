@@ -1,0 +1,22 @@
+a-share-session-data-quality	skipping	0	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129302057/job/154572226370	
+cloud-ledger-failclosed	skipping	0	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129302057/job/154572226623	
+cloud-records-backup-preflight	skipping	0	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129302057/job/154572226610	
+cloud-records-cas	skipping	0	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129302057/job/154572227527	
+cloud-records-cas-client	skipping	0	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129302057/job/154572226298	
+cloud-records-http-auth	skipping	0	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129302057/job/154572226268	
+release-gate static invariants	pass	20s	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129301949/job/154571973289	
+workbuddy-readonly-audit	skipping	0	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129302057/job/154572225814	
+cloud-records-real-login	skipping	0	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129302057/job/154572225820	
+cloud-records-ledger-anchor-audit	skipping	0	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129302057/job/154572226005	
+per-commit-evidence	pass	5s	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129286498/job/154572315654	
+release-gate static invariants	pass	13s	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129286430/job/154571920271	
+per-sha-5075e69390bf4d5344b5467e484f0dda2764e02d	pass	22s	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129286498/job/154572015580	
+live quiescence regression (only when runtime deps are supplied)	pass	13s	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129286430/job/154571921242	
+multi-source-data-lineage	skipping	0	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129302057/job/154572226362	
+live quiescence regression (only when runtime deps are supplied)	pass	10s	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129301949/job/154571972249	
+commit-status-coverage	pass	46s	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129302033/job/154571971548	
+select	pass	5s	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129286498/job/154571919135	
+v6/per-commit-smoke	pass	0	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129286498/attempts/1	Exact SHA syntax + 3 targeted tests passed; full CI separate
+verify	pass	26s	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129302057/job/154572223481	
+verify-web	pass	18s	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129302057/job/154571974167	
+visual-geometry	pass	39s	https://github.com/solviq87-cpu/v6-stock-system/actions/runs/50129302103/job/154571972855	
