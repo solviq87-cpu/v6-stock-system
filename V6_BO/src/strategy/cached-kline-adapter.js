@@ -1,6 +1,6 @@
 'use strict';
 const {aShareCalendarDate,aShareCalendarAgeDays,assessDailyBarFinality,isAShareCalendarDate:validTradingDate,MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
-const {completeOHLCV}=require('./kline-bar-validation');
+const {completeOHLCV,barOwnersMatch}=require('./kline-bar-validation');
 const {dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('../core/kline-source-continuity');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const safeClock=x=>Number.isSafeInteger(x)&&x>0&&x<=MAX_MARKET_INSTANT;
@@ -11,6 +11,7 @@ const stateKeys=[...flags,...limits];
 function adaptResearchCache(code,k,{cachedAt=0,now=Date.now()}={},detailed=false){
  if(!/^\d{6}$/.test(String(code))||!k||!Array.isArray(k.rows))return {stock:null,error:'缓存代码或结构无效'};
  const rows=k.rows.slice(-500);
+ if(!barOwnersMatch({symbol:String(code),feed:k.feed},[k,...rows]))return {stock:null,error:'缓存证券身份或交易所冲突'};
  if(!dailyKlineMetadataValid(k,{expectedBasis:'qfq',rows}))return {stock:null,error:'缓存K线周期或复权口径不一致'};
  if(rows.some(r=>!completeOHLCV(r)))return {stock:null,error:detailed?'缓存K线字段缺失':'缓存K线字段缺失或非数字'};
  if(detailed)for(const row of rows){

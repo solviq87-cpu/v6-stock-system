@@ -64,11 +64,15 @@ function evidenceTree(data,depth=0){
   for(const [key,value]of complex)el.append(detail(labels[key]||key,evidenceTree(value,depth+1)));
   return el;
 }
+function hasPatternBasis(row){
+  return !!row.symbol&&row.patterns?.symbol===row.symbol&&row.quality?.usable===true&&
+    !!row.patternDate&&row.patternDate===row.quality.barDate;
+}
 function stockRows(rows,ctx){return dataTable([
   ['研究对象',row=>btn((row.name||'')+' '+(row.symbol||row.code||''),()=>ctx.selectStock?.(row.symbol||row.code))],
   ['原始评分',row=>row.originalScore??row.score??row.candidateScore],['状态',row=>row.riskStatus||row.status||(row.tradable?'候选':'待核查')],
-  ['依据',row=>row.reason||arr(row.hit).map(x=>x.text||x).join(' · ')||arr(row.signals).join(' · ')],
-  ['来源日',row=>row.tradeDate||row.quoteDate||(row.quoteAt?clock(row.quoteAt):'未知')]
+  ['依据',row=>row.reason||arr(row.hit).map(x=>x.text||x).join(' · ')||arr(row.signals).join(' · ')||arr(row.patterns?(hasPatternBasis(row)?row.patterns.matched:[]):row.matched).map(x=>typeof x==='string'?x:x?.label).filter(Boolean).join(' · ')],
+  ['来源日',row=>row.tradeDate||row.quoteDate||row.quality?.barDate||(row.quoteAt?clock(row.quoteAt):'未知')]
 ],rows);}
 function renderReport(result,ctx,includeRules=true){
   let r=result?.result??result?.analysis??result?.research??result;
@@ -143,10 +147,40 @@ function renderReport(result,ctx,includeRules=true){
       dataTable([['形态 / 原口径',x=>append(n('div'),n('strong',x.title),n('p',x.origin+' · '+x.rule,'fy-muted'))],['原条件状态',x=>x.statusText],['输入窗口',x=>x.window],['原观测值',x=>x.observed],['原条件阈值',x=>x.threshold]],patternReadout.rows),
       n('p','通用N字与老鸭头是独立实验定义；WEB箱体是收盘公式重放。强势趋势仅为原形态条件。均线粘合子项不代表十四条第3条整体通过。未知不算未命中；这些条件不增加评分，不认证实时信号、收益、可交易性或策略共振。','fy-note')):
     box('六类形态 · 待核验',patternReadout.reason));
+  if(result.window?.sessions)el.append(box('共同研究区间',result.window.from+' 至 '+result.window.to+' · '+result.window.sessions+' 个交易日',
+    ...arr(result.window.inputs).map(x=>n('p',x.symbol+' · 原始起点 '+x.from))));
+  if(result.warning)el.append(n('p',result.warning,'fy-muted'));
+  if(Array.isArray(result.cacheEvidence))el.append(box('日线输入','报价来源按缓存声明列示，未认证实时性和历史首次可知时间。',
+    dataTable([['证券',x=>x.symbol],['原来源',x=>x.provider],['接收时间',x=>clock(x.observedAt)],['起止日',x=>x.from+' 至 '+x.to],['根数',x=>x.bars]],result.cacheEvidence)));
   const m=r.metrics||r.backtest?.metrics||r.report?.metrics;
+  if(r.researchOnly===true&&Array.isArray(r.orders)&&!r.orders.length&&m?.closedTrades===0)
+    el.append(n('p','本次未产生订单，无已平仓样本，不能评价胜率或策略有效性。'));
   if(m){const panel=box('历史研究指标','只展示原研究账本返回的数值；不代表实盘收益。',metrics([['期末研究资产',number(m.finalEquity)],['研究收益率',finite(m.returnPct)?number(m.returnPct)+'%':'未知'],['最大回撤',finite(m.maxDrawdownPct)?number(m.maxDrawdownPct)+'%':'未知'],['已平仓笔数',m.closedTrades??'未知']]));panel.classList.add('fy-signal-backtest-metrics');el.append(panel);}
   const rows=r.ranked||r.items||r.candidateIntersection?.items||r.stocks;
   if(Array.isArray(rows))el.append(box('逐票研究结果','评分沿用服务端定义，缺失来源与证据不会补造。',stockRows(rows,ctx)));
+  if(Array.isArray(rows))for(const row of rows){
+    if(!row?.symbol||row.patterns?.symbol!==row.symbol||!row.strategy)continue;
+    if(!hasPatternBasis(row)){
+      el.append(n('p',row.symbol+' · 形态日期与日线末日无法核对，暂不显示判断'));continue;
+    }
+    const rule=row.strategy,inputs=row.patterns.inputs;
+    const proof=inputs&&inputs.end===row.patternDate?facts([
+      ['末日收盘',number(inputs.close)],['前20日',val(inputs.prior20)],['前20日收盘',number(inputs.close20)],
+      ['MA50',number(inputs.ma50)],['MA5',number(inputs.ma5)],['MA20',number(inputs.ma20)],
+      ['前一日 MA5',number(inputs.ma5Prev)],['前一日 MA20',number(inputs.ma20Prev)],
+      ['ATR14',number(inputs.atr14)],['RSI14',number(inputs.rsi14)]
+    ]):n('p','原始指标未归档或时点不符，不能重建数值。');
+    el.append(detail(row.symbol+' · '+row.patternDate+' · 形态与策略依据',
+      n('p','策略版本 '+val(rule.version)+' · 策略通过 '+val(rule.pass)+' · 可交易 '+val(row.tradable)),
+      n('p','参数摘要 '+val(rule.configHash),'fy-muted'),n('p','采集时间 '+clock(row.quality.timestamp)+' · 计算时间 '+clock(r.asOf)),
+      n('p','成交额依据 '+(rule.riskFilter?.liquidity?.status==='missing'?'缺少原始成交额，不用估算金额替代':val(rule.riskFilter?.liquidity?.status))),
+      n('p','形态命中与策略通过分别判断。'),
+      ...arr(row.patterns.matched).map(hit=>n('p',hit.label+' · '+hit.detail+' · 需 '+val(hit.requiredBars)+' 根日线')),
+      proof,detail('逐项查看形态条件与缺项',dataTable([
+        ['形态',x=>x.label],['判定',x=>({matched:'命中',not_matched:'未命中',insufficient_data:'数据不足'})[x.status]||'未知'],
+        ['判据',x=>x.detail],['最少日线',x=>x.requiredBars]],arr(row.patterns.checks))),
+      evidenceTree(rule)));
+  }
   if(Array.isArray(r.evaluations)&&r.catalogVersion){
     const candidates=r.evaluations.filter(x=>x.status==='research_candidate').length;
     const insufficient=r.evaluations.filter(x=>x.status==='insufficient_data').length;
@@ -467,7 +501,8 @@ function backtestBench(ctx,experimentsOnly){
   w.action('多期限原回测',async()=>{const i=await historyInput();return i.observation?preview(i):request(ctx,'/api/research/complete-run',{...(i.history?i:{history:i}),includeHoldingPeriodComparison:true});},{freezeAuto:true});
   root.append(w.body);
   if(experimentsOnly)return root;
-  const cache=workbench(ctx,'服务端历史库','内存和磁盘均按指定代码研究，留空读取各自缓存前50只。保存和更新必须指定代码。每个来源的缺失、陈旧与拒绝原因分别保留。',[field('股票代码（逗号分隔）',codes)]);
+  const common=input('checkbox');
+  const cache=workbench(ctx,'服务端历史库','内存和磁盘均按指定代码研究，留空读取各自缓存前50只。保存和更新必须指定代码。每个来源的缺失、陈旧与拒绝原因分别保留。',[field('股票代码（逗号分隔）',codes),field('磁盘账本按共同交易日回测（仅裁前段，缺日拒绝）',common)]);
   const codesValue=()=>codes.value.split(/[\s,，]+/).map(x=>x.trim()).filter(Boolean);
   const cacheScope=required=>{
     const values=codesValue();
@@ -478,7 +513,9 @@ function backtestBench(ctx,experimentsOnly){
   for(const [label,path]of [['内存形态扫描','cache-scan'],['内存账本实验','cache-ledger'],['磁盘形态扫描','disk-scan'],['磁盘账本实验','disk-ledger']]){
     cache.action(label,()=>{
       const values=cacheScope(false);
-      return request(ctx,'/api/research/'+path,values.length?{codes:values}:path.startsWith('cache')?{limit:50}:{});
+      const scope=values.length?{codes:values}:path.startsWith('cache')?{limit:50}:{};
+      if(path==='disk-ledger'&&common.checked)scope.commonWindow=true;
+      return request(ctx,'/api/research/'+path,scope);
     });
   }
   cache.action('保存指定历史到磁盘',()=>request(ctx,'/api/research/disk-save',{codes:cacheScope(true)}),{
