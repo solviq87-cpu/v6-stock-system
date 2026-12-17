@@ -329,3 +329,49 @@ test('intraday move uses a fresh original tick and three preceding sessions with
    assert.equal(e.expiresAt-e.endQuoteAt,15000);
  }
 });
+
+test('pool 08 and mobile project the same bounded move cache without advancing the scheduled producer',async t=>{
+ const f=await fixture(t,`
+   const dates=['2026-11-11','2026-11-12','2026-11-13'];
+   const rows=dates.map(date=>({date,open:10,high:11,low:9,close:10,volume:500}));
+   for(const q of S.stocks){
+     Object.assign(q,{price:12.5,priceBasis:'unadjusted',preClose:10,tradeDate:'2026-11-16',
+       volume:200,volumeUnit:'lots',canNotify:true,canTrade:true});
+     klineSet(q.code,{rows,src:'tx',frequency:'1d',adjust:'qfq',receivedAt:Date.now()-360000});
+   }
+ `,3);
+ const first=(await f.request('/api/abnormal-move?max=1')).body;
+ assert.equal(first.items.length,1);
+ assert.equal(first.total,3);
+ const all=(await f.request('/api/abnormal-move?max=100')).body;
+ const state=(await f.request('/api/state')).body.abMove;
+ assert.deepEqual(state.items,all.items);
+ assert.equal(state.stockSnapshotVersion,first.stockSnapshotVersion);
+ assert.equal(state.validThrough,first.asOf+14000);
+ const mobile=(await f.request('/api/mobile-digest','GET',null,f.viewerToken)).body.abMove;
+ assert.equal(mobile.count,3);
+ assert.equal(mobile.validThrough,first.validThrough);
+ assert.deepEqual(mobile.top.map(row=>row.code),all.items.map(row=>row.code));
+});
+
+test('an expired or superseded movement record stays historical for both projections',()=>{
+ const vm=require('node:vm');
+ const fn=source.slice(source.indexOf('function mobileAbnormalMove('),source.indexOf('// jz 轮：盘中强势票扫描'));
+ const S={stocks:[],stocksAt:10,stocksVersion:'v1',klineRevision:1};
+ const data={asOf:11,validThrough:15,hasIntradayEndpoints:true,stockSnapshotVersion:'v1',items:[{code:'600001'}],total:1};
+ const cache={ts:11,data,batch:S.stocks,batchAt:10,batchVersion:'v1',barsVersion:1};
+ const {project,summary}=vm.runInNewContext(fn+'\n({project:abnormalMoveView,summary:mobileAbnormalMove})',
+   {S,_abMoveCache:cache,ABMOVE_CACHE_MS:60000,isContinuousTrading:()=>true});
+ assert.equal(project(null,'state',true,15).count,1);
+ assert.equal(project(null,'state',false,15),null);
+ for(const kind of ['state','mobile']){
+   const row=kind==='state'?data:summary(data);
+   const stale=project(row,kind,true,16);
+   assert.equal(stale.count,null);assert.equal(stale.status,'stale');
+   assert.equal(stale.previousObservation,row);
+   assert.equal(project(row,kind,false,16).count,null);
+ }
+ S.stocksVersion='v2';
+ assert.equal(project(data,'state',true,14).count,null);
+ assert.equal(data.items.length,1);
+});

@@ -14025,6 +14025,9 @@ function sharedMarketRead(kind,edit) {
       state.dashboard={...state.dashboard,indices:rows,indexObservedAt:Math.max(...rows.map(r=>r.receivedAt))};
     }
   }
+  // The read-only overlay is outside the closing-card archive. A manual
+  // pool read cannot replace the scheduled producer or trigger a push.
+  state.abMove=abnormalMoveView(state.abMove,kind,session.trading&&!state.marketFrozen&&!state.isSnapshot);
   state.marketClock={day:today,trading:session.trading,nextOpenAt:require('./src/core/closing-card-snapshot').nextMarketOpenAt(session,d=>nextTradeDay(d+'T12:00:00'))};
   // The current request's permission projection is not part of the frozen
   // market snapshot. Both clients can reject a changed role before painting.
@@ -15431,6 +15434,7 @@ async function scanAbnormalMove(opts = {}) {
     const unknown=!complete&&!items.length;
     const data={
       asOf:now,status:complete?'ok':evaluated?'partial':'unavailable',totalScanned:evaluated,
+      validThrough,hasIntradayEndpoints:!!(aligned.wrongSession+aligned.expired),
       scanCoverage:{receivedRows:universe.length,excludedRows:universe.length-stocks.length,
         eligible:stocks.length,evaluated,missingHistory,unprocessed,retried,failedWithinMissing:failed,
         evaluatedByLayer:byLayer,intradayEndpoints:aligned,endpointExcluded,missingByReason:reasons,missingSamples:Array.from(gaps.values()).slice(0,100),
@@ -15451,6 +15455,34 @@ async function scanAbnormalMove(opts = {}) {
   } finally {
     _abMoveCache.busy = false;
   }
+}
+
+
+function mobileAbnormalMove(data){
+  const items=data?.items||[];
+  return {asOf:data?.asOf??null,status:data?.status??'unavailable',
+    stockSnapshotVersion:data?.stockSnapshotVersion??null,validThrough:data?.validThrough??null,
+    hasIntradayEndpoints:data?.hasIntradayEndpoints===true,
+    count:data?.count==null&&!items.length?null:items.length,
+    top:items.slice(0,5).map(({name,code,gain,status})=>({name,code,gain,status}))};
+}
+function abnormalMoveView(original,kind,live,now=Date.now()){
+  const cache=_abMoveCache,latest=cache.data;
+  const expired=data=>data&&(data.asOf>now||data.validThrough!=null&&now>data.validThrough||
+    data.hasIntradayEndpoints&&!isContinuousTrading(new Date(now)));
+  const same=latest&&cache.batch===S.stocks&&cache.batchAt===S.stocksAt&&cache.batchVersion===S.stocksVersion&&
+    cache.barsVersion===S.klineRevision&&latest.stockSnapshotVersion&&latest.stockSnapshotVersion===S.stocksVersion;
+  if(live&&same&&now>=cache.ts&&now-cache.ts<ABMOVE_CACHE_MS&&!expired(latest)&&
+     (!original?.asOf||latest.asOf>=original.asOf)){
+    const items=latest.items.slice(0,20);
+    const page={...latest,items,count:latest.total==null?null:items.length};
+    return kind==='state'?page:mobileAbnormalMove(page);
+  }
+  if(!expired(original)&&!(live&&original?.stockSnapshotVersion&&original.stockSnapshotVersion!==S.stocksVersion))
+    return original;
+  const stale={asOf:original.asOf,count:null,status:'stale',note:'异动观察已过期或行情批次已变更，保留原时点记录'};
+  return kind==='state'?{...stale,total:null,items:[],previousObservation:original}:
+    {...stale,top:[],previousObservation:original};
 }
 
 // jz 轮：盘中强势票扫描 —— 供手机速览页「市场」Tab 实时展示，目标是在盘中提前发现
@@ -17537,7 +17569,7 @@ function buildMobileDigest(includePrivate = false) {
       };
     })(),
     // jn 轮：涨幅异动速览（只取前 5 只）
-    abMove: (() => { const _am = D.abMove; const _it = (_am && _am.items) || []; return { count: _it.length, top: _it.slice(0, 5).map(x => ({ name: x.name, code: x.code, gain: x.gain, status: x.status })) }; })(),
+    abMove: mobileAbnormalMove(D.abMove),
     // oa：指数纪律警示（站上昨高可做 / 跌破昨低不可做·次日休息；警示参考非买卖建议）
     idxDisc: (() => {
       const d = D.idxDisc;
