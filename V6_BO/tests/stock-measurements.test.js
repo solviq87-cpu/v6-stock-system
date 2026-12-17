@@ -320,3 +320,15 @@ test('same-day history received after a market decision cannot form its prior-vo
  assert.equal(activity.volRatio,null);assert.equal(activity.levels,null);
  assert.equal(activity.volumeStats.historyThrough,null);
 });
+test('later same-day close research stays outside tick-time indicators and cannot authorize usage',()=>{
+ const t=at('16:00:00'),h=series();h.receivedAt=t+60000;
+ const read=()=>observe({quoteAt:t,receivedAt:t},h,h.receivedAt+1);
+ const x=read();
+ assert.equal(x.volRatio,null);assert.equal(x.levels,null);assert.equal(x.volumeStats.dayVolumeMultiple,null);
+ assert.equal(x.closeReview.volumeStats.dayVolumeMultiple,1.5);
+ assert.equal(x.closeReview.quoteRecordId,x.quoteRecordId);assert.equal(x.closeReview.canTrade,false);assert.equal(x.closeReview.canNotify,false);
+ assert.equal(x.closeReview.volumeStats.historyReceivedAt,h.receivedAt);
+ assert.equal(observe({},h,h.receivedAt+1).closeReview,undefined);
+ h.rows.at(-2).complete=false;assert.equal(read().closeReview,undefined);
+ h.rows.at(-2).complete=true;h.receivedAt+=86400000;assert.equal(read().closeReview,undefined);
+});

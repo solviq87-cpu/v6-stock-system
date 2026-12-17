@@ -972,18 +972,23 @@ async function detail(code,recovered=null){
  detailQuote=disputed?null:d.currentQuote;
  const conflictLabels={price:'价格（元）',pct:'涨跌幅（%）',preClose:'前收（元）',high:'最高（元）',low:'最低（元）',open:'开盘（元）',amountYuan:'成交额（元）',volumeShares:'成交量（股）',turnover:'换手率（%）',floatCap:'流通市值',mktcap:'总市值',priceBasis:'复权口径'};
  const conflictFields=Object.keys(conflictLabels).filter(k=>d.quoteReview?.conflictFields?.includes(k));
- const q=detailQuote||{},v=q.volumeStats||{},r=origin?.code===code?origin:null;
- const metrics=[['前收',num(q.preClose)],['开盘',num(q.open)],['最高',num(q.high)],['最低',num(q.low)],['成交量',num(q.volumeShares,' 股')],['成交额',num(q.amountYuan,' 元')],['换手率',num(q.turnover,'%')],[v.status==='close'?'收盘量比':'盘中量比',num(v.status==='close'?v.dayVolumeMultiple:v.liveVolumeRatio)],['流通市值',num(Number.isFinite(q.floatCap)?q.floatCap/1e8:null,' 亿')],['支撑',num(q.levels?.supports?.[0]?.price)],['压力',num(q.levels?.resistances?.[0]?.price)]];
- const levels=q.levels;
+ const q=detailQuote||{},review=q.closeReview,r=origin?.code===code?origin:null;
+ const archive=review?.retrospective===true&&review.canTrade===false&&review.canNotify===false&&
+  review.code===code&&review.tradeDate===q.tradeDate&&q.quoteRecordId&&review.quoteRecordId===q.quoteRecordId&&
+  review.quoteAt===q.quoteAt&&review.volumeStats?.quoteAt===q.quoteAt&&review.volumeStats.status==='close'&&
+  Number.isSafeInteger(review.computedAt)&&review.volumeStats.historyReceivedAt>q.quoteAt&&
+  review.volumeStats.historyReceivedAt<=review.computedAt&&review.computedAt<=Date.now()?review:null;
+ const v=archive?.volumeStats||q.volumeStats||{},levels=archive?archive.levels:q.levels;
+ const metrics=[['前收',num(q.preClose)],['开盘',num(q.open)],['最高',num(q.high)],['最低',num(q.low)],['成交量',num(q.volumeShares,' 股')],['成交额',num(q.amountYuan,' 元')],['换手率',num(q.turnover,'%')],[archive?'盘后复算量比':v.status==='close'?'收盘量比':'盘中量比',num(v.status==='close'?v.dayVolumeMultiple:v.liveVolumeRatio)],['流通市值',num(Number.isFinite(q.floatCap)?q.floatCap/1e8:null,' 亿')],[archive?'复盘支撑':'支撑',num(levels?.supports?.[0]?.price)],[archive?'复盘压力':'压力',num(levels?.resistances?.[0]?.price)]];
  const levelsHtml=['supports','resistances'].map((key,i)=>(levels?.[key]||[]).map(level=>
   '<p>'+(i?'压力':'支撑')+' '+num(level.price,' 元')+' · '+text(level.status)+' · 距现价 '+num(level.distancePct,'%')+'</p>'+
   (level.reasons||[]).map(reason=>'<p class="hint">'+text(({ 'swing-low':'波段低点','swing-high':'波段高点'})[reason.kind]||reason.kind)+' · '+text(reason.date)+' · 确认日 '+text(reason.confirmed)+' · 相对前五日均量 '+num(reason.volumeVsPrior5,' 倍')+'</p>').join('')).join('')).join('');
- const basis=card('量价计算依据','量价历史截至 '+text(v.historyThrough)+' · '+text(v.historySource)+' · 接收 '+stamp(v.historyReceivedAt),
+ const basis=card('量价计算依据',(archive?'盘后复算 '+stamp(archive.computedAt)+' · 日线晚于报价收到，不作为当时信号依据。':'')+'量价历史截至 '+text(v.historyThrough)+' · '+text(v.historySource)+' · 接收 '+stamp(v.historyReceivedAt),
  kv([['前五日均量',num(v.avgVolume5,' 股')],['前十日均量',num(v.avgVolume10,' 股')],['前二十日均量',num(v.avgVolume20,' 股')],['累计交易分钟',num(v.tradingMinutes)],['全日成交量 ÷ 前五日均量',num(v.dayVolumeMultiple)],['盘中量比',num(v.liveVolumeRatio)],['五日均量 ÷ 二十日均量',num(v.averageVolume5To20)],['成交额 ÷ 前五日均额',num(v.amountMultiple)],['换手率 ÷ 前五日均换手率',num(v.turnoverMultiple)],['量价变化',text(v.volumeChange)+' · '+text(v.priceChange)]])+
  '<p class="hint" id="ratioBasis">行情时点 '+stamp(v.quoteAt)+' · 收盘量比按全日成交量除以前五个完整交易日均量。盘中量比按累计成交量除以同期基准（前五日均量 × 已交易分钟 ÷ 240）。换手率倍数单列。'+
  (v.status==='close'?'已收盘，仅显示收盘量比。':text(v.reason||''))+
  (v.amountMultiple==null||v.turnoverMultiple==null?' 金额或换手率缺少可核对的当日值或有效五日基准时，对应倍数保留未知。':'')+'</p>'+
- '<p>支撑与压力 · 历史截至 '+text(levels?.throughDay)+'</p>'+(levelsHtml||text(q.levelReason||'缺少已确认的历史价位')),'span12');
+ '<p>支撑与压力 · 历史截至 '+text(levels?.throughDay)+'</p>'+(levelsHtml||text((archive||q).levelReason||'缺少已确认的历史价位')),'span12');
  const hits=Array.isArray(r?.hit)?r.hit.filter(h=>h&&typeof h.text==='string'&&h.text.trim()):[];
  const profitSource=({'snapshot-ratio':'原快照比例','snapshot-percent':'原快照百分数','turnover-model':'近90根日线换手筹码估算'})[r?.profitRatioBasis];
  const profitText=hits.length&&r?.fromPool&&Object.hasOwn(r,'profitRatioBasis')?kv([

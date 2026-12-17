@@ -104,19 +104,19 @@ function latestQuote(rows,code,now,review){
     chosen.priceBasis!=null&&chosen.priceBasis!=='unadjusted')return null;
  return chosen;
 }
-function historyWindow(row,history,day,now,session){
+function historyWindow(row,history,day,now,session,cutoff){
  if(!day||!session||!session(day))return [];
  if(!history?.rows?.length||!rawDay(history.receivedAt)||contaminated(history,row.code,now)||
     !dailyKlineMetadataValid(history,{expectedBasis:'qfq'}))return [];
  const bars=history.rows,prior=[];
  // A newly fetched adjusted series cannot be used as if it was known on an
  // older session. Only a same-day reference can align raw and adjusted prices.
- if(history.receivedAt>row.quoteAt||rawDay(history.receivedAt)>day||bars.at(-1).date>day)return [];
+ if(history.receivedAt>cutoff||rawDay(history.receivedAt)>day||bars.at(-1).date>day)return [];
  for(let i=bars.length-1;i>=0&&prior.length<60;i--){
   const bar=bars[i];
   if(!isAShareCalendarDate(bar.date)||i&&bar.date<=bars[i-1].date||contaminated(bar,row.code,now))return [];
   if(bar.date===day)continue;
-  if(bar.knownAt>row.quoteAt||bar.availableAt>row.quoteAt)return [];
+  if(bar.knownAt>cutoff||bar.availableAt>cutoff)return [];
   // An incomplete live tail is not a veto over settled earlier sessions.
   // Stop at the first unconfirmed bar; do not splice across a gap.
   if(!assessDailyBarFinality(bar.date,{observedAt:history.receivedAt,now:history.receivedAt}).usable||
@@ -161,13 +161,30 @@ function analysisBarPrice(code,history,now){
   missingReason:'缺少同股、同一原始时点的有效行情'};
 }
 function stockMeasurements(row,history,{now=Date.now(),session,withLevels=true}={}){
+ const original=measureAt(row,history,now,session,withLevels,row.quoteAt);
+ // A later download may explain a settled close. It cannot change the
+ // original tick's indicators or become a retrospective signal.
+ if(withLevels&&original.quoteRecordId&&tradingMinutes(row.quoteAt)===240&&
+    history?.receivedAt>row.quoteAt&&history.receivedAt<=now&&
+    rawDay(history.receivedAt)===rawDay(row.quoteAt)&&
+    assessDailyBarFinality(rawDay(row.quoteAt),{observedAt:row.quoteAt,now}).usable){
+   const review=measureAt(row,history,now,session,true,history.receivedAt);
+   if(review.volumeStats.historyThrough&&review.volumeStats.status==='close'){
+     original.closeReview={code:row.code,tradeDate:rawDay(row.quoteAt),quoteRecordId:original.quoteRecordId,
+      quoteAt:row.quoteAt,computedAt:now,volumeStats:review.volumeStats,levels:review.levels,levelReason:review.levelReason,
+      retrospective:true,canTrade:false,canNotify:false};
+   }
+ }
+ return original;
+}
+function measureAt(row,history,now,session,withLevels,cutoff){
  const q=quoteObservationView(row,now),day=rawDay(row.quoteAt);
  const data=quoteNumbers(row),minutes=tradingMinutes(row.quoteAt);
  const halted=!!(row.suspended||row.halt||row.tradable===false);
  const valid=!!(day&&retainableQuote(row)&&data.price&&q.quoteSource&&rawDay(row.receivedAt)&&row.receivedAt>=row.quoteAt&&
    row.receivedAt<=now&&day===q.tradeDate&&!contaminated(row,row.code,now)&&!data.volumeUnitConflict&&
    (!row.priceBasis||row.priceBasis==='unadjusted')&&q.missingReason!=='conflicting-quote-evidence'&&session?.(day));
- const prior=valid?historyWindow(row,history,day,now,session):[];
+ const prior=valid?historyWindow(row,history,day,now,session,cutoff):[];
  const mean5=mean(prior,5,'volumeShares'),mean10=mean(prior,10,'volumeShares'),mean20=mean(prior,20,'volumeShares');
  const cumulative=halted?null:data.volumeShares;
  const ratio=minutes>0?divide(cumulative,mean5*minutes/240):null;

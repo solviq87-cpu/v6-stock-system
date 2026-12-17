@@ -5,11 +5,29 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const freePort=()=>new Promise((resolve,reject)=>{const s=net.createServer();s.once('error',reject);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p));});});
 function request(port,url,method='GET',body=null,token=''){
  return new Promise((resolve,reject)=>{
+  // Date.now() may be frozen by market-time tests. Measure the real socket
+  // phases without logging a URL, query, credentials or a response body.
+  const started=process.hrtime.bigint();
+  const elapsed=()=>Number((process.hrtime.bigint()-started)/1000000n);
+  const phases={connectedMs:null,sentMs:null,headersMs:null,bytes:0};
   const data=body===null?'':JSON.stringify(body);
   const req=http.request({hostname:'127.0.0.1',port,path:url,method,timeout:5000,
    headers:{...(data?{'Content-Type':'application/json','Content-Length':Buffer.byteLength(data)}:{}),...(token?{Authorization:'Bearer '+token}:{})}},res=>{
-   const chunks=[];res.on('data',b=>chunks.push(Buffer.from(b)));res.on('end',()=>{const raw=Buffer.concat(chunks).toString('utf8');let body;try{body=JSON.parse(raw);}catch{}resolve({status:res.statusCode,body,raw,headers:res.headers});});
-  });req.once('error',reject);req.once('timeout',()=>req.destroy(Error('studio fixture timeout')));req.end(data);
+   phases.headersMs=elapsed();
+   const chunks=[];res.on('data',b=>{phases.bytes+=b.length;chunks.push(Buffer.from(b));});res.on('end',()=>{const raw=Buffer.concat(chunks).toString('utf8');let body;try{body=JSON.parse(raw);}catch{}resolve({status:res.statusCode,body,raw,headers:res.headers});});
+  });
+  req.once('socket',socket=>{
+   if(socket.connecting)socket.once('connect',()=>{phases.connectedMs=elapsed();});
+   else phases.connectedMs=elapsed();
+  });
+  req.once('finish',()=>{phases.sentMs=elapsed();});
+  req.once('error',reject);
+  req.once('timeout',()=>{
+   const phase=phases.connectedMs===null?'connect':phases.sentMs===null?'write':phases.headersMs===null?'headers':'body';
+   const operation=url.split('?')[0]==='/api/research/evolution'?'evolution':'fixture';
+   req.destroy(Error('studio fixture timeout '+JSON.stringify({operation,phase,elapsedMs:elapsed(),...phases})));
+  });
+  req.end(data);
  });
 }
 function adaptLegacyFrontendSource(source,legacyController){
