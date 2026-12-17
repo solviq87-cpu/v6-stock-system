@@ -1,4 +1,4 @@
-import {readAutomatic,automaticSummary} from './automatic-research.js';
+import {readAutomatic,automaticSummary,observationControls} from './automatic-research.js';
 import { tacticsCenter } from './tactics-view.js';
 import {renderDeepResearch,renderDeepRiskObservations} from './deep-research.js';
 import {renderAdvancedAccountRisk} from './advanced-risk-view.js';
@@ -27,7 +27,7 @@ function pane(ctx,title,description){
  for(const event of ['input','change'])root.addEventListener(event,event=>{if(event.target.matches('input,select,textarea'))invalidate();});
  ctx.signal?.addEventListener('abort',()=>{revision++;output.replaceChildren();},{once:true});
  function action(label,run,render,{needEdit=false,kind='secondary',readOnOpen=false}={}){
-  const control=button(label,async()=>{const turn=++revision;control.disabled=true;status.textContent='正在读取…';output.replaceChildren();try{const data=await run({current:()=>alive(turn)});if(!alive(turn))return;output.replaceChildren(render(data));status.textContent='已读取服务端证据，请核对来源与原始时点。';}catch(error){if(alive(turn))status.textContent=error.message||'请求未完成。';}finally{if(!ctx.signal?.aborted)control.disabled=needEdit&&!editor(ctx);}},kind);
+  const control=button(label,async()=>{const turn=++revision;control.disabled=true;status.textContent='正在读取…';output.replaceChildren();try{const data=await run({current:()=>alive(turn)});if(!alive(turn))return;output.replaceChildren(render(data));status.textContent=['unconfigured','unavailable','unknown'].includes(data?.result?.status)?(data.result.reason||'证据不足，本次无法判定。'):'已读取服务端证据，请核对来源与原始时点。';}catch(error){if(alive(turn))status.textContent=error.message||'请求未完成。';}finally{if(!ctx.signal?.aborted)control.disabled=needEdit&&!editor(ctx);}},kind);
   if(needEdit&&!editor(ctx)){control.disabled=true;control.title='需要编辑身份才能读取私有研究或运行任务';}actions.append(control);
   if(readOnOpen)queueMicrotask(()=>{if(!ctx.signal?.aborted&&!control.disabled&&revision===0)control.click();});
   return control;
@@ -143,10 +143,11 @@ function sectorRelations(ctx){
  function render(){selection.replaceChildren(...ids.map(id=>button('移除 '+id,()=>{ids=ids.filter(x=>x!==id);render();p.invalidate('所选冻结板块已变化，请重新分析。');},'quiet')));}
  const add=button('加入关系实验',()=>{const id=category.value+'|'+code.value.trim();if(!/^(?:industry|concept)\|[A-Za-z0-9_-]{2,30}$/.test(id)){p.status.textContent='请选择类别并输入2至30位目录代码。';return;}if(ids.includes(id))return;if(ids.length>=30){p.status.textContent='最多选择30个冻结板块。';return;}ids.push(id);code.value='';render();p.invalidate('所选冻结板块已变化，请重新分析。');},'quiet');
  p.root.insertBefore(h('div',{class:'fy-toolbar'},field('类别',category),field('冻结目录代码',code),add),p.actions);p.root.insertBefore(selection,p.actions);
- p.action('分析所选冻结板块',()=>{if(!ids.length)throw Error('请先明确选择至少一个冻结板块。');return ctx.api('/api/research/sector-capture-relations',{method:'POST',body:{sectorIds:[...ids]},signal:ctx.signal,timeoutMs:60000});},data=>{
+ const controls=observationControls(ctx);
+ controls.bind(p.action('分析所选冻结板块',()=>controls.run(()=>{if(!ids.length)throw Error('请先明确选择至少一个冻结板块。');return ctx.api('/api/research/sector-capture-relations',{method:'POST',body:{sectorIds:[...ids]},signal:ctx.signal,timeoutMs:60000});}),data=>{
   const r=data.result||{},report=r.report||{};
-  return h('div',{class:'fy-stack'},facts([['研究状态',r.status],['说明',r.reason||arr(r.limitations).join('；')||'只分析已冻结来源']]),evidence('同日关系与成员重叠',report),evidence('数据来源与覆盖',r.provenance),button('导出板块关系证据',()=>exportResult(r,'fayo-sector-relations.json')));
- },{needEdit:true,kind:'primary'});return p.root;
+  return h('div',{class:'fy-stack'},facts([['所选冻结目录',ids.join('、')],['研究状态',r.status],['说明',r.reason||arr(r.limitations).join('；')||'只分析已冻结来源']]),evidence('同日关系与成员重叠',report),evidence('数据来源与覆盖',r.provenance),button('导出板块关系证据',()=>exportResult(r,'fayo-sector-relations.json')));
+ },{needEdit:true,kind:'primary'}));return p.root;
 }
 
 export function appendResearchExtensions(root,route,ctx){

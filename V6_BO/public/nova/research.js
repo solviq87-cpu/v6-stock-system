@@ -9,7 +9,7 @@ import {readCardArchive,projectCardArchive} from './research-card-archive.mjs';
 import {quoteCrossCheckPanel} from './market.js';
 import {renderManualLearning} from './operations.js';
 import {renderKlineLearning} from './kline-learning-view.js';
-import {researchCode,readAutomatic,automaticSummary,onResearchRead} from './automatic-research.js';
+import {researchCode,readAutomatic,automaticSummary,onResearchRead,observationControls} from './automatic-research.js';
 import {appendResearchExtensions} from './research-extensions.js';
 import {projectNewsEvents} from './event-research.mjs';
 import {renderEvolution} from './evolution-view.js';
@@ -176,6 +176,19 @@ function renderReport(result,ctx,includeRules=true){
   if(r.researchOnly===true&&Array.isArray(r.orders)&&!r.orders.length&&m?.closedTrades===0)
     el.append(n('p','本次未产生订单，无已平仓样本，不能评价胜率或策略有效性。'));
   if(m){const panel=box('历史研究指标','只展示原研究账本返回的数值；不代表实盘收益。',metrics([['期末研究资产',number(m.finalEquity)],['研究收益率',finite(m.returnPct)?number(m.returnPct)+'%':'未知'],['最大回撤',finite(m.maxDrawdownPct)?number(m.maxDrawdownPct)+'%':'未知'],['已平仓笔数',m.closedTrades??'未知']]));panel.classList.add('fy-signal-backtest-metrics');el.append(panel);}
+  const linked=r.mode==='linked-market-intelligence'?r:r.linkage;
+  if(linked?.mode==='linked-market-intelligence')for(const row of arr(linked.stocks)){
+    const forecast=row.forecast;
+    if(!forecast||forecast.symbol!==row.symbol||forecast.asOf!==linked.asOf){
+      el.append(n('p','联动证据的证券或截点不一致，本条不可判定。'));continue;
+    }
+    el.append(box(row.symbol+' · 逐项联动依据','仅供研究 · 证据不足不等于未命中',
+      facts([['日线截止',forecast.lastBarDate],['历史来源',forecast.source],['价格口径',forecast.priceBasis],
+        ['研究截点',clock(linked.asOf)],['形态证据可知时间',clock(forecast.currentFormation?.availableAt)],
+        ['有效收盘记录',forecast.coverage?.closedKnown],['提供记录',forecast.coverage?.provided],
+        ['记忆归档',({saved:'已保存','not-requested':'未请求保存'})[row.memory?.status]||'未确认保存']]),
+      dataTable([['原条件',c=>c.label],['判定',c=>({met:'满足',not_met:'未满足'})[c.status]||'待判'],['依据或缺项',c=>c.detail]],arr(row.conditions))));
+  }
   const rows=r.ranked||r.items||r.candidateIntersection?.items||r.stocks;
   if(Array.isArray(rows))el.append(box('逐票研究结果','评分沿用服务端定义，缺失来源与证据不会补造。',stockRows(rows,ctx)));
   if(Array.isArray(r.ranked)&&r.ranked.some(x=>x?.opportunityReview)){
@@ -258,6 +271,14 @@ function workbench(ctx,title,description,inputs=[]){
         const rules=result?.research36??result;
         if(rules?.catalogVersion&&arr(rules.evaluations).length&&rules.evaluations.every(r=>['disabled','insufficient_data'].includes(r.status))){
           setScope('insufficient','无可判定规则 · 请查看各项证据');status.textContent='规则已停用或缺少有效证据，不能判断是否命中。';return;
+        }
+        if(result?.catalogue&&(!arr(result.catalogue.records??result.catalogue).length||result.status==='unknown')){
+          setScope('insufficient','目录取证不足 · 无法确认当前板块范围');
+          status.textContent='未核实行业及概念目录，不能据此认定没有板块。请查看来源和采集异常。';return;
+        }
+        if(data?.missingFlows?.length){
+          setScope('insufficient','公开上下文仅部分可用 · 缺项不能视为零');
+          status.textContent=data.missingFlows.join('、')+'缺少当日资金证据，请核对实际日期和原始来源。';return;
         }
         if(result?.status==='unavailable'){
           setScope('insufficient','本次数据不可用 · 未取得可核验结果');
@@ -614,9 +635,13 @@ function sources(ctx){
   if(ctx.role==='edit')root.append(box('先核对缺口，再补证','使用原运行证据与采集入口，不另建任务。',btn('查看全域证据缺口',()=>{if(!ctx.signal?.aborted)ctx.navigate('lab','evidence');})));
   root.append(box(null,null,field('核对股票代码',quoteCode),quoteCrossCheckPanel(ctx,()=>quoteCode.value.trim())));
   const capture=workbench(ctx,'建立逐股证据包','保留日K、原始来源、市场同日匹配、冻结判断与后续复访。',[field('证券代码',code),field('采集来源',provider),field('历史天数',days)]);
-  const captureButton=capture.action('采集并研究',()=>{const historyDays=Number(days.value);if(!Number.isInteger(historyDays)||historyDays<30||historyDays>500)throw Error('历史天数须为30至500之间的整数。');return request(ctx,'/api/research/observe-stock',{symbol:symbolValue(code),provider:provider.value,historyDays,includeContext:true});},{kind:'primary'});
-  capture.action('核对原始历史（自动来源可补采）',async()=>{if(provider.value==='auto'){const x=await readAutomatic(ctx,symbolValue(code,true)||undefined);return {result:{...automaticSummary(x),stock:x.stock}};}return request(ctx,'/api/research/stock-observations?'+new URLSearchParams({symbol:symbolValue(code),provider:provider.value}));},{archive:'history'});
-  capture.action('读取采集和复访队列',()=>request(ctx,'/api/research/stock-observation-status'));root.append(capture.body);
+  const controls=observationControls(ctx);
+  function observe(panel,label,read,options){
+    return controls.bind(panel.action(label,turn=>controls.run(()=>read(turn)),options));
+  }
+  observe(capture,'采集并研究',()=>{const historyDays=Number(days.value);if(!Number.isInteger(historyDays)||historyDays<30||historyDays>500)throw Error('历史天数须为30至500之间的整数。');return request(ctx,'/api/research/observe-stock',{symbol:symbolValue(code),provider:provider.value,historyDays,includeContext:true});},{kind:'primary'});
+  observe(capture,'核对原始历史（自动来源可补采）',async()=>{if(provider.value==='auto'){const x=await readAutomatic(ctx,symbolValue(code,true)||undefined);return {result:{...automaticSummary(x),stock:x.stock}};}return request(ctx,'/api/research/stock-observations?'+new URLSearchParams({symbol:symbolValue(code),provider:provider.value}));},{archive:'history'});
+  observe(capture,'读取采集和复访队列',()=>request(ctx,'/api/research/stock-observation-status'));root.append(capture.body);
   let catalogue=[],chosen=new Set();const category=select([['industry','行业'],['concept','概念']]),search=input('search','',{placeholder:'名称或BK代码'}),choices=n('div',undefined,'fy-grid fy-signal-source-directory'),selected=n('p','已选 0 / 6','fy-signal-collection-receipt');selected.setAttribute('role','status');
   const sectors=workbench(ctx,'行业与概念取证','先读取板块目录，再明确选择最多六个板块。成员归属只属于本次观测，不回填历史。',[field('目录类别',category),field('搜索目录',search)]);
   const clearBoards=btn('清除已选板块',()=>{if(!chosen.size)return;chosen.clear();sectors.invalidate();renderChoices();},'quiet');
@@ -627,25 +652,18 @@ function sources(ctx){
     const key=board.category+':'+board.code,check=input('checkbox');check.checked=chosen.has(key);check.addEventListener('change',()=>{if(check.checked&&chosen.size>=6){check.checked=false;sectors.status.textContent='最多同时选择六个板块。';return;}if(check.checked)chosen.add(key);else chosen.delete(key);paintDirectoryScope();});choices.append(field(board.name+' · '+board.code,check));
   }paintDirectoryScope();}
   category.addEventListener('change',renderChoices);search.addEventListener('input',renderChoices);renderChoices();
-  function sectorRender(data){const r=data.result||data,rows=Array.isArray(r.catalogue)?r.catalogue:arr(r.catalogue?.records);if(rows.length){catalogue=rows.filter(b=>['industry','concept'].includes(b.category)&&/^BK\d{4}$/.test(b.code));chosen.clear();renderChoices();}return evidenceTree(r);}
+  function sectorRender(data){const r=data.result||data,rows=Array.isArray(r.catalogue)?r.catalogue:arr(r.catalogue?.records);if(Object.hasOwn(r,"catalogue")){catalogue=rows.filter(b=>['industry','concept'].includes(b.category)&&/^BK\d{4}$/.test(b.code));chosen.clear();renderChoices();}return evidenceTree(r);}
   // The original observation worker rejects concurrent capture. Do not queue
   // or replay writes. The user's click must follow this lane's release.
   const reading=n('p','正在读取已存板块，读取结束后可采集个股。','fy-note');
   reading.hidden=true;reading.setAttribute('role','status');capture.actions.append(reading);
-  let readingCount=0,held=false;
-  sectors.action('读取服务端已存板块',async()=>{
-    if(++readingCount===1&&!captureButton.disabled){
-      held=true;captureButton.disabled=true;reading.hidden=false;
-    }
+  observe(sectors,'读取服务端已存板块',async()=>{
+    reading.hidden=false;
     try{return await request(ctx,'/api/research/public-sectors');}
-    finally{
-      if(--readingCount===0&&held&&!ctx.signal?.aborted){
-        held=false;captureButton.disabled=false;reading.hidden=true;
-      }
-    }
+    finally{reading.hidden=true;}
   },{render:sectorRender,auto:true});
-  sectors.action('联网获取板块目录',()=>request(ctx,'/api/research/public-sectors',{}),{render:sectorRender});
-  sectors.action('采集已选板块',()=>{if(!chosen.size)throw Error('请先从目录选择板块。');return request(ctx,'/api/research/public-sectors',{boards:[...chosen].map(value=>{const [category,code]=value.split(':');return {category,code};})});},{render:sectorRender});root.append(sectors.body);return root;
+  observe(sectors,'联网获取板块目录',()=>request(ctx,'/api/research/public-sectors',{}),{render:sectorRender});
+  observe(sectors,'采集已选板块',()=>{if(!chosen.size)throw Error('请先从目录选择板块。');return request(ctx,'/api/research/public-sectors',{boards:[...chosen].map(value=>{const [category,code]=value.split(':');return {category,code};})});},{render:sectorRender});root.append(sectors.body);return root;
 }
 function memory(ctx){
   const root=n('div',undefined,'fy-stack'),code=symbolInput(ctx),sector=input('text','',{placeholder:'BK1234',maxlength:'6'}),day=input('date'),memory=workbench(ctx,'个股研究记忆','原判断、后续证据与版本变化分开展示，同股数据不会替代别的股票。',[field('证券代码',code),field('板块代码（可选）',sector),field('证据日期（可选）',day)]);
@@ -653,14 +671,64 @@ function memory(ctx){
   memory.action('读取已归档记忆',()=>request(ctx,'/api/research/stock-memory?symbol='+symbolValue(code)),{render:data=>{
     const r=data.result||data;if(r.symbol&&r.symbol!==code.value.trim())throw Error('返回股票与所选对象不一致。');return evidenceTree(r);
   },kind:'primary'});
-  memory.action('读取公开上下文',async turn=>{
-    const symbol=symbolValue(code,true),sectorCode=sector.value.trim();if(sectorCode&&!/^BK\d{4}$/.test(sectorCode))throw Error('板块代码需要BK加四位数字。');
-    const data=await request(ctx,'/api/research/public-context',{...(symbol?{symbol}:{}),...(sectorCode?{sectorCode}:{}),...(day.value?{date:day.value}:{})});if(!turn.current())throw Error('研究对象已变化，请重新读取。');publicContext=data.result||data;return data;
-  });
-  code.addEventListener('input',()=>publicContext=null);sector.addEventListener('input',()=>publicContext=null);day.addEventListener('input',()=>publicContext=null);root.append(memory.body);
   const imported=importEvidence('带来源和原始时点的联动证据',2*1024*1024),persist=input('checkbox'),linkedStudy=workbench(ctx,'市场、板块与个股联动','独立证据共同支持研究；不改变原始生产排名。保存研究需要显式选择。',[imported.element,field('保存本次研究版本',persist)]);
-  linkedStudy.action('分析联动证据',async()=>{const x=imported.chosen()?null:await readAutomatic(ctx,symbolValue(code,true)||researchCode(ctx));const payload=x?{schemaVersion:1,asOf:x.asOf,tradeDates:x.tradeDates,stocks:[x.stock],...(x.publicContext?{publicContext:x.publicContext}:{})}:await imported.read();if(payload.schemaVersion!==1||!Number.isSafeInteger(payload.asOf)||!Array.isArray(payload.tradeDates)||!Array.isArray(payload.stocks))throw Error('需要schemaVersion:1、asOf、tradeDates和stocks原始字段。');payload.persist=persist.checked;if(!Object.hasOwn(payload,'publicContext')&&publicContext)payload.publicContext=publicContext;return request(ctx,'/api/research/linked-intelligence',payload);},{kind:'primary'});
-  linkedStudy.action('查看当前联动观察',async()=>{const x=await readAutomatic(ctx);const r=await request(ctx,'/api/research/linked-intelligence',{schemaVersion:1,asOf:x.asOf,tradeDates:x.tradeDates,stocks:[x.stock],publicContext:x.publicContext,persist:false});return {result:{...automaticSummary(x),linkage:r.result}};},{archive:'linkage'});root.append(linkedStudy.body);return root;
+  root.append(memory.body,linkedStudy.body);
+  function clearContext(){publicContext=null;linkedStudy.invalidate();}
+  for(const el of [code,sector,day])for(const event of ['input','change'])el.addEventListener(event,clearContext);
+  function selection(){
+    const symbol=symbolValue(code,true),sectorCode=sector.value.trim(),date=day.value;
+    if(sectorCode&&!/^BK\d{4}$/.test(sectorCode))throw Error('板块代码需要BK加四位数字。');
+    return {symbol,sectorCode,date};
+  }
+  function checkContext(c,{symbol,sectorCode,date}){
+    if(symbol&&c?.stockFlow?.symbol!=null&&c.stockFlow.symbol!==symbol)throw Error('资金证据不是当前股票。');
+    if(sectorCode&&c?.sectorFlow?.sectorCode!==sectorCode)throw Error('缺少所选板块的同源证据，请重新读取公开上下文。');
+    if(date&&c&&c.tradeDate!==date)throw Error('公开上下文实际日期与所选日期不一致。');
+  }
+  memory.action('读取公开上下文',async turn=>{
+    clearContext();
+    const selected=selection(),{symbol,sectorCode,date}=selected;
+    const data=await request(ctx,'/api/research/public-context',{...(symbol?{symbol}:{}),...(sectorCode?{sectorCode}:{}),...(date?{date}:{})});
+    if(!turn.current())throw Error('研究对象已变化，请重新读取。');
+    const context=data.result||data;
+    checkContext(context,selected);
+    if(!context.tradeDate||!context.retrievedAt)throw Error('公开上下文缺少实际交易日或采集时点，未用于联动。');
+    const flows=[['市场',context.marketFlow],...(symbol?[[symbol,context.stockFlow]]:[]),...(sectorCode?[[sectorCode,context.sectorFlow]]:[])];
+    const missingFlows=flows.filter(([,flow])=>!arr(flow?.records).some(r=>r.tradeDate===context.tradeDate&&Number.isFinite(r.mainNetInflow))).map(([name])=>name);
+    linkedStudy.invalidate();publicContext=context;
+    return {result:context,archive:data.archive,missingFlows};
+  },{render:data=>{
+    const c=data.result;
+    return box('公开资金核对 · '+c.tradeDate,'东财按订单大小估算，采集时间不代表源发布时间。',
+      facts([['采集时点',clock(c.retrievedAt)],['同日主力净额缺项',data.missingFlows.join('、')||'未见缺项'],['归档指纹',data.archive?.hash]]),
+      dataTable([['范围',r=>r[0]],['来源末日',r=>r[1]?.lastTradeDate||'未知'],['同日净额（元）',r=>arr(r[1]?.records).find(v=>v.tradeDate===c.tradeDate)?.mainNetInflow??'待核对']],
+        [['市场',c.marketFlow],...(c.stockFlow?.symbol?[[c.stockFlow.symbol,c.stockFlow]]:[]),...(c.sectorFlow?.sectorCode?[[c.sectorFlow.sectorCode,c.sectorFlow]]:[])]),
+      detail('原始记录和采集异常',evidenceTree(c)));
+  }});
+  async function analyze(turn,observe){
+    const selected=selection(),useFile=!observe&&imported.chosen();
+    if(!useFile&&!selected.symbol)selected.symbol=researchCode(ctx);
+    const x=useFile?null:await readAutomatic(ctx,selected.symbol);
+    const payload=x?{schemaVersion:1,asOf:x.asOf,tradeDates:x.tradeDates,stocks:[x.stock]}:await imported.read();
+    if(!turn.current())throw Error('研究对象已变化，请重新读取。');
+    if(payload.schemaVersion!==1||!Number.isSafeInteger(payload.asOf)||!Array.isArray(payload.tradeDates)||!Array.isArray(payload.stocks))throw Error('需要schemaVersion:1、asOf、tradeDates和stocks原始字段。');
+    const symbols=payload.stocks.map(s=>s?.symbol??s?.code);
+    if(selected.symbol&&!symbols.includes(selected.symbol))throw Error('联动证据不含当前股票，请核对代码或重新导入。');
+    if(selected.date&&payload.stocks.some(s=>s?.bars?.at(-1)?.date!==selected.date))throw Error('日线截止日与所选日期不一致，请导入对应日期的证据。');
+    if(!Object.hasOwn(payload,'publicContext'))payload.publicContext=publicContext??x?.publicContext;
+    const context=payload.publicContext;
+    checkContext(context,selected);
+    if(context?.stockFlow?.symbol&&!symbols.includes(context.stockFlow.symbol))throw Error('资金证据与研究范围不一致。');
+    if(context&&(!Number.isSafeInteger(context.retrievedAt)||context.retrievedAt>payload.asOf))throw Error('公开上下文在研究截点尚不可知，请使用当时已取得的证据。');
+    payload.persist=!observe&&persist.checked;
+    const r=await request(ctx,'/api/research/linked-intelligence',payload);
+    const rows=r.result?.stocks;
+    if(r.result?.asOf!==payload.asOf||!Array.isArray(rows)||rows.length!==symbols.length||rows.some((s,i)=>s?.symbol!==symbols[i]||s.forecast?.symbol!==symbols[i]||s.forecast.asOf!==payload.asOf))throw Error('联动结果与本次股票或研究截点不一致。');
+    return observe?{result:{...automaticSummary(x),linkage:r.result}}:r;
+  }
+  linkedStudy.action('分析联动证据',turn=>analyze(turn,false),{kind:'primary'});
+  linkedStudy.action('查看当前联动观察',turn=>analyze(turn,true),{archive:'linkage'});
+  return root;
 }
 // Consume the existing bounded source attempts separately from event evidence.
 function newsRetrievalView(c,asOf,now){

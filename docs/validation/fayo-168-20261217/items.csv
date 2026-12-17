@@ -490,7 +490,7 @@ C36,今日,P0-03,外观与本机偏好 · 只核本机偏好与不同屏幕适�
 C37,今日,P0-03,决策中心与每日选股复盘 · 按决策、批次和版本追踪入选、拒绝、待回验及实际到账结果，保留分母,处理中,9947703 双端读屏 38 行，编辑端选 12/16，筛 000586。原始冻结名单缺失，未把未知计零。 新版复盘案例对照，双宽跨日无冻结显示未知。只读无私有请求。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
 C38,今日,P0-03,机会雷达与异动盯盘 · 雷达接收与异动订阅区分。目标身份、启用状态和支持的触发条件必须可回读,处理中,9947703 双端读屏 39 行，原 C38 查询 12/16，拒绝未来日，恢复 12/17。另开临时身份经原界面保存级别 2 和观察价，Muse 两宽度回读版本 1。未外发，缺实盘信号。；复用market.fastMovesPanel标明计算口径，双角色390/1440历史切换及恢复实测，盘后无可比点。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
 C39,今日,P0-03,投资助手 · 只读预览与配置保存分开。历史不可用或分页变化时不显示空历史与送达,处理中,9947703 双端读屏 40 行，工作区实点，详见双端读屏。缺本卡全部原判据的逐项实证，写入和现场流程未签收。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
-C40,今日,P0-03,证据工作台与深度研究 · 提供代码、日期和实际模式，区分长任务超时和查无证据，确认回包归属后展示,处理中,9947703 双端读屏 41 行，模板保存回读与版本冲突核对。旧保存回执重放不能复活删除项，策略有效性缺真实证据。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C40,今日,P0-03,证据工作台与深度研究 · 提供代码、日期和实际模式，区分长任务超时和查无证据，确认回包归属后展示,处理中,9947703 双端读屏 41 行，模板保存回读与版本冲突核对。旧保存回执重放不能复活删除项，策略有效性缺真实证据。 FN087 同一研究组件原Nova隔离编辑验证，非Muse正式验收。,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
 FN001,今日,Muse,state · 共享市场状态 GET /api/state,处理中,117功能实际请求 2 行 · 只读 GET 200、编辑 GET 200,按 view 权限在冻结位置完成业务动作和结果核对
 FN002,今日,Muse,digest · 手机市场摘要 GET /api/mobile-digest,处理中,117功能实际请求 3 行 · 编辑 GET 200,按 view 权限在冻结位置完成业务动作和结果核对
 FN003,今日,Muse,quant · 量化候选 GET /api/quant-picks,处理中,117功能实际请求 4 行 · 只读 GET 200、编辑 GET 200,按 view 权限在冻结位置完成业务动作和结果核对
@@ -572,12 +572,12 @@ FN078,今日,Muse,capture · 采集同股历史 POST /api/research/observe-stock
 FN079,今日,Muse,captureRead · 读取同股历史 GET /api/research/stock-observations,处理中,C26 act24log 双宽度读腾讯000586原始档案，档案为空。仅局部证据，非整项新版验收,按 edit 权限在冻结位置完成业务动作和结果核对
 FN080,今日,Muse,captureStatus · 采集队列状态 GET /api/research/stock-observation-status,处理中,117功能实际请求 81 行 · 编辑 GET 200,按 edit 权限在冻结位置完成业务动作和结果核对
 FN081,今日,Muse,sectorSaved · 读取板块档案 GET /api/research/public-sectors,处理中,117功能实际请求 82 行 · 编辑 GET 200、编辑 GET 422,按 edit 权限在冻结位置完成业务动作和结果核对
-FN082,今日,Muse,sectorCapture · 采集板块 POST /api/research/public-sectors,未见启动证据,117功能实际请求 83 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN083,今日,Muse,sectorRelations · 板块关联采集 POST /api/research/sector-capture-relations,未见启动证据,117功能实际请求 84 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN082,今日,Muse,sectorCapture · 采集板块 POST /api/research/public-sectors,处理中,sector135log 390 联网获取目录返回 unknown、0记录。sector137log 390 重读已存目录显示无法核实，清除旧目录。,核准供应商权限及有效目录后复核采集、分类、成员与历史边界。
+FN083,今日,Muse,sectorRelations · 板块关联采集 POST /api/research/sector-capture-relations,处理中,sector134log 1440与自动读取争用，修复后sector135log 390/1440 加入、分析、移除industry|BK0475，返回未配置。,待真实同刻冻结的成员与行情档案，核对重叠和相关。
 FN084,今日,Muse,newsEvidence · 新闻证据 GET /api/research/news-evidence,处理中,C40 act24log 双宽度点新闻公告，暂无原文记录。仅局部证据，非整项新版验收,按 edit 权限在冻结位置完成业务动作和结果核对
 FN085,今日,Muse,stockMemory · 个股研究记忆 GET /api/research/stock-memory,处理中,C40 act24log 双宽度核对记忆返回标的000586。仅局部证据，非整项新版验收,按 edit 权限在冻结位置完成业务动作和结果核对
-FN086,今日,Muse,publicContext · 读取公共上下文 POST /api/research/public-context,未见启动证据,117功能实际请求 87 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN087,今日,Muse,linkedIntelligence · 联动研究 POST /api/research/linked-intelligence,未见启动证据,117功能实际请求 88 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN086,今日,Muse,publicContext · 读取公共上下文 POST /api/research/public-context,处理中,context132log 390与context133log 1440实取600276，12/17有日期无个股资金行，修复后明确缺项。,待同日资金原行与完整板块来源，且采集时间须不晚于研究截点。
+FN087,今日,Muse,linkedIntelligence · 联动研究 POST /api/research/linked-intelligence,处理中,link130red 遗漏代码。link131log 原Nova 390/1440，000586腾讯不复权120根至12/17，逐项展示5条件，1满足4待判。隔离临时保存。改代码、日期、板块及延迟换股均未误提交。,待完整来源、Muse受控编辑、原归档重读与真机。
 FN088,今日,Muse,strategy36Catalog · 36规则目录 GET /api/research/strategy36,处理中,117功能实际请求 89 行 · 编辑 GET 200,按 edit 权限在冻结位置完成业务动作和结果核对
 FN089,今日,Muse,strategy36Evaluate · 36规则评估 POST /api/research/strategy36,处理中,C29 原Nova临时编辑，ui56red 原先错股提交，ui57green/ui59log 改后390触控与1440鼠标均0请求。导入腾讯000586的12/17过期存档，36项均证据不足，展开可见原始、可得、记录时点及摘要。未验证有效命中。,按 edit 权限在冻结位置完成业务动作和结果核对
 FN090,今日,Muse,strategy36Observe · 36规则采集评估 POST /api/research/strategy36/observe,处理中,C29 原Nova隔离采集测试 ui59log，600000 同股同一研究时点36条，禁交易禁通知。采集段仅临时环境，来源声明不作真实行情或历史有效性证明。,按 edit 权限在冻结位置完成业务动作和结果核对
