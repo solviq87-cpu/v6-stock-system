@@ -602,9 +602,9 @@ FN108,今日,Muse,diskScan · 磁盘扫描 POST /api/research/disk-scan,处理�
 FN109,今日,Muse,diskLedger · 磁盘回测 POST /api/research/disk-ledger,处理中,原记录起日不一 422。显式共同区间按原日历核对 7/30–12/17 连续95日，未删中间日期，0订单、胜率未知。缺同日首次可知档案，不签策略收益。。basis97red/green 修复调整标记丢失，real97log、ind97log双股日线核对，调整价不得模拟成交。,待全范围独立抽核、历史首次可知时间与Muse编辑链路；非实时、非正式策略签收。
 FN110,今日,Muse,historyRefresh · 刷新历史 POST /api/research/history-refresh,未见启动证据,117功能实际请求 111 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
 FN111,今日,Muse,observedRegime · 导入市场环境 POST /api/research/observed-regime,处理中,原Nova隔离编辑，390触控与1440鼠标，audit105log。audit102 过期错误合格5581，audit105复验判断0/5581，历史涨2725跌2615平236未判5，15秒和15001ms分界回归。,待自然盘同名册、独立评分及源端时点核验，待Muse及真机。
-FN112,今日,Muse,breadth · 市场宽度 POST /api/research/eastmoney-breadth,未见启动证据,117功能实际请求 113 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN113,今日,Muse,liveMarket · 市场与候选交集 POST /api/research/live-market,未见启动证据,117功能实际请求 114 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
-FN114,今日,Muse,decisionPipeline · 研究主链 POST /api/research/decision-pipeline,未见启动证据,117功能实际请求 115 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对
+FN112,今日,Muse,breadth · 市场宽度 POST /api/research/eastmoney-breadth,处理中,原Nova隔离编辑390触控、1440鼠标。fail113log 断开外网显示本次未完成。市场宽度 HTTP200 ok=false,待自然盘真实市场快照和原候选、独立评分，恢复前后核对、Muse及真机。
+FN113,今日,Muse,liveMarket · 市场与候选交集 POST /api/research/live-market,处理中,原Nova隔离编辑390触控、1440鼠标。fail113log 断开外网显示本次未完成。公开市场交集 HTTP200 ok=false,待自然盘真实市场快照和原候选、独立评分，恢复前后核对、Muse及真机。
+FN114,今日,Muse,decisionPipeline · 研究主链 POST /api/research/decision-pipeline,处理中,原Nova隔离编辑390触控、1440鼠标。fail113log 断开外网显示本次未完成。决策链 HTTP500 ok=false。12/17 盘后回放：以涨停复盘48代码作诊断输入，腾讯5581样本逐项查源时点，48过期、可用交集空。非实际选股。replay113log,待自然盘真实市场快照和原候选、独立评分，恢复前后核对、Muse及真机。
 FN115,今日,Muse,ruleComparison · 四体系对照 POST /api/research/rule-comparison,处理中,原Nova隔离编辑，390触控与1440鼠标，audit105log。000586十四条件2满足2未满足10未知。展开嵌套原阈值、观测与原因。缺八字、GPT及Python有效独立输入，不合并评分。,待同股同日完整四体系输入与独立逐项验证，待Muse及真机。
 FN116,今日,Muse,nativeDaily · 原生四体系逐日研究 POST /api/reference-strategy-research,处理中,原Nova隔离编辑，390触控与1440鼠标，imp100log。000586/002045腾讯前复权 7/30至12/17。原策略历史对照HTTP 200但业务失败，页面提示成交账本要求未复权价格。,需合法未复权日线、首次可知时点及历史证券状态。待Muse对应入口和双端正向实测。
 FN117,今日,Muse,workbook · 表格导入 POST /api/research/import-workbook,未见启动证据,117功能实际请求 118 行 · 未观测原方法及路径,按 edit 权限在冻结位置完成业务动作和结果核对

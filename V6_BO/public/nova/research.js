@@ -178,6 +178,14 @@ function renderReport(result,ctx,includeRules=true){
   if(m){const panel=box('历史研究指标','只展示原研究账本返回的数值；不代表实盘收益。',metrics([['期末研究资产',number(m.finalEquity)],['研究收益率',finite(m.returnPct)?number(m.returnPct)+'%':'未知'],['最大回撤',finite(m.maxDrawdownPct)?number(m.maxDrawdownPct)+'%':'未知'],['已平仓笔数',m.closedTrades??'未知']]));panel.classList.add('fy-signal-backtest-metrics');el.append(panel);}
   const rows=r.ranked||r.items||r.candidateIntersection?.items||r.stocks;
   if(Array.isArray(rows))el.append(box('逐票研究结果','评分沿用服务端定义，缺失来源与证据不会补造。',stockRows(rows,ctx)));
+  if(Array.isArray(r.ranked)&&r.ranked.some(x=>x?.opportunityReview)){
+    const quote=x=>x?.opportunityReview?.quote;
+    const resultText=x=>({ 'stale-for-15s-gate':'超过15秒，拒绝实时判断','recent-source-unverified':'当时未超15秒，来源未认证' })[x?.opportunityReview?.quoteStatus]||'暂无有效报价';
+    el.append(box('逐票报价与风险判定','判断时点 '+clock(r.market?.snapshotTiming?.decisionAt)+' · 以下为当时的研究记录，不代表当前报价或交易指令。',
+      dataTable([['证券',x=>x.code],['来源',x=>quote(x)?.source??'未知'],['源时点',x=>clock(quote(x)?.quoteAt)],
+        ['判断时已过（毫秒）',x=>quote(x)?.ageMs??'未知'],['报价判定',resultText],
+        ['风险状态',x=>({blocked:'已阻断','research-only':'仅供研究'})[x.riskStatus]||'待核对'],['依据',x=>x.reason||'证据不足']],r.ranked)));
+  }
   if(Array.isArray(rows))for(const row of rows){
     if(!row?.symbol||row.patterns?.symbol!==row.symbol||!row.strategy)continue;
     if(!hasPatternBasis(row)){
