@@ -509,3 +509,21 @@ test('intraday HTTP: an expired feed is unknown, never empty, and invalid limits
   assert.equal((await f.request('/api/intraday-strong?max='+max)).status,400);
  }
 });
+
+test('six-rule profit evidence retains precise units, zero and missing after restart',async t=>{
+ const f=await fixture(t,`
+  [0.694,0,1,75,105,true,'0.8',-1,0.5].forEach((v,i)=>S.stocks[i].profitRatio=v);
+  S.stocks[2].profitRatioUnit='percent';
+  S.stocks[8].profitRatioUnit='unverified-unit';
+ `,9);
+ const reply=(await f.request('/api/quant-picks?board=all&max=50','POST',{})).body;
+ const stored=createV6MatchesSnapshotStore({file:path.join(f.tmp,'data','v6-matches-display-snapshot.json')}).page({limit:50});
+ for(const output of [reply,stored]){
+  const rows=output.items.slice().sort((a,b)=>a.code.localeCompare(b.code));
+  assert.equal(rows.length,9);
+  assert.deepEqual(rows.map(x=>x.profitRatio),[0.694,0,0.01,0.75,null,null,null,null,null]);
+  assert.equal(rows[0].profitRatioBasis,'snapshot-ratio');
+  assert.equal(rows[2].profitRatioBasis,'snapshot-percent');
+  for(const row of rows.slice(4))assert.equal(row.profitRatioBasis,null);
+ }
+});

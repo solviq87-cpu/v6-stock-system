@@ -46,6 +46,8 @@ function frozenVolume(item){
 }
 function project(item) {
   if (!item || typeof item !== 'object') return null;
+  const profitKnown=finite(item.profitRatio)!==null&&item.profitRatio>=0&&item.profitRatio<=1&&
+    ['snapshot-ratio','snapshot-percent','turnover-model'].includes(item.profitRatioBasis);
   const code=stockCode(item.code);
   if (!code) return null;
   const hit=Array.isArray(item.hit) ? item.hit.slice(0,64).map(x=>{
@@ -57,6 +59,7 @@ function project(item) {
     price:finite(item.price),pct:finite(item.pct),score:finite(item.score),
     ...quoteMeasureFields(item),
     turnover:finite(item.turnover),...frozenVolume(item),
+    profitRatio:profitKnown?item.profitRatio:null,profitRatioBasis:profitKnown?item.profitRatioBasis:null,
     receivedAt:finite(item.receivedAt),amountYuan:finite(item.amountYuan),volumeLots:finite(item.volumeLots),
     priceBasis:item.priceBasis==='unadjusted'?'unadjusted':null,
     historyStorage:['memory','disk'].includes(item.historyStorage)?item.historyStorage:null,

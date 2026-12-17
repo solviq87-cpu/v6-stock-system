@@ -4,7 +4,7 @@
 const {quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
 const {aShareCalendarDate,isAShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
 const {dailyKlineMetadataValid,chartPercent}=require('./kline-source-continuity');
-const {computeLevels}=require('../../analysis');
+const {computeLevels,calcProfitRatio}=require('../../analysis');
 const finite=Number.isFinite;
 const positive=x=>finite(x)&&x>0;
 const quantity=x=>finite(x)&&x>=0?x:null;
@@ -245,4 +245,14 @@ function chartSeries(history,{period='day',code,session,now=Date.now(),end=''}={
  if(evidence.levels)Object.assign(evidence.levels,{period,priceBasis:basis,referenceDay:complete.at(-1).date});
  return {period,rows:bars,...evidence,volumeMAUnit:'shares',priceBasis:basis??null};
 }
-module.exports={dailyBar,analysisBarPrice,stockMeasurements,latestQuote,comparableConflict,quoteNumbers,tradingMinutes,chartSeries};
+// Legacy quote inputs use a fraction through 1 and percentage points above 1.
+// Explicit units take precedence. Do not round the fraction across rule thresholds.
+function profitEvidence(stock,rows){
+ const supplied=stock?.profitRatio!=null;
+ const raw=supplied?stock.profitRatio:calcProfitRatio(rows);
+ const unit=supplied?(stock.profitRatioUnit??(finite(raw)&&raw>1?'percent':'ratio')):'ratio';
+ const value=finite(raw)&&raw>=0?(unit==='percent'||unit==='%'?raw/100:unit==='ratio'?raw:null):null;
+ if(value==null||value>1)return {profitRatio:null,profitRatioBasis:null};
+ return {profitRatio:value,profitRatioBasis:!supplied?'turnover-model':unit==='ratio'?'snapshot-ratio':'snapshot-percent'};
+}
+module.exports={profitEvidence,dailyBar,analysisBarPrice,stockMeasurements,latestQuote,comparableConflict,quoteNumbers,tradingMinutes,chartSeries};

@@ -14833,9 +14833,7 @@ async function quantPicksScan(opts = {}) {
       if(typeof s.quoteSource!=='string'||!s.quoteSource.trim())counts.missingQuoteSource++;
       if(rows.length<90)counts.shortHistory++;
       if(t2d===null)counts.missingTurnoverRank++;
-      let profitRatio = s.profitRatio != null ? +s.profitRatio : (A.calcProfitRatio ? A.calcProfitRatio(rows) : null);
-      // calcProfitRatio 返回 0~1 比例；若快照里存的是 0~100 百分数（>1）则归一化
-      if (profitRatio != null && profitRatio > 1) profitRatio = profitRatio / 100;
+      const {profitRatio,profitRatioBasis}=require('./src/core/stock-measurements').profitEvidence(s,rows);
       const floatCap = s.floatCap || 0;
       const listed = s.listedDate ? listedDaysAgo(s.listedDate) : null;
 
@@ -14966,7 +14964,7 @@ async function quantPicksScan(opts = {}) {
           price, pct, turnover, turnoverRatio, volRatio: qratio, historyThrough:last.date,
           chipVol: _chipVol,
           scoreAdjustment:_raw,
-          profitRatio: profitRatio != null ? +profitRatio.toFixed(1) : null,
+          profitRatio,profitRatioBasis,
           floatCap,
           sector: secName, // iy 轮：用户「量化选股选出的股票后面加上所属板块」——sectorOfStock 四层归属（涨停池→板块龙头→成分股反查→个股题材）算出的板块名；⛔ 四层查不到返 '未知'，映射为 ''（缺数据≠造假板块，前端空串不渲染），不拿 0/假名冒充
           hit
@@ -17831,15 +17829,18 @@ function paperFeeAmount(key,side,amount){
 function paperAuthorityQuotes(){
   const quotes={},marks={},now=Date.now();
   // Authority and risk marks retain the provider clock, never the receive clock.
-  const fresh=q=>q&&require('./src/core/quote-observation-view').quoteUseEligibility(q,now).canTrade;
+  // Cheap denial only. Every possible fill still needs the full original gate.
+  const {quoteUseEligibility}=require('./src/core/quote-observation-view');
+  const fresh=q=>q?.canTrade===true&&quoteUseEligibility(q,now).canTrade;
   const complete=q=>(q.receivedAt==null||Number.isSafeInteger(q.receivedAt)&&q.receivedAt>=q.quoteAt&&q.receivedAt<=now)&&/^\d{6}$/.test(q.code)&&Number.isFinite(Number(q.preClose))&&Number(q.preClose)>0&&Number.isFinite(q.volume)&&q.volume>0&&Number.isFinite(q.volume*100);
   const rows=new Map();
   for(const [code,tick] of S.lastPx||[]){
     const row=tick?.wireQuote;
-    if(row?.code===code&&fresh(row)&&complete(row)){
+    if(row?.code!==code||!fresh(row))continue;
+    if(complete(row)){
       rows.set(code,{row,origin:'S.lastPx.wireQuote'});marks[code]=Number(row.price);
     // A partial current row may mark risk, but never borrow missing execution fields.
-    }else if(row?.code===code&&fresh(row))marks[code]=row.price;
+    }else marks[code]=row.price;
   }
   for(const st of S.stocks||[])if(st&&typeof st.code==='string'&&!rows.has(st.code)){
     const valid=fresh(st);

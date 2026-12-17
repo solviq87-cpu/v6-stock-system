@@ -525,7 +525,7 @@ function archiveCheck(detail,def){
    requirePoolReady(fresh);
    const date=dateOf(fresh.snapshotDay);
    if(!date||!dateOf(base.snapshotDay)){out.textContent='无可核验的归档日期。';return}
-   const project=d=>rowsFrom(d).map(x=>[x.code,x.price,x.pct,x.quoteAt,x.quoteSource,Array.isArray(x.hit)?x.hit.map(h=>[h?.id,h?.text]):null]);
+   const project=d=>rowsFrom(d).map(x=>[x.code,x.price,x.pct,x.quoteAt,x.quoteSource,x.profitRatio,x.profitRatioBasis,x.historyThrough,x.historyReceivedAt,Array.isArray(x.hit)?x.hit.map(h=>[h?.id,h?.text]):null]);
    const rows=project(fresh);
    const same=date===dateOf(base.snapshotDay)&&fresh.snapshotId===base.snapshotId&&
     JSON.stringify(rows)===JSON.stringify(project(base));
@@ -820,7 +820,13 @@ async function detail(code){
  (v.amountMultiple==null||v.turnoverMultiple==null?' 金额或换手率缺少可核对的当日值或有效五日基准时，对应倍数保留未知。':'')+'</p>'+
  '<p>支撑与压力 · 历史截至 '+text(levels?.throughDay)+'</p>'+(levelsHtml||text(q.levelReason||'缺少已确认的历史价位')),'span12');
  const hits=Array.isArray(r?.hit)?r.hit.filter(h=>h&&typeof h.text==='string'&&h.text.trim()):[];
- const hitText=hits.map(h=>'<p>'+text(h.id)+' · '+text(h.text)+'</p>').join('');
+ const profitSource=({'snapshot-ratio':'原快照比例','snapshot-percent':'原快照百分数','turnover-model':'近90根日线换手筹码估算'})[r?.profitRatioBasis];
+ const profitText=hits.length&&r?.fromPool&&Object.hasOwn(r,'profitRatioBasis')?kv([
+  ['六条件获利盘',profitSource&&Number.isFinite(r.profitRatio)&&r.profitRatio>=0&&r.profitRatio<=1?num(100*r.profitRatio,'%'):'未知'],
+  ['获利盘口径',text(profitSource||'缺可核验输入')],['原始报价',stamp(r.quoteAt)],['报价来源',text(r.quoteSource)],
+  ['日线截至',text(r.historyThrough)],['日线接收',stamp(r.historyReceivedAt)]
+ ]):'';
+ const hitText=profitText+hits.map(h=>'<p>'+text(h.id)+' · '+text(h.text)+'</p>').join('');
  const evidence=r?.radar?kv([['雷达交易日',text(r.poolDay)],['首次来源',text(r.poolSource)],['原始行情',stamp(r.quoteAt)],
   ['首次发现',stamp(r.firstDiscoveredAt)],['首次价格',num(r.price,' 元')],['阶段',text(r.stage)],['策略版本',text(r.strategyVersion)]])+
   '<p style="overflow-wrap:anywhere">归档标识 · '+text(r.signalId)+'</p><p>仅列原始观察，缺少策略条件不得推断命中。</p>':r?kv([['来源',text(r.poolDay||r.tradeDate)+' · '+text(r.src||r.poolSource)],['入口',text(r.fromPool||'涨停复盘')],['归档价',num(r.price,' 元')],['来源状态',r.heldRecord||r.currentSourceConfirmed===false?'启动后未复核，保留档案':'来源记录'],['记录接收',stamp(r.receivedAt)],['板块',text(r.sector)],...(r.archive||r.poolEvidence?[
