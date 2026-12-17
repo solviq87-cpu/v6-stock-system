@@ -185,6 +185,25 @@ async function receiverStatus(host,ctx){
   ['设置版本',num(r?.revision)],['关注记录',Array.isArray(r?.focus)?num(r.focus.length):'未知'],
   ['页面提示',flag(p?.popup)],['声音',flag(p?.sound)],['桌面',flag(p?.desktop)],['最低优先级',num(p?.minimumPriority)]])+
   '<p>读取当前快照的接收偏好，不能证明设备已收到通知。</p><h3>异动盯盘条件</h3>';
+ const check=document.createElement('button'),readout=document.createElement('div');
+ check.id='receiverRead';check.className='btn ghost';check.textContent='核对接收配置与关注代码';
+ readout.id='receiverResult';readout.setAttribute('role','status');
+ host.lastElementChild.before(check,readout);
+ check.onclick=async()=>{
+  check.disabled=true;readout.textContent='核对当前身份的接收设置…';
+  try{
+   const reply=await ctx.api('/api/opportunity-radar/receiver');
+   if(ctx.signal.aborted)return;
+   const latest=reply.result?.receiver;
+   if(!latest||latest.status!=='available'||!Number.isSafeInteger(latest.revision)||!Array.isArray(latest.focus)||!latest.focus.every(valid))
+    throw Error('接收设置或关注代码未就绪');
+   readout.innerHTML=kv([['来源','/api/opportunity-radar/receiver'],['读取时点',stamp(reply.result.asOf)],['当前版本',num(latest.revision)],
+    ['最低优先级',num(latest.preferences?.minimumPriority)],['关注数量',num(latest.focus.length)]])+
+    '<p>'+(r?.revision===latest.revision?'版本相同，未发送通知。':'版本不同或快照缺失，请刷新后复核。')+'</p>'+
+    latest.focus.map(code=>'<button class="btn text" data-focus="'+code+'" onclick="openStock(this.dataset.focus)">'+code+'</button>').join('');
+  }catch(e){if(!ctx.signal.aborted)readout.textContent='接收设置待核对 · '+e.message}
+  finally{check.disabled=false}
+ };
  const watch=document.createElement('div');host.append(watch);
  if(!ctx.canEdit){watch.textContent='条件与自选需编辑身份查看。';return}
  watch.textContent='读取盯盘记录…';
@@ -355,7 +374,7 @@ function review(){
  const day=dateOf(state.ztReviewPoolMeta?.tradeDate);
  return sameDayRows(state.ztReviewPool,day).filter(r=>dateOf(r.tradeDate)===day&&r.canNotify===false&&r.canTrade===false);
 }
-let selection=[],poolQuery='',poolGroup='',poolOrder='original',poolFlight;
+let matchPage=null,selection=[],poolQuery='',poolGroup='',poolOrder='original',poolFlight;
 function selectPool(id){
  if(id!==selectedPool){poolQuery='';poolGroup='';poolOrder='original'}
  selectedPool=id;go('pick')
@@ -364,6 +383,40 @@ function poolCard(){
  const def=POOLS.find(p=>p[0]===selectedPool);
  const tabs=POOLS.map(([id,name])=>'<button class="btn sm '+(id===selectedPool?'':'ghost')+'" data-pool="'+id+'" onclick="selectPool(this.dataset.pool)">'+text(name)+'</button>').join(' ');
  return card('股票池 · '+text(def?.[1]),text(def?.[2])+' · 仅查阅，不发信号。','<details><summary>切换股票池</summary><div class="acts">'+tabs+'</div></details><div id="poolBody" aria-live="polite">核对数据中…</div>','span12');
+}
+// Re-read only the archived first page on request. The original evidence stays
+// pinned even if a new scan is published while the comparison is in flight.
+function archiveCheck(detail,def){
+ const [kind,,,path,role]=def,base=state.closeSession?.cards?.[kind];
+ if(!base||state.closeSession.archiveOnlyRead!==true||role==='edit'&&state.sessionRole!=='edit')return;
+ const action=document.createElement('button'),out=document.createElement('p');
+ action.id='verifyArchive';action.className='btn ghost';action.textContent='核对原接口首屏归档';
+ out.setAttribute('role','status');out.id='archiveResult';
+ detail.append(action,out);
+ action.onclick=async()=>{
+  if(action.disabled)return;
+  action.disabled=true;out.textContent='正在查档…';
+  const controller=poolFlight&&!poolFlight.signal.aborted?poolFlight:(poolFlight=new AbortController());
+  try{
+   const fresh=await api(path+'?archiveOnly=1'+(kind==='matches'?'&limit=50':''),{signal:controller.signal});
+   if(!detail.isConnected||controller.signal.aborted)return;
+   if(fresh.locked){out.textContent='当前身份无权核对。';return}
+   if(fresh.freezeUnavailable||base.freezeUnavailable){
+    out.textContent=fresh.freezeUnavailable&&base.freezeUnavailable?'原接口和页面均缺归档，不能判作零命中。':'原接口与页面归档可用性已变，请刷新后核查。';return;
+   }
+   requirePoolReady(fresh);
+   const date=dateOf(fresh.snapshotDay);
+   if(!date||!dateOf(base.snapshotDay)){out.textContent='无可核验的归档日期。';return}
+   const project=d=>rowsFrom(d).map(x=>[x.code,x.price,x.pct,x.quoteAt,x.quoteSource,Array.isArray(x.hit)?x.hit.map(h=>[h?.id,h?.text]):null]);
+   const rows=project(fresh);
+   const same=date===dateOf(base.snapshotDay)&&fresh.snapshotId===base.snapshotId&&
+    JSON.stringify(rows)===JSON.stringify(project(base));
+   out.textContent=!same?'日期、快照或首屏证据发生变化，已保留原页，请刷新核对。':
+    !rows.length?'同日首屏均无记录，不能单凭空页确认零命中。':
+    date+' · '+rows.length+' 条首屏代码、价格、涨幅、时点、来源和返回的命中条件比对相同。缺失字段仍待核验。';
+  }catch(e){if(!controller.signal.aborted)out.textContent='未能核对归档 · '+e.message}
+  finally{action.disabled=false}
+ };
 }
 function poolReceipt(data,def,box){
  if(!def[3].startsWith('/api/'))return;
@@ -377,7 +430,7 @@ function poolReceipt(data,def,box){
  if(def[0]==='shortline')items.push(['生成时间',stamp(data.generatedAt)],['择时',text(data.timing?.label||data.timing?.status)],['周期',text(data.cycle?.label||data.cycle?.stage)]);
  const detail=document.createElement('details');detail.id='poolReceipt';
  detail.innerHTML='<summary>查看来源、快照与扫描范围</summary>'+kv(items)+'<p>来源记录不等于逐股有效覆盖。缺档时不能判作零命中。</p>';
- box.append(detail);
+ archiveCheck(detail,def);box.append(detail);
 }
 function poolReadout(data,def,box){
  const archive=def[0]==='limits',day=dateOf(data.snapshotDay);
@@ -434,6 +487,13 @@ async function readPool(){
    data=await api(path+(id==='matches'?'?limit=50':'?board=all&max=50'),{signal:poolFlight.signal,timeoutMs:60000});
    if(turn!==request)return;
   }
+  // Restore only the single last page set, and only after checking the
+  // first page of the same immutable scan. Never replay a cursor on a new ID.
+  if(id==='matches'){
+   if(data.snapshotId&&data.snapshotId===matchPage?.snapshotId&&data.snapshotDay===matchPage.snapshotDay&&
+     data.totalStocks===matchPage.totalStocks&&data.asOf===matchPage.asOf&&data.ok===true)data=matchPage;
+   else matchPage=null;
+  }
   try{requirePoolReady(data);poolReadout(data,def,box)}
   catch(error){box.textContent='未取得可核验结果 · '+error.message;poolReceipt(data,def,box);return}
   poolReceipt(data,def,box);
@@ -446,7 +506,11 @@ async function readPool(){
      const next=requirePoolReady(await api(path+'?limit=50&cursor='+encodeURIComponent(data.nextCursor),{signal:poolFlight.signal}));
      if(turn!==request)return;
      if(next.snapshotId!==data.snapshotId||dateOf(next.snapshotDay)!==dateOf(data.snapshotDay))throw Error('扫描快照已变化，请重新进入');
-     data={...next,items:rowsFrom(data).concat(rowsFrom(next))};
+     const old=rowsFrom(data),extra=rowsFrom(next),items=old.concat(extra);
+     if(next.offset!==old.length||next.asOf!==data.asOf||next.totalStocks!==data.totalStocks||!extra.length||
+        items.length>data.totalStocks||next.hasMore!==(items.length<data.totalStocks)||
+        new Set(items.map(x=>x.code)).size!==items.length)throw Error('分页数量、顺序或代码异常，已保留上一页');
+     data=matchPage={...next,items,offset:0};
      poolReadout(data,def,box);poolReceipt(data,def,box);
      if(data.hasMore&&data.nextCursor)box.append(more);
     }catch(e){if(turn===request)toast(e.message)}finally{more.disabled=false}

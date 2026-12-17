@@ -110,3 +110,20 @@ test('corrupt or future persisted all-matches data fails closed without exposing
   assert.equal(store.page().status,'not-ready');assert.deepEqual(errors,['v6-matches-display-snapshot-read']);
  }
 });
+
+test('all-matches pages bind the frozen stock batch to its Shanghai day, never the read clock',()=>{
+ const store=createV6MatchesSnapshotStore(),at=Date.parse('2026-12-17T10:12:23+08:00');
+ const {counts}=require('../src/core/candidate-scan-coverage').quantUniverse([],at);
+ const items=mk(3).map(row=>({...row,quoteSource:'tencent',quoteAt:at-2000,receivedAt:at-1000}));
+ const input={items,asOf:at+100,totalScanned:3,board:'all',evidence:{scanCoverage:{...counts,receivedRows:3,evaluated:3,stockSnapshotAt:at}}};
+ assert.equal(store.publish(input).ok,true);
+ const a=store.page({limit:2});
+ assert.equal(a.snapshotDay,'2026-12-17');
+ assert.equal(store.page({limit:2,cursor:a.nextCursor}).snapshotDay,a.snapshotDay);
+ for(const patch of [{quoteAt:at-86400000},{receivedAt:at+2000},{quoteAt:null}]){
+  store.publish({...input,items:[...items.slice(0,2),{...items[2],...patch}]});
+  assert.equal(store.page({limit:2}).snapshotDay,null);
+ }
+ store.publish({...input,evidence:{}});
+ assert.equal(store.page().snapshotDay,null);
+});

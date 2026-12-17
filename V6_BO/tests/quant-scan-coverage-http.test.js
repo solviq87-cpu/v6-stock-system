@@ -220,10 +220,12 @@ test('rank across disk and memory excludes corrupt leaders before taking the top
  assert.equal(r.scanCoverage.invalidHistory,1);
  const page=(await f.request('/api/v6/matches?limit=100')).body;
  assert.equal(page.totalStocks,101);
+ assert.equal(page.snapshotDay,new Date(page.scanCoverage.stockSnapshotAt+28800000).toISOString().slice(0,10));
  assert.equal(page.items.filter(x=>x.hitIds.includes('1')).length,100);
  assert.ok(page.items.find(x=>x.code==='600100').hitIds.includes('1'));
  const next=(await f.request('/api/v6/matches?limit=100&cursor='+page.nextCursor)).body;
  assert.deepEqual(next.items.map(x=>x.code),['600000']);
+ assert.equal(next.snapshotDay,page.snapshotDay);
  assert.equal(next.items[0].hitIds.includes('1'),false);
 });
 test('a concurrent stock generation change during disk recovery cannot publish a mixed scan',async t=>{
@@ -405,4 +407,19 @@ test('dated but partial closing candles stay out of pool 08 on both read and ret
    assert.equal(r.scanCoverage.zeroHitsVerified,false);
    assert.deepEqual(r.items.map(x=>x.code),['600000']);
  }
+});
+
+test('archive-only GET after reopening never starts a new scan and preserves viewer boundaries',async t=>{
+ const f=await fixture(t,'');
+ for(const path of ['quant-picks','intraday-strong','auction-resonance','shortline','preseal','wash-trend']){
+  const url='/api/'+path+'?archiveOnly=1';
+  const editor=await f.request(url);
+  assert.equal(editor.body.freezeUnavailable,true,path);
+  assert.equal(editor.body.marketFrozen,true,path);
+  assert.match(editor.headers['cache-control'],/no-store/);
+  const viewer=await f.request(url,'GET',null,f.viewerToken);
+  if(['shortline','preseal','wash-trend'].includes(path))assert.ok(viewer.status===403||viewer.body.locked,path);
+  else assert.equal(viewer.body.freezeUnavailable,true,path);
+ }
+ assert.equal((await f.request('/api/v6/matches')).body.status,'not-ready');
 });

@@ -2073,3 +2073,7 @@ DTL原编号验收接续：#1053统一受检分支已登记四批15/15/15/16条�
 ## #168 · 同日原始单位和零成交分类
 
 基线 9acb65b。/api/state 新增 exchangeListing.quotes.measurements，同一快照按来源衍生，未增加轮询、数据库迁移或供应商请求。隔离页 /nova/muse-live.html 核对八项统计和零成交代码。旧后端无字段时不展示统计。回退同时还原 exchange-roster.js、stock-measurements.js、muse-live.js 及相关测试与交接文件，不重写行情或历史。回退后需人工排除零成交和撤回记录，禁止当作实时行情。
+
+## #168 · C03/C38 原路由复核
+
+2379e37 后新增 closeSession.archiveOnlyRead 能力标识。新版 Muse 在六个既有 GET 路由读取 archiveOnly=1 全板归档首屏，沿用 /api/v6/matches 分页及 /api/opportunity-radar/receiver 当前身份设置。旧服务不提供标识时不启动比对。前后端同时更新，避免路由落到未支持归档参数的旧服务。回退一起还原 server.js、src/core/v6-matches-snapshot.js 和 public/nova/muse-live.js 与配套测试文档，清除旧页面缓存重新打开。没有改变快照文件格式，不覆盖已有业务档案。回退版全部命中分页仍缺日期。

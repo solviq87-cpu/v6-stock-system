@@ -69,6 +69,18 @@ function project(item) {
     hitIds:Object.freeze(hit.map(x=>x.id).filter(Boolean))
   });
 }
+// Bind every page to the original stock batch, including rows not on page one.
+// A scan time alone cannot date legacy records or prove a same-day observation.
+function frozenScanDay(coverage,asOf,rows){
+  const {MAX_MARKET_INSTANT,aShareCalendarDate}=require('./a-share-calendar');
+  const at=coverage?.stockSnapshotAt;
+  if(!at||at>asOf||asOf>MAX_MARKET_INSTANT)return null;
+  const day=aShareCalendarDate(at);
+  if(day!==aShareCalendarDate(asOf))return null;
+  return rows.every(row=>Number.isSafeInteger(row.quoteAt)&&row.quoteAt>0&&row.quoteAt<=at&&
+    aShareCalendarDate(row.quoteAt)===day&&Number.isSafeInteger(row.receivedAt)&&
+    row.receivedAt>=row.quoteAt&&row.receivedAt<=at&&row.quoteSource)?day:null;
+}
 function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
   let active=null,restoring=false;
   function publish({items,asOf,totalScanned,board,evidence={},persist=true}){
@@ -91,6 +103,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
     const rows=Object.freeze([...map.values()]);
     const snapshot=Object.freeze({
       id:crypto.randomBytes(12).toString('hex'),asOf,totalScanned,scanCoverage,
+      snapshotDay:frozenScanDay(scanCoverage,asOf,rows),
       totalStocks:rows.length,
       totalSignals:rows.reduce((n,x)=>n+x.hit.length,0),
       scope:'quant-picks-six-rules',
@@ -141,7 +154,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
       completeForScope:active.scanCoverage?.completeForScope??true,liveCertified:false,
       scanCoverage:active.scanCoverage,
       coverage:active.coverage,
-      snapshotId:active.id,asOf:active.asOf,totalScanned:active.totalScanned,
+      snapshotId:active.id,snapshotDay:active.snapshotDay,asOf:active.asOf,totalScanned:active.totalScanned,
       totalStocks:active.totalStocks,totalSignals:active.totalSignals,
       offset,limit,items:active.rows.slice(offset,end).map(row=>volumeAtRead(row,readAt)),hasMore,nextCursor
     };

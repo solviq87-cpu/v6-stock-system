@@ -14111,7 +14111,7 @@ function sharedMarketRead(kind,edit) {
   const keys=['quant','auction','intraday',...(edit?['wash','preseal','shortline']:[])];
   const cards=Object.fromEntries(keys.map(key=>[key,closedMarketCard(key,'all',50)]));
   cards.matches=v6MatchesSnapshotStore.page({limit:50,cursor:''});
-  return {...state,closeSession:{day,cards}};
+  return {...state,closeSession:{day,cards,archiveOnlyRead:true}};
 }
 const {createQuoteCrossCheck,supportsQuoteCheck}=require('./src/core/quote-cross-check');
 const decisionCrossChecks=new Map();
@@ -24720,6 +24720,14 @@ function handle(req, res, u, body) {
     (u.searchParams && u.searchParams.get('token')) ||
     (() => { try { return (JSON.parse(body || '{}') || {}).token || ''; } catch { return ''; } })() || '';
   let p = u.pathname;
+  // Explicit archived first-page comparisons must not fall through to live
+  // scanners, even if a closed session crosses the next market open.
+  const archiveOnly=req.method==='GET'&&u.searchParams.has('archiveOnly');
+  function replyArchive(kind){
+    res.setHeader('Cache-Control','private, no-store');
+    if(['wash','preseal','shortline'].includes(kind)&&!isEditorReq(req))return json(res,{locked:true,note:'仅编辑身份可查'});
+    return json(res,closedMarketCard(kind,'all',50));
+  }
   if(p==='/api/research/learning-runtime')res.setHeader('Cache-Control','no-store');
   // Explicitly enabled, authenticated CAS records on the REAL V6 server.
   // No configuration => no route. Existing WorkBuddy hosting remains static-only.
@@ -27875,6 +27883,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   if (p === '/api/shortline') {
     // 短线速览：情绪周期 + 趋势择时 + 短线候选股（2026-11-02 合并自短线系统）
     // handle() 非 async，用 Promise 链
+    if(archiveOnly)return replyArchive('shortline');
     if(retainMarketCardResponse(res,'shortline'))return json(res,closedMarketCard('shortline','all'));
     return analyzeShortline(S, em)
       .then(result => json(res, result))
@@ -28388,6 +28397,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     }
     const max = Math.min(50,requestedMax);
     const board = ['main', 'gem'].includes(u.searchParams.get('board')) ? u.searchParams.get('board') : 'all';
+    if(archiveOnly)return replyArchive('quant');
     if(retainMarketCardResponse(res,'quant',board,max))return json(res,closedMarketCard('quant',board,max));
     const frozen = !marketDisplaySession().trading ? marketResponseSnapshots.read('quant',board,{max}) : null;
     if(frozen)return json(res,frozen);
@@ -28406,6 +28416,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     const force = isEditorReq(req) && ((u.searchParams.get('force') === '1') || (req.method === 'POST'));
     const max = Math.min(50, Math.max(1, +(u.searchParams.get('max') || 20)));
     const board = ['main', 'gem'].includes(u.searchParams.get('board')) ? u.searchParams.get('board') : 'all';
+    if(archiveOnly)return replyArchive('auction');
     const session=marketDisplaySession(),closedDay=require('./src/core/closing-card-snapshot').closeDisplayDay(session,previousResearchDay);
     sharedDabanke(session,closedDay);
     const auctionObservations=sessionAuctionDisplay(session,closedDay,marketRecovery().display());
@@ -28447,6 +28458,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
   // lx：「涨停前发现」模块——仅开发者可见（用户明确要求仅自己可见，只读返回 locked）
   if (p === '/api/preseal') {
     if (!isEditorReq(req)) return json(res, { locked: true, note: '仅开发者可见' });
+    if(archiveOnly)return replyArchive('preseal');
     if(retainMarketCardResponse(res,'preseal'))return json(res,closedMarketCard('preseal','all'));
     try { json(res, presealAggregate()); } catch (e) { json(res, { items: [], note: '计算失败：' + (e && e.message) }); }
     return;
@@ -28455,6 +28467,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     const force = isEditorReq(req) && ((u.searchParams.get('force') === '1') || (req.method === 'POST'));
     const max = Math.min(50, Math.max(1, +(u.searchParams.get('max') || 20)));
     const board = ['main', 'gem'].includes(u.searchParams.get('board')) ? u.searchParams.get('board') : 'all';
+    if(archiveOnly)return replyArchive('intraday');
     if(retainMarketCardResponse(res,'intraday',board,max))return json(res,closedMarketCard('intraday',board,max));
     (async () => {
       try { const d = await intradayStrongScan({ force, max, board }); if (d && !d.locked) d.sentinel = (S.ztSentLog || []).filter(x => isMainBoardCode(x.code)).slice(0, 12);  // 哨兵动态只留主板（60/000/001/002/003）
@@ -28470,6 +28483,7 @@ return json(res, { ok: true, role: 'view', unchanged: true, note: '观看密码�
     const force = (u.searchParams.get('force') === '1') || (req.method === 'POST');
     const max = Math.min(30, Math.max(1, +(u.searchParams.get('max') || 12)));   // kt：默认展示 10→12 治池小
     const board = ['main', 'gem'].includes(u.searchParams.get('board')) ? u.searchParams.get('board') : 'all';
+    if(archiveOnly)return replyArchive('wash');
     if(retainMarketCardResponse(res,'wash',board,max))return json(res,closedMarketCard('wash',board,max));
     (async () => {
       try {
