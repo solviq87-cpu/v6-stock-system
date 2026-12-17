@@ -19,7 +19,7 @@ function fn(source,name){
 function run(source,names,extra={}){
  const c=vm.createContext({Date:Clock,console:{log(){},error(){},warn(){}},
   require:name=>{
-   assert.ok(['./src/core/kline-source-continuity','./src/core/paper-realized-series','./src/core/market-snapshot-quote-time','./src/core/quote-observation-view'].includes(name),name);
+   assert.ok(['./src/core/stock-measurements','./src/core/kline-source-continuity','./src/core/paper-realized-series','./src/core/market-snapshot-quote-time','./src/core/quote-observation-view'].includes(name),name);
    return serverRequire(name);
   },...extra});
  // Execute dedup with its actual lexical counter declaration from the same source.
@@ -321,4 +321,37 @@ test('sparse official roster keeps valid observations when an undated list is la
  const rows=await c.fetchAllStocksOnce({roster:{codes,day:'2026-11-13',receivedAt:now}});
  assert.equal(rows.length,4800);assert.equal(rows.filter(r=>r.quoteSource==='tencent').length,2);
  assert.equal(rows.some(r=>!codes.has(r.code)),false);assert.equal(rows[2].quoteAt,null);
+});
+test('a failed spare cannot bypass roster scoping or reopen an unresolved primary tick',async()=>{
+ const codes=new Set(Array.from({length:4800},(_,i)=>String(600000+i)));
+ for(const blocked of [false,true]){
+  let attempts=0;const base=[quote({code:'600000'}),quote({code:'600000',price:10}),quote({code:'000001'}),
+   ...[...codes].slice(1,1200).map(code=>quote({code}))];
+  const c=run(em,['duplicateEvidence','conflictPair','fetchAllStocksOnce','fetchAllStocksTx','batchQuoteAtPublication'],{
+   Set,FULL_MIN_OK:4800,FULL_MIN_USE:800,UNIVERSE_CACHE:'unused',fs:{existsSync:()=>false},
+   saveUniverse(){},loadUniverse:()=>[],fetchAllStocksSina:async()=>[],fetchAllStocksEM:async()=>base,
+   fetchBatchSnapshotTx:async()=>{attempts++;throw Object.assign(Error('spare failed'),{code:blocked?'MARKET_RESTRICTED':'ETIMEDOUT'});}
+  });
+  const rows=await c.fetchAllStocksOnce({roster:{codes,day:'2026-11-13',receivedAt:now}});
+  assert.equal(attempts,1);assert.equal(rows.some(row=>!codes.has(row.code)),false);
+  assert.equal(rows.length,1200);
+  assert.equal(rows[0].sourceConflict,true);assert.equal(rows[0].canNotify,false);
+  assert.equal(rows[1].code,'600001');assert.equal(rows[1].quoteAt,now-1000);
+ }
+});
+test('an entirely out-of-scope primary cannot mask an empty or restricted backup',async()=>{
+ const codes=new Set(Array.from({length:4800},(_,i)=>String(600000+i)));
+ const outside=Array.from({length:810},(_,i)=>quote({code:String(100000+i)}));
+ const roster={codes,day:'2026-11-13',receivedAt:now};
+ for(const blocked of [true,false]){
+  let attempts=0,lists=0;
+  const c=run(em,['fetchAllStocksOnce','fetchAllStocksTx','batchQuoteAtPublication'],{
+   Set,FULL_MIN_OK:4800,FULL_MIN_USE:800,UNIVERSE_CACHE:'unused',fs:{existsSync:()=>false},
+   saveUniverse(){},loadUniverse:()=>[],fetchAllStocksSina:async()=>{lists++;return outside;},fetchAllStocksEM:async()=>outside,
+   fetchBatchSnapshotTx:async()=>{attempts++;if(blocked)throw Object.assign(Error('blocked'),{code:'MARKET_RESTRICTED'});return [];}
+  });
+  if(blocked)await assert.rejects(c.fetchAllStocksOnce({roster}),{code:'MARKET_RESTRICTED'});
+  else assert.equal((await c.fetchAllStocksOnce({roster})).length,0);
+  assert.equal(attempts,1);assert.equal(lists,blocked?0:1);
+ }
 });

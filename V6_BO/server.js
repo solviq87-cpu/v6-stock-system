@@ -4348,12 +4348,17 @@ function marketSnapshotRuntime() {
           return quantHistoryBatches(stocks,day,priorDay,at,true);
         }
       });
-      const options={incremental:true,roster,focus,offset,onBatch:work.onBatch,onPrimary:work.onPrimary};
+      let supplementBlocked=false;
+      const options={incremental:true,roster,focus,offset,onPrimary:work.onPrimary,
+        onBatch:(batch,meta)=>{
+          if(meta?.provider==='tencent'&&meta.outcome==='restricted')supplementBlocked=true;
+          return work.onBatch(batch,meta);
+        }};
       offset=(offset+600)%Math.max(1,roster?.codes?.size||6000);
       const rows=await em.fetchAllStocks(options);
       await work.finish();
       const completedAt=Date.now(),current=exchangeRoster.forDay(new Date(completedAt+28800000).toISOString().slice(0,10));
-      const result=await supplementMarketListings(current,rows,em.fetchBatchSnapshotTx,completedAt);
+      const result=supplementBlocked?rows:await supplementMarketListings(current,rows,em.fetchBatchSnapshotTx,completedAt);
       if(!Array.isArray(result))return result;
       // The final computation and a listing supplement can cross the TTL.
       // Revoke expired capabilities without altering any original receipt.

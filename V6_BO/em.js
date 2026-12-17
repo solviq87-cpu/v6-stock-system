@@ -181,7 +181,7 @@ async function fetchAllStocksOnce() {
     roster.changes?.status!=='differences-pending'&&Number.isSafeInteger(roster.receivedAt)&&roster.receivedAt<=start&&
     roster.day===new Date(start+28800000).toISOString().slice(0,10)&&
     roster.day===new Date(roster.receivedAt+28800000).toISOString().slice(0,10)&&
-    [...roster.codes].every(c=>/^\d{6}$/.test(c))?[...roster.codes]:null;
+    [...roster.codes].every(c=>typeof c==='string'&&/^\d{6}$/.test(c))?[...roster.codes]:null;
   // ⛔ 2026-10-09 修（用户第4次投诉"市场温度只有2900只"）：
   //    根因 = 东财全A分页盘中约50%随机断连，只拿到~29页≈3190只，而旧代码 FULL_MIN_OK=2500
   //    把这份【部分页】当"全量"接受并写进 universe → 全市场广度永远只有~2900~3200只。
@@ -218,12 +218,22 @@ async function fetchAllStocksOnce() {
   // ③ 腾讯使用已缓存的代码清单补价。资金字段仍以东财原记录为依据。
   if (listed || best.length || fs.existsSync(UNIVERSE_CACHE)) {
     try {
-      const filled = await fetchAllStocksTx(eastmoney, best, stream?{...options,primaryStreamed:true}:options, listed);
+      const filled = await fetchAllStocksTx(eastmoney, best, stream?{...options,primaryStreamed:true}:options, listed, error=>{
+        if(error?.code==='MARKET_RESTRICTED')restriction ||= error;
+        console.error('[em] 腾讯补价失败，保留已核对主源');
+      });
+      // Once the roster owns scope, an empty filtered set is authoritative.
+      // Raw pages may include duplicates and securities outside that scope.
+      if(listed)best=filled||[];
       if (filled && filled.length >= FULL_MIN_OK) return filled;
       // The merged rows include original observations for missing codes.
       // A rescue or conflict can change evidence without adding a symbol.
-      if (filled?.length && (listed || filled.length >= best.length)) best = filled;
-    } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction ||= e; console.error('[em] 腾讯补价失败:', e.message); }
+      if (!listed && filled?.length && filled.length >= best.length) best = filled;
+    } catch (e) {
+      if(listed)best=[];
+      if (e && e.code === 'MARKET_RESTRICTED') restriction ||= e;
+      console.error('[em] 腾讯补价失败:', e.message);
+    }
   }
   if (listed && best.length < FULL_MIN_USE && !restriction) {
     try {
@@ -446,7 +456,17 @@ async function fetchAllStocksTx(base, universeRows = base) {
   }
   const missing = codes.filter(code => !quotes.has(code));
   if(quotes.size&&options?.onBatch&&!options.primaryStreamed)await options.onBatch([...quotes.values()]);
-  const rows = missing.length ? await fetchBatchSnapshotTx(missing,options) : [];
+  const onSpareFailure=arguments[4];
+  let rows=[];
+  if(missing.length){
+    try{rows=await fetchBatchSnapshotTx(missing,options);}
+    catch(error){
+      // Complete the same deduplication and publication checks even on failure.
+      // The outer acquisition still propagates a restriction without usable rows.
+      if(typeof onSpareFailure!=='function')throw error;
+      onSpareFailure(error);
+    }
+  }
   for(const row of rows||[]){
     if(quotes.has(row.code))continue;
     const primary=emMap.get(row.code);
