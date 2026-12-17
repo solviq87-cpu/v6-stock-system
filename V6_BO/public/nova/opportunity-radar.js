@@ -51,6 +51,8 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
  const host=h('section',{class:'fy-panel fy-section fy-opportunity-radar','aria-label':'盘中新机会','data-opportunity-radar':true},
   h('header',{},h('h2',{},'实时机会雷达'),button('查看全部盘中记录',()=>ctx.navigate('opportunities','intraday'),'quiet')),counts,disclosure||content);
  let saving=false,loadingHistory=false,historyRequest=0,preferenceDraft=false,draftRevision=null,historyData=null,syncArchiveDay;
+ const marketDay=stamp=>new Date(stamp+28800000).toISOString().slice(0,10);
+ const archiveView=()=>!!historyData||ctx.state?.opportunityRadar?.day!==marketDay(Date.now());
  const historyDate=h('input',{type:'date','aria-label':'雷达历史日期'});
  const receiverUrl=day=>'/api/opportunity-radar/receiver'+(day?'?day='+encodeURIComponent(day):'');
  const receipt=h('p',{class:'fy-muted',role:'status'});
@@ -129,7 +131,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
  if(watches)host.append(watches.host);
  // Keep the original live opportunity rows ahead of the optional archive map.
  const fieldDisclosure=preview?h('details',{class:'fy-details fy-signal-field-disclosure'},h('summary',{},'信号场 · 归档机会地图')):null;
- const signalField=preview?createSignalField(ctx,()=>({data:historyData||ctx.state?.opportunityRadar,historical:!!historyData}),{visible:()=>disclosure.open&&fieldDisclosure.open}):null;
+ const signalField=preview?createSignalField(ctx,()=>({data:historyData||ctx.state?.opportunityRadar,historical:archiveView()}),{visible:()=>disclosure.open&&fieldDisclosure.open}):null;
  if(signalField){fieldDisclosure.append(signalField.host);content.append(fieldDisclosure);fieldDisclosure.addEventListener('toggle',()=>signalField.paint());disclosure.addEventListener('toggle',()=>signalField.paint());}
  const map=preview?null:discoveryMap(ctx,()=>historyData||ctx.state?.opportunityRadar,deferredOpportunityMap(ctx,{getDay:()=>historyData?.day,onDayChange:fn=>{syncArchiveDay=fn;}}));
  if(map){
@@ -160,10 +162,12 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
   if(radar!==lastRadar){lastRadar=radar;receivedAt=performance.now();}const now=Math.max(Date.now(),(radar?.asOf||0)+Math.max(0,performance.now()-receivedAt));
   map?.paint();
   const all=radar?.items||[];
-  const active=all.filter(row=>row.currentValid&&Number.isSafeInteger(row.currentQuoteAt)&&now>=row.currentQuoteAt&&now-row.currentQuoteAt<=15000).length;
+  const liveDay=!archiveView()&&radar?.day===marketDay(now);
+  const validTime=at=>liveDay&&Number.isSafeInteger(at)&&at<=now&&now-at<=15000&&marketDay(at)===radar.day;
+  const active=all.filter(row=>row.currentValid&&validTime(row.currentQuoteAt)).length;
   const counted=Array.isArray(radar?.items)&&!radar.error&&
    (all.length>0?radar.status==='observed':radar.status==='valid-empty');
-  counts.textContent=(radar?.day?radar.day+' · ':'')+'当前有效观察 '+(counted?active:'待核验')+' · 已归档 '+(counted?all.length:'待核验')+' · 未读 '+(radar?.system?.unreadCount??'待核验');
+  counts.textContent=(radar?.day?radar.day+' · ':'')+(liveDay?'当前有效观察 '+(counted?active:'待核验'):historyData?'历史查档，不作实时判断':'当日雷达待核验，仅显示原日期快照')+' · 已归档 '+(counted?all.length:'待核验')+' · 未读 '+(radar?.system?.unreadCount??'待核验');
   if(!preferenceDraft&&radar?.receiver?.preferences){const p=radar.receiver.preferences;popup.checked=p.popup;sound.checked=p.sound;desktop.checked=p.desktop;minimum.value=String(p.minimumPriority);}
   if(preview){const plans=Array.isArray(ctx.decisionPayload?.cards)&&ctx.decisionPayload.cards.length>0;if(!chosen&&hadPlans!==plans)disclosure.open=!plans;hadPlans=plans;summary.textContent=(all[0]?'最新 '+all[0].name+' '+all[0].code+' · ':'')+'机会、筛选与跟踪';}
 
@@ -190,10 +194,10 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
   }
   expiry.watch([...all.flatMap(row=>[row.currentQuoteAt,row.executionRestriction?.at]),...publicReadoutClocks(radar,now)].filter(Number.isSafeInteger).map(at=>Date.now()+Math.max(0,at+15001-now)));
   const rows=filtered.slice(0,shown).map(row=>{
-   const fresh=Number.isSafeInteger(row.currentQuoteAt)&&now>=row.currentQuoteAt&&now-row.currentQuoteAt<=15000;
+   const fresh=validTime(row.currentQuoteAt);
    const price=fresh?row.currentPrice:null;
    const block=row.executionRestriction;
-   const blockCurrent=block&&Number.isSafeInteger(block.at)&&now>=block.at&&now-block.at<=15000;
+   const blockCurrent=block&&validTime(block.at);
    const feasibility=blockCurrent?'原行情标记'+(block.reason==='suspended'?'停牌':'不可交易')+' · '+block.source+' · '+dateTime(block.at):'成交可行性未知';
    const label=row.kind==='invalid'?'已失效':row.kind==='conflict'?'来源冲突':!fresh?'当前资料待核验':row.kind==='waiting'?'等待原条件':row.currentValid?'原始触发记录':'当前条件待复核';
    const detail=h('details',{class:'fy-details',open:pinned&&linkedRow(row)},h('summary',{},'依据、条件与跟踪历史'),
@@ -273,7 +277,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
    const feedback=ctx.role==='edit'&&!preview?h('details',{class:'fy-details'},h('summary',{},'个人研究反馈'),Object.entries(feedbackNames).map(([k,n])=>button(n,()=>mutate({action:'feedback',feedback:k,code:row.code,day:radar.day}),'quiet')),
     h('small',{},feedbackNames[settings?.feedback?.[radar.day+'/'+row.code]?.at(-1)?.kind]||'尚无个人反馈')):null;
    return h('article',{class:'fy-stack','data-radar-code':row.code},feedback,
-    button(row.name+' '+row.code,event=>ctx.selectStock(row.code,{...row,poolDay:radar.day,radarDay:radar.day,historicalClose:!!historyData,signalId:pinned?linkedSignal:row.stateEvidenceId||row.rootSignalId},event.currentTarget),'quiet'),
+    button(row.name+' '+row.code,event=>ctx.selectStock(row.code,{...row,poolDay:radar.day,radarDay:radar.day,historicalClose:archiveView(),signalId:pinned?linkedSignal:row.stateEvidenceId||row.rootSignalId},event.currentTarget),'quiet'),
     h('strong',{},label+' · '+(fresh||row.kind==='invalid'?row.stage:'阶段待重新核验')),
     h('small',{class:'fy-muted'},(row.strategies||row.categories).join(' · ')+' · '+(row.sector||'板块待核验')),
     h('p',{},'当日涨跌幅 '+(fresh&&Number.isFinite(row.currentPct)?percent(row.currentPct):'待核验')+' · 风险等级 '+(row.riskLevel||'待独立核验')),

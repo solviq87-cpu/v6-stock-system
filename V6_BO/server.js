@@ -28396,7 +28396,13 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       const day=u.searchParams.get('day'),today=require('./src/core/a-share-calendar').aShareCalendarDate();
       if(day&&(!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||day>today))throw Error('历史日期无效');
       const history=day&&day!==today?require('./src/server/opportunity-radar').createOpportunityRadar({root:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence')}):null;
-      const read=()=>history?history.view({day,publicOnly:!edit,actor}):sharedMarketRead('state',edit).opportunityRadar;
+      const read=()=>{
+        const result=history?history.view({day,publicOnly:!edit,actor}):sharedMarketRead('state',edit).opportunityRadar;
+        // Before the open, the dashboard can legitimately show the previous
+        // close. Never return it as an explicit request for a different date.
+        if(day&&result?.day!==day)throw Error('雷达日期待核验');
+        return result;
+      };
       if(req.method==='POST'){if(isReplica()||!sameOriginOk(req))throw Error('当前实例或来源不允许修改');const revision=opportunityRadar().updateReceiver(actor,JSON.parse(body||'{}'),read().items);sseSend('signal',{opportunityReceiverRevision:revision});}
       else if(req.method!=='GET')throw Error('仅支持GET或POST');
       return json(res,{ok:true,result:read()});
