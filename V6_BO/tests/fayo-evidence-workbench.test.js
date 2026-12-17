@@ -116,3 +116,12 @@ test('workbench POST reports the current active list separately from the idempot
  assert.deepEqual(old.templates,[]);
  assert.equal(old.revision,1);
 });
+test('replay separates a known weekend from an unavailable exchange calendar without deleting historical rows',async t=>{
+ const roots=setup(t);
+ for(const [date,expected] of [['2026-12-11','session'],['2026-12-12','closed'],['2025-12-12','unknown']]){
+  const asOf=Date.parse(date+'T14:30:00+08:00');
+  const out=await W.readReplay(roots,{symbol:'600877',asOf,window:7},{readShortline:async()=>[]});
+  assert.equal(out.calendarAtCutoff.day,date);assert.equal(out.calendarAtCutoff.status,expected);
+  assert.equal(out.rows.length,7);assert.equal(out.canTrade,false);assert.equal(out.canNotify,false);
+ }
+});

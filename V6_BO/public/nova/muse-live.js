@@ -1141,7 +1141,18 @@ async function poll(){
     notice('新响应早于当前快照，已拒绝覆盖');return;
   }
   if(next.marketClock.day!==state.marketClock.day){
-    notice('交易日期已变化，原页面仅供历史核查，请重新载入');return;
+    // A verified new Shanghai day must retire the prior active view,
+    // including delayed stock responses and the back stack. Frozen
+    // evidence remains available via its original history controls.
+    if(stamp(next.now).slice(0,10)!==next.marketClock.day){
+     notice('服务端日期与快照时点不符，暂停更新');return;
+    }
+    state=next;navStack.length=0;moduleId=null;matchPage=null;
+    current='';origin=null;detailQuote=null;focusTurn++;
+    selectedPool='limits';poolQuery='';poolGroup='';poolLevel='';poolOrder='original';
+    $('#searchInput').value='';$('#searchResults').replaceChildren();
+    go('command',true);quoteExpiry.watch([]);
+    notice('北京时间已跨日，已清除前一日页面。历史记录请按日期查看。');return;
   }
   const changed=next.exchangeListing?.quotes?.batchAt!==state.exchangeListing?.quotes?.batchAt||
     next.stocksAt!==state.stocksAt||next.ztReviewPoolMeta?.receivedAt!==state.ztReviewPoolMeta?.receivedAt||
