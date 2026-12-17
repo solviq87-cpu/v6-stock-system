@@ -80,10 +80,12 @@ test('analysis refresh can reuse only a chart for the same stock, period, time, 
  const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
  const c={Date:{now:()=>1797500414167}};vm.runInNewContext(ui.slice(ui.indexOf('function sameAnalysisHistory('),ui.indexOf('async function detail(')),c);
  const code='000586',d={code,historyThrough:'2026-12-17',historySource:'tx',historyReceivedAt:1797500414067};
- const chart={code,period:'day',priceBasis:'qfq',asOf:d.historyThrough,dataQuality:{source:'tx',receivedAt:d.historyReceivedAt}};
+ const chart={code,period:'day',priceBasis:'qfq',asOf:d.historyThrough,dataQuality:{securityIdentity:'matched',source:'tx',receivedAt:d.historyReceivedAt}};
  assert.equal(c.sameAnalysisHistory(code,d,chart),true);
+ for(const securityIdentity of [undefined,null,'missing','conflict'])
+  assert.equal(c.sameAnalysisHistory(code,d,{...chart,dataQuality:{...chart.dataQuality,securityIdentity}}),false);
  for(const receivedAt of [0,-1,1797500414168])
-  assert.equal(c.sameAnalysisHistory(code,{...d,historyReceivedAt:receivedAt},{...chart,dataQuality:{source:'tx',receivedAt}}),false);
+  assert.equal(c.sameAnalysisHistory(code,{...d,historyReceivedAt:receivedAt},{...chart,dataQuality:{securityIdentity:'matched',source:'tx',receivedAt}}),false);
  for(const bad of [{code:'600000'},{period:'month'},{priceBasis:'raw'},{asOf:'2026-12-16'},
   {dataQuality:{...chart.dataQuality,source:'em'}},{dataQuality:{...chart.dataQuality,receivedAt:d.historyReceivedAt+1}}])
   assert.equal(c.sameAnalysisHistory(code,d,{...chart,...bad}),false);
@@ -226,7 +228,7 @@ test('Muse close-only rules require the original closing quote and the matching 
   quoteAt:quote.quoteAt,receivedAt:quote.receivedAt,quoteRecordId:quote.quoteRecordId,inputSource:quote.quoteSource,
   historyPriceBasis:'qfq',historySource:'tx',historyReceivedAt,evaluatedAt:historyReceivedAt+500};
  const analysis={code,currentQuote:quote,fourteenReview:receipt,historySource:receipt.historySource,historyThrough:poolDay,historyReceivedAt};
- const chart={code,period:'day',priceBasis:'qfq',asOf:poolDay,dataQuality:{source:analysis.historySource,receivedAt:historyReceivedAt}};
+ const chart={code,period:'day',priceBasis:'qfq',asOf:poolDay,dataQuality:{securityIdentity:'matched',source:analysis.historySource,receivedAt:historyReceivedAt}};
  const render=(patch={},bars=chart)=>closedRulesPanel(code,{...analysis,...patch},bars);
  const good=render();
  assert.match(good,/收盘[^<]*20 元/);
@@ -243,6 +245,7 @@ test('Muse close-only rules require the original closing quote and the matching 
  for(const rejected of [
   render({},null),render({currentQuote:null}),render({currentQuote:{...quote,quoteRecordId:'other-close'}}),
   render({fourteenReview:{...receipt,code:'600102'}}),render({fourteenReview:{...receipt,receivedAt:receipt.receivedAt+1}}),
+  render({}, {...chart,dataQuality:{...chart.dataQuality,securityIdentity:'missing'}}),
   render({}, {...chart,asOf:'2026-12-16'}),render({}, {...chart,dataQuality:{...chart.dataQuality,receivedAt:historyReceivedAt-1}}),
   render({currentQuote:{...quote,quoteAt:close-1},fourteenReview:{...receipt,quoteAt:close-1}})
  ]){

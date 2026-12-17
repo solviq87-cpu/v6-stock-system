@@ -34,3 +34,26 @@ test('nested failure and bailout cannot be hidden by a passing parent',()=>{
 test('legitimate nested TODO results retain Node TAP semantics',()=>{
  assert.equal(verifyTap('# Subtest: a\n    # Subtest: child\n    not ok 1 - child # TODO known\nok 1 - a\n1..1\n# fail 0\n# todo 1\n').complete,true);
 });
+
+test('full suite checks the local locked compiler before any test child or network access',t=>{
+ const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+ const {spawnSync}=require('node:child_process');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'v6-suite-deps-'));
+ t.after(()=>fs.rmSync(root,{force:true,recursive:true}));
+ for(const dir of ['scripts','tests','node_modules/typescript'])fs.mkdirSync(path.join(root,dir),{recursive:true});
+ for(const file of ['scripts/run-full-regression.sh','scripts/verify-tap-completeness.js','package-lock.json'])
+  fs.copyFileSync(path.resolve(__dirname,'..',file),path.join(root,file));
+ const api=path.join(root,'node_modules/typescript/index.js');
+ const run=()=>spawnSync('bash',['scripts/run-full-regression.sh'],{cwd:root,encoding:'utf8',timeout:20000,
+  env:{PATH:process.env.PATH,V6_NATIVE_PYTHON:process.execPath,V6_TEST_CONCURRENCY:'1'}});
+ const marker=path.join(root,'started');
+ fs.writeFileSync(path.join(root,'tests/check.test.js'),"const test=require('node:test');test('loaded',()=>require('node:fs').writeFileSync('started','1'));");
+ fs.writeFileSync(path.join(root,'tests/check.test.mjs'),"import test from 'node:test';test('module',()=>{});");
+ for(const wrong of [null,'module.exports={version:"0.0.1",createSourceFile(){}}','throw Error("not loadable")']){
+  if(wrong)fs.writeFileSync(api,wrong);
+  const r=run();assert.equal(r.status,2,r.stderr);assert.match(r.stderr,/TypeScript.*npm ci/);
+  assert.equal(fs.existsSync(marker),false);
+ }
+ fs.writeFileSync(api,'module.exports={version:'+JSON.stringify(require('../package-lock.json').packages['node_modules/typescript'].version)+',createSourceFile(){}}');
+ const r=run();assert.equal(r.status,0,r.stdout+r.stderr);assert.equal(fs.readFileSync(marker,'utf8'),'1');
+});

@@ -132,13 +132,13 @@ function archivedBoard(code,date,price,archive,now){
 function closeReview(code,name,history,quote,now,archive){
  const rows=history?.rows,last=Array.isArray(rows)?rows.at(-1):null,date=last?.date;
  const unavailable=reason=>({status:'unavailable',reason,retrospective:true,canTrade:false,canNotify:false,canTrain:false});
- if(history&&history.code==null&&history.symbol==null)return unavailable('日线缺少可核对的证券标识');
+ const identity=require('./kline-source-continuity').dailySecurityIdentity(history,code);
+ if(identity==='missing')return unavailable('日线缺少可核对的证券标识');
  if(!bounds(date,now)||!Array.isArray(rows)||rows.length<60||rejected(history)||
-    [history?.code,history?.symbol].some(x=>x!=null&&x!==code)||history.code!==code&&history.symbol!==code||
-    rows.some(r=>!r||r.code!=null&&r.code!==code||r.symbol!=null&&r.symbol!==code||rejected(r)))
+    identity!=='matched'||rows.some(r=>rejected(r)))
    return unavailable('缺少同股且足量的日线');
  const {klineObservation,quoteRecordId}=require('./quote-observation-view');
- const quality=klineObservation(history,rows,{now});
+ const quality=klineObservation(history,rows,{now,expectedCode:code});
  if(!quality.learningEligible||!quality.dailyBarFinalityUsable||quality.priceBasis!=='qfq'||
     !['em','tx','ths'].includes(quality.source)||chinaDay(quality.receivedAt)!==date||
     quality.receivedAt<Date.parse(date+'T15:10:00+08:00'))

@@ -1206,7 +1206,7 @@ function wireTrackingArchive(code,turn){
 }
 function sameAnalysisHistory(code,d,chart){
  const meta=chart?.dataQuality;
- return !!chart&&chart.code===code&&chart.period==='day'&&chart.priceBasis==='qfq'&&
+ return !!chart&&meta?.securityIdentity==='matched'&&chart.code===code&&chart.period==='day'&&chart.priceBasis==='qfq'&&
   d?.code===code&&d.historyThrough===chart.asOf&&Number.isSafeInteger(meta?.receivedAt)&&
   meta.receivedAt>0&&meta.receivedAt<=Date.now()&&d.historyReceivedAt===meta.receivedAt&&
   typeof meta.source==='string'&&!!meta.source.trim()&&d.historySource===meta.source;
@@ -1347,6 +1347,7 @@ async function loadChart(period,end='',stack=[],retainedChart=null){
   b.classList.toggle('on',b.dataset.period===period);b.setAttribute('aria-pressed',String(b.dataset.period===period));
  });
  $('#full').disabled=true;
+ if($('#kIdentityFull'))$('#kIdentityFull').textContent='';
  if($('#klineFull')){$('#klineFull').textContent='读取中…';$('#kreadFull').textContent=''}
  $('#kline').textContent='读取中…';$('#kread').textContent='';$('#kBasis').textContent='';$('#kPages').replaceChildren();
  wireHistory(code,[]);
@@ -1358,20 +1359,22 @@ async function loadChart(period,end='',stack=[],retainedChart=null){
   const first=k.rows[0].date?.replaceAll('-',''),last=k.rows.at(-1).date;
   if(k.n!==k.rows.length||k.dataQuality?.priceBasis!==k.priceBasis||k.dataQuality?.tradeDate!==last||
      k.dataQuality?.mode!=='historical-bars'||k.asOf!==last||end&&last.replaceAll('-','')>=end||k.hasMore&&k.nextEnd!==first)throw Error();
+  const meta=k.dataQuality,bound=meta.securityIdentity==='matched';
+  if(meta.securityIdentity==='conflict')throw Error();
   const data=k.rows.map((r,i)=>{
    if(!dateOf(r.date)||r.code!=null&&r.code!==code||r.date>state.marketClock.day||i&&r.date<=k.rows[i-1].date||
       ![r.open,r.high,r.low,r.close].every(x=>Number.isFinite(x)&&x>0)||r.low>Math.min(r.open,r.close)||r.high<Math.max(r.open,r.close)||
       r.volumeShares!==null&&(!Number.isSafeInteger(r.volumeShares)||r.volumeShares<0))throw Error();
-   return {o:r.open,c:r.close,h:r.high,l:r.low,v:r.volumeShares===null?null:r.volumeShares/1e6,partial:r.periodComplete!==true,
+   return {o:r.open,c:r.close,h:r.high,l:r.low,v:r.volumeShares===null?null:r.volumeShares/1e6,partial:!bound||r.periodComplete!==true,
     amount:r.amountYuan,turnover:period==='day'?r.turnover:null,
     vm:k.volumeMAUnit==='shares'&&r.periodComplete===true?[r.volumeMA5,r.volumeMA10,r.volumeMA20]:null};
   });
   series={data,dates:k.rows.map(r=>r.date),total:data.length,n:Math.min(data.length,{day:36,month:24,year:14}[period])};
-  if(period==='day'){wireHistory(code,k.rows,k.volumeMAUnit);if($('#focusDate'))$('#focusDate').disabled=false;}
-  const meta=k.dataQuality;
+  series.identityWarning=bound?'':'日线证券标识未核实，仅供查阅。暂停个股判断和学习。';
+  if(period==='day'&&bound){wireHistory(code,k.rows,k.volumeMAUnit);if($('#focusDate'))$('#focusDate').disabled=false;}
   const archiveOnly=meta.quoteAt===null?'无实时行情时点':'行情时点待核对';
-  const eligible=meta.learningEligible===true&&meta.quoteAt===null?'通过历史日线门槛':'未通过或待核对';
-  $('#kBasis').textContent=k.rows[0].date+' 至 '+last+' · '+periods[period]+'线 '+k.n+' 根 · 前复权 · '+(meta.source||'来源未知')+' · 接收 '+stamp(meta.receivedAt)+
+  const eligible=bound&&meta.learningEligible===true&&meta.quoteAt===null?'通过历史日线门槛':'未通过或待核对';
+  $('#kBasis').textContent=(series.identityWarning?series.identityWarning+' ':'')+k.rows[0].date+' 至 '+last+' · '+periods[period]+'线 '+k.n+' 根 · 前复权 · '+(meta.source||'来源未知')+' · 接收 '+stamp(meta.receivedAt)+
    ' · '+archiveOnly+' · 底层日线学习资格 '+eligible+'（不代表已学习）'+
    (k.rows.at(-1).periodComplete===true?'':' · 末周期尚未确认完整')+
    (meta.freshness==='source-lagging'&&!end?' · 未达到目标日 '+(meta.targetDate||'未知'):'')+
@@ -1398,6 +1401,7 @@ function openKlineFull(d,q){
   '<button class="btn ghost sm" onclick="kZoom=0;redrawKlines()">重置</button></span>'+
   '<span class="sp"></span>'+
   '<button class="btn ghost sm" id="kRotBtn" onclick="rotateKlineFull()">'+"横屏"+'</button></div>'+
+  '<div id="kIdentityFull" role="status" class="hint"></div>'+
   '<div class="kfull-body"><div id="klineFull"></div><div class="kline-read" id="kreadFull"></div></div></div>';
  box.classList.add('show');
  for(const node of box.parentElement.children)if(node!==box&&!node.inert){node.inert=true;node.dataset.kPaused='';}
@@ -1441,6 +1445,7 @@ function draw(){
  if(!box.classList.contains('show'))return;
  if(kDeviceLandscape())box.classList.remove('rot');
  kSyncOrientBtn();
+ if($('#kIdentityFull'))$('#kIdentityFull').textContent=series?.identityWarning||'';
  if(series)drawKline('#klineFull','#kreadFull',true);
 }
 

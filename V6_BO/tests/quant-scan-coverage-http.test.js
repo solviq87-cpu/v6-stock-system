@@ -160,7 +160,7 @@ test('cold and evicted daily bars are read from the existing cache once without 
    save('600007',{rows:[...dayBars.rows.slice(0,-1),{...dayBars.rows.at(-1),volume:null}]});
    save('600012',{rows:[...dayBars.rows.slice(0,-1),{...dayBars.rows.at(-1),turnover:'6'}]});
    save('600008',{code:'600004'});
-   klineSet('600008',dayBars);
+   klineSet('600008',{...dayBars,code:'600008'});
    fs.writeFileSync(path.join(KLINE_CACHE,'600009.json'),'{');
    fs.symlinkSync('600000.json',path.join(KLINE_CACHE,'600010.json'));
    const oldGet=marketDisplaySession;
@@ -282,17 +282,17 @@ test('abnormal movement reconciles failed history inside missing, including stal
  const f=await fixture(t,`
    const daily=S.klines.get('600000');
    S.klines.delete('600001');
-   klineSet('600002',{...daily,receivedAt:Date.now()-6*60000});
-   klineSet('600003',{...daily,rows:daily.rows.slice(-3)});
-   klineSet('600004',{...daily,rows:daily.rows.slice(0,-1)});
-   klineSet('600005',{...daily,priceBasis:'unadjusted'});
+   klineSet('600002',{...daily,code:'600002',receivedAt:Date.now()-6*60000});
+   klineSet('600003',{...daily,code:'600003',rows:daily.rows.slice(-3)});
+   klineSet('600004',{...daily,code:'600004',rows:daily.rows.slice(0,-1)});
+   klineSet('600005',{...daily,code:'600005',priceBasis:'unadjusted'});
    klineSet('600006',{...daily,code:'600000'});
    fs.writeFileSync(path.join(KLINE_CACHE,'600007.json'),'{');
    S.klines.delete('600007');
    S.stocks[8].tradeDate='2000-01-01';
    S.klines.delete('600009');
-   klineSet('600010',{...daily,receivedAt:null});
-   klineSet('600011',{...daily,rows:daily.rows.map((row,i)=>i?row:{...row,mock:true})});
+   klineSet('600010',{...daily,code:'600010',receivedAt:null});
+   klineSet('600011',{...daily,code:'600011',rows:daily.rows.map((row,i)=>i?row:{...row,mock:true})});
  `,12);
  const r=(await f.request('/api/abnormal-move')).body,c=r.scanCoverage;
  assert.equal(c.eligible,12);assert.equal(c.evaluated,1);
@@ -313,7 +313,7 @@ test('intraday move uses a fresh original tick and three preceding sessions with
    for(const [i,q] of S.stocks.entries()){
      Object.assign(q,{price:12.5,priceBasis:'unadjusted',preClose:i===2?11:10,tradeDate:dates[3],
        volume:200,volumeUnit:'lots',canNotify:true,canTrade:true,quoteAt:Date.now()-(i===3?16001:1000)});
-     klineSet(q.code,{rows:i===1?bars:bars.slice(0,3),src:'tx',frequency:'1d',adjust:'qfq',receivedAt:Date.now()-360000});
+     klineSet(q.code,{code:q.code,rows:i===1?bars:bars.slice(0,3),src:'tx',frequency:'1d',adjust:'qfq',receivedAt:Date.now()-360000});
    }
  `,4);
  const r=(await f.request('/api/abnormal-move')).body,c=r.scanCoverage;
@@ -339,7 +339,7 @@ test('pool 08 and mobile project the same bounded move cache without advancing t
    for(const q of S.stocks){
      Object.assign(q,{price:12.5,priceBasis:'unadjusted',preClose:10,tradeDate:'2026-11-16',
        volume:200,volumeUnit:'lots',canNotify:true,canTrade:true});
-     klineSet(q.code,{rows,src:'tx',frequency:'1d',adjust:'qfq',receivedAt:Date.now()-360000});
+     klineSet(q.code,{code:q.code,rows,src:'tx',frequency:'1d',adjust:'qfq',receivedAt:Date.now()-360000});
    }
  `,3);
  const first=(await f.request('/api/abnormal-move?max=1')).body;
@@ -390,7 +390,7 @@ test('dated but partial closing candles stay out of pool 08 on both read and ret
        receivedAt:Date.now()-60000,quoteFreshness:'stale',volume:20000,volumeUnit:'shares',canTrade:false,canNotify:false});
      const rows=['2026-11-11','2026-11-12','2026-11-13','2026-11-16'].map((date,j)=>({
        date,open:10,high:13,low:9,close:j!==3?10:i===1?12.51:12.5,volume:i===2?80:200}));
-     const k={rows,src:'ths',volumeUnit:'lots',frequency:'1d',adjust:'qfq',receivedAt:Date.now()-1000};
+     const k={code:q.code,rows,src:'ths',volumeUnit:'lots',frequency:'1d',adjust:'qfq',receivedAt:Date.now()-1000};
      klineSet(q.code,k);
      closeBars.set(q.code,k);
    }
@@ -604,4 +604,21 @@ test('quant timer commits scores only after final ranking validation with an app
  assert.ok(unknown.items.length);assert.equal(unknown.observedWrites,0);
  const accepted=await read(50);
  assert.ok(accepted.items.length);assert.equal(accepted.observedWrites,accepted.items.length);
+});
+
+test('an unbound daily snapshot is a gap in both market scans even when its file or map key matches',async t=>{
+ const f=await fixture(t,`
+   const {code,symbol,...unbound}=S.klines.get('600000');
+   klineSet('600000',unbound);
+   S.klines.delete('600001');
+   fs.writeFileSync(path.join(KLINE_CACHE,'600001.json'),JSON.stringify(unbound));
+   klineSet('600002',{...unbound,symbol:'600002'});
+ `,3);
+ const quant=(await f.request('/api/quant-picks')).body;
+ const moves=(await f.request('/api/abnormal-move')).body;
+ assert.equal(quant.scanCoverage.invalidHistory,2);
+ assert.equal(quant.scanCoverage.evaluated,1);
+ assert.equal(moves.scanCoverage.missingByReason.invalidHistory,2);
+ assert.equal(moves.scanCoverage.evaluated,1);
+ assert.equal(moves.scanCoverage.fullMarketCertified,false);
 });

@@ -3,7 +3,7 @@
 // wall-clock refresh, signal eligibility, or write is owned by this module.
 const {quoteRecordId,quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
 const {aShareCalendarDate,isAShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
-const {dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,chartPercent}=require('./kline-source-continuity');
+const {dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,chartPercent}=require('./kline-source-continuity');
 const {computeLevels,calcProfitRatio}=require('../../analysis');
 const finite=Number.isFinite;
 const positive=x=>finite(x)&&x>0;
@@ -106,7 +106,7 @@ function latestQuote(rows,code,now,review){
 }
 function historyWindow(row,history,day,now,session,cutoff){
  if(!day||!session||!session(day))return [];
- if(!history?.rows?.length||!rawDay(history.receivedAt)||contaminated(history,row.code,now)||
+ if(!history?.rows?.length||dailySecurityIdentity(history,row.code)!=='matched'||!rawDay(history.receivedAt)||contaminated(history,row.code,now)||
     !dailyKlineMetadataValid(history,{expectedBasis:'qfq'}))return [];
  const bars=history.rows,prior=[];
  // A newly fetched adjusted series cannot be used as if it was known on an
@@ -150,8 +150,8 @@ function levelsAt(prior,price,reference,aligned){
 // a tick time, an execution permission, or an intraday measurement by inference.
 function analysisBarPrice(code,history,now){
  const row=history?.rows?.at(-1);
- const quality=require('./quote-observation-view').klineObservation(history,history?.rows,{now});
- const usable=quality.tradeDate&&rawDay(quality.receivedAt)&&rawDay(quality.receivedAt)>=quality.tradeDate&&
+ const quality=require('./quote-observation-view').klineObservation(history,history?.rows,{now,expectedCode:code});
+ const usable=quality.securityIdentity==='matched'&&quality.tradeDate&&rawDay(quality.receivedAt)&&rawDay(quality.receivedAt)>=quality.tradeDate&&
   dailyEvidenceAvailable(history,quality.receivedAt)&&dailyEvidenceAvailable(row,quality.receivedAt)&&
   !contaminated(history,code,now)&&!contaminated(row,code,now)&&hasPrices(row)&&
   dailyKlineMetadataValid(history,{expectedBasis:'qfq'});
@@ -236,7 +236,7 @@ function chartSeries(history,{period='day',code,session,now=Date.now(),end=''}={
   if(!groups.length||key(last)!==key(groups.at(-1)[0].date))groups.push([]);
   groups.at(-1).push(bar);
  }
- const available=dailyEvidenceAvailable(history,history.receivedAt);
+ const available=dailySecurityIdentity(history,code)==='matched'&&dailyEvidenceAvailable(history,history.receivedAt);
  const complete=[];
  for(const slice of groups){
   const first=slice[0],final=slice.at(-1),date=final.date;

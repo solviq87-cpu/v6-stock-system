@@ -240,7 +240,7 @@ function fundsObservationView(row,now=Date.now()){
    missingReason,analysisValue:analysisMissingReason===null?value:null,analysisEligible:analysisMissingReason===null,analysisMissingReason,
    canTrade:false,canNotify:false,verifiedLive:false};
 }
-function klineObservation(snapshot,rows,{targetDate='',cacheLayer='unknown',cacheAt=null,lastAttemptAt=null,now=Date.now()}={}){
+function klineObservation(snapshot,rows,{expectedCode,targetDate='',cacheLayer='unknown',cacheAt=null,lastAttemptAt=null,now=Date.now()}={}){
  if(!validObservationTime(now))throw Error('K线视图时钟无效');
  const last=Array.isArray(rows)&&rows.length?rows[rows.length-1]:null;
  const rawDate=typeof last?.date==='string'?last.date:null;
@@ -250,15 +250,16 @@ function klineObservation(snapshot,rows,{targetDate='',cacheLayer='unknown',cach
  const receivedAt=validObservationTime(snapshot?.receivedAt)?snapshot.receivedAt:null;
  const future=date&&date>aShareCalendarDate(now);
  const finality=date?assessDailyBarFinality(date,{observedAt:receivedAt,now}):null;
- const {dailyEvidenceAvailable,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid}=require('./kline-source-continuity');
+ const {dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid}=require('./kline-source-continuity');
+ const securityIdentity=dailySecurityIdentity(snapshot,expectedCode,rows);
  const metadataValid=dailyKlineMetadataValid(snapshot,{rows});
  const tailMetadata=Array.isArray(snapshot?.rows)&&snapshot.rows.at(-1)?.date!==date?{}:snapshot;
  const settled=!!(finality?.usable&&dailyEvidenceAvailable(snapshot,receivedAt)&&dailyKlineResearchEvidenceValid(tailMetadata,{rows:[last],observedAt:receivedAt,now}));
- const learningEligible=!!(settled&&metadataValid&&source&&snapshot?.adjust==='qfq'&&!future&&
+ const learningEligible=!!(securityIdentity==='matched'&&settled&&metadataValid&&source&&snapshot?.adjust==='qfq'&&!future&&
    dailyProviderRowsValid(rows,now)&&dailyKlineResearchEvidenceValid(tailMetadata,{rows,observedAt:receivedAt,now})&&
    [snapshot,...rows].every(r=>!['fixture','simulated','mock','synthetic','sourceConflict','quoteSourceConflict','withdrawn','invalidated','retracted'].some(k=>r[k]===true)));
  const missingReason=!last?'missing-bars':!source?'missing-source':!date?'missing-bar-date':future?'future-bar-date':receivedAt>now?'future-received-time':targetDate&&date<targetDate?'source-behind-target':null;
- return {source,quoteAt:null,receivedAt,tradeDate:date,mode:'historical-bars',frequency:'1d',
+ return {source,securityIdentity,quoteAt:null,receivedAt,tradeDate:date,mode:'historical-bars',frequency:'1d',
    priceBasis:snapshot?.adjust||snapshot?.adjustment||snapshot?.priceBasis||'unverified',cacheLayer,
    ...(metadataValid&&snapshot?.amountUnit==='CNY'&&['reported','close-times-volume-estimate'].includes(snapshot?.amountMethod)?
      {amountUnit:'CNY',amountMethod:snapshot.amountMethod}:{}),

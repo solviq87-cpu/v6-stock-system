@@ -362,3 +362,30 @@ test('daily evidence declared unavailable at receipt cannot feed signals or hist
  today.availableAt=now+1;
  assert.equal(observe({},today,now+1000).volRatio,null);
 });
+
+test('a legacy daily cache without a security binding stays readable but cannot qualify research or stock-specific calculations',()=>{
+ const {klineObservation}=require('../src/core/quote-observation-view');
+ const {analysisBarPrice}=require('../src/core/stock-measurements');
+ const valid=series('2026-09-01','2026-11-13'),code=valid.code;
+ const quality=h=>klineObservation(h,h.rows,{now,expectedCode:code});
+ for(const h of [valid,{...valid,code:null,symbol:code}]){
+  const q=quality(h);assert.equal(q.securityIdentity,'matched');assert.equal(q.learningEligible,true);
+  assert.equal(observe({},h).volRatio,2);
+ }
+ const {code:discard,...legacy}=valid;
+ const pending=quality(legacy);
+ assert.equal(pending.securityIdentity,'missing');assert.equal(pending.learningEligible,false);
+ assert.equal(pending.tradeDate,'2026-11-13');assert.equal(pending.quoteAt,null);
+ assert.equal(analysisBarPrice(code,legacy,now).price,null);
+ assert.equal(observe({},legacy).volRatio,null);
+ const chart=chartSeries(legacy,{session,code,now});
+ assert.equal(chart.rows.at(-1).close,10);assert.equal(chart.levels,null);
+ assert.equal(chart.rows.at(-1).volumeMA5,null);
+ for(const h of [{...valid,symbol:'000001'},{...valid,code:'000001'},{...valid,code:600000},
+      {...valid,rows:valid.rows.map((r,i)=>i===1?{...r,symbol:'000001'}:r)}]){
+  const q=quality(h);assert.equal(q.securityIdentity,'conflict');assert.equal(q.learningEligible,false);
+  assert.equal(analysisBarPrice(code,h,now).price,null);
+  assert.equal(observe({},h).volRatio,null);
+ }
+ assert.equal(quality(valid).learningEligible,true);
+});

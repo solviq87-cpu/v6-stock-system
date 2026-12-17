@@ -107,6 +107,17 @@ function auditKlineSourceContinuity({ primaryBars, fallbackBars, expectedDates, 
   };
 }
 
+// A request key or a cache filename is not a provider declaration. A row
+// may inherit a declared snapshot identity, never the other way around.
+function dailySecurityIdentity(snapshot,expectedCode,rows=snapshot?.rows){
+  const declared=snapshot?.code??snapshot?.symbol;
+  if(declared==null)return 'missing';
+  if(typeof declared!=='string'||!/^\d{6}$/.test(declared)||
+     expectedCode!==undefined&&declared!==expectedCode||!Array.isArray(rows))return 'conflict';
+  const matches=x=>record(x)&&(x.code==null||x.code===declared)&&(x.symbol==null||x.symbol===declared);
+  return matches(snapshot)&&rows.every(matches)?'matched':'conflict';
+}
+
 // Legacy caches may lack explicit metadata; never accept explicitly incompatible metadata.
 function dailyKlineMetadataValid(snapshot,{expectedBasis=null,rows=snapshot?.rows}={}){
   if(!record(snapshot)||expectedBasis!=null&&!BASIS.has(expectedBasis)||
@@ -220,4 +231,4 @@ function dailyProviderChanges(rows){
    amp:usable?chartPercent(row.high,row.low,previous):null};
  });
 }
-module.exports = { dailyEvidenceAvailable,chartPercent,dailyProviderChanges,auditKlineSourceContinuity, validCalendarDate: validDate,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid,createSettledDailyResearchFilter };
+module.exports = { dailySecurityIdentity,dailyEvidenceAvailable,chartPercent,dailyProviderChanges,auditKlineSourceContinuity, validCalendarDate: validDate,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid,createSettledDailyResearchFilter };
