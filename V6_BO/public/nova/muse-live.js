@@ -115,14 +115,38 @@ function panelMarkup(){
  const tabs=ids.map(k=>'<button data-work="'+k+'" class="btn sm '+(id===k?'':'ghost')+'" onclick="visitModule(this.dataset.work)">'+k+' '+text(catalog.find(row=>row[0]===k)[1])+'</button>').join(' ');
  return card('工作区','沿用原权限 · 只读联调','<div class="acts">'+tabs+'</div><div id="nativeView" data-id="'+id+'"></div>','span12');
 }
-function strategyView(d){
+function datedBreadth(listing){
+ const q=listing?.quotes;
+ if(!dateOf(listing?.day)||!q||![q.rising,q.falling,q.flat,q.changeUnknown,q.dated,listing.listed].every(v=>Number.isSafeInteger(v)&&v>=0))return '';
+ const denominator=q.rising+q.falling+q.flat;
+ if(!denominator||denominator+q.changeUnknown!==q.dated||q.dated>listing.listed)return '';
+ const pct=(100*q.rising/denominator).toFixed(2);
+ return '<details data-breadth-sample><summary>同日样本上涨占比 '+pct+'% · '+text(listing.day)+'</summary>'+
+  '<p>按 C02 同一名册快照计算，涨 ÷（涨 + 跌 + 平）。零成交及无法判断的记录不入分母。仅供查档，不回填实时市场宽度评分。</p>'+
+  kv([['上涨',num(q.rising)],['下跌',num(q.falling)],['平盘',num(q.flat)],['可判',num(denominator)],['同日未判',num(q.changeUnknown)],['名册',num(listing.listed)],['采集结束',stamp(q.batchAt)],['计算时点',stamp(q.evaluatedAt)]])+
+  '<p style="overflow-wrap:anywhere">来源 /api/state · exchangeListing.quotes · 名册摘要 '+text(listing.sha256)+'</p></details>';
+}
+function strategyView(d,listing){
  const labels={breadthScore:'市场宽度',indexTrendScore:'指数趋势',marketVolumeScore:'市场成交量',sentimentScore:'情绪',volatilityScore:'波动',riskScore:'风险'};
  const metrics=Object.entries(labels).map(([key,name])=>[name,num(d.market?.[key])]);
  const missing=Object.keys(labels).filter(k=>!Number.isFinite(d.market?.[k]));
  const rows=Array.isArray(d.items)?d.items:[];
  return '<h3>策略竞争</h3><p class="hint">'+text(d.evidence?.source)+' · 原始时点 '+stamp(d.evidence?.sourceAt)+' · 计算 '+stamp(d.updatedAt)+'</p>'+
- kv(metrics)+'<p>候选记录 '+num(d.evidence?.candidateRows)+' · '+(missing.length?'缺少'+missing.map(k=>labels[k]).join('、')+'，不进行排名。':text(d.error||'按原策略截面展示'))+'</p>'+
- (missing.length||!d.ok?'':rows.map(r=>'<div class="kv"><span>'+text(r.name||r.label||r.id)+'</span><b>'+num(r.score)+'</b></div>').join(''));
+ kv(metrics)+datedBreadth(listing)+'<p>候选记录 '+num(d.evidence?.candidateRows)+' · '+(missing.length?'缺少'+missing.map(k=>labels[k]).join('、')+'，不进行排名。':text(d.error||'按原策略截面展示'))+'</p>'+
+ '<p>原池 '+num(d.evidence?.sourceRows)+' 行 · 最多取前 '+num(d.evidence?.sampleLimit)+' 行评分，展示前 '+num(d.evidence?.displayLimit)+' 行。分值不是胜率，来源时点未核实不得用于交易或通知。</p>'+
+ (missing.length||!d.ok?'':rows.length?rows.map(strategyRow).join(''):'<p>没有可展示的候选记录，无法判定命中数。</p>');
+}
+function strategyRow(r){
+ const rules=Array.isArray(r.rulesByStrategy)?r.rulesByStrategy:[];
+ const decision=value=>value===true?'通过':value===false?'未通过':'未知';
+ const observation={'negative-weight-match':'负权命中','condition-not-met':'未满足','input-unavailable':'缺少输入'};
+ return '<details><summary>'+text(r.code)+' '+text(r.name)+' · 综合分 '+num(r.finalScore)+'</summary>'+
+  '<p>研究判定 '+decision(r.pass)+' · 风控拦截 '+(r.blocked===true?'是':r.blocked===false?'否':'未知')+' · 风险扣分 '+num(r.riskPenalty)+'</p>'+
+  '<p style="overflow-wrap:anywhere">策略版本 '+text(r.strategyVersion)+' · 配置摘要 '+text(r.strategyConfigHash)+' · '+text(r.aggregationStatus)+'</p>'+
+  (rules.length?rules.map(q=>'<details><summary>'+text(q.name)+' · '+(q.valid===false?'配置无效':decision(q.pass))+'</summary>'+
+   '<p>规则分 '+num(q.score)+' · 门槛 '+num(q.minScore)+' · 权重 '+num(q.weight)+' · 环境倍数 '+num(q.multiplier)+' · 调整分 '+num(q.adjusted)+'</p>'+
+   (Array.isArray(q.hits)?q.hits:[]).map(h=>'<p>命中 '+text(h.label)+' · '+text(h.id)+' · 权重 '+num(h.weight)+'</p>').join('')+
+   (Array.isArray(q.counterEvidence)?q.counterEvidence:[]).map(h=>'<p>'+text(observation[h.status]||'待核对')+' · '+text(h.label)+' · '+text(h.field)+' · 观测 '+num(h.observedValue)+'</p>').join('')+'</details>').join(''):'<p>缺逐策略判据</p>')+'</details>';
 }
 async function diagnostics(host,signal){
  try{
@@ -165,11 +189,11 @@ async function readWorkspace(path,opts,signal){
   try{return await api(path,{...opts,signal})}
   catch(e){
    const url=new URL(path,location.href);
-   const sectors=url.pathname==='/api/research/public-sectors';
-   const retryable=sectors||['/api/research/workspace','/api/research/shortline','/api/research/evidence-workbench','/api/research/evolution'].includes(url.pathname);
-   // The sector reader historically returns HTTP 422 on contention. Do
+   const busy422=['/api/research/public-sectors','/api/research/stock-memory','/api/research/stock-observations'].includes(url.pathname);
+   const retryable=busy422||['/api/research/workspace','/api/research/shortline','/api/research/evidence-workbench','/api/research/evolution'].includes(url.pathname);
+   // The legacy archive reader historically returns HTTP 422 on contention. Do
    // not retry a genuine validation error or a request with unknown status.
-   if(i>=4||!retryable||e.body?.code!=='WORKSPACE_BUSY'||!(e.status===503||sectors&&e.status===422))throw e;
+   if(i>=4||!retryable||e.body?.code!=='WORKSPACE_BUSY'||!(e.status===503||busy422&&e.status===422))throw e;
    // Only a refused, read-only workspace hydration can retry. Exports and
    // mutations must never be duplicated when two devices open the archive.
    if(url.searchParams.has('export'))throw e;
@@ -248,7 +272,12 @@ async function mountPanel(){
   if(view==='identity')return await identityPanel(host,signal,id);
   if(view==='scores'){
    const d=await api('/api/strategy/dashboard',{signal}).catch(e=>{if(e.body?.code==='MARKET_INPUTS_INCOMPLETE')return e.body;throw e});
-   if(!signal.aborted)host.innerHTML=strategyView(d);
+   if(signal.aborted)return;
+   host.innerHTML=strategyView(d,state.exchangeListing);
+   try{
+    const {referenceStats}=await import('./research-extensions.js');
+    if(!signal.aborted)host.append(referenceStats({api,signal,role:state.sessionRole}));
+   }catch{if(!signal.aborted)host.insertAdjacentHTML('beforeend','<p>策略归属组件加载失败，请重试。</p>');}
    return;
   }
   const edit=state.sessionRole==='edit';
@@ -294,6 +323,25 @@ async function mountPanel(){
     finally{pending=false;}
    };
    host.append(section);
+  }
+  if(id==='C09'||id==='C22'){
+   const ext=await import('./research-extensions.js');
+   if(signal.aborted)return;
+   if(id==='C09')host.append(ext.riskCenter(ctx));
+   else host.prepend(ext.legacyBacktest({...ctx,role:'view',canEdit:false}));
+  }
+  if(id==='C40'){
+   const archive=document.createElement('details'),label=document.createElement('summary');
+   label.textContent='查看个股研究记忆';
+   archive.append(label);
+   archive.ontoggle=async()=>{
+    if(!archive.open||signal.aborted||archive.children.length>1)return;
+    try{
+     const pane=await render({view:'lab',sub:'memory'},ctx);
+     if(!signal.aborted)archive.replaceChildren(label,pane);
+    }catch{if(!signal.aborted)toast('研究记忆未能读取，请折叠后重试');}
+   };
+   host.append(archive);
   }
   if(id==='C27'){
    const authority=await render({view:'assets',sub:'authority'},ctx);

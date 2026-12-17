@@ -28116,7 +28116,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (p === '/api/reference-strategy-stats') {
     try {
       const rows = Array.isArray(S.candidatePool) ? S.candidatePool.slice(0, 6000) : [];
-      return json(res, V6ReferenceStrategyStats(rows, Date.now()));
+      return json(res, {...V6ReferenceStrategyStats(rows, Date.now()),
+        sourceRows:Array.isArray(S.candidatePool)?S.candidatePool.length:null,
+        truncated:Array.isArray(S.candidatePool)&&S.candidatePool.length>rows.length});
     } catch (e) {
       return json(res, { ok:false, error:'策略归属统计暂不可用', items:{} }, 500);
     }
@@ -28142,7 +28144,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       };
       const stocks=(S.candidatePool||[]).slice(0,50);
       const missing=Object.keys(market).filter(key=>market[key]===null);
-      const evidence={candidateRows:stocks.length,missing,source:'native-market-scores-and-candidate-pool',sourceAt:null};
+      const evidence={candidateRows:stocks.length,sourceRows:Array.isArray(S.candidatePool)?S.candidatePool.length:null,
+        sampleLimit:50,displayLimit:12,missing,source:'native-market-scores-and-candidate-pool',sourceAt:null};
       if(missing.length)return json(res,{ok:false,code:'MARKET_INPUTS_INCOMPLETE',error:'市场输入不全，评分未知',updatedAt:Date.now(),market,regime:null,items:[],evidence});
       const observedRegime=require('./src/core/market-regime').classifyMarket(market).observedRegime;
       const ranked = rankCandidates({ stocks, market }).slice(0, 12).map((x, i) => ({
@@ -28150,6 +28153,11 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         code: x.snapshot.code || x.snapshot.symbol || '',
         name: x.snapshot.name || x.snapshot.code || '未知',
         finalScore: x.finalScore,
+        strategyVersion:x.strategyVersion,strategyConfigHash:x.strategyConfigHash,
+        riskPenalty:x.riskPenalty,aggregationStatus:x.aggregationStatus,
+        rulesByStrategy:x.strategies.map(r=>({id:r.strategyId,name:r.name,pass:r.pass,score:r.score,
+          minScore:r.minScore,weight:r.strategyWeight,multiplier:r.multiplier,adjusted:r.adjusted,
+          valid:r.configurationValid!==false,hits:r.hits,counterEvidence:r.counterEvidence})),
         pass: x.pass,
         blocked: x.blocked,
         regime: observedRegime,

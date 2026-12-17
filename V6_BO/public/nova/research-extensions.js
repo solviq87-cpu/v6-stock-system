@@ -34,9 +34,9 @@ function pane(ctx,title,description){
  }
  return {root,status,output,actions,action,invalidate};
 }
-function referenceStats(ctx){
+export function referenceStats(ctx){
  const p=pane(ctx,'四套策略的独立归属','只统计明确标注的来源。未归属不等于零命中；数量不是绩效或收益。');
- p.action('读取独立归属',()=>ctx.api('/api/reference-strategy-stats',{signal:ctx.signal}),data=>h('div',{class:'fy-stack'},metric([['十四条',data.items?.rule14?.status==='attributed'?data.items.rule14.count:'待独立归属'],['八字口诀',data.items?.bazi?.status==='attributed'?data.items.bazi.count:'待独立归属'],['GPT 五策略',data.items?.gpt?.status==='attributed'?data.items.gpt.count:'待独立归属'],['Python 三轮',data.items?.python?.status==='attributed'?data.items.python.count:'待独立归属']]),facts([['统计读取',dateTime(data.asOf)],['候选池规模',data.candidatePoolSize],['来源',data.source]]),h('p',{class:'fy-muted'},data.note||'来源缺失的策略不推测数量。')),{readOnOpen:true});
+ p.action('读取独立归属',()=>ctx.api('/api/reference-strategy-stats',{signal:ctx.signal}),data=>h('div',{class:'fy-stack'},metric([['十四条',data.items?.rule14?.status==='attributed'?data.items.rule14.count:'待独立归属'],['八字口诀',data.items?.bazi?.status==='attributed'?data.items.bazi.count:'待独立归属'],['GPT 五策略',data.items?.gpt?.status==='attributed'?data.items.gpt.count:'待独立归属'],['Python 三轮',data.items?.python?.status==='attributed'?data.items.python.count:'待独立归属']]),facts([['统计读取',dateTime(data.asOf)],['取样行数',data.candidatePoolSize],['候选池原行数',data.sourceRows],['抽取范围',data.truncated?'仅前6000行':data.sourceRows==null?'未知':'全部候选记录'],['已归属去重证券',data.explicitUnique],['未归属或身份无效',data.unresolvedRows],['来源',data.source]]),h('p',{class:'fy-muted'},data.note||'来源缺失的策略不推测数量。')),{readOnOpen:true});
  return p.root;
 }
 function strategyDashboard(ctx){
@@ -57,17 +57,17 @@ function strategyDashboard(ctx){
    missing.length?note('市场输入不全，评分未知'):deck,details);
  },{readOnOpen:true});return p.root;
 }
-function riskCenter(ctx){
+export function riskCenter(ctx){
  const p=pane(ctx,'交叉风险观察','市场来源、手工持仓、新闻修订与研究状态共同核对。缺失项保持未知。');
  p.action('读取交叉风险证据',()=>ctx.api('/api/research/risk-center?advanced=1',{signal:ctx.signal,timeoutMs:15000}),data=>{
   const r=data.result;if(r?.mode!=='research-risk-center-readonly'||r.canTrade!==false||r.canNotify!==false||!Array.isArray(r.supports)||!Array.isArray(r.contra)||!Array.isArray(r.missing))throw Error('风险证据格式无效，不能判断当前风险。');
-  const q=r.market?.quotes,summary=metric([['近期原始报价',q?q.recent+' / '+q.total:'未知'],['过期报价',q?.stale??'未知'],['未来时点',q?.future??'未知'],['缺失时点',q?.unknown??'未知']]);
+  const q=r.market?.quotes,summary=metric([['近期原始报价',q?q.recent+' / '+q.total:'未知'],['过期报价',q?.stale??'未知'],['未来时点',q?.future??'未知'],['时点或证据未知',q?.unknown??'未知']]);
   const holdings=r.manualHoldings||{},news=r.news||{};
   const items=h('div',{class:'fy-grid'},...[[r.supports,'已有观察'],[r.contra,'冲突与限制'],[r.missing,'缺失证据']].map(([rows,title])=>section(title,'',rows.length?h('ul',{},rows.map(row=>h('li',{},row.message||'证据说明未知'))):empty('尚无充分证据'))));
   return h('div',{class:'fy-stack'},summary,items,renderDeepRiskObservations(r.deepResearch),renderAdvancedAccountRisk(ctx,r.advancedAccounts,{onChanged:message=>p.invalidate(message)}),section('手工持仓观察','成本和权重来自手工申报，不表示已读取真实账户。',table([{label:'代码',value:x=>x.symbol},{label:'成本涨跌',value:x=>finite(x.drawdownFromCostPct)?format(x.drawdownFromCostPct)+'%':'未知'},{label:'申报仓位',value:x=>finite(x.weightPct)?format(x.weightPct)+'%':'未知'}],arr(holdings.positions))),section('新闻证据修订','撤稿和已替代版本不能继续作为支持依据。',facts([['当前事件',news.summary?.currentEvents],['已撤稿',news.summary?.retractedEvents],['未知事件',news.summary?.unknownEvents]]),...arr(news.rows).map(row=>h('article',{class:'fy-item'},h('strong',{},row.title||'标题未知'),h('p',{},val(row.source)+' · '+(row.current?'当前版本':'已被后续替代')+' · '+dateTime(row.publishedAt)),row.url&&safeLink(row.url,'原始来源')))),facts([['研究代理',r.researchAgent?.status],['代理资料日',r.researchAgent?.sourceDay],['策略衰减',r.strategyDecay?.reason||'证据不足，保持未知'],['生成',dateTime(r.generatedAt)]]));
  },{needEdit:true});return p.root;
 }
-function legacyBacktest(ctx){
+export function legacyBacktest(ctx){
  const root=section('全市场历史评分检验','沿用已有日K与评分后端，明确区分保存结果和本次任务。只读身份可以读取已存结果。'),status=note('尚未读取结果。'),output=h('div',{class:'fy-stack'});let generation=0,controller=null,running=false;
  function stop(message){generation++;controller?.abort();controller=null;running=false;start.disabled=!editor(ctx);cancel.disabled=true;if(message)status.textContent=message;}
  ctx.signal?.addEventListener('abort',()=>{stop();output.replaceChildren();},{once:true});
@@ -75,7 +75,7 @@ function legacyBacktest(ctx){
   output.replaceChildren(section(label,'统计下一根日K收盘涨停或涨幅≥5%的历史频率，不是可成交收益。',metric([['当前股票',r.股票数??'未知'],['观测交易日',r.交易日数??'未知'],['有效样本',r.总样本??'未知'],['高分样本',r.高分样本数??'未知'],...(r.inputQuality?[['排除的未合格日线观察',r.inputQuality.excludedBars??'未知']]:[])]),table([{label:'评分段',value:x=>x.band},{label:'样本数',value:x=>x.样本数},{label:'历史事件频率',value:x=>x.历史事件频率??x.次日涨停或涨5pct概率??'未知'}],Object.entries(r.分数段命中率||{}).map(([band,row])=>({band,...row}))),facts([['高分段历史频率',r.高分事件频率??r.高分胜率??'未知'],['结果生成时间',Number.isFinite(r.recordedAt)?dateTime(r.recordedAt):'历史时间未知'],['任务身份', '接口未返回独立运行ID，保存结果不单凭页面刷新认证为新任务'],...(r.inputQuality?[['输入截止',dateTime(r.inputQuality.asOf)],['日线完成性','仅按原始采集时点筛选，未认证供应商最终值']]:[])]),button('导出此结果',()=>exportResult(r,'fayo-score-backtest.json'))));
  }
  const wait=(ms,signal)=>new Promise((resolve,reject)=>{if(signal.aborted)return reject(new DOMException('Aborted','AbortError'));const timer=setTimeout(()=>{signal.removeEventListener('abort',abort);resolve();},ms);const abort=()=>{clearTimeout(timer);reject(new DOMException('Aborted','AbortError'));};signal.addEventListener('abort',abort,{once:true});});
- const read=button('读取已保存结果',async()=>{stop();const turn=generation;read.disabled=true;try{const result=await ctx.api('/api/backtest/result',{signal:ctx.signal});if(turn!==generation||ctx.signal?.aborted)return;if(result.error)throw Error(result.error);if(result.empty){output.replaceChildren();status.textContent=result.pending?'服务端任务尚在运行。':'服务端本次未返回已保存结果。';return;}display(result,'服务端已保存的评分研究');status.textContent=result.pending?'显示上一次结果，当前任务仍在运行。':'已读取服务端最近结果。';}catch(error){if(turn===generation&&!ctx.signal?.aborted)status.textContent=error.message;}finally{if(!ctx.signal?.aborted)read.disabled=false;}},'quiet');
+ const read=button('读取已保存结果',async()=>{stop();const turn=generation;read.disabled=true;output.replaceChildren();status.textContent='正在读取已保存结果…';try{const result=await ctx.api('/api/backtest/result',{signal:ctx.signal});if(turn!==generation||ctx.signal?.aborted)return;if(result.error)throw Error(result.error);if(result.empty){output.replaceChildren();status.textContent=result.pending?'服务端任务尚在运行。':'服务端本次未返回已保存结果。';return;}display(result,'服务端已保存的评分研究');status.textContent=result.pending?'显示上一次结果，当前任务仍在运行。':'已读取服务端最近结果。';}catch(error){if(turn===generation&&!ctx.signal?.aborted)status.textContent=error.message;}finally{if(!ctx.signal?.aborted)read.disabled=false;}},'quiet');
  const start=button('启动历史评分检验',async()=>{
   if(!editor(ctx)||running)return;stop();running=true;start.disabled=true;cancel.disabled=false;const turn=generation,local=new AbortController();controller=local;let before=null;
   try{
