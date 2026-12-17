@@ -59,13 +59,16 @@ test('Muse keeps the original daily chart during brief outage and refuses a revi
  const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
  const select={replaceChildren(){},add(){}},body={},code='000586',date='2026-12-16';
  const bar={date,close:10.24,low:10,open:10.1,high:10.45,volumeShares:0,periodComplete:true};
- const original={ok:true,code,priceBasis:'qfq',asOf:date,focusBar:{...bar},focus:{date,brief:'same-bar'}};
+ const receipt={source:'tx',receivedAt:Date.parse('2026-12-17T17:39:47+08:00')};
+ const original={ok:true,code,historySource:receipt.source,historyReceivedAt:receipt.receivedAt,priceBasis:'qfq',asOf:date,focusBar:{...bar},focus:{date,brief:'same-bar'}};
  const ctx={$:s=>s==='#focusDate'?select:body,Option:class{},request:1,api:async()=>original,
   dateOf:v=>v,text:String,num:String,kv:JSON.stringify};
  vm.runInNewContext(ui.slice(ui.indexOf('let focusTurn='),ui.indexOf('function wireTrackingArchive(')),ctx);
- ctx.wireHistory(code,[bar],'shares');select.value=date;await select.onchange();
+ ctx.wireHistory(code,[bar],'shares',receipt);select.value=date;await select.onchange();
  assert.match(body.innerHTML,/same-bar/);
  for(const patch of [{priceBasis:'raw'},{code:'000585'},{asOf:'2026-12-17'},
+   {historySource:'ths'},{historyReceivedAt:receipt.receivedAt+1},{historyReceivedAt:null},
+   {focusBar:{...bar,amountMethod:'reported'}},{focusBar:{...bar,volumeUnit:'lots'}},
    {focusBar:{...bar,close:10.25}},{focusBar:{...bar,volumeShares:null}},{focusBar:{...bar,symbol:'000585'}}]){
   ctx.api=async()=>({...original,...patch});await select.onchange();
   assert.doesNotMatch(body.innerHTML,/same-bar/);assert.match(body.innerHTML,/待核对/);assert.match(body.innerHTML,/10.24/);
@@ -287,4 +290,44 @@ test('Muse rules batch keeps thirty retained rows apart from evaluated and undec
  const mixed={...batch,count:1,undecided:36,all:[passed,...all.slice(1)],items:[passed]};
  assert.equal(scope.rulesBatch(mixed,poolDay),mixed);
  assert.equal(scope.rulesBatch({...mixed,items:[{...passed,code:'600900'}]},poolDay),null);
+});
+test('candle readouts keep real zero, estimate, missing, conflict and exact lot precision distinct',()=>{
+ const chart=fs.readFileSync(require.resolve('../public/nova/muse-charts.js'),'utf8');
+ const scope={kPeriod:'day'};
+ vm.runInNewContext(chart.slice(chart.indexOf('function candleMetrics('),chart.indexOf('function drawKline(')),scope);
+ const read=scope.candleMetrics;
+ assert.match(read({volumeShares:0,amountStatus:'reported',amount:0,turnover:0}),/精确量 0 股 · 成交额 0 元（实报） · 换手 0%/);
+ assert.match(read({volumeShares:326276240,volumeUnit:'lots',volume:3262762.4}),/326,276,240 股（3,262,762.4 手） · 成交额 未知/);
+ assert.match(read({amountStatus:'estimate',estimated:93389314}),/成交额 未知（收盘价×成交量估算 93,389,314 元，未作实报）/);
+ for(const status of ['conflict','invalid','unknown-method','unknown-unit','unverified-zero','missing']){
+  const s=read({amountStatus:status,amount:123456,estimated:123456});
+  assert.match(s,/成交额 未知/);assert.doesNotMatch(s,/（实报）|123,456/);
+ }
+});
+test('C07 and C38 share the authenticated watch readout, malformed lists are not empty subscriptions',async()=>{
+ const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+ const read=vm.runInNewContext(ui.slice(ui.indexOf('async function watchReadout('),ui.indexOf('async function mountPanel('))+';watchReadout',
+  {document:{createElement:()=>({})},valid:c=>/^\d{6}$/.test(c),num:String,kv:JSON.stringify,link:x=>x.code,stamp:String});
+ let calls=0,node;
+ async function run(canEdit,packet,aborted=false){
+  await read({append:n=>{node=n}},{canEdit,api:async()=>{calls++;return packet},signal:{aborted}});
+  return node.innerHTML||node.textContent;
+ }
+ assert.match(await run(false),/编辑身份/);assert.equal(calls,0);
+ const r={ok:true,items:[],limit:20};
+ assert.match(await run(true,r),/记录数","0".*上限","20"/);
+ for(const patch of [{ok:false},{limit:null},{limit:0},{items:[{}]},{items:[{code:'000001'},{code:'000001'}]}])
+  assert.match(await run(true,{...r,...patch}),/无法取得/);
+ assert.equal(await run(true,r,true),'读取盯盘记录…');
+});
+test('server date, collection time and retained date stay independent even after a day boundary',()=>{
+ const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+ const read=vm.runInNewContext(ui.slice(ui.indexOf('function snapshotReadout('),ui.indexOf('function render(){'))+';snapshotReadout',
+  {dateOf:d=>d,num:String,text:String,stamp:t=>'collected-'+t});
+ const s={marketClock:{day:'2026-12-18',trading:false},snapshotDay:'2026-12-17',
+  dashboard:{observedAt:84},now:85,snapshotSchemaVersion:1,sessionRole:'view'};
+ assert.match(read(s),/服务端日期 2026-12-18 · 非交易时段 · 快照日期 2026-12-17 · 面板采集 collected-84（非个股报价时间）/);
+ assert.match(read({...s,dashboard:{},snapshotDay:null}),/快照日期 未提供 · 面板采集 未知/);
+ assert.match(read({...s,snapshotDay:'2026-12-19',dashboard:{observedAt:86}}),/日期异常，待核对 · 面板采集 时点异常，待核对/);
+ assert.match(read({...s,marketClock:{...s.marketClock,trading:true},sessionRole:'edit'}),/交易时段内.*编辑身份（本页只读）/);
 });

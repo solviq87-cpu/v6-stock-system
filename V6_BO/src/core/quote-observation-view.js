@@ -128,6 +128,49 @@ function quoteMeasureFields(row){
    ...(conflict?{volumeUnitConflict:true}:{}),
    amount:Number.isFinite(row.amount)?row.amount:null,amountUnit,amountMethod};
 }
+// A per-bar declaration can fill a missing receipt field but cannot change
+// the scale of the entire receipt. Do not infer shares from ticker prefixes.
+function dailyMeasureFields(bar,history){
+ const volumeUnit=bar.volumeUnit??history.volumeUnit;
+ const sharesPerLot=bar.sharesPerLot??history.sharesPerLot;
+ const exact=bar.reportedVolumeShares;
+ const declared=volumeUnits.get(volumeUnit);
+ const exactOK=exact===undefined||declared===100&&Number.isSafeInteger(exact)&&exact>=0&&
+   (Math.round(exact/100)===bar.volume||exact/100===bar.volume);
+ // Keep the legacy lots in the source. Preserve original provider precision
+ // in repeat projections, including STAR and THS fractional lots.
+ const volume=exact===undefined?bar.volume:exactOK?exact/100:null;
+ const measured=quoteMeasureFields({...bar,volume,volumeUnit,sharesPerLot});
+ const volumeConflict=bar.volumeStatus==='conflict'||measured.volumeUnitConflict||!exactOK||
+   bar.volumeUnit!=null&&history.volumeUnit!=null&&declared!==volumeUnits.get(history.volumeUnit)||
+   declared===100&&history.sharesPerLot!=null&&history.sharesPerLot!==100;
+ const volumeShares=volumeConflict?null:measured.volumeShares;
+ const volumeStatus=volumeConflict?'conflict':volume==null?'missing':!declared?'unknown-unit':
+   volumeShares==null?'invalid':'reported';
+ const amountUnit=bar.amountUnit??history.amountUnit,amountMethod=bar.amountMethod??history.amountMethod;
+ // The named TX estimate must be reproducible from this bar. Allow only
+ // cent rounding and floating-point representation error, never an older volume.
+ const basis=volumeShares!=null&&Number.isFinite(bar.close)&&bar.close>0?bar.close*volumeShares:null;
+ const unverifiableEstimate=amountMethod==='close-times-volume-estimate'&&amountUnit==='CNY'&&
+   Number.isFinite(bar.amount)&&bar.amount>=0&&(!Number.isFinite(basis)||
+   Math.abs(bar.amount-basis)>0.005+Math.abs(basis)*Number.EPSILON);
+ const receiptConflict=unverifiableEstimate||
+   ['amountUnit','amountMethod'].some(k=>bar[k]!=null&&history[k]!=null&&bar[k]!==history[k]);
+ return {volume,volumeShares,volumeUnit,volumeStatus,amountUnit,amountMethod,
+  ...amountReadout(bar,volumeShares,amountUnit,amountMethod,receiptConflict)};
+}
+// A zero turnover value needs a matching zero share count on the same row.
+// Keep missing volume distinct from zero on both ticks and daily receipts.
+function amountReadout(row,volumeShares,amountUnit,amountMethod,receiptConflict=false){
+ const amountConflict=receiptConflict||row.amountStatus==='conflict'||
+   row.amountYuan!=null&&(row.amountYuan!==row.amount||amountUnit!=='CNY'||amountMethod!=='reported')||
+   amountMethod==='reported'&&(volumeShares>0&&row.amount===0||volumeShares===0&&row.amount>0);
+ const amountStatus=amountConflict?'conflict':row.amount==null?'missing':
+   !Number.isFinite(row.amount)||row.amount<0?'invalid':amountUnit!=='CNY'?'unknown-unit':
+   amountMethod==='close-times-volume-estimate'||amountMethod==='market-cap-times-turnover-estimate'?'estimate':
+   amountMethod!=='reported'?'unknown-method':row.amount===0&&volumeShares!==0?'unverified-zero':'reported';
+ return {amountStatus,amountYuan:amountStatus==='reported'?row.amount:null};
+}
 // Call while copying this row's price, before it becomes a scored pool row.
 // Never look up a different snapshot by code or grant execution permission.
 function snapshotSourceConflict(row){
@@ -256,7 +299,10 @@ function klineObservation(snapshot,rows,{expectedCode,targetDate='',cacheLayer='
  const tailMetadata=Array.isArray(snapshot?.rows)&&snapshot.rows.at(-1)?.date!==date?{}:snapshot;
  const settled=!!(finality?.usable&&dailyEvidenceAvailable(snapshot,receivedAt)&&dailyKlineResearchEvidenceValid(tailMetadata,{rows:[last],observedAt:receivedAt,now}));
  const learningEligible=!!(securityIdentity==='matched'&&settled&&metadataValid&&source&&snapshot?.adjust==='qfq'&&!future&&
-   dailyProviderRowsValid(rows,now)&&dailyKlineResearchEvidenceValid(tailMetadata,{rows,observedAt:receivedAt,now})&&
+   dailyProviderRowsValid(rows,now)&&rows.every(row=>{
+    const m=dailyMeasureFields(row,snapshot);
+    return !['invalid','conflict'].includes(m.volumeStatus)&&!['invalid','conflict','unverified-zero'].includes(m.amountStatus);
+   })&&dailyKlineResearchEvidenceValid(tailMetadata,{rows,observedAt:receivedAt,now})&&
    [snapshot,...rows].every(r=>!['fixture','simulated','mock','synthetic','sourceConflict','quoteSourceConflict','withdrawn','invalidated','retracted'].some(k=>r[k]===true)));
  const missingReason=!last?'missing-bars':!source?'missing-source':!date?'missing-bar-date':future?'future-bar-date':receivedAt>now?'future-received-time':targetDate&&date<targetDate?'source-behind-target':null;
  return {source,securityIdentity,quoteAt:null,receivedAt,tradeDate:date,mode:'historical-bars',frequency:'1d',
@@ -317,4 +363,4 @@ function quoteRecordId(row){
  return require('node:crypto').createHash('sha256').update(JSON.stringify([row.code,row.quoteAt,row.receivedAt,
   row.quoteSource,row.priceBasis,row.price])).digest('hex');
 }
-module.exports={quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

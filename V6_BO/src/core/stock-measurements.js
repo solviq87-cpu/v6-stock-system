@@ -1,7 +1,7 @@
 'use strict';
 // Pure views over one published tick and its own daily history. No provider,
 // wall-clock refresh, signal eligibility, or write is owned by this module.
-const {quoteRecordId,quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
+const {amountReadout,dailyMeasureFields,quoteRecordId,quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
 const {aShareCalendarDate,isAShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
 const {dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,chartPercent}=require('./kline-source-continuity');
 const {computeLevels,calcProfitRatio}=require('../../analysis');
@@ -24,18 +24,7 @@ function tradingMinutes(at){
  return Math.min(120,Math.max(0,minute-570))+Math.min(120,Math.max(0,minute-780));
 }
 function dailyBar(bar,history){
- const volumeUnit=bar.volumeUnit??history.volumeUnit;
- const sharesPerLot=bar.sharesPerLot??history.sharesPerLot;
- // Provider adapters preserve integer lots for existing strategy calculations.
- // Project the exact reported shares only when that legacy row agrees.
- const exact=bar.reportedVolumeShares;
- const volume=exact===undefined?bar.volume:
-   volumeUnit==='lots'&&Number.isSafeInteger(exact)&&exact>=0&&Math.round(exact/100)===bar.volume?exact/100:null;
- const {volumeShares}=quoteMeasureFields({...bar,volume,volumeUnit,sharesPerLot});
- const amountMethod=bar.amountMethod??history.amountMethod;
- const amountYuan=(bar.amountUnit??history.amountUnit)==='CNY'&&amountMethod==='reported'&&
-   !(volumeShares>0&&bar.amount===0||volumeShares===0&&bar.amount>0)?quantity(bar.amount):null;
- return {...bar,volume,volumeShares,volumeUnit,amountMethod,amountYuan,turnover:quantity(bar.turnover)};
+ return {...bar,...dailyMeasureFields(bar,history),turnover:quantity(bar.turnover)};
 }
 function contaminated(row,code,now){
  return !row||row.code!=null&&row.code!==code||row.symbol!=null&&row.symbol!==code||
@@ -49,7 +38,7 @@ function quoteNumbers(row){
  const m=quoteMeasureFields(row);
  const price=positive(row.price)?row.price:null,preClose=positive(row.preClose)?row.preClose:null;
  return {...m,volumeShares:m.volumeShares??null,volumeLots:m.volumeShares==null?null:m.volumeShares/100,
-  amountYuan:m.amountUnit==='CNY'&&m.amountMethod==='reported'&&!(m.volumeShares>0&&m.amount===0||m.volumeShares===0&&m.amount>0)?quantity(m.amount):null,
+  ...amountReadout(row,m.volumeShares,m.amountUnit,m.amountMethod),
   price,pct:finite(row.pct)?row.pct:null,preClose,change:price&&preClose?rounded(price-preClose):null,
   open:positive(row.open)?row.open:null,high:positive(row.high)?row.high:null,low:positive(row.low)?row.low:null,
   turnover:quantity(row.turnover),floatCap:quantity(row.floatCap),mktcap:quantity(row.mktcap)};
@@ -259,7 +248,9 @@ function chartSeries(history,{period='day',code,session,now=Date.now(),end=''}={
    date,from:first.date,open:validPrices?first.open:null,close:validPrices?final.close:null,
    high:validPrices?Math.max(...slice.map(r=>r.high)):null,low:validPrices?Math.min(...slice.map(r=>r.low)):null,
    volume:volumeShares,volumeUnit:'shares',volumeShares,amount:amountYuan,amountYuan,amountUnit:'CNY',
-   amountMethod:amountYuan!=null?'reported':null
+   amountMethod:amountYuan!=null?'reported':null,
+   volumeStatus:volumeShares!=null?'reported':slice.some(r=>r.volumeStatus==='conflict')?'conflict':'missing',
+   amountStatus:amountYuan!=null?'reported':slice.some(r=>r.amountStatus==='conflict')?'conflict':'missing'
   };
   const previous=bars.at(-1);
   if(previous&&(!prev||key(prev)!==key(previous.date)))complete.length=0;

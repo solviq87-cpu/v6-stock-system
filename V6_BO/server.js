@@ -26064,7 +26064,8 @@ function handle(req, res, u, body) {
   function chartFocus(history,day,code){
     const rows=history.rows.filter(r=>r.date<=day);
     const view=require('./src/core/stock-measurements').chartSeries({...history,rows},{code,session:measureSession});
-    return {levels:view.levels,levelReason:view.levelReason,focusBar:view.rows.at(-1),priceBasis:view.priceBasis};
+    return {levels:view.levels,levelReason:view.levelReason,focusBar:view.rows.at(-1),priceBasis:view.priceBasis,
+      historySource:history.src??history.source??null,historyReceivedAt:history.receivedAt??null};
   }
   async function analyzeStock(code, canPaper) {
     const {rows,history}=await detailBars(code),review={};
@@ -26530,7 +26531,7 @@ function handle(req, res, u, body) {
     const _diagGen = (role0 === 'edit') ? { gen: Number((accessSecret && accessSecret.gen) || 0), viewGen: Number((viewStore() && viewStore().gen) || 0) } : null;
     // 密码只存哈希，状态接口不返回密码明文；开发者只可查看超时策略。
     const _devOnly = (role0 === 'edit') ? { viewIdleHours: viewIdleMs() / 3600000 } : null;
-    return json(res, Object.assign({ hasPassword: hasDev(), hasViewPassword: hasView(), local: isLocalReq(req), role: role0 || null, hasBoundPhone: hasPhone(), boundPhone: role0 === 'edit' ? (phoneStore()?.masked || null) : null, appVer: APP_VER, pushRole: isReplica() ? 'replica' : 'primary', feishuReady: feishuReady() }, _diagGen || {}, _devOnly || {}));
+    return json(res, Object.assign({ hasPassword: hasDev(), hasViewPassword: hasView(), local: isLocalReq(req), role: role0 || null, hasBoundPhone: hasPhone(), boundPhone: role0 === 'edit' ? (phoneStore()?.masked || null) : null, appVer: APP_VER, recoveryAppVer: '20261115dc', pushRole: isReplica() ? 'replica' : 'primary', feishuReady: feishuReady() }, _diagGen || {}, _devOnly || {}));
   }
   // kd 轮：本地副本心跳接口。副本每 3 分钟调用一次 ?role=replica，线上记录最后心跳时间。
   if (p === '/api/heartbeat') {

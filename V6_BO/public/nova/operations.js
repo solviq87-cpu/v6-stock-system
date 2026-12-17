@@ -1156,7 +1156,7 @@ function devices(ctx) {
 // Only render an already masked identifier. Snapshot disagreement is
 // neither proof of removal nor permission to show a raw identifier.
 function recoveryReadout(phone,status){
-  if(phone?.ok!==true||typeof phone.bound!=='boolean')return null;
+  if(phone?.ok!==true||typeof phone.bound!=='boolean'||phone.ownershipVerified!==false)return null;
   if(status&&(phone.bound!==status.hasBoundPhone||phone.masked!==status.boundPhone))return null;
   if(!phone.bound)return phone.masked===null?'未绑定':null;
   if(typeof phone.masked!=='string'||!/^\d{3}\*{2,10}\d{2}$/.test(phone.masked))return null;
@@ -1173,8 +1173,10 @@ function security(ctx) {
     const recovery=recoveryReadout(phone,status);
     const masked=metric('找回标识',recovery??'找回标识待核对',
       phone.ownershipVerified===false?'未验证号码归属':'号码归属待核对');
+    masked.setAttribute('data-recovery-phone-status','true');
     const viewSet=metric('只读口令',status.hasViewPassword===true?'已设置':status.hasViewPassword===false?'未设置':'待核对');
     host.append(el('div',{class:'fy-metrics'},metric('当前身份','编辑'),metric('编辑口令',status.hasPassword===true?'已设置':status.hasPassword===false?'未设置':'待核对'),viewSet,masked));
+    if(ctx.readOnlyPreview)return host;
     const secret=(name,attrs={})=>input(name,'','password',{required:true,minlength:4,maxlength:200,autocomplete:'new-password',...attrs});
     if(typeof status.hasPassword!=='boolean'){
       host.append(notice('口令状态待核对，请刷新后重试。'));return host;
@@ -1225,18 +1227,25 @@ function security(ctx) {
       let bound=phone.bound;
       const syncMode=()=>{number.disabled=phoneMode.value==='unbind';number.required=!number.disabled;phoneMode.options[1].disabled=!bound;};
       syncMode();phoneMode.addEventListener('change',syncMode);
-      host.append(settingForm(ctx,{title:'找回手机号',description:'号码用于账户找回身份匹配。验证码通过已配置的私密飞书投递，绑定操作无法验证手机所有权。',
+      const phoneForm=settingForm(ctx,{title:'找回手机号',description:'号码用于账户找回身份匹配。验证码通过已配置的私密飞书投递，绑定操作无法验证手机所有权。',
         controls:[field('操作',phoneMode),field('新的手机号',number),confirmPassword(),otp.element],
         cancel:()=>{otp.clear();syncMode();},save:async values=>{
           const action=values.get('action');
           const r=await guarded('/api/lock/bind-phone',{action,password:values.get('password'),
             ...(action==='bind'?{phone:values.get('phone')}:{})},otp);
           const now=await request(ctx,'/api/lock/phone');
-          if(r?.ok!==true||r.bound!==(action==='bind')||now?.ok!==true||now.bound!==r.bound||now.masked!==r.masked||recoveryReadout(now)===null)
+          const confirmed=recoveryReadout(now);
+          if(recoveryReadout(r)===null||r.bound!==(action==='bind')||confirmed===null||now.bound!==r.bound||now.masked!==r.masked)
             throw Error('找回标识读回不一致，请刷新后核对。');
-          if(!ctx.signal?.aborted){bound=now.bound;masked.querySelector('strong').textContent=bound?now.masked:'未绑定';phoneMode.options[0].textContent=bound?'换绑找回标识':'绑定找回标识';}
+          if(!ctx.signal?.aborted){bound=now.bound;masked.querySelector('strong').textContent=confirmed;phoneMode.options[0].textContent=bound?'换绑找回标识':'绑定找回标识';}
           return bound?'已读回脱敏找回标识。':'找回标识已解除绑定。';
-        }}));
+        }});
+      phoneForm.setAttribute('id','recoveryPhoneForm');
+      host.append(phoneForm);
+      if(globalThis.location?.hash==='#/settings/security?focus=recovery-phone')
+        requestAnimationFrame(()=>{
+          if(!ctx.signal?.aborted&&phoneForm.isConnected)phoneForm.scrollIntoView({block:'center'});
+        });
     }
     const role=select('role',[['view','只读观看'],['edit','编辑管理']],'view');
     const codeBox=notice('');

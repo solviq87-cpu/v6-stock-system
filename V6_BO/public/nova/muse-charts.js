@@ -82,7 +82,16 @@ function fmtVol(wanShou){
 function kDate(absIdx){return genSeries(kPeriod).dates[absIdx]}
 function candleMetrics(bar){
  function value(x,unit){return Number.isFinite(x)&&x>=0?x.toLocaleString('zh-CN',{maximumFractionDigits:3})+unit:'未知'}
- return ' · 成交额 '+value(bar.amount,' 元')+(kPeriod==='day'?' · 换手 '+value(bar.turnover,'%'):'')+
+ var volume=bar.volumeStatus==='conflict'?'量纲冲突，待核对':bar.volumeStatus==='invalid'?'数值异常':
+   bar.volumeStatus==='unknown-unit'?'单位未核实':value(bar.volumeShares,' 股');
+ var lots=bar.volumeShares!=null&&['lots','手'].includes(bar.volumeUnit)?'（'+value(bar.volume,' 手')+'）':'';
+ var status=bar.amountStatus;
+ var amount=status==='reported'?value(bar.amount,' 元')+'（实报）':
+   status==='conflict'?'未知（量额或口径冲突，待核对）':status==='invalid'?'未知（数值异常）':
+   status==='estimate'?'未知（收盘价×成交量估算 '+value(bar.estimated,' 元')+'，未作实报）':
+   status==='unverified-zero'?'未知（无法核对零值）':status==='unknown-unit'?'未知（币种未核实）':
+   status==='unknown-method'?'未知（口径未核实）':'未知';
+ return ' · 精确量 '+volume+lots+' · 成交额 '+amount+(kPeriod==='day'?' · 换手 '+value(bar.turnover,'%'):'')+
   (bar.partial?' · 周期未完整，均量暂缺':' · 5/10/20 期均量（股） '+[0,1,2].map(function(i){return value(bar.vm?.[i],'')}).join(' / '));
 }
 function drawKline(hostId,readId,full){

@@ -389,3 +389,48 @@ test('a legacy daily cache without a security binding stays readable but cannot 
  }
  assert.equal(quality(valid).learningEligible,true);
 });
+
+test('daily units and reported amounts retain contradictory evidence across projection and cannot qualify learning',()=>{
+ const {dailyBar}=require('../src/core/stock-measurements');
+ const {klineObservation}=require('../src/core/quote-observation-view');
+ const h=series('2026-09-01','2026-11-13');
+ const original={...h.rows.at(-1),volume:3262762,reportedVolumeShares:326276240,amount:1119813250};
+ const first=dailyBar(original,h);
+ assert.equal(first.volumeShares,326276240);assert.equal(first.volume,3262762.4);
+ assert.equal(dailyBar(first,h).volumeShares,326276240,'do not truncate or reject already normalized provider shares');
+ assert.equal(first.amountYuan,1119813250);
+ assert.equal(original.volume,3262762);
+ const read=patch=>dailyBar({...h.rows.at(-1),...patch},h);
+ for(const patch of [{volumeUnit:'shares'},{sharesPerLot:1000},{volumeShares:0},{reportedVolumeShares:1090}]){
+  const bar=read(patch);assert.equal(bar.volumeStatus,'conflict');assert.equal(bar.volumeShares,null);
+  assert.equal(dailyBar(bar,h).volumeStatus,'conflict');
+ }
+ for(const patch of [{amountMethod:'close-times-volume-estimate'},{amountUnit:'USD'},{amountYuan:1},{volume:0},{amount:0}]){
+  const bar=read(patch);assert.equal(bar.amountStatus,'conflict');assert.equal(bar.amountYuan,null);
+  const damaged={...h,rows:[...h.rows.slice(0,-1),{...h.rows.at(-1),...patch}]};
+  assert.equal(klineObservation(damaged,damaged.rows,{now}).learningEligible,false,JSON.stringify(patch));
+ }
+ assert.equal(read({volumeUnit:'手'}).volumeShares,10000);
+ assert.equal(read({volume:0,amount:0}).amountYuan,0);
+ assert.equal(read({amount:null}).amountStatus,'missing');
+ assert.equal(read({amount:-1}).amountStatus,'invalid');
+ assert.equal(read({volume:null,amount:0}).amountYuan,null);
+ const tx={...h,amountMethod:'close-times-volume-estimate'};
+ const estimate=dailyBar({...h.rows.at(-1),volume:82939,close:11.26,amount:93389314},tx);
+ for(const patch of [{amount:93389315},{amount:0},{volume:82938},{volume:null},{close:11.25}]){
+  const mismatch=dailyBar({...estimate,volumeShares:null,...patch},tx);
+  assert.equal(mismatch.amountStatus,'conflict');assert.equal(mismatch.amountYuan,null);
+ }
+ assert.equal(estimate.amountStatus,'estimate');assert.equal(estimate.amountYuan,null);
+ assert.equal(estimate.amount,93389314);
+});
+test('a tick cannot turn an unknown share count into verified zero CNY or a positive amount multiple',()=>{
+ for(const patch of [{volume:null},{volumeUnit:null},{volumeShares:1},{volume:-1}]){
+  const view=observe({...patch,amount:0});
+  assert.equal(view.amountStatus,'unverified-zero');assert.equal(view.amountYuan,null);assert.equal(view.volumeStats.amountMultiple,null);
+ }
+ assert.equal(observe({volume:0,amount:0}).amountStatus,'reported');
+ assert.equal(observe({amountYuan:10}).amountStatus,'conflict');
+ assert.equal(observe({amountMethod:'market-cap-times-turnover-estimate'}).amountStatus,'estimate');
+ assert.equal(observe({amountMethod:'market-cap-times-turnover-estimate'}).amountYuan,null);
+});
