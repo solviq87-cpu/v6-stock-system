@@ -1263,9 +1263,39 @@ function closedRulesPanel(code,d,chart){
  if(b&&(b.code!==code||b.tradeDate!==r.tradeDate||b.source!=='eastmoney'||b.price!==r.price||
     !Number.isSafeInteger(b.receivedAt)||b.receivedAt>r.evaluatedAt||stamp(b.receivedAt).slice(0,10)!==r.tradeDate||
     b.receivedAt<Date.parse(r.tradeDate+'T15:00:00+08:00')))return '涨停记录未能对齐，暂不展示。';
+ const industry=b?.industry,strategy=b?.strategySector;
+ const hasName=name=>typeof name==='string'&&!!name.trim();
+ const sameBoardGroup=(group,scope)=>{
+  if(group.scope!==scope||group.tradeDate!==b.tradeDate||group.receivedAt!==b.receivedAt||!hasName(group.name)||group.name.trim()==='未知'||
+     !Array.isArray(group.members)||!Number.isSafeInteger(group.reportedCount)||group.reportedCount<group.members.length)
+   return false;
+  const codes=new Set();
+  for(const member of group.members){
+   if(!valid(member?.code)||!hasName(member.name)||codes.has(member.code))return false;
+   codes.add(member.code);
+  }
+  return codes.has(code);
+ };
+ if(industry!=null&&!sameBoardGroup(industry,'eastmoney-limit-up-pool'))
+  return '东方财富原始行业记录未能对齐，暂不展示。';
+ if(strategy!=null&&(!sameBoardGroup(strategy,'mapped-strategy-sector')||
+    !Number.isSafeInteger(strategy.threshold)||strategy.threshold<1||
+    industry!=null&&industry.reportedCount!==strategy.reportedCount||
+    strategy.ztCount!==(strategy.members.length>=strategy.threshold?strategy.members.length:null)))
+  return '第 5 条策略题材记录未能对齐，暂不展示。';
+ const rule5=Array.isArray(r.items)?r.items.find(item=>item?.i===5):null;
+ if(rule5?.ok===true&&(!strategy||strategy.ztCount===null||rule5.val?.zt!==strategy.ztCount))
+  return '第 5 条原判定与策略题材记录未能对齐，暂不展示。';
  const board=b?'<p>第 9、11 条另据东方财富涨停池 · '+stamp(b.receivedAt)+(b.retained?' · 保留档案，启动后未复核':'')+'</p>'+
    kv([['连板数',num(b.limitUpCount)],['开板次数',num(b.breakCount)],['封单金额',num(b.sealAmount,' 元')],['涨停池成交额',num(b.amount,' 元')]]):'';
- return '<p>'+text(r.tradeDate)+' · 收盘 '+num(r.price,' 元')+' · 按当日定稿日线与收盘记录复算，非当时入池依据。未取得的输入保留未判定。</p>'+board+
+ const members=group=>'<p>'+group.members.map(member=>text(member.name)+'（'+text(member.code)+'）').join('、')+'</p>';
+ const industryReview=industry?'<p>东方财富涨停池 · 原始行业 '+text(industry.name)+' · '+stamp(industry.receivedAt)+'（北京时间）</p>'+
+  kv([['同标签观察只数',num(industry.members.length,' 只')],['全池来源返回总数',num(industry.reportedCount,' 只')]])+
+  members(industry)+'<p class="hint">非市场全量，仅作同标签观察，不折算第 5 条。</p>':'';
+ const strategyReview=strategy?'<p>第 5 条策略题材 · '+text(strategy.name)+' · 系统题材归类 · 涨停记录来自东方财富涨停池 · '+stamp(strategy.receivedAt)+'（北京时间）</p>'+
+  kv([['同题材观察只数',num(strategy.members.length,' 只')],['全池来源返回总数',num(strategy.reportedCount,' 只')],
+   ['涨停数门槛',num(strategy.threshold,' 只')],['达到门槛的涨停数',num(strategy.ztCount,' 只')]])+members(strategy):'';
+ return '<p>'+text(r.tradeDate)+' · 收盘 '+num(r.price,' 元')+' · 按当日定稿日线与收盘记录复算，非当时入池依据。未取得的输入保留未判定。</p>'+board+industryReview+strategyReview+
   (Number.isFinite(r.profitRatio)?'<p>第 10 条获利盘 · 按最近至多 90 根日线换手估算 '+num(r.profitRatio*100,'%')+'</p>':'')+
   '<p style="overflow-wrap:anywhere">报价记录 '+text(r.quoteRecordId)+'</p>'+fourteenReadout(r,r.tradeDate);
 }

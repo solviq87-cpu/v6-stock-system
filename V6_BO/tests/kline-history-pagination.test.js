@@ -50,8 +50,13 @@ test('historical pagination rejects future leakage, invalid calendar cutoffs and
 test('server Kline route uses real cursor helper; protected API and both homepage hashes remain locked',()=>{
  assert.match(server,/if \(p === '\/api\/kline' && req\.method === 'GET'\)/);
  const a=server.indexOf("if (p === '/api/kline'");
- const route=server.slice(a,a+1750);
- assert.match(route,/paginateKlineRows/);
+ // Scope assertions to the whole handler. New input checks can move the
+ // response past a byte offset; adjacent endpoints must never satisfy it.
+ const boundary=server.indexOf("\n  if (p === '",a+1);
+ assert.ok(a>=0&&boundary>a,'locate complete Kline handler');
+ const route=server.slice(a,boundary);
+ assert.match(route,/const page = [^;]+\.paginateKlineRows\(\s*series,\s*\{[^}]*end: cursor/);
+ assert.match(route,/json\(res, \{\s*ok: true, code,[^}]*\.\.\.page,/);
  assert.match(route,/\.\.\.page/); // cursor, hasMore and date come from the page object
  assert.doesNotMatch(route,/findIndex\(r => String\(r\.date\).*< end/);
  assert.match(client,/PAGE_SIZE=240,MAX_PAGES=6/);

@@ -111,3 +111,21 @@ test('manifest rechecks previously read files and resolution priority before pub
   finally{reader.mock.restore();}
  }
 });
+test('shared literal imports retain each parent edge and never pin a file resolution between passes',t=>{
+ const {root,write}=sources(t);
+ const a='src/core/evolution-research-statistics.js',b='src/core/research-causal-diagnostics.js',c='src/research/automatic-research.js';
+ for(const file of [a,b,c])write(file,"require('./shared-name');\n");
+ for(const dir of ['src/core','src/research'])write(dir+'/shared-name.mjs','// same bytes');
+ const select=(m,file)=>m.files.find(row=>row.path===file).dependencies;
+ const first=manifest({root});
+ for(const file of [a,b])assert.deepEqual(select(first,file),['src/core/shared-name.mjs']);
+ assert.deepEqual(select(first,c),['src/research/shared-name.mjs']);
+ write('src/core/shared-name.js','// same bytes');
+ const second=manifest({root});
+ assert.notEqual(first.fingerprint,second.fingerprint);
+ for(const file of [a,b])assert.deepEqual(select(second,file),['src/core/shared-name.js']);
+ assert.deepEqual(select(second,c),['src/research/shared-name.mjs']);
+ assert.throws(()=>assertFingerprint(first.fingerprint,{root}),unavailable);
+ fs.unlinkSync(path.join(root,'src/research/shared-name.mjs'));
+ assert.throws(()=>fingerprint({root}),unavailable);
+});

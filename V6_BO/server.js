@@ -26107,7 +26107,7 @@ function handle(req, res, u, body) {
     };
     try{
       out.fourteenReview=require('./src/core/live-fourteen-evidence').closeReview(code,out.name,history,currentQuote,Date.now(),
-        {meta:S.ztReviewPoolMeta,rows:S.ztReviewPool});
+        {meta:S.ztReviewPoolMeta,rows:S.ztReviewPool,groups:S.ztBySector,groupDay:S.ztDay});
     }catch{
       out.fourteenReview={status:'unavailable',reason:'十四条件复算未完成',retrospective:true,canTrade:false,canNotify:false,canTrain:false};
     }

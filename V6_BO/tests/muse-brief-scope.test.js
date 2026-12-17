@@ -129,11 +129,11 @@ function poolRenderers(now=evaluatedAt+1000){
  return scope;
 }
 
-function fourteenStock(stockFields={}){
+function fourteenStock(stockFields={},sector={name:'<em>样本板块',ztCount:0,pct:0}){
  const {evaluateOne,DEFAULTS}=require('../myrules');
  const stock={code:'600101',name:'样本股',price:20,floatCap:6e9,limitUpCount:0,...stockFields};
  const rows=Array.from({length:61},(_,i)=>({close:10+i/4,high:10.1+i/4,pct:0,volume:i===60?2000:1000}));
- const result=evaluateOne({stock,rows,sector:{name:'<em>样本板块',ztCount:0,pct:0}});
+ const result=evaluateOne({stock,rows,sector});
  return {...result,fromPool:'十四条件',poolSource:'state:myrules',poolDay,tradeDate:poolDay,
   quoteAt,receivedAt:quoteAt+200,historyThrough:poolDay,historyReceivedAt:quoteAt+1000,
   evaluatedAt,minHits:DEFAULTS.minHits,inputSource:'<source>行情'};
@@ -222,10 +222,10 @@ test('Muse rejects inverted verdicts even when the pass flag and verdict agree w
  }
 });
 
-test('Muse close-only rules require the original closing quote and the matching finalized chart',()=>{
+function closingRulesFixture(sector=null){
  const close=Date.parse(poolDay+'T15:00:00+08:00'),historyReceivedAt=close+600000;
  const {closedRulesPanel}=poolRenderers(historyReceivedAt+10000);
- const base=fourteenStock({limitUpCount:null}),code=base.code;
+ const base=fourteenStock({limitUpCount:null},sector),code=base.code;
  const quote={code,tradeDate:poolDay,price:base.price,quoteRecordId:'close-id',quoteAt:close,receivedAt:close+500,quoteSource:'腾讯'};
  const receipt={...base,status:'available',retrospective:true,canTrade:false,canNotify:false,canTrain:false,
   quoteAt:quote.quoteAt,receivedAt:quote.receivedAt,quoteRecordId:quote.quoteRecordId,inputSource:quote.quoteSource,
@@ -233,6 +233,11 @@ test('Muse close-only rules require the original closing quote and the matching 
  const analysis={code,currentQuote:quote,fourteenReview:receipt,historySource:receipt.historySource,historyThrough:poolDay,historyReceivedAt};
  const chart={code,period:'day',priceBasis:'qfq',asOf:poolDay,dataQuality:{securityIdentity:'matched',source:analysis.historySource,receivedAt:historyReceivedAt}};
  const render=(patch={},bars=chart)=>closedRulesPanel(code,{...analysis,...patch},bars);
+ return {code,close,historyReceivedAt,quote,receipt,chart,render};
+}
+
+test('Muse close-only rules require the original closing quote and the matching finalized chart',()=>{
+ const {close,historyReceivedAt,quote,receipt,chart,render}=closingRulesFixture();
  const good=render();
  assert.match(good,/收盘[^<]*20 元/);
  assert.match(good,/复算判定/);
@@ -254,6 +259,66 @@ test('Muse close-only rules require the original closing quote and the matching 
  ]){
   assert.match(rejected,/未能对齐|暂不展示/);
   assert.doesNotMatch(rejected,/原始判定值|close-id/);
+ }
+});
+
+test('Muse shows the original Eastmoney industry observations and leaves the closing rule undecided',()=>{
+ const {code,close,receipt,render}=closingRulesFixture();
+ const board={code,source:'eastmoney',tradeDate:poolDay,price:receipt.price,receivedAt:close+30000};
+ const industry={name:'<b>通信设备',scope:'eastmoney-limit-up-pool',tradeDate:poolDay,receivedAt:board.receivedAt,
+  reportedCount:48,members:[{code,name:'样本股'},{code:'000586',name:'<img>同标签股'}]};
+ const html=render({fourteenReview:{...receipt,board:{...board,industry}}});
+ assert.match(html,/东方财富涨停池[^<]*原始行业[^<]*&lt;b>通信设备/);
+ assert.match(html,/同标签观察只数(?:<[^>]*>)*2 只/);
+ assert.match(html,/全池来源返回总数(?:<[^>]*>)*48 只/);
+ assert.match(html,/样本股[^<]*600101[^<]*&lt;img>同标签股[^<]*000586/);
+ assert.match(html,/2026-12-17[^<]*15:00:30/);
+ assert.match(html,/非市场全量[^<]*不折算第 5 条/);
+ assert.match(html,/5 · 热点题材板块效应 · 未判定/);
+ assert.doesNotMatch(html,/<(?:b>通信设备|img>)|5 · 热点题材板块效应 · 命中/);
+});
+
+test('Muse closing rule 5 requires same-batch mapped evidence and matching original count',()=>{
+ const sector={name:'<em>原策略题材',ztCount:2};
+ const {code,close,receipt,render}=closingRulesFixture(sector);
+ const board={code,source:'eastmoney',tradeDate:poolDay,price:receipt.price,receivedAt:close+30000};
+ const strategySector={name:sector.name,scope:'mapped-strategy-sector',tradeDate:poolDay,receivedAt:board.receivedAt,
+  reportedCount:48,threshold:2,ztCount:2,members:[{code,name:'样本股'},{code:'000586',name:'映射个股'}]};
+ const industry={...strategySector,scope:'eastmoney-limit-up-pool',name:'通信设备',members:strategySector.members.slice(0,1)};
+ const show=(nextBoard=board,items=receipt.items)=>render({fourteenReview:{...receipt,board:nextBoard,items}});
+ const html=show({...board,industry,strategySector});
+ assert.match(html,/策略题材[^<]*&lt;em>原策略题材/);
+ assert.match(html,/系统题材归类[^<]*涨停记录来自东方财富涨停池/);
+ assert.match(html,/映射个股[^<]*000586/);
+ assert.match(html,/5 · 热点题材板块效应 · 命中/);
+ assert.match(html,/原始判定值 zt 2 · sp 未知/);
+ assert.doesNotMatch(html,/<em>/);
+
+ const malformedGroups=[{tradeDate:'2026-12-16'},{receivedAt:board.receivedAt+1},{name:' '},{name:'未知'},
+  {members:[strategySector.members[0],strategySector.members[0]]},{members:strategySector.members.slice(1)},
+  {members:[strategySector.members[0],{code:'00058x',name:'不合法代码'}]},
+  {members:[strategySector.members[0],{code:'000586',name:' '}]},{reportedCount:1},{reportedCount:'48'}];
+ const invalid=[
+  show(null),show({...board,industry}),
+  show({...board,strategySector:{...strategySector,threshold:0}}),
+  show({...board,strategySector:{...strategySector,threshold:3,ztCount:null}}),
+  show({...board,strategySector:{...strategySector,ztCount:3}}),
+  show({...board,strategySector,industry:{...industry,reportedCount:49}}),
+  show({...board,strategySector:{...strategySector,scope:industry.scope}}),
+  show({...board,strategySector,industry:{...industry,scope:strategySector.scope}}),
+  ...malformedGroups.flatMap(patch=>[show({...board,strategySector:{...strategySector,...patch}}),
+   show({...board,strategySector,industry:{...industry,members:strategySector.members,...patch}})]),
+  show({...board,strategySector},receipt.items.map(item=>item.i===5?{...item,val:{...item.val,zt:3}}:item))
+ ];
+ for(const rejected of invalid){
+  assert.match(rejected,/未能对齐/);
+  assert.doesNotMatch(rejected,/5 · 热点题材板块效应 · 命中|原始判定值/);
+ }
+ const pending=closingRulesFixture();
+ const belowThreshold={...strategySector,members:strategySector.members.slice(0,1),ztCount:null};
+ for(const group of [null,belowThreshold,strategySector]){
+  const output=pending.render({fourteenReview:{...pending.receipt,board:{...board,strategySector:group}}});
+  assert.match(output,/5 · 热点题材板块效应 · 未判定/);
  }
 });
 

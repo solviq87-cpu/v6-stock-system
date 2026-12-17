@@ -100,17 +100,62 @@ function projectTicks(ticks,code,date,now){
 }
 // Read the provider's sealed-board facts only for retrospective rules 9 and 11.
 // Stored observations cannot attest to today's feed, or to an original signal.
+// Provider industry and the strategy's mapped theme are different facts.
+// Retained provider labels explain a close, but never regenerate a theme.
+function sectorReceipts(row,rows,archive,date,now){
+ const receivedAt=row.receivedAt,batch=row.poolEvidence,reportedCount=batch.reportedCount;
+ const {dailyEvidenceAvailable}=require('./kline-source-continuity');
+ const memberName=s=>typeof s==='string'&&s.trim()===s&&s.length>0&&s.length<=80&&
+  !['未知','--','-','未分类','其他板块'].includes(s);
+ const sameReceipt=x=>x?.src==='em'&&x.sourceDateStatus==='matched'&&day(x.tradeDate)===date&&
+  day(x.sourceTradeDate)===date&&x.receivedAt===receivedAt&&memberName(x.name)&&finite(x.price)&&x.price>0&&
+  (x.clsObservation?.price==null||x.clsObservation.price===x.price)&&
+  [x,x.poolEvidence].every(v=>!rejected(v)&&dailyEvidenceAvailable(v,now))&&
+  ['source','scope','tradeDate','requestedDay','receivedAt','reportedCount','returnedCount','uniqueCount']
+   .every(k=>x.poolEvidence[k]===batch[k]);
+ const byCode=new Map(rows.map(r=>[r.code,r]));
+ const sameSource=x=>x.canTrade===false&&x.canNotify===false&&sameReceipt(x);
+ const group=(name,scope,items)=>({name,scope,tradeDate:date,receivedAt,reportedCount,
+  members:items.map(({code,name})=>({code,name}))});
+ const tags=memberName(row.sector)?rows.filter(x=>x.sector===row.sector):[];
+ const industry=tags.length&&tags.every(sameSource)?group(row.sector,'eastmoney-limit-up-pool',tags):null;
+ const partial={industry,strategySector:null};
+ if(!archive.groups||day(archive.groupDay)!==date||row.heldRecord===true||archive.meta.status==='retained'||
+    archive.meta.currentSourceConfirmed===false)return partial;
+ // Only accept a process's actual mapped members. Require the same dated
+ // underlying EM records and source facts, not a second grouping by label.
+ const entries=Object.entries(archive.groups).filter(([,xs])=>Array.isArray(xs)&&xs.some(x=>x?.code===row.code));
+ if(entries.length!==1)return partial;
+ const [name,items]=entries[0];
+ const {countsInZtTally}=require('../../analysis');
+ if(!memberName(name)||items.length>reportedCount||new Set(items.map(x=>x?.code)).size!==items.length||
+    !items.every(x=>{
+     const src=byCode.get(x?.code);
+     return src&&sameSource(src)&&src.heldRecord!==true&&src.currentSourceConfirmed!==false&&
+      src.strategyExcluded!==true&&x.strategyExcluded!==true&&x.heldRecord!==true&&
+      x.name===src.name&&x.sector===name&&x.price===src.price&&countsInZtTally(x.name)&&
+      sameReceipt(x)&&originalPoolRow(x,date,now)&&dailyEvidenceAvailable(x.factEvidence,now);
+    }))return partial;
+ const threshold=require('../../myrules').DEFAULTS.secZtMin;
+ const sector=projectSector(name,[],archive.groups,date,archive.meta,date,now,threshold);
+ if(!sector||sector.observedZtCount!==items.length)return partial;
+ return {industry,strategySector:{...group(name,'mapped-strategy-sector',items),threshold,ztCount:sector.ztCount}};
+}
 function archivedBoard(code,date,price,archive,now){
  const meta=archive?.meta,list=archive?.rows;
  if(!Array.isArray(list)||!meta||day(meta.tradeDate)!==date||rejected(meta))return null;
  const selected=list.filter(r=>r?.code===code);
  if(selected.length!==1)return null;
  const row=selected[0],batch=row.poolEvidence,received=row.receivedAt;
- const source=meta.source==='eastmoney'?meta:meta.sources?.find?.(s=>s?.source==='eastmoney');
+ // A merged receipt deliberately has no aggregate total, even if only
+ // one source is active. Never promote that null into a provider count.
+ if(meta.sources!=null&&!Array.isArray(meta.sources))return null;
+ const providers=meta.sources?.filter(s=>s?.source==='eastmoney')||[];
+ const source=meta.sources?.length?(providers.length===1?providers[0]:null):meta.source==='eastmoney'?meta:null;
  const {dailyEvidenceAvailable}=require('./kline-source-continuity');
  if(row.src!=='em'||row.canTrade!==false||row.canNotify!==false||row.price!==price||
     row.sourceDateStatus!=='matched'||day(row.tradeDate)!==date||day(row.sourceTradeDate)!==date||
-    !source||source.providerComplete!==true||day(source.tradeDate)!==date||source.receivedAt!==received||
+    !source||source.providerComplete!==true||source.status!=null&&!['available','retained','ready'].includes(source.status)||day(source.tradeDate)!==date||source.receivedAt!==received||
     !stamp(received)||chinaDay(received)!==date||received<closeTime(date)||received>now||
     batch?.source!=='em'||batch.scope!=='eastmoney-limit-up-pool'||day(batch.tradeDate)!==date||
     day(batch.requestedDay)!==date||batch.receivedAt!==received||
@@ -123,7 +168,8 @@ function archivedBoard(code,date,price,archive,now){
  if(!require('./limit-review-pool').auditLimitPoolRows(rows,{totalCount:batch.reportedCount}).providerComplete)return null;
  const money=k=>finite(row[k])&&row[k]>=0&&[row.amountUnit,row.currency].every(x=>x==null||['CNY','yuan','元'].includes(x))?row[k]:null;
  const count=k=>Number.isSafeInteger(row[k])&&row[k]>=0?row[k]:null;
- return {code,tradeDate:date,price,source:'eastmoney',receivedAt:received,retained:row.heldRecord===true||meta.status==='retained',
+ return {code,tradeDate:date,price,source:'eastmoney',receivedAt:received,retained:row.heldRecord===true||source.status==='retained'||meta.status==='retained',
+   ...sectorReceipts(row,rows,source.status==='retained'?{}:archive,date,now),
    limitUpCount:count('limitUpCount'),breakCount:count('breakCount'),sealAmount:money('sealAmount'),amount:money('amount')};
 }
 // Descriptive close-only recalculation. It never enters S.myrules, a scanner,
@@ -164,7 +210,8 @@ function closeReview(code,name,history,quote,now,archive){
  const board=archivedBoard(code,date,quote.price,archive,now);
  if(board)Object.assign(stock,{limitUpCount:board.limitUpCount,breakCount:board.breakCount,sealAmount:board.sealAmount,amount:board.amount});
  const profitRatio=require('../../analysis').calcProfitRatio(rows);
- const result=evaluator.evaluateOne({stock,rows,profitRatio});
+ const sector=board?.strategySector;
+ const result=evaluator.evaluateOne({stock,rows,profitRatio,sector:sector?{name:sector.name,ztCount:sector.ztCount}:null});
  return {...result,profitRatio,board,status:'available',tradeDate:date,quoteAt:quote.quoteAt,receivedAt:quote.receivedAt,
    inputSource:quote.quoteSource,quoteRecordId:quote.quoteRecordId,historyThrough:date,
    historySource:quality.source,historyPriceBasis:quality.priceBasis,historyReceivedAt:quality.receivedAt,

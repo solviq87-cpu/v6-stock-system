@@ -217,6 +217,49 @@ test('post-close analysis binds its exact daily receipt and cannot feed a scan o
    const x=boardReview(patch,other);
    assert.equal(x.board,null);assert.equal(x.items[8].unknown,true);assert.equal(x.items[10].unknown,true);
  }
+ // One confirmed source still has an aggregate totalCount of null. Only the
+ // nested provider receipt can attest this pool's completeness.
+ const paired={...poolEvidence,reportedCount:2,returnedCount:2,uniqueCount:2};
+ const pair=[code,'600001'].map((c,i)=>raw({code:c,name:'名称'+i,sector:'行业',price:11+i,receivedAt,
+  poolEvidence:paired,factEvidence:{kind:'provider-limit-up-pool-record',source:'em',tradeDate:date,observedAt:receivedAt},
+  canTrade:false,canNotify:false}));
+ const merged=require('../src/core/limit-review-pool').mergeLimitReviewPools({
+  eastmoneyRows:pair,eastmoneyMeta:{receivedAt,totalCount:2},tradeDate:date});
+ assert.equal(merged.meta.source,'eastmoney');assert.equal(merged.meta.totalCount,null);
+ const {rows:reviewRows,meta:mergedMeta}=merged;
+ const observed=review({},{},merged);
+ assert.equal(observed.board?.industry?.members.length,2);
+ assert.equal(observed.board.industry.scope,'eastmoney-limit-up-pool');
+ const ready=require('../src/core/limit-review-pool').buildLimitReviewPool(pair,{providerMeta:{receivedAt,totalCount:2},tradeDate:date});
+ assert.equal(review({},{},ready).board?.industry?.members.length,2);
+ assert.equal(review({},{},{...merged,meta:{...merged.meta,sources:[{...merged.meta.sources[0],status:'unavailable'}]}}).board,null);
+ assert.equal(observed.board.strategySector,null);assert.equal(observed.items[4].unknown,true);
+ const mapped=pair.map(x=>({...x,sector:'原策略题材'}));
+ const mappedProof={...merged,groups:{原策略题材:mapped},groupDay:date};
+ const grouped=review({},{},mappedProof);
+ assert.equal(grouped.board.strategySector.threshold,MR.DEFAULTS.secZtMin);
+ assert.deepEqual(grouped.board.strategySector.members.map(x=>x.code),[code,'600001']);
+ assert.equal(grouped.items[4].val.zt,2);assert.equal(grouped.items[4].ok,true);
+ assert.deepEqual([grouped.canTrade,grouped.canNotify,grouped.canTrain],[false,false,false]);
+ for(const patch of [
+  {groups:{原策略题材:[mapped[0],mapped[0]]}},{groupDay:'2026-11-25'},
+  {groups:{原策略题材:mapped,另一题材:[mapped[0]]}},
+  ...[{factEvidence:null},{factEvidence:{...mapped[1].factEvidence,observedAt:receivedAt+1}},
+   {price:12.01},{sector:'别组'},{name:'另一证券'},{strategyExcluded:true},
+   {poolEvidence:{...paired,reportedCount:1}},{receivedAt:receivedAt-1},{knownAt:now+1},
+   {sourceConflict:true},{code:'600002'}].map(x=>({groups:{原策略题材:[mapped[0],{...mapped[1],...x}]}})),
+  {rows:[reviewRows[0],{...reviewRows[1],mock:true}]},
+  {rows:[reviewRows[0],{...reviewRows[1],sourceTradeDate:'2026-11-25'}]},
+  {meta:{...mergedMeta,status:'retained'}}
+ ]){
+  const unsafe=review({},{},{...mappedProof,...patch});
+  assert.equal(unsafe.board?.strategySector??null,null);
+  assert.equal(unsafe.items[4].unknown,true);
+ }
+ assert.equal(review({},{},{...merged,meta:{...mergedMeta,sources:[...mergedMeta.sources,mergedMeta.sources[0]]}}).board,null);
+ const one=review({},{},{...mappedProof,groups:{原策略题材:[mapped[0]]}});
+ assert.equal(one.board.strategySector.ztCount,null);assert.equal(one.items[4].unknown,true);
+ assert.equal(review({},{},{...merged,rows:reviewRows.map(x=>({...x,sector:'未知'}))}).board.industry,null);
 });
 
 test('seat facts require completed, matching dated receipts; no future or unpublished seats',()=>{
