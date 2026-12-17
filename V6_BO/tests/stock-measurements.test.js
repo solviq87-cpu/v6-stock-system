@@ -211,3 +211,16 @@ test('cached quant, sector and matches reads expire a live ratio without changin
  const old=quantVolumeAtRead({items:[{volRatio:1.6}]},now,true).items[0];
  assert.equal(old.turnoverRatio,1.6);assert.equal(old.volRatio,null);
 });
+test('a dated analysis bar retains its own price without creating a current tick or an intraday ratio',()=>{
+ const {analysisBarPrice}=require('../src/core/stock-measurements');
+ const h=series();h.rows.at(-1).close=10.4;
+ const read=()=>analysisBarPrice(stock.code,h,now);
+ const x=read();
+ assert.equal(x.price,10.4);assert.equal(x.priceAsOf,day);assert.equal(x.mode,'historical-bars');
+ assert.equal(x.quoteAt,null);assert.equal(x.volRatio,null);assert.equal(x.verifiedLive,false);
+ assert.equal(x.canNotify,false);assert.equal(x.canTrade,false);
+ for(const bad of [{code:'000001'},{adjust:'hfq'},{receivedAt:now+1},{receivedAt:null},{mock:true}]){
+  assert.equal(analysisBarPrice(stock.code,{...h,...bad},now).price,null);
+ }
+ h.rows.at(-1).date='2026-11-17';assert.equal(read().price,null);
+});

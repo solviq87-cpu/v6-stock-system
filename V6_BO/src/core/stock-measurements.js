@@ -114,6 +114,20 @@ function levelsAt(prior,price,reference,aligned){
  const levels=computeLevels(prior,price,null,null,{technical:true,reference});
  return {levels,levelReason:levels?.reason??null};
 }
+// The analysis price may be the dated bar being analysed. It never acquires
+// a tick time, an execution permission, or an intraday measurement by inference.
+function analysisBarPrice(code,history,now){
+ const row=history?.rows?.at(-1);
+ const quality=require('./quote-observation-view').klineObservation(history,history?.rows,{now});
+ const usable=quality.tradeDate&&rawDay(quality.receivedAt)&&rawDay(quality.receivedAt)>=quality.tradeDate&&
+  !contaminated(history,code,now)&&!contaminated(row,code,now)&&hasPrices(row)&&
+  dailyKlineMetadataValid(history,{expectedBasis:'qfq'});
+ return {price:usable?row.close:null,pct:usable&&finite(row.pct)?row.pct:null,
+  priceAsOf:usable?quality.tradeDate:null,priceSource:usable?'daily-bar':null,priceBasis:quality.priceBasis,
+  mode:quality.mode,dailyFinality:quality.dailyFinality,quoteAt:null,quoteStatus:'unavailable',
+  canNotify:false,canTrade:false,verifiedLive:false,volRatio:null,volumeRatio:null,levels:null,
+  missingReason:'缺少同股、同一原始时点的有效行情'};
+}
 function stockMeasurements(row,history,{now=Date.now(),session,withLevels=true}={}){
  const q=quoteObservationView(row,now),day=rawDay(row.quoteAt);
  const data=quoteNumbers(row),minutes=tradingMinutes(row.quoteAt);
@@ -218,4 +232,4 @@ function chartSeries(history,{period='day',code,session,now=Date.now(),end=''}={
  if(evidence.levels)Object.assign(evidence.levels,{period,priceBasis:basis,referenceDay:complete.at(-1).date});
  return {period,rows:bars,...evidence,volumeMAUnit:'shares',priceBasis:basis??null};
 }
-module.exports={stockMeasurements,latestQuote,comparableConflict,quoteNumbers,tradingMinutes,chartSeries};
+module.exports={analysisBarPrice,stockMeasurements,latestQuote,comparableConflict,quoteNumbers,tradingMinutes,chartSeries};

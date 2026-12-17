@@ -25522,8 +25522,7 @@ function handle(req, res, u, body) {
     const currentQuote=detailQuote(code,history,Date.now());
     const out = {
       ok: true, code, name: stockNameOf(code),currentQuote,
-      ...(currentQuote||{price:null,pct:null,quoteAt:null,volRatio:null,levels:null,
-        missingReason:'缺少同股、同一原始时点的有效行情'}),
+      ...(currentQuote||require('./src/core/stock-measurements').analysisBarPrice(code,history,Date.now())),
       historyThrough:tail.at(-1).date,historySource:history.src??null,historyReceivedAt:history.receivedAt??null,
       asOf: tail[tail.length - 1].date,
       ma: { ma5: ma.ma5[ma.ma5.length - 1], ma10: ma.ma10[ma.ma10.length - 1], ma20: ma.ma20[ma.ma20.length - 1], ma60:ma.ma60.at(-1) },
