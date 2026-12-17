@@ -15708,14 +15708,30 @@ function rankedPoolSectors(rows) {
     if(!groups.has(name))groups.set(name,[]);
     groups.get(name).push(row);
   }
-  const ranked=[];
+  const ranked=[],pool=S.ztPool,meta=S.ztReviewPoolMeta;
+  const day=new Date(Date.now()+28800000).toISOString().slice(0,10).replace(/-/g,'');
+  const sameDay=S.ztDay===day&&Array.isArray(pool);
+  const current=new Set(sameDay?pool:[]);
+  const reviewCodes=new Set(Array.isArray(S.ztReviewPool)?S.ztReviewPool.map(x=>x?.code):[]);
+  const complete=sameDay&&meta?.providerComplete===true&&String(meta.tradeDate).replace(/-/g,'')===day&&
+    meta.status==='ready'&&meta.partial===false&&meta.heldSourceRecordCount===0&&
+    Array.isArray(meta.sources)&&meta.sources.length===2&&meta.sources.every(x=>x.status==='available'&&x.providerComplete===true)&&
+    meta.rowCount===pool.length&&meta.uniqueCount===pool.length&&pool.length>0&&
+    reviewCodes.size===pool.length&&new Set(pool.map(x=>x?.code)).size===pool.length&&
+    pool.every(x=>x?.sector&&x.sector!=='未知'&&S.ztBySector?.[x.sector]?.includes(x)&&reviewCodes.has(x.code));
   for(const [name,members] of groups){
     if(!members.every(row=>Number.isFinite(row.pct)))continue;
     const n=members.length,heat=sectorHeat(name)||{},hot=heat.hot===true;
+    if(typeof heat.hot!=='boolean')continue;
+    const rank=Number.isSafeInteger(heat.rank)&&heat.rank>0&&String(S.sectorsDay||'').replace(/-/g,'')===day?heat.rank:null;
+    const group=S.ztBySector?.[name];
+    const matched=sameDay&&Array.isArray(group)&&group.length>0&&group.every(x=>x?.sector===name&&current.has(x));
+    if(hot?!(matched||rank!==null&&rank<=25):!(complete&&rank>25&&!group?.length))continue;
+    const heatEvidence={day,rank,limitCount:matched?group.length:complete?0:null};
     const avgPct=+(members.reduce((sum,row)=>sum+row.pct,0)/n).toFixed(2);
     const secScore=Math.round(n*10+Math.max(0,avgPct)*3+(hot?15:0));
     if(!Number.isSafeInteger(secScore))continue;
-    ranked.push({name,n,avgPct,rank:hot?(heat.rank||null):null,hot,secScore,
+    ranked.push({name,n,avgPct,rank:hot?rank:null,hot,secScore,heatEvidence,
       picks:members.slice(0,4).map(({code,name,score,pct,trend,hitIds})=>
         ({code,name,score,pct,trend,...(hitIds?{hitIds}:{})}))});
   }

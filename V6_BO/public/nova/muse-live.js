@@ -224,7 +224,7 @@ async function diagnostics(host,signal){
    kv([['全市场分页与日线补采轮次',num(d.backoff?.batchWork?.started)],['尚未结束',num(d.backoff?.batchWork?.active)],
     ['受限后等待收尾',num(d.backoff?.batchWork?.draining)],['因受限停止派发',num(d.backoff?.batchWork?.restricted)],
     ['日线批内重复代码',num(d.backoff?.batchWork?.historyDuplicates)],['共用在途请求次数',num(d.backoff?.logicalInflight?.reused)]])+
-   '<p>轮次仅统计进入并发池的批次，不含首页预探。共用次数按本进程全部合并调用统计，不等于节省的网络请求数。</p>'+
+   '<p>轮次仅统计进入并发池的批次，排除首页预探和串行补漏。活动与受限状态也仅统计并发阶段。共用次数按本进程全部合并调用统计，不等于节省的网络请求数。</p>'+
    sources.map(s=>'<details><summary>'+text(s.provider)+' · 排队 '+num(s.queued)+' · 冷却 '+num(s.cooldownLeftMs,' 毫秒')+'</summary>'+
     kv([['运行中',num(s.active)],['最近发起',stamp(s.lastStartAt)],['HTTP 403',num(s.responses403)],['HTTP 429',num(s.responses429)],['累计提交',num(s.measurement?.submitted)],['累计入队',num(s.measurement?.queued)],['调度',num(s.measurement?.dispatched)],
      ['队满或等待超时',num(s.measurement?.queueRejected)],['来源受限拦截',num(s.measurement?.cooldownRejected)],['治理状态异常拦截',num(s.measurement?.stateRejected)],['启动前拒绝',num(s.measurement?.rejectedBeforeStart)],['启动后拒绝',num(s.measurement?.rejectedAfterStart)],
@@ -684,15 +684,20 @@ function poolReceipt(data,def,box){
  detail.innerHTML='<summary>查看来源、快照与扫描范围</summary>'+kv(items)+'<p>来源记录不等于逐股有效覆盖。缺档时不能判作零命中。</p>';
  if(['quant','intraday'].includes(def[0])){
   const groups=data.sectorView;
-  const valid=Array.isArray(groups)&&groups.length>0&&groups.length<=4&&!data.boardFallback&&
+  const valid=Number.isSafeInteger(data.asOf)&&data.asOf>0&&data.asOf<=Date.now()&&Array.isArray(groups)&&groups.length>0&&groups.length<=4&&!data.boardFallback&&
    !data.freezeUnavailable&&data.ok!==false&&!data.locked&&!data.needAuth&&
-   groups.every(g=>typeof g?.name==='string'&&g.name.trim()&&g.name!=='未知'&&
+   groups.every(g=>typeof g?.name==='string'&&g.name.trim()&&!/^(未知|其他|暂无|待核验|行业待核实|未分类|全A|全市场|[-—]+)$/.test(g.name.trim())&&
+    dateOf(g.heatEvidence?.day)&&g.heatEvidence.day===new Date(data.asOf+28800000).toISOString().slice(0,10).replace(/-/g,'')&&
+    (g.heatEvidence.rank===null||Number.isSafeInteger(g.heatEvidence.rank)&&g.heatEvidence.rank>0)&&
+    (g.heatEvidence.limitCount===null||Number.isSafeInteger(g.heatEvidence.limitCount)&&g.heatEvidence.limitCount>=0)&&
+    (g.hot?g.heatEvidence.limitCount>0||g.heatEvidence.rank!==null&&g.heatEvidence.rank<=25:
+      g.heatEvidence.limitCount===0&&g.heatEvidence.rank>25)&&
     Number.isSafeInteger(g.n)&&g.n>0&&Number.isFinite(g.avgPct)&&typeof g.hot==='boolean'&&
     Number.isSafeInteger(g.secScore)&&g.secScore===Math.round(g.n*10+Math.max(0,g.avgPct)*3+(g.hot?15:0)));
   detail.innerHTML+='<h4>板块强度 · '+(def[0]==='quant'?'本轮量化命中':'本轮动量展示样本')+'</h4>'+
    (valid?'<p>仅列板块和涨幅齐备的组，最多四组。组内只数 × 10 ＋ 正平均涨幅百分点 × 3 ＋ 热门加 15，四舍五入。仅反映原批次。</p>'+
      groups.map(g=>'<p>'+text(g.name)+' · '+num(g.n,' 只')+' · 平均涨幅 '+num(g.avgPct,'%')+
-      ' · '+(g.hot?'热门加 15':'未加热门分')+' · 强度 '+num(g.secScore)+'</p>').join(''):
+      ' · '+(g.hot?'热门加 15':'未加热门分')+' · 强度 '+num(g.secScore)+' · 依据日 '+text(g.heatEvidence.day)+' · 资金排名 '+num(g.heatEvidence.rank)+' · 涨停组内 '+num(g.heatEvidence.limitCount,' 只')+'</p>').join(''):
     '<p>缺少可核验的同范围板块评分，暂不排名。需补齐本轮板块、涨幅和热度依据。</p>');
  }
  archiveCheck(detail,def);box.append(detail);
