@@ -51,7 +51,8 @@ test('L01 abnormal movement cache does not publish a superseded stock batch',asy
  const ctx={S,Date:Clock,_abMoveCache:{ts:0,data:null,busy:false},ABMOVE_CACHE_MS:60000,
   A:{isJunkName:()=>false},capTooSmall:()=>false,abMoveThreshold:()=>20,reviewSnapshotFields:()=>({}),sectorOfStock:()=>'',console,
   klineRows:async()=>{calls++;if(advance){advance=false;S.stocks=[{...S.stocks[0],price:12}];S.stocksAt=now-250;S.stocksVersion='c'.repeat(64);}return [{close:10},{close:10},{close:11},{close:12,date:day}];}};
- const scan=vm.runInNewContext(fn[0]+'\nscanAbnormalMove',ctx);
+ const helpers=source.slice(source.indexOf('function abMoveCandidate('),source.indexOf('async function scanAbnormalMove('));
+ const scan=vm.runInNewContext(helpers+fn[0]+'\nscanAbnormalMove',ctx);
  const first=await scan();assert.equal(first.items[0].price,10);assert.equal(first.stockSnapshotVersion,S.stocksVersion);
  assert.equal((await scan()).items[0].price,10);assert.equal(calls,1);
  S.stocks=[{...S.stocks[0],price:11}];S.stocksAt=now-500;S.stocksVersion='b'.repeat(64);

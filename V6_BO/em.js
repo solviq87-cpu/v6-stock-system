@@ -168,10 +168,20 @@ const FULL_MIN_OK = 4000;   // 达到这个条数才认为全量拉取成功（�
 const FULL_MIN_USE = 800;   // 低于这个条数才认为彻底失败
 
 function fetchAllStocks() {
-  return dedup('allStocks', fetchAllStocksOnce);
+  const options=arguments[0];
+  return dedup('allStocks', () => fetchAllStocksOnce(options));
 }
 
 async function fetchAllStocksOnce() {
+  const options=arguments[0];
+  // A verified exchange roster replaces only the undated list request. It
+  // supplies identities, never quotes, an inferred clock or a trading grant.
+  const roster=options?.roster, start=Date.now();
+  const listed=roster?.codes instanceof Set&&roster.codes.size>=FULL_MIN_OK&&roster.codes.size<=6000&&
+    roster.changes?.status!=='differences-pending'&&Number.isSafeInteger(roster.receivedAt)&&roster.receivedAt<=start&&
+    roster.day===new Date(start+28800000).toISOString().slice(0,10)&&
+    roster.day===new Date(roster.receivedAt+28800000).toISOString().slice(0,10)&&
+    [...roster.codes].every(c=>/^\d{6}$/.test(c))?[...roster.codes]:null;
   // ⛔ 2026-10-09 修（用户第4次投诉"市场温度只有2900只"）：
   //    根因 = 东财全A分页盘中约50%随机断连，只拿到~29页≈3190只，而旧代码 FULL_MIN_OK=2500
   //    把这份【部分页】当"全量"接受并写进 universe → 全市场广度永远只有~2900~3200只。
@@ -182,7 +192,7 @@ async function fetchAllStocksOnce() {
   let best = [], lastErr = null, restriction = null;
   // ① 首选：新浪全A（含北交所，全量、稳定）
   try {
-    const s = await fetchAllStocksSina();
+    const s = listed ? [] : await fetchAllStocksSina();
     // This endpoint supplies a security list and undated price observations.
     // Complete coverage does not supply an original quote clock. Keep the
     // list for scope and let the existing independent quote fallback run.
@@ -196,17 +206,21 @@ async function fetchAllStocksOnce() {
   // ② 东财只跑一轮，分页器自带缺页重试。保留两路中覆盖较大的单源快照。
   let eastmoney = [];
   try {
-    eastmoney = (await fetchAllStocksEM()) || [];
-    if (eastmoney.length >= FULL_MIN_OK) return eastmoney;
+    eastmoney = (await fetchAllStocksEM({probeFirst:!!listed&&options?.incremental===true})) || [];
+    if (eastmoney.length >= FULL_MIN_OK && !listed && !options?.incremental) return eastmoney;
     if (eastmoney.length > best.length) best = eastmoney;
   } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction ||= e; lastErr = e; }
   // ③ 腾讯使用已缓存的代码清单补价。资金字段仍以东财原记录为依据。
-  if (best.length || fs.existsSync(UNIVERSE_CACHE)) {
+  if (listed || best.length || fs.existsSync(UNIVERSE_CACHE)) {
     try {
-      const filled = await fetchAllStocksTx(eastmoney, best);
+      const filled = await fetchAllStocksTx(eastmoney, best, options, listed);
       if (filled && filled.length >= FULL_MIN_OK) return filled;
       if (filled && filled.length > best.length) best = filled;
     } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction ||= e; console.error('[em] 腾讯补价失败:', e.message); }
+  }
+  if (listed && best.length < FULL_MIN_USE && !restriction) {
+    try { const rows=await fetchAllStocksSina(); if(rows?.length>best.length)best=rows; }
+    catch(e){ if(e?.code==='MARKET_RESTRICTED')restriction=e; }
   }
   if (best.length >= FULL_MIN_USE) { console.error('[em] 全A仅取到 ' + best.length + ' 只，降级使用'); return best; }
   console.error('[em] 全A全渠道失败:', lastErr ? lastErr.message : '样本不足');
@@ -249,13 +263,24 @@ async function fetchAllStocksEM() {
   let total = 0, cursor = 0, consecutiveFailures = 0, stopped = false;
   const recordPage = (i, j) => {
     if (Array.isArray(j?.data?.diff) && j.data.diff.length) {
-      pages[i] = j.data.diff;
+      const receivedAt=Date.now();
+      pages[i] = j.data.diff.map(row=>normalizeStock(row,{receivedAt}));
       if (j.data.total) total = Math.max(total, j.data.total);
       consecutiveFailures = 0;
     } else if (!total || i < Math.ceil(total / 100)) {
       if (++consecutiveFailures >= 4) stopped = true;
     }
   };
+  // When the day's roster is already known, check the first page before
+  // queuing 5 workers with retries. A dead list endpoint should not occupy
+  // the shared request queue ahead of the prices. Keep normal gap repair
+  // when the supplier actually responds.
+  if(arguments[0]?.probeFirst){
+    const page=await getPaged(EM_PAGE_URL(1),5000,1);
+    recordPage(0,page);
+    if(!pages[0])return [];
+    cursor=1;
+  }
   const worker = async () => {
     while (!stopped) {
       const i = cursor++;
@@ -283,7 +308,9 @@ async function fetchAllStocksEM() {
   }
   const out = [];
   for (const p of pages) if (p) out.push(...p);
-  const rows = out.map(normalizeStock);
+  // Each page has its own receipt. Waiting for page 60 must never renew page 1.
+  const now=Date.now();
+  const rows = out.map(row=>batchQuoteAtPublication(row,now));
   console.error('[em] 东财全A分页：拿到 ' + rows.length + '/' + (total || '?') + ' 条');
   if (rows.length >= FULL_MIN_OK) saveUniverse(rows.map(x => x.code));
   return rows;
@@ -305,7 +332,8 @@ async function fetchAllStocksTx(base, universeRows = base) {
   const hasConflict = row => row?.sourceConflict === true || row?.quoteSourceConflict === true || row?.conflict === true ||
     row?.quoteStatus === 'conflict' || row?.evidenceStatus === 'conflict';
   const supplied = [...(universeRows || []), ...(base || [])].map(row => row?.code).filter(validCode);
-  let codes = [...new Set(supplied)];
+  const options=arguments[2],listed=arguments[3];
+  let codes = [...new Set([...(listed||[]),...supplied])];
   if (codes.length < FULL_MIN_OK) codes = [...new Set([...codes, ...loadUniverse().filter(validCode)])];
   if (codes.length < 1000) return [];
   codes = codes.slice(0, 6000);
@@ -322,7 +350,8 @@ async function fetchAllStocksTx(base, universeRows = base) {
         Number.isFinite(row.pct)) quotes.set(code, row);
   }
   const missing = codes.filter(code => !quotes.has(code));
-  const rows = missing.length ? await fetchBatchSnapshotTx(missing) : [];
+  if(quotes.size&&options?.onBatch)await options.onBatch([...quotes.values()]);
+  const rows = missing.length ? await fetchBatchSnapshotTx(missing,options) : [];
   for (const row of rows || []) if (!quotes.has(row.code)) quotes.set(row.code, row);
   // Retained row stamps never change. Reassess freshness after all batches finish.
   const completedAt = Date.now();
@@ -1508,7 +1537,7 @@ async function fetchAuctionTicks(code, targetTradeDate) {
 // 批量实时快照（自选池用），含主力净流入；东财限流时切换腾讯
 async function fetchBatchSnapshot(codes) {
   const requested = [...new Set(codes)], chosen = new Map();
-  const txAttempted = new Set();
+  const txAttempted = new Set(), fastMonitor=arguments[1]?.monitor===true;
   let lastError, restriction;
   const refresh = now => {
     for (const [code, row] of chosen) {
@@ -1546,7 +1575,7 @@ async function fetchBatchSnapshot(codes) {
     if (!wanted.length) return;
     if (provider === 'tencent') for (const code of wanted) txAttempted.add(code);
     try {
-      const rows = await fetchRows(wanted), now = Date.now();
+      const rows = await fetchRows(wanted,provider==='tencent'&&fastMonitor?{monitor:true}:undefined), now = Date.now();
       refresh(now);
       collect(rows, wanted, now, provider);
     } catch (e) {
@@ -1979,13 +2008,62 @@ async function fetchKlineThs(code, days = 95) {
   }
 }
 
-// 腾讯批量快照（每60只一批）：换手率/市值可直接取
+// Full-market and priority reads share the same governor and physical request
+// coalescing as the legacy 60-code route. No parallel supplier starts here.
+async function collectTencentBlocks(requested,options){
+  const focus=new Set((options.focus||[]).slice(0,220));
+  // Focus symbols finish close to publication. Rotate the rest on successive
+  // sweeps so that an outage does not repeatedly starve the same suffix.
+  const sorted=[...requested].sort(), regular=sorted.filter(c=>!focus.has(c));
+  const offset=Number.isSafeInteger(options.offset)&&options.offset>=0?options.offset%Math.max(1,regular.length):0;
+  const todo=[...regular.slice(offset),...regular.slice(0,offset),...sorted.filter(c=>focus.has(c))];
+  const chosen=new Map();
+  let limit=options.monitor?220:600,consecutive=0,completed=0,lastError;
+  for(let i=0;i<todo.length&&consecutive<4;){
+    const block=todo.slice(i,i+limit);
+    i+=block.length;
+    const read=async codes=>{
+      let rows;
+      try{
+        rows=await fetchBatchSnapshotTx(codes,{wire:true});
+        completed++;
+      }catch(error){
+        if(error?.code==='MARKET_RESTRICTED')throw error;
+        lastError=error;rows=[];
+      }
+      if(!rows.length){consecutive++;return;}
+      consecutive=0;
+      for(const row of rows)chosen.set(row.code,row);
+      if(options.onBatch)await options.onBatch(rows.map(r=>({...r})));
+    };
+    await read(block);
+    const missing=block.filter(c=>!chosen.has(c));
+    if(missing.length&&block.length>60){
+      // Narrow only on a transport failure or a conspicuously truncated page.
+      // A single absent/suspended security must not slow the whole universe.
+      if(missing.length*4>=block.length)limit=limit>220?180:60;
+      for(let j=0;j<missing.length&&consecutive<4;j+=60)await read(missing.slice(j,j+60));
+    }
+  }
+  if(!completed&&lastError)throw lastError;
+  const now=Date.now();
+  return requested.filter(code=>chosen.has(code)).map(code=>{
+    const row=chosen.get(code);
+    return row.sourceConflict?row:batchQuoteAtPublication(row,now);
+  });
+}
+
+// Legacy consumers retain the 60-code contract. Larger governed blocks are
+// opt-in for the original market acquisition and focused monitor only.
 async function fetchBatchSnapshotTx(codes) {
   const requested = [...new Set(codes)], out = [];
+  const options=arguments[1];
+  if(options?.incremental===true||options?.monitor===true)return collectTencentBlocks(requested,options);
+  const wireLimit=options?.wire===true?600:60;
   const wireCodes=[...requested].sort();
   let lastError, completed = 0, consecutiveFailures = 0;
-  for (let i = 0; i < wireCodes.length; i += 60) {
-    const batchCodes = wireCodes.slice(i, i + 60);
+  for (let i = 0; i < wireCodes.length; i += wireLimit) {
+    const batchCodes = wireCodes.slice(i, i + wireLimit);
     try {
       const batch = batchCodes.map(c => txMarket(c) + c).join(',');
       const {bytes,receivedAt}=await requestQuoteBytes(`https://qt.gtimg.cn/q=${batch}`,{withReceipt:true});
@@ -2026,8 +2104,8 @@ async function fetchBatchSnapshotTx(codes) {
       batchQuoteWarn('tencent', batchCodes, classifyNetErr(String(e && e.message || e)));
       // Full-A callers can request thousands of stocks. A provider outage must
       // not turn one failed request into hundreds of serial timeout waits.
-      if (consecutiveFailures >= 4 && i + 60 < wireCodes.length) {
-        batchQuoteWarn('tencent', wireCodes.slice(i + 60), 'consecutive-failures');
+      if (consecutiveFailures >= 4 && i + wireLimit < wireCodes.length) {
+        batchQuoteWarn('tencent', wireCodes.slice(i + wireLimit), 'consecutive-failures');
         break;
       }
     }

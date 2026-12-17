@@ -20,4 +20,39 @@ function eligibleSupplementRows(rows, requestedDay, now = Date.now()) {
   });
 }
 
-module.exports = {eligibleSupplementRows};
+// A sealed quote proves today only. Use the original streak algorithm on
+// previous settled sessions, including one confirmed break and its baseline.
+// The provisional last candle (including a stale intraday close) is irrelevant.
+function supplementStreakEvidence(row,history,day,{previous,derive,now=Date.now()}){
+  const gap=reason=>({limitUpCount:null,streak:null,streakEvidence:null,streakMissingReason:reason});
+  const {aShareCalendarDate}=require('./a-share-calendar');
+  const {dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,dailyProviderRowsValid}=require('./kline-source-continuity');
+  if(!row||row.src!=='derive'||row.sourceConflict||row.simulated||row.mock||row.fixture||
+     row.suspended||row.halt||row.exRights||row.corporateAction||!eligibleSupplementRows([row],day,now).length||
+     aShareCalendarDate(row.quoteAt)!==row.tradeDate||row.priceBasis!=='unadjusted'||
+     !Number.isFinite(row.preClose)||row.preClose<=0)return gap('unverifiedQuote');
+  if(!history?.rows?.length)return gap('missingHistory');
+  if(!['em','tx','ths'].includes(history.src)||history.adjust!=='qfq'||history.frequency!=='1d'||
+     history.rows.at(-1).date>row.tradeDate||!Number.isSafeInteger(history.receivedAt)||
+     history.receivedAt<=0||history.receivedAt>now||aShareCalendarDate(history.receivedAt)>row.tradeDate)return gap('historyBasis');
+  const past=history.rows.at(-1).date===row.tradeDate?history.rows.slice(0,-1):history.rows;
+  const last=past.at(-1);
+  if(!last||last.date!==previous(row.tradeDate))return gap('wrongSession');
+  if(Math.abs(last.close-row.preClose)>=0.005)return gap('previousCloseMismatch');
+  const n=derive(past,row.code,row.name,day);
+  if(!Number.isSafeInteger(n)||n<1||past.length<n+1)return gap('shortHistory');
+  const rows=past.slice(-n-1);
+  if(!dailyKlineMetadataValid(history,{expectedBasis:'qfq',rows})||!dailyProviderRowsValid(rows,now)||
+     !dailyKlineResearchEvidenceValid(history,{rows,observedAt:history.receivedAt,now})||
+     [history,...rows].some(r=>r.code!=null&&r.code!==row.code||r.symbol!=null&&r.symbol!==row.code||
+       r.mock||r.simulated||r.synthetic||r.fixture||r.sourceConflict||r.retracted||r.invalidated||
+       r.halt||r.suspended||r.exRights||r.corporateAction))return gap('unverifiedHistory');
+  for(let i=rows.length-1;i>0;i--){
+    if(rows[i-1].date!==previous(rows[i].date))return gap('sessionGap');
+    if(!Number.isFinite(rows[i].pct)||!(rows[i].volume>0&&rows[i-1].volume>0))return gap('missingDailyInput');
+  }
+  return {limitUpCount:n,streak:n,streakMissingReason:null,
+    streakEvidence:{source:history.src,receivedAt:history.receivedAt,through:last.date,
+      breakDay:rows[1].date,quoteAt:row.quoteAt,quoteSource:row.quoteSource}};
+}
+module.exports = {eligibleSupplementRows,supplementStreakEvidence};

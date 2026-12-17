@@ -1066,15 +1066,20 @@ function buildZTReason({ zt, sectorZT, sectorInflow, sealRatio }) {
   const sa = _nf(z.sealAmount);
   const parts = [];
   // 1. 板块效应
-  if (sectorZT >= 3) parts.push(`【板块】${sec}板块爆发，${sectorZT}只涨停${sectorInflow > 0 ? '、板块主力净流入' + (sectorInflow / 1e8).toFixed(1) + '亿' : ''}，板块效应强`);
+  if (sec==='未知'||!(sectorZT>0)) parts.push('【板块】缺少同板块涨停依据');
+  else if (sectorZT >= 3) parts.push(`【板块】${sec}板块爆发，${sectorZT}只涨停${sectorInflow > 0 ? '、板块主力净流入' + (sectorInflow / 1e8).toFixed(1) + '亿' : ''}，板块效应强`);
   else if (sectorZT === 2) parts.push(`【板块】${sec}板块${sectorZT}只涨停，有一定联动`);
   else parts.push(`【个股】${sec}板块内独苗涨停，个股逻辑为主`);
   // 2. 封板结构
   const sealTxt = sr >= 0.5 ? '封单极坚决' : sr >= 0.2 ? '封单较坚决' : sr >= 0.05 ? '封单一般' : '封单偏弱';
-  const openTxt = z.breakCount > 0 ? `，盘中炸板${z.breakCount}次` : '，全天未开板';
-  parts.push(`【封板】封单${fmtWan(sa)}（占成交额${(sr * 100).toFixed(0)}%，${sealTxt}）${openTxt}`);
-  // 3. 连板结构
-  parts.push(`【结构】${z.limitUpCount > 1 ? z.limitUpCount + '连板（空间高度股）' : '首板（低位启动）'}，换手${to.toFixed(1)}%${to < 3 ? '（缩量加速）' : to > 25 ? '（巨量分歧）' : '（换手充分）'}`);
+  const openTxt = z.breakCount===0 ? '，全天未开板' :
+    Number.isSafeInteger(z.breakCount)&&z.breakCount>0 ? `，盘中炸板${z.breakCount}次` : '，开板次数未取得';
+  const detail=Number.isFinite(sealRatio)&&sealRatio>=0?`（占成交额${(sr * 100).toFixed(0)}%，${sealTxt}）`:'';
+  parts.push(`【封板】封单${Number.isFinite(z.sealAmount)&&z.sealAmount>=0?fmtWan(sa)+detail:'未取得'}${openTxt}`);
+  const level=z.limitUpCount>1?z.limitUpCount+'连板（空间高度股）':z.limitUpCount===1?'首板（低位启动）':'板位未核实';
+  const turn=Number.isFinite(z.turnover)&&z.turnover>=0?
+    `${to.toFixed(1)}%${to < 3 ? '（缩量加速）' : to > 25 ? '（巨量分歧）' : '（换手充分）'}`:'未取得';
+  parts.push(`【结构】${level}，换手${turn}`);
   return parts.join('；');
 }
 const fmtWan = v => v >= 1e8 ? (v / 1e8).toFixed(1) + '亿' : (v / 1e4).toFixed(0) + '万';
