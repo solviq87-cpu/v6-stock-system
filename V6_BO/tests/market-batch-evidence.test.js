@@ -89,3 +89,60 @@ test('retained closing quotes veto inconsistent prices, bases and volumes withou
  assert.equal(q.canNotify,false);
  assert.equal(k.rows.at(-1).reportedVolumeShares,9970);
 });
+
+test('publication age separates late arrivals, queue expiry, missing receipts and off-roster symbols',()=>{
+ const roster={codes:new Set(['600000','600001','600002','600003','600004']),day:'2026-11-16',receivedAt:at};
+ const rows=[quote(),quote('600001',{quoteAt:at-15001,quoteFreshness:'stale'}),
+   quote('600002',{quoteAt:at-15000,quoteFreshness:'stale'}),
+   quote('600003',{quoteAt:at-16000,receivedAt:null}),
+   quote('600005'),quote('600006',{sourceConflict:true})];
+ const {result:r}=stage().commit(rows,version,at+15000,roster);
+ assert.deepEqual(r.expiry,{beforeReceipt:1,afterReceipt:1,unclassified:1});
+ assert.equal(r.staleAtPublication,3);
+ assert.equal(r.withinWindowAtPublication,2);
+ assert.equal(r.listingWithinWindow,1);
+ assert.equal(r.listings.missing,1);
+ assert.equal(r.fullMarketCertified,false);
+});
+
+test('queued work cannot follow later mutation of the same quote object or a revised unit contract',async()=>{
+ const rows=[quote('600000'),quote('600001'),quote('600002'),quote('600003')];
+ const work=stage();
+ const pending=work.onBatch(rows);
+ rows[0].price=12;
+ await pending;
+ await work.finish();
+ rows[1].volume=101;
+ rows[2].sharesPerLot=10;
+ const {result,prepared}=work.commit(rows,version,at);
+ assert.equal(result.assessedInBatches,1);
+ assert.deepEqual([...prepared.keys()],['600003']);
+});
+
+test('a relabelled prior-day roster or numeric identity cannot define same-day coverage',()=>{
+ const roster={codes:new Set(['600000']),day:'2026-11-16',receivedAt:at};
+ for(const patch of [{receivedAt:at-86400000},{codes:new Set([600000])},{changes:{status:'differences-pending'}}]){
+  const {result}=stage().commit([quote()],version,at,{...roster,...patch});
+  assert.equal(result.listings,null);
+  assert.equal(result.listingWithinWindow,undefined);
+ }
+ const {result}=stage().commit([quote(600000)],version,at,roster);
+ assert.equal(result.listings.missing,1);
+ assert.equal(result.withinWindowAtPublication,0);
+});
+
+test('concurrent batch callbacks serialize history reads and finish waits for both',async()=>{
+ let readers=0,peak=0;
+ const work=stage({readHistory:async()=>{
+  peak=Math.max(peak,++readers);
+  await new Promise(resolve=>setImmediate(resolve));
+  readers--;
+  return new Map();
+ }});
+ const rows=[quote(),quote('600001')];
+ await Promise.all(rows.map(q=>work.onBatch([q])));
+ await work.finish();
+ assert.equal(peak,1);
+ assert.equal(readers,0);
+ assert.equal(work.commit(rows,version,at).result.assessedInBatches,2);
+});

@@ -2019,32 +2019,37 @@ async function collectTencentBlocks(requested,options){
   const todo=[...regular.slice(offset),...regular.slice(0,offset),...sorted.filter(c=>focus.has(c))];
   const chosen=new Map();
   let limit=options.monitor?220:600,consecutive=0,completed=0,lastError;
+  const sparse=[];
+  const read=async codes=>{
+    let rows;
+    try{
+      rows=await fetchBatchSnapshotTx(codes,{wire:true});
+      completed++;
+    }catch(error){
+      if(error?.code==='MARKET_RESTRICTED')throw error;
+      lastError=error;rows=[];
+    }
+    if(!rows.length){consecutive++;return;}
+    consecutive=0;
+    for(const row of rows)chosen.set(row.code,row);
+    if(options.onBatch)await options.onBatch(rows.map(r=>({...r})));
+  };
   for(let i=0;i<todo.length&&consecutive<4;){
     const block=todo.slice(i,i+limit);
     i+=block.length;
-    const read=async codes=>{
-      let rows;
-      try{
-        rows=await fetchBatchSnapshotTx(codes,{wire:true});
-        completed++;
-      }catch(error){
-        if(error?.code==='MARKET_RESTRICTED')throw error;
-        lastError=error;rows=[];
-      }
-      if(!rows.length){consecutive++;return;}
-      consecutive=0;
-      for(const row of rows)chosen.set(row.code,row);
-      if(options.onBatch)await options.onBatch(rows.map(r=>({...r})));
-    };
     await read(block);
     const missing=block.filter(c=>!chosen.has(c));
-    if(missing.length&&block.length>60){
-      // Narrow only on a transport failure or a conspicuously truncated page.
-      // A single absent/suspended security must not slow the whole universe.
-      if(missing.length*4>=block.length)limit=limit>220?180:60;
-      for(let j=0;j<missing.length&&consecutive<4;j+=60)await read(missing.slice(j,j+60));
+    if(!missing.length||block.length<=60)continue;
+    // One absent security per page used to add a round trip to every
+    // page. Pool sparse retries only for full sweeps, never for monitors.
+    if(missing.length*4<block.length&&options.incremental&&!options.monitor){
+      sparse.push(...missing);
+      continue;
     }
+    if(missing.length*4>=block.length)limit=limit>220?180:60;
+    for(let j=0;j<missing.length&&consecutive<4;j+=60)await read(missing.slice(j,j+60));
   }
+  for(let j=0;j<sparse.length&&consecutive<4;j+=60)await read(sparse.slice(j,j+60));
   if(!completed&&lastError)throw lastError;
   const now=Date.now();
   return requested.filter(code=>chosen.has(code)).map(code=>{

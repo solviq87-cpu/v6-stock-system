@@ -399,3 +399,13 @@ test('the priority monitor uses bounded batches independently of the market swee
   assert.equal(rows.length,221);
   assert.deepEqual(h.wireCalls.map(r=>r.length),[220,1]);
 });
+
+test('a full sweep coalesces scattered omissions without re-reading successful symbols',async()=>{
+  const wanted=codes(1800);
+  const h=harness({rawTx:async(part,clock)=>Buffer.from(
+    (part.length===600?part.slice(1):part).map(c=>wire(c,clock.now())).join('\n'))});
+  const result=await h.api.fetchBatchSnapshotTx(wanted,{incremental:true});
+  assert.deepEqual(h.wireCalls.map(a=>a.length),[600,600,600,3]);
+  assert.deepEqual(h.wireCalls.at(-1),[wanted[0],wanted[600],wanted[1200]]);
+  assert.deepEqual(Array.from(result,r=>r.code),wanted);
+});

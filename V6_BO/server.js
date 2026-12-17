@@ -25665,14 +25665,19 @@ function handle(req, res, u, body) {
   if (p === '/api/search' && req.method === 'GET') {
     const q = String(u.searchParams.get('q') || '').trim();
     if (!q) return json(res, { ok: true, items: [] });
-    const ql = q.toLowerCase();
+    const ql = q.toLowerCase(),searchAt=Date.now();
     const seen = new Set(); const items = [];
     const src = [...(S.stocks || []), ...(S.ztPool || [])];
     for (const s of src) {
       if (!s || !s.code) continue;
       const code = String(s.code), name = s.name || '';
       const hit = code.indexOf(ql) >= 0 || name.toLowerCase().indexOf(ql) >= 0;
-      if (hit && !seen.has(code)) { seen.add(code); items.push({ code, name, price: s.price != null ? s.price : null, pct: s.pct != null ? s.pct : null }); }
+      if (hit && !seen.has(code)) {
+        seen.add(code);
+        // Never attach a pool price to the time of a different observation.
+        const currentQuote=detailQuote(code,null,searchAt);
+        items.push({code,name,price:currentQuote?.price??null,pct:currentQuote?.pct??null,currentQuote});
+      }
       if (items.length >= 15) break;
     }
     return json(res, { ok: true, items });

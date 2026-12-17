@@ -7,7 +7,7 @@ const {createRuleChecks}=require('./radar-rule-execution');
 const {PATTERNS}=require('./radar-pattern-execution');
 
 const identity=['code','quoteAt','receivedAt','quoteSource','priceBasis','price','pct','volume','volumeUnit',
- 'amount','amountUnit','turnover','name','preClose','open','high','low','speed','floatCap','mktcap','tradable','suspended','halt'];
+ 'sharesPerLot','volumeShares','amount','amountUnit','amountMethod','turnover','name','preClose','open','high','low','speed','floatCap','mktcap','tradable','suspended','halt'];
 function sameTick(a,b){return a&&b&&identity.every(k=>a[k]===b[k]);}
 function summarizeChecks(checks){
  const rows=checks?.patternChecks;
@@ -56,39 +56,58 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
  // A failed optional evaluation is reported, never interpreted as no matches.
  let pending=Promise.resolve();
  async function onBatch(rows){
-  await pending;
-  pending=inspect(rows).catch(()=>{errors++;});
+  // Capture scalar observations before yielding. A reused caller buffer
+  // must not silently rewrite the evidence of an earlier computation.
+  const snapshot=rows.map(row=>({...row}));
+  const previous=pending;
+  pending=previous.then(()=>inspect(snapshot)).catch(()=>{errors++;});
+  await previous;
  }
  function commit(rows,version,at,roster){
   const patterns=PATTERNS.map(({id,version})=>({id,version,checked:0,hits:0}));
   const result={snapshotVersion:version,startedAt,publishedAt:at,firstReceivedAt,lastReceivedAt,batches,errors,
    received:rows.length,distinct:0,duplicateCodes:0,withinWindowAtPublication:0,staleAtPublication:0,
-   unknownAtPublication:0,assessedInBatches:0,reusedInBatches:0,excluded:0,insufficient:0,completed:0,
+   unknownAtPublication:0,expiry:{beforeReceipt:0,afterReceipt:0,unclassified:0},assessedInBatches:0,reusedInBatches:0,excluded:0,insufficient:0,completed:0,
    matchedStocks:0,matchedChecks:0,patterns,fullMarketCertified:false,canTrade:false,canNotify:false};
   // A dated receipt of per-batch decisions only. It does not replace the
   // live move pool, authorize a message or imply simultaneous coverage.
   if(movement)result.movement={candidates:0,evaluated:0,hits:null,missingByReason:{}};
   const groups=new Map(),prepared=new Map();
   for(const row of rows){
-   if(!/^\d{6}$/.test(row?.code))continue;
+   if(typeof row?.code!=='string'||!/^\d{6}$/.test(row.code))continue;
    groups.set(row.code,groups.has(row.code)?null:row);
   }
   result.distinct=groups.size;
   const day=new Date(at+28800000).toISOString().slice(0,10);
   if(roster?.day===day&&roster.changes?.status!=='differences-pending'&&roster.codes instanceof Set&&
-    roster.codes.size&&Number.isSafeInteger(roster.receivedAt)&&roster.receivedAt>0&&roster.receivedAt<=at){
+    roster.codes.size&&roster.codes.size<=6000&&Number.isSafeInteger(roster.receivedAt)&&roster.receivedAt>0&&
+    roster.receivedAt<=at&&new Date(roster.receivedAt+28800000).toISOString().slice(0,10)===day&&
+    [...roster.codes].every(code=>typeof code==='string'&&/^\d{6}$/.test(code))){
    let covered=0;
    for(const code of roster.codes)if(groups.get(code))covered++;
    result.listings={day,receivedAt:roster.receivedAt,expected:roster.codes.size,covered,
      missing:roster.codes.size-covered};
   }else result.listings=null;
+  if(result.listings)result.listingWithinWindow=0;
   for(const [code,row] of groups){
    if(!row){result.duplicateCodes++;continue;}
    const view=quoteObservationView(row,at);
-   if(view.quoteStatus==='recent-unverified'&&!view.missingReason)result.withinWindowAtPublication++;
+   if(view.quoteStatus==='recent-unverified'&&!view.missingReason){
+    result.withinWindowAtPublication++;
+    if(result.listings&&roster.codes.has(code))result.listingWithinWindow++;
+   }
    else if(view.quoteStatus==='stale'||row.quoteFreshness==='stale'&&retainableQuote(row)&&
       view.quoteAgeMs>QUOTE_NOTIFY_MAX_AGE_MS&&view.receivedAt>=view.quoteAt&&view.receivedAt<=at&&
-      view.quoteSource&&Number.isFinite(row.price)&&row.price>0&&(!row.tradeDate||row.tradeDate===view.tradeDate))result.staleAtPublication++;
+      view.quoteSource&&Number.isFinite(row.price)&&row.price>0&&(!row.tradeDate||row.tradeDate===view.tradeDate)){
+    result.staleAtPublication++;
+    // Receipt lag includes transport. Do not attribute network time to
+    // the provider, or midnight rollover to a slow scan.
+    const {quoteAt,receivedAt,tradeDate}=view;
+    if(!quoteAt||!receivedAt||receivedAt<quoteAt||receivedAt>at||tradeDate!==day||
+       !retainableQuote(row)||view.quoteAgeMs<=QUOTE_NOTIFY_MAX_AGE_MS)result.expiry.unclassified++;
+    else if(receivedAt-quoteAt>QUOTE_NOTIFY_MAX_AGE_MS)result.expiry.beforeReceipt++;
+    else result.expiry.afterReceipt++;
+   }
    else result.unknownAtPublication++;
    const saved=staged.get(code);
    const usable=saved&&saved.at<=at&&sameTick(saved.q,row)&&retainableQuote(row);
