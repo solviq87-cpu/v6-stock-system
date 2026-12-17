@@ -513,3 +513,51 @@ test('observation-only conflict witnesses expire during the remaining fallback r
  assert.equal((await h.api.fetchBatchSnapshot(['000001','000002'])).length,0);
  assert.deepEqual(h.backupCalls,[['000002']]);
 });
+
+test('monitor forwards disputed source endpoints even on failure or successful repair without leaking prices',async()=>{
+ const {createFastStockMoves}=require('../src/core/fast-stock-moves');
+ const code='000001',codes=[code];
+ for(const scenario of ['base','end','repair','failure','different-time','different-provider']){
+  const observe=createFastStockMoves(),source=scenario==='different-provider'?'tencent':'eastmoney';
+  observe(codes,[quote(code,start-5000,{quoteSource:source})],start-5000);
+  assert.equal(observe(codes,[quote(code,start,{quoteSource:source,price:11})],start).count,1);
+  const disputed=scenario==='base'?start-5000:scenario==='different-time'?start-2000:start;
+  const h=harness({now:start+1000,primary:async()=>[quote(code,disputed),quote(code,disputed,{price:12})],
+   secondary:async()=>{
+    if(scenario==='failure')throw Error('fixture unavailable');
+    return scenario==='repair'?[quote(code,start+1000,{quoteSource:'tencent'})]:[];
+   }});
+  const timing={monitor:true,rejected:new Map(),conflictTicks:[]};
+  let rows=[];
+  if(scenario==='failure')await assert.rejects(h.api.fetchBatchSnapshot(codes,timing));
+  else rows=await h.api.fetchBatchSnapshot(codes,timing);
+  const result=observe(codes,rows,start+1000,{...timing,failed:scenario==='failure'});
+  assert.equal(result.recentItems.length,scenario.startsWith('different-')?1:0,scenario);
+  assert.equal(result.observed,scenario==='repair'?1:0);
+  assert.deepEqual(plain(timing.conflictTicks),[{code,quoteAt:disputed,quoteSource:'eastmoney'}]);
+  assert.equal(JSON.stringify(result).includes('conflictTicks'),false);
+ }
+});
+
+test('source correction survives latest-per-code reduction and expiration on both monitor suppliers',async()=>{
+ const code='000001',codes=[code],base=start-5000;
+ for(const quoteSource of ['eastmoney','tencent'])for(const elapsed of [1000,11000]){
+  const now=start+elapsed,conflictTicks=[];
+  const h=harness({now,primary:async()=>quoteSource==='tencent'?[]:[
+   quote(code,now),quote(code,base,{receivedAt:now}),quote(code,base,{receivedAt:now,price:12})],
+   rawTx:()=>Buffer.from([wire(code,now),wire(code,base),wire(code,base,{3:12})].join('\n'))});
+  const rows=await h.api.fetchBatchSnapshot(codes,{monitor:true,conflictTicks});
+  assert.equal(rows[0].quoteAt,now);
+  assert.deepEqual(plain(conflictTicks),[{code,quoteAt:base,quoteSource}]);
+ }
+});
+
+test('expiry while waiting for another Tencent block is not a source correction',async()=>{
+ const requested=codes(221),conflictTicks=[];
+ const h=harness({rawTx:(part,clock,index)=>{
+  if(index===1)clock.advance(16000);
+  return Buffer.from(part.map(code=>wire(code,clock.now())).join('\n'));
+ }});
+ const rows=await h.api.fetchBatchSnapshot(requested,{monitor:true,conflictTicks});
+ assert.equal(rows.length,1);assert.equal(conflictTicks.length,0);
+});

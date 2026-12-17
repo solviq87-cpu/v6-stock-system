@@ -1734,6 +1734,7 @@ async function fetchBatchSnapshot(codes) {
   // A second provider repeating an already disputed instant is not a repair.
   // Keep this clock local to the acquisition, including the read-only fallback.
   const disputedAt=new Map(),observationsOnly=new Map();
+  const conflictTicks=fastMonitor?arguments[1]?.conflictTicks:null;
   const conflictOf=row=>row.sourceConflict===true||row.quoteSourceConflict===true||row.conflict===true||
     row.quoteStatus==='conflict'||row.evidenceStatus==='conflict'||row.quoteMissingReason==='conflicting-quote-evidence';
   const reject=(row,conflict=false,provider=row.quoteSource)=>{
@@ -1758,13 +1759,32 @@ async function fetchBatchSnapshot(codes) {
     }
   };
   const missing = () => requested.filter(code => !chosen.has(code));
+  const evidenceFields = ['price','preClose','pct','open','high','low','volume','amount','turnover','mktcap','floatCap','speed','mainPct','mainInflow','priceBasis','volumeUnit','amountUnit','canTrade','canNotify'];
+  // This index is local to one monitor request. Record corrections before
+  // latest-per-code reduction, even when an endpoint is no longer live.
+  const endpoints=Array.isArray(conflictTicks)?new Map():null;
+  // Permissions expire between wire receipt and aggregate publication.
+  // Do not mistake that local revocation for a provider correction.
+  const originalFields=evidenceFields.filter(k=>k!=='canTrade'&&k!=='canNotify');
+  const noteEndpoint=(row,provider)=>{
+    if(!endpoints||provider==='research'||row.quoteSource!==provider||
+       !['recent-unverified','stale'].includes(row.quoteFreshness)||
+       ['synthetic','simulated','mock','fixture','testSample'].some(k=>row[k]===true))return;
+    const {code,quoteAt}=row,key=provider+'|'+code+'|'+quoteAt;
+    const prior=endpoints.get(key);
+    if(prior===null)return;
+    if(conflictOf(row)||prior&&originalFields.some(k=>!Object.is(row[k]??null,prior[k]??null))){
+      conflictTicks.push({code,quoteAt,quoteSource:provider});
+      endpoints.set(key,null);
+    }else if(!prior)endpoints.set(key,row);
+  };
   const collect = (rows, wanted, now, provider) => {
     if (!Array.isArray(rows)) return;
     const allowed = new Set(wanted), observations = new Map();
-    const evidenceFields = ['price','preClose','pct','open','high','low','volume','amount','turnover','mktcap','floatCap','speed','mainPct','mainInflow','priceBasis','volumeUnit','amountUnit','canTrade','canNotify'];
     for (const row of rows) {
       if (!row || !allowed.has(row.code)) continue;
       const current = batchQuoteAtPublication(row, now);
+      noteEndpoint(current,provider);
       if (current.quoteFreshness !== 'recent-unverified') {if(provider!=='research')reject(current,false,provider);continue;}
       // A wrong source label cannot establish recovery of the primary route.
       const blocked = provider !== 'research' && current.quoteSource !== provider ||
@@ -1807,7 +1827,7 @@ async function fetchBatchSnapshot(codes) {
     if(quality)for(const code of wanted)quality[provider].set(code,'noRow');
     if (provider === 'tencent') for (const code of wanted) txAttempted.add(code);
     try {
-      const rows = await fetchRows(wanted,provider==='tencent'&&fastMonitor?{monitor:true}:undefined), now = Date.now();
+      const rows = await fetchRows(wanted,provider==='tencent'&&fastMonitor?{monitor:true,noteEndpoint:endpoints?noteEndpoint:undefined}:undefined), now = Date.now();
       refresh(now);
       collect(rows, wanted, now, provider);
     } catch (e) {
@@ -2279,7 +2299,7 @@ async function collectTencentBlocks(requested,options){
     const startedAt=Date.now();
     let rows,failed=false;
     try{
-      rows=await fetchBatchSnapshotTx(codes,{wire:true});
+      rows=await fetchBatchSnapshotTx(codes,{wire:true,noteEndpoint:options.noteEndpoint});
       completed++;
     }catch(error){
       if(error?.code==='MARKET_RESTRICTED'){
@@ -2385,6 +2405,7 @@ async function fetchBatchSnapshotTx(codes) {
   const evidenceFields = ['price','preClose','pct','open','high','low','volume','amount','turnover','mktcap','floatCap'];
   for (const row of out) {
     const current = batchQuoteAtPublication(row, now), entry = selected.get(row.code), previous = entry?.row;
+    options?.noteEndpoint?.(current,'tencent');
     if (!previous || priority(current) > priority(previous) ||
         (priority(current) === priority(previous) && originalTime(current) > originalTime(previous))) selected.set(row.code, {row:current,conflict:false});
     else if (priority(current) === priority(previous) && originalTime(current) === originalTime(previous) &&

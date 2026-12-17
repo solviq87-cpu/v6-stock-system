@@ -202,3 +202,17 @@ test('采集层丢弃的时效证据按公私名册投影且不覆盖成功报�
  assert.equal(r.cadence.noRow+r.cadence.conflict+r.cadence.staleAtReceipt,0);
  assert.equal(JSON.stringify(r).includes('600000'),false);
 });
+
+test('撤回旧源线索只计一次且不重置另一来源的新窗口',()=>{
+ const observe=createFastStockMoves(),code=codes[0];
+ observe(codes,[row(base,100)],base+500);
+ observe(codes,[row(base+5000,102)],base+5500);
+ observe(codes,[row(base+6000,100,{quoteSource:'eastmoney'})],base+6500);
+ const conflictTicks=[base,base+5000].map(quoteAt=>({code,quoteSource:'tencent',quoteAt}));
+ const updated=observe(codes,[row(base+11000,102,{quoteSource:'eastmoney'})],base+11500,{conflictTicks});
+ assert.equal(updated.comparable,1);
+ assert.equal(updated.items[0].quoteSource,'eastmoney');
+ assert.equal(updated.cadence.retractedClues,1);
+ assert.equal(updated.cadence.conflict,0);
+ assert.equal(observe(codes,[],base+12500,{conflictTicks}).cadence.retractedClues,0);
+});

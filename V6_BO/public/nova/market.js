@@ -766,6 +766,7 @@ export function fastMovesPanel(state,ctx,auctionOnly,expanded){
   h('p',{},'同一时段相邻两轮完成间隔 '+(c.intervalMs===null?'未知':c.intervalMs+' 毫秒')+'。同股同源报价须前进，报价间隔、本轮报价年龄和两轮完成间隔均不超过 5 秒。'),
   h('p',{},'有效报价中，重复时点 '+c.unchanged+'，间隔超标 '+c.longInterval+'，其余不可比较或不符合 '+c.unpaired+'。其中报价年龄超过 5 秒 '+c.overAge+'（不重复计数）。'),
   h('p',{},'未返回 '+c.noRow+'，重复行 '+c.duplicate+'，冲突 '+c.conflict+'，到达已超 15 秒 '+c.staleAtReceipt+'，等待后超 15 秒 '+c.expiredWaiting+'，其余无效 '+c.invalid+'。'),
+  h('p',{},'本轮因同源端点冲突或更正撤回的历史涨速线索 '+(valid(c.retractedClues)&&c.retractedClues<=data.requested?c.retractedClues+' 条':'未知')+'。'),
   h('small',{},'按本轮请求名册统计，未包含排队未入选的证券。轮次空档不能直接推断漏扫次数或设备送达。')):
   h('p',{class:'fy-muted'},'缺少可核实的 5 秒采样记录，无法判断本轮监控时效。');
  const status=(cached?'历史观察 · ':'')+dayLabel(data.tradeDate)+' · '+dateTime(data.checkedAt);

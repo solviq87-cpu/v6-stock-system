@@ -20,7 +20,7 @@ function phaseAt(at){
 function createFastStockMoves(){
  const history=new Map(),recent=new Map(),sessions=new Map();
  let day='',lastCheckedAt=null;
- function observe(codes,rows,now,{startedAt=now,failed=false,rejected:upstream=null}={}){
+ function observe(codes,rows,now,{startedAt=now,failed=false,rejected:upstream=null,conflictTicks=[]}={}){
   const phase=phaseAt(now),tradeDate=aShareCalendarDate(now),observations=new Map(),seen=new Set(),duplicates=new Set();
   const requested=new Set(codes),items=[];
   // A regressed local clock cannot retain observations or counts from its future.
@@ -31,26 +31,35 @@ function createFastStockMoves(){
   // attribute a gap to a particular skipped job without a scheduler receipt.
   const intervalMs=phase&&day===tradeDate&&lastCheckedAt!==null&&now>=lastCheckedAt&&
    aShareCalendarDate(lastCheckedAt)===tradeDate&&phaseAt(lastCheckedAt)===phase?now-lastCheckedAt:null;
-  const cadence={targetMs:TARGET_MS,intervalMs,noRow:0,duplicate:0,conflict:0,invalid:0,
+  const cadence={targetMs:TARGET_MS,intervalMs,retractedClues:0,noRow:0,duplicate:0,conflict:0,invalid:0,
    staleAtReceipt:0,expiredWaiting:0,overAge:0,unchanged:0,longInterval:0,withinTarget:0,unpaired:0};
   const rejected=new Map();
   lastCheckedAt=now;
   let comparable=0;
-  if(phase)for(const row of rows){
-   if(!requested.has(row?.code))continue;
-   const proof=quoteUseEligibility(row,now);
+  function invalidate(row,proof){
    // An exact-source correction to either endpoint invalidates that clue.
    // Inspect even duplicate rows; ordinary missing/failed data or another
    // supplier's quote does not retroactively disprove a recorded observation.
    const contradicted=(at,price)=>row.quoteAt===at&&
-    (proof.missingReason==='conflicting-quote-evidence'||proof.canNotify&&row.price!==price);
+    (!proof||proof.missingReason==='conflicting-quote-evidence'||proof.canNotify&&row.price!==price);
    const prior=recent.get(row.code),window=history.get(row.code);
-   if(prior&&prior.quoteSource===row.quoteSource&&
+   if(prior&&prior.phase===phase&&prior.quoteSource===row.quoteSource&&
       (contradicted(prior.quoteAt,prior.price)||contradicted(prior.baseAt,prior.basePrice))){
-    recent.delete(row.code);history.delete(row.code);
-   }else if(window&&window.source===row.quoteSource&&window.points.some(p=>contradicted(p.at,p.price))){
+    recent.delete(row.code);cadence.retractedClues++;
+   }
+   if(window&&window.source===row.quoteSource&&window.points.some(p=>contradicted(p.at,p.price))){
     history.delete(row.code);
    }
+  }
+  // The provider layer withholds disputed rows from live consumers.
+  // Only a matching source and endpoint can retract a retained clue.
+  if(phase)for(const tick of conflictTicks){
+   if(requested.has(tick?.code)&&Number.isSafeInteger(tick.quoteAt)&&tick.quoteAt<=now)invalidate(tick,null);
+  }
+  if(phase)for(const row of rows){
+   if(!requested.has(row?.code))continue;
+   const proof=quoteUseEligibility(row,now);
+   invalidate(row,proof);
    if(seen.has(row.code)){duplicates.add(row.code);continue;}
    seen.add(row.code);
    if(proof.canNotify&&proof.tradeDate===tradeDate&&phaseAt(proof.quoteAt)===phase)observations.set(row.code,row);
