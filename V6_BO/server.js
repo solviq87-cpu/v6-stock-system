@@ -28526,13 +28526,13 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   }
   // kf 轮：「洗盘趋势」模块数据源——当日回调但主力（大单）未撤 + K线 washVsDistribute 判定
   // ⛔ 仅开发者可见（与盘中强势不同：盘中强势对只读开放，本卡片数据含操作向判定，收回开发者）
-  if (p === '/api/wash-trend') {
+  if (p === '/api/wash-trend' || p === '/api/wash-trend/published') {
     if (!isEditorReq(req)) return json(res, { locked: true, note: '洗盘趋势仅开发者可见' });
     const force = (u.searchParams.get('force') === '1') || (req.method === 'POST');
     const max = Math.min(30, Math.max(1, +(u.searchParams.get('max') || 12)));   // kt：默认展示 10→12 治池小
     const board = ['main', 'gem'].includes(u.searchParams.get('board')) ? u.searchParams.get('board') : 'all';
     if(archiveOnly)return replyArchive('wash');
-    if(u.searchParams.has('publishedOnly')){
+    if(p==='/api/wash-trend/published'||u.searchParams.has('publishedOnly')){
       res.setHeader('Cache-Control','private, no-store');
       if(req.method!=='GET')return json(res,{ok:false,error:'已发布结果仅供读取'});
       const session=marketDisplaySession();

@@ -440,7 +440,7 @@ function archiveCheck(detail,def){
 function poolReceipt(data,def,box){
  if(!def[3].startsWith('/api/'))return;
  const flag=x=>x===true?'是':x===false?'否':'未知';
- const items=[['来源',text(def[3])],['归档日',text(dateOf(data.snapshotDay))],['冻结',flag(data.marketFrozen)],
+ const items=[['来源',text(def[3]+(data.publishedOnly?'/published':''))],['归档日',text(dateOf(data.snapshotDay))],['冻结',flag(data.marketFrozen)],
   ['保留快照',flag(data.snapshotRetained)],['未获得归档',flag(data.freezeUnavailable)],['板块回退',flag(data.boardFallback)],
   ['来源声明数量',num(data.count)],['说明',text(data.note||data.error)]];
  if(def[0]==='quant'){
@@ -526,7 +526,7 @@ async function readPool(){
    if(!data){box.textContent='收盘快照未包含此池，未触发主动扫描。';return}
   }else{
    poolFlight=new AbortController();
-   data=await api(path+(id==='matches'?'?limit=50':id==='wash'?'?publishedOnly=1&board=all&max=30':'?board=all&max=50'),{signal:poolFlight.signal,timeoutMs:60000});
+   data=await api(path+(id==='matches'?'?limit=50':id==='wash'?'/published?board=all&max=30':'?board=all&max=50'),{signal:poolFlight.signal,timeoutMs:60000});
    if(turn!==request)return;
   }
   // Restore only the single last page set, and only after checking the

@@ -450,7 +450,7 @@ test('published wash read never starts the producer, even on a miss, forced requ
    }
   },0);
  `);
- const url='/api/wash-trend?publishedOnly=1&force=1';
+ const url='/api/wash-trend/published?force=1';
  for(const board of ['all','gem']){
   const r=await f.request(url+'&board='+board);
   assert.equal(r.body.status,'not-ready');assert.equal(r.body.count,undefined);
