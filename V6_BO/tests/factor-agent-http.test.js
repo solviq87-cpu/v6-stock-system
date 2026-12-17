@@ -98,6 +98,9 @@ test('research agent status and public factor computation require editor rights 
   assert.equal((await request(port,'/api/research/observe-stock',editor)).status,405);
   assert.equal((await request(port,'/api/research/observe-stock',editor,{symbol:'bad'})).status,422);
   assert.equal((await request(port,'/api/research/stock-observations?symbol=600000&provider=auto',editor)).status,400);
+  for(const suffix of ['&symbol=600001','&provider=tencent','&code=600001'])
+    assert.equal((await request(port,'/api/research/stock-observations?symbol=600000&provider=eastmoney'+suffix,editor)).status,400);
+  assert.equal((await request(port,'/api/research/observe-stock',editor,{symbol:'600000',code:'600001'})).status,400);
   const observed=await request(port,'/api/research/observe-stock',editor,{symbol:'600000',provider:'eastmoney',historyDays:3});
   assert.equal(observed.status,200);assert.equal(observed.body.result.status,'captured',JSON.stringify(observed.body.result.history?.errors));assert.equal(observed.body.result.stock.bars.length,3);
   assert.equal(observed.body.result.stock.bars[0].volume,10000);assert.equal(observed.body.result.stock.bars[0].suspended,undefined);

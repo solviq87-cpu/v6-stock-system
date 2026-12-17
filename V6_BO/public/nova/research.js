@@ -184,6 +184,10 @@ function workbench(ctx,title,description,inputs=[]){
       try{const data=await read({current:()=>current(turn)});if(!current(turn))return;const next=JSON.stringify(data);
         if(displayedAction!==button||!(options.auto||options.archive)||next!==fingerprint||!output.firstChild){output.replaceChildren(options.render?options.render(data):renderReport(data,ctx));fingerprint=next;displayedAction=button;}
         const result=data?.result??data,rows=Array.isArray(result)?result:result?.items??result?.ranked??result?.rows;
+        if(result?.status==='unavailable'){
+          setScope('insufficient','本次数据不可用 · 未取得可核验结果');
+          status.textContent='请核对来源、采集时点和下方缺项后重试。';return;
+        }
         if(data?.notRun===true){
           setScope('insufficient','仅有晚到的观察数据，未执行本次实验');
           status.textContent='未取得当时已知的连续历史，未运行。';return;
@@ -495,7 +499,7 @@ function sources(ctx){
   if(ctx.role==='edit')root.append(box('先核对缺口，再补证','使用原运行证据与采集入口，不另建任务。',btn('查看全域证据缺口',()=>{if(!ctx.signal?.aborted)ctx.navigate('lab','evidence');})));
   root.append(box(null,null,field('核对股票代码',quoteCode),quoteCrossCheckPanel(ctx,()=>quoteCode.value.trim())));
   const capture=workbench(ctx,'建立逐股证据包','保留日K、原始来源、市场同日匹配、冻结判断与后续复访。',[field('证券代码',code),field('采集来源',provider),field('历史天数',days)]);
-  capture.action('采集并研究',()=>{const historyDays=Number(days.value);if(!Number.isInteger(historyDays)||historyDays<30||historyDays>500)throw Error('历史天数须为30至500之间的整数。');return request(ctx,'/api/research/observe-stock',{symbol:symbolValue(code),provider:provider.value,historyDays,includeContext:true});},{kind:'primary'});
+  const captureButton=capture.action('采集并研究',()=>{const historyDays=Number(days.value);if(!Number.isInteger(historyDays)||historyDays<30||historyDays>500)throw Error('历史天数须为30至500之间的整数。');return request(ctx,'/api/research/observe-stock',{symbol:symbolValue(code),provider:provider.value,historyDays,includeContext:true});},{kind:'primary'});
   capture.action('核对原始历史（自动来源可补采）',async()=>{if(provider.value==='auto'){const x=await readAutomatic(ctx,symbolValue(code,true)||undefined);return {result:{...automaticSummary(x),stock:x.stock}};}return request(ctx,'/api/research/stock-observations?'+new URLSearchParams({symbol:symbolValue(code),provider:provider.value}));},{archive:'history'});
   capture.action('读取采集和复访队列',()=>request(ctx,'/api/research/stock-observation-status'));root.append(capture.body);
   let catalogue=[],chosen=new Set();const category=select([['industry','行业'],['concept','概念']]),search=input('search','',{placeholder:'名称或BK代码'}),choices=n('div',undefined,'fy-grid fy-signal-source-directory'),selected=n('p','已选 0 / 6','fy-signal-collection-receipt');selected.setAttribute('role','status');
@@ -509,7 +513,22 @@ function sources(ctx){
   }paintDirectoryScope();}
   category.addEventListener('change',renderChoices);search.addEventListener('input',renderChoices);renderChoices();
   function sectorRender(data){const r=data.result||data,rows=Array.isArray(r.catalogue)?r.catalogue:arr(r.catalogue?.records);if(rows.length){catalogue=rows.filter(b=>['industry','concept'].includes(b.category)&&/^BK\d{4}$/.test(b.code));chosen.clear();renderChoices();}return evidenceTree(r);}
-  sectors.action('读取服务端已存板块',()=>request(ctx,'/api/research/public-sectors'),{render:sectorRender,auto:true});
+  // The original observation worker rejects concurrent capture. Do not queue
+  // or replay writes. The user's click must follow this lane's release.
+  const reading=n('p','正在读取已存板块，读取结束后可采集个股。','fy-note');
+  reading.hidden=true;reading.setAttribute('role','status');capture.actions.append(reading);
+  let readingCount=0,held=false;
+  sectors.action('读取服务端已存板块',async()=>{
+    if(++readingCount===1&&!captureButton.disabled){
+      held=true;captureButton.disabled=true;reading.hidden=false;
+    }
+    try{return await request(ctx,'/api/research/public-sectors');}
+    finally{
+      if(--readingCount===0&&held&&!ctx.signal?.aborted){
+        held=false;captureButton.disabled=false;reading.hidden=true;
+      }
+    }
+  },{render:sectorRender,auto:true});
   sectors.action('联网获取板块目录',()=>request(ctx,'/api/research/public-sectors',{}),{render:sectorRender});
   sectors.action('采集已选板块',()=>{if(!chosen.size)throw Error('请先从目录选择板块。');return request(ctx,'/api/research/public-sectors',{boards:[...chosen].map(value=>{const [category,code]=value.split(':');return {category,code};})});},{render:sectorRender});root.append(sectors.body);return root;
 }

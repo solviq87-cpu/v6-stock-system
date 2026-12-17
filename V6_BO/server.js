@@ -27373,7 +27373,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if(p==='/api/research/stock-observations'){
       if(req.method!=='GET')return reply(405,{ok:false,error:'仅允许GET'});
       const symbol=u.searchParams.get('symbol'),provider=u.searchParams.get('provider');
-      if(!/^\d{6}$/.test(symbol||'')||!['eastmoney','tencent'].includes(provider))return reply(400,{ok:false,error:'需要明确六位代码与档案来源'});
+      if(!/^\d{6}$/.test(symbol||'')||!['eastmoney','tencent'].includes(provider)||
+         u.searchParams.getAll('symbol').length!==1||u.searchParams.getAll('provider').length!==1||
+         u.searchParams.has('code')&&u.searchParams.get('code')!==symbol||u.searchParams.getAll('code').length>1)
+        return reply(400,{ok:false,error:'需要明确六位代码与档案来源'});
       return require('./src/server/stock-observation-job').runStockObservationJob({symbol,provider},{...options,action:'read'})
         .then(result=>reply(result.ok?200:422,result));
     }
@@ -27382,6 +27385,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     let b;try{b=JSON.parse(body||'{}');}catch{return reply(400,{ok:false,error:'JSON格式错误'});}
     if(!b||typeof b!=='object'||Array.isArray(b))return reply(400,{ok:false,error:'需要股票研究参数对象'});
     if(p==='/api/research/sector-capture-relations')return require('./src/server/stock-observation-job').runStockObservationJob({sectorIds:b.sectorIds},{...options,action:'sector'}).then(result=>reply(result.ok?200:422,result));
+    if(Object.hasOwn(b,'code')&&b.code!==b.symbol)return reply(400,{ok:false,error:'证券标识不一致'});
     const input={symbol:b.symbol,provider:b.provider??'auto',historyDays:b.historyDays??120,includeContext:b.includeContext??false,sectorCode:b.sectorCode};
     return require('./src/server/stock-observation-job').runStockObservationJob(input,options,
       {authorize:()=>isEditorReq(req,req.__tok)}).then(result=>reply(result.ok?200:result.httpStatus||422,result));
