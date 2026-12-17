@@ -275,23 +275,34 @@ async function fetchAllStocksEM() {
   let total = 0, cursor = 0, consecutiveFailures = 0, stopped = false;
   // A local outage stops this sweep, retaining earlier receipts for the
   // fallback. Supplier denials and unavailable cooldown state still propagate.
-  const pageFailure=(i,e)=>{
-    if(e?.code==='MARKET_RESTRICTED'){
-      if(e.restrictionOrigin!=='transport-circuit')throw e;
-      stopped=true;
-    }else recordPage(i,null);
-  };
+  async function loadPage(i,timeout,attempts,probe=false){
+    const startedAt=Date.now();
+    let data;
+    try{data=await getPaged(EM_PAGE_URL(i+1),timeout,attempts);}
+    catch(e){
+      if(stream?.scope&&stream.onBatch)await stream.onBatch([],{provider:'eastmoney',page:i+1,startedAt,
+        receivedAt:null,attemptEndedAt:Date.now(),outcome:e?.code==='MARKET_RESTRICTED'?'restricted':'failed'});
+      if(e?.restrictionOrigin==='transport-circuit'){stopped=true;return;}
+      if(probe||e?.code==='MARKET_RESTRICTED')throw e;
+      if((!total||i<Math.ceil(total/100))&&++consecutiveFailures>=4)stopped=true;
+      return;
+    }
+    return recordPage(i,data,startedAt);
+  }
   const validCode=c=>typeof c==='string'&&/^\d{6}$/.test(c);
   const observed=new Map();
   const tick=x=>Number.isSafeInteger(x?.quoteAt)&&x.quoteAt>0&&x.quoteAt<=x.receivedAt?x.quoteAt:0;
   const stream=arguments[0];
   const recordPage = (i, j, startedAt) => {
+    const receivedAt=Date.now();
+    const receipt=(rows,outcome)=>stream?.scope&&stream.onBatch?
+      stream.onBatch(rows,{provider:'eastmoney',startedAt,receivedAt,page:i+1,attemptEndedAt:receivedAt,outcome,
+        sourceRows:Array.isArray(j?.data?.diff)?j.data.diff.length:null}):undefined;
     if (Array.isArray(j?.data?.diff) && j.data.diff.length) {
-      const receivedAt=Date.now();
       const batch=j.data.diff.filter(row=>validCode(row?.f12)).map(row=>normalizeStock(row,{receivedAt}));
       const reported=Number(j.data.total);
       if(Number.isSafeInteger(reported)&&reported>0)total=Math.max(total,reported);
-      if(!batch.length){if(++consecutiveFailures>=4)stopped=true;return;}
+      if(!batch.length){if(++consecutiveFailures>=4)stopped=true;return receipt([],'invalid');}
       for(const row of batch){
         const previous=observed.get(row.code);
         if(!previous||tick(row)>tick(previous))observed.set(row.code,row);
@@ -306,10 +317,11 @@ async function fetchAllStocksEM() {
         // Only new winners from this page. A repair may supersede an
         // earlier tick, but only final reconciliation can publish it.
         const winners=batch.filter(row=>stream.scope.has(row.code)&&observed.get(row.code)===row);
-        if(winners.length)return stream.onBatch(winners.map(row=>({...row})),{provider:'eastmoney',startedAt,receivedAt,page:i+1});
+        return receipt(winners.map(row=>({...row})),winners.length?'returned':'no-winner');
       }
-    } else if (!total || i < Math.ceil(total / 100)) {
-      if (++consecutiveFailures >= 4) stopped = true;
+    }else{
+      if((!total||i<Math.ceil(total/100))&&++consecutiveFailures>=4)stopped=true;
+      return receipt([],Array.isArray(j?.data?.diff)?'empty':'invalid');
     }
   };
   // When the day's roster is already known, check the first page before
@@ -317,8 +329,7 @@ async function fetchAllStocksEM() {
   // the shared request queue ahead of the prices. Keep normal gap repair
   // when the supplier actually responds.
   if(arguments[0]?.probeFirst){
-    try{const startedAt=Date.now();await recordPage(0,await getPaged(EM_PAGE_URL(1),5000,1),startedAt);}
-    catch(e){if(e?.restrictionOrigin!=='transport-circuit')throw e;return [];}
+    await loadPage(0,5000,1,true);
     if(!pages[0])return [];
     cursor=1;
   }
@@ -326,9 +337,7 @@ async function fetchAllStocksEM() {
     while (!stopped) {
       const i = cursor++;
       if (i >= EM_PAGES || (total && i >= Math.ceil(total / 100)) || left() < 2000) return;
-      try {
-        const startedAt=Date.now();await recordPage(i, await getPaged(EM_PAGE_URL(i + 1), 5000, 2),startedAt);
-      } catch (e) { pageFailure(i,e); }
+      await loadPage(i,5000,2);
     }
   };
   await Promise.all(Array.from({ length: CONC }, worker));
@@ -348,9 +357,7 @@ async function fetchAllStocksEM() {
     if (!miss.length) break;
     for (const i of miss) {
       if (left() < 1500 || stopped) break;
-      try {
-        const startedAt=Date.now();await recordPage(i, await getPaged(EM_PAGE_URL(i + 1), 6000, 3),startedAt);
-      } catch (e) { pageFailure(i,e); }
+      await loadPage(i,6000,3);
       await delay(60);
     }
   }
@@ -2153,21 +2160,24 @@ async function collectTencentBlocks(requested,options){
   const sparse=[];
   const read=async codes=>{
     const startedAt=Date.now();
-    let rows;
+    let rows,failed=false;
     try{
       rows=await fetchBatchSnapshotTx(codes,{wire:true});
       completed++;
     }catch(error){
-      if(error?.code==='MARKET_RESTRICTED')throw error;
-      lastError=error;rows=[];
+      if(error?.code==='MARKET_RESTRICTED'){
+        if(options.onBatch)await options.onBatch([],{provider:'tencent',startedAt,requested:codes.length,outcome:'restricted',attemptEndedAt:Date.now()});
+        throw error;
+      }
+      failed=true;lastError=error;rows=[];
     }
     if(!rows.length){
-      if(options.onBatch)await options.onBatch([],{provider:'tencent',startedAt,requested:codes.length});
+      if(options.onBatch)await options.onBatch([],{provider:'tencent',startedAt,requested:codes.length,attemptEndedAt:Date.now(),outcome:failed?'failed':'empty'});
       consecutive++;return;
     }
     consecutive=0;
     for(const row of rows)chosen.set(row.code,row);
-    if(options.onBatch)await options.onBatch(rows.map(r=>({...r})),{provider:'tencent',startedAt,requested:codes.length});
+    if(options.onBatch)await options.onBatch(rows.map(r=>({...r})),{provider:'tencent',startedAt,requested:codes.length,attemptEndedAt:Date.now(),outcome:'returned'});
   };
   for(let i=0;i<todo.length&&consecutive<4;){
     const block=todo.slice(i,i+limit);

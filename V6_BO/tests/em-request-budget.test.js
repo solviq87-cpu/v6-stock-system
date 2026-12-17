@@ -451,3 +451,17 @@ test('roster-scoped primary ticks reach the batch consumer before the second pag
  assert.deepEqual(events,['page1','000001@0','page2','000101@0']);
  assert.equal(rows[0].price,11);
 });
+
+test('empty, off-roster and failed probe pages leave distinct timing receipts without retries',async()=>{
+ for(const [sample,outcome] of [[{data:{diff:[]}},'empty'],[{data:{total:1,diff:[{f12:'600000',f2:8,f124:epoch/1000}]}},'no-winner'],[null,'failed']]){
+  const events=[];
+  const h=fixture({respond:()=>sample?{body:JSON.stringify(sample)}:{status:503}});
+  const pending=h.api.fetchAllStocksEM({probeFirst:true,scope:new Set(['600001']),onBatch:(part,m)=>events.push([part.length,m])}).catch(()=>null);
+  await h.advance(30000);await pending;
+  assert.equal(h.starts.length,1);assert.equal(events.length,1);
+  const [count,m]=events[0];
+  assert.equal(count,0);assert.equal(m.page,1);assert.equal(m.startedAt,epoch);
+  assert.equal(m.outcome,outcome);assert.ok(m.attemptEndedAt>=epoch);
+  if(outcome==='failed')assert.equal(m.receivedAt,null);
+ }
+});

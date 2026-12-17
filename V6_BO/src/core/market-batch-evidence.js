@@ -85,10 +85,12 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   const receipts=snapshot.map(q=>q.receivedAt).filter(t=>Number.isSafeInteger(t)&&t>0&&t<=enqueuedAt);
   const sources=snapshot.map(q=>q.quoteAt).filter(t=>Number.isSafeInteger(t)&&t>0&&t<=enqueuedAt);
   const timing={firstQuoteAt:sources.length?Math.min(...sources):null,lastQuoteAt:sources.length?Math.max(...sources):null,
+   outcome:meta.outcome??null,attemptEndedAt:meta.attemptEndedAt??null,sourceRows:meta.sourceRows??null,
    provider:meta.provider??null,page:meta.page??null,requested:meta.requested??null,returned:rows.length,
    startedAt:meta.startedAt??null,receivedAt:receipts.length?Math.max(...receipts):meta.receivedAt??null,enqueuedAt,
    strategyReadAt:null,completedAt:null};
   batchTimings.push(timing);
+  if(!snapshot.length){timing.enqueuedAt=null;return;}
   const previous=pending;
   pending=previous.then(()=>inspect(snapshot,timing)).catch(()=>{errors++;timing.failed=true;})
    .finally(()=>{timing.completedAt=clock();});
@@ -119,6 +121,10 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    result.listings={day,receivedAt:roster.receivedAt,expected:roster.codes.size,covered,
      missing:roster.codes.size-covered};
   }else result.listings=null;
+  // Only the frozen roster can define the publication-time comparison.
+  // Keep the historical per-batch totals and live gates independent.
+  if(movement)result.movement.publication=result.listings?{candidates:0,beforeReceipt:0,afterReceipt:0,
+   conflict:0,unresolved:0,withinWindow:0,evaluated:0,hits:null,expiredAfterEvaluation:0}:null;
   if(result.listings){
    result.listingWithinWindow=0;
    result.rosterQuality={outside:0,duplicate:0,absent:0,conflict:0,beforeReceipt:0,afterReceipt:0,unclassified:0,unknown:0,incomplete:0,usableTime:0};
@@ -205,6 +211,22 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     const m=result.movement;
     m.candidates++;
     const move=usable?saved.move:null;
+    const pub=m.publication;
+    if(scoped&&pub){
+     pub.candidates++;
+     const evaluated=typeof move?.hit==='boolean';
+     if(disputed)pub.conflict++;
+     else if(quality==='beforeReceipt'||quality==='afterReceipt'){
+      pub[quality]++;
+      if(evaluated&&quality==='afterReceipt')pub.expiredAfterEvaluation++;
+     }else if(quality==='usableTime'&&quoteUseEligibility(row,at).canNotify){
+      pub.withinWindow++;
+      if(evaluated){
+       pub.evaluated++;
+       if(move.hit)pub.hits=(pub.hits??0)+1;
+      }
+     }else pub.unresolved++;
+    }
     if(typeof move?.hit==='boolean'){
      m.evaluated++;
      if(move.hit)m.hits=(m.hits??0)+1;
@@ -237,6 +259,8 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   const m=result.movement;
   if(m&&m.candidates>0&&m.evaluated===m.candidates&&!result.duplicateCodes&&!errors)m.hits??=0;
   result.notAssessed=groups.size-result.assessedInBatches;
+  const pub=m?.publication;
+  if(pub?.candidates>0&&pub.evaluated===pub.candidates&&!result.duplicateCodes&&!errors)pub.hits??=0;
   return {result,prepared};
  }
  return {onPrimary,onBatch,finish:()=>pending,commit};

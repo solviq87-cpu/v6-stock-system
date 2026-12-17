@@ -786,7 +786,7 @@ function render(){
   body=card(page.name,'联调中 · 尚未完成真实业务验收','本页暂缺对应的真实数据、权限或操作回执。未接通内容不提供判断或写入。<button class="btn ghost" onclick="showDirectory()">40 卡目录</button><div class="acts"><a class="btn ghost" href="/nova/tianshu.html?live=1">打开原版</a></div>','span12');
  }
  if(cur==='review'||cur==='market'||cur==='pick'&&selectedPool==='limits')body+=comparisonCard();
- if(cur==='strategy'||cur==='radar')body+=acquisitionPanel();
+ if(cur==='strategy'||cur==='radar'||cur==='twin')body+=acquisitionPanel();
  if(cur==='twin')body+=card('来源监测','独立区分传输、原始时点和业务质量','<div id="runtimeDiag"></div>','span12');
  body+=panelMarkup();
  main.innerHTML=head(page,'绯曜 FAYO · 北京时间 · 只读，不执行交易和发送')+'<div class="grid">'+body+'</div>';
@@ -1014,10 +1014,11 @@ function acquisitionPanel(){
   return card('全市场分批回执','未取得本交易日对应版本的发布回执','无法核算主备救回、时效及六形态命中。名册报价数不能代替有效覆盖。','span12');
  const l=a.listings,c=a.sourceComparison,q=a.rosterQuality;
  const instant=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15?new Date(t+28800000).toISOString().slice(11,23):'未记录';
+ const outcomes={empty:'空结果',failed:'请求失败',restricted:'访问受限',invalid:'响应无有效记录','no-winner':'没有可新增的名册报价',returned:'有返回'};
  const timing=Array.isArray(a.batchTimings)&&a.batchTimings.length?
   '<details id="batchTiming"><summary>逐批时点 · 北京时间</summary><p>开始含排队，接收按原记录，读取为该批首次逐股判定。计算结束不代表命中。整轮发布 '+instant(a.publishedAt)+'。</p>'+
-  a.batchTimings.map((t,i)=>'<h4>第 '+(i+1)+' 批 · '+text(t.provider)+' · '+num(t.returned)+' 条'+(t.failed?' · 计算异常':'')+'</h4>'+
-   kv([['批次开始',instant(t.startedAt)],['原报价范围',instant(t.firstQuoteAt)+' 至 '+instant(t.lastQuoteAt)],['收到',instant(t.receivedAt)],
+  a.batchTimings.map((t,i)=>'<h4>第 '+(i+1)+' 批 · '+text(t.provider)+(t.page?' 第 '+num(t.page)+' 页':'')+' · '+(outcomes[t.outcome]||'')+' · 提交 '+num(t.returned)+' 条'+(t.failed?' · 计算异常':'')+'</h4>'+
+   kv([['批次开始',instant(t.startedAt)],['请求结束',instant(t.attemptEndedAt)],['原响应记录数',num(t.sourceRows)],['原报价范围',instant(t.firstQuoteAt)+' 至 '+instant(t.lastQuoteAt)],['收到',instant(t.receivedAt)],
        ['进入计算队列',instant(t.enqueuedAt)],['策略首次读取',instant(t.strategyReadAt)],['计算结束',instant(t.completedAt)]] )).join('')+'</details>':'';
  const quality=q&&l?.expected>0?'<h3>同一名册 · 发布时逐股核对</h3>'+kv([
   ['横向覆盖',Number.isSafeInteger(q.usableTime)&&q.usableTime<l.expected?'部分覆盖 · 不作完整排名':'未认证完整排名'],
@@ -1027,13 +1028,20 @@ function acquisitionPanel(){
   ['时点未知',num(q.unknown)],['窗口内字段不足',num(q.incomplete)],['通过时点及基础字段检查',num(q.usableTime)+' / '+num(l.expected)],
   ['时点及基础字段覆盖',num(Number.isSafeInteger(q.usableTime)?100*q.usableTime/l.expected:null,'%')],['另计名册外',num(q.outside)]])+
   '<p>名册外单列。通过时间与基础字段检查不代表已获交易许可。</p>':'';
- const grid=kv([['批次数',num(a.batches)],['接收条数',num(a.received)],['不同代码',num(a.distinct)],['重复代码',num(a.duplicateCodes)],
+ const pub=a.movement?.publication;
+ const movePanel='<h3>本地异动计算 · 名册内候选</h3>'+(pub?kv([
+  ['本轮返回的候选',num(pub.candidates)],['接收即过期',num(pub.beforeReceipt)],['等待后过期',num(pub.afterReceipt)],
+  ['其中判断后过期',num(pub.expiredAfterEvaluation)],['冲突',num(pub.conflict)],['其他未判定',num(pub.unresolved)],
+  ['发布时仍符合报价门槛',num(pub.withinWindow)],['其中已判定',num(pub.evaluated)],['其中已知命中',num(pub.hits)]])+
+  '<p>按该轮发布时点复核。未返回的股票不推断候选资格。未完整判定时仅列已知命中，不能据此排全市场名次。此处没有供应商原始异动或实时信号。</p>':
+  '<p>缺同轮名册或异动回执，无法比较。</p>');
+ const grid=kv([['进入计算的批次',num(a.batches)],['接收条数',num(a.received)],['不同代码',num(a.distinct)],['重复代码',num(a.duplicateCodes)],
   ['名册应有',num(l?.expected)],['名册匹配',num(l?.covered)],['名册缺失',num(l?.missing)],['名册内发布时 15 秒内',num(a.listingWithinWindow)],
   ['发布时已过期',num(a.staleAtPublication)],['接收即过期（含传输）',num(a.expiry?.beforeReceipt)],['等待后过期',num(a.expiry?.afterReceipt)],
   ['过期原因未知',num(a.expiry?.unclassified)],['时效未知',num(a.unknownAtPublication)],['已评估',num(a.assessedInBatches)],
   ['排除',num(a.excluded)],['数据不足',num(a.insufficient)],['完成计算',num(a.completed)],['命中股票',num(a.matchedStocks)]]);
  return card('全市场分批回执','快照 '+text(a.snapshotVersion)+' · 开始 '+stamp(a.startedAt)+' · 发布 '+stamp(a.publishedAt),
-  grid+quality+timing+'<h3>同一名册 · 东财主源与腾讯补读</h3>'+(c?kv([
+  grid+quality+movePanel+timing+'<h3>同一名册 · 东财主源与腾讯补读</h3>'+(c?kv([
    ['东财本轮耗时',num(c.durationMs,' 毫秒')],['东财缺码',num(c.absent)],['东财有记录但不可用',num(c.primaryUnusable)],
    ['其中重复代码',num(c.duplicatePrimary)],['东财取回时有效时点',num(c.primaryFresh)],['东财名册外',num(c.outside)],
    ['发布时东财窗口内',num(c.primaryPublished)],['发布时腾讯窗口内',num(c.backupPublished)],['腾讯补回且发布时仍在窗口内',num(c.backupRescued)],

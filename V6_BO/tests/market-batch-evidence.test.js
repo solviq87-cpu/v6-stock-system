@@ -196,3 +196,30 @@ test('newer repair replaces earlier staged work and preserves per-batch wait evi
  assert.equal(last.startedAt,at+500);assert.equal(last.receivedAt,now);assert.equal(last.strategyReadAt,now);
  assert.equal(last.completedAt,now);assert.equal(x.result.publishedAt,now+20);
 });
+test('local movement evidence separates arrival, decision and publication on the same roster',async()=>{
+ let now=at;
+ const w=stage({clock:()=>now,movement:{candidate:()=>true,evaluate:()=>({hit:true})}});
+ const a=quote(),b=quote('600001',{quoteAt:at-15001}),c=quote('600002',{quoteAt:at+1,receivedAt:at+1});
+ const d=quote('600003',{sourceConflict:true}),outside=quote('600004');
+ await w.onBatch([a,b]);await w.finish();now++;
+ await w.onBatch([c,d,outside]);await w.finish();
+ const roster={day:a.tradeDate,codes:new Set([a.code,b.code,c.code,d.code]),receivedAt:at};
+ const rows=[a,b,c,d,outside];
+ const {result:r}=w.commit(rows,version,at+15001,roster);
+ assert.deepEqual(r.movement.publication,{candidates:4,beforeReceipt:1,afterReceipt:1,conflict:1,unresolved:0,
+  withinWindow:1,evaluated:1,hits:1,expiredAfterEvaluation:1});
+ assert.equal(w.commit(rows,version,at+15001).result.movement.publication,null);
+ const expired=w.commit(rows,version,at+15002,roster).result.movement.publication;
+ assert.equal(expired.hits,null);assert.equal(expired.expiredAfterEvaluation,2);
+ assert.equal(expired.withinWindow,0);
+});
+test('transport-only receipts cannot fabricate a strategy run, successful quote or receive time',async()=>{
+ const w=stage();
+ await w.onBatch([],{provider:'tencent',requested:80,startedAt:at-50,attemptEndedAt:at,outcome:'failed'});
+ await w.finish();
+ const {result}=w.commit([],version,at);
+ assert.equal(result.batches,0);assert.equal(result.assessedInBatches,0);
+ const [receipt]=result.batchTimings;
+ assert.equal(receipt.outcome,'failed');assert.equal(receipt.attemptEndedAt,at);
+ for(const k of ['enqueuedAt','receivedAt','completedAt','strategyReadAt'])assert.equal(receipt[k],null);
+});
