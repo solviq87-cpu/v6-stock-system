@@ -26432,10 +26432,13 @@ function handle(req, res, u, body) {
     const rows=history.rows.filter(r=>r.date<=day);
     const view=require('./src/core/stock-measurements').chartSeries({...history,rows},{code,session:measureSession});
     const focusBar=view.rows.at(-1);
-    const poolMeasures=require('./src/core/live-fourteen-evidence').archivedDailyMeasures(code,history,focusBar,
-      {meta:S.ztReviewPoolMeta,rows:S.ztReviewPool},Date.now());
+    const checks=require('./src/core/live-fourteen-evidence'),now=Date.now();
+    const poolMeasures=checks.archivedDailyMeasures(code,history,focusBar,
+      {meta:S.ztReviewPoolMeta,rows:S.ztReviewPool},now);
+    const sample=em.readDailyReview?.(code,now);
+    const dailyReview=sample&&checks.supplementalDailyReview(code,history,focusBar,poolMeasures,sample,now);
     return {levels:view.levels,levelReason:view.levelReason,focusBar,priceBasis:view.priceBasis,
-      ...(poolMeasures?{poolMeasures}:{}),
+      ...(poolMeasures?{poolMeasures}:{}),...(dailyReview?{dailyReview}:{}),
       historySource:history.src??history.source??null,historyReceivedAt:history.receivedAt??null};
   }
   async function analyzeStock(code, canPaper) {

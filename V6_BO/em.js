@@ -2331,7 +2331,9 @@ function curlGet(u, timeoutMs = 8000, referer, asBytes = false) {
         execFile('curl', ['--disable', '--silent', '--show-error', '--max-redirs', '0', '--max-time', String(Math.ceil(timeoutMs / 1000)),
           '--max-filesize', '8000000', '--proto', '=https', '--dump-header', headerFile,
           '--output', bodyFile, '--write-out', '%{http_code}',
-          '-H', 'User-Agent: Mozilla/5.0', '-H', 'Referer: ' + (referer || 'https://quote.eastmoney.com/'), u],
+          ...(String(u).startsWith('https://api.ashareapi.com/v1/kline?')?
+            ['-H','User-Agent: FAYO/1.0 (historical research)','-H','Accept: application/json']:
+            ['-H', 'User-Agent: Mozilla/5.0', '-H', 'Referer: ' + (referer || 'https://quote.eastmoney.com/')]), u],
           { maxBuffer: 65536, timeout: timeoutMs + 1000, windowsHide: true }, (err, stdout) => {
             // curl may fail its body transfer after receiving a restriction header.
             const code = Number(String(stdout || '').trim());
@@ -3179,7 +3181,55 @@ async function fetchIndustryAll(progress) {
   return out;
 }
 
-module.exports = { get, delay, pool, classifyNetErr, fetchAllStocks, fetchAllStocksEM, fetchKlineTx, fetchKlineThs, guardDayRow, rebuildDayRow, appendDayRow, dayGuardStats, thsKlineDown, fetchKlineBulk, emKlineDown, fetchSectorFlow, fetchZTPool, fetchZTPoolThs, fetchZTPoolLatestDay, fetchDTCount, thsHighDays, fetchKline, fetchBatchSnapshot, fetchFundFlowDays, fetchBatchFlowEM, flowBalance, fetchGlobal, fetchIdxRt, fetchBatchSnapshotTx, fetchExtQuotes, fetchSinaSectors, fetchSinaSectorStocks, fetchBoardStocks, fetchStockBoards, fetchThsActive, fetchThsActiveBatch, readThsActiveObservation, fetchLhb, judgeWhale, fetchZtReason, WHALE_KEYS, dedup, inflightSize, backoffStats, fetchAuctionTicks, parseTxAuctionMinute, fetchIndustryAll };
+// Operator-initiated, anonymous historical research in an isolated process.
+// No startup hook, route, scheduler, client, portfolio or watch list can
+// trigger a request. At most one pair per process, even on denial or error.
+// The supplier aggregates unknown upstreams and cannot qualify as independent.
+let dailyReviewRequest=null,dailyReviewReceipt=null;
+function stageDailyReview(codes) {
+  if(process.env.V6_ISOLATED_BOOT_SMOKE!=='1'||!Array.isArray(codes)||codes.length!==2||
+     new Set(codes).size!==2||!codes.every(c=>typeof c==='string'&&/^(?:00[0123]|30[01]|60[0135]|688)\d{3}$/.test(c)))
+    throw Error('HISTORICAL_RESEARCH_SCOPE');
+  const lineage=require('./src/core/data-source-lineage').sourceLineage('ashareapi');
+  if(!lineage.known||lineage.access!=='registered-only'||!lineage.upstreamAmbiguous||
+     lineage.verifiedIndependent||lineage.active||lineage.canTrade)throw Error('HISTORICAL_RESEARCH_CATALOGUE');
+  const symbols=[...codes].sort().map(code=>txMarket(code)+code);
+  const key=symbols.join(',');
+  if(dailyReviewRequest){
+    if(dailyReviewRequest.key!==key)throw Error('HISTORICAL_RESEARCH_BUDGET');
+    return dailyReviewRequest.promise;
+  }
+  const promise=dedup('ashareapi:closed:'+key,async()=>{
+    // A single-symbol response has no security ID. The documented batch
+    // path carries a qualified symbol on every row. Never infer by order.
+    const url='https://api.ashareapi.com/v1/kline?code='+key+'&period=day&count=3';
+    const bytes=await nodeGetBytes(url,10000,{'User-Agent':'FAYO/1.0 (historical research)','Accept':'application/json'});
+    const receivedAt=Date.now();
+    if(!bytes.length||bytes.length>32768)throw Error('HISTORICAL_RESEARCH_SIZE');
+    let message;
+    try{message=JSON.parse(bytes.toString('utf8'));}catch{throw Error('HISTORICAL_RESEARCH_FORMAT');}
+    const rows=message?.data;
+    if(message?.ok!==true||message.tier!=='free'||message.endpoint!=='kline'||message.source!=='multi'||
+       !Array.isArray(rows)||rows.length<2||rows.length>6||
+       rows.some(x=>!symbols.includes(x?.symbol)||typeof x.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||
+        Object.keys(x).some(k=>!['date','symbol','open','last','high','low','volume','amount','turnover'].includes(k)))||
+       symbols.some(s=>{const n=rows.filter(x=>x.symbol===s).length;return n===0||n>3;})||
+       new Set(rows.map(x=>x.symbol+'/'+x.date)).size!==rows.length)throw Error('HISTORICAL_RESEARCH_UNBOUND');
+    dailyReviewReceipt=Object.freeze({source:'ashareapi',scope:'historical-research',tier:'free',upstream:'multi',
+      receivedAt,rows:Object.freeze(rows.map(r=>Object.freeze(r)))});
+    return Object.freeze({receivedAt,count:rows.length,independent:false,canTrade:false,canNotify:false});
+  });
+  dailyReviewRequest={key,promise};
+  return promise;
+}
+function readDailyReview(code,now) {
+  const r=dailyReviewReceipt;
+  if(!r||process.env.V6_ISOLATED_BOOT_SMOKE!=='1'||!Number.isSafeInteger(now)||now<r.receivedAt||
+     !r.rows.some(x=>x.symbol===txMarket(code)+code))return null;
+  return r;
+}
+
+module.exports = { get, delay, pool, stageDailyReview, readDailyReview, classifyNetErr, fetchAllStocks, fetchAllStocksEM, fetchKlineTx, fetchKlineThs, guardDayRow, rebuildDayRow, appendDayRow, dayGuardStats, thsKlineDown, fetchKlineBulk, emKlineDown, fetchSectorFlow, fetchZTPool, fetchZTPoolThs, fetchZTPoolLatestDay, fetchDTCount, thsHighDays, fetchKline, fetchBatchSnapshot, fetchFundFlowDays, fetchBatchFlowEM, flowBalance, fetchGlobal, fetchIdxRt, fetchBatchSnapshotTx, fetchExtQuotes, fetchSinaSectors, fetchSinaSectorStocks, fetchBoardStocks, fetchStockBoards, fetchThsActive, fetchThsActiveBatch, readThsActiveObservation, fetchLhb, judgeWhale, fetchZtReason, WHALE_KEYS, dedup, inflightSize, backoffStats, fetchAuctionTicks, parseTxAuctionMinute, fetchIndustryAll };
 
 module.exports.setProviderCalendar = setProviderCalendar;
 module.exports.requestQuoteBytes = requestQuoteBytes;

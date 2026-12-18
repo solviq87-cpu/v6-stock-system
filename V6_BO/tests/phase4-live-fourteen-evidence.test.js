@@ -367,3 +367,85 @@ test('dated order archive supplements only a matching settled daily observation,
  assert.equal(gate.archivedDailyMeasures(code,history,bar,{rows:[row,row],meta},checked),null);
  assert.equal(JSON.stringify({history,bar,row,meta}),before);
 });
+
+function supplementalFixture({dailyTurnover=null,dailyAmount=null}={}){
+ const history={code,src:'tx',frequency:'1d',adjust:'qfq',receivedAt:at('15:20:00'),volumeUnit:'lots',sharesPerLot:100,
+  amountUnit:'CNY',amountMethod:dailyAmount==null?'close-times-volume-estimate':'reported',
+  rows:[{date,open:9,high:10,low:9,close:10,volume:100000,amount:dailyAmount??1e8,turnover:dailyTurnover}]};
+ const bar={...require('../src/core/stock-measurements').dailyBar(history.rows[0],history),period:'day',periodComplete:true};
+ const row={symbol:'sh600000',date,open:'9.00',high:'10.00',low:'9.00',last:'10.00',volume:'100000',amount:'99000000.00',turnover:'2.00'};
+ const sample={source:'ashareapi',scope:'historical-research',tier:'free',upstream:'multi',receivedAt:at('15:30:00'),rows:[row]};
+ const receivedAt=at('15:19:00');
+ const poolRow=raw({price:10,floatCap:5e9,turnover:2,amount:99e6,receivedAt,canTrade:false,canNotify:false,
+  poolEvidence:{source:'em',scope:'eastmoney-limit-up-pool',tradeDate:date,requestedDay:date,receivedAt,
+   reportedCount:1,returnedCount:1,uniqueCount:1}});
+ const meta={tradeDate:date,source:'eastmoney',receivedAt,totalCount:1,providerComplete:true};
+ const pool=gate.archivedDailyMeasures(code,history,bar,{rows:[poolRow],meta},now);
+ return {history,bar,row,sample,pool};
+}
+
+test('supplemental daily review emits only bounded display fields for a matching receipt',()=>{
+ const {history,bar,row,sample,pool}=supplementalFixture();
+ sample.rows=[{...row,symbol:'sz000586'},{...row,date:'2026-11-25'},row];
+ const before=JSON.stringify({history,bar,sample,pool});
+ assert.deepEqual(gate.supplementalDailyReview(code,history,bar,pool,sample,now),{
+  code,tradeDate:date,historyReceivedAt:history.receivedAt,receivedAt:sample.receivedAt,
+  source:'ashareapi',scope:'historical-research',volumeBasis:'lots',turnover:2,turnoverStatus:'check',amountStatus:'same',
+  canTrade:false,canNotify:false,canTrain:false});
+ assert.equal(JSON.stringify({history,bar,sample,pool}),before);
+});
+
+test('supplemental daily review keeps the measured share or lot basis and isolates amount disagreements',()=>{
+ const {history,bar,row,sample,pool}=supplementalFixture();
+ const check=patch=>gate.supplementalDailyReview(code,history,bar,pool,{...sample,rows:[{...row,...patch}]},now);
+ assert.equal(check({volume:'10000000'}).volumeBasis,'shares');
+ const discrepancy=check({amount:'200000000'});
+ assert.equal(discrepancy.turnover,2);
+ assert.equal(discrepancy.amountStatus,'different');
+ assert.equal(check({amount:null}).amountStatus,'unchecked');
+ for(const patch of [{volume:'10000'},{volume:'0'},{volume:null},{amount:'0'},{amount:'990000'},
+  {volume:'10000000000000000000'},{volumeUnit:'shares'},{amountUnit:'USD'},{turnoverUnit:'ratio'}])
+  assert.equal(check(patch),null);
+});
+
+test('supplemental daily review uses original turnover and amount before aligned pool figures',()=>{
+ const {history,bar,row,sample,pool}=supplementalFixture({dailyTurnover:2.01,dailyAmount:98e6});
+ const check=(patch,measures=pool)=>gate.supplementalDailyReview(code,history,bar,measures,{...sample,rows:[{...row,...patch}]},now);
+ assert.equal(check({}).turnoverStatus,'different');
+ assert.equal(check({}).turnover,null);
+ assert.equal(check({turnover:'2.014',amount:'98000000'}).turnoverStatus,'check');
+ assert.equal(check({amount:'98000000'}).amountStatus,'same');
+ assert.equal(check({turnover:null}).turnoverStatus,'missing');
+ assert.equal(check({turnover:null}).turnover,null);
+ const uncorroborated=supplementalFixture();
+ for(const patch of [{code:'600001'},{tradeDate:'2026-11-25'},{historyReceivedAt:now},{price:9},{receivedAt:now+1},{sourceConflict:true}]){
+  const review=gate.supplementalDailyReview(code,uncorroborated.history,uncorroborated.bar,{...uncorroborated.pool,...patch},sample,now);
+  assert.equal(review.turnoverStatus,'reported');
+  assert.equal(review.amountStatus,'unchecked');
+ }
+});
+
+test('supplemental daily review rejects mismatched identity, unconfirmed source, duplicates and unfinished clocks',()=>{
+ const {history,bar,row,sample,pool}=supplementalFixture();
+ const check=(s=sample,h=history,b=bar,clock=now)=>gate.supplementalDailyReview(code,h,b,pool,s,clock);
+ for(const patch of [{source:'unknown'},{tier:'pro'},{upstream:'tencent'},{scope:'live'},{mock:true},{receivedAt:now+1},
+  {receivedAt:at('15:09:59')},{knownAt:now},{rows:[row,row]},{rows:Array(11).fill(row)},{rows:[{...row,date:'2026-11-27'}]},
+  {rows:[{...row,date:'2026-11-25'}]},{rows:[{...row,symbol:'sz600000'}]},{rows:[{...row,symbol:'600000'}]},
+  {rows:[{...row,sourceConflict:true}]},{rows:[{...row,finalized:false}]},{rows:[{...row,receivedAt:at('15:09:59')}]}])
+  assert.equal(check({...sample,...patch}),null);
+ for(const patch of [{code:'600001'},{src:'ths'},{adjust:'hfq'},{receivedAt:at('15:09:59')},{finalized:false},
+  {volumeUnit:null},{rows:[{...history.rows[0],finalized:false}]},{rows:[history.rows[0],history.rows[0]]}])
+  assert.equal(check(sample,{...history,...patch}),null);
+ for(const patch of [{periodComplete:false},{finalized:false},{period:'month'},{code:'600001'},{open:8},
+  {volumeShares:100000},{turnover:0},{sourceConflict:true},{amountConflict:true}])
+  assert.equal(check(sample,history,{...bar,...patch}),null);
+ assert.equal(check(sample,history,bar,at('15:10:00')),null);
+});
+
+test('supplemental daily review rejects provider price disagreements and malformed decimals',()=>{
+ const {history,bar,row,sample,pool}=supplementalFixture();
+ for(const patch of [{open:'9.01'},{last:'10.01'},{low:'8.99'},{high:'10.01'},{last:'10.000000000000000001'},
+  {volume:100000},{open:'9.00\n'},{turnover:false},{turnover:'-1'},{turnover:'NaN'},{turnover:'Infinity'},
+  {turnover:'2e0'},{turnover:'2%'},{amount:'99,000,000'},{amount:' 99000000'}])
+  assert.equal(gate.supplementalDailyReview(code,history,bar,pool,{...sample,rows:[{...row,...patch}]},now),null);
+});

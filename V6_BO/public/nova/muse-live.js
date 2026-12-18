@@ -1541,8 +1541,23 @@ function wireHistory(code,rows,volumeMAUnit,receipt){
     (m.turnover===null||bar.turnover==null&&m.turnover===m.reportedTurnover)&&
     (m.amountYuan===null||bar.amountYuan==null&&Number.isFinite(m.amountYuan)&&m.amountYuan>0)&&
     m.retrospective===true&&m.canTrain===false&&m.canNotify===false&&m.canTrade===false;
+   const review=equal?data.dailyReview:null;
+   const closeAt=Date.parse(date+'T15:00:00+08:00');
+   const turnoverLabels={check:'与原值一致，仍待独立核实',different:'与原值不同，待核对',reported:'候选来源单方实报',missing:'候选来源未报'};
+   const showReview=review&&review.source==='ashareapi'&&review.scope==='historical-research'&&
+    review.code===code&&review.tradeDate===date&&review.historyReceivedAt===receipt.receivedAt&&
+    receipt.receivedAt>=closeAt&&bar.periodComplete===true&&Number.isSafeInteger(review.receivedAt)&&
+    review.receivedAt>=closeAt&&review.receivedAt<=Date.now()&&
+    ['lots','shares'].includes(review.volumeBasis)&&typeof review.turnoverStatus==='string'&&Object.hasOwn(turnoverLabels,review.turnoverStatus)&&
+    (['missing','different'].includes(review.turnoverStatus)?review.turnover===null:Number.isFinite(review.turnover)&&review.turnover>=0)&&
+    ['different','same','unchecked'].includes(review.amountStatus)&&
+    review.canTrade===false&&review.canNotify===false&&review.canTrain===false;
+   const poolAmount=fromPool&&m.amountYuan!=null;
+   const amountNeedsCheck=showReview&&review.amountStatus==='different';
+   const amountLabel=(poolAmount?'东财归档实报成交额':'日线实际成交额')+
+    (amountNeedsCheck&&(poolAmount||bar.amountYuan!=null)?'（待核对）':'');
    const metrics=[['开盘',num(bar.open,' 元')],['最高',num(bar.high,' 元')],['最低',num(bar.low,' 元')],['收盘',num(bar.close,' 元')],
-    ['成交量',num(bar.volumeShares,' 股')],[fromPool&&m.amountYuan!=null?'东财归档实报成交额':'日线实际成交额',num(bar.amountYuan??(fromPool?m.amountYuan:null),' 元')],
+    ['成交量',num(bar.volumeShares,' 股')],[amountLabel,num(bar.amountYuan??(fromPool?m.amountYuan:null),' 元')],
     [fromPool&&m.turnover!=null?'东财归档换手率':'日线换手率',num(bar.turnover??(fromPool?m.turnover:null),'%')],
     ...[5,10,20].map(n=>[n+' 日均量',num(volumeMAUnit==='shares'&&bar.periodComplete===true?bar['volumeMA'+n]:null,' 股')])];
    if(bar.changeBasis==='qfq-adjacent-session')metrics.push(['前一交易日收盘',num(bar.adjustedPreviousClose,' 元')],
@@ -1555,6 +1570,12 @@ function wireHistory(code,rows,volumeMAUnit,receipt){
      ['归档接收',stamp(m.receivedAt)],['腾讯日线接收',stamp(m.historyReceivedAt)],['两份证据齐备',stamp(m.availableAt)],
      ['交叉核对',stamp(m.checkedAt)]])+
     '<p>补充成交额按归档实报列示，未独立验证。原日线简析未改写。用当日成交股数 × 归档收盘价 ÷ 同日流通市值 × 100 核对换手率，保留两位小数一致。只供查档，不回填历史信号。</p></div>';
+   if(showReview)body.innerHTML+='<div data-supplement-review><h4>AShareAPI · 历史候选复核</h4>'+
+    kv([['观察交易日',text(review.tradeDate)],['候选数据接收（北京时间）',stamp(review.receivedAt)],
+     ['候选来源实报换手率',num(review.turnover,'%')],['换手率核对',turnoverLabels[review.turnoverStatus]],
+     ['成交量单位',review.volumeBasis==='lots'?'文档标为股，观察值以手计（不采纳成交量）':'观察值以股计（不采纳成交量）']])+
+    '<p>汇集多个上游，来源是否独立待核实。仅供历史研究。'+
+    (amountNeedsCheck?'候选来源与原记录的成交额有差异，保留原实报值并标记待核对，暂不计入已核实数据。':'')+'</p></div>';
    const q=detailQuote;
    if(q?.code===code&&q.tradeDate===date&&q.priceBasis==='unadjusted'&&q.quoteSource&&bar.periodComplete===true&&
       Number.isSafeInteger(q.quoteAt)&&Number.isSafeInteger(q.receivedAt)&&q.receivedAt>=q.quoteAt&&q.receivedAt<=Date.now()&&

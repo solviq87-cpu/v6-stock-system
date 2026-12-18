@@ -1130,3 +1130,69 @@ test('selected daily bar binds EM archived measures to the same TX receipt and i
  }
  assert.equal(bar.turnover,null);assert.equal(bar.amountYuan,null);
 });
+
+function selectedDailyReviewFixture(){
+ const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+ const select={replaceChildren(){},add(){}},body={set textContent(value){this.innerHTML=value}},code='000586',date='2026-12-16';
+ const bar={date,close:10,low:9,open:9,high:10,volumeShares:1e7,volumeStatus:'reported',periodComplete:true,
+  amountYuan:null,amountStatus:'estimate',turnover:null};
+ const receipt={source:'tx',receivedAt:Date.parse('2026-12-17T17:39:47+08:00')};
+ const close=Date.parse(date+'T15:00:00+08:00'),now=receipt.receivedAt+2000;
+ const review={source:'ashareapi',scope:'historical-research',code,tradeDate:date,historyReceivedAt:receipt.receivedAt,
+  receivedAt:receipt.receivedAt+1000,volumeBasis:'lots',turnover:1.23,turnoverStatus:'reported',amountStatus:'unchecked',
+  canTrade:false,canNotify:false,canTrain:false};
+ const original={ok:true,code,historySource:receipt.source,historyReceivedAt:receipt.receivedAt,priceBasis:'qfq',asOf:date,
+  focusBar:{...bar},focus:{date,brief:'原日线简析'}};
+ const pool={source:'eastmoney',scope:'eastmoney-limit-up-pool',historySource:'tx',code,tradeDate:date,
+  price:10,volumeShares:1e7,floatCapYuan:5e9,reportedTurnover:2,turnover:2,turnoverUnit:'percent',amountUnit:'CNY',amountYuan:99e6,
+  historyReceivedAt:receipt.receivedAt,receivedAt:close+1000,availableAt:receipt.receivedAt,
+  checkedAt:receipt.receivedAt+1000,canTrade:false,canNotify:false,canTrain:false,retrospective:true};
+ const urls=[];
+ const ctx={$:s=>({'#focusDate':select,'#focusBody':body})[s],Option:class{},request:1,detailQuote:null,
+  dateOf:v=>v,text:String,num:(v,unit='')=>v==null?'未知':v+unit,kv:JSON.stringify,stamp:String,
+  Date:class extends Date{static now(){return now}}};
+ vm.runInNewContext(ui.slice(ui.indexOf('let focusTurn='),ui.indexOf('function wireTrackingArchive(')),ctx);
+ ctx.wireHistory(code,[bar,{...bar,date:'2026-12-15'}],'shares',receipt);
+ const show=async(patch={},response={},day=date)=>{
+  select.value=day;ctx.api=async url=>{urls.push(url);return {...original,dailyReview:{...review,...patch},...response}};
+  await select.onchange();return body.innerHTML;
+ };
+ return {bar,close,code,date,now,original,pool,review,show,urls};
+}
+
+test('selected daily review keeps candidate turnover, units and conflicting archive amount traceable',async()=>{
+ const {bar,code,date,pool,review,show,urls}=selectedDailyReviewFixture();
+ const html=await show({price:123456789,volumeShares:123456789,amountYuan:123456789});
+ assert.match(html,/data-supplement-review/);
+ assert.match(html,/日线换手率","未知/);
+ assert.match(html,/候选来源实报换手率","1\.23%/);
+ assert.ok(html.includes(date)&&html.includes(String(review.receivedAt)));
+ assert.match(html,/文档标为股，观察值以手计（不采纳成交量）/);
+ assert.match(html,/多个上游，来源是否独立待核实/);
+ assert.doesNotMatch(html,/123456789/);
+ assert.deepEqual(urls,['/api/kline-marks?code='+code+'&date='+date]);
+ const diff=await show({amountStatus:'different',turnoverStatus:'different',turnover:null,volumeBasis:'shares'},{poolMeasures:pool});
+ assert.match(diff,/东财归档实报成交额（待核对）","99000000 元/);
+ assert.match(diff,/东财归档换手率","2%/);
+ assert.match(diff,/换手率核对","与原值不同，待核对/);
+ assert.match(diff,/观察值以股计（不采纳成交量）/);
+ assert.match(diff,/暂不计入已核实数据/);
+ assert.equal(bar.turnover,null);assert.equal(bar.amountYuan,null);
+ const zero=await show({turnover:0,turnoverStatus:'check'});
+ assert.match(zero,/候选来源实报换手率","0%/);
+});
+
+test('selected daily review rejects mismatched and incomplete candidate receipts',async()=>{
+ const {close,now,original,review,show}=selectedDailyReviewFixture();
+ for(const bad of [{code:'000001'},{tradeDate:'2026-12-15'},{historyReceivedAt:review.historyReceivedAt+1},
+  {receivedAt:close-1},{receivedAt:now+1},{receivedAt:null},{source:'eastmoney'},{scope:'live'},
+  {volumeBasis:'unknown'},{turnover:'1.23'},{turnover:-1},{turnover:null},{turnoverStatus:'approved'},
+  {turnoverStatus:['reported']},{turnoverStatus:'missing'},{turnoverStatus:'different'},{amountStatus:'confirmed'},
+  {canTrade:true},{canNotify:true},{canTrain:undefined}]){
+  assert.doesNotMatch(await show(bad),/data-supplement-review/);
+ }
+ assert.doesNotMatch(await show({}, {focusBar:{...original.focusBar,close:11}}),/data-supplement-review/);
+ assert.doesNotMatch(await show({}, {historyReceivedAt:review.historyReceivedAt+1}),/data-supplement-review/);
+ assert.match(await show({turnover:null,turnoverStatus:'missing'}),/候选来源未报/);
+ assert.doesNotMatch(await show({}, {},'2026-12-15'),/data-supplement-review/);
+});

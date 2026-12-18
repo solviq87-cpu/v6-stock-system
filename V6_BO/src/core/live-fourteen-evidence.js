@@ -181,11 +181,9 @@ function archivedBoard(code,date,price,archive,now){
    ...sectorReceipts(row,rows,source.status==='retained'?{}:archive,date,now),
    windowDays:count('streak'),limitUpCount:count('limitUpCount')||null,breakCount:count('breakCount'),sealAmount:money('sealAmount'),amount:money('amount')};
 }
-// Display-only supplement. The pool and the selected bar have separate
-// first-known times. Never write it back to historical bars or rank inputs.
-function archivedDailyMeasures(code,history,bar,archive,now){
+function originalDailyBar(code,history,bar,now){
  const date=day(bar?.date);
- if(!date||day(archive?.meta?.tradeDate)!==date||!stamp(now)||!stamp(history?.receivedAt)||
+ if(!date||!stamp(now)||!stamp(history?.receivedAt)||
     history.receivedAt>now||history.receivedAt<closeTime(date)||history.src!=='tx'||
     history.adjust!=='qfq'||history.frequency!=='1d'||history.complete===false||
     bar.period!=='day'||bar.periodComplete!==true||bar.volumeStatus!=='reported'||
@@ -197,7 +195,17 @@ function archivedDailyMeasures(code,history,bar,archive,now){
     [history,bar,selected[0]].some(x=>rejected(x)||!dailyEvidenceAvailable(x,history.receivedAt)))return null;
  const original=require('./stock-measurements').dailyBar(selected[0],history);
  if(['open','high','low','close','volumeShares','volumeStatus','amountStatus','amountYuan','turnover']
-     .some(key=>original[key]!==bar[key]))return null;
+     .some(key=>original[key]!==bar[key])||selected[0].turnover!=null&&original.turnover==null)return null;
+ return original;
+}
+// Display-only supplement. The pool and the selected bar have separate
+// first-known times. Never write it back to historical bars or rank inputs.
+function archivedDailyMeasures(code,history,bar,archive,now){
+ const date=day(bar?.date);
+ if(!date||day(archive?.meta?.tradeDate)!==date)return null;
+ const original=originalDailyBar(code,history,bar,now);
+ if(!original)return null;
+ const {dailyEvidenceAvailable}=require('./kline-source-continuity');
  const board=archivedBoard(code,date,bar.close,archive,now);
  if(!board)return null;
  const row=archive.rows.find(r=>r.code===code);
@@ -215,7 +223,6 @@ function archivedDailyMeasures(code,history,bar,archive,now){
  const check=bar.volumeShares*board.price/row.floatCap*100;
  if(!finite(check)||Math.round(check*100)!==Math.round(row.turnover*100)||
     original.turnover!=null&&Math.round(original.turnover*100)!==Math.round(row.turnover*100)||
-    selected[0].turnover!=null&&original.turnover==null||
     bar.amountYuan!=null&&bar.amountYuan!==board.amount)return null;
  const amountYuan=bar.amountYuan==null?board.amount:null;
  const turnover=bar.turnover==null?row.turnover:null;
@@ -225,6 +232,95 @@ function archivedDailyMeasures(code,history,bar,archive,now){
   turnover,turnoverUnit:'percent',amountYuan,amountUnit:'CNY',receivedAt:board.receivedAt,
   historyReceivedAt:history.receivedAt,availableAt:Math.max(board.receivedAt,history.receivedAt),checkedAt:now,
   retrospective:true,canTrade:false,canNotify:false,canTrain:false};
+}
+
+// Restrict the review to exchange-qualified Shenzhen and Shanghai equities
+// supported by the sampled contract. Preserve leading zeroes in codes.
+function reviewSymbol(code){
+ if(typeof code!=='string'||code.length!==6||!/^\d{6}$/.test(code))return null;
+ if(code.startsWith('6'))return 'sh'+code;
+ if(/^[03]/.test(code))return 'sz'+code;
+ return null;
+}
+function researchDecimal(value){
+ if(typeof value!=='string'||value.length>32||!/^\d+(?:\.\d+)?$/.test(value))return null;
+ const number=Number(value),[integer,fraction='']=value.split('.');
+ const digits=fraction.replace(/0+$/,'');
+ const canonical=integer.replace(/^0+(?=\d)/,'')+(digits?'.'+digits:'');
+ if(!finite(number)||number>Number.MAX_SAFE_INTEGER||digits.length>12)return null;
+ return canonical===(number<1e-6&&digits?number.toFixed(digits.length):String(number))?number:null;
+}
+function supplementalDailyReview(code,history,bar,poolMeasures,sample,now){
+ const symbol=reviewSymbol(code),date=bar?.date,receivedAt=sample?.receivedAt;
+ const {dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,dailyProviderRowsValid}=require('./kline-source-continuity');
+ if(!symbol||!bounds(date,now)||sample?.source!=='ashareapi'||sample.scope!=='historical-research'||
+    sample.tier!=='free'||sample.upstream!=='multi'||!Array.isArray(sample.rows)||sample.rows.length>10||
+    !stamp(receivedAt)||receivedAt>now||rejected(sample)||
+    sample.code!=null&&sample.code!==code||sample.symbol!=null&&sample.symbol!==symbol||
+    !dailyKlineMetadataValid(sample,{expectedBasis:'qfq'})||
+    !dailyProviderRowsValid(history?.rows,now))return null;
+ const original=originalDailyBar(code,history,bar,now);
+ if(!original||bar.code!=null&&bar.code!==code||bar.symbol!=null&&bar.symbol!==code||
+    !dailyKlineMetadataValid(bar,{expectedBasis:'qfq'})||
+    !dailyKlineResearchEvidenceValid(history,{rows:[bar],observedAt:history.receivedAt,now})||
+    [history,original,bar,sample].some(hasDailyMeasureConflict)||
+    !['missing','estimate','reported'].includes(original.amountStatus))return null;
+ const seen=new Set();
+ let selected=null;
+ for(const row of sample.rows){
+  const rowCode=typeof row?.symbol==='string'?row.symbol.slice(2):null;
+  if(!rowCode||reviewSymbol(rowCode)!==row.symbol||row.code!=null&&row.code!==rowCode||
+     row.tradeDate!=null&&row.tradeDate!==row.date||rejected(row)||hasDailyMeasureConflict(row)||
+     !dailyKlineResearchEvidenceValid(sample,{rows:[row],observedAt:receivedAt,now}))return null;
+  const key=row.symbol+'/'+row.date;
+  if(seen.has(key))return null;
+  seen.add(key);
+  if(row.symbol===symbol&&row.date===date)selected=row;
+ }
+ if(!selected)return null;
+ if([selected.amountUnit,sample.amountUnit].some(unit=>unit!=null&&!['CNY','yuan','元'].includes(unit))||
+    [selected.turnoverUnit,sample.turnoverUnit].some(unit=>unit!=null&&!['%','percent'].includes(unit)))return null;
+ const {open,high,low,close,volumeShares}=original;
+ if(researchDecimal(selected.open)!==open||researchDecimal(selected.high)!==high||
+    researchDecimal(selected.low)!==low||researchDecimal(selected.last)!==close)return null;
+ const volume=researchDecimal(selected.volume),amount=researchDecimal(selected.amount);
+ const turnover=researchDecimal(selected.turnover);
+ if(!(volume>0)||selected.amount!=null&&!(amount>0)||selected.turnover!=null&&turnover==null)return null;
+ const asShares=volume===volumeShares,asLots=volume===volumeShares/100;
+ if(asShares===asLots)return null;
+ const volumeBasis=asLots?'lots':'shares';
+ if([selected.volumeUnit,sample.volumeUnit].some(unit=>unit!=null&&unit!==volumeBasis))return null;
+ // An amount outside both ranges can have a different adjustment or an
+ // unknown upstream convention. It cannot prove the volume unit, nor make
+ // an amount match usable. A plausible VWAP only under the other scale
+ // contradicts the observed volume match.
+ const withinRange=shares=>amount!=null&&amount/shares>=low&&amount/shares<=high;
+ const vwapMatches=withinRange(volumeShares);
+ if(!vwapMatches&&withinRange(asShares?volume*100:volume))return null;
+ const pool=poolMeasures;
+ const matchedPool=pool?.code===code&&pool.tradeDate===date&&pool.source==='eastmoney'&&
+   pool.scope==='eastmoney-limit-up-pool'&&pool.historySource==='tx'&&pool.historyReceivedAt===history.receivedAt&&
+   pool.price===close&&pool.volumeShares===volumeShares&&pool.retrospective===true&&
+   pool.canTrade===false&&pool.canNotify===false&&pool.canTrain===false&&stamp(pool.receivedAt)&&
+   chinaDay(pool.receivedAt)===date&&pool.receivedAt>=closeTime(date)&&pool.receivedAt<=now&&
+   pool.availableAt===Math.max(pool.receivedAt,history.receivedAt)&&!rejected(pool)&&
+   !hasDailyMeasureConflict(pool)&&dailyEvidenceAvailable(pool,now);
+ const poolTurnover=matchedPool&&pool.turnoverUnit==='percent'&&finite(pool.reportedTurnover)&&
+   pool.reportedTurnover>0?pool.reportedTurnover:null;
+ const poolAmount=matchedPool&&pool.amountUnit==='CNY'&&finite(pool.amountYuan)&&pool.amountYuan>0?pool.amountYuan:null;
+ const turnoverReference=original.turnover??poolTurnover;
+ const roundedPercent=value=>Math.round(value*100);
+ const turnoverStatus=turnover==null?'missing':turnoverReference==null?'reported':
+   roundedPercent(turnover)===roundedPercent(turnoverReference)?'check':'different';
+ const amountReference=original.amountYuan??poolAmount;
+ const amountStatus=amount==null||amountReference==null?'unchecked':
+   amount!==amountReference?'different':vwapMatches?'same':'unchecked';
+ return {code,tradeDate:date,historyReceivedAt:history.receivedAt,receivedAt,source:'ashareapi',scope:'historical-research',
+  volumeBasis,turnover:turnoverStatus==='different'?null:turnover,turnoverStatus,amountStatus,
+  canTrade:false,canNotify:false,canTrain:false};
+}
+function hasDailyMeasureConflict(row){
+ return row.volumeUnitConflict===true||row.amountConflict===true||row.turnoverConflict===true;
 }
 // Descriptive close-only recalculation. It never enters S.myrules, a scanner,
 // signal history, learning, permissions or order handling. Do not borrow live
@@ -294,4 +390,4 @@ function closeReview(code,name,history,quote,now,archive,session){
    historySource:quality.source,historyPriceBasis:quality.priceBasis,historyReceivedAt:quality.receivedAt,
    evaluatedAt:now,minHits:evaluator.DEFAULTS.minHits,retrospective:true,canTrade:false,canNotify:false,canTrain:false};
 }
-module.exports={archivedDailyMeasures,closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};
+module.exports={archivedDailyMeasures,supplementalDailyReview,closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};
