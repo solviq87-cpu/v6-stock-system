@@ -237,6 +237,11 @@ function quoteSnapshotFields(row){
    ...(blockedMode||invalidUse||invalidNotify||row?.receivedAt!=null&&receivedAt===null?{canNotify:false}:typeof row?.canNotify==='boolean'?{canNotify:row.canNotify}:{})};
 }
 function fundsObservationView(row,now=Date.now()){
+ return inspectFunds(row,now,QUOTE_NOTIFY_MAX_AGE_MS);
+}
+// Private only. The public funds view, alert and receipt paths retain their
+// original lifetime. Base analysis can ask only for a boolean, never a grant.
+function inspectFunds(row,now,maxAge){
  if(!validObservationTime(now))throw Error('资金视图时钟无效');
  const value=typeof row?.mainInflow==='number'&&Number.isFinite(row.mainInflow)?row.mainInflow:null;
  const aliases=[row?.fundsSource,row?.upstream,...(row?.source===row?.quoteSource&&row?.fundsSource!=null?[]:[row?.source])].filter(v=>v!=null&&v!=='');
@@ -280,7 +285,7 @@ function fundsObservationView(row,now=Date.now()){
  else if(quoteAt>now){freshness='future';missingReason='future-original-time';}
  else if(rawReceived!=null&&receivedAt===null||receivedAt!==null&&(receivedAt>now||receivedAt<quoteAt)){
    freshness='future';missingReason='invalid-reception-time';
- }else if(now-quoteAt>15000){freshness='stale';missingReason='stale-original-time';}
+ }else if(now-quoteAt>maxAge){freshness='stale';missingReason='stale-original-time';}
  else if(tradeDate!==day(now)){freshness='stale';missingReason='different-trade-date';}
  else if(receivedAt===null)missingReason='missing-received-time';
  else freshness='recent-unverified';
@@ -438,9 +443,19 @@ function providerQuoteEvidence(row,key,now,maxReceiptLag=QUOTE_NOTIFY_MAX_AGE_MS
 }
 // A price receipt cannot timestamp a separate flow, and a buy/sell
 // imbalance cannot qualify for the order-size bucket used by momentum.
+function sameTickOrderSize(row,now,windowMs){
+ if(row?.fundsMethod!=='vendor-order-size-estimate'||row.fundsSource!=='eastmoney'||
+    row.fundsSourceTimestamp!==row.quoteAt||!inspectFunds(row,now,windowMs).analysisEligible)return false;
+ if(row.mainPct!=null&&(!Number.isFinite(row.mainPct)||Math.abs(row.mainPct)>100||
+   row.mainPct*row.mainInflow<0||row.mainInflow===0&&row.mainPct!==0))return false;
+ return require('./fund-history-cache').consistentNetBuckets({
+   main:row.mainInflow,big:row.bigNet,super:row.superNet,mid:row.midNet,small:row.smallNet});
+}
+function baseMainFlowAtTick(row,now){
+ return baseQuoteEligibility(row,now).screeningEligible&&sameTickOrderSize(row,now,BASE_QUOTE_MAX_AGE_MS);
+}
 function mainFlowAtTick(row,now){
- return row?.fundsMethod==='vendor-order-size-estimate'&&row.fundsSource==='eastmoney'&&
-  row.fundsSourceTimestamp===row.quoteAt&&fundsObservationView(row,now).analysisEligible===true;
+ return sameTickOrderSize(row,now,QUOTE_NOTIFY_MAX_AGE_MS);
 }
 // Additional Tencent observations are not equivalent to f10. Never
 // publish a raw candidate, join it into another price or reuse it on replay.
@@ -489,4 +504,4 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
  }
  return result;
 }
-module.exports={tencentQuoteCheck,mainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={tencentQuoteCheck,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

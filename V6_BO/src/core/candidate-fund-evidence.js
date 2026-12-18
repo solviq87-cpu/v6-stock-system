@@ -1,22 +1,61 @@
 'use strict';
 const {createThreeSessionInspector}=require('./fund-history-cache');
 const {auditFundBatch}=require('./fund-batch-coverage');
-const {fundsObservationView}=require('./quote-observation-view');
+const {fundsObservationView,baseMainFlowAtTick,mainFlowAtTick,quoteUseEligibility}=require('./quote-observation-view');
 const {aShareCalendarDate}=require('./a-share-calendar');
+
+// Ranking, score and trend must consume the same tick. A dated history
+// is handled by the separate window review, never promoted to today's flow.
+function candidateMainFlow(stock,at,day,base){
+ const ok=base?baseMainFlowAtTick(stock,at):mainFlowAtTick(stock,at)&&quoteUseEligibility(stock,at).canNotify;
+ return ok&&(day==null||aShareCalendarDate(stock.quoteAt)===day);
+}
 
 // This narrows use of the existing estimates. Neither a daily receipt nor a
 // timely five-day estimate confers live signal or trading authority.
 function createCandidateFundReview({day,asOf,eligible=[],batch,calendarFile}){
  const inspect=createThreeSessionInspector({day,asOf,calendarFile});
- const accepted=new Map(),counts={};
+ const accepted=new Map(),baseRows=new Map(),counts={};
  let batchStatus='not-received',totals=null;
  if(batch){
   try{
    const result=auditFundBatch({roster:eligible,eligible,rows:batch,asOf});
    totals=result.total;batchStatus='inspected';
-   const timely=new Set(result.details.filter(row=>row.timely).map(row=>row.code));
-   for(const row of batch)if(timely.has(row.code))accepted.set(row.code,row);
+   const audited=new Map(result.details.map(r=>[r.code,r]));
+   for(const row of batch){
+    const check=audited.get(row.code);
+    if(check?.timely)accepted.set(row.code,row);
+    // The original d5 and instant checks still use timely. Base analysis
+    // separately rechecks the source clock against the quote/session below.
+    if(check?.valid&&!row.stale&&row.freshness!=='stale'&&row.sourceTimestamp!=null&&
+       (row.tradeDate==null||row.tradeDate===day))baseRows.set(row.code,row);
+   }
   }catch{batchStatus='rejected';}
+ }
+ function scoringRow(stock,base,applyObservedFunds){
+  // Only this scan's audited, timely push2 rows can supplement a quote.
+  // Never overwrite the universe, or allow a copied estimate to corroborate itself.
+  const flow=(base?baseRows:accepted).get(stock.code);
+  const valid=candidateMainFlow(stock,asOf,day,base);
+  let selected=valid?stock:null, conflict=false;
+  if(flow&&flow.sourceTimestamp===stock.quoteAt){
+   const copy={...stock};
+   applyObservedFunds(copy,flow);
+   if(candidateMainFlow(copy,asOf,day,base)){
+    conflict=valid&&(stock.mainInflow!==copy.mainInflow||
+      stock.mainPct!=null&&copy.mainPct!==stock.mainPct);
+    if(!conflict&&(!valid||stock.mainPct==null))selected=copy;
+   }
+  }
+  if(conflict)selected=null;
+  const observed=selected||stock;
+  const missing=observed.mainInflow==null&&observed.mainPct==null;
+  const candidateFlow={code:stock.code,day,unit:observed.fundsUnit??null,source:observed.fundsSource??null,method:observed.fundsMethod??null,
+   sourceAt:observed.fundsSourceTimestamp??null,receivedAt:observed.fundsRetrievedAt??null,
+   quoteAt:stock.quoteAt??null,checkedAt:asOf,scope:base?'base':'instant',
+   status:conflict?'conflict':!selected?(missing?'missing':'unverified'):selected.mainPct==null?'amount-only':'eligible'};
+  return {...observed,mainInflow:selected?.mainInflow??null,mainPct:selected?.mainPct??null,candidateFlow,
+   ...(conflict?{fundsConflict:true}:{})};
  }
  function review(stock,rows,flow){
   const code=stock.code;
@@ -43,12 +82,12 @@ function createCandidateFundReview({day,asOf,eligible=[],batch,calendarFile}){
   // applyObservedFunds copies today's amount from the same push2 row.
   // A malformed batch must not corroborate itself via that copy.
   const copied=flow!=null&&today?.source===flow.upstream&&today?.receivedAt===flow.retrievedAt;
-  const independent=!!(!copied&&today?.analysisEligible&&today.tradeDate===day&&today.analysisValue>0);
+  const independent=!!(!copied&&stock.fundsMethod==='vendor-order-size-estimate'&&stock.fundsSource==='eastmoney'&&today?.analysisEligible&&today.tradeDate===day&&today.analysisValue>0);
   counts[status]=(counts[status]||0)+1;
   return {window,evidence:{day,status,days,total,evidenceHash,
    sourceTimestamp:days===5?flow.sourceTimestamp:null,independentToday:independent,
    blocked:rejected&&!independent}};
  }
- return {review,summary:()=>({day,batchStatus,batchTotals:totals,statusCounts:{...counts}})};
+ return {review,scoringRow,summary:()=>({day,batchStatus,batchTotals:totals,statusCounts:{...counts}})};
 }
-module.exports={createCandidateFundReview};
+module.exports={createCandidateFundReview,candidateMainFlow};

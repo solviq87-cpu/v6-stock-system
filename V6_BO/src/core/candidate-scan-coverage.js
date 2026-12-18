@@ -58,7 +58,7 @@ function scanCoverage({universe,prescreened,scored},stages){
  return {funnel,expectedListed:null,uniqueReceived:rows.size,invalidIdentifiers,duplicates:duplicates.size,positivePrices,
   lowerQuartile,groups:[...groups.values()],scope:'source-rows-only'};
 }
-function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall,baseAt=null}){
+function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall,baseAt=null,tradeDay=null}){
   const inspect=baseAt===null?null:require('./quote-observation-view').baseQuoteEligibility;
   const seen=new Set(),ambiguous=new Set();
   for(const row of universe){
@@ -93,7 +93,9 @@ function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall,base
   const all=eligible.map(s=>({...s}));
   // 预筛：换手/涨幅/主力流入/超跌 取并集，控制K线请求数（byDown 专供"筹码峰<11%""低位启动"这类底部条件候选）
   const byTurnover = all.filter(s=>Number.isFinite(s.turnover)&&s.turnover>=0).sort((a, b) => b.turnover - a.turnover).slice(0, 300);
-  const byInflow = all.filter(s=>Number.isFinite(s.mainInflow)).sort((a, b) => b.mainInflow - a.mainInflow).slice(0, 200);
+  const {candidateMainFlow}=require('./candidate-fund-evidence');
+  const at=baseAt??Date.now();
+  const byInflow = all.filter(s=>Number.isFinite(s.mainInflow)&&candidateMainFlow(s,at,tradeDay,baseAt!==null)).sort((a, b) => b.mainInflow - a.mainInflow).slice(0, 200);
   const byPct = all.filter(s => Number.isFinite(s.pct) && s.pct > 0 && s.pct <= 9.5).sort((a, b) => b.pct - a.pct).slice(0, 150);
   const byDown = all.filter(s => Number.isFinite(s.pct) && s.pct < 0).sort((a, b) => a.pct - b.pct).slice(0, 220); // 跌幅榜：超跌/低位筹码密集
   const set = new Map();

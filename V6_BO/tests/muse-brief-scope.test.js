@@ -1025,3 +1025,21 @@ test('Tencent post-market candidate counts are separate from accepted quote cove
  a.tencentFieldCheck.ratioNumbers=11;
  assert.doesNotMatch(batchReceiptReadout(a)(),/腾讯盘后同笔核对/);
 });
+
+test('Muse trend proof binds the scored order-size observation to its stock, tick, unit and original horizon',()=>{
+ const {poolJudgement}=poolRenderers(quoteAt+90000);
+ const flow={code:'600101',day:poolDay,source:'eastmoney',method:'vendor-order-size-estimate',unit:'CNY',
+  sourceAt:quoteAt,quoteAt,receivedAt:quoteAt+1000,checkedAt:quoteAt+60000,scope:'base',status:'eligible'};
+ const row={code:flow.code,fromPool:'趋势轨道',poolSource:'state:trendPool',poolDay,tradeDate:poolDay,quoteAt,
+  mainInflow:123456,mainPct:11};
+ const render=patch=>poolJudgement({...row,candidateFlow:{...flow,...patch}});
+ assert.match(render({}),/东财按订单规模估算/);
+ assert.match(render({}),/资金源时点/);
+ assert.match(render({status:'conflict'}),/冲突，未计分/);
+ for(const patch of [{code:'600102'},{day:'2026-12-16'},{sourceAt:quoteAt-1},{receivedAt:quoteAt-2},
+  {scope:'instant'},{method:'vendor-active-order-estimate'},{unit:'万元'},{status:'missing'},{status:'conflict'}]){
+  const html=render(patch);
+  assert.doesNotMatch(html,/123,?456|东财按订单规模估算/);
+  assert.match(html,/主力净额(?:<[^>]*>)*未知/);
+ }
+});

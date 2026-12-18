@@ -5472,7 +5472,7 @@ async function rebuildPool({follow = false} = {}) {
   const roster=exchangeRoster.forDay(tradeKey);
   const listing=require('./src/server/exchange-roster').reconcile(roster,universe,tradeKey,universeReceivedAt);
   const scanUniverse=listing?universe.filter(row=>roster.codes.has(row?.code)).map(row=>({...row,listedDate:roster.listedDates.get(row.code)})):universe;
-  const {all,set,exclusions:prescreenExclusions}=prescreenCandidates(scanUniverse,{baseAt,isJunkName:A.isJunkName,listedDaysAgo:date=>listedDaysAgo(date,universeReceivedAt),capTooSmall});
+  const {all,set,exclusions:prescreenExclusions}=prescreenCandidates(scanUniverse,{baseAt,tradeDay:tradeKey,isJunkName:A.isJunkName,listedDaysAgo:date=>listedDaysAgo(date,universeReceivedAt),capTooSmall});
   if(baseAt!==null){
     const {BASE_QUOTE_MAX_AGE_MS}=require('./src/core/quote-observation-view');
     for(const stock of all)baseDeadline=Math.min(baseDeadline,stock.quoteAt+BASE_QUOTE_MAX_AGE_MS);
@@ -5581,10 +5581,8 @@ async function rebuildPool({follow = false} = {}) {
       poolFlowBatch=flows;
       for (const f of flows) {
         S.flow5d.set(f.code, f);
-        const s = set.get(f.code);
-        if (s) { // 补齐主力净流入（新浪/腾讯备用源该字段为0）
-          applyObservedFunds(s, f);
-        }
+        // Defer today's merge until candidate-fund-evidence validates the
+        // complete batch and the stock's own price and funds clocks.
       }
       console.log(`[pool] push2批量资金流兜底: ${flows.length}/${flowMiss.length} 只`);
     } catch (e) {
@@ -5628,7 +5626,9 @@ async function rebuildPool({follow = false} = {}) {
   const fundWindows=new Map();
   const scored = [];
   for (let i = 0; i < t2.length; i++) {
-    const { s, k, t2d } = t2[i];
+    const { k, t2d } = t2[i];
+    const s = fundReview.scoringRow(t2[i].s,baseAt!==null,applyObservedFunds);
+    t2[i].s=s; // Share the same qualified inputs with the trend and fallback paths below.
     const profitRatio = factors.run(()=>A.calcProfitRatio(k.rows));
     const zt90 = k.rows.slice(-90).filter(r => A.isLimitUp(s.code, s.name, r.pct)).length;
     // gm 轮：近5日涨停基因（次日涨停率约40%的最强单一因子）—— 与回测/学习同一把尺子
@@ -5700,7 +5700,7 @@ async function rebuildPool({follow = false} = {}) {
         pushPath('主力吸筹', `3日大单+超大单净额${Math.round(bigSuperNet3 / 1e4)}万（供应商订单大小口径）、同期股价仅涨${cum3p.toFixed(1)}%`);
     }
     // 大单流入：当日主力净占比显著且股价温和上行（未涨停，资金真买入而非情绪追板）
-    if ((s.mainPct || 0) >= 8 && s.pct > 0 && s.pct < 7)
+    if (Number.isFinite(s.mainPct) && s.mainPct >= 8 && s.pct > 0 && s.pct < 7)
       pushPath('大单流入', `当日主力净占比${(+s.mainPct).toFixed(1)}%、净额${fundsNumber(s.mainInflow) === null ? '未知' : Math.round(s.mainInflow / 1e4) + '万'}、涨幅${(+s.pct).toFixed(2)}%未过热`);
     // ---- 二次聚焦：剔除近5日出现过「爆发日」的高位股 ----
     // ⛔ 原来是写死的 `r.pct > 9`（2026-10-06 修）：9% 只对主板有意义（10cm，接近涨停），
@@ -5735,7 +5735,7 @@ async function rebuildPool({follow = false} = {}) {
     scored.push({
       ...reviewSnapshotFields(s),
       code: s.code, name: s.name, price: s.price, pct: s.pct,
-      turnover: s.turnover, mainInflow: s.mainInflow, mainPct: s.mainPct,
+      turnover: s.turnover, mainInflow: s.mainInflow, mainPct: s.mainPct, candidateFlow:s.candidateFlow,
       floatCap: s.floatCap, profitRatio: profitRatio == null ? null : +(profitRatio * 100).toFixed(1),
       poolFunds, zt90, score: scoreAdj, detail, paths, pathWhy, focused,
       chipAdj, chipVol: chipVolTxt, chipVolMiss: chipVolTxt ? null : 'K线样本不足（筹码需≥30根/量能需≥12根）·未作结论',
@@ -5750,7 +5750,7 @@ async function rebuildPool({follow = false} = {}) {
         evaluationBars:k.rows,additionalPathInputs:conditionPathInputs,externalPathResults:{macd,weekly:wk,hengPan:hp},
         alternativePathPredicates:[{path:'温和连阳',all:[[profitRatio,0.7,'>='],[up5,3,'>=']]},
           {path:'高换手',all:[[profitRatio,0.7,'>='],[i,300,'<']]},{path:'涨停基因',all:[[profitRatio,0.85,'>='],[zt90,2,'>=']]},
-          {path:'筹码峰<11%',all:[[profitRatio,0.11,'<']]},{path:'大单流入',all:[[s.mainPct||0,8,'>='],[s.pct,0,'>'],[s.pct,7,'<']]}]});
+          {path:'筹码峰<11%',all:[[profitRatio,0.11,'<']]},{path:'大单流入',all:[[s.mainPct,8,'>='],[s.pct,0,'>'],[s.pct,7,'<']]}]});
     // CONDITION_EVIDENCE_END
   }
   // ⛔ 池内排序比较器只准有一份（2026-10-06 修，本轮角度：排序与截断）
@@ -6188,6 +6188,7 @@ async function rebuildPool({follow = false} = {}) {
       trend.push({
       ...reviewSnapshotFields(s),
         code: s.code, name: s.name, price: s.price, pct: s.pct,
+        candidateFlow:s.candidateFlow,mainInflow:s.mainInflow,mainPct:s.mainPct,
         ma5: t.ma5, dev: t.dev, fund3dSum: t.fund3dSum,
         trendEvidence:{code:s.code,quoteAt:s.quoteAt,computedAt:Date.now(),channel:t.channel,
           historyThrough:k.rows.at(-1)?.date,historyReceivedAt:k.receivedAt,historySource:k.src,

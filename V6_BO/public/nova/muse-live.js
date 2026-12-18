@@ -824,7 +824,20 @@ function poolJudgement(r){
   r.providerUpdatedAt>0&&r.providerUpdatedAt<=r.retrievedAt&&r.retrievedAt<=Date.now()&&
   r.retrievedAt-r.providerUpdatedAt<=180000&&stamp(r.retrievedAt).slice(0,10)===day&&
   stamp(r.providerUpdatedAt).slice(0,10)===day&&r.providerTradeDate===day&&r.sourceTimestamp==null;
- if(!active&&!reasons.length&&!checks.length&&!gaps.length)return '';
+ const flow=r.candidateFlow;
+ if(!flow&&!active&&!reasons.length&&!checks.length&&!gaps.length)return '';
+ const boundFlow=flow&&flow.code===r.code&&flow.day===day&&flow.quoteAt===r.quoteAt&&
+  Number.isSafeInteger(flow.checkedAt)&&flow.checkedAt<=Date.now()&&stamp(flow.checkedAt).slice(0,10)===day;
+ const qualified=boundFlow&&flow.source==='eastmoney'&&flow.method==='vendor-order-size-estimate'&&
+  flow.unit==='CNY'&&['eligible','amount-only'].includes(flow.status)&&Number.isFinite(r.mainInflow)&&
+  Number.isSafeInteger(flow.sourceAt)&&flow.sourceAt===r.quoteAt&&stamp(flow.sourceAt).slice(0,10)===day&&
+  Number.isSafeInteger(flow.receivedAt)&&flow.receivedAt>=flow.sourceAt&&flow.receivedAt<=flow.checkedAt&&
+  flow.checkedAt-flow.sourceAt<=(flow.scope==='base'?600000:flow.scope==='instant'?15000:-1)&&
+  (flow.status==='amount-only'?r.mainPct==null:Number.isFinite(r.mainPct)&&Math.abs(r.mainPct)<=100&&
+    r.mainPct*r.mainInflow>=0&&(r.mainInflow!==0||r.mainPct===0));
+ const showMain=!active&&(!flow||qualified);
+ const flowNote=qualified?'东财按订单规模估算，限入池当时分析。':!boundFlow?'资金记录与个股或日期未对齐。':
+  flow.status==='conflict'?'同刻资金记录冲突，未计分。':flow.status==='missing'?'未取得当日资金，未计分。':'资金时点或口径未核实，未计分。';
  const records=checks.map(x=>{
   if(!x||x.code!=null&&x.code!==r.code||x.tradeDate!=null&&dateOf(x.tradeDate)!==day||
      !Number.isSafeInteger(x.updatedAt)||x.updatedAt>Date.now()||stamp(x.updatedAt).slice(0,10)!==day||
@@ -835,7 +848,9 @@ function poolJudgement(r){
  return '<details class="pool-proof"><summary>入池评分及条件依据 · '+r.code+'</summary>'+
   kv([['原始分',num(r.rawScore)],['展示分',num(r.score)],['评分趋势',text(r.trendText)],
     ['报价来源',text(r.quoteSource)],['报价时间',stamp(r.quoteAt)],['涨速',num(r.speed,'%')],
-    ['成交额',num(r.amount,' 元')],['距涨停',num(r.gapToLimit,'%')],['主力净额',num(active?null:r.mainInflow,' 元')],['主力净占比',num(active?null:r.mainPct,'%')]])+
+    ['成交额',num(r.amount,' 元')],['距涨停',num(r.gapToLimit,'%')],['主力净额',num(showMain?r.mainInflow:null,' 元')],['主力净占比',num(showMain?r.mainPct:null,'%')]])+
+  (flow&&!active?'<p class="hint">'+flowNote+'</p>'+kv([['资金源时点',stamp(qualified?flow.sourceAt:null)],
+   ['资金接收',stamp(qualified?flow.receivedAt:null)],['入池核对',stamp(boundFlow?flow.checkedAt:null)]]) :'')+
   (active?'<h4>同花顺主动买卖估算 · 入池时观察</h4>'+kv([
     ['主动净买额',num(activeBound?r.activeNetAmt:null,' 元')],['主动净买占比',num(activeBound?r.activePct:null,'%')],
     ['来源更新',activeBound&&r.providerTimePrecision==='minute'?stamp(r.providerUpdatedAt).slice(0,16)+'（分钟）':stamp(activeBound?r.providerUpdatedAt:null)],['系统接收',stamp(activeBound?r.retrievedAt:null)]])+

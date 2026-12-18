@@ -54,8 +54,12 @@ test('security lookup stages are taken from the same counted funnel',()=>{
 });
 test('a missing flow never ranks ahead of a genuine zero or outflow, and duplicate security identities cannot be scored',()=>{
  const {prescreenCandidates}=require('../src/core/candidate-scan-coverage');
- const rows=[null,0,-2,4,5].map((mainInflow,i)=>({code:String(600000+i),name:'证券',price:1,mainInflow}));
+ const tick=Date.parse('2026-12-18T10:03:00+08:00'),baseAt=tick+60000;
+ const rows=[null,0,-2,4,5,6,7].map((mainInflow,i)=>({code:String(600000+i),name:'证券',price:1,mainInflow,
+  quoteAt:tick,receivedAt:tick+2000,quoteSource:'tencent',priceBasis:'unadjusted',
+  fundsSource:'eastmoney',fundsSourceTimestamp:i===5?null:tick,fundsRetrievedAt:tick+1000,
+  fundsUnit:'CNY',fundsMethod:i===6?'vendor-active-order-estimate':'vendor-order-size-estimate'}));
  rows.push(rows[3]);rows[4].quoteSourceConflict=true;
- const result=prescreenCandidates(rows,{isJunkName:()=>false,listedDaysAgo:()=>null,capTooSmall:()=>false});
+ const result=prescreenCandidates(rows,{baseAt,isJunkName:()=>false,listedDaysAgo:()=>null,capTooSmall:()=>false});
  assert.deepEqual([...result.set.keys()],['600001','600002']);
 });

@@ -93,3 +93,56 @@ test('last resort rejects invalid funds and both bazi vetoes before ranking with
   assert.deepEqual(scored,original);
  }
 });
+
+test('candidate score, trend and inflow use one audited amount, never active-side or unclocked funds',()=>{
+ const tick=Date.parse(day+'T10:10:00+08:00');
+ const q={code,price:10,quoteAt:tick,receivedAt:tick+1000,quoteSource:'tencent',priceBasis:'unadjusted',
+  canTrade:true,mainInflow:100,mainPct:9,fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',
+  fundsUnit:'CNY',fundsSourceTimestamp:tick,fundsRetrievedAt:tick+1000};
+ const inspect=(patch={},age=16000,base=true)=>createCandidateFundReview({day,asOf:tick+age}).scoringRow({...q,...patch},base);
+ const {fundsObservationView}=require('../src/core/quote-observation-view');
+ assert.equal(fundsObservationView(q,tick+16000).analysisEligible,false);
+ assert.equal(inspect({},16000,false).mainInflow,null);
+ assert.equal(inspect({},15000,false).mainPct,9);
+ assert.equal(inspect({},600000).mainInflow,100);
+ assert.equal(inspect({},600001).mainPct,null);
+ assert.equal(inspect({mainPct:0,mainInflow:0}).mainPct,0);
+ assert.equal(inspect({mainPct:null}).candidateFlow.status,'amount-only');
+ for(const patch of [{fundsSourceTimestamp:null},{fundsMethod:'vendor-active-order-estimate'},
+  {fundsUnit:'lots'},{fundsSourceTimestamp:tick-1},{fundsSource:'ths'},{symbol:'600001'},
+  {mainPct:'8'},{mainPct:101},{mainPct:-1},{mainInflow:0},{superNet:40,bigNet:4},
+  {fundsFreshness:'stale'},{fundsConflict:true},{fundsInvalidated:true},{quoteSourceConflict:true}]){
+   const out=inspect(patch);
+   assert.equal(out.mainPct,null,JSON.stringify(patch));assert.equal(out.mainInflow,null);
+   assert.equal(out.candidateFlow.status,'unverified');
+ }
+ assert.equal(q.mainPct,9);
+});
+
+test('only the audited batch can supply an absent candidate pair and a disagreement cannot be averaged',()=>{
+ const start=source.indexOf('function applyObservedFunds(');
+ const apply=vm.runInNewContext('('+source.slice(start,source.indexOf('\n}',start)+2)+')',{fundsNumber:x=>Number.isFinite(x)?x:null});
+ const base={code,price:10,quoteSource:'tencent',priceBasis:'unadjusted',quoteAt:asOf-1000,receivedAt:asOf,canTrade:true};
+ const review=(patch={},q=base)=>createCandidateFundReview({day,asOf,eligible:[code],batch:batch(patch)}).scoringRow(q,false,apply);
+ assert.equal(review().mainPct,0);assert.equal(review().mainInflow,0);
+ assert.equal(review({sourceTimestamp:null}).mainPct,null);
+ assert.equal(review({sourceTimestamp:asOf-999}).mainPct,null);
+ const observed={...base};apply(observed,batch({today:10,pct:1})[0]);
+ const conflict=review({},observed);
+ assert.equal(conflict.mainInflow,null);assert.equal(conflict.candidateFlow.status,'conflict');
+ assert.equal(review({sourceTimestamp:null},observed).mainPct,1);
+ assert.equal(observed.mainInflow,10);assert.equal(base.mainInflow,undefined);
+ const time=Date.parse(day+'T10:15:00+08:00');
+ const qualified=patch=>{
+  const feed=batch({sourceTimestamp:time,retrievedAt:time+100,...patch});
+  Object.assign(feed.fundsCoverage,{startedAt:time,finishedAt:time+100});
+  const r=createCandidateFundReview({day,asOf:time+60000,eligible:[code],batch:feed});
+  const quote={...base,quoteAt:time,receivedAt:time+100};
+  assert.equal(r.scoringRow(quote,false,apply).mainPct,null);
+  assert.equal(r.review(quote,null,feed[0]).evidence.days,null);
+  return r.scoringRow(quote,true,apply);
+ };
+ assert.equal(qualified({}).mainInflow,0);
+ assert.equal(qualified({stale:true}).mainInflow,null);
+ assert.equal(qualified({sourceTimestamp:time-1}).mainInflow,null);
+});
