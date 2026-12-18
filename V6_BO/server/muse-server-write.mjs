@@ -65,6 +65,7 @@ function sharedInFlight(store) {
 
 export function createWriteExecutor({
   store = createMemoryIdempotencyStore(),
+  sessionAuthority: factoryAuthority = null,
   logger = null,
   now = () => Date.now(),
   ttlMs = DEFAULT_TTL_MS,
@@ -103,9 +104,12 @@ export function createWriteExecutor({
   };
 
   function prune() {
-    if (typeof store.entries !== 'function') return;
     const t = now();
-    const entries = store.entries();
+    for (const [k, rec] of memFallback)
+      if (rec && t >= rec.expiresAt + DEFAULT_TTL_MS) memFallback.delete(k);
+    if (typeof store.entries !== 'function') return;
+    let entries;
+    try { entries = store.entries(); } catch { return; }
     for (const [k, rec] of entries) {
       if (!rec || !Number.isFinite(rec.expiresAt) || t >= rec.expiresAt) store.delete(k);
     }
@@ -134,9 +138,11 @@ export function createWriteExecutor({
         isTruthyFlag(session.revoked)) {
       return deny(401, 'unauthenticated', 'unauthenticated');
     }
-    if (sessionAuthority != null) {
-      const g = typeof sessionAuthority.gate === 'function'
-        ? sessionAuthority.gate({ session, now: now() }) : { ok: false };
+    // fail-closed：无服务端权威核验的自报会话一律不执行（直调 executor 同口径）
+    {
+      const authority = sessionAuthority ?? factoryAuthority;
+      const g = authority && typeof authority.gate === 'function'
+        ? authority.gate({ session, now: now() }) : { ok: false };
       if (!g.ok) return deny(401, 'unauthenticated', 'unauthenticated');
       session = { ...session, role: g.role, sub: g.sub };
     }

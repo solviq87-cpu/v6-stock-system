@@ -26,6 +26,7 @@ function fixture() {
   const idemStore = createMemoryIdempotencyStore();
   const writeExecutor = createWriteExecutor({
     store: idemStore, logger: (line) => logs.push(line), now: () => nowMs,
+    sessionAuthority: auth.sessionAuthority,
   });
   return {
     auth, sessionStore, writeExecutor, idemStore, logs,
@@ -185,7 +186,7 @@ function writeFixture() {
   const view = f.auth.createSession({ sub: 'reader', role: 'view', ttlMs: 3600000 });
   return { ...f, session, viewSession: view.session };
 }
-const HOLD_BODY = { action: 'add', code: '600000', qty: 100, price: 10.5 };
+const HOLD_BODY = { action: 'add', code: '600000', qty: 100, price: 10.5, accountId: 'acc-1' };
 
 test('写入:正常闭环verified,apply只执行一次', async () => {
   const f = writeFixture();
@@ -194,7 +195,7 @@ test('写入:正常闭环verified,apply只执行一次', async () => {
     session: f.session, route: '/api/holdings', body: HOLD_BODY,
     idempotencyKey: 'key-0001-abcd',
     apply: async (body) => { applied++; return { ok: true, ...body }; },
-    readback: async () => ({ positions: [{ code: '600000', qty: 100, price: 10.5, action: 'add' }] }),
+    readback: async () => ({ positions: [{ code: '600000', qty: 100, price: 10.5, action: 'add', accountId: 'acc-1' }] }),
   });
   assert.equal(out.ok, true);
   assert.equal(out.state, 'verified');
@@ -212,7 +213,7 @@ test('红方:重放写入不重复执行(顺序重放+并发重放+键序不同)
   };
   const [r1, r2] = await Promise.all([
     f.writeExecutor.execute({ ...args, body: HOLD_BODY }),
-    f.writeExecutor.execute({ ...args, body: { price: 10.5, qty: 100, code: '600000', action: 'add' } }),
+    f.writeExecutor.execute({ ...args, body: { price: 10.5, qty: 100, code: '600000', action: 'add', accountId: 'acc-1' } }),
   ]);
   assert.equal(applied, 1);
   assert.equal(r1.ok && r2.ok, true);
@@ -326,6 +327,7 @@ test('红方:apply超时不占键且重放不重写;apply篡改body不影响回�
   const f = writeFixture();
   const fast = createWriteExecutor({
     store: createMemoryIdempotencyStore(), now: f.now, applyTimeoutMs: 30,
+    sessionAuthority: f.auth.sessionAuthority,
   });
   let applied = 0;
   const args = {

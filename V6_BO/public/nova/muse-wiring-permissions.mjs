@@ -73,7 +73,7 @@ function immutableSetFacade(inner) {
     keys: () => inner.keys(),
     values: () => inner.values(),
     entries: () => inner.entries(),
-    forEach: (fn, thisArg) => inner.forEach(fn, thisArg),
+    forEach: (fn, thisArg) => { for (const v of inner) fn.call(thisArg, v, v, facade); },
     [Symbol.iterator]: () => inner[Symbol.iterator](),
     add() { throw new Error('permission set is immutable'); },
     delete() { throw new Error('permission set is immutable'); },

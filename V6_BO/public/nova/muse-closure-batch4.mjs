@@ -104,7 +104,7 @@ export function parseSinaQuote(text,expectedDate){
       [1,2,4,5,8,9].some(i=>num(i)!=null&&num(i)<0)||
       (num(3)>0&&(!(num(1)>0)||!(num(2)>0)||!(num(4)>0)||!(num(5)>0)||!(num(8)>0)||!(num(9)>0)||num(3)>num(4)||num(3)<num(5)||num(1)>num(4)||num(1)<num(5)))||
       !/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(p[31]||'')||!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(p[30]||'')||new Date(p[30]+'T00:00:00Z').toISOString().slice(0,10)!==p[30];
-    out[m[1]]={status:inconsistent||badExpected?'invalid':!(num(3)>0)?'halted-or-missing':(p[30]>todayShanghai()||(p[30]===todayShanghai()&&p[31]>new Date(Date.now()+5*60000).toLocaleTimeString('en-GB',{timeZone:'Asia/Shanghai',hour12:false})))?'invalid':expectedDate&&p[30]!==expectedDate?'stale':'ok',kind:'native',
+    out[m[1]]={status:inconsistent||badExpected?'invalid':!(num(3)>0)?'halted-or-missing':(Date.parse(p[30]+'T'+p[31]+'+08:00')>Date.now()+5*60000)?'invalid':expectedDate&&p[30]!==expectedDate?'stale':'ok',kind:'native',
       open:num(1),prevClose:num(2),price:num(3),high:num(4),low:num(5),
       volume:num(8),amount:num(9),date:p[30],time:p[31]};
   }

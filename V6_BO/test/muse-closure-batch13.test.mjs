@@ -30,8 +30,8 @@ test('信封schema：矛盾/畸形/串包不报正常', () => {
 test('写后置条件：效果未成立不报成功', () => {
   assert.equal(writePostcondition('/api/holdings', { action: 'add', code: '600000', qty: 100 },
     { items: [{ code: '600000', qty: 50 }] }).ok, false);
-  assert.equal(writePostcondition('/api/holdings', { action: 'add', code: '600000', qty: 100 },
-    { items: [{ code: '600000', qty: 100 }] }).ok, true);
+  assert.equal(writePostcondition('/api/holdings', { action: 'add', code: '600000', qty: 100, accountId: 'A' },
+    { items: [{ code: '600000', qty: 100, accountId: 'A' }] }).ok, true);
   assert.equal(writePostcondition('/api/holdings', { action: 'remove', code: '600000' },
     { items: [{ code: '600000', qty: 100 }] }).ok, false);
   assert.equal(writePostcondition('/api/paper', { action: 'start' }, { state: 'stopped' }).ok, false);

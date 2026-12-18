@@ -87,11 +87,11 @@ test('batch12 服务端伪造会话/配置/存储失败', async () => {
   let n = 0;
   const store = { get: () => null, set: () => { throw new Error('disk'); },
     delete: () => {}, entries: () => [] };
-  const exec = createWriteExecutor({ store, ttlMs: NaN, maxEntries: 0 });
+  const exec = createWriteExecutor({ store, ttlMs: NaN, maxEntries: 0, sessionAuthority: auth.sessionAuthority });
   const a = () => exec.execute({ session: s.session, route: '/api/holdings',
-    body: { action: 'add', code: '600000', qty: 1 }, idempotencyKey: 'store-key-123',
+    body: { action: 'add', code: '600000', qty: 1, accountId: 'acc-1' }, idempotencyKey: 'store-key-123',
     apply: async () => { n++; return { ok: true }; },
-    readback: async () => ({ action: 'add', code: '600000', qty: 1 }) });
+    readback: async () => ({ holdings: [{ action: 'add', code: '600000', qty: 1, accountId: 'acc-1' }] }) });
   await a(); await a();
   assert.equal(n, 1);
 });

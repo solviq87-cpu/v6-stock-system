@@ -116,8 +116,8 @@ test('红A高：isNegativeBasisText 补漏', () => {
 test('红B致命F1：服务端写执行器 ack 信封+后置条件，echo 不 verified', async () => {
   const auth = mkAuth();
   const { session } = auth.createSession({ sub: 'u1', role: 'edit' });
-  const body = { action: 'add', code: '600000', qty: 100, price: 10.5 };
-  const goodBack = async () => ({ positions: [{ code: '600000', qty: 100, price: 10.5 }] });
+  const body = { action: 'add', code: '600000', qty: 100, price: 10.5, accountId: 'acc-1' };
+  const goodBack = async () => ({ positions: [{ code: '600000', qty: 100, price: 10.5, accountId: 'acc-1' }] });
   const cases = [
     ['simulated', async () => ({ ok: true, simulated: true }), goodBack],
     ['undefined', async () => undefined, goodBack],
@@ -242,10 +242,10 @@ test('红B高：前端重试复用幂等键', async () => {
       if (attempt === 1) throw new Error('network down');
       return { ok: true };
     }
-    return { items: [{ code: '600001', qty: 10 }] };
+    return { items: [{ code: '600001', qty: 10, accountId: 'acc-1' }] };
   } };
   const args = { client, route: '/api/holdings', role: 'edit',
-    body: { action: 'add', code: '600001', qty: 10 },
+    body: { action: 'add', code: '600001', qty: 10, accountId: 'acc-1' },
     confirmed: true, writeEnabled: true, allowUntrusted: true };
   assert.equal((await executeWrite(args)).ok, false);
   assert.equal((await executeWrite(args)).ok, true);
@@ -262,10 +262,10 @@ test('红B高：memFallback 影子记录过期重放不重执行', async () => {
     delete: () => {}, entries: () => [] };
   const exec = createWriteExecutor({ store, ttlMs: 1000, now: () => nowMs });
   const args = { session, sessionAuthority: auth.sessionAuthority,
-    route: '/api/holdings', body: { action: 'add', code: '600000', qty: 1 },
+    route: '/api/holdings', body: { action: 'add', code: '600000', qty: 1, accountId: 'acc-1' },
     idempotencyKey: 'key-shadow-1',
     apply: async () => { applied++; return { ok: true }; },
-    readback: async () => ({ positions: [{ code: '600000', qty: 1 }] }) };
+    readback: async () => ({ positions: [{ code: '600000', qty: 1, accountId: 'acc-1' }] }) };
   assert.equal((await exec.execute(args)).ok, true);
   nowMs += 60_000; // 影子记录过期
   const replay = await exec.execute(args);

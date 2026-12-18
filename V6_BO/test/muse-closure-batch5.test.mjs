@@ -6,7 +6,7 @@ import { validateNoEvidenceCard, createCandidateChain,
 
 const okFetchers = () => ({
   market: async () => ({ ok: true, date: '2026-12-18', summary: 'm' }),
-  pool: async () => ({ ok: true, date: '2026-12-18', members: [{ code: '600000' }] }),
+  pool: async ({ poolId }) => ({ ok: true, date: '2026-12-18', poolId, members: [{ code: '600000' }] }),
   stock: async () => ({ ok: true, code: '600000',
     bars: [{ date: '2026-12-18', open: 10.41, high: 11.41, low: 9.41, close: 10.41, volume: 100 }] }),
   evidence: async () => ({ ok: true, code: '600000',
@@ -41,7 +41,7 @@ test('红方反例：串股/不在池/旧行情/空K线/失败/未注入全拦',
   let r = await mk({ stock: async () => ({ code: '300470',
     bars: [{ date: '2026-12-18', open: 29, high: 30.0, low: 28.0, close: 29, volume: 100 }] }) }).run({ poolId: 'p', code: '600000' });
   assert.equal(r.status, 'cross-stock');
-  r = await mk({ pool: async () => ({ members: [{ code: '000001' }] }) })
+  r = await mk({ pool: async ({ poolId }) => ({ poolId, members: [{ code: '000001' }] }) })
     .run({ poolId: 'p', code: '600000' });
   assert.equal(r.status, 'not-in-pool');
   r = await mk({ stock: async () => ({ code: '600000',

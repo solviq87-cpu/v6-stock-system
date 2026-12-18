@@ -5,6 +5,8 @@ export function isMeaningfulValue(v, seen = new WeakSet()) {
   if (typeof v === 'string') return /[\p{L}\p{N}]/u.test(v);
   if (typeof v === 'number') return Number.isFinite(v);
   if (typeof v === 'boolean') return true;
+  if (typeof v === 'bigint') return true;
+  if (v instanceof Error) return true;
   if (Array.isArray(v)) {
     if (seen.has(v)) return false;
     seen.add(v);
@@ -14,6 +16,7 @@ export function isMeaningfulValue(v, seen = new WeakSet()) {
   }
   if (typeof v === 'object') {
     if (v instanceof Date) return Number.isFinite(v.getTime());
+    if (v instanceof Map || v instanceof Set) return v.size > 0;
     if (seen.has(v)) return false;
     seen.add(v);
     const r = Object.values(v).some((x) => isMeaningfulValue(x, seen));
@@ -28,7 +31,7 @@ export const isRejectedOk = (p) => !!p && typeof p === 'object' && 'ok' in p &&
     ['true', '1', 'yes', 'ok', 'success', 'succeeded'].includes(String(p.ok).trim().toLowerCase()));
 // 判断依据的否定语：出现即不算依据
 export const isNegativeBasisText = (t) =>
-  /未判定|待判定|无证据|没有证据|没有依据|无依据|依据不足|证据不足|证据不充分|缺乏证据|缺乏依据|待确认|未确认|无法核实|无法验证|尚待确认|证据缺失|依据缺失|缺失|未知|暂无|暂缺|待核实|待验证|未验证|未通过|不成立|已失效|无信号|未满足|无数据|没有数据|无法判断|无法确认|不确定|insufficient[-\s]evidence|no[-\s]evidence|insufficient[-\s]basis|no[-\s]basis|unconfirmed|pending[-\s]confirmation|no data|not verified|pending|unverified|missing|unknown|none|null|undefined|n\/a|^\s*(无|-{1,2})\s*$/i
+  /未判定|待判定|无证据|没有证据|没有依据|无依据|依据不足|证据不足|证据不充分|缺乏证据|缺乏依据|待确认|未确认|无法核实|无法验证|尚待确认|证据缺失|依据缺失|缺失|未知|暂无|暂缺|待核实|待验证|未验证|未通过|不成立|已失效|无信号|未满足|无数据|没有数据|无法判断|无法确认|不确定|依据不充分|证据尚不充分|样本不足|数据不足|尚无结论|结论待定|未核实|尚未核实|未经验证|没有通过|依据薄弱|inconclusive|not enough evidence|awaiting verification|tbd|insufficient[-\s]evidence|no[-\s]evidence|insufficient[-\s]basis|no[-\s]basis|unconfirmed|pending[-\s]confirmation|no data|not verified|pending|unverified|missing|unknown|none|null|undefined|n\/a|^\s*(无|-{1,2})\s*$/i
     .test(String(t));
 // 严格日期：YYYY-MM-DD，可带 T/空格 HH:MM[:SS]，拒绝垃圾后缀与非法日历日
 export function isStrictDateString(v) {
@@ -71,9 +74,14 @@ export function isTruthyFlag(v) {
 }
 export function isExplicitFalseFlag(v) {
   if (v === false || v === 0) return true;
+  if (typeof v === 'number') return Number.isFinite(v) && v === 0;
+  if (Array.isArray(v)) return v.length > 0 && v.every((x) => isExplicitFalseFlag(x));
   if (typeof v === 'string') {
-    const t = normalizeConfusableText(v).trim().toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g, '');
-    return ['false','0','no','n','off','none','notapplied','unchanged','未生效','未应用'].includes(t);
+    const raw = normalizeConfusableText(v).trim().toLowerCase();
+    if (/^-?0+(\.0+)?$/.test(raw)) return true;
+    const t = raw.replace(/[^a-z0-9\u4e00-\u9fff]/g, '');
+    return ['false','0','no','n','off','none','notapplied','unchanged','notchanged',
+      '未生效','未应用','尚未生效','尚未应用','未改变','无变化','没有生效'].includes(t);
   }
   return false;
 }
@@ -82,6 +90,27 @@ const normText = (v) => String(v).replace(/[\u200b-\u200d\ufeff]/g, '')
   .split('').map((c) => HOMO[c] || HOMO[c.toLowerCase()] || c).join('')
   .trim().toLowerCase();
 const normKey = (k) => normText(k).replace(/[^a-z0-9]/g, '');
+// 模拟标记单一真源：任意嵌套层 simulated/dryRun/mock/provenance=simulated
+// 都不得作真实数据/真实回读。深度超限 fail-closed 视为模拟不可见。
+export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
+  if (!p || typeof p !== 'object') return false;
+  if (depth > 12) return true;
+  if (seen.has(p)) return false;
+  seen.add(p);
+  try {
+    if (Array.isArray(p)) return p.some((x) => simulatedMarker(x, depth + 1, seen));
+    for (const k of Object.keys(p)) {
+      let v; try { v = p[k]; } catch { return true; }
+      const nk = normKey(k);
+      if (['simulated','issimulated','dryrun','isdryrun','mock','ismock','noop','isnoop'].includes(nk) &&
+          isTruthyFlag(v)) return true;
+      if (['provenance','source','origin','dataprovenance'].includes(nk) &&
+          typeof v === 'string' && /simulat|mock|模拟|演示|fixture/i.test(v)) return true;
+      if (v && typeof v === 'object' && simulatedMarker(v, depth + 1, seen)) return true;
+    }
+    return false;
+  } finally { seen.delete(p); }
+}
 export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = false) {
   if (Array.isArray(p)) {
     if (seen.has(p)) return null;
@@ -131,55 +160,81 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
       'errorflag','errored','denied','isdenied','permissiondenied','accessdenied',
       'unauthorized','isunauthorized','forbidden','isforbidden','blocked','isblocked',
       'rejected','isrejected'].some((k) => truthy(view[k]))) return 'rejected';
+    // 标志键后缀/前缀归一：lockedFlag/isAccountLocked/hasExpired/dataStale/
+    // authDenied 等任意组合，truthy 即成立（falsey 值由 isTruthyFlag 守卫）
+    for (const [k, v] of Object.entries(view)) {
+      if (!isTruthyFlag(v)) continue;
+      if (/locked|frozen|suspended/.test(k) && !/unlocked/.test(k)) return 'locked';
+      if (/stale|expired/.test(k) && !/notstale|notexpired/.test(k)) {
+        if (typeof v === 'string' && isStrictDateString(v.trim()) &&
+            Date.parse(v.trim()) > Date.now()) continue;
+        return 'stale';
+      }
+      if (/denied|forbidden|unauthorized|unauthorised|blocked|rejected/.test(k) &&
+          !/notdenied|notblocked|notrejected/.test(k)) return 'rejected';
+    }
+    if (typeof view.freshness === 'string' &&
+        /stale|expired|过期|陈旧/i.test(view.freshness)) return 'stale';
     if ('allowed' in view && view.allowed !== undefined && !(view.allowed === true || view.allowed === 1 ||
-        ['true','1','yes'].includes(norm(view.allowed)))) return 'rejected';
+        (typeof view.allowed === 'string' && ['true','1','yes'].includes(norm(view.allowed))))) return 'rejected';
     for (const key of inRow ? [] : ['status', 'state', 'result']) {
       const v = view[key];
       if (v === false || v === 0 || (typeof v === 'number' && v < 0)) return 'rejected';
       if (typeof v === 'number' && v >= 400) return 'rejected';
       if (typeof v === 'string') {
         const raw = v.trim();
-        if (/已锁定|账户锁定|账号锁定/.test(raw)) return 'locked';
+        if (/已锁定|账户锁定|账号锁定|已冻结|账户冻结|账号冻结|已停用|已禁用/.test(raw)) return 'locked';
         if (/已过期|过期|超时/.test(raw)) return 'stale';
-        if (/失败|无权限|拒绝|未授权|禁止|错误|异常/.test(raw)) return 'rejected';
-        const st = norm(v).replace(/[_\s]+/g, '-').replace(/[!。.:：]+$/, '');
+        if (/失败|无权限|拒绝|未授权|禁止|错误|异常|权限不足|登录已失效|登录失效|会话失效|操作未成功|未成功|不可用|维护中|服务异常|已拒绝|访问被拒/.test(raw)) return 'rejected';
+        const st = norm(String(v).replace(/([a-z0-9])([A-Z])/g, '$1-$2'))
+          .replace(/[_\s]+/g, '-').replace(/[!。.:：]+$/, '');
         if (/(^|-)locked(-|$)|account-locked/.test(st)) return 'locked';
         if (/(^|-)(stale|expired|timeout|timed-out)(-|$)/.test(st)) return 'stale';
+        if (/(^|-)(frozen|suspended|locked|disabled)(-|$)/.test(st)) return 'locked';
         const httpM = st.match(/^(?:http-?)?(\d{3})(?:-|$|:)/);
         if (httpM && +httpM[1] >= 400) return 'rejected';
-        if (/(^|-)(error|errors|failed|failure|fail|rejected|denied|permission-denied|access-denied|invalid|missing|unauthorized|unauthorised|forbidden|cancelled|canceled|blocked|not-found|exception|err|not-ok|unsuccessful)(-|$|:)/.test(st))
+        if (/(^|-)(error|errors|failed|failure|fail|rejected|denied|permission-denied|access-denied|invalid|missing|unauthorized|unauthorised|forbidden|cancelled|canceled|blocked|not-found|exception|err|not-ok|unsuccessful|unavailable|maintenance|server-error|access-denied|permission-denied|timed-out|timeout)(-|$|:)/.test(st))
           return 'rejected';
       }
     }
-    if ('success' in view && view.success !== undefined && !(view.success === true || view.success === 1 ||
-        ['true','1','yes','ok','success','succeeded','成功'].includes(norm(view.success))))
+    const strictTrue = (v) => v === true || v === 1 ||
+      (typeof v === 'string' && ['true','1','yes','ok','success','succeeded','成功'].includes(norm(v)));
+    if ('success' in view && view.success !== undefined && !strictTrue(view.success))
       return 'rejected';
-    if ('ok' in view && view.ok !== undefined && !(view.ok === true || view.ok === 1 ||
-        ['true','1','yes','ok','success','succeeded','成功'].includes(norm(view.ok))))
+    if ('ok' in view && view.ok !== undefined && !strictTrue(view.ok))
       return 'rejected';
     const num = (v) => typeof v === 'number' && Number.isFinite(v) ? v
       : (typeof v === 'string' && /^\s*-?\d+(\.\d+)?/.test(v)
           ? Number(v.match(/^\s*-?\d+(\.\d+)?/)[0])
           : (typeof v === 'string' && /(\d{3})/.test(v) && /http/i.test(v)
               ? Number(v.match(/(\d{3})/)[1]) : null));
-    const http = num(view.httpstatus ?? view.statuscode);
+    let http = num(view.httpstatus ?? view.statuscode);
+    if (http === null && typeof (view.httpstatus ?? view.statuscode) === 'string') {
+      const m = String(view.httpstatus ?? view.statuscode).match(/(\d{3})/);
+      if (m) http = Number(m[1]);
+    }
     if (http !== null && http >= 400) return 'rejected';
     for (const key of ['errno','errcode','errorcode']) {
       if (!(key in view) || view[key] == null || view[key] === '' || view[key] === false ||
           view[key] === 0 || view[key] === '0' || view[key] === '0.0') continue;
       return 'rejected';
     }
-    const ret = inRow ? null : num(view.ret); if (ret !== null && ret < 0) return 'rejected';
+    const ret = inRow ? null : num(view.ret);
+    if (ret !== null && ret < 0) return 'rejected';
+    if (!inRow && typeof view.ret === 'string' &&
+        /error|fail|denied|invalid|错误|失败|拒绝/i.test(view.ret)) return 'rejected';
     if (!inRow && 'code' in view) {
       const c = view.code;
       if (typeof c === 'number' && Number.isFinite(c) && c !== 0 &&
           !(c >= 200 && c <= 299) && !/^\d{6}$/.test(String(c))) return 'rejected';
       if (typeof c === 'string') {
         const cs = norm(c);
-        if (/^(error|failed|failure|denied|invalid|unauthorized|unauthorised|forbidden|rejected|timeout|timed-out|exception)$/.test(cs) ||
+        const csn = cs.replace(/_/g, '-');
+        if (/^(error|failed|failure|fail|denied|invalid|unauthorized|unauthorised|forbidden|rejected|timeout|timed-out|exception|permission-denied|access-denied|not-found|unavailable)$/.test(csn) ||
             /^e(rr)?[_-]/.test(cs) || /^e(rr)?\d+$/.test(cs) ||
-            (/^-?\d+$/.test(cs) && cs !== '0' && !(+cs >= 200 && +cs <= 299) &&
-             !/^\d{6}$/.test(cs))) return 'rejected';
+            (/^-?\d+(\.0+)?$/.test(cs) && +cs !== 0 && !(+cs >= 200 && +cs <= 299) &&
+             !/^\d{6}$/.test(cs)) ||
+            (/^http[-_]?(\d{3})$/.test(cs) && +cs.match(/(\d{3})/)[1] >= 400)) return 'rejected';
       }
     }
     const err = view.error;
@@ -190,7 +245,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
     for (const k of keys) {
       let inner; try { inner = p[k]; } catch { return 'error'; }
       if (inner && typeof inner === 'object') {
-        const r = payloadRejection(inner, depth + 1, seen, inRow);
+        const r = payloadRejection(inner, depth + 1, seen, false);
         if (r) return r;
       }
     }

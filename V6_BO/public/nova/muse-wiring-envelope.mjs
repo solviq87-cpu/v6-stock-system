@@ -3,7 +3,7 @@
 // 类型错位（items 是对象、total 与行数矛盾、时间垃圾）都被当正常数据。
 // 统一入口校验：形态不对 = invalid，业务拒绝 = rejected，缺失 = missing，
 // 三者都不报正常。业务字段本身不在此校验（归 semantics 逐项语义）。
-import { payloadRejection, isStrictDateString, isTruthyFlag, isExplicitFalseFlag,
+import { payloadRejection, simulatedMarker, isStrictDateString, isTruthyFlag, isExplicitFalseFlag,
   normalizeEnvelopeKey } from './muse-wiring-state.mjs';
 
 const isPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v) &&
@@ -33,8 +33,8 @@ const ENVELOPE_TYPES = {
   revision: ['number'],
 };
 const COLLECTION_KEYS = ['items', 'rows', 'list', 'results', 'holdings', 'positions',
-  'devices', 'pending', 'alerts', 'watchlist'];
-const DATE_KEYS = ['at', 'timestamp', 'generatedat', 'tradedate', 'date'];
+  'devices', 'pending', 'alerts', 'watchlist', 'members', 'bars'];
+const DATE_KEYS = ['at', 'timestamp', 'generatedat', 'tradedate', 'date', 'asof', 'updatedat', 'createdat'];
 const WRAPPER_KEYS = ['data', 'result', 'meta'];
 
 function wrapperNodes(payload, depth = 0, out = []) {
@@ -44,6 +44,17 @@ function wrapperNodes(payload, depth = 0, out = []) {
     if (WRAPPER_KEYS.includes(normKey(k)) && isPlain(payload[k]))
       wrapperNodes(payload[k], depth + 1, out);
   }
+  return out;
+}
+// 任意嵌套统一扫描（第四轮）：信封/模拟/身份判定不再限定包装键名，
+// detail/info/meta2 等任意嵌套层同口径；深度由 validateEnvelope 先行 fail-closed。
+function allNodes(payload, depth = 0, out = [], seen = new WeakSet()) {
+  if (!payload || typeof payload !== 'object' || depth > 12 || seen.has(payload)) return out;
+  seen.add(payload);
+  if (isPlain(payload)) out.push(payload);
+  for (const v of Object.values(payload))
+    if (v && typeof v === 'object') allNodes(v, depth + 1, out, seen);
+  seen.delete(payload);
   return out;
 }
 const nodeView = (node) => {
@@ -112,11 +123,26 @@ export function validateEnvelope(payload, { kind = 'any' } = {}) {
         return { ok: false, state: 'invalid', reason: `信封 ${dk} 小于 ${ak} 行数` };
     }
   }
+  for (const node of allNodes(payload)) {
+    for (const k of Object.keys(node)) {
+      const nk = normKey(k); const v = node[k];
+      if (COLLECTION_KEYS.includes(nk) && v != null && !Array.isArray(v))
+        return { ok: false, state: 'invalid', reason: `信封字段 ${k} 必须是数组` };
+      if (DATE_KEYS.includes(nk) && v != null &&
+          (typeof v !== 'string' || (v !== '' && !isStrictDateString(v))))
+        return { ok: false, state: 'invalid', reason: `信封字段 ${k} 不是严格日期` };
+      if (['total','count'].includes(nk) && v != null &&
+          (!Number.isSafeInteger(v) || v < 0))
+        return { ok: false, state: 'invalid', reason: `信封字段 ${k} 必须是非负整数` };
+    }
+  }
+  if (simulatedMarker(payload))
+    return { ok: false, state: 'invalid', reason: '模拟/干跑数据不作真实回包' };
   const rejection = payloadRejection(payload);
   if (rejection) return { ok: false, state: 'rejected', reason: `业务拒绝：${rejection}`, rejection };
   if (kind === 'ack') {
     let positive = false;
-    for (const node of wrapperNodes(payload)) {
+    for (const node of allNodes(payload)) {
       const v = nodeView(node);
       if (isTruthyFlag(v.simulated) || isTruthyFlag(v.dryrun) || isTruthyFlag(v.noop) ||
           isExplicitFalseFlag(v.applied) || isExplicitFalseFlag(v.changed))
@@ -171,13 +197,28 @@ export function semanticsEntryGate(id, payload) {
   }
   if (!isPlain(payload)) return { ok: false, state: 'invalid', reason: '载荷必须是普通对象' };
   if (Object.keys(payload).length === 0) return { ok: true, empty: true };
-  for (const node of wrapperNodes(payload)) {
+  // 任意嵌套对象层扫描（detail/info 等），但业务数组行是数据不是信封，不深扫行内字段
+  const scanNodes = [];
+  const collect = (v, d = 0, seen = new WeakSet()) => {
+    if (!isPlain(v) || d > 12 || seen.has(v)) return;
+    seen.add(v); scanNodes.push(v);
+    for (const val of Object.values(v)) if (isPlain(val)) collect(val, d + 1, seen);
+    seen.delete(v);
+  };
+  collect(payload);
+  for (const node of scanNodes) {
     for (const k of Object.keys(node)) {
       if (IDENTITY_KEYS.has(normKey(k)) && node[k] != null &&
           (typeof node[k] !== 'string' || node[k] !== String(id)))
         return { ok: false, state: 'rejected', reason: `载荷身份 ${k}=${node[k]} 与任务 ${id} 不一致，串项拒绝` };
     }
+    const layer = {};
+    for (const k of Object.keys(node)) if (!Array.isArray(node[k])) layer[k] = node[k];
+    const rej = payloadRejection(layer);
+    if (rej) return { ok: false, state: 'rejected', reason: `业务拒绝：${rej}` };
   }
+  if (simulatedMarker(payload))
+    return { ok: false, state: 'rejected', reason: '模拟载荷不判真实通过' };
   const shallow = {};
   for (const k of Object.keys(payload)) {
     const nk = normKey(k);
@@ -194,7 +235,7 @@ export function semanticsEntryGate(id, payload) {
   const env = validateEnvelope(shallow);
   if (!env.ok) return env;
   // 深层包装（data.meta 等）逐层同口径，不靠顶层 shallow 漏检
-  for (const node of wrapperNodes(payload)) {
+  for (const node of scanNodes) {
     const layer = {};
     for (const k of Object.keys(node)) {
       const nk = normKey(k);
@@ -277,7 +318,12 @@ export function writePostcondition(route, body = {}, back, opts = {}) {
         return remaining.length === 0 ? absenceOk('持仓已移除')
           : fail('权威集合仍含该持仓，删除未生效');
       }
+      const ackId = isPlain(opts.ack) ? (opts.ack.id ?? opts.ack.holdingId ??
+        opts.ack.data?.id ?? opts.ack.result?.id) : null;
+      if (ackId != null && !auth.rows.some((n) => strEq(n.id ?? n.holdingId, ackId)))
+        return fail('回读权威集合无 ack 绑定 id，旧行不冒充本次写入');
       let rows = auth.rows.filter((n) => codeEq(n) && String(n.action ?? '') !== 'removed');
+      if (ackId != null) rows = rows.filter((n) => strEq(n.id ?? n.holdingId, ackId));
       if (body.id != null) rows = rows.filter(idEq);
       if (body.accountId != null) rows = rows.filter((n) => strEq(n.accountId, body.accountId));
       if (!rows.length)
@@ -295,7 +341,9 @@ export function writePostcondition(route, body = {}, back, opts = {}) {
         if (body.date != null && !strEq(n.date, body.date))
           return fail('回读持仓日期与写入不一致或缺失');
       }
-      const checkedAny = qty != null || price != null || body.id != null || body.accountId != null;
+      const checkedAny = ackId != null || body.id != null || body.accountId != null;
+      if (!checkedAny)
+        return { ok: false, reason: '持仓回读无 ack/账户绑定，旧行不证明本次写入', bindingRequired: true };
       return pass('持仓存在且字段一致', checkedAny);
     }
     case '/api/fast-stock-moves/watch': {
@@ -359,8 +407,15 @@ export function writePostcondition(route, body = {}, back, opts = {}) {
       }
       if (body.action === 'update' && (body.id == null || body.id === ''))
         return fail('提醒 update 缺 id，无从核对');
+      const ackId = isPlain(opts.ack) ? (opts.ack.id ?? opts.ack.alertId ??
+        opts.ack.data?.id ?? opts.ack.result?.id) : null;
+      if (body.action === 'create' && ackId == null && body.id == null)
+        return { ok: false, reason: '提醒创建回读无 ack id 绑定，旧提醒不证明本次创建', bindingRequired: true };
+      if (ackId != null && !auth.rows.some((n) => strEq(n.id ?? n.alertId, ackId)))
+        return fail('回读权威集合无 ack 绑定 id，旧提醒不冒充本次创建');
       const rows = auth.rows.filter((n) =>
-        (body.id != null ? strEq(n.id ?? n.alertId, body.id)
+        (ackId != null ? strEq(n.id ?? n.alertId, ackId)
+          : body.id != null ? strEq(n.id ?? n.alertId, body.id)
           : strEq(n.code ?? n.symbol, body.code)) &&
         (body.level == null || strEq(n.level, body.level)) &&
         (body.note == null || strEq(n.note, body.note)));
@@ -435,7 +490,7 @@ export function createSessionTrustAuthority() {
       const snap = snapshots.get(session);
       if (!snap) return { ok: false, reason: '会话未经服务端权威登记，不可信' };
       if (session.role !== snap.role || session.sub !== snap.sub ||
-          (snap.sid != null && session.sid !== snap.sid))
+          ((session.sid ?? null) !== snap.sid))
         return { ok: false, reason: '会话登记后被篡改，拒绝执行' };
       if (isTruthyFlag(session.revoked)) return { ok: false, reason: '会话已吊销' };
       const exp = Number.isFinite(session.expiresAt)
@@ -467,10 +522,16 @@ export function executorSessionGate({ role, session, authority, allowUntrusted =
 const IDEM_RETENTION_MS = 30 * 60 * 1000;
 const retainedKeys = new Map();
 export function idempotencyScope(actor, route, body) {
-  const canon = (v) => Array.isArray(v) ? v.map(canon)
-    : v && typeof v === 'object'
-      ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v;
-  return `${actor ?? ''}|${route}|${JSON.stringify(canon(body ?? {}))}`;
+  const canon = (v) => {
+    if (typeof v === 'number' && !Number.isFinite(v)) return { __num: String(v) };
+    if (v === undefined) return { __undef: true };
+    if (typeof v === 'bigint') return { __bigint: String(v) };
+    if (Array.isArray(v)) return v.map(canon);
+    if (v && typeof v === 'object')
+      return Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])]));
+    return v;
+  };
+  return JSON.stringify([actor ?? null, route ?? null, canon(body ?? {})]);
 }
 export function retainIdempotencyKey(scope, explicitKey) {
   if (typeof explicitKey === 'string' && explicitKey) return explicitKey;
@@ -480,7 +541,6 @@ export function retainIdempotencyKey(scope, explicitKey) {
   if (hit) return hit.key;
   const key = 'w-' + now + '-' + Math.random().toString(36).slice(2, 12);
   retainedKeys.set(scope, { key, at: now });
-  if (retainedKeys.size > 1000) retainedKeys.delete(retainedKeys.keys().next().value);
   return key;
 }
 export function settleIdempotencyKey(scope, done) {

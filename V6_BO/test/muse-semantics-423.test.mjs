@@ -15,7 +15,7 @@ test('188 条唯一且恰覆盖 generic148+missing40', () => {
   assert.equal(new Set(SEMANTICS_423_IDS).size, 188);
   const expect = FOUR_STATE_ITEMS.filter(x => !x.id.startsWith('FD')).map(x => x.id).sort();
   assert.deepEqual([...SEMANTICS_423_IDS].sort(), expect);
-  assert.deepEqual(distribution423(), { generic: 0, missing: 0, partial: 188, total: 188 });
+  assert.deepEqual(distribution423(), { generic: 0, missing: 40, partial: 383, total: 423, specs: 188 });
 });
 
 test('空载荷 188 条全 missing 不假成功；编号串项全拒', () => {

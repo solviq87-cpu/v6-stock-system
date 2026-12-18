@@ -59,6 +59,16 @@ function studyCheck(spec, p) {
     return rejected(spec, '分子须在 0–分母之间');
   if (!fin(s.firstKnownAt) || !fin(s.decisionAt)) return rejected(spec, '首次可知/决策时点须为 epoch ms');
   if (s.firstKnownAt > s.decisionAt) return rejected(spec, '首次可知晚于决策时点：未来函数');
+  if (s.decisionAt > Date.now() + 86400000) return rejected(spec, '决策时点在未来：未来函数');
+  if (typeof s.source !== 'string' || !s.source.trim() ||
+      /无证据|没有来源|无来源|unknown|none/i.test(s.source))
+    return rejected(spec, '样本来源须为明确字符串');
+  for (const k of spec.extra || []) {
+    const v = s[k];
+    if (/day|date/i.test(k) && !dayOk(v)) return rejected(spec, `sample.${k} 须为合法日期`);
+    if (/count|size|roster/i.test(k) && !(Number.isSafeInteger(v) && v >= 0))
+      return rejected(spec, `sample.${k} 须为非负整数`);
+  }
   if (spec.strategyKind && s.strategyKind !== spec.strategyKind)
     return rejected(spec, `策略类别串项：应为 ${spec.strategyKind}，实际 ${s.strategyKind ?? '未标'}`);
   const ratePct = s.numerator / s.denominator * 100;

@@ -11,11 +11,11 @@ const SENSITIVE_PARTS = new Set([
   'sign', 'hmac', 'salt', 'passphrase', 'mnemonic', 'seedphrase', 'totp',
   'mfacode', 'twofactorcode', 'onetimecode', 'logincode', 'csrf', 'xsrf',
   'identitycard', 'residentid', 'bankaccount', 'cardno', 'acctno',
-  'ssn', 'passport', 'passportno', 'passportnumber', 'openid', 'unionid',
+  'passcode','verification','accountnumber','bankaccountnumber','creditcardnumber','iban','seed','mfa','sms','keyfile','decryptionkey','magiclink','fullname','dateofbirth','dob','taxid','nationalid','mnemonic','seedphrase','ssn', 'passport', 'passportno', 'passportnumber', 'openid', 'unionid',
   'homeaddress', 'realname', 'address', 'socialsecurity', 'socialsecuritynumber',
 ]);
 
-const ZH_SENSITIVE = /密码|口令|验证码|密钥|秘钥|令牌|身份证|银行卡|社保|护照|手机号|手机号码|电话号码|邮箱|住址|家庭地址|真实姓名|实名|私钥|公钥|凭据|凭证|会话|授权码|动态码|安全码|支付密码|交易密码/;
+const ZH_SENSITIVE = /账号|账户号码|联系方式|微信号|支付宝|短信码|密保|出生日期|户名|开户行|密码|口令|验证码|密钥|秘钥|令牌|身份证|银行卡|社保|护照|手机号|手机号码|电话号码|邮箱|住址|家庭地址|真实姓名|实名|私钥|公钥|凭据|凭证|会话|授权码|动态码|安全码|支付密码|交易密码/;
 export function isSensitiveKey(key) {
   if (key == null) return false;
   if (ZH_SENSITIVE.test(String(key))) return true;
@@ -35,7 +35,7 @@ export function isSensitiveKey(key) {
   const joinedRaw = parts.join('');
   const joined = joinedRaw.length > 4 ? joinedRaw.replace(/s$/, '') : joinedRaw;
   if (SENSITIVE_PARTS.has(joined) || joined === 'key' || joined === 'pass') return true;
-  if (/apikey|sharecode|boundphone|accesskey|privatekey|sessionid|verificationcode|otpcode|authcode|webhookurl|encryptionkey|masterkey|licensekey|sshkey|refreshtoken|homeaddress|realname|passport|openid|unionid|socialsecurity/.test(joined)) return true;
+  if (/passcode|accountnumber|creditcard|iban|magiclink|decryptionkey|keyfile|fullname|dateofbirth|taxid|nationalid|apikey|sharecode|boundphone|accesskey|privatekey|sessionid|verificationcode|otpcode|authcode|webhookurl|encryptionkey|masterkey|licensekey|sshkey|refreshtoken|homeaddress|realname|passport|openid|unionid|socialsecurity/.test(joined)) return true;
   if (/(token|secret|password|phone|email|credential)s?$/.test(joined)) return true;
   return parts.some((p) => SENSITIVE_PARTS.has(p) || SENSITIVE_PARTS.has(p.replace(/s$/, '')));
 }
@@ -67,21 +67,25 @@ export function redactText(value) {
   // 带空格/引号口令：password 后整段到行尾或分隔符
   s = s.replace(/\b(password|passwd|pwd|passphrase)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\r\n;；]+)/gi, '$1$2•••');
   s = s.replace(
-    /\b(api[_-]?key|access[_-]?key|auth(?:orization)?|session(?:id)?|cookie|sharecode|webhook(?:url)?|token|secret|dsn|credential|otp(?:code)?|verification[_-]?code|phone|mobile|bound[_-]?phone|sms[_-]?code|verify[_-]?code|captcha|csrf|signature|sign|hmac|salt|cvv2?|pin)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi,
+    /\b(api[_-]?key|access[_-]?key|auth(?:orization)?|session(?:id)?|cookie|sharecode|webhook(?:url)?|token|secret|dsn|credential|otp(?:code)?|verification(?:[_-]?code)?|passcode|mfa|sms|account[_-]?number|bank[_-]?account(?:[_-]?number)?|credit[_-]?card(?:[_-]?number)?|iban|seed(?:\s+phrase)?|mnemonic|magic[_-]?link|decryption[\s_-]?key|key[\s_-]?file|refresh[\s_-]?token|signing[\s_-]?key|private[\s_-]?key|client[\s_-]?secret|phone|mobile|bound[_-]?phone|sms[_-]?code|verify[_-]?code|captcha|csrf|signature|sign|hmac|salt|cvv2?|pin)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi,
     '$1$2•••',
   );
   // 中文标签形态：密码/验证码/密钥/令牌/身份证号等后整值抹除（致命项）
-  s = s.replace(/(密码|口令|验证码|密钥|秘钥|令牌|身份证号?|银行卡号?|社保号?|护照号?|手机号|手机号码|电话号码|邮箱|家庭住址|住址|真实姓名|私钥|授权码|动态码|安全码)(\s*[:：=是为]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/g, '$1$2•••');
-  s = s.replace(/(密码|口令|验证码|密钥|秘钥|令牌|身份证号?|银行卡号?|手机号)(\s+)[^\s,;，；&]+/g, '$1$2•••');
+  s = s.replace(/(密码|口令|验证码|密钥|秘钥|令牌|身份证号?|银行卡号?|社保号?|护照号?|手机号|手机号码|电话号码|邮箱|家庭住址|住址|真实姓名|私钥|授权码|动态码|安全码|账号|账户号码|微信号|支付宝账号|短信码|密保问题|联系方式)(\s*[:：=是为]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/g, '$1$2•••');
+  s = s.replace(/(密码|口令|验证码|密钥|秘钥|令牌|身份证号?|银行卡号?|手机号|账号|微信号|短信码)(\s+)[^\s,;，；&]+/g, '$1$2•••');
+  s = s.replace(/(【(?:密码|口令|验证码|密钥|令牌|账号|微信号|短信码)】\s*)[^\s,;，；&]+/g, '$1•••');
+  s = s.replace(/\b(seed\s+phrase|mnemonic)(\s*[:=]\s*)[^\r\n;；]+/gi, '$1$2•••');
+  s = s.replace(/((?:密码|口令)\s*(?:是|为)\s*)[^\r\n;；]+/g, '$1•••');
   // verification code 空格/连字符形态 + pass= + ssn/passport/openid/real name/home address
   s = s.replace(/\b(verification[\s_-]?code|verify[\s_-]?code|sms[\s_-]?code|one[\s_-]?time[\s_-]?code|pass|ssn|passport(?:[\s_-]?(?:no|number))?|openid|unionid|real[\s_-]?name|home[\s_-]?address|social[\s_-]?security(?:[\s_-]?number)?)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s;；&]+)/gi, '$1$2•••');
   s = s.replace(/\b(verification code|verify code|sms code|one time code)(\s+)\S+/gi, '$1$2•••');
   // 自然语言形态：password is X / token is X / 验证码是123456（整值抹除，防半脱敏）
   s = s.replace(/\b(password|passwd|pwd|secret|token|otp|api[_-]?key)\s+(?:is|was)\s+\S+/gi, '$1 is •••');
+  s = s.replace(/\b(refresh[\s_-]?token|signing[\s_-]?key|private[\s_-]?key|client[\s_-]?secret|access[\s_-]?token|api[\s_-]?key|passcode)\s+(?:is\s+)?\S+/gi, '$1 •••');
   s = s.replace(/(验证码\s*(?:是|为)\s*)\d{4,8}\b/g, '$1•••');
   s = s.replace(/\b(password|passwd|pwd|secret|token)%3[dD][^\s&]+/gi, '$1=•••');
   s = s.replace(/[A-Za-z0-9._%+-]{1,64}\s*\[at\]\s*[A-Za-z0-9.-]+\.[A-Za-z]{2,24}/gi, '•••邮箱•••');
-  s = s.replace(/(https?:\/\/[^\s/]+\/(?:sharecode|webhook|hooks?|token|auth|session)\/)[^\s/?#]+/gi, '$1•••');
+  s = s.replace(/(https?:\/\/[^\s/]+\/(?:sharecode|webhook|hooks?|token|auth|session|reset-password|reset|verify|magic-link|invite|activate)\/)[^\s/?#]+/gi, '$1•••');
   s = s.replace(/(^|[^A-Za-z0-9])((?:\/[^\s/]+)*\/(?:hooks?|webhook)\/)[^\s/?#]+/gi, '$1$2•••');
   // 空格分隔卡号/身份证（4-4-4-4 等分组）
   s = s.replace(/(?<!\d)(?:\d{4}[ ]){3}\d{4,7}(?!\d)/g, '•••卡号•••');
@@ -92,13 +96,13 @@ export function redactText(value) {
   s = s.replace(/\b(session|token|x-api-key|api[_-]?key|otp|sms[_-]?code|验证码)(\s+)\S+/gi, '$1$2•••');
   s = s.replace(/(验证码\s*[:：]?\s*)\d{4,8}\b/g, '$1•••');
   // URL 查询串敏感参数（含 key/sign/signature/code）
-  s = s.replace(/([?&](?:sharecode|token|api[_-]?key|auth|session|cookie|otp|phone|webhook|key|sign|signature|code|csrf|secret|password)=)[^&\s]+/gi, '$1•••');
+  s = s.replace(/([?&](?:sharecode|token|api[_-]?key|auth|session|cookie|otp|phone|webhook|key|sign|signature|code|csrf|secret|password|verification|passcode|mfa|sms|magic[_-]?link)=)[^&\s]+/gi, '$1•••');
   s = s.replace(/https?:\/\/[^\s]*\/(?:open-apis\/bot|webhook)[^\s]*/gi, '•••webhook•••');
   s = s.replace(/(https?:\/\/)[^@\s/:]+:[^@\s/]+@/gi, '$1•••@');
   s = s.replace(/(https?:\/\/[^\s/]+\/(?:token|auth|session|hooks?)\/)[^\s/?#]+/gi, '$1•••');
   // JSON/复合键（有界量词防二次回溯）
   s = s.replace(
-    /(["']?[A-Za-z0-9_-]{0,48}?(?:token|secret|password|passwd|pwd|api[_-]?key|access[_-]?key|private[_-]?key|credential|authorization|cookie|session|sharecode|webhook|otp|phone|mobile|dsn|bearer|jwt|signature|sign|hmac|salt|cvv|pin|captcha|csrf|phpsessid|connect\.sid)[A-Za-z0-9_-]{0,48}["']?(?:\[\d+\])?\s*[:=]\s*["']?)[^\s;；&"']+/gi,
+    /(["']?[A-Za-z0-9_-]{0,48}?(?:token|secret|password|passwd|pwd|passcode|verification|mfa|sms|iban|mnemonic|seed|accountnumber|creditcard|magiclink|api[_-]?key|access[_-]?key|private[_-]?key|credential|authorization|cookie|session|sharecode|webhook|otp|phone|mobile|dsn|bearer|jwt|signature|sign|hmac|salt|cvv|pin|captcha|csrf|phpsessid|connect\.sid)[A-Za-z0-9_-]{0,48}["']?(?:\[\d+\])?\s*[:=]\s*["']?)[^\s;；&"']+/gi,
     '$1•••',
   );
   s = s.replace(/[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,128}\.[A-Za-z]{2,24}/g, '•••邮箱•••');

@@ -4,7 +4,7 @@
 import { permissionFor, normalizeRole } from './muse-wiring-permissions.mjs';
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
 import { NO_EVIDENCE_CARDS } from './muse-closure-batch4.mjs';
-import { isMeaningfulValue, isRejectedOk, isNegativeBasisText, isStrictDateString, payloadRejection, todayShanghai, isTruthyFlag } from './muse-wiring-state.mjs';
+import { isMeaningfulValue, isRejectedOk, isNegativeBasisText, isStrictDateString, payloadRejection, simulatedMarker, todayShanghai, isTruthyFlag } from './muse-wiring-state.mjs';
 
 const code6 = c => /^\d{6}$/.test(String(c ?? ''));
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -129,16 +129,7 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
             reason: '锁定/过期/拒绝/残缺回包不显正常' });
         }
         // 回包 simulated/dryRun/provenance=simulated：如实标 simulated，不报 partial-ok
-        const hasSimulated = (v, d = 0) => {
-          if (!v || typeof v !== 'object' || d > 4) return false;
-          if (Array.isArray(v)) return v.some((x) => hasSimulated(x, d + 1));
-          return Object.entries(v).some(([k, val]) => {
-            const nk = k.toLowerCase().replace(/[^a-z]/g, '');
-            if ((nk === 'simulated' || nk === 'dryrun') && isTruthyFlag(val)) return true;
-            if (nk === 'provenance' && /simulat|mock|fixture|demo/i.test(String(val))) return true;
-            return hasSimulated(val, d + 1);
-          });
-        };
+        const hasSimulated = (v) => simulatedMarker(v);
         if (hasSimulated(payload)) {
           steps.push({ id: step.id, status: 'simulated' });
           return done('simulated', { at: step.id, simulated: true,
@@ -164,7 +155,10 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
             reason: '市场/池回包无日期，无法证明为当日，不显正常' });
         }
         // 串股守卫：回包声明的代码必须与目标一致
-        const codeFields = [payload.code, payload.symbol].filter((v) => v != null);
+        const codeFields = [payload.code, payload.symbol,
+          payload.data?.code, payload.data?.symbol,
+          payload.detail?.code, payload.detail?.symbol,
+          payload.result?.code, payload.result?.symbol].filter((v) => v != null);
         if ((step.id === 'stock' || step.id === 'evidence') && !codeFields.length) {
           steps.push({ id: step.id, status: 'missing' });
           return done('missing', { at: step.id, reason: '个股/证据回包无代码身份，不显正常' });
@@ -176,7 +170,7 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
         }
         if (step.id === 'market') {
           const rest = Object.entries(payload).filter(([k]) =>
-            !['date','tradeDate','asOf','ok','status','success','empty'].includes(k));
+            !['date','tradeDate','asOf','ok','status','success','empty','note','comment','remark'].includes(k));
           if (!rest.some(([, v]) => isMeaningfulValue(v) && v !== 0 && v !== false &&
               !(v && typeof v === 'object' && !Object.values(v).some(x => isMeaningfulValue(x) && x !== 0 && x !== false)))) {
             steps.push({ id: step.id, status: 'missing' });
@@ -186,6 +180,10 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
         }
         if (step.id === 'pool') {
           const poolFields = [payload.poolId, payload.pool].filter((v) => v != null);
+          if (!poolFields.length) {
+            steps.push({ id: step.id, status: 'missing' });
+            return done('missing', { at: step.id, reason: '池回包无池身份，不显正常' });
+          }
           if (poolFields.some((v) => String(v) !== String(poolId))) {
             steps.push({ id: step.id, status: 'cross-pool' });
             return done('cross-pool', { at: step.id,
@@ -217,7 +215,7 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
             steps.push({ id: step.id, status: 'missing' });
             return done('missing', { at: step.id, reason: 'K线为空不显正常' });
           }
-          if (bars.some(b => b?.code != null && String(b.code) !== String(code))) {
+          if (bars.some(b => [b?.code, b?.symbol].some(v => v != null && String(v) !== String(code)))) {
             steps.push({ id: step.id, status: 'cross-stock' });
             return done('cross-stock', { at: step.id, reason: 'K线内含异股 bar' });
           }
@@ -296,9 +294,20 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
                 meaningful(basis)) ||
               (typeof basis === 'string' && isMeaningfulValue(basis) && !negative(basis));
             const negRec = /不推荐|回避|卖出|减仓|负面推荐|avoid|not[-_ ]?recommended|negative/i;
+            const recStrings = [];
+            const collectRec = (v, d = 0) => {
+              if (!v || d > 8) return;
+              if (typeof v === 'string') { recStrings.push(v); return; }
+              if (Array.isArray(v)) { v.forEach((x) => collectRec(x, d + 1)); return; }
+              if (typeof v === 'object')
+                for (const [k, val] of Object.entries(v))
+                  if (/verdict|recommendation|advice|conclusion|signal|action/i.test(k) ||
+                      (typeof val === 'object' && val !== null)) collectRec(val, d + 1);
+            };
+            collectRec(payload.detail); collectRec(basis);
             const recFields = [payload.recommendation, payload.advice, payload.verdict,
-              payload.conclusion, typeof basis === 'string' ? basis : null]
-              .filter((v) => typeof v === 'string');
+              payload.conclusion, typeof basis === 'string' ? basis : null,
+              ...recStrings].filter((v) => typeof v === 'string');
             if (recFields.some((v) => negRec.test(v))) {
               steps.push({ id: step.id, status: 'negative-recommendation' });
               return done('negative-recommendation', { at: step.id,

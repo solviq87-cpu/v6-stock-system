@@ -3643,7 +3643,7 @@ const CHECKS={
     if(['locked','unpublished','not-run','unjudged'].includes(p.poolState)&&p.claimedZeroHit===true)return '未运行/锁定冒充扫描后零命中';
     return null;},
   pools7:(s,p)=>Array.isArray(p.pools)&&p.pools.length===7&&new Set(p.pools.map(x=>x.poolId)).size===7?null:'七池须恰为 7 个不重复池',
-  zeroConsistent:(s,p)=>(p.poolState==='zero-hit')===(p.rowCount===0)&&p.poolState!=='has-rows'||p.rowCount>0?null:'无行池状态与行数矛盾',
+  zeroConsistent:(s,p)=>(((p.poolState==='zero-hit')===(p.rowCount===0))&&!(p.poolState==='has-rows'&&p.rowCount===0))?null:'无行池状态与行数矛盾',
   poolIn:(s,p,arg)=>arg.split('|').includes(String(p.poolId).replace(/^POOL/,''))?null:`池编号不在本条范围 ${arg}`,
   promotionNeedsSeal:(s,p)=>p.promoted===true&&p.sealVerified!==true?'未核封单不得称晋级':null,
   backgroundNoRefresh:(s,p)=>p.returnedFromBackground===true&&p.quoteAtRefreshed===true?'切后台返回刷新了旧行情时点':null,
@@ -3762,6 +3762,31 @@ export function dispatch423(id,payload){
   if(miss.length)return res(spec,'missing',`必需入参缺失：${miss.join('、')}`,{missingFields:miss});
   if(spec.kind==='write-plan'&&normalizeRole(p.role)!=='edit')
     return res(spec,'rejected','写计划须 edit 角色，查看/未知角色不判通过');
+  // 必填字段类型域（第四轮）：垃圾类型不判 partial
+  for(const k of spec.required){
+    const v=p[k];
+    if(/^(score|rate|pct|price|amount|value)$/i.test(k)&&!fin(v))
+      return res(spec,'rejected',`字段 ${k} 须为数值`);
+    if(/^(calibrated|verified|enabled|confirmed)$/i.test(k)&&typeof v!=='boolean')
+      return res(spec,'rejected',`字段 ${k} 须为布尔`);
+    if(/^(strategyVersion|version)$/i.test(k)&&(typeof v!=='string'||!v))
+      return res(spec,'rejected',`字段 ${k} 须为非空字符串`);
+    if(/^(sampleSize|winCount|hitCount|rowCount|count)$/i.test(k)&&
+        !(Number.isSafeInteger(v)&&v>=0))
+      return res(spec,'rejected',`字段 ${k} 须为非负整数`);
+  }
+  if(spec.id==='EV02'||spec.id==='EV03'){
+    const arr=spec.id==='EV02'?p.conditions:p.rules;
+    if(Array.isArray(arr)&&arr.length){
+      const verdicts=arr.map(x=>String(x?.verdict??x?.status??'').toLowerCase());
+      if(verdicts.some(v=>!['hit','pass','passed','fail','failed','miss','unknown','满足','未满足'].includes(v)))
+        return res(spec,'rejected','条件/规则 verdict 不在枚举内');
+      if(arr.some(x=>!x?.evidence||typeof x.evidence!=='string'||/无证据|没有证据|无依据/.test(x.evidence)))
+        return res(spec,'rejected','条件/规则证据缺失或自称无证据');
+      if(verdicts.every(v=>['fail','failed','miss','未满足'].includes(v)))
+        return res(spec,'rejected','条件/规则全未满足，不判校验通过');
+    }
+  }
   for(const chk of spec.checks){
     const err=runCheck(spec,p,chk);
     if(err)return res(spec,'rejected',err,{check:chk});
@@ -3779,7 +3804,8 @@ export function render423(id,payload){
     `<h3>${esc(r.title||id)}</h3><p>${esc(label)}：${esc(r.reason)}</p></section>`;
 }
 export function distribution423(){
-  const d={generic:0,missing:0,partial:0,total:SPECS_423.length};
-  for(const s of SPECS_423)d.partial++;
+  // 如实统计：188 条逐项规格（done-view=partial，pending=missing）+ 235 条 FD 字段 partial
+  const d={generic:0,missing:0,partial:235,total:423,specs:SPECS_423.length};
+  for(const s of SPECS_423)(s.state==='done-view'?d.partial++:d.missing++);
   return d;
 }

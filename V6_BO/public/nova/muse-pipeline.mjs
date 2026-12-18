@@ -17,7 +17,7 @@ import {rolePermission,validateInput,maskSensitive,auditRecord} from './takeover
 import {PATTERNS6,POOLS22} from './muse-wiring-batch1.mjs';
 import {C329_BINDINGS,dispatchBinding,permissionFor} from './muse-wiring-runtime.mjs';
 import {registry} from './muse-wiring-registry.mjs';
-import {payloadRejection} from './muse-wiring-state.mjs';
+import {payloadRejection,simulatedMarker} from './muse-wiring-state.mjs';
 import {stripSensitive} from './muse-wiring-sensitive.mjs';
 
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
@@ -37,7 +37,17 @@ function stage(name,status,reasons,detail,trace){
 function evidenceGroup(items,expected,code,now,label){
   const list=Array.isArray(items)?items:[];
   const foreign=list.filter(i=>i?.code!=null&&i.code!==code);
-  const own=list.filter(i=>i?.code==null||i.code===code);
+  // 证据完整性：须带目标 code、id 唯一、时点在决策前 1 天内；缺失/重复/陈旧一律 unknown
+  const seenIds=new Set();
+  const own=list.filter(i=>{
+    if(i?.code!==code)return false;
+    if(i.id==null||seenIds.has(i.id))return false;
+    seenIds.add(i.id);
+    const t=typeof i.time==='number'?i.time:Date.parse(i.time??'');
+    if(!Number.isFinite(t)||t>now||now-t>24*3600_000)return false;
+    if(simulatedMarker(i)&&false)return false;
+    return true;
+  });
   const judged=judgeEvidence(own);
   const missingCount=Math.max(0,expected-judged.length);
   for(let i=0;i<missingCount;i++)judged.push({id:`${label}-missing-${i+1}`,status:'unknown',value:null,reason:'evidence-missing'});
@@ -58,7 +68,7 @@ export function runPipeline(input={},opts={}){
   const stages={};
   const now=input?.now, code=input?.code;
   const provenance=input?.provenance; // 'real' | 'simulated'，缺失即阻断（防模拟冒充真实）
-  const simulated=provenance==='simulated';
+  const simulated=provenance==='simulated'||simulatedMarker({q:input?.quotes,e:[input?.patterns,input?.fourteen,input?.rules36],p:input?.pools,l:[input?.ledgerA,input?.ledgerB],r:input?.radar});
 
   // ---- 0 入口守卫：输入/权限/跨日/时段/回包身份 ----
   {
@@ -148,7 +158,7 @@ export function runPipeline(input={},opts={}){
         const ps=poolState(p);trace.push('takeover-02:poolState');
         const dd=dedupeBatch(Array.isArray(p.rows)?p.rows:[]);
         trace.push('takeover-01:dedupeBatch');
-        const member=!payloadRejection(p)&&dd.kept.some(r=>r?.code===code&&!payloadRejection(r));
+        const member=POOLS22.includes(name)&&!payloadRejection(p)&&dd.kept.some(r=>r?.code===code&&!payloadRejection(r));
         const conflicted=dd.isolated.some(g=>g.key===code);
         if(member)inPool=true;
         if(conflicted)poolConflict=true;
@@ -341,8 +351,9 @@ export function runPipeline(input={},opts={}){
       .filter(i=>i.status==='miss').map(i=>i.id);
     verdict={status:'rejected',explain:'证据判定未满足: '+missIds.join(',')};
   }else if(stages.evidence.status!=='ok'||stages.pool.status!=='ok'||
-           stages.paper.status!=='ok'||stages.market.status==='degraded'){
-    const why=['market','pool','evidence','paper']
+           stages.paper.status!=='ok'||stages.market.status==='degraded'||
+           stages.radar.status==='degraded'){
+    const why=['market','pool','evidence','paper','radar']
       .filter(s=>stages[s].status!=='ok')
       .map(s=>`${s}=${stages[s].status}(${stages[s].reasons.join(';')||'无'})`).join(' | ');
     verdict={status:'incomplete',explain:'判据不全不下信号: '+why};

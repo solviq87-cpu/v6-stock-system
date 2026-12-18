@@ -79,21 +79,26 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000, n
       const token = randomBytes(16).toString('hex');
       const existing = await readMeta(file);
       if (!existing) {
-        const meta = { token, pid: process.pid, at: now(), gen: 1, expiresAt: now() + ttlMs };
+        const meta = { token, pid: process.pid, at: now(), gen: 1, ttlMs, expiresAt: now() + ttlMs };
         if (await publish(file, meta)) return held(file, token, meta);
         return { ok: false, reason: 'held-unknown' };
       }
       const m = existing.meta;
-      const saneExpiry = m && Number.isFinite(m.expiresAt) &&
-        m.expiresAt <= now() + Math.max(ttlMs * 10, 60_000);
+      const metaTtl = m && Number.isFinite(m.ttlMs) && m.ttlMs > 0 && m.ttlMs <= 7 * 24 * 3600_000
+        ? m.ttlMs : null;
+      const saneExpiry = m && Number.isFinite(m.expiresAt) && Number.isFinite(m.at) &&
+        m.expiresAt > m.at &&
+        m.expiresAt <= m.at + (metaTtl ?? 24 * 3600_000) + 60_000;
       if (saneExpiry && m.expiresAt > now())
         return { ok: false, reason: 'held' };
       if (!saneExpiry && now() - existing.mtimeMs < graceMs)
         return { ok: false, reason: 'held-unknown' }; // 损坏/伪造占位宽限期内不偷
       // 临界区内回收+发布：无 check-then-act 窗口，fencing 代次推进
+      if (Number.isSafeInteger(m?.gen) && m.gen >= Number.MAX_SAFE_INTEGER)
+        return { ok: false, reason: 'gen-exhausted' }; // fencing 代次耗尽 fail-closed，不回退
       const gen = (Number.isSafeInteger(m?.gen) ? m.gen : 0) + 1;
       await unlink(file).catch(() => {});
-      const meta = { token, pid: process.pid, at: now(), gen, expiresAt: now() + ttlMs };
+      const meta = { token, pid: process.pid, at: now(), gen, ttlMs, expiresAt: now() + ttlMs };
       if (await publish(file, meta)) return held(file, token, meta);
       return { ok: false, reason: 'held-unknown' };
     });
@@ -111,7 +116,10 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000, n
         return withMutex(file, async () => {
           const cur = await readMeta(file);
           if (cur?.meta?.token !== token) return { ok: false, reason: 'not-holder' };
-          const next = { ...cur.meta, gen: (Number.isSafeInteger(cur.meta.gen) ? cur.meta.gen : gen) + 1,
+          if (!(cur.meta.expiresAt > now())) return { ok: false, reason: 'expired' }; // 过期不复活
+          if (Number.isSafeInteger(cur.meta.gen) && cur.meta.gen >= Number.MAX_SAFE_INTEGER)
+            return { ok: false, reason: 'gen-exhausted' };
+          const next = { ...cur.meta, ttlMs, gen: (Number.isSafeInteger(cur.meta.gen) ? cur.meta.gen : gen) + 1,
             expiresAt: now() + ttlMs };
           const tmp = `${file}.tmp-${token}-renew`;
           const fh = await open(tmp, 'wx', 0o600).catch(async (e) => {

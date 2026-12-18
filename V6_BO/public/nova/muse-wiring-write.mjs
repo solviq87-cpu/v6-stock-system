@@ -308,7 +308,7 @@ export async function executeWrite({
         reason: redactText(result?.error?.message ?? result?.error ?? result?.reason ?? '业务拒绝') };
     }
     if (requireReadback !== true) {
-      return { ok: true, state: "done-unverified", result: stripSensitive(result),
+      return { ok: false, state: "done-unverified", trusted: gate.trusted === true, result: stripSensitive(result),
         note: '未回读核对，不作成功签收' };
     }
     const backRoute = readRoute || WRITE_READBACK_ROUTES[plan.route];

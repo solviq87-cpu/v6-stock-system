@@ -58,7 +58,7 @@ export function createServerAuth({
   const secretBuf = typeof secret === 'string' ? Buffer.from(secret, 'utf8')
     : Buffer.isBuffer(secret) ? Buffer.from(secret) : null;
   if (!secretBuf || secretBuf.length < MIN_SECRET_BYTES || secretBuf.every((b) => b === 0) ||
-      new Set(secretBuf).size < 8) { // 低熵密钥（如 'a'.repeat(32)）拒绝
+      new Set(secretBuf).size < 16 || /^(..+)\1+$/.test(secretBuf.toString('latin1'))) { // 低熵/周期密钥拒绝
     throw new Error(`server-auth: secret 必须由集成方注入且不少于 ${MIN_SECRET_BYTES} 字节（无默认密钥，fail closed）`);
   }
   if (!sessionStore || typeof sessionStore.get !== 'function' ||
@@ -155,7 +155,9 @@ export function createServerAuth({
   function authorize(session, method, route, _claimedRoleIgnored) {
     // 会话必须为本实例签发且仍有效：伪造 {role:'edit'} 无 sid/记录一律拒绝，
     // 角色以服务端记录为准，不信传入对象的 role 字段。
-    if (!session || typeof session.sid !== 'string') {
+    if (!session || typeof session.sid !== 'string' ||
+        !(issuedSessions.get(session.sid)?.has(session))) {
+      // sid 不是 bearer：会话对象必须为本实例签发（克隆/自造 sid 一律拒绝）
       return { allow: false, allowed: false, reason: 'unauthenticated' };
     }
     let record = null;
@@ -192,6 +194,9 @@ export function createServerAuth({
     const record = sessionStore.get(sid);
     if (!record || record.revoked === true) return false;
     sessionStore.set(sid, { ...record, role: r });
+    // 角色变更同步失效已签发快照：缓存会话不得继续以旧角色执行
+    for (const sess of issuedSessions.get(sid) ?? []) sessionAuthority.revoke(sess);
+    issuedSessions.delete(sid);
     return true;
   }
 
@@ -202,6 +207,8 @@ export function createServerAuth({
     for (const [sid, record] of sessionStore.entries()) {
       if (!record || !Number.isFinite(record.expiresAt) || t >= record.expiresAt) {
         sessionStore.delete(sid); removed++;
+        for (const sess of issuedSessions.get(sid) ?? []) sessionAuthority.revoke(sess);
+        issuedSessions.delete(sid);
       }
     }
     return removed;
