@@ -222,7 +222,7 @@ function createMarketRequestGovernor({
   }
   // Runtime-only upstream fault isolation. Persisted 403/429 and state
   // failures always take precedence. No timer issues a speculative request.
-  const failureLimit=3,recoveryDelay=30000;
+  const failureLimit=3,recoveryDelay=30000,maxRecoveryDelay=300000;
   function circuitRefusal(bucket,at){
     const c=bucket.circuit;
     if(!c.resumeAt||(!c.probing&&at>=c.resumeAt))return null;
@@ -237,22 +237,29 @@ function createMarketRequestGovernor({
     if(!started&&!probe)return;
     if(published&&status>=200&&status<300){
       if(probe)c.recoveries++;
-      c.failures=0;c.resumeAt=null;return;
+      c.failures=0;c.resumeAt=null;c.lastFailureStatus=null;c.recoveryDelay=recoveryDelay;return;
     }
     // Do not attribute a symbol error, validation refusal or credential
     // denial to an outage. A probe needs an observed successful response.
-    if(!probe&&!(status>=500||(!published&&status===null))){c.failures=0;return;}
+    if(!probe&&!(status>=500||(!published&&status===null))){
+      c.failures=0;c.lastFailureStatus=null;c.recoveryDelay=recoveryDelay;return;
+    }
+    c.lastFailureStatus=status;
     if(++c.failures<failureLimit&&!probe)return;
     const at=readClock();
     if(at===null)return;
-    c.resumeAt=at+recoveryDelay;c.openings++;
+    // A 30 s pause alone never skips a slow sweep. Keep the first retry
+    // interval, then back off repeated failed probes without starting any
+    // new task. Only this provider is affected, regardless of URL wrapper.
+    if(c.failures>failureLimit+1)c.recoveryDelay=Math.min(maxRecoveryDelay,2*c.recoveryDelay);
+    c.resumeAt=at+c.recoveryDelay;c.openings++;
     cancelTimer(bucket);
     for(const pending of bucket.queue.splice(0))pending.reject(circuitRefusal(bucket,at));
   }
   function bucketFor(provider) {
     if (!buckets.has(provider)) buckets.set(provider, {
       provider, active: 0, queue: [],
-      circuit:{failures:0,resumeAt:null,probing:false,openings:0,recoveries:0,refused:0},
+      circuit:{lastFailureStatus:null,recoveryDelay,failures:0,resumeAt:null,probing:false,openings:0,recoveries:0,refused:0},
       lastStartAt: null, recentAttempts:[], consecutiveFailures:0,
       measurement:{submitted:0,dispatched:0,queued:0,rejectedBeforeStart:0,rejectedAfterStart:0,cooldownRejected:0,stateRejected:0,queueRejected:0,
         transports:{'node-https':emptyTransport(),curl:emptyTransport()}},
@@ -475,6 +482,9 @@ function createMarketRequestGovernor({
     bucket.measurement.submitted++;
     return new Promise((resolve, reject) => {
       const item={task,resolve,submittedAt:elapsedClock.now(),legacyOtherEligible,dispatched:false,reject(error){
+        // A queued or locally refused task received no supplier response of
+        // its own. A persisted HTTP status is not a new observation.
+        if(!item.dispatched)Object.defineProperty(error,'rejectedBeforeStart',{value:true});
         bucket.measurement[item.dispatched?'rejectedAfterStart':'rejectedBeforeStart']++;
         if(error?.stateUnavailable)bucket.measurement.stateRejected++;
         else if(isMarketRestrictionError(error))bucket.measurement.cooldownRejected++;
@@ -537,7 +547,7 @@ function createMarketRequestGovernor({
     const {provider}=requestIdentity(target),bucket=buckets.get(provider);
     const observedAttempts=['node-https','curl'].reduce((n,kind)=>n+(bucket?.measurement.transports[kind].attempts??0),0);
     return Object.freeze({scope:'this-governor-instance-since-start',observationId,provider,recent:timingWindow(bucket),
-        circuit:Object.freeze({failureLimit,recoveryDelay,failures:0,resumeAt:null,probing:false,openings:0,recoveries:0,refused:0,...bucket?.circuit}),
+        circuit:Object.freeze({failureLimit,recoveryDelay,lastFailureStatus:null,failures:0,resumeAt:null,probing:false,openings:0,recoveries:0,refused:0,...bucket?.circuit}),
         meaning:'transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success',
         submitted:bucket?.measurement.submitted??0,dispatched:bucket?.measurement.dispatched??0,queued:bucket?.measurement.queued??0,
         rejectedBeforeStart:bucket?.measurement.rejectedBeforeStart??0,rejectedAfterStart:bucket?.measurement.rejectedAfterStart??0,

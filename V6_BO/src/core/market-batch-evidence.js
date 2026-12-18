@@ -5,6 +5,8 @@ const {quoteRecordId,quoteUseEligibility,quoteObservationView,retainableQuote,QU
 const {createOpportunityEvaluator}=require('../strategy/opportunity-observations');
 const {createRuleChecks}=require('./radar-rule-execution');
 const {PATTERNS}=require('./radar-pattern-execution');
+const {chinaMarketWindowHint}=require('./market-snapshot-quote-time');
+const {aShareCalendarDate}=require('./a-share-calendar');
 
 const identity=['code','quoteAt','receivedAt','quoteSource','priceBasis','price','pct','volume','volumeUnit',
  'sharesPerLot','volumeShares','amount','amountUnit','amountMethod','turnover','name','preClose','open','high','low','speed','floatCap','mktcap','tradable','suspended','halt'];
@@ -30,14 +32,54 @@ function summarizeChecks(checks){
  return {excluded,complete:checked.length===PATTERNS.length,checked:checked.map(r=>r.id),
   hits:checked.filter(r=>r.status==='pass').map(r=>r.id)};
 }
-function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,candidates,prior,movement}){
+// A clock delta may look recent during lunch. Preserve that diagnostic, but
+// keep it separate from the original same-window observation denominator.
+// These observations are never a certification, trading or notification grant.
+function captureWindow(start,end,sessionAt){
+ const out={status:'unknown',startWindow:null,endWindow:null,sameSessionFresh:null,backupInSession:null};
+ try{
+  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<=0||end<start)return out;
+  const from=chinaMarketWindowHint(start),to=chinaMarketWindowHint(end);
+  out.startWindow=from.window;out.endWindow=to.window;
+  const day=aShareCalendarDate(end);
+  if(aShareCalendarDate(start)!==day||from.window!==to.window)return {...out,status:'crossed'};
+  const session=sessionAt?.(end);
+  if(session?.day!==day.replaceAll('-','')||typeof session.openDay!=='boolean')return out;
+  out.status=!session.openDay?'closed':from.continuousTradingWindowHint?'continuous':'outside';
+ }catch{/* An unverified calendar cannot turn elapsed time into intraday evidence. */}
+ return out;
+}
+// The final scheduled pull can land in the break. Preserve one earlier
+// aggregate in memory for comparison only, never any quotes or decisions.
+// A new roster, day or intraday publication replaces the comparison.
+function priorSessionSummary(previous,current){
+ const l=current.listings;
+ if(!l||!current.rosterSha256||!['outside','crossed'].includes(current.captureSession.status)||
+    previous?.rosterSha256!==current.rosterSha256||previous.listings?.day!==l.day||
+    previous.listings?.receivedAt!==l.receivedAt||previous.listings?.expected!==l.expected)return;
+ const earlier=previous.captureSession?.status==='continuous'?previous:previous.previousContinuous;
+ if(!earlier)return;
+ const q=earlier.rosterQuality||earlier,session=earlier.captureSession||earlier;
+ const {publishedAt,snapshotVersion,rosterSha256}=earlier;
+ if(rosterSha256!==current.rosterSha256||!Number.isSafeInteger(publishedAt)||publishedAt>=current.startedAt||
+    publishedAt<=0||aShareCalendarDate(publishedAt)!==l.day||!chinaMarketWindowHint(publishedAt).continuousTradingWindowHint||
+    !/^[a-f0-9]{64}$/.test(snapshotVersion)||snapshotVersion===current.snapshotVersion||
+    !Number.isSafeInteger(session.sameSessionFresh)||session.sameSessionFresh<0||session.sameSessionFresh>l.expected)return;
+ return {day:l.day,rosterSha256,snapshotVersion,publishedAt,expected:l.expected,
+  sameSessionFresh:session.sameSessionFresh,backupInSession:session.backupInSession,
+  beforeReceipt:q.beforeReceipt,afterReceipt:q.afterReceipt,unclassified:q.unclassified,
+  absent:q.absent,outside:q.outside,conflict:q.conflict,
+  primaryAbsent:earlier.sourceComparison?.absent??earlier.primaryAbsent??null};
+}
+function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,candidates,prior,movement,sessionAt}){
  const staged=new Map(),startedAt=clock();
  let batches=0,errors=0,firstReceivedAt=null,lastReceivedAt=null;
  let attempt=null;
  const batchTimings=[];
  function onPrimary(rows,roster,start,end,outcome){
   if(!Array.isArray(rows)||!(roster?.codes instanceof Set)||!Number.isSafeInteger(start)||start<startedAt||
-    !Number.isSafeInteger(end)||end<start||!['failed','returned'].includes(outcome))return;
+    !Number.isSafeInteger(end)||end<start||!['failed','returned','circuit-held','admission-held'].includes(outcome)||
+    (outcome.endsWith('-held')&&rows.length))return;
   const seen=new Map(),outside=new Set();
   for(const row of rows){
    if(typeof row?.code!=='string'||!/^\d{6}$/.test(row.code))continue;
@@ -148,7 +190,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    .finally(()=>{timing.completedAt=clock();});
   await previous;
  }
- function commit(rows,version,at,roster){
+ function commit(rows,version,at,roster,previous){
   const patterns=PATTERNS.map(({id,version})=>({id,version,checked:0,hits:0}));
   const result={snapshotVersion:version,batchTimings:batchTimings.map(t=>({...t})),startedAt,publishedAt:at,firstReceivedAt,lastReceivedAt,batches,errors,
    received:rows.length,distinct:0,duplicateCodes:0,withinWindowAtPublication:0,staleAtPublication:0,
@@ -196,10 +238,13 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   };
   // Compare with the very same roster object, never a replacement list
   // of equal length. No ranking, strategy decisions or grants here.
-  const primary=attempt&&result.listings&&attempt.roster===roster&&attempt.end<=at&&
+  const matched=attempt&&result.listings&&attempt.roster===roster&&attempt.end<=at&&
    attempt.receivedAt<=attempt.start&&attempt.sha256===roster.sha256&&
    attempt.receivedAt===roster.receivedAt&&attempt.day===roster.day&&attempt.codes.size===roster.codes.size&&
    [...attempt.codes].every(code=>roster.codes.has(code))?attempt:null;
+  if(matched?.summary.outcome==='circuit-held')result.primarySkipped='transport-circuit';
+  if(matched?.summary.outcome==='admission-held')result.primarySkipped='not-dispatched';
+  const primary=result.primarySkipped?null:matched;
   if(primary){
    const stats=result.sourceComparison={...primary.summary,primaryFresh:0,primaryUnusable:0,backupRescued:0,
     duplicatePrimary:0,conflicts:0,outsidePublished:0,backupPublished:0,primaryPublished:0};
@@ -208,6 +253,13 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     if(row?.quoteSource==='eastmoney'&&validAt(row,primary.end))stats.primaryFresh++;
     else stats.primaryUnusable++;
    }
+  }
+  const session=result.captureSession=captureWindow(startedAt,at,sessionAt);
+  const priorSummary=priorSessionSummary(previous,result);
+  if(priorSummary)result.previousContinuous=priorSummary;
+  if(session.status==='continuous'&&result.rosterSha256&&result.listings.receivedAt<=startedAt){
+   session.sameSessionFresh=0;
+   if(primary)session.backupInSession=0;
   }
   const conflict=q=>q&&(q.sourceConflict===true||q.quoteSourceConflict===true||q.conflict===true||
     q.quoteStatus==='conflict'||q.evidenceStatus==='conflict'||q.quoteMissingReason==='conflicting-quote-evidence');
@@ -223,6 +275,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     row.quoteAt>q.quoteAt&&row.receivedAt>=row.quoteAt&&row.receivedAt<=at&&validAt(row,at);
    const disputed=conflict(row)||(conflict(first)&&!newerThan(first))||
     (priorStage?.disputed&&!newerThan(priorStage));
+   let rescued=false;
    if(primary){
     const stats=result.sourceComparison;
     if(!roster.codes.has(code))stats.outsidePublished++;
@@ -234,7 +287,9 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
       if(row.quoteSource==='tencent'){
        stats.backupPublished++;
        if(row.receivedAt>=primary.end&&original!==null&&
-        !(original?.quoteSource==='eastmoney'&&validAt(original,primary.end)))stats.backupRescued++;
+        !(original?.quoteSource==='eastmoney'&&validAt(original,primary.end))){
+        stats.backupRescued++;rescued=true;
+       }
       }
      }
     }
@@ -247,6 +302,15 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     if(scoped&&!disputed){
      result.listingWithinWindow++;
      quality=validAt(row,at)?'usableTime':'incomplete';
+     // An auction or lunch print received seconds after opening is not
+     // an observation from the new continuous session. A retransmitted
+     // packet from an older batch is not new coverage for this round.
+     if(quality==='usableTime'&&session.sameSessionFresh!==null&&
+        view.receivedAt>=startedAt&&view.receivedAt<=at&&view.receivedAt>=view.quoteAt&&
+        chinaMarketWindowHint(view.quoteAt).window===session.endWindow){
+      session.sameSessionFresh++;
+      if(rescued)session.backupInSession++;
+     }
     }
    }
    else if(view.quoteStatus==='stale'||row.quoteFreshness==='stale'&&retainableQuote(row)&&

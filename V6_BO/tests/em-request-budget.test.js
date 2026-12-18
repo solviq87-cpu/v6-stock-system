@@ -616,3 +616,33 @@ test('an intervening sparse page cannot hide same-provider changes to speed or f
   assert.deepEqual(Array.from(row.quoteConflictEvidence,r=>r[key]),[0,3]);
  }
 });
+
+test('a blocked first probe does not invent an Eastmoney response or disable the independent batch',async()=>{
+ const h=fixture(),outcomes=[],events=[],spares=[];
+ h.inject(async()=>{throw Object.assign(Error('blocked'),{code:'MARKET_RESTRICTED',restrictionOrigin:'transport-circuit'});});
+ const result=await h.marketRound(async codes=>{
+  spares.push(...codes);
+  return [{code:'000001',quoteAt:epoch,receivedAt:epoch,price:10,pct:0,quoteSource:'tencent',priceBasis:'unadjusted'}];
+ },{onPrimary:(rows,roster,start,end,outcome)=>outcomes.push([outcome,rows.length]),
+   onBatch:(_,meta)=>events.push(meta)});
+ assert.deepEqual(outcomes,[['circuit-held',0]]);
+ assert.equal(events[0].outcome,'circuit-held');
+ assert.equal(events[0].receivedAt,null);
+ assert.equal(spares.length,4000);
+ assert.equal(result[0].quoteSource,'tencent');
+});
+
+test('the same 429 means an original refusal on first receipt and a skipped probe during the mandatory pause',async()=>{
+ const h=fixture({respond:()=>({status:429})}),outcomes=[],pages=[];
+ const options={onPrimary:(rows,roster,start,end,outcome)=>outcomes.push(outcome),
+   onBatch:(_,meta)=>{if(meta.provider==='eastmoney')pages.push(meta.outcome);}};
+ const backup=async codes=>codes.map(code=>({code,quoteAt:epoch,receivedAt:epoch,price:10,pct:0,quoteSource:'tencent',priceBasis:'unadjusted'}));
+ for(let i=0;i<2;i++){
+  assert.equal((await h.marketRound(backup,options)).length,4000);
+  await h.advance(1000);
+ }
+ assert.equal(h.starts.length,1);
+ assert.deepEqual(pages,['restricted','admission-held']);
+ assert.deepEqual(outcomes,['failed','admission-held']);
+ assert.equal(h.governor.measure('https://push2.eastmoney.com/').rejectedBeforeStart,1);
+});

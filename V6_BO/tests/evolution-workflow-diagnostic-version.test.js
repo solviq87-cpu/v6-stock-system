@@ -129,3 +129,30 @@ test('shared literal imports retain each parent edge and never pin a file resolu
  fs.unlinkSync(path.join(root,'src/research/shared-name.mjs'));
  assert.throws(()=>fingerprint({root}),unavailable);
 });
+
+test('ancestor substitution cannot pass canonical root checks by retaining the same directory inode',t=>{
+ if(process.platform!=='linux')return;
+ const {root}=sources(t),holder=fs.mkdtempSync(path.join(os.tmpdir(),'diag-parent-'));
+ t.after(()=>fs.rmSync(holder,{force:true,recursive:true}));
+ const parent=path.join(holder,'live'),moved=path.join(holder,'moved');
+ const base=path.join(parent,'source');
+ fs.mkdirSync(parent);fs.renameSync(root,base);
+ const inode=fs.lstatSync(base).ino,original=fs.readSync;
+ let replaced=false;
+ fs.readSync=function(...args){
+  const n=original.apply(this,args);
+  if(!replaced){
+   replaced=true;
+   fs.renameSync(parent,moved);
+   fs.symlinkSync(moved,parent,'dir');
+   assert.equal(fs.lstatSync(base).ino,inode);
+  }
+  return n;
+ };
+ try{assert.throws(()=>fingerprint({root:base}),unavailable);}
+ finally{fs.readSync=original;}
+ assert(replaced);
+ assert.throws(()=>fingerprint({root:base}),unavailable);
+ fs.unlinkSync(parent);fs.renameSync(moved,parent);
+ assert.match(fingerprint({root:base}),/^[0-9a-f]{64}$/);
+});

@@ -4332,6 +4332,7 @@ function marketSnapshotRuntime() {
       const focus=[...(S.candidatePool||[]).slice(0,100).map(r=>r?.code),
         ...(S.sectors||[]).slice(0,20).map(r=>r?.leaderCode)].filter(c=>/^\d{6}$/.test(c));
       const work=require('./src/core/market-batch-evidence').createMarketBatchEvidence({
+        sessionAt:at=>marketDisplaySession(at),
         active:()=>typeof isContinuousTrading==='function'&&isContinuousTrading()&&typeof isReplica==='function'&&!isReplica(),
         movement:{
           candidate:q=>abMoveCandidate(q),
@@ -4389,7 +4390,7 @@ function marketSnapshotRuntime() {
       if(changed){
         const run=pending.get(rows);
         pending.delete(rows);
-        try{staged=run?.work.commit(rows,version,Date.now(),run.roster);}
+        try{staged=run?.work.commit(rows,version,Date.now(),run.roster,S.marketAcquisition);}
         catch{/* Failure of optional diagnostics cannot authorize or discard a committed quote. */}
         S.marketAcquisition=staged?.result??null;
       }

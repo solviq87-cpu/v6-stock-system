@@ -403,3 +403,77 @@ test('a second tick with missing daily bars cannot inherit a history from an ear
  assert.equal(result.duplicateCodes,1);assert.equal(prepared.size,0);
  }
 });
+
+test('time-window observations never certify a lunch, crossed, holiday or unanchored acquisition',()=>{
+ const day='2026-12-18',instant=t=>Date.parse(day+'T'+t+'+08:00');
+ function collect(start,end,open=true,source=start,digest='a'.repeat(64)){
+  const started=instant(start),published=instant(end);
+  const roster={day,codes:new Set(['600000']),receivedAt:started-5,sha256:digest};
+  const options={clock:()=>started};
+  if(open!==null)options.sessionAt=()=>({openDay:open,day:day.replaceAll('-','')});
+  const work=stage(options);
+  work.onPrimary([],roster,started,started,'failed');
+  const row=quote('600000',{quoteAt:instant(source),receivedAt:published,tradeDate:day});
+  const {result}=work.commit([row],version,published,roster);
+  assert.equal(result.canTrade||result.canNotify||result.fullMarketCertified,false);
+  return result;
+ }
+ for(const [start,end,open,status] of [
+  ['11:30:47','11:31:00',true,'outside'],['11:29:59','11:30:00',true,'crossed'],
+  ['09:29:59','09:30:02',true,'crossed'],['14:56:55','14:57:00',true,'crossed'],
+  ['10:00:00','10:00:01',false,'closed'],['10:00:00','10:00:01',null,'unknown']]){
+  const r=collect(start,end,open);
+  assert.equal(r.rosterQuality.usableTime,1);assert.equal(r.sourceComparison.backupRescued,1);
+  assert.equal(r.captureSession.status,status);assert.equal(r.captureSession.sameSessionFresh,null);
+  assert.equal(r.captureSession.backupInSession,null);
+ }
+ const valid=collect('13:00:00','13:00:15');
+ assert.equal(valid.captureSession.status,'continuous');
+ assert.equal(valid.captureSession.sameSessionFresh,1);assert.equal(valid.captureSession.backupInSession,1);
+ assert.equal(collect('13:00:00','13:00:02',true,'12:59:59').captureSession.sameSessionFresh,0);
+ assert.equal(collect('13:00:00','13:00:16').captureSession.backupInSession,0);
+ assert.equal(collect('13:00:00','13:00:01',true,'13:00:00',null).captureSession.sameSessionFresh,null);
+});
+
+test('lunch keeps one separate same-day, same-roster aggregate without prior raw rows, signals or stacked history',()=>{
+ const day='2026-12-18',stamp=t=>Date.parse(day+'T'+t+'+08:00');
+ const sessionAt=()=>({day:'20261218',openDay:true});
+ const base={day,codes:new Set(['600000']),receivedAt:stamp('09:10:00'),sha256:'a'.repeat(64)};
+ function batch(t,letter,previous,roster=base){
+  const now=stamp(t);
+  const work=stage({clock:()=>now,sessionAt});
+  work.onPrimary([],roster,now,now,'failed');
+  return work.commit([quote('600000',{tradeDate:day,quoteAt:now,receivedAt:now})],letter.repeat(64),now,roster,previous).result;
+ }
+ const am=batch('11:29:40','b');
+ const late=batch('11:30:48','c',am);
+ assert.equal(am.previousContinuous,undefined);
+ assert.equal(late.captureSession.sameSessionFresh,null);
+ assert.equal(late.previousContinuous.snapshotVersion,am.snapshotVersion);
+ assert.equal(late.previousContinuous.publishedAt,am.publishedAt);
+ assert.equal(late.previousContinuous.backupInSession,1);
+ assert.equal(late.previousContinuous.sameSessionFresh,1);
+ const latest=batch('11:31:00','d',late);
+ assert.deepEqual(latest.previousContinuous,late.previousContinuous);
+ assert.equal(Object.keys(latest.previousContinuous).length,14);
+ assert(!JSON.stringify(latest.previousContinuous).includes('600000'));
+ assert.equal(batch('13:00:00','e',latest).previousContinuous,undefined);
+ assert.equal(batch('11:30:20','c',am,{...base,sha256:'d'.repeat(64)}).previousContinuous,undefined);
+ assert.equal(batch('11:30:20','b',am).previousContinuous,undefined);
+ assert.equal(batch('11:30:20','f',batch('13:02:00','c')).previousContinuous,undefined);
+ assert.equal(batch('11:30:20','f',{...am,listings:{...am.listings,day:'2026-12-17'}}).previousContinuous,undefined);
+});
+
+test('a held primary cannot credit the backup with a rescue or assert primary absence',()=>{
+ const roster={codes:new Set(['600000']),day:'2026-11-16',receivedAt:at,sha256:'a'.repeat(64)};
+ for(const [outcome,reason] of [['circuit-held','transport-circuit'],['admission-held','not-dispatched']]){
+ const w=stage();
+ w.onPrimary([],roster,at,at,outcome);
+ const x=w.commit([quote()],version,at,roster).result;
+ assert.equal(x.primarySkipped,reason);
+ assert.equal(x.sourceComparison,undefined);
+ assert.equal(x.rosterQuality.usableTime,1);
+ assert.equal(x.captureSession.backupInSession,null);
+ assert.equal(w.commit([quote()],version,at,{...roster}).result.primarySkipped,undefined);
+ }
+});

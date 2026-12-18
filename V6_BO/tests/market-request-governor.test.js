@@ -709,3 +709,37 @@ test('a native fetch outage trips the same breaker without creating synthetic cu
  assert.equal(g.measure(TX).circuit.recoveries,1);
  assert.equal(g.measure(TX).recent.count,0);
 });
+
+test('persistent transport outage backs off ordinary probes beyond a slow sweep and resets without delaying a separate supplier',async()=>{
+ const clock=fakeClock(),g=create(clock,{minIntervalMs:0});
+ let sends=0;
+ const fail=r=>{sends++;r.start('curl');r.response(503);throw Error('transport 503');};
+ const success=r=>{r.start('node-https');r.response(200);return true;};
+ const blocked=e=>isMarketRestrictionError(e)&&e.restrictionOrigin==='transport-circuit';
+ for(let i=0;i<3;i++)await assert.rejects(g.run(EM,fail),/transport 503/);
+ for(const delay of [30000,30000,60000,120000,240000,300000,300000]){
+  const c=g.measure(EM).circuit;
+  assert.equal(c.recoveryDelay,delay);
+  assert.equal(c.resumeAt,clock.now()+delay);
+  assert.equal(c.lastFailureStatus,503);
+  const before=sends;
+  await clock.advance(delay-1);
+  await assert.rejects(g.run(EM_HISTORY,fail),blocked);
+  assert.equal(sends,before);
+  assert.equal(await g.run(TX,success),true);
+  await clock.advance(1);
+  assert.equal(sends,before,'no scheduled requests');
+  await assert.rejects(g.run(EM,fail),/transport 503/);
+ }
+ const c=g.measure(EM).circuit;
+ assert.equal(c.recoveryDelay,300000);assert.equal(c.refused,7);
+ assert.throws(()=>g.checkResponse(EM,429,{'Retry-After':'600'}),e=>e.status===429);
+ await clock.advance(300000);await assert.rejects(g.run(EM,success),e=>e.status===429);
+ await clock.advance(300000);assert.equal(await g.run(EM,success),true);
+ const reset=g.measure(EM).circuit;
+ assert.equal(reset.resumeAt,null);assert.equal(reset.recoveryDelay,30000);assert.equal(reset.lastFailureStatus,null);
+ assert.equal(reset.recoveries,1);assert.equal(reset.failures,0);
+ for(let i=0;i<3;i++)await assert.rejects(g.run(EM,r=>{r.start('curl');throw Error('offline');}),/offline/);
+ assert.equal(g.measure(EM).circuit.resumeAt,clock.now()+30000);
+ assert.equal(g.measure(EM).circuit.lastFailureStatus,null);
+});

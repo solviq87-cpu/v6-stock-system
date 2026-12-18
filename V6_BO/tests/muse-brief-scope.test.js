@@ -4,25 +4,30 @@ const fs=require('node:fs'),vm=require('node:vm');
 const src=fs.readFileSync(require.resolve('../server.js'),'utf8');
 const block=src.slice(src.indexOf('function klineMaOf('),src.indexOf('\n}',src.indexOf('function briefOfDay('))+2);
 
-test('Muse batch receipts show local timing differences, preserve raw clocks and keep unknowns distinct from zero',()=>{
+function batchReceiptReadout(acquisition,day='2026-12-17',exchangeListing){
  const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
  const charts=fs.readFileSync(require.resolve('../public/nova/muse-charts.js'),'utf8');
  const numLine=ui.split('\n').find(line=>line.includes('const main='));
  const stampLine=ui.split('\n').find(line=>line.startsWith('const stamp='));
  const textLine=ui.split('\n').find(line=>line.startsWith('const text='));
- const day='2026-12-17',at=Date.parse(day+'T10:00:00+08:00');
- const acquisition={snapshotVersion:'batch-test',publishedAt:at+600,startedAt:at};
- const scope={document:{querySelector:()=>null},state:{marketClock:{day},marketAcquisition:acquisition}};
+ const scope={document:{querySelector:()=>null},state:{marketClock:{day},marketAcquisition:acquisition,exchangeListing}};
  vm.runInNewContext(charts.slice(0,charts.indexOf('function bar(')),scope);
- const render=vm.runInContext([numLine,stampLine,textLine,
+ return vm.runInContext([numLine,stampLine,textLine,
   ui.slice(ui.indexOf('function acquisitionPanel('),ui.indexOf('function fundsPanel(')),'acquisitionPanel'].join('\n'),scope);
+}
+const matchReceipt=(html,label,content)=>assert.ok(html.includes('<span>'+label+'</span><b class="">'+content+'</b>'),label+' → '+content);
+
+test('Muse batch receipts show local timing differences, preserve raw clocks and keep unknowns distinct from zero',()=>{
+ const at=Date.parse('2026-12-17T10:00:00+08:00');
+ const acquisition={snapshotVersion:'batch-test',publishedAt:at+600,startedAt:at};
+ const render=batchReceiptReadout(acquisition);
  const read=patch=>{
   acquisition.batchTimings=[{provider:'eastmoney',page:2,outcome:'returned',returned:12,
    enqueuedAt:at+10,workStartedAt:at+25,historyStartedAt:at+30,historyGroups:2,
    firstDecisionAt:at+25,firstHistoryDecisionAt:at+130,historyCompletedAt:at+430,...patch}];
   return render();
  };
- const match=(html,label,content)=>assert.ok(html.includes('<span>'+label+'</span><b class="">'+content+'</b>'),label+' → '+content);
+ const match=matchReceipt;
  const queue='计算排队耗时',first='开始读日线至首条有日线的判定',comparison='首条有日线的判定与末组返回相比';
  const positive=read();
  assert.match(positive,/第 1 批 · eastmoney 第 2 页 · 有返回 · 提交 12 条/);
@@ -47,6 +52,91 @@ test('Muse batch receipts show local timing differences, preserve raw clocks and
  match(invalid,comparison,'时点顺序异常');
  match(read({historyCompletedAt:at+29}),comparison,'时点顺序异常');
  match(read({workStartedAt:String(at+25)}),queue,'时点异常');
+});
+
+test('Muse batch receipts distinguish actual session, timing-only diagnostics and local determinations',()=>{
+ const date='2026-12-17T',inWindow='morning-continuous-window',lunch='lunch-break';
+ const verified={status:'continuous',startWindow:inWindow,endWindow:inWindow,sameSessionFresh:540,backupInSession:0};
+ const acquisition={snapshotVersion:'batch-test',startedAt:Date.parse(date+'11:30:47+08:00'),publishedAt:Date.parse(date+'11:31:00+08:00'),
+  captureSession:{...verified,status:'outside',startWindow:lunch,endWindow:lunch},listings:{expected:5582},listingWithinWindow:540,
+  received:5582,assessedInBatches:0,matchedStocks:0,patterns:[{id:'p',version:'1',checked:0,hits:0}],
+  movement:{publication:{candidates:0,evaluated:0,hits:0}},sourceComparison:{outcome:'failed',backupPublished:540,backupRescued:540}};
+ const render=batchReceiptReadout(acquisition),match=matchReceipt;
+ const fresh='发布时同一连续时段内且符合 15 秒及基础字段',backup='同一连续时段腾讯补回（仅时效与基础字段）';
+ const outside=render();
+ assert.match(outside,/午间休市 · 不计入盘中/);
+ assert.match(outside,/东财本轮请求失败，缺少可供对照的东财报价，无法独立校价/);
+ match(outside,'采集开始与发布时段','午间休市 → 午间休市');
+ match(outside,'接收条数','5,582');
+ match(outside,'发布时腾讯符合时差','540');
+ match(outside,'腾讯补回且符合发布时差','540');
+ match(outside,fresh,'无法核算');match(outside,backup,'无法核算');
+ match(outside,'本地观察命中股票','未判定');match(outside,'其中已知命中','未判定');
+ assert.match(outside,/已查 0 · 命中 未判定/);
+ for(const [captureSession,label] of [
+  [{...verified,status:'crossed',endWindow:lunch},'跨时段 · 不计入盘中'],
+  [{...verified,status:'closed'},'休市 · 不计入盘中'],
+  [{...verified,status:'unknown'},'采集时段未核 · 不计入盘中'],
+  [{...verified,endWindow:lunch},'采集时段未核 · 不计入盘中'],
+  [undefined,'采集时段未核 · 不计入盘中']
+ ]){
+  acquisition.captureSession=captureSession;
+  const html=render();
+  assert.ok(html.includes(label));match(html,fresh,'无法核算');match(html,backup,'无法核算');
+ }
+ acquisition.startedAt=Date.parse(date+'10:00:00+08:00');
+ acquisition.publishedAt=Date.parse(date+'10:00:13+08:00');
+ acquisition.captureSession={...verified,sameSessionFresh:null};
+ const missing=render();
+ match(missing,fresh,'无法核算');match(missing,backup,'0');
+ acquisition.captureSession=verified;
+ const beforeChecks=render();
+ assert.match(beforeChecks,/同一连续竞价时段/);
+ match(beforeChecks,fresh,'540');match(beforeChecks,backup,'0');
+ match(beforeChecks,'本地观察命中股票','未判定');match(beforeChecks,'其中已知命中','未判定');
+ acquisition.assessedInBatches=2;
+ acquisition.patterns[0].checked=2;
+ acquisition.movement.publication={candidates:2,evaluated:2,hits:0};
+ const checked=render();
+ match(checked,'本地观察命中股票','0');match(checked,'其中已知命中','0');
+ assert.match(checked,/已查 2 · 命中 0/);
+ acquisition.captureSession={...verified,status:'crossed',endWindow:lunch};
+ acquisition.matchedStocks=1;acquisition.patterns[0].hits=1;
+ const crossed=render();
+ match(crossed,'本地观察命中股票','1（仅批内记录）');
+ assert.match(crossed,/已查 2 · 命中 1（仅批内记录）/);
+ match(crossed,fresh,'无法核算');
+});
+
+test('Muse batch receipts only show prior continuous aggregates for an earlier snapshot of the current roster',()=>{
+ const day='2026-12-17',at=time=>Date.parse(day+'T'+time+'+08:00');
+ const sha256='a'.repeat(64),exchangeListing={day,sha256,listed:5582,receivedAt:at('09:00:00')};
+ const previousContinuous={day,rosterSha256:sha256,snapshotVersion:'morning-v1',publishedAt:at('11:29:59'),expected:5582,
+  sameSessionFresh:310,backupInSession:0,beforeReceipt:2,afterReceipt:3,unclassified:null,absent:1,outside:4,conflict:5,primaryAbsent:6};
+ const acquisition={snapshotVersion:'lunch-v1',rosterSha256:sha256,startedAt:at('11:30:47'),publishedAt:at('11:31:00'),
+  listings:{day,expected:5582,receivedAt:exchangeListing.receivedAt},listingWithinWindow:540,previousContinuous,
+  captureSession:{status:'outside',startWindow:'lunch-break',endWindow:'lunch-break'}};
+ const render=batchReceiptReadout(acquisition,day,exchangeListing),match=matchReceipt;
+ const header=/上次连续竞价回执 · 历史记录/;
+ const history=render();
+ assert.match(history,header);
+ match(history,'上次发布',day+' 11:29:59');
+ match(history,'上次快照版本','morning-v1');
+ match(history,'上次发布时同一连续时段符合时效及基础字段','310');
+ match(history,'上次同一连续时段腾讯补回','0');
+ assert.ok(history.includes('<span>过期原因未明</span><b class="">无法核算</b>'));
+ match(history,'名册内报价距发布 15 秒内','540');
+ for(const patch of [{day:'2026-12-16'},{expected:5581},{rosterSha256:'b'.repeat(64)},
+  {snapshotVersion:'lunch-v1'},{publishedAt:acquisition.startedAt},{publishedAt:at('11:30:48')},
+  {publishedAt:previousContinuous.publishedAt-86400000}]){
+  acquisition.previousContinuous={...previousContinuous,...patch};
+  assert.doesNotMatch(render(),header);
+ }
+ acquisition.previousContinuous=undefined;
+ assert.doesNotMatch(render(),header);
+ acquisition.previousContinuous=previousContinuous;
+ exchangeListing.receivedAt+=1;
+ assert.doesNotMatch(render(),header);
 });
 
 function run(signals=[],paper=false){
@@ -559,4 +649,19 @@ test('Muse stale browser history after refresh or identity reset cannot restore 
  const atReset=renders.length;
  travel(1);scope.openStock('002045');scope.goBack();
  assert.equal(renders.length,atReset);assert.equal(scope.current,'');
+});
+
+test('a held primary is explicitly distinguished from an empty response or a valid rescue count',()=>{
+ const at=Date.parse('2026-12-17T10:00:00+08:00');
+ const a={snapshotVersion:'blocked-v1',publishedAt:at+10,startedAt:at,primarySkipped:'transport-circuit',
+  batchTimings:[{provider:'eastmoney',page:1,outcome:'circuit-held',receivedAt:null}]};
+ const markup=batchReceiptReadout(a)();
+ assert.match(markup,/东财首批请求被熔断拦截/);
+ assert.match(markup,/熔断未发出/);
+ a.primarySkipped='not-dispatched';a.batchTimings[0].outcome='admission-held';
+ const restricted=batchReceiptReadout(a)();
+ assert.match(restricted,/东财首批请求未发出/);
+ assert.match(restricted,/请求受限未发出/);
+ assert.doesNotMatch(restricted,/腾讯补回且符合发布时差|熔断未发出|请求失败/);
+ assert.doesNotMatch(markup,/腾讯补回且符合发布时差|请求失败|有返回/);
 });

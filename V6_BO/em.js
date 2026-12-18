@@ -270,7 +270,8 @@ async function fetchAllStocksOnce() {
   if (eastmoney.length > best.length) best = eastmoney;
   // Bind the original attempt to this roster. A deduplicated caller with
   // no receipt cannot claim that the fallback rescued a primary miss.
-  if(listed&&options?.onPrimary)options.onPrimary(eastmoney,roster,primaryStart,Date.now(),lastErr?'failed':'returned');
+  if(listed&&options?.onPrimary)options.onPrimary(eastmoney,roster,primaryStart,Date.now(),
+    partial.probeHeld||(lastErr?'failed':'returned'));
   // ③ 腾讯使用已缓存的代码清单补价。资金字段仍以东财原记录为依据。
   if (listed || best.length || fs.existsSync(UNIVERSE_CACHE)) {
     try {
@@ -387,8 +388,13 @@ async function fetchAllStocksEM() {
     catch(e){
       // Close admission before awaiting the failure receipt, not after it.
       if(e?.code==='MARKET_RESTRICTED'||e?.restrictionOrigin==='transport-circuit')stopped=true;
+      // The first roster probe has a single admission. If refused by the
+      // local breaker no request was sent. A later page can have prior tries.
+      const held=!probe?null:e?.restrictionOrigin==='transport-circuit'?'circuit-held':
+        e?.rejectedBeforeStart===true?'admission-held':null;
+      if(held&&stream?.partial)stream.partial.probeHeld=held;
       if(stream?.scope&&stream.onBatch)await stream.onBatch([],{provider:'eastmoney',page:i+1,startedAt,
-        receivedAt:null,attemptEndedAt:Date.now(),outcome:e?.code==='MARKET_RESTRICTED'?'restricted':'failed'});
+        receivedAt:null,attemptEndedAt:Date.now(),outcome:held||(e?.code==='MARKET_RESTRICTED'?'restricted':'failed')});
       if(e?.restrictionOrigin==='transport-circuit'){stopped=true;return;}
       if(probe||e?.code==='MARKET_RESTRICTED')throw e;
       if((!total||i<Math.ceil(total/100))&&++consecutiveFailures>=4)stopped=true;
