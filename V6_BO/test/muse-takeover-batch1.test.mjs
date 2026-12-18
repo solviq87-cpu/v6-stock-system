@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import{ splitLatency,qualityRates,rankSources,pickFresher,circuitStep,backoffMs,quotaGate,dedupeBatch,pageGaps,classifyState,sessionPhase,crossDayGuard }from'../muse-takeover/module01-market-governance.mjs';
+test('MD04 latency split and disorder',()=>{assert.deepEqual(splitLatency({t0:0,t1:10,t2:30,t3:50}).waitMs,10);assert.equal(splitLatency({t0:5,t1:1,t2:2,t3:3}).ok,false);});
+test('MD05 rates null without denominator',()=>{assert.equal(qualityRates([]).staleRate,null);assert.equal(qualityRates([{stale:true,conflict:false},{stale:false,conflict:true}]).conflictRate,0.5);});
+test('MD06 rank missing last',()=>{const r=rankSources([{id:'a'},{id:'b',successRate:1,staleRate:0,conflictRate:0}]);assert.equal(r[0].id,'b');assert.equal(r[1].score,null);});
+test('MD07 never older',()=>{assert.equal(pickFresher({quoteAt:100},{quoteAt:50}).from,'primary');assert.equal(pickFresher({quoteAt:50},{quoteAt:100}).from,'backup');});
+test('MD09 circuit',()=>{let s={};for(let i=0;i<5;i++)s=circuitStep(s,'failure',1000);assert.equal(s.status,'open');assert.equal(circuitStep(s,'tick',1000+60000).status,'half-open');});
+test('MD10 backoff quota',()=>{assert.equal(backoffMs(3),8000);assert.equal(quotaGate({}).allow,false);});
+test('MD12 conflict isolated not averaged',()=>{const r=dedupeBatch([{code:'a',price:1},{code:'a',price:2},{code:'b',price:3},{code:'b',price:3}]);assert.equal(r.isolated.length,1);assert.equal(r.kept.length,1);assert.equal(r.dedupRemoved,1);});
+test('MD14 gaps',()=>{assert.deepEqual(pageGaps([1,3,3],3).missingPages,[2]);});
+test('MD26 states',()=>{assert.equal(classifyState({value:0}),'zero');assert.equal(classifyState({}),'missing');assert.equal(classifyState({value:1,stale:true}),'stale');});
+test('SYS01/02',()=>{assert.equal(sessionPhase({isTradingDay:true,minutes:600}),'morning');assert.equal(crossDayGuard({dataDay:'2026-12-17',targetDay:'2026-12-18',isTradingDay:true}).allow,false);});
