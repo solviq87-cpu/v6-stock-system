@@ -47,7 +47,13 @@ test('old, non-auction, unbound and missing original amount cannot support aucti
  assert.equal(gate.projectAuction(auction({}, {amount:0}),code,date,now).auctionAmount,0);
 });
 // Use 60 distinct dates rather than duplicating the same date 59 times.
-const rows=Array.from({length:60},(_,i)=>({date:new Date(Date.parse(date+'T00:00:00Z')-(59-i)*86400000).toISOString().slice(0,10),close:10}));
+// Sixty exchange sessions, not sixty consecutive calendar dates.
+const rows=[];
+for(let ms=Date.parse(date+'T00:00:00Z');rows.length<60;ms-=86400000){
+ const stamp=new Date(ms),d=stamp.toISOString().slice(0,10);
+ if(![0,6].includes(stamp.getUTCDay())&&d!=='2026-09-25'&&!(d>='2026-10-01'&&d<='2026-10-07'))
+  rows.unshift({date:d,close:10});
+}
 const meta=(patch={})=>({targetDate:date,cacheLayer:'source',snapshot:{receivedAt:at('15:20:00')},...patch});
 test('postclose Kline rejects lagging, failed or unfinalized data without changing intraday contract',()=>{
  assert.equal(gate.usableKline(rows,meta(),date,now),true);
@@ -72,7 +78,7 @@ test('real server projection preserves legacy next-plan fields while using raw e
  const DateFixture=class extends Date{static now(){return clock;}};
  const actualRepairPlans=require('../src/strategy/repair-pattern-plan');
  let appendResearchOnly=false;
- const deps={S,RepairPlans:{...actualRepairPlans,joinRepairCandidates(...args){const rows=actualRepairPlans.joinRepairCandidates(...args);return appendResearchOnly?[...rows,{...rows[0],code:'600001',repairResearchOnly:true}]:rows;}},A:{isJunkName:()=>false,calcProfitRatio:()=>null},capTooSmall:()=>false,buzhangItems:()=>[],latestTradeDate:()=>date,NP:{localDate:()=>date},
+ const deps={S,measureSession:d=>rows.some(r=>r.date===d),RepairPlans:{...actualRepairPlans,joinRepairCandidates(...args){const rows=actualRepairPlans.joinRepairCandidates(...args);return appendResearchOnly?[...rows,{...rows[0],code:'600001',repairResearchOnly:true}]:rows;}},A:{isJunkName:()=>false,calcProfitRatio:()=>null},capTooSmall:()=>false,buzhangItems:()=>[],latestTradeDate:()=>date,NP:{localDate:()=>date},
   em:{pool:(items,fn)=>Promise.all(items.map(fn))},marketReady:()=>true,emptyWhyOf:()=>'',staleMark:(k,v)=>marks.push(v),
   klineRows:async(key,n,opts)=>{assert.equal(n,60);if(opts?.receipt)opts.receipt.meta=overrideReceipt||deps._klineReadMeta.get(key);return rows;},_klineReadMeta:new Map([[code,meta()]]),sectorOfStock:()=>'银行',
   auctionTicksFor:async()=>{if(boundary)clock=boundary;return null;},lhbMapCached:async()=>new Map(),MYRULES:{DEFAULTS:MR.DEFAULTS,scan:list=>{captured=list;return MR.scan(list);}},
@@ -198,6 +204,15 @@ test('post-close analysis binds its exact daily receipt and cannot feed a scan o
  const volumeStats={status:'close',tradeDate:date,quoteAt,historyReceivedAt:receivedAt,historySource:'em',historyThrough:bars.at(-2).date};
  const later={code,tradeDate:date,quoteAt,quoteRecordId,computedAt:now,retrospective:true,canTrade:false,canNotify:false,volumeStats};
  const review=(q={},h={},a)=>gate.closeReview(code,'测试', {...history,...h},{...quote,closeReview:later,...q},now,a);
+ const sessionReceipt={targetDate:date,cacheLayer:'source',snapshot:history};
+ assert.equal(gate.usableKline(bars,sessionReceipt,date,now),true);
+ const closed=bars.map(r=>({...r}));
+ closed.at(-4).date='2026-11-22';
+ assert.equal(gate.usableKline(closed,sessionReceipt,date,now),false);
+ assert.equal(review({},{rows:closed}).status,'unavailable');
+ const holiday=d=>d!=='2026-11-23';
+ assert.equal(gate.usableKline(bars,sessionReceipt,date,now,holiday),false);
+ assert.equal(gate.closeReview(code,'测试',history,quote,now,null,holiday).status,'unavailable');
  const r=review();
  assert.equal(r.status,'available',r.reason);
  assert.equal(r.quoteRecordId,quoteRecordId);

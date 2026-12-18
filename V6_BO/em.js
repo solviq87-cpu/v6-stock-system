@@ -2954,41 +2954,71 @@ function thsGet(url, timeout = 8000) {
 }
 const thsActiveObservations = new Map();
 const THS_ACTIVE_OBSERVATION_LIMIT = 50;
+const THS_ACTIVE_WITNESS_FIELDS = ['outer','inner','turnoverVol','amount','price'];
+
+function thsActiveProviderAllows(row) {
+  const market = marketRequests.state(THS_HEAD);
+  return !market.stateUnavailable&&!(market.cooldownLeftMs>0)&&!(market.cooldownUntil>=row.providerUpdatedAt);
+}
+function retainThsActiveState(code,state) {
+  if(!thsActiveObservations.has(code)&&thsActiveObservations.size>=THS_ACTIVE_OBSERVATION_LIMIT){
+    thsActiveObservations.delete(thsActiveObservations.keys().next().value);
+  }
+  thsActiveObservations.set(code,state);
+}
 
 async function fetchThsActive(code) {
   if (typeof code !== 'string' || !/^\d{6}$/.test(code)) return null;
   return dedup('ths:active:'+code, async () => {
     const previous = thsActiveObservations.get(code);
+    const suspend = () => { if(previous)retainThsActiveState(code,{...previous,available:false}); };
     let row;
     try {
       row = await fetchThsActiveOnce(code);
-    } finally {
-      if (previous && thsActiveObservations.has(code)) {
-        thsActiveObservations.set(code, {providerUpdatedAt: previous.providerUpdatedAt, row: null});
-      }
+    } catch(error) {
+      suspend();
+      throw error;
     }
-    const {currentThsSnapshot} = require('./src/core/ths-snapshot-evidence');
-    if (row?.netAmt != null && currentThsSnapshot(row, row.retrievedAt) &&
-        (!previous || row.providerUpdatedAt >= previous.providerUpdatedAt)) {
-      thsActiveObservations.delete(code);
-      if (thsActiveObservations.size >= THS_ACTIVE_OBSERVATION_LIMIT) {
-        thsActiveObservations.delete(thsActiveObservations.keys().next().value);
-      }
-      thsActiveObservations.set(code, {providerUpdatedAt: row.providerUpdatedAt, row: Object.freeze({...row})});
+    if(row?.providerUpdatedAt==null){
+      suspend();
+      return row; // Legacy untimed receipt is diagnostic only.
     }
-    return row;
+    const {currentThsSnapshot,thsSnapshotThrough} = require('./src/core/ths-snapshot-evidence');
+    const from=row.providerUpdatedAt,through=thsSnapshotThrough(row);
+    if(previous&&through<previous.from){
+      suspend();
+      return null;
+    }
+    const overlapping=previous&&from<=previous.through;
+    const witness={...(overlapping?previous.witness:{})};
+    const disputed=overlapping&&(previous.disputed||THS_ACTIVE_WITNESS_FIELDS.some(k=>
+      witness[k]!=null&&row[k]!=null&&witness[k]!==row[k]));
+    if(disputed){
+      retainThsActiveState(code,{...previous,through:Math.max(previous.through,through),disputed:true,available:false});
+      return null;
+    }
+    if(!currentThsSnapshot(row,row.retrievedAt)||!thsActiveProviderAllows(row)){
+      suspend();
+      return null;
+    }
+    for(const key of THS_ACTIVE_WITNESS_FIELDS)if(witness[key]==null&&row[key]!=null)witness[key]=row[key];
+    // Keep the receipt of the first valid observation at an indistinguishable
+    // provider time. A replay cannot renew its clock or upgrade its precision.
+    const accepted=(overlapping?previous.row:null)??(row.netAmt!=null?Object.freeze({...row}):null);
+    const available=row.netAmt!=null&&!!accepted&&currentThsSnapshot(accepted,row.retrievedAt)&&thsActiveProviderAllows(accepted);
+    retainThsActiveState(code,{from:overlapping?Math.min(previous.from,from):from,
+      through:overlapping?Math.max(previous.through,through):through,witness,row:accepted,available});
+    return available?accepted:row.netAmt==null?row:null;
   });
 }
 
 function readThsActiveObservation(code, now = Date.now()) {
-  const row = thsActiveObservations.get(code)?.row;
-  if (!row || !Number.isSafeInteger(now) || row.retrievedAt > now) return null;
+  const observation=thsActiveObservations.get(code);
+  if(!observation?.available)return null;
+  const row=observation.row;
   const {currentThsSnapshot} = require('./src/core/ths-snapshot-evidence');
-  if (!currentThsSnapshot(row, now)) return null;
-  const market = marketRequests.state(THS_HEAD);
   // A provider cooldown also supersedes an observation accepted earlier.
-  if (market.stateUnavailable || market.cooldownLeftMs > 0 || market.cooldownUntil >= row.providerUpdatedAt) return null;
-  return row;
+  return currentThsSnapshot(row,now)&&thsActiveProviderAllows(row)?row:null;
 }
 
 async function fetchThsActiveOnce(code) {
@@ -2996,7 +3026,7 @@ async function fetchThsActiveOnce(code) {
   const retrievedAt = Date.now();
   const snapshot = require('./src/core/ths-snapshot-evidence').parseThsRealhead(text, code, retrievedAt);
   if (!snapshot) return null;
-  const {items, providerUpdatedAt, providerTradeDate} = snapshot;
+  const {items, providerUpdatedAt, providerTradeDate, providerTimePrecision} = snapshot;
   const outer = observedFlowCount(items['14']);   // 外盘（主动买入股数）
   const inner = observedFlowCount(items['15']);   // 内盘（主动卖出股数）
   const vol = observedFlowCount(items['13']);     // 成交量(股)
@@ -3008,7 +3038,7 @@ async function fetchThsActiveOnce(code) {
   const price = nonNegative(items['10']);
   let netAmt = null, activePct = null;
   // 不用缺失的一侧或最后成交价补造主动净额；估算均价须有成交额和成交量依据。
-  if (outer !== null && inner !== null && vol !== null && amount !== null) {
+  if (outer !== null && inner !== null && vol !== null && amount !== null && outer<=vol-inner) {
     if (vol > 0 && amount > 0) {
       const estimate = Math.round((outer - inner) * (amount / vol));
       const percentage = estimate / amount * 100;
@@ -3026,7 +3056,8 @@ async function fetchThsActiveOnce(code) {
     // 估算主动净买占比 = 估算主动净买额 / 当日成交额。
     activePct,
     source: 'ths', upstream: 'ths', fundsMethod: 'vendor-active-order-estimate',
-    retrievedAt, providerUpdatedAt, providerTradeDate, sourceTimestamp: null
+    retrievedAt, providerUpdatedAt, providerTradeDate, providerTimePrecision, sourceTimestamp: null,
+    canTrade:false, canNotify:false
   };
 }
 // 批量拉取（限制并发，避免被网关 502）
@@ -3034,7 +3065,14 @@ async function fetchThsActiveBatch(codes, limit = 8) {
   const uniq = [...new Set(codes)];
   const rs = await pool(uniq, c => fetchThsActive(c), limit);
   const m = new Map();
-  for (const r of rs) if (r && observedFlowNumber(r.netAmt) !== null) m.set(r.code, r);
+  const now=Date.now(),{currentThsSnapshot}=require('./src/core/ths-snapshot-evidence');
+  for (const r of rs) if (r && observedFlowNumber(r.netAmt) !== null) {
+    // Keep the old untimed batch diagnostics, but never re-publish an old
+    // dated quote invalidated while this batch was waiting for other symbols.
+    const retained=thsActiveObservations.get(r.code);
+    if(r.providerUpdatedAt==null||currentThsSnapshot(r,now)&&thsActiveProviderAllows(r)&&
+       (!retained||retained.available&&retained.row===r))m.set(r.code,r);
+  }
   return m;
 }
 

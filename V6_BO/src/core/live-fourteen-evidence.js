@@ -75,7 +75,7 @@ function projectAuction(snapshot,code,date,now){
  if(e.quoteAt<open||e.quoteAt>=end)return null;
  return {auctionAmount:e.amount,auctionPct:e.pct};
 }
-function usableKline(rows,meta,date,now){
+function usableKline(rows,meta,date,now,session){
  if(!bounds(date,now)||!Array.isArray(rows)||rows.length<60||rows.at(-1)?.date!==date||meta?.targetDate!==date||
   !['memory','disk','source'].includes(meta.cacheLayer))return false;
  // Each historical bar must itself have a distinct, ordered original day.
@@ -85,6 +85,7 @@ function usableKline(rows,meta,date,now){
   if(!row||day(row.date)!==row.date||row.date>date||previous!==null&&row.date<=previous||
      !finite(row.close)||row.close<=0||rejected(row)||
      ['withdrawn','retracted','revoked','expired','invalidated','superseded'].some(k=>row[k]===true))return false;
+  if([0,6].includes(new Date(row.date+'T00:00:00Z').getUTCDay())||session&&session(row.date)!==true)return false;
   previous=row.date;
  }
  const at=meta.snapshot?.receivedAt,final=Date.parse(date+'T15:10:00+08:00');
@@ -179,7 +180,7 @@ function archivedBoard(code,date,price,archive,now){
 // Descriptive close-only recalculation. It never enters S.myrules, a scanner,
 // signal history, learning, permissions or order handling. Do not borrow live
 // sector/auction/seat facts to fill a historical gap.
-function closeReview(code,name,history,quote,now,archive){
+function closeReview(code,name,history,quote,now,archive,session){
  const rows=history?.rows,last=Array.isArray(rows)?rows.at(-1):null,date=last?.date;
  const unavailable=reason=>({status:'unavailable',reason,retrospective:true,canTrade:false,canNotify:false,canTrain:false});
  const identity=require('./kline-source-continuity').dailySecurityIdentity(history,code);
@@ -188,7 +189,7 @@ function closeReview(code,name,history,quote,now,archive){
     identity!=='matched'||rows.some(r=>rejected(r)))
    return unavailable('缺少同股且足量的日线');
  const {klineObservation,quoteRecordId}=require('./quote-observation-view');
- const quality=klineObservation(history,rows,{now,expectedCode:code});
+ const quality=klineObservation(history,rows,{now,expectedCode:code,session});
  if(!quality.learningEligible||!quality.dailyBarFinalityUsable||quality.priceBasis!=='qfq'||
     !['em','tx','ths'].includes(quality.source)||chinaDay(quality.receivedAt)!==date||
     quality.receivedAt<Date.parse(date+'T15:10:00+08:00'))

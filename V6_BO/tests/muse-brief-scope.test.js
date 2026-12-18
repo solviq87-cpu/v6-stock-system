@@ -141,6 +141,8 @@ test('stock funds UI keeps THS estimates, upstream update and system receipt sep
  const html=render(d,now);
  assert.match(html,/同花顺 · 主动买卖估算/);
  matchReceipt(html,'来源更新','2026-12-18 10:00:01');
+ const minute={...ths,providerTimePrecision:'minute',providerUpdatedAt:providerUpdatedAt-1000};
+ matchReceipt(render({...d,flowObservation:minute},now),'来源更新','2026-12-18 10:00（分钟）');
  matchReceipt(html,'系统接收','2026-12-18 10:00:03');
  matchReceipt(html,'主动净买额','0 元');
  matchReceipt(html,'主动净买占比','-2.5%');
@@ -904,6 +906,8 @@ test('THS pool estimates retain the original clocks, never promote an old alias 
   mainPct:82,mainInflow:82720,activePct:6.3,activeNetAmt:5780};
  const html=poolJudgement(row);
  assert.match(html,/同花顺主动买卖估算/);assert.match(html,/6\.3%/);
+ const minute=poolJudgement({...row,providerUpdatedAt:Math.floor(quoteAt/60000)*60000,providerTimePrecision:'minute'});
+ assert.match(minute,/\d{2}:\d{2}（分钟）/);
  assert.doesNotMatch(html,/82%|82,720|82720/);
  assert.doesNotMatch(poolJudgement({...row,providerTradeDate:'2026-11-03'}),/6\.3%/);
 });

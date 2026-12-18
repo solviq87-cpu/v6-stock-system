@@ -113,9 +113,30 @@ function holdingCards(ctx,host,items,reload,selected,onSelectionChange=()=>{}) {
     const card=el('article',{class:'fy-holding-card fy-signal-declared-card','data-holding-code':item.code,'data-holding-alert':item.level==='danger'?'danger':item.level==='warn'?'warn':'unverified'});
     const choose=input('pick-'+item.code,'','checkbox',{'aria-label':'选择'+text(item.name||item.code)});choose.checked=selected.has(item.code);choose.addEventListener('change',()=>{if(choose.checked)selected.add(item.code);else selected.delete(item.code);onSelectionChange();});
     card.append(el('div',{class:'fy-item-head'},choose,action(text(item.name||item.code),()=>ctx.selectStock(item.code,item),'text'),el('code',{},item.code),el('strong',{class:number(item.floatPct)>0?'fy-up':number(item.floatPct)<0?'fy-down':''},pct(item.floatPct))),el('div',{class:'fy-tagline'},arr(item.tags).map(tag=>el('span',{class:'fy-tag'},tag)),item.locked&&el('span',{class:'fy-tag'},'锁定'),item.muted&&el('span',{class:'fy-tag'},'静音'),item.valuationOnly&&el('span',{class:'fy-tag'},'仅估值')));
-    const factRows=[['申报资产估值',yuan(item.price)],['申报成本价',yuan(item.cost)],['申报股数',fmt(item.shares,0)],['申报仓位比例',pct(item.weight)],['申报估算盈亏',yuan(item.profitAmt)],['申报当日估算',yuan(item.dayPnl)],['主力净额',yuan(item.mainIn)],['行情近高回撤',pct(item.drawdown)]];
+    const funds=item.fundsQuality;
+    const activeBasis=item.proxy===true||item.fundsSource==='ths'||funds?.source==='ths'||
+      item.fundsMethod==='vendor-active-order-estimate'||funds?.mode==='vendor-active-order-estimate';
+    const mainUnknown=activeBasis||number(item.mainIn)===null||
+      ['conflicting-funds-evidence','invalidated-funds-evidence','declared-funds-unavailable'].includes(funds?.missingReason);
+    const factRows=[['申报资产估值',yuan(item.price)],['申报成本价',yuan(item.cost)],['申报股数',fmt(item.shares,0)],['申报仓位比例',pct(item.weight)],['申报估算盈亏',yuan(item.profitAmt)],['申报当日估算',yuan(item.dayPnl)],['主力净额',mainUnknown?'未知':yuan(item.mainIn)],['行情近高回撤',pct(item.drawdown)]];
     const facts=rows=>el('dl',{class:'fy-detail-grid'},rows.map(([label,value])=>el('div',{},el('dt',{},label),el('dd',{},value))));
     card.append(el('p',{class:'fy-signal-account-scope'},'手工申报记录 · 非确认成交持仓'),el('p',{},item.level==='danger'?'原提醒：需要重点核对风险':item.level==='warn'?'原提醒：需要关注':item.valuationOnly?'仅估值，不是实时可执行报价':'本条风险以原提醒和证据为准'),facts(factRows.slice(0,6)),el('details',{class:'fy-details'},el('summary',{},'完整专业数据'),facts(factRows.slice(6))));
+    const active=item.activeOrderObservation;
+    const hasEstimate=active?.code===item.code&&active?.source==='ths'&&
+      active.fundsMethod==='vendor-active-order-estimate'&&active.sourceTimestamp===null&&
+      active.canTrade===false&&active.canNotify===false&&
+      (number(active.netAmt)!==null||number(active.activePct)!==null);
+    const observedTime=(value,precision)=>Number.isSafeInteger(value)&&value>0&&value<=8.64e15?
+      new Date(value).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false,
+        year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',
+        ...(precision==='second'?{second:'2-digit'}:{})}):'未知';
+    card.append(el('div',{'data-holding-active-orders':true},
+      el('strong',{},'同花顺主动买卖估算'),
+      hasEstimate?el('p',{},'主动净买额 '+(number(active.netAmt)===null?'未知':yuan(active.netAmt))+
+        ' · 主动净买占比 '+(number(active.activePct)===null?'未知':pct(active.activePct))):el('p',{},'暂无可核对的估算'),
+      hasEstimate&&el('p',{class:'fy-muted'},'仅供观察 · 交易日 '+(active.providerTradeDate||'未知')+
+        ' · 来源更新 '+observedTime(active.providerUpdatedAt,active.providerTimePrecision)+
+        ' · 系统接收 '+observedTime(active.retrievedAt,'second'))));
     const basis=item.costObservation;
     if(basis?.code===item.code&&basis.priceBasis==='unadjusted')card.append(el('p',{class:'fy-muted'},'锁仓时申报成本依据 · '+basis.quoteSource+' · 未复权 '+basis.price+' 元 · 原始时间 '+date(basis.quoteAt)+' · 接收 '+date(basis.receivedAt)+' · 记录 '+date(basis.observedAt)+' · 非成交回执'));
     if(item.note)card.append(el('p',{class:'fy-muted'},item.note));

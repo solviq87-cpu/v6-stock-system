@@ -8017,10 +8017,10 @@ async function scanBigMoneyInner() {
     }) * 100).toFixed(0);
     return {
       ...reviewSnapshotFields(s),
-      code: s.code, name: s.name, price: s.price, pct: +(+s.pct).toFixed(2),
+      code: s.code, name: s.name, price: s.price, pct: fundsRounded(s.pct, 2),
       mainPct: fundsRounded(mp, 1), mainInflow: fundsRounded(mi),
       ...(activeReceipt ? {activeNetAmt: miOverride, activePct: mpOverride,
-        providerUpdatedAt: activeReceipt.providerUpdatedAt, providerTradeDate: activeReceipt.providerTradeDate,
+        providerUpdatedAt: activeReceipt.providerUpdatedAt, providerTradeDate: activeReceipt.providerTradeDate, providerTimePrecision: activeReceipt.providerTimePrecision,
         retrievedAt: activeReceipt.retrievedAt, sourceTimestamp: null} : {}),
       // 买卖两侧都要摊开：以前只给一个净额，用户问"也有流出啊到底谁多"时答不上来
       superNet: src === 'em' ? fundsRounded(s.superNet) : null, bigNet: src === 'em' ? fundsRounded(s.bigNet) : null,
@@ -8095,6 +8095,7 @@ async function scanBigMoneyInner() {
       const current = em.readThsActiveObservation?.(row.code, publishAt);
       return current?.code === row.code && current.retrievedAt === original.retrievedAt &&
         current.providerUpdatedAt === original.providerUpdatedAt && current.providerTradeDate === original.providerTradeDate &&
+        current.providerTimePrecision === original.providerTimePrecision &&
         current.netAmt === original.netAmt && current.activePct === original.activePct;
     });
   }
@@ -8655,7 +8656,7 @@ async function klineFlowOf(code) {
     return { ...rec, observation: {
       code: c, source: 'ths', upstream: 'ths', fundsMethod: 'vendor-active-order-estimate',
       activeNetAmt, activePct, retrievedAt: row.retrievedAt,
-      providerUpdatedAt: row.providerUpdatedAt, providerTradeDate: row.providerTradeDate,
+      providerUpdatedAt: row.providerUpdatedAt, providerTradeDate: row.providerTradeDate, providerTimePrecision: row.providerTimePrecision,
       sourceTimestamp: null, canTrade: false, canNotify: false,
       note: '同花顺主动买卖估算，未提供主力净额或四级分类',
     } };
@@ -13366,7 +13367,7 @@ async function computeMyRules(limitN) {
     const receipt={};
     const rows = await klineRows(c.code,60,{receipt});
     const meta=receipt.meta,bar=meta?.snapshot;
-    if (!inputGate.usableKline(rows,meta,targetDate,Date.now())||
+    if (!inputGate.usableKline(rows,meta,targetDate,Date.now(),measureSession)||
         [bar?.code,bar?.symbol].some(code=>code!=null&&code!==c.code)) return null;
     const secName = (c.sector && c.sector !== '未知') ? c.sector : sectorOfStock({ code: c.code, name: c.name });
     const sector = inputGate.projectSector(secName, S.sectors, S.ztBySector, S.ztDay,
@@ -26310,7 +26311,7 @@ function handle(req, res, u, body) {
     };
     try{
       out.fourteenReview=require('./src/core/live-fourteen-evidence').closeReview(code,out.name,history,currentQuote,Date.now(),
-        {meta:S.ztReviewPoolMeta,rows:S.ztReviewPool,groups:S.ztBySector,groupDay:S.ztDay});
+        {meta:S.ztReviewPoolMeta,rows:S.ztReviewPool,groups:S.ztBySector,groupDay:S.ztDay},measureSession);
     }catch{
       out.fourteenReview={status:'unavailable',reason:'十四条件复算未完成',retrospective:true,canTrade:false,canNotify:false,canTrain:false};
     }

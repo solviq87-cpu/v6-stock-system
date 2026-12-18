@@ -827,7 +827,7 @@ function poolJudgement(r){
     ['成交额',num(r.amount,' 元')],['距涨停',num(r.gapToLimit,'%')],['主力净额',num(active?null:r.mainInflow,' 元')],['主力净占比',num(active?null:r.mainPct,'%')]])+
   (active?'<h4>同花顺主动买卖估算 · 入池时观察</h4>'+kv([
     ['主动净买额',num(activeBound?r.activeNetAmt:null,' 元')],['主动净买占比',num(activeBound?r.activePct:null,'%')],
-    ['来源更新',stamp(activeBound?r.providerUpdatedAt:null)],['系统接收',stamp(activeBound?r.retrievedAt:null)]])+
+    ['来源更新',activeBound&&r.providerTimePrecision==='minute'?stamp(r.providerUpdatedAt).slice(0,16)+'（分钟）':stamp(activeBound?r.providerUpdatedAt:null)],['系统接收',stamp(activeBound?r.retrievedAt:null)]])+
     '<p>仅保留入池时的证据，不能用于当前主力资金判断。</p>':'')+
   reasons.map(s=>'<p>'+text(s)+'</p>').join('')+records.join('')+
   gaps.map(g=>'<p class="hint">尚缺依据 · '+text(g?.id)+' · '+text(g?.source)+'</p>').join('')+
@@ -2041,7 +2041,7 @@ function fundsPanel(d,now=Date.now()){
   const current=clocks&&day(now)===day(updated)&&now-updated<=180000&&
    valid(d.code)&&f.code===d.code&&f.fundsMethod==='vendor-active-order-estimate'&&f.sourceTimestamp==null;
   return card('资金流观察','同花顺 · 主动买卖估算',
-   kv([['来源更新',stamp(updated)],['系统接收',stamp(received)],
+   kv([['来源更新',updated!==null&&f.providerTimePrecision==='minute'?stamp(updated).slice(0,16)+'（分钟）':stamp(updated)],['系统接收',stamp(received)],
     ['主动净买额',num(current?f.activeNetAmt:null,' 元')],['主动净买占比',num(current?f.activePct:null,'%')]])+
    '<p>'+ (current?'按同花顺主动买卖口径估算。':clocks?'观察已过期或回执口径待核。':'来源更新和系统接收时点无法核对。')+
    '主力净额和四级分类未提供。</p>','span12');
