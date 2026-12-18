@@ -15,11 +15,17 @@ export function validateNoEvidenceCard(cardId, payload, { role } = {}) {
   if (normalizeRole(role) === 'unknown')
     return { cardId, status: 'permission-denied', note: '未知角色默认拒绝' };
   if (payload == null) return { cardId, status: 'missing', note: '无回包不显正常' };
-  if (typeof payload !== 'object') return { cardId, status: 'invalid' };
-  if (payload.ok === false || payload.error)
-    return { cardId, status: payload.locked ? 'locked' : 'rejected',
-      note: '业务拒绝/锁定不显正常', detail: stripSensitive(payload.error ?? null) };
-  if (payload.stale === true) return { cardId, status: 'stale', note: '过期数据不显实时' };
+  if (typeof payload !== 'object' || Array.isArray(payload))
+    return { cardId, status: 'invalid' };
+  if (payload.locked)
+    return { cardId, status: 'locked', note: '锁定不显正常',
+      detail: stripSensitive(payload.error ?? null) };
+  if (payload.ok === false || payload.ok === 'false' || payload.error)
+    return { cardId, status: 'rejected',
+      note: '业务拒绝不显正常', detail: stripSensitive(payload.error ?? null) };
+  if (payload.stale) return { cardId, status: 'stale', note: '过期数据不显实时' };
+  if ('items' in payload && !Array.isArray(payload.items))
+    return { cardId, status: 'invalid', note: 'items 非数组不判定正常' };
   const empty = Array.isArray(payload.items) ? payload.items.length === 0
     : payload.empty === true;
   return { cardId, status: empty ? 'empty' : 'partial',
@@ -64,9 +70,24 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
           return done('error', { at: step.id, reason: String(e?.message || e) }); }
         if (gen !== generation) return done('superseded',
           { reason: '已被新一轮驱动取代，旧结果不覆盖' });
-        if (payload == null || payload.ok === false || payload.error) {
-          steps.push({ id: step.id, status: payload?.locked ? 'locked' : 'rejected' });
-          return done(payload?.locked ? 'locked' : 'rejected', { at: step.id });
+        try {
+        if (payload == null || typeof payload !== 'object' ||
+            Array.isArray(payload) || payload.ok === false || payload.ok === 'false' || payload.error ||
+            payload.locked || payload.stale) {
+          const st = payload?.locked ? 'locked'
+            : payload?.stale ? 'stale'
+            : payload == null || typeof payload !== 'object' ||
+              Array.isArray(payload) ? 'invalid' : 'rejected';
+          steps.push({ id: step.id, status: st });
+          return done(st, { at: step.id,
+            reason: '锁定/过期/拒绝/残缺回包不显正常' });
+        }
+        const declaredDate = payload.date ?? payload.tradeDate ?? payload.asOf;
+        if (expectedDate && declaredDate &&
+            String(declaredDate).slice(0, 10) !== expectedDate) {
+          steps.push({ id: step.id, status: 'stale', date: declaredDate });
+          return done('stale', { at: step.id,
+            reason: `回包日期 ${declaredDate} 非 ${expectedDate}` });
         }
         // 串股守卫：回包声明的代码必须与目标一致
         const declared = payload.code ?? payload.symbol;
@@ -76,6 +97,12 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
             reason: `回包代码 ${declared} 与目标 ${code} 不一致` });
         }
         if (step.id === 'pool') {
+          const declaredPool = payload.poolId ?? payload.pool;
+          if (declaredPool != null && String(declaredPool) !== String(poolId)) {
+            steps.push({ id: step.id, status: 'cross-pool' });
+            return done('cross-pool', { at: step.id,
+              reason: `回包池 ${declaredPool} 与目标池 ${poolId} 不一致` });
+          }
           const members = payload.members ?? payload.items ?? [];
           if (!Array.isArray(members) || !members.some(m =>
             String(m?.code ?? m) === String(code))) {
@@ -94,17 +121,47 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
             steps.push({ id: step.id, status: 'cross-stock' });
             return done('cross-stock', { at: step.id, reason: 'K线内含异股 bar' });
           }
+          if (bars.some(b => !b || typeof b !== 'object' ||
+              !fin(b.close) || b.close <= 0)) {
+            steps.push({ id: step.id, status: 'invalid' });
+            return done('invalid', { at: step.id,
+              reason: 'K线含非有限/非正收盘，不显正常' });
+          }
           const last = bars[bars.length - 1];
-          if (!fin(last?.close)) { steps.push({ id: step.id, status: 'invalid' });
-            return done('invalid', { at: step.id, reason: '末根收盘非有限数' }); }
           const d = last.date ?? payload.date;
-          if (expectedDate && d && d !== expectedDate) {
+          if (expectedDate && !d) {
+            steps.push({ id: step.id, status: 'missing' });
+            return done('missing', { at: step.id,
+              reason: '行情无日期，无法证明为当日，不显正常' });
+          }
+          if (expectedDate && String(d).slice(0, 10) !== expectedDate) {
             steps.push({ id: step.id, status: 'stale', date: d });
             return done('stale', { at: step.id, reason: `行情日期 ${d} 非 ${expectedDate}` });
+          }
+          if (step.id === 'evidence') {
+            const basis = payload.basis ?? payload.evidence ?? payload.reasons;
+            const meaningful = v => v != null && v !== '' &&
+              !(typeof v === 'object' && Object.keys(v).length === 0);
+            const hasBasis = (Array.isArray(basis) && basis.some(meaningful)) ||
+              (basis && typeof basis === 'object' && !Array.isArray(basis) &&
+                Object.keys(basis).length > 0) ||
+              (typeof basis === 'string' && basis.trim().length > 0);
+            if (!hasBasis) {
+              steps.push({ id: step.id, status: 'missing' });
+              return done('missing', { at: step.id,
+                reason: '判断依据缺失，不冒充证据闭环' });
+            }
           }
         }
         steps.push({ id: step.id, status: 'ok',
           detail: stripSensitive(payload.summary ?? null) });
+        } catch (e) {
+          if (gen !== generation) return done('superseded',
+            { reason: '已被新一轮驱动取代，旧结果不覆盖' });
+          steps.push({ id: step.id, status: 'error' });
+          return done('error', { at: step.id,
+            reason: '回包校验异常不显正常: ' + String(e?.message || e) });
+        }
       }
       return done('partial-ok', { code, poolId, level: 'partial',
         note: '四步隔离走通只到 partial；真实回包/真机/盘中未验' });
@@ -116,7 +173,8 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
  *  390 手机：viewport、overflow-x 隐藏、移动媒体查询、触摸目标≥44px；
  *  1440 桌面：内容限宽居中。缺任一即 fail，不冒充真机通过。 */
 export function dualViewportSimulation(html) {
-  const s = String(html || '');
+  const s = String(html || '').replace(/<!--[^]*?-->/g, '')
+    .replace(/\/\*[^]*?\*\//g, '');
   const checks = {
     viewportMeta: /name="viewport"[^>]*width=device-width/.test(s),
     safeArea: /viewport-fit=cover/.test(s),

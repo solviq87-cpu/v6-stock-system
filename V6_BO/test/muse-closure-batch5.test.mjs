@@ -10,6 +10,7 @@ const okFetchers = () => ({
   stock: async () => ({ ok: true, code: '600000',
     bars: [{ date: '2026-12-18', close: 10.41 }] }),
   evidence: async () => ({ ok: true, code: '600000',
+    basis: [{ rule: '十四条件', verdict: '未判定' }],
     bars: [{ date: '2026-12-18', close: 10.41 }] }),
 });
 

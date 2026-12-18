@@ -1,3 +1,4 @@
+import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
 // 第四批：17卡补契约（仅绑仓库 note 有字段名证据者，无证据如实留0）
 // 证据源：muse-wiring-registry 卡片 note（源自 integration/cards.csv）
 export const EVIDENCED_BINDINGS = Object.freeze({
@@ -22,16 +23,28 @@ export function batch4Coverage(){
     note:'仅绑定note有字段名证据者；无证据6卡如实留0待主工程补契约，不虚构'};
 }
 const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+const isPresent=v=>v!==undefined&&v!==null&&v!==''&&
+  !(typeof v==='number'&&!Number.isFinite(v));
 export function validateBoundCard(cardId,payload){
   const fields=EVIDENCED_BINDINGS[cardId];
   if(!fields) return {cardId,status:'no-contract',note:'无字段证据，不判定'};
-  if(!payload||typeof payload!=='object') return {cardId,status:'missing',fields:fields.map(f=>({field:f,status:'missing'}))};
-  if(payload.ok===false) return {cardId,status:'rejected',error:payload.error||'rejected'};
-  const rows=fields.map(f=>{const v=get(payload,f);
-    return {field:f,status:v===undefined?'missing':'present',value:v===undefined?null:v};});
+  if(!payload||typeof payload!=='object'||Array.isArray(payload))
+    return {cardId,status:'missing',present:0,total:fields.length,
+      fields:fields.map(f=>({field:f,status:'missing',value:null}))};
+  if(payload.locked) return {cardId,status:'locked',
+    error:redactText(payload.error||'locked')};
+  if(payload.ok===false||payload.ok==='false'||payload.error) return {cardId,status:'rejected',
+    error:redactText(payload.error||'rejected')};
+  const rows=fields.map(f=>{const v=get(payload,f);const present=isPresent(v);
+    return {field:f,status:present?'present':'missing',
+      value:present?stripSensitive(v):null};});
   const present=rows.filter(r=>r.status==='present').length;
-  return {cardId,status:present===fields.length?'partial':present?'partial':'missing',
-    present,total:fields.length,fields:rows,note:'全present也只到partial，正式验收归主工程'};
+  if(payload.stale) return {cardId,status:'stale',present,
+    total:fields.length,missing:fields.length-present,fields:rows,
+    note:'过期回包不显正常'};
+  return {cardId,status:present?'partial':'missing',
+    present,total:fields.length,missing:fields.length-present,fields:rows,
+    note:'null/空串/NaN算missing；全present也只到partial，正式验收归主工程'};
 }
 // 真实接口隔离接线：新浪免费行情，超时/失败如实，字段标native，日期校验防旧冒充
 export function parseSinaQuote(text,expectedDate){
@@ -40,7 +53,7 @@ export function parseSinaQuote(text,expectedDate){
     const p=m[2].split(',');
     if(p.length<32||!p[30]){out[m[1]]={status:'missing'};continue;}
     const num=i=>{const v=Number(p[i]);return Number.isFinite(v)?v:null;};
-    out[m[1]]={status:expectedDate&&p[30]!==expectedDate?'stale':'ok',kind:'native',
+    out[m[1]]={status:!(num(3)>0)?'halted-or-missing':expectedDate&&p[30]!==expectedDate?'stale':'ok',kind:'native',
       open:num(1),prevClose:num(2),price:num(3),high:num(4),low:num(5),
       volume:num(8),amount:num(9),date:p[30],time:p[31]};
   }
@@ -48,6 +61,9 @@ export function parseSinaQuote(text,expectedDate){
 }
 export async function fetchSinaQuotes(codes,{fetchImpl,timeoutMs=8000,expectedDate}={}){
   if(typeof fetchImpl!=='function') return {status:'missing',note:'未注入fetch，不假执行'};
+  if(!Array.isArray(codes)||!codes.length||
+    codes.some(c=>!/^(sh|sz|bj)\d{6}$/.test(String(c))))
+    return {status:'rejected',note:'代码须sh/sz/bj+六位，拒绝拼接注入'};
   const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),timeoutMs);
   try{
     const r=await fetchImpl(`https://hq.sinajs.cn/list=${codes.join(',')}`,

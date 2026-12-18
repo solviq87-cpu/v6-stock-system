@@ -174,7 +174,8 @@ import { klineFieldView, fourteenEvidenceView } from './muse-wiring-module04.mjs
 import { permissionFor } from './muse-wiring-permissions.mjs';
 import { render423, SEMANTICS_423_IDS } from './muse-semantics-423.mjs';
 import { simulateContract, rt095Status } from './muse-closure-batch3.mjs';
-import { dualViewportSimulation, validateNoEvidenceCard } from './muse-closure-batch5.mjs';
+import { dualViewportSimulation, validateNoEvidenceCard, createCandidateChain } from './muse-closure-batch5.mjs';
+import { validateBoundCard, batch4Coverage } from './muse-closure-batch4.mjs';
 import { redactText } from './muse-wiring-sensitive.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -670,19 +671,36 @@ $('btnCard').onclick = () => {
     $('outCard').innerHTML = '<p class="meta">' + esc(id) + ' 状态 ' + esc(noEv.status) +
       '（无字段契约，仅状态判定，待主工程补契约）</p>'; return;
   }
+  const bound = validateBoundCard(id, payload);
+  const boundText = bound.status === 'no-contract' ? ''
+    : '；字段契约 ' + esc(bound.status) + ' present ' + esc(bound.present ?? 0) +
+      '/' + esc(bound.total ?? 0) + ' missing ' + esc(bound.missing ?? 0) +
+      '（11卡绑契约/6卡留0，覆盖 ' + esc(batch4Coverage().nowBound) + '/17）';
   const r = simulateContract(id, payload);
   const rt = rt095Status();
   $('outCard').innerHTML = '<p class="meta">' + esc(id) + ' 状态 ' + esc(r.state) +
     '（模拟契约核，不计真实验收）字段 ' + esc(r.summary?.total ?? 0) +
-    '，missing ' + esc(r.summary?.missing ?? 0) + '，invalid ' + esc(r.summary?.invalid ?? 0) +
+    '，missing ' + esc(r.summary?.missing ?? 0) + '，invalid ' + esc(r.summary?.invalid ?? 0) + boundText +
     '；RT095 ' + esc(rt.state) + '（待主工程裁决）</p>';
 };
 
 // 初始：解析 hash（pool 须在 22 池白名单内，code 须 6 位数字，否则忽略）
 (async () => {
   const dv = dualViewportSimulation(document.documentElement.outerHTML);
+  const simChain = await createCandidateChain({ role: 'view',
+    expectedDate: '2026-12-18', fetchers: { simulated: true,
+      market: async () => ({ ok: true, date: '2026-12-18' }),
+      pool: async () => ({ ok: true, poolId: 'sim-pool',
+        members: [{ code: '600000' }] }),
+      stock: async () => ({ ok: true, code: '600000',
+        bars: [{ date: '2026-12-18', close: 10.41 }] }),
+      evidence: async () => ({ ok: true, code: '600000',
+        basis: [{ rule: '十四条件', verdict: '未判定' }],
+        bars: [{ date: '2026-12-18', close: 10.41 }] }) } })
+    .run({ poolId: 'sim-pool', code: '600000' });
   $('outChain').textContent = '双端模拟（390/1440 静态断言）' +
-    (dv.pass ? '通过' : '未通过') + '；真机待验，不计签收。';
+    (dv.pass ? '通过' : '未通过') + '；候选链模拟驱动 ' + simChain.status +
+    '（模拟数据，不计真实）；真机待验，不计签收。';
   setIdentity();
   drawKline([]);
   const hash = new URLSearchParams(location.hash.replace(/^#/, ''));

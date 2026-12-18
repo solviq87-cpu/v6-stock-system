@@ -5,7 +5,7 @@ test('无证据卡不判定',()=>assert.equal(validateBoundCard('C20',{x:1}).sta
 test('绑定校验missing不假成功',()=>{assert.equal(validateBoundCard('C04',null).status,'missing');
   const r=validateBoundCard('C04',{code:'600000',date:'2026-12-18',signal:{},outcome:{}});
   assert.equal(r.status,'partial');assert.equal(r.present,4);});
-test('嵌套字段paper.pool',()=>{const r=validateBoundCard('C10',{sim:null,paper:{pool:{},pre:{}}});assert.equal(r.present,3);});
+test('嵌套字段paper.pool',()=>{const r=validateBoundCard('C10',{sim:null,paper:{pool:{},pre:{}}});assert.equal(r.present,2);}); // sim:null 算 missing
 test('新浪解析真实形状+旧日stale',()=>{
   const s='var hq_str_sh600000="浦发,10.5,10.51,10.41,10.57,10.36,10.4,10.41,49476486,516867852,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2026-12-18,15:34:58,00";';
   const q=parseSinaQuote(s,'2026-12-18').sh600000;
