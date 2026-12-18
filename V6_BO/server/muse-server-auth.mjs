@@ -74,7 +74,7 @@ export function createServerAuth({
 
   /** 登录成功后由服务端调用：建会话（角色只存服务端）并签发 token。
    *  role 只接受 edit/view，其余抛错——未知角色不建会话。 */
-  function createSession({ sub, role, ttlMs } = {}) {
+  function createSession({ sub, role, ttlMs, accountIds } = {}) {
     if (!validId(sub)) throw new Error('server-auth: sub 必须为 1..128 字符无空白字符串');
     const r = normalizeRole(role);
     if (r === 'unknown') throw new Error('server-auth: role 只接受 edit/view');
@@ -82,9 +82,19 @@ export function createServerAuth({
     if (!Number.isFinite(ttl) || ttl <= 0 || ttl > maxTtlMs) {
       throw new Error(`server-auth: ttlMs 必须在 (0, ${maxTtlMs}] 内`);
     }
+    // 账户归属（第五轮）：登录时由服务端核定该主体可操作账户清单，
+    // 存服务端记录并随会话快照登记；token 不携带，前端改不了。
+    let accounts = null;
+    if (accountIds != null) {
+      if (!Array.isArray(accountIds) || accountIds.length > 1000 ||
+          accountIds.some((a) => !validId(a)))
+        throw new Error('server-auth: accountIds 必须是合法 id 数组');
+      accounts = [...new Set(accountIds)];
+    }
     const t = now();
     const sid = randomBytes(24).toString('base64url');
-    const record = { sid, sub, role: r, createdAt: t, expiresAt: t + ttl, revoked: false };
+    const record = { sid, sub, role: r, createdAt: t, expiresAt: t + ttl, revoked: false,
+      accountIds: accounts };
     sessionStore.set(sid, record);
     const payload = { sub, sid, iat: t, exp: t + ttl };
     const payloadB64 = b64urlEncode(JSON.stringify(payload));
@@ -98,6 +108,7 @@ export function createServerAuth({
     const session = {
       sid: record.sid, sub: record.sub, role: normalizeRole(record.role),
       createdAt: record.createdAt, expiresAt: record.expiresAt,
+      accountIds: Array.isArray(record.accountIds) ? [...record.accountIds] : null,
     };
     sessionAuthority.register(session);
     if (!issuedSessions.has(record.sid)) issuedSessions.set(record.sid, new Set());

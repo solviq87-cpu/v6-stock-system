@@ -153,11 +153,80 @@ export function planWrite({ route, role, body } = {}) {
         Object.keys(prefs).length === 0)
       return { ...result, reason: 'receiver preferences 缺少非空 prefs' };
   }
+  // 第五轮红方：per-action 字段白名单（read/ack/remove 夹带变更字段不进执行，
+  // 防 apply 按多余字段顺手改状态）；prefs 嵌套白名单+类型域（任意键/身份键/
+  // 原型键不进落库）；别名矛盾（qty≠quantity、price≠cost、prefs≠preferences）拒绝，
+  // 不让 apply 与回读各取一个口径。
+  const ACTION_FIELDS = {
+    '/api/opportunity-radar/receiver': {
+      read: ['action'],
+      preferences: ['action', 'prefs', 'preferences', 'revision', 'enabled'],
+    },
+    '/api/risk-workbench/alerts': {
+      ack: ['action', 'id', 'note'], acknowledge: ['action', 'id', 'note'],
+      dismiss: ['action', 'id', 'note'], resolve: ['action', 'id', 'note'],
+      create: ['action', 'code', 'level', 'note'],
+      update: ['action', 'id', 'code', 'level', 'note'],
+    },
+    '/api/holdings': {
+      add: ['action', 'code', 'qty', 'quantity', 'shares', 'price', 'cost', 'accountId', 'id', 'name', 'date'],
+      update: ['action', 'code', 'qty', 'quantity', 'shares', 'price', 'cost', 'accountId', 'id', 'name', 'date'],
+      remove: ['action', 'code', 'id', 'accountId'],
+    },
+  };
+  const actionFields = ACTION_FIELDS[route]?.[b.action];
+  if (actionFields) {
+    const extra = Object.keys(b).filter((k) => !actionFields.includes(k));
+    if (extra.length)
+      return { ...result, reason: `${route} ${b.action} 不允许字段：${extra.join('、')}` };
+  }
+  if (b.enabled != null && typeof b.enabled !== 'boolean')
+    return { ...result, reason: 'enabled必须是布尔值' };
+  const aliasGroups = [['qty', 'quantity', 'shares'], ['price', 'cost']];
+  for (const group of aliasGroups) {
+    const present = group.filter((k) => b[k] != null);
+    if (present.length > 1 && present.some((k) => b[k] !== b[present[0]]))
+      return { ...result, reason: `别名字段矛盾：${present.join('/')}` };
+  }
+  if (b.prefs != null && b.preferences != null &&
+      JSON.stringify(b.prefs) !== JSON.stringify(b.preferences))
+    return { ...result, reason: 'prefs与preferences矛盾，只传一份' };
+  // prefs 白名单单一真源：新增偏好字段须在此登记类型，主工程集成时扩展本表，
+  // 不得放行任意键（身份/通知目标/权限类键一律不在表内）。
+  const PREFS_SPEC = {
+    feishu: (v) => typeof v === 'boolean',
+    enabled: (v) => typeof v === 'boolean',
+    minimumPriority: (v) => Number.isSafeInteger(v) && v >= 0 && v <= 100,
+    focus: (v) => typeof v === 'string' && v.length >= 1 && v.length <= 100 &&
+      v.trim() === v,
+  };
+  for (const prefsKey of ['prefs', 'preferences']) {
+    const prefs = b[prefsKey];
+    if (prefs == null) continue;
+    if (typeof prefs !== 'object' || Array.isArray(prefs) ||
+        (Object.getPrototypeOf(prefs) !== Object.prototype &&
+         Object.getPrototypeOf(prefs) !== null))
+      return { ...result, reason: `${prefsKey}必须是普通对象` };
+    for (const [k, v] of Object.entries(prefs)) {
+      if (!Object.prototype.hasOwnProperty.call(PREFS_SPEC, k))
+        return { ...result, reason: `prefs字段不在白名单：${k}` };
+      if (!PREFS_SPEC[k](v))
+        return { ...result, reason: `prefs.${k}类型/取值非法` };
+    }
+    if (b.enabled != null && prefs.enabled != null && b.enabled !== prefs.enabled)
+      return { ...result, reason: 'enabled与prefs.enabled矛盾' };
+  }
   if (b.code != null && typeof b.code !== 'string')
     return { ...result, reason: 'code必须是字符串六位数字' };
   for (const k of ['name','accountId','id','level','note']) {
     if (b[k] != null && (typeof b[k] !== 'string' || b[k].length > 500))
       return { ...result, reason: `${k}必须是长度≤500的字符串` };
+  }
+  // 空/空白身份字段不进执行（accountId:'' 曾被当无账户放行，apply 口径不明）；
+  // 身份字段首尾空白拒绝，防与回读绑定口径不一致。
+  for (const k of ['accountId', 'id', 'name', 'level']) {
+    if (typeof b[k] === 'string' && (b[k].trim() === '' || b[k].trim() !== b[k]))
+      return { ...result, reason: `${k}不得为空或带首尾空白` };
   }
   if (b.date != null && (typeof b.date !== 'string' || !isStrictDateString(b.date) ||
       !/^\d{4}-\d{2}-\d{2}$/.test(b.date)))
@@ -177,8 +246,12 @@ const QTY_KEYS = new Set(['qty', 'quantity', 'shares', 'volume', 'count']);
 function validateWriteBody(body, depth = 0) {
   if (depth > 4) return '正文嵌套过深';
   for (const [key, value] of Object.entries(body)) {
+    if (['__proto__', 'constructor', 'prototype'].includes(key))
+      return `正文不得携带原型污染字段：${key}`;
     if (isSensitiveKey(key)) return `正文不得携带敏感字段：${key}`;
-    if (depth > 0 && ['role','accountid','subject','sub'].includes(key.toLowerCase()))
+    if (depth > 0 && ['role','accountid','account','subject','sub','owner','ownerid',
+        'userid','uid','tenant','tenantid','targetuser','notifytarget','isadmin',
+        'admin','permissions','scope'].includes(key.toLowerCase()))
       return `嵌套正文不得夹带身份字段：${key}`;
     if (typeof value === 'string' && value.length > 2000) return `${key}文本过长`;
     if (typeof value === 'string' && redactText(value) !== value)
@@ -236,8 +309,10 @@ export async function executeWrite({
   session,
   sessionAuthority,
   allowUntrusted = false,
-  requireReadback = true
+  requireReadback = true,
+  timeoutMs = 30000
 } = {}) {
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) timeoutMs = 30000;
   if (writeEnabled !== true) {
     return {
       ok: false,
@@ -289,9 +364,32 @@ export async function executeWrite({
     if (typeof client?.api !== "function") throw new TypeError("client.api必须为函数");
     const idemScope = idempotencyScope(gate.sub || role, plan.route, plan.body);
     const idempotencyKey = retainIdempotencyKey(idemScope, callerIdem);
-    const result = await client.api(plan.route, { method: "POST", role,
-      body: { ...plan.body, idempotencyKey },
-      headers: { 'x-idempotency-key': idempotencyKey } });
+    // 前端超时（第五轮）：POST 迟到落库不可取消，超时按结果未知处理、
+    // 保留幂等键，重试同键由服务端幂等去重，禁止换键重写。
+    const callApi = async (route2, opts, label) => {
+      const ctrl = new AbortController();
+      let timer = null;
+      try {
+        return await Promise.race([
+          Promise.resolve().then(() => client.api(route2, { ...opts, signal: ctrl.signal })),
+          new Promise((_, rej) => {
+            timer = setTimeout(() => { ctrl.abort(); rej(new Error(label + '-timeout')); }, timeoutMs);
+            timer?.unref?.();
+          }),
+        ]);
+      } finally { if (timer) clearTimeout(timer); }
+    };
+    let result;
+    try {
+      result = await callApi(plan.route, { method: "POST", role,
+        body: { ...plan.body, idempotencyKey },
+        headers: { 'x-idempotency-key': idempotencyKey } }, 'write');
+    } catch (err) {
+      const timedOut = /write-timeout/.test(String(err?.message || err));
+      return { ok: false, state: timedOut ? 'error-unknown' : 'error',
+        reason: redactText((err && err.message) || err), idempotencyKey,
+        note: timedOut ? '写请求超时，结果未知（可能迟到落库）；保留幂等键，同键重试查终态，禁止换键重写' : undefined };
+    }
 
     // 正向 ack：无确认对象（undefined/标量）不得报成功
     if (!result || typeof result !== 'object' || Array.isArray(result)) {
@@ -308,7 +406,7 @@ export async function executeWrite({
         reason: redactText(result?.error?.message ?? result?.error ?? result?.reason ?? '业务拒绝') };
     }
     if (requireReadback !== true) {
-      return { ok: false, state: "done-unverified", trusted: gate.trusted === true, result: stripSensitive(result),
+      return { ok: false, state: "done-unverified", trusted: false, result: stripSensitive(result),
         note: '未回读核对，不作成功签收' };
     }
     const backRoute = readRoute || WRITE_READBACK_ROUTES[plan.route];
@@ -322,7 +420,7 @@ export async function executeWrite({
     }
     let back;
     try {
-      back = await client.api(backRoute, { method: "GET", role });
+      back = await callApi(backRoute, { method: "GET", role }, 'readback');
     } catch (err) {
       return { ok: false, state: "readback-failed", result: stripSensitive(result),
         reason: redactText((err && err.message) || err) };
@@ -347,8 +445,19 @@ export async function executeWrite({
       return { ok: false, state: "readback-mismatch", result: stripSensitive(result),
         readback: stripSensitive(back), reason: '回读与写入不一致，不报成功' };
     }
+    // 前端信任口径（第五轮）：浏览器内自建 authority 与集成方权威代码层
+    // 不可区分，gate 通过只证明本地登记一致，永不标 trusted；无会话
+    // allowUntrusted 路径即便回读一致也不报 done（身份未验证，服务端
+    // 才是授权真源），降级 done-unverified 且不释放幂等键。
+    if (!gate.registered) {
+      return { ok: false, state: "done-unverified", trusted: false,
+        result: stripSensitive(result), readback: stripSensitive(back),
+        note: '身份未经服务端会话验证（allowUntrusted），回读一致也不作成功签收' };
+    }
     settleIdempotencyKey(idemScope, true);
-    return { ok: true, state: "done", trusted: gate.trusted, result: stripSensitive(result), readback: stripSensitive(back) };
+    return { ok: true, state: "done", trusted: false, authorityRegistered: true,
+      result: stripSensitive(result), readback: stripSensitive(back),
+      note: '前端登记核对通过不等于服务端授权，服务端仍须验 token/会话' };
   } catch (err) {
     return {
       ok: false,

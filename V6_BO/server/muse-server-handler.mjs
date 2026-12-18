@@ -105,8 +105,12 @@ export function createServerHandler({
     try { bodyBytes = Buffer.byteLength(JSON.stringify(body ?? {}), 'utf8'); } catch { return fail(400, 'bad-body'); }
     if (bodyBytes > MAX_BODY_BYTES) return fail(413, 'body-too-large');
 
-    const idempotencyKey = headers['x-idempotency-key'] ?? headers['X-Idempotency-Key'] ??
-      body?.idempotencyKey;
+    const headerKey = headers['x-idempotency-key'] ?? headers['X-Idempotency-Key'];
+    // 头/体幂等键不一致拒绝（防代理/客户端口径分叉导致去重失效）
+    if (headerKey != null && body?.idempotencyKey != null &&
+        headerKey !== body.idempotencyKey)
+      return fail(400, 'idempotency-key-mismatch');
+    const idempotencyKey = headerKey ?? body?.idempotencyKey;
     const outcome = await writeExecutor.execute({
       session, sessionAuthority: auth.sessionAuthority, route: path, body: body ?? {}, idempotencyKey,
       apply: spec.apply, readback: spec.readback, verify: spec.verify,

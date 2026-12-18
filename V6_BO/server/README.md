@@ -27,8 +27,11 @@ const auth = createServerAuth({
   sessionStore: persistentSessionStore,    // 实现 get/set/delete（可选 entries）
 });
 const writeExecutor = createWriteExecutor({
-  store: persistentIdempotencyStore,       // 实现 get/set/delete（可选 entries）
+  store: persistentIdempotencyStore,       // 同步 get/set/delete（可选 entries/size）；异步实现 fail-closed
   logger: (line) => log(line),             // 日志已脱敏，只含事件/路由/状态/哈希
+  claimStore: createAtomicClaimStore({ dir: claimDir }), // 跨进程部署必填：apply 前原子占键
+  accountAuthority: async ({ sub, route, body }) => true, // 归属核定（或会话 accountIds 清单）
+  requireAccountOwnership: true,           // 无核定来源时 accountId 写一律拒绝
 });
 const handler = createServerHandler({
   auth, writeExecutor,
@@ -41,7 +44,7 @@ const handler = createServerHandler({
     },
   },
 });
-// 登录成功后：const { token } = auth.createSession({ sub, role }); // role 只存服务端
+// 登录成功后：const { token } = auth.createSession({ sub, role, accountIds }); // role/归属只存服务端
 // 每请求：const { status, body } = await handler.handle({ method, url, headers, body });
 ```
 
@@ -53,7 +56,15 @@ const handler = createServerHandler({
   过期双闸（token exp + 会话 expiresAt）；超长 TTL / 未来 iat / 畸形 token 一律拒绝。
 - 权限白名单默认拒绝：未知角色/路由/方法拒绝；view 仅白名单读，写与编辑读仅 edit。
 - 写入幂等键必填，按 (sub, route, key) 作用域；同键同载荷重放不重执行，
-  同键异载荷 409；apply 抛错/超时记「结果未知」终态，重放不重写，须换键重试。
+  同键异载荷 409；apply 抛错/超时记「结果未知」终态，重放不重写，禁止换键重写。
+  迟到落库 settle 后记录更新 lateSettlement（completed-unverified/failed）。
+- 跨账户归属：会话 accountIds 清单或 accountAuthority 核定，核对在重放判定
+  之前（归属撤销后重放不回 verified）；prefs 嵌套字段白名单见 planWrite
+  PREFS_SPEC，新增偏好字段须登记类型。
+- 跨进程：注入 claimStore 后 apply 前原子占键、续租、fencingToken 传入
+  apply ctx；被占等待终态回放，超时 409 in-progress；未注入仅单进程口径。
+- 前端信任：浏览器内 session authority 可自建，gate 只证明登记未篡改，
+  trusted 恒 false；服务端 token 验签+会话记录才是授权真源。
 - 回读核对不过不报成功（含无回读、回读失败、业务拒绝）。
   注意：`/api/backtest` 空正文无标量可核对，集成时必须提供自定义 `verify`，
   否则如实返回 readback-mismatch（不假成功）。

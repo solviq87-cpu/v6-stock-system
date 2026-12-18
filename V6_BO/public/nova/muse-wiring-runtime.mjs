@@ -104,7 +104,12 @@ export function strictReadbackMatch(body,back){
  return found;
 }
 // 写回读闭环：确认→幂等POST→业务拒绝判定→回读严格核对，不一致不报成功
-export async function writeReadback(layer,{route,readRoute,body,role,confirm,verify,session,sessionAuthority,allowUntrusted}={}){
+export async function writeReadback(layer,{route,readRoute,body,role,confirm,verify,session,sessionAuthority,allowUntrusted,timeoutMs=30000}={}){
+ if(!Number.isFinite(timeoutMs)||timeoutMs<=0)timeoutMs=30000;
+ const timed=async(fn,label)=>{const ctrl=new AbortController();let timer=null;
+  try{return await Promise.race([Promise.resolve().then(()=>fn(ctrl.signal)),
+   new Promise((_,rej)=>{timer=setTimeout(()=>{ctrl.abort();rej(new Error(label+'-timeout'));},timeoutMs);timer?.unref?.();})]);}
+  finally{if(timer)clearTimeout(timer);}};
  if(confirm!==true)return{ok:false,state:'unconfirmed'};
  const gate=executorSessionGate({role,session,authority:sessionAuthority,allowUntrusted:allowUntrusted===true||String(route??'').startsWith('/local/')});
  if(!gate.ok)return{ok:false,state:'unauthorized',reason:gate.reason};
@@ -113,13 +118,15 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  const idemScope=idempotencyScope(gate.sub||role,route,Object.fromEntries(Object.entries(body).filter(([k])=>k!=='idempotencyKey')));
  const idem=retainIdempotencyKey(idemScope,typeof body.idempotencyKey==='string'?body.idempotencyKey:null);
  let res;
- try{res=await layer.api(route,{method:'POST',role,body:{...body,idempotencyKey:idem}});}
- catch(e){return{ok:false,state:'error',reason:redactText(e?.message||e),idempotencyKey:idem};}
+ try{res=await timed((signal)=>layer.api(route,{method:'POST',role,body:{...body,idempotencyKey:idem},signal}),'write');}
+ catch(e){const to=/write-timeout/.test(String(e?.message||e));
+  return{ok:false,state:to?'error-unknown':'error',reason:redactText(e?.message||e),idempotencyKey:idem,
+   note:to?'写超时结果未知，保留幂等键同键重试，禁止换键重写':undefined};}
  const ackEnv=validateEnvelope(res,{kind:'ack'});
  if(!ackEnv.ok)return{ok:false,state:ackEnv.state==='rejected'?'rejected':'invalid-ack',reason:ackEnv.reason,idempotencyKey:idem,result:stripSensitive(res)};
  if(businessRejection(res))return{ok:false,state:'rejected',idempotencyKey:idem,result:stripSensitive(res)};
  let back;
- try{back=await layer.api(readRoute||route,{role});}
+ try{back=await timed((signal)=>layer.api(readRoute||route,{role,signal}),'readback');}
  catch(e){return{ok:false,state:'readback-failed',reason:redactText(e?.message||e),idempotencyKey:idem,result:stripSensitive(res)};}
  if(businessRejection(back))return{ok:false,state:'readback-failed',reason:'回读业务拒绝',idempotencyKey:idem,result:stripSensitive(res),readback:stripSensitive(back)};
  const post=writePostcondition(route,body,back,{ack:res});
@@ -128,8 +135,13 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  let ok;
  try{ok=typeof verify==='function'?verify(back,res)===true:(strictReadbackMatch(body,back)||(knownWrite&&post.sufficient===true));}
  catch{ok=false;}
+ const localOnly=String(route??'').startsWith('/local/');
+ if(ok&&!gate.registered&&!localOnly)return{ok:false,state:'done-unverified',trusted:false,
+   idempotencyKey:idem,result:stripSensitive(res),readback:stripSensitive(back),
+   note:'身份未经服务端会话验证，回读一致也不作成功签收'};
  if(ok)settleIdempotencyKey(idemScope,true);
- return{ok,state:ok?'verified':'readback-mismatch',idempotencyKey:idem,
+ return{ok,state:ok?'verified':'readback-mismatch',trusted:false,localOnly,
+   authorityRegistered:gate.registered===true,idempotencyKey:idem,
    result:stripSensitive(res),readback:stripSensitive(back)};
 }
 // 329编号绑定分发：12类通用判定覆盖329编号未逐条验收。

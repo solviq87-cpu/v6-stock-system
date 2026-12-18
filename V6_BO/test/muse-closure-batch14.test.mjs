@@ -244,9 +244,12 @@ test('红B高：前端重试复用幂等键', async () => {
     }
     return { items: [{ code: '600001', qty: 10, accountId: 'acc-1' }] };
   } };
+  const authority = createSessionTrustAuthority();
+  const session = authority.register({ sub: 'u1', role: 'edit', sid: 's1',
+    expiresAt: Date.now() + 1e6 });
   const args = { client, route: '/api/holdings', role: 'edit',
     body: { action: 'add', code: '600001', qty: 10, accountId: 'acc-1' },
-    confirmed: true, writeEnabled: true, allowUntrusted: true };
+    confirmed: true, writeEnabled: true, session, sessionAuthority: authority };
   assert.equal((await executeWrite(args)).ok, false);
   assert.equal((await executeWrite(args)).ok, true);
   assert.equal(keys.length, 2);

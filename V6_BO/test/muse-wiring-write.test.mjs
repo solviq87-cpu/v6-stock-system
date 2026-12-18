@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { WRITE_ROUTES, planWrite, executeWrite, writeCardActions } from "../public/nova/muse-wiring-write.mjs";
+import { createSessionTrustAuthority } from "../public/nova/muse-wiring-envelope.mjs";
 
 test("敏感路由不入白名单", () => {
   for (const r of ["/api/test-push", "/api/config", "/api/lock/change", "/api/settings/feishu", "/api/source", "/api/release/publish", "/api/auth/code"])
@@ -32,7 +33,9 @@ test("预览禁写与未确认不调用", async () => {
 });
 
 test("开启且确认后实调，失败如实", async () => {
-  const ok = await executeWrite({ client: { api: async (r, opts) => opts.method === "POST" ? { ok: true, r, method: opts.method, body: opts.body } : { ok: true, paper: { action: "toggle", accountId: "paper-a", state: "running" } } }, route: "/api/paper", role: "edit", body: { action: "toggle", accountId: "paper-a" }, confirmed: true, writeEnabled: true, allowUntrusted: true });
+  const authority = createSessionTrustAuthority();
+  const session = authority.register({ sub: "u1", role: "edit", sid: "s1", expiresAt: Date.now() + 1e6 });
+  const ok = await executeWrite({ client: { api: async (r, opts) => opts.method === "POST" ? { ok: true, r, method: opts.method, body: opts.body } : { ok: true, paper: { action: "toggle", accountId: "paper-a", state: "running" } } }, route: "/api/paper", role: "edit", body: { action: "toggle", accountId: "paper-a" }, confirmed: true, writeEnabled: true, session, sessionAuthority: authority });
   assert.equal(ok.state, "done"); assert.equal(ok.result.method, "POST"); assert.equal(ok.result.body.action, "toggle"); assert.ok(ok.result.body.idempotencyKey);
   const err = await executeWrite({ client: { api: async () => { throw new Error("403 权限不足"); } }, route: "/api/paper", role: "edit", body: { action: "toggle", accountId: "paper-a" }, confirmed: true, writeEnabled: true, allowUntrusted: true });
   assert.equal(err.state, "error"); assert.match(err.reason, /403/);

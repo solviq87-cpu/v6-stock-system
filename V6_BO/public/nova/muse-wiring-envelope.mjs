@@ -477,9 +477,18 @@ export function createSessionTrustAuthority() {
         throw new Error('session-authority: 会话角色非法');
       if (!Number.isFinite(session.expiresAt))
         throw new Error('session-authority: 会话缺过期时间');
+      // accountIds（服务端会话归属账户清单，第五轮）：登记时快照冻结，
+      // 登记后增删账户视为篡改；缺失=null（未声明归属，集成义务另行核对）。
+      let accountIds = null;
+      if (session.accountIds != null) {
+        if (!Array.isArray(session.accountIds) ||
+            session.accountIds.some((a) => typeof a !== 'string' || !a || a.trim() !== a))
+          throw new Error('session-authority: accountIds 必须是无空白字符串数组');
+        accountIds = Object.freeze([...new Set(session.accountIds)]);
+      }
       snapshots.set(session, Object.freeze({
         sub: session.sub, role: session.role, sid: session.sid ?? null,
-        expiresAt: session.expiresAt,
+        expiresAt: session.expiresAt, accountIds,
       }));
       return session;
     },
@@ -492,13 +501,21 @@ export function createSessionTrustAuthority() {
       if (session.role !== snap.role || session.sub !== snap.sub ||
           ((session.sid ?? null) !== snap.sid))
         return { ok: false, reason: '会话登记后被篡改，拒绝执行' };
+      const curAccounts = session.accountIds == null ? null
+        : Array.isArray(session.accountIds) ? [...new Set(session.accountIds)] : 'invalid';
+      if (JSON.stringify(curAccounts) !== JSON.stringify(snap.accountIds))
+        return { ok: false, reason: '会话账户归属登记后被篡改，拒绝执行' };
       if (isTruthyFlag(session.revoked)) return { ok: false, reason: '会话已吊销' };
       const exp = Number.isFinite(session.expiresAt)
         ? Math.min(snap.expiresAt, session.expiresAt) : snap.expiresAt;
       if (exp <= now) return { ok: false, reason: '会话已过期' };
       if (role != null && role !== snap.role)
         return { ok: false, reason: '自报角色与会话角色不一致，拒绝执行' };
-      return { ok: true, role: snap.role, trusted: true, sub: snap.sub };
+      // trusted 恒 false：本对象可在任何 JS 环境自建自登记，代码层无法
+      // 证明它由服务端持有；registered 只证明登记后未篡改。服务端授权
+      // 真源是 auth 实例签发记录 + token 验签，不是本标记。
+      return { ok: true, role: snap.role, trusted: false, registered: true,
+        sub: snap.sub, accountIds: snap.accountIds };
     },
   });
 }
@@ -510,7 +527,7 @@ export function executorSessionGate({ role, session, authority, allowUntrusted =
   now = Date.now() } = {}) {
   if (session == null) {
     return allowUntrusted === true
-      ? { ok: true, role, trusted: false }
+      ? { ok: true, role, trusted: false, registered: false }
       : { ok: false, reason: '无服务端会话，自报角色不执行' };
   }
   if (!authority || typeof authority.gate !== 'function')
