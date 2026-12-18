@@ -1,6 +1,46 @@
 # 绯曜 FAYO · Muse 前端交接
 2026-12-18 北京时间 · 由主工程集成，沿用 [#168 原评论](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7801310973)
 
+## 12 月 18 日 18:40 联调更新
+
+主工程 [9c38d11](https://github.com/solviq87-cpu/v6-stock-system/commit/9c38d117d859fc873d327b746c378cac465ba303) 与 Muse [f938ccb](https://github.com/solviq87-cpu/v6-stock-system/commit/f938ccba2b050e65d5b0fe2f09244cd0570f5ff9) 仍共用下述基线。双方改动文件交集为空，临时合成树无冲突，未合并。沿用 [#168 实测记录](https://github.com/solviq87-cpu/v6-stock-system/blob/9c38d117d859fc873d327b746c378cac465ba303/docs/validation/fayo-168-20261217/pool-search-20261218.json)，原联调入口与试接页分开核对。
+
+| 原编号 | 请在 Muse 文件中接入 | 复测动作 |
+|---|---|---|
+| C05、C06、C40，FN012–014，RT093 | 单次 GET /api/search 只传一个 q。重复或带控制符的 q 返回 400，写方法 405，混用凭证拒绝。沿用现有会话。选股后同时传到个股和证据区，改词先清旧上下文。 | 第六批 390 查看和 1440 编辑，真实 000586 迟于 600000 回来，旧响应已拦。选 600000 后 C40 已切换但 qcode 为空，改词后旧代码仍在。 |
+| C06，FD018–032，UI03 | 第五、六批 60 根原日线到达，主图仍在加载。client.js 的 createLatestReadGuard 用同一显示位的 begin(key)、current(key,token)、finish(key,token)、reset()。删除无效的 isCurrent / invalidate 调用。复用原 K 线日期和估算额标识。 | 逐个请求完成后检查表格和图。切股、改错码、换周期或退出时清理旧结果。选择股票后第六批文档宽度比视口多 1197 / 311 CSS 像素，排查表格和长文本。 |
+| C03，UI05/11，FN003–009 | 只读引用 [market.js 的 POOLS](https://github.com/solviq87-cpu/v6-stock-system/blob/9c38d117d859fc873d327b746c378cac465ba303/V6_BO/public/nova/market.js#L25) 和原 readPool。路径见下表。盘后先取 closeSession.cards[id]，手动查档才用 archiveOnly=1。量化、竞价、盘中和洗盘按单一 board 和 max 查档。board 仅限 all/main/gem，回退标记不完整，禁补扫。 | #1149 不要把系统精选接到量化发现、形态前沿接到全部命中。查看者不发私密请求。12/17 涨停图谱 48 股，封单额排序、筛板块、搜 000586、看日线并返回，保留筛选。另核七池缺档与未就绪。 |
+| UI12/13 | 第七批 390 查看实点禁写列表，无外发。createClient() 只有 api 和 invalidate。获准联调时适配 api(path,{method:'POST',body})，勿调用不存在的 post 或 request。先按真实角色、授权、必要字段、二次确认和业务回执校验。 | 本批继续禁写。不得自行开启或试发。仅预览列表无法证明实际执行成功。 |
+
+### C03 原 22 池读法
+
+复用 [readPool](https://github.com/solviq87-cpu/v6-stock-system/blob/9c38d117d859fc873d327b746c378cac465ba303/V6_BO/public/nova/muse-live.js#L1263)，不另建池表或调度。下列只注明前端读取。池内查看权限和底层路由权限分开，保留 RT095 原判据。
+
+| 原池 | 同一份 state 或原有路径 | 池内权限 |
+|---|---|---|
+| ranked · 系统精选 | systemPicks(state) 用 dashboard.rows，回退 pool | 查看、编辑 |
+| quant · 量化发现 | /api/quant-picks | 查看、编辑 |
+| auction · 竞价引力 | /api/auction-resonance | 查看、编辑 |
+| intraday · 盘中动量 | /api/intraday-strong | 查看、编辑 |
+| relay-first · 一进二 | poolStateResult 读取 yierList | 仅编辑 |
+| relay-second · 二进三 | lianbanList 按 isSecondBoard 过滤 | 仅编辑 |
+| relay-next · 连板接力（含高板） | poolStateResult 读取 lianbanList | 仅编辑 |
+| movement · 异动轨迹 | poolStateResult 读取 abMove | 查看、编辑 |
+| conditions · 十四条件 | poolStateResult 读取 myrules | 查看、编辑 |
+| focused · 重点跟踪 | dashboard.rows 取 focused | 查看、编辑 |
+| matches · 全部命中 | /api/v6/matches 同一 snapshotId、日期、asOf 及分母分页 | 查看、编辑 |
+| trend · 趋势轨道 | poolStateResult 读取 trendPool | 查看、编辑 |
+| ztpre · 形态前沿 | poolStateResult 读取 ztPre | 查看、编辑 |
+| scan · 全市场扫描 | poolStateResult 读取 trendScan | 查看、编辑 |
+| steady · 稳态上行 | poolStateResult 读取 steadyUp | 查看、编辑 |
+| smallyang · 小阳线 | poolStateResult 读取 smallyang | 查看、编辑 |
+| pre · 蓄势池 | poolStateResult 读取 pre | 查看、编辑 |
+| buzhang · 补涨链 | poolStateResult 读取 buzhang | 查看、编辑 |
+| limits · 涨停图谱 | review() 取 ztReviewPool 与 ztReviewPoolMeta.tradeDate，逐行同日且只读 | 查看、编辑 |
+| wash · 洗盘观察 | /api/wash-trend/published 仅查已发布结果 | 仅编辑 |
+| preseal · 封板前哨 | /api/preseal | 仅编辑 |
+| shortline · 短线信号 | /api/shortline | 仅编辑 |
+
 ## 12 月 18 日 18:22 联调更新
 
 主工程 [07f8f35](https://github.com/solviq87-cpu/v6-stock-system/commit/07f8f3540d18a09043065f2e243918bf6caa1f39) 与 Muse [50442f5](https://github.com/solviq87-cpu/v6-stock-system/commit/50442f51b23db3692ccbdd753c867ec08c4155f5) 共用下列起点。临时合树 `96505db` 无文件冲突，双方继续原分支。主工程未修改 Muse 文件，未合并、未部署。
@@ -34,7 +74,7 @@ git status --short --branch
 | 唯一修改方 | 可修改范围 |
 |---|---|
 | Muse | `V6_BO/public/nova/muse-live.html`、`muse-live.js`、`muse-charts.js`。确需拆分时，在同目录添加仅该入口引用的 `muse-*.js`、`muse-*.mjs`、`muse-*.css`。首批 muse-wiring-preview.html 只作隔离验证，muse-wiring-batch1.mjs 归 Muse。 |
-| Muse | `V6_BO/tests/muse-brief-scope.test.js`、`muse-focus-receipt.test.js` 与新增的纯页面 `V6_BO/tests/muse-ui-*.test.js`。原断言保留。#1149 的 `V6_BO/test/muse-wiring-batch1.test.mjs` 和 `docs/validation/fayo-frontend-wiring-batch1-20261218.md` 亦归 Muse，主工程不改。 |
+| Muse | `V6_BO/tests/muse-brief-scope.test.js`、`muse-focus-receipt.test.js` 与新增的纯页面 `V6_BO/tests/muse-ui-*.test.js`。原断言保留。#1149 的 `V6_BO/test/muse-wiring-*.test.mjs` 和 `docs/validation/fayo-frontend-wiring-batch*-20261218.md` 亦归 Muse，主工程不改。 |
 | 主工程 | 其余文件，含 server.js、em.js、src、数据源及调度、策略、22 池、模拟盘、风险、学习、复盘、通知、权限、存储、CI、发布、共享测试、文档和台账。主工程不在并行期改上述 Muse 文件。 |
 
 共享前端 `client.js`、`market.js`、`ui.js`、`research-extensions.js`、`operations.js`、证据组件和全局 CSS 只读复用。发现共享层缺口，由主工程在原编号下处理。禁止改正式入口、认证、令牌和权限校验，禁止直接请求行情供应商、另设轮询、复制后台计分、伪造缺值、放宽阈值或引入付费依赖。不得操作真实账户、外发、部署或自行合并。
