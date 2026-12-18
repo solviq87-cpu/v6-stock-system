@@ -1,4 +1,6 @@
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
+import { isMeaningfulValue, isRejectedOk, payloadRejection, todayShanghai } from './muse-wiring-state.mjs';
+export { isRejectedOk };
 // 第四批：17卡补契约（仅绑仓库 note 有字段名证据者，无证据如实留0）
 // 证据源：muse-wiring-registry 卡片 note（源自 integration/cards.csv）
 export const EVIDENCED_BINDINGS = Object.freeze({
@@ -23,13 +25,7 @@ export function batch4Coverage(){
     note:'仅绑定note有字段名证据者；无证据6卡如实留0待主工程补契约，不虚构'};
 }
 const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
-const isPresent=v=>v!==undefined&&v!==null&&
-  !(typeof v==='string'&&v.trim()==='')&&
-  !(Array.isArray(v)&&v.length===0)&&
-  !(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===0)&&
-  !(typeof v==='number'&&!Number.isFinite(v));
-export const isRejectedOk=p=>'ok' in p&&!(p.ok===true||p.ok===1||
-  ['true','1','yes','ok'].includes(String(p.ok).trim().toLowerCase()));
+const isPresent=(v)=>isMeaningfulValue(v);
 export function validateBoundCard(cardId,payload){
  try{
   const fields=EVIDENCED_BINDINGS[cardId];
@@ -37,10 +33,9 @@ export function validateBoundCard(cardId,payload){
   if(!payload||typeof payload!=='object'||Array.isArray(payload))
     return {cardId,status:'missing',present:0,total:fields.length,
       fields:fields.map(f=>({field:f,status:'missing',value:null}))};
-  if(payload.locked) return {cardId,status:'locked',
-    error:redactText(payload.error||'locked')};
-  if(isRejectedOk(payload)||payload.error) return {cardId,status:'rejected',
-    error:redactText(payload.error||'rejected')};
+  const rej=payloadRejection(payload);
+  if(rej) return {cardId,status:rej,
+    error:redactText(payload.error||rej)};
   const rows=fields.map(f=>{const v=get(payload,f);const present=isPresent(v);
     return {field:f,status:present?'present':'missing',
       value:present?stripSensitive(v):null};});
@@ -56,7 +51,12 @@ export function validateBoundCard(cardId,payload){
 // 真实接口隔离接线：新浪免费行情，超时/失败如实，字段标native，日期校验防旧冒充
 export function parseSinaQuote(text,expectedDate){
   const out={};
+  const badExpected=expectedDate&&(!/^\d{4}-\d{2}-\d{2}$/.test(expectedDate)||
+    new Date(expectedDate+'T00:00:00Z').toISOString().slice(0,10)!==expectedDate);
+  const seen=new Set();
   for(const m of String(text||'').matchAll(/hq_str_(\w+)="([^"]*)"/g)){
+    if(seen.has(m[1])){out[m[1]]={status:'invalid',note:'同代码重复行'};continue;}
+    seen.add(m[1]);
     const p=m[2].split(',');
     if(p.length<32||!p[30]){out[m[1]]={status:'missing'};continue;}
     const num=i=>{const v=Number(p[i]);return Number.isFinite(v)?v:null;};
@@ -64,7 +64,7 @@ export function parseSinaQuote(text,expectedDate){
       [1,2,4,5,8,9].some(i=>num(i)!=null&&num(i)<0)||
       (num(3)>0&&(!(num(1)>0)||!(num(2)>0)||!(num(4)>0)||!(num(5)>0)||!(num(8)>0)||!(num(9)>0)||num(3)>num(4)||num(3)<num(5)||num(1)>num(4)||num(1)<num(5)))||
       !/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(p[31]||'')||!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(p[30]||'')||new Date(p[30]+'T00:00:00Z').toISOString().slice(0,10)!==p[30];
-    out[m[1]]={status:inconsistent?'invalid':!(num(3)>0)?'halted-or-missing':expectedDate&&p[30]!==expectedDate?'stale':'ok',kind:'native',
+    out[m[1]]={status:inconsistent||badExpected?'invalid':!(num(3)>0)?'halted-or-missing':(p[30]>todayShanghai()||(p[30]===todayShanghai()&&p[31]>new Date(Date.now()+5*60000).toLocaleTimeString('en-GB',{timeZone:'Asia/Shanghai',hour12:false})))?'invalid':expectedDate&&p[30]!==expectedDate?'stale':'ok',kind:'native',
       open:num(1),prevClose:num(2),price:num(3),high:num(4),low:num(5),
       volume:num(8),amount:num(9),date:p[30],time:p[31]};
   }
@@ -79,10 +79,23 @@ export async function fetchSinaQuotes(codes,{fetchImpl,timeoutMs=8000,expectedDa
   try{
     const r=await fetchImpl(`https://hq.sinajs.cn/list=${codes.join(',')}`,
       {signal:ctrl.signal,headers:{Referer:'https://finance.sina.com.cn'}});
-    if(!r.ok) return {status:'error',httpStatus:r.status};
+    if(!(r.ok===true||(typeof r.status==='number'&&r.status>=200&&r.status<300)))
+      return {status:'error',httpStatus:typeof r.status==='number'?r.status:null};
     const buf=await r.arrayBuffer();
     const text=new TextDecoder('gbk').decode(buf);
-    return {status:'ok',source:'sina-free',quotes:parseSinaQuote(text,expectedDate)};
+    const all=parseSinaQuote(text,expectedDate);
+    const quotes={};const missingCodes=[];
+    for(const c of codes){if(all[c])quotes[c]=all[c];else missingCodes.push(c);}
+    if(missingCodes.length===codes.length)
+      return {status:'missing',source:'sina-free',quotes,missingCodes,
+        note:'回包无任一请求代码（空回包/异股回包），不显正常'};
+    if(missingCodes.length)
+      return {status:'partial',source:'sina-free',quotes,missingCodes,
+        note:'部分请求代码无回包，异股回包已剔除'};
+    const bad=codes.filter(c=>quotes[c].status!=='ok');
+    if(bad.length) return {status:'partial',source:'sina-free',quotes,
+      nonOkCodes:bad,note:'单股旧/停牌/非法时顶层不报ok'};
+    return {status:'ok',source:'sina-free',quotes};
   }catch(e){return {status:'error',error:e.name==='AbortError'?'timeout':redactText(e.message||e)};}
   finally{clearTimeout(t);}
 }

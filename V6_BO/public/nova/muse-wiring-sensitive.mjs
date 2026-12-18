@@ -5,6 +5,7 @@ const SENSITIVE_PARTS = new Set([
   'auth', 'authorization', 'session', 'cookie', 'sharecode', 'webhook',
   'phone', 'mobile', 'otp', 'ticket', 'apikey', 'accesskey', 'privatekey',
   'boundphone', 'verificationcode', 'otpcode', 'sessionid', 'authcode', 'pwd', 'dsn', 'deviceid',
+  'bearer', 'jwt', 'signing', 'private', 'email',
 ]);
 
 export function isSensitiveKey(key) {
@@ -15,11 +16,11 @@ export function isSensitiveKey(key) {
     .split(/[^A-Za-z0-9]+/)
     .filter(Boolean)
     .map((p) => p.toLowerCase());
-  const joined = parts.join('');
-  if (SENSITIVE_PARTS.has(joined)) return true;
+  const joined = parts.join('').replace(/\d+$/, '');
+  if (SENSITIVE_PARTS.has(joined) || joined === 'key') return true;
   // apiKey / shareCode / boundPhone 等驼峰组合
   if (/apikey|sharecode|boundphone|accesskey|privatekey|sessionid|verificationcode|otpcode|authcode|webhookurl/.test(joined)) return true;
-  return parts.some((p) => SENSITIVE_PARTS.has(p));
+  return parts.some((p) => SENSITIVE_PARTS.has(p.replace(/\d+$/, '')));
 }
 
 const isPresenceFlag = (key, value) =>
@@ -28,6 +29,7 @@ const isPresenceFlag = (key, value) =>
 // 文本级脱敏：顶层标量、错误消息、日志里夹带的凭据形态一律抹掉。
 export function redactText(value) {
   let s = String(value ?? '');
+  s = s.replace(/\bBasic\s+[A-Za-z0-9+/=]{4,}/gi, 'Basic •••');
   s = s.replace(/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer •••');
   s = s.replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, '•••');
   s = s.replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\b/g, '•••');
@@ -40,6 +42,12 @@ export function redactText(value) {
   s = s.replace(/([?&](?:sharecode|token|api[_-]?key|auth|session|cookie|otp|phone|webhook)=)[^&\s]+/gi, '$1•••');
   // webhook 地址本身（飞书/通用 bot webhook 路径）
   s = s.replace(/https?:\/\/[^\s]*\/(?:open-apis\/bot|webhook)[^\s]*/gi, '•••webhook•••');
+  s = s.replace(/(https?:\/\/)[^@\s/:]+:[^@\s/]+@/gi, '$1•••@');
+  // JSON/复合键形态: {"token":"x"} 'apiKey': 'x' access_token=x client_secret=x
+  s = s.replace(
+    /(["']?[A-Za-z0-9_-]*?(?:token|secret|password|passwd|pwd|api[_-]?key|access[_-]?key|private[_-]?key|credential|authorization|cookie|session|sharecode|webhook|otp|phone|mobile|dsn|bearer|jwt)[A-Za-z0-9_-]*["']?\s*[:=]\s*["']?)[^\s,;，；&"']+/gi,
+    '$1•••',
+  );
   // 独立手机号
   s = s.replace(/(?<!\d)1[3-9]\d{9}(?!\d)/g, '•••手机号•••');
   return s;

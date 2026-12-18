@@ -17,7 +17,7 @@ const okFetchers = () => ({
   stock: async () => ({ ok: true, code: '600000',
     bars: [{ date: '2026-12-18', open: 10.41, high: 11.41, low: 9.41, close: 10.41, volume: 100 }] }),
   evidence: async () => ({ ok: true, code: '600000',
-    basis: [{ rule: '十四条件', verdict: '未判定' }],
+    basis: [{ rule: '十四条件', verdict: '模拟通过' }],
     bars: [{ date: '2026-12-18', open: 10.41, high: 11.41, low: 9.41, close: 10.41, volume: 100 }] }),
 });
 const mk = patch => createCandidateChain({ role: 'view',

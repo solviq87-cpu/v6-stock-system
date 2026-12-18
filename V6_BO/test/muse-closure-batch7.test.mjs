@@ -11,13 +11,13 @@ import { validateBoundCard, parseSinaQuote }
 // script 字符串伪造、新浪高低价矛盾/负量报 ok、空市场回包走通整链、
 // K线未来 bar 放行、ok:0 报 partial。全部修复后复攻变体。
 const okFetchers = () => ({
-  market: async () => ({ ok: true, date: '2026-12-18' }),
+  market: async () => ({ ok: true, date: '2026-12-18', summary: 'm' }),
   pool: async () => ({ ok: true, poolId: 'p1', date: '2026-12-18',
     members: [{ code: '600000' }] }),
   stock: async () => ({ ok: true, code: '600000',
     bars: [{ date: '2026-12-18', open: 10.41, high: 11.41, low: 9.41, close: 10.41, volume: 100 }] }),
   evidence: async () => ({ ok: true, code: '600000',
-    basis: [{ rule: '十四条件', verdict: '未判定' }],
+    basis: [{ rule: '十四条件', verdict: '模拟通过' }],
     bars: [{ date: '2026-12-18', open: 10.41, high: 11.41, low: 9.41, close: 10.41, volume: 100 }] }),
 });
 const run = patch => createCandidateChain({ role: 'view',
