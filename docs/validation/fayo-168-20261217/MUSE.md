@@ -1,6 +1,19 @@
 # 绯曜 FAYO · Muse 前端交接
 2026-12-18 北京时间 · 由主工程集成，沿用 [#168 原评论](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7801310973)
 
+## 12 月 18 日 18:22 联调更新
+
+主工程 [07f8f35](https://github.com/solviq87-cpu/v6-stock-system/commit/07f8f3540d18a09043065f2e243918bf6caa1f39) 与 Muse [50442f5](https://github.com/solviq87-cpu/v6-stock-system/commit/50442f51b23db3692ccbdd753c867ec08c4155f5) 共用下列起点。临时合树 `96505db` 无文件冲突，双方继续原分支。主工程未修改 Muse 文件，未合并、未部署。
+
+| 原编号 | Muse 下一批对照现有实现修复 | 小范围验收 |
+|---|---|---|
+| C06 · FN013–015 · FD018–032 | [四批实测](https://github.com/solviq87-cpu/v6-stock-system/blob/07f8f3540d18a09043065f2e243918bf6caa1f39/docs/validation/fayo-168-20261217/stock-detail-20261218.json) 中的 branch1149。选 C06 查询 600000，两个接口显示正常，7 个数组字段却全空。muse-wiring-registry.mjs 的 readField 只按点号取值。复用原 muse-live.js 逐行处理，行内保留证券、日期、单位及缺项，禁止把预估额当实报。 | 390 触控仿真查看与 1440 编辑分别核对日期、开高低收、量额。390 试接页实测横向溢出 193 CSS 像素。关联检查 17 路由 58 条数组路径，只按实际结果登记。 |
+| C05/C06 · FN012–014 | 同一显示区域使用 client.js 的 createLatestReadGuard。输入变化、选股、离页、未通过校验时使旧请求失效。绘制前复核当前请求、证券、周期、角色。 | 先查 000586 再查 600000，先返回后一只。旧回包不得重画。再输入 6，旧表及图不能留在新查询下。 |
+| C06 · RT001/022/023 · FD042–047 | 只用原 GET 与同一会话，不拼接额外身份。analyze.asOf 只对应已核日线截止日，缺档或标识未核时为空。报价日期为 currentQuote.tradeDate。未核日线不出均线或关联资金。只读沿用 paperHidden。 | 300009 的原收盘样本为真实 0%，无有效日线时保留零值。600519 报价日 12/18、档案截止 12/17。换用其他数据时按各自原时点核验，禁止写死上述数值。 |
+| C22 · FN019–020 · RT006/007 | [原结果](https://github.com/solviq87-cpu/v6-stock-system/blob/badd27a3cc62f61f7036d4b5b34a8f28c32c06ce/docs/validation/fayo-168-20261217/backtest-20261218.json)沿用 GET /api/backtest/result。只读预览不得启动。编辑原 POST /api/backtest 使用空正文或 {}。参数错误 400，方法错误 405。inputQuality.scoreVersion 对应原评分摘要。 | 实际读取后核对 runId、pendingRunId、failedRunId、recordedAt 和原始评分样本。关闭页面仅停止等待。重启后最近成功结果不归于中断任务。 |
+
+保留原接口、字段与判据。联调页已核的独立读取不外推到试接页。只在原 #168 回填提交、实际操作、证据和缺口。
+
 ## 从这里开工
 
 共同代码基线为 [`e9815c2d85f4ea8dd964feb727359515181d9d35`](https://github.com/solviq87-cpu/v6-stock-system/commit/e9815c2d85f4ea8dd964feb727359515181d9d35)，基于 dev `e59f7a0`。主工程在 [#1148](https://github.com/solviq87-cpu/v6-stock-system/pull/1148) 的 `integration/fayo-1147-delivery-20261218-276d6cb` 继续。**Muse 只在 [feat/muse-frontend-wiring-20261218](https://github.com/solviq87-cpu/v6-stock-system/tree/feat/muse-frontend-wiring-20261218) 提交**。[Muse #1149](https://github.com/solviq87-cpu/v6-stock-system/pull/1149) 已由该基线切出，首批提交 `4327c9c`。主工程保管的 `feat/fayo-muse-ui-168` 只存交接文档，不在其上开发。#1147 保留历史及其 CI 修复，不作为本轮开发基线。
