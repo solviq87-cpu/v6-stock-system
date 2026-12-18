@@ -1,0 +1,193 @@
+// 隔离服务端身份模块（候选，未接生产配置；主工程集成时注入真实会话存储与密钥）。
+//
+// 设计口径（红方自攻标准）：
+// 1. token 只携带 sub/sid/iat/exp，**不携带角色**。角色每次请求从服务端会话记录取，
+//    前端自报 role / x-role 头 / body.role 一律不参与授权判定。
+// 2. 签名固定 HMAC-SHA256（node:crypto），无 alg 字段、无算法协商，杜绝 alg 混淆；
+//    版本前缀 v1 钉死，未知版本拒绝。签名比较用 timingSafeEqual。
+// 3. 无默认密钥：secret 缺失或过短直接抛错（fail closed），绝不内置兜底密钥。
+// 4. 过期双闸：token exp 与服务端会话 expiresAt 任一过期即拒绝；会话可吊销、
+//    可降级角色，下一请求立即生效（token 本身不缓存角色）。
+// 5. 权限判定复用前端同一真源 permissionFor（白名单默认拒绝），不另抄一份口径。
+// 6. 本模块不写日志、不落存储敏感值；错误只回机器码，不回显 token/密钥/载荷。
+
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { normalizeRole, permissionFor } from '../public/nova/muse-wiring-permissions.mjs';
+
+export const TOKEN_VERSION = 'v1';
+const MAX_TOKEN_LENGTH = 2048;
+const MIN_SECRET_BYTES = 32;
+const DEFAULT_MAX_TTL_MS = 12 * 60 * 60 * 1000; // token 最长存活 12 小时
+const DEFAULT_CLOCK_SKEW_MS = 60 * 1000;
+const B64URL_RE = /^[A-Za-z0-9_-]+$/;
+
+const b64urlEncode = (buf) => Buffer.from(buf).toString('base64url');
+const b64urlDecodeStrict = (s) => {
+  if (typeof s !== 'string' || !B64URL_RE.test(s)) return null;
+  const buf = Buffer.from(s, 'base64url');
+  // 往返校验：拒绝非规范编码（如填充/别名字符造成的同义编码）
+  if (buf.toString('base64url') !== s) return null;
+  return buf;
+};
+
+const isPlainObject = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
+const validId = (v) => typeof v === 'string' && v.length >= 1 && v.length <= 128 && !/[\s\x00-\x1f\x7f]/.test(v);
+
+/** 内存会话存储（隔离/测试用）。生产由主工程注入持久化实现，接口相同：
+ *  get(sid)->record|null, set(sid,record), delete(sid), entries()->[sid,record][]（可选，prune 用）。
+ *  record: { sid, sub, role, createdAt, expiresAt, revoked }，时间均为毫秒 epoch。 */
+export function createMemorySessionStore() {
+  const map = new Map();
+  return {
+    get: (sid) => map.get(sid) ?? null,
+    set: (sid, record) => { map.set(sid, record); },
+    delete: (sid) => { map.delete(sid); },
+    entries: () => [...map.entries()],
+    size: () => map.size,
+  };
+}
+
+export function createServerAuth({
+  secret,
+  sessionStore = createMemorySessionStore(),
+  now = () => Date.now(),
+  maxTtlMs = DEFAULT_MAX_TTL_MS,
+  clockSkewMs = DEFAULT_CLOCK_SKEW_MS,
+} = {}) {
+  const secretBuf = typeof secret === 'string' ? Buffer.from(secret, 'utf8')
+    : Buffer.isBuffer(secret) ? secret : null;
+  if (!secretBuf || secretBuf.length < MIN_SECRET_BYTES) {
+    throw new Error(`server-auth: secret 必须由集成方注入且不少于 ${MIN_SECRET_BYTES} 字节（无默认密钥，fail closed）`);
+  }
+  if (!sessionStore || typeof sessionStore.get !== 'function' ||
+      typeof sessionStore.set !== 'function' || typeof sessionStore.delete !== 'function') {
+    throw new Error('server-auth: sessionStore 必须实现 get/set/delete');
+  }
+  if (!Number.isFinite(maxTtlMs) || maxTtlMs <= 0) throw new Error('server-auth: maxTtlMs 必须为正数');
+
+  const sign = (payloadB64) =>
+    createHmac('sha256', secretBuf).update(`${TOKEN_VERSION}.${payloadB64}`).digest();
+
+  /** 登录成功后由服务端调用：建会话（角色只存服务端）并签发 token。
+   *  role 只接受 edit/view，其余抛错——未知角色不建会话。 */
+  function createSession({ sub, role, ttlMs } = {}) {
+    if (!validId(sub)) throw new Error('server-auth: sub 必须为 1..128 字符无空白字符串');
+    const r = normalizeRole(role);
+    if (r === 'unknown') throw new Error('server-auth: role 只接受 edit/view');
+    const ttl = ttlMs ?? maxTtlMs;
+    if (!Number.isFinite(ttl) || ttl <= 0 || ttl > maxTtlMs) {
+      throw new Error(`server-auth: ttlMs 必须在 (0, ${maxTtlMs}] 内`);
+    }
+    const t = now();
+    const sid = randomBytes(24).toString('base64url');
+    const record = { sid, sub, role: r, createdAt: t, expiresAt: t + ttl, revoked: false };
+    sessionStore.set(sid, record);
+    const payload = { sub, sid, iat: t, exp: t + ttl };
+    const payloadB64 = b64urlEncode(JSON.stringify(payload));
+    const token = `${TOKEN_VERSION}.${payloadB64}.${b64urlEncode(sign(payloadB64))}`;
+    return { token, session: publicSession(record) };
+  }
+
+  function publicSession(record) {
+    return {
+      sid: record.sid, sub: record.sub, role: normalizeRole(record.role),
+      createdAt: record.createdAt, expiresAt: record.expiresAt,
+    };
+  }
+
+  /** 验 token 并回服务端会话。返回 { ok:true, session } 或 { ok:false, reason }。
+   *  reason 仅机器码：invalid-token（格式/签名/未知会话/已吊销/主体不一致统一口径，
+   *  不给攻击者区分预言机）| token-expired（客户端据此走重新登录）。 */
+  function verifyToken(token) {
+    const invalid = { ok: false, reason: 'invalid-token' };
+    if (typeof token !== 'string' || token.length === 0 || token.length > MAX_TOKEN_LENGTH) return invalid;
+    const parts = token.split('.');
+    if (parts.length !== 3 || parts[0] !== TOKEN_VERSION) return invalid;
+    const [, payloadB64, sigB64] = parts;
+    const sig = b64urlDecodeStrict(sigB64);
+    const payloadBuf = b64urlDecodeStrict(payloadB64);
+    if (!sig || !payloadBuf) return invalid;
+    const expected = sign(payloadB64);
+    if (sig.length !== expected.length || !timingSafeEqual(sig, expected)) return invalid;
+    let payload;
+    try { payload = JSON.parse(payloadBuf.toString('utf8')); } catch { return invalid; }
+    if (!isPlainObject(payload)) return invalid;
+    const { sub, sid, iat, exp } = payload;
+    if (!validId(sub) || !validId(sid)) return invalid;
+    if (!Number.isFinite(iat) || !Number.isFinite(exp) || exp <= iat) return invalid;
+    if (exp - iat > maxTtlMs) return invalid; // 签发口径之外的超长 token 一律拒绝
+    const t = now();
+    if (iat > t + clockSkewMs) return invalid; // 签发时间在未来（超出时钟容差）
+    if (t >= exp) return { ok: false, reason: 'token-expired' };
+    // 角色真源：服务端会话。payload 里即便混入 role 字段也永不读取。
+    const record = sessionStore.get(sid);
+    if (!record || record.revoked === true) return invalid;
+    if (record.sub !== sub || record.sid !== sid) return invalid;
+    if (!Number.isFinite(record.expiresAt) || t >= record.expiresAt) {
+      return { ok: false, reason: 'token-expired' };
+    }
+    if (normalizeRole(record.role) === 'unknown') return invalid;
+    return { ok: true, session: publicSession(record) };
+  }
+
+  /** 从请求头取 Bearer token 并验证。只认 Authorization: Bearer <token>，
+   *  x-role / x-user 等自报头一律忽略。 */
+  function authenticate(headers = {}) {
+    const raw = headers.authorization ?? headers.Authorization;
+    if (typeof raw !== 'string') return { ok: false, reason: 'missing-token' };
+    const m = /^Bearer ([A-Za-z0-9._-]+)$/.exec(raw.trim());
+    if (!m) return { ok: false, reason: 'invalid-token' };
+    return verifyToken(m[1]);
+  }
+
+  /** 授权：角色只取服务端会话，claimedRole 参数仅为显式声明「不采信」而保留签名位置，
+   *  传入任何值都不影响判定（红方用例覆盖）。 */
+  function authorize(session, method, route, _claimedRoleIgnored) {
+    if (!session || normalizeRole(session.role) === 'unknown') {
+      return { allow: false, allowed: false, reason: 'unauthenticated' };
+    }
+    return permissionFor(session.role, method, route);
+  }
+
+  function authenticateAndAuthorize({ headers, method, route, claimedRole } = {}) {
+    const auth = authenticate(headers);
+    if (!auth.ok) return { ok: false, status: 401, reason: auth.reason, session: null };
+    const perm = authorize(auth.session, method, route, claimedRole);
+    if (!perm.allow) return { ok: false, status: 403, reason: perm.reason, session: auth.session };
+    return { ok: true, status: 200, reason: null, session: auth.session };
+  }
+
+  function revokeSession(sid) {
+    const record = sessionStore.get(sid);
+    if (!record) return false;
+    sessionStore.set(sid, { ...record, revoked: true });
+    return true;
+  }
+
+  /** 服务端调整角色（如降级 edit->view）：下一请求立即按新角色判定。 */
+  function setSessionRole(sid, role) {
+    const r = normalizeRole(role);
+    if (r === 'unknown') throw new Error('server-auth: role 只接受 edit/view');
+    const record = sessionStore.get(sid);
+    if (!record || record.revoked === true) return false;
+    sessionStore.set(sid, { ...record, role: r });
+    return true;
+  }
+
+  function pruneExpired() {
+    if (typeof sessionStore.entries !== 'function') return 0;
+    const t = now();
+    let removed = 0;
+    for (const [sid, record] of sessionStore.entries()) {
+      if (!record || !Number.isFinite(record.expiresAt) || t >= record.expiresAt) {
+        sessionStore.delete(sid); removed++;
+      }
+    }
+    return removed;
+  }
+
+  return {
+    createSession, verifyToken, authenticate, authorize,
+    authenticateAndAuthorize, revokeSession, setSessionRole, pruneExpired,
+  };
+}

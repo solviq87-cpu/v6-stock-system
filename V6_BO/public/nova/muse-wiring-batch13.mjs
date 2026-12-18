@@ -1,4 +1,6 @@
 import {isSensitiveKey,redactText,maskSensitiveValue,stripSensitive} from './muse-wiring-sensitive.mjs';
+import {validateFieldValue,validateFieldSet} from './muse-wiring-field-semantics.mjs';
+export {fieldSemantic,validateFieldValue,validateFieldSet,semanticFieldView,fieldSemanticSummary} from './muse-wiring-field-semantics.mjs';
 function isMissing(value) {
   return value === undefined || value === null ||
     (typeof value === 'number' && Number.isNaN(value));
@@ -78,8 +80,9 @@ export function getPath(obj, path) {
   return readPath(obj, tokens, 0);
 }
 
-export function fieldView(payload, specs) {
+export function fieldView(payload, specs, ctx = {}) {
   const source = payload && typeof payload === 'object' ? payload : {};
+  const setCheck = validateFieldSet(source, Array.isArray(specs) ? specs : [], ctx);
 
   return (Array.isArray(specs) ? specs : []).map(spec => {
     const value = getPath(source, spec.path);
@@ -87,6 +90,13 @@ export function fieldView(payload, specs) {
     const tailKey = String(spec.path ?? '').split('.').pop()?.replace(/\[\]$/, '') ?? null;
     const sensitive = isSensitiveKey(tailKey) &&
       !(typeof value === 'boolean' && /^(has|is)[A-Z_]/.test(String(tailKey)));
+    // 语义校验：类型/值域/单位/时效；异常不展示原值冒充正常
+    const v = validateFieldValue(spec, value, ctx);
+    let text = sensitive ? maskSensitiveValue(value)
+      : v.state === 'invalid' ? `⚠异常（${v.issues[0]}）`
+      : present && value === '' ? '（空字符串）' : safeText(value);
+    if (v.state === 'stale') text += '（已过期）';
+    if (v.state === 'future') text += '（时点异常）';
 
     return {
       id: spec.id,
@@ -94,8 +104,11 @@ export function fieldView(payload, specs) {
       label: spec.label,
       present,
       // 不携带原 value：敏感字段只显脱敏标记，其余只给脱敏后文本
-      text: sensitive ? maskSensitiveValue(value)
-        : present && value === '' ? '（空字符串）' : safeText(value),
+      text,
+      state: v.state, valid: v.valid, issues: v.issues,
+      unit: v.meta.unit, meaning: v.meta.meaning, source: v.meta.source,
+      calc: v.meta.calc, type: v.meta.type, freshness: v.meta.freshness,
+      level: v.meta.level, setIssues: setCheck.issues,
     };
   });
 }

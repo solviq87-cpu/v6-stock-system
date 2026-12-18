@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>绯曜 FAYO · 候选正式入口（未签收）</title>
+<style>
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;background:#030816;color:#eef5ff;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.55}
+main{max-width:1120px;margin:0 auto;padding:16px 16px 96px}
+header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:8px 0 4px}
+h1{font-size:22px;margin:0}
+h2{font-size:17px;margin:0 0 10px}
+h3{font-size:14px;margin:14px 0 6px;color:#9fd8ff}
+.sub{color:#9db4d8;font-size:13px;margin:4px 0 0}
+section{background:#0a1329;border:1px solid #2a4472;border-radius:18px;padding:16px;margin:12px 0;min-width:0;overflow-wrap:anywhere}
+button,input,select{background:#0a1329;color:#eef5ff;border:1px solid #2fe0ff;border-radius:10px;padding:10px 14px;min-height:44px;font-size:15px;max-width:100%}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:#0b3a52}
+.pill{display:inline-block;border:1px solid #2a4472;border-radius:999px;padding:4px 10px;margin:2px 4px 2px 0;font-size:13px}
+.pill.ok{border-color:#2bd9a0;color:#2bd9a0}
+.pill.warn{border-color:#ffb020;color:#ffb020}
+.pill.bad{border-color:#ff4655;color:#ff8a94}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.step{flex:1 1 140px;text-align:left;border:1px solid #2a4472;border-radius:12px;padding:10px 12px;background:#071024;color:#9db4d8;min-height:44px}
+.step b{display:block;color:#eef5ff;font-size:15px}
+.step.done{border-color:#2bd9a0}
+.step.current{border-color:#2fe0ff;color:#eef5ff}
+.meta{color:#9db4d8;font-size:13px;margin:8px 0}
+.miss{color:#ffb020}
+.err{color:#ff8a94}
+.ok-text{color:#2bd9a0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pool{border:1px solid #2a4472;border-radius:12px;padding:10px;text-align:left;background:#071024;width:100%}
+.pool b{display:block;font-size:15px}
+.pool .st{font-size:12px;color:#9db4d8}
+.pool.sel{border-color:#2fe0ff}
+.pool:disabled{opacity:.75}
+.twrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+table{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid #2a4472;padding:6px;text-align:left;word-break:break-all}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.row input{flex:1 1 180px;min-width:0}
+canvas{width:100%;height:280px;background:#030816;border:1px solid #2a4472;border-radius:12px;display:block}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.kv div{border:1px solid #2a4472;border-radius:10px;padding:8px 10px}
+.kv span{display:block;color:#9db4d8;font-size:12px}
+.bottombar{position:fixed;left:0;right:0;bottom:0;background:#0a1329;border-top:1px solid #2a4472;padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;z-index:10}
+.bottombar button{flex:1 1 70px}
+footer{color:#9db4d8;font-size:12px;margin:16px 0}
+@media(max-width:640px){
+  main{padding:10px 10px 110px}
+  h1{font-size:19px}
+  section{padding:12px}
+  button,input,select{font-size:16px}
+  table{font-size:12px;min-width:460px}
+  canvas{height:220px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div>
+      <h1>绯曜 FAYO · 候选正式入口</h1>
+      <p class="sub">市场 → 股票池 → 个股 → K线与判断依据 · 候选版（未签收，正式签收归主工程）</p>
+    </div>
+    <button id="btnRefresh" class="primary" type="button">刷新全部</button>
+  </header>
+
+  <div id="identity" aria-live="polite">
+    <span class="pill warn" id="pillRole">身份：未确认</span>
+    <span class="pill" id="pillDay">交易日：—</span>
+    <span class="pill" id="pillMode">连接：检测中</span>
+  </div>
+  <p class="meta" id="globalMeta">身份由服务端登录会话决定，本页不自报角色、不造数据；接口失败或字段缺失一律如实显示。</p>
+
+  <nav class="steps" aria-label="闭环步骤">
+    <button class="step" id="step1" type="button"><b>1 · 市场</b><span id="step1s">未查询</span></button>
+    <button class="step" id="step2" type="button"><b>2 · 股票池</b><span id="step2s">未查询</span></button>
+    <button class="step" id="step3" type="button"><b>3 · 个股</b><span id="step3s">未选择</span></button>
+    <button class="step" id="step4" type="button"><b>4 · K线与判断依据</b><span id="step4s">未查询</span></button>
+  </nav>
+
+  <section id="secMarket">
+    <h2>1 · 市场总览</h2>
+    <p class="meta" id="metaMarket">未查询。指数/情绪来自 /api/state，报价日期只取 currentQuote.tradeDate，快照日分列不互借。</p>
+    <div id="outMarket"></div>
+  </section>
+
+  <section id="secPools">
+    <h2>2 · 股票池（22 池）</h2>
+    <p class="meta" id="metaPools">未查询。编辑池对查看/未知角色不发请求；缺档/未就绪不计 0；真实空池与缺失分开显示。</p>
+    <div class="grid" id="outPools"></div>
+    <div id="outPoolRows"></div>
+  </section>
+
+  <section id="secStock">
+    <h2>3 · 个股</h2>
+    <div class="row">
+      <input id="inSearch" type="search" placeholder="搜索代码或名称（/api/search）" aria-label="搜索代码或名称">
+      <button id="btnSearch" type="button">搜索</button>
+    </div>
+    <p class="meta" id="metaSearch">也可从股票池点代码，或直接输入 6 位代码查询。</p>
+    <div id="outSearch"></div>
+    <div class="row">
+      <input id="inCode" inputmode="numeric" maxlength="6" placeholder="6 位股票代码，如 600000" aria-label="6位股票代码">
+      <button id="btnStock" class="primary" type="button">查询个股与K线</button>
+    </div>
+    <p class="meta" id="metaStock">未选择个股。</p>
+    <div id="outStock"></div>
+  </section>
+
+  <section id="secKline">
+    <h2>4 · K线与判断依据</h2>
+    <div class="row">
+      <label for="selPeriod">周期</label>
+      <select id="selPeriod">
+        <option value="day">日线</option>
+        <option value="week">周线</option>
+        <option value="month">月线</option>
+      </select>
+      <span class="meta" id="metaKline">未查询。无数据不绘假图；串股/身份不一致不绘制。</span>
+    </div>
+    <canvas id="chart" width="1000" height="280" aria-label="K线图"></canvas>
+    <div id="outBasis"></div>
+  </section>
+
+  <footer>
+    口径说明：前端权限守卫只决定「发不发请求」，不构成权限；真实身份与角色以服务端会话为准（见 server/ 隔离服务端模块，待主工程集成）。
+    本页只读，不触发任何写路由、不发通知、不操作账户。命中/条件/形态均为研究依据展示，不冒充正式信号；缺失显 —，估算口径如实标注。
+  </footer>
+</main>
+
+<nav class="bottombar" aria-label="快捷导航">
+  <button type="button" data-go="secMarket">市场</button>
+  <button type="button" data-go="secPools">股票池</button>
+  <button type="button" data-go="secStock">个股</button>
+  <button type="button" data-go="secKline">K线依据</button>
+</nav>
+
+<script type="module">
+import { POOLS22, PATTERNS6, escapeHtml, classifyState, STATE_LABELS } from './muse-wiring-batch1.mjs';
+import { marketOverview, analyzeView, createSearchSession } from './muse-wiring-boards.mjs';
+import { poolBoard, evidenceBoard } from './muse-wiring-shell.mjs';
+import { aggregateKline, hitReasons } from './muse-wiring-stock.mjs';
+import { klineFieldView, fourteenEvidenceView } from './muse-wiring-module04.mjs';
+import { permissionFor } from './muse-wiring-permissions.mjs';
+import { redactText } from './muse-wiring-sensitive.mjs';
+
+const $ = (id) => document.getElementById(id);
+const fmt = (v) => (v === null || v === undefined || v === '' ||
+  (typeof v === 'number' && !Number.isFinite(v))) ? '—' : String(v);
+const esc = (v) => escapeHtml(fmt(v));
+
+// ---- 连接层：优先主工程 client.js（同源鉴权），缺失时同源 fetch；standalone 失败如实 ----
+let clientApi = null;
+let standalone = false;
+try {
+  const mod = await import('./client.js');
+  if (typeof mod.createClient === 'function') {
+    const client = mod.createClient({ onUnauthorized: () => clearAll('401') });
+    if (typeof client?.api === 'function') clientApi = (route, opts) => client.api(route, opts);
+  }
+} catch { /* 无 client.js：走同源 fetch */ }
+if (!clientApi) standalone = true;
+$('pillMode').textContent = standalone ? '连接：独立打开（同源接口尝试）' : '连接：主工程 client';
+$('pillMode').className = 'pill' + (standalone ? ' warn' : ' ok');
+
+let sessionRole = null;      // 只来自 /api/state 回包的 sessionRole（服务端会话），本页不自报
+let tradeDay = null;
+let statePayload = null;
+let matchesPayload = null;
+let poolsView = [];
+let selectedPool = null;
+let selectedCode = null;
+let lastKlineRows = [];
+const gen = { market: 0, pools: 0, stock: 0, kline: 0 };
+const searchSess = createSearchSession();
+
+function setStep(n, cls, text) {
+  const el = $('step' + n);
+  el.className = 'step' + (cls ? ' ' + cls : '');
+  $('step' + n + 's').textContent = text;
+}
+function setIdentity() {
+  const pill = $('pillRole');
+  if (sessionRole === 'edit') { pill.textContent = '身份：编辑（服务端会话）'; pill.className = 'pill ok'; }
+  else if (sessionRole === 'view') { pill.textContent = '身份：查看（服务端会话）'; pill.className = 'pill ok'; }
+  else { pill.textContent = '身份：未确认（未登录或接口未返回角色）'; pill.className = 'pill warn'; }
+  $('pillDay').textContent = '交易日：' + fmt(tradeDay);
+}
+
+function businessRejected(d) {
+  return d === false || (d && typeof d === 'object' &&
+    (d.ok === false || d.success === false || d.allowed === false ||
+     (d.error != null && d.error !== '')));
+}
+function errText(e) {
+  const status = e?.status ? `HTTP ${e.status} ` : '';
+  return redactText(status + (e?.message || String(e)));
+}
+
+// 统一只读请求：权限守卫（未知角色仅以 view 最小口径探 /api/state 等查看路由，
+// 编辑路由不发请求）+ 超时 + 401 清空 + 业务拒绝判定。服务端仍做真实身份校验。
+async function apiGet(route) {
+  const guardRole = sessionRole ?? 'view';
+  const perm = permissionFor(guardRole, 'GET', route);
+  if (!perm.allow) {
+    const e = new Error('permission-denied:' + perm.reason);
+    e.code = 'PERMISSION'; e.reason = perm.reason;
+    throw e;
+  }
+  let data;
+  if (clientApi) {
+    try {
+      data = await Promise.race([
+        clientApi(route, { method: 'GET', role: guardRole }),
+        new Promise((_, rej) => setTimeout(
+          () => rej(Object.assign(new Error('timeout'), { code: 'TIMEOUT' })), 10000)),
+      ]);
+    } catch (e) {
+      if (e?.status === 401) clearAll('401');
+      throw e;
+    }
+  } else {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 10000);
+    try {
+      const res = await fetch(route, {
+        method: 'GET', credentials: 'same-origin',
+        headers: { accept: 'application/json' }, signal: ctrl.signal,
+      });
+      if (res.status === 401) {
+        clearAll('401');
+        throw Object.assign(new Error('unauthorized'), { status: 401 });
+      }
+      let parsed = null;
+      try { parsed = await res.json(); } catch { /* 非 JSON 如实报错 */ }
+      if (!res.ok) throw Object.assign(new Error('http-' + res.status), { status: res.status });
+      if (parsed === null) throw new Error('接口未返回 JSON');
+      data = parsed;
+    } finally { clearTimeout(timer); }
+  }
+  if (businessRejected(data)) {
+    throw new Error(redactText(data?.error?.message ?? data?.error ?? data?.reason ?? '业务拒绝'));
+  }
+  return data;
+}
+
+function clearAll(reason) {
+  sessionRole = null; tradeDay = null; statePayload = null; matchesPayload = null;
+  poolsView = []; selectedPool = null; selectedCode = null; lastKlineRows = [];
+  for (const k of Object.keys(gen)) gen[k]++;
+  searchSess.invalidate();
+  setIdentity();
+  $('outMarket').innerHTML = ''; $('outPools').innerHTML = ''; $('outPoolRows').innerHTML = '';
+  $('outSearch').innerHTML = ''; $('outStock').innerHTML = ''; $('outBasis').innerHTML = '';
+  drawKline([]);
+  $('metaMarket').textContent = '未登录或授权失效（401），全部结果已清空，请先在正式入口登录。';
+  $('metaPools').textContent = '未登录或授权失效，未查询。';
+  $('metaStock').textContent = '未登录或授权失效，未选择个股。';
+  $('metaKline').textContent = '未登录或授权失效，未查询。';
+  setStep(1, '', '未查询'); setStep(2, '', '未查询'); setStep(3, '', '未选择'); setStep(4, '', '未查询');
+  $('globalMeta').textContent = '身份失效（' + reason + '）：旧结果已全部清空，避免串身份展示。';
+}
+
+// ---- 1 · 市场 ----
+async function loadMarket() {
+  const g = ++gen.market;
+  setStep(1, 'current', '查询中…');
+  $('metaMarket').textContent = '查询 /api/state 中…';
+  try {
+    const data = await apiGet('/api/state');
+    if (g !== gen.market) return false;
+    statePayload = data;
+    sessionRole = (data?.sessionRole === 'edit' || data?.sessionRole === 'view')
+      ? data.sessionRole : null;
+    tradeDay = data?.marketClock?.day ?? null;
+    setIdentity();
+    const m = marketOverview(data, null);
+    const state = classifyState({ data, status: data?.marketClock?.trading === false ? 'closed' : null });
+    $('metaMarket').textContent =
+      `状态=${STATE_LABELS[state] ?? state} · 交易中=${fmt(data?.marketClock?.trading)} · ` +
+      `报价日期(currentQuote.tradeDate)=${fmt(m.tradeDate)} · 快照日=${fmt(m.snapshotDay)}（分列不互借） · ` +
+      `收件=${new Date().toISOString()}（收件时间不刷新行情时点）`;
+    const idx = Array.isArray(m.indices) ? m.indices : [];
+    const mood = m.mood && typeof m.mood === 'object'
+      ? Object.entries(m.mood).filter(([, v]) => v == null || typeof v !== 'object')
+          .map(([k, v]) => `${k}=${fmt(v)}`).join(' · ') || '—'
+      : fmt(m.mood);
+    $('outMarket').innerHTML =
+      (idx.length
+        ? '<div class="twrap"><table><tr><th>指数</th><th>点位</th><th>涨跌幅</th></tr>' +
+          idx.map((x) => `<tr><td>${esc(x?.name ?? x?.code)}</td><td>${esc(x?.price ?? x?.value ?? x?.close)}</td><td>${esc(x?.pct)}</td></tr>`).join('') +
+          '</table></div>'
+        : '<p class="miss">指数缺失，如实显示不造数。</p>') +
+      `<p>市场情绪：${escapeHtml(mood)}</p>`;
+    setStep(1, 'done', '已查询 · ' + fmt(tradeDay));
+    return true;
+  } catch (e) {
+    if (g !== gen.market) return false;
+    statePayload = null;
+    $('outMarket').innerHTML = '';
+    $('metaMarket').innerHTML = '<span class="err">市场查询失败：' + escapeHtml(errText(e)) + '</span>' +
+      (standalone ? '（独立打开模式无后端时属预期，接入正式入口后重试）' : '');
+    setStep(1, '', '查询失败');
+    return false;
+  }
+}
+
+// ---- 2 · 股票池 ----
+const POOL_ROUTES_VIEW = ['/api/quant-picks', '/api/auction-resonance', '/api/intraday-strong', '/api/v6/matches'];
+const POOL_ROUTES_EDIT = ['/api/wash-trend', '/api/preseal', '/api/shortline'];
+async function loadPools() {
+  const g = ++gen.pools;
+  setStep(2, 'current', '查询中…');
+  $('metaPools').textContent = '派生 22 池中（state 派生池 + 路由池逐个取数，单池失败不遮蔽其余）…';
+  const payload = {};
+  if (statePayload) payload['/api/state'] = statePayload;
+  const routes = sessionRole === 'edit'
+    ? [...POOL_ROUTES_VIEW, ...POOL_ROUTES_EDIT] : POOL_ROUTES_VIEW;
+  for (const route of routes) {
+    try {
+      const d = await apiGet(route);
+      if (g !== gen.pools) return;
+      payload[route] = d;
+      if (route === '/api/v6/matches') matchesPayload = d;
+    } catch (e) {
+      if (g !== gen.pools) return;
+      if (e?.status === 401) return; // clearAll 已处理
+      // 失败如实：不写入 payload，poolBoard 显示「未取数/缺档」，不计 0
+      if (route === '/api/v6/matches') matchesPayload = null;
+    }
+  }
+  if (g !== gen.pools) return;
+  poolsView = poolBoard(payload, sessionRole);
+  const ready = poolsView.filter((p) => p.state === 'ready').length;
+  const empty = poolsView.filter((p) => p.state === 'empty').length;
+  const missing = poolsView.filter((p) => !['ready', 'empty'].includes(p.state)).length;
+  $('metaPools').textContent =
+    `22 池：有数据 ${ready} · 真实空池 ${empty} · 缺档/锁定/无权 ${missing}（不计 0）。点有数据池查看行，点代码进入个股。`;
+  $('outPools').innerHTML = poolsView.map((p) => {
+    const clickable = Array.isArray(p.rows) && p.rows.length > 0;
+    return `<button type="button" class="pool${selectedPool === p.pool ? ' sel' : ''}" data-pool="${escapeHtml(p.pool)}" ${clickable ? '' : 'disabled'}>` +
+      `<b>${escapeHtml(p.pool)}</b><span class="st">${escapeHtml(p.label)} · 行数 ${fmt(p.count)}` +
+      `${p.tradeDate ? ' · ' + escapeHtml(fmt(p.tradeDate)) : ''}<br>来源 ${escapeHtml(p.source || '—')}</span></button>`;
+  }).join('');
+  $('outPools').querySelectorAll('button[data-pool]').forEach((b) => {
+    b.onclick = () => selectPool(b.dataset.pool);
+  });
+  setStep(2, 'done', `有数据 ${ready}/22 池`);
+  if (selectedPool) renderPoolRows();
+}
+
+function selectPool(name) {
+  if (!POOLS22.includes(name)) return;
+  selectedPool = name;
+  document.querySelectorAll('#outPools .pool').forEach((el) =>
+    el.classList.toggle('sel', el.dataset.pool === name));
+  renderPoolRows();
+  updateHash();
+}
+function renderPoolRows() {
+  const p = poolsView.find((x) => x.pool === selectedPool);
+  if (!p) { $('outPoolRows').innerHTML = ''; return; }
+  if (!Array.isArray(p.rows) || !p.rows.length) {
+    $('outPoolRows').innerHTML = `<h3>${escapeHtml(p.pool)}</h3><p class="miss">${escapeHtml(p.label)}，无行可展示（不造数）。</p>`;
+    return;
+  }
+  const rows = p.rows.slice(0, 100);
+  $('outPoolRows').innerHTML = `<h3>${escapeHtml(p.pool)} · ${p.rows.length} 行${p.rows.length > 100 ? '（仅显前 100）' : ''}</h3>` +
+    '<div class="twrap"><table><tr><th>代码</th><th>名称</th><th>现价/收盘</th><th>涨幅</th><th>形态/原因</th></tr>' +
+    rows.map((r) => {
+      const code = String(r?.code ?? r?.symbol ?? '');
+      const codeCell = /^\d{6}$/.test(code)
+        ? `<button type="button" data-code="${escapeHtml(code)}">${escapeHtml(code)}</button>`
+        : esc(code || null);
+      return `<tr><td>${codeCell}</td><td>${esc(r?.name ?? r?.title)}</td>` +
+        `<td>${esc(r?.price ?? r?.close)}</td><td>${esc(r?.pct ?? r?.changePct)}</td>` +
+        `<td>${esc(r?.pattern ?? r?.reason)}</td></tr>`;
+    }).join('') + '</table></div>';
+  $('outPoolRows').querySelectorAll('button[data-code]').forEach((b) => {
+    b.onclick = () => { $('inCode').value = b.dataset.code; selectStock(b.dataset.code, 'pool:' + p.pool); };
+  });
+}
+
+// ---- 3 · 个股 + 4 · K线依据 ----
+function drawKline(rows) {
+  const canvas = $('chart');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = canvas.clientWidth || 1000;
+  const h = canvas.clientHeight || 280;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+  const valid = (rows || []).filter((r) =>
+    [r?.open, r?.high, r?.low, r?.close].every((v) => Number.isFinite(v) && v > 0));
+  ctx.font = '13px system-ui,sans-serif';
+  if (!valid.length) {
+    ctx.fillStyle = '#ffb020';
+    ctx.fillText('无可绘 K 线数据（缺失不绘假图）', 16, 32);
+    return;
+  }
+  const hi = Math.max(...valid.map((r) => r.high));
+  const lo = Math.min(...valid.map((r) => r.low));
+  const span = (hi - lo) || 1;
+  const bw = w / valid.length;
+  const y = (v) => (h - 28) - ((v - lo) / span) * (h - 56);
+  valid.forEach((r, i) => {
+    const x = i * bw + bw / 2;
+    ctx.strokeStyle = r.close >= r.open ? '#ff4655' : '#2bd9a0';
+    ctx.beginPath(); ctx.moveTo(x, y(r.high)); ctx.lineTo(x, y(r.low)); ctx.stroke();
+    ctx.strokeRect(x - bw * 0.3, y(Math.max(r.open, r.close)), Math.max(1, bw * 0.6),
+      Math.max(1, Math.abs(y(r.open) - y(r.close))));
+  });
+  ctx.fillStyle = '#eef5ff';
+  ctx.fillText(`${valid[0].date} ~ ${valid[valid.length - 1].date} · ${valid.length} 根 · 高 ${hi} 低 ${lo}`, 10, 16);
+}
+
+async function selectStock(code, source) {
+  if (!/^\d{6}$/.test(code)) {
+    $('metaStock').innerHTML = '<span class="err">请输入 6 位股票代码。</span>';
+    return;
+  }
+  selectedCode = code;
+  updateHash();
+  const gStock = ++gen.stock;
+  const gKline = ++gen.kline;
+  setStep(3, 'current', code + ' 查询中…');
+  setStep(4, 'current', '查询中…');
+  $('metaStock').textContent = `查询 ${code}（来源 ${source || '手动'}）…旧股结果已清空。`;
+  $('outStock').innerHTML = ''; $('outBasis').innerHTML = '';
+  $('metaKline').textContent = 'K线查询中…';
+  drawKline([]);
+  const period = $('selPeriod').value;
+  const stale = () => gStock !== gen.stock || gKline !== gen.kline || selectedCode !== code;
+
+  // 个股分析（十四条件同源回包）与 K 线并行，互不遮蔽
+  const analyzeP = apiGet('/api/analyze?code=' + encodeURIComponent(code))
+    .then((d) => ({ ok: true, d }), (e) => ({ ok: false, e }));
+  const klineP = apiGet('/api/kline?code=' + encodeURIComponent(code))
+    .then((d) => ({ ok: true, d }), (e) => ({ ok: false, e }));
+  const [aRes, kRes] = await Promise.all([analyzeP, klineP]);
+  if (stale()) return;
+
+  // --- 个股区 ---
+  let fourteen = null;
+  if (!aRes.ok) {
+    $('metaStock').innerHTML = '<span class="err">个股分析查询失败：' + escapeHtml(errText(aRes.e)) + '</span>';
+    setStep(3, '', code + ' 查询失败');
+  } else {
+    const av = analyzeView(aRes.d, { code });
+    fourteen = fourteenEvidenceView(aRes.d, { code });
+    if (av.state === 'identity_mismatch') {
+      $('metaStock').innerHTML = '<span class="err">个股回包代码身份不一致，不展示（防串股）。</span>';
+      setStep(3, '', code + ' 身份不一致');
+      fourteen = null;
+    } else {
+      $('metaStock').textContent = `个股 ${code} · 状态=${av.state} · 时点=${fmt(av.asOf)}`;
+      $('outStock').innerHTML = '<div class="kv">' +
+        [['代码', av.code], ['名称', av.name], ['现价', av.price], ['涨幅', av.pct],
+         ['时点 asOf', av.asOf], ['均线 ma', av.ma && typeof av.ma === 'object'
+           ? Object.entries(av.ma).filter(([, v]) => v == null || typeof v !== 'object')
+               .map(([k, v]) => `${k}=${fmt(v)}`).join(' · ') || '—' : av.ma]]
+          .map(([k, v]) => `<div><span>${escapeHtml(k)}</span>${esc(v)}</div>`).join('') +
+        '</div>';
+      setStep(3, 'done', code + ' ' + fmt(av.name));
+    }
+  }
+
+  // --- K线区 ---
+  let klineNote = '';
+  if (!kRes.ok) {
+    $('metaKline').innerHTML = '<span class="err">K线查询失败：' + escapeHtml(errText(kRes.e)) + '</span>';
+    drawKline([]);
+    setStep(4, '', 'K线查询失败');
+  } else {
+    const kv = klineFieldView(kRes.d, { code });
+    if (kv.state === 'identity_mismatch' || kv.state === 'error' || kv.state === 'missing') {
+      $('metaKline').textContent = `K线回包 ${kv.state}：${kv.note || '身份/数据异常'}，不绘制不展示旧图。`;
+      drawKline([]);
+      lastKlineRows = [];
+      setStep(4, '', 'K线' + kv.state);
+      klineNote = kv.state;
+    } else {
+      const agg = aggregateKline(kRes.d.rows || [], period);
+      lastKlineRows = agg.rows;
+      drawKline(agg.rows);
+      $('metaKline').textContent =
+        `代码=${fmt(kRes.d.code)} · 周期=${period} · 日线 ${fmt(kRes.d.rows?.length)} 根 · 聚合 ${agg.rows.length} 根 · ` +
+        `跳过无效行 ${agg.skipped} · hasMore=${fmt(kv.hasMore)} · ${kv.amountLabel}` +
+        `（amountMethod=${fmt(kv.amountMethod)}）· learningEligible=${fmt(kv.learningEligible)} · 状态=${kv.state}`;
+      setStep(4, 'done', `${agg.rows.length} 根 · ${period}`);
+      klineNote = kv.state;
+    }
+  }
+
+  // --- 判断依据区：形态命中 + 十四条件 + 证据完整性清单 ---
+  const hits = matchesPayload ? hitReasons(matchesPayload).filter((h) => String(h.code) === code) : null;
+  const ev = evidenceBoard(matchesPayload ? { '/api/v6/matches': matchesPayload } : {});
+  const basis = [];
+  basis.push('<h3>判断依据（研究展示，非正式信号）</h3>');
+  if (hits === null) {
+    basis.push('<p class="miss">形态命中：/api/v6/matches 未取到，命中依据缺失，如实显示。</p>');
+  } else if (!hits.length) {
+    basis.push('<p class="miss">形态命中：该股暂无命中记录或接口未返回原因，不虚构。</p>');
+  } else {
+    basis.push(hits.map((h) =>
+      `<p>${esc(h.pattern)}：${esc(h.reason)}${h.conditions ? ' · 条件 ' + esc(JSON.stringify(h.conditions)) : ''}</p>`).join(''));
+  }
+  basis.push('<p>六大形态覆盖：' + ev.patterns.map((p) =>
+    `${escapeHtml(p.name)}=${escapeHtml(p.label)}(${p.rows.length})`).join(' · ') + '</p>');
+  if (!fourteen) {
+    basis.push('<p class="miss">十四条件：个股分析未取到或身份不一致，条件依据缺失。</p>');
+  } else {
+    basis.push(`<p>十四条件（收盘复算）状态=${esc(fourteen.state)} · 可判 ${fmt(fourteen.judged)}/${fmt(fourteen.total)} · ` +
+      `交易日=${fmt(fourteen.tradeDate)} · 凭证=${fmt(fourteen.quoteRecordId)}</p>`);
+    if (fourteen.rows.length) {
+      basis.push('<div class="twrap"><table><tr><th>#</th><th>条件</th><th>判定</th><th>观察值</th><th>阈值</th><th>单位</th><th>时点</th><th>来源</th><th>原因/失效</th></tr>' +
+        fourteen.rows.map((r) => `<tr><td>${esc(r.i)}</td><td>${esc(r.name)}</td><td>${esc(r.label)}</td>` +
+          `<td>${esc(r.observed)}</td><td>${esc(r.threshold)}</td><td>${esc(r.unit)}</td>` +
+          `<td>${esc(r.at)}</td><td>${esc(r.source)}</td><td>${esc(r.reason)}${r.invalidation ? ' / 失效:' + esc(r.invalidation) : ''}</td></tr>`).join('') +
+        '</table></div>');
+    } else {
+      basis.push('<p class="miss">十四条件逐项缺失（fourteenReview 无 items），不逐项造判定。</p>');
+    }
+  }
+  const checklist = [
+    ['市场', statePayload ? '已取' : '缺失'],
+    ['股票池', poolsView.length ? `已派生 ${poolsView.length} 池` : '缺失'],
+    ['个股分析', aRes.ok ? '已取' : '失败'],
+    ['K线', klineNote || '未查询'],
+    ['形态命中', hits === null ? '缺失' : hits.length ? hits.length + ' 条' : '无命中'],
+    ['十四条件', fourteen ? `${fmt(fourteen.judged)}/${fmt(fourteen.total)} 可判` : '缺失'],
+  ];
+  basis.push('<p>证据完整性：' + checklist.map(([k, v]) =>
+    `${escapeHtml(k)}=<span class="${/缺失|失败/.test(v) ? 'miss' : 'ok-text'}">${escapeHtml(v)}</span>`).join(' · ') +
+    '。任一缺失时结论降级为「依据不完整」，不冒充正式信号。</p>');
+  $('outBasis').innerHTML = basis.join('');
+}
+
+// ---- 搜索 ----
+async function doSearch() {
+  const kw = $('inSearch').value.trim();
+  if (!kw) { $('metaSearch').textContent = '请输入搜索关键词。'; return; }
+  const g = searchSess.begin(kw);
+  $('metaSearch').textContent = '搜索中…';
+  $('outSearch').innerHTML = '';
+  try {
+    const d = await apiGet('/api/search?q=' + encodeURIComponent(kw));
+    if (!searchSess.isCurrent(g, kw)) return;
+    const items = Array.isArray(d?.items) ? d.items.slice(0, 15) : [];
+    $('metaSearch').textContent = items.length ? `命中 ${items.length} 条（至多 15）` : '无匹配，如实显示。';
+    $('outSearch').innerHTML = items.map((x, i) =>
+      `<p><button type="button" data-i="${i}">${esc(x?.code)}</button> ${esc(x?.name)} 价=${esc(x?.price)} 涨幅=${esc(x?.pct)}</p>`).join('');
+    $('outSearch').querySelectorAll('button[data-i]').forEach((b) => {
+      b.onclick = () => {
+        const ctx = searchSess.select(items[+b.dataset.i], 'candidate-search');
+        if (ctx.code) { $('inCode').value = ctx.code; selectStock(ctx.code, 'search'); }
+        else $('metaSearch').textContent = '该结果无有效 6 位代码，不跳转。';
+      };
+    });
+  } catch (e) {
+    if (searchSess.isCurrent(g, kw)) {
+      $('metaSearch').innerHTML = '<span class="err">搜索失败：' + escapeHtml(errText(e)) + '</span>';
+    }
+  }
+}
+
+// ---- 导航 / hash / 事件 ----
+function updateHash() {
+  const parts = [];
+  if (selectedPool) parts.push('pool=' + encodeURIComponent(selectedPool));
+  if (selectedCode) parts.push('code=' + selectedCode);
+  history.replaceState(null, '', parts.length ? '#' + parts.join('&') : location.pathname + location.search);
+}
+document.querySelectorAll('[data-go]').forEach((b) => {
+  b.onclick = () => $(b.dataset.go).scrollIntoView({ behavior: 'smooth' });
+});
+[['step1', 'secMarket'], ['step2', 'secPools'], ['step3', 'secStock'], ['step4', 'secKline']]
+  .forEach(([s, sec]) => { $(s).onclick = () => $(sec).scrollIntoView({ behavior: 'smooth' }); });
+$('btnSearch').onclick = doSearch;
+$('inSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
+$('btnStock').onclick = () => selectStock($('inCode').value.trim(), 'manual');
+$('inCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnStock').click(); });
+$('inCode').addEventListener('input', () => {
+  if (selectedCode && $('inCode').value.trim() !== selectedCode) {
+    gen.stock++; gen.kline++;
+    $('metaStock').textContent = '输入已变化，旧股结果失效，请重新查询。';
+    $('outStock').innerHTML = ''; $('outBasis').innerHTML = '';
+    $('metaKline').textContent = '输入已变化，旧图表已清空。';
+    drawKline([]); lastKlineRows = [];
+    setStep(3, '', '未选择'); setStep(4, '', '未查询');
+  }
+});
+$('selPeriod').onchange = () => { if (selectedCode) selectStock(selectedCode, 'period-change'); };
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => drawKline(lastKlineRows), 150);
+});
+
+async function refreshAll() {
+  $('btnRefresh').disabled = true;
+  try {
+    const ok = await loadMarket();
+    if (ok) await loadPools();
+    else {
+      // 市场失败时清空旧池，不用旧池数据冒充本次结果
+      poolsView = []; matchesPayload = null;
+      $('outPools').innerHTML = ''; $('outPoolRows').innerHTML = '';
+      $('metaPools').textContent = '市场未取到，股票池未派生（旧池已清空，不冒充）。';
+      setStep(2, '', '未查询');
+    }
+    if (selectedCode) await selectStock(selectedCode, 'refresh');
+  } finally {
+    $('btnRefresh').disabled = false;
+  }
+}
+$('btnRefresh').onclick = refreshAll;
+
+// 初始：解析 hash（pool 须在 22 池白名单内，code 须 6 位数字，否则忽略）
+(async () => {
+  setIdentity();
+  drawKline([]);
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const hashPool = hash.get('pool');
+  const hashCode = hash.get('code');
+  if (hashPool && POOLS22.includes(hashPool)) selectedPool = hashPool;
+  await refreshAll();
+  if (hashCode && /^\d{6}$/.test(hashCode)) {
+    $('inCode').value = hashCode;
+    await selectStock(hashCode, 'hash');
+  }
+})();
+</script>
+</body>
+</html>
