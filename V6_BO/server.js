@@ -19544,6 +19544,10 @@ function paperSnap(key, pmPaper, cashContext) {
   const eq = paperEquity(key, pmPaper);
   return {
     accountId:key,...require('./src/core/paper-unified-view').paperCashEvidence(acc,key,cashContext),
+    // The pause control must remain available even if a cash calculation is
+    // missing. Bind it to the same original book, never to a replica version.
+    trackingRevision:cashContext?.book?.revision??null,
+    trackingFingerprint:cashContext?.book?.fingerprint??null,
     enabled: acc.enabled, name: cfg.name, initial: cfg.initial, cash: acc.cash, realized: acc.realized,
     executionPolicy: {maxPositions:cfg.maxPos,allocationPct:98/cfg.maxPos,
       stopLossPct:cfg.sl*100,takeProfitPct:cfg.tp*100,stopMode:'account-atr-trailing'},
@@ -26490,6 +26494,25 @@ function handle(req, res, u, body) {
   }
   // Project existing daily-funds receipts only; this read never starts a scan.
   if (p === '/api/selection-command/context' && req.method === 'GET') {
+    if(u.searchParams.getAll('view').includes('closed-daily')){
+      res.setHeader('Cache-Control','private, no-store');
+      const day=u.searchParams.get('day');
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(day||'')||!measureSession(day)||
+        [...u.searchParams.keys()].some(k=>!['view','day','token'].includes(k)||u.searchParams.getAll(k).length!==1))
+        return json(res,{ok:false,error:'请指定唯一交易日'},req);
+      return em.dedup('closed-daily:'+day,async()=>{
+        const roster=exchangeRoster.forDay(day),entries=await fs.promises.readdir(KLINE_CACHE,{withFileTypes:true});
+        const codes=entries.filter(f=>f.isFile()&&/^\d{6}\.json$/.test(f.name)).map(f=>f.name.slice(0,6));
+        return require('./src/core/command-selection-view').closedDailyContext({
+          day,now:Date.now(),roster,codes,isTradingDay:measureSession,averages:klineMaOf,
+          read:async code=>{
+            const receipt={};
+            const rows=await klineRows(code,21,{cacheOnly:true,retainDated:true,receipt});
+            return {...receipt.meta?.snapshot,rows};
+          }
+        });
+      }).then(result=>json(res,result,req),()=>json(res,{ok:false,error:'无法核对本地日线，未启动回源'},req));
+    }
     if(u.searchParams.get('view')==='conditions'){
       res.setHeader('Cache-Control','private, no-store');
       const display=marketDisplayState(),day=u.searchParams.get('day');
@@ -29921,7 +29944,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       if(!c||typeof c!=='object'||Array.isArray(c)||credentials.length>1||
          credentials.some(v=>v!==req.__tok)||Object.hasOwn(c,'token')&&c.token!==req.__tok)
         return json(res,{ok:false,error:'请使用同一编辑会话操作模拟账户'},req);
-      refreshPaperAuthority();
+      if(c.action==='toggle'&&[...u.searchParams.keys()].some(k=>k!=='token'))
+        return json(res,{ok:false,error:'模拟跟踪仅接受正文中的账户和操作'},req);
+      const authority=refreshPaperAuthority();
       if (['reset','setInitial','setInitialKeep','toggle','repairPositions','archivePhantomTrades'].includes(c.action) &&
           !['pre','pool'].includes(c.account)) return json(res,{ok:false,error:'请明确指定有效模拟账户'});
       const key = c.account === 'pre' ? 'pre' : 'pool';
@@ -30041,9 +30066,18 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         if (!requireEditor(res, c.token, req)) return;
         if (Object.hasOwn(c,'expectedEnabled') && (typeof c.expectedEnabled !== 'boolean' || c.expectedEnabled !== PAPER[key].enabled))
           return json(res,{ok:false,error:'跟踪状态已变化，请刷新后重新确认'});
+        const guarded=Object.hasOwn(c,'expectedRevision')||Object.hasOwn(c,'expectedFingerprint');
+        const current=authority[key]?.book;
+        // The enabled flag alone cannot detect pause → resume on another device.
+        // Legacy clients can still send just the original boolean precondition.
+        if(guarded&&(!current||typeof c.expectedEnabled!=='boolean'||!Number.isSafeInteger(c.expectedRevision)||
+           c.expectedRevision<1||c.expectedRevision!==current.revision||
+           Object.hasOwn(c,'expectedFingerprint')&&c.expectedFingerprint!==current.fingerprint))
+          return json(res,{ok:false,error:'模拟账户账本版本已变化，请刷新后重新确认'});
         PAPER[key].enabled = !PAPER[key].enabled;
         if (!savePaper(c.action,key)) throw new Error('启停状态已改，但没能写入 paper.json');
-        json(res, { ok: true, enabled: PAPER[key].enabled });
+        json(res, { ok:true,accountId:key,enabled:PAPER[key].enabled,replica:isReplica(),
+          revision:isReplica()?null:_paperAuthorityRevision[key] });
         syncUpstream('/api/paper', c);
         return;
       }

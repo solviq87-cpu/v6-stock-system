@@ -146,6 +146,20 @@ export function accountScopeLabel(key,kind='paper'){
  return name?name+(kind==='ledger'?'模拟账本':'模拟账户'):'模拟账户身份待核验';
 }
 
+// A successful POST alone does not prove what the user currently sees.
+// The next render must contain the exact commit for the selected paper book.
+export function paperTrackingConfirmed(before,ack,read,key){
+ const after=read?.paper?.[key];
+ return ['pre','pool'].includes(key)&&before?.accountId===key&&typeof before.enabled==='boolean'&&
+  Number.isSafeInteger(before.trackingRevision)&&before.trackingRevision>0&&visualHash(before.trackingFingerprint)&&
+  ack?.ok===true&&ack.replica===false&&ack.accountId===key&&ack.enabled===!before.enabled&&
+  Number.isSafeInteger(ack.revision)&&ack.revision===before.trackingRevision+1&&
+  read?.ok===true&&after?.accountId===key&&after.enabled===ack.enabled&&
+  after.trackingRevision===ack.revision&&visualHash(after.trackingFingerprint)&&after.trackingFingerprint!==before.trackingFingerprint&&
+  (after.cashEvidence?.status!=='reconciled'||after.cashEvidence.accountId===key&&
+    after.cashEvidence.revision===ack.revision&&after.cashEvidence.fingerprint===after.trackingFingerprint);
+}
+
 // Presentation-only breakdown of the SAME authoritative simulated account.
 // Never use declared holdings, a different epoch, available funds or partial marks.
 const visualHash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);

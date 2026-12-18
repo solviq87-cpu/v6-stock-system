@@ -50,13 +50,16 @@ function projectPaperAccount(account, { accountId, initialCash, audit, replica =
     if (!/^\d{6}$/.test(String(p.code)) || !Number.isSafeInteger(p.shares) || p.shares <= 0 || !finite(p.basis)) throw new Error('模拟盘持仓数据不完整');
     return { code: p.code, shares: p.shares, basis: p.basis };
   }).sort((a,b)=>a.code.localeCompare(b.code));
+  const funding=cashContext?paperCashEvidence(account,accountId,{...cashContext,replica}):null;
+  // Project the very same cash receipt for C10/C27. Do not derive a
+  // reconciliation status from an account ID or a legacy audit alone.
   const auditStatus = audit?.ok === true ? 'passed' : audit?.incomplete ? 'incomplete' : audit?.replica || replica ? 'replica' : 'unverified';
   return {
     schemaVersion: 1, mode: 'authoritative-paper-readonly-projection', accountId,
     paperOnly: true, brokerConnected: false, canSubmitOrders: false, canCancelOrders: false,
     authoritative: !replica, historicalOrdersAvailable: false,
     accounting: { initialCash, cash: account.cash, realizedPnl: finite(account.realized) ? account.realized : null,
-      ...(cashContext?paperCashEvidence(account,accountId,{...cashContext,replica}):{}),
+      ...funding,...funding?.cashEvidence,
       positions, tradeCount: account.trades.length, droppedTradeCount: account.tradesDropped || 0,
       auditStatus, audit: audit || null },
     events, eventCount: events.length, linkedFillCount:events.filter(e=>e.orderId!==null).length,

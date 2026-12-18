@@ -57,6 +57,8 @@ test('desktop and mobile share original server authority, current permission pro
   for(const id of ['pool','pre']){
     const a=prior[id],l=ledger[id].accounting;
     assert.equal(a.accountId,id);assert.equal(a.cashEvidence.accountId,id);
+    assert.equal(a.trackingRevision,a.cashEvidence.revision);assert.equal(a.trackingFingerprint,a.cashEvidence.fingerprint);
+    for(const key of ['status','accountId','revision','fingerprint','checkedAt'])assert.equal(l[key],l.cashEvidence[key]);
     assert.equal(a.availableCash,a.cash);assert.equal(a.reservedCash,0);
     assert.equal(a.cashEvidence.source,'original-account-reconciliation');
     for(const v of [l,dashboard[id]]){
@@ -70,8 +72,27 @@ test('desktop and mobile share original server authority, current permission pro
     const r=await f.request('/api/paper'+suffix,'POST',{...toggle,token},header);
     assert.notEqual(r.body.ok,true);assert.equal(r.body.enabled,undefined);
   }
+  const guard=account=>({...toggle,expectedEnabled:account.enabled,expectedRevision:account.trackingRevision,expectedFingerprint:account.trackingFingerprint});
+  const intent=guard(prior.pool);
+  for(const [patch,query] of [[{expectedRevision:intent.expectedRevision+1},''],[{expectedRevision:null},''],
+    [{expectedFingerprint:'0'.repeat(64)},''],[{},'?account=pre'],[{},'?action=reset']]){
+    const r=await f.request('/api/paper'+query,'POST',{...intent,...patch});
+    assert.equal(r.body.ok,false);assert.equal(r.body.enabled,undefined);
+  }
   const same=await paper();
   for(const id of ['pool','pre'])assert.equal(same[id].cashEvidence.fingerprint,prior[id].cashEvidence.fingerprint);
+  let selected=prior.pool;
+  for(let i=0;i<2;i++){
+   const result=(await f.request('/api/paper','POST',guard(selected))).body;
+   assert.equal(result.ok,true);assert.equal(result.replica,false);assert.equal(result.accountId,'pool');
+   assert.equal(result.enabled,!selected.enabled);assert.equal(result.revision,selected.trackingRevision+1);
+   const now=await paper();assert.equal(now.pre.trackingFingerprint,prior.pre.trackingFingerprint);
+   assert.equal(now.pool.trackingRevision,result.revision);assert.equal(now.pool.enabled,result.enabled);selected=now.pool;
+  }
+  // A delayed click from a second device must not toggle it a third time.
+  assert.equal(selected.enabled,prior.pool.enabled);
+  assert.equal((await f.request('/api/paper','POST',intent)).body.ok,false);
+  assert.equal((await paper()).pool.trackingFingerprint,selected.trackingFingerprint);
   for(const path of ['/api/state','/api/mobile-digest']){
    for(const method of ['POST','PUT','DELETE']){
     const denied=await f.request(path,method,null,f.token);

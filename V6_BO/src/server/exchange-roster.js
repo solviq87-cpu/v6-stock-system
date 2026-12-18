@@ -83,6 +83,7 @@ function readRoster(root,day){
    identity.verifiedMembership=true;
   }
   const roster={day,receivedAt:data.receivedAt,codes,counts,listedDates,changes:data.changes||null,sha256,identity};
+  if(identity.verifiedMembership)Object.defineProperty(roster,'names',{value:new Map(members.map(([code,fields])=>[code,fields[1]]))});
   const capital=verifiedRosterHashes.get(sha256);
   if(!simplified&&capital)verifiedCapitals.set(roster,capital);
   return roster;
