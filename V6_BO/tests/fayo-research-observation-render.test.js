@@ -159,3 +159,35 @@ test('dated volume uses only six continuous share counts, and binds all affected
  mismatch.result.evaluations.flatMap(x=>x.checks).find(c=>c.field==='volumeRatio').evidence.evidenceId=result.quoteRecordId;
  assert.throws(()=>validate(mismatch,code,date),/不一致/);
 });
+
+test('C29 keeps the preview read only and hands off to an empty editor without a selection or credential',()=>{
+ const start=source.indexOf('function strategies(ctx)'),end=source.indexOf("  const factors=importEvidence(",start);
+ assert.ok(start>0&&end>start);
+ function mount(readOnlyPreview,canEdit){
+  const links=[],actions=[],files=[];
+  const node=()=>({append(){},insertBefore(){}});
+  const ctx={readOnlyPreview,canEdit,state:{snapshotDay:'20261218'},stock:{code:'300470'}};
+  const context={ctx,location:{hash:'#/lab/strategies?focus=strategy36',search:'?token=private'},
+   symbolInput:node,input:node,field:node,n(tag){const el=node();if(tag==='a')links.push(el);return el;},
+   importEvidence(){const element=node();files.push(element);return {element};},
+   workbench(){return {body:node(),actions:node(),action:name=>actions.push(name)};},
+   requestAnimationFrame:cb=>cb()};
+  vm.runInNewContext(source.slice(start,end)+'}\nstrategies(ctx)',context);
+  return {links,actions,opened:!!files[1].open};
+ }
+ for(const editor of [true,false]){
+  const x=mount(true,editor);
+  assert.equal(x.links.length,editor?1:0);
+  if(editor){
+   assert.equal(x.links[0].href,'/nova/index.html#/lab/strategies?focus=strategy36');
+   assert.equal(x.links[0].referrerPolicy,'no-referrer');
+   assert.ok(x.actions.includes('核对深市换手证据'));
+  }
+  assert.ok(!x.actions.includes('检验导入证据')&&!x.actions.includes('采集并检验所选股票'));
+  assert.ok(!x.opened);
+ }
+ const actual=mount(false,true);
+ assert.ok(actual.opened&&actual.actions.includes('检验导入证据')&&actual.actions.includes('采集并检验所选股票'));
+ assert.equal(actual.links.length,0);
+ assert.ok(!mount(false,false).opened);
+});

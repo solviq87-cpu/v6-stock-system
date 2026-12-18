@@ -168,6 +168,32 @@ function compileMarketClose(row,receipt,asOf,context){
     receipt.checkedAt<receipt.availableAt||receipt.checkedAt>asOf||!quoteSourceAllowsUse(row)||
     !finite(row.preClose)||row.preClose<=0||!finite(row.low)||!finite(row.high)||row.low<=0||
     row.low>row.price||row.high<row.price)return null;
+ return evaluateCloseInputs(row,receipt,asOf,id,date,context);
+}
+
+// Separate, opt-in retrospective path. A missing daily bar cannot qualify
+// for compileMarketClose. An original published tick can still evidence
+// individual predicates when the reported turnover matches official capital.
+function compileSzseTurnover(code,date,batch,roster,asOf){
+ if(!day(date)||!clock(asOf)||!clock(batch?.at)||batch.at>asOf||batch.at<close(date)+600000||
+    batch.at>=close(date)+9*3600000||!hash(batch.snapshotVersion)||roster?.day!==date||
+    !Array.isArray(batch.rows)||!usableRow(batch,undefined,asOf))return null;
+ const matches=batch.rows.filter(r=>r?.code===code);
+ if(matches.length!==1)return null;
+ const row=matches[0],{quoteRecordId,quoteUseEligibility,quoteSourceAllowsUse}=require('../core/quote-observation-view');
+ const id=quoteRecordId(row),view=quoteUseEligibility(row,batch.at);
+ if(!id||!quoteSourceAllowsUse(row)||row.quoteRecordId!=null&&row.quoteRecordId!==id||view.quoteStatus!=='recent-unverified'||view.missingReason!=null||
+    row.tradeDate!==date||!clock(row.quoteAt)||row.quoteAt<close(date)+600000||
+    !clock(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>batch.at||
+    ![row.preClose,row.price,row.low,row.high].every(x=>finite(x)&&x>0)||row.low>row.price||row.price>row.high||
+    !finite(row.pct)||Math.abs((row.price/row.preClose-1)*100-row.pct)>0.005001)return null;
+ const capital=require('../server/exchange-roster').quoteTurnover(roster,row,batch.at);
+ if(capital?.comparison!=='consistent'||!hash(capital.sourceHash))return null;
+ return evaluateCloseInputs(row,{publishedAt:batch.at,availableAt:capital.availableAt,checkedAt:asOf,
+   snapshotVersion:batch.snapshotVersion,turnoverStatus:capital.comparison,turnoverUnit:'percent',
+   turnover:row.turnover},asOf,id,date,null,capital);
+}
+function evaluateCloseInputs(row,receipt,asOf,id,date,context,capital){
  const proof={code:row.code,source:row.quoteSource,evidenceId:id,observedAt:row.quoteAt,
   receivedAt:row.receivedAt,availableAt:receipt.availableAt,recordedAt:receipt.checkedAt,observedThrough:date};
  const original={observedAt:row.quoteAt,availableAt:row.receivedAt,recordedAt:receipt.publishedAt,...row};
@@ -177,13 +203,14 @@ function compileMarketClose(row,receipt,asOf,context){
  if(receipt.turnoverStatus==='consistent'&&receipt.turnoverUnit==='percent'&&finite(receipt.turnover)&&
     receipt.turnover>=0&&row.turnover===receipt.turnover&&!row.turnoverConflict)
    features.turnoverPct={...proof,unit:'percent',value:receipt.turnover};
- const dailyVolume=closeVolumeEvidence(row,receipt,context);
+ const dailyVolume=capital?null:closeVolumeEvidence(row,receipt,context);
  if(dailyVolume)features.volumeRatio={...proof,unit:'ratio',value:dailyVolume.value,evidenceId:dailyVolume.evidenceId};
  const result=evaluateResearch36({stock:{code:row.code,features},asOf});
  return {...result,retrospective:true,canTrain:false,tradeDate:date,quoteRecordId:id,
   evidence:{...proof,priceBasis:row.priceBasis,snapshotVersion:receipt.snapshotVersion,historyReceivedAt:receipt.historyReceivedAt,
    price:row.price,preClose:row.preClose,high:row.high,low:row.low,turnoverStatus:receipt.turnoverStatus,
-   turnoverPct:features.turnoverPct?.value??null,dailyVolume},scope:'market-close',
-  limitation:'仅核对收盘研究条件。历史成交股数仅用于日量比，不以复权价格替代未复权历史。缺少输入的规则未判定。'};
+   turnoverPct:features.turnoverPct?.value??null,dailyVolume,
+   ...(capital?{capital,publishedAt:receipt.publishedAt}:{})},scope:capital?'szse-turnover':'market-close',
+  limitation:capital?'仅按归档报价核对三个研究字段。深交所股本仅复核换手率，价格来自腾讯单源。未核对日线，不用于即时信号。':'仅核对收盘研究条件。历史成交股数仅用于日量比，不以复权价格替代未复权历史。缺少输入的规则未判定。'};
 }
-module.exports={compileObservation,compileMarketClose};
+module.exports={compileObservation,compileMarketClose,compileSzseTurnover};

@@ -221,3 +221,17 @@ test('F21 both arms abstain when raw market declarations are withdrawn, conflict
   assert.ok(Object.values(w.arms).every(a=>a.buyFills===0&&a.markedReturnPct===null));
  }
 });
+
+test('an imported rule bundle cannot drop its own invalidation, conflicting symbol or availability clock',()=>{
+ const features={dailyReturnPct:proof(2,'percent')};
+ const evaluate=extra=>engine.evaluateResearch36({stock:{code,features,...extra},asOf:now});
+ for(const patch of [{retracted:true},{symbol:'000586'},{withdrawnAt:now-1},{synthetic:true},{quoteMode:'simulated'},
+   {availableAt:now+1},{recordedAt:now-5,availableAt:now},{priceKnownAt:now+1},{observedThrough:'2026-11-13'}])
+  assert.throws(()=>evaluate(patch),/身份、证据状态或时点/,JSON.stringify(patch));
+ assert.equal(evaluate({symbol:code,recordedAt:now}).evaluations.length,36);
+ const read=extra=>analyze({dailyReturnPct:proof(2,'percent',extra)}).evaluations.flatMap(x=>x.checks).find(x=>x.field==='dailyReturnPct');
+ for(const k of ['priceKnownAt','firstKnownAt']){
+  assert.equal(read({[k]:now-500}).pass,true);
+  for(const t of [now-499,now+1,now-1001,''])assert.equal(read({[k]:t}).pass,null,k);
+ }
+});

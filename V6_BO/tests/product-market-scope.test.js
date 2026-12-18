@@ -280,6 +280,31 @@ t=dict(schema=1,day=date,receivedAt=received,sources=sources,securities=members,
  assert.equal(exchangeTurnover(m,{...roster}),null);
  const q={code:'000586',quoteSource:'tencent',tradeDate:day,priceBasis:'unadjusted',price:10,quoteAt:end-9000,
   receivedAt:end,volumeUnit:'shares',volume:101,turnover:0.51};
+ const {compileSzseTurnover}=require('../src/strategy/research36-observation');
+ const tick={...q,high:10.1,low:9,preClose:9.5,pct:5.26,canTrade:true,quoteFreshness:'recent-unverified',quoteMode:'public-live-unverified'};
+ const batch={rows:[tick],at:end,snapshotVersion:'b'.repeat(64)};
+ const run=(b,r=roster)=>compileSzseTurnover(q.code,day,b,r,end+1000);
+ const result=run(batch);
+ assert.equal(result?.scope,'szse-turnover');
+ assert.equal(result.evidence.capital.recomputedTurnover,0.51);
+ assert.equal(result.evaluations.find(r=>r.id==='turnover').status,'not_matched');
+ assert.equal(result.canTrade||result.canNotify||result.canTrain,false);
+ assert.equal(run(batch,{...roster}),null);
+ for(const patch of [{rows:[tick,tick]},{at:end+1001},{retracted:true},{snapshotVersion:null}])
+  assert.equal(run({...batch,...patch}),null,JSON.stringify(patch));
+ for(const patch of [{quoteAt:end-15001},{receivedAt:end+1},{symbol:'300001'},{canTrade:false},{status:'retracted'},
+   {quoteRecordId:'other'},{quoteSource:'sina'},{pct:5.31},{tradeDate:'2026-12-03'},{volumeUnit:'lots'},
+   {priceBasis:'qfq'},{preClose:0},{turnover:0.5},{turnoverUnit:'ratio'},{turnoverConflict:true}])
+  assert.equal(run({...batch,rows:[{...tick,...patch}]}),null,JSON.stringify(patch));
+ const ui=fs.readFileSync(path.resolve(__dirname,'../public/nova/research.js'),'utf8');
+ const validate=Function(ui.slice(ui.indexOf('function validateRuleClose('),ui.indexOf('function strategies(ctx)'))+';return validateRuleClose;')();
+ const check=r=>validate({ok:true,result:r},q.code,day,'szse-turnover');
+ assert.equal(check(result).result,result);
+ assert.throws(()=>validate({ok:true,result},q.code,day));
+ for(const change of [r=>r.evidence.capital.floatShares*=2,r=>r.evidence.publishedAt++,r=>r.evidence.capital.canTrade=true,
+   r=>r.matched++,r=>r.evaluations.find(x=>x.id==='turnover').checks[0].value++,r=>r.evidence.capital.code='300001']){
+   const copy=structuredClone(result);change(copy);assert.throws(()=>check(copy));
+ }
  const agg=rows=>quoteCounts(roster,rows,end).measurements[0]?.szseTurnover;
  assert.equal(agg([q]).consistent,1);
  assert.equal(agg([q,{...q,code:'300001',volume:0}]).zeroVolume,1);

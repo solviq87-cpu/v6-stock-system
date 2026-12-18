@@ -123,6 +123,21 @@ function compareShares(capital,volumeShares,turnover,availableAt){
     availableAt:Math.max(availableAt,capital.receivedAt),canTrade:false,canNotify:false,canTrain:false};
 }
 
+// One issued close quote and the same verified SZSE workbook as the
+// market summary. A float-share comparison does not validate a vendor price.
+function quoteTurnover(roster,row,batchAt){
+ const cap=szseCapital(roster,row?.code,row?.tradeDate,batchAt);
+ if(!cap||row.quoteSource!=='tencent'||row.priceBasis!=='unadjusted'||row.imported)return null;
+ return compareQuoteShares(cap,row,quoteMeasureFields(row),batchAt);
+}
+function compareQuoteShares(cap,row,m,batchAt){
+ if(!Number.isSafeInteger(m.volumeShares)||m.volumeShares<=0||m.volumeUnitConflict||
+    row.halt||row.suspended||row.tradable===false||row.turnoverConflict||
+    row.turnoverUnit!=null&&!['percent','%'].includes(row.turnoverUnit)||
+    !Number.isFinite(row.turnover)||row.turnover<0)return null;
+ return compareShares(cap,m.volumeShares,row.turnover,batchAt);
+}
+
 function observeSzseClose(roster,summary,row,m,batchAt){
  if(summary.provider!=='tencent'||row.tradeDate!==roster.day||row.priceBasis!=='unadjusted'||
     row.symbol!=null&&row.symbol!==row.code||row.quoteAt<Date.parse(roster.day+'T15:00:00+08:00')||
@@ -134,11 +149,7 @@ function observeSzseClose(roster,summary,row,m,batchAt){
     observed:0,consistent:0,different:0,zeroVolume:0,unavailable:0};
  out.observed++;
  if(m.volumeShares===0&&!m.volumeUnitConflict){out.zeroVolume++;return;}
- if(!Number.isSafeInteger(m.volumeShares)||m.volumeShares<=0||m.volumeUnitConflict||
-    row.halt||row.suspended||row.tradable===false||row.turnoverConflict||
-    row.turnoverUnit!=null&&!['percent','%'].includes(row.turnoverUnit)||
-    !Number.isFinite(row.turnover)||row.turnover<0){out.unavailable++;return;}
- const check=compareShares(cap,m.volumeShares,row.turnover,batchAt);
+ const check=compareQuoteShares(cap,row,m,batchAt);
  if(check)out[check.comparison]++;else out.unavailable++;
 }
 
@@ -372,4 +383,4 @@ function createExchangeRoster(app){
  }
  return {forDay,refresh,display};
 }
-module.exports={exchangeTurnover,baseCounts,createExchangeRoster,reconcile,readRoster,quoteCounts,createListingSupplement,announcementSummary};
+module.exports={quoteTurnover,exchangeTurnover,baseCounts,createExchangeRoster,reconcile,readRoster,quoteCounts,createListingSupplement,announcementSummary};

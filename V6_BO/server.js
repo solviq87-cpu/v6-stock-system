@@ -28180,20 +28180,29 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if(!requireEditor(res,req.__tok,req))return;
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
     if(req.method!=='POST')return reply(405,{ok:false,error:'仅允许POST'});
+    // This endpoint can start a real acquisition and persist a diagnostic.
+    // The JSON body is the only selection. Reject a second identity or a
+    // second selection before taking a worker slot or touching the archive.
+    const credentials=u.searchParams.getAll('token');
+    if(credentials.length>1||credentials.some(t=>t!==req.__tok)||
+       [...u.searchParams.keys()].some(k=>k!=='token'))
+      return reply(400,{ok:false,error:'采集仅接受同一会话及正文中的研究参数'});
     if(Buffer.byteLength(body||'','utf8')>64*1024)return reply(413,{ok:false,error:'研究参数超过64KB'});
     let input;
     try{
       const b=JSON.parse(body||'{}');
       if(!b||typeof b!=='object'||Array.isArray(b)||Object.keys(b).some(k=>!['symbol','provider','historyDays','config'].includes(k))||
-        typeof b.symbol!=='string'||!/^\d{6}$/.test(b.symbol||'')||!['auto','eastmoney','tencent'].includes(b.provider??'auto')||
-        !Number.isSafeInteger(b.historyDays??120)||(b.historyDays??120)<27||(b.historyDays??120)>500)throw Error();
+        b.historyDays!==undefined&&(!Number.isSafeInteger(b.historyDays)||b.historyDays<27)||
+        b.config===null||b.provider!==undefined&&(typeof b.provider!=='string'||!b.provider))throw Error();
       require('./src/strategy/research36').settings(b.config??{});
       input={symbol:b.symbol,provider:b.provider??'auto',historyDays:b.historyDays??120,includeContext:true,includeFinancials:true,research36Config:b.config??{}};
+      require('./src/core/stock-observation-research').validateOptions(input);
     }catch{return reply(422,{ok:false,error:'股票、来源、长度或研究配置无效'});}
     // One bounded existing worker owns capture, provider budgets and immutable archives.
     return require('./src/server/stock-observation-job').runStockObservationJob(input,stockObservationOptions(),
       {authorize:()=>isEditorReq(req,req.__tok)})
-      .then(result=>reply(result.ok?200:result.httpStatus||422,result));
+      .then(result=>reply(result.ok?200:result.httpStatus||422,
+        result.ok?{...result,requestedSymbol:input.symbol}:result));
   }
   if(p==='/api/research/strategy36'){
     res.setHeader('Cache-Control','no-store');
@@ -28204,13 +28213,24 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       return reply(400,{ok:false,error:'请使用同一会话核对研究结果'});
     const research=require('./src/strategy/research36');
     const params=u.searchParams;
-    if([...params.keys()].some(k=>k!=='token'&&(req.method!=='GET'||!['symbol','date'].includes(k)||params.getAll(k).length!==1)))
+    if([...params.keys()].some(k=>k!=='token'&&(req.method!=='GET'||!['symbol','date','basis'].includes(k)||params.getAll(k).length!==1)))
       return reply(400,{ok:false,error:'无法识别或重复的研究参数'});
-    if(req.method==='GET'&&(params.has('symbol')||params.has('date'))){
+    if(req.method==='GET'&&(params.has('symbol')||params.has('date')||params.has('basis'))){
       const code=params.get('symbol'),day=params.get('date');
       if(!/^\d{6}$/.test(code||'')||!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||
          !paperAuthorityCalendar.isOpen(day)||Date.parse(day+'T15:10:00+08:00')>Date.now())
         return reply(400,{ok:false,error:'请同时选择六位证券代码和已收盘交易日'});
+      if(params.has('basis')){
+        if(params.get('basis')!=='szse-turnover'||!/^[03]/.test(code))
+          return reply(400,{ok:false,error:'深市换手核对仅支持深圳 A 股及已收盘交易日'});
+        try{
+          const roster=exchangeRoster.forDay(day);
+          const result=require('./src/strategy/research36-observation').compileSzseTurnover(code,day,
+            {rows:S.stocks,at:S.stocksAt,snapshotVersion:S.stocksVersion},roster,Date.now());
+          if(!result)return reply(422,{ok:false,code,tradeDate:day,error:'缺少同日合格快照，或成交股数与深交所流通股本无法核对，本次未运行'});
+          return reply(200,{ok:true,result});
+        }catch{return reply(503,{ok:false,code,tradeDate:day,error:'深市换手核对暂不可用，未触发新采集'});}
+      }
       // An explicit, local review. Never refresh a provider or save an
       // observation as a consequence of opening a read-only research card.
       return (async()=>{

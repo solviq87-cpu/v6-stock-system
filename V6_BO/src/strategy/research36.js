@@ -49,14 +49,16 @@ function declaredProofProblem(p,code,asOf){
  if(Object.hasOwn(p,'observedThrough')){
   const d=p.observedThrough;
   if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d))||
-     new Date(d).toISOString().slice(0,10)!==d||Date.parse(d+'T00:00:00+08:00')>Math.min(asOf,p.recordedAt))
+     new Date(d).toISOString().slice(0,10)!==d||Date.parse(d+'T00:00:00+08:00')>Math.min(asOf,p.recordedAt??asOf))
     return '观察截止日无效或晚于原证据';
  }
  if(p.revisedAt!=null&&(!clock(p.revisedAt)||p.revisedAt<p.observedAt||p.revisedAt>p.availableAt||
     p.revisedAt>p.recordedAt||p.revisedAt>asOf))return '修订时点无效或未覆盖';
  if(p.expiresAt!=null&&(!clock(p.expiresAt)||p.expiresAt<=asOf))return '证据超过有效期限';
- for(const k of ['sourceTimestamp','knownAt','firstKnownAt','receivedAt','retrievedAt']){
+ for(const k of ['sourceTimestamp','knownAt','firstKnownAt','priceKnownAt','receivedAt','retrievedAt']){
   if(p[k]==null)continue;
+  if((k==='priceKnownAt'||k==='firstKnownAt')&&p.availableAt!=null&&p[k]>p.availableAt)
+   return '首次可知时点晚于声明可得时点';
   if(!clock(p[k])||p[k]>asOf||p[k]>p.recordedAt||k!=='sourceTimestamp'&&p[k]<p.observedAt||k==='sourceTimestamp'&&p[k]>p.observedAt)return '附加证据时点无效或冲突';
  }
  return null;
@@ -131,6 +133,11 @@ function technicalFeatures(stock,asOf){
 }
 function evaluateResearch36({stock,asOf,config={}}={}){
  if(!plain(stock)||typeof stock.code!=='string'||!/^\d{6}$/.test(stock.code)||!clock(asOf))throw Error('需要六位股票代码及明确研究时点');
+ // An imported bundle cannot shed a declared withdrawal, future receipt
+ // or conflicting identity by projecting only its otherwise valid features.
+ const clocks=[stock.observedAt,stock.availableAt,stock.recordedAt].filter(t=>t!=null);
+ if(clocks.some((t,i)=>!clock(t)||t>asOf||i&&t<clocks[i-1])||declaredProofProblem(stock,stock.code,asOf))
+  throw Error('研究标的身份、证据状态或时点不一致');
  if(stock.features!==undefined&&!plain(stock.features))throw Error('字段证据必须为对象');
  const strategies=settings(config),features={...technicalFeatures(stock,asOf),...(stock.features||{})};
  const evaluations=strategies.map(s=>{
