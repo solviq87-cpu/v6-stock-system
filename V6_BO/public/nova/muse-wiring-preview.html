@@ -26,6 +26,7 @@
 <section><h2>423条模块05/03/01/02字段视图</h2><button id="b13">查询 state/diag 字段视图</button><p id="meta13">FD字段148条按交接契约逐项展示，缺失显 —、真零保留；池状态区分未运行/未判/未知/零命中/锁定/缺档/日期不一致，残留代码不展示。</p><div id="o13"></div></section>
 <section><h2>423条模块06雷达板块/09复盘学习字段视图</h2><button id="b14">查询雷达接收/选股复盘字段</button><p id="meta14">06共48条、09共45条编号已加载；FD字段逐项展示，缺失显 —；写路由不自动调用，编辑路由查看者失败如实不吞错。</p><div id="o14"></div></section>
 <section><h2>423条模块11稳定安全/10 UI双端/07模拟盘风险字段视图</h2><button id="b15">查询持仓/身份状态字段</button><p id="meta15">11共55条、10共26条、07共20条编号已加载；敏感值不显示原值，缺失显 —，写路由不自动调用。</p><div id="o15"></div></section>
+<section><h2>423条模块08通知/12验收交付与四态总清单</h2><button id="b16">查询推送记录字段</button><p id="meta16">08共8条、12共4条；全423四态：已完成视图层306/待验证28/待后台89/未开发0，剩余117。受理/拒绝/超时/未知/确认分列，未知不算成功。</p><div id="o16"></div></section>
 <section><h2>40卡注册表（105路由/268字段）</h2>
 <input id="kw" placeholder="搜索卡名/编号/路由"><select id="pri"><option value="">全部优先级</option><option>P0</option><option>P1</option><option>P2</option></select>
 <select id="bst"><option value="">全部绑定状态</option><option value="confirmed">已确认</option><option value="partial">部分确认</option><option value="pending">待后台确认</option><option value="local">本地偏好</option></select>
@@ -45,6 +46,7 @@ import {createPreviewSession} from './muse-wiring-batch12.mjs';
 import {fieldView as fieldView13,MODULE05_FIELDS,MODULE03_FIELDS,MODULE01_FIELDS,MODULE02_FIELDS,poolStateView,matchesView,diagView as diagView13,stateView,fastMovesView} from './muse-wiring-batch13.mjs';
 import {MODULE06_IDS,MODULE09_IDS,MODULE06_FIELDS,MODULE09_FIELDS,receiverView,capitalPolicyView,reviewView,learningView,radarView} from './muse-wiring-batch14.mjs';
 import {MODULE11_IDS,MODULE10_IDS,MODULE07_IDS,MODULE11_FIELDS,MODULE07_FIELDS,holdingsView,lockView} from './muse-wiring-batch15.mjs';
+import {MODULE08_IDS,MODULE12_IDS,MODULE08_FIELDS,pushLogView} from './muse-wiring-batch16.mjs';
 import {strategyStatsView,strategyDashboardView,competitionView,ruleEvidenceView,fourteenEvidenceView,klineFieldView,routeErrorView} from './muse-wiring-module04.mjs';
 const b10sess=createPreviewSession();
 const client=createClient({onUnauthorized:()=>{b10sess.invalidate('logout');sessionRole=null;if(typeof o10!=='undefined')o10.innerHTML='';meta1.textContent='未登录或授权失效（401），请先在正式入口登录';}});
@@ -260,4 +262,9 @@ document.getElementById('b15').onclick=async()=>{const render=(t,rows)=>'<h3>'+e
   o15.innerHTML=render('模块07持仓FD',fieldView13(h,MODULE07_FIELDS.filter(f=>f.method==='GET')))+'<p>持仓行='+hv.count+' capital='+escapeHtml(hv.capital)+' canTrade='+escapeHtml(hv.canTrade)+'</p>'+render('模块11身份FD',fieldView13(l,MODULE11_FIELDS.filter(f=>f.method==='GET'&&f.route==='/api/lock/status')))+'<p>role='+escapeHtml(lv.role)+' boundPhone='+escapeHtml(lv.boundPhone)+' appVer='+escapeHtml(lv.appVer)+'</p>';
  }catch(e){o15.innerHTML='<p>查询失败如实显示：'+escapeHtml(e?.message||e)+'</p>';}
  meta15.textContent='模块11编号'+MODULE11_IDS.length+'条、10编号'+MODULE10_IDS.length+'条、07编号'+MODULE07_IDS.length+'条；未实测真实回包不冒充完成。';};
+document.getElementById('b16').onclick=async()=>{const o16=document.getElementById('o16');const meta16=document.getElementById('meta16');
+ try{const pl=await client.get('/api/push-log');const v=pushLogView(pl||{});
+  o16.innerHTML='<p>行='+v.rowCount+' count='+escapeHtml(v.count)+' shown='+escapeHtml(v.shown)+' sentToday='+escapeHtml(v.sentToday)+' tally='+escapeHtml(JSON.stringify(v.tally))+' countMismatch='+v.countMismatch+'</p>';
+ }catch(e){o16.innerHTML='<p>推送记录查询失败如实显示（编辑路由查看者可能无权）：'+escapeHtml(e?.message||e)+'</p>';}
+ meta16.textContent='模块08编号'+MODULE08_IDS.length+'条、12编号'+MODULE12_IDS.length+'条；四态总清单见第十六批凭据，未实测不冒充。';};
 </script></body></html>
