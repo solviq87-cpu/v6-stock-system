@@ -1,5 +1,5 @@
 import { classifyState, STATE_LABELS } from './muse-wiring-batch1.mjs';
-import { payloadRejection } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 import { extractRows } from './muse-wiring-cards.mjs';
 import { stripSensitive } from './muse-wiring-sensitive.mjs';
 
@@ -223,9 +223,11 @@ export function learningBoard(payloadByRoute) {
 }
 
 export function marketOverview(statePayload, digestPayload) {
-  const bad = !!payloadRejection(statePayload);
-  const state = isObject(statePayload) && !bad ? statePayload : {};
-  const digest = isObject(digestPayload) ? digestPayload : {};
+  // 第八轮视图层：模拟回包不透传指数/情绪报 ok，标 simulated 且数据清空。
+  const sim = simulatedMarker(statePayload) || simulatedMarker(digestPayload);
+  const bad = !!payloadRejection(statePayload) || !!payloadRejection(digestPayload);
+  const state = isObject(statePayload) && !bad && !sim ? statePayload : {};
+  const digest = isObject(digestPayload) && !bad && !sim ? digestPayload : {};
   const dashboard = isObject(state.dashboard) ? state.dashboard : {};
   const currentQuote = isObject(state.currentQuote) ? state.currentQuote : {};
 
@@ -236,12 +238,12 @@ export function marketOverview(statePayload, digestPayload) {
       : [];
 
   return {
-    state: bad ? 'error' : statePayload == null ? 'missing' : 'ok',
-    indices: bad ? [] : indices,
-    mood: bad ? null : dashboard.mood ?? digest.mood ?? null,
-    tradeDate: currentQuote.tradeDate ?? null,
-    snapshotDay: state.snapshotDay ?? digest.snapshotDay ?? null,
-    sessionRole:
+    state: sim ? 'simulated' : bad ? 'error' : statePayload == null ? 'missing' : 'ok',
+    indices: bad || sim ? [] : indices,
+    mood: bad || sim ? null : dashboard.mood ?? digest.mood ?? null,
+    tradeDate: bad || sim ? null : currentQuote.tradeDate ?? null,
+    snapshotDay: bad || sim ? null : state.snapshotDay ?? digest.snapshotDay ?? null,
+    sessionRole: bad || sim ? null :
       state.sessionRole ??
       dashboard.sessionRole ??
       digest.sessionRole ??
@@ -250,20 +252,21 @@ export function marketOverview(statePayload, digestPayload) {
 }
 
 export function analyzeView(payload, expect = {}) {
+  const sim = simulatedMarker(payload);
   const bad = !!payloadRejection(payload);
-  const value = isObject(payload) && !bad ? payload : {};
-  const identityBad = expect.code != null &&
+  const value = isObject(payload) && !bad && !sim ? payload : {};
+  const identityBad = !sim && expect.code != null &&
     (value.code == null || String(value.code) !== String(expect.code));
 
   return {
-    state: bad ? 'error' : identityBad ? 'identity_mismatch'
+    state: sim ? 'simulated' : bad ? 'error' : identityBad ? 'identity_mismatch'
       : value.code == null ? 'missing' : 'ok',
-    code: identityBad ? null : value.code ?? null,
-    name: value.name ?? null,
-    price: value.price ?? null,
-    pct: value.pct ?? null,
-    asOf: value.asOf ?? null,
-    ma: value.ma ?? null
+    code: sim || identityBad ? null : value.code ?? null,
+    name: sim ? null : value.name ?? null,
+    price: sim ? null : value.price ?? null,
+    pct: sim ? null : value.pct ?? null,
+    asOf: sim ? null : value.asOf ?? null,
+    ma: sim ? null : value.ma ?? null
   };
 }
 
@@ -291,7 +294,7 @@ export function createSearchSession() {
     },
 
     select(item, sourceCard) {
-      const value = isObject(item) ? item : {};
+      const value = isObject(item) && !simulatedMarker(item) ? item : {};
       const rawCode = value.code;
       const code =
         (typeof rawCode === 'string' || typeof rawCode === 'number') &&

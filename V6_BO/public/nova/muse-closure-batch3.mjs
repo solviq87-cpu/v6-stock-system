@@ -13,10 +13,10 @@ import { CARD_REGISTRY, FIELD_BINDINGS } from './muse-wiring-registry.mjs';
 import { planCardQuery } from './muse-wiring-cards.mjs';
 import { permissionFor } from './muse-wiring-permissions.mjs';
 import { validateFieldValue, validateFieldSet } from './muse-wiring-field-semantics.mjs';
-import { planWrite, WRITE_READBACK_ROUTES } from './muse-wiring-write.mjs';
+import { planWrite, writeVerification, WRITE_READBACK_ROUTES } from './muse-wiring-write.mjs';
 import { businessRejection, strictReadbackMatch } from './muse-wiring-runtime.mjs';
 import { stripSensitive } from './muse-wiring-sensitive.mjs';
-import { validateEnvelope, writePostcondition } from './muse-wiring-envelope.mjs';
+import { validateEnvelope } from './muse-wiring-envelope.mjs';
 
 const cardById = new Map(CARD_REGISTRY.map(c => [c.id, c]));
 const getPath = (obj, path) => String(path).split('.').reduce(
@@ -160,7 +160,8 @@ export function createIsolatedWriteLoop({ apply, readback } = {}) {
             outcome = { ok: false, state: 'rejected', reason: 'ack 无正向证据/业务拒绝，不报成功' };
           } else {
             const back = await readback(WRITE_READBACK_ROUTES[route] || route, clone(frozenBody));
-            const post = writePostcondition(route, frozenBody, back, { ack: applied });
+            // H1 隔离写闭环与 executeWrite 共用 writeVerification overlay
+            const post = writeVerification(route, frozenBody, back, applied);
             outcome = businessRejection(back) || !post.ok ||
               !(strictReadbackMatch(frozenBody, back) || post.sufficient === true)
               ? { ok: false, state: 'readback-mismatch', reason: '回读不一致，不报成功' }

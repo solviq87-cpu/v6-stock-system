@@ -56,6 +56,13 @@ export function isSensitiveKey(key) {
   if (SENSITIVE_PARTS.has(joined) || SENSITIVE_PARTS.has(joinedAlt) ||
       joined === 'key' || joined === 'pass') return true;
   if (/passcode|accountnumber|creditcard|iban|magiclink|decryptionkey|keyfile|fullname|dateofbirth|taxid|nationalid|apikey|sharecode|boundphone|accesskey|privatekey|sessionid|verificationcode|otpcode|authcode|webhookurl|encryptionkey|masterkey|licensekey|sshkey|refreshtoken|homeaddress|realname|passport|openid|unionid|socialsecurity/.test(joined)) return true;
+  // 第九轮 H5：*Key 加密语境复合键与 key 材料类（sortKey/cacheKey/
+  // primaryKey 等业务键不入表，monkey/keyboard 单词不误杀）
+  if (/keystore|keymaterial|encryptionmaterial|cryptomaterial|keypair|keyblob/.test(joined)) return true;
+  if (/(gpg|pgp|tls|ssl|cert|certificate|wallet|encryption|decryption|signing|vault|activation|rsa|aes|hmac|seed|mnemonic|credential|session|auth|device|host|client|server|user|account|recovery|backup)key/.test(joined)) return true;
+  if (/key(material|store|pair|file|data|blob|bytes|pem|der)/.test(joined)) return true;
+  if (parts.includes('material') &&
+      parts.some((p) => ['key', 'encryption', 'crypto', 'secret', 'credential'].includes(p))) return true;
   if (/(token|secret|password|phone|email|credential)s?$/.test(joined)) return true;
   return parts.some((p) => SENSITIVE_PARTS.has(p) || SENSITIVE_PARTS.has(p.replace(/s$/, '')));
 }
@@ -100,6 +107,8 @@ export function redactText(value) {
     '$1$2•••',
   );
   s = s.replace(/\b(recovery|backup|security|login|confirmation|authenticator|verification|one[\s_-]?time)[\s_-]?code\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi, '$1 code$2•••');
+  // 第九轮 H5：*Key/key 材料类文本标签
+  s = s.replace(/\b((?:gpg|pgp|tls|ssl|cert|certificate|wallet|encryption|decryption|signing|master|ssh|license|activation|vault)[\s_-]?key|key[\s_-]?(?:material|store|pair|file|blob)|encryption[\s_-]?material)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi, '$1$2•••');
   s = s.replace(/\b(recovery|backup|security|login|confirmation|authenticator) code(\s+)\S+/gi, '$1 code$2•••');
   // 中文标签形态：密码/验证码/密钥/令牌/身份证号等后整值抹除（致命项）
   s = s.replace(/(密码|口令|验证码|校验码|通行码|密匙|密钥|秘钥|令牌|身份证号?|证件号码|证件号|银行卡号?|社保号?|护照号?|手机号|手机号码|电话号码|联系电话|邮箱|电子邮件|家庭住址|居住地址|住址|真实姓名|姓名|出生年月|私钥|授权码|动态码|安全码|账号|账户号码|微信号|支付宝账号|短信码|密保问题|联系方式)(\s*[:：=是为]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/g, '$1$2•••');
@@ -175,6 +184,25 @@ export function maskSensitiveValue(value) {
   return '已绑定（脱敏）';
 }
 
+// 键位秘密判定（第九轮 H5，普通对象与 Map 共用）：键本身是秘密值
+// （邮箱/手机/卡号/令牌形态、长 hex、uuid、长随机串）时键也要脱敏，
+// 不能只脱敏值把秘密留在键位。股票代码/短业务键不受影响。
+export function isSecretLikeKey(key) {
+  const ks = String(key);
+  if (isSensitiveKey(key)) return true;
+  if (redactText(ks) !== ks) return true;
+  if (/^[0-9a-fA-F]{16,}$/.test(ks)) return true; // hex 键（md5/sha/随机 hex）
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ks)) return true;
+  if (/^[A-Za-z0-9][A-Za-z0-9_-]{11,}$/.test(ks) && /[A-Za-z]/.test(ks) &&
+      /\d/.test(ks) &&
+      // 全大写+数字（FAKESECRET123 形）或长混合随机串；camelCase 业务键
+      // （pattern6Count 形，含小写且较短）不误杀
+      ((/[A-Z]/.test(ks) && !/[a-z]/.test(ks)) ||
+       (ks.length >= 20 && /[A-Z]/.test(ks) && /[a-z]/.test(ks)) ||
+       (ks.length >= 20 && /[-_]/.test(ks)))) return true;
+  return false;
+}
+
 // 结构剥离：敏感键整键删除（持久化/视图模型用），递归处理数组与嵌套对象，防循环。
 export function stripSensitive(value, seen = new WeakSet(), depth = 0) {
   if (typeof value === 'string') return redactText(value);
@@ -194,13 +222,8 @@ export function stripSensitive(value, seen = new WeakSet(), depth = 0) {
     if (value instanceof Date) return new Date(value.getTime());
     if (value instanceof Map)
       return [...value.entries()].map(([k, v]) => {
-        // Map 键本身是敏感值（邮箱/卡号/令牌形态/长随机串）时键也要脱敏，
-        // 不能只脱敏值把秘密留在键位。
         const ks = String(k);
-        const secretLikeKey = isSensitiveKey(k) || redactText(ks) !== ks ||
-          (/^[A-Za-z0-9][A-Za-z0-9_-]{11,}$/.test(ks) && /[A-Za-z]/.test(ks) &&
-           /\d/.test(ks) && (/[A-Z]/.test(ks) || /[-_]/.test(ks)));
-        return [secretLikeKey ? '•••' : stripSensitive(ks, seen, depth + 1),
+        return [isSecretLikeKey(k) ? '•••' : stripSensitive(ks, seen, depth + 1),
           isSensitiveKey(k) ? '•••' : stripSensitive(v, seen, depth + 1)];
       });
     if (value instanceof Set)
@@ -217,8 +240,11 @@ export function stripSensitive(value, seen = new WeakSet(), depth = 0) {
         if (!isPresenceFlag(k, v)) continue;
         out[k] = v; continue;
       }
-      let v; try { v = value[k]; } catch { out[k] = '•••'; continue; }
-      out[k] = stripSensitive(v, seen, depth + 1);
+      // 第九轮 H5：普通对象键位秘密（{<令牌/邮箱/hex>: v}）键掩码，
+      // 与 Map 同口径；值仍递归剥离。
+      const outKey = isSecretLikeKey(k) ? '•••' : k;
+      let v; try { v = value[k]; } catch { out[outKey] = '•••'; continue; }
+      out[outKey] = stripSensitive(v, seen, depth + 1);
     }
     seen.delete(value);
     return out;

@@ -119,7 +119,26 @@ export function classifyState({
     return 'ok';
   }
 
-  if (Array.isArray(data) && simulatedMarker(data)) return 'simulated';
+  if (Array.isArray(data)) {
+    // 第八轮：数组载荷与对象同口径——拒绝/模拟行不报 ok（此前仅查模拟，
+    // [{ok:false,error}] 数组报正常）；期望代码/日期同样核行身份。
+    if (simulatedMarker(data)) return 'simulated';
+    const rej = payloadRejection(data);
+    if (rej) return rej === 'locked' ? 'permission' : rej === 'stale' ? 'stale' : 'error';
+    if (expectCode != null && expectCode !== '') {
+      const codes = data.filter((r) => r && typeof r === 'object')
+        .map((r) => r.code ?? r.symbol).filter((c) => c != null);
+      if (!codes.length) return 'missing';
+      if (!codes.some((c) => String(c) === String(expectCode))) return 'error';
+    }
+    if (expectDate != null && expectDate !== '') {
+      const days = data.filter((r) => r && typeof r === 'object')
+        .map((r) => r.tradeDate ?? r.day ?? r.date).filter((d) => d != null);
+      if (!days.length) return 'missing';
+      if (!days.some((d) => String(d).slice(0, 10) === String(expectDate).slice(0, 10)))
+        return 'stale';
+    }
+  }
   if (dataObj) {
     if (simulatedMarker(dataObj)) return 'simulated';
     if (payloadRejection(dataObj)) {

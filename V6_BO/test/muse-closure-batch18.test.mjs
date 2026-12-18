@@ -225,13 +225,13 @@ test('H3 pipeline 旧池/旧账/超量证据/锁定账户/无code持仓不 candi
     dataDay: '2026-12-18', targetDay: '2026-12-18', isTradingDay: true, minutes: 600,
     quotes: [{ code: '600000', price: 10, prevClose: 9.9, at: NOW - 2000, source: 'src-a' },
       { code: '600000', price: 10.01, prevClose: 9.9, at: NOW - 1000, source: 'src-b' }],
-    pools: { '系统精选': { rows: [{ code: '600000', price: 10 }] } },
+    pools: { '系统精选': { date: '2026-12-18', rows: [{ code: '600000', price: 10, date: '2026-12-18' }] } },
     bars: [{ code: '600000', date: '2026-12-17', open: 9.8, high: 10.1, low: 9.7, close: 10, volume: 1000 }],
     patterns: ev('P', 6), fourteen: ev('F', 14), rules36: ev('R', 36),
     radar: [{ code: '600000', type: 'surge', at: NOW - 3000 }],
     ledgerA: ledger, ledgerB: JSON.parse(JSON.stringify(ledger)),
     positions: [{ code: '600000', qty: 1000, cost: 9, date: '2026-12-17' }],
-    account: { verified: true, locked: false } });
+    account: { accountId: 'A', verified: true, locked: false } });
   assert.equal(runPipeline(base()).verdict.status, 'candidate');
   const oldPool = base(); oldPool.pools = { '系统精选': { date: '2020-01-02', rows: [{ code: '600000', date: '2020-01-02' }] } };
   assert.notEqual(runPipeline(oldPool).verdict.status, 'candidate');

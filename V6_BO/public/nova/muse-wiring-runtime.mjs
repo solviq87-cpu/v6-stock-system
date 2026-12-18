@@ -1,11 +1,11 @@
 // 统一运行时：权限真源/请求层/持久化/写回读/takeover绑定分发（五级否决整改）
 import * as T1 from './takeover-01.mjs';import * as T2 from './takeover-02.mjs';import * as T3 from './takeover-03.mjs';
-import { payloadRejection } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 import * as T4 from './takeover-04.mjs';import * as T5 from './takeover-05.mjs';import * as T6 from './takeover-06.mjs';
 import {permissionFor,normalizeRole,EDIT_ONLY_ROUTES,READ_ONLY_ROUTES,WRITE_ROUTES} from './muse-wiring-permissions.mjs';
 import {stripSensitive,redactText} from './muse-wiring-sensitive.mjs';
 import {semanticHandlerFor,semanticDistribution329,levelFor329,handlerCountsOf,audit1229,HIGH_RISK_MODULES} from './muse-wiring-semantics.mjs';
-import {validateEnvelope,semanticsEntryGate,executorSessionGate,writePostcondition,createSessionTrustAuthority,idempotencyScope,retainIdempotencyKey,settleIdempotencyKey} from './muse-wiring-envelope.mjs';
+import {validateEnvelope,semanticsEntryGate,executorSessionGate,createSessionTrustAuthority,idempotencyScope,retainIdempotencyKey,settleIdempotencyKey} from './muse-wiring-envelope.mjs';
 export {validateEnvelope,semanticsEntryGate,executorSessionGate,createSessionTrustAuthority};
 export {semanticDistribution329,audit1229,HIGH_RISK_MODULES};
 export {permissionFor,normalizeRole,EDIT_ONLY_ROUTES,READ_ONLY_ROUTES,WRITE_ROUTES,stripSensitive};
@@ -30,10 +30,25 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
   if(!client||typeof client.api!=='function')throw new TypeError('client.api必须为函数');
   const myGen=opts.generation??gen;
   if(myGen!==gen){const e=new Error('stale-generation');e.code='STALE';throw e;}
-  const headerKey=opts.headers&&typeof opts.headers==='object'
-   ?JSON.stringify(Object.entries(opts.headers).map(([k,v])=>[String(k).toLowerCase(),String(v)]).sort()):'';
-  const key=[method,route,opts.role,myGen,JSON.stringify(opts.body??null),headerKey].join(' ');
-  if(method==='GET'&&!opts.signal&&inflight.has(key))return inflight.get(key);
+  // H2 去重键：Headers 实例/数组对/Map 头同口径归一（Object.entries 对
+  // Headers 为空曾致不同 Authorization 串户）；opts.accountId 等身份字段
+  // 入键；body 规范编码区分 Map/Set/Date/-0；头形态不可归一则不去重。
+  const headerKey=(()=>{const h=opts.headers;if(h==null)return '';
+   try{
+    if(typeof h.forEach==='function'&&typeof h.get==='function'){const a=[];h.forEach((v,k)=>a.push([String(k).toLowerCase(),String(v)]));return JSON.stringify(a.sort());}
+    if(h instanceof Map)return JSON.stringify([...h.entries()].map(([k,v])=>[String(k).toLowerCase(),String(v)]).sort());
+    if(Array.isArray(h))return JSON.stringify(h.map(pr=>[String(pr?.[0]).toLowerCase(),String(pr?.[1])]).sort());
+    if(typeof h==='object'&&(Object.getPrototypeOf(h)===Object.prototype||Object.getPrototypeOf(h)===null))
+     return JSON.stringify(Object.entries(h).map(([k,v])=>[String(k).toLowerCase(),String(v)]).sort());
+    return null;
+   }catch{return null;}})();
+  const identityKey=idempotencyScope('identity','',{accountId:opts.accountId??null,
+   actor:opts.actor??null,sub:opts.sub??null,userId:opts.userId??null,
+   tenantId:opts.tenantId??null,sessionSub:opts.session?.sub??null,
+   sessionSid:opts.session?.sid??null,query:opts.query??null,params:opts.params??null});
+  const key=headerKey===null?null:JSON.stringify([method,route,opts.role,myGen,
+   identityKey,idempotencyScope('body','',opts.body??null),headerKey]);
+  if(method==='GET'&&!opts.signal&&key!==null&&inflight.has(key))return inflight.get(key);
   const staleError=()=>Object.assign(new Error('stale-generation'),{code:'STALE'});
   const run=(async()=>{let last;
    const attempts=method==='GET'?Math.max(0,maxRetries)+1:1;
@@ -69,7 +84,7 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
      if(myGen!==gen)throw staleError();
     }finally{if(timer!==null)clearTimeout(timer);}
    }throw last;})();
-  if(method==='GET'&&!opts.signal){inflight.set(key,run);
+  if(method==='GET'&&!opts.signal&&key!==null){inflight.set(key,run);
     run.then(()=>{if(inflight.get(key)===run)inflight.delete(key);},
              ()=>{if(inflight.get(key)===run)inflight.delete(key);});}
   return run;
@@ -103,9 +118,13 @@ export function strictReadbackMatch(body,back){
  if(!scalars.length)return false;
  // 同一对象节点须同时含全部写入标量，禁止跨对象拼凑（holdings+ops 拼 action/code/qty）
  let found=false;
+ const SKIP=new Set(['ops','history','audit','logs','log','archive','archives',
+   'snapshot','snapshots','backup','backups','cache','echo','request','previous',
+   'prev','old','stale','trash','deleted']);
  const walk=(v,depth)=>{if(found||depth>6||!v||typeof v!=='object')return;
+   if(simulatedMarker(v))return; // 模拟节点/行不证明真实写入
    if(!Array.isArray(v)&&scalars.every(([k,val])=>Object.prototype.hasOwnProperty.call(v,k)&&JSON.stringify(v[k])===JSON.stringify(val))){found=true;return;}
-   for(const[k,val]of Object.entries(v)){if(['ops','history','audit','logs','log'].includes(k.toLowerCase()))continue;walk(val,depth+1);}};
+   for(const[k,val]of Object.entries(v)){if(SKIP.has(k.toLowerCase().replace(/[^a-z]/g,'')))continue;walk(val,depth+1);}};
  walk(back,0);
  return found;
 }
@@ -123,12 +142,17 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  if(!body||typeof body!=='object'||Array.isArray(body))return{ok:false,state:'invalid',reason:'body必须是对象'};
  // H4：与 executeWrite 同口径 planWrite 规格门（未知写路由/夹带敏感字段/
  // paper 无 accountId 一律拒绝，不靠 layer 契约）；/local/ 本地偏好除外。
+ let writeVerificationFn=null;
  if(!String(route??'').startsWith('/local/')){
-  const {planWrite}=await import('./muse-wiring-write.mjs');
+  const {planWrite,writeVerification}=await import('./muse-wiring-write.mjs');
+  writeVerificationFn=writeVerification;
   const {idempotencyKey:_ik,...specBody}=body;
   const plan=planWrite({route,role,body:specBody});
   if(!plan.ok)return{ok:false,state:'invalid',reason:redactText(plan.reason)};
-  if(route==='/api/paper'&&specBody.accountId==null)
+  // H1 receiver read 不是写：不发 POST、不 verified（与 executeWrite 同口径）
+  if(route==='/api/opportunity-radar/receiver'&&plan.body.action==='read')
+   return{ok:false,state:'read-not-write',reason:'receiver read 是只读动作，不走写闭环'};
+  if(route==='/api/paper'&&plan.body.accountId==null)
    return{ok:false,state:'invalid',reason:'paper 动作缺少 accountId，归属无从核定'};
   body=plan.body;
  }
@@ -146,11 +170,17 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  try{back=await timed((signal)=>layer.api(readRoute||route,{role,signal}),'readback');}
  catch(e){return{ok:false,state:'readback-failed',reason:redactText(e?.message||e),idempotencyKey:idem,result:stripSensitive(res)};}
  if(businessRejection(back))return{ok:false,state:'readback-failed',reason:'回读业务拒绝',idempotencyKey:idem,result:stripSensitive(res),readback:stripSensitive(back)};
- const post=writePostcondition(route,body,back,{ack:res});
- const knownWrite=post.reason!=='未知写路由，无后置条件定义，不报成功';
- if(knownWrite&&!post.ok)return{ok:false,state:'postcondition-failed',reason:post.reason,idempotencyKey:idem,result:stripSensitive(res),readback:stripSensitive(back)};
+ // H1 统一 overlay：writeReadback 与 executeWrite/服务端 executor 共用
+ // writeVerification（ack 绑定/缺席证明/prune 清单/toggle 结果状态/
+ // receiver read/backtest 绑定），不再直用基础层 writePostcondition
+ // 绕过（paper toggle/prune/remove/ack/revoke/approve 曾假 verified）。
+ // /local/ 本地偏好无写规格，仍以 strict/verify 核对。
+ const localRoute=String(route??'').startsWith('/local/');
+ const post=localRoute?{ok:true,sufficient:false}
+   :writeVerificationFn(route,body,back,res);
+ if(!post.ok)return{ok:false,state:'postcondition-failed',reason:post.reason,idempotencyKey:idem,result:stripSensitive(res),readback:stripSensitive(back)};
  let ok;
- try{ok=typeof verify==='function'?verify(back,res)===true:(strictReadbackMatch(body,back)||(knownWrite&&post.sufficient===true));}
+ try{ok=typeof verify==='function'?verify(back,res)===true:(strictReadbackMatch(body,back)||post.sufficient===true);}
  catch{ok=false;}
  const localOnly=String(route??'').startsWith('/local/');
  if(ok&&!gate.registered&&!localOnly)return{ok:false,state:'done-unverified',trusted:false,

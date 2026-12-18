@@ -142,6 +142,18 @@ export function validateEnvelope(payload, { kind = 'any' } = {}) {
   if (rejection) return { ok: false, state: 'rejected', reason: `业务拒绝：${rejection}`, rejection };
   if (kind === 'ack') {
     let positive = false;
+    // 正向证据只认信封层（顶层与 data/result 实体包装，第八轮）：无关
+    // 嵌套（detail.user.id、meta.revision、items/history 行 id/revision、
+    // 任意深层 ok/status）不证明本次写入生效。负向标志仍全嵌套扫描，
+    // 任一层模拟/未生效/非终态 status 都 fail-closed。
+    const ackPositiveNodes = new Set();
+    const collectAck = (node, depth = 0) => {
+      if (!isPlain(node) || depth > 4 || ackPositiveNodes.has(node)) return;
+      ackPositiveNodes.add(node);
+      for (const k of Object.keys(node))
+        if (['data', 'result'].includes(normKey(k))) collectAck(node[k], depth + 1);
+    };
+    collectAck(payload);
     for (const node of allNodes(payload)) {
       const v = nodeView(node);
       if (isTruthyFlag(v.simulated) || isTruthyFlag(v.dryrun) || isTruthyFlag(v.noop) ||
@@ -152,19 +164,20 @@ export function validateEnvelope(payload, { kind = 'any' } = {}) {
         if (typeof v[sk] === 'number') {
           if (!(v[sk] >= 200 && v[sk] <= 299))
             return { ok: false, state: 'invalid', reason: '写确认状态码非成功终态，不报成功' };
-          positive = true; continue;
+          if (ackPositiveNodes.has(node)) positive = true; continue;
         }
         const st = normStatus(v[sk]);
         if (PENDING_STATUS.has(st) || PENDING_STATUS.has(st.replace(/-/g, '')))
           return { ok: false, state: 'invalid', reason: '写确认仍在处理中，不报成功' };
         if (!TERMINAL_OK_STATUS.has(st))
           return { ok: false, state: 'invalid', reason: `写确认状态 ${v[sk]} 非成功终态，不报成功` };
-        positive = true;
+        if (ackPositiveNodes.has(node)) positive = true;
       }
-      if (v.ok === true || v.success === true || v.allowed === true ||
+      if (ackPositiveNodes.has(node) &&
+          (v.ok === true || v.success === true || v.allowed === true ||
           v.ok === 1 || v.success === 1 ||
           (Number.isSafeInteger(v.revision) && v.revision > 0) ||
-          (typeof v.id === 'string' && v.id.length > 0))
+          (typeof v.id === 'string' && v.id.length > 0)))
         positive = true;
     }
     if (!positive) return { ok: false, state: 'invalid', reason: '写确认无正向证据，不报成功' };
@@ -185,13 +198,26 @@ const IDENTITY_KEYS = new Set(['id', 'bindingid', 'taskid', 'itemid', 'binding']
 // 业务行弱状态（pending/queued/warning/unknown 等行字段）不在此误杀，
 // 与 payloadRejection 业务行 status 豁免口径一致。
 const STRONG_ROW_STATUS = /(^|-)(error|errors|failed|failure|fail|rejected|denied|locked|frozen|suspended|disabled|unauthorized|unauthenticated|forbidden|blocked|invalid|exception|unavailable|offline|down|revoked|banned|fatal|crashed)(-|$|:)/;
-const NESTED_COLLECTION_KEYS = new Set(['items','data','detail']);
-function nestedArrayRejection(id, v, depth = 0, seen = new WeakSet(), inCollection = false) {
+// 第八轮：rows/members/history 及同类集合键同口径——集合行内的强信封
+// 拒绝/身份串项不因键名不同绕过 gate；业务行弱状态与行 id 仍不误杀
+// （见 nestedArrayRejection 强信号/信封形判定）。
+const NESTED_COLLECTION_KEYS = new Set(['items','data','detail','rows','members',
+  'history','list','results','alerts','holdings','positions','devices','pending',
+  'watchlist','bars','records','picks','stocks','candidates','audit','ops','log']);
+// 业务集合（rows/members/history 等）行内 locked/stale/expired/frozen/
+// disabled 是行状态数据（如 MD05 rows stale 率、成员锁定态），不是信封
+// 拒绝，不误杀；ok/error/denied/failed/unauthorized 等强信封拒绝与
+// 身份串项仍拒。items/data/detail 信封集合维持原强口径。
+const BUSINESS_COLLECTION_KEYS = new Set([...NESTED_COLLECTION_KEYS]
+  .filter((k) => !['items', 'data', 'detail'].includes(k)));
+const STRONG_BUSINESS_ROW_STATUS = /(^|-)(error|errors|failed|failure|fail|rejected|denied|unauthorized|unauthenticated|forbidden|blocked|invalid|exception|unavailable|offline|down|fatal|crashed)(-|$|:)/;
+function nestedArrayRejection(id, v, depth = 0, seen = new WeakSet(),
+  inCollection = false, businessCollection = false) {
   if (!v || typeof v !== 'object' || depth > 12 || seen.has(v)) return null;
   seen.add(v);
   try {
     if (Array.isArray(v)) {
-      if (!inCollection) return null; // rules/tasks/members 等业务数组不按信封集合扫
+      if (!inCollection) return null; // 非集合键业务数组（rules/tasks 等）不按信封集合扫
       for (const el of v) {
         if (isPlain(el)) {
           const view = nodeView(el);
@@ -215,27 +241,38 @@ function nestedArrayRejection(id, v, depth = 0, seen = new WeakSet(), inCollecti
           if (rej) {
             // 行内弱 status（pending 等）不算信封拒绝：仅当拒绝源于强标志/
             // 强 status/code/http 等才拒。payloadRejection 已判拒时再核强信号。
-            const strong = ['ok','success','error','locked','islocked','stale','isstale',
-              'expired','denied','failed','failure','unauthorized','forbidden','blocked',
-              'rejected','allowed','httpstatus','statuscode','errno','errcode','errorcode']
+            const statusRe = businessCollection
+              ? STRONG_BUSINESS_ROW_STATUS : STRONG_ROW_STATUS;
+            const strongKeys = businessCollection
+              ? ['ok','success','error','denied','failed','failure','unauthorized',
+                'forbidden','blocked','rejected','allowed','httpstatus',
+                'statuscode','errno','errcode','errorcode']
+              : ['ok','success','error','locked','islocked','stale','isstale',
+                'expired','denied','failed','failure','unauthorized','forbidden',
+                'blocked','rejected','allowed','httpstatus','statuscode',
+                'errno','errcode','errorcode'];
+            const strong = strongKeys
               .some((k) => k in view && view[k] !== undefined &&
                 !(k === 'error' && (view[k] == null || view[k] === false || view[k] === ''))) ||
               ['status','state','result'].some((k) => typeof view[k] === 'string' &&
-                STRONG_ROW_STATUS.test(String(view[k]).trim().toLowerCase()
+                statusRe.test(String(view[k]).trim().toLowerCase()
                   .replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/[_\s]+/g, '-'))) ||
-              (typeof view.code === 'string' && STRONG_ROW_STATUS.test(
+              (typeof view.code === 'string' && statusRe.test(
                 view.code.trim().toLowerCase().replace(/_/g, '-')));
             if (strong) return `嵌套数组信封拒绝：${rej}`;
           }
         }
-        const r = nestedArrayRejection(id, el, depth + 1, seen, true);
+        const r = nestedArrayRejection(id, el, depth + 1, seen, true,
+          businessCollection);
         if (r) return r;
       }
       return null;
     }
     for (const [k, val] of Object.entries(v)) {
+      const nk = normKey(k);
       const r = nestedArrayRejection(id, val, depth + 1, seen,
-        inCollection || NESTED_COLLECTION_KEYS.has(normKey(k)));
+        inCollection || NESTED_COLLECTION_KEYS.has(nk),
+        businessCollection || BUSINESS_COLLECTION_KEYS.has(nk));
       if (r) return r;
     }
     return null;
@@ -342,7 +379,7 @@ function authoritative(back) {
     }
     if (!found && collections.length === 0) entities.push(node);
     for (const k of Object.keys(node)) {
-      if (['paper', 'account', 'entity', 'item'].includes(normKey(k)) && isPlain(node[k]))
+      if (['paper', 'account', 'entity', 'item', 'receiver'].includes(normKey(k)) && isPlain(node[k]))
         entities.push(node[k]);
     }
   };

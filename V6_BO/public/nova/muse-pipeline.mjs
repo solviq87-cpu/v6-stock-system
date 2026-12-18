@@ -69,7 +69,9 @@ export function runPipeline(input={},opts={}){
   const stages={};
   const now=input?.now, code=input?.code;
   const provenance=input?.provenance; // 'real' | 'simulated'，缺失即阻断（防模拟冒充真实）
-  const simulated=provenance==='simulated'||simulatedMarker({q:input?.quotes,e:[input?.patterns,input?.fourteen,input?.rules36],p:input?.pools,l:[input?.ledgerA,input?.ledgerB],r:input?.radar,b:input?.bars,pos:input?.positions,acct:input?.account});
+  // H6 模拟扫描覆盖 book/trades/series/primary/backup/order（任一模拟
+  // 输入上限 candidate-simulated，不因 provenance 自报 real 放行）
+  const simulated=provenance==='simulated'||simulatedMarker({q:input?.quotes,e:[input?.patterns,input?.fourteen,input?.rules36],p:input?.pools,l:[input?.ledgerA,input?.ledgerB],r:input?.radar,b:input?.bars,pos:input?.positions,acct:input?.account,book:input?.book,trades:input?.trades,series:input?.series,primary:input?.primary,backup:input?.backup,order:input?.order});
 
   // ---- 0 入口守卫：输入/权限/跨日/时段/回包身份 ----
   {
@@ -105,30 +107,41 @@ export function runPipeline(input={},opts={}){
     const trace=[];const reasons=[];
     if(guardBlocked){stages.market=stage('market','skipped',['guard-blocked'],{},trace);}
     else{
-      let screened=null;
+      let screened=null;let rejectedSourceIds=new Set();
       if(Array.isArray(input.sourcesMeta)){
         screened=screenSources(input.sourcesMeta);trace.push('takeover-03:screenSources');
         const ranked=rankSources(screened.accepted.map(s=>({id:s.id,...(s.quality||{})})));
         trace.push('takeover-01:rankSources');
+        rejectedSourceIds=new Set(screened.rejected.map(r=>r.id??r.source??r).filter(x=>x!=null).map(String));
         screened={accepted:screened.accepted.map(s=>s.id),rejected:screened.rejected,
           ranked:ranked.map(r=>({id:r.id,score:r.score}))};
       }
-      fused=fuseQuotes(input.quotes||[],now,input.tolPct??0.5,code);
+      // H6 被拒源不用：sourcesMeta 拒绝的源报价不进融合/时效判定
+      const usableQuotes=(input.quotes||[]).filter(q=>!rejectedSourceIds.has(String(q?.source??q?.sourceId??'')));
+      const droppedRejectedQuotes=(input.quotes||[]).length-usableQuotes.length;
+      fused=fuseQuotes(usableQuotes,now,input.tolPct??0.5,code);
       trace.push('takeover-03:fuseQuotes');
-      const ats=(input.quotes||[]).filter(q=>q?.code===code&&fin(q.at)).map(q=>q.at);
+      const ats=usableQuotes.filter(q=>q?.code===code&&fin(q.at)).map(q=>q.at);
       newestAt=ats.length?Math.max(...ats):null;
       const fresh=newestAt!=null&&decisionFresh(newestAt,now);
       trace.push('takeover-03:decisionFresh');
       let primaryPick=null;
       if(input.primary||input.backup){
-        primaryPick=pickFresher(input.primary,input.backup,now);
+        const usablePrimary=rejectedSourceIds.has(String(input.primary?.source??input.primary?.sourceId??''))?null:input.primary;
+        const usableBackup=rejectedSourceIds.has(String(input.backup?.source??input.backup?.sourceId??''))?null:input.backup;
+        primaryPick=pickFresher(usablePrimary,usableBackup,now);
         trace.push('takeover-01:pickFresher');
         if(primaryPick.value&&primaryPick.value.code!==code)reasons.push('primary-backup-cross-stock');
         if(!primaryPick.value)reasons.push('primary-backup:'+primaryPick.reason);
       }
-      const speed=calcSpeed(input.series||[],input.speedWindowMs??60000,now);
+      // 中风险：series/trades 异股行不进涨速/主力资金计算
+      const ownSeries=(input.series||[]).filter(x=>x?.code==null||x.code===code);
+      const ownTrades=(input.trades||[]).filter(x=>x?.code==null||x.code===code);
+      if(ownSeries.length!==(input.series||[]).length)reasons.push('series-cross-stock-dropped');
+      if(ownTrades.length!==(input.trades||[]).length)reasons.push('trades-cross-stock-dropped');
+      const speed=calcSpeed(ownSeries,input.speedWindowMs??60000,now);
       trace.push('takeover-03:calcSpeed');
-      const fund=mainFundFlow(input.trades||[],input.largeThreshold??null);
+      const fund=mainFundFlow(ownTrades,input.largeThreshold??null);
       trace.push('takeover-03:mainFundFlow');
       const book=input.book?orderBook(input.book,now):null;
       if(book)trace.push('takeover-03:orderBook');
@@ -140,7 +153,7 @@ export function runPipeline(input={},opts={}){
       if(fused.kind==='estimated')reasons.push('quote-estimated:估算价不作原生信号依据');
       const hard=reasons.some(r=>r.startsWith('quote-missing')||r.startsWith('quote-stale')||r.includes('cross-stock'));
       stages.market=stage('market',hard?'blocked':(reasons.length?'degraded':'ok'),reasons,
-        {fused,newestAt,fresh,state,speed,fund,book,primaryPick,screened},trace);
+        {fused,newestAt,fresh,state,speed,fund,book,primaryPick,screened,droppedRejectedQuotes},trace);
     }
     traceAll.push(...stages.market.trace);
   }
@@ -162,8 +175,12 @@ export function runPipeline(input={},opts={}){
         const poolDay=p.date??p.tradeDate??p.day??null;
         const poolStale=poolDay!=null&&input.targetDay!=null&&String(poolDay).slice(0,10)!==String(input.targetDay).slice(0,10);
         if(poolStale)reasons.push(`pool-stale:${name}池日期${poolDay}≠目标日${input.targetDay}`);
+        // H6 池行日期必填且须=目标日：行日期缺失不判入池（旧池行冒充当日）
+        const rowDay=r=>r?.date??r?.tradeDate??r?.day??null;
         const member=!poolStale&&POOLS22.includes(name)&&!payloadRejection(p)&&dd.kept.some(r=>r?.code===code&&!payloadRejection(r)&&
-          !((r.date??r.tradeDate??r.day)!=null&&input.targetDay!=null&&String(r.date??r.tradeDate??r.day).slice(0,10)!==String(input.targetDay).slice(0,10)));
+          rowDay(r)!=null&&input.targetDay!=null&&String(rowDay(r)).slice(0,10)===String(input.targetDay).slice(0,10));
+        if(!member&&dd.kept.some(r=>r?.code===code&&rowDay(r)==null))
+          reasons.push(`pool-row-date-missing:${name}池行缺日期，不判入池`);
         const conflicted=dd.isolated.some(g=>g.key===code);
         if(member)inPool=true;
         if(conflicted)poolConflict=true;
@@ -248,10 +265,29 @@ export function runPipeline(input={},opts={}){
         const d=l?.date??l?.day??l?.tradeDate??null;
         return d!=null&&input.targetDay!=null&&String(d).slice(0,10)!==String(input.targetDay).slice(0,10);});
       if(ledgerStale)reasons.push('ledger-stale:双账日期≠目标日，旧账不判平衡');
-      ledgerOk=rec?.ok===true&&!ledgerStale;
+      const ledgerDateMissing=[input.ledgerA,input.ledgerB].some(l=>l&&(l.date??l.day??l.tradeDate)==null);
+      if(ledgerDateMissing)reasons.push('ledger-date-missing:双账缺日期，不判平衡');
+      ledgerOk=rec?.ok===true&&!ledgerStale&&!ledgerDateMissing;
+      // H6 串户账户交叉核对 + account 缺失：input/account/双账/持仓/订单
+      // 账户标识须一致；account 缺失或与账本身份未绑定不判 candidate
+      const acctIds=[input.accountId,input.account?.accountId??input.account?.id,
+        input.ledgerA?.accountId??input.ledgerA?.account,
+        input.ledgerB?.accountId??input.ledgerB?.account,
+        ...(Array.isArray(input.positions)?input.positions.map(x=>x?.accountId):[]),
+        input.order?.accountId].filter(x=>x!=null&&x!=='').map(String);
+      if(new Set(acctIds).size>1)reasons.push('account-cross:账户标识不一致（串户），阻断');
+      if(!input.account)reasons.push('account-missing:账户未提供，不判可交易');
+      else if((input.ledgerA?.accountId??input.ledgerA?.account)!=null&&
+          (input.account?.accountId??input.account?.id)==null&&input.accountId==null)
+        reasons.push('account-unbound:account 缺账户标识，与账本身份无从核对');
       if(!rec)reasons.push('ledger-missing:双账未提供');
       else if(!rec.ok)reasons.push(`ledger-${rec.reason}:missing=${(rec.missing||[]).join(',')} conflicts=${(rec.conflicts||[]).join(',')}`);
-      const positions=Array.isArray(input.positions)?input.positions:[];
+      // H6 T+1 字符串 qty 规范化：数字字符串转数值参与可卖/集中度核对，
+      // 非数字 qty 如实 invalid，不因类型错位跳过 T+1 检查
+      const qtyNum=v=>typeof v==='string'&&/^\d+$/.test(v.trim())?Number(v.trim()):v;
+      const positions=(Array.isArray(input.positions)?input.positions:[])
+        .map(x=>x&&typeof x==='object'?{...x,qty:qtyNum(x.qty??x.shares),
+          shares:qtyNum(x.shares??x.qty),todayBuy:qtyNum(x.todayBuy)}:x);
       // 仅目标股且行情新鲜时以融合价补市值并标注来源；异股缺价不借价
       const priced=positions.map(p=>fin(p?.price)?{...p,priceSource:'provided'}
         :(p?.code===code&&price!=null?{...p,price,priceSource:'fused-quote'}:{...p,priceSource:'missing'}));
@@ -263,6 +299,8 @@ export function runPipeline(input={},opts={}){
       if(input.account&&!view.canTrade)reasons.push('cannot-trade:'+view.reason);
       else if(input.order&&!view.canTrade)reasons.push('cannot-trade:'+view.reason);
       if(positions.some(p=>!code6(p?.code)))reasons.push('positions-invalid:持仓行缺六位代码，集中度不可信');
+      if(positions.some(p=>(p?.qty??p?.shares)!=null&&!Number.isSafeInteger(p.qty??p.shares)))
+        reasons.push('positions-invalid:持仓数量非整数，集中度/T+1不可信');
       let sellable=null,fill=null,cost=null;
       const targetPos=positions.find(p=>p?.code===code);
       if(targetPos){sellable=sellableQty(targetPos,input.targetDay);trace.push('takeover-04:sellableQty');}
@@ -272,8 +310,13 @@ export function runPipeline(input={},opts={}){
         if(!fill.fillable)reasons.push('order-not-fillable:'+fill.reason);
         if(fin(input.order.amount)){cost=tradeCost(input.order.amount,input.order.side,input.rates||{});
           trace.push('takeover-04:tradeCost');}
-        if(input.order.side==='sell'&&sellable!=null&&fin(input.order.qty)&&input.order.qty>sellable)
-          reasons.push(`t1-sellable-exceeded:可卖${sellable}<拟卖${input.order.qty}`);
+        const orderQty=qtyNum(input.order.qty);
+        if(input.order.qty!=null&&(!Number.isSafeInteger(orderQty)||orderQty<=0))
+          reasons.push('order-qty-invalid:订单数量非正整数，T+1无从核对');
+        else if(input.order.side==='sell'&&sellable!=null&&orderQty>sellable)
+          reasons.push(`t1-sellable-exceeded:可卖${sellable}<拟卖${orderQty}`);
+        else if(input.order.side==='sell'&&sellable==null&&input.order.qty!=null)
+          reasons.push('t1-sellable-unknown:可卖数量未知，不判可卖');
       }
       const dd=(fin(input.peakEquity)&&fin(netAssets))?drawdown(input.peakEquity,netAssets,input.drawdownThresholdPct??10):null;
       if(dd)trace.push('takeover-04:drawdown');
@@ -284,7 +327,9 @@ export function runPipeline(input={},opts={}){
       if(pnl)trace.push('takeover-04:positionPnL');
       const hard=reasons.some(r=>r.startsWith('ledger-')&&policy.requireLedgerBalanced)||
         reasons.some(r=>r.startsWith('cannot-trade')||r.startsWith('order-not-fillable')||
-          r.startsWith('t1-')||r.startsWith('drawdown-stop'));
+          r.startsWith('t1-')||r.startsWith('drawdown-stop')||
+          r.startsWith('account-cross')||r.startsWith('account-missing')||
+          r.startsWith('account-unbound')||r.startsWith('order-qty-invalid'));
       stages.paper=stage('paper',hard?'blocked':(reasons.length?'unknown':'ok'),reasons,
         {reconcile:rec,concentration:conc,canTrade:view,sellable,fill,cost,drawdown:dd,alert,pnl,
          pricedPositions:priced.map(p=>({code:p.code,priceSource:p.priceSource}))},trace);

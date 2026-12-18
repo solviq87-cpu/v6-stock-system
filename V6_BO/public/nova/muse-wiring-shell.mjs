@@ -1,5 +1,5 @@
 import { registry } from "./muse-wiring-registry.mjs";
-import { payloadRejection } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 import {
   POOLS22,
   PATTERNS6,
@@ -296,7 +296,11 @@ export const POOL_DEFS = [
 const unavailable = payload =>
   payload?.freezeUnavailable === true || payload?.locked === true ||
   payload?.ready === false || payload?.unavailable === true ||
-  !!payloadRejection(payload);
+  !!payloadRejection(payload) || simulatedMarker(payload);
+// 第八轮视图层：模拟载荷单独标 simulated（行清空、count=null 不计 0），
+// 不混作 missing/empty/ready 透传。
+const simResult = (def, extra = {}) =>
+  poolResult(def, "simulated", "模拟数据（非真实，不计0）", null, extra);
 function poolResult(def, state, label, rows, extra = {}) {
   const okRows = Array.isArray(rows) ? stripSensitive(rows) : null;
   return { id: def.id, pool: def.pool, source: def.source, state, label,
@@ -304,6 +308,7 @@ function poolResult(def, state, label, rows, extra = {}) {
 }
 export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
   const rawState = payloadByRoute["/api/state"] ?? null;
+  const stateSim = simulatedMarker(rawState);
   const stateBad = unavailable(rawState);
   const state = stateBad ? null : rawState;
   const effRole = role ?? null; // 角色只认调用方会话，回包自报 sessionRole 不授权
@@ -315,6 +320,7 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
     // 盘后优先收盘档案卡
     const close = closeCards?.[def.id];
     if (close != null) {
+      if (simulatedMarker(close)) return simResult(def);
       if (unavailable(close)) return poolResult(def, "missing", "收盘档案缺档/未就绪（不计0）", null);
       const closeDay = close?.tradeDate ?? state?.closeSession?.tradeDate ?? null;
       if (expectDay && closeDay && String(closeDay).slice(0,10) !== String(expectDay).slice(0,10))
@@ -330,6 +336,7 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
       if (!hasOwn(payloadByRoute, def.route))
         return poolResult(def, "missing", "未取数（手动查档 archiveOnly=1）", null);
       const payload = payloadByRoute[def.route];
+      if (simulatedMarker(payload)) return simResult(def);
       if (payload?.locked === true) return poolResult(def, "locked", "已锁定（非空池）", null);
       if (unavailable(payload)) return poolResult(def, "missing", "缺档/未就绪 freezeUnavailable（不计0）", null);
       const rows = def.id === "shortline" && Array.isArray(payload?.candidates)
@@ -345,7 +352,8 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
       return poolResult(def, rows.length ? "ready" : "empty",
         rows.length ? "正常" : "真实空池", rows, { tradeDate });
     }
-    if (!state) return poolResult(def, "missing", "未取 /api/state", null);
+    if (!state) return stateSim ? simResult(def)
+      : poolResult(def, "missing", "未取 /api/state", null);
     if (def.kind === "ranked" || def.kind === "focused") {
       const dash = state.dashboard;
       let rows = Array.isArray(dash?.rows) ? dash.rows : null;
@@ -362,6 +370,7 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
     }
     const raw = state[def.key];
     if (raw == null) return poolResult(def, "missing", `缺档（state.${def.key} 无）`, null);
+    if (simulatedMarker(raw)) return simResult(def);
     if (unavailable(raw)) return poolResult(def, "missing", "未就绪（不计0）", null);
     let rows = rowsFrom(raw);
     if (def.filter) rows = rows.filter(def.filter);
@@ -380,13 +389,14 @@ export function evidenceBoard(payloadByRoute = {}) {
   const strategyRoute = "/api/research/strategy36";
   const matchesPayload = hasOwn(payloadByRoute, matchesRoute)
     ? payloadByRoute[matchesRoute] : null;
+  const matchesSim = simulatedMarker(matchesPayload);
   const matchesBad = unavailable(matchesPayload);
   const matchRows = matchesPayload && !matchesBad ? rowsFrom(matchesPayload) : [];
 
   const patterns = collectionValues(PATTERNS6).map(patternItem => {
     const name = itemName(patternItem);
     const rows = stripSensitive(matchRows.filter(row => patternField(row).includes(name)));
-    const state = matchesBad ? "error" : rows.length ? classifyPayload(rows) : "missing";
+    const state = matchesSim ? "simulated" : matchesBad ? "error" : rows.length ? classifyPayload(rows) : "missing";
 
     return {
       name,
@@ -439,6 +449,8 @@ export function listView(
   } = {}
 ) {
   const source = Array.isArray(rows) ? rows : [];
+  if (simulatedMarker(source))
+    return { rows: [], total: 0, page: 1, pages: 0, state: "simulated" };
   const filtered = filterRows(source, { query });
   const sorted = sortRows(filtered, sortKey, dir);
   const result = paginate(sorted, page, size);

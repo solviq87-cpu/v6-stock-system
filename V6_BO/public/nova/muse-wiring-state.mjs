@@ -68,7 +68,7 @@ export const normalizeConfusableText = (v) => String(v)
 export const normalizeEnvelopeKey = (k) => normalizeConfusableText(k).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
 // 负向标志真值单一真源：标志存在且非明确否定值即视为成立（locked:2/-1/'blocked!' 不漏）；
 // 明确否定词表按标志语义给出（unlocked/fresh/allowed/passed 等不误伤）。
-const FLAG_FALSEY = new Set(['false','0','no','n','off','none','null','undefined','','ok','success','succeeded','passed','pass','allowed','granted','unlocked','notlocked','fresh','notstale','notexpired','valid','unblocked','notblocked','notdenied','notfailed','enabled','available','正常','未锁定','未过期','已通过','成功']);
+const FLAG_FALSEY = new Set(['false','0','no','n','off','none','null','undefined','','ok','success','succeeded','passed','pass','allowed','granted','unlocked','notlocked','fresh','notstale','notexpired','valid','unblocked','notblocked','notdenied','notfailed','enabled','available','real','live','production','prod','actual','正常','未锁定','未过期','已通过','成功','真实','实盘','正式']);
 export function isTruthyFlag(v) {
   if (v == null || v === false || v === 0) return false;
   if (typeof v === 'number') return Number.isFinite(v) && v !== 0;
@@ -103,20 +103,46 @@ const normKey = (k) => normText(k).replace(/[^a-z0-9]/g, '');
 // provenance/source 值判定：字符串 token（demo/test/fake/synthetic/sample-data）
 // 与嵌套形态（{kind:simulated}/['simulated']）同口径；深扫字符串值。
 const SIM_TOKENS = new Set(['simulated','simulation','mock','demo','test','fake',
-  'synthetic','fixture','sample','sampledata','dryrun','sim','sandbox','staging-demo','模拟','演示','测试数据','样本数据']);
-function provenanceSimulated(v, depth = 0) {
+  'synthetic','fixture','sample','sampledata','dryrun','sim','sandbox','staging-demo','模拟','演示','测试数据','样本数据',
+  // 第九轮 H3：paper-trading/virtual/backtest/replay 类值（joined 形态同口径）
+  'papertrading','papertrade','virtualtrading','virtualaccount','backtest',
+  'backtesting','replay','simtrading','simulatedtrading','sandboxaccount']);
+// 裸 paper/virtual 仅强来源键（sourceType/dataNature/accountType 等）判模拟；
+// kind:'paper' 是双账账本种类（模拟盘账 vs 申报账）业务字段，不误杀。
+const SIM_BARE_TOKENS = new Set(['paper', 'virtual', '虚拟']);
+function provenanceSimulated(v, depth = 0, bare = false) {
   if (depth > 6) return true;
   if (typeof v === 'string') {
     const t = normText(v);
-    if (/simulat|mock|模拟|演示|fixture/.test(t)) return true;
+    if (/simulat|mock|模拟|演示|fixture|仿真|纸面|回测|重演|回放|虚拟盘|虚拟交易|虚拟账户|虚拟持仓/.test(t)) return true;
     return t.split(/[^a-z0-9\u4e00-\u9fff]+/).filter(Boolean)
-      .some((tok) => SIM_TOKENS.has(tok)) || SIM_TOKENS.has(t.replace(/[^a-z0-9]/g, ''));
+      .some((tok) => SIM_TOKENS.has(tok) || (bare && SIM_BARE_TOKENS.has(tok))) ||
+      SIM_TOKENS.has(t.replace(/[^a-z0-9]/g, ''));
   }
-  if (Array.isArray(v)) return v.some((x) => provenanceSimulated(x, depth + 1));
+  if (Array.isArray(v)) return v.some((x) => provenanceSimulated(x, depth + 1, bare));
   if (v && typeof v === 'object')
-    return Object.values(v).some((x) => provenanceSimulated(x, depth + 1));
+    return Object.values(v).some((x) => provenanceSimulated(x, depth + 1, bare));
   return false;
 }
+const SIM_BOOL_KEYS = new Set(['simulated','issimulated','simulation','issimulation','simulationmode',
+  'simulateddata','issimulateddata','dryrun','isdryrun','dryrunmode',
+  'mock','ismock','mockmode','mockdata','noop','isnoop',
+  'demo','isdemo','demomode','fake','isfake','fakemode','synthetic',
+  'issynthetic','syntheticdata','testdata','istestdata','testmode',
+  // 第九轮 H3 布尔键盲区
+  'ispaper','papertrading','papermode','virtual','isvirtual','virtualmode',
+  'sandboxmode','issandbox','istest','testing','istesting','simmode',
+  'isbacktest','backtestmode','isreplay','replaymode','issandboxmode',
+  'ispaperaccount','paperaccount','isvirtualaccount','virtualaccount',
+  'simulatedaccount','issimulatedaccount','testaccount','istestaccount']);
+const SIM_STRONG_PROVENANCE_KEYS = new Set(['provenance','source','origin',
+  'dataprovenance','datasource','sourcetype','datasourcetype','sourcekind',
+  'originkind','originnature','origintype','datanature','provenancetype',
+  'dataorigin','datakind','accounttype','accountkind','trademode',
+  'tradingmode','executionmode','mode','channel','venue','dataset',
+  'datasourcekind','sourcenature','provenancekind',
+  'environment','env','datamode']);
+const SIM_WEAK_PROVENANCE_KEYS = new Set(['kind']);
 export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
   if (!p || typeof p !== 'object') return false;
   if (depth > 12) return true;
@@ -124,17 +150,42 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
   seen.add(p);
   try {
     if (Array.isArray(p)) return p.some((x) => simulatedMarker(x, depth + 1, seen));
-    for (const k of Object.keys(p)) {
+    // Map/Set 载荷同口径（中风险）：键位模拟标志/值内模拟不因容器形态绕过
+    if (p instanceof Map) {
+      for (const [k, v] of p) {
+        const nk = typeof k === 'string' ? normKey(k) : '';
+        if (SIM_BOOL_KEYS.has(nk) && isTruthyFlag(v)) return true;
+        if (SIM_STRONG_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, true)) return true;
+        if (SIM_WEAK_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, false)) return true;
+        if (k && typeof k === 'object' && simulatedMarker(k, depth + 1, seen)) return true;
+        if (v && typeof v === 'object' && simulatedMarker(v, depth + 1, seen)) return true;
+      }
+      return false;
+    }
+    if (p instanceof Set)
+      return [...p].some((x) => x && typeof x === 'object' &&
+        simulatedMarker(x, depth + 1, seen));
+    // 非枚举 own 键 + symbol 描述键 + 原型链继承键与 payloadRejection 同口径直探
+    const probeKeys = [];
+    try {
+      let node = p;
+      while (node && node !== Object.prototype) {
+        for (const k of Object.getOwnPropertyNames(node))
+          if (!probeKeys.includes(k)) probeKeys.push(k);
+        for (const sym of Object.getOwnPropertySymbols(node)) {
+          const d = sym.description ?? '';
+          if (d && !probeKeys.some((k) => typeof k === 'symbol' && k.description === d))
+            probeKeys.push(sym);
+        }
+        node = Object.getPrototypeOf(node);
+      }
+    } catch { return true; }
+    for (const k of probeKeys) {
       let v; try { v = p[k]; } catch { return true; }
-      const nk = normKey(k);
-      if (['simulated','issimulated','simulation','issimulation','simulationmode',
-        'simulateddata','issimulateddata','dryrun','isdryrun','dryrunmode',
-        'mock','ismock','mockmode','mockdata','noop','isnoop',
-        'demo','isdemo','demomode','fake','isfake','fakemode','synthetic',
-        'issynthetic','syntheticdata','testdata','istestdata','testmode'].includes(nk) &&
-          isTruthyFlag(v)) return true;
-      if (['provenance','source','origin','dataprovenance','datasource','mode','kind','environment','env','datakind','origintype','channel','venue','dataset','datamode'].includes(nk) &&
-          provenanceSimulated(v, depth)) return true;
+      const nk = normKey(typeof k === 'symbol' ? (k.description ?? '') : k);
+      if (SIM_BOOL_KEYS.has(nk) && isTruthyFlag(v)) return true;
+      if (SIM_STRONG_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, true)) return true;
+      if (SIM_WEAK_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, false)) return true;
       if (v && typeof v === 'object' && simulatedMarker(v, depth + 1, seen)) return true;
     }
     return false;
@@ -226,6 +277,67 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
         /stale|expired|outdated|delayed|lagging|(^|[-_\s])old($|[-_\s])|过期|陈旧|过旧/i.test(normText(view.freshness))) return 'stale';
     if ('allowed' in view && view.allowed !== undefined && !(view.allowed === true || view.allowed === 1 ||
         (typeof view.allowed === 'string' && ['true','1','yes'].includes(norm(view.allowed))))) return 'rejected';
+    // 第九轮 H4：弱状态/完整性判定层——顶层、任意包装键（payload/response/
+    // content/body/envelope 等）、信封形节点（键全为信封/集合键且有佐证键）
+    // 同口径；outcome:{result:'pending'} 等业务嵌套与业务行不误杀。
+    const WRAPPER_PARENT_KEYS = new Set(['data','result','meta','detail','info',
+      'payload','response','content','body','envelope','wrapper','output',
+      'reply','document','root','value','record','entity','item']);
+    const ENV_SHAPE_KEYS = new Set(['ok','success','allowed','error','status',
+      'state','result','code','httpstatus','statuscode','errno','errcode',
+      'errorcode','ret','locked','stale','expired','denied','failed',
+      'unauthorized','forbidden','blocked','rejected','simulated','dryrun',
+      'items','rows','list','results','holdings','positions','devices',
+      'pending','alerts','watchlist','members','bars','total','count','meta',
+      'data','detail','info','message','reason','generatedat','at','timestamp',
+      'date','tradedate','updatedat','createdat','revision','complete',
+      'iscomplete','truncated','istruncated','dataquality','quality',
+      'coverage','completeness','partial','ispartial','provenance','source',
+      'origin','id']);
+    const ENV_CORROB_KEYS = new Set(['ok','success','allowed','error',
+      'httpstatus','statuscode','errno','errcode','errorcode','total','count',
+      'items','rows','list','results','holdings','positions','devices',
+      'pending','alerts','watchlist','members','bars','meta','data','detail',
+      'info','complete','iscomplete','truncated','istruncated','dataquality',
+      'coverage','completeness']);
+    const viewKeys = Object.keys(view);
+    const envelopeShaped = viewKeys.length > 0 &&
+      viewKeys.every((k) => ENV_SHAPE_KEYS.has(k)) &&
+      viewKeys.some((k) => ENV_CORROB_KEYS.has(k));
+    const envelopeLayer = depth === 0 || WRAPPER_PARENT_KEYS.has(parentKey) ||
+      envelopeShaped;
+    if (!inRow) {
+      // complete/isComplete 明确 false、truncated 真值：数据不完整不报正常
+      if (isExplicitFalseFlag(view.complete) ||
+          isExplicitFalseFlag(view.iscomplete)) return 'rejected';
+      if (isTruthyFlag(view.truncated) || isTruthyFlag(view.istruncated))
+        return 'rejected';
+      if (envelopeLayer && (isTruthyFlag(view.partial) ||
+          isTruthyFlag(view.ispartial))) return 'rejected';
+      if (envelopeLayer) {
+        const dqText = (v) => typeof v === 'string' &&
+          /(^|[-_\s])(partial|low|degraded|incomplete|poor|insufficient|bad)([-_\s]|$)|部分|不完整|质量低|较差/.test(normText(v));
+        const dq = view.dataquality ?? view.quality;
+        if (dqText(dq)) return 'rejected';
+        if (dq && typeof dq === 'object' && !Array.isArray(dq) &&
+            (dqText(dq.status ?? dq.state ?? dq.level ?? dq.quality) ||
+             isExplicitFalseFlag(dq.complete) ||
+             isExplicitFalseFlag(dq.iscomplete))) return 'rejected';
+        // coverage/completeness 低：比率 <1 或百分比 <100 均不完整
+        // （=1 按比率 100%、>=100 按百分比满格；coveragePct 业务指标不入此口径）
+        for (const ck of ['coverage', 'completeness']) {
+          const raw = view[ck];
+          const num = typeof raw === 'number' && Number.isFinite(raw) ? raw
+            : (typeof raw === 'string' && /^\s*\d+(\.\d+)?\s*%?\s*$/.test(raw)
+                ? Number(raw.replace('%', '')) : null);
+          if (num !== null && ((num >= 0 && num < 1) || (num > 1 && num < 100)))
+            return 'rejected';
+        }
+        const cr = view.coverageratio;
+        if (typeof cr === 'number' && Number.isFinite(cr) && cr >= 0 && cr < 1)
+          return 'rejected';
+      }
+    }
     for (const key of inRow ? [] : ['status', 'state', 'result']) {
       const v = view[key];
       if (v === false || v === 0 || (typeof v === 'number' && v < 0)) return 'rejected';
@@ -246,13 +358,18 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
         if (eM && +eM[1] >= 400) return 'rejected'; // status E500
         if (/(^|-)(error|errors|failed|failure|fail|rejected|denied|permission-denied|access-denied|invalid|missing|unauthorized|unauthorised|unauthenticated|not-authorized|no-permission|authentication-required|login-required|rate-limited|too-many-requests|quota-exceeded|degraded|offline|down|unhealthy|revoked|banned|declined|refused|aborted|crashed|fatal|errored|restricted|access-restricted|insufficient-balance|forbidden|cancelled|canceled|blocked|not-found|exception|err|not-ok|unsuccessful|unavailable|maintenance|server-error|timed-out|timeout)(-|$|:)/.test(st))
           return 'rejected';
-        // 弱状态 pending/queued/unknown/warning：仅信封层（顶层/data·result·
-        // meta·detail·info 包装）拒绝；outcome:{result:'pending'} 等业务嵌套
+        // 弱状态 pending/queued/unknown/warning/partial：信封层（顶层/任意
+        // 包装键/信封形节点）拒绝；outcome:{result:'pending'} 等业务嵌套
         // 字段是业务状态不误杀（业务行 status 豁免同口径）。
-        const envelopeLayer = depth === 0 ||
-          ['data','result','meta','detail','info'].includes(parentKey);
+        // 数据完整性弱状态（partial/incomplete）语义无歧义：任意非行节点
+        // 拒绝，不因包装键/业务字段绕过；流程弱状态（pending/queued 等）
+        // 仅信封层，业务实体待处理状态不误杀。
+        if (/(^|-)(partial|incomplete|partial-success|partial-data|incomplete-data)(-|$|:)/.test(st) ||
+            /部分成功|数据不完整|不完整/.test(raw))
+          return 'rejected';
         if (envelopeLayer &&
-            /(^|-)(pending|queued|unknown|warning|partial|incomplete|throttled|busy|not-ready|delayed|unverified|halted|paused|partial-success|busy-retry)(-|$|:)/.test(st))
+            (/(^|-)(pending|queued|unknown|warning|throttled|busy|not-ready|delayed|unverified|halted|paused|busy-retry|processing|waiting|in-progress|inprogress)(-|$|:)/.test(st) ||
+             /处理中|等待中|待处理|未完成|进行中/.test(raw)))
           return 'rejected';
       }
     }
@@ -280,8 +397,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
     }
     // ret 非零（含 ret:1）为拒绝口径，但仅信封层（顶层/data·result 包装）；
     // metrics.ret 收益等业务嵌套字段不误杀。
-    const ret = (inRow || !(depth === 0 ||
-      ['data','result','meta','detail','info'].includes(parentKey))) ? null : num(view.ret);
+    const ret = (inRow || !envelopeLayer) ? null : num(view.ret);
     if (ret !== null && ret !== 0) return 'rejected';
     if (!inRow && typeof view.ret === 'string' &&
         /error|fail|denied|invalid|错误|失败|拒绝/i.test(view.ret)) return 'rejected';
@@ -293,7 +409,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
         const cs = norm(c);
         const csn = cs.replace(/_/g, '-');
         if (/^(error|failed|failure|fail|denied|invalid|unauthorized|unauthorised|unauthenticated|not-authorized|no-permission|authentication-required|login-required|rate-limited|too-many-requests|quota-exceeded|degraded|offline|down|unhealthy|revoked|banned|declined|refused|aborted|crashed|fatal|errored|restricted|access-restricted|insufficient-balance|forbidden|rejected|timeout|timed-out|exception|permission-denied|access-denied|not-found|unavailable)$/.test(csn) ||
-            ((depth === 0 || ['data','result','meta','detail','info'].includes(parentKey)) &&
+            (envelopeLayer &&
              /^(pending|queued|unknown|warning|partial|incomplete|throttled|busy|not-ready|delayed|unverified|halted|paused)$/.test(csn)) ||
             /^e(rr)?[_-]/.test(cs) || /^e(rr)?\d+$/.test(cs) ||
             (/^-?\d+(\.0+)?$/.test(cs) && +cs !== 0 && !(+cs >= 200 && +cs <= 299) &&

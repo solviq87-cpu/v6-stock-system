@@ -1,5 +1,5 @@
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
-import { payloadRejection } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 export function readArrayField(payload, path) {
   if (typeof path !== "string" || !path.trim()) return undefined;
 
@@ -43,6 +43,7 @@ export function aggregateKline(rows, period) {
   let skipped = 0;
 
   rows.forEach((row, index) => {
+    if (row && typeof row === 'object' && simulatedMarker(row)) { skipped++; return; }
     const date = parseDate(row?.date);
     const ohlc=[row?.open,row?.high,row?.low,row?.close];
     if (!date || !ohlc.every(v=>Number.isFinite(v)&&v>0) || row.high<Math.max(row.open,row.close) || row.low>Math.min(row.open,row.close) || (row.volume!=null&&(!Number.isFinite(row.volume)||row.volume<0))) {
@@ -176,6 +177,7 @@ export function aggregateKline(rows, period) {
 }
 
 export function hitReasons(payload) {
+  if (simulatedMarker(payload) || payloadRejection(payload)) return [];
   const result = [];
   const visited = new WeakSet();
 
@@ -239,7 +241,10 @@ export function boardShell(kind, payload, expect = {}) {
       : payload;
 
   const bad = [payload, root].some(v => v && typeof v === 'object' && !Array.isArray(v) &&
-    !!payloadRejection(v));
+    !!payloadRejection(v)) || (Array.isArray(root) && !!payloadRejection(root));
+  // 第八轮视图层：模拟载荷（含数组行模拟标记）标 simulated、行不透传，
+  // 不报 ready（paper 亦然：显式模拟标记不是真实模拟盘账户回包）。
+  const sim = simulatedMarker(payload) || simulatedMarker(root);
   const identityBad = expect.code != null && root && typeof root === 'object' &&
     !Array.isArray(root) && (root.code == null || String(root.code) !== String(expect.code));
   const dayBad = expect.date != null && root && typeof root === 'object' && !Array.isArray(root) &&
@@ -263,7 +268,8 @@ export function boardShell(kind, payload, expect = {}) {
   const note = redactText(String(noteRaw ?? ''));
 
   let state;
-  if (bad) state = 'error';
+  if (sim) state = 'simulated';
+  else if (bad) state = 'error';
   else if (identityBad) state = 'identity_mismatch';
   else if (dayBad) state = 'stale';
   else if (!explicitRows) state = 'missing';
@@ -280,6 +286,6 @@ export function boardShell(kind, payload, expect = {}) {
     label: labels[kind],
     state,
     rows: ['ready', 'empty'].includes(state) ? stripSensitive(rows) : [],
-    note
+    note: sim ? '模拟数据（非真实）' : note
   };
 }

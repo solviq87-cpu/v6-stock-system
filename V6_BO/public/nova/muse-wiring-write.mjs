@@ -307,21 +307,39 @@ function validateWriteBody(body, depth = 0) {
 // 3. receiver preferences 顶层 enabled 与 prefs.enabled 一并核对：回读中
 //    任一 enabled 与写入矛盾或全部缺失均不 verified。
 const isPlainObj = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
+// 第八轮：overlay 行证明只认权威集合/实体（与 envelope.authoritative
+// 同口径：顶层数组、集合键、data/result 包装、paper/account/entity/
+// item/receiver 实体）。history/audit/ops 等历史行、任意深层嵌套行
+// 不证明本次写入（alerts history acked 行曾绕过 ack 绑定、paper
+// history 状态曾冒充本账户当前状态）。
+const COLLECT_COLLECTION_KEYS = new Set(['items','rows','list','results',
+  'holdings','positions','devices','pending','alerts','watchlist']);
+const COLLECT_ENTITY_KEYS = new Set(['paper','account','entity','item','receiver']);
+const normCollectKey = (k) => String(k).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
 function collectRows(back) {
   const rows = [];
-  const walk = (v, depth) => {
-    if (depth > 6 || v == null || typeof v !== 'object') return;
-    if (Array.isArray(v)) {
-      for (const item of v) {
-        if (isPlainObj(item)) rows.push(item);
-        walk(item, depth + 1);
-      }
+  const collectFrom = (node, depth) => {
+    if (Array.isArray(node)) {
+      for (const item of node) if (isPlainObj(item)) rows.push(item);
       return;
     }
-    for (const val of Object.values(v)) walk(val, depth + 1);
+    if (!isPlainObj(node) || depth > 2) return;
+    let found = false;
+    for (const k of Object.keys(node)) {
+      const nk = normCollectKey(k);
+      if (COLLECT_COLLECTION_KEYS.has(nk) && Array.isArray(node[k])) {
+        found = true;
+        for (const item of node[k]) if (isPlainObj(item)) rows.push(item);
+      }
+    }
+    for (const k of Object.keys(node)) {
+      const nk = normCollectKey(k);
+      if (nk === 'data' || nk === 'result') collectFrom(node[k], depth + 1);
+      else if (COLLECT_ENTITY_KEYS.has(nk) && isPlainObj(node[k])) rows.push(node[k]);
+    }
+    if (!found) rows.push(node);
   };
-  walk(back, 0);
-  if (isPlainObj(back)) rows.push(back);
+  collectFrom(back, 0);
   return rows;
 }
 const ackNodes = (ack) => [ack, ack?.data, ack?.result].filter(isPlainObj);
@@ -390,6 +408,11 @@ export function writeVerification(route, body = {}, back, ack) {
     if (pruned.some((x) => rowIds.includes(String(x))))
       return fail('prune：回读集合仍含 ack 声称已清理的设备');
     const remaining = node.remainingCount ?? node.remaining;
+    // 中风险：prunedIds 为空时须 remainingCount 绑定回读行数，
+    // 空清单+任意集合不证明清理已执行（无可清理时以剩余数证明核对过）
+    if (pruned.length === 0 && remaining == null)
+      return fail('prune：ack prunedIds 为空且无 remainingCount 绑定，不证明已清理',
+        { bindingRequired: true });
     if (remaining != null &&
         (!Number.isSafeInteger(remaining) || remaining !== rowIds.length))
       return fail('prune：ack remainingCount 与回读设备数不一致');

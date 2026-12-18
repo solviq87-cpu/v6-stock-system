@@ -119,21 +119,70 @@ export function parseSinaQuote(text,expectedDate){
   }
   return out;
 }
-export async function fetchSinaQuotes(codes,{fetchImpl,timeoutMs=8000,expectedDate}={}){
+export async function fetchSinaQuotes(codes,{fetchImpl,timeoutMs=8000,expectedDate,maxBodyBytes}={}){
   if(typeof fetchImpl!=='function') return {status:'missing',note:'未注入fetch，不假执行'};
   if(!Array.isArray(codes)||!codes.length||
     codes.some(c=>!/^(sh|sz|bj)\d{6}$/.test(String(c))))
     return {status:'rejected',note:'代码须sh/sz/bj+六位，拒绝拼接注入'};
-  const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),timeoutMs);
+  // 第八轮：总时限覆盖响应头+body 全程（旧实现 body 读取在超时竞速
+  // 之外，慢滴 body 可无限挂起）；body 大小上限流式截断（旧实现
+  // arrayBuffer 全量入内存无上限）。上限按代码数缩放并设硬顶，
+  // 调用方可显式收紧 maxBodyBytes（只收紧不放宽硬顶）。
+  const safeTimeout=Number.isFinite(Number(timeoutMs))&&Number(timeoutMs)>0
+    ?Math.min(Number(timeoutMs),60000):8000;
+  const hardCap=Math.min(16*1024*1024,Math.max(256*1024,codes.length*2048));
+  const cap=Number.isFinite(Number(maxBodyBytes))&&Number(maxBodyBytes)>0
+    ?Math.min(hardCap,Math.floor(Number(maxBodyBytes))):hardCap;
+  const ctrl=new AbortController();
+  const deadline=Date.now()+safeTimeout;
+  let timer=null;
+  const timeoutError=()=>Object.assign(new Error('timeout'),{name:'AbortError'});
+  const withDeadline=(promise)=>{
+    const remain=deadline-Date.now();
+    if(remain<=0) return Promise.reject(timeoutError());
+    return Promise.race([promise,new Promise((_,rej)=>{
+      timer=setTimeout(()=>{ctrl.abort();rej(timeoutError());},remain);
+    })]).finally(()=>{if(timer){clearTimeout(timer);timer=null;}});
+  };
   try{
-    const r=await Promise.race([
+    const r=await withDeadline(Promise.resolve().then(()=>
       fetchImpl(`https://hq.sinajs.cn/list=${codes.join(',')}`,
-        {signal:ctrl.signal,headers:{Referer:'https://finance.sina.com.cn'}}),
-      new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('timeout'),{name:'AbortError'})),timeoutMs)),
-    ]);
-    if(!(r.ok===true&&(typeof r.status!=='number'||(r.status>=200&&r.status<300))))
-      return {status:'error',httpStatus:typeof r.status==='number'?r.status:null};
-    const buf=await r.arrayBuffer();
+        {signal:ctrl.signal,headers:{Referer:'https://finance.sina.com.cn'}})));
+    if(!(r&&r.ok===true&&(typeof r.status!=='number'||(r.status>=200&&r.status<300))))
+      return {status:'error',httpStatus:typeof r?.status==='number'?r.status:null};
+    const declared=Number(r.headers?.get?.('content-length'));
+    if(Number.isFinite(declared)&&declared>cap){
+      ctrl.abort();
+      return {status:'error',error:'response-too-large',note:`回包声明大小 ${declared} 超上限 ${cap}，拒绝读取`};
+    }
+    let buf;
+    const reader=r.body?.getReader?.();
+    if(reader){
+      const chunks=[];let total=0;
+      for(;;){
+        const {done,value}=await withDeadline(reader.read());
+        if(done) break;
+        const chunk=value instanceof Uint8Array?value:new Uint8Array(value??[]);
+        total+=chunk.byteLength;
+        if(total>cap){
+          ctrl.abort();
+          await reader.cancel?.().catch(()=>{});
+          return {status:'error',error:'response-too-large',note:`回包大小超上限 ${cap}，已截断拒绝`};
+        }
+        chunks.push(chunk);
+      }
+      buf=new Uint8Array(total);let off=0;
+      for(const c of chunks){buf.set(c,off);off+=c.byteLength;}
+    }else if(typeof r.arrayBuffer==='function'){
+      const ab=await withDeadline(Promise.resolve().then(()=>r.arrayBuffer()));
+      buf=new Uint8Array(ab);
+      if(buf.byteLength>cap){
+        ctrl.abort();
+        return {status:'error',error:'response-too-large',note:`回包大小 ${buf.byteLength} 超上限 ${cap}，拒绝解析`};
+      }
+    }else{
+      return {status:'error',error:'response-body-unreadable',note:'回包无可读 body，不显正常'};
+    }
     const text=new TextDecoder('gbk').decode(buf);
     const all=parseSinaQuote(text,expectedDate);
     const quotes={};const missingCodes=[];
@@ -148,6 +197,6 @@ export async function fetchSinaQuotes(codes,{fetchImpl,timeoutMs=8000,expectedDa
     if(bad.length) return {status:'partial',source:'sina-free',quotes,
       nonOkCodes:bad,note:'单股旧/停牌/非法时顶层不报ok'};
     return {status:'ok',source:'sina-free',quotes};
-  }catch(e){return {status:'error',error:e.name==='AbortError'?'timeout':redactText(e.message||e)};}
-  finally{clearTimeout(t);}
+  }catch(e){return {status:'error',error:e?.name==='AbortError'?'timeout':redactText(e?.message||e)};}
+  finally{if(timer)clearTimeout(timer);}
 }

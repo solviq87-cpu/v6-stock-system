@@ -208,7 +208,10 @@ function objectRows(value) {
 }
 
 export function extractRows(payload) {
-  if (Array.isArray(payload)) return objectRows(payload);
+  // 第八轮：数组载荷与对象同口径，拒绝/模拟行不得照常可用。
+  if (Array.isArray(payload))
+    return (payloadRejection(payload) || simulatedMarker(payload))
+      ? [] : objectRows(payload);
   if (payload === null || typeof payload !== 'object') return [];
   if (payloadRejection(payload) || simulatedMarker(payload)) return []; // 拒绝/模拟包行数据不得照常可用
 

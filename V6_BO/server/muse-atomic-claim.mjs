@@ -6,7 +6,7 @@
 // expiresAt 并推进 fencing 代次 gen，回收者 gen+1，下游可用
 // fencingToken 拒绝旧持有人。占位文件 0600、元数据大小上限、
 // expiresAt 远期伪造按损坏处理（宽限后回收）。
-import { open, readFile, rename, unlink, mkdir, link, stat, rmdir } from 'node:fs/promises';
+import { open, readFile, rename, unlink, mkdir, link, stat, rmdir, rm, utimes, writeFile } from 'node:fs/promises';
 import { createHash, randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 
@@ -20,12 +20,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const MAX_TTL_MS = 7 * 24 * 3600_000;
 const MIN_TTL_MS = 1_000; // 下限：低于 executor 续租地板/互斥开销会被误偷
 const CLOCK_SKEW_MS = 60_000;
-export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000, now = () => Date.now() } = {}) {
+export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
+  now = () => Date.now(), mutexStaleMs = MUTEX_STALE_MS, mutexWaitMs = MUTEX_WAIT_MS } = {}) {
   if (!dir || typeof dir !== 'string') throw new Error('atomic-claim: dir 必填');
   if (!Number.isFinite(ttlMs) || ttlMs < MIN_TTL_MS || ttlMs > MAX_TTL_MS)
     throw new Error(`atomic-claim: ttlMs 必须在 [${MIN_TTL_MS}, ${MAX_TTL_MS}] 内`);
   if (!Number.isFinite(graceMs) || graceMs < 0 || graceMs > 5 * 60_000)
     throw new Error('atomic-claim: graceMs 必须在 [0, 300000] 内');
+  if (!Number.isFinite(mutexStaleMs) || mutexStaleMs < 100 || mutexStaleMs > 60_000)
+    throw new Error('atomic-claim: mutexStaleMs 必须在 [100, 60000] 内');
+  if (!Number.isFinite(mutexWaitMs) || mutexWaitMs < 50 || mutexWaitMs > 60_000)
+    throw new Error('atomic-claim: mutexWaitMs 必须在 [50, 60000] 内');
 
   async function publish(file, meta) {
     const tmp = `${file}.tmp-${meta.token}`;
@@ -50,31 +55,69 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000, n
     }
   }
 
-  // per-key 互斥：mkdir 原子抢锁；陈旧锁（持有人崩溃）rename 抢回收，
-  // 只有一个回收者能 rename 成功。临界区仅文件元数据操作，远短于陈旧阈值。
+  // per-key 互斥（第八轮竞态整改）：mkdir 原子抢锁 + owner token 文件
+  // 标识持有人；持锁期间心跳刷新 lockdir/owner mtime，活持有人（临界区
+  // 异步 IO 慢）不被当陈旧锁偷走；释放时核 owner token，锁已被回收
+  // 换代时绝不删除继任者的 lockdir（旧实现无条件 rmdir 会删新锁，
+  // 第三方随即闯入临界区）。陈旧回收 rename 抢占后复核 grave mtime：
+  // 心跳竞态下其实仍新鲜则尝试 rename 回原位。grave 递归清理（含
+  // owner 文件，旧 rmdir 必然失败泄漏）。
   async function withMutex(file, fn) {
     const lockDir = `${file}.lockdir`;
-    const deadline = Date.now() + MUTEX_WAIT_MS;
+    const ownerFile = join(lockDir, 'owner');
+    const token = `${process.pid}-${randomBytes(12).toString('hex')}`;
+    const deadline = Date.now() + mutexWaitMs;
     for (;;) {
-      try { await mkdir(lockDir); break; }
-      catch (e) {
+      try {
+        await mkdir(lockDir);
+        try { await writeFile(ownerFile, token, { flag: 'wx', mode: 0o600 }); }
+        catch (e) { await rmdir(lockDir).catch(() => {}); throw e; }
+        break;
+      } catch (e) {
         if (e?.code !== 'EEXIST') throw e;
         let stale = false;
         try {
           const st = await stat(lockDir);
-          stale = Date.now() - st.mtimeMs > MUTEX_STALE_MS;
+          stale = Date.now() - st.mtimeMs > mutexStaleMs;
         } catch { continue; }
         if (stale) {
           const grave = `${lockDir}.grave-${randomBytes(8).toString('hex')}`;
-          try { await rename(lockDir, grave); await rmdir(grave).catch(() => {}); continue; }
-          catch { /* 别人已回收，继续等 */ }
+          try {
+            await rename(lockDir, grave);
+            const gst = await stat(grave).catch(() => null);
+            if (gst && Date.now() - gst.mtimeMs <= mutexStaleMs) {
+              // 回收竞态：原持有人心跳刚刷新，锁其实活着——放回原位等待。
+              try { await rename(grave, lockDir); }
+              catch { await rm(grave, { recursive: true, force: true }).catch(() => {}); }
+            } else {
+              await rm(grave, { recursive: true, force: true }).catch(() => {});
+            }
+            continue;
+          } catch { /* 别人已回收，继续等 */ }
         }
         if (Date.now() > deadline) throw new Error('atomic-claim: mutex timeout');
-        await sleep(5);
+        await sleep(5 + Math.floor(Math.random() * 10));
       }
     }
+    const heartbeat = setInterval(() => {
+      readFile(ownerFile, 'utf8').then(async (cur) => {
+        if (cur !== token) return; // 已被换代，不碰继任者的锁
+        const t = new Date();
+        await utimes(ownerFile, t, t).catch(() => {});
+        await utimes(lockDir, t, t).catch(() => {});
+      }).catch(() => {});
+    }, Math.max(25, Math.floor(mutexStaleMs / 4)));
+    heartbeat.unref?.();
     try { return await fn(); }
-    finally { await rmdir(lockDir).catch(() => {}); }
+    finally {
+      clearInterval(heartbeat);
+      const cur = await readFile(ownerFile, 'utf8').catch(() => null);
+      if (cur === token) {
+        await unlink(ownerFile).catch(() => {});
+        await rmdir(lockDir).catch(() => {});
+      }
+      // cur !== token：锁已被陈旧回收换代，继任者 lockdir 不得删除。
+    }
   }
 
   async function claim(key) {
@@ -159,6 +202,9 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000, n
           await rename(tmp, file);
           gen = next.gen; epoch = next.epoch; expiresAt = next.expiresAt;
           return { ok: true, gen, epoch, fencingToken: fence(), expiresAt };
+        }).catch((e) => {
+          if (e?.code === 'ENOENT') return { ok: false, reason: 'not-holder' };
+          throw e;
         });
       },
       async release() {
@@ -167,6 +213,9 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000, n
           if (cur?.meta?.token !== token) return false;
           await unlink(file).catch(() => {});
           return true;
+        }).catch((e) => {
+          if (e?.code === 'ENOENT') return false;
+          throw e;
         });
       },
     };
