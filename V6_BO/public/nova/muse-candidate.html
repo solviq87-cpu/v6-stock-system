@@ -140,6 +140,17 @@ footer{color:#9db4d8;font-size:12px;margin:16px 0}
     <div id="out423"></div>
   </section>
 
+  <section id="secClosure">
+    <h2>FD 逐卡契约校验（第三批闭环）</h2>
+    <p class="meta">40 卡逐卡字段绑定如实分列（23 卡有绑定、17 卡为 0 不虚构）；输入卡号与回包 JSON（按路由）校验，模拟回包恒标注、不计真实验收。RT095 权限冲突待主工程裁决，不放开。</p>
+    <div class="row">
+      <input id="inCardId" placeholder="卡号，如 C01 / C03 / C06" aria-label="卡号">
+      <input id="inCardPayload" placeholder='回包JSON，如 {"/api/diag":{"ok":true}}' aria-label="回包">
+      <button id="btnCard" type="button">逐卡校验</button>
+    </div>
+    <div id="outCard"></div>
+  </section>
+
   <footer>
     口径说明：前端权限守卫只决定「发不发请求」，不构成权限；真实身份与角色以服务端会话为准（见 server/ 隔离服务端模块，待主工程集成）。
     本页只读，不触发任何写路由、不发通知、不操作账户。命中/条件/形态均为研究依据展示，不冒充正式信号；缺失显 —，估算口径如实标注。
@@ -161,6 +172,7 @@ import { aggregateKline, hitReasons } from './muse-wiring-stock.mjs';
 import { klineFieldView, fourteenEvidenceView } from './muse-wiring-module04.mjs';
 import { permissionFor } from './muse-wiring-permissions.mjs';
 import { render423, SEMANTICS_423_IDS } from './muse-semantics-423.mjs';
+import { simulateContract, rt095Status } from './muse-closure-batch3.mjs';
 import { redactText } from './muse-wiring-sensitive.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -644,6 +656,19 @@ $('btn423').onclick = () => {
   $('out423').innerHTML = SEMANTICS_423_IDS.includes(id)
     ? render423(id, payload)
     : '<p class="meta">编号不在 188 条逐项语义表内。</p>';
+};
+
+$('btnCard').onclick = () => {
+  const id = $('inCardId').value.trim().toUpperCase();
+  let payload = {};
+  try { payload = JSON.parse($('inCardPayload').value || '{}'); }
+  catch { $('outCard').innerHTML = '<p class="meta">回包不是合法 JSON，未校验。</p>'; return; }
+  const r = simulateContract(id, payload);
+  const rt = rt095Status();
+  $('outCard').innerHTML = '<p class="meta">' + esc(id) + ' 状态 ' + esc(r.state) +
+    '（模拟契约核，不计真实验收）字段 ' + esc(r.summary?.total ?? 0) +
+    '，missing ' + esc(r.summary?.missing ?? 0) + '，invalid ' + esc(r.summary?.invalid ?? 0) +
+    '；RT095 ' + esc(rt.state) + '（待主工程裁决）</p>';
 };
 
 // 初始：解析 hash（pool 须在 22 池白名单内，code 须 6 位数字，否则忽略）

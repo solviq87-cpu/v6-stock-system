@@ -1,0 +1,167 @@
+// 实质整改第三批：partial715 中可独立补闭环部分。
+// 1) FD 逐卡：40 卡按其 routes 绑定 FIELD_BINDINGS 字段规格，逐卡校验回包
+//    （类型/值域/跨字段复核复用 field-semantics 真源），缺路由回包如实 missing。
+// 2) 真实回包模拟契约核：模拟回包只验契约形状，simulated=true 恒标注，
+//    绝不计入真实回包验收/签收；真实回包走同一 validateCardPayload 入口。
+// 3) 写闭环隔离：内存隔离存储 + planWrite 真源 + 二次确认 + 幂等键 +
+//    回读严格核对；不发真实请求、不碰真实账户，apply 由调用方注入隔离实现。
+// 4) 正式入口集成候选：candidateEntryPlan 给出市场→池→个股→K线 的
+//    候选集成清单（路由/权限/参数/字段数），供主工程集成，不切生产入口。
+// 5) RT095 口径如实：期望 V 与现行 EDIT_ONLY 冲突，安全优先不放开，
+//    状态恒报 conflict-pending-main，待主工程裁决。
+import { CARD_REGISTRY, FIELD_BINDINGS } from './muse-wiring-registry.mjs';
+import { planCardQuery } from './muse-wiring-cards.mjs';
+import { permissionFor } from './muse-wiring-permissions.mjs';
+import { validateFieldValue, validateFieldSet } from './muse-wiring-field-semantics.mjs';
+import { planWrite, WRITE_READBACK_ROUTES } from './muse-wiring-write.mjs';
+import { businessRejection, strictReadbackMatch } from './muse-wiring-runtime.mjs';
+import { stripSensitive } from './muse-wiring-sensitive.mjs';
+
+const cardById = new Map(CARD_REGISTRY.map(c => [c.id, c]));
+const getPath = (obj, path) => String(path).split('.').reduce(
+  (o, k) => (o == null ? undefined : o[k.replace(/\[\]$/, '')]), obj);
+
+/** 逐卡 FD 规格：卡 routes 命中的全部字段绑定（method+path+field 唯一）。 */
+export function fdSpecsForCard(cardId) {
+  const card = cardById.get(cardId);
+  if (!card) return null;
+  const routes = new Set(card.routes || []);
+  return FIELD_BINDINGS.filter(f => routes.has(f.path))
+    .map(f => ({ id: `${f.method} ${f.path} ${f.field}`, method: f.method,
+      route: f.path, path: f.field, type: f.type, permission: f.permission }));
+}
+
+export function fdCardCoverage() {
+  const perCard = CARD_REGISTRY.map(c => ({ cardId: c.id, name: c.name,
+    routes: (c.routes || []).length, fields: fdSpecsForCard(c.id).length }));
+  return { cards: perCard.length,
+    cardsWithFields: perCard.filter(c => c.fields > 0).length,
+    totalFieldBindings: FIELD_BINDINGS.length, perCard,
+    note: '逐卡字段绑定来自契约真源；无字段绑定的卡如实列 0，不虚构' };
+}
+
+/** 逐卡回包校验：payloadByRoute={route:payload}。缺回包=missing 不假成功，
+ *  业务拒绝=rejected，字段异常=invalid，全部通过也只到 partial（真实性未验）。 */
+export function validateCardPayload(cardId, payloadByRoute = {}, ctx = {}) {
+  const card = cardById.get(cardId);
+  if (!card) return { cardId, state: 'unknown-card', fields: [], issues: ['卡片不存在'] };
+  const specs = fdSpecsForCard(cardId);
+  const fields = []; const issues = [];
+  for (const route of card.routes || []) {
+    const payload = payloadByRoute?.[route];
+    const routeSpecs = specs.filter(s => s.route === route);
+    if (payload === undefined || payload === null) {
+      for (const s of routeSpecs) fields.push({ ...s, state: 'missing', issues: ['无回包'] });
+      if (routeSpecs.length) issues.push(`${route} 无回包（${routeSpecs.length} 字段 missing）`);
+      continue;
+    }
+    if (businessRejection(payload)) {
+      for (const s of routeSpecs) fields.push({ ...s, state: 'rejected', issues: ['业务拒绝/ok=false'] });
+      issues.push(`${route} 业务拒绝，不显正常`);
+      continue;
+    }
+    const setCheck = validateFieldSet(payload, routeSpecs, ctx);
+    for (const i of setCheck.issues) issues.push(`${route} ${i.rule}: ${i.detail}`);
+    for (const s of routeSpecs) {
+      const v = validateFieldValue(s, getPath(payload, s.path), ctx);
+      fields.push({ ...s, state: v.state, valid: v.valid, issues: v.issues });
+    }
+  }
+  const count = st => fields.filter(f => f.state === st).length;
+  const summary = { total: fields.length, ok: count('ok'), missing: count('missing'),
+    invalid: count('invalid'), rejected: count('rejected'),
+    stale: count('stale'), future: count('future') };
+  const state = summary.total === 0 ? 'no-field-bindings'
+    : summary.rejected > 0 ? 'rejected'
+    : summary.missing === summary.total ? 'missing'
+    : summary.invalid > 0 || issues.length ? 'invalid'
+    : summary.missing > 0 ? 'partial-missing' : 'partial';
+  return { cardId, name: card.name, state, summary, fields, issues,
+    level: 'partial', note: '契约形状/语义校验通过不等于后端数值真实，真实回包逐卡验收归主工程' };
+}
+
+/** 模拟契约核：mock 回包验形状，恒 simulated，禁止冒充真实回包。 */
+export function simulateContract(cardId, mockByRoute = {}, ctx = {}) {
+  const r = validateCardPayload(cardId, mockByRoute, ctx);
+  return { ...r, simulated: true, countsAsReal: false,
+    note: '模拟回包仅验契约形状，不计真实回包验收、不计签收' };
+}
+
+/** 写闭环隔离执行器：确认→planWrite→幂等→apply(隔离注入)→回读严格核对。 */
+export function createIsolatedWriteLoop({ apply, readback } = {}) {
+  const records = new Map(); // idemKey -> {digest, outcome}
+  const digest = (route, body) => JSON.stringify([route, body,
+    Object.keys(body || {}).sort()]);
+  return {
+    async execute({ route, role, body, confirmed, idempotencyKey } = {}) {
+      if (confirmed !== true) return { ok: false, state: 'needs-confirm' };
+      if (typeof idempotencyKey !== 'string' || !/^[A-Za-z0-9._-]{8,128}$/.test(idempotencyKey))
+        return { ok: false, state: 'rejected', reason: '幂等键必填（8-128 字符）' };
+      const plan = planWrite({ route, role, body });
+      if (!plan.ok) return { ok: false, state: 'rejected', reason: plan.reason };
+      const d = digest(route, body);
+      const prev = records.get(idempotencyKey);
+      if (prev) return prev.digest === d
+        ? { ...prev.outcome, replayed: true }
+        : { ok: false, state: 'conflict', reason: '同幂等键异载荷，拒绝执行' };
+      if (typeof apply !== 'function' || typeof readback !== 'function')
+        return { ok: false, state: 'missing', reason: '隔离 apply/readback 未注入，不假执行' };
+      let outcome;
+      try {
+        const applied = await apply(route, body);
+        if (businessRejection(applied)) {
+          outcome = { ok: false, state: 'rejected', reason: '业务拒绝，不报成功' };
+        } else {
+          const back = await readback(WRITE_READBACK_ROUTES[route] || route, body);
+          outcome = businessRejection(back) || !strictReadbackMatch(body, back)
+            ? { ok: false, state: 'readback-mismatch', reason: '回读不一致，不报成功' }
+            : { ok: true, state: 'verified-isolated', readback: stripSensitive(back),
+                note: '隔离环境写回读闭环；真实后端写实调未验' };
+        }
+      } catch (e) {
+        outcome = { ok: false, state: 'unknown', reason: 'apply 异常结果未知，换键重试' };
+      }
+      records.set(idempotencyKey, { digest: d, outcome });
+      return outcome;
+    },
+    size: () => records.size,
+  };
+}
+
+/** 正式入口集成候选清单：市场→池→个股→K线 四步的路由/权限/字段数。 */
+export function candidateEntryPlan(role = 'view', code = '600000') {
+  const steps = [
+    { step: 'market', label: '市场', cardId: 'C01' },
+    { step: 'pools', label: '股票池', cardId: 'C03' },
+    { step: 'stock', label: '个股', cardId: 'C06' },
+    { step: 'kline', label: 'K线依据', cardId: 'C06' },
+  ];
+  return { role, code, productionSwitch: false,
+    note: '候选集成清单供主工程集成到正式入口；本分支不切生产入口',
+    steps: steps.map(s => {
+      let plan; try { plan = planCardQuery(s.cardId, { code }, role); }
+      catch { plan = { requests: [], skipped: [{ reason: '卡片不存在' }] }; }
+      return { ...s, requests: plan.requests, skipped: plan.skipped,
+        fdFields: fdSpecsForCard(s.cardId)?.length ?? 0 };
+    }) };
+}
+
+/** RT095 口径如实：不放开、不冒充已解决。 */
+export function rt095Status() {
+  const view = permissionFor('view', 'GET', '/api/shortline');
+  const edit = permissionFor('edit', 'GET', '/api/shortline');
+  return { id: 'RT095', route: '/api/shortline', expectedRole: 'V',
+    viewAllowed: view.allow, editAllowed: edit.allow,
+    state: view.allow ? 'resolved-view-allowed' : 'conflict-pending-main',
+    note: view.allow
+      ? '查看角色可达，与期望 V 一致'
+      : '期望 V 与主工程联检「查看者不查编辑池（短线信号）」冲突；安全优先维持 EDIT_ONLY，待主工程裁决，不擅自放开、不计已解决' };
+}
+
+export function closureBatch3Summary() {
+  const cov = fdCardCoverage();
+  return { cards: cov.cards, cardsWithFields: cov.cardsWithFields,
+    fieldBindings: cov.totalFieldBindings, rt095: rt095Status().state,
+    level: 'partial',
+    note: 'partial715 可独立部分补闭环（FD逐卡/模拟契约/写隔离/入口候选）；真实回包/真机/盘中/正式签收未验' };
+}
