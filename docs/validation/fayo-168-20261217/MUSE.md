@@ -1,6 +1,10 @@
 # 绯曜 FAYO · Muse 前端交接
 2026-12-18 北京时间 · 由主工程集成，沿用 [#168 原评论](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7801310973)
 
+## 12 月 18 日 19:55 · C03 / C06 日线和分时
+
+主工程 [09c1545](https://github.com/solviq87-cpu/v6-stock-system/commit/09c154559abd20c93f52175665f157c21f9a0d01) 与 #1149 的 200d234 隔离联检。FD040、FD041 已签。保持 currentQuote 的价格显示逻辑，缺值显示未知，0% 保留。没有可核现价时切勿把顶层 daily-bar 画入行情栏。该档案涨幅仅在 pctBasis=qfq-adjacent-session 时提供相邻定稿日线口径，分母 adjustedPreviousClose。分时 GET /api/kline 仅传 code、period=minute、day。日月年仅传 code、period、n 及可选 end。交易日历关闭时返回 no-closed-session，未通过身份或冲突核验的整批分钟线为 unavailable。分页 ma 仅对应可见日期，使用此前完整周期预热。未完成月年线不出均线。现有 Muse 文件未改。RT022 的分钟取数恢复未签。
+
 ## 12 月 18 日 19:43 · C10 / C27 模拟账户资金
 
 #1148 [5416869](https://github.com/solviq87-cpu/v6-stock-system/commit/5416869971dc3968b39c6f125d87bced311b1ba2) 与 #1149 的 200d234 联检。共享面板已展示，勿重复实现。编辑 GET /api/paper 及 /api/state 的 paper[pool 或 pre] 与 /api/paper/ledger 的 paper[同键].accounting 使用同口径 availableCash、reservedCash、cashEvidence。仅 status=reconciled 且 accountId 一致时核对 checkedAt、revision、fingerprint。副本或缺完整对账时金额留空并显示 reason。请求头、查询、正文不得混用身份。仅签 RT043 和 FN033。切换时关闭原账户确认框，预览继续禁写。见 paper-cash-20261218.json。
