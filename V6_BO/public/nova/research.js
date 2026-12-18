@@ -260,7 +260,11 @@ function renderReport(result,ctx,includeRules=true){
         facts([['来源',e.source],['价格口径','未复权 · 人民币'],['收盘价',e.price],['前收盘价',e.preClose],
           ['最高价',e.high],['最低价',e.low],['换手率',finite(e.turnoverPct)?number(e.turnoverPct)+'%':'未核实'],
           ['换手核对',({consistent:'一致',different:'存在差异，未用于判定'})[e.turnoverStatus]||'证据不足'],
+          ...(e.turnoverStatus==='different'&&finite(e.reportedTurnoverPct)&&finite(e.impliedTurnoverPct)?
+            [['报价换手率',String(e.reportedTurnoverPct)+'%'],['流通市值推算',e.impliedTurnoverPct.toFixed(6)+'%']]:[]),
           ['收盘日量比',v?String(v.value)+' 倍':'未判定，缺少可核对的连续六日成交量'],
+          ['快照发布',clock(e.publishedAt)],['发布时距源报价',(e.publication.ageMs/1000).toFixed(3)+' 秒'],
+          ['仅供收盘复核',e.publication.instantAtPublication==='stale'?'发布时已超 15 秒，未超基础 10 分钟。禁止即时判断。':'发布时在 15 秒内，单源未认证。禁止即时判断。'],
           ['源报价时间',clock(e.observedAt)],['收到报价',clock(e.receivedAt)],['原日线接收',clock(e.historyReceivedAt)],
           ['最早可得',clock(e.availableAt)],['复核时间',clock(r.asOf)],['报价记录',r.quoteRecordId]]),
         detail('查看计算口径',n('p','当日涨幅 =（收盘价 ÷ 前收盘价 − 1）× 100%。收盘位置 =（收盘价 − 最低价）÷（最高价 − 最低价），最高等于最低时未判定。换手率仅取通过同日核对的原始百分比。'),
@@ -420,14 +424,23 @@ function validateRuleClose(data,symbol,date,scope='market-close'){
     const total=days.slice(0,5).reduce((sum,o)=>sum+o.volumeShares,0);
     return Number.isSafeInteger(total)&&v.value===+(days[5].volumeShares/(total/5)).toFixed(4);
   }
-  function validCapital(){
-    const c=e?.capital,window=e?.publication,age=e?.publishedAt-e?.observedAt;
-    // Legacy evidence may only use its original 15 s constraint.
-    if(age>15000&&!window||window!=null&&(
+  function validPublication(){
+    const window=e?.publication,age=e?.publishedAt-e?.observedAt;
+    // Only the legacy exchange proof predates publication metadata.
+    if(!window)return scope==='szse-turnover'&&window==null&&age>=0&&age<=15000;
+    if(!Number.isSafeInteger(e.publishedAt)||e.publishedAt<e.receivedAt||e.publishedAt>e.availableAt||
+       e.publishedAt>Date.parse(date+'T23:59:59.999+08:00')||e.observedAt<Date.parse(date+'T15:10:00+08:00')||
+       !/^[a-f0-9]{64}$/.test(e.snapshotVersion)||
        window.scope!=='close-publication'||window.publishedAt!==e.publishedAt||
        window.retrospective!==true||window.canTrade!==false||window.canNotify!==false||window.canTrain!==false||
        window.maxAgeMs!==600000||window.ageMs!==age||age>window.maxAgeMs||
-       window.instantAtPublication!==(age>15000?'stale':'recent-unverified')))return false;
+       window.instantAtPublication!==(age>15000?'stale':'recent-unverified'))return false;
+    return turnover||e.source==='tencent'&&Number.isSafeInteger(e.historyReceivedAt)&&
+      e.historyReceivedAt>=Date.parse(date+'T15:10:00+08:00')&&e.historyReceivedAt<=Date.parse(date+'T23:59:59.999+08:00')&&
+      e.availableAt===Math.max(e.publishedAt,e.historyReceivedAt);
+  }
+  function validCapital(){
+    const c=e?.capital,window=e?.publication;
     if(!c||v!=null||e.historyReceivedAt!=null||e.source!=='tencent'||
        !(bse?/^92\d{4}$/.test(symbol):/^[03]\d{5}$/.test(symbol))||
        c.code!==symbol||c.tradeDate!==date||c.source!==(bse?'bse':'szse')||
@@ -442,10 +455,20 @@ function validateRuleClose(data,symbol,date,scope='market-close'){
     const hundredths=Number((BigInt(c.volumeShares)*10000n+den/2n)/den);
     return Number.isSafeInteger(hundredths)&&hundredths/100===c.recomputedTurnover&&Math.round(e.turnoverPct*100)===hundredths;
   }
+  function checkMatches({op,threshold:t,value:x,pass}){
+    if(op==='between')return Array.isArray(t)&&t.length===2&&t.every(Number.isFinite)&&t[0]<=t[1]&&pass===(x>=t[0]&&x<=t[1]);
+    if(!Number.isFinite(t))return false;
+    const results={gt:x>t,gte:x>=t,lt:x<t,lte:x<=t,eq:x===t};
+    return Object.hasOwn(results,op)&&pass===results[op];
+  }
   function mismatched(c){
-    if(turnover&&!c.missing){
-      const expected={turnoverPct:e.turnoverPct,dailyReturnPct:(e.price/e.preClose-1)*100,closeLocation:(e.price-e.low)/(e.high-e.low)};
-      if(!Object.hasOwn(expected,c.field)||c.unit!==(c.field==='closeLocation'?'ratio':'percent')||c.evidence?.unit!==c.unit||!Number.isFinite(c.value)||c.value!==expected[c.field])return true;
+    if(!c.missing){
+      if(!checkMatches(c))return true;
+      const expected={dailyReturnPct:(e.price/e.preClose-1)*100};
+      if(e.turnoverStatus==='consistent'&&Number.isFinite(e.turnoverPct)&&e.turnoverPct>=0)expected.turnoverPct=e.turnoverPct;
+      if(e.high>e.low)expected.closeLocation=(e.price-e.low)/(e.high-e.low);
+      if(v)expected.volumeRatio=v.value;
+      if(!Object.hasOwn(expected,c.field)||c.unit!==(['closeLocation','volumeRatio'].includes(c.field)?'ratio':'percent')||c.evidence?.unit!==c.unit||!Number.isFinite(c.value)||c.value!==expected[c.field])return true;
     }
     const ratio=c.field==='volumeRatio';
     // The six historical observations remain reviewable even when a
@@ -455,7 +478,7 @@ function validateRuleClose(data,symbol,date,scope='market-close'){
       ['code','source','observedAt','availableAt','recordedAt'].some(k=>c.evidence[k]!==e[k]));
   }
   if(data?.ok!==true||!['market-close','szse-turnover','bse-turnover'].includes(scope)||r?.scope!==scope||
-     (turnover?!validCapital():e?.capital!=null)||r.retrospective!==true||r.researchOnly!==true||
+     !validPublication()||(turnover?!validCapital():e?.capital!=null)||r.retrospective!==true||r.researchOnly!==true||
      r.canTrade!==false||r.canTrain!==false||r.canNotify!==false||r.code!==symbol||r.tradeDate!==date||
      !r.catalogVersion||!r.quoteRecordId||e?.code!==symbol||e.observedThrough!==date||
      e.evidenceId!==r.quoteRecordId||e.priceBasis!=='unadjusted'||
@@ -464,12 +487,12 @@ function validateRuleClose(data,symbol,date,scope='market-close'){
      e.observedAt>e.receivedAt||e.receivedAt>e.availableAt||e.availableAt>e.recordedAt||e.recordedAt>r.asOf||
      !e.source||![e.price,e.preClose,e.low,e.high].every(t=>Number.isFinite(t)&&t>0)||e.low>e.price||e.high<e.price||
      v!=null&&!validVolume()||!Array.isArray(rows)||rows.length!==36||new Set(rows.map(x=>x?.id)).size!==36||
-     (turnover&&r.matched!==rows.filter(x=>x?.status==='research_candidate').length)||
+     r.matched!==rows.filter(x=>x?.status==='research_candidate').length||
      rows.some(x=>!x?.id||x.canTrade!==false||x.productionEnabled!==false||
        !['insufficient_data','disabled','research_candidate','not_matched'].includes(x.status)||
        !Array.isArray(x.checks)||!x.checks.length||
        (x.status!=='disabled'&&x.checks.some(c=>c?.missing)!==(x.status==='insufficient_data'))||
-       (turnover&&['research_candidate','not_matched'].includes(x.status)&&
+       (['research_candidate','not_matched'].includes(x.status)&&
          x.checks.every(c=>c?.pass===true)!==(x.status==='research_candidate'))||
        x.checks.some(c=>!c?.field||
          mismatched(c)||

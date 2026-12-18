@@ -154,7 +154,7 @@ function closeVolumeEvidence(row,receipt,{history,session}={}){
 // A cash quote checked against the same final daily bar is enough for a
 // few individual predicates. It is never a 27-day unadjusted price series.
 function compileMarketClose(row,receipt,asOf,context){
- const {quoteRecordId,quoteSourceAllowsUse}=require('../core/quote-observation-view');
+ const {quoteRecordId,closePublicationWindow}=require('../core/quote-observation-view');
  const id=quoteRecordId(row),date=receipt?.tradeDate;
  if(!clock(asOf)||!id||!day(date)||receipt.scope!=='market-close'||receipt.retrospective!==true||
     receipt.canTrade!==false||receipt.canNotify!==false||receipt.canTrain!==false||
@@ -165,10 +165,24 @@ function compileMarketClose(row,receipt,asOf,context){
     row.quoteAt<close(date)||row.quoteAt>=close(date)+9*3600000||row.receivedAt<row.quoteAt||
     receipt.publishedAt<row.receivedAt||receipt.historyReceivedAt<close(date)+600000||
     receipt.availableAt!==Math.max(receipt.publishedAt,receipt.historyReceivedAt)||
-    receipt.checkedAt<receipt.availableAt||receipt.checkedAt>asOf||!quoteSourceAllowsUse(row)||
+    receipt.checkedAt<receipt.availableAt||receipt.checkedAt>asOf||receipt.historyReceivedAt>=close(date)+9*3600000||
     !finite(row.preClose)||row.preClose<=0||!finite(row.low)||!finite(row.high)||row.low<=0||
     row.low>row.price||row.high<row.price)return null;
- return evaluateCloseInputs(row,receipt,asOf,id,date,context);
+ const publication=closePublicationWindow(row,receipt.publishedAt);
+ if(!publication)return null;
+ // The ID binds a price, not its volume, prior close or publication clock.
+ // An instant timeout can only be reviewed with the original complete batch
+ // and the same final daily bar. A caller-supplied receipt cannot grant this.
+ if(publication.instantAtPublication==='stale'){
+  const {batch,history,session}=context||{};
+  if(!Array.isArray(batch?.rows)||batch.at!==receipt.publishedAt||batch.snapshotVersion!==receipt.snapshotVersion||
+     !usableRow(batch,undefined,asOf)||!batch.rows.includes(row)||!Array.isArray(history?.rows)||
+     typeof session!=='function'||require('../server/market-snapshot-runtime').snapshotVersionOf(batch)!==receipt.snapshotVersion)return null;
+  const bar=require('../core/stock-measurements').chartSeries(history,{code:row.code,session,now:receipt.checkedAt}).rows.at(-1);
+  const original=require('../core/live-fourteen-evidence').marketCloseMeasures(row.code,history,bar,batch,receipt.checkedAt,session);
+  if(!original||Object.keys(original).some(k=>original[k]!==receipt[k]))return null;
+ }
+ return evaluateCloseInputs(row,{...receipt,publication},asOf,id,date,context);
 }
 
 // Separate, opt-in retrospective path. A missing daily bar cannot qualify
@@ -207,7 +221,7 @@ function evaluateCloseInputs(row,receipt,asOf,id,date,context,capital){
  const original={observedAt:row.quoteAt,availableAt:row.receivedAt,recordedAt:receipt.publishedAt,...row};
  // For the verified close-only path the instant TTL is retained separately
  // in the output. All other negative declarations still reach usableRow.
- if(capital&&receipt.publication?.instantAtPublication==='stale')delete original.quoteFreshness;
+ if(receipt.publication.instantAtPublication==='stale')delete original.quoteFreshness;
  if(!usableRow(original,row.code,receipt.publishedAt)||declaredProofProblem(proof,row.code,asOf))return null;
  const features={dailyReturnPct:{...proof,unit:'percent',value:(row.price/row.preClose-1)*100}};
  if(row.high>row.low)features.closeLocation={...proof,unit:'ratio',value:(row.price-row.low)/(row.high-row.low)};
@@ -221,7 +235,8 @@ function evaluateCloseInputs(row,receipt,asOf,id,date,context,capital){
   evidence:{...proof,priceBasis:row.priceBasis,snapshotVersion:receipt.snapshotVersion,historyReceivedAt:receipt.historyReceivedAt,
    price:row.price,preClose:row.preClose,high:row.high,low:row.low,turnoverStatus:receipt.turnoverStatus,
    turnoverPct:features.turnoverPct?.value??null,dailyVolume,
-   ...(capital?{capital,publication:receipt.publication,publishedAt:receipt.publishedAt}:{})},scope:capital?capital.source+'-turnover':'market-close',
+   publication:receipt.publication,publishedAt:receipt.publishedAt,
+   ...(capital?{capital}:{reportedTurnoverPct:receipt.turnover??null,impliedTurnoverPct:receipt.recomputedTurnover??null})},scope:capital?capital.source+'-turnover':'market-close',
   limitation:capital?'仅按归档报价核对三个研究字段。'+(capital.source==='bse'?'北交所':'深交所')+'股本仅复核换手率，价格来自腾讯单源。未核对日线，不用于即时信号。':'仅核对收盘研究条件。历史成交股数仅用于日量比，不以复权价格替代未复权历史。缺少输入的规则未判定。'};
 }
 module.exports={compileObservation,compileMarketClose,compileSzseTurnover,compileExchangeTurnover};

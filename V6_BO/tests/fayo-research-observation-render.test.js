@@ -155,6 +155,46 @@ test('dated volume uses only six continuous share counts, and binds all affected
    v=>v.unit='lots',v=>v.observations.pop(),v=>v.observations[0].volumeShares+=100,v=>v.observations[0].date='2026-12-15',v=>v.value=0]){
    const d=structuredClone(data);change(d.result.evidence.dailyVolume);assert.throws(()=>validate(d,code,date),/不一致/);
  }
+ const historical={...row,canTrade:false,canNotify:false,baseAnalysisAllowed:true,quoteFreshness:'stale',quoteMissingReason:'stale'};
+ const batch={rows:[historical],at:quoteAt+20742};
+ const {snapshotVersionOf}=require('../src/server/market-snapshot-runtime');
+ batch.snapshotVersion=snapshotVersionOf(batch);
+ const measures=require('../src/core/live-fourteen-evidence').marketCloseMeasures;
+ const archived=measures(code,history,bar,batch,asOf,session);
+ const inspect=(b=batch,a=archived,h=history)=>compile(historical,a,asOf,{history:h,session,batch:b});
+ assert.equal(compile(historical,archived,asOf,{history,session}),null);
+ const closed=inspect();
+ assert.equal(closed.evidence.publication.ageMs,20742);
+ assert.equal(closed.evidence.publication.instantAtPublication,'stale');
+ assert.equal(closed.evidence.dailyVolume.value,1.6667);
+ assert.equal(closed.canNotify||closed.canTrade||closed.canTrain,false);
+ assert.equal(historical.quoteFreshness,'stale');
+ assert.equal(require('../src/core/quote-observation-view').quoteSourceAllowsUse(historical),false);
+ const report={ok:true,result:closed};
+ assert.equal(validate(report,code,date),report);
+ assert.match(JSON.stringify((await render(report)).boxes),/20.742 秒/);
+ for(const b of [{...batch,at:batch.at+1},{...batch,rows:[]},{...batch,rows:[historical,historical]},
+   {...batch,snapshotVersion:'a'.repeat(64)},{...batch,conflict:true}])assert.equal(inspect(b),null);
+ for(const edit of [{turnoverStatus:'consistent',turnover:55},{volumeShares:0},{receivedAt:quoteAt},
+    {publishedAt:quoteAt+5000},{snapshotVersion:'f'.repeat(64)}])assert.equal(inspect(batch,{...archived,...edit}),null);
+ const changed=structuredClone(history);
+ changed.rows.at(-1).close=9;
+ assert.equal(inspect(batch,archived,changed),null);
+ for(const edit of [r=>r.evidence.publication.ageMs--,r=>r.evidence.publication.canTrade=true,
+   r=>r.evidence.publication.instantAtPublication='recent-unverified',r=>delete r.evidence.publication,
+   r=>r.evidence.publishedAt++,r=>r.evidence.historyReceivedAt++,r=>r.matched++,
+   r=>r.evaluations.flatMap(x=>x.checks).find(c=>c.field==='dailyReturnPct').value++,
+   r=>r.evaluations.flatMap(x=>x.checks).find(c=>c.field==='dailyReturnPct').pass=false]){
+    const bad=structuredClone(report);edit(bad.result);assert.throws(()=>validate(bad,code,date),/不一致/);
+ }
+ // Same receipt ID, altered OHLC, same batch clock. The original digest must fail.
+ const saved=historical.high;historical.high++;
+ assert.equal(inspect(),null);historical.high=saved;
+ for(const age of [600000,600001]){
+  const late={rows:[historical],at:quoteAt+age};late.snapshotVersion=snapshotVersionOf(late);
+  const m=measures(code,history,bar,late,late.at,session);
+  assert.equal(!!compile(historical,m,late.at,{history,session,batch:late}),age===600000);
+ }
  const mismatch=structuredClone(data);
  mismatch.result.evaluations.flatMap(x=>x.checks).find(c=>c.field==='volumeRatio').evidence.evidenceId=result.quoteRecordId;
  assert.throws(()=>validate(mismatch,code,date),/不一致/);
