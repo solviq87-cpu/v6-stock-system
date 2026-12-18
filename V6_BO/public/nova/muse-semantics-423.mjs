@@ -3754,7 +3754,7 @@ export function dispatch423(id,payload){
   if(!spec)return {ok:false,state:'rejected',level:'missing',id,reason:'编号不在 423 逐项语义表内',acceptance:'not-formally-accepted'};
   const p=isObj(payload)?payload:{};
   // 入口 gate（单一真源）：信封拒绝/身份串项/模拟载荷/数组载荷不判通过
-  if(payload&&typeof payload==='object'&&(Array.isArray(payload)?payload.length>0:Object.keys(payload).length)){
+  if(payload&&typeof payload==='object'){
     const gate=semanticsEntryGate(id,payload);
     if(!gate.ok)return res(spec,'rejected',`入口gate拒绝：${gate.reason}`);
   }

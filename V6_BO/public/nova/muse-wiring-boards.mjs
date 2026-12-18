@@ -1,7 +1,10 @@
 import { classifyState, STATE_LABELS } from './muse-wiring-batch1.mjs';
 import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 import { extractRows } from './muse-wiring-cards.mjs';
-import { stripSensitive } from './muse-wiring-sensitive.mjs';
+import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
+import { permissionFor } from './muse-wiring-permissions.mjs';
+import { validateEnvelope } from './muse-wiring-envelope.mjs';
+import { isStrictDateString } from './muse-wiring-state.mjs';
 
 export const ROLE_KEYS = ['龙头', '中军', '后排', '跟风'];
 
@@ -60,22 +63,41 @@ export function classifyRole(row) {
     .join(' ');
 
   for (const role of ROLE_KEYS) {
-    if (text.includes(role)) return role;
+    // 否定子串（batch21 中风险）：非龙头/不是龙头/未达龙头 不分类为龙头
+    let idx = text.indexOf(role);
+    while (idx >= 0) {
+      const before = text.slice(Math.max(0, idx - 6), idx);
+      if (!/(非|不是|不属于|未达|未成|没有|无|not\s*|non-?)$/.test(before.trimEnd()) &&
+          !/(非|不是|不属于|未达|未成|没有)/.test(before))
+        return role;
+      idx = text.indexOf(role, idx + role.length);
+    }
   }
 
   return '未分类';
 }
 
-export function boardFromRoutes(defs, payloadByRoute) {
+export function boardFromRoutes(defs, payloadByRoute, role = 'view') {
   if (!Array.isArray(defs)) return [];
+  const effRole = (role && typeof role === 'object') ? role.role : role;
 
-  return defs.map((def) => {
+  return defs.flatMap((def) => {
     const item = isObject(def) ? def : {};
     const route = item.route ?? null;
+    // batch21 B-H3：未知路由不建板块；edit-only/未知角色不透传行
+    // （forbidden 口径同 poolBoard），默认 role=view。
+    if (!route || !permissionFor('edit', 'GET', route).allow) return [];
+    if (!permissionFor(effRole ?? 'view', 'GET', route).allow) {
+      return [{
+        key: item.key ?? null, label: item.label ?? null, route,
+        state: 'forbidden', stateText: '权限不足（仅编辑，未请求）',
+        rows: [], note: '权限不足（仅编辑，未请求）',
+      }];
+    }
     const { present, payload } = getRoutePayload(payloadByRoute, route);
 
-    if (!route || !present) {
-      return {
+    if (!present) {
+      return [{
         key: item.key ?? null,
         label: item.label ?? null,
         route,
@@ -83,7 +105,7 @@ export function boardFromRoutes(defs, payloadByRoute) {
         stateText: stateTextFor('missing'),
         rows: [],
         note: MISSING_NOTE
-      };
+      }];
     }
 
     let state;
@@ -97,24 +119,25 @@ export function boardFromRoutes(defs, payloadByRoute) {
       state = 'missing';
     }
 
-    return {
+    return [{
       key: item.key ?? null,
       label: item.label ?? null,
       route,
       state,
       stateText: stateTextFor(state),
       rows: ['ok', 'empty', 'partial', 'closed'].includes(state)
-        ? safeExtractRows(payload) : [],
+        ? stripSensitive(safeExtractRows(payload)
+            .filter((r) => !simulatedMarker(r))) : [],
       note: state === 'missing'
         ? MISSING_NOTE
         : item.readOnly
           ? '只读'
           : ''
-    };
+    }];
   });
 }
 
-export function reviewBoard(payloadByRoute) {
+export function reviewBoard(payloadByRoute, role = 'view') {
   const defs = [
     {
       key: 'auction-log',
@@ -144,10 +167,10 @@ export function reviewBoard(payloadByRoute) {
     }
   ];
 
-  return boardFromRoutes(defs, payloadByRoute);
+  return boardFromRoutes(defs, payloadByRoute, role);
 }
 
-export function sectorBoard(payloadByRoute) {
+export function sectorBoard(payloadByRoute, role = 'view') {
   const defs = [
     {
       key: 'decision-sector-context',
@@ -171,7 +194,7 @@ export function sectorBoard(payloadByRoute) {
     }
   ];
 
-  const boards = boardFromRoutes(defs, payloadByRoute);
+  const boards = boardFromRoutes(defs, payloadByRoute, role);
   const roleGroups = {
     龙头: [],
     中军: [],
@@ -189,7 +212,7 @@ export function sectorBoard(payloadByRoute) {
   return { boards, roleGroups };
 }
 
-export function learningBoard(payloadByRoute) {
+export function learningBoard(payloadByRoute, role = 'view') {
   const defs = [
     {
       key: 'learn-status',
@@ -219,54 +242,66 @@ export function learningBoard(payloadByRoute) {
     }
   ];
 
-  return boardFromRoutes(defs, payloadByRoute);
+  return boardFromRoutes(defs, payloadByRoute, role);
 }
 
 export function marketOverview(statePayload, digestPayload) {
-  // 第八轮视图层：模拟回包不透传指数/情绪报 ok，标 simulated 且数据清空。
+  // batch21 B-H4：missing/信封非法/模拟/拒绝一律清 indices/mood 等业务字段。
   const sim = simulatedMarker(statePayload) || simulatedMarker(digestPayload);
   const bad = !!payloadRejection(statePayload) || !!payloadRejection(digestPayload);
-  const state = isObject(statePayload) && !bad && !sim ? statePayload : {};
-  const digest = isObject(digestPayload) && !bad && !sim ? digestPayload : {};
+  const envBad = [statePayload, digestPayload].some((v) =>
+    v != null && (!isObject(v) || Array.isArray(v) ||
+      !validateEnvelope(v, { structuralOnly: true }).ok));
+  const missing = statePayload == null && digestPayload == null;
+  const clear = sim || bad || envBad || missing;
+  const state = isObject(statePayload) && !clear ? statePayload : {};
+  const digest = isObject(digestPayload) && !clear ? digestPayload : {};
   const dashboard = isObject(state.dashboard) ? state.dashboard : {};
   const currentQuote = isObject(state.currentQuote) ? state.currentQuote : {};
-
   const indices = Array.isArray(dashboard.indices)
     ? dashboard.indices
-    : Array.isArray(digest.indices)
-      ? digest.indices
-      : [];
-
+    : Array.isArray(digest.indices) ? digest.indices : [];
   return {
-    state: sim ? 'simulated' : bad ? 'error' : statePayload == null ? 'missing' : 'ok',
-    indices: bad || sim ? [] : indices,
-    mood: bad || sim ? null : dashboard.mood ?? digest.mood ?? null,
-    tradeDate: bad || sim ? null : currentQuote.tradeDate ?? null,
-    snapshotDay: bad || sim ? null : state.snapshotDay ?? digest.snapshotDay ?? null,
-    sessionRole: bad || sim ? null :
-      state.sessionRole ??
-      dashboard.sessionRole ??
-      digest.sessionRole ??
-      null
+    state: sim ? 'simulated' : (bad || envBad) ? 'error' : missing ? 'missing' : 'ok',
+    indices: clear ? [] : stripSensitive(indices.filter((r) => !simulatedMarker(r))),
+    mood: clear ? null : stripSensitive(dashboard.mood ?? digest.mood ?? null),
+    tradeDate: clear ? null : currentQuote.tradeDate ?? null,
+    snapshotDay: clear ? null : state.snapshotDay ?? digest.snapshotDay ?? null,
+    sessionRole: clear ? null :
+      state.sessionRole ?? dashboard.sessionRole ?? digest.sessionRole ?? null
   };
 }
 
 export function analyzeView(payload, expect = {}) {
   const sim = simulatedMarker(payload);
   const bad = !!payloadRejection(payload);
-  const value = isObject(payload) && !bad && !sim ? payload : {};
-  const identityBad = !sim && expect.code != null &&
+  const envBad = payload != null &&
+    (!isObject(payload) || Array.isArray(payload) ||
+     !validateEnvelope(payload, { structuralOnly: true }).ok);
+  const value = isObject(payload) && !bad && !sim && !envBad ? payload : {};
+  const identityBad = !sim && !bad && !envBad && expect.code != null &&
     (value.code == null || String(value.code) !== String(expect.code));
-
+  const missing = !sim && !bad && !envBad && !identityBad && value.code == null;
+  // price 负/非数值、pct 非数值、asOf 日期垃圾不 ok（batch21 B-H4）
+  const priceBad = value.price != null &&
+    (typeof value.price !== 'number' || !Number.isFinite(value.price) || value.price < 0);
+  const pctBad = value.pct != null &&
+    (typeof value.pct !== 'number' || !Number.isFinite(value.pct));
+  const dateBad = value.asOf != null &&
+    (typeof value.asOf !== 'string' || !isStrictDateString(value.asOf));
+  const invalid = !sim && !bad && !envBad && !identityBad && !missing &&
+    (priceBad || pctBad || dateBad);
+  const clear = sim || bad || envBad || identityBad || missing || invalid;
   return {
-    state: sim ? 'simulated' : bad ? 'error' : identityBad ? 'identity_mismatch'
-      : value.code == null ? 'missing' : 'ok',
-    code: sim || identityBad ? null : value.code ?? null,
-    name: sim ? null : value.name ?? null,
-    price: sim ? null : value.price ?? null,
-    pct: sim ? null : value.pct ?? null,
-    asOf: sim ? null : value.asOf ?? null,
-    ma: sim ? null : value.ma ?? null
+    state: sim ? 'simulated' : (bad || envBad) ? 'error'
+      : identityBad ? 'identity_mismatch' : missing ? 'missing'
+      : invalid ? 'invalid' : 'ok',
+    code: clear ? null : value.code ?? null,
+    name: clear ? null : value.name ?? null,
+    price: clear ? null : value.price ?? null,
+    pct: clear ? null : value.pct ?? null,
+    asOf: clear ? null : value.asOf ?? null,
+    ma: clear ? null : value.ma ?? null
   };
 }
 
@@ -294,7 +329,7 @@ export function createSearchSession() {
     },
 
     select(item, sourceCard) {
-      const value = isObject(item) && !simulatedMarker(item) ? item : {};
+      const value = isObject(item) && !simulatedMarker(item) && !payloadRejection(item) ? item : {};
       const rawCode = value.code;
       const code =
         (typeof rawCode === 'string' || typeof rawCode === 'number') &&
@@ -304,7 +339,7 @@ export function createSearchSession() {
 
       selectedContext = {
         code,
-        name: value.name ?? null,
+        name: value.name == null ? null : redactText(String(value.name)),
         keyword: activeKeyword,
         sourceCard: sourceCard ?? null,
         generation

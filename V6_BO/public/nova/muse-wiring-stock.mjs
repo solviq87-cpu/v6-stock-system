@@ -199,12 +199,14 @@ export function hitReasons(payload) {
     );
     const pattern = hasPattern ? value.pattern : inheritedPattern;
 
-    if ((hasReason || hasConditions) && pattern !== undefined) {
+    if ((hasReason || hasConditions) && pattern !== undefined &&
+        !simulatedMarker(value)) {
       result.push({
         code: value.code ?? value.symbol,
-        pattern,
-        reason: hasReason ? value.reason : undefined,
-        conditions: hasConditions ? value.conditions : undefined
+        pattern: typeof pattern === 'string' ? redactText(pattern) : pattern,
+        reason: hasReason && typeof value.reason === 'string'
+          ? redactText(value.reason) : hasReason ? stripSensitive(value.reason) : undefined,
+        conditions: hasConditions ? stripSensitive(value.conditions) : undefined
       });
     }
 
@@ -277,8 +279,12 @@ export function boardShell(kind, payload, expect = {}) {
   else {
     const declared = (root && !Array.isArray(root) && typeof root === "object" ? root.state : undefined) ??
       (payload && !Array.isArray(payload) && typeof payload === "object" ? payload.state : undefined);
-    state = ['missing', 'unknown', 'error', 'failed'].includes(String(declared).toLowerCase())
-      ? String(declared).toLowerCase() : 'ready';
+    const d = String(declared ?? '').trim().toLowerCase().replace(/[\s_]+/g, '-');
+    state = ['missing', 'unknown', 'error', 'failed', 'pending', 'queued',
+        'loading', 'processing', 'waiting', 'not-ready', 'simulated', 'mock']
+        .includes(d) ? (d === 'simulated' || d === 'mock' ? 'simulated' : 'missing')
+      : ['partial', 'incomplete', 'warning', 'degraded'].includes(d) ? 'partial'
+      : ['stale', 'expired'].includes(d) ? 'stale' : 'ready';
   }
 
   return {

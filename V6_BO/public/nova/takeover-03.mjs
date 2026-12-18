@@ -7,12 +7,22 @@ export const miss=(reason)=>({value:null,kind:'missing',reason});
 export const wrap=(value,kind,extra={})=>fin(value)?{value,kind,...extra}:miss('non-finite');
 
 // 126数据源筛选：免费+授权明确+可达+字段覆盖才入选，授权不明排除
+// 源标识归一（batch21 A-H5）：别名同源不计独立源
+export function normalizeSourceId(id){
+  const t=String(id??'').trim().toLowerCase().replace(/[\s_-]+/g,'');
+  const ALIAS={tencent:'tencent','腾讯':'tencent','腾讯行情':'tencent',qq:'tencent',
+    sina:'sina','新浪':'sina','新浪行情':'sina',
+    eastmoney:'eastmoney','东方财富':'eastmoney','东财':'eastmoney',
+    ths:'ths','同花顺':'ths',tdx:'tdx','通达信':'tdx',
+    futu:'futu','富途':'futu',wind:'wind','万得':'wind'};
+  return ALIAS[t]??t;
+}
 export function screenSources(sources=[]){
   if(!Array.isArray(sources))return{accepted:[],rejected:[],total:0};
   const accepted=[],rejected=[],seenIds=new Set();
   for(const s of sources){
     const reasons=[];
-    if(!s||!s.id)reasons.push('no-id'); else if(seenIds.has(s.id))reasons.push('duplicate-id'); else seenIds.add(s.id);
+    if(!s||!s.id)reasons.push('no-id'); else if(seenIds.has(normalizeSourceId(s.id)))reasons.push('duplicate-id'); else seenIds.add(normalizeSourceId(s.id));
     if(s&&s.latencyMs!=null&&(!fin(s.latencyMs)||s.latencyMs<0))reasons.push('latency-invalid');
     if(s&&Array.isArray(s.fields)&&(new Set(s.fields).size!==s.fields.length||s.fields.some(f=>!f||typeof f!=='string')))reasons.push('fields-invalid');
     if(s&&!s.evidence)reasons.push('evidence-missing');
@@ -32,7 +42,7 @@ export function fuseQuotes(inputs=[],now=Date.now(),tolPct=0.5,expectedCode){
   const codes=new Set(inputs.map(i=>i.code));
   if(codes.size>1||(expectedCode&&!codes.has(expectedCode)))return {...miss('cross-stock'),codes:[...codes]};
   const bySource=new Map();
-  for(const i of inputs){if(!payloadRejection(i)&&fin(i.price)&&i.price>0&&fin(i.at)&&i.at<=now&&now-i.at<=FRESH.decisionMs&&i.source){const prev=bySource.get(i.source);if(!prev||i.at>prev.at)bySource.set(i.source,i);}}
+  for(const i of inputs){if(!payloadRejection(i)&&fin(i.price)&&i.price>0&&fin(i.at)&&i.at<=now&&now-i.at<=FRESH.decisionMs&&i.source){const sid=normalizeSourceId(i.source);const prev=bySource.get(sid);if(!prev||i.at>prev.at)bySource.set(sid,i);}}
   const fresh=[...bySource.values()];
   if(!fresh.length)return {...miss('no-fresh-source'),stale:inputs.length};
   if(fresh.some(i=>fin(i.prevClose)&&i.prevClose>0&&Math.abs(i.price/i.prevClose-1)>0.21))return miss('price-out-of-band');
@@ -40,7 +50,16 @@ export function fuseQuotes(inputs=[],now=Date.now(),tolPct=0.5,expectedCode){
   const med=prices.length%2?prices[(prices.length-1)/2]:(prices[prices.length/2-1]+prices[prices.length/2])/2;
   const dev=Math.max(...prices.map(p=>Math.abs(p-med)/med*100));
   if(dev>tolPct)return {...miss('cross-source-conflict'),deviationPct:dev,sources:fresh.map(i=>i.source)};
-  return {value:med,kind:fresh.every(i=>i.kind==='estimated')?'estimated':fresh.length>1?'calculated':'native',confidence:fresh.length<2||fresh.some(i=>i.kind==='estimated')?'low':dev<0.1?'high':'medium',sources:fresh.map(i=>i.source),deviationPct:dev,code:[...codes][0]};
+  // batch21 A-H4：kind 归一 trim/大小写，任一 estimated 参与不得原生/计算
+  const kindOf=i=>{const k=String(i.kind??'').trim().toLowerCase().replace(/[\s_-]+/g,'');
+    return k.startsWith('estim')||k==='estimate'?'estimated'
+      :k.startsWith('calc')?'calculated':k.startsWith('native')||k==='real'||k==='live'?'native':'unknown';};
+  const anyEstimated=fresh.some(i=>kindOf(i)==='estimated');
+  const anyUnknown=fresh.some(i=>kindOf(i)==='unknown'&&i.kind!=null&&String(i.kind).trim()!=='');
+  return {value:med,kind:anyEstimated?'estimated':fresh.length>1?'calculated':'native',
+    confidence:fresh.length<2||anyEstimated||anyUnknown?'low':dev<0.1?'high':'medium',
+    sources:fresh.map(i=>i.source),deviationPct:dev,code:[...codes][0],
+    estimatedSources:fresh.filter(i=>kindOf(i)==='estimated').map(i=>i.source)};
 }
 // 故障切换+熔断半开
 export function failoverState(state={},ok,now=Date.now()){

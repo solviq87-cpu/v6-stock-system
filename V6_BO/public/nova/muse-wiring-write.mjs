@@ -366,6 +366,67 @@ export function writeVerification(route, body = {}, back, ack) {
   const fail = (reason, extra = {}) => ({ ok: false, reason, ...extra });
   if (route === '/api/opportunity-radar/receiver' && body?.action === 'read')
     return fail('receiver read 是只读动作，不是写 verified', { notAWrite: true });
+  // batch21 A-H2：ack 节点矛盾 fail-closed——任一节点异 id/异账户/异状态
+  // 即拒，存在性证明不覆盖异 id 节点。ack 正向须 ok（M1）。
+  {
+    if (ack != null) {
+      const ackEnv = validateEnvelope(ack, { kind: 'ack' });
+      if (!ackEnv.ok)
+        return fail(`ack 无正向 ok 证据/信封不通过：${ackEnv.reason}`,
+          { bindingRequired: true });
+    }
+    const nodes = [...ackNodes(ack),
+      ...['entity','item','paper','account','receiver']
+        .map((k) => ack?.[k]).filter(isPlainObj),
+      ...['entity','item','paper','account','receiver']
+        .map((k) => ack?.data?.[k]).filter(isPlainObj)];
+    const ID_FIELDS = ['id','holdingId','alertId','deviceId','req','requestId',
+      'runId','jobId','accountId','code'];
+    for (const f of ID_FIELDS) {
+      const vals = [...new Set(nodes.filter((n) => n[f] != null)
+        .map((n) => String(n[f])))];
+      if (vals.length > 1)
+        return fail(`ack 节点 ${f} 矛盾（${vals.join(' ≠ ')}），不 verified`);
+    }
+    const targetByField = {
+      id: body?.id, holdingId: body?.id, alertId: body?.id,
+      deviceId: route === '/api/lock/revoke' ? body?.id : null,
+      req: body?.req, requestId: body?.req,
+      accountId: body?.accountId, code: body?.code,
+    };
+    for (const [f, target] of Object.entries(targetByField)) {
+      if (target == null) continue;
+      // holdings/alerts create 的 ack id 是新建 id，body 无 id 时不核；
+      // body 有 id 时任一 ack 节点异 id 即拒（存在性证明不覆盖）。
+      if (nodes.some((n) => n[f] != null && String(n[f]) !== String(target)))
+        return fail(`ack 节点 ${f} 与写入目标矛盾，不 verified`);
+    }
+    // 状态按字段组比较：信封 status=done 与业务 state=running 不矛盾，
+    // 同组异状态（state running vs stopped）即拒。
+    for (const group of [['state','nextState','resultingState'], ['status']]) {
+      const states = [...new Set(nodes.flatMap((n) =>
+        group.map((f) => n[f]).filter((v) => typeof v === 'string' && v)
+          .map((v) => STATE_GROUP(v) ?? v.toLowerCase())))];
+      if (states.length > 1)
+        return fail(`ack 节点状态矛盾（${states.join(' ≠ ')}），不 verified`);
+    }
+    for (const alias of [['id','holdingId'], ['id','alertId'], ['id','deviceId'],
+        ...(route === '/api/lock/pending-approve' ? [['req','id','requestId']] : [])]) {
+      const vals = [...new Set(nodes.flatMap((n) =>
+        alias.map((f) => n[f]).filter((v) => v != null).map(String)))];
+      if (vals.length > 1)
+        return fail(`ack 节点 ${alias.join('/')} 矛盾，不 verified`);
+    }
+    for (const bf of ['allow','enabled']) {
+      const vals = [...new Set(nodes.filter((n) => typeof n[bf] === 'boolean')
+        .map((n) => n[bf]))];
+      if (vals.length > 1)
+        return fail(`ack 节点 ${bf} 矛盾，不 verified`);
+      if (typeof body?.[bf] === 'boolean' && vals.length &&
+          vals[0] !== body[bf] && !(route === '/api/paper'))
+        return fail(`ack ${bf} 与写入矛盾，不 verified`);
+    }
+  }
   const base = writePostcondition(route, body, back, { ack });
   if (!base.ok) return base;
   const rows = collectRows(back);
@@ -419,6 +480,12 @@ export function writeVerification(route, body = {}, back, ack) {
     const count = node.prunedCount ?? node.removedCount;
     if (count != null && count !== pruned.length)
       return fail('prune：ack prunedCount 与 prunedIds 长度矛盾');
+    // M1 prune 存在性：prunedIds 清单本身不证明曾存在，须计数/剩余/
+    // 存在性证明之一绑定。
+    if (pruned.length > 0 && count == null && remaining == null &&
+        !ackExistenceProof(ack))
+      return fail('prune：ack 无 prunedCount/remainingCount/存在性证明，清单不证明已清理',
+        { bindingRequired: true });
     return { ok: true, checked: '设备已清理且回读缺席', sufficient: true };
   }
   if (route === '/api/paper' && body.action === 'toggle') {
@@ -441,27 +508,39 @@ export function writeVerification(route, body = {}, back, ack) {
     return { ok: true, checked: 'toggle 结果状态已绑定', sufficient: true };
   }
   if (route === '/api/backtest') {
-    const bind = ackNodes(ack).map((n) => n.runId ?? n.jobId ?? n.id)
+    // M1：须 runId/jobId 专用运行标识，通用 id 不绑定本次运行
+    const bind = ackNodes(ack).map((n) => n.runId ?? n.jobId)
       .find((x) => x != null);
     if (bind == null)
-      return fail('backtest：ack 未绑定运行标识（runId/jobId/id），旧指标不证明本次运行',
+      return fail('backtest：ack 未绑定运行标识（runId/jobId），旧指标不证明本次运行',
         { bindingRequired: true });
+    if (!rows.some((n) => String(n.runId ?? n.jobId ?? '') === String(bind)))
+      return fail('backtest：回读结果 runId/jobId 与 ack 不绑定');
     return { ok: true, checked: '回测结果绑定本次运行', sufficient: true };
   }
   if (route === '/api/opportunity-radar/receiver' && body.action === 'preferences') {
     const prefs = body.prefs ?? body.preferences ?? {};
     const wantEnabled = body.enabled ?? prefs.enabled;
     if (wantEnabled != null) {
+      // M1 enabled 同实体：enabled 须与 prefs 匹配实体同节点，
+      // 无关行 enabled 不拼凑证明。
       const candidates = [back, back?.receiver, back?.data, back?.result, ...rows]
         .filter(isPlainObj);
+      const prefsMatch = (n) => {
+        const rp = n.prefs ?? n.preferences;
+        return isPlainObj(rp) && Object.entries(prefs)
+          .every(([k, v]) => JSON.stringify(rp[k]) === JSON.stringify(v));
+      };
+      const entities = candidates.filter((n) => prefsMatch(n) ||
+        n === back?.receiver);
       const seen = [];
-      for (const n of candidates) {
+      for (const n of entities) {
         if (typeof n.enabled === 'boolean') seen.push(n.enabled);
         const rp = n.prefs ?? n.preferences;
         if (isPlainObj(rp) && typeof rp.enabled === 'boolean') seen.push(rp.enabled);
       }
       if (!seen.length)
-        return fail('receiver：回读无 enabled，顶层 enabled 未核对不 verified');
+        return fail('receiver：prefs 实体无 enabled，顶层 enabled 未核对不 verified');
       if (seen.some((v) => v !== wantEnabled))
         return fail('receiver：回读 enabled 与写入矛盾');
     }
@@ -548,14 +627,17 @@ export async function executeWrite({
   if (plan.route === '/api/paper' && plan.body.accountId == null)
     return { ok: false, state: 'invalid', reason: 'paper 动作缺少 accountId，归属无从核定' };
 
+  // batch21 A-H3：核对目标深克隆冻结，POST 中途改写嵌套字段不偷换基准
+  const deepFreeze=(v)=>{if(v&&typeof v==='object'){for(const x of Object.values(v))deepFreeze(x);Object.freeze(v);}return v;};
+  const verifyBody=deepFreeze(JSON.parse(JSON.stringify(plan.body)));
   const canon=(v)=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'
     ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
-  const flightKey=(gate.sub||role)+'|'+plan.route+'|'+JSON.stringify(canon(plan.body));
+  const flightKey=(gate.sub||role)+'|'+plan.route+'|'+JSON.stringify(canon(verifyBody));
   if(inFlight.has(flightKey))return{ok:false,state:'duplicate-in-flight',reason:'相同写操作在途，拒绝重复提交'};
   inFlight.add(flightKey);
   try {
     if (typeof client?.api !== "function") throw new TypeError("client.api必须为函数");
-    const idemScope = idempotencyScope(gate.sub || role, plan.route, plan.body);
+    const idemScope = idempotencyScope(gate.sub || role, plan.route, verifyBody);
     const idempotencyKey = retainIdempotencyKey(idemScope, callerIdem);
     // 前端超时（第五轮）：POST 迟到落库不可取消，超时按结果未知处理、
     // 保留幂等键，重试同键由服务端幂等去重，禁止换键重写。
@@ -575,7 +657,7 @@ export async function executeWrite({
     let result;
     try {
       result = await callApi(plan.route, { method: "POST", role,
-        body: { ...plan.body, idempotencyKey },
+        body: { ...JSON.parse(JSON.stringify(verifyBody)), idempotencyKey },
         headers: { 'x-idempotency-key': idempotencyKey } }, 'write');
     } catch (err) {
       const timedOut = /write-timeout/.test(String(err?.message || err));
@@ -624,11 +706,13 @@ export async function executeWrite({
         readback: stripSensitive(back), reason: '回读信封不通过/业务拒绝' };
     }
     let verified;
-    const post = writeVerification(plan.route, plan.body, back, result);
+    const post = writeVerification(plan.route, verifyBody, back, result);
+    const strictOk = strictReadbackMatch(verifyBody, back);
     try {
       verified = post.ok && (typeof verify === 'function'
-        ? verify(back, result) === true
-        : (strictReadbackMatch(plan.body, back) || post.sufficient === true));
+        ? verify(JSON.parse(JSON.stringify(back ?? null)),
+            JSON.parse(JSON.stringify(result ?? null))) === true
+        : (strictOk || post.sufficient === true));
     } catch { verified = false; }
     if (!post.ok) {
       return { ok: false, state: 'postcondition-failed', result: stripSensitive(result),

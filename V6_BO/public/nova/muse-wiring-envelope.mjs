@@ -74,7 +74,7 @@ const TERMINAL_OK_STATUS = new Set(['done', 'completed', 'complete', 'success',
 const normStatus = (v) => String(v).trim().toLowerCase()
   .replace(/[_\s]+/g, '-').replace(/[!。.:：]+$/, '');
 
-export function validateEnvelope(payload, { kind = 'any' } = {}) {
+export function validateEnvelope(payload, { kind = 'any', structuralOnly = false } = {}) {
   if (payload == null) return { ok: false, state: 'missing', reason: '回包缺失' };
   if (!isPlain(payload)) return { ok: false, state: 'invalid', reason: '回包信封必须是普通对象' };
   let keys;
@@ -123,22 +123,124 @@ export function validateEnvelope(payload, { kind = 'any' } = {}) {
         return { ok: false, state: 'invalid', reason: `信封 ${dk} 小于 ${ak} 行数` };
     }
   }
-  for (const node of allNodes(payload)) {
-    for (const k of Object.keys(node)) {
-      const nk = normKey(k); const v = node[k];
-      if (COLLECTION_KEYS.includes(nk) && v != null && !Array.isArray(v))
-        return { ok: false, state: 'invalid', reason: `信封字段 ${k} 必须是数组` };
-      if (DATE_KEYS.includes(nk) && v != null &&
-          (typeof v !== 'string' || (v !== '' && !isStrictDateString(v))))
-        return { ok: false, state: 'invalid', reason: `信封字段 ${k} 不是严格日期` };
-      if (['total','count'].includes(nk) && v != null &&
-          (!Number.isSafeInteger(v) || v < 0))
-        return { ok: false, state: 'invalid', reason: `信封字段 ${k} 必须是非负整数` };
-    }
+  // batch21 B-H2/中风险：嵌套信封全校验——非行节点（根/包装/任意嵌套对象）
+  // 同顶层口径：类型、revision/total/count 非负整数、total<行数、coverage
+  // 越界、归一重复键矛盾、包装链同键（revision/date/total/count）矛盾。
+  // 数组行只查集合/日期/数值域（行 status 业务字段不按信封类型误杀，
+  // 但 status:{} 空对象行亦 invalid）。
+  {
+    const WRAP = new Set(['data','result','meta','detail','info','payload',
+      'response','content','body','envelope','wrapper','output','reply',
+      'document','root','outcome']);
+    let bad = null;
+    const walkEnv = (node, parentKey, inRow, ancestors, seen) => {
+      if (bad || !node || typeof node !== 'object' || seen.has(node)) return;
+      seen.add(node);
+      try {
+        if (Array.isArray(node)) {
+          for (const el of node) walkEnv(el, parentKey, true, ancestors, seen);
+          return;
+        }
+        if (!isPlain(node)) return;
+        const nv = nodeView(node);
+        const seenNorm2 = new Map();
+        for (const k of Object.keys(node)) {
+          const nk = normKey(k); const v = node[k];
+          if (nk && seenNorm2.has(nk) &&
+              JSON.stringify(seenNorm2.get(nk)) !== JSON.stringify(v)) {
+            bad = `信封归一化重复键 ${nk} 值矛盾`; return;
+          }
+          if (nk) seenNorm2.set(nk, v);
+          if (COLLECTION_KEYS.includes(nk) && v != null && !Array.isArray(v)) {
+            bad = `信封字段 ${k} 必须是数组`; return;
+          }
+          if (DATE_KEYS.includes(nk) && v != null &&
+              (typeof v !== 'string' || (v !== '' && !isStrictDateString(v)))) {
+            bad = `信封字段 ${k} 不是严格日期`; return;
+          }
+          if (['total','count','revision'].includes(nk) && v != null &&
+              (!Number.isSafeInteger(v) || v < 0)) {
+            bad = `信封字段 ${k} 必须是非负整数`; return;
+          }
+          if (!inRow) {
+            const types = Object.prototype.hasOwnProperty.call(ENVELOPE_TYPES, nk)
+              ? ENVELOPE_TYPES[nk] : null;
+            if (types && v != null && !types.includes(typeof v)) {
+              bad = `信封字段 ${k} 类型应为 ${types.join('/')}`; return;
+            }
+            if (['coverage','completeness'].includes(nk) && v != null) {
+              const num = typeof v === 'number' && Number.isFinite(v) ? v
+                : (typeof v === 'string' && /^\s*\d+(\.\d+)?\s*%?\s*$/.test(v)
+                    ? Number(v.replace('%','')) : null);
+              if (num !== null && (num < 0 || num > 100)) {
+                bad = `信封字段 ${k} 越界（>100）`; return;
+              }
+              if (num === null && typeof v !== 'object') {
+                bad = `信封字段 ${k} 类型非法`; return;
+              }
+            }
+          } else if (['status','state'].includes(nk) && v != null &&
+              typeof v === 'object' && Object.keys(v).length === 0) {
+            bad = `信封字段 ${k} 空对象非法`; return;
+          }
+        }
+        if (!inRow) {
+          for (const dk of ['total','count']) {
+            if (nv[dk] == null) continue;
+            for (const ak of COLLECTION_KEYS)
+              if (Array.isArray(nv[ak]) && nv[dk] < nv[ak].length) {
+                bad = `信封 ${dk} 小于 ${ak} 行数`; return;
+              }
+          }
+          // 包装链矛盾：祖先与本层同键 revision/date/total/count 不一致
+          for (const ck of ['revision','total','count', ...DATE_KEYS]) {
+            if (nv[ck] == null || nv[ck] === '') continue;
+            for (const anc of ancestors) {
+              if (anc[ck] != null && anc[ck] !== '' &&
+                  String(anc[ck]) !== String(nv[ck])) {
+                bad = `信封 ${ck} 包装链矛盾（${anc[ck]} ≠ ${nv[ck]}）`; return;
+              }
+            }
+          }
+        }
+        const nextAnc = (!inRow && (ancestors.length === 0 || WRAP.has(parentKey)))
+          ? [...ancestors, nv] : ancestors;
+        for (const k of Object.keys(node)) {
+          const v = node[k];
+          if (v && typeof v === 'object')
+            walkEnv(v, normKey(k), inRow && !WRAP.has(normKey(k)) ? true : inRow,
+              WRAP.has(normKey(k)) ? nextAnc : [], seen);
+          if (bad) return;
+        }
+      } finally { seen.delete(node); }
+    };
+    walkEnv(payload, '', false, [], new WeakSet());
+    if (bad) return { ok: false, state: 'invalid', reason: bad };
   }
-  if (simulatedMarker(payload))
+  if (!structuralOnly && simulatedMarker(payload))
     return { ok: false, state: 'invalid', reason: '模拟/干跑数据不作真实回包' };
-  const rejection = payloadRejection(payload);
+  let rejection = structuralOnly ? null : payloadRejection(payload);
+  if (rejection && kind === 'ack') {
+    // M2：ack 业务 state（running/paused/acked/stopped 等实体状态）不是
+    // 信封弱状态，剥离后复核拒绝；pending/failed 等仍由 ack 段/原判定拒绝。
+    const BIZ_STATE = new Set(['running','started','on','stopped','off','paused',
+      'resumed','acked','acknowledged','dismissed','resolved','closed','open',
+      'active','idle','enabled','disabled']);
+    const sanitize = (v, seen = new WeakSet()) => {
+      if (!v || typeof v !== 'object' || seen.has(v)) return v;
+      seen.add(v);
+      const out = Array.isArray(v) ? v.map((x) => sanitize(x, seen)) : {};
+      if (!Array.isArray(v)) for (const k of Object.keys(v)) {
+        const nk = normKey(k);
+        if (['state','status'].includes(nk) && typeof v[k] === 'string' &&
+            BIZ_STATE.has(normStatus(v[k]))) continue;
+        out[k] = sanitize(v[k], seen);
+      }
+      seen.delete(v);
+      return out;
+    };
+    if (!payloadRejection(sanitize(payload))) rejection = null;
+  }
   if (rejection) return { ok: false, state: 'rejected', reason: `业务拒绝：${rejection}`, rejection };
   if (kind === 'ack') {
     let positive = false;
@@ -169,15 +271,26 @@ export function validateEnvelope(payload, { kind = 'any' } = {}) {
         const st = normStatus(v[sk]);
         if (PENDING_STATUS.has(st) || PENDING_STATUS.has(st.replace(/-/g, '')))
           return { ok: false, state: 'invalid', reason: '写确认仍在处理中，不报成功' };
-        if (!TERMINAL_OK_STATUS.has(st))
+        if (TERMINAL_OK_STATUS.has(st)) {
+          if (ackPositiveNodes.has(node)) positive = true;
+          continue;
+        }
+        // M2 业务 state（acked/running/paused/stopped 等）不 invalid，
+        // 亦不作正向证据；信封层未知状态仍 invalid，业务嵌套未知状态忽略。
+        const BIZ = ['running','started','on','stopped','off','paused','resumed',
+          'acked','acknowledged','dismissed','resolved','closed','open','active',
+          'idle','enabled','disabled'];
+        if (BIZ.includes(st)) continue;
+        if (ackPositiveNodes.has(node))
           return { ok: false, state: 'invalid', reason: `写确认状态 ${v[sk]} 非成功终态，不报成功` };
-        if (ackPositiveNodes.has(node)) positive = true;
       }
+      // M1 ack 正向须 ok/success/allowed 明确真值（或上方终态 status）；
+      // id/revision 单独存在不证明本次写入生效。
       if (ackPositiveNodes.has(node) &&
           (v.ok === true || v.success === true || v.allowed === true ||
           v.ok === 1 || v.success === 1 ||
-          (Number.isSafeInteger(v.revision) && v.revision > 0) ||
-          (typeof v.id === 'string' && v.id.length > 0)))
+          (typeof v.ok === 'string' && ['true','1','yes','ok','success'].includes(normStatus(v.ok))) ||
+          (typeof v.success === 'string' && ['true','1','yes','ok','success'].includes(normStatus(v.success)))))
         positive = true;
     }
     if (!positive) return { ok: false, state: 'invalid', reason: '写确认无正向证据，不报成功' };
@@ -278,6 +391,25 @@ function nestedArrayRejection(id, v, depth = 0, seen = new WeakSet(),
     return null;
   } finally { seen.delete(v); }
 }
+// 非枚举/Symbol/原型链键直探（batch21 B-H2）：Object.keys 看不见的
+// ok/id 等信封/身份键不得让 gate 判 empty 放行。
+function probeAllKeys(obj) {
+  const out = [];
+  try {
+    let node = obj;
+    while (node && node !== Object.prototype) {
+      for (const k of Object.getOwnPropertyNames(node))
+        if (!out.includes(k)) out.push(k);
+      for (const sym of Object.getOwnPropertySymbols(node)) {
+        const d = sym.description ?? '';
+        if (d && !out.some((k) => typeof k === 'symbol' && k.description === d))
+          out.push(sym);
+      }
+      node = Object.getPrototypeOf(node);
+    }
+  } catch { return null; }
+  return out;
+}
 export function semanticsEntryGate(id, payload) {
   if (payload == null) return { ok: true, empty: true };
   if (Array.isArray(payload)) {
@@ -294,10 +426,25 @@ export function semanticsEntryGate(id, payload) {
     }
     const nestedTop = nestedArrayRejection(id, payload, 0, new WeakSet(), true);
     if (nestedTop) return { ok: false, state: 'rejected', reason: nestedTop };
+    const envArr = validateEnvelope({ items: payload }, { structuralOnly: true });
+    if (!envArr.ok)
+      return { ok: false, state: envArr.state === 'rejected' ? 'rejected' : 'invalid',
+        reason: `信封校验拒绝：${envArr.reason}` };
     return { ok: true, empty: false };
   }
   if (!isPlain(payload)) return { ok: false, state: 'invalid', reason: '载荷必须是普通对象' };
-  if (Object.keys(payload).length === 0) return { ok: true, empty: true };
+  const probeKeys = probeAllKeys(payload);
+  if (probeKeys === null)
+    return { ok: false, state: 'invalid', reason: '载荷不可读，fail-closed' };
+  if (probeKeys.length === 0) return { ok: true, empty: true };
+  // 全信封校验单一真源（batch21 B-H2）：total/items/date/revision 矛盾、
+  // 嵌套 status{}/coverage 越界等一律 invalid，不靠 shallow 层漏检。
+  {
+    const envFull = validateEnvelope(payload, { structuralOnly: true });
+    if (!envFull.ok)
+      return { ok: false, state: envFull.state === 'rejected' ? 'rejected' : 'invalid',
+        reason: `信封校验拒绝：${envFull.reason}` };
+  }
   // 任意嵌套对象层扫描（detail/info 等），但业务数组行是数据不是信封，不深扫行内字段
   const scanNodes = [];
   const collect = (v, d = 0, seen = new WeakSet()) => {
@@ -308,10 +455,20 @@ export function semanticsEntryGate(id, payload) {
   };
   collect(payload);
   for (const node of scanNodes) {
-    for (const k of Object.keys(node)) {
-      if (IDENTITY_KEYS.has(normKey(k)) && node[k] != null &&
-          (typeof node[k] !== 'string' || node[k] !== String(id)))
-        return { ok: false, state: 'rejected', reason: `载荷身份 ${k}=${node[k]} 与任务 ${id} 不一致，串项拒绝` };
+    for (const k of probeAllKeys(node) ?? Object.keys(node)) {
+      const nk = normKey(typeof k === 'symbol' ? (k.description ?? '') : k);
+      let kv; try { kv = node[k]; } catch {
+        return { ok: false, state: 'invalid', reason: '载荷字段读取异常，fail-closed' };
+      }
+      if (IDENTITY_KEYS.has(nk) && kv != null &&
+          (typeof kv !== 'string' || kv !== String(id)))
+        return { ok: false, state: 'rejected', reason: `载荷身份 ${String(k)}=${kv} 与任务 ${id} 不一致，串项拒绝` };
+      // 非枚举/Symbol 信封拒绝键直探（ok:false 不可见亦拒绝）
+      if (ENV_KEYS.has(nk)) {
+        const layer2 = { [nk]: kv };
+        if (payloadRejection(layer2))
+          return { ok: false, state: 'rejected', reason: `载荷信封键 ${String(k)} 拒绝` };
+      }
     }
     const layer = {};
     for (const k of Object.keys(node)) if (!Array.isArray(node[k])) layer[k] = node[k];
@@ -661,53 +818,37 @@ export function executorSessionGate({ role, session, authority, allowUntrusted =
 const IDEM_RETENTION_MS = 30 * 60 * 1000;
 const retainedKeys = new Map();
 export function idempotencyScope(actor, route, body) {
-  // canonical 编码区分 Date/Map/Set/-0/函数/RegExp/Error 与普通 {}：
-  // 不同意图不得撞同一幂等键，同意图（键序不同）仍同键。
+  // canonical 编码类型域隔离（batch21 M4）：每类值带类型标签，
+  // {__num:'-0'} 普通对象与 -0、"1"与1、[1]与{0:1}、Map/Set/Date/
+  // RegExp/Error/undefined/null 互不碰撞；同意图（键序不同）仍同键。
   const canon = (v, seen = new WeakMap()) => {
-    if (typeof v === 'number') {
-      if (!Number.isFinite(v)) return { __num: String(v) };
-      if (Object.is(v, -0)) return { __num: '-0' };
-      return v;
-    }
-    if (v === undefined) return { __undef: true };
-    if (typeof v === 'bigint') return { __bigint: String(v) };
-    if (typeof v === 'function') return { __fn: String(v) };
-    if (typeof v === 'symbol') return { __sym: String(v.description ?? '') };
-    if (v instanceof Date) return { __date: Number.isFinite(v.getTime()) ? v.toISOString() : 'invalid' };
-    if (v instanceof RegExp) return { __regexp: String(v) };
-    if (v instanceof Error) return { __error: [v.name, v.message] };
-    if (Array.isArray(v)) {
-      if (seen.has(v)) return { __cycle: true };
-      seen.set(v, true);
-      const out = v.map((x) => canon(x, seen));
-      seen.delete(v);
-      return out;
-    }
-    if (v instanceof Map) {
-      if (seen.has(v)) return { __cycle: true };
-      seen.set(v, true);
-      const entries = [...v.entries()].map(([k, val]) => [canon(k, seen), canon(val, seen)]);
-      seen.delete(v);
-      entries.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
-      return { __map: entries };
-    }
-    if (v instanceof Set) {
-      if (seen.has(v)) return { __cycle: true };
-      seen.set(v, true);
-      const items = [...v].map((x) => canon(x, seen));
-      seen.delete(v);
-      items.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
-      return { __set: items };
-    }
-    if (v && typeof v === 'object') {
-      if (seen.has(v)) return { __cycle: true };
-      seen.set(v, true);
-      const out = Object.fromEntries(Object.keys(v).sort()
-        .map((k) => [k, canon(v[k], seen)]));
-      seen.delete(v);
-      return out;
-    }
-    return v;
+    if (v === null) return ['null'];
+    if (v === undefined) return ['undef'];
+    if (typeof v === 'number') return ['num', Object.is(v, -0) ? '-0' : String(v)];
+    if (typeof v === 'string') return ['str', v];
+    if (typeof v === 'boolean') return ['bool', v];
+    if (typeof v === 'bigint') return ['bigint', String(v)];
+    if (typeof v === 'function') return ['fn', String(v)];
+    if (typeof v === 'symbol') return ['sym', String(v.description ?? '')];
+    if (v instanceof Date) return ['date', Number.isFinite(v.getTime()) ? v.toISOString() : 'invalid'];
+    if (v instanceof RegExp) return ['regexp', String(v)];
+    if (v instanceof Error) return ['error', v.name, v.message];
+    if (seen.has(v)) return ['cycle'];
+    seen.set(v, true);
+    try {
+      if (Array.isArray(v)) return ['arr', v.map((x) => canon(x, seen))];
+      if (v instanceof Map) {
+        const entries = [...v.entries()].map(([k, val]) => [canon(k, seen), canon(val, seen)]);
+        entries.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+        return ['map', entries];
+      }
+      if (v instanceof Set) {
+        const items = [...v].map((x) => canon(x, seen));
+        items.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+        return ['set', items];
+      }
+      return ['obj', Object.keys(v).sort().map((k) => [k, canon(v[k], seen)])];
+    } finally { seen.delete(v); }
   };
   return JSON.stringify([canon(actor ?? null), canon(route ?? null), canon(body ?? {})]);
 }

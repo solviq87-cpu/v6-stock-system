@@ -185,7 +185,7 @@ bpool.onclick=async()=>{const gpool=beginSec('bpool');opool.innerHTML='';oev.inn
  if(!curSec('bpool',gpool))return;
  try{payload['/api/v6/matches']=await api('/api/v6/matches',{role:sessionRole??'view'});}catch(e){}
  if(!curSec('bpool',gpool))return;
- const pb=poolBoard(payload,sessionRole),eb=evidenceBoard(payload);
+ const pb=poolBoard(payload,sessionRole),eb=evidenceBoard(payload,sessionRole??'view');
  metapool.textContent=`完成：角色=${sessionRole??'—'}，池状态核验=${pb.map(x=>x.pool+':'+poolState({rows:x.rows||[]}).state).slice(0,3).join(',')}…，state池真实派生；量化/竞价/盘中/洗盘等主动路由未并发查询，手动查档 archiveOnly=1；缺档/未就绪不计0。`;
  opool.innerHTML='<div class="twrap"><table><tr><th>池</th><th>来源</th><th>状态</th><th>行数</th><th>日期</th><th>前5行</th></tr>'+pb.map(x=>`<tr><td>${escapeHtml(x.pool)}</td><td>${escapeHtml(x.source||'—')}</td><td>${escapeHtml(x.label)}</td><td>${escapeHtml(String(x.count??'—'))}</td><td>${escapeHtml(String(x.tradeDate??'—'))}</td><td>${escapeHtml(String(x.rows?escapeHtml(x.rows.slice(0,5).map(r=>String(r.code||r.symbol||'')).filter(Boolean).join(',')):'—'))}</td></tr>`).join('')+'</table></div>';
  oev.innerHTML='<h3>六大形态证据（/api/v6/matches）</h3>'+eb.patterns.map(x=>`<p>${escapeHtml(x.name)}：${escapeHtml(x.label)} · 命中行 ${escapeHtml(String(x.rows.length))}</p>`).join('')+
@@ -228,12 +228,12 @@ bgq.onclick=async()=>{const kw=gq.value.trim();const gen=searchSess.begin(kw);oc
 function boardHtml(boards){return boards.map(b=>`<h3>${escapeHtml(b.label)} ${escapeHtml(b.route||'')} [${escapeHtml(b.stateText)}] 行数 ${escapeHtml(String(b.rows.length))}</h3><p>${escapeHtml(b.note||'')}</p>`+(b.rows.length?'<div class="twrap"><table>'+b.rows.slice(0,20).map(r=>'<tr><td>'+escapeHtml(String(r.code||r.symbol||r.id||''))+'</td><td>'+escapeHtml(String(r.name||r.title||r.sector||''))+'</td><td>'+escapeHtml(String(r.role||r.tier||r.label||''))+'</td></tr>').join('')+'</table></div>':'')).join('');}
 async function fetchPickReview(){const payload={};const role=await ensureRole();if(role!=='edit')return payload;try{payload['/api/decision-center/pick-review']=await api('/api/decision-center/pick-review',{role});}catch(e){}return payload;}
 brev.onclick=async()=>{const grev=beginSec('brev');orev.innerHTML='';osec.innerHTML='';metarev.textContent='查询中…';const payload=await fetchPickReview();if(!curSec('brev',grev))return;
- orev.innerHTML=boardHtml(reviewBoard(payload));
- const sec=sectorBoard(payload);
+ orev.innerHTML=boardHtml(reviewBoard(payload,sessionRole??'view'));
+ const sec=sectorBoard(payload,sessionRole??'view');
  osec.innerHTML=boardHtml(sec.boards)+'<h3>角色分组（仅接口明示）</h3>'+[...ROLE_KEYS,'未分类'].map(k=>`<p>${escapeHtml(String(k))}：${escapeHtml(String(sec.roleGroups[k].length))} 行</p>`).join('');
  metarev.textContent='完成：待契约区显缺失，不造数。';};
 blearn.onclick=async()=>{const glearn=beginSec('blearn');olearn.innerHTML='';metalearn.textContent='查询中…';const payload=await fetchPickReview();if(!curSec('blearn',glearn))return;
- olearn.innerHTML=boardHtml(learningBoard(payload));metalearn.textContent='完成：学习路由待后台契约，缺失如实显示。';};
+ olearn.innerHTML=boardHtml(learningBoard(payload,sessionRole??'view'));metalearn.textContent='完成：学习路由待后台契约，缺失如实显示。';};
 
 b10code.oninput=b10date.onchange=()=>{b10sess.invalidate('input-change');o10.innerHTML='';meta10.textContent='输入已变化，旧股旧日旧身份内容已清空，请重新查询。';};
 b10.onclick=async()=>{const c=b10code.value.trim()||qcode.value.trim()||code.value.trim();const dt=b10date.value;

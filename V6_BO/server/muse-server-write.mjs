@@ -174,6 +174,13 @@ export function createWriteExecutor({
   // 必致 MAC 不符，构造期强制注入固定 recordSecret，不静默降级。
   if (claimStore && !recordSecretInjected)
     throw new Error('write-executor: 注入 claimStore 跨进程时必须同时注入固定 recordSecret');
+  // batch21 中风险：claimStore 能力校验构造期 fail-closed
+  if (claimStore != null && typeof claimStore.claim !== 'function')
+    throw new Error('write-executor: claimStore 必须实现 claim(scopeKey)');
+  if (accountAuthority != null && typeof accountAuthority !== 'function')
+    throw new Error('write-executor: accountAuthority 必须是函数');
+  if (factoryAuthority != null && typeof factoryAuthority.gate !== 'function')
+    throw new Error('write-executor: sessionAuthority 必须实现 gate()');
   if (!recordSecretBuf) {
     if (!shared.ephemeralRecordSecret)
       shared.ephemeralRecordSecret = randomBytes(32);
@@ -272,7 +279,11 @@ export function createWriteExecutor({
     }
     // fail-closed：无服务端权威核验的自报会话一律不执行（直调 executor 同口径）
     {
-      const authority = sessionAuthority ?? factoryAuthority;
+      // 工厂 authority 钉死：单次调用不得覆盖为自建权威（batch21 中风险）
+      if (factoryAuthority != null && sessionAuthority != null &&
+          sessionAuthority !== factoryAuthority)
+        return deny(401, 'unauthenticated', 'unauthenticated');
+      const authority = factoryAuthority ?? sessionAuthority;
       const g = authority && typeof authority.gate === 'function'
         ? authority.gate({ session, now: now() }) : { ok: false };
       if (!g.ok) return deny(401, 'unauthenticated', 'unauthenticated');
@@ -452,7 +463,8 @@ export function createWriteExecutor({
               ]);
             } finally { if (timer) clearTimeout(timer); }
           } catch (err) {
-            if (err?.message === 'claim-timeout')
+            if (err?.message === 'claim-timeout' ||
+                /mutex timeout/i.test(String(err?.message || err)))
               return { ok: false, state: 'in-progress', status: 409,
                 reason: 'atomic-claim-timeout' };
             return deny(503, 'claim-unavailable', 'atomic-claim-unavailable');
@@ -567,12 +579,12 @@ export function createWriteExecutor({
         return finish(outcome);
       }
       const post = writeVerification(route, frozenBody, back, result);
+      const strictOk = strictReadbackMatch(frozenBody, back);
       let verified;
       try {
-        // verify 不能覆盖后置条件失败/空回读（echo 不 verified）
         verified = post.ok && (typeof verify === 'function'
-          ? verify(back, result) === true
-          : (strictReadbackMatch(frozenBody, back) || post.sufficient === true));
+          ? verify(clone(back), clone(result)) === true
+          : (strictOk || post.sufficient === true));
       } catch { verified = false; }
       outcome = verified
         ? { ok: true, state: 'verified', status: 200, result: stripSensitive(result), readback: stripSensitive(back) }

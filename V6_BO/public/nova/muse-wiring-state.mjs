@@ -104,6 +104,9 @@ const normKey = (k) => normText(k).replace(/[^a-z0-9]/g, '');
 // 与嵌套形态（{kind:simulated}/['simulated']）同口径；深扫字符串值。
 const SIM_TOKENS = new Set(['simulated','simulation','mock','demo','test','fake',
   'synthetic','fixture','sample','sampledata','dryrun','sim','sandbox','staging-demo','模拟','演示','测试数据','样本数据',
+  // batch21 A-H8 词干：dummy/placeholder/example/seeded/stub/dev/local 等
+  'dummy','placeholder','example','seeded','stub','stubbed',
+  'playground','pretend','fictional','fabricated',
   // 第九轮 H3：paper-trading/virtual/backtest/replay 类值（joined 形态同口径）
   'papertrading','papertrade','virtualtrading','virtualaccount','backtest',
   'backtesting','replay','simtrading','simulatedtrading','sandboxaccount']);
@@ -115,6 +118,11 @@ function provenanceSimulated(v, depth = 0, bare = false) {
   if (typeof v === 'string') {
     const t = normText(v);
     if (/simulat|mock|模拟|演示|fixture|仿真|纸面|回测|重演|回放|虚拟盘|虚拟交易|虚拟账户|虚拟持仓/.test(t)) return true;
+    // paper-trading-account 等复合值：kind 弱来源键亦判（裸 paper 除外）
+    const joined = t.replace(/[^a-z0-9]/g, '');
+    if (/^(paper|virtual)(trading|trade|account|mode|data|portfolio)/.test(joined) ||
+        /^(sandbox|mock|demo|fake|dummy|placeholder|example|seeded|stub)(data|account|mode|trading)?$/.test(joined))
+      return true;
     return t.split(/[^a-z0-9\u4e00-\u9fff]+/).filter(Boolean)
       .some((tok) => SIM_TOKENS.has(tok) || (bare && SIM_BARE_TOKENS.has(tok))) ||
       SIM_TOKENS.has(t.replace(/[^a-z0-9]/g, ''));
@@ -134,7 +142,14 @@ const SIM_BOOL_KEYS = new Set(['simulated','issimulated','simulation','issimulat
   'sandboxmode','issandbox','istest','testing','istesting','simmode',
   'isbacktest','backtestmode','isreplay','replaymode','issandboxmode',
   'ispaperaccount','paperaccount','isvirtualaccount','virtualaccount',
-  'simulatedaccount','issimulatedaccount','testaccount','istestaccount']);
+  'simulatedaccount','issimulatedaccount','testaccount','istestaccount',
+  // batch21 A-H8 布尔键词干
+  'isdemodata','demodata','sandbox','issandboxdata','sandboxdata','mocked',
+  'ismocked','dummy','isdummy','dummydata','placeholder','isplaceholder',
+  'placeholderdata','example','isexample','exampledata','seeded','isseeded',
+  'seededdata','stub','isstub','stubbed','stubdata','fakedata','isfakedata',
+  'syntheticdata','issyntheticdata','sampledata','issampledata','isdemoaccount',
+  'demoaccount','mockaccount','ismockaccount','fakeaccount','isfakeaccount']);
 const SIM_STRONG_PROVENANCE_KEYS = new Set(['provenance','source','origin',
   'dataprovenance','datasource','sourcetype','datasourcetype','sourcekind',
   'originkind','originnature','origintype','datanature','provenancetype',
@@ -143,6 +158,11 @@ const SIM_STRONG_PROVENANCE_KEYS = new Set(['provenance','source','origin',
   'datasourcekind','sourcenature','provenancekind',
   'environment','env','datamode']);
 const SIM_WEAK_PROVENANCE_KEYS = new Set(['kind']);
+const SIM_ENV_VALUES = new Set(['dev','local','development','localhost',
+  'staging','test','testing','sandbox','demo','mock','simulated','开发','本地','测试','演示']);
+const envSimulated = (nk, v) => ['environment','env','runtimeenv','runtimeenvironment','deployenv','deploymentenv'].includes(nk) &&
+  typeof v === 'string' && v.trim().toLowerCase().split(/[^a-z0-9\u4e00-\u9fff]+/)
+    .some((t) => SIM_ENV_VALUES.has(t));
 export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
   if (!p || typeof p !== 'object') return false;
   if (depth > 12) return true;
@@ -155,6 +175,7 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
       for (const [k, v] of p) {
         const nk = typeof k === 'string' ? normKey(k) : '';
         if (SIM_BOOL_KEYS.has(nk) && isTruthyFlag(v)) return true;
+        if (envSimulated(nk, v)) return true;
         if (SIM_STRONG_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, true)) return true;
         if (SIM_WEAK_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, false)) return true;
         if (k && typeof k === 'object' && simulatedMarker(k, depth + 1, seen)) return true;
@@ -184,6 +205,7 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
       let v; try { v = p[k]; } catch { return true; }
       const nk = normKey(typeof k === 'symbol' ? (k.description ?? '') : k);
       if (SIM_BOOL_KEYS.has(nk) && isTruthyFlag(v)) return true;
+      if (envSimulated(nk, v)) return true;
       if (SIM_STRONG_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, true)) return true;
       if (SIM_WEAK_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, false)) return true;
       if (v && typeof v === 'object' && simulatedMarker(v, depth + 1, seen)) return true;
@@ -282,7 +304,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
     // 同口径；outcome:{result:'pending'} 等业务嵌套与业务行不误杀。
     const WRAPPER_PARENT_KEYS = new Set(['data','result','meta','detail','info',
       'payload','response','content','body','envelope','wrapper','output',
-      'reply','document','root','value','record','entity','item']);
+      'reply','document','root','value','record','entity','item','status','state']);
     const ENV_SHAPE_KEYS = new Set(['ok','success','allowed','error','status',
       'state','result','code','httpstatus','statuscode','errno','errcode',
       'errorcode','ret','locked','stale','expired','denied','failed',
@@ -312,12 +334,32 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
           isExplicitFalseFlag(view.iscomplete)) return 'rejected';
       if (isTruthyFlag(view.truncated) || isTruthyFlag(view.istruncated))
         return 'rejected';
-      if (envelopeLayer && (isTruthyFlag(view.partial) ||
-          isTruthyFlag(view.ispartial))) return 'rejected';
+      // outcome 包装完整性（batch21 中风险）：outcome 内 partial/coverage/
+      // dataQuality 同信封层口径；outcome.result='pending' 业务状态仍不误杀
+      const completenessLayer = envelopeLayer || parentKey === 'outcome';
+      if (completenessLayer && (isTruthyFlag(view.partial) ||
+          isTruthyFlag(view.ispartial) || isTruthyFlag(view.incomplete) ||
+          isTruthyFlag(view.isincomplete))) return 'rejected';
       if (envelopeLayer) {
+        // 信封数值矛盾：revision/total/count 非非负整数、total<count 行数
+        for (const nk of ['revision', 'total', 'count']) {
+          if (view[nk] != null &&
+              (!Number.isSafeInteger(view[nk]) || view[nk] < 0))
+            return 'rejected';
+        }
+        for (const dk of ['total', 'count']) {
+          if (view[dk] == null) continue;
+          for (const ak of ['items','rows','list','results','holdings',
+              'positions','devices','pending','alerts','watchlist','members','bars'])
+            if (Array.isArray(view[ak]) && view[dk] < view[ak].length)
+              return 'rejected';
+        }
+      }
+      if (completenessLayer) {
         const dqText = (v) => typeof v === 'string' &&
-          /(^|[-_\s])(partial|low|degraded|incomplete|poor|insufficient|bad)([-_\s]|$)|部分|不完整|质量低|较差/.test(normText(v));
-        const dq = view.dataquality ?? view.quality;
+          /(^|[-_\s])(partial|low|degraded|incomplete|poor|insufficient|bad|weak|unknown|missing|unverified|questionable|suspect|stale)([-_\s]|$)|部分|不完整|质量低|较差|不可靠|存疑/.test(normText(v));
+        const dq = view.dataquality ?? view.quality ??
+          view.completenessstatus ?? view.datacompleteness;
         if (dqText(dq)) return 'rejected';
         if (dq && typeof dq === 'object' && !Array.isArray(dq) &&
             (dqText(dq.status ?? dq.state ?? dq.level ?? dq.quality) ||
@@ -330,16 +372,27 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
           const num = typeof raw === 'number' && Number.isFinite(raw) ? raw
             : (typeof raw === 'string' && /^\s*\d+(\.\d+)?\s*%?\s*$/.test(raw)
                 ? Number(raw.replace('%', '')) : null);
-          if (num !== null && ((num >= 0 && num < 1) || (num > 1 && num < 100)))
+          if (num !== null && (num < 0 || num > 100 ||
+              (num >= 0 && num < 1) || (num > 1 && num < 100)))
+            return 'rejected'; // coverage>100 百分比不可能，信封矛盾
+        }
+        const cr = view.coverageratio ?? view.completenessratio;
+        if (typeof cr === 'number' && Number.isFinite(cr) && (cr < 0 || cr > 1 ||
+            (cr >= 0 && cr < 1)))
+          return 'rejected';
+        for (const pk of ['completepct', 'completenesspct']) {
+          const pv = view[pk];
+          if (typeof pv === 'number' && Number.isFinite(pv) && pv < 100)
             return 'rejected';
         }
-        const cr = view.coverageratio;
-        if (typeof cr === 'number' && Number.isFinite(cr) && cr >= 0 && cr < 1)
-          return 'rejected';
       }
     }
     for (const key of inRow ? [] : ['status', 'state', 'result']) {
       const v = view[key];
+      // 嵌套 status{}/state{} 空对象或数组冒充状态：信封层拒绝
+      if (envelopeLayer && v != null && typeof v === 'object' &&
+          (Array.isArray(v) || Object.keys(v).length === 0))
+        return 'rejected';
       if (v === false || v === 0 || (typeof v === 'number' && v < 0)) return 'rejected';
       if (typeof v === 'number' && v >= 400) return 'rejected';
       if (typeof v === 'string') {
@@ -364,12 +417,12 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
         // 数据完整性弱状态（partial/incomplete）语义无歧义：任意非行节点
         // 拒绝，不因包装键/业务字段绕过；流程弱状态（pending/queued 等）
         // 仅信封层，业务实体待处理状态不误杀。
-        if (/(^|-)(partial|incomplete|partial-success|partial-data|incomplete-data)(-|$|:)/.test(st) ||
-            /部分成功|数据不完整|不完整/.test(raw))
+        if (/(^|-)(partial|incomplete|partial-success|partial-data|incomplete-data|partially-complete|partially|truncated|degraded-data)(-|$|:)/.test(st) ||
+            /部分成功|数据不完整|不完整|部分完成|已截断/.test(raw))
           return 'rejected';
         if (envelopeLayer &&
-            (/(^|-)(pending|queued|unknown|warning|throttled|busy|not-ready|delayed|unverified|halted|paused|busy-retry|processing|waiting|in-progress|inprogress)(-|$|:)/.test(st) ||
-             /处理中|等待中|待处理|未完成|进行中/.test(raw)))
+            (/(^|-)(pending|queued|queue|unknown|warning|throttled|busy|not-ready|notready|delayed|unverified|halted|paused|busy-retry|processing|waiting|awaiting|in-progress|inprogress|scheduled|initializing|initialising|loading|fetching|syncing|retrying|draft|submitted|accepted-pending|not-started|notstarted|preparing|warming-up|standby)(-|$|:)/.test(st) ||
+             /处理中|等待中|待处理|未完成|进行中|加载中|同步中|排队|未就绪|初始化|重试中|已受理|受理中|待确认|未确认|草稿/.test(raw)))
           return 'rejected';
       }
     }

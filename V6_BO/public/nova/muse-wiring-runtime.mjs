@@ -42,13 +42,31 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
      return JSON.stringify(Object.entries(h).map(([k,v])=>[String(k).toLowerCase(),String(v)]).sort());
     return null;
    }catch{return null;}})();
-  const identityKey=idempotencyScope('identity','',{accountId:opts.accountId??null,
-   actor:opts.actor??null,sub:opts.sub??null,userId:opts.userId??null,
-   tenantId:opts.tenantId??null,sessionSub:opts.session?.sub??null,
-   sessionSid:opts.session?.sid??null,query:opts.query??null,params:opts.params??null});
-  const key=headerKey===null?null:JSON.stringify([method,route,opts.role,myGen,
-   identityKey,idempotencyScope('body','',opts.body??null),headerKey]);
-  if(method==='GET'&&!opts.signal&&key!==null&&inflight.has(key))return inflight.get(key);
+  // batch21 A-H1：去重键覆盖全部透传 opts（token/account/session.token/
+  // baseUrl/user/auth 等），含不可规范化值（函数/类实例）则不去重。
+  const optsKey=(()=>{try{
+   const seen=new WeakSet();
+   const check=v=>{if(v==null)return true;
+    if(typeof v==='function'||typeof v==='symbol')return false;
+    if(typeof v!=='object')return true;
+    if(seen.has(v))return true;seen.add(v);
+    if(Array.isArray(v)||v instanceof Map||v instanceof Set||v instanceof Date||
+       v instanceof RegExp||v instanceof Error)
+      return [...(v instanceof Map?v.entries():v instanceof Set?v.values():Array.isArray(v)?v:[])]
+        .every(x=>Array.isArray(x)?x.every(check):check(x));
+    const proto=Object.getPrototypeOf(v);
+    if(proto!==Object.prototype&&proto!==null)return false;
+    return Object.values(v).every(check);};
+   const {signal:_sig,headers:_hdr,...rest}=opts;
+   if(!check(rest))return null;
+   return idempotencyScope('opts','',rest);
+  }catch{return null;}})();
+  const key=(headerKey===null||optsKey===null)?null:JSON.stringify([method,route,myGen,
+   optsKey,headerKey]);
+  const cloneValue=v=>{try{return structuredClone(v);}
+   catch{try{return JSON.parse(JSON.stringify(v));}catch{return v;}}};
+  if(method==='GET'&&!opts.signal&&key!==null&&inflight.has(key))
+   return inflight.get(key).then(cloneValue);
   const staleError=()=>Object.assign(new Error('stale-generation'),{code:'STALE'});
   const run=(async()=>{let last;
    const attempts=method==='GET'?Math.max(0,maxRetries)+1:1;
@@ -86,7 +104,8 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
    }throw last;})();
   if(method==='GET'&&!opts.signal&&key!==null){inflight.set(key,run);
     run.then(()=>{if(inflight.get(key)===run)inflight.delete(key);},
-             ()=>{if(inflight.get(key)===run)inflight.delete(key);});}
+             ()=>{if(inflight.get(key)===run)inflight.delete(key);});
+    return run.then(cloneValue);}
   return run;
  }
  return{api,invalidate,generation:()=>gen};
@@ -109,24 +128,41 @@ export function businessRejection(res){
 // 默认严格回读核对：写入的每个标量字段须在回读结构中同键同值出现；无标量时须回读为非空对象且业务未拒绝
 export function strictReadbackMatch(body,back){
  if(back==null||typeof back!=='object'||businessRejection(back))return false;
+ // batch21 M8：按路径核对——写入标量须在同路径（或权威集合行同字段）
+ // 出现，嵌套 prefs.enabled 不被无关节点 enabled 拼凑。
  const scalars=[];
- const collect=(v,depth)=>{if(depth>4||!v||typeof v!=='object')return;
+ const collect=(v,path,depth)=>{if(depth>4||!v||typeof v!=='object')return;
    for(const[k,val]of Object.entries(v)){
-     if(val==null||typeof val==='object')collect(val,depth+1);
-     else if(k!=='idempotencyKey')scalars.push([k,val]);}};
- collect(body,0);
+     if(k==='idempotencyKey')continue;
+     if(val==null||typeof val==='object')collect(val,[...path,k],depth+1);
+     else scalars.push({path:[...path,k],key:k,val});}};
+ collect(body,[],0);
  if(!scalars.length)return false;
- // 同一对象节点须同时含全部写入标量，禁止跨对象拼凑（holdings+ops 拼 action/code/qty）
- let found=false;
  const SKIP=new Set(['ops','history','audit','logs','log','archive','archives',
    'snapshot','snapshots','backup','backups','cache','echo','request','previous',
    'prev','old','stale','trash','deleted']);
- const walk=(v,depth)=>{if(found||depth>6||!v||typeof v!=='object')return;
-   if(simulatedMarker(v))return; // 模拟节点/行不证明真实写入
-   if(!Array.isArray(v)&&scalars.every(([k,val])=>Object.prototype.hasOwnProperty.call(v,k)&&JSON.stringify(v[k])===JSON.stringify(val))){found=true;return;}
-   for(const[k,val]of Object.entries(v)){if(SKIP.has(k.toLowerCase().replace(/[^a-z]/g,'')))continue;walk(val,depth+1);}};
- walk(back,0);
- return found;
+ const nodes=[];
+ const walk=(v,path,depth)=>{if(depth>6||!v||typeof v!=='object')return;
+   if(simulatedMarker(v))return;
+   if(!Array.isArray(v))nodes.push({node:v,path});
+   for(const[k,val]of Object.entries(v)){
+     if(SKIP.has(k.toLowerCase().replace(/[^a-z]/g,'')))continue;
+     walk(val,[...path,k],depth+1);}};
+ walk(back,[],0);
+ const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ // 单节点全标量（原口径）且路径后缀一致：节点路径+标量相对路径须能
+ // 对齐——顶层标量在任意权威节点同键，嵌套标量须父路径后缀匹配。
+ return nodes.some(({node,path})=>scalars.every(({path:sp,key,val})=>{
+   if(sp.length===1)
+     return Object.prototype.hasOwnProperty.call(node,key)&&eq(node[key],val);
+   // 嵌套：从节点按相对路径取值，或节点路径已含父路径后缀时取末键
+   let cur=node;
+   for(const seg of sp){if(!cur||typeof cur!=='object'||!(seg in cur)){cur=undefined;break;}cur=cur[seg];}
+   if(cur!==undefined&&eq(cur,val))return true;
+   const parent=sp.slice(0,-1);
+   const suffixOk=parent.every((seg,i)=>path[path.length-parent.length+i]===seg);
+   return suffixOk&&Object.prototype.hasOwnProperty.call(node,key)&&eq(node[key],val);
+ }));
 }
 // 写回读闭环：确认→幂等POST→业务拒绝判定→回读严格核对，不一致不报成功
 export async function writeReadback(layer,{route,readRoute,body,role,confirm,verify,session,sessionAuthority,allowUntrusted,timeoutMs=30000}={}){
@@ -142,9 +178,10 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  if(!body||typeof body!=='object'||Array.isArray(body))return{ok:false,state:'invalid',reason:'body必须是对象'};
  // H4：与 executeWrite 同口径 planWrite 规格门（未知写路由/夹带敏感字段/
  // paper 无 accountId 一律拒绝，不靠 layer 契约）；/local/ 本地偏好除外。
- let writeVerificationFn=null;
+ let writeVerificationFn=null;let defaultReadRoute=route;
  if(!String(route??'').startsWith('/local/')){
-  const {planWrite,writeVerification}=await import('./muse-wiring-write.mjs');
+  const {planWrite,writeVerification,WRITE_READBACK_ROUTES}=await import('./muse-wiring-write.mjs');
+   defaultReadRoute=WRITE_READBACK_ROUTES[route]||route;
   writeVerificationFn=writeVerification;
   const {idempotencyKey:_ik,...specBody}=body;
   const plan=planWrite({route,role,body:specBody});
@@ -156,10 +193,23 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
    return{ok:false,state:'invalid',reason:'paper 动作缺少 accountId，归属无从核定'};
   body=plan.body;
  }
- const idemScope=idempotencyScope(gate.sub||role,route,Object.fromEntries(Object.entries(body).filter(([k])=>k!=='idempotencyKey')));
+ // batch21 A-H3/M5：深克隆冻结核对基准 + readRoute 权限门 + 在途去重
+ try{body=JSON.parse(JSON.stringify(body));}catch{return{ok:false,state:'invalid',reason:'body不可序列化'};}
+ const deepFreeze=v=>{if(v&&typeof v==='object'){for(const x of Object.values(v))deepFreeze(x);Object.freeze(v);}return v;};
+ const verifyBody=deepFreeze(JSON.parse(JSON.stringify(body)));
+ const effReadRoute=readRoute||defaultReadRoute;
+ if(!String(effReadRoute).startsWith('/local/')&&!permissionFor(role,'GET',effReadRoute).allow)
+  return{ok:false,state:'readback-failed',reason:'回读路由无权限，不报成功'};
+ const flightKey=(gate.sub||role)+'|'+route+'|'+idempotencyScope('flight','',verifyBody);
+ if(writeReadbackInFlight.has(flightKey))
+  return{ok:false,state:'duplicate-in-flight',reason:'相同写操作在途，拒绝重复提交'};
+ writeReadbackInFlight.add(flightKey);
+ try{return await writeReadbackInner();}finally{writeReadbackInFlight.delete(flightKey);}
+ async function writeReadbackInner(){
+ const idemScope=idempotencyScope(gate.sub||role,route,Object.fromEntries(Object.entries(verifyBody).filter(([k])=>k!=='idempotencyKey')));
  const idem=retainIdempotencyKey(idemScope,typeof body.idempotencyKey==='string'?body.idempotencyKey:null);
  let res;
- try{res=await timed((signal)=>layer.api(route,{method:'POST',role,body:{...body,idempotencyKey:idem},signal}),'write');}
+ try{res=await timed((signal)=>layer.api(route,{method:'POST',role,body:{...JSON.parse(JSON.stringify(verifyBody)),idempotencyKey:idem},signal}),'write');}
  catch(e){const to=/write-timeout/.test(String(e?.message||e));
   return{ok:false,state:to?'error-unknown':'error',reason:redactText(e?.message||e),idempotencyKey:idem,
    note:to?'写超时结果未知，保留幂等键同键重试，禁止换键重写':undefined};}
@@ -167,7 +217,7 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  if(!ackEnv.ok)return{ok:false,state:ackEnv.state==='rejected'?'rejected':'invalid-ack',reason:ackEnv.reason,idempotencyKey:idem,result:stripSensitive(res)};
  if(businessRejection(res))return{ok:false,state:'rejected',idempotencyKey:idem,result:stripSensitive(res)};
  let back;
- try{back=await timed((signal)=>layer.api(readRoute||route,{role,signal}),'readback');}
+ try{back=await timed((signal)=>layer.api(effReadRoute,{role,signal}),'readback');}
  catch(e){return{ok:false,state:'readback-failed',reason:redactText(e?.message||e),idempotencyKey:idem,result:stripSensitive(res)};}
  if(businessRejection(back))return{ok:false,state:'readback-failed',reason:'回读业务拒绝',idempotencyKey:idem,result:stripSensitive(res),readback:stripSensitive(back)};
  // H1 统一 overlay：writeReadback 与 executeWrite/服务端 executor 共用
@@ -177,10 +227,10 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  // /local/ 本地偏好无写规格，仍以 strict/verify 核对。
  const localRoute=String(route??'').startsWith('/local/');
  const post=localRoute?{ok:true,sufficient:false}
-   :writeVerificationFn(route,body,back,res);
+   :writeVerificationFn(route,verifyBody,back,res);
  if(!post.ok)return{ok:false,state:'postcondition-failed',reason:post.reason,idempotencyKey:idem,result:stripSensitive(res),readback:stripSensitive(back)};
  let ok;
- try{ok=typeof verify==='function'?verify(back,res)===true:(strictReadbackMatch(body,back)||post.sufficient===true);}
+ const strictOk=strictReadbackMatch(verifyBody,back);try{ok=typeof verify==='function'?verify(JSON.parse(JSON.stringify(back??null)),JSON.parse(JSON.stringify(res??null)))===true:(strictOk||post.sufficient===true);}
  catch{ok=false;}
  const localOnly=String(route??'').startsWith('/local/');
  if(ok&&!gate.registered&&!localOnly)return{ok:false,state:'done-unverified',trusted:false,
@@ -190,7 +240,9 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  return{ok,state:ok?'verified':'readback-mismatch',trusted:false,localOnly,
    authorityRegistered:gate.registered===true,idempotencyKey:idem,
    result:stripSensitive(res),readback:stripSensitive(back)};
+ }
 }
+const writeReadbackInFlight=new Set();
 // 329编号绑定分发：12类通用判定覆盖329编号未逐条验收。
 // 判定口径：抛错=error；false/ok:false/allowed:false/success:false/error非空=rejected；
 // 'missing'/'unknown'/null/undefined/kind:missing/state:unknown等=missing；
@@ -232,9 +284,9 @@ function judgeOutput(out){
 export function dispatchBinding(id,payload,args){
  const b=C329_BINDINGS.find(x=>x.id===id);
  if(!b)return{ok:false,state:'unbound',id,note:BINDING_COVERAGE_NOTE};
- if(payload&&typeof payload==='object'&&(Array.isArray(payload)?payload.length>0:Object.keys(payload).length)){
+ if(payload&&typeof payload==='object'){
   const gate=semanticsEntryGate(id,payload);
-  if(!gate.ok)return{ok:false,state:gate.state,...b,reason:gate.reason,acceptance:'not-formally-accepted',note:BINDING_COVERAGE_NOTE};
+  if(!gate.ok)return{ok:false,state:gate.state==='invalid'?'rejected':gate.state,...b,reason:gate.reason,acceptance:'not-formally-accepted',note:BINDING_COVERAGE_NOTE};
  }
  // 高风险模块(01/04/07/11)逐条语义handler优先：参数域/计算复核/状态判定，串项拒绝
  const sem=semanticHandlerFor(b);

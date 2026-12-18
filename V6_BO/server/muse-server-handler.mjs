@@ -95,13 +95,24 @@ export function createServerHandler({
       }
       if (!result || typeof result !== 'object' || Array.isArray(result))
         return fail(502, 'invalid-result');
+      // GET 中途吊销/降级复核（batch21 中风险）：handler 执行期间会话
+      // 被吊销/降级/换主体，结果不透传。
+      const recheck = auth.authenticateAndAuthorize({
+        headers, method: m, route: path });
+      if (!recheck.ok || recheck.session?.sid !== session.sid ||
+          recheck.session?.sub !== session.sub)
+        return fail(recheck.status === 503 ? 503 : 403,
+          recheck.status === 503 ? 'session-store-unavailable'
+            : 'session-revoked-mid-read', { reason: recheck.reason });
       // BigInt/函数等不可 JSON 序列化值先转字符串，集成方 stringify 不抛错
       const clean = JSON.parse(JSON.stringify(stripSensitive(result),
         (k, v) => typeof v === 'bigint' ? String(v) : v));
       const env = validateEnvelope(result);
       if (!env.ok) {
+        // batch21 B-H6：GET rejected 只回机器码，不透传业务体
+        // （拒绝体可能夹带他人数据/敏感字段，脱敏不等于可透传）。
         return env.state === 'rejected'
-          ? { status: 422, body: isObject(clean) ? clean : { ok: false, error: 'business-rejected' } }
+          ? fail(422, 'business-rejected', { reason: 'business-rejected' })
           : fail(502, 'invalid-result', { reason: env.reason });
       }
       return { status: 200, body: clean };

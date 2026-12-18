@@ -530,7 +530,7 @@ async function selectStock(code, source) {
 
   // --- 判断依据区：形态命中 + 十四条件 + 证据完整性清单 ---
   const hits = matchesPayload ? hitReasons(matchesPayload).filter((h) => String(h.code) === code) : null;
-  const ev = evidenceBoard(matchesPayload ? { '/api/v6/matches': matchesPayload } : {});
+  const ev = evidenceBoard(matchesPayload ? { '/api/v6/matches': matchesPayload } : {}, sessionRole ?? 'view');
   const basis = [];
   basis.push('<h3>判断依据（研究展示，非正式信号）</h3>');
   if (hits === null) {

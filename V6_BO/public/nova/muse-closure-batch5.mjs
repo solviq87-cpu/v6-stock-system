@@ -154,6 +154,39 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
           return done('missing', { at: step.id,
             reason: '市场/池回包无日期，无法证明为当日，不显正常' });
         }
+        // batch21 中风险：嵌套旧日期深扫（info.date/detail.tradeDate 等
+        // 非集合嵌套日期与期望日不一致即 stale；bars/items/members 历史行除外）
+        {
+          const skip = new Set(['bars','items','members','rows','history','list','results']);
+          const nestedDates = [];
+          const scanDates = (v, depth = 0, seen = new WeakSet()) => {
+            if (!v || typeof v !== 'object' || depth > 10 || seen.has(v)) return;
+            seen.add(v);
+            if (!Array.isArray(v)) {
+              for (const [k, val] of Object.entries(v)) {
+                const nk = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+                if (['date','tradedate','asof','day','snapshotday'].includes(nk) &&
+                    val != null && depth > 0) nestedDates.push(val);
+                if (val && typeof val === 'object' && !skip.has(nk))
+                  scanDates(val, depth + 1, seen);
+              }
+            }
+            seen.delete(v);
+          };
+          scanDates(payload);
+          if (nestedDates.some((v) => !isStrictDateString(v) &&
+              !/^\d{8}$/.test(String(v)))) {
+            steps.push({ id: step.id, status: 'invalid' });
+            return done('invalid', { at: step.id, reason: '嵌套日期格式非法，不显正常' });
+          }
+          const normDay = (v) => /^\d{8}$/.test(String(v))
+            ? `${String(v).slice(0,4)}-${String(v).slice(4,6)}-${String(v).slice(6,8)}`
+            : String(v).slice(0, 10);
+          if (expectedDate && nestedDates.some((v) => normDay(v) !== expectedDate)) {
+            steps.push({ id: step.id, status: 'stale' });
+            return done('stale', { at: step.id, reason: '嵌套日期与期望日不一致（旧包），不显正常' });
+          }
+        }
         // 串股守卫：回包声明的代码必须与目标一致。stock/evidence 深扫任意
         // 嵌套 code/symbol（info.code、basis.code 等异股不漏）；market/pool
         // 只认顶层/包装层（池成员含他股代码是正常业务行）。

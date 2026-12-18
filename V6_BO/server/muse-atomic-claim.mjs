@@ -144,10 +144,11 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
         m.at <= t + CLOCK_SKEW_MS && m.expiresAt > m.at &&
         m.expiresAt <= m.at + metaTtl + CLOCK_SKEW_MS &&
         m.expiresAt <= t + MAX_TTL_MS + CLOCK_SKEW_MS;
-      if (sane && m.expiresAt > t)
+      const released = m?.released === true;
+      if (sane && !released && m.expiresAt > t)
         return { ok: false, reason: 'held' };
       const farFuturePoison = m && Number.isFinite(m.at) && m.at > t + MAX_TTL_MS;
-      if (!sane && !farFuturePoison && t - existing.mtimeMs < graceMs)
+      if (!sane && !released && !farFuturePoison && t - existing.mtimeMs < graceMs)
         return { ok: false, reason: 'held-unknown' }; // 损坏/伪造占位宽限期内不偷
       // 临界区内回收+发布：无 check-then-act 窗口，fencing 代次推进。
       // gen 耗尽且已过期/损坏可回收：epoch+1、gen 复位 1，fencingToken
@@ -181,7 +182,8 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
       async renew() {
         return withMutex(file, async () => {
           const cur = await readMeta(file);
-          if (cur?.meta?.token !== token) return { ok: false, reason: 'not-holder' };
+          if (cur?.meta?.token !== token || cur.meta.released === true)
+            return { ok: false, reason: 'not-holder' };
           if (!(cur.meta.expiresAt > now())) return { ok: false, reason: 'expired' }; // 过期不复活
           const exhausted = Number.isSafeInteger(cur.meta.gen) &&
             cur.meta.gen >= Number.MAX_SAFE_INTEGER;
@@ -211,7 +213,18 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
         return withMutex(file, async () => {
           const cur = await readMeta(file);
           if (cur?.meta?.token !== token) return false;
-          await unlink(file).catch(() => {});
+          if (cur.meta.released === true) return true;
+          // batch21 中风险：fencing gen 不复用——释放留墓碑保留 gen，
+          // 下一持有人 gen+1，旧 fencingToken 永不重现。
+          const tomb = { ...cur.meta, released: true, releasedAt: now() };
+          const tmp = `${file}.tmp-${token}-release`;
+          const fh = await open(tmp, 'wx', 0o600).catch(async (e) => {
+            if (e?.code === 'EEXIST') { await unlink(tmp).catch(() => {}); return open(tmp, 'wx', 0o600); }
+            throw e;
+          });
+          try { await fh.writeFile(JSON.stringify(tomb)); await fh.sync(); }
+          finally { await fh.close(); }
+          await rename(tmp, file);
           return true;
         }).catch((e) => {
           if (e?.code === 'ENOENT') return false;

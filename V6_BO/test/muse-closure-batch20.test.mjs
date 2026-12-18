@@ -313,20 +313,20 @@ test('H6 pipeline 池行日期缺失不入池；被拒源报价不用', () => {
 
 test('H6 pipeline T+1 字符串 qty 核对，非法 qty 阻断', () => {
   const over = base();
-  over.order = { side: 'sell', qty: '2000', amount: 20000 };
+  over.order = { code: '600000', side: 'sell', qty: '2000', amount: 20000 };
   over.limitUp = 10.89; over.limitDown = 8.91; over.volume = 100000;
   assert.equal(runPipeline(over).verdict.status, 'blocked');
   const within = base();
-  within.order = { side: 'sell', qty: '500', amount: 5000 };
+  within.order = { code: '600000', side: 'sell', qty: '500', amount: 5000 };
   within.limitUp = 10.89; within.limitDown = 8.91; within.volume = 100000;
   assert.equal(runPipeline(within).verdict.status, 'candidate');
   const posStr = base();
   posStr.positions = [{ code: '600000', qty: '1000', cost: 9, date: '2026-12-17' }];
-  posStr.order = { side: 'sell', qty: 2000, amount: 20000 };
+  posStr.order = { code: '600000', side: 'sell', qty: 2000, amount: 20000 };
   posStr.limitUp = 10.89; posStr.limitDown = 8.91; posStr.volume = 100000;
   assert.equal(runPipeline(posStr).verdict.status, 'blocked');
   const bad = base();
-  bad.order = { side: 'sell', qty: 'abc', amount: 20000 };
+  bad.order = { code: '600000', side: 'sell', qty: 'abc', amount: 20000 };
   bad.limitUp = 10.89; bad.limitDown = 8.91; bad.volume = 100000;
   assert.equal(runPipeline(bad).verdict.status, 'blocked');
 });

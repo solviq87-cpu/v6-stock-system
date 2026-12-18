@@ -128,6 +128,15 @@ export function sellableQty(pos={},today){
     if(!Number.isSafeInteger(todayBuy)||todayBuy<0)return null;
     sellable=Math.max(0,qty-todayBuy);
   }
+  // batch21 A-H7：frozen/locked 扣可卖（布尔锁定=0）
+  if(pos.locked===true||pos.isLocked===true||pos.frozen===true)return 0;
+  const frozenQty=pos.frozenQty??pos.lockedQty??
+    (typeof pos.frozen==='number'?pos.frozen:null)??
+    (typeof pos.locked==='number'?pos.locked:null);
+  if(frozenQty!=null){
+    if(!Number.isSafeInteger(frozenQty)||frozenQty<0)return null;
+    sellable=Math.max(0,sellable-frozenQty);
+  }
   const explicit=pos.sellable??pos.availableQty??pos.available;
   if(explicit!=null){
     if(!Number.isSafeInteger(explicit)||explicit<0)return null;

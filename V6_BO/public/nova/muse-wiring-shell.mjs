@@ -314,6 +314,14 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
   const effRole = role ?? null; // 角色只认调用方会话，回包自报 sessionRole 不授权
   const expectDay = opts.expectDay ?? state?.marketClock?.day ?? null;
   const closeCards = state?.closeSession?.cards ?? null;
+  // batch21 B-H5：snapshotDay 与 marketClock.day 矛盾三分支同口径不 ready
+  const clockDay = state?.marketClock?.day ?? null;
+  const snapDay = state?.snapshotDay ?? null;
+  const day10 = (d) => { const t = String(d ?? '').trim();
+    return /^\d{8}$/.test(t) ? `${t.slice(0,4)}-${t.slice(4,6)}-${t.slice(6,8)}`
+      : t.slice(0, 10); };
+  const dayContradiction = clockDay && snapDay && day10(clockDay) !== day10(snapDay);
+  const stateDay = snapDay ?? clockDay ?? state?.closeSession?.tradeDate ?? null;
   return POOL_DEFS.map(def => {
     if (def.editOnly && effRole !== "edit")
       return poolResult(def, "forbidden", "权限不足（仅编辑，未请求）", null);
@@ -322,8 +330,13 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
     if (close != null) {
       if (simulatedMarker(close)) return simResult(def);
       if (unavailable(close)) return poolResult(def, "missing", "收盘档案缺档/未就绪（不计0）", null);
-      const closeDay = close?.tradeDate ?? state?.closeSession?.tradeDate ?? null;
-      if (expectDay && closeDay && String(closeDay).slice(0,10) !== String(expectDay).slice(0,10))
+      if (dayContradiction)
+        return poolResult(def, "stale", "snapshotDay 与 marketClock 矛盾（不计0）", null, { tradeDate: snapDay });
+      const closeDay = close?.tradeDate ?? close?.date ?? close?.day ??
+        state?.closeSession?.tradeDate ?? null;
+      if (expectDay && !closeDay)
+        return poolResult(def, "missing", "收盘档案无日期，期望日已知不判 ready（不计0）", null);
+      if (expectDay && closeDay && day10(closeDay) !== day10(expectDay))
         return poolResult(def, "stale", "收盘档案日期不一致（不计0）", null, { tradeDate: closeDay });
       if (!rowsFrom(close).length && !Array.isArray(close?.rows) && !Array.isArray(close?.items) && !Array.isArray(close?.candidates))
         return poolResult(def, "missing", "收盘档案缺档（不计0）", null);
@@ -342,7 +355,13 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
       const rows = def.id === "shortline" && Array.isArray(payload?.candidates)
         ? payload.candidates : rowsFrom(payload);
       const tradeDate = payload?.snapshotDay ?? payload?.day ?? payload?.tradeDate ?? null;
-      if (expectDay && tradeDate && String(tradeDate).slice(0, 10) !== String(expectDay).slice(0, 10)) {
+      const payloadClockDay = payload?.marketClock?.day ?? null;
+      if (dayContradiction || (payloadClockDay && payload?.snapshotDay &&
+          day10(payloadClockDay) !== day10(payload.snapshotDay)))
+        return poolResult(def, "stale", "snapshotDay 与 marketClock 矛盾（不计0）", null, { tradeDate });
+      if (expectDay && !tradeDate)
+        return poolResult(def, "missing", "池回包无日期，期望日已知不判 ready（不计0）", null, { tradeDate });
+      if (expectDay && tradeDate && day10(tradeDate) !== day10(expectDay)) {
         return poolResult(def, "stale", "日期不一致（不计0）", null, { tradeDate });
       }
       if (!Array.isArray(payload?.rows) && !Array.isArray(payload?.items) &&
@@ -354,6 +373,13 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
     }
     if (!state) return stateSim ? simResult(def)
       : poolResult(def, "missing", "未取 /api/state", null);
+    if (dayContradiction)
+      return poolResult(def, "stale", "snapshotDay 与 marketClock 矛盾（不计0）", null, { tradeDate: snapDay });
+    if (expectDay && !stateDay)
+      return poolResult(def, "missing", "state 无日期，期望日已知不判 ready（不计0）", null);
+    if (expectDay && stateDay &&
+        day10(stateDay) !== day10(expectDay))
+      return poolResult(def, "stale", "state 日期与期望日不一致（不计0）", null, { tradeDate: stateDay });
     if (def.kind === "ranked" || def.kind === "focused") {
       const dash = state.dashboard;
       let rows = Array.isArray(dash?.rows) ? dash.rows : null;
@@ -384,7 +410,7 @@ const patternField = row =>
     .map(String)
     .join(" ");
 
-export function evidenceBoard(payloadByRoute = {}) {
+export function evidenceBoard(payloadByRoute = {}, role = 'view') {
   const matchesRoute = "/api/v6/matches";
   const strategyRoute = "/api/research/strategy36";
   const matchesPayload = hasOwn(payloadByRoute, matchesRoute)
@@ -393,36 +419,50 @@ export function evidenceBoard(payloadByRoute = {}) {
   const matchesBad = unavailable(matchesPayload);
   const matchRows = matchesPayload && !matchesBad ? rowsFrom(matchesPayload) : [];
 
+  const effRole = (role && typeof role === 'object') ? role.role : role;
+  const matchesAllowed = permissionFor(effRole ?? 'view', 'GET', matchesRoute).allow;
+  const strategyAllowed = permissionFor(effRole ?? 'view', 'GET', strategyRoute).allow;
+  const patternHit = (row, name) => {
+    const text = patternField(row);
+    let idx = text.indexOf(name);
+    while (idx >= 0) {
+      const before = text.slice(Math.max(0, idx - 8), idx);
+      if (!/(非|未|不|无|没有|尚未|未形成|未达)/.test(before)) return true;
+      idx = text.indexOf(name, idx + name.length);
+    }
+    return false;
+  };
   const patterns = collectionValues(PATTERNS6).map(patternItem => {
     const name = itemName(patternItem);
-    const rows = stripSensitive(matchRows.filter(row => patternField(row).includes(name)));
-    const state = matchesSim ? "simulated" : matchesBad ? "error" : rows.length ? classifyPayload(rows) : "missing";
+    const rows = matchesAllowed
+      ? stripSensitive(matchRows.filter(row => patternHit(row, name) &&
+          !simulatedMarker(row))) : [];
+    const state = !matchesAllowed ? "forbidden" : matchesSim ? "simulated" : matchesBad ? "error" : rows.length ? classifyPayload(rows) : "missing";
 
     return {
       name,
       state,
-      label: stateLabel(state),
+      label: state === 'forbidden' ? '权限不足（仅编辑，未请求）' : stateLabel(state),
       rows
     };
   });
 
   const hasStrategy = hasOwn(payloadByRoute, strategyRoute);
-  const strategyState = hasStrategy
-    ? classifyPayload(payloadByRoute[strategyRoute])
-    : "missing";
+  const strategyState = !strategyAllowed ? "forbidden"
+    : hasStrategy ? classifyPayload(payloadByRoute[strategyRoute]) : "missing";
 
   return {
     patterns,
     conditions: {
       total: 14,
       state: strategyState,
-      label: stateLabel(strategyState),
+      label: strategyState === 'forbidden' ? '权限不足（仅编辑，未请求）' : stateLabel(strategyState),
       note: "十四条件逐项契约待后台确认"
     },
     rules: {
       total: 36,
       state: strategyState,
-      label: stateLabel(strategyState),
+      label: strategyState === 'forbidden' ? '权限不足（仅编辑，未请求）' : stateLabel(strategyState),
       note: "36规则逐项契约待后台确认"
     }
   };
@@ -451,7 +491,9 @@ export function listView(
   const source = Array.isArray(rows) ? rows : [];
   if (simulatedMarker(source))
     return { rows: [], total: 0, page: 1, pages: 0, state: "simulated" };
-  const filtered = filterRows(source, { query });
+  const cleanSource = source.filter((r) =>
+    !(r && typeof r === 'object' && simulatedMarker(r)));
+  const filtered = filterRows(cleanSource, { query });
   const sorted = sortRows(filtered, sortKey, dir);
   const result = paginate(sorted, page, size);
 
@@ -460,7 +502,7 @@ export function listView(
     const safePage = Math.max(1, Number(page) || 1);
 
     return {
-      rows: result,
+      rows: stripSensitive(result),
       total: sorted.length,
       page: safePage,
       pages: Math.ceil(sorted.length / safeSize)
@@ -468,11 +510,11 @@ export function listView(
   }
 
   return {
-    rows: Array.isArray(result?.rows)
+    rows: stripSensitive(Array.isArray(result?.rows)
       ? result.rows
       : Array.isArray(result?.items)
         ? result.items
-        : [],
+        : []),
     total: Number(result?.total ?? sorted.length),
     page: Number(result?.page ?? page),
     pages: Number(

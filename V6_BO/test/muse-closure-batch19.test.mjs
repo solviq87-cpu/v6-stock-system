@@ -35,8 +35,13 @@ test('第八轮 ack 无关嵌套 id/revision/ok/status 不作正向证据', () =
     { user: { status: 'done' } }, { data: { meta: { ok: true } } },
     { entity: { id: 'e1' } }, { audit: [{ ok: true }] },
   ]) assert.equal(ack(x), false, JSON.stringify(x));
-  for (const x of [{ ok: true }, { id: 'a1' }, { revision: 2 },
-    { status: 'done' }, { data: { id: 'a1' } }, { result: { revision: 2 } },
+  // batch21 M1 夹具契约更新：ack 正向须 ok，id/revision 单独不算正向
+  for (const x of [{ id: 'a1' }, { revision: 2 },
+    { data: { id: 'a1' } }, { result: { revision: 2 } }])
+    assert.equal(ack(x), false, JSON.stringify(x));
+  for (const x of [{ ok: true },
+    { status: 'done' }, { data: { ok: true, id: 'a1' } },
+    { result: { ok: true, revision: 2 } },
     { data: { result: { ok: true } } }])
     assert.equal(ack(x), true, JSON.stringify(x));
   // 负向标志仍全嵌套 fail-closed

@@ -47,7 +47,7 @@ test('22池：state派生/编辑池权限/缺档不计0', () => {
 });
 
 test('形态证据与条件规则缺失如实', () => {
-  const eb = evidenceBoard({ '/api/v6/matches': { rows: [{ code: '000001', pattern: 'N字反转' }] } });
+  const eb = evidenceBoard({ '/api/v6/matches': { rows: [{ code: '000001', pattern: 'N字反转' }] } }, 'edit'); // batch21 默认 view 时 strategy36 forbidden
   assert.equal(eb.patterns.length, 6);
   assert.equal(eb.patterns[0].rows.length, 1);
   assert.equal(eb.conditions.total, 14);

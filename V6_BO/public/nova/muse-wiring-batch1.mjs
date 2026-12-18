@@ -65,8 +65,25 @@ const OFFLINE_STATUSES = new Set(['offline', 'network_error', 'network-error']);
 const ERROR_STATUSES = new Set(['error', 'failed', 'failure']);
 
 function normalizeStatus(status) {
-  return typeof status === 'string' ? status.trim().toLowerCase() : status;
+  return typeof status === 'string'
+    ? status.trim().toLowerCase().replace(/[\s_]+/g, '-') : status;
 }
+// batch21 中风险：标量/状态弱同义词不报 ok
+const WEAK_STATUS_STATE = {
+  pending: 'missing', queued: 'missing', queue: 'missing', waiting: 'missing',
+  processing: 'missing', 'in-progress': 'missing', loading: 'missing',
+  fetching: 'missing', syncing: 'missing', retrying: 'missing',
+  scheduled: 'missing', draft: 'missing', submitted: 'missing',
+  'not-ready': 'missing', unknown: 'missing', missing: 'missing',
+  unjudged: 'missing', unavailable: 'missing', 'not-run': 'missing',
+  simulated: 'simulated', simulation: 'simulated', mock: 'simulated',
+  demo: 'simulated', fake: 'simulated', sandbox: 'simulated',
+  partial: 'partial', incomplete: 'partial', warning: 'partial',
+  degraded: 'partial', stale: 'stale', expired: 'stale',
+  locked: 'permission', forbidden: 'permission', unauthorized: 'permission',
+  error: 'error', failed: 'error', failure: 'error', rejected: 'error',
+  denied: 'error', offline: 'offline',
+};
 
 function isEmptyData(data) {
   if (Array.isArray(data)) return data.length === 0;
@@ -106,6 +123,9 @@ export function classifyState({
     return 'permission';
   }
 
+  if (typeof normalizedStatus === 'string' && WEAK_STATUS_STATE[normalizedStatus] &&
+      !['ok'].includes(normalizedStatus))
+    return WEAK_STATUS_STATE[normalizedStatus];
   if (offline || OFFLINE_STATUSES.has(normalizedStatus)) return 'offline';
   if (error || ERROR_STATUSES.has(normalizedStatus)) return 'error';
   if (typeof status === 'number' && status >= 400) return 'error';
@@ -113,11 +133,12 @@ export function classifyState({
   if (data === null || data === undefined || data === '') return 'missing';
   if (data === false) return 'error';
   if (typeof data === 'string') {
-    const t = data.trim().toLowerCase();
-    if (['missing', 'unknown', 'not-run', 'not_run', 'unjudged', 'unavailable'].includes(t)) return 'missing';
-    if (['error', 'failed', 'failure', 'rejected', 'denied'].includes(t)) return 'error';
+    const t = normalizeStatus(data);
+    if (WEAK_STATUS_STATE[t]) return WEAK_STATUS_STATE[t];
+    if (/模拟|演示|处理中|等待中|待处理|未完成|加载中/.test(data)) return 'missing';
     return 'ok';
   }
+  if (typeof data === 'number' && !Number.isFinite(data)) return 'error';
 
   if (Array.isArray(data)) {
     // 第八轮：数组载荷与对象同口径——拒绝/模拟行不报 ok（此前仅查模拟，
@@ -148,6 +169,7 @@ export function classifyState({
     if (dataObj.error != null && dataObj.error !== '') return 'error';
     if (Array.isArray(dataObj.errors) && dataObj.errors.length) return 'partial';
     const ds = normalizeStatus(dataObj.state ?? dataObj.status);
+    if (typeof ds === 'string' && WEAK_STATUS_STATE[ds]) return WEAK_STATUS_STATE[ds];
     if (ERROR_STATUSES.has(ds) || ds === 'rejected' || ds === 'denied') return 'error';
     if (['missing', 'unknown', 'not-run', 'not_run', 'notrun', 'unjudged', 'unavailable', 'locked'].includes(ds)) {
       return ds === 'locked' ? 'permission' : 'missing';

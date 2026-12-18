@@ -136,6 +136,17 @@ export function createServerAuth({
   };
   const isIssued = (session) =>
     liveRefs(session.sid).some((r) => r.deref() === session);
+  // 毒化记录/会话 getter 抛错一律 fail-closed 不 throw（batch21 中风险）
+  const safeGet = (obj, key) => { try { return obj?.[key]; } catch { return undefined; } };
+  const recordSane = (record, sid, sub) => {
+    if (!record || typeof record !== 'object') return false;
+    try {
+      return !isTruthyFlag(record.revoked) && record.sub === sub &&
+        record.sid === sid && normalizeRole(record.role) !== 'unknown' &&
+        Number.isFinite(record.expiresAt) && now() < record.expiresAt &&
+        (record.accountIds == null || Array.isArray(record.accountIds));
+    } catch { return false; }
+  };
   function publicSession(record) {
     // revoked 真值单一真源：1/'true'/'yes' 等非布尔真值一律按已吊销判定，
     // 透传归一化布尔，auth 内部与 executor/gate 口径一致。
@@ -149,8 +160,16 @@ export function createServerAuth({
     sessionAuthority.register(session);
     let refs = liveRefs(record.sid);
     refs.push(new WeakRef(session));
-    if (refs.length > maxIssuedSessionsPerSid)
+    if (refs.length > maxIssuedSessionsPerSid) {
+      // batch21 B-H1：被淘汰会话必须同步吊销权威快照，否则淘汰后
+      // revokeIssued/setSessionRole 覆盖不到它，executor 仍 verified。
+      const evicted = refs.slice(0, refs.length - maxIssuedSessionsPerSid);
+      for (const ref of evicted) {
+        const old = ref.deref();
+        if (old && old !== session) sessionAuthority.revoke(old);
+      }
       refs = refs.slice(refs.length - maxIssuedSessionsPerSid);
+    }
     issuedSessions.delete(record.sid); // 刷新 FIFO 顺序
     issuedSessions.set(record.sid, refs);
     while (issuedSessions.size > maxIssuedSids) {
@@ -190,14 +209,21 @@ export function createServerAuth({
     let record;
     try { record = sessionStore.get(sid); }
     catch { return { ok: false, reason: 'session-store-unavailable', status: 503 }; }
-    if (!record || isTruthyFlag(record.revoked)) return invalid;
-    if (record.sub !== sub || record.sid !== sid) return invalid;
-    if (!Number.isFinite(record.expiresAt) || t >= record.expiresAt) {
+    let recordRevoked, recordSub, recordSid, recordExp, recordRole, recordAccounts;
+    try {
+      recordRevoked = record?.revoked; recordSub = record?.sub;
+      recordSid = record?.sid; recordExp = record?.expiresAt;
+      recordRole = record?.role; recordAccounts = record?.accountIds;
+    } catch { return invalid; }
+    if (!record || isTruthyFlag(recordRevoked)) return invalid;
+    if (recordSub !== sub || recordSid !== sid) return invalid;
+    if (!Number.isFinite(recordExp) || t >= recordExp) {
       return { ok: false, reason: 'token-expired' };
     }
-    if (normalizeRole(record.role) === 'unknown') return invalid;
-    if (record.accountIds != null && !Array.isArray(record.accountIds)) return invalid;
-    return { ok: true, session: publicSession(record) };
+    if (normalizeRole(recordRole) === 'unknown') return invalid;
+    if (recordAccounts != null && !Array.isArray(recordAccounts)) return invalid;
+    try { return { ok: true, session: publicSession(record) }; }
+    catch { return invalid; }
   }
 
   /** 从请求头取 Bearer token 并验证。只认 Authorization: Bearer <token>，
@@ -215,19 +241,36 @@ export function createServerAuth({
   function authorize(session, method, route, _claimedRoleIgnored) {
     // 会话必须为本实例签发且仍有效：伪造 {role:'edit'} 无 sid/记录一律拒绝，
     // 角色以服务端记录为准，不信传入对象的 role 字段。
-    if (!session || typeof session.sid !== 'string' || !isIssued(session)) {
-      // sid 不是 bearer：会话对象必须为本实例签发（克隆/自造 sid 一律拒绝）
-      return { allow: false, allowed: false, reason: 'unauthenticated' };
+    const denyAuth = { allow: false, allowed: false, reason: 'unauthenticated' };
+    let sid, sub, sessRole, sessExp, sessRevoked, sessAccounts;
+    try {
+      sid = session?.sid; sub = session?.sub; sessRole = session?.role;
+      sessExp = session?.expiresAt; sessRevoked = session?.revoked;
+      sessAccounts = session?.accountIds;
+    } catch { return denyAuth; }
+    if (!session || typeof sid !== 'string' || !isIssued(session)) {
+      return denyAuth;
     }
+    // batch21 B-H1：authorize 与 executor gate 口径一致——会话快照已
+    // 吊销/过期/角色篡改/账户篡改时 authorize 不得 allow（过期记录同）。
+    if (isTruthyFlag(sessRevoked) || !Number.isFinite(sessExp) ||
+        now() >= sessExp) return denyAuth;
     let record = null;
-    try { record = sessionStore.get(session.sid); }
+    try { record = sessionStore.get(sid); }
     catch { return { allow: false, allowed: false, reason: 'session-store-unavailable' }; }
-    if (!record || isTruthyFlag(record.revoked) || record.sub !== session.sub ||
-        record.sid !== session.sid || normalizeRole(record.role) === 'unknown' ||
-        !Number.isFinite(record.expiresAt) || now() >= record.expiresAt) {
-      return { allow: false, allowed: false, reason: 'unauthenticated' };
-    }
-    return permissionFor(record.role, method, route);
+    if (!recordSane(record, sid, sub)) return denyAuth;
+    let recordRole, recordAccounts;
+    try { recordRole = record.role; recordAccounts = record.accountIds; }
+    catch { return denyAuth; }
+    if (normalizeRole(sessRole) !== normalizeRole(recordRole)) return denyAuth;
+    const normAccounts = (a) => a == null ? null
+      : Array.isArray(a) ? [...new Set(a)].sort() : 'invalid';
+    if (JSON.stringify(normAccounts(sessAccounts)) !==
+        JSON.stringify(normAccounts(recordAccounts))) return denyAuth;
+    // 权威快照复核（淘汰/吊销/降级后 gate 拒绝，authorize 同步拒绝）
+    const g = sessionAuthority.gate({ session, now: now() });
+    if (!g.ok) return denyAuth;
+    return permissionFor(recordRole, method, route);
   }
 
   function authenticateAndAuthorize({ headers, method, route, claimedRole } = {}) {
@@ -245,15 +288,15 @@ export function createServerAuth({
   }
 
   function revokeSession(sid) {
+    // 无论记录是否存在/毒化，先吊销全部已签发快照（batch21 B-H1）
+    revokeIssued(sid);
     let record;
     try { record = sessionStore.get(sid); } catch { return false; }
     if (!record) return false;
     try { sessionStore.set(sid, { ...record, revoked: true }); }
     catch { return false; }
-    revokeIssued(sid);
-    // 写后验读：静默 no-op 时吊销未落盘，如实返回 false（已签发快照已失效）
     let back; try { back = sessionStore.get(sid); } catch { return false; }
-    return !!back && isTruthyFlag(back.revoked);
+    try { return !!back && isTruthyFlag(back.revoked); } catch { return false; }
   }
 
   /** 服务端调整角色（如降级 edit->view）：下一请求立即按新角色判定。 */
@@ -262,12 +305,13 @@ export function createServerAuth({
     if (r === 'unknown') throw new Error('server-auth: role 只接受 edit/view');
     let record;
     try { record = sessionStore.get(sid); } catch { return false; }
-    if (!record || isTruthyFlag(record.revoked)) return false;
+    try { if (!record || isTruthyFlag(record.revoked)) return false; }
+    catch { return false; }
     try { sessionStore.set(sid, { ...record, role: r }); } catch { return false; }
-    // 角色变更同步失效已签发快照：缓存会话不得继续以旧角色执行
+    // 角色变更同步失效全部已签发快照（含曾被淘汰者已在淘汰时吊销）
     revokeIssued(sid);
     let back; try { back = sessionStore.get(sid); } catch { return false; }
-    return !!back && normalizeRole(back.role) === r;
+    try { return !!back && normalizeRole(back.role) === r; } catch { return false; }
   }
 
   function pruneExpired() {
@@ -277,7 +321,8 @@ export function createServerAuth({
     let entries;
     try { entries = sessionStore.entries(); } catch { return 0; }
     for (const [sid, record] of entries) {
-      if (!record || !Number.isFinite(record.expiresAt) || t >= record.expiresAt) {
+      let exp; try { exp = record?.expiresAt; } catch { exp = undefined; }
+      if (!record || !Number.isFinite(exp) || t >= exp) {
         try { sessionStore.delete(sid); } catch { continue; }
         removed++;
         revokeIssued(sid);

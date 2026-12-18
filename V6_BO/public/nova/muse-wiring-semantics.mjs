@@ -21,6 +21,7 @@ import { MOD0912_SPECS } from './muse-semantics-mod0912.mjs';
 import { MOD060302_SPECS } from './muse-semantics-mod060302.mjs';
 import { MOD050810_SPECS } from './muse-semantics-mod050810.mjs';
 import { SEMANTICS_423_IDS } from './muse-semantics-423.mjs';
+import { semanticsEntryGate } from './muse-wiring-envelope.mjs';
 
 // 非高风险模块 158 条逐项语义（02/03/05/06/08/09/10/12），与高风险 171 条合计覆盖 C329 全部。
 export const EXTRA_SPECS = { ...MOD0912_SPECS, ...MOD060302_SPECS, ...MOD050810_SPECS };
@@ -700,6 +701,14 @@ export function semanticHandlerFor(binding) {
   const spec = semanticSpecFor(binding);
   if (!spec) return null;
   const handler = (payload = {}) => {
+    // batch21 B-H2：handler 内置 gate，不可绕过 dispatch 直调 handler
+    // 喂信封拒绝/串项/模拟/矛盾载荷判通过。
+    if (payload && typeof payload === 'object') {
+      const gate = semanticsEntryGate(spec.id, payload);
+      if (!gate.ok) return rejected(spec, `入口gate拒绝：${gate.reason}`);
+    } else if (payload != null && payload !== undefined) {
+      return rejected(spec, '载荷必须是普通对象');
+    }
     const p = isObj(payload) ? payload : {};
     if (p.itemId !== undefined && p.itemId !== spec.id)
       return rejected(spec, `编号串项：本条 ${spec.id}，入参 ${p.itemId}`);

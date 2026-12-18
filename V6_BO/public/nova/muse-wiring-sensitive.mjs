@@ -59,6 +59,10 @@ export function isSensitiveKey(key) {
   // 第九轮 H5：*Key 加密语境复合键与 key 材料类（sortKey/cacheKey/
   // primaryKey 等业务键不入表，monkey/keyboard 单词不误杀）
   if (/keystore|keymaterial|encryptionmaterial|cryptomaterial|keypair|keyblob/.test(joined)) return true;
+  // batch21 A-H9：kmsKey/dataKey/wrappedKey/dek/kek 敏感
+  if (['dek','kek','kmskey','datakey','wrappedkey','wrappingkey','keyencryptionkey',
+      'masterkey','rootkey','envelopekey'].includes(joined)) return true;
+  if (/(kms|wrapped|wrapping|envelope|master|root)key/.test(joined)) return true;
   if (/(gpg|pgp|tls|ssl|cert|certificate|wallet|encryption|decryption|signing|vault|activation|rsa|aes|hmac|seed|mnemonic|credential|session|auth|device|host|client|server|user|account|recovery|backup)key/.test(joined)) return true;
   if (/key(material|store|pair|file|data|blob|bytes|pem|der)/.test(joined)) return true;
   if (parts.includes('material') &&
@@ -81,6 +85,12 @@ export function redactText(value) {
   // password&#61; 等分隔符编码不绕过标签规则。
   s = s.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
   s = s.replace(/\b(password|passwd|pwd|passphrase|token|secret|cookie|authorization|api[_-]?key|session|otp|passcode|credential)(?:%3[ad]|&#0*61;|&#0*58;|&equals;|&colon;)/gi, '$1:');
+  // batch21 A-H9：转义 JSON {\"password\":\"x\"} / \'token\':\'x\' 脱敏
+  s = s.replace(/(\\["']?(?:password|passwd|pwd|passphrase|token|secret|api[_-]?key|access[_-]?key|private[_-]?key|credential|authorization|cookie|session|otp|passcode|kms[_-]?key|data[_-]?key|wrapped[_-]?key|dek|kek)\\["']?\s*[:=]\s*\\["'])[^\\"']*(\\["'])/gi, '$1•••$2');
+  s = s.replace(/(\\["'](?:password|passwd|pwd|passphrase|token|secret|api[_-]?key|credential|authorization|cookie|session|otp|passcode)\\["']\s*[:=]\s*)[^\s,;，；&}]+/gi, '$1•••');
+  // Slack webhook 全 URL 脱敏（hooks.slack.com/services/T../B../secret）
+  s = s.replace(/https?:\/\/hooks\.slack\.com\/[^\s"'<>]+/gi, '•••webhook•••');
+  s = s.replace(/\bhooks\.slack\.com\/services\/[^\s"'<>]+/gi, '•••webhook•••');
   // pass-word/pass_word/pass phrase 归一为 password/passphrase
   s = s.replace(/\bpass[\s_-]+word\b/gi, 'password')
     .replace(/\bpass[\s_-]+phrase\b/gi, 'passphrase');
@@ -108,7 +118,12 @@ export function redactText(value) {
   );
   s = s.replace(/\b(recovery|backup|security|login|confirmation|authenticator|verification|one[\s_-]?time)[\s_-]?code\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi, '$1 code$2•••');
   // 第九轮 H5：*Key/key 材料类文本标签
-  s = s.replace(/\b((?:gpg|pgp|tls|ssl|cert|certificate|wallet|encryption|decryption|signing|master|ssh|license|activation|vault)[\s_-]?key|key[\s_-]?(?:material|store|pair|file|blob)|encryption[\s_-]?material)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi, '$1$2•••');
+  s = s.replace(/\b((?:gpg|pgp|tls|ssl|cert|certificate|wallet|encryption|decryption|signing|master|ssh|license|activation|vault|kms|data|wrapped|wrapping|envelope|root|api|access|private|public|secret|session|auth|client|server|host|device|account|user|recovery|backup)[\s_.-]?key|key[\s_-]?(?:material|store|pair|file|blob)|encryption[\s_-]?material|dek|kek)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi, '$1$2•••');
+  // 空格分隔 *Key 标签无冒号：api Key abc / kms Key abc
+  s = s.replace(/\b((?:api|kms|data|wrapped|gpg|tls|cert|wallet|encryption|master|ssh|access|private|secret)[\s_.-]key)(\s+)\S+/gi, '$1$2•••');
+  s = s.replace(/\b(dek|kek)(\s+)\S+/gi, '$1$2•••');
+  // api.key / confirm 标签
+  s = s.replace(/\b(api\.key|confirm(?:ation)?(?:[_-]?code|[_-]?token)?)(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi, '$1$2•••');
   s = s.replace(/\b(recovery|backup|security|login|confirmation|authenticator) code(\s+)\S+/gi, '$1 code$2•••');
   // 中文标签形态：密码/验证码/密钥/令牌/身份证号等后整值抹除（致命项）
   s = s.replace(/(密码|口令|验证码|校验码|通行码|密匙|密钥|秘钥|令牌|身份证号?|证件号码|证件号|银行卡号?|社保号?|护照号?|手机号|手机号码|电话号码|联系电话|邮箱|电子邮件|家庭住址|居住地址|住址|真实姓名|姓名|出生年月|私钥|授权码|动态码|安全码|账号|账户号码|微信号|支付宝账号|短信码|密保问题|联系方式)(\s*[:：=是为]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/g, '$1$2•••');
@@ -125,7 +140,9 @@ export function redactText(value) {
   s = s.replace(/(验证码\s*(?:是|为)\s*)\d{4,8}\b/g, '$1•••');
   s = s.replace(/\b(password|passwd|pwd|secret|token)%3[dD][^\s&]+/gi, '$1=•••');
   s = s.replace(/[A-Za-z0-9._%+-]{1,64}\s*(?:\[at\]|\(at\)|\{at\})\s*[A-Za-z0-9.-]+\.[A-Za-z]{2,24}/gi, '•••邮箱•••');
-  s = s.replace(/(https?:\/\/[^\s/]+\/(?:sharecode|share|webhook|hooks?|token|auth|session|password-reset|reset-password|reset|verify|magic-link|invite|activate)\/)[^\s/?#]+/gi, '$1•••');
+  s = s.replace(/(https?:\/\/[^\s/]+\/(?:sharecode|share|webhook|hooks?|token|auth|session|password-reset|reset-password|reset|verify|magic-link|invite|activate|confirm|confirmation|sso|oauth|callback|login)\/)[^\s/?#]+/gi, '$1•••');
+  // sso/confirm URL 查询与路径尾段
+  s = s.replace(/(https?:\/\/[^\s]*\/(?:sso|confirm|confirmation|oauth)(?:\/[^\s/?#]+)*[?&](?:code|token|state|ticket|assertion|saml)[^=\s]*=)[^&\s]+/gi, '$1•••');
   s = s.replace(/(^|[^A-Za-z0-9])((?:\/[^\s/]+)*\/(?:hooks?|webhook)\/)[^\s/?#]+/gi, '$1$2•••');
   // Amex 4-6-5 / 点分卡号 4111.1111.1111.1111
   s = s.replace(/(?<!\d)\d{4}[ .-]\d{6}[ .-]\d{5}(?!\d)/g, '•••卡号•••');
@@ -155,6 +172,18 @@ export function redactText(value) {
     '$1•••',
   );
   s = s.replace(/[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,128}\.[A-Za-z]{2,24}/g, '•••邮箱•••');
+  // batch21 M7：裸 UUID 脱敏（结构化 accountId 值位保留口径不变，文本层抹除）
+  s = s.replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, '•••uuid•••');
+  // 13-15 位卡号 Luhn 校验通过才脱敏（Amex 15/Visa 13 等），普通长数字不误杀
+  s = s.replace(/(?<!\d)\d{13,15}(?!\d)/g, (m) => {
+    let sum = 0, alt = false;
+    for (let i = m.length - 1; i >= 0; i--) {
+      let d = Number(m[i]);
+      if (alt) { d *= 2; if (d > 9) d -= 9; }
+      sum += d; alt = !alt;
+    }
+    return sum % 10 === 0 ? '•••卡号•••' : m;
+  });
   // 身份证 18 位 / 银行卡 16-19 位连续数字
   s = s.replace(/(?<!\d)\d{17}[\dXx](?!\d)/g, '•••身份证•••');
   s = s.replace(/(?<!\d)\d{16,19}(?!\d)/g, '•••卡号•••');
