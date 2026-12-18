@@ -177,6 +177,7 @@ import { simulateContract, rt095Status } from './muse-closure-batch3.mjs';
 import { dualViewportSimulation, validateNoEvidenceCard, createCandidateChain } from './muse-closure-batch5.mjs';
 import { validateBoundCard, batch4Coverage, parseSinaQuote } from './muse-closure-batch4.mjs';
 import { redactText } from './muse-wiring-sensitive.mjs';
+import { payloadRejection } from './muse-wiring-state.mjs';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (v) => (v === null || v === undefined || v === '' ||
@@ -222,9 +223,8 @@ function setIdentity() {
 }
 
 function businessRejected(d) {
-  return d === false || (d && typeof d === 'object' &&
-    (d.ok === false || d.success === false || d.allowed === false ||
-     (d.error != null && d.error !== '')));
+  return d === false || !d || typeof d !== 'object' || Array.isArray(d) ||
+    !!payloadRejection(d);
 }
 function errText(e) {
   const status = e?.status ? `HTTP ${e.status} ` : '';
@@ -245,7 +245,7 @@ async function apiGet(route) {
   if (clientApi) {
     try {
       data = await Promise.race([
-        clientApi(route, { method: 'GET', role: guardRole }),
+        clientApi(route, { method: 'GET' }),
         new Promise((_, rej) => setTimeout(
           () => rej(Object.assign(new Error('timeout'), { code: 'TIMEOUT' })), 10000)),
       ]);
@@ -330,7 +330,7 @@ async function loadMarket() {
     return true;
   } catch (e) {
     if (g !== gen.market) return false;
-    statePayload = null;
+    statePayload = null; sessionRole = null; tradeDay = null; setIdentity();
     $('outMarket').innerHTML = '';
     $('metaMarket').innerHTML = '<span class="err">市场查询失败：' + escapeHtml(errText(e)) + '</span>' +
       (standalone ? '（独立打开模式无后端时属预期，接入正式入口后重试）' : '');
@@ -618,6 +618,7 @@ $('btnStock').onclick = () => selectStock($('inCode').value.trim(), 'manual');
 $('inCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnStock').click(); });
 $('inCode').addEventListener('input', () => {
   if (selectedCode && $('inCode').value.trim() !== selectedCode) {
+    selectedCode = null;
     gen.stock++; gen.kline++;
     $('metaStock').textContent = '输入已变化，旧股结果失效，请重新查询。';
     $('outStock').innerHTML = ''; $('outBasis').innerHTML = '';
@@ -666,7 +667,7 @@ $('btnCard').onclick = () => {
   let payload = {};
   try { payload = JSON.parse($('inCardPayload').value || '{}'); }
   catch { $('outCard').innerHTML = '<p class="meta">回包不是合法 JSON，未校验。</p>'; return; }
-  const noEv = validateNoEvidenceCard(id, payload, { role: 'view' });
+  const noEv = validateNoEvidenceCard(id, payload, { role: sessionRole ?? 'unknown' });
   if (noEv.status !== 'not-in-scope') {
     $('outCard').innerHTML = '<p class="meta">' + esc(id) + ' 状态 ' + esc(noEv.status) +
       '（无字段契约，仅状态判定，待主工程补契约）</p>'; return;

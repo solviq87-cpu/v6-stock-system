@@ -55,8 +55,8 @@ export function createServerAuth({
   clockSkewMs = DEFAULT_CLOCK_SKEW_MS,
 } = {}) {
   const secretBuf = typeof secret === 'string' ? Buffer.from(secret, 'utf8')
-    : Buffer.isBuffer(secret) ? secret : null;
-  if (!secretBuf || secretBuf.length < MIN_SECRET_BYTES) {
+    : Buffer.isBuffer(secret) ? Buffer.from(secret) : null;
+  if (!secretBuf || secretBuf.length < MIN_SECRET_BYTES || secretBuf.every((b) => b === 0)) {
     throw new Error(`server-auth: secret 必须由集成方注入且不少于 ${MIN_SECRET_BYTES} 字节（无默认密钥，fail closed）`);
   }
   if (!sessionStore || typeof sessionStore.get !== 'function' ||
@@ -64,6 +64,8 @@ export function createServerAuth({
     throw new Error('server-auth: sessionStore 必须实现 get/set/delete');
   }
   if (!Number.isFinite(maxTtlMs) || maxTtlMs <= 0) throw new Error('server-auth: maxTtlMs 必须为正数');
+  if (!Number.isFinite(clockSkewMs) || clockSkewMs < 0 || clockSkewMs > 10 * 60 * 1000)
+    throw new Error('server-auth: clockSkewMs 必须为 0..600000 有限数');
 
   const sign = (payloadB64) =>
     createHmac('sha256', secretBuf).update(`${TOKEN_VERSION}.${payloadB64}`).digest();
@@ -143,10 +145,19 @@ export function createServerAuth({
   /** 授权：角色只取服务端会话，claimedRole 参数仅为显式声明「不采信」而保留签名位置，
    *  传入任何值都不影响判定（红方用例覆盖）。 */
   function authorize(session, method, route, _claimedRoleIgnored) {
-    if (!session || normalizeRole(session.role) === 'unknown') {
+    // 会话必须为本实例签发且仍有效：伪造 {role:'edit'} 无 sid/记录一律拒绝，
+    // 角色以服务端记录为准，不信传入对象的 role 字段。
+    if (!session || typeof session.sid !== 'string') {
       return { allow: false, allowed: false, reason: 'unauthenticated' };
     }
-    return permissionFor(session.role, method, route);
+    let record = null;
+    try { record = sessionStore.get(session.sid); } catch { record = null; }
+    if (!record || record.revoked === true || record.sub !== session.sub ||
+        record.sid !== session.sid || normalizeRole(record.role) === 'unknown' ||
+        !Number.isFinite(record.expiresAt) || now() >= record.expiresAt) {
+      return { allow: false, allowed: false, reason: 'unauthenticated' };
+    }
+    return permissionFor(record.role, method, route);
   }
 
   function authenticateAndAuthorize({ headers, method, route, claimedRole } = {}) {

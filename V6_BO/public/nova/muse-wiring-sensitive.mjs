@@ -6,11 +6,20 @@ const SENSITIVE_PARTS = new Set([
   'phone', 'mobile', 'otp', 'ticket', 'apikey', 'accesskey', 'privatekey',
   'boundphone', 'verificationcode', 'otpcode', 'sessionid', 'authcode', 'pwd', 'dsn', 'deviceid',
   'bearer', 'jwt', 'signing', 'private', 'email', 'cellphone', 'telephone', 'mail',
+  'smscode', 'verifycode', 'captcha', 'securitycode', 'pin', 'cvv', 'cvv2',
+  'idcard', 'idnumber', 'bankcard', 'cardnumber', 'accountno', 'signature',
+  'sign', 'hmac', 'salt', 'passphrase', 'mnemonic', 'seedphrase', 'totp',
+  'mfacode', 'twofactorcode', 'onetimecode', 'logincode', 'csrf', 'xsrf',
+  'identitycard', 'residentid', 'bankaccount', 'cardno', 'acctno',
 ]);
 
 export function isSensitiveKey(key) {
   if (key == null) return false;
-  const raw = String(key);
+  const HOMO = { 'а':'a','е':'e','о':'o','р':'p','с':'c','у':'y','х':'x','і':'i','ј':'j','ѕ':'s' };
+  const raw = String(key)
+    .replace(/[ａ-ｚＡ-Ｚ０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    .split('').map((c) => HOMO[c] || HOMO[c.toLowerCase()] || c).join('')
+    .replace(/passw0rd/gi, 'password');
   const parts = raw
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .split(/[^A-Za-z0-9]+/)
@@ -28,67 +37,99 @@ const isPresenceFlag = (key, value) =>
 
 // 文本级脱敏：顶层标量、错误消息、日志里夹带的凭据形态一律抹掉。
 export function redactText(value) {
-  // 全角数字/＠与零宽字符归一，防变体绕过（脱敏输出口径）
   let s = String(value ?? '')
     .replace(/[\u200b-\u200d\ufeff]/g, '')
-    .replace(/[０-９]/g, (c) => String(c.charCodeAt(0) - 0xff10))
-    .replace(/＠/g, '@');
-  // PEM 必须最先：否则 key=value 正则吃掉 BEGIN 头、密钥体漏原值
-  s = s.replace(/-----BEGIN[^-----]*PRIVATE KEY-----[\s\S]*?(?:-----END[^-----]*PRIVATE KEY-----|$)/g, '•••私钥•••');
+    .replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    .replace(/　/g, ' ');
+  // PEM 最先，大小写/PGP 变体
+  s = s.replace(/-----BEGIN[^-----]{0,60}PRIVATE KEY(?: BLOCK)?-----[\s\S]*?(?:-----END[^-----]{0,60}PRIVATE KEY(?: BLOCK)?-----|$)/gi, '•••私钥•••');
+  // Authorization/Cookie 整段（scheme 与多项 cookie 不截断）
+  s = s.replace(/\b(authorization\s*[:=]\s*)[^\r\n]+/gi, '$1•••');
+  s = s.replace(/\b(cookie\s*[:=]\s*)[^\r\n]+/gi, '$1•••');
   s = s.replace(/\bBasic\s+[A-Za-z0-9+/=]{4,}/gi, 'Basic •••');
   s = s.replace(/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer •••');
-  s = s.replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, '•••');
+  s = s.replace(/\b(?:sk-[A-Za-z0-9_-]{8,}|sk_live_[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{8,}|AIza[A-Za-z0-9_-]{8,})\b/g, '•••');
   s = s.replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\b/g, '•••');
-  // key=value / key: value 形态（apiKey/auth/session/cookie/sharecode/webhook/phone/otp 等）
+  // 带空格/引号口令：password 后整段到行尾或分隔符
+  s = s.replace(/\b(password|passwd|pwd|passphrase)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\r\n,;，；]+)/gi, '$1$2•••');
   s = s.replace(
-    /\b(api[_-]?key|access[_-]?key|auth(?:orization)?|session(?:id)?|cookie|sharecode|webhook(?:url)?|token|secret|password|passwd|pwd|dsn|credential|otp(?:code)?|verification[_-]?code|phone|mobile|bound[_-]?phone)\b(\s*[:=]\s*)[^\s,;，；&]+/gi,
+    /\b(api[_-]?key|access[_-]?key|auth(?:orization)?|session(?:id)?|cookie|sharecode|webhook(?:url)?|token|secret|dsn|credential|otp(?:code)?|verification[_-]?code|phone|mobile|bound[_-]?phone|sms[_-]?code|verify[_-]?code|captcha|csrf|signature|sign|hmac|salt|cvv2?|pin)\b(\s*[:=]\s*)[^\s,;，；&]+/gi,
     '$1$2•••',
   );
-  // URL 查询串里的敏感参数
-  s = s.replace(/([?&](?:sharecode|token|api[_-]?key|auth|session|cookie|otp|phone|webhook)=)[^&\s]+/gi, '$1•••');
-  // webhook 地址本身（飞书/通用 bot webhook 路径）
+  // 空格分隔形态 session xxx / x-api-key xxx / otp 123456 / 验证码 123456
+  s = s.replace(/\b(session|token|x-api-key|api[_-]?key|otp|sms[_-]?code|验证码)(\s+)\S+/gi, '$1$2•••');
+  s = s.replace(/(验证码\s*[:：]?\s*)\d{4,8}\b/g, '$1•••');
+  // URL 查询串敏感参数（含 key/sign/signature/code）
+  s = s.replace(/([?&](?:sharecode|token|api[_-]?key|auth|session|cookie|otp|phone|webhook|key|sign|signature|code|csrf|secret|password)=)[^&\s]+/gi, '$1•••');
   s = s.replace(/https?:\/\/[^\s]*\/(?:open-apis\/bot|webhook)[^\s]*/gi, '•••webhook•••');
   s = s.replace(/(https?:\/\/)[^@\s/:]+:[^@\s/]+@/gi, '$1•••@');
-  // JSON/复合键形态: {"token":"x"} 'apiKey': 'x' access_token=x client_secret=x
+  s = s.replace(/(https?:\/\/[^\s/]+\/(?:token|auth|session)\/)[^\s/?#]+/gi, '$1•••');
+  // JSON/复合键（有界量词防二次回溯）
   s = s.replace(
-    /(["']?[A-Za-z0-9_-]*?(?:token|secret|password|passwd|pwd|api[_-]?key|access[_-]?key|private[_-]?key|credential|authorization|cookie|session|sharecode|webhook|otp|phone|mobile|dsn|bearer|jwt)[A-Za-z0-9_-]*["']?\s*[:=]\s*["']?)[^\s,;，；&"']+/gi,
+    /(["']?[A-Za-z0-9_-]{0,48}?(?:token|secret|password|passwd|pwd|api[_-]?key|access[_-]?key|private[_-]?key|credential|authorization|cookie|session|sharecode|webhook|otp|phone|mobile|dsn|bearer|jwt|signature|sign|hmac|salt|cvv|pin|captcha|csrf|phpsessid|connect\.sid)[A-Za-z0-9_-]{0,48}["']?(?:\[\d+\])?\s*[:=]\s*["']?)[^\s,;，；&"']+/gi,
     '$1•••',
   );
-  // 独立邮箱
-  s = s.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '•••邮箱•••');
-  // 独立手机号：含 +86/0086 国家码、空格/连字符分隔变体
+  s = s.replace(/[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,128}\.[A-Za-z]{2,24}/g, '•••邮箱•••');
+  // 身份证 18 位 / 银行卡 16-19 位连续数字
+  s = s.replace(/(?<!\d)\d{17}[\dXx](?!\d)/g, '•••身份证•••');
+  s = s.replace(/(?<!\d)\d{16,19}(?!\d)/g, '•••卡号•••');
   s = s.replace(/(?<!\d)(?:\+?86|0086)?[\s.\-_/]?\(?1[3-9]\d\)?[\s.\-_/]?\d{4}[\s.\-_/]?\d{4}(?!\d)/g, '•••手机号•••');
+  s = s.replace(/(?<!\d)0\d{2,3}[-\s]\d{7,8}(?!\d)/g, '•••座机•••');
+  s = s.replace(/\+1[\s.-]?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)/g, '•••电话•••');
   return s;
 }
 
 export const isSensitiveScalar = (value) =>
-  typeof value === 'string' && redactText(value) !== value;
+  (typeof value === 'string' && redactText(value) !== value) ||
+  ((typeof value === 'number' || typeof value === 'bigint') &&
+    /^(?:1[3-9]\d{9}|\d{17}[\dXx]|\d{16,19})$/.test(String(value)));
 
 export function maskSensitiveValue(value) {
-  if (value === null || value === undefined || value === '' ||
+  if (value === null || value === undefined || value === '' || value === false ||
+      value === 0 || (Array.isArray(value) && !value.length) ||
+      (value && typeof value === 'object' && !Object.keys(value).length) ||
       (typeof value === 'number' && !Number.isFinite(value)) ||
-      (typeof value === 'string' && value.trim() === '')) return '—';
+      (typeof value === 'string' && ['', 'null', 'undefined', 'none', '未绑定', '-']
+        .includes(value.trim().toLowerCase()))) return '—';
   return '已绑定（脱敏）';
 }
 
 // 结构剥离：敏感键整键删除（持久化/视图模型用），递归处理数组与嵌套对象，防循环。
-export function stripSensitive(value, seen = new WeakSet()) {
+export function stripSensitive(value, seen = new WeakSet(), depth = 0) {
   if (typeof value === 'string') return redactText(value);
+  if (typeof value === 'function' || typeof value === 'symbol') return undefined;
+  if (typeof value === 'bigint' || typeof value === 'number')
+    return isSensitiveScalar(value) ? '•••' : value;
+  if (depth > 100) return '•••过深•••';
   if (Array.isArray(value)) {
     if (seen.has(value)) return [];
     seen.add(value);
-    const out = value.map((v) => stripSensitive(v, seen));
+    const out = value.map((v) => stripSensitive(v, seen, depth + 1));
     seen.delete(value);
     return out;
   }
   if (value && typeof value === 'object') {
-    if (value instanceof Date) return value;
+    if (value instanceof Date) return new Date(value.getTime());
+    if (value instanceof Map)
+      return [...value.entries()].map(([k, v]) =>
+        [stripSensitive(String(k), seen, depth + 1),
+         isSensitiveKey(k) ? '•••' : stripSensitive(v, seen, depth + 1)]);
+    if (value instanceof Set)
+      return [...value].map((v) => stripSensitive(v, seen, depth + 1));
     if (seen.has(value)) return {};
     seen.add(value);
     const out = {};
-    for (const [k, v] of Object.entries(value)) {
-      if (isSensitiveKey(k) && !isPresenceFlag(k, v)) continue;
-      out[k] = stripSensitive(v, seen);
+    let keys = [];
+    try { keys = Object.keys(value); } catch { keys = []; }
+    for (const k of keys) {
+      if (['__proto__', 'constructor', 'prototype', 'toJSON'].includes(k)) continue;
+      if (isSensitiveKey(k)) {
+        let v; try { v = value[k]; } catch { continue; }
+        if (!isPresenceFlag(k, v)) continue;
+        out[k] = v; continue;
+      }
+      let v; try { v = value[k]; } catch { out[k] = '•••'; continue; }
+      out[k] = stripSensitive(v, seen, depth + 1);
     }
     seen.delete(value);
     return out;

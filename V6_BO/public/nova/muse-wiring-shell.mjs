@@ -1,4 +1,5 @@
 import { registry } from "./muse-wiring-registry.mjs";
+import { payloadRejection } from './muse-wiring-state.mjs';
 import {
   POOLS22,
   PATTERNS6,
@@ -294,8 +295,7 @@ export const POOL_DEFS = [
 const unavailable = payload =>
   payload?.freezeUnavailable === true || payload?.locked === true ||
   payload?.ready === false || payload?.unavailable === true ||
-  payload?.ok === false || payload?.success === false || payload?.allowed === false ||
-  (payload?.error != null && payload?.error !== '');
+  !!payloadRejection(payload);
 function poolResult(def, state, label, rows, extra = {}) {
   const okRows = Array.isArray(rows) ? stripSensitive(rows) : null;
   return { id: def.id, pool: def.pool, source: def.source, state, label,

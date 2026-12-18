@@ -71,6 +71,9 @@ const STEPS = [
 export function createCandidateChain({ fetchers = {}, role = 'view',
   expectedDate = todayShanghai(), now = () => Date.now(), timeoutMs = 8000 } = {}) {
   if (!(typeof timeoutMs === 'number' && Number.isFinite(timeoutMs) && timeoutMs > 0)) timeoutMs = 8000;
+  if (!expectedDate) expectedDate = todayShanghai();
+  const simulatedSnapshot = fetchers.simulated === true;
+  let stockBars = null;
   let generation = 0;
   const r = normalizeRole(role);
   return {
@@ -79,7 +82,7 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
       const gen = ++generation;
       const steps = []; let stockClose = null;
       const done = (status, extra = {}) => ({ status, generation: gen,
-        simulated: fetchers.simulated === true, countsAsReal: false,
+        simulated: simulatedSnapshot, countsAsReal: false,
         productionSwitch: false, steps, ...extra,
         note: '隔离驱动验证；真实回包/真机/正式入口集成未验' });
       if (!code6(code)) return done('rejected', { reason: '个股代码须六位' });
@@ -146,6 +149,10 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
         }
         // 串股守卫：回包声明的代码必须与目标一致
         const codeFields = [payload.code, payload.symbol].filter((v) => v != null);
+        if ((step.id === 'stock' || step.id === 'evidence') && !codeFields.length) {
+          steps.push({ id: step.id, status: 'missing' });
+          return done('missing', { at: step.id, reason: '个股/证据回包无代码身份，不显正常' });
+        }
         if (codeFields.some((v) => typeof v !== 'string' || v !== String(code))) {
           steps.push({ id: step.id, status: 'cross-stock' });
           return done('cross-stock', { at: step.id,
@@ -153,8 +160,9 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
         }
         if (step.id === 'market') {
           const rest = Object.entries(payload).filter(([k]) =>
-            !['date','tradeDate','asOf','ok','status','success'].includes(k));
-          if (!rest.some(([, v]) => isMeaningfulValue(v))) {
+            !['date','tradeDate','asOf','ok','status','success','empty'].includes(k));
+          if (!rest.some(([, v]) => isMeaningfulValue(v) && v !== 0 && v !== false &&
+              !(v && typeof v === 'object' && !Object.values(v).some(x => isMeaningfulValue(x) && x !== 0 && x !== false)))) {
             steps.push({ id: step.id, status: 'missing' });
             return done('missing', { at: step.id,
               reason: '市场回包仅有日期无市场数据，不显正常' });
@@ -233,8 +241,12 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
             steps.push({ id: step.id, status: 'invalid' });
             return done('invalid', { at: step.id, reason: 'K线日期倒序不显正常' });
           }
+          if (bars.some(b => b.volume === 0)) {
+            steps.push({ id: step.id, status: 'halted-or-missing' });
+            return done('halted-or-missing', { at: step.id, reason: 'K线零量停牌/缺失，不冒充放量依据' });
+          }
           const last = bars[bars.length - 1];
-          if (step.id === 'stock') stockClose = last.close;
+          if (step.id === 'stock') { stockClose = last.close; stockBars = bars; }
           const d = last.date ?? payload.date;
           if (expectedDate && !d) {
             steps.push({ id: step.id, status: 'missing' });
@@ -251,22 +263,30 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
             const meaningful = v => (typeof v === 'string' && isMeaningfulValue(v) && !negative(v)) ||
               (Array.isArray(v) && v.some(meaningful)) ||
               (v && typeof v === 'object' && !Array.isArray(v) &&
+                !payloadRejection(v) &&
                 !Object.entries(v).some(([k,val]) =>
                   /verdict|status|result|conclusion/i.test(k) &&
-                  typeof val === 'string' && isNegativeBasisText(val)) &&
+                  typeof val === 'string' && (isNegativeBasisText(val) ||
+                    /未通过|不通过|rejected|failed|denied/i.test(val))) &&
                 Object.entries(v).some(([k,val]) =>
                   (typeof val === 'string' && isMeaningfulValue(val) && !negative(val)) ||
                   (typeof val === 'number' && Number.isFinite(val) && val !== 0 &&
                     /score|value|count|rate|ratio|amount|price|volume|change|pct/i.test(k)) ||
                   meaningful(val)));
-            const hasBasis = (Array.isArray(basis) && basis.some(meaningful)) ||
+            const hasBasis = (Array.isArray(basis) && basis.length > 0 && basis.every(meaningful)) ||
               (basis && typeof basis === 'object' && !Array.isArray(basis) &&
-                Object.values(basis).some(meaningful)) ||
+                meaningful(basis)) ||
               (typeof basis === 'string' && isMeaningfulValue(basis) && !negative(basis));
             if (!hasBasis) {
               steps.push({ id: step.id, status: 'missing' });
               return done('missing', { at: step.id,
                 reason: '判断依据缺失，不冒充证据闭环' });
+            }
+            if (stockBars &&
+                JSON.stringify(bars.map(b=>[String(b.date).slice(0,10),b.open,b.high,b.low,b.close,b.volume])) !==
+                JSON.stringify(stockBars.map(b=>[String(b.date).slice(0,10),b.open,b.high,b.low,b.close,b.volume]))) {
+              steps.push({ id: step.id, status: 'invalid' });
+              return done('invalid', { at: step.id, reason: '证据步K线与个股步不一致，不显正常' });
             }
             if (stockClose != null && last.close !== stockClose) {
               steps.push({ id: step.id, status: 'invalid' });
@@ -329,7 +349,17 @@ export function dualViewportSimulation(html) {
       if (w > (m[0].includes('min-width') ? 1440 : 640)) fixedWide.push(w);
     }
   }
-  const pass = Object.values(checks).every(Boolean) && fixedWide.length === 0;
+  const inlineWide = [...s.matchAll(/style\s*=\s*["'][^"']*(?:width|min-width)\s*:\s*(\d+(?:\.\d+)?)(px|rem|em|vw|%)/gi)]
+    .some(m => Number(m[1]) * (unitPx[m[2].toLowerCase()] || (m[2] === 'vw' || m[2] === '%' ? 10 : 1)) > 640);
+  const cssWide = /width\s*:\s*calc\([^)]*(?:[2-9]\d\d|[1-9]\d{3,})\s*(?:px|vw|%)/i.test(css) ||
+    /grid-template-columns\s*:[^;}]*\b(?:[7-9]\d\d|[1-9]\d{3,})px/i.test(css) ||
+    /flex\s*:\s*0\s+0\s+(?:[7-9]\d\d|[1-9]\d{3,})px/i.test(css) ||
+    /--\w+\s*:\s*(?:[7-9]\d\d|[1-9]\d{3,})px/i.test(css) && /width\s*:\s*var\(/i.test(css) ||
+    /overflow-x\s*:\s*(scroll|auto)\s*(?:;|})/i.test(css.replace(/\.twrap\{[^}]*\}/g, '')) && /body\s*\{[^}]*overflow-x\s*:\s*scroll/i.test(css);
+  const touchOverride = /button\s*\{[^}]*(?:min-height|height)\s*:\s*(\d+)px/i.test(css) &&
+    Number(css.match(/button\s*\{[^}]*(?:min-height|height)\s*:\s*(\d+)px/i)?.[1] || 44) < 44;
+  const pass = Object.values(checks).every(Boolean) && fixedWide.length === 0 &&
+    !inlineWide && !cssWide && !touchOverride;
   return { pass, checks, fixedWide,
     viewports: [{ name: 'mobile-390', simulated: true },
       { name: 'desktop-1440', simulated: true }],

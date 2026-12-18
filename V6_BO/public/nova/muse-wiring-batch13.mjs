@@ -1,4 +1,5 @@
 import {isSensitiveKey,redactText,maskSensitiveValue,stripSensitive} from './muse-wiring-sensitive.mjs';
+import { payloadRejection } from './muse-wiring-state.mjs';
 import {validateFieldValue,validateFieldSet} from './muse-wiring-field-semantics.mjs';
 export {fieldSemantic,validateFieldValue,validateFieldSet,semanticFieldView,fieldSemanticSummary} from './muse-wiring-field-semantics.mjs';
 function isMissing(value) {
@@ -307,8 +308,7 @@ export function poolStateView(pool) {
     : (reportedTotal && reportedTotal > 0 ? reportedTotal : 0);
 
   let state;
-  if (source.ok === false || source.allowed === false ||
-      (source.error != null && source.error !== '')) {
+  if (!!payloadRejection(source)) {
     state = 'error';
   } else if (
     source.snapshotDay !== undefined &&
@@ -371,8 +371,7 @@ function flattenValues(value, output = []) {
 }
 
 export function matchesView(payload) {
-  const bad = payload?.ok === false || payload?.allowed === false ||
-    (payload?.error != null && payload?.error !== '');
+  const bad = !!payloadRejection(payload);
   const source = payload && typeof payload === 'object' && !bad ? payload : {};
   const items = [];
   const seenCodes = new Set();
@@ -421,7 +420,7 @@ const DIAG_FIELDS = [
 
 export function diagView(payload) {
   const source = payload && typeof payload === 'object' ? payload : {};
-  const failed = source.ok === false;
+  const failed = !!payloadRejection(source);
   const financialError = getPath(source, 'financial.error');
   const partial = failed && financialError !== undefined && financialError !== null;
   const overallError = failed && !partial
@@ -497,8 +496,7 @@ export function stateView(payload) {
   const observedDate = dateKey(observedAt);
   const snapshotDate = dateKey(snapshotDay);
 
-  const bad = source.ok === false || source.allowed === false ||
-    (source.error != null && source.error !== '');
+  const bad = !!payloadRejection(source);
   return {
     state: bad ? 'error' : tradeDay == null ? 'missing' : 'ok',
     rows: fieldView(source, STATE_FIELDS),
@@ -571,8 +569,7 @@ function timelinessView(source, opts) {
 }
 
 export function fastMovesView(payload, opts = {}) {
-  const bad = payload?.ok === false || payload?.allowed === false ||
-    (payload?.error != null && payload?.error !== '');
+  const bad = !!payloadRejection(payload);
   const source = payload && typeof payload === 'object' && !bad ? payload : {};
   const limit = opts.limit;
   const limitValid = Number.isInteger(limit) && limit > 0;

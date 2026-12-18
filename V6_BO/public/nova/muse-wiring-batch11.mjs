@@ -1,3 +1,4 @@
+import { payloadRejection } from './muse-wiring-state.mjs';
 // 第十一批 C29 换手证据 + 423条首轮整改（EV03）：普通收盘与深市换手分查，
 // 换手请求带 basis=szse-turnover；只按 result.evidence.capital 核证券/交易日/来源/
 // 成交股数/流通股数，不从 evidence 根部猜股数。只读、无编辑入口。
@@ -22,7 +23,7 @@ export function turnoverEvidenceView(payload, expect = {}) {
   const empty = { canEdit: false, importAction: null, turnoverEvidence: [],
     satisfiedCount: null, pendingCount: null, volumeShares: null, floatShares: null,
     turnoverCalc: null, conflicts: [], missing: [] };
-  if (p.ok === false || (!r && /source|unavailable/i.test(err))) {
+  if (payloadRejection(p) || (!r && /source|unavailable/i.test(err))) {
     return { ...empty, state: 'not_run', label: '未运行（断源）', note: err || '来源不可用' };
   }
   if (!r) return { ...empty, state: 'missing', label: '无结果', missing: ['result'] };

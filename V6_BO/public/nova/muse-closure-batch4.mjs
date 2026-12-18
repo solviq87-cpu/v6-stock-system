@@ -16,6 +16,7 @@ export const EVIDENCED_BINDINGS = Object.freeze({
   C32: ['probeModel'],
   C39: ['preferences','deliveryReadiness','runtime','historyCoverage'],
 });
+for (const v of Object.values(EVIDENCED_BINDINGS)) Object.freeze(v);
 export const NO_EVIDENCE_CARDS = Object.freeze(['C20','C21','C26','C34','C35','C36']);
 export function batch4Coverage(){
   const bound=Object.keys(EVIDENCED_BINDINGS);
@@ -50,13 +51,16 @@ const fieldStatus=(f,v)=>{
   const leaf=f.split('.').pop();
   if(v===false&&!ALLOW_FALSE.has(leaf)) return 'missing';
   if(v===0&&!['offset','skipped'].includes(leaf)) return 'missing';
+  if(v&&typeof v==='object'&&payloadRejection(v)) return 'invalid';
   if(!deepMeaningful(v)) return 'missing';
   // 剥离敏感后为空（如 preferences 只有 password）不算 present
   if(v&&typeof v==='object'&&!deepMeaningful(stripSensitive(v))) return 'missing';
   const chk=FIELD_CHECK[leaf];
   if(chk&&!chk(v)) return 'invalid';
   if(['date','asOf','recordedAt'].includes(leaf)&&
-      String(v).slice(0,10)>todayShanghai()) return 'invalid';
+      (String(v).slice(0,10)>todayShanghai() ||
+       (String(v).length>10 && Date.parse(String(v).replace(' ','T')) > Date.now()+5*60000)))
+    return 'invalid';
   return 'present';
 };
 export function validateBoundCard(cardId,payload){
@@ -111,9 +115,12 @@ export async function fetchSinaQuotes(codes,{fetchImpl,timeoutMs=8000,expectedDa
     return {status:'rejected',note:'代码须sh/sz/bj+六位，拒绝拼接注入'};
   const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),timeoutMs);
   try{
-    const r=await fetchImpl(`https://hq.sinajs.cn/list=${codes.join(',')}`,
-      {signal:ctrl.signal,headers:{Referer:'https://finance.sina.com.cn'}});
-    if(!(r.ok===true||(typeof r.status==='number'&&r.status>=200&&r.status<300)))
+    const r=await Promise.race([
+      fetchImpl(`https://hq.sinajs.cn/list=${codes.join(',')}`,
+        {signal:ctrl.signal,headers:{Referer:'https://finance.sina.com.cn'}}),
+      new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('timeout'),{name:'AbortError'})),timeoutMs)),
+    ]);
+    if(!(r.ok===true&&(typeof r.status!=='number'||(r.status>=200&&r.status<300))))
       return {status:'error',httpStatus:typeof r.status==='number'?r.status:null};
     const buf=await r.arrayBuffer();
     const text=new TextDecoder('gbk').decode(buf);

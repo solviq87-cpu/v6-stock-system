@@ -1,5 +1,6 @@
 // muse-wiring-module04.mjs
 
+import { payloadRejection } from './muse-wiring-state.mjs';
 import {
   strategy36View,
   fourteenView
@@ -163,8 +164,7 @@ function commonField(rows, names) {
 export function strategyStatsView(payload, {role} = {}) {
   const roleUnknown = !isPresent(role);
 
-  if (payload?.ok === false || payload?.error != null && payload?.error !== '' ||
-      payload?.allowed === false) {
+  if (payloadRejection(payload)) {
     const error = safeText(payload.error ?? payload.message);
 
     return {
@@ -250,8 +250,7 @@ function normalizeCounts(value) {
 }
 
 export function strategyDashboardView(payload) {
-  if (payload?.ok === false || payload?.allowed === false ||
-      (payload?.error != null && payload?.error !== '')) {
+  if (!!payloadRejection(payload)) {
     return {
       state: 'error',
       marketScore: null,
@@ -425,8 +424,7 @@ function resultIdentity(payload) {
 }
 
 export function ruleEvidenceView(payload, expect = {}) {
-  if (payload?.ok === false || payload?.allowed === false ||
-      (payload?.error != null && payload?.error !== '')) {
+  if (!!payloadRejection(payload)) {
     return { state: 'error', counts: { researchCandidate: 0, notMatched: 0,
       insufficient: 0, disabled: 0, total: 0 }, rows: [],
       note: safeText(payload.error ?? payload.message) };
@@ -583,8 +581,7 @@ export function fourteenEvidenceView(payload, expect = {}) {
 
 export function klineFieldView(payload, expect = {}) {
   const code = valueOrNull(payload?.code);
-  if (payload?.ok === false || payload?.allowed === false ||
-      (payload?.error != null && payload?.error !== '')) {
+  if (!!payloadRejection(payload)) {
     return { state: 'error', code, rows: null, hasMore: null, nextEnd: null,
       learningEligible: null, amountMethod: null, amountLabel: '成交额口径未知',
       note: safeText(payload.error ?? payload.message) };

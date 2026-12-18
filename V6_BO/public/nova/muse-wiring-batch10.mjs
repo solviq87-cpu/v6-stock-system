@@ -1,6 +1,7 @@
 // 第十批专用读数 + 423条首轮审查整改（C10/C12/C29/EV02/EV03/FD006/UI07）。
 // 纯函数：不发请求、不造数据，缺失如实（null/unknown），unknown 优先于 ok。
 import { safeDisplay, classifyRequestError } from './muse-wiring-batch12.mjs';
+import { payloadRejection } from './muse-wiring-state.mjs';
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -35,7 +36,7 @@ export function diagView(p, opts = {}) {
   if (p.allowed === false) {
     return { ok: false, state: 'permission', financialError, sections, note: '无访问权限' };
   }
-  if (p.ok === false || (p.error != null && p.error !== '' && !financialError)) {
+  if (payloadRejection(p) && !(financialError && p.ok === false && p.error == null && !p.locked && !p.stale)) {
     return {
       ok: false,
       state: financialError ? 'partial' : 'error',
@@ -81,8 +82,10 @@ export function poolGenericState(p, opts = {}) {
       : { state: 'empty', label: '真实空池', count: 0 };
   }
   if (!isObj(p)) return { state: 'missing', label: '缺档（格式未知，不计0）', count: null };
-  if (p.ok === false || p.success === false || (p.error != null && p.error !== '')) {
-    return { state: 'error', label: '查询业务失败（不计0）', count: null };
+  const rej10 = payloadRejection(p);
+  if (rej10) {
+    return { state: rej10 === 'locked' ? 'locked' : rej10 === 'stale' ? 'stale' : 'error',
+      label: rej10 === 'locked' ? '无权限（非空池）' : '查询业务失败（不计0）', count: null };
   }
   if (p.allowed === false) return { state: 'locked', label: '无权限（非空池）', count: null };
   const pState = String(p.state ?? p.status ?? '').toLowerCase();
@@ -148,7 +151,7 @@ export function fourteenView(p, expect = {}) {
   const incomplete = items.length !== 14 || items.some(x => x.unknown) ||
     !r.tradeDate || !/^\d{4}-\d{2}-\d{2}$/.test(String(r.tradeDate));
   return {
-    state: p.ok === false || (p.error != null && p.error !== '') ? 'error'
+    state: payloadRejection(p) ? 'error'
       : identityBad ? 'identity_mismatch'
       : r.status !== 'available' ? 'missing'
       : incomplete ? 'partial' : 'ready',
@@ -170,7 +173,7 @@ export function fourteenView(p, expect = {}) {
 // 与 not_matched（未命中）、insufficient_data（证据不足未判定）、disabled（停用）分开计数。
 export function strategy36View(p, expect = {}) {
   if (!isObj(p)) return { state: 'missing', catalog: [], catalogCount: 0, evaluations: [], counts: null, note: '无数据' };
-  if (p.ok === false || p.allowed === false || (p.error != null && p.error !== '')) {
+  if (!!payloadRejection(p)) {
     return { state: 'error', catalog: [], catalogCount: 0, evaluations: [], counts: null,
       note: safeDisplay(p.error ?? p.message) };
   }
@@ -297,9 +300,8 @@ export function paperView(paperPayload, ledgerPayload, opts = {}) {
         : '账本缺失，未对账';
       return { ...base, state: 'partial', missing: ['ledger'], note: why + '；金额与持仓不合并展示' };
     }
-    if (paperPayload?.ok === false || ledgerPayload?.ok === false ||
-        acct.ok === false || led.ok === false ||
-        (acct.error != null && acct.error !== '') || (led.error != null && led.error !== '')) {
+    if (payloadRejection(paperPayload) || payloadRejection(ledgerPayload) ||
+        payloadRejection(acct) || payloadRejection(led)) {
       return { ...base, state: 'error', note: '模拟盘回包业务失败，不对账不合并展示' };
     }
     const a = paperSide(acct), b = paperSide(led);

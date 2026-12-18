@@ -63,6 +63,10 @@ export const WRITE_ROUTE_SET = new Set(WRITE_ROUTES);
 // 预览隔离写回读的本地路由：不发往服务器，仅 edit。
 export const LOCAL_ONLY_ROUTES = new Set(['/local/pref']);
 
+for (const set of [EDIT_ONLY_ROUTES, READ_ONLY_ROUTES, SENSITIVE_WRITE_ROUTES, WRITE_ROUTE_SET, LOCAL_ONLY_ROUTES]) {
+  set.add = set.delete = set.clear = () => { throw new Error('permission set is immutable'); };
+  Object.freeze(set);
+}
 const deny = (reason) => ({ allow: false, allowed: false, reason });
 const grant = () => ({ allow: true, allowed: true, reason: null });
 

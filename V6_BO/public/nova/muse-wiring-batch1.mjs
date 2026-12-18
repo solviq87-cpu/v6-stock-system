@@ -1,4 +1,5 @@
 import {isSensitiveKey,redactText,maskSensitiveValue} from './muse-wiring-sensitive.mjs';
+import { payloadRejection } from './muse-wiring-state.mjs';
 export const POOLS22 = Object.freeze([
   '系统精选',
   '量化发现',
@@ -118,7 +119,7 @@ export function classifyState({
   }
 
   if (dataObj) {
-    if (dataObj.ok === false || dataObj.success === false) {
+    if (payloadRejection(dataObj)) {
       // diag 类分区错误由专用视图判 partial，通用分类不报正常
       return dataObj.financial?.error ? 'partial' : 'error';
     }

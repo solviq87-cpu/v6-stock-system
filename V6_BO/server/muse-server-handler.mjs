@@ -37,7 +37,12 @@ export function createServerHandler({
 
   const fail = (status, error, extra = {}) => ({ status, body: { ok: false, error, ...extra } });
 
-  async function handle({ method, url, headers = {}, body } = {}) {
+  async function handle(input = {}) {
+    try { return await handleInner(input ?? {}); }
+    catch { return fail(400, 'bad-request'); }
+  }
+  async function handleInner({ method, url, headers = {}, body } = {}) {
+    headers = headers && typeof headers === 'object' ? headers : {};
     const m = String(method ?? '').trim().toUpperCase();
     let path;
     let query = {};
@@ -57,7 +62,7 @@ export function createServerHandler({
 
     const gate = auth.authenticateAndAuthorize({
       headers, method: m, route: path,
-      claimedRole: headers['x-role'] ?? headers['X-Role'] ?? query.role ?? body?.role,
+      claimedRole: headers['x-role'] ?? headers['X-Role'] ?? query.role,
     });
     if (!gate.ok) {
       log('request.denied', { method: m, route: path, status: gate.status, reason: gate.reason });
@@ -75,7 +80,9 @@ export function createServerHandler({
         log('request.error', { method: m, route: path });
         return fail(500, 'internal-error', { reason: redactText((err && err.message) || err) });
       }
-      const clean = stripSensitive(result ?? null);
+      if (!result || typeof result !== 'object' || Array.isArray(result))
+        return fail(502, 'invalid-result');
+      const clean = stripSensitive(result);
       if (businessRejection(result)) {
         return { status: 422, body: isObject(clean) ? clean : { ok: false, error: 'business-rejected' } };
       }
@@ -100,6 +107,9 @@ export function createServerHandler({
       session, route: path, body: body ?? {}, idempotencyKey,
       apply: spec.apply, readback: spec.readback, verify: spec.verify,
     });
+    const recheck = auth.authenticateAndAuthorize({ headers, method: m, route: path });
+    if (!recheck.ok)
+      return fail(403, 'session-revoked-mid-write', { reason: recheck.reason, state: 'unknown' });
     const { status, ...rest } = outcome;
     return { status: status ?? (outcome.ok ? 200 : 400), body: stripSensitive(rest) };
   }

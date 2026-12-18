@@ -89,40 +89,53 @@ export function simulateContract(cardId, mockByRoute = {}, ctx = {}) {
 
 /** 写闭环隔离执行器：确认→planWrite→幂等→apply(隔离注入)→回读严格核对。 */
 export function createIsolatedWriteLoop({ apply, readback } = {}) {
-  const records = new Map(); // idemKey -> {digest, outcome}
+  const records = new Map();
+  const inFlight = new Map();
+  const clone = (v) => { try { return JSON.parse(JSON.stringify(v)); } catch { return v; } };
   const digest = (route, body) => JSON.stringify([route, body,
     Object.keys(body || {}).sort()]);
   return {
-    async execute({ route, role, body, confirmed, idempotencyKey } = {}) {
+    async execute({ route, role, body, confirmed, idempotencyKey, subject } = {}) {
       if (confirmed !== true) return { ok: false, state: 'needs-confirm' };
       if (typeof idempotencyKey !== 'string' || !/^[A-Za-z0-9._-]{8,128}$/.test(idempotencyKey))
         return { ok: false, state: 'rejected', reason: '幂等键必填（8-128 字符）' };
       const plan = planWrite({ route, role, body });
       if (!plan.ok) return { ok: false, state: 'rejected', reason: plan.reason };
-      const d = digest(route, body);
-      const prev = records.get(idempotencyKey);
+      const frozenBody = clone(plan.body);
+      const scope = `${typeof subject === 'string' && subject ? subject : 'anonymous'}\n${route}\n${idempotencyKey}`;
+      const d = digest(route, frozenBody);
+      const prev = records.get(scope);
       if (prev) return prev.digest === d
-        ? { ...prev.outcome, replayed: true }
+        ? { ...clone(prev.outcome), replayed: true }
         : { ok: false, state: 'conflict', reason: '同幂等键异载荷，拒绝执行' };
+      if (inFlight.has(scope)) {
+        const pend = inFlight.get(scope);
+        if (pend.digest !== d) return { ok: false, state: 'conflict', reason: '同幂等键异载荷，拒绝执行' };
+        return { ...clone(await pend.promise), replayed: true };
+      }
       if (typeof apply !== 'function' || typeof readback !== 'function')
         return { ok: false, state: 'missing', reason: '隔离 apply/readback 未注入，不假执行' };
-      let outcome;
-      try {
-        const applied = await apply(route, body);
-        if (businessRejection(applied)) {
-          outcome = { ok: false, state: 'rejected', reason: '业务拒绝，不报成功' };
-        } else {
-          const back = await readback(WRITE_READBACK_ROUTES[route] || route, body);
-          outcome = businessRejection(back) || !strictReadbackMatch(body, back)
-            ? { ok: false, state: 'readback-mismatch', reason: '回读不一致，不报成功' }
-            : { ok: true, state: 'verified-isolated', readback: stripSensitive(back),
-                note: '隔离环境写回读闭环；真实后端写实调未验' };
+      const run = (async () => {
+        let outcome;
+        try {
+          const applied = await apply(route, clone(frozenBody));
+          if (businessRejection(applied)) {
+            outcome = { ok: false, state: 'rejected', reason: '业务拒绝，不报成功' };
+          } else {
+            const back = await readback(WRITE_READBACK_ROUTES[route] || route, clone(frozenBody));
+            outcome = businessRejection(back) || !strictReadbackMatch(frozenBody, back)
+              ? { ok: false, state: 'readback-mismatch', reason: '回读不一致，不报成功' }
+              : { ok: true, state: 'verified-isolated', readback: stripSensitive(back),
+                  note: '隔离环境写回读闭环；真实后端写实调未验' };
+          }
+        } catch (e) {
+          outcome = { ok: false, state: 'unknown', reason: 'apply 异常结果未知，换键重试' };
         }
-      } catch (e) {
-        outcome = { ok: false, state: 'unknown', reason: 'apply 异常结果未知，换键重试' };
-      }
-      records.set(idempotencyKey, { digest: d, outcome });
-      return outcome;
+        records.set(scope, { digest: d, outcome: clone(outcome) });
+        return clone(outcome);
+      })();
+      inFlight.set(scope, { digest: d, promise: run });
+      try { return clone(await run); } finally { inFlight.delete(scope); }
     },
     size: () => records.size,
   };

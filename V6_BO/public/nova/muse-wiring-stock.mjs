@@ -1,4 +1,5 @@
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
+import { payloadRejection } from './muse-wiring-state.mjs';
 export function readArrayField(payload, path) {
   if (typeof path !== "string" || !path.trim()) return undefined;
 
@@ -238,8 +239,7 @@ export function boardShell(kind, payload, expect = {}) {
       : payload;
 
   const bad = [payload, root].some(v => v && typeof v === 'object' && !Array.isArray(v) &&
-    (v.ok === false || v.success === false || v.allowed === false ||
-     (v.error != null && v.error !== '')));
+    !!payloadRejection(v));
   const identityBad = expect.code != null && root && typeof root === 'object' &&
     !Array.isArray(root) && (root.code == null || String(root.code) !== String(expect.code));
   const dayBad = expect.date != null && root && typeof root === 'object' && !Array.isArray(root) &&

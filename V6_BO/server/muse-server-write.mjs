@@ -26,11 +26,14 @@ const DEFAULT_MAX_ENTRIES = 10000;
 const sha256Hex = (s) => createHash('sha256').update(String(s)).digest('hex');
 
 /** 稳定序列化（键排序递归），用于载荷摘要；同载荷不同键序摘要一致。 */
-export function canonicalJson(value) {
+export function canonicalJson(value, seen = new WeakSet()) {
+  if (typeof value === 'bigint') return JSON.stringify(String(value) + 'n');
   if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'null';
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  if (seen.has(value)) return '"[circular]"';
+  seen.add(value);
+  if (Array.isArray(value)) { const r = `[${value.map((v) => canonicalJson(v, seen)).join(',')}]`; seen.delete(value); return r; }
   const keys = Object.keys(value).sort();
-  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(',')}}`;
+  const r = `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k], seen)}`).join(',')}}`; seen.delete(value); return r;
 }
 
 export const payloadDigest = (route, body) => sha256Hex(canonicalJson({ route, body }));
@@ -57,6 +60,12 @@ export function createWriteExecutor({
   maxEntries = DEFAULT_MAX_ENTRIES,
   applyTimeoutMs = 30000,
 } = {}) {
+  if (!Number.isFinite(ttlMs) || ttlMs <= 0) ttlMs = DEFAULT_TTL_MS;
+  if (!Number.isFinite(maxEntries) || maxEntries < 1) maxEntries = DEFAULT_MAX_ENTRIES;
+  if (!Number.isFinite(applyTimeoutMs) || applyTimeoutMs <= 0) applyTimeoutMs = 30000;
+  maxEntries = Math.floor(maxEntries);
+  const clone = (v) => { try { return JSON.parse(JSON.stringify(v)); } catch { return v; } };
+  const memFallback = new Map(); // store.set 失败时内存兜底，防重放重执行
   // apply/readback 超时按「结果未知」处理：记录终态防重放重写，不无限占键。
   const withTimeout = async (fn, label) => {
     let timer = null;
@@ -86,11 +95,7 @@ export function createWriteExecutor({
     for (const [k, rec] of entries) {
       if (!rec || !Number.isFinite(rec.expiresAt) || t >= rec.expiresAt) store.delete(k);
     }
-    const alive = store.entries();
-    if (alive.length > maxEntries) {
-      alive.sort((a, b) => (a[1].createdAt ?? 0) - (b[1].createdAt ?? 0));
-      for (const [k] of alive.slice(0, alive.length - maxEntries)) store.delete(k);
-    }
+    // 未过期记录不淘汰：淘汰=同键重放重复落库。满额时新写拒绝（见 execute）。
   }
 
   /**
@@ -133,14 +138,14 @@ export function createWriteExecutor({
     const digest = payloadDigest(route, frozenBody);
     prune();
 
-    const existing = store.get(scopeKey);
+    const existing = memFallback.get(scopeKey) ?? store.get(scopeKey);
     if (existing && now() < existing.expiresAt) {
       if (existing.digest !== digest) {
         log('write.conflict', { route, actorHash, keyHash: sha256Hex(idempotencyKey).slice(0, 12) });
         return { ok: false, state: 'conflict', status: 409, reason: 'idempotency-key-reused-with-different-payload' };
       }
       log('write.replayed', { route, state: existing.outcome.state, actorHash });
-      return { ...existing.outcome, replayed: true };
+      return { ...clone(existing.outcome), replayed: true };
     }
 
     if (inFlight.has(scopeKey)) {
@@ -149,9 +154,15 @@ export function createWriteExecutor({
         return { ok: false, state: 'conflict', status: 409, reason: 'idempotency-key-reused-with-different-payload' };
       }
       const outcome = await pending.promise;
-      return { ...outcome, replayed: true };
+      return { ...clone(outcome), replayed: true };
     }
 
+    if (typeof store.entries === 'function') {
+      let alive = 0;
+      try { alive = store.entries().filter(([, r]) => r && now() < r.expiresAt).length; } catch { alive = 0; }
+      if (alive + memFallback.size >= maxEntries)
+        return deny(503, 'capacity', 'idempotency-store-full');
+    }
     const run = (async () => {
       let outcome;
       let result;
@@ -217,10 +228,11 @@ export function createWriteExecutor({
 
       function finish(o) {
         const t = now();
-        store.set(scopeKey, {
-          digest, createdAt: t, expiresAt: t + ttlMs,
-          outcome: stripSensitive(o),
-        });
+        const rec = { digest, createdAt: t, expiresAt: t + ttlMs,
+          outcome: clone(stripSensitive(o)) };
+        try { store.set(scopeKey, rec); }
+        catch { memFallback.set(scopeKey, rec); }
+        o = clone(o);
         log('write.done', { route, state: o.state, actorHash, keyHash: sha256Hex(idempotencyKey).slice(0, 12) });
         return o;
       }
@@ -228,7 +240,7 @@ export function createWriteExecutor({
 
     inFlight.set(scopeKey, { digest, promise: run });
     try {
-      return await run;
+      return clone(await run);
     } finally {
       inFlight.delete(scopeKey);
     }

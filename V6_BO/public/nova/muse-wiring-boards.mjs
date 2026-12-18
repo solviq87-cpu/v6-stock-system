@@ -1,4 +1,5 @@
 import { classifyState, STATE_LABELS } from './muse-wiring-batch1.mjs';
+import { payloadRejection } from './muse-wiring-state.mjs';
 import { extractRows } from './muse-wiring-cards.mjs';
 import { stripSensitive } from './muse-wiring-sensitive.mjs';
 
@@ -222,8 +223,7 @@ export function learningBoard(payloadByRoute) {
 }
 
 export function marketOverview(statePayload, digestPayload) {
-  const bad = statePayload?.ok === false || statePayload?.allowed === false ||
-    (statePayload?.error != null && statePayload?.error !== '');
+  const bad = !!payloadRejection(statePayload);
   const state = isObject(statePayload) && !bad ? statePayload : {};
   const digest = isObject(digestPayload) ? digestPayload : {};
   const dashboard = isObject(state.dashboard) ? state.dashboard : {};
@@ -250,8 +250,7 @@ export function marketOverview(statePayload, digestPayload) {
 }
 
 export function analyzeView(payload, expect = {}) {
-  const bad = payload?.ok === false || payload?.allowed === false ||
-    (payload?.error != null && payload?.error !== '');
+  const bad = !!payloadRejection(payload);
   const value = isObject(payload) && !bad ? payload : {};
   const identityBad = expect.code != null &&
     (value.code == null || String(value.code) !== String(expect.code));

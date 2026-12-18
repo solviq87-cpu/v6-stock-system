@@ -4,6 +4,7 @@ export const MODULE12_IDS=[{"id": "REPORT03", "title": "全部卡片逐项验收
 export const MODULE08_FIELDS=[{"id": "FD013", "cards": "C11", "method": "GET", "route": "/api/push-log", "path": "log[]", "label": "FD013 log[]"}, {"id": "FD014", "cards": "C11", "method": "GET", "route": "/api/push-log", "path": "count", "label": "FD014 count"}, {"id": "FD015", "cards": "C11", "method": "GET", "route": "/api/push-log", "path": "shown", "label": "FD015 shown"}, {"id": "FD016", "cards": "C11", "method": "GET", "route": "/api/push-log", "path": "sentToday", "label": "FD016 sentToday"}, {"id": "FD017", "cards": "C11", "method": "GET", "route": "/api/push-log", "path": "result", "label": "FD017 result"}];
 export const MODULE12_FIELDS=[];
 import {safeText,getPath,fieldView} from './muse-wiring-batch13.mjs';
+import { payloadRejection } from './muse-wiring-state.mjs';
 export {safeText,getPath,fieldView};
 const missing=v=>v===undefined||v===null||(typeof v==='number'&&Number.isNaN(v));
 const show=v=>missing(v)?'—':safeText(v);
@@ -11,7 +12,7 @@ const show=v=>missing(v)?'—':safeText(v);
 const STATUS={accepted:'accepted',ok:'accepted',sent:'accepted',rejected:'rejected',failed:'rejected',timeout:'timeout',confirmed:'confirmed',delivered:'confirmed'};
 export function pushLogView(p={},opts={}){
  if(opts.role!=='edit')return{allowed:false,state:'permission',rows:[],count:'—',reason:'推送记录为编辑路由（GET E）：角色非edit或未知不请求、不展示'};
- if(p?.ok===false||p?.allowed===false||(p?.error!=null&&p?.error!==''))return{allowed:true,state:'error',rows:[],tally:{accepted:0,rejected:0,timeout:0,unknown:0,confirmed:0},count:'—',shown:'—',sentToday:'—',result:'—',rowCount:null,rawCount:null,dedupRemoved:null,countMismatch:false};
+ if(!!payloadRejection(p))return{allowed:true,state:'error',rows:[],tally:{accepted:0,rejected:0,timeout:0,unknown:0,confirmed:0},count:'—',shown:'—',sentToday:'—',result:'—',rowCount:null,rawCount:null,dedupRemoved:null,countMismatch:false};
  const seen=new Set();const rows=[];const tally={accepted:0,rejected:0,timeout:0,unknown:0,confirmed:0};
  for(const r of Array.isArray(p.log)?p.log:[]){
   if(!r||typeof r!=='object')continue;

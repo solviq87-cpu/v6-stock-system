@@ -1,5 +1,6 @@
 // 统一运行时：权限真源/请求层/持久化/写回读/takeover绑定分发（五级否决整改）
 import * as T1 from './takeover-01.mjs';import * as T2 from './takeover-02.mjs';import * as T3 from './takeover-03.mjs';
+import { payloadRejection } from './muse-wiring-state.mjs';
 import * as T4 from './takeover-04.mjs';import * as T5 from './takeover-05.mjs';import * as T6 from './takeover-06.mjs';
 import {permissionFor,normalizeRole,EDIT_ONLY_ROUTES,READ_ONLY_ROUTES,WRITE_ROUTES} from './muse-wiring-permissions.mjs';
 import {stripSensitive,redactText} from './muse-wiring-sensitive.mjs';
@@ -80,11 +81,7 @@ export function createStore(storage,key='fayo-wiring-v1'){
 export function businessRejection(res){
  if(res===false)return 'rejected';
  if(!res||typeof res!=='object')return null;
- if(res.ok===false||res.success===false||res.allowed===false)return 'rejected';
- if(res.error!=null&&res.error!=='')return 'rejected';
- const st=String(res.state??res.status??'').toLowerCase();
- if(['rejected','failed','failure','error','denied','forbidden'].includes(st))return 'rejected';
- return null;
+ return payloadRejection(res) ? 'rejected' : null;
 }
 // 默认严格回读核对：写入的每个标量字段须在回读结构中同键同值出现；无标量时须回读为非空对象且业务未拒绝
 export function strictReadbackMatch(body,back){
@@ -96,13 +93,13 @@ export function strictReadbackMatch(body,back){
      else if(k!=='idempotencyKey')scalars.push([k,val]);}};
  collect(body,0);
  if(!scalars.length)return false;
- const found=new Set();
- const walk=(v,depth)=>{if(depth>6||!v||typeof v!=='object')return;
-   for(const[k,val]of Object.entries(v)){
-     if(val!=null&&typeof val!=='object')found.add(k+'='+JSON.stringify(val));
-     else walk(val,depth+1);}};
+ // 同一对象节点须同时含全部写入标量，禁止跨对象拼凑（holdings+ops 拼 action/code/qty）
+ let found=false;
+ const walk=(v,depth)=>{if(found||depth>6||!v||typeof v!=='object')return;
+   if(!Array.isArray(v)&&scalars.every(([k,val])=>Object.prototype.hasOwnProperty.call(v,k)&&JSON.stringify(v[k])===JSON.stringify(val))){found=true;return;}
+   for(const val of Object.values(v))walk(val,depth+1);};
  walk(back,0);
- return scalars.every(([k,val])=>found.has(k+'='+JSON.stringify(val)));
+ return found;
 }
 // 写回读闭环：确认→幂等POST→业务拒绝判定→回读严格核对，不一致不报成功
 export async function writeReadback(layer,{route,readRoute,body,role,confirm,verify}={}){

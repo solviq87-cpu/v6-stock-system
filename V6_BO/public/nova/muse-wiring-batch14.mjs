@@ -5,8 +5,9 @@ export const MODULE06_FIELDS=[{"id": "FD096", "cards": "C18", "method": "GET", "
 export const MODULE09_FIELDS=[{"id": "FD152", "cards": "C23、C37", "method": "GET", "route": "/api/decision-center/pick-review", "path": "result.day", "label": "FD152 result.day"}, {"id": "FD153", "cards": "C23、C37", "method": "GET", "route": "/api/decision-center/pick-review", "path": "result.status", "label": "FD153 result.status"}, {"id": "FD154", "cards": "C23、C37", "method": "GET", "route": "/api/decision-center/pick-review", "path": "result.asOf", "label": "FD154 result.asOf"}, {"id": "FD155", "cards": "C23、C37", "method": "GET", "route": "/api/decision-center/pick-review", "path": "result.rows[].code", "label": "FD155 result.rows[].code"}, {"id": "FD156", "cards": "C23、C37", "method": "GET", "route": "/api/decision-center/pick-review", "path": "result.rows[].freezeHash", "label": "FD156 result.rows[].freezeHash"}, {"id": "FD157", "cards": "C23、C37", "method": "GET", "route": "/api/decision-center/pick-review", "path": "result.rows[].price", "label": "FD157 result.rows[].price"}, {"id": "FD158", "cards": "C23、C37", "method": "GET", "route": "/api/decision-center/pick-review", "path": "result.rows[].windows[]", "label": "FD158 result.rows[].windows[]"}];
 
 import {safeText,getPath,fieldView} from './muse-wiring-batch13.mjs';
+import { payloadRejection } from './muse-wiring-state.mjs';
 import {stripSensitive} from './muse-wiring-sensitive.mjs';
-const badPayload=p=>p?.ok===false||p?.allowed===false||(p?.error!=null&&p?.error!=='');
+const badPayload=p=>!!payloadRejection(p);
 export {safeText,getPath,fieldView};
 const missing=v=>v===undefined||v===null||(typeof v==='number'&&Number.isNaN(v));
 const show=v=>missing(v)?'—':safeText(v);
