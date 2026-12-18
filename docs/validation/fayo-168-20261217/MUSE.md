@@ -3,25 +3,25 @@
 
 ## 从这里开工
 
-共同代码基线为 [`e9815c2d85f4ea8dd964feb727359515181d9d35`](https://github.com/solviq87-cpu/v6-stock-system/commit/e9815c2d85f4ea8dd964feb727359515181d9d35)，基于 dev `e59f7a0`。主工程在 [#1148](https://github.com/solviq87-cpu/v6-stock-system/pull/1148) 的 `integration/fayo-1147-delivery-20261218-276d6cb` 继续。**Muse 只在 [feat/fayo-muse-ui-168](https://github.com/solviq87-cpu/v6-stock-system/tree/feat/fayo-muse-ui-168) 提交**。该分支从共同基线切出，交接提交只增加本文。#1147 保留历史及其 CI 修复，不作为本轮开发基线。
+共同代码基线为 [`e9815c2d85f4ea8dd964feb727359515181d9d35`](https://github.com/solviq87-cpu/v6-stock-system/commit/e9815c2d85f4ea8dd964feb727359515181d9d35)，基于 dev `e59f7a0`。主工程在 [#1148](https://github.com/solviq87-cpu/v6-stock-system/pull/1148) 的 `integration/fayo-1147-delivery-20261218-276d6cb` 继续。**Muse 只在 [feat/muse-frontend-wiring-20261218](https://github.com/solviq87-cpu/v6-stock-system/tree/feat/muse-frontend-wiring-20261218) 提交**。[Muse #1149](https://github.com/solviq87-cpu/v6-stock-system/pull/1149) 已由该基线切出，首批提交 `4327c9c`。主工程保管的 `feat/fayo-muse-ui-168` 只存交接文档，不在其上开发。#1147 保留历史及其 CI 修复，不作为本轮开发基线。
 
 在独立工作副本中操作，先读两级 AGENTS.md。以下命令用于第一次取得分支，已有工作副本先检查未提交改动，不覆盖其他人的工作。
 
 ```bash
-git fetch origin feat/fayo-muse-ui-168 integration/fayo-1147-delivery-20261218-276d6cb
-git switch feat/fayo-muse-ui-168
+git fetch origin feat/muse-frontend-wiring-20261218 integration/fayo-1147-delivery-20261218-276d6cb
+git switch feat/muse-frontend-wiring-20261218
 git merge-base --is-ancestor e9815c2d85f4ea8dd964feb727359515181d9d35 HEAD
 git status --short --branch
 ```
 
-只在隔离服务打开 `/nova/muse-live.html`。布局、图表、交互和双端设计按 [#1146 冻结九件](https://github.com/solviq87-cpu/v6-stock-system/tree/fd1d89804c6746978c1002d67ba6f060532c1205/docs/validation/fayo-ui-handoff-20261217) 延续。先读原交接，直接复用 [现有页面](https://github.com/solviq87-cpu/v6-stock-system/blob/e9815c2d85f4ea8dd964feb727359515181d9d35/V6_BO/public/nova/muse-live.js)。冻结目录在交接分支，切勿把演示 index.html 复制到运行入口。
+正式接线只在隔离服务打开 `/nova/muse-live.html`。布局、图表、交互和双端设计按 [#1146 冻结九件](https://github.com/solviq87-cpu/v6-stock-system/tree/fd1d89804c6746978c1002d67ba6f060532c1205/docs/validation/fayo-ui-handoff-20261217) 延续。先读原交接，直接复用 [现有页面](https://github.com/solviq87-cpu/v6-stock-system/blob/e9815c2d85f4ea8dd964feb727359515181d9d35/V6_BO/public/nova/muse-live.js)。冻结目录在交接分支，切勿把演示 index.html 复制到运行入口。
 
 ## 文件归属
 
 | 唯一修改方 | 可修改范围 |
 |---|---|
-| Muse | `V6_BO/public/nova/muse-live.html`、`muse-live.js`、`muse-charts.js`。确需拆分时，仅在同目录添加仅该入口引用的 `muse-*.js`、`muse-*.mjs`、`muse-*.css`。 |
-| Muse | `V6_BO/tests/muse-brief-scope.test.js`、`muse-focus-receipt.test.js` 与新增的纯页面 `V6_BO/tests/muse-ui-*.test.js`。原断言保留。 |
+| Muse | `V6_BO/public/nova/muse-live.html`、`muse-live.js`、`muse-charts.js`。确需拆分时，在同目录添加仅该入口引用的 `muse-*.js`、`muse-*.mjs`、`muse-*.css`。首批 muse-wiring-preview.html 只作隔离验证，muse-wiring-batch1.mjs 归 Muse。 |
+| Muse | `V6_BO/tests/muse-brief-scope.test.js`、`muse-focus-receipt.test.js` 与新增的纯页面 `V6_BO/tests/muse-ui-*.test.js`。原断言保留。#1149 的 `V6_BO/test/muse-wiring-batch1.test.mjs` 和 `docs/validation/fayo-frontend-wiring-batch1-20261218.md` 亦归 Muse，主工程不改。 |
 | 主工程 | 其余文件，含 server.js、em.js、src、数据源及调度、策略、22 池、模拟盘、风险、学习、复盘、通知、权限、存储、CI、发布、共享测试、文档和台账。主工程不在并行期改上述 Muse 文件。 |
 
 共享前端 `client.js`、`market.js`、`ui.js`、`research-extensions.js`、`operations.js`、证据组件和全局 CSS 只读复用。发现共享层缺口，由主工程在原编号下处理。禁止改正式入口、认证、令牌和权限校验，禁止直接请求行情供应商、另设轮询、复制后台计分、伪造缺值、放宽阈值或引入付费依赖。不得操作真实账户、外发、部署或自行合并。
@@ -41,6 +41,12 @@ git status --short --branch
 | C10、C11、C13–16、C40 | 沿用原方法与角色裁剪。只读不能显示编辑私有值。仅隔离身份、隔离数据验证操作和回读。C16 待验证码不得显示已换绑，网关受理不能标成用户实收。没有安全隔离的写入口保留待验。 |
 
 **每次接口变更**由主工程在原 #168 对应编号标注路径、方法、旧新字段、类型、单位、可空性、角色、时间含义、生效 SHA 和兼容区间，同时在当前联调 PR 同步。Muse 回填消费提交与读屏差异；未经确认不切换新契约。双方按 SHA 对齐后再做联合检查。只读契约不能由前端自行升级为写权限。
+
+### 首批小范围联检 · #1149 4327c9c
+
+主工程在 390 像素 Chromium 触控仿真中，以隔离只读身份实际点过系统状态、移动摘要和 000586 K 线。三处均收到对应数据，K 线 60 行。**这是预览工具的接口联检，未签卡片。** 现有工具把三个响应都标为“数据正常”，只显示 JSON 前 4000 字符。请在原卡片接入完整字段和图表，缺项单列；不要把客户端 fetchedAt 当行情原钟。原始 JSON 不应直接展示私有或未授权字段。
+
+该次身份由隔离代理提供，未检验普通客户端的登录保持。首批 fetchCard 仅传同源凭据，接到原页面时改用 createClient 的 api，继承角色变化失效、取消与旧响应隔离。复用现有行情缓存、POOLS 和策略编号，展示名不能作为业务身份。不得把诊断页升为正式入口。
 
 ## 交付顺序及核对
 
@@ -95,5 +101,552 @@ git status --short --branch
 
 - Muse 只跑本批相关页面测试。按需选用 Node 22 的 `node --test V6_BO/tests/muse-brief-scope.test.js` 或 `node --test V6_BO/tests/muse-focus-receipt.test.js`。不运行 npm test、全量回归、发布或重复打包。
 - 在隔离新版入口用实际数据操作对应卡片，按读者和编辑两种身份核对。记录电脑与手机宽度、操作、实际返回、原时点和页面值，注明真机或仿真。查不到数据时保留原因、影响与原编号。禁止提交原始行情、账户数据、口令或令牌。
-- 每批将同一分支的提交和原编号通过现有联调交接，按“结果、证据、剩余卡点”提交。交接前用 `git diff --name-only origin/integration/fayo-1147-delivery-20261218-276d6cb...HEAD` 检查文件范围，初始交接文档由主工程创建，Muse 不编辑。
+- 每批将同一分支的提交和原编号通过现有联调交接，按“结果、证据、剩余卡点”提交。交接前用 `git diff --name-only origin/integration/fayo-1147-delivery-20261218-276d6cb...HEAD` 检查文件范围，本交接文档由主工程维护。
 - 主工程逐批在临时工作副本合入两方精确提交，检查文件边界、受影响接口和页面、角色裁剪及真实读回。发现冲突退给文件归属方，不覆盖、不强推。主工程唯一负责 #168 记账、集成、最终全量回归和正式验收。最终失败先集中修复再确认，未签收不放行。
+
+## 接口速查 · 直接取自原 #168 与 FAYO.xlsx
+
+以下按原 105 个路径列出方法、角色、查询键、正文和动作、主要返回键及功能号。按方法与路径关联，勿按历史行号猜测。A 登录或独立校验，V 授权查看，M 按角色裁剪，E 编辑，T 受信编辑并校验敏感操作，S 同步专用。— 表示未单列。字段是原合同的跨分支并集，缺少实际响应不得补默认值。查看契约不授予调用写操作的权限。
+
+<details>
+<summary>只读查询与带副作用的历史 GET</summary>
+
+| 原编号 / 角色 | 路径 / 功能 | 查询键 | 正文 / 动作 | 主要返回字段 | FN |
+|---|---|---|---|---|---|
+| RT001 GET M | /api/analyze 个股分析 | code | — | ok code name price pct asOf ma algo flow flowWhy wash brief paper paperHidden | FN013 |
+| RT002 GET V | /api/auction-log 竞价历史 | n | — | ok count items | FN016 |
+| RT003 GET M | /api/auction-resonance 竞价共振 | force max board | — | items count note sentinel auctionObservations marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify | FN004 |
+| RT004 GET V | /api/auction-review 竞价复盘 | code date | — | ok code date signal outcome sigDay | FN017 |
+| RT007 GET V | /api/backtest/result 回测结果 | — | — | recordedAt pending empty error | FN020 |
+| RT008 GET E | /api/close-review-evidence 收盘证据 | list date retained | — | ok needAuth latestDay recentDays archivedDays result archived | — |
+| RT009 GET E | /api/config 用户设置 | — | — | ok revision writable cfgSet cfgRange workbenchLayout mailReady favoriteWorkspaces investmentAssistant optionalResearchWorkers | — |
+| RT010 GET M | /api/decision-center 决策中心与扫描阶段 | scanCode scanDay | — | ok cards authority schemaVersion calculatedAt ruleVersion ruleFingerprint resonanceByCode conclusions qualityByCode evidenceByCode approvedFactorRanking authorityNote code day stage finishedAt poolFunds fundsArchive | — |
+| RT011 GET E | /api/decision-center/account-summary 账户概要 | — | — | ok summary | — |
+| RT012 GET E | /api/decision-center/pick-review 选股复盘与冻结版本 | day revision code asOf caseOffset caseLimit caseCode caseCategory | — | ok result | — |
+| RT013 GET V | /api/decision-sector-context 交易日板块联动 | date | — | ok rows canTrade | — |
+| RT014 GET V | /api/diag 数据源诊断与投递存档状态 | — | — | ok at ts backoff dayGuard financial notificationArchive | — |
+| RT015 GET M | /api/fast-stock-moves 快速异动 | — | — | schemaVersion servedAt trading isSnapshot fastStockMoves providerLimits | — |
+| RT016 GET E | /api/fast-stock-moves/watch 自选监控 | — | — | ok items limit | — |
+| RT017 GET E | /api/holdings 申报持仓、估值、阈值与巡检 | view | — | ok items summary cfg allTags level time valuationStatus recordKind userConfirmed brokerVerified pnlBasis holdingPeriodKnown canTrade | FN021 |
+| RT018 GET E | /api/holdings/ops 持仓操作流水 | n | — | ok ops snapshots count | — |
+| RT019 GET M | /api/intraday-strong 盘中强势 | force max board | — | items count total note sentinel marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify | FN005 |
+| RT020 GET E | /api/investment-assistant 助理状态 | — | — | ok readOnly canTrade revision preferences defaults session center rules deliveryReadiness preview runtime channel dispatch history historyStatus historyCoverage integration | — |
+| RT021 GET E | /api/investment-assistant/history 助理投递历史 | limit cursor q status reportKey fromAt throughAt | — | ok readOnly canTrade schemaVersion scope coverage wholeHistoryComplete priorHistory query archiveRevision archiveDigest capturedTransitions matchedTransitions offset rows nextCursor receiverConfirmed | — |
+| RT022 GET V | /api/kline 日K与指定日分钟线 | code period day end n | — | ok code name rows n asOf hasMore nextEnd offlineTheme ma dataQuality | FN014 |
+| RT023 GET M | /api/kline-marks K线标注 | code date | — | ok code name asOf replica canSeePaper syncedAt algo flow flowWhy wash focus paper paperHidden | FN015 |
+| RT024 GET E | /api/learn-fused 融合学习报告 | — | — | ok report emp la cache | — |
+| RT025 GET E | /api/learn-status 学习状态与重算 | — | — | ok status total voided resolved pending samples ran seeded | FN098 |
+| RT026 GET E | /api/learnall-status 全量学习状态 | — | — | ok ver n hits hitsZt rate rateZt buckets updatedAt lastDay days codes labelThr kline rulesUp3 rulesZt | — |
+| RT029 GET E | /api/lock/devices 授权设备与清理 | — | — | ok readOnly items groups ips viewIdleHours viewIdleSoon | FN047 |
+| RT034 GET A | /api/lock/phone 绑定状态（编辑可见掩码） | — | — | ok bound masked ownershipVerified | FN049 |
+| RT036 GET A | /api/lock/status 身份状态 | — | — | hasPassword hasViewPassword local role hasBoundPhone boundPhone appVer pushRole feishuReady gen viewGen viewIdleHours | FN067 |
+| RT040 GET M | /api/mobile-digest 移动摘要 | — | — | dashboard now trading ready isSnapshot snapshotDay stocksAt stocksAgeSec mood auction ztPool marketRecovery snapshotSchemaVersion sessionRole marketClock closeSession systemReadiness configRevisionHint learningRevision pushLogRevision | FN002 |
+| RT041 GET M | /api/opportunity-radar 雷达研究与设置 | view day fromDay code until step | — | ok locked frame result groups | — |
+| RT042 GET V | /api/opportunity-radar/receiver 雷达已读与关注 | day | — | ok locked result | — |
+| RT043 GET E | /api/paper 模拟账户操作 | — | — | ok ts appVer paper | FN033 |
+| RT044 GET E | /api/paper/execution-report 模拟执行报告 | date | — | ok replica dailyReport note day reportHistory runtime | — |
+| RT045 GET E | /api/paper/execution-score 模拟执行评分 | date | — | ok replica paper note day dailyReport reportHistory checklist reportRuntime observer | — |
+| RT046 GET E | /api/paper/ledger 模拟账务 | — | — | ok ts paper | — |
+| RT047 GET E | /api/preseal 封板前哨 | — | — | day sealedN preN preRate items note marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify | FN007 |
+| RT048 GET E | /api/push-log 推送流水与计划回溯 | planNotice n only | — | ok result replica count sentToday shown log gov | FN050 |
+| RT049 GET M | /api/quant-picks 量化候选 | force max board | — | items count total note sentinel marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify | FN003 |
+| RT050 GET V | /api/reference-indexes 指数参照 | — | — | ok source asOf asOfKind crossValidated items missing | FN010 |
+| RT052 GET V | /api/reference-strategy-stats 策略统计 | — | — | ok items | FN011 |
+| RT053 GET E | /api/release/command 命令队列 | — | — | ok pending status queue files at from force id | — |
+| RT055 GET E | /api/release/requests 发布请求读取 | — | — | ok date count requests syncedAt lastRelease onlineVer | FN053 |
+| RT057 GET E | /api/research/adaptive-latest 最新自适应报告 | — | — | ok status revision reportFingerprint asOf ageDays maxAgeDays stale sourceStatus result | FN094 |
+| RT059 GET E | /api/research/agent-status 研究进程状态 | — | — | ok agent catalog | FN092 |
+| RT060 GET E | /api/research/automatic-evidence 自动证据 | symbol | — | ok result reuse | — |
+| RT063 GET E | /api/research/capabilities 研究能力与历史覆盖 | — | — | ok verifiedLive capabilities memoryKlineCount diskKlineCountAtMost100 diskError note | FN102 |
+| RT066 GET E | /api/research/deep 深度研究 | — | — | ok result | — |
+| RT067 GET E | /api/research/deep/capital-policy ETF份额与政策 | — | — | ok result | — |
+| RT072 GET E | /api/research/evidence-workbench 证据工作台 | mode symbol runId asOf window board include | — | ok result | — |
+| RT075 GET E | /api/research/learning-runtime 学习运行状态 | — | — | ok result | FN100 |
+| RT076 GET E | /api/research/news-evidence 新闻证据 | asOf offset symbol limit | — | ok result status | FN084 |
+| RT079 GET E | /api/research/paper-account 历史模拟账户 | accountId | — | ok empty account report updated reconciliation | — |
+| RT081 GET E | /api/research/public-sectors 板块存档与采集 | — | — | ok result | FN081 |
+| RT083 GET E | /api/research/shortline 短线研究档案 | — | — | ok result | — |
+| RT084 GET E | /api/research/stock-memory 个股记忆 | symbol | — | ok result archive | FN085 |
+| RT085 GET E | /api/research/stock-observation-status 个股观察任务 | — | — | ok enabled running researchOnly canTrade | FN080 |
+| RT086 GET E | /api/research/stock-observations 个股原观察 | symbol provider | — | ok result | FN079 |
+| RT087 GET E | /api/research/strategy36 策略目录与评估 | — | — | ok catalog | FN088 |
+| RT089 GET E | /api/research/workspace 研究工作区 | symbol runId compareId screenId asOf offset experimentOffset limit status minScore export | — | ok result | FN076 |
+| RT090 GET V | /api/review-detail 复盘详情 | code date | — | ok code date name auction nextDayK | — |
+| RT091 GET E | /api/risk-workbench 风控证据 | account code | — | ok result locked readOnly | — |
+| RT093 GET V | /api/search 代码名称检索 | q | — | ok items | FN012 |
+| RT094 GET T | /api/settings/feishu 通道设置、验证及私密候选确认 | — | — | ok revision requiresOtp public private diagnostics continuity pending stage gatewayStatus testedChannel | — |
+| RT095 GET V | /api/shortline 短线周期与候选 | — | — | strongPositiveRate cycle timing candidates generatedAt marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify | FN008 |
+| RT096 GET E | /api/signals/evidence 信号证据 | code date id limit | — | ok schemaVersion canTrade records total | — |
+| RT097 GET E | /api/source 白名单源码 | file | — | ok file content | FN051 |
+| RT098 GET E | /api/source-all 源码导出 | — | — | ok count size source | FN052 |
+| RT099 GET M | /api/state 行情主状态 | — | — | dashboard now trading snapshotDay marketClock marketRecovery sectors external opportunityRadar exchangeListing auction auctionObservations dabanke intradayDiscoveries indexChannels snapshotSchemaVersion sessionRole closeSession systemReadiness configRevisionHint learningRevision pushLogRevision isSnapshot snapshotRetained snapshotCapturedAt snapshotSource canTrade stocksAt stocksAgeSec sectorsAt sectorsAgeSec sectorsDay fastStockMoves | FN001 |
+| RT100 GET V | /api/stock-news-risk 新闻风险 | code | — | ok code schemaVersion status canRecommend matches reason scope | — |
+| RT101 GET V | /api/strategy/dashboard 策略看板 | — | — | ok code updatedAt market regime items evidence | FN018 |
+| RT102 GET E | /api/system/readiness 系统就绪度 | — | — | ok result | — |
+| RT104 GET V | /api/v6/matches 六规则快照分页 | limit cursor | — | ok source scope completeForScope liveCertified coverage snapshotId asOf totalScanned totalStocks totalSignals offset limit items hasMore nextCursor | FN009 |
+| RT105 GET E | /api/wash-trend 洗盘趋势 | force max board | — | items count total note boardFallback marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify | FN006 |
+
+</details>
+
+<details>
+<summary>其他方法，仅按原授权在隔离实例处理</summary>
+
+| 原编号 / 角色 | 路径 / 功能 | 查询键 | 正文 / 动作 | 主要返回字段 | FN |
+|---|---|---|---|---|---|
+| RT003 POST E | /api/auction-resonance 竞价强制重算 | force max board | — | items count note sentinel auctionObservations marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify | — |
+| RT005 POST E | /api/auth/code 创建设备授权码 | — | role | ok code role expMin | FN058 |
+| RT006 POST E | /api/backtest 回测启动 | — | — | pending | FN019 |
+| RT009 POST E | /api/config 用户设置 | — | expectedRevision investmentAssistant favoriteWorkspaces workbenchLayout optionalResearchWorkers cfgSet及cfgRange白名单键 qqMail currentPassword password otpToken 单通道兼容键 | ok revision writable cfgSet cfgRange workbenchLayout mailReady favoriteWorkspaces investmentAssistant optionalResearchWorkers config | FN062 |
+| RT016 POST E | /api/fast-stock-moves/watch 自选监控 | — | code enabled condition | ok items limit | — |
+| RT017 POST E | /api/holdings 申报持仓、估值、阈值与巡检 | — | action item code data capital cfg codes remote locked muted tags / add update capital cfg removeMany clear purgeOps lock setlocked mute tags remove check | ok msg muted fired time | FN022 FN023 FN024 FN025 FN026 FN027 FN028 FN029 FN030 FN031 FN032 |
+| RT019 POST E | /api/intraday-strong 强制刷新盘中强势 | force max board | — | items count total note sentinel marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify | — |
+| RT025 POST E | /api/learn-status 学习状态与重算 | — | force seed limit | ok status total voided resolved pending samples ran seeded | FN099 |
+| RT027 POST T | /api/lock/bind-phone 更改找回标识 | — | action phone password currentPassword otpToken / bind unbind | ok bound masked ownershipVerified note | FN061 |
+| RT028 POST T | /api/lock/change 口令变更 | — | role password currentPassword newPassword otpToken | ok readOnly role unchanged note code token | FN059 FN060 |
+| RT029 POST E | /api/lock/devices 授权设备与清理 | — | action days / prune | ok readOnly removed note | FN054 |
+| RT030 POST A | /api/lock/forgot 私密验证发起 | — | purpose phone authCode password fp | ok ticket expiresIn resendAfter deliveryStatus deliveryChannel note | FN073 |
+| RT031 POST A | /api/lock/otp-delivery 验证码投递状态 | — | purpose fp ticket | ok deliveryStatus expiresIn | — |
+| RT032 POST E | /api/lock/pending-approve 批准或拒绝 | — | req allow | ok state name | FN056 |
+| RT033 POST E | /api/lock/pending-list 待审设备 | — | — | ok list stats recent | FN055 |
+| RT035 POST E | /api/lock/revoke 撤销授权 | — | id | ok readOnly revoked | FN057 |
+| RT037 POST A | /api/lock/trust 设备信任 | — | password name role fp otpToken | ok role deviceToken token | FN069 |
+| RT038 POST A | /api/lock/unlock 解锁 | — | password role fp name otpToken | ok role token deviceToken note needViewSetup needSetup | FN068 |
+| RT039 POST A | /api/lock/verify-code 验证码校验 | — | purpose fp ticket code | ok otpToken expiresIn resetToken | FN074 |
+| RT041 POST E | /api/opportunity-radar 雷达设置更新 | — | action revision watch id feedback code day / watch-save watch-remove feedback | ok locked frame result groups | — |
+| RT042 POST V | /api/opportunity-radar/receiver 雷达已读与关注 | day | action revision items preferences focus / read preferences | ok locked result | — |
+| RT043 POST E | /api/paper 模拟账户操作 | — | account action orderId expectedRevision planId requestId code day decisionId amount / queuePlan cancelConditionalOrder preparePlan executePlan reset setInitial setInitialKeep toggle repairPositions archivePhantomTrades | ok msg plan reused enabled changed notes | FN034 FN035 FN036 FN037 FN038 FN039 |
+| RT049 POST E | /api/quant-picks 量化强制重算 | force max board | — | items count total note sentinel marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify | — |
+| RT051 POST E | /api/reference-strategy-research 参考策略研究 | — | history snapshots pythonEvidence splitDay | ok research note | FN116 |
+| RT054 POST E | /api/release/publish 发布排队 | — | files | ok queued count dedup existingId note checkResult | FN065 |
+| RT056 POST E | /api/release/update 请求状态变更 | — | file stage detail | ok file stage detail | FN066 |
+| RT058 POST E | /api/research/adaptive-market 自适应市场分析 | — | 市场研究数据对象 | ok result | FN095 |
+| RT061 POST E | /api/research/cache-ledger 内存账本 | — | limit codes | ok selected accepted skipped verifiedLive provenance warning result | FN106 |
+| RT062 POST E | /api/research/cache-scan 内存扫描 | — | limit codes | ok selected accepted skipped verifiedLive provenance warning result | FN105 |
+| RT064 POST E | /api/research/complete-run 组合研究 | — | history calendar paperConfig snapshots pythonEvidence | ok result | FN096 |
+| RT065 POST E | /api/research/decision-pipeline 决策研究 | — | scores scoreSource scoreDate minCoverage | ok candidateInputScope | FN114 |
+| RT068 POST E | /api/research/disk-ledger 磁盘账本 | — | codes | ok verifiedLive provenance selected skipped result | FN109 |
+| RT069 POST E | /api/research/disk-save 日K缓存存盘 | — | codes | ok saved skipped verifiedLive | FN107 |
+| RT070 POST E | /api/research/disk-scan 磁盘扫描 | — | codes | ok verifiedLive provenance selected skipped result | FN108 |
+| RT071 POST E | /api/research/eastmoney-breadth 市场广度 | — | — | ok verifiedLive | FN112 |
+| RT072 POST E | /api/research/evidence-workbench 证据工作台 | — | action + 模板/解释/反馈参数 / save-template delete-template explain save-feedback | ok result | — |
+| RT073 POST E | /api/research/history-refresh 历史补采 | — | codes | ok verifiedLive source retrievedAt requested success accepted rejected warning | FN110 |
+| RT074 POST E | /api/research/import-workbook 工作簿导入 | — | 已解析工作簿对象 | ok result | FN117 |
+| RT075 POST E | /api/research/learning-runtime 学习运行状态 | — | probeModel | ok result | FN101 |
+| RT077 POST E | /api/research/observe-stock 个股采集 | — | symbol provider historyDays includeContext sectorCode | ok result | FN078 |
+| RT078 POST E | /api/research/order-account 研究账户与风控证据 | — | accountId action initialCash order riskContext orderId eventId quote query evidenceList expectedRevision evidence configuration settlement pagination state reason acknowledge / initialize submit fill risk-evidence-status preview-risk-evidence-import import-risk-evidence-batch import-risk-evidence configure settle audit reconcile set-defense cancel read | ok paperOnly verifiedLive brokerConnected result | FN040 FN041 FN042 FN043 FN044 FN045 FN046 |
+| RT079 POST E | /api/research/paper-account 历史模拟账户 | — | accountId action history config | ok empty account report updated reconciliation | FN097 |
+| RT080 POST E | /api/research/public-factors 公开因子 | — | 公开因子数据对象 | ok result | FN093 |
+| RT081 POST E | /api/research/public-sectors 板块存档与采集 | — | boards | ok result | FN082 |
+| RT082 POST E | /api/research/sector-capture-relations 板块关系 | — | sectorIds | ok result | FN083 |
+| RT083 POST E | /api/research/shortline 短线研究档案 | — | revision action payload | ok result | — |
+| RT087 POST E | /api/research/strategy36 策略目录与评估 | — | stock asOf config | ok result | FN089 |
+| RT088 POST E | /api/research/strategy36/observe 36策略观察 | — | symbol provider historyDays config | ok result | FN090 |
+| RT089 POST E | /api/research/workspace 研究工作区 | — | action requestId symbol provider nativeEvidence runId prediction problemId expectedRevision evidence hypothesis validUntil value name revision / review freeze-forecast register-research-problem preferences restore-preferences preset restore-preset | ok result | FN077 |
+| RT092 POST E | /api/risk-workbench/alerts 风险提醒状态 | account code | action accountId accountEpoch rootCauseId classification mutedUntil expectedRevision | ok result locked readOnly | — |
+| RT094 POST T | /api/settings/feishu 通道设置、验证及私密候选确认 | — | channel action expectedRevision webhook secret oldPassword otpToken recoveryCode ticket code / save disable test confirm | ok revision requiresOtp public private diagnostics continuity pending stage gatewayStatus testedChannel | — |
+| RT097 POST E | /api/source 白名单源码 | — | file content | ok file time | FN064 |
+| RT103 POST E | /api/test-push 私密飞书实发自检 | — | — | ok time detail gatewayStatus mask channel tip | FN063 |
+| RT105 POST E | /api/wash-trend 洗盘趋势 | force max board | — | items count total note boardFallback marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify | — |
+
+</details>
+
+<details>
+<summary>268 个页面字段的取值路径、口径和角色。按上表的 FD 范围检索</summary>
+
+| FD | 方法与路径 | 字段 | 原口径 | 角色 |
+|---|---|---|---|---|
+| FD001 | GET /api/diag | ok | boolean | V |
+| FD002 | GET /api/diag | at | epoch ms | V |
+| FD003 | GET /api/diag | ts | ISO 8601 | V |
+| FD004 | GET /api/diag | backoff | object \| null | V |
+| FD005 | GET /api/diag | dayGuard | object \| null | V |
+| FD006 | GET /api/diag | financial | object \| null | V |
+| FD007 | GET /api/diag | notificationArchive.receiverDeliveryCertified | false | V |
+| FD008 | POST /api/test-push | ok | boolean | E |
+| FD009 | POST /api/test-push | gatewayStatus | accepted \| rejected \| unknown | E |
+| FD010 | POST /api/test-push | channel | string | E |
+| FD011 | POST /api/test-push | mask | masked string | E |
+| FD012 | POST /api/test-push | tip | string | E |
+| FD013 | GET /api/push-log | log[] | delivery | E |
+| FD014 | GET /api/push-log | count | integer | E |
+| FD015 | GET /api/push-log | shown | integer | E |
+| FD016 | GET /api/push-log | sentToday | integer | E |
+| FD017 | GET /api/push-log | result | plan notice detail only | E |
+| FD018 | GET /api/kline | code | symbol | V |
+| FD019 | GET /api/kline | rows[].date | date string | V |
+| FD020 | GET /api/kline | rows[].open | price | V |
+| FD021 | GET /api/kline | rows[].close | price | V |
+| FD022 | GET /api/kline | rows[].high | price | V |
+| FD023 | GET /api/kline | rows[].low | price | V |
+| FD024 | GET /api/kline | rows[].volume | number \| null | V |
+| FD025 | GET /api/kline | rows[].amount | number \| null | V |
+| FD026 | GET /api/kline | n | integer | V |
+| FD027 | GET /api/kline | hasMore | boolean | V |
+| FD028 | GET /api/kline | nextEnd | YYYYMMDD \| null | V |
+| FD029 | GET /api/kline | dataQuality.priceBasis | string | V |
+| FD030 | GET /api/kline | dataQuality.learningEligible | boolean | V |
+| FD031 | GET /api/kline | dataQuality.quoteAt | null | V |
+| FD032 | GET /api/kline | dataQuality.amountMethod | reported \| close-times-volume-estimate | V |
+| FD033 | GET /api/search | items[] | symbol and name, price and pct may be missing | V |
+| FD034 | GET /api/search | items[].code | symbol | V |
+| FD035 | GET /api/search | items[].name | string | V |
+| FD036 | GET /api/search | items[].price | price \| null | V |
+| FD037 | GET /api/search | items[].pct | percentage points \| null | V |
+| FD038 | GET /api/analyze | code | symbol | M |
+| FD039 | GET /api/analyze | name | string | M |
+| FD040 | GET /api/analyze | price | price \| null | M |
+| FD041 | GET /api/analyze | pct | percentage points \| null | M |
+| FD042 | GET /api/analyze | asOf | last bar date | M |
+| FD043 | GET /api/analyze | ma.ma5 | number \| null | M |
+| FD044 | GET /api/analyze | ma.ma10 | number \| null | M |
+| FD045 | GET /api/analyze | ma.ma20 | number \| null | M |
+| FD046 | GET /api/analyze | flowWhy | string \| null | M |
+| FD047 | GET /api/analyze | paperHidden | string | M |
+| FD048 | GET /api/lock/status | role | edit \| view \| null | A |
+| FD049 | GET /api/lock/status | hasPassword | boolean | A |
+| FD050 | GET /api/lock/status | hasViewPassword | boolean | A |
+| FD051 | GET /api/lock/status | hasBoundPhone | boolean | A |
+| FD052 | GET /api/lock/status | boundPhone | masked string \| null | A |
+| FD053 | GET /api/lock/status | appVer | string | A |
+| FD054 | POST /api/lock/change | ok | boolean | T |
+| FD055 | POST /api/lock/change | role | edit \| view | T |
+| FD056 | POST /api/lock/change | unchanged | boolean | T |
+| FD057 | POST /api/lock/change | token | private session string | T |
+| FD058 | POST /api/lock/change | purpose | change-password | T |
+| FD059 | POST /api/lock/pending-list | list[].req | request id | E |
+| FD060 | POST /api/lock/pending-list | list[].name | string | E |
+| FD061 | POST /api/lock/pending-list | list[].ts | epoch ms | E |
+| FD062 | POST /api/lock/pending-list | stats.pending | integer | E |
+| FD063 | POST /api/lock/pending-list | recent[] | prior decision | E |
+| FD064 | POST /api/lock/pending-approve | state | allowed \| denied | E |
+| FD065 | POST /api/lock/pending-approve | name | string | E |
+| FD066 | POST /api/lock/forgot | ticket | private string | A |
+| FD067 | POST /api/lock/forgot | expiresIn | seconds | A |
+| FD068 | POST /api/lock/forgot | resendAfter | seconds | A |
+| FD069 | POST /api/lock/forgot | deliveryStatus | string | A |
+| FD070 | POST /api/lock/forgot | deliveryChannel | private-feishu | A |
+| FD071 | POST /api/lock/verify-code | otpToken | private string | A |
+| FD072 | POST /api/lock/verify-code | resetToken | private string only for reset-password | A |
+| FD073 | POST /api/lock/verify-code | expiresIn | seconds | A |
+| FD074 | POST /api/lock/bind-phone | bound | boolean | T |
+| FD075 | POST /api/lock/bind-phone | masked | masked string \| null | T |
+| FD076 | POST /api/lock/bind-phone | ownershipVerified | false | T |
+| FD077 | GET /api/lock/phone | bound | boolean | A |
+| FD078 | GET /api/lock/phone | masked | masked string \| null | A |
+| FD079 | GET /api/lock/phone | ownershipVerified | false | A |
+| FD080 | GET /api/lock/devices | items[].id | opaque device id | E |
+| FD081 | GET /api/lock/devices | items[].role | edit \| view | E |
+| FD082 | GET /api/lock/devices | items[].ts | epoch ms | E |
+| FD083 | GET /api/lock/devices | items[].idleLeftHours | number \| null | E |
+| FD084 | GET /api/lock/devices | viewIdleHours | number | E |
+| FD085 | POST /api/lock/devices | removed | integer | E |
+| FD086 | POST /api/lock/revoke | revoked | integer, verify affected count and reread authorized devices | E |
+| FD087 | POST /api/auth/code | code | private 6-digit string | E |
+| FD088 | POST /api/auth/code | role | edit \| view | E |
+| FD089 | POST /api/auth/code | expMin | 5 minutes | E |
+| FD090 | GET /api/research/evidence-workbench | ok | boolean | E |
+| FD091 | GET /api/research/evidence-workbench | result | mode-specific object | E |
+| FD092 | GET /api/research/evidence-workbench | result.templates[] | template in templates mode | E |
+| FD093 | POST /api/research/evidence-workbench | ok | boolean | E |
+| FD094 | POST /api/research/evidence-workbench | result | mode-specific object | E |
+| FD095 | POST /api/research/evidence-workbench | result.templates[] | template in templates mode | E |
+| FD096 | GET /api/research/deep/capital-policy | result | object | E |
+| FD097 | GET /api/research/deep/capital-policy | result.mode | string | E |
+| FD098 | GET /api/research/deep/capital-policy | result.researchOnly | true | E |
+| FD099 | GET /api/research/deep/capital-policy | result.canNotify | false | E |
+| FD100 | GET /api/research/deep/capital-policy | result.canTrade | false | E |
+| FD101 | GET /api/holdings | items[] | holding | E |
+| FD102 | GET /api/holdings | valuationStatus | pending \| incomplete, may be omitted | E |
+| FD103 | GET /api/holdings | summary.capital | CNY | E |
+| FD104 | GET /api/holdings | summary.positionPct | percentage points \| null | E |
+| FD105 | GET /api/holdings | summary.market | CNY \| null | E |
+| FD106 | GET /api/holdings | summary.profit | CNY \| null | E |
+| FD107 | GET /api/holdings | cfg.maxPosPct | percentage points | E |
+| FD108 | GET /api/holdings | cfg.stopPct | percentage points | E |
+| FD109 | GET /api/holdings | cfg.reducePct | percentage points | E |
+| FD110 | GET /api/holdings | cfg.takePct | percentage points | E |
+| FD111 | GET /api/holdings | brokerVerified | false | E |
+| FD112 | GET /api/holdings | canTrade | false | E |
+| FD113 | POST /api/holdings | muted | boolean for mute response | E |
+| FD114 | POST /api/holdings | fired | integer for check response | E |
+| FD115 | POST /api/holdings | time | string | E |
+| FD116 | GET /api/shortline | candidates[] | candidate | V |
+| FD117 | GET /api/shortline | generatedAt | epoch ms | V |
+| FD118 | GET /api/shortline | timing | object | V |
+| FD119 | GET /api/shortline | cycle | object | V |
+| FD120 | GET /api/shortline | marketFrozen | boolean | V |
+| FD121 | GET /api/shortline | freezeUnavailable | boolean | V |
+| FD122 | GET /api/shortline | snapshotRetained | boolean | V |
+| FD123 | GET /api/shortline | snapshotDay | YYYYMMDD \| null | V |
+| FD124 | GET /api/opportunity-radar/receiver | result.receiver.status | available \| unavailable | V |
+| FD125 | GET /api/opportunity-radar/receiver | result.receiver.revision | integer \| null | V |
+| FD126 | GET /api/opportunity-radar/receiver | result.receiver.focus | array&lt;symbol&gt; \| null | V |
+| FD127 | GET /api/opportunity-radar/receiver | result.receiver.preferences.minimumPriority | 1 \| 2 \| 3 | V |
+| FD128 | POST /api/opportunity-radar/receiver | result.receiver.status | available \| unavailable | V |
+| FD129 | POST /api/opportunity-radar/receiver | result.receiver.revision | integer \| null | V |
+| FD130 | POST /api/opportunity-radar/receiver | result.receiver.focus | array&lt;symbol&gt; \| null | V |
+| FD131 | POST /api/opportunity-radar/receiver | result.receiver.preferences.minimumPriority | 1 \| 2 \| 3 | V |
+| FD132 | GET /api/state | snapshotSchemaVersion | 1 | M |
+| FD133 | GET /api/state | sessionRole | edit \| view | M |
+| FD134 | GET /api/state | marketClock.day | YYYY-MM-DD | M |
+| FD135 | GET /api/state | marketClock.trading | boolean | M |
+| FD136 | GET /api/state | snapshotDay | YYYYMMDD \| empty \| null | M |
+| FD137 | GET /api/state | dashboard.observedAt | epoch ms \| null | M |
+| FD138 | GET /api/state | dashboard.indices[] | observation | M |
+| FD139 | GET /api/state | dashboard.mood.upRatio | percentage points \| null | M |
+| FD140 | GET /api/state | dashboard.rows[] | candidate | M |
+| FD141 | GET /api/state | opportunityRadar.items[] | signal | M |
+| FD142 | GET /api/state | external.items.margin.note | string | M |
+| FD143 | GET /api/state | external.items.margin.rzBalance | CNY \| null | M |
+| FD144 | GET /api/state | external.items.margin.rqBalance | CNY \| null | M |
+| FD145 | GET /api/state | external.items.margin.totalBalance | CNY \| null | M |
+| FD146 | GET /api/state | external.items.margin.date | string \| null | M |
+| FD147 | GET /api/state | external.items.margin.partial | boolean | M |
+| FD148 | GET /api/state | external.items.margin.sourceQuoteAt | null | M |
+| FD149 | GET /api/state | closeSession | object \| null | M |
+| FD150 | GET /api/state | closeSession.cards | object | M |
+| FD151 | GET /api/state | configRevisionHint | integer \| null | M |
+| FD152 | GET /api/decision-center/pick-review | result.day | YYYY-MM-DD \| null | E |
+| FD153 | GET /api/decision-center/pick-review | result.status | string | E |
+| FD154 | GET /api/decision-center/pick-review | result.asOf | epoch ms | E |
+| FD155 | GET /api/decision-center/pick-review | result.rows[].code | symbol | E |
+| FD156 | GET /api/decision-center/pick-review | result.rows[].freezeHash | digest | E |
+| FD157 | GET /api/decision-center/pick-review | result.rows[].price | price \| null | E |
+| FD158 | GET /api/decision-center/pick-review | result.rows[].windows[] | window | E |
+| FD159 | GET /api/fast-stock-moves/watch | items[].code | symbol | E |
+| FD160 | GET /api/fast-stock-moves/watch | items[].name | string | E |
+| FD161 | GET /api/fast-stock-moves/watch | items[].condition | price condition, may be omitted | E |
+| FD162 | GET /api/fast-stock-moves/watch | limit | 20 | E |
+| FD163 | POST /api/fast-stock-moves/watch | items[].code | symbol | E |
+| FD164 | POST /api/fast-stock-moves/watch | items[].name | string | E |
+| FD165 | POST /api/fast-stock-moves/watch | items[].condition | price condition, may be omitted | E |
+| FD166 | POST /api/fast-stock-moves/watch | limit | 20 | E |
+| FD167 | GET /api/v6/matches | snapshotId | opaque string | V |
+| FD168 | GET /api/v6/matches | totalScanned | integer | V |
+| FD169 | GET /api/v6/matches | totalStocks | integer | V |
+| FD170 | GET /api/v6/matches | totalSignals | integer | V |
+| FD171 | GET /api/v6/matches | hasMore | boolean | V |
+| FD172 | GET /api/v6/matches | nextCursor | opaque string \| null | V |
+| FD173 | GET /api/v6/matches | items[] | candidate | V |
+| FD174 | GET /api/v6/matches | items[].hit[].id | string | V |
+| FD175 | GET /api/v6/matches | items[].hit[].text | string | V |
+| FD176 | GET /api/v6/matches | completeForScope | true | V |
+| FD177 | GET /api/v6/matches | liveCertified | false | V |
+| FD178 | GET /api/quant-picks | items[] | candidate | M |
+| FD179 | GET /api/quant-picks | count | integer | M |
+| FD180 | GET /api/quant-picks | boardFallback | boolean | M |
+| FD181 | GET /api/quant-picks | note | string | M |
+| FD182 | GET /api/quant-picks | items[].currentCardObservation.quote | observation \| null | M |
+| FD183 | GET /api/quant-picks | marketFrozen | boolean | M |
+| FD184 | GET /api/quant-picks | freezeUnavailable | boolean | M |
+| FD185 | GET /api/quant-picks | snapshotRetained | boolean | M |
+| FD186 | GET /api/quant-picks | snapshotDay | YYYYMMDD \| null | M |
+| FD187 | POST /api/quant-picks | items[] | candidate | E |
+| FD188 | POST /api/quant-picks | count | integer | E |
+| FD189 | POST /api/quant-picks | boardFallback | boolean | E |
+| FD190 | POST /api/quant-picks | note | string | E |
+| FD191 | POST /api/quant-picks | items[].currentCardObservation.quote | observation \| null | E |
+| FD192 | POST /api/quant-picks | marketFrozen | boolean | E |
+| FD193 | POST /api/quant-picks | freezeUnavailable | boolean | E |
+| FD194 | POST /api/quant-picks | snapshotRetained | boolean | E |
+| FD195 | POST /api/quant-picks | snapshotDay | YYYYMMDD \| null | E |
+| FD196 | GET /api/auction-resonance | items[] | candidate | M |
+| FD197 | GET /api/auction-resonance | count | integer | M |
+| FD198 | GET /api/auction-resonance | boardFallback | boolean | M |
+| FD199 | GET /api/auction-resonance | note | string | M |
+| FD200 | GET /api/auction-resonance | items[].currentCardObservation.quote | observation \| null | M |
+| FD201 | GET /api/auction-resonance | marketFrozen | boolean | M |
+| FD202 | GET /api/auction-resonance | freezeUnavailable | boolean | M |
+| FD203 | GET /api/auction-resonance | snapshotRetained | boolean | M |
+| FD204 | GET /api/auction-resonance | snapshotDay | YYYYMMDD \| null | M |
+| FD205 | POST /api/auction-resonance | items[] | candidate | E |
+| FD206 | POST /api/auction-resonance | count | integer | E |
+| FD207 | POST /api/auction-resonance | boardFallback | boolean | E |
+| FD208 | POST /api/auction-resonance | note | string | E |
+| FD209 | POST /api/auction-resonance | items[].currentCardObservation.quote | observation \| null | E |
+| FD210 | POST /api/auction-resonance | marketFrozen | boolean | E |
+| FD211 | POST /api/auction-resonance | freezeUnavailable | boolean | E |
+| FD212 | POST /api/auction-resonance | snapshotRetained | boolean | E |
+| FD213 | POST /api/auction-resonance | snapshotDay | YYYYMMDD \| null | E |
+| FD214 | GET /api/preseal | day | YYYYMMDD | E |
+| FD215 | GET /api/preseal | sealedN | integer \| null | E |
+| FD216 | GET /api/preseal | preN | integer \| null | E |
+| FD217 | GET /api/preseal | preRate | percentage points \| null | E |
+| FD218 | GET /api/preseal | items[].code | symbol | E |
+| FD219 | GET /api/preseal | items[].via | string | E |
+| FD220 | GET /api/preseal | items[].result | string | E |
+| FD221 | GET /api/preseal | marketFrozen | boolean | E |
+| FD222 | GET /api/preseal | freezeUnavailable | boolean | E |
+| FD223 | GET /api/preseal | snapshotRetained | boolean | E |
+| FD224 | GET /api/preseal | snapshotDay | YYYYMMDD \| null | E |
+| FD225 | GET /api/intraday-strong | items[] | candidate | M |
+| FD226 | GET /api/intraday-strong | count | integer | M |
+| FD227 | GET /api/intraday-strong | boardFallback | boolean | M |
+| FD228 | GET /api/intraday-strong | note | string | M |
+| FD229 | GET /api/intraday-strong | items[].currentCardObservation.quote | observation \| null | M |
+| FD230 | GET /api/intraday-strong | marketFrozen | boolean | M |
+| FD231 | GET /api/intraday-strong | freezeUnavailable | boolean | M |
+| FD232 | GET /api/intraday-strong | snapshotRetained | boolean | M |
+| FD233 | GET /api/intraday-strong | snapshotDay | YYYYMMDD \| null | M |
+| FD234 | POST /api/intraday-strong | items[] | candidate | E |
+| FD235 | POST /api/intraday-strong | count | integer | E |
+| FD236 | POST /api/intraday-strong | boardFallback | boolean | E |
+| FD237 | POST /api/intraday-strong | note | string | E |
+| FD238 | POST /api/intraday-strong | items[].currentCardObservation.quote | observation \| null | E |
+| FD239 | POST /api/intraday-strong | marketFrozen | boolean | E |
+| FD240 | POST /api/intraday-strong | freezeUnavailable | boolean | E |
+| FD241 | POST /api/intraday-strong | snapshotRetained | boolean | E |
+| FD242 | POST /api/intraday-strong | snapshotDay | YYYYMMDD \| null | E |
+| FD243 | GET /api/wash-trend | items[] | candidate | E |
+| FD244 | GET /api/wash-trend | count | integer | E |
+| FD245 | GET /api/wash-trend | boardFallback | boolean | E |
+| FD246 | GET /api/wash-trend | note | string | E |
+| FD247 | GET /api/wash-trend | marketFrozen | boolean | E |
+| FD248 | GET /api/wash-trend | freezeUnavailable | boolean | E |
+| FD249 | GET /api/wash-trend | snapshotRetained | boolean | E |
+| FD250 | GET /api/wash-trend | snapshotDay | YYYYMMDD \| null | E |
+| FD251 | POST /api/wash-trend | items[] | candidate | E |
+| FD252 | POST /api/wash-trend | count | integer | E |
+| FD253 | POST /api/wash-trend | boardFallback | boolean | E |
+| FD254 | POST /api/wash-trend | note | string | E |
+| FD255 | POST /api/wash-trend | marketFrozen | boolean | E |
+| FD256 | POST /api/wash-trend | freezeUnavailable | boolean | E |
+| FD257 | POST /api/wash-trend | snapshotRetained | boolean | E |
+| FD258 | POST /api/wash-trend | snapshotDay | YYYYMMDD \| null | E |
+| FD259 | GET /api/config | revision | non-negative integer | E |
+| FD260 | GET /api/config | writable | boolean | E |
+| FD261 | GET /api/config | investmentAssistant | preferences | E |
+| FD262 | GET /api/config | cfgSet | server settings | E |
+| FD263 | GET /api/config | cfgRange | server ranges | E |
+| FD264 | POST /api/config | revision | non-negative integer | E |
+| FD265 | POST /api/config | writable | boolean | E |
+| FD266 | POST /api/config | investmentAssistant | preferences | E |
+| FD267 | POST /api/config | cfgSet | server settings | E |
+| FD268 | POST /api/config | cfgRange | server ranges | E |
+
+</details>
+
+<details>
+<summary>117 项原功能与原角色。角色变更以主工程确认后的接口为准</summary>
+
+| FN | 名称 | 方法与路径 | 原角色 | 原入口 |
+|---|---|---|---|---|
+| FN001 | 共享市场状态 | GET /api/state | view | #/pulse/overview |
+| FN002 | 手机市场摘要 | GET /api/mobile-digest | view | #/pulse/market-overview |
+| FN003 | 量化候选 | GET /api/quant-picks | view | #/opportunities/quant |
+| FN004 | 竞价共振 | GET /api/auction-resonance | view | #/opportunities/auction |
+| FN005 | 盘中强势 | GET /api/intraday-strong | view | #/opportunities/intraday |
+| FN006 | 洗盘趋势 | GET /api/wash-trend | edit | #/opportunities/wash |
+| FN007 | 封板前哨 | GET /api/preseal | edit | #/opportunities/preseal |
+| FN008 | 短线速览 | GET /api/shortline | edit | #/opportunities/shortline |
+| FN009 | 全部命中分页 | GET /api/v6/matches | view | #/opportunities/matches |
+| FN010 | 指数雷达 | GET /api/reference-indexes | view | #/pulse/sectors |
+| FN011 | 原策略比较统计 | GET /api/reference-strategy-stats | view | #/lab/strategies |
+| FN012 | 搜索股票 | GET /api/search | view | global command search |
+| FN013 | 个股分析 | GET /api/analyze | view | stock drawer / 诊断 |
+| FN014 | 日/月/年历史K线及旧页 | GET /api/kline | view | stock drawer / 走势 |
+| FN015 | K线策略标记/指定日解释 | GET /api/kline-marks | edit | stock drawer / 当日标记 |
+| FN016 | 竞价复盘列表 | GET /api/auction-log | view | #/pulse/auction-review |
+| FN017 | 竞价原分时与次日表现 | GET /api/auction-review | view | #/pulse/auction-review |
+| FN018 | 策略仪表盘 | GET /api/strategy/dashboard | view | #/lab/strategies |
+| FN019 | 启动原历史回测 | POST /api/backtest | edit | #/lab/backtest |
+| FN020 | 读取回测结果 | GET /api/backtest/result | edit | #/lab/backtest |
+| FN021 | 读取持仓 | GET /api/holdings | edit | #/assets/holdings |
+| FN022 | 新增持仓 | POST /api/holdings | edit | #/assets/holdings |
+| FN023 | 编辑持仓 | POST /api/holdings | edit | #/assets/holdings |
+| FN024 | 删除持仓 | POST /api/holdings | edit | #/assets/holdings |
+| FN025 | 批量删除持仓 | POST /api/holdings | edit | #/assets/holdings |
+| FN026 | 清空持仓 | POST /api/holdings | edit | #/assets/holdings |
+| FN027 | 持仓静默 | POST /api/holdings | edit | #/assets/holdings |
+| FN028 | 持仓锁定 | POST /api/holdings | edit | #/assets/holdings |
+| FN029 | 快捷锁仓 | POST /api/holdings | edit | #/assets/holdings |
+| FN030 | 总资金 | POST /api/holdings | edit | #/assets/risk |
+| FN031 | 风控参数 | POST /api/holdings | edit | #/assets/risk |
+| FN032 | 巡检并提醒 | POST /api/holdings | edit | #/assets/risk |
+| FN033 | 读取双模拟盘 | GET /api/paper | edit | #/assets/paper |
+| FN034 | 暂停/继续 | POST /api/paper | edit | #/assets/paper |
+| FN035 | 重置账户 | POST /api/paper | edit | #/assets/paper |
+| FN036 | 改本金并清空 | POST /api/paper | edit | #/assets/paper |
+| FN037 | 只改本金 | POST /api/paper | edit | #/assets/paper |
+| FN038 | 修复持仓账实 | POST /api/paper | edit | #/assets/paper |
+| FN039 | 归档虚假交易 | POST /api/paper | edit | #/assets/paper |
+| FN040 | 读取权威账本 | POST /api/research/order-account | edit | #/assets/authority |
+| FN041 | 审计账本 | POST /api/research/order-account | edit | #/assets/authority |
+| FN042 | 保存风控上限 | POST /api/research/order-account | edit | #/assets/authority |
+| FN043 | 导入权益结算 | POST /api/research/order-account | edit | #/assets/authority |
+| FN044 | 预检风险证据 | POST /api/research/order-account | edit | #/assets/authority |
+| FN045 | 提交已预检证据 | POST /api/research/order-account | edit | #/assets/authority |
+| FN046 | 核对证据齐备 | POST /api/research/order-account | edit | #/assets/authority |
+| FN047 | 受信设备 | GET /api/lock/devices | edit | #/settings/devices |
+| FN048 | 在线设备 | GET /api/devices | edit | #/settings/devices |
+| FN049 | 找回手机状态 | GET /api/lock/phone | edit | #/settings/security |
+| FN050 | 推送记录 | GET /api/push-log | edit | #/inbox/push |
+| FN051 | 读取源码 | GET /api/source | edit | #/settings/source |
+| FN052 | 完整源码 | GET /api/source-all | edit | #/settings/source |
+| FN053 | 发布请求 | GET /api/release/requests | edit | #/settings/release |
+| FN054 | 清理旧设备 | POST /api/lock/devices | edit | #/settings/devices |
+| FN055 | 读取待批准设备 | POST /api/lock/pending-list | edit | #/settings/devices |
+| FN056 | 批准/拒绝设备 | POST /api/lock/pending-approve | edit | #/settings/devices |
+| FN057 | 撤销设备 | POST /api/lock/revoke | edit | #/settings/devices |
+| FN058 | 生成设备授权码 | POST /api/auth/code | edit | #/settings/security |
+| FN059 | 修改密码 | POST /api/lock/change | edit | #/settings/security |
+| FN060 | 设置观看密码 | POST /api/lock/change | edit | #/settings/security |
+| FN061 | 绑定找回手机 | POST /api/lock/bind-phone | edit | #/settings/security |
+| FN062 | 保存通道/策略配置 | POST /api/config | edit | #/settings/preferences and #/settings/channels |
+| FN063 | 测试推送 | POST /api/test-push | edit | #/settings/channels |
+| FN064 | 保存源码 | POST /api/source | edit | #/settings/source |
+| FN065 | 确认发布请求 | POST /api/release/publish | edit | #/settings/release |
+| FN066 | 复核发布请求 | POST /api/release/update | edit | #/settings/release |
+| FN067 | 身份状态 | GET /api/lock/status | public | authorization gate |
+| FN068 | 密码登录 | POST /api/lock/unlock | public | authorization gate |
+| FN069 | 信任本设备 | POST /api/lock/trust | public | authorization gate |
+| FN070 | 首次配置 | POST /api/lock/setup | public | authorization gate |
+| FN071 | 授权码登录 | POST /api/auth/redeem | public | authorization gate |
+| FN072 | 等待批准 | GET /api/lock/pending-status | public | authorization gate |
+| FN073 | 发送找回验证码 | POST /api/lock/forgot | public | authorization gate |
+| FN074 | 核对找回验证码 | POST /api/lock/verify-code | public | authorization gate |
+| FN075 | 重置密码 | POST /api/lock/reset-pwd | public | authorization gate |
+| FN076 | 研究档案分页/回放/导出 | GET /api/research/workspace | edit | #/lab/records |
+| FN077 | 研究复核/偏好/模板/预测封存 | POST /api/research/workspace | edit | #/lab/records |
+| FN078 | 采集同股历史 | POST /api/research/observe-stock | edit | #/lab/sources |
+| FN079 | 读取同股历史 | GET /api/research/stock-observations | edit | #/lab/sources |
+| FN080 | 采集队列状态 | GET /api/research/stock-observation-status | edit | #/lab/sources |
+| FN081 | 读取板块档案 | GET /api/research/public-sectors | edit | #/lab/sources |
+| FN082 | 采集板块 | POST /api/research/public-sectors | edit | #/lab/sources |
+| FN083 | 板块关联采集 | POST /api/research/sector-capture-relations | edit | #/lab/sources |
+| FN084 | 新闻证据 | GET /api/research/news-evidence | edit | #/lab/evidence |
+| FN085 | 个股研究记忆 | GET /api/research/stock-memory | edit | #/lab/memory |
+| FN086 | 读取公共上下文 | POST /api/research/public-context | edit | #/lab/memory |
+| FN087 | 联动研究 | POST /api/research/linked-intelligence | edit | #/lab/memory |
+| FN088 | 36规则目录 | GET /api/research/strategy36 | edit | #/lab/strategies |
+| FN089 | 36规则评估 | POST /api/research/strategy36 | edit | #/lab/strategies |
+| FN090 | 36规则采集评估 | POST /api/research/strategy36/observe | edit | #/lab/strategies |
+| FN091 | 风险研究中心 | GET /api/research/risk-center | edit | #/lab/desk |
+| FN092 | 研究代理状态 | GET /api/research/agent-status | edit | #/lab/strategies and #/lab/learning |
+| FN093 | 因子计算 | POST /api/research/public-factors | edit | #/lab/strategies |
+| FN094 | 最近自适应研究 | GET /api/research/adaptive-latest | edit | #/lab/strategies |
+| FN095 | 自适应研究 | POST /api/research/adaptive-market | edit | #/lab/strategies |
+| FN096 | 完整历史研究 | POST /api/research/complete-run | edit | #/lab/backtest |
+| FN097 | 历史研究账户 | POST /api/research/paper-account | edit | #/lab/backtest |
+| FN098 | 学习状态 | GET /api/learn-status | edit | #/lab/learning |
+| FN099 | 更新学习 | POST /api/learn-status | edit | #/lab/learning |
+| FN100 | 研究运行条件 | GET /api/research/learning-runtime | edit | #/lab/learning |
+| FN101 | 本地模型检查 | POST /api/research/learning-runtime | edit | #/lab/learning |
+| FN102 | 研究容量 | GET /api/research/capabilities | edit | #/lab/backtest |
+| FN103 | 导入历史扫描 | POST /api/research/scan | edit | #/lab/backtest |
+| FN104 | 导入历史账本 | POST /api/research/ledger | edit | #/lab/backtest |
+| FN105 | 内存扫描 | POST /api/research/cache-scan | edit | #/lab/backtest |
+| FN106 | 内存回测 | POST /api/research/cache-ledger | edit | #/lab/backtest |
+| FN107 | 保存K线缓存 | POST /api/research/disk-save | edit | #/lab/backtest |
+| FN108 | 磁盘扫描 | POST /api/research/disk-scan | edit | #/lab/backtest |
+| FN109 | 磁盘回测 | POST /api/research/disk-ledger | edit | #/lab/backtest |
+| FN110 | 刷新历史 | POST /api/research/history-refresh | edit | #/lab/backtest |
+| FN111 | 导入市场环境 | POST /api/research/observed-regime | edit | #/lab/desk |
+| FN112 | 市场宽度 | POST /api/research/eastmoney-breadth | edit | #/lab/desk |
+| FN113 | 市场与候选交集 | POST /api/research/live-market | edit | #/lab/desk |
+| FN114 | 研究主链 | POST /api/research/decision-pipeline | edit | #/lab/desk |
+| FN115 | 四体系对照 | POST /api/research/rule-comparison | edit | #/lab/strategies |
+| FN116 | 原生四体系逐日研究 | POST /api/reference-strategy-research | edit | #/lab/backtest |
+| FN117 | 表格导入 | POST /api/research/import-workbook | edit | #/lab/sources |
+
+</details>
