@@ -28,7 +28,7 @@ export const isRejectedOk = (p) => !!p && typeof p === 'object' && 'ok' in p &&
     ['true', '1', 'yes', 'ok', 'success', 'succeeded'].includes(String(p.ok).trim().toLowerCase()));
 // 判断依据的否定语：出现即不算依据
 export const isNegativeBasisText = (t) =>
-  /未判定|待判定|无证据|没有依据|无依据|依据不足|证据不足|证据不充分|缺乏证据|缺失|未知|暂无|暂缺|待核实|待验证|未验证|未通过|不成立|已失效|无信号|未满足|无数据|没有数据|无法判断|无法确认|不确定|insufficient evidence|no evidence|no data|not verified|pending|unverified|missing|unknown|none|null|undefined|n\/a|^\s*(无|-{1,2})\s*$/i
+  /未判定|待判定|无证据|没有证据|没有依据|无依据|依据不足|证据不足|证据不充分|缺乏证据|缺乏依据|待确认|未确认|无法核实|无法验证|尚待确认|证据缺失|依据缺失|缺失|未知|暂无|暂缺|待核实|待验证|未验证|未通过|不成立|已失效|无信号|未满足|无数据|没有数据|无法判断|无法确认|不确定|insufficient[-\s]evidence|no[-\s]evidence|insufficient[-\s]basis|no[-\s]basis|unconfirmed|pending[-\s]confirmation|no data|not verified|pending|unverified|missing|unknown|none|null|undefined|n\/a|^\s*(无|-{1,2})\s*$/i
     .test(String(t));
 // 严格日期：YYYY-MM-DD，可带 T/空格 HH:MM[:SS]，拒绝垃圾后缀与非法日历日
 export function isStrictDateString(v) {
@@ -49,7 +49,34 @@ export function isStrictDateString(v) {
 // 对象/数组（不再只认白名单嵌套键），getter 抛错降级为 error 不崩溃。
 // 契约：数组元素是业务行，行内 status/state/code 是行字段不算信封拒绝，
 // 但行内 ok/success/error/locked 等强信封标志仍判拒绝。
-const HOMO = { 'а':'a','е':'e','о':'o','р':'p','с':'c','у':'y','х':'x','і':'i','ј':'j','ѕ':'s','һ':'h','к':'k','м':'m','н':'h','т':'t','в':'b','ο':'o','α':'a','е':'e' };
+const HOMO = { 'а':'a','е':'e','о':'o','р':'p','с':'c','у':'y','х':'x','і':'i','ј':'j','ѕ':'s','һ':'h','к':'k','м':'m','н':'h','т':'t','в':'b','ο':'o','α':'a','е':'e','τ':'t','κ':'k','ν':'v','ρ':'p','χ':'x','ω':'w','ι':'i','ѕ':'s','ԁ':'d','ɡ':'g','ⅼ':'l' };
+export const normalizeConfusableText = (v) => String(v).replace(/[\u200b-\u200d\ufeff]/g, '')
+  .replace(/[ａ-ｚＡ-Ｚ０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+  .split('').map((c) => HOMO[c] || HOMO[c.toLowerCase()] || c).join('');
+export const normalizeEnvelopeKey = (k) => normalizeConfusableText(k).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+// 负向标志真值单一真源：标志存在且非明确否定值即视为成立（locked:2/-1/'blocked!' 不漏）；
+// 明确否定词表按标志语义给出（unlocked/fresh/allowed/passed 等不误伤）。
+const FLAG_FALSEY = new Set(['false','0','no','n','off','none','null','undefined','','ok','success','succeeded','passed','pass','allowed','granted','unlocked','notlocked','fresh','notstale','notexpired','valid','unblocked','notblocked','notdenied','notfailed','enabled','available','正常','未锁定','未过期','已通过','成功']);
+export function isTruthyFlag(v) {
+  if (v == null || v === false || v === 0) return false;
+  if (typeof v === 'number') return Number.isFinite(v) && v !== 0;
+  if (typeof v === 'string') {
+    const t = normalizeConfusableText(v).trim().toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g, '');
+    return t !== '' && !FLAG_FALSEY.has(t);
+  }
+  if (typeof v === 'boolean') return v;
+  if (Array.isArray(v)) return v.some((x) => isTruthyFlag(x));
+  if (typeof v === 'object') return isMeaningfulValue(v);
+  return false;
+}
+export function isExplicitFalseFlag(v) {
+  if (v === false || v === 0) return true;
+  if (typeof v === 'string') {
+    const t = normalizeConfusableText(v).trim().toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g, '');
+    return ['false','0','no','n','off','none','notapplied','unchanged','未生效','未应用'].includes(t);
+  }
+  return false;
+}
 const normText = (v) => String(v).replace(/[\u200b-\u200d\ufeff]/g, '')
   .replace(/[ａ-ｚＡ-Ｚ０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
   .split('').map((c) => HOMO[c] || HOMO[c.toLowerCase()] || c).join('')
@@ -57,7 +84,8 @@ const normText = (v) => String(v).replace(/[\u200b-\u200d\ufeff]/g, '')
 const normKey = (k) => normText(k).replace(/[^a-z0-9]/g, '');
 export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = false) {
   if (Array.isArray(p)) {
-    if (depth > 12 || seen.has(p)) return null;
+    if (seen.has(p)) return null;
+    if (depth > 12) return 'error'; // 深嵌拒绝不可见：fail-closed，不再返回 null 放行
     seen.add(p);
     try {
       for (const x of p) { const r = payloadRejection(x, depth + 1, seen, true); if (r) return r; }
@@ -65,17 +93,22 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
     } finally { seen.delete(p); }
   }
   if (!p || typeof p !== 'object') return null;
-  if (depth > 12 || seen.has(p)) return null;
+  if (seen.has(p)) return null;
+  if (depth > 12) return 'error';
   seen.add(p);
   try {
     // 归一键视图：OK/Status/全角/零宽键名与小写等价；getter 抛错即拒绝
-    const view = {};
+    const view = Object.create(null);
     let keys = [];
     try { keys = Object.keys(p); } catch { return 'error'; }
     for (const k of keys) {
       let v; try { v = p[k]; } catch { return 'error'; }
       const nk = normKey(k);
-      if (!(nk in view)) view[nk] = v;
+      if (nk && nk in view) {
+        let same = false;
+        try { same = JSON.stringify(view[nk]) === JSON.stringify(v); } catch { same = view[nk] === v; }
+        if (!same) return 'rejected'; // 归一化重复键值矛盾（ok:true+OK:false 任一顺序）信封不可信
+      } else if (nk) view[nk] = v;
     }
     // 不可枚举 getter 同样探：信封键直读，抛错即 error
     for (const k of ['ok','error','locked','stale','status','success','allowed','denied','expired','failed']) {
@@ -84,16 +117,20 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
       if (v !== undefined) view[k] = v;
     }
     const norm = normText;
-    const truthy = (v, words = []) => v === true || v === 1 ||
-      (typeof v === 'string' && ['true','1','yes','y','on', ...words].includes(norm(v)));
-    if (truthy(view.locked, ['locked']) || truthy(view.islocked, ['locked'])) return 'locked';
-    if (truthy(view.stale, ['stale']) || truthy(view.isstale, ['stale']) ||
-        truthy(view.expired, ['expired','stale'])) return 'stale';
-    if (truthy(view.failed, ['failed','failure']) || truthy(view.iserror, ['error']) ||
-        truthy(view.haserror, ['error']) || truthy(view.errorflag, ['error']) ||
-        truthy(view.denied, ['denied']) || truthy(view.permissiondenied, ['denied']) ||
-        truthy(view.unauthorized, ['unauthorized']) || truthy(view.forbidden, ['forbidden']) ||
-        truthy(view.blocked, ['blocked'])) return 'rejected';
+    const truthy = (v) => isTruthyFlag(v);
+    if (truthy(view.locked) || truthy(view.islocked) || truthy(view.accountlocked)) return 'locked';
+    const staleFlag = (v) => {
+      // expired:'2999-01-01' 是到期日不是标志：未来日期不 stale，过去日期 stale
+      if (typeof v === 'string' && isStrictDateString(v.trim()))
+        return Date.parse(v.trim()) <= Date.now();
+      return truthy(v);
+    };
+    if (staleFlag(view.stale) || staleFlag(view.isstale) ||
+        staleFlag(view.expired) || staleFlag(view.isexpired)) return 'stale';
+    if (['failed','isfail','isfailed','hasfailed','failedflag','failure','iserror','haserror',
+      'errorflag','errored','denied','isdenied','permissiondenied','accessdenied',
+      'unauthorized','isunauthorized','forbidden','isforbidden','blocked','isblocked',
+      'rejected','isrejected'].some((k) => truthy(view[k]))) return 'rejected';
     if ('allowed' in view && view.allowed !== undefined && !(view.allowed === true || view.allowed === 1 ||
         ['true','1','yes'].includes(norm(view.allowed)))) return 'rejected';
     for (const key of inRow ? [] : ['status', 'state', 'result']) {

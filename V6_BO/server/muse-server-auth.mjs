@@ -13,6 +13,7 @@
 
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { normalizeRole, permissionFor } from '../public/nova/muse-wiring-permissions.mjs';
+import { createSessionTrustAuthority } from '../public/nova/muse-wiring-envelope.mjs';
 
 export const TOKEN_VERSION = 'v1';
 const MAX_TOKEN_LENGTH = 2048;
@@ -91,11 +92,17 @@ export function createServerAuth({
     return { token, session: publicSession(record) };
   }
 
+  const sessionAuthority = createSessionTrustAuthority();
+  const issuedSessions = new Map(); // sid -> Set<session object>，吊销时注销权威快照
   function publicSession(record) {
-    return {
+    const session = {
       sid: record.sid, sub: record.sub, role: normalizeRole(record.role),
       createdAt: record.createdAt, expiresAt: record.expiresAt,
     };
+    sessionAuthority.register(session);
+    if (!issuedSessions.has(record.sid)) issuedSessions.set(record.sid, new Set());
+    issuedSessions.get(record.sid).add(session);
+    return session;
   }
 
   /** 验 token 并回服务端会话。返回 { ok:true, session } 或 { ok:false, reason }。
@@ -173,6 +180,8 @@ export function createServerAuth({
     const record = sessionStore.get(sid);
     if (!record) return false;
     sessionStore.set(sid, { ...record, revoked: true });
+    for (const sess of issuedSessions.get(sid) ?? []) sessionAuthority.revoke(sess);
+    issuedSessions.delete(sid);
     return true;
   }
 
@@ -201,5 +210,6 @@ export function createServerAuth({
   return {
     createSession, verifyToken, authenticate, authorize,
     authenticateAndAuthorize, revokeSession, setSessionRole, pruneExpired,
+    sessionAuthority,
   };
 }

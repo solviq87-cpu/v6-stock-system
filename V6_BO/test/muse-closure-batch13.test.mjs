@@ -6,7 +6,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
-import { validateEnvelope, writePostcondition, executorSessionGate, semanticsEntryGate, registerTrustedSession }
+import { validateEnvelope, writePostcondition, executorSessionGate, semanticsEntryGate, createSessionTrustAuthority }
   from '../public/nova/muse-wiring-envelope.mjs';
 import { executeWrite } from '../public/nova/muse-wiring-write.mjs';
 import { dispatchBinding, C329_BINDINGS } from '../public/nova/muse-wiring-runtime.mjs';
@@ -40,19 +40,23 @@ test('写后置条件：效果未成立不报成功', () => {
 });
 
 test('executor会话信任：自报角色与会话不一致拒绝且零调用', async () => {
-  const mk = (o) => registerTrustedSession({ sub: 'u1', expiresAt: Date.now() + 60000, ...o });
-  assert.equal(executorSessionGate({ role: 'edit', session: mk({ role: 'view' }) }).ok, false);
-  assert.equal(executorSessionGate({ session: mk({ role: 'edit', revoked: true }) }).ok, false);
-  assert.equal(executorSessionGate({ session: mk({ role: 'edit', revoked: 1 }) }).ok, false);
-  assert.equal(executorSessionGate({ session: mk({ role: 'edit', expiresAt: 1 }) }).ok, false);
-  assert.equal(executorSessionGate({ session: mk({ role: 'edit' }) }).role, 'edit');
-  // 未登记的自造会话不可信
-  assert.equal(executorSessionGate({ session: { role: 'edit', sub: 'u1', expiresAt: Date.now() + 60000 } }).ok, false);
+  const authority = createSessionTrustAuthority();
+  const mk = (o) => authority.register({ sub: 'u1', expiresAt: Date.now() + 60000, ...o });
+  const gate = (o) => executorSessionGate({ authority, ...o });
+  assert.equal(gate({ role: 'edit', session: mk({ role: 'view' }) }).ok, false);
+  assert.equal(gate({ session: mk({ role: 'edit', revoked: true }) }).ok, false);
+  assert.equal(gate({ session: mk({ role: 'edit', revoked: 1 }) }).ok, false);
+  assert.equal(gate({ session: mk({ role: 'edit', expiresAt: 1 }) }).ok, false);
+  assert.equal(gate({ session: mk({ role: 'edit' }) }).role, 'edit');
+  // 未登记的自造会话不可信；无会话自报角色不执行
+  assert.equal(gate({ session: { role: 'edit', sub: 'u1', expiresAt: Date.now() + 60000 } }).ok, false);
+  assert.equal(executorSessionGate({ role: 'edit' }).ok, false);
   let calls = 0;
   const client = { api: async () => { calls++; return { ok: true }; } };
   const r = await executeWrite({ client, route: '/api/paper', role: 'edit',
     body: { action: 'start' }, confirmed: true, writeEnabled: true,
-    session: registerTrustedSession({ role: 'view', sub: 'u1', expiresAt: Date.now() + 60000 }) });
+    sessionAuthority: authority,
+    session: mk({ role: 'view' }) });
   assert.equal(r.state, 'unauthorized');
   assert.equal(calls, 0);
 });
@@ -62,7 +66,7 @@ test('executeWrite：后置条件失败不报成功，verify 不能覆盖', asyn
     ? { ok: true } : { items: [{ code: '600000', qty: 50 }] } };
   const r = await executeWrite({ client, route: '/api/holdings', role: 'edit',
     body: { action: 'add', code: '600000', qty: 100 }, confirmed: true,
-    writeEnabled: true, verify: () => true });
+    writeEnabled: true, allowUntrusted: true, verify: () => true });
   assert.equal(r.ok, false);
   assert.equal(r.state, 'postcondition-failed');
 });
@@ -71,7 +75,8 @@ test('semantics入口gate：串项/拒绝/畸形不进handler', () => {
   const id = C329_BINDINGS[0].id;
   assert.equal(semanticsEntryGate(id, { id: 'OTHER' }).ok, false);
   assert.equal(semanticsEntryGate(id, { ok: false }).ok, false);
-  assert.equal(semanticsEntryGate(id, []).ok, false);
+  assert.equal(semanticsEntryGate(id, []).empty, true);
+  assert.equal(semanticsEntryGate(id, [{ ok: false }]).ok, false);
   assert.equal(dispatchBinding(id, { id: 'OTHER', ok: true }).state, 'rejected');
   assert.equal(dispatchBinding(id, { ok: false, error: 'x' }).ok, false);
 });

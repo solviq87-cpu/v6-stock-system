@@ -1,12 +1,14 @@
-// 回包信封 schema 单一真源（架构收敛第二轮）。
+// 回包信封 schema 单一真源（架构收敛第二/三轮）。
 // 根因：各模块各自猜回包形态——标量/数组/矛盾信封（ok:true+error）/
 // 类型错位（items 是对象、total 与行数矛盾、时间垃圾）都被当正常数据。
 // 统一入口校验：形态不对 = invalid，业务拒绝 = rejected，缺失 = missing，
 // 三者都不报正常。业务字段本身不在此校验（归 semantics 逐项语义）。
-import { payloadRejection, isMeaningfulValue, isStrictDateString } from './muse-wiring-state.mjs';
+import { payloadRejection, isStrictDateString, isTruthyFlag, isExplicitFalseFlag,
+  normalizeEnvelopeKey } from './muse-wiring-state.mjs';
 
 const isPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v) &&
   (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
+const normKey = normalizeEnvelopeKey;
 
 const ENVELOPE_TYPES = {
   ok: ['boolean', 'number', 'string'],
@@ -16,16 +18,50 @@ const ENVELOPE_TYPES = {
   stale: ['boolean', 'number', 'string'],
   expired: ['boolean', 'number', 'string'],
   simulated: ['boolean'],
+  dryrun: ['boolean', 'number', 'string'],
+  noop: ['boolean', 'number', 'string'],
+  applied: ['boolean', 'number', 'string'],
+  changed: ['boolean', 'number', 'string'],
   status: ['string', 'number'],
   state: ['string'],
   code: ['string', 'number'],
-  httpStatus: ['number', 'string'],
-  statusCode: ['number', 'string'],
+  httpstatus: ['number', 'string'],
+  statuscode: ['number', 'string'],
   errno: ['number', 'string'],
   total: ['number'],
   count: ['number'],
   revision: ['number'],
 };
+const COLLECTION_KEYS = ['items', 'rows', 'list', 'results', 'holdings', 'positions',
+  'devices', 'pending', 'alerts', 'watchlist'];
+const DATE_KEYS = ['at', 'timestamp', 'generatedat', 'tradedate', 'date'];
+const WRAPPER_KEYS = ['data', 'result', 'meta'];
+
+function wrapperNodes(payload, depth = 0, out = []) {
+  if (!isPlain(payload) || depth > 4) return out;
+  out.push(payload);
+  for (const k of Object.keys(payload)) {
+    if (WRAPPER_KEYS.includes(normKey(k)) && isPlain(payload[k]))
+      wrapperNodes(payload[k], depth + 1, out);
+  }
+  return out;
+}
+const nodeView = (node) => {
+  const view = Object.create(null);
+  for (const k of Object.keys(node)) {
+    const nk = normKey(k);
+    if (nk && !(nk in view)) view[nk] = node[k];
+  }
+  return view;
+};
+const PENDING_STATUS = new Set(['pending', 'queued', 'queue', 'waiting', 'wait',
+  'processing', 'in-progress', 'inprogress', 'accepted-pending', 'accepted',
+  'submitted', 'draft', '处理中', '等待中', '排队中', '待处理',
+  '已受理', '受理中', '待确认', '进行中']);
+const TERMINAL_OK_STATUS = new Set(['done', 'completed', 'complete', 'success',
+  'succeeded', 'ok', 'applied', 'finished', '成功', '已完成', '完成', '已生效']);
+const normStatus = (v) => String(v).trim().toLowerCase()
+  .replace(/[_\s]+/g, '-').replace(/[!。.:：]+$/, '');
 
 export function validateEnvelope(payload, { kind = 'any' } = {}) {
   if (payload == null) return { ok: false, state: 'missing', reason: '回包缺失' };
@@ -34,31 +70,29 @@ export function validateEnvelope(payload, { kind = 'any' } = {}) {
   try { keys = Object.keys(payload); } catch { return { ok: false, state: 'invalid', reason: '回包不可读' }; }
   for (const k of keys) {
     let v; try { v = payload[k]; } catch { return { ok: false, state: 'invalid', reason: `字段 ${k} 读取异常` }; }
-    const types = Object.prototype.hasOwnProperty.call(ENVELOPE_TYPES, k) ? ENVELOPE_TYPES[k] : null;
+    const nk = normKey(k);
+    const types = Object.prototype.hasOwnProperty.call(ENVELOPE_TYPES, nk) ? ENVELOPE_TYPES[nk] : null;
     if (types && v != null && !types.includes(typeof v))
       return { ok: false, state: 'invalid', reason: `信封字段 ${k} 类型应为 ${types.join('/')}` };
-    if ((k === 'total' || k === 'count' || k === 'revision') && v != null &&
+    if (['total', 'count', 'revision'].includes(nk) && v != null &&
         (!Number.isSafeInteger(v) || v < 0))
       return { ok: false, state: 'invalid', reason: `信封字段 ${k} 必须是非负整数` };
-    if (['items', 'rows', 'list', 'results'].includes(k) && v != null && !Array.isArray(v))
+    if (COLLECTION_KEYS.includes(nk) && v != null && !Array.isArray(v))
       return { ok: false, state: 'invalid', reason: `信封字段 ${k} 必须是数组` };
-    if (['at', 'timestamp', 'generatedAt', 'tradeDate', 'date'].includes(k) && v != null &&
+    if (DATE_KEYS.includes(nk) && v != null &&
         (typeof v !== 'string' || (v !== '' && !isStrictDateString(v))))
       return { ok: false, state: 'invalid', reason: `信封字段 ${k} 不是严格日期` };
-    if (k === 'error' && v != null && typeof v !== 'string' && !isPlain(v) && v !== false && v !== 0)
+    if (nk === 'error' && v != null && typeof v !== 'string' && !isPlain(v) && v !== false && v !== 0)
       return { ok: false, state: 'invalid', reason: '信封字段 error 类型非法' };
   }
-  // 归一化重复键矛盾（ok:true + OK:false）= 信封不可信
   const seenNorm = new Map();
   for (const k of keys) {
-    const nk = k.replace(/[\u200b-\u200d\ufeff]/g, '')
-      .replace(/[ａ-ｚＡ-Ｚ０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
-      .toLowerCase().replace(/[^a-z0-9]/g, '');
+    const nk = normKey(k);
+    if (!nk) continue;
     if (seenNorm.has(nk) && JSON.stringify(seenNorm.get(nk)) !== JSON.stringify(payload[k]))
       return { ok: false, state: 'invalid', reason: `信封归一化重复键 ${nk} 值矛盾` };
     seenNorm.set(nk, payload[k]);
   }
-  // 深嵌超限不可见拒绝：深度>12 直接 invalid，不当正常
   const deep = (v, d, seen) => {
     if (!v || typeof v !== 'object') return false;
     if (d > 12) return true;
@@ -70,198 +104,385 @@ export function validateEnvelope(payload, { kind = 'any' } = {}) {
   };
   if (deep(payload, 0, new WeakSet()))
     return { ok: false, state: 'invalid', reason: '回包嵌套过深，拒绝不可见' };
-  // total/count 与任一数组行数矛盾 = 信封不可信（截断/串包），不报正常
+  const view = nodeView(payload);
   for (const dk of ['total', 'count']) {
-    if (payload[dk] == null) continue;
-    for (const ak of ['items', 'rows', 'list', 'results']) {
-      if (Array.isArray(payload[ak]) && payload[dk] < payload[ak].length)
+    if (view[dk] == null) continue;
+    for (const ak of COLLECTION_KEYS) {
+      if (Array.isArray(view[ak]) && view[dk] < view[ak].length)
         return { ok: false, state: 'invalid', reason: `信封 ${dk} 小于 ${ak} 行数` };
     }
   }
-  // 矛盾信封与业务拒绝统一走单一真源
   const rejection = payloadRejection(payload);
   if (rejection) return { ok: false, state: 'rejected', reason: `业务拒绝：${rejection}`, rejection };
   if (kind === 'ack') {
-    // 模拟/未生效/处理中不是成功确认
-    if (payload.simulated === true || payload.dryRun === true || payload.noop === true ||
-        payload.applied === false || payload.changed === false)
-      return { ok: false, state: 'invalid', reason: '写确认是模拟/未生效，不报成功' };
-    const st = String(payload.status ?? payload.state ?? '').trim().toLowerCase();
-    if (['pending', 'queued', 'draft', 'processing', 'in-progress', 'accepted-pending'].includes(st))
-      return { ok: false, state: 'invalid', reason: '写确认仍在处理中，不报成功' };
-    const positive = payload.ok === true || payload.success === true || payload.allowed === true ||
-      (typeof payload.id === 'string' && payload.id.length > 0) ||
-      (Number.isSafeInteger(payload.revision) && payload.revision > 0) ||
-      ['done', 'completed', 'success', 'succeeded', 'ok', 'applied'].includes(st) ||
-      (isPlain(payload.data) && Object.keys(payload.data).length > 0) ||
-      (isPlain(payload.result) && Object.keys(payload.result).length > 0);
+    let positive = false;
+    for (const node of wrapperNodes(payload)) {
+      const v = nodeView(node);
+      if (isTruthyFlag(v.simulated) || isTruthyFlag(v.dryrun) || isTruthyFlag(v.noop) ||
+          isExplicitFalseFlag(v.applied) || isExplicitFalseFlag(v.changed))
+        return { ok: false, state: 'invalid', reason: '写确认是模拟/未生效，不报成功' };
+      for (const sk of ['status', 'state']) {
+        if (v[sk] == null || v[sk] === '') continue;
+        if (typeof v[sk] === 'number') {
+          if (!(v[sk] >= 200 && v[sk] <= 299))
+            return { ok: false, state: 'invalid', reason: '写确认状态码非成功终态，不报成功' };
+          positive = true; continue;
+        }
+        const st = normStatus(v[sk]);
+        if (PENDING_STATUS.has(st) || PENDING_STATUS.has(st.replace(/-/g, '')))
+          return { ok: false, state: 'invalid', reason: '写确认仍在处理中，不报成功' };
+        if (!TERMINAL_OK_STATUS.has(st))
+          return { ok: false, state: 'invalid', reason: `写确认状态 ${v[sk]} 非成功终态，不报成功` };
+        positive = true;
+      }
+      if (v.ok === true || v.success === true || v.allowed === true ||
+          v.ok === 1 || v.success === 1 ||
+          (Number.isSafeInteger(v.revision) && v.revision > 0) ||
+          (typeof v.id === 'string' && v.id.length > 0))
+        positive = true;
+    }
     if (!positive) return { ok: false, state: 'invalid', reason: '写确认无正向证据，不报成功' };
   }
   return { ok: true, state: 'ok' };
 }
 
-// semantics 入口 gate：分发前统一校验载荷形态与身份，串项/拒绝/畸形不进 handler。
+const ENV_KEYS = new Set(['ok', 'success', 'allowed', 'locked', 'islocked', 'stale', 'isstale',
+  'expired', 'isexpired', 'error', 'status', 'state', 'result', 'code', 'httpstatus', 'statuscode',
+  'errno', 'errcode', 'errorcode', 'ret', 'denied', 'isdenied', 'failed', 'isfail', 'isfailed',
+  'hasfailed', 'failedflag', 'failure', 'iserror', 'haserror', 'errorflag', 'unauthorized',
+  'isunauthorized', 'forbidden', 'isforbidden', 'blocked', 'isblocked', 'permissiondenied',
+  'accessdenied', 'rejected', 'isrejected', 'simulated', 'dryrun']);
+const IDENTITY_KEYS = new Set(['id', 'bindingid', 'taskid', 'itemid', 'binding']);
 export function semanticsEntryGate(id, payload) {
   if (payload == null) return { ok: true, empty: true };
+  if (Array.isArray(payload)) {
+    if (!payload.length) return { ok: true, empty: true };
+    if (payloadRejection(payload))
+      return { ok: false, state: 'rejected', reason: '数组载荷含信封拒绝，不进 handler' };
+    for (const el of payload) {
+      if (!isPlain(el)) continue;
+      for (const k of Object.keys(el)) {
+        if (IDENTITY_KEYS.has(normKey(k)) && el[k] != null &&
+            (typeof el[k] !== 'string' || el[k] !== String(id)))
+          return { ok: false, state: 'rejected', reason: `数组载荷身份 ${k}=${el[k]} 与任务 ${id} 不一致，串项拒绝` };
+      }
+    }
+    return { ok: true, empty: false };
+  }
   if (!isPlain(payload)) return { ok: false, state: 'invalid', reason: '载荷必须是普通对象' };
   if (Object.keys(payload).length === 0) return { ok: true, empty: true };
-  for (const k of ['id', 'bindingId', 'taskId', 'itemId', 'binding']) {
-    if (payload[k] != null && (typeof payload[k] !== 'string' || payload[k] !== String(id)))
-      return { ok: false, state: 'rejected', reason: `载荷身份 ${k}=${payload[k]} 与任务 ${id} 不一致，串项拒绝` };
+  for (const node of wrapperNodes(payload)) {
+    for (const k of Object.keys(node)) {
+      if (IDENTITY_KEYS.has(normKey(k)) && node[k] != null &&
+          (typeof node[k] !== 'string' || node[k] !== String(id)))
+        return { ok: false, state: 'rejected', reason: `载荷身份 ${k}=${node[k]} 与任务 ${id} 不一致，串项拒绝` };
+    }
   }
-  // 只查顶层信封（归一化键名全集）：业务行内 stale/status 是数据字段不查
-  const ENV_KEYS = new Set(['ok','success','allowed','locked','islocked','stale','isstale',
-    'expired','error','status','state','result','code','httpstatus','statuscode','errno',
-    'errcode','errorcode','ret','denied','failed','iserror','haserror','unauthorized','forbidden','blocked']);
   const shallow = {};
   for (const k of Object.keys(payload)) {
-    const nk = k.replace(/[\u200b-\u200d\ufeff]/g, '')
-      .replace(/[ａ-ｚＡ-Ｚ０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
-      .toLowerCase().replace(/[^a-z0-9]/g, '');
-    if (ENV_KEYS.has(nk)) shallow[k] = payload[k];
+    const nk = normKey(k);
+    if (ENV_KEYS.has(nk) || /(error|fail|denied|blocked|unauthor|forbidden|locked|stale|expired)/.test(nk))
+      shallow[k] = payload[k];
   }
-  // 包装层 data/result 内信封拒绝同样拦截
-  for (const wk of ['data', 'result']) {
+  for (const wk of Object.keys(payload)) {
+    if (!WRAPPER_KEYS.includes(normKey(wk))) continue;
     const w = payload[wk];
-    if (isPlain(w) && ('ok' in w || 'error' in w || 'success' in w)) shallow[wk] = w;
+    if (isPlain(w) && Object.keys(w).some((k) => ENV_KEYS.has(normKey(k)) ||
+        /(error|fail|denied|blocked|unauthor|forbidden|locked|stale|expired)/.test(normKey(k))))
+      shallow[wk] = w;
   }
   const env = validateEnvelope(shallow);
   if (!env.ok) return env;
+  // 深层包装（data.meta 等）逐层同口径，不靠顶层 shallow 漏检
+  for (const node of wrapperNodes(payload)) {
+    const layer = {};
+    for (const k of Object.keys(node)) {
+      const nk = normKey(k);
+      if (ENV_KEYS.has(nk) || /(error|fail|denied|blocked|unauthor|forbidden|locked|stale|expired)/.test(nk))
+        layer[k] = node[k];
+    }
+    const layerEnv = validateEnvelope(layer);
+    if (!layerEnv.ok) return layerEnv;
+    const lv = nodeView(node);
+    if (isTruthyFlag(lv.simulated) || isTruthyFlag(lv.dryrun))
+      return { ok: false, state: 'rejected', reason: '模拟载荷不判真实通过' };
+  }
+  const view = nodeView(payload);
+  if (isTruthyFlag(view.simulated) || isTruthyFlag(view.dryrun))
+    return { ok: false, state: 'rejected', reason: '模拟载荷不判真实通过' };
   return { ok: true, empty: false };
 }
 
-// 写后置条件：回读必须证明「写的效果成立」，不只是字段出现过。
-// 每路由语义核对；无可核对证据 = 不通过（不报成功）。
-function findNodes(v, pred, depth = 0, out = []) {
-  if (depth > 10 || !v || typeof v !== 'object') return out;
-  if (!Array.isArray(v) && pred(v)) out.push(v);
-  for (const x of Object.values(v)) findNodes(x, pred, depth + 1, out);
-  return out;
+// 写后置条件：权威集合口径（顶层集合键/data·result 包装内集合/顶层实体），
+// ops/history/audit 历史节点不冒充权威集合。
+function authoritative(back) {
+  const collections = [];
+  const entities = [];
+  const collectFrom = (node, depth) => {
+    if (Array.isArray(node)) { collections.push(node); return; }
+    if (!isPlain(node) || depth > 2) return;
+    let found = false;
+    for (const k of Object.keys(node)) {
+      if (COLLECTION_KEYS.includes(normKey(k)) && Array.isArray(node[k])) {
+        collections.push(node[k]); found = true;
+      }
+    }
+    for (const k of Object.keys(node)) {
+      if (['data', 'result'].includes(normKey(k))) collectFrom(node[k], depth + 1);
+    }
+    if (!found && collections.length === 0) entities.push(node);
+    for (const k of Object.keys(node)) {
+      if (['paper', 'account', 'entity', 'item'].includes(normKey(k)) && isPlain(node[k]))
+        entities.push(node[k]);
+    }
+  };
+  collectFrom(back, 0);
+  const rows = collections.length
+    ? collections.flatMap((c) => c.filter((x) => isPlain(x)))
+    : entities;
+  return { collections, entities, rows, hasCollection: collections.length > 0 };
 }
 const numEq = (a, b) => a != null && b != null && Number.isFinite(Number(a)) && Number(a) === Number(b);
+const strEq = (a, b) => a != null && b != null && String(a) === String(b);
 
-export function writePostcondition(route, body = {}, back) {
+export function writePostcondition(route, body = {}, back, opts = {}) {
   const fail = (reason) => ({ ok: false, reason });
   const pass = (checked, sufficient = true) => ({ ok: true, checked, sufficient });
   if (!isPlain(back) && !Array.isArray(back)) return fail('回读缺失，后置条件无从核对');
   const env = validateEnvelope(Array.isArray(back) ? { items: back } : back);
   if (!env.ok) return fail(`回读信封不通过：${env.reason}`);
-  const hasCollection = Array.isArray(back) ||
-    ['items','rows','list','results','holdings','devices','pending','alerts','positions']
-      .some((k) => Array.isArray(back[k])) ||
-    findNodes(back, (n) => Array.isArray(n.items) || Array.isArray(n.rows)).length > 0;
-  const absenceOk = (checked) => hasCollection ? pass(checked)
-    : fail('回读无可识别集合，目标缺席不能证明已删除');
+  const auth = authoritative(back);
+  // echo 回读（实体字段全是写入字段+信封键、无任何服务端新增字段）不证明生效
+  if (!auth.hasCollection && body && typeof body === 'object') {
+    const bodyKeys = new Set(Object.keys(body));
+    const envKeys = new Set(['ok', 'success', 'error']); // state/status 是服务端实体字段，不算 echo
+    auth.rows = auth.rows.filter((n) => {
+      const ks = Object.keys(n);
+      const echo = ks.length > 0 && ks.every((k) => bodyKeys.has(k) || envKeys.has(k)) &&
+        ks.some((k) => bodyKeys.has(k) && JSON.stringify(n[k]) === JSON.stringify(body[k]));
+      return !echo;
+    });
+  }
+  const absenceOk = (checked) => auth.hasCollection ? pass(checked)
+    : fail('回读无权威集合，目标缺席不能证明已删除');
   switch (route) {
     case '/api/holdings': {
-      let rows = findNodes(back, (n) => String(n.code ?? n.symbol ?? '') === String(body.code ?? '') &&
-        String(n.action ?? '') !== 'removed');
-      if (body.accountId != null)
-        rows = rows.filter((n) => n.accountId == null || String(n.accountId) === String(body.accountId));
-      const ownRows = body.accountId != null
-        ? rows.filter((n) => String(n.accountId ?? '') === String(body.accountId)) : rows;
-      if (body.action === 'remove')
-        return rows.length === 0 ? absenceOk('持仓已移除') : fail('回读仍含该持仓，删除未生效');
-      if (!rows.length) return fail('回读无该持仓，写入未生效');
+      const codeEq = (n) => strEq(n.code ?? n.symbol, body.code);
+      const idEq = (n) => strEq(n.id ?? n.holdingId, body.id);
+      if (body.action === 'remove') {
+        if (body.code == null && body.id == null) return fail('remove 缺 code/id，无从核对');
+        const remaining = auth.rows.filter((n) =>
+          (body.id != null ? idEq(n) : codeEq(n)) &&
+          (body.accountId == null || n.accountId == null || strEq(n.accountId, body.accountId)));
+        return remaining.length === 0 ? absenceOk('持仓已移除')
+          : fail('权威集合仍含该持仓，删除未生效');
+      }
+      let rows = auth.rows.filter((n) => codeEq(n) && String(n.action ?? '') !== 'removed');
+      if (body.id != null) rows = rows.filter(idEq);
+      if (body.accountId != null) rows = rows.filter((n) => strEq(n.accountId, body.accountId));
+      if (!rows.length)
+        return fail(body.accountId != null
+          ? '权威集合无本账户该持仓，串户/无绑定不算生效' : '权威集合无该持仓，写入未生效');
       const qty = body.qty ?? body.quantity ?? body.shares;
-      if (qty == null) return pass('持仓存在（无数量可核，以严格回读核对）', false);
-      const pool = body.accountId != null && ownRows.length ? ownRows : rows;
-      if (body.accountId != null && !ownRows.length) return fail('回读无本账户持仓，串户不算生效');
-      if (!pool.some((n) => numEq(n.qty ?? n.quantity ?? n.shares, qty)))
-        return fail('回读持仓数量与写入不一致');
-      if (pool.some((n) => (n.qty ?? n.quantity ?? n.shares) != null &&
-          !numEq(n.qty ?? n.quantity ?? n.shares, qty)) && pool.length > 1)
-        return fail('回读同股多行数量矛盾');
-      return pass('持仓存在且数量一致');
+      const price = body.price ?? body.cost;
+      for (const n of rows) {
+        if (qty != null && !numEq(n.qty ?? n.quantity ?? n.shares, qty))
+          return fail('回读持仓数量与写入不一致或矛盾');
+        if (price != null && !numEq(n.price ?? n.cost, price))
+          return fail('回读持仓价格/成本与写入不一致或缺失');
+        if (body.name != null && !strEq(n.name, body.name))
+          return fail('回读持仓名称与写入不一致或缺失');
+        if (body.date != null && !strEq(n.date, body.date))
+          return fail('回读持仓日期与写入不一致或缺失');
+      }
+      const checkedAny = qty != null || price != null || body.id != null || body.accountId != null;
+      return pass('持仓存在且字段一致', checkedAny);
     }
     case '/api/fast-stock-moves/watch': {
-      const rows = findNodes(back, (n) => String(n.code ?? n.symbol ?? '') === String(body.code) &&
+      const rows = auth.rows.filter((n) => strEq(n.code ?? n.symbol, body.code) &&
         typeof n.enabled === 'boolean');
       if (!rows.length || rows.some((n) => n.enabled !== (body.enabled === true)))
-        return fail('回读关注开关与写入不一致或矛盾');
+        return fail('权威集合关注开关与写入不一致或矛盾');
       return pass('关注开关一致');
     }
     case '/api/paper': {
       const want = { start: ['running', 'started', 'on'], stop: ['stopped', 'off'],
         pause: ['paused'], resume: ['running', 'resumed'] }[body.action];
-      if (!want) return pass('paper toggle 以严格回读核对', false);
-      let nodes = findNodes(back, (n) => typeof (n.state ?? n.status) === 'string');
+      let nodes = auth.rows.filter((n) => n.state != null || n.status != null || n.accountId != null);
       if (body.accountId != null) {
-        const own = nodes.filter((n) => String(n.accountId ?? '') === String(body.accountId));
-        if (own.length) nodes = own;
-        else if (nodes.some((n) => n.accountId != null)) return fail('回读只有其他账户状态，串户不算生效');
+        nodes = nodes.filter((n) => strEq(n.accountId, body.accountId));
+        if (!nodes.length) return fail('权威回读无本账户模拟盘状态，串账不算生效');
       }
-      const states = nodes.map((n) => String(n.state ?? n.status).toLowerCase());
-      if (states.some((s) => want.includes(s)) &&
-          states.some((s) => ['stopped','paused','off'].includes(s) && !want.includes(s)) &&
-          body.accountId == null && nodes.length > 1)
-        return fail('回读模拟盘状态矛盾');
-      return states.some((s) => want.includes(s)) ? pass('模拟盘状态一致')
-        : fail(`回读模拟盘状态不在期望 ${want.join('/')} 内`);
+      if (!nodes.length) return fail('权威回读无模拟盘状态');
+      if (!want) {
+        const known = ['running', 'started', 'on', 'stopped', 'off', 'paused', 'resumed'];
+        if (!nodes.some((n) => known.includes(String(n.state ?? n.status ?? '').toLowerCase())))
+          return fail('toggle 回读无已知模拟盘状态');
+        return pass('paper toggle 实体与状态存在（严格回读核对）', false);
+      }
+      const states = nodes.map((n) => String(n.state ?? n.status ?? '').toLowerCase()).filter(Boolean);
+      if (!states.length || states.some((s) => !want.includes(s)))
+        return fail(`权威回读模拟盘状态不在期望 ${want.join('/')} 内或矛盾`);
+      return pass('模拟盘状态一致');
     }
     case '/api/opportunity-radar/receiver': {
-      if (body.revision != null) {
-        const revs = findNodes(back, (n) => Number.isSafeInteger(n.revision)).map((n) => n.revision);
-        if (!revs.some((r) => r > body.revision)) return fail('回读 revision 未推进，偏好未生效');
+      const prefs = body.prefs ?? body.preferences;
+      let checked = false;
+      if (prefs != null) {
+        const match = auth.rows.some((n) => {
+          const rp = n.prefs ?? n.preferences;
+          return isPlain(rp) && Object.entries(prefs).every(([k, v]) =>
+            JSON.stringify(rp[k]) === JSON.stringify(v));
+        });
+        if (!match) return fail('权威回读接收偏好与写入不一致或缺失');
+        checked = true;
       }
-      return body.revision != null ? pass('接收偏好 revision 已推进') : pass('接收偏好以严格回读核对', false);
+      if (body.revision != null) {
+        const revs = auth.rows.filter((n) => Number.isSafeInteger(n.revision)).map((n) => n.revision);
+        if (!revs.some((r) => r > body.revision)) return fail('回读 revision 未推进，偏好未生效');
+        checked = true;
+      }
+      if (!checked && !auth.rows.some((n) => n.prefs != null || n.preferences != null ||
+          n.enabled != null || n.revision != null))
+        return fail('权威回读无接收偏好实体');
+      return pass(checked ? '接收偏好已核对' : '接收偏好以严格回读核对', checked);
     }
     case '/api/risk-workbench/alerts': {
       if (['ack', 'acknowledge', 'dismiss', 'resolve'].includes(body.action)) {
-        const rows = findNodes(back, (n) => String(n.id ?? n.alertId ?? '') === String(body.id ?? ''));
+        if (body.id == null || body.id === '') return fail('提醒 ack 缺 id，无从核对');
+        const rows = auth.rows.filter((n) => strEq(n.id ?? n.alertId, body.id));
         const done = ['acked', 'acknowledged', 'dismissed', 'resolved', 'closed'];
-        if (rows.length && !rows.some((n) => done.includes(String(n.state ?? n.status ?? '').toLowerCase())))
-          return fail('回读提醒状态未转为已处理');
+        if (rows.length)
+          return rows.every((n) => done.includes(String(n.state ?? n.status ?? '').toLowerCase()))
+            ? pass('提醒状态已处理') : fail('权威回读提醒状态未转为已处理');
+        return absenceOk('提醒已移除');
       }
-      return ['ack','acknowledge','dismiss','resolve'].includes(body.action) ? absenceOk('提醒状态已处理或已移除') : pass('提醒以严格回读核对', false);
+      if (body.action === 'update' && (body.id == null || body.id === ''))
+        return fail('提醒 update 缺 id，无从核对');
+      const rows = auth.rows.filter((n) =>
+        (body.id != null ? strEq(n.id ?? n.alertId, body.id)
+          : strEq(n.code ?? n.symbol, body.code)) &&
+        (body.level == null || strEq(n.level, body.level)) &&
+        (body.note == null || strEq(n.note, body.note)));
+      if (!auth.hasCollection || !rows.length)
+        return fail('权威集合无该提醒，创建/更新未生效');
+      return pass('提醒存在且字段一致');
     }
     case '/api/lock/revoke': {
-      const rows = findNodes(back, (n) => String(n.id ?? n.deviceId ?? '') === String(body.id ?? ''));
-      return rows.length === 0 ? absenceOk('设备已撤销') : fail('回读仍含该设备，撤销未生效');
+      if (body.id == null || body.id === '') return fail('撤销缺 id，无从核对');
+      const rows = auth.rows.filter((n) => strEq(n.id ?? n.deviceId, body.id));
+      return rows.length === 0 ? absenceOk('设备已撤销') : fail('权威集合仍含该设备，撤销未生效');
     }
-    case '/api/lock/devices':
-      return pass('设备清理以严格回读核对', false);
+    case '/api/lock/devices': {
+      if (!auth.hasCollection) return fail('回读无权威设备集合，清理无从核对');
+      const bad = auth.rows.some((n) => n.id == null && n.deviceId == null);
+      return bad ? fail('设备集合含非设备行（疑似 echo），不报成功')
+        : pass('设备集合为权威集合（严格回读核对）', false);
+    }
     case '/api/lock/pending-approve': {
-      const rows = findNodes(back, (n) => String(n.req ?? n.id ?? n.requestId ?? '') === String(body.req ?? ''));
-      return rows.length === 0 ? absenceOk('待审批已处理') : fail('回读仍含待审批请求');
+      if (body.req == null || body.req === '') return fail('待审批缺 req，无从核对');
+      const rows = auth.rows.filter((n) => strEq(n.req ?? n.id ?? n.requestId, body.req));
+      return rows.length === 0 ? absenceOk('待审批已处理') : fail('权威集合仍含待审批请求');
     }
     case '/api/backtest': {
       const neg = (v) => typeof v === 'string' && /failed|failure|error|失败|错误/i.test(v);
-      const has = !neg(back.summary) && (findNodes(back, (n) =>
-        (isPlain(n.result) || isPlain(n.metrics)) && Object.keys(n.result ?? n.metrics).length > 0).length > 0 ||
-        (isPlain(back.result ?? back.metrics) && Object.keys(back.result ?? back.metrics).length > 0));
-      return has ? pass('回测结果存在') : fail('回读无回测结果');
+      const metricsOf = (n) => {
+        const m = n.result ?? n.metrics;
+        return isPlain(m) && Object.values(m).some((v) =>
+          (typeof v === 'number' && Number.isFinite(v)) ||
+          (isPlain(v) && Object.values(v).some((x) => typeof x === 'number' && Number.isFinite(x))));
+      };
+      const candidates = auth.rows.filter((n) => !neg(n.summary) && metricsOf(n));
+      if (!candidates.length) return fail('权威回读无回测结果指标');
+      const ack = opts.ack;
+      const bindOf = (o) => o?.runId ?? o?.jobId ?? o?.id;
+      const ackBind = isPlain(ack) ? bindOf(ack) : null;
+      if (ackBind != null) {
+        if (!candidates.some((n) => strEq(bindOf(n), ackBind) || strEq(n.runId ?? n.jobId, ackBind)))
+          return fail('回测结果与本次运行标识不绑定（疑似旧结果）');
+        return pass('回测结果存在且绑定本次运行');
+      }
+      return pass('回测结果存在（无运行绑定，严格回读核对）', false);
     }
     default:
       return fail('未知写路由，无后置条件定义，不报成功');
   }
 }
 
-// executor 会话信任：角色只能来自服务端会话，调用方自报 role 与会话不一致即拒绝；
-// 会话吊销/过期拒绝。无会话时保持旧口径（预览层），但标注 untrusted。
-const TRUSTED_SESSIONS = new WeakSet();
-/** 服务端 auth 层校验通过后登记会话对象；调用方自造对象不在册 = 不可信。 */
-export function registerTrustedSession(session) {
-  if (session && typeof session === 'object') TRUSTED_SESSIONS.add(session);
-  return session;
+// executor 会话信任（第三轮）：登记权收归服务端权威对象（闭包 WeakMap 快照），
+// 公开 registerTrustedSession 自登记已废弃；登记后改 role/sub 视为篡改拒绝。
+export function createSessionTrustAuthority() {
+  const snapshots = new WeakMap();
+  return Object.freeze({
+    register(session) {
+      if (!isPlain(session)) throw new Error('session-authority: 会话必须是普通对象');
+      if (typeof session.sub !== 'string' || !session.sub)
+        throw new Error('session-authority: 会话缺 sub');
+      if (!['edit', 'view'].includes(session.role))
+        throw new Error('session-authority: 会话角色非法');
+      if (!Number.isFinite(session.expiresAt))
+        throw new Error('session-authority: 会话缺过期时间');
+      snapshots.set(session, Object.freeze({
+        sub: session.sub, role: session.role, sid: session.sid ?? null,
+        expiresAt: session.expiresAt,
+      }));
+      return session;
+    },
+    revoke(session) { snapshots.delete(session); },
+    gate({ role, session, now = Date.now() } = {}) {
+      if (!session || typeof session !== 'object' || Array.isArray(session))
+        return { ok: false, reason: '会话形态非法' };
+      const snap = snapshots.get(session);
+      if (!snap) return { ok: false, reason: '会话未经服务端权威登记，不可信' };
+      if (session.role !== snap.role || session.sub !== snap.sub ||
+          (snap.sid != null && session.sid !== snap.sid))
+        return { ok: false, reason: '会话登记后被篡改，拒绝执行' };
+      if (isTruthyFlag(session.revoked)) return { ok: false, reason: '会话已吊销' };
+      const exp = Number.isFinite(session.expiresAt)
+        ? Math.min(snap.expiresAt, session.expiresAt) : snap.expiresAt;
+      if (exp <= now) return { ok: false, reason: '会话已过期' };
+      if (role != null && role !== snap.role)
+        return { ok: false, reason: '自报角色与会话角色不一致，拒绝执行' };
+      return { ok: true, role: snap.role, trusted: true, sub: snap.sub };
+    },
+  });
 }
-export function executorSessionGate({ role, session, now = Date.now() } = {}) {
-  if (session == null) return { ok: true, role, trusted: false };
-  if (!session || typeof session !== 'object' || Array.isArray(session))
-    return { ok: false, reason: '会话形态非法' };
-  if (!TRUSTED_SESSIONS.has(session))
-    return { ok: false, reason: '会话未经服务端登记，不可信' };
-  const revoked = session.revoked;
-  if (revoked === true || revoked === 1 ||
-      (typeof revoked === 'string' && ['true','1','yes','revoked'].includes(revoked.trim().toLowerCase())))
-    return { ok: false, reason: '会话已吊销' };
-  if (typeof session.sub !== 'string' || !session.sub)
-    return { ok: false, reason: '会话缺 sub' };
-  if (!Number.isFinite(session.expiresAt) || session.expiresAt <= now)
-    return { ok: false, reason: '会话已过期或缺过期时间' };
-  const sessionRole = session.role;
-  if (!['edit', 'view'].includes(sessionRole)) return { ok: false, reason: '会话角色非法' };
-  if (role != null && role !== sessionRole)
-    return { ok: false, reason: '自报角色与会话角色不一致，拒绝执行' };
-  return { ok: true, role: sessionRole, trusted: true, sub: session.sub };
+/** 已废弃：公开自登记等于无信任。保留导出仅为旧导入 fail-closed 报错。 */
+export function registerTrustedSession() {
+  throw new Error('registerTrustedSession 已废弃：须由服务端 createSessionTrustAuthority 登记');
+}
+export function executorSessionGate({ role, session, authority, allowUntrusted = false,
+  now = Date.now() } = {}) {
+  if (session == null) {
+    return allowUntrusted === true
+      ? { ok: true, role, trusted: false }
+      : { ok: false, reason: '无服务端会话，自报角色不执行' };
+  }
+  if (!authority || typeof authority.gate !== 'function')
+    return { ok: false, reason: '会话无服务端权威核验，不可信' };
+  return authority.gate({ role, session, now });
+}
+
+// 前端幂等键保留：同意图重试复用同一键；成功终态后释放，失败/未知保留 30 分钟。
+const IDEM_RETENTION_MS = 30 * 60 * 1000;
+const retainedKeys = new Map();
+export function idempotencyScope(actor, route, body) {
+  const canon = (v) => Array.isArray(v) ? v.map(canon)
+    : v && typeof v === 'object'
+      ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v;
+  return `${actor ?? ''}|${route}|${JSON.stringify(canon(body ?? {}))}`;
+}
+export function retainIdempotencyKey(scope, explicitKey) {
+  if (typeof explicitKey === 'string' && explicitKey) return explicitKey;
+  const now = Date.now();
+  for (const [k, v] of retainedKeys) if (now - v.at > IDEM_RETENTION_MS) retainedKeys.delete(k);
+  const hit = retainedKeys.get(scope);
+  if (hit) return hit.key;
+  const key = 'w-' + now + '-' + Math.random().toString(36).slice(2, 12);
+  retainedKeys.set(scope, { key, at: now });
+  if (retainedKeys.size > 1000) retainedKeys.delete(retainedKeys.keys().next().value);
+  return key;
+}
+export function settleIdempotencyKey(scope, done) {
+  if (done === true) retainedKeys.delete(scope);
 }

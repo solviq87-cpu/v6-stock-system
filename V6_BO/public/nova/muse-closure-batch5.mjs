@@ -4,7 +4,7 @@
 import { permissionFor, normalizeRole } from './muse-wiring-permissions.mjs';
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
 import { NO_EVIDENCE_CARDS } from './muse-closure-batch4.mjs';
-import { isMeaningfulValue, isRejectedOk, isNegativeBasisText, isStrictDateString, payloadRejection, todayShanghai } from './muse-wiring-state.mjs';
+import { isMeaningfulValue, isRejectedOk, isNegativeBasisText, isStrictDateString, payloadRejection, todayShanghai, isTruthyFlag } from './muse-wiring-state.mjs';
 
 const code6 = c => /^\d{6}$/.test(String(c ?? ''));
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -128,6 +128,22 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
           return done(st, { at: step.id,
             reason: '锁定/过期/拒绝/残缺回包不显正常' });
         }
+        // 回包 simulated/dryRun/provenance=simulated：如实标 simulated，不报 partial-ok
+        const hasSimulated = (v, d = 0) => {
+          if (!v || typeof v !== 'object' || d > 4) return false;
+          if (Array.isArray(v)) return v.some((x) => hasSimulated(x, d + 1));
+          return Object.entries(v).some(([k, val]) => {
+            const nk = k.toLowerCase().replace(/[^a-z]/g, '');
+            if ((nk === 'simulated' || nk === 'dryrun') && isTruthyFlag(val)) return true;
+            if (nk === 'provenance' && /simulat|mock|fixture|demo/i.test(String(val))) return true;
+            return hasSimulated(val, d + 1);
+          });
+        };
+        if (hasSimulated(payload)) {
+          steps.push({ id: step.id, status: 'simulated' });
+          return done('simulated', { at: step.id, simulated: true,
+            reason: '回包为模拟数据，不报 partial-ok、不计真实' });
+        }
         const dateFields = [payload.date, payload.tradeDate, payload.asOf]
           .filter((v) => v != null);
         const declaredDate = dateFields[0];
@@ -180,6 +196,8 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
             if (typeof m === 'string') return m === String(code);
             if (!m || typeof m !== 'object' || payloadRejection(m)) return false;
             const cf = [m.code, m.symbol].filter((v) => v != null);
+            const pf = [m.poolId, m.pool].filter((v) => v != null);
+            if (pf.some((v) => String(v) !== String(poolId))) return false; // 成员串池
             return cf.length > 0 && cf.every((v) => v === String(code));
           };
           if (!Array.isArray(members) || !members.some(memberOk)) {
@@ -265,9 +283,9 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
               (v && typeof v === 'object' && !Array.isArray(v) &&
                 !payloadRejection(v) &&
                 !Object.entries(v).some(([k,val]) =>
-                  /verdict|status|result|conclusion/i.test(k) &&
+                  /verdict|status|result|conclusion|recommendation|advice|action|signal/i.test(k) &&
                   typeof val === 'string' && (isNegativeBasisText(val) ||
-                    /未通过|不通过|rejected|failed|denied/i.test(val))) &&
+                    /未通过|不通过|不推荐|回避|卖出|减仓|负面|rejected|failed|denied|avoid|sell|negative|bearish/i.test(val))) &&
                 Object.entries(v).some(([k,val]) =>
                   (typeof val === 'string' && isMeaningfulValue(val) && !negative(val)) ||
                   (typeof val === 'number' && Number.isFinite(val) && val !== 0 &&
@@ -277,6 +295,15 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
               (basis && typeof basis === 'object' && !Array.isArray(basis) &&
                 meaningful(basis)) ||
               (typeof basis === 'string' && isMeaningfulValue(basis) && !negative(basis));
+            const negRec = /不推荐|回避|卖出|减仓|负面推荐|avoid|not[-_ ]?recommended|negative/i;
+            const recFields = [payload.recommendation, payload.advice, payload.verdict,
+              payload.conclusion, typeof basis === 'string' ? basis : null]
+              .filter((v) => typeof v === 'string');
+            if (recFields.some((v) => negRec.test(v))) {
+              steps.push({ id: step.id, status: 'negative-recommendation' });
+              return done('negative-recommendation', { at: step.id,
+                reason: '负面推荐不放行候选链' });
+            }
             if (!hasBasis) {
               steps.push({ id: step.id, status: 'missing' });
               return done('missing', { at: step.id,

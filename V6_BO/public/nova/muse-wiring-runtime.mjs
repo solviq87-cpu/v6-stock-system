@@ -5,8 +5,8 @@ import * as T4 from './takeover-04.mjs';import * as T5 from './takeover-05.mjs';
 import {permissionFor,normalizeRole,EDIT_ONLY_ROUTES,READ_ONLY_ROUTES,WRITE_ROUTES} from './muse-wiring-permissions.mjs';
 import {stripSensitive,redactText} from './muse-wiring-sensitive.mjs';
 import {semanticHandlerFor,semanticDistribution329,levelFor329,handlerCountsOf,audit1229,HIGH_RISK_MODULES} from './muse-wiring-semantics.mjs';
-import {validateEnvelope,semanticsEntryGate,executorSessionGate,writePostcondition,registerTrustedSession} from './muse-wiring-envelope.mjs';
-export {validateEnvelope,semanticsEntryGate,executorSessionGate,registerTrustedSession};
+import {validateEnvelope,semanticsEntryGate,executorSessionGate,writePostcondition,createSessionTrustAuthority,idempotencyScope,retainIdempotencyKey,settleIdempotencyKey} from './muse-wiring-envelope.mjs';
+export {validateEnvelope,semanticsEntryGate,executorSessionGate,createSessionTrustAuthority};
 export {semanticDistribution329,audit1229,HIGH_RISK_MODULES};
 export {permissionFor,normalizeRole,EDIT_ONLY_ROUTES,READ_ONLY_ROUTES,WRITE_ROUTES,stripSensitive};
 export const TAKEOVER_MODULES={'takeover-01':T1,'takeover-02':T2,'takeover-03':T3,'takeover-04':T4,'takeover-05':T5,'takeover-06':T6};
@@ -99,18 +99,19 @@ export function strictReadbackMatch(body,back){
  let found=false;
  const walk=(v,depth)=>{if(found||depth>6||!v||typeof v!=='object')return;
    if(!Array.isArray(v)&&scalars.every(([k,val])=>Object.prototype.hasOwnProperty.call(v,k)&&JSON.stringify(v[k])===JSON.stringify(val))){found=true;return;}
-   for(const val of Object.values(v))walk(val,depth+1);};
+   for(const[k,val]of Object.entries(v)){if(['ops','history','audit','logs','log'].includes(k.toLowerCase()))continue;walk(val,depth+1);}};
  walk(back,0);
  return found;
 }
 // 写回读闭环：确认→幂等POST→业务拒绝判定→回读严格核对，不一致不报成功
-export async function writeReadback(layer,{route,readRoute,body,role,confirm,verify,session}={}){
+export async function writeReadback(layer,{route,readRoute,body,role,confirm,verify,session,sessionAuthority,allowUntrusted}={}){
  if(confirm!==true)return{ok:false,state:'unconfirmed'};
- const gate=executorSessionGate({role,session});
+ const gate=executorSessionGate({role,session,authority:sessionAuthority,allowUntrusted:allowUntrusted===true||String(route??'').startsWith('/local/')});
  if(!gate.ok)return{ok:false,state:'unauthorized',reason:gate.reason};
  role=gate.role;
  if(!body||typeof body!=='object'||Array.isArray(body))return{ok:false,state:'invalid',reason:'body必须是对象'};
- const idem=body.idempotencyKey||('w-'+Date.now()+'-'+Math.random().toString(36).slice(2,10));
+ const idemScope=idempotencyScope(gate.sub||role,route,Object.fromEntries(Object.entries(body).filter(([k])=>k!=='idempotencyKey')));
+ const idem=retainIdempotencyKey(idemScope,typeof body.idempotencyKey==='string'?body.idempotencyKey:null);
  let res;
  try{res=await layer.api(route,{method:'POST',role,body:{...body,idempotencyKey:idem}});}
  catch(e){return{ok:false,state:'error',reason:redactText(e?.message||e),idempotencyKey:idem};}
@@ -121,12 +122,13 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  try{back=await layer.api(readRoute||route,{role});}
  catch(e){return{ok:false,state:'readback-failed',reason:redactText(e?.message||e),idempotencyKey:idem,result:stripSensitive(res)};}
  if(businessRejection(back))return{ok:false,state:'readback-failed',reason:'回读业务拒绝',idempotencyKey:idem,result:stripSensitive(res),readback:stripSensitive(back)};
- const post=writePostcondition(route,body,back);
+ const post=writePostcondition(route,body,back,{ack:res});
  const knownWrite=post.reason!=='未知写路由，无后置条件定义，不报成功';
  if(knownWrite&&!post.ok)return{ok:false,state:'postcondition-failed',reason:post.reason,idempotencyKey:idem,result:stripSensitive(res),readback:stripSensitive(back)};
  let ok;
  try{ok=typeof verify==='function'?verify(back,res)===true:(strictReadbackMatch(body,back)||(knownWrite&&post.sufficient===true));}
  catch{ok=false;}
+ if(ok)settleIdempotencyKey(idemScope,true);
  return{ok,state:ok?'verified':'readback-mismatch',idempotencyKey:idem,
    result:stripSensitive(res),readback:stripSensitive(back)};
 }
@@ -171,7 +173,7 @@ function judgeOutput(out){
 export function dispatchBinding(id,payload,args){
  const b=C329_BINDINGS.find(x=>x.id===id);
  if(!b)return{ok:false,state:'unbound',id,note:BINDING_COVERAGE_NOTE};
- if(payload&&typeof payload==='object'&&!Array.isArray(payload)&&Object.keys(payload).length){
+ if(payload&&typeof payload==='object'&&(Array.isArray(payload)?payload.length>0:Object.keys(payload).length)){
   const gate=semanticsEntryGate(id,payload);
   if(!gate.ok)return{ok:false,state:gate.state,...b,reason:gate.reason,acceptance:'not-formally-accepted',note:BINDING_COVERAGE_NOTE};
  }

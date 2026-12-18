@@ -13,6 +13,7 @@
 
 import { businessRejection } from '../public/nova/muse-wiring-runtime.mjs';
 import { redactText, stripSensitive } from '../public/nova/muse-wiring-sensitive.mjs';
+import { validateEnvelope } from '../public/nova/muse-wiring-envelope.mjs';
 
 const MAX_BODY_BYTES = 256 * 1024;
 
@@ -83,8 +84,11 @@ export function createServerHandler({
       if (!result || typeof result !== 'object' || Array.isArray(result))
         return fail(502, 'invalid-result');
       const clean = stripSensitive(result);
-      if (businessRejection(result)) {
-        return { status: 422, body: isObject(clean) ? clean : { ok: false, error: 'business-rejected' } };
+      const env = validateEnvelope(result);
+      if (!env.ok) {
+        return env.state === 'rejected'
+          ? { status: 422, body: isObject(clean) ? clean : { ok: false, error: 'business-rejected' } }
+          : fail(502, 'invalid-result', { reason: env.reason });
       }
       return { status: 200, body: clean };
     }
@@ -104,7 +108,7 @@ export function createServerHandler({
     const idempotencyKey = headers['x-idempotency-key'] ?? headers['X-Idempotency-Key'] ??
       body?.idempotencyKey;
     const outcome = await writeExecutor.execute({
-      session, route: path, body: body ?? {}, idempotencyKey,
+      session, sessionAuthority: auth.sessionAuthority, route: path, body: body ?? {}, idempotencyKey,
       apply: spec.apply, readback: spec.readback, verify: spec.verify,
     });
     const recheck = auth.authenticateAndAuthorize({ headers, method: m, route: path });

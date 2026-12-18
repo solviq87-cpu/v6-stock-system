@@ -114,6 +114,6 @@ test('semantics gate 与写 ack', async () => {
   assert.equal(dispatch423('FN011', { ok: false, locked: true }).state, 'rejected');
   const r = await executeWrite({ client: { api: async (route, o) => o.method === 'POST' ? undefined : { action: 'add', code: '600000', qty: 100 } },
     route: '/api/holdings', role: 'edit', body: { action: 'add', code: '600000', qty: 100 },
-    confirmed: true, writeEnabled: true });
+    confirmed: true, writeEnabled: true, allowUntrusted: true });
   assert.equal(r.ok, false);
 });

@@ -68,6 +68,7 @@ const routeList = value => {
   if (Array.isArray(value)) return value;
   if (value instanceof Set) return [...value];
   if (value instanceof Map) return [...value.values()];
+  if (typeof value[Symbol.iterator] === 'function') return [...value]; // 权限不可变门面
   return [];
 };
 

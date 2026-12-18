@@ -18,6 +18,8 @@ import { permissionFor } from '../public/nova/muse-wiring-permissions.mjs';
 import { planWrite } from '../public/nova/muse-wiring-write.mjs';
 import { businessRejection, strictReadbackMatch } from '../public/nova/muse-wiring-runtime.mjs';
 import { redactText, stripSensitive } from '../public/nova/muse-wiring-sensitive.mjs';
+import { validateEnvelope, writePostcondition } from '../public/nova/muse-wiring-envelope.mjs';
+import { isTruthyFlag } from '../public/nova/muse-wiring-state.mjs';
 
 const IDEM_KEY_RE = /^[A-Za-z0-9._-]{8,128}$/;
 const DEFAULT_TTL_MS = 24 * 60 * 60 * 1000;
@@ -118,7 +120,7 @@ export function createWriteExecutor({
    * - verify(readbackValue, applyResult): 可选自定义核对，返回 true 才算核对通过。
    * 返回 { ok, state, status, replayed?, result?, readback?, reason? }，全部脱敏。
    */
-  async function execute({ session, route, body, idempotencyKey, apply, readback, verify } = {}) {
+  async function execute({ session, sessionAuthority, route, body, idempotencyKey, apply, readback, verify } = {}) {
     const actorHash = session?.sub ? sha256Hex(session.sub).slice(0, 12) : null;
     const deny = (status, state, reason) => {
       log('write.denied', { route: String(route ?? ''), state, actorHash });
@@ -127,8 +129,16 @@ export function createWriteExecutor({
 
     if (!session || typeof session.sub !== 'string' || !session.sub ||
         typeof session.sid !== 'string' || !session.sid ||
-        (Number.isFinite(session.expiresAt) && now() >= session.expiresAt)) {
+        !['edit', 'view'].includes(session.role) ||
+        !Number.isFinite(session.expiresAt) || now() >= session.expiresAt ||
+        isTruthyFlag(session.revoked)) {
       return deny(401, 'unauthenticated', 'unauthenticated');
+    }
+    if (sessionAuthority != null) {
+      const g = typeof sessionAuthority.gate === 'function'
+        ? sessionAuthority.gate({ session, now: now() }) : { ok: false };
+      if (!g.ok) return deny(401, 'unauthenticated', 'unauthenticated');
+      session = { ...session, role: g.role, sub: g.sub };
     }
     const perm = permissionFor(session.role, 'POST', route);
     if (!perm.allow) return deny(403, 'forbidden', perm.reason);
@@ -152,10 +162,13 @@ export function createWriteExecutor({
     const digest = payloadDigest(route, frozenBody);
     prune();
 
-    let existing = memFallback.get(scopeKey) ?? null;
+    const shadow = memFallback.get(scopeKey) ?? null;
+    let existing = shadow;
     if (!existing) { try { existing = store.get(scopeKey); }
       catch { return deny(503, 'store-unavailable', 'idempotency-store-unavailable'); } }
-    if (existing && now() < existing.expiresAt) {
+    // 影子记录（store.set 失败兜底）过期也不重执行：它证明已执行过，
+    // 过期重放只回放/冲突，防每次重放重复落库。
+    if (existing && (shadow || now() < existing.expiresAt)) {
       if (existing.digest !== digest) {
         log('write.conflict', { route, actorHash, keyHash: sha256Hex(idempotencyKey).slice(0, 12) });
         return { ok: false, state: 'conflict', status: 409, reason: 'idempotency-key-reused-with-different-payload' };
@@ -192,11 +205,14 @@ export function createWriteExecutor({
         };
         return finish(outcome);
       }
-      if (businessRejection(result)) {
+      const ackEnv = validateEnvelope(result, { kind: 'ack' });
+      if (!ackEnv.ok) {
         outcome = {
-          ok: false, state: 'rejected', status: 422,
+          ok: false,
+          state: ackEnv.state === 'rejected' ? 'rejected' : 'invalid-ack',
+          status: ackEnv.state === 'rejected' ? 422 : 502,
           result: stripSensitive(result),
-          reason: redactText(result?.error?.message ?? result?.error ?? result?.reason ?? 'business-rejected'),
+          reason: redactText(ackEnv.reason),
         };
         return finish(outcome);
       }
@@ -219,26 +235,29 @@ export function createWriteExecutor({
         };
         return finish(outcome);
       }
-      if (businessRejection(back)) {
+      if (businessRejection(back) ||
+          !validateEnvelope(Array.isArray(back) ? { items: back } : back).ok) {
         outcome = {
           ok: false, state: 'readback-failed', status: 502,
           result: stripSensitive(result), readback: stripSensitive(back),
-          reason: 'readback-business-rejected',
+          reason: 'readback-envelope-rejected',
         };
         return finish(outcome);
       }
+      const post = writePostcondition(route, frozenBody, back, { ack: result });
       let verified;
       try {
-        verified = typeof verify === 'function'
+        // verify 不能覆盖后置条件失败/空回读（echo 不 verified）
+        verified = post.ok && (typeof verify === 'function'
           ? verify(back, result) === true
-          : strictReadbackMatch(frozenBody, back);
+          : (strictReadbackMatch(frozenBody, back) || post.sufficient === true));
       } catch { verified = false; }
       outcome = verified
         ? { ok: true, state: 'verified', status: 200, result: stripSensitive(result), readback: stripSensitive(back) }
         : {
             ok: false, state: 'readback-mismatch', status: 502,
             result: stripSensitive(result), readback: stripSensitive(back),
-            reason: 'readback-mismatch',
+            reason: post.ok ? 'readback-mismatch' : `postcondition-failed: ${post.reason}`,
           };
       return finish(outcome);
 
@@ -246,7 +265,7 @@ export function createWriteExecutor({
         const t = now();
         const rec = { digest, createdAt: t, expiresAt: t + ttlMs,
           outcome: clone(stripSensitive(o)) };
-        try { store.set(scopeKey, rec); }
+        try { store.set(scopeKey, rec); memFallback.delete(scopeKey); }
         catch { memFallback.set(scopeKey, rec); }
         o = clone(o);
         log('write.done', { route, state: o.state, actorHash, keyHash: sha256Hex(idempotencyKey).slice(0, 12) });

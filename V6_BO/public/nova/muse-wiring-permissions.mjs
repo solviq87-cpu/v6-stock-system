@@ -4,7 +4,7 @@
 export const normalizeRole = (r) => (r === 'edit' ? 'edit' : r === 'view' ? 'view' : 'unknown');
 
 // 编辑角色才可读的 GET 路由（查看者不发请求）。
-export const EDIT_ONLY_ROUTES = new Set([
+const EDIT_ONLY_SET = new Set([
   '/api/config', '/api/holdings', '/api/holdings/ops', '/api/risk-workbench',
   '/api/fast-stock-moves/watch', '/api/investment-assistant', '/api/investment-assistant/history',
   '/api/lock/devices', '/api/lock/pending-list', '/api/research/deep/capital-policy',
@@ -24,7 +24,7 @@ export const EDIT_ONLY_ROUTES = new Set([
 ]);
 
 // 全部已确认 GET 只读路由（含编辑路由；查看者再按 EDIT_ONLY_ROUTES 过滤）。
-export const READ_ONLY_ROUTES = new Set([
+const READ_ONLY_SET = new Set([
   '/api/state', '/api/mobile-digest', '/api/diag', '/api/quant-picks', '/api/auction-resonance',
   '/api/intraday-strong', '/api/wash-trend', '/api/preseal', '/api/shortline', '/api/v6/matches',
   '/api/search', '/api/analyze', '/api/kline', '/api/kline-marks', '/api/stock-news-risk',
@@ -47,7 +47,7 @@ export const READ_ONLY_ROUTES = new Set([
 ]);
 
 // 写路由（POST，edit 专属）。其中 lock/pending-approve、lock/revoke、lock/devices 为敏感写，须后台真实身份校验，前端守卫不构成权限。
-export const SENSITIVE_WRITE_ROUTES = new Set(['/api/lock/pending-approve','/api/lock/revoke','/api/lock/devices']);
+const SENSITIVE_WRITE_SET = new Set(['/api/lock/pending-approve','/api/lock/revoke','/api/lock/devices']);
 export const WRITE_ROUTES = Object.freeze([
   '/api/backtest',
   '/api/holdings',
@@ -59,15 +59,33 @@ export const WRITE_ROUTES = Object.freeze([
   '/api/lock/devices',
   '/api/paper',
 ]);
-export const WRITE_ROUTE_SET = new Set(WRITE_ROUTES);
+const WRITE_ROUTE_SET_INNER = new Set(WRITE_ROUTES);
 
 // 预览隔离写回读的本地路由：不发往服务器，仅 edit。
-export const LOCAL_ONLY_ROUTES = new Set(['/local/pref']);
+const LOCAL_ONLY_SET = new Set(['/local/pref']);
 
-for (const set of [EDIT_ONLY_ROUTES, READ_ONLY_ROUTES, SENSITIVE_WRITE_ROUTES, WRITE_ROUTE_SET, LOCAL_ONLY_ROUTES]) {
-  set.add = set.delete = set.clear = () => { throw new Error('permission set is immutable'); };
-  Object.freeze(set);
+// 不可变门面（第三轮）：不导出真实 Set，Set.prototype.delete.call(facade) 因
+// 接收者无 Set 内部槽直接抛错，无法绕过；内部判定用私有 Set。
+function immutableSetFacade(inner) {
+  const facade = {
+    has: (v) => inner.has(v),
+    get size() { return inner.size; },
+    keys: () => inner.keys(),
+    values: () => inner.values(),
+    entries: () => inner.entries(),
+    forEach: (fn, thisArg) => inner.forEach(fn, thisArg),
+    [Symbol.iterator]: () => inner[Symbol.iterator](),
+    add() { throw new Error('permission set is immutable'); },
+    delete() { throw new Error('permission set is immutable'); },
+    clear() { throw new Error('permission set is immutable'); },
+  };
+  return Object.freeze(facade);
 }
+export const EDIT_ONLY_ROUTES = immutableSetFacade(EDIT_ONLY_SET);
+export const READ_ONLY_ROUTES = immutableSetFacade(READ_ONLY_SET);
+export const SENSITIVE_WRITE_ROUTES = immutableSetFacade(SENSITIVE_WRITE_SET);
+export const WRITE_ROUTE_SET = immutableSetFacade(WRITE_ROUTE_SET_INNER);
+export const LOCAL_ONLY_ROUTES = immutableSetFacade(LOCAL_ONLY_SET);
 const deny = (reason) => ({ allow: false, allowed: false, reason });
 const grant = () => ({ allow: true, allowed: true, reason: null });
 
@@ -77,17 +95,17 @@ export function permissionFor(role, method, route) {
   const path = String(route ?? '').split('?')[0].split('#')[0];
   if (r === 'unknown') return deny('unknown-role');
   if (!path.startsWith('/')) return deny('unknown-route');
-  if (LOCAL_ONLY_ROUTES.has(path)) {
+  if (LOCAL_ONLY_SET.has(path)) {
     if (m !== 'GET' && m !== 'POST') return deny('unknown-method');
     return r === 'edit' ? grant() : deny('write-requires-edit');
   }
   if (m === 'GET') {
-    if (!READ_ONLY_ROUTES.has(path)) return deny('unknown-route');
-    if (EDIT_ONLY_ROUTES.has(path) && r !== 'edit') return deny('edit-only-route');
+    if (!READ_ONLY_SET.has(path)) return deny('unknown-route');
+    if (EDIT_ONLY_SET.has(path) && r !== 'edit') return deny('edit-only-route');
     return grant();
   }
   if (m === 'POST') {
-    if (!WRITE_ROUTE_SET.has(path)) return deny('unknown-route');
+    if (!WRITE_ROUTE_SET_INNER.has(path)) return deny('unknown-route');
     return r === 'edit' ? grant() : deny('write-requires-edit');
   }
   return deny('unknown-method');

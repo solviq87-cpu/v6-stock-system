@@ -178,17 +178,17 @@ test('P0-5 write: business rejection + readback strict + planWrite enum/amount',
   assert.equal(planWrite({ route: '/api/holdings', role: 'edit', body: { action: 'add', token: 'x' } }).ok, false);
   const rejected = await executeWrite({
     client: { api: async () => ({ ok: false, error: 'denied' }) },
-    route: '/api/paper', role: 'edit', body: { action: 'toggle', accountId: 'paper-a' }, confirmed: true, writeEnabled: true,
+    route: '/api/paper', role: 'edit', body: { action: 'toggle', accountId: 'paper-a' }, confirmed: true, writeEnabled: true, allowUntrusted: true,
   });
   assert.equal(rejected.ok, false); assert.equal(rejected.state, 'rejected');
   const mismatch = await executeWrite({
-    client: { api: async (r, o) => o.method === 'POST' ? { ok: true } : { paper: { action: 'stop' } } },
-    route: '/api/paper', role: 'edit', body: { action: 'toggle', accountId: 'paper-a' }, confirmed: true, writeEnabled: true,
+    client: { api: async (r, o) => o.method === 'POST' ? { ok: true } : { paper: { accountId: 'paper-a', state: 'stopped' } } },
+    route: '/api/paper', role: 'edit', body: { action: 'start', accountId: 'paper-a' }, confirmed: true, writeEnabled: true, allowUntrusted: true,
   });
-  assert.equal(mismatch.ok, false); assert.equal(mismatch.state, 'readback-mismatch');
+  assert.equal(mismatch.ok, false); assert.equal(mismatch.state, 'postcondition-failed');
   const noReadback = await executeWrite({
     client: { api: async (r, o) => { if (o.method === 'POST') return { ok: true }; throw new Error('down'); } },
-    route: '/api/paper', role: 'edit', body: { action: 'toggle', accountId: 'paper-a' }, confirmed: true, writeEnabled: true,
+    route: '/api/paper', role: 'edit', body: { action: 'toggle', accountId: 'paper-a' }, confirmed: true, writeEnabled: true, allowUntrusted: true,
   });
   assert.equal(noReadback.ok, false); assert.equal(noReadback.state, 'readback-failed');
   // writeReadback 默认严格：无 verify 时回读不一致判失败，业务拒绝判失败

@@ -1,7 +1,9 @@
 import { WRITE_ROUTES, permissionFor } from './muse-wiring-permissions.mjs';
 import { isSensitiveKey, redactText, stripSensitive } from './muse-wiring-sensitive.mjs';
 import { businessRejection, strictReadbackMatch } from './muse-wiring-runtime.mjs';
-import { validateEnvelope, writePostcondition, executorSessionGate } from './muse-wiring-envelope.mjs';
+import { validateEnvelope, writePostcondition, executorSessionGate,
+  idempotencyScope, retainIdempotencyKey, settleIdempotencyKey } from './muse-wiring-envelope.mjs';
+import { isStrictDateString } from './muse-wiring-state.mjs';
 export { WRITE_ROUTES };
 
 const SPECS = {
@@ -126,12 +128,40 @@ export function planWrite({ route, role, body } = {}) {
   }
   if (route === '/api/paper' && b.action === 'toggle' && missing(b, 'accountId'))
     return { ...result, reason: 'paper toggle 缺少 accountId' };
+  // per-action 必填收紧（第三轮）：空创建/无变更/零数量不进执行
+  if (route === '/api/holdings') {
+    const qty = b.qty ?? b.quantity ?? b.shares;
+    if (b.action === 'add' && qty == null)
+      return { ...result, reason: 'holdings add 缺少数量' };
+    if ((b.action === 'add' || b.action === 'update') && qty != null && qty === 0)
+      return { ...result, reason: 'holdings 数量须大于0' };
+    if (b.action === 'update' &&
+        ['qty', 'quantity', 'shares', 'price', 'cost', 'name', 'date'].every((k) => missing(b, k)))
+      return { ...result, reason: 'holdings update 无变更字段' };
+  }
+  if (route === '/api/risk-workbench/alerts') {
+    if (['ack', 'acknowledge', 'dismiss', 'resolve', 'update'].includes(b.action) && missing(b, 'id'))
+      return { ...result, reason: `alerts ${b.action} 缺少 id` };
+    if (b.action === 'create' && (missing(b, 'code') || missing(b, 'level')))
+      return { ...result, reason: 'alerts create 缺少 code/level' };
+    if (b.action === 'update' && ['code', 'level', 'note'].every((k) => missing(b, k)))
+      return { ...result, reason: 'alerts update 无变更字段' };
+  }
+  if (route === '/api/opportunity-radar/receiver' && b.action === 'preferences') {
+    const prefs = b.prefs ?? b.preferences;
+    if (!prefs || typeof prefs !== 'object' || Array.isArray(prefs) ||
+        Object.keys(prefs).length === 0)
+      return { ...result, reason: 'receiver preferences 缺少非空 prefs' };
+  }
+  if (b.code != null && typeof b.code !== 'string')
+    return { ...result, reason: 'code必须是字符串六位数字' };
   for (const k of ['name','accountId','id','level','note']) {
     if (b[k] != null && (typeof b[k] !== 'string' || b[k].length > 500))
       return { ...result, reason: `${k}必须是长度≤500的字符串` };
   }
-  if (b.date != null && !/^\d{4}-\d{2}-\d{2}$/.test(String(b.date)))
-    return { ...result, reason: 'date必须是YYYY-MM-DD' };
+  if (b.date != null && (typeof b.date !== 'string' || !isStrictDateString(b.date) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(b.date)))
+    return { ...result, reason: 'date必须是合法日历日YYYY-MM-DD' };
   if (spec.allowed) { const extra=Object.keys(normalizedBody).filter(k=>!spec.allowed.includes(k)); if(extra.length)return{...result,reason:`多余字段不允许：${extra.join('、')}`}; }
   for (const key of spec.strings||[]) if (typeof normalizedBody[key]!=='string'||!normalizedBody[key]) return {...result,reason:`${key}必须是非空字符串`};
   if (normalizedBody.revision!=null&&(!Number.isSafeInteger(normalizedBody.revision)||normalizedBody.revision<0)) return {...result,reason:'revision必须是非负整数'};
@@ -154,7 +184,7 @@ function validateWriteBody(body, depth = 0) {
     if (typeof value === 'string' && redactText(value) !== value)
       return `${key}不得携带敏感文本`;
     if ((key === 'code' || key === 'symbol') && value != null &&
-        !/^\d{6}$/.test(String(value))) return `${key}必须是六位数字`;
+        (typeof value !== 'string' || !/^\d{6}$/.test(value))) return `${key}必须是字符串六位数字`;
     if ([...AMOUNT_KEYS].some(k => k.toLowerCase() === key.toLowerCase()) && value != null &&
         (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1e9 ||
          ((key.toLowerCase() === 'price' || key.toLowerCase() === 'cost') && value === 0))) {
@@ -204,6 +234,8 @@ export async function executeWrite({
   readRoute,
   verify,
   session,
+  sessionAuthority,
+  allowUntrusted = false,
   requireReadback = true
 } = {}) {
   if (writeEnabled !== true) {
@@ -232,7 +264,7 @@ export async function executeWrite({
   const callerIdem = typeof frozenBody?.idempotencyKey === 'string' && frozenBody.idempotencyKey
     ? frozenBody.idempotencyKey : null;
   if (frozenBody && typeof frozenBody === 'object') delete frozenBody.idempotencyKey;
-  const gate = executorSessionGate({ role, session });
+  const gate = executorSessionGate({ role, session, authority: sessionAuthority, allowUntrusted });
   if (!gate.ok) return { ok: false, state: 'unauthorized', reason: gate.reason };
   role = gate.role;
   const plan = planWrite({ route, role, body: frozenBody });
@@ -255,8 +287,8 @@ export async function executeWrite({
   inFlight.add(flightKey);
   try {
     if (typeof client?.api !== "function") throw new TypeError("client.api必须为函数");
-    const idempotencyKey = callerIdem ||
-      ('w-' + Date.now() + '-' + Math.random().toString(36).slice(2, 12));
+    const idemScope = idempotencyScope(gate.sub || role, plan.route, plan.body);
+    const idempotencyKey = retainIdempotencyKey(idemScope, callerIdem);
     const result = await client.api(plan.route, { method: "POST", role,
       body: { ...plan.body, idempotencyKey },
       headers: { 'x-idempotency-key': idempotencyKey } });
@@ -295,12 +327,13 @@ export async function executeWrite({
       return { ok: false, state: "readback-failed", result: stripSensitive(result),
         reason: redactText((err && err.message) || err) };
     }
-    if (businessRejection(back)) {
+    if (businessRejection(back) ||
+        !validateEnvelope(Array.isArray(back) ? { items: back } : back).ok) {
       return { ok: false, state: "readback-failed", result: stripSensitive(result),
-        readback: stripSensitive(back), reason: '回读业务拒绝' };
+        readback: stripSensitive(back), reason: '回读信封不通过/业务拒绝' };
     }
     let verified;
-    const post = writePostcondition(plan.route, plan.body, back);
+    const post = writePostcondition(plan.route, plan.body, back, { ack: result });
     try {
       verified = post.ok && (typeof verify === 'function'
         ? verify(back, result) === true
@@ -314,6 +347,7 @@ export async function executeWrite({
       return { ok: false, state: "readback-mismatch", result: stripSensitive(result),
         readback: stripSensitive(back), reason: '回读与写入不一致，不报成功' };
     }
+    settleIdempotencyKey(idemScope, true);
     return { ok: true, state: "done", trusted: gate.trusted, result: stripSensitive(result), readback: stripSensitive(back) };
   } catch (err) {
     return {

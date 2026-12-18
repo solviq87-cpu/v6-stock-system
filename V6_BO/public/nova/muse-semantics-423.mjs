@@ -5,6 +5,7 @@
 import { permissionFor, normalizeRole } from './muse-wiring-permissions.mjs';
 import { stripSensitive } from './muse-wiring-sensitive.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
+import { semanticsEntryGate } from './muse-wiring-envelope.mjs';
 
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -3752,10 +3753,11 @@ export function dispatch423(id,payload){
   const spec=SPECS_423.find(s=>s.id===id);
   if(!spec)return {ok:false,state:'rejected',level:'missing',id,reason:'编号不在 423 逐项语义表内',acceptance:'not-formally-accepted'};
   const p=isObj(payload)?payload:{};
-  // 入口 gate（架构收敛）：强信封拒绝标志不判通过；写计划须 edit 角色
-  const rej=payloadRejection({ok:p.ok,success:p.success,error:p.error,locked:p.locked,allowed:p.allowed});
-  if(rej)return res(spec,'rejected',`回包信封拒绝（${rej}），不判通过`);
-  if(p.id!==undefined&&p.id!==id)return res(spec,'rejected',`编号串项：本条 ${id}，入参 ${p.id}`);
+  // 入口 gate（单一真源）：信封拒绝/身份串项/模拟载荷/数组载荷不判通过
+  if(payload&&typeof payload==='object'&&(Array.isArray(payload)?payload.length>0:Object.keys(payload).length)){
+    const gate=semanticsEntryGate(id,payload);
+    if(!gate.ok)return res(spec,'rejected',`入口gate拒绝：${gate.reason}`);
+  }
   const miss=spec.required.filter(k=>p[k]===undefined||p[k]===null||p[k]==='');
   if(miss.length)return res(spec,'missing',`必需入参缺失：${miss.join('、')}`,{missingFields:miss});
   if(spec.kind==='write-plan'&&normalizeRole(p.role)!=='edit')
