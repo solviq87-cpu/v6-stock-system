@@ -1,0 +1,86 @@
+// 接管C类第二批隔离模块（02/03/04/05/08/10，共55编号）
+// 纯函数、无副作用、不发通知不写池；缺失三态 unknown，不显零不造数。
+export const BATCH2_IDS = {
+  m02:["15.a","15.b","18.a","RT016"],
+  m03:["RT003","RT019","RT049","RT105","MD29","MD30","SYS08","SYS37","SYS42","EV04","FLOW01","FLOW03"],
+  m04:["17.a","27.a","28.a","31.a","31.b","32.j","FN090","FN115","RT088","SYS05","SYS06","STR01","STR05","EV01","FLOW02"],
+  m05:["RT072","RT077","MD19","MD20","MD21","MD23","MD24","MD33","FLOW04","FLOW05"],
+  m08:["C07","C25","RT094","RT103","SYS14","SYS23","SYS24","FLOW07","FLOW08"],
+  m10:["UI06","UI12","UI13","ACT14","ACT15"],
+};
+const fin=v=>typeof v==="number"&&Number.isFinite(v);
+const code6=c=>/^\d{6}$/.test(String(c??""));
+// 02 异动去重+时效
+export function dedupeMoves(rows=[]){
+  const seen=new Map();
+  for(const r of rows){ if(!code6(r?.code)||!r?.type) continue;
+    const k=`${r.code}|${r.type}|${r.ruleVersion??""}|${r.window??""}`;
+    const prev=seen.get(k);
+    if(!prev||String(r.at??"")>String(prev.at??"")) seen.set(k,r);
+  }
+  return [...seen.values()];
+}
+export function moveFreshness(at,now,limitMs=60000){
+  const a=Date.parse(at),n=Date.parse(now);
+  if(!Number.isFinite(a)||!Number.isFinite(n)) return "unknown";
+  if(a>n) return "future";
+  return n-a<=limitMs?"fresh":"stale";
+}
+// 03 池状态
+export function poolState(p){
+  if(!p||typeof p!=="object") return {state:"unknown",count:null};
+  if(p.locked) return {state:"locked",count:null};
+  if(p.freezeUnavailable||p.unavailable) return {state:"unavailable",count:null};
+  if(p.notRun) return {state:"notRun",count:null};
+  if(!Array.isArray(p.rows)) return {state:"unknown",count:null};
+  return {state:p.rows.length?"hit":"zeroHit",count:p.rows.length,
+    codes:[...new Set(p.rows.map(r=>r?.code).filter(code6))]};
+}
+// 04 三态证据判定
+export function judgeEvidence(items=[]){
+  // item:{id,value,threshold,op} 缺值 unknown 不当 false
+  return items.map(it=>{
+    if(!fin(it?.value)||!fin(it?.threshold)) return {id:it?.id??null,status:"unknown",value:null};
+    const ok=it.op==="<="?it.value<=it.threshold:it.op==="<"?it.value<it.threshold:it.value>=it.threshold;
+    return {id:it.id,status:ok?"hit":"miss",value:it.value,threshold:it.threshold};
+  });
+}
+export function combineEvidence(results=[]){
+  if(!results.length) return "unknown";
+  if(results.some(r=>r.status==="unknown")) return "unknown";
+  return results.every(r=>r.status==="hit")?"hit":"miss";
+}
+// 05 K线校验+量价
+export function validateBars(bars=[],code){
+  if(!code6(code)||!Array.isArray(bars)) return {ok:false,reason:"invalid-input",bars:[]};
+  const out=[];const dates=new Set();
+  for(const b of bars){
+    if(b?.code&&b.code!==code) continue; // 防串股
+    if(!b?.date||dates.has(b.date)) continue;
+    if(![b.open,b.high,b.low,b.close].every(fin)) continue;
+    if(b.high<Math.max(b.open,b.close)||b.low>Math.min(b.open,b.close)) continue;
+    dates.add(b.date);
+    out.push({...b,volume:fin(b.volume)?b.volume:null}); // 缺量 null 不填0
+  }
+  return {ok:out.length>0,bars:out.sort((a,b)=>String(a.date).localeCompare(String(b.date)))};
+}
+// 08 通知回执状态机
+const TRANS={pending:["sent","failed","expired"],sent:["delivered","failed","expired","unknown"],
+  delivered:["read"],read:[],failed:["pending"],expired:[],unknown:["delivered","failed"]};
+export function receiptTransition(cur,next){
+  if(!(cur in TRANS)) return {ok:false,state:"unknown"};
+  if(cur===next) return {ok:true,state:cur,idempotent:true};
+  return TRANS[cur].includes(next)?{ok:true,state:next}:{ok:false,state:cur,reason:"illegal-transition"};
+}
+// 10 UI状态
+export function uiState({loading,error,rows,permission}={}){
+  if(permission===false) return "noPermission";
+  if(loading) return "loading";
+  if(error) return "error";
+  if(!Array.isArray(rows)) return "missing";
+  return rows.length?"ready":"empty";
+}
+export function acceptResponse(req,resp){
+  // 防串股/旧请求覆盖：requestId+code 必须一致
+  return !!req&&!!resp&&req.id===resp.id&&req.code===resp.code&&code6(req.code);
+}
