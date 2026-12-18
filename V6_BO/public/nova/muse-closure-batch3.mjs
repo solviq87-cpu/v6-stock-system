@@ -20,13 +20,30 @@ import { stripSensitive } from './muse-wiring-sensitive.mjs';
 const cardById = new Map(CARD_REGISTRY.map(c => [c.id, c]));
 const getPath = (obj, path) => String(path).split('.').reduce(
   (o, k) => (o == null ? undefined : o[k.replace(/\[\]$/, '')]), obj);
+const getPathValues = (obj, path) => {
+  let vals = [obj];
+  for (const k of String(path).split('.')) {
+    const isArr = k.endsWith('[]');
+    const key = k.replace(/\[\]$/, '');
+    const next = [];
+    for (const v of vals) {
+      const got = v == null ? undefined : v[key];
+      if (isArr) { if (Array.isArray(got)) next.push(...got); }
+      else next.push(got);
+    }
+    vals = next;
+  }
+  return vals;
+};
 
 /** 逐卡 FD 规格：卡 routes 命中的全部字段绑定（method+path+field 唯一）。 */
 export function fdSpecsForCard(cardId) {
   const card = cardById.get(cardId);
   if (!card) return null;
   const routes = new Set(card.routes || []);
-  return FIELD_BINDINGS.filter(f => routes.has(f.path))
+  const seen = new Set();
+  return FIELD_BINDINGS.filter(f => f.method === 'GET' && routes.has(f.path) &&
+      !seen.has(f.path + ' ' + f.field) && seen.add(f.path + ' ' + f.field))
     .map(f => ({ id: `${f.method} ${f.path} ${f.field}`, method: f.method,
       route: f.path, path: f.field, type: f.type, permission: f.permission }));
 }
@@ -35,7 +52,7 @@ export function fdCardCoverage() {
   const perCard = CARD_REGISTRY.map(c => ({ cardId: c.id, name: c.name,
     routes: (c.routes || []).length, fields: fdSpecsForCard(c.id).length }));
   return { cards: perCard.length,
-    cardsWithFields: perCard.filter(c => c.fields > 0).length,
+    cardsWithFields: CARD_REGISTRY.filter(c => FIELD_BINDINGS.some(f => (c.routes||[]).includes(f.path))).length,
     totalFieldBindings: FIELD_BINDINGS.length, perCard,
     note: '逐卡字段绑定来自契约真源；无字段绑定的卡如实列 0，不虚构' };
 }
@@ -46,13 +63,14 @@ export function validateCardPayload(cardId, payloadByRoute = {}, ctx = {}) {
   const card = cardById.get(cardId);
   if (!card) return { cardId, state: 'unknown-card', fields: [], issues: ['卡片不存在'] };
   const specs = fdSpecsForCard(cardId);
-  const fields = []; const issues = [];
+  const fields = []; const issues = []; let missingRoutes = 0;
   for (const route of card.routes || []) {
     const payload = payloadByRoute?.[route];
     const routeSpecs = specs.filter(s => s.route === route);
     if (payload === undefined || payload === null) {
+      missingRoutes++;
       for (const s of routeSpecs) fields.push({ ...s, state: 'missing', issues: ['无回包'] });
-      if (routeSpecs.length) issues.push(`${route} 无回包（${routeSpecs.length} 字段 missing）`);
+      issues.push(`${route} 无回包（${routeSpecs.length} 字段 missing）`);
       continue;
     }
     if (businessRejection(payload)) {
@@ -63,6 +81,17 @@ export function validateCardPayload(cardId, payloadByRoute = {}, ctx = {}) {
     const setCheck = validateFieldSet(payload, routeSpecs, ctx);
     for (const i of setCheck.issues) issues.push(`${route} ${i.rule}: ${i.detail}`);
     for (const s of routeSpecs) {
+      if (s.path.includes('[]')) {
+        const vals = getPathValues(payload, s.path);
+        if (!vals.length) { fields.push({ ...s, state: 'missing', valid: false, issues: ['数组为空/缺失'] }); continue; }
+        const vs = vals.map(val => s.path.endsWith('[]') && val && typeof val === 'object'
+          ? { state: 'ok', valid: true, issues: [] }
+          : validateFieldValue(s, val, ctx));
+        const bad = vs.find(v => v.state !== 'ok');
+        fields.push({ ...s, state: bad ? bad.state : 'ok', valid: !bad,
+          issues: bad ? bad.issues : [] });
+        continue;
+      }
       const v = validateFieldValue(s, getPath(payload, s.path), ctx);
       fields.push({ ...s, state: v.state, valid: v.valid, issues: v.issues });
     }
@@ -75,8 +104,8 @@ export function validateCardPayload(cardId, payloadByRoute = {}, ctx = {}) {
     : summary.rejected > 0 ? 'rejected'
     : summary.missing === summary.total ? 'missing'
     : summary.invalid > 0 || issues.length ? 'invalid'
-    : summary.missing > 0 ? 'partial-missing' : 'partial';
-  return { cardId, name: card.name, state, summary, fields, issues,
+    : summary.missing > 0 || missingRoutes > 0 ? 'partial-missing' : 'partial';
+  return { cardId, name: card.name, state, summary, missingRoutes, fields, issues,
     level: 'partial', note: '契约形状/语义校验通过不等于后端数值真实，真实回包逐卡验收归主工程' };
 }
 

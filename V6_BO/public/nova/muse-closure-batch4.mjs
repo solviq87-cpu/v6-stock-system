@@ -45,6 +45,7 @@ const deepMeaningful=(v)=>{
     !/^(error|failed|failure|offline|未就绪|获取失败)$/i.test(v.trim());
   if(Array.isArray(v)) return v.some(deepMeaningful);
   if(v&&typeof v==='object') return Object.values(v).some(deepMeaningful);
+  if(v===0||v===false) return false;
   return isMeaningfulValue(v);
 };
 const fieldStatus=(f,v)=>{
@@ -52,6 +53,7 @@ const fieldStatus=(f,v)=>{
   if(v===false&&!ALLOW_FALSE.has(leaf)) return 'missing';
   if(v===0&&!['offset','skipped'].includes(leaf)) return 'missing';
   if(v&&typeof v==='object'&&payloadRejection(v)) return 'invalid';
+  if(v===false&&ALLOW_FALSE.has(leaf)) return 'present';
   if(!deepMeaningful(v)) return 'missing';
   // 剥离敏感后为空（如 preferences 只有 password）不算 present
   if(v&&typeof v==='object'&&!deepMeaningful(stripSensitive(v))) return 'missing';

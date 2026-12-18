@@ -69,11 +69,12 @@ export function createWriteExecutor({
   // apply/readback 超时按「结果未知」处理：记录终态防重放重写，不无限占键。
   const withTimeout = async (fn, label) => {
     let timer = null;
+    const ctrl = new AbortController();
     try {
       return await Promise.race([
-        Promise.resolve().then(fn),
+        Promise.resolve().then(() => fn(ctrl.signal)),
         new Promise((_, rej) => {
-          timer = setTimeout(() => rej(new Error(label + '-timeout')), applyTimeoutMs);
+          timer = setTimeout(() => { ctrl.abort(); rej(new Error(label + '-timeout')); }, applyTimeoutMs);
           timer?.unref?.();
         }),
       ]);
@@ -113,7 +114,9 @@ export function createWriteExecutor({
       return { ok: false, state, status, reason };
     };
 
-    if (!session || typeof session.sub !== 'string' || !session.sub) {
+    if (!session || typeof session.sub !== 'string' || !session.sub ||
+        typeof session.sid !== 'string' || !session.sid ||
+        (Number.isFinite(session.expiresAt) && now() >= session.expiresAt)) {
       return deny(401, 'unauthenticated', 'unauthenticated');
     }
     const perm = permissionFor(session.role, 'POST', route);
@@ -167,12 +170,12 @@ export function createWriteExecutor({
       let outcome;
       let result;
       try {
-        result = await withTimeout(() => apply(JSON.parse(JSON.stringify(frozenBody)), { session, route, idempotencyKey }), 'apply');
+        result = await withTimeout((signal) => apply(JSON.parse(JSON.stringify(frozenBody)), { session, route, idempotencyKey, signal }), 'apply');
       } catch (err) {
         outcome = {
           ok: false, state: 'error-unknown', status: 500,
           reason: redactText((err && err.message) || err),
-          note: 'apply 抛错，结果未知；已记录终态，重放不重执行，须换新幂等键重试',
+          note: 'apply 抛错/超时，结果未知；已记录终态，重放不重执行，须先核对是否已落库再决定重试（禁止直接换键重写）',
         };
         return finish(outcome);
       }
@@ -194,7 +197,7 @@ export function createWriteExecutor({
       }
       let back;
       try {
-        back = await withTimeout(() => readback({ session, route }), 'readback');
+        back = await withTimeout((signal) => readback({ session, route, signal }), 'readback');
       } catch (err) {
         outcome = {
           ok: false, state: 'readback-failed', status: 502,
