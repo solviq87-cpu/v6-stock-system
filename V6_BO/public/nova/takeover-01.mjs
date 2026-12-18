@@ -22,17 +22,21 @@ export function qualityRates(rows=[]){
 // MD06 滚动质量优先级：分数仅由成功率/过期率/冲突率构成，留痕原因
 export function rankSources(sources=[]){
   return sources.map(s=>{
-    const ok=fin(s.successRate)?s.successRate:null;
-    const st=fin(s.staleRate)?s.staleRate:null, cf=fin(s.conflictRate)?s.conflictRate:null;
+    const rate=v=>fin(v)&&v>=0&&v<=1?v:null;
+    const ok=rate(s.successRate);
+    const st=rate(s.staleRate), cf=rate(s.conflictRate);
     const score=(ok===null||st===null||cf===null)?null:ok*(1-st)*(1-cf);
     return{...s,score,reason:score===null?'质量判据缺失，不参与排序':'成功率×(1-过期率)×(1-冲突率)'};
   }).sort((a,b)=>(b.score??-1)-(a.score??-1));
 }
 // MD07 主备切换不接受更旧值
-export function pickFresher(primary,backup){
-  const pt=primary?.quoteAt,bt=backup?.quoteAt;
-  if(!fin(pt)&&!fin(bt))return{value:null,from:null,reason:'主备时点均缺失'};
-  if(fin(pt)&&(!fin(bt)||pt>=bt))return{value:primary,from:'primary',reason:'主源不旧于备源'};
+export function pickFresher(primary,backup,now=Date.now(),maxAgeMs=15000){
+  const valid=q=>q&&fin(q.quoteAt)&&q.quoteAt<=now&&now-q.quoteAt<=maxAgeMs&&(!('price' in q)||(fin(q.price)&&q.price>0));
+  const pv=valid(primary),bv=valid(backup);
+  if(primary?.code!=null&&backup?.code!=null&&primary.code!==backup.code)
+    return{value:null,from:null,reason:'主备串股，拒绝切换'};
+  if(!pv&&!bv)return{value:null,from:null,reason:'主备均过期/未来/价无效，不冒充实时'};
+  if(pv&&(!bv||primary.quoteAt>=backup.quoteAt))return{value:primary,from:'primary',reason:'主源不旧于备源'};
   return{value:backup,from:'backup',reason:'备源更新且主源更旧/缺失'};
 }
 // MD09 熔断：连续失败达阈值打开，冷却后半开，半开成功关闭、失败重开
@@ -41,7 +45,8 @@ export function circuitStep(state={},event,now,opts={}){
   const s={status:state.status||'closed',failures:state.failures||0,openedAt:state.openedAt??null};
   if(s.status==='open'&&fin(now)&&fin(s.openedAt)&&now-s.openedAt>=cooldownMs)
     return{status:'half-open',failures:s.failures,openedAt:s.openedAt,allowProbe:true};
-  if(event==='success')return{status:'closed',failures:0,openedAt:null,allowProbe:false};
+  if(event==='success'){if(s.status==='open')return{...s,allowProbe:false};
+    return{status:'closed',failures:0,openedAt:null,allowProbe:false};}
   if(event==='failure'){const f=s.failures+1;
     if(s.status==='half-open'||f>=threshold)return{status:'open',failures:f,openedAt:fin(now)?now:null,allowProbe:false};
     return{status:'closed',failures:f,openedAt:null,allowProbe:false};}
@@ -50,11 +55,11 @@ export function circuitStep(state={},event,now,opts={}){
 // MD10 限频退避：指数退避+上限，额度未知不放行撞源
 export function backoffMs(attempt,opts={}){
   if(!fin(attempt)||attempt<0)return null;
-  const base=opts.baseMs??1000,cap=opts.capMs??60000;
+  const base=fin(opts.baseMs)&&opts.baseMs>0?opts.baseMs:1000,cap=fin(opts.capMs)&&opts.capMs>0?opts.capMs:60000;
   return Math.min(cap,base*2**Math.floor(attempt));
 }
 export function quotaGate({used,limit}={}){
-  if(!fin(used)||!fin(limit)||limit<=0)return{allow:false,reason:'额度判据缺失，不撞源'};
+  if(!fin(used)||used<0||!fin(limit)||limit<=0)return{allow:false,reason:'额度判据缺失，不撞源'};
   return used<limit?{allow:true,remaining:limit-used}:{allow:false,reason:'额度已用尽'};
 }
 // MD12 同批重复/冲突隔离，不平均：同键同值去重，同键异值整组隔离
@@ -82,6 +87,7 @@ export function classifyState(r={}){
   if(r.failed===true||r.state==='failed')return'failed';
   if(r.conflict===true)return'conflict';
   if(missing(r.value))return r.known===false?'unknown':'missing';
+  if(typeof r.value!=='number')return'unknown';
   if(r.stale===true)return'stale';
   if(r.value===0)return'zero';
   return'ok';

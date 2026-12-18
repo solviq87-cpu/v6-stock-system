@@ -262,12 +262,17 @@ export function createRegistry({ cards = [], fields = [] } = {}) {
       }
 
       const payload = payloadForRoute(payloadByRoute, route);
-      const dataState = payload == null ? 'missing'
-        : payload?.ok === false || payload?.allowed === false ||
-          (payload?.error != null && payload?.error !== '') ? 'error' : 'ok';
+      const rejected = payload?.ok === false || payload?.allowed === false ||
+        (payload?.error != null && payload?.error !== '');
+      const isMissingVal=v=>v==null||(typeof v==='number'&&!Number.isFinite(v))||v===''||
+        (Array.isArray(v)&&(!v.length||v.every(x=>x==null||(typeof x==='number'&&!Number.isFinite(x))||x==='')));
+      const presentCount = payload == null ? 0 : confirmedFields.filter(f=>!isMissingVal(readField(payload,f.field))).length;
+      const dataState = payload == null || presentCount===0 ? 'missing'
+        : rejected ? 'error'
+        : presentCount<confirmedFields.length ? 'partial' : 'ok';
       const viewFields = confirmedFields.map(field => {
         const rawValue = readField(payload, field.field);
-        const missing = rawValue == null;
+        const missing = isMissingVal(rawValue);
         const tailKey = String(field.field).split('.').pop()?.replace(/\[\]$/, '');
         const sensitive = isSensitiveKey(tailKey) &&
           !(typeof rawValue === 'boolean' && /^(has|is)[A-Z_]/.test(String(tailKey)));
@@ -294,7 +299,8 @@ export function createRegistry({ cards = [], fields = [] } = {}) {
         status: "confirmed",
         dataState,
         label: dataState === 'error' ? "已确认契约·回包异常"
-          : dataState === 'missing' ? "已确认契约·无回包" : "已确认",
+          : dataState === 'missing' ? "已确认契约·无回包"
+          : dataState === 'partial' ? "已确认契约·字段不完整" : "已确认",
         fields: freeze(viewFields)
       });
     });

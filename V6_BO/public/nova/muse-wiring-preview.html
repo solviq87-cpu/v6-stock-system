@@ -27,7 +27,7 @@
 <section><h2>423条模块06雷达板块/09复盘学习字段视图</h2><button id="b14">查询雷达接收/选股复盘字段</button><p id="meta14">06共48条、09共45条编号已加载；FD字段逐项展示，缺失显 —；写路由不自动调用，编辑路由查看者失败如实不吞错。</p><div id="o14"></div></section>
 <section><h2>423条模块11稳定安全/10 UI双端/07模拟盘风险字段视图</h2><button id="b15">查询持仓/身份状态字段</button><p id="meta15">11共55条、10共26条、07共20条编号已加载；敏感值不显示原值，缺失显 —，写路由不自动调用。</p><div id="o15"></div></section>
 <section><h2>423条模块08通知/12验收交付与四态总清单</h2><button id="b16">查询推送记录字段</button><p id="meta16">08共8条、12共4条；全423四态由423条逐项清单计算（点查询见分布），已完成视图层不等于正式签收。受理/拒绝/超时/未知/确认分列，未知不算成功。</p><div id="o16"></div></section>
-<section><h2>Takeover六模块集成 · C329编号绑定分发</h2><input id="bindId" placeholder="编号如MD04/FN022/SYS01"><button id="bbind">分发执行</button><button id="bbindall">全329覆盖核查</button><p id="metabind">六模块已挂载预览，12类通用判定覆盖329编号未逐条验收；缺数据显missing、拒绝/抛错不报executed。</p><div id="obind"></div>
+<section><h2>Takeover六模块集成 · C329编号绑定分发</h2><input id="bindId" placeholder="编号如MD04/FN022/SYS01"><input id="bindPayload" placeholder="JSON载荷(可选)，如{&quot;role&quot;:&quot;edit&quot;,&quot;action&quot;:&quot;view&quot;}"><button id="bbind">分发执行</button><button id="bbindall">全329覆盖核查</button><p id="metabind">六模块已挂载预览，12类通用判定覆盖329编号未逐条验收；缺数据显missing、拒绝/抛错不报executed。</p><div id="obind"></div>
 <h3>隔离写回读验证（本地存储，不发真实通知/交易）</h3><button id="bwr">执行写→回读核对</button><div id="owr"></div></section>
 <section><h2>40卡注册表（105路由/268字段）</h2>
 <input id="kw" placeholder="搜索卡名/编号/路由"><select id="pri"><option value="">全部优先级</option><option>P0</option><option>P1</option><option>P2</option></select>
@@ -335,7 +335,7 @@ document.getElementById('b16').onclick=async()=>{const g16=beginSec('b16');const
  }catch(e){o16.innerHTML='<p class="miss">推送记录查询失败如实显示：'+escapeHtml(e?.message||e)+'</p>'+four;}
  meta16.textContent='模块08编号'+MODULE08_IDS.length+'条、12编号'+MODULE12_IDS.length+'条；未实测真实回包不冒充。';};
 
-document.getElementById('bbind').onclick=()=>{const id=document.getElementById('bindId').value.trim();const r=dispatchBinding(id,{});document.getElementById('obind').innerHTML='<p>'+escapeHtml(JSON.stringify(r))+'</p>';};
+document.getElementById('bbind').onclick=()=>{const id=document.getElementById('bindId').value.trim();let payload={};const raw=document.getElementById('bindPayload').value.trim();if(raw){try{payload=JSON.parse(raw);}catch(e){document.getElementById('obind').innerHTML='<p class="miss">载荷JSON无效，未分发：'+escapeHtml(e.message)+'</p>';return;}}const r=dispatchBinding(id,payload);document.getElementById('obind').innerHTML='<p>'+escapeHtml(JSON.stringify(r))+'</p>';};
 document.getElementById('bbindall').onclick=()=>{const sum=bindingDispatchSummary({});document.getElementById('metabind').textContent='12类通用判定覆盖329编号未逐条验收 · 空载荷真实遍历329编号状态分布：'+Object.entries(sum.distribution).map(([k,v])=>k+'='+v).join(' / ')+'（total='+sum.total+' unique='+sum.unique+' handlerClasses='+sum.handlerClasses+'）';document.getElementById('obind').innerHTML='<p>空载荷下 executed 应为 0：缺数据/拒绝/抛错均如实分布，不冒充逐条验收。</p>';};
 document.getElementById('bwr').onclick=async()=>{const local={data:null,api:async(route,opts={})=>{if(opts.method==='POST'){local.data=opts.body;store.save({wr:opts.body});return{ok:true};}return local.data;}};
  const l2=createRequestLayer(local);const r=await writeReadback(l2,{route:'/local/pref',body:{theme:'dark'},role:'edit',confirm:true,verify:b=>b?.theme==='dark'});

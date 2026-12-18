@@ -158,7 +158,12 @@ export function dispatchBinding(id,payload,args){
  const fn=TAKEOVER_MODULES[b.file]?.[b.handler];
  if(typeof fn!=='function')return{ok:false,state:'handler-missing',...b,note:BINDING_COVERAGE_NOTE};
  try{
-  const out=Array.isArray(args)?fn(...args):fn(payload);
+  const unpack=(p2)=>{if(!p2||typeof p2!=='object'||Array.isArray(p2))return[p2];
+   const M={validateBars:[p2.bars,p2.code],reconcileLedgers:[p2.a??p2.ledgerA,p2.b??p2.ledgerB],
+    receiptTransition:[p2.current,p2.next],acceptResponse:[p2.request,p2.response],
+    rolePermission:[p2.role,p2.action],signoffGate:[p2.stats,p2.evidence]};
+   return M[b.handler]||[p2];};
+  const out=Array.isArray(args)?fn(...args):fn(...unpack(payload));
   const state=judgeOutput(out);
   return{ok:state==='executed',state,...b,
     reason:(out&&typeof out==='object'&&typeof out.reason==='string')?redactText(out.reason):null,
