@@ -1,7 +1,9 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>绯曜FAYO 前端接线预览（第三批·卡片接线）</title>
-<style>body{margin:0;background:#030816;color:#eef5ff;font-family:PingFang SC,system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:16px}section{background:#0a1329;border:1px solid #2a4472;border-radius:18px;padding:16px;margin:12px 0}button,input,select{background:#0a1329;color:#eef5ff;border:1px solid #2fe0ff;border-radius:10px;padding:10px 14px;min-height:44px}.chip{display:inline-block;border:1px solid #2a4472;border-radius:999px;padding:6px 10px;margin:4px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #2a4472;padding:6px;text-align:left;word-break:break-all}.miss{color:#ffb020}canvas{width:100%;height:260px;background:#030816;border:1px solid #2a4472;border-radius:12px}@media(max-width:640px){main{padding:10px}table{font-size:12px}}</style></head>
-<body><main><h1>绯曜FAYO 前端接线预览 · 第三批卡片接线版</h1>
+<title>绯曜FAYO 前端接线预览（第四批·全卡外壳与证据区）</title>
+<style>body{margin:0;background:#030816;color:#eef5ff;font-family:PingFang SC,system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:16px}section{background:#0a1329;border:1px solid #2a4472;border-radius:18px;padding:16px;margin:12px 0}button,input,select{background:#0a1329;color:#eef5ff;border:1px solid #2fe0ff;border-radius:10px;padding:10px 14px;min-height:44px}.chip{display:inline-block;border:1px solid #2a4472;border-radius:999px;padding:6px 10px;margin:4px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #2a4472;padding:6px;text-align:left;word-break:break-all}.miss{color:#ffb020}canvas{width:100%;height:260px;background:#030816;border:1px solid #2a4472;border-radius:12px}.twrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{min-width:560px}
+.bottombar{position:sticky;bottom:0;background:#0a1329;border-top:1px solid #2a4472;padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:640px){main{padding:10px 10px 76px}table{font-size:12px}button,input,select{font-size:16px}section{padding:12px}}</style></head>
+<body><main><h1>绯曜FAYO 前端接线预览 · 第四批全卡外壳版</h1>
 <p>按主工程意见整改：使用现有 client（同源鉴权/身份隔离）、按原卡字段逐项展示（不截断 JSON、不统一显示正常）、K线图表、角色与逐字段时效。缺失显 —，待后台确认路由不虚构字段。身份由现有登录会话提供，本页不造身份。</p>
 <section><h2>C01/C02 原卡字段 · /api/state</h2><button id="b1">查询</button><p id="meta1">未查询</p><div id="o1"></div></section>
 <section><h2>C06 个股K线图表 · /api/kline</h2><input id="code" inputmode="numeric" placeholder="6位代码，如600000"><button id="b3">查询</button><p id="meta3">未查询</p><canvas id="chart" width="1000" height="260"></canvas><div id="o3"></div></section>
@@ -9,15 +11,19 @@
 <select id="cardSel"></select><input id="qkw" placeholder="搜索关键词（C05用）"><input id="qcode" inputmode="numeric" placeholder="6位代码（C06用）"><button id="bq">查询此卡</button>
 <p id="metaq">选卡后点查询：只调用已确认只读接口，写接口与待确认路由不自动调用、不造数据。列表行点代码联动K线。</p><div id="oq"></div></section>
 <section><h2>22股票池 / 六大形态</h2><div id="pools"></div><div id="pats"></div></section>
+<section><h2>全部40卡交互外壳</h2><p>选卡展开：只读路由可查询，写/待确认路由显未调用原因；写卡只做偏好与二次确认界面，不自动调用写路由。切换卡片清除旧结果防串卡。</p>
+<select id="shellSel"></select><button id="bshell">展开此卡</button><div id="oshell"></div></section>
+<section><h2>22池展示 / 六形态·十四条件·36规则证据</h2><button id="bpool">查询已有只读来源</button><p id="metapool">无来源池与条件/规则逐项契约待后台确认，缺失如实显示不造数。</p><div id="opool"></div><div id="oev"></div></section>
 <section><h2>40卡注册表（105路由/268字段）</h2>
 <input id="kw" placeholder="搜索卡名/编号/路由"><select id="pri"><option value="">全部优先级</option><option>P0</option><option>P1</option><option>P2</option></select>
 <select id="bst"><option value="">全部绑定状态</option><option value="confirmed">已确认</option><option value="partial">部分确认</option><option value="pending">待后台确认</option><option value="local">本地偏好</option></select>
-<p id="rstat"></p><div id="cards"></div><div id="detail">点卡片展开路由与字段；同路由卡联动列示</div></section></main>
+<p id="rstat"></p><div id="cards"></div><div id="detail">点卡片展开路由与字段；同路由卡联动列示</div></section></main><nav class="bottombar"><button onclick="window.scrollTo({top:0,behavior:'smooth'})">顶部</button><button id="bnavpool">池与证据</button><button id="bnavcards">40卡</button></nav>
 <script type="module">
 import {POOLS22,PATTERNS6,STATE_LABELS,createLinkage,escapeHtml,formatField,classifyState} from './muse-wiring-batch1.mjs';
 import {registry} from './muse-wiring-registry.mjs';
 import {createClient} from './client.js';
 import {bindableCards,executeCardQuery,extractRows,pendingRoutes} from './muse-wiring-cards.mjs';
+import {cardShell,createCardSession,poolBoard,evidenceBoard,confirmWrite,listView} from './muse-wiring-shell.mjs';
 const client=createClient({onUnauthorized:()=>{meta1.textContent='未登录或授权失效（401），请先在正式入口登录';}});
 const link=createLinkage();
 pools.innerHTML=POOLS22.map(p=>`<span class="chip">${escapeHtml(p)}</span>`).join('');
@@ -66,5 +72,23 @@ bq.onclick=async()=>{const id=cardSel.value;metaq.textContent=id+' 查询中…'
   oq.innerHTML=fieldTable(id,r.payloadByRoute,new Date().toISOString())+Object.entries(r.payloadByRoute).map(([p,data])=>{const rows=extractRows(data);return rows.length?`<h3>${escapeHtml(p)} 列表 ${rows.length} 行</h3>`+rows.slice(0,50).map(row=>{const cd=row.code||row.symbol||'';return `<p>${/^\d{6}$/.test(cd)?`<button data-code="${cd}">${cd}</button>`:''} ${escapeHtml(String(row.name||row.title||''))} ${escapeHtml(String(row.price??row.close??''))}</p>`}).join(''):''}).join('');
   oq.querySelectorAll('button[data-code]').forEach(b=>b.onclick=()=>{code.value=b.dataset.code;queryKline();window.scrollTo({top:0,behavior:'smooth'});});
  }catch(e){metaq.textContent='查询失败：'+(e?.message||e);}};
+const session=createCardSession();
+shellSel.innerHTML=registry.searchCards({}).map(c=>`<option value="${c.id}">${c.id} ${escapeHtml(c.name)}</option>`).join('');
+bshell.onclick=()=>{const sel=session.select(shellSel.value);const sh=cardShell(sel.id);
+ oshell.innerHTML=`<h3>${sh.id} ${escapeHtml(sh.name)} · ${sh.priority} · ${sh.status}${sh.writeCard?' · 写操作卡':''}</h3><p>判据：${escapeHtml(sh.criteria||'')}</p>`+
+ sh.routes.map(r=>`<p>${escapeHtml(r.path)} — ${escapeHtml(r.reason)}</p>`).join('')+
+ (sh.writeCard?`<button id="bw">写操作（二次确认演示，不调用）</button><p id="mw"></p>`:'')+
+ (sh.canQuery?'<p>可查询：在上方卡片接线区选此卡查询。</p>':'<p class="miss">本卡暂无已确认只读路由，不自动调用。</p>');
+ const bw=document.getElementById('bw'); if(bw)bw.onclick=()=>{const c=confirmWrite(sh.id,'写操作'); if(confirm(c.message+'，确认继续仅记录偏好意图？'))document.getElementById('mw').textContent='已确认意图，未调用任何写路由（autoCall=false）。';};};
+bpool.onclick=async()=>{metapool.textContent='查询中…';
+ const routes=['/api/quant-picks','/api/auction-resonance','/api/intraday-strong','/api/wash-trend','/api/preseal','/api/shortline','/api/v6/matches'];
+ const payload={}; await Promise.allSettled(routes.map(async r=>{try{payload[r]=await client.api(r);}catch(e){}}));
+ const pb=poolBoard(payload),eb=evidenceBoard(payload);
+ metapool.textContent='完成：有来源池按真实返回展示，无来源/无返回显缺失。';
+ opool.innerHTML='<div class="twrap"><table><tr><th>池</th><th>来源</th><th>状态</th><th>行数</th></tr>'+pb.map(x=>`<tr><td>${escapeHtml(x.pool)}</td><td>${escapeHtml(x.source||'—')}</td><td>${escapeHtml(x.label)}</td><td>${x.rows.length}</td></tr>`).join('')+'</table></div>';
+ oev.innerHTML='<h3>六大形态证据（/api/v6/matches）</h3>'+eb.patterns.map(x=>`<p>${escapeHtml(x.name)}：${escapeHtml(x.label)} · 命中行 ${x.rows.length}</p>`).join('')+
+ `<p>十四条件：${escapeHtml(eb.conditions.label)}（${escapeHtml(eb.conditions.note)}）</p><p>36规则：${escapeHtml(eb.rules.label)}（${escapeHtml(eb.rules.note)}）</p>`;};
+bnavpool.onclick=()=>bpool.scrollIntoView({behavior:'smooth'});
+bnavcards.onclick=()=>kw.scrollIntoView({behavior:'smooth'});
 kw.oninput=applyFilter; pri.onchange=applyFilter; bst.onchange=applyFilter; applyFilter();
 </script></body></html>
