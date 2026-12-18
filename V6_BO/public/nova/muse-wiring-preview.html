@@ -1,10 +1,13 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>绯曜FAYO 前端接线预览（第二批·整改版）</title>
+<title>绯曜FAYO 前端接线预览（第三批·卡片接线）</title>
 <style>body{margin:0;background:#030816;color:#eef5ff;font-family:PingFang SC,system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:16px}section{background:#0a1329;border:1px solid #2a4472;border-radius:18px;padding:16px;margin:12px 0}button,input,select{background:#0a1329;color:#eef5ff;border:1px solid #2fe0ff;border-radius:10px;padding:10px 14px;min-height:44px}.chip{display:inline-block;border:1px solid #2a4472;border-radius:999px;padding:6px 10px;margin:4px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #2a4472;padding:6px;text-align:left;word-break:break-all}.miss{color:#ffb020}canvas{width:100%;height:260px;background:#030816;border:1px solid #2a4472;border-radius:12px}@media(max-width:640px){main{padding:10px}table{font-size:12px}}</style></head>
-<body><main><h1>绯曜FAYO 前端接线预览 · 第二批整改版</h1>
+<body><main><h1>绯曜FAYO 前端接线预览 · 第三批卡片接线版</h1>
 <p>按主工程意见整改：使用现有 client（同源鉴权/身份隔离）、按原卡字段逐项展示（不截断 JSON、不统一显示正常）、K线图表、角色与逐字段时效。缺失显 —，待后台确认路由不虚构字段。身份由现有登录会话提供，本页不造身份。</p>
 <section><h2>C01/C02 原卡字段 · /api/state</h2><button id="b1">查询</button><p id="meta1">未查询</p><div id="o1"></div></section>
 <section><h2>C06 个股K线图表 · /api/kline</h2><input id="code" inputmode="numeric" placeholder="6位代码，如600000"><button id="b3">查询</button><p id="meta3">未查询</p><canvas id="chart" width="1000" height="260"></canvas><div id="o3"></div></section>
+<section><h2>卡片实际接线（只读接口）</h2>
+<select id="cardSel"></select><input id="qkw" placeholder="搜索关键词（C05用）"><input id="qcode" inputmode="numeric" placeholder="6位代码（C06用）"><button id="bq">查询此卡</button>
+<p id="metaq">选卡后点查询：只调用已确认只读接口，写接口与待确认路由不自动调用、不造数据。列表行点代码联动K线。</p><div id="oq"></div></section>
 <section><h2>22股票池 / 六大形态</h2><div id="pools"></div><div id="pats"></div></section>
 <section><h2>40卡注册表（105路由/268字段）</h2>
 <input id="kw" placeholder="搜索卡名/编号/路由"><select id="pri"><option value="">全部优先级</option><option>P0</option><option>P1</option><option>P2</option></select>
@@ -14,6 +17,7 @@
 import {POOLS22,PATTERNS6,STATE_LABELS,createLinkage,escapeHtml,formatField,classifyState} from './muse-wiring-batch1.mjs';
 import {registry} from './muse-wiring-registry.mjs';
 import {createClient} from './client.js';
+import {bindableCards,executeCardQuery,extractRows,pendingRoutes} from './muse-wiring-cards.mjs';
 const client=createClient({onUnauthorized:()=>{meta1.textContent='未登录或授权失效（401），请先在正式入口登录';}});
 const link=createLinkage();
 pools.innerHTML=POOLS22.map(p=>`<span class="chip">${escapeHtml(p)}</span>`).join('');
@@ -54,5 +58,13 @@ function renderCards(list){cards.innerHTML=list.map(c=>`<button data-id="${c.id}
  cards.querySelectorAll('button').forEach(b=>b.onclick=()=>{const vm=registry.buildCardViewModel(b.dataset.id,{},v=>formatField(v));
   detail.innerHTML=`<h3>${vm.id} ${escapeHtml(vm.name)}</h3><p>判据：${escapeHtml(vm.criteria)}</p>`+vm.routes.map(r=>`<p>${escapeHtml(r.path)} [${escapeHtml(r.label)}] 字段${r.fields.length}个，同路由卡：${registry.cardsForRoute(r.path).map(x=>x.id).join(',')}</p>`).join('');});}
 function applyFilter(){renderCards(registry.searchCards({keyword:kw.value,priority:pri.value||undefined,status:bst.value||undefined}))}
+cardSel.innerHTML=bindableCards().map(c=>`<option value="${c.id}">${c.id} ${escapeHtml(c.name)}（只读${c.readOnlyRoutes.length}路由）</option>`).join('');
+metaq.textContent+=` 待后台确认路由 ${pendingRoutes().length} 条已统一清单交主工程。`;
+bq.onclick=async()=>{const id=cardSel.value;metaq.textContent=id+' 查询中…';oq.innerHTML='';
+ try{const r=await executeCardQuery(client,id,{keyword:qkw.value.trim(),code:qcode.value.trim()});
+  metaq.textContent=id+' 完成：'+Object.entries(r.routeStates).map(([p,v])=>p+'='+v.label).join('；')+(r.plan.skipped.length?'；未调用：'+r.plan.skipped.map(x=>x.path+'（'+x.reason+'）').join('；'):'');
+  oq.innerHTML=fieldTable(id,r.payloadByRoute,new Date().toISOString())+Object.entries(r.payloadByRoute).map(([p,data])=>{const rows=extractRows(data);return rows.length?`<h3>${escapeHtml(p)} 列表 ${rows.length} 行</h3>`+rows.slice(0,50).map(row=>{const cd=row.code||row.symbol||'';return `<p>${/^\d{6}$/.test(cd)?`<button data-code="${cd}">${cd}</button>`:''} ${escapeHtml(String(row.name||row.title||''))} ${escapeHtml(String(row.price??row.close??''))}</p>`}).join(''):''}).join('');
+  oq.querySelectorAll('button[data-code]').forEach(b=>b.onclick=()=>{code.value=b.dataset.code;queryKline();window.scrollTo({top:0,behavior:'smooth'});});
+ }catch(e){metaq.textContent='查询失败：'+(e?.message||e);}};
 kw.oninput=applyFilter; pri.onchange=applyFilter; bst.onchange=applyFilter; applyFilter();
 </script></body></html>

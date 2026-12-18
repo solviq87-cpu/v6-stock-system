@@ -1,0 +1,282 @@
+import { registry } from './muse-wiring-registry.mjs';
+import {
+  classifyState,
+  STATE_LABELS,
+  formatField,
+} from './muse-wiring-batch1.mjs';
+
+export const READ_ONLY_ROUTES = new Set([
+  '/api/state',
+  '/api/diag',
+  '/api/quant-picks',
+  '/api/auction-resonance',
+  '/api/intraday-strong',
+  '/api/wash-trend',
+  '/api/preseal',
+  '/api/shortline',
+  '/api/v6/matches',
+  '/api/search',
+  '/api/analyze',
+  '/api/kline',
+  '/api/config',
+  '/api/holdings',
+  '/api/push-log',
+  '/api/lock/status',
+  '/api/lock/devices',
+  '/api/lock/pending-list',
+  '/api/lock/phone',
+  '/api/research/deep/capital-policy',
+  '/api/decision-center/pick-review',
+  '/api/research/evidence-workbench',
+  '/api/opportunity-radar/receiver',
+]);
+
+export const ROUTE_PARAMS = Object.freeze(
+  Object.fromEntries(
+    [...READ_ONLY_ROUTES].map((path) => [
+      path,
+      Object.freeze(
+        path === '/api/search'
+          ? { q: 'keyword' }
+          : path === '/api/analyze' || path === '/api/kline'
+            ? { code: 'code' }
+            : {},
+      ),
+    ]),
+  ),
+);
+
+function allCards() {
+  const cards = registry.searchCards({});
+  return Array.isArray(cards) ? cards : [];
+}
+
+function findCard(cardId) {
+  return allCards().find((card) => card?.id === cardId);
+}
+
+function isMissing(value) {
+  return value == null || String(value).trim() === '';
+}
+
+function buildUrl(path, params) {
+  const spec = ROUTE_PARAMS[path] || {};
+  const query = Object.entries(spec).map(([queryName, paramName]) =>
+    `${encodeURIComponent(queryName)}=${encodeURIComponent(String(params[paramName]))}`,
+  );
+  return query.length ? `${path}?${query.join('&')}` : path;
+}
+
+function stateLabel(state) {
+  return STATE_LABELS?.[state] ?? String(state ?? '');
+}
+
+function errorMessage(error) {
+  if (error == null) return '未知错误';
+  if (typeof error === 'string') return error;
+  if (typeof error.message === 'string') return error.message;
+  try {
+    return JSON.stringify(error);
+  } catch {
+    return String(error);
+  }
+}
+
+export function planCardQuery(cardId, params = {}) {
+  const card = findCard(cardId);
+  if (!card) throw new Error(`卡片不存在:${String(cardId)}`);
+
+  const requests = [];
+  const skipped = [];
+
+  for (const route of Array.isArray(card.routes) ? card.routes : []) {
+    const path = route?.path;
+    if (typeof path !== 'string') continue;
+
+    if (!READ_ONLY_ROUTES.has(path)) {
+      skipped.push({
+        path,
+        reason: '非只读或待后台确认，不自动调用',
+      });
+      continue;
+    }
+
+    const spec = ROUTE_PARAMS[path] || {};
+    const missingQueryName = Object.entries(spec).find(
+      ([, paramName]) => isMissing(params?.[paramName]),
+    )?.[0];
+
+    if (missingQueryName) {
+      skipped.push({
+        path,
+        reason: `缺少参数:${missingQueryName}`,
+      });
+      continue;
+    }
+
+    if (
+      Object.prototype.hasOwnProperty.call(spec, 'code') &&
+      !/^\d{6}$/.test(String(params.code))
+    ) {
+      skipped.push({
+        path,
+        reason: '代码须为6位数字',
+      });
+      continue;
+    }
+
+    requests.push({
+      path,
+      url: buildUrl(path, params),
+    });
+  }
+
+  return { cardId, requests, skipped };
+}
+
+export async function executeCardQuery(client, cardId, params = {}) {
+  if (!client || typeof client.api !== 'function') {
+    throw new TypeError('client.api必须为函数');
+  }
+
+  const plan = planCardQuery(cardId, params);
+  const settled = await Promise.allSettled(
+    plan.requests.map(({ url }) => Promise.resolve().then(() => client.api(url))),
+  );
+
+  const payloadByRoute = {};
+  const routeStates = {};
+
+  settled.forEach((result, index) => {
+    const { path } = plan.requests[index];
+    const receivedAt = new Date().toISOString();
+
+    if (result.status === 'fulfilled') {
+      const data = result.value;
+      const state = classifyState({ data });
+
+      payloadByRoute[path] = data;
+      routeStates[path] = {
+        state,
+        label: stateLabel(state),
+        receivedAt,
+        error: null,
+      };
+      return;
+    }
+
+    const error = result.reason;
+    const state = classifyState({
+      error,
+      status: error?.status,
+    });
+
+    routeStates[path] = {
+      state,
+      label: stateLabel(state),
+      receivedAt,
+      error: errorMessage(error),
+    };
+  });
+
+  const viewModel = registry.buildCardViewModel(
+    cardId,
+    payloadByRoute,
+    (value) => formatField(value),
+  );
+
+  return {
+    cardId,
+    plan,
+    payloadByRoute,
+    routeStates,
+    viewModel,
+  };
+}
+
+function objectRows(value) {
+  return value.filter(
+    (row) => row !== null && typeof row === 'object' && !Array.isArray(row),
+  );
+}
+
+export function extractRows(payload) {
+  if (Array.isArray(payload)) return objectRows(payload);
+  if (payload === null || typeof payload !== 'object') return [];
+
+  const preferredKeys = [
+    'rows',
+    'items',
+    'list',
+    'results',
+    'picks',
+    'stocks',
+    'alerts',
+    'records',
+  ];
+
+  for (const key of preferredKeys) {
+    if (Array.isArray(payload[key])) return objectRows(payload[key]);
+  }
+
+  for (const value of Object.values(payload)) {
+    if (
+      Array.isArray(value) &&
+      value.some(
+        (row) => row !== null && typeof row === 'object' && !Array.isArray(row),
+      )
+    ) {
+      return objectRows(value);
+    }
+  }
+
+  return [];
+}
+
+export function pendingRoutes() {
+  const pending = new Set();
+
+  for (const card of allCards()) {
+    const viewModel = registry.buildCardViewModel(
+      card.id,
+      {},
+      (value) => formatField(value),
+    );
+    const viewRoutes = Array.isArray(viewModel?.routes) ? viewModel.routes : [];
+
+    for (const route of Array.isArray(card.routes) ? card.routes : []) {
+      const path = route?.path;
+      if (typeof path !== 'string' || READ_ONLY_ROUTES.has(path)) continue;
+
+      const matchingRoutes = viewRoutes.filter((item) => item?.path === path);
+      const hasFieldContract = matchingRoutes.some(
+        (item) => Array.isArray(item.fields) && item.fields.length > 0,
+      );
+
+      if (!hasFieldContract) pending.add(path);
+    }
+  }
+
+  return [...pending].sort();
+}
+
+export function bindableCards() {
+  return allCards().flatMap((card) => {
+    const readOnlyRoutes = [
+      ...new Set(
+        (Array.isArray(card.routes) ? card.routes : [])
+          .map((route) => route?.path)
+          .filter((path) => READ_ONLY_ROUTES.has(path)),
+      ),
+    ];
+
+    if (!readOnlyRoutes.length) return [];
+
+    return [{
+      id: card.id,
+      name: card.name,
+      status: registry.bindingStatus(card.id),
+      readOnlyRoutes,
+    }];
+  });
+}
