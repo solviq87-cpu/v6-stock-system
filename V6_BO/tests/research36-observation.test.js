@@ -86,3 +86,28 @@ test('raw declarations and later clocks cannot be stripped when adapting 36-rule
  const other=fixture();other.obs.marketContext.funds.stock.records[0].receivedAt=other.obs.asOf+1;
  assert.equal(compileObservation(other.obs,{tradingDates:other.dates}).input.stock.features.netFlow5,undefined);
 });
+
+test('a checked market close exposes only evidenced predicates and never a live decision',()=>{
+ const {compileMarketClose}=require('../src/strategy/research36-observation');
+ const {quoteRecordId}=require('../src/core/quote-observation-view');
+ const tradeDate='2026-12-18',quoteAt=Date.parse(tradeDate+'T15:12:00+08:00'),receivedAt=quoteAt+3000;
+ const row={tradeDate,code:'600000',quoteAt,receivedAt,priceBasis:'unadjusted',price:11,preClose:10,low:9,high:11,
+  quoteSource:'tencent',turnover:5,quoteMode:'public-live-unverified',quoteFreshness:'recent-unverified',canTrade:true};
+ const asOf=quoteAt+61000;
+ const receipt={source:'tencent',tradeDate,code:row.code,quoteAt,receivedAt,price:row.price,snapshotVersion:'a'.repeat(64),
+  publishedAt:quoteAt+4000,historyReceivedAt:asOf-1,availableAt:asOf-1,checkedAt:asOf,quoteRecordId:quoteRecordId(row),
+  turnoverStatus:'consistent',turnoverUnit:'percent',turnover:5,scope:'market-close',retrospective:true,canTrain:false,canNotify:false,canTrade:false};
+ const review=(r={},c={})=>compileMarketClose({...row,...r},{...receipt,...c},asOf);
+ const result=review();assert.equal(result.evaluations.length,36);
+ assert.deepEqual(result.derivedFields,['closeLocation','dailyReturnPct','turnoverPct']);
+ assert.equal(result.evaluations.find(r=>r.id==='turnover').status,'research_candidate');
+ assert.equal(result.evaluations.filter(r=>r.status==='insufficient_data').length,35);
+ assert.equal(result.canTrade||result.canNotify||result.canTrain,false);
+ for(const patch of [{quoteFreshness:'stale'},{conflict:true},{suspended:true},{receivedAt:receivedAt+1},{symbol:'000586'},{recordedAt:asOf+10},{preClose:0},{priceBasis:'qfq'}])assert.equal(review(patch),null);
+ for(const patch of [{checkedAt:asOf+10},{availableAt:quoteAt},{tradeDate:'2026-12-17'},{quoteRecordId:'b'.repeat(64)}])assert.equal(review({},patch),null);
+ for(const change of [{turnoverStatus:'different'},{turnoverUnit:'ratio'},{turnover:null}]){
+  const t=review({},change).evaluations.find(r=>r.id==='turnover');
+  assert.equal(t.status,'insufficient_data');assert.equal(t.missing[0].field,'turnoverPct');
+ }
+ assert.ok(!review({low:11}).derivedFields.includes('closeLocation'));
+});

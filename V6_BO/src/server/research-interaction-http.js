@@ -23,8 +23,14 @@ async function handle(req,res,url,body,{authorize,primary,sameOrigin,roots,job})
    }
    if(query.include!==undefined&&(query.mode!=='evidence-gaps'||query.include!=='similar'))throw Error();
   }
-  const {httpStatus,...result}=await job({action:'evidence-workbench',roots,query,input},
-   {authorize:()=>authorize()&&primary()&&sameOrigin(),connected:()=>res.destroyed!==true});
+  const guards={authorize:()=>authorize()&&primary()&&sameOrigin(),connected:()=>res.destroyed!==true};
+  const payload={action:'evidence-workbench',roots,query,...(write?{input}:{})};
+  // Home can occupy both archive slots. Only retry a rejected template read,
+  // retaining the queue cap, the original authority and the disconnect guard.
+  const {httpStatus,...result}=!write&&query.mode==='templates'&&Object.keys(query).length===1
+   ?await require('./research-workspace-job').readWorkspaceReceipt(payload,{
+     active:()=>guards.connected()&&authorize(),read:p=>job(p,guards)})
+   :await job(payload,guards);
   if(!authorize())return reply(403,{ok:false,error:'设备权限已变化，未返回私有资料'});
   if(write&&(!primary()||!sameOrigin()))return reply(403,{ok:false,error:'主实例角色或同源授权已变化，请重新核对原记录'});
   return reply(httpStatus||(result.ok?200:422),result);

@@ -379,7 +379,9 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
 })).then(value=>parentPort.postMessage(value)).catch(()=>parentPort.postMessage({ok:false,httpStatus:503,error:'研究任务未完成，原档案保留'}));}
 // Retry only the immutable input read, never the subsequent user action or a write.
 async function readWorkspaceReceipt(payload,{active,read=runWorkspaceJob}){
- if(!['shortline','home-account-read','evolution','radar-next-session-read','radar-strategy-cohort-read'].includes(payload.action)||Object.hasOwn(payload,'input'))throw Error('只支持读取原档案');
+ const templates=payload.action==='evidence-workbench'&&payload.query?.mode==='templates'&&
+   Object.keys(payload.query).length===1&&Object.keys(payload).every(key=>['action','roots','query'].includes(key));
+ if(Object.hasOwn(payload,'input')||(!templates&&!['shortline','home-account-read','evolution','radar-next-session-read','radar-strategy-cohort-read'].includes(payload.action)))throw Error('只支持读取原档案');
  const authority=noticeAuthorityVersion(),current=()=>noticeAuthorityVersion()===authority&&active();
  const revoked={ok:false,httpStatus:403,error:'读取期间身份已变化'};
  let reply;

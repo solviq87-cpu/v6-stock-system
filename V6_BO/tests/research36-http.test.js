@@ -2,10 +2,12 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {createRequire}=require('node:module'),server=require.resolve('../server.js'),source=fs.readFileSync(server,'utf8');
 const block=source.slice(source.indexOf("  if(p==='/api/research/strategy36'){"),source.indexOf("  if(p==='/api/research/news-evidence'){"));
-function call(method,body='',editor=true){
+function call(method,body='',editor=true,query=''){
  const headers={};let response=null,checked=0;
- const context={p:'/api/research/strategy36',req:{method,__tok:'fixture'},body,Buffer,Date,require:createRequire(server),res:{setHeader:(k,v)=>headers[k]=v},
-  requireEditor:()=>{checked++;return editor;},json:(_r,value,status=200)=>{response={status,value};}};
+ const context={p:'/api/research/strategy36',req:{method,__tok:'fixture'},u:new URL('http://localhost/api/research/strategy36'+query),body,Buffer,Date,require:createRequire(server),
+  paperAuthorityCalendar:{isOpen:()=>false},isEditorReq:()=>editor,res:{setHeader:(k,v)=>headers[k]=v,getHeader:k=>headers[k],
+  writeHead:(status,values)=>{response={status};Object.assign(headers,values);},end:raw=>{response.value=JSON.parse(raw);}},
+  requireEditor:()=>{checked++;return editor;}};
  vm.runInNewContext('(function(){'+block+'})()',context);
  return {response,headers,checked};
 }
@@ -32,4 +34,11 @@ test('stock capture route bounds input and authenticates before any collection',
  assert.equal((await observeCall('POST','{}',false)).jobs.length,0);
  for(const [method,body,status] of [['GET','{}',405],['POST',' '.repeat(65537),413],['POST','{}',422],['POST',JSON.stringify({symbol:'600000',url:'https://example.org'}),422],['POST',JSON.stringify({symbol:'600000',historyDays:501}),422],['POST',JSON.stringify({symbol:['600000']}),422],['POST',JSON.stringify({symbol:600000}),422]]){const r=await observeCall(method,body);assert.equal(r.response.status,status);assert.equal(r.jobs.length,0);}
  const r=await observeCall('POST',JSON.stringify({symbol:'600000',historyDays:120}));assert.equal(r.response.status,200);assert.equal(r.jobs[0].includeFinancials,true);assert.equal(r.headers['Cache-Control'],'no-store');
+});
+
+test('scoped queries never fall back to a catalog or ignore a second identity',()=>{
+ for(const query of ['?symbol=600000','?date=2026-12-18','?code=600000','?token=other','?symbol=600000&symbol=000586&date=2026-12-18','?symbol=600000&date=2026-12-20']){
+  const {response}=call('GET','',true,query);assert.equal(response.status,400);assert.equal(response.value.catalog,undefined);
+ }
+ assert.equal(call('POST','{}',true,'?symbol=600000').response.status,400);
 });

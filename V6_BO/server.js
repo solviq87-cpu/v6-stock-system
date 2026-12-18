@@ -14603,11 +14603,31 @@ function systemReadinessFor(asOf){
     ...receipts,now,version:APP_VER,replica:isReplica(),session:marketDisplaySession(now),
     dtlEvidence:dtl.dtlEvidence,dtlEvidenceStatus:dtl.status});
 }
+// The daily reference is a display-only warning, never an order or a quote.
+// Recheck the original observation on every read, even after restoring a frozen digest.
+function indexDisciplineReadout(d,now) {
+  const {assessDailyBarFinality,aShareCalendarDate,isAShareCalendarDate}=require('./src/core/a-share-calendar');
+  if (!d||d.indexCode!=='1.000001'||!['em','tx'].includes(d.source)||
+      !Number.isSafeInteger(d.at)||d.at<=0||d.at>now||
+      !isAShareCalendarDate(d.day)||!isAShareCalendarDate(d.previousDay)||
+      d.day>aShareCalendarDate(d.at)||!isTradeDay(new Date(d.day+'T12:00:00+08:00'))||
+      prevTradeDay(d.day+'T12:00:00+08:00')!==d.previousDay||
+      ![d.close,d.prevHigh,d.prevLow].every(v=>Number.isFinite(v)&&v>0)||d.prevLow>d.prevHigh)return null;
+  const verdict=A.indexDisciplineOf([{high:d.prevHigh,low:d.prevLow},{date:d.day,close:d.close}]);
+  const finality=assessDailyBarFinality(d.day,{observedAt:d.at,now});
+  if(!verdict||d.signal!==verdict.signal)return null;
+  // Only the original close can establish an exit, even when viewed the next day.
+  const signal=verdict.signal==='exit'&&!finality.usable?null:verdict.signal;
+  return {...verdict,signal,indexCode:d.indexCode,source:d.source,previousDay:d.previousDay,at:d.at,
+    fresh:d.day===aShareCalendarDate(now)&&now-d.at<30*60*1000,
+    dailyBarStatus:finality.status,displayOnly:true,canTrade:false,canNotify:false};
+}
 function sharedMarketRead(kind,edit) {
   const session=marketDisplaySession();
   const day=require('./src/core/closing-card-snapshot').closeDisplayDay(session,previousResearchDay);
   // The existing background displaySnapshotTimer owns recovery attempts, independent of page reads.
   const state=marketCardState(kind,kind==='state'?buildDashboardState(edit):buildMobileDigest(edit));
+  if(kind==='mobile')state.idxDisc=indexDisciplineReadout(state.idxDisc,Date.now());
   // This receipt describes one original acquisition, never a historical card
   // selected for a different day or evidence of execution authority.
   const acquisition=S.marketAcquisition;
@@ -18361,14 +18381,10 @@ function buildMobileDigest(includePrivate = false) {
     // jn 轮：涨幅异动速览（只取前 5 只）
     abMove: mobileAbnormalMove(D.abMove),
     // oa：指数纪律警示（站上昨高可做 / 跌破昨低不可做·次日休息；警示参考非买卖建议）
-    idxDisc: (() => {
-      const d = D.idxDisc;
-      if (!d || !d.day) return null;
-      return {
-        signal: d.signal, close: d.close, prevHigh: d.prevHigh, prevLow: d.prevLow,
-        day: d.day, fresh: Date.now() - (d.at || 0) < 30 * 60 * 1000
-      };
-    })(),
+    // Store the original receipt, not a cached boolean about its age.
+    idxDisc: D.idxDisc ? {indexCode:D.idxDisc.indexCode,source:D.idxDisc.source,
+      previousDay:D.idxDisc.previousDay,at:D.idxDisc.at,day:D.idxDisc.day,signal:D.idxDisc.signal,
+      close:D.idxDisc.close,prevHigh:D.idxDisc.prevHigh,prevLow:D.idxDisc.prevLow} : null,
     // nz：玄学字辈批量涨停速览（羊洋阳扬杨/龙/华…含同音字根族）+ ny 轮三维度（筹码/量能/形态）
     nameClans: (() => {
       const _nc = (D.ztNameClans || []).filter(c => c && c.count >= 3);
@@ -22792,15 +22808,17 @@ async function init() {
   const refreshIdxDisc = async () => {
     if (typeof A.indexDisciplineOf !== 'function') return;
     try {
-      // ⛔ 2026-10-30 改走三源链（东财→腾讯→同花顺）：原来单走腾讯，今早腾讯 K 线接口返回 HTML
-      //    （反爬升级）→ rows 拿不到 → at 不更新 → 30 分钟新鲜期一过纪律行从前端消失
-      //    （用户「昨天还看见的纪律标注今早没了」实案）。三源链实测 fallback 到同花顺即通。
-      //    '1.000001'=上证指数带点格式；拿不到就 null 下轮再试，不硬判。
+      // Keep the provider's exchange-qualified key and actual receipt clock.
       const k = await em.fetchKline('1.000001', 5);
-      const rows = k && k.rows;
-      if (!rows || rows.length < 2) return;
+      const rows = k?.rows;
+      if (!Array.isArray(rows)||rows.length<2||k.coverage?.calendarKnown!==true) return;
       const d = A.indexDisciplineOf(rows);
-      if (d) S.idxDisc = Object.assign({ at: Date.now() }, d);
+      if (!d) return;
+      const next={...d,at:k.receivedAt,indexCode:k.indexCode,source:k.src,previousDay:rows.at(-2).date};
+      if(!indexDisciplineReadout(next,Date.now()))return;
+      const prior=S.idxDisc;
+      if(prior&&(prior.day>next.day||prior.at>=next.at))return;
+      S.idxDisc=next;
     } catch (e) { /* 判不出不硬判，下轮再试 */ }
   };
   setInterval(guard('idxDisc', refreshIdxDisc), 5 * 60 * 1000);
@@ -25354,7 +25372,7 @@ const EDITABLE_SRC = ['server.js', 'analysis.js', 'em.js', 'mailer.js', 'themeMa
 let _gzipOn = true;
 let _curReq = null;            // 当前请求引用（handle 入口赋值），供 json() 兜底读取请求头
 function json(res, obj, req) {
-  // Detail responses can outlive both a history read and asynchronous compression.
+  // Market and detail responses can outlive their session during a read or asynchronous compression.
   if (res.stockReadDenied?.()) return;
   let s;
   try { s = JSON.stringify(res.marketCardTransform?res.marketCardTransform(obj):obj); } catch { s = '{"ok":false,"error":"序列化失败"}'; }
@@ -26453,16 +26471,23 @@ function handle(req, res, u, body) {
   }
   // 两个接口：/api/kline 给日K+均线（任何已登录设备可见，行情数据不涉私密），
   // /api/kline-marks 给两层标注（模拟盘成交层按 requireEditor 裁，只读设备只看算法层 —— 与持仓铁律一致）。
-  if (p === '/api/search' || p === '/api/analyze' || p === '/api/kline-marks' || p === '/api/kline') {
+  // Both market projections contain role-specific data, including after close.
+  // Bind the read to the same admitted session through the final gzip callback.
+  const marketRead=p==='/api/state'||p==='/api/mobile-digest';
+  // Editor-only paper reads still use their own role checks below. Never
+  // route the account POST through a read guard or promote a viewer.
+  const paperRead=req.method==='GET'&&['/api/paper','/api/paper/ledger','/api/paper/execution-score',
+    '/api/paper/execution-report','/api/paper/conditional-orders'].includes(p);
+  if (marketRead || paperRead || p === '/api/search' || p === '/api/analyze' || p === '/api/kline-marks' || p === '/api/kline') {
     res.setHeader('Cache-Control','private, no-store');
     if (req.method !== 'GET') {
       res.writeHead(405,{'Allow':'GET','Content-Type':'application/json; charset=utf-8'});
-      return res.end(JSON.stringify({ok:false,error:'请使用 GET 读取个股资料'}));
+      return res.end(JSON.stringify({ok:false,error:marketRead?'请使用 GET 读取行情快照':'请使用 GET 读取个股资料'}));
     }
     // A secondary query credential must never change the projection selected by the gate.
     const credential=req.__tok,provided=u.searchParams.getAll('token');
     if (provided.length>1 || provided.some(t=>t!==credential))
-      return json(res,{ok:false,error:'请使用同一会话读取个股资料'},req);
+      return json(res,{ok:false,error:paperRead?'请使用同一会话读取模拟盘':marketRead?'请使用同一会话读取行情快照':'请使用同一会话读取个股资料'},req);
     if (!isLocalReq(req)) {
       const admitted=roleOf(credential);
       res.stockReadDenied=()=>{
@@ -28130,15 +28155,46 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if(p==='/api/research/strategy36'){
     res.setHeader('Cache-Control','no-store');
     if(!requireEditor(res,req.__tok,req))return;
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok));
+    const credentials=u.searchParams.getAll('token');
+    if(credentials.length>1||credentials.some(value=>value!==req.__tok))
+      return reply(400,{ok:false,error:'请使用同一会话核对研究结果'});
     const research=require('./src/strategy/research36');
-    if(req.method==='GET')return json(res,{ok:true,catalog:research.getCatalog()});
-    if(req.method!=='POST')return json(res,{ok:false,error:'仅允许GET或POST'},405);
-    if(Buffer.byteLength(body||'','utf8')>256*1024)return json(res,{ok:false,error:'研究输入超过256KB'},413);
+    const params=u.searchParams;
+    if([...params.keys()].some(k=>k!=='token'&&(req.method!=='GET'||!['symbol','date'].includes(k)||params.getAll(k).length!==1)))
+      return reply(400,{ok:false,error:'无法识别或重复的研究参数'});
+    if(req.method==='GET'&&(params.has('symbol')||params.has('date'))){
+      const code=params.get('symbol'),day=params.get('date');
+      if(!/^\d{6}$/.test(code||'')||!require('./src/core/a-share-calendar').isAShareCalendarDate(day)||
+         !paperAuthorityCalendar.isOpen(day)||Date.parse(day+'T15:10:00+08:00')>Date.now())
+        return reply(400,{ok:false,error:'请同时选择六位证券代码和已收盘交易日'});
+      // An explicit, local review. Never refresh a provider or save an
+      // observation as a consequence of opening a read-only research card.
+      return (async()=>{
+        try{
+          const receipt={},rows=await klineRows(code,1,{cacheOnly:true,retainDated:true,receipt});
+          const history={...receipt.meta?.snapshot,rows};
+          if(!isEditorReq(req,req.__tok))return reply(403,{ok:false,error:'编辑授权已变化'});
+          if(!rows.length||rows.at(-1).date!==day||
+             require('./src/core/kline-source-continuity').dailySecurityIdentity(history,code)!=='matched')
+            return reply(422,{ok:false,code,tradeDate:day,error:'缺少同股同日收盘日线，本次未运行'});
+          const {closeMeasures}=chartFocus(history,day,code);
+          const row=require('./src/core/stock-measurements').latestQuote(S.stocks,code,Date.now());
+          const result=closeMeasures?.tradeDate===day&&require('./src/strategy/research36-observation')
+            .compileMarketClose(row,closeMeasures,Date.now());
+          if(!result)return reply(422,{ok:false,code,tradeDate:day,error:'收盘报价、原始时点或同日核对证据不足，本次未运行'});
+          return reply(200,{ok:true,result});
+        }catch{return reply(503,{ok:false,code,tradeDate:day,error:'收盘研究暂不可用，原档保留'});}
+      })();
+    }
+    if(req.method==='GET')return reply(200,{ok:true,catalog:research.getCatalog()});
+    if(req.method!=='POST')return reply(405,{ok:false,error:'仅允许GET或POST'});
+    if(Buffer.byteLength(body||'','utf8')>256*1024)return reply(413,{ok:false,error:'研究输入超过256KB'});
     try{
       const input=JSON.parse(body||'{}');
       if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['stock','asOf','config'].includes(k))||input.asOf>Date.now())throw Error('输入无效');
-      return json(res,{ok:true,result:research.evaluateResearch36(input)});
-    }catch{return json(res,{ok:false,error:'研究输入、配置或时点无效；未执行生产操作'},422);}
+      return reply(200,{ok:true,result:research.evaluateResearch36(input)});
+    }catch{return reply(422,{ok:false,error:'研究输入、配置或时点无效；未执行生产操作'});}
   }
   if(p==='/api/research/news-evidence'){
     res.setHeader('Cache-Control','no-store');
@@ -29194,7 +29250,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     }catch(e){res.writeHead(e.statusCode===409?409:400,{'Content-Type':'application/json; charset=utf-8'});return res.end(JSON.stringify({ok:false,error:e.statusCode===409?e.message:'研究资料或范围不可用，请核对原档案'}));}
   }
   if (p === '/api/state') {
-    return json(res, sharedMarketRead('state',isEditorReq(req,'')));
+    return json(res, sharedMarketRead('state',isEditorReq(req,'')),req);
   }
   if (p === '/api/decision-center/pick-review' && req.method==='GET'){
     res.setHeader('Cache-Control','private, no-store');
@@ -29385,7 +29441,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   // 手机速览页 /m 的精简数据源：只下发「一眼结论」所需字段（几十 KB 内）。
   // ⛔ 复用 /api/state 同源数据，不新写聚合口径（见 buildMobileDigest 注释）。
   if (p === '/api/mobile-digest') {
-    return json(res, sharedMarketRead('mobile',isEditorReq(req, '')));
+    return json(res, sharedMarketRead('mobile',isEditorReq(req, '')),req);
   }
   // 手机速览页「量化选股」卡片数据源。
   // ⛔ js 轮（2026-10-22，用户原话「把这个上面的功能设置成只读也可见」+截图）：量化选股/竞价共振

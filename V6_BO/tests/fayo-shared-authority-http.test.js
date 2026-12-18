@@ -44,7 +44,27 @@ test('desktop and mobile share original server authority, current permission pro
   assert.equal(legacyMobile.body.dashboard.snapshotVersion??null,null);
   const denied=await f.request('/api/system/readiness','GET',null,f.viewerToken);
   assert.notEqual(denied.body?.ok,true);assert.equal(denied.body?.result,undefined);
+  for(const path of ['/api/paper','/api/paper/ledger','/api/paper/execution-report','/api/paper/execution-score','/api/paper/conditional-orders']){
+   for(const suffix of ['?token='+f.viewerToken,'?token='+f.token+'&token='+f.token]){
+    const r=await f.request(path+suffix,'GET',null,f.token);
+    assert.equal(r.body.ok,false);assert.match(r.body.error,/同一会话/);
+    for(const key of ['paper','dailyReport','reportHistory','engine'])assert.equal(r.body[key],undefined);
+   }
+  }
   for(const path of ['/api/state','/api/mobile-digest']){
+   for(const method of ['POST','PUT','DELETE']){
+    const denied=await f.request(path,method,null,f.token);
+    assert.equal(denied.status,405);assert.equal(denied.body.dashboard,undefined);
+    assert.equal(denied.body.sessionRole,undefined);
+   }
+   for(const credentials of ['?token='+f.token,'?token='+f.viewerToken+'&token='+f.viewerToken]){
+    const denied=await f.request(path+credentials,'GET',null,f.viewerToken);
+    assert.equal(denied.body.ok,false);assert.equal(denied.body.systemReadiness,undefined);
+    assert.equal(denied.body.marketClock,undefined);
+   }
+   const recovered=await f.request(path,'GET',null,f.viewerToken);
+   assert.equal(recovered.body.sessionRole,'view');
+   assert.equal(recovered.body.pushLogRevision,undefined);
    const result=await f.request(path,'GET',null,'');
    assert.notEqual(result.body?.sessionRole,'edit');assert.equal(result.body?.systemReadiness,undefined);
   }
@@ -117,4 +137,28 @@ test('账户回执标明所属账户，数组和数字不能别名读写主账�
  const pre=await f.request(path+'?accountId=pre&view=read');
  assert.equal(pre.body.accountId,'pre');
  assert.equal(pre.body.brokerConnected,false);
+});
+
+test('market reads recheck the admitted device after compression before writing either projection',async t=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const source=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
+ const anchor="zlib.gzip(Buffer.from(s, 'utf8'), (err, buf) => {";
+ assert.ok(source.includes(anchor));
+ // Invalidate only the authorizing short session between compression and send.
+ const serverSource=source.replace(anchor,anchor+`
+   if(_r?.headers?.['x-expire-test']==='yes')_tokens.delete(_r.__tok);
+ `);
+ const f=await createOpenFixture({serverSource,count:0});
+ t.after(()=>f.close());
+ for(const url of ['/api/state','/api/mobile-digest']){
+  const login=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'studio-fixture-admin',name:'fixture-admin'},'');
+  const session=login.body.token;
+  assert.ok(session&&login.body.ok);
+  const r=await fetch('http://127.0.0.1:'+f.port+url,{headers:{
+   Authorization:'Bearer '+session,'Accept-Encoding':'gzip','X-Expire-Test':'yes'
+  }});
+  const d=await r.json();
+  assert.equal(r.status,401);assert.equal(d.locked,true);
+  for(const key of ['dashboard','marketClock','systemReadiness','sessionRole'])assert.equal(d[key],undefined);
+ }
 });

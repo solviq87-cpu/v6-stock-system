@@ -119,4 +119,37 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
   limitations:['未复权价格可能受公司行为影响；缺状态不能认证可成交性','收盘时刻表示日线覆盖期终点，不是供应商发布时间；本次已知时点保留实际记录时间','资金按供应商订单大小估算，不表示机构真实身份','相对强弱基准为上证指数；不等于行业或全市场超额收益']};
  return {input,result};
 }
-module.exports={compileObservation};
+// A cash quote checked against the same final daily bar is enough for a
+// few individual predicates. It is never a 27-day unadjusted price series.
+function compileMarketClose(row,receipt,asOf){
+ const {quoteRecordId,quoteSourceAllowsUse}=require('../core/quote-observation-view');
+ const id=quoteRecordId(row),date=receipt?.tradeDate;
+ if(!clock(asOf)||!id||!day(date)||receipt.scope!=='market-close'||receipt.retrospective!==true||
+    receipt.canTrade!==false||receipt.canNotify!==false||receipt.canTrain!==false||
+    row.code!==receipt.code||row.tradeDate!==date||row.priceBasis!=='unadjusted'||row.price!==receipt.price||
+    row.quoteSource!=='tencent'||row.quoteSource!==receipt.source||id!==receipt.quoteRecordId||
+    row.quoteAt!==receipt.quoteAt||row.receivedAt!==receipt.receivedAt||!hash(receipt.snapshotVersion)||
+    ![row.quoteAt,row.receivedAt,receipt.publishedAt,receipt.historyReceivedAt,receipt.availableAt,receipt.checkedAt].every(clock)||
+    row.quoteAt<close(date)||row.quoteAt>=close(date)+9*3600000||row.receivedAt<row.quoteAt||
+    receipt.publishedAt<row.receivedAt||receipt.historyReceivedAt<close(date)+600000||
+    receipt.availableAt!==Math.max(receipt.publishedAt,receipt.historyReceivedAt)||
+    receipt.checkedAt<receipt.availableAt||receipt.checkedAt>asOf||!quoteSourceAllowsUse(row)||
+    !finite(row.preClose)||row.preClose<=0||!finite(row.low)||!finite(row.high)||row.low<=0||
+    row.low>row.price||row.high<row.price)return null;
+ const proof={code:row.code,source:row.quoteSource,evidenceId:id,observedAt:row.quoteAt,
+  receivedAt:row.receivedAt,availableAt:receipt.availableAt,recordedAt:receipt.checkedAt,observedThrough:date};
+ const original={observedAt:row.quoteAt,availableAt:row.receivedAt,recordedAt:receipt.publishedAt,...row};
+ if(!usableRow(original,row.code,receipt.publishedAt)||declaredProofProblem(proof,row.code,asOf))return null;
+ const features={dailyReturnPct:{...proof,unit:'percent',value:(row.price/row.preClose-1)*100}};
+ if(row.high>row.low)features.closeLocation={...proof,unit:'ratio',value:(row.price-row.low)/(row.high-row.low)};
+ if(receipt.turnoverStatus==='consistent'&&receipt.turnoverUnit==='percent'&&finite(receipt.turnover)&&
+    receipt.turnover>=0&&row.turnover===receipt.turnover&&!row.turnoverConflict)
+   features.turnoverPct={...proof,unit:'percent',value:receipt.turnover};
+ const result=evaluateResearch36({stock:{code:row.code,features},asOf});
+ return {...result,retrospective:true,canTrain:false,tradeDate:date,quoteRecordId:id,
+  evidence:{...proof,priceBasis:row.priceBasis,snapshotVersion:receipt.snapshotVersion,historyReceivedAt:receipt.historyReceivedAt,
+   price:row.price,preClose:row.preClose,high:row.high,low:row.low,turnoverStatus:receipt.turnoverStatus,
+   turnoverPct:features.turnoverPct?.value??null},scope:'market-close',
+  limitation:'只用同日收盘核对单项条件，不以复权日线替代未复权历史。缺少输入的规则未判定。'};
+}
+module.exports={compileObservation,compileMarketClose};

@@ -1411,6 +1411,8 @@ function guardDayRow(code, k, now) {
   try {
     _dayGuardResetIfNewDay();
     if (!k || !k.rows || !k.rows.length) return k;
+    // A qualified index has no matching equity row in the A-share snapshot.
+    if (k.indexCode===code && /^[01]\.\d{6}$/.test(code)) return k;
     if (k.src === 'em') return k;                       // 东财是权威源，不拦
     if (!k.src) return k;                               // 没标源的不猜
     const d = now || new Date();   // ms 轮：允许注入时钟。守卫「盘中不校验」语义是对的，但守门测试若依赖真实时钟，则每天 00:00~15:05 恒红（发版闸门被误拦）；注入只服务于测试，默认行为与改动前完全一致
@@ -1701,7 +1703,10 @@ async function fetchKlineEM(code, days = 95) {
   const supplied=j.data.code,stock=/^\d{6}$/.test(code);
   if (supplied!=null&&(!(typeof supplied==='string'||Number.isSafeInteger(supplied))||
       String(supplied)!==secid.split('.').pop())) return null;
-  if (stock&&j.data.market!=null&&j.data.market!==secid[0]&&j.data.market!==Number(secid[0])) return null;
+  if (j.data.market!=null&&j.data.market!==secid[0]&&j.data.market!==Number(secid[0])) return null;
+  const isIndex=/^(?:1\.000|0\.399)\d{3}$/.test(code);
+  // A bare 000001 response cannot distinguish a Shanghai index from a Shenzhen stock.
+  if (isIndex&&(supplied==null||j.data.market==null)) return null;
   // Empty strings and provider placeholders are unavailable, never a zero trade.
   const observed = v => /^\d+(?:\.\d+)?$/.test(v) && Number.isFinite(+v) ? +v : null;
   const signed = v => /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(v) && Number.isFinite(+v) ? +v : null;
@@ -1714,7 +1719,7 @@ async function fetchKlineEM(code, days = 95) {
     };
   });
   if(!require('./src/core/kline-source-continuity').dailyProviderRowsValid(rows,Date.now()))return null;
-  return { ...(stock&&supplied!=null?{code:String(supplied)}:{}),name: j.data.name, rows,src:'em',adjust:'qfq',frequency:'1d',receivedAt:Date.now(),
+  return { ...(stock&&supplied!=null?{code:String(supplied)}:isIndex?{indexCode:secid}:{}),name: j.data.name, rows,src:'em',adjust:'qfq',frequency:'1d',receivedAt:Date.now(),
     volumeUnit:'lots',sharesPerLot:100,amountUnit:'CNY',amountMethod:'reported' };
 }
 
@@ -2539,10 +2544,10 @@ async function fetchKlineTx(code, days = 95) {
   if(!key)return null;
   const payload=j.data[key]||{};
   const supplied=key.slice(m.length),stock=/^\d{6}$/.test(code);
-  if(stock&&(supplied!==code||[payload.code,payload.qt?.[key]?.[2]].some(v=>v!=null&&v!==supplied&&v!==key)))return null;
+  if(supplied!==raw||[payload.code,payload.qt?.[key]?.[2]].some(v=>v!=null&&v!==supplied&&v!==key))return null;
   const adjusted=Array.isArray(payload.qfqday)&&payload.qfqday.length>0;
   // An index has no dividend adjustment. A stock's raw day series must not masquerade as qfq.
-  const isIndex=/^[01]\.(?:000|399)\d{3}$/.test(code);
+  const isIndex=/^(?:1\.000|0\.399)\d{3}$/.test(code);
   const arr=adjusted?payload.qfqday:isIndex?payload.day:null;
   if(!Array.isArray(arr)||!arr.length||arr.some(row=>!Array.isArray(row)||row.length<6||
     row.slice(1,6).some(v=>!(typeof v==='number'&&Number.isFinite(v)&&v>=0 ||
@@ -2568,7 +2573,7 @@ async function fetchKlineTx(code, days = 95) {
     row.amount = amount;
   }
   if(!require('./src/core/kline-source-continuity').dailyProviderRowsValid(rows,Date.now()))return null;
-  return { ...(stock?{code:supplied}:{}),name: '', rows:require('./src/core/kline-source-continuity').dailyProviderChanges(rows), src: 'tx', adjust: adjusted?'qfq':'unadjusted',frequency:'1d',receivedAt:Date.now(),
+  return { ...(stock?{code:supplied}:isIndex?{indexCode:code}:{}),name: '', rows:require('./src/core/kline-source-continuity').dailyProviderChanges(rows), src: 'tx', adjust: adjusted?'qfq':'unadjusted',frequency:'1d',receivedAt:Date.now(),
     volumeUnit:'lots',sharesPerLot:100,amountUnit:'CNY',amountMethod:'close-times-volume-estimate' };
 }
 
@@ -2588,7 +2593,9 @@ let _thsKFail = 0, _thsKDownUntil = 0;
 const THS_K_FAIL_MAX = 5, THS_K_DOWN_MS = 5 * 60 * 1000;
 function thsKlineDown() { return Date.now() < _thsKDownUntil; }
 async function fetchKlineThs(code, days = 95) {
-  if (thsKlineDown()) return null;
+  // This hs_ adapter can authenticate only six-digit stock payloads.
+  // Never strip an index's market prefix or spend a request it cannot parse.
+  if (!/^\d{6}$/.test(code) || thsKlineDown()) return null;
   try {
     const text = await thsGet(`${THS_LINE}${code}/01/last.js`, 12000);
     const m = /^\s*quotebridge_v6_line_hs_(\d{6})_01_last\(([\s\S]*)\);?\s*$/.exec(text);
