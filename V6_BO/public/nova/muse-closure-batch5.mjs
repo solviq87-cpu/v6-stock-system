@@ -3,7 +3,7 @@
 // 本模块不发请求、不切生产。串股/旧行情/失败/锁定一律不显正常；代次守卫防旧覆盖新。
 import { permissionFor, normalizeRole } from './muse-wiring-permissions.mjs';
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
-import { NO_EVIDENCE_CARDS } from './muse-closure-batch4.mjs';
+import { NO_EVIDENCE_CARDS, isRejectedOk } from './muse-closure-batch4.mjs';
 
 const code6 = c => /^\d{6}$/.test(String(c ?? ''));
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -25,7 +25,7 @@ function validateNoEvidenceCardInner(cardId, payload, { role } = {}) {
   if (payload.locked)
     return { cardId, status: 'locked', note: '锁定不显正常',
       detail: stripSensitive(payload.error ?? null) };
-  if (payload.ok === false || payload.ok === 0 || ['false','0','no'].includes(String(payload.ok).trim().toLowerCase()) || payload.error)
+  if (isRejectedOk(payload) || payload.error)
     return { cardId, status: 'rejected',
       note: '业务拒绝不显正常', detail: stripSensitive(payload.error ?? null) };
   if (payload.stale) return { cardId, status: 'stale', note: '过期数据不显实时' };
@@ -33,6 +33,15 @@ function validateNoEvidenceCardInner(cardId, payload, { role } = {}) {
     return { cardId, status: 'invalid', note: 'items 非数组不判定正常' };
   if ('empty' in payload && typeof payload.empty !== 'boolean')
     return { cardId, status: 'invalid', note: 'empty 非布尔不判定正常' };
+  const meaningfulItem = v => v != null &&
+    !(typeof v === 'string' && v.trim() === '') &&
+    !(Array.isArray(v) && v.length === 0) &&
+    !(v && typeof v === 'object' && Object.keys(v).length === 0);
+  if (Array.isArray(payload.items) && payload.items.length > 0 &&
+      !payload.items.some(meaningfulItem))
+    return { cardId, status: 'empty', note: 'items 全为空项，不显正常有数据' };
+  if (!('items' in payload) && payload.empty === false)
+    return { cardId, status: 'missing', note: '声称非空但无 items 证据，不显正常' };
   const empty = Array.isArray(payload.items) ? payload.items.length === 0
     : payload.empty === true;
   return { cardId, status: empty ? 'empty' : 'partial',
@@ -62,6 +71,9 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
         productionSwitch: false, steps, ...extra,
         note: '隔离驱动验证；真实回包/真机/正式入口集成未验' });
       if (!code6(code)) return done('rejected', { reason: '个股代码须六位' });
+      if (expectedDate && (!/^\d{4}-\d{2}-\d{2}$/.test(expectedDate) ||
+          new Date(expectedDate + 'T00:00:00Z').toISOString().slice(0, 10) !== expectedDate))
+        return done('rejected', { reason: 'expectedDate 非法日历日' });
       if (typeof poolId !== 'string' || !poolId)
         return done('rejected', { reason: '股票池标识必填' });
       for (const step of STEPS) {
@@ -79,7 +91,7 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
           { reason: '已被新一轮驱动取代，旧结果不覆盖' });
         try {
         if (payload == null || typeof payload !== 'object' ||
-            Array.isArray(payload) || payload.ok === false || payload.ok === 0 || ['false','0','no'].includes(String(payload.ok).trim().toLowerCase()) || payload.error ||
+            Array.isArray(payload) || isRejectedOk(payload) || payload.error ||
             payload.locked || payload.stale) {
           const st = payload?.locked ? 'locked'
             : payload?.stale ? 'stale'
@@ -140,10 +152,14 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
             return done('cross-stock', { at: step.id, reason: 'K线内含异股 bar' });
           }
           if (bars.some(b => !b || typeof b !== 'object' ||
-              !fin(b.close) || b.close <= 0)) {
+              !fin(b.close) || b.close <= 0 || !fin(b.open) || b.open <= 0 ||
+              !fin(b.high) || b.high <= 0 || !fin(b.low) || b.low <= 0 ||
+              !fin(b.volume) || b.volume < 0 ||
+              (b.date && (!/^\d{4}-\d{2}-\d{2}/.test(String(b.date)) ||
+                new Date(String(b.date).slice(0,10) + 'T00:00:00Z').toISOString().slice(0,10) !== String(b.date).slice(0,10))))) {
             steps.push({ id: step.id, status: 'invalid' });
             return done('invalid', { at: step.id,
-              reason: 'K线含非有限/非正收盘，不显正常' });
+              reason: 'K线OHLCV缺失/非正或日期非法，不显正常' });
           }
           if (bars.some(b => (fin(b.high)&&fin(b.low)&&b.high<b.low)||
               (fin(b.volume)&&b.volume<0)||
@@ -187,14 +203,15 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
           }
           if (step.id === 'evidence') {
             const basis = payload.basis ?? payload.evidence ?? payload.reasons;
-            const meaningful = v => (typeof v === 'string' && v.trim().length > 0) ||
+            const negative = t => /未判定|无证据|证据不足|缺失|missing|unknown|n\/a/i.test(t);
+            const meaningful = v => (typeof v === 'string' && v.trim().length > 0 && !negative(v)) ||
               (typeof v === 'number' && Number.isFinite(v)) || v === true ||
               (Array.isArray(v) && v.some(meaningful)) ||
               (v && typeof v === 'object' && Object.values(v).some(meaningful));
             const hasBasis = (Array.isArray(basis) && basis.some(meaningful)) ||
               (basis && typeof basis === 'object' && !Array.isArray(basis) &&
                 Object.values(basis).some(meaningful)) ||
-              (typeof basis === 'string' && basis.trim().length > 0);
+              (typeof basis === 'string' && basis.trim().length > 0 && !negative(basis));
             if (!hasBasis) {
               steps.push({ id: step.id, status: 'missing' });
               return done('missing', { at: step.id,
@@ -237,8 +254,8 @@ export function dualViewportSimulation(html) {
     desktopMaxWidth: /max-width:\s*1120px/.test(css),
     tableScrollWrap: /overflow-x:\s*auto/.test(css),
   };
-  const fixedWide = [...css.matchAll(/(?:^|[;{])\s*(?:min-)?width:\s*(\d{3,})px/g)]
-    .map(m => Number(m[1])).filter(w => w > 1440);
+  const fixedWide = [...css.matchAll(/(?:^|[;{])\s*(?:min-)?width:\s*([\d.]+)(px|rem|em)/g)]
+    .map(m => Number(m[1]) * (m[2] === 'px' ? 1 : 16)).filter(w => w > 1440);
   const pass = Object.values(checks).every(Boolean) && fixedWide.length === 0;
   return { pass, checks, fixedWide,
     viewports: [{ name: 'mobile-390', simulated: true },

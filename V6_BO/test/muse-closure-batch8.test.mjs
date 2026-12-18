@@ -11,12 +11,12 @@ test('新浪非法日历日期与fetch错误脱敏',async()=>{
   assert.ok(!r.error.includes('13800138000'));});
 const chain=(bars,basis)=>createCandidateChain({expectedDate:'2026-12-18',fetchers:{simulated:true,
   market:async()=>({date:'2026-12-18'}),pool:async()=>({date:'2026-12-18',members:[{code:'600000'}]}),
-  stock:async()=>({code:'600000',bars}),evidence:async()=>({code:'600000',bars:[{date:'2026-12-18',close:10}],basis})}});
+  stock:async()=>({code:'600000',bars}),evidence:async()=>({code:'600000',bars:[{date:'2026-12-18',open:10,high:11.0,low:9.0,close:10,volume:100}],basis})}});
 test('K线OHLC矛盾/重复日期/空依据不走通',async()=>{
   assert.equal((await chain([{date:'2026-12-18',close:10,open:99,high:9,low:11,volume:-5}],['x']).run({poolId:'p',code:'600000'})).status,'invalid');
-  assert.equal((await chain([{date:'2026-12-18',close:10},{date:'2026-12-18',close:10}],['x']).run({poolId:'p',code:'600000'})).status,'invalid');
-  assert.equal((await chain([{date:'2026-12-18',close:10}],['   ']).run({poolId:'p',code:'600000'})).status,'missing');
-  assert.equal((await chain([{date:'2026-12-18',close:10}],{a:null}).run({poolId:'p',code:'600000'})).status,'missing');});
+  assert.equal((await chain([{date:'2026-12-18',open:10,high:11.0,low:9.0,close:10,volume:100},{date:'2026-12-18',open:10,high:11.0,low:9.0,close:10,volume:100}],['x']).run({poolId:'p',code:'600000'})).status,'invalid');
+  assert.equal((await chain([{date:'2026-12-18',open:10,high:11.0,low:9.0,close:10,volume:100}],['   ']).run({poolId:'p',code:'600000'})).status,'missing');
+  assert.equal((await chain([{date:'2026-12-18',open:10,high:11.0,low:9.0,close:10,volume:100}],{a:null}).run({poolId:'p',code:'600000'})).status,'missing');});
 test('双端min-width超宽伪造拦截',()=>{
   const html=`<meta name="viewport" content="width=device-width,viewport-fit=cover"><style>body{overflow-x:hidden;min-height:44px;max-width:1120px}.t{overflow-x:auto;min-width:2000px}@media(max-width:640px){}</style>`;
   assert.equal(dualViewportSimulation(html).pass,false);});

@@ -693,10 +693,10 @@ $('btnCard').onclick = () => {
       pool: async () => ({ ok: true, poolId: 'sim-pool',
         members: [{ code: '600000' }] }),
       stock: async () => ({ ok: true, code: '600000',
-        bars: [{ date: '2026-12-18', close: 10.41 }] }),
+        bars: [{ date: '2026-12-18', open: 10.2, high: 10.6, low: 10.1, close: 10.41, volume: 1000 }] }),
       evidence: async () => ({ ok: true, code: '600000',
         basis: [{ rule: '十四条件', verdict: '未判定' }],
-        bars: [{ date: '2026-12-18', close: 10.41 }] }) } })
+        bars: [{ date: '2026-12-18', open: 10.2, high: 10.6, low: 10.1, close: 10.41, volume: 1000 }] }) } })
     .run({ poolId: 'sim-pool', code: '600000' });
   const sinaSim = parseSinaQuote('hq_str_sh600000="' +
     ['模拟', '10', '9', '10', '8', '11', '0', '0', '-5', '-100',

@@ -15,10 +15,10 @@ const okFetchers = () => ({
   pool: async () => ({ ok: true, poolId: 'p1', date: '2026-12-18',
     members: [{ code: '600000' }] }),
   stock: async () => ({ ok: true, code: '600000',
-    bars: [{ date: '2026-12-18', close: 10.41 }] }),
+    bars: [{ date: '2026-12-18', open: 10.41, high: 11.41, low: 9.41, close: 10.41, volume: 100 }] }),
   evidence: async () => ({ ok: true, code: '600000',
     basis: [{ rule: '十四条件', verdict: '未判定' }],
-    bars: [{ date: '2026-12-18', close: 10.41 }] }),
+    bars: [{ date: '2026-12-18', open: 10.41, high: 11.41, low: 9.41, close: 10.41, volume: 100 }] }),
 });
 const run = patch => createCandidateChain({ role: 'view',
   expectedDate: '2026-12-18', fetchers: { ...okFetchers(), ...patch } })
@@ -85,15 +85,15 @@ test('空市场/无日期池回包不走通整链', async () => {
 });
 
 test('K线未来bar/倒序/无日期bar不放行', async () => {
-  const bars = d => [{ date: d, close: 10 }, { date: '2026-12-18', close: 10 }];
+  const bars = d => [{ date: d, open:10, high:11, low:9, close: 10, volume:100 }, { date: '2026-12-18', open: 10, high: 11.0, low: 9.0, close: 10, volume: 100 }];
   assert.equal((await run({ stock: async () => ({ code: '600000',
     bars: bars('2027-01-01') }) })).status, 'stale');
   assert.equal((await run({ stock: async () => ({ code: '600000',
-    bars: [{ date: '2026-12-17', close: 10 },
-      { date: '2026-12-16', close: 10 },
-      { date: '2026-12-18', close: 10 }] }) })).status, 'invalid');
+    bars: [{ date: '2026-12-17', open: 10, high: 11.0, low: 9.0, close: 10, volume: 100 },
+      { date: '2026-12-16', open: 10, high: 11.0, low: 9.0, close: 10, volume: 100 },
+      { date: '2026-12-18', open: 10, high: 11.0, low: 9.0, close: 10, volume: 100 }] }) })).status, 'invalid');
   assert.equal((await run({ stock: async () => ({ code: '600000',
-    bars: [{ close: 10 }, { date: '2026-12-18', close: 10 }] }) })).status,
+    bars: [{ open:10, high:11, low:9, close: 10, volume:100 }, { date: '2026-12-18', open: 10, high: 11.0, low: 9.0, close: 10, volume: 100 }] }) })).status,
     'missing');
 });
 

@@ -15,10 +15,10 @@ const okFetchers = () => ({
   pool: async () => ({ ok: true, poolId: 'p1', date: '2026-12-18',
     members: [{ code: '600000' }] }),
   stock: async () => ({ ok: true, code: '600000',
-    bars: [{ date: '2026-12-18', close: 10.41 }] }),
+    bars: [{ date: '2026-12-18', open: 10.41, high: 11.41, low: 9.41, close: 10.41, volume: 100 }] }),
   evidence: async () => ({ ok: true, code: '600000',
     basis: [{ rule: '十四条件', verdict: '未判定' }],
-    bars: [{ date: '2026-12-18', close: 10.41 }] }),
+    bars: [{ date: '2026-12-18', open: 10.41, high: 11.41, low: 9.41, close: 10.41, volume: 100 }] }),
 });
 const mk = patch => createCandidateChain({ role: 'view',
   expectedDate: '2026-12-18', fetchers: { ...okFetchers(), ...patch } });
@@ -63,20 +63,20 @@ test('候选链：锁定/过期/串池/旧日期市场池全拦', async () => {
     date: '2026-12-17', members: [{ code: '600000' }] }) })).status, 'stale');
   assert.equal((await run({ evidence: async () => ({ code: '600000',
     locked: true, basis: [1],
-    bars: [{ date: '2026-12-18', close: 10 }] }) })).status, 'locked');
+    bars: [{ date: '2026-12-18', open: 10, high: 11.0, low: 9.0, close: 10, volume: 100 }] }) })).status, 'locked');
 });
 
 test('候选链：无日期/负价/无判断依据不走通，完整链仍partial-ok', async () => {
   assert.equal((await run({ stock: async () => ({ code: '600000',
-    bars: [{ close: 10 }] }) })).status, 'missing');
+    bars: [{ open:10, high:11, low:9, close: 10, volume:100 }] }) })).status, 'missing');
   assert.equal((await run({ stock: async () => ({ code: '600000',
     bars: [{ date: '2026-12-18', close: -5 }] }) })).status, 'invalid');
   assert.equal((await run({ stock: async () => ({ code: '600000',
-    bars: [{ date: '2026-12-18', close: 0 }] }) })).status, 'invalid');
+    bars: [{ date: '2026-12-18', open: 0, high: 1.0, low: -1.0, close: 0, volume: 100 }] }) })).status, 'invalid');
   assert.equal((await run({ evidence: async () => ({ code: '600000',
-    bars: [{ date: '2026-12-18', close: 10 }] }) })).status, 'missing');
+    bars: [{ date: '2026-12-18', open: 10, high: 11.0, low: 9.0, close: 10, volume: 100 }] }) })).status, 'missing');
   assert.equal((await run({ evidence: async () => ({ code: '600000',
-    basis: [], bars: [{ date: '2026-12-18', close: 10 }] }) })).status, 'missing');
+    basis: [], bars: [{ date: '2026-12-18', open: 10, high: 11.0, low: 9.0, close: 10, volume: 100 }] }) })).status, 'missing');
   const ok = await run({});
   assert.equal(ok.status, 'partial-ok');
   assert.equal(ok.countsAsReal, false);
@@ -113,7 +113,7 @@ test('复攻变体：locked/ok字符串、basis空项、getter抛错不放行不
   assert.equal((await run({ market: async () =>
     ({ ok: 'false' }) })).status, 'rejected');
   assert.equal((await run({ evidence: async () => ({ code: '600000',
-    basis: [null], bars: [{ date: '2026-12-18', close: 10 }] }) })).status,
+    basis: [null], bars: [{ date: '2026-12-18', open: 10, high: 11.0, low: 9.0, close: 10, volume: 100 }] }) })).status,
     'missing');
   assert.equal((await run({ market: async () =>
     ({ get locked() { throw new Error('boom'); } }) })).status, 'error');

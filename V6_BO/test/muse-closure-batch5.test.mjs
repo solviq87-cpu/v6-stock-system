@@ -8,10 +8,10 @@ const okFetchers = () => ({
   market: async () => ({ ok: true, date: '2026-12-18', summary: 'm' }),
   pool: async () => ({ ok: true, date: '2026-12-18', members: [{ code: '600000' }] }),
   stock: async () => ({ ok: true, code: '600000',
-    bars: [{ date: '2026-12-18', close: 10.41 }] }),
+    bars: [{ date: '2026-12-18', open: 10.41, high: 11.41, low: 9.41, close: 10.41, volume: 100 }] }),
   evidence: async () => ({ ok: true, code: '600000',
     basis: [{ rule: '十四条件', verdict: '未判定' }],
-    bars: [{ date: '2026-12-18', close: 10.41 }] }),
+    bars: [{ date: '2026-12-18', open: 10.41, high: 11.41, low: 9.41, close: 10.41, volume: 100 }] }),
 });
 
 test('无证据卡状态机：缺失/拒绝/锁定/过期不显正常，未知角色拒绝', () => {
@@ -39,13 +39,13 @@ test('红方反例：串股/不在池/旧行情/空K线/失败/未注入全拦',
   const mk = patch => createCandidateChain({ role: 'view',
     expectedDate: '2026-12-18', fetchers: { ...okFetchers(), ...patch } });
   let r = await mk({ stock: async () => ({ code: '300470',
-    bars: [{ date: '2026-12-18', close: 29 }] }) }).run({ poolId: 'p', code: '600000' });
+    bars: [{ date: '2026-12-18', open: 29, high: 30.0, low: 28.0, close: 29, volume: 100 }] }) }).run({ poolId: 'p', code: '600000' });
   assert.equal(r.status, 'cross-stock');
   r = await mk({ pool: async () => ({ members: [{ code: '000001' }] }) })
     .run({ poolId: 'p', code: '600000' });
   assert.equal(r.status, 'not-in-pool');
   r = await mk({ stock: async () => ({ code: '600000',
-    bars: [{ date: '2026-12-17', close: 10 }] }) }).run({ poolId: 'p', code: '600000' });
+    bars: [{ date: '2026-12-17', open: 10, high: 11.0, low: 9.0, close: 10, volume: 100 }] }) }).run({ poolId: 'p', code: '600000' });
   assert.equal(r.status, 'stale');
   r = await mk({ stock: async () => ({ code: '600000', bars: [] }) })
     .run({ poolId: 'p', code: '600000' });

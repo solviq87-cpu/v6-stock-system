@@ -23,8 +23,13 @@ export function batch4Coverage(){
     note:'仅绑定note有字段名证据者；无证据6卡如实留0待主工程补契约，不虚构'};
 }
 const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
-const isPresent=v=>v!==undefined&&v!==null&&v!==''&&
+const isPresent=v=>v!==undefined&&v!==null&&
+  !(typeof v==='string'&&v.trim()==='')&&
+  !(Array.isArray(v)&&v.length===0)&&
+  !(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===0)&&
   !(typeof v==='number'&&!Number.isFinite(v));
+export const isRejectedOk=p=>'ok' in p&&!(p.ok===true||p.ok===1||
+  ['true','1','yes','ok'].includes(String(p.ok).trim().toLowerCase()));
 export function validateBoundCard(cardId,payload){
  try{
   const fields=EVIDENCED_BINDINGS[cardId];
@@ -34,7 +39,7 @@ export function validateBoundCard(cardId,payload){
       fields:fields.map(f=>({field:f,status:'missing',value:null}))};
   if(payload.locked) return {cardId,status:'locked',
     error:redactText(payload.error||'locked')};
-  if(payload.ok===false||payload.ok===0||['false','0','no'].includes(String(payload.ok).trim().toLowerCase())||payload.error) return {cardId,status:'rejected',
+  if(isRejectedOk(payload)||payload.error) return {cardId,status:'rejected',
     error:redactText(payload.error||'rejected')};
   const rows=fields.map(f=>{const v=get(payload,f);const present=isPresent(v);
     return {field:f,status:present?'present':'missing',
@@ -57,7 +62,7 @@ export function parseSinaQuote(text,expectedDate){
     const num=i=>{const v=Number(p[i]);return Number.isFinite(v)?v:null;};
     const inconsistent=(num(4)!=null&&num(5)!=null&&num(4)<num(5))||
       [1,2,4,5,8,9].some(i=>num(i)!=null&&num(i)<0)||
-      (num(3)>0&&num(4)>0&&num(5)>0&&(num(3)>num(4)||num(3)<num(5)||(num(1)>0&&(num(1)>num(4)||num(1)<num(5)))))||
+      (num(3)>0&&(!(num(1)>0)||!(num(2)>0)||!(num(4)>0)||!(num(5)>0)||!(num(8)>0)||!(num(9)>0)||num(3)>num(4)||num(3)<num(5)||num(1)>num(4)||num(1)<num(5)))||
       !/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(p[31]||'')||!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(p[30]||'')||new Date(p[30]+'T00:00:00Z').toISOString().slice(0,10)!==p[30];
     out[m[1]]={status:inconsistent?'invalid':!(num(3)>0)?'halted-or-missing':expectedDate&&p[30]!==expectedDate?'stale':'ok',kind:'native',
       open:num(1),prevClose:num(2),price:num(3),high:num(4),low:num(5),
