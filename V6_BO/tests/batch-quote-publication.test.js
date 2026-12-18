@@ -752,3 +752,33 @@ test('private-only quotes are not counted in the shared focus diagnostics',async
  assert.equal(q.eastmoney.requested,1);assert.equal(q.eastmoney.inWindow,1);
  assert.equal(JSON.stringify(q).includes(b),false);
 });
+
+test('sparse repeated monitor receipts recover only verified native observations, in either order',async()=>{
+ const {providerQuoteEvidence}=require('../src/core/quote-observation-view');
+ const code='000001';
+ const empty=quote(code,start,{priceBasis:'unadjusted',speed:null,speedStatus:'missing',volumeRatio:null,fiveMinuteChangePct:null});
+ const fields={...empty,receivedAt:start+20,speed:0,speedStatus:'reported',volumeRatio:1.2,fiveMinuteChangePct:-0.3};
+ for(const rows of [[empty,fields,empty],[fields,empty],[empty,{...empty,speed:0,speedStatus:'reported'},fields]]){
+  const h=harness({now:start+30,primary:async()=>rows});
+  const conflictTicks=[],rejected=new Map();
+  const got=await h.api.fetchBatchSnapshot([code],{monitor:true,rejected,conflictTicks});
+  assert.equal(got.length,1);assert.equal(rejected.size,0);assert.deepEqual(conflictTicks,[]);
+  assert.equal(h.secondaryCalls.length,0);assert.equal(got[0].receivedAt,rows[0].receivedAt);
+  for(const [k,v] of [['speed',0],['volumeRatio',1.2],['fiveMinuteChangePct',-0.3]]){
+    const proof=providerQuoteEvidence(got[0],k,start+30);
+    assert.equal(proof.value,v);assert.equal(proof.source,'eastmoney');
+    assert.equal(proof.supplemented,rows[0]===empty);
+  }
+ }
+ for(const last of [{...fields,speed:0.01},{...fields,volumeRatio:0},{...fields,fiveMinuteChangePct:0}]){
+  const h=harness({now:start+30,primary:async()=>[empty,fields,empty,last],secondary:async()=>[]});
+  const conflictTicks=[],rejected=new Map();
+  assert.equal((await h.api.fetchBatchSnapshot([code],{monitor:true,rejected,conflictTicks})).length,0);
+  assert.equal(rejected.get(code),'conflict');assert.equal(conflictTicks.length,1);
+ }
+ for(const fault of [{fieldIssues:{f11:'string'}},{canTrade:false},{receivedAt:start+31,quoteAt:start+32},{priceBasis:'adjusted'}]){
+  const h=harness({now:start+30,primary:async()=>[{...empty,...fault},fields],secondary:async()=>[]});
+  const got=await h.api.fetchBatchSnapshot([code],{monitor:true});
+  assert(!got[0]?.fieldEvidence?.fiveMinuteChangePct);
+ }
+});

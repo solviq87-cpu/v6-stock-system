@@ -8178,10 +8178,36 @@ async function detailFlow(code) {
   return await detailWithin(em.dedup('detail-flow:'+code,()=>klineFlowOf(code)),1200)||
     {data:null,why:'资金流尚未返回，本次未参与量价判断'};
 }
-async function detailBars(code) {
-  const shared=em.dedup('stock-history:'+code,async()=>{
-    if(isReplica())try{await pullKlineDownstream(code);}catch{}
+async function detailBars(code, historyCursor='') {
+  // An older page is bounded by the first day already served. A current-day
+  // cache miss does not require another upstream lookup for this older range.
+  if(historyCursor){
     const receipt={};
+    const rows=await klineRows(code,1,{cacheOnly:true,retainDated:true,receipt});
+    const history={...receipt.meta?.snapshot,rows};
+    const edge=rows.findIndex(r=>r.date.replaceAll('-','')>=historyCursor);
+    if(edge>0&&history.adjust==='qfq'){
+      const q=require('./src/core/quote-observation-view').klineObservation(history,rows.slice(0,edge),
+        {...receipt.meta,now:Date.now(),expectedCode:code});
+      if(q.learningEligible&&q.securityIdentity==='matched'&&q.dailyBarFinalityUsable)
+        return {rows,meta:receipt.meta,history};
+    }
+  }
+  const shared=em.dedup('stock-history:'+code,async()=>{
+    const receipt={};
+    if(isReplica()){
+      const cached=await klineRows(code,60,{cacheOnly:true,receipt});
+      const {snapshot}=receipt.meta||{};
+      if(cached.length){
+        const {dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyProviderRowsValid}=require('./src/core/kline-source-continuity');
+        const history={...snapshot,rows:cached},observedAt=history.receivedAt;
+        if(history.src&&history.adjust==='qfq'&&dailySecurityIdentity(history,code)==='matched'&&
+           dailyKlineMetadataValid(history,{expectedBasis:'qfq'})&&dailyProviderRowsValid(cached,Date.now())&&
+           [history,...cached].every(bar=>dailyEvidenceAvailable(bar,observedAt)))
+          return {rows:cached,meta:receipt.meta,history};
+      }
+      try{await pullKlineDownstream(code);}catch{}
+    }
     const rows=await klineRows(code,60,{receipt});
     return {rows,meta:receipt.meta||{},history:{...receipt.meta?.snapshot,rows}};
   });
@@ -10057,13 +10083,40 @@ async function pullKlineDownstream(code) {
   _pullKline.busy = true; _pullKline.lastTryAt = now;
   try {
     const r = await _syncGet('/api/kline?code=' + encodeURIComponent(c) + '&n=240');
-    if (!r || !r.ok || !Array.isArray(r.rows) || !r.rows.length) throw new Error((r && r.error) || '线上日K拉取失败');
-    const k = { code: c, name: r.name || stockNameOf(c), rows: r.rows, asOf: r.asOf || ((r.rows[r.rows.length - 1] || {}).date) };
-    klineSet(c, k);                                // 合并进内存 S.klines（与 klineRows 同源）
-    try {
-      if (!fs.existsSync(KLINE_CACHE)) fs.mkdirSync(KLINE_CACHE, { recursive: true });
-      fs.writeFileSync(path.join(KLINE_CACHE, c + '.json'), JSON.stringify(k)); // 写回磁盘，下次直接命中
-    } catch (e) { _klineWriteErr(c, e); }
+    const q=r?.dataQuality,rows=r?.rows,checkedAt=Date.now();
+    if(!r?.ok||r.code!==c||r.period!=='day'||r.priceBasis!=='qfq'||!Array.isArray(rows)||
+       !rows.length||r.n!==rows.length||!q)throw Error('线上日K缺少可核对的原始回执');
+    const last=klineLastDate(rows);
+    if(last!==r.asOf||q.tradeDate!==last||
+       q.mode!=='historical-bars'||q.securityIdentity!=='matched'||q.priceBasis!=='qfq'||
+       q.frequency!=='1d'||q.quoteAt!==null||q.learningEligible!==true||q.dailyBarFinalityUsable!==true||
+       typeof q.source!=='string'||!q.source.trim()) throw Error('线上日K缺少可核对的原始回执');
+    const {dailySecurityIdentity,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid,dailyEvidenceAvailable}=require('./src/core/kline-source-continuity');
+    if(![r,q].every(x=>dailyEvidenceAvailable(x,q.receivedAt)&&dailyKlineMetadataValid(x,{expectedBasis:'qfq'})&&
+       [x.code,x.symbol].every(id=>id==null||id===c)))throw Error('线上日K回执身份、口径或证据状态不符');
+    const k={code:r.code,name:r.name||stockNameOf(c),rows,asOf:last,src:q.source,period:r.period,
+      adjust:q.priceBasis,frequency:q.frequency,receivedAt:q.receivedAt,amountUnit:q.amountUnit,amountMethod:q.amountMethod};
+    if(dailySecurityIdentity(k,c)!=='matched'||!dailyProviderRowsValid(rows,checkedAt)||
+       !dailyKlineResearchEvidenceValid(k,{observedAt:q.receivedAt,now:checkedAt}))
+      throw Error('线上日K身份、时点或日期无法核对');
+    const cf=path.join(KLINE_CACHE,c+'.json');
+    let disk;
+    try{disk=JSON.parse(fs.readFileSync(cf,'utf8'));}catch{}
+    const preservesLocal=[S.klines.get(c),disk].some(prior=>{
+      if(!prior||dailySecurityIdentity(prior,c)==='conflict'||!dailyKlineMetadataValid(prior,{expectedBasis:'qfq'})||
+         !dailyProviderRowsValid(prior.rows,checkedAt)||prior.receivedAt!=null&&
+         (!Number.isSafeInteger(prior.receivedAt)||prior.receivedAt<=0||prior.receivedAt>checkedAt))return false;
+      const day=klineLastDate(prior.rows);
+      return day>last||prior.rows.length>rows.length||day===last&&prior.receivedAt>=q.receivedAt;
+    });
+    if(!preservesLocal){
+      // Do not publish the downloaded snapshot before the disk write succeeds.
+      try{
+        if(!fs.existsSync(KLINE_CACHE))fs.mkdirSync(KLINE_CACHE,{recursive:true});
+      }catch(e){_klineWriteErr(c,e);throw e;}
+      if(!atomicWrite(cf,JSON.stringify(k),e=>_klineWriteErr(c,e)))throw Error('线上日K保存失败');
+      klineSet(c,k);
+    }
     _pullKline.lastOkAt = now; _pullKline.lastOkAtByCode[c] = now; _pullKline.lastErr = '';
   } catch (e) {
     _pullKline.lastErr = String((e && e.message) || e);
@@ -26072,7 +26125,7 @@ function handle(req, res, u, body) {
       try {
         const cursor=require('./src/core/kline-read-pagination').parseCursor(u.searchParams.get('end'));
         if (cursor===null) return json(res,{ok:false,error:'K线历史游标格式无效（YYYYMMDD）'});
-        const {rows,history,meta}=await detailBars(code);
+        const {rows,history,meta}=await detailBars(code,cursor);
         if (!rows.length) return json(res, { ok: false, error: '暂无K线数据（本地缓存与行情接口都没取到）', code });
         // Existing n cap (240) and public route stay unchanged. Historical
         // pagination must find the FIRST bar on/after end, not the first

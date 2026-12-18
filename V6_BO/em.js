@@ -344,7 +344,7 @@ function loadUniverse() {
 
 const EM_PAGE_URL = pn => `${EM}/api/qt/clist/get?pn=${pn}&pz=100&po=1&np=1&fltt=2&invt=2&fid=f20` +
   `&fs=m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23` +
-  `&fields=f12,f14,f2,f3,f5,f6,f8,f15,f16,f17,f18,f20,f21,f22,f26,f62,f184,f124,f10,f11,f66,f69,f72,f75,f78,f81,f84,f87`;
+  `&fields=f12,f13,f14,f2,f3,f5,f6,f8,f15,f16,f17,f18,f20,f21,f22,f26,f62,f184,f124,f10,f11,f66,f69,f72,f75,f78,f81,f84,f87`;
 const EM_PAGES = 60;
 
 // ① 并发抢页：交易时段东财约 50% 随机断连，串行 56 页要 30 秒以上；
@@ -435,7 +435,8 @@ async function fetchAllStocksEM() {
       stream.onBatch(rows,{provider:'eastmoney',startedAt,receivedAt,page:i+1,attemptEndedAt:receivedAt,outcome,
         sourceRows:Array.isArray(j?.data?.diff)?j.data.diff.length:null}):undefined;
     if (Array.isArray(j?.data?.diff) && j.data.diff.length) {
-      const batch=j.data.diff.filter(row=>validCode(row?.f12)).map(row=>normalizeStock(row,{receivedAt}));
+      const batch=j.data.diff.filter(row=>validCode(row?.f12)&&eastmoneyQuoteMarketMatches(row))
+        .map(row=>normalizeStock(row,{receivedAt}));
       const reported=Number(j.data.total);
       if(Number.isSafeInteger(reported)&&reported>0)total=Math.max(total,reported);
       if(!batch.length){if(++consecutiveFailures>=4)stopped=true;return receipt([],'invalid');}
@@ -646,6 +647,15 @@ async function fetchAllStocksTx(base, universeRows = base) {
   });
 }
 
+// Eastmoney encodes Shenzhen and Beijing stocks in the same market namespace.
+// A missing legacy field supplies no independent market witness.
+function eastmoneyQuoteMarketId(code) {
+  return txMarket(code)==='sh'?1:0;
+}
+function eastmoneyQuoteMarketMatches(row) {
+  const expected=eastmoneyQuoteMarketId(row.f12);
+  return row.f13==null||row.f13===expected||row.f13===String(expected);
+}
 function normalizeStock(d, receipt) {
   // Array.map passes an index here; only an explicit receipt object supplies the shared time.
   const receivedAt = receipt?.receivedAt ?? Date.now();
@@ -667,7 +677,7 @@ function normalizeStock(d, receipt) {
   // that basis at ingestion so later radar reviews can freeze the original price.
   const observation = batchQuoteAtPublication({price,quoteSource:'eastmoney',priceBasis:'unadjusted',quoteAt,receivedAt,canTrade:true},receivedAt);
   return {
-    code: d.f12, name: d.f14,
+    code: d.f12, name: d.f14, eastmoneyMarketId:d.f13==null?null:Number(d.f13),
     price, pct: numeric('f3'),
     volume: numeric('f5'), volumeUnit:'lots', amount: numeric('f6'), amountUnit:'CNY', amountMethod:'reported',
     turnover: numeric('f8'),
@@ -1867,6 +1877,27 @@ async function fetchBatchSnapshot(codes) {
   // Permissions expire between wire receipt and aggregate publication.
   // Do not mistake that local revocation for a provider correction.
   const originalFields=evidenceFields.filter(k=>k!=='canTrade'&&k!=='canNotify');
+  // Only the three optional observations have an equivalent raw-field
+  // contract. A missing value is not a correction. Keep the first witness
+  // of each value so a sparse third copy cannot hide either side of a clash.
+  const optionalFields=new Set(['speed','volumeRatio','fiveMinuteChangePct']);
+  const differs=(first,next,key)=>!Object.is(first[key]??null,next[key]??null);
+  const mergeRepeat=(first,next,now)=>{
+    const changed=evidenceFields.filter(k=>differs(first,next,k));
+    if(!changed.length)return first;
+    if(first.quoteSource!=='eastmoney'||changed.some(k=>!optionalFields.has(k)||
+      first[k]!=null&&next[k]!=null))return null;
+    const {supplementQuoteFields,providerQuoteEvidence,quoteUseEligibility,quoteRecordId}=require('./src/core/quote-observation-view');
+    if(!quoteUseEligibility(first,now).canNotify||!quoteUseEligibility(next,now).canNotify||!quoteRecordId(next))return null;
+    const merged=supplementQuoteFields(first,next,now);
+    // A sparse third copy may confirm an earlier supplemented row, but must
+    // never relay a second-hand field or erase a known parsing error.
+    for(const k of changed){
+      const proof=providerQuoteEvidence(merged,k,now);
+      if(!proof||next.fieldIssues?.[proof.field]||k==='speed'&&next.speedStatus==='invalid')return null;
+    }
+    return merged;
+  };
   const noteEndpoint=(row,provider)=>{
     if(!endpoints||provider==='research'||row.quoteSource!==provider||
        !['recent-unverified','stale'].includes(row.quoteFreshness)||
@@ -1874,13 +1905,20 @@ async function fetchBatchSnapshot(codes) {
     const {code,quoteAt}=row,key=provider+'|'+code+'|'+quoteAt;
     const prior=endpoints.get(key);
     if(prior===null)return;
-    if(conflictOf(row)||prior&&originalFields.some(k=>!Object.is(row[k]??null,prior[k]??null))){
+    if(conflictOf(row)||prior&&originalFields.some(k=>{
+      if(provider!=='eastmoney'||!optionalFields.has(k))return differs(prior.first,row,k);
+      if(row[k]==null)return false;
+      const previous=prior.witnesses.get(k);
+      if(!previous){prior.witnesses.set(k,row);return false;}
+      return differs(previous,row,k);
+    })){
       if(Array.isArray(conflictTicks))conflictTicks.push({code,quoteAt,quoteSource:provider});
       // Retain same-source contradictions even if aggregation has just
       // moved both copies outside the window. A later valid tick still wins.
       if(quality?.[provider]?.has(code))reject(row,true,provider);
       endpoints.set(key,null);
-    }else if(!prior)endpoints.set(key,row);
+    }else if(!prior)endpoints.set(key,{first:row,witnesses:new Map(
+      [...optionalFields].filter(k=>row[k]!=null).map(k=>[k,row]))});
   };
   const collect = (rows, wanted, now, provider) => {
     if (!Array.isArray(rows)) return;
@@ -1896,10 +1934,13 @@ async function fetchBatchSnapshot(codes) {
       if (provider === 'research') Object.assign(current,{canTrade:false,canNotify:false,verifiedLive:false,canTrain:false});
       const prior = observations.get(row.code);
       if (!prior || current.quoteAt > prior.row.quoteAt) observations.set(row.code, {row:current,blocked,original:row});
-      else if (current.quoteAt === prior.row.quoteAt &&
-          (blocked || current.quoteSource !== prior.row.quoteSource || evidenceFields.some(k => !Object.is(current[k] ?? null, prior.row[k] ?? null)))) {
-        prior.blocked = prior.contradiction = true;
-        prior.other??=current;
+      else if (current.quoteAt === prior.row.quoteAt) {
+        const merged=blocked||current.quoteSource!==prior.row.quoteSource?null:mergeRepeat(prior.row,current,now);
+        if(merged&&!prior.blocked)prior.row=merged;
+        else if(!merged){
+          prior.blocked = prior.contradiction = true;
+          prior.other??=current;
+        }
       }
     }
     for (const [code, result] of observations) {
@@ -2169,9 +2210,10 @@ function batchQuoteWarn(provider, codes, reason) {
 async function fetchBatchSnapshotEM(codes) {
   // Member order is a consumer presentation choice, not a different supplier
   // quote contract. Keep the outer caller's order while sharing one wire read.
-  const secids = [...new Set(codes)].sort().map(c => (c.startsWith('6') || c.startsWith('9') && !c.startsWith('92')) ? `1.${c}` : `0.${c}`).join(',');
+  const requested = new Set(codes);
+  const secids = [...requested].sort().map(c => `${eastmoneyQuoteMarketId(c)}.${c}`).join(',');
   const u = `${EM}/api/qt/ulist.np/get?secids=${secids}&fltt=2&invt=2&np=1` +
-    `&fields=f12,f14,f2,f3,f5,f6,f8,f15,f16,f17,f18,f20,f21,f22,f62,f66,f184,f124,f10,f11,f69,f72,f75,f78,f81,f84,f87`;
+    `&fields=f12,f13,f14,f2,f3,f5,f6,f8,f15,f16,f17,f18,f20,f21,f22,f62,f66,f184,f124,f10,f11,f69,f72,f75,f78,f81,f84,f87`;
   // 普通传输故障可试现有 curl；限制响应直接退出，不切换传输。
   const {data, receivedAt} = await dedup('em-batch-quote|' + u, async () => {
     let j = null;
@@ -2189,7 +2231,8 @@ async function fetchBatchSnapshotEM(codes) {
     if (!Array.isArray(j.data.diff)) throw new Error('Eastmoney batch quote shape unavailable');
     return {data:j.data.diff, receivedAt:Date.now()};
   });
-  return data.filter(d => d && typeof d.f12 === 'string' && /^\d{6}$/.test(d.f12)).map(d=>normalizeStock(d,{receivedAt}));
+  return data.filter(d => typeof d?.f12==='string'&&/^\d{6}$/.test(d.f12)&&requested.has(d.f12)&&eastmoneyQuoteMarketMatches(d))
+    .map(d=>normalizeStock(d,{receivedAt}));
 }
 
 // 个股资金流历史（日K级），返回最近 n 天主力净流入
@@ -2635,8 +2678,13 @@ async function fetchBatchSnapshotTx(codes) {
         if (!wanted.has(m[1]) || m[0].slice(2, 4) !== txMarket(m[1]) || f.length < 46 || f[2] !== m[1]) continue;
         const price = observedFlowNumber(f[3]);
         if (price === null || price <= 0) continue;
-        const scaled = (value, factor = 1) => {
-          const number = observedFlowNumber(value), result = number === null ? null : number * factor;
+        const scaled = (value, places = 0) => {
+          const number = observedFlowNumber(value);
+          if(number===null||places===0)return number;
+          // Move the decimal point in the wire text before converting units.
+          // Multiplying a binary float can invent a cross-provider discrepancy.
+          const [significand,exponent='0']=value.trim().split(/e/i);
+          const result=Number(`${significand}e${Number(exponent)+places}`);
           return Number.isFinite(result) ? result : null;
         };
         let quoteAt = null;
@@ -2648,9 +2696,9 @@ async function fetchBatchSnapshotTx(codes) {
           canNotify:quoteFreshness==='recent-unverified',
           code: m[1], name: f[1], price, pct: scaled(f[32]),
           volume: scaled(f[6]), volumeUnit:require('./src/core/public-market').tencentVolumeUnit(m[1]),
-          amount: scaled(f[37], 1e4), amountUnit:'CNY', amountMethod:'reported', turnover: scaled(f[38]),
+          amount: scaled(f[37], 4), amountUnit:'CNY', amountMethod:'reported', turnover: scaled(f[38]),
           high: scaled(f[33]), low: scaled(f[34]), open: scaled(f[5]), preClose: scaled(f[4]),
-          mktcap: scaled(f[45], 1e8), floatCap: scaled(f[44], 1e8),
+          mktcap: scaled(f[45], 8), floatCap: scaled(f[44], 8),
           speed: null, speedStatus:"no-verified-field", listedDate: null, mainInflow: null, mainPct: null
         });
       }

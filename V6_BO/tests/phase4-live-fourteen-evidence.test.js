@@ -218,6 +218,23 @@ test('post-close analysis binds its exact daily receipt and cannot feed a scan o
  const poolEvidence={source:'em',scope:'eastmoney-limit-up-pool',tradeDate:date,requestedDay:date,receivedAt,reportedCount:1,returnedCount:1,uniqueCount:1};
  const board=raw({price:11,receivedAt,poolEvidence,canTrade:false,canNotify:false,heldRecord:true,limitUpCount:2});
  const meta={tradeDate:date,source:'eastmoney',receivedAt,totalCount:1,providerComplete:true,status:'retained'};
+ // A later day's original price is never a substitute for the closing
+ // quote. Only individually evidenced inputs can be inspected, never a verdict.
+ const next=at('10:00:00')+86400000;
+ const nextQuote={...quote,tradeDate:'2026-11-27',quoteAt:next,receivedAt:next+20,floatCap:7e9,price:20};
+ nextQuote.quoteRecordId=require('../src/core/quote-observation-view').quoteRecordId(nextQuote);
+ const previousInputs=(q=nextQuote,b=board)=>gate.closeReview(code,'今日名称',history,q,next+40,{meta,rows:[b]});
+ const partial=previousInputs();
+ assert.equal(partial.status,'unavailable');assert.equal(partial.canNotify,false);
+ const facts=partial.archivedInputs;
+ assert.equal(facts.items.length,14);assert.equal(facts.board.limitUpCount,2);assert.equal(facts.items[10].val,2);
+ assert.equal(facts.items[0].unknown,true);assert.equal(facts.items[1].unknown,true);
+ assert.equal(facts.tradeDate,date);assert.equal(facts.receivedAt,history.receivedAt);
+ for(const k of ['hits','pass','verdict','canTrain','price'])assert.equal(Object.hasOwn(facts,k),false);
+ for(const patch of [{price:99},{code:'600002'},{quoteAt:next+100},{sourceConflict:true}])
+  assert.equal(previousInputs({...nextQuote,...patch}).archivedInputs,undefined);
+ for(const patch of [{price:12},{code:'600002'},{receivedAt:next},{name:''},{sourceConflict:true}])
+  assert.equal(previousInputs(nextQuote,{...board,...patch}).archivedInputs,undefined);
  const boardReview=(changes={},other={})=>review({},{},{rows:[{...board,...changes}],meta,...other});
  const full=boardReview();
  assert.equal(full.board.retained,true);assert.equal(full.items[8].ok,false);assert.equal(full.items[8].unknown,undefined);

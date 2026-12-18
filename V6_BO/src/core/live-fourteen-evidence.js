@@ -193,6 +193,29 @@ function closeReview(code,name,history,quote,now,archive){
     !['em','tx','ths'].includes(quality.source)||chinaDay(quality.receivedAt)!==date||
     quality.receivedAt<Date.parse(date+'T15:10:00+08:00'))
    return unavailable('日线来源、接收日或定稿状态待核验');
+ // The live snapshot may already belong to the next session. Keep the
+ // original review unavailable. Only disclose separately attributable inputs
+ // from the aligned, finalized daily archive and the original limit-up pool.
+ // Do not copy the new day's price, float cap, name, theme or volume here.
+ if(quote?.code===code&&day(quote.tradeDate)>date&&originalQuote(quote,quote.tradeDate,now)&&
+    quote.quoteRecordId&&quoteRecordId(quote)===quote.quoteRecordId){
+   const board=archivedBoard(code,date,last.close,archive,now);
+   const archivedName=board&&archive.rows.find(r=>r.code===code)?.name;
+   if(board&&typeof archivedName==='string'&&archivedName.trim()){
+    const {limitUpCount,breakCount,sealAmount,amount,receivedAt}=board;
+    const stock={code,name:archivedName,limitUpCount,breakCount,sealAmount,amount};
+    const profitRatio=require('../../analysis').calcProfitRatio(rows);
+    const {items,evaluatorVersion}=require('../../myrules').evaluateOne({stock,rows,profitRatio});
+    const result=unavailable('当前报价与归档日线跨日，缺少同日原始收盘报价，未作整套判定。');
+    // No pass, hit count or selection grant. A newly added rule must be
+    // reviewed before it can contribute an independent archived fact.
+    if(items.length!==14||items.some(i=>!i.unknown&&![3,4,9,10,11,13].includes(i.i)))return result;
+    result.archivedInputs={code,tradeDate:date,source:quality.source,receivedAt:quality.receivedAt,
+      priceBasis:'qfq',evaluatedAt:now,evaluatorVersion,items,
+      board:{code,tradeDate:date,source:board.source,receivedAt,limitUpCount,breakCount,sealAmount,amount,price:board.price}};
+    return result;
+   }
+ }
  // A history downloaded later must come through the explicitly dated
  // close-only projection. Never backdate a newer history to the quote.
  const later=quote?.closeReview;

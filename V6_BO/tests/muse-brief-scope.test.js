@@ -907,3 +907,41 @@ test('THS pool estimates retain the original clocks, never promote an old alias 
  assert.doesNotMatch(html,/82%|82,720|82720/);
  assert.doesNotMatch(poolJudgement({...row,providerTradeDate:'2026-11-03'}),/6\.3%/);
 });
+
+test('C38 and C06 keep the five-minute calculation distinct and bound to the same security, clock and basis',()=>{
+ const baseAt=Date.parse('2026-12-17T10:00:00+08:00'),quoteAt=baseAt+300000;
+ const row={code:'000001',kind:'computed-300s',value:0,windowMs:300000,source:'tencent',baseAt,basePrice:10,
+  baseReceivedAt:baseAt+100,quoteAt,price:10,receivedAt:quoteAt+800,computedAt:quoteAt+900,
+  unit:'percent',priceBasis:'unadjusted',baseRecordId:'first',recordId:'last',canNotify:false,canTrade:false};
+ const read=batchReceiptReadout(null).minuteSpeedReadout;
+ const render=(patch={},code=row.code,at=quoteAt+1000)=>read({marketClock:{day:'2026-12-17',trading:true},
+  fastStockMoves:{fiveMinuteReturns:[{...row,...patch}] }},code,at);
+ assert.match(render(),/尚无可核对的同日精确 60 秒端点/);
+ assert.match(render(),/5 分钟涨幅.*f11.*000001 · 0%/);
+ assert.match(render({},row.code,quoteAt+15001),/历史观察 · 非实时/);
+ assert.doesNotMatch(render({},'600000'),/000001 ·/);
+ for(const patch of [{windowMs:60000},{kind:'computed-60s'},{baseAt:baseAt-1},{priceBasis:'qfq'},
+  {receivedAt:quoteAt-1},{unit:'ratio'},{value:1.2},{canTrade:true},{canNotify:true}]){
+  assert.doesNotMatch(render(patch),/000001 ·/);
+ }
+});
+
+test('a next-day display exposes only aligned historical rule inputs with no whole-stock verdict',()=>{
+ const day='2026-12-17',time=Date.parse(day+'T15:30:00+08:00'),later=Date.parse('2026-12-18T10:00:00+08:00');
+ const code='000586',q={code,tradeDate:'2026-12-18',quoteAt:later,receivedAt:later+100,quoteRecordId:'today'};
+ const chart={code,period:'day',priceBasis:'qfq',asOf:day,rows:[{close:10}],dataQuality:{securityIdentity:'matched',source:'tx',receivedAt:time,learningEligible:true,dailyBarFinalityUsable:true}};
+ const items=Array.from({length:14},(_,i)=>({i:i+1,name:'条件'+(i+1),note:'<b>原始说明',unknown:i!==10,ok:i===10,val:i===10?2:null}));
+ const inputs={items,code,tradeDate:day,source:'tx',receivedAt:time,priceBasis:'qfq',evaluatedAt:later+200,
+  board:{source:'eastmoney',code,tradeDate:day,receivedAt:time,limitUpCount:2,price:10}};
+ const {closedRulesPanel}=poolRenderers(later+500);
+ const show=(patch={},extra={})=>closedRulesPanel(code,{code,currentQuote:q,historyThrough:day,historyReceivedAt:time,
+  historySource:'tx',fourteenReview:{status:'unavailable',reason:'缺收盘报价',canTrade:false,canNotify:false,canTrain:false,
+  retrospective:true,archivedInputs:{...inputs,...patch}},...extra},chart);
+ assert.match(show(),/十四项输入 · 1 项有独立依据/);assert.match(show(),/11 · 条件11 · 单项满足/);
+ assert.doesNotMatch(show(),/复算判定|符合体系|<b>原始说明/);
+ for(const x of [{code:'600000'},{tradeDate:q.tradeDate},{receivedAt:time+1},{board:{...inputs.board,price:12}},
+   {items:items.slice(1)},{items:[{...items[0],unknown:false},...items.slice(1)]}]){
+  assert.equal(show(x),'缺收盘报价');
+ }
+ assert.equal(show({},{currentQuote:{...q,receivedAt:later+1500}}),'缺收盘报价');
+});

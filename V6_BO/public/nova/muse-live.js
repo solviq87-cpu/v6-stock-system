@@ -1443,7 +1443,35 @@ function sameAnalysisHistory(code,d,chart){
 function closedRulesPanel(code,d,chart){
  const r=d?.fourteenReview,q=d?.currentQuote;
  if(d?.quoteReview?.status==='conflict')return '报价冲突，未采用复算结果。';
- if(!r||r.status!=='available')return text(r?.reason||'缺少可核验的同日收盘报价或日线，未复算。');
+ if(!r||r.status!=='available'){
+  const reason=text(r?.reason||'缺少可核验的同日收盘报价或日线，未复算。');
+  const a=r?.archivedInputs,b=a?.board,meta=chart?.dataQuality;
+  if(!a||r.status!=='unavailable'||!sameAnalysisHistory(code,d,chart)||r.retrospective!==true||
+     r.canTrade!==false||r.canNotify!==false||r.canTrain!==false||a.code!==code||a.tradeDate!==chart.asOf||
+     a.source!==meta.source||a.receivedAt!==meta.receivedAt||a.priceBasis!=='qfq'||meta.learningEligible!==true||
+     !Number.isSafeInteger(a.evaluatedAt)||a.evaluatedAt>Date.now()||a.receivedAt>a.evaluatedAt||
+     !q||q.code!==code||!q.quoteRecordId||!(q.tradeDate>a.tradeDate)||stamp(q.quoteAt).slice(0,10)!==q.tradeDate||
+     !Number.isSafeInteger(q.quoteAt)||!Number.isSafeInteger(q.receivedAt)||q.receivedAt<q.quoteAt||q.receivedAt>a.evaluatedAt||
+     meta.dailyBarFinalityUsable!==true||stamp(a.receivedAt).slice(0,10)!==a.tradeDate||
+     b?.source!=='eastmoney'||b.code!==code||b.tradeDate!==a.tradeDate||!Number.isSafeInteger(b.receivedAt)||
+     stamp(b.receivedAt).slice(0,10)!==a.tradeDate||b.receivedAt<Date.parse(a.tradeDate+'T15:00:00+08:00')||
+     b.receivedAt>a.evaluatedAt||!Number.isFinite(b.price)||b.price!==chart.rows?.at(-1)?.close||
+     !Array.isArray(a.items)||a.items.length!==14||
+     a.items.some((v,i)=>v?.i!==i+1||typeof v.name!=='string'||typeof v.ok!=='boolean'||
+       (v.unknown===true?v.ok:![3,4,9,10,11,13].includes(v.i))))return reason;
+  const ix9=a.items[8],ix11=a.items[10];
+  if(!ix9.unknown&&(ix9.val?.lb!==b.limitUpCount||ix9.val?.brk!==b.breakCount)||
+     !ix11.unknown&&ix11.val!==b.limitUpCount)return reason;
+  const format=v=>v==null?'未知':typeof v==='object'?Object.entries(v).map(([k,x])=>text(k)+' '+text(x)).join(' · '):text(v);
+  return '<p>'+reason+'</p><details class="rule-proof"><summary>仅核对 '+text(a.tradeDate)+' 的十四项输入 · '+
+   a.items.filter(x=>!x.unknown).length+' 项有独立依据</summary>'+
+   kv([['日线来源',text(a.source)+' · 前复权'],['日线接收',stamp(a.receivedAt)],['东财涨停池接收',stamp(b.receivedAt)],
+    ['开板次数',num(b.breakCount)],['连板数',num(b.limitUpCount)],['封单金额',num(b.sealAmount,' 元')],
+    ['成交金额',num(b.amount,' 元')],['规则版本',text(a.evaluatorVersion)],['核对时点',stamp(a.evaluatedAt)]])+
+   a.items.map(v=>'<p><b>'+v.i+' · '+text(v.name)+' · '+(v.unknown?'未判定':v.ok?'单项满足':'单项不满足')+
+    '</b><br>'+text(v.note)+'<br>原始值 '+format(v.val)+'</p>').join('')+
+   '<p>第 9、11 条按当日涨停池核对，其余有据项按当日前复权日线计算。未使用后一天的报价或市值，不用于筛选、通知或学习。</p></details>';
+ }
  if(!sameAnalysisHistory(code,d,chart)||r.code!==code||q?.code!==code||r.retrospective!==true||
     r.canTrade!==false||r.canNotify!==false||r.canTrain!==false||r.historyPriceBasis!=='qfq'||
     !q.quoteRecordId||q.quoteRecordId!==r.quoteRecordId||r.quoteAt!==q.quoteAt||r.receivedAt!==q.receivedAt||
@@ -1827,17 +1855,28 @@ function minuteSpeedReadout(s,code=null,now=Date.now()){
  const hasText=v=>typeof v==='string'&&v.trim().length>0;
  const instant=t=>Number.isSafeInteger(t)&&t>0&&t<=now;
  const sameDay=t=>instant(t)&&stamp(t).slice(0,10)===day;
- const rows=Array.isArray(data?.minuteSpeeds)?data.minuteSpeeds.filter(r=>{
-  if(!valid(r?.code)||code&&r.code!==code||r.kind!=='computed-60s'||r.windowMs!==60000||
+ // Use the source clock and the uninterrupted A-share trading window.
+ const session=t=>{
+  const clock=new Date(t+28800000).toISOString().slice(11,23);
+  if(clock>='09:30:00.000'&&clock<='11:30:00.000')return 'am';
+  if(clock>='13:00:00.000'&&clock<'14:57:00.000')return 'pm';
+  return null;
+ };
+ function interval(items,windowMs,kind,label,note){
+ const rows=Array.isArray(items)?items.filter(r=>{
+  if(!valid(r?.code)||code&&r.code!==code||r.kind!==kind||r.windowMs!==windowMs||
+     r.priceBasis!=null&&r.priceBasis!=='unadjusted'||r.unit!=null&&r.unit!=='percent'||
+     r.canTrade===true||r.canNotify===true||
      !hasText(r.source)||!hasText(r.baseRecordId)||!hasText(r.recordId)||r.baseRecordId===r.recordId||
-     ![r.baseAt,r.baseReceivedAt,r.quoteAt,r.receivedAt,r.computedAt].every(sameDay)||r.quoteAt-r.baseAt!==60000||
+     ![r.baseAt,r.baseReceivedAt,r.quoteAt,r.receivedAt,r.computedAt].every(sameDay)||r.quoteAt-r.baseAt!==windowMs||
+     !session(r.baseAt)||session(r.baseAt)!==session(r.quoteAt)||session(r.quoteAt)!==session(r.computedAt)||
      r.baseAt>r.baseReceivedAt||r.baseReceivedAt-r.baseAt>15000||r.baseReceivedAt>=r.receivedAt||
      r.quoteAt>r.receivedAt||r.receivedAt>r.computedAt||r.computedAt-r.quoteAt>15000||
      ![r.basePrice,r.price].every(p=>Number.isFinite(p)&&p>0)||!Number.isFinite(r.value))return false;
   return Math.abs(r.value-(r.price/r.basePrice-1)*100)<=0.00005;
  }):[];
  const precise=t=>stamp(t)+'.'+String(t%1000).padStart(3,'0');
- return '<h4>系统精确 60 秒涨幅</h4><p class="hint">以同源端点价格计算百分比，仅供观察。东财原生 f22 的计算窗口未核实，仍单列原速。</p>'+
+ return '<h4>系统精确 '+label+'涨幅</h4><p class="hint">以同源端点价格计算百分比，仅供观察。'+note+'</p>'+
   (rows.length?rows.map(r=>{
    const end=r.quoteAt+15000, fresh=s.marketClock.trading===true&&now<end;
    return '<details><summary>'+r.code+' · '+num(r.value,'%')+' · <span'+(fresh?' data-minute-speed-expiry="'+end+'"':'')+'>'+
@@ -1845,7 +1884,10 @@ function minuteSpeedReadout(s,code=null,now=Date.now()){
      ['来源',text(r.source)],['起点报价时点',precise(r.baseAt)],['起点价格',num(r.basePrice,' 元')],['起点接收',precise(r.baseReceivedAt)],
      ['末端报价时点',precise(r.quoteAt)],['末端价格',num(r.price,' 元')],['末端接收',precise(r.receivedAt)],['计算时间',precise(r.computedAt)]])+
     '<p style="overflow-wrap:anywhere">起点记录 '+text(r.baseRecordId)+'<br>末端记录 '+text(r.recordId)+'</p></details>';
-  }).join(''):'<p>尚无可核对的同日精确 60 秒端点。</p>');
+  }).join(''):'<p>尚无可核对的同日精确 '+label+'端点。</p>');
+ }
+ return interval(data?.minuteSpeeds,60000,'computed-60s','60 秒','东财原生 f22 的计算窗口未核实，仍单列原速。')+
+  interval(data?.fiveMinuteReturns,300000,'computed-300s','5 分钟','只取相距 300 秒的两笔未复权报价。供应商五分钟涨跌幅 f11 单列，计算结果不触发信号。');
 }
 function acquisitionPanel(){
  const a=state.marketAcquisition;

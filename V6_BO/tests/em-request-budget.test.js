@@ -724,3 +724,47 @@ test('after a verified switch, a quote that ages during fallback uses only the u
  assert.equal(rows.length,2);
  assert(rows.every(x=>x.quoteSource==='eastmoney'&&x.canNotify));
 });
+
+test('Tencent wire money units compare exactly with Eastmoney in yuan',async()=>{
+ const {supplementQuoteFields}=require('../src/core/quote-observation-view');
+ const code='600001';
+ const fields=Array(46).fill('');
+ Object.assign(fields,{2:code,3:'10',6:'100',30:'20261113100000',37:'100.04',44:'1.10e0',45:'1.09'});
+ const h=fixture({respond:()=>({body:`v_sh${code}="${fields.join('~')}";`})});
+ const job=h.api.fetchBatchSnapshotTx([code]);
+ await h.advance(1000);
+ const [tx]=await job;
+ assert.deepEqual([tx.amount,tx.floatCap,tx.mktcap],[1000400,110000000,109000000]);
+ const em={...tx,quoteSource:'eastmoney',speed:0.3,speedStatus:'reported',volumeRatio:1.1,fiveMinuteChangePct:0};
+ const same=supplementQuoteFields(tx,em,epoch+1000);
+ assert.deepEqual([same.speed,same.volumeRatio,same.fiveMinuteChangePct],[0.3,1.1,0]);
+ assert.equal(supplementQuoteFields(tx,{...em,amount:1000400.01},epoch+1000),tx);
+});
+
+test('Eastmoney focused input rejects a same-code wrong market without losing the right stock',async()=>{
+ const raw=(code,f13,f11)=>({f12:code,f13,f2:10,f3:0,f11,f124:epoch/1000});
+ const h=fixture({respond:()=>({body:JSON.stringify({data:{diff:[
+  raw('000001',1,9),raw('000001','0',0),raw('600001',1,-0.1),
+  raw('920001',0,0.2),raw('000002',undefined,0.3),raw('000003',0,0.4)
+ ]}})})});
+ const job=h.api.fetchBatchSnapshot(['000001','600001','920001','000002']);
+ await h.advance(1000);
+ const rows=await job;
+ const request=new URL(h.starts[0].url).searchParams;
+ assert.ok(request.get('fields').split(',').includes('f13'));
+ assert.deepEqual(request.get('secids').split(','),['0.000001','0.000002','1.600001','0.920001']);
+ assert.deepEqual(Array.from(rows,r=>[r.code,r.eastmoneyMarketId,r.fiveMinuteChangePct]),[
+  ['000001',0,0],['600001',1,-0.1],['920001',0,0.2],['000002',null,0.3]
+ ]);
+});
+
+test('Eastmoney market pages isolate a contradictory market before field supplementation',async()=>{
+ const h=fixture(),events=[];
+ const base={f12:'000001',f2:10,f3:0,f124:epoch/1000};
+ h.inject(async()=>({data:{total:1,diff:[{...base,f13:1,f11:9},{...base,f13:0,f11:0}]}}));
+ const job=h.api.fetchAllStocksEM({probeFirst:true,scope:new Set(['000001']),onBatch:rows=>events.push(...rows)});
+ await h.advance(30000);
+ const rows=await job;
+ assert.deepEqual(Array.from(rows,r=>[r.code,r.eastmoneyMarketId,r.fiveMinuteChangePct]),[['000001',0,0]]);
+ assert.deepEqual(events.map(r=>r.fiveMinuteChangePct),[0]);
+});

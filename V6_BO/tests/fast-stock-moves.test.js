@@ -261,3 +261,35 @@ test('a repeated endpoint cannot create another minute pair, and the closing min
  observe(codes,[q(last)],last+500);
  assert.equal(observe(codes,[q(last+60000)],last+60500).minuteSpeeds.length,0);
 });
+
+test('five-minute returns use both exact endpoints, without extending the 60s low or replacing a native field',()=>{
+ for(const price of [98,100,102]){
+  const observe=createFastStockMoves();
+  const run=(ms,p)=>observe(codes,[row(base+ms,p,{priceBasis:'unadjusted',speed:7,fiveMinuteChangePct:9})],base+ms+500);
+  run(0,100);run(10000,70);run(240000,price);
+  const r=run(300000,price);
+  assert.equal(r.count,0);assert.equal(r.windowSeconds,60);
+  assert.equal(r.minuteSpeeds[0].value,0);
+  const [v]=r.fiveMinuteReturns;assert.equal(v.kind,'computed-300s');
+  assert.equal(v.baseAt,base);assert.equal(v.quoteAt,base+300000);assert.equal(v.windowMs,300000);
+  assert(Math.abs(v.value-(price-100))<1e-10);assert.equal(v.recordId,r.minuteSpeeds[0].recordId);
+  assert.notEqual(v.baseRecordId,r.minuteSpeeds[0].baseRecordId);assert.equal(v.canTrade,false);assert.equal(v.canNotify,false);
+  assert.deepEqual(run(300000,price).fiveMinuteReturns,[]);
+ }
+});
+
+test('no synthetic five-minute pair on source/phase gaps, missed endpoints, conflicts or stale data',()=>{
+ const q=(ms,extra)=>row(base+ms,100,{priceBasis:'unadjusted',...extra});
+ for(const value of ['conflict','missing','source','stale','short','long','wrongBasis']){
+  const observe=createFastStockMoves();
+  observe(codes,[q(0)],base+500);
+  if(value==='missing')observe(codes,[],base+15000);
+  const end=value==='short'?299999:value==='long'?300001:300000;
+  const next=q(end,value==='source'?{quoteSource:'eastmoney'}:value==='wrongBasis'?{priceBasis:'qfq'}:{});
+  const conflictTicks=value==='conflict'?[{code:next.code,quoteAt:base,quoteSource:next.quoteSource}]:[];
+  const r=observe(codes,[next],base+end+(value==='stale'?15001:500),{conflictTicks});
+  assert.deepEqual(r.fiveMinuteReturns,[],value);
+ }
+ const observe=createFastStockMoves();
+ for(const t of [at('11:25:05'),at('11:30:05')])assert.deepEqual(observe(codes,[row(t,100,{priceBasis:'unadjusted'})],t+500).fiveMinuteReturns,[]);
+});
