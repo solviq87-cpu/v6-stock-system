@@ -41,3 +41,9 @@
 - L6-024：模拟盘 equity 勾稽、checkedAt 未来冲突、坏日期冲突、无账本不显 initial。
 - L6-063：wash 池路径改回 /api/wash-trend 与注册表一致。
 - 测试 174/174。
+
+## 第三批（三核心）
+- 329语义映射：按交接原文标题逐条映射具体handler，handlerClasses 12→43；路由类按路由+方法核 permissionFor；各 handler 入参解包适配；空载荷全329 missing、executed=0。
+- 306/FD真渲染：预览新增全部235条FD按 route+method 分组取数逐项渲染，写路由不自动调用、权限拒绝如实标注。
+- takeover业务链：K线 validateBars 前置、池 poolState 核验、雷达 radarEvents 去重、持仓 concentration、模拟盘 reconcileLedgers、市场 decisionFresh 15秒核验，均在预览真实查询路径调用。
+- 未解决：329逐条正式验收、306逐条挂载证据、正式入口集成、服务端权限——仍不签收。

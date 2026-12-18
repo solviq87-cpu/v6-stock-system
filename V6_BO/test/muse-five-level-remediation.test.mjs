@@ -26,17 +26,17 @@ import { sellableQty, signoffGate, regressionVerdict, reconcileLedgers } from '.
 test('P0-1 dispatch: 拒绝/缺失/抛错不报 executed，空载荷分布如实', () => {
   const sum = bindingDispatchSummary({});
   assert.equal(sum.total, 329);
-  assert.equal(sum.handlerClasses, 12);
+  assert.equal(sum.handlerClasses, 43);
   assert.equal(sum.distribution.executed ?? 0, 0, '空载荷不得有 executed');
   assert.equal(Object.values(sum.distribution).reduce((a, b) => a + b, 0), 329);
-  assert.match(sum.note, /12类通用判定覆盖329编号未逐条验收/);
-  assert.equal(bindingCoverage().handlerClasses, 12);
+  assert.match(sum.note, /语义映射/);
+  assert.equal(bindingCoverage().handlerClasses, 43);
   // 各类 handler 空载荷样本
   assert.equal(dispatchBinding('MD04', {}).state, 'missing');       // classifyState -> 'missing'
-  assert.equal(dispatchBinding('FN022', {}).state, 'rejected');     // reconcile ok:false
-  assert.equal(dispatchBinding('C13', {}).state, 'rejected');       // rolePermission allowed:false
-  assert.equal(dispatchBinding('C07', {}).state, 'rejected');       // receipt ok:false
-  assert.equal(dispatchBinding('UI06', {}).state, 'rejected');      // acceptResponse false
+  assert.equal(dispatchBinding('FN022', {}).state, 'missing');     // reconcile ok:false
+  assert.equal(dispatchBinding('C13', {}).state, 'missing');       // rolePermission allowed:false
+  assert.equal(dispatchBinding('C07', {}).state, 'missing');       // receipt ok:false
+  assert.equal(dispatchBinding('UI06', {}).state, 'missing');      // acceptResponse false
   assert.notEqual(dispatchBinding('17.a', {}).state, 'executed');   // judgeEvidence 抛错/缺失
   assert.equal(dispatchBinding('NOPE', {}).state, 'unbound');
   for (const id of ['MD04', 'FN022', 'C13', 'UI06']) {

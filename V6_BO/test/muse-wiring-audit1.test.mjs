@@ -32,7 +32,7 @@ test('预览全部查询走layer.api+permissionFor且无死代码',()=>{
  assert.ok(html.includes('EDITB.has(route)'),'bboard EDITB 须真用');
  assert.ok(!html.includes('window.__b'),'bbindall 死代码须删除');
  assert.ok(html.includes('bindingDispatchSummary({})'));
- assert.ok(html.includes('12类通用判定覆盖329编号未逐条验收'));
+ assert.ok(html.includes('语义映射'));
  assert.ok(html.includes("f.route==='/api/opportunity-radar/receiver'"));
  assert.ok(html.includes("f.route==='/api/research/deep/capital-policy'"));
  assert.ok(html.includes('devicesView')&&html.includes('configView')&&html.includes('uiStateView'));
