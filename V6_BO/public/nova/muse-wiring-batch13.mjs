@@ -1,3 +1,4 @@
+import {isSensitiveKey,redactText,maskSensitiveValue,stripSensitive} from './muse-wiring-sensitive.mjs';
 function isMissing(value) {
   return value === undefined || value === null ||
     (typeof value === 'number' && Number.isNaN(value));
@@ -26,7 +27,7 @@ function objectText(value, seen) {
   const parts = Object.entries(value).slice(0, 20)
     .map(([key, item]) => {
       if (isMissing(item)) return '';
-      if (/token|secret|password|otp|ticket|cookie|sharecode|phone|boundPhone/i.test(key)) return `${key}：已绑定（脱敏）`;
+      if (isSensitiveKey(key) && !(typeof item === 'boolean' && /^(has|is)[A-Z_]/.test(key))) return `${key}：${maskSensitiveValue(item)}`;
       const text = objectText(item, seen);
       return text === '' || text === '—' ? '' : `${key}：${text}`;
     })
@@ -36,9 +37,13 @@ function objectText(value, seen) {
   return parts.join('；') || '—';
 }
 
-export function safeText(value) {
+export function safeText(value, keyHint = null) {
+  if (keyHint != null && isSensitiveKey(keyHint) &&
+      !(typeof value === 'boolean' && /^(has|is)[A-Z_]/.test(String(keyHint)))) {
+    return maskSensitiveValue(value);
+  }
   if (isMissing(value)) return '—';
-  if (typeof value !== 'object') return value === '' ? '（空字符串）' : String(value);
+  if (typeof value !== 'object') return value === '' ? '（空字符串）' : redactText(String(value));
   return objectText(value, new WeakSet());
 }
 
@@ -79,14 +84,18 @@ export function fieldView(payload, specs) {
   return (Array.isArray(specs) ? specs : []).map(spec => {
     const value = getPath(source, spec.path);
     const present = value !== undefined && value !== null;
+    const tailKey = String(spec.path ?? '').split('.').pop()?.replace(/\[\]$/, '') ?? null;
+    const sensitive = isSensitiveKey(tailKey) &&
+      !(typeof value === 'boolean' && /^(has|is)[A-Z_]/.test(String(tailKey)));
 
     return {
       id: spec.id,
       path: spec.path,
       label: spec.label,
       present,
-      text: present && value === '' ? '（空字符串）' : safeText(value),
-      value
+      // 不携带原 value：敏感字段只显脱敏标记，其余只给脱敏后文本
+      text: sensitive ? maskSensitiveValue(value)
+        : present && value === '' ? '（空字符串）' : safeText(value),
     };
   });
 }
@@ -285,7 +294,10 @@ export function poolStateView(pool) {
     : (reportedTotal && reportedTotal > 0 ? reportedTotal : 0);
 
   let state;
-  if (
+  if (source.ok === false || source.allowed === false ||
+      (source.error != null && source.error !== '')) {
+    state = 'error';
+  } else if (
     source.snapshotDay !== undefined &&
     source.snapshotDay !== null &&
     source.day !== undefined &&
@@ -311,6 +323,11 @@ export function poolStateView(pool) {
 
   return {
     state,
+    missing: [
+      ...(source.snapshotDay == null && source.day == null ? ['day'] : []),
+      ...(reportedTotal !== null && Array.isArray(source.items) &&
+          reportedTotal !== source.items.length ? ['totalMismatch'] : []),
+    ],
     count: state === 'zeroHit' ? 0 : state === 'hit' ? effectiveCount : null,
     codes: state === 'hit' ? codes : [],
     dupCount,
@@ -341,7 +358,9 @@ function flattenValues(value, output = []) {
 }
 
 export function matchesView(payload) {
-  const source = payload && typeof payload === 'object' ? payload : {};
+  const bad = payload?.ok === false || payload?.allowed === false ||
+    (payload?.error != null && payload?.error !== '');
+  const source = payload && typeof payload === 'object' && !bad ? payload : {};
   const items = [];
   const seenCodes = new Set();
   const hitIds = [];
@@ -362,10 +381,11 @@ export function matchesView(payload) {
 
     const itemHitIds = flattenValues(getPath(item, 'hit[].id')); const itemHitTexts = flattenValues(getPath(item, 'hit[].text'));
     hitIds.push(...itemHitIds);
-    items.push({ ...item, hitIds: itemHitIds, hitTexts: itemHitTexts });
+    items.push({ ...stripSensitive(item), hitIds: itemHitIds, hitTexts: itemHitTexts });
   }
 
   return {
+    state: bad ? 'error' : Array.isArray(source.items) ? (items.length ? 'ready' : 'empty') : 'missing',
     rows: fieldView(source, MATCH_FIELDS),
     items,
     hitIds,
@@ -396,11 +416,15 @@ export function diagView(payload) {
     : null;
 
   return {
-    ok: source.ok,
-    partial,
-    overallError,
-    error: source.error ?? null,
-    financialError: partial ? financialError : null,
+    ok: source.ok === true && !financialError,
+    state: source.allowed === false ? 'permission'
+      : failed ? (partial ? 'partial' : 'error')
+      : source.ok === true ? (financialError ? 'partial' : 'ready')
+      : 'missing',
+    partial: partial || (source.ok === true && !!financialError),
+    overallError: typeof overallError === 'string' ? redactText(overallError) : overallError,
+    error: source.error == null ? null : safeText(source.error),
+    financialError: partial || financialError ? safeText(financialError) : null,
     rows: fieldView(source, DIAG_FIELDS),
     sections: {
       timing: fieldView(source, DIAG_FIELDS.slice(0, 4)),
@@ -460,15 +484,18 @@ export function stateView(payload) {
   const observedDate = dateKey(observedAt);
   const snapshotDate = dateKey(snapshotDay);
 
+  const bad = source.ok === false || source.allowed === false ||
+    (source.error != null && source.error !== '');
   return {
+    state: bad ? 'error' : tradeDay == null ? 'missing' : 'ok',
     rows: fieldView(source, STATE_FIELDS),
     clockSeparation: {
       tradeDay,
       observedAt,
       snapshotDay,
-      stale: observedDate !== null &&
-        snapshotDate !== null &&
-        observedDate !== snapshotDate
+      stale: observedDate === null || snapshotDate === null
+        ? null
+        : observedDate !== snapshotDate
     }
   };
 }
@@ -531,7 +558,9 @@ function timelinessView(source, opts) {
 }
 
 export function fastMovesView(payload, opts = {}) {
-  const source = payload && typeof payload === 'object' ? payload : {};
+  const bad = payload?.ok === false || payload?.allowed === false ||
+    (payload?.error != null && payload?.error !== '');
+  const source = payload && typeof payload === 'object' && !bad ? payload : {};
   const limit = opts.limit;
   const limitValid = Number.isInteger(limit) && limit > 0;
   const deduped = [];
@@ -549,12 +578,13 @@ export function fastMovesView(payload, opts = {}) {
 
     seen.add(key);
     deduped.push({
-      ...item,
+      ...stripSensitive(item),
       rows: fieldView(item, FAST_MOVE_FIELDS)
     });
   }
 
   return {
+    state: bad ? 'error' : Array.isArray(source.items) ? 'ready' : 'missing',
     items: limitValid ? deduped.slice(0, limit) : deduped,
     totalUnique: deduped.length,
     dupCount,

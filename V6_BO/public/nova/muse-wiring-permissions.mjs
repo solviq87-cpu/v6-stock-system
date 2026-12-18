@@ -1,0 +1,86 @@
+// 权限单一真源（cards/runtime/write/preview 共用，禁止各处再抄一份白名单）。
+// 口径：默认拒绝。未知角色/未知路由/未知方法一律拒绝；
+// view 仅白名单读路由且非编辑路由；edit 仅白名单读路由 + 白名单写路由。
+export const normalizeRole = (r) => (r === 'edit' ? 'edit' : r === 'view' ? 'view' : 'unknown');
+
+// 编辑角色才可读的 GET 路由（查看者不发请求）。
+export const EDIT_ONLY_ROUTES = new Set([
+  '/api/config', '/api/holdings', '/api/holdings/ops', '/api/risk-workbench',
+  '/api/fast-stock-moves/watch', '/api/investment-assistant', '/api/investment-assistant/history',
+  '/api/lock/devices', '/api/lock/pending-list', '/api/research/deep/capital-policy',
+  '/api/decision-center/pick-review', '/api/decision-center/account-summary',
+  '/api/research/evidence-workbench', '/api/paper', '/api/paper/ledger',
+  '/api/paper/execution-score', '/api/paper/execution-report', '/api/learn-status',
+  '/api/learnall-status', '/api/learn-fused', '/api/research/workspace',
+  '/api/research/shortline', '/api/research/strategy36', '/api/research/adaptive-latest',
+  '/api/research/agent-status', '/api/research/learning-runtime', '/api/research/capabilities',
+  '/api/research/stock-observation-status', '/api/research/stock-observations',
+  '/api/research/stock-memory', '/api/research/public-sectors', '/api/research/automatic-evidence',
+  '/api/research/deep', '/api/signals/evidence', '/api/close-review-evidence',
+  '/api/wash-trend', '/api/preseal', '/api/shortline', '/api/release/requests',
+  '/api/push-log', '/api/lock/phone', '/api/opportunity-radar/receiver',
+]);
+
+// 全部已确认 GET 只读路由（含编辑路由；查看者再按 EDIT_ONLY_ROUTES 过滤）。
+export const READ_ONLY_ROUTES = new Set([
+  '/api/state', '/api/mobile-digest', '/api/diag', '/api/quant-picks', '/api/auction-resonance',
+  '/api/intraday-strong', '/api/wash-trend', '/api/preseal', '/api/shortline', '/api/v6/matches',
+  '/api/search', '/api/analyze', '/api/kline', '/api/kline-marks', '/api/stock-news-risk',
+  '/api/auction-log', '/api/auction-review', '/api/review-detail', '/api/config', '/api/holdings',
+  '/api/holdings/ops', '/api/risk-workbench', '/api/push-log', '/api/lock/status', '/api/lock/devices',
+  '/api/lock/pending-list', '/api/lock/phone', '/api/research/deep/capital-policy',
+  '/api/decision-center', '/api/decision-center/pick-review', '/api/decision-center/account-summary',
+  '/api/decision-sector-context', '/api/reference-indexes', '/api/research/news-evidence',
+  '/api/strategy/dashboard', '/api/reference-strategy-stats', '/api/learn-status', '/api/learnall-status',
+  '/api/learn-fused', '/api/research/workspace', '/api/research/shortline', '/api/research/evidence-workbench',
+  '/api/opportunity-radar', '/api/opportunity-radar/receiver', '/api/fast-stock-moves',
+  '/api/fast-stock-moves/watch', '/api/investment-assistant', '/api/investment-assistant/history',
+  '/api/paper', '/api/paper/ledger', '/api/paper/execution-score', '/api/paper/execution-report',
+  '/api/research/strategy36', '/api/research/adaptive-latest', '/api/research/agent-status',
+  '/api/research/learning-runtime', '/api/research/capabilities', '/api/research/stock-observation-status',
+  '/api/research/stock-observations', '/api/research/stock-memory', '/api/research/public-sectors',
+  '/api/research/automatic-evidence', '/api/research/deep', '/api/signals/evidence',
+  '/api/close-review-evidence', '/api/system/readiness', '/api/release/requests', '/api/backtest/result',
+]);
+
+// 已确认非敏感写路由（POST，edit 专属；敏感路由永不入列）。
+export const WRITE_ROUTES = Object.freeze([
+  '/api/backtest',
+  '/api/holdings',
+  '/api/fast-stock-moves/watch',
+  '/api/opportunity-radar/receiver',
+  '/api/risk-workbench/alerts',
+  '/api/lock/pending-approve',
+  '/api/lock/revoke',
+  '/api/lock/devices',
+  '/api/paper',
+]);
+export const WRITE_ROUTE_SET = new Set(WRITE_ROUTES);
+
+// 预览隔离写回读的本地路由：不发往服务器，仅 edit。
+export const LOCAL_ONLY_ROUTES = new Set(['/local/pref']);
+
+const deny = (reason) => ({ allow: false, allowed: false, reason });
+const grant = () => ({ allow: true, allowed: true, reason: null });
+
+export function permissionFor(role, method, route) {
+  const r = normalizeRole(role);
+  const m = String(method ?? '').trim().toUpperCase();
+  const path = String(route ?? '').split('?')[0].split('#')[0];
+  if (r === 'unknown') return deny('unknown-role');
+  if (!path.startsWith('/')) return deny('unknown-route');
+  if (LOCAL_ONLY_ROUTES.has(path)) {
+    if (m !== 'GET' && m !== 'POST') return deny('unknown-method');
+    return r === 'edit' ? grant() : deny('write-requires-edit');
+  }
+  if (m === 'GET') {
+    if (!READ_ONLY_ROUTES.has(path)) return deny('unknown-route');
+    if (EDIT_ONLY_ROUTES.has(path) && r !== 'edit') return deny('edit-only-route');
+    return grant();
+  }
+  if (m === 'POST') {
+    if (!WRITE_ROUTE_SET.has(path)) return deny('unknown-route');
+    return r === 'edit' ? grant() : deny('write-requires-edit');
+  }
+  return deny('unknown-method');
+}

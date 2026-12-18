@@ -4,6 +4,8 @@ import {
   strategy36View,
   fourteenView
 } from './muse-wiring-batch10.mjs';
+import { safeDisplay as safeText } from './muse-wiring-batch12.mjs';
+import { redactText } from './muse-wiring-sensitive.mjs';
 
 const isPresent = (value) => value !== null && value !== undefined;
 const finiteOrNull = (value) =>
@@ -16,59 +18,6 @@ const isScalar = (value) =>
   typeof value === 'string' ||
   typeof value === 'boolean' ||
   (typeof value === 'number' && Number.isFinite(value));
-
-function safeText(value) {
-  if (
-    value === null ||
-    value === undefined ||
-    (typeof value === 'number' && Number.isNaN(value))
-  ) {
-    return '—';
-  }
-
-  if (isScalar(value)) {
-    return String(value);
-  }
-
-  if (Array.isArray(value)) {
-    if (value.length === 0) {
-      return '0 行（真实空）';
-    }
-
-    const fields = [];
-
-    for (let i = 0; i < Math.min(value.length, 3); i += 1) {
-      const row = value[i];
-
-      if (isScalar(row)) {
-        fields.push(`${i}=${String(row)}`);
-      } else if (row && typeof row === 'object' && !Array.isArray(row)) {
-        for (const [key, fieldValue] of Object.entries(row)) {
-          if (isScalar(fieldValue)) {
-            fields.push(`${key}=${String(fieldValue)}`);
-          }
-        }
-      }
-    }
-
-    return fields.length > 0
-      ? fields.join('；')
-      : '—（无可展示标量）';
-  }
-
-  if (typeof value === 'object') {
-    const fields = Object.entries(value)
-      .filter(([, fieldValue]) => isScalar(fieldValue))
-      .slice(0, 6)
-      .map(([key, fieldValue]) => `${key}=${String(fieldValue)}`);
-
-    return fields.length > 0
-      ? fields.join('；')
-      : '—（无可展示标量）';
-  }
-
-  return '—';
-}
 
 function requestMessage(error) {
   if (error && typeof error === 'object' && 'message' in error) {
@@ -85,7 +34,7 @@ function requestMessage(error) {
     return safeText(error);
   }
 
-  return String(error);
+  return redactText(String(error));
 }
 
 function classifyError(error) {
@@ -214,7 +163,8 @@ function commonField(rows, names) {
 export function strategyStatsView(payload, {role} = {}) {
   const roleUnknown = !isPresent(role);
 
-  if (payload?.ok === false) {
+  if (payload?.ok === false || payload?.error != null && payload?.error !== '' ||
+      payload?.allowed === false) {
     const error = safeText(payload.error ?? payload.message);
 
     return {
@@ -271,9 +221,14 @@ export function strategyStatsView(payload, {role} = {}) {
   if (rows.length === 0) {
     notes.push('无策略统计行');
   }
+  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(String(day))) notes.push('交易日缺失/无效');
+  if (!version) notes.push('版本缺失');
+  if (rows.some(r => r.key == null || r.count == null || r.sampleSize == null)) {
+    notes.push('策略行字段不完整');
+  }
 
   return {
-    state: rows.length > 0 ? 'ready' : 'missing',
+    state: rows.length === 0 ? 'missing' : notes.length ? 'partial' : 'ready',
     rows,
     day,
     version,
@@ -295,7 +250,8 @@ function normalizeCounts(value) {
 }
 
 export function strategyDashboardView(payload) {
-  if (payload?.ok === false) {
+  if (payload?.ok === false || payload?.allowed === false ||
+      (payload?.error != null && payload?.error !== '')) {
     return {
       state: 'error',
       marketScore: null,
@@ -312,10 +268,19 @@ export function strategyDashboardView(payload) {
 
   if (strategyCounts === null) {
     notes.push('未提供 strategyCounts，不猜测四套策略计数');
+  } else if (Object.values(strategyCounts).some(v => v === null || v < 0)) {
+    notes.push('strategyCounts 含无效计数');
   }
+  const day = valueOrNull(payload?.day ?? payload?.date);
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) notes.push('无数据');
+  if (finiteOrNull(payload?.marketScore ?? payload?.score) === null) notes.push('marketScore 缺失');
+  if (!Array.isArray(payload?.candidates)) notes.push('candidates 缺失');
+  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(String(day))) notes.push('交易日缺失/无效');
+  if (!valueOrNull(payload?.version)) notes.push('版本缺失');
 
   return {
-    state: payload && typeof payload === 'object' ? 'ready' : 'missing',
+    state: !payload || typeof payload !== 'object' || Array.isArray(payload)
+      ? 'missing' : notes.length ? 'partial' : 'ready',
     marketScore: finiteOrNull(payload?.marketScore ?? payload?.score),
     candidateCount: Array.isArray(payload?.candidates)
       ? payload.candidates.length
@@ -428,13 +393,18 @@ export function competitionView(stats, dashboard) {
   if (counts === null) {
     notes.push('dashboard 未提供 strategyCounts');
   }
+  if (!statsDay || !dashboardDay) notes.push('交易日缺失，未核同日');
+  if (!statsVersion || !dashboardVersion) notes.push('版本缺失，未核同版本');
+  if (stats?.state !== 'ready' || dashboard?.state !== 'ready') {
+    notes.push('统计或看板未完整就绪');
+  }
 
   if (rows.length === 0) {
     notes.push('无可合并策略行');
   }
 
   return {
-    state: rows.length > 0 ? 'ready' : 'missing',
+    state: rows.length === 0 ? 'missing' : notes.length ? 'partial' : 'ready',
     rows,
     day: statsDay ?? dashboardDay,
     version: statsVersion ?? dashboardVersion,
@@ -455,7 +425,19 @@ function resultIdentity(payload) {
 }
 
 export function ruleEvidenceView(payload, expect = {}) {
+  if (payload?.ok === false || payload?.allowed === false ||
+      (payload?.error != null && payload?.error !== '')) {
+    return { state: 'error', counts: { researchCandidate: 0, notMatched: 0,
+      insufficient: 0, disabled: 0, total: 0 }, rows: [],
+      note: safeText(payload.error ?? payload.message) };
+  }
   const identity = resultIdentity(payload);
+  if ((isPresent(expect.code) && identity.code === null) ||
+      (isPresent(expect.date) && identity.date === null)) {
+    return { state: 'identity_mismatch', counts: { researchCandidate: 0, notMatched: 0,
+      insufficient: 0, disabled: 0, total: 0 }, rows: [],
+      note: '回包缺代码/日期身份，不展示判定' };
+  }
   const codeMismatch =
     isPresent(expect.code) &&
     identity.code !== null &&
@@ -542,6 +524,9 @@ export function ruleEvidenceView(payload, expect = {}) {
   );
 
   let state = 'ready';
+  const knownStatuses = new Set(['research_candidate', 'not_matched', 'insufficient_data', 'disabled', 'matched']);
+  if (evaluations.some(e => !knownStatuses.has(e?.status))) state = 'partial';
+  else if (evaluations.some(e => !Array.isArray(e?.checks) || e.checks.length === 0)) state = 'partial';
 
   if (evaluations.length === 0 && catalogCount !== null && catalogCount > 0) {
     state = 'not_run';
@@ -557,8 +542,8 @@ export function ruleEvidenceView(payload, expect = {}) {
   return {state, counts, rows};
 }
 
-export function fourteenEvidenceView(payload) {
-  const view = fourteenView(payload);
+export function fourteenEvidenceView(payload, expect = {}) {
+  const view = fourteenView(payload, expect);
   const sourceRows = Array.isArray(view?.rows)
     ? view.rows
     : Array.isArray(view?.items)
@@ -598,6 +583,12 @@ export function fourteenEvidenceView(payload) {
 
 export function klineFieldView(payload, expect = {}) {
   const code = valueOrNull(payload?.code);
+  if (payload?.ok === false || payload?.allowed === false ||
+      (payload?.error != null && payload?.error !== '')) {
+    return { state: 'error', code, rows: null, hasMore: null, nextEnd: null,
+      learningEligible: null, amountMethod: null, amountLabel: '成交额口径未知',
+      note: safeText(payload.error ?? payload.message) };
+  }
   const method = stringOrNull(payload?.dataQuality?.amountMethod ?? payload?.amountMethod);
   const amountLabel = method === null
     ? '成交额口径未知'
@@ -623,8 +614,7 @@ export function klineFieldView(payload, expect = {}) {
 
   if (
     isPresent(expect.code) &&
-    code !== null &&
-    expect.code !== code
+    (code === null || expect.code !== code)
   ) {
     return {
       state: 'identity_mismatch',
@@ -658,9 +648,19 @@ export function klineFieldView(payload, expect = {}) {
     volume: finiteOrNull(row?.volume),
     amount: finiteOrNull(row?.amount)
   }));
+  const dates = rows.map(r => String(r.date ?? ''));
+  const invalidRow = rows.some(r => !/^\d{4}-\d{2}-\d{2}$/.test(String(r.date ?? '')) ||
+    (r.volume !== null && r.volume < 0) || (r.amount !== null && r.amount < 0));
+  const dupDate = new Set(dates).size !== dates.length;
+  const outOfOrder = dates.some((d, i) => i > 0 && d < dates[i - 1]);
+  const missingMeta = common.hasMore === null || common.learningEligible === null ||
+    method === null || (common.hasMore === true && common.nextEnd == null);
+  const dateMismatch = isPresent(expect.date) && rows.length > 0 &&
+    !dates.includes(String(expect.date));
 
   return {
-    state: 'ready',
+    state: rows.length === 0 ? 'empty'
+      : (invalidRow || dupDate || outOfOrder || missingMeta || dateMismatch) ? 'partial' : 'ready',
     code,
     rows,
     hasMore: common.hasMore,

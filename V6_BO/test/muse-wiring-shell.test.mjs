@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { cardShell, createCardSession, poolBoard, evidenceBoard, confirmWrite, listView, WRITE_CARDS } from '../public/nova/muse-wiring-shell.mjs';
 
 test('卡外壳：模拟盘只读路由已接线', () => {
-  const c10 = cardShell('C10');
-  assert.equal(c10.canQuery, true);
-  assert.equal(cardShell('C01').canQuery, true);
+  assert.equal(cardShell('C10','edit').canQuery, true);
+  assert.equal(cardShell('C10','view').canQuery, false);
+  assert.equal(cardShell('C01','view').canQuery, true);
+  assert.equal(cardShell('C01').canQuery, false);
   assert.throws(() => cardShell('C99'));
 });
 

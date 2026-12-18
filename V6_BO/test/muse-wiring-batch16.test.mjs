@@ -12,4 +12,4 @@ test('pushLog viewer blocked missing dash',()=>{
  assert.equal(pushLogView({log:[]}).allowed,false);const v=pushLogView({},{role:'edit'});assert.equal(v.count,'—');assert.equal(v.rowCount,0);});
 test('reportView counts remaining',()=>{
  const v=reportView([{module:'08',id:'C11',state:'done-view'},{module:'12',id:'REPORT03',state:'pending-verify'},{module:'11',id:'X',state:'pending-backend'},{module:'11',id:'Y',state:'bad'}]);
- assert.equal(v.total,3);assert.equal(v.remaining,2);assert.equal(v.byModule['08'].total,1);});
+ assert.equal(v.total,4);assert.equal(v.remaining,3);assert.equal(v.counts.unknown,1);assert.equal(v.byModule['08'].total,1);});

@@ -10,6 +10,8 @@ import {
   sortRows,
   paginate
 } from "./muse-wiring-batch1.mjs";
+import { stripSensitive } from "./muse-wiring-sensitive.mjs";
+import { permissionFor } from "./muse-wiring-permissions.mjs";
 import {
   READ_ONLY_ROUTES,
   planCardQuery,
@@ -129,7 +131,7 @@ const cardRoutes = (card, cardId) => {
     });
 };
 
-export function cardShell(cardId) {
+export function cardShell(cardId, role = null) {
   const id = String(cardId);
   const card = findCard(id);
 
@@ -150,9 +152,15 @@ export function cardShell(cardId) {
       card.acceptance ??
       card.requirements ??
       null,
-    routes,
+    routes: routes.map(r => ({
+      ...r,
+      allowed: permissionFor(role, 'GET', r.path).allow,
+      reason: !r.readOnly ? r.reason
+        : permissionFor(role, 'GET', r.path).allow ? r.reason
+        : '编辑路由或角色未知：不发请求',
+    })),
     writeCard: WRITE_CARDS.has(id),
-    canQuery: routes.some(route => route.readOnly)
+    canQuery: routes.some(route => permissionFor(role, 'GET', route.path).allow)
   };
 }
 
@@ -285,15 +293,20 @@ export const POOL_DEFS = [
 ];
 const unavailable = payload =>
   payload?.freezeUnavailable === true || payload?.locked === true ||
-  payload?.ready === false || payload?.unavailable === true;
+  payload?.ready === false || payload?.unavailable === true ||
+  payload?.ok === false || payload?.success === false || payload?.allowed === false ||
+  (payload?.error != null && payload?.error !== '');
 function poolResult(def, state, label, rows, extra = {}) {
-  const okRows = Array.isArray(rows) ? rows : null;
+  const okRows = Array.isArray(rows) ? stripSensitive(rows) : null;
   return { id: def.id, pool: def.pool, source: def.source, state, label,
     rows: okRows, count: okRows ? okRows.length : null, ...extra };
 }
-export function poolBoard(payloadByRoute = {}, role = null) {
-  const state = payloadByRoute["/api/state"] ?? null;
+export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
+  const rawState = payloadByRoute["/api/state"] ?? null;
+  const stateBad = unavailable(rawState);
+  const state = stateBad ? null : rawState;
   const effRole = role ?? state?.sessionRole ?? null;
+  const expectDay = opts.expectDay ?? state?.marketClock?.day ?? null;
   const closeCards = state?.closeSession?.cards ?? null;
   return POOL_DEFS.map(def => {
     if (def.editOnly && effRole !== "edit")
@@ -315,8 +328,16 @@ export function poolBoard(payloadByRoute = {}, role = null) {
       if (unavailable(payload)) return poolResult(def, "missing", "缺档/未就绪 freezeUnavailable（不计0）", null);
       const rows = def.id === "shortline" && Array.isArray(payload?.candidates)
         ? payload.candidates : rowsFrom(payload);
+      const tradeDate = payload?.snapshotDay ?? payload?.day ?? payload?.tradeDate ?? null;
+      if (expectDay && tradeDate && String(tradeDate).slice(0, 10) !== String(expectDay).slice(0, 10)) {
+        return poolResult(def, "stale", "日期不一致（不计0）", null, { tradeDate });
+      }
+      if (!Array.isArray(payload?.rows) && !Array.isArray(payload?.items) &&
+          !Array.isArray(payload?.candidates) && !Array.isArray(payload)) {
+        return poolResult(def, "missing", "缺档（无行数据，不计0）", null, { tradeDate });
+      }
       return poolResult(def, rows.length ? "ready" : "empty",
-        rows.length ? "正常" : "真实空池", rows, { tradeDate: payload?.snapshotDay ?? payload?.day ?? null });
+        rows.length ? "正常" : "真实空池", rows, { tradeDate });
     }
     if (!state) return poolResult(def, "missing", "未取 /api/state", null);
     if (def.kind === "ranked" || def.kind === "focused") {
@@ -351,14 +372,15 @@ const patternField = row =>
 export function evidenceBoard(payloadByRoute = {}) {
   const matchesRoute = "/api/v6/matches";
   const strategyRoute = "/api/research/strategy36";
-  const matchRows = hasOwn(payloadByRoute, matchesRoute)
-    ? rowsFrom(payloadByRoute[matchesRoute])
-    : [];
+  const matchesPayload = hasOwn(payloadByRoute, matchesRoute)
+    ? payloadByRoute[matchesRoute] : null;
+  const matchesBad = unavailable(matchesPayload);
+  const matchRows = matchesPayload && !matchesBad ? rowsFrom(matchesPayload) : [];
 
   const patterns = collectionValues(PATTERNS6).map(patternItem => {
     const name = itemName(patternItem);
-    const rows = matchRows.filter(row => patternField(row).includes(name));
-    const state = rows.length ? classifyPayload(rows) : "missing";
+    const rows = stripSensitive(matchRows.filter(row => patternField(row).includes(name)));
+    const state = matchesBad ? "error" : rows.length ? classifyPayload(rows) : "missing";
 
     return {
       name,

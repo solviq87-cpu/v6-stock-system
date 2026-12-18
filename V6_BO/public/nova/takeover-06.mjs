@@ -2,7 +2,8 @@
 // 口径：默认拒绝最小权限；敏感绝不输出原值；冲突不静默覆盖；缺失显missing不填零；纯函数无隐式时钟/网络。
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 export const miss=r=>({value:null,kind:'missing',reason:r});
-const SENSITIVE=/pass|secret|token|key|credential|sharecode|cookie|authorization/i;
+import {isSensitiveKey,redactText,stripSensitive} from './muse-wiring-sensitive.mjs';
+const SENSITIVE={test:k=>isSensitiveKey(k)};
 
 // 权限：角色矩阵默认拒绝，edit>view，未知角色零权限
 export function rolePermission(role,action){
@@ -21,12 +22,22 @@ export function sessionExpired(sess={},now){
 // 敏感脱敏：敏感键绝不输出原值，非敏感保留；空白/NaN显—
 export function maskSensitive(obj={}){
   if(!obj||typeof obj!=='object')return miss('input-invalid');
-  const out={};
-  for(const[k,v]of Object.entries(obj)){
-    if(SENSITIVE.test(k))out[k]=v==null||v===''?'—':'•••已绑定';
-    else out[k]=(typeof v==='number'&&!Number.isFinite(v))||v===''?'—':v;
-  }
-  return {value:out,kind:'calculated'};
+  const walk=(v,depth)=>{
+    if(depth>6)return '•••';
+    if(Array.isArray(v))return v.map(x=>walk(x,depth+1));
+    if(v&&typeof v==='object'){
+      const out={};
+      for(const[k,val]of Object.entries(v)){
+        if(isSensitiveKey(k)&&!(typeof val==='boolean'&&/^(has|is)[A-Z_]/.test(k)))
+          out[k]=val==null||val===''?'—':'•••已绑定';
+        else out[k]=walk(val,depth+1);
+      }
+      return out;
+    }
+    if(typeof v==='string')return v===''? '—':redactText(v);
+    return (typeof v==='number'&&!Number.isFinite(v))?'—':v;
+  };
+  return {value:walk(obj,0),kind:'calculated'};
 }
 // 审计记录：主体/动作/对象/时间/trace齐全才有效，敏感前后值脱敏
 export function auditRecord(ev={}){
@@ -108,10 +119,12 @@ export function classifyError(err={}){
 // 日志脱敏：递归敏感键，深度限幅防循环
 export function sanitizeLog(payload,depth=0){
   if(depth>5)return '•••';
+  if(typeof payload==='string')return redactText(payload);
   if(Array.isArray(payload))return payload.map(x=>sanitizeLog(x,depth+1));
   if(payload&&typeof payload==='object'){
     const out={};
-    for(const[k,v]of Object.entries(payload))out[k]=SENSITIVE.test(k)?'•••':sanitizeLog(v,depth+1);
+    for(const[k,v]of Object.entries(payload))
+      out[k]=isSensitiveKey(k)&&!(typeof v==='boolean'&&/^(has|is)[A-Z_]/.test(k))?'•••':sanitizeLog(v,depth+1);
     return out;
   }
   return payload;

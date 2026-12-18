@@ -5,11 +5,14 @@ export const MODULE06_FIELDS=[{"id": "FD096", "cards": "C18", "method": "GET", "
 export const MODULE09_FIELDS=[{"id": "FD152", "cards": "C23、C37", "method": "GET", "route": "/api/decision-center/pick-review", "path": "result.day", "label": "FD152 result.day"}, {"id": "FD153", "cards": "C23、C37", "method": "GET", "route": "/api/decision-center/pick-review", "path": "result.status", "label": "FD153 result.status"}, {"id": "FD154", "cards": "C23、C37", "method": "GET", "route": "/api/decision-center/pick-review", "path": "result.asOf", "label": "FD154 result.asOf"}, {"id": "FD155", "cards": "C23、C37", "method": "GET", "route": "/api/decision-center/pick-review", "path": "result.rows[].code", "label": "FD155 result.rows[].code"}, {"id": "FD156", "cards": "C23、C37", "method": "GET", "route": "/api/decision-center/pick-review", "path": "result.rows[].freezeHash", "label": "FD156 result.rows[].freezeHash"}, {"id": "FD157", "cards": "C23、C37", "method": "GET", "route": "/api/decision-center/pick-review", "path": "result.rows[].price", "label": "FD157 result.rows[].price"}, {"id": "FD158", "cards": "C23、C37", "method": "GET", "route": "/api/decision-center/pick-review", "path": "result.rows[].windows[]", "label": "FD158 result.rows[].windows[]"}];
 
 import {safeText,getPath,fieldView} from './muse-wiring-batch13.mjs';
+import {stripSensitive} from './muse-wiring-sensitive.mjs';
+const badPayload=p=>p?.ok===false||p?.allowed===false||(p?.error!=null&&p?.error!=='');
 export {safeText,getPath,fieldView};
 const missing=v=>v===undefined||v===null||(typeof v==='number'&&Number.isNaN(v));
 const show=v=>missing(v)?'—':safeText(v);
-export function actionGuard(role,method){const m=String(method||'').toUpperCase();const known=['GET','POST','PUT','PATCH','DELETE'].includes(m);const allowed=known&&(role==='edit'||(role==='view'&&m==='GET'));return{allowed,auto:false,reason:allowed?null:'默认拒绝：未知方法/角色或查看角色写操作'};}
+export function actionGuard(role,method){const m=String(method||'').toUpperCase();const known=['GET','POST'].includes(m);const allowed=known&&((role==='edit')||(role==='view'&&m==='GET'));return{allowed,auto:false,reason:allowed?null:'默认拒绝：未知方法/角色或查看角色写操作'};}
 export function radarView(p={},opts={}){
+ if(badPayload(p))return{state:'error',batches:[],rows:[],count:null};
  const now=opts.now?Date.parse(opts.now):Date.now();
  const batches=(Array.isArray(p.batches)?p.batches:[]).map(b=>{
   const at=Date.parse(b?.at??b?.asOf??b?.createdAt);const exp=Date.parse(b?.expiresAt??b?.staleAt);
@@ -19,23 +22,26 @@ export function radarView(p={},opts={}){
  for(const r of Array.isArray(p.rows)?p.rows:[]){
   if(!r||missing(r.code))continue;
   const k=r.code+'\0'+(r.condition??'');if(seen.has(k))continue;seen.add(k);
-  rows.push({...r,codeText:show(r.code),conditionText:show(r.condition),valueText:show(r.value)});}
- return{batches,rows,count:rows.length};}
+  rows.push({...stripSensitive(r),codeText:show(r.code),conditionText:show(r.condition),valueText:show(r.value)});}
+ return{state:Array.isArray(p.rows)?(rows.length?'ready':'empty'):'missing',batches,rows,count:Array.isArray(p.rows)?rows.length:null};}
 export function receiverView(getP={},postP=null){
+ if(badPayload(getP))return{state:'error',status:'—',revision:'—',focus:'—',minimumPriority:'—',conflict:false,conflicts:[]};
  const g=getPath(getP,'result.receiver')||{};const p=postP?getPath(postP,'result.receiver')||{}:null;
  const fields=[['status','status'],['revision','revision'],['focus','focus'],['minimumPriority','preferences.minimumPriority']];
  const conflicts=[];const view={};
  for(const[name,path]of fields){const gv=getPath(g,path);const pv=p?getPath(p,path):undefined;
   if(p&&!missing(gv)&&!missing(pv)&&gv!==pv)conflicts.push(name);
   view[name]=show(gv);}
- return{...view,conflict:conflicts.length>0,conflicts};}
+ return{state:getPath(getP,'result.receiver')?'ready':'missing',...view,conflict:conflicts.length>0,conflicts};}
 export function capitalPolicyView(p={}){
+ if(badPayload(p))return{state:'error',mode:'—',researchOnly:'—',canNotify:'—',canTrade:'—',estimateNote:'估计值不冒充成交记录'};
  const r=getPath(p,'result')||{};const researchOnly=r.researchOnly===true;
- return{mode:show(r.mode),researchOnly:show(r.researchOnly),
+ return{state:getPath(p,'result')?'ready':'missing',mode:show(r.mode),researchOnly:show(r.researchOnly),
   canNotify:researchOnly?'否（研究限定）':show(r.canNotify),
   canTrade:researchOnly?'否（研究限定）':show(r.canTrade),
   estimateNote:'估计值不冒充成交记录'};}
 export function reviewView(p={},opts={}){
+ if(badPayload(p))return{state:'error',day:'—',status:'—',asOf:'—',dayMismatch:false,rows:[],count:null};
  const r=getPath(p,'result')||p;const dayMismatch=!!opts.day&&!!r.day&&r.day!==opts.day;
  const seen=new Set();const rows=[];
  if(!dayMismatch)for(const row of Array.isArray(r.rows)?r.rows:[]){
@@ -46,12 +52,13 @@ export function reviewView(p={},opts={}){
    else if(win?.status==='unvaluable'||win?.valuable===false||missing(win?.change))w.unvaluable.push(win);
    else if(Number(win.change)===0)w.zeroChange.push(win);else w.observed.push(win);}
   rows.push({code:row.code,freezeHash:show(row.freezeHash),price:show(row.price),windows:w});}
- return{day:show(r.day),status:show(r.status),asOf:show(r.asOf),dayMismatch,rows,count:rows.length};}
+ return{state:dayMismatch?'dayMismatch':!r.day?'missing':Array.isArray(r.rows)?'ready':'missing',day:show(r.day),status:show(r.status),asOf:show(r.asOf),dayMismatch,rows,count:dayMismatch?0:rows.length};}
 export function learningView(p={}){
+ if(badPayload(p))return{state:'error',status:'—',disabled:[],missingFactor:[],outOfSample:[],success:false};
  const rows=Array.isArray(p.rows)?p.rows:[];
  const disabled=rows.filter(r=>r?.enabled===false);
  const missingFactor=rows.filter(r=>Array.isArray(r?.missingFactors)&&r.missingFactors.length>0);
  const outOfSample=rows.filter(r=>r?.outOfSample===true);
  const present=!missing(p.status)||rows.length>0;
- return{status:show(p.status),disabled,missingFactor,outOfSample,
+ return{state:present?'ready':'missing',status:show(p.status),disabled,missingFactor,outOfSample,
   success:present&&p.success===true&&missingFactor.length===0};}

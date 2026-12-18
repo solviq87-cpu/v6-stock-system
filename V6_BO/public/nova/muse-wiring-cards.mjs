@@ -6,44 +6,10 @@ import {
   formatField,
 } from './muse-wiring-batch1.mjs';
 
-// 主工程交接（MUSE.md 18:40 接口速查）确认的 GET 只读路由；写/敏感路由不入白名单。
-// 角色：E=仅编辑，查看者不发请求（plan 阶段跳过并注明）；其余查看/编辑均可读。
-export const EDIT_ONLY_ROUTES = new Set([
-  '/api/config','/api/holdings','/api/holdings/ops','/api/risk-workbench',
-  '/api/fast-stock-moves/watch','/api/investment-assistant','/api/investment-assistant/history',
-  '/api/lock/devices','/api/lock/pending-list','/api/research/deep/capital-policy',
-  '/api/decision-center/pick-review','/api/decision-center/account-summary',
-  '/api/research/evidence-workbench','/api/paper','/api/paper/ledger',
-  '/api/paper/execution-score','/api/paper/execution-report','/api/learn-status',
-  '/api/learnall-status','/api/learn-fused','/api/research/workspace',
-  '/api/research/shortline','/api/research/strategy36','/api/research/adaptive-latest',
-  '/api/research/agent-status','/api/research/learning-runtime','/api/research/capabilities',
-  '/api/research/stock-observation-status','/api/research/stock-observations',
-  '/api/research/stock-memory','/api/research/public-sectors','/api/research/automatic-evidence',
-  '/api/research/deep','/api/signals/evidence','/api/close-review-evidence',
-  '/api/wash-trend','/api/preseal','/api/shortline','/api/release/requests',
-  '/api/push-log','/api/lock/phone',
-]);
-export const READ_ONLY_ROUTES = new Set([
-  '/api/state','/api/mobile-digest','/api/diag','/api/quant-picks','/api/auction-resonance',
-  '/api/intraday-strong','/api/wash-trend','/api/preseal','/api/shortline','/api/v6/matches',
-  '/api/search','/api/analyze','/api/kline','/api/kline-marks','/api/stock-news-risk',
-  '/api/auction-log','/api/auction-review','/api/review-detail','/api/config','/api/holdings',
-  '/api/holdings/ops','/api/risk-workbench','/api/push-log','/api/lock/status','/api/lock/devices',
-  '/api/lock/pending-list','/api/lock/phone','/api/research/deep/capital-policy',
-  '/api/decision-center','/api/decision-center/pick-review','/api/decision-center/account-summary',
-  '/api/decision-sector-context','/api/reference-indexes','/api/research/news-evidence',
-  '/api/strategy/dashboard','/api/reference-strategy-stats','/api/learn-status','/api/learnall-status',
-  '/api/learn-fused','/api/research/workspace','/api/research/shortline','/api/research/evidence-workbench',
-  '/api/opportunity-radar','/api/opportunity-radar/receiver','/api/fast-stock-moves',
-  '/api/fast-stock-moves/watch','/api/investment-assistant','/api/investment-assistant/history',
-  '/api/paper','/api/paper/ledger','/api/paper/execution-score','/api/paper/execution-report',
-  '/api/research/strategy36','/api/research/adaptive-latest','/api/research/agent-status',
-  '/api/research/learning-runtime','/api/research/capabilities','/api/research/stock-observation-status',
-  '/api/research/stock-observations','/api/research/stock-memory','/api/research/public-sectors',
-  '/api/research/automatic-evidence','/api/research/deep','/api/signals/evidence',
-  '/api/close-review-evidence','/api/system/readiness','/api/release/requests','/api/backtest/result',
-]);
+// 权限白名单单一真源在 muse-wiring-permissions.mjs，此处仅转发共用。
+import { EDIT_ONLY_ROUTES, READ_ONLY_ROUTES, permissionFor } from './muse-wiring-permissions.mjs';
+import { stripSensitive } from './muse-wiring-sensitive.mjs';
+export { EDIT_ONLY_ROUTES, READ_ONLY_ROUTES, permissionFor };
 
 const CODE_ROUTES = new Set(['/api/analyze','/api/kline','/api/kline-marks','/api/stock-news-risk',
   '/api/auction-review','/api/review-detail','/api/signals/evidence']);
@@ -117,8 +83,14 @@ export function planCardQuery(cardId, params = {}, role = null) {
       });
       continue;
     }
-    if (EDIT_ONLY_ROUTES.has(path) && role !== 'edit') {
-      skipped.push({ path, reason: '仅编辑角色可读，查看者不发请求' });
+    const perm = permissionFor(role, 'GET', path);
+    if (!perm.allow) {
+      skipped.push({
+        path,
+        reason: perm.reason === 'edit-only-route'
+          ? '仅编辑角色可读，查看者不发请求'
+          : `权限拒绝（${perm.reason}），不发请求`,
+      });
       continue;
     }
 
@@ -162,7 +134,7 @@ export async function executeCardQuery(client, cardId, params = {}) {
 
   const plan = planCardQuery(cardId, params, params?.role ?? null);
   const settled = await Promise.allSettled(
-    plan.requests.map(({ url }) => Promise.resolve().then(() => client.api(url))),
+    plan.requests.map(({ url }) => Promise.resolve().then(() => client.api(url, { role: params?.role ?? null }))),
   );
 
   const payloadByRoute = {};
@@ -175,7 +147,11 @@ export async function executeCardQuery(client, cardId, params = {}) {
     if (result.status === 'fulfilled') {
       const data = result.value;
       // 第十批：C03 通用查询与 poolBoard 共用缺档判断；C01/C12 diag 负结果分区不报正常
-      let state = classifyState({ data });
+      let state = classifyState({
+        data,
+        expectCode: CODE_ROUTES.has(path) || SYMBOL_ROUTES.has(path) ? (params?.code ?? null) : null,
+        expectDate: params?.date ?? null,
+      });
       let label = stateLabel(state);
       if (path === '/api/diag') {
         const d = diagView(data);
@@ -185,7 +161,7 @@ export async function executeCardQuery(client, cardId, params = {}) {
         state = g.state; label = g.label + (g.count == null ? '' : `（${g.count}行）`);
       }
 
-      payloadByRoute[path] = data;
+      payloadByRoute[path] = stripSensitive(data);
       routeStates[path] = {
         state,
         label,
@@ -225,9 +201,9 @@ export async function executeCardQuery(client, cardId, params = {}) {
 }
 
 function objectRows(value) {
-  return value.filter(
-    (row) => row !== null && typeof row === 'object' && !Array.isArray(row),
-  );
+  return value
+    .filter((row) => row !== null && typeof row === 'object' && !Array.isArray(row))
+    .map((row) => stripSensitive(row));
 }
 
 export function extractRows(payload) {

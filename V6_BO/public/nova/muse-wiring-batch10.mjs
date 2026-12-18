@@ -1,6 +1,7 @@
 // 第十批专用读数 + 423条首轮审查整改（C10/C12/C29/EV02/EV03/FD006/UI07）。
 // 纯函数：不发请求、不造数据，缺失如实（null/unknown），unknown 优先于 ok。
 import { safeDisplay, classifyRequestError } from './muse-wiring-batch12.mjs';
+import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const fin = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -9,26 +10,32 @@ export { safeDisplay, classifyRequestError };
 // C01/C12/FD006：/api/diag 可能 HTTP 200 且 ok=false。仅当 financial.error
 // 明确可识别时按部分失败分区展示；ok=false 无分区错误整体异常，不吞身份/网络错误。
 // 逐项展开标量，缺字段显 —，绝不 undefined/[object Object]/仅条数。
-export function diagView(p) {
+export function diagView(p, opts = {}) {
   if (!isObj(p)) return { ok: false, state: 'missing', financialError: null, sections: [], note: '诊断无数据，如实显示' };
   const keys = ['backoff', 'dayGuard', 'financial', 'notificationArchive'];
   const sections = keys.map(key => {
     const value = own(p, key) ? p[key] : null;
     const rows = isObj(value)
       ? Object.entries(value).slice(0, 12).map(([field, v]) => ({
-          field, display: safeDisplay(v), missing: v == null,
+          field, display: safeDisplay(v, field), missing: v == null,
         }))
-      : value == null ? [] : [{ field: key, display: safeDisplay(value), missing: false }];
+      : value == null ? [] : [{ field: key, display: safeDisplay(value, key), missing: false }];
     return {
       key,
       present: own(p, key) && p[key] != null,
-      value,
       rows,
       error: key === 'financial' ? (p.financial?.error ?? null) : null,
     };
   });
   const financialError = p.financial?.error ?? null;
-  if (p.ok === false) {
+  if (opts.expectDay && p.day != null && String(p.day).slice(0, 10) !== String(opts.expectDay).slice(0, 10)) {
+    return { ok: false, state: 'stale', financialError, sections,
+      note: '诊断日期与期望日不一致，不报正常' };
+  }
+  if (p.allowed === false) {
+    return { ok: false, state: 'permission', financialError, sections, note: '无访问权限' };
+  }
+  if (p.ok === false || (p.error != null && p.error !== '' && !financialError)) {
     return {
       ok: false,
       state: financialError ? 'partial' : 'error',
@@ -39,7 +46,22 @@ export function diagView(p) {
         : '诊断 ok=false 且无明确分区错误，整体按异常显示，不冒充部分可用',
     };
   }
-  return { ok: p.ok === true, state: p.ok === true ? 'ready' : 'missing', financialError, sections, note: null };
+  const presentCount = sections.filter(x => x.present).length;
+  if (financialError) {
+    return { ok: false, state: 'partial', financialError, sections,
+      note: '诊断财务区错误单列，其余分区逐项可读' };
+  }
+  if (p.ok !== true) {
+    return { ok: false, state: presentCount ? 'partial' : 'missing', financialError, sections,
+      note: '诊断 ok 未明确为 true，不报正常' };
+  }
+  if (presentCount === 0) {
+    return { ok: false, state: 'missing', financialError, sections,
+      note: '诊断 ok=true 但四分区全缺失，不报正常' };
+  }
+  return { ok: true, state: presentCount < sections.length ? 'partial' : 'ready',
+    financialError, sections,
+    note: presentCount < sections.length ? '诊断分区不完整' : null };
 }
 
 // 诊断请求抛错分类：身份(401/403)与网络错误原样上抛展示，不降级为部分失败。
@@ -51,7 +73,7 @@ export function diagErrorView(e) {
 }
 
 // C03 通用查询与 poolBoard 共用状态判断：先锁定、缺档、未就绪，最后真实空池。
-export function poolGenericState(p) {
+export function poolGenericState(p, opts = {}) {
   if (p == null) return { state: 'missing', label: '缺档（无数据，不计0）', count: null };
   if (Array.isArray(p)) {
     return p.length
@@ -59,6 +81,21 @@ export function poolGenericState(p) {
       : { state: 'empty', label: '真实空池', count: 0 };
   }
   if (!isObj(p)) return { state: 'missing', label: '缺档（格式未知，不计0）', count: null };
+  if (p.ok === false || p.success === false || (p.error != null && p.error !== '')) {
+    return { state: 'error', label: '查询业务失败（不计0）', count: null };
+  }
+  if (p.allowed === false) return { state: 'locked', label: '无权限（非空池）', count: null };
+  const pState = String(p.state ?? p.status ?? '').toLowerCase();
+  if (['missing', 'unknown', 'not-run', 'not_run', 'unjudged', 'unavailable'].includes(pState)) {
+    return { state: 'missing', label: '未运行/未判定（不计0）', count: null };
+  }
+  if (opts.expectDay) {
+    const day = p.tradeDate ?? p.day ?? p.snapshotDay ?? null;
+    if (day == null) return { state: 'missing', label: '日期缺失（不计0）', count: null };
+    if (String(day).slice(0, 10) !== String(opts.expectDay).slice(0, 10)) {
+      return { state: 'stale', label: '日期不一致（不计0）', count: null };
+    }
+  }
   if (p.locked === true) return { state: 'locked', label: '已锁定（非空池）', count: null };
   if (p.freezeUnavailable === true || p.unavailable === true || p.ready === false) {
     return { state: 'missing', label: '缺档/未就绪（不计0）', count: null };
@@ -73,7 +110,7 @@ export function poolGenericState(p) {
 
 // C06/EV02：fourteenReview 逐项证据（观察值/阈值/单位/时点/来源/原因/失效条件），
 // unknown 优先于 ok；标注收盘复算。缺字段 null 显 —，不猜。
-export function fourteenView(p) {
+export function fourteenView(p, expect = {}) {
   const r = isObj(p) ? p.fourteenReview : null;
   if (!isObj(r)) {
     return { state: 'missing', status: null, items: [], judged: 0, total: 0, note: 'fourteenReview 缺失，如实显示' };
@@ -101,8 +138,17 @@ export function fourteenView(p) {
       invalidation: x.invalidation ?? ev.invalidation ?? null,
     };
   });
+  const identityBad =
+    (expect.code && (r.code ?? p.code) != null && String(r.code ?? p.code) !== String(expect.code)) ||
+    (expect.code && (r.code ?? p.code) == null && p.code == null && expect.requireCode) ||
+    (expect.date && r.tradeDate != null && String(r.tradeDate).slice(0, 10) !== String(expect.date).slice(0, 10));
+  const incomplete = items.length !== 14 || items.some(x => x.unknown) ||
+    !r.tradeDate || !/^\d{4}-\d{2}-\d{2}$/.test(String(r.tradeDate));
   return {
-    state: r.status === 'available' ? 'ready' : 'missing',
+    state: p.ok === false || (p.error != null && p.error !== '') ? 'error'
+      : identityBad ? 'identity_mismatch'
+      : r.status !== 'available' ? 'missing'
+      : incomplete ? 'partial' : 'ready',
     status: r.status ?? null,
     tradeDate: r.tradeDate ?? null,
     quoteRecordId: r.quoteRecordId ?? null,
@@ -119,8 +165,12 @@ export function fourteenView(p) {
 
 // C29/EV03：strategy36 目录与逐条判定分列。research_candidate=研究候选（非正式入池），
 // 与 not_matched（未命中）、insufficient_data（证据不足未判定）、disabled（停用）分开计数。
-export function strategy36View(p) {
+export function strategy36View(p, expect = {}) {
   if (!isObj(p)) return { state: 'missing', catalog: [], catalogCount: 0, evaluations: [], counts: null, note: '无数据' };
+  if (p.ok === false || p.allowed === false || (p.error != null && p.error !== '')) {
+    return { state: 'error', catalog: [], catalogCount: 0, evaluations: [], counts: null,
+      note: safeDisplay(p.error ?? p.message) };
+  }
   const catalog = Array.isArray(p.catalog?.strategies) ? p.catalog.strategies : [];
   const r = isObj(p.result) ? p.result : null;
   const evaluations = (Array.isArray(r?.evaluations) ? r.evaluations : []).map(e => ({
@@ -155,8 +205,15 @@ export function strategy36View(p) {
     disabled: evaluations.filter(e => e.status === 'disabled').length,
     total: evaluations.length,
   };
+  const identityBad =
+    (expect.code && r?.code != null && String(r.code) !== String(expect.code)) ||
+    (expect.date && r?.tradeDate != null && String(r.tradeDate).slice(0, 10) !== String(expect.date).slice(0, 10));
+  const unknownStatus = evaluations.some(e =>
+    !['research_candidate', 'not_matched', 'insufficient_data', 'disabled', 'matched'].includes(e.status));
   return {
-    state: evaluations.length ? 'ready' : catalog.length ? 'not_run' : 'missing',
+    state: identityBad ? 'identity_mismatch'
+      : evaluations.length ? (unknownStatus || !r?.tradeDate ? 'partial' : 'ready')
+      : catalog.length ? 'not_run' : 'missing',
     catalogCount: catalog.length,
     catalog: catalog.map(s => ({ id: s?.id ?? null, name: s?.name ?? null })),
     code: r?.code ?? null,
@@ -237,6 +294,11 @@ export function paperView(paperPayload, ledgerPayload, opts = {}) {
         : '账本缺失，未对账';
       return { ...base, state: 'partial', missing: ['ledger'], note: why + '；金额与持仓不合并展示' };
     }
+    if (paperPayload?.ok === false || ledgerPayload?.ok === false ||
+        acct.ok === false || led.ok === false ||
+        (acct.error != null && acct.error !== '') || (led.error != null && led.error !== '')) {
+      return { ...base, state: 'error', note: '模拟盘回包业务失败，不对账不合并展示' };
+    }
     const a = paperSide(acct), b = paperSide(led);
     const conflicts = [], missing = [];
     const cmp = (field, va, vb, valid) => {
@@ -258,14 +320,35 @@ export function paperView(paperPayload, ledgerPayload, opts = {}) {
       if (a.cashEvidence.canTrade === true || b.cashEvidence.canTrade === true) conflicts.push('cashEvidence.canTrade');
     }
     if (a.status !== 'reconciled' || b.status !== 'reconciled') missing.push('reconciledStatus');
-    for (const f of ['availableCash', 'reservedCash']) {
+    for (const f of ['availableCash', 'reservedCash', 'cash']) {
       if (a[f] == null || b[f] == null) missing.push(f);
       else if (Math.round(a[f] * 100) !== Math.round(b[f] * 100)) conflicts.push(f);
+    }
+    // 净值/市值/初始资金/交易记录对账字段补全：缺失不 ready，两边不一致冲突
+    for (const f of ['equity', 'marketValue', 'initial']) {
+      const va = fin(acct[f] ?? acct.accounting?.[f] ?? (f === 'initial' ? acct.accounting?.initialCash : null));
+      const vb = fin(led[f] ?? led.accounting?.[f] ?? (f === 'initial' ? led.accounting?.initialCash : null));
+      if (va == null || vb == null) missing.push(f);
+      else if (Math.round(va * 100) !== Math.round(vb * 100)) conflicts.push(f);
+    }
+    const tradesA = Array.isArray(acct.trades) ? acct.trades : null;
+    const tradesB = Array.isArray(led.trades) ? led.trades : null;
+    if (tradesA && tradesB) {
+      const normT = rows => rows.map(r => `${r?.id ?? ''}:${r?.code ?? ''}:${r?.shares ?? r?.quantity ?? ''}:${r?.amount ?? ''}`).sort().join('|');
+      if (normT(tradesA) !== normT(tradesB)) conflicts.push('trades');
+    }
+    if (a.cash != null && a.availableCash != null && a.reservedCash != null &&
+        Math.round((a.availableCash + a.reservedCash) * 100) !== Math.round(a.cash * 100)) {
+      conflicts.push('cashSum');
     }
     let positions = null;
     if (!a.positions || !b.positions) missing.push('positions');
     else {
-      const norm = rows => rows.map(r => `${r?.code ?? r?.symbol ?? ''}:${r?.shares ?? r?.quantity ?? ''}`).sort().join('|');
+      const norm = rows => rows.map(r => `${r?.code ?? r?.symbol ?? ''}:${r?.shares ?? r?.quantity ?? ''}:${r?.cost ?? ''}:${r?.available ?? r?.sellable ?? ''}`).sort().join('|');
+      if (a.positions.some(r => !(Number.isSafeInteger(r?.shares ?? r?.quantity) && (r?.shares ?? r?.quantity) >= 0)) ||
+          b.positions.some(r => !(Number.isSafeInteger(r?.shares ?? r?.quantity) && (r?.shares ?? r?.quantity) >= 0))) {
+        conflicts.push('positionsQty');
+      }
       if (norm(a.positions) !== norm(b.positions)) conflicts.push('positions');
       else positions = a.positions;
     }
@@ -286,8 +369,8 @@ export function paperView(paperPayload, ledgerPayload, opts = {}) {
       availableCash: a.availableCash, reservedCash: a.reservedCash,
       equity: fin(acct.equity), marketValue: fin(acct.marketValue),
       totalPnl: fin(acct.totalPnl), totalPct: fin(acct.totalPct),
-      positions, positionsCount: positions.length,
-      trades: Array.isArray(acct.trades) ? acct.trades : [],
+      positions: stripSensitive(positions), positionsCount: positions.length,
+      trades: stripSensitive(Array.isArray(acct.trades) ? acct.trades : []),
       note: '同账户同日同版本对账一致' };
   });
 }
@@ -298,7 +381,7 @@ export function scalarRows(payload, limit = 30) {
   const rows = [];
   for (const [key, value] of Object.entries(payload)) {
     if (rows.length >= limit) break;
-    rows.push({ field: key, display: safeDisplay(value), missing: value == null });
+    rows.push({ field: key, display: safeDisplay(value, key), missing: value == null });
   }
   return rows;
 }

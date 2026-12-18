@@ -1,3 +1,4 @@
+import {isSensitiveKey,redactText,maskSensitiveValue} from './muse-wiring-sensitive.mjs';
 export const POOLS22 = Object.freeze([
   '系统精选',
   '量化发现',
@@ -71,7 +72,8 @@ function isEmptyData(data) {
   return false;
 }
 
-/** 根据接口上下文判断卡片状态。 */
+/** 根据接口上下文判断卡片状态。假正常防护：ok:false/error/allowed:false/
+ * ready:false/未知状态/身份与日期不一致一律不报 ok。 */
 export function classifyState({
   loading = false,
   error = null,
@@ -79,27 +81,75 @@ export function classifyState({
   data,
   stale = false,
   partial = false,
-  offline = false
+  offline = false,
+  expectCode = null,
+  expectDate = null
 } = {}) {
   const normalizedStatus = normalizeStatus(status);
+  const errStatus = error && typeof error === 'object'
+    ? (error.status ?? error.response?.status ?? null) : null;
 
   if (loading) return 'loading';
 
+  const dataObj = data && typeof data === 'object' && !Array.isArray(data) ? data : null;
   if (
-    status === 401 ||
-    status === 403 ||
+    status === 401 || status === 403 || errStatus === 401 || errStatus === 403 ||
+    normalizedStatus === '401' || normalizedStatus === '403' ||
     normalizedStatus === 'permission' ||
     normalizedStatus === 'unauthorized' ||
-    normalizedStatus === 'forbidden'
+    normalizedStatus === 'forbidden' ||
+    error?.code === 'PERMISSION' ||
+    dataObj?.allowed === false
   ) {
     return 'permission';
   }
 
   if (offline || OFFLINE_STATUSES.has(normalizedStatus)) return 'offline';
   if (error || ERROR_STATUSES.has(normalizedStatus)) return 'error';
-  if (CLOSED_STATUSES.has(normalizedStatus)) return 'closed';
+  if (typeof status === 'number' && status >= 400) return 'error';
 
-  if (data === null || data === undefined) return 'missing';
+  if (data === null || data === undefined || data === '') return 'missing';
+  if (data === false) return 'error';
+  if (typeof data === 'string') {
+    const t = data.trim().toLowerCase();
+    if (['missing', 'unknown', 'not-run', 'not_run', 'unjudged', 'unavailable'].includes(t)) return 'missing';
+    if (['error', 'failed', 'failure', 'rejected', 'denied'].includes(t)) return 'error';
+    return 'ok';
+  }
+
+  if (dataObj) {
+    if (dataObj.ok === false || dataObj.success === false) {
+      // diag 类分区错误由专用视图判 partial，通用分类不报正常
+      return dataObj.financial?.error ? 'partial' : 'error';
+    }
+    if (dataObj.error != null && dataObj.error !== '') return 'error';
+    if (Array.isArray(dataObj.errors) && dataObj.errors.length) return 'partial';
+    const ds = normalizeStatus(dataObj.state ?? dataObj.status);
+    if (ERROR_STATUSES.has(ds) || ds === 'rejected' || ds === 'denied') return 'error';
+    if (['missing', 'unknown', 'not-run', 'not_run', 'notrun', 'unjudged', 'unavailable', 'locked'].includes(ds)) {
+      return ds === 'locked' ? 'permission' : 'missing';
+    }
+    if (dataObj.locked === true) return 'permission';
+    if (dataObj.ready === false || dataObj.unavailable === true ||
+        dataObj.freezeUnavailable === true || dataObj.ran === false ||
+        dataObj.judged === false) return 'missing';
+    // 身份核对：期望代码/日期与回包不一致或缺失，不报正常
+    if (expectCode != null && expectCode !== '') {
+      const code = dataObj.code ?? dataObj.symbol ?? dataObj.result?.code ?? null;
+      if (code == null) return 'missing';
+      if (String(code) !== String(expectCode)) return 'error';
+    }
+    if (expectDate != null && expectDate !== '') {
+      const day = dataObj.tradeDate ?? dataObj.day ?? dataObj.date ??
+        dataObj.result?.tradeDate ?? dataObj.result?.day ?? null;
+      if (day == null) return 'missing';
+      if (String(day).slice(0, 10) !== String(expectDate).slice(0, 10)) return 'stale';
+    }
+    if (dataObj.stale === true) stale = true;
+    if (dataObj.partial === true) partial = true;
+  }
+
+  if (CLOSED_STATUSES.has(normalizedStatus)) return 'closed';
   if (isEmptyData(data) || EMPTY_STATUSES.has(normalizedStatus)) return 'empty';
   if (stale || STALE_STATUSES.has(normalizedStatus)) return 'stale';
   if (partial || PARTIAL_STATUSES.has(normalizedStatus)) return 'partial';
@@ -108,7 +158,8 @@ export function classifyState({
 }
 
 /** 格式化字段，缺失值不显示为零。 */
-export function formatField(value, { unit = '', digits } = {}) {
+export function formatField(value, { unit = '', digits, key = null } = {}) {
+  if (key != null && isSensitiveKey(key) && value != null && value !== '') return maskSensitiveValue(value);
   if (
     value === null ||
     value === undefined ||
@@ -120,7 +171,7 @@ export function formatField(value, { unit = '', digits } = {}) {
   }
 
   if (typeof value !== 'number') {
-    return `${String(value)}${unit || ''}`;
+    return `${redactText(String(value))}${unit || ''}`;
   }
 
   const options = {
@@ -237,7 +288,9 @@ export async function fetchCard(
   url,
   {
     fetchImpl = globalThis.fetch,
-    timeoutMs = 10000
+    timeoutMs = 10000,
+    expectCode = null,
+    expectDate = null
   } = {}
 ) {
   const fetchedAt = () => new Date().toISOString();
@@ -316,7 +369,7 @@ export async function fetchCard(
     }
 
     return {
-      state: isEmptyData(data) ? 'empty' : classifyState({ data }),
+      state: classifyState({ data, expectCode, expectDate }),
       data,
       error: null,
       fetchedAt: fetchedAt()
@@ -444,7 +497,8 @@ function renderRowsHtml(rows, columns) {
     const cells = columns.map((column) => {
       const formatted = formatField(row?.[column.key], {
         unit: column.unit,
-        digits: column.digits
+        digits: column.digits,
+        key: column.key
       });
 
       return `<td data-field="${escapeHtml(column.key)}">${escapeHtml(formatted)}</td>`;

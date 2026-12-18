@@ -1,18 +1,11 @@
-export const WRITE_ROUTES = Object.freeze([
-  "/api/backtest",
-  "/api/holdings",
-  "/api/fast-stock-moves/watch",
-  "/api/opportunity-radar/receiver",
-  "/api/risk-workbench/alerts",
-  "/api/lock/pending-approve",
-  "/api/lock/revoke",
-  "/api/lock/devices",
-  "/api/paper"
-]);
+import { WRITE_ROUTES, permissionFor } from './muse-wiring-permissions.mjs';
+import { isSensitiveKey, redactText, stripSensitive } from './muse-wiring-sensitive.mjs';
+import { businessRejection, strictReadbackMatch } from './muse-wiring-runtime.mjs';
+export { WRITE_ROUTES };
 
 const SPECS = {
   "/api/backtest": { access: "E", empty: true },
-  "/api/holdings": { access: "E", required: ["action"] },
+  "/api/holdings": { access: "E", required: ["action"], actions: ["add", "update", "remove"] },
   "/api/fast-stock-moves/watch": {
     access: "E",
     required: ["code", "enabled"],
@@ -20,13 +13,14 @@ const SPECS = {
     booleans: ["enabled"]
   },
   "/api/opportunity-radar/receiver": {
-    access: "V",
+    access: "E",
     required: ["action"],
     actions: ["read", "preferences"]
   },
   "/api/risk-workbench/alerts": {
     access: "E",
-    required: ["action"]
+    required: ["action"],
+    actions: ["ack", "acknowledge", "dismiss", "resolve", "create", "update"]
   },
   "/api/lock/pending-approve": {
     access: "E",
@@ -44,7 +38,8 @@ const SPECS = {
   },
   "/api/paper": {
     access: "E",
-    required: ["action"]
+    required: ["action"],
+    actions: ["toggle", "start", "stop", "pause", "resume"]
   }
 };
 
@@ -73,18 +68,14 @@ export function planWrite({ route, role, body } = {}) {
     return { ...result, reason: "路由不在写操作白名单中" };
   }
 
-  const roleAllowed =
-    spec.access === "E"
-      ? role === "edit"
-      : role === "edit" || role === "view";
+  const perm = permissionFor(role, "POST", route);
+  const roleAllowed = perm.allow;
 
   if (!roleAllowed) {
     return {
       ...result,
       reason:
-        spec.access === "E"
-          ? "该写操作需要edit角色"
-          : "该写操作需要edit或view角色"
+        "该写操作需要edit角色（view 仅白名单读路由）"
     };
   }
 
@@ -125,8 +116,58 @@ export function planWrite({ route, role, body } = {}) {
     };
   }
 
+  const bad = validateWriteBody(normalizedBody);
+  if (bad) return { ...result, reason: bad };
+
   return { ...result, ok: true };
 }
+
+const AMOUNT_KEYS = new Set(['amount', 'cash', 'capital', 'availableCash', 'reservedCash',
+  'initialCash', 'money', 'price', 'cost']);
+const QTY_KEYS = new Set(['qty', 'quantity', 'shares', 'volume', 'count']);
+function validateWriteBody(body, depth = 0) {
+  if (depth > 4) return '正文嵌套过深';
+  for (const [key, value] of Object.entries(body)) {
+    if (isSensitiveKey(key)) return `正文不得携带敏感字段：${key}`;
+    if ((key === 'code' || key === 'symbol') && value != null &&
+        !/^\d{6}$/.test(String(value))) return `${key}必须是六位数字`;
+    if (AMOUNT_KEYS.has(key) && value != null &&
+        (typeof value !== 'number' || !Number.isFinite(value) || value < 0 ||
+         ((key === 'price' || key === 'cost') && value === 0))) {
+      return `${key}必须是有限非负金额（价格须大于0）`;
+    }
+    if (QTY_KEYS.has(key) && value != null &&
+        (!Number.isSafeInteger(value) || value < 0)) {
+      return `${key}必须是非负整数`;
+    }
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const nested = validateWriteBody(value, depth + 1);
+      if (nested) return nested;
+    }
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (item && typeof item === 'object') {
+          const nested = validateWriteBody(item, depth + 1);
+          if (nested) return nested;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+// 写后回读路由（GET 只读核对）；调用方可传 readRoute/verify 覆盖，默认严格核对。
+export const WRITE_READBACK_ROUTES = Object.freeze({
+  '/api/backtest': '/api/backtest/result',
+  '/api/holdings': '/api/holdings',
+  '/api/fast-stock-moves/watch': '/api/fast-stock-moves/watch',
+  '/api/opportunity-radar/receiver': '/api/opportunity-radar/receiver',
+  '/api/risk-workbench/alerts': '/api/risk-workbench',
+  '/api/lock/pending-approve': '/api/lock/pending-list',
+  '/api/lock/revoke': '/api/lock/devices',
+  '/api/lock/devices': '/api/lock/devices',
+  '/api/paper': '/api/paper',
+});
 
 export async function executeWrite({
   client,
@@ -134,7 +175,10 @@ export async function executeWrite({
   role,
   body,
   confirmed,
-  writeEnabled
+  writeEnabled,
+  readRoute,
+  verify,
+  requireReadback = true
 } = {}) {
   if (writeEnabled !== true) {
     return {
@@ -157,21 +201,55 @@ export async function executeWrite({
       reason: plan.reason,
       route: plan.route,
       method: plan.method,
-      body: plan.body
+      body: stripSensitive(plan.body)
     };
   }
 
   try {
-    // 真实 client 契约仅 {api(path,{method,body}),invalidate}，无 post/request（第一轮自查 F2）
     if (typeof client?.api !== "function") throw new TypeError("client.api必须为函数");
-    const result = await client.api(plan.route, { method: "POST", body: plan.body });
+    const result = await client.api(plan.route, { method: "POST", role, body: plan.body });
 
-    return { ok: true, state: "done", result };
+    // 业务拒绝（ok:false/allowed:false/error）不得报成功
+    if (businessRejection(result)) {
+      return { ok: false, state: "rejected", result: stripSensitive(result),
+        reason: redactText(result?.error?.message ?? result?.error ?? result?.reason ?? '业务拒绝') };
+    }
+    if (requireReadback !== true) {
+      return { ok: true, state: "done-unverified", result: stripSensitive(result),
+        note: '未回读核对，不作成功签收' };
+    }
+    const backRoute = readRoute || WRITE_READBACK_ROUTES[plan.route];
+    if (!backRoute) {
+      return { ok: false, state: "readback-failed", result: stripSensitive(result),
+        reason: '无回读路由，无法核对，不报成功' };
+    }
+    let back;
+    try {
+      back = await client.api(backRoute, { method: "GET", role });
+    } catch (err) {
+      return { ok: false, state: "readback-failed", result: stripSensitive(result),
+        reason: redactText((err && err.message) || err) };
+    }
+    if (businessRejection(back)) {
+      return { ok: false, state: "readback-failed", result: stripSensitive(result),
+        readback: stripSensitive(back), reason: '回读业务拒绝' };
+    }
+    let verified;
+    try {
+      verified = typeof verify === 'function'
+        ? verify(back, result) === true
+        : strictReadbackMatch(plan.body, back);
+    } catch { verified = false; }
+    if (!verified) {
+      return { ok: false, state: "readback-mismatch", result: stripSensitive(result),
+        readback: stripSensitive(back), reason: '回读与写入不一致，不报成功' };
+    }
+    return { ok: true, state: "done", result: stripSensitive(result), readback: stripSensitive(back) };
   } catch (err) {
     return {
       ok: false,
       state: "error",
-      reason: String((err && err.message) || err)
+      reason: redactText((err && err.message) || err)
     };
   }
 }

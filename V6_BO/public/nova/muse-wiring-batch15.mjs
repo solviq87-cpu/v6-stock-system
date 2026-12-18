@@ -7,46 +7,52 @@ export const MODULE07_IDS=[{"id": "C08", "title": "持仓资产簿 · 持仓申�
 export const MODULE07_FIELDS=[{"id": "FD101", "cards": "C07、C08、C09", "method": "GET", "route": "/api/holdings", "path": "items[]", "label": "FD101 items[]"}, {"id": "FD102", "cards": "C07、C08、C09", "method": "GET", "route": "/api/holdings", "path": "valuationStatus", "label": "FD102 valuationStatus"}, {"id": "FD103", "cards": "C07、C08、C09", "method": "GET", "route": "/api/holdings", "path": "summary.capital", "label": "FD103 summary.capital"}, {"id": "FD104", "cards": "C07、C08、C09", "method": "GET", "route": "/api/holdings", "path": "summary.positionPct", "label": "FD104 summary.positionPct"}, {"id": "FD105", "cards": "C07、C08、C09", "method": "GET", "route": "/api/holdings", "path": "summary.market", "label": "FD105 summary.market"}, {"id": "FD106", "cards": "C07、C08、C09", "method": "GET", "route": "/api/holdings", "path": "summary.profit", "label": "FD106 summary.profit"}, {"id": "FD107", "cards": "C07、C08、C09", "method": "GET", "route": "/api/holdings", "path": "cfg.maxPosPct", "label": "FD107 cfg.maxPosPct"}, {"id": "FD108", "cards": "C07、C08、C09", "method": "GET", "route": "/api/holdings", "path": "cfg.stopPct", "label": "FD108 cfg.stopPct"}, {"id": "FD109", "cards": "C07、C08、C09", "method": "GET", "route": "/api/holdings", "path": "cfg.reducePct", "label": "FD109 cfg.reducePct"}, {"id": "FD110", "cards": "C07、C08、C09", "method": "GET", "route": "/api/holdings", "path": "cfg.takePct", "label": "FD110 cfg.takePct"}, {"id": "FD111", "cards": "C07、C08、C09", "method": "GET", "route": "/api/holdings", "path": "brokerVerified", "label": "FD111 brokerVerified"}, {"id": "FD112", "cards": "C07、C08、C09", "method": "GET", "route": "/api/holdings", "path": "canTrade", "label": "FD112 canTrade"}, {"id": "FD113", "cards": "C07、C08、C09", "method": "POST", "route": "/api/holdings", "path": "muted", "label": "FD113 muted"}, {"id": "FD114", "cards": "C07、C08、C09", "method": "POST", "route": "/api/holdings", "path": "fired", "label": "FD114 fired"}, {"id": "FD115", "cards": "C07、C08、C09", "method": "POST", "route": "/api/holdings", "path": "time", "label": "FD115 time"}];
 
 import {safeText,getPath,fieldView} from './muse-wiring-batch13.mjs';
+import {redactText,stripSensitive} from './muse-wiring-sensitive.mjs';
+const badPayload=p=>p?.ok===false||p?.allowed===false||(p?.error!=null&&p?.error!=='');
 export {safeText,getPath,fieldView};
 const missing=v=>v===undefined||v===null||(typeof v==='number'&&Number.isNaN(v));
 const show=v=>missing(v)?'—':safeText(v);
-export function actionGuard(role,method){const m=String(method||'').toUpperCase();const known=['GET','POST','PUT','PATCH','DELETE'].includes(m);const allowed=known&&(role==='edit'||(role==='view'&&m==='GET'));return{allowed,auto:false,reason:allowed?null:'默认拒绝：未知方法/角色或查看角色写操作'};}
+export function actionGuard(role,method){const m=String(method||'').toUpperCase();const known=['GET','POST'].includes(m);const allowed=known&&((role==='edit')||(role==='view'&&m==='GET'));return{allowed,auto:false,reason:allowed?null:'默认拒绝：未知方法/角色或查看角色写操作'};}
 // sol次调产出经审查修正：NaN/空白敏感值不得显已绑定
 export function maskSensitive(v){return missing(v)||(typeof v==='string'&&v.trim()==='')?'—':'已绑定';}
 export function isExpiredIdle(h){if(missing(h)||h===''||!Number.isFinite(Number(h)))return null;return Number(h)<=0;}
 export function holdingsView(p={},opts={}){
- const mismatch=(opts.account&&p.account&&p.account!==opts.account)||(opts.day&&p.day&&p.day!==opts.day);
+ if(badPayload(p))return{state:'error',mismatch:false,rows:[],count:null,valuationStatus:'—',capital:'—',positionPct:'—',market:'—',profit:'—',maxPosPct:'—',stopPct:'—',reducePct:'—',takePct:'—',brokerVerified:'—',canTrade:'否（未核验）'};
+ const mismatch=(opts.account&&(!p.account||p.account!==opts.account))||(opts.day&&(!p.day||p.day!==opts.day));
  const s=p.summary||{};const cfg=p.cfg||{};
  const valued=p.valuationStatus==='ok'||p.valuationStatus==='valued';
  const seen=new Set();const rows=[];
  if(!mismatch)for(const r of Array.isArray(p.items)?p.items:[]){
   if(!r||missing(r.code)||seen.has(r.code))continue;seen.add(r.code);
   rows.push({code:r.code,codeText:show(r.code),qtyText:show(r.qty??r.quantity),priceText:valued?show(r.price):'—',profitText:valued?show(r.profit):'—'});}
- return{mismatch:!!mismatch,rows,count:rows.length,valuationStatus:show(p.valuationStatus),
+ return{state:mismatch?'identity_mismatch':Array.isArray(p.items)?'ready':'missing',mismatch:!!mismatch,rows,count:mismatch?0:rows.length,valuationStatus:show(p.valuationStatus),
   capital:show(s.capital),positionPct:show(s.positionPct),market:valued?show(s.market):'—',profit:valued?show(s.profit):'—',
   maxPosPct:show(cfg.maxPosPct),stopPct:show(cfg.stopPct),reducePct:show(cfg.reducePct),takePct:show(cfg.takePct),
   brokerVerified:show(p.brokerVerified),canTrade:p.brokerVerified===true?show(p.canTrade):'否（未核验）'};}
 export function lockView(p={}){
+ if(badPayload(p))return{state:'error',role:'—',hasPassword:'—',hasViewPassword:'—',hasBoundPhone:'—',boundPhone:'—',masked:'—',ownershipVerified:'—',appVer:'—',versionKnown:false};
  // 敏感值绝不输出原值
- return{role:show(p.role),hasPassword:show(p.hasPassword),hasViewPassword:show(p.hasViewPassword),
+ return{state:p.role?'ready':'missing',role:show(p.role),hasPassword:show(p.hasPassword),hasViewPassword:show(p.hasViewPassword),
   hasBoundPhone:show(p.hasBoundPhone),boundPhone:maskSensitive(p.boundPhone),masked:maskSensitive(p.masked),
   ownershipVerified:show(p.ownershipVerified),appVer:show(p.appVer),
   versionKnown:!missing(p.appVer)};}
 export function devicesView(p={}){
+ if(badPayload(p))return{state:'error',rows:[],count:null,viewIdleHours:'—'};
  const seen=new Set();const rows=[];
  for(const r of Array.isArray(p.items)?p.items:[]){
   if(!r||missing(r.id)||seen.has(r.id))continue;seen.add(r.id);
   const exp=isExpiredIdle(r.idleLeftHours);
   rows.push({idText:show(r.id),role:show(r.role),ts:show(r.ts),idleLeftHours:show(r.idleLeftHours),
    state:exp===null?'unknown':exp?'expired':'active'});}
- return{rows,count:rows.length,viewIdleHours:show(p.viewIdleHours)};}
+ return{state:Array.isArray(p.items)?'ready':'missing',rows,count:Array.isArray(p.items)?rows.length:null,viewIdleHours:show(p.viewIdleHours)};}
 export function configView(getP={},postP=null){
+ if(badPayload(getP))return{state:'error',revision:'—',writable:'—',investmentAssistant:'—',cfgSet:'—',cfgRange:'—',conflict:false,conflicts:[]};
  const fields=['revision','writable','investmentAssistant','cfgSet','cfgRange'];
  const conflicts=[];const view={};
  for(const name of fields){const gv=getP[name];const pv=postP?postP[name]:undefined;
   if(postP&&!missing(gv)&&!missing(pv)&&JSON.stringify(gv)!==JSON.stringify(pv))conflicts.push(name);
   view[name]=show(gv);}
- return{...view,conflict:conflicts.length>0,conflicts};}
+ return{state:missing(getP.revision)?'missing':'ready',...view,conflict:conflicts.length>0,conflicts};}
 export function uiStateView(s={},opts={}){
  const genOk=opts.generation===undefined||s.generation===opts.generation;
  const width=Number(opts.width);

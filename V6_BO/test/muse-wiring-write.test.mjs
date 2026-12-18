@@ -16,8 +16,9 @@ test("角色与必填校验", () => {
   assert.equal(planWrite({ route: "/api/backtest", role: "edit", body: {} }).ok, true);
   assert.equal(planWrite({ route: "/api/fast-stock-moves/watch", role: "edit", body: { code: "123", enabled: true } }).ok, false);
   assert.equal(planWrite({ route: "/api/fast-stock-moves/watch", role: "edit", body: { code: "600000", enabled: "yes" } }).ok, false);
-  assert.equal(planWrite({ route: "/api/opportunity-radar/receiver", role: "view", body: { action: "read" } }).ok, true);
-  assert.equal(planWrite({ route: "/api/opportunity-radar/receiver", role: "view", body: { action: "hack" } }).ok, false);
+  assert.equal(planWrite({ route: "/api/opportunity-radar/receiver", role: "view", body: { action: "read" } }).ok, false); // view 仅白名单读
+  assert.equal(planWrite({ route: "/api/opportunity-radar/receiver", role: "edit", body: { action: "read" } }).ok, true);
+  assert.equal(planWrite({ route: "/api/opportunity-radar/receiver", role: "edit", body: { action: "hack" } }).ok, false);
 });
 
 test("预览禁写与未确认不调用", async () => {
@@ -30,7 +31,7 @@ test("预览禁写与未确认不调用", async () => {
 });
 
 test("开启且确认后实调，失败如实", async () => {
-  const ok = await executeWrite({ client: { api: async (r, opts) => ({ ok: true, r, method: opts.method, body: opts.body }) }, route: "/api/paper", role: "edit", body: { action: "toggle" }, confirmed: true, writeEnabled: true });
+  const ok = await executeWrite({ client: { api: async (r, opts) => opts.method === "POST" ? { ok: true, r, method: opts.method, body: opts.body } : { ok: true, paper: { action: "toggle" } } }, route: "/api/paper", role: "edit", body: { action: "toggle" }, confirmed: true, writeEnabled: true });
   assert.equal(ok.state, "done"); assert.equal(ok.result.method, "POST"); assert.deepEqual(ok.result.body, { action: "toggle" });
   const err = await executeWrite({ client: { api: async () => { throw new Error("403 权限不足"); } }, route: "/api/paper", role: "edit", body: { action: "toggle" }, confirmed: true, writeEnabled: true });
   assert.equal(err.state, "error"); assert.match(err.reason, /403/);

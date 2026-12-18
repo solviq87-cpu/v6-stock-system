@@ -1,3 +1,4 @@
+import {isSensitiveKey,redactText,maskSensitiveValue} from './muse-wiring-sensitive.mjs';
 // muse-wiring-batch12.mjs
 
 const isPresent = (value) => value !== null && value !== undefined;
@@ -76,17 +77,21 @@ export function createPreviewSession() {
   };
 }
 
-export function safeDisplay(value) {
+export function safeDisplay(value, keyHint = null) {
+  if (keyHint != null && isSensitiveKey(keyHint) &&
+      !(typeof value === 'boolean' && /^(has|is)[A-Z_]/.test(String(keyHint)))) {
+    return maskSensitiveValue(value);
+  }
   if (
     value === null ||
     value === undefined ||
-    (typeof value === 'number' && Number.isNaN(value))
+    (typeof value === 'number' && !Number.isFinite(value))
   ) {
     return '—';
   }
 
   if (isScalar(value)) {
-    return scalarText(value);
+    return typeof value === 'string' ? redactText(value) : scalarText(value);
   }
 
   if (Array.isArray(value)) {
@@ -100,14 +105,14 @@ export function safeDisplay(value) {
       const row = value[i];
 
       if (isScalar(row)) {
-        fields.push(`${i}=${scalarText(row)}`);
+        fields.push(`${i}=${typeof row === 'string' ? redactText(row) : scalarText(row)}`);
         continue;
       }
 
       if (row && typeof row === 'object' && !Array.isArray(row)) {
         for (const [key, fieldValue] of Object.entries(row)) {
           if (isScalar(fieldValue)) {
-            fields.push(`${key}=${scalarText(fieldValue)}`);
+            fields.push(`${key}=${safeDisplay(fieldValue, key)}`);
           }
         }
       }
@@ -122,7 +127,7 @@ export function safeDisplay(value) {
     const fields = Object.entries(value)
       .filter(([, fieldValue]) => isScalar(fieldValue))
       .slice(0, 6)
-      .map(([key, fieldValue]) => `${key}=${scalarText(fieldValue)}`);
+      .map(([key, fieldValue]) => `${key}=${safeDisplay(fieldValue, key)}`);
 
     return fields.length > 0
       ? fields.join('；')
@@ -141,7 +146,7 @@ function errorMessage(error) {
     }
 
     if (isPresent(message)) {
-      return String(message);
+      return redactText(String(message));
     }
   }
 
@@ -149,7 +154,7 @@ function errorMessage(error) {
     return safeDisplay(error);
   }
 
-  return String(error);
+  return redactText(String(error));
 }
 
 export function classifyRequestError(error) {

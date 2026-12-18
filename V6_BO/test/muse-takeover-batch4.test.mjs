@@ -1,7 +1,9 @@
 import test from 'node:test';import assert from 'node:assert';
 import * as m from '../muse-takeover/batch4-sim-acceptance.mjs';
-test('双账冲突停对账',()=>{assert.equal(m.reconcileLedgers({account:'A',date:'2026-12-18',revision:1,fingerprint:'x',cash:100},{account:'A',date:'2026-12-18',revision:2,fingerprint:'x',cash:100}).ok,false);
-assert.equal(m.reconcileLedgers({account:'A',date:'d',revision:1,fingerprint:'x',cash:100},{account:'A',date:'d',revision:1,fingerprint:'x',cash:100}).ok,true);});
+test('双账冲突停对账',()=>{const fp='a'.repeat(64);const led=(over={})=>({account:'A',date:'2026-12-18',revision:1,fingerprint:fp,status:'reconciled',cash:100,availableCash:80,reservedCash:20,equity:1000,marketValue:900,positions:[{code:'600000',shares:100,cost:9}],...over});
+assert.equal(m.reconcileLedgers(led(),led({revision:2})).ok,false);
+assert.equal(m.reconcileLedgers(led(),led()).ok,true);
+assert.equal(m.reconcileLedgers({account:'A',date:'2026-12-18',revision:1,fingerprint:fp,cash:100},{account:'A',date:'2026-12-18',revision:1,fingerprint:fp,cash:100}).ok,false);});
 test('缺价不显零',()=>{assert.equal(m.positionPnL({qty:100,cost:10}).value,null);assert.equal(m.positionPnL({qty:100,cost:10,price:11}).pnl,100);});
 test('集中度与回撤',()=>{assert.ok(m.concentration([{code:'600000',qty:100,price:10}],10000).maxSingle.pct===10);
 assert.equal(m.drawdown(100,90,8).stop,true);});

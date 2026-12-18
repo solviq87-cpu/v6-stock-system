@@ -1,3 +1,4 @@
+import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
 export function readArrayField(payload, path) {
   if (typeof path !== "string" || !path.trim()) return undefined;
 
@@ -214,7 +215,7 @@ export function hitReasons(payload) {
   return result;
 }
 
-export function boardShell(kind, payload) {
+export function boardShell(kind, payload, expect = {}) {
   const labels = {
     radar: "雷达",
     review: "复盘",
@@ -234,46 +235,49 @@ export function boardShell(kind, payload) {
       ? payload[kind]
       : payload;
 
-  let rows = [];
+  const bad = [payload, root].some(v => v && typeof v === 'object' && !Array.isArray(v) &&
+    (v.ok === false || v.success === false || v.allowed === false ||
+     (v.error != null && v.error !== '')));
+  const identityBad = expect.code != null && root && typeof root === 'object' &&
+    !Array.isArray(root) && (root.code == null || String(root.code) !== String(expect.code));
+  const dayBad = expect.date != null && root && typeof root === 'object' && !Array.isArray(root) &&
+    ((root.tradeDate ?? root.day ?? root.date) == null ||
+     String(root.tradeDate ?? root.day ?? root.date).slice(0, 10) !== String(expect.date).slice(0, 10));
 
+  let rows = [];
+  let explicitRows = false;
   if (Array.isArray(root)) {
-    rows = root;
+    rows = root; explicitRows = true;
   } else if (root && typeof root === "object") {
-    if (Array.isArray(root.rows)) rows = root.rows;
-    else if (Array.isArray(root.items)) rows = root.items;
-    else if (Array.isArray(root.data)) rows = root.data;
+    if (Array.isArray(root.rows)) { rows = root.rows; explicitRows = true; }
+    else if (Array.isArray(root.items)) { rows = root.items; explicitRows = true; }
+    else if (Array.isArray(root.data)) { rows = root.data; explicitRows = true; }
   }
 
-  const rootNote =
-    root && !Array.isArray(root) && typeof root === "object"
-      ? root.note
-      : undefined;
-  const payloadNote =
-    payload && !Array.isArray(payload) && typeof payload === "object"
-      ? payload.note
-      : undefined;
+  const noteRaw =
+    (root && !Array.isArray(root) && typeof root === "object" ? root.note : undefined) ??
+    (payload && !Array.isArray(payload) && typeof payload === "object" ? payload.note : undefined) ??
+    "";
+  const note = redactText(String(noteRaw ?? ''));
 
-  const note = rootNote ?? payloadNote ?? "";
-
-  let state = "missing";
-  if (rows.length > 0) {
-    const rootState =
-      root && !Array.isArray(root) && typeof root === "object"
-        ? root.state
-        : undefined;
-    const payloadState =
-      payload && !Array.isArray(payload) && typeof payload === "object"
-        ? payload.state
-        : undefined;
-
-    state = rootState ?? payloadState ?? "ready";
+  let state;
+  if (bad) state = 'error';
+  else if (identityBad) state = 'identity_mismatch';
+  else if (dayBad) state = 'stale';
+  else if (!explicitRows) state = 'missing';
+  else if (rows.length === 0) state = 'empty';
+  else {
+    const declared = (root && !Array.isArray(root) && typeof root === "object" ? root.state : undefined) ??
+      (payload && !Array.isArray(payload) && typeof payload === "object" ? payload.state : undefined);
+    state = ['missing', 'unknown', 'error', 'failed'].includes(String(declared).toLowerCase())
+      ? String(declared).toLowerCase() : 'ready';
   }
 
   return {
     kind,
     label: labels[kind],
     state,
-    rows,
+    rows: ['ready', 'empty'].includes(state) ? stripSensitive(rows) : [],
     note
   };
 }

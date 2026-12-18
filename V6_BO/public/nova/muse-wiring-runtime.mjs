@@ -1,68 +1,183 @@
 // 统一运行时：权限真源/请求层/持久化/写回读/takeover绑定分发（五级否决整改）
 import * as T1 from './takeover-01.mjs';import * as T2 from './takeover-02.mjs';import * as T3 from './takeover-03.mjs';
 import * as T4 from './takeover-04.mjs';import * as T5 from './takeover-05.mjs';import * as T6 from './takeover-06.mjs';
+import {permissionFor,normalizeRole,EDIT_ONLY_ROUTES,READ_ONLY_ROUTES,WRITE_ROUTES} from './muse-wiring-permissions.mjs';
+import {stripSensitive,redactText} from './muse-wiring-sensitive.mjs';
+export {permissionFor,normalizeRole,EDIT_ONLY_ROUTES,READ_ONLY_ROUTES,WRITE_ROUTES,stripSensitive};
 export const TAKEOVER_MODULES={'takeover-01':T1,'takeover-02':T2,'takeover-03':T3,'takeover-04':T4,'takeover-05':T5,'takeover-06':T6};
 export const C329_BINDINGS=[{"id": "04.a", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "04.b", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "FN110", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "FN112", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "RT071", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "RT073", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD01", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD02", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD03", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD04", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD05", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD06", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD07", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD08", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD09", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD10", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD11", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD12", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD13", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD14", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD17", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD18", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD26", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "MD27", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "SYS01", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "SYS02", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "SYS03", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "SYS04", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "SYS13", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "SYS38", "module": "01", "file": "takeover-01", "handler": "classifyState"}, {"id": "15.a", "module": "02", "file": "takeover-02", "handler": "uiState"}, {"id": "15.b", "module": "02", "file": "takeover-02", "handler": "uiState"}, {"id": "18.a", "module": "02", "file": "takeover-02", "handler": "uiState"}, {"id": "RT016", "module": "02", "file": "takeover-02", "handler": "uiState"}, {"id": "RT003", "module": "03", "file": "takeover-02", "handler": "poolState"}, {"id": "RT019", "module": "03", "file": "takeover-02", "handler": "poolState"}, {"id": "RT049", "module": "03", "file": "takeover-02", "handler": "poolState"}, {"id": "RT105", "module": "03", "file": "takeover-02", "handler": "poolState"}, {"id": "MD29", "module": "03", "file": "takeover-02", "handler": "poolState"}, {"id": "MD30", "module": "03", "file": "takeover-02", "handler": "poolState"}, {"id": "SYS08", "module": "03", "file": "takeover-02", "handler": "poolState"}, {"id": "SYS37", "module": "03", "file": "takeover-02", "handler": "poolState"}, {"id": "SYS42", "module": "03", "file": "takeover-02", "handler": "poolState"}, {"id": "EV04", "module": "03", "file": "takeover-02", "handler": "poolState"}, {"id": "FLOW01", "module": "03", "file": "takeover-02", "handler": "poolState"}, {"id": "FLOW03", "module": "03", "file": "takeover-02", "handler": "poolState"}, {"id": "17.a", "module": "04", "file": "takeover-02", "handler": "judgeEvidence"}, {"id": "27.a", "module": "04", "file": "takeover-02", "handler": "judgeEvidence"}, {"id": "28.a", "module": "04", "file": "takeover-02", "handler": "judgeEvidence"}, {"id": "31.a", "module": "04", "file": "takeover-02", "handler": "judgeEvidence"}, {"id": "31.b", "module": "04", "file": "takeover-02", "handler": "judgeEvidence"}, {"id": "32.j", "module": "04", "file": "takeover-02", "handler": "judgeEvidence"}, {"id": "FN090", "module": "04", "file": "takeover-02", "handler": "judgeEvidence"}, {"id": "FN115", "module": "04", "file": "takeover-02", "handler": "judgeEvidence"}, {"id": "RT088", "module": "04", "file": "takeover-02", "handler": "judgeEvidence"}, {"id": "SYS05", "module": "04", "file": "takeover-02", "handler": "judgeEvidence"}, {"id": "SYS06", "module": "04", "file": "takeover-02", "handler": "judgeEvidence"}, {"id": "STR01", "module": "04", "file": "takeover-02", "handler": "judgeEvidence"}, {"id": "STR05", "module": "04", "file": "takeover-02", "handler": "judgeEvidence"}, {"id": "EV01", "module": "04", "file": "takeover-02", "handler": "judgeEvidence"}, {"id": "FLOW02", "module": "04", "file": "takeover-02", "handler": "judgeEvidence"}, {"id": "RT072", "module": "05", "file": "takeover-02", "handler": "validateBars"}, {"id": "RT077", "module": "05", "file": "takeover-02", "handler": "validateBars"}, {"id": "MD19", "module": "05", "file": "takeover-02", "handler": "validateBars"}, {"id": "MD20", "module": "05", "file": "takeover-02", "handler": "validateBars"}, {"id": "MD21", "module": "05", "file": "takeover-02", "handler": "validateBars"}, {"id": "MD23", "module": "05", "file": "takeover-02", "handler": "validateBars"}, {"id": "MD24", "module": "05", "file": "takeover-02", "handler": "validateBars"}, {"id": "MD33", "module": "05", "file": "takeover-02", "handler": "validateBars"}, {"id": "FLOW04", "module": "05", "file": "takeover-02", "handler": "validateBars"}, {"id": "FLOW05", "module": "05", "file": "takeover-02", "handler": "validateBars"}, {"id": "16.a", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "16.b", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "20.a", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "21.a", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "21.b", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "22.b", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "23.a", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "25.a", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "RT041", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "RT042", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "RT081", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "RT082", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "R01", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "R02", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "R03", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "R06", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "R07", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "R08", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "R09", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "R10", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "R11", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "R12", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "R13", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "R16", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "R19", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "R21", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "R23", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "MD25", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "MD31", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "EV15", "module": "06", "file": "takeover-03", "handler": "radarEvents"}, {"id": "11.a", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "11.b", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "12.a", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "13.a", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "14.b", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "30.d", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "30.f", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "30.g", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "40.a", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "C09", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "C27", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "C28", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN022", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN023", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN024", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN025", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN026", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN027", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN028", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN029", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN030", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN031", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN032", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN035", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN036", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN037", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN038", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN039", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN040", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN041", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN042", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN043", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN044", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN045", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN046", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FN097", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "RT011", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "RT017", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "RT018", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "RT078", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "RT079", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "RT091", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "RT092", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "SYS29", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "SYS41", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "STR03", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "STR06", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "EV05", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "FLOW06", "module": "07", "file": "takeover-04", "handler": "reconcileLedgers"}, {"id": "C07", "module": "08", "file": "takeover-02", "handler": "receiptTransition"}, {"id": "C25", "module": "08", "file": "takeover-02", "handler": "receiptTransition"}, {"id": "RT094", "module": "08", "file": "takeover-02", "handler": "receiptTransition"}, {"id": "RT103", "module": "08", "file": "takeover-02", "handler": "receiptTransition"}, {"id": "SYS14", "module": "08", "file": "takeover-02", "handler": "receiptTransition"}, {"id": "SYS23", "module": "08", "file": "takeover-02", "handler": "receiptTransition"}, {"id": "SYS24", "module": "08", "file": "takeover-02", "handler": "receiptTransition"}, {"id": "FLOW07", "module": "08", "file": "takeover-02", "handler": "receiptTransition"}, {"id": "FLOW08", "module": "08", "file": "takeover-02", "handler": "receiptTransition"}, {"id": "09.a", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "09.o", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "09.p", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "09.r", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "41.c", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "41.d", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "42.b", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "44.a", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "45.a", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "45.b", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "48.c", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "48.e", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "49.b", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "49.d", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "49.e", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "49.g", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "51.a", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "51.b", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "51.c", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "51.d", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "53.e", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "FN095", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "FN096", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "FN099", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "FN103", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "FN104", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "FN106", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "FN107", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "FN109", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "FN111", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "FN113", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "FN114", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "FN116", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "FN117", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "RT025", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "RT051", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "RT058", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "RT061", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "RT062", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "RT064", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "RT065", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "RT068", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "RT069", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "RT070", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "RT074", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "RT075", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "RT080", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "RT083", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "RT089", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "SYS39", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "SYS40", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "STR02", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "STR04", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "STR07", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "STR08", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "STR09", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "STR10", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "STR11", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "STR13", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "FLOW09", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "FLOW10", "module": "09", "file": "takeover-05", "handler": "strategyHealth"}, {"id": "UI06", "module": "10", "file": "takeover-02", "handler": "acceptResponse"}, {"id": "UI12", "module": "10", "file": "takeover-02", "handler": "acceptResponse"}, {"id": "UI13", "module": "10", "file": "takeover-02", "handler": "acceptResponse"}, {"id": "ACT14", "module": "10", "file": "takeover-02", "handler": "acceptResponse"}, {"id": "ACT15", "module": "10", "file": "takeover-02", "handler": "acceptResponse"}, {"id": "C13", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "C14", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "C15", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "C16", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "C34", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "C35", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN051", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN052", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN054", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN056", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN057", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN058", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN059", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN060", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN061", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN062", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN064", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN068", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN069", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN070", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN071", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN073", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN074", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FN075", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FD057", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FD066", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FD071", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FD072", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "FD087", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT005", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT009", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT027", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT028", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT029", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT030", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT031", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT032", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT033", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT034", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT035", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT036", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT037", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT038", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT039", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT053", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT054", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT055", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT056", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT097", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT098", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "RT102", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS07", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS09", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS10", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS11", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS12", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS15", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS16", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS17", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS18", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS19", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS20", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS21", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS22", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS25", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS26", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS27", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS28", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS30", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS31", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS32", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS33", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS34", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS35", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS36", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS44", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "SYS49", "module": "11", "file": "takeover-06", "handler": "rolePermission"}, {"id": "80.i", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "80.p", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "REPORT01", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "REPORT02", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "REPORT05", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "REPORT06", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "REPORT07", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "REPORT09", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "REPORT10", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "REPORT12", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "REPORT13", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "REPORT14", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "STATE01", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "STATE02", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "STATE03", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "STATE04", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "STATE05", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "STATE06", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "STATE07", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "STATE08", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "SITE05", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "OUT01", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "OUT02", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "OUT03", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "OUT04", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "OUT06", "module": "12", "file": "takeover-04", "handler": "signoffGate"}, {"id": "SYS50", "module": "12", "file": "takeover-04", "handler": "signoffGate"}];
-// 权限真源：唯一口径，fail-closed
-export const normalizeRole=r=>r==='edit'?'edit':r==='view'?'view':'unknown';
-export const EDIT_ONLY_ROUTES=new Set(['/api/holdings','/api/config','/api/push-log','/api/lock/devices','/api/lock/pending-list','/api/lock/phone','/api/decision-center/pick-review','/api/research/deep/capital-policy','/api/paper','/api/paper/ledger','/api/risk-workbench/alerts']);
-export function permissionFor(role,method,route){
- const r=normalizeRole(role),m=String(method||'GET').toUpperCase(),path=String(route||'').split('?')[0];
- if(r==='unknown')return{allow:false,reason:'unknown-role'};
- if(m!=='GET')return r==='edit'?{allow:true}:{allow:false,reason:'write-requires-edit'};
- if(EDIT_ONLY_ROUTES.has(path)&&r!=='edit')return{allow:false,reason:'edit-only-route'};
- return{allow:true};
-}
-// 请求层：代次/abort超时/去重/401清/仅GET重试
-export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized}={}){
- let gen=0;const inflight=new Map();
+// 请求层：代次/abort超时/去重(含role+gen)/401精确判定清代次/GET仅网络与5xx退避重试(429不重试)
+const errStatus=e=>{const s=e?.status??e?.response?.status;return Number.isInteger(s)?s:null;};
+const isNetworkError=e=>e instanceof TypeError||['NETWORK','ECONNRESET','ECONNREFUSED','ENOTFOUND','EAI_AGAIN','FETCH_FAILED'].includes(String(e?.code??'').toUpperCase());
+export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetries=2,backoffMs=200,sleep}={}){
+ let gen=0;const inflight=new Map();const waiters=new Set();let unauthorizedGen=-1;
+ const wake=()=>{for(const w of [...waiters])w();waiters.clear();};
+ const invalidate=()=>{gen++;inflight.clear();wake();return gen;};
+ const waitBackoff=ms=>new Promise(resolve=>{
+   if(typeof sleep==='function'){Promise.resolve(sleep(ms)).then(resolve,resolve);return;}
+   let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(timer);waiters.delete(finish);resolve();};
+   const timer=setTimeout(finish,ms);waiters.add(finish);
+ });
  async function api(route,opts={}){
   const method=String(opts.method||'GET').toUpperCase();
   const perm=permissionFor(opts.role,method,route);
-  if(!perm.allow){const e=new Error('permission-denied:'+perm.reason);e.code='PERMISSION';throw e;}
-  const key=method+' '+route+' '+JSON.stringify(opts.body||null);
-  if(method==='GET'&&inflight.has(key))return inflight.get(key);
+  if(!perm.allow){const e=new Error('permission-denied:'+perm.reason);e.code='PERMISSION';e.reason=perm.reason;throw e;}
+  if(!client||typeof client.api!=='function')throw new TypeError('client.api必须为函数');
   const myGen=opts.generation??gen;
+  if(myGen!==gen){const e=new Error('stale-generation');e.code='STALE';throw e;}
+  const key=[method,route,opts.role,myGen,JSON.stringify(opts.body??null)].join(' ');
+  if(method==='GET'&&inflight.has(key))return inflight.get(key);
+  const staleError=()=>Object.assign(new Error('stale-generation'),{code:'STALE'});
   const run=(async()=>{let last;
-   for(let attempt=0;attempt<(method==='GET'?2:1);attempt++){
-    try{const p=client.api(route,opts);const v=await Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('timeout'),{code:'TIMEOUT'})),timeoutMs))]);
-     if(myGen!==gen&&opts.generation!==undefined){const e=new Error('stale-generation');e.code='STALE';throw e;}
-     return v;}
-    catch(e){last=e;if(e?.status===401||/401|unauthorized/i.test(e?.message||'')){gen++;onUnauthorized?.();throw e;}if(e.code==='STALE')throw e;}
+   const attempts=method==='GET'?Math.max(0,maxRetries)+1:1;
+   for(let attempt=0;attempt<attempts;attempt++){
+    if(myGen!==gen)throw staleError();
+    const controller=typeof AbortController==='function'?new AbortController():null;
+    let timer=null;
+    try{
+     const call=Promise.resolve().then(()=>client.api(route,{...opts,method,signal:controller?.signal}));
+     const timeout=new Promise((_,rej)=>{timer=setTimeout(()=>{
+       try{controller?.abort();}catch{}
+       rej(Object.assign(new Error('timeout'),{code:'TIMEOUT'}));
+     },timeoutMs);});
+     const v=await Promise.race([call,timeout]);
+     if(myGen!==gen)throw staleError();
+     return v;
+    }catch(e){
+     last=e;
+     if(e?.code==='STALE'||myGen!==gen)throw staleError();
+     // 401 精确判定：只认 HTTP 状态码，不认消息文本里的 401/unauthorized，403 不清身份
+     if(errStatus(e)===401){
+       if(unauthorizedGen!==myGen){unauthorizedGen=myGen;invalidate();try{onUnauthorized?.();}catch{}}
+       throw e;
+     }
+     const status=errStatus(e);
+     const retryable=method==='GET'&&attempt<attempts-1&&status!==429&&(isNetworkError(e)||(status>=500&&status<=599));
+     if(!retryable)throw e;
+     await waitBackoff(backoffMs*(2**attempt));
+     if(myGen!==gen)throw staleError();
+    }finally{if(timer!==null)clearTimeout(timer);}
    }throw last;})();
-  if(method==='GET'){inflight.set(key,run);run.finally(()=>inflight.delete(key)).catch(()=>{});}
+  if(method==='GET'){inflight.set(key,run);
+    run.then(()=>{if(inflight.get(key)===run)inflight.delete(key);},
+             ()=>{if(inflight.get(key)===run)inflight.delete(key);});}
   return run;
  }
- return{api,invalidate:()=>{gen++;inflight.clear();},generation:()=>gen};
+ return{api,invalidate,generation:()=>gen};
 }
 // 持久化：版本化、敏感剥离、配额失败不抛
-const SENSITIVE=/token|password|secret|otp|phone|credential/i;
-export function stripSensitive(v){if(Array.isArray(v))return v.map(stripSensitive);if(v&&typeof v==='object'){const o={};for(const[k,val]of Object.entries(v))if(!SENSITIVE.test(k))o[k]=stripSensitive(val);return o;}return v;}
 export function createStore(storage,key='fayo-wiring-v1'){
  let mem=null;const backend=storage||{getItem:()=>mem,setItem:(k,v)=>{mem=v;},removeItem:()=>{mem=null;}};
  return{
   save(state){try{backend.setItem(key,JSON.stringify({v:1,at:Date.now(),state:stripSensitive(state)}));return true;}catch{return false;}},
-  load(){try{const raw=backend.getItem(key);if(!raw)return null;const d=JSON.parse(raw);return d?.v===1?d.state:null;}catch{return null;}},
-  clear(){try{backend.removeItem(key);}catch{}}
+  load(){try{const raw=backend.getItem(key);if(!raw)return null;const d=JSON.parse(raw);return d?.v===1?stripSensitive(d.state):null;}catch{return null;}},
+  clear(){try{backend.removeItem(key);}catch{mem=null;}}
  };
 }
-// 写回读闭环：确认→幂等POST→回读核对，冲突/不一致不报成功
+// 业务拒绝判定：HTTP 成功但 ok/allowed/success=false 或 error 非空，一律失败不报成功
+export function businessRejection(res){
+ if(res===false)return 'rejected';
+ if(!res||typeof res!=='object')return null;
+ if(res.ok===false||res.success===false||res.allowed===false)return 'rejected';
+ if(res.error!=null&&res.error!=='')return 'rejected';
+ const st=String(res.state??res.status??'').toLowerCase();
+ if(['rejected','failed','failure','error','denied','forbidden'].includes(st))return 'rejected';
+ return null;
+}
+// 默认严格回读核对：写入的每个标量字段须在回读结构中同键同值出现；无标量时须回读为非空对象且业务未拒绝
+export function strictReadbackMatch(body,back){
+ if(back==null||typeof back!=='object'||businessRejection(back))return false;
+ const scalars=[];
+ const collect=(v,depth)=>{if(depth>4||!v||typeof v!=='object')return;
+   for(const[k,val]of Object.entries(v)){
+     if(val==null||typeof val==='object')collect(val,depth+1);
+     else if(k!=='idempotencyKey')scalars.push([k,val]);}};
+ collect(body,0);
+ if(!scalars.length)return Object.keys(back).length>0;
+ const found=new Set();
+ const walk=(v,depth)=>{if(depth>6||!v||typeof v!=='object')return;
+   for(const[k,val]of Object.entries(v)){
+     if(val!=null&&typeof val!=='object')found.add(k+'='+JSON.stringify(val));
+     else walk(val,depth+1);}};
+ walk(back,0);
+ return scalars.every(([k,val])=>found.has(k+'='+JSON.stringify(val)));
+}
+// 写回读闭环：确认→幂等POST→业务拒绝判定→回读严格核对，不一致不报成功
 export async function writeReadback(layer,{route,readRoute,body,role,confirm,verify}={}){
  if(confirm!==true)return{ok:false,state:'unconfirmed'};
- const idem=body?.idempotencyKey||('w-'+Date.now()+'-'+Math.random().toString(36).slice(2,10));
- const res=await layer.api(route,{method:'POST',role,body:{...body,idempotencyKey:idem}});
- const back=await layer.api(readRoute||route,{role});
- const ok=typeof verify==='function'?verify(back,res)===true:back!=null;
- return{ok,state:ok?'verified':'readback-mismatch',idempotencyKey:idem,result:res,readback:back};
+ if(!body||typeof body!=='object'||Array.isArray(body))return{ok:false,state:'invalid',reason:'body必须是对象'};
+ const idem=body.idempotencyKey||('w-'+Date.now()+'-'+Math.random().toString(36).slice(2,10));
+ let res;
+ try{res=await layer.api(route,{method:'POST',role,body:{...body,idempotencyKey:idem}});}
+ catch(e){return{ok:false,state:'error',reason:redactText(e?.message||e),idempotencyKey:idem};}
+ if(businessRejection(res))return{ok:false,state:'rejected',idempotencyKey:idem,result:stripSensitive(res)};
+ let back;
+ try{back=await layer.api(readRoute||route,{role});}
+ catch(e){return{ok:false,state:'readback-failed',reason:redactText(e?.message||e),idempotencyKey:idem,result:stripSensitive(res)};}
+ let ok;
+ try{ok=typeof verify==='function'?verify(back,res)===true:strictReadbackMatch(body,back);}
+ catch{ok=false;}
+ return{ok,state:ok?'verified':'readback-mismatch',idempotencyKey:idem,
+   result:stripSensitive(res),readback:stripSensitive(back)};
 }
-// 329编号绑定分发：真实调用handler，缺数据显missing不冒充成功
-export function dispatchBinding(id,payload){
+// 329编号绑定分发：12类通用判定覆盖329编号未逐条验收。
+// 判定口径：抛错=error；false/ok:false/allowed:false/success:false/error非空=rejected；
+// 'missing'/'unknown'/null/undefined/kind:missing/state:unknown等=missing；
+// 数组全unknown=missing、部分unknown=partial；其余才算executed。输出脱敏。
+export const BINDING_COVERAGE_NOTE='12类通用判定覆盖329编号未逐条验收';
+function judgeOutput(out){
+ if(out===false)return'rejected';
+ if(out==null)return'missing';
+ if(typeof out==='string'){
+   const s=out.trim().toLowerCase();
+   if(['missing','unknown','not-run','not_run','unjudged','unavailable',''].includes(s))return'missing';
+   if(['error','failed','failure','rejected','denied','forbidden','permission','nopermission','no-permission'].includes(s))return'rejected';
+   if(s==='conflict')return'partial';
+   return'executed';
+ }
+ if(Array.isArray(out)){
+   if(!out.length)return'missing';
+   const statuses=out.map(x=>String(x?.status??x?.state??'').toLowerCase());
+   if(statuses.every(s=>s==='unknown'||s==='missing'))return'missing';
+   if(statuses.some(s=>s==='unknown'||s==='missing'))return'partial';
+   return'executed';
+ }
+ if(typeof out==='object'){
+   if(businessRejection(out))return'rejected';
+   const kind=String(out.kind??'').toLowerCase();
+   const state=String(out.state??out.status??out.health??'').toLowerCase();
+   if(kind==='missing')return'missing';
+   if(['missing','unknown','not-run','not_run','notrun','unjudged','unavailable'].includes(state))return'missing';
+   return'executed';
+ }
+ return'executed';
+}
+export function dispatchBinding(id,payload,args){
  const b=C329_BINDINGS.find(x=>x.id===id);
- if(!b)return{ok:false,state:'unbound',id};
+ if(!b)return{ok:false,state:'unbound',id,note:BINDING_COVERAGE_NOTE};
  const fn=TAKEOVER_MODULES[b.file]?.[b.handler];
- if(typeof fn!=='function')return{ok:false,state:'handler-missing',...b};
- try{const out=fn(payload);const missing=out==null||out?.kind==='missing'||out?.state==='unknown';
-  return{ok:!missing,state:missing?'missing':'executed',...b,output:out};}
- catch(e){return{ok:false,state:'error',...b,error:String(e?.message||e)};}
+ if(typeof fn!=='function')return{ok:false,state:'handler-missing',...b,note:BINDING_COVERAGE_NOTE};
+ try{
+  const out=Array.isArray(args)?fn(...args):fn(payload);
+  const state=judgeOutput(out);
+  return{ok:state==='executed',state,...b,
+    reason:(out&&typeof out==='object'&&typeof out.reason==='string')?redactText(out.reason):null,
+    output:stripSensitive(out),note:BINDING_COVERAGE_NOTE};
+ }catch(e){return{ok:false,state:'error',...b,error:redactText(e?.message||e),note:BINDING_COVERAGE_NOTE};}
 }
-export const bindingCoverage=()=>({total:C329_BINDINGS.length,unique:new Set(C329_BINDINGS.map(b=>b.id)).size,modules:Object.keys(TAKEOVER_MODULES).length});
+export const bindingCoverage=()=>({
+ total:C329_BINDINGS.length,
+ unique:new Set(C329_BINDINGS.map(b=>b.id)).size,
+ modules:Object.keys(TAKEOVER_MODULES).length,
+ handlerClasses:new Set(C329_BINDINGS.map(b=>b.file+'/'+b.handler)).size,
+ note:BINDING_COVERAGE_NOTE,
+});
+// 真实遍历全部329编号分发并汇总状态分布（空载荷如实分布，不冒充逐条验收）
+export function bindingDispatchSummary(payload={}){
+ const distribution={};
+ for(const b of C329_BINDINGS){
+   const r=dispatchBinding(b.id,payload);
+   distribution[r.state]=(distribution[r.state]||0)+1;
+ }
+ return{...bindingCoverage(),distribution};
+}

@@ -8,7 +8,8 @@ test('diag ok=false financial分区不吞错', () => {
   assert.ok(v.financialError);
   assert.equal(v.sections.find(s => s.key === 'backoff').present, true);
   assert.equal(v.sections.find(s => s.key === 'dayGuard').present, false);
-  assert.equal(diagView({ ok: true }).state, 'ready');
+  assert.equal(diagView({ ok: true }).state, 'missing'); // ok=true 但分区全缺失不报正常
+  assert.equal(diagView({ ok: true, backoff: {}, dayGuard: {}, financial: {}, notificationArchive: {} }).state, 'ready');
   assert.equal(diagView(null).state, 'missing');
 });
 
@@ -51,7 +52,7 @@ test('paperView 两次查询同账户同日同版本才对账，冲突停对账'
   const fp = 'a'.repeat(64);
   const ce = { status: 'reconciled', accountId: 'pool', day: '2026-12-18', checkedAt: 1766000000000,
     revision: 3, fingerprint: fp, canTrade: false };
-  const acct = (over = {}) => ({ name: 'A', accountId: 'pool', equity: 100,
+  const acct = (over = {}) => ({ name: 'A', accountId: 'pool', equity: 100, marketValue: 95, initial: 100,
     accounting: { status: 'reconciled', availableCash: 5, reservedCash: 0, cash: 5,
       positions: [{ code: '600000', shares: 100 }], cashEvidence: { ...ce }, ...over } });
   const paper = { paper: { pool: acct(), pre: null } };

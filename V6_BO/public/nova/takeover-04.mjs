@@ -5,12 +5,66 @@ export const miss=r=>({value:null,kind:'missing',reason:r});
 
 // 双账对账：同账户/同日/revision/fingerprint一致才对账，冲突停显金额
 export function reconcileLedgers(a,b){
-  if(!a||!b)return {ok:false,reason:'ledger-missing'};
-  for(const k of ['account','date','revision','fingerprint'])
-    if(a[k]==null||b[k]==null||a[k]!==b[k])return {ok:false,reason:`mismatch-${k}`};
-  if(!fin(a.cash)||!fin(b.cash))return {ok:false,reason:'cash-missing'};
-  const diff=a.cash-b.cash;
-  return {ok:Math.abs(diff)<0.01,cash:a.cash,diff,reason:Math.abs(diff)<0.01?'balanced':'cash-diff'};
+  if(!a||!b||typeof a!=='object'||typeof b!=='object')
+    return {ok:false,reason:'ledger-missing',missing:['ledger'],conflicts:[]};
+  const pick=(o,...keys)=>{for(const k of keys)if(o[k]!=null)return o[k];return null;};
+  const norm=o=>({
+    account:pick(o,'account','accountId'),
+    date:pick(o,'date','day','tradeDate'),
+    revision:o.revision??null,
+    fingerprint:o.fingerprint??null,
+    status:o.status??null,
+    cash:pick(o,'cash'),
+    availableCash:pick(o,'availableCash'),
+    reservedCash:pick(o,'reservedCash'),
+    equity:pick(o,'equity'),
+    marketValue:pick(o,'marketValue'),
+    positions:Array.isArray(o.positions)?o.positions:null,
+  });
+  const x=norm(a),y=norm(b);
+  const missing=[],conflicts=[];
+  for(const k of ['account','date','revision','fingerprint','cash','availableCash','reservedCash','positions']){
+    if(x[k]==null||y[k]==null)missing.push(k);
+  }
+  if(x.date!=null&&!/^\d{4}-\d{2}-\d{2}$/.test(String(x.date)))conflicts.push('date');
+  if(y.date!=null&&!/^\d{4}-\d{2}-\d{2}$/.test(String(y.date)))conflicts.push('date');
+  if(x.revision!=null&&!(Number.isSafeInteger(x.revision)&&x.revision>=1))conflicts.push('revision');
+  if(y.revision!=null&&!(Number.isSafeInteger(y.revision)&&y.revision>=1))conflicts.push('revision');
+  if(x.fingerprint!=null&&!/^[a-f0-9]{64}$/i.test(String(x.fingerprint)))conflicts.push('fingerprint');
+  if(y.fingerprint!=null&&!/^[a-f0-9]{64}$/i.test(String(y.fingerprint)))conflicts.push('fingerprint');
+  for(const k of ['account','date','revision','fingerprint']){
+    if(x[k]!=null&&y[k]!=null&&String(x[k])!==String(y[k]))conflicts.push(k);
+  }
+  if((x.status!=null&&x.status!=='reconciled')||(y.status!=null&&y.status!=='reconciled'))
+    conflicts.push('status');
+  const diffs={};
+  for(const k of ['cash','availableCash','reservedCash','equity','marketValue']){
+    if(x[k]==null||y[k]==null){
+      if(k==='equity'||k==='marketValue')missing.push(k);
+      continue;
+    }
+    if(!fin(x[k])||!fin(y[k])){conflicts.push(k);continue;}
+    diffs[k]=x[k]-y[k];
+    if(Math.abs(diffs[k])>=0.01)conflicts.push(k);
+  }
+  if(fin(x.cash)&&fin(x.availableCash)&&fin(x.reservedCash)&&
+     Math.abs(x.availableCash+x.reservedCash-x.cash)>=0.01)conflicts.push('cashSum');
+  if(fin(y.cash)&&fin(y.availableCash)&&fin(y.reservedCash)&&
+     Math.abs(y.availableCash+y.reservedCash-y.cash)>=0.01)conflicts.push('cashSum');
+  if(x.positions&&y.positions){
+    const normP=rows=>rows.map(r=>`${r?.code??r?.symbol??''}:${r?.shares??r?.quantity??''}:${r?.cost??''}`).sort().join('|');
+    const badQty=rows=>rows.some(r=>!(Number.isSafeInteger(r?.shares??r?.quantity)&&(r?.shares??r?.quantity)>=0));
+    if(badQty(x.positions)||badQty(y.positions))conflicts.push('positionsQty');
+    else if(normP(x.positions)!==normP(y.positions))conflicts.push('positions');
+  }
+  const uniq=v=>[...new Set(v)];
+  if(missing.length||conflicts.length){
+    return {ok:false,reason:conflicts.length?'conflict':'missing-fields',
+      missing:uniq(missing),conflicts:uniq(conflicts),diffs};
+  }
+  return {ok:true,cash:x.cash,availableCash:x.availableCash,reservedCash:x.reservedCash,
+    equity:x.equity,marketValue:x.marketValue,diff:diffs.cash??0,diffs,
+    positionsCount:x.positions.length,reason:'balanced'};
 }
 // 持仓市值盈亏：缺价不显零
 export function positionPnL(pos={}){
@@ -44,8 +98,29 @@ export function drawdown(peak,current,thresholdPct){
   const dd=(current/peak-1)*100;
   return {value:dd,kind:'calculated',stop:dd<=-Math.abs(thresholdPct)};
 }
-// T+1可卖
-export const sellableQty=(pos={},today)=>fin(pos.qty)&&fin(pos.todayBuy)&&pos.date===today&&today?Math.max(0,pos.qty-pos.todayBuy):null;
+// T+1可卖：当日买入当日不可卖，昨日及更早买入今日可卖；负数/未来日期/无效输入返回 null 不猜。
+export function sellableQty(pos={},today){
+  const qty=pos.qty??pos.quantity;
+  const buyDate=pos.date??pos.buyDate??pos.todayBuyDate;
+  const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
+    !Number.isNaN(Date.parse(d+'T00:00:00Z'));
+  if(!Number.isSafeInteger(qty)||qty<0||!validDay(today)||!validDay(buyDate))return null;
+  if(buyDate>today)return null;
+  let sellable;
+  if(buyDate<today){
+    sellable=qty; // 昨日买入今日可卖（todayBuy 指买入日数量，不再扣减）
+  }else{
+    const todayBuy=pos.todayBuy??0;
+    if(!Number.isSafeInteger(todayBuy)||todayBuy<0)return null;
+    sellable=Math.max(0,qty-todayBuy);
+  }
+  const explicit=pos.sellable??pos.availableQty??pos.available;
+  if(explicit!=null){
+    if(!Number.isSafeInteger(explicit)||explicit<0)return null;
+    sellable=Math.min(sellable,explicit);
+  }
+  return Math.max(0,Math.min(qty,sellable));
+}
 // 涨跌停不可成交：触限且无量拒单
 export function limitFill(side,price,limitUp,limitDown,volume){
   if(!fin(price)||price<=0)return {fillable:false,reason:'price-missing'};
@@ -76,14 +151,23 @@ export function evidenceComplete(ev={}){
   const missing=need.filter(k=>ev[k]==null||ev[k]==='');
   return {complete:!missing.length,missing};
 }
-// 签收门禁：失败/阻塞/证据缺失禁签收
+// 签收门禁：统计字段齐全且互斥合计=total、全通过、证据齐全才允许
 export function signoffGate(stats,ev){
-  if(!stats||!(stats.total>0)||stats.passed!==stats.total)return {allowed:false,reason:'not-all-passed'};
-  if(stats.untested>0)return {allowed:false,reason:'has-untested'};
+  const fields=['total','passed','failed','blocked','untested','unknown'];
+  if(!stats||fields.some(k=>!Number.isSafeInteger(stats[k])||stats[k]<0))
+    return {allowed:false,reason:'stats-incomplete'};
+  if(stats.total<=0)return {allowed:false,reason:'not-all-passed'};
+  const sum=stats.passed+stats.failed+stats.blocked+stats.untested+stats.unknown;
+  if(sum!==stats.total)return {allowed:false,reason:'stats-mismatch',sum,total:stats.total};
   if(stats.failed>0)return {allowed:false,reason:'has-failed'};
   if(stats.blocked>0)return {allowed:false,reason:'has-blocked'};
+  if(stats.untested>0)return {allowed:false,reason:'has-untested'};
   if(stats.unknown>0)return {allowed:false,reason:'has-unknown'};
-  if(!evidenceComplete(ev).complete)return {allowed:false,reason:'evidence-incomplete'};
+  if(stats.passed!==stats.total)return {allowed:false,reason:'not-all-passed'};
+  const ec=evidenceComplete(ev);
+  if(!ec.complete)return {allowed:false,reason:'evidence-incomplete',missing:ec.missing};
+  if(ev.total!=null&&ev.total!==stats.total)return {allowed:false,reason:'evidence-total-mismatch'};
+  if(ev.passed!=null&&ev.passed!==stats.passed)return {allowed:false,reason:'evidence-passed-mismatch'};
   return {allowed:true};
 }
 // 防重复签收幂等
@@ -92,10 +176,23 @@ export function signOnce(record,id,revision){
   if(record&&record.id===id&&record.revision===revision)return {signed:false,reason:'duplicate',record};
   return {signed:true,record:{id,revision}};
 }
-// 回归判定：全过且无新增失败
+// 回归判定：字段齐全、全过、无取消、覆盖不低于基线且无新增失败
 export function regressionVerdict(cur={},base={}){
-  if(!fin(cur.passed)||!fin(cur.failed)||cur.passed<=0)return {pass:false,reason:'result-missing-or-empty'};
+  const intOk=v=>Number.isSafeInteger(v)&&v>=0;
+  if(!intOk(cur.passed)||!intOk(cur.failed)||cur.passed<=0)
+    return {pass:false,reason:'result-missing-or-empty'};
+  for(const k of ['total','skipped','cancelled','unknown']){
+    if(cur[k]!=null&&!intOk(cur[k]))return {pass:false,reason:'result-invalid'};
+  }
+  if(cur.total!=null){
+    const sum=cur.passed+cur.failed+(cur.skipped??0)+(cur.cancelled??0)+(cur.unknown??0);
+    if(sum!==cur.total)return {pass:false,reason:'stats-mismatch',sum,total:cur.total};
+  }
+  if((cur.cancelled??0)>0)return {pass:false,reason:'has-cancelled',cancelled:cur.cancelled};
+  if((cur.unknown??0)>0)return {pass:false,reason:'has-unknown',unknown:cur.unknown};
   if(cur.failed>0)return {pass:false,reason:'has-failed',failed:cur.failed};
-  if(fin(base.failed)&&cur.failed>base.failed)return {pass:false,reason:'new-failures'};
+  if(intOk(base.failed)&&cur.failed>base.failed)return {pass:false,reason:'new-failures'};
+  if(intOk(base.passed)&&cur.passed<base.passed)
+    return {pass:false,reason:'coverage-drop',passed:cur.passed,basePassed:base.passed};
   return {pass:true};
 }

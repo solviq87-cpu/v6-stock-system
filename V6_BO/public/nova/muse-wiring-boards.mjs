@@ -1,5 +1,6 @@
 import { classifyState, STATE_LABELS } from './muse-wiring-batch1.mjs';
 import { extractRows } from './muse-wiring-cards.mjs';
+import { stripSensitive } from './muse-wiring-sensitive.mjs';
 
 export const ROLE_KEYS = ['龙头', '中军', '后排', '跟风'];
 
@@ -101,7 +102,8 @@ export function boardFromRoutes(defs, payloadByRoute) {
       route,
       state,
       stateText: stateTextFor(state),
-      rows: safeExtractRows(payload),
+      rows: ['ok', 'empty', 'partial', 'closed'].includes(state)
+        ? safeExtractRows(payload) : [],
       note: state === 'missing'
         ? MISSING_NOTE
         : item.readOnly
@@ -220,7 +222,9 @@ export function learningBoard(payloadByRoute) {
 }
 
 export function marketOverview(statePayload, digestPayload) {
-  const state = isObject(statePayload) ? statePayload : {};
+  const bad = statePayload?.ok === false || statePayload?.allowed === false ||
+    (statePayload?.error != null && statePayload?.error !== '');
+  const state = isObject(statePayload) && !bad ? statePayload : {};
   const digest = isObject(digestPayload) ? digestPayload : {};
   const dashboard = isObject(state.dashboard) ? state.dashboard : {};
   const currentQuote = isObject(state.currentQuote) ? state.currentQuote : {};
@@ -232,9 +236,9 @@ export function marketOverview(statePayload, digestPayload) {
       : [];
 
   return {
-    state: statePayload ?? null,
-    indices,
-    mood: dashboard.mood ?? digest.mood ?? null,
+    state: bad ? 'error' : statePayload == null ? 'missing' : 'ok',
+    indices: bad ? [] : indices,
+    mood: bad ? null : dashboard.mood ?? digest.mood ?? null,
     tradeDate: currentQuote.tradeDate ?? null,
     snapshotDay: state.snapshotDay ?? digest.snapshotDay ?? null,
     sessionRole:
@@ -245,11 +249,17 @@ export function marketOverview(statePayload, digestPayload) {
   };
 }
 
-export function analyzeView(payload) {
-  const value = isObject(payload) ? payload : {};
+export function analyzeView(payload, expect = {}) {
+  const bad = payload?.ok === false || payload?.allowed === false ||
+    (payload?.error != null && payload?.error !== '');
+  const value = isObject(payload) && !bad ? payload : {};
+  const identityBad = expect.code != null &&
+    (value.code == null || String(value.code) !== String(expect.code));
 
   return {
-    code: value.code ?? null,
+    state: bad ? 'error' : identityBad ? 'identity_mismatch'
+      : value.code == null ? 'missing' : 'ok',
+    code: identityBad ? null : value.code ?? null,
     name: value.name ?? null,
     price: value.price ?? null,
     pct: value.pct ?? null,
