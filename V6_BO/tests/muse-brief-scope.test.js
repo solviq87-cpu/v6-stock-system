@@ -89,6 +89,45 @@ test('C02 refuses wrong-day roster or batch data and marks retained exchange ros
  assert.match(render(),/市场范围待核/);
 });
 
+test('C02 shows only reconciled Shenzhen close turnover samples under the matching Tencent batch',()=>{
+ const day='2026-12-18',at=Date.parse(day+'T15:30:00+08:00');
+ const s={source:'szse',scope:'szse-a-share-list',sourceHash:'a'.repeat(64),tradeDate:day,
+  receivedAt:at+1000,availableAt:at+1000,observed:8,consistent:3,different:2,zeroVolume:1,unavailable:2};
+ const row={provider:'tencent',dated:15,earliest:at-1000,latest:at-500,fields:{turnover:{present:13,zero:1}},szseTurnover:s};
+ const quotes={batchAt:at,evaluatedAt:at+2000,measurements:[row]};
+ const listing={day,receivedAt:at,listed:20,quotes};
+ const render=rosterReadout({exchangeListing:listing,marketClock:{day}}).measurements;
+ const html=render();
+ assert.match(html,/id="sourceCoverage"/);
+ assert.match(html,/data-szse-summary/);
+ for(const [label,value] of [['交易日',day],['纳入样本','8 只'],['与腾讯原报两位一致','3 只'],['与腾讯原报不同','2 只'],
+  ['腾讯报零成交量','1 只'],['无法比较','2 只'],['深交所名册接收',day+' 15:30:01'],['证据齐备',day+' 15:30:01']]){
+  matchReceipt(html,label,value);
+ }
+ assert.ok(html.includes(s.sourceHash));
+ assert.match(html,/深交所名册提供流通股本，成交量来自腾讯/);
+ assert.match(html,/范围限本批符合条件的深市样本/);
+ assert.match(html,/独立实时行情尚未认证/);
+ assert.match(html,/换手率 · 来源有值 14 \/ 15/);
+ row.szseTurnover={...s,observed:0,consistent:0,different:0,zeroVolume:0,unavailable:0,receivedAt:at-1000,availableAt:at};
+ matchReceipt(render(),'纳入样本','0 只');
+ matchReceipt(render(),'证据齐备',day+' 15:30:00');
+ for(const patch of [{source:'tencent'},{scope:'market-close'},{sourceHash:'A'.repeat(64)},{tradeDate:'2026-12-17'},
+  {receivedAt:at-86400000},{receivedAt:at+3000,availableAt:at+3000},{availableAt:at},
+  {observed:7},{observed:16,unavailable:10},{consistent:'3'},{different:-1,unavailable:5},{zeroVolume:0.5,unavailable:2.5}]){
+  row.szseTurnover={...s,...patch};
+  assert.doesNotMatch(render(),/data-szse-summary/,JSON.stringify(patch));
+ }
+ row.szseTurnover=s;
+ row.provider='eastmoney';
+ assert.doesNotMatch(render(),/data-szse-summary/);
+ row.provider='tencent';
+ quotes.batchAt=Date.parse(day+'T14:59:59+08:00');
+ assert.doesNotMatch(render(),/data-szse-summary/);
+ delete row.szseTurnover;
+ assert.match(render(),/换手率 · 来源有值 14 \/ 15/);
+});
+
 test('C01 and C12 honor the reported speed denominator and separate available native speed and backup',()=>{
  const at=Date.parse('2026-12-17T10:00:00+08:00');
  const speed={expected:100,received:80,sourceReported:10,sourceUsable:5,expired:4,computed:0,backup:2,usable:5,missing:95,
@@ -1294,4 +1333,50 @@ test('selected close rechecks claimed range and daily conflicts in the browser w
  const zero=await closeMeasuresFixture({turnover:0}).show();
  assert.match(zero,/换手核对结果与当前日线不符，待核对/);
  assert.match(zero,/实报金额在按日内高低价折算的区间内/);
+});
+
+function selectedExchangeTurnover(){
+ const {code,date,closeAt,measures,show,otherDay}=closeMeasuresFixture();
+ const exchange={code,tradeDate:date,source:'szse',scope:'szse-a-share-list',sourceHash:'c'.repeat(64),
+  receivedAt:closeAt-1,availableAt:measures.availableAt,floatShares:1600000000,volumeShares:measures.volumeShares,
+  recomputedTurnover:0.63,comparison:'consistent',canTrade:false,canTrain:false,canNotify:false};
+ const render=(patch={},quote={})=>show({turnover:0.63,turnoverStatus:'different',exchangeTurnover:{...exchange,...patch},...quote});
+ return {exchange,measures,otherDay,render};
+}
+
+test('selected close reports the exchange float-share calculation beside the original Tencent comparison',async()=>{
+ const {exchange,measures,render}=selectedExchangeTurnover();
+ const html=await render();
+ assert.match(html,/实报与复算值或日线实报不同，待核对/);
+ const panel=html.slice(html.indexOf('<div data-szse-turnover>'));
+ assert.match(panel,/深交所名册 · 流通股本复算/);
+ assert.match(panel,/名册 A 股流通股本","1600000000 股/);
+ assert.match(panel,/腾讯成交股数","10000000 股/);
+ assert.match(panel,/按流通股本复算换手率","0\.63%/);
+ assert.match(panel,/与腾讯原报保留两位小数一致/);
+ assert.match(panel,/股本口径是否等价尚待核实，仅供盘后复盘/);
+ assert.ok(panel.includes(String(exchange.receivedAt)));
+ assert.ok(panel.includes(String(exchange.availableAt)));
+ assert.ok(panel.includes(exchange.sourceHash));
+ const delayed=measures.availableAt+1;
+ const different=await render({receivedAt:delayed,availableAt:delayed,comparison:'different'},{turnover:0.64});
+ assert.match(different,/与腾讯原报不同，待核对/);
+ assert.match(different,new RegExp('证据首次可知","'+delayed+'"'));
+ const missing=await render({comparison:'missing'},{turnover:null,turnoverStatus:'missing'});
+ assert.match(missing,/缺少可比的腾讯原报/);
+ assert.match(missing,/按流通股本复算换手率","0\.63%/);
+});
+
+test('selected close omits unbound exchange evidence and retains the Tencent evidence',async()=>{
+ const {exchange,measures,otherDay,render}=selectedExchangeTurnover();
+ for(const patch of [{code:'000585'},{tradeDate:otherDay},{source:'tencent'},{scope:'market-close'},
+  {sourceHash:'invalid'},{sourceHash:'C'.repeat(64)},{receivedAt:Date.parse(otherDay+'T23:59:59.999+08:00')},
+  {receivedAt:measures.checkedAt+1},{availableAt:exchange.availableAt+1},{floatShares:0},{floatShares:1.5},
+  {floatShares:Number.MAX_SAFE_INTEGER+1},{volumeShares:exchange.volumeShares+1},{recomputedTurnover:0.625},
+  {recomputedTurnover:0.62},{comparison:'different'},{comparison:'missing'},{canTrade:true},{canTrain:undefined},{canNotify:true}]){
+  const html=await render(patch);
+  assert.doesNotMatch(html,/data-szse-turnover/,JSON.stringify(patch));
+  assert.match(html,/data-close-measures/);
+ }
+ assert.doesNotMatch(await render({}, {exchangeTurnover:undefined}),/data-szse-turnover/);
 });

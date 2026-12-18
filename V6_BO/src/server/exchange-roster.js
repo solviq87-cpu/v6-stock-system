@@ -6,7 +6,10 @@ const {createHash}=require('node:crypto');
 const {baseQuoteEligibility,BASE_QUOTE_MAX_AGE_MS,quoteObservationView,quoteMeasureFields,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('../core/quote-observation-view');
 const dayAt=at=>new Date(at+28800000).toISOString().slice(0,10);
 const boards=new Set(['沪市主板','科创板','深市主板','创业板','北交所']);
-const verifiedRosterHashes=new Set();
+// Keep the optional worksheet column private. The ledger, membership
+// digest and display payload remain unchanged. Never store per-row prices.
+const verifiedRosterHashes=new Map();
+const verifiedCapitals=new WeakMap();
 const MAX_VERIFIED_ROSTER_HASHES=16;
 
 function readRoster(root,day){
@@ -61,11 +64,14 @@ function readRoster(root,day){
    // hashes on every read and cache only successful replays of identical receipts.
    if(!verifiedRosterHashes.has(sha256)){
     const replay=execFileSync(process.env.V6_MODEL_PYTHON||'python3',
-     ['-I','-B',path.join(__dirname,'../../scripts/exchange-roster.py'),root,'--verify-day',day],
+     ['-I','-B',path.join(__dirname,'../../scripts/exchange-roster.py'),root,'--verify-day',day,'--szse-capital'],
      {encoding:'utf8',timeout:15000,stdio:['ignore','pipe','ignore']}).trim();
-    if(replay!==digest)return null;
-    verifiedRosterHashes.add(sha256);
-    if(verifiedRosterHashes.size>MAX_VERIFIED_ROSTER_HASHES)verifiedRosterHashes.delete(verifiedRosterHashes.values().next().value);
+    const verified=JSON.parse(replay);
+    if(verified.digest!==digest)return null;
+    const source=data.sources.find(row=>row.label==='szse'),cap=verified.szse;
+    const matched=cap?.sourceHash===source.sha256&&cap.receivedAt===source.receivedAt;
+    verifiedRosterHashes.set(sha256,matched?cap:null);
+    if(verifiedRosterHashes.size>MAX_VERIFIED_ROSTER_HASHES)verifiedRosterHashes.delete(verifiedRosterHashes.keys().next().value);
    }
    identity.st=0;identity.starSt=0;identity.newListings=0;
    for(const [,fields] of members){
@@ -76,8 +82,64 @@ function readRoster(root,day){
    identity.excludedDepositary=Array.isArray(data.excluded)?data.excluded.filter(([,reason])=>reason==='科创板存托凭证').length:null;
    identity.verifiedMembership=true;
   }
-  return {day,receivedAt:data.receivedAt,codes,counts,listedDates,changes:data.changes||null,sha256,identity};
+  const roster={day,receivedAt:data.receivedAt,codes,counts,listedDates,changes:data.changes||null,sha256,identity};
+  const capital=verifiedRosterHashes.get(sha256);
+  if(!simplified&&capital)verifiedCapitals.set(roster,capital);
+  return roster;
  }catch{return null;}
+}
+
+// Only after the existing replay has verified the official workbook,
+// metadata date, request and membership. No endpoint or second roster.
+function szseCapital(roster,code,day,now){
+ const data=verifiedCapitals.get(roster);
+ if(!data||!Number.isSafeInteger(now)||roster.day!==day||!roster.identity?.verifiedMembership||roster.receivedAt>now||
+    roster.changes?.status==='differences-pending'||typeof code!=='string'||!/^[03]\d{5}$/.test(code)||
+    !roster.codes.has(code)||!Object.hasOwn(data.shares??{},code))return null;
+ const floatShares=data.shares[code],receivedAt=Date.parse(data.receivedAt);
+ if(!Number.isSafeInteger(floatShares)||floatShares<=0||!Number.isSafeInteger(receivedAt)||
+    receivedAt>roster.receivedAt||dayAt(receivedAt)!==day)return null;
+ return {source:'szse',scope:'szse-a-share-list',sourceHash:data.sourceHash,receivedAt,code,tradeDate:day,floatShares};
+}
+
+// Recompute on whole shares rather than a rounded market value. These
+// are two different denominators. Neither replaces the vendor report.
+function exchangeTurnover(m,roster){
+ const stamp=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
+ if(!m||m.source!=='tencent'||m.scope!=='market-close'||m.retrospective!==true||
+    m.canTrade!==false||m.canTrain!==false||m.canNotify!==false||!stamp(m.checkedAt)||
+    !stamp(m.availableAt)||m.availableAt>m.checkedAt||!Number.isSafeInteger(m.volumeShares)||
+    m.volumeShares<=0||m.turnoverUnit!=='percent'||m.turnover!==null&&(!Number.isFinite(m.turnover)||m.turnover<0))return null;
+ const capital=szseCapital(roster,m.code,m.tradeDate,m.availableAt);
+ if(!capital)return null;
+ return compareShares(capital,m.volumeShares,m.turnover,m.availableAt);
+}
+function compareShares(capital,volumeShares,turnover,availableAt){
+ const den=BigInt(capital.floatShares);
+ const hundredths=Number((BigInt(volumeShares)*10000n+den/2n)/den);
+ if(!Number.isSafeInteger(hundredths))return null;
+ return {...capital,volumeShares,recomputedTurnover:hundredths/100,
+    comparison:turnover===null?'missing':Math.round(turnover*100)===hundredths?'consistent':'different',
+    availableAt:Math.max(availableAt,capital.receivedAt),canTrade:false,canNotify:false,canTrain:false};
+}
+
+function observeSzseClose(roster,summary,row,m,batchAt){
+ if(summary.provider!=='tencent'||row.tradeDate!==roster.day||row.priceBasis!=='unadjusted'||
+    row.symbol!=null&&row.symbol!==row.code||row.quoteAt<Date.parse(roster.day+'T15:00:00+08:00')||
+    dayAt(batchAt)!==roster.day||row.invalidated||row.retracted||row.imported)return;
+ const cap=szseCapital(roster,row.code,roster.day,batchAt);
+ if(!cap)return;
+ const out=summary.szseTurnover??={source:cap.source,scope:cap.scope,sourceHash:cap.sourceHash,
+    tradeDate:cap.tradeDate,receivedAt:cap.receivedAt,availableAt:Math.max(batchAt,cap.receivedAt),
+    observed:0,consistent:0,different:0,zeroVolume:0,unavailable:0};
+ out.observed++;
+ if(m.volumeShares===0&&!m.volumeUnitConflict){out.zeroVolume++;return;}
+ if(!Number.isSafeInteger(m.volumeShares)||m.volumeShares<=0||m.volumeUnitConflict||
+    row.halt||row.suspended||row.tradable===false||row.turnoverConflict||
+    row.turnoverUnit!=null&&!['percent','%'].includes(row.turnoverUnit)||
+    !Number.isFinite(row.turnover)||row.turnover<0){out.unavailable++;return;}
+ const check=compareShares(cap,m.volumeShares,row.turnover,batchAt);
+ if(check)out[check.comparison]++;else out.unavailable++;
 }
 
 function reconcile(roster,universe,day,cutoff){
@@ -91,7 +153,7 @@ function reconcile(roster,universe,day,cutoff){
 
 // Denominator is dated, non-conflicting identities, never requests. An
 // observation may be stale yet valid for checking its own dated units.
-function observeMeasurements(sources,row,q,batchAt){
+function observeMeasurements(sources,row,q,batchAt,roster){
  const provider=['tencent','eastmoney','sina','ths','ifind','itick'].includes(q.quoteSource)?q.quoteSource:'other';
  let summary=sources.get(provider);
  if(!summary){
@@ -125,6 +187,7 @@ function observeMeasurements(sources,row,q,batchAt){
    row.amount===0&&m.volumeShares>0||row.amount>0&&m.volumeShares===0?'conflict':null);
  field('turnover',row.turnover,Number.isFinite(row.turnover)&&row.turnover<0?'invalid':null);
  field('pct',row.pct);
+ observeSzseClose(roster,summary,row,m,batchAt);
 }
 // Count only a dated, actually acquired batch. The archive can arrive after
 // the batch for a retrospective display; a frozen scan uses reconcile's cutoff.
@@ -149,7 +212,7 @@ function quoteCounts(roster,rows,batchAt){
   totals.dated++;times.push(q.quoteAt);
   const base=baseQuoteEligibility(row,batchAt);
   if(base.eligible||base.missingReason==='base-window-expired')baseTimes.push(q.quoteAt);
-  observeMeasurements(sources,row,q,batchAt);
+  observeMeasurements(sources,row,q,batchAt,roster);
   if(!Number.isFinite(row.pct)||!Number.isFinite(row.volume)||!(row.volume>0)||row.suspended===true||row.halt===true||row.tradable===false)totals.changeUnknown++;
   else if(row.pct>0)totals.rising++;else if(row.pct<0)totals.falling++;else totals.flat++;
  }
@@ -309,4 +372,4 @@ function createExchangeRoster(app){
  }
  return {forDay,refresh,display};
 }
-module.exports={baseCounts,createExchangeRoster,reconcile,readRoster,quoteCounts,createListingSupplement,announcementSummary};
+module.exports={exchangeTurnover,baseCounts,createExchangeRoster,reconcile,readRoster,quoteCounts,createListingSupplement,announcementSummary};

@@ -214,3 +214,77 @@ test('supplement rejects synthetic, disputed, delayed and wrong-day identities b
   assert.deepEqual(result,rows,JSON.stringify(patch));
  }
 });
+
+test('official SZSE share column follows the verified workbook and stays out of the live universe',t=>{
+ const {execFileSync}=require('node:child_process');
+ const py=process.env.V6_MODEL_PYTHON||'python3',script=path.resolve(__dirname,'../scripts/exchange-roster.py');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'szse-capital-'));
+ t.after(()=>fs.rmSync(root,{force:true,recursive:true}));
+ // Build an isolated miniature workbook, never invoke the network reader.
+ const prepare=String.raw`
+import sys,runpy,datetime as dt,json,gzip,hashlib,io,zipfile
+from pathlib import Path
+src,out,date=sys.argv[1:]
+g=runpy.run_path(src)
+n=g['NS'][1:-1]
+dest=Path(out)/date
+dest.mkdir()
+def workbook(amount='20,000',heading='A股流通股本',formula=''):
+ buf=io.BytesIO()
+ with zipfile.ZipFile(buf,'w') as z:
+  z.writestr('xl/workbook.xml',f'<workbook xmlns="{n}"><sheets><sheet name="A股列表"/></sheets></workbook>')
+  lines=[]
+  for j,values in enumerate([['板块',heading,'A股代码','A股总股本','A股简称','A股上市日期'],['主板',amount,'000586','30,000','甲','2019-01-01'],['创业板','1,000','300001','2,000','乙','2019-01-01']],1):
+   cells=''.join('<c r="'+k+str(j)+'" t="inlineStr">'+(formula if j==2 and k=='B' else '')+'<is><t>'+v+'</t></is></c>' for k,v in zip('ABCDEF',values))
+   lines.append('<row>'+cells+'</row>')
+  z.writestr('xl/worksheets/sheet1.xml',f'<worksheet xmlns="{n}"><sheetData>'+''.join(lines)+'</sheetData></worksheet>')
+ return buf.getvalue()
+for case in [{'amount':'30,001'},{'amount':'1万'},{'amount':'1,20'},{'amount':'0'},{'amount':'1.0'},{'amount':'99999999999999999'},{'heading':'B股流通股本'},{'formula':'<f>123</f>'}]:
+ cap={}
+ assert len(list(g['shenzhen_rows'](workbook(**case),float_shares=cap)))==2 and '000586' not in cap
+sources=[]
+def read(label,url,params,post,refer):
+ if label=='szse':b=workbook()
+ elif label=='szse-meta':b=json.dumps([dict(metadata=dict(name='A股列表',subname=date,tabkey='tab1',recordcount=2))]).encode()
+ elif label=='bse':
+  bse=dict(xxjsrq=date.replace('-',''),xxzqjb='T',xxfcbj='2',xxzqdm='920001',xxzqjc='丙',fxssrq='20240101')
+  b=('null('+json.dumps([dict(number=0,totalPages=1,totalElements=1,numberOfElements=1,content=[bse],lastPage=True)])+')').encode()
+ else:
+  star=label=='sse-star'
+  item=dict(STOCK_TYPE='8' if star else '1',LIST_BOARD='2' if star else '1',A_STOCK_CODE='688001' if star else '600000',SEC_NAME_CN='丁',LIST_DATE='20200101',DELIST_DATE='-')
+  b=json.dumps(dict(pageHelp=dict(pageCount=1,pageNo=1,total=1),result=[item])).encode()
+ (dest/(label+'.gz')).write_bytes(gzip.compress(b))
+ sources.append(dict(label=label,url=url,params=params,method='POST' if post else 'GET',receivedAt=date+'T09:00:00+08:00',sha256=hashlib.sha256(b).hexdigest()))
+ return b
+members,excluded=g['collect'](date,read)
+received=int(dt.datetime.fromisoformat(date+'T09:01:00+08:00').timestamp()*1000)
+t=dict(schema=1,day=date,receivedAt=received,sources=sources,securities=members,excluded=excluded,securitiesSha256=g['membership_digest'](members))
+(dest/'roster.json').write_text(json.dumps(t))
+`;
+ execFileSync(py,['-I','-B','-c',prepare,script,root,day]);
+ const digest=execFileSync(py,['-I','-B',script,root,'--verify-day',day],{encoding:'utf8'}).trim();
+ assert.match(digest,/^[a-f\d]{64}$/);
+ const roster=readRoster(root,day);assert.equal(roster.codes.size,5);assert(roster.identity.verifiedMembership);
+ assert(!JSON.stringify(roster).includes('floatShares'));
+ const {exchangeTurnover}=require('../src/server/exchange-roster');
+ const end=Date.parse(day+'T15:15:00+08:00');
+ const m={tradeDate:day,code:'000586',availableAt:end,checkedAt:end,scope:'market-close',source:'tencent',
+  canTrade:false,canTrain:false,canNotify:false,retrospective:true,turnoverUnit:'percent',turnover:0.51,volumeShares:101};
+ const evidence=exchangeTurnover(m,roster);
+ assert.equal(evidence.floatShares,20000);assert.equal(evidence.comparison,'consistent');
+ assert.equal(evidence.recomputedTurnover,0.51);assert.equal(evidence.availableAt,end);
+ assert.equal(exchangeTurnover({...m,turnover:0},roster).comparison,'different');
+ assert.equal(exchangeTurnover({...m,turnover:null},roster).comparison,'missing');
+ for(const patch of [{code:'600000'},{tradeDate:'2026-12-03'},{canTrain:true},{volumeShares:0},{source:'sina'},{turnoverUnit:'ratio'}])
+  assert.equal(exchangeTurnover({...m,...patch},roster),null);
+ assert.equal(exchangeTurnover(m,{...roster}),null);
+ const q={code:'000586',quoteSource:'tencent',tradeDate:day,priceBasis:'unadjusted',price:10,quoteAt:end-9000,
+  receivedAt:end,volumeUnit:'shares',volume:101,turnover:0.51};
+ const agg=rows=>quoteCounts(roster,rows,end).measurements[0]?.szseTurnover;
+ assert.equal(agg([q]).consistent,1);
+ assert.equal(agg([q,{...q,code:'300001',volume:0}]).zeroVolume,1);
+ assert.equal(agg([{...q,turnoverUnit:'ratio'}]).unavailable,1);
+ assert.equal(agg([q,q]),undefined);
+ assert.equal(agg([{...q,quoteAt:at}]),undefined);
+ fs.appendFileSync(path.join(root,day,'szse.gz'),'bad');assert.equal(readRoster(root,day),null);
+});

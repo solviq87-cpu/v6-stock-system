@@ -26521,6 +26521,11 @@ function handle(req, res, u, body) {
       {meta:S.ztReviewPoolMeta,rows:S.ztReviewPool},now);
     const closeMeasures=checks.marketCloseMeasures(code,history,focusBar,
       {rows:S.stocks,at:S.stocksAt,snapshotVersion:S.stocksVersion},now,measureSession);
+    if(closeMeasures&&/^[03]/.test(code)&&closeMeasures.tradeDate===aShareCalendarDate(now)){
+      const exchange=require('./src/server/exchange-roster').exchangeTurnover(
+        closeMeasures,exchangeRoster.forDay(closeMeasures.tradeDate));
+      if(exchange)closeMeasures.exchangeTurnover=exchange;
+    }
     const sample=em.readDailyReview?.(code,now);
     const dailyReview=sample&&checks.supplementalDailyReview(code,history,focusBar,poolMeasures,sample,now);
     return {levels:view.levels,levelReason:view.levelReason,focusBar,priceBasis:view.priceBasis,

@@ -1324,7 +1324,7 @@ function comparisonCard(){
  extra.map(r=>'<div class="kv">'+link(r,'comparison')+'<span>'+num(r.price,' 元')+' · '+num(r.pct,'%')+'</span></div>').join(''),'span12');
 }
 function sourceMeasurements(){
- const q=rosterQuotes(displayRoster());
+ const listing=displayRoster(),q=rosterQuotes(listing);
  if(!Array.isArray(q?.measurements)||!q.measurements.length)return '';
  const labels={preClose:'前收',open:'开盘',high:'最高',low:'最低',volumeShares:'成交量（股）',amountYuan:'成交额（元）',turnover:'换手率',pct:'涨跌幅'};
  return '<details class="card span12" id="sourceCoverage"><summary>同日行情 · 按来源核对字段与过期原因</summary>'+
@@ -1332,6 +1332,7 @@ function sourceMeasurements(){
    q.measurements.map(r=>'<h3>'+text(r.provider)+' · '+num(r.dated)+' 只</h3>'+
    '<p>来源时点 '+stamp(r.earliest)+' 至 '+stamp(r.latest)+' · 采集结束 '+stamp(q.batchAt)+'</p>'+
    '<p>有效成交量原始单位 · '+(Object.entries(r.volumeUnits||{}).map(([unit,count])=>text(({lots:'手（每手 100 股）',shares:'股',share:'股'})[unit]||unit)+' '+num(count)+' 只').join(' · ')||'未取得')+'</p>'+
+   exchangeTurnoverSummary(r,q,listing.day)+
    '<details><summary>旧版 15 秒时差诊断 · 不计基础失败</summary>'+kv([['到达时已过期',num(r.staleOnArrival)],['等待期间过期',num(r.expiredWhileWaiting)],['原批次时间窗内',num(r.inWindowAtBatch)]])+'</details>'+
    (r.zeroVolume?.length?'<details id="zero-'+text(r.provider)+'"><summary>来源报零成交量 · '+num(r.zeroVolume.length)+' 只</summary><p>不计入涨跌平，缺少公告不能推断停牌。点代码查看个股最新可查记录，注意核对时点。</p>'+
     r.zeroVolume.filter(x=>valid(x.code)).map(x=>'<div><button class="btn text" data-observed="'+x.code+'" onclick="openStock(this.dataset.observed)">'+x.code+'</button> · 来源 '+stamp(x.quoteAt)+' · 接收 '+stamp(x.receivedAt)+(x.zeroAmount?' · 成交额 0 元':'')+(x.invalidPrices?.length?' · 无效价格 '+x.invalidPrices.map(k=>text(labels[k])).join('、'):'')+'</div>').join('')+'</details>':'')+
@@ -1340,6 +1341,21 @@ function sourceMeasurements(){
     return '<details id="measure-'+text(r.provider)+'-'+key+'"><summary>'+label+' · 来源有值 '+num(Number.isSafeInteger(f?.present)&&Number.isSafeInteger(f?.zero)?f.present+f.zero:null)+' / '+num(r.dated)+'</summary>'+
       kv([['非零',num(f?.present)],['来源零值',num(f?.zero)],['缺失',num(f?.missing)],['格式或单位无效',num(f?.invalid)],['估算',num(f?.estimated)],['冲突',num(f?.conflict)]])+'</details>';
    }).join('')).join('')+'</details>';
+}
+function exchangeTurnoverSummary(r,q,day){
+ const s=r.szseTurnover;
+ if(!s||r.provider!=='tencent'||s.source!=='szse'||s.scope!=='szse-a-share-list'||s.tradeDate!==day||
+    typeof s.sourceHash!=='string'||!/^[a-f0-9]{64}$/.test(s.sourceHash)||
+    q.batchAt<Date.parse(day+'T15:00:00+08:00')||stamp(s.receivedAt).slice(0,10)!==day||
+    s.availableAt!==Math.max(q.batchAt,s.receivedAt)||s.availableAt>q.evaluatedAt||
+    ![s.observed,s.consistent,s.different,s.zeroVolume,s.unavailable,r.dated].every(n=>Number.isSafeInteger(n)&&n>=0)||
+    s.observed!==s.consistent+s.different+s.zeroVolume+s.unavailable||s.observed>r.dated)return '';
+ return '<div data-szse-summary><h4>深市同日收盘样本 · 流通股本复算</h4>'+
+  kv([['交易日',day],['纳入样本',num(s.observed,' 只')],['与腾讯原报两位一致',num(s.consistent,' 只')],
+   ['与腾讯原报不同',num(s.different,' 只')],['腾讯报零成交量',num(s.zeroVolume,' 只')],['无法比较',num(s.unavailable,' 只')],
+   ['深交所名册接收',stamp(s.receivedAt)],['证据齐备',stamp(s.availableAt)]])+
+  '<p style="overflow-wrap:anywhere">名册文件 SHA-256 · '+text(s.sourceHash)+'</p>'+
+  '<p>深交所名册提供流通股本，成交量来自腾讯。范围限本批符合条件的深市样本，仅供盘后复盘。独立实时行情尚未认证。</p></div>';
 }
 function displayRoster(){
  const l=state.exchangeListing,clock=state.marketClock;
@@ -1496,6 +1512,27 @@ function analysisPanel(d){
   selector,'span12');
 }
 let focusTurn=0,detailQuote=null;
+function exchangeTurnoverPanel(m,dayEnd){
+ const e=m.exchangeTurnover;
+ if(!e||e.code!==m.code||e.tradeDate!==m.tradeDate||e.source!=='szse'||e.scope!=='szse-a-share-list'||
+    e.canTrade!==false||e.canTrain!==false||e.canNotify!==false||
+    typeof e.sourceHash!=='string'||!/^[a-f0-9]{64}$/.test(e.sourceHash)||
+    !Number.isSafeInteger(e.receivedAt)||e.receivedAt<Date.parse(m.tradeDate+'T00:00:00+08:00')||
+    e.receivedAt>dayEnd||e.receivedAt>m.checkedAt||e.availableAt!==Math.max(m.availableAt,e.receivedAt)||
+    !Number.isSafeInteger(e.floatShares)||e.floatShares<=0||e.volumeShares!==m.volumeShares)return '';
+ const floatShares=BigInt(e.floatShares);
+ const hundredths=Number((BigInt(m.volumeShares)*10000n+floatShares/2n)/floatShares);
+ if(!Number.isSafeInteger(hundredths)||e.recomputedTurnover!==hundredths/100)return '';
+ const comparison=m.turnover===null?'missing':Math.round(m.turnover*100)===hundredths?'consistent':'different';
+ if(e.comparison!==comparison)return '';
+ const labels={consistent:'与腾讯原报保留两位小数一致',different:'与腾讯原报不同，待核对',missing:'缺少可比的腾讯原报'};
+ return '<div data-szse-turnover><h4>深交所名册 · 流通股本复算</h4>'+
+  kv([['名册 A 股流通股本',num(e.floatShares,' 股')],['腾讯成交股数',num(e.volumeShares,' 股')],
+   ['按流通股本复算换手率',e.recomputedTurnover.toFixed(2)+'%'],['与腾讯原报比较',labels[comparison]],
+   ['深交所名册接收',stamp(e.receivedAt)],['证据首次可知',stamp(e.availableAt)]])+
+  '<p style="overflow-wrap:anywhere">名册文件 SHA-256 · '+text(e.sourceHash)+'</p>'+
+  '<p>按腾讯成交股数 ÷ 深交所名册 A 股流通股本 × 100% 计算。深交所名册提供股本分母，成交股数仍来自腾讯。股本口径是否等价尚待核实，仅供盘后复盘。</p></div>';
+}
 function closeMeasuresPanel(m,code,date,bar,receipt){
  if(!m||m.code!==code||m.tradeDate!==date||m.source!=='tencent'||m.scope!=='market-close'||
     m.historySource!=='tx'||m.historySource!==receipt.source||m.historyReceivedAt!==receipt.receivedAt||
@@ -1547,7 +1584,8 @@ function closeMeasuresPanel(m,code,date,bar,receipt){
    ['换手率核对',turnoverCheck],['原始报价时点（北京时间）',stamp(m.quoteAt)],['报价接收',stamp(m.receivedAt)],
    ['快照发布',stamp(m.publishedAt)],['腾讯日线接收',stamp(m.historyReceivedAt)],['证据首次可知',stamp(m.availableAt)],['核实时点',stamp(m.checkedAt)]])+
   '<p style="overflow-wrap:anywhere">凭证编号 · '+text(m.quoteRecordId)+'<br>快照版本 · '+text(m.snapshotVersion)+'</p>'+
-  '<p>腾讯日线与收盘报价同源对照，独立验证尚缺。换手率按成交股数 × 收盘价 ÷ 流通市值 × 100% 复算。成交额单列来源实报，日线估算额另有口径。仅供盘后复盘。</p></div>';
+  '<p>腾讯日线与收盘报价同源对照，独立验证尚缺。换手率按成交股数 × 收盘价 ÷ 流通市值 × 100% 复算。成交额单列来源实报，日线估算额另有口径。仅供盘后复盘。</p>'+
+  exchangeTurnoverPanel(m,dayEnd)+'</div>';
 }
 function wireHistory(code,rows,volumeMAUnit,receipt){
  const select=$('#focusDate'),body=$('#focusBody');
