@@ -251,10 +251,8 @@ const POOL_SOURCES = new Map([
   ["洗盘观察", "/api/wash-trend"],
   ["封板前哨", "/api/preseal"],
   ["短线信号", "/api/shortline"],
-  ["系统精选", "/api/quant-picks"],
   ["量化发现", "/api/quant-picks"],
-  ["全部命中", "/api/v6/matches"],
-  ["形态前沿", "/api/v6/matches"]
+  ["全部命中", "/api/v6/matches"]
 ]);
 
 const itemName = item => {
@@ -290,9 +288,35 @@ const rowsFrom = payload => {
   }
 };
 
+// 主工程18:33 C03映射：系统精选=dashboard.rows回退pool；量化发现=quant-picks；
+// 形态前沿=ztPre；全部命中=v6/matches；涨停图谱=review()+ztReviewPoolMeta.tradeDate。
+// ztPre/review 路由契约未同步前不调用错误路由，缺档/锁定不当空池。
+const POOL_SPECIAL = new Map([
+  ["系统精选", { key: "/api/state", label: "dashboard.rows（回退 pool）" }],
+  ["形态前沿", { key: "ztPre", label: "ztPre（路由待后台确认）" }],
+  ["涨停图谱", { key: "review", label: "review()（路由待后台确认）" }]
+]);
 export function poolBoard(payloadByRoute = {}) {
   return collectionValues(POOLS22).map(poolItem => {
     const pool = itemName(poolItem);
+    const special = POOL_SPECIAL.get(pool);
+    if (special) {
+      if (!hasOwn(payloadByRoute, special.key)) {
+        return { pool, source: special.label, state: "missing", label: "待后台确认路由/未取数", rows: [] };
+      }
+      const payload = payloadByRoute[special.key];
+      if (payload?.locked === true) return { pool, source: special.label, state: "locked", label: "已锁定（非空池）", rows: [] };
+      let rows = [];
+      if (pool === "系统精选") {
+        const dash = payload?.dashboard;
+        rows = Array.isArray(dash?.rows) ? dash.rows : rowsFrom(dash?.pool ?? payload?.pool);
+        if (!dash && !payload?.pool) return { pool, source: special.label, state: "missing", label: "缺档（dashboard/pool 均无）", rows: [] };
+      } else {
+        rows = rowsFrom(payload);
+      }
+      const tradeDate = payload?.ztReviewPoolMeta?.tradeDate ?? null;
+      return { pool, source: special.label, state: rows.length ? "ready" : "empty", label: rows.length ? "正常" : "真实空池", rows, tradeDate };
+    }
     const source = POOL_SOURCES.get(pool) ?? null;
 
     if (!source) {

@@ -1,9 +1,9 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>绯曜FAYO 前端接线预览（第七批·写卡接线准备）</title>
-<style>body{margin:0;background:#030816;color:#eef5ff;font-family:PingFang SC,system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:16px}section{background:#0a1329;border:1px solid #2a4472;border-radius:18px;padding:16px;margin:12px 0}button,input,select{background:#0a1329;color:#eef5ff;border:1px solid #2fe0ff;border-radius:10px;padding:10px 14px;min-height:44px}.chip{display:inline-block;border:1px solid #2a4472;border-radius:999px;padding:6px 10px;margin:4px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #2a4472;padding:6px;text-align:left;word-break:break-all}.miss{color:#ffb020}canvas{width:100%;height:260px;background:#030816;border:1px solid #2a4472;border-radius:12px}.twrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{min-width:560px}
+<title>绯曜FAYO 前端接线预览（第八批·收口回归）</title>
+<style>*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}input,select,button{max-width:100%;min-width:0}canvas{max-width:100%}section{min-width:0;overflow-wrap:anywhere}.twrap{max-width:100%;min-width:0}body{margin:0;background:#030816;color:#eef5ff;font-family:PingFang SC,system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:16px}section{background:#0a1329;border:1px solid #2a4472;border-radius:18px;padding:16px;margin:12px 0}button,input,select{background:#0a1329;color:#eef5ff;border:1px solid #2fe0ff;border-radius:10px;padding:10px 14px;min-height:44px}.chip{display:inline-block;border:1px solid #2a4472;border-radius:999px;padding:6px 10px;margin:4px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #2a4472;padding:6px;text-align:left;word-break:break-all}.miss{color:#ffb020}canvas{width:100%;height:260px;background:#030816;border:1px solid #2a4472;border-radius:12px}.twrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{min-width:560px}
 .bottombar{position:sticky;bottom:0;background:#0a1329;border-top:1px solid #2a4472;padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:640px){main{padding:10px 10px 76px}table{font-size:12px}button,input,select{font-size:16px}section{padding:12px}}</style></head>
-<body><main><h1>绯曜FAYO 前端接线预览 · 第七批写卡版</h1>
+<body><main><h1>绯曜FAYO 前端接线预览 · 第八批收口版</h1>
 <p>按主工程意见整改：使用现有 client（同源鉴权/身份隔离）、按原卡字段逐项展示（不截断 JSON、不统一显示正常）、K线图表、角色与逐字段时效。缺失显 —，待后台确认路由不虚构字段。身份由现有登录会话提供，本页不造身份。</p>
 <section><h2>C01/C02 原卡字段 · /api/state</h2><button id="b1">查询</button><p id="meta1">未查询</p><div id="o1"></div></section>
 <section><h2>C06 个股K线图表 · /api/kline</h2><input id="code" inputmode="numeric" placeholder="6位代码，如600000"><select id="period"><option value="day">日线</option><option value="week">周线</option><option value="month">月线</option></select><button id="b3">查询</button><span id="hist"></span><div id="ohit"></div><p id="meta3">未查询</p><canvas id="chart" width="1000" height="260"></canvas><div id="o3"></div></section>
@@ -65,10 +65,10 @@ function renderHist(){hist.innerHTML=recentCodes.map(c=>`<button data-h="${c}">$
  hist.querySelectorAll('button').forEach(b=>b.onclick=()=>{code.value=b.dataset.h;queryKline();});}
 async function queryKline(){
   const c=code.value.trim(); const per=period.value;
-  if(!/^\d{6}$/.test(c)){klineGen++;klineGuard?.invalidate?.();meta3.textContent='请输入6位股票代码（旧结果已失效）';drawKline([]);o3.innerHTML='';ohit.innerHTML='';return;}
-  const gen=++klineGen; const ticket=klineGuard?.begin?.(c+':'+per);
+  if(!/^\d{6}$/.test(c)){klineGen++;klineGuard?.reset?.();meta3.textContent='请输入6位股票代码（旧结果已失效）';drawKline([]);o3.innerHTML='';ohit.innerHTML='';return;}
+  const gen=++klineGen; const ticket=klineGuard?.begin?.('kline');
   link.emit('stock:select',{code:c}); meta3.textContent='加载中…'; o3.innerHTML=''; ohit.innerHTML='';
-  const stale=()=>gen!==klineGen||code.value.trim()!==c||period.value!==per||(klineGuard&&ticket!==undefined&&!klineGuard.isCurrent?.(ticket));
+  const stale=()=>gen!==klineGen||code.value.trim()!==c||period.value!==per||(klineGuard&&ticket!==undefined&&klineGuard.current?.('kline',ticket)===false);
   try{ const data=await client.api('/api/kline?code='+encodeURIComponent(c));
     if(stale())return; // 晚到旧响应不绘制，防串股
     const receivedAt=new Date().toISOString();
@@ -81,9 +81,10 @@ async function queryKline(){
       ohit.innerHTML='<h3>策略命中原因（/api/v6/matches）</h3>'+(hits.length?hits.map(h=>`<p>${escapeHtml(h.pattern||'—')}：${escapeHtml(h.reason||'—')}</p>`).join(''):'<p class="miss">该股暂无命中记录或接口未返回原因，如实显示不虚构。</p>');
     }catch(e){if(!stale())ohit.innerHTML='<p class="miss">命中原因查询失败：'+escapeHtml(e?.message||String(e))+'</p>';}
   }catch(e){ if(stale())return; meta3.textContent=`查询失败：${e?.status||''} ${e?.message||e}`; drawKline([]); o3.innerHTML=''; }
+  finally{ klineGuard?.finish?.('kline',ticket); }
 }
 period.onchange=()=>{if(/^\d{6}$/.test(code.value.trim()))queryKline();};
-code.oninput=()=>{klineGen++;klineGuard?.invalidate?.();};
+code.oninput=()=>{klineGen++;klineGuard?.reset?.();meta3.textContent='输入已变化，旧图表已清空';drawKline([]);o3.innerHTML='';ohit.innerHTML='';};
 b1.onclick=queryState; b3.onclick=queryKline;
 const st=registry.stats(); rstat.textContent=`共${st.cards}卡/${st.routes}路由/${st.fields}字段：已确认${st.confirmed} 部分${st.partial} 待后台${st.pending} 本地${st.local}（正式签收归主工程，本页不签收）`;
 function renderCards(list){cards.innerHTML=list.map(c=>`<button data-id="${c.id}" style="margin:4px">${c.id} ${escapeHtml(c.name)} · ${c.priority} · ${registry.bindingStatus(c.id)}</button>`).join('')||'无匹配卡片';
@@ -109,7 +110,7 @@ bshell.onclick=()=>{const sel=session.select(shellSel.value);const sh=cardShell(
 
 bwact.onclick=()=>{const acts=writeCardActions(wcard.value);owact.innerHTML=acts.map(a=>{const plan=planWrite({route:a.route,role:'view',body:{}});return `<p>${escapeHtml(a.label)} · POST ${escapeHtml(a.route)} · 二次确认=${a.requiresConfirm} · 自动调用=${a.autoCall} · 查看角色校验：${plan.ok?'通过':escapeHtml(plan.reason)}</p>`;}).join('')+`<p class="miss">预览禁写：executeWrite writeEnabled=false 时不调用任何写路由（白名单 ${WRITE_ROUTES.length} 条）。</p>`;};
 bpool.onclick=async()=>{metapool.textContent='查询中…';
- const routes=['/api/quant-picks','/api/auction-resonance','/api/intraday-strong','/api/wash-trend','/api/preseal','/api/shortline','/api/v6/matches'];
+ const routes=['/api/state','/api/quant-picks','/api/auction-resonance','/api/intraday-strong','/api/wash-trend','/api/preseal','/api/shortline','/api/v6/matches'];
  const payload={}; await Promise.allSettled(routes.map(async r=>{try{payload[r]=await client.api(r);}catch(e){}}));
  const pb=poolBoard(payload),eb=evidenceBoard(payload);
  metapool.textContent='完成：有来源池按真实返回展示，无来源/无返回显缺失。';

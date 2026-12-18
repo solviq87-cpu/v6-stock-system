@@ -27,10 +27,11 @@ test('串卡/旧结果残留防护', () => {
 });
 
 test('22池：有来源显真实行，无来源待后台', () => {
-  const pb = poolBoard({ '/api/quant-picks': { rows: [{ code: '600000' }] } });
+  const pb = poolBoard({ '/api/state': { dashboard: { rows: [{ code: '600000' }] } }, '/api/quant-picks': { rows: [{ code: '000001' }] } });
   assert.equal(pb.length, 22);
-  assert.equal(pb.find(p => p.pool === '系统精选').state, 'ok');
-  assert.equal(pb.filter(p => !p.source).length, 13);
+  assert.equal(pb.find(p => p.pool === '系统精选').state, 'ready');
+  assert.equal(pb.find(p => p.pool === '量化发现').rows[0].code, '000001');
+  assert.equal(pb.filter(p => !p.source).length, 12);
   assert.ok(pb.filter(p => !p.source).every(p => p.label === '待后台确认路由' && p.rows.length === 0));
 });
 
