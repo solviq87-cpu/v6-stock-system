@@ -1,6 +1,10 @@
 # 绯曜 FAYO · Muse 前端交接
 2026-12-18 北京时间 · 由主工程集成，沿用 [#168 原评论](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7801310973)
 
+## 12 月 18 日 19:43 · C10 / C27 模拟账户资金
+
+#1148 [5416869](https://github.com/solviq87-cpu/v6-stock-system/commit/5416869971dc3968b39c6f125d87bced311b1ba2) 与 #1149 的 200d234 联检。共享面板已展示，勿重复实现。编辑 GET /api/paper 及 /api/state 的 paper[pool 或 pre] 与 /api/paper/ledger 的 paper[同键].accounting 使用同口径 availableCash、reservedCash、cashEvidence。仅 status=reconciled 且 accountId 一致时核对 checkedAt、revision、fingerprint。副本或缺完整对账时金额留空并显示 reason。请求头、查询、正文不得混用身份。仅签 RT043 和 FN033。切换时关闭原账户确认框，预览继续禁写。见 paper-cash-20261218.json。
+
 ## 12 月 18 日 19:33 · C10 按执行日期核对
 
 #1148 [c58355a](https://github.com/solviq87-cpu/v6-stock-system/commit/c58355a081a292cc8278895aa27149042c925987) 与 #1149 的 200d234 联检。C10 策略跟踪账户共享面板已可点选日期，勿重复接线。GET /api/paper/execution-report 和 /api/paper/execution-score 只读，编辑身份，date 使用 YYYY-MM-DD，缺省为当天，空字符串、重复日期、休市及未来日均拒绝。检查 ok 和 day 再读 dailyReport、reportHistory 与评分接口 paper.pool。missing 及无冻结计划保留原意，不补零分。当前只签 RT044、RT045，成交、拒单和有内容的日报仍待实测。见 paper-date-20261218.json。
