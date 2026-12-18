@@ -175,7 +175,7 @@ import { permissionFor } from './muse-wiring-permissions.mjs';
 import { render423, SEMANTICS_423_IDS } from './muse-semantics-423.mjs';
 import { simulateContract, rt095Status } from './muse-closure-batch3.mjs';
 import { dualViewportSimulation, validateNoEvidenceCard, createCandidateChain } from './muse-closure-batch5.mjs';
-import { validateBoundCard, batch4Coverage } from './muse-closure-batch4.mjs';
+import { validateBoundCard, batch4Coverage, parseSinaQuote } from './muse-closure-batch4.mjs';
 import { redactText } from './muse-wiring-sensitive.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -698,9 +698,14 @@ $('btnCard').onclick = () => {
         basis: [{ rule: '十四条件', verdict: '未判定' }],
         bars: [{ date: '2026-12-18', close: 10.41 }] }) } })
     .run({ poolId: 'sim-pool', code: '600000' });
+  const sinaSim = parseSinaQuote('hq_str_sh600000="' +
+    ['模拟', '10', '9', '10', '8', '11', '0', '0', '-5', '-100',
+     ...Array(20).fill('0'), '2026-12-18', '15:00:00', '00'].join(',') + '"',
+    '2026-12-18').sh600000;
   $('outChain').textContent = '双端模拟（390/1440 静态断言）' +
     (dv.pass ? '通过' : '未通过') + '；候选链模拟驱动 ' + simChain.status +
-    '（模拟数据，不计真实）；真机待验，不计签收。';
+    '（模拟数据，不计真实）；新浪矛盾行情模拟校验 ' + sinaSim.status +
+    '（高低价矛盾/负量不报 ok，模拟不计真实）；真机待验，不计签收。';
   setIdentity();
   drawKline([]);
   const hash = new URLSearchParams(location.hash.replace(/^#/, ''));

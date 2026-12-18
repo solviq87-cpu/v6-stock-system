@@ -5,8 +5,8 @@ import { validateNoEvidenceCard, createCandidateChain,
   dualViewportSimulation } from '../public/nova/muse-closure-batch5.mjs';
 
 const okFetchers = () => ({
-  market: async () => ({ ok: true, summary: 'm' }),
-  pool: async () => ({ ok: true, members: [{ code: '600000' }] }),
+  market: async () => ({ ok: true, date: '2026-12-18', summary: 'm' }),
+  pool: async () => ({ ok: true, date: '2026-12-18', members: [{ code: '600000' }] }),
   stock: async () => ({ ok: true, code: '600000',
     bars: [{ date: '2026-12-18', close: 10.41 }] }),
   evidence: async () => ({ ok: true, code: '600000',

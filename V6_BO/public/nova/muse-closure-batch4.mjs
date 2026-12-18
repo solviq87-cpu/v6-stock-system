@@ -26,6 +26,7 @@ const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 const isPresent=v=>v!==undefined&&v!==null&&v!==''&&
   !(typeof v==='number'&&!Number.isFinite(v));
 export function validateBoundCard(cardId,payload){
+ try{
   const fields=EVIDENCED_BINDINGS[cardId];
   if(!fields) return {cardId,status:'no-contract',note:'无字段证据，不判定'};
   if(!payload||typeof payload!=='object'||Array.isArray(payload))
@@ -45,6 +46,7 @@ export function validateBoundCard(cardId,payload){
   return {cardId,status:present?'partial':'missing',
     present,total:fields.length,missing:fields.length-present,fields:rows,
     note:'null/空串/NaN算missing；全present也只到partial，正式验收归主工程'};
+ }catch(e){return {cardId,status:'error',error:redactText(e?.message||e),note:'回包校验异常不显正常'};}
 }
 // 真实接口隔离接线：新浪免费行情，超时/失败如实，字段标native，日期校验防旧冒充
 export function parseSinaQuote(text,expectedDate){
@@ -53,7 +55,11 @@ export function parseSinaQuote(text,expectedDate){
     const p=m[2].split(',');
     if(p.length<32||!p[30]){out[m[1]]={status:'missing'};continue;}
     const num=i=>{const v=Number(p[i]);return Number.isFinite(v)?v:null;};
-    out[m[1]]={status:!(num(3)>0)?'halted-or-missing':expectedDate&&p[30]!==expectedDate?'stale':'ok',kind:'native',
+    const inconsistent=(num(4)!=null&&num(5)!=null&&num(4)<num(5))||
+      [1,2,4,5,8,9].some(i=>num(i)!=null&&num(i)<0)||
+      (num(3)>0&&num(4)>0&&num(5)>0&&(num(3)>num(4)||num(3)<num(5)||(num(1)>0&&(num(1)>num(4)||num(1)<num(5)))))||
+      !/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(p[31]||'')||!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(p[30]||'');
+    out[m[1]]={status:inconsistent?'invalid':!(num(3)>0)?'halted-or-missing':expectedDate&&p[30]!==expectedDate?'stale':'ok',kind:'native',
       open:num(1),prevClose:num(2),price:num(3),high:num(4),low:num(5),
       volume:num(8),amount:num(9),date:p[30],time:p[31]};
   }

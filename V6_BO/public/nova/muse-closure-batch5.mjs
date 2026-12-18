@@ -2,7 +2,7 @@
 // 链路：市场→股票池→个股→K线/判断依据。fetchers 注入（隔离/真实由调用方决定），
 // 本模块不发请求、不切生产。串股/旧行情/失败/锁定一律不显正常；代次守卫防旧覆盖新。
 import { permissionFor, normalizeRole } from './muse-wiring-permissions.mjs';
-import { stripSensitive } from './muse-wiring-sensitive.mjs';
+import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
 import { NO_EVIDENCE_CARDS } from './muse-closure-batch4.mjs';
 
 const code6 = c => /^\d{6}$/.test(String(c ?? ''));
@@ -10,6 +10,11 @@ const fin = v => typeof v === 'number' && Number.isFinite(v);
 
 /** 6 张无字段证据卡：不虚构字段，只做状态机校验（十态中的可判定子集）。 */
 export function validateNoEvidenceCard(cardId, payload, { role } = {}) {
+  try { return validateNoEvidenceCardInner(cardId, payload, { role }); }
+  catch (e) { return { cardId, status: 'error',
+    detail: redactText(e?.message || e), note: '回包校验异常不显正常' }; }
+}
+function validateNoEvidenceCardInner(cardId, payload, { role } = {}) {
   if (!NO_EVIDENCE_CARDS.includes(cardId))
     return { cardId, status: 'not-in-scope', note: '非无证据卡，走字段契约校验' };
   if (normalizeRole(role) === 'unknown')
@@ -20,12 +25,14 @@ export function validateNoEvidenceCard(cardId, payload, { role } = {}) {
   if (payload.locked)
     return { cardId, status: 'locked', note: '锁定不显正常',
       detail: stripSensitive(payload.error ?? null) };
-  if (payload.ok === false || payload.ok === 'false' || payload.error)
+  if (payload.ok === false || payload.ok === 'false' || payload.ok === 0 || payload.ok === '0' || payload.error)
     return { cardId, status: 'rejected',
       note: '业务拒绝不显正常', detail: stripSensitive(payload.error ?? null) };
   if (payload.stale) return { cardId, status: 'stale', note: '过期数据不显实时' };
   if ('items' in payload && !Array.isArray(payload.items))
     return { cardId, status: 'invalid', note: 'items 非数组不判定正常' };
+  if ('empty' in payload && typeof payload.empty !== 'boolean')
+    return { cardId, status: 'invalid', note: 'empty 非布尔不判定正常' };
   const empty = Array.isArray(payload.items) ? payload.items.length === 0
     : payload.empty === true;
   return { cardId, status: empty ? 'empty' : 'partial',
@@ -67,12 +74,12 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
         let payload;
         try { payload = await fn({ poolId, code }); }
         catch (e) { steps.push({ id: step.id, status: 'error' });
-          return done('error', { at: step.id, reason: String(e?.message || e) }); }
+          return done('error', { at: step.id, reason: redactText(e?.message || e) }); }
         if (gen !== generation) return done('superseded',
           { reason: '已被新一轮驱动取代，旧结果不覆盖' });
         try {
         if (payload == null || typeof payload !== 'object' ||
-            Array.isArray(payload) || payload.ok === false || payload.ok === 'false' || payload.error ||
+            Array.isArray(payload) || payload.ok === false || payload.ok === 'false' || payload.ok === 0 || payload.ok === '0' || payload.error ||
             payload.locked || payload.stale) {
           const st = payload?.locked ? 'locked'
             : payload?.stale ? 'stale'
@@ -83,6 +90,12 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
             reason: '锁定/过期/拒绝/残缺回包不显正常' });
         }
         const declaredDate = payload.date ?? payload.tradeDate ?? payload.asOf;
+        if (expectedDate && !declaredDate &&
+            step.id === 'market') {
+          steps.push({ id: step.id, status: 'missing' });
+          return done('missing', { at: step.id,
+            reason: '市场/池回包无日期，无法证明为当日，不显正常' });
+        }
         if (expectedDate && declaredDate &&
             String(declaredDate).slice(0, 10) !== expectedDate) {
           steps.push({ id: step.id, status: 'stale', date: declaredDate });
@@ -111,6 +124,11 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
               reason: '目标股不在该池回包中，不继续冒充链路' });
           }
         }
+        if (step.id === 'pool' && expectedDate && !declaredDate) {
+          steps.push({ id: step.id, status: 'missing' });
+          return done('missing', { at: step.id,
+            reason: '池回包无日期，无法证明为当日，不显正常' });
+        }
         if (step.id === 'stock' || step.id === 'evidence') {
           const bars = payload.bars ?? payload.kline ?? [];
           if (!Array.isArray(bars) || !bars.length) {
@@ -126,6 +144,22 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
             steps.push({ id: step.id, status: 'invalid' });
             return done('invalid', { at: step.id,
               reason: 'K线含非有限/非正收盘，不显正常' });
+          }
+          if (expectedDate && bars.some(b => !b.date)) {
+            steps.push({ id: step.id, status: 'missing' });
+            return done('missing', { at: step.id,
+              reason: 'K线含无日期 bar，不显正常' });
+          }
+          if (expectedDate && bars.some(b =>
+              String(b.date).slice(0, 10) > expectedDate)) {
+            steps.push({ id: step.id, status: 'stale' });
+            return done('stale', { at: step.id,
+              reason: 'K线含未来 bar，不显正常' });
+          }
+          if (bars.some((b, i) => i > 0 && b.date && bars[i-1].date &&
+              String(b.date) < String(bars[i-1].date))) {
+            steps.push({ id: step.id, status: 'invalid' });
+            return done('invalid', { at: step.id, reason: 'K线日期倒序不显正常' });
           }
           const last = bars[bars.length - 1];
           const d = last.date ?? payload.date;
@@ -160,7 +194,7 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
             { reason: '已被新一轮驱动取代，旧结果不覆盖' });
           steps.push({ id: step.id, status: 'error' });
           return done('error', { at: step.id,
-            reason: '回包校验异常不显正常: ' + String(e?.message || e) });
+            reason: '回包校验异常不显正常: ' + redactText(e?.message || e) });
         }
       }
       return done('partial-ok', { code, poolId, level: 'partial',
@@ -173,18 +207,22 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
  *  390 手机：viewport、overflow-x 隐藏、移动媒体查询、触摸目标≥44px；
  *  1440 桌面：内容限宽居中。缺任一即 fail，不冒充真机通过。 */
 export function dualViewportSimulation(html) {
-  const s = String(html || '').replace(/<!--[^]*?-->/g, '')
+  const s = String(html || '')
+    .replace(/<script[^]*?<\/script>/gi, '')
+    .replace(/<!--[^]*?-->/g, '')
     .replace(/\/\*[^]*?\*\//g, '');
+  const css = [...s.matchAll(/<style[^>]*>([^]*?)<\/style>/gi)]
+    .map(m => m[1]).join('\n');
   const checks = {
     viewportMeta: /name="viewport"[^>]*width=device-width/.test(s),
     safeArea: /viewport-fit=cover/.test(s),
-    noHorizontalOverflow: /overflow-x:\s*hidden/.test(s),
-    mobileMediaQuery: /@media\(max-width:\s*640px\)/.test(s),
-    touchTarget44: /min-height:\s*44px/.test(s),
-    desktopMaxWidth: /max-width:\s*1120px/.test(s),
-    tableScrollWrap: /overflow-x:\s*auto/.test(s),
+    noHorizontalOverflow: /overflow-x:\s*hidden/.test(css),
+    mobileMediaQuery: /@media\(max-width:\s*640px\)/.test(css),
+    touchTarget44: /min-height:\s*44px/.test(css),
+    desktopMaxWidth: /max-width:\s*1120px/.test(css),
+    tableScrollWrap: /overflow-x:\s*auto/.test(css),
   };
-  const fixedWide = [...s.matchAll(/(?:^|[;{])\s*width:\s*(\d{4,})px/g)]
+  const fixedWide = [...css.matchAll(/(?:^|[;{])\s*width:\s*(\d{4,})px/g)]
     .map(m => Number(m[1])).filter(w => w > 1440);
   const pass = Object.values(checks).every(Boolean) && fixedWide.length === 0;
   return { pass, checks, fixedWide,
