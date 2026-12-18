@@ -2,14 +2,19 @@
 // 口径：默认拒绝最小权限；敏感绝不输出原值；冲突不静默覆盖；缺失显missing不填零；纯函数无隐式时钟/网络。
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 export const miss=r=>({value:null,kind:'missing',reason:r});
-import {isSensitiveKey,redactText,stripSensitive} from './muse-wiring-sensitive.mjs';
+import {isSensitiveKey,redactText,stripSensitive,isSensitiveScalar} from './muse-wiring-sensitive.mjs';
+import {normalizeRole} from './muse-wiring-permissions.mjs';
+import {payloadRejection} from './muse-wiring-state.mjs';
 const SENSITIVE={test:k=>isSensitiveKey(k)};
 
 // 权限：角色矩阵默认拒绝，edit>view，未知角色零权限
 export function rolePermission(role,action){
-  const matrix={view:['read'],edit:['read','write','confirm'],owner:['read','write','confirm','admin']};
-  const allowed=Object.hasOwn(matrix,role)?matrix[role]:[];
-  return {allowed:allowed.includes(action),role:role??'unknown',action,reason:allowed.includes(action)?'granted':'default-deny'};
+  // 架构收敛：角色只认权限真源 normalizeRole（view/edit），自报 owner/admin 不提权；
+  // 路由级判定仍以 permissionFor 为准，本函数仅动作级粗粒度。
+  const r=normalizeRole(role);
+  const matrix={view:['read'],edit:['read','write','confirm']};
+  const allowed=matrix[r]||[];
+  return {allowed:allowed.includes(action),role:r,action,reason:allowed.includes(action)?'granted':'default-deny'};
 }
 // 会话过期：绝对过期+空闲超时，时间由调用方传入
 export function sessionExpired(sess={},now){
@@ -38,6 +43,7 @@ export function maskSensitive(obj={}){
       return out;
     }
     if(typeof v==='string')return v===''? '—':redactText(v);
+    if(isSensitiveScalar(v))return '•••';
     return (typeof v==='number'&&!Number.isFinite(v))?'—':v;
   };
   return {value:walk(obj,0),kind:'calculated'};
@@ -48,7 +54,7 @@ export function auditRecord(ev={}){
   const need=['actor','action','target','time','traceId'];
   const missing=need.filter(k=>ev[k]==null||ev[k]==='');
   if(missing.length)return {valid:false,missing};
-  return {valid:true,record:{actor:ev.actor,action:ev.action,target:ev.target,time:ev.time,traceId:ev.traceId,
+  return {valid:true,record:{actor:redactText(ev.actor),action:redactText(ev.action),target:redactText(ev.target),time:ev.time,traceId:redactText(ev.traceId),
     before:maskSensitive(ev.before??{}).value,after:maskSensitive(ev.after??{}).value}};
 }
 // 备份清单校验：文件/大小/哈希/版本齐全，缺一不可恢复
@@ -87,13 +93,14 @@ export function healthSnapshot(deps=[]){
   if(!deps.length)return {health:'unknown',reason:'no-deps'};
   if(deps.some(d=>d.critical&&d.status==='down'))return {health:'down',down:deps.filter(d=>d.status==='down').map(d=>d.name)};
   if(deps.every(d=>d.status==='unknown'))return {health:'unknown',reason:'all-unknown'};
-  if(deps.some(d=>d.status!=='up'))return {health:'degraded',degraded:deps.filter(d=>d.status!=='up').map(d=>d.name)};
+  const bad=d=>d.status!=='up'||!!payloadRejection(d);
+  if(deps.some(bad))return {health:'degraded',degraded:deps.filter(bad).map(d=>d.name)};
   return {health:'healthy'};
 }
 // 配置版本冲突：期望版本≠当前版本禁止静默覆盖
 export function configConflict(expected,current){
   if(expected==null||current==null)return {conflict:true,reason:'version-missing'};
-  return expected===current?{conflict:false}:{conflict:true,reason:'version-mismatch',expected,current};
+  return expected===current?{conflict:false}:{conflict:true,reason:'version-mismatch',expected:stripSensitive(expected),current:stripSensitive(current)};
 }
 // 数据完整性：规范化后比对哈希（哈希由调用方按算法计算传入，纯函数只比对与版本追溯）
 export function integrityCheck(expectedHash,actualHash,algo='sha256'){
@@ -131,6 +138,7 @@ export function classifyError(err={}){
 export function sanitizeLog(payload,depth=0){
   if(depth>5)return '•••';
   if(typeof payload==='string')return redactText(payload);
+  if(isSensitiveScalar(payload))return '•••';
   if(Array.isArray(payload))return payload.map(x=>sanitizeLog(x,depth+1));
   if(payload&&typeof payload==='object'){
     const out={};

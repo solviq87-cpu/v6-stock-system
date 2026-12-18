@@ -8,7 +8,8 @@ import {
 
 // 权限白名单单一真源在 muse-wiring-permissions.mjs，此处仅转发共用。
 import { EDIT_ONLY_ROUTES, READ_ONLY_ROUTES, permissionFor } from './muse-wiring-permissions.mjs';
-import { stripSensitive } from './muse-wiring-sensitive.mjs';
+import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
+import { payloadRejection } from './muse-wiring-state.mjs';
 export { EDIT_ONLY_ROUTES, READ_ONLY_ROUTES, permissionFor };
 
 const CODE_ROUTES = new Set(['/api/analyze','/api/kline','/api/kline-marks','/api/stock-news-risk',
@@ -56,12 +57,12 @@ function stateLabel(state) {
 
 function errorMessage(error) {
   if (error == null) return '未知错误';
-  if (typeof error === 'string') return error;
-  if (typeof error.message === 'string') return error.message;
+  if (typeof error === 'string') return redactText(error);
+  if (typeof error.message === 'string') return redactText(error.message);
   try {
-    return JSON.stringify(error);
+    return redactText(JSON.stringify(stripSensitive(error)));
   } catch {
-    return String(error);
+    return redactText(String(error));
   }
 }
 
@@ -209,6 +210,7 @@ function objectRows(value) {
 export function extractRows(payload) {
   if (Array.isArray(payload)) return objectRows(payload);
   if (payload === null || typeof payload !== 'object') return [];
+  if (payloadRejection(payload)) return []; // 拒绝包行数据不得照常可用
 
   const preferredKeys = [
     'rows',

@@ -8,6 +8,7 @@ export const BATCH2_IDS = {
   m08:["C07","C25","RT094","RT103","SYS14","SYS23","SYS24","FLOW07","FLOW08"],
   m10:["UI06","UI12","UI13","ACT14","ACT15"],
 };
+import {payloadRejection} from './muse-wiring-state.mjs';
 const fin=v=>typeof v==="number"&&Number.isFinite(v);
 const code6=c=>/^\d{6}$/.test(String(c??""));
 // 02 异动去重+时效
@@ -30,7 +31,8 @@ export function moveFreshness(at,now,limitMs=60000){
 // 03 池状态
 export function poolState(p){
   if(!p||typeof p!=="object") return {state:"unknown",count:null};
-  if(p.locked) return {state:"locked",count:null};
+  const rej=payloadRejection(p);
+  if(rej) return {state:rej,count:null};
   if(p.freezeUnavailable||p.unavailable) return {state:"unavailable",count:null};
   if(p.notRun) return {state:"notRun",count:null};
   if(!Array.isArray(p.rows)) return {state:"unknown",count:null};
@@ -41,6 +43,7 @@ export function poolState(p){
 export function judgeEvidence(items=[]){
   if(!Array.isArray(items))return[];
   return items.map(it=>{
+    if(it&&typeof it==='object'&&payloadRejection(it)) return {id:it?.id??null,status:"unknown",value:null,reason:"payload-rejected"};
     if(!fin(it?.value)||!fin(it?.threshold)) return {id:it?.id??null,status:"unknown",value:null};
     const OPS={">=":(a,b)=>a>=b,">":(a,b)=>a>b,"<=":(a,b)=>a<=b,"<":(a,b)=>a<b,"==":(a,b)=>a===b}; if(!Object.hasOwn(OPS,it.op))return{id:it.id??null,status:"unknown",value:null,reason:"op-unknown"}; const ok=OPS[it.op](it.value,it.threshold);
     return {id:it.id,status:ok?"hit":"miss",value:it.value,threshold:it.threshold};
@@ -48,6 +51,7 @@ export function judgeEvidence(items=[]){
 }
 export function combineEvidence(results=[]){
   if(!Array.isArray(results)||!results.length) return "unknown";
+  if(results.some(r=>payloadRejection(r))) return "unknown";
   if(results.some(r=>r.status==="unknown")) return "unknown";
   return results.every(r=>r.status==="hit")?"hit":"miss";
 }
@@ -76,6 +80,7 @@ export function receiptTransition(cur,next){
 // 10 UI状态
 export function uiState({loading,error,rows,permission}={}){
   if(permission===false) return "noPermission";
+  if(error&&typeof error==='object'&&payloadRejection(error)) return "error";
   if(loading) return "loading";
   if(error) return "error";
   if(!Array.isArray(rows)) return "missing";
@@ -83,5 +88,5 @@ export function uiState({loading,error,rows,permission}={}){
 }
 export function acceptResponse(req,resp){
   // 防串股/旧请求覆盖：requestId+code 必须一致
-  return !!req&&!!resp&&req.id===resp.id&&req.code===resp.code&&code6(req.code);
+  return !!req&&!!resp&&req.id===resp.id&&req.code===resp.code&&code6(req.code)&&!payloadRejection(resp);
 }

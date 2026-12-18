@@ -80,7 +80,7 @@ test('batch12 候选链依据/身份/零量', async () => {
 });
 
 test('batch12 服务端伪造会话/配置/存储失败', async () => {
-  const auth = createServerAuth({ secret: 'x'.repeat(40) });
+  const auth = createServerAuth({ secret: 'arch-test-secret-0123456789abcdef-XYZ!' });
   assert.equal(auth.authorize({ role: 'edit' }, 'POST', '/api/holdings').allow, false);
   const s = auth.createSession({ sub: 'u1', role: 'edit' });
   assert.equal(auth.authorize(s.session, 'POST', '/api/holdings').allow, true);

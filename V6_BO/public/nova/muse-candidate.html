@@ -176,7 +176,7 @@ import { render423, SEMANTICS_423_IDS } from './muse-semantics-423.mjs';
 import { simulateContract, rt095Status } from './muse-closure-batch3.mjs';
 import { dualViewportSimulation, validateNoEvidenceCard, createCandidateChain } from './muse-closure-batch5.mjs';
 import { validateBoundCard, batch4Coverage, parseSinaQuote } from './muse-closure-batch4.mjs';
-import { redactText } from './muse-wiring-sensitive.mjs';
+import { redactText, stripSensitive } from './muse-wiring-sensitive.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -316,7 +316,7 @@ async function loadMarket() {
       `收件=${new Date().toISOString()}（收件时间不刷新行情时点）`;
     const idx = Array.isArray(m.indices) ? m.indices : [];
     const mood = m.mood && typeof m.mood === 'object'
-      ? Object.entries(m.mood).filter(([, v]) => v == null || typeof v !== 'object')
+      ? Object.entries(stripSensitive(m.mood)).filter(([, v]) => v == null || typeof v !== 'object')
           .map(([k, v]) => `${k}=${fmt(v)}`).join(' · ') || '—'
       : fmt(m.mood);
     $('outMarket').innerHTML =

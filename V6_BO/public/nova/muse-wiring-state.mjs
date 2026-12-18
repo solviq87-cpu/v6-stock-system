@@ -45,81 +45,120 @@ export function isStrictDateString(v) {
 
 // 拒绝语义单一真源：后端用 ok/error/locked/stale/status/success/denied/
 // httpStatus/errno/ret 任一表达拒绝/锁定/过期，前端都不得报正常。
-export function payloadRejection(p, depth = 0, seen = new WeakSet()) {
+// 架构收敛：键名与值统一归一（大小写/全角/零宽/同形字），递归全部嵌套
+// 对象/数组（不再只认白名单嵌套键），getter 抛错降级为 error 不崩溃。
+// 契约：数组元素是业务行，行内 status/state/code 是行字段不算信封拒绝，
+// 但行内 ok/success/error/locked 等强信封标志仍判拒绝。
+const HOMO = { 'а':'a','е':'e','о':'o','р':'p','с':'c','у':'y','х':'x','і':'i','ј':'j','ѕ':'s','һ':'h','к':'k','м':'m','н':'h','т':'t','в':'b','ο':'o','α':'a','е':'e' };
+const normText = (v) => String(v).replace(/[\u200b-\u200d\ufeff]/g, '')
+  .replace(/[ａ-ｚＡ-Ｚ０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+  .split('').map((c) => HOMO[c] || HOMO[c.toLowerCase()] || c).join('')
+  .trim().toLowerCase();
+const normKey = (k) => normText(k).replace(/[^a-z0-9]/g, '');
+export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = false) {
   if (Array.isArray(p)) {
-    if (depth > 6 || seen.has(p)) return null;
+    if (depth > 12 || seen.has(p)) return null;
     seen.add(p);
-    for (const x of p) { const r = payloadRejection(x, depth + 1, seen); if (r) return r; }
-    return null;
+    try {
+      for (const x of p) { const r = payloadRejection(x, depth + 1, seen, true); if (r) return r; }
+      return null;
+    } finally { seen.delete(p); }
   }
   if (!p || typeof p !== 'object') return null;
-  if (depth > 6 || seen.has(p)) return null;
+  if (depth > 12 || seen.has(p)) return null;
   seen.add(p);
-  const HOMO = { 'а':'a','е':'e','о':'o','р':'p','с':'c','у':'y','х':'x','і':'i','ј':'j','ѕ':'s','һ':'h','к':'k','м':'m','н':'h','т':'t','в':'b' };
-  const norm = (v) => String(v).replace(/[\u200b-\u200d\ufeff]/g, '')
-    .replace(/[ａ-ｚＡ-Ｚ０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
-    .split('').map((c) => HOMO[c] || HOMO[c.toLowerCase()] || c).join('')
-    .trim().toLowerCase();
-  const truthy = (v, words = []) => v === true || (typeof v === 'number' && v !== 0) ||
-    (typeof v === 'string' && ['true','1','yes','y','on', ...words].includes(norm(v)));
-  if (truthy(p.locked, ['locked']) || truthy(p.isLocked, ['locked'])) return 'locked';
-  if (truthy(p.stale, ['stale']) || truthy(p.isStale, ['stale']) ||
-      truthy(p.expired, ['expired']) || typeof p.expired === 'string' && p.expired) return 'stale';
-  if (truthy(p.failed, ['failed','failure']) || truthy(p.isError, ['error']) ||
-      truthy(p.hasError, ['error']) || truthy(p.denied, ['denied'])) return 'rejected';
-  if ('allowed' in p && !(p.allowed === true || p.allowed === 1 ||
-      ['true','1','yes'].includes(norm(p.allowed)))) return 'rejected';
-  for (const key of ['status', 'state', 'result']) {
-    const v = p[key];
-    if (v === false || v === 0 || (typeof v === 'number' && v < 0)) return 'rejected';
-    if (typeof v === 'number' && v >= 400) return 'rejected';
-    if (typeof v === 'string') {
-      const st = norm(v).replace(/[_\s]+/g, '-').replace(/[!。]+$/, '');
-      if (/(^|-)locked(-|$)|account-locked/.test(st)) return 'locked';
-      if (/(^|-)(stale|expired|timeout|timed-out)(-|$)/.test(st)) return 'stale';
-      const httpM = st.match(/^(?:http-?)?(\d{3})(?:-|$)/);
-      if (httpM && +httpM[1] >= 400) return 'rejected';
-      if (/(^|-)(error|errors|failed|failure|fail|rejected|denied|permission-denied|access-denied|invalid|missing|unauthorized|unauthorised|forbidden|cancelled|canceled|blocked|not-found|exception|err)(-|$)/.test(st))
-        return 'rejected';
+  try {
+    // 归一键视图：OK/Status/全角/零宽键名与小写等价；getter 抛错即拒绝
+    const view = {};
+    let keys = [];
+    try { keys = Object.keys(p); } catch { return 'error'; }
+    for (const k of keys) {
+      let v; try { v = p[k]; } catch { return 'error'; }
+      const nk = normKey(k);
+      if (!(nk in view)) view[nk] = v;
     }
-  }
-  if ('success' in p && !(p.success === true || p.success === 1 ||
-      ['true','1','yes','ok','success','succeeded'].includes(norm(p.success))))
-    return 'rejected';
-  const num = (v) => typeof v === 'number' && Number.isFinite(v) ? v
-    : (typeof v === 'string' && /^\s*-?\d+(\.\d+)?/.test(v)
-        ? Number(v.match(/^\s*-?\d+(\.\d+)?/)[0]) : null);
-  const http = num(p.httpStatus ?? p.statusCode);
-  if (http !== null && http >= 400) return 'rejected';
-  for (const key of ['errno','errCode','errorCode']) {
-    if (!(key in p) || p[key] == null || p[key] === '' || p[key] === false ||
-        p[key] === 0 || p[key] === '0' || p[key] === '0.0') continue;
-    return 'rejected';
-  }
-  const ret = num(p.ret); if (ret !== null && ret < 0) return 'rejected';
-  if ('code' in p) {
-    const c = p.code;
-    if (typeof c === 'number' && Number.isFinite(c) && c !== 0 &&
-        !(c >= 200 && c <= 299) && !/^\d{6}$/.test(String(c))) return 'rejected';
-    if (typeof c === 'string') {
-      const cs = norm(c);
-      if (/^(error|failed|failure|denied|invalid|unauthorized|unauthorised|forbidden|rejected|timeout|timed-out|exception)$/.test(cs) ||
-          /^e(rr)?[_-]/.test(cs) ||
-          (/^-?\d+$/.test(cs) && cs !== '0' && !(+cs >= 200 && +cs <= 299) &&
-           !/^\d{6}$/.test(cs))) return 'rejected';
+    // 不可枚举 getter 同样探：信封键直读，抛错即 error
+    for (const k of ['ok','error','locked','stale','status','success','allowed','denied','expired','failed']) {
+      if (k in view) continue;
+      let v; try { v = p[k]; } catch { return 'error'; }
+      if (v !== undefined) view[k] = v;
     }
-  }
-  if (isRejectedOk(p)) return 'rejected';
-  if (p.error !== false && p.error !== 0 && isMeaningfulValue(p.error) &&
-      !['none','null','0'].includes(norm(p.error))) return 'rejected';
-  for (const key of ['data','result','payload','response','body']) {
-    const inner = p[key];
-    if (inner && typeof inner === 'object') {
-      const r = payloadRejection(inner, depth + 1, seen);
-      if (r) return r;
+    const norm = normText;
+    const truthy = (v, words = []) => v === true || v === 1 ||
+      (typeof v === 'string' && ['true','1','yes','y','on', ...words].includes(norm(v)));
+    if (truthy(view.locked, ['locked']) || truthy(view.islocked, ['locked'])) return 'locked';
+    if (truthy(view.stale, ['stale']) || truthy(view.isstale, ['stale']) ||
+        truthy(view.expired, ['expired','stale'])) return 'stale';
+    if (truthy(view.failed, ['failed','failure']) || truthy(view.iserror, ['error']) ||
+        truthy(view.haserror, ['error']) || truthy(view.errorflag, ['error']) ||
+        truthy(view.denied, ['denied']) || truthy(view.permissiondenied, ['denied']) ||
+        truthy(view.unauthorized, ['unauthorized']) || truthy(view.forbidden, ['forbidden']) ||
+        truthy(view.blocked, ['blocked'])) return 'rejected';
+    if ('allowed' in view && view.allowed !== undefined && !(view.allowed === true || view.allowed === 1 ||
+        ['true','1','yes'].includes(norm(view.allowed)))) return 'rejected';
+    for (const key of inRow ? [] : ['status', 'state', 'result']) {
+      const v = view[key];
+      if (v === false || v === 0 || (typeof v === 'number' && v < 0)) return 'rejected';
+      if (typeof v === 'number' && v >= 400) return 'rejected';
+      if (typeof v === 'string') {
+        const raw = v.trim();
+        if (/已锁定|账户锁定|账号锁定/.test(raw)) return 'locked';
+        if (/已过期|过期|超时/.test(raw)) return 'stale';
+        if (/失败|无权限|拒绝|未授权|禁止|错误|异常/.test(raw)) return 'rejected';
+        const st = norm(v).replace(/[_\s]+/g, '-').replace(/[!。.:：]+$/, '');
+        if (/(^|-)locked(-|$)|account-locked/.test(st)) return 'locked';
+        if (/(^|-)(stale|expired|timeout|timed-out)(-|$)/.test(st)) return 'stale';
+        const httpM = st.match(/^(?:http-?)?(\d{3})(?:-|$|:)/);
+        if (httpM && +httpM[1] >= 400) return 'rejected';
+        if (/(^|-)(error|errors|failed|failure|fail|rejected|denied|permission-denied|access-denied|invalid|missing|unauthorized|unauthorised|forbidden|cancelled|canceled|blocked|not-found|exception|err|not-ok|unsuccessful)(-|$|:)/.test(st))
+          return 'rejected';
+      }
     }
-  }
-  return null;
+    if ('success' in view && view.success !== undefined && !(view.success === true || view.success === 1 ||
+        ['true','1','yes','ok','success','succeeded','成功'].includes(norm(view.success))))
+      return 'rejected';
+    if ('ok' in view && view.ok !== undefined && !(view.ok === true || view.ok === 1 ||
+        ['true','1','yes','ok','success','succeeded','成功'].includes(norm(view.ok))))
+      return 'rejected';
+    const num = (v) => typeof v === 'number' && Number.isFinite(v) ? v
+      : (typeof v === 'string' && /^\s*-?\d+(\.\d+)?/.test(v)
+          ? Number(v.match(/^\s*-?\d+(\.\d+)?/)[0])
+          : (typeof v === 'string' && /(\d{3})/.test(v) && /http/i.test(v)
+              ? Number(v.match(/(\d{3})/)[1]) : null));
+    const http = num(view.httpstatus ?? view.statuscode);
+    if (http !== null && http >= 400) return 'rejected';
+    for (const key of ['errno','errcode','errorcode']) {
+      if (!(key in view) || view[key] == null || view[key] === '' || view[key] === false ||
+          view[key] === 0 || view[key] === '0' || view[key] === '0.0') continue;
+      return 'rejected';
+    }
+    const ret = inRow ? null : num(view.ret); if (ret !== null && ret < 0) return 'rejected';
+    if (!inRow && 'code' in view) {
+      const c = view.code;
+      if (typeof c === 'number' && Number.isFinite(c) && c !== 0 &&
+          !(c >= 200 && c <= 299) && !/^\d{6}$/.test(String(c))) return 'rejected';
+      if (typeof c === 'string') {
+        const cs = norm(c);
+        if (/^(error|failed|failure|denied|invalid|unauthorized|unauthorised|forbidden|rejected|timeout|timed-out|exception)$/.test(cs) ||
+            /^e(rr)?[_-]/.test(cs) || /^e(rr)?\d+$/.test(cs) ||
+            (/^-?\d+$/.test(cs) && cs !== '0' && !(+cs >= 200 && +cs <= 299) &&
+             !/^\d{6}$/.test(cs))) return 'rejected';
+      }
+    }
+    const err = view.error;
+    if (err !== false && err !== 0 && err != null &&
+        !(typeof err === 'string' && ['none','null','0','false',''].includes(norm(err))) &&
+        isMeaningfulValue(err)) return 'rejected';
+    // 递归全部嵌套对象/数组（信封外嵌套拒绝同样不得报正常）
+    for (const k of keys) {
+      let inner; try { inner = p[k]; } catch { return 'error'; }
+      if (inner && typeof inner === 'object') {
+        const r = payloadRejection(inner, depth + 1, seen, inRow);
+        if (r) return r;
+      }
+    }
+    return null;
+  } finally { seen.delete(p); }
 }
 export const todayShanghai = () => {
   try { return new Intl.DateTimeFormat('en-CA',

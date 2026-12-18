@@ -17,6 +17,8 @@ import {rolePermission,validateInput,maskSensitive,auditRecord} from './takeover
 import {PATTERNS6,POOLS22} from './muse-wiring-batch1.mjs';
 import {C329_BINDINGS,dispatchBinding,permissionFor} from './muse-wiring-runtime.mjs';
 import {registry} from './muse-wiring-registry.mjs';
+import {payloadRejection} from './muse-wiring-state.mjs';
+import {stripSensitive} from './muse-wiring-sensitive.mjs';
 
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 const code6=c=>/^\d{6}$/.test(String(c??''));
@@ -48,7 +50,10 @@ function evidenceGroup(items,expected,code,now,label){
 }
 
 export function runPipeline(input={},opts={}){
-  const policy={...VERDICT_POLICY,...(opts&&typeof opts==='object'?opts:{})};
+  // 硬门不可配置关闭：opts 只能收紧时效，不能放宽 require*
+  const policy={...VERDICT_POLICY,
+    decisionFreshMs:Math.min(VERDICT_POLICY.decisionFreshMs,
+      fin(opts?.decisionFreshMs)&&opts.decisionFreshMs>0?opts.decisionFreshMs:VERDICT_POLICY.decisionFreshMs)};
   const traceAll=[];
   const stages={};
   const now=input?.now, code=input?.code;
@@ -62,13 +67,17 @@ export function runPipeline(input={},opts={}){
     if(!vi.ok)reasons.push('input-invalid:'+vi.errors.join(','));
     if(!fin(now))reasons.push('now-missing:决策时点未注入');
     if(provenance!=='real'&&provenance!=='simulated')reasons.push('provenance-missing:数据来源未标注（real/simulated），防模拟冒充真实');
-    const perm=rolePermission(input?.role??'view','read');trace.push('takeover-06:rolePermission');
+    const perm=rolePermission(input?.role,'read'); // 角色缺失=unknown 默认拒绝，不默认 viewtrace.push('takeover-06:rolePermission');
     if(!perm.allowed)reasons.push('permission-denied:'+perm.reason);
     const cd=crossDayGuard({dataDay:input?.dataDay,targetDay:input?.targetDay,isTradingDay:input?.isTradingDay});
     trace.push('takeover-01:crossDayGuard');
     if(!cd.allow)reasons.push('cross-day:'+cd.reason);
     const phase=sessionPhase({isTradingDay:input?.isTradingDay,minutes:input?.minutes});
+    if(!['morning','afternoon','call-auction'].includes(phase))
+      reasons.push('session-'+phase+':非交易时段/时段未知不得下信号');
     trace.push('takeover-01:sessionPhase');
+    const rej=payloadRejection(input?.response)||payloadRejection(input?.market)||payloadRejection(input?.pool);
+    if(rej)reasons.push('payload-'+rej+':回包拒绝/锁定/过期不得报正常');
     if(input?.request&&input?.response){
       trace.push('takeover-02:acceptResponse');
       if(!acceptResponse(input.request,input.response))reasons.push('response-identity-mismatch:回包requestId/code不一致，防串股旧包覆盖');
@@ -139,7 +148,7 @@ export function runPipeline(input={},opts={}){
         const ps=poolState(p);trace.push('takeover-02:poolState');
         const dd=dedupeBatch(Array.isArray(p.rows)?p.rows:[]);
         trace.push('takeover-01:dedupeBatch');
-        const member=dd.kept.some(r=>r?.code===code);
+        const member=!payloadRejection(p)&&dd.kept.some(r=>r?.code===code&&!payloadRejection(r));
         const conflicted=dd.isolated.some(g=>g.key===code);
         if(member)inPool=true;
         if(conflicted)poolConflict=true;
@@ -345,10 +354,10 @@ export function runPipeline(input={},opts={}){
         `融合价${price}(${fused.kind}/${fused.confidence})，双账平衡，池内=${inPool}`+
         (simulated?'；模拟回包仅联调，不得作真实信号/下单依据':'')};
   }
-  return {code:code??null,provenance:provenance??null,simulated,now:now??null,
+  return stripSensitive({code:code??null,provenance:provenance??null,simulated,now:now??null,
     verdict,stages,trace:traceAll,
     takeoverModulesUsed:[...new Set(traceAll.map(t=>t.split(':')[0]))].sort(),
-    policy};
+    policy});
 }
 
 // 全量逐项链路核查（本地可枚举口径）：C329 绑定逐项空载荷分发不得假 executed、

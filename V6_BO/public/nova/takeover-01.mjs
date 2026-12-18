@@ -1,5 +1,6 @@
 // 接管首批（模块01 C类隔离实现，供主工程审查复用；不接生产、不改共享底层）
 // 覆盖编号：MD04 MD05 MD06 MD07 MD09 MD10 MD12 MD14 MD26 SYS01 SYS02
+import {payloadRejection} from './muse-wiring-state.mjs';
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 const missing=v=>v===undefined||v===null||(typeof v==='number'&&!Number.isFinite(v));
 
@@ -12,10 +13,10 @@ export function splitLatency({t0,t1,t2,t3}={}){
 // MD05 过期率/冲突率：分母为有判据样本，无判据不计入、不显0
 export function qualityRates(rows=[]){ if(!Array.isArray(rows))return{judged:0,staleRate:null,conflictJudged:0,conflictRate:null};
   let judged=0,stale=0,conflict=0;
-  for(const r of rows){if(!r||typeof r!=='object')continue;
+  for(const r of rows){if(!r||typeof r!=='object'||payloadRejection({ok:r.ok,error:r.error,locked:r.locked,success:r.success,status:r.status}))continue;
     if(r.stale===true||r.stale===false){judged++;if(r.stale)stale++;}
     if(r.conflict===true)conflict++;}
-  const conflictJudged=rows.filter(r=>r&&(r.conflict===true||r.conflict===false)).length;
+  const conflictJudged=rows.filter(r=>r&&!payloadRejection({ok:r.ok,error:r.error,locked:r.locked,success:r.success,status:r.status})&&(r.conflict===true||r.conflict===false)).length;
   return{judged,staleRate:judged?stale/judged:null,
     conflictJudged,conflictRate:conflictJudged?conflict/conflictJudged:null};
 }
@@ -86,6 +87,7 @@ export function pageGaps(pages=[],expectedTotal){
 }
 // MD26 八态分态
 export function classifyState(r={}){ if(!r||typeof r!=='object')return'unknown';
+  const rej=payloadRejection(r); if(rej)return rej==='locked'?'permission':rej==='stale'?'stale':'failed';
   if(r.permission===false||r.state==='permission')return'permission';
   if(r.state==='not-run'||r.ran===false)return'not-run';
   if(r.failed===true||r.state==='failed')return'failed';

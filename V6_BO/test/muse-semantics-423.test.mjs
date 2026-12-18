@@ -81,7 +81,7 @@ test('业务复核反例：率值造假/未知填零/串股/串账/估计冒充�
 
 test('missing40 补功能：写计划须确认+幂等，交互状态机可判', () => {
   const plan = { action: 'capture', route: '/api/research/observe-stock', code: '600000',
-    confirmed: true, idempotencyKey: 'k1', readbackCode: '600000' };
+    confirmed: true, idempotencyKey: 'k1', readbackCode: '600000', role: 'edit' };
   assert.equal(dispatch423('FN078', plan).state, 'partial');
   assert.equal(dispatch423('FN078', { ...plan, confirmed: false }).state, 'rejected');
   assert.equal(dispatch423('FN078', { ...plan, idempotencyKey: '' }).state, 'missing');

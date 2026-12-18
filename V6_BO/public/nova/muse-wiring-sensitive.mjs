@@ -20,16 +20,20 @@ export function isSensitiveKey(key) {
     .replace(/[ａ-ｚＡ-Ｚ０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
     .split('').map((c) => HOMO[c] || HOMO[c.toLowerCase()] || c).join('')
     .replace(/passw0rd/gi, 'password');
+  // 架构收敛：键名先归一（leet/复数/分隔）再判定，枚举变体不再逐个补
+  const deleet = (t) => t.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e')
+    .replace(/@/g, 'a').replace(/\$/g, 's');
   const parts = raw
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .split(/[^A-Za-z0-9]+/)
+    .split(/[^A-Za-z0-9@$]+/)
     .filter(Boolean)
-    .map((p) => p.toLowerCase());
-  const joined = parts.join('').replace(/\d+$/, '');
-  if (SENSITIVE_PARTS.has(joined) || joined === 'key') return true;
-  // apiKey / shareCode / boundPhone 等驼峰组合
-  if (/apikey|sharecode|boundphone|accesskey|privatekey|sessionid|verificationcode|otpcode|authcode|webhookurl/.test(joined)) return true;
-  return parts.some((p) => SENSITIVE_PARTS.has(p.replace(/\d+$/, '')));
+    .map((p) => deleet(p.toLowerCase()).replace(/\d+$/, ''));
+  const joinedRaw = parts.join('');
+  const joined = joinedRaw.length > 4 ? joinedRaw.replace(/s$/, '') : joinedRaw;
+  if (SENSITIVE_PARTS.has(joined) || joined === 'key' || joined === 'pass') return true;
+  if (/apikey|sharecode|boundphone|accesskey|privatekey|sessionid|verificationcode|otpcode|authcode|webhookurl|encryptionkey|masterkey|licensekey|sshkey|refreshtoken/.test(joined)) return true;
+  if (/(token|secret|password|phone|email|credential)s?$/.test(joined)) return true;
+  return parts.some((p) => SENSITIVE_PARTS.has(p) || SENSITIVE_PARTS.has(p.replace(/s$/, '')));
 }
 
 const isPresenceFlag = (key, value) =>
@@ -53,9 +57,18 @@ export function redactText(value) {
   // 带空格/引号口令：password 后整段到行尾或分隔符
   s = s.replace(/\b(password|passwd|pwd|passphrase)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\r\n,;，；]+)/gi, '$1$2•••');
   s = s.replace(
-    /\b(api[_-]?key|access[_-]?key|auth(?:orization)?|session(?:id)?|cookie|sharecode|webhook(?:url)?|token|secret|dsn|credential|otp(?:code)?|verification[_-]?code|phone|mobile|bound[_-]?phone|sms[_-]?code|verify[_-]?code|captcha|csrf|signature|sign|hmac|salt|cvv2?|pin)\b(\s*[:=]\s*)[^\s,;，；&]+/gi,
+    /\b(api[_-]?key|access[_-]?key|auth(?:orization)?|session(?:id)?|cookie|sharecode|webhook(?:url)?|token|secret|dsn|credential|otp(?:code)?|verification[_-]?code|phone|mobile|bound[_-]?phone|sms[_-]?code|verify[_-]?code|captcha|csrf|signature|sign|hmac|salt|cvv2?|pin)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi,
     '$1$2•••',
   );
+  // 自然语言形态：password is X / token is X / 验证码是123456（整值抹除，防半脱敏）
+  s = s.replace(/\b(password|passwd|pwd|secret|token|otp|api[_-]?key)\s+(?:is|was)\s+\S+/gi, '$1 is •••');
+  s = s.replace(/(验证码\s*(?:是|为)\s*)\d{4,8}\b/g, '$1•••');
+  s = s.replace(/\b(password|passwd|pwd|secret|token)%3[dD][^\s&]+/gi, '$1=•••');
+  s = s.replace(/[A-Za-z0-9._%+-]{1,64}\s*\[at\]\s*[A-Za-z0-9.-]+\.[A-Za-z]{2,24}/gi, '•••邮箱•••');
+  s = s.replace(/(https?:\/\/[^\s/]+\/(?:sharecode|webhook|token|auth|session)\/)[^\s/?#]+/gi, '$1•••');
+  // 空格分隔卡号/身份证（4-4-4-4 等分组）
+  s = s.replace(/(?<!\d)(?:\d{4}[ ]){3}\d{4,7}(?!\d)/g, '•••卡号•••');
+  s = s.replace(/(?<!\d)\d{6}[ ]\d{8}[ ]\d{3}[\dXx](?!\d)/g, '•••身份证•••');
   // 空格分隔形态 session xxx / x-api-key xxx / otp 123456 / 验证码 123456
   s = s.replace(/\b(session|token|x-api-key|api[_-]?key|otp|sms[_-]?code|验证码)(\s+)\S+/gi, '$1$2•••');
   s = s.replace(/(验证码\s*[:：]?\s*)\d{4,8}\b/g, '$1•••');
@@ -109,6 +122,7 @@ export function stripSensitive(value, seen = new WeakSet(), depth = 0) {
     return out;
   }
   if (value && typeof value === 'object') {
+    if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) return '•••二进制•••';
     if (value instanceof Date) return new Date(value.getTime());
     if (value instanceof Map)
       return [...value.entries()].map(([k, v]) =>

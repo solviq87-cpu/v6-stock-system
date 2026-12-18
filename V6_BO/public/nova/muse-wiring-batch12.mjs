@@ -1,4 +1,4 @@
-import {isSensitiveKey,redactText,maskSensitiveValue} from './muse-wiring-sensitive.mjs';
+import {isSensitiveKey,redactText,maskSensitiveValue,isSensitiveScalar} from './muse-wiring-sensitive.mjs';
 // muse-wiring-batch12.mjs
 
 const isPresent = (value) => value !== null && value !== undefined;
@@ -91,6 +91,7 @@ export function safeDisplay(value, keyHint = null) {
   }
 
   if (isScalar(value)) {
+    if (isSensitiveScalar(value)) return '•••';
     return typeof value === 'string' ? redactText(value) : scalarText(value);
   }
 

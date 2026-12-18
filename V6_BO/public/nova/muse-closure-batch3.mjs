@@ -131,7 +131,9 @@ export function createIsolatedWriteLoop({ apply, readback } = {}) {
       const plan = planWrite({ route, role, body });
       if (!plan.ok) return { ok: false, state: 'rejected', reason: plan.reason };
       const frozenBody = clone(plan.body);
-      const scope = `${typeof subject === 'string' && subject ? subject : 'anonymous'}\n${route}\n${idempotencyKey}`;
+      if (typeof subject !== 'string' || !subject)
+        return { ok: false, state: 'rejected', reason: '主体必填，匿名不执行/不重放' };
+      const scope = `${subject}\n${route}\n${idempotencyKey}`;
       const d = digest(route, frozenBody);
       const prev = records.get(scope);
       if (prev) return prev.digest === d
@@ -148,7 +150,7 @@ export function createIsolatedWriteLoop({ apply, readback } = {}) {
         let outcome;
         try {
           const applied = await apply(route, clone(frozenBody));
-          if (businessRejection(applied)) {
+          if (!applied || typeof applied !== 'object' || businessRejection(applied)) {
             outcome = { ok: false, state: 'rejected', reason: '业务拒绝，不报成功' };
           } else {
             const back = await readback(WRITE_READBACK_ROUTES[route] || route, clone(frozenBody));

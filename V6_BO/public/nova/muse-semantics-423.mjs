@@ -4,6 +4,7 @@
 // （真实回包/真机/后端执行未验，不冒充正式签收）。红方反例见测试文件。
 import { permissionFor, normalizeRole } from './muse-wiring-permissions.mjs';
 import { stripSensitive } from './muse-wiring-sensitive.mjs';
+import { payloadRejection } from './muse-wiring-state.mjs';
 
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -3751,9 +3752,14 @@ export function dispatch423(id,payload){
   const spec=SPECS_423.find(s=>s.id===id);
   if(!spec)return {ok:false,state:'rejected',level:'missing',id,reason:'编号不在 423 逐项语义表内',acceptance:'not-formally-accepted'};
   const p=isObj(payload)?payload:{};
+  // 入口 gate（架构收敛）：强信封拒绝标志不判通过；写计划须 edit 角色
+  const rej=payloadRejection({ok:p.ok,success:p.success,error:p.error,locked:p.locked,allowed:p.allowed});
+  if(rej)return res(spec,'rejected',`回包信封拒绝（${rej}），不判通过`);
   if(p.id!==undefined&&p.id!==id)return res(spec,'rejected',`编号串项：本条 ${id}，入参 ${p.id}`);
   const miss=spec.required.filter(k=>p[k]===undefined||p[k]===null||p[k]==='');
   if(miss.length)return res(spec,'missing',`必需入参缺失：${miss.join('、')}`,{missingFields:miss});
+  if(spec.kind==='write-plan'&&normalizeRole(p.role)!=='edit')
+    return res(spec,'rejected','写计划须 edit 角色，查看/未知角色不判通过');
   for(const chk of spec.checks){
     const err=runCheck(spec,p,chk);
     if(err)return res(spec,'rejected',err,{check:chk});

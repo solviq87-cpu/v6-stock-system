@@ -56,7 +56,8 @@ export function createServerAuth({
 } = {}) {
   const secretBuf = typeof secret === 'string' ? Buffer.from(secret, 'utf8')
     : Buffer.isBuffer(secret) ? Buffer.from(secret) : null;
-  if (!secretBuf || secretBuf.length < MIN_SECRET_BYTES || secretBuf.every((b) => b === 0)) {
+  if (!secretBuf || secretBuf.length < MIN_SECRET_BYTES || secretBuf.every((b) => b === 0) ||
+      new Set(secretBuf).size < 8) { // 低熵密钥（如 'a'.repeat(32)）拒绝
     throw new Error(`server-auth: secret 必须由集成方注入且不少于 ${MIN_SECRET_BYTES} 字节（无默认密钥，fail closed）`);
   }
   if (!sessionStore || typeof sessionStore.get !== 'function' ||

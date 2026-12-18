@@ -43,6 +43,7 @@ export const READ_ONLY_ROUTES = new Set([
   '/api/research/stock-observations', '/api/research/stock-memory', '/api/research/public-sectors',
   '/api/research/automatic-evidence', '/api/research/deep', '/api/signals/evidence',
   '/api/close-review-evidence', '/api/system/readiness', '/api/release/requests', '/api/backtest/result',
+  '/api/lock/pending-list', // 写回读路由：edit-only（上表），不在只读表则回读永远 403
 ]);
 
 // 写路由（POST，edit 专属）。其中 lock/pending-approve、lock/revoke、lock/devices 为敏感写，须后台真实身份校验，前端守卫不构成权限。

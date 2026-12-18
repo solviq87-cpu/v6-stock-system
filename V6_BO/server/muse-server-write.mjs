@@ -52,6 +52,15 @@ export function createMemoryIdempotencyStore() {
   };
 }
 
+const INFLIGHT_BY_STORE = new WeakMap();
+function sharedInFlight(store) {
+  if (!store || (typeof store !== 'object' && typeof store !== 'function'))
+    return new Map();
+  let m = INFLIGHT_BY_STORE.get(store);
+  if (!m) { m = new Map(); INFLIGHT_BY_STORE.set(store, m); }
+  return m;
+}
+
 export function createWriteExecutor({
   store = createMemoryIdempotencyStore(),
   logger = null,
@@ -80,7 +89,9 @@ export function createWriteExecutor({
       ]);
     } finally { if (timer) clearTimeout(timer); }
   };
-  const inFlight = new Map(); // scopeKey -> Promise<outcome>
+  // 架构收敛：inFlight 按 store 共享（WeakMap），多 executor 实例同 store
+  // 并发同键只执行一次；跨进程仍须 store 原子占键（接口预留 claim）。
+  const inFlight = sharedInFlight(store);
 
   const log = (event, fields) => {
     if (typeof logger !== 'function') return;
@@ -141,7 +152,9 @@ export function createWriteExecutor({
     const digest = payloadDigest(route, frozenBody);
     prune();
 
-    const existing = memFallback.get(scopeKey) ?? store.get(scopeKey);
+    let existing = memFallback.get(scopeKey) ?? null;
+    if (!existing) { try { existing = store.get(scopeKey); }
+      catch { return deny(503, 'store-unavailable', 'idempotency-store-unavailable'); } }
     if (existing && now() < existing.expiresAt) {
       if (existing.digest !== digest) {
         log('write.conflict', { route, actorHash, keyHash: sha256Hex(idempotencyKey).slice(0, 12) });

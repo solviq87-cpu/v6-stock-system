@@ -11,7 +11,8 @@ test("敏感路由不入白名单", () => {
 test("角色与必填校验", () => {
   assert.equal(planWrite({ route: "/api/holdings", role: "view", body: { action: "add" } }).ok, false);
   assert.equal(planWrite({ route: "/api/holdings", role: "edit", body: {} }).ok, false);
-  assert.equal(planWrite({ route: "/api/holdings", role: "edit", body: { action: "add" } }).ok, true);
+  assert.equal(planWrite({ route: "/api/holdings", role: "edit", body: { action: "add" } }).ok, false); // 架构轮：per-action 必填 code
+  assert.equal(planWrite({ route: "/api/holdings", role: "edit", body: { action: "add", code: "600000" } }).ok, true);
   assert.equal(planWrite({ route: "/api/backtest", role: "edit", body: { x: 1 } }).ok, false);
   assert.equal(planWrite({ route: "/api/backtest", role: "edit", body: {} }).ok, true);
   assert.equal(planWrite({ route: "/api/fast-stock-moves/watch", role: "edit", body: { code: "123", enabled: true } }).ok, false);
@@ -31,9 +32,9 @@ test("预览禁写与未确认不调用", async () => {
 });
 
 test("开启且确认后实调，失败如实", async () => {
-  const ok = await executeWrite({ client: { api: async (r, opts) => opts.method === "POST" ? { ok: true, r, method: opts.method, body: opts.body } : { ok: true, paper: { action: "toggle" } } }, route: "/api/paper", role: "edit", body: { action: "toggle" }, confirmed: true, writeEnabled: true });
-  assert.equal(ok.state, "done"); assert.equal(ok.result.method, "POST"); assert.deepEqual(ok.result.body, { action: "toggle" });
-  const err = await executeWrite({ client: { api: async () => { throw new Error("403 权限不足"); } }, route: "/api/paper", role: "edit", body: { action: "toggle" }, confirmed: true, writeEnabled: true });
+  const ok = await executeWrite({ client: { api: async (r, opts) => opts.method === "POST" ? { ok: true, r, method: opts.method, body: opts.body } : { ok: true, paper: { action: "toggle", accountId: "paper-a" } } }, route: "/api/paper", role: "edit", body: { action: "toggle", accountId: "paper-a" }, confirmed: true, writeEnabled: true });
+  assert.equal(ok.state, "done"); assert.equal(ok.result.method, "POST"); assert.equal(ok.result.body.action, "toggle"); assert.ok(ok.result.body.idempotencyKey);
+  const err = await executeWrite({ client: { api: async () => { throw new Error("403 权限不足"); } }, route: "/api/paper", role: "edit", body: { action: "toggle", accountId: "paper-a" }, confirmed: true, writeEnabled: true });
   assert.equal(err.state, "error"); assert.match(err.reason, /403/);
 });
 

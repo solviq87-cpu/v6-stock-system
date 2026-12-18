@@ -305,7 +305,7 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
   const rawState = payloadByRoute["/api/state"] ?? null;
   const stateBad = unavailable(rawState);
   const state = stateBad ? null : rawState;
-  const effRole = role ?? state?.sessionRole ?? null;
+  const effRole = role ?? null; // 角色只认调用方会话，回包自报 sessionRole 不授权
   const expectDay = opts.expectDay ?? state?.marketClock?.day ?? null;
   const closeCards = state?.closeSession?.cards ?? null;
   return POOL_DEFS.map(def => {
@@ -315,6 +315,11 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
     const close = closeCards?.[def.id];
     if (close != null) {
       if (unavailable(close)) return poolResult(def, "missing", "收盘档案缺档/未就绪（不计0）", null);
+      const closeDay = close?.tradeDate ?? state?.closeSession?.tradeDate ?? null;
+      if (expectDay && closeDay && String(closeDay).slice(0,10) !== String(expectDay).slice(0,10))
+        return poolResult(def, "stale", "收盘档案日期不一致（不计0）", null, { tradeDate: closeDay });
+      if (!rowsFrom(close).length && !Array.isArray(close?.rows) && !Array.isArray(close?.items) && !Array.isArray(close?.candidates))
+        return poolResult(def, "missing", "收盘档案缺档（不计0）", null);
       const rows = rowsFrom(close);
       return poolResult(def, rows.length ? "ready" : "empty",
         rows.length ? "正常（收盘档案）" : "真实空池（收盘档案）", rows,

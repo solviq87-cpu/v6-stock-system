@@ -1,5 +1,6 @@
 // C类第四批：模块07模拟盘风险49 + 模块12验收27。隔离纯函数，供主工程复用审查。
 // 口径：缺失null不填零；未核验不显可交易；签收防重复；证据缺失禁签收。
+import {payloadRejection} from './muse-wiring-state.mjs';
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 export const miss=r=>({value:null,kind:'missing',reason:r});
 
@@ -7,6 +8,8 @@ export const miss=r=>({value:null,kind:'missing',reason:r});
 export function reconcileLedgers(a,b){
   if(!a||!b||typeof a!=='object'||typeof b!=='object')
     return {ok:false,reason:'ledger-missing',missing:['ledger'],conflicts:[]};
+  if(payloadRejection(a)||payloadRejection(b))
+    return {ok:false,reason:'ledger-rejected',missing:[],conflicts:['payload-rejected']};
   const pick=(o,...keys)=>{for(const k of keys)if(o[k]!=null)return o[k];return null;};
   const norm=o=>({
     account:pick(o,'account','accountId'),
@@ -153,7 +156,7 @@ export function tradeCost(amount,side,rates={}){
   return {value:commission+stamp+transfer+slippage,kind:'calculated',commission,stamp,transfer,slippage};
 }
 // 未核验不显可交易
-export const canTradeView=a=>({canTrade:a?.verified===true&&a?.locked!==true,reason:a?.verified!==true?'unverified':a?.locked?'locked':'ok'});
+export const canTradeView=a=>{const rej=a&&typeof a==='object'?payloadRejection(a):'rejected';return {canTrade:a?.verified===true&&!rej,reason:a?.verified!==true?'unverified':rej||'ok'};};
 // 验收四态互斥统计
 export function acceptanceStats(items=[]){
   if(!Array.isArray(items))items=[];

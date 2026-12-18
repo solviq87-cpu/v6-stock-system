@@ -1,6 +1,7 @@
 // C类第三批：模块06雷达 + 模块01行情剩余。隔离纯函数，不改生产配置、不切正式源。
 // 口径：原生 native / 计算 calculated / 估算 estimated / 缺失 missing(null) 严格区分，缺失不填零。
-export const FRESH={fullMarketMs:600000,focusMinMs:5000,focusMaxMs:10000,decisionMs:15000};
+export const FRESH=Object.freeze({fullMarketMs:600000,focusMinMs:5000,focusMaxMs:10000,decisionMs:15000});
+import {payloadRejection} from './muse-wiring-state.mjs';
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 export const miss=(reason)=>({value:null,kind:'missing',reason});
 export const wrap=(value,kind,extra={})=>fin(value)?{value,kind,...extra}:miss('non-finite');
@@ -31,7 +32,7 @@ export function fuseQuotes(inputs=[],now=Date.now(),tolPct=0.5,expectedCode){
   const codes=new Set(inputs.map(i=>i.code));
   if(codes.size>1||(expectedCode&&!codes.has(expectedCode)))return {...miss('cross-stock'),codes:[...codes]};
   const bySource=new Map();
-  for(const i of inputs){if(fin(i.price)&&i.price>0&&fin(i.at)&&i.at<=now&&now-i.at<=FRESH.decisionMs&&i.source){const prev=bySource.get(i.source);if(!prev||i.at>prev.at)bySource.set(i.source,i);}}
+  for(const i of inputs){if(!payloadRejection(i)&&fin(i.price)&&i.price>0&&fin(i.at)&&i.at<=now&&now-i.at<=FRESH.decisionMs&&i.source){const prev=bySource.get(i.source);if(!prev||i.at>prev.at)bySource.set(i.source,i);}}
   const fresh=[...bySource.values()];
   if(!fresh.length)return {...miss('no-fresh-source'),stale:inputs.length};
   if(fresh.some(i=>fin(i.prevClose)&&i.prevClose>0&&Math.abs(i.price/i.prevClose-1)>0.21))return miss('price-out-of-band');
@@ -58,7 +59,7 @@ export function rateLimit(bucket={},now=Date.now(),cap=10,refillPerSec=2){ if(!b
 }
 // 缓存：过期不冒充实时
 export function cacheGet(entry,now=Date.now(),ttl=FRESH.decisionMs){
-  if(!entry||!fin(entry.at)||!fin(entry.value))return miss('cache-empty');
+  if(!entry||payloadRejection(entry)||!fin(entry.at)||!fin(entry.value))return miss('cache-empty');
   if(entry.at>now)return {...miss('cache-future'),ageMs:now-entry.at};
   const kind=['native','calculated','estimated'].includes(entry.kind)?entry.kind:'native';
   return now-entry.at<=ttl?{value:entry.value,kind,ageMs:now-entry.at}:{...miss('cache-stale'),ageMs:now-entry.at};
@@ -66,7 +67,7 @@ export function cacheGet(entry,now=Date.now(),ttl=FRESH.decisionMs){
 // 涨速：窗口起始价明确，过期报价不用
 export function calcSpeed(series=[],windowMs=60000,now=Date.now()){
   if(!Array.isArray(series)||!fin(now)||!fin(windowMs)||windowMs<=0)return miss('input-invalid');
-  const pts=series.filter(p=>p&&fin(p.price)&&p.price>0&&fin(p.at)&&p.at<=now&&now-p.at<=windowMs).sort((a,b)=>a.at-b.at);
+  const pts=series.filter(p=>p&&!payloadRejection(p)&&fin(p.price)&&p.price>0&&fin(p.at)&&p.at<=now&&now-p.at<=windowMs).sort((a,b)=>a.at-b.at);
   if(pts.length<2)return miss('insufficient-series');
   if(new Set(pts.map(p=>p.code).filter(c=>c!=null)).size>1)return miss('cross-stock');
   if(now-pts[pts.length-1].at>FRESH.decisionMs)return miss('latest-stale');
@@ -121,7 +122,7 @@ export const decisionFresh=(at,now=Date.now())=>fin(at)&&at<=now&&now-at<=FRESH.
 export function radarEvents(events=[],now=Date.now()){
   if(!Array.isArray(events))return[];
   const seen=new Map();
-  for(const e of events){if(!e||!e.code||!e.type||!fin(e.at))continue;
+  for(const e of events){if(!e||!e.code||!e.type||!fin(e.at)||payloadRejection(e))continue;
     const k=`${e.code}|${e.type}`;const prev=seen.get(k);
     const rank=x=>x.at>now?0:1;
     if(!prev||rank(e)>rank(prev)||(rank(e)===rank(prev)&&e.at>prev.at))seen.set(k,e);}

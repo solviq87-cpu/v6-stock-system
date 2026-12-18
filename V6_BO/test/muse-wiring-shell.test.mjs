@@ -39,7 +39,7 @@ test('22池：state派生/编辑池权限/缺档不计0', () => {
   assert.equal(by['量化发现'].count, null); assert.match(by['量化发现'].label,/不计0/);
   assert.equal(by['一进二'].state,'forbidden'); assert.equal(by['洗盘观察'].state,'forbidden');
   assert.equal(by['趋势轨道'].count,null);
-  const ed=poolBoard({'/api/state':{sessionRole:'edit',yierList:[{code:'000003'}],lianbanList:[{code:'000004',isSecondBoard:true},{code:'000005'}]}});
+  const ed=poolBoard({'/api/state':{sessionRole:'edit',yierList:[{code:'000003'}],lianbanList:[{code:'000004',isSecondBoard:true},{code:'000005'}]}},'edit'); // 架构轮：角色由调用方传入
   const eb=Object.fromEntries(ed.map(x=>[x.pool,x]));
   assert.equal(eb['一进二'].count,1); assert.equal(eb['二进三'].count,1); assert.equal(eb['连板接力'].count,2);
   const close=poolBoard({'/api/state':{sessionRole:'view',closeSession:{tradeDate:'2026-12-17',cards:{limits:[{code:'000586'}]}}}});

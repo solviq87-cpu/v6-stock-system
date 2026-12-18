@@ -78,9 +78,11 @@ export function planWrite({ route, role, body } = {}) {
 
   if (
     typeof normalizedBody !== "object" ||
-    Array.isArray(normalizedBody)
+    Array.isArray(normalizedBody) ||
+    Object.getPrototypeOf(normalizedBody) !== Object.prototype &&
+    Object.getPrototypeOf(normalizedBody) !== null
   ) {
-    return { ...result, reason: "正文必须是对象" };
+    return { ...result, reason: "正文必须是普通对象" };
   }
 
   if (spec.empty && Object.keys(normalizedBody).length !== 0) {
@@ -113,6 +115,22 @@ export function planWrite({ route, role, body } = {}) {
     };
   }
 
+  // per-action 必填（架构收敛：必填到动作层，不只到 action 字段）
+  const b = normalizedBody;
+  if (route === '/api/holdings') {
+    if ((b.action === 'add' || b.action === 'update') && missing(b, 'code'))
+      return { ...result, reason: 'holdings add/update 缺少 code' };
+    if (b.action === 'remove' && missing(b, 'code') && missing(b, 'id'))
+      return { ...result, reason: 'holdings remove 缺少 code/id' };
+  }
+  if (route === '/api/paper' && b.action === 'toggle' && missing(b, 'accountId'))
+    return { ...result, reason: 'paper toggle 缺少 accountId' };
+  for (const k of ['name','accountId','id','level','note']) {
+    if (b[k] != null && (typeof b[k] !== 'string' || b[k].length > 500))
+      return { ...result, reason: `${k}必须是长度≤500的字符串` };
+  }
+  if (b.date != null && !/^\d{4}-\d{2}-\d{2}$/.test(String(b.date)))
+    return { ...result, reason: 'date必须是YYYY-MM-DD' };
   if (spec.allowed) { const extra=Object.keys(normalizedBody).filter(k=>!spec.allowed.includes(k)); if(extra.length)return{...result,reason:`多余字段不允许：${extra.join('、')}`}; }
   for (const key of spec.strings||[]) if (typeof normalizedBody[key]!=='string'||!normalizedBody[key]) return {...result,reason:`${key}必须是非空字符串`};
   if (normalizedBody.revision!=null&&(!Number.isSafeInteger(normalizedBody.revision)||normalizedBody.revision<0)) return {...result,reason:'revision必须是非负整数'};
@@ -129,11 +147,16 @@ function validateWriteBody(body, depth = 0) {
   if (depth > 4) return '正文嵌套过深';
   for (const [key, value] of Object.entries(body)) {
     if (isSensitiveKey(key)) return `正文不得携带敏感字段：${key}`;
+    if (depth > 0 && ['role','accountid','subject','sub'].includes(key.toLowerCase()))
+      return `嵌套正文不得夹带身份字段：${key}`;
+    if (typeof value === 'string' && value.length > 2000) return `${key}文本过长`;
+    if (typeof value === 'string' && redactText(value) !== value)
+      return `${key}不得携带敏感文本`;
     if ((key === 'code' || key === 'symbol') && value != null &&
         !/^\d{6}$/.test(String(value))) return `${key}必须是六位数字`;
-    if (AMOUNT_KEYS.has(key) && value != null &&
-        (typeof value !== 'number' || !Number.isFinite(value) || value < 0 ||
-         ((key === 'price' || key === 'cost') && value === 0))) {
+    if ([...AMOUNT_KEYS].some(k => k.toLowerCase() === key.toLowerCase()) && value != null &&
+        (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1e9 ||
+         ((key.toLowerCase() === 'price' || key.toLowerCase() === 'cost') && value === 0))) {
       return `${key}必须是有限非负金额（价格须大于0）`;
     }
     if (QTY_KEYS.has(key) && value != null &&
@@ -193,7 +216,17 @@ export async function executeWrite({
     return { ok: false, state: "needs-confirm" };
   }
 
-  const frozenBody=body==null?body:JSON.parse(JSON.stringify(body));
+  let frozenBody;
+  try {
+    const raw = JSON.stringify(body ?? null, (k, v) => {
+      if (typeof v === 'bigint' || (typeof v === 'number' && !Number.isFinite(v)))
+        throw new TypeError('正文含非有限数值/BigInt');
+      return v;
+    });
+    frozenBody = body == null ? body : JSON.parse(raw);
+  } catch (err) {
+    return { ok: false, state: 'invalid', reason: redactText(err?.message || err) };
+  }
   const plan = planWrite({ route, role, body: frozenBody });
 
   if (!plan.ok) {
@@ -207,13 +240,23 @@ export async function executeWrite({
     };
   }
 
-  const flightKey=plan.route+'|'+JSON.stringify(plan.body);
+  const canon=(v)=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'
+    ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
+  const flightKey=role+'|'+plan.route+'|'+JSON.stringify(canon(plan.body));
   if(inFlight.has(flightKey))return{ok:false,state:'duplicate-in-flight',reason:'相同写操作在途，拒绝重复提交'};
   inFlight.add(flightKey);
   try {
     if (typeof client?.api !== "function") throw new TypeError("client.api必须为函数");
-    const result = await client.api(plan.route, { method: "POST", role, body: plan.body });
+    const idempotencyKey = plan.body?.idempotencyKey ||
+      ('w-' + Date.now() + '-' + Math.random().toString(36).slice(2, 12));
+    const result = await client.api(plan.route, { method: "POST", role,
+      body: { ...plan.body, idempotencyKey },
+      headers: { 'x-idempotency-key': idempotencyKey } });
 
+    // 正向 ack：无确认对象（undefined/标量）不得报成功
+    if (!result || typeof result !== 'object' || Array.isArray(result)) {
+      return { ok: false, state: "rejected", reason: '写无正向确认，不报成功' };
+    }
     // 业务拒绝（ok:false/allowed:false/error）不得报成功
     if (businessRejection(result)) {
       return { ok: false, state: "rejected", result: stripSensitive(result),
@@ -224,6 +267,10 @@ export async function executeWrite({
         note: '未回读核对，不作成功签收' };
     }
     const backRoute = readRoute || WRITE_READBACK_ROUTES[plan.route];
+    if (backRoute && !permissionFor(role, 'GET', backRoute).allow) {
+      return { ok: false, state: "readback-failed", result: stripSensitive(result),
+        reason: '回读路由无权限，不报成功' };
+    }
     if (!backRoute) {
       return { ok: false, state: "readback-failed", result: stripSensitive(result),
         reason: '无回读路由，无法核对，不报成功' };
