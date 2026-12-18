@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>绯曜FAYO 前端接线预览（首批）</title>
+<style>body{margin:0;background:#030816;color:#eef5ff;font-family:PingFang SC,system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:16px}section{background:#0a1329;border:1px solid #2a4472;border-radius:18px;padding:16px;margin:12px 0}button,input{background:#0a1329;color:#eef5ff;border:1px solid #2fe0ff;border-radius:10px;padding:10px 14px;min-height:44px}.chip{display:inline-block;border:1px solid #2a4472;border-radius:999px;padding:6px 10px;margin:4px}pre{white-space:pre-wrap;word-break:break-all;font-size:12px;max-height:300px;overflow:auto}@media(max-width:640px){main{padding:10px}}</style></head>
+<body><main><h1>绯曜FAYO 前端接线预览 · 首批</h1><p>真实同源接口，缺失如实显示，不用演示数据。需由主工程服务同源打开（/nova/muse-wiring-preview.html）。</p>
+<section><h2>系统状态 /api/state</h2><button id="b1">查询</button><pre id="o1">未查询</pre></section>
+<section><h2>移动摘要 /api/mobile-digest</h2><button id="b2">查询</button><pre id="o2">未查询</pre></section>
+<section><h2>个股K线 /api/kline</h2><input id="code" inputmode="numeric" placeholder="6位代码，如600000"><button id="b3">查询</button><pre id="o3">未查询</pre></section>
+<section><h2>22股票池</h2><div id="pools"></div><h2>六大形态</h2><div id="pats"></div></section></main>
+<script type="module">
+import {POOLS22,PATTERNS6,fetchCard,STATE_LABELS,createLinkage} from './muse-wiring-batch1.mjs';
+const link=createLinkage();
+pools.innerHTML=POOLS22.map(p=>`<span class="chip">${p}</span>`).join('');
+pats.innerHTML=PATTERNS6.map(p=>`<span class="chip">${p}</span>`).join('');
+async function show(url,el){el.textContent='加载中…';const r=await fetchCard(url);el.textContent=`状态：${STATE_LABELS[r.state]||r.state}（${r.state}） ${r.fetchedAt||''}\n`+(r.data?JSON.stringify(r.data).slice(0,4000):(r.error||'无数据'))}
+b1.onclick=()=>show('/api/state',o1); b2.onclick=()=>show('/api/mobile-digest',o2);
+b3.onclick=()=>{const c=code.value.trim(); if(!/^\d{6}$/.test(c)){o3.textContent='请输入6位股票代码';return} link.emit('stock:select',{code:c}); show('/api/kline?code='+encodeURIComponent(c),o3)};
+</script></body></html>

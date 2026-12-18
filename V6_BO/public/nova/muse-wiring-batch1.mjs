@@ -1,0 +1,617 @@
+export const POOLS22 = Object.freeze([
+  '系统精选',
+  '量化发现',
+  '竞价引力',
+  '盘中动量',
+  '一进二',
+  '二进三',
+  '连板接力',
+  '异动轨迹',
+  '十四条件',
+  '重点跟踪',
+  '全部命中',
+  '趋势轨道',
+  '形态前沿',
+  '全市场扫描',
+  '稳态上行',
+  '小阳线',
+  '蓄势池',
+  '补涨链',
+  '涨停图谱',
+  '洗盘观察',
+  '封板前哨',
+  '短线信号'
+]);
+
+export const PATTERNS6 = Object.freeze([
+  'N字反转',
+  '倍量过左峰',
+  '均线粘合',
+  '箱体突破',
+  '老鸭头',
+  '强势趋势'
+]);
+
+export const STATE_LABELS = Object.freeze({
+  loading: '加载中',
+  error: '加载失败',
+  permission: '无访问权限',
+  offline: '网络不可用',
+  empty: '暂无数据',
+  missing: '数据缺失',
+  stale: '数据可能已过期',
+  partial: '数据不完整',
+  closed: '市场已休市',
+  ok: '数据正常'
+});
+
+const VALID_STATES = new Set(Object.keys(STATE_LABELS));
+const CLOSED_STATUSES = new Set([
+  'closed',
+  'close',
+  'market_closed',
+  'market-closed',
+  '休市',
+  '已休市'
+]);
+
+const EMPTY_STATUSES = new Set(['empty', 'no_data', 'no-data']);
+const PARTIAL_STATUSES = new Set(['partial', 'incomplete']);
+const STALE_STATUSES = new Set(['stale', 'expired']);
+const OFFLINE_STATUSES = new Set(['offline', 'network_error', 'network-error']);
+const ERROR_STATUSES = new Set(['error', 'failed', 'failure']);
+
+function normalizeStatus(status) {
+  return typeof status === 'string' ? status.trim().toLowerCase() : status;
+}
+
+function isEmptyData(data) {
+  if (Array.isArray(data)) return data.length === 0;
+  if (data && typeof data === 'object') return Object.keys(data).length === 0;
+  return false;
+}
+
+/** 根据接口上下文判断卡片状态。 */
+export function classifyState({
+  loading = false,
+  error = null,
+  status = null,
+  data,
+  stale = false,
+  partial = false,
+  offline = false
+} = {}) {
+  const normalizedStatus = normalizeStatus(status);
+
+  if (loading) return 'loading';
+
+  if (
+    status === 401 ||
+    status === 403 ||
+    normalizedStatus === 'permission' ||
+    normalizedStatus === 'unauthorized' ||
+    normalizedStatus === 'forbidden'
+  ) {
+    return 'permission';
+  }
+
+  if (offline || OFFLINE_STATUSES.has(normalizedStatus)) return 'offline';
+  if (error || ERROR_STATUSES.has(normalizedStatus)) return 'error';
+  if (CLOSED_STATUSES.has(normalizedStatus)) return 'closed';
+
+  if (data === null || data === undefined) return 'missing';
+  if (isEmptyData(data) || EMPTY_STATUSES.has(normalizedStatus)) return 'empty';
+  if (stale || STALE_STATUSES.has(normalizedStatus)) return 'stale';
+  if (partial || PARTIAL_STATUSES.has(normalizedStatus)) return 'partial';
+
+  return 'ok';
+}
+
+/** 格式化字段，缺失值不显示为零。 */
+export function formatField(value, { unit = '', digits } = {}) {
+  if (
+    value === null ||
+    value === undefined ||
+    value === '' ||
+    (typeof value === 'number' && Number.isNaN(value))
+  ) {
+    return '—';
+  }
+
+  if (typeof value !== 'number') {
+    return `${String(value)}${unit || ''}`;
+  }
+
+  const options = {
+    useGrouping: true,
+    maximumFractionDigits: 20
+  };
+
+  if (Number.isInteger(digits) && digits >= 0) {
+    options.minimumFractionDigits = digits;
+    options.maximumFractionDigits = digits;
+  }
+
+  return `${new Intl.NumberFormat('zh-CN', options).format(value)}${unit || ''}`;
+}
+
+/** 按关键词过滤行。 */
+export function filterRows(rows, { query = '', fields } = {}) {
+  if (!Array.isArray(rows)) return [];
+
+  const keyword = String(query ?? '').trim().toLocaleLowerCase('zh-CN');
+  if (!keyword) return rows.slice();
+
+  return rows.filter((row) => {
+    if (!row || typeof row !== 'object') return false;
+
+    const keys = Array.isArray(fields) && fields.length
+      ? fields
+      : Object.keys(row);
+
+    return keys.some((key) => {
+      const value = row[key];
+      if (value === null || value === undefined) return false;
+
+      let text;
+      if (typeof value === 'object') {
+        try {
+          text = JSON.stringify(value);
+        } catch {
+          text = String(value);
+        }
+      } else {
+        text = String(value);
+      }
+
+      return text.toLocaleLowerCase('zh-CN').includes(keyword);
+    });
+  });
+}
+
+function isMissingSortValue(value) {
+  return (
+    value === null ||
+    value === undefined ||
+    value === '' ||
+    (typeof value === 'number' && Number.isNaN(value))
+  );
+}
+
+/** 稳定排序，缺失值始终排在最后。 */
+export function sortRows(rows, key, dir = 'asc') {
+  if (!Array.isArray(rows)) return [];
+
+  const direction = String(dir).toLowerCase() === 'desc' ? -1 : 1;
+  const collator = new Intl.Collator('zh-CN', {
+    numeric: true,
+    sensitivity: 'base'
+  });
+
+  return rows
+    .map((row, index) => ({ row, index }))
+    .sort((left, right) => {
+      const a = left.row?.[key];
+      const b = right.row?.[key];
+      const aMissing = isMissingSortValue(a);
+      const bMissing = isMissingSortValue(b);
+
+      if (aMissing && bMissing) return left.index - right.index;
+      if (aMissing) return 1;
+      if (bMissing) return -1;
+
+      let result = 0;
+
+      if (typeof a === 'number' && typeof b === 'number') {
+        result = a === b ? 0 : a < b ? -1 : 1;
+      } else {
+        result = collator.compare(String(a), String(b));
+      }
+
+      return result === 0 ? left.index - right.index : result * direction;
+    })
+    .map(({ row }) => row);
+}
+
+/** 返回指定页的数据切片，页码从1开始。 */
+export function paginate(rows, page = 1, size = 20) {
+  if (!Array.isArray(rows)) return [];
+
+  const safePage = Math.max(1, Math.trunc(Number(page)) || 1);
+  const safeSize = Math.max(1, Math.trunc(Number(size)) || 20);
+  const start = (safePage - 1) * safeSize;
+
+  return rows.slice(start, start + safeSize);
+}
+
+function createFetchError(message, details = {}) {
+  const error = new Error(message);
+  Object.assign(error, details);
+  return error;
+}
+
+/** 同源获取真实接口数据，不生成替代数据。 */
+export async function fetchCard(
+  url,
+  {
+    fetchImpl = globalThis.fetch,
+    timeoutMs = 10000
+  } = {}
+) {
+  const fetchedAt = () => new Date().toISOString();
+
+  if (typeof fetchImpl !== 'function') {
+    return {
+      state: 'offline',
+      data: null,
+      error: createFetchError('当前环境不支持 fetch'),
+      fetchedAt: fetchedAt()
+    };
+  }
+
+  const controller = typeof AbortController === 'function'
+    ? new AbortController()
+    : null;
+
+  const safeTimeout = Number.isFinite(Number(timeoutMs))
+    ? Math.max(0, Number(timeoutMs))
+    : 10000;
+
+  let timer = null;
+  let timedOut = false;
+
+  if (controller && safeTimeout > 0) {
+    timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, safeTimeout);
+  }
+
+  try {
+    const response = await fetchImpl(url, {
+      method: 'GET',
+      credentials: 'same-origin',
+      mode: 'same-origin',
+      headers: {
+        Accept: 'application/json'
+      },
+      signal: controller?.signal
+    });
+
+    if (response.status === 401 || response.status === 403) {
+      return {
+        state: 'permission',
+        data: null,
+        error: createFetchError('无访问权限', {
+          status: response.status
+        }),
+        fetchedAt: fetchedAt()
+      };
+    }
+
+    if (!response.ok) {
+      return {
+        state: 'error',
+        data: null,
+        error: createFetchError(`请求失败：HTTP ${response.status}`, {
+          status: response.status
+        }),
+        fetchedAt: fetchedAt()
+      };
+    }
+
+    let data;
+
+    try {
+      data = await response.json();
+    } catch (cause) {
+      return {
+        state: 'error',
+        data: null,
+        error: createFetchError('JSON 解析失败', { cause }),
+        fetchedAt: fetchedAt()
+      };
+    }
+
+    return {
+      state: isEmptyData(data) ? 'empty' : classifyState({ data }),
+      data,
+      error: null,
+      fetchedAt: fetchedAt()
+    };
+  } catch (cause) {
+    return {
+      state: 'offline',
+      data: null,
+      error: createFetchError(
+        timedOut ? '请求超时' : '网络连接失败',
+        { cause, timeout: timedOut }
+      ),
+      fetchedAt: fetchedAt()
+    };
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+  }
+}
+
+/** 创建个股及卡片间的联动事件总线。 */
+export function createLinkage() {
+  const listeners = new Map();
+
+  function on(eventName, handler) {
+    if (typeof handler !== 'function') {
+      throw new TypeError('事件处理器必须是函数');
+    }
+
+    if (!listeners.has(eventName)) {
+      listeners.set(eventName, new Set());
+    }
+
+    listeners.get(eventName).add(handler);
+    return () => off(eventName, handler);
+  }
+
+  function emit(eventName, payload) {
+    const handlers = listeners.get(eventName);
+    if (!handlers) return 0;
+
+    let count = 0;
+
+    for (const handler of [...handlers]) {
+      handler(payload);
+      count += 1;
+    }
+
+    return count;
+  }
+
+  function off(eventName, handler) {
+    const handlers = listeners.get(eventName);
+    if (!handlers) return false;
+
+    if (handler === undefined) {
+      listeners.delete(eventName);
+      return true;
+    }
+
+    const removed = handlers.delete(handler);
+    if (handlers.size === 0) listeners.delete(eventName);
+    return removed;
+  }
+
+  return Object.freeze({ on, emit, off });
+}
+
+/** HTML转义，避免文本注入。 */
+export function escapeHtml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function normalizeColumns(columns, rows) {
+  if (Array.isArray(columns) && columns.length) {
+    return columns.map((column) => {
+      if (typeof column === 'string') {
+        return {
+          key: column,
+          label: column,
+          unit: '',
+          digits: undefined
+        };
+      }
+
+      return {
+        key: String(column?.key ?? column?.field ?? ''),
+        label: String(column?.label ?? column?.title ?? column?.key ?? ''),
+        unit: column?.unit ?? '',
+        digits: column?.digits
+      };
+    }).filter((column) => column.key);
+  }
+
+  const firstRow = rows.find(
+    (row) => row && typeof row === 'object' && !Array.isArray(row)
+  );
+
+  return firstRow
+    ? Object.keys(firstRow).map((key) => ({
+        key,
+        label: key,
+        unit: '',
+        digits: undefined
+      }))
+    : [];
+}
+
+function normalizeRenderState(state, rows) {
+  if (typeof state === 'string' && VALID_STATES.has(state)) return state;
+  if (state && typeof state === 'object') return classifyState(state);
+  return classifyState({ data: rows });
+}
+
+function renderRowsHtml(rows, columns) {
+  if (!rows.length) {
+    return `<tr class="muse-card__empty"><td colspan="${Math.max(1, columns.length)}">—</td></tr>`;
+  }
+
+  return rows.map((row, index) => {
+    const cells = columns.map((column) => {
+      const formatted = formatField(row?.[column.key], {
+        unit: column.unit,
+        digits: column.digits
+      });
+
+      return `<td data-field="${escapeHtml(column.key)}">${escapeHtml(formatted)}</td>`;
+    }).join('');
+
+    return `<tr class="muse-card__row" data-row-index="${index}" tabindex="0">${cells}</tr>`;
+  }).join('');
+}
+
+function buildCardHtml({
+  title,
+  state,
+  rows,
+  columns,
+  query,
+  expanded = false,
+  limit = 10
+}) {
+  const filtered = filterRows(rows, {
+    query,
+    fields: columns.map((column) => column.key)
+  });
+
+  const visibleRows = expanded ? filtered : filtered.slice(0, limit);
+  const canExpand = filtered.length > limit;
+  const headers = columns.length
+    ? columns.map((column) => `<th scope="col">${escapeHtml(column.label)}</th>`).join('')
+    : '<th scope="col">数据</th>';
+
+  return `
+    <section class="muse-card" data-state="${escapeHtml(state)}">
+      <header class="muse-card__header">
+        <h3 class="muse-card__title">${escapeHtml(title || '')}</h3>
+        <div class="muse-card__tools">
+          <label class="muse-card__search-label">
+            <span>搜索</span>
+            <input
+              class="muse-card__search"
+              type="search"
+              value="${escapeHtml(query || '')}"
+              placeholder="搜索"
+              autocomplete="off"
+            >
+          </label>
+          <button
+            class="muse-card__toggle"
+            type="button"
+            ${canExpand ? '' : 'hidden'}
+            aria-expanded="${expanded ? 'true' : 'false'}"
+          >${expanded ? '收起' : '展开'}</button>
+        </div>
+      </header>
+      <div class="muse-card__status muse-card__status--${escapeHtml(state)}" role="status">
+        ${escapeHtml(STATE_LABELS[state] || STATE_LABELS.missing)}
+      </div>
+      <div class="muse-card__table-wrap">
+        <table class="muse-card__table">
+          <thead><tr>${headers}</tr></thead>
+          <tbody>${renderRowsHtml(visibleRows, columns)}</tbody>
+        </table>
+      </div>
+    </section>
+  `.trim();
+}
+
+/**
+ * 渲染真实数据卡片。
+ * linkage 由 createLinkage() 创建，点击行时触发 stock:select。
+ */
+export function renderCard(
+  el,
+  {
+    title = '',
+    state,
+    rows = [],
+    columns = [],
+    query = '',
+    linkage = null
+  } = {}
+) {
+  const safeRows = Array.isArray(rows) ? rows : [];
+  const safeColumns = normalizeColumns(columns, safeRows);
+  const safeState = normalizeRenderState(state, safeRows);
+  const initialQuery = String(query ?? '');
+  const limit = 10;
+
+  const initialHtml = buildCardHtml({
+    title,
+    state: safeState,
+    rows: safeRows,
+    columns: safeColumns,
+    query: initialQuery,
+    expanded: false,
+    limit
+  });
+
+  if (typeof document === 'undefined') return initialHtml;
+
+  const target = typeof el === 'string' ? document.querySelector(el) : el;
+  if (!target || typeof target.innerHTML === 'undefined') return initialHtml;
+
+  target.innerHTML = initialHtml;
+
+  const root = target.querySelector('.muse-card');
+  const searchInput = root?.querySelector('.muse-card__search');
+  const toggleButton = root?.querySelector('.muse-card__toggle');
+  const tbody = root?.querySelector('tbody');
+
+  if (!root || !searchInput || !toggleButton || !tbody) return target;
+
+  let currentQuery = initialQuery;
+  let expanded = false;
+  let visibleRows = [];
+
+  const emitSelection = (row) => {
+    if (linkage && typeof linkage.emit === 'function') {
+      linkage.emit('stock:select', row);
+    }
+  };
+
+  const bindRows = () => {
+    tbody.querySelectorAll('.muse-card__row').forEach((rowElement) => {
+      const index = Number(rowElement.dataset.rowIndex);
+
+      const select = () => {
+        const row = visibleRows[index];
+        if (row !== undefined) emitSelection(row);
+      };
+
+      rowElement.addEventListener('click', select);
+      rowElement.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          select();
+        }
+      });
+    });
+  };
+
+  const paintRows = () => {
+    const filtered = filterRows(safeRows, {
+      query: currentQuery,
+      fields: safeColumns.map((column) => column.key)
+    });
+
+    const canExpand = filtered.length > limit;
+    if (!canExpand) expanded = false;
+
+    visibleRows = expanded ? filtered : filtered.slice(0, limit);
+    tbody.innerHTML = renderRowsHtml(visibleRows, safeColumns);
+
+    toggleButton.hidden = !canExpand;
+    toggleButton.textContent = expanded ? '收起' : '展开';
+    toggleButton.setAttribute('aria-expanded', String(expanded));
+
+    bindRows();
+  };
+
+  searchInput.addEventListener('input', () => {
+    currentQuery = searchInput.value;
+    expanded = false;
+    paintRows();
+  });
+
+  toggleButton.addEventListener('click', () => {
+    expanded = !expanded;
+    paintRows();
+  });
+
+  paintRows();
+  return target;
+}
