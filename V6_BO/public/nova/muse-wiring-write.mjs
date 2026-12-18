@@ -169,7 +169,9 @@ export function planWrite({ route, role, body } = {}) {
       update: ['action', 'id', 'code', 'level', 'note'],
     },
     '/api/holdings': {
-      add: ['action', 'code', 'qty', 'quantity', 'shares', 'price', 'cost', 'accountId', 'id', 'name', 'date'],
+      // holdings add 禁自铸 id（与 alerts create 一致）：id 由服务端生成并经
+      // ack 绑定回读，客户端预置 id 可冒充/覆盖他人持仓行。
+      add: ['action', 'code', 'qty', 'quantity', 'shares', 'price', 'cost', 'accountId', 'name', 'date'],
       update: ['action', 'code', 'qty', 'quantity', 'shares', 'price', 'cost', 'accountId', 'id', 'name', 'date'],
       remove: ['action', 'code', 'id', 'accountId'],
     },
@@ -228,6 +230,13 @@ export function planWrite({ route, role, body } = {}) {
     if (typeof b[k] === 'string' && (b[k].trim() === '' || b[k].trim() !== b[k]))
       return { ...result, reason: `${k}不得为空或带首尾空白` };
   }
+  // 身份类字段内部空白/控制字符一律拒绝（'a b' 与归属清单/回读绑定口径分叉）
+  for (const k of ['accountId', 'id', 'req']) {
+    if (typeof b[k] === 'string' && /[\s\x00-\x1f\x7f]/.test(b[k]))
+      return { ...result, reason: `${k}不得含空白或控制字符` };
+  }
+  if (b.req != null && (typeof b.req !== 'string' || b.req.length > 500))
+    return { ...result, reason: 'req必须是长度≤500的字符串' };
   if (b.date != null && (typeof b.date !== 'string' || !isStrictDateString(b.date) ||
       !/^\d{4}-\d{2}-\d{2}$/.test(b.date)))
     return { ...result, reason: 'date必须是合法日历日YYYY-MM-DD' };
@@ -281,6 +290,161 @@ function validateWriteBody(body, depth = 0) {
     }
   }
   return null;
+}
+
+// verified 后置条件收敛（第六轮，单一真源：前端 executeWrite 与服务端
+// executor 共用本 overlay，envelope.writePostcondition 为基础层）：
+// 1. 缺席类（holdings remove / alerts ack 类 / lock revoke / pending-approve）
+//    ack 仅 ok + 回读空不证明目标曾存在并被处理——须 ack 绑定目标 id/req，
+//    或存在性证明（existed/found/removed/acknowledged/decided===true，
+//    或 affected/affectedCount/removedCount/changed===1）。alerts 回读中
+//    目标行存在且状态已处理则属存在+状态证明，不走缺席口径。
+// 2. echo 路由真实后置条件：prune 须 ack 绑定被清理 id 清单且回读中缺席
+//    （remainingCount 若给出须与回读行数一致），echo action 字段不证明；
+//    paper toggle 须 ack 绑定结果状态且与本账户回读状态一致，任意已知
+//    状态+echo 不证明本次翻转；receiver read 不是写，永不 verified；
+//    backtest 须 ack 运行标识绑定回读结果，旧指标不证明本次运行。
+// 3. receiver preferences 顶层 enabled 与 prefs.enabled 一并核对：回读中
+//    任一 enabled 与写入矛盾或全部缺失均不 verified。
+const isPlainObj = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
+function collectRows(back) {
+  const rows = [];
+  const walk = (v, depth) => {
+    if (depth > 6 || v == null || typeof v !== 'object') return;
+    if (Array.isArray(v)) {
+      for (const item of v) {
+        if (isPlainObj(item)) rows.push(item);
+        walk(item, depth + 1);
+      }
+      return;
+    }
+    for (const val of Object.values(v)) walk(val, depth + 1);
+  };
+  walk(back, 0);
+  if (isPlainObj(back)) rows.push(back);
+  return rows;
+}
+const ackNodes = (ack) => [ack, ack?.data, ack?.result].filter(isPlainObj);
+function ackBoundId(ack, fields, target) {
+  if (target == null) return false;
+  return ackNodes(ack).some((n) =>
+    fields.some((f) => n[f] != null && String(n[f]) === String(target)));
+}
+function ackExistenceProof(ack) {
+  return ackNodes(ack).some((n) =>
+    n.existed === true || n.found === true || n.removed === true ||
+    n.acknowledged === true || n.acked === true || n.decided === true ||
+    n.affected === 1 || n.affectedCount === 1 ||
+    n.removedCount === 1 || n.changed === 1);
+}
+const STATE_GROUP = (s) => {
+  const v = String(s ?? '').toLowerCase();
+  if (['running', 'started', 'on', 'resumed'].includes(v)) return 'running';
+  if (['stopped', 'off'].includes(v)) return 'stopped';
+  if (v === 'paused') return 'paused';
+  return null;
+};
+export function writeVerification(route, body = {}, back, ack) {
+  const fail = (reason, extra = {}) => ({ ok: false, reason, ...extra });
+  if (route === '/api/opportunity-radar/receiver' && body?.action === 'read')
+    return fail('receiver read 是只读动作，不是写 verified', { notAWrite: true });
+  const base = writePostcondition(route, body, back, { ack });
+  if (!base.ok) return base;
+  const rows = collectRows(back);
+  const absenceProof = (fields, target, label) =>
+    (ackBoundId(ack, fields, target) || ackExistenceProof(ack))
+      ? { ok: true, checked: label, sufficient: true }
+      : fail(`${label}：ack 未绑定目标 id/存在性证明，缺席不证明曾存在并已处理`,
+          { bindingRequired: true });
+  if (route === '/api/holdings' && body.action === 'remove')
+    return absenceProof(['id', 'holdingId'], body.id ?? body.code, '持仓已移除');
+  if (route === '/api/lock/revoke')
+    return absenceProof(['id', 'deviceId'], body.id, '设备已撤销');
+  if (route === '/api/lock/pending-approve') {
+    const allowNode = ackNodes(ack).find((n) => typeof n.allow === 'boolean');
+    if (allowNode && allowNode.allow !== body.allow)
+      return fail('pending-approve ack allow 与写入矛盾');
+    return absenceProof(['req', 'id', 'requestId'], body.req, '待审批已处理');
+  }
+  if (route === '/api/risk-workbench/alerts' &&
+      ['ack', 'acknowledge', 'dismiss', 'resolve'].includes(body.action)) {
+    const done = ['acked', 'acknowledged', 'dismissed', 'resolved', 'closed'];
+    const present = rows.some((n) =>
+      String(n.id ?? n.alertId ?? '') === String(body.id) &&
+      done.includes(String(n.state ?? n.status ?? '').toLowerCase()));
+    if (present) return { ok: true, checked: '提醒状态已处理', sufficient: true };
+    return absenceProof(['id', 'alertId'], body.id, '提醒已处理');
+  }
+  if (route === '/api/lock/devices' && body.action === 'prune') {
+    const node = ackNodes(ack).find((n) =>
+      Array.isArray(n.prunedIds) || Array.isArray(n.pruned) ||
+      Array.isArray(n.removedIds) || Array.isArray(n.removed));
+    if (!node)
+      return fail('prune：ack 未绑定被清理 id 清单（prunedIds），echo/集合存在不证明已清理',
+        { bindingRequired: true });
+    const pruned = node.prunedIds ?? node.pruned ?? node.removedIds ?? node.removed;
+    if (pruned.some((x) => typeof x !== 'string' && typeof x !== 'number'))
+      return fail('prune：ack prunedIds 含非法 id');
+    const rowIds = rows.map((n) => n.id ?? n.deviceId).filter((x) => x != null)
+      .map(String);
+    if (pruned.some((x) => rowIds.includes(String(x))))
+      return fail('prune：回读集合仍含 ack 声称已清理的设备');
+    const remaining = node.remainingCount ?? node.remaining;
+    if (remaining != null &&
+        (!Number.isSafeInteger(remaining) || remaining !== rowIds.length))
+      return fail('prune：ack remainingCount 与回读设备数不一致');
+    const count = node.prunedCount ?? node.removedCount;
+    if (count != null && count !== pruned.length)
+      return fail('prune：ack prunedCount 与 prunedIds 长度矛盾');
+    return { ok: true, checked: '设备已清理且回读缺席', sufficient: true };
+  }
+  if (route === '/api/paper' && body.action === 'toggle') {
+    const ackNode = ackNodes(ack).find((n) =>
+      STATE_GROUP(n.state ?? n.status ?? n.nextState ?? n.resultingState));
+    if (!ackNode)
+      return fail('paper toggle：ack 未绑定结果状态（state/nextState），echo+任意状态不证明翻转',
+        { bindingRequired: true });
+    if (ackNode.accountId != null && String(ackNode.accountId) !== String(body.accountId))
+      return fail('paper toggle：ack accountId 与写入账户矛盾');
+    const want = STATE_GROUP(ackNode.state ?? ackNode.status ??
+      ackNode.nextState ?? ackNode.resultingState);
+    const mine = rows.filter((n) => body.accountId == null ||
+      String(n.accountId ?? '') === String(body.accountId));
+    if (!mine.some((n) => STATE_GROUP(n.state ?? n.status) === want))
+      return fail('paper toggle：本账户回读状态与 ack 结果状态不一致');
+    if (mine.some((n) => STATE_GROUP(n.state ?? n.status) &&
+        STATE_GROUP(n.state ?? n.status) !== want))
+      return fail('paper toggle：回读状态矛盾');
+    return { ok: true, checked: 'toggle 结果状态已绑定', sufficient: true };
+  }
+  if (route === '/api/backtest') {
+    const bind = ackNodes(ack).map((n) => n.runId ?? n.jobId ?? n.id)
+      .find((x) => x != null);
+    if (bind == null)
+      return fail('backtest：ack 未绑定运行标识（runId/jobId/id），旧指标不证明本次运行',
+        { bindingRequired: true });
+    return { ok: true, checked: '回测结果绑定本次运行', sufficient: true };
+  }
+  if (route === '/api/opportunity-radar/receiver' && body.action === 'preferences') {
+    const prefs = body.prefs ?? body.preferences ?? {};
+    const wantEnabled = body.enabled ?? prefs.enabled;
+    if (wantEnabled != null) {
+      const candidates = [back, back?.receiver, back?.data, back?.result, ...rows]
+        .filter(isPlainObj);
+      const seen = [];
+      for (const n of candidates) {
+        if (typeof n.enabled === 'boolean') seen.push(n.enabled);
+        const rp = n.prefs ?? n.preferences;
+        if (isPlainObj(rp) && typeof rp.enabled === 'boolean') seen.push(rp.enabled);
+      }
+      if (!seen.length)
+        return fail('receiver：回读无 enabled，顶层 enabled 未核对不 verified');
+      if (seen.some((v) => v !== wantEnabled))
+        return fail('receiver：回读 enabled 与写入矛盾');
+    }
+    return { ok: true, checked: '接收偏好与 enabled 已核对', sufficient: true };
+  }
+  return base;
 }
 
 // 写后回读路由（GET 只读核对）；调用方可传 readRoute/verify 覆盖，默认严格核对。
@@ -354,6 +518,12 @@ export async function executeWrite({
       body: stripSensitive(plan.body)
     };
   }
+  // receiver read 不是写：不发 POST、不报 done；paper 动作 accountId 必填
+  // （服务端 executor 另有 accountAuthority 核定路径，前端无此权威）。
+  if (plan.route === '/api/opportunity-radar/receiver' && plan.body.action === 'read')
+    return { ok: false, state: 'read-not-write', reason: 'receiver read 是只读动作，不走写闭环' };
+  if (plan.route === '/api/paper' && plan.body.accountId == null)
+    return { ok: false, state: 'invalid', reason: 'paper 动作缺少 accountId，归属无从核定' };
 
   const canon=(v)=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'
     ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
@@ -431,7 +601,7 @@ export async function executeWrite({
         readback: stripSensitive(back), reason: '回读信封不通过/业务拒绝' };
     }
     let verified;
-    const post = writePostcondition(plan.route, plan.body, back, { ack: result });
+    const post = writeVerification(plan.route, plan.body, back, result);
     try {
       verified = post.ok && (typeof verify === 'function'
         ? verify(back, result) === true

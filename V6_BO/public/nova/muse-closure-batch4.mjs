@@ -40,11 +40,16 @@ const FIELD_CHECK={
   skipped:v=>Number.isInteger(v)&&v>=0,
 };
 const ALLOW_FALSE=new Set(['stale','empty','pending','verifiedLive']);
-const deepMeaningful=(v)=>{
+const deepMeaningful=(v,seen=new WeakSet())=>{
   if(typeof v==='string') return isMeaningfulValue(v)&&!isNegativeBasisText(v)&&
     !/^(error|failed|failure|offline|未就绪|获取失败)$/i.test(v.trim());
-  if(Array.isArray(v)) return v.some(deepMeaningful);
-  if(v&&typeof v==='object') return Object.values(v).some(deepMeaningful);
+  if(v&&typeof v==='object'){
+    if(seen.has(v)) return false; // 循环引用（preferences 自引用）不爆栈
+    seen.add(v);
+    const r=Object.values(v).some(x=>deepMeaningful(x,seen));
+    seen.delete(v);
+    return r;
+  }
   if(v===0||v===false) return false;
   return isMeaningfulValue(v);
 };
@@ -52,7 +57,8 @@ const fieldStatus=(f,v)=>{
   const leaf=f.split('.').pop();
   if(v===false&&!ALLOW_FALSE.has(leaf)) return 'missing';
   if(v===0&&!['offset','skipped'].includes(leaf)) return 'missing';
-  if(v&&typeof v==='object'&&payloadRejection(v)) return 'invalid';
+  // 字段值是业务嵌套（outcome:{result:'pending'}）：弱状态不按信封层误杀，强拒绝仍 invalid
+  if(v&&typeof v==='object'&&payloadRejection(v,1,new WeakSet(),false,'field')) return 'invalid';
   if(v===false&&ALLOW_FALSE.has(leaf)) return 'present';
   if(!deepMeaningful(v)) return 'missing';
   // 剥离敏感后为空（如 preferences 只有 password）不算 present

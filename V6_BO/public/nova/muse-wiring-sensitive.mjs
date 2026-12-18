@@ -1,3 +1,4 @@
+import { normalizeConfusableText } from './muse-wiring-state.mjs';
 // 敏感字段单一真源：键名判定、文本脱敏、结构剥离。
 // 口径：宁可多脱敏不可漏原值；has/is 前缀的布尔存在性标记不是秘密本身。
 const SENSITIVE_PARTS = new Set([
@@ -13,28 +14,41 @@ const SENSITIVE_PARTS = new Set([
   'identitycard', 'residentid', 'bankaccount', 'cardno', 'acctno',
   'passcode','verification','accountnumber','bankaccountnumber','creditcardnumber','iban','seed','mfa','sms','keyfile','decryptionkey','magiclink','fullname','dateofbirth','dob','taxid','nationalid','mnemonic','seedphrase','ssn', 'passport', 'passportno', 'passportnumber', 'openid', 'unionid',
   'homeaddress', 'realname', 'address', 'socialsecurity', 'socialsecuritynumber',
+  // 第六轮：refresh/access/hash/digest/fingerprint/webauthn/cell/contact/birth 类
+  // 注：accountId/code/uuid 争议键不入表（业务标识，避免误杀股票代码/账户绑定核对）。
+  'refresh', 'access', 'hash', 'digest', 'fingerprint', 'webauthn', 'cell',
+  'contact', 'contactinfo', 'birth', 'birthdate', 'birthday', 'recoverycode',
+  'backupcode', 'securitycode', 'logincode', 'confirmationcode',
+  'authenticatorcode', 'recoveryphrase',
 ]);
 
-const ZH_SENSITIVE = /账号|账户号码|联系方式|微信号|支付宝|短信码|密保|出生日期|户名|开户行|密码|口令|验证码|密钥|秘钥|令牌|身份证|银行卡|社保|护照|手机号|手机号码|电话号码|邮箱|住址|家庭地址|真实姓名|实名|私钥|公钥|凭据|凭证|会话|授权码|动态码|安全码|支付密码|交易密码/;
+const ZH_SENSITIVE = /账号|账户号码|联系方式|联系电话|微信号|支付宝|短信码|密保|密匙|校验码|通行码|出生日期|出生年月|户名|开户行|密码|口令|验证码|密钥|秘钥|令牌|身份证|证件号码|证件号|银行卡|社保|护照|手机号|手机号码|电话号码|邮箱|电子邮件|住址|居住地址|家庭地址|真实姓名|姓名|实名|私钥|公钥|凭据|凭证|会话|授权码|动态码|安全码|支付密码|交易密码/;
 export function isSensitiveKey(key) {
   if (key == null) return false;
   if (ZH_SENSITIVE.test(String(key))) return true;
-  const HOMO = { 'а':'a','е':'e','о':'o','р':'p','с':'c','у':'y','х':'x','і':'i','ј':'j','ѕ':'s','һ':'h','к':'k','м':'m','н':'h','т':'t','в':'b','ο':'o','α':'a','τ':'t','κ':'k','ν':'v','ρ':'p','χ':'x','ι':'i','ԁ':'d' };
-  const raw = String(key)
-    .replace(/[ａ-ｚＡ-Ｚ０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
-    .split('').map((c) => HOMO[c] || HOMO[c.toLowerCase()] || c).join('')
-    .replace(/passw0rd/gi, 'password');
-  // 架构收敛：键名先归一（leet/复数/分隔）再判定，枚举变体不再逐个补
+  // 与信封同口径 Unicode 归一（NFKC+去重音+同形字）：𝐭𝐨𝐤𝐞𝐧/ⓣⓞⓚⓔⓝ/töken/pässword
+  const raw = normalizeConfusableText(key).replace(/passw0rd/gi, 'password');
+  // 架构收敛：键名先归一（leet/复数/分隔）再判定，枚举变体不再逐个补；
+  // pa55word/p@55w0rd 的 5->s、4->a、7->t 同口径。原形与 deleet 形双候选，
+  // 防 pin123 这类尾数字被 deleet 吃掉后漏判。
   const deleet = (t) => t.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e')
-    .replace(/@/g, 'a').replace(/\$/g, 's');
-  const parts = raw
+    .replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't')
+    .replace(/@/g, 'a').replace(/\$/g, 's').replace(/!/g, 'i');
+  const rawParts = raw
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .split(/[^A-Za-z0-9@$]+/)
+    .split(/[^A-Za-z0-9@$!]+/)
     .filter(Boolean)
-    .map((p) => deleet(p.toLowerCase()).replace(/\d+$/, ''));
-  const joinedRaw = parts.join('');
+    .map((p) => p.toLowerCase());
+  const parts = [...new Set([
+    ...rawParts.map((p) => p.replace(/\d+$/, '')),
+    ...rawParts.map((p) => deleet(p)),
+    ...rawParts.map((p) => deleet(p).replace(/\d+$/, '')),
+  ])];
+  const joinedRaw = rawParts.map((p) => deleet(p)).join('');
   const joined = joinedRaw.length > 4 ? joinedRaw.replace(/s$/, '') : joinedRaw;
-  if (SENSITIVE_PARTS.has(joined) || joined === 'key' || joined === 'pass') return true;
+  const joinedAlt = rawParts.join('').replace(/\d+$/, '');
+  if (SENSITIVE_PARTS.has(joined) || SENSITIVE_PARTS.has(joinedAlt) ||
+      joined === 'key' || joined === 'pass') return true;
   if (/passcode|accountnumber|creditcard|iban|magiclink|decryptionkey|keyfile|fullname|dateofbirth|taxid|nationalid|apikey|sharecode|boundphone|accesskey|privatekey|sessionid|verificationcode|otpcode|authcode|webhookurl|encryptionkey|masterkey|licensekey|sshkey|refreshtoken|homeaddress|realname|passport|openid|unionid|socialsecurity/.test(joined)) return true;
   if (/(token|secret|password|phone|email|credential)s?$/.test(joined)) return true;
   return parts.some((p) => SENSITIVE_PARTS.has(p) || SENSITIVE_PARTS.has(p.replace(/s$/, '')));
@@ -45,16 +59,23 @@ const isPresenceFlag = (key, value) =>
 
 // 文本级脱敏：顶层标量、错误消息、日志里夹带的凭据形态一律抹掉。
 export function redactText(value) {
-  const HOMO_T = { 'а':'a','е':'e','о':'o','р':'p','с':'c','у':'y','х':'x','і':'i','ј':'j','ѕ':'s','ο':'o','α':'a','τ':'t','κ':'k','ν':'v','ρ':'p','χ':'x','ι':'i' };
-  let s = String(value ?? '').split('').map((c, i, arr) => {
-      const rep = HOMO_T[c] || HOMO_T[c.toLowerCase()];
-      if (!rep) return c;
-      const near = /[A-Za-z]/.test(arr[i - 1] ?? '') || /[A-Za-z]/.test(arr[i + 1] ?? '');
-      return near ? rep : c;
-    }).join('')
-    .replace(/[\u200b-\u200d\ufeff]/g, '')
+  // 与信封/敏感键同口径 Unicode 归一（NFKC+去重音+同形字+零宽）：
+  // 𝐭𝐨𝐤𝐞𝐧:/töken: 与 token: 同等脱敏。
+  let s = normalizeConfusableText(value ?? '')
     .replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
     .replace(/　/g, ' ');
+  // 编码形态先解码再判定：JSON unicode 转义键 pass\u0077ord、token%3A、
+  // password&#61; 等分隔符编码不绕过标签规则。
+  s = s.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+  s = s.replace(/\b(password|passwd|pwd|passphrase|token|secret|cookie|authorization|api[_-]?key|session|otp|passcode|credential)(?:%3[ad]|&#0*61;|&#0*58;|&equals;|&colon;)/gi, '$1:');
+  // pass-word/pass_word/pass phrase 归一为 password/passphrase
+  s = s.replace(/\bpass[\s_-]+word\b/gi, 'password')
+    .replace(/\bpass[\s_-]+phrase\b/gi, 'passphrase');
+  // 中文标签空格形态：密 码/验 证 码/校 验 码 等去空格后按标签脱敏
+  for (const label of ['密码','口令','验证码','校验码','通行码','密匙','密钥','秘钥','令牌',
+    '身份证号','银行卡号','手机号','手机号码','电话号码','联系电话','电子邮件','居住地址',
+    '家庭住址','出生年月','证件号码','真实姓名','姓名','授权码','动态码','安全码','账号','微信号','短信码'])
+    s = s.replace(new RegExp(label.split('').join('\\s*'), 'g'), label);
   // PEM 最先，大小写/PGP 变体
   s = s.replace(/-----BEGIN[^-----]{0,60}PRIVATE KEY(?: BLOCK)?-----[\s\S]*?(?:-----END[^-----]{0,60}PRIVATE KEY(?: BLOCK)?-----|$)/gi, '•••私钥•••');
   // Authorization/Cookie 整段（scheme 与多项 cookie 不截断）
@@ -62,17 +83,21 @@ export function redactText(value) {
   s = s.replace(/\b(cookie\s*[:=]\s*)[^\r\n]+/gi, '$1•••');
   s = s.replace(/\bBasic\s+[A-Za-z0-9+/=]{4,}/gi, 'Basic •••');
   s = s.replace(/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer •••');
-  s = s.replace(/\b(?:sk-[A-Za-z0-9_-]{8,}|sk_live_[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{8,}|AIza[A-Za-z0-9_-]{8,})\b/g, '•••');
+  s = s.replace(/\b(?:sk-[A-Za-z0-9_-]{8,}|sk_(?:live|test)_[A-Za-z0-9]{8,}|rk_(?:live|test)_[A-Za-z0-9]{8,}|whsec_[A-Za-z0-9]{8,}|glpat-[A-Za-z0-9_-]{8,}|ghp_[A-Za-z0-9]{8,}|gho_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{8,}|AIza[A-Za-z0-9_-]{8,})\b/g, '•••');
   s = s.replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\b/g, '•••');
   // 带空格/引号口令：password 后整段到行尾或分隔符
-  s = s.replace(/\b(password|passwd|pwd|passphrase)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\r\n;；]+)/gi, '$1$2•••');
+  // password/secret/passphrase/recovery phrase 冒号后多词整段到行尾
+  s = s.replace(/\b(password|passwd|pwd|passphrase|secret|recovery\s+phrase|seed\s+phrase|mnemonic)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\r\n;；]+)/gi, '$1$2•••');
+  s = s.replace(/(密码|口令|密匙|密钥|秘钥|令牌)(\s*[:：=]\s*)(?:"[^"]*"|'[^']*'|[^\r\n;；]+)/g, '$1$2•••');
   s = s.replace(
     /\b(api[_-]?key|access[_-]?key|auth(?:orization)?|session(?:id)?|cookie|sharecode|webhook(?:url)?|token|secret|dsn|credential|otp(?:code)?|verification(?:[_-]?code)?|passcode|mfa|sms|account[_-]?number|bank[_-]?account(?:[_-]?number)?|credit[_-]?card(?:[_-]?number)?|iban|seed(?:\s+phrase)?|mnemonic|magic[_-]?link|decryption[\s_-]?key|key[\s_-]?file|refresh[\s_-]?token|signing[\s_-]?key|private[\s_-]?key|client[\s_-]?secret|phone|mobile|bound[_-]?phone|sms[_-]?code|verify[_-]?code|captcha|csrf|signature|sign|hmac|salt|cvv2?|pin)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi,
     '$1$2•••',
   );
+  s = s.replace(/\b(recovery|backup|security|login|confirmation|authenticator|verification|one[\s_-]?time)[\s_-]?code\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi, '$1 code$2•••');
+  s = s.replace(/\b(recovery|backup|security|login|confirmation|authenticator) code(\s+)\S+/gi, '$1 code$2•••');
   // 中文标签形态：密码/验证码/密钥/令牌/身份证号等后整值抹除（致命项）
-  s = s.replace(/(密码|口令|验证码|密钥|秘钥|令牌|身份证号?|银行卡号?|社保号?|护照号?|手机号|手机号码|电话号码|邮箱|家庭住址|住址|真实姓名|私钥|授权码|动态码|安全码|账号|账户号码|微信号|支付宝账号|短信码|密保问题|联系方式)(\s*[:：=是为]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/g, '$1$2•••');
-  s = s.replace(/(密码|口令|验证码|密钥|秘钥|令牌|身份证号?|银行卡号?|手机号|账号|微信号|短信码)(\s+)[^\s,;，；&]+/g, '$1$2•••');
+  s = s.replace(/(密码|口令|验证码|校验码|通行码|密匙|密钥|秘钥|令牌|身份证号?|证件号码|证件号|银行卡号?|社保号?|护照号?|手机号|手机号码|电话号码|联系电话|邮箱|电子邮件|家庭住址|居住地址|住址|真实姓名|姓名|出生年月|私钥|授权码|动态码|安全码|账号|账户号码|微信号|支付宝账号|短信码|密保问题|联系方式)(\s*[:：=是为]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/g, '$1$2•••');
+  s = s.replace(/(密码|口令|验证码|校验码|通行码|密匙|密钥|秘钥|令牌|身份证号?|证件号码|银行卡号?|手机号|联系电话|电子邮件|居住地址|姓名|出生年月|账号|微信号|短信码)(\s+)(?!(?:是|为)(?:\s|$))[^\s,;，；&]+/g, '$1$2•••');
   s = s.replace(/(【(?:密码|口令|验证码|密钥|令牌|账号|微信号|短信码)】\s*)[^\s,;，；&]+/g, '$1•••');
   s = s.replace(/\b(seed\s+phrase|mnemonic)(\s*[:=]\s*)[^\r\n;；]+/gi, '$1$2•••');
   s = s.replace(/((?:密码|口令)\s*(?:是|为)\s*)[^\r\n;；]+/g, '$1•••');
@@ -84,14 +109,19 @@ export function redactText(value) {
   s = s.replace(/\b(refresh[\s_-]?token|signing[\s_-]?key|private[\s_-]?key|client[\s_-]?secret|access[\s_-]?token|api[\s_-]?key|passcode)\s+(?:is\s+)?\S+/gi, '$1 •••');
   s = s.replace(/(验证码\s*(?:是|为)\s*)\d{4,8}\b/g, '$1•••');
   s = s.replace(/\b(password|passwd|pwd|secret|token)%3[dD][^\s&]+/gi, '$1=•••');
-  s = s.replace(/[A-Za-z0-9._%+-]{1,64}\s*\[at\]\s*[A-Za-z0-9.-]+\.[A-Za-z]{2,24}/gi, '•••邮箱•••');
-  s = s.replace(/(https?:\/\/[^\s/]+\/(?:sharecode|webhook|hooks?|token|auth|session|reset-password|reset|verify|magic-link|invite|activate)\/)[^\s/?#]+/gi, '$1•••');
+  s = s.replace(/[A-Za-z0-9._%+-]{1,64}\s*(?:\[at\]|\(at\)|\{at\})\s*[A-Za-z0-9.-]+\.[A-Za-z]{2,24}/gi, '•••邮箱•••');
+  s = s.replace(/(https?:\/\/[^\s/]+\/(?:sharecode|share|webhook|hooks?|token|auth|session|password-reset|reset-password|reset|verify|magic-link|invite|activate)\/)[^\s/?#]+/gi, '$1•••');
   s = s.replace(/(^|[^A-Za-z0-9])((?:\/[^\s/]+)*\/(?:hooks?|webhook)\/)[^\s/?#]+/gi, '$1$2•••');
+  // Amex 4-6-5 / 点分卡号 4111.1111.1111.1111
+  s = s.replace(/(?<!\d)\d{4}[ .-]\d{6}[ .-]\d{5}(?!\d)/g, '•••卡号•••');
+  s = s.replace(/(?<!\d)(?:\d{4}\.){3}\d{4,7}(?!\d)/g, '•••卡号•••');
   // 空格分隔卡号/身份证（4-4-4-4 等分组）
   s = s.replace(/(?<!\d)(?:\d{4}[ ]){3}\d{4,7}(?!\d)/g, '•••卡号•••');
   s = s.replace(/(?<!\d)(?:\d{4}-){3}\d{4,7}(?!\d)/g, '•••卡号•••');
   s = s.replace(/(?<!\d)\d{4}(?:-\d{4}){2}-\d{1,7}(?!\d)/g, '•••卡号•••');
   s = s.replace(/(?<!\d)\d{6}[ ]\d{8}[ ]\d{3}[\dXx](?!\d)/g, '•••身份证•••');
+  // 空格分隔形态 password/secret/cookie/authorization XXX（is/was 形态已先行处理）
+  s = s.replace(/\b(password|passwd|pwd|secret|cookie|authorization)(\s+)(?!is\b|was\b)\S+/gi, '$1$2•••');
   // 空格分隔形态 session xxx / x-api-key xxx / otp 123456 / 验证码 123456
   s = s.replace(/\b(session|token|x-api-key|api[_-]?key|otp|sms[_-]?code|验证码)(\s+)\S+/gi, '$1$2•••');
   s = s.replace(/(验证码\s*[:：]?\s*)\d{4,8}\b/g, '$1•••');
@@ -112,6 +142,11 @@ export function redactText(value) {
   s = s.replace(/(?<!\d)(?:\+?86|0086)?[\s.\-_/]?\(?1[3-9]\d\)?[\s.\-_/]?\d{4}[\s.\-_/]?\d{4}(?!\d)/g, '•••手机号•••');
   s = s.replace(/(?<!\d)0\d{2,3}[-\s]\d{7,8}(?!\d)/g, '•••座机•••');
   s = s.replace(/\+1[\s.-]?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)/g, '•••电话•••');
+  // 国际电话 +44 20 7946 0958 等：+国家码后 7-14 位数字（分隔符不限）
+  s = s.replace(/\+\d{1,3}(?:[\s.-]?\(?\d+\)?){2,5}(?!\d)/g, (m) => {
+    const digits = m.replace(/\D/g, '');
+    return digits.length >= 8 && digits.length <= 15 ? '•••电话•••' : m;
+  });
   return s;
 }
 
@@ -148,9 +183,16 @@ export function stripSensitive(value, seen = new WeakSet(), depth = 0) {
     if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) return '•••二进制•••';
     if (value instanceof Date) return new Date(value.getTime());
     if (value instanceof Map)
-      return [...value.entries()].map(([k, v]) =>
-        [stripSensitive(String(k), seen, depth + 1),
-         isSensitiveKey(k) ? '•••' : stripSensitive(v, seen, depth + 1)]);
+      return [...value.entries()].map(([k, v]) => {
+        // Map 键本身是敏感值（邮箱/卡号/令牌形态/长随机串）时键也要脱敏，
+        // 不能只脱敏值把秘密留在键位。
+        const ks = String(k);
+        const secretLikeKey = isSensitiveKey(k) || redactText(ks) !== ks ||
+          (/^[A-Za-z0-9][A-Za-z0-9_-]{11,}$/.test(ks) && /[A-Za-z]/.test(ks) &&
+           /\d/.test(ks) && (/[A-Z]/.test(ks) || /[-_]/.test(ks)));
+        return [secretLikeKey ? '•••' : stripSensitive(ks, seen, depth + 1),
+          isSensitiveKey(k) ? '•••' : stripSensitive(v, seen, depth + 1)];
+      });
     if (value instanceof Set)
       return [...value].map((v) => stripSensitive(v, seen, depth + 1));
     if (seen.has(value)) return {};

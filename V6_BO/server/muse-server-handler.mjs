@@ -40,11 +40,18 @@ export function createServerHandler({
 
   async function handle(input = {}) {
     try { return await handleInner(input ?? {}); }
-    catch { return fail(400, 'bad-request'); }
+    // 意外抛错是服务端故障 500，不伪装客户端 400（store 故障另走 503）
+    catch { return fail(500, 'internal-error'); }
   }
   async function handleInner({ method, url, headers = {}, body } = {}) {
     headers = headers && typeof headers === 'object' ? headers : {};
-    const m = String(method ?? '').trim().toUpperCase();
+    const m = String(method ?? '');
+    // 原始路径先查点段/编码分隔符：URL 解析器会归一化 /api/./x，
+    // 归一化后再查等于放行，须在原始串上拒绝。
+    const rawPath = String(url ?? '').split(/[?#]/)[0];
+    if (/(^|\/)\.\.?(\/|$)/.test(rawPath) || /%2[ef]/i.test(rawPath) ||
+        rawPath.includes('\\'))
+      return fail(404, 'unknown-route');
     let path;
     let query = {};
     try {
@@ -67,7 +74,9 @@ export function createServerHandler({
     });
     if (!gate.ok) {
       log('request.denied', { method: m, route: path, status: gate.status, reason: gate.reason });
-      return fail(gate.status, gate.status === 401 ? 'unauthorized' : 'forbidden', { reason: gate.reason });
+      const error = gate.status === 503 ? 'session-store-unavailable'
+        : gate.status === 401 ? 'unauthorized' : 'forbidden';
+      return fail(gate.status, error, { reason: gate.reason });
     }
     const session = gate.session;
 
@@ -115,9 +124,25 @@ export function createServerHandler({
       session, sessionAuthority: auth.sessionAuthority, route: path, body: body ?? {}, idempotencyKey,
       apply: spec.apply, readback: spec.readback, verify: spec.verify,
     });
+    // 写后复核：会话吊销/降级之外，账户归属中途被移除同样不报成功
+    // （apply 可能已落库，state unknown，禁止换键重写）。
     const recheck = auth.authenticateAndAuthorize({ headers, method: m, route: path });
     if (!recheck.ok)
-      return fail(403, 'session-revoked-mid-write', { reason: recheck.reason, state: 'unknown' });
+      return fail(recheck.status === 503 ? 503 : 403,
+        recheck.status === 503 ? 'session-store-unavailable' : 'session-revoked-mid-write',
+        { reason: recheck.reason, state: 'unknown',
+          note: '写后会话复核失败，结果未知，禁止换键重写' });
+    const bodyAccountId = body?.accountId;
+    const ownedBefore = bodyAccountId != null && Array.isArray(session.accountIds) &&
+      session.accountIds.includes(bodyAccountId);
+    const ownedAfter = bodyAccountId != null &&
+      Array.isArray(recheck.session?.accountIds) &&
+      recheck.session.accountIds.includes(bodyAccountId);
+    if (recheck.session?.sid !== session.sid || recheck.session?.sub !== session.sub ||
+        (ownedBefore && !ownedAfter))
+      return fail(403, 'ownership-revoked-mid-write',
+        { reason: 'account-ownership-changed-mid-write', state: 'unknown',
+          note: '写期间账户归属被移除，结果未知，禁止换键重写' });
     const { status, ...rest } = outcome;
     return { status: status ?? (outcome.ok ? 200 : 400), body: stripSensitive(rest) };
   }

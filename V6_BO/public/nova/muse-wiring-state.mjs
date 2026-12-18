@@ -25,14 +25,17 @@ export function isMeaningfulValue(v, seen = new WeakSet()) {
   }
   return false;
 }
-// ok 字段存在且非明确真值一律拒绝（0/-1/'fail'/'false'/null/{} 等）
+// ok 字段存在且非明确真值一律拒绝（0/-1/'fail'/'false'/null/{} 等）；
+// 数组/对象/bigint/function 冒充真值（ok:['true']）同样拒绝，只认标量真值。
 export const isRejectedOk = (p) => !!p && typeof p === 'object' && 'ok' in p &&
   !(p.ok === true || p.ok === 1 ||
-    ['true', '1', 'yes', 'ok', 'success', 'succeeded'].includes(String(p.ok).trim().toLowerCase()));
+    (typeof p.ok === 'string' &&
+      ['true', '1', 'yes', 'ok', 'success', 'succeeded']
+        .includes(normalizeConfusableText(p.ok).trim().toLowerCase())));
 // 判断依据的否定语：出现即不算依据
 export const isNegativeBasisText = (t) =>
-  /未判定|待判定|无证据|没有证据|没有依据|无依据|依据不足|证据不足|证据不充分|缺乏证据|缺乏依据|待确认|未确认|无法核实|无法验证|尚待确认|证据缺失|依据缺失|缺失|未知|暂无|暂缺|待核实|待验证|未验证|未通过|不成立|已失效|无信号|未满足|无数据|没有数据|无法判断|无法确认|不确定|依据不充分|证据尚不充分|样本不足|数据不足|尚无结论|结论待定|未核实|尚未核实|未经验证|没有通过|依据薄弱|inconclusive|not enough evidence|awaiting verification|tbd|insufficient[-\s]evidence|no[-\s]evidence|insufficient[-\s]basis|no[-\s]basis|unconfirmed|pending[-\s]confirmation|no data|not verified|pending|unverified|missing|unknown|none|null|undefined|n\/a|^\s*(无|-{1,2})\s*$/i
-    .test(String(t));
+  /未判定|待判定|无证据|没有证据|没有依据|无依据|依据不足|证据不足|证据不充分|缺乏证据|缺乏依据|待确认|未确认|无法核实|无法验证|尚待确认|证据缺失|依据缺失|缺失|未知|暂无|暂缺|待核实|待验证|未验证|未通过|不成立|已失效|无信号|未满足|无数据|没有数据|无法判断|无法确认|不确定|依据不充分|证据尚不充分|样本不足|数据不足|尚无结论|结论待定|未核实|尚未核实|未经验证|没有通过|依据薄弱|证据欠缺|依据欠缺|尚未证实|未证实|有待观察|无法得出结论|不能确认|缺少依据|缺少证据|依据未明|证据未明|暂不能判断|不能判断|结论不明确|结论未明|尚不能确认|inconclusive|not enough evidence|awaiting verification|tbd|insufficient[-\s]evidence|insufficient[-\s]data|no[-\s]evidence|no[-\s]conclusive[-\s]evidence|evidence[-\s]is[-\s]weak|weak[-\s]evidence|insufficient[-\s]basis|no[-\s]basis|unconfirmed|pending[-\s]confirmation|no data|not verified|pending|unverified|missing|unknown|none|null|undefined|n\/a|^\s*(无|-{1,2})\s*$/i
+    .test(normalizeConfusableText(t));
 // 严格日期：YYYY-MM-DD，可带 T/空格 HH:MM[:SS]，拒绝垃圾后缀与非法日历日
 export function isStrictDateString(v) {
   const s = String(v ?? '');
@@ -53,7 +56,13 @@ export function isStrictDateString(v) {
 // 契约：数组元素是业务行，行内 status/state/code 是行字段不算信封拒绝，
 // 但行内 ok/success/error/locked 等强信封标志仍判拒绝。
 const HOMO = { 'а':'a','е':'e','о':'o','р':'p','с':'c','у':'y','х':'x','і':'i','ј':'j','ѕ':'s','һ':'h','к':'k','м':'m','н':'h','т':'t','в':'b','ο':'o','α':'a','е':'e','τ':'t','κ':'k','ν':'v','ρ':'p','χ':'x','ω':'w','ι':'i','ѕ':'s','ԁ':'d','ɡ':'g','ⅼ':'l' };
-export const normalizeConfusableText = (v) => String(v).replace(/[\u200b-\u200d\ufeff]/g, '')
+// Unicode 归一单一真源：NFKC（𝐨𝐤/ⓞⓚ/全角→ok）+ 去重音（ók/töken/pässword/
+// fàiled→ok/token/password/failed）+ 零宽剥离 + 同形字表。信封键/值、
+// 敏感键、脱敏文本同口径共用，禁止各模块自写一份。
+export const normalizeConfusableText = (v) => String(v)
+  .normalize('NFKC')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[\u200b-\u200d\ufeff]/g, '')
   .replace(/[ａ-ｚＡ-Ｚ０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
   .split('').map((c) => HOMO[c] || HOMO[c.toLowerCase()] || c).join('');
 export const normalizeEnvelopeKey = (k) => normalizeConfusableText(k).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -68,6 +77,8 @@ export function isTruthyFlag(v) {
     return t !== '' && !FLAG_FALSEY.has(t);
   }
   if (typeof v === 'boolean') return v;
+  if (typeof v === 'bigint') return v !== 0n; // locked:1n/revoked:1n 非布尔真值不漏
+  if (typeof v === 'function' || typeof v === 'symbol') return true; // denied:()=>true 存在即成立
   if (Array.isArray(v)) return v.some((x) => isTruthyFlag(x));
   if (typeof v === 'object') return isMeaningfulValue(v);
   return false;
@@ -85,13 +96,27 @@ export function isExplicitFalseFlag(v) {
   }
   return false;
 }
-const normText = (v) => String(v).replace(/[\u200b-\u200d\ufeff]/g, '')
-  .replace(/[ａ-ｚＡ-Ｚ０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
-  .split('').map((c) => HOMO[c] || HOMO[c.toLowerCase()] || c).join('')
-  .trim().toLowerCase();
+const normText = (v) => normalizeConfusableText(v).trim().toLowerCase();
 const normKey = (k) => normText(k).replace(/[^a-z0-9]/g, '');
 // 模拟标记单一真源：任意嵌套层 simulated/dryRun/mock/provenance=simulated
 // 都不得作真实数据/真实回读。深度超限 fail-closed 视为模拟不可见。
+// provenance/source 值判定：字符串 token（demo/test/fake/synthetic/sample-data）
+// 与嵌套形态（{kind:simulated}/['simulated']）同口径；深扫字符串值。
+const SIM_TOKENS = new Set(['simulated','simulation','mock','demo','test','fake',
+  'synthetic','fixture','sample','sampledata','dryrun','模拟','演示','测试数据','样本数据']);
+function provenanceSimulated(v, depth = 0) {
+  if (depth > 6) return true;
+  if (typeof v === 'string') {
+    const t = normText(v);
+    if (/simulat|mock|模拟|演示|fixture/.test(t)) return true;
+    return t.split(/[^a-z0-9\u4e00-\u9fff]+/).filter(Boolean)
+      .some((tok) => SIM_TOKENS.has(tok)) || SIM_TOKENS.has(t.replace(/[^a-z0-9]/g, ''));
+  }
+  if (Array.isArray(v)) return v.some((x) => provenanceSimulated(x, depth + 1));
+  if (v && typeof v === 'object')
+    return Object.values(v).some((x) => provenanceSimulated(x, depth + 1));
+  return false;
+}
 export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
   if (!p || typeof p !== 'object') return false;
   if (depth > 12) return true;
@@ -102,22 +127,26 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
     for (const k of Object.keys(p)) {
       let v; try { v = p[k]; } catch { return true; }
       const nk = normKey(k);
-      if (['simulated','issimulated','dryrun','isdryrun','mock','ismock','noop','isnoop'].includes(nk) &&
+      if (['simulated','issimulated','simulation','issimulation','simulationmode',
+        'simulateddata','issimulateddata','dryrun','isdryrun','dryrunmode',
+        'mock','ismock','mockmode','mockdata','noop','isnoop',
+        'demo','isdemo','demomode','fake','isfake','fakemode','synthetic',
+        'issynthetic','syntheticdata','testdata','istestdata','testmode'].includes(nk) &&
           isTruthyFlag(v)) return true;
-      if (['provenance','source','origin','dataprovenance'].includes(nk) &&
-          typeof v === 'string' && /simulat|mock|模拟|演示|fixture/i.test(v)) return true;
+      if (['provenance','source','origin','dataprovenance','datasource'].includes(nk) &&
+          provenanceSimulated(v, depth)) return true;
       if (v && typeof v === 'object' && simulatedMarker(v, depth + 1, seen)) return true;
     }
     return false;
   } finally { seen.delete(p); }
 }
-export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = false) {
+export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = false, parentKey = '') {
   if (Array.isArray(p)) {
     if (seen.has(p)) return null;
     if (depth > 12) return 'error'; // 深嵌拒绝不可见：fail-closed，不再返回 null 放行
     seen.add(p);
     try {
-      for (const x of p) { const r = payloadRejection(x, depth + 1, seen, true); if (r) return r; }
+      for (const x of p) { const r = payloadRejection(x, depth + 1, seen, true, parentKey); if (r) return r; }
       return null;
     } finally { seen.delete(p); }
   }
@@ -130,20 +159,39 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
     const view = Object.create(null);
     let keys = [];
     try { keys = Object.keys(p); } catch { return 'error'; }
-    for (const k of keys) {
+    // 非枚举 own 键 + 原型链继承键 + symbol 描述键同口径直探：
+    // httpStatus/code/data 不可枚举、inherited lockedFlag、Symbol('ok') 不漏。
+    const probeKeys = [...keys];
+    try {
+      let node = p;
+      while (node && node !== Object.prototype) {
+        for (const k of Object.getOwnPropertyNames(node))
+          if (!probeKeys.includes(k)) probeKeys.push(k);
+        for (const sym of Object.getOwnPropertySymbols(node)) {
+          const d = sym.description ?? '';
+          if (d && !probeKeys.some((k) => typeof k === 'symbol' && k.description === d))
+            probeKeys.push(sym);
+        }
+        node = Object.getPrototypeOf(node);
+      }
+    } catch { return 'error'; }
+    for (const k of probeKeys) {
       let v; try { v = p[k]; } catch { return 'error'; }
-      const nk = normKey(k);
+      const nk = normKey(typeof k === 'symbol' ? (k.description ?? '') : k);
       if (nk && nk in view) {
         let same = false;
         try { same = JSON.stringify(view[nk]) === JSON.stringify(v); } catch { same = view[nk] === v; }
         if (!same) return 'rejected'; // 归一化重复键值矛盾（ok:true+OK:false 任一顺序）信封不可信
       } else if (nk) view[nk] = v;
     }
-    // 不可枚举 getter 同样探：信封键直读，抛错即 error
-    for (const k of ['ok','error','locked','stale','status','success','allowed','denied','expired','failed']) {
-      if (k in view) continue;
+    // 信封键直读兜底（getter 定义在更深原型/代理等）：抛错即 error
+    for (const k of ['ok','error','locked','stale','status','state','result','success',
+      'allowed','denied','expired','failed','httpStatus','statusCode','code','data',
+      'ret','errno','errcode','errorcode','freshness','lockedFlag']) {
+      const nk = normKey(k);
+      if (nk in view) continue;
       let v; try { v = p[k]; } catch { return 'error'; }
-      if (v !== undefined) view[k] = v;
+      if (v !== undefined) view[nk] = v;
     }
     const norm = normText;
     const truthy = (v) => isTruthyFlag(v);
@@ -174,7 +222,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
           !/notdenied|notblocked|notrejected/.test(k)) return 'rejected';
     }
     if (typeof view.freshness === 'string' &&
-        /stale|expired|过期|陈旧/i.test(view.freshness)) return 'stale';
+        /stale|expired|outdated|(^|[-_\s])old($|[-_\s])|过期|陈旧|过旧/i.test(normText(view.freshness))) return 'stale';
     if ('allowed' in view && view.allowed !== undefined && !(view.allowed === true || view.allowed === 1 ||
         (typeof view.allowed === 'string' && ['true','1','yes'].includes(norm(view.allowed))))) return 'rejected';
     for (const key of inRow ? [] : ['status', 'state', 'result']) {
@@ -191,9 +239,19 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
         if (/(^|-)locked(-|$)|account-locked/.test(st)) return 'locked';
         if (/(^|-)(stale|expired|timeout|timed-out)(-|$)/.test(st)) return 'stale';
         if (/(^|-)(frozen|suspended|locked|disabled)(-|$)/.test(st)) return 'locked';
-        const httpM = st.match(/^(?:http-?)?(\d{3})(?:-|$|:)/);
+        const httpM = st.match(/^(?:http-?)?(\d{3})(?:\.|-|$|:)/);
         if (httpM && +httpM[1] >= 400) return 'rejected';
-        if (/(^|-)(error|errors|failed|failure|fail|rejected|denied|permission-denied|access-denied|invalid|missing|unauthorized|unauthorised|forbidden|cancelled|canceled|blocked|not-found|exception|err|not-ok|unsuccessful|unavailable|maintenance|server-error|access-denied|permission-denied|timed-out|timeout)(-|$|:)/.test(st))
+        const eM = st.match(/^e(?:rr)?-?(\d{3})$/);
+        if (eM && +eM[1] >= 400) return 'rejected'; // status E500
+        if (/(^|-)(error|errors|failed|failure|fail|rejected|denied|permission-denied|access-denied|invalid|missing|unauthorized|unauthorised|unauthenticated|not-authorized|no-permission|authentication-required|login-required|rate-limited|too-many-requests|quota-exceeded|degraded|offline|down|unhealthy|revoked|banned|declined|refused|aborted|crashed|fatal|errored|restricted|access-restricted|insufficient-balance|forbidden|cancelled|canceled|blocked|not-found|exception|err|not-ok|unsuccessful|unavailable|maintenance|server-error|timed-out|timeout)(-|$|:)/.test(st))
+          return 'rejected';
+        // 弱状态 pending/queued/unknown/warning：仅信封层（顶层/data·result·
+        // meta·detail·info 包装）拒绝；outcome:{result:'pending'} 等业务嵌套
+        // 字段是业务状态不误杀（业务行 status 豁免同口径）。
+        const envelopeLayer = depth === 0 ||
+          ['data','result','meta','detail','info'].includes(parentKey);
+        if (envelopeLayer &&
+            /(^|-)(pending|queued|unknown|warning)(-|$|:)/.test(st))
           return 'rejected';
       }
     }
@@ -219,8 +277,11 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
           view[key] === 0 || view[key] === '0' || view[key] === '0.0') continue;
       return 'rejected';
     }
-    const ret = inRow ? null : num(view.ret);
-    if (ret !== null && ret < 0) return 'rejected';
+    // ret 非零（含 ret:1）为拒绝口径，但仅信封层（顶层/data·result 包装）；
+    // metrics.ret 收益等业务嵌套字段不误杀。
+    const ret = (inRow || !(depth === 0 ||
+      ['data','result','meta','detail','info'].includes(parentKey))) ? null : num(view.ret);
+    if (ret !== null && ret !== 0) return 'rejected';
     if (!inRow && typeof view.ret === 'string' &&
         /error|fail|denied|invalid|错误|失败|拒绝/i.test(view.ret)) return 'rejected';
     if (!inRow && 'code' in view) {
@@ -230,7 +291,9 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
       if (typeof c === 'string') {
         const cs = norm(c);
         const csn = cs.replace(/_/g, '-');
-        if (/^(error|failed|failure|fail|denied|invalid|unauthorized|unauthorised|forbidden|rejected|timeout|timed-out|exception|permission-denied|access-denied|not-found|unavailable)$/.test(csn) ||
+        if (/^(error|failed|failure|fail|denied|invalid|unauthorized|unauthorised|unauthenticated|not-authorized|no-permission|authentication-required|login-required|rate-limited|too-many-requests|quota-exceeded|degraded|offline|down|unhealthy|revoked|banned|declined|refused|aborted|crashed|fatal|errored|restricted|access-restricted|insufficient-balance|forbidden|rejected|timeout|timed-out|exception|permission-denied|access-denied|not-found|unavailable)$/.test(csn) ||
+            ((depth === 0 || ['data','result','meta','detail','info'].includes(parentKey)) &&
+             /^(pending|queued|unknown|warning)$/.test(csn)) ||
             /^e(rr)?[_-]/.test(cs) || /^e(rr)?\d+$/.test(cs) ||
             (/^-?\d+(\.0+)?$/.test(cs) && +cs !== 0 && !(+cs >= 200 && +cs <= 299) &&
              !/^\d{6}$/.test(cs)) ||
@@ -242,10 +305,11 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
         !(typeof err === 'string' && ['none','null','0','false',''].includes(norm(err))) &&
         isMeaningfulValue(err)) return 'rejected';
     // 递归全部嵌套对象/数组（信封外嵌套拒绝同样不得报正常）
-    for (const k of keys) {
+    for (const k of probeKeys) {
       let inner; try { inner = p[k]; } catch { return 'error'; }
       if (inner && typeof inner === 'object') {
-        const r = payloadRejection(inner, depth + 1, seen, false);
+        const r = payloadRejection(inner, depth + 1, seen, false,
+          typeof k === 'symbol' ? '' : normKey(k));
         if (r) return r;
       }
     }

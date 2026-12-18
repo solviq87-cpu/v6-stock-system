@@ -45,7 +45,7 @@ function evidenceGroup(items,expected,code,now,label){
     seenIds.add(i.id);
     const t=typeof i.time==='number'?i.time:Date.parse(i.time??'');
     if(!Number.isFinite(t)||t>now||now-t>24*3600_000)return false;
-    if(simulatedMarker(i)&&false)return false;
+    if(simulatedMarker(i))return false; // 模拟证据不计真实证据（上限 candidate-simulated 由顶层 simulated 判定）
     return true;
   });
   const judged=judgeEvidence(own);
@@ -311,7 +311,7 @@ export function runPipeline(input={},opts={}){
     trace.push('takeover-05:learningState');
     const look=noLookahead((input.reviewFeatures||[]).map(f=>({name:f?.name,time:f?.time})),now);
     trace.push('takeover-05:noLookahead');
-    if(!look.ok)reasons.push('review-lookahead:'+look.violations.join(','));
+    if(!look.ok)reasons.push('review-lookahead:'+(look.violations||[look.reason||'unknown']).join(','));
     if(!evd.complete)reasons.push('review-evidence-incomplete:'+evd.missing.join(','));
     if(hr.kind==='missing')reasons.push('review-no-valid-samples');
     stages.review=stage('review',!look.ok?'blocked':(reasons.length?'unknown':'ok'),reasons,

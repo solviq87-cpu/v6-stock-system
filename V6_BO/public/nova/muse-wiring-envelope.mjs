@@ -179,6 +179,68 @@ const ENV_KEYS = new Set(['ok', 'success', 'allowed', 'locked', 'islocked', 'sta
   'isunauthorized', 'forbidden', 'isforbidden', 'blocked', 'isblocked', 'permissiondenied',
   'accessdenied', 'rejected', 'isrejected', 'simulated', 'dryrun']);
 const IDENTITY_KEYS = new Set(['id', 'bindingid', 'taskid', 'itemid', 'binding']);
+// 嵌套集合数组（items/data/detail 等任意键下）内的信封拒绝/串项同样不进
+// handler：元素强信封标志（ok/success/error/locked/stale/denied）或强拒绝
+// status（error/failed/locked/unauthorized 等）或身份 id 与任务不一致即拒。
+// 业务行弱状态（pending/queued/warning/unknown 等行字段）不在此误杀，
+// 与 payloadRejection 业务行 status 豁免口径一致。
+const STRONG_ROW_STATUS = /(^|-)(error|errors|failed|failure|fail|rejected|denied|locked|frozen|suspended|disabled|unauthorized|unauthenticated|forbidden|blocked|invalid|exception|unavailable|offline|down|revoked|banned|fatal|crashed)(-|$|:)/;
+const NESTED_COLLECTION_KEYS = new Set(['items','data','detail']);
+function nestedArrayRejection(id, v, depth = 0, seen = new WeakSet(), inCollection = false) {
+  if (!v || typeof v !== 'object' || depth > 12 || seen.has(v)) return null;
+  seen.add(v);
+  try {
+    if (Array.isArray(v)) {
+      if (!inCollection) return null; // rules/tasks/members 等业务数组不按信封集合扫
+      for (const el of v) {
+        if (isPlain(el)) {
+          const view = nodeView(el);
+          // id 串项：binding/task 类身份键任意形态都核；通用 id 仅信封形
+          // 元素（键全是信封/身份键）核，{id:'c1',value,threshold} 业务行
+          // 的行 id 不是任务身份不误杀。
+          const ENVELOPE_SHAPE_KEYS = new Set([...ENV_KEYS, ...IDENTITY_KEYS,
+            'message', 'reason', 'detail', 'data', 'meta']);
+          const envelopeShaped = Object.keys(el)
+            .every((k) => ENVELOPE_SHAPE_KEYS.has(normKey(k)));
+          for (const k of Object.keys(el)) {
+            const nk = normKey(k);
+            if (IDENTITY_KEYS.has(nk) && el[k] != null &&
+                (nk !== 'id' || envelopeShaped) &&
+                (typeof el[k] !== 'string' || el[k] !== String(id)))
+              return `嵌套数组身份 ${k}=${el[k]} 与任务 ${id} 不一致，串项拒绝`;
+          }
+          const layer = {};
+          for (const k of Object.keys(el)) if (!Array.isArray(el[k])) layer[k] = el[k];
+          const rej = payloadRejection(layer);
+          if (rej) {
+            // 行内弱 status（pending 等）不算信封拒绝：仅当拒绝源于强标志/
+            // 强 status/code/http 等才拒。payloadRejection 已判拒时再核强信号。
+            const strong = ['ok','success','error','locked','islocked','stale','isstale',
+              'expired','denied','failed','failure','unauthorized','forbidden','blocked',
+              'rejected','allowed','httpstatus','statuscode','errno','errcode','errorcode']
+              .some((k) => k in view && view[k] !== undefined &&
+                !(k === 'error' && (view[k] == null || view[k] === false || view[k] === ''))) ||
+              ['status','state','result'].some((k) => typeof view[k] === 'string' &&
+                STRONG_ROW_STATUS.test(String(view[k]).trim().toLowerCase()
+                  .replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/[_\s]+/g, '-'))) ||
+              (typeof view.code === 'string' && STRONG_ROW_STATUS.test(
+                view.code.trim().toLowerCase().replace(/_/g, '-')));
+            if (strong) return `嵌套数组信封拒绝：${rej}`;
+          }
+        }
+        const r = nestedArrayRejection(id, el, depth + 1, seen, true);
+        if (r) return r;
+      }
+      return null;
+    }
+    for (const [k, val] of Object.entries(v)) {
+      const r = nestedArrayRejection(id, val, depth + 1, seen,
+        inCollection || NESTED_COLLECTION_KEYS.has(normKey(k)));
+      if (r) return r;
+    }
+    return null;
+  } finally { seen.delete(v); }
+}
 export function semanticsEntryGate(id, payload) {
   if (payload == null) return { ok: true, empty: true };
   if (Array.isArray(payload)) {
@@ -193,6 +255,8 @@ export function semanticsEntryGate(id, payload) {
           return { ok: false, state: 'rejected', reason: `数组载荷身份 ${k}=${el[k]} 与任务 ${id} 不一致，串项拒绝` };
       }
     }
+    const nestedTop = nestedArrayRejection(id, payload, 0, new WeakSet(), true);
+    if (nestedTop) return { ok: false, state: 'rejected', reason: nestedTop };
     return { ok: true, empty: false };
   }
   if (!isPlain(payload)) return { ok: false, state: 'invalid', reason: '载荷必须是普通对象' };
@@ -217,6 +281,8 @@ export function semanticsEntryGate(id, payload) {
     const rej = payloadRejection(layer);
     if (rej) return { ok: false, state: 'rejected', reason: `业务拒绝：${rej}` };
   }
+  const nested = nestedArrayRejection(id, payload);
+  if (nested) return { ok: false, state: 'rejected', reason: nested };
   if (simulatedMarker(payload))
     return { ok: false, state: 'rejected', reason: '模拟载荷不判真实通过' };
   const shallow = {};
@@ -264,7 +330,10 @@ function authoritative(back) {
     if (!isPlain(node) || depth > 2) return;
     let found = false;
     for (const k of Object.keys(node)) {
-      if (COLLECTION_KEYS.includes(normKey(k)) && Array.isArray(node[k])) {
+      // bars（K线）/members（池成员）不是写后置的权威集合：holdings/alerts/
+      // paper 不得靠 bars/members 行冒充 verified。
+      if (COLLECTION_KEYS.includes(normKey(k)) &&
+          !['bars', 'members'].includes(normKey(k)) && Array.isArray(node[k])) {
         collections.push(node[k]); found = true;
       }
     }
@@ -293,14 +362,24 @@ export function writePostcondition(route, body = {}, back, opts = {}) {
   const env = validateEnvelope(Array.isArray(back) ? { items: back } : back);
   if (!env.ok) return fail(`回读信封不通过：${env.reason}`);
   const auth = authoritative(back);
-  // echo 回读（实体字段全是写入字段+信封键、无任何服务端新增字段）不证明生效
+  // 权威集合矛盾：顶层 stale items 有行而 data 包装集合为空（或反之），
+  // 两集合口径不一致不证明生效，不取对自己有利的一份。
+  if (auth.collections.length > 1 &&
+      auth.collections.some((c) => c.length === 0) &&
+      auth.collections.some((c) => c.length > 0))
+    return fail('回读权威集合互相矛盾（空集合与有行集合并存），不证明生效');
+  // echo 回读（实体字段全是写入字段+信封/时间键、无服务端新增业务字段）
+  // 不证明生效：echo+ts/timestamp 同样只是回声加时间戳。
   if (!auth.hasCollection && body && typeof body === 'object') {
-    const bodyKeys = new Set(Object.keys(body));
-    const envKeys = new Set(['ok', 'success', 'error']); // state/status 是服务端实体字段，不算 echo
+    const bodyKeys = new Set(Object.keys(body).map(normKey));
+    const envKeys = new Set(['ok', 'success', 'error', 'ts', 'timestamp', 'at',
+      'time', 'updatedat', 'createdat', 'generatedat']); // state/status 是服务端实体字段，不算 echo
     auth.rows = auth.rows.filter((n) => {
       const ks = Object.keys(n);
-      const echo = ks.length > 0 && ks.every((k) => bodyKeys.has(k) || envKeys.has(k)) &&
-        ks.some((k) => bodyKeys.has(k) && JSON.stringify(n[k]) === JSON.stringify(body[k]));
+      const echo = ks.length > 0 &&
+        ks.every((k) => bodyKeys.has(normKey(k)) || envKeys.has(normKey(k))) &&
+        ks.some((k) => bodyKeys.has(normKey(k)) &&
+          JSON.stringify(n[k]) === JSON.stringify(body[k]));
       return !echo;
     });
   }
@@ -376,6 +455,8 @@ export function writePostcondition(route, body = {}, back, opts = {}) {
     case '/api/opportunity-radar/receiver': {
       const prefs = body.prefs ?? body.preferences;
       let checked = false;
+      if (prefs != null && (!isPlain(prefs) || Object.keys(prefs).length === 0))
+        return fail('接收偏好写入为空 prefs，无可核对内容，不 verified');
       if (prefs != null) {
         const match = auth.rows.some((n) => {
           const rp = n.prefs ?? n.preferences;
@@ -494,6 +575,8 @@ export function createSessionTrustAuthority() {
     },
     revoke(session) { snapshots.delete(session); },
     gate({ role, session, now = Date.now() } = {}) {
+      if (typeof now !== 'number' || !Number.isFinite(now))
+        return { ok: false, reason: '会话核验时间非法（now 非有限数），fail-closed' };
       if (!session || typeof session !== 'object' || Array.isArray(session))
         return { ok: false, reason: '会话形态非法' };
       const snap = snapshots.get(session);
@@ -525,6 +608,8 @@ export function registerTrustedSession() {
 }
 export function executorSessionGate({ role, session, authority, allowUntrusted = false,
   now = Date.now() } = {}) {
+  if (typeof now !== 'number' || !Number.isFinite(now))
+    return { ok: false, reason: '会话核验时间非法（now 非有限数），fail-closed' };
   if (session == null) {
     return allowUntrusted === true
       ? { ok: true, role, trusted: false, registered: false }
@@ -539,16 +624,55 @@ export function executorSessionGate({ role, session, authority, allowUntrusted =
 const IDEM_RETENTION_MS = 30 * 60 * 1000;
 const retainedKeys = new Map();
 export function idempotencyScope(actor, route, body) {
-  const canon = (v) => {
-    if (typeof v === 'number' && !Number.isFinite(v)) return { __num: String(v) };
+  // canonical 编码区分 Date/Map/Set/-0/函数/RegExp/Error 与普通 {}：
+  // 不同意图不得撞同一幂等键，同意图（键序不同）仍同键。
+  const canon = (v, seen = new WeakMap()) => {
+    if (typeof v === 'number') {
+      if (!Number.isFinite(v)) return { __num: String(v) };
+      if (Object.is(v, -0)) return { __num: '-0' };
+      return v;
+    }
     if (v === undefined) return { __undef: true };
     if (typeof v === 'bigint') return { __bigint: String(v) };
-    if (Array.isArray(v)) return v.map(canon);
-    if (v && typeof v === 'object')
-      return Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])]));
+    if (typeof v === 'function') return { __fn: String(v) };
+    if (typeof v === 'symbol') return { __sym: String(v.description ?? '') };
+    if (v instanceof Date) return { __date: Number.isFinite(v.getTime()) ? v.toISOString() : 'invalid' };
+    if (v instanceof RegExp) return { __regexp: String(v) };
+    if (v instanceof Error) return { __error: [v.name, v.message] };
+    if (Array.isArray(v)) {
+      if (seen.has(v)) return { __cycle: true };
+      seen.set(v, true);
+      const out = v.map((x) => canon(x, seen));
+      seen.delete(v);
+      return out;
+    }
+    if (v instanceof Map) {
+      if (seen.has(v)) return { __cycle: true };
+      seen.set(v, true);
+      const entries = [...v.entries()].map(([k, val]) => [canon(k, seen), canon(val, seen)]);
+      seen.delete(v);
+      entries.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+      return { __map: entries };
+    }
+    if (v instanceof Set) {
+      if (seen.has(v)) return { __cycle: true };
+      seen.set(v, true);
+      const items = [...v].map((x) => canon(x, seen));
+      seen.delete(v);
+      items.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+      return { __set: items };
+    }
+    if (v && typeof v === 'object') {
+      if (seen.has(v)) return { __cycle: true };
+      seen.set(v, true);
+      const out = Object.fromEntries(Object.keys(v).sort()
+        .map((k) => [k, canon(v[k], seen)]));
+      seen.delete(v);
+      return out;
+    }
     return v;
   };
-  return JSON.stringify([actor ?? null, route ?? null, canon(body ?? {})]);
+  return JSON.stringify([canon(actor ?? null), canon(route ?? null), canon(body ?? {})]);
 }
 export function retainIdempotencyKey(scope, explicitKey) {
   if (typeof explicitKey === 'string' && explicitKey) return explicitKey;

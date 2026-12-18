@@ -36,8 +36,8 @@ export function payoff(returns=[]){
 }
 // 防未来函数：特征时点不得晚于决策时点
 export function noLookahead(features=[],decisionTime){
-  if(!fin(decisionTime))return {ok:false,reason:'decision-time-missing'};
-  if(!Array.isArray(features))return{ok:false,reason:'input-invalid'};
+  if(!fin(decisionTime))return {ok:false,violations:['decision-time-missing'],reason:'decision-time-missing'};
+  if(!Array.isArray(features))return{ok:false,violations:['input-invalid'],reason:'input-invalid'};
   const bad=features.filter(f=>!fin(f?.time)||f.time>decisionTime);
   return {ok:!bad.length,violations:bad.map(f=>f?.name??'unknown'),reason:bad.length?'future-feature':'ok'};
 }

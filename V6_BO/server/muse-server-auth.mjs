@@ -14,6 +14,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { normalizeRole, permissionFor } from '../public/nova/muse-wiring-permissions.mjs';
 import { createSessionTrustAuthority } from '../public/nova/muse-wiring-envelope.mjs';
+import { isTruthyFlag } from '../public/nova/muse-wiring-state.mjs';
 
 export const TOKEN_VERSION = 'v1';
 const MAX_TOKEN_LENGTH = 2048;
@@ -54,7 +55,13 @@ export function createServerAuth({
   now = () => Date.now(),
   maxTtlMs = DEFAULT_MAX_TTL_MS,
   clockSkewMs = DEFAULT_CLOCK_SKEW_MS,
+  maxIssuedSessionsPerSid = 256,
+  maxIssuedSids = 10000,
 } = {}) {
+  if (!Number.isSafeInteger(maxIssuedSessionsPerSid) || maxIssuedSessionsPerSid < 1)
+    throw new Error('server-auth: maxIssuedSessionsPerSid 必须为正整数');
+  if (!Number.isSafeInteger(maxIssuedSids) || maxIssuedSids < 1)
+    throw new Error('server-auth: maxIssuedSids 必须为正整数');
   const secretBuf = typeof secret === 'string' ? Buffer.from(secret, 'utf8')
     : Buffer.isBuffer(secret) ? Buffer.from(secret) : null;
   if (!secretBuf || secretBuf.length < MIN_SECRET_BYTES || secretBuf.every((b) => b === 0) ||
@@ -103,16 +110,50 @@ export function createServerAuth({
   }
 
   const sessionAuthority = createSessionTrustAuthority();
-  const issuedSessions = new Map(); // sid -> Set<session object>，吊销时注销权威快照
+  // 已签发会话表有界/弱引用（第六轮）：sid -> WeakRef<session>[]，会话对象
+  // 本身不被强引用保留（verifyToken 高频调用不泄漏）；每 sid 与 sid 总数
+  // 均有上限，超限淘汰最旧登记（被淘汰会话 authorize fail-closed，
+  // verifyToken 可重新签发）。吊销时遍历存活 WeakRef 注销权威快照。
+  const issuedSessions = new Map();
+  const liveRefs = (sid) => {
+    const refs = issuedSessions.get(sid);
+    if (!refs) return [];
+    const live = refs.filter((r) => r.deref());
+    if (live.length) issuedSessions.set(sid, live);
+    else issuedSessions.delete(sid);
+    return live;
+  };
+  const revokeIssued = (sid) => {
+    for (const ref of issuedSessions.get(sid) ?? []) {
+      const sess = ref.deref();
+      if (sess) sessionAuthority.revoke(sess);
+    }
+    issuedSessions.delete(sid);
+  };
+  const isIssued = (session) =>
+    liveRefs(session.sid).some((r) => r.deref() === session);
   function publicSession(record) {
+    // revoked 真值单一真源：1/'true'/'yes' 等非布尔真值一律按已吊销判定，
+    // 透传归一化布尔，auth 内部与 executor/gate 口径一致。
+    const revoked = isTruthyFlag(record.revoked);
     const session = {
       sid: record.sid, sub: record.sub, role: normalizeRole(record.role),
-      createdAt: record.createdAt, expiresAt: record.expiresAt,
+      createdAt: record.createdAt, expiresAt: record.expiresAt, revoked,
       accountIds: Array.isArray(record.accountIds) ? [...record.accountIds] : null,
     };
+    if (revoked) return session; // 已吊销不登记权威，gate 必然拒绝
     sessionAuthority.register(session);
-    if (!issuedSessions.has(record.sid)) issuedSessions.set(record.sid, new Set());
-    issuedSessions.get(record.sid).add(session);
+    let refs = liveRefs(record.sid);
+    refs.push(new WeakRef(session));
+    if (refs.length > maxIssuedSessionsPerSid)
+      refs = refs.slice(refs.length - maxIssuedSessionsPerSid);
+    issuedSessions.delete(record.sid); // 刷新 FIFO 顺序
+    issuedSessions.set(record.sid, refs);
+    while (issuedSessions.size > maxIssuedSids) {
+      const oldest = issuedSessions.keys().next().value;
+      if (oldest === record.sid) break;
+      revokeIssued(oldest);
+    }
     return session;
   }
 
@@ -141,8 +182,11 @@ export function createServerAuth({
     if (iat > t + clockSkewMs) return invalid; // 签发时间在未来（超出时钟容差）
     if (t >= exp) return { ok: false, reason: 'token-expired' };
     // 角色真源：服务端会话。payload 里即便混入 role 字段也永不读取。
-    const record = sessionStore.get(sid);
-    if (!record || record.revoked === true) return invalid;
+    // store 抛错映射 session-store-unavailable（503），不穿透、不伪装 401/400。
+    let record;
+    try { record = sessionStore.get(sid); }
+    catch { return { ok: false, reason: 'session-store-unavailable', status: 503 }; }
+    if (!record || isTruthyFlag(record.revoked)) return invalid;
     if (record.sub !== sub || record.sid !== sid) return invalid;
     if (!Number.isFinite(record.expiresAt) || t >= record.expiresAt) {
       return { ok: false, reason: 'token-expired' };
@@ -166,14 +210,14 @@ export function createServerAuth({
   function authorize(session, method, route, _claimedRoleIgnored) {
     // 会话必须为本实例签发且仍有效：伪造 {role:'edit'} 无 sid/记录一律拒绝，
     // 角色以服务端记录为准，不信传入对象的 role 字段。
-    if (!session || typeof session.sid !== 'string' ||
-        !(issuedSessions.get(session.sid)?.has(session))) {
+    if (!session || typeof session.sid !== 'string' || !isIssued(session)) {
       // sid 不是 bearer：会话对象必须为本实例签发（克隆/自造 sid 一律拒绝）
       return { allow: false, allowed: false, reason: 'unauthenticated' };
     }
     let record = null;
-    try { record = sessionStore.get(session.sid); } catch { record = null; }
-    if (!record || record.revoked === true || record.sub !== session.sub ||
+    try { record = sessionStore.get(session.sid); }
+    catch { return { allow: false, allowed: false, reason: 'session-store-unavailable' }; }
+    if (!record || isTruthyFlag(record.revoked) || record.sub !== session.sub ||
         record.sid !== session.sid || normalizeRole(record.role) === 'unknown' ||
         !Number.isFinite(record.expiresAt) || now() >= record.expiresAt) {
       return { allow: false, allowed: false, reason: 'unauthenticated' };
@@ -183,18 +227,25 @@ export function createServerAuth({
 
   function authenticateAndAuthorize({ headers, method, route, claimedRole } = {}) {
     const auth = authenticate(headers);
-    if (!auth.ok) return { ok: false, status: 401, reason: auth.reason, session: null };
+    if (!auth.ok) {
+      const status = auth.reason === 'session-store-unavailable' ? 503 : 401;
+      return { ok: false, status, reason: auth.reason, session: null };
+    }
     const perm = authorize(auth.session, method, route, claimedRole);
-    if (!perm.allow) return { ok: false, status: 403, reason: perm.reason, session: auth.session };
+    if (!perm.allow) {
+      const status = perm.reason === 'session-store-unavailable' ? 503 : 403;
+      return { ok: false, status, reason: perm.reason, session: auth.session };
+    }
     return { ok: true, status: 200, reason: null, session: auth.session };
   }
 
   function revokeSession(sid) {
-    const record = sessionStore.get(sid);
+    let record;
+    try { record = sessionStore.get(sid); } catch { return false; }
     if (!record) return false;
-    sessionStore.set(sid, { ...record, revoked: true });
-    for (const sess of issuedSessions.get(sid) ?? []) sessionAuthority.revoke(sess);
-    issuedSessions.delete(sid);
+    try { sessionStore.set(sid, { ...record, revoked: true }); }
+    catch { return false; }
+    revokeIssued(sid);
     return true;
   }
 
@@ -202,12 +253,12 @@ export function createServerAuth({
   function setSessionRole(sid, role) {
     const r = normalizeRole(role);
     if (r === 'unknown') throw new Error('server-auth: role 只接受 edit/view');
-    const record = sessionStore.get(sid);
-    if (!record || record.revoked === true) return false;
-    sessionStore.set(sid, { ...record, role: r });
+    let record;
+    try { record = sessionStore.get(sid); } catch { return false; }
+    if (!record || isTruthyFlag(record.revoked)) return false;
+    try { sessionStore.set(sid, { ...record, role: r }); } catch { return false; }
     // 角色变更同步失效已签发快照：缓存会话不得继续以旧角色执行
-    for (const sess of issuedSessions.get(sid) ?? []) sessionAuthority.revoke(sess);
-    issuedSessions.delete(sid);
+    revokeIssued(sid);
     return true;
   }
 
@@ -215,13 +266,17 @@ export function createServerAuth({
     if (typeof sessionStore.entries !== 'function') return 0;
     const t = now();
     let removed = 0;
-    for (const [sid, record] of sessionStore.entries()) {
+    let entries;
+    try { entries = sessionStore.entries(); } catch { return 0; }
+    for (const [sid, record] of entries) {
       if (!record || !Number.isFinite(record.expiresAt) || t >= record.expiresAt) {
-        sessionStore.delete(sid); removed++;
-        for (const sess of issuedSessions.get(sid) ?? []) sessionAuthority.revoke(sess);
-        issuedSessions.delete(sid);
+        try { sessionStore.delete(sid); } catch { continue; }
+        removed++;
+        revokeIssued(sid);
       }
     }
+    // 顺带清理已回收的 WeakRef 登记，issuedSessions 不随调用次数增长
+    for (const sid of [...issuedSessions.keys()]) liveRefs(sid);
     return removed;
   }
 

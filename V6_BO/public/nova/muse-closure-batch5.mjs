@@ -154,11 +154,31 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
           return done('missing', { at: step.id,
             reason: '市场/池回包无日期，无法证明为当日，不显正常' });
         }
-        // 串股守卫：回包声明的代码必须与目标一致
-        const codeFields = [payload.code, payload.symbol,
-          payload.data?.code, payload.data?.symbol,
-          payload.detail?.code, payload.detail?.symbol,
-          payload.result?.code, payload.result?.symbol].filter((v) => v != null);
+        // 串股守卫：回包声明的代码必须与目标一致。stock/evidence 深扫任意
+        // 嵌套 code/symbol（info.code、basis.code 等异股不漏）；market/pool
+        // 只认顶层/包装层（池成员含他股代码是正常业务行）。
+        const deepFields = (v, keyNames, skipKeys, depth = 0, seen = new WeakSet(), out = []) => {
+          if (!v || typeof v !== 'object' || depth > 10 || seen.has(v)) return out;
+          seen.add(v);
+          if (Array.isArray(v)) {
+            for (const x of v) deepFields(x, keyNames, skipKeys, depth + 1, seen, out);
+          } else {
+            for (const [k, val] of Object.entries(v)) {
+              const nk = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+              if (keyNames.includes(nk) && val != null) out.push(val);
+              if (val && typeof val === 'object' && !skipKeys.includes(nk))
+                deepFields(val, keyNames, skipKeys, depth + 1, seen, out);
+            }
+          }
+          seen.delete(v);
+          return out;
+        };
+        const codeFields = (step.id === 'stock' || step.id === 'evidence')
+          ? deepFields(payload, ['code', 'symbol'], [])
+          : [payload.code, payload.symbol,
+            payload.data?.code, payload.data?.symbol,
+            payload.detail?.code, payload.detail?.symbol,
+            payload.result?.code, payload.result?.symbol].filter((v) => v != null);
         if ((step.id === 'stock' || step.id === 'evidence') && !codeFields.length) {
           steps.push({ id: step.id, status: 'missing' });
           return done('missing', { at: step.id, reason: '个股/证据回包无代码身份，不显正常' });
@@ -179,7 +199,10 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
           }
         }
         if (step.id === 'pool') {
-          const poolFields = [payload.poolId, payload.pool].filter((v) => v != null);
+          // 串池深扫：data.poolId/info.pool 等嵌套池身份异池不漏；
+          // members/items 行内 poolId 由 memberOk 逐行核，不在此全扫误杀。
+          const poolFields = deepFields(payload, ['poolid', 'pool'],
+            ['members', 'items', 'bars']);
           if (!poolFields.length) {
             steps.push({ id: step.id, status: 'missing' });
             return done('missing', { at: step.id, reason: '池回包无池身份，不显正常' });
@@ -304,7 +327,7 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
                   if (/verdict|recommendation|advice|conclusion|signal|action/i.test(k) ||
                       (typeof val === 'object' && val !== null)) collectRec(val, d + 1);
             };
-            collectRec(payload.detail); collectRec(basis);
+            collectRec(payload); // data.recommendation/info.advice 等任意嵌套负面推荐不漏
             const recFields = [payload.recommendation, payload.advice, payload.verdict,
               payload.conclusion, typeof basis === 'string' ? basis : null,
               ...recStrings].filter((v) => typeof v === 'string');

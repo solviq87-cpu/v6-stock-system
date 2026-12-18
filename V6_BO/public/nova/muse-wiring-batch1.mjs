@@ -1,5 +1,5 @@
 import {isSensitiveKey,redactText,maskSensitiveValue} from './muse-wiring-sensitive.mjs';
-import { payloadRejection } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 export const POOLS22 = Object.freeze([
   '系统精选',
   '量化发现',
@@ -44,6 +44,7 @@ export const STATE_LABELS = Object.freeze({
   stale: '数据可能已过期',
   partial: '数据不完整',
   closed: '市场已休市',
+  simulated: '模拟数据（非真实）',
   ok: '数据正常'
 });
 
@@ -118,7 +119,9 @@ export function classifyState({
     return 'ok';
   }
 
+  if (Array.isArray(data) && simulatedMarker(data)) return 'simulated';
   if (dataObj) {
+    if (simulatedMarker(dataObj)) return 'simulated';
     if (payloadRejection(dataObj)) {
       // diag 类分区错误由专用视图判 partial，通用分类不报正常
       return dataObj.financial?.error ? 'partial' : 'error';
