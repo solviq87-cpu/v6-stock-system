@@ -25,7 +25,7 @@ function validateNoEvidenceCardInner(cardId, payload, { role } = {}) {
   if (payload.locked)
     return { cardId, status: 'locked', note: '锁定不显正常',
       detail: stripSensitive(payload.error ?? null) };
-  if (payload.ok === false || payload.ok === 'false' || payload.ok === 0 || payload.ok === '0' || payload.error)
+  if (payload.ok === false || payload.ok === 0 || ['false','0','no'].includes(String(payload.ok).trim().toLowerCase()) || payload.error)
     return { cardId, status: 'rejected',
       note: '业务拒绝不显正常', detail: stripSensitive(payload.error ?? null) };
   if (payload.stale) return { cardId, status: 'stale', note: '过期数据不显实时' };
@@ -79,7 +79,7 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
           { reason: '已被新一轮驱动取代，旧结果不覆盖' });
         try {
         if (payload == null || typeof payload !== 'object' ||
-            Array.isArray(payload) || payload.ok === false || payload.ok === 'false' || payload.ok === 0 || payload.ok === '0' || payload.error ||
+            Array.isArray(payload) || payload.ok === false || payload.ok === 0 || ['false','0','no'].includes(String(payload.ok).trim().toLowerCase()) || payload.error ||
             payload.locked || payload.stale) {
           const st = payload?.locked ? 'locked'
             : payload?.stale ? 'stale'
@@ -145,6 +145,19 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
             return done('invalid', { at: step.id,
               reason: 'K线含非有限/非正收盘，不显正常' });
           }
+          if (bars.some(b => (fin(b.high)&&fin(b.low)&&b.high<b.low)||
+              (fin(b.volume)&&b.volume<0)||
+              (fin(b.high)&&fin(b.low)&&b.high>0&&b.low>0&&
+               ((fin(b.open)&&b.open>0&&(b.open>b.high||b.open<b.low))||
+                b.close>b.high||b.close<b.low)))) {
+            steps.push({ id: step.id, status: 'invalid' });
+            return done('invalid', { at: step.id,
+              reason: 'K线OHLC矛盾/负量，不显正常' });
+          }
+          if (bars.some((b,i)=>i>0&&b.date&&b.date===bars[i-1].date)) {
+            steps.push({ id: step.id, status: 'invalid' });
+            return done('invalid', { at: step.id, reason: 'K线日期重复不显正常' });
+          }
           if (expectedDate && bars.some(b => !b.date)) {
             steps.push({ id: step.id, status: 'missing' });
             return done('missing', { at: step.id,
@@ -174,11 +187,13 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
           }
           if (step.id === 'evidence') {
             const basis = payload.basis ?? payload.evidence ?? payload.reasons;
-            const meaningful = v => v != null && v !== '' &&
-              !(typeof v === 'object' && Object.keys(v).length === 0);
+            const meaningful = v => (typeof v === 'string' && v.trim().length > 0) ||
+              (typeof v === 'number' && Number.isFinite(v)) || v === true ||
+              (Array.isArray(v) && v.some(meaningful)) ||
+              (v && typeof v === 'object' && Object.values(v).some(meaningful));
             const hasBasis = (Array.isArray(basis) && basis.some(meaningful)) ||
               (basis && typeof basis === 'object' && !Array.isArray(basis) &&
-                Object.keys(basis).length > 0) ||
+                Object.values(basis).some(meaningful)) ||
               (typeof basis === 'string' && basis.trim().length > 0);
             if (!hasBasis) {
               steps.push({ id: step.id, status: 'missing' });
@@ -222,7 +237,7 @@ export function dualViewportSimulation(html) {
     desktopMaxWidth: /max-width:\s*1120px/.test(css),
     tableScrollWrap: /overflow-x:\s*auto/.test(css),
   };
-  const fixedWide = [...css.matchAll(/(?:^|[;{])\s*width:\s*(\d{4,})px/g)]
+  const fixedWide = [...css.matchAll(/(?:^|[;{])\s*(?:min-)?width:\s*(\d{3,})px/g)]
     .map(m => Number(m[1])).filter(w => w > 1440);
   const pass = Object.values(checks).every(Boolean) && fixedWide.length === 0;
   return { pass, checks, fixedWide,

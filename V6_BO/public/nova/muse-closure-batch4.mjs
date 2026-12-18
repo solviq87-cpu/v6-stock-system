@@ -34,7 +34,7 @@ export function validateBoundCard(cardId,payload){
       fields:fields.map(f=>({field:f,status:'missing',value:null}))};
   if(payload.locked) return {cardId,status:'locked',
     error:redactText(payload.error||'locked')};
-  if(payload.ok===false||payload.ok==='false'||payload.error) return {cardId,status:'rejected',
+  if(payload.ok===false||payload.ok===0||['false','0','no'].includes(String(payload.ok).trim().toLowerCase())||payload.error) return {cardId,status:'rejected',
     error:redactText(payload.error||'rejected')};
   const rows=fields.map(f=>{const v=get(payload,f);const present=isPresent(v);
     return {field:f,status:present?'present':'missing',
@@ -58,7 +58,7 @@ export function parseSinaQuote(text,expectedDate){
     const inconsistent=(num(4)!=null&&num(5)!=null&&num(4)<num(5))||
       [1,2,4,5,8,9].some(i=>num(i)!=null&&num(i)<0)||
       (num(3)>0&&num(4)>0&&num(5)>0&&(num(3)>num(4)||num(3)<num(5)||(num(1)>0&&(num(1)>num(4)||num(1)<num(5)))))||
-      !/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(p[31]||'')||!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(p[30]||'');
+      !/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(p[31]||'')||!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(p[30]||'')||new Date(p[30]+'T00:00:00Z').toISOString().slice(0,10)!==p[30];
     out[m[1]]={status:inconsistent?'invalid':!(num(3)>0)?'halted-or-missing':expectedDate&&p[30]!==expectedDate?'stale':'ok',kind:'native',
       open:num(1),prevClose:num(2),price:num(3),high:num(4),low:num(5),
       volume:num(8),amount:num(9),date:p[30],time:p[31]};
@@ -78,6 +78,6 @@ export async function fetchSinaQuotes(codes,{fetchImpl,timeoutMs=8000,expectedDa
     const buf=await r.arrayBuffer();
     const text=new TextDecoder('gbk').decode(buf);
     return {status:'ok',source:'sina-free',quotes:parseSinaQuote(text,expectedDate)};
-  }catch(e){return {status:'error',error:e.name==='AbortError'?'timeout':String(e.message||e)};}
+  }catch(e){return {status:'error',error:e.name==='AbortError'?'timeout':redactText(e.message||e)};}
   finally{clearTimeout(t);}
 }
