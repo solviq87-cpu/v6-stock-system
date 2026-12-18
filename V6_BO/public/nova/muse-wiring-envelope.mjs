@@ -304,7 +304,7 @@ const ENV_KEYS = new Set(['ok', 'success', 'allowed', 'locked', 'islocked', 'sta
   'hasfailed', 'failedflag', 'failure', 'iserror', 'haserror', 'errorflag', 'unauthorized',
   'isunauthorized', 'forbidden', 'isforbidden', 'blocked', 'isblocked', 'permissiondenied',
   'accessdenied', 'rejected', 'isrejected', 'simulated', 'dryrun']);
-const IDENTITY_KEYS = new Set(['id', 'bindingid', 'taskid', 'itemid', 'binding']);
+const IDENTITY_KEYS = new Set(['id', 'bindingid', 'taskid', 'itemid', 'binding', 'recordid']);
 // 嵌套集合数组（items/data/detail 等任意键下）内的信封拒绝/串项同样不进
 // handler：元素强信封标志（ok/success/error/locked/stale/denied）或强拒绝
 // status（error/failed/locked/unauthorized 等）或身份 id 与任务不一致即拒。
@@ -330,7 +330,10 @@ function nestedArrayRejection(id, v, depth = 0, seen = new WeakSet(),
   seen.add(v);
   try {
     if (Array.isArray(v)) {
-      if (!inCollection) return null; // 非集合键业务数组（rules/tasks 等）不按信封集合扫
+      // batch22 H8：任意数组（rules/evidence 等业务数组）强拒绝行同口径；
+      // 业务数组用 business 强信号集（弱状态/行 id 不误杀），
+      // items/data/detail 信封集合维持原强口径。
+      if (!inCollection) businessCollection = true;
       for (const el of v) {
         if (isPlain(el)) {
           const view = nodeView(el);
@@ -595,6 +598,18 @@ export function writePostcondition(route, body = {}, back, opts = {}) {
         opts.ack.data?.id ?? opts.ack.result?.id) : null;
       if (ackId != null && !auth.rows.some((n) => strEq(n.id ?? n.holdingId, ackId)))
         return fail('回读权威集合无 ack 绑定 id，旧行不冒充本次写入');
+      // batch22 P3：同代码同账户重复行字段矛盾不忽略
+      {
+        const dup = auth.rows.filter((n) => codeEq(n) &&
+          String(n.action ?? '') !== 'removed' &&
+          (body.accountId == null || n.accountId == null ||
+           strEq(n.accountId, body.accountId)));
+        const sig = (n) => JSON.stringify([
+          n.qty ?? n.quantity ?? n.shares ?? null,
+          n.price ?? n.cost ?? null, n.name ?? null, n.date ?? null]);
+        if (dup.length > 1 && new Set(dup.map(sig)).size > 1)
+          return fail('回读同持仓重复行字段矛盾，不 verified');
+      }
       let rows = auth.rows.filter((n) => codeEq(n) && String(n.action ?? '') !== 'removed');
       if (ackId != null) rows = rows.filter((n) => strEq(n.id ?? n.holdingId, ackId));
       if (body.id != null) rows = rows.filter(idEq);
@@ -688,6 +703,22 @@ export function writePostcondition(route, body = {}, back, opts = {}) {
         return { ok: false, reason: '提醒创建回读无 ack id 绑定，旧提醒不证明本次创建', bindingRequired: true };
       if (ackId != null && !auth.rows.some((n) => strEq(n.id ?? n.alertId, ackId)))
         return fail('回读权威集合无 ack 绑定 id，旧提醒不冒充本次创建');
+      // batch22 P3：同 id 重复提醒行字段矛盾不忽略
+      {
+        const targetId = ackId ?? body.id;
+        if (targetId != null) {
+          const dup = auth.rows.filter((n) => strEq(n.id ?? n.alertId, targetId));
+          const sig = (n) => JSON.stringify([n.code ?? n.symbol ?? null,
+            n.level ?? null, n.note ?? null]);
+          if (dup.length > 1 && new Set(dup.map(sig)).size > 1)
+            return fail('回读同提醒重复行字段矛盾，不 verified');
+          if (dup.some((n) =>
+              (body.code != null && !strEq(n.code ?? n.symbol, body.code)) ||
+              (body.level != null && !strEq(n.level, body.level)) ||
+              (body.note != null && !strEq(n.note, body.note))))
+            return fail('回读提醒字段与写入矛盾，不 verified');
+        }
+      }
       const rows = auth.rows.filter((n) =>
         (ackId != null ? strEq(n.id ?? n.alertId, ackId)
           : body.id != null ? strEq(n.id ?? n.alertId, body.id)

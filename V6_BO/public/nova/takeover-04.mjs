@@ -1,6 +1,6 @@
 // C类第四批：模块07模拟盘风险49 + 模块12验收27。隔离纯函数，供主工程复用审查。
 // 口径：缺失null不填零；未核验不显可交易；签收防重复；证据缺失禁签收。
-import {payloadRejection} from './muse-wiring-state.mjs';
+import {payloadRejection,simulatedMarker,isExplicitFalseFlag} from './muse-wiring-state.mjs';
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 export const miss=r=>({value:null,kind:'missing',reason:r});
 
@@ -90,7 +90,11 @@ export function positionPnL(pos={}){
 export function concentration(positions=[],netAssets){
   if(!Array.isArray(positions)||!fin(netAssets)||netAssets<=0)return miss('input-invalid');
   const byCode=new Map();let missingPrice=0;
-  for(const p of positions){if(!p?.code)continue;const mv=positionPnL(p).value;if(!fin(mv)){missingPrice++;continue;}byCode.set(p.code,(byCode.get(p.code)||0)+mv);}
+  for(const p of positions){
+    if(!p||!/^\d{6}$/.test(String(p.code??''))||simulatedMarker(p))
+      return miss('position-invalid');
+    const mv=positionPnL(p).value;if(!fin(mv)){missingPrice++;continue;}
+    byCode.set(p.code,(byCode.get(p.code)||0)+mv);}
   if(missingPrice)return {...miss('price-missing'),missingPrice};
   const rows=[...byCode].map(([code,mv])=>({code,mv}));
   if(!rows.length)return miss('no-valid-positions');
@@ -103,6 +107,8 @@ export function riskAlert(state='normal',level){
   const order={normal:0,warning:1,triggered:2,resolved:3};
   if(!Object.hasOwn(order,state)||!Object.hasOwn(order,level))return {state:'unknown',changed:false,reason:'state-or-level-unknown'};
   if(state==='triggered'&&level==='normal')return {state:'resolved',changed:true};
+  if(state==='resolved'&&(level==='warning'||level==='triggered'))
+    return {state:level,changed:true};
   if(order[level]>order[state]&&state!=='resolved')return {state:level,changed:true};
   return {state,changed:false};
 }
@@ -165,7 +171,14 @@ export function tradeCost(amount,side,rates={}){
   return {value:commission+stamp+transfer+slippage,kind:'calculated',commission,stamp,transfer,slippage};
 }
 // 未核验不显可交易
-export const canTradeView=a=>{const rej=a&&typeof a==='object'?payloadRejection(a):'rejected';return {canTrade:a?.verified===true&&!rej,reason:a?.verified!==true?'unverified':rej||'ok'};};
+export const canTradeView=a=>{
+  const rej=a&&typeof a==='object'?payloadRejection(a):'rejected';
+  const notReady=a&&typeof a==='object'&&['ready','available','authorized',
+    'authenticated','online','healthy','enabled','active','valid']
+    .some(k=>isExplicitFalseFlag(a[k]));
+  return {canTrade:a?.verified===true&&!rej&&!notReady,
+    reason:a?.verified!==true?'unverified':rej||(notReady?'not-ready':'ok')};
+};
 // 验收四态互斥统计
 export function acceptanceStats(items=[]){
   if(!Array.isArray(items))items=[];
@@ -223,6 +236,17 @@ export function regressionVerdict(cur={},base={}){
   if(cur.total!=null){
     const sum=cur.passed+cur.failed+(cur.skipped??0)+(cur.cancelled??0)+(cur.unknown??0);
     if(sum!==cur.total)return {pass:false,reason:'stats-mismatch',sum,total:cur.total};
+  }
+  // batch22 中风险：基线 total 已知时当前 total 必填且不得缩水，
+  // 基线自身合计矛盾亦不作通过依据
+  if(base.total!=null){
+    if(!intOk(base.total))return {pass:false,reason:'baseline-invalid'};
+    const baseSum=(base.passed??0)+(intOk(base.failed)?base.failed:0)+
+      (intOk(base.skipped)?base.skipped:0)+(intOk(base.cancelled)?base.cancelled:0)+
+      (intOk(base.unknown)?base.unknown:0);
+    if(baseSum!==base.total)return {pass:false,reason:'baseline-mismatch',sum:baseSum,total:base.total};
+    if(cur.total==null)return {pass:false,reason:'total-missing'};
+    if(cur.total<base.total)return {pass:false,reason:'coverage-shrink',total:cur.total,baseTotal:base.total};
   }
   if((cur.cancelled??0)>0)return {pass:false,reason:'has-cancelled',cancelled:cur.cancelled};
   if((cur.unknown??0)>0)return {pass:false,reason:'has-unknown',unknown:cur.unknown};

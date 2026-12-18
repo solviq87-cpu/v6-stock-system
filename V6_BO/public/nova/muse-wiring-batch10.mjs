@@ -1,7 +1,7 @@
 // 第十批专用读数 + 423条首轮审查整改（C10/C12/C29/EV02/EV03/FD006/UI07）。
 // 纯函数：不发请求、不造数据，缺失如实（null/unknown），unknown 优先于 ok。
 import { safeDisplay, classifyRequestError } from './muse-wiring-batch12.mjs';
-import { payloadRejection } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker, rowRejection } from './muse-wiring-state.mjs';
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -77,8 +77,17 @@ export function diagErrorView(e) {
 export function poolGenericState(p, opts = {}) {
   if (p == null) return { state: 'missing', label: '缺档（无数据，不计0）', count: null };
   if (Array.isArray(p)) {
-    return p.length
-      ? { state: 'ready', label: '正常', count: p.length }
+    if (simulatedMarker(p))
+      return { state: 'simulated', label: '模拟数据（非真实，不计0）', count: null };
+    const rejArr = payloadRejection(p);
+    if (rejArr)
+      return { state: rejArr === 'locked' ? 'locked' : rejArr === 'stale' ? 'stale' : 'error',
+        label: '查询业务失败（不计0）', count: null };
+    const good = p.filter((r) => !simulatedMarker(r) && !rowRejection(r));
+    if (p.length && !good.length)
+      return { state: 'error', label: '行数据拒绝（不计0）', count: null };
+    return good.length
+      ? { state: 'ready', label: '正常', count: good.length }
       : { state: 'empty', label: '真实空池', count: 0 };
   }
   if (!isObj(p)) return { state: 'missing', label: '缺档（格式未知，不计0）', count: null };

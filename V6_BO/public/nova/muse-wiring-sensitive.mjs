@@ -26,9 +26,12 @@ const SENSITIVE_PARTS = new Set([
   'gpscoordinates', 'driverslicense', 'licensenumber', 'vehicleplate',
   'confidential', 'sensitivedata', 'clientid', 'userid',
   'nationalinsurancenumber', 'recovery', 'backup',
+  // batch22 H3/P9：assertion/cred/qq/wechat/telegram/username/ip/经纬度
+  'assertion', 'cred', 'creds', 'qq', 'wechat', 'telegram', 'whatsapp',
+  'username', 'ip', 'lat', 'lng', 'lon', 'identitycardno',
 ]);
 
-const ZH_SENSITIVE = /账号|账户号码|联系方式|联系电话|微信号|支付宝|短信码|密保|密匙|校验码|通行码|出生日期|出生年月|户名|开户行|密码|口令|验证码|密钥|秘钥|令牌|身份证|证件号码|证件号|银行卡|社保|护照|手机号|手机号码|电话号码|邮箱|电子邮件|住址|居住地址|家庭地址|真实姓名|姓名|实名|私钥|公钥|凭据|凭证|会话|授权码|动态码|安全码|支付密码|交易密码/;
+const ZH_SENSITIVE = /账号|账户号码|联系方式|联系电话|微信|支付宝|短信码|密保|密匙|校验码|通行码|出生日期|出生年月|户名|开户行|密码|口令|验证码|密钥|秘钥|令牌|身份证|证件号码|证件号|银行卡|社保|护照|手机号|手机号码|电话号码|邮箱|电子邮件|住址|地址|真实姓名|姓名|实名|私钥|公钥|凭据|凭证|会话|授权码|动态码|安全码|支付密码|交易密码|车牌|QQ|家庭电话|社保卡/;
 export function isSensitiveKey(key) {
   if (key == null) return false;
   if (ZH_SENSITIVE.test(String(key))) return true;
@@ -68,6 +71,21 @@ export function isSensitiveKey(key) {
   if (parts.includes('material') &&
       parts.some((p) => ['key', 'encryption', 'crypto', 'secret', 'credential'].includes(p))) return true;
   if (/(token|secret|password|phone|email|credential)s?$/.test(joined)) return true;
+  // batch22 H3 复合键词干：去 value/val/data 等后缀后按词干判定
+  // （passWordValue/clientIdValue/securityCodeValue/passVal/credValue）
+  for (const base of [joined, joinedAlt]) {
+    let stem = base;
+    for (let i = 0; i < 3; i++) {
+      if (SENSITIVE_PARTS.has(stem) || stem === 'pass' || stem === 'key')
+        return true;
+      if (/(password|passphrase|bankcard|idcard|identitycard|clientid|userid|deviceid|bankaccount|cardnumber|accountno|securitycode|logincode|confirmationcode|driverslicense|licensenumber|vehicleplate|assertion|token|secret|credential|privatekey|apikey)/.test(stem))
+        return true;
+      const next = stem.replace(/(value|val|data|text|str|info|detail)s?$/, '');
+      if (next === stem) break;
+      stem = next;
+    }
+    if (SENSITIVE_PARTS.has(stem) || stem === 'pass') return true;
+  }
   return parts.some((p) => SENSITIVE_PARTS.has(p) || SENSITIVE_PARTS.has(p.replace(/s$/, '')));
 }
 
@@ -88,6 +106,39 @@ export function redactText(value) {
   // batch21 A-H9：转义 JSON {\"password\":\"x\"} / \'token\':\'x\' 脱敏
   s = s.replace(/(\\["']?(?:password|passwd|pwd|passphrase|token|secret|api[_-]?key|access[_-]?key|private[_-]?key|credential|authorization|cookie|session|otp|passcode|kms[_-]?key|data[_-]?key|wrapped[_-]?key|dek|kek)\\["']?\s*[:=]\s*\\["'])[^\\"']*(\\["'])/gi, '$1•••$2');
   s = s.replace(/(\\["'](?:password|passwd|pwd|passphrase|token|secret|api[_-]?key|credential|authorization|cookie|session|otp|passcode)\\["']\s*[:=]\s*)[^\s,;，；&}]+/gi, '$1•••');
+  // batch22 H4：百分号/HTML 实体编码标签解码后判定（pass%77ord/
+  // %70assword/pass&#119;ord/password%253A…），leet 标签归一。
+  s = s.replace(/([A-Za-z0-9%&#;]{3,80})(?=\s*[:=])/g, (tok) => {
+    let d = tok;
+    for (let i = 0; i < 3; i++) {
+      const next = d.replace(/%([0-9a-fA-F]{2})/g,
+          (_, h) => String.fromCharCode(parseInt(h, 16)))
+        .replace(/&#x([0-9a-fA-F]+);/gi,
+          (_, h) => String.fromCharCode(parseInt(h, 16)))
+        .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
+      if (next === d) break;
+      d = next;
+    }
+    return /^[A-Za-z][A-Za-z0-9_-]*$/.test(d) ? d : tok;
+  });
+  s = s.replace(/\b(password|passwd|pwd|passphrase|token|secret|credential|api[_-]?key)%253[ad]/gi, '$1:');
+  s = s.replace(/\bpassw0rd\b/gi, 'password').replace(/\bp@ssw0rd\b/gi, 'password')
+    .replace(/\bpa55word\b/gi, 'password').replace(/\bt0ken\b/gi, 'token')
+    .replace(/\bs3cret\b/gi, 'secret').replace(/\bsecr3t\b/gi, 'secret');
+  // 裸令牌形态（hf_/npm_/dop_v1_/SG./xapp-1-/ya29./Telegram bot）
+  s = s.replace(/\b(?:hf_[A-Za-z0-9]{8,}|npm_[A-Za-z0-9]{8,}|dop_v1_[A-Za-z0-9]{8,}|SG\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}|xapp-1-[A-Za-z0-9-]{8,}|ya29\.[A-Za-z0-9_-]{8,})\b/g, '•••');
+  s = s.replace(/\b\d{8,10}:[A-Za-z0-9_-]{30,}\b/g, '•••');
+  // base64 编码的 password:/token: 等凭据串
+  s = s.replace(/\b[A-Za-z0-9+/]{16,}={0,2}\b/g, (m) => {
+    try {
+      const d = typeof atob === 'function' ? atob(m)
+        : Buffer.from(m, 'base64').toString('utf8');
+      return /(password|passwd|token|secret|credential|api[_-]?key)\s*[:=]/i.test(d)
+        ? '•••' : m;
+    } catch { return m; }
+  });
+  // publicKey/privateKey 多 token 值整段到行尾（ssh-rsa AAA…）
+  s = s.replace(/\b(publicKey|privateKey|public[\s_-]key|private[\s_-]key)\b(\s*[:=]\s*)[^\r\n;；]+/gi, '$1$2•••');
   // Slack webhook 全 URL 脱敏（hooks.slack.com/services/T../B../secret）
   s = s.replace(/https?:\/\/hooks\.slack\.com\/[^\s"'<>]+/gi, '•••webhook•••');
   s = s.replace(/\bhooks\.slack\.com\/services\/[^\s"'<>]+/gi, '•••webhook•••');
@@ -126,7 +177,9 @@ export function redactText(value) {
   s = s.replace(/\b(api\.key|confirm(?:ation)?(?:[_-]?code|[_-]?token)?)(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi, '$1$2•••');
   s = s.replace(/\b(recovery|backup|security|login|confirmation|authenticator) code(\s+)\S+/gi, '$1 code$2•••');
   // 中文标签形态：密码/验证码/密钥/令牌/身份证号等后整值抹除（致命项）
-  s = s.replace(/(密码|口令|验证码|校验码|通行码|密匙|密钥|秘钥|令牌|身份证号?|证件号码|证件号|银行卡号?|社保号?|护照号?|手机号|手机号码|电话号码|联系电话|邮箱|电子邮件|家庭住址|居住地址|住址|真实姓名|姓名|出生年月|私钥|授权码|动态码|安全码|账号|账户号码|微信号|支付宝账号|短信码|密保问题|联系方式)(\s*[:：=是为]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/g, '$1$2•••');
+  s = s.replace(/(通讯地址|联系地址|户籍地址|收货地址|家庭地址|居住地址|家庭住址|住址)(\s*[:：=]\s*)[^\r\n;；]+/g, '$1$2•••');
+  s = s.replace(/(密码|口令|验证码|校验码|通行码|密匙|密钥|秘钥|令牌|身份证号?|证件号码|证件号|银行卡号?|社保卡号|社保号?|护照号?|手机号|手机号码|电话号码|联系电话|家庭电话|邮箱|电子邮件|真实姓名|姓名|出生年月|私钥|授权码|动态码|安全码|账号|账户号码|微信号?|支付宝账号|支付宝|短信码|密保问题|密保答案|联系方式|车牌号|QQ号)(\s*[:：=是为]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/g, '$1$2•••');
+  s = s.replace(/\b(cred|creds|credValue|assertion|samlAssertion|clientAssertion|username|telegramId|telegramBot|wechat|qq)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi, '$1$2•••');
   s = s.replace(/(密码|口令|验证码|校验码|通行码|密匙|密钥|秘钥|令牌|身份证号?|证件号码|银行卡号?|手机号|联系电话|电子邮件|居住地址|姓名|出生年月|账号|微信号|短信码)(\s+)(?!(?:是|为)(?:\s|$))[^\s,;，；&]+/g, '$1$2•••');
   s = s.replace(/(【(?:密码|口令|验证码|密钥|令牌|账号|微信号|短信码)】\s*)[^\s,;，；&]+/g, '$1•••');
   s = s.replace(/\b(seed\s+phrase|mnemonic)(\s*[:=]\s*)[^\r\n;；]+/gi, '$1$2•••');
@@ -168,7 +221,7 @@ export function redactText(value) {
   s = s.replace(/(https?:\/\/[^\s/]+\/(?:token|auth|session|hooks?)\/)[^\s/?#]+/gi, '$1•••');
   // JSON/复合键（有界量词防二次回溯）
   s = s.replace(
-    /(["']?[A-Za-z0-9_-]{0,48}?(?:token|secret|password|passwd|pwd|passcode|verification|mfa|sms|iban|mnemonic|seed|accountnumber|creditcard|magiclink|api[_-]?key|access[_-]?key|private[_-]?key|credential|authorization|cookie|session|sharecode|webhook|otp|phone|mobile|dsn|bearer|jwt|signature|sign|hmac|salt|cvv|pin|captcha|csrf|phpsessid|connect\.sid)[A-Za-z0-9_-]{0,48}["']?(?:\[\d+\])?\s*[:=]\s*["']?)[^\s;；&"']+/gi,
+    /(["']?[A-Za-z0-9_-]{0,48}?(?:token|secret|password|passwd|pwd|passcode|verification|mfa|sms|iban|mnemonic|seed|accountnumber|creditcard|magiclink|api[_-]?key|access[_-]?key|private[_-]?key|credential|authorization|cookie|session|sharecode|webhook|otp|phone|mobile|dsn|bearer|jwt|signature|sign|hmac|salt|cvv|pin|captcha|csrf|phpsessid|connect\.sid|assertion|clientid|userid|deviceid|securitycode|logincode|confirmationcode|bankcard|idcard|cardnumber|accountno|vehicleplate|driverslicense|licensenumber|passphrase)[A-Za-z0-9_-]{0,48}["']?(?:\[\d+\])?\s*[:=]\s*["']?)[^\s;；&"']+/gi,
     '$1•••',
   );
   s = s.replace(/[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,128}\.[A-Za-z]{2,24}/g, '•••邮箱•••');
@@ -219,9 +272,32 @@ export function maskSensitiveValue(value) {
 export function isSecretLikeKey(key) {
   const ks = String(key);
   if (isSensitiveKey(key)) return true;
+  return isSecretValueKey(key);
+}
+// 键本身是秘密值形态（区别于 password 等敏感键名）
+function isSecretValueKey(key) {
+  const ks = String(key);
   if (redactText(ks) !== ks) return true;
   if (/^[0-9a-fA-F]{16,}$/.test(ks)) return true; // hex 键（md5/sha/随机 hex）
   if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ks)) return true;
+  // batch22 中风险：字母数字高频交替随机串键（a1b2c3…）、长连续
+  // 字母序/低元音随机串键判 secret-like；camelCase 业务键不误杀。
+  if (/^[A-Za-z0-9]{14,}$/.test(ks) && /[A-Za-z]/.test(ks) && /\d/.test(ks)) {
+    let transitions = 0;
+    for (let i = 1; i < ks.length; i++)
+      if (/\d/.test(ks[i]) !== /\d/.test(ks[i - 1])) transitions++;
+    if (transitions >= 6) return true;
+  }
+  if (/^[a-z]{16,}$/.test(ks) || /^[A-Z]{16,}$/.test(ks)) {
+    const lower = ks.toLowerCase();
+    let seq = 1, maxSeq = 1;
+    for (let i = 1; i < lower.length; i++) {
+      seq = lower.charCodeAt(i) === lower.charCodeAt(i - 1) + 1 ? seq + 1 : 1;
+      maxSeq = Math.max(maxSeq, seq);
+    }
+    const vowels = (lower.match(/[aeiou]/g) || []).length;
+    if (maxSeq >= 8 || vowels / lower.length < 0.15) return true;
+  }
   if (/^[A-Za-z0-9][A-Za-z0-9_-]{11,}$/.test(ks) && /[A-Za-z]/.test(ks) &&
       /\d/.test(ks) &&
       // 全大写+数字（FAKESECRET123 形）或长混合随机串；camelCase 业务键
@@ -252,8 +328,10 @@ export function stripSensitive(value, seen = new WeakSet(), depth = 0) {
     if (value instanceof Map)
       return [...value.entries()].map(([k, v]) => {
         const ks = String(k);
+        // 秘密值形态键只掩键、值递归剥离；敏感键名掩键+值
         return [isSecretLikeKey(k) ? '•••' : stripSensitive(ks, seen, depth + 1),
-          isSensitiveKey(k) ? '•••' : stripSensitive(v, seen, depth + 1)];
+          isSensitiveKey(k) && !isSecretValueKey(k) ? '•••'
+            : stripSensitive(v, seen, depth + 1)];
       });
     if (value instanceof Set)
       return [...value].map((v) => stripSensitive(v, seen, depth + 1));

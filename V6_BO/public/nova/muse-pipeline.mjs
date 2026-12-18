@@ -82,6 +82,14 @@ export function runPipeline(input={},opts={}){
     if(provenance!=='real'&&provenance!=='simulated')reasons.push('provenance-missing:数据来源未标注（real/simulated），防模拟冒充真实');
     const perm=rolePermission(input?.role,'read'); // 角色缺失=unknown 默认拒绝，不默认 viewtrace.push('takeover-06:rolePermission');
     if(!perm.allowed)reasons.push('permission-denied:'+perm.reason);
+    // batch22 H5：决策时点 now 的上海日期须=目标日（次日 now+次日报价
+    // 不冒充目标日信号）
+    if(fin(now)&&input?.targetDay){
+      let nowDay=null;
+      try{nowDay=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai'}).format(new Date(now));}catch{}
+      if(nowDay&&nowDay!==String(input.targetDay).slice(0,10))
+        reasons.push('now-day-mismatch:决策时点日期≠目标日');
+    }
     const cd=crossDayGuard({dataDay:input?.dataDay,targetDay:input?.targetDay,isTradingDay:input?.isTradingDay});
     trace.push('takeover-01:crossDayGuard');
     if(!cd.allow)reasons.push('cross-day:'+cd.reason);
@@ -135,7 +143,8 @@ export function runPipeline(input={},opts={}){
         primaryPick=pickFresher(usablePrimary,usableBackup,now);
         trace.push('takeover-01:pickFresher');
         if(primaryPick.value&&primaryPick.value.code!==code)reasons.push('primary-backup-cross-stock');
-        if(!primaryPick.value)reasons.push('primary-backup:'+primaryPick.reason);
+        if(!primaryPick.value&&!simulatedMarker(input.primary)&&!simulatedMarker(input.backup))
+          reasons.push('primary-backup:'+primaryPick.reason);
       }
       // 中风险：series/trades 异股行不进涨速/主力资金计算
       const ownSeries=(input.series||[]).filter(x=>x?.code===code); // M6 series 须带目标 code
@@ -232,7 +241,7 @@ export function runPipeline(input={},opts={}){
       ev={patterns,fourteen,rules36,bars:{valid:vb.bars.length,foreignDropped:foreignBars,ok:vb.ok}};
       const miss=(policy.requireFourteenHit&&fourteen.combined==='miss')||
                  (policy.requireRules36Hit&&rules36.combined==='miss');
-      const unknown=barsStale||fourteen.combined==='unknown'||rules36.combined==='unknown'||
+      const unknown=barsStale||(barsIn.length>0&&!vb.ok)||fourteen.combined==='unknown'||rules36.combined==='unknown'||
         (policy.requirePatternHit&&patterns.counts.hit===0&&patterns.counts.unknown>0);
       stages.evidence=stage('evidence',miss?'miss':(unknown?'unknown':'ok'),reasons,ev,trace);
     }

@@ -1,7 +1,8 @@
 // C类第三批：模块06雷达 + 模块01行情剩余。隔离纯函数，不改生产配置、不切正式源。
 // 口径：原生 native / 计算 calculated / 估算 estimated / 缺失 missing(null) 严格区分，缺失不填零。
 export const FRESH=Object.freeze({fullMarketMs:600000,focusMinMs:5000,focusMaxMs:10000,decisionMs:15000});
-import {payloadRejection} from './muse-wiring-state.mjs';
+import {payloadRejection,simulatedMarker,isNegativeBasisText,rowRejection} from './muse-wiring-state.mjs';
+import {stripSensitive,redactText} from './muse-wiring-sensitive.mjs';
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 export const miss=(reason)=>({value:null,kind:'missing',reason});
 export const wrap=(value,kind,extra={})=>fin(value)?{value,kind,...extra}:miss('non-finite');
@@ -9,7 +10,8 @@ export const wrap=(value,kind,extra={})=>fin(value)?{value,kind,...extra}:miss('
 // 126数据源筛选：免费+授权明确+可达+字段覆盖才入选，授权不明排除
 // 源标识归一（batch21 A-H5）：别名同源不计独立源
 export function normalizeSourceId(id){
-  const t=String(id??'').trim().toLowerCase().replace(/[\s_-]+/g,'');
+  const t=String(id??'').trim().toLowerCase().replace(/[\s_-]+/g,'')
+    .replace(/(财经网|财经|行情网|行情|网)$/,'');
   const ALIAS={tencent:'tencent','腾讯':'tencent','腾讯行情':'tencent',qq:'tencent',
     sina:'sina','新浪':'sina','新浪行情':'sina',
     eastmoney:'eastmoney','东方财富':'eastmoney','东财':'eastmoney',
@@ -25,12 +27,16 @@ export function screenSources(sources=[]){
     if(!s||!s.id)reasons.push('no-id'); else if(seenIds.has(normalizeSourceId(s.id)))reasons.push('duplicate-id'); else seenIds.add(normalizeSourceId(s.id));
     if(s&&s.latencyMs!=null&&(!fin(s.latencyMs)||s.latencyMs<0))reasons.push('latency-invalid');
     if(s&&Array.isArray(s.fields)&&(new Set(s.fields).size!==s.fields.length||s.fields.some(f=>!f||typeof f!=='string')))reasons.push('fields-invalid');
-    if(s&&!s.evidence)reasons.push('evidence-missing');
+    if(s&&(!s.evidence||(typeof s.evidence==='string'&&isNegativeBasisText(s.evidence))))reasons.push('evidence-missing');
+    if(s&&simulatedMarker(s))reasons.push('simulated-source');
     if(s&&s.cost!=='free')reasons.push('not-free');
     if(s&&s.license!=='explicit')reasons.push('license-unclear');
     if(s&&s.reachable!==true)reasons.push('unreachable');
     if(s&&(!Array.isArray(s.fields)||!s.fields.length))reasons.push('no-fields');
-    (reasons.length?rejected:accepted).push(reasons.length?{id:s?.id??null,reasons}:{...s,score:(s.fields.length)+(fin(s.latencyMs)&&s.latencyMs>=0?Math.max(0,10-s.latencyMs/1000):0)});
+    (reasons.length?rejected:accepted).push(reasons.length?{id:s?.id??null,reasons}
+      :stripSensitive({id:s.id,cost:s.cost,license:s.license,reachable:s.reachable,
+        fields:s.fields,latencyMs:s.latencyMs??null,evidence:s.evidence,
+        score:(s.fields.length)+(fin(s.latencyMs)&&s.latencyMs>=0?Math.max(0,10-s.latencyMs/1000):0)}));
   }
   accepted.sort((a,b)=>b.score-a.score);
   return {accepted,rejected,total:sources.length};
@@ -54,12 +60,14 @@ export function fuseQuotes(inputs=[],now=Date.now(),tolPct=0.5,expectedCode){
   const kindOf=i=>{const k=String(i.kind??'').trim().toLowerCase().replace(/[\s_-]+/g,'');
     return k.startsWith('estim')||k==='estimate'?'estimated'
       :k.startsWith('calc')?'calculated':k.startsWith('native')||k==='real'||k==='live'?'native':'unknown';};
-  const anyEstimated=fresh.some(i=>kindOf(i)==='estimated');
-  const anyUnknown=fresh.some(i=>kindOf(i)==='unknown'&&i.kind!=null&&String(i.kind).trim()!=='');
+  // batch22 H6：kind simulated/approx/未知非空一律 estimated，不冒充原生
+  const anyEstimated=fresh.some(i=>kindOf(i)==='estimated'||
+    (kindOf(i)==='unknown'&&i.kind!=null&&String(i.kind).trim()!==''));
+  const anyUnknown=anyEstimated;
   return {value:med,kind:anyEstimated?'estimated':fresh.length>1?'calculated':'native',
     confidence:fresh.length<2||anyEstimated||anyUnknown?'low':dev<0.1?'high':'medium',
     sources:fresh.map(i=>i.source),deviationPct:dev,code:[...codes][0],
-    estimatedSources:fresh.filter(i=>kindOf(i)==='estimated').map(i=>i.source)};
+    estimatedSources:fresh.filter(i=>kindOf(i)!=='native'&&kindOf(i)!=='calculated').map(i=>i.source)};
 }
 // 故障切换+熔断半开
 export function failoverState(state={},ok,now=Date.now()){
@@ -80,13 +88,15 @@ export function rateLimit(bucket={},now=Date.now(),cap=10,refillPerSec=2){ if(!b
 export function cacheGet(entry,now=Date.now(),ttl=FRESH.decisionMs){
   if(!entry||payloadRejection(entry)||!fin(entry.at)||!fin(entry.value))return miss('cache-empty');
   if(entry.at>now)return {...miss('cache-future'),ageMs:now-entry.at};
-  const kind=['native','calculated','estimated'].includes(entry.kind)?entry.kind:'native';
-  return now-entry.at<=ttl?{value:entry.value,kind,ageMs:now-entry.at}:{...miss('cache-stale'),ageMs:now-entry.at};
+  const kind=['native','calculated','estimated'].includes(entry.kind)?entry.kind
+    :(entry.kind!=null&&String(entry.kind).trim()!==''?'estimated':'native');
+  const effTtl=fin(ttl)&&ttl>0?Math.min(ttl,FRESH.fullMarketMs):FRESH.decisionMs;
+  return now-entry.at<=effTtl?{value:entry.value,kind,ageMs:now-entry.at}:{...miss('cache-stale'),ageMs:now-entry.at};
 }
 // 涨速：窗口起始价明确，过期报价不用
 export function calcSpeed(series=[],windowMs=60000,now=Date.now()){
   if(!Array.isArray(series)||!fin(now)||!fin(windowMs)||windowMs<=0)return miss('input-invalid');
-  const pts=series.filter(p=>p&&!payloadRejection(p)&&fin(p.price)&&p.price>0&&fin(p.at)&&p.at<=now&&now-p.at<=windowMs).sort((a,b)=>a.at-b.at);
+  const pts=series.filter(p=>p&&!payloadRejection(p)&&!simulatedMarker(p)&&fin(p.price)&&p.price>0&&fin(p.at)&&p.at<=now&&now-p.at<=windowMs).sort((a,b)=>a.at-b.at);
   if(pts.length<2)return miss('insufficient-series');
   if(new Set(pts.map(p=>p.code).filter(c=>c!=null)).size>1)return miss('cross-stock');
   if(now-pts[pts.length-1].at>FRESH.decisionMs)return miss('latest-stale');
@@ -99,7 +109,7 @@ export function mainFundFlow(trades=[],threshold=null){
   if(!Array.isArray(trades)||!trades.length||!fin(threshold)||threshold<=0)return miss('no-trades-or-threshold');
   if(new Set(trades.map(t=>t?.code).filter(c=>c!=null)).size>1)return miss('cross-stock');
   let net=0,seen=0,dirKnown=true,partial=false;
-  for(const t of trades){if(!t||!fin(t.amount)||t.amount<0){partial=true;continue;}if(t.amount<threshold)continue;seen++;
+  for(const t of trades){if(!t||simulatedMarker(t)||!fin(t.amount)||t.amount<0){partial=true;continue;}if(t.amount<threshold)continue;seen++;
     if(t.side==='buy')net+=t.amount;else if(t.side==='sell')net-=t.amount;else dirKnown=false;}
   if(!seen)return miss('no-large-trades');
   if(!dirKnown)return {...miss('direction-unknown'),largeCount:seen,threshold};
@@ -108,7 +118,7 @@ export function mainFundFlow(trades=[],threshold=null){
 }
 // 盘口委比/价差：同刻档位，缺档缺失
 export function orderBook(book={},now=Date.now()){
-  if(!book||typeof book!=='object'||!Array.isArray(book.bids)||!Array.isArray(book.asks)||!/^\d{6}$/.test(book.code??'')||!fin(book.at)||book.at>now||now-book.at>15000)return miss('book-invalid-or-stale');
+  if(!book||typeof book!=='object'||simulatedMarker(book)||payloadRejection(book)||!Array.isArray(book.bids)||!Array.isArray(book.asks)||!/^\d{6}$/.test(book.code??'')||!fin(book.at)||book.at>now||now-book.at>15000)return miss('book-invalid-or-stale');
   const bids=(book.bids||[]).filter(x=>x&&fin(x.price)&&x.price>0&&fin(x.vol)&&x.vol>=0).sort((a,b)=>b.price-a.price);
   const asks=(book.asks||[]).filter(x=>x&&fin(x.price)&&x.price>0&&fin(x.vol)&&x.vol>=0).sort((a,b)=>a.price-b.price);
   if(!bids.length||!asks.length)return miss('book-incomplete');
@@ -121,9 +131,9 @@ export function orderBook(book={},now=Date.now()){
 }
 // 板块异动：覆盖率阈值，停牌不按零涨幅
 export function sectorMove(members=[],minCoverage=0.7){
-  if(!Array.isArray(members))return miss('input-invalid');
-  const all=members.length,valid=members.filter(m=>m&&fin(m.pct)&&m.suspended!==true);
-  if(!all||valid.length/all<minCoverage)return {...miss('coverage-low'),coverage:all?valid.length/all:0};
+  if(!Array.isArray(members)||!fin(minCoverage)||minCoverage<=0||minCoverage>1)return miss('input-invalid');
+  const all=members.length,valid=members.filter(m=>m&&fin(m.pct)&&m.suspended!==true&&!simulatedMarker(m)&&!rowRejection(m));
+  if(!all||!valid.length||valid.length/all<minCoverage)return {...miss('coverage-low'),coverage:all?valid.length/all:0};
   const avg=valid.reduce((s,m)=>s+m.pct,0)/valid.length;
   const breadth=valid.filter(m=>m.pct>0).length/valid.length*100;
   return {value:avg,kind:'calculated',breadth,coverage:valid.length/all,count:valid.length};
@@ -141,10 +151,14 @@ export const decisionFresh=(at,now=Date.now())=>fin(at)&&at<=now&&now-at<=FRESH.
 export function radarEvents(events=[],now=Date.now()){
   if(!Array.isArray(events))return[];
   const seen=new Map();
-  for(const e of events){if(!e||!e.code||!e.type||!fin(e.at)||payloadRejection(e))continue;
+  for(const e of events){if(!e||!e.code||!e.type||!fin(e.at)||payloadRejection(e)||simulatedMarker(e)||rowRejection(e))continue;
     const k=`${e.code}|${e.type}`;const prev=seen.get(k);
     const rank=x=>x.at>now?0:1;
     if(!prev||rank(e)>rank(prev)||(rank(e)===rank(prev)&&e.at>prev.at))seen.set(k,e);}
-  return [...seen.values()].map(e=>({...e,freshness:e.at>now?'future':now-e.at<=FRESH.decisionMs?'fresh':now-e.at<=300000?'recent':'stale'}))
+  return [...seen.values()].map(e=>stripSensitive({code:e.code,
+      type:typeof e.type==='string'?redactText(e.type):e.type,at:e.at,
+      ruleVersion:e.ruleVersion??null,window:e.window??null,
+      severity:e.severity??null,
+      freshness:e.at>now?'future':now-e.at<=FRESH.decisionMs?'fresh':now-e.at<=300000?'recent':'stale'}))
     .sort((a,b)=>b.at-a.at);
 }

@@ -8,14 +8,14 @@ export const BATCH2_IDS = {
   m08:["C07","C25","RT094","RT103","SYS14","SYS23","SYS24","FLOW07","FLOW08"],
   m10:["UI06","UI12","UI13","ACT14","ACT15"],
 };
-import {payloadRejection} from './muse-wiring-state.mjs';
+import {payloadRejection,simulatedMarker,isNegativeBasisText,rowRejection} from './muse-wiring-state.mjs';
 const fin=v=>typeof v==="number"&&Number.isFinite(v);
 const code6=c=>/^\d{6}$/.test(String(c??""));
 // 02 异动去重+时效
 export function dedupeMoves(rows=[]){
   if(!Array.isArray(rows))return[];
   const seen=new Map();
-  for(const r of rows){ if(!code6(r?.code)||!r?.type) continue;
+  for(const r of rows){ if(!code6(r?.code)||!r?.type||simulatedMarker(r)||rowRejection(r)) continue;
     const k=`${r.code}|${r.type}|${r.ruleVersion??""}|${r.window??""}`;
     const prev=seen.get(k);
     const ts=typeof r.at==="number"?r.at:Date.parse(r.at); if(!Number.isFinite(ts))continue; if(!prev||ts>prev._ts)seen.set(k,{...r,_ts:ts});
@@ -31,19 +31,24 @@ export function moveFreshness(at,now,limitMs=60000){
 // 03 池状态
 export function poolState(p){
   if(!p||typeof p!=="object") return {state:"unknown",count:null};
+  if(simulatedMarker(p)) return {state:"simulated",count:null};
   const rej=payloadRejection(p);
   if(rej) return {state:rej,count:null};
-  if(p.freezeUnavailable||p.unavailable) return {state:"unavailable",count:null};
+  if(p.freezeUnavailable||p.unavailable||p.ready===false) return {state:"unavailable",count:null};
   if(p.notRun) return {state:"notRun",count:null};
   if(!Array.isArray(p.rows)) return {state:"unknown",count:null};
-  return {state:p.rows.length?"hit":"zeroHit",count:p.rows.length,
-    codes:[...new Set(p.rows.map(r=>r?.code).filter(code6))]};
+  const good=p.rows.filter(r=>r&&typeof r==='object'&&!simulatedMarker(r)&&!rowRejection(r));
+  if(p.rows.length&&!good.length) return {state:"rejected",count:null};
+  return {state:good.length?"hit":"zeroHit",count:good.length,
+    codes:[...new Set(good.map(r=>r?.code).filter(code6))]};
 }
 // 04 三态证据判定
 export function judgeEvidence(items=[]){
   if(!Array.isArray(items))return[];
   return items.map(it=>{
-    if(it&&typeof it==='object'&&payloadRejection(it)) return {id:it?.id??null,status:"unknown",value:null,reason:"payload-rejected"};
+    if(it&&typeof it==='object'&&(payloadRejection(it)||simulatedMarker(it))) return {id:it?.id??null,status:"unknown",value:null,reason:"payload-rejected-or-simulated"};
+    if(it&&typeof it==='object'&&[it.basis,it.evidence,it.source].some(v=>typeof v==='string'&&isNegativeBasisText(v)))
+      return {id:it?.id??null,status:"unknown",value:null,reason:"basis-negative"};
     if(!fin(it?.value)||!fin(it?.threshold)) return {id:it?.id??null,status:"unknown",value:null};
     const OPS={">=":(a,b)=>a>=b,">":(a,b)=>a>b,"<=":(a,b)=>a<=b,"<":(a,b)=>a<b,"==":(a,b)=>a===b}; if(!Object.hasOwn(OPS,it.op))return{id:it.id??null,status:"unknown",value:null,reason:"op-unknown"}; const ok=OPS[it.op](it.value,it.threshold);
     return {id:it.id,status:ok?"hit":"miss",value:it.value,threshold:it.threshold};
@@ -51,7 +56,7 @@ export function judgeEvidence(items=[]){
 }
 export function combineEvidence(results=[]){
   if(!Array.isArray(results)||!results.length) return "unknown";
-  if(results.some(r=>payloadRejection(r))) return "unknown";
+  if(results.some(r=>payloadRejection(r)||simulatedMarker(r))) return "unknown";
   if(results.some(r=>r.status==="unknown")) return "unknown";
   return results.every(r=>r.status==="hit")?"hit":"miss";
 }
@@ -60,7 +65,7 @@ export function validateBars(bars=[],code){
   if(!code6(code)||!Array.isArray(bars)) return {ok:false,reason:"invalid-input",bars:[]};
   const out=[];const dates=new Set();
   for(const b of bars){
-    if(b?.code&&b.code!==code) continue; // 防串股
+    if(b?.code!==code||simulatedMarker(b)||rowRejection(b)||payloadRejection(b)) continue; // 防串股/无code/拒绝行
     if(!b?.date||dates.has(b.date)||!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||Number.isNaN(Date.parse(b.date+'T00:00:00Z'))||new Date(b.date+'T00:00:00Z').toISOString().slice(0,10)!==b.date) continue;
     if(![b.open,b.high,b.low,b.close].every(v=>fin(v)&&v>0)) continue; if(b.volume!=null&&(!fin(b.volume)||b.volume<0)) continue;
     if(b.high<Math.max(b.open,b.close)||b.low>Math.min(b.open,b.close)) continue;
@@ -74,7 +79,9 @@ const TRANS={pending:["sent","failed","expired"],sent:["delivered","failed","exp
   delivered:["read"],read:[],failed:["pending"],expired:[],unknown:["delivered","failed"]};
 export function receiptTransition(cur,next){
   if(!Object.hasOwn(TRANS,cur)) return {ok:false,state:"unknown"};
-  if(cur===next) return {ok:true,state:cur,idempotent:true};
+  if(cur===next) return ["pending","sent","delivered","read"].includes(cur)
+    ? {ok:true,state:cur,idempotent:true}
+    : {ok:false,state:cur,reason:"terminal-failure-not-success"};
   return TRANS[cur].includes(next)?{ok:true,state:next}:{ok:false,state:cur,reason:"illegal-transition"};
 }
 // 10 UI状态
@@ -84,9 +91,12 @@ export function uiState({loading,error,rows,permission}={}){
   if(loading) return "loading";
   if(error) return "error";
   if(!Array.isArray(rows)) return "missing";
-  return rows.length?"ready":"empty";
+  if(rows.some(r=>simulatedMarker(r))) return "simulated";
+  const good=rows.filter(r=>!rowRejection(r));
+  if(rows.length&&!good.length) return "error";
+  return good.length?"ready":"empty";
 }
 export function acceptResponse(req,resp){
   // 防串股/旧请求覆盖：requestId+code 必须一致
-  return !!req&&!!resp&&req.id===resp.id&&req.code===resp.code&&code6(req.code)&&!payloadRejection(resp);
+  return !!req&&!!resp&&req.id===resp.id&&req.code===resp.code&&code6(req.code)&&!payloadRejection(resp)&&!simulatedMarker(resp);
 }

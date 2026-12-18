@@ -1,5 +1,5 @@
 import { classifyState, STATE_LABELS } from './muse-wiring-batch1.mjs';
-import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker, rowRejection, todayShanghai } from './muse-wiring-state.mjs';
 import { extractRows } from './muse-wiring-cards.mjs';
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
 import { permissionFor } from './muse-wiring-permissions.mjs';
@@ -56,24 +56,25 @@ function stateTextFor(state) {
 
 export function classifyRole(row) {
   if (!isObject(row)) return '未分类';
-
-  const text = ['role', 'tier', 'level', 'tag', 'label']
-    .map((key) => row[key])
-    .filter((value) => typeof value === 'string')
-    .join(' ');
-
-  for (const role of ROLE_KEYS) {
-    // 否定子串（batch21 中风险）：非龙头/不是龙头/未达龙头 不分类为龙头
-    let idx = text.indexOf(role);
-    while (idx >= 0) {
-      const before = text.slice(Math.max(0, idx - 6), idx);
-      if (!/(非|不是|不属于|未达|未成|没有|无|not\s*|non-?)$/.test(before.trimEnd()) &&
-          !/(非|不是|不属于|未达|未成|没有)/.test(before))
-        return role;
-      idx = text.indexOf(role, idx + role.length);
+  // batch22 H7：字段优先级 role>tier>level>tag>label（后排 role 不被
+  // 龙头 tag 覆盖）；否定/时态/距离/转向前缀不算当前角色；同字段按
+  // 出现位置先者为准（中军转龙头=中军）。
+  for (const key of ['role', 'tier', 'level', 'tag', 'label']) {
+    const text = row[key];
+    if (typeof text !== 'string' || !text) continue;
+    const hits = [];
+    for (const role of ROLE_KEYS) {
+      let idx = text.indexOf(role);
+      while (idx >= 0) {
+        const before = text.slice(Math.max(0, idx - 8), idx);
+        if (!/(非|不是|不属于|未达|未成|没有|距离|还差|曾经|曾是|以前|过去|有望|冲击|挑战|转|向|疑似|not\s*|non-?)$/.test(before.trimEnd()) &&
+            !/(非|不是|不属于|未达|未成|没有|距离|曾经|曾是|以前|过去|有望|冲击|挑战|疑似)/.test(before))
+          hits.push({ role, idx });
+        idx = text.indexOf(role, idx + role.length);
+      }
     }
+    if (hits.length) return hits.sort((a, b) => a.idx - b.idx)[0].role;
   }
-
   return '未分类';
 }
 
@@ -127,7 +128,7 @@ export function boardFromRoutes(defs, payloadByRoute, role = 'view') {
       stateText: stateTextFor(state),
       rows: ['ok', 'empty', 'partial', 'closed'].includes(state)
         ? stripSensitive(safeExtractRows(payload)
-            .filter((r) => !simulatedMarker(r))) : [],
+            .filter((r) => !simulatedMarker(r) && !rowRejection(r))) : [],
       note: state === 'missing'
         ? MISSING_NOTE
         : item.readOnly
@@ -261,13 +262,35 @@ export function marketOverview(statePayload, digestPayload) {
   const indices = Array.isArray(dashboard.indices)
     ? dashboard.indices
     : Array.isArray(digest.indices) ? digest.indices : [];
+  // batch22 H7：错误行过滤、旧/未来日期不 ok
+  const goodIndices = indices.filter((r) =>
+    !simulatedMarker(r) && !rowRejection(r));
+  const dayOf = (v) => {
+    const t = String(v ?? '').trim();
+    if (/^\d{8}$/.test(t)) return `${t.slice(0,4)}-${t.slice(4,6)}-${t.slice(6,8)}`;
+    return /^\d{4}-\d{2}-\d{2}/.test(t) ? t.slice(0, 10) : null;
+  };
+  const refDay = todayShanghai();
+  const dateStale = [currentQuote.tradeDate, state.snapshotDay,
+    digest.snapshotDay].some((v) => {
+    if (v == null || v === '') return false;
+    const d = dayOf(v);
+    if (!d || !isStrictDateString(d)) return true;
+    return d > refDay ||
+      (Date.parse(refDay) - Date.parse(d)) > 30 * 86400000;
+  });
+  const rowBad = indices.length > 0 && goodIndices.length === 0;
+  const partialRows = goodIndices.length > 0 && goodIndices.length < indices.length;
+  const clearAll = clear || dateStale || rowBad;
   return {
-    state: sim ? 'simulated' : (bad || envBad) ? 'error' : missing ? 'missing' : 'ok',
-    indices: clear ? [] : stripSensitive(indices.filter((r) => !simulatedMarker(r))),
-    mood: clear ? null : stripSensitive(dashboard.mood ?? digest.mood ?? null),
-    tradeDate: clear ? null : currentQuote.tradeDate ?? null,
-    snapshotDay: clear ? null : state.snapshotDay ?? digest.snapshotDay ?? null,
-    sessionRole: clear ? null :
+    state: sim ? 'simulated' : (bad || envBad || rowBad) ? 'error'
+      : missing ? 'missing' : dateStale ? 'stale'
+      : partialRows ? 'partial' : 'ok',
+    indices: clearAll ? [] : stripSensitive(goodIndices),
+    mood: clearAll ? null : stripSensitive(dashboard.mood ?? digest.mood ?? null),
+    tradeDate: clearAll ? null : currentQuote.tradeDate ?? null,
+    snapshotDay: clearAll ? null : state.snapshotDay ?? digest.snapshotDay ?? null,
+    sessionRole: clearAll ? null :
       state.sessionRole ?? dashboard.sessionRole ?? digest.sessionRole ?? null
   };
 }
@@ -289,19 +312,27 @@ export function analyzeView(payload, expect = {}) {
     (typeof value.pct !== 'number' || !Number.isFinite(value.pct));
   const dateBad = value.asOf != null &&
     (typeof value.asOf !== 'string' || !isStrictDateString(value.asOf));
+  // batch22 H7：asOf 未来/过旧不 ok（期望日已知时以期望日为参照）
+  const refDay = expect.date ?? expect.day ?? todayShanghai();
+  const asOfDay = typeof value.asOf === 'string' ? value.asOf.slice(0, 10) : null;
+  const dateFuture = !dateBad && asOfDay != null && asOfDay > String(refDay).slice(0, 10);
+  const dateStale = !dateBad && asOfDay != null &&
+    (Date.parse(String(refDay).slice(0, 10)) - Date.parse(asOfDay)) > 30 * 86400000;
   const invalid = !sim && !bad && !envBad && !identityBad && !missing &&
-    (priceBad || pctBad || dateBad);
-  const clear = sim || bad || envBad || identityBad || missing || invalid;
+    (priceBad || pctBad || dateBad || dateFuture);
+  const stale = !sim && !bad && !envBad && !identityBad && !missing &&
+    !invalid && dateStale;
+  const clear = sim || bad || envBad || identityBad || missing || invalid || stale;
   return {
     state: sim ? 'simulated' : (bad || envBad) ? 'error'
       : identityBad ? 'identity_mismatch' : missing ? 'missing'
-      : invalid ? 'invalid' : 'ok',
+      : invalid ? 'invalid' : stale ? 'stale' : 'ok',
     code: clear ? null : value.code ?? null,
-    name: clear ? null : value.name ?? null,
+    name: clear ? null : (value.name == null ? null : redactText(String(value.name))),
     price: clear ? null : value.price ?? null,
     pct: clear ? null : value.pct ?? null,
     asOf: clear ? null : value.asOf ?? null,
-    ma: clear ? null : value.ma ?? null
+    ma: clear ? null : stripSensitive(value.ma ?? null)
   };
 }
 
@@ -345,11 +376,11 @@ export function createSearchSession() {
         generation
       };
 
-      return selectedContext;
+      return { ...selectedContext };
     },
 
     context() {
-      return selectedContext;
+      return selectedContext ? { ...selectedContext } : null;
     },
 
     invalidate() {

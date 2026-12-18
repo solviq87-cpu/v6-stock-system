@@ -21,6 +21,9 @@
 //    executor.recordMac 如实标注 hmac-sha256 / hmac-sha256-ephemeral。
 
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { AsyncLocalStorage } from 'node:async_hooks';
+// batch22 P6：同 store 多 executor 重入同键死锁检测（模块级共享）
+const reentry = new AsyncLocalStorage();
 import { permissionFor } from '../public/nova/muse-wiring-permissions.mjs';
 import { planWrite, writeVerification } from '../public/nova/muse-wiring-write.mjs';
 import { businessRejection, strictReadbackMatch } from '../public/nova/muse-wiring-runtime.mjs';
@@ -199,6 +202,9 @@ export function createWriteExecutor({
   const OUTCOME_STATES = new Set(['verified', 'rejected', 'invalid-ack',
     'readback-failed', 'readback-mismatch', 'error-unknown']);
   function validateRecord(rec, scopeKey = null) {
+    try { return validateRecordInner(rec, scopeKey); } catch { return false; }
+  }
+  function validateRecordInner(rec, scopeKey = null) {
     if (!rec || typeof rec !== 'object' || Array.isArray(rec)) return false;
     if (typeof rec.digest !== 'string' || !/^[0-9a-f]{64}$/.test(rec.digest)) return false;
     if (rec.id != null && (typeof rec.id !== 'string' || rec.id.length > 64)) return false;
@@ -242,7 +248,8 @@ export function createWriteExecutor({
       return false;
     for (const pair of entries) {
       if (!Array.isArray(pair)) continue;
-      const [k, rec] = pair;
+      let k, rec;
+      try { [k, rec] = pair; } catch { continue; }
       // 只删规整且已过期记录；损坏记录（expiresAt 非有限/形状或 MAC 不符）
       // 保留并在命中时 503 store-corrupt，绝不删后重执行（防毒化绕过幂等）。
       if (validateRecord(rec, typeof k === 'string' ? k : null) &&
@@ -264,19 +271,36 @@ export function createWriteExecutor({
    * 返回 { ok, state, status, replayed?, result?, readback?, reason? }，全部脱敏。
    */
   async function execute({ session, sessionAuthority, route, body, idempotencyKey, apply, readback, verify } = {}) {
-    const actorHash = session?.sub ? sha256Hex(session.sub).slice(0, 12) : null;
+    let actorHash = null;
+    try { actorHash = session?.sub ? sha256Hex(session.sub).slice(0, 12) : null; }
+    catch { actorHash = null; }
     const deny = (status, state, reason) => {
       log('write.denied', { route: String(route ?? ''), state, actorHash });
       return { ok: false, state, status, reason };
     };
 
-    if (!session || typeof session.sub !== 'string' || !session.sub ||
-        typeof session.sid !== 'string' || !session.sid ||
-        !['edit', 'view'].includes(session.role) ||
-        !Number.isFinite(session.expiresAt) || now() >= session.expiresAt ||
-        isTruthyFlag(session.revoked)) {
+    let sessionSane = false;
+    try {
+      sessionSane = !!session && typeof session.sub === 'string' && !!session.sub &&
+        typeof session.sid === 'string' && !!session.sid &&
+        ['edit', 'view'].includes(session.role) &&
+        Number.isFinite(session.expiresAt) && now() < session.expiresAt &&
+        !isTruthyFlag(session.revoked);
+    } catch { sessionSane = false; }
+    if (!sessionSane) {
       return deny(401, 'unauthenticated', 'unauthenticated');
     }
+    const originalSession = session;
+    let gateAuthority = null;
+    const recheckSession = () => {
+      try {
+        if (isTruthyFlag(originalSession.revoked) ||
+            !Number.isFinite(originalSession.expiresAt) ||
+            now() >= originalSession.expiresAt) return false;
+        const g = gateAuthority?.gate({ session: originalSession, now: now() });
+        return !!g?.ok;
+      } catch { return false; }
+    };
     // fail-closed：无服务端权威核验的自报会话一律不执行（直调 executor 同口径）
     {
       // 工厂 authority 钉死：单次调用不得覆盖为自建权威（batch21 中风险）
@@ -284,6 +308,7 @@ export function createWriteExecutor({
           sessionAuthority !== factoryAuthority)
         return deny(401, 'unauthenticated', 'unauthenticated');
       const authority = factoryAuthority ?? sessionAuthority;
+      gateAuthority = authority;
       const g = authority && typeof authority.gate === 'function'
         ? authority.gate({ session, now: now() }) : { ok: false };
       if (!g.ok) return deny(401, 'unauthenticated', 'unauthenticated');
@@ -359,12 +384,11 @@ export function createWriteExecutor({
     if (Array.isArray(session.accountIds) && frozenBody.accountId != null &&
         !session.accountIds.includes(frozenBody.accountId))
       return deny(403, 'forbidden', 'account-not-owned');
-    if (typeof accountAuthority === 'function') {
-      let verdict;
+    const checkAccountAuthority = async () => {
       const ctrl = new AbortController();
       let timer = null;
       try {
-        verdict = await Promise.race([
+        const verdict = await Promise.race([
           Promise.resolve().then(() => accountAuthority({
             sub: session.sub, session, route, body: clone(frozenBody),
             signal: ctrl.signal, deadlineAt: now() + accountAuthorityTimeoutMs })),
@@ -376,10 +400,16 @@ export function createWriteExecutor({
             timer?.unref?.();
           }),
         ]);
-      } catch { return deny(503, 'ownership-unavailable', 'account-ownership-unavailable'); }
-      finally { if (timer) clearTimeout(timer); }
-      if (!(verdict === true || verdict?.ok === true))
-        return deny(403, 'forbidden', 'account-not-owned');
+        return verdict === true || verdict?.ok === true;
+      } finally { if (timer) clearTimeout(timer); }
+    };
+    if (typeof accountAuthority === 'function') {
+      let owned;
+      try { owned = await checkAccountAuthority(); }
+      catch { return deny(503, 'ownership-unavailable', 'account-ownership-unavailable'); }
+      if (!owned) return deny(403, 'forbidden', 'account-not-owned');
+      // batch22 P11：authority 等待期间会话吊销不执行 apply
+      if (!recheckSession()) return deny(401, 'unauthenticated', 'unauthenticated');
     } else if (route === '/api/paper' && frozenBody.accountId == null) {
       return deny(403, 'forbidden', 'paper-account-ownership-unverified');
     } else if (requireAccountOwnership && accountScoped &&
@@ -393,7 +423,8 @@ export function createWriteExecutor({
     const prior = existingOutcome();
     if (prior) return prior;
 
-    if (inFlight.has(scopeKey)) {
+    const reentrant = reentry.getStore()?.has(scopeKey) === true;
+    if (inFlight.has(scopeKey) && !reentrant) {
       const pending = inFlight.get(scopeKey);
       if (pending.digest !== digest) {
         return { ok: false, state: 'conflict', status: 409, reason: 'idempotency-key-reused-with-different-payload' };
@@ -410,10 +441,13 @@ export function createWriteExecutor({
         try {
           alive = [...store.entries()].filter((p) => {
             if (!Array.isArray(p)) return true;
-            const rec = p[1];
+            let rec;
+            try { rec = p[1]; } catch { return true; }
             if (!rec || typeof rec !== 'object') return true;
-            if (!Number.isFinite(rec.expiresAt)) return true;
-            return now() < rec.expiresAt;
+            try {
+              if (!Number.isFinite(rec.expiresAt)) return true;
+              return now() < rec.expiresAt;
+            } catch { return true; }
           }).length;
         } catch { return deny(503, 'store-unavailable', 'idempotency-store-unavailable'); }
       } else if (typeof store.size === 'function') {
@@ -430,7 +464,9 @@ export function createWriteExecutor({
 
     const claimState = { claim: null, abort: null, renewTimer: null,
       late: null, rec: null, released: false };
-    const run = (async () => {
+    const run = reentry.run(
+      new Set([...(reentry.getStore() ?? []), scopeKey]),
+      () => (async () => {
       // 跨进程原子占键接线（第五轮）：注入 claimStore 后，apply 前必须
       // 原子占键；被占则轮询共享幂等记录等终态回放/冲突，超时 409
       // in-progress 不执行；占键故障 503 fail-closed。续租失败中止 apply。
@@ -475,8 +511,25 @@ export function createWriteExecutor({
             const settled = existingOutcome();
             if (settled) {
               claimState.released = true;
-              try { await claim.release?.(); } catch { /* TTL 回收 */ }
+              // batch22 P6：release 挂死不挂请求，超时靠 TTL 回收
+              try {
+                await Promise.race([
+                  Promise.resolve().then(() => claim.release?.()),
+                  new Promise((r) => { const t = setTimeout(r, 500); t?.unref?.(); }),
+                ]);
+              } catch { /* TTL 回收 */ }
               return settled;
+            }
+            // batch22 P1：占键等待期间会话吊销，拿到占键也不执行
+            if (!recheckSession()) {
+              claimState.released = true;
+              try {
+                await Promise.race([
+                  Promise.resolve().then(() => claim.release?.()),
+                  new Promise((r) => { const t = setTimeout(r, 500); t?.unref?.(); }),
+                ]);
+              } catch { /* TTL 回收 */ }
+              return deny(401, 'unauthenticated', 'unauthenticated');
             }
             break;
           }
@@ -515,6 +568,9 @@ export function createWriteExecutor({
       }
       let outcome;
       let result;
+      // batch22 P1：apply 前最后复核（无 claimStore 路径同样）
+      if (!recheckSession())
+        return deny(401, 'unauthenticated', 'unauthenticated');
       try {
         result = await withTimeout((signal) => apply(
           JSON.parse(JSON.stringify(frozenBody)),
@@ -577,6 +633,31 @@ export function createWriteExecutor({
           note: READBACK_NOTE,
         };
         return finish(outcome);
+      }
+      // batch22 P4：apply/readback 期间会话吊销或账户归属移除，
+      // 不 verified（apply 可能已落，终态 error-unknown 禁止换键重写）
+      if (!recheckSession()) {
+        outcome = {
+          ok: false, state: 'error-unknown', status: 403,
+          result: stripSensitive(result), readback: stripSensitive(back),
+          reason: 'session-revoked-mid-write',
+          note: 'apply 已执行但会话中途吊销，结果未知；已记录终态，禁止直接换键重写，须先核对是否已落库',
+        };
+        return finish(outcome);
+      }
+      if (typeof accountAuthority === 'function') {
+        let ownedAfter;
+        try { ownedAfter = await checkAccountAuthority(); }
+        catch { ownedAfter = false; }
+        if (!ownedAfter) {
+          outcome = {
+            ok: false, state: 'error-unknown', status: 403,
+            result: stripSensitive(result), readback: stripSensitive(back),
+            reason: 'account-ownership-removed-mid-write',
+            note: 'apply 已执行但账户归属中途移除，结果未知；已记录终态，禁止直接换键重写，须先核对是否已落库',
+          };
+          return finish(outcome);
+        }
       }
       const post = writeVerification(route, frozenBody, back, result);
       const strictOk = strictReadbackMatch(frozenBody, back);
@@ -667,9 +748,9 @@ export function createWriteExecutor({
           log('write.late-settled', { route, state: settlement, actorHash });
         }).catch(() => {});
       }
-    })();
+    })());
 
-    inFlight.set(scopeKey, { digest, promise: run });
+    if (!reentrant) inFlight.set(scopeKey, { digest, promise: run });
     const releaseClaim = async () => {
       if (claimState.released) return;
       claimState.released = true;
@@ -684,8 +765,10 @@ export function createWriteExecutor({
     try {
       return clone(await run);
     } finally {
-      inFlight.delete(scopeKey);
-      reserved.delete(scopeKey);
+      if (!reentrant) {
+        inFlight.delete(scopeKey);
+        reserved.delete(scopeKey);
+      }
       if (claimState.late) {
         // 迟到落库未 settle 前不释放占键（续租保持），上限 claimWaitMs
         Promise.race([claimState.late,

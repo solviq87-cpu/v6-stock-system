@@ -126,6 +126,15 @@ export function classifyState({
   if (typeof normalizedStatus === 'string' && WEAK_STATUS_STATE[normalizedStatus] &&
       !['ok'].includes(normalizedStatus))
     return WEAK_STATUS_STATE[normalizedStatus];
+  // batch22 中风险：status 参数字符串同信封真源（'500'/auth-failed/
+  // not-available 等不报 ok）；closed/empty 等业务状态真源不判拒。
+  if (typeof normalizedStatus === 'string' && normalizedStatus &&
+      !CLOSED_STATUSES.has(normalizedStatus) &&
+      !EMPTY_STATUSES.has(normalizedStatus)) {
+    const rej = payloadRejection({ status: normalizedStatus });
+    if (rej) return rej === 'locked' ? 'permission'
+      : rej === 'stale' ? 'stale' : 'error';
+  }
   if (offline || OFFLINE_STATUSES.has(normalizedStatus)) return 'offline';
   if (error || ERROR_STATUSES.has(normalizedStatus)) return 'error';
   if (typeof status === 'number' && status >= 400) return 'error';
@@ -136,9 +145,15 @@ export function classifyState({
     const t = normalizeStatus(data);
     if (WEAK_STATUS_STATE[t]) return WEAK_STATUS_STATE[t];
     if (/模拟|演示|处理中|等待中|待处理|未完成|加载中/.test(data)) return 'missing';
+    // batch22：标量拒绝词（maintenance/revoked 等）同信封真源
+    const rej = payloadRejection({ status: data });
+    if (rej) return rej === 'locked' ? 'permission'
+      : rej === 'stale' ? 'stale' : 'error';
     return 'ok';
   }
   if (typeof data === 'number' && !Number.isFinite(data)) return 'error';
+  if (typeof data === 'number' && Number.isInteger(data) &&
+      data >= 400 && data <= 599) return 'error';
 
   if (Array.isArray(data)) {
     // 第八轮：数组载荷与对象同口径——拒绝/模拟行不报 ok（此前仅查模拟，
@@ -518,7 +533,7 @@ function normalizeColumns(columns, rows) {
   );
 
   return firstRow
-    ? Object.keys(firstRow).map((key) => ({
+    ? Object.keys(firstRow).filter((key) => !isSensitiveKey(key)).map((key) => ({
         key,
         label: key,
         unit: '',
@@ -570,13 +585,13 @@ function buildCardHtml({
   const visibleRows = expanded ? filtered : filtered.slice(0, limit);
   const canExpand = filtered.length > limit;
   const headers = columns.length
-    ? columns.map((column) => `<th scope="col">${escapeHtml(column.label)}</th>`).join('')
+    ? columns.map((column) => `<th scope="col">${escapeHtml(redactText(column.label))}</th>`).join('')
     : '<th scope="col">数据</th>';
 
   return `
     <section class="muse-card" data-state="${escapeHtml(state)}">
       <header class="muse-card__header">
-        <h3 class="muse-card__title">${escapeHtml(title || '')}</h3>
+        <h3 class="muse-card__title">${escapeHtml(redactText(title || ''))}</h3>
         <div class="muse-card__tools">
           <label class="muse-card__search-label">
             <span>搜索</span>

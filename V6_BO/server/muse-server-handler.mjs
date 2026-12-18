@@ -99,8 +99,12 @@ export function createServerHandler({
       // 被吊销/降级/换主体，结果不透传。
       const recheck = auth.authenticateAndAuthorize({
         headers, method: m, route: path });
+      // batch22 P4：读期间账户归属被移除/变更同样不透传
+      const acctSet = (a) => a == null ? null
+        : Array.isArray(a) ? [...a].sort().join('\n') : 'invalid';
       if (!recheck.ok || recheck.session?.sid !== session.sid ||
-          recheck.session?.sub !== session.sub)
+          recheck.session?.sub !== session.sub ||
+          acctSet(recheck.session?.accountIds) !== acctSet(session.accountIds))
         return fail(recheck.status === 503 ? 503 : 403,
           recheck.status === 503 ? 'session-store-unavailable'
             : 'session-revoked-mid-read', { reason: recheck.reason });

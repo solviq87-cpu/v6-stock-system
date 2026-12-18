@@ -78,14 +78,16 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
         let stale = false;
         try {
           const st = await stat(lockDir);
-          stale = Date.now() - st.mtimeMs > mutexStaleMs;
+          stale = Date.now() - st.mtimeMs > mutexStaleMs ||
+            st.mtimeMs > Date.now() + CLOCK_SKEW_MS;
         } catch { continue; }
         if (stale) {
           const grave = `${lockDir}.grave-${randomBytes(8).toString('hex')}`;
           try {
             await rename(lockDir, grave);
             const gst = await stat(grave).catch(() => null);
-            if (gst && Date.now() - gst.mtimeMs <= mutexStaleMs) {
+            if (gst && Date.now() - gst.mtimeMs <= mutexStaleMs &&
+                gst.mtimeMs <= Date.now() + CLOCK_SKEW_MS) {
               // 回收竞态：原持有人心跳刚刷新，锁其实活着——放回原位等待。
               try { await rename(grave, lockDir); }
               catch { await rm(grave, { recursive: true, force: true }).catch(() => {}); }
@@ -145,6 +147,11 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
         m.expiresAt <= m.at + metaTtl + CLOCK_SKEW_MS &&
         m.expiresAt <= t + MAX_TTL_MS + CLOCK_SKEW_MS;
       const released = m?.released === true;
+      // batch22 P12：损坏墓碑（released 但 meta 不完整/gen 非法）
+      // held-unknown 不回收，fencing gen 不复用；需集成清理占位文件
+      if (released && !(sane && Number.isSafeInteger(m.gen) && m.gen >= 1 &&
+          Number.isSafeInteger(m.epoch) && m.epoch >= 0))
+        return { ok: false, reason: 'held-unknown' };
       if (sane && !released && m.expiresAt > t)
         return { ok: false, reason: 'held' };
       const farFuturePoison = m && Number.isFinite(m.at) && m.at > t + MAX_TTL_MS;

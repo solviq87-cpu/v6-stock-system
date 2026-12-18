@@ -1,6 +1,7 @@
 // 接管首批（模块01 C类隔离实现，供主工程审查复用；不接生产、不改共享底层）
 // 覆盖编号：MD04 MD05 MD06 MD07 MD09 MD10 MD12 MD14 MD26 SYS01 SYS02
-import {payloadRejection} from './muse-wiring-state.mjs';
+import {payloadRejection,simulatedMarker} from './muse-wiring-state.mjs';
+import {stripSensitive} from './muse-wiring-sensitive.mjs';
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 const missing=v=>v===undefined||v===null||(typeof v==='number'&&!Number.isFinite(v));
 
@@ -13,10 +14,10 @@ export function splitLatency({t0,t1,t2,t3}={}){
 // MD05 过期率/冲突率：分母为有判据样本，无判据不计入、不显0
 export function qualityRates(rows=[]){ if(!Array.isArray(rows))return{judged:0,staleRate:null,conflictJudged:0,conflictRate:null};
   let judged=0,stale=0,conflict=0;
-  for(const r of rows){if(!r||typeof r!=='object'||payloadRejection({ok:r.ok,error:r.error,locked:r.locked,success:r.success,status:r.status}))continue;
+  for(const r of rows){if(!r||typeof r!=='object'||simulatedMarker(r)||payloadRejection({ok:r.ok,error:r.error,locked:r.locked,success:r.success,status:r.status}))continue;
     if(r.stale===true||r.stale===false){judged++;if(r.stale)stale++;}
     if(r.conflict===true)conflict++;}
-  const conflictJudged=rows.filter(r=>r&&!payloadRejection({ok:r.ok,error:r.error,locked:r.locked,success:r.success,status:r.status})&&(r.conflict===true||r.conflict===false)).length;
+  const conflictJudged=rows.filter(r=>r&&!simulatedMarker(r)&&!payloadRejection({ok:r.ok,error:r.error,locked:r.locked,success:r.success,status:r.status})&&(r.conflict===true||r.conflict===false)).length;
   return{judged,staleRate:judged?stale/judged:null,
     conflictJudged,conflictRate:conflictJudged?conflict/conflictJudged:null};
 }
@@ -28,14 +29,17 @@ export function rankSources(sources=[]){
     const ok=rate(s.successRate);
     const st=rate(s.staleRate), cf=rate(s.conflictRate);
     const samples=fin(s.samples)&&s.samples>=30?s.samples:null;
-    const score=(ok===null||st===null||cf===null||samples===null)?null:ok*(1-st)*(1-cf);
-    return{...s,score,reason:score===null?'质量判据缺失，不参与排序':'成功率×(1-过期率)×(1-冲突率)'};
+    const score=(ok===null||st===null||cf===null||samples===null||simulatedMarker(s)||payloadRejection(s))?null:ok*(1-st)*(1-cf);
+    return stripSensitive({id:s.id??null,successRate:s.successRate??null,
+      staleRate:s.staleRate??null,conflictRate:s.conflictRate??null,
+      samples:s.samples??null,score,
+      reason:score===null?'质量判据缺失，不参与排序':'成功率×(1-过期率)×(1-冲突率)'});
   }).sort((a,b)=>(b.score??-1)-(a.score??-1));
 }
 // MD07 主备切换不接受更旧值
 export function pickFresher(primary,backup,now=Date.now(),maxAgeMs=15000){
   if(!fin(now)||!fin(maxAgeMs)||maxAgeMs<=0||maxAgeMs>600000)return{value:null,from:null,reason:'time-invalid'};
-  const valid=q=>q&&typeof q.code==='string'&&/^\d{6}$/.test(q.code)&&fin(q.quoteAt)&&fin(q.price)&&q.price>0&&q.quoteAt<=now&&now-q.quoteAt<=maxAgeMs;
+  const valid=q=>q&&typeof q.code==='string'&&/^\d{6}$/.test(q.code)&&fin(q.quoteAt)&&fin(q.price)&&q.price>0&&q.quoteAt<=now&&now-q.quoteAt<=maxAgeMs&&!simulatedMarker(q)&&!payloadRejection(q);
   if(primary?.code&&backup?.code&&primary.code!==backup.code)return{value:null,from:null,reason:'code-mismatch'};
   const pv=valid(primary),bv=valid(backup);
   if(pv&&bv&&primary.code!==backup.code)return{value:null,from:null,reason:'code-mismatch'};
@@ -69,7 +73,7 @@ export function quotaGate({used,limit}={}){
 // MD12 同批重复/冲突隔离，不平均：同键同值去重，同键异值整组隔离
 export function dedupeBatch(rows=[],keyFn=r=>r?.code,valueFn=r=>r?.price){ if(!Array.isArray(rows))return{kept:[],isolated:[],dedupRemoved:0};
   const groups=new Map();
-  for(const r of rows){const k=keyFn(r);if(missing(k))continue;
+  for(const r of rows){if(simulatedMarker(r))continue;const k=keyFn(r);if(missing(k))continue;
     if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);}
   const kept=[],isolated=[];let dedupRemoved=0;
   for(const[k,g]of groups){const vals=new Set(g.map(r=>String(valueFn(r))));
@@ -87,6 +91,7 @@ export function pageGaps(pages=[],expectedTotal){
 }
 // MD26 八态分态
 export function classifyState(r={}){ if(!r||typeof r!=='object')return'unknown';
+  if(simulatedMarker(r))return'simulated';
   const rej=payloadRejection(r); if(rej)return rej==='locked'?'permission':rej==='stale'?'stale':'failed';
   if(r.permission===false||r.state==='permission')return'permission';
   if(r.state==='not-run'||r.ran===false)return'not-run';

@@ -375,11 +375,19 @@ export function writeVerification(route, body = {}, back, ack) {
         return fail(`ack 无正向 ok 证据/信封不通过：${ackEnv.reason}`,
           { bindingRequired: true });
     }
-    const nodes = [...ackNodes(ack),
-      ...['entity','item','paper','account','receiver']
-        .map((k) => ack?.[k]).filter(isPlainObj),
-      ...['entity','item','paper','account','receiver']
-        .map((k) => ack?.data?.[k]).filter(isPlainObj)];
+    // batch22 P2：ack 实体节点深层收集（result.entity/data.result.entity
+    // 等任意 data/result/entity 链），矛盾不因嵌套层级绕过。
+    const nodes = [];
+    {
+      const seenNodes = new Set();
+      const collectAckNodes = (node, depth) => {
+        if (!isPlainObj(node) || depth > 4 || seenNodes.has(node)) return;
+        seenNodes.add(node); nodes.push(node);
+        for (const k of ['data','result','entity','item','paper','account','receiver'])
+          collectAckNodes(node[k], depth + 1);
+      };
+      collectAckNodes(ack, 0);
+    }
     const ID_FIELDS = ['id','holdingId','alertId','deviceId','req','requestId',
       'runId','jobId','accountId','code'];
     for (const f of ID_FIELDS) {
@@ -426,6 +434,53 @@ export function writeVerification(route, body = {}, back, ack) {
           vals[0] !== body[bf] && !(route === '/api/paper'))
         return fail(`ack ${bf} 与写入矛盾，不 verified`);
     }
+    // batch22 P2 ack 负存在/实体矛盾：ack 自述未移除/未处理/未生效
+    // 或实体字段与写入矛盾，readback 再对也不 verified。
+    for (const n of nodes) {
+      for (const f of ['existed','found','removed','acknowledged','acked',
+          'decided','applied','changed','created','updated','deleted','pruned']) {
+        if (n[f] === false)
+          return fail(`ack 自述 ${f}=false，未生效不 verified`);
+      }
+      if (route !== '/api/backtest') {
+        for (const f of ['affected','affectedCount','removedCount','changedCount']) {
+          if (n[f] === 0)
+            return fail(`ack 自述 ${f}=0，未生效不 verified`);
+        }
+      }
+      const numField = (obj, fields) => {
+        for (const f of fields) if (obj?.[f] != null) return obj[f];
+        return null;
+      };
+      const bodyQty = numField(body, ['qty','quantity','shares']);
+      const ackQty = numField(n, ['qty','quantity','shares']);
+      if (bodyQty != null && ackQty != null && Number(ackQty) !== Number(bodyQty))
+        return fail('ack 实体数量与写入矛盾，不 verified');
+      const bodyPrice = numField(body, ['price','cost']);
+      const ackPrice = numField(n, ['price','cost']);
+      if (bodyPrice != null && ackPrice != null &&
+          Number(ackPrice) !== Number(bodyPrice))
+        return fail('ack 实体价格与写入矛盾，不 verified');
+      for (const f of ['level','note','name','date']) {
+        if (body?.[f] != null && n[f] != null && String(n[f]) !== String(body[f]))
+          return fail(`ack 实体 ${f} 与写入矛盾，不 verified`);
+      }
+      const bodyPrefs = body?.prefs ?? body?.preferences;
+      const ackPrefs = n.prefs ?? n.preferences;
+      if (isPlainObj(bodyPrefs) && isPlainObj(ackPrefs)) {
+        for (const [k, v] of Object.entries(bodyPrefs)) {
+          if (k in ackPrefs && JSON.stringify(ackPrefs[k]) !== JSON.stringify(v))
+            return fail('ack 实体 prefs 与写入矛盾，不 verified');
+        }
+      }
+      if (route === '/api/paper') {
+        const want = { start: 'running', resume: 'running',
+          stop: 'stopped', pause: 'paused' }[body?.action];
+        const ackState = STATE_GROUP(n.state ?? n.nextState ?? n.resultingState);
+        if (want && ackState && ackState !== want)
+          return fail('ack 模拟盘状态与写入动作矛盾，不 verified');
+      }
+    }
   }
   const base = writePostcondition(route, body, back, { ack });
   if (!base.ok) return base;
@@ -464,6 +519,8 @@ export function writeVerification(route, body = {}, back, ack) {
     const pruned = node.prunedIds ?? node.pruned ?? node.removedIds ?? node.removed;
     if (pruned.some((x) => typeof x !== 'string' && typeof x !== 'number'))
       return fail('prune：ack prunedIds 含非法 id');
+    if (new Set(pruned.map(String)).size !== pruned.length)
+      return fail('prune：ack prunedIds 重复计数，不 verified');
     const rowIds = rows.map((n) => n.id ?? n.deviceId).filter((x) => x != null)
       .map(String);
     if (pruned.some((x) => rowIds.includes(String(x))))
@@ -521,28 +578,38 @@ export function writeVerification(route, body = {}, back, ack) {
   if (route === '/api/opportunity-radar/receiver' && body.action === 'preferences') {
     const prefs = body.prefs ?? body.preferences ?? {};
     const wantEnabled = body.enabled ?? prefs.enabled;
+    // batch22 P3：prefs 与 enabled 须同实体满足，任一权威实体矛盾
+    // （receiver 实体 prefs 异值、重复实体 enabled 异值）不拼凑。
+    const candidates = [...new Set([back, back?.receiver, back?.data,
+      back?.result, back?.data?.receiver, back?.result?.receiver, ...rows]
+      .filter(isPlainObj))];
+    const prefsOf = (n) => n.prefs ?? n.preferences;
+    const prefsMatch = (n) => {
+      const rp = prefsOf(n);
+      return isPlainObj(rp) && Object.entries(prefs)
+        .every(([k, v]) => JSON.stringify(rp[k]) === JSON.stringify(v));
+    };
+    const prefsContradict = (n) => {
+      const rp = prefsOf(n);
+      return isPlainObj(rp) && Object.entries(prefs)
+        .some(([k, v]) => k in rp && JSON.stringify(rp[k]) !== JSON.stringify(v));
+    };
+    const entities = candidates.filter((n) =>
+      prefsOf(n) != null || typeof n.enabled === 'boolean' ||
+      n === back?.receiver);
+    if (entities.some(prefsContradict))
+      return fail('receiver：回读实体 prefs 与写入矛盾，不 verified');
     if (wantEnabled != null) {
-      // M1 enabled 同实体：enabled 须与 prefs 匹配实体同节点，
-      // 无关行 enabled 不拼凑证明。
-      const candidates = [back, back?.receiver, back?.data, back?.result, ...rows]
-        .filter(isPlainObj);
-      const prefsMatch = (n) => {
-        const rp = n.prefs ?? n.preferences;
-        return isPlainObj(rp) && Object.entries(prefs)
-          .every(([k, v]) => JSON.stringify(rp[k]) === JSON.stringify(v));
-      };
-      const entities = candidates.filter((n) => prefsMatch(n) ||
-        n === back?.receiver);
-      const seen = [];
-      for (const n of entities) {
-        if (typeof n.enabled === 'boolean') seen.push(n.enabled);
-        const rp = n.prefs ?? n.preferences;
-        if (isPlainObj(rp) && typeof rp.enabled === 'boolean') seen.push(rp.enabled);
-      }
-      if (!seen.length)
-        return fail('receiver：prefs 实体无 enabled，顶层 enabled 未核对不 verified');
-      if (seen.some((v) => v !== wantEnabled))
+      const enabledOf = (n) => typeof n.enabled === 'boolean' ? n.enabled
+        : (isPlainObj(prefsOf(n)) && typeof prefsOf(n).enabled === 'boolean'
+            ? prefsOf(n).enabled : null);
+      if (entities.some((n) => enabledOf(n) != null &&
+          enabledOf(n) !== wantEnabled))
         return fail('receiver：回读 enabled 与写入矛盾');
+      if (!entities.some((n) => prefsMatch(n) && enabledOf(n) === wantEnabled))
+        return fail('receiver：prefs 与 enabled 无同实体证明，不 verified');
+    } else if (!entities.some(prefsMatch)) {
+      return fail('receiver：回读 prefs 与写入不一致');
     }
     return { ok: true, checked: '接收偏好与 enabled 已核对', sufficient: true };
   }

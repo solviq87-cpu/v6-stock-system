@@ -9,7 +9,7 @@ import {
 // 权限白名单单一真源在 muse-wiring-permissions.mjs，此处仅转发共用。
 import { EDIT_ONLY_ROUTES, READ_ONLY_ROUTES, permissionFor } from './muse-wiring-permissions.mjs';
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
-import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker, rowRejection } from './muse-wiring-state.mjs';
 export { EDIT_ONLY_ROUTES, READ_ONLY_ROUTES, permissionFor };
 
 const CODE_ROUTES = new Set(['/api/analyze','/api/kline','/api/kline-marks','/api/stock-news-risk',
@@ -162,7 +162,9 @@ export async function executeCardQuery(client, cardId, params = {}) {
         state = g.state; label = g.label + (g.count == null ? '' : `（${g.count}行）`);
       }
 
-      payloadByRoute[path] = stripSensitive(data);
+      // batch22：拒绝/模拟/权限/过期回包不透传业务体到视图模型
+      payloadByRoute[path] = ['error','permission','simulated','stale']
+        .includes(state) ? null : stripSensitive(data);
       routeStates[path] = {
         state,
         label,
@@ -203,7 +205,8 @@ export async function executeCardQuery(client, cardId, params = {}) {
 
 function objectRows(value) {
   return value
-    .filter((row) => row !== null && typeof row === 'object' && !Array.isArray(row))
+    .filter((row) => row !== null && typeof row === 'object' && !Array.isArray(row) &&
+      !simulatedMarker(row) && !rowRejection(row))
     .map((row) => stripSensitive(row));
 }
 

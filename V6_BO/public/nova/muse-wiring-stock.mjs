@@ -1,5 +1,5 @@
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
-import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker, rowRejection } from './muse-wiring-state.mjs';
 export function readArrayField(payload, path) {
   if (typeof path !== "string" || !path.trim()) return undefined;
 
@@ -176,7 +176,7 @@ export function aggregateKline(rows, period) {
   }
 }
 
-export function hitReasons(payload) {
+export function hitReasons(payload, expect = {}) {
   if (simulatedMarker(payload) || payloadRejection(payload)) return [];
   const result = [];
   const visited = new WeakSet();
@@ -199,8 +199,11 @@ export function hitReasons(payload) {
     );
     const pattern = hasPattern ? value.pattern : inheritedPattern;
 
+    const rowCode = value.code ?? value.symbol;
     if ((hasReason || hasConditions) && pattern !== undefined &&
-        !simulatedMarker(value)) {
+        !simulatedMarker(value) && !rowRejection(value) &&
+        /^\d{6}$/.test(String(rowCode ?? '')) &&
+        (expect?.code == null || String(rowCode) === String(expect.code))) {
       result.push({
         code: value.code ?? value.symbol,
         pattern: typeof pattern === 'string' ? redactText(pattern) : pattern,
@@ -248,10 +251,15 @@ export function boardShell(kind, payload, expect = {}) {
   // 不报 ready（paper 亦然：显式模拟标记不是真实模拟盘账户回包）。
   const sim = simulatedMarker(payload) || simulatedMarker(root);
   const identityBad = expect.code != null && root && typeof root === 'object' &&
-    !Array.isArray(root) && (root.code == null || String(root.code) !== String(expect.code));
-  const dayBad = expect.date != null && root && typeof root === 'object' && !Array.isArray(root) &&
-    ((root.tradeDate ?? root.day ?? root.date) == null ||
-     String(root.tradeDate ?? root.day ?? root.date).slice(0, 10) !== String(expect.date).slice(0, 10));
+    (!Array.isArray(root)
+      ? (root.code == null || String(root.code) !== String(expect.code))
+      : !root.some((r) => String(r?.code ?? r?.symbol ?? '') === String(expect.code)));
+  const dayBad = expect.date != null && root && typeof root === 'object' &&
+    (!Array.isArray(root)
+      ? ((root.tradeDate ?? root.day ?? root.date) == null ||
+         String(root.tradeDate ?? root.day ?? root.date).slice(0, 10) !== String(expect.date).slice(0, 10))
+      : !root.some((r) => String(r?.tradeDate ?? r?.day ?? r?.date ?? '')
+          .slice(0, 10) === String(expect.date).slice(0, 10)));
 
   let rows = [];
   let explicitRows = false;
@@ -269,8 +277,12 @@ export function boardShell(kind, payload, expect = {}) {
     "";
   const note = redactText(String(noteRaw ?? ''));
 
+  const rawRowCount = rows.length;
+  rows = rows.filter((r) => !simulatedMarker(r) && !rowRejection(r));
+  const allRowsBad = explicitRows && rawRowCount > 0 && rows.length === 0;
   let state;
   if (sim) state = 'simulated';
+  else if (allRowsBad) state = 'error';
   else if (bad) state = 'error';
   else if (identityBad) state = 'identity_mismatch';
   else if (dayBad) state = 'stale';

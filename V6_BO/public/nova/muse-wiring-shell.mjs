@@ -1,5 +1,5 @@
 import { registry } from "./muse-wiring-registry.mjs";
-import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker, rowRejection } from './muse-wiring-state.mjs';
 import {
   POOLS22,
   PATTERNS6,
@@ -423,11 +423,17 @@ export function evidenceBoard(payloadByRoute = {}, role = 'view') {
   const matchesAllowed = permissionFor(effRole ?? 'view', 'GET', matchesRoute).allow;
   const strategyAllowed = permissionFor(effRole ?? 'view', 'GET', strategyRoute).allow;
   const patternHit = (row, name) => {
+    if (rowRejection(row)) return false;
     const text = patternField(row);
     let idx = text.indexOf(name);
     while (idx >= 0) {
       const before = text.slice(Math.max(0, idx - 8), idx);
-      if (!/(非|未|不|无|没有|尚未|未形成|未达)/.test(before)) return true;
+      // batch22 H7：形态词后否定（箱体突破失败/N字反转未成立）与
+      // 疑似前缀不计数
+      const after = text.slice(idx + name.length, idx + name.length + 6);
+      if (!/(非|未|不|无|没有|尚未|未形成|未达|疑似|疑|可能|有望|冲击)/.test(before) &&
+          !/^(失败|未成立|未形成|不成立|无效|失效|落空|未确认|待确认|疑似)/.test(after))
+        return true;
       idx = text.indexOf(name, idx + name.length);
     }
     return false;
@@ -492,7 +498,7 @@ export function listView(
   if (simulatedMarker(source))
     return { rows: [], total: 0, page: 1, pages: 0, state: "simulated" };
   const cleanSource = source.filter((r) =>
-    !(r && typeof r === 'object' && simulatedMarker(r)));
+    !(r && typeof r === 'object' && (simulatedMarker(r) || rowRejection(r))));
   const filtered = filterRows(cleanSource, { query });
   const sorted = sortRows(filtered, sortKey, dir);
   const result = paginate(sorted, page, size);

@@ -81,7 +81,8 @@ test('H1 require 模式省略 accountId/id 资源一律拒绝，权威核定放�
     apply: async () => ({ ok: true, id: 'mine-h' }),
     readback: async () => ({ items: [] }) });
   assert.equal(allowed.ok, true);
-  assert.deepEqual(seen, ['victim-h', 'mine-h']);
+  // batch22 P4：authority 写前+写后复核，allowed 键被核两次
+  assert.deepEqual(seen, ['victim-h', 'mine-h', 'mine-h']);
   // paper 无 accountId 有权威核定放行；非 require 无权威也拒绝
   const c = setup({ accountAuthority: async () => true });
   const paperAuth = await c.ex.execute({ session: c.session, route: '/api/paper',

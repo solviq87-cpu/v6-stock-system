@@ -1,6 +1,6 @@
 // C类第五批：模块09复盘学习61。隔离纯函数，供主工程复用审查。
 // 口径：缺失null不填零；尾部不足窗口不算收益；防未来函数；样本按时间切分；权重防过拟合。
-import {payloadRejection} from './muse-wiring-state.mjs';
+import {payloadRejection,simulatedMarker,isNegativeBasisText} from './muse-wiring-state.mjs';
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 export const miss=r=>({value:null,kind:'missing',reason:r});
 
@@ -74,7 +74,9 @@ export function normalizeWeights(weights={}){
 }
 // 复盘证据完整性：信号日/代码/窗口/收益/数据源齐全才可入学习样本
 export function reviewEvidence(ev={}){
-  if(!ev||typeof ev!=='object'||payloadRejection(ev))return {complete:false,missing:['payload-rejected'],learnable:false};
+  if(!ev||typeof ev!=='object'||payloadRejection(ev)||simulatedMarker(ev)||
+      (typeof ev.source==='string'&&isNegativeBasisText(ev.source)))
+    return {complete:false,missing:['payload-rejected-or-simulated'],learnable:false};
   const need=['code','signalDate','window','returnPct','source'];
   const missing=need.filter(k=>ev[k]==null||ev[k]==='');
   if(!/^\d{6}$/.test(ev.code??''))missing.push('code-format');

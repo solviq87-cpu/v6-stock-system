@@ -130,23 +130,27 @@ export function strictReadbackMatch(body,back){
  if(back==null||typeof back!=='object'||businessRejection(back))return false;
  // batch21 M8：按路径核对——写入标量须在同路径（或权威集合行同字段）
  // 出现，嵌套 prefs.enabled 不被无关节点 enabled 拼凑。
- const scalars=[];
- const collect=(v,path,depth)=>{if(depth>4||!v||typeof v!=='object')return;
+ const scalars=[];let tooDeep=false;
+ const collect=(v,path,depth)=>{if(!v||typeof v!=='object')return;
+   if(depth>12){tooDeep=true;return;}
    for(const[k,val]of Object.entries(v)){
      if(k==='idempotencyKey')continue;
      if(val==null||typeof val==='object')collect(val,[...path,k],depth+1);
      else scalars.push({path:[...path,k],key:k,val});}};
  collect(body,[],0);
- if(!scalars.length)return false;
- const SKIP=new Set(['ops','history','audit','logs','log','archive','archives',
-   'snapshot','snapshots','backup','backups','cache','echo','request','previous',
-   'prev','old','stale','trash','deleted']);
+ if(tooDeep||!scalars.length)return false;
+ // batch22 H9 历史类节点词干跳过（cachedRows/historyData/oldValue/
+ // previousState 等不冒充当前回读）
+ const isHistoryKey=k=>{const nk=k.toLowerCase().replace(/[^a-z]/g,'');
+   return /^(history|cached|cache|archive|snapshot|backup|previous|prev|old|stale|trash|deleted|echo|request|audit)/.test(nk)||
+     /(history|cache|archive|snapshot|backup)$/.test(nk)||
+     ['ops','log','logs'].includes(nk);};
  const nodes=[];
- const walk=(v,path,depth)=>{if(depth>6||!v||typeof v!=='object')return;
+ const walk=(v,path,depth)=>{if(depth>12||!v||typeof v!=='object')return;
    if(simulatedMarker(v))return;
    if(!Array.isArray(v))nodes.push({node:v,path});
    for(const[k,val]of Object.entries(v)){
-     if(SKIP.has(k.toLowerCase().replace(/[^a-z]/g,'')))continue;
+     if(isHistoryKey(k))continue;
      walk(val,[...path,k],depth+1);}};
  walk(back,[],0);
  const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);

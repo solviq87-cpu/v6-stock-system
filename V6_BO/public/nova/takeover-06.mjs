@@ -4,7 +4,7 @@ const fin=v=>typeof v==='number'&&Number.isFinite(v);
 export const miss=r=>({value:null,kind:'missing',reason:r});
 import {isSensitiveKey,redactText,stripSensitive,isSensitiveScalar} from './muse-wiring-sensitive.mjs';
 import {normalizeRole} from './muse-wiring-permissions.mjs';
-import {payloadRejection} from './muse-wiring-state.mjs';
+import {payloadRejection,isTruthyFlag} from './muse-wiring-state.mjs';
 const SENSITIVE={test:k=>isSensitiveKey(k)};
 
 // 权限：角色矩阵默认拒绝，edit>view，未知角色零权限
@@ -19,6 +19,7 @@ export function rolePermission(role,action){
 // 会话过期：绝对过期+空闲超时，时间由调用方传入
 export function sessionExpired(sess={},now){
   if(!fin(now)||!fin(sess.issuedAt))return {expired:true,reason:'session-invalid'};
+  if(isTruthyFlag(sess.revoked))return {expired:true,reason:'session-revoked'};
   if(fin(sess.absoluteExpiry)&&now>=sess.absoluteExpiry)return {expired:true,reason:'absolute-expired'};
   if(sess.issuedAt>now)return{expired:true,reason:'issued-in-future'};
   if(!fin(sess.absoluteExpiry)&&!fin(sess.idleTimeoutMs))return{expired:true,reason:'expiry-missing'};

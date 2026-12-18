@@ -11,7 +11,7 @@
 // 5. 权限判定复用前端同一真源 permissionFor（白名单默认拒绝），不另抄一份口径。
 // 6. 本模块不写日志、不落存储敏感值；错误只回机器码，不回显 token/密钥/载荷。
 
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHmac, createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { normalizeRole, permissionFor } from '../public/nova/muse-wiring-permissions.mjs';
 import { createSessionTrustAuthority } from '../public/nova/muse-wiring-envelope.mjs';
 import { isTruthyFlag } from '../public/nova/muse-wiring-state.mjs';
@@ -78,6 +78,13 @@ export function createServerAuth({
 
   const sign = (payloadB64) =>
     createHmac('sha256', secretBuf).update(`${TOKEN_VERSION}.${payloadB64}`).digest();
+  // batch22 P7：吊销内存墓碑（store 落盘失败时本进程 verify/authorize
+  // 仍拒绝；跨进程靠 store 记录，集成义务）。账户清单哈希绑入 token
+  // 签名载荷，store 篡改加账户/延过期与 token 不符即拒绝。
+  const revokedSids = new Map();
+  const accountsHash = (accounts) => createHash('sha256')
+    .update(JSON.stringify(accounts == null ? null : [...accounts].sort()))
+    .digest('hex');
 
   /** 登录成功后由服务端调用：建会话（角色只存服务端）并签发 token。
    *  role 只接受 edit/view，其余抛错——未知角色不建会话。 */
@@ -102,12 +109,20 @@ export function createServerAuth({
     const sid = randomBytes(24).toString('base64url');
     const record = { sid, sub, role: r, createdAt: t, expiresAt: t + ttl, revoked: false,
       accountIds: accounts };
-    sessionStore.set(sid, record);
-    // 写后验读：store 静默 no-op 时不得签发无法吊销/核验的会话
+    try { sessionStore.set(sid, record); }
+    catch { throw new Error('server-auth: session store 写入失败，拒绝签发'); }
+    // 写后验读：store 静默 no-op/篡改账户/延过期时不得签发
     let back; try { back = sessionStore.get(sid); } catch { back = null; }
-    if (!back || back.sid !== sid || back.sub !== sub || back.role !== r)
-      throw new Error('server-auth: session store 写入未落盘，拒绝签发');
-    const payload = { sub, sid, iat: t, exp: t + ttl };
+    let backOk = false;
+    try {
+      backOk = !!back && back.sid === sid && back.sub === sub &&
+        back.role === r && back.expiresAt === t + ttl &&
+        !isTruthyFlag(back.revoked) &&
+        accountsHash(back.accountIds ?? null) === accountsHash(accounts);
+    } catch { backOk = false; }
+    if (!backOk)
+      throw new Error('server-auth: session store 写入未落盘或被篡改，拒绝签发');
+    const payload = { sub, sid, iat: t, exp: t + ttl, acct: accountsHash(accounts) };
     const payloadB64 = b64urlEncode(JSON.stringify(payload));
     const token = `${TOKEN_VERSION}.${payloadB64}.${b64urlEncode(sign(payloadB64))}`;
     return { token, session: publicSession(record) };
@@ -197,7 +212,7 @@ export function createServerAuth({
     let payload;
     try { payload = JSON.parse(payloadBuf.toString('utf8')); } catch { return invalid; }
     if (!isPlainObject(payload)) return invalid;
-    const { sub, sid, iat, exp } = payload;
+    const { sub, sid, iat, exp, acct } = payload;
     if (!validId(sub) || !validId(sid)) return invalid;
     if (!Number.isFinite(iat) || !Number.isFinite(exp) || exp <= iat) return invalid;
     if (exp - iat > maxTtlMs) return invalid; // 签发口径之外的超长 token 一律拒绝
@@ -215,15 +230,26 @@ export function createServerAuth({
       recordSid = record?.sid; recordExp = record?.expiresAt;
       recordRole = record?.role; recordAccounts = record?.accountIds;
     } catch { return invalid; }
+    if (revokedSids.has(sid)) return invalid;
     if (!record || isTruthyFlag(recordRevoked)) return invalid;
     if (recordSub !== sub || recordSid !== sid) return invalid;
     if (!Number.isFinite(recordExp) || t >= recordExp) {
       return { ok: false, reason: 'token-expired' };
     }
+    if (recordExp > exp + clockSkewMs) return invalid;
     if (normalizeRole(recordRole) === 'unknown') return invalid;
     if (recordAccounts != null && !Array.isArray(recordAccounts)) return invalid;
-    try { return { ok: true, session: publicSession(record) }; }
-    catch { return invalid; }
+    if (typeof acct === 'string') {
+      let recordHash;
+      try { recordHash = accountsHash(recordAccounts ?? null); }
+      catch { return invalid; }
+      const a = Buffer.from(acct, 'utf8'), b = Buffer.from(recordHash, 'utf8');
+      if (a.length !== b.length || !timingSafeEqual(a, b)) return invalid;
+    }
+    try {
+      return { ok: true, session: publicSession(
+        { ...record, expiresAt: Math.min(recordExp, exp) }) };
+    } catch { return invalid; }
   }
 
   /** 从请求头取 Bearer token 并验证。只认 Authorization: Bearer <token>，
@@ -248,7 +274,8 @@ export function createServerAuth({
       sessExp = session?.expiresAt; sessRevoked = session?.revoked;
       sessAccounts = session?.accountIds;
     } catch { return denyAuth; }
-    if (!session || typeof sid !== 'string' || !isIssued(session)) {
+    if (!session || typeof sid !== 'string' || revokedSids.has(sid) ||
+        !isIssued(session)) {
       return denyAuth;
     }
     // batch21 B-H1：authorize 与 executor gate 口径一致——会话快照已
@@ -289,6 +316,8 @@ export function createServerAuth({
 
   function revokeSession(sid) {
     // 无论记录是否存在/毒化，先吊销全部已签发快照（batch21 B-H1）
+    // batch22 P7：先落内存墓碑，store 写失败 verify 也不复活
+    if (typeof sid === 'string' && sid) revokedSids.set(sid, now());
     revokeIssued(sid);
     let record;
     try { record = sessionStore.get(sid); } catch { return false; }
@@ -307,7 +336,13 @@ export function createServerAuth({
     try { record = sessionStore.get(sid); } catch { return false; }
     try { if (!record || isTruthyFlag(record.revoked)) return false; }
     catch { return false; }
-    try { sessionStore.set(sid, { ...record, role: r }); } catch { return false; }
+    try { sessionStore.set(sid, { ...record, role: r }); }
+    catch {
+      // 降级落盘失败：墓碑吊销整会话 fail-closed，不以旧角色继续放行
+      if (typeof sid === 'string' && sid) revokedSids.set(sid, now());
+      revokeIssued(sid);
+      return false;
+    }
     // 角色变更同步失效全部已签发快照（含曾被淘汰者已在淘汰时吊销）
     revokeIssued(sid);
     let back; try { back = sessionStore.get(sid); } catch { return false; }
@@ -328,6 +363,8 @@ export function createServerAuth({
         revokeIssued(sid);
       }
     }
+    for (const [sid, at] of revokedSids)
+      if (t - at > maxTtlMs + clockSkewMs) revokedSids.delete(sid);
     // 顺带清理已回收的 WeakRef 登记，issuedSessions 不随调用次数增长
     for (const sid of [...issuedSessions.keys()]) liveRefs(sid);
     return removed;
