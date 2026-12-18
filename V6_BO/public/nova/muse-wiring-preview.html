@@ -37,6 +37,7 @@ import {cardShell,createCardSession,poolBoard,evidenceBoard,confirmWrite,listVie
 import {WRITE_ROUTES,planWrite,executeWrite,writeCardActions} from './muse-wiring-write.mjs';
 import {reviewBoard,sectorBoard,learningBoard,marketOverview,createSearchSession,ROLE_KEYS} from './muse-wiring-boards.mjs';
 import {diagView,fourteenView,strategy36View,evidenceUrl,paperView,scalarRows} from './muse-wiring-batch10.mjs';
+import {turnoverEvidenceView} from './muse-wiring-batch11.mjs';
 const client=createClient({onUnauthorized:()=>{meta1.textContent='未登录或授权失效（401），请先在正式入口登录';}});
 const link=createLinkage();
 pools.innerHTML=POOLS22.map(p=>`<span class="chip">${escapeHtml(p)}</span>`).join('');
@@ -172,8 +173,10 @@ b10.onclick=async()=>{const c=b10code.value.trim()||qcode.value.trim()||code.val
   }catch(e){out.push('<h3>C06 十四条件</h3><p class="miss">查询失败：'+escapeHtml(e?.message||String(e))+'</p>');}
   const role=await ensureRole();
   if(role==='edit'){
-   try{const u=dt?`/api/research/strategy36?symbol=${c}&date=${dt}`:'/api/research/strategy36';const v=strategy36View(await client.api(u));
+   try{const u=dt?`/api/research/strategy36?symbol=${c}&date=${dt}`:'/api/research/strategy36';const raw=await client.api(u);const v=strategy36View(raw);
     out.push(`<h3>C29 36规则 目录${v.catalogCount}条 · 判定${v.evaluations.length}条（${escapeHtml(String(v.tradeDate??'未选日'))}）</h3>`+v.evaluations.map(e=>`<p>${escapeHtml(String(e.name??e.id??'—'))}：${e.label} 缺证=${escapeHtml(String(e.missing??'—'))}</p>`).join(''));
+    const tv=turnoverEvidenceView(raw,{code:c,date:dt||v.tradeDate,role:'editor'});
+    out.push(`<h3>C29 换手证据 [${tv.state}] ${escapeHtml(tv.label)}</h3><p>满足=${tv.satisfiedCount??'—'} 待判=${tv.pendingCount??'—'} 成交股数=${tv.volumeShares??'—'} 流通股本=${tv.floatShares??'—'} 复算换手=${tv.turnoverCalc??'—'}（${escapeHtml(tv.turnoverCalcNote||'')}）只读无编辑入口${tv.importAction?'；证据导入须显式转原实验台':''}</p>`+(tv.turnoverEvidence||[]).map(x=>`<p>${escapeHtml(String(x.field??'—'))}：值=${escapeHtml(String(x.value??'—'))} 阈值=${escapeHtml(String(x.threshold??'—'))} ${x.excluded?'已排除（'+escapeHtml(x.exclusionReason)+'）':x.pass===true?'满足':x.pass===false?'未满足':'待判'}</p>`).join(''));
    }catch(e){out.push('<h3>C29 36规则</h3><p class="miss">查询失败：'+escapeHtml(e?.message||String(e))+'</p>');}
    for(const mode of ['templates','evidence-gaps','signals']){
      const ev=evidenceUrl(mode,c,dt);
