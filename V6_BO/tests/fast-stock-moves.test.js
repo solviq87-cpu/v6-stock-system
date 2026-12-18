@@ -1,12 +1,78 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {createFastStockMoves}=require('../src/core/fast-stock-moves');
+const {createFastStockMoves,withNativeTicks}=require('../src/core/fast-stock-moves');
 const at=time=>Date.parse('2026-11-20T'+time+'+08:00');
 const row=(quoteAt,price,overrides={})=>({code:'600519',name:'样本股',price,quoteAt,receivedAt:quoteAt+200,
  quoteSource:'tencent',quoteMode:'public-live-unverified',canTrade:true,...overrides});
 const base=at('10:00:00');
 const codes=['600519','000858'];
+
+test('native fields retain their exact focused quote and original clock without entering saved moves',()=>{
+ const observe=createFastStockMoves();
+ const original=row(base,10,{quoteSource:'eastmoney',priceBasis:'unadjusted',speed:0,volumeRatio:0,fiveMinuteChangePct:-1.2});
+ const moves=observe(codes,[original],base+500);
+ assert.equal(JSON.stringify(moves).includes('nativeTicks'),false);
+ assert.equal(withNativeTicks({...moves},base+500,true).nativeTicks,undefined);
+ assert.equal(withNativeTicks(moves,base+499,true).nativeTicks,undefined);
+ assert.equal(withNativeTicks(moves,base+500,false).nativeTicks,undefined);
+ assert.equal(withNativeTicks(moves,base+15001,true).nativeTicks,undefined);
+ const [native]=withNativeTicks(moves,base+15000,true).nativeTicks;
+ assert.deepEqual([native.price,native.quoteAt,native.receivedAt,native.quoteSource],[10,base,base+200,'eastmoney']);
+ assert.match(native.quoteRecordId,/^[a-f0-9]{64}$/);
+ assert.deepEqual(Object.values(native.sourceFields).map(f=>[f.field,f.value]),[['f22',0],['f11',-1.2],['f10',0]]);
+ for(const field of Object.values(native.sourceFields)){
+  assert.equal(field.priceRecordId,native.quoteRecordId);
+  assert.equal(field.recordId,native.quoteRecordId);
+  assert.equal(field.canTrade,false);assert.equal(field.canNotify,false);
+ }
+ assert.equal(native.canTrade,false);assert.equal(native.canNotify,false);
+ native.sourceFields.speed.value=99;
+ assert.equal(withNativeTicks(moves,base+1000,true).nativeTicks[0].sourceFields.speed.value,0);
+ const close=at('11:30:00');
+ const last=observe(codes,[{...original,quoteAt:close-1000,receivedAt:close-800}],close-600);
+ assert.equal(withNativeTicks(last,close-1,true).nativeTicks.length,1);
+ assert.equal(withNativeTicks(last,close,true).nativeTicks,undefined);
+});
+
+test('native fields reject stale, unauthorized, disputed, dropped or regressing focused quotes',()=>{
+ const observe=createFastStockMoves();
+ const q=(quoteAt,speed=3,extra={})=>row(quoteAt,10,{quoteSource:'eastmoney',priceBasis:'unadjusted',speed,...extra});
+ const project=(symbols,rows,now,options)=>withNativeTicks(observe(symbols,rows,now,options),now,true).nativeTicks;
+ const first=q(base);
+ assert.equal(project(codes,[first],base+500)[0].sourceFields.speed.value,3);
+ assert.equal(project(codes,[first],base+1000).length,1,'the identical original receipt may be read again');
+ assert.equal(project(codes,[{...first,receivedAt:base+1100}],base+1200),undefined);
+ assert.equal(project(codes,[first],base+1300),undefined,'a conflicting repeat cannot be restored');
+ assert.equal(project(codes,[q(base+5000)],base+5500).length,1);
+ assert.equal(project(codes,[q(base+3000)],base+5600),undefined);
+ assert.equal(project([],[],base+5700),undefined);
+ assert.equal(project(codes,[q(base+5000)],base+5800),undefined);
+ assert.equal(project(codes,[q(base+6000,3,{canNotify:false})],base+6500),undefined);
+ assert.equal(project(codes,[q(base+7000,3,{sourceConflict:true})],base+7500),undefined);
+ assert.equal(project(codes,[q(base+7000)],base+7600),undefined);
+ assert.equal(project(codes,[q(base+8000),q(base+8000,4)],base+8500),undefined);
+ assert.equal(project(codes,[q(base+8000)],base+8600),undefined);
+ assert.equal(project(codes,[q(base+9000)],base+24001),undefined);
+ assert.equal(project(codes,[q(base+25000,3,{quoteSource:'tencent'})],base+25500),undefined);
+ assert.equal(project(codes,[q(base+26000)],base+26500).length,1);
+});
+
+test('a focused quote with a witnessed same-tick supplement keeps both original receipt identifiers',()=>{
+ const {supplementQuoteFields,quoteRecordId}=require('../src/core/quote-observation-view');
+ const price=row(base,10,{priceBasis:'unadjusted'});
+ const supplement={...price,quoteSource:'eastmoney',receivedAt:base+300,speed:0,fiveMinuteChangePct:0};
+ const now=base+500,merged=supplementQuoteFields(price,supplement,now);
+ const read=row=>withNativeTicks(createFastStockMoves()(codes,[row],now),now,true).nativeTicks;
+ const tick=read(merged)[0];
+ assert.equal(tick.quoteSource,'tencent');
+ assert.equal(tick.quoteRecordId,quoteRecordId(price));
+ for(const field of Object.values(tick.sourceFields)){
+  assert.equal(field.value,0);assert.equal(field.priceRecordId,quoteRecordId(price));
+  assert.equal(field.recordId,quoteRecordId(supplement));assert.equal(field.supplemented,true);
+ }
+ assert.equal(read({...merged,receivedAt:base+400}),undefined,'receiving a different price row does not rebind proof');
+});
 
 test('重点股在完整一分钟之前可显示涨速线索和真实覆盖',()=>{
  const observe=createFastStockMoves();

@@ -1,13 +1,39 @@
 'use strict';
 
 const {producerMs:TARGET_MS}=require('./refresh-cadence').REFRESH_LAYERS.focus;
-const {QUOTE_NOTIFY_MAX_AGE_MS,quoteUseEligibility,quoteRecordId,retainableQuote}=require('./quote-observation-view');
+const {QUOTE_NOTIFY_MAX_AGE_MS,quoteUseEligibility,quoteRecordId,retainableQuote,providerQuoteEvidence}=require('./quote-observation-view');
 const {aShareCalendarDate}=require('./a-share-calendar');
+const {chinaMarketWindowHint}=require('./market-snapshot-quote-time');
 const WINDOW_MS=60000;
 const FIVE_MINUTES_MS=5*WINDOW_MS;
 const MIN_GAP_MS=5000;
 const THRESHOLD_PCT=1;
 const RECENT_MS=180000;
+const nativeByResult=new WeakMap();
+
+function nativeTick(row,now){
+ const quoteRecord=quoteRecordId(row);
+ if(!quoteRecord)return null;
+ const sourceFields={};
+ for(const key of ['speed','fiveMinuteChangePct','volumeRatio']){
+  const proof=providerQuoteEvidence(row,key,now);
+  if(proof)sourceFields[key]={...proof,canTrade:false,canNotify:false};
+ }
+ if(!Object.keys(sourceFields).length)return null;
+ const {code,quoteAt,receivedAt,price,priceBasis,quoteSource}=row;
+ return {code,quoteAt,receivedAt,price,priceBasis,quoteSource,quoteRecordId:quoteRecord,sourceFields,canTrade:false,canNotify:false};
+}
+
+function withNativeTicks(result,now,trading){
+ const rows=nativeByResult.get(result);
+ if(!rows||trading!==true||!Number.isSafeInteger(now)||now<result.checkedAt||
+    aShareCalendarDate(now)!==result.tradeDate)return result;
+ const session=chinaMarketWindowHint(now);
+ if(!session.continuousTradingWindowHint)return result;
+ const nativeTicks=rows.filter(row=>now-row.quoteAt<=QUOTE_NOTIFY_MAX_AGE_MS&&
+  chinaMarketWindowHint(row.quoteAt).window===session.window);
+ return nativeTicks.length?{...result,nativeTicks:structuredClone(nativeTicks)}:result;
+}
 
 // An exact one-minute return and a rise from a local low answer different
 // questions. Never time-scale a shorter move or substitute a daily return.
@@ -46,14 +72,15 @@ const disputeKey=({code,quoteSource,quoteAt})=>typeof code==='string'&&typeof qu
  Number.isSafeInteger(quoteAt)?JSON.stringify([code,quoteSource,quoteAt]):null;
 
 function createFastStockMoves(){
- const history=new Map(),recent=new Map(),sessions=new Map(),disputed=new Map();
- let day='',lastCheckedAt=null;
+ const history=new Map(),recent=new Map(),sessions=new Map(),disputed=new Map(),nativeClocks=new Map();
+ let day='',lastCheckedAt=null,previousResult;
  function observe(codes,rows,now,{startedAt=now,failed=false,rejected:upstream=null,conflictTicks=[]}={}){
+  nativeByResult.delete(previousResult);
   const phase=phaseAt(now),tradeDate=aShareCalendarDate(now),observations=new Map(),seen=new Set(),duplicates=new Set();
-  const requested=new Set(codes),items=[],minuteSpeeds=[],fiveMinuteReturns=[];
+  const requested=new Set(codes),items=[],minuteSpeeds=[],fiveMinuteReturns=[],nativeTicks=[];
   // A regressed local clock cannot retain observations or counts from its future.
   if(day!==tradeDate||lastCheckedAt!==null&&now<lastCheckedAt){
-   history.clear();recent.clear();sessions.clear();disputed.clear();day=tradeDate;
+   history.clear();recent.clear();sessions.clear();disputed.clear();nativeClocks.clear();day=tradeDate;
   }
   // Keep only disputed original ticks that can still be replayed as fresh.
   // A new receipt cannot extend this lifetime, even when a symbol left the plan.
@@ -64,7 +91,7 @@ function createFastStockMoves(){
    aShareCalendarDate(lastCheckedAt)===tradeDate&&phaseAt(lastCheckedAt)===phase?now-lastCheckedAt:null;
   const cadence={targetMs:TARGET_MS,intervalMs,retractedClues:0,noRow:0,duplicate:0,conflict:0,invalid:0,
    staleAtReceipt:0,expiredWaiting:0,overAge:0,unchanged:0,longInterval:0,withinTarget:0,unpaired:0};
-  const rejected=new Map();
+  const rejected=new Map(),nativeConflicts=new Map();
   lastCheckedAt=now;
   let comparable=0;
   function rememberDispute(row){
@@ -72,6 +99,11 @@ function createFastStockMoves(){
    if(key&&row.quoteAt>0&&now>=row.quoteAt&&
       now-row.quoteAt<=QUOTE_NOTIFY_MAX_AGE_MS&&phaseAt(row.quoteAt)===phase&&
       row.quoteSource.trim())disputed.set(key,row.quoteAt);
+  }
+  function rejectNativeClock(row){
+   if(Number.isSafeInteger(row.quoteAt)&&row.quoteAt>0&&row.quoteAt<=now&&
+      now-row.quoteAt<=QUOTE_NOTIFY_MAX_AGE_MS&&phaseAt(row.quoteAt)===phase)
+    nativeConflicts.set(row.code,Math.max(row.quoteAt,nativeConflicts.get(row.code)??0));
   }
   function invalidate(row,proof){
    // An exact-source correction to either endpoint invalidates that clue.
@@ -96,6 +128,7 @@ function createFastStockMoves(){
    if(requested.has(tick?.code)&&Number.isSafeInteger(tick.quoteAt)&&tick.quoteAt<=now){
     rememberDispute(tick);
     invalidate(tick,null);
+    rejectNativeClock(tick);
    }
   }
   if(phase)for(const row of rows){
@@ -105,17 +138,29 @@ function createFastStockMoves(){
    if(seen.has(row.code)){
     duplicates.add(row.code);
     const first=observations.get(row.code);
+    if(first)rejectNativeClock(first);
+    if(proof.canNotify||proof.missingReason==='conflicting-quote-evidence')rejectNativeClock(row);
     if(first&&proof.canNotify&&first.quoteAt===row.quoteAt&&first.quoteSource===row.quoteSource&&
        first.priceBasis===row.priceBasis&&first.price!==row.price)rememberDispute(row);
     continue;
    }
    seen.add(row.code);
-   if(disputed.has(disputeKey(row))||proof.missingReason==='conflicting-quote-evidence')rejected.set(row.code,'conflict');
+   if(disputed.has(disputeKey(row))||proof.missingReason==='conflicting-quote-evidence'){
+    rejected.set(row.code,'conflict');
+    rejectNativeClock(row);
+   }
    else if(proof.canNotify&&proof.tradeDate===tradeDate&&phaseAt(proof.quoteAt)===phase)observations.set(row.code,row);
    else if(proof.missingReason==='stale-original-time'&&proof.receivedAt!=null&&proof.quoteAt!=null)
     rejected.set(row.code,proof.receivedAt-proof.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS?'staleAtReceipt':'expiredWaiting');
   }
   for(const code of duplicates)observations.delete(code);
+  const nativeSession=chinaMarketWindowHint(now);
+  for(const [code,prior] of nativeClocks){
+   if(now-prior.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS)nativeClocks.delete(code);
+   else if(failed||!observations.has(code))prior.active=false;
+  }
+  for(const [code,quoteAt] of nativeConflicts)if(quoteAt>=(nativeClocks.get(code)?.quoteAt??0))
+   nativeClocks.set(code,{quoteAt,signature:null,active:false});
   if(phase)for(const code of requested)if(!observations.has(code)){
    const prior=upstream?.get(code);
    const reason=duplicates.has(code)?'duplicate':rejected.get(code)||
@@ -126,6 +171,19 @@ function createFastStockMoves(){
   const agesBySource=new Map();
   for(const [code,row] of observations){
    const {quoteAt,price,quoteSource}=row;
+   if(nativeSession.continuousTradingWindowHint&&chinaMarketWindowHint(quoteAt).window===nativeSession.window){
+    const prior=nativeClocks.get(code);
+    const allowed=!failed&&upstream?.get(code)!=='conflict';
+    const tick=allowed&&nativeTick(row,now);
+    const signature=tick?JSON.stringify(tick):null;
+    // Repeats can display the identical original receipt only. A changed
+    // receipt, conflict or missed round cannot reopen the same source clock.
+    const active=allowed&&(!prior||quoteAt>prior.quoteAt||
+     quoteAt===prior.quoteAt&&prior.active&&signature===prior.signature);
+    if(!prior||quoteAt>=prior.quoteAt)nativeClocks.set(code,{quoteAt,signature,active});
+    else prior.active=false;
+    if(active&&tick)nativeTicks.push(tick);
+   }
    if(!agesBySource.has(quoteSource))agesBySource.set(quoteSource,[]);
    agesBySource.get(quoteSource).push(now-quoteAt);
    const recorded=history.get(code),latest=recorded?.points.at(-1);
@@ -193,9 +251,12 @@ function createFastStockMoves(){
    return {source,observed:ages.length,medianAgeMs:ages[Math.ceil(ages.length*0.5)-1],
     p95AgeMs:ages[Math.ceil(ages.length*0.95)-1]};
   });
-  return {tradeDate,phase,minuteSpeeds,fiveMinuteReturns,cadence:phase?cadence:null,checkedAt:now,requested:requested.size,observed:observations.size,comparable,
+  const result={tradeDate,phase,minuteSpeeds,fiveMinuteReturns,cadence:phase?cadence:null,checkedAt:now,requested:requested.size,observed:observations.size,comparable,
    count:items.length,items:items.slice(0,20),recentItems,sources,fetchMs:Math.max(0,now-startedAt),
    failed,sessionTotals:[...sessions.values()],windowSeconds:WINDOW_MS/1000,thresholdPct:THRESHOLD_PCT};
+  if(nativeTicks.length)nativeByResult.set(result,nativeTicks);
+  previousResult=result;
+  return result;
  }
  // Compare before the provider reduces a batch to its latest tick. The
  // caller receives a boolean only. A late packet may disprove an endpoint,
@@ -215,4 +276,4 @@ function createFastStockMoves(){
  return observe;
 }
 
-module.exports={createFastStockMoves};
+module.exports={createFastStockMoves,withNativeTicks};

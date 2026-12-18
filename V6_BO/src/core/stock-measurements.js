@@ -34,6 +34,20 @@ function contaminated(row,code,now){
 function hasPrices(row){
  return [row.open,row.close,row.high,row.low].every(positive)&&row.low<=Math.min(row.open,row.close)&&row.high>=Math.max(row.open,row.close);
 }
+function quoteAmplitude(high,low,preClose){
+ // Use the decimals carried by the quote. Subtracting binary floats can
+ // move an exact half below the six-place rounding boundary.
+ const parts=[high,low,preClose].map(value=>{
+  const [mantissa,exponent='0']=String(value).split('e');
+  const [whole,fraction='']=mantissa.split('.');
+  return {digits:BigInt(whole+fraction),power:Number(exponent)-fraction.length};
+ });
+ const power=Math.min(...parts.map(part=>part.power));
+ const [upper,lower,base]=parts.map(part=>part.digits*10n**BigInt(part.power-power));
+ const millionths=((upper-lower)*200000000n+base)/(2n*base);
+ const percent=Number(`${millionths}e-6`);
+ return finite(percent)?percent:null;
+}
 // Diagnostic only. A reported turnover may have been rounded at the
 // supplier. Never infer more precision or replace it with close * shares.
 function amountRangeStatus(row,shares,yuan){
@@ -56,7 +70,7 @@ function quoteNumbers(row){
   price,pct:finite(row.pct)?row.pct:null,preClose,change:price&&preClose?rounded(price-preClose):null,
   amplitudePct:price&&preClose&&positive(row.low)&&positive(row.high)&&
    row.low<=price&&row.high>=price&&(!positive(row.open)||row.open>=row.low&&row.open<=row.high)
-   ?rounded((row.high-row.low)*100/preClose):null,
+   ?quoteAmplitude(row.high,row.low,preClose):null,
   open:positive(row.open)?row.open:null,high:positive(row.high)?row.high:null,low:positive(row.low)?row.low:null,
   turnover:quantity(row.turnover),floatCap:quantity(row.floatCap),mktcap:quantity(row.mktcap)};
 }
@@ -288,12 +302,15 @@ function chartSeries(history,{period='day',code,session,now=Date.now(),end=''}={
   };
   const previous=bars.at(-1);
   if(previous&&(!prev||key(prev)!==key(previous.date)))complete.length=0;
-  // TX caches used zero placeholders for change and range. Legacy THS
-  // ranges divide by the low. Derive comparable chart fields from the
-  // adjacent settled qfq session only, before slicing a page for the UI.
-  if(period==='day'&&['tx','ths'].includes(history.src)){
+  // Derive chart measurements from the adjacent settled qfq session.
+  // Keep Eastmoney's provider fields alongside the chart's calculation.
+  if(period==='day'&&['em','tx','ths'].includes(history.src)){
    const prior=validPrices&&closed&&previous?.periodComplete&&previous.date===prev&&
     hasPrices(previous)?previous.close:null;
+   if(history.src==='em'){
+    const {chg,pct,amp}=final;
+    candle.reportedDailyChange={chg:finite(chg)?chg:null,pct:finite(pct)?pct:null,amp:finite(amp)?amp:null};
+   }
    Object.assign(candle,{
     adjustedPreviousClose:prior,changeBasis:'qfq-adjacent-session',
     chg:prior?rounded(candle.close-prior):null,

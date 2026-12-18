@@ -86,6 +86,7 @@ test('real server projection preserves legacy next-plan fields while using raw e
    if(id==='./src/core/live-fourteen-evidence')return gate;
    if(id==='./src/core/recommendation-evidence-review')return require('../src/core/recommendation-evidence-review');
    if(id==='./src/core/recommendation-board-risk')return require('../src/core/recommendation-board-risk');
+   if(['./src/core/quote-observation-view','./src/core/a-share-calendar','./src/core/limit-reason-evidence'].includes(id))return require('.'+id);
    assert.fail('unexpected projection dependency: '+id);
   }};
  // The production projection now preserves the original quote through this
@@ -132,18 +133,33 @@ test('real server projection preserves legacy next-plan fields while using raw e
  clock=now;boundary=null;overrideReceipt=null;
  deps._klineReadMeta.set(code,meta({cacheLayer:'held-after-source-failure'}));
  await f.computeMyRules(120);assert.equal(S.myrules,previous);assert.equal(marks.at(-1),'held');
- // A later same-code source can supply the existing funds fallback, but must
- // not lend its quote time/source to the price copied from the older pool row.
+ // A later same-code source must not lend funds or quote identity to an older pool row.
  S.stocks=[{code,name:'同股较新快照',price:11,quoteAt:now,receivedAt:now,quoteSource:'eastmoney',mainInflow:5e7}];
  const missingClock=f.nextPlanUniverse()[0];
  assert.equal(missingClock.quoteAt,null);assert.equal(missingClock.quoteSource,null);
  assert.equal(missingClock.receivedAt,original.receivedAt);assert.equal(missingClock.price,original.price);
  assert.deepEqual(missingClock.fourteenRaw,original);
+ assert.equal(missingClock.planFunds,null);
  const dated={...original,quoteAt:at('15:00:00'),quoteSource:'eastmoney'};S.ztPool=[dated];
  const datedProjection=f.nextPlanUniverse()[0];
  assert.equal(datedProjection.quoteAt,dated.quoteAt);assert.equal(datedProjection.quoteSource,dated.quoteSource);
  assert.equal(datedProjection.receivedAt,dated.receivedAt);assert.notEqual(datedProjection.quoteAt,dated.receivedAt);
  assert.notEqual(datedProjection.quoteAt,now);assert.deepEqual(datedProjection.fourteenRaw,dated);
+ const closing={...dated,priceBasis:'unadjusted',receivedAt:at('15:00:02')};
+ const measured={...closing,mainInflow:0,mainPct:0,fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',
+  fundsUnit:'CNY',fundsSourceTimestamp:closing.quoteAt,fundsRetrievedAt:closing.receivedAt};
+ S.ztPool=[closing];S.stocks=[measured];
+ assert.equal(f.nextPlanUniverse()[0].planFunds.amount,0);
+ for(const change of [{quoteAt:at('15:00:01')},{price:10.01},{fundsSourceTimestamp:null},{fundsRetrievedAt:at('15:00:16')},
+  {fundsConflict:true},{fundsSource:'ths',fundsMethod:'vendor-active-order-estimate'}]){
+  S.stocks=[{...measured,...change}];
+  assert.equal(f.nextPlanUniverse()[0].planFunds,null,JSON.stringify(change));
+ }
+ S.stocks=[{...measured,mainInflow:1e7,mainPct:4}];
+ S.ztPool=[measured];
+ assert.equal(f.nextPlanUniverse()[0].planFunds,null,'same-tick disagreement cannot replace a real zero');
+ S.ztPool=[{...closing,fundsRetracted:true}];
+ assert.equal(f.nextPlanUniverse()[0].planFunds,null,'same-tick fallback cannot revive a withdrawn receipt');
 });
 
 test('explicit imported, artificial or conflicting pool receipts never restore the exclusion gate',()=>{

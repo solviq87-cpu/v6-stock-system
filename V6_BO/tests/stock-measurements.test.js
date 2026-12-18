@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {stockMeasurements,latestQuote,tradingMinutes,chartSeries}=require('../src/core/stock-measurements');
+const {stockMeasurements,latestQuote,tradingMinutes,chartSeries,quoteNumbers}=require('../src/core/stock-measurements');
 const {quoteMeasureFields}=require('../src/core/quote-observation-view');
 const {computeLevels}=require('../analysis');
 const {dashboardView}=require('../src/core/dashboard-view');
@@ -29,6 +29,19 @@ test('volume conversion follows the explicit unit, never ticker size or a missin
   ['万股',123],['万手',1.23],['亿股',0.0123]])assert.equal(quoteMeasureFields({volume,volumeUnit}).volumeShares,1230000);
  for(const row of [{volume:10},{volume:1,volumeUnit:'lots',sharesPerLot:10},
   {volume:1,volumeUnit:'lots',volumeShares:1},{volume:-1,volumeUnit:'shares'}])assert.equal(quoteMeasureFields(row).volumeShares,null);
+});
+test('quote amplitude rounds from the supplied decimals without losing a half or overflowing intermediate arithmetic',()=>{
+ const quote={price:5.12,preClose:5.12,open:5.12,low:5.12,high:5.13,priceBasis:'unadjusted'};
+ const read=patch=>quoteNumbers({...quote,...patch}).amplitudePct;
+ assert.equal(read({}),0.195313);
+ assert.equal(read({high:5.12}),0);
+ assert.equal(read({low:0}),null);
+ assert.equal(read({preClose:null}),null);
+ assert.equal(read({open:5.14}),null);
+ assert.equal(read({price:1e-8,preClose:1e-8,open:1e-8,low:1e-8,high:1.125e-8}),12.5);
+ assert.equal(read({price:1e307,preClose:1e307,open:1e307,low:1e307,high:1e308}),900);
+ assert.equal(read({price:1,preClose:1,open:1,low:1,high:1e306}),1e308);
+ assert.equal(read({price:1,preClose:Number.MIN_VALUE,open:1,low:1,high:1e308}),null);
 });
 test('two active sessions, fractional minutes, lunch and close depend on original tick time',()=>{
  for(const [time,want] of [['09:25:00',0],['09:30:00',0],['09:30:30',0.5],['10:00:00',30],['11:30:00',120],
@@ -225,17 +238,27 @@ test('a dated analysis bar retains its own price without creating a current tick
  h.rows.at(-1).date='2026-11-17';assert.equal(read().price,null);
 });
 
-test('TX and THS chart change and range use only consecutive settled qfq bars, with genuine zero distinct from unknown',()=>{
- for(const src of ['tx','ths']){
+test('chart change and range across providers use only consecutive settled qfq bars, preserving the Eastmoney report',()=>{
+ for(const src of ['em','tx','ths']){
   const h=series('2026-11-09','2026-11-13');h.src=src;
   h.rows.forEach(r=>Object.assign(r,{amp:0,chg:0,pct:0,close:10,open:10,high:11,low:9}));
   h.rows[1].close=10.25;
+  h.rows[3].pct=null;
   h.rows.splice(2,1);
   const rows=chartSeries(h,{session,now,code:h.code}).rows;
   assert.deepEqual(rows.map(r=>[r.adjustedPreviousClose,r.chg,r.pct,r.amp]),
    [[null,null,null,null],[10,0.25,2.5,20],[null,null,null,null],[10,0,0,20]]);
-  assert.equal(h.rows[1].chg,0);
+  assert.deepEqual(rows[1].reportedDailyChange,src==='em'?{chg:0,pct:0,amp:0}:undefined);
+  assert.deepEqual(rows[2].reportedDailyChange,src==='em'?{chg:0,pct:null,amp:0}:undefined);
+  assert.deepEqual([h.rows[1].chg,h.rows[1].pct,h.rows[1].amp],[0,0,0]);
  }
+});
+test('provisional Eastmoney bars retain their report without a settled comparison',()=>{
+ const h=series('2026-11-13',day);
+ Object.assign(h.rows.at(-1),{chg:.1,pct:1,amp:2});
+ const view=chartSeries(h,{session,now,code:h.code}).rows.at(-1);
+ assert.deepEqual([view.periodComplete,view.adjustedPreviousClose,view.chg,view.pct,view.amp],[false,null,null,null,null]);
+ assert.deepEqual(view.reportedDailyChange,{chg:.1,pct:1,amp:2});
 });
 test('2026-10-26 000001 range at the exact half basis point rounds to 1.88%',()=>{
  const h=series('2026-10-23','2026-10-26');h.src='tx';h.code='000001';

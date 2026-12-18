@@ -256,8 +256,9 @@ test('Eastmoney pool distinguishes missing, invalid, zero, window and continuous
 
 test('incomplete board height cannot become first, drive Top 5 or assign relative roles',()=>{
  const a={sector:'银行',code:'600000',limitUpCount:2,amount:500},b={sector:'银行',code:'601000',limitUpCount:null,amount:1000};
- const S={ztPool:[a,b,{sector:'电力',code:'600001',limitUpCount:1}],ztBySector:{银行:[a,b]},ztDay:'20261217',stocks:[]};
- const c=vm.createContext({S,GEO_BOARD_RE:/^地域$/,fundsNumber:v=>v,themeKeyOf:r=>r.sector});
+ const S={ztPool:[a,b,{sector:'电力',code:'600001',limitUpCount:1}],ztBySector:{银行:[a,b]},ztDay:'20261116',stocks:[]};
+ const c=vm.createContext({S,Date:Clock,require:require('node:module').createRequire(path.join(root,'server.js')),
+  GEO_BOARD_RE:/^地域$/,fundsNumber:v=>v,themeKeyOf:r=>r.sector});
  vm.runInContext(['boardHeight','computeMainline','isMainlineStock','classifySectorRoles','buildZTRoleMap','themeStrengthOf','themePersistOf'].map(n=>fn(server,n)).join('\n'),c);
  for(const patch of [{limitUpCount:null},{limitUpCount:2,streakCont:false},{limitUpCount:'1'},{limitUpCount:-1},{limitUpCount:1.5}]){
   Object.assign(b,{streakCont:true},patch);
@@ -277,6 +278,11 @@ test('incomplete board height cannot become first, drive Top 5 or assign relativ
  S.stocks=[{code:a.code,mainInflow:1e8},{code:b.code,mainInflow:null}];
  assert.equal(c.themeStrengthOf(a).inflowSum,null);
  S.stocks[1].mainInflow=-1e8;
+ assert.equal(c.themeStrengthOf(a).inflowSum,null);
+ const proof={price:10,quoteAt:now-1000,receivedAt:now,quoteSource:'eastmoney',priceBasis:'unadjusted',
+  fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',
+  fundsSourceTimestamp:now-1000,fundsRetrievedAt:now};
+ S.stocks=S.stocks.map(row=>({...row,...proof}));
  assert.equal(c.themeStrengthOf(a).inflowSum,0);
  S.stocks[1].fundsConflict=true;
  assert.equal(c.themeStrengthOf(a).inflowSum,null);
@@ -284,6 +290,43 @@ test('incomplete board height cannot become first, drive Top 5 or assign relativ
  assert.equal(complete.items[0].maxLb,2);assert.equal(c.classifySectorRoles([a,b]).leader,a);
  assert.equal(c.themePersistOf('银行').score,25);
  assert.equal(c.classifySectorRoles([a,{...b,limitUpCount:0,strong:true}]).leader,a);
+});
+test('untimed or conflicting order-size data cannot cross the original mainline admission threshold',()=>{
+ const ztPool=[0,1,2,3].map(i=>({code:String(600001+i),sector:'银行',limitUpCount:i?1:3}));
+ const proof={price:10,quoteAt:now-600000,receivedAt:now-5000,quoteSource:'eastmoney',priceBasis:'unadjusted',
+  fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',
+  fundsSourceTimestamp:now-600000,fundsRetrievedAt:now-5000,mainInflow:12500000};
+ const rows=ztPool.map(({code})=>({code,...proof}));
+ const S={ztPool,ztDay:'20261116',stocks:rows};
+ let clock=now;
+ const DateFixture=class extends Date{static now(){return clock;}};
+ const c=vm.createContext({S,Date:DateFixture,require:require('node:module').createRequire(path.join(root,'server.js')),themeKeyOf:r=>r.sector});
+ vm.runInContext(['boardHeight','isMainlineStock','classifySectorRoles','themeStrengthOf'].map(n=>fn(server,n)).join('\n'),c);
+ const first=ztPool[0];
+ const verify=(sum,score,allowed)=>{
+  const strength=c.themeStrengthOf(first);
+  assert.equal(strength.inflowSum,sum);
+  assert.equal(strength.score,score);
+  assert.equal(c.isMainlineStock(first,strength).ok,allowed);
+ };
+ verify(5e7,40,true);
+ for(const patch of [{fundsSourceTimestamp:null},{fundsConflict:true},{symbol:'600999'},
+  {fundsMethod:'vendor-active-order-estimate',fundsSource:'ths'},
+  {quoteAt:now-600001,fundsSourceTimestamp:now-600001}]){
+  S.stocks=[...rows.slice(0,-1),{...rows.at(-1),...patch}];
+  verify(null,36,false);
+ }
+ S.stocks=[...rows,rows[0]];
+ verify(null,36,false);
+ S.stocks=rows;S.ztDay='20261113';
+ verify(null,36,false);
+ const close=Date.parse('2026-11-16T15:00:00+08:00');
+ clock=close+3600000;S.ztDay='20261116';
+ S.stocks=rows.map(row=>({...row,quoteAt:close,receivedAt:close+1000,fundsSourceTimestamp:close,
+  fundsRetrievedAt:close+1000,quoteFreshness:'stale'}));
+ verify(null,36,false);
+ assert.equal(c.themeStrengthOf(first,{closedDay:'2026-11-16'}).inflowSum,5e7);
+ assert.equal(c.themeStrengthOf(first,{closedDay:'2026-11-13'}).inflowSum,null);
 });
 test('a stale day probe cannot replace newer strategy or review rows even after enrichment',async()=>{
  const rows=[{code:'600000',src:'em',tradeDate:'2026-11-13',sourceTradeDate:'2026-11-13',receivedAt:now-1000}];

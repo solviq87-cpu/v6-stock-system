@@ -53,6 +53,8 @@ const catalog=[
 ["C40", "证据工作台与深度研究", "提供代码、日期和实际模式，区分长任务超时和查无证据，确认回包归属后展示", "量化研究/工作台"]
 ];
 let state={},request=0,query=0,chartTurn=0,series=null,current='',selectedPool='limits',origin=null;
+let fastMoveFrame=null;
+const fastMovePanels=new WeakMap();
 const periods={day:'日',month:'月',year:'年'};
 Object.assign(window,{navStack:[],kZoom:0,kPeriod:'day',kMAoff:{},go,goBack,openSearch,closeSearch,renderSearch,
  clearSearch(){ $('#searchInput').value='';renderSearch('') },
@@ -87,6 +89,14 @@ function refreshQuoteLabels(){
    node.textContent='历史观察 · 非实时';node.removeAttribute('data-minute-speed-expiry');
   }else deadlines.push(end);
  }
+ for(const node of document.querySelectorAll('[data-native-speed-expiry]')){
+  const end=Number(node.dataset.nativeSpeedExpiry);
+  if(now>=end||now<Number(node.dataset.nativeSpeedOrigin)){
+   node.hidden=true;node.removeAttribute('data-native-speed-expiry');
+   const panel=node.closest('[data-native-speed-panel]');
+   if(panel&&!panel.querySelector('[data-native-speed-expiry]'))panel.hidden=true;
+  }else deadlines.push(end);
+ }
  quoteExpiry.watch(deadlines);
 }
 function observationStatus(q,disputed){
@@ -97,6 +107,8 @@ function observationStatus(q,disputed){
     q.tradeDate===stamp(now).slice(0,10)&&q.tradeDate===stamp(q.quoteAt).slice(0,10)&&q.price>0&&Number.isFinite(q.price)&&
     q.canTrade===false&&q.canNotify===false)
    return '<span data-base-expiry="'+(q.baseUntil+1)+'" data-base-origin="'+q.receivedAt+'">10 分钟基础观察 · 即时判断须定向复取</span>';
+ if(q?.quoteStatus==='stale'&&q.missingReason==='stale-original-time')return '暂无有效报价 · 已超出实时有效期';
+ if(q?.quoteStatus==='unknown'&&q.missingReason==='observation-only-source')return '暂无有效报价 · 原始记录仅供观察';
  if(q?.quoteStatus!=='recent-unverified'||q.missingReason||!Number.isSafeInteger(q.quoteAt)||
     !Number.isSafeInteger(q.receivedAt)||q.receivedAt<q.quoteAt||q.receivedAt>now||
     q.quoteAt<=0||now-q.quoteAt>15000||q.tradeDate!==stamp(q.quoteAt).slice(0,10)||
@@ -109,7 +121,7 @@ function searchObservation(row){
  const conflict=q.quoteStatus==='conflict'||q.sourceConflict||q.quoteSourceConflict||
   (Number.isFinite(row.price)&&Number.isFinite(q.price)&&row.price!==q.price);
  const value=conflict?'':num(q.price,' 元')+' · '+num(q.pct,'%')+' · ';
- return value+observationStatus(q,conflict)+'<br>原时点观察 · '+text(q.quoteSource)+' · '+stamp(q.quoteAt)+' · '+text(q.priceBasis)+
+ return value+observationStatus(q,conflict)+'<br>原时点观察 · '+text(q.quoteSource)+' · '+stamp(q.quoteAt)+' · '+text(q.priceBasis)+' · 接收 '+stamp(q.receivedAt)+
   (q.quoteRecordId?'<br><small style="overflow-wrap:anywhere">报价编号 '+text(q.quoteRecordId)+'</small>':'');
 }
 async function renderSearch(value){
@@ -373,24 +385,23 @@ async function receiverStatus(host,ctx){
  moves.id='moveOrigins';
  moves.innerHTML='<summary>重点股涨速与原始异动来源</summary>'+
   '<p>重点股定向采集目标为 5–10 秒，计划按 5 秒调度。达标须核对实际采集间隔和来源更新时间，尚缺盘中连续采样证据。实时判断、风控、信号与通知采用 15 秒报价时效门槛。</p>'+
-  '<p>原始盘口异动、板块异动均未取得可核实的事件回执。无法确认事件数量，本地涨速不计入原始事件。</p>'+
-  minuteSpeedReadout(ctx.state)+ '<h4>5–60 秒低点急涨</h4><p class="hint">下列规则随低点与末端的实际间隔变化，按原批次单独展示。</p>';
- try{
-  // The existing risk view consumes the role-filtered state. Do not promote
-  // a retained observation into a current event on historical navigation.
-  moves.append(fastMovesPanel({fastStockMoves:ctx.state.fastStockMoves,isSnapshot:true},ctx,false,new Set()));
- }catch{moves.append('涨速快照结构异常，无法核对。')}
+  '<p>原始盘口异动、板块异动均未取得可核实的事件回执。无法确认事件数量，本地涨速不计入原始事件。</p>';
+ const panel=document.createElement('div');
+ panel.id='radarFastMoves';
+ moves.append(panel);
+ fastMovePanels.set(panel,ctx);
  host.prepend(moves);
+ renderFastMoveEvidence(panel,fastMoveFrame??ctx.state);
  refreshQuoteLabels();
- const panel=document.createElement('div');panel.id='radarHistory';
- host.prepend(panel);
+ const history=document.createElement('div');history.id='radarHistory';
+ host.prepend(history);
  import('./opportunity-radar.js').then(({opportunityRadarPanel})=>{
   if(ctx.signal.aborted)return;
-  panel.append(opportunityRadarPanel({...ctx,
+  history.append(opportunityRadarPanel({...ctx,
    navigate:(view,sub)=>view==='opportunities'&&sub==='intraday'?selectPool('intraday'):ctx.navigate(view,sub),
    selectStock:openRadarStock
    },{preview:true,expandEvidence:true}));
- }).catch(()=>{if(!ctx.signal.aborted)panel.textContent='雷达历史工作区加载失败，请重新进入。'});
+ }).catch(()=>{if(!ctx.signal.aborted)history.textContent='雷达历史工作区加载失败，请重新进入。'});
  const check=document.createElement('button'),readout=document.createElement('div');
  check.id='receiverRead';check.className='btn ghost';check.textContent='核对接收配置与关注代码';
  readout.id='receiverResult';readout.setAttribute('role','status');
@@ -1849,20 +1860,20 @@ async function detail(code,recovered=null){
  const metrics=[['前收',num(q.preClose)],['开盘',num(q.open)],['最高',num(q.high)],['最低',num(q.low)],['成交量',num(q.volumeShares,' 股')],['成交额',q.amountStatus==='reported'&&q.amountMethod==='reported'&&q.amountUnit==='CNY'?num(q.amountYuan,' 元')+'（实报）':
   q.amountStatus==='conflict'?'未知（量额或口径冲突）':q.amountStatus==='unverified-zero'?'未知（无法核对零值）':
   q.amountStatus==='estimate'?'未知（估算非实报）':'未知'],['换手率',num(q.turnover,'%')],[archive?'盘后复算量比':v.status==='close'?'收盘量比':'盘中量比',num(v.status==='close'?v.dayVolumeMultiple:v.liveVolumeRatio)],['流通市值',num(Number.isFinite(q.floatCap)?q.floatCap/1e8:null,' 亿')],[archive?'复盘支撑':'支撑',num(levels?.supports?.[0]?.price)],[archive?'复盘压力':'压力',num(levels?.resistances?.[0]?.price)]];
+ const fieldProofs=nativeQuoteFields(q);
  metrics.push(['涨跌额',num(q.change,' 元')],['振幅',num(q.amplitudePct,'%')],['总市值',num(Number.isFinite(q.mktcap)?q.mktcap/1e8:null,' 亿')],
-  ['原时点涨速',num(q.sourceFields?.speed?.value,'%')],['原时点五分钟涨跌幅',num(q.sourceFields?.fiveMinuteChangePct?.value,'%')],
-  ['原时点供应商量比',num(q.sourceFields?.volumeRatio?.value,' 倍')]);
+  ['原时点涨速',num(fieldProofs.speed?.value,'%')],['原时点五分钟涨跌幅',num(fieldProofs.fiveMinuteChangePct?.value,'%')],
+  ['原时点供应商量比',num(fieldProofs.volumeRatio?.value,' 倍')]);
  const levelsHtml=['supports','resistances'].map((key,i)=>(levels?.[key]||[]).map(level=>
   '<p>'+(i?'压力':'支撑')+' '+num(level.price,' 元')+' · '+text(level.status)+' · 距现价 '+num(level.distancePct,'%')+'</p>'+
   (level.reasons||[]).map(reason=>'<p class="hint">'+text(({ 'swing-low':'波段低点','swing-high':'波段高点'})[reason.kind]||reason.kind)+' · '+text(reason.date)+' · 确认日 '+text(reason.confirmed)+' · 相对前五日均量 '+num(reason.volumeVsPrior5,' 倍')+'</p>').join('')).join('')).join('');
- const fieldProofs=Object.values(q.sourceFields||{}).filter(f=>f&&f.priceRecordId===q.quoteRecordId&&f.quoteAt===q.quoteAt);
  const basis=card('量价计算依据',(archive?'盘后复算 '+stamp(archive.computedAt)+' · 日线晚于报价收到，不作为当时信号依据。':'')+'量价历史截至 '+text(v.historyThrough)+' · '+text(v.historySource)+' · 接收 '+stamp(v.historyReceivedAt),
  '<p class="hint">涨跌额按现价减前收计算，振幅按最高与最低价之差除以前收计算。测算于 '+stamp(q.measuredAt)+'。原时点涨速和五分钟涨跌幅分别列示，供应商量比与本地量比分开核对。</p>'+
  (q.amountRangeStatus==='review'?'<p class="hint" data-amount-warning>成交额待核对。报送金额除以股数超出同笔未复权高低价范围。保留报送值，未计算成交额倍数。请复核来源的金额精度与单位。</p>':'')+
  (q.tencentFieldCheck?.candidateOnly===true&&q.tencentFieldCheck.quoteAt===q.quoteAt&&q.tencentFieldCheck.receivedAt===q.receivedAt?
   '<p data-tx-ratio-check>腾讯报价第 49 号字段与本地量比核对 · '+text(({'same-at-2dp':'两位小数一致',different:'数值有差异，待核对'})[q.tencentFieldCheck.comparison]||'缺少有效对照')+
   '。供应商口径未确认，不参与评分。</p>':'')+
- fieldProofs.map(f=>'<p style="overflow-wrap:anywhere">'+text(f.source)+' · '+text(f.field)+' · 原始 '+stamp(f.quoteAt)+' · 接收 '+stamp(f.receivedAt)+' · '+text(f.recordId)+'</p>').join('')+
+ Object.values(fieldProofs).map(f=>'<p style="overflow-wrap:anywhere">'+text(f.source)+' · '+text(f.field)+' · 原始 '+stamp(f.quoteAt)+' · 接收 '+stamp(f.receivedAt)+' · '+text(f.recordId)+'</p>').join('')+
  kv([['前五日均量',num(v.avgVolume5,' 股')],['前十日均量',num(v.avgVolume10,' 股')],['前二十日均量',num(v.avgVolume20,' 股')],['累计交易分钟',num(v.tradingMinutes)],['全日成交量 ÷ 前五日均量',num(v.dayVolumeMultiple)],['盘中量比',num(v.liveVolumeRatio)],['五日均量 ÷ 二十日均量',num(v.averageVolume5To20)],['成交额 ÷ 前五日均额',num(v.amountMultiple)],['换手率 ÷ 前五日均换手率',num(v.turnoverMultiple)],['量价变化',text(v.volumeChange)+' · '+text(v.priceChange)]])+
  '<p class="hint" id="ratioBasis">行情时点 '+stamp(v.quoteAt)+' · 收盘量比按全日成交量除以前五个完整交易日均量。盘中量比按累计成交量除以同期基准（前五日均量 × 已交易分钟 ÷ 240）。换手率倍数单列。'+
  (v.status==='close'?'已收盘，仅显示收盘量比。':text(v.reason||''))+
@@ -1887,7 +1898,7 @@ async function detail(code,recovered=null){
    ...archiveBoardReadout(r),['池内成交额',num(r.amount,' 元')],['池内换手率',num(r.turnover,'%')],['流通市值',num(r.floatCap,' 元')]
   ]:[]),['首次封板',text(r.firstSeal)],['开板次数',num(openingCount,' 次')],['封单金额',num(r.sealAmount,' 元')]])+hitText+'<p>'+text(limitArchive?archiveReason:r.why||r.reason||r.pathWhy||(hits.length||r.reasons?.length||r.poolSource==='state:myrules'?'仅列原池判断记录，未作交易判断':'缺少具体判断依据，不能推断策略命中'))+'</p>':'当前入口没有携带涨停复盘证据。请从对应交易日的涨停复盘进入，其他策略命中需独立证据。';
  const historical=r?.archive||r?.heldRecord||[r?.poolDay,r?.tradeDate,q.tradeDate].some(day=>day!=null&&dateOf(day)!==state.marketClock.day);
- const minuteSpeed=historical?'':'<div id="stockMinuteSpeed" class="card span12">'+minuteSpeedReadout(state,code)+'</div>';
+ const minuteSpeed=historical?'':'<div id="stockMinuteSpeed" class="card span12" data-code="'+code+'">'+fastMoveReadout(fastMoveFrame??state,code)+'</div>';
  main.innerHTML=head(PAGES.find(p=>p.id==='stock'),'行情与历史入池依据分时点显示')+
  '<section class="stock-hero"><div class="sh-top"><div class="sh-id"><span class="sh-name">'+text(d.name)+'</span> <span class="sh-code">'+code+'</span><div class="sh-sub">'+text(q.quoteSource)+' · '+stamp(q.quoteAt)+' · '+text(q.priceBasis)+' · 仅作原时点观察</div><div class="hint" style="overflow-wrap:anywhere">'+
  (q.quoteRecordId?'报价编号 '+text(q.quoteRecordId)+' · ':'')+
@@ -2157,25 +2168,75 @@ function speedCoverageReadout(s,detail=false){
       kv([['有值',num(f.valid)],['其中零值',num(f.zero)],['未提供',num(f.missing)],['无效',num(f.invalid)],['合格中同口径补齐',num(f.supplemented)]])+'</details>';
     }).join(''):'')+'</details>';
 }
+const nativeQuoteSpecs={speed:['f22','percent','原生涨速','%'],
+ fiveMinuteChangePct:['f11','percent','原生五分钟涨跌幅','%'],volumeRatio:['f10','ratio','供应商量比',' 倍']};
+function nativeQuoteFields(q,now=Date.now()){
+ const id=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+ const instant=t=>Number.isSafeInteger(t)&&t>0&&t<=now;
+ if(!valid(q?.code)||!id(q.quoteRecordId)||!['eastmoney','tencent'].includes(q.quoteSource)||
+    q.priceBasis!=='unadjusted'||!Number.isFinite(q.price)||q.price<=0||!instant(q.quoteAt)||
+    !instant(q.receivedAt)||q.receivedAt<q.quoteAt)return {};
+ const fields={};
+ for(const [key,[field,unit]] of Object.entries(nativeQuoteSpecs)){
+  const f=q.sourceFields?.[key];
+  if(!f||f.kind!=='native'||f.field!==field||f.unit!==unit||f.source!=='eastmoney'||
+     f.code!==q.code||f.price!==q.price||f.priceBasis!==q.priceBasis||f.quoteAt!==q.quoteAt||
+     f.priceRecordId!==q.quoteRecordId||!id(f.recordId)||!instant(f.receivedAt)||
+     f.receivedAt<f.quoteAt||f.receivedAt-f.quoteAt>15000||f.canNotify!==false||f.canTrade!==false||
+     !Number.isFinite(f.value)||key==='volumeRatio'&&f.value<0||
+     (f.supplemented!==true&&(f.supplemented!==false||q.quoteSource!==f.source||
+      f.recordId!==q.quoteRecordId||f.receivedAt!==q.receivedAt)))continue;
+  fields[key]=f;
+ }
+ return fields;
+}
+const fastQuoteClock=t=>new Date(t+28800000).toISOString().slice(11,23);
+function fastQuoteSession(t){
+ const local=fastQuoteClock(t);
+ if(local>='09:30:00.000'&&local<'11:30:00.000')return 'am';
+ if(local>='13:00:00.000'&&local<'14:57:00.000')return 'pm';
+ return null;
+}
+function fastQuoteSessionEnd(t,session){
+ const localDayStart=t-(t+28800000)%86400000;
+ return localDayStart+(session==='am'?690:897)*60000;
+}
+function focusedNativeReadout(s,code,now){
+ const marketDay=s.marketClock.day,session=fastQuoteSession(now);
+ if(!session||s.marketClock.trading!==true||stamp(now).slice(0,10)!==marketDay||
+    !Array.isArray(s.fastStockMoves?.nativeTicks))return '';
+ const rows=[];
+ for(const q of s.fastStockMoves.nativeTicks){
+  if(code&&q?.code!==code||q?.canNotify!==false||q?.canTrade!==false||!Number.isSafeInteger(q.quoteAt)||
+     q.quoteAt<=0||q.quoteAt>now||now-q.quoteAt>15000||stamp(q.quoteAt).slice(0,10)!==marketDay||
+     fastQuoteSession(q.quoteAt)!==session)continue;
+  const fields=Object.entries(nativeQuoteFields(q,now));
+  if(!fields.length)continue;
+  const end=Math.min(q.quoteAt+15001,fastQuoteSessionEnd(q.quoteAt,session));
+  const latestReceipt=Math.max(q.receivedAt,...fields.map(([,field])=>field.receivedAt));
+  rows.push('<details data-fast-interval="native-'+q.code+'" data-native-speed-expiry="'+end+'" data-native-speed-origin="'+latestReceipt+'">'+
+   '<summary>'+q.code+' · '+stamp(q.quoteAt)+' · '+fields.map(([key,f])=>nativeQuoteSpecs[key][2]+' '+num(f.value,nativeQuoteSpecs[key][3])).join(' · ')+'</summary>'+
+   kv([['报价来源',text(q.quoteSource)],['报价及接收',stamp(q.quoteAt)+' / '+stamp(q.receivedAt)],['原始报价',num(q.price,' 元')]])+
+   '<p style="overflow-wrap:anywhere">报价编号 '+text(q.quoteRecordId)+'</p>'+
+   fields.map(([,f])=>'<p style="overflow-wrap:anywhere">'+text(f.source)+' '+text(f.field)+' · 接收 '+stamp(f.receivedAt)+' · 字段记录 '+text(f.recordId)+'</p>').join('')+'</details>');
+ }
+ return rows.length?'<section data-native-speed-panel><h4>重点批供应商原字段</h4><p class="hint">按重点批原始报价单列，仅供观察。</p>'+rows.join('')+'</section>':'';
+}
+function fastMoveReadout(s,code=null,now=Date.now()){
+ return focusedNativeReadout(s,code,now)+minuteSpeedReadout(s,code,now);
+}
 function minuteSpeedReadout(s,code=null,now=Date.now()){
  const day=s.marketClock.day, data=s.fastStockMoves;
  const hasText=v=>typeof v==='string'&&v.trim().length>0;
  const instant=t=>Number.isSafeInteger(t)&&t>0&&t<=now;
  const sameDay=t=>instant(t)&&stamp(t).slice(0,10)===day;
- const clock=t=>new Date(t+28800000).toISOString().slice(11,23);
- const session=t=>{
-  const local=clock(t);
-  if(local>='09:30:00.000'&&local<'11:30:00.000')return 'am';
-  if(local>='13:00:00.000'&&local<'14:57:00.000')return 'pm';
-  return null;
- };
  // The final morning quote may arrive and be computed within its original
  // second. It is retained as a historical observation from the outset.
- const morningClose=t=>clock(t)==='11:30:00.000';
+ const morningClose=t=>fastQuoteClock(t)==='11:30:00.000';
  const intervalSessionValid=r=>{
-  const start=session(r.baseAt);
+  const start=fastQuoteSession(r.baseAt);
   if(morningClose(r.quoteAt))return start==='am'&&r.computedAt-r.quoteAt<1000;
-  return !!start&&start===session(r.quoteAt)&&start===session(r.computedAt);
+  return !!start&&start===fastQuoteSession(r.quoteAt)&&start===fastQuoteSession(r.computedAt);
  };
  function interval(items,windowMs,kind,label,note){
  const rows=Array.isArray(items)?items.filter(r=>{
@@ -2193,12 +2254,11 @@ function minuteSpeedReadout(s,code=null,now=Date.now()){
  const precise=t=>stamp(t)+'.'+String(t%1000).padStart(3,'0');
  return '<h4>系统精确 '+label+'涨幅</h4><p class="hint">以同源端点价格计算百分比，仅供观察。'+note+'</p>'+
   (rows.length?rows.map(r=>{
-   const sourceSession=session(r.quoteAt);
-   const localDayStart=r.quoteAt-(r.quoteAt+28800000)%86400000;
-   const sessionEnd=localDayStart+(sourceSession==='am'?690:897)*60000;
+   const sourceSession=fastQuoteSession(r.quoteAt);
+   const sessionEnd=fastQuoteSessionEnd(r.quoteAt,sourceSession);
    const end=Math.min(r.quoteAt+15000,sessionEnd);
-   const fresh=s.marketClock.trading===true&&sourceSession!==null&&sourceSession===session(now)&&now<end;
-   return '<details><summary>'+r.code+' · '+num(r.value,'%')+' · <span'+(fresh?' data-minute-speed-expiry="'+end+'"':'')+'>'+
+   const fresh=s.marketClock.trading===true&&sourceSession!==null&&sourceSession===fastQuoteSession(now)&&now<end;
+   return '<details data-fast-interval="'+kind+'-'+r.code+'"><summary>'+r.code+' · '+num(r.value,'%')+' · <span'+(fresh?' data-minute-speed-expiry="'+end+'"':'')+'>'+
     (fresh?'原时点观察':'历史观察 · 非实时')+'</span></summary>'+kv([
      ['来源',text(r.source)],['起点报价时点',precise(r.baseAt)],['起点价格',num(r.basePrice,' 元')],['起点接收',precise(r.baseReceivedAt)],
      ['末端报价时点',precise(r.quoteAt)],['末端价格',num(r.price,' 元')],['末端接收',precise(r.receivedAt)],['计算时间',precise(r.computedAt)]])+
@@ -2207,6 +2267,36 @@ function minuteSpeedReadout(s,code=null,now=Date.now()){
  }
  return interval(data?.minuteSpeeds,60000,'computed-60s','60 秒','东财原生 f22 的计算窗口未核实，仍单列原速。')+
   interval(data?.fiveMinuteReturns,300000,'computed-300s','5 分钟','只取相距 300 秒的两笔未复权报价。供应商五分钟涨跌幅 f11 单列，计算结果不触发信号。');
+}
+function renderFastMoveEvidence(panel,frame){
+ const details='details[data-fast-interval],details[data-fast-section]';
+ const detailKey=d=>d.dataset.fastInterval??d.dataset.fastSection;
+ const open=new Set([...panel.querySelectorAll(details)].filter(d=>d.open).map(detailKey));
+ const focused=document.activeElement?.closest(details);
+ const focusKey=focused&&panel.contains(focused)?detailKey(focused):null;
+ panel.innerHTML=fastMoveReadout(frame,panel.dataset.code??null);
+ const ctx=fastMovePanels.get(panel);
+ if(ctx){
+  panel.insertAdjacentHTML('beforeend','<h4>5–60 秒低点急涨</h4><p class="hint">下列规则随低点与末端的实际间隔变化，按原批次单独展示。</p>');
+  try{panel.append(fastMovesPanel({fastStockMoves:frame.fastStockMoves,isSnapshot:true},ctx,false,open));}
+  catch{panel.append('涨速快照结构异常，无法核对。');}
+ }
+ for(const d of panel.querySelectorAll(details)){
+  const key=detailKey(d);
+  if(open.has(key))d.open=true;
+  if(key===focusKey)d.querySelector('summary')?.focus({preventScroll:true});
+ }
+}
+function updateFastMoveFrame(next){
+ const before=fastMoveFrame??state;
+ fastMoveFrame={now:next.now,marketClock:next.marketClock,fastStockMoves:next.fastStockMoves};
+ if(next.fastStockMoves?.checkedAt===before.fastStockMoves?.checkedAt&&
+    next.marketClock.trading===before.marketClock.trading&&
+    !!next.fastStockMoves===!!before.fastStockMoves)return;
+ const panel=cur==='radar'?$('#radarFastMoves'):cur==='stock'?$('#stockMinuteSpeed'):null;
+ if(!panel||cur==='stock'&&panel.dataset.code!==current)return;
+ renderFastMoveEvidence(panel,fastMoveFrame);
+ refreshQuoteLabels();
 }
 function acquisitionPanel(){
  const a=state.marketAcquisition;
@@ -2369,7 +2459,7 @@ async function poll(){
   if(next.snapshotSchemaVersion!==1||next.sessionRole!==state.sessionRole){
    retireNavigation();location.reload();return;
   }
-  if(!Number.isSafeInteger(next.now)||next.now<state.now||next.marketClock.day<state.marketClock.day||
+  if(!Number.isSafeInteger(next.now)||next.now<Math.max(state.now,fastMoveFrame?.now??state.now)||next.marketClock.day<state.marketClock.day||
      (next.exchangeListing?.day===state.exchangeListing?.day&&next.exchangeListing?.quotes?.batchAt<state.exchangeListing?.quotes?.batchAt)){
     notice('新响应早于当前快照，已拒绝覆盖');return;
   }
@@ -2380,10 +2470,11 @@ async function poll(){
     if(stamp(next.now).slice(0,10)!==next.marketClock.day){
      notice('服务端日期与快照时点不符，暂停更新');return;
     }
-    state=next;clearNavigationContext();resetNavigation();
+    state=next;fastMoveFrame=null;clearNavigationContext();resetNavigation();
     go('command',true);quoteExpiry.watch([]);
     notice('北京时间已跨日，已清除前一日页面。历史记录请按日期查看。');return;
   }
+  updateFastMoveFrame(next);
   const changed=next.exchangeListing?.quotes?.batchAt!==state.exchangeListing?.quotes?.batchAt||
     next.exchangeListing?.day!==state.exchangeListing?.day||next.exchangeListing?.sha256!==state.exchangeListing?.sha256||
     next.stocksAt!==state.stocksAt||next.ztReviewPoolMeta?.receivedAt!==state.ztReviewPoolMeta?.receivedAt||

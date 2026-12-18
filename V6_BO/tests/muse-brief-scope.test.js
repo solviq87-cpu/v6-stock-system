@@ -14,7 +14,7 @@ function batchReceiptReadout(acquisition,day='2026-12-17',exchangeListing){
  vm.runInNewContext(charts.slice(0,charts.indexOf('function bar(')),scope);
  return vm.runInContext([numLine,stampLine,textLine,
   ui.slice(ui.indexOf('function cadenceReadout('),ui.indexOf('function fundsPanel(')),
-  'Object.assign(acquisitionPanel,{summary:()=>cadenceReadout(state),speed:()=>speedCoverageReadout(state),minuteSpeedReadout})'].join('\n'),scope);
+  'Object.assign(acquisitionPanel,{summary:()=>cadenceReadout(state),speed:()=>speedCoverageReadout(state),minuteSpeedReadout,nativeQuoteFields,fastMoveReadout})'].join('\n'),scope);
 }
 const matchReceipt=(html,label,content)=>assert.ok(html.includes('<span>'+label+'</span><b class="">'+content+'</b>'),label+' → '+content);
 
@@ -969,6 +969,80 @@ test('C38 and C06 keep the five-minute calculation distinct and bound to the sam
  }
 });
 
+test('the same-day state poll updates only the active C38 or C06 speed evidence',async()=>{
+ const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+ const day='2026-12-17',now=Date.parse(day+'T10:00:00+08:00');
+ const original={now,sessionRole:'edit',snapshotSchemaVersion:1,marketClock:{day,trading:true},stocksAt:now-60000};
+ for(const cur of ['radar','stock']){
+  const radar={id:'radarFastMoves'},stock={id:'stockMinuteSpeed',dataset:{code:'000001'},hidden:true};
+  const draws=[],calls=[],notices=[];
+  let next=original;
+  const scope={state:original,cur,current:'000001',fastMoveFrame:null,navigationReady:true,
+   api:async path=>{calls.push(path);return next},assertAuthoritySnapshot:x=>x,
+   renderFastMoveEvidence:(...args)=>draws.push(args),refreshQuoteLabels(){},notice:v=>notices.push(v),
+   $:s=>s==='#radarFastMoves'?radar:s==='#stockMinuteSpeed'?stock:null,
+   retireNavigation:()=>notices.push('retired'),location:{reload:()=>notices.push('reload')}};
+  vm.runInNewContext(ui.slice(ui.indexOf('function updateFastMoveFrame('),ui.indexOf('function acquisitionPanel('))+
+   ui.slice(ui.indexOf('let refreshTurn='),ui.indexOf("window.addEventListener('popstate'")),scope);
+  const checkedAt=now+5000;
+  const pair={code:'000001',recordId:'original-endpoint'};
+  next={...original,now:checkedAt,fastStockMoves:{checkedAt,fiveMinuteReturns:[pair]}};
+  await scope.poll();
+  assert.equal(draws[0][0],cur==='radar'?radar:stock);
+  assert.equal(draws[0][1].fastStockMoves.fiveMinuteReturns[0],pair);
+  assert.equal(scope.state,original,'the existing page snapshot does not change');
+  assert.equal(stock.hidden,true,'historical selection stays hidden');
+  next={...next,now:checkedAt+4000};
+  await scope.poll();
+  assert.equal(draws.length,1,'reading the same batch does not redraw evidence');
+  next={...next,now:checkedAt+5000,fastStockMoves:{checkedAt:checkedAt+5000,fiveMinuteReturns:[]}};
+  await scope.poll();
+  assert.deepEqual(draws[1][1].fastStockMoves.fiveMinuteReturns,[]);
+  next={...original,now:checkedAt,fastStockMoves:{checkedAt,fiveMinuteReturns:[pair]}};
+  await scope.poll();
+  assert.equal(draws.length,2,'a late response cannot restore an old endpoint');
+  next={...next,now:checkedAt+6000,sessionRole:'view'};
+  await scope.poll();
+  assert.equal(draws.length,2);
+  assert.deepEqual(notices.slice(-2),['retired','reload']);
+  assert.deepEqual(calls,Array(5).fill('/api/state'));
+ }
+});
+
+test('C06 and C38 bind native values and their evidence to the same original price receipt',()=>{
+ const day='2026-12-17',quoteAt=Date.parse(day+'T10:00:00+08:00'),code='000001';
+ const row={code,quoteAt,receivedAt:quoteAt+200,price:10,priceBasis:'unadjusted',quoteSource:'tencent',
+  quoteRecordId:'a'.repeat(64),canNotify:false,canTrade:false};
+ const f={kind:'native',field:'f22',source:'eastmoney',unit:'percent',code,quoteAt,receivedAt:quoteAt+300,
+  price:row.price,priceBasis:row.priceBasis,priceRecordId:row.quoteRecordId,recordId:'b'.repeat(64),
+  supplemented:true,canNotify:false,canTrade:false,value:0};
+ const {nativeQuoteFields,fastMoveReadout}=batchReceiptReadout(null);
+ const read=(ticks,selected=code,now=quoteAt+1000)=>fastMoveReadout({marketClock:{day,trading:true},
+  fastStockMoves:{nativeTicks:ticks}},selected,now);
+ const withFields={...row,sourceFields:{speed:f,fiveMinuteChangePct:{...f,field:'f11',value:-1.4}}};
+ assert.equal(nativeQuoteFields(withFields,quoteAt+1000).speed.value,0);
+ for(const selected of [null,code]){
+  const html=read([withFields],selected);
+  assert.match(html,/重点批供应商原字段/);
+  assert.match(html,/原生涨速 0% · 原生五分钟涨跌幅 -1\.4%/);
+  assert.match(html,RegExp('报价编号 '+row.quoteRecordId));
+  assert.match(html,RegExp('字段记录 '+f.recordId));
+ }
+ for(const patch of [{priceRecordId:'c'.repeat(64)},{recordId:'bad'},{quoteAt:quoteAt-1},{receivedAt:quoteAt+1001},
+  {code:'600000'},{price:10.01},{supplemented:false},{canNotify:true},{unit:'ratio'}]){
+  const invalid={...row,sourceFields:{speed:{...f,...patch}}};
+  assert.equal(nativeQuoteFields(invalid,quoteAt+1000).speed,undefined);
+  assert.doesNotMatch(read([invalid]),/重点批供应商原字段|原生涨速 0%/);
+ }
+ assert.doesNotMatch(read([withFields],'600000'),/重点批供应商原字段/);
+ assert.doesNotMatch(read([withFields],code,quoteAt+15001),/重点批供应商原字段/);
+ assert.doesNotMatch(read([]),/重点批供应商原字段/);
+ const boundary=Date.parse(day+'T11:29:59+08:00');
+ const last={...row,quoteAt:boundary,receivedAt:boundary+200,sourceFields:{speed:{...f,quoteAt:boundary,receivedAt:boundary+300}}};
+ assert.match(read([last],code,boundary+999),/重点批供应商原字段/);
+ assert.doesNotMatch(read([last],code,boundary+1000),/重点批供应商原字段/);
+});
+
 test('C38 and C06 retain only the exact morning close endpoint as historical evidence',()=>{
  const day='2026-12-17',code='000001',close=Date.parse(day+'T11:30:00+08:00');
  const afternoonClose=Date.parse(day+'T15:00:00+08:00');
@@ -1379,4 +1453,20 @@ test('selected close omits unbound exchange evidence and retains the Tencent evi
   assert.match(html,/data-close-measures/);
  }
  assert.doesNotMatch(await render({}, {exchangeTurnover:undefined}),/data-szse-turnover/);
+});
+
+test('C05 search distinguishes receipt time, original time, missing stock, restricted observations and real zero',()=>{
+ const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+ const read=vm.runInNewContext([
+  ...ui.split('\n').filter(line=>['const main=','const stamp=','const text='].some(prefix=>line.startsWith(prefix))),
+  ui.slice(ui.indexOf('function observationStatus('),ui.indexOf('async function renderSearch(')),
+  'searchObservation'].join('\n'),{$:()=>null,esc:String});
+ const code='000586',quoteAt=Date.parse('2026-12-18T15:00:00+08:00');
+ const q={code,price:12,pct:0,quoteAt,quoteSource:'tencent',receivedAt:quoteAt+4500,
+   quoteStatus:'stale',missingReason:'stale-original-time',priceBasis:'unadjusted'};
+ const label=read({code,currentQuote:q});
+ for(const part of ['12 元','0%','原时点观察 · tencent · 2026-12-18 15:00:00','接收 2026-12-18 15:00:04','已超出实时有效期'])assert.ok(label.includes(part));
+ assert.match(read({code,currentQuote:{...q,quoteStatus:'unknown',missingReason:'observation-only-source'}}),/原始记录仅供观察/);
+ for(const other of [null,{...q,code:'002045'}])assert.equal(read({code,price:12,currentQuote:other}),'暂无有效报价 · 缺同股记录');
+ assert.doesNotMatch(read({code,price:10,currentQuote:q}),/12 元|0%/);
 });

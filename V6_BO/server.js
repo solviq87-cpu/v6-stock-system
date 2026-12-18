@@ -7180,7 +7180,7 @@ function publishFastStockMoves(plan, rows, now, timing) {
   marketMoves.speedProbes=(plan.speedCodes?.length??0)+marketMoves.speedRecovered;
   marketMoves.speedContinued=follow.codes.length;
   if (moves.phase) {
-    S.fastStockMoves = {...moves, watchRequested:plan.watchRequested, watchTotal:plan.watchTotal};
+    S.fastStockMoves = Object.assign(moves,{watchRequested:plan.watchRequested,watchTotal:plan.watchTotal});
     S.marketFastStockMoves = marketMoves;
   }
 }
@@ -13248,13 +13248,27 @@ S.nextplan = S.nextplan || { date: null, applyDate: null, time: null, plan: null
 // 所以真能上榜的多是"温和走强/未涨停"的票，这正是我们要的：不追板，只做有逻辑的票。
 function nextPlanUniverse() {
   const seen = new Set(); const out = [];
-  // ⛔ 2026-10-08 修（用户问「次日作战计划迟迟不更新，那我要这个标签的意义在哪里」）：
-  //    实测 42 只候选最高只有 36 分，55 分档与 45 分接力档全部归零 → 面板永远空着。
-  //    病根之一：涨停池 S.ztPool 根本没有 mainInflow 字段，而 nextplan 的资金维度
-  //    （fundOf，最高可加 24 分）**只认这一个字段** → 不补就是恒 0，且不报错不告警。
-  //    现在从全A快照 S.stocks 补上；缺就给 undefined（让 fundOf 走「无数据」分支），
-  //    ⛔ 绝不给 0 —— 0 会被当成「主力净流入为零」这个既成事实，比「没数据」更误导。
-  const _npSnap = new Map((S.stocks || []).map(x => [x.code, x]));
+  const now=Date.now();
+  const {quoteRecordId,retainableQuote,baseMainFlowAtTick,mainFlowAtTick,fundsObservationView}=require('./src/core/quote-observation-view');
+  const {aShareCalendarDate}=require('./src/core/a-share-calendar');
+  const {normalizeDay}=require('./src/core/limit-reason-evidence');
+  const targetDay=normalizeDay(S.ztDay);
+  const rejectedFunds=['conflicting-funds-evidence','invalidated-funds-evidence'];
+  const originalQuotes=new Map();
+  for(const row of S.stocks||[]){
+    originalQuotes.set(row.code,originalQuotes.has(row.code)?null:row);
+  }
+  const fundsQuote=(row,recordId)=>{
+    if(!recordId||quoteRecordId(row)!==recordId||row.stale===true||!retainableQuote(row))return null;
+    const day=aShareCalendarDate(row.quoteAt);
+    if(targetDay&&day!==targetDay)return null;
+    const received=Math.max(row.receivedAt,row.fundsRetrievedAt);
+    // The next-day plan may reuse a dated closing observation after it settles.
+    // The original price and funds receipts must still have been timely at the close.
+    const close=targetDay&&row.quoteAt===Date.parse(day+'T15:00:00+08:00');
+    if(!baseMainFlowAtTick(row,now)&&!(close&&received<=now&&mainFlowAtTick(row,received)))return null;
+    return {recordId,day,amount:row.mainInflow,percent:row.mainPct??null};
+  };
   const add = (s, from) => {
     if (!s || !s.code || seen.has(s.code)) return;
     if (A.isJunkName(s.name)) return;
@@ -13263,14 +13277,20 @@ function nextPlanUniverse() {
     // ⚠️ 这些字段别漏：nextplan 只用前几个，但「十四条」要用 floatCap(①流通市值)、
     //    amount+sealAmount(⑧封成比)、breakCount(⑨是否硬板)、limitUpCount(⑪连板上限)。
     //    漏一个，对应那条就变成"缺数据"——看起来像系统不会算，实际是自己没传。
-    const _sn = _npSnap.get(s.code);
+    const recordId=quoteRecordId(s);
+    const own=fundsQuote(s,recordId);
+    const matching=fundsQuote(originalQuotes.get(s.code),recordId);
+    const conflict=matching&&(
+      rejectedFunds.includes(fundsObservationView(s,now).analysisMissingReason)||
+      own&&(own.amount!==matching.amount||own.percent!=null&&matching.percent!=null&&own.percent!==matching.percent));
+    const planFunds=conflict?null:own||matching;
     out.push({
       ...reviewSnapshotFields(s),
       // The repair gate checks the original quote; do not drop explicit
       // identity or price-basis contradictions in this projection.
       ...(s.symbol!=null?{symbol:s.symbol}:{}),...(s.priceBasis!=null?{priceBasis:s.priceBasis}:{}),
       code: s.code, name: s.name, price: s.price, pct: s.pct, turnover: s.turnover,
-      mainInflow: (s.mainInflow != null) ? s.mainInflow : (_sn ? _sn.mainInflow : undefined),
+      planFunds,
       from,
       reason: s.reason || '',   // ⛔ 供主线归并识别当日真实驱动（themeKeyOf 优先看 reason）
       limitUpCount: boardHeight(s), sealAmount: Number.isFinite(s.sealAmount)&&s.sealAmount>=0?s.sealAmount:null,
@@ -13291,6 +13311,8 @@ function nextPlanUniverse() {
 }
 
 async function computeNextPlan(limitN) {
+  const {quoteRecordId}=require('./src/core/quote-observation-view');
+  const {normalizeDay}=require('./src/core/limit-reason-evidence');
   const frozenPlans=[...((S.nextplan||{}).plan?.picked||[]),...((S.nextplan||{}).relay||[])].map(row=>row.participationPlan).filter(Boolean);
   const allCandidates = nextPlanUniverse();
   const cands = allCandidates.slice(0, limitN || 80);
@@ -13328,7 +13350,8 @@ async function computeNextPlan(limitN) {
     //    55 分档与 45 分接力档双双归零 → 面板「次日作战计划」永远空着（用户原话：那我要这个标签的意义在哪里）。
     //    现在涨停家数与板块资金改走主线归并的可靠数据（电池主线 12 只而不是「电池」这 1 只）；
     //    板块涨幅能对上就用，对不上承认缺失（中性 0，⛔ 不倒扣也不伪造）。
-    const _ts = themeStrengthOf({ sector: secName, reason: c.reason || '' });
+    const historyDay=normalizeDay(rows?.at(-1)?.date);
+    const _ts = themeStrengthOf({ sector: secName, reason: c.reason || '' }, {closedDay:historyDay});
     const sector = (secName && secName !== '未知') ? {
       name: _ts.theme || secName,
       ztCount: (_ts.sectorZT > 0) ? _ts.sectorZT : (S.ztBySector?.[secName]?.length??null),
@@ -13337,10 +13360,13 @@ async function computeNextPlan(limitN) {
       mainInflow: _ts.sectorZT>0&&Number.isFinite(_ts.inflowSum)?_ts.inflowSum:null,
     } : null;
     const fd = require('./src/core/fund-history-cache').planFundWindow(S.fundDays?.get?.(c.code),c,rows)||[];
+    const planFunds=c.planFunds;
+    const samePlanFunds=planFunds&&planFunds.recordId===quoteRecordId(c)&&planFunds.day===historyDay;
     return {
       stock: { ...reviewSnapshotFields(c),
         ...(c.symbol!=null?{symbol:c.symbol}:{}),...(c.priceBasis!=null?{priceBasis:c.priceBasis}:{}),
-        code: c.code, name: c.name, price: c.price, pct: c.pct, turnover: c.turnover, mainInflow: c.mainInflow,
+        code: c.code, name: c.name, price: c.price, pct: c.pct, turnover: c.turnover,
+        mainInflow: samePlanFunds?planFunds.amount:null,
         repairResearchOnly: c.repairResearchOnly === true, repairSignal: c.repairSignal || null },
       rows: rows || [], sector, fundDays: fd, elapsedMin: 240, priceBasis: 'unadjusted',
       rowsPriceBasis: _klineReadMeta.get(c.code)?.snapshot?.priceBasis || _klineReadMeta.get(c.code)?.snapshot?.adjust || null,
@@ -14115,7 +14141,9 @@ function marketCardState(kind,value){
   const {privateFastStockMoves,...shared}=value;
   const asOf=Date.now(),captured={...shared,external:extData.prepareExternalSnapshot(shared.external,asOf)};
   const {marketFastStockMoves,...state}=closingCardSnapshots.project(kind,captured,context);
-  return {...state,external:extData.displayExternalSnapshot(state.external,asOf),fastStockMoves:privateFastStockMoves||marketFastStockMoves||null};
+  const fastStockMoves=require('./src/core/fast-stock-moves').withNativeTicks(
+    privateFastStockMoves||marketFastStockMoves||null,asOf,context.session.trading&&!state.marketFrozen);
+  return {...state,external:extData.displayExternalSnapshot(state.external,asOf),fastStockMoves};
 }
 function marketCardResponse(kind,board,value,max){const context=marketCardContext();
   if(context.session.trading){
@@ -21015,12 +21043,12 @@ function themeOfSec(sec) {
 }
 
 // 主线强度（供一进二/连板接力选股：主线强则票强，主线弱则个体难独活）
-function themeStrengthOf(z) {
+function themeStrengthOf(z,{closedDay=null}={}) {
   const theme = themeKeyOf(z);
   const ztAll = S.ztPool || [];
   const arr = theme && theme !== '未知' ? ztAll.filter(x => themeKeyOf(x) === theme) : [];
   const n = arr.length;
-  if (!n) return { score: 0, grade: '弱', theme, sectorZT: 0, maxLb: 1, roleScore: 0, sealSum: 0, inflowSum: 0 };
+  if (!n) return { score: 0, grade: '弱', theme, sectorZT: 0, maxLb: 1, roleScore: 0, sealSum: 0, inflowSum: null };
   if (arr.some(x=>boardHeight(x)===null)) return { score:null, grade:null, theme, sectorZT:n, maxLb:null,
     roleScore:null, sealSum:null, inflowSum:null, incomplete:true, reason:'连续板位不全' };
   // ① 梯队规模（40）：主线涨停家数 —— 梯队有多宽，才是「强不强的直接证据」；按主线合并后统计，不再被板块名拆散
@@ -21039,14 +21067,30 @@ function themeStrengthOf(z) {
   const sealScore = sealSum >= 5e8 ? 10 : sealSum >= 2e8 ? 7 : sealSum >= 1e8 ? 4 : sealSum >= 5e7 ? 2 : 0;
   // ⑤ 资金（10）：主线成分主力净流入合计（从个股快照聚合，不依赖那套对不上的板块榜）
   //    建一次索引再查，避免每只成分都全表 find（S.stocks 约5000只 × 每轮数十次调用）
+  const {baseMainFlowAtTick,quoteRecordId,retainableQuote,mainFlowAtTick}=require('./src/core/quote-observation-view');
+  const {aShareCalendarDate}=require('./src/core/a-share-calendar');
+  const {normalizeDay}=require('./src/core/limit-reason-evidence');
+  const now=Date.now(),day=normalizeDay(S.ztDay);
+  const close=day&&closedDay===day?Date.parse(day+'T15:00:00+08:00'):null;
   let inflowSum = 0;
-  const sIdx = new Map((S.stocks || []).map(v => [v.code, v]));
+  const sIdx=new Map();
+  for(const row of S.stocks||[])sIdx.set(row.code,sIdx.has(row.code)?null:row);
+  const memberCodes=new Set();
   for (const x of arr) {
     const s = sIdx.get(x.code);
-    if(!Number.isFinite(s?.mainInflow)||s.fundsConflict||s.fundsSourceConflict||s.stale){
+    if(!day||!s||s.stale===true||memberCodes.has(x.code)||
+      x.tradeDate!=null&&normalizeDay(x.tradeDate)!==day||
+      !Number.isSafeInteger(s.quoteAt)||aShareCalendarDate(s.quoteAt)!==day){
       inflowSum=null;
       break;
     }
+    const received=Math.max(s.receivedAt,s.fundsRetrievedAt);
+    const datedClose=s.quoteAt===close&&received<=now&&quoteRecordId(s)&&retainableQuote(s)&&mainFlowAtTick(s,received);
+    if(!datedClose&&!baseMainFlowAtTick(s,now)){
+      inflowSum=null;
+      break;
+    }
+    memberCodes.add(x.code);
     inflowSum += s.mainInflow;
   }
   const fundScore = inflowSum >= 5e8 ? 10 : inflowSum >= 2e8 ? 7 : inflowSum >= 5e7 ? 4 : inflowSum > 0 ? 2 : 0;
@@ -29203,7 +29247,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const cached = session.trading ? null : closingCardSnapshots.read('state:all','marketFastStockMoves');
     const publicMoves = cached?.value ?? S.marketFastStockMoves ?? null;
     const edit = isEditorReq(req, '');
-    const fastStockMoves = edit ? S.fastStockMoves ?? publicMoves : publicMoves;
+    const fastStockMoves = require('./src/core/fast-stock-moves').withNativeTicks(
+      edit ? S.fastStockMoves ?? publicMoves : publicMoves,servedAt,session.trading);
     res.setHeader('Cache-Control', 'no-store');
     return json(res, { schemaVersion:1, servedAt, trading:session.trading, isSnapshot:!session.trading,
       fastStockMoves, ...(edit ? { providerLimits:em.backoffStats().marketRequests } : {}) });

@@ -54,6 +54,34 @@ test('a slow peer demotes the earlier quote without replacing its original recei
   assert.equal(view.sources[1].receivedAt,at);
   assert.equal(view.canTrade,false);
 });
+test('manual provider validation preserves the source receipt and keeps missing receipts unknown', async () => {
+  const { manualQuoteReceipt } = require('../../docs/function-integration/provider-probe.cjs');
+  const receivedAt = now + 2000, checkedAt = now + 6000;
+  const raw = await probe({ ...base, providers: ['tencent'], clock: () => receivedAt, fetchImpl: fetchGood(now) });
+  raw.generatedAt = checkedAt;
+  const view = manualQuoteReceipt(raw, 'tencent', base.code);
+  assert.equal(view.quoteAt, now);
+  assert.equal(view.receivedAt, receivedAt);
+  assert.equal(view.checkedAt, checkedAt);
+  assert.equal(view.quoteAgeMs, checkedAt - now);
+  assert.equal(view.consumer.receivedAt, receivedAt);
+  assert.equal(view.consumer.checkedAt, checkedAt);
+  assert.equal(view.consumer.canRecommend, false);
+  const [source] = raw.sources;
+  raw.sources = [{ id: source.id, status: 'stale-or-invalid', lastQuote: source.snapshot.quotes[0], receivedAt }];
+  assert.equal(manualQuoteReceipt(raw, 'tencent', base.code).receivedAt, receivedAt);
+  delete raw.sources[0].receivedAt;
+  const legacy = manualQuoteReceipt(raw, 'tencent', base.code);
+  assert.equal(legacy.quoteAt, now);
+  assert.equal(legacy.receivedAt, null);
+  assert.equal(legacy.consumer.receivedAt, null);
+  for (const invalidReceipt of [now - 1, checkedAt + 1, 'invalid']) {
+    raw.sources[0].receivedAt = invalidReceipt;
+    assert.throws(() => manualQuoteReceipt(raw, 'tencent', base.code));
+  }
+  raw.sources = [{ ...source, receivedAt: checkedAt }];
+  assert.throws(() => manualQuoteReceipt(raw, 'tencent', base.code));
+});
 test('one transport retry is bounded and an unavailable peer never replaces the healthy source', async () => {
   let calls = 0;
   const r = await probe({ ...base, fetchImpl: async url => {

@@ -69,6 +69,40 @@ test('private watch uses spare capacity without entering strategy prices or publ
   assert.equal(h.c.S.marketFastStockMoves.watchRequested, undefined);
 });
 
+test('normal monitor and both reads expose native ticks only to the original role and outside closing storage',async()=>{
+ const h=monitor(1,requested=>requested.map(code=>({code,price:10,priceBasis:'unadjusted',quoteAt:now-1000,
+  receivedAt:now,quoteSource:'eastmoney',speed:0,fiveMinuteChangePct:-1.2,canTrade:true})));
+ h.watch.push('300001');
+ await h.run();
+ let trading=true,edit=false,asOf=now;
+ const persisted=[];
+ const marketCard=source.slice(source.indexOf('function marketCardState('),source.indexOf('function marketCardResponse('));
+ const from=source.indexOf("  if (p === '/api/fast-stock-moves' && req.method === 'GET')");
+ const route=source.slice(from,source.indexOf("  if (p === '/api/fast-stock-moves/watch'",from));
+ Object.assign(h.c,{marketCardContext:()=>({session:{trading}}),marketDisplaySession:()=>({trading}),
+  closingCardSnapshots:{project(_kind,value){persisted.push(JSON.stringify(value));return value},read(){return null}},
+  extData:{prepareExternalSnapshot:()=>null,displayExternalSnapshot:()=>null},isEditorReq:()=>edit,
+  json:(_res,body)=>body});
+ h.c.em.backoffStats=()=>({marketRequests:null});
+ h.c.Date.now=()=>asOf;
+ vm.runInContext(marketCard+`\nfunction readMoves(p,req,res){${route}}`,h.c);
+ const read=[()=>h.c.marketCardState('state',{marketFastStockMoves:h.c.S.marketFastStockMoves,
+  ...(edit?{privateFastStockMoves:h.c.S.fastStockMoves}:{})}).fastStockMoves,
+ ()=>h.c.readMoves('/api/fast-stock-moves',{method:'GET'},{setHeader(){}}).fastStockMoves];
+ for(const get of read){
+  edit=false;
+  assert.deepEqual(Array.from(get().nativeTicks,r=>r.code),['000001']);
+  edit=true;
+  assert.deepEqual(Array.from(get().nativeTicks,r=>r.code),['600000','000001','300001']);
+  assert.equal(get().nativeTicks[0].sourceFields.speed.value,0);
+ }
+ assert(persisted.every(saved=>!saved.includes('nativeTicks')&&!saved.includes('privateFastStockMoves')&&!saved.includes('300001')));
+ trading=false;
+ for(const get of read)assert.equal(get().nativeTicks,undefined);
+ trading=true;asOf=now+14001;
+ for(const get of read)assert.equal(get().nativeTicks,undefined);
+});
+
 test('real tick requests evidenced public matches and active observations and stops on withdrawal', async () => {
   const h = monitor(1);
   h.watch.push('300005');
