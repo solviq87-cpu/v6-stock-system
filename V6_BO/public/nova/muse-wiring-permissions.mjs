@@ -28,7 +28,7 @@ export const READ_ONLY_ROUTES = new Set([
   '/api/search', '/api/analyze', '/api/kline', '/api/kline-marks', '/api/stock-news-risk',
   '/api/auction-log', '/api/auction-review', '/api/review-detail', '/api/config', '/api/holdings',
   '/api/holdings/ops', '/api/risk-workbench', '/api/push-log', '/api/lock/status', '/api/lock/devices',
-  '/api/lock/pending-list', '/api/lock/phone', '/api/research/deep/capital-policy',
+  '/api/lock/phone', '/api/research/deep/capital-policy',
   '/api/decision-center', '/api/decision-center/pick-review', '/api/decision-center/account-summary',
   '/api/decision-sector-context', '/api/reference-indexes', '/api/research/news-evidence',
   '/api/strategy/dashboard', '/api/reference-strategy-stats', '/api/learn-status', '/api/learnall-status',
@@ -43,7 +43,8 @@ export const READ_ONLY_ROUTES = new Set([
   '/api/close-review-evidence', '/api/system/readiness', '/api/release/requests', '/api/backtest/result',
 ]);
 
-// 已确认非敏感写路由（POST，edit 专属；敏感路由永不入列）。
+// 写路由（POST，edit 专属）。其中 lock/pending-approve、lock/revoke、lock/devices 为敏感写，须后台真实身份校验，前端守卫不构成权限。
+export const SENSITIVE_WRITE_ROUTES = new Set(['/api/lock/pending-approve','/api/lock/revoke','/api/lock/devices']);
 export const WRITE_ROUTES = Object.freeze([
   '/api/backtest',
   '/api/holdings',

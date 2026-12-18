@@ -11,9 +11,9 @@ test('T+1与涨停拒单',()=>{assert.equal(m.sellableQty({qty:100,todayBuy:40,d
 assert.equal(m.limitFill('buy',11,11,9,0).fillable,false);});
 test('费用分项',()=>{const c=m.tradeCost(10000,'sell');assert.ok(c.stamp>0&&c.value>c.commission);});
 test('验收四态与签收门禁',()=>{const s=m.acceptanceStats([{status:'passed'},{status:'failed'}]);
-assert.equal(m.signoffGate(s,{caseId:'c',log:'l',revision:'r',fingerprint:'f'}).allowed,false);
-assert.equal(m.signoffGate(m.acceptanceStats([{status:'passed'}]),{caseId:'c',log:'l',revision:'r',fingerprint:'f'}).allowed,true);});
+assert.equal(m.signoffGate(s,{caseId:'case-1',log:'log-evidence-123',revision:'abc1234',fingerprint:'a'.repeat(64)}).allowed,false);
+assert.equal(m.signoffGate(m.acceptanceStats([{status:'passed'}]),{caseId:'case-1',log:'log-evidence-123',revision:'abc1234',fingerprint:'a'.repeat(64)},1).allowed,true);});
 test('防重复签收与回归',()=>{const r=m.signOnce(null,'D1','r1');assert.equal(m.signOnce(r.record,'D1','r1').signed,false);
-assert.equal(m.regressionVerdict({passed:10,failed:0},{failed:0}).pass,true);
+assert.equal(m.regressionVerdict({passed:10,failed:0},{passed:10,failed:0}).pass,true);
 assert.equal(m.regressionVerdict({passed:9,failed:1}).pass,false);});
 test('未核验不可交易',()=>{assert.equal(m.canTradeView({}).canTrade,false);assert.equal(m.canTradeView({verified:true}).canTrade,true);});

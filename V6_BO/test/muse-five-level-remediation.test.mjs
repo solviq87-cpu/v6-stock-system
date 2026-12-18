@@ -246,12 +246,12 @@ test('P0-9 sellable T+1, signoff/regression/reconcile fields complete', () => {
   assert.equal(sellableQty({ qty: -100, date: '2026-12-17' }, '2026-12-18'), null);
   assert.equal(sellableQty({ qty: 100, todayBuy: -1, date: '2026-12-18' }, '2026-12-18'), null);
   assert.equal(sellableQty({ qty: 100, date: '2026-12-19' }, '2026-12-18'), null);
-  const ev = { caseId: 'c', log: 'l', revision: 'r', fingerprint: 'f' };
+  const ev = { caseId: 'case-1', log: 'log-evidence-123', revision: 'abc1234', fingerprint: 'a'.repeat(64) };
   assert.equal(signoffGate({ total: 10, passed: 10, failed: 0, blocked: 0, untested: 0 }, ev).allowed, false, '缺 unknown 字段不签收');
   assert.equal(signoffGate({ total: 10, passed: 9, failed: 0, blocked: 0, untested: 0, unknown: 0 }, ev).allowed, false, '合计不一致不签收');
-  assert.equal(signoffGate({ total: 10, passed: 10, failed: 0, blocked: 0, untested: 0, unknown: 0 }, ev).allowed, true);
-  assert.equal(regressionVerdict({ passed: 10, failed: 0, total: 11 }).pass, false);
-  assert.equal(regressionVerdict({ passed: 10, failed: 0, cancelled: 1, total: 11 }).pass, false);
+  assert.equal(signoffGate({ total: 10, passed: 10, failed: 0, blocked: 0, untested: 0, unknown: 0 }, ev, 10).allowed, true);
+  assert.equal(regressionVerdict({ passed: 10, failed: 0, total: 11 }, { passed: 10, failed: 0 }).pass, false);
+  assert.equal(regressionVerdict({ passed: 10, failed: 0, cancelled: 1, total: 11 }, { passed: 10, failed: 0 }).pass, false);
   assert.equal(regressionVerdict({ passed: 5, failed: 0 }, { passed: 10, failed: 0 }).pass, false, '覆盖下降');
   assert.equal(regressionVerdict({ passed: 10, failed: 0, total: 10 }, { passed: 10, failed: 0 }).pass, true);
   const fp = 'a'.repeat(64);

@@ -6,7 +6,7 @@ export const miss=r=>({value:null,kind:'missing',reason:r});
 // T+n收益：prices按日升序，t为信号日索引，买入价须为t之后可成交价由调用方保证；不足窗口返回missing
 export function windowReturn(prices=[],t,n,costPct=0){
   if(!Array.isArray(prices)||!Number.isInteger(t)||!Number.isInteger(n)||n<=0)return miss('input-invalid');
-  if(t<0||t+n>=prices.length)return miss('window-incomplete');
+  if(t<0||t+n>=prices.length||!fin(costPct)||costPct<0||costPct>10)return miss('window-incomplete-or-cost-invalid');
   const buy=prices[t],sell=prices[t+n];
   if(!fin(buy)||buy<=0||!fin(sell)||sell<=0)return miss('price-missing');
   return {value:(sell/buy-1)*100-(fin(costPct)?costPct:0),kind:'calculated',buy,sell,n};
@@ -16,6 +16,7 @@ export const reviewWindows=(prices,t,windows=[1,3,5,10,20],costPct=0)=>
   Object.fromEntries(windows.map(n=>[`T+${n}`,windowReturn(prices,t,n,costPct)]));
 // 命中率：收益>阈值(费+滑点)才命中，无效样本不计分母
 export function hitRate(returns=[],thresholdPct=0){
+  if(!Array.isArray(returns)||!fin(thresholdPct))return miss('input-invalid');
   const valid=returns.filter(fin);
   if(!valid.length)return miss('no-valid-samples');
   const hits=valid.filter(r=>r>thresholdPct).length;
@@ -23,6 +24,7 @@ export function hitRate(returns=[],thresholdPct=0){
 }
 // 盈亏比与期望
 export function payoff(returns=[]){
+  if(!Array.isArray(returns))return miss('input-invalid');
   const valid=returns.filter(fin);
   const wins=valid.filter(r=>r>0),losses=valid.filter(r=>r<0);
   if(!valid.length)return miss('no-valid-samples');
@@ -34,21 +36,28 @@ export function payoff(returns=[]){
 // 防未来函数：特征时点不得晚于决策时点
 export function noLookahead(features=[],decisionTime){
   if(!fin(decisionTime))return {ok:false,reason:'decision-time-missing'};
+  if(!Array.isArray(features))return{ok:false,reason:'input-invalid'};
   const bad=features.filter(f=>!fin(f?.time)||f.time>decisionTime);
   return {ok:!bad.length,violations:bad.map(f=>f?.name??'unknown'),reason:bad.length?'future-feature':'ok'};
 }
 // 样本按时间切分 train/valid/test，禁止随机打乱
-export function timeSplit(samples=[],ratios=[0.6,0.2,0.2]){
-  if(!Array.isArray(samples)||samples.length<3)return miss('samples-too-few');
+export function timeSplit(samples=[],ratios=[0.6,0.2,0.2],purge=20){
+  if(!Array.isArray(samples)||samples.length<3||!Array.isArray(ratios)||ratios.some(r=>!fin(r)||r<=0)||Math.abs(ratios.reduce((a,b)=>a+b,0)-1)>1e-9)return miss('input-invalid');
   if(samples.some(s=>!fin(s?.time)))return miss('time-missing');
   const sorted=[...samples].sort((a,b)=>a.time-b.time);
-  const n=sorted.length,nTrain=Math.max(1,Math.floor(n*ratios[0])),nValid=Math.max(1,Math.floor(n*ratios[1]));
-  if(nTrain+nValid>=n)return miss('split-invalid');
-  return {train:sorted.slice(0,nTrain),valid:sorted.slice(nTrain,nTrain+nValid),test:sorted.slice(nTrain+nValid)};
+  if(new Set(sorted.map(s=>s.time)).size<3)return miss('time-not-distinct');
+  const n=sorted.length;let nTrain=Math.max(1,Math.floor(n*ratios[0])),nValid=Math.max(1,Math.floor(n*ratios[1]));
+  const gap=Number.isSafeInteger(purge)&&purge>=0?purge:20;
+  if(nTrain+nValid+gap*2>=n)return miss('split-invalid-purge');
+  const train=sorted.slice(0,nTrain),valid=sorted.slice(nTrain+gap,nTrain+gap+nValid),test=sorted.slice(nTrain+gap+nValid+gap);
+  if(!train.length||!valid.length||!test.length)return miss('split-invalid');
+  if(!(train.at(-1).time<valid[0].time&&valid.at(-1).time<test[0].time))return miss('time-overlap');
+  return {train,valid,test,purge:gap};
 }
 // 学习权重更新：学习率限幅+权重上下限+样本量门槛，防过拟合/单样本大改
 export function updateWeight(current,gradient,opts={}){
-  const {lr=0.01,maxStep=0.05,min=0,max=1,minSamples=20,samples=0}=opts;
+  const {lr=0.01,maxStep=0.05,min=0,max=1,minSamples=20,samples=0}=opts&&typeof opts==='object'?opts:{};
+  if(![lr,maxStep,min,max].every(fin)||lr<0||maxStep<0||min>max||!fin(samples))return miss('input-invalid');
   if(!fin(current)||!fin(gradient))return miss('input-missing');
   if(samples<minSamples)return {value:current,kind:'unchanged',reason:'samples-insufficient'};
   const step=Math.max(-maxStep,Math.min(maxStep,lr*gradient));
@@ -56,6 +65,7 @@ export function updateWeight(current,gradient,opts={}){
 }
 // 权重归一化：负权重/缺失不参与，全缺失返回missing
 export function normalizeWeights(weights={}){
+  if(!weights||typeof weights!=='object')return miss('input-invalid');
   const entries=Object.entries(weights).filter(([,v])=>fin(v)&&v>0);
   if(!entries.length)return miss('no-valid-weights');
   const sum=entries.reduce((s,[,v])=>s+v,0);
@@ -76,16 +86,22 @@ export function learningState(state='pending',ev){
 }
 // 滚动样本外：窗口内命中率序列，样本不足显missing不填零
 export function rollingHitRate(returns=[],window=20,thresholdPct=0){
-  if(!Number.isInteger(window)||window<=0)return miss('window-invalid');
+  if(!Array.isArray(returns)||!Number.isInteger(window)||window<=0||!fin(thresholdPct))return miss('input-invalid');
   const out=[];
-  for(let i=0;i<returns.length;i++)
-    out.push(i+1<window?null:hitRate(returns.slice(i-window+1,i+1),thresholdPct).value);
+  for(let i=0;i<returns.length;i++){
+    if(i+1<window){out.push(null);continue;}
+    const slice=returns.slice(i-window+1,i+1),valid=slice.filter(fin);
+    out.push(valid.length<window*0.8?null:valid.filter(r=>r>thresholdPct).length/valid.length*100);
+  }
   return {value:out,kind:'calculated'};
 }
 // 策略失效判定：样本外期望<=0且样本达门槛才判失效，样本不足不判
 export function strategyHealth(returns=[],minSamples=30){
+  if(!Array.isArray(returns))return{health:'unknown',reason:'input-invalid',total:0};
+  minSamples=Math.max(30,Number.isSafeInteger(minSamples)?minSamples:30);
   const valid=returns.filter(fin);
   if(valid.length<minSamples)return {health:'unknown',reason:'samples-insufficient',total:valid.length};
   const exp=valid.reduce((s,x)=>s+x,0)/valid.length;
-  return {health:exp>0?'healthy':'degraded',expectancy:exp,total:valid.length};
+  const wins=valid.filter(r=>r>0).length; const sorted=[...valid].sort((a,b)=>a-b); const median=sorted[Math.floor(sorted.length/2)];
+  return {health:exp>0&&wins/valid.length>=0.4?'healthy':'degraded',expectancy:exp,median,winRate:wins/valid.length*100,total:valid.length};
 }

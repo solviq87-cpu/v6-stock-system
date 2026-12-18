@@ -43,10 +43,12 @@ export function aggregateKline(rows, period) {
 
   rows.forEach((row, index) => {
     const date = parseDate(row?.date);
-    if (!date) {
+    const ohlc=[row?.open,row?.high,row?.low,row?.close];
+    if (!date || !ohlc.every(v=>Number.isFinite(v)&&v>0) || row.high<Math.max(row.open,row.close) || row.low>Math.min(row.open,row.close) || (row.volume!=null&&(!Number.isFinite(row.volume)||row.volume<0))) {
       skipped++;
       return;
     }
+    if (parsedRows.some(p=>p.date.getTime()===date.getTime())) { skipped++; return; }
     parsedRows.push({ row, date, index });
   });
 

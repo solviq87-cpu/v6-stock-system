@@ -17,11 +17,11 @@ test('红队:行情串股/估算冒充/未来缓存不报原生',()=>{
  assert.equal(cacheGet({value:10,at:NOW,kind:'estimated'},NOW).kind,'estimated');
  assert.equal(calcSpeed([{code:'600000',price:10,at:NOW-59000},{code:'000001',price:11,at:NOW}],60000,NOW).kind,'missing');
  assert.equal(mainFundFlow([{code:'600000',amount:2000000,side:'buy'},{code:'000001',amount:2000000,side:'sell'}],1000000).kind,'missing');
- assert.equal(orderBook({bids:[{price:-5,vol:10}],asks:[{price:-6,vol:10}]}).kind,'missing');
- assert.equal(orderBook({bids:[{price:9,vol:1},{price:10,vol:1}],asks:[{price:12,vol:1},{price:11,vol:1}]}).spread,1);
+ assert.equal(orderBook({code:'600000',at:Date.now(),bids:[{price:-5,vol:10}],asks:[{price:-6,vol:10}]}).kind,'missing');
+ assert.equal(orderBook({code:'600000',at:Date.now(),bids:[{price:9,vol:1},{price:10,vol:1}],asks:[{price:12,vol:1},{price:11,vol:1}]}).spread,1);
  const r=radarEvents([{code:'600000',type:'x',at:NOW},{code:'600000',type:'x',at:NOW+3600000}],NOW);
  assert.equal(r[0].freshness,'fresh');
- assert.ok(screenSources([{id:'f',cost:'free',license:'explicit',reachable:true,fields:['price'],latencyMs:-99999}]).accepted[0].score<=11);
+ assert.equal(screenSources([{id:'f',cost:'free',license:'explicit',reachable:true,fields:['price'],evidence:'official-doc',latencyMs:-99999}]).accepted.length,0);
 });
 test('红队:主备/排序/状态脏数据',()=>{
  assert.equal(pickFresher({code:'600000',price:10,quoteAt:NOW-1000},{code:'000001',price:-3,quoteAt:NOW+86400000},NOW).value,null);

@@ -10,7 +10,7 @@ export function splitLatency({t0,t1,t2,t3}={}){
   return{ok:true,waitMs:t1-t0,networkMs:t3-t1,firstByteMs:t2-t1,totalMs:t3-t0};
 }
 // MD05 过期率/冲突率：分母为有判据样本，无判据不计入、不显0
-export function qualityRates(rows=[]){
+export function qualityRates(rows=[]){ if(!Array.isArray(rows))return{judged:0,staleRate:null,conflictJudged:0,conflictRate:null};
   let judged=0,stale=0,conflict=0;
   for(const r of rows){if(!r||typeof r!=='object')continue;
     if(r.stale===true||r.stale===false){judged++;if(r.stale)stale++;}
@@ -21,36 +21,39 @@ export function qualityRates(rows=[]){
 }
 // MD06 滚动质量优先级：分数仅由成功率/过期率/冲突率构成，留痕原因
 export function rankSources(sources=[]){
-  return sources.map(s=>{
+  if(!Array.isArray(sources))return[];
+  return sources.filter(s=>s&&typeof s==='object').map(s=>{
     const rate=v=>fin(v)&&v>=0&&v<=1?v:null;
     const ok=rate(s.successRate);
     const st=rate(s.staleRate), cf=rate(s.conflictRate);
-    const score=(ok===null||st===null||cf===null)?null:ok*(1-st)*(1-cf);
+    const samples=fin(s.samples)&&s.samples>=30?s.samples:null;
+    const score=(ok===null||st===null||cf===null||samples===null)?null:ok*(1-st)*(1-cf);
     return{...s,score,reason:score===null?'质量判据缺失，不参与排序':'成功率×(1-过期率)×(1-冲突率)'};
   }).sort((a,b)=>(b.score??-1)-(a.score??-1));
 }
 // MD07 主备切换不接受更旧值
 export function pickFresher(primary,backup,now=Date.now(),maxAgeMs=15000){
-  const valid=q=>q&&fin(q.quoteAt)&&q.quoteAt<=now&&now-q.quoteAt<=maxAgeMs&&(!('price' in q)||(fin(q.price)&&q.price>0));
+  if(!fin(now)||!fin(maxAgeMs)||maxAgeMs<=0||maxAgeMs>600000)return{value:null,from:null,reason:'time-invalid'};
+  const valid=q=>q&&typeof q.code==='string'&&/^\d{6}$/.test(q.code)&&fin(q.quoteAt)&&fin(q.price)&&q.price>0&&q.quoteAt<=now&&now-q.quoteAt<=maxAgeMs;
+  if(primary?.code&&backup?.code&&primary.code!==backup.code)return{value:null,from:null,reason:'code-mismatch'};
   const pv=valid(primary),bv=valid(backup);
-  if(primary?.code!=null&&backup?.code!=null&&primary.code!==backup.code)
-    return{value:null,from:null,reason:'主备串股，拒绝切换'};
-  if(!pv&&!bv)return{value:null,from:null,reason:'主备均过期/未来/价无效，不冒充实时'};
-  if(pv&&(!bv||primary.quoteAt>=backup.quoteAt))return{value:primary,from:'primary',reason:'主源不旧于备源'};
-  return{value:backup,from:'backup',reason:'备源更新且主源更旧/缺失'};
+  if(pv&&bv&&primary.code!==backup.code)return{value:null,from:null,reason:'code-mismatch'};
+  if(!pv&&!bv)return{value:null,from:null,reason:'no-fresh-valid-quote'};
+  if(pv&&(!bv||primary.quoteAt>=backup.quoteAt))return{value:primary,from:'primary',reason:'primary-fresh'};
+  return{value:backup,from:'backup',reason:'backup-fresh'};
 }
 // MD09 熔断：连续失败达阈值打开，冷却后半开，半开成功关闭、失败重开
 export function circuitStep(state={},event,now,opts={}){
-  const threshold=opts.threshold??5,cooldownMs=opts.cooldownMs??60000;
-  const s={status:state.status||'closed',failures:state.failures||0,openedAt:state.openedAt??null};
+  const threshold=Number.isSafeInteger(opts.threshold)&&opts.threshold>0?opts.threshold:5,cooldownMs=fin(opts.cooldownMs)&&opts.cooldownMs>=0?opts.cooldownMs:60000;
+  const s={status:['closed','open','half-open'].includes(state.status)?state.status:'closed',failures:Number.isSafeInteger(state.failures)&&state.failures>=0?state.failures:0,openedAt:fin(state.openedAt)?state.openedAt:null,probeUsed:state.probeUsed===true};
   if(s.status==='open'&&fin(now)&&fin(s.openedAt)&&now-s.openedAt>=cooldownMs)
-    return{status:'half-open',failures:s.failures,openedAt:s.openedAt,allowProbe:true};
+    return{status:'half-open',failures:s.failures,openedAt:s.openedAt,allowProbe:true,probeUsed:true};
   if(event==='success'){if(s.status==='open')return{...s,allowProbe:false};
     return{status:'closed',failures:0,openedAt:null,allowProbe:false};}
   if(event==='failure'){const f=s.failures+1;
     if(s.status==='half-open'||f>=threshold)return{status:'open',failures:f,openedAt:fin(now)?now:null,allowProbe:false};
     return{status:'closed',failures:f,openedAt:null,allowProbe:false};}
-  return{...s,allowProbe:s.status==='half-open'};
+  return{...s,allowProbe:s.status==='half-open'&&!s.probeUsed,probeUsed:s.status==='half-open'?true:s.probeUsed};
 }
 // MD10 限频退避：指数退避+上限，额度未知不放行撞源
 export function backoffMs(attempt,opts={}){
@@ -63,7 +66,7 @@ export function quotaGate({used,limit}={}){
   return used<limit?{allow:true,remaining:limit-used}:{allow:false,reason:'额度已用尽'};
 }
 // MD12 同批重复/冲突隔离，不平均：同键同值去重，同键异值整组隔离
-export function dedupeBatch(rows=[],keyFn=r=>r?.code,valueFn=r=>r?.price){
+export function dedupeBatch(rows=[],keyFn=r=>r?.code,valueFn=r=>r?.price){ if(!Array.isArray(rows))return{kept:[],isolated:[],dedupRemoved:0};
   const groups=new Map();
   for(const r of rows){const k=keyFn(r);if(missing(k))continue;
     if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);}
@@ -75,13 +78,14 @@ export function dedupeBatch(rows=[],keyFn=r=>r?.code,valueFn=r=>r?.price){
 }
 // MD14 增量断档/缺页/去重
 export function pageGaps(pages=[],expectedTotal){
+  if(!Array.isArray(pages))return{missingPages:null,reason:'pages-invalid'};
   const seen=new Set(pages.filter(fin).map(p=>Math.floor(p)));
   if(!fin(expectedTotal)||expectedTotal<0)return{missingPages:null,reason:'总页数判据缺失'};
   const miss=[];for(let p=1;p<=expectedTotal;p++)if(!seen.has(p))miss.push(p);
   return{missingPages:miss,complete:miss.length===0,duplicatePages:pages.length-seen.size};
 }
 // MD26 八态分态
-export function classifyState(r={}){
+export function classifyState(r={}){ if(!r||typeof r!=='object')return'unknown';
   if(r.permission===false||r.state==='permission')return'permission';
   if(r.state==='not-run'||r.ran===false)return'not-run';
   if(r.failed===true||r.state==='failed')return'failed';
@@ -93,7 +97,7 @@ export function classifyState(r={}){
   return'ok';
 }
 // SYS01 交易日阶段（以传入日历为准，不自行推节假日）
-export function sessionPhase({isTradingDay,minutes}={}){
+export function sessionPhase(arg={}){ const{isTradingDay,minutes}=arg&&typeof arg==='object'?arg:{};
   if(isTradingDay===false)return'closed-day';
   if(isTradingDay!==true||!fin(minutes))return'unknown';
   if(minutes<9*60+15)return'pre-open';

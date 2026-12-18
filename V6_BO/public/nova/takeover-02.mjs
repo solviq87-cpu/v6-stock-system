@@ -12,13 +12,14 @@ const fin=v=>typeof v==="number"&&Number.isFinite(v);
 const code6=c=>/^\d{6}$/.test(String(c??""));
 // 02 异动去重+时效
 export function dedupeMoves(rows=[]){
+  if(!Array.isArray(rows))return[];
   const seen=new Map();
   for(const r of rows){ if(!code6(r?.code)||!r?.type) continue;
     const k=`${r.code}|${r.type}|${r.ruleVersion??""}|${r.window??""}`;
     const prev=seen.get(k);
-    if(!prev||String(r.at??"")>String(prev.at??"")) seen.set(k,r);
+    const ts=typeof r.at==="number"?r.at:Date.parse(r.at); if(!Number.isFinite(ts))continue; if(!prev||ts>prev._ts)seen.set(k,{...r,_ts:ts});
   }
-  return [...seen.values()];
+  return [...seen.values()].map(({_ts,...r})=>r);
 }
 export function moveFreshness(at,now,limitMs=60000){
   const a=Date.parse(at),n=Date.parse(now);
@@ -38,15 +39,15 @@ export function poolState(p){
 }
 // 04 三态证据判定
 export function judgeEvidence(items=[]){
-  // item:{id,value,threshold,op} 缺值 unknown 不当 false
+  if(!Array.isArray(items))return[];
   return items.map(it=>{
     if(!fin(it?.value)||!fin(it?.threshold)) return {id:it?.id??null,status:"unknown",value:null};
-    const ok=it.op==="<="?it.value<=it.threshold:it.op==="<"?it.value<it.threshold:it.value>=it.threshold;
+    const OPS={">=":(a,b)=>a>=b,">":(a,b)=>a>b,"<=":(a,b)=>a<=b,"<":(a,b)=>a<b,"==":(a,b)=>a===b}; if(!Object.hasOwn(OPS,it.op))return{id:it.id??null,status:"unknown",value:null,reason:"op-unknown"}; const ok=OPS[it.op](it.value,it.threshold);
     return {id:it.id,status:ok?"hit":"miss",value:it.value,threshold:it.threshold};
   });
 }
 export function combineEvidence(results=[]){
-  if(!results.length) return "unknown";
+  if(!Array.isArray(results)||!results.length) return "unknown";
   if(results.some(r=>r.status==="unknown")) return "unknown";
   return results.every(r=>r.status==="hit")?"hit":"miss";
 }
@@ -56,8 +57,8 @@ export function validateBars(bars=[],code){
   const out=[];const dates=new Set();
   for(const b of bars){
     if(b?.code&&b.code!==code) continue; // 防串股
-    if(!b?.date||dates.has(b.date)) continue;
-    if(![b.open,b.high,b.low,b.close].every(fin)) continue;
+    if(!b?.date||dates.has(b.date)||!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||Number.isNaN(Date.parse(b.date+'T00:00:00Z'))||new Date(b.date+'T00:00:00Z').toISOString().slice(0,10)!==b.date) continue;
+    if(![b.open,b.high,b.low,b.close].every(v=>fin(v)&&v>0)) continue; if(b.volume!=null&&(!fin(b.volume)||b.volume<0)) continue;
     if(b.high<Math.max(b.open,b.close)||b.low>Math.min(b.open,b.close)) continue;
     dates.add(b.date);
     out.push({...b,volume:fin(b.volume)?b.volume:null}); // 缺量 null 不填0
@@ -68,7 +69,7 @@ export function validateBars(bars=[],code){
 const TRANS={pending:["sent","failed","expired"],sent:["delivered","failed","expired","unknown"],
   delivered:["read"],read:[],failed:["pending"],expired:[],unknown:["delivered","failed"]};
 export function receiptTransition(cur,next){
-  if(!(cur in TRANS)) return {ok:false,state:"unknown"};
+  if(!Object.hasOwn(TRANS,cur)) return {ok:false,state:"unknown"};
   if(cur===next) return {ok:true,state:cur,idempotent:true};
   return TRANS[cur].includes(next)?{ok:true,state:next}:{ok:false,state:cur,reason:"illegal-transition"};
 }

@@ -222,19 +222,10 @@ export function extractRows(payload) {
   ];
 
   for (const key of preferredKeys) {
-    if (Array.isArray(payload[key])) return objectRows(payload[key]);
+    if (Array.isArray(payload[key]) && payload[key].length) return objectRows(payload[key]);
   }
+  if (preferredKeys.some(k=>Array.isArray(payload[k]))) return [];
 
-  for (const value of Object.values(payload)) {
-    if (
-      Array.isArray(value) &&
-      value.some(
-        (row) => row !== null && typeof row === 'object' && !Array.isArray(row),
-      )
-    ) {
-      return objectRows(value);
-    }
-  }
 
   return [];
 }

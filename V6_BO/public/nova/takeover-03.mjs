@@ -7,10 +7,14 @@ export const wrap=(value,kind,extra={})=>fin(value)?{value,kind,...extra}:miss('
 
 // 126数据源筛选：免费+授权明确+可达+字段覆盖才入选，授权不明排除
 export function screenSources(sources=[]){
-  const accepted=[],rejected=[];
+  if(!Array.isArray(sources))return{accepted:[],rejected:[],total:0};
+  const accepted=[],rejected=[],seenIds=new Set();
   for(const s of sources){
     const reasons=[];
-    if(!s||!s.id)reasons.push('no-id');
+    if(!s||!s.id)reasons.push('no-id'); else if(seenIds.has(s.id))reasons.push('duplicate-id'); else seenIds.add(s.id);
+    if(s&&s.latencyMs!=null&&(!fin(s.latencyMs)||s.latencyMs<0))reasons.push('latency-invalid');
+    if(s&&Array.isArray(s.fields)&&(new Set(s.fields).size!==s.fields.length||s.fields.some(f=>!f||typeof f!=='string')))reasons.push('fields-invalid');
+    if(s&&!s.evidence)reasons.push('evidence-missing');
     if(s&&s.cost!=='free')reasons.push('not-free');
     if(s&&s.license!=='explicit')reasons.push('license-unclear');
     if(s&&s.reachable!==true)reasons.push('unreachable');
@@ -21,30 +25,34 @@ export function screenSources(sources=[]){
   return {accepted,rejected,total:sources.length};
 }
 // 多源融合：时效内中位数，偏差超阈降置信/缺失，不平均掩盖异常
-export function fuseQuotes(inputs=[],now=Date.now(),tolPct=0.5){
-  const fresh=inputs.filter(i=>i&&fin(i.price)&&i.price>0&&fin(i.at)&&now-i.at<=FRESH.decisionMs&&i.at<=now);
+export function fuseQuotes(inputs=[],now=Date.now(),tolPct=0.5,expectedCode){
+  if(!Array.isArray(inputs)||!fin(now)||!fin(tolPct)||tolPct<0||tolPct>10)return miss('input-invalid');
+  if(inputs.some(i=>!i||!/^\d{6}$/.test(i.code??'')))return miss('code-missing');
+  const codes=new Set(inputs.map(i=>i.code));
+  if(codes.size>1||(expectedCode&&!codes.has(expectedCode)))return {...miss('cross-stock'),codes:[...codes]};
+  const bySource=new Map();
+  for(const i of inputs){if(fin(i.price)&&i.price>0&&fin(i.at)&&i.at<=now&&now-i.at<=FRESH.decisionMs&&i.source){const prev=bySource.get(i.source);if(!prev||i.at>prev.at)bySource.set(i.source,i);}}
+  const fresh=[...bySource.values()];
   if(!fresh.length)return {...miss('no-fresh-source'),stale:inputs.length};
-  const codes=new Set(fresh.map(i=>i.code).filter(c=>c!=null));
-  if(codes.size>1)return {...miss('cross-stock'),codes:[...codes]};
+  if(fresh.some(i=>fin(i.prevClose)&&i.prevClose>0&&Math.abs(i.price/i.prevClose-1)>0.21))return miss('price-out-of-band');
   const prices=fresh.map(i=>i.price).sort((a,b)=>a-b);
   const med=prices.length%2?prices[(prices.length-1)/2]:(prices[prices.length/2-1]+prices[prices.length/2])/2;
   const dev=Math.max(...prices.map(p=>Math.abs(p-med)/med*100));
   if(dev>tolPct)return {...miss('cross-source-conflict'),deviationPct:dev,sources:fresh.map(i=>i.source)};
-  const kinds=new Set(fresh.map(i=>i.kind).filter(Boolean));
-  const kind=fresh.length>1?'calculated':(kinds.has('estimated')?'estimated':kinds.has('calculated')?'calculated':'native');
-  return {value:med,kind,confidence:kind==='estimated'?'low':dev<0.1?'high':'medium',sources:fresh.map(i=>i.source),deviationPct:dev};
+  return {value:med,kind:fresh.every(i=>i.kind==='estimated')?'estimated':fresh.length>1?'calculated':'native',confidence:fresh.length<2||fresh.some(i=>i.kind==='estimated')?'low':dev<0.1?'high':'medium',sources:fresh.map(i=>i.source),deviationPct:dev,code:[...codes][0]};
 }
 // 故障切换+熔断半开
 export function failoverState(state={},ok,now=Date.now()){
   const s={fails:0,openUntil:0,...state};
-  if(ok)return {fails:0,openUntil:0,mode:'closed'};
+  if(ok&&!(s.openUntil&&now<s.openUntil))return {fails:0,openUntil:0,mode:'closed'};
+  if(ok)return {...s,mode:'open',reason:'cooldown-not-elapsed'};
   s.fails+=1;
   if(s.fails>=3)s.openUntil=now+Math.min(60000,5000*2**(s.fails-3));
   return {...s,mode:now<s.openUntil?'open':'half-open'};
 }
 export const canCall=(s={},now=Date.now())=>!(s.openUntil&&now<s.openUntil);
 // 限频令牌桶
-export function rateLimit(bucket={},now=Date.now(),cap=10,refillPerSec=2){
+export function rateLimit(bucket={},now=Date.now(),cap=10,refillPerSec=2){ if(!bucket||typeof bucket!=='object'||!fin(now)||!fin(cap)||cap<=0||!fin(refillPerSec)||refillPerSec<=0)return{allowed:false,tokens:null,retryMs:null,reason:'input-invalid'};
   const tokens=Math.min(cap,(bucket.tokens??cap)+Math.max(0,now-(bucket.at??now))/1000*refillPerSec);
   return tokens>=1?{allowed:true,tokens:tokens-1,at:now}:{allowed:false,tokens,at:now,retryMs:Math.ceil((1-tokens)/refillPerSec*1000)};
 }
@@ -57,6 +65,7 @@ export function cacheGet(entry,now=Date.now(),ttl=FRESH.decisionMs){
 }
 // 涨速：窗口起始价明确，过期报价不用
 export function calcSpeed(series=[],windowMs=60000,now=Date.now()){
+  if(!Array.isArray(series)||!fin(now)||!fin(windowMs)||windowMs<=0)return miss('input-invalid');
   const pts=series.filter(p=>p&&fin(p.price)&&p.price>0&&fin(p.at)&&p.at<=now&&now-p.at<=windowMs).sort((a,b)=>a.at-b.at);
   if(pts.length<2)return miss('insufficient-series');
   if(new Set(pts.map(p=>p.code).filter(c=>c!=null)).size>1)return miss('cross-stock');
@@ -73,13 +82,18 @@ export function mainFundFlow(trades=[],threshold=null){
   for(const t of trades){if(!t||!fin(t.amount)||t.amount<0){partial=true;continue;}if(t.amount<threshold)continue;seen++;
     if(t.side==='buy')net+=t.amount;else if(t.side==='sell')net-=t.amount;else dirKnown=false;}
   if(!seen)return miss('no-large-trades');
-  return wrap(net,dirKnown&&!partial?'calculated':'estimated',{largeCount:seen,threshold,partial});
+  if(!dirKnown)return {...miss('direction-unknown'),largeCount:seen,threshold};
+  if(trades.some(x=>x&&fin(x.amount)&&x.amount>=threshold&&!/^\d{6}$/.test(x.code??'')))return miss('code-missing');
+  return wrap(net,partial?'estimated':'calculated',{largeCount:seen,threshold,partial});
 }
 // 盘口委比/价差：同刻档位，缺档缺失
-export function orderBook(book={}){
+export function orderBook(book={},now=Date.now()){
+  if(!book||typeof book!=='object'||!Array.isArray(book.bids)||!Array.isArray(book.asks)||!/^\d{6}$/.test(book.code??'')||!fin(book.at)||book.at>now||now-book.at>15000)return miss('book-invalid-or-stale');
   const bids=(book.bids||[]).filter(x=>x&&fin(x.price)&&x.price>0&&fin(x.vol)&&x.vol>=0).sort((a,b)=>b.price-a.price);
   const asks=(book.asks||[]).filter(x=>x&&fin(x.price)&&x.price>0&&fin(x.vol)&&x.vol>=0).sort((a,b)=>a.price-b.price);
   if(!bids.length||!asks.length)return miss('book-incomplete');
+  bids.sort((a,b)=>b.price-a.price);asks.sort((a,b)=>a.price-b.price);
+  if(asks[0].price<bids[0].price)return miss('book-crossed');
   if(bids[0].price>=asks[0].price)return miss('book-crossed');
   const bv=bids.reduce((s,x)=>s+x.vol,0),av=asks.reduce((s,x)=>s+x.vol,0);
   if(bv+av===0)return miss('book-empty');
@@ -87,6 +101,7 @@ export function orderBook(book={}){
 }
 // 板块异动：覆盖率阈值，停牌不按零涨幅
 export function sectorMove(members=[],minCoverage=0.7){
+  if(!Array.isArray(members))return miss('input-invalid');
   const all=members.length,valid=members.filter(m=>m&&fin(m.pct)&&m.suspended!==true);
   if(!all||valid.length/all<minCoverage)return {...miss('coverage-low'),coverage:all?valid.length/all:0};
   const avg=valid.reduce((s,m)=>s+m.pct,0)/valid.length;
@@ -104,6 +119,7 @@ export function scheduleDue(lastAt,now,kind){
 export const decisionFresh=(at,now=Date.now())=>fin(at)&&at<=now&&now-at<=FRESH.decisionMs;
 // 雷达事件去重+时效分级
 export function radarEvents(events=[],now=Date.now()){
+  if(!Array.isArray(events))return[];
   const seen=new Map();
   for(const e of events){if(!e||!e.code||!e.type||!fin(e.at))continue;
     const k=`${e.code}|${e.type}`;const prev=seen.get(k);
