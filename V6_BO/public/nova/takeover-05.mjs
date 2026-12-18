@@ -1,0 +1,91 @@
+// C类第五批：模块09复盘学习61。隔离纯函数，供主工程复用审查。
+// 口径：缺失null不填零；尾部不足窗口不算收益；防未来函数；样本按时间切分；权重防过拟合。
+const fin=v=>typeof v==='number'&&Number.isFinite(v);
+export const miss=r=>({value:null,kind:'missing',reason:r});
+
+// T+n收益：prices按日升序，t为信号日索引，买入价须为t之后可成交价由调用方保证；不足窗口返回missing
+export function windowReturn(prices=[],t,n,costPct=0){
+  if(!Array.isArray(prices)||!Number.isInteger(t)||!Number.isInteger(n)||n<=0)return miss('input-invalid');
+  if(t<0||t+n>=prices.length)return miss('window-incomplete');
+  const buy=prices[t],sell=prices[t+n];
+  if(!fin(buy)||buy<=0||!fin(sell)||sell<=0)return miss('price-missing');
+  return {value:(sell/buy-1)*100-(fin(costPct)?costPct:0),kind:'calculated',buy,sell,n};
+}
+// 多窗口复盘 T+1/3/5/10/20
+export const reviewWindows=(prices,t,windows=[1,3,5,10,20],costPct=0)=>
+  Object.fromEntries(windows.map(n=>[`T+${n}`,windowReturn(prices,t,n,costPct)]));
+// 命中率：收益>阈值(费+滑点)才命中，无效样本不计分母
+export function hitRate(returns=[],thresholdPct=0){
+  const valid=returns.filter(fin);
+  if(!valid.length)return miss('no-valid-samples');
+  const hits=valid.filter(r=>r>thresholdPct).length;
+  return {value:hits/valid.length*100,kind:'calculated',hits,total:valid.length,invalid:returns.length-valid.length};
+}
+// 盈亏比与期望
+export function payoff(returns=[]){
+  const valid=returns.filter(fin);
+  const wins=valid.filter(r=>r>0),losses=valid.filter(r=>r<0);
+  if(!valid.length)return miss('no-valid-samples');
+  const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+  const aw=avg(wins),al=avg(losses);
+  return {value:aw!=null&&al!=null&&al!==0?aw/Math.abs(al):null,kind:'calculated',
+    avgWin:aw,avgLoss:al,expectancy:avg(valid),winRate:wins.length/valid.length*100,total:valid.length};
+}
+// 防未来函数：特征时点不得晚于决策时点
+export function noLookahead(features=[],decisionTime){
+  if(!fin(decisionTime))return {ok:false,reason:'decision-time-missing'};
+  const bad=features.filter(f=>!fin(f?.time)||f.time>decisionTime);
+  return {ok:!bad.length,violations:bad.map(f=>f?.name??'unknown'),reason:bad.length?'future-feature':'ok'};
+}
+// 样本按时间切分 train/valid/test，禁止随机打乱
+export function timeSplit(samples=[],ratios=[0.6,0.2,0.2]){
+  if(!Array.isArray(samples)||samples.length<3)return miss('samples-too-few');
+  if(samples.some(s=>!fin(s?.time)))return miss('time-missing');
+  const sorted=[...samples].sort((a,b)=>a.time-b.time);
+  const n=sorted.length,nTrain=Math.max(1,Math.floor(n*ratios[0])),nValid=Math.max(1,Math.floor(n*ratios[1]));
+  if(nTrain+nValid>=n)return miss('split-invalid');
+  return {train:sorted.slice(0,nTrain),valid:sorted.slice(nTrain,nTrain+nValid),test:sorted.slice(nTrain+nValid)};
+}
+// 学习权重更新：学习率限幅+权重上下限+样本量门槛，防过拟合/单样本大改
+export function updateWeight(current,gradient,opts={}){
+  const {lr=0.01,maxStep=0.05,min=0,max=1,minSamples=20,samples=0}=opts;
+  if(!fin(current)||!fin(gradient))return miss('input-missing');
+  if(samples<minSamples)return {value:current,kind:'unchanged',reason:'samples-insufficient'};
+  const step=Math.max(-maxStep,Math.min(maxStep,lr*gradient));
+  return {value:Math.max(min,Math.min(max,current+step)),kind:'calculated',step};
+}
+// 权重归一化：负权重/缺失不参与，全缺失返回missing
+export function normalizeWeights(weights={}){
+  const entries=Object.entries(weights).filter(([,v])=>fin(v)&&v>0);
+  if(!entries.length)return miss('no-valid-weights');
+  const sum=entries.reduce((s,[,v])=>s+v,0);
+  return {value:Object.fromEntries(entries.map(([k,v])=>[k,v/sum])),kind:'calculated',excluded:Object.keys(weights).length-entries.length};
+}
+// 复盘证据完整性：信号日/代码/窗口/收益/数据源齐全才可入学习样本
+export function reviewEvidence(ev={}){
+  const need=['code','signalDate','window','returnPct','source'];
+  const missing=need.filter(k=>ev[k]==null||ev[k]==='');
+  if(!/^\d{6}$/.test(ev.code??''))missing.push('code-format');
+  return {complete:!missing.length,missing,learnable:!missing.length&&fin(ev.returnPct)};
+}
+// 学习状态机：待复盘→已复盘→已学习，证据不全不进学习
+export function learningState(state='pending',ev){
+  if(state==='pending'&&reviewEvidence(ev).complete)return {state:'reviewed',changed:true};
+  if(state==='reviewed'&&reviewEvidence(ev).learnable)return {state:'learned',changed:true};
+  return {state,changed:false,reason:'evidence-incomplete-or-state-final'};
+}
+// 滚动样本外：窗口内命中率序列，样本不足显missing不填零
+export function rollingHitRate(returns=[],window=20,thresholdPct=0){
+  if(!Number.isInteger(window)||window<=0)return miss('window-invalid');
+  const out=[];
+  for(let i=0;i<returns.length;i++)
+    out.push(i+1<window?null:hitRate(returns.slice(i-window+1,i+1),thresholdPct).value);
+  return {value:out,kind:'calculated'};
+}
+// 策略失效判定：样本外期望<=0且样本达门槛才判失效，样本不足不判
+export function strategyHealth(returns=[],minSamples=30){
+  const valid=returns.filter(fin);
+  if(valid.length<minSamples)return {health:'unknown',reason:'samples-insufficient',total:valid.length};
+  const exp=valid.reduce((s,x)=>s+x,0)/valid.length;
+  return {health:exp>0?'healthy':'degraded',expectancy:exp,total:valid.length};
+}

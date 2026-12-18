@@ -1,0 +1,108 @@
+// 接管首批（模块01 C类隔离实现，供主工程审查复用；不接生产、不改共享底层）
+// 覆盖编号：MD04 MD05 MD06 MD07 MD09 MD10 MD12 MD14 MD26 SYS01 SYS02
+const fin=v=>typeof v==='number'&&Number.isFinite(v);
+const missing=v=>v===undefined||v===null||(typeof v==='number'&&!Number.isFinite(v));
+
+// MD04 拆分请求等待与网络耗时：t0发起 t1发出 t2首字节 t3完成
+export function splitLatency({t0,t1,t2,t3}={}){
+  if(![t0,t1,t2,t3].every(fin)||!(t0<=t1&&t1<=t2&&t2<=t3))
+    return{ok:false,waitMs:null,networkMs:null,totalMs:null,reason:'时点缺失或乱序，不推算'};
+  return{ok:true,waitMs:t1-t0,networkMs:t3-t1,firstByteMs:t2-t1,totalMs:t3-t0};
+}
+// MD05 过期率/冲突率：分母为有判据样本，无判据不计入、不显0
+export function qualityRates(rows=[]){
+  let judged=0,stale=0,conflict=0;
+  for(const r of rows){if(!r||typeof r!=='object')continue;
+    if(r.stale===true||r.stale===false){judged++;if(r.stale)stale++;}
+    if(r.conflict===true)conflict++;}
+  const conflictJudged=rows.filter(r=>r&&(r.conflict===true||r.conflict===false)).length;
+  return{judged,staleRate:judged?stale/judged:null,
+    conflictJudged,conflictRate:conflictJudged?conflict/conflictJudged:null};
+}
+// MD06 滚动质量优先级：分数仅由成功率/过期率/冲突率构成，留痕原因
+export function rankSources(sources=[]){
+  return sources.map(s=>{
+    const ok=fin(s.successRate)?s.successRate:null;
+    const st=fin(s.staleRate)?s.staleRate:null, cf=fin(s.conflictRate)?s.conflictRate:null;
+    const score=(ok===null||st===null||cf===null)?null:ok*(1-st)*(1-cf);
+    return{...s,score,reason:score===null?'质量判据缺失，不参与排序':'成功率×(1-过期率)×(1-冲突率)'};
+  }).sort((a,b)=>(b.score??-1)-(a.score??-1));
+}
+// MD07 主备切换不接受更旧值
+export function pickFresher(primary,backup){
+  const pt=primary?.quoteAt,bt=backup?.quoteAt;
+  if(!fin(pt)&&!fin(bt))return{value:null,from:null,reason:'主备时点均缺失'};
+  if(fin(pt)&&(!fin(bt)||pt>=bt))return{value:primary,from:'primary',reason:'主源不旧于备源'};
+  return{value:backup,from:'backup',reason:'备源更新且主源更旧/缺失'};
+}
+// MD09 熔断：连续失败达阈值打开，冷却后半开，半开成功关闭、失败重开
+export function circuitStep(state={},event,now,opts={}){
+  const threshold=opts.threshold??5,cooldownMs=opts.cooldownMs??60000;
+  const s={status:state.status||'closed',failures:state.failures||0,openedAt:state.openedAt??null};
+  if(s.status==='open'&&fin(now)&&fin(s.openedAt)&&now-s.openedAt>=cooldownMs)
+    return{status:'half-open',failures:s.failures,openedAt:s.openedAt,allowProbe:true};
+  if(event==='success')return{status:'closed',failures:0,openedAt:null,allowProbe:false};
+  if(event==='failure'){const f=s.failures+1;
+    if(s.status==='half-open'||f>=threshold)return{status:'open',failures:f,openedAt:fin(now)?now:null,allowProbe:false};
+    return{status:'closed',failures:f,openedAt:null,allowProbe:false};}
+  return{...s,allowProbe:s.status==='half-open'};
+}
+// MD10 限频退避：指数退避+上限，额度未知不放行撞源
+export function backoffMs(attempt,opts={}){
+  if(!fin(attempt)||attempt<0)return null;
+  const base=opts.baseMs??1000,cap=opts.capMs??60000;
+  return Math.min(cap,base*2**Math.floor(attempt));
+}
+export function quotaGate({used,limit}={}){
+  if(!fin(used)||!fin(limit)||limit<=0)return{allow:false,reason:'额度判据缺失，不撞源'};
+  return used<limit?{allow:true,remaining:limit-used}:{allow:false,reason:'额度已用尽'};
+}
+// MD12 同批重复/冲突隔离，不平均：同键同值去重，同键异值整组隔离
+export function dedupeBatch(rows=[],keyFn=r=>r?.code,valueFn=r=>r?.price){
+  const groups=new Map();
+  for(const r of rows){const k=keyFn(r);if(missing(k))continue;
+    if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);}
+  const kept=[],isolated=[];let dedupRemoved=0;
+  for(const[k,g]of groups){const vals=new Set(g.map(r=>String(valueFn(r))));
+    if(vals.size>1)isolated.push({key:k,rows:g,reason:'同键异值冲突隔离，不平均'});
+    else{kept.push(g[0]);dedupRemoved+=g.length-1;}}
+  return{kept,isolated,dedupRemoved};
+}
+// MD14 增量断档/缺页/去重
+export function pageGaps(pages=[],expectedTotal){
+  const seen=new Set(pages.filter(fin).map(p=>Math.floor(p)));
+  if(!fin(expectedTotal)||expectedTotal<0)return{missingPages:null,reason:'总页数判据缺失'};
+  const miss=[];for(let p=1;p<=expectedTotal;p++)if(!seen.has(p))miss.push(p);
+  return{missingPages:miss,complete:miss.length===0,duplicatePages:pages.length-seen.size};
+}
+// MD26 八态分态
+export function classifyState(r={}){
+  if(r.permission===false||r.state==='permission')return'permission';
+  if(r.state==='not-run'||r.ran===false)return'not-run';
+  if(r.failed===true||r.state==='failed')return'failed';
+  if(r.conflict===true)return'conflict';
+  if(missing(r.value))return r.known===false?'unknown':'missing';
+  if(r.stale===true)return'stale';
+  if(r.value===0)return'zero';
+  return'ok';
+}
+// SYS01 交易日阶段（以传入日历为准，不自行推节假日）
+export function sessionPhase({isTradingDay,minutes}={}){
+  if(isTradingDay===false)return'closed-day';
+  if(isTradingDay!==true||!fin(minutes))return'unknown';
+  if(minutes<9*60+15)return'pre-open';
+  if(minutes<9*60+30)return'call-auction';
+  if(minutes<11*60+30)return'morning';
+  if(minutes<13*60)return'lunch';
+  if(minutes<15*60)return'afternoon';
+  return'after-close';
+}
+// SYS02 跨日污染拦截：数据日与目标日不一致或休市扫描一律拦截
+export function crossDayGuard({dataDay,targetDay,isTradingDay}={}){
+  if(!dataDay||!targetDay)return{allow:false,reason:'日期判据缺失'};
+  if(dataDay!==targetDay)return{allow:false,reason:'跨日数据拦截，不回写'};
+  if(isTradingDay===false)return{allow:false,reason:'休市不扫描'};
+  if(isTradingDay!==true)return{allow:false,reason:'交易日判据缺失'};
+  return{allow:true};
+}
+export const TAKEOVER_BATCH1_IDS=['MD04','MD05','MD06','MD07','MD09','MD10','MD12','MD14','MD26','SYS01','SYS02'];
