@@ -1,17 +1,28 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>绯曜FAYO 前端接线预览（首批）</title>
-<style>body{margin:0;background:#030816;color:#eef5ff;font-family:PingFang SC,system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:16px}section{background:#0a1329;border:1px solid #2a4472;border-radius:18px;padding:16px;margin:12px 0}button,input{background:#0a1329;color:#eef5ff;border:1px solid #2fe0ff;border-radius:10px;padding:10px 14px;min-height:44px}.chip{display:inline-block;border:1px solid #2a4472;border-radius:999px;padding:6px 10px;margin:4px}pre{white-space:pre-wrap;word-break:break-all;font-size:12px;max-height:300px;overflow:auto}@media(max-width:640px){main{padding:10px}}</style></head>
-<body><main><h1>绯曜FAYO 前端接线预览 · 首批</h1><p>真实同源接口，缺失如实显示，不用演示数据。需由主工程服务同源打开（/nova/muse-wiring-preview.html）。</p>
+<title>绯曜FAYO 前端接线预览（首批+第二批注册表）</title>
+<style>body{margin:0;background:#030816;color:#eef5ff;font-family:PingFang SC,system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:16px}section{background:#0a1329;border:1px solid #2a4472;border-radius:18px;padding:16px;margin:12px 0}button,input,select{background:#0a1329;color:#eef5ff;border:1px solid #2fe0ff;border-radius:10px;padding:10px 14px;min-height:44px}.chip{display:inline-block;border:1px solid #2a4472;border-radius:999px;padding:6px 10px;margin:4px}pre{white-space:pre-wrap;word-break:break-all;font-size:12px;max-height:300px;overflow:auto}@media(max-width:640px){main{padding:10px}}</style></head>
+<body><main><h1>绯曜FAYO 前端接线预览 · 首批+第二批注册表</h1><p>真实同源接口，缺失如实显示，不用演示数据。需由主工程服务同源打开（/nova/muse-wiring-preview.html）。</p>
 <section><h2>系统状态 /api/state</h2><button id="b1">查询</button><pre id="o1">未查询</pre></section>
 <section><h2>移动摘要 /api/mobile-digest</h2><button id="b2">查询</button><pre id="o2">未查询</pre></section>
 <section><h2>个股K线 /api/kline</h2><input id="code" inputmode="numeric" placeholder="6位代码，如600000"><button id="b3">查询</button><pre id="o3">未查询</pre></section>
-<section><h2>22股票池</h2><div id="pools"></div><h2>六大形态</h2><div id="pats"></div></section></main>
+<section><h2>22股票池</h2><div id="pools"></div><h2>六大形态</h2><div id="pats"></div></section><section><h2>40卡注册表（105路由/268字段）</h2>
+<input id="kw" placeholder="搜索卡名/编号/路由"><select id="pri"><option value="">全部优先级</option><option>P0</option><option>P1</option><option>P2</option></select>
+<select id="bst"><option value="">全部绑定状态</option><option value="confirmed">已确认</option><option value="partial">部分确认</option><option value="pending">待后台确认</option><option value="local">本地偏好</option></select>
+<p id="rstat"></p><div id="cards"></div><pre id="detail">点卡片展开路由与字段；点路由联动同路由卡片</pre></section></main>
 <script type="module">
-import {POOLS22,PATTERNS6,fetchCard,STATE_LABELS,createLinkage} from './muse-wiring-batch1.mjs';
+import {POOLS22,PATTERNS6,fetchCard,STATE_LABELS,createLinkage,escapeHtml,formatField} from './muse-wiring-batch1.mjs';
+import {registry} from './muse-wiring-registry.mjs';
 const link=createLinkage();
 pools.innerHTML=POOLS22.map(p=>`<span class="chip">${p}</span>`).join('');
 pats.innerHTML=PATTERNS6.map(p=>`<span class="chip">${p}</span>`).join('');
 async function show(url,el){el.textContent='加载中…';const r=await fetchCard(url);el.textContent=`状态：${STATE_LABELS[r.state]||r.state}（${r.state}） ${r.fetchedAt||''}\n`+(r.data?JSON.stringify(r.data).slice(0,4000):(r.error||'无数据'))}
 b1.onclick=()=>show('/api/state',o1); b2.onclick=()=>show('/api/mobile-digest',o2);
 b3.onclick=()=>{const c=code.value.trim(); if(!/^\d{6}$/.test(c)){o3.textContent='请输入6位股票代码';return} link.emit('stock:select',{code:c}); show('/api/kline?code='+encodeURIComponent(c),o3)};
+
+const st=registry.stats(); rstat.textContent=`共${st.cards}卡/${st.routes}路由/${st.fields}字段：已确认${st.confirmed} 部分${st.partial} 待后台${st.pending} 本地${st.local}`;
+function renderCards(list){cards.innerHTML=list.map(c=>`<button data-id="${c.id}" style="margin:4px">${c.id} ${escapeHtml(c.name)} · ${c.priority} · ${registry.bindingStatus(c.id)}</button>`).join('')||'无匹配卡片';
+ cards.querySelectorAll('button').forEach(b=>b.onclick=()=>{const vm=registry.buildCardViewModel(b.dataset.id,{},v=>formatField(v));
+  detail.textContent=vm.id+' '+vm.name+'\n判据：'+vm.criteria+'\n'+vm.routes.map(r=>r.path+' ['+r.label+'] 字段'+r.fields.length+'个，同路由卡：'+registry.cardsForRoute(r.path).map(x=>x.id).join(',')).join('\n');});}
+function applyFilter(){renderCards(registry.searchCards({keyword:kw.value,priority:pri.value||undefined,status:bst.value||undefined}))}
+kw.oninput=applyFilter; pri.onchange=applyFilter; bst.onchange=applyFilter; applyFilter();
 </script></body></html>
