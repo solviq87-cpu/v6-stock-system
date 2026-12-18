@@ -5,7 +5,7 @@ const A=require('../../analysis');
 const {createHash}=require('node:crypto');
 const {createSettledDailyResearchFilter,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('../core/kline-source-continuity');
 const {trendFundWindow}=require('../core/fund-history-cache');
-const {batchDiscoveryCodes,completeDiscoveryFields}=require('../core/monitor-capacity');
+const {batchDiscoveryCodes,discoverySpeedReceipt}=require('../core/monitor-capacity');
 const {signalFamily}=require('../server/opportunity-radar');
 const {markRule}=require('../core/radar-rule-execution');
 const {quoteSourceIsLiveObservation}=require('../core/quote-observation-view');
@@ -65,13 +65,23 @@ function revoked(r){
 }
 function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=()=>null,candidateRows=[],nativeSignals=[]}={}){
  const admitted=new Set(batchDiscoveryCodes({rows:quotes,receivedAt:now,now}));
+ // Bind admission to the price and f22 receipts captured in this batch.
+ // A new row for the same code must go through a new evaluation.
+ const admittedInputs=new Map();
+ if(admitted.size)for(const row of quotes)if(admitted.has(row?.code)){
+  const speed=discoverySpeedReceipt(row,now);
+  if(speed)admittedInputs.set(row.code,[speed.recordId,speed.priceRecordId,...quoteFields.map(k=>row[k])]);
+ }
  const candidates=new Map();for(const r of candidateRows||[]){if(!candidates.has(r?.code))candidates.set(r?.code,[]);candidates.get(r?.code).push(r);}
  const settled=createSettledDailyResearchFilter(now),today=new Date(now+28800000).toISOString().slice(0,10);
  function admission(input){
   // A synchronous prepared snapshot supplies BOTH cache identity and execution.
   // No object-identity shortcut for mutable K-line or fund cache rows.
-  const q=pick(input,quoteFields),admittedHere=admitted.has(q.code),blocked=A.isJunkName(q.name||'')||q.suspended===true||q.tradable===false;
-  if(input?.speedEvidence&&!require('../core/quote-observation-view').baseProviderQuoteEvidence(input,'speed',now))q.speed=null;
+  const q=pick(input,quoteFields),speed=discoverySpeedReceipt(input,now);
+  const bound=admittedInputs.get(q.code);
+  const admittedHere=!!(speed&&bound&&bound[0]===speed.recordId&&bound[1]===speed.priceRecordId&&
+    quoteFields.every((k,i)=>Object.is(bound[i+2],q[k]))),blocked=A.isJunkName(q.name||'')||q.suspended===true||q.tradable===false;
+  if(!speed)q.speed=null;
   const sealed=!blocked&&Number.isFinite(q.pct)&&A.isLimitUp(q.code,q.name,q.pct);
   const native=blocked?[]:nativeSignals.filter(s=>s?.code===q.code&&!revoked(s)&&samePrint(s.originalQuote,q,now)&&
    typeof s.type==='string'&&Array.isArray(s.conditionEvidence)).slice(0,24).map(s=>({
@@ -81,14 +91,17 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
   const earlyWindow=Number.isFinite(q.pct)&&q.pct>=-1&&q.pct<2;
   const eligible=!blocked&&(admittedHere||sealed||native.length>0||earlyWindow)&&
    (native.length>0||[q.amount,q.turnover,q.floatCap].every(Number.isFinite)&&q.amount>=2e8&&q.turnover>=2&&q.turnover<=15&&q.floatCap>=35e8);
-  return {q,admittedHere,blocked,sealed,native,earlyWindow,eligible};
+  return {q,speed,admittedHere,blocked,sealed,native,earlyWindow,eligible};
  }
  function prepare(input){
-  const {q,admittedHere,blocked,sealed,native,earlyWindow,eligible}=admission(input);
+  const {q,speed,admittedHere,blocked,sealed,native,earlyWindow,eligible}=admission(input);
   let bars=null,funds=null,original=[],historyRejected=false,
    patternRows=[],patternContext=null,patternRejected=false,adjustedShapes=false,patternReason=eligible?'history-missing':'evaluator-not-eligible';
   const shapeConfig=patternConfig(),noLimit=A.hasNoLimit(q.code);
-  if(eligible){
+  // A revised live price voids the original admission, not an independently
+  // settled adjusted pattern. Do not lend the revised price to that pattern.
+  const historyOnly=!eligible&&!blocked&&!!speed&&admittedInputs.has(q.code);
+  if(eligible||historyOnly){
    const snapshot=getHistory(q.code);
    // Keep the two original lookbacks independent. Dropping a revoked tail
    // and silently moving the window back one session can recreate an old hit.
@@ -119,10 +132,10 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
     // scalar once, retaining the existing bounded cache-key budget.
     patternContext=[historyMetadata(snapshot),shapeRows.map(r=>[...patternIdentityFields.map(k=>r[k]),r.priceAdjustment?.mode])];
     patternReason=patternRejected?'history-incompatible':null;
-    if(!patternRejected)patternRows=shapeRows.map(b=>adjustedShapes?
+    if(!patternRejected&&(!historyOnly||adjustedShapes))patternRows=shapeRows.map(b=>adjustedShapes?
      {...pick(b,patternBarFields),priceBasis:'qfq'}:pick(b,patternBarFields));
    }
-   if(!historyRejected&&rows.length>=27){
+   if(!historyOnly&&!historyRejected&&rows.length>=27){
     bars=rows.map(b=>pick(b,barFields));
     // The cache may be revised between admission and evaluation. Recheck
     // the actual receipt and identity at the quote, including in-place edits.
@@ -138,7 +151,7 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
     .map(c=>({label:typeof c.strategy==='string'?c.strategy:typeof c.strategyName==='string'?c.strategyName:null,quoteAt:c.quoteAt,version:c.strategyVersion}))
     .filter(c=>c.label).slice(0,24);
   }
-  const key=patternRejected||(historyRejected&&!adjustedShapes)?null:contextKey([today,adjustedShapes,quoteFields.map(k=>q[k]),admittedHere,blocked,sealed,earlyWindow,eligible,
+  const key=patternRejected||(historyRejected&&!adjustedShapes)?null:contextKey([today,adjustedShapes,quoteFields.map(k=>q[k]),speed?.recordId,admittedHere,blocked,sealed,earlyWindow,eligible,
    funds?.map(r=>[r.date,r.main,r.source,r.retrievedAt,r.sourceTimestamp]),noLimit,shapeConfig.glueSpread,shapeConfig.volRatio,patternReason,patternContext,
    original.map(c=>[c.label,c.quoteAt,c.version]),
    native.map(s=>[s.type,s.logic,s.risk,s.invalidWhen,s.version,s.signalId,s.conditionIdentity])]);
@@ -151,7 +164,7 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
    const out=[],add=(id,family,label,reason,risk,invalidWhen)=>out.push({id:'radar/'+id,family,label,reason,risk:risk||'流动性、公司风险与正式参与资格仍需原风控核验',invalidWhen,kind:'live-observation',source:q.quoteSource,importance:3});
    // A fallback can supply a price and no native speed. Do not record a
    // negative test of a condition we could not evaluate with its inputs.
-   const discoveryReady=completeDiscoveryFields(q);
+   const discoveryReady=!!speed;
    if(discoveryReady&&markRule(checks,'radar/market-discovery',admittedHere))add('market-discovery','intraday','原全市场异动筛查','原监控规则：涨幅2~8%、速度为正、换手2~15%、成交额≥2亿、流通市值≥35亿。','这些条件是行情观察，不证明持续上涨。','不再满足原全市场异动筛查或行情超过15秒');
    if(bars){
     const tr=A.trendCheck({rows:bars,fundDays:funds,price:q.price});

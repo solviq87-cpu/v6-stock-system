@@ -893,3 +893,30 @@ test('a conflicting retained tick cannot be re-admitted by another supplier at t
   assert.deepEqual(plain(conflictTicks),[{code,quoteAt:start,quoteSource:'eastmoney'}]);
  }
 });
+
+test('monitor batches keep a disputed original tick out until its source clock advances',async()=>{
+ const createFastStockMoves=require('../src/core/fast-stock-moves').createFastStockMoves;
+ const code='000001',codes=[code],priceBasis='unadjusted';
+ for(const quoteSource of ['eastmoney','tencent']){
+  const observe=createFastStockMoves();
+  async function run(at,receivedAt,price){
+   const row=quote(code,at,{quoteSource,receivedAt,price,priceBasis});
+   const h=harness({now:receivedAt,primary:async()=>quoteSource==='eastmoney'?[row]:[],
+    secondary:async()=>quoteSource==='tencent'?[row]:[]});
+   const conflictTicks=[];
+   const rows=await h.api.fetchBatchSnapshot(codes,{monitor:true,conflictTicks,disputesEndpoint:observe.disputesEndpoint});
+   return observe(codes,rows,receivedAt,{conflictTicks});
+  }
+  assert.equal((await run(start,start+100,10)).observed,1);
+  assert.equal((await run(start,start+5000,11)).observed,0);
+  assert.equal((await run(start,start+10000,10)).observed,0);
+  assert.equal((await run(start,start+15000,11)).observed,0);
+  assert.equal((await run(start+20000,start+20100,12)).observed,1);
+  assert.deepEqual((await run(start+60000,start+60100,13)).minuteSpeeds,[]);
+  const minute=await run(start+80000,start+80100,14);
+  assert.equal(minute.minuteSpeeds[0]?.baseAt,start+20000);
+  assert.deepEqual((await run(start+300000,start+300100,15)).fiveMinuteReturns,[]);
+  const five=await run(start+320000,start+320100,16);
+  assert.equal(five.fiveMinuteReturns[0]?.baseAt,start+20000);
+ }
+});

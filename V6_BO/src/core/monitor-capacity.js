@@ -1,8 +1,11 @@
 'use strict';
-const { baseQuoteEligibility,baseProviderQuoteEvidence,quoteUseEligibility,nativeSpeedEvidence } = require('./quote-observation-view');
+const { baseQuoteEligibility,baseProviderQuoteEvidence,quoteUseEligibility,nativeSpeedEvidence,quoteRecordId,QUOTE_NOTIFY_MAX_AGE_MS } = require('./quote-observation-view');
 const { aShareCalendarDate, MAX_MARKET_INSTANT } = require('./a-share-calendar');
 const { intradayDiscoveries } = require('./intraday-discoveries');
 const { isWatchCode } = require('./fast-stock-watch');
+const { chinaMarketWindowHint } = require('./market-snapshot-quote-time');
+const { focus,allMarket } = require('./refresh-cadence').REFRESH_LAYERS;
+const { isJunkName } = require('../../analysis');
 const { createHash } = require('node:crypto');
 const { isProxy } = require('node:util').types;
 const HELD_SCOPE='original-monitor-held-symbols-v1';
@@ -13,13 +16,25 @@ const heldPopulationHash=codes=>createHash('sha256').update(JSON.stringify([...n
 const MONITOR_CAPACITY = 220;
 // This is the nomination lifetime. The full-market producer has its own cadence.
 const NOMINATION_MAX_AGE_MS = 90000;
+const FIVE_MINUTES_MS = 300000;
 function heldCodes(accounts) {
   return [...new Set(Object.values(accounts || {}).flatMap(account =>
     Object.keys(account?.positions || {}).filter(code => /^\d{6}$/.test(code))))];
 }
 const batchCache=new WeakMap();
+function discoveryInputs(row){
+  return typeof row?.code==='string'&&/^(?:00|30|60)\d{4}$/.test(row.code)&&
+    typeof row.name==='string'&&row.name.trim()&&!isJunkName(row.name)&&
+    [row.pct,row.turnover,row.amount,row.floatCap].every(Number.isFinite)&&
+    row.pct>=2&&row.pct<8&&row.turnover>=2&&row.turnover<=15&&row.amount>=2e8&&row.floatCap>=35e8;
+}
+const missingSpeed=row=>row.speed==null&&!row.fieldIssues?.f22&&row.priceBasis==='unadjusted';
+function discoverySpeedReceipt(row,now){
+  if(![row?.pct,row?.speed,row?.turnover,row?.amount,row?.floatCap].every(Number.isFinite))return null;
+  return baseProviderQuoteEvidence(row,'speed',now);
+}
 function completeDiscoveryFields(row,now=row?.receivedAt){
-  return (!row?.speedEvidence||!!baseProviderQuoteEvidence(row,'speed',now))&&[row?.pct,row?.speed,row?.turnover,row?.amount,row?.floatCap].every(Number.isFinite);
+  return !!discoverySpeedReceipt(row,now);
 }
 function batchDiscoveryCodes(batch,needSpeed=false){
   if(!Array.isArray(batch?.rows)||isProxy(batch.rows)||!Number.isSafeInteger(batch.receivedAt)||batch.receivedAt<=0||
@@ -42,20 +57,117 @@ function batchDiscoveryCodes(batch,needSpeed=false){
     Object.values(Object.getOwnPropertyDescriptors(row)).every(d=>Object.hasOwn(d,'value')&&(d.value===null||!['object','function'].includes(typeof d.value))));
   const seen=new Set(),duplicates=new Set();
   for(const row of batch.rows){if(seen.has(row?.code))duplicates.add(row?.code);seen.add(row?.code);}
-  const {isJunkName}=require('../../analysis');
-  const base=batch.rows.filter(row=>row&&typeof row.code==='string'&&/^(?:00|30|60)\d{4}$/.test(row.code)&&
-    !duplicates.has(row.code)&&typeof row.name==='string'&&row.name.trim()&&!isJunkName(row.name)&&
-    baseQuoteEligibility(row,batch.receivedAt).screeningEligible&&
-    [row.pct,row.turnover,row.amount,row.floatCap].every(Number.isFinite)&&
-    row.pct>=2&&row.pct<8&&row.turnover>=2&&row.turnover<=15&&row.amount>=2e8&&row.floatCap>=35e8);
+  const base=batch.rows.filter(row=>discoveryInputs(row)&&!duplicates.has(row.code)&&
+    baseQuoteEligibility(row,batch.receivedAt).screeningEligible);
   const ranked=base.filter(row=>completeDiscoveryFields(row,batch.receivedAt)&&row.speed>0)
     .sort((a,b)=>b.speed-a.speed||a.code.localeCompare(b.code));
   // These are transport nominations only. An absent field never satisfies
   // the speed rule or grants a strategy, signal or notification permission.
-  const probes=base.filter(r=>r.speed==null&&!r.fieldIssues?.f22&&r.priceBasis==='unadjusted')
+  const probes=base.filter(missingSpeed)
     .sort((a,b)=>a.code.localeCompare(b.code));
   if(cacheable)batchCache.set(batch.rows,{at:batch.receivedAt,ranked,probes});
   return currentCodes(needSpeed?probes:ranked);
+}
+const continuationPlanners=new WeakMap();
+const validTime=at=>Number.isSafeInteger(at)&&at>0&&at<=MAX_MARKET_INSTANT;
+function focusSession(at){
+  if(!validTime(at))return null;
+  const hint=chinaMarketWindowHint(at);
+  return hint.continuousTradingWindowHint?aShareCalendarDate(at)+'/'+hint.window:null;
+}
+function speedPublicationCurrent(batch,now){
+  const session=focusSession(now);
+  return !!session&&focusSession(batch?.receivedAt)===session&&batch.receivedAt<=now&&
+    focusSession(batch.publicationStartedAt)===session&&batch.publicationStartedAt<=batch.receivedAt&&
+    Array.isArray(batch.rows)&&!isProxy(batch.rows)&&batch.enableSpeedObservation===true&&typeof batch.publicationVersion==='string'&&
+    /^[a-f0-9]{64}$/.test(batch.publicationVersion)&&typeof batch.isSpeedPublicationCurrent==='function'&&
+    batch.isSpeedPublicationCurrent(now)===true;
+}
+function uniqueRows(rows,wanted){
+  const found=new Map();
+  for(const row of rows)if(wanted.has(row?.code))found.set(row.code,found.has(row.code)?null:row);
+  return found;
+}
+function eligibleProbeRecord(row,batch,now){
+  return discoveryInputs(row)&&missingSpeed(row)&&batch.rosterCodes?.has(row.code)&&
+    row.receivedAt>=batch.publicationStartedAt&&
+    baseQuoteEligibility(row,batch.receivedAt).screeningEligible&&baseQuoteEligibility(row,now).screeningEligible
+    ?quoteRecordId(row):null;
+}
+function createSpeedObservationContinuation(){
+  // The previous round owns this state. A missed round or a population
+  // change can drop an entry without retaining its prices or any callback.
+  let active=new Map(),publication=null,plannedAt=null,round=null;
+  const api={observe(plan,rows,now,{startedAt=plannedAt,failed=false,rejected,conflictTicks=[]}={}){
+    const result={codes:[],endpoints:new Map()};
+    if(!round||round.plan!==plan)return result;
+    const {batch,baseRecords,continued}=round;
+    round=null;
+    const previous=active;
+    active=new Map();
+    if(failed||!Array.isArray(rows)||!validTime(startedAt)||startedAt<plannedAt||
+      now-startedAt>focus.maxGapMs||startedAt>now||!speedPublicationCurrent(batch,now))return result;
+    const conflicts=new Set(conflictTicks.map(row=>row?.code));
+    const nominated=new Set(plan.speedCodes);
+    const baseRows=uniqueRows(batch.rows,baseRecords);
+    for(const [code,row] of uniqueRows(rows,baseRecords)){
+      const continuing=continued.has(code);
+      if(!row||!continuing&&!nominated.has(code)||eligibleProbeRecord(baseRows.get(code),batch,now)!==baseRecords.get(code)||
+        rejected?.has(code)||conflicts.has(code)||!quoteUseEligibility(row,now).canNotify||
+        row.receivedAt<startedAt||focusSession(row.quoteAt)!==focusSession(now))continue;
+      const recordId=quoteRecordId(row);
+      if(!recordId)continue;
+      const prior=previous.get(code);
+      if(prior&&(row.quoteSource!==prior.source||row.quoteAt<=prior.quoteAt||row.receivedAt<=prior.receivedAt||
+        row.quoteAt-prior.quoteAt>focus.maxGapMs||row.receivedAt-prior.receivedAt>focus.maxGapMs))continue;
+      const baseRecordId=baseRecords.get(code);
+      const anchor=prior??{baseAt:row.quoteAt,baseRecordId:recordId,source:row.quoteSource};
+      const duration=row.quoteAt-anchor.baseAt;
+      // The source interval ends at exactly 300 seconds. The existing
+      // receipt TTL only allows that final source second to arrive.
+      if(continuing&&(!prior||duration>FIVE_MINUTES_MS||now-anchor.baseAt>FIVE_MINUTES_MS+QUOTE_NOTIFY_MAX_AGE_MS))continue;
+      if(continuing){
+        result.codes.push(code);
+        if(duration===FIVE_MINUTES_MS)result.endpoints.set(code,{baseAt:anchor.baseAt,baseRecordId:anchor.baseRecordId,recordId});
+      }
+      if(duration<FIVE_MINUTES_MS)active.set(code,{...anchor,
+        publicationRecordId:baseRecordId,quoteAt:row.quoteAt,receivedAt:row.receivedAt});
+    }
+    return result;
+  }};
+  continuationPlanners.set(api,(batch,requested,seats,speedCodes)=>{
+    const current=speedPublicationCurrent(batch,batch?.now);
+    if(round||!current||publication?.rows!==batch.rows||publication.receivedAt!==batch.receivedAt||
+      publication.startedAt!==batch.publicationStartedAt||publication.version!==batch.publicationVersion||
+      batch.now<=plannedAt||batch.now-plannedAt>focus.maxGapMs)active.clear();
+    round=null;
+    publication=current?{rows:batch.rows,receivedAt:batch.receivedAt,startedAt:batch.publicationStartedAt,
+      version:batch.publicationVersion}:null;
+    plannedAt=current?batch.now:null;
+    const codes=[],baseRecords=new Map();
+    if(current&&(active.size||speedCodes.length)){
+      const baseRows=uniqueRows(batch.rows,new Set([...active.keys(),...speedCodes]));
+      const nominated=new Set(speedCodes);
+      const expired=batch.now-batch.receivedAt>NOMINATION_MAX_AGE_MS;
+      for(const [code,row] of baseRows){
+        const prior=active.get(code);
+        const baseRecordId=eligibleProbeRecord(row,batch,batch.now);
+        if(prior?.publicationRecordId!==baseRecordId)active.delete(code);
+        if(!baseRecordId)continue;
+        if(nominated.has(code))baseRecords.set(code,baseRecordId);
+        else if(expired&&prior?.publicationRecordId===baseRecordId&&!requested.has(code)&&codes.length<seats&&
+          batch.now-prior.baseAt<=FIVE_MINUTES_MS+QUOTE_NOTIFY_MAX_AGE_MS){
+          codes.push(code);
+          baseRecords.set(code,baseRecordId);
+        }
+      }
+    }
+    return {codes,register(plan){
+      if(current&&baseRecords.size)round={plan,batch,baseRecords,continued:new Set(codes)};
+      else active.clear();
+    }};
+  });
+  return api;
 }
 function publicFollowCodes(batch) {
   const now = batch?.now;
@@ -147,17 +259,21 @@ function monitorPlan(accounts, candidates, sectors, offset = 0, watch = [], batc
   if(free>0&&batch?.enableSpeedObservation===true){
     const probes=batchDiscoveryCodes(batch,true).filter(code=>!requested.has(code)&&batch.rosterCodes?.has(code));
     if(probes.length){
-      const period=require('./refresh-cadence').REFRESH_LAYERS.allMarket.producerMs;
-      const start=(Math.floor(batch.receivedAt/period)*free)%probes.length;
+      const start=(Math.floor(batch.receivedAt/allMarket.producerMs)*free)%probes.length;
       for(const code of [...probes.slice(start),...probes.slice(0,start)].slice(0,free)){
         requested.add(code);speedCodes.push(code);
       }
     }
   }
-  return { codes: [...requested], speedCodes, strategyCodes, held, nextOffset, nextDiscoveryCode:cursor,
+  const continuation=continuationPlanners.get(batch?.speedContinuation)?.(batch,requested,free-speedCodes.length,speedCodes);
+  const speedContinuationCodes=continuation?.codes??[];
+  for(const code of speedContinuationCodes)requested.add(code);
+  const plan={ codes: [...requested], speedCodes, speedContinuationCodes, strategyCodes, held, nextOffset, nextDiscoveryCode:cursor,
     watchRequested: privateWatch.filter(code => requested.has(code)).length, watchTotal: privateWatch.length,
     marketCodes: strategyCodes.filter(code => optional.has(code)),
     optional: [...optional].filter(code => !heldSet.has(code)) };
+  continuation?.register(plan);
+  return plan;
 }
 // A four-input observation remains transport-only. Only a new, valid f22
 // and ALL the original discovery conditions can restore the ordinary path.
@@ -221,4 +337,4 @@ function monitorEvidenceForRuntime(receipt,accounts,now){
   return {scope:HELD_SCOPE,status:data.status,checkedAt:data.checkedAt,observedAt:now,populationHash:data.populationHash,
     expectedSymbols:data.expectedSymbols,requestedSymbols:data.requestedSymbols,freshSymbols,conflictingSymbols:data.conflictingSymbols,verifiedExternal:false};
 }
-module.exports = { recoveredSpeedCodes, completeDiscoveryFields, batchDiscoveryCodes, MONITOR_CAPACITY, heldCodes, monitorPlan, monitorCoverage, monitorEvidenceForRuntime, HELD_SCOPE, heldPopulationHash };
+module.exports = { discoverySpeedReceipt, recoveredSpeedCodes, createSpeedObservationContinuation, completeDiscoveryFields, batchDiscoveryCodes, MONITOR_CAPACITY, heldCodes, monitorPlan, monitorCoverage, monitorEvidenceForRuntime, HELD_SCOPE, heldPopulationHash };

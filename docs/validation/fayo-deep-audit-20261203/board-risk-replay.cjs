@@ -14,7 +14,7 @@ const riskOracleTimer=setInterval(async()=>{
  try{
   const command=JSON.parse(fs.readFileSync(marker,'utf8')),code='600000',rows=command.rows,previous=rows.at(-1).close,now=Date.now();
   const parse=require('./src/core/public-market').parse;
-  const quote=price=>{const q=parse('eastmoney',JSON.stringify({rc:0,data:{f57:code,f43:price,f60:previous,f47:5000,f86:(now-1000)/1000}}),code);return {code,name:'明确合成板高对照',price:q.price,preClose:q.previousClose,pct:Math.round((price/previous-1)*10000)/100,speed:1,volume:q.volume,turnover:5,amount:5e8,floatCap:5e9,mktcap:8e9,mainInflow:3e7,mainPct:6,quoteSource:'eastmoney',quoteMode:'public-live-unverified',canNotify:true,canTrade:true,tradeDate:'2026-12-02',quoteAt:q.timestamp,receivedAt:now};};
+  const quote=price=>{const q=parse('eastmoney',JSON.stringify({rc:0,data:{f57:code,f43:price,f60:previous,f47:5000,f86:(now-1000)/1000}}),code);return {code,name:'明确合成板高对照',price:q.price,preClose:q.previousClose,pct:Math.round((price/previous-1)*10000)/100,speed:1,speedStatus:'reported',priceBasis:'unadjusted',volume:q.volume,turnover:5,amount:5e8,floatCap:5e9,mktcap:8e9,mainInflow:3e7,mainPct:6,quoteSource:'eastmoney',quoteMode:'public-live-unverified',canNotify:true,canTrade:true,tradeDate:'2026-12-02',quoteAt:q.timestamp,receivedAt:now};};
   const q=quote(Math.round(previous*1.05*100)/100);
   // Only this disposable replay supplies a synthetic vendor funds clock independent of price.
   Object.assign(q,{fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',

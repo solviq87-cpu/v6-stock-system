@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {createRequire}=require('node:module'),realRequire=createRequire(require.resolve('../server.js'));
 const {createOpportunityRadar}=require('../src/server/opportunity-radar');
 const now=Date.parse('2026-12-03T10:30:00+08:00');
-const quote=(n,extra={})=>({code:String(600000+n),name:'合成行情',price:10,pct:4,speed:2,amount:3e8,turnover:4,floatCap:1e10,volume:300000,quoteAt:now-100,receivedAt:now-20,quoteSource:'eastmoney',quoteMode:'live',canNotify:true,canTrade:true,...extra});
+const quote=(n,extra={})=>({code:String(600000+n),name:'合成行情',price:10,pct:4,speed:2,amount:3e8,turnover:4,floatCap:1e10,volume:300000,quoteAt:now-100,receivedAt:now-20,quoteSource:'eastmoney',priceBasis:'unadjusted',quoteMode:'live',canNotify:true,canTrade:true,...extra});
 function fixture(t){
  let clock=now;
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'radar-cooperative-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));

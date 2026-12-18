@@ -1,7 +1,7 @@
 'use strict';
 const {createThreeSessionInspector}=require('./fund-history-cache');
 const {auditFundBatch}=require('./fund-batch-coverage');
-const {fundsObservationView,observedPercentOnly,baseMainFlowAtTick,mainFlowAtTick,quoteUseEligibility}=require('./quote-observation-view');
+const {quoteRecordId,quoteMeasureFields,amountReadout,nativeSpeedEvidence,orderSizeInputsAtTick,fundsObservationView,observedPercentOnly,baseMainFlowAtTick,mainFlowAtTick,quoteUseEligibility}=require('./quote-observation-view');
 const {aShareCalendarDate}=require('./a-share-calendar');
 
 // Ranking, score and trend must consume the same tick. A dated history
@@ -103,4 +103,53 @@ function currentBigMoneyProof(row,now){
    f.quoteAt<=f.receivedAt&&f.receivedAt<=now&&now-f.quoteAt<=require('./quote-observation-view').QUOTE_NOTIFY_MAX_AGE_MS&&
    f.tradeDate===aShareCalendarDate(now)&&f.tradeDate===aShareCalendarDate(f.quoteAt);
 }
-module.exports={createCandidateFundReview,candidateMainFlow,currentBigMoneyProof};
+// Sector flow has a different population and clock from its constituents.
+function sectorFlowReceipt(row,at){
+ if(!/^BK\d+$/.test(row?.code)||row.fundsMethod!=='vendor-order-size-estimate')return null;
+ const f=fundsObservationView(row,at);
+ if(!f.analysisEligible||f.source!=='eastmoney'||!(f.value>0)||row.tradeDate!=null&&row.tradeDate!==f.tradeDate||
+    !require('./fund-history-cache').consistentNetBuckets({main:f.value,super:row.superInflow,big:row.bigInflow}))return null;
+ return Object.freeze({code:row.code,source:f.source,value:f.value,quoteAt:f.quoteAt,receivedAt:f.receivedAt});
+}
+function currentSectorReceipt(proof,sectors,at){
+ if(!proof||!Array.isArray(sectors))return false;
+ const same=sectors.filter(r=>r?.code===proof.code);
+ const f=same.length===1&&sectorFlowReceipt(same[0],at);
+ return !!f&&f.value===proof.value&&f.source===proof.source&&f.quoteAt===proof.quoteAt&&f.receivedAt===proof.receivedAt;
+}
+// The original two sentinels have distinct predicates. Only their
+// authorized observations are copied into the in-memory delivery queue.
+function sentinelEvidence(row,kind,now){
+ if(!['rush','surge'].includes(kind)||!quoteUseEligibility(row,now).canNotify||
+    !Number.isFinite(row.pct)||row.fieldIssues?.f3||row.fieldIssues?.f6)return null;
+ const m=quoteMeasureFields(row);
+ const {amountYuan}=amountReadout(row,m.volumeShares,m.amountUnit,m.amountMethod,m.volumeUnitConflict);
+ const recordId=quoteRecordId(row);
+ if(!recordId||amountYuan==null||(kind==='rush'?amountYuan<=1e8:amountYuan<1.5e8))return null;
+ const speed=kind==='surge'?nativeSpeedEvidence(row,now):null;
+ if(kind==='surge'&&!(speed?.value>0))return null;
+ const fast=kind==='surge'&&speed.value>2;
+ const flow=orderSizeInputsAtTick(row,now);
+ if(kind==='rush'?!(flow?.mainInflow>0):!fast&&!(flow?.mainPct>0.3||flow?.mainInflow>0||flow?.superNet>0||flow?.bigNet>0))return null;
+ const usesFlow=!fast||flow?.mainPct!=null;
+ return Object.freeze({kind,recordId,amountYuan,pct:row.pct,fast,speed:speed?Object.freeze(speed):null,
+   mainPct:flow?.mainPct??null,mainInflow:flow?.mainInflow??null,bigNet:flow?.bigNet??null,superNet:flow?.superNet??null,
+   fundsSource:usesFlow?row.fundsSource:null,fundsSourceTimestamp:usesFlow?row.fundsSourceTimestamp:null,
+   fundsRetrievedAt:usesFlow?row.fundsRetrievedAt:null});
+}
+// The price record binds code, time, price, basis, source and receipt.
+// The original row must still be present. A newer row can only veto, never
+// extend the original evidence or silently change an already drafted notice.
+function currentSentinelEvidence(frozen,proof,kind,now,stocks){
+ if(!proof||!Object.isFrozen(proof)||proof.kind!==kind||proof.recordId!==quoteRecordId(frozen)||
+    proof.amountYuan!==frozen.amount||!Array.isArray(stocks))return false;
+ const matches=stocks.filter(s=>s?.code===frozen.code);
+ if(matches.length!==1)return false;
+ const current=sentinelEvidence(matches[0],kind,now);
+ return current!==null&&current.recordId===proof.recordId&&current.speed?.recordId===proof.speed?.recordId&&
+  current.speed?.value===proof.speed?.value&&current.amountYuan===proof.amountYuan&&current.pct===proof.pct&&
+  current.fundsSourceTimestamp===proof.fundsSourceTimestamp&&current.fundsRetrievedAt===proof.fundsRetrievedAt&&
+  current.mainPct===proof.mainPct&&current.mainInflow===proof.mainInflow&&
+  current.bigNet===proof.bigNet&&current.superNet===proof.superNet;
+}
+module.exports={sectorFlowReceipt,currentSectorReceipt,sentinelEvidence,currentSentinelEvidence,createCandidateFundReview,candidateMainFlow,currentBigMoneyProof};

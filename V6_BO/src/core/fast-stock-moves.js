@@ -42,16 +42,22 @@ function phaseAt(at){
  return null;
 }
 
+const disputeKey=({code,quoteSource,quoteAt})=>typeof code==='string'&&typeof quoteSource==='string'&&
+ Number.isSafeInteger(quoteAt)?JSON.stringify([code,quoteSource,quoteAt]):null;
+
 function createFastStockMoves(){
- const history=new Map(),recent=new Map(),sessions=new Map();
+ const history=new Map(),recent=new Map(),sessions=new Map(),disputed=new Map();
  let day='',lastCheckedAt=null;
  function observe(codes,rows,now,{startedAt=now,failed=false,rejected:upstream=null,conflictTicks=[]}={}){
   const phase=phaseAt(now),tradeDate=aShareCalendarDate(now),observations=new Map(),seen=new Set(),duplicates=new Set();
   const requested=new Set(codes),items=[],minuteSpeeds=[],fiveMinuteReturns=[];
   // A regressed local clock cannot retain observations or counts from its future.
   if(day!==tradeDate||lastCheckedAt!==null&&now<lastCheckedAt){
-   history.clear();recent.clear();sessions.clear();day=tradeDate;
+   history.clear();recent.clear();sessions.clear();disputed.clear();day=tradeDate;
   }
+  // Keep only disputed original ticks that can still be replayed as fresh.
+  // A new receipt cannot extend this lifetime, even when a symbol left the plan.
+  for(const [key,at] of disputed)if(now-at>QUOTE_NOTIFY_MAX_AGE_MS)disputed.delete(key);
   // Intervals describe observed completions, not timer firings. Never
   // attribute a gap to a particular skipped job without a scheduler receipt.
   const intervalMs=phase&&day===tradeDate&&lastCheckedAt!==null&&now>=lastCheckedAt&&
@@ -61,6 +67,12 @@ function createFastStockMoves(){
   const rejected=new Map();
   lastCheckedAt=now;
   let comparable=0;
+  function rememberDispute(row){
+   const key=disputeKey(row);
+   if(key&&row.quoteAt>0&&now>=row.quoteAt&&
+      now-row.quoteAt<=QUOTE_NOTIFY_MAX_AGE_MS&&phaseAt(row.quoteAt)===phase&&
+      row.quoteSource.trim())disputed.set(key,row.quoteAt);
+  }
   function invalidate(row,proof){
    // An exact-source correction to either endpoint invalidates that clue.
    // Inspect even duplicate rows; ordinary missing/failed data or another
@@ -70,25 +82,36 @@ function createFastStockMoves(){
    const prior=recent.get(row.code),window=history.get(row.code);
    if(prior&&prior.phase===phase&&prior.quoteSource===row.quoteSource&&
       (contradicted(prior.quoteAt,prior.price)||contradicted(prior.baseAt,prior.basePrice))){
+    rememberDispute(row);
     recent.delete(row.code);cadence.retractedClues++;
    }
    if(window&&window.source===row.quoteSource&&window.points.some(p=>contradicted(p.at,p.price))){
+    rememberDispute(row);
     history.delete(row.code);
    }
   }
   // The provider layer withholds disputed rows from live consumers.
   // Only a matching source and endpoint can retract a retained clue.
   if(phase)for(const tick of conflictTicks){
-   if(requested.has(tick?.code)&&Number.isSafeInteger(tick.quoteAt)&&tick.quoteAt<=now)invalidate(tick,null);
+   if(requested.has(tick?.code)&&Number.isSafeInteger(tick.quoteAt)&&tick.quoteAt<=now){
+    rememberDispute(tick);
+    invalidate(tick,null);
+   }
   }
   if(phase)for(const row of rows){
    if(!requested.has(row?.code))continue;
    const proof=quoteUseEligibility(row,now);
    invalidate(row,proof);
-   if(seen.has(row.code)){duplicates.add(row.code);continue;}
+   if(seen.has(row.code)){
+    duplicates.add(row.code);
+    const first=observations.get(row.code);
+    if(first&&proof.canNotify&&first.quoteAt===row.quoteAt&&first.quoteSource===row.quoteSource&&
+       first.priceBasis===row.priceBasis&&first.price!==row.price)rememberDispute(row);
+    continue;
+   }
    seen.add(row.code);
-   if(proof.canNotify&&proof.tradeDate===tradeDate&&phaseAt(proof.quoteAt)===phase)observations.set(row.code,row);
-   else if(proof.missingReason==='conflicting-quote-evidence')rejected.set(row.code,'conflict');
+   if(disputed.has(disputeKey(row))||proof.missingReason==='conflicting-quote-evidence')rejected.set(row.code,'conflict');
+   else if(proof.canNotify&&proof.tradeDate===tradeDate&&phaseAt(proof.quoteAt)===phase)observations.set(row.code,row);
    else if(proof.missingReason==='stale-original-time'&&proof.receivedAt!=null&&proof.quoteAt!=null)
     rejected.set(row.code,proof.receivedAt-proof.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS?'staleAtReceipt':'expiredWaiting');
   }
@@ -179,10 +202,11 @@ function createFastStockMoves(){
  // never supply a new value, timestamp, identity or permission.
  observe.disputesEndpoint=row=>{
   const window=history.get(row?.code),prior=recent.get(row?.code);
-  if((!window&&!prior)||!Number.isSafeInteger(row.quoteAt)||!Number.isSafeInteger(row.receivedAt)||
+  if(!Number.isSafeInteger(row?.quoteAt)||!Number.isSafeInteger(row.receivedAt)||
      row.quoteAt<=0||row.quoteAt>row.receivedAt||row.receivedAt>8e15||!Number.isFinite(row.price)||row.price<=0||
      aShareCalendarDate(row.quoteAt)!==day||aShareCalendarDate(row.receivedAt)!==day||
      row.tradeDate!=null&&row.tradeDate!==day||!retainableQuote(row))return false;
+  if(row.receivedAt-row.quoteAt<=QUOTE_NOTIFY_MAX_AGE_MS&&disputed.has(disputeKey(row)))return true;
   if(window&&window.source===row.quoteSource&&window.basis===row.priceBasis&&
      window.points.some(p=>p.at===row.quoteAt&&p.price!==row.price))return true;
   return !!prior&&prior.quoteSource===row.quoteSource&&row.priceBasis==='unadjusted'&&

@@ -5,6 +5,12 @@ const serverPath=require.resolve('../server.js'),source=fs.readFileSync(process.
 const now=Date.parse('2026-11-13T10:00:00+08:00');
 const live=overrides=>({code:'000001',name:'正常股票',price:10,pct:5,prob:80,quoteAt:now-1000,receivedAt:now,
  quoteSource:'vendor-original',mode:'public-live-unverified',canNotify:true,volume:1e6,amount:2e8,mainInflow:1e7,mainPct:2,speed:1,...overrides});
+// Positive sentinel cases need price, native speed and a separately timed
+// order-size observation, not a bare scalar attached to a generic quote.
+const observed=(overrides={})=>live({quoteSource:'eastmoney',priceBasis:'unadjusted',speedStatus:'reported',
+ amountMethod:'reported',amountUnit:'CNY',volumeUnit:'shares',fundsSource:'eastmoney',fundsUnit:'CNY',
+ fundsMethod:'vendor-order-size-estimate',fundsSourceTimestamp:overrides.quoteAt??now-1000,
+ fundsRetrievedAt:overrides.receivedAt??now,...overrides});
 function fn(name){let start=source.indexOf('function '+name+'(');if(source.slice(start-6,start)==='async ')start-=6;const end=source.indexOf('\n}\n',start)+2;assert.ok(start>=0&&end>start,'missing actual '+name);return source.slice(start,end);}
 function context({quota=10,reserve=.2,cooldown=90,maxPerCode=3}={}){
  let clock=now,saves=0,resets=0;
@@ -69,13 +75,13 @@ test('actual govFilter supplies the precise candidate row and leaves unrelated f
 });
 test('actual sentinel scanners reject old, unknown and simulated quotes without consuming pushed or cooldown state',()=>{
  for(const name of ['ztRushScan','surgeScan'])for(const overrides of [{quoteAt:now-60000},{quoteAt:undefined,timestamp:now},{mode:'simulated'},{canNotify:false},{name:'*ST测试'},{halt:true},{amount:0}]){
-  const {c}=context();c.S.stocks=[live({pct:name==='ztRushScan'?8:5,...overrides})];c[name]();
+  const {c}=context();c.S.stocks=[observed({pct:name==='ztRushScan'?8:5,...overrides})];c[name]();
   assert.equal(c.outbound.length,0,name+' '+JSON.stringify(overrides));assert.equal(c.sentinelLog.length,0);assert.equal(c._ztRushPushed.size,0);assert.equal(c._surgePushed.size,0);assert.equal(c._rushCool.size,0);
  }
 });
 test('actual sentinel scanners preserve valid source-row sends and existing cooldown',()=>{
  for(const name of ['ztRushScan','surgeScan']){
-  const {c}=context();const row=live({pct:name==='ztRushScan'?8:5});c.S.stocks=[row];c[name]();
+  const {c}=context();const row=observed({pct:name==='ztRushScan'?8:5});c.S.stocks=[row];c[name]();
   assert.equal(c.outbound.length,1,name);assert.equal(c.sentinelLog.length,1);assert.equal(c._rushCool.get(row.code),now);
   assert.match(c.outbound[0][0],/冲板预警|起涨哨兵/);assert.equal(c.outbound[0][2].private,true);
   c[name]();assert.equal(c.outbound.length,1,name+' must retain its existing no-repeat behavior');
@@ -84,7 +90,7 @@ test('actual sentinel scanners preserve valid source-row sends and existing cool
 
 test('actual intraday price-volume sentinel eligibility does not require positive news coverage',()=>{
  for(const name of ['ztRushScan','surgeScan']){
-  const {c,setNow}=context();c.S.stocks=[live({pct:name==='ztRushScan'?8:5})];
+  const {c,setNow}=context();c.S.stocks=[observed({pct:name==='ztRushScan'?8:5})];
   Object.defineProperty(c.S.news,'riskSnapshot',{configurable:true,value:{status:'unknown',checkedAt:now-300001}});
   c[name]();assert.equal(c.outbound.length,1,name);
   const [text,,options]=c.outbound[0];
@@ -139,7 +145,7 @@ test('technical reservation policy is explicit and cannot skip model, known-risk
 
 test('confirmed synchronous non-send releases only original sentinel markers; acceptance keeps dedup',()=>{
  for(const [name,marker] of [['ztRushScan','_ztRushPushed'],['surgeScan','_surgePushed']]){
-  const {c}=context(),row=live({pct:name==='ztRushScan'?8:5}),old=now-2*3600000;c.S.stocks=[row];c._rushCool.set(row.code,old);
+  const {c}=context(),row=observed({pct:name==='ztRushScan'?8:5}),old=now-2*3600000;c.S.stocks=[row];c._rushCool.set(row.code,old);
   let attempts=0;c.pushAll=()=>{attempts++;return false;};c[name]();
   assert.equal(attempts,1);assert.equal(c[marker].size,0);assert.equal(c._rushCool.get(row.code),old);
   c.pushAll=()=>{attempts++;return true;};c[name]();c[name]();
@@ -147,15 +153,15 @@ test('confirmed synchronous non-send releases only original sentinel markers; ac
  }
 });
 test('new dated surge signals are not permanently blocked by a prior session; reversed dates stay closed',()=>{
- const {c,setNow}=context();c.S.stocks=[live()];c.surgeScan();c.surgeScan();assert.equal(c.outbound.length,1);
- const monday=now+3*86400000;setNow(monday);c.S.stocks=[live({quoteAt:monday-1000,receivedAt:monday})];
+ const {c,setNow}=context();c.S.stocks=[observed()];c.surgeScan();c.surgeScan();assert.equal(c.outbound.length,1);
+ const monday=now+3*86400000;setNow(monday);c.S.stocks=[observed({quoteAt:monday-1000,receivedAt:monday})];
  c.surgeScan();c.surgeScan();assert.equal(c.outbound.length,2);
- setNow(now);c.S.stocks=[live()];c.surgeScan();assert.equal(c.outbound.length,2);
+ setNow(now);c.S.stocks=[observed()];c.surgeScan();assert.equal(c.outbound.length,2);
 });
 
 test('the original acceleration branch never invents funds or investor identity in its notice',()=>{
  for(const mainPct of [null,0]){
-  const {c}=context();c.S.stocks=[live({speed:3,mainPct,mainInflow:null,superNet:null,bigNet:null})];c.surgeScan();
+  const {c}=context();c.S.stocks=[observed({speed:3,mainPct,mainInflow:null,superNet:null,bigNet:null})];c.surgeScan();
   assert.equal(c.outbound.length,1);const text=c.outbound[0][0];
   assert.match(text,/涨速加速分支触发，未将资金净流入作为入选条件/);assert.doesNotMatch(text,/主力在买|放量起涨/);
   assert.match(text,mainPct===null?/资金净占比未取得/:/资金净占比0%/);
@@ -179,7 +185,7 @@ test('every audited technical reservation type survives missing broad news cover
 
 test('actual sentinel terminal receipts release only confirmed non-send claims and protect newer or uncertain outcomes',()=>{
  for(const name of ['ztRushScan','surgeScan'])for(const receipt of [{notSent:true},{status:'rejected'},{ok:false,msg:'code=9499'}]){
-  const {c}=context();c.S.stocks=[live({pct:name==='ztRushScan'?8:5})];
+  const {c}=context();c.S.stocks=[observed({pct:name==='ztRushScan'?8:5})];
   const prior=now-3600000;c._rushCool.set('000001',prior);c[name]();
   c.outbound[0][2].onReceipt(receipt);c.outbound[0][2].onReceipt(receipt);
   assert.equal(c._rushCool.get('000001'),prior);assert.equal((name==='ztRushScan'?c._ztRushPushed:c._surgePushed).has('000001'),false);
@@ -187,11 +193,11 @@ test('actual sentinel terminal receipts release only confirmed non-send claims a
  for(const name of ['ztRushScan','surgeScan'])for(const receipt of [{ok:true,msg:'ok'},{ok:false,msg:'送达结果未知：timeout'},
   {status:'unknown',notSent:true},{ok:true,status:'rejected'},{status:'rejected',msg:'timeout'},{status:'rejected',deliveryAudit:{truncated:true,events:[]}},
   {ok:false,msg:'code=9499',deliveryAudit:{events:[{gatewayStatus:'unknown'}]}},{}]){
-  const {c}=context();c.S.stocks=[live({pct:name==='ztRushScan'?8:5})];c[name]();c.outbound[0][2].onReceipt(receipt);
+  const {c}=context();c.S.stocks=[observed({pct:name==='ztRushScan'?8:5})];c[name]();c.outbound[0][2].onReceipt(receipt);
   assert.equal(c._rushCool.get('000001'),now);assert.equal((name==='ztRushScan'?c._ztRushPushed:c._surgePushed).has('000001'),true);
  }
  for(const name of ['ztRushScan','surgeScan']){
-  const {c}=context();c.S.stocks=[live({pct:name==='ztRushScan'?8:5})];c[name]();c._rushCool.set('000001',now+1);
+  const {c}=context();c.S.stocks=[observed({pct:name==='ztRushScan'?8:5})];c[name]();c._rushCool.set('000001',now+1);
   c.outbound[0][2].onReceipt({notSent:true});assert.equal(c._rushCool.get('000001'),now+1);
   assert.equal((name==='ztRushScan'?c._ztRushPushed:c._surgePushed).has('000001'),true);
  }
@@ -216,4 +222,68 @@ test('actual similar scanner restores its own one-hour marker on synchronous and
  }
  const c=await actualSimilarCase();c.S.simPushed.set('000001',now+1);c.outbound[0][2].onReceipt({notSent:true});
  assert.equal(c.S.simPushed.get('000001'),now+1);
+});
+
+test('surge and rush never turn mere spot f124, bad units or active orders into qualifying funds',()=>{
+ for(const name of ['ztRushScan','surgeScan'])for(const patch of [
+  {fundsSourceTimestamp:null,sourceTimestamp:now-1000},{fundsSourceTimestamp:now-2000},
+  {fundsRetrievedAt:now+1},{fundsConflict:true},{fundsMethod:'vendor-active-order-estimate'},
+  {fundsUnit:'万元'},{mainPct:-10},{amountMethod:'close-times-volume-estimate'},
+  {amountUnit:null},{superNet:1,bigNet:1},{fundsSource:'tencent'}]){
+   const {c}=context();c.S.stocks=[observed({pct:name==='ztRushScan'?8:5,...patch})];c[name]();
+   assert.equal(c.outbound.length,0,name+JSON.stringify(patch));assert.equal(c.sentinelLog.length,0);
+   assert.equal(c._rushCool.size+c._surgePushed.size+c._ztRushPushed.size,0);
+ }
+});
+test('surge does not upgrade local returns or a mismatched donor to native acceleration',()=>{
+ for(const patch of [{quoteSource:'tencent'},{speedStatus:'computed-60s'},{fieldIssues:{f22:'object'}},
+  {speedEvidence:{value:3}},{speedStatus:'missing'},{speed:'3'},{speed:2}]){
+   const {c}=context();c.S.stocks=[observed({speed:3,fundsSourceTimestamp:null,...patch})];c.surgeScan();
+   assert.equal(c.outbound.length,0,JSON.stringify(patch));assert.equal(c._rushCool.size,0);
+ }
+ const {c}=context();c.S.stocks=[observed({speed:2.01,fundsSourceTimestamp:null,mainPct:12})];c.surgeScan();
+ assert.equal(c.outbound.length,1);assert.match(c.outbound[0][0],/资金净占比未取得/);assert.doesNotMatch(c.outbound[0][0],/12%/);
+});
+test('independent positive big or super bucket, percentage and recovered native receipt retain the original surge paths',()=>{
+ for(const patch of [{bigNet:1},{superNet:1},{mainPct:0.31},{mainInflow:1}]){
+  const {c}=context();c.S.stocks=[observed({speed:2,mainInflow:null,mainPct:null,...patch})];c.surgeScan();
+  assert.equal(c.outbound.length,1,JSON.stringify(patch));
+  const [text,,opts]=c.outbound[0];assert.equal(c.prepareRecommendationDelivery(text,opts,now).canRecommend,true);
+ }
+ const {supplementQuoteFields}=require('../src/core/quote-observation-view');
+ const {c}=context(),donor=observed({speed:3,receivedAt:now-10}),base=observed({quoteSource:'tencent',speed:null,mainPct:null,mainInflow:null});
+ const row=supplementQuoteFields(base,donor,now);
+ assert.equal(row.speed,3);c.S.stocks=[row];c.surgeScan();assert.equal(c.outbound.length,1);
+ const [text,,opts]=c.outbound[0];assert.equal(c.prepareRecommendationDelivery(text,opts,now).canRecommend,true);
+ assert.notEqual(opts.sentinelProof.speed.priceRecordId,opts.sentinelProof.speed.recordId);
+});
+test('private sentinel dispatch rechecks the original identity, field correction and deadline independently of price',()=>{
+ for(const name of ['ztRushScan','surgeScan']){
+  const {c}=context(),row=observed({pct:name==='ztRushScan'?8:5});c.S.stocks=[row];c[name]();
+  const [text,,opts]=c.outbound[0];assert.equal(c.prepareRecommendationDelivery(text,opts,now).canRecommend,true);
+  assert.ok(Object.isFrozen(opts.sentinelProof));assert.equal(opts.sentinelProof.fundsSourceTimestamp,row.fundsSourceTimestamp);
+  for(const patch of [{sentinelProof:null},{recommendationRows:undefined},{recommendationRows:[{...opts.recommendationRows[0],code:'000002'}]},
+   {recommendationRows:[{...opts.recommendationRows[0],receivedAt:now-1}]}])
+   assert.equal(c.prepareRecommendationDelivery(text,{...opts,...patch},now).ok,false);
+  c.S.stocks=[{...row,...(name==='ztRushScan'?{fundsWithdrawn:true}:{speed:0})}];
+  assert.equal(c.prepareRecommendationDelivery(text,opts,now).canRecommend,false);
+  c.S.stocks=[row];assert.equal(c.prepareRecommendationDelivery(text,opts,now+14000).canRecommend,true);
+  assert.equal(c.prepareRecommendationDelivery(text,opts,now+14001).ok,false);
+ }
+});
+
+test('a current individual price cannot carry a withdrawn or expired sector-flow fallback through a private queue',()=>{
+ const {sectorFlowReceipt}=require('../src/core/candidate-fund-evidence');
+ const {c}=context(),sector={code:'BK0088',name:'板块',source:'eastmoney',mainInflow:123,
+  fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',retrievedAt:now-100,sourceTimestamp:now-15000};
+ c.S.sectors=[sector];
+ const proof=sectorFlowReceipt(sector,now);assert.equal(proof.value,123);
+ const opts=c.recommendationSendOptions([{...observed(),sectorFlowReceipt:proof}],{private:true,newsCoverageRequired:false});
+ const check=at=>c.prepareRecommendationDelivery('板块观察',opts,at);
+ assert.equal(check(now).canRecommend,true);
+ assert.equal(check(now+1).kind,'expired-or-mismatched-sector-flow');
+ for(const next of [[],[sector,sector],[{...sector,fundsRetracted:true}],[{...sector,mainInflow:222}],
+  [{...sector,sourceTimestamp:now-1000}],[{...sector,fundsMethod:'vendor-active-order-estimate'}]]){
+   c.S.sectors=next;assert.equal(check(now).ok,false);
+ }
 });

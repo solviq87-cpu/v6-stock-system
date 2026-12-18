@@ -98,7 +98,7 @@ test('real tick requests evidenced public matches and active observations and st
 test('the original rotation covers new market candidates and tracked matches under pressure', () => {
   const { monitorPlan } = require('../src/core/monitor-capacity');
   const held = { pool: { positions: positions(216) } };
-  const quote = { name: '公开样本', price: 10, quoteSource: 'tencent', quoteAt: now - 1000,
+  const quote = { name: '公开样本', price: 10, quoteSource: 'eastmoney', priceBasis:'unadjusted', quoteAt: now - 1000,
     receivedAt: now, canTrade: true, canNotify: true };
   const rows = Array.from({ length: 12 }, (_, i) => ({ ...quote, code: String(601000 + i),
     pct: 4, speed: 12 - i, turnover: 3, amount: 3e8, floatCap: 40e8 }));
@@ -404,4 +404,199 @@ test('base nominations keep two-receipt speed identity and stop at a trading win
  assert.deepEqual(batchDiscoveryCodes({rows:[joined],receivedAt,now:quoteAt+30001}),[]);
  assert.deepEqual(recoveredSpeedCodes({speedCodes:[quote.code]},[joined],scanAt),[],
   'the focused strategy recovery still needs its original 15-second authority');
+});
+
+function speedObservation(now, overrides={}) {
+ const {monitorPlan,createSpeedObservationContinuation}=require('../src/core/monitor-capacity');
+ const code='600030',price={code,priceBasis:'unadjusted',quoteSource:'tencent',name:'观察票',price:10,
+  pct:3,turnover:4,amount:3e8,floatCap:6e9,quoteAt:now-2000,receivedAt:now-1000,canTrade:true,speed:null};
+ const recorder=createSpeedObservationContinuation();
+ const batch={rows:[price],receivedAt:now,enableSpeedObservation:true,rosterCodes:new Set([code]),
+  publicationStartedAt:now-2000,publicationVersion:'a'.repeat(64),isSpeedPublicationCurrent:()=>true,speedContinuation:recorder,...overrides};
+ const plan=(at,accounts={},settings={})=>monitorPlan(accounts,[],[],0,[],{...batch,now:at,...settings});
+ const receipt=(at,fields={})=>({...price,price:10+(at-now)/1000000,quoteAt:at-1000,receivedAt:at,...fields});
+ return {code,batch,plan,receipt,observe:recorder.observe};
+}
+
+test('the same spare-seat focus request reaches an exact 300-second receipt after the 90-second nomination expires',()=>{
+ const {createFastStockMoves}=require('../src/core/fast-stock-moves');
+ const {quoteRecordId}=require('../src/core/quote-observation-view');
+ const {batchDiscoveryCodes,recoveredSpeedCodes}=require('../src/core/monitor-capacity');
+ const focus=createFastStockMoves(), h=speedObservation(now);
+ let exact;
+ for(let offset=0;offset<=300000;offset+=5000){
+  const at=now+offset,plan=h.plan(at),row=h.receipt(at);
+  const afterNomination=offset>90000;
+  assert.deepEqual(plan.codes,[h.code]);
+  assert.deepEqual(plan.speedCodes,afterNomination?[]:[h.code]);
+  assert.deepEqual(plan.speedContinuationCodes,afterNomination?[h.code]:[]);
+  assert.deepEqual(plan.strategyCodes,[]);
+  assert.deepEqual(plan.marketCodes,[]);
+  if(afterNomination){
+   assert.deepEqual(batchDiscoveryCodes({...h.batch,now:at},true),[]);
+   assert.deepEqual(recoveredSpeedCodes(plan,[{...row,quoteSource:'eastmoney',speed:2}],at),[]);
+  }
+  const sampled=h.observe(plan,[row],at);
+  assert.deepEqual(sampled.codes,afterNomination?[h.code]:[]);
+  const result=focus([...plan.marketCodes,...plan.speedCodes,...sampled.codes],[row],at);
+  assert.equal(result.fiveMinuteReturns.length,Number(offset===300000));
+  assert.equal(sampled.endpoints.size,Number(offset===300000));
+  if(offset===300000)exact=result.fiveMinuteReturns[0];
+ }
+ const first=h.receipt(now),last=h.receipt(now+300000);
+ assert.equal(exact.quoteAt-exact.baseAt,300000);
+ assert.equal(exact.baseRecordId,quoteRecordId(first));
+ assert.equal(exact.recordId,quoteRecordId(last));
+ assert.deepEqual([exact.canTrade,exact.canNotify],[false,false]);
+ assert.deepEqual(h.plan(now+305000).codes,[]);
+});
+
+test('a continuation needs a measured uninterrupted seed in the same current publication and actual spare seats',()=>{
+ const failures=[
+  ['failed request',(_h,at)=>({timing:{failed:true},rows:[]})],
+  ['no quote',()=>({rows:[]})],
+  ['halted quote',(h,at)=>({rows:[h.receipt(at,{suspended:true})]})],
+  ['conflict',(h,at)=>({timing:{conflictTicks:[h.receipt(at)]}})],
+  ['upstream rejection',(h)=>({timing:{rejected:new Map([[h.code,'conflict']])}})],
+  ['repeated source time',(h,at)=>({rows:[h.receipt(at,{quoteAt:at-6000})]})],
+  ['source switch',(h,at)=>({rows:[h.receipt(at,{quoteSource:'eastmoney'})]})],
+  ['prior response reused',(h,at)=>({rows:[h.receipt(at-5000)]})],
+  ['duplicate evidence',(h,at)=>({rows:[h.receipt(at),h.receipt(at)]})],
+  ['base identity changed',(h)=>({edit:()=>{h.batch.rows[0].price++;}})],
+  ['await crossed publication',()=>({settings:{isSpeedPublicationCurrent:()=>live},edit:()=>{live=false;}})],
+ ];
+ let live;
+ for(const [label,fail] of failures){
+  live=true;
+  const h=speedObservation(now),at=now+95000;
+  for(let t=now;t<at;t+=5000)h.observe(h.plan(t),[h.receipt(t)],t);
+  const {rows=[h.receipt(at)],timing,edit,settings}=fail(h,at);
+  const planned=h.plan(at,{},settings);
+  assert.deepEqual(planned.speedContinuationCodes,[h.code],label);
+  edit?.();
+  assert.deepEqual(h.observe(planned,rows,at,timing).codes,[],label);
+  assert.deepEqual(h.plan(at+5000).speedContinuationCodes,[],label);
+ }
+ for(const [label,settings,accounts,gap] of [
+  ['all seats held',{}, {pool:{positions:positions(220)}},5000],
+  ['market publication replaced',{publicationVersion:'b'.repeat(64)},{},5000],
+  ['roster membership lost',{rosterCodes:new Set()},{},5000],
+  ['detached publication',{isSpeedPublicationCurrent:()=>false},{},5000],
+  ['skipped focus round',{}, {},11000],
+ ]){
+  const h=speedObservation(now),at=now+90000;
+  for(let t=now;t<=at;t+=5000)h.observe(h.plan(t),[h.receipt(t)],t);
+  const planned=h.plan(at+gap,accounts,settings);
+  assert.deepEqual(planned.speedContinuationCodes,[],label);
+  h.observe(planned,[h.receipt(at+gap)],at+gap);
+  assert.deepEqual(h.plan(at+gap+5000).speedContinuationCodes,[],label);
+ }
+ const h=speedObservation(now);
+ assert.deepEqual(h.plan(now+95000).codes,[],'an expired nomination has no seed');
+ const previous=speedObservation(now,{publicationStartedAt:now-500});
+ for(let t=now;t<=now+90000;t+=5000){
+  const planned=previous.plan(t);
+  assert.deepEqual(planned.speedCodes,[previous.code]);
+  previous.observe(planned,[previous.receipt(t)],t);
+ }
+ assert.deepEqual(previous.plan(now+95000).codes,[],'a prior-round base receipt cannot seed continuation');
+});
+
+test('the continuation preserves original base expiry and the continuous trading window',()=>{
+ for(const h of [
+  speedObservation(now,{rows:speedObservation(now-505000).batch.rows,publicationStartedAt:now-506000}),
+  speedObservation(Date.parse('2026-11-13T11:28:25+08:00')),
+ ]){
+  const first=h.batch.receivedAt;
+  for(let t=first;t<=first+90000;t+=5000)h.observe(h.plan(t),[h.receipt(t)],t);
+  assert.deepEqual(h.plan(first+95000).speedContinuationCodes,[]);
+ }
+});
+
+test('production tick keeps observation continuity only in spare places without restoring strategy or private inputs',async()=>{
+ let at=now,flip=false;
+ const {code,batch,receipt}=speedObservation(now);
+ const h=monitor(0,requested=>{
+  if(flip)h.c.S.stocksVersion='b'.repeat(64);
+  return requested.includes(code)?[receipt(at)]:[];
+ });
+ const roster={identity:{verifiedMembership:true},codes:batch.rosterCodes,sha256:'c'.repeat(64),receivedAt:now-10000};
+ Object.assign(h.c,{aShareCalendarDate:()=> '2026-11-13',isContinuousTrading:()=>true,isReplica:()=>false,exchangeRoster:{forDay:()=>roster}});
+ h.c.Date.now=()=>at;
+ Object.assign(h.c.S,{candidatePool:[],stocks:batch.rows,stocksAt:now,stocksVersion:batch.publicationVersion,
+  marketAcquisition:{captureSession:{status:'continuous',endWindow:'morning-continuous-window'},
+   startedAt:batch.publicationStartedAt,snapshotVersion:batch.publicationVersion,rosterSha256:roster.sha256,
+   listings:{day:'2026-11-13',expected:1}}});
+ for(;at<=now+300000;at+=5000){
+  await h.run();
+  assert.deepEqual(h.requests.at(-1),[code],String(at-now));
+  assert.equal(h.ingested.at(-1).length,0);assert.equal(h.c.monitorCodes.length,0);
+  const moves=h.c.S.marketFastStockMoves;
+  assert.equal(moves.speedRecovered,0);
+  assert.equal(moves.fiveMinuteReturns.length,Number(at===now+300000));
+  if(at===now+300000)assert.equal(moves.fiveMinuteReturns[0].canNotify,false);
+ }
+ await h.run();assert.deepEqual(h.requests.at(-1),[],'no rolling extension past the five-minute endpoint');
+ // A change while a continuation is in flight cancels the publication.
+ h.c.S.stocksAt=at;h.c.S.marketAcquisition.startedAt=at-5000;
+ h.c.S.stocks=[receipt(at)];
+ for(let i=0;i<=18;i++){await h.run();at+=5000;}
+ flip=true;await h.run();assert.deepEqual(h.requests.at(-1),[code]);
+ assert.equal(h.c.S.marketFastStockMoves.observed,0);
+ assert.equal(h.c.S.fastStockMoves.observed,0);
+});
+
+test('a returning f22 cannot promote a superseded public probe into strategies or marks',async()=>{
+ for(const scenario of ['same','replacement','late','roster','withdrawn']){
+  const {code,batch,receipt}=speedObservation(now);
+  let at=now;
+  const roster={identity:{verifiedMembership:true},codes:batch.rosterCodes,sha256:'c'.repeat(64),receivedAt:now-10000};
+  const h=monitor(0,()=>{
+   if(scenario==='replacement'){h.c.S.stocks=[...batch.rows];h.c.S.stocksAt=now+1;}
+   if(scenario==='roster')roster.identity.verifiedMembership=false;
+   if(scenario==='late')at+=90001;
+   if(scenario==='withdrawn')batch.rows[0].withdrawn=true;
+   return [receipt(at,{quoteSource:'eastmoney',speed:1.5,speedStatus:'reported'})];
+  });
+  Object.assign(h.c,{aShareCalendarDate:()=> '2026-11-13',isContinuousTrading:()=>true,isReplica:()=>false,exchangeRoster:{forDay:()=>roster}});
+  h.c.Date.now=()=>at;
+  Object.assign(h.c.S,{candidatePool:[],stocks:batch.rows,stocksAt:now,stocksVersion:batch.publicationVersion,
+   marketAcquisition:{captureSession:{status:'continuous',endWindow:'morning-continuous-window'},
+    startedAt:batch.publicationStartedAt,snapshotVersion:batch.publicationVersion,rosterSha256:roster.sha256,
+    listings:{day:'2026-11-13',expected:1}}});
+  await h.run();assert.deepEqual(h.requests[0],[code]);
+  const expected=scenario==='same'?[code]:[];
+  assert.deepEqual(h.ingested[0],expected,scenario);
+  assert.deepEqual(Array.from(h.c.monitorCodes),expected,scenario);
+  assert.equal(h.c.S.marketFastStockMoves.speedRecovered,expected.length,scenario);
+ }
+});
+
+test('a withdrawn continuation still quarantines its original conflict when the same code becomes watched',async()=>{
+ const {code,batch,receipt}=speedObservation(now);
+ let at=now,replayed;
+ const dispute=receipt(now+95000);
+ const h=monitor(0,(_requested,options)=>{
+  if(at===now+95000){
+   options.conflictTicks.push({code,quoteSource:dispute.quoteSource,quoteAt:dispute.quoteAt});
+   options.rejected.set(code,'conflict');return [];
+  }
+  if(at===now+100000){
+   replayed=options.disputesEndpoint({...dispute,receivedAt:at});
+   return replayed?[]:[dispute];
+  }
+  return [receipt(at)];
+ });
+ const roster={identity:{verifiedMembership:true},codes:batch.rosterCodes,sha256:'c'.repeat(64),receivedAt:now-10000};
+ Object.assign(h.c,{aShareCalendarDate:()=> '2026-11-13',isContinuousTrading:()=>true,isReplica:()=>false,exchangeRoster:{forDay:()=>roster}});
+ h.c.Date.now=()=>at;
+ Object.assign(h.c.S,{candidatePool:[],stocks:batch.rows,stocksAt:now,stocksVersion:batch.publicationVersion,
+  marketAcquisition:{captureSession:{status:'continuous',endWindow:'morning-continuous-window'},
+   startedAt:batch.publicationStartedAt,snapshotVersion:batch.publicationVersion,rosterSha256:roster.sha256,
+   listings:{day:'2026-11-13',expected:1}}});
+ for(;at<=now+95000;at+=5000)await h.run();
+ assert.equal(h.c.S.marketFastStockMoves.cadence.conflict,1);assert.equal(h.c.S.marketFastStockMoves.observed,0);
+ h.watch.push(code);await h.run();
+ assert.equal(replayed,true);assert.equal(h.c.S.fastStockMoves.observed,0);
+ assert.equal(h.c.S.marketFastStockMoves.requested,0);
 });

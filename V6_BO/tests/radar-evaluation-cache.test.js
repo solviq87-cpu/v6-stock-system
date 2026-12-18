@@ -4,7 +4,7 @@ const A=require('../analysis');
 const {createOpportunityEvaluator}=require('../src/strategy/opportunity-observations');
 const {createRuleChecks}=require('../src/core/radar-rule-execution');
 const now=Date.parse('2026-12-04T10:30:00+08:00'),code='600001';
-const quote=()=>({code,name:'样本股份',quoteAt:now-500,receivedAt:now-200,quoteSource:'tencent',quoteMode:'public-live-unverified',canNotify:true,canTrade:true,priceBasis:'unadjusted',price:15,pct:3,speed:1,amount:3e8,turnover:5,floatCap:60e8});
+const quote=()=>({code,name:'样本股份',quoteAt:now-500,receivedAt:now-200,quoteSource:'eastmoney',quoteMode:'public-live-unverified',canNotify:true,canTrade:true,priceBasis:'unadjusted',price:15,pct:3,speed:1,amount:3e8,turnover:5,floatCap:60e8});
 const history=()=>({rows:Array.from({length:30},(_,i)=>{const close=10+i*.01;return {date:new Date(Date.UTC(2026,10,4+i)).toISOString().slice(0,10),open:close,close,high:close+.01,low:close-.01,volume:1000-i,pct:1};})});
 const fund=()=>[{date:'2026-12-01',main:1},{date:'2026-12-02',main:2},{date:'2026-12-03',main:3}].map(r=>({...r,source:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',retrievedAt:now-1500}));
 const clone=x=>JSON.parse(JSON.stringify(x));

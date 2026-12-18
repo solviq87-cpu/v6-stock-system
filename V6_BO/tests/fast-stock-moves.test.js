@@ -89,7 +89,8 @@ test('同源更正异动终点或比较基准时撤销旧线索并重建观察�
   assert.equal(corrected.count,0);
   assert.equal(corrected.recentItems.length,0);
   assert.equal(corrected.comparable,0);
-  assert.equal(observe(codes,[row(base+12000,103)],base+12500).count,1);
+  assert.equal(observe(codes,[row(base+12000,103)],base+12500).comparable,0);
+  assert.equal(observe(codes,[row(base+17000,105)],base+17500).count,1);
  }
 });
 
@@ -303,6 +304,40 @@ test('a late packet can only challenge a retained quote in its original identity
   assert.equal(observe.disputesEndpoint({...old,...changes}),false);
  }
  assert.equal(observe.disputesEndpoint(old),true);
+});
+
+test('a disputed original tick cannot seed a new window when either price is replayed',()=>{
+ const observe=createFastStockMoves(),priceBasis='unadjusted';
+ const q=(t,p,receivedAt,quoteSource='tencent')=>row(t,p,{priceBasis,receivedAt,quoteSource});
+ observe(codes,[q(base,100,base+100)],base+100);
+ const correction=observe(codes,[q(base,101,base+5000)],base+5000);
+ assert.equal(correction.observed,0);
+ assert.equal(correction.cadence.conflict,1);
+ observe([],[],base+8000);
+ for(const [p,delay] of [[100,10000],[101,15000]]){
+  const repeated=q(base,p,base+delay);
+  assert.equal(observe.disputesEndpoint(repeated),true);
+  assert.equal(observe(codes,[repeated],base+delay).observed,0);
+ }
+ const independent=q(base,100,base+15000,'eastmoney');
+ assert.equal(observe.disputesEndpoint(independent),false);
+ assert.equal(observe(codes,[independent],base+15000).observed,1);
+ const next=observe(codes,[q(base+60000,102,base+60100,'eastmoney')],base+60100);
+ assert.equal(next.minuteSpeeds[0]?.baseAt,base);
+ assert.equal(observe.disputesEndpoint(q(base,100,base+10000)),false);
+});
+
+test('contradictory prices inside the first batch block only that original supplier instant',()=>{
+ const observe=createFastStockMoves(),priceBasis='unadjusted';
+ const tick=row(base,100,{priceBasis});
+ const result=observe(codes,[tick,{...tick,price:101}],base+500);
+ assert.equal(result.cadence.duplicate,1);
+ const repeated={...tick,receivedAt:base+5000};
+ assert.equal(observe.disputesEndpoint(repeated),true);
+ assert.equal(observe.disputesEndpoint({...repeated,code:codes[1]}),false);
+ assert.equal(createFastStockMoves().disputesEndpoint(repeated),false);
+ const next=row(base+5000,102,{priceBasis});
+ assert.equal(observe(codes,[next],base+5500).observed,1);
 });
 
 test('morning close accepts only the exact final source clock in its own second for retrospective intervals',()=>{

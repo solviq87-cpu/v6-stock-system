@@ -471,6 +471,21 @@ function observedPercentOnly(row,now,purpose='instant'){
     !inspectFunds(row,now,purpose==='base-analysis'?BASE_QUOTE_MAX_AGE_MS:QUOTE_NOTIFY_MAX_AGE_MS,true))return null;
  return row.mainPct;
 }
+// A separately reported f66 or f72 can be tested under the original
+// surge rule even without f62. Never manufacture the total from a bucket.
+function orderSizeInputsAtTick(row,now){
+ if(row?.fundsMethod!=='vendor-order-size-estimate'||row.fundsSource!=='eastmoney'||
+    row.fundsSourceTimestamp!==row.quoteAt||row.fundsUnit!=='CNY'||
+    !validObservationTime(row.quoteAt)||!validObservationTime(row.fundsRetrievedAt))return null;
+ const hasNet=row.mainInflow!=null;
+ if(hasNet?!mainFlowAtTick(row,now):
+    !inspectFunds(row,now,QUOTE_NOTIFY_MAX_AGE_MS,true)||row.fieldIssues?.f62||
+    row.mainPct!=null&&observedPercentOnly(row,now)===null||
+    !require('./fund-history-cache').consistentNetBuckets({big:row.bigNet,super:row.superNet,mid:row.midNet,small:row.smallNet}))return null;
+ const amount=(key,field)=>Number.isFinite(row[key])&&!row.fieldIssues?.[field]?row[key]:null;
+ return {mainInflow:hasNet?row.mainInflow:null,mainPct:row.mainPct??null,
+   superNet:amount('superNet','f66'),bigNet:amount('bigNet','f72')};
+}
 function mainFlowAtTick(row,now){
  return sameTickOrderSize(row,now,QUOTE_NOTIFY_MAX_AGE_MS);
 }
@@ -521,4 +536,4 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
  }
  return result;
 }
-module.exports={tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
