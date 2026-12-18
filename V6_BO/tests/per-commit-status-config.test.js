@@ -5,9 +5,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root=path.resolve(__dirname,'../..');
 const source=()=>fs.readFileSync(path.join(root,'.github/workflows/v6-per-commit-smoke.yml'),'utf8');
-test('whole forward range selected with strict cap and SHA identity',()=>{
+test('whole forward range selected with ordinary push cap and SHA identity',()=>{
  const s=source();
- for(const term of ["name: V6 Per-Commit Smoke","compareCommits","cmp.ahead_by>65","shas.length>(directMerge?65:32)",
+ for(const term of ["name: V6 Per-Commit Smoke","compareCommits","total!==cmp.ahead_by","!directMerge&&shas.length>32",
  "parents[0]?.sha===before","shas.slice(0,-1).includes(parents[1].sha)",
  "incomplete-or-wrong-commit-range","context.payload.forced","fail-fast: false",
  "fromJSON(needs.select.outputs.matrix)"])assert.ok(s.includes(term),term);
@@ -42,11 +42,11 @@ test('original full CI remains required and legacy publisher is retired',()=>{
 
 // Retain the independent negative writer cases from the integration follow-up.
 test('expanded merge writer rejects failed, duplicate and incomplete official job evidence',async()=>{
- const vm=require('node:vm'),{MAX_COMMITS}=require('../scripts/verify-pr-commit-statuses');
+ const vm=require('node:vm');
  const blocks=[...source().matchAll(/^          script: \|\n((?:^ {12}[^\n]*\n)+)/gm)].map(m=>m[1]);
- assert.equal(blocks.length,2);
- const script=new vm.Script('(async()=>{\n'+blocks[1]+'\n})()');
- const shas=Array.from({length:MAX_COMMITS+1},(_,i)=>(i+1).toString(16).padStart(40,'0'));
+ assert.equal(blocks.length,3);
+ const script=new vm.Script('(async()=>{\n'+blocks[2]+'\n})()');
+ const shas=Array.from({length:65},(_,i)=>(i+1).toString(16).padStart(40,'0'));
  const jobs=shas.map(sha=>({name:'per-sha-'+sha,status:'completed',conclusion:'success'}));
  jobs[0].conclusion='failure';jobs.splice(1,1);jobs.push({...jobs[1]});
  const run=(writes,total)=>script.runInNewContext({context:{repo:{owner:'solviq87-cpu',repo:'v6-stock-system'},runId:123},
@@ -61,7 +61,7 @@ test('expanded merge writer rejects failed, duplicate and incomplete official jo
 test('official matrix status projection may settle late without publishing a false failure',async()=>{
  const vm=require('node:vm');
  const blocks=[...source().matchAll(/^          script: \|\n((?:^ {12}[^\n]*\n)+)/gm)].map(m=>m[1]);
- const script=new vm.Script('(async()=>{\n'+blocks[1]+'\n})()');
+ const script=new vm.Script('(async()=>{\n'+blocks[2]+'\n})()');
  const sha='a'.repeat(40);
  for(const settle of [true,false]){
   let reads=0;const writes=[];
