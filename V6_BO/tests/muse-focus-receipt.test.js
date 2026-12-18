@@ -71,6 +71,12 @@ test('focus receipt shows unknown ratios without auditable responses, including 
   for(const key of ['15 秒时窗覆盖','过期占比','争议拦下占比'])assert.equal(value(content,key),'未知');
   assert.match(content,/未取得可核对的来源回执/);
  }
+ for(const field of ['未派发股次','已返回但受限撤下股次']){
+  assert.equal(value(source(html,'tencent'),field),'未知');
+  assert.equal(value(source(html,'eastmoney'),field),'1');
+ }
+ const partial={...observation};delete partial.notDispatched;
+ assert.match(source(await render({eastmoney:partial}),'eastmoney'),/时点或分母不一致/);
  const empty=source(await render({eastmoney:{...modern,noRow:4,unavailable:0,notDispatched:0,withheld:0,
   consecutiveUnavailable:0,coveragePct:0}}),'eastmoney');
  assert.equal(value(empty,'可核对股次'),'4');
@@ -97,4 +103,14 @@ test('diagnostic timestamp must belong to that receipt and false is not a delive
  }
  assert((await render({},{ts:null})).includes('生成时点缺失'));
  assert((await render({},{at:null})).includes('生成时点缺失'));
+});
+
+test('daily guard summaries show real zero separately from absent counts and unrecorded event times',async()=>{
+ const full=await render({},{dayGuard:{rebuilt:0,appended:2,lastAt:at,lastAppended:['private-value']}});
+ assert.equal(value(full,'重建'),'0');assert.equal(value(full,'补入日线'),'2');
+ assert.equal(value(full,'丢弃'),'未知');assert.doesNotMatch(full,/private-value/);
+ for(const lastAt of [0,null,-1,at+1]){
+  const x=await render({},{dayGuard:{lastAt}});
+  assert.equal(value(x,'最近修正或丢弃'),'未记录');
+ }
 });

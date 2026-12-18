@@ -625,3 +625,38 @@ test('a primary trading flag cannot create a missing or malformed notification f
  assert.equal(rows.length,wanted.length);assert.equal(h.wireCalls.length,0);
  assert.deepEqual(Array.from(rows.slice(0,5),r=>r.canNotify),[false,false,false,true,false]);
 });
+
+test('focus retry refused locally cannot erase a completed block, a real missing row or an earlier transport failure',async()=>{
+ for(const first of ['sparse','failed']){
+  const h=harness({rawTx:async(part,c,i)=>{
+   if(i===0){
+    if(first==='failed')throw Error('wire failed');
+    return Buffer.from(part.slice(1).map(k=>wire(k,c.now())).join('\n'));
+   }
+   throw Object.assign(Error('held'),{code:'MARKET_RESTRICTED',rejectedBeforeStart:true});
+  }});
+  await assert.rejects(h.api.fetchBatchSnapshot(codes(221),{monitor:true}),{code:'MARKET_RESTRICTED'});
+  const q=h.api.backoffStats().focusQuotes.tencent;
+  assert.equal(q.requested,221);assert.equal(q.notDispatched,1);
+  assert.equal(q.noRow,first==='sparse'?1:0);assert.equal(q.withheld,first==='sparse'?219:0);
+  assert.equal(q.unavailable,first==='failed'?220:0);
+ }
+});
+
+test('a held full-market spare still vetoes the supplement but cannot claim a new upstream denial',async()=>{
+ const h=harness({rawTx:async()=>{throw Object.assign(Error('budget hold'),{code:'MARKET_RESTRICTED',rejectedBeforeStart:true})}});
+ const events=[];
+ await assert.rejects(h.api.fetchBatchSnapshotTx(codes(250),{incremental:true,onBatch:(_,m)=>events.push(m)}),{code:'MARKET_RESTRICTED'});
+ assert.equal(events.length,1);
+ assert.equal(events[0].outcome,'restricted');
+ assert.equal(events[0].notDispatched,true);
+});
+
+test('source warnings preserve failure class and size without disclosing watched identities',async()=>{
+ const outage=async()=>{throw Error('ECONNRESET private-transport-detail')};
+ const h=harness({primary:outage,rawTx:outage});
+ await assert.rejects(h.api.fetchBatchSnapshot(['000005','000006'],{monitor:true}),/ECONNRESET/);
+ const log=JSON.stringify(h.warnings);
+ assert.doesNotMatch(log,/000005|000006|private-transport-detail/);
+ assert.match(log,/egress/);assert.match(log,/本批2只/);
+});

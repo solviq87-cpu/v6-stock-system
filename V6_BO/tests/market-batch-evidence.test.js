@@ -477,3 +477,10 @@ test('a held primary cannot credit the backup with a rescue or assert primary ab
  assert.equal(w.commit([quote()],version,at,{...roster}).result.primarySkipped,undefined);
  }
 });
+
+test('spare admission veto is only a diagnostic label and never fabricates a receipt clock',async()=>{
+ const w=stage();
+ for(const notDispatched of [true,false])await w.onBatch([],{provider:'tencent',startedAt:at,attemptEndedAt:at,outcome:'restricted',notDispatched});
+ const {batchTimings}=w.commit([],version,at).result;
+ assert.deepEqual(batchTimings.map(x=>[x.outcome,x.receivedAt]),[['admission-held',null],['restricted',null]]);
+});

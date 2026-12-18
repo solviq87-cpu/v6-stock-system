@@ -34,6 +34,14 @@ test('Muse batch receipts show local timing differences, preserve raw clocks and
  match(positive,'首条有日线的判定','10:00:00.130');
  match(positive,'末组日线返回','10:00:00.430');
  match(positive,queue,'15 毫秒');
+ const last=read({receivedAt:at+8,strategyReadAt:at+24,completedAt:at+430});
+ match(last,'本批末笔收到至策略首次读取','16 毫秒');
+ match(last,'本批末笔收到至整轮发布','592 毫秒');
+ match(last,'本批处理完成至整轮发布','170 毫秒');
+ match(positive,'本批末笔收到至策略首次读取','时点缺失');
+ match(positive,'本批末笔收到至整轮发布','时点缺失');
+ match(read({completedAt:at+601}),'本批处理完成至整轮发布','时点顺序异常');
+ match(read({receivedAt:at+600}),'本批末笔收到至整轮发布','0 毫秒');
  match(positive,first,'100 毫秒');
  match(positive,comparison,'提前 300 毫秒');
  match(read({historyCompletedAt:at+100}),comparison,'晚于末组返回 30 毫秒');

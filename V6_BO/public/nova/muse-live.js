@@ -204,7 +204,7 @@ async function diagnostics(host,signal){
    const reasons=[q.inWindow,q.conflict,q.staleAtReceipt,q.expiredWaiting,q.invalid,q.noRow,q.unavailable,notDispatched,withheld];
    const auditable=q.requested-q.unavailable-notDispatched-withheld;
    const coverage=auditable>0?Math.round(10000*q.inWindow/q.requested)/100:null;
-   if(!count(q.batches)||q.batches>128||!count(q.requested)||q.requested===0||
+   if((!legacy&&extensions.some(key=>!Object.hasOwn(q,key)))||!count(q.batches)||q.batches>128||!count(q.requested)||q.requested===0||
       !count(q.asOf)||!q.asOf||!count(d.at)||q.asOf>d.at||
       !count(q.consecutiveEmpty)||q.consecutiveEmpty>q.batches||
       !count(blockedByDispute)||blockedByDispute>q.conflict||!count(consecutiveUnavailable)||consecutiveUnavailable>q.consecutiveEmpty||
@@ -216,7 +216,7 @@ async function diagnostics(host,signal){
     ['发布时窗内股次',num(q.inWindow)],['15 秒时窗覆盖',num(coverage,'%')],['到达已过期',num(q.staleAtReceipt)],
     ['汇总等待过期',num(q.expiredWaiting)],['过期占比',rate(q.expiredWaiting+q.staleAtReceipt)],['因争议拦下股次',num(q.conflict)],
     ['其中因另一路争议拦下',num(legacy?null:blockedByDispute)],['争议拦下占比',rate(q.conflict)],['其他无效',num(q.invalid)],
-    ['缺行',num(q.noRow)],['请求不可用股次',num(q.unavailable)],['未派发股次',num(notDispatched)],['已返回但受限撤下股次',num(withheld)],
+    ['缺行',num(q.noRow)],['请求不可用股次',num(q.unavailable)],['未派发股次',num(legacy?null:notDispatched)],['已返回但受限撤下股次',num(legacy?null:withheld)],
     ['连续无时窗内报价批次（含不可用）',num(q.consecutiveEmpty)],['连续不可核批次',num(legacy?null:consecutiveUnavailable)]])+
     (auditable===0?'<p>本窗口未取得可核对的来源回执，覆盖、过期和争议拦下占比均未知。</p>':'')+
     '<p>比例以该来源全部逻辑请求股次为分母。腾讯仅补东财缺口，两者的样本和批次窗各自独立。比较来源表现须用同一批次和股票样本。时窗内仍需按具体用途核验。</p>';
@@ -250,7 +250,9 @@ async function diagnostics(host,signal){
      ['允许试读时点',s.measurement?.circuit?.resumeAt===null?'未安排':stamp(s.measurement?.circuit?.resumeAt)],
      ['连续传输任务失败',num(s.measurement?.recent?.consecutiveFailures)],['提交至发起 P95',num(s.measurement?.recent?.queueP95Ms,' 毫秒')],
      ['发起至结束 P95',num(s.measurement?.recent?.transportP95Ms,' 毫秒')]])+focusReadout(s.provider)+'</details>').join('')+
-    '<h3>日线检查</h3>'+kv([['丢弃',num(d.dayGuard?.dropped)],['复权不一致',num(d.dayGuard?.adjMismatch)],['未核实',num(d.dayGuard?.unverified)],['无快照',num(d.dayGuard?.noSnap)]]);
+    '<h3>日线检查</h3>'+kv([['丢弃',num(d.dayGuard?.dropped)],['复权不一致',num(d.dayGuard?.adjMismatch)],['未核实',num(d.dayGuard?.unverified)],['无快照',num(d.dayGuard?.noSnap)],
+     ['重建',num(d.dayGuard?.rebuilt)],['补入日线',num(d.dayGuard?.appended)],
+     ['最近修正或丢弃',Number.isSafeInteger(d.dayGuard?.lastAt)&&d.dayGuard.lastAt>0&&d.dayGuard.lastAt<=d.at?stamp(d.dayGuard.lastAt):'未记录']]);
  }catch(e){if(!signal.aborted)host.textContent='诊断未取得 · '+e.message}
 }
 async function identityPanel(host,signal,id){
@@ -1696,14 +1698,17 @@ function acquisitionPanel(){
  };
  const outcomes={'circuit-held':'熔断未发出','admission-held':'请求受限未发出',empty:'空结果',failed:'请求失败',restricted:'访问受限',invalid:'响应无有效记录','no-winner':'没有可新增的名册报价',returned:'有返回'};
  const timing=Array.isArray(a.batchTimings)&&a.batchTimings.length?
-  '<details id="batchTiming"><summary>逐批时点 · 北京时间</summary><p>批次开始含排队，收到时点沿用原记录。耗时按本批所列时点计算。整轮发布 '+instant(a.publishedAt)+'。</p>'+
+  '<details id="batchTiming"><summary>逐批时点 · 北京时间</summary><p>批次开始含排队，收到时点取本批最晚接收记录。整轮发布前等待包含其他批次的取数和处理，不等于策略排队。整轮发布 '+instant(a.publishedAt)+'。</p>'+
   a.batchTimings.map((t,i)=>'<h4>第 '+(i+1)+' 批 · '+text(t.provider)+(t.page?' 第 '+num(t.page)+' 页':'')+' · '+(outcomes[t.outcome]||'')+' · 提交 '+num(t.returned)+' 条'+(t.failed?' · 计算异常':'')+'</h4>'+
    kv([['批次开始',instant(t.startedAt)],['请求结束',instant(t.attemptEndedAt)],['原响应记录数',num(t.sourceRows)],['原报价范围',instant(t.firstQuoteAt)+' 至 '+instant(t.lastQuoteAt)],['收到',instant(t.receivedAt)],
        ['进入计算队列',instant(t.enqueuedAt)],['开始处理',instant(t.workStartedAt)],['计算排队耗时',elapsed(t.enqueuedAt,t.workStartedAt)],
        ['日线开始读取',instant(t.historyStartedAt)],['日线读取组数',num(t.historyGroups)],['末组日线返回',instant(t.historyCompletedAt)],
        ['策略首次读取',instant(t.strategyReadAt)],['首次判定（含初筛排除）',instant(t.firstDecisionAt)],['首条有日线的判定',instant(t.firstHistoryDecisionAt)],
        ['开始读日线至首条有日线的判定',elapsed(t.historyStartedAt,t.firstHistoryDecisionAt)],['首条有日线的判定与末组返回相比',historyLead(t)],
-       ['计算结束',instant(t.completedAt)]] )).join('')+'</details>':'';
+       ['计算结束',instant(t.completedAt)],
+       ['本批末笔收到至策略首次读取',elapsed(t.receivedAt,t.strategyReadAt)],
+       ['本批末笔收到至整轮发布',elapsed(t.receivedAt,a.publishedAt)],
+       ['本批处理完成至整轮发布',elapsed(t.completedAt,a.publishedAt)]] )).join('')+'</details>':'';
  const quality=q&&l?.expected>0?'<h3>同一名册 · 发布时按时差逐股核对</h3>'+kv([
   ['横向覆盖',Number.isSafeInteger(q.usableTime)&&q.usableTime<l.expected?'部分覆盖 · 不作完整排名':'未认证完整排名'],
   ['未通过基础检查',num(Number.isSafeInteger(q.usableTime)?l.expected-q.usableTime:null)],

@@ -178,7 +178,8 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   const receipts=snapshot.map(q=>q.receivedAt).filter(t=>Number.isSafeInteger(t)&&t>0&&t<=enqueuedAt);
   const sources=snapshot.map(q=>q.quoteAt).filter(t=>Number.isSafeInteger(t)&&t>0&&t<=enqueuedAt);
   const timing={firstQuoteAt:sources.length?Math.min(...sources):null,lastQuoteAt:sources.length?Math.max(...sources):null,
-   outcome:meta.outcome??null,attemptEndedAt:meta.attemptEndedAt??null,sourceRows:meta.sourceRows??null,
+   outcome:meta.provider==='tencent'&&!snapshot.length&&meta.notDispatched===true?'admission-held':meta.outcome??null,
+   attemptEndedAt:meta.attemptEndedAt??null,sourceRows:meta.sourceRows??null,
    provider:meta.provider??null,page:meta.page??null,requested:meta.requested??null,returned:rows.length,
    startedAt:meta.startedAt??null,receivedAt:receipts.length?Math.max(...receipts):meta.receivedAt??null,enqueuedAt,
    workStartedAt:null,historyStartedAt:null,historyCompletedAt:null,historyGroups:0,

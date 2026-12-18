@@ -21,10 +21,23 @@ function classifyNetErr(msg) {
   if (/hang up|timeout|ECONNRESET|ETIMEDOUT|ENOTFOUND|ECONNREFUSED|socket/i.test(msg)) return 'egress';
   return 'other';
 }
+// Console output may outlive the diagnostic window. Keep a fixed reason
+// and provider context without copying supplier error text, URLs or paths.
+function marketFailureClass(error){
+  if(error?.rejectedBeforeStart===true&&!error.earlierDispatch)return 'not-dispatched';
+  if(error?.code==='MARKET_RESTRICTED')return 'restricted';
+  if(['ENOSPC','EACCES','ENOENT','EROFS','EIO'].includes(error?.code))return error.code;
+  if(typeof error?.message==='string'&&/^market HTTP [1-5][0-9]{2}$/.test(error.message))return error.message;
+  return classifyNetErr(typeof error?.message==='string'?error.message:'');
+}
 async function rawGet(url, timeout) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try { return await doGet(url, timeout); }
-    catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;
+    catch (e) {
+      // The governor describes the last attempt. Keep any earlier wire
+      // failure in this logical read visible if a retry was refused locally.
+      if(attempt>0&&e?.rejectedBeforeStart===true)Object.defineProperty(e,'earlierDispatch',{value:true});
+      if (e && e.code === 'MARKET_RESTRICTED') throw e;
       if (isMarketRestrictionError(e) || classifyNetErr(String(e && e.message)) !== 'egress' || attempt === 2) throw e;
       await delay(300 * (attempt + 1) + Math.floor(Math.random() * 300));
     }
@@ -249,7 +262,7 @@ async function fetchAllStocksOnce() {
       best = s;
       if(s.length<FULL_MIN_OK)console.error('[em] 新浪全A仅 ' + s.length + ' 只（不足' + FULL_MIN_OK + '），转东财兜底');
     }
-  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction ||= e; console.error('[em] 新浪全A异常，转东财:', e && e.message); }
+  } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') restriction ||= e; console.error('[em] 新浪全A异常，转东财:', marketFailureClass(e)); }
 
   // ② 东财只跑一轮，分页器自带缺页重试。保留两路中覆盖较大的单源快照。
   let eastmoney = [];
@@ -289,7 +302,7 @@ async function fetchAllStocksOnce() {
     } catch (e) {
       if(listed)best=[];
       if (e && e.code === 'MARKET_RESTRICTED') restriction ||= e;
-      console.error('[em] 腾讯补价失败:', e.message);
+      console.error('[em] 腾讯补价失败:', marketFailureClass(e));
     }
   }
   if (listed && best.length < FULL_MIN_USE && !restriction) {
@@ -305,7 +318,7 @@ async function fetchAllStocksOnce() {
     catch(e){ if(e?.code==='MARKET_RESTRICTED')restriction=e; }
   }
   if (best.length >= FULL_MIN_USE) { console.error('[em] 全A仅取到 ' + best.length + ' 只，降级使用'); return best; }
-  console.error('[em] 全A全渠道失败:', lastErr ? lastErr.message : '样本不足');
+  console.error('[em] 全A全渠道失败:', lastErr ? marketFailureClass(lastErr) : '样本不足');
   if (!best.length && restriction) throw restriction;
   return best;
 }
@@ -316,7 +329,7 @@ async function fetchAllStocksOnce() {
 //    调用频率极低（每次全量刷新成功仅 1 次，非逐票循环），故直接留痕、无需限频。
 function saveUniverse(codes) {
   try { fs.writeFileSync(UNIVERSE_CACHE, JSON.stringify(codes)); }
-  catch (e) { console.error('[em] ⛔ 全A全集缓存写盘失败（东财不全时的补价兜底链将失效）:', (e && e.message) || e); }
+  catch (e) { console.error('[em] ⛔ 全A全集缓存写盘失败（东财不全时的补价兜底链将失效）:', marketFailureClass(e)); }
 }
 function loadUniverse() {
   try {
@@ -324,7 +337,7 @@ function loadUniverse() {
     const a = JSON.parse(fs.readFileSync(UNIVERSE_CACHE, 'utf8'));
     return Array.isArray(a) ? a : [];
   } catch (e) {
-    console.error('[em] ⛔ 全A全集缓存损坏/读取失败（东财不全时的补价兜底链将失效）:', (e && e.message) || e);
+    console.error('[em] ⛔ 全A全集缓存损坏/读取失败（东财不全时的补价兜底链将失效）:', marketFailureClass(e));
     return [];
   }
 }
@@ -895,7 +908,7 @@ async function fetchZTPool(date) {
   //    2026-10-02 补了同花顺兜底，但兜底也空时的静默没补，这里补齐。
   let t = [];
   try { t = await fetchZTPoolThs(date); } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;
-    _srcWarn('涨停池·同花顺兜底抛错', `东财双通道已不通，同花顺兜底又抛错：${(e && e.message) || e} —— 返回空池，调用方须按「未确认」处理`);
+    _srcWarn('涨停池·同花顺兜底抛错', `东财双通道已不通，同花顺兜底又抛错：${marketFailureClass(e)} —— 返回空池，调用方须按「未确认」处理`);
     if (restriction) throw restriction;
     return [];
   }
@@ -982,7 +995,7 @@ async function fetchZTPoolThs(date) {
     // ⛔ 铁律③：原 catch (e) { break; } 静默跳过 —— 同花顺整条兜底链挂了也一行日志没有，
     //    外层只看到空数组，分不清「同花顺也没涨停」还是「同花顺接口挂了」。
     try { j = await curlGet(u, 15000, 'https://data.10jqka.com.cn/'); } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;
-      _srcWarn('涨停池·同花顺兜底拉取失败', `第 ${page} 页请求失败：${(e && e.message) || e}`);
+      _srcWarn('涨停池·同花顺兜底拉取失败', `第 ${page} 页请求失败：${marketFailureClass(e)}`);
       break;
     }
     const info = j && j.data && j.data.info;
@@ -1131,7 +1144,7 @@ async function fetchZtReason(date, {deadline=Infinity} = {}) {
     const timeout = Math.min(15000, deadline - Date.now());
     if (timeout <= 0) break;
     try { j = await curlGet(u, timeout, 'https://data.10jqka.com.cn/'); } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;
-      _srcWarn('涨停原因·同花顺兜底拉取失败', `第 ${page} 页请求失败：${(e && e.message) || e}`);
+      _srcWarn('涨停原因·同花顺兜底拉取失败', `第 ${page} 页请求失败：${marketFailureClass(e)}`);
       break;
     }
     const info = j && j.data && j.data.info;
@@ -1393,7 +1406,7 @@ function guardDayRow(code, k, now) {
                             amtDev: a2 > 0 ? +(((a1 - a2) / a2) * 100).toFixed(1) : null };
         _dayGuard.rebuilt++; _dayGuard.lastAt = Date.now();
         _dayGuard.lastRebuilt = [..._dayGuard.lastRebuilt.slice(-19), `${code} ${fixed.date} ${c}→${rc}`];
-        console.warn(`[em] 兜底源当日行失真已按东财快照重建：${code} ${fixed.date} close ${c}→${rc}（偏差 ${(devPct * 100).toFixed(2)}%${amtBad ? '，成交额 ' + a1 + '→' + a2 : ''}）`);
+        console.warn('[em] 兜底源当日行失真，已按快照重建，累计',_dayGuard.rebuilt);
       } else {
         // 口径不一致/快照不全 → 退回丢弃（宁可当日无行等下一轮重取，也绝不写错价）
         k.rows = k.rows.slice(0, -1);
@@ -1401,7 +1414,7 @@ function guardDayRow(code, k, now) {
         k.dayRowDropped = { date: last.date, close: c, ref: rc, devPct: +(devPct * 100).toFixed(2) };
         _dayGuard.dropped++; _dayGuard.lastAt = Date.now();
         _dayGuard.lastDropped = [..._dayGuard.lastDropped.slice(-19), `${code} ${last.date} ${c}→ref ${rc}`];
-        console.warn(`[em] 兜底源当日行失真无法重建，已丢弃：${code} ${last.date} close=${c} vs 东财快照 ${rc}（偏差 ${(devPct * 100).toFixed(2)}%）`);
+        console.warn('[em] 兜底源当日行失真无法重建，已丢弃，累计',_dayGuard.dropped);
       }
     }
   } catch (e) { /* 守卫本身绝不能拦住取数 */ }
@@ -1567,7 +1580,7 @@ function _klineAllSrcFail(code, e) {
   const now = Date.now();
   if (now - _klineAllFail.lastAt > 60000) {
     _klineAllFail.lastAt = now;
-    console.warn(`[em] ⛔ K线三源(东财→腾讯→同花顺)全失败（累计 ${_klineAllFail.n} 次，最近 ${code}）：${(e && e.message) || e} —— 该票本轮无K线，返回 null 不拿假数据冒充`);
+    console.warn(`[em] ⛔ K线三源(东财→腾讯→同花顺)全失败（累计 ${_klineAllFail.n} 次）：${marketFailureClass(e)} —— 该票本轮无K线，返回 null 不拿假数据冒充`);
   }
 }
 async function _fetchKlineCore(code, days = 95) {
@@ -1908,7 +1921,8 @@ async function fetchBatchSnapshot(codes) {
       if(e?.code==='MARKET_RESTRICTED'){restriction ||= e;if(spare)tencentRestricted=true;}
       lastError = e;
       if(trace?.started)reconcile(true);
-      else if(report)for(const code of wanted)report.set(code,'unavailable');
+      else if(report)for(const code of wanted)
+        report.set(code,e?.rejectedBeforeStart===true&&!e.earlierDispatch?'notDispatched':'unavailable');
       batchQuoteWarn(provider, wanted, classifyNetErr(String(e && e.message || e)));
     }
   };
@@ -1994,9 +2008,8 @@ function focusQuoteSummary(){
   return result;
 }
 function batchQuoteWarn(provider, codes, reason) {
-  // Only bounded public stock identifiers and fixed reason classes; no raw URL/error body.
-  const validCodes = codes.filter(code => /^\d{6}$/.test(code));
-  _srcWarn(`批量报价·${provider}`, `${reason}；本批${codes.length}只，代码${validCodes.slice(0, 60).join(',') || '未知'}；保留其他有效行`);
+  // The membership of a private watch list is not a public identifier.
+  _srcWarn(`批量报价·${provider}`, `${reason}；本批${codes.length}只；保留其他有效行`);
 }
 
 async function fetchBatchSnapshotEM(codes) {
@@ -2008,8 +2021,16 @@ async function fetchBatchSnapshotEM(codes) {
   // 普通传输故障可试现有 curl；限制响应直接退出，不切换传输。
   const {data, receivedAt} = await dedup('em-batch-quote|' + u, async () => {
     let j = null;
-    try { j = await get(u); } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;}
-    if (!j || !j.data || !j.data.diff) j = await curlGet(u, 8000);
+    try { j = await get(u); } catch (e) {
+      if (e?.code === 'MARKET_RESTRICTED'||e?.rejectedBeforeStart===true) throw e;
+    }
+    if (!j || !j.data || !j.data.diff){
+      try { j = await curlGet(u, 8000); }
+      catch(e){
+        if(e?.rejectedBeforeStart===true)Object.defineProperty(e,'earlierDispatch',{value:true});
+        throw e;
+      }
+    }
     if (!j || !j.data || !j.data.diff) throw new Error('snapshot EM+curl 双通道均无数据');
     if (!Array.isArray(j.data.diff)) throw new Error('Eastmoney batch quote shape unavailable');
     return {data:j.data.diff, receivedAt:Date.now()};
@@ -2053,7 +2074,7 @@ async function fetchFundFlowDays(code, days = 6) {
   } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;}
   // ⛔ 铁律③：两条通道都取不到 → 返回 null 是诚实的（不拿 0 冒充），但原来静默无日志，
   //    表现为「资金流门槛整列空白/全不达标」，排查时看不到是接口挂还是该票真无资金流。
-  _srcWarn('资金流日线·两通道均失败', `${code} 的 fflow 日线 Node/curl 双通道均无数据 —— 返回 null，调用方须按「无资金流」处理，⛔ 不拿 0 冒充`);
+  _srcWarn('资金流日线·两通道均失败', `fflow 日线 Node/curl 双通道均无数据 —— 返回 null，调用方须按「无资金流」处理，⛔ 不拿 0 冒充`);
   return null;
 }
 
@@ -2382,8 +2403,7 @@ async function collectTencentBlocks(requested,options){
   if(trace)trace.started=true;
   const read=async codes=>{
     const startedAt=Date.now();
-    if(trace)for(const code of codes)if(!trace.states.has(code))trace.states.set(code,'unavailable');
-    let rows,failed=false;
+    let rows,failed=false,notDispatched=false;
     try{
       rows=await fetchBatchSnapshotTx(codes,{wire:true,noteEndpoint:options.noteEndpoint});
       if(trace){
@@ -2392,15 +2412,20 @@ async function collectTencentBlocks(requested,options){
       }
       completed++;
     }catch(error){
+      // A refused repair did not dispatch. Keep the original block's
+      // outcome, including a missing row or an earlier wire failure.
+      if(trace&&error?.rejectedBeforeStart!==true)
+        for(const code of codes)if(!trace.states.has(code))trace.states.set(code,'unavailable');
       if(error?.code==='MARKET_RESTRICTED'){
-        if(options.onBatch)await options.onBatch([],{provider:'tencent',startedAt,requested:codes.length,outcome:'restricted',attemptEndedAt:Date.now()});
+        if(options.onBatch)await options.onBatch([],{provider:'tencent',startedAt,requested:codes.length,outcome:'restricted',
+          notDispatched:error?.rejectedBeforeStart===true,attemptEndedAt:Date.now()});
         if(!options.monitor&&chosen.size&&typeof options.onRestrictedPrefix==='function')options.onRestrictedPrefix([...chosen.values()]);
         throw error;
       }
-      failed=true;lastError=error;rows=[];
+      failed=true;notDispatched=error?.rejectedBeforeStart===true;lastError=error;rows=[];
     }
     if(!rows.length){
-      if(options.onBatch)await options.onBatch([],{provider:'tencent',startedAt,requested:codes.length,attemptEndedAt:Date.now(),outcome:failed?'failed':'empty'});
+      if(options.onBatch)await options.onBatch([],{provider:'tencent',startedAt,requested:codes.length,attemptEndedAt:Date.now(),notDispatched,outcome:failed?'failed':'empty'});
       consecutive++;return;
     }
     consecutive=0;
@@ -2618,7 +2643,7 @@ async function fetchGlobal() {
   } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;
     // ⛔ 铁律③：外围行情（美股/港股）整条腾讯通道挂了原来一行日志没有，
     //    表现为大盘情绪卡「外围」整行空白，排查时看不到是网络问题还是真无数据。
-    _srcWarn('外围行情·腾讯通道失败', `qt.gtimg.cn 拉取失败：${(e && e.message) || e} —— 美股/港股行本轮为空`);
+    _srcWarn('外围行情·腾讯通道失败', `qt.gtimg.cn 拉取失败：${marketFailureClass(e)} —— 美股/港股行本轮为空`);
   }
   // 多国扩展：日/韩/德/英/印（新浪 int_/znb_ 国际指数，格式: 名称,价格,涨跌额,涨跌幅）
   try {
@@ -2635,7 +2660,7 @@ async function fetchGlobal() {
       if(row)out.push(row);
     }
   } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e;
-    _srcWarn('外围行情·新浪国际指数失败', `hq.sinajs.cn 拉取失败：${(e && e.message) || e} —— 日/韩/德/英/印行本轮为空`);
+    _srcWarn('外围行情·新浪国际指数失败', `hq.sinajs.cn 拉取失败：${marketFailureClass(e)} —— 日/韩/德/英/印行本轮为空`);
   }
   return uniqueExternalQuotes(out);
 }

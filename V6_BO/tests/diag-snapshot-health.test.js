@@ -28,3 +28,20 @@ test('financial diagnostics never borrow the enclosing refresh clock or lose zer
  assert.equal(snapshot({receivedAt:Date.now()+60000}).financial.receivedAt,null);
  const failed=snapshot({error:'sensitive'});assert.equal(failed.ok,false);assert(!JSON.stringify(failed).includes('sensitive'));
 });
+
+test('shared diagnostics keep guard counts but do not expose correction rows or exception text',()=>{
+ const at=Date.now()-10,secret='private-probe-value';
+ const local={dropped:0,rebuilt:2,appended:1,unverified:4,noSnap:5,adjMismatch:3,lastAt:at,
+  lastRebuilt:[secret],lastDropped:[secret],lastAppended:[secret],debug:secret};
+ const check=buildSelfCheck({backoffStats:()=>({}),dayGuardStats:()=>local});
+ assert.equal(check.ok,true);
+ for(const key of ['rebuilt','appended','dropped','unverified','noSnap','adjMismatch','lastAt'])
+  assert.equal(check.dayGuard[key],local[key]);
+ assert(!JSON.stringify(check).includes(secret));assert.equal(local.lastRebuilt[0],secret);
+ for(const unavailable of [()=>{throw Error(secret)},()=>({error:secret})]){
+  const x=buildSelfCheck({backoffStats:unavailable,dayGuardStats:unavailable});
+  assert.equal(x.ok,false);assert(!JSON.stringify(x).includes(secret));
+ }
+ const partial=buildSelfCheck({backoffStats:()=>({}),dayGuardStats:()=>({rebuilt:'0',appended:-1,dropped:2.5,lastAt:0})});
+ for(const field of ['dropped','rebuilt','appended','noSnap','lastAt'])assert.equal(partial.dayGuard[field],null);
+});

@@ -646,3 +646,43 @@ test('the same 429 means an original refusal on first receipt and a skipped prob
  assert.deepEqual(outcomes,['failed','admission-held']);
  assert.equal(h.governor.measure('https://push2.eastmoney.com/').rejectedBeforeStart,1);
 });
+
+test('focus reports both original 429 refusals separately from the locally held second batch',async()=>{
+ const h=fixture({respond:()=>({status:429})});
+ for(let pass=0;pass<2;pass++){
+  const job=rejected(h.api.fetchBatchSnapshot(['000001','000002'],{monitor:true}));
+  await h.advance(2000);
+  assert.equal((await job).status,429);
+  assert.equal(h.starts.length,2);
+  for(const q of Object.values(h.api.backoffStats().focusQuotes)){
+   assert.equal(q.batches,pass+1);
+   assert.equal(q.requested,(pass+1)*2);
+   assert.equal(q.unavailable,2,'only the first pair reached the supplier');
+   assert.equal(q.notDispatched,pass*2);
+   assert.equal(q.consecutiveUnavailable,pass+1);assert.equal(q.coveragePct,null);
+  }
+ }
+});
+test('a refused curl repair cannot hide the original failed Eastmoney transport',async()=>{
+ const h=fixture({respond:()=>({status:503})});
+ // Open the breaker on the third supplier error, before the curl repair starts.
+ for(let i=0;i<2;i++){
+  const job=rejected(h.api.get('https://push2.eastmoney.com/a'));await h.advance(1500);await job;
+ }
+ const job=rejected(h.api.fetchBatchSnapshot(['000001'],{monitor:true}));await h.advance(3000);
+ assert.equal((await job).code,'MARKET_RESTRICTED');
+ const q=h.api.backoffStats().focusQuotes.eastmoney;
+ assert.equal(h.starts.filter(x=>x.url.includes('eastmoney')).length,3);
+ assert.equal(q.unavailable,1);assert.equal(q.notDispatched,0);
+});
+test('a previous on-wire failure remains unavailable when a node retry sees the new circuit',async()=>{
+ const h=fixture({respond:(url,n)=>n===3?{error:Error('ECONNRESET')}:{status:503}});
+ for(let i=0;i<2;i++){
+  const job=rejected(h.api.get('https://push2.eastmoney.com/a'));await h.advance(1500);await job;
+ }
+ const job=rejected(h.api.fetchBatchSnapshot(['000001'],{monitor:true}));await h.advance(3000);
+ assert.equal((await job).restrictionOrigin,'transport-circuit');
+ assert.equal(h.starts.filter(x=>x.url.includes('eastmoney')).length,3);
+ const q=h.api.backoffStats().focusQuotes.eastmoney;
+ assert.equal(q.unavailable,1);assert.equal(q.notDispatched,0);
+});
