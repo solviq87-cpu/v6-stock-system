@@ -240,6 +240,17 @@ function renderReport(result,ctx,includeRules=true){
   if(Array.isArray(r.evaluations)&&r.catalogVersion){
     const candidates=r.evaluations.filter(x=>x.status==='research_candidate').length;
     const insufficient=r.evaluations.filter(x=>x.status==='insufficient_data').length;
+    if(r.scope==='market-close'&&r.evidence){
+      const e=r.evidence;
+      el.append(box(r.code+' · '+r.tradeDate+' 收盘复核',r.limitation,
+        facts([['来源',e.source],['价格口径','未复权 · 人民币'],['收盘价',e.price],['前收盘价',e.preClose],
+          ['最高价',e.high],['最低价',e.low],['换手率',finite(e.turnoverPct)?number(e.turnoverPct)+'%':'未核实'],
+          ['换手核对',({consistent:'一致',different:'存在差异，未用于判定'})[e.turnoverStatus]||'证据不足'],
+          ['源报价时间',clock(e.observedAt)],['收到报价',clock(e.receivedAt)],['原日线接收',clock(e.historyReceivedAt)],
+          ['最早可得',clock(e.availableAt)],['复核时间',clock(r.asOf)],['报价记录',r.quoteRecordId]]),
+        detail('查看计算口径',n('p','当日涨幅 =（收盘价 ÷ 前收盘价 − 1）× 100%。收盘位置 =（收盘价 − 最低价）÷（最高价 − 最低价），最高等于最低时未判定。换手率仅取通过同日核对的原始百分比。'),
+          facts([['原始快照',e.snapshotVersion],['复核记录时间',clock(e.recordedAt)]]))));
+    }
     el.append(box('战法研究 · '+val(r.code),'仅用于研究，证据不足的规则不作否定判断。',
       facts([['研究时点',clock(r.asOf)],['规则版本',r.catalogVersion],['规则总数',r.evaluations.length],['满足研究条件',candidates],['证据不足',insufficient]]),
       detail('核对本次输入及参数',facts([['输入摘要',r.inputHash],['配置摘要',r.configHash]]))));
@@ -278,6 +289,7 @@ function workbench(ctx,title,description,inputs=[]){
       if(!explicit&&previewPending)return;
       if(!explicit)previewPending=true;
       if(explicit&&(options.freezeAuto||hasArchivePreview))edited=true;
+      if(options.clearOnRead)output.replaceChildren();
       const turn=++revision;if(explicit){explicitPending++;button.disabled=true;}if(!output.firstChild)status.textContent='研究数据加载中…';
       setScope('loading',output.firstChild?'读取中 · 下方保留此前结果，不是本次回执':'读取中 · 尚未取得本次结果');
       try{const data=await read({current:()=>current(turn)});if(!current(turn))return;const next=JSON.stringify(data);
@@ -368,15 +380,45 @@ function desk(ctx){
   o.action('验证市场观测',async()=>observed.chosen()?request(ctx,'/api/research/observed-regime',await observed.read()):automaticMarket(ctx),{archive:'market'});root.append(o.body);
   return root;
 }
+// A requested close is a separate observation. Never show a catalog, the
+// previous ticker or an automatic research run as its evidence.
+function validateRuleClose(data,symbol,date){
+  const r=data?.result,e=r?.evidence,rows=r?.evaluations;
+  if(data?.ok!==true||r?.scope!=='market-close'||r.retrospective!==true||r.researchOnly!==true||
+     r.canTrade!==false||r.canTrain!==false||r.canNotify!==false||r.code!==symbol||r.tradeDate!==date||
+     !r.catalogVersion||!r.quoteRecordId||e?.code!==symbol||e.observedThrough!==date||
+     e.evidenceId!==r.quoteRecordId||e.priceBasis!=='unadjusted'||
+     ![e.observedAt,e.receivedAt,e.availableAt,e.recordedAt,r.asOf].every(t=>Number.isSafeInteger(t)&&t>0)||
+     e.observedAt<Date.parse(date+'T15:00:00+08:00')||e.observedAt>Date.parse(date+'T23:59:59.999+08:00')||
+     e.observedAt>e.receivedAt||e.receivedAt>e.availableAt||e.availableAt>e.recordedAt||e.recordedAt>r.asOf||
+     !e.source||![e.price,e.preClose,e.low,e.high].every(t=>Number.isFinite(t)&&t>0)||e.low>e.price||e.high<e.price||
+     !Array.isArray(rows)||rows.length!==36||new Set(rows.map(x=>x?.id)).size!==36||
+     rows.some(x=>!x?.id||x.canTrade!==false||x.productionEnabled!==false||
+       !['insufficient_data','disabled','research_candidate','not_matched'].includes(x.status)||
+       !Array.isArray(x.checks)||!x.checks.length||
+       (x.status!=='disabled'&&x.checks.some(c=>c?.missing)!==(x.status==='insufficient_data'))||
+       x.checks.some(c=>!c?.field||
+         (c.evidence&&['code','source','evidenceId','observedAt','availableAt','recordedAt'].some(k=>c.evidence[k]!==e[k]))||
+         (c.missing?c.pass!==null||c.value!==null:!c.evidence||typeof c.pass!=='boolean'))))
+    throw Error('原始证据与所选证券、交易日或规则不一致，未展示本次结果。');
+  return data;
+}
 function strategies(ctx){
   const root=n('div',undefined,'fy-stack fy-strategy-workbenches'),imported=importEvidence('四套策略的独立输入',256*1024);
   const four=workbench(ctx,'规则交叉检验','打开后显示最近封存的四套规则依据，可重新对照。',[imported.element]);
   four.action('对照四套规则',async()=>{if(imported.chosen())return request(ctx,'/api/research/rule-comparison',await imported.read());const x=await readAutomatic(ctx);return {result:{...automaticSummary(x),systems:x.systems}};},{kind:'primary',archive:'systems'});
   root.append(four.body);
   const code=symbolInput(ctx),file=importEvidence('可选：36 项规则证据',256*1024),catalog=n('div',undefined,'fy-grid');let config={};
-  const study=workbench(ctx,'战法实验台','修改本次研究阈值与权重，保留生产参数。缺少证据的条件保持未知。',[field('研究股票',code),file.element]);
+  const closeDate=ctx.readOnlyPreview&&ctx.canEdit?input('date',String(ctx.state?.snapshotDay||'').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3')):null;
+  const study=workbench(ctx,'战法实验台','修改本次研究阈值与权重，保留生产参数。缺少证据的条件保持未知。',[field('研究股票',code),file.element,...(closeDate?[field('收盘复核日期',closeDate)]:[])]);
   study.body.insertBefore(catalog,study.actions);
   study.action('当前标的规则结果',async()=>{const x=await readAutomatic(ctx,symbolValue(code,true)||undefined);return {result:x.research36};},{archive:'rules36'});
+  if(closeDate)study.action('核对收盘规则',async()=>{
+    const symbol=symbolValue(code),date=closeDate.value;
+    if(!date)throw Error('请选择已收盘的交易日。');
+    const data=await request(ctx,'/api/research/strategy36?'+new URLSearchParams({symbol,date}));
+    return validateRuleClose(data,symbol,date);
+  },{clearOnRead:true,message:'已读取选定交易日的原规则复核。未采用自定义参数，不用于选股、训练或通知。'});
   study.action('载入规则目录',()=>request(ctx,'/api/research/strategy36'),{render:data=>{
     catalog.replaceChildren();config={};
     for(const s of arr(data.catalog?.strategies)){

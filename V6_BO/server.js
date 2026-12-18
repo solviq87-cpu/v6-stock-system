@@ -25705,11 +25705,41 @@ function handle(req, res, u, body) {
     return json(res, { ok: true });
   }
   // 数据源自检快照（只读，经 /api/diag 暴露；本机 & 已登录设备可见，未登录外网被门禁挡回）
+  // Bind delayed or compressed evidence to the exact role admitted at entry.
+  function bindReadRole(credential){
+    if (!isLocalReq(req)) {
+      const admitted=roleOf(credential);
+      res.stockReadDenied=()=>{
+        if (res.destroyed || res.writableEnded) return true;
+        if (admitted && roleOf(credential)===admitted) return false;
+        res.writeHead(401,{'Content-Type':'application/json; charset=utf-8'});
+        res.end(JSON.stringify({ok:false,locked:true,needPassword:true,error:'会话已变更，请重新读取'}));
+        return true;
+      };
+    }
+  }
+  if (p==='/api/diag'||p==='/api/signals/evidence'||p==='/api/close-review-evidence'||p==='/api/investment-assistant/history') {
+    res.setHeader('Cache-Control','no-store');
+    const reject=(status,error)=>{
+      res.writeHead(status,{'Content-Type':'application/json; charset=utf-8',...(status===405?{Allow:'GET'}:{})});
+      return res.end(JSON.stringify({ok:false,error}));
+    };
+    if(req.method!=='GET')return reject(405,'请使用 GET 读取原始记录');
+    const keys=u.searchParams;
+    if(keys.getAll('token').length>1||keys.has('token')&&keys.get('token')!==req.__tok)
+      return reject(400,'请使用同一会话读取原始记录');
+    if(p==='/api/signals/evidence'&&['code','date','id','limit'].some(k=>keys.getAll(k).length>1))
+      return reject(400,'同一次读取只能指定一组证券及信号证据');
+    if(p==='/api/close-review-evidence'&&(['list','date','retained'].some(k=>keys.getAll(k).length>1)||
+       keys.get('list')==='1'&&(keys.has('date')||keys.has('retained'))))
+      return reject(400,'请分别查询复盘日期列表和指定交易日的证据');
+    bindReadRole(req.__tok);
+  }
   if (p === '/api/diag') {
     return json(res, {...buildSelfCheck(em),focusRuntime:{
       isolated:process.env.V6_ISOLATED_BOOT_SMOKE==='1',readAt:Date.now()
     },notificationArchive:{..._pushLogArchiveHealth,
-      scope:'original-log-and-dispatch-evidence',receiverDeliveryCertified:false}});
+      scope:'original-log-and-dispatch-evidence',receiverDeliveryCertified:false}},req);
   }
   if (p === '/api/test-push' && req.method === 'POST') {
     // 手动自检：飞书/邮箱通道 + SSE 实时刷新通道是否都通（force=true 跳过夜间静默）
@@ -26488,16 +26518,7 @@ function handle(req, res, u, body) {
     const credential=req.__tok,provided=u.searchParams.getAll('token');
     if (provided.length>1 || provided.some(t=>t!==credential))
       return json(res,{ok:false,error:paperRead?'请使用同一会话读取模拟盘':marketRead?'请使用同一会话读取行情快照':'请使用同一会话读取个股资料'},req);
-    if (!isLocalReq(req)) {
-      const admitted=roleOf(credential);
-      res.stockReadDenied=()=>{
-        if (res.destroyed || res.writableEnded) return true;
-        if (admitted && roleOf(credential)===admitted) return false;
-        res.writeHead(401,{'Content-Type':'application/json; charset=utf-8'});
-        res.end(JSON.stringify({ok:false,locked:true,needPassword:true,error:'会话已变更，请重新读取'}));
-        return true;
-      };
-    }
+    bindReadRole(credential);
   }
   if (p === '/api/kline' && req.method === 'GET') {
     const code = String(u.searchParams.get('code') || '');
@@ -28337,7 +28358,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (p === '/api/signals/evidence') {
     res.setHeader('Cache-Control','no-store');
     if(!requireEditor(res,req.__tok,req))return;
-    const reply=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
+    const reply=(status,data)=>{
+      if(res.stockReadDenied?.())return;
+      res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
     if(req.method!=='GET')return reply(405,{ok:false,error:'仅允许GET'});
     try {
       const result=SignalJournal.readEvidence(process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence'),
@@ -29150,6 +29173,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
 
   if (p === '/api/close-review-evidence') {
     const reply=(status,data)=>{
+      if(res.stockReadDenied?.())return;
       res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
       return res.end(JSON.stringify(data));
     };

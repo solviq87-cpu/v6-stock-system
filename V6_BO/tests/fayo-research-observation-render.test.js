@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=fs.readFileSync(path.join(__dirname,'../public/nova/research.js'),'utf8');
 const coverageSource=fs.readFileSync(path.join(__dirname,'../public/nova/strategy-comparison-view.mjs'),'utf8');
-const original=source.slice(source.indexOf('function renderReport('),source.indexOf('\nfunction workbench('));
+const original=source.slice(source.indexOf('const number=value'),source.indexOf('const clock=value'))+source.slice(source.indexOf('function renderReport('),source.indexOf('\nfunction workbench('));
 async function render(result){
  const {projectSixPatternReadout}=await import('../public/nova/native-pattern-readout.mjs');
  const boxes=[],evidence=[],nodes=[],metrics=[],buttons=[],downloads=[],events=[],tables=[];
@@ -20,7 +20,7 @@ async function render(result){
  const c=vm.createContext({Object,Array,Number,Set,projectSixPatternReadout,evidenceCoverageMeter:coverage.evidenceCoverageMeter,append,dataTable,labels:{},arr:x=>Array.isArray(x)?x:[],clock:String,val:x=>x??'未知',finite:Number.isFinite,
   n:node,box:(...x)=>{boxes.push(x);events.push({kind:'box',label:x[0]});return node(...x);},facts:node,metrics:x=>{metrics.push(x);events.push({kind:'metrics'});return node(x);},toolbar:node,
   btn:(label,click)=>{buttons.push({label,click});return node(label);},download:(...x)=>downloads.push(x),
-  readingLayer:x=>x,professionalDetail:node,evidenceTree:x=>{evidence.push(x);return node(x);},empty:node,
+  readingLayer:x=>x,detail:node,professionalDetail:node,evidenceTree:x=>{evidence.push(x);return node(x);},empty:node,
   marketExpansionView:()=>null,turnoverCrowdingView:()=>null});
  vm.runInContext(original,c);c.renderReport(result,{});return {boxes,evidence,metrics,buttons,downloads,events,tables};
 }
@@ -91,4 +91,26 @@ test('invalid six-pattern receipt renders uncertainty without a stale pattern ta
  assert.ok(coverageBox,'original strategy report must remain visible');
  assert.match(JSON.stringify(coverageBox),/0 \/ 14 项有记录/);
  assert.match(JSON.stringify(coverageBox),/width:0\.000%/);
+});
+
+test('dated close in the isolated research workbench binds the stock, session, 36 distinct rules and evidence',async()=>{
+ const begin=source.indexOf('function validateRuleClose('),end=source.indexOf('function strategies(ctx)',begin);
+ assert.ok(begin>0&&end>begin);
+ const validate=vm.runInNewContext('('+source.slice(begin,end).trim()+')');
+ const code='600000',date='2026-12-18',quoteAt=Date.parse(date+'T15:12:00+08:00'),receivedAt=quoteAt+1000,asOf=quoteAt+5000;
+ const row={code,tradeDate:date,quoteAt,receivedAt,quoteSource:'tencent',priceBasis:'unadjusted',price:10,low:9,high:11,
+  preClose:10,turnover:0,quoteMode:'public-live-unverified',quoteFreshness:'recent-unverified',canTrade:true};
+ const receipt={...row,quoteRecordId:require('../src/core/quote-observation-view').quoteRecordId(row),
+  source:'tencent',publishedAt:asOf-1,historyReceivedAt:asOf-2,availableAt:asOf-1,checkedAt:asOf,
+  turnoverStatus:'consistent',turnoverUnit:'percent',snapshotVersion:'b'.repeat(64),scope:'market-close',
+  retrospective:true,canNotify:false,canTrade:false,canTrain:false};
+ const result=require('../src/strategy/research36-observation').compileMarketClose(row,receipt,asOf);
+ const data={ok:true,result};assert.equal(validate(data,code,date),data);
+ const v=await render(data),close=v.boxes.find(x=>x[0]===code+' · '+date+' 收盘复核');
+ assert.ok(close);assert.match(JSON.stringify(close),/0%/);assert.match(JSON.stringify(close),/未复权/);
+ const mutate=edit=>{const x=structuredClone(data);edit(x.result);assert.throws(()=>validate(x,code,date),/不一致/);};
+ for(const edit of [r=>r.code='000586',r=>r.tradeDate='2026-12-17',r=>r.canTrain=true,
+   r=>r.evidence.receivedAt=asOf+3000,r=>r.evidence.observedThrough='2026-12-17',r=>r.evaluations.pop(),
+   r=>r.evaluations[1].id=r.evaluations[0].id,r=>r.evaluations[0].status='not_matched',
+   r=>r.evaluations.find(x=>x.id==='turnover').checks[0].evidence.evidenceId='other'])mutate(edit);
 });

@@ -150,7 +150,7 @@ test('market reads recheck the admitted device after compression before writing 
  `);
  const f=await createOpenFixture({serverSource,count:0});
  t.after(()=>f.close());
- for(const url of ['/api/state','/api/mobile-digest']){
+ for(const url of ['/api/state','/api/mobile-digest','/api/diag']){
   const login=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'studio-fixture-admin',name:'fixture-admin'},'');
   const session=login.body.token;
   assert.ok(session&&login.body.ok);
@@ -159,6 +159,29 @@ test('market reads recheck the admitted device after compression before writing 
   }});
   const d=await r.json();
   assert.equal(r.status,401);assert.equal(d.locked,true);
-  for(const key of ['dashboard','marketClock','systemReadiness','sessionRole'])assert.equal(d[key],undefined);
+  for(const key of ['dashboard','marketClock','systemReadiness','sessionRole','backoff','dayGuard','financial'])assert.equal(d[key],undefined);
  }
+});
+
+test('original evidence reads reject mixed sessions and ambiguous identities without returning a record',async t=>{
+ const f=await createOpenFixture({count:0});t.after(()=>f.close());
+ const signal='/api/signals/evidence?code=000586&date=2026-12-18',days='/api/close-review-evidence?list=1';
+ for(const path of ['/api/diag',signal,days,'/api/investment-assistant/history']){
+  const sep=path.includes('?')?'&':'?';
+  for(const [target,method,status] of [[path,'POST',405],[path+sep+'token='+f.viewerToken,'GET',400],
+   [path+sep+'token='+f.token+'&token='+f.token,'GET',400]]){
+   const r=await f.request(target,method,null,f.token);
+   assert.equal(r.status,status);assert.equal(r.body.ok,false);assert.match(r.headers['cache-control'],/no-store/);
+   for(const key of ['financial','dayGuard','backoff','rows','records','recentDays','result'])assert.equal(r.body[key],undefined);
+  }
+ }
+ for(const target of [signal+'&code=600000',signal+'&date=2026-12-17',signal+'&id=x&id=y',
+   signal+'&limit=1&limit=10',days+'&date=2026-12-18',days+'&list=1',days+'&retained=1']){
+   const r=await f.request(target);assert.equal(r.status,400);assert.equal(r.body.records,undefined);
+ }
+ const diagnostic=await f.request('/api/diag','GET',null,f.viewerToken);
+ assert.ok(diagnostic.body.dayGuard);assert.equal(diagnostic.body.notificationArchive.receiverDeliveryCertified,false);
+ assert.equal((await f.request(days,'GET',null,f.viewerToken)).body.ok,true);
+ assert.equal((await f.request(signal,'GET',null,f.viewerToken)).body.records,undefined);
+ assert.equal((await f.request(signal)).body.ok,true);
 });
