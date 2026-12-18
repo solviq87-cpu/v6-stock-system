@@ -10,9 +10,11 @@ on:
     branches: [main, dev, "feat/**", "chore/**", "fix/**", "audit/**", "integration/**", "ci/**"]
   workflow_dispatch:
 
+# Only the newest validation of the same PR is actionable. Keep mainline,
+# manual releases, re-runs and per-commit evidence independent.
 concurrency:
-  group: v6-ci.yml-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
+  group: v6-ci.yml-${{ github.event_name == 'pull_request' && github.run_attempt == 1 && format('pr-{0}', github.event.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == 1 }}
 
 jobs:
   verify-cloud-backup:

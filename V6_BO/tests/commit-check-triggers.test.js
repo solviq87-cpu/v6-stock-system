@@ -148,3 +148,18 @@ test('merge-size publisher requires and records one successful job per SHA',asyn
   await assert.rejects(executeSmoke(2,incomplete.globals),/job-records-not-complete/);
   assert.equal(incomplete.statuses.length,0);
 });
+
+test('only redundant PR validation is superseded; final acceptance and per-SHA receipts remain independent',()=>{
+ for(const file of ['v6-ci.yml','v6-ui-browser.yml']){
+  const source=workflow(file),group=source.slice(source.indexOf('concurrency:'),source.indexOf('jobs:'));
+  assert.ok(group.includes("github.event_name == 'pull_request' && github.run_attempt == 1 && format('pr-{0}', github.event.number) || format('run-{0}', github.run_id)"));
+  assert.ok(group.includes("cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == 1 }}"));
+  assert.match(source,/types: \[opened, synchronize, reopened, ready_for_review\]/);
+ }
+ for(const file of ['v6-per-commit-smoke.yml','v6-pr-commit-coverage.yml'])assert.doesNotMatch(workflow(file),/^\s*cancel-in-progress:/m);
+ const ci=workflow('v6-ci.yml');
+ assert.match(ci,/phase == 'draft-preflight'\s+working-directory: \.\s+run: node scripts\/ci\/runner.cjs draft backend/);
+ for(const step of ci.split(/\n      - /).filter(section=>/\bnpm test\b/.test(section))){
+  assert.match(step,/level == 'L4' .*phase == 'acceptance'/);
+ }
+});
