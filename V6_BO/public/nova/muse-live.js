@@ -1496,6 +1496,43 @@ function analysisPanel(d){
   selector,'span12');
 }
 let focusTurn=0,detailQuote=null;
+function closeMeasuresPanel(m,code,date,bar,receipt){
+ if(!m||m.code!==code||m.tradeDate!==date||m.source!=='tencent'||m.scope!=='market-close'||
+    m.historySource!=='tx'||m.historySource!==receipt.source||m.historyReceivedAt!==receipt.receivedAt||
+    m.retrospective!==true||m.canTrade!==false||m.canTrain!==false||m.canNotify!==false||
+    bar.periodComplete!==true||bar.volumeStatus!=='reported'||m.price!==bar.close||m.volumeShares!==bar.volumeShares||
+    !Number.isFinite(m.price)||m.price<=0||!Number.isSafeInteger(m.volumeShares)||m.volumeShares<=0||
+    m.amountUnit!=='CNY'||m.turnoverUnit!=='percent')return '';
+ const closeAt=Date.parse(date+'T15:00:00+08:00'),dayEnd=Date.parse(date+'T23:59:59.999+08:00');
+ if(![m.quoteAt,m.receivedAt,m.publishedAt,m.historyReceivedAt].every(at=>Number.isSafeInteger(at)&&at>=closeAt&&at<=dayEnd)||
+    m.receivedAt<m.quoteAt||m.publishedAt<m.receivedAt||m.historyReceivedAt<closeAt+600000||
+    m.availableAt!==Math.max(m.receivedAt,m.publishedAt,m.historyReceivedAt)||
+    !Number.isSafeInteger(m.checkedAt)||m.checkedAt<m.availableAt||m.checkedAt>Date.now()||
+    ![m.quoteRecordId,m.snapshotVersion].every(id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id)))return '';
+ const amountLabels={within:'实报金额在按日内高低价折算的区间内',review:'实报金额超出折算区间，待核对',unknown:'折算精度不足，待核对',unusable:'金额口径不符或有冲突，未采用',missing:'来源未提供实报金额',
+  different:'实报金额与日线实报不同，待核对'};
+ const turnoverLabels={consistent:'与复算值保留两位小数一致',different:'实报与复算值或日线实报不同，待核对',
+  unknown:'缺少复算依据，待核对',unusable:'换手口径不符或有冲突，未采用',missing:'来源未提供实报换手率'};
+ if(typeof m.amountStatus!=='string'||!Object.hasOwn(amountLabels,m.amountStatus)||
+    typeof m.turnoverStatus!=='string'||!Object.hasOwn(turnoverLabels,m.turnoverStatus)||
+    (['missing','unusable'].includes(m.amountStatus)?m.amountYuan!==null:!Number.isFinite(m.amountYuan)||m.amountYuan<0)||
+    (['missing','unusable'].includes(m.turnoverStatus)?m.turnover!==null:!Number.isFinite(m.turnover)||m.turnover<0)||
+    (m.floatCapYuan!==null&&(!Number.isFinite(m.floatCapYuan)||m.floatCapYuan<=0)))return '';
+ const recomputed=m.floatCapYuan===null?null:m.volumeShares*m.price/m.floatCapYuan*100;
+ if(recomputed===null?m.recomputedTurnover!==null:!Number.isFinite(recomputed)||
+    !Number.isFinite(m.recomputedTurnover)||m.recomputedTurnover<0||
+    Math.round(recomputed*100)!==Math.round(m.recomputedTurnover*100))return '';
+ const consistent=m.turnover!==null&&recomputed!==null&&Math.round(recomputed*100)===Math.round(m.turnover*100);
+ if((m.turnoverStatus==='consistent'&&!consistent)||(m.turnoverStatus==='unknown'&&recomputed!==null))return '';
+ return '<div data-close-measures><h4>腾讯收盘实报 · 盘后复盘</h4>'+
+  kv([['原交易日',date],['收盘报价',num(m.price,' 元')],['成交量',num(m.volumeShares,' 股')],['同日流通市值',num(m.floatCapYuan,' 元')],
+   ['腾讯实报成交额',num(m.amountYuan,' 元')],['成交额核对',amountLabels[m.amountStatus]],
+   ['腾讯实报换手率',num(m.turnover,'%')],['复算换手率',recomputed===null?'未知':(Math.round(recomputed*100)/100).toFixed(2)+'%'],
+   ['换手率核对',turnoverLabels[m.turnoverStatus]],['原始报价时点（北京时间）',stamp(m.quoteAt)],['报价接收',stamp(m.receivedAt)],
+   ['快照发布',stamp(m.publishedAt)],['腾讯日线接收',stamp(m.historyReceivedAt)],['证据首次可知',stamp(m.availableAt)],['核实时点',stamp(m.checkedAt)]])+
+  '<p style="overflow-wrap:anywhere">凭证编号 · '+text(m.quoteRecordId)+'<br>快照版本 · '+text(m.snapshotVersion)+'</p>'+
+  '<p>腾讯日线与收盘报价同源对照，独立验证尚缺。换手率按成交股数 × 收盘价 ÷ 流通市值 × 100% 复算。成交额单列来源实报，日线估算额另有口径。仅供盘后复盘。</p></div>';
+}
 function wireHistory(code,rows,volumeMAUnit,receipt){
  const select=$('#focusDate'),body=$('#focusBody');
  if(!select)return;
@@ -1570,6 +1607,7 @@ function wireHistory(code,rows,volumeMAUnit,receipt){
      ['归档接收',stamp(m.receivedAt)],['腾讯日线接收',stamp(m.historyReceivedAt)],['两份证据齐备',stamp(m.availableAt)],
      ['交叉核对',stamp(m.checkedAt)]])+
     '<p>补充成交额按归档实报列示，未独立验证。原日线简析未改写。用当日成交股数 × 归档收盘价 ÷ 同日流通市值 × 100 核对换手率，保留两位小数一致。只供查档，不回填历史信号。</p></div>';
+   if(equal&&data.closeMeasures)body.innerHTML+=closeMeasuresPanel(data.closeMeasures,code,date,bar,receipt);
    if(showReview)body.innerHTML+='<div data-supplement-review><h4>AShareAPI · 历史候选复核</h4>'+
     kv([['观察交易日',text(review.tradeDate)],['候选数据接收（北京时间）',stamp(review.receivedAt)],
      ['候选来源实报换手率',num(review.turnover,'%')],['换手率核对',turnoverLabels[review.turnoverStatus]],

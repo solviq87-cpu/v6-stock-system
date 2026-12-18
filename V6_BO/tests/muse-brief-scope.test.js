@@ -1196,3 +1196,85 @@ test('selected daily review rejects mismatched and incomplete candidate receipts
  assert.match(await show({turnover:null,turnoverStatus:'missing'}),/候选来源未报/);
  assert.doesNotMatch(await show({}, {},'2026-12-15'),/data-supplement-review/);
 });
+
+function closeMeasuresFixture(barPatch={}){
+ const code='000586',date='2026-12-16',otherDay='2026-12-15';
+ const closeAt=Date.parse(date+'T15:00:00+08:00');
+ const receipt={source:'tx',receivedAt:closeAt+600000};
+ const bar={date,close:10,low:9,open:9,high:10,volumeShares:1e7,volumeStatus:'reported',periodComplete:true,
+  amountYuan:null,amount:98234567,amountStatus:'estimate',turnover:null,...barPatch};
+ const measures={source:'tencent',scope:'market-close',historySource:'tx',code,tradeDate:date,
+  price:10,volumeShares:1e7,floatCapYuan:5e9,turnover:2.004,recomputedTurnover:2,turnoverStatus:'consistent',
+  turnoverUnit:'percent',amountUnit:'CNY',amountYuan:99e6,amountStatus:'within',
+  quoteAt:closeAt+700000,receivedAt:closeAt+710000,publishedAt:closeAt+720000,historyReceivedAt:receipt.receivedAt,
+  availableAt:closeAt+720000,checkedAt:closeAt+730000,quoteRecordId:'a'.repeat(64),snapshotVersion:'b'.repeat(64),
+  canTrade:false,canNotify:false,canTrain:false,retrospective:true};
+ const original={ok:true,code,historySource:receipt.source,historyReceivedAt:receipt.receivedAt,priceBasis:'qfq',asOf:date,
+  focusBar:{...bar},focus:{date,brief:'原日线简析'}};
+ const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+ const select={replaceChildren(){},add(){}},body={},urls=[];
+ const ctx={$:selector=>({'#focusDate':select,'#focusBody':body})[selector],Option:class{},request:1,
+  dateOf:v=>v,text:String,num:(v,unit='')=>v==null?'未知':v+unit,kv:JSON.stringify,stamp:String,
+  Date:class extends Date{static now(){return measures.checkedAt}}};
+ vm.runInNewContext(ui.slice(ui.indexOf('let focusTurn='),ui.indexOf('function wireTrackingArchive(')),ctx);
+ ctx.wireHistory(code,[bar,{...bar,date:otherDay}],'shares',receipt);
+ const show=async(patch={},response={},day=date)=>{
+  select.value=day;ctx.api=async url=>{urls.push(url);return {...original,closeMeasures:{...measures,...patch},...response}};
+  await select.onchange();return body.innerHTML;
+ };
+ return {bar,closeAt,code,date,measures,original,otherDay,show,urls};
+}
+
+test('selected daily close measures distinguish Tencent reports, same-source checks and absent values',async()=>{
+ const {bar,code,date,measures,show,urls}=closeMeasuresFixture();
+ const html=await show();
+ assert.match(html,/data-close-measures/);
+ assert.match(html,/原日线简析/);
+ assert.match(html,/日线实际成交额","未知/);
+ assert.match(html,/日线换手率","未知/);
+ assert.match(html,/腾讯实报成交额","99000000 元/);
+ assert.match(html,/按日内高低价折算的区间内/);
+ assert.match(html,/腾讯实报换手率","2\.004%/);
+ assert.match(html,/复算换手率","2\.00%/);
+ assert.match(html,/保留两位小数一致/);
+ assert.match(html,/同源对照，独立验证尚缺/);
+ assert.match(html,/仅供盘后复盘/);
+ assert.doesNotMatch(html,/98234567/);
+ for(const key of ['quoteAt','receivedAt','publishedAt','historyReceivedAt','availableAt','checkedAt','quoteRecordId','snapshotVersion']){
+  assert.ok(html.includes(String(measures[key])),key);
+ }
+ assert.deepEqual(urls,['/api/kline-marks?code='+code+'&date='+date]);
+ const diff=await show({amountYuan:98700000,amountStatus:'different',turnover:2.1,turnoverStatus:'different'});
+ assert.match(diff,/腾讯实报成交额","98700000 元/);
+ assert.match(diff,/与日线实报不同，待核对/);
+ assert.match(diff,/腾讯实报换手率","2\.1%/);
+ assert.match(diff,/实报与复算值或日线实报不同，待核对/);
+ const unknown=await show({amountYuan:0,amountStatus:'review',turnover:0,turnoverStatus:'unknown',floatCapYuan:null,recomputedTurnover:null});
+ assert.match(unknown,/腾讯实报成交额","0 元/);
+ assert.match(unknown,/超出折算区间，待核对/);
+ assert.match(unknown,/腾讯实报换手率","0%/);
+ assert.match(unknown,/缺少复算依据，待核对/);
+ const missing=await show({amountYuan:null,amountStatus:'missing',turnover:null,turnoverStatus:'missing'});
+ assert.match(missing,/来源未提供实报金额/);
+ assert.match(missing,/来源未提供实报换手率/);
+ assert.equal(bar.turnover,null);
+ assert.equal(bar.amountYuan,null);
+});
+
+test('selected daily close measures reject mismatched or untraceable evidence',async()=>{
+ const {closeAt,measures,original,otherDay,show}=closeMeasuresFixture();
+ for(const patch of [{code:'000585'},{tradeDate:otherDay},{source:'eastmoney'},{scope:'live'},{historySource:'tencent'},
+  {historyReceivedAt:closeAt+599999},{quoteAt:closeAt-1},{receivedAt:measures.quoteAt-1},
+  {publishedAt:measures.receivedAt-1},{availableAt:measures.availableAt+1},{checkedAt:measures.availableAt-1},
+  {checkedAt:measures.checkedAt+1},{quoteRecordId:'bad'},{snapshotVersion:null},{price:11},{volumeShares:123},
+  {amountUnit:'USD'},{amountYuan:null},{turnoverUnit:'basis-point'},{turnover:2.01},{recomputedTurnover:0},
+  {retrospective:false},{canTrade:true},{canTrain:true},{canNotify:undefined}]){
+  assert.doesNotMatch(await show(patch),/data-close-measures/,JSON.stringify(patch));
+ }
+ assert.doesNotMatch(await show({}, {focusBar:{...original.focusBar,amountStatus:'reported'}}),/data-close-measures/);
+ assert.doesNotMatch(await show({}, {closeMeasures:undefined}),/data-close-measures/);
+ assert.doesNotMatch(await show({}, {},otherDay),/data-close-measures/);
+ for(const barPatch of [{periodComplete:false},{volumeStatus:'unknown'}]){
+  assert.doesNotMatch(await closeMeasuresFixture(barPatch).show(),/data-close-measures/);
+ }
+});

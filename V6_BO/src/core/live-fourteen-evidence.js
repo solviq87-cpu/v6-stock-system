@@ -234,6 +234,58 @@ function archivedDailyMeasures(code,history,bar,archive,now){
   retrospective:true,canTrade:false,canNotify:false,canTrain:false};
 }
 
+// View over the version already bound by marketSnapshotRuntime.save/observeRecovery.
+// Never renew the batch, feed the chart, or treat same-provider agreement as independent.
+function marketCloseMeasures(code,history,bar,batch,now,session){
+ const date=bar?.date,publishedAt=batch?.at,historyReceivedAt=history?.receivedAt;
+ if(!bounds(date,now)||chinaDay(publishedAt)!==date||publishedAt>now||chinaDay(historyReceivedAt)!==date||
+    typeof session!=='function'||!session(date)||typeof batch?.snapshotVersion!=='string'||
+    !/^[a-f0-9]{64}$/.test(batch.snapshotVersion)||!Array.isArray(batch.rows)||rejected(batch)||
+    bar.code!=null&&bar.code!==code||bar.symbol!=null&&bar.symbol!==code)return null;
+ const {dailyEvidenceAvailable,dailyProviderRowsValid,dailyKlineMetadataValid}=require('./kline-source-continuity');
+ const original=originalDailyBar(code,history,bar,now);
+ if(!original||!dailyProviderRowsValid(history.rows,now)||!dailyKlineMetadataValid(bar,{expectedBasis:'qfq'})||
+    !['estimate','reported','missing'].includes(original.amountStatus)||bar.changeBasis!=='qfq-adjacent-session'||
+    !finite(bar.adjustedPreviousClose)||!(bar.adjustedPreviousClose>0)||
+    !require('./a-share-calendar').assessDailyBarFinality(date,{observedAt:historyReceivedAt,now}).usable)return null;
+ const prior=history.rows[history.rows.length-2];
+ if(history.rows.at(-1)?.date!==date||!prior||prior.close!==bar.adjustedPreviousClose||
+    !dailyEvidenceAvailable(prior,historyReceivedAt)||rejected(prior)||!session(prior.date))return null;
+ const hits=batch.rows.filter(r=>r?.code===code);
+ if(hits.length!==1)return null;
+ const row=hits[0],{quoteRecordId,retainableQuote}=require('./quote-observation-view');
+ const id=quoteRecordId(row);
+ if(!id||row.quoteRecordId!=null&&row.quoteRecordId!==id||row.quoteSource!=='tencent'||
+    row.tradeDate!==date||row.symbol!=null&&row.symbol!==code||row.quoteAt<closeTime(date)||
+    !originalQuote(row,date,publishedAt)||!retainableQuote(row)||!dailyEvidenceAvailable(row,publishedAt)||
+    row.halt||row.suspended||row.tradable===false||row.preClose!==prior.close||
+    row.price!==original.close||['open','high','low'].some(k=>row[k]!==original[k]))return null;
+ const q=require('./stock-measurements').quoteNumbers(row);
+ if(q.volumeUnitConflict||q.volumeShares!==original.volumeShares)return null;
+ // An explicitly reported zero with positive volume is a dispute, not
+ // absence and never a verified amount. Keep it only in the review panel.
+ const zero=row.amount===0&&row.amountUnit==='CNY';
+ const amountYuan=(q.amountStatus==='reported'||zero)&&row.amountMethod==='reported'&&!row.amountConflict&&
+    (row.amountStatus==null||row.amountStatus==='reported')&&(row.amountYuan==null||row.amount===row.amountYuan)&&
+    (row.currency==null||row.currency==='CNY')?row.amount:null;
+ const turnover=!row.turnoverConflict&&(row.turnoverUnit==null||['percent','%'].includes(row.turnoverUnit))?q.turnover:null;
+ if(amountYuan==null&&turnover==null)return null;
+ const amountStatus=amountYuan==null?(row.amount==null?'missing':'unusable'):original.amountYuan!=null&&original.amountYuan!==amountYuan?'different':
+    q.amountRangeStatus==='within'?'within':zero||q.amountRangeStatus==='review'?'review':'unknown';
+ let floatCapYuan=!row.floatCapConflict&&q.floatCap>0&&(row.floatCapUnit==null||row.floatCapUnit==='CNY')?q.floatCap:null;
+ const calculated=floatCapYuan==null?null:q.volumeShares*q.price/floatCapYuan*100;
+ const recomputedTurnover=finite(calculated)&&Number.isSafeInteger(Math.round(calculated*100))?calculated:null;
+ if(recomputedTurnover==null)floatCapYuan=null;
+ const differs=value=>Math.round(value*100)!==Math.round(turnover*100);
+ const turnoverStatus=turnover==null?(row.turnover==null?'missing':'unusable'):original.turnover!=null&&differs(original.turnover)?'different':
+   recomputedTurnover==null?'unknown':differs(recomputedTurnover)?'different':'consistent';
+ return {code,tradeDate:date,source:'tencent',scope:'market-close',historySource:'tx',quoteAt:row.quoteAt,receivedAt:row.receivedAt,
+   publishedAt,historyReceivedAt,availableAt:Math.max(publishedAt,historyReceivedAt),checkedAt:now,
+   quoteRecordId:id,snapshotVersion:batch.snapshotVersion,price:q.price,volumeShares:q.volumeShares,floatCapYuan,
+   amountYuan,amountUnit:'CNY',amountStatus,turnover,turnoverUnit:'percent',turnoverStatus,recomputedTurnover,
+   retrospective:true,canTrade:false,canTrain:false,canNotify:false};
+}
+
 // Restrict the review to exchange-qualified Shenzhen and Shanghai equities
 // supported by the sampled contract. Preserve leading zeroes in codes.
 function reviewSymbol(code){
@@ -390,4 +442,4 @@ function closeReview(code,name,history,quote,now,archive,session){
    historySource:quality.source,historyPriceBasis:quality.priceBasis,historyReceivedAt:quality.receivedAt,
    evaluatedAt:now,minHits:evaluator.DEFAULTS.minHits,retrospective:true,canTrade:false,canNotify:false,canTrain:false};
 }
-module.exports={archivedDailyMeasures,supplementalDailyReview,closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};
+module.exports={marketCloseMeasures,archivedDailyMeasures,supplementalDailyReview,closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};

@@ -26519,10 +26519,12 @@ function handle(req, res, u, body) {
     const checks=require('./src/core/live-fourteen-evidence'),now=Date.now();
     const poolMeasures=checks.archivedDailyMeasures(code,history,focusBar,
       {meta:S.ztReviewPoolMeta,rows:S.ztReviewPool},now);
+    const closeMeasures=checks.marketCloseMeasures(code,history,focusBar,
+      {rows:S.stocks,at:S.stocksAt,snapshotVersion:S.stocksVersion},now,measureSession);
     const sample=em.readDailyReview?.(code,now);
     const dailyReview=sample&&checks.supplementalDailyReview(code,history,focusBar,poolMeasures,sample,now);
     return {levels:view.levels,levelReason:view.levelReason,focusBar,priceBasis:view.priceBasis,
-      ...(poolMeasures?{poolMeasures}:{}),...(dailyReview?{dailyReview}:{}),
+      ...(closeMeasures?{closeMeasures}:{}),...(poolMeasures?{poolMeasures}:{}),...(dailyReview?{dailyReview}:{}),
       historySource:history.src??history.source??null,historyReceivedAt:history.receivedAt??null};
   }
   async function analyzeStock(code, canPaper) {

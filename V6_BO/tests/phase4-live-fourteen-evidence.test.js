@@ -449,3 +449,60 @@ test('supplemental daily review rejects provider price disagreements and malform
   {turnover:'2e0'},{turnover:'2%'},{amount:'99,000,000'},{amount:' 99000000'}])
   assert.equal(gate.supplementalDailyReview(code,history,bar,pool,{...sample,rows:[{...row,...patch}]},now),null);
 });
+
+function settledPair(options){
+ const {history}=supplementalFixture(options);
+ history.rows.unshift({...history.rows[0],date:'2026-11-25',close:9});
+ const session=d=>!['2026-11-21','2026-11-22'].includes(d);
+ const bar=require('../src/core/stock-measurements').chartSeries(history,{code,session,now}).rows.at(-1);
+ const row={quoteSource:'tencent',code,tradeDate:date,priceBasis:'unadjusted',quoteMode:'public-live-unverified',
+  quoteAt:at('15:14:00'),receivedAt:at('15:14:04'),price:10,preClose:9,low:9,open:9,high:10,volumeUnit:'lots',
+  volume:100000,amountMethod:'reported',amount:99e6,amountUnit:'CNY',turnover:2,floatCap:5e9};
+ const batch={rows:[row],at:at('15:14:05'),snapshotVersion:'a'.repeat(64)};
+ const check=(patch={},h=history,b=bar,p={},clock=now,s=session)=>
+  gate.marketCloseMeasures(code,h,b,{...batch,rows:[{...row,...patch}],...p},clock,s);
+ return {history,bar,row,batch,check};
+}
+test('market close reconciles original amount and turnover independently without replacing estimated history',()=>{
+ const {history,bar,batch,check}=settledPair();
+ const before=JSON.stringify({history,bar,batch});
+ const result=check();
+ assert.equal(bar.amountStatus,'estimate');assert.equal(bar.amountYuan,null);
+ assert.equal(result.amountStatus,'within');assert.equal(result.amountYuan,99e6);
+ assert.equal(result.turnoverStatus,'consistent');assert.equal(result.recomputedTurnover,2);
+ assert.match(result.quoteRecordId,/^[a-f0-9]{64}$/);
+ assert.equal(result.snapshotVersion,batch.snapshotVersion);
+ assert.equal(result.availableAt,history.receivedAt);
+ assert.equal(check({},history,bar,{at:at('15:22:00')}).availableAt,at('15:22:00'));
+ assert.equal(result.retrospective,true);
+ for(const key of ['canTrade','canTrain','canNotify'])assert.equal(result[key],false);
+ assert.equal(JSON.stringify({history,bar,batch}),before);
+ const off=check({turnover:0});assert.equal(off.turnover,0);assert.equal(off.turnoverStatus,'different');
+ assert.equal(off.amountStatus,'within');assert.equal(check({amount:1}).amountStatus,'review');
+ assert.equal(check({amount:0}).amountStatus,'review');
+ assert.equal(check({floatCap:null}).turnoverStatus,'unknown');
+ assert.equal(check({amountUnit:'USD'}).amountStatus,'unusable');
+ assert.equal(check({amountMethod:'estimate'}).amountYuan,null);
+ assert.equal(check({amountConflict:true}).amountYuan,null);
+ assert.equal(check({turnoverConflict:true}).turnover,null);
+ assert.equal(check({turnoverUnit:'ratio'}).turnover,null);
+ assert.equal(check({turnover:null,amount:null}),null);
+ const conflict=settledPair({dailyTurnover:1,dailyAmount:98e6}).check();
+ assert.equal(conflict.amountStatus,'different');assert.equal(conflict.turnoverStatus,'different');
+});
+test('market close blocks wrong clocks, unbound publication, identities, sessions and inconsistent quantity or prices',()=>{
+ const {history,bar,row,check}=settledPair();
+ for(const patch of [{quoteSource:'sina'},{quoteAt:at('14:59:59')},{receivedAt:at('15:13:59')},
+  {quoteAt:at('15:14:07')},{tradeDate:'2026-11-25'},{mock:true},{retracted:true},{sourceConflict:true},
+  {suspended:true},{symbol:'000586'},{quoteMode:'replay'},{volume:10},{volumeUnit:'shares'},{price:9},
+  {priceBasis:'qfq'},{high:11},{preClose:8},{volumeShares:5},{code:'000586'},{quoteRecordId:'b'.repeat(64)}])
+  assert.equal(check(patch),null,JSON.stringify(patch));
+ for(const publication of [{at:at('15:14:02')},{at:now+1},{rows:[row,row]},{snapshotVersion:'bad'}])
+  assert.equal(check({},history,bar,publication),null);
+ assert.equal(check({},history,bar,{},now,()=>false),null);
+ for(const h of [{code:'000586'},{receivedAt:at('15:09:59')},{receivedAt:now+1},{adjust:'bfq'},
+  {receivedAt:now+86400000},{src:'ths'},{mock:true},{rows:[history.rows[1]]}])
+  assert.equal(check({},{...history,...h},bar,{},now+86400000*(h.receivedAt===now+86400000)),null);
+ for(const changed of [{periodComplete:false},{adjustedPreviousClose:10},{volume:4,volumeShares:400},
+  {code:'000586'},{date:'2026-11-25'}])assert.equal(check({},history,{...bar,...changed}),null);
+});
