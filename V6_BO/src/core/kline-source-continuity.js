@@ -145,10 +145,15 @@ function dailyEvidenceAvailable(row,cutoff){
 // A usable older snapshot can hold more sessions than a supplier's new window.
 // Keep it intact, including its receipt clock, until a replacement covers as much.
 function dailyKlineCoversMore(prior,next,{code,targetDate,now=Date.now()}={}){
-  if(!Array.isArray(prior?.rows)||!Array.isArray(next?.rows)||!next.rows.length)return false;
-  const last=prior.rows.at(-1)?.date,nextLast=next.rows.at(-1)?.date;
-  if(!last||last>targetDate||!(last>nextLast||prior.rows.length>next.rows.length||
-    last===nextLast&&prior.receivedAt>next.receivedAt))return false;
+  if(!Array.isArray(prior?.rows))return false;
+  const last=prior.rows.at(-1)?.date;
+  if(!last||last>targetDate)return false;
+  const nextRows=Array.isArray(next?.rows)?next.rows:[];
+  const nextLast=nextRows.at(-1)?.date;
+  const losesCoverage=last>nextLast||prior.rows.length>nextRows.length||
+    last===nextLast&&prior.receivedAt>next.receivedAt;
+  // A malformed response cannot establish replacement coverage at any length.
+  if(!losesCoverage&&dailyProviderRowsValid(nextRows,now))return false;
   const expectedCode=/^\d{6}$/.test(code)?code:undefined;
   if(dailySecurityIdentity(prior,expectedCode)==='conflict'||
     !dailyKlineMetadataValid(prior,{expectedBasis:expectedCode?'qfq':null})||

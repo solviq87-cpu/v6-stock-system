@@ -442,6 +442,26 @@ function mainFlowAtTick(row,now){
  return row?.fundsMethod==='vendor-order-size-estimate'&&row.fundsSource==='eastmoney'&&
   row.fundsSourceTimestamp===row.quoteAt&&fundsObservationView(row,now).analysisEligible===true;
 }
+// Additional Tencent observations are not equivalent to f10. Never
+// publish a raw candidate, join it into another price or reuse it on replay.
+function tencentQuoteCheck(row,now,computedRatio=null){
+ const x=row?.[Symbol.for('fayo.tx.quoteCheck')];
+ if(!x||row.quoteSource!=='tencent'||row.priceBasis!=='unadjusted'||row.code!==x.code||
+    row.price!==x.price||row.quoteAt!==x.quoteAt||row.receivedAt!==x.receivedAt||
+    !validObservationTime(now)||!validObservationTime(x.receivedAt)||!validObservationTime(x.quoteAt)||
+    x.receivedAt<x.quoteAt||x.receivedAt>now||aShareCalendarDate(x.quoteAt)!==aShareCalendarDate(x.receivedAt)||
+    aShareCalendarDate(now)!==aShareCalendarDate(x.quoteAt)||!retainableQuote(row)||
+    !quoteRecordId(row))return null;
+ const limits=Number.isFinite(x.upper)&&Number.isFinite(x.lower)&&x.lower>0&&x.upper>x.lower;
+ const positiveVolume=Number.isFinite(row.volume)&&row.volume>0;
+ const numeric=Number.isFinite(x.ratio)&&x.ratio>=0;
+ const comparable=numeric&&positiveVolume&&Number.isFinite(computedRatio)&&computedRatio>0;
+ return {source:'tencent',field:'[49]',quoteAt:x.quoteAt,receivedAt:x.receivedAt,
+   limits:!limits?'unknown':x.price>=x.lower&&x.price<=x.upper?'within':'outside',
+   reported:numeric,zero:numeric&&x.ratio===0,
+   comparison:!comparable?'unknown':Math.round(computedRatio*100)===Math.round(x.ratio*100)?'same-at-2dp':'different',
+   candidateOnly:true,canTrade:false,canNotify:false};
+}
 function nativeSpeedEvidence(row,now){
  return row&&quoteUseEligibility(row,now).canNotify?providerQuoteEvidence(row,'speed',now):null;
 }
@@ -469,4 +489,4 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
  }
  return result;
 }
-module.exports={mainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={tencentQuoteCheck,mainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

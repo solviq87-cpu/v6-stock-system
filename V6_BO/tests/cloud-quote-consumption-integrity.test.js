@@ -227,3 +227,53 @@ test('incomplete primary remains price evidence: reject an older replacement and
  const [fresh]=await fixture(wire('000001',at),[p]).full(codes);
  assert.equal(fresh.quoteSource,'tencent');assert.equal(fresh.quoteAt,at);
 });
+
+test('same wire Tencent optional field checks never grant f10, f22, funds or serialization',async()=>{
+ const {speedCoverage}=require('../src/core/market-batch-evidence');
+ const fields={47:'10',48:'7',49:'2.34'};
+ const [row]=await fixture(wire('000001',at-1000,fields)).direct(['000001']);
+ const check=contract.tencentQuoteCheck(row,at,2.341);
+ assert.equal(check.comparison,'same-at-2dp');assert.equal(check.limits,'within');
+ assert.equal(check.canNotify,false);assert.equal(check.canTrade,false);
+ assert.equal(contract.tencentQuoteCheck(row,at,2.35).comparison,'different');
+ assert.equal(contract.tencentQuoteCheck(JSON.parse(JSON.stringify(row)),at),null);
+ assert.equal(contract.providerQuoteEvidence(row,'volumeRatio',at),null);
+ assert.equal(row.speed,null);assert.equal(row.mainInflow,null);
+ for(const patch of [{receivedAt:at-10},{price:10},{code:'000002'},{quoteSource:'eastmoney'},{sourceConflict:true},{retracted:true}]){
+  assert.equal(contract.tencentQuoteCheck({...row,...patch},at),null);
+ }
+ const report=speedCoverage(new Map([[row.code,row]]),{codes:new Set([row.code]),day:'2026-11-26'},at,new Set(),at-1500);
+ assert.equal(report.tencentFieldCheck.ratioNumbers,1);
+ assert.equal(report.byField.volumeRatio.usable,0);
+ assert.equal(report.byField.speed.usable,0);
+ assert.equal(report.byField.mainInflow.usable,0);
+ assert.equal(report.byField.price.usable,1);
+});
+test('zero, missing, negative, invalid and conflicting Tencent candidates cannot change the price',async()=>{
+ for(const [v,reported] of [['0',true],['',false],['-',false],['-2',false],['abc',false]]){
+  const [r]=await fixture(wire('000001',at-1000,{49:v})).direct(['000001']);
+  const probe=contract.tencentQuoteCheck(r,at);
+  assert.equal(probe.reported,reported);assert.equal(probe.zero,v==='0');
+  assert.equal(probe.limits,'unknown');assert.equal(r.price,8);
+ }
+ const [r]=await fixture(['1','2','1'].map(v=>wire('000001',at-1000,{49:v})).join('\n')).direct(['000001']);
+ assert.equal(contract.tencentQuoteCheck(r,at),null);assert.equal(r.price,8);
+ assert.notEqual(r.sourceConflict,true);
+});
+
+test('post-close field observations never renew live coverage or resurrect stale receipts',async()=>{
+ const {createMarketBatchEvidence}=require('../src/core/market-batch-evidence');
+ const close=Date.parse('2026-11-26T15:00:00+08:00'),end=close+150000;
+ const [row]=await fixture(wire('000001',at-1000,{47:'10',48:'7',49:'1.2'})).direct(['000001']);
+ const x=Symbol.for('fayo.tx.quoteCheck');
+ const copy={...row,receivedAt:end-10,quoteAt:close,quoteFreshness:'stale',canTrade:false,canNotify:false,
+  [x]:{...row[x],receivedAt:end-10,quoteAt:close}};
+ const roster={day:'2026-11-26',codes:new Set(['000001']),sha256:'b'.repeat(64),receivedAt:at};
+ const commit=rows=>createMarketBatchEvidence({clock:()=>end-500,active:()=>false}).commit(rows,'a'.repeat(64),end,roster).result;
+ const r=commit([copy]);
+ assert.equal(r.speedCoverage,null);assert.equal(r.base10m,null);assert.equal(r.canNotify,false);
+ assert.equal(r.tencentFieldCheck?.ratioNumbers,1);
+ assert.equal(commit([copy,copy]).tencentFieldCheck,undefined);
+ assert.equal(commit([row]).tencentFieldCheck,undefined);
+ assert.equal(commit([{...copy,quoteSourceConflict:true}]).tencentFieldCheck,undefined);
+});

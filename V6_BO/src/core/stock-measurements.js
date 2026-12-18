@@ -228,6 +228,10 @@ function measureAt(row,history,now,session,withLevels,cutoff){
   if(proof)sourceFields[key]={...proof,canNotify:false,canTrade:false};
  }
  const result={...data,quoteRecordId:priceRecordId,measuredAt:now,sourceFields,volRatio,volumeRatio:volRatio,volumeStats};
+ if(valid&&row.quoteSource==='tencent'){
+  const check=require('./quote-observation-view').tencentQuoteCheck(row,now,volRatio);
+  if(check)result.tencentFieldCheck=check;
+ }
  if(withLevels){
   const basis=history?.adjust??history?.adjustment??history?.priceBasis;
   const aligned=valid&&!halted&&row.priceBasis==='unadjusted'&&basis==='qfq'&&positive(data.preClose)&&

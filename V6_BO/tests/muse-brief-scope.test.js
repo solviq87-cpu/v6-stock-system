@@ -1013,3 +1013,15 @@ test('MD13 C02 and C12 use a separately reconciled 10-minute numerator even when
  assert.doesNotMatch(render(),/读取时基础覆盖 95%/);
  assert.match(batchReceiptReadout(a)(),/基础有效覆盖待核/);
 });
+
+test('Tencent post-market candidate counts are separate from accepted quote coverage',()=>{
+ const publishedAt=Date.parse('2026-12-17T15:04:00+08:00');
+ const a={publishedAt,startedAt:publishedAt-10000,snapshotVersion:'c'.repeat(64),rosterSha256:'b'.repeat(64),
+  listings:{day:'2026-12-17',expected:10},captureSession:{startWindow:'post-market',endWindow:'post-market',status:'outside'},
+  tencentFieldCheck:{observed:10,ratioNumbers:7,ratioZero:1,limitsWithin:7,limitsOutside:0}};
+ const html=batchReceiptReadout(a)();
+ assert.match(html,/腾讯盘后同笔核对 10 条/);assert.match(html,/量比候选有数 7，含零 1/);
+ assert.match(html,/未计入合格覆盖和信号/);
+ a.tencentFieldCheck.ratioNumbers=11;
+ assert.doesNotMatch(batchReceiptReadout(a)(),/腾讯盘后同笔核对/);
+});

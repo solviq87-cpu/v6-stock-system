@@ -1,7 +1,7 @@
 'use strict';
 // Temporary work for one original market refresh. This object cannot publish
 // a universe, send alerts, archive results, change a clock or grant permission.
-const {baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,quoteRecordId,nativeSpeedEvidence,providerQuoteEvidence,mainFlowAtTick,quoteUseEligibility,quoteObservationView,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
+const {baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,quoteRecordId,nativeSpeedEvidence,providerQuoteEvidence,tencentQuoteCheck,mainFlowAtTick,quoteUseEligibility,quoteObservationView,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
 const {createOpportunityEvaluator}=require('../strategy/opportunity-observations');
 const {createRuleChecks}=require('./radar-rule-execution');
 const {PATTERNS}=require('./radar-pattern-execution');
@@ -78,6 +78,16 @@ function priorSessionSummary(previous,current){
   absent:q.absent,outside:q.outside,conflict:q.conflict,
   primaryAbsent:earlier.sourceComparison?.absent??earlier.primaryAbsent??null};
 }
+function addTencentCheck(result,row,at,day){
+ const tx=tencentQuoteCheck(row,at);
+ if(!tx||aShareCalendarDate(tx.quoteAt)!==day)return;
+ const trial=result.tencentFieldCheck??={observed:0,ratioNumbers:0,ratioZero:0,limitsWithin:0,limitsOutside:0};
+ trial.observed++;
+ if(tx.reported)trial.ratioNumbers++;
+ if(tx.zero)trial.ratioZero++;
+ if(tx.limits==='within')trial.limitsWithin++;
+ if(tx.limits==='outside')trial.limitsOutside++;
+}
 // One same-roster denominator. Missing raw fields, rejected values and an
 // expired price are different failures. No active requests or raw quote logs.
 function speedCoverage(groups,roster,at,disputed=new Set(),baseStart=null){
@@ -102,6 +112,8 @@ function speedCoverage(groups,roster,at,disputed=new Set(),baseStart=null){
   p.received++;result.received++;
   const m=quoteNumbers(row),fresh=!disputed.has(code)&&(base?row.receivedAt>=baseStart&&baseQuoteEligibility(row,at).eligible:quoteUseEligibility(row,at).canNotify)&&
     aShareCalendarDate(row.quoteAt)===roster.day;
+  if(source==='tencent'&&!disputed.has(code)&&(!base||row.receivedAt>=baseStart))
+    addTencentCheck(result,row,at,roster.day);
   const check=disputed.has(code)||!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>8e15||
     row.tradeDate!=null&&row.tradeDate!==roster.day||aShareCalendarDate(row.quoteAt)!==roster.day?'unknown':m.amountRangeStatus;
   result.amountRange[check]++;
@@ -509,6 +521,16 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    aShareCalendarDate(previous.publishedAt)===day;
   if(base)base.unverified=base.expected-base.eligible-base.expired;
   result.speedCoverage=bound?speedCoverage(groups,roster,at,disputedSpeeds,startedAt):null;
+  // Post-market format observations have a separate scope. They cannot
+  // populate the continuous-session coverage or certify a minute interval.
+  if(!bound&&session.startWindow==='post-market'&&session.endWindow==='post-market'&&
+     result.rosterSha256&&result.listings.receivedAt<=startedAt){
+    for(const code of roster.codes){
+      const row=groups.get(code);
+      if(row?.code===code&&row.receivedAt>=startedAt&&!disputedSpeeds.has(code))
+        addTencentCheck(result,row,at,day);
+    }
+  }
   const baseMs=REFRESH_LAYERS.allMarket.producerMs;
   result.cadence={baseMs,focusMs:REFRESH_LAYERS.focus.producerMs,focusMaxGapMs:REFRESH_LAYERS.focus.maxGapMs,
    instantMaxAgeMs:QUOTE_NOTIFY_MAX_AGE_MS,elapsedMs:elapsed,publicationGapMs:comparable?at-previous.publishedAt:null,

@@ -2696,7 +2696,13 @@ async function fetchBatchSnapshotTx(codes) {
         let quoteAt = null;
         try { quoteAt = require('./src/core/public-market').timestamp(f[30] || ''); } catch {}
         const quoteFreshness = quoteAt === null ? 'unknown' : quoteAt > receivedAt ? 'future' : receivedAt - quoteAt > 15000 ? 'stale' : 'recent-unverified';
+        // Same full quote already in hand. Field offsets match EasyQuotation
+        // 7778c1b9, easyquotation/tencent.py L76-85. Keep unconfirmed values
+        // in this process only. No JSON persistence, f10 alias or strategy use.
+        const extra=f.length>=50?Object.freeze({code:m[1],price,quoteAt,receivedAt,
+          upper:scaled(f[47]),lower:scaled(f[48]),ratio:scaled(f[49])}):null;
         out.push({
+          ...(extra?{[Symbol.for('fayo.tx.quoteCheck')]:extra}:{}),
           quoteSource: 'tencent', priceBasis:'unadjusted', quoteAt, receivedAt, quoteFreshness, baseAnalysisAllowed:true, canTrade:quoteFreshness === 'recent-unverified',
           quoteMode:'public-live-unverified',tradeDate:quoteAt?new Date(quoteAt+28800000).toISOString().slice(0,10):null,
           canNotify:quoteFreshness==='recent-unverified',
@@ -2735,6 +2741,12 @@ async function fetchBatchSnapshotTx(codes) {
         (priority(current) === priority(previous) && originalTime(current) > originalTime(previous))) selected.set(row.code, {row:current,conflict:false});
     else if (priority(current) === priority(previous) && originalTime(current) === originalTime(previous) &&
         evidenceFields.some(key => !Object.is(current[key], previous[key]))) {entry.conflict=true;entry.pair??=conflictPair(previous,current);}
+    else if(priority(current)===priority(previous)&&originalTime(current)===originalTime(previous)){
+      // A contradictory candidate is withdrawn, not allowed to invalidate
+      // an otherwise identical price or be reinstated by a third packet.
+      const key=Symbol.for('fayo.tx.quoteCheck'),a=previous[key],b=current[key];
+      if(a&&b&&['upper','lower','ratio'].some(k=>a[k]!==b[k]))delete previous[key];
+    }
   }
   // Keep the conflict beside the selected raw tick until all duplicates have
   // been examined. A third equal copy cannot clear it; a newer valid tick can.

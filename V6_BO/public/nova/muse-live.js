@@ -1597,6 +1597,9 @@ async function detail(code,recovered=null){
  const basis=card('量价计算依据',(archive?'盘后复算 '+stamp(archive.computedAt)+' · 日线晚于报价收到，不作为当时信号依据。':'')+'量价历史截至 '+text(v.historyThrough)+' · '+text(v.historySource)+' · 接收 '+stamp(v.historyReceivedAt),
  '<p class="hint">涨跌额按现价减前收计算，振幅按最高与最低价之差除以前收计算。测算于 '+stamp(q.measuredAt)+'。原时点涨速和五分钟涨跌幅分别列示，供应商量比与本地量比分开核对。</p>'+
  (q.amountRangeStatus==='review'?'<p class="hint" data-amount-warning>成交额待核对。报送金额除以股数超出同笔未复权高低价范围。保留报送值，未计算成交额倍数。请复核来源的金额精度与单位。</p>':'')+
+ (q.tencentFieldCheck?.candidateOnly===true&&q.tencentFieldCheck.quoteAt===q.quoteAt&&q.tencentFieldCheck.receivedAt===q.receivedAt?
+  '<p data-tx-ratio-check>腾讯报价第 49 号字段与本地量比核对 · '+text(({'same-at-2dp':'两位小数一致',different:'数值有差异，待核对'})[q.tencentFieldCheck.comparison]||'缺少有效对照')+
+  '。供应商口径未确认，不参与评分。</p>':'')+
  fieldProofs.map(f=>'<p style="overflow-wrap:anywhere">'+text(f.source)+' · '+text(f.field)+' · 原始 '+stamp(f.quoteAt)+' · 接收 '+stamp(f.receivedAt)+' · '+text(f.recordId)+'</p>').join('')+
  kv([['前五日均量',num(v.avgVolume5,' 股')],['前十日均量',num(v.avgVolume10,' 股')],['前二十日均量',num(v.avgVolume20,' 股')],['累计交易分钟',num(v.tradingMinutes)],['全日成交量 ÷ 前五日均量',num(v.dayVolumeMultiple)],['盘中量比',num(v.liveVolumeRatio)],['五日均量 ÷ 二十日均量',num(v.averageVolume5To20)],['成交额 ÷ 前五日均额',num(v.amountMultiple)],['换手率 ÷ 前五日均换手率',num(v.turnoverMultiple)],['量价变化',text(v.volumeChange)+' · '+text(v.priceChange)]])+
  '<p class="hint" id="ratioBasis">行情时点 '+stamp(v.quoteAt)+' · 收盘量比按全日成交量除以前五个完整交易日均量。盘中量比按累计成交量除以同期基准（前五日均量 × 已交易分钟 ÷ 240）。换手率倍数单列。'+
@@ -1845,7 +1848,15 @@ function speedCoverageReadout(s,detail=false){
   r.expected>0&&r.expected===a.listings?.expected&&r.received<=r.expected&&r.sourceReported<=r.received&&
   r.sourceUsable<=r.sourceReported&&r.expired<=r.sourceReported&&r.backup<=r.sourceUsable&&
   r.usable===r.sourceUsable+r.computed&&r.usable<=r.received&&r.missing===r.expected-r.usable;
- if(!validReceipt)return detail?'<h3>'+title+'</h3><p>本轮回执或名册分母无法核对，覆盖与缺项未知。</p>':title+' · 未核';
+ const post=a?.captureSession?.startWindow==='post-market'&&a.captureSession.endWindow==='post-market';
+ const tx=validReceipt?r.tencentFieldCheck:post&&a?.snapshotVersion&&a.rosterSha256&&stamp(a.publishedAt).slice(0,10)===s.marketClock.day&&
+  (!Number.isSafeInteger(s.now)||a.publishedAt<=s.now)&&a.tencentFieldCheck;
+ const txCheck=tx&&[tx.observed,tx.ratioNumbers,tx.ratioZero,tx.limitsWithin,tx.limitsOutside].every(count)&&
+  tx.observed>0&&tx.observed<=(validReceipt?r.received:a.listings?.expected)&&tx.ratioNumbers<=tx.observed&&tx.ratioZero<=tx.ratioNumbers&&tx.limitsWithin+tx.limitsOutside<=tx.observed;
+ const extra=txCheck?'<p data-tx-optional>腾讯'+(post?'盘后':'盘中')+'同笔核对 '+num(tx.observed)+' 条 · 量比候选有数 '+num(tx.ratioNumbers)+'，含零 '+num(tx.ratioZero)+
+   '。涨跌停价区间内 '+num(tx.limitsWithin)+'，区间外 '+num(tx.limitsOutside)+'，未核 '+num(tx.observed-tx.limitsWithin-tx.limitsOutside)+
+   '。仅核对报文字段，未计入合格覆盖和信号。</p>':'';
+ if(!validReceipt)return detail?'<h3>'+title+'</h3><p>本轮回执或名册分母无法核对，覆盖与缺项未知。</p>'+extra:title+' · 未核';
  const fields={price:'最新价',mktcap:'总市值',preClose:'前收',open:'开盘',high:'最高',low:'最低',pct:'涨跌幅',change:'涨跌额',
   amplitudePct:'振幅',speed:'来源涨速',volume:'成交量',amount:'成交额',turnover:'换手率',floatCap:'流通市值',
   volumeRatio:'量比',fiveMinuteChangePct:'五分钟涨跌幅',mainInflow:'主力净额',mainPct:'主力净占比',
@@ -1870,6 +1881,7 @@ function speedCoverageReadout(s,detail=false){
    '<p>来源明细未知。</p>')+'<h4>已返回名册股的字段缺项</h4>'+
   '<p class="hint">每项以本轮收到报价的 '+num(r.received)+' 只名册股为分母。同一只股票可能有多个字段缺项。</p>'+
   kv(fieldRows.map(([label,n])=>[label,num(n)]))+
+  extra+
   (r.amountRange&&[r.amountRange.within,r.amountRange.review,r.amountRange.unknown].every(count)&&
    r.amountRange.within+r.amountRange.review+r.amountRange.unknown===r.received?
    '<p data-amount-range>报送成交额除以股数，按同笔未复权高低价核对。区间内 '+num(r.amountRange.within)+'，区间外待核对 '+num(r.amountRange.review)+

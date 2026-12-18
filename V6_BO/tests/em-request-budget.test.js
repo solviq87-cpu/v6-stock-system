@@ -6,6 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const {EventEmitter} = require('node:events');
 const {createMarketRequestGovernor, isMarketRestrictionError} = require('../src/core/market-request-governor');
+const {dailyKlineCoversMore} = require('../src/core/kline-source-continuity');
 const source = fs.readFileSync(require.resolve('../em'), 'utf8');
 const epoch = Date.parse('2026-11-13T10:00:00+08:00');
 const flush = async () => { for (let n = 0; n < 40; n++) await Promise.resolve(); };
@@ -406,21 +407,40 @@ test('rebuild and append retain reported zero turnover and preserve missing turn
   assert.equal(k.coverage.last,'2026-11-13');assert.equal(k.coverage.observed,2);
  }
 });
-test('a truncated or older history cannot evict a longer pool history from memory or disk',async()=>{
+test('a truncated, older or malformed response cannot evict retained pool history from memory or disk',async()=>{
  const server=fs.readFileSync(require.resolve('../server.js'),'utf8');
  const start=server.indexOf('    if (Date.now() - _poolT0 > _poolBudget) return null;');
  const end=server.indexOf('  }, 20);',start);assert.ok(start>0&&end>start);
  const block=server.slice(start,end);
- const code='000001',tradeKey='2026-11-13';
- const old={src:'em',rows:[{date:'2026-11-11'},{date:'2026-11-12'}]};
- for(const date of ['2025-12-02','2026-11-13']){
-  const response={src:'tx',rows:[{date}],coverage:{observed:1,requested:2,complete:false}};
-  const S={klines:new Map([[code,old]])};let writes=0,sets=0;
-  const ctx={S,code,tradeKey,todayDash:tradeKey,path,KLINE_CACHE:'/fixture',_poolT0:Date.now(),_poolBudget:60000,
-    kdone:0,kHit:0,kStale:0,em:{fetchKline:async()=>response},klineSet:()=>{sets++;},
-    fs:{existsSync:()=>true,readFileSync:()=>JSON.stringify(old),statSync:()=>({mtime:new Date(epoch)}),writeFileSync:()=>{writes++;}}};
-  await vm.runInNewContext('(async()=>{'+block+'})()',ctx);
-  assert.equal(writes,0);assert.equal(sets,0);
+ const code='000001',tradeKey='2026-11-13',now=Date.parse(tradeKey+'T16:00:00+08:00');
+ const bar=date=>({date,open:10,close:10,high:11,low:9,volume:100});
+ class Clock extends Date {static now(){return now;}}
+ const old={code,src:'em',adjust:'qfq',frequency:'1d',receivedAt:now-86400000,
+  rows:[bar('2026-11-11'),bar('2026-11-12')]};
+ const responses=[
+  {rows:[bar(tradeKey)],coverage:{observed:1,requested:2,complete:false}},
+  {rows:[bar('2025-12-01'),bar('2025-12-02')]},
+  {rows:'invalid'},
+  {rows:[bar('2026-11-12'),{...bar(tradeKey),high:8}]},
+  {rows:[bar('2026-11-12'),{close:10}]}
+ ];
+ for(const [index,input] of responses.entries()){
+  const response={code,src:'tx',adjust:'qfq',frequency:'1d',receivedAt:now,...input};
+  for(const layer of ['memory','disk']){
+   const S={klines:new Map(layer==='memory'?[[code,old]]:[])};
+   const writes=[],sets=[];
+   const ctx={S,code,tradeKey,todayDash:tradeKey,path,KLINE_CACHE:'/fixture',_poolT0:now,_poolBudget:60000,
+    Date:Clock,JSON,dailyKlineCoversMore,kdone:0,kHit:0,kStale:0,em:{fetchKline:async()=>response},
+    klineSet:(_code,value)=>sets.push(value),
+    fs:{existsSync:()=>layer==='disk',readFileSync:()=>{
+     if(layer!=='disk')throw Error('no disk fixture');
+     return JSON.stringify(old);
+    },statSync:()=>({mtime:new Date(epoch)}),writeFileSync:(_file,value)=>writes.push(value)}};
+   const result=await vm.runInNewContext('(async()=>{'+block+'})()',ctx);
+   assert.deepEqual(writes,[],`response ${index}, ${layer}`);
+   assert.deepEqual(sets,layer==='memory'?[]:[old]);
+   assert.deepEqual(result,old);
+  }
  }
 });
 
