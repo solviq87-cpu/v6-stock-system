@@ -71,6 +71,7 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
   // A synchronous prepared snapshot supplies BOTH cache identity and execution.
   // No object-identity shortcut for mutable K-line or fund cache rows.
   const q=pick(input,quoteFields),admittedHere=admitted.has(q.code),blocked=A.isJunkName(q.name||'')||q.suspended===true||q.tradable===false;
+  if(input?.speedEvidence&&!require('../core/quote-observation-view').nativeSpeedEvidence(input,now))q.speed=null;
   const sealed=!blocked&&Number.isFinite(q.pct)&&A.isLimitUp(q.code,q.name,q.pct);
   const native=blocked?[]:nativeSignals.filter(s=>s?.code===q.code&&!revoked(s)&&samePrint(s.originalQuote,q,now)&&
    typeof s.type==='string'&&Array.isArray(s.conditionEvidence)).slice(0,24).map(s=>({

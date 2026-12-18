@@ -344,7 +344,7 @@ function loadUniverse() {
 
 const EM_PAGE_URL = pn => `${EM}/api/qt/clist/get?pn=${pn}&pz=100&po=1&np=1&fltt=2&invt=2&fid=f20` +
   `&fs=m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23` +
-  `&fields=f12,f14,f2,f3,f5,f6,f8,f15,f16,f17,f18,f20,f21,f22,f26,f62,f184,f124`;
+  `&fields=f12,f14,f2,f3,f5,f6,f8,f15,f16,f17,f18,f20,f21,f22,f26,f62,f184,f124,f10,f11,f66,f69,f72,f75,f78,f81,f84,f87`;
 const EM_PAGES = 60;
 
 // ① 并发抢页：交易时段东财约 50% 随机断连，串行 56 页要 30 秒以上；
@@ -356,7 +356,7 @@ function conflictPair(a,b){
  return [a,b].map(r=>({code:r.code,price:r.price,priceBasis:r.priceBasis,quoteSource:r.quoteSource,
   quoteAt:r.quoteAt,receivedAt:r.receivedAt,pct:r.pct,volume:r.volume,volumeUnit:r.volumeUnit,volumeShares:r.volumeShares,sharesPerLot:r.sharesPerLot,
   amount:r.amount,amountMethod:r.amountMethod,amountUnit:r.amountUnit,turnover:r.turnover,preClose:r.preClose,
-  open:r.open,high:r.high,low:r.low,floatCap:r.floatCap,mktcap:r.mktcap,speed:r.speed,
+  open:r.open,high:r.high,low:r.low,floatCap:r.floatCap,mktcap:r.mktcap,speed:r.speed,volumeRatio:r.volumeRatio,fiveMinuteChangePct:r.fiveMinuteChangePct,
   mainPct:r.mainPct,mainInflow:r.mainInflow,fundsSource:r.fundsSource,fundsMethod:r.fundsMethod,
   fundsUnit:r.fundsUnit,fundsSourceTimestamp:r.fundsSourceTimestamp,fundsRetrievedAt:r.fundsRetrievedAt}));
 }
@@ -371,7 +371,7 @@ function duplicateEvidence(witnesses,previous,row){
   const extras=new Map();
   const checkExtras=r=>{
     if(r.quoteSource!=='eastmoney')return null;
-    for(const key of ['speed','mainInflow','mainPct']){
+    for(const key of ['speed','volumeRatio','fiveMinuteChangePct','mainInflow','mainPct','superNet','bigNet','midNet','smallNet','superPct','bigPct','midPct','smallPct']){
       if(!Number.isFinite(r[key]))continue;
       const first=extras.get(key);
       if(!first){extras.set(key,r);continue;}
@@ -439,6 +439,7 @@ async function fetchAllStocksEM() {
       const reported=Number(j.data.total);
       if(Number.isSafeInteger(reported)&&reported>0)total=Math.max(total,reported);
       if(!batch.length){if(++consecutiveFailures>=4)stopped=true;return receipt([],'invalid');}
+      const changed=new Set();
       for(const row of batch){
         const previous=observed.get(row.code);
         if(!previous||tick(row)>tick(previous)){witnesses.delete(row.code);observed.set(row.code,row);}
@@ -446,7 +447,10 @@ async function fetchAllStocksEM() {
           const pair=duplicateEvidence(witnesses,previous,row);
           if(pair||row.price!==previous.price||row.priceBasis!==previous.priceBasis)
            observed.set(row.code,{...previous,sourceConflict:true,quoteConflictEvidence:conflictPair(...(pair||[previous,row])),canTrade:false,canNotify:false});
+          else
+           observed.set(row.code,require('./src/core/quote-observation-view').supplementQuoteFields(previous,row,Date.now()));
         }
+        if(previous!==observed.get(row.code))changed.add(row.code);
       }
       const ids=new Set(batch.map(x=>x.code));
       if(!pages[i]||ids.size>=pages[i].size)pages[i]=ids;
@@ -454,7 +458,8 @@ async function fetchAllStocksEM() {
       if(stream?.scope&&stream.onBatch){
         // Only new winners from this page. A repair may supersede an
         // earlier tick, but only final reconciliation can publish it.
-        const winners=batch.filter(row=>stream.scope.has(row.code)&&observed.get(row.code)===row);
+        const winners=[...changed].filter(code=>stream.scope.has(code)).map(code=>observed.get(code))
+          .filter(row=>!row.sourceConflict);
         return receipt(winners.map(row=>({...row})),winners.length?'returned':'no-winner');
       }
     }else{
@@ -544,6 +549,8 @@ async function fetchAllStocksTx(base, universeRows = base) {
     const pair=duplicateEvidence(witnesses,prev,x);
     if(pair||hasConflict(prev)||hasConflict(x)||prev.price!==x.price||prev.priceBasis!==x.priceBasis){
       emMap.set(x.code,{...prev,sourceConflict:true,quoteConflictEvidence:hasConflict(prev)?conflictPair(prev,x):hasConflict(x)?conflictPair(x,prev):conflictPair(...(pair||[prev,x])),canTrade:false,canNotify:false});
+    }else{
+      emMap.set(x.code,require('./src/core/quote-observation-view').supplementQuoteFields(prev,x,Date.now()));
     }
   }
   const originalMap = new Map();
@@ -564,7 +571,13 @@ async function fetchAllStocksTx(base, universeRows = base) {
     // responses. Preserve them only for this acquisition and recheck at publish.
     let completedBlocks;
     const readOptions=options?.incremental&&typeof onSpareFailure==='function'?
-      {...options,onRestrictedPrefix:prefix=>{completedBlocks=prefix;}}:options;
+      {...options,onRestrictedPrefix:prefix=>{completedBlocks=prefix;},
+        // Complete the price row before the corresponding batch reaches
+        // evaluation. Publication will retain the same two receipt IDs.
+        completeFields:(row,at)=>{
+          const other=emMap.get(row.code);
+          return other?require('./src/core/quote-observation-view').supplementQuoteFields(row,other,at):row;
+        }}:options;
     try{rows=await fetchBatchSnapshotTx(missing,readOptions);}
     catch(error){
       // Complete the same deduplication and publication checks even on failure.
@@ -608,9 +621,11 @@ async function fetchAllStocksTx(base, universeRows = base) {
     const quote = {...current, canNotify: current.canTrade && current.canNotify === true,
       quoteMissingReason: hasConflict(r) ? 'conflicting-quote-evidence' : current.quoteFreshness === 'recent-unverified' ? null : current.quoteFreshness};
     if (r === emMap.get(code)) return quote;
-    // 腾讯没有主力净流入，用东财已到手的数据补回去
+    // Keep receipt-only fund observations on their own clock. A Tencent price never renews them.
     const e = emMap.get(r.code);
-    if (!e || hasConflict(e)) return quote;
+    if (!e || hasConflict(e)||hasConflict(quote)) return quote;
+    if (e.fundsRetrievedAt!=null&&(!Number.isSafeInteger(e.fundsRetrievedAt)||e.fundsRetrievedAt<=0||e.fundsRetrievedAt>completedAt||
+        new Date(e.fundsRetrievedAt+28800000).toISOString().slice(0,10)!==new Date(completedAt+28800000).toISOString().slice(0,10)))return quote;
     const toObservedNumber = v => {
       if (v === null || v === undefined) return null;
       if (typeof v === 'string' && v.trim() === '') return null;
@@ -618,7 +633,9 @@ async function fetchAllStocksTx(base, universeRows = base) {
       return Number.isFinite(n) ? n : null;
     };
     return {
-      ...quote,
+      ...require('./src/core/quote-observation-view').supplementQuoteFields(quote,e,completedAt),
+      ...Object.fromEntries(['superNet','bigNet','midNet','smallNet','superPct','bigPct','midPct','smallPct']
+        .map(key=>[key,toObservedNumber(e[key])])),
       mainInflow: toObservedNumber(e.mainInflow),
       mainPct: toObservedNumber(e.mainPct),
       fundsSource: e.fundsSource || null, fundsMethod: e.fundsMethod || null,
@@ -656,9 +673,13 @@ function normalizeStock(d, receipt) {
     turnover: numeric('f8'),
     high: numeric('f15'), low: numeric('f16'), open: numeric('f17'), preClose: numeric('f18'),
     mktcap: numeric('f20'), floatCap: numeric('f21'), speed: numeric('f22'),
+    // AKShare stock_hist_em.py @46b622e: three separately reported fields.
+    volumeRatio:numeric('f10'),fiveMinuteChangePct:numeric('f11'),
+    speedStatus:Number.isFinite(d.f22)?'reported':d.f22==null||d.f22==='-'?'missing':'invalid',
     ...(fieldIssues ? {fieldIssues} : {}),
     listedDate: d.f26,                // 上市日期 yyyymmdd
     mainInflow: observedFlowNumber(d.f62), mainPct: observedFlowNumber(d.f184),
+    ...orderSizeFields(d),
     fundsSource: 'eastmoney', fundsMethod: 'vendor-order-size-estimate',fundsUnit:'CNY',
     fundsRetrievedAt: receivedAt, fundsSourceTimestamp: null, // 价格时间不能冒充资金原时点
     ...observation, quoteMode:'public-live-unverified',
@@ -674,6 +695,16 @@ function observedFlowNumber(value) {
   if (typeof value === 'string' && !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim())) return null;
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
+}
+// Same order-size schema as the existing batch flow adapter. Price time
+// must never be assigned to these vendor estimates.
+function orderSizeFields(d){
+ return {
+  superNet: observedFlowNumber(d.f66), superPct: observedFlowNumber(d.f69),
+  bigNet: observedFlowNumber(d.f72), bigPct: observedFlowNumber(d.f75),
+  midNet: observedFlowNumber(d.f78), midPct: observedFlowNumber(d.f81),
+  smallNet: observedFlowNumber(d.f84), smallPct: observedFlowNumber(d.f87)
+ };
 }
 function observedFlowCount(value) {
   const number = observedFlowNumber(value);
@@ -1500,6 +1531,7 @@ function dayGuardStats() {
 function backoffStats() {
   return {
     focusQuotes:focusQuoteSummary(),
+    focusPricePreference:preferFocusBackup(Date.now())?'tencent':'eastmoney',
     batchWork:Object.freeze({..._batchObserved}),
     emRateTriggers: _emRateTriggers,
     emRateLastAt: _emRateLastAt,
@@ -1792,7 +1824,7 @@ async function fetchAuctionTicks(code, targetTradeDate) {
 // 批量实时快照（自选池用），含主力净流入；东财限流时切换腾讯
 async function fetchBatchSnapshot(codes) {
   const requested = [...new Set(codes)], chosen = new Map();
-  const txAttempted = new Set(), fastMonitor=arguments[1]?.monitor===true;
+  const txAttempted = new Set(),emAttempted=new Set(), fastMonitor=arguments[1]?.monitor===true;
   // Tick-local diagnostics only. Do not attach rejected rows to the published
   // array or persist private watch identities. A successful rescue wins.
   const rejected=fastMonitor?arguments[1]?.rejected:null;
@@ -1819,7 +1851,7 @@ async function fetchBatchSnapshot(codes) {
     if(Object.hasOwn(quality,provider)&&quality[provider].has(row.code))mark(quality[provider]);
   };
   const blockedByDispute=new Set();
-  let lastError, restriction, tencentRestricted=false;
+  let lastError, restriction, tencentRestricted=false,eastmoneyRestricted=false;
   const refresh = now => {
     for (const [code, row] of chosen) {
       const current = batchQuoteAtPublication(row, now);
@@ -1828,7 +1860,7 @@ async function fetchBatchSnapshot(codes) {
     }
   };
   const missing = () => requested.filter(code => !chosen.has(code));
-  const evidenceFields = ['price','preClose','pct','open','high','low','volume','amount','turnover','mktcap','floatCap','speed','mainPct','mainInflow','priceBasis','volumeUnit','amountUnit','canTrade','canNotify'];
+  const evidenceFields = ['price','preClose','pct','open','high','low','volume','amount','turnover','mktcap','floatCap','speed','volumeRatio','fiveMinuteChangePct','mainPct','mainInflow','superNet','bigNet','midNet','smallNet','superPct','bigPct','midPct','smallPct','priceBasis','volumeUnit','amountUnit','canTrade','canNotify'];
   // This index is local to one monitor request. Record corrections before
   // latest-per-code reduction, even when an endpoint is no longer live.
   const endpoints=fastMonitor?new Map():null;
@@ -1901,12 +1933,12 @@ async function fetchBatchSnapshot(codes) {
   const fetchMissing = async (provider, fetchRows, wanted) => {
     if (!wanted.length) return;
     const spare=provider==='tencent',report=quality?.[provider];
-    if(spare&&tencentRestricted){
+    if(spare?tencentRestricted:eastmoneyRestricted){
       if(report)for(const code of wanted)report.set(code,'notDispatched');
       return;
     }
     if(report)for(const code of wanted)report.set(code,'noRow');
-    if(spare)for(const code of wanted)txAttempted.add(code);
+    for(const code of wanted)(spare?txAttempted:emAttempted).add(code);
     const trace=spare&&report?{states:new Map()}:null;
     const reconcile=aborted=>{
       if(!trace?.started)return;
@@ -1923,7 +1955,7 @@ async function fetchBatchSnapshot(codes) {
       refresh(now);
       collect(rows, wanted, now, provider);
     } catch (e) {
-      if(e?.code==='MARKET_RESTRICTED'){restriction ||= e;if(spare)tencentRestricted=true;}
+      if(e?.code==='MARKET_RESTRICTED'){restriction ||= e;if(spare)tencentRestricted=true;else eastmoneyRestricted=true;}
       lastError = e;
       if(trace?.started)reconcile(true);
       else if(report)for(const code of wanted)
@@ -1931,14 +1963,19 @@ async function fetchBatchSnapshot(codes) {
       batchQuoteWarn(provider, wanted, classifyNetErr(String(e && e.message || e)));
     }
   };
-  for (const [provider, fetchRows] of [['eastmoney', fetchBatchSnapshotEM], ['tencent', fetchBatchSnapshotTx]]) {
+  // Only reorder the two existing routes on independently timed, same-session
+  // evidence. Do not start a probe or change a provider rate / access gate.
+  const preferTx=fastMonitor&&preferFocusBackup(Date.now());
+  const routes=[['eastmoney',fetchBatchSnapshotEM],['tencent',fetchBatchSnapshotTx]];
+  for (const [provider, fetchRows] of preferTx?routes.reverse():routes) {
     refresh(Date.now());
     await fetchMissing(provider, fetchRows, missing());
   }
   // A slow secondary request can expire a primary row that did not need the
   // secondary at its start. Give only these never-requested symbols one chance.
   refresh(Date.now());
-  await fetchMissing('tencent', fetchBatchSnapshotTx, missing().filter(code => !txAttempted.has(code)));
+  const second=routes[1],attempted=preferTx?emAttempted:txAttempted;
+  await fetchMissing(...second,missing().filter(code=>!attempted.has(code)));
   refresh(Date.now());
   const remaining = missing().filter(code=>!disputedAt.has(code));
   if (remaining.length) {
@@ -2077,6 +2114,28 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows){
   }
   priorFocusBatch={asOf,session:openDay?session:null,rows:nextRows};
 }
+function preferFocusBackup(now){
+  // Three pairs of real completions. A single bad batch, a supplier
+  // contradiction, a timer firing, or a transport 200 never shifts priority.
+  const source=focusWindows.eastmoney,spare=focusWindows.tencent;
+  if(source.length<3||spare.length<3||now-source.at(-1).asOf>=30000)return false;
+  const session=focusTradingSession(now);
+  if(!session)return false;
+  const good=b=>b&&b.asOf<=now&&now-b.asOf<60000&&b.counts.requested>0&&
+    b.timing.eligible===b.counts.requested&&b.counts.inWindow===b.counts.requested&&
+    !b.timing.counts.abnormalOrder&&!b.timing.counts.sourceRepeated&&!b.timing.counts.reusedReceipt;
+  const last=spare.at(-1);
+  if(!good(last)||now-last.asOf>10000||last.timing.counts.advancedReceived5To10!==last.counts.requested)return false;
+  const previous=source.slice(-3);
+  return previous.every((b,i)=>{
+    const w=focusTradingSession(b.asOf);
+    if(w?.day!==session.day||w.window!==session.window||b.counts.inWindow||b.counts.conflict||
+       b.counts.invalid||b.counts.withheld||b.counts.notDispatched||i&&b.asOf<=previous[i-1].asOf)return false;
+    const pair=spare.findLast(r=>r.asOf===b.asOf);
+    return good(pair)&&pair.counts.requested===b.counts.requested&&
+      (i===0||pair.timing.counts.advancedReceived5To10===pair.counts.requested);
+  });
+}
 function focusQuoteSummary(){
   const result={};
   for(const [provider,window] of Object.entries(focusWindows)){
@@ -2112,7 +2171,7 @@ async function fetchBatchSnapshotEM(codes) {
   // quote contract. Keep the outer caller's order while sharing one wire read.
   const secids = [...new Set(codes)].sort().map(c => (c.startsWith('6') || c.startsWith('9') && !c.startsWith('92')) ? `1.${c}` : `0.${c}`).join(',');
   const u = `${EM}/api/qt/ulist.np/get?secids=${secids}&fltt=2&invt=2&np=1` +
-    `&fields=f12,f14,f2,f3,f5,f6,f8,f15,f16,f17,f18,f20,f21,f22,f62,f66,f184,f124`;
+    `&fields=f12,f14,f2,f3,f5,f6,f8,f15,f16,f17,f18,f20,f21,f22,f62,f66,f184,f124,f10,f11,f69,f72,f75,f78,f81,f84,f87`;
   // 普通传输故障可试现有 curl；限制响应直接退出，不切换传输。
   const {data, receivedAt} = await dedup('em-batch-quote|' + u, async () => {
     let j = null;
@@ -2267,10 +2326,7 @@ async function fetchBatchFlowEM(codes) {
     return uniqueFlowRows(j.data.diff.filter(d=>d&&typeof d.f12==='string'&&wanted.has(d.f12)).map(d => ({
       code: d.f12, today: observedFlowNumber(d.f62), d5: observedFlowNumber(d.f164),
       d10: observedFlowNumber(d.f174), pct: observedFlowNumber(d.f184),
-      superNet: observedFlowNumber(d.f66), superPct: observedFlowNumber(d.f69),
-      bigNet: observedFlowNumber(d.f72), bigPct: observedFlowNumber(d.f75),
-      midNet: observedFlowNumber(d.f78), midPct: observedFlowNumber(d.f81),
-      smallNet: observedFlowNumber(d.f84), smallPct: observedFlowNumber(d.f87),
+      ...orderSizeFields(d),
       ...flowProvenance(retrievedAt)
     })));
   };
@@ -2524,6 +2580,10 @@ async function collectTencentBlocks(requested,options){
       consecutive++;return;
     }
     consecutive=0;
+    if(options.completeFields){
+      const at=Date.now();
+      rows=rows.map(row=>options.completeFields(row,at));
+    }
     for(const row of rows)chosen.set(row.code,row);
     if(options.onBatch)await options.onBatch(rows.map(r=>({...r})),{provider:'tencent',startedAt,requested:codes.length,attemptEndedAt:Date.now(),outcome:'returned'});
   };
@@ -2591,7 +2651,7 @@ async function fetchBatchSnapshotTx(codes) {
           amount: scaled(f[37], 1e4), amountUnit:'CNY', amountMethod:'reported', turnover: scaled(f[38]),
           high: scaled(f[33]), low: scaled(f[34]), open: scaled(f[5]), preClose: scaled(f[4]),
           mktcap: scaled(f[45], 1e8), floatCap: scaled(f[44], 1e8),
-          speed: null, listedDate: null, mainInflow: null, mainPct: null
+          speed: null, speedStatus:"no-verified-field", listedDate: null, mainInflow: null, mainPct: null
         });
       }
       completed++;
@@ -2675,7 +2735,7 @@ async function fetchAllStocksSina() {
         turnover: observedFlowNumber(d.turnoverratio),
         high: observedFlowNumber(d.high), low: observedFlowNumber(d.low), open: observedFlowNumber(d.open), preClose: observedFlowNumber(d.settlement),
         mktcap: cap === null ? null : cap * 1e4, floatCap: floatCap === null ? null : floatCap * 1e4,
-        speed: null, listedDate: null, mainInflow: null, mainPct: null
+        speed: null, speedStatus:"no-verified-field", listedDate: null, mainInflow: null, mainPct: null
       });
     }
     await delay(150);
@@ -2833,17 +2893,52 @@ async function fetchSinaSectorStocks(node, num = 60, {request = txGet, clock = D
 // ---------------- 同花顺备用源（东方财富资金流接口被限流时兜底）----------------
 // 接口：https://d.10jqka.com.cn/v6/realhead/hs_<code>/last.js  （JSONP，无需鉴权）
 // 关键字段：10=最新价 7=今开 8=最高 9=最低 13=成交量(股) 14=外盘(主动买) 15=内盘(主动卖) 19=成交额
-// 由此可算出真实「主动净买额/主动买占比」，比纯价格猜测可靠，是资金数据的有效替代
+// 按外盘和内盘股数差及当日平均成交价估算主动净额，保留独立的供应商口径。
 const THS_HEAD = 'https://d.10jqka.com.cn/v6/realhead/hs_';
 function thsGet(url, timeout = 8000) {
   return nodeGetBytes(url, timeout, {
     'User-Agent': 'Mozilla/5.0', 'Referer': 'https://stockpage.10jqka.com.cn/'
   }).then(bytes => bytes.toString('utf8'));
 }
+const thsActiveObservations = new Map();
+const THS_ACTIVE_OBSERVATION_LIMIT = 50;
+
 async function fetchThsActive(code) {
   if (typeof code !== 'string' || !/^\d{6}$/.test(code)) return null;
-  return dedup('ths:active:'+code, () => fetchThsActiveOnce(code));
+  return dedup('ths:active:'+code, async () => {
+    const previous = thsActiveObservations.get(code);
+    let row;
+    try {
+      row = await fetchThsActiveOnce(code);
+    } finally {
+      if (previous && thsActiveObservations.has(code)) {
+        thsActiveObservations.set(code, {providerUpdatedAt: previous.providerUpdatedAt, row: null});
+      }
+    }
+    const {currentThsSnapshot} = require('./src/core/ths-snapshot-evidence');
+    if (row?.netAmt != null && currentThsSnapshot(row, row.retrievedAt) &&
+        (!previous || row.providerUpdatedAt >= previous.providerUpdatedAt)) {
+      thsActiveObservations.delete(code);
+      if (thsActiveObservations.size >= THS_ACTIVE_OBSERVATION_LIMIT) {
+        thsActiveObservations.delete(thsActiveObservations.keys().next().value);
+      }
+      thsActiveObservations.set(code, {providerUpdatedAt: row.providerUpdatedAt, row: Object.freeze({...row})});
+    }
+    return row;
+  });
 }
+
+function readThsActiveObservation(code, now = Date.now()) {
+  const row = thsActiveObservations.get(code)?.row;
+  if (!row || !Number.isSafeInteger(now) || row.retrievedAt > now) return null;
+  const {currentThsSnapshot} = require('./src/core/ths-snapshot-evidence');
+  if (!currentThsSnapshot(row, now)) return null;
+  const market = marketRequests.state(THS_HEAD);
+  // A provider cooldown also supersedes an observation accepted earlier.
+  if (market.stateUnavailable || market.cooldownLeftMs > 0 || market.cooldownUntil >= row.providerUpdatedAt) return null;
+  return row;
+}
+
 async function fetchThsActiveOnce(code) {
   const text = await thsGet(`${THS_HEAD}${code}/last.js`);
   const retrievedAt = Date.now();
@@ -2876,7 +2971,7 @@ async function fetchThsActiveOnce(code) {
   return {
     code, price, amount, turnoverVol: vol,
     outer, inner, netAmt,
-    // 主动买占比 = 净主动买额 / 当日成交额（与东财"主力净占比"量级可比）
+    // 估算主动净买占比 = 估算主动净买额 / 当日成交额。
     activePct,
     source: 'ths', upstream: 'ths', fundsMethod: 'vendor-active-order-estimate',
     retrievedAt, providerUpdatedAt, providerTradeDate, sourceTimestamp: null
@@ -2945,7 +3040,7 @@ async function fetchIndustryAll(progress) {
   return out;
 }
 
-module.exports = { get, delay, pool, classifyNetErr, fetchAllStocks, fetchAllStocksEM, fetchKlineTx, fetchKlineThs, guardDayRow, rebuildDayRow, appendDayRow, dayGuardStats, thsKlineDown, fetchKlineBulk, emKlineDown, fetchSectorFlow, fetchZTPool, fetchZTPoolThs, fetchZTPoolLatestDay, fetchDTCount, thsHighDays, fetchKline, fetchBatchSnapshot, fetchFundFlowDays, fetchBatchFlowEM, flowBalance, fetchGlobal, fetchIdxRt, fetchBatchSnapshotTx, fetchExtQuotes, fetchSinaSectors, fetchSinaSectorStocks, fetchBoardStocks, fetchStockBoards, fetchThsActive, fetchThsActiveBatch, fetchLhb, judgeWhale, fetchZtReason, WHALE_KEYS, dedup, inflightSize, backoffStats, fetchAuctionTicks, parseTxAuctionMinute, fetchIndustryAll };
+module.exports = { get, delay, pool, classifyNetErr, fetchAllStocks, fetchAllStocksEM, fetchKlineTx, fetchKlineThs, guardDayRow, rebuildDayRow, appendDayRow, dayGuardStats, thsKlineDown, fetchKlineBulk, emKlineDown, fetchSectorFlow, fetchZTPool, fetchZTPoolThs, fetchZTPoolLatestDay, fetchDTCount, thsHighDays, fetchKline, fetchBatchSnapshot, fetchFundFlowDays, fetchBatchFlowEM, flowBalance, fetchGlobal, fetchIdxRt, fetchBatchSnapshotTx, fetchExtQuotes, fetchSinaSectors, fetchSinaSectorStocks, fetchBoardStocks, fetchStockBoards, fetchThsActive, fetchThsActiveBatch, readThsActiveObservation, fetchLhb, judgeWhale, fetchZtReason, WHALE_KEYS, dedup, inflightSize, backoffStats, fetchAuctionTicks, parseTxAuctionMinute, fetchIndustryAll };
 
 module.exports.setProviderCalendar = setProviderCalendar;
 module.exports.requestQuoteBytes = requestQuoteBytes;

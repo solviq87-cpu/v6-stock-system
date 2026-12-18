@@ -1,5 +1,5 @@
 'use strict';
-const { quoteUseEligibility } = require('./quote-observation-view');
+const { quoteUseEligibility,nativeSpeedEvidence } = require('./quote-observation-view');
 const { aShareCalendarDate, MAX_MARKET_INSTANT } = require('./a-share-calendar');
 const { intradayDiscoveries } = require('./intraday-discoveries');
 const { isWatchCode } = require('./fast-stock-watch');
@@ -18,10 +18,10 @@ function heldCodes(accounts) {
     Object.keys(account?.positions || {}).filter(code => /^\d{6}$/.test(code))))];
 }
 const batchCache=new WeakMap();
-function completeDiscoveryFields(row){
-  return [row?.pct,row?.speed,row?.turnover,row?.amount,row?.floatCap].every(Number.isFinite);
+function completeDiscoveryFields(row,now=row?.receivedAt){
+  return (!row?.speedEvidence||!!nativeSpeedEvidence(row,now))&&[row?.pct,row?.speed,row?.turnover,row?.amount,row?.floatCap].every(Number.isFinite);
 }
-function batchDiscoveryCodes(batch){
+function batchDiscoveryCodes(batch,needSpeed=false){
   if(!Array.isArray(batch?.rows)||isProxy(batch.rows)||!Number.isSafeInteger(batch.receivedAt)||batch.receivedAt<=0||
     !Number.isSafeInteger(batch.now)||batch.now>MAX_MARKET_INSTANT||batch.now<batch.receivedAt||batch.now-batch.receivedAt>NOMINATION_MAX_AGE_MS)return [];
   // Frozen arrays may still contain accessors with changing row identities.
@@ -31,7 +31,7 @@ function batchDiscoveryCodes(batch){
     if(!d||!Object.hasOwn(d,'value'))return [];
   }
   const cached=batchCache.get(batch.rows);
-  if(cached?.at===batch.receivedAt)return [...cached.codes];
+  if(cached?.at===batch.receivedAt)return [...(needSpeed?cached.probes:cached.codes)];
   // Only a frozen, plain, primitive-row publication has a stable identity.
   // A mutable provider array may be corrected in place without changing its receipt.
   const cacheable=Object.isFrozen(batch.rows)&&batch.rows.every(row=>row&&Object.isFrozen(row)&&
@@ -40,14 +40,19 @@ function batchDiscoveryCodes(batch){
   const seen=new Set(),duplicates=new Set();
   for(const row of batch.rows){if(seen.has(row?.code))duplicates.add(row?.code);seen.add(row?.code);}
   const {isJunkName}=require('../../analysis');
-  const codes=batch.rows.filter(row=>row&&typeof row.code==='string'&&/^(?:00|30|60)\d{4}$/.test(row.code)&&
+  const base=batch.rows.filter(row=>row&&typeof row.code==='string'&&/^(?:00|30|60)\d{4}$/.test(row.code)&&
     !duplicates.has(row.code)&&typeof row.name==='string'&&row.name.trim()&&!isJunkName(row.name)&&
     quoteUseEligibility(row,batch.receivedAt).canNotify&&
-    completeDiscoveryFields(row)&&
-    row.pct>=2&&row.pct<8&&row.speed>0&&row.turnover>=2&&row.turnover<=15&&row.amount>=2e8&&row.floatCap>=35e8)
+    [row.pct,row.turnover,row.amount,row.floatCap].every(Number.isFinite)&&
+    row.pct>=2&&row.pct<8&&row.turnover>=2&&row.turnover<=15&&row.amount>=2e8&&row.floatCap>=35e8);
+  const codes=base.filter(row=>completeDiscoveryFields(row,batch.receivedAt)&&row.speed>0)
     .sort((a,b)=>b.speed-a.speed||a.code.localeCompare(b.code)).map(row=>row.code);
-  if(cacheable)batchCache.set(batch.rows,{at:batch.receivedAt,codes:Object.freeze([...codes])});
-  return codes;
+  // These are transport nominations only. An absent field never satisfies
+  // the speed rule or grants a strategy, signal or notification permission.
+  const probes=base.filter(r=>r.speed==null&&!r.fieldIssues?.f22&&r.priceBasis==='unadjusted')
+    .map(row=>row.code).sort();
+  if(cacheable)batchCache.set(batch.rows,{at:batch.receivedAt,codes:Object.freeze([...codes]),probes:Object.freeze([...probes])});
+  return needSpeed?probes:codes;
 }
 function publicFollowCodes(batch) {
   const now = batch?.now;
@@ -132,10 +137,33 @@ function monitorPlan(accounts, candidates, sectors, offset = 0, watch = [], batc
     selected=[...leaders,...rotated];
   }
   for(const code of selected){requested.add(code);strategyCodes.push(code);optional.add(code);}
-  return { codes: [...requested], strategyCodes, held, nextOffset, nextDiscoveryCode:cursor,
+  // Use spare places only. Hold the same set throughout this nomination so
+  // a real 60-second pair can mature, and rotate across base publications.
+  const speedCodes=[];
+  const free=seats-selected.length;
+  if(free>0&&batch?.enableSpeedObservation===true){
+    const probes=batchDiscoveryCodes(batch,true).filter(code=>!requested.has(code)&&batch.rosterCodes?.has(code));
+    if(probes.length){
+      const period=require('./refresh-cadence').REFRESH_LAYERS.allMarket.producerMs;
+      const start=(Math.floor(batch.receivedAt/period)*free)%probes.length;
+      for(const code of [...probes.slice(start),...probes.slice(0,start)].slice(0,free)){
+        requested.add(code);speedCodes.push(code);
+      }
+    }
+  }
+  return { codes: [...requested], speedCodes, strategyCodes, held, nextOffset, nextDiscoveryCode:cursor,
     watchRequested: privateWatch.filter(code => requested.has(code)).length, watchTotal: privateWatch.length,
     marketCodes: strategyCodes.filter(code => optional.has(code)),
     optional: [...optional].filter(code => !heldSet.has(code)) };
+}
+// A four-input observation remains transport-only. Only a new, valid f22
+// and ALL the original discovery conditions can restore the ordinary path.
+function recoveredSpeedCodes(plan,rows,now){
+ if(!plan?.speedCodes?.length||!Array.isArray(rows))return [];
+ const wanted=new Set(plan.speedCodes);
+ const subset=rows.filter(q=>wanted.has(q?.code));
+ const qualified=new Set(batchDiscoveryCodes({rows:subset,receivedAt:now,now}));
+ return subset.filter(q=>qualified.has(q.code)&&nativeSpeedEvidence(q,now)).map(q=>q.code);
 }
 function monitorCoverage(plan, rows, now, status = 'observed', accounts = null) {
   const requested = new Set(plan.codes), held = new Set(accounts === null ? plan.held : heldCodes(accounts));
@@ -184,4 +212,4 @@ function monitorEvidenceForRuntime(receipt,accounts,now){
   return {scope:HELD_SCOPE,status:data.status,checkedAt:data.checkedAt,observedAt:now,populationHash:data.populationHash,
     expectedSymbols:data.expectedSymbols,requestedSymbols:data.requestedSymbols,freshSymbols,conflictingSymbols:data.conflictingSymbols,verifiedExternal:false};
 }
-module.exports = { completeDiscoveryFields, batchDiscoveryCodes, MONITOR_CAPACITY, heldCodes, monitorPlan, monitorCoverage, monitorEvidenceForRuntime, HELD_SCOPE, heldPopulationHash };
+module.exports = { recoveredSpeedCodes, completeDiscoveryFields, batchDiscoveryCodes, MONITOR_CAPACITY, heldCodes, monitorPlan, monitorCoverage, monitorEvidenceForRuntime, HELD_SCOPE, heldPopulationHash };

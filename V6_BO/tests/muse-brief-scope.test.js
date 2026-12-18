@@ -14,9 +14,182 @@ function batchReceiptReadout(acquisition,day='2026-12-17',exchangeListing){
  vm.runInNewContext(charts.slice(0,charts.indexOf('function bar(')),scope);
  return vm.runInContext([numLine,stampLine,textLine,
   ui.slice(ui.indexOf('function cadenceReadout('),ui.indexOf('function fundsPanel(')),
-  'Object.assign(acquisitionPanel,{summary:()=>cadenceReadout(state)})'].join('\n'),scope);
+  'Object.assign(acquisitionPanel,{summary:()=>cadenceReadout(state),speed:()=>speedCoverageReadout(state),minuteSpeedReadout})'].join('\n'),scope);
 }
 const matchReceipt=(html,label,content)=>assert.ok(html.includes('<span>'+label+'</span><b class="">'+content+'</b>'),label+' → '+content);
+
+function rosterReadout(state){
+ const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+ const charts=fs.readFileSync(require.resolve('../public/nova/muse-charts.js'),'utf8');
+ const market=fs.readFileSync(require.resolve('../public/nova/market.js'),'utf8');
+ const scope={document:{querySelector:()=>null},state};
+ vm.runInNewContext(charts.slice(0,charts.indexOf('function bar(')),scope);
+ return vm.runInContext([
+  ...ui.split('\n').filter(line=>['const main=','const stamp=','const text='].some(prefix=>line.startsWith(prefix))),
+  market.slice(market.indexOf('function reviewDate('),market.indexOf('function closeSessionDayValue(')),
+  ui.slice(ui.indexOf('function dateOf('),ui.indexOf('function sameDayRows(')),
+  ui.slice(ui.indexOf('function sourceMeasurements('),ui.indexOf('// The server calendar,')),
+  'Object.assign(overview,{measurements:sourceMeasurements})'
+ ].join('\n'),scope);
+}
+
+test('C02 roster detail separates the same-day denominator, overlapping classifications, reported notices and absent codes',()=>{
+ const day='2026-12-18',at=Date.parse(day+'T10:00:00+08:00');
+ const listing={day,listed:20,receivedAt:at,byBoard:{'沪市主板':5,'科创板':3,'深市主板':6,'创业板':4,'北交所':2},
+  identity:{st:2,starSt:1,newListings:0,excludedDepositary:1,archiveCount:7,verifiedMembership:true},
+  announcements:{source:'eastmoney-suspension-announcements',scope:'reported-suspension-intervals',receivedAt:at,
+   datedReportRows:4,overlappingListed:2,tradableCount:18},
+  changes:{status:'reconciled',previousDay:'2026-12-17',added:['000017'],removed:['600018'],unexplainedAdded:[],unexplainedRemoved:[]},
+  quotes:{absent:1,absentCodes:['000099'],batchAt:at,evaluatedAt:at+1000,dated:15}};
+ const state={exchangeListing:listing,marketClock:{day,trading:true}},render=rosterReadout(state),html=render();
+ for(const [label,value] of [['上交所','8'],['深交所','10'],['北交所','2'],['沪市主板','5'],['科创板','3'],
+  ['深市主板','6'],['创业板','4'],['北交所板块','2'],['普通 ST','2'],['*ST','1'],['当日上市','0'],
+  ['按交易所原档重算成员','一致'],['东财停复牌披露记录','4'],['披露停牌区间覆盖该日的名册证券','2'],
+  ['名册内未返回','1']])matchReceipt(html,label,value);
+ assert.match(html,/全市场实际停牌数待独立核对/);
+ assert.match(html,/从名册移除 1 只 · 600018/);
+ assert.match(html,/仅凭名册移除无法确认退市/);
+ assert.match(html,/>000099<\/p>/);
+ listing.quotes.absentCodes=['000099','000099'];
+ assert.match(render(),/缺码清单未知/);
+ listing.quotes.absentCodes=['<img>'];
+ assert.doesNotMatch(render(),/<img>/);
+ delete listing.identity;
+ delete listing.quotes.absentCodes;
+ matchReceipt(render(),'*ST','未知');
+ matchReceipt(render(),'名册内未返回','1');
+ listing.byBoard['北交所']=3;
+ matchReceipt(render(),'上交所','未知');
+ listing.changes={...listing.changes,status:'differences-pending',unexplainedRemoved:['600018']};
+ assert.match(render(),/移除原因待核（退市未证） 1 只 · 600018/);
+ matchReceipt(render(),'名册内未返回','未知');
+});
+
+test('C02 refuses wrong-day roster or batch data and marks retained exchange rosters with their source day',()=>{
+ const day='2026-12-18',at=Date.parse(day+'T10:00:00+08:00');
+ const listing={day,listed:20,receivedAt:at,
+  announcements:{source:'eastmoney-suspension-announcements',scope:'reported-suspension-intervals',receivedAt:at-86400000,datedReportRows:99},
+  changes:{status:'differences-pending',previousDay:'2026-12-19',removed:['999999']},
+  quotes:{absent:1,absentCodes:['000099'],batchAt:at-86400000,evaluatedAt:at,measurements:[{provider:'tencent'}]}};
+ const state={exchangeListing:listing,marketClock:{day:'2026-12-19',trading:true}},render=rosterReadout(state);
+ assert.match(render(),/市场范围待核/);
+ assert.doesNotMatch(render(),/2026-12-18|000099|999999/);
+ assert.equal(render.measurements(),'');
+ state.marketClock.trading=false;
+ assert.match(render(),/2026-12-18 · 保留交易日/);
+ assert.doesNotMatch(render(),/000099|999999/);
+ matchReceipt(render(),'东财停复牌披露记录','未知');
+ listing.changes=null;
+ assert.match(render(),/缺少与名册同交易日的有效行情批次/);
+ assert.equal(render.measurements(),'');
+ state.marketClock.day='2026-12-17';
+ assert.match(render(),/市场范围待核/);
+ state.marketClock.day=day;
+ listing.receivedAt=at-86400000;
+ assert.match(render(),/市场范围待核/);
+});
+
+test('C01 and C12 honor the reported speed denominator and separate available native speed and backup',()=>{
+ const at=Date.parse('2026-12-17T10:00:00+08:00');
+ const speed={expected:100,received:80,sourceReported:10,sourceUsable:5,expired:4,computed:0,backup:2,usable:5,missing:95,
+  providers:[{source:'<img>原源',received:80,reported:10,usable:5,noField:69,invalid:1}],
+  missingFields:{speed:69,amount:0,turnover:4,mainInflow:75,mainPct:81,
+   price:0,open:1,high:2,low:3,superNet:4,bigNet:5,midNet:6,smallNet:7,change:8,amplitudePct:9}};
+ const a={snapshotVersion:'speed-receipt',publishedAt:at+2000,listings:{expected:100},speedCoverage:speed};
+ const render=batchReceiptReadout(a),html=render();
+ assert.match(render.speed(),/原策略可用 5 \/ 100 · 缺 95 · 供应商原速可用 5（备用 2）/);
+ matchReceipt(html,'原速因时效过期','4');
+ matchReceipt(html,'原策略同窗补算可用','0');
+ matchReceipt(html,'来源涨速','69');
+ matchReceipt(html,'成交额','0');
+ matchReceipt(html,'涨跌幅','未知');
+ matchReceipt(html,'主力净占比','未知');
+ for(const [label,value] of [['最新价','0'],['开盘','1'],['最高','2'],['最低','3'],['超大单净额','4'],['大单净额','5'],
+  ['中单净额','6'],['小单净额','7'],['涨跌额','8'],['振幅','9'],['量比','未知'],['五分钟涨跌幅','未知']])matchReceipt(html,label,value);
+ assert.match(render.speed(),/行情字段 12 项有缺 \/ 14 项有统计 · 8 项未核/);
+ assert.match(html,/&lt;img>原源/);
+ assert.doesNotMatch(html,/<img>/);
+ for(const patch of [{expected:101},{sourceUsable:null},{usable:4},{backup:6},{expired:11},{missing:93}]){
+  a.speedCoverage={...speed,...patch};
+  assert.match(render.speed(),/本轮涨速覆盖 · 未核/);
+  assert.doesNotMatch(render(),/备用来源原速可用/);
+ }
+ a.speedCoverage=null;
+ assert.match(render(),/覆盖与缺项未知/);
+ a.speedCoverage=speed;
+ assert.match(batchReceiptReadout(a,'2026-12-18').speed(),/未核/);
+ const old={...speed,missingFields:{}};
+ a.speedCoverage=old;
+ assert.match(render.speed(),/行情字段缺项未核/);
+ matchReceipt(render(),'最新价','未知');
+});
+
+test('stock funds UI keeps THS estimates, upstream update and system receipt separate from Eastmoney fields',()=>{
+ const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+ const charts=fs.readFileSync(require.resolve('../public/nova/muse-charts.js'),'utf8');
+ const scope={document:{querySelector:()=>null}};
+ vm.runInNewContext(charts.slice(0,charts.indexOf('function bar(')),scope);
+ const render=vm.runInContext([
+  ...ui.split('\n').filter(line=>['const main=','const stamp=','const text='].some(prefix=>line.startsWith(prefix))),
+  ui.slice(ui.indexOf('function fundsPanel('),ui.indexOf('const banner=')),'fundsPanel'
+ ].join('\n'),scope);
+ const code='000001',providerTradeDate='2026-12-18',providerUpdatedAt=Date.parse(providerTradeDate+'T10:00:01+08:00');
+ const retrievedAt=providerUpdatedAt+2500,now=retrievedAt+1000;
+ const ths={code,source:'ths',fundsMethod:'vendor-active-order-estimate',providerTradeDate,providerUpdatedAt,retrievedAt,sourceTimestamp:null,
+  activeNetAmt:0,activePct:-2.5,today:123,mainPct:99,superNet:1000};
+ const d={code,flowObservation:ths,flowWhy:'东财未返回有效字段'};
+ const html=render(d,now);
+ assert.match(html,/同花顺 · 主动买卖估算/);
+ matchReceipt(html,'来源更新','2026-12-18 10:00:01');
+ matchReceipt(html,'系统接收','2026-12-18 10:00:03');
+ matchReceipt(html,'主动净买额','0 元');
+ matchReceipt(html,'主动净买占比','-2.5%');
+ assert.doesNotMatch(html,/123 元|99%|1,000 元|超大单净额/);
+ for(const patch of [{retrievedAt:null},{providerUpdatedAt:retrievedAt+1},{providerTradeDate:'2026-12-17'},{activeNetAmt:null}]){
+  matchReceipt(render({...d,flowObservation:{...ths,...patch}},now),'主动净买额','未知');
+ }
+ const stale=render(d,providerUpdatedAt+180001);
+ matchReceipt(stale,'主动净买占比','未知');
+ assert.match(stale,/观察已过期或回执口径待核/);
+ assert.match(render({...d,code:'000002'},now),/证券代码与当前页面不符/);
+ const em={source:'em',sourceTimestamp:null,retrievedAt,today:0,mainPct:null,superNet:-30};
+ const fallback=render({code,flowObservation:em},now);
+ assert.match(fallback,/东方财富 · 订单分类估算 · 保留观察 · 原始时点未知/);
+ matchReceipt(fallback,'系统接收','2026-12-18 10:00:03');
+ matchReceipt(fallback,'主力净额','0 元');
+ matchReceipt(fallback,'主力净占比','未知');
+ assert.doesNotMatch(fallback,/主动净买额/);
+ assert.match(render({code,flowObservation:{...em,sourceTimestamp:retrievedAt+1}},now),/字段待核对/);
+});
+
+test('C38 and stock minute speed retain the same source evidence and age it from the endpoint quote',()=>{
+ const baseAt=Date.parse('2026-12-17T10:00:00+08:00'),quoteAt=baseAt+60000;
+ const row={code:'000001',kind:'computed-60s',value:2,windowMs:60000,source:'<img>原源',baseAt,basePrice:10,
+  baseReceivedAt:baseAt+100,quoteAt,price:10.2,receivedAt:quoteAt+800,computedAt:quoteAt+1000,
+  baseRecordId:'<b>起点',recordId:'<b>末端'};
+ const s={marketClock:{day:'2026-12-17',trading:true},fastStockMoves:{minuteSpeeds:[row,{...row,code:'000002'}]}};
+ const read=batchReceiptReadout(null).minuteSpeedReadout;
+ const radar=read(s,null,quoteAt+14999),detail=read(s,row.code,quoteAt+14999);
+ assert.match(radar,/000002 · 2%/);
+ assert.doesNotMatch(detail,/000002 · 2%|<img>|<b>(?:起点|末端)/);
+ assert.match(detail,/000001 · 2%/);
+ assert.match(detail,/data-minute-speed-expiry="\d+"/);
+ matchReceipt(detail,'来源','&lt;img>原源');
+ matchReceipt(detail,'起点接收','2026-12-17 10:00:00.100');
+ matchReceipt(detail,'末端报价时点','2026-12-17 10:01:00.000');
+ matchReceipt(detail,'末端价格','10.2 元');
+ assert.match(detail,/起点记录 &lt;b>起点<br>末端记录 &lt;b>末端/);
+ assert.match(read(s,row.code,quoteAt+15000),/历史观察 · 非实时/);
+ assert.match(read({...s,marketClock:{...s.marketClock,trading:false}},row.code,quoteAt+5000),/历史观察 · 非实时/);
+ assert.match(read({...s,marketClock:{...s.marketClock,day:'2026-12-18'}},row.code,quoteAt+5000),/尚无可核对/);
+ for(const patch of [{windowMs:59999},{baseAt:baseAt+1},{baseReceivedAt:baseAt+15001},{receivedAt:quoteAt-1},
+  {computedAt:quoteAt+15001},{value:1.8},{baseRecordId:row.recordId},{source:''}]){
+  s.fastStockMoves.minuteSpeeds=[{...row,...patch}];
+  assert.match(read(s,row.code,quoteAt+16000),/尚无可核对/);
+ }
+ delete s.fastStockMoves.minuteSpeeds;
+ assert.match(read(s,row.code,quoteAt+5000),/尚无可核对/);
+});
 
 test('C01 and C12 show reported cadence and keep scan duration, scan interval and coverage independent',()=>{
  const at=Date.parse('2026-12-17T10:00:00+08:00');
@@ -246,13 +419,15 @@ test('Muse trend readout requires the same stock, cutoff and rounded total for t
 test('Muse keeps the original daily chart during brief outage and refuses a revised anchor or a late selection',async()=>{
  const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
  const select={replaceChildren(){},add(){}},body={},code='000586',date='2026-12-16';
+ const minuteSpeed={hidden:false,dataset:{historicalPage:'false'}};
  const bar={date,close:10.24,low:10,open:10.1,high:10.45,volumeShares:0,periodComplete:true};
  const receipt={source:'tx',receivedAt:Date.parse('2026-12-17T17:39:47+08:00')};
  const original={ok:true,code,historySource:receipt.source,historyReceivedAt:receipt.receivedAt,priceBasis:'qfq',asOf:date,focusBar:{...bar},focus:{date,brief:'same-bar'}};
- const ctx={$:s=>s==='#focusDate'?select:body,Option:class{},request:1,api:async()=>original,
+ const ctx={$:s=>({'#focusDate':select,'#focusBody':body,'#stockMinuteSpeed':minuteSpeed})[s],Option:class{},request:1,api:async()=>original,
   dateOf:v=>v,text:String,num:String,kv:JSON.stringify};
  vm.runInNewContext(ui.slice(ui.indexOf('let focusTurn='),ui.indexOf('function wireTrackingArchive(')),ctx);
  ctx.wireHistory(code,[bar],'shares',receipt);select.value=date;await select.onchange();
+ assert.equal(minuteSpeed.hidden,true);
  assert.match(body.innerHTML,/same-bar/);
  for(const patch of [{priceBasis:'raw'},{code:'000585'},{asOf:'2026-12-17'},
    {historySource:'ths'},{historyReceivedAt:receipt.receivedAt+1},{historyReceivedAt:null},
@@ -266,6 +441,10 @@ test('Muse keeps the original daily chart during brief outage and refuses a revi
  let done;ctx.api=()=>new Promise(resolve=>{done=resolve});
  const prior=select.onchange();ctx.request++;body.innerHTML='different-stock';done(original);await prior;
  assert.equal(body.innerHTML,'different-stock');
+ select.value='';await select.onchange();
+ assert.equal(minuteSpeed.hidden,false);
+ minuteSpeed.dataset.historicalPage='true';await select.onchange();
+ assert.equal(minuteSpeed.hidden,true);
 });
 test('analysis refresh can reuse only a chart for the same stock, period, time, source and adjustment',()=>{
  const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
@@ -716,4 +895,15 @@ test('a held primary is explicitly distinguished from an empty response or a val
  assert.match(restricted,/请求受限未发出/);
  assert.doesNotMatch(restricted,/腾讯补回且符合发布时差|熔断未发出|请求失败/);
  assert.doesNotMatch(markup,/腾讯补回且符合发布时差|请求失败|有返回/);
+});
+
+test('THS pool estimates retain the original clocks, never promote an old alias into main funds',()=>{
+ const {poolJudgement}=poolRenderers();
+ const row={code:'600101',fromPool:'大单',poolSource:'state:bigMoney',poolDay,tradeDate:poolDay,quoteAt,
+  source:'ths',providerTradeDate:poolDay,providerUpdatedAt:quoteAt,retrievedAt:quoteAt+100,
+  mainPct:82,mainInflow:82720,activePct:6.3,activeNetAmt:5780};
+ const html=poolJudgement(row);
+ assert.match(html,/同花顺主动买卖估算/);assert.match(html,/6\.3%/);
+ assert.doesNotMatch(html,/82%|82,720|82720/);
+ assert.doesNotMatch(poolJudgement({...row,providerTradeDate:'2026-11-03'}),/6\.3%/);
 });

@@ -216,3 +216,48 @@ test('撤回旧源线索只计一次且不重置另一来源的新窗口',()=>{
  assert.equal(updated.cadence.conflict,0);
  assert.equal(observe(codes,[],base+12500,{conflictTicks}).cadence.retractedClues,0);
 });
+
+test('a separate exact minute uses the true source endpoints rather than the low, including zero and negative returns',()=>{
+ for(const price of [98,100,101]){
+  const observe=createFastStockMoves();
+  const run=(delta,value,extra={})=>observe(codes,[row(base+delta,value,{priceBasis:'unadjusted',...extra})],base+delta+500);
+  assert.deepEqual(run(0,100).minuteSpeeds,[]);
+  assert.deepEqual(run(40000,92).minuteSpeeds,[]);
+  const result=run(60000,price);
+  assert.equal(result.items[0].basePrice,92);
+  const [r]=result.minuteSpeeds;
+  assert.ok(Math.abs(r.value-(price-100))<1e-10);
+  assert.equal(r.kind,'computed-60s');assert.equal(r.basePrice,100);
+  assert.equal(r.baseReceivedAt,base+200);assert.equal(r.quoteAt-r.baseAt,60000);
+  assert.match(r.recordId,/^[a-f0-9]{64}$/);assert.notEqual(r.recordId,r.baseRecordId);
+  assert.equal(r.canNotify,false);assert.equal(r.canTrade,false);
+ }
+});
+
+test('minute change cannot stretch seconds or switch source, identity, basis, day, missing, or conflicted endpoint',()=>{
+ for(const [delta,extra] of [[59999,{}],[60001,{}],[60000,{quoteSource:'eastmoney'}],[60000,{priceBasis:'qfq'}],
+   [60000,{sourceConflict:true}],[60000,{code:codes[1]}],[60000,{canNotify:false}],[86460000,{}]]){
+  const observe=createFastStockMoves();
+  observe(codes,[row(base,100,{priceBasis:'unadjusted'})],base+500);
+  const q=row(base+delta,103,{priceBasis:'unadjusted',...extra});
+  assert.deepEqual(observe(codes,[q],base+delta+500).minuteSpeeds,[]);
+ }
+ for(const stale of [true,false]){
+  const observe=createFastStockMoves();
+  observe(codes,[row(base,100,{priceBasis:'unadjusted'})],base+(stale?15001:500));
+  if(!stale)observe(codes,[],base+20000);
+  assert.deepEqual(observe(codes,[row(base+60000,101,{priceBasis:'unadjusted'})],base+60200).minuteSpeeds,[]);
+ }
+});
+
+test('a repeated endpoint cannot create another minute pair, and the closing minute cannot bridge lunch',()=>{
+ const observe=createFastStockMoves();
+ const q=t=>row(t,100,{priceBasis:'unadjusted'});
+ observe(codes,[q(base)],base+500);
+ const end=q(base+60000);
+ assert.equal(observe(codes,[end],base+60500).minuteSpeeds.length,1);
+ assert.equal(observe(codes,[end],base+62000).minuteSpeeds.length,0);
+ const last=at('11:29:05');
+ observe(codes,[q(last)],last+500);
+ assert.equal(observe(codes,[q(last+60000)],last+60500).minuteSpeeds.length,0);
+});

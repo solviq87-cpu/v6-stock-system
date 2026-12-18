@@ -688,3 +688,39 @@ test('a previous on-wire failure remains unavailable when a node retry sees the 
  const q=h.api.backoffStats().focusQuotes.eastmoney;
  assert.equal(q.unavailable,1);assert.equal(q.notDispatched,0);
 });
+
+test('focus reorders already approved transports only during a short streak backed by fresh replacement quotes',()=>{
+ const c=vm.createContext({require:require('node:module').createRequire(require.resolve('../em'))});
+ const from=source.indexOf('const focusWindows='),to=source.indexOf('function focusQuoteSummary',from);
+ vm.runInContext(source.slice(from,to)+'\nthis.samples=focusWindows;',c);
+ const {tencent:tx,eastmoney:em}=c.samples;
+ const check=at=>c.preferFocusBackup(at);
+ for(let i=0;i<3;i++){
+  assert.equal(check(epoch+i*5000),false);
+  em.push({asOf:epoch+i*5000,counts:{requested:5,inWindow:0,unavailable:5}});
+  tx.push({asOf:epoch+i*5000,counts:{requested:5,inWindow:5},timing:{eligible:5,counts:{}}});
+ }
+ assert.equal(check(epoch+15000),false,'rotating symbols lack paired source clocks');
+ for(const row of tx)row.timing.counts.advancedReceived5To10=5;
+ assert.equal(check(epoch+15000),true);
+ assert.equal(check(epoch+30000),false);
+ tx[2].timing.counts.sourceRepeated=1;assert.equal(check(epoch+15000),false);
+ tx[2].timing.counts.sourceRepeated=0;em[0].counts.conflict=1;assert.equal(check(epoch+15000),false);
+ em[0].counts.conflict=0;tx[2].timing.eligible=4;assert.equal(check(epoch+15000),false);
+ tx[2].timing.eligible=5;tx.push({...tx[2],asOf:epoch+39000});assert.equal(check(epoch+40000),false);
+});
+
+test('after a verified switch, a quote that ages during fallback uses only the untried secondary',async()=>{
+ const a=source.indexOf('async function fetchBatchSnapshot(codes)'),b=source.indexOf('async function fetchBatchSnapshotEM',a);
+ let at=epoch;
+ class Clock extends Date{static now(){return at;}}
+ const calls=[],r=(code,quoteSource,age=0)=>({code,quoteSource,price:15,quoteAt:at-age,receivedAt:at,canTrade:true,canNotify:true,priceBasis:'unadjusted'});
+ const c=vm.createContext({Date:Clock,_srcWarn(){},require:require('node:module').createRequire(require.resolve('../em')),
+  fetchBatchSnapshotTx:async codes=>{calls.push(['tx',...codes]);return [r(codes[0],'tencent',14000)];},
+  fetchBatchSnapshotEM:async codes=>{calls.push(['em',...codes]);at+=1200;return [r(codes[0],'eastmoney')];}});
+ vm.runInContext(source.slice(a,b)+'\npreferFocusBackup=()=>true;recordFocusQuotes=()=>{};',c);
+ const rows=await c.fetchBatchSnapshot(['600001','600002'],{monitor:true});
+ assert.deepEqual(calls,[['tx','600001','600002'],['em','600002'],['em','600001']]);
+ assert.equal(rows.length,2);
+ assert(rows.every(x=>x.quoteSource==='eastmoney'&&x.canNotify));
+});

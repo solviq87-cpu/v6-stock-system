@@ -40,12 +40,20 @@ function quoteNumbers(row){
  return {...m,volumeShares:m.volumeShares??null,volumeLots:m.volumeShares==null?null:m.volumeShares/100,
   ...amountReadout(row,m.volumeShares,m.amountUnit,m.amountMethod),
   price,pct:finite(row.pct)?row.pct:null,preClose,change:price&&preClose?rounded(price-preClose):null,
+  amplitudePct:price&&preClose&&positive(row.low)&&positive(row.high)&&
+   row.low<=price&&row.high>=price&&(!positive(row.open)||row.open>=row.low&&row.open<=row.high)
+   ?rounded((row.high-row.low)*100/preClose):null,
   open:positive(row.open)?row.open:null,high:positive(row.high)?row.high:null,low:positive(row.low)?row.low:null,
   turnover:quantity(row.turnover),floatCap:quantity(row.floatCap),mktcap:quantity(row.mktcap)};
 }
 // Source identity and time are atomic. An equal-time contradiction must not
 // be decided by arrival order. A newer partial observation never borrows data.
-const comparisonFields=['price','pct','preClose','high','low','open','amountYuan','volumeShares','turnover','floatCap','mktcap','priceBasis'];
+const providerFields=['speed','volumeRatio','fiveMinuteChangePct'];
+function providerValues(row){
+ return Object.fromEntries(providerFields.map(key=>[key,
+  (row.quoteSource==='eastmoney'||(key==='speed'?row.speedEvidence:row.fieldEvidence?.[key])?.source==='eastmoney')&&finite(row[key])?row[key]:null]));
+}
+const comparisonFields=[...providerFields,'price','pct','preClose','high','low','open','amountYuan','volumeShares','turnover','floatCap','mktcap','priceBasis'];
 function comparableConflict(a,b){
  return comparisonFields.some(key=>a[key]!=null&&b[key]!=null&&a[key]!==b[key]);
 }
@@ -54,7 +62,7 @@ function comparableConflict(a,b){
 function comparisonWitnesses(first){
  const seen=new Map();
  function compare(row){
-  const values=quoteNumbers(row);
+  const values={...quoteNumbers(row),...providerValues(row)};
   for(const key of comparisonFields){
    const value=key==='priceBasis'?row.priceBasis:values[key];
    if(value==null)continue;
@@ -83,7 +91,7 @@ function latestQuote(rows,code,now,review){
   const pair=pairEvidence||(Array.isArray(chosen.quoteConflictEvidence)?chosen.quoteConflictEvidence:rows);
   review.observations=pair.filter(r=>r?.code===code&&r.quoteAt===chosen.quoteAt&&positive(r.price)&&
    rawDay(r.receivedAt)&&r.quoteAt<=r.receivedAt&&r.receivedAt<=now&&typeof r.quoteSource==='string')
-   .slice(0,2).map(r=>({...quoteNumbers(r),price:r.price,quoteAt:r.quoteAt,receivedAt:r.receivedAt,quoteSource:r.quoteSource,
+   .slice(0,2).map(r=>({...quoteNumbers(r),...providerValues(r),price:r.price,quoteAt:r.quoteAt,receivedAt:r.receivedAt,quoteSource:r.quoteSource,
     priceBasis:typeof r.priceBasis==='string'?r.priceBasis:null,quoteRecordId:quoteRecordId(r)}));
   const [a,b]=review.observations;
   review.conflictFields=a&&b?comparisonFields.filter(k=>a[k]!=null&&b[k]!=null&&a[k]!==b[k]):[];
@@ -197,7 +205,15 @@ function measureAt(row,history,now,session,withLevels,cutoff){
   turnoverMultiple:!halted?divide(data.turnover,mean(prior,5,'turnover')):null,
   status:ratio==null?'unavailable':close?'close':current?'intraday':'stale',reason
  };
- const result={...data,quoteRecordId:quoteRecordId(row),volRatio,volumeRatio:volRatio,volumeStats};
+ const priceRecordId=quoteRecordId(row);
+ const sourceFields={};
+ // Preserve separately named observations for detail inspection. Do not
+ // overwrite the original elapsed-volume formula or grant a current use.
+ if(valid&&priceRecordId)for(const key of ['speed','volumeRatio','fiveMinuteChangePct']){
+  const proof=require('./quote-observation-view').providerQuoteEvidence(row,key,now);
+  if(proof)sourceFields[key]={...proof,canNotify:false,canTrade:false};
+ }
+ const result={...data,quoteRecordId:priceRecordId,measuredAt:now,sourceFields,volRatio,volumeRatio:volRatio,volumeStats};
  if(withLevels){
   const basis=history?.adjust??history?.adjustment??history?.priceBasis;
   const aligned=valid&&!halted&&row.priceBasis==='unadjusted'&&basis==='qfq'&&positive(data.preClose)&&

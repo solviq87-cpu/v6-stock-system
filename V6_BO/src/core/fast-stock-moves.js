@@ -1,12 +1,33 @@
 'use strict';
 
 const {producerMs:TARGET_MS}=require('./refresh-cadence').REFRESH_LAYERS.focus;
-const {QUOTE_NOTIFY_MAX_AGE_MS,quoteUseEligibility}=require('./quote-observation-view');
+const {QUOTE_NOTIFY_MAX_AGE_MS,quoteUseEligibility,quoteRecordId}=require('./quote-observation-view');
 const {aShareCalendarDate}=require('./a-share-calendar');
 const WINDOW_MS=60000;
 const MIN_GAP_MS=5000;
 const THRESHOLD_PCT=1;
 const RECENT_MS=180000;
+
+// An exact one-minute return and a rise from a local low answer different
+// questions. Never time-scale a shorter move or substitute a daily return.
+// The existing window retains the two original receipts, not interpolations.
+function minuteSpeed(row,points,now,phase){
+ if((phase==='morning'&&new Date(now+28800000).toISOString().slice(11,19)>'11:30:00')||
+    !['morning','afternoon'].includes(phase)||row.priceBasis!=='unadjusted'||
+    phaseAt(row.quoteAt)!==phase||!quoteUseEligibility(row,now).canNotify)return null;
+ const base=points.find(p=>p.at===row.quoteAt-WINDOW_MS);
+ if(!base||base.basis!==row.priceBasis||phaseAt(base.at)!==phase||!base.recordId||
+    base.receivedAt>=row.receivedAt||base.receivedAt-base.at>QUOTE_NOTIFY_MAX_AGE_MS||
+    base.receivedAt<base.at||base.at>=row.quoteAt||!Number.isFinite(base.price)||base.price<=0)return null;
+ const recordId=quoteRecordId(row);
+ if(!recordId)return null;
+ const value=(row.price/base.price-1)*100;
+ if(!Number.isFinite(value))return null;
+ return {kind:'computed-60s',code:row.code,source:row.quoteSource,windowMs:WINDOW_MS,
+  baseAt:base.at,basePrice:base.price,baseReceivedAt:base.receivedAt,baseRecordId:base.recordId,
+  price:row.price,quoteAt:row.quoteAt,receivedAt:row.receivedAt,recordId,computedAt:now,
+  value,unit:'percent',priceBasis:row.priceBasis,canTrade:false,canNotify:false};
+}
 
 function phaseAt(at){
  const bj=new Date(at+28800000),m=bj.getUTCHours()*60+bj.getUTCMinutes();
@@ -22,7 +43,7 @@ function createFastStockMoves(){
  let day='',lastCheckedAt=null;
  function observe(codes,rows,now,{startedAt=now,failed=false,rejected:upstream=null,conflictTicks=[]}={}){
   const phase=phaseAt(now),tradeDate=aShareCalendarDate(now),observations=new Map(),seen=new Set(),duplicates=new Set();
-  const requested=new Set(codes),items=[];
+  const requested=new Set(codes),items=[],minuteSpeeds=[];
   // A regressed local clock cannot retain observations or counts from its future.
   if(day!==tradeDate||lastCheckedAt!==null&&now<lastCheckedAt){
    history.clear();recent.clear();sessions.clear();day=tradeDate;
@@ -81,7 +102,7 @@ function createFastStockMoves(){
    if(!agesBySource.has(quoteSource))agesBySource.set(quoteSource,[]);
    agesBySource.get(quoteSource).push(now-quoteAt);
    const recorded=history.get(code),latest=recorded?.points.at(-1);
-   const same=recorded?.tradeDate===tradeDate&&recorded.phase===phase&&recorded.source===quoteSource;
+   const same=recorded?.tradeDate===tradeDate&&recorded.phase===phase&&recorded.source===quoteSource&&recorded.basis===row.priceBasis;
    // A fresh-looking repeat cannot prove a new five-second quote. Require
    // both clocks to advance and the end quote itself to be within target.
    if(now-quoteAt>TARGET_MS)cadence.overAge++;
@@ -94,10 +115,12 @@ function createFastStockMoves(){
    // or missed symbol starts a new comparison window.
    let points=same&&(latest.at<quoteAt||latest.at===quoteAt&&latest.price===price)?recorded.points:[];
    points=points.filter(point=>quoteAt-point.at<=WINDOW_MS);
-   if(points.at(-1)?.at!==quoteAt)points.push({at:quoteAt,price});
+   if(points.at(-1)?.at!==quoteAt)points.push({at:quoteAt,price,basis:row.priceBasis,receivedAt:row.receivedAt,recordId:quoteRecordId(row)});
+   const speed=same&&latest.at===quoteAt?null:minuteSpeed(row,points,now,phase);
+   if(speed)minuteSpeeds.push(speed);
    const rawName=typeof row.name==='string'?row.name.trim():'';
    const name=rawName&&rawName!==code?rawName:(same?recorded.name:null);
-   history.set(code,{tradeDate,phase,source:quoteSource,points,name});
+   history.set(code,{tradeDate,phase,source:quoteSource,basis:row.priceBasis,points,name});
    // A drop early in the window can hide a short rebound if the oldest quote
    // is the only baseline. Use the lowest eligible quote; ties use the latest.
    let base=null;
@@ -136,7 +159,7 @@ function createFastStockMoves(){
    return {source,observed:ages.length,medianAgeMs:ages[Math.ceil(ages.length*0.5)-1],
     p95AgeMs:ages[Math.ceil(ages.length*0.95)-1]};
   });
-  return {tradeDate,phase,cadence:phase?cadence:null,checkedAt:now,requested:requested.size,observed:observations.size,comparable,
+  return {tradeDate,phase,minuteSpeeds,cadence:phase?cadence:null,checkedAt:now,requested:requested.size,observed:observations.size,comparable,
    count:items.length,items:items.slice(0,20),recentItems,sources,fetchMs:Math.max(0,now-startedAt),
    failed,sessionTotals:[...sessions.values()],windowSeconds:WINDOW_MS/1000,thresholdPct:THRESHOLD_PCT};
  }

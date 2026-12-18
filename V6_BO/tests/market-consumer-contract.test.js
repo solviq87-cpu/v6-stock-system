@@ -69,11 +69,12 @@ test('sector funds require causal timestamps and keep stale observations dated',
 });
 
 test('full-A EM uses its own f124 while price time never becomes funds time',()=>{
- const c=run(em,['normalizeStock','observedFlowNumber','batchQuoteAtPublication']);
- const input={f12:'000001',f14:'fixture',f2:9,f62:0,f184:0,f124:(now-1000)/1000};
+ const c=run(em,['orderSizeFields','normalizeStock','observedFlowNumber','batchQuoteAtPublication']);
+ const input={f12:'000001',f14:'fixture',f2:9,f62:0,f184:0,f66:-80,f72:80,f78:0,f84:'-',f10:2.3,f11:-0.21,f22:0.4,f124:(now-1000)/1000};
  const q=c.normalizeStock(input);
  assert.equal(q.quoteAt,now-1000);assert.equal(q.receivedAt,now);assert.equal(q.quoteSource,'eastmoney');
  assert.equal(q.canNotify,true);assert.equal(q.mainInflow,0);assert.equal(q.fundsSourceTimestamp,null);
+ assert.deepEqual([q.superNet,q.bigNet,q.midNet,q.smallNet,q.volumeRatio,q.fiveMinuteChangePct,q.speed],[-80,80,0,null,2.3,-0.21,0.4]);
  for(const at of [undefined,null,'-',[now/1000],Number.MAX_SAFE_INTEGER]){
   const r=c.normalizeStock({...input,f124:at});assert.equal(r.quoteAt,null);assert.equal(r.canNotify,false);
  }

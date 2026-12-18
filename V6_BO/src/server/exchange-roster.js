@@ -6,6 +6,8 @@ const {createHash}=require('node:crypto');
 const {quoteObservationView,quoteMeasureFields,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('../core/quote-observation-view');
 const dayAt=at=>new Date(at+28800000).toISOString().slice(0,10);
 const boards=new Set(['沪市主板','科创板','深市主板','创业板','北交所']);
+const verifiedRosterHashes=new Set();
+const MAX_VERIFIED_ROSTER_HASHES=16;
 
 function readRoster(root,day){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return null;
@@ -13,6 +15,7 @@ function readRoster(root,day){
   const file=path.join(root,day,'roster.json');
   if(fs.statSync(file).size>8_000_000)return null;
   const bytes=fs.readFileSync(file);
+  const sha256=createHash('sha256').update(bytes).digest('hex');
   const data=JSON.parse(bytes);
   if(data.schema!==1||data.day!==day||!Number.isSafeInteger(data.receivedAt)||dayAt(data.receivedAt)!==day)return null;
   const labels=new Set();
@@ -45,15 +48,35 @@ function readRoster(root,day){
    counts[fields[0]]=(counts[fields[0]]||0)+1;
   }
   if(Object.keys(counts).length!==boards.size)return null;
-  // Earlier local archives lack a membership digest. Replay their original
-  // exchange documents with the collector's offline parser before accepting them.
-  const digest=Object.hasOwn(data,'securitiesSha256')?data.securitiesSha256:
-   execFileSync(process.env.V6_MODEL_PYTHON||'python3',
-    ['-I','-B',path.join(__dirname,'../../scripts/exchange-roster.py'),root,'--verify-day',day],
-    {encoding:'utf8',timeout:15000,stdio:['ignore','pipe','ignore']}).trim();
   const members=[...codes].sort().map(code=>[code,data.securities[code]]);
-  if(createHash('sha256').update(JSON.stringify(members)).digest('hex')!==digest)return null;
-  return {day,receivedAt:data.receivedAt,codes,counts,listedDates,changes:data.changes||null,sha256:createHash('sha256').update(bytes).digest('hex')};
+  const digest=createHash('sha256').update(JSON.stringify(members)).digest('hex');
+  const hasDigest=Object.hasOwn(data,'securitiesSha256');
+  if(hasDigest&&data.securitiesSha256!==digest)return null;
+  // Minimal older manifests retain compatibility, with no claim of an exchange replay.
+  const simplified=hasDigest&&!Object.hasOwn(data,'excluded')&&data.sources.every(source=>
+   ['url','method','params'].every(key=>!Object.hasOwn(source,key)));
+  const identity={st:null,starSt:null,newListings:null,excludedDepositary:null,archiveCount:labels.size,verifiedMembership:false};
+  if(!simplified){
+   // The manifest digest alone cannot establish membership. Recheck source body
+   // hashes on every read and cache only successful replays of identical receipts.
+   if(!verifiedRosterHashes.has(sha256)){
+    const replay=execFileSync(process.env.V6_MODEL_PYTHON||'python3',
+     ['-I','-B',path.join(__dirname,'../../scripts/exchange-roster.py'),root,'--verify-day',day],
+     {encoding:'utf8',timeout:15000,stdio:['ignore','pipe','ignore']}).trim();
+    if(replay!==digest)return null;
+    verifiedRosterHashes.add(sha256);
+    if(verifiedRosterHashes.size>MAX_VERIFIED_ROSTER_HASHES)verifiedRosterHashes.delete(verifiedRosterHashes.values().next().value);
+   }
+   identity.st=0;identity.starSt=0;identity.newListings=0;
+   for(const [,fields] of members){
+    if(fields[1].startsWith('*ST'))identity.starSt++;
+    else if(fields[1].startsWith('ST'))identity.st++;
+    if(fields[2]===day)identity.newListings++;
+   }
+   identity.excludedDepositary=Array.isArray(data.excluded)?data.excluded.filter(([,reason])=>reason==='科创板存托凭证').length:null;
+   identity.verifiedMembership=true;
+  }
+  return {day,receivedAt:data.receivedAt,codes,counts,listedDates,changes:data.changes||null,sha256,identity};
  }catch{return null;}
 }
 
@@ -112,7 +135,8 @@ function quoteCounts(roster,rows,batchAt){
   if(byCode.has(row.code))conflicts.add(row.code);
   else byCode.set(row.code,row);
  }
- const totals={matched:byCode.size,absent:roster.codes.size-byCode.size,conflict:0,unknown:0,priorDay:0,dated:0,
+ const absentCodes=[...roster.codes].filter(code=>!byCode.has(code)).sort();
+ const totals={matched:byCode.size,absent:absentCodes.length,conflict:0,unknown:0,priorDay:0,dated:0,
   rising:0,falling:0,flat:0,changeUnknown:0};
  const times=[],sources=new Map();
  for(const [code,row] of byCode){
@@ -127,7 +151,7 @@ function quoteCounts(roster,rows,batchAt){
   if(!Number.isFinite(row.pct)||!Number.isFinite(row.volume)||!(row.volume>0)||row.suspended===true||row.halt===true||row.tradable===false)totals.changeUnknown++;
   else if(row.pct>0)totals.rising++;else if(row.pct<0)totals.falling++;else totals.flat++;
  }
- return {totals,times:times.sort((a,b)=>a-b),measurements:[...sources.values()]};
+ return {totals,absentCodes,times:times.sort((a,b)=>a-b),measurements:[...sources.values()]};
 }
 
 // One existing provider batch per acquisition. Remember failed identities so a
@@ -259,15 +283,17 @@ function createExchangeRoster(app){
   if(!roster||roster.receivedAt>now)return null;
   const delta=roster.changes;
   if(delta?.status==='differences-pending')return {day,receivedAt:roster.receivedAt,listed:null,reportedListed:roster.codes.size,
-   sha256:roster.sha256,changes:delta};
-  const result={day,receivedAt:roster.receivedAt,listed:roster.codes.size,changes:delta,byBoard:roster.counts,sha256:roster.sha256,announcements:readNotices(roster,now)};
+   sha256:roster.sha256,changes:delta,identity:{...roster.identity}};
+  const result={day,receivedAt:roster.receivedAt,listed:roster.codes.size,changes:delta,byBoard:roster.counts,sha256:roster.sha256,
+   identity:{...roster.identity},announcements:readNotices(roster,now)};
   if(!Array.isArray(rows)||!rows.length||!Number.isSafeInteger(batchAt)||batchAt>now||dayAt(batchAt)!==day)return result;
   if(cachedBatch?.rows!==rows||cachedBatch.at!==batchAt||cachedBatch.roster!==roster)
    cachedBatch={rows,at:batchAt,roster,...quoteCounts(roster,rows,batchAt)};
   const {times,totals}=cachedBatch;
   let lo=0,hi=times.length;
   while(lo<hi){const mid=(lo+hi)>>>1;if(times[mid]<now-15000)lo=mid+1;else hi=mid;}
-  return {...result,quotes:{...totals,measurements:structuredClone(cachedBatch.measurements),batchAt,evaluatedAt:now,within15s:times.length-lo,olderThan15s:lo}};
+  return {...result,quotes:{...totals,absentCodes:[...cachedBatch.absentCodes],measurements:structuredClone(cachedBatch.measurements),
+   batchAt,evaluatedAt:now,within15s:times.length-lo,olderThan15s:lo}};
  }
  return {forDay,refresh,display};
 }

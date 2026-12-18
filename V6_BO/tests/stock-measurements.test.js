@@ -434,3 +434,26 @@ test('a tick cannot turn an unknown share count into verified zero CNY or a posi
  assert.equal(observe({amountMethod:'market-cap-times-turnover-estimate'}).amountStatus,'estimate');
  assert.equal(observe({amountMethod:'market-cap-times-turnover-estimate'}).amountYuan,null);
 });
+
+test('source ratio and speed remain separate from the elapsed-volume formula and linked to the tick',()=>{
+ const a=observe({quoteSource:'eastmoney',high:10.3,low:9.8,open:10,speed:0,volumeRatio:9,fiveMinuteChangePct:-0.4});
+ assert.equal(a.amplitudePct,5);assert.equal(a.change,0.2);
+ assert.equal(a.sourceFields.volumeRatio.value,9);assert.notEqual(a.volumeRatio,9);
+ assert.equal(a.sourceFields.speed.field,'f22');assert.equal(a.sourceFields.speed.value,0);
+ assert.equal(a.sourceFields.fiveMinuteChangePct.field,'f11');
+ assert.equal(a.sourceFields.speed.priceRecordId,a.quoteRecordId);
+ assert.equal(a.sourceFields.speed.canNotify,false);
+ assert.equal(observe({low:10,high:10.1}).amplitudePct,null);
+ assert.equal(observe({low:10.2,high:10.2}).amplitudePct,0);
+ assert.deepEqual(observe({volumeRatio:3,speed:2,fiveMinuteChangePct:-1}).sourceFields,{});
+});
+
+test('stock detail isolates same-instant native speed, volume ratio and five-minute disagreements in either order',()=>{
+ const a={...stock,quoteSource:'eastmoney',speed:1,volumeRatio:3,fiveMinuteChangePct:0};
+ const b={...a,receivedAt:now+10,speed:-1,volumeRatio:4,fiveMinuteChangePct:1};
+ for(const pair of [[a,b],[b,a]]){
+  const review={};
+  assert.equal(latestQuote(pair,a.code,now+20,review),null);
+  assert.deepEqual(review.conflictFields,['speed','volumeRatio','fiveMinuteChangePct']);
+ }
+});

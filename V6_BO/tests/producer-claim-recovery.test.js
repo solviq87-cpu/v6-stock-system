@@ -7,6 +7,8 @@ function fixture({kind='pre',result=true,receipt=null,cap=true,rows=1,hour=10,go
  const deliveries=[],releases=[];let clock=now;
  class Clock extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}getHours(){return hour;}getMinutes(){return 0;}}
  const items=Array.from({length:rows},(_,i)=>({code:String(i+1).padStart(6,'0'),name:'隔离样本',price:10,pct:3,prob:80,ztP:20,ztBase:10,sector:'板块',reason:'原条件',secZT:3,leaderName:'龙头',leaderLb:2,startSignal:true,launchReady:true,ctx:{flowKind:'趋势中加仓'},source:'em',mainPct:2,mainInflow:1e7}));
+ for(const row of items)row.fundsProof={code:row.code,source:'eastmoney',mode:'vendor-order-size-estimate',unit:'CNY',analysisEligible:true,
+  analysisValue:row.mainInflow,quoteAt:now,receivedAt:now,tradeDate:'2026-11-13'};
  const c=vm.createContext({Date:Clock,Map,Set,console:{log(){},error(){}},S:{prePushed:new Map(items.map(x=>[x.code,prior])),bzPushed:new Map(items.map(x=>[x.code,prior])),bigMoneyPushed:new Map(items.map(x=>[x.code,prior])),bzLastPush:prior},
   _prePublished:{},_bmPublished:{},boardQuotePublicationCurrent:()=>true,bigMoneyBatchCurrent:()=>true,
   scanPreBreakout:async()=>items,scanBigMoney:async()=>items,isTradingTime:()=>true,inQuietHours:()=>false,
@@ -17,7 +19,7 @@ function fixture({kind='pre',result=true,receipt=null,cap=true,rows=1,hour=10,go
   BM_HOT_FACTOR_MIN:2,BM_PUSH_END_MIN:870,BIGMONEY_GAP_HOT:300000,BIGMONEY_GAP_NORMAL:900000,BIGMONEY_CARD_PER_ROUND:2,
   bigMoneyLastPush:{hot:prior,normal:prior},FLOW_WIN:'当日累计',probDef:()=>'',probTag:()=>'',pickLogic:()=>'',bmHist:()=>'',_govCfg:()=>1,
   pushAll:(...args)=>{deliveries.push(args);if(receipt)args[2].onReceipt?.(receipt);return result;}});
- vm.runInContext(fn('sendResultUnknown')+'\n'+fn('scanPrePush')+'\n'+fn('scanBigMoneyPush'),c);
+ vm.runInContext(fn('sendResultUnknown')+'\n'+fn('fundsObservationDay')+'\n'+fn('scanPrePush')+'\n'+fn('scanBigMoneyPush'),c);
  const bz=fn('computeBuZhang'),start=bz.indexOf('  try {\n    if (isTradingTime()');assert.ok(start>0,'actual original delivery block');
  vm.runInContext('async function runBuZhangDelivery(out){\n'+bz.slice(start),c);
  return {c,items,deliveries,releases,setNow:t=>{clock=t;},run:()=>kind==='pre'?c.scanPrePush():kind==='buzhang'?c.runBuZhangDelivery(items):c.scanBigMoneyPush(),map:()=>kind==='pre'?c.S.prePushed:kind==='buzhang'?c.S.bzPushed:c.S.bigMoneyPushed};
@@ -67,6 +69,13 @@ test('actual per-card big-money undo cannot release a different already queued s
 test('actual big-money cutoff returns only its unsent per-stock reservations',async()=>{
  const f=fixture({kind:'bigmoney',rows:2,hour:15});await f.run();assert.equal(f.deliveries.length,0);
  assert.deepEqual(f.releases,['gov:000001','gov:000002']);assert.equal(f.c.bigMoneyLastPush.normal,prior);
+});
+test('actual big-money delivery rejects receipt-only or expired evidence before reserving',async()=>{
+ const f=fixture({kind:'bigmoney',rows:2});
+ f.items[0].fundsProof={...f.items[0].fundsProof,analysisEligible:false,quoteAt:null};
+ f.items[1].fundsProof={...f.items[1].fundsProof,quoteAt:now-15001};
+ await f.run();assert.equal(f.deliveries.length,0);assert.deepEqual(f.releases,[]);
+ assert.equal(f.c.bigMoneyLastPush.normal,prior);
 });
 test('actual empty qualified BuZhang batch returns its one unused module reservation',async()=>{
  const f=fixture({kind:'buzhang',governor:false});await f.run();assert.equal(f.deliveries.length,0);assert.deepEqual(f.releases,['module']);

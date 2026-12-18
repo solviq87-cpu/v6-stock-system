@@ -363,4 +363,60 @@ function quoteRecordId(row){
  return require('node:crypto').createHash('sha256').update(JSON.stringify([row.code,row.quoteAt,row.receivedAt,
   row.quoteSource,row.priceBasis,row.price])).digest('hex');
 }
-module.exports={amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+// f22 is a provider observation, not the daily return, f11 or the local
+// one-minute low-to-current clue. A supplemental value must still identify
+// BOTH rows in this instant. A price grant cannot renew a stale speed.
+const providerQuoteSpecs=Object.freeze({
+ speed:['f22','percent'], volumeRatio:['f10','ratio'], fiveMinuteChangePct:['f11','percent']
+});
+// Validate archived receipts as archived. The live caller must recheck
+// quoteUseEligibility at consumption, never at the price receipt alone.
+function providerQuoteEvidence(row,key,now){
+ if(!Object.hasOwn(providerQuoteSpecs,key)||!validObservationTime(now)||!Number.isFinite(row?.[key])||
+    (key==='volumeRatio'&&row[key]<0)||row.receivedAt>now)return null;
+ const [field,unit]=providerQuoteSpecs[key];
+ if(row.fieldIssues?.[field])return null;
+ const priceRecordId=quoteRecordId(row);if(!priceRecordId)return null;
+ const proof=key==='speed'?row.speedEvidence:row.fieldEvidence?.[key];
+ const source='eastmoney',value=row[key],{code,price,quoteAt,priceBasis}=row;
+ let receivedAt=row.receivedAt,recordId=priceRecordId;
+ if(proof!=null){
+  if(proof.priceRecordId!==priceRecordId||proof.priceBasis!==priceBasis||proof.supplemented!==true||
+     !['eastmoney','tencent'].includes(row.quoteSource)||proof.kind!=='native'||proof.source!==source||
+     proof.field!==field||proof.unit!==unit||proof.code!==code||proof.price!==price||
+     proof.quoteAt!==quoteAt||proof.value!==value||proof.receivedAt>now||
+     proof.receivedAt<quoteAt||proof.receivedAt-quoteAt>QUOTE_NOTIFY_MAX_AGE_MS||
+     !Number.isSafeInteger(proof.receivedAt))return null;
+  receivedAt=proof.receivedAt;
+  recordId=quoteRecordId({code,price,priceBasis,quoteAt,receivedAt,quoteSource:source});
+  if(!recordId||proof.recordId!==recordId)return null;
+ }else if(row.quoteSource!==source||key==='speed'&&row.speedStatus!=null&&row.speedStatus!=='reported')return null;
+ return {kind:'native',field,unit,source,value,code,quoteAt,receivedAt,price,priceBasis,supplemented:!!proof,
+   windowMs:key==='fiveMinuteChangePct'?300000:null,recordId,priceRecordId};
+}
+function nativeSpeedEvidence(row,now){
+ return row&&quoteUseEligibility(row,now).canNotify?providerQuoteEvidence(row,'speed',now):null;
+}
+// Reuse only receipts from the already governed acquisition. No network
+// operation, new provider, inferred time, adjustment or eligibility grant.
+// Funds keep their own clock. A percentage / native speed has its own key.
+function supplementQuoteFields(row,other,now){
+ if(!row||!other||row.code!==other.code||row.price!==other.price||row.quoteAt!==other.quoteAt||
+   other.quoteSource!=='eastmoney'||!['tencent','eastmoney'].includes(row.quoteSource)||
+   !quoteUseEligibility(row,now).canNotify||!quoteUseEligibility(other,now).canNotify)return row;
+ const recordId=quoteRecordId(other),priceRecordId=quoteRecordId(row);
+ if(!recordId||!priceRecordId||require('./stock-measurements').comparisonWitnesses(row)(other))return row;
+ const keys=Object.keys(providerQuoteSpecs);
+ if(keys.some(key=>row[key]!=null&&other[key]!=null&&row[key]!==other[key]))return row;
+ let result=row;
+ for(const key of keys){
+  if(row[key]!=null||row.fieldIssues?.[providerQuoteSpecs[key][0]])continue;
+  const proof=providerQuoteEvidence(other,key,now);
+  if(!proof||proof.supplemented)continue;
+  const receipt={...proof,priceRecordId,supplemented:true};
+  result=key==='speed'?{...result,speed:proof.value,speedStatus:'supplemented',speedEvidence:receipt}:
+    {...result,[key]:proof.value,fieldEvidence:{...result.fieldEvidence,[key]:receipt}};
+ }
+ return result;
+}
+module.exports={supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

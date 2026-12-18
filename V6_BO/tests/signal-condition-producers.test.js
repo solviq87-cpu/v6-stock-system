@@ -166,10 +166,12 @@ test('actual A/B bigmoney selection freezes the same raw hot-factor and cutoff g
  for(const src of [withoutMetadata,source]){
   const {c}=sandbox(src);Object.assign(c,{BM_HOT_FACTOR_MIN:2,BM_PUSH_END_MIN:870,BIGMONEY_GAP_HOT:1000,BIGMONEY_GAP_NORMAL:1000,BIGMONEY_CARD_PER_ROUND:2,
    bigMoneyLastPush:{hot:0,normal:0},bmEarlyWin:()=>true,bmBucket:()=> 'cell',bmEmpBuckets:()=>({cell:{rate:60}})});
-  c.scanBigMoney=async()=>[stock({code:'000001',prob:70,ctx:{flowKind:'趋势中加仓'},heat:{hot:true},startSignal:true,launchReady:true}),stock({code:'000002',prob:71,ctx:{flowKind:'趋势中加仓'},heat:{hot:true},startSignal:true,launchReady:true})];
+  c.scanBigMoney=async()=>['000001','000002'].map((code,i)=>stock({code,prob:70+i,ctx:{flowKind:'趋势中加仓'},heat:{hot:true},startSignal:true,launchReady:true,
+   fundsProof:{code,source:'eastmoney',mode:'vendor-order-size-estimate',unit:'CNY',analysisEligible:true,
+    analysisValue:1e7,quoteAt:now-1000,receivedAt:now,tradeDate:'2026-11-13'}}));
   // This test stubs scanBigMoney's successful result, so bind it to the same fixture publication.
   c._bmPublished={rows:c.S.stocks,at:c.S.stocksAt,version:c.S.stocksVersion};
-  vm.runInContext(fn('bmHotFactors',src),c);
+  vm.runInContext(fn('bmHotFactors',src)+'\n'+fn('fundsObservationDay',src),c);
   const original=fn('scanBigMoneyPush',src),end=original.indexOf('  const srcTag =');assert.ok(end>0);
   vm.runInContext(original.slice(0,end)+'return fresh;\n}',c);outputs.push(await c.scanBigMoneyPush());
  }

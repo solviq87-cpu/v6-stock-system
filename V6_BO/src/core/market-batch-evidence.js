@@ -1,7 +1,7 @@
 'use strict';
 // Temporary work for one original market refresh. This object cannot publish
 // a universe, send alerts, archive results, change a clock or grant permission.
-const {quoteRecordId,quoteUseEligibility,quoteObservationView,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
+const {quoteRecordId,nativeSpeedEvidence,providerQuoteEvidence,fundsObservationView,quoteUseEligibility,quoteObservationView,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
 const {createOpportunityEvaluator}=require('../strategy/opportunity-observations');
 const {createRuleChecks}=require('./radar-rule-execution');
 const {PATTERNS}=require('./radar-pattern-execution');
@@ -23,6 +23,12 @@ function percentageRepair(a,b){
     a.quoteAt!==b.quoteAt||b.receivedAt<a.receivedAt||a.tradeDate!=null&&b.tradeDate!=null&&a.tradeDate!==b.tradeDate||
     ['tradable','suspended','halt'].some(key=>a[key]!==b[key]))return false;
  return !require('./stock-measurements').comparisonWitnesses(a)(b);
+}
+function provenSpeedRepair(previous,row,now){
+ if(!previous||previous.speed!=null||previous.fieldIssues?.f22||!Number.isFinite(row.speed)||
+    !identity.every(k=>k==='speed'||previous[k]===row[k]))return false;
+ const proof=nativeSpeedEvidence(row,now);
+ return proof?.supplemented===true&&proof.priceRecordId===quoteRecordId(previous);
 }
 function summarizeChecks(checks){
  const rows=checks?.patternChecks;
@@ -72,6 +78,68 @@ function priorSessionSummary(previous,current){
   absent:q.absent,outside:q.outside,conflict:q.conflict,
   primaryAbsent:earlier.sourceComparison?.absent??earlier.primaryAbsent??null};
 }
+// One same-roster denominator. Missing raw fields, rejected values and an
+// expired price are different failures. No active requests or raw quote logs.
+function speedCoverage(groups,roster,at,disputed=new Set()){
+ const {quoteNumbers}=require('./stock-measurements');
+ const providers=new Map(),missingFields={price:0,open:0,high:0,low:0,mktcap:0,change:0,amplitudePct:0,
+   superNet:0,bigNet:0,midNet:0,smallNet:0,speed:0,pct:0,amount:0,turnover:0,floatCap:0,volume:0,
+   preClose:0,mainInflow:0,mainPct:0,volumeRatio:0,fiveMinuteChangePct:0};
+ const result={expected:roster.codes.size,received:0,sourceReported:0,sourceUsable:0,expired:0,
+  computed:0,backup:0,usable:0,missing:null,providers:[],missingFields};
+ const fieldNames=Object.keys(missingFields);
+ result.byField=Object.fromEntries(fieldNames.map(k=>[k,{valid:0,zero:0,invalid:0,missing:0,usable:0,supplemented:0}]));
+ const funds=new Set(['mainInflow','mainPct','superNet','bigNet','midNet','smallNet']);
+ for(const code of roster.codes){
+  const row=groups.get(code);
+  if(!row||row.code!==code)continue;
+  const source=['eastmoney','tencent','sina'].includes(row.quoteSource)?row.quoteSource:'other';
+  if(!providers.has(source))providers.set(source,{source,received:0,reported:0,usable:0,noField:0,invalid:0,expired:0,blocked:0,supplemented:0});
+  const p=providers.get(source);
+  p.received++;result.received++;
+  const m=quoteNumbers(row),fresh=!disputed.has(code)&&quoteUseEligibility(row,at).canNotify&&
+    aShareCalendarDate(row.quoteAt)===roster.day;
+  const validFunds=fresh&&row.fundsMethod==='vendor-order-size-estimate'&&
+   row.fundsSource==='eastmoney'&&row.fundsSourceTimestamp===row.quoteAt&&fundsObservationView(row,at).analysisEligible===true;
+  for(const key of fieldNames){
+   const f=result.byField[key];
+   const v=key==='volume'?m.volumeShares:key==='amount'?m.amountYuan:
+    key==='volumeRatio'&&row[key]<0?null:Object.hasOwn(m,key)?m[key]:row[key];
+   if(!Number.isFinite(v)){
+    missingFields[key]++;
+    if(row[key]!=null||key==='speed'&&row.fieldIssues?.f22||key==='volumeRatio'&&row.fieldIssues?.f10||
+       key==='fiveMinuteChangePct'&&row.fieldIssues?.f11)f.invalid++;else f.missing++;
+    continue;
+   }
+   f.valid++;if(v===0)f.zero++;
+   if(key==='speed')continue;
+   if((key==='volumeRatio'||key==='fiveMinuteChangePct')&&!providerQuoteEvidence(row,key,at))continue;
+   if(funds.has(key)?validFunds:fresh){
+    f.usable++;
+    if(row.fieldEvidence?.[key])f.supplemented++;
+   }
+  }
+  if(!Number.isFinite(row.speed)){
+   if(row.fieldIssues?.f22||row.speedStatus==='invalid'||row.speed!=null)p.invalid++;
+   else p.noField++;
+   continue;
+  }
+  result.sourceReported++;p.reported++;
+  if(disputed.has(code)){p.blocked++;continue;}
+  if(Number.isSafeInteger(row.quoteAt)&&row.quoteAt>0&&at-row.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS){
+   p.expired++;result.expired++;continue;
+  }
+  const proof=nativeSpeedEvidence(row,at);
+  if(!proof||aShareCalendarDate(proof.quoteAt)!==roster.day){p.blocked++;continue;}
+  p.usable++;result.sourceUsable++;
+  result.byField.speed.usable++;
+  if(proof.supplemented){p.supplemented++;result.byField.speed.supplemented++;}
+  if(proof.source!=='eastmoney')result.backup++;
+ }
+ result.providers=[...providers.values()];result.usable=result.sourceUsable+result.computed;
+ result.missing=result.expected-result.usable;
+ return result;
+}
 function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,candidates,prior,movement,sessionAt}){
  const staged=new Map(),startedAt=clock();
  let batches=0,errors=0,firstReceivedAt=null,lastReceivedAt=null;
@@ -119,7 +187,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     if(staged.has(q.code)){
       const previous=staged.get(q.code);
       if(q.quoteAt<previous.quoteAt)continue;
-      if(q.quoteAt===previous.quoteAt&&!percentageRepair(previous.q,q)){
+      if(q.quoteAt===previous.quoteAt&&!percentageRepair(previous.q,q)&&!provenSpeedRepair(previous.q,q,clock())){
        // Retain the disputed source clock. Only a strictly newer tick
        // can start a fresh evaluation within this acquisition.
        if(!repeatedDelivery(q,previous.q))staged.set(q.code,{quoteAt:q.quoteAt,disputed:true});
@@ -266,6 +334,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    session.sameSessionFresh=0;
    if(primary)session.backupInSession=0;
   }
+  const disputedSpeeds=new Set();
   const inputs=result.baseInputs=result.listings?{sameRound:0,complete:0,missingSpeed:0}:null;
   const {completeDiscoveryFields}=require('./monitor-capacity');
   const conflict=q=>q&&(q.sourceConflict===true||q.quoteSourceConflict===true||q.conflict===true||
@@ -282,13 +351,14 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     row.quoteAt>q.quoteAt&&row.receivedAt>=row.quoteAt&&row.receivedAt<=at&&validAt(row,at);
    const disputed=conflict(row)||(conflict(first)&&!newerThan(first))||
     (priorStage?.disputed&&!newerThan(priorStage));
+   if(scoped&&disputed)disputedSpeeds.add(code);
    if(scoped&&!disputed&&Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&
       Number.isSafeInteger(row.receivedAt)&&row.receivedAt>=startedAt&&row.receivedAt<=at&&
       row.quoteAt<=row.receivedAt&&aShareCalendarDate(row.quoteAt)===day&&
       (!row.tradeDate||row.tradeDate===day)&&Number.isFinite(row.price)&&row.price>0&&row.quoteSource){
     inputs.sameRound++;
     if(!Number.isFinite(row.speed))inputs.missingSpeed++;
-    if(completeDiscoveryFields(row))inputs.complete++;
+    if(completeDiscoveryFields(row,at))inputs.complete++;
    }
    let rescued=false;
    if(primary){
@@ -411,6 +481,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    previous.listings.expected===result.listings.expected&&previous.snapshotVersion!==version&&
    Number.isSafeInteger(previous.publishedAt)&&previous.publishedAt>0&&previous.publishedAt<=startedAt&&
    aShareCalendarDate(previous.publishedAt)===day;
+  result.speedCoverage=bound?speedCoverage(groups,roster,at,disputedSpeeds):null;
   const baseMs=REFRESH_LAYERS.allMarket.producerMs;
   result.cadence={baseMs,focusMs:REFRESH_LAYERS.focus.producerMs,focusMaxGapMs:REFRESH_LAYERS.focus.maxGapMs,
    instantMaxAgeMs:QUOTE_NOTIFY_MAX_AGE_MS,elapsedMs:elapsed,publicationGapMs:comparable?at-previous.publishedAt:null,
@@ -422,4 +493,4 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
  }
  return {onPrimary,onBatch,finish:()=>pending,commit};
 }
-module.exports={createMarketBatchEvidence};
+module.exports={createMarketBatchEvidence,speedCoverage};

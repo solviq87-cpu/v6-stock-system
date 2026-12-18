@@ -518,3 +518,55 @@ test('a disabled evaluator, a blocked quote and an actual read are distinct batc
   assert.equal(t.strategyReadAt,mode==='read'?at:null);
  }
 });
+
+test('a native observation can fill only a matching missing field, never the price, daily return or source clock',()=>{
+ const {supplementQuoteFields,nativeSpeedEvidence,quoteRecordId}=require('../src/core/quote-observation-view');
+ const first=quote('600000',{speed:null,speedStatus:'no-verified-field'});
+ const second=quote('600000',{speed:0,quoteSource:'eastmoney',volumeRatio:1.5,fiveMinuteChangePct:-1,receivedAt:at+30});
+ const joined=supplementQuoteFields(first,second,at+50);
+ assert.equal(first.speed,null);assert.equal(joined.speed,0);
+ assert.equal(joined.volumeRatio,1.5);assert.equal(joined.fiveMinuteChangePct,-1);
+ assert.equal(joined.fieldEvidence.volumeRatio.field,'f10');
+ assert.equal(joined.fieldEvidence.fiveMinuteChangePct.field,'f11');
+ assert.equal(joined.quoteSource,'tencent');assert.equal(joined.receivedAt,at);
+ assert.equal(joined.speedEvidence.recordId,quoteRecordId(second));
+ assert.equal(nativeSpeedEvidence(joined,at+15000).priceRecordId,quoteRecordId(first));
+ assert.equal(nativeSpeedEvidence(joined,at+15001),null);
+ for(const patch of [{speed:1},{receivedAt:at+5},{speedEvidence:{...joined.speedEvidence,priceBasis:'qfq'}},
+  {speedEvidence:{...joined.speedEvidence,receivedAt:at+40}}])assert.equal(nativeSpeedEvidence({...joined,...patch},at+50),null);
+ for(const patch of [{code:'600001'},{quoteSource:'sina'},{price:11},{quoteAt:at-1},{priceBasis:'qfq'},
+  {volumeUnit:'shares'},{pct:1},{tradeDate:'2026-11-13'},{sourceConflict:true},{canNotify:false},{receivedAt:at+51}])
+  assert.strictEqual(supplementQuoteFields(first,{...second,...patch},at+50),first);
+ assert.strictEqual(supplementQuoteFields(first,second,at+15001),first);
+});
+test('one roster reports usable, missing, invalid, zero, expired and conflicted fields on separate denominators',()=>{
+ const {speedCoverage}=require('../src/core/market-batch-evidence');
+ const rows=[quote('600000',{speed:0,quoteSource:'eastmoney',low:10,high:10,open:10,mainInflow:0}),
+  quote('600001',{open:0,speed:null}),quote('600002',{speed:3,quoteAt:at-15001,quoteSource:'eastmoney'}),
+  quote('600003',{speed:1,quoteSource:'eastmoney'}),quote('600004',{speed:null,fieldIssues:{f22:'string'}})];
+ const r=speedCoverage(new Map(rows.map(x=>[x.code,x])),{codes:new Set([...rows.map(x=>x.code),'600006']),day:'2026-11-16'},at,new Set(['600003']));
+ assert.deepEqual([r.expected,r.received,r.sourceReported,r.expired,r.usable,r.missing],[6,5,3,1,1,5]);
+ assert.equal(r.byField.speed.invalid,1);assert.equal(r.byField.speed.zero,1);assert.equal(r.byField.open.invalid,1);
+ assert.equal(r.byField.amplitudePct.zero,1);assert.equal(r.byField.mainInflow.usable,0);
+ assert.equal(r.byField.mainInflow.zero,1);assert.equal(r.byField.change.usable,3);
+ for(const f of Object.values(r.byField))assert.equal(f.valid+f.missing+f.invalid,r.received);
+});
+
+test('late same-tick field repair refreshes the evaluation only with the original price ID and both receipts',async()=>{
+ const {supplementQuoteFields}=require('../src/core/quote-observation-view');
+ const first=quote('600000',{speed:null}),em=quote('600000',{quoteSource:'eastmoney',speed:1,volumeRatio:2,receivedAt:at+20});
+ const roster={day:'2026-11-16',codes:new Set([first.code]),receivedAt:at-20,sha256:'d'.repeat(64)};
+ for(const valid of [true,false]){
+  let t=at;
+  const w=stage({clock:()=>t,sessionAt:()=>({day:'20261116',openDay:true})});
+  await w.onBatch([first]);await w.finish();t+=30;
+  const q=supplementQuoteFields(first,em,t);
+  if(!valid){q.speedEvidence.priceRecordId='0'.repeat(64);q.fieldEvidence.volumeRatio.priceRecordId='0'.repeat(64);}
+  await w.onBatch([q]);await w.finish();
+  const r=w.commit([q],version,t,roster).result;
+  assert.equal(r.assessedInBatches,Number(valid));assert.equal(r.baseInputs.complete,Number(valid));
+  assert.equal(r.speedCoverage.byField.volumeRatio.usable,Number(valid));
+  assert.equal(r.speedCoverage.usable,Number(valid));
+  assert.equal(r.speedCoverage.byField.speed.supplemented,Number(valid));
+ }
+});

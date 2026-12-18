@@ -7112,7 +7112,9 @@ const observeFastStockMoves = require('./src/core/fast-stock-moves').createFastS
 const observeMarketFastStockMoves = require('./src/core/fast-stock-moves').createFastStockMoves();
 function publishFastStockMoves(plan, rows, now, timing) {
   const moves = observeFastStockMoves(plan.codes, rows, now, timing);
-  const marketMoves = observeMarketFastStockMoves(plan.marketCodes, rows, now, timing);
+  const marketMoves = observeMarketFastStockMoves([...plan.marketCodes,...(plan.speedCodes||[])], rows, now, timing);
+  marketMoves.speedRecovered=plan.speedRecovered??0;
+  marketMoves.speedProbes=(plan.speedCodes?.length??0)+marketMoves.speedRecovered;
   if (moves.phase) {
     S.fastStockMoves = {...moves, watchRequested:plan.watchRequested, watchTotal:plan.watchTotal};
     S.marketFastStockMoves = marketMoves;
@@ -7306,9 +7308,17 @@ async function tick() {
     catch { /* A damaged optional watch must not stop the holding patrol. */ }
     let personal=[];
     const owner=typeof HD!=='undefined'&&HD?.reserveFocus&&HD.collectFocus?HD:null;
+    const focusRoster=typeof exchangeRoster!=='undefined'&&typeof isContinuousTrading==='function'&&
+      isContinuousTrading()&&typeof isReplica==='function'&&!isReplica()&&
+      S.marketAcquisition?.captureSession?.status==='continuous'&&S.marketAcquisition?.listings?.day&&
+      S.marketAcquisition.snapshotVersion===S.stocksVersion&&S.marketAcquisition.listings.day===aShareCalendarDate()
+       ?exchangeRoster.forDay(S.marketAcquisition.listings.day):null;
     const plan = monitorPlan(PAPER, S.candidatePool, S.sectors, S.loop.monitorNextOffset, watch, {
       rows:S.stocks,receivedAt:S.stocksAt,now:Date.now(),afterCode:S.loop.monitorDiscoveryCursor,
       signals:S.signals,observations:_radarPublicObservations,
+      enableSpeedObservation:focusRoster?.identity?.verifiedMembership===true&&focusRoster.receivedAt<=S.stocksAt&&
+        focusRoster.sha256===S.marketAcquisition.rosterSha256&&focusRoster.codes.size===S.marketAcquisition.listings.expected,
+      rosterCodes:focusRoster?.codes,
       reserveFocus:(occupied,seats)=>{
         personal=owner?owner.reserveFocus(occupied,seats):[];
         return personal.length;
@@ -7347,8 +7357,18 @@ async function tick() {
     }
     S.loop.monitor = monitorCoverage(plan, snaps, Date.now(), 'observed', PAPER);
     const now = Date.now();
+    if(plan.speedCodes?.length&&isContinuousTrading()&&!isReplica()&&
+        exchangeRoster.forDay(aShareCalendarDate(now))?.sha256===focusRoster.sha256){
+      const recovered=require('./src/core/monitor-capacity').recoveredSpeedCodes(plan,snaps,now);
+      for(const code of recovered){
+        requestedCodes.add(code);plan.strategyCodes.push(code);plan.marketCodes.push(code);
+      }
+      plan.speedCodes=plan.speedCodes.filter(code=>!requestedCodes.has(code));
+      plan.speedRecovered=recovered.length;
+    }
     publishFastStockMoves(plan, snaps, now, {startedAt,rejected,conflictTicks});
-    const watchQuotes=snaps;
+    const transportOnly=new Set(plan.speedCodes||[]);
+    const watchQuotes=transportOnly.size?snaps.filter(q=>!transportOnly.has(q.code)):snaps;
     // Watch-only quotes cannot alter the price table, strategy or paper inputs.
     snaps = snaps.filter(row => requestedCodes.has(row.code));
     // An omitted stock is an observation gap, even when other stocks succeeded.
@@ -7381,6 +7401,9 @@ async function tick() {
       // 记录资金轨迹（保留10分钟）
       const h = S.inflowHistory.get(s.code) || [];
       const observation = fundsHistoryObservation(s, now);
+      const originalFunds = observation.fundsSourceTimestamp !== null &&
+        observation.fundsMethod === 'vendor-order-size-estimate' && fundsHistoryValid(observation);
+      const mainPct = originalFunds ? fundsNumber(s.mainPct) : null;
       if (h.length && !fundsHistoryContinuous(h[h.length - 1], observation)) h.length = 0;
       h.push(observation);
       while (h.length && now - h[0].t > 10 * 60 * 1000) h.shift();
@@ -7388,7 +7411,7 @@ async function tick() {
 
       if (h.length >= 12) {
         // Twelve normal 5-second samples span 55s. Slow/rapid batches cannot masquerade as one minute.
-        const delta = fundsWindowDelta(h, 12, { minSpanMs: 45000, maxSpanMs: 75000 });
+        const delta = originalFunds ? fundsWindowDelta(h, 12, { minSpanMs: 45000, maxSpanMs: 75000 }) : null;
         // 用户总开关：资金做多意愿强烈 = 个股主力净流入为正 且 盘中留存未转流出
         const bullishIntent = delta !== null && fundsNumber(s.mainInflow) !== null && s.mainInflow > 0 && delta >= 0;
         const streakMin = countStreak(h);
@@ -7397,7 +7420,7 @@ async function tick() {
         const gap = numGapRaw(s.code, s.name, s.pct); // 取不到为 null，下面门槛显式排除
         const prob = strategies.run(()=>A.limitUpProbability({
           score: numNeutral('score', poolItem ? poolItem.score : null),
-          mainPct: numNeutral('mainPct', s.mainPct),
+          mainPct: numNeutral('mainPct', mainPct),
           profitRatio: numNeutral('profitRatio', poolItem ? poolItem.profitRatio : null),
           zt90: numNeutral('zt90', poolItem ? poolItem.zt90 : null),
           sectorZT: ztInSector, gap: numNeutral('gap', gap),
@@ -7437,7 +7460,7 @@ async function tick() {
         //    涨幅确认从 >2% 降到 >0%（转正即可，水下被拉起时涨幅还小）；主力净占比从 >3% 降到 >1%；
         //    大单绝对额 0.0005→0.0003 流通盘（让中盘股也能触发）。仍受每日名额/冷却/每只上限约束防刷屏。
         const fastIn = bullishIntent && delta > Math.max(3e6, s.floatCap * 0.0003) && s.pct > 0; // 1分钟大单快速流入（做多意愿强+已转正）
-        if (fastIn && s.mainPct > 1) {
+        if (fastIn && mainPct !== null && mainPct > 1) {
           alerts.push({
             ...reviewSnapshotFields(s), originalQuote:Object.freeze({...s}),
             type: '大单快速流入', code: s.code, name: s.name,
@@ -7459,7 +7482,7 @@ async function tick() {
       const k = S.klines.get(s.code);
       // ⛔ 同上：原写 `s.pct < A.limitPctOf(...) - 0.25`（容差 0.25 是这一路自己的松紧要求，保留），
       //   但限幅规则与新股无限制期必须走同一个入口。
-      if (k && k.rows && k.rows.length >= 25 && (s.mainInflow || 0) > 0 && !A.isNearLimitUp(s.code, s.name, s.pct, 0.25)) {
+      if (k && k.rows && k.rows.length >= 25 && originalFunds && s.mainInflow > 0 && !A.isNearLimitUp(s.code, s.name, s.pct, 0.25)) {
         const tr = strategies.run(()=>A.trendCheck({ rows: k.rows, fundDays: require('./src/core/fund-history-cache').trendFundWindow(S.fundDays.get(s.code),s,k.rows), price: s.price }));
         if (tr) {
           const ts = S.trendState.get(s.code) || { belowMa5: !tr.aboveMa5, aboveTicks: 0, belowHigh: !tr.brokeHigh, highTicks: 0, firedMa5: false, firedHigh: false };
@@ -7502,21 +7525,22 @@ async function tick() {
         // ⛔ 2026-10-09 fu 轮：孤狼不推过严 —— 盘中出网断致 ztPool=0 时 secZT 恒0，所有涨停被静默吞掉；
         //    用户投诉「拉涨停那么多为什么不推送」。改为：仅当「无板块效应 且 主力净占比<3%（无资金背书）」才跳过；
         //    有板块梯队 / 有资金抢筹的涨停一律推送（封板是既成事实，值得播报）。
-        if (secZT < 2 && (s.mainPct || 0) < 3) { console.log(`[zt] 孤狼涨停跳过 ${s.name}(${s.code}) secZT=${secZT} mainPct=${s.mainPct}`); continue; }
+        const fundsSupport = mainPct !== null && mainPct >= 3;
+        if (secZT < 2 && !fundsSupport) { console.log(`[zt] 孤狼涨停跳过 ${s.name}(${s.code}) secZT=${secZT} mainPct=${mainPct}`); continue; }
         const _bad = newsWarnsCode(s.code);
         alerts.push({
             ...reviewSnapshotFields(s), originalQuote:Object.freeze({...s}),
           type: '涨停', code: s.code, name: s.name,
           price: s.price, pct: s.pct, prob: null, probKind:'unknown',eventTarget:null,riseEventTarget:null,sector: sec,
-          mainPct: s.mainPct, fastInDelta: '',
+          mainPct, fastInDelta: '',
           riseProb: null, // 已封板，不再谈上涨概率；关键风险是炸板
           conditionEvidence:[signalCondition('limit-price','触及涨停区间',s.pct,A.limitPctOf(s.code,s.name)-0.25,'>=',now),
-            signalCondition('sector-or-flow','板块梯队或资金背书',secZT>=2||s.mainPct>=3?1:0,1,'>=',now)],
-          ruleInputs:{sectorCount:secZT,mainPct:s.mainPct,limitPct:A.limitPctOf(s.code,s.name),tolerance:0.25},
-          logic: `封板：触及涨停价 + 板块【${sec}】(${secZT}只涨停) + 供应商大单净占比${Number.isFinite(s.mainPct)?s.mainPct.toFixed(1)+'%':'待核验'}`,
+            signalCondition('sector-or-flow','板块梯队或资金背书',secZT>=2||fundsSupport?1:0,1,'>=',now)],
+          ruleInputs:{sectorCount:secZT,mainPct,limitPct:A.limitPctOf(s.code,s.name),tolerance:0.25},
+          logic: `封板：触及涨停价 + 板块【${sec}】(${secZT}只涨停) + 供应商大单净占比${mainPct===null?'待核验':mainPct.toFixed(1)+'%'}`,
           risk: `炸板风险（封单不牢会被打开，追高易被套）${_bad ? ' | 负面资讯线索（原避险流程，未独立核实）' : ''}`,
           stopRef: stopRefOf(s),invalidWhen:'价格离开原涨停容差区间，或原板块梯队和资金背书同时不再成立时，本次封板观察依据失效。',
-          msg: `【涨停】${s.name}(${s.code}) 封板！板块:${sec}(${secZT}只涨停) 供应商大单净占比${Number.isFinite(s.mainPct)?s.mainPct.toFixed(1)+'%':'待核验'}`
+          msg: `【涨停】${s.name}(${s.code}) 封板！板块:${sec}(${secZT}只涨停) 供应商大单净占比${mainPct===null?'待核验':mainPct.toFixed(1)+'%'}`
         });
       }
     }
@@ -7919,7 +7943,7 @@ async function scanBigMoneyInner() {
   let base = (publication.rows || []).filter(s =>
     s.price > 0 && !A.isJunkName(s.name) && !s.code.startsWith('30') && !s.code.startsWith('68') &&
     s.pct > 0 && s.pct < 8 && !capTooSmall(s)
-  );
+  ).map(s => ({...s}));
   // ⛔ 只有【行情源真的有数据】才把池清成空；数据源没回来时保留上一次结果（见 marketReady 注释）
   if (!base.length) {
     // ⛔ dm 轮：行情源没回来 → 必须明说「沿用上一次」，不能只在日志里说（面板以前 0 处提及）
@@ -7928,7 +7952,8 @@ async function scanBigMoneyInner() {
     return [];
   }
   // 备用快照源（新浪/腾讯）不带主力资金字段 → 先用东财 push2 给"交投最活跃头部"补齐，再扫描
-  const hasFlow = base.filter(s => fundsNumber(s.mainPct) !== null).length > base.length * 0.3;
+  const completeFlow = s => fundsNumber(s.mainInflow) !== null && fundsNumber(s.mainPct) !== null;
+  const hasFlow = base.filter(completeFlow).length > base.length * 0.3;
   let fundsSupplement = null;
   if (!hasFlow) {
     const top = [...base].sort((a, b) => (b.amount || 0) - (a.amount || 0)).slice(0, 700);
@@ -7941,6 +7966,7 @@ async function scanBigMoneyInner() {
       let n = 0;
       for (const s of top) {
         const f = fm.get(s.code); if (!f) continue;
+        if (completeFlow(s) && (!Number.isFinite(f.today) || !Number.isFinite(f.pct))) continue;
         applyObservedFunds(s, f);
         if (fundsNumber(f.today) !== null && fundsNumber(f.pct) !== null) n++;
       }
@@ -7954,26 +7980,31 @@ async function scanBigMoneyInner() {
     base = top;
   }
   // 数据源三级保障：① 东财主力资金流 → ② 同花顺外盘/内盘（主动净买）→ ③ 纯量价代理
-  let source = base.filter(s => fundsNumber(s.mainPct) !== null).length > 0 ? 'em' : 'none';
+  let source = base.some(completeFlow) ? 'em' : 'none';
   let ths = null;
   if (source === 'none') {
     const cand = [...base].sort((a, b) => (b.amount || 0) - (a.amount || 0)).slice(0, THS_ACTIVE_SCAN_MAX);
     try {
       ths = await em.fetchThsActiveBatch(cand.map(s => s.code));
       const receivedAt = Date.now();
-      for (const [code, row] of ths) if (!currentThsSnapshot(row, receivedAt)) ths.delete(code);
+      for (const [code, row] of ths) {
+        if (row?.code !== code || !currentThsSnapshot(row, receivedAt) ||
+            !Number.isSafeInteger(row.retrievedAt) || row.retrievedAt < row.providerUpdatedAt || row.retrievedAt > receivedAt) ths.delete(code);
+      }
       if (ths.size) source = 'ths';
       console.log(`[bigmoney] 同花顺外盘/内盘补齐主动买盘 ${ths.size}/${cand.length} 只`);
     } catch (e) { console.error('[bigmoney] 同花顺兜底失败:', e.message); }
     requireCurrent();
   }
-  const enrich = (src, mpOverride, miOverride) => s => {
+  const enrich = (src, mpOverride, miOverride, activeReceipt = null) => s => {
     // 涨停概率（与后排蓄势同一套模型），供"大单流入→可能涨停"实时推送判定
     const poolItem = S.candidatePool.find(c => c.code === s.code);
     const gapToLimit = numGapRaw(s.code, s.name, s.pct); // 面板/文案用：取不到是 null（显示 '-'），不编数
-    const mp = mpOverride == null ? fundsNumber(s.mainPct) : fundsNumber(mpOverride);
-    const mi = miOverride == null ? fundsNumber(s.mainInflow) : fundsNumber(miOverride);
-    const prob = +calibratedProb(A.limitUpProbability({
+    const mp = src === 'em' ? fundsNumber(mpOverride) : null;
+    const mi = src === 'em' ? fundsNumber(miOverride) : null;
+    const fundsProof = src === 'em' ? Object.freeze({code:s.code,
+      ...require('./src/core/quote-observation-view').fundsObservationView(s, Date.now())}) : null;
+    const prob = activeReceipt ? null : +calibratedProb(A.limitUpProbability({
       score: numNeutral('score', poolItem ? poolItem.score : null),
       mainPct: numNeutral('mainPct', mp),
       profitRatio: numNeutral('profitRatio', poolItem ? poolItem.profitRatio : null),
@@ -7985,13 +8016,16 @@ async function scanBigMoneyInner() {
       ...reviewSnapshotFields(s),
       code: s.code, name: s.name, price: s.price, pct: +(+s.pct).toFixed(2),
       mainPct: fundsRounded(mp, 1), mainInflow: fundsRounded(mi),
+      ...(activeReceipt ? {activeNetAmt: miOverride, activePct: mpOverride,
+        providerUpdatedAt: activeReceipt.providerUpdatedAt, providerTradeDate: activeReceipt.providerTradeDate,
+        retrievedAt: activeReceipt.retrievedAt, sourceTimestamp: null} : {}),
       // 买卖两侧都要摊开：以前只给一个净额，用户问"也有流出啊到底谁多"时答不上来
-      superNet: fundsRounded(s.superNet), bigNet: fundsRounded(s.bigNet),
-      midNet: fundsRounded(s.midNet), smallNet: fundsRounded(s.smallNet),
-      flow: (() => { try { return em.flowBalance(s); } catch { return null; } })(),
+      superNet: src === 'em' ? fundsRounded(s.superNet) : null, bigNet: src === 'em' ? fundsRounded(s.bigNet) : null,
+      midNet: src === 'em' ? fundsRounded(s.midNet) : null, smallNet: src === 'em' ? fundsRounded(s.smallNet) : null,
+      flow: (() => { try { return src === 'em' ? em.flowBalance(s) : null; } catch { return null; } })(),
       sector: sectorOfStock(s), prob, gapToLimit,
-      source, proxy: src !== 'em',
-      turnover: s.turnover || 0, speed: s.speed || 0,
+      source, proxy: src !== 'em', fundsProof,
+      turnover: fundsNumber(s.turnover), speed: fundsNumber(s.speed),
       // 位置与板块冷热（2026-09-30 新增）：ctx 由 enrichBigMoney 拿到 K 线后回填，
       // 这里先占位，排序阶段按"无数据=中性 0.7"处理，绝不因为缺 K 线就把票判死。
       ctx: null, bmScore: null,
@@ -8005,37 +8039,39 @@ async function scanBigMoneyInner() {
     // ①② 走同一套"净占比严格大于门槛 且 净额>0"的判定
     const thr = source === 'ths' ? _govCfg('activePctThreshold') : th;
     const rows = source === 'ths'
-      ? base.map(s => { const f = ths.get(s.code); return f ? { s, mp: f.activePct, mi: f.netAmt } : null; }).filter(Boolean)
-      : base.map(s => ({ s, mp: s.mainPct || 0, mi: s.mainInflow || 0 }));
+      ? base.map(s => { const f = ths.get(s.code); return f ? { s, mp: fundsNumber(f.activePct), mi: fundsNumber(f.netAmt), activeReceipt: f } : null; }).filter(Boolean)
+      : base.map(s => ({ s, mp: fundsNumber(s.mainPct), mi: fundsNumber(s.mainInflow) }));
     // 严格大于：设6%即必须"超过6%"，正好卡在6.0%的不入选
     // ⚠️ 先多取 20 只：排序不再"纯按主力净占比降序"，而是拿 K 线判完位置/冷热之后再定名次，
     //    所以必须先把候选池放大，否则重排等于从 12 只里挑 12 只（等于没排）。
     list = rows.filter(r => r.mp > thr && r.mi > 0)
       .sort((a, b) => (b.mp - a.mp) || (b.mi - a.mi))
       .slice(0, 20).map(r => {
-        const candidate=enrich(source,r.mp,r.mi)(r.s);
+        const candidate=enrich(source,r.mp,r.mi,r.activeReceipt)(r.s);
         // CONDITION_EVIDENCE_BEGIN
         annotateSignalConditions(candidate,'scanBigMoneyInner.flow',[
-          ['main-percent','原资金源净占比严格门',r.mp,thr,'>'],['positive-flow','原资金源净流入',r.mi,0,'>'],
+          ...(r.activeReceipt ? [['active-percent','主动净买占比严格门',r.mp,thr,'>'],['positive-active-buy','主动净买额',r.mi,0,'>']]
+            : [['main-percent','原资金源净占比严格门',r.mp,thr,'>'],['positive-flow','原资金源净流入',r.mi,0,'>']]),
           ['return-low','个股涨幅下界',r.s.pct,0,'>'],['return-high','个股涨幅上界',r.s.pct,8,'<']],
           ['BASE_MARKET_CAP_JUNK_NAME_AND_LIMIT_MODEL_INTERNALS_NOT_EXPANDED'],
-          {source,rawMainPct:r.mp,rawMainInflow:r.mi,threshold:thr,returnPct:r.s.pct,floatCap:r.s.floatCap,topLimit:20});
+          {source,...(r.activeReceipt ? {rawActivePct:r.mp,rawActiveNetAmt:r.mi} : {rawMainPct:r.mp,rawMainInflow:r.mi}),
+            threshold:thr,returnPct:r.s.pct,floatCap:r.s.floatCap,topLimit:20});
         // CONDITION_EVIDENCE_END
         return candidate;
       });
   } else {
     // ③ 最后的兜底：纯量价代理（明确标注，不与真实资金信号混淆）
-    list = base.filter(s => (s.amount || 0) >= 3e8 && (s.pct || 0) >= 1.5 &&
-        (s.turnover || 0) >= 3 && (s.turnover || 0) <= 15 &&
-        (s.price || 0) >= (s.high || 0) * 0.985 && (s.speed || 0) >= 0.5)
-      .sort((a, b) => (b.amount || 0) - (a.amount || 0))
+    list = base.filter(s => [s.amount,s.pct,s.turnover,s.price,s.high,s.speed].every(Number.isFinite) && s.high > 0 &&
+        s.amount >= 3e8 && s.pct >= 1.5 && s.turnover >= 3 && s.turnover <= 15 &&
+        s.price >= s.high * 0.985 && s.speed >= 0.5)
+      .sort((a, b) => b.amount - a.amount)
       .slice(0, 20).map(s=>{
         const candidate=enrich('price',null,null)(s);
         // CONDITION_EVIDENCE_BEGIN
         annotateSignalConditions(candidate,'scanBigMoneyInner.price-proxy',[
-          ['amount','量价代理成交额',s.amount||0,3e8,'>='],['return','量价代理涨幅',s.pct||0,1.5,'>='],
-          ['turnover-low','量价代理换手下界',s.turnover||0,3,'>='],['turnover-high','量价代理换手上界',s.turnover||0,15,'<='],
-          ['near-high','量价代理贴近日高',s.price||0,(s.high||0)*0.985,'>='],['speed','量价代理涨速',s.speed||0,0.5,'>=']],
+          ['amount','量价代理成交额',s.amount,3e8,'>='],['return','量价代理涨幅',s.pct,1.5,'>='],
+          ['turnover-low','量价代理换手下界',s.turnover,3,'>='],['turnover-high','量价代理换手上界',s.turnover,15,'<='],
+          ['near-high','量价代理贴近日高',s.price,s.high*0.985,'>='],['speed','量价代理涨速',s.speed,0.5,'>=']],
           ['PRICE_PROXY_IS_NOT_ORIGINAL_FUNDS_EVIDENCE','LIMIT_MODEL_AND_CONTEXT_INTERNALS_NOT_EXPANDED'],{source:'price-proxy',high:s.high,rawAmount:s.amount,rawReturn:s.pct,rawTurnover:s.turnover,rawSpeed:s.speed});
         // CONDITION_EVIDENCE_END
         return candidate;
@@ -8049,16 +8085,28 @@ async function scanBigMoneyInner() {
   // 补「20日新高 / 启动信号 / 大单性质 / 板块冷热」后再落库，保证面板每条卡片都带完整信息
   await enrichHigh20(list);
   requireCurrent();
+  if (source === 'ths') {
+    const publishAt = Date.now();
+    list = list.filter(row => {
+      const original = ths.get(row.code);
+      const current = em.readThsActiveObservation?.(row.code, publishAt);
+      return current?.code === row.code && current.retrievedAt === original.retrievedAt &&
+        current.providerUpdatedAt === original.providerUpdatedAt && current.providerTradeDate === original.providerTradeDate &&
+        current.netAmt === original.netAmt && current.activePct === original.activePct;
+    });
+  }
   // ── 加权重排（2026-09-30）────────────────────────────────────────────
   // 旧排序纯看主力净占比 → 大盘权重股天然占比高，「下跌途中护盘单」永远排在「上升通道主线票」前面。
   // 现在名次 = 净占比 × 位置权重 × 板块冷热：接盘0.25/深跌承接0.40/震荡0.60/回踩0.85/趋势加仓1.00，
   //   风险修饰：贴60日高点×0.85、仍在60日线下×0.70；冷门板块×0.85、热门×1.15；缺K线按中性0.7，不凭空判死。
+  const rankPct = x => (source === 'ths' ? fundsRounded(x.activePct, 1) : x.mainPct) ?? 0;
+  const rankAmount = x => (source === 'ths' ? x.activeNetAmt : x.mainInflow) ?? 0;
   for (const x of list) {
     const w = (x.ctx && x.ctx.weight != null) ? x.ctx.weight : missingOf('bmCtxWeight');   // 缺 K 线 → 中性（口径登记在 MISS_RULE）
     const h = x.heat ? (x.heat.hot ? 1.15 : 0.85) : missingOf('sectorHeat');
-    x.bmScore = +((x.mainPct || 0) * w * h).toFixed(2);
+    x.bmScore = +(rankPct(x) * w * h).toFixed(2);
   }
-  list.sort((a, b) => (b.bmScore - a.bmScore) || ((b.mainPct || 0) - (a.mainPct || 0)) || ((b.mainInflow || 0) - (a.mainInflow || 0)));
+  list.sort((a, b) => (b.bmScore - a.bmScore) || (rankPct(b) - rankPct(a)) || (rankAmount(b) - rankAmount(a)));
   // ── 权重股配额（2026-09-30 用户原话：「你大单流入不要全是权重股」）────────────
   // 查实：线上 12 只里 9 只是银行/石油/地产/煤炭（招商、浦发、北京银行、江苏银行、
   //   中国海油、XD中国石化、万科、中国神华…）。原因是"主力净占比"这个指标对大盘股天然有利，
@@ -8074,7 +8122,7 @@ async function scanBigMoneyInner() {
   const lightPick = light.slice(0, TOTAL - HEAVY_MAX);
   const heavyPick = heavy.slice(0, HEAVY_MAX);
   list = [...lightPick, ...heavyPick]
-    .sort((a, b) => (b.bmScore - a.bmScore) || ((b.mainPct || 0) - (a.mainPct || 0)));
+    .sort((a, b) => (b.bmScore - a.bmScore) || (rankPct(b) - rankPct(a)));
   // ⛔ 市值硬门槛：35亿以下除非特别突出（概率≥80），否则不进大单池
   list = list.filter(x => (x.capYi || 0) >= 35 || x.prob >= 80);
   // CONDITION_EVIDENCE_BEGIN
@@ -8568,17 +8616,32 @@ const KL_FLOW_TTL = 30 * 1000;    // 同一只票 30 秒内复用（面板定时
 const _klFlowCache = new Map();   // code -> { at, data|null, why }
 async function klineFlowOf(code) {
   const c = String(code || '');
+  const withActiveObservation = rec => {
+    if (!rec.activeObservationAllowed) return rec;
+    const row = em.readThsActiveObservation?.(c, Date.now());
+    if (!row || row.code !== c) return rec;
+    const activeNetAmt = fundsNumber(row.netAmt), activePct = fundsNumber(row.activePct);
+    if (activeNetAmt === null && activePct === null) return rec;
+    return { ...rec, observation: {
+      code: c, source: 'ths', upstream: 'ths', fundsMethod: 'vendor-active-order-estimate',
+      activeNetAmt, activePct, retrievedAt: row.retrievedAt,
+      providerUpdatedAt: row.providerUpdatedAt, providerTradeDate: row.providerTradeDate,
+      sourceTimestamp: null, canTrade: false, canNotify: false,
+      note: '同花顺主动买卖估算，未提供主力净额或四级分类',
+    } };
+  };
   const hit = _klFlowCache.get(c);
   if (hit && Date.now() >= hit.at && Date.now() - hit.at < KL_FLOW_TTL &&
       aShareCalendarDate(hit.at) === aShareCalendarDate(Date.now())) {
-    if (!hit.data || hit.observation || Date.now() - hit.data.sourceTimestamp <= 15000) return hit;
+    if (!hit.data) return withActiveObservation(hit);
+    if (hit.observation || Date.now() - hit.data.sourceTimestamp <= 15000) return hit;
     return {...hit,observation:{...hit.data,code:c,canTrade:false,canNotify:false},why:'缓存资金流已过期'};
   }
   const rec = { at: Date.now(), data: null, why: '' };
   try {
     const arr = await em.fetchBatchFlowEM([c]);
     const f = Array.isArray(arr) && arr.length === 1 && (arr[0]?.code == null || arr[0].code === c) ? arr[0] : null;
-    if (f) {
+    if (f && [f.pct, f.today, f.superNet, f.bigNet, f.midNet, f.smallNet].some(value => fundsNumber(value) !== null)) {
       rec.data = {
         source: 'em', upstream: 'eastmoney', fundsMethod: f.fundsMethod,
         retrievedAt: fundsNumber(f.retrievedAt), sourceTimestamp: fundsNumber(f.sourceTimestamp),
@@ -8590,25 +8653,14 @@ async function klineFlowOf(code) {
         smallNet: fundsRounded(f.smallNet),        // 小单净额（元）
       };
     } else {
-      // ③b：东财无数据 → 同花顺主动净买兜底（用户要求「大单数据可从同花顺获取」）
-      // ⚠️ 同花顺 realhead 只给「主动净买额/主动买占比」，没有超大/大/中/小单四级拆分；
-      //    不拿 0 冒充缺失字段，显式标 source='ths' + note 说明口径差异。
-      try {
-        const th = await em.fetchThsActive(c);
-        if (th?.providerTradeDate === aShareCalendarDate(Date.now()) && (fundsNumber(th.netAmt) !== null || fundsNumber(th.activePct) !== null)) {
-          rec.data = {
-            source: 'ths', upstream: 'ths', fundsMethod: 'vendor-active-order-estimate',
-            retrievedAt: fundsNumber(th.retrievedAt), sourceTimestamp: fundsNumber(th.sourceTimestamp),
-            mainPct: fundsNumber(th.activePct),                             // 主动买占比（与东财主力净占比量级可比）
-            today: fundsRounded(th.netAmt),                 // 主动净买额（元）
-            providerUpdatedAt: th.providerUpdatedAt, providerTradeDate: th.providerTradeDate,
-            superNet: null, bigNet: null, midNet: null, smallNet: null,
-            note: '东财资金流未返回，已用同花顺主动净买占比兜底（无超大/大/中/小单四级拆分）',
-          };
-        } else rec.why = '资金流未取到（东财/同花顺均无当日数据，非交易时段或接口限流）';
-      } catch (e2) { rec.why = '资金流未取到（东财无数据，同花顺兜底失败：' + ((e2 && e2.message) || e2) + '）'; }
+      rec.activeObservationAllowed = true;
+      rec.why = '东财未返回有效的主力或四级资金字段';
     }
-  } catch (e) { rec.why = '资金流拉取失败：' + ((e && e.message) || String(e)); }
+  } catch (e) {
+    // Reading a prior same-security observation cannot trigger another provider request.
+    rec.activeObservationAllowed = e?.code === 'FUNDS_SOURCE_UNAVAILABLE';
+    rec.why = e?.code === 'MARKET_RESTRICTED' ? '东财资金源访问受限' : '东财资金流拉取失败';
+  }
   // Keep raw order-size estimates available for inspection, including real
   // zeroes. Never promote a receipt time to an original market timestamp.
   if (rec.data) {
@@ -8621,7 +8673,7 @@ async function klineFlowOf(code) {
   }
   if (_klFlowCache.size > 50) _klFlowCache.clear();          // 面板翻页不会无限涨
   _klFlowCache.set(c, rec);
-  return rec;
+  return withActiveObservation(rec);
 }
 // 洗盘 vs 出货：量价 + 均线 + 当日资金流逐条打分，每条规则都给一句人话理由。
 // ⛔ 铁律：证据不足返回 unknown 并说明缺什么，绝不硬判；资金流缺省时只用「量价+均线」判，并在理由里声明。
@@ -9188,6 +9240,14 @@ async function scanBigMoneyPush() {
   const list = await scanBigMoney();
   if (!bigMoneyBatchCurrent(_bmPublished)) return;
   const now = Date.now();
+  const currentFunds = x => {
+    const f = x.fundsProof;
+    return f?.analysisEligible === true && f.code === x.code && f.source === 'eastmoney' &&
+      f.mode === 'vendor-order-size-estimate' && f.unit === 'CNY' && f.analysisValue > 0 &&
+      Number.isSafeInteger(f.quoteAt) && Number.isSafeInteger(f.receivedAt) && f.quoteAt <= f.receivedAt &&
+      f.receivedAt <= now && now - f.quoteAt <= 15000 && f.tradeDate === fundsObservationDay(now);
+  };
+  const recommendable = list.filter(currentFunds);
   const aged = (x, min) => now - (S.bigMoneyPushed.get(x.code) || 0) > min * 60000;
   // —— A/B 对照实验（方案C，2026-09-29 用户拍板）——
   // A组(🅰️模型组)：沿用现状，按模型概率排序推送（govFilter 内部 prob 降序逐个过闸）。
@@ -9223,7 +9283,7 @@ async function scanBigMoneyPush() {
   //    既不会重复推同一只票，又保证两组都拿得到样本，A/B 对照才可能成立。
   // ⛔⛔ iq 轮（2026-10-17 议题4·推荐A）：热门路径停用 prob 门槛（prob≥80 档实盘反而最差，
   //   见 bmHotFactors 上方注释），改「因子组合 ≥2」—— 位置/板块热/启动信号/早盘窗至少中 2 个。
-  const hotAll = list.filter(x => bmHotFactors(x, now) >= BM_HOT_FACTOR_MIN && aged(x, 15) && !badCtx(x) && !ctxUnknown(x));
+  const hotAll = recommendable.filter(x => bmHotFactors(x, now) >= BM_HOT_FACTOR_MIN && aged(x, 15) && !badCtx(x) && !ctxUnknown(x));
   // ⛔ 大单推送窗口（ka 轮由 11:00 延至 14:30）：14:30 后大单只上面板不推送（hot/normal 都停；判据在 logSignal 之前生效，
   //   没推出去的不许进学习库 —— 学习库统计口径必须与推送口径同语义）。
   const _pushWin = new Date(now).getHours() * 60 + new Date(now).getMinutes() < BM_PUSH_END_MIN;
@@ -9270,7 +9330,7 @@ async function scanBigMoneyPush() {
   //   新门槛：至少满足2个正向因子（概率≥40% / 启动信号 / 位置在趋势中或回踩 / 板块热门）
   //   ⛔⛔ iq 轮（2026-10-17）：那次只改了一半 —— 注释写 2、代码写 `score >= 1`（一个因子就推）。
   //   本次对齐为 ≥2：单因子（尤其单靠 prob≥40）正是"无用功推送"的主力，实测全样本收跌 59.3%。
-  const normalCand = list.filter(x => {
+  const normalCand = recommendable.filter(x => {
     if (!(aged(x, 30) && x._grp !== 'B')) return false;
     let score = 0;
     if ((x.prob || 0) >= 40) score++;
@@ -12806,8 +12866,11 @@ function whySelected(x) {
 function whyTrend(x) { return x.why || (x.flags || []).filter(Boolean).join(' + ') || ''; }
 function whyBigMoney(x) {
   const _b = [];
-  if (x.mainPct != null) _b.push(`主力净占比${x.mainPct}%`);
-  if (x.mainInflow) _b.push(`净流入${x.mainInflow >= 1e8 ? (x.mainInflow / 1e8).toFixed(1) + '亿' : Math.round(x.mainInflow / 1e4) + '万'}`);
+  if (x.source === 'ths') {
+    _b.push('同花顺主动买卖估算（入池观察）');
+    if (Number.isFinite(x.activePct)) _b.push(`主动净买占比${x.activePct}%`);
+  } else if (x.mainPct != null) _b.push(`主力净占比${x.mainPct}%`);
+  if (x.source !== 'ths' && Number.isFinite(x.mainInflow)) _b.push(`净流入${x.mainInflow >= 1e8 ? (x.mainInflow / 1e8).toFixed(1) + '亿' : Math.round(x.mainInflow / 1e4) + '万'}`);
   if (x.ctx && x.ctx.flowKind) _b.push(x.ctx.flowKind);
   if (x.heat && x.heat.cold) _b.push('板块偏冷');
   return _b.join(' · ');

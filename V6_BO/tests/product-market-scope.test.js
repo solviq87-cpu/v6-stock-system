@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
-const {reconcile,quoteCounts,createListingSupplement}=require('../src/server/exchange-roster');
+const {reconcile,quoteCounts,createListingSupplement,createExchangeRoster,readRoster}=require('../src/server/exchange-roster');
 const {monitorPlan}=require('../src/core/monitor-capacity');
 const {intradayDiscoveries}=require('../src/core/intraday-discoveries');
 const {createAuctionDisplay}=require('../src/research/auction-display');
@@ -10,10 +10,10 @@ const row=(code,extras={})=>({code,name:'研究股票',price:10,volume:100,quote
  canTrade:true,canNotify:true,pct:4,speed:1,amount:3e8,floatCap:4e9,turnover:3,...extras});
 
 test('listing archive requires every numbered BSE receipt including its last page',t=>{
- const {readRoster}=require('../src/server/exchange-roster');
  const hash=value=>require('node:crypto').createHash('sha256').update(value).digest('hex');
- const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-listing-pages-')),directory=path.join(root,day);
- t.after(()=>fs.rmSync(root,{recursive:true,force:true}));fs.mkdirSync(directory);
+ const app=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-listing-pages-'));
+ const root=path.join(app,'data','exchange-roster'),directory=path.join(root,day);
+ t.after(()=>fs.rmSync(app,{recursive:true,force:true}));fs.mkdirSync(directory,{recursive:true});
  const securities=Object.fromEntries(['沪市主板','深市主板','科创板','创业板','北交所'].map((board,index)=>
   [String(600000+index),[board,'测试用例','2000-01-01',null]]));
  const sources=['sse-main','sse-star','szse-meta','szse','bse','bse-1','bse-2'].map((label,index)=>{
@@ -22,12 +22,19 @@ test('listing archive requires every numbered BSE receipt including its last pag
   return {label,receivedAt:new Date(at).toISOString(),sha256:hash(raw)};
  });
  const manifest={schema:1,day,receivedAt:at,securities,securitiesSha256:hash(JSON.stringify(Object.entries(securities))),sources};
- const write=rows=>fs.writeFileSync(path.join(directory,'roster.json'),JSON.stringify({...manifest,sources:rows}));
+ const write=(rows,fields)=>fs.writeFileSync(path.join(directory,'roster.json'),JSON.stringify({...manifest,...fields,sources:rows}));
  write(sources);assert.equal(readRoster(root,day)?.codes.size,5);
  for(const missing of ['bse-1','bse-2']){
   write(sources.filter(row=>row.label!==missing));assert.equal(readRoster(root,day),null);
  }
  write(sources);assert.equal(readRoster(root,day)?.codes.size,5);
+ const display=createExchangeRoster(app).display;
+ const reported=display(day,[row('600000')],at,at);
+ assert.deepEqual(reported.identity,{st:null,starSt:null,newListings:null,excludedDepositary:null,archiveCount:7,verifiedMembership:false});
+ assert.deepEqual(reported.quotes.absentCodes,['600001','600002','600003','600004']);
+ assert.equal(reported.quotes.absent,4);
+ write(sources.map(source=>({...source,url:'https://query.sse.com.cn/sseQuery/commonQuery.do',method:'GET',params:{}})),{excluded:[]});
+ assert.equal(readRoster(root,day),null,'a self-consistent digest does not replace replay of a declared exchange archive');
 });
 
 test('exchange join uses identities and acquisition cutoff; quote categories conserve the roster',()=>{
@@ -36,7 +43,8 @@ test('exchange join uses identities and acquisition cutoff; quote categories con
  const result=reconcile(roster,rows,day,at);
  assert.deepEqual(result.missing,['600005']);assert.deepEqual(result.outside,['000001']);
  assert.equal(result.matched,4);assert.equal(result.listed,5);assert.equal(reconcile(roster,rows,day,at-1),null);
- const {totals}=quoteCounts(roster,rows,at);
+ const {totals,absentCodes}=quoteCounts(roster,rows,at);
+ assert.deepEqual(absentCodes,['600005']);
  assert.equal(totals.absent+totals.conflict+totals.unknown+totals.priorDay+totals.dated,result.listed);
  assert.deepEqual([totals.absent,totals.unknown,totals.priorDay,totals.conflict,totals.flat],[1,1,1,1,1]);
 });

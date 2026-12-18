@@ -11,10 +11,10 @@ function section(start, end) {
   assert.ok(a >= 0 && b > a, start);
   return source.slice(a, b);
 }
-function api(records) {
+function api(records, market = {cooldownUntil: 0, cooldownLeftMs: 0, stateUnavailable: false}) {
   const calls = [];
   const ctx = vm.createContext({THS_HEAD: 'https://ths.invalid/', Date: {now: () => retrievedAt},
-    dedup:(_, get)=>get(), require:name=>{
+    marketRequests: {state: () => market}, dedup:(_, get)=>get(), require:name=>{
       assert.equal(name,'./src/core/ths-snapshot-evidence');return require('../src/core/ths-snapshot-evidence');
     },
     thsGet: async url => {
@@ -24,8 +24,8 @@ function api(records) {
     },
     pool: async (items, worker) => Promise.all(items.map(worker))});
   vm.runInContext(section('function observedFlowNumber(', 'function flowProvenance(') +
-    section('async function fetchThsActive(code)', '// mj：全 A 官方行业拉取') +
-    '\nthis.api = {fetchThsActive, fetchThsActiveBatch};', ctx);
+    section('const thsActiveObservations', '// mj：全 A 官方行业拉取') +
+    '\nthis.api = {fetchThsActive, fetchThsActiveBatch, readThsActiveObservation};', ctx);
   return {...ctx.api, calls};
 }
 const valid = () => ({'14': 70, '15': 30, '13': 100, '19': 1000, '10': 10});
@@ -110,4 +110,68 @@ test('THS uses the original updateTime for same-session routing, separate from t
   assert.equal(currentThsSnapshot(current,retrievedAt+180000),false);
   const future=await api({'000001': {...valid(),updateTime:'2026-11-13 10:01'}}).fetchThsActive('000001');
   assert.equal(future.providerUpdatedAt,null);
+});
+
+test('THS read-only observation reuses a recent same-stock receipt without requesting suppliers', async () => {
+  const records = {'000001': {...valid(), updateTime: '2026-11-13 09:59'},
+    '000002': {...valid(), updateTime: '2026-11-12 15:30'}};
+  const input = api(records);
+  assert.equal(input.readThsActiveObservation('000001'), null);
+  await input.fetchThsActiveBatch(Object.keys(records));
+  const row = input.readThsActiveObservation('000001');
+  assert.equal(row.netAmt, 400);
+  assert.equal(row.sourceTimestamp, null);
+  assert.equal(row.retrievedAt, retrievedAt);
+  assert.equal(Object.isFrozen(row), true);
+  assert.equal(input.readThsActiveObservation('000001', retrievedAt + 120000).netAmt, 400);
+  assert.equal(input.readThsActiveObservation('000001', retrievedAt + 120001), null);
+  assert.equal(input.readThsActiveObservation('000001', retrievedAt - 1), null);
+  assert.equal(input.readThsActiveObservation('000002'), null);
+  assert.equal(input.readThsActiveObservation('000003'), null);
+  assert.equal(input.calls.length, 2);
+  records['000001'] = {...records['000001'], '14': null};
+  await input.fetchThsActive('000001');
+  assert.equal(input.readThsActiveObservation('000001'), null);
+  assert.equal(input.calls.length, 3);
+});
+
+test('THS read-only observation discards a later receipt carrying an earlier provider time', async () => {
+  const records = {'000001': {...valid(), updateTime: '2026-11-13 10:00'}};
+  const input = api(records);
+  await input.fetchThsActive('000001');
+  assert.equal(input.readThsActiveObservation('000001').netAmt, 400);
+  records['000001'].updateTime = '2026-11-13 09:59';
+  await input.fetchThsActive('000001');
+  assert.equal(input.readThsActiveObservation('000001'), null);
+  await input.fetchThsActive('000001');
+  assert.equal(input.readThsActiveObservation('000001'), null);
+  records['000001'].updateTime = '2026-11-13 10:00';
+  await input.fetchThsActive('000001');
+  assert.equal(input.readThsActiveObservation('000001').netAmt, 400);
+});
+
+test('THS read-only observation respects provider lockdown and does not restore pre-lock evidence', async () => {
+  const market = {cooldownUntil: 0, cooldownLeftMs: 0, stateUnavailable: false};
+  const input = api({'000001': {...valid(), updateTime: '2026-11-13 09:59'}}, market);
+  await input.fetchThsActive('000001');
+  assert.equal(input.readThsActiveObservation('000001').netAmt, 400);
+  market.stateUnavailable = true;
+  assert.equal(input.readThsActiveObservation('000001'), null);
+  market.stateUnavailable = false;
+  market.cooldownUntil = retrievedAt + 1000;
+  market.cooldownLeftMs = 1000;
+  assert.equal(input.readThsActiveObservation('000001'), null);
+  market.cooldownLeftMs = 0;
+  assert.equal(input.readThsActiveObservation('000001', retrievedAt + 1001), null);
+  assert.equal(input.calls.length, 1);
+});
+
+test('THS observation cache retains bounded recent receipts', async () => {
+  const codes = Array.from({length: 51}, (_, index) => String(index + 1).padStart(6, '0'));
+  const records = Object.fromEntries(codes.map(code => [code, {...valid(), updateTime: '2026-11-13 10:00'}]));
+  const input = api(records);
+  assert.equal((await input.fetchThsActiveBatch(codes)).size, 51);
+  assert.equal(input.readThsActiveObservation(codes[0]), null);
+  assert.equal(codes.slice(1).filter(code => input.readThsActiveObservation(code)).length, 50);
+  assert.equal(input.calls.length, 51);
 });

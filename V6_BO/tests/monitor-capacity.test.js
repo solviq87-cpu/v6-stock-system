@@ -296,3 +296,21 @@ test('real tick gives manual holdings spare seats without public strategy or rad
  assert.deepEqual(h.ingested[0],['600000','000001']);
  assert.equal(JSON.stringify(h.c.S).includes('"000002"'),false);
 });
+
+test('spare places can reobserve a valid roster candidate but cannot waive native speed or displace watches',()=>{
+ const {monitorPlan,recoveredSpeedCodes}=require('../src/core/monitor-capacity');
+ const quote={code:'600030',priceBasis:'unadjusted',quoteSource:'tencent',name:'观察',price:11,pct:3,turnover:4,
+  amount:3e8,floatCap:6e9,quoteAt:now-1000,receivedAt:now,canTrade:true,speed:null};
+ const batch={rows:[quote],now,receivedAt:now,enableSpeedObservation:true,rosterCodes:new Set([quote.code])};
+ const plan=monitorPlan({},[],[],0,[],batch);
+ assert.deepEqual(plan.speedCodes,[quote.code]);assert.deepEqual(plan.strategyCodes,[]);assert.deepEqual(plan.marketCodes,[]);
+ for(const override of [{rosterCodes:new Set()},{rows:[quote,quote]},{enableSpeedObservation:false},{now:now+90001}])
+  assert.deepEqual(monitorPlan({},[],[],0,[],{...batch,...override}).speedCodes,[]);
+ assert.deepEqual(monitorPlan({},[],[],0,[quote.code],batch).speedCodes,[]);
+ assert.deepEqual(monitorPlan({},[],[],0,[],{...batch,reserveFocus:()=>220}).speedCodes,[]);
+ const raw={...quote,speed:2,quoteSource:'eastmoney'};
+ assert.deepEqual(recoveredSpeedCodes(plan,[raw],now),[raw.code]);
+ for(const rows of [[quote],[raw,raw],[{...raw,sourceConflict:true}],[{...raw,priceBasis:'qfq'}],
+  [{...raw,quoteSource:'tencent'}],[{...raw,speed:0}],[{...raw,pct:1}],[{...raw,quoteAt:now-15001}]])
+  assert.deepEqual(recoveredSpeedCodes(plan,rows,now),[]);
+});
