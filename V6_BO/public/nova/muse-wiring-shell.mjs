@@ -287,7 +287,7 @@ export const POOL_DEFS = [
   { id: "pre", pool: "蓄势池", source: "state.pre", kind: "state", key: "pre" },
   { id: "buzhang", pool: "补涨链", source: "state.buzhang", kind: "state", key: "buzhang" },
   { id: "limits", pool: "涨停图谱", source: "state.ztReviewPool", kind: "limits" },
-  { id: "wash", pool: "洗盘观察", source: "/api/wash-trend/published", kind: "route", route: "/api/wash-trend/published", editOnly: true },
+  { id: "wash", pool: "洗盘观察", source: "/api/wash-trend", kind: "route", route: "/api/wash-trend", editOnly: true },
   { id: "preseal", pool: "封板前哨", source: "/api/preseal", kind: "route", route: "/api/preseal", editOnly: true },
   { id: "shortline", pool: "短线信号", source: "/api/shortline", kind: "route", route: "/api/shortline", editOnly: true },
 ];

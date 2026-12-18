@@ -24,7 +24,7 @@ test('poolGenericState 缺档不计0真实空才0', () => {
 
 test('fourteenView unknown优先', () => {
   const v = fourteenView({ fourteenReview: { status: 'available', tradeDate: '2026-12-18', items: [
-    { i: 1, name: 'a', val: 1, ok: true }, { i: 2, name: 'b', val: null, ok: true }, { i: 3, name: 'c', unknown: true, val: 9 },
+    { i: 1, name: 'a', val: 1, threshold: 0, op: '>=', ok: true }, { i: 2, name: 'b', val: null, ok: true }, { i: 3, name: 'c', unknown: true, val: 9 },
   ] } });
   assert.equal(v.judged, 1);
   assert.equal(v.items[1].label, '未判定');

@@ -118,7 +118,9 @@ export function fourteenView(p, expect = {}) {
   const items = (Array.isArray(r.items) ? r.items : []).map((x, idx) => {
     if (!isObj(x)) return { i: idx + 1, name: null, val: null, note: null, unknown: true, label: '未判定',
       threshold: null, unit: null, source: null, at: null, reason: '条目格式未知', invalidation: null };
-    const unknown = x.unknown === true || x.status === 'unknown' || x.val == null;
+    const OPS={'>=':(a,b)=>a>=b,'>':(a,b)=>a>b,'<=':(a,b)=>a<=b,'<':(a,b)=>a<b,'==':(a,b)=>a===b};
+    const recomputed=(Number.isFinite(x.val)&&Number.isFinite(x.threshold)&&OPS[x.op])?OPS[x.op](x.val,x.threshold):null;
+    const unknown = x.unknown === true || x.status === 'unknown' || recomputed===null;
     const ev = isObj(x.evidence) ? x.evidence : {};
     return {
       i: x.i ?? idx + 1,
@@ -126,7 +128,8 @@ export function fourteenView(p, expect = {}) {
       val: unknown ? null : x.val,
       note: x.note ?? null,
       unknown,
-      label: unknown ? '未判定' : (x.ok === true ? '满足' : x.ok === false ? '未满足' : '已判定'),
+      label: unknown ? '未判定' : (recomputed ? '满足' : '未满足'),
+      conflict: recomputed!==null&&typeof x.ok==='boolean'&&x.ok!==recomputed,
       threshold: x.threshold ?? null,
       op: x.op ?? null,
       unit: x.unit ?? ev.unit ?? null,
@@ -186,7 +189,7 @@ export function strategy36View(p, expect = {}) {
     checks: Array.isArray(e?.checks) ? e.checks.map(c => ({
       field: c?.field ?? null, op: c?.op ?? null, threshold: c?.threshold ?? null,
       unit: c?.unit ?? null, value: c?.value ?? null,
-      pass: c?.pass === true ? true : c?.pass === false ? false : null,
+      pass: (()=>{const OPS={'>=':(a,b)=>a>=b,'>':(a,b)=>a>b,'<=':(a,b)=>a<=b,'<':(a,b)=>a<b,'==':(a,b)=>a===b};return (Number.isFinite(c?.value)&&Number.isFinite(c?.threshold)&&OPS[c?.op])?OPS[c.op](c.value,c.threshold):null;})(),
       evidence: c?.evidence ?? null, missing: c?.missing ?? null,
       reason: typeof c?.reason === 'string' ? c.reason
         : typeof c?.missing === 'string' ? c.missing
@@ -284,7 +287,7 @@ export function paperView(paperPayload, ledgerPayload, opts = {}) {
     const base = { key, name: acct?.name ?? null, accountId: acct?.accountId ?? null,
       positions: null, positionsCount: null, availableCash: null, reservedCash: null,
       cash: null, equity: null, marketValue: null, totalPnl: null, totalPct: null,
-      initial: acct?.initial ?? acct?.accounting?.initialCash ?? null,
+      initial: null,
       day: null, checkedAt: null, revision: null, fingerprint: null,
       cashEvidenceStatus: null, conflicts: [], missing: [], eventCount: led?.eventCount ?? null,
       pxBasis: acct?.pxBasis ?? null, trades: [] };
@@ -307,7 +310,7 @@ export function paperView(paperPayload, ledgerPayload, opts = {}) {
       if (String(va) !== String(vb)) conflicts.push(field);
     };
     cmp('accountId', a.accountId, b.accountId);
-    cmp('day', a.day, b.day, v => /^\d{4}-\d{2}-\d{2}$/.test(String(v)));
+    cmp('day', a.day, b.day, v => /^\d{4}-\d{2}-\d{2}$/.test(String(v))&&!Number.isNaN(Date.parse(String(v)+'T00:00:00Z'))&&new Date(String(v)+'T00:00:00Z').toISOString().slice(0,10)===String(v));
     cmp('status', a.status, b.status);
     cmp('revision', a.revision, b.revision, v => Number.isSafeInteger(v) && v >= 1);
     cmp('fingerprint', a.fingerprint, b.fingerprint, v => /^[a-f0-9]{64}$/.test(String(v)));
@@ -352,6 +355,8 @@ export function paperView(paperPayload, ledgerPayload, opts = {}) {
       if (norm(a.positions) !== norm(b.positions)) conflicts.push('positions');
       else positions = a.positions;
     }
+    if (fin(acct.equity)!=null&&fin(acct.cash ?? a.cash)!=null&&fin(acct.marketValue)!=null&&Math.abs((a.cash+acct.marketValue)-acct.equity)>=0.01) conflicts.push('equitySum');
+    if (a.checkedAt!=null&&a.checkedAt>Date.now()+300000) conflicts.push('checkedAtFuture');
     const uniq = xs => [...new Set(xs)];
     if (conflicts.length) {
       return { ...base, state: 'conflict', conflicts: uniq(conflicts), missing: uniq(missing),

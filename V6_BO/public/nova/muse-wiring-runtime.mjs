@@ -93,7 +93,7 @@ export function strictReadbackMatch(body,back){
      if(val==null||typeof val==='object')collect(val,depth+1);
      else if(k!=='idempotencyKey')scalars.push([k,val]);}};
  collect(body,0);
- if(!scalars.length)return Object.keys(back).length>0;
+ if(!scalars.length)return false;
  const found=new Set();
  const walk=(v,depth)=>{if(depth>6||!v||typeof v!=='object')return;
    for(const[k,val]of Object.entries(v)){

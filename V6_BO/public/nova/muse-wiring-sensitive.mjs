@@ -4,7 +4,7 @@ const SENSITIVE_PARTS = new Set([
   'token', 'password', 'passwd', 'secret', 'credential', 'credentials',
   'auth', 'authorization', 'session', 'cookie', 'sharecode', 'webhook',
   'phone', 'mobile', 'otp', 'ticket', 'apikey', 'accesskey', 'privatekey',
-  'boundphone', 'verificationcode', 'otpcode', 'sessionid', 'authcode',
+  'boundphone', 'verificationcode', 'otpcode', 'sessionid', 'authcode', 'pwd', 'dsn', 'deviceid',
 ]);
 
 export function isSensitiveKey(key) {
@@ -33,7 +33,7 @@ export function redactText(value) {
   s = s.replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\b/g, '•••');
   // key=value / key: value 形态（apiKey/auth/session/cookie/sharecode/webhook/phone/otp 等）
   s = s.replace(
-    /\b(api[_-]?key|access[_-]?key|auth(?:orization)?|session(?:id)?|cookie|sharecode|webhook(?:url)?|token|secret|password|passwd|credential|otp(?:code)?|verification[_-]?code|phone|mobile|bound[_-]?phone)\b(\s*[:=]\s*)[^\s,;，；&]+/gi,
+    /\b(api[_-]?key|access[_-]?key|auth(?:orization)?|session(?:id)?|cookie|sharecode|webhook(?:url)?|token|secret|password|passwd|pwd|dsn|credential|otp(?:code)?|verification[_-]?code|phone|mobile|bound[_-]?phone)\b(\s*[:=]\s*)[^\s,;，；&]+/gi,
     '$1$2•••',
   );
   // URL 查询串里的敏感参数

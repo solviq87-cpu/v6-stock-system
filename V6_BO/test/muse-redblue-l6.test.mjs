@@ -50,3 +50,9 @@ test('L6-026/027 行提取与K线',()=>{
  const k=aggregateKline([{date:'2026-01-05',open:-5,high:1,low:99,close:0,volume:-100},{date:'2026-01-05',open:10,high:11,low:9,close:10,volume:100}],'week');
  assert.equal(k.rows[0].volume,100);assert.equal(k.skipped,1);
 });
+import {readFileSync} from 'node:fs';
+test('L6-061 预览代次守卫已定义',()=>{
+ const html=readFileSync(new URL('../public/nova/muse-wiring-preview.html',import.meta.url),'utf8');
+ assert.match(html,/function beginSec\(/);assert.match(html,/function curSec\(/);
+ assert.doesNotMatch(html,/423条第一轮/);
+});

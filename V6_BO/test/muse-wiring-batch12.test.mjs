@@ -86,7 +86,7 @@ test('EV03 research_candidate 与 not_matched/证据不足分列，未运行与�
 
 test('EV02 十四条件逐项证据字段透传', () => {
   const v = fourteenEvidenceView({ fourteenReview: { status: 'available', tradeDate: '2026-12-18',
-    items: [{ i: 1, name: 'a', val: 2, ok: true, threshold: 1, unit: '%', source: 'tencent', at: 't', invalidation: 'x' }] } });
+    items: [{ i: 1, name: 'a', val: 2, ok: true, threshold: 1, op: '>=', unit: '%', source: 'tencent', at: 't', invalidation: 'x' }] } });
   assert.equal(v.rows[0].observed, 2);
   assert.equal(v.rows[0].threshold, 1);
   assert.equal(v.rows[0].invalidation, 'x');

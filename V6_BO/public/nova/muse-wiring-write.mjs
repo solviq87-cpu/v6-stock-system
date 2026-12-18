@@ -5,41 +5,38 @@ export { WRITE_ROUTES };
 
 const SPECS = {
   "/api/backtest": { access: "E", empty: true },
-  "/api/holdings": { access: "E", required: ["action"], actions: ["add", "update", "remove"] },
+  "/api/holdings": { access: "E", required: ["action"], actions: ["add", "update", "remove"], allowed: ["action","code","qty","quantity","shares","price","cost","accountId","id","name","date"] },
   "/api/fast-stock-moves/watch": {
     access: "E",
-    required: ["code", "enabled"],
+    required: ["code", "enabled"], allowed: ["code","enabled"],
     code: true,
     booleans: ["enabled"]
   },
   "/api/opportunity-radar/receiver": {
     access: "E",
     required: ["action"],
-    actions: ["read", "preferences"]
+    actions: ["read", "preferences"], allowed: ["action","prefs","preferences","revision","enabled"]
   },
   "/api/risk-workbench/alerts": {
     access: "E",
     required: ["action"],
-    actions: ["ack", "acknowledge", "dismiss", "resolve", "create", "update"]
+    actions: ["ack", "acknowledge", "dismiss", "resolve", "create", "update"], allowed: ["action","id","code","level","note"]
   },
   "/api/lock/pending-approve": {
     access: "E",
-    required: ["req", "allow"],
+    required: ["req", "allow"], allowed: ["req","allow"], strings: ["req"],
     booleans: ["allow"]
   },
-  "/api/lock/revoke": {
-    access: "E",
-    required: ["id"]
-  },
+  "/api/lock/revoke": { access: "E", required: ["id"], allowed: ["id"], strings: ["id"] },
   "/api/lock/devices": {
     access: "E",
     required: ["action"],
-    actions: ["prune"]
+    actions: ["prune"], allowed: ["action"]
   },
   "/api/paper": {
     access: "E",
     required: ["action"],
-    actions: ["toggle", "start", "stop", "pause", "resume"]
+    actions: ["toggle", "start", "stop", "pause", "resume"], allowed: ["action","accountId"]
   }
 };
 
@@ -116,6 +113,9 @@ export function planWrite({ route, role, body } = {}) {
     };
   }
 
+  if (spec.allowed) { const extra=Object.keys(normalizedBody).filter(k=>!spec.allowed.includes(k)); if(extra.length)return{...result,reason:`多余字段不允许：${extra.join('、')}`}; }
+  for (const key of spec.strings||[]) if (typeof normalizedBody[key]!=='string'||!normalizedBody[key]) return {...result,reason:`${key}必须是非空字符串`};
+  if (normalizedBody.revision!=null&&(!Number.isSafeInteger(normalizedBody.revision)||normalizedBody.revision<0)) return {...result,reason:'revision必须是非负整数'};
   const bad = validateWriteBody(normalizedBody);
   if (bad) return { ...result, reason: bad };
 
@@ -137,7 +137,7 @@ function validateWriteBody(body, depth = 0) {
       return `${key}必须是有限非负金额（价格须大于0）`;
     }
     if (QTY_KEYS.has(key) && value != null &&
-        (!Number.isSafeInteger(value) || value < 0)) {
+        (!Number.isSafeInteger(value) || value < 0 || value > 10000000)) {
       return `${key}必须是非负整数`;
     }
     if (value && typeof value === 'object' && !Array.isArray(value)) {
@@ -169,6 +169,7 @@ export const WRITE_READBACK_ROUTES = Object.freeze({
   '/api/paper': '/api/paper',
 });
 
+const inFlight=new Set();
 export async function executeWrite({
   client,
   route,
@@ -192,7 +193,8 @@ export async function executeWrite({
     return { ok: false, state: "needs-confirm" };
   }
 
-  const plan = planWrite({ route, role, body });
+  const frozenBody=body==null?body:JSON.parse(JSON.stringify(body));
+  const plan = planWrite({ route, role, body: frozenBody });
 
   if (!plan.ok) {
     return {
@@ -205,6 +207,9 @@ export async function executeWrite({
     };
   }
 
+  const flightKey=plan.route+'|'+JSON.stringify(plan.body);
+  if(inFlight.has(flightKey))return{ok:false,state:'duplicate-in-flight',reason:'相同写操作在途，拒绝重复提交'};
+  inFlight.add(flightKey);
   try {
     if (typeof client?.api !== "function") throw new TypeError("client.api必须为函数");
     const result = await client.api(plan.route, { method: "POST", role, body: plan.body });
@@ -251,7 +256,7 @@ export async function executeWrite({
       state: "error",
       reason: redactText((err && err.message) || err)
     };
-  }
+  } finally { inFlight.delete(flightKey); }
 }
 
 const CARD_ACTIONS = Object.freeze({

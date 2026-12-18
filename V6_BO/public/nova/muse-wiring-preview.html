@@ -54,7 +54,9 @@ import {MODULE08_IDS,MODULE12_IDS,MODULE08_FIELDS,pushLogView,reportView,FOUR_ST
 import {strategyStatsView,strategyDashboardView,competitionView,ruleEvidenceView,fourteenEvidenceView,klineFieldView,routeErrorView} from './muse-wiring-module04.mjs';
 const b10sess=createPreviewSession();
 let sessionRole=null;
-const secGen={board:0,ov:0,rev:0,learn:0,pool:0,b13:0,b14:0,b15:0,b16:0,card:0};
+const secGen={};
+function beginSec(k){secGen[k]=(secGen[k]||0)+1;return secGen[k];}
+function curSec(k,g){return secGen[k]===g;}
 const store=createStore(typeof localStorage!=='undefined'?localStorage:null);
 // 401/身份失效：清全部结果区 + 代次 bump（晚到响应丢弃）+ 清 store
 function clearAll(reason){
