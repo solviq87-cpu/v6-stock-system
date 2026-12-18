@@ -1,9 +1,9 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>绯曜FAYO 前端接线预览（第八批·收口回归）</title>
+<title>绯曜FAYO 前端接线预览（第十批）</title>
 <style>*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}input,select,button{max-width:100%;min-width:0}canvas{max-width:100%}section{min-width:0;overflow-wrap:anywhere}.twrap{max-width:100%;min-width:0}body{margin:0;background:#030816;color:#eef5ff;font-family:PingFang SC,system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:16px}section{background:#0a1329;border:1px solid #2a4472;border-radius:18px;padding:16px;margin:12px 0}button,input,select{background:#0a1329;color:#eef5ff;border:1px solid #2fe0ff;border-radius:10px;padding:10px 14px;min-height:44px}.chip{display:inline-block;border:1px solid #2a4472;border-radius:999px;padding:6px 10px;margin:4px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #2a4472;padding:6px;text-align:left;word-break:break-all}.miss{color:#ffb020}canvas{width:100%;height:260px;background:#030816;border:1px solid #2a4472;border-radius:12px}.twrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{min-width:560px}
 .bottombar{position:sticky;bottom:0;background:#0a1329;border-top:1px solid #2a4472;padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:640px){main{padding:10px 10px 76px}table{font-size:12px}button,input,select{font-size:16px}section{padding:12px}}</style></head>
-<body><main><h1>绯曜FAYO 前端接线预览 · 第八批收口版</h1>
+<body><main><h1>绯曜FAYO 前端接线预览 · 第十批版</h1>
 <p>按主工程意见整改：使用现有 client（同源鉴权/身份隔离）、按原卡字段逐项展示（不截断 JSON、不统一显示正常）、K线图表、角色与逐字段时效。缺失显 —，待后台确认路由不虚构字段。身份由现有登录会话提供，本页不造身份。</p>
 <section><h2>C01/C02 原卡字段 · /api/state</h2><button id="b1">查询</button><p id="meta1">未查询</p><div id="o1"></div></section>
 <section><h2>C06 个股K线图表 · /api/kline</h2><input id="code" inputmode="numeric" placeholder="6位代码，如600000"><select id="period"><option value="day">日线</option><option value="week">周线</option><option value="month">月线</option></select><button id="b3">查询</button><span id="hist"></span><div id="ohit"></div><p id="meta3">未查询</p><canvas id="chart" width="1000" height="260"></canvas><div id="o3"></div></section>
@@ -20,6 +20,9 @@
 <select id="shellSel"></select><button id="bshell">展开此卡</button><div id="oshell"></div></section>
 <section><h2>22池展示 / 六形态·十四条件·36规则证据</h2><button id="bpool">查询已有只读来源</button><p id="metapool">22池按主工程契约读 state/closeSession，编辑池查看者不请求，缺档不计0。</p><div id="opool"></div><div id="oev"></div></section>
 <section><h2>写操作卡接线（二次确认 · 预览禁写）</h2><p>已确认契约的非敏感写路由已接执行器：角色校验、必填校验、二次确认后才调用；按主工程契约联调预览禁写，本页 writeEnabled=false 不实际调用，集成时由主工程开启。敏感路由（测试推送/改密/通道/源码/发布/授权码）不入白名单。</p><select id="wcard"><option value="C15">C15 设备授权</option><option value="C25">C25 持仓</option><option value="C28">C28 模拟盘</option><option value="C13">C13 雷达</option><option value="C35">C35 风险提醒</option></select><button id="bwact">查看写动作与校验</button><div id="owact"></div></section>
+<section><h2>第十批专用读数（诊断/十四条件/36规则/证据/双模拟账户）</h2>
+<input id="b10code" inputmode="numeric" placeholder="6位代码"><input id="b10date" type="date"><button id="b10">查询专用读数</button>
+<p id="meta10">C01/C12 diag 负结果分区、C06 fourteenReview 逐项、C29 strategy36 目录与判定分列、C24/C40 mode/date 契约、C10/C27 双账户对账。编辑路由查看者不请求，缺失如实。</p><div id="o10"></div></section>
 <section><h2>40卡注册表（105路由/268字段）</h2>
 <input id="kw" placeholder="搜索卡名/编号/路由"><select id="pri"><option value="">全部优先级</option><option>P0</option><option>P1</option><option>P2</option></select>
 <select id="bst"><option value="">全部绑定状态</option><option value="confirmed">已确认</option><option value="partial">部分确认</option><option value="pending">待后台确认</option><option value="local">本地偏好</option></select>
@@ -33,6 +36,7 @@ import {bindableCards,executeCardQuery,extractRows,pendingRoutes} from './muse-w
 import {cardShell,createCardSession,poolBoard,evidenceBoard,confirmWrite,listView} from './muse-wiring-shell.mjs';
 import {WRITE_ROUTES,planWrite,executeWrite,writeCardActions} from './muse-wiring-write.mjs';
 import {reviewBoard,sectorBoard,learningBoard,marketOverview,createSearchSession,ROLE_KEYS} from './muse-wiring-boards.mjs';
+import {diagView,fourteenView,strategy36View,evidenceUrl,paperView,scalarRows} from './muse-wiring-batch10.mjs';
 const client=createClient({onUnauthorized:()=>{meta1.textContent='未登录或授权失效（401），请先在正式入口登录';}});
 const link=createLinkage();
 pools.innerHTML=POOLS22.map(p=>`<span class="chip">${escapeHtml(p)}</span>`).join('');
@@ -41,7 +45,7 @@ function fieldTable(cardId,payloadByRoute,receivedAt){
   const vm=registry.buildCardViewModel(cardId,payloadByRoute,v=>formatField(v));
   return vm.routes.map(r=>`<h3>${escapeHtml(r.path)} [${escapeHtml(r.label)}]</h3>`+(r.fields.length?
    `<div class="twrap"><table><tr><th>字段</th><th>值</th><th>类型</th><th>权限</th><th>时效</th></tr>${r.fields.map(f=>`<tr><td>${escapeHtml(f.field)}</td><td class="${f.missing?'miss':''}">${escapeHtml(String(f.displayValue))}</td><td>${escapeHtml(f.type||'')}</td><td>${escapeHtml(f.permission||'')}</td><td>收件 ${escapeHtml(receivedAt)}${f.field.includes('quoteAt')||f.field.includes('observedAt')?' · 源时点见值':''}</td></tr>`).join('')}</table></div>`
-   :'<p class="miss">待后台确认：无字段契约，不展示虚构字段</p>')).join('');
+   :(()=>{const rows=scalarRows(payloadByRoute[r.path]);return rows.length?'<div class="twrap"><table><tr><th>字段（实际回包）</th><th>值</th></tr>'+rows.map(x=>`<tr><td>${escapeHtml(x.field)}</td><td class="${x.missing?'miss':''}">${escapeHtml(x.display)}</td></tr>`).join('')+'</table></div><p>无字段契约卡：按实际回包标量展示，缺失显 —，不冒充成功。</p>':'<p class="miss">待后台确认：无字段契约且无回包数据，不展示虚构字段</p>';})())).join('');
 }
 async function queryState(){
   meta1.textContent='加载中…'; const t0=new Date().toISOString();
@@ -158,6 +162,32 @@ brev.onclick=async()=>{metarev.textContent='查询中…';const payload=await fe
 blearn.onclick=async()=>{metalearn.textContent='查询中…';const payload=await fetchPickReview();
  olearn.innerHTML=boardHtml(learningBoard(payload));metalearn.textContent='完成：学习路由待后台契约，缺失如实显示。';};
 
+b10.onclick=async()=>{const c=b10code.value.trim()||qcode.value.trim()||code.value.trim();const dt=b10date.value;meta10.textContent='查询中…';const out=[];
+ try{const d=await client.api('/api/diag');const v=diagView(d);
+  out.push(`<h3>C01/C12 诊断 [${v.state}]</h3>`+(v.financialError?`<p class="miss">财务区错误：${escapeHtml(String(v.financialError?.message||v.financialError))}</p>`:'')+v.sections.map(x=>`<p>${x.key}：${x.present?'有数据':'—（缺失）'}</p>`).join('')+(v.note?`<p>${escapeHtml(v.note)}</p>`:''));
+ }catch(e){out.push('<h3>C01/C12 诊断</h3><p class="miss">查询失败：'+escapeHtml(e?.message||String(e))+'</p>');}
+ if(/^\d{6}$/.test(c)){
+  try{const a=await client.api('/api/analyze?code='+c);const f=fourteenView(a);
+   out.push(`<h3>C06 十四条件（收盘复算）[${f.state}] ${f.judged}/${f.total} 可判 · 交易日=${f.tradeDate??'—'} · 凭证=${escapeHtml(String(f.quoteRecordId??'—'))}</h3>`+f.items.map(x=>`<p>${x.i}. ${escapeHtml(String(x.name??'—'))}：${x.label} 值=${escapeHtml(String(x.val??'—'))} ${escapeHtml(String(x.note??''))}</p>`).join(''));
+  }catch(e){out.push('<h3>C06 十四条件</h3><p class="miss">查询失败：'+escapeHtml(e?.message||String(e))+'</p>');}
+  const role=await ensureRole();
+  if(role==='edit'){
+   try{const u=dt?`/api/research/strategy36?symbol=${c}&date=${dt}`:'/api/research/strategy36';const v=strategy36View(await client.api(u));
+    out.push(`<h3>C29 36规则 目录${v.catalogCount}条 · 判定${v.evaluations.length}条（${escapeHtml(String(v.tradeDate??'未选日'))}）</h3>`+v.evaluations.map(e=>`<p>${escapeHtml(String(e.name??e.id??'—'))}：${e.label} 缺证=${escapeHtml(String(e.missing??'—'))}</p>`).join(''));
+   }catch(e){out.push('<h3>C29 36规则</h3><p class="miss">查询失败：'+escapeHtml(e?.message||String(e))+'</p>');}
+   for(const mode of ['templates','evidence-gaps','signals']){
+     const ev=evidenceUrl(mode,c,dt);
+     if(!ev.ok){out.push(`<p>C24/C40 ${mode}：未调用（${escapeHtml(ev.reason)}）</p>`);continue;}
+     try{const d=await client.api(ev.url);const rows=scalarRows(d,12);
+      out.push(`<h3>C24/C40 ${mode}</h3>`+rows.map(x=>`<p>${escapeHtml(x.field)}=${escapeHtml(x.display)}</p>`).join(''));
+     }catch(e){out.push(`<p>C24/C40 ${mode} 查询失败：${escapeHtml(e?.message||String(e))}（原错误保留）</p>`);}
+   }
+   try{const pp=await client.api('/api/paper');let ll=null;try{ll=await client.api('/api/paper/ledger');}catch(e){}
+    out.push('<h3>C10/C27 双模拟账户</h3>'+paperView(pp,ll).map(a=>`<p>${a.key} ${escapeHtml(String(a.name??'—'))} [${a.state}] 可用=${a.availableCash??'—'} 冻结=${a.reservedCash??'—'} 净值=${a.equity??'—'} 持仓${a.positions?.length??0}行 · ${escapeHtml(a.note||'')}</p>`).join(''));
+   }catch(e){out.push('<h3>C10/C27 双模拟账户</h3><p class="miss">查询失败：'+escapeHtml(e?.message||String(e))+'</p>');}
+  }else out.push('<p class="miss">C29/C24/C40/C10 编辑路由：查看者不发请求。</p>');
+ }else out.push('<p class="miss">填6位代码后查十四条件/36规则/证据/双账户。</p>');
+ meta10.textContent='完成：缺失如实，不造数。';o10.innerHTML=out.join('');};
 bnavpool.onclick=()=>bpool.scrollIntoView({behavior:'smooth'});
 bnavcards.onclick=()=>kw.scrollIntoView({behavior:'smooth'});
 gq.oninput=()=>{qcode.value='';octx.innerHTML='';};

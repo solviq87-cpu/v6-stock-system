@@ -1,4 +1,5 @@
 import { registry } from './muse-wiring-registry.mjs';
+import { diagView, poolGenericState } from './muse-wiring-batch10.mjs';
 import {
   classifyState,
   STATE_LABELS,
@@ -172,12 +173,21 @@ export async function executeCardQuery(client, cardId, params = {}) {
 
     if (result.status === 'fulfilled') {
       const data = result.value;
-      const state = classifyState({ data });
+      // 第十批：C03 通用查询与 poolBoard 共用缺档判断；C01/C12 diag 负结果分区不报正常
+      let state = classifyState({ data });
+      let label = stateLabel(state);
+      if (path === '/api/diag') {
+        const d = diagView(data);
+        state = d.state; label = d.ok ? label : (d.note || '诊断异常');
+      } else if (['/api/quant-picks','/api/auction-resonance','/api/intraday-strong','/api/wash-trend','/api/preseal','/api/shortline','/api/v6/matches'].includes(path)) {
+        const g = poolGenericState(data);
+        state = g.state; label = g.label + (g.count == null ? '' : `（${g.count}行）`);
+      }
 
       payloadByRoute[path] = data;
       routeStates[path] = {
         state,
-        label: stateLabel(state),
+        label,
         receivedAt,
         error: null,
       };
