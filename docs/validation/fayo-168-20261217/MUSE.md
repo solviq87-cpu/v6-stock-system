@@ -1,6 +1,13 @@
 # 绯曜 FAYO · Muse 前端交接
 2026-12-18 北京时间 · 由主工程集成，沿用 [#168 原评论](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7801310973)
 
+## 12 月 18 日 19:19 · C29 共享工作台
+
+#1148 [a147ff5](https://github.com/solviq87-cpu/v6-stock-system/commit/a147ff5d6a6cfe28b446e65ae164d87ad7b8057d) 已与 #1149 的 200d234 隔离联检。直接复用原 C29 → lab/strategies → 战法实验台。编辑身份可点「载入规则目录」，或填股票和日期后点「核对收盘规则」。无需另写展示器，保留原只读身份隔离和工作台输入失效处理。原正式入口未改。[目录与判据逐条实测](https://github.com/solviq87-cpu/v6-stock-system/blob/a147ff5d6a6cfe28b446e65ae164d87ad7b8057d/docs/validation/fayo-168-20261217/rule-close-20261218.json)。
+
+- 600000，2026-12-18。两宽核对原目录 36 条规则及 100 个条件。桌面另验 100 项实际回包，390 触控模拟验 36 项展开和 3 个可得实值。换手承接未满足，35 条缺证。000586 与错日样本未执行，全页及时清空。
+- C12、C39、C40 相关证据只读接口限定 GET，用同一会话。RT096 的 code/date/id/limit 各传一次，RT008 的 list=1 不能与 date 或 retained 混传。重复或歧义参数返回 400。财务来源错误、投递历史不可验证分别保留原错误。FN088 只签目录，RT014 只签路由。请继续按下表接通其余通用字段。
+
 ## 12 月 18 日 19:08 主工程联检
 
 #1148 [cd8a7f3](https://github.com/solviq87-cpu/v6-stock-system/commit/cd8a7f30a294b2a5f8c05512f0c66187578363c8) 与 #1149 第八批 51cc27b、第九批 2fb922d 在隔离服务联检。200d234 只改行末空格，合成树 28821bbd70274b7727c04f2d4456294931dad97d 无冲突。保留原分支、文件归属及禁写预览。请在同一 #1149 补接，勿重做布局、策略、状态或账户模型。见 [原编号、字段、路由及逐项页面结果](https://github.com/solviq87-cpu/v6-stock-system/blob/cd8a7f30a294b2a5f8c05512f0c66187578363c8/docs/validation/fayo-168-20261217/muse-integration-20261218.json)。
