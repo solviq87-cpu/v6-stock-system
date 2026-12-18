@@ -1,13 +1,13 @@
 'use strict';
 // Temporary work for one original market refresh. This object cannot publish
 // a universe, send alerts, archive results, change a clock or grant permission.
-const {quoteUseEligibility,quoteObservationView,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
+const {quoteRecordId,quoteUseEligibility,quoteObservationView,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
 const {createOpportunityEvaluator}=require('../strategy/opportunity-observations');
 const {createRuleChecks}=require('./radar-rule-execution');
 const {PATTERNS}=require('./radar-pattern-execution');
 
 const identity=['code','quoteAt','receivedAt','quoteSource','priceBasis','price','pct','volume','volumeUnit',
- 'amount','amountUnit','turnover','name','preClose','open','high','low','speed','floatCap','mktcap','tradable','suspended','halt'];
+ 'sharesPerLot','volumeShares','amount','amountUnit','amountMethod','turnover','name','preClose','open','high','low','speed','floatCap','mktcap','tradable','suspended','halt'];
 function sameTick(a,b){return a&&b&&identity.every(k=>a[k]===b[k]);}
 function summarizeChecks(checks){
  const rows=checks?.patternChecks;
@@ -21,7 +21,21 @@ function summarizeChecks(checks){
 function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,candidates,prior,movement}){
  const staged=new Map(),startedAt=clock();
  let batches=0,errors=0,firstReceivedAt=null,lastReceivedAt=null;
- async function inspect(batch){
+ let attempt=null;
+ const batchTimings=[];
+ function onPrimary(rows,roster,start,end,outcome){
+  if(!Array.isArray(rows)||!(roster?.codes instanceof Set)||!Number.isSafeInteger(start)||start<startedAt||
+    !Number.isSafeInteger(end)||end<start||!['failed','returned'].includes(outcome))return;
+  const seen=new Map(),outside=new Set();
+  for(const row of rows){
+   if(typeof row?.code!=='string'||!/^\d{6}$/.test(row.code))continue;
+   if(!roster.codes.has(row.code)){outside.add(row.code);continue;}
+   seen.set(row.code,seen.has(row.code)?null:{...row});
+  }
+  attempt={seen,roster,codes:new Set(roster.codes),receivedAt:roster.receivedAt,day:roster.day,end,summary:{outcome,durationMs:end-start,returned:seen.size,
+   absent:roster.codes.size-seen.size,outside:outside.size}};
+ }
+ async function inspect(batch,timing){
   batches++;
   for(const q of batch)if(Number.isSafeInteger(q.receivedAt)&&q.receivedAt>0&&q.receivedAt<=clock()){
    firstReceivedAt=Math.min(firstReceivedAt??q.receivedAt,q.receivedAt);
@@ -38,8 +52,16 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   const now=clock(),evaluate=createOpportunityEvaluator({quotes:fresh,now,getHistory:c=>histories.get(c),
     getFundDays:readFunds,candidateRows:candidates()});
   for(const q of fresh){
-   if(staged.has(q.code)){staged.set(q.code,null);continue;}
+   if(staged.has(q.code)){
+     const previous=staged.get(q.code);
+     if(!previous||q.quoteAt<previous.quoteAt)continue;
+     if(q.quoteAt===previous.quoteAt){
+      if(!sameTick(q,previous.q))staged.set(q.code,null);
+      continue;
+     }
+   }
    if(!quoteUseEligibility(q,clock()).canNotify)continue;
+   timing.strategyReadAt??=clock();
    const cached=prior(q.code);
    if(cached&&cached.quoteAt>q.quoteAt)continue;
    const prepared=evaluate.prepare(q),key=prepared.key;
@@ -49,53 +71,162 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    const move=movement?.candidate(q)?movement.evaluate(q,histories.get(q.code),clock()):null;
    const at=clock();
    if(!quoteUseEligibility(q,at).canNotify)continue;
-   staged.set(q.code,{q,move,eligible:prepared.eligible,key,matches,quoteAt:q.quoteAt,ruleChecks,at,reused});
+   staged.set(q.code,{q,quoteRecordId:quoteRecordId(q),move,eligible:prepared.eligible,key,matches,quoteAt:q.quoteAt,ruleChecks,at,reused});
   }
  }
  // Permit only one batch of computation to overlap the following transport.
  // A failed optional evaluation is reported, never interpreted as no matches.
  let pending=Promise.resolve();
- async function onBatch(rows){
-  await pending;
-  pending=inspect(rows).catch(()=>{errors++;});
+ async function onBatch(rows,meta={}){
+  // Capture scalar observations before yielding. A reused caller buffer
+  // must not silently rewrite the evidence of an earlier computation.
+  const snapshot=rows.map(row=>({...row}));
+  const enqueuedAt=clock();
+  const receipts=snapshot.map(q=>q.receivedAt).filter(t=>Number.isSafeInteger(t)&&t>0&&t<=enqueuedAt);
+  const sources=snapshot.map(q=>q.quoteAt).filter(t=>Number.isSafeInteger(t)&&t>0&&t<=enqueuedAt);
+  const timing={firstQuoteAt:sources.length?Math.min(...sources):null,lastQuoteAt:sources.length?Math.max(...sources):null,
+   outcome:meta.outcome??null,attemptEndedAt:meta.attemptEndedAt??null,sourceRows:meta.sourceRows??null,
+   provider:meta.provider??null,page:meta.page??null,requested:meta.requested??null,returned:rows.length,
+   startedAt:meta.startedAt??null,receivedAt:receipts.length?Math.max(...receipts):meta.receivedAt??null,enqueuedAt,
+   strategyReadAt:null,completedAt:null};
+  batchTimings.push(timing);
+  if(!snapshot.length){timing.enqueuedAt=null;return;}
+  const previous=pending;
+  pending=previous.then(()=>inspect(snapshot,timing)).catch(()=>{errors++;timing.failed=true;})
+   .finally(()=>{timing.completedAt=clock();});
+  await previous;
  }
  function commit(rows,version,at,roster){
   const patterns=PATTERNS.map(({id,version})=>({id,version,checked:0,hits:0}));
-  const result={snapshotVersion:version,startedAt,publishedAt:at,firstReceivedAt,lastReceivedAt,batches,errors,
+  const result={snapshotVersion:version,batchTimings:batchTimings.map(t=>({...t})),startedAt,publishedAt:at,firstReceivedAt,lastReceivedAt,batches,errors,
    received:rows.length,distinct:0,duplicateCodes:0,withinWindowAtPublication:0,staleAtPublication:0,
-   unknownAtPublication:0,assessedInBatches:0,reusedInBatches:0,excluded:0,insufficient:0,completed:0,
+   unknownAtPublication:0,expiry:{beforeReceipt:0,afterReceipt:0,unclassified:0},assessedInBatches:0,reusedInBatches:0,excluded:0,insufficient:0,completed:0,
    matchedStocks:0,matchedChecks:0,patterns,fullMarketCertified:false,canTrade:false,canNotify:false};
   // A dated receipt of per-batch decisions only. It does not replace the
   // live move pool, authorize a message or imply simultaneous coverage.
   if(movement)result.movement={candidates:0,evaluated:0,hits:null,missingByReason:{}};
   const groups=new Map(),prepared=new Map();
   for(const row of rows){
-   if(!/^\d{6}$/.test(row?.code))continue;
+   if(typeof row?.code!=='string'||!/^\d{6}$/.test(row.code))continue;
    groups.set(row.code,groups.has(row.code)?null:row);
   }
   result.distinct=groups.size;
   const day=new Date(at+28800000).toISOString().slice(0,10);
   if(roster?.day===day&&roster.changes?.status!=='differences-pending'&&roster.codes instanceof Set&&
-    roster.codes.size&&Number.isSafeInteger(roster.receivedAt)&&roster.receivedAt>0&&roster.receivedAt<=at){
+    roster.codes.size&&roster.codes.size<=6000&&Number.isSafeInteger(roster.receivedAt)&&roster.receivedAt>0&&
+    roster.receivedAt<=at&&new Date(roster.receivedAt+28800000).toISOString().slice(0,10)===day&&
+    [...roster.codes].every(code=>typeof code==='string'&&/^\d{6}$/.test(code))){
    let covered=0;
    for(const code of roster.codes)if(groups.get(code))covered++;
    result.listings={day,receivedAt:roster.receivedAt,expected:roster.codes.size,covered,
      missing:roster.codes.size-covered};
   }else result.listings=null;
+  // Only the frozen roster can define the publication-time comparison.
+  // Keep the historical per-batch totals and live gates independent.
+  if(movement)result.movement.publication=result.listings?{candidates:0,beforeReceipt:0,afterReceipt:0,
+   conflict:0,unresolved:0,withinWindow:0,evaluated:0,hits:null,expiredAfterEvaluation:0}:null;
+  if(result.listings){
+   result.listingWithinWindow=0;
+   result.rosterQuality={outside:0,duplicate:0,absent:0,conflict:0,beforeReceipt:0,afterReceipt:0,unclassified:0,unknown:0,incomplete:0,usableTime:0};
+   for(const code of roster.codes){
+    if(!groups.has(code))result.rosterQuality.absent++;
+    else if(groups.get(code)===null)result.rosterQuality.duplicate++;
+   }
+  }
+  const validAt=(row,time)=>{
+   if(!row||!retainableQuote(row)||!Number.isFinite(row.pct))return false;
+   const q=quoteObservationView(row,time);
+   return q.quoteStatus==='recent-unverified'&&!q.missingReason&&q.tradeDate===day;
+  };
+  // Compare with the very same roster object, never a replacement list
+  // of equal length. No ranking, strategy decisions or grants here.
+  const primary=attempt&&result.listings&&attempt.roster===roster&&attempt.end<=at&&
+   attempt.receivedAt===roster.receivedAt&&attempt.day===roster.day&&attempt.codes.size===roster.codes.size&&
+   [...attempt.codes].every(code=>roster.codes.has(code))?attempt:null;
+  if(primary){
+   const stats=result.sourceComparison={...primary.summary,primaryFresh:0,primaryUnusable:0,backupRescued:0,
+    duplicatePrimary:0,conflicts:0,outsidePublished:0,backupPublished:0,primaryPublished:0};
+   for(const [code,row] of primary.seen){
+    if(!row)stats.duplicatePrimary++;
+    if(row?.quoteSource==='eastmoney'&&validAt(row,primary.end))stats.primaryFresh++;
+    else stats.primaryUnusable++;
+   }
+  }
+  const conflict=q=>q&&(q.sourceConflict===true||q.quoteSourceConflict===true||q.conflict===true||
+    q.quoteStatus==='conflict'||q.evidenceStatus==='conflict'||q.quoteMissingReason==='conflicting-quote-evidence');
   for(const [code,row] of groups){
+   const scoped=result.listings&&roster.codes.has(code)?result.rosterQuality:null;
+   if(scoped&&Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&row.quoteAt<=at){
+    result.firstQuoteAt=Math.min(result.firstQuoteAt??row.quoteAt,row.quoteAt);
+    result.lastQuoteAt=Math.max(result.lastQuoteAt??row.quoteAt,row.quoteAt);
+   }
+   if(result.listings&&!scoped)result.rosterQuality.outside++;
+   const disputed=conflict(row)||conflict(primary?.seen.get(code));
+   if(primary){
+    const stats=result.sourceComparison;
+    if(!roster.codes.has(code))stats.outsidePublished++;
+    else if(row){
+     const original=primary.seen.get(code);
+     if(disputed)stats.conflicts++;
+     else if(validAt(row,at)){
+      if(row.quoteSource==='eastmoney')stats.primaryPublished++;
+      if(row.quoteSource==='tencent'){
+       stats.backupPublished++;
+       if(row.receivedAt>=primary.end&&original!==null&&
+        !(original?.quoteSource==='eastmoney'&&validAt(original,primary.end)))stats.backupRescued++;
+      }
+     }
+    }
+   }
    if(!row){result.duplicateCodes++;continue;}
    const view=quoteObservationView(row,at);
-   if(view.quoteStatus==='recent-unverified'&&!view.missingReason)result.withinWindowAtPublication++;
+   let quality='unknown';
+   if(view.quoteStatus==='recent-unverified'&&!view.missingReason){
+    result.withinWindowAtPublication++;
+    if(scoped&&!disputed){
+     result.listingWithinWindow++;
+     quality=validAt(row,at)?'usableTime':'incomplete';
+    }
+   }
    else if(view.quoteStatus==='stale'||row.quoteFreshness==='stale'&&retainableQuote(row)&&
       view.quoteAgeMs>QUOTE_NOTIFY_MAX_AGE_MS&&view.receivedAt>=view.quoteAt&&view.receivedAt<=at&&
-      view.quoteSource&&Number.isFinite(row.price)&&row.price>0&&(!row.tradeDate||row.tradeDate===view.tradeDate))result.staleAtPublication++;
+      view.quoteSource&&Number.isFinite(row.price)&&row.price>0&&(!row.tradeDate||row.tradeDate===view.tradeDate)){
+    result.staleAtPublication++;
+    // Receipt lag includes transport. Do not attribute network time to
+    // the provider, or midnight rollover to a slow scan.
+    const {quoteAt,receivedAt,tradeDate}=view;
+    if(!quoteAt||!receivedAt||receivedAt<quoteAt||receivedAt>at||tradeDate!==day||
+       !retainableQuote(row)||view.quoteAgeMs<=QUOTE_NOTIFY_MAX_AGE_MS)quality='unclassified';
+    else if(receivedAt-quoteAt>QUOTE_NOTIFY_MAX_AGE_MS)quality='beforeReceipt';
+    else quality='afterReceipt';
+    result.expiry[quality]++;
+   }
    else result.unknownAtPublication++;
+   // Exclusive roster buckets keep out-of-universe data out of the
+   // denominator. Raw all-row counters above are retained for diagnosis.
+   if(scoped)scoped[disputed?'conflict':quality]++;
    const saved=staged.get(code);
-   const usable=saved&&saved.at<=at&&sameTick(saved.q,row)&&retainableQuote(row);
+   const usable=!disputed&&saved&&saved.at<=at&&sameTick(saved.q,row)&&retainableQuote(row);
    if(movement?.candidate(row)){
     const m=result.movement;
     m.candidates++;
     const move=usable?saved.move:null;
+    const pub=m.publication;
+    if(scoped&&pub){
+     pub.candidates++;
+     const evaluated=typeof move?.hit==='boolean';
+     if(disputed)pub.conflict++;
+     else if(quality==='beforeReceipt'||quality==='afterReceipt'){
+      pub[quality]++;
+      if(evaluated&&quality==='afterReceipt')pub.expiredAfterEvaluation++;
+     }else if(quality==='usableTime'&&quoteUseEligibility(row,at).canNotify){
+      pub.withinWindow++;
+      if(evaluated){
+       pub.evaluated++;
+       if(move.hit)pub.hits=(pub.hits??0)+1;
+      }
+     }else pub.unresolved++;
+    }
     if(typeof move?.hit==='boolean'){
      m.evaluated++;
      if(move.hit)m.hits=(m.hits??0)+1;
@@ -128,8 +259,10 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   const m=result.movement;
   if(m&&m.candidates>0&&m.evaluated===m.candidates&&!result.duplicateCodes&&!errors)m.hits??=0;
   result.notAssessed=groups.size-result.assessedInBatches;
+  const pub=m?.publication;
+  if(pub?.candidates>0&&pub.evaluated===pub.candidates&&!result.duplicateCodes&&!errors)pub.hits??=0;
   return {result,prepared};
  }
- return {onBatch,finish:()=>pending,commit};
+ return {onPrimary,onBatch,finish:()=>pending,commit};
 }
 module.exports={createMarketBatchEvidence};

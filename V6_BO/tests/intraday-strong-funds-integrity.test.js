@@ -13,7 +13,7 @@ function section(start, end) {
 function scanner(stocks) {
   const modelInputs = [], neutralInputs = [];
   const ctx = vm.createContext({
-    S: {stocks, candidatePool: []},
+    marketDisplaySession:()=>({trading:false}),S: {stocks, candidatePool: []},
     A: {isJunkName: () => false, limitUpProbability: input => { modelInputs.push(input); return 0.5; }},
     sectorOfStock: () => '', sectorHeat: () => null, numGapRaw: () => 5,
     scoreSmoothOf: (_code, score) => ({score, rawScore: score, trend: 'flat', trendText: ''}),
@@ -28,7 +28,7 @@ function scanner(stocks) {
   vm.runInContext(section('function fundsNumber(', 'function fundsWindowSum(') +
     section('const INTRADAY_STRONG_CACHE_MS', '// ── 洗盘趋势扫描') +
     '\nthis.scan = intradayStrongScan;', ctx);
-  return {scan: ctx.scan, modelInputs, neutralInputs};
+  return {state:ctx.S, scan: ctx.scan, modelInputs, neutralInputs};
 }
 function stock(code = '000001', extra = {}) {
   return {code, name: '正常股票', price: 10, pct: 4, speed: 0.5, turnover: 5,
@@ -86,4 +86,25 @@ test('intraday strong validates each funds field independently and cache retains
   assert.equal(rows.get('000002').mainPct, 2.5);
   assert.equal(rows.get('000002').mainInflow, null);
   assert.equal(await api.scan(), initial, 'normal 30-second cache retains the same truthful rows');
+});
+
+test('same array cannot renew intraday evidence when the source clock or revision changes',async()=>{
+ const rows=[stock()],api=scanner(rows);
+ api.state.stocksAt=Date.now()-100;api.state.stocksVersion='a'.repeat(64);
+ assert.equal((await api.scan()).count,1);
+ rows[0].price=0;api.state.stocksVersion='b'.repeat(64);
+ const missing=await api.scan();
+ assert.equal(missing.status,'unavailable');
+ assert.equal(missing.count,undefined);
+ rows[0].price=10;api.state.stocksAt++;
+ assert.equal((await api.scan()).count,1);
+});
+test('intraday scan errors cannot disclose internal messages or certify zero hits',async()=>{
+ const row=stock();
+ Object.defineProperty(row,'price',{get(){throw Error('sensitive path');}});
+ const failure=await scanner([row]).scan();
+ assert.equal(failure.status,'error');
+ assert.equal(failure.ok,false);
+ assert.equal(failure.count,undefined);
+ assert.doesNotMatch(JSON.stringify(failure),/sensitive path/);
 });

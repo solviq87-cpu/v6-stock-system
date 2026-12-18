@@ -261,3 +261,16 @@ test('the legacy calibration entry preserves the bounded model instead of consum
   assert.equal(x.calibratedProb(null), null);
   assert.equal(x.calibratedProb(NaN), null);
 });
+
+test('turnover missing at the model boundary cannot earn a low or moderate turnover bonus', () => {
+  const score = turnover => require('../analysis').nextDayLimitProb({limitUpCount:1,sealRatio:0.3,turnover});
+  // With all other optional terms absent, the reference logit is -2.1 + 2 * 0.3.
+  const reference = adjustment => Math.round(100 / (1 + Math.exp(1.5 - adjustment)));
+  for(const value of [undefined,null,NaN,Infinity,-1,'',false,[],{},'0','5'])
+    assert.equal(score(value),reference(0),String(value));
+  for(const [value,term] of [[0,.15],[.99,.15],[1,0],[5,.3],[20,.3],[20.01,0],[35,0],[35.01,-.4]])
+    assert.equal(score(value),reference(term));
+  const calls = [...source.matchAll(/A\.nextDayLimitProb\(\{([\s\S]*?)\}\);/g)];
+  assert.ok(calls.length>=4);
+  for(const [,args] of calls)assert.match(args,/turnover:\s*(sn|z)\.turnover\s*,/);
+});

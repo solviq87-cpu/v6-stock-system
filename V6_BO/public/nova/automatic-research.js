@@ -14,7 +14,9 @@ export function readAutomatic(ctx,symbol=researchCode(ctx)){
  const job=ctx.api('/api/research/automatic-evidence'+(symbol?'?symbol='+encodeURIComponent(symbol):''),{signal:ctx.signal,timeoutMs:55000})
   .then(data=>{
    const x=data?.result;
-   if(!x?.stock?.bars?.length||symbol&&x.symbol!==symbol)throw Error('该标的本次没有返回可核实的日线');
+   if(!Array.isArray(x?.stock?.bars)||!x.stock.bars.length||!/^\d{6}$/.test(x.symbol)||symbol&&x.symbol!==symbol||
+      x.stock.symbol!==x.symbol||x.stock.code!=null&&x.stock.code!==x.symbol||
+      !x.tradeDate||x.stock.bars.at(-1)?.date!==x.tradeDate)throw Error('该标的本次没有返回可核实的日线');
    return x;
   }).catch(e=>{if(cache.get(key)?.job===job)cache.delete(key);throw e;});
  cache.set(key,{job,until:Date.now()+60000});if(cache.size>32)cache.delete(cache.keys().next().value);return job;
@@ -43,4 +45,32 @@ export function onResearchRead(ctx,run,invalidate=()=>{}){
  };
  queueMicrotask(()=>{void read(null,{initial:true}).catch(()=>{});});ctx.onState?.(read);
  if(ctx.signal)globalThis.addEventListener?.('online',()=>{void read(null,{manual:true}).catch(()=>{});},{signal:ctx.signal});
+}
+
+// The stock observation worker accepts a single request. Share its pending
+// state across both panels, including late-mounted extensions. Never queue writes.
+const observationScopes=new WeakMap();
+export function observationControls(ctx){
+ const scope=ctx.signal||ctx;
+ if(observationScopes.has(scope))return observationScopes.get(scope);
+ const controls=new Set(),held=new Set();
+ let busy=false;
+ function hold(control){
+  if(!control.disabled){control.disabled=true;held.add(control);}
+ }
+ const group={
+  bind(control){controls.add(control);if(busy)hold(control);return control;},
+  async run(read){
+   if(busy||ctx.signal?.aborted)throw Error('股票或板块取证尚未结束，请稍后重试。');
+   busy=true;
+   for(const control of controls)hold(control);
+   try{return await read();}
+   finally{
+    if(!ctx.signal?.aborted)for(const control of held)control.disabled=false;
+    held.clear();busy=false;
+   }
+  }
+ };
+ observationScopes.set(scope,group);
+ return group;
 }

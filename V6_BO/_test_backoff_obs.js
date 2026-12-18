@@ -24,8 +24,8 @@ ok('初始态 emRateTriggers=0（干净启动）', s.emRateTriggers === 0);
 // ② server.js 静态接入
 const SRC = fs.readFileSync('./server.js', 'utf8');
 ok('runDataAccuracyMonitor 调用 em.backoffStats', /em\.backoffStats\(\)/.test(SRC));
-ok('监控产出"东财限流退避"观测行', /东财限流退避本次运行/.test(SRC));
-ok('监控产出"三级源降级兜底"观测行', /三级源\(东财\/同花顺\/腾讯\)主源均在线/.test(SRC));
+ok('监控产出不预判责任供应商的限流观测行', /行情来源限制响应本次运行/.test(SRC));
+ok('监控要求降级与可用性分开核对', /本次未记录数据源熔断；实际可用性仍需对应行情回执/.test(SRC));
 ok('监控用 typeof 守卫避免 em 未定义崩溃', /typeof em\.backoffStats === 'function'/.test(SRC));
 // ⛔ 2026-10-28 补：当日行守卫的战果与失效都必须可观测 —— le 轮把处置从「丢弃」改成「按快照重建」后，
 //    只看 dropped 等于把正常工作路径整个隐身；而「无今日快照 → 守卫失效」旧写法一行不留。
@@ -71,12 +71,14 @@ function runWith(bsStub) {
 const base = { emRateTriggers: 0, emRateLastAt: 0, emRateCooldownLeft: 0, emKlineDown: false, emKlineDownLeft: 0, boardBackoffFail: 0, boardBackoffLeft: 0, thsKlineDown: false, inflight: 0 };
 
 let logs = runWith({ ...base, emRateTriggers: 7, emRateLastAt: Date.now() - 3 * 60000 });
-ok('rates>0 报"累计触发 7 次"', logs.some(l => /东财限流退避本次运行累计触发 7 次/.test(l.line)));
-ok('rates>0 不报"0 触发"', !logs.some(l => /本次运行 0 触发/.test(l.line)));
+ok('rates>0 报"累计触发 7 次"', logs.some(l => /行情来源限制响应本次运行累计触发 7 次/.test(l.line)));
+ok('rates>0 不报"0 触发"', !logs.some(l => /本次运行 0 触发|本次未记录供应商限制响应/.test(l.line)));
 
 logs = runWith({ ...base });
-ok('rates=0 报"0 触发（IP 健康）"', logs.some(l => /东财限流退避本次运行 0 触发/.test(l.line)));
-ok('rates=0 报"三级源主源均在线"', logs.some(l => /三级源\(东财\/同花顺\/腾讯\)主源均在线/.test(l.line)));
+ok('无触发只描述未记录限制，不宣称健康', logs.some(l => /本次未记录供应商限制响应（不等于已验证可用）/.test(l.line)));
+ok('未熔断仍需真实回执', logs.some(l => /本次未记录数据源熔断；实际可用性仍需对应行情回执/.test(l.line)));
+
+ok('零限制记录不能证明供应商或 IP 可用', !logs.some(l=>/IP 健康|主源均在线/.test(l.line)));
 
 logs = runWith({ ...base, emKlineDown: true, thsKlineDown: true, boardBackoffLeft: 90000, emRateTriggers: 3, emRateLastAt: Date.now() });
 ok('降级兜底行含"东财K线已熔断切腾讯"', logs.some(l => /东财K线已熔断切腾讯/.test(l.line)));

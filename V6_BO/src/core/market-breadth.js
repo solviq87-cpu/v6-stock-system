@@ -16,22 +16,39 @@ const conflict=x=>['sourceConflict','quoteSourceConflict','conflict','retracted'
  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt','quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].some(k=>x?.[k]!=null)||
  ['evidenceStatus','quoteStatus'].some(k=>typeof x?.[k]==='string'&&/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired)$/i.test(x[k].trim()));
 const identityFields=['code','symbol','pctChange','amount','limitUp','limitDown','vendorQuoteAt','source','provider','latestPrice','volumeLots'];
-function qualifyDecisionBreadth(snapshot,minCoverage){
+const {negativeQuoteDeclaration,declaredDelayedQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
+const {researchInstant}=require('./observed-market-timing');
+const disqualified=row=>negativeQuoteDeclaration(row)||declaredDelayedQuote(row);
+function qualifyDecisionBreadth(snapshot,minCoverage,asOf){
+ // Preserve dated breadth research. Once a quote clock is supplied, a
+ // missing constituent timestamp cannot silently become a daily observation.
+ const timed=snapshot.stocks.some(s=>s&&['quoteAt','vendorQuoteAt','quoteFreshness'].some(k=>Object.hasOwn(s,k)));
+ const now=researchInstant(asOf),receipt=researchInstant(snapshot.retrievedAt);
+ const {invalidStart}=snapshotCaptureWindow(snapshot);
+ const timely=row=>{
+  if(disqualified(row))return false;
+  if(!timed)return true;
+  const at=Object.hasOwn(row,'vendorQuoteAt')?row.vendorQuoteAt:row.quoteAt;
+  if(Object.hasOwn(row,'quoteAt')&&row.quoteAt!==at)return false;
+  const received=Object.hasOwn(row,'receivedAt')?researchInstant(row.receivedAt):receipt;
+  if(now===null||received===null||received>now||at>received||
+     (snapshot.retrievedAt!==undefined&&(receipt===null||received>receipt||receipt>now)))return false;
+  return classifyQuoteTime({vendorQuoteAt:at},{requestDate:snapshot.date,retrievedAt:now,
+   originalRetrievedAt:received,invalidStart,maxAgeMs:QUOTE_NOTIFY_MAX_AGE_MS}).quoteTimeStatus==='recent-source-unverified';
+ };
  const accepted=new Map(),rejected=new Set();
  for(const row of snapshot.stocks){
   const id=row?.code??row?.symbol;
   if(typeof id!=='string'||!CODE.test(id)||rejected.has(id))continue;
   const prior=accepted.get(id);
-  const valid=!(row.code!=null&&row.symbol!=null&&row.code!==row.symbol)&&
-   typeof row.pctChange==='number'&&Number.isFinite(row.pctChange)&&row.pctChange>=-100&&row.pctChange<=100&&
-   row.suspended!==true&&row.tradable!==false&&!artificial(row)&&!conflict(row)&&
+  const valid=timely(row)&&comparableReturn(row)&&!(row.code!=null&&row.symbol!=null&&row.code!==row.symbol)&&
    (row.source==null||row.source===snapshot.source)&&!(row.limitUp===true&&row.limitDown===true);
   if(!valid||prior&&identityFields.some(k=>!Object.is(prior[k]??null,row[k]??null))){
    accepted.delete(id);rejected.add(id);continue;
   }
   if(!prior)accepted.set(id,row);
  }
- const sourceOK=!artificial(snapshot)&&!conflict(snapshot)&&!fakeSource(snapshot.source);
+ const sourceOK=!disqualified(snapshot)&&!artificial(snapshot)&&!conflict(snapshot)&&!fakeSource(snapshot.source);
  const qualifiedObserved=sourceOK?accepted.size:0,coverage=qualifiedObserved/snapshot.universeSize;
  const decisionUsable=qualifiedObserved>0&&coverage>=minCoverage&&qualifiedObserved<=snapshot.universeSize;
  const up=sourceOK?[...accepted.values()].filter(r=>r.pctChange>0).length:0;
@@ -67,7 +84,7 @@ function analyzeMarketBreadth(snapshot, options={}){
   if(stock.limitDown===true)limitDown++;
   if(typeof stock.amount==='number'&&Number.isFinite(stock.amount)&&stock.amount>=0){amount+=stock.amount;amountObserved++;}
  }
- const observed=seen.size,coverage=observed/universeSize,qualified=qualifyDecisionBreadth(snapshot,minCoverage);
+ const observed=seen.size,coverage=observed/universeSize,qualified=qualifyDecisionBreadth(snapshot,minCoverage,options.asOf??Date.now());
  // Keep the original universe and report the actual qualified count even
  // when coverage blocks use. A failed gate is not missing coverage evidence.
  if(observed>universeSize)return {usable:false,reason:'有效股票数超过市场总数',date,source,observed,universeSize,...qualified,decisionUsable:false,decisionBreadthScore:null,decisionMissingReason:'observed-exceeds-universe'};
@@ -80,7 +97,9 @@ function analyzeMarketBreadth(snapshot, options={}){
 function comparableReturn(stock) {
  return typeof stock?.pctChange === 'number' && Number.isFinite(stock.pctChange) &&
    stock.pctChange >= -100 && stock.pctChange <= 100 && stock.suspended !== true &&
-   stock.tradable !== false && !artificial(stock) && !conflict(stock);
+   stock.tradable !== false && stock.halt !== true &&
+   ['volume','volumeLots'].every(key=>!Object.hasOwn(stock,key)||(Number.isFinite(stock[key])&&stock[key]>0)) &&
+   !artificial(stock) && !conflict(stock);
 }
 
 // Current cross-section for the research terminal. Keep it separate from the

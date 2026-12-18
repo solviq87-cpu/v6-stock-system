@@ -263,3 +263,20 @@ test('big-money cache and in-flight funds enrichment cannot cross a committed ma
   assert.equal(S.bigMoney,retained);
   assert.equal((await ctx.scanBigMoney()).length,0);
 });
+
+test('funds inspection preserves raw zero and never renews stale observations from cache',async()=>{
+ const {aShareCalendarDate}=require('../src/core/a-share-calendar');
+ let now=Date.parse('2026-12-17T10:00:00+08:00');
+ const original=now;let calls=0;
+ const ctx=context({Date:class extends Date{static now(){return now}},Map,aShareCalendarDate,KL_FLOW_TTL:30000,_klFlowCache:new Map(),
+  em:{fetchBatchFlowEM:async ([code])=>{calls++;return [{code,today:0,pct:0,sourceTimestamp:code==='000001'?original:null,retrievedAt:now}]}}});
+ vm.runInContext(extract(server,'async function klineFlowOf(code)','// 洗盘 vs 出货'),ctx);
+ const undated=await ctx.klineFlowOf('000002');
+ assert.equal(undated.observation.today,0);assert.equal(undated.observation.canNotify,false);
+ assert.equal((await ctx.klineFlowOf('000001')).observation,undefined);
+ now+=15000;
+ assert.equal((await ctx.klineFlowOf('000001')).observation,undefined);
+ now++;
+ const old=await ctx.klineFlowOf('000001');
+ assert.equal(old.observation.sourceTimestamp,original);assert.equal(old.observation.canTrade,false);assert.equal(calls,2);
+});

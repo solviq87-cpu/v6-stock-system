@@ -1,4 +1,5 @@
  'use strict';
+const {barOwnersMatch}=require('./kline-bar-validation');
 const {assessDailyBarFinality,aShareCalendarDate}=require('../core/a-share-calendar');
 const codeOk=c=>typeof c==='string'&&/^\d{6}$/.test(c);
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
@@ -16,6 +17,7 @@ function validateUpload(b,{maxStocks=100,maxBars=500,now=Date.now()}={}){
   if(!s||!Array.isArray(s.bars)||s.bars.length<27||s.bars.length>maxBars)return `每只股票须有27至${maxBars}根K线`;
   const code=s.symbol||s.code;
   if(!codeOk(code)||seen.has(code))return '股票代码须为唯一六位数字';seen.add(code);
+  if(!barOwnersMatch(s,s.bars))return "K线证券身份或交易所冲突";
   if(!s.feed||!['imported','simulated'].includes(s.feed.source))return '上传数据只能声明imported或simulated';
   if(!finite(s.feed.timestamp)||s.feed.timestamp<=0||!Number.isFinite(new Date(s.feed.timestamp).getTime())||s.feed.timestamp>now+300000)return '行情时间戳非法或来自未来';
   let prevDate=null,dated=null;

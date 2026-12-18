@@ -382,3 +382,86 @@ test('a truncated or older history cannot evict a longer pool history from memor
   assert.equal(writes,0);assert.equal(sets,0);
  }
 });
+
+test('a nonempty truncated page is repaired without renewing intact pages',async()=>{
+ const calls=new Map();
+ const h=fixture({respond:url=>{
+  const p=Number(new URL(url).searchParams.get('pn'));
+  calls.set(p,(calls.get(p)||0)+1);
+  const n=p===1&&calls.get(p)===1?99:p===1?100:p===2?1:0;
+  return {body:JSON.stringify({data:{total:101,diff:Array.from({length:n},(_,i)=>({
+   f12:String((p-1)*100+i+1).padStart(6,'0'),f14:'fixture',f2:11,f124:epoch/1000
+  }))}})};
+ }});
+ const pending=h.api.fetchAllStocksEM({probeFirst:true});await h.advance(30000);
+ const rows=await pending;
+ assert.equal(rows.length,101);assert.equal(calls.get(1),2);assert.equal(calls.get(2),1);
+ assert.equal(rows.find(r=>r.code==='000101').receivedAt,epoch+1000);
+ assert.ok(rows.find(r=>r.code==='000100').receivedAt>epoch+1000);
+});
+
+test('a repeated page cannot inflate coverage or average two prices for the same tick',async()=>{
+ const h=fixture({respond:url=>{
+  const page=Number(new URL(url).searchParams.get('pn'));
+  return {body:JSON.stringify({data:{total:101,diff:Array.from({length:page===1?100:1},(_,i)=>({
+    f12:String(i+1).padStart(6,'0'),f14:'fixture',f2:page===1?10:12,f124:epoch/1000
+  }))}})};
+ }});
+ const pending=h.api.fetchAllStocksEM({probeFirst:true});await h.advance(30000);
+ const rows=await pending;
+ assert.equal(rows.length,100);assert.equal(new Set(rows.map(r=>r.code)).size,100);
+ const conflict=rows.find(r=>r.code==='000001');
+ assert.equal(conflict.sourceConflict,true);assert.equal(conflict.canTrade,false);assert.equal(conflict.canNotify,false);
+ assert.deepEqual(Array.from(conflict.quoteConflictEvidence,r=>r.price),[10,12]);
+ assert.notEqual(conflict.price,11);assert.ok(h.starts.length<=4);
+});
+
+test('a local failure breaker retains the completed page while real provider restrictions remain errors',async()=>{
+ for(const status of [503,403,429]){
+  const h=fixture({respond:url=>Number(new URL(url).searchParams.get('pn'))===1?
+   {body:JSON.stringify({data:{total:600,diff:Array.from({length:100},(_,i)=>({
+     f12:String(i+1).padStart(6,'0'),f14:'fixture',f2:10,f124:epoch/1000
+   }))}})}:{status}});
+  const pending=h.api.fetchAllStocksEM({probeFirst:true});
+  const result=status===503?pending:rejected(pending);
+  await h.advance(30000);
+  const value=await result;
+  if(status===503){
+   assert.equal(value.length,100);assert.equal(h.starts.length,4);
+   assert.ok(value.every(r=>r.receivedAt===epoch));
+  }else{
+   assert.equal(value.status,status);assert.equal(value.code,'MARKET_RESTRICTED');assert.equal(h.starts.length,2);
+  }
+ }
+});
+
+test('roster-scoped primary ticks reach the batch consumer before the second page starts',async()=>{
+ const events=[];
+ const h=fixture({respond:url=>{
+  const p=Number(new URL(url).searchParams.get('pn'));
+  events.push('page'+p);
+  return {body:JSON.stringify({data:{total:101,diff:Array.from({length:p===1?100:1},(_,i)=>({
+   f12:String((p-1)*100+i+1).padStart(6,'0'),f14:'fixture',f2:11,f3:1,f124:epoch/1000
+  }))}})};
+ }});
+ const pending=h.api.fetchAllStocksEM({probeFirst:true,scope:new Set(['000001','000101']),onBatch:(part,m)=>{
+  events.push(part.map(r=>r.code).join(',')+'@'+(m.startedAt-epoch));part[0].price=99;
+ }});
+ await h.advance(30000);const rows=await pending;
+ assert.deepEqual(events,['page1','000001@0','page2','000101@0']);
+ assert.equal(rows[0].price,11);
+});
+
+test('empty, off-roster and failed probe pages leave distinct timing receipts without retries',async()=>{
+ for(const [sample,outcome] of [[{data:{diff:[]}},'empty'],[{data:{total:1,diff:[{f12:'600000',f2:8,f124:epoch/1000}]}},'no-winner'],[null,'failed']]){
+  const events=[];
+  const h=fixture({respond:()=>sample?{body:JSON.stringify(sample)}:{status:503}});
+  const pending=h.api.fetchAllStocksEM({probeFirst:true,scope:new Set(['600001']),onBatch:(part,m)=>events.push([part.length,m])}).catch(()=>null);
+  await h.advance(30000);await pending;
+  assert.equal(h.starts.length,1);assert.equal(events.length,1);
+  const [count,m]=events[0];
+  assert.equal(count,0);assert.equal(m.page,1);assert.equal(m.startedAt,epoch);
+  assert.equal(m.outcome,outcome);assert.ok(m.attemptEndedAt>=epoch);
+  if(outcome==='failed')assert.equal(m.receivedAt,null);
+ }
+});

@@ -86,11 +86,12 @@ function atLockedLimit(bar, prior, stock, side, dataset) {
     return {blocked:true,reason:'该证券类型不适用当前 A 股涨跌停制度'};
   let declared=false;
   try{
-    for(const record of [dataset,stock,prior,bar]){
+    for(const record of [dataset,stock,stock?.feed,prior,bar]){
       // Project only the current basis declarations. Passing stock.bars here
       // would let a later bar change an earlier opening decision.
       const basis=assertUnadjustedExecutionPriceBasis({priceBasis:record?.priceBasis,
-        priceAdjustment:record?.priceAdjustment,provider:record?.provider});
+        priceAdjustment:record?.priceAdjustment,provider:record?.provider,
+        adjust:record?.adjust,adjustment:record?.adjustment,source:record?.source});
       if(basis.basis==='declared-unadjusted-unverified')declared=true;
     }
   }catch(error){return {blocked:true,reason:error.message};}
@@ -184,7 +185,14 @@ function visibleCloseFactors(bar) {
 }
 
 function historicalStock(stock, day, source, timestamp) {
-  const bars = stock.bars.slice(0, day + 1);
+  // The selector receives both top-level scores and the underlying candles.
+  // Apply the same publication cutoff to each candle's embedded factors.
+  const bars = stock.bars.slice(0, day + 1).map(row => {
+    if (!row || row.factors === undefined || row.factorsPublishedAt === undefined ||
+        visibleCloseFactors(row) !== undefined) return row;
+    const {factors, ...visible} = row;
+    return visible;
+  });
   const bar = bars[day];
   const prev = bars[day - 1];
   // Only dated, as-of-close factors are eligible. Latest stock-level scores never travel back in time.

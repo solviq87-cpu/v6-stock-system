@@ -66,3 +66,33 @@ test('review freezes input membership and provider count before later pool chang
  const saved=JSON.parse(JSON.stringify(shell(S.ztPool.slice(0,33))));S.ztPool=[];
  assert.equal(saved.items.length,33);assert.equal(saved.poolMembers.length,37);assert.equal(saved.poolEvidence.length,1);assert.equal(saved.poolEvidence[0].reportedCount,37);
 });
+test('supplements exclude ambiguous identities and distinguish missing measurements from zero',()=>{
+ const derive=new Function('A','return ('+extract(server,'deriveLimitUpMissed')+');')(require('../analysis'));
+ const q=row({turnover:null,pct:null,amount:0,floatCap:undefined});
+ const [r]=derive([q],[]);
+ assert.equal(r.turnover,null);assert.equal(r.pct,null);assert.equal(r.amount,0);assert.equal(r.floatCap,null);
+ assert.deepEqual(derive([q,{...q,price:q.price+1}],[]),[]);
+ assert.deepEqual(derive([{...q,synthetic:true}],[]),[]);
+});
+test('close comparison separates archived membership from confirmed overlap and outside observations',()=>{
+ const {compareClosingLimits}=require('../src/core/limit-up-supplement');
+ const day='2026-12-17',at=Date.parse(day+'T15:30:00+08:00');
+ const stocks=['600001','600002','600003','600004','600005','600006'].map(code=>({
+  code,tradeDate:day,priceBasis:'unadjusted',quoteSource:'tencent',price:11,preClose:10,volume:100,
+  quoteAt:at-1000,receivedAt:at
+ }));
+ const codes=new Set(stocks.map(r=>r.code)),listedDates=new Map(stocks.map(r=>[r.code,'2010-01-01']));
+ listedDates.set('600006',day);
+ const providerRows=stocks.slice(0,3).map((r,i)=>({...r,src:'em',price:i===1?10:11,sourceTradeDate:day,sourceDateStatus:'matched'}));
+ const base={roster:{day,codes,listedDates},day,receivedAt:at,now:at,minimumListingDays:8,
+  providerMeta:{tradeDate:day,totalCount:3,providerComplete:true,receivedAt:at},providerRows,
+  rows:[...stocks,stocks[2],{...stocks[4],price:12}],derive:(rows,em)=>rows.filter(r=>!em.some(v=>v.code===r.code))};
+ const result=compareClosingLimits(base);
+ assert.deepEqual([result.matched,result.conflicting,result.unknown],[1,1,1]);
+ assert.deepEqual(result.extra.map(r=>r.code),['600004']);
+ assert.equal(result.extra[0].limitUpCount,null);
+ assert.equal(result.canNotify,false);assert.equal(result.canTrade,false);
+ assert.equal(compareClosingLimits({...base,receivedAt:at-3600000}),null);
+ assert.equal(compareClosingLimits({...base,day:'2026-12-16'}),null);
+ assert.equal(compareClosingLimits({...base,roster:{...base.roster,changes:{status:'differences-pending'}}}),null);
+});

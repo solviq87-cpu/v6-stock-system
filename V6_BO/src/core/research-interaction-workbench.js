@@ -334,7 +334,13 @@ async function readReplay(roots,query,{now=Date.now(),readShortline}={}){
   m.detail.associationScope='仅同证券、当时已封存的同日计划/持仓快照；缺档为未知，不证明新闻造成交易';
  }
  if(all.length>500)missing.push('标记超出500条，仅显示最近500条；原档案保留');
- return {protocol:'fayo-evidence-replay-v1',symbol,asOf,from:first,to:last,window,runId:selected?.hash??null,
+ // Calendar knowledge is frozen at the requested cutoff, never at render time.
+ const calendar=require('./research-calendar-source').readResearchCalendar({symbol,asOf});
+ const calendarAtCutoff=calendar.status==='available'?
+  {day:last,status:calendar.tradeDates.includes(last)?'session':'closed',exchange:calendar.metadata.exchange,
+   sha256:calendar.metadata.sha256,observedAt:calendar.metadata.observedAt}:
+  {day:last,status:'unknown'};
+ return {protocol:'fayo-evidence-replay-v1',symbol,asOf,from:first,to:last,window,runId:selected?.hash??null,calendarAtCutoff,
    ...series,attentionPair,newsAttention,referenceReview,evidenceReviewSummary:((({rows,...summary})=>summary)(reviewRun(selected,{asOf,newsReview:referenceReview}))),markers:all.slice(-500),missing:[...new Set([...missing,...readFailures,'成交以持久日报、原结算或实际手工记录可知时点为限；无当时证据不回填'])],
    scope:'historical-readonly',...flags};
 }

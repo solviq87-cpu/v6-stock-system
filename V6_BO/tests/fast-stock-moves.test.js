@@ -138,3 +138,67 @@ test('缺少来源的行不能形成异动，也不撤销已留存的同源线�
  assert.equal(result.observed,0);
  assert.equal(result.recentItems[0].price,102);
 });
+
+test('重点股5秒观察区分新报价、重复时点和采集空档，不影响15秒门槛',()=>{
+ const observe=createFastStockMoves();
+ const first=observe(codes,[row(base,100)],base+300);
+ assert.equal(first.cadence.intervalMs,null);
+ assert.equal(first.cadence.noRow,1);
+ const next=observe(codes,[row(base+5000,101)],base+5300);
+ assert.equal(next.cadence.intervalMs,5000);
+ assert.equal(next.cadence.withinTarget,1);
+ const repeated=observe(codes,[row(base+5000,101)],base+10300);
+ assert.equal(repeated.cadence.withinTarget,0);
+ assert.equal(repeated.cadence.unchanged,1);
+ const late=observe(codes,[row(base+21000,102)],base+21300);
+ assert.equal(late.cadence.intervalMs,11000);
+ assert.equal(late.cadence.withinTarget,0);
+ assert.equal(late.cadence.longInterval,1);
+ assert.equal(late.sessionTotals[0].overTargetRounds,1);
+ assert.equal(late.sessionTotals[0].withinTarget,1);
+ assert.equal(observe(codes,[],at('13:00:05')).cadence.intervalMs,null);
+ assert.equal(observe(codes,[],base).cadence.intervalMs,null);
+});
+test('重点股拒绝重复、冲突和无时钟，分列到达过期与等待过期',()=>{
+ const observe=createFastStockMoves(),now=base+20000;
+ const batch=['600519','000858','600000','601398','000001','000002','000003'];
+ const result=observe(batch,[
+  row(base,100,{receivedAt:base+15001}),
+  row(base,100,{code:'000858',receivedAt:base+15000}),
+  row(base+5000,100,{code:'600000'}),
+  row(base,100,{code:'601398',receivedAt:null}),
+  row(now-1000,100,{code:'000001',sourceConflict:true}),
+  row(now-1000,100,{code:'000002'}),row(now-1000,100,{code:'000002'}),
+  row(now-1000,100,{code:'999999'})],now);
+ const c=result.cadence;
+ assert.deepEqual([c.staleAtReceipt,c.expiredWaiting,c.invalid,c.conflict,c.duplicate,c.noRow,result.observed],[1,1,1,1,1,1,1]);
+ assert.equal(c.overAge,1);
+ assert.equal(c.intervalMs,null);
+ assert.equal(JSON.stringify(c).includes('600519'),false);
+});
+
+test('切源、跨日、缺轮及零分母不产生5秒连续达标记录',()=>{
+ const observe=createFastStockMoves();
+ observe(codes,[row(base,100)],base+500);
+ const changed=observe(codes,[row(base+5000,101,{quoteSource:'sina'})],base+5500);
+ assert.equal(changed.cadence.unpaired,1);
+ const none=observe([],[],base+10500);
+ assert.equal(none.requested,0);
+ assert.equal(none.cadence.withinTarget,0);
+ const back=observe(codes,[row(base+15000,102,{quoteSource:'sina'})],base+15500);
+ assert.equal(back.cadence.unpaired,1);
+ const next=Date.parse('2026-11-23T10:00:00+08:00');
+ const after=observe(codes,[row(next,99)],next+300);
+ assert.equal(after.cadence.intervalMs,null);
+ assert.equal(after.sessionTotals[0].overTargetRounds,0);
+ assert.equal(after.sessionTotals[0].withinTarget,0);
+});
+
+test('采集层丢弃的时效证据按公私名册投影且不覆盖成功报价',()=>{
+ const observe=createFastStockMoves();
+ const r=observe(codes,[row(base,100)],base+200,{rejected:new Map([['600519','conflict'],['000858','expiredWaiting'],['600000','staleAtReceipt']])});
+ assert.equal(r.observed,1);
+ assert.equal(r.cadence.expiredWaiting,1);
+ assert.equal(r.cadence.noRow+r.cadence.conflict+r.cadence.staleAtReceipt,0);
+ assert.equal(JSON.stringify(r).includes('600000'),false);
+});

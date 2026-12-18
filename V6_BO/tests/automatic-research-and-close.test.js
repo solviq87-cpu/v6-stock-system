@@ -119,3 +119,16 @@ test('optional native-pattern readout preserves the exact original decision and 
  assert.equal(patternReadout.patternEvidence.inputEndDate,friday);
  assert.equal(patternReadout.canTrade,false);assert.equal(patternReadout.rankingModified,false);
 });
+
+test('selection does not inherit a different close receipt, timestamp or measurements from watch enrichment',async()=>{
+ const {selectResearchPicks}=await import('../public/nova/market.js');
+ const now=Date.parse('2026-12-17T16:20:00+08:00'),day='2026-12-17',code='000586';
+ const observation={code,price:22,pct:2,level:2,turnover:9,volume:1200,amount:14000,quoteRecordId:'f'.repeat(64),currentCardObservation:{publishedAt:now},at:now-1000,firstSeal:'09:40:00',breakCount:0};
+ const state={closeSession:{day},marketRecovery:{closeWatch:{day,knownAt:now-500,complete:true,source:'archive',items:[observation]}}};
+ const row={code,score:81,poolDay:day,signals:['condition'],price:20};
+ const picked=selectResearchPicks(state,{native:{items:[row],snapshotDay:day},now}).items[0];
+ assert.equal(picked.price,20);assert.equal(picked.level,2);
+ for(const key of ['pct','turnover','volume','amount','quoteRecordId','currentCardObservation','at'])assert.equal(picked[key],undefined,key);
+ assert.equal(picked.closeObservation.quoteRecordId,observation.quoteRecordId);
+ assert.equal(picked.closeObservation.turnover,9);
+});

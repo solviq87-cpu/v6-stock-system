@@ -182,3 +182,28 @@ test('raw daily review shows missing flags and partial coverage without manufact
   assert.match(text(view),/未站上 MA5 0 只（已核 1\/2）/);
  }finally{ctx.controller.abort();}
 });
+
+test('a board change or failed first-page read clears prior pool evidence and pagination',async()=>{
+ dom();
+ const {renderOpportunities}=await api;
+ const ctx=context({});
+ let reject;
+ ctx.api=async()=>({items:[],cycle:{reason:'原范围独有依据'},nextCursor:'next',hasMore:true});
+ const view=renderOpportunities({sub:'quant'},ctx);
+ await tick();
+ const board=find(view,e=>e['aria-label']==='市场范围');
+ const more=find(view,e=>e.tag==='button'&&text(e).includes('加载下一页'));
+ assert.match(text(view),/原范围独有依据/);
+ assert.equal(more.hidden,false);
+ ctx.api=()=>new Promise((_,fail)=>{reject=fail;});
+ board.value='gem';board.listeners.change();
+ await tick();
+ assert.doesNotMatch(text(view),/原范围独有依据/);
+ assert.equal(more.hidden,true);
+ reject(Error('本轮读取失败'));
+ await tick();
+ assert.match(text(view),/本轮读取失败/);
+ assert.doesNotMatch(text(view),/原范围独有依据/);
+ assert.equal(more.hidden,true);
+ ctx.controller.abort();
+});
