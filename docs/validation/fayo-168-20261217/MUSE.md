@@ -1,6 +1,10 @@
 # 绯曜 FAYO · Muse 前端交接
 2026-12-18 北京时间 · 由主工程集成，沿用 [#168 原评论](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7801310973)
 
+## 12 月 18 日 19:33 · C10 按执行日期核对
+
+#1148 [c58355a](https://github.com/solviq87-cpu/v6-stock-system/commit/c58355a081a292cc8278895aa27149042c925987) 与 #1149 的 200d234 联检。C10 策略跟踪账户共享面板已可点选日期，勿重复接线。GET /api/paper/execution-report 和 /api/paper/execution-score 只读，编辑身份，date 使用 YYYY-MM-DD，缺省为当天，空字符串、重复日期、休市及未来日均拒绝。检查 ok 和 day 再读 dailyReport、reportHistory 与评分接口 paper.pool。missing 及无冻结计划保留原意，不补零分。当前只签 RT044、RT045，成交、拒单和有内容的日报仍待实测。见 paper-date-20261218.json。
+
 ## 12 月 18 日 19:28 · C29 的收盘日量比
 
 #1148 [ecc7e41](https://github.com/solviq87-cpu/v6-stock-system/commit/ecc7e414d23170e8e5134f2ba2cb69ac98e295bd) 与 #1149 的 200d234 联检。原共享工作台已接好，无需再加按钮。指定日 GET /api/research/strategy36 的 result.evidence.dailyVolume 为 null 或六日凭据。observations 每行含 date、volumeShares，value 为当日股数除以前五日均量。volumeRatio 条件回指该份 evidenceId，quoteRecordId 仍关联同笔收盘。规则超时保持未判定。仅编辑可读，不进入即时判断。见 rule-volume-20261218.json。
