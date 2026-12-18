@@ -42,11 +42,11 @@ test('original full CI remains required and legacy publisher is retired',()=>{
 
 // Retain the independent negative writer cases from the integration follow-up.
 test('expanded merge writer rejects failed, duplicate and incomplete official job evidence',async()=>{
- const vm=require('node:vm'),{MAX_COMMITS}=require('../scripts/verify-pr-commit-statuses');
+ const vm=require('node:vm');
  const blocks=[...source().matchAll(/^          script: \|\n((?:^ {12}[^\n]*\n)+)/gm)].map(m=>m[1]);
  assert.equal(blocks.length,2);
  const script=new vm.Script('(async()=>{\n'+blocks[1]+'\n})()');
- const shas=Array.from({length:MAX_COMMITS+1},(_,i)=>(i+1).toString(16).padStart(40,'0'));
+ const shas=Array.from({length:65},(_,i)=>(i+1).toString(16).padStart(40,'0'));
  const jobs=shas.map(sha=>({name:'per-sha-'+sha,status:'completed',conclusion:'success'}));
  jobs[0].conclusion='failure';jobs.splice(1,1);jobs.push({...jobs[1]});
  const run=(writes,total)=>script.runInNewContext({context:{repo:{owner:'solviq87-cpu',repo:'v6-stock-system'},runId:123},

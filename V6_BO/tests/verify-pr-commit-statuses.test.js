@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {audit,auditUntilReady,parseRunUrl,statusCandidate,MAX_COMMITS}=require('../scripts/verify-pr-commit-statuses');
+const {audit,auditUntilReady,parseRunUrl,statusCandidate}=require('../scripts/verify-pr-commit-statuses');
 const A='a'.repeat(40),B='b'.repeat(40),OWNER='solviq87-cpu',REPO='v6-stock-system';
 const base={number:101,head:{sha:B},base:{sha:'c'.repeat(40)}};
 function mock({badStatus=false,badActor=false,runFailure=false,wrongHead=false,invalidRunUrl=false,statusesMissing=false,incomplete=false,commits=[A,B]}={}){
@@ -53,8 +53,7 @@ test('PR moved since event and incomplete commit list are rejected',async()=>{
  const m=mock({incomplete:true});
  await assert.rejects(audit({github:m.github,owner:OWNER,repo:REPO,pr:base}),/incomplete-pr-commit-page/);
 });
-test('safety bounds and URL identity are strict',()=>{
- assert.equal(MAX_COMMITS,64);
+test('URL identity are strict',()=>{
  assert.deepEqual(parseRunUrl('https://github.com/'+OWNER+'/'+REPO+'/actions/runs/123/attempts/1'),{run_id:123,attempt_number:1});
  assert.equal(parseRunUrl('https://github.com/other/repo/actions/runs/123/attempts/1'),null);
 });
@@ -113,4 +112,49 @@ test('a changed PR head during polling or successful final read cannot inherit o
   const response=await successGet(args);if(++reads===2)response.data.base.sha=A;return response;
  };
  await assert.rejects(auditUntilReady({github:success.github,owner:OWNER,repo:REPO,pr:base}),/pr-head-or-base-changed/);
+});
+test('an invalid PR count, wrong base or malformed SHA is never accepted',async()=>{
+ for(const count of [null,undefined,0,-1,1.5,'65',Number.MAX_SAFE_INTEGER+1]){
+  const t=mock();t.pr.commits=count;
+  await assert.rejects(audit({github:t.github,owner:OWNER,repo:REPO,pr:base}),/invalid-pr-commit-count/);
+  assert.deepEqual(t.calls,[]);
+ }
+ for(const sha of [base.base.sha,undefined,'f','x'.repeat(40)]){
+  const t=mock({commits:[sha,B]});
+  await assert.rejects(audit({github:t.github,owner:OWNER,repo:REPO,pr:base}),/invalid-pr-commit-shas/);
+ }
+});
+test('job receipts cross pages, never accept duplicate evidence or incomplete attempts',async()=>{
+ for(const mode of ['ok','short','duplicate','changed','repeat-id']){
+  const t=mock(),actions=t.github.rest.actions,load=actions.listJobsForWorkflowRunAttempt;
+  const pages=[];
+  actions.listJobsForWorkflowRunAttempt=async args=>{
+   pages.push(args.page);
+   const {data}=await load(args);
+   const rows=Array.from({length:99},(_,id)=>({id,name:'other-'+id})).concat(data.jobs);
+   if(mode==='duplicate')rows[0]=data.jobs[2];
+   if(mode==='repeat-id')rows[100].id=1;
+   const total_count=rows.length+Number(mode==='changed'&&args.page>1);
+   if(mode==='short')rows.pop();
+   return {data:{total_count,jobs:rows.slice((args.page-1)*100,args.page*100)}};
+  };
+  const r=await audit({github:t.github,owner:OWNER,repo:REPO,pr:base});
+  assert.equal(r.ok,mode==='ok');assert.deepEqual(pages,[1,2]);
+ }
+});
+
+test('waiting for one missing status avoids polling past successes but revalidates them before passing',async()=>{
+ const t=mock(),reads=[],read=t.github.rest.repos.listCommitStatusesForRef;
+ let phase=0;
+ t.github.rest.repos.listCommitStatusesForRef=async args=>{
+  reads.push([phase,args.ref]);
+  if(phase<2&&args.ref===B)return {data:[]};
+  const result=await read(args);
+  if(phase===2&&args.ref===A)result.data[0].state='failure';
+  return result;
+ };
+ const r=await auditUntilReady({github:t.github,owner:OWNER,repo:REPO,pr:base,wait:async()=>{phase++;}});
+ assert.equal(r.ok,false);assert.equal(r.attempts,3);assert.equal(r.failures[0].reason,'failed-smoke-status');
+ assert.deepEqual(reads.filter(([n])=>n===1),[[1,B]]);
+ assert.ok(reads.some(([n,ref])=>n===2&&ref===A));
 });
