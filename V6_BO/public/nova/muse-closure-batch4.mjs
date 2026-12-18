@@ -1,5 +1,5 @@
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
-import { isMeaningfulValue, isRejectedOk, payloadRejection, todayShanghai } from './muse-wiring-state.mjs';
+import { isMeaningfulValue, isRejectedOk, payloadRejection, todayShanghai, isNegativeBasisText, isStrictDateString } from './muse-wiring-state.mjs';
 export { isRejectedOk };
 // 第四批：17卡补契约（仅绑仓库 note 有字段名证据者，无证据如实留0）
 // 证据源：muse-wiring-registry 卡片 note（源自 integration/cards.csv）
@@ -25,7 +25,40 @@ export function batch4Coverage(){
     note:'仅绑定note有字段名证据者；无证据6卡如实留0待主工程补契约，不虚构'};
 }
 const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
-const isPresent=(v)=>isMeaningfulValue(v);
+// 字段语义：否定语字符串（无信号/未判定等）不算 present；
+// 日期须严格合法、代码须六位、分页须非负数、codes 须六位代码数组，
+// 形态非法标 invalid 不冒充 present。
+const FIELD_CHECK={
+  code:v=>/^\d{6}$/.test(String(v)), symbol:v=>/^\d{6}$/.test(String(v)),
+  date:v=>isStrictDateString(v), asOf:v=>isStrictDateString(v),
+  recordedAt:v=>isStrictDateString(v),
+  offset:v=>Number.isInteger(v)&&v>=0,
+  limit:v=>Number.isInteger(v)&&v>0,
+  verifiedLive:v=>typeof v==='boolean',
+  codes:v=>Array.isArray(v)&&v.length>0&&v.every(c=>/^\d{6}$/.test(String(c))),
+  skipped:v=>Number.isInteger(v)&&v>=0,
+};
+const ALLOW_FALSE=new Set(['stale','empty','pending','verifiedLive']);
+const deepMeaningful=(v)=>{
+  if(typeof v==='string') return isMeaningfulValue(v)&&!isNegativeBasisText(v)&&
+    !/^(error|failed|failure|offline|未就绪|获取失败)$/i.test(v.trim());
+  if(Array.isArray(v)) return v.some(deepMeaningful);
+  if(v&&typeof v==='object') return Object.values(v).some(deepMeaningful);
+  return isMeaningfulValue(v);
+};
+const fieldStatus=(f,v)=>{
+  const leaf=f.split('.').pop();
+  if(v===false&&!ALLOW_FALSE.has(leaf)) return 'missing';
+  if(v===0&&!['offset','skipped'].includes(leaf)) return 'missing';
+  if(!deepMeaningful(v)) return 'missing';
+  // 剥离敏感后为空（如 preferences 只有 password）不算 present
+  if(v&&typeof v==='object'&&!deepMeaningful(stripSensitive(v))) return 'missing';
+  const chk=FIELD_CHECK[leaf];
+  if(chk&&!chk(v)) return 'invalid';
+  if(['date','asOf','recordedAt'].includes(leaf)&&
+      String(v).slice(0,10)>todayShanghai()) return 'invalid';
+  return 'present';
+};
 export function validateBoundCard(cardId,payload){
  try{
   const fields=EVIDENCED_BINDINGS[cardId];
@@ -36,15 +69,16 @@ export function validateBoundCard(cardId,payload){
   const rej=payloadRejection(payload);
   if(rej) return {cardId,status:rej,
     error:redactText(payload.error||rej)};
-  const rows=fields.map(f=>{const v=get(payload,f);const present=isPresent(v);
-    return {field:f,status:present?'present':'missing',
-      value:present?stripSensitive(v):null};});
+  const rows=fields.map(f=>{const v=get(payload,f);const st=fieldStatus(f,v);
+    return {field:f,status:st,
+      value:st==='present'?stripSensitive(v):null};});
   const present=rows.filter(r=>r.status==='present').length;
+  const invalid=rows.filter(r=>r.status==='invalid').length;
   if(payload.stale) return {cardId,status:'stale',present,
     total:fields.length,missing:fields.length-present,fields:rows,
     note:'过期回包不显正常'};
-  return {cardId,status:present?'partial':'missing',
-    present,total:fields.length,missing:fields.length-present,fields:rows,
+  return {cardId,status:invalid?'invalid':present?'partial':'missing',
+    present,invalid,total:fields.length,missing:fields.length-present-invalid,fields:rows,
     note:'null/空串/NaN算missing；全present也只到partial，正式验收归主工程'};
  }catch(e){return {cardId,status:'error',error:redactText(e?.message||e),note:'回包校验异常不显正常'};}
 }

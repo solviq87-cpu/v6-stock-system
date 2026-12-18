@@ -69,7 +69,8 @@ const STEPS = [
 /** 候选入口业务链驱动器。fetchers={market,pool,stock,evidence} 注入；
  *  每步校验权限、代码一致、时效；任一步失败整链不报正常，保留已走通步。 */
 export function createCandidateChain({ fetchers = {}, role = 'view',
-  expectedDate = todayShanghai(), now = () => Date.now() } = {}) {
+  expectedDate = todayShanghai(), now = () => Date.now(), timeoutMs = 8000 } = {}) {
+  if (!(typeof timeoutMs === 'number' && Number.isFinite(timeoutMs) && timeoutMs > 0)) timeoutMs = 8000;
   let generation = 0;
   const r = normalizeRole(role);
   return {
@@ -95,9 +96,23 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
         if (typeof fn !== 'function') { steps.push({ id: step.id, status: 'missing' });
           return done('missing', { at: step.id, reason: 'fetcher 未注入，不假执行' }); }
         let payload;
-        try { payload = await fn({ poolId, code }); }
-        catch (e) { steps.push({ id: step.id, status: 'error' });
-          return done('error', { at: step.id, reason: redactText(e?.message || e) }); }
+        try {
+          let timer;
+          try {
+            payload = await Promise.race([
+              fn({ poolId, code }),
+              new Promise((_, rej) => { timer = setTimeout(
+                () => rej(new Error('fetcher timeout')), timeoutMs); }),
+            ]);
+          } finally { clearTimeout(timer); }
+        }
+        catch (e) { if (gen !== generation) return done('superseded',
+            { reason: '已被新一轮驱动取代，旧结果不覆盖' });
+          const to = /fetcher timeout/.test(String(e?.message || e));
+          steps.push({ id: step.id, status: to ? 'timeout' : 'error' });
+          return done(to ? 'timeout' : 'error', { at: step.id,
+            reason: to ? `fetcher 超时（>${timeoutMs}ms）不永久 pending`
+              : redactText(e?.message || e) }); }
         if (gen !== generation) return done('superseded',
           { reason: '已被新一轮驱动取代，旧结果不覆盖' });
         try {

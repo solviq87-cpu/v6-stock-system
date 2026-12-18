@@ -5,7 +5,7 @@ const SENSITIVE_PARTS = new Set([
   'auth', 'authorization', 'session', 'cookie', 'sharecode', 'webhook',
   'phone', 'mobile', 'otp', 'ticket', 'apikey', 'accesskey', 'privatekey',
   'boundphone', 'verificationcode', 'otpcode', 'sessionid', 'authcode', 'pwd', 'dsn', 'deviceid',
-  'bearer', 'jwt', 'signing', 'private', 'email',
+  'bearer', 'jwt', 'signing', 'private', 'email', 'cellphone', 'telephone', 'mail',
 ]);
 
 export function isSensitiveKey(key) {
@@ -28,7 +28,13 @@ const isPresenceFlag = (key, value) =>
 
 // 文本级脱敏：顶层标量、错误消息、日志里夹带的凭据形态一律抹掉。
 export function redactText(value) {
-  let s = String(value ?? '');
+  // 全角数字/＠与零宽字符归一，防变体绕过（脱敏输出口径）
+  let s = String(value ?? '')
+    .replace(/[\u200b-\u200d\ufeff]/g, '')
+    .replace(/[０-９]/g, (c) => String(c.charCodeAt(0) - 0xff10))
+    .replace(/＠/g, '@');
+  // PEM 必须最先：否则 key=value 正则吃掉 BEGIN 头、密钥体漏原值
+  s = s.replace(/-----BEGIN[^-----]*PRIVATE KEY-----[\s\S]*?(?:-----END[^-----]*PRIVATE KEY-----|$)/g, '•••私钥•••');
   s = s.replace(/\bBasic\s+[A-Za-z0-9+/=]{4,}/gi, 'Basic •••');
   s = s.replace(/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer •••');
   s = s.replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, '•••');
@@ -48,8 +54,10 @@ export function redactText(value) {
     /(["']?[A-Za-z0-9_-]*?(?:token|secret|password|passwd|pwd|api[_-]?key|access[_-]?key|private[_-]?key|credential|authorization|cookie|session|sharecode|webhook|otp|phone|mobile|dsn|bearer|jwt)[A-Za-z0-9_-]*["']?\s*[:=]\s*["']?)[^\s,;，；&"']+/gi,
     '$1•••',
   );
-  // 独立手机号
-  s = s.replace(/(?<!\d)1[3-9]\d{9}(?!\d)/g, '•••手机号•••');
+  // 独立邮箱
+  s = s.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '•••邮箱•••');
+  // 独立手机号：含 +86/0086 国家码、空格/连字符分隔变体
+  s = s.replace(/(?<!\d)(?:\+?86|0086)?[\s.\-_/]?\(?1[3-9]\d\)?[\s.\-_/]?\d{4}[\s.\-_/]?\d{4}(?!\d)/g, '•••手机号•••');
   return s;
 }
 
