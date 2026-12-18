@@ -190,6 +190,21 @@ test('stock detail uses one admitted session, forbids watcher-driven replica syn
  const marks='/api/kline-marks?code=600000',analyze='/api/analyze?code=600000';
  const synced=path.join(f.tmp,'paper-pull-test');
  fs.rmSync(synced,{force:true});
+ const search='/api/search?q=600000';
+ const viewer=(path,method='GET')=>f.request(path,method,method==='POST'?{}:null,f.viewerToken);
+ assert.equal((await viewer(search,'POST')).status,405);
+ for(const suffix of ['&q=000586','%00','%0a']){
+   const denied=await viewer(search+suffix);
+   assert.equal(denied.status,400);assert.equal(denied.body.items,undefined);
+ }
+ for(const suffix of ['&token='+f.token,'&token='+f.viewerToken+'&token='+f.viewerToken]){
+   const denied=await viewer(search+suffix);
+   assert.equal(denied.body.ok,false);assert.equal(denied.body.items,undefined);
+ }
+ const hits=(await viewer(search)).body.items;
+ assert.deepEqual(hits.map(x=>x.code),['600000']);
+ assert.deepEqual(hits,(await f.request(search)).body.items);
+ assert.equal(hits[0].paper,undefined);
  for(const url of [marks,analyze]){
    assert.equal((await f.request(url,'POST',{})).status,405);
    assert.equal((await f.request(url+'&token='+f.token,'GET',null,f.viewerToken)).body.ok,false);

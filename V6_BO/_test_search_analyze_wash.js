@@ -37,7 +37,8 @@ console.log('\n[1] ⑤ 个股搜索 + 分析：后端接口契约');
 {
   const searchBlk = (() => {
     const i = SVK.indexOf("p === '/api/search' && req.method === 'GET'");
-    return i < 0 ? '' : SVK.slice(i, i + 700);
+    const end = SVK.indexOf('\n  }', i);
+    return i < 0 || end < 0 ? '' : SVK.slice(i, end);
   })();
   const anaBlk = (() => {
     const i = SVK.indexOf("p === '/api/analyze' && req.method === 'GET'");

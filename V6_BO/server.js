@@ -14186,9 +14186,25 @@ function marketCardResponse(kind,board,value,max){const context=marketCardContex
 }
 function closedMarketCard(kind,board,max){
   const exact=closingCardSnapshots.read(kind+':'+board),all=board!=='all'?closingCardSnapshots.read(kind+':all'):null;
-  const old=all&&(!exact||all.meta.snapshotDay>exact.meta.snapshotDay)?all:exact;
+  const {candidateTime}=require('./src/core/closing-card-snapshot');
+  const newerAll=all&&(!exact||all.meta.snapshotDay>exact.meta.snapshotDay||
+    (all.meta.snapshotDay===exact.meta.snapshotDay&&
+     (exact.value.stockSnapshotAt==null||all.value.stockSnapshotAt>=exact.value.stockSnapshotAt)&&
+     (candidateTime(all.value)??0)>(candidateTime(exact.value)??0)));
+  const old=newerAll?all:exact;
   let result=old?{...old.value,...old.meta}:null;
-  if(result&&old!==exact){const belongs=row=>(board==='main'?/^(00|60)\d{4}$/:/^30\d{4}$/).test(row?.code||'');result={...result,board,boardFallback:true,completeForBoard:false,sourceBoard:'all',items:(result.items||[]).filter(belongs)};if(Array.isArray(result.sectorView))result.sectorView=result.sectorView.map(g=>({...g,picks:(g.picks||[]).filter(belongs)})).filter(g=>g.picks.length);result.count=result.items.length;}
+  if(result&&newerAll){
+    const {belongs}=require('./src/core/market-response-snapshot');
+    const matches=row=>belongs(row,board);
+    result={...result,board,boardFallback:true,completeForBoard:false,completeForScope:false,
+      sourceBoard:'all',items:(result.items||[]).filter(matches)};
+    if(Array.isArray(result.candidates))result.candidates=result.candidates.filter(matches);
+    if(Array.isArray(result.sectorView))result.sectorView=result.sectorView
+      .map(g=>({...g,picks:(g.picks||[]).filter(matches)})).filter(g=>g.picks.length);
+    // Filtered rows do not prove the full-market or board hit count.
+    result.count=result.items.length;
+    if('total' in result)result.total=null;
+  }
   if(!result&&['quant','auction'].includes(kind)){const legacy=marketResponseSnapshots.read(kind,board,{max:max||50});if(legacy)result={...legacy,marketFrozen:true};}
   if(!result)result={items:[],candidates:[],board,marketFrozen:true,isSnapshot:true,snapshotRetained:false,snapshotDay:null,freezeUnavailable:true,canTrade:false,canNotify:false,note:'本池尚无盘中归档'};
   if(Number.isFinite(max)&&Array.isArray(result.items))result.items=result.items.slice(0,Math.max(1,Math.floor(max)));
@@ -25552,10 +25568,10 @@ function handle(req, res, u, body) {
   // Explicit archived first-page comparisons must not fall through to live
   // scanners, even if a closed session crosses the next market open.
   const archiveOnly=req.method==='GET'&&u.searchParams.has('archiveOnly');
-  function replyArchive(kind){
+  function replyArchive(kind,board='all',max=50){
     res.setHeader('Cache-Control','private, no-store');
     if(['wash','preseal','shortline'].includes(kind)&&!isEditorReq(req))return json(res,{locked:true,note:'仅编辑身份可查'});
-    return json(res,closedMarketCard(kind,'all',50));
+    return json(res,closedMarketCard(kind,board,max),req);
   }
   if(p==='/api/research/learning-runtime')res.setHeader('Cache-Control','no-store');
   // Explicitly enabled, authenticated CAS records on the REAL V6 server.
@@ -26437,7 +26453,7 @@ function handle(req, res, u, body) {
   }
   // 两个接口：/api/kline 给日K+均线（任何已登录设备可见，行情数据不涉私密），
   // /api/kline-marks 给两层标注（模拟盘成交层按 requireEditor 裁，只读设备只看算法层 —— 与持仓铁律一致）。
-  if (p === '/api/analyze' || p === '/api/kline-marks' || p === '/api/kline') {
+  if (p === '/api/search' || p === '/api/analyze' || p === '/api/kline-marks' || p === '/api/kline') {
     res.setHeader('Cache-Control','private, no-store');
     if (req.method !== 'GET') {
       res.writeHead(405,{'Allow':'GET','Content-Type':'application/json; charset=utf-8'});
@@ -26575,14 +26591,20 @@ function handle(req, res, u, body) {
   //   ⛔ 搜索只读全市场快照 S.stocks / S.ztPool，不含任何私密数据；
   //      分析接口的模拟盘层仍按 isEditorReq 裁剪（与 K线面板同源口径）。
   if (p === '/api/search' && req.method === 'GET') {
-    const q = String(u.searchParams.get('q') || '').trim();
-    if (!q) return json(res, { ok: true, items: [] });
+    const queries=u.searchParams.getAll('q');
+    if (queries.length>1 || /[\x00-\x1f\x7f]/.test(queries[0]||'')) {
+      res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'请提供单个有效搜索词'}));
+    }
+    const q = (queries[0]||'').trim();
+    if (!q) return json(res, { ok: true, items: [] }, req);
     const ql = q.toLowerCase(),searchAt=Date.now();
     const seen = new Set(); const items = [];
     const src = [...(S.stocks || []), ...(S.ztPool || [])];
     for (const s of src) {
       if (!s || !s.code) continue;
-      const code = String(s.code), name = s.name || '';
+      const code = String(s.code), name = typeof s.name==='string'?s.name:'';
+      if (!/^\d{6}$/.test(code)) continue;
       const hit = code.indexOf(ql) >= 0 || name.toLowerCase().indexOf(ql) >= 0;
       if (hit && !seen.has(code)) {
         seen.add(code);
@@ -26592,7 +26614,7 @@ function handle(req, res, u, body) {
       }
       if (items.length >= 15) break;
     }
-    return json(res, { ok: true, items });
+    return json(res, { ok: true, items }, req);
   }
   function chartFocus(history,day,code){
     const rows=history.rows.filter(r=>r.date<=day);
@@ -29386,6 +29408,12 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (['/api/quant-picks','/api/auction-resonance','/api/intraday-strong','/api/wash-trend','/api/wash-trend/published'].includes(p)) {
     const wash = p.startsWith('/api/wash-trend');
     if ((req.method === 'POST' || wash) && !requireEditor(res, req.__tok, req)) return;
+    const boards=u.searchParams.getAll('board');
+    if(boards.length>1||boards.some(b=>!['all','main','gem'].includes(b))||
+       u.searchParams.getAll('archiveOnly').length>1){
+      res.writeHead(400,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+      return res.end(JSON.stringify({ok:false,error:'请指定唯一有效板块和查档参数'}));
+    }
     const limits = u.searchParams.getAll('max');
     const size = limits.length === 0 ? (wash ? 12 : 20)
       : limits.length === 1 && /^\d+$/.test(limits[0]) ? Number(limits[0]) : NaN;
@@ -29399,7 +29427,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const force = isEditorReq(req) && ((u.searchParams.get('force') === '1') || (req.method === 'POST'));
     const max = poolLimit;
     const board = ['main', 'gem'].includes(u.searchParams.get('board')) ? u.searchParams.get('board') : 'all';
-    if(archiveOnly)return replyArchive('quant');
+    if(archiveOnly)return replyArchive('quant',board,u.searchParams.has('max')?max:50);
     if(retainMarketCardResponse(res,'quant',board,max))return json(res,closedMarketCard('quant',board,max));
     const frozen = !marketDisplaySession().trading ? marketResponseSnapshots.read('quant',board,{max}) : null;
     if(frozen)return json(res,frozen);
@@ -29418,7 +29446,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const force = isEditorReq(req) && ((u.searchParams.get('force') === '1') || (req.method === 'POST'));
     const max = poolLimit;
     const board = ['main', 'gem'].includes(u.searchParams.get('board')) ? u.searchParams.get('board') : 'all';
-    if(archiveOnly)return replyArchive('auction');
+    if(archiveOnly)return replyArchive('auction',board,u.searchParams.has('max')?max:50);
     const session=marketDisplaySession(),closedDay=require('./src/core/closing-card-snapshot').closeDisplayDay(session,previousResearchDay);
     sharedDabanke(session,closedDay);
     const auctionObservations=sessionAuctionDisplay(session,closedDay,marketRecovery().display());
@@ -29469,7 +29497,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const force = isEditorReq(req) && ((u.searchParams.get('force') === '1') || (req.method === 'POST'));
     const max = poolLimit;
     const board = ['main', 'gem'].includes(u.searchParams.get('board')) ? u.searchParams.get('board') : 'all';
-    if(archiveOnly)return replyArchive('intraday');
+    if(archiveOnly)return replyArchive('intraday',board,u.searchParams.has('max')?max:50);
     if(retainMarketCardResponse(res,'intraday',board,max))return json(res,closedMarketCard('intraday',board,max));
     (async () => {
       try { const d = await intradayStrongScan({ force, max, board }); if (d && !d.locked) d.sentinel = (S.ztSentLog || []).filter(x => isMainBoardCode(x.code)).slice(0, 12);  // 哨兵动态只留主板（60/000/001/002/003）
@@ -29485,7 +29513,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const force = (u.searchParams.get('force') === '1') || (req.method === 'POST');
     const max = poolLimit;
     const board = ['main', 'gem'].includes(u.searchParams.get('board')) ? u.searchParams.get('board') : 'all';
-    if(archiveOnly)return replyArchive('wash');
+    if(archiveOnly)return replyArchive('wash',board,u.searchParams.has('max')?max:50);
     if(p==='/api/wash-trend/published'||u.searchParams.has('publishedOnly')){
       res.setHeader('Cache-Control','private, no-store');
       if(req.method!=='GET')return json(res,{ok:false,error:'已发布结果仅供读取'});
