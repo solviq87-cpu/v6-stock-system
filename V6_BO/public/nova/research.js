@@ -241,15 +241,22 @@ function renderReport(result,ctx,includeRules=true){
     const candidates=r.evaluations.filter(x=>x.status==='research_candidate').length;
     const insufficient=r.evaluations.filter(x=>x.status==='insufficient_data').length;
     if(r.scope==='market-close'&&r.evidence){
-      const e=r.evidence;
+      const e=r.evidence,v=e.dailyVolume;
       el.append(box(r.code+' · '+r.tradeDate+' 收盘复核',r.limitation,
         facts([['来源',e.source],['价格口径','未复权 · 人民币'],['收盘价',e.price],['前收盘价',e.preClose],
           ['最高价',e.high],['最低价',e.low],['换手率',finite(e.turnoverPct)?number(e.turnoverPct)+'%':'未核实'],
           ['换手核对',({consistent:'一致',different:'存在差异，未用于判定'})[e.turnoverStatus]||'证据不足'],
+          ['收盘日量比',v?String(v.value)+' 倍':'未判定，缺少可核对的连续六日成交量'],
           ['源报价时间',clock(e.observedAt)],['收到报价',clock(e.receivedAt)],['原日线接收',clock(e.historyReceivedAt)],
           ['最早可得',clock(e.availableAt)],['复核时间',clock(r.asOf)],['报价记录',r.quoteRecordId]]),
         detail('查看计算口径',n('p','当日涨幅 =（收盘价 ÷ 前收盘价 − 1）× 100%。收盘位置 =（收盘价 − 最低价）÷（最高价 − 最低价），最高等于最低时未判定。换手率仅取通过同日核对的原始百分比。'),
           facts([['原始快照',e.snapshotVersion],['复核记录时间',clock(e.recordedAt)]]))));
+      if(v)el.append(detail('核对六日成交量',
+        n('p','收盘日量比 = 当日成交股数 ÷ 此前五个完整交易日的平均成交股数。仅用于收盘研究，按四位小数核对。'),
+        facts([...v.observations.map(o=>[o.date,String(o.volumeShares)+' 股']),
+          ['前五日均量',String(v.observations.slice(0,5).reduce((sum,o)=>sum+o.volumeShares,0)/5)+' 股'],
+          ['收盘日量比',String(v.value)+' 倍'],['日线来源',v.source],['日线接收',clock(v.historyReceivedAt)],
+          ['计算口径',v.formula],['量比证据编号',v.evidenceId]])));
     }
     el.append(box('战法研究 · '+val(r.code),'仅用于研究，证据不足的规则不作否定判断。',
       facts([['研究时点',clock(r.asOf)],['规则版本',r.catalogVersion],['规则总数',r.evaluations.length],['满足研究条件',candidates],['证据不足',insufficient]]),
@@ -384,6 +391,28 @@ function desk(ctx){
 // previous ticker or an automatic research run as its evidence.
 function validateRuleClose(data,symbol,date){
   const r=data?.result,e=r?.evidence,rows=r?.evaluations;
+  const v=e?.dailyVolume;
+  function validVolume(){
+    const days=v.observations;
+    if(v.code!==symbol||v.tradeDate!==date||v.source!==e.source||v.unit!=='shares'||v.quoteRecordId!==r.quoteRecordId||
+       v.formula!=='fayo.volume-ratio.prior5.v1'||!/^volume-prior5:[a-f0-9]{64}$/.test(v.evidenceId)||
+       !Number.isSafeInteger(v.historyReceivedAt)||v.historyReceivedAt!==e.historyReceivedAt||
+       v.historyReceivedAt<Date.parse(date+'T15:10:00+08:00')||v.historyReceivedAt>e.availableAt||
+       !Array.isArray(days)||days.length!==6||days[5]?.date!==date||
+       days.some((o,i)=>!/^\d{4}-\d{2}-\d{2}$/.test(o?.date)||!Number.isFinite(Date.parse(o.date))||
+         new Date(o.date).toISOString().slice(0,10)!==o.date||i>0&&o.date<=days[i-1].date||
+         !Number.isSafeInteger(o.volumeShares)||o.volumeShares<=0))return false;
+    const total=days.slice(0,5).reduce((sum,o)=>sum+o.volumeShares,0);
+    return Number.isSafeInteger(total)&&v.value===+(days[5].volumeShares/(total/5)).toFixed(4);
+  }
+  function mismatched(c){
+    const ratio=c.field==='volumeRatio';
+    // The six historical observations remain reviewable even when a
+    // particular rule has already rejected them on its own age limit.
+    if(ratio&&(v==null?!c.missing||!!c.evidence:!c.evidence||c.unit!=='ratio'||!c.missing&&c.value!==v.value))return true;
+    return c.evidence&&(c.evidence.evidenceId!==(ratio?v?.evidenceId:e.evidenceId)||
+      ['code','source','observedAt','availableAt','recordedAt'].some(k=>c.evidence[k]!==e[k]));
+  }
   if(data?.ok!==true||r?.scope!=='market-close'||r.retrospective!==true||r.researchOnly!==true||
      r.canTrade!==false||r.canTrain!==false||r.canNotify!==false||r.code!==symbol||r.tradeDate!==date||
      !r.catalogVersion||!r.quoteRecordId||e?.code!==symbol||e.observedThrough!==date||
@@ -392,13 +421,13 @@ function validateRuleClose(data,symbol,date){
      e.observedAt<Date.parse(date+'T15:00:00+08:00')||e.observedAt>Date.parse(date+'T23:59:59.999+08:00')||
      e.observedAt>e.receivedAt||e.receivedAt>e.availableAt||e.availableAt>e.recordedAt||e.recordedAt>r.asOf||
      !e.source||![e.price,e.preClose,e.low,e.high].every(t=>Number.isFinite(t)&&t>0)||e.low>e.price||e.high<e.price||
-     !Array.isArray(rows)||rows.length!==36||new Set(rows.map(x=>x?.id)).size!==36||
+     v!=null&&!validVolume()||!Array.isArray(rows)||rows.length!==36||new Set(rows.map(x=>x?.id)).size!==36||
      rows.some(x=>!x?.id||x.canTrade!==false||x.productionEnabled!==false||
        !['insufficient_data','disabled','research_candidate','not_matched'].includes(x.status)||
        !Array.isArray(x.checks)||!x.checks.length||
        (x.status!=='disabled'&&x.checks.some(c=>c?.missing)!==(x.status==='insufficient_data'))||
        x.checks.some(c=>!c?.field||
-         (c.evidence&&['code','source','evidenceId','observedAt','availableAt','recordedAt'].some(k=>c.evidence[k]!==e[k]))||
+         mismatched(c)||
          (c.missing?c.pass!==null||c.value!==null:!c.evidence||typeof c.pass!=='boolean'))))
     throw Error('原始证据与所选证券、交易日或规则不一致，未展示本次结果。');
   return data;

@@ -114,3 +114,48 @@ test('dated close in the isolated research workbench binds the stock, session, 3
    r=>r.evaluations[1].id=r.evaluations[0].id,r=>r.evaluations[0].status='not_matched',
    r=>r.evaluations.find(x=>x.id==='turnover').checks[0].evidence.evidenceId='other'])mutate(edit);
 });
+
+test('dated volume uses only six continuous share counts, and binds all affected rule views to one receipt',async()=>{
+ const begin=source.indexOf('function validateRuleClose('),end=source.indexOf('function strategies(ctx)',begin);
+ const validate=vm.runInNewContext('('+source.slice(begin,end).trim()+')');
+ const code='600000',date='2026-12-18',quoteAt=Date.parse(date+'T15:14:00+08:00'),asOf=quoteAt+60000;
+ const row={code,tradeDate:date,quoteAt,receivedAt:quoteAt+1000,quoteSource:'tencent',priceBasis:'unadjusted',
+  price:11,preClose:10,open:10,low:9,high:11,volume:500,volumeUnit:'lots',turnover:2,quoteMode:'public-live-unverified',
+  quoteFreshness:'recent-unverified',canTrade:true};
+ const days=['2026-12-11','2026-12-14','2026-12-15','2026-12-16','2026-12-17',date];
+ const history={code,src:'tx',frequency:'1d',adjust:'qfq',receivedAt:asOf-20,volumeUnit:'lots',sharesPerLot:100,
+  amountUnit:'CNY',amountMethod:'close-times-volume-estimate',
+  rows:days.map((d,i)=>({date:d,open:10,high:11,low:9,close:i===5?11:10,volume:[100,200,300,400,500,500][i]}))};
+ const session=d=>days.includes(d),compile=require('../src/strategy/research36-observation').compileMarketClose;
+ const bar=require('../src/core/stock-measurements').chartSeries(history,{code,session,now:asOf}).rows.at(-1);
+ const receipt=require('../src/core/live-fourteen-evidence').marketCloseMeasures(code,history,bar,
+  {at:quoteAt+2000,snapshotVersion:'a'.repeat(64),rows:[row]},asOf,session);
+ assert.ok(receipt);
+ const run=h=>compile(row,receipt,asOf,{history:h,session});
+ const result=run(history),data={ok:true,result},e=result.evidence.dailyVolume;
+ assert.equal(validate(data,code,date),data);assert.equal(e.value,1.6667);
+ const expired=compile(row,receipt,asOf+4*86400000,{history,session});
+ assert.ok(expired.evaluations.every(r=>r.status==='insufficient_data'));
+ assert.match(expired.evaluations.find(x=>x.id==='price_volume').checks.find(c=>c.field==='volumeRatio').missing,/时效/);
+ assert.equal(validate({ok:true,result:expired},code,date).result,expired);
+ assert.deepEqual(e.observations.map(v=>v.volumeShares),[10000,20000,30000,40000,50000,50000]);
+ const related=result.evaluations.flatMap(x=>x.checks).filter(c=>c.field==='volumeRatio');
+ assert.equal(related.length,8);assert.ok(related.every(c=>c.value===e.value&&c.evidence.evidenceId===e.evidenceId));
+ assert.ok(!result.derivedFields.includes('ma5Over10'));assert.ok(!result.canNotify&&!result.canTrade&&!result.canTrain);
+ assert.match(JSON.stringify((await render(data)).boxes),/1.6667 倍/);
+ for(const change of [h=>h.rows.splice(1,1),h=>h.rows[1].date=h.rows[0].date,h=>h.rows[2].suspended=true,
+   h=>h.rows[1].source='sina',h=>h.rows[0].code='000586',h=>h.rows[1].volumeUnit='shares',
+   h=>h.rows[2].retracted=true,h=>h.rows[0].volume=0,h=>h.rows[0].knownAt=asOf+1,
+   h=>h.rows[5].volume++,h=>h.receivedAt++,h=>h.rows[3].corporateAction=true]){
+   const h=structuredClone(history);change(h);const r=run(h);
+   assert.equal(r.evidence.dailyVolume,null,String(change));assert.ok(r.derivedFields.includes('dailyReturnPct'));
+   assert.equal(r.evaluations.find(x=>x.id==='price_volume').status,'insufficient_data');
+ }
+ for(const change of [v=>v.code='000586',v=>v.historyReceivedAt++,v=>v.quoteRecordId='other',v=>v.evidenceId='other',
+   v=>v.unit='lots',v=>v.observations.pop(),v=>v.observations[0].volumeShares+=100,v=>v.observations[0].date='2026-12-15',v=>v.value=0]){
+   const d=structuredClone(data);change(d.result.evidence.dailyVolume);assert.throws(()=>validate(d,code,date),/不一致/);
+ }
+ const mismatch=structuredClone(data);
+ mismatch.result.evaluations.flatMap(x=>x.checks).find(c=>c.field==='volumeRatio').evidence.evidenceId=result.quoteRecordId;
+ assert.throws(()=>validate(mismatch,code,date),/不一致/);
+});

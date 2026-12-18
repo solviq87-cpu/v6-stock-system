@@ -28202,7 +28202,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
           const {closeMeasures}=chartFocus(history,day,code);
           const row=require('./src/core/stock-measurements').latestQuote(S.stocks,code,Date.now());
           const result=closeMeasures?.tradeDate===day&&require('./src/strategy/research36-observation')
-            .compileMarketClose(row,closeMeasures,Date.now());
+            .compileMarketClose(row,closeMeasures,Date.now(),{history,session:measureSession});
           if(!result)return reply(422,{ok:false,code,tradeDate:day,error:'收盘报价、原始时点或同日核对证据不足，本次未运行'});
           return reply(200,{ok:true,result});
         }catch{return reply(503,{ok:false,code,tradeDate:day,error:'收盘研究暂不可用，原档保留'});}

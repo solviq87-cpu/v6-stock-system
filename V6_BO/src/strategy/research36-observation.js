@@ -119,9 +119,41 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
   limitations:['未复权价格可能受公司行为影响；缺状态不能认证可成交性','收盘时刻表示日线覆盖期终点，不是供应商发布时间；本次已知时点保留实际记录时间','资金按供应商订单大小估算，不表示机构真实身份','相对强弱基准为上证指数；不等于行业或全市场超额收益']};
  return {input,result};
 }
+// The existing volume-ratio-prior5 formula needs *shares*, not a historical
+// cash price series. Keep its six dated inputs separate from the cash quote.
+function closeVolumeEvidence(row,receipt,{history,session}={}){
+ const {code,tradeDate,checkedAt,historyReceivedAt,quoteRecordId}=receipt;
+ if(!Array.isArray(history?.rows)||history.rows.length<6||history.receivedAt!==historyReceivedAt||
+    history.src!=='tx'||receipt.historySource!=='tx'||history.adjust!=='qfq'||history.frequency!=='1d'||
+    history.complete===false||typeof session!=='function'||!usableRow(history,code,historyReceivedAt))return null;
+ const {stockMeasurements,dailyBar,quoteNumbers}=require('../core/stock-measurements');
+ const view=stockMeasurements(row,history,{now:checkedAt,session});
+ const stats=view.closeReview?.volumeStats??view.volumeStats;
+ if(view.quoteRecordId!==quoteRecordId||stats.status!=='close'||stats.tradeDate!==tradeDate||
+    stats.historyReceivedAt!==historyReceivedAt||!finite(stats.dayVolumeMultiple))return null;
+ const tail=history.rows.slice(-6);
+ if(tail.at(-1).date!==tradeDate||tail.at(-2).date!==stats.historyThrough||
+    tail.some(b=>!usableRow(b,code,historyReceivedAt)||!session(b.date)||b.suspended||b.halt||b.tradable===false||
+      b.corporateAction||b.complete===false||b.volumeUnitConflict||b.src!=null&&b.src!=='tx'||
+      b.source!=null&&!['tx','tencent'].includes(b.source)))return null;
+ const bars=tail.map(b=>dailyBar(b,history)),last=bars.at(-1);
+ if(bars.some(b=>b.volumeStatus!=='reported'||!Number.isSafeInteger(b.volumeShares)||b.volumeShares<=0)||
+    last.volumeShares!==receipt.volumeShares||last.volumeShares!==quoteNumbers(row).volumeShares||
+    last.close!==row.price||last.open!==row.open||last.low!==row.low||last.high!==row.high||
+    bars.at(-2).close!==row.preClose)return null;
+ // Only the volume node is consumed. No adjusted price feature is exported.
+ const total=bars.slice(0,-1).reduce((n,b)=>n+b.volumeShares,0);
+ if(!Number.isSafeInteger(total)||stats.avgVolume5!==total/5)return null;
+ const {volumeRatio:value}=require('./historical-indicators').barsToIndicators(bars.map(b=>({...b,volume:b.volumeShares})));
+ if(!finite(value))return null;
+ const observations=bars.map(({date,volumeShares})=>({date,volumeShares}));
+ const evidence={code,tradeDate,source:'tencent',unit:'shares',formula:'fayo.volume-ratio.prior5.v1',
+  quoteRecordId,historyReceivedAt,observations,value};
+ return {...evidence,evidenceId:'volume-prior5:'+require('node:crypto').createHash('sha256').update(JSON.stringify(evidence)).digest('hex')};
+}
 // A cash quote checked against the same final daily bar is enough for a
 // few individual predicates. It is never a 27-day unadjusted price series.
-function compileMarketClose(row,receipt,asOf){
+function compileMarketClose(row,receipt,asOf,context){
  const {quoteRecordId,quoteSourceAllowsUse}=require('../core/quote-observation-view');
  const id=quoteRecordId(row),date=receipt?.tradeDate;
  if(!clock(asOf)||!id||!day(date)||receipt.scope!=='market-close'||receipt.retrospective!==true||
@@ -145,11 +177,13 @@ function compileMarketClose(row,receipt,asOf){
  if(receipt.turnoverStatus==='consistent'&&receipt.turnoverUnit==='percent'&&finite(receipt.turnover)&&
     receipt.turnover>=0&&row.turnover===receipt.turnover&&!row.turnoverConflict)
    features.turnoverPct={...proof,unit:'percent',value:receipt.turnover};
+ const dailyVolume=closeVolumeEvidence(row,receipt,context);
+ if(dailyVolume)features.volumeRatio={...proof,unit:'ratio',value:dailyVolume.value,evidenceId:dailyVolume.evidenceId};
  const result=evaluateResearch36({stock:{code:row.code,features},asOf});
  return {...result,retrospective:true,canTrain:false,tradeDate:date,quoteRecordId:id,
   evidence:{...proof,priceBasis:row.priceBasis,snapshotVersion:receipt.snapshotVersion,historyReceivedAt:receipt.historyReceivedAt,
    price:row.price,preClose:row.preClose,high:row.high,low:row.low,turnoverStatus:receipt.turnoverStatus,
-   turnoverPct:features.turnoverPct?.value??null},scope:'market-close',
-  limitation:'只用同日收盘核对单项条件，不以复权日线替代未复权历史。缺少输入的规则未判定。'};
+   turnoverPct:features.turnoverPct?.value??null,dailyVolume},scope:'market-close',
+  limitation:'仅核对收盘研究条件。历史成交股数仅用于日量比，不以复权价格替代未复权历史。缺少输入的规则未判定。'};
 }
 module.exports={compileObservation,compileMarketClose};
