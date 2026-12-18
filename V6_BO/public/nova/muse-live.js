@@ -1524,11 +1524,27 @@ function closeMeasuresPanel(m,code,date,bar,receipt){
     Math.round(recomputed*100)!==Math.round(m.recomputedTurnover*100))return '';
  const consistent=m.turnover!==null&&recomputed!==null&&Math.round(recomputed*100)===Math.round(m.turnover*100);
  if((m.turnoverStatus==='consistent'&&!consistent)||(m.turnoverStatus==='unknown'&&recomputed!==null))return '';
+ // An intact quote identity does not bind the amount or turnover labels.
+ // Check each positive claim against the chart already on screen. Keep
+ // disagreements visible without deleting the other field's evidence.
+ const cents=value=>{
+  if(!Number.isFinite(value)||value<=0)return null;
+  const n=Math.round(value*100);
+  return Number.isSafeInteger(n)&&n/100===value?n:null;
+ };
+ const low=cents(bar.low),high=cents(bar.high),amount=cents(m.amountYuan);
+ const inside=low!==null&&high!==null&&amount!==null&&bar.low<=bar.close&&bar.close<=bar.high&&
+    Number.isSafeInteger(high*m.volumeShares)&&amount>=low*m.volumeShares&&amount<=high*m.volumeShares;
+ const amountCheck=m.amountStatus==='within'&&(!inside||bar.amountYuan!=null&&bar.amountYuan!==m.amountYuan)?
+    '成交额核对结果与当前日线不符，待核对':amountLabels[m.amountStatus];
+ const turnoverCheck=m.turnoverStatus==='consistent'&&bar.turnover!=null&&
+    (!Number.isFinite(bar.turnover)||Math.round(bar.turnover*100)!==Math.round(m.turnover*100))?
+    '换手核对结果与当前日线不符，待核对':turnoverLabels[m.turnoverStatus];
  return '<div data-close-measures><h4>腾讯收盘实报 · 盘后复盘</h4>'+
   kv([['原交易日',date],['收盘报价',num(m.price,' 元')],['成交量',num(m.volumeShares,' 股')],['同日流通市值',num(m.floatCapYuan,' 元')],
-   ['腾讯实报成交额',num(m.amountYuan,' 元')],['成交额核对',amountLabels[m.amountStatus]],
+   ['腾讯实报成交额',num(m.amountYuan,' 元')],['成交额核对',amountCheck],
    ['腾讯实报换手率',num(m.turnover,'%')],['复算换手率',recomputed===null?'未知':(Math.round(recomputed*100)/100).toFixed(2)+'%'],
-   ['换手率核对',turnoverLabels[m.turnoverStatus]],['原始报价时点（北京时间）',stamp(m.quoteAt)],['报价接收',stamp(m.receivedAt)],
+   ['换手率核对',turnoverCheck],['原始报价时点（北京时间）',stamp(m.quoteAt)],['报价接收',stamp(m.receivedAt)],
    ['快照发布',stamp(m.publishedAt)],['腾讯日线接收',stamp(m.historyReceivedAt)],['证据首次可知',stamp(m.availableAt)],['核实时点',stamp(m.checkedAt)]])+
   '<p style="overflow-wrap:anywhere">凭证编号 · '+text(m.quoteRecordId)+'<br>快照版本 · '+text(m.snapshotVersion)+'</p>'+
   '<p>腾讯日线与收盘报价同源对照，独立验证尚缺。换手率按成交股数 × 收盘价 ÷ 流通市值 × 100% 复算。成交额单列来源实报，日线估算额另有口径。仅供盘后复盘。</p></div>';

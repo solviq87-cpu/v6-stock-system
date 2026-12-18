@@ -1278,3 +1278,20 @@ test('selected daily close measures reject mismatched or untraceable evidence',a
   assert.doesNotMatch(await closeMeasuresFixture(barPatch).show(),/data-close-measures/);
  }
 });
+
+test('selected close rechecks claimed range and daily conflicts in the browser without discarding a good sibling',async()=>{
+ const {show}=closeMeasuresFixture();
+ for(const amountYuan of [0,1,5000,9e7-0.01,1e8+0.01,99999999.999]){
+  const html=await show({amountYuan});
+  assert.doesNotMatch(html,/实报金额在按日内高低价折算的区间内/);
+  assert.match(html,/成交额核对结果与当前日线不符，待核对/);
+  assert.match(html,/与复算值保留两位小数一致/);
+ }
+ for(const boundary of [9e7,1e8])assert.match(await show({amountYuan:boundary}),/实报金额在按日内高低价折算的区间内/);
+ const both=await closeMeasuresFixture({amountYuan:98e6,amountStatus:'reported',turnover:2.01}).show();
+ assert.doesNotMatch(both,/实报金额在按日内高低价折算的区间内|与复算值保留两位小数一致/);
+ assert.match(both,/换手核对结果与当前日线不符，待核对/);
+ const zero=await closeMeasuresFixture({turnover:0}).show();
+ assert.match(zero,/换手核对结果与当前日线不符，待核对/);
+ assert.match(zero,/实报金额在按日内高低价折算的区间内/);
+});
