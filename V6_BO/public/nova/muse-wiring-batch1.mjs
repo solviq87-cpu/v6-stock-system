@@ -113,7 +113,8 @@ export function formatField(value, { unit = '', digits } = {}) {
     value === null ||
     value === undefined ||
     value === '' ||
-    (typeof value === 'number' && Number.isNaN(value))
+    (typeof value === 'number' && !Number.isFinite(value)) ||
+    (typeof value === 'object')
   ) {
     return '—';
   }
@@ -174,7 +175,8 @@ function isMissingSortValue(value) {
     value === null ||
     value === undefined ||
     value === '' ||
-    (typeof value === 'number' && Number.isNaN(value))
+    (typeof value === 'number' && !Number.isFinite(value)) ||
+    (typeof value === 'object')
   );
 }
 

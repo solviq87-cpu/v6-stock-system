@@ -22,6 +22,7 @@ export const EDIT_ONLY_ROUTES = new Set([
   '/api/research/stock-memory','/api/research/public-sectors','/api/research/automatic-evidence',
   '/api/research/deep','/api/signals/evidence','/api/close-review-evidence',
   '/api/wash-trend','/api/preseal','/api/shortline','/api/release/requests',
+  '/api/push-log','/api/lock/phone',
 ]);
 export const READ_ONLY_ROUTES = new Set([
   '/api/state','/api/mobile-digest','/api/diag','/api/quant-picks','/api/auction-resonance',

@@ -113,6 +113,6 @@ export function turnoverEvidenceView(payload, expect = {}) {
     turnoverCalcNote: '成交股数÷深交所流通A股×100（%），与腾讯换手率一致',
     conflicts: [], missing: [],
     canEdit: false,
-    importAction: expect.role === 'editor' ? { explicit: true, auto: false, note: '显式转原实验台导入同日证据' } : null,
+    importAction: (expect.role === 'edit' || expect.role === 'editor') ? { explicit: true, auto: false, note: '显式转原实验台导入同日证据' } : null,
   };
 }
