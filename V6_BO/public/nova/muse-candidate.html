@@ -129,6 +129,17 @@ footer{color:#9db4d8;font-size:12px;margin:16px 0}
     <div id="outBasis"></div>
   </section>
 
+  <section id="sec423">
+    <h2>423 逐项语义校验（generic148 + missing40）</h2>
+    <p class="meta">188 条逐项规格已挂载：输入编号与 JSON 载荷做专属复核；缺参显缺失、串项拒绝，通过仅为 partial（真实回包/真机未验）。</p>
+    <div class="row">
+      <input id="in423Id" placeholder="编号，如 POOL01 / RT076 / ACT13" aria-label="423编号">
+      <input id="in423Payload" placeholder='JSON 载荷，如 {"route":"/api/research/news-evidence","role":"view"}' aria-label="423载荷">
+      <button id="btn423" type="button">逐项校验</button>
+    </div>
+    <div id="out423"></div>
+  </section>
+
   <footer>
     口径说明：前端权限守卫只决定「发不发请求」，不构成权限；真实身份与角色以服务端会话为准（见 server/ 隔离服务端模块，待主工程集成）。
     本页只读，不触发任何写路由、不发通知、不操作账户。命中/条件/形态均为研究依据展示，不冒充正式信号；缺失显 —，估算口径如实标注。
@@ -149,6 +160,7 @@ import { poolBoard, evidenceBoard } from './muse-wiring-shell.mjs';
 import { aggregateKline, hitReasons } from './muse-wiring-stock.mjs';
 import { klineFieldView, fourteenEvidenceView } from './muse-wiring-module04.mjs';
 import { permissionFor } from './muse-wiring-permissions.mjs';
+import { render423, SEMANTICS_423_IDS } from './muse-semantics-423.mjs';
 import { redactText } from './muse-wiring-sensitive.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -624,6 +636,15 @@ async function refreshAll() {
   }
 }
 $('btnRefresh').onclick = refreshAll;
+$('btn423').onclick = () => {
+  const id = $('in423Id').value.trim().toUpperCase();
+  let payload = {};
+  try { payload = JSON.parse($('in423Payload').value || '{}'); }
+  catch { $('out423').innerHTML = '<p class="meta">载荷不是合法 JSON，未校验。</p>'; return; }
+  $('out423').innerHTML = SEMANTICS_423_IDS.includes(id)
+    ? render423(id, payload)
+    : '<p class="meta">编号不在 188 条逐项语义表内。</p>';
+};
 
 // 初始：解析 hash（pool 须在 22 池白名单内，code 须 6 位数字，否则忽略）
 (async () => {

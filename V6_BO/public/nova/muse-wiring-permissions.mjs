@@ -17,9 +17,10 @@ export const EDIT_ONLY_ROUTES = new Set([
   '/api/research/stock-observation-status', '/api/research/stock-observations',
   '/api/research/stock-memory', '/api/research/public-sectors', '/api/research/automatic-evidence',
   '/api/research/deep', '/api/signals/evidence', '/api/close-review-evidence',
-  '/api/wash-trend', '/api/preseal', '/api/shortline', '/api/release/requests',
+  '/api/wash-trend', '/api/preseal', '/api/shortline', '/api/release/requests', // RT095 期望 V 与主工程联检「查看者不查编辑池」冲突，待主工程裁决，不擅自放开
   '/api/push-log', '/api/lock/phone', '/api/opportunity-radar/receiver',
   '/api/system/readiness', // RT102：期望 E，查看角色不得可达（曾越权泄漏）
+  '/api/research/news-evidence', // RT076：期望 E，查看角色不得可达（第二批红蓝发现越权泄漏）
 ]);
 
 // 全部已确认 GET 只读路由（含编辑路由；查看者再按 EDIT_ONLY_ROUTES 过滤）。

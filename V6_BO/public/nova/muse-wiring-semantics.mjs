@@ -20,6 +20,7 @@ import { stripSensitive } from './muse-wiring-sensitive.mjs';
 import { MOD0912_SPECS } from './muse-semantics-mod0912.mjs';
 import { MOD060302_SPECS } from './muse-semantics-mod060302.mjs';
 import { MOD050810_SPECS } from './muse-semantics-mod050810.mjs';
+import { SEMANTICS_423_IDS } from './muse-semantics-423.mjs';
 
 // 非高风险模块 158 条逐项语义（02/03/05/06/08/09/10/12），与高风险 171 条合计覆盖 C329 全部。
 export const EXTRA_SPECS = { ...MOD0912_SPECS, ...MOD060302_SPECS, ...MOD050810_SPECS };
@@ -747,15 +748,18 @@ export const D24_ITEMS = [
 ].map(([id, module]) => ({ id, module, level: 'missing', reason: '外部阻断（授权/真机/自然交易/长周期），不冒充完成' }));
 
 // 1229 全量语义审计：423（A/B）+ 329（C）+ 24（D）+ 453（主工程已签收、本仓无清单）
-// 423 分层：FD235=partial（字段渲染语义已挂载，含待后台写字段——渲染校验可判、实发未验）；
-// 非 FD 已完成视图层=generic（有视图、未逐项语义核）；待后台/待验证=missing。
+// 423 分层：FD235=partial（字段渲染语义已挂载）；非 FD 188 条（generic148+missing40）
+// 已逐项建语义规格并挂载 render423（muse-semantics-423.mjs，第二批）=partial；
+// 真实回包/真机/后端执行未验，partial 不冒充正式签收。
+const SEM423 = new Set(SEMANTICS_423_IDS);
 export function audit1229({ fourStateItems = [], bindings329 = [], signedCount = 453 } = {}) {
   const items = [];
   for (const x of fourStateItems) {
     const isFd = x.id.startsWith('FD');
-    const level = isFd ? 'partial' : x.state === 'done-view' ? 'generic' : 'missing';
+    const level = isFd || SEM423.has(x.id) ? 'partial' : x.state === 'done-view' ? 'generic' : 'missing';
     items.push({ id: x.id, module: x.module, ledger: '423', state423: x.state, level,
       reason: isFd ? '字段来源/含义/类型/单位/时效元数据+渲染校验已挂载；后端真伪/实发未验'
+        : SEM423.has(x.id) ? '逐项语义规格+专属复核+挂载渲染已实现；真实回包/真机/后端未验'
         : level === 'generic' ? '已完成视图层但未逐项语义核查，generic 不冒充完成'
         : `${x.state}：未实现/未验证` });
   }

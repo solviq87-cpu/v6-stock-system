@@ -222,12 +222,12 @@ test('1229全量语义分布:423+329+D24+453', () => {
   assert.equal(D24_ITEMS.length, 24);
   const a = audit1229({ fourStateItems: FOUR_STATE_ITEMS, bindings329: C329_BINDINGS });
   assert.equal(a.total, 1229);
-  assert.deepEqual(a.byLedger['423'], { full: 0, partial: 235, generic: 148, missing: 40, total: 423 });
+  assert.deepEqual(a.byLedger['423'], { full: 0, partial: 423, generic: 0, missing: 0, total: 423 });
   assert.deepEqual(a.byLedger['329'], { full: 37, partial: 292, generic: 0, missing: 0, total: 329 });
   assert.deepEqual(a.byLedger.D24, { full: 0, partial: 0, generic: 0, missing: 24, total: 24 });
   assert.deepEqual(a.byLedger.signed453, { full: 0, partial: 0, generic: 0, missing: 453, total: 453 });
-  assert.deepEqual(a.dist, { full: 37, partial: 527, generic: 148, missing: 517 });
+  assert.deepEqual(a.dist, { full: 37, partial: 715, generic: 0, missing: 477 });
   // generic/missing 不计入完成：可声称语义覆盖的只有 full+partial
-  assert.equal(a.dist.full + a.dist.partial, 564);
+  assert.equal(a.dist.full + a.dist.partial, 752);
   assert.ok(a.items.every(i => i.reason));
 });
