@@ -1,6 +1,7 @@
 import { WRITE_ROUTES, permissionFor } from './muse-wiring-permissions.mjs';
 import { isSensitiveKey, redactText, stripSensitive } from './muse-wiring-sensitive.mjs';
 import { businessRejection, strictReadbackMatch } from './muse-wiring-runtime.mjs';
+import { validateEnvelope, writePostcondition, executorSessionGate } from './muse-wiring-envelope.mjs';
 export { WRITE_ROUTES };
 
 const SPECS = {
@@ -202,6 +203,7 @@ export async function executeWrite({
   writeEnabled,
   readRoute,
   verify,
+  session,
   requireReadback = true
 } = {}) {
   if (writeEnabled !== true) {
@@ -227,6 +229,12 @@ export async function executeWrite({
   } catch (err) {
     return { ok: false, state: 'invalid', reason: redactText(err?.message || err) };
   }
+  const callerIdem = typeof frozenBody?.idempotencyKey === 'string' && frozenBody.idempotencyKey
+    ? frozenBody.idempotencyKey : null;
+  if (frozenBody && typeof frozenBody === 'object') delete frozenBody.idempotencyKey;
+  const gate = executorSessionGate({ role, session });
+  if (!gate.ok) return { ok: false, state: 'unauthorized', reason: gate.reason };
+  role = gate.role;
   const plan = planWrite({ route, role, body: frozenBody });
 
   if (!plan.ok) {
@@ -242,12 +250,12 @@ export async function executeWrite({
 
   const canon=(v)=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'
     ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
-  const flightKey=role+'|'+plan.route+'|'+JSON.stringify(canon(plan.body));
+  const flightKey=(gate.sub||role)+'|'+plan.route+'|'+JSON.stringify(canon(plan.body));
   if(inFlight.has(flightKey))return{ok:false,state:'duplicate-in-flight',reason:'相同写操作在途，拒绝重复提交'};
   inFlight.add(flightKey);
   try {
     if (typeof client?.api !== "function") throw new TypeError("client.api必须为函数");
-    const idempotencyKey = plan.body?.idempotencyKey ||
+    const idempotencyKey = callerIdem ||
       ('w-' + Date.now() + '-' + Math.random().toString(36).slice(2, 12));
     const result = await client.api(plan.route, { method: "POST", role,
       body: { ...plan.body, idempotencyKey },
@@ -256,6 +264,11 @@ export async function executeWrite({
     // 正向 ack：无确认对象（undefined/标量）不得报成功
     if (!result || typeof result !== 'object' || Array.isArray(result)) {
       return { ok: false, state: "rejected", reason: '写无正向确认，不报成功' };
+    }
+    const ackEnv = validateEnvelope(result, { kind: 'ack' });
+    if (!ackEnv.ok) {
+      return { ok: false, state: ackEnv.state === 'rejected' ? 'rejected' : 'invalid-ack',
+        result: stripSensitive(result), reason: ackEnv.reason };
     }
     // 业务拒绝（ok:false/allowed:false/error）不得报成功
     if (businessRejection(result)) {
@@ -287,16 +300,21 @@ export async function executeWrite({
         readback: stripSensitive(back), reason: '回读业务拒绝' };
     }
     let verified;
+    const post = writePostcondition(plan.route, plan.body, back);
     try {
-      verified = typeof verify === 'function'
+      verified = post.ok && (typeof verify === 'function'
         ? verify(back, result) === true
-        : strictReadbackMatch(plan.body, back);
+        : (strictReadbackMatch(plan.body, back) || post.sufficient === true));
     } catch { verified = false; }
+    if (!post.ok) {
+      return { ok: false, state: 'postcondition-failed', result: stripSensitive(result),
+        readback: stripSensitive(back), reason: post.reason };
+    }
     if (!verified) {
       return { ok: false, state: "readback-mismatch", result: stripSensitive(result),
         readback: stripSensitive(back), reason: '回读与写入不一致，不报成功' };
     }
-    return { ok: true, state: "done", result: stripSensitive(result), readback: stripSensitive(back) };
+    return { ok: true, state: "done", trusted: gate.trusted, result: stripSensitive(result), readback: stripSensitive(back) };
   } catch (err) {
     return {
       ok: false,
