@@ -8,7 +8,7 @@ import {safeText,getPath,fieldView} from './muse-wiring-batch13.mjs';
 export {safeText,getPath,fieldView};
 const missing=v=>v===undefined||v===null||(typeof v==='number'&&Number.isNaN(v));
 const show=v=>missing(v)?'—':safeText(v);
-export function actionGuard(role,method){const post=String(method||'GET').toUpperCase()==='POST';return{allowed:!post||role==='edit',auto:false,reason:post&&role!=='edit'?'查看角色不调用写路由':null};}
+export function actionGuard(role,method){const m=String(method||'').toUpperCase();const known=['GET','POST','PUT','PATCH','DELETE'].includes(m);const allowed=known&&(role==='edit'||(role==='view'&&m==='GET'));return{allowed,auto:false,reason:allowed?null:'默认拒绝：未知方法/角色或查看角色写操作'};}
 export function radarView(p={},opts={}){
  const now=opts.now?Date.parse(opts.now):Date.now();
  const batches=(Array.isArray(p.batches)?p.batches:[]).map(b=>{

@@ -23,9 +23,10 @@ function objectText(value, seen) {
   if (seen.has(value)) return '（循环引用）';
   seen.add(value);
 
-  const parts = Object.entries(value)
+  const parts = Object.entries(value).slice(0, 20)
     .map(([key, item]) => {
       if (isMissing(item)) return '';
+      if (/token|secret|password|otp|ticket|cookie|sharecode|phone|boundPhone/i.test(key)) return `${key}：已绑定（脱敏）`;
       const text = objectText(item, seen);
       return text === '' || text === '—' ? '' : `${key}：${text}`;
     })

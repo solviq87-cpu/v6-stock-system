@@ -49,7 +49,7 @@ import {MODULE11_IDS,MODULE10_IDS,MODULE07_IDS,MODULE11_FIELDS,MODULE07_FIELDS,h
 import {MODULE08_IDS,MODULE12_IDS,MODULE08_FIELDS,pushLogView,reportView,FOUR_STATE,BINDING_EVIDENCE} from './muse-wiring-batch16.mjs';
 import {strategyStatsView,strategyDashboardView,competitionView,ruleEvidenceView,fourteenEvidenceView,klineFieldView,routeErrorView} from './muse-wiring-module04.mjs';
 const b10sess=createPreviewSession();
-const client=createClient({onUnauthorized:()=>{b10sess.invalidate('logout');sessionRole=null;if(typeof o10!=='undefined')o10.innerHTML='';meta1.textContent='未登录或授权失效（401），请先在正式入口登录';}});
+let sessionRole=null;const client=createClient({onUnauthorized:()=>{try{b10sess.invalidate('logout')}catch(e){}sessionRole=null;document.querySelectorAll('output,div[id^="o"]').forEach(el=>{el.innerHTML=''});meta1.textContent='未登录或授权失效（401），全部结果区已清空，请先在正式入口登录';}});
 const link=createLinkage();
 pools.innerHTML=POOLS22.map(p=>`<span class="chip">${escapeHtml(p)}</span>`).join('');
 pats.innerHTML=PATTERNS6.map(p=>`<span class="chip">${escapeHtml(p)}</span>`).join('');
@@ -109,7 +109,7 @@ function renderCards(list){cards.innerHTML=list.map(c=>`<button data-id="${c.id}
 function applyFilter(){renderCards(registry.searchCards({keyword:kw.value,priority:pri.value||undefined,status:bst.value||undefined}))}
 cardSel.innerHTML=bindableCards().map(c=>`<option value="${c.id}">${c.id} ${escapeHtml(c.name)}（只读${c.readOnlyRoutes.length}路由）</option>`).join('');
 metaq.textContent+=` 待后台确认路由 ${pendingRoutes().length} 条已统一清单交主工程。`;
-let sessionRole=null;const secGen={};const beginSec=k=>secGen[k]=(secGen[k]||0)+1;const curSec=(k,g)=>secGen[k]===g;
+const secGen={};const beginSec=k=>secGen[k]=(secGen[k]||0)+1;const curSec=(k,g)=>secGen[k]===g;
 async function ensureRole(){try{const d=await client.api('/api/state');sessionRole=d?.sessionRole??null;}catch(e){sessionRole=null;}return sessionRole;}
 bq.onclick=async()=>{const id=cardSel.value;const g=beginSec('bq');metaq.textContent=id+' 查询中…';oq.innerHTML='';
  try{const role=await ensureRole();if(!curSec('bq',g)||cardSel.value!==id)return;const r=await executeCardQuery(client,id,{keyword:qkw.value.trim(),code:qcode.value.trim(),role});if(!curSec('bq',g)||cardSel.value!==id)return;
@@ -135,7 +135,7 @@ bpool.onclick=async()=>{metapool.textContent='查询中（先读 /api/state 派�
  opool.innerHTML='<div class="twrap"><table><tr><th>池</th><th>来源</th><th>状态</th><th>行数</th><th>日期</th><th>前5行</th></tr>'+pb.map(x=>`<tr><td>${escapeHtml(x.pool)}</td><td>${escapeHtml(x.source||'—')}</td><td>${escapeHtml(x.label)}</td><td>${x.count??'—'}</td><td>${escapeHtml(String(x.tradeDate??'—'))}</td><td>${x.rows?escapeHtml(x.rows.slice(0,5).map(r=>String(r.code||r.symbol||'')).filter(Boolean).join(',')):'—'}</td></tr>`).join('')+'</table></div>';
  oev.innerHTML='<h3>六大形态证据（/api/v6/matches）</h3>'+eb.patterns.map(x=>`<p>${escapeHtml(x.name)}：${escapeHtml(x.label)} · 命中行 ${x.rows.length}</p>`).join('')+
  `<p>十四条件：${escapeHtml(eb.conditions.label)}（${escapeHtml(eb.conditions.note)}）</p><p>36规则：${escapeHtml(eb.rules.label)}（${escapeHtml(eb.rules.note)}）</p>`;};
-bboard.onclick=async()=>{metaboard.textContent='查询中…';
+bboard.onclick=async()=>{metaboard.textContent='查询中…';const roleB=await ensureRole();const EDITB=new Set(['/api/decision-center/pick-review','/api/holdings','/api/opportunity-radar/receiver']);
  const defs=[['radar','/api/opportunity-radar/receiver'],['review','/api/decision-center/pick-review'],['review','/api/backtest/result'],['risk','/api/holdings'],['paper',null]];
  const out=[];
  for(const [kind,route] of defs){
@@ -165,7 +165,7 @@ bgq.onclick=async()=>{const kw=gq.value.trim();const gen=searchSess.begin(kw);oc
    if(ctx.code){code.value=ctx.code;qcode.value=ctx.code;queryKline();cardSel.value='C40';}});
  }catch(e){if(searchSess.isCurrent(gen,kw))metagq.textContent='搜索失败：'+(e?.message||e);}};
 function boardHtml(boards){return boards.map(b=>`<h3>${escapeHtml(b.label)} ${escapeHtml(b.route||'')} [${escapeHtml(b.stateText)}] 行数 ${b.rows.length}</h3><p>${escapeHtml(b.note||'')}</p>`+(b.rows.length?'<div class="twrap"><table>'+b.rows.slice(0,20).map(r=>'<tr><td>'+escapeHtml(String(r.code||r.symbol||r.id||''))+'</td><td>'+escapeHtml(String(r.name||r.title||r.sector||''))+'</td><td>'+escapeHtml(String(r.role||r.tier||r.label||''))+'</td></tr>').join('')+'</table></div>':'')).join('');}
-async function fetchPickReview(){const payload={};try{payload['/api/decision-center/pick-review']=await client.api('/api/decision-center/pick-review');}catch(e){}return payload;}
+async function fetchPickReview(){const payload={};const role=await ensureRole();if(role!=='edit')return payload;try{payload['/api/decision-center/pick-review']=await client.api('/api/decision-center/pick-review');}catch(e){}return payload;}
 brev.onclick=async()=>{metarev.textContent='查询中…';const payload=await fetchPickReview();
  orev.innerHTML=boardHtml(reviewBoard(payload));
  const sec=sectorBoard(payload);

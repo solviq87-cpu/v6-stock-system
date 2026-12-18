@@ -45,8 +45,7 @@ export function drawdown(peak,current,thresholdPct){
   return {value:dd,kind:'calculated',stop:dd<=-Math.abs(thresholdPct)};
 }
 // T+1可卖
-export const sellableQty=(pos={},today)=>fin(pos.qty)&&fin(pos.todayBuy)&&pos.date===today
-  ?Math.max(0,pos.qty-pos.todayBuy):fin(pos.qty)?pos.qty:null;
+export const sellableQty=(pos={},today)=>fin(pos.qty)&&fin(pos.todayBuy)&&pos.date===today&&today?Math.max(0,pos.qty-pos.todayBuy):null;
 // 涨跌停不可成交：触限且无量拒单
 export function limitFill(side,price,limitUp,limitDown,volume){
   if(!fin(price)||price<=0)return {fillable:false,reason:'price-missing'};
@@ -79,7 +78,9 @@ export function evidenceComplete(ev={}){
 }
 // 签收门禁：失败/阻塞/证据缺失禁签收
 export function signoffGate(stats,ev){
-  if(!stats||stats.failed>0)return {allowed:false,reason:'has-failed'};
+  if(!stats||!(stats.total>0)||stats.passed!==stats.total)return {allowed:false,reason:'not-all-passed'};
+  if(stats.untested>0)return {allowed:false,reason:'has-untested'};
+  if(stats.failed>0)return {allowed:false,reason:'has-failed'};
   if(stats.blocked>0)return {allowed:false,reason:'has-blocked'};
   if(stats.unknown>0)return {allowed:false,reason:'has-unknown'};
   if(!evidenceComplete(ev).complete)return {allowed:false,reason:'evidence-incomplete'};
@@ -93,7 +94,7 @@ export function signOnce(record,id,revision){
 }
 // 回归判定：全过且无新增失败
 export function regressionVerdict(cur={},base={}){
-  if(!fin(cur.passed)||!fin(cur.failed))return {pass:false,reason:'result-missing'};
+  if(!fin(cur.passed)||!fin(cur.failed)||cur.passed<=0)return {pass:false,reason:'result-missing-or-empty'};
   if(cur.failed>0)return {pass:false,reason:'has-failed',failed:cur.failed};
   if(fin(base.failed)&&cur.failed>base.failed)return {pass:false,reason:'new-failures'};
   return {pass:true};
