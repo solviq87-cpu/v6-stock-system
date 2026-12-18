@@ -8,7 +8,7 @@ const now=Date.parse('2026-11-09T09:25:45+08:00');
 function engine(){
  assert.ok(match,'missing real scan function');
  assert.ok(learningExtra,'missing real signal provenance adapter');
- const events={pushed:0,logged:0,computed:0,klineFetches:0,smoothPreviews:0,smoothWrites:0,errors:[]};
+ const events={pushed:0,logged:0,computed:0,klineFetches:0,smoothPreviews:0,smoothWrites:0,archiveWrites:0,errors:[]};
  const S={
   stocks:[
    {code:'000001',name:'A1',price:10.2,pct:2.2,quoteAt:now-1000,receivedAt:now,quoteSource:'vendor-original',mode:'public-live-unverified',canNotify:true,amount:1e8},
@@ -27,6 +27,8 @@ function engine(){
   S,AUCTION_RESONANCE_CACHE_MS:30000,_auctionResonanceCache:new Map(),
   require:name=>{
    if(name==='./src/core/quote-observation-view')return require('../src/core/quote-observation-view');
+   if(name==='./src/core/market-snapshot-quote-time')return require('../src/core/market-snapshot-quote-time');
+   if(name==='./src/core/candidate-scan-coverage')return require('../src/core/candidate-scan-coverage');
    if(name==='./src/core/auction-resonance-basis')
     return require('../src/core/auction-resonance-basis');
    if(name==='./src/core/news-china-clock')
@@ -37,7 +39,7 @@ function engine(){
   },
   A:{isMainBoard:()=>true,isGEM:()=>false,isMainOrGEM:()=>true,
    isJunkName:()=>false,limitPctOf:()=>10},
-  rememberMarketScan:()=>{},
+  rememberMarketScan:()=>{events.archiveWrites++;},
   capTooSmall:()=>false,
   sectorOfStock:()=> '半导体',
   loadSectorHistory:()=>{events.computed++;return {};},
@@ -84,6 +86,24 @@ test('viewer GET recomputes market research without push, learning writes or tra
  assert.equal(events.smoothPreviews,2);
  assert.ok(events.computed>=1);
 });
+test('continuous-session auction research accepts a ten-minute original quote without issuing a recommendation',async()=>{
+ const {scan,S,events}=engine();
+ events.elapsed=Date.parse('2026-11-09T10:00:00+08:00')-now;
+ const scanAt=now+events.elapsed;
+ S.stocksAt=scanAt-100;
+ Object.assign(S.stocks[0],{quoteAt:scanAt-600000,receivedAt:scanAt-500});
+ Object.assign(S.stocks[1],{quoteAt:scanAt-600001,receivedAt:scanAt-500});
+ const view=await scan({board:'all',max:2});
+ assert.equal(view.items.length,1);
+ assert.deepEqual([view.items[0].code,view.items[0].quoteUse,view.items[0].canTrade,view.items[0].canNotify],
+  ['000001','base-research-only',false,false]);
+ assert.equal(events.smoothWrites,0);
+ assert.equal(events.archiveWrites,0);
+ assert.equal(events.pushed,0);
+ assert.equal(events.logged,0);
+ events.elapsed++;
+ assert.equal((await scan({board:'all',max:2})).status,'unavailable');
+});
 test('different page max counts do not poison 30 second board cache',async()=>{
  const {scan,S,events}=engine();
  const first=await scan({board:'all',max:1});
@@ -123,8 +143,9 @@ test('L01 quant cache cannot return a different stock publication as the current
  const previous=[{code:'000001',price:10}],S={stocks:previous,stocksAt:now-1000,stocksVersion:'a'.repeat(64)};
  class Clock extends Date{static now(){return now;}}
  const roster={sha256:'c'.repeat(64)};
- const cache={rosterVersion:roster.sha256,day:'20261109',live:true,validUntil:now+1000,ts:now,max:1,busy:false,batch:previous,batchAt:S.stocksAt,batchVersion:S.stocksVersion,data:{board:'all',items:previous,count:1}};
- const scan=vm.runInNewContext(original[0]+'\nquantPicksScan;',{Date:Clock,S,marketDisplaySession:()=>({trading:true,day:'20261109'}),_quantPicksCache:cache,exchangeRoster:{forDay(day){assert.equal(day,'2026-11-09');return roster;}}});
+ const cache={rosterVersion:roster.sha256,day:'20261109',live:true,baseResearch:false,validUntil:now+1000,ts:now,max:1,busy:false,batch:previous,batchAt:S.stocksAt,batchVersion:S.stocksVersion,data:{board:'all',items:previous,count:1}};
+ const scan=vm.runInNewContext(original[0]+'\nquantPicksScan;',{Date:Clock,S,require:require('node:module').createRequire(path.resolve(__dirname,'../server.js')),
+  marketDisplaySession:()=>({trading:true,day:'20261109'}),_quantPicksCache:cache,exchangeRoster:{forDay(day){assert.equal(day,'2026-11-09');return roster;}}});
  assert.equal((await scan({max:1})).items[0].price,10);
  cache.busy=true;roster.sha256='d'.repeat(64);
  const replaced=await scan({max:1});assert.equal(replaced.status,'computing');assert.equal(replaced.items.length,0);

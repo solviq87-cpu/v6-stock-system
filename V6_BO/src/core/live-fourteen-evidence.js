@@ -41,7 +41,11 @@ function validPoolHeight(row){
 }
 function projectStock(candidate,date,now){
  const r=candidate?.fourteenRaw;
- const bound=!!r&&r.code===candidate.code&&(originalPoolRow(r,date,now)||originalQuote(r,date,now)&&(now<closeTime(date)||r.quoteAt>=closeTime(date)));
+ const bound=!!r&&r.code===candidate.code&&(originalPoolRow(r,date,now)||originalQuote(r,date,now)&&
+  (now>=closeTime(date)?r.quoteAt>=closeTime(date):
+   require('./market-snapshot-quote-time').chinaMarketWindowHint(now).window==='closing-auction-window'?
+    r.quoteAt>=closeTime(date)-180000&&now-r.quoteAt<=require('./quote-observation-view').QUOTE_NOTIFY_MAX_AGE_MS:
+    require('./quote-observation-view').baseQuoteEligibility(r,now).screeningEligible));
  const pool=bound&&originalPoolRow(r,date,now);
  const amount=k=>bound&&finite(r[k])&&r[k]>=0?r[k]:null;
  const count=k=>pool&&Number.isSafeInteger(r[k])&&r[k]>=0?r[k]:null;

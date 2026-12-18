@@ -4395,7 +4395,7 @@ function marketSnapshotRuntime() {
         S.marketAcquisition=staged?.result??null;
       }
       if(changed&&typeof observePublicRadarQuotes==='function')observePublicRadarQuotes(rows,'all-market-publication',
-        {receivedAt:at,snapshotVersion:version},staged?.prepared);
+        {receivedAt:at,snapshotVersion:version},staged?.prepared,staged?.basePrepared);
       if(changed&&typeof publishOpportunityStudy==='function')publishOpportunityStudy(rows,at,true);
       // Record only a committed original publication; no synchronous network call.
       if(changed)try{observeQuoteAnomalies(rows,at,version);}catch{/* The committed market generation remains authoritative. */}
@@ -5446,18 +5446,32 @@ async function rebuildPool({follow = false} = {}) {
   }); }
   const universe = S.stocks, universeReceivedAt = S.stocksAt, snapshotVersion=S.stocksVersion;
   const scanPaths=S.learn.paths, scanModel=laDb();
+  const baseAt=typeof isContinuousTrading==='function'&&isContinuousTrading()?Date.now():null;
+  let baseDeadline=Infinity;
+  const baseCurrent=()=>{
+    if(baseAt===null)return true;
+    const now=Date.now(),{chinaMarketWindowHint}=require('./src/core/market-snapshot-quote-time');
+    return now>=baseAt&&now<=baseDeadline&&isContinuousTrading()&&
+      chinaMarketWindowHint(now).window===chinaMarketWindowHint(baseAt).window;
+  };
   // The market writer, path calibration and model loader publish replacements
   // independently of the scan queue. The original captured generation owns its effects.
   const scanIsCurrent=()=>typeof snapshotVersion==='string'&&/^[a-f0-9]{64}$/.test(snapshotVersion)&&
     universe===S.stocks&&universeReceivedAt===S.stocksAt&&snapshotVersion===S.stocksVersion&&
-    scanPaths===S.learn.paths&&scanModel===LA_DB;
+    scanPaths===S.learn.paths&&scanModel===LA_DB&&baseCurrent();
   const superseded=()=>{root.mark('skipped','NO_CHANGE');return {status:'superseded',reason:'CANDIDATE_SCAN_INPUT_CHANGED'};};
   const {prescreenCandidates,twoDayTurnover,scanCoverage,reconcileScanCoverage}=require('./src/core/candidate-scan-coverage');
   const tradeKey=await dataTradeDay();
   const roster=exchangeRoster.forDay(tradeKey);
   const listing=require('./src/server/exchange-roster').reconcile(roster,universe,tradeKey,universeReceivedAt);
   const scanUniverse=listing?universe.filter(row=>roster.codes.has(row?.code)).map(row=>({...row,listedDate:roster.listedDates.get(row.code)})):universe;
-  const {all,set,exclusions:prescreenExclusions}=prescreenCandidates(scanUniverse,{isJunkName:A.isJunkName,listedDaysAgo:date=>listedDaysAgo(date,universeReceivedAt),capTooSmall});
+  const {all,set,exclusions:prescreenExclusions}=prescreenCandidates(scanUniverse,{baseAt,isJunkName:A.isJunkName,listedDaysAgo:date=>listedDaysAgo(date,universeReceivedAt),capTooSmall});
+  if(baseAt!==null){
+    const {BASE_QUOTE_MAX_AGE_MS}=require('./src/core/quote-observation-view');
+    for(const stock of all)baseDeadline=Math.min(baseDeadline,stock.quoteAt+BASE_QUOTE_MAX_AGE_MS);
+    // No valid ranked input must not erase the previous pool or represent an empty hit list.
+    if(!baseCurrent()||!all.length&&prescreenExclusions['base-quote-unavailable'])return superseded();
+  }
   const codes = [...set.keys()];
   console.log(`[pool] 精选池候选 ${codes.length} 只，拉取K线...`);
   // 时间预算：全新部署没有 K线缓存时，700 只全靠联网拉，不给预算会拖到好几分钟
@@ -7179,7 +7193,7 @@ function reconcileRadarTick(group,prior){
  group[0]={...q,sourceConflict:true,canTrade:false,canNotify:false,quoteConflictEvidence:evidence};
  delete group.prepared;
 }
-function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=null){
+function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=null,basePrepared=null){
  if(typeof isReplica!=='function'||isReplica()||typeof isContinuousTrading!=='function'||!isContinuousTrading()||!Array.isArray(quotes))return;
  const grouped=new Map();for(const q of quotes){if(!/^\d{6}$/.test(q?.code||''))continue;const group=grouped.get(q.code)||[];if(group.length<2)group.push({...q});grouped.set(q.code,group);}
  // The original market publication, never the monitor subset, owns the roster denominator.
@@ -7202,6 +7216,11 @@ function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=nu
    else reconcileRadarTick(group,radarQueueClock(prior?.[0],queuedAt)?prior:_radarEvaluatedQuotes.get(code)?.receipt);
    if(prior)_radarPublicationCoverage?.record(code,prior,'superseded',queuedAt);
    if(preparedBatch?.has(code)&&group.length===1&&!group[0].sourceConflict)group.prepared=preparedBatch.get(code);
+   if(scope==='all-market-publication'&&publication?.snapshotVersion){
+    group.baseScan=true;
+    if(!group.prepared&&basePrepared?.has(code)&&group.length===1&&!group[0].sourceConflict)
+     group.prepared=basePrepared.get(code);
+   }
    _radarPendingQuotes.set(code,group);
   }else _radarPublicationCoverage?.record(code,group,'superseded',queuedAt);
  }
@@ -7218,8 +7237,11 @@ function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=nu
    // Restore evicted daily evidence only for admitted quotes in this bounded
    // group. No full-directory scan, hot-cache promotion or network I/O here.
    const cold=new Map(),started=Date.now();
+   const gate=require('./src/core/quote-observation-view');
+   const admissible=(row,at)=>selectedGroups.get(row.code)?.baseScan?
+     gate.baseQuoteEligibility(row,at).screeningEligible:gate.quoteUseEligibility(row,at).canNotify;
    const pending=rows.filter(q=>selectedGroups.get(q.code)?.prepared?.eligible!==false&&/^\d{6}$/.test(q.code)&&!S.klines.has(q.code)&&
-     require('./src/core/quote-observation-view').quoteUseEligibility(q,started).canNotify);
+     admissible(q,started));
    if(pending.length&&typeof quantHistoryBatches==='function'){
     const day=new Date(started+28800000).toISOString().slice(0,10);
     const previous=prevTradeDay(day+'T12:00:00+08:00');
@@ -7253,7 +7275,7 @@ function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=nu
      if(old)_radarPublicObservations.set(q.code,{...old,ts:now,status:'withdrawn',retracted:true,sourceConflict:true,canNotify:false,canTrade:false});
      recordRuleReceipt(q.code,'quote-blocked');continue;
     }
-    if(!require('./src/core/quote-observation-view').quoteUseEligibility(q,now).canNotify){recordRuleReceipt(q.code,'quote-blocked');continue;}
+    if(!admissible(q,now)){recordRuleReceipt(q.code,'quote-blocked');continue;}
     const prior=_radarEvaluatedQuotes.get(q.code);
     if(prior && q.quoteAt<prior.quoteAt){recordRuleReceipt(q.code,'older-quote');continue;}
     const prepared=evaluate.prepare(q),key=prepared.key;
@@ -7264,6 +7286,8 @@ function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=nu
     recordRuleReceipt(q.code,reused?'reused':'evaluated',ruleChecks);
     const receipt=selectedGroups.get(q.code);delete receipt.prepared;
     _radarEvaluatedQuotes.set(q.code,{key,matches,quoteAt:q.quoteAt,ruleChecks,receipt});
+    // Count cross-sectional research, never publish an expired base match as a live signal.
+    if(!gate.quoteUseEligibility(q,Date.now()).canNotify)continue;
     if(!matches.length){const old=_radarPublicObservations.get(q.code);if(old)_radarPublicObservations.set(q.code,{...old,...q,ts:now,status:'withdrawn',retracted:true});continue;}
     const boardRisk=require('./src/core/recommendation-board-risk').assessRecommendationBoardRisk(q,{now,history:history(q.code),
       isTradeDay:typeof isTradeDay==='function'?isTradeDay:null,previousTradeDay:typeof prevTradeDay==='function'?prevTradeDay:null});
@@ -8229,7 +8253,10 @@ function detailQuote(code,history,now,review) {
   const row=latestQuote(S.stocks,code,now,review);
   if(!row)return null;
   const info=require('./src/core/quote-observation-view').quoteObservationView(row,now);
-  return {code,...info,priceBasis:row.priceBasis??null,
+  const base=require('./src/core/quote-observation-view').baseQuoteEligibility(row,now);
+  const baseUntil=base.eligible&&measureSession(base.tradeDate)?
+    Math.min(base.quoteAt+base.maxAgeMs,Date.parse(base.tradeDate+(new Date(now+28800000).getUTCHours()<12?'T11:30:00':'T14:57:00')+'+08:00')-1):null;
+  return {code,...info,baseUntil,priceBasis:row.priceBasis??null,
     ...stockMeasurements(row,history,{session:measureSession,now})};
 }
 const _klineFreshGate = new Map();            // code -> {date, failed, at}：当天回源仍取不到最新则不再空转
@@ -15112,20 +15139,25 @@ async function quantPicksScan(opts = {}) {
   const archive=opts.internal===true||opts.archive===true;
   const mainline=S.mainline,limits=S.ztBySector,limitDay=S.ztDayProbed===true?S.ztDay:null;
   const session=marketDisplaySession(now);
+  const {chinaMarketWindowHint}=require('./src/core/market-snapshot-quote-time');
+  const {BASE_QUOTE_MAX_AGE_MS,QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
+  const marketWindow=chinaMarketWindowHint(now);
+  const baseResearch=opts.internal!==true&&session.trading&&marketWindow.continuousTradingWindowHint;
   // Each board ranks against the same dated all-market input. Invalidate a
   // cached or in-flight rank if its roster is replaced, even on unchanged ticks.
   const rosterDay=new Date(now+28800000).toISOString().slice(0,10);
   const roster=exchangeRoster.forDay(rosterDay),rosterVersion=roster?.sha256??null;
-  let validUntil=Infinity;
+  let validUntil=Infinity,archiveUntil=Infinity;
   const sameSession=at=>{
     const next=marketDisplaySession(at);
-    return at>=now&&at<=validUntil&&next.day===session.day&&next.trading===session.trading;
+    return at>=now&&at<=validUntil&&next.day===session.day&&next.trading===session.trading&&
+      (!baseResearch||chinaMarketWindowHint(at).window===marketWindow.window);
   };
   const batchCurrent=()=>sameSession(Date.now())&&(exchangeRoster.forDay(rosterDay)?.sha256??null)===rosterVersion&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion&&
     S.klines?.size===barCount&&S.mainline===mainline&&S.ztBySector===limits&&
     barsVersion===S.klineRevision&&(S.ztDayProbed===true?S.ztDay:null)===limitDay;
   const awaitingBatch=()=>({asOf:now,board,status:'computing',completeForScope:false,count:null,items:[],note:'全市场行情已更新，等待同批策略结果'});
-  const cacheMatches=rosterVersion===_quantPicksCache.rosterVersion&&now<=_quantPicksCache.validUntil&&session.day===_quantPicksCache.day&&session.trading===_quantPicksCache.live&&_quantPicksCache.batch===sourceBatch&&_quantPicksCache.batchAt===sourceAt&&_quantPicksCache.batchVersion===sourceVersion&&
+  const cacheMatches=rosterVersion===_quantPicksCache.rosterVersion&&now<=_quantPicksCache.validUntil&&session.day===_quantPicksCache.day&&session.trading===_quantPicksCache.live&&_quantPicksCache.baseResearch===baseResearch&&(!baseResearch||_quantPicksCache.window===marketWindow.window)&&_quantPicksCache.batch===sourceBatch&&_quantPicksCache.batchAt===sourceAt&&_quantPicksCache.batchVersion===sourceVersion&&
     _quantPicksCache.barsVersion===barsVersion&&_quantPicksCache.barCount===barCount&&
     _quantPicksCache.mainline===mainline&&_quantPicksCache.limits===limits&&
     (_quantPicksCache.limitDay??null)===limitDay&&now>=_quantPicksCache.ts;
@@ -15136,11 +15168,13 @@ async function quantPicksScan(opts = {}) {
     const {quantUniverse,quantCoverage,twoDayTurnover}=require('./src/core/candidate-scan-coverage');
     const universe=Array.isArray(sourceBatch)?sourceBatch:[];
     const listing=require('./src/server/exchange-roster').reconcile(roster,universe,rosterDay,sourceAt);
-    const {stocks,counts,day}=quantUniverse(universe,now,{live:session.trading,outside:listing?new Set(listing.outside):null});
+    const {stocks,counts,day}=quantUniverse(universe,now,{live:session.trading,baseResearch,outside:listing?new Set(listing.outside):null});
     // Cross-sectional ranks depend on every admitted input, even non-winners.
     if(session.trading){
-      const {QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
-      for(const stock of stocks)validUntil=Math.min(validUntil,stock.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS);
+      for(const stock of stocks){
+        validUntil=Math.min(validUntil,stock.quoteAt+(baseResearch?BASE_QUOTE_MAX_AGE_MS:QUOTE_NOTIFY_MAX_AGE_MS));
+        archiveUntil=Math.min(archiveUntil,stock.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS);
+      }
     }
     counts.expectedListed=listing?.listed??null;
     counts.listedWithoutSource=listing?.missing.length??null;
@@ -15148,6 +15182,7 @@ async function quantPicksScan(opts = {}) {
     counts.rosterHash=listing?.sha256??null;
     counts.stockSnapshotAt=Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null;
     counts.stockSnapshotVersion=counts.stockSnapshotAt&&typeof sourceVersion==='string'&&/^[a-f0-9]{64}$/.test(sourceVersion)?sourceVersion:null;
+    if(baseResearch&&Number.isFinite(validUntil))counts.baseResearchUntil=validUntil;
 
     // Collect the original all-board ranking once, including disk-only histories.
     // Finalize condition 1 and smoothing only after all eligible ranks are known.
@@ -15316,6 +15351,7 @@ async function quantPicksScan(opts = {}) {
         pending.push({
           ...measures,
           ...reviewSnapshotFields(s,k),
+          ...(baseResearch?{quoteUse:'base-research-only',canTrade:false,canNotify:false}:{}),
           historyStorage:storage,historyReceivedAt:k.receivedAt??null,
           code, name: s.name,
           price, pct, turnover, turnoverRatio, volRatio: qratio, historyThrough:last.date,
@@ -15365,10 +15401,14 @@ async function quantPicksScan(opts = {}) {
     if(!batchCurrent())return awaitingBatch();
     // Prepare every result first. The full list and its trend samples share
     // one synchronous activation check after the store has projected all rows.
-    const activate=()=>staged?.size?commitScanScores(staged,batchCurrent):batchCurrent();
+    const persist=archive&&Date.now()<=archiveUntil;
+    const activate=()=>{
+      if(persist&&Date.now()>archiveUntil)return false;
+      return staged?.size?commitScanScores(staged,batchCurrent):batchCurrent();
+    };
     if (board === 'all' && session.trading) {
       const published = v6MatchesSnapshotStore.publish({ items: uniq, asOf: now,
-        totalScanned, board, persist:archive, evidence: { hotSectorsReady,scanCoverage } },activate);
+        totalScanned, board, persist, evidence: { hotSectorsReady,scanCoverage } },activate);
       if(!published.ok){
         if(published.status==='withdrawn'||published.status==='superseded')return awaitingBatch();
         throw Error(published.error);
@@ -15384,13 +15424,14 @@ async function quantPicksScan(opts = {}) {
       count: uniq.length,
       items: uniq.slice(0, max),
       note: `收到 ${counts.receivedRows} 行，实际判定 ${totalScanned} 只，样本内命中 ${uniq.length} 只。` +
+        (baseResearch?' 行情按原始时点用于基础研究，仅供观察。':'')+
         (scanCoverage.completeForScope?'':' 存在未判定的股票或字段。')+
         (uniq.length?'':' 本轮不能证明全市场零命中。')+
         (hotSectorsReady ? '' : ' ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是"没判"，不是"都不满足"。')
     };
     _quantPicksCache = {ts:now,internal:opts.internal===true,data:{...data,items:uniq.slice(0,50)},busy:false,max:50,
-      rosterVersion,day:session.day,live:session.trading,validUntil,batch:sourceBatch,batchAt:sourceAt,batchVersion:sourceVersion,barsVersion,barCount,mainline,limits,limitDay,archived:archive};
-    if(archive)rememberMarketScan('quant',board,_quantPicksCache.data);
+      rosterVersion,day:session.day,live:session.trading,baseResearch,window:marketWindow.window,validUntil,batch:sourceBatch,batchAt:sourceAt,batchVersion:sourceVersion,barsVersion,barCount,mainline,limits,limitDay,archived:persist};
+    if(persist&&Date.now()<=archiveUntil)rememberMarketScan('quant',board,_quantPicksCache.data);
     return data;
   } catch (e) {
     console.error('[quantPicksScan]', e && e.message);
@@ -15444,15 +15485,19 @@ async function auctionResonanceScan(opts = {}) {
   const sourceBatch=S.stocks, sourceAt=S.stocksAt, sourceVersion=S.stocksVersion;
   const auction=S.auction,sectors=S.sectors,auctionDay=auction?.date,phase=auction?.phase,entries=auction?.strong;
   const limitPool=S.ztPool,roles=S.ztBySector,roleDay=S.ztDay;
-  let validUntil=Infinity;
+  const {chinaMarketWindowHint}=require('./src/core/market-snapshot-quote-time');
+  const {BASE_QUOTE_MAX_AGE_MS,QUOTE_NOTIFY_MAX_AGE_MS,quoteUseEligibility}=require('./src/core/quote-observation-view');
+  const marketWindow=chinaMarketWindowHint(now);
+  const baseResearch=!internal&&marketWindow.continuousTradingWindowHint&&isTradingTime();
+  let validUntil=Infinity,archiveUntil=Infinity;
   const batchCurrent=()=>{
     const at=Date.now();
-    return at>=now&&at<=validUntil&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion&&
+    return at>=now&&at<=validUntil&&(!baseResearch||chinaMarketWindowHint(at).window===marketWindow.window)&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion&&
       S.ztPool===limitPool&&S.ztBySector===roles&&S.ztDay===roleDay&&S.auction===auction&&S.sectors===sectors&&auction?.date===auctionDay&&auction?.phase===phase&&auction?.strong===entries;
   };
   const awaitingBatch=()=>({asOf:now,board,status:'computing',completeForScope:false,count:null,items:[],note:'全市场行情已更新，等待同批策略结果'});
   const cache = _auctionResonanceCache.get(board) || { ts: 0, data: null, busy: false, max: 0 };
-  const cacheMatches=cache.limitPool===limitPool&&cache.roles===roles&&cache.roleDay===roleDay&&cache.auction===auction&&cache.sectors===sectors&&cache.auctionDay===auctionDay&&cache.phase===phase&&
+  const cacheMatches=cache.limitPool===limitPool&&cache.roles===roles&&cache.roleDay===roleDay&&cache.auction===auction&&cache.sectors===sectors&&cache.auctionDay===auctionDay&&cache.phase===phase&&cache.baseResearch===baseResearch&&(!baseResearch||cache.window===marketWindow.window)&&
     cache.entries===entries&&now>=cache.ts&&now<=cache.validUntil&&cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion;
   if ((!force || cache.busy) && cacheMatches && cache.data && cache.max >= max && (now - cache.ts) < AUCTION_RESONANCE_CACHE_MS) {
     return {...cache.data,items:cache.data.items.slice(0,max),count:Math.min(cache.data.items.length,max)};
@@ -15461,7 +15506,9 @@ async function auctionResonanceScan(opts = {}) {
   cache.busy = true;
   _auctionResonanceCache.set(board, cache);
   try {
-    const stocks = (sourceBatch || []).filter(s => {
+    const inputs=Array.isArray(sourceBatch)?sourceBatch:[];
+    const researchInputs=baseResearch?require('./src/core/candidate-scan-coverage').quantUniverse(inputs,now,{baseResearch}).stocks:inputs;
+    const stocks = researchInputs.filter(s => {
       if (!s || !s.code || !s.name || !Number.isFinite(s.price) || s.price <= 0) return false;
       if (board === 'main') return A.isMainBoard(s.code);
       if (board === 'gem') return A.isGEM(s.code);
@@ -15502,11 +15549,14 @@ async function auctionResonanceScan(opts = {}) {
     // Prior opening snapshots remain historical evidence. A timer must not
     // write an EMA sample or dispatch a result once a contributing tick expires.
     const staged=internal?new Map():null;
-    const {QUOTE_NOTIFY_MAX_AGE_MS,quoteUseEligibility}=require('./src/core/quote-observation-view');
     const recent=stock=>Number.isSafeInteger(stock.quoteAt)&&stock.quoteAt>0&&stock.quoteAt<=now&&
       now-stock.quoteAt<=QUOTE_NOTIFY_MAX_AGE_MS;
-    for(const {stock} of candidates)if(recent(stock))
-      validUntil=Math.min(validUntil,stock.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS);
+    for(const {stock} of candidates){
+      if(baseResearch){
+        validUntil=Math.min(validUntil,stock.quoteAt+BASE_QUOTE_MAX_AGE_MS);
+        archiveUntil=Math.min(archiveUntil,stock.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS);
+      }else if(recent(stock))validUntil=Math.min(validUntil,stock.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS);
+    }
     if(!batchCurrent())return awaitingBatch();
     const scored = candidates.map(({ stock, auc, sector }) => {
       const code = stock.code, name = stock.name;
@@ -15586,6 +15636,7 @@ async function auctionResonanceScan(opts = {}) {
 
       return {
         ...reviewSnapshotFields(stock),
+        ...(baseResearch?{quoteUse:'base-research-only',canTrade:false,canNotify:false}:{}),
         code, name,
         sector,
         auctionPct: auc ? auc.auctionPct : null,
@@ -15692,14 +15743,15 @@ async function auctionResonanceScan(opts = {}) {
       count: top.length,
       items: top,
       sectorView,
-      note: `【${boardLabel}】扫描 ${stocks.length} 只，候选 ${candidates.length} 只，展示 TOP ${top.length}；竞价分+板块强度+近5日净流入+近3日回撤综合评分。板块视图（lf）：先看板块竞价强度，再取板块内未封板可买票。`
+      note: `【${boardLabel}】扫描 ${stocks.length} 只，候选 ${candidates.length} 只，展示 TOP ${top.length}；竞价分+板块强度+近5日净流入+近3日回撤综合评分。`+
+        (baseResearch?'板块视图按原始行情筛选未封板样本，仅供观察。':'板块视图（lf）：先看板块竞价强度，再取板块内未封板可买票。')
     };
     if(!batchCurrent())return awaitingBatch();
     if(staged?.size&&!commitScanScores(staged,batchCurrent))return awaitingBatch();
-    Object.assign(cache,{limitPool,roles,roleDay,auction,sectors,auctionDay,phase,entries,validUntil});
+    Object.assign(cache,{limitPool,roles,roleDay,auction,sectors,auctionDay,phase,entries,validUntil,baseResearch,window:marketWindow.window});
     cache.ts = now; cache.data = data; cache.max = max;
     cache.batch=sourceBatch;cache.batchAt=sourceAt;cache.batchVersion=sourceVersion;
-    rememberMarketScan('auction',board,data);
+    if(Date.now()<=archiveUntil)rememberMarketScan('auction',board,data);
     // Viewer reads can never send private messages or mutate the learning log.
     // The server-owned schedule below retains eligible legacy automation.
     const evidenceRows = reviewedRows(top.filter(x => x.openingEvidence));
@@ -15989,6 +16041,10 @@ async function intradayStrongScan(opts = {}) {
   const now = Date.now();
   const session=marketDisplaySession(now);
   const internal=opts.internal===true&&session.trading===true;
+  const {chinaMarketWindowHint}=require('./src/core/market-snapshot-quote-time');
+  const {baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
+  const marketWindow=chinaMarketWindowHint(now);
+  const baseResearch=!internal&&session.trading&&marketWindow.continuousTradingWindowHint;
   const cacheKey = board + ':' + max;
   const cache = _intradayStrongCache.get(cacheKey) || { ts: 0, data: null, busy: false };
   _intradayStrongCache.set(cacheKey, cache);
@@ -16001,7 +16057,7 @@ async function intradayStrongScan(opts = {}) {
   };
   const roster=rosterForBatch(),rosterVersion=roster?.sha256??null;
   const sameBatch=cache.rosterVersion===rosterVersion&&cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion&&
-    cache.day===session.day&&cache.live===session.trading&&now>=cache.ts&&now<=cache.validUntil;
+    cache.day===session.day&&cache.live===session.trading&&cache.baseResearch===baseResearch&&(!baseResearch||cache.window===marketWindow.window)&&now>=cache.ts&&now<=cache.validUntil;
   const waiting=()=>({asOf:now,board,status:'computing',count:null,total:null,completeForScope:false,
     items:[],note:'正在等待同批次有效行情，命中数未知'});
   if(cache.busy)return waiting();
@@ -16011,23 +16067,22 @@ async function intradayStrongScan(opts = {}) {
     let inputs=sourceBatch||[],validUntil=Infinity,rejected=0,momentumScope=null;
     if(session.trading){
       const {quantUniverse}=require('./src/core/candidate-scan-coverage');
-      const {QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
       const listing=require('./src/server/exchange-roster').reconcile(roster,inputs,day,sourceAt);
       const outside=listing?new Set(listing.outside):null;
       // The roster is a set of securities, while receivedRows counts every wire row.
       const outsideRows=outside?.size?inputs.reduce((n,r)=>n+Number(outside.has(r?.code)),0):0;
-      const universe=quantUniverse(inputs,now,{live:true,outside});
+      const universe=quantUniverse(inputs,now,{live:true,baseResearch,outside});
       inputs=universe.stocks;
       rejected=universe.counts.receivedRows-inputs.length-outsideRows;
       momentumScope={day,rosterHash:listing?.sha256??null,expectedListed:listing?.listed??null,
         listedWithoutSource:listing?.missing.length??null,outsideListing:listing?.outside.length??null,outsideRows:listing?outsideRows:null,
         receivedRows:universe.counts.receivedRows,invalidQuote:rejected,eligibleQuotes:inputs.length,
         missingInputs:null,fullMarketCertified:false,zeroHitsVerified:false};
-      for(const row of inputs)validUntil=Math.min(validUntil,row.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS);
+      for(const row of inputs)validUntil=Math.min(validUntil,row.quoteAt+(baseResearch?BASE_QUOTE_MAX_AGE_MS:QUOTE_NOTIFY_MAX_AGE_MS));
     }
     const batchCurrent=()=>{
       const at=Date.now(),end=marketDisplaySession(at);
-      return at>=now&&at<=validUntil&&session.day===end.day&&session.trading===end.trading&&
+      return at>=now&&at<=validUntil&&session.day===end.day&&session.trading===end.trading&&(!baseResearch||chinaMarketWindowHint(at).window===marketWindow.window)&&
         (rosterForBatch()?.sha256??null)===rosterVersion&&S.stocks===sourceBatch&&S.stocksAt===sourceAt&&S.stocksVersion===sourceVersion;
     };
     const stocks=inputs.filter(s=>s&&s.code&&s.name&&s.price>0&&!A.isJunkName(s.name));
@@ -16045,7 +16100,7 @@ async function intradayStrongScan(opts = {}) {
       // 只取主板/中小板/创业板（00/60/30），暂不纳入科创/北交（涨跌幅规则差异大、流动性特征不同）
       if (!(c.startsWith('00') || c.startsWith('60') || c.startsWith('30'))) continue;
       const pct = fundsNumber(s.pct);
-      const speed = fundsNumber(s.speed);
+      const speed = baseResearch?baseProviderQuoteEvidence(s,'speed',now)?.value??null:fundsNumber(s.speed);
       const turnover = fundsNumber(s.turnover);
       const amount = fundsNumber(s.amount);
       const capYi = s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : 0;
@@ -16058,7 +16113,7 @@ async function intradayStrongScan(opts = {}) {
       if (amount < 2e8) continue;
       if (capYi && capYi < 35) continue;
 
-      candidates.push(s);
+      candidates.push({stock:s,speed});
     }
 
     if(momentumScope)momentumScope.missingInputs=missingInputs;
@@ -16066,10 +16121,9 @@ async function intradayStrongScan(opts = {}) {
     // Only a dated timer scan may publish smoothing history. Readers and
     // superseded scans cannot leave speculative samples in another strategy.
     const staged=internal&&rosterVersion?new Map():null;
-    const scored = candidates.map(s => {
+    const scored = candidates.map(({stock:s,speed}) => {
       const code = s.code, name = s.name;
       const pct = fundsNumber(s.pct);
-      const speed = fundsNumber(s.speed);
       const turnover = fundsNumber(s.turnover);
       const amount = fundsNumber(s.amount);
       const mainPct = fundsNumber(s.mainPct);
@@ -16153,6 +16207,7 @@ async function intradayStrongScan(opts = {}) {
 
       return {
         ...reviewSnapshotFields(s),
+        ...(baseResearch?{quoteUse:'base-research-only',canTrade:false,canNotify:false}:{}),
         code, name,
         price: +s.price || 0,
         pct: +pct.toFixed(2),
@@ -16180,7 +16235,8 @@ async function intradayStrongScan(opts = {}) {
     for (const it of top) {
       if(!batchCurrent())return waiting();
       try {
-        const rows = await klineRows(it.code);
+        const cacheOnly=baseResearch&&Date.now()-it.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS;
+        const rows = cacheOnly?await klineRows(it.code,1,{cacheOnly:true}):await klineRows(it.code);
         if (!rows || rows.length < 15) continue;
         const chip = (typeof A.chipPeakOf === 'function') ? A.chipPeakOf(rows, {price: it.price, priceBasis: 'unadjusted', historicalPriceBasis: typeof _klineReadMeta === 'undefined' ? null :
             (_klineReadMeta.get(it.code)?.snapshot?.priceBasis || _klineReadMeta.get(it.code)?.snapshot?.adjust || null)}) : null;
@@ -16205,7 +16261,8 @@ async function intradayStrongScan(opts = {}) {
       total: candidates.length,
       items: top,
       sectorView,
-      note: `扫描 ${stocks.length} 只，候选 ${candidates.length} 只，展示 TOP ${top.length}；量价异动 + 主力资金 + 板块热度 + 技术位置综合评分。`
+      note: `扫描 ${stocks.length} 只，候选 ${candidates.length} 只，展示 TOP ${top.length}；量价异动 + 主力资金 + 板块热度 + 技术位置综合评分。`+
+        (baseResearch?' 涨速与量价保留原始报价时点，仅供观察。':'')
     };
     if(!batchCurrent())return waiting();
     if(momentumScope){
@@ -16219,7 +16276,7 @@ async function intradayStrongScan(opts = {}) {
     }
     if(staged?.size&&!commitScanScores(staged,batchCurrent))return waiting();
     cache.internal=internal;cache.rosterVersion=rosterVersion;
-    cache.validUntil=validUntil;cache.day=session.day;cache.live=session.trading;
+    cache.validUntil=validUntil;cache.day=session.day;cache.live=session.trading;cache.baseResearch=baseResearch;cache.window=marketWindow.window;
     data.invalidQuote=rejected;
     if(rejected)data.completeForScope=false;
     cache.batch=sourceBatch;cache.batchAt=sourceAt;cache.batchVersion=sourceVersion;cache.ts = now;

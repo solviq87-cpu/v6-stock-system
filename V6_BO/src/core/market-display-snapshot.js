@@ -12,7 +12,7 @@ const dense=value=>Array.isArray(value)&&Array.from(value,(v,i)=>Object.hasOwn(v
 const validField=(key,value)=>ARRAY_FIELDS.has(key)?dense(value):key==='stocksAt'||key==='sectorsAt'?typeof value==='number'&&Number.isFinite(value)&&value>0:key==='idxRt'?!!value&&dense(value.items):true;
 const forbidden = /secret|token|password|credential|cookie|account|cash|balance|holding|webhook|private/i;
 const denied=new Set(['canTrade','canNotify','verifiedLive','certifiedLive','canExecute','canTrain','autoPromotion']);
-const {snapshotSourceConflict}=require('./quote-observation-view');
+const {snapshotSourceConflict,baseQuoteEligibility}=require('./quote-observation-view');
 const validTime=at=>Number.isSafeInteger(at)&&at>0&&at<=8e15;
 // Display-only identity, inherited from the original durable universe publisher.
 // Never attach an unrelated in-memory generation to a restored receipt time.
@@ -107,6 +107,18 @@ function originalQuoteDay(state, now, isSessionDay=defaultSessionDay) {
     if(sessions.get(day))latest=at;
   }
   return latest===null?'':dayOf(latest);
+}
+function baseStockObservation(state,now){
+  // An index or a dated archived pool cannot establish a current stock batch.
+  const rows=Array.isArray(state.stocks)?state.stocks:[];
+  let latest=null;
+  for(const row of rows){
+    const at=row?.quoteAt;
+    if(!validTime(at)||latest&&at<=latest.quoteAt||originalTime(row,now)===null)continue;
+    const quality=baseQuoteEligibility(row,now);
+    if(quality.eligible)latest={quoteAt:at,ageMs:quality.ageMs};
+  }
+  return latest;
 }
 function populated(value) {
   if (Array.isArray(value)) return value.length > 0;
@@ -223,12 +235,13 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
   function select(state, {trading=false, openDay=false, mood=null}={}) {
     const now=sample();
     if(now===null)return {state,mood,meta:{trading:false,isSnapshot:true,snapshotRetained:false,snapshotDay:'',
-      snapshotCapturedAt:null,snapshotSource:'unavailable',clockInvalid:true,canTrade:false}};
+      snapshotCapturedAt:null,snapshotSource:'unavailable',clockInvalid:true,baseStockObservation:null,canTrade:false}};
     const today=dayOf(now),sourceDay=originalQuoteDay(state,now,isSessionDay);
     // A retained provider quote can seed an old installation, but cannot replace
     // Friday's durable snapshot with a weekend recomputation or a Sunday receipt.
     const liveWindow=require('./closing-card-snapshot').beforeClose(now);
-    const replaceCurrent=openDay&&liveWindow&&sourceDay===today&&(!saved||saved.day<=sourceDay);
+    const baseObservation=openDay&&liveWindow&&sourceDay===today?baseStockObservation(state,now):null;
+    const replaceCurrent=!!baseObservation&&(!saved||saved.day<=sourceDay);
     const priorRules=saved?.day===sourceDay?saved.fields.myrules:null;
     const priorZero=priorRules?.count===0&&priorRules.items?.length===0&&saved.fieldDays.myrules===sourceDay;
     const rules=state.myrules;
@@ -310,7 +323,7 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
     if(saved && saved.day<=today) {
       // While open, only recover missing fields from the same provider day.
       // While closed, freeze all market pools; current news/accounts stay current.
-      const retained=!trading || !sourceDay || sourceDay!==today;
+      const retained=!trading || !baseObservation;
       const fields={};
       for(const key of MARKET_FIELDS) if(key in saved.fields &&
           (retained || key==='myrules'&&keepRules || ((!sourceDay || sourceDay===saved.day) && !populated(state[key])))) fields[key]=safe(saved.fields[key]);
@@ -325,10 +338,11 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
       }
       return {state:{...state,...fields},mood:retained?safe(saved.mood):mood,
         meta:{trading,isSnapshot:retained,snapshotRetained:retained,snapshotDay:saved.day,
-          snapshotCapturedAt:saved.capturedAt,snapshotFieldDays:{...saved.fieldDays},snapshotSource:'last-valid-provider-quotes',marketFrozen:retained,canTrade:false}};
+          snapshotCapturedAt:saved.capturedAt,snapshotFieldDays:{...saved.fieldDays},snapshotSource:'last-valid-provider-quotes',
+          baseStockObservation:baseObservation,marketFrozen:retained,canTrade:false}};
     }
-    return {state,mood,meta:{trading,isSnapshot:!trading,snapshotRetained:false,snapshotDay:sourceDay,
-      snapshotCapturedAt:null,snapshotSource:sourceDay?'provider-quotes':'unavailable',canTrade:false}};
+    return {state,mood,meta:{trading,isSnapshot:!trading||!baseObservation,snapshotRetained:false,snapshotDay:sourceDay,
+      snapshotCapturedAt:null,snapshotSource:sourceDay?'provider-quotes':'unavailable',baseStockObservation:baseObservation,canTrade:false}};
   }
   return {select};
 }

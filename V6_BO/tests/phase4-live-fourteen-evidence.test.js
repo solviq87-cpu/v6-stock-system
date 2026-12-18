@@ -331,3 +331,11 @@ test('seat facts require completed, matching dated receipts; no future or unpubl
   assert.equal(seat(patch),null);
  for(const batch of [{complete:false},{requestedDate:'2026-11-25'},{receivedAt:receivedAt+1}])assert.equal(seat({},batch),null);
 });
+
+test('intraday fourteen-condition inputs expire by provider time while the independent auction remains a separate observation',()=>{
+ const priceAt=at('10:00:00');
+ const read=(age,patch={})=>gate.projectStock({code,fourteenRaw:{code,quoteSource:'tencent',price:10,
+   receivedAt:priceAt+age,quoteAt:priceAt,amount:2e7,priceBasis:'unadjusted',...patch}},date,priceAt+age);
+ assert.equal(read(600000).price,10);assert.equal(read(600001).price,null);
+ assert.equal(read(15001,{quoteSourceConflict:true}).price,null);
+});

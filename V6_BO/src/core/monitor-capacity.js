@@ -1,5 +1,5 @@
 'use strict';
-const { quoteUseEligibility,nativeSpeedEvidence } = require('./quote-observation-view');
+const { baseQuoteEligibility,baseProviderQuoteEvidence,quoteUseEligibility,nativeSpeedEvidence } = require('./quote-observation-view');
 const { aShareCalendarDate, MAX_MARKET_INSTANT } = require('./a-share-calendar');
 const { intradayDiscoveries } = require('./intraday-discoveries');
 const { isWatchCode } = require('./fast-stock-watch');
@@ -19,7 +19,7 @@ function heldCodes(accounts) {
 }
 const batchCache=new WeakMap();
 function completeDiscoveryFields(row,now=row?.receivedAt){
-  return (!row?.speedEvidence||!!nativeSpeedEvidence(row,now))&&[row?.pct,row?.speed,row?.turnover,row?.amount,row?.floatCap].every(Number.isFinite);
+  return (!row?.speedEvidence||!!baseProviderQuoteEvidence(row,'speed',now))&&[row?.pct,row?.speed,row?.turnover,row?.amount,row?.floatCap].every(Number.isFinite);
 }
 function batchDiscoveryCodes(batch,needSpeed=false){
   if(!Array.isArray(batch?.rows)||isProxy(batch.rows)||!Number.isSafeInteger(batch.receivedAt)||batch.receivedAt<=0||
@@ -30,8 +30,11 @@ function batchDiscoveryCodes(batch,needSpeed=false){
     const d=Object.getOwnPropertyDescriptor(batch.rows,String(i));
     if(!d||!Object.hasOwn(d,'value'))return [];
   }
+  // Cached ordering is a property of the publication. Its rows must still
+  // be within their original price window and trading session at this read.
+  const currentCodes=rows=>rows.filter(row=>baseQuoteEligibility(row,batch.now).screeningEligible).map(row=>row.code);
   const cached=batchCache.get(batch.rows);
-  if(cached?.at===batch.receivedAt)return [...(needSpeed?cached.probes:cached.codes)];
+  if(cached?.at===batch.receivedAt)return currentCodes(needSpeed?cached.probes:cached.ranked);
   // Only a frozen, plain, primitive-row publication has a stable identity.
   // A mutable provider array may be corrected in place without changing its receipt.
   const cacheable=Object.isFrozen(batch.rows)&&batch.rows.every(row=>row&&Object.isFrozen(row)&&
@@ -42,17 +45,17 @@ function batchDiscoveryCodes(batch,needSpeed=false){
   const {isJunkName}=require('../../analysis');
   const base=batch.rows.filter(row=>row&&typeof row.code==='string'&&/^(?:00|30|60)\d{4}$/.test(row.code)&&
     !duplicates.has(row.code)&&typeof row.name==='string'&&row.name.trim()&&!isJunkName(row.name)&&
-    quoteUseEligibility(row,batch.receivedAt).canNotify&&
+    baseQuoteEligibility(row,batch.receivedAt).screeningEligible&&
     [row.pct,row.turnover,row.amount,row.floatCap].every(Number.isFinite)&&
     row.pct>=2&&row.pct<8&&row.turnover>=2&&row.turnover<=15&&row.amount>=2e8&&row.floatCap>=35e8);
-  const codes=base.filter(row=>completeDiscoveryFields(row,batch.receivedAt)&&row.speed>0)
-    .sort((a,b)=>b.speed-a.speed||a.code.localeCompare(b.code)).map(row=>row.code);
+  const ranked=base.filter(row=>completeDiscoveryFields(row,batch.receivedAt)&&row.speed>0)
+    .sort((a,b)=>b.speed-a.speed||a.code.localeCompare(b.code));
   // These are transport nominations only. An absent field never satisfies
   // the speed rule or grants a strategy, signal or notification permission.
   const probes=base.filter(r=>r.speed==null&&!r.fieldIssues?.f22&&r.priceBasis==='unadjusted')
-    .map(row=>row.code).sort();
-  if(cacheable)batchCache.set(batch.rows,{at:batch.receivedAt,codes:Object.freeze([...codes]),probes:Object.freeze([...probes])});
-  return needSpeed?probes:codes;
+    .sort((a,b)=>a.code.localeCompare(b.code));
+  if(cacheable)batchCache.set(batch.rows,{at:batch.receivedAt,ranked,probes});
+  return currentCodes(needSpeed?probes:ranked);
 }
 function publicFollowCodes(batch) {
   const now = batch?.now;

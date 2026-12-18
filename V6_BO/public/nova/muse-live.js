@@ -75,6 +75,12 @@ function refreshQuoteLabels(){
    node.textContent='暂无有效报价';node.removeAttribute('data-observation-expiry');
   }else deadlines.push(end);
  }
+ for(const node of document.querySelectorAll('[data-base-expiry]')){
+  const end=Number(node.dataset.baseExpiry);
+  if(now>=end||now<Number(node.dataset.baseOrigin)){
+   node.textContent='基础窗口已结束 · 仅保留原记录';node.removeAttribute('data-base-expiry');
+  }else deadlines.push(end);
+ }
  for(const node of document.querySelectorAll('[data-minute-speed-expiry]')){
   const end=Number(node.dataset.minuteSpeedExpiry);
   if(now>=end||now<end-15001){
@@ -86,6 +92,11 @@ function refreshQuoteLabels(){
 function observationStatus(q,disputed){
  if(disputed||q?.quoteStatus==='conflict'||q?.sourceConflict||q?.quoteSourceConflict)return '待核对 · 来源冲突，暂无有效报价';
  const now=Date.now();
+ if(Number.isSafeInteger(q?.baseUntil)&&Number.isSafeInteger(q.quoteAt)&&Number.isSafeInteger(q.receivedAt)&&
+    q.baseUntil>=now&&q.baseUntil-q.quoteAt<=600000&&q.receivedAt>=q.quoteAt&&q.receivedAt<=now&&
+    q.tradeDate===stamp(now).slice(0,10)&&q.tradeDate===stamp(q.quoteAt).slice(0,10)&&q.price>0&&Number.isFinite(q.price)&&
+    q.canTrade===false&&q.canNotify===false)
+   return '<span data-base-expiry="'+(q.baseUntil+1)+'" data-base-origin="'+q.receivedAt+'">10 分钟基础观察 · 即时判断须定向复取</span>';
  if(q?.quoteStatus!=='recent-unverified'||q.missingReason||!Number.isSafeInteger(q.quoteAt)||
     !Number.isSafeInteger(q.receivedAt)||q.receivedAt<q.quoteAt||q.receivedAt>now||
     q.quoteAt<=0||now-q.quoteAt>15000||q.tradeDate!==stamp(q.quoteAt).slice(0,10)||
@@ -1193,7 +1204,7 @@ function sourceMeasurements(){
    q.measurements.map(r=>'<h3>'+text(r.provider)+' · '+num(r.dated)+' 只</h3>'+
    '<p>来源时点 '+stamp(r.earliest)+' 至 '+stamp(r.latest)+' · 采集结束 '+stamp(q.batchAt)+'</p>'+
    '<p>有效成交量原始单位 · '+(Object.entries(r.volumeUnits||{}).map(([unit,count])=>text(({lots:'手（每手 100 股）',shares:'股',share:'股'})[unit]||unit)+' '+num(count)+' 只').join(' · ')||'未取得')+'</p>'+
-   kv([['到达时已过期',num(r.staleOnArrival)],['等待期间过期',num(r.expiredWhileWaiting)],['原批次时间窗内',num(r.inWindowAtBatch)]])+
+   '<details><summary>旧版 15 秒时差诊断 · 不计基础失败</summary>'+kv([['到达时已过期',num(r.staleOnArrival)],['等待期间过期',num(r.expiredWhileWaiting)],['原批次时间窗内',num(r.inWindowAtBatch)]])+'</details>'+
    (r.zeroVolume?.length?'<details id="zero-'+text(r.provider)+'"><summary>来源报零成交量 · '+num(r.zeroVolume.length)+' 只</summary><p>不计入涨跌平，缺少公告不能推断停牌。点代码查看个股最新可查记录，注意核对时点。</p>'+
     r.zeroVolume.filter(x=>valid(x.code)).map(x=>'<div><button class="btn text" data-observed="'+x.code+'" onclick="openStock(this.dataset.observed)">'+x.code+'</button> · 来源 '+stamp(x.quoteAt)+' · 接收 '+stamp(x.receivedAt)+(x.zeroAmount?' · 成交额 0 元':'')+(x.invalidPrices?.length?' · 无效价格 '+x.invalidPrices.map(k=>text(labels[k])).join('、'):'')+'</div>').join('')+'</details>':'')+
    Object.entries(labels).map(([key,label])=>{
@@ -1261,11 +1272,15 @@ function overview(){
  const l=displayRoster(),q=rosterQuotes(l);
  if(!l)return card('市场范围待核','缺可核对的交易所名册。','仍可搜索带日期的个股或查看历史复盘。','span12');
  const pending=l.changes?.status==='differences-pending';
- const vals=[['名册',pending?null:l.listed],['同日报价',q?.dated],['涨',q?.rising,'up'],['跌',q?.falling,'down'],['平',q?.flat],['未判',q?.changeUnknown],['冲突',q?.conflict],['读取时 15 秒内',q?.within15s]];
+ const b=q?.base10m;
+ const base=b?.maxAgeMs===600000&&b.expected===l.listed&&b.checkedAt===q.evaluatedAt&&
+   [b.eligible,b.expired,b.unverified].every(v=>Number.isSafeInteger(v)&&v>=0)&&b.eligible+b.expired+b.unverified===l.listed;
+ const vals=[['名册',pending?null:l.listed],['同日报价',q?.dated],['涨',q?.rising,'up'],['跌',q?.falling,'down'],['平',q?.flat],['未判',q?.changeUnknown],['冲突',q?.conflict],['基础有效 · 10 分钟',base?b.eligible:null]];
  const head=text(l.day)+(l.day===state.marketClock.day?'':' · 保留交易日')+'　交易所名册';
  const times='<span>名册接收 '+stamp(l.receivedAt)+'</span>'+(q?'<span>采集结束 '+stamp(q.batchAt)+'　核对 '+stamp(q.evaluatedAt)+'</span>':'');
  const hint=pending?'名册变化待核对，暂缺经核对的挂牌分母。':!q?'缺少与名册同交易日的有效行情批次。':
-  '同日报价含过期记录。冲突数仅反映该名册比对。全市场 15 秒内股数仅供时差诊断，授权与独立价格验证须另核。';
+  (base?'读取时基础覆盖 '+num(100*b.eligible/l.listed,'%')+' · 超过 10 分钟 '+num(b.expired)+' · 未核 '+num(b.unverified):
+   '本批未核实 10 分钟基础覆盖')+'。涨跌统计按本批同日报价，可能含超窗记录。即时判断须定向复取，按原始时点复核 15 秒。';
  return '<section class="market-strip span12"><div class="ms-head"><b>'+head+'</b>'+times+'</div><div class="ms-grid">'+vals.map(([name,n,c])=>'<div class="ms-cell"><div class="ms-name">'+name+'</div><div class="ms-val '+(c||'')+'">'+num(n)+'</div></div>').join('')+'</div><p class="hint">'+hint+'</p>'+rosterDetail(l,q)+'</section>';
 }
 // The server calendar, retained data date and dashboard collection time
@@ -1805,9 +1820,16 @@ function cadenceReadout(s,detail=false){
  const budget=elapsed!==null&&c.withinBudget===(elapsed<=c.baseMs)?(c.withinBudget?'在 10 分钟内':'超过 10 分钟'):'未核';
  const f=a?.baseInputs,haveInputs=verified&&count(f?.sameRound)&&f.sameRound<=a.listings?.expected&&
    count(f.complete)&&count(f.missingSpeed)&&f.missingSpeed+f.complete<=f.sameRound;
+ const b=a?.base10m;
+ const checked=verified&&b?.maxAgeMs===c.baseMs&&b.checkedAt===a.publishedAt&&b.expected===a.listings?.expected&&
+  count(b.expected)&&b.expected>0&&[b.eligible,b.expired,b.unverified].every(count)&&b.eligible+b.expired+b.unverified===b.expected;
+ const coverage=checked?kv([['本轮基础有效 / 名册',num(b.eligible)+' / '+num(b.expected)],
+  ['10 分钟基础覆盖',num(100*b.eligible/b.expected,'%')],['超过基础窗口',num(b.expired)],['其他未核',num(b.unverified)],
+  ['主源基础有效',num(b.primaryEligible)],['备用实际补回',num(b.backupRecovered)]])+'<p>按同轮名册、接收和原始报价时点计算。基础有效不代表字段齐全或允许发送信号。</p>':
+  '<p>本轮 10 分钟基础有效覆盖待核。重点股实收及 15 秒有效率在检测中心按来源单列。</p>';
  const roster=verified&&c.rosterComplete===false?'不完整':verified&&c.rosterComplete===true&&missing===0?'完整':'未核';
  return '<h3>分层采集</h3><p class="hint">'+configured+' · '+policy+'。</p>'+
-  (verified?kv([['本轮开始至发布',num(elapsed,' 毫秒')],['本轮耗时核对',budget],
+  coverage+(verified?kv([['本轮开始至发布',num(elapsed,' 毫秒')],['本轮耗时核对',budget],
    ['相邻发布间隔（同一连续竞价时段及名册）',num(gap,' 毫秒')+(gap!==null&&gap>c.baseMs?' · 超过 10 分钟':'')],
    ['名册覆盖',roster],['本轮名册缺码',num(missing)],['本轮有同日报价',num(haveInputs?f.sameRound:null)],
    ['原异动初筛五字段齐备',num(haveInputs?f.complete:null)],['缺来源涨速',num(haveInputs?f.missingSpeed:null)]])+'<p class="hint">依据 /api/state 的全市场发布回执。涨幅、涨速、换手率、成交额、流通市值逐股核对。缺项不计未命中，字段齐备仍须核实用途与时效。</p>':'')+
@@ -1815,7 +1837,7 @@ function cadenceReadout(s,detail=false){
 }
 function speedCoverageReadout(s,detail=false){
  const a=s.marketAcquisition,r=a?.speedCoverage;
- const title='本轮涨速覆盖';
+ const title=r?.baseMaxAgeMs===600000?'基础初筛涨速 · 10 分钟':'本轮涨速覆盖';
  const count=n=>Number.isSafeInteger(n)&&n>=0;
  const keys=['expected','received','sourceReported','sourceUsable','expired','computed','backup','usable','missing'];
  const validReceipt=a?.snapshotVersion&&stamp(a.publishedAt).slice(0,10)===s.marketClock.day&&
@@ -1834,14 +1856,14 @@ function speedCoverageReadout(s,detail=false){
  const checked=fieldRows.filter(([,n])=>n!==null);
  const fieldSummary=checked.length?' · 行情字段 '+num(checked.filter(([,n])=>n>0).length)+' 项有缺 / '+num(checked.length)+' 项有统计'+
   (checked.length<fieldRows.length?' · '+num(fieldRows.length-checked.length)+' 项未核':''):' · 行情字段缺项未核';
- if(!detail)return title+' · 原策略可用 '+num(r.usable)+' / '+num(r.expected)+' · 缺 '+num(r.missing)+
+ if(!detail)return title+(r.baseMaxAgeMs===600000?' · 基础可用 ':' · 原策略可用 ')+num(r.usable)+' / '+num(r.expected)+' · 缺 '+num(r.missing)+
   ' · 供应商原速可用 '+num(r.sourceUsable)+'（备用 '+num(r.backup)+'）'+fieldSummary;
  const providerRows=Array.isArray(r.providers)?r.providers.filter(p=>typeof p?.source==='string'&&p.source.trim()&&
   ['received','reported','usable','noField','invalid'].every(k=>count(p[k]))&&
   p.reported<=p.received&&p.usable<=p.reported&&p.noField<=p.received&&p.invalid<=p.received):[];
  return '<h3>'+title+'</h3>'+kv([['本轮名册',num(r.expected)],['收到报价',num(r.received)],['供应商原速有值',num(r.sourceReported)],
   ['供应商原速可用',num(r.sourceUsable)],['原速因时效过期',num(r.expired)],['备用来源原速可用（子集）',num(r.backup)],
-  ['原策略可用 / 名册',num(r.usable)+' / '+num(r.expected)],['未取得原策略可用涨速',num(r.missing)],['原策略同窗补算可用',num(r.computed)]])+
+  [r.baseMaxAgeMs===600000?'基础初筛可用 / 名册':'原策略可用 / 名册',num(r.usable)+' / '+num(r.expected)],[r.baseMaxAgeMs===600000?'未取得基础涨速':'未取得原策略可用涨速',num(r.missing)],['原策略同窗补算可用',num(r.computed)]])+
   '<p class="hint">系统精确 60 秒涨幅在重点股观察中另列。供应商原速保留原字段口径，备用来源计入可用原速。</p>'+
   '<details><summary>各来源与字段缺项</summary><p>按基础报价来源分组。跨来源补入的原速单列，归属东财 f22，不作为基础报价源自产。</p>'+(providerRows.length?providerRows.map(p=>'<h4>'+text(p.source)+'</h4>'+kv([
    ['收到报价',num(p.received)],['原速有值',num(p.reported)],['原速可用',num(p.usable)],['其中同刻补入',num(p.supplemented)],['缺原速字段',num(p.noField)],['原速无效',num(p.invalid)]])).join(''):
@@ -1989,12 +2011,11 @@ function acquisitionPanel(){
        ['本批末笔收到至整轮发布',elapsed(t.receivedAt,a.publishedAt)],
        ['本批处理完成至整轮发布',elapsed(t.completedAt,a.publishedAt)]] )).join('')+'</details>':'';
  const quality=q&&l?.expected>0?'<h3>同一名册 · 发布时按时差逐股核对</h3>'+kv([
-  ['横向覆盖',Number.isSafeInteger(q.usableTime)&&q.usableTime<l.expected?'部分覆盖 · 不作完整排名':'未认证完整排名'],
-  ['未通过基础检查',num(Number.isSafeInteger(q.usableTime)?l.expected-q.usableTime:null)],
+  ['仅即时窗口外或未核',num(Number.isSafeInteger(q.usableTime)?l.expected-q.usableTime:null)],
   ['名册内源时间范围',stamp(a.firstQuoteAt)+' 至 '+stamp(a.lastQuoteAt)],['缺码',num(q.absent)],['重复无法确定',num(q.duplicate)],['价格或来源冲突',num(q.conflict)],
   ['到达时已过期',num(q.beforeReceipt)],['到达后等待过期',num(q.afterReceipt)],['过期原因未明',num(q.unclassified)],
   ['时点未知',num(q.unknown)],['时差窗口内字段不足',num(q.incomplete)],['通过时差及基础字段检查',num(q.usableTime)+' / '+num(l.expected)],
-  ['时差及基础字段覆盖',num(Number.isSafeInteger(q.usableTime)?100*q.usableTime/l.expected:null,'%')],['另计名册外',num(q.outside)]])+
+  ['另计名册外',num(q.outside)]])+
   '<p>这里按报价与发布的时间差统计，仅供批次诊断。交易许可须另核。</p>':'';
  const pub=a.movement?.publication;
  const movePanel='<h3>本地异动计算 · 名册内候选</h3>'+(pub?kv([
@@ -2016,13 +2037,13 @@ function acquisitionPanel(){
   a.primarySkipped==='not-dispatched'?'东财首批请求未发出，暂停期或排队限制不代表本轮收到供应商应答。无法核算主源缺码或独立补回。':
   c?.outcome==='failed'&&!c.returned?'东财本轮请求失败，缺少可供对照的东财报价，无法独立校价。':'本回执未提供独立校价证据。';
  return card('全市场分批回执','快照 '+text(a.snapshotVersion)+' · 开始 '+stamp(a.startedAt)+' · 发布 '+stamp(a.publishedAt),
-  cadence+sessionPanel+'<p class="hint">'+independent+'</p>'+previousPanel+grid+quality+
+  cadence+'<details><summary>原 15 秒时差诊断 · 不计全市场基础失败</summary>'+sessionPanel+'<p class="hint">'+independent+'</p>'+previousPanel+grid+quality+
   '<h3>同一名册 · 东财主源与腾讯补读的时差诊断</h3>'+(c?kv([
    ['东财本轮状态',outcomes[c.outcome]||'未记录'],['东财本轮耗时',num(c.durationMs,' 毫秒')],['东财缺码',num(c.absent)],['东财有记录但不可用',num(c.primaryUnusable)],
    ['其中重复代码',num(c.duplicatePrimary)],['东财取回时符合时差',num(c.primaryFresh)],['东财名册外',num(c.outside)],
    ['发布时东财符合时差',num(c.primaryPublished)],['发布时腾讯符合时差',num(c.backupPublished)],['腾讯补回且符合发布时差',num(c.backupRescued)],
    ['名册内来源冲突',num(c.conflicts)],['最终名册外',num(c.outsidePublished)]])+'<p>时差补回仅统计同轮主源缺少符合时差报价、备用符合时差的唯一代码，排除重复主记录与已知冲突。</p>':'缺同一发布名册的主源回执，无法核算时差补回。')+
-  '<h3>本地判定 · 六形态分批观察</h3>'+decisions+(patterns?patterns.map(p=>'<div class="kv"><span>'+text(p.id)+' · '+text(p.version)+'</span><span>已查 '+num(p.checked)+' · 命中 '+signalCount(p.checked>0,p.hits)+'</span></div>').join(''):'缺少判定明细')+
+  '</details><h3>本地判定 · 六形态分批观察</h3>'+decisions+(patterns?patterns.map(p=>'<div class="kv"><span>'+text(p.id)+' · '+text(p.version)+'</span><span>已查 '+num(p.checked)+' · 命中 '+signalCount(p.checked>0,p.hits)+'</span></div>').join(''):'缺少判定明细')+
   '<p class="hint">各批判定时点不同，命中仅限有判定的样本。发布的是回执，实际信号与来源许可须另核。</p>'+movePanel+timing,
   'span12',[sessionLabel,continuous?'info':'warn']);
 }

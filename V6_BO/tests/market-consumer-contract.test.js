@@ -271,14 +271,19 @@ test('old full-A holding fallback remains valued and observed without trading ad
 });
 test('THS fallback never claims its local retrieval is the original price time',async t=>{
  const {api,messages}=holdingFixture(t,{ths:new Map([['000001',{price:8,netAmt:0,activePct:0,retrievedAt:now}]])});
- const row=(await api.compute(true)).items[0];
- assert.equal(row.price,8);assert.equal(row.quoteQuality.quoteAt,null);assert.equal(row.quoteQuality.receivedAt,now);
+ const row=(await api.readForDisplay()).items[0];
+ assert.equal(row.price,null);assert.equal(row.quoteQuality.quoteAt,null);assert.equal(row.quoteQuality.receivedAt,null);
+ assert.equal(row.activeOrderObservation,null);assert.equal(row.mainIn,null);assert.equal(row.mainPct,null);
  assert.equal(row.quoteQuality.canNotify,false);assert.equal((await api.checkNow()).fired,0);assert.equal(messages.length,0);
 });
 test('a fresh same-row allowed holding quote preserves the established risk action and mock notification',async t=>{
  const {api,messages}=holdingFixture(t,{batch:[quote({price:8,mainInflow:0,mainPct:0})]});
  const row=(await api.compute(true)).items[0];assert.equal(row.valuationOnly,false);
- assert.equal(row.mainIn,0);assert.equal(row.mainPct,0);assert.equal(row.fundsQuality.value,0);
+ assert.equal(row.mainIn,null);assert.equal(row.mainPct,null);assert.equal(row.fundsQuality.value,0);
+ const proven=holdingFixture(t,{batch:[quote({price:8,mainInflow:0,mainPct:0,fundsSource:'eastmoney',
+  fundsSourceTimestamp:now-1000,fundsRetrievedAt:now,fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY'})]});
+ const verified=(await proven.api.compute(true)).items[0];
+ assert.equal(verified.mainIn,0);assert.equal(verified.mainPct,0);assert.equal(verified.fundsQuality.value,0);
  assert.equal(row.fundsQuality.quoteAt,null,'price original time is not funds original time');
  assert.ok(row.acts.some(a=>a.type==='止损'&&a.canNotify));
  assert.ok((await api.checkNow()).fired>0);assert.equal(messages.length,1);

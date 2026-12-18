@@ -58,7 +58,8 @@ function scanCoverage({universe,prescreened,scored},stages){
  return {funnel,expectedListed:null,uniqueReceived:rows.size,invalidIdentifiers,duplicates:duplicates.size,positivePrices,
   lowerQuartile,groups:[...groups.values()],scope:'source-rows-only'};
 }
-function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall}){
+function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall,baseAt=null}){
+  const inspect=baseAt===null?null:require('./quote-observation-view').baseQuoteEligibility;
   const seen=new Set(),ambiguous=new Set();
   for(const row of universe){
     if(!codeOK(row?.code))continue;
@@ -70,6 +71,7 @@ function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall}){
   // prescreen receipt carries the reason counts (selection unchanged).
   const exclusions={'invalid-code':0,'duplicate-source-security':0,'missing-name':0,'source-conflict':0,
    'synthetic-or-simulated':0,'junk-name':0,'listed-under-30d':0,'price-unavailable':0,'board-excluded':0,'cap-too-small':0};
+  if(inspect)exclusions['base-quote-unavailable']=0;
   const eligible=[];
   for(const s of universe){
     const listed=s?.listedDate?listedDaysAgo(s.listedDate):null;
@@ -80,6 +82,7 @@ function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall}){
      isJunkName(s.name)||s.name.includes('N')||s.name.includes('C ')?'junk-name':
      s.listedDate&&listed!=null&&!(listed>=30)?'listed-under-30d': // 上市满30日；备用源无上市日期时放行
      !positive(s.price)?'price-unavailable':
+     inspect&&!inspect(s,baseAt).screeningEligible?'base-quote-unavailable':
      s.code.startsWith('30')||s.code.startsWith('68')?'board-excluded': // 用户要求：剔除创业板/科创板仅主板
      capTooSmall(s)?'cap-too-small':null; // lj 全模块<40亿不选
     if(reason)exclusions[reason]++;else eligible.push(s);
@@ -306,8 +309,8 @@ function buildScanEvidence({coverage,prescreened,published,day}={}){
 const quantStages=['invalidIdentifiers','duplicateRows','ambiguousSymbols','invalidQuote',
  'outsideBoard','excludedByPolicy','missingHistory','invalidHistory','evaluated'];
 const quantFields=['missingPct','missingTurnover','missingQuoteTime','missingQuoteSource','shortHistory','missingTurnoverRank'];
-function quantUniverse(rows,now,{live=false,outside=null}={}){
- const {quoteObservationView,quoteSourceIsLiveObservation,quoteSourceAllowsUse}=require('./quote-observation-view');
+function quantUniverse(rows,now,{live=false,baseResearch=false,outside=null}={}){
+ const {baseQuoteEligibility,quoteObservationView,quoteSourceIsLiveObservation,quoteSourceAllowsUse}=require('./quote-observation-view');
  const day=new Date(now+28800000).toISOString().slice(0,10);
  const counts=Object.fromEntries([...quantStages,...quantFields].map(k=>[k,0]));
  counts.receivedRows=rows.length;counts.diskHistory=0;
@@ -323,14 +326,18 @@ function quantUniverse(rows,now,{live=false,outside=null}={}){
   if(!row){counts.ambiguousSymbols++;continue;}
   const price=row.price;
   if(!positive(price)||typeof row.name!=='string'||!row.name.trim()){counts.invalidQuote++;continue;}
-  const q=quoteObservationView(row,now);
-  if(live&&(q.quoteStatus!=='recent-unverified'||q.missingReason!==null||q.receivedAt===null||
-       !quoteSourceAllowsUse(row)||q.tradeDate!==day)){counts.invalidQuote++;continue;}
-  if(!quoteSourceIsLiveObservation(row)||q.missingReason==='conflicting-quote-evidence'||q.missingReason==='invalid-reception-time'||
-    q.quoteStatus==='future'||q.tradeDate&&q.tradeDate!==day||row.quoteAt!=null&&q.quoteAt==null||
-    row.suspended===true||row.halt===true||row.retracted===true||row.invalidated===true||
-    row.quoteStatus==='future'||row.quoteStatus==='invalid'){
-   counts.invalidQuote++;continue;
+  if(baseResearch){
+   if(!baseQuoteEligibility(row,now).screeningEligible){counts.invalidQuote++;continue;}
+  }else{
+   const q=quoteObservationView(row,now);
+   if(live&&(q.quoteStatus!=='recent-unverified'||q.missingReason!==null||q.receivedAt===null||
+        !quoteSourceAllowsUse(row)||q.tradeDate!==day)){counts.invalidQuote++;continue;}
+   if(!quoteSourceIsLiveObservation(row)||q.missingReason==='conflicting-quote-evidence'||q.missingReason==='invalid-reception-time'||
+     q.quoteStatus==='future'||q.tradeDate&&q.tradeDate!==day||row.quoteAt!=null&&q.quoteAt==null||
+     row.suspended===true||row.halt===true||row.retracted===true||row.invalidated===true||
+     row.quoteStatus==='future'||row.quoteStatus==='invalid'){
+    counts.invalidQuote++;continue;
+   }
   }
   stocks.push({...row,pct:Number.isFinite(row.pct)?row.pct:null,
    turnover:Number.isFinite(row.turnover)&&row.turnover>=0?row.turnover:null});
@@ -356,6 +363,13 @@ function quantCoverage(counts,evaluated,hotSectorsReady){
  const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)?v:null;
  clean.stockSnapshotAt=Number.isSafeInteger(counts.stockSnapshotAt)&&counts.stockSnapshotAt>0?counts.stockSnapshotAt:null;
  clean.stockSnapshotVersion=clean.stockSnapshotAt?hash(counts.stockSnapshotVersion):null;
+ if(counts.baseResearchUntil!=null){
+  if(!Number.isSafeInteger(counts.baseResearchUntil)||counts.baseResearchUntil<=0)return null;
+  clean.baseResearchUntil=counts.baseResearchUntil;
+  clean.quoteUse='base-research-only';
+  clean.canTrade=false;
+  clean.canNotify=false;
+ }
  clean.rosterHash=hash(counts.rosterHash);
  for(const key of ['expectedListed','listedWithoutSource','outsideListing']){
   if(counts[key]!=null&&(!Number.isSafeInteger(counts[key])||counts[key]<0))return null;

@@ -93,6 +93,44 @@ function quoteSourceAllowsUse(row){
 function quoteSourceIsLiveAttempt(row){
  return !invalidBooleanFlags(row,['canTrade','tradable','suspended','halt'])&&row?.canTrade!==false&&sourceObservationBasis(row,{ignoreConflict:true})&&row?.tradable!==false&&row?.suspended!==true&&row?.halt!==true;
 }
+// A publication may carry a stale *instant* projection. For base market
+// analysis only, re-read its original clocks and declarations. Neither
+// publishing, receiving a replay, nor reading a cache starts a new lifetime.
+const BASE_QUOTE_MAX_AGE_MS=require('./refresh-cadence').REFRESH_LAYERS.allMarket.producerMs;
+function baseQuoteEligibility(row,now=Date.now()){
+ const quoteAt=validObservationTime(row?.quoteAt)?row.quoteAt:null;
+ const receivedAt=validObservationTime(row?.receivedAt)?row.receivedAt:null;
+ const quoteSource=typeof row?.quoteSource==='string'?row.quoteSource.trim():null;
+ const tradeDate=quoteAt&&aShareCalendarDate(quoteAt);
+ const ageMs=quoteAt&&validObservationTime(now)&&now>=quoteAt?now-quoteAt:null;
+ const result={quoteAt,receivedAt,quoteSource,tradeDate,ageMs,maxAgeMs:BASE_QUOTE_MAX_AGE_MS,
+   eligible:false,screeningEligible:false,canTrade:false,canNotify:false,verifiedLive:false};
+ const reject=missingReason=>({...result,missingReason});
+ if(!validObservationTime(now)||!quoteAt||!receivedAt||quoteAt>receivedAt||receivedAt>now)return reject('invalid-original-clock');
+ if(!Number.isFinite(row.price)||row.price<=0||!quoteSource)return reject('invalid-price-or-source');
+ if(explicitQuoteConflict(row)||row.quoteMissingReason==='conflicting-quote-evidence'||
+    row.tradeDate!=null&&row.tradeDate!==tradeDate)return reject('conflicting-quote-evidence');
+ if(tradeDate!==aShareCalendarDate(now))return reject('different-trade-date');
+ // Only the old instant TTL marker can be superseded. Explicit revocations,
+ // delayed feeds, corrections, simulated inputs and conflicts remain vetoes.
+ const timedOut=row.quoteFreshness==='stale'&&ageMs>QUOTE_NOTIFY_MAX_AGE_MS&&
+    (row.quoteMissingReason==='stale'||row.baseAnalysisAllowed===true);
+ if(!sourceObservationBasis(timedOut?{...row,quoteFreshness:undefined}:row)||
+    invalidBooleanFlags(row,[...observationFlags,'baseAnalysisAllowed'])||
+    row.quoteStatus==='invalid'||row.baseAnalysisAllowed===false)return reject('observation-only-source');
+ const {chinaMarketWindowHint}=require('./market-snapshot-quote-time');
+ const window=chinaMarketWindowHint(now);
+ if(!window.continuousTradingWindowHint||chinaMarketWindowHint(quoteAt).window!==window.window)
+   return reject('outside-base-session');
+ if(ageMs>BASE_QUOTE_MAX_AGE_MS)return reject('base-window-expired');
+ const denied=row.canTrade===false||row.canNotify===false;
+ const screeningEligible=!invalidBooleanFlags(row,[...commonUseFlags,'canNotify'])&&(!denied||timedOut&&row.baseAnalysisAllowed===true)&&
+    row.suspended!==true&&row.halt!==true&&row.tradable!==false;
+ return {...result,eligible:true,screeningEligible,missingReason:null};
+}
+function baseProviderQuoteEvidence(row,key,now){
+ return baseQuoteEligibility(row,now).eligible?providerQuoteEvidence(row,key,now,BASE_QUOTE_MAX_AGE_MS):null;
+}
 // Use gates consume this exact row. Display projections never grant permissions.
 function quoteUseEligibility(row,now=Date.now()){
  const view=quoteObservationView(row,now);
@@ -375,7 +413,7 @@ const providerQuoteSpecs=Object.freeze({
 });
 // Validate archived receipts as archived. The live caller must recheck
 // quoteUseEligibility at consumption, never at the price receipt alone.
-function providerQuoteEvidence(row,key,now){
+function providerQuoteEvidence(row,key,now,maxReceiptLag=QUOTE_NOTIFY_MAX_AGE_MS){
  if(!Object.hasOwn(providerQuoteSpecs,key)||!validObservationTime(now)||!Number.isFinite(row?.[key])||
     (key==='volumeRatio'&&row[key]<0)||row.receivedAt>now)return null;
  const [field,unit]=providerQuoteSpecs[key];
@@ -389,7 +427,7 @@ function providerQuoteEvidence(row,key,now){
      !['eastmoney','tencent'].includes(row.quoteSource)||proof.kind!=='native'||proof.source!==source||
      proof.field!==field||proof.unit!==unit||proof.code!==code||proof.price!==price||
      proof.quoteAt!==quoteAt||proof.value!==value||proof.receivedAt>now||
-     proof.receivedAt<quoteAt||proof.receivedAt-quoteAt>QUOTE_NOTIFY_MAX_AGE_MS||
+     proof.receivedAt<quoteAt||proof.receivedAt-quoteAt>maxReceiptLag||
      !Number.isSafeInteger(proof.receivedAt))return null;
   receivedAt=proof.receivedAt;
   recordId=quoteRecordId({code,price,priceBasis,quoteAt,receivedAt,quoteSource:source});
@@ -404,10 +442,12 @@ function nativeSpeedEvidence(row,now){
 // Reuse only receipts from the already governed acquisition. No network
 // operation, new provider, inferred time, adjustment or eligibility grant.
 // Funds keep their own clock. A percentage / native speed has its own key.
-function supplementQuoteFields(row,other,now){
+function supplementQuoteFields(row,other,now,purpose='instant'){
+ const base=purpose==='base-analysis';
  if(!row||!other||row.code!==other.code||row.price!==other.price||row.quoteAt!==other.quoteAt||
    other.quoteSource!=='eastmoney'||!['tencent','eastmoney'].includes(row.quoteSource)||
-   !quoteUseEligibility(row,now).canNotify||!quoteUseEligibility(other,now).canNotify)return row;
+   (base?(!baseQuoteEligibility(row,now).screeningEligible||!baseQuoteEligibility(other,now).screeningEligible):
+    (!quoteUseEligibility(row,now).canNotify||!quoteUseEligibility(other,now).canNotify)))return row;
  const recordId=quoteRecordId(other),priceRecordId=quoteRecordId(row);
  if(!recordId||!priceRecordId||require('./stock-measurements').comparisonWitnesses(row)(other))return row;
  const keys=Object.keys(providerQuoteSpecs);
@@ -415,7 +455,7 @@ function supplementQuoteFields(row,other,now){
  let result=row;
  for(const key of keys){
   if(row[key]!=null||row.fieldIssues?.[providerQuoteSpecs[key][0]])continue;
-  const proof=providerQuoteEvidence(other,key,now);
+  const proof=(base?baseProviderQuoteEvidence:providerQuoteEvidence)(other,key,now);
   if(!proof||proof.supplemented)continue;
   const receipt={...proof,priceRecordId,supplemented:true};
   result=key==='speed'?{...result,speed:proof.value,speedStatus:'supplemented',speedEvidence:receipt}:
@@ -423,4 +463,4 @@ function supplementQuoteFields(row,other,now){
  }
  return result;
 }
-module.exports={supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

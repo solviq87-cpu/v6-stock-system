@@ -314,3 +314,46 @@ test('spare places can reobserve a valid roster candidate but cannot waive nativ
   [{...raw,quoteSource:'tencent'}],[{...raw,speed:0}],[{...raw,pct:1}],[{...raw,quoteAt:now-15001}]])
   assert.deepEqual(recoveredSpeedCodes(plan,rows,now),[]);
 });
+
+test('base nominations re-age frozen rows and missing-speed probes without extending their nomination lifetime',()=>{
+ const {batchDiscoveryCodes}=require('../src/core/monitor-capacity');
+ const {quoteUseEligibility}=require('../src/core/quote-observation-view');
+ const quote={code:'600030',priceBasis:'unadjusted',quoteSource:'eastmoney',name:'观察',price:11,
+  pct:3,turnover:4,amount:3e8,floatCap:6e9,quoteAt:now-540000,receivedAt:now-539500,canTrade:true,speed:2};
+ const probe={...quote,code:'600031',quoteSource:'tencent',speed:null};
+ const recent={...quote,code:'600032',quoteAt:now-300000,receivedAt:now-299500,speed:1};
+ const rows=Object.freeze([quote,probe,recent].map(row=>Object.freeze(row)));
+ const batch={rows,receivedAt:now,now};
+ assert.equal(quoteUseEligibility(quote,now).canNotify,false);
+ assert.deepEqual(batchDiscoveryCodes(batch),[quote.code,recent.code]);
+ assert.deepEqual(batchDiscoveryCodes(batch,true),[probe.code]);
+ assert.deepEqual(batchDiscoveryCodes({...batch,now:now+60000}),[quote.code,recent.code]);
+ assert.deepEqual(batchDiscoveryCodes({...batch,now:now+60001}),[recent.code]);
+ assert.deepEqual(batchDiscoveryCodes({...batch,now:now+60001},true),[]);
+ assert.deepEqual(batchDiscoveryCodes({...batch,now:now+90000}),[recent.code]);
+ assert.deepEqual(batchDiscoveryCodes({...batch,now:now+90001}),[]);
+ const projected={...quote,code:'600033',quoteFreshness:'stale',quoteMissingReason:'stale',baseAnalysisAllowed:true,canTrade:false,canNotify:false};
+ const denied={...quote,code:'600034',canNotify:false};
+ const unproven={...projected,code:'600035',baseAnalysisAllowed:undefined};
+ assert.deepEqual(batchDiscoveryCodes({...batch,rows:[projected,denied,unproven]}),[projected.code]);
+ assert.equal(quoteUseEligibility(projected,now).canNotify,false);
+});
+
+test('base nominations keep two-receipt speed identity and stop at a trading window boundary',()=>{
+ const {batchDiscoveryCodes,completeDiscoveryFields,recoveredSpeedCodes}=require('../src/core/monitor-capacity');
+ const {supplementQuoteFields}=require('../src/core/quote-observation-view');
+ const quoteAt=Date.parse('2026-11-13T11:29:30+08:00');
+ const quote={code:'600030',priceBasis:'unadjusted',quoteSource:'tencent',name:'观察',price:11,
+  pct:3,turnover:4,amount:3e8,floatCap:6e9,quoteAt,receivedAt:quoteAt+500,canTrade:true,speed:null};
+ const source={...quote,quoteSource:'eastmoney',speedStatus:'reported',speed:2,receivedAt:quoteAt+1000};
+ const joined=supplementQuoteFields(quote,source,quoteAt+1000);
+ const receivedAt=quoteAt+1500,scanAt=quoteAt+15001;
+ assert.equal(completeDiscoveryFields(joined,scanAt),true);
+ assert.equal(completeDiscoveryFields({...joined,speedEvidence:{...joined.speedEvidence,priceRecordId:'mismatch'}},scanAt),false);
+ assert.equal(completeDiscoveryFields(joined,quoteAt+999),false);
+ assert.deepEqual(batchDiscoveryCodes({rows:[joined],receivedAt,now:scanAt}),[quote.code]);
+ assert.deepEqual(batchDiscoveryCodes({rows:[joined],receivedAt:quoteAt+999,now:scanAt}),[]);
+ assert.deepEqual(batchDiscoveryCodes({rows:[joined],receivedAt,now:quoteAt+30001}),[]);
+ assert.deepEqual(recoveredSpeedCodes({speedCodes:[quote.code]},[joined],scanAt),[],
+  'the focused strategy recovery still needs its original 15-second authority');
+});

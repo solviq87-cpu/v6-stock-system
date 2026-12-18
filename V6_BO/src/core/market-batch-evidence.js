@@ -1,7 +1,7 @@
 'use strict';
 // Temporary work for one original market refresh. This object cannot publish
 // a universe, send alerts, archive results, change a clock or grant permission.
-const {quoteRecordId,nativeSpeedEvidence,providerQuoteEvidence,fundsObservationView,quoteUseEligibility,quoteObservationView,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
+const {baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,quoteRecordId,nativeSpeedEvidence,providerQuoteEvidence,fundsObservationView,quoteUseEligibility,quoteObservationView,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
 const {createOpportunityEvaluator}=require('../strategy/opportunity-observations');
 const {createRuleChecks}=require('./radar-rule-execution');
 const {PATTERNS}=require('./radar-pattern-execution');
@@ -80,13 +80,15 @@ function priorSessionSummary(previous,current){
 }
 // One same-roster denominator. Missing raw fields, rejected values and an
 // expired price are different failures. No active requests or raw quote logs.
-function speedCoverage(groups,roster,at,disputed=new Set()){
+function speedCoverage(groups,roster,at,disputed=new Set(),baseStart=null){
+ const base=Number.isSafeInteger(baseStart);
  const {quoteNumbers}=require('./stock-measurements');
  const providers=new Map(),missingFields={price:0,open:0,high:0,low:0,mktcap:0,change:0,amplitudePct:0,
    superNet:0,bigNet:0,midNet:0,smallNet:0,speed:0,pct:0,amount:0,turnover:0,floatCap:0,volume:0,
    preClose:0,mainInflow:0,mainPct:0,volumeRatio:0,fiveMinuteChangePct:0};
  const result={expected:roster.codes.size,received:0,sourceReported:0,sourceUsable:0,expired:0,
   computed:0,backup:0,usable:0,missing:null,providers:[],missingFields};
+ if(base)result.baseMaxAgeMs=BASE_QUOTE_MAX_AGE_MS;
  const fieldNames=Object.keys(missingFields);
  result.amountRange={within:0,review:0,unknown:0};
  result.byField=Object.fromEntries(fieldNames.map(k=>[k,{valid:0,zero:0,invalid:0,missing:0,usable:0,supplemented:0}]));
@@ -98,7 +100,7 @@ function speedCoverage(groups,roster,at,disputed=new Set()){
   if(!providers.has(source))providers.set(source,{source,received:0,reported:0,usable:0,noField:0,invalid:0,expired:0,blocked:0,supplemented:0});
   const p=providers.get(source);
   p.received++;result.received++;
-  const m=quoteNumbers(row),fresh=!disputed.has(code)&&quoteUseEligibility(row,at).canNotify&&
+  const m=quoteNumbers(row),fresh=!disputed.has(code)&&(base?row.receivedAt>=baseStart&&baseQuoteEligibility(row,at).eligible:quoteUseEligibility(row,at).canNotify)&&
     aShareCalendarDate(row.quoteAt)===roster.day;
   const check=disputed.has(code)||!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>8e15||
     row.tradeDate!=null&&row.tradeDate!==roster.day||aShareCalendarDate(row.quoteAt)!==roster.day?'unknown':m.amountRangeStatus;
@@ -117,7 +119,7 @@ function speedCoverage(groups,roster,at,disputed=new Set()){
    }
    f.valid++;if(v===0)f.zero++;
    if(key==='speed'||key==='amount'&&check==='review')continue;
-   if((key==='volumeRatio'||key==='fiveMinuteChangePct')&&!providerQuoteEvidence(row,key,at))continue;
+   if((key==='volumeRatio'||key==='fiveMinuteChangePct')&&!(base?baseProviderQuoteEvidence:providerQuoteEvidence)(row,key,at))continue;
    if(funds.has(key)?validFunds:fresh){
     f.usable++;
     if(row.fieldEvidence?.[key])f.supplemented++;
@@ -130,10 +132,10 @@ function speedCoverage(groups,roster,at,disputed=new Set()){
   }
   result.sourceReported++;p.reported++;
   if(disputed.has(code)){p.blocked++;continue;}
-  if(Number.isSafeInteger(row.quoteAt)&&row.quoteAt>0&&at-row.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS){
+  if(Number.isSafeInteger(row.quoteAt)&&row.quoteAt>0&&at-row.quoteAt>(base?BASE_QUOTE_MAX_AGE_MS:QUOTE_NOTIFY_MAX_AGE_MS)){
    p.expired++;result.expired++;continue;
   }
-  const proof=nativeSpeedEvidence(row,at);
+  const proof=base?(fresh&&baseProviderQuoteEvidence(row,'speed',at)):nativeSpeedEvidence(row,at);
   if(!proof||aShareCalendarDate(proof.quoteAt)!==roster.day){p.blocked++;continue;}
   p.usable++;result.sourceUsable++;
   result.byField.speed.usable++;
@@ -172,7 +174,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   if(!active()){timing.screening='inactive';return;}
   // Do not promote disk histories to the hot chart cache. Pre-filter with
   // the evaluator's own admission decision, never a second set of thresholds.
-  const before=clock(),fresh=batch.filter(q=>quoteUseEligibility(q,before).canNotify);
+  const before=clock(),fresh=batch.filter(q=>baseQuoteEligibility(q,before).screeningEligible);
   timing.admittedAtRead=fresh.length;
   timing.screening=fresh.length?'pending':'quote-blocked';
   const admission=createOpportunityEvaluator({quotes:fresh,now:before});
@@ -198,7 +200,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
        continue;
       }
     }
-    if(!quoteUseEligibility(q,clock()).canNotify)continue;
+    if(!baseQuoteEligibility(q,clock()).screeningEligible)continue;
     const cached=prior(q.code);
     if(cached&&cached.quoteAt>q.quoteAt)continue;
     // Bind history to this exact input row, never a previous packet of the same code.
@@ -209,10 +211,10 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     const reused=key!==null&&cached?.key===key;
     const ruleChecks=reused?cached.ruleChecks:createRuleChecks();
     const matches=reused?cached.matches:prepared.run(ruleChecks);
-    const move=movement?.candidate(q)?movement.evaluate(q,currentHistory?.k,clock()):null;
+    const move=movement?.candidate(q)&&quoteUseEligibility(q,clock()).canNotify?movement.evaluate(q,currentHistory?.k,clock()):null;
     const at=clock();
     if(!active())return;
-    if(!quoteUseEligibility(q,at).canNotify)continue;
+    if(!baseQuoteEligibility(q,at).screeningEligible)continue;
     if(currentHistory?.k)timing.firstHistoryDecisionAt??=at;
     timing.firstDecisionAt??=at;
     staged.set(q.code,{q,quoteRecordId:quoteRecordId(q),move,eligible:prepared.eligible,key,matches,quoteAt:q.quoteAt,ruleChecks,at,reused});
@@ -276,7 +278,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   // A dated receipt of per-batch decisions only. It does not replace the
   // live move pool, authorize a message or imply simultaneous coverage.
   if(movement)result.movement={candidates:0,evaluated:0,hits:null,missingByReason:{}};
-  const groups=new Map(),prepared=new Map();
+  const groups=new Map(),prepared=new Map(),basePrepared=new Map();
   for(const row of rows){
    if(typeof row?.code!=='string'||!/^\d{6}$/.test(row.code))continue;
    groups.set(row.code,groups.has(row.code)?null:row);
@@ -338,6 +340,10 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    session.sameSessionFresh=0;
    if(primary)session.backupInSession=0;
   }
+  const base=result.base10m=session.sameSessionFresh===null?null:{
+   expected:roster.codes.size,checkedAt:at,maxAgeMs:BASE_QUOTE_MAX_AGE_MS,
+   eligible:0,expired:0,unverified:0,missingPct:0,priorReceipt:0,
+   primaryEligible:primary?0:null,backupRecovered:primary?0:null};
   const disputedSpeeds=new Set();
   const inputs=result.baseInputs=result.listings?{sameRound:0,complete:0,missingSpeed:0}:null;
   const {completeDiscoveryFields}=require('./monitor-capacity');
@@ -352,10 +358,25 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    if(result.listings&&!scoped)result.rosterQuality.outside++;
    const first=primary?.seen.get(code),priorStage=staged.get(code);
    const newerThan=q=>Number.isSafeInteger(q?.quoteAt)&&q.quoteAt>0&&Number.isSafeInteger(row?.quoteAt)&&
-    row.quoteAt>q.quoteAt&&row.receivedAt>=row.quoteAt&&row.receivedAt<=at&&validAt(row,at);
+    row.quoteAt>q.quoteAt&&row.receivedAt>=row.quoteAt&&row.receivedAt<=at&&baseQuoteEligibility(row,at).eligible;
    const disputed=conflict(row)||(conflict(first)&&!newerThan(first))||
     (priorStage?.disputed&&!newerThan(priorStage));
    if(scoped&&disputed)disputedSpeeds.add(code);
+   if(base&&scoped&&row&&!disputed){
+    const check=baseQuoteEligibility(row,at);
+    if(check.missingReason==='base-window-expired')base.expired++;
+    else if(check.eligible){
+     if(row.receivedAt<startedAt)base.priorReceipt++;
+     else{
+      base.eligible++;
+      if(!Number.isFinite(row.pct))base.missingPct++;
+      if(primary&&row.quoteSource==='eastmoney')base.primaryEligible++;
+      if(primary&&row.quoteSource==='tencent'&&row.receivedAt>=primary.end&&first!==null&&
+        !(first?.quoteSource==='eastmoney'&&baseQuoteEligibility(first,primary.end).eligible&&Number.isFinite(first.pct)))
+        base.backupRecovered++;
+     }
+    }
+   }
    if(scoped&&!disputed&&Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&
       Number.isSafeInteger(row.receivedAt)&&row.receivedAt>=startedAt&&row.receivedAt<=at&&
       row.quoteAt<=row.receivedAt&&aShareCalendarDate(row.quoteAt)===day&&
@@ -465,6 +486,8 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    // A stale assessment is historical evidence only. The radar rechecks
    // the tick, history, trading session and evaluation key again at dequeue.
    if(saved.key!==null&&quoteUseEligibility(row,at).canNotify)prepared.set(code,saved);
+   else if(saved.key!==null&&base&&scoped&&row.receivedAt>=startedAt&&baseQuoteEligibility(row,at).screeningEligible)
+    basePrepared.set(code,saved);
   }
   for(const p of patterns){
    p.excluded=result.excluded;
@@ -485,15 +508,15 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    previous.listings.expected===result.listings.expected&&previous.snapshotVersion!==version&&
    Number.isSafeInteger(previous.publishedAt)&&previous.publishedAt>0&&previous.publishedAt<=startedAt&&
    aShareCalendarDate(previous.publishedAt)===day;
-  result.speedCoverage=bound?speedCoverage(groups,roster,at,disputedSpeeds):null;
+  if(base)base.unverified=base.expected-base.eligible-base.expired;
+  result.speedCoverage=bound?speedCoverage(groups,roster,at,disputedSpeeds,startedAt):null;
   const baseMs=REFRESH_LAYERS.allMarket.producerMs;
   result.cadence={baseMs,focusMs:REFRESH_LAYERS.focus.producerMs,focusMaxGapMs:REFRESH_LAYERS.focus.maxGapMs,
    instantMaxAgeMs:QUOTE_NOTIFY_MAX_AGE_MS,elapsedMs:elapsed,publicationGapMs:comparable?at-previous.publishedAt:null,
    withinBudget:bound&&elapsed!==null?elapsed<=baseMs:null,
-   rosterComplete:bound?result.listings.missing===0&&result.rosterQuality.conflict===0&&result.rosterQuality.unknown===0&&
-     result.rosterQuality.incomplete===0&&result.rosterQuality.unclassified===0:null,
+   rosterComplete:bound?base.eligible===base.expected&&base.missingPct===0:null,
    missing:result.listings?.missing??null};
-  return {result,prepared};
+  return {result,prepared,basePrepared};
  }
  return {onPrimary,onBatch,finish:()=>pending,commit};
 }

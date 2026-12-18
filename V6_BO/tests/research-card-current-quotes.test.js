@@ -24,6 +24,7 @@ test('public research quotes reuse the candidate projector without disclosing th
  assert.deepEqual(q,dashboardView({...batch([unrelated,row]),candidatePool:[original]},null,now).rows[0].currentQuote);
  const {currentCardObservation,...rest}=research.items[0];
  assert.deepEqual(rest,original);assert.equal(research.count,1);
+ assert.equal(currentCardObservation.baseQuote.quoteRecordId,q.quoteRecordId);
  assert.equal(payload.items[0].currentCardObservation,undefined);
  assert.doesNotMatch(JSON.stringify(research),/600002|internalHolding|not sent|rawEvidence/);
 });
@@ -45,6 +46,45 @@ test('reject old, future, invalid, conflicted and uncommitted source receipts; k
   const value={...payload,...patch};assert.equal(overlay([approved],value),value);
  }
  assert.equal(projectMarketCardQuotes('quant',payload,{...batch([approved]),stocksVersion:null},now),payload);
+});
+
+test('dashboard and research cards show an original ten-minute basic quote without restoring realtime or rewriting a record',()=>{
+ const row={...approved,quoteAt:now-600000,receivedAt:now-599000,canTrade:false,canNotify:false};
+ const d=dashboardView({...batch([row]),candidatePool:[original]},null,now);
+ const published=overlay([row]).items[0].currentCardObservation;
+ const q=published.baseQuote;
+ assert.deepEqual(d.rows[0].baseQuote,q);
+ assert.deepEqual([q.code,q.price,q.pct,q.quoteAt,q.receivedAt,q.publishedAt,q.tradeDate,q.quoteSource,q.quoteAgeMs],
+  [stock,12,0,row.quoteAt,row.receivedAt,publishedAt,row.tradeDate,row.quoteSource,600000]);
+ assert.deepEqual([q.quoteStatus,q.quoteUse,q.canTrade,q.canNotify,q.verifiedLive],
+  ['base-observation','display-only',false,false,false]);
+ assert.match(q.quoteRecordId,/^[a-f0-9]{64}$/);
+ assert.equal(q.volumeStats,undefined);
+ assert.equal(published.quote,null);
+ assert.equal(d.rows[0].currentQuote,null);
+ assert.deepEqual([d.rows[0].price,d.rows[0].quoteAt,d.rows[0].priceBasis],[original.price,original.quoteAt,'qfq']);
+ assert.equal(d.pushes.items[0].price,original.price);
+ assert.equal(projectMarketCardQuotes('quant',payload,batch([row]),now+1).items[0].currentCardObservation.baseQuote,null);
+});
+
+test('basic quotes reject clocks outside the published session, contradictions and unsupported sources',()=>{
+ const quoteAt=now-300000;
+ const row={...approved,quoteAt,receivedAt:quoteAt+1000};
+ const read=rows=>overlay(rows).items[0].currentCardObservation.baseQuote;
+ assert.equal(read([row]).quoteAt,quoteAt);
+ for(const patch of [{receivedAt:now-10},{sourceConflict:true},{withdrawn:true},{fixture:true},{delayed:true},
+  {priceBasis:'qfq'},{tradeDate:'2026-11-13'},{vendorQuoteAt:quoteAt-1}]){
+  assert.equal(read([{...row,...patch}]),null,JSON.stringify(patch));
+ }
+ for(const other of [{...row,price:13},{...row,pct:1},{...row,withdrawn:true}]){
+  assert.equal(read([row,other]),null);
+  assert.equal(read([other,row]),null);
+ }
+ const reopen=Date.parse('2026-11-16T13:00:10+08:00');
+ const lunchtime={...approved,quoteAt:reopen-20000,receivedAt:reopen-19000};
+ assert.equal(projectMarketCardQuotes('quant',payload,{...batch([lunchtime]),stocksAt:reopen-1},reopen).items[0].currentCardObservation.baseQuote,null);
+ const closedCalendar=day=>{assert.equal(day,row.tradeDate);return false;};
+ assert.equal(projectMarketCardQuotes('quant',payload,{...batch([row]),measureSession:closedCalendar},now).items[0].currentCardObservation.baseQuote,null);
 });
 
 test('card refuses superseded, contradictory or expired observations without overwriting historical prices',async()=>{
@@ -119,6 +159,12 @@ test('original durable publisher reaches the existing authenticated public resea
  assert.notEqual(nowState.dashboard.snapshotVersion,initial.snapshotVersion);
  assert.match(priceIn(oldRow,nowState)[0],/待核验/);
  assert.match(priceIn((await read(routes[0])).items[0],nowState)[0],/15\.67/);
+ f.advance(16000);
+ const afterRealtimeWindow=(await read(routes[0])).items[0];
+ assert.equal(afterRealtimeWindow.currentCardObservation.quote,null);
+ assert.equal(afterRealtimeWindow.currentCardObservation.baseQuote.price,15.67);
+ assert.equal(afterRealtimeWindow.currentCardObservation.baseQuote.quoteUse,'display-only');
+ assert.equal(afterRealtimeWindow.price,oldRow.price);
  for(const mode of ['withdrawn','future','missing']){
   await f.publish({mode});
   const value=await read(routes[0]),state=await read('state');

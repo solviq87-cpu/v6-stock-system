@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {execFile,execFileSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
-const {quoteObservationView,quoteMeasureFields,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('../core/quote-observation-view');
+const {baseQuoteEligibility,BASE_QUOTE_MAX_AGE_MS,quoteObservationView,quoteMeasureFields,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('../core/quote-observation-view');
 const dayAt=at=>new Date(at+28800000).toISOString().slice(0,10);
 const boards=new Set(['沪市主板','科创板','深市主板','创业板','北交所']);
 const verifiedRosterHashes=new Set();
@@ -138,7 +138,7 @@ function quoteCounts(roster,rows,batchAt){
  const absentCodes=[...roster.codes].filter(code=>!byCode.has(code)).sort();
  const totals={matched:byCode.size,absent:absentCodes.length,conflict:0,unknown:0,priorDay:0,dated:0,
   rising:0,falling:0,flat:0,changeUnknown:0};
- const times=[],sources=new Map();
+ const times=[],sources=new Map(),baseTimes=[];
  for(const [code,row] of byCode){
   const q=quoteObservationView(row,batchAt);
   if(conflicts.has(code)||q.missingReason==='conflicting-quote-evidence'){totals.conflict++;continue;}
@@ -147,15 +147,27 @@ function quoteCounts(roster,rows,batchAt){
      [row.simulated,row.fixture,row.mock,row.synthetic].includes(true)){totals.unknown++;continue;}
   if(dayAt(q.quoteAt)!==roster.day){totals.priorDay++;continue;}
   totals.dated++;times.push(q.quoteAt);
+  const base=baseQuoteEligibility(row,batchAt);
+  if(base.eligible||base.missingReason==='base-window-expired')baseTimes.push(q.quoteAt);
   observeMeasurements(sources,row,q,batchAt);
   if(!Number.isFinite(row.pct)||!Number.isFinite(row.volume)||!(row.volume>0)||row.suspended===true||row.halt===true||row.tradable===false)totals.changeUnknown++;
   else if(row.pct>0)totals.rising++;else if(row.pct<0)totals.falling++;else totals.flat++;
  }
- return {totals,absentCodes,times:times.sort((a,b)=>a-b),measurements:[...sources.values()]};
+ return {totals,absentCodes,baseTimes:baseTimes.sort((a,b)=>a-b),times:times.sort((a,b)=>a-b),measurements:[...sources.values()]};
 }
 
 // One existing provider batch per acquisition. Remember failed identities so a
 // persistent gap cannot monopolize the whole source budget each time.
+function baseCounts(times,expected,batchAt,now){
+ const {chinaMarketWindowHint}=require('../core/market-snapshot-quote-time');
+ const session=chinaMarketWindowHint(now);
+ if(now<batchAt||dayAt(now)!==dayAt(batchAt)||!session.continuousTradingWindowHint||
+    session.window!==chinaMarketWindowHint(batchAt).window)return null;
+ let lo=0,hi=times.length;
+ while(lo<hi){const mid=(lo+hi)>>>1;if(times[mid]<now-BASE_QUOTE_MAX_AGE_MS)lo=mid+1;else hi=mid;}
+ return {expected,eligible:times.length-lo,expired:lo,unverified:expected-times.length,
+   checkedAt:now,maxAgeMs:BASE_QUOTE_MAX_AGE_MS};
+}
 function createListingSupplement(){
  let prior=null,attempts=new Map();
  return async function supplement(roster,rows,read,now=Date.now()){
@@ -187,7 +199,7 @@ function createListingSupplement(){
        dayAt(row.receivedAt)!==roster.day||dayAt(row.quoteAt)!==roster.day||
        row.tradeDate!=null&&row.tradeDate!==roster.day||!retainableQuote(row)||
        !Number.isFinite(row.price)||row.price<=0)continue;
-     attempts.set(code,{at:now,row:{...row,listingSupplement:true,canTrade:false,canNotify:false}});
+     attempts.set(code,{at:now,row:{...row,listingSupplement:true,baseAnalysisAllowed:undefined,canTrade:false,canNotify:false}});
     }
    }catch(error){if(error?.code==='MARKET_RESTRICTED')throw error;if(attempts!==slots||digest!==roster.sha256)return rows;}
   }
@@ -289,12 +301,12 @@ function createExchangeRoster(app){
   if(!Array.isArray(rows)||!rows.length||!Number.isSafeInteger(batchAt)||batchAt>now||dayAt(batchAt)!==day)return result;
   if(cachedBatch?.rows!==rows||cachedBatch.at!==batchAt||cachedBatch.roster!==roster)
    cachedBatch={rows,at:batchAt,roster,...quoteCounts(roster,rows,batchAt)};
-  const {times,totals}=cachedBatch;
+  const {times,totals,baseTimes}=cachedBatch;
   let lo=0,hi=times.length;
   while(lo<hi){const mid=(lo+hi)>>>1;if(times[mid]<now-15000)lo=mid+1;else hi=mid;}
   return {...result,quotes:{...totals,absentCodes:[...cachedBatch.absentCodes],measurements:structuredClone(cachedBatch.measurements),
-   batchAt,evaluatedAt:now,within15s:times.length-lo,olderThan15s:lo}};
+   batchAt,evaluatedAt:now,base10m:baseCounts(baseTimes,roster.codes.size,batchAt,now),within15s:times.length-lo,olderThan15s:lo}};
  }
  return {forDay,refresh,display};
 }
-module.exports={createExchangeRoster,reconcile,readRoster,quoteCounts,createListingSupplement,announcementSummary};
+module.exports={baseCounts,createExchangeRoster,reconcile,readRoster,quoteCounts,createListingSupplement,announcementSummary};

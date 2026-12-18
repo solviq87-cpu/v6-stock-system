@@ -477,10 +477,10 @@ test('live pool evidence date follows the original quote publication, never the 
  assert.notEqual(legacy.snapshotDay,'20261116');
 });
 
-test('quant live ranking rejects unclocked, stale and source-disabled observations before ranking and expires the entire cached ranking',async t=>{
+test('quant research ranking rejects unclocked, expired and source-disabled observations and expires the full cached ranking',async t=>{
  const f=await fixture(t,`
-  S.stocks[0].quoteAt=Date.now()-15001;
-  S.stocks[1].quoteAt=Date.now()-15000;
+  S.stocks[0].quoteAt=Date.now()-600001;
+  S.stocks[1].quoteAt=Date.now()-600000;
   delete S.stocks[2].quoteAt;
   delete S.stocks[3].receivedAt;
   S.stocks[4].canTrade=false;
@@ -492,14 +492,39 @@ test('quant live ranking rejects unclocked, stale and source-disabled observatio
  const first=(await f.request('/api/quant-picks?max=50')).body;
  assert.equal(first.scanCoverage.invalidQuote,4);
  assert.ok(first.items.some(x=>x.code==='600001'));
+ const hit=first.items.find(x=>x.code==='600001');
+ assert.deepEqual([hit.quoteUse,hit.canTrade,hit.canNotify],['base-research-only',false,false]);
+ const matches=(await f.request('/api/v6/matches')).body;
+ assert.ok(matches.items.some(x=>x.code==='600001'));
+ assert.equal(matches.scanCoverage.baseResearchUntil,first.asOf);
+ assert.equal(matches.scanCoverage.canTrade,false);
  const next=(await f.request('/api/quant-picks?max=50')).body;
  assert.equal(next.scanCoverage.invalidQuote,5);
  assert.ok(!next.items.some(x=>x.code==='600001'));
 });
 
+test('older quotes extend the public research pass without entering the original archival input',async t=>{
+ const f=await fixture(t,`
+  for(const row of S.stocks)row.quoteAt=Date.now()-16000;
+  const scan=quantPicksScan;
+  quantPicksScan=async opts=>{
+   const display=await scan(opts);
+   const internal=await scan({...opts,internal:true,force:true});
+   return {...display,internalStatus:internal.status,internalInvalidQuote:internal.scanCoverage.invalidQuote};
+  };
+ `,3);
+ const view=(await f.request('/api/quant-picks?board=all&max=50','POST',{})).body;
+ assert.equal(view.scanCoverage.invalidQuote,0);
+ assert.ok(view.items.length);
+ assert.ok(view.items.every(row=>row.canTrade===false&&row.canNotify===false));
+ assert.equal(view.internalStatus,'unavailable');
+ assert.equal(view.internalInvalidQuote,3);
+ assert.equal(fs.existsSync(path.join(f.tmp,'data','v6-matches-display-snapshot.json')),false);
+});
+
 test('intraday HTTP: an expired feed is unknown, never empty, and invalid limits cannot poison the cache',async t=>{
  const f=await fixture(t,`
-  for(const row of S.stocks)row.quoteAt=Date.now()-15001;
+  for(const row of S.stocks)row.quoteAt=Date.now()-600001;
  `,3);
  const r=(await f.request('/api/intraday-strong')).body;
  assert.equal(r.status,'unavailable');
@@ -508,6 +533,29 @@ test('intraday HTTP: an expired feed is unknown, never empty, and invalid limits
  for(const max of ['x','2.3','0','-1']){
   assert.equal((await f.request('/api/intraday-strong?max='+max)).status,400);
  }
+});
+
+test('intraday momentum admits same-session basic quote inputs for research only',async t=>{
+ const f=await fixture(t,`
+  for(const row of S.stocks)Object.assign(row,{quoteAt:Date.now()-16000,quoteSource:'eastmoney',priceBasis:'unadjusted',speed:1,amount:3e8,turnover:5});
+  S.stocks[2].quoteSource='tencent';
+  const reads=[],read=klineRows,scan=intradayStrongScan;
+  klineRows=async(...args)=>{
+   const rows=await read(...args);
+   reads.push({cacheOnly:args[2]?.cacheOnly===true,count:rows.length});
+   return rows;
+  };
+  intradayStrongScan=async opts=>({...await scan(opts),observedCacheOnlyReads:reads});
+ `,3);
+ const r=(await f.request('/api/intraday-strong')).body;
+ assert.equal(r.status,'ready');
+ assert.equal(r.momentumScope.eligibleQuotes,3);
+ assert.equal(r.momentumScope.missingInputs,1);
+ assert.equal(r.items.length,2);
+ assert.equal(r.observedCacheOnlyReads.length,2);
+ assert.ok(r.observedCacheOnlyReads.every(read=>read.cacheOnly&&read.count>=15));
+ assert.equal(r.momentumScope.fullMarketCertified,false);
+ assert.ok(r.items.every(row=>row.quoteUse==='base-research-only'&&row.canTrade===false&&row.canNotify===false));
 });
 
 test('six-rule profit evidence retains precise units, zero and missing after restart',async t=>{

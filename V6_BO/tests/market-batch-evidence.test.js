@@ -285,7 +285,7 @@ test('the first local history group is evaluated before the next read; late reco
  assert.deepEqual(calls,[['600000','600000',at+100]]);
  const roster={day:'2026-11-16',codes:new Set(rows.map(r=>r.code)),receivedAt:at};
  const {result:r,prepared}=work.commit(rows,version,now,roster);
- assert.equal(r.errors,0);assert.equal(r.assessedInBatches,1);assert.equal(prepared.size,0);
+ assert.equal(r.errors,0);assert.equal(r.assessedInBatches,2);assert.equal(prepared.size,0);
  assert.equal(r.rosterQuality.afterReceipt,2);assert.equal(r.movement.publication.expiredAfterEvaluation,1);
  const [t]=r.batchTimings;
  assert.equal(t.strategyReadAt,at+100);assert.equal(t.firstDecisionAt,at+100);assert.equal(t.firstHistoryDecisionAt,at+100);
@@ -358,7 +358,7 @@ test('mixed direct history group reads resident stocks before a stalled file, bu
  assert.equal(reads,1);assert.equal(result.errors,0);assert.equal(result.batchTimings[0].historyGroups,2);
  assert.equal(result.batchTimings[0].firstHistoryDecisionAt,at);
  assert.equal(result.batchTimings[0].historyCompletedAt,at+15001);
- assert.equal(result.assessedInBatches,1);assert.equal(result.staleAtPublication,2);
+ assert.equal(result.assessedInBatches,2);assert.equal(result.staleAtPublication,2);
  assert.equal(prepared.size,0,'earlier evaluation does not renew the original clock');
  const market=[];
  for await(const group of groups(batch,day,prev,at,false))market.push(...group);
@@ -510,7 +510,7 @@ test('ten-minute completion, roster membership, instantaneous qualification and 
 });
 
 test('a disabled evaluator, a blocked quote and an actual read are distinct batch facts',async()=>{
- for(const [active,q,mode,n] of [[false,quote(),'inactive',undefined],[true,quote('600000',{quoteAt:at-15001}),'quote-blocked',0],[true,quote(),'read',1]]){
+ for(const [active,q,mode,n] of [[false,quote(),'inactive',undefined],[true,quote('600000',{quoteAt:at-15001}),'read',1],[true,quote('600000',{quoteAt:at-600001}),'quote-blocked',0],[true,quote(),'read',1]]){
   const work=stage({active:()=>active});
   await work.onBatch([q]);await work.finish();
   const t=work.commit([q],version,at,null).result.batchTimings[0];
@@ -579,4 +579,71 @@ test('same-record turnover and volume audit separates an out-of-range amount fro
  assert.deepEqual(r.amountRange,{within:1,review:1,unknown:1});
  assert.equal(r.byField.amount.valid,2);assert.equal(r.byField.amount.usable,1);
  assert.equal(r.byField.price.usable,3);
+});
+
+test('MD36 coverage is by original ten-minute tick, never the arrival or cache read',async()=>{
+ const {baseQuoteEligibility,quoteUseEligibility}=require('../src/core/quote-observation-view');
+ const {quoteCounts,baseCounts}=require('../src/server/exchange-roster');
+ const day='2026-11-16',roster={day,receivedAt:at-5000,codes:new Set(['600000','600001','600002','600003','600004']),sha256:'9'.repeat(64)};
+ const projected={quoteFreshness:'stale',quoteMissingReason:'stale',canNotify:false,canTrade:false,baseAnalysisAllowed:true};
+ const sample=quote('600000',{...projected,quoteAt:at-600000,receivedAt:at});
+ assert.equal(baseQuoteEligibility(sample,at).screeningEligible,true);
+ assert.equal(baseQuoteEligibility(sample,at).canNotify,false);
+ assert.equal(quoteUseEligibility(sample,at).canNotify,false);
+ assert.equal(baseQuoteEligibility({...sample,receivedAt:at+1},at+1).eligible,false);
+ for(const patch of [{quoteAt:null},{quoteSource:''},{conflict:true},{quoteStatus:'stale'},{retracted:true},{simulated:true},
+     {priceBasis:'qfq'},{receivedAt:at+5},{delayed:true},{tradeDate:'2026-11-13'}])
+  assert.equal(baseQuoteEligibility({...sample,...patch},at).eligible,false,JSON.stringify(patch));
+ const rows=[sample,quote('600001',{...projected,quoteAt:at-600001}),
+  quote('600002',{quoteAt:at-15001}),quote('600003',{sourceConflict:true})];
+ const atRead=quoteCounts(roster,rows,at);
+ const calc=t=>baseCounts(atRead.baseTimes,5,at,t);
+ assert.deepEqual(calc(at),{maxAgeMs:600000,checkedAt:at,expected:5,eligible:2,expired:1,unverified:2});
+ assert.equal(calc(at+1).eligible,1);assert.equal(calc(at+1).expired,2);
+ assert.equal(calc(at+600000).eligible,0);
+ const morning=Date.parse(day+'T11:29:59+08:00'),afternoon=Date.parse(day+'T13:00:01+08:00');
+ assert.equal(baseCounts([morning],1,morning,afternoon),null);
+ assert.equal(baseQuoteEligibility(quote('600000',{quoteAt:morning,receivedAt:morning}),morning+2000).eligible,false);
+ const work=stage({sessionAt:()=>({day:'20261116',openDay:true})});
+ await work.onBatch(rows);await work.finish();
+ const {result,prepared}=work.commit(rows,version,at,roster);
+ assert.equal(result.base10m.eligible,2);assert.equal(result.base10m.expired,1);assert.equal(result.base10m.unverified,2);
+ assert.equal(result.speedCoverage.byField.price.usable,2);
+ assert.equal(result.listingWithinWindow,0);assert.equal(prepared.size,0);
+ assert.equal(result.cadence.rosterComplete,false);
+ assert.equal(result.assessedInBatches,2);
+});
+
+test('a late same-scope speed is useful only to base screens, never to the live channel',async()=>{
+ const {baseProviderQuoteEvidence,nativeSpeedEvidence}=require('../src/core/quote-observation-view');
+ const row=quote('600000',{quoteAt:at-180000,quoteSource:'eastmoney',speed:0,quoteFreshness:'stale',quoteMissingReason:'stale',baseAnalysisAllowed:true,canTrade:false,canNotify:false});
+ assert.equal(baseProviderQuoteEvidence(row,'speed',at).value,0);
+ assert.equal(nativeSpeedEvidence(row,at),null);
+ const work=stage({sessionAt:()=>({day:'20261116',openDay:true})});
+ await work.onBatch([row]);await work.finish();
+ const roster={day:'2026-11-16',receivedAt:at-5,codes:new Set([row.code]),sha256:'e'.repeat(64)};
+ const {result:r,prepared}=work.commit([row],version,at,roster);
+ assert.equal(r.base10m.eligible,1);
+ assert.equal(r.speedCoverage.byField.speed.usable,1);assert.equal(r.speedCoverage.byField.speed.zero,1);
+ assert.equal(r.cadence.rosterComplete,true);assert.equal(r.captureSession.sameSessionFresh,0);
+ assert.equal(prepared.size,0);
+});
+
+test('MD13 only the base consumer can pair delayed same-tick provider fields',()=>{
+ const {baseProviderQuoteEvidence,nativeSpeedEvidence,supplementQuoteFields}=require('../src/core/quote-observation-view');
+ const a=quote('600000',{speed:null,quoteAt:at-50000});
+ const b={...a,quoteSource:'eastmoney',speed:0,volumeRatio:1.2,fiveMinuteChangePct:0.5};
+ const merge=(x,t=at)=>supplementQuoteFields(a,x,t,'base-analysis');
+ assert.equal(supplementQuoteFields(a,b,at),a);
+ const out=merge(b);
+ assert.equal(out.speed,0);
+ assert.equal(out.quoteSource,a.quoteSource);
+ assert.equal(out.quoteAt,a.quoteAt);
+ assert.equal(out.volumeRatio,1.2);
+ assert.equal(out.fiveMinuteChangePct,0.5);
+ assert.equal(baseProviderQuoteEvidence(out,'speed',at).value,0);
+ assert.equal(nativeSpeedEvidence(out,at),null);
+ for(const patch of [{canNotify:false},{sourceConflict:true},{quoteAt:b.quoteAt-1},{code:'600001'},
+  {tradeDate:'2026-11-13'},{price:11},{quoteSource:'tencent'}])assert.equal(merge({...b,...patch}),a);
+ assert.equal(merge(b,at+550001),a);
 });

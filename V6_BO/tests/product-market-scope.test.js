@@ -50,8 +50,10 @@ test('exchange join uses identities and acquisition cutoff; quote categories con
 });
 
 test('public batch changes can enter the original strategy patrol with no premarket selection',()=>{
- const rows=[row('600001'),row('600003',{speed:null}),row('600004',{quoteAt:at-15001}),row('600005',{canTrade:false}),
-  row('600006'),row('600006'),row('600008',{name:'*ST案例'})];
+ const at=Date.parse(day+'T10:00:00+08:00');
+ const sample=(code,patch)=>row(code,{quoteAt:at-1000,receivedAt:at,...patch});
+ const rows=[sample('600001'),sample('600003',{speed:null}),sample('600004',{quoteAt:at-600001}),sample('600005',{canTrade:false}),
+  sample('600006'),sample('600006'),sample('600008',{name:'*ST案例'})];
  const batch={rows,now:at,receivedAt:at};
  const plan=monitorPlan({},[],[],0,['600009'],batch);
  assert.deepEqual(plan.strategyCodes,['600001']);assert.deepEqual(plan.marketCodes,['600001']);assert.deepEqual(plan.codes,['600009','600001']);
@@ -120,8 +122,10 @@ test('official auction calculation rejects ordinary prices, stale sessions, dupl
 });
 
 test('spare monitor capacity rotates eligible public anomalies without displacing held symbols',()=>{
+ const at=Date.parse(day+'T10:00:00+08:00');
+ const sample=(code,patch)=>row(code,{quoteAt:at-1000,receivedAt:at,...patch});
  const positions=Object.fromEntries(Array.from({length:216},(_,i)=>[String(600000+i),{}]));
- const rows=Array.from({length:16},(_,i)=>row(String(601000+i),{speed:16-i}));
+ const rows=Array.from({length:16},(_,i)=>sample(String(601000+i),{speed:16-i}));
  const seen=new Set();let afterCode='';
  for(let pass=0;pass<8;pass++){
   const plan=monitorPlan({pool:{positions}},[],[],0,[],{rows,receivedAt:at,now:at+1000,afterCode});

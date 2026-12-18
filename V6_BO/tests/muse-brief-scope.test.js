@@ -997,3 +997,19 @@ test('C06 shows the actual readonly receipt separately from flow status without 
  scope.state.sessionRole='edit';
  assert.doesNotMatch(scope.analysisPanel({...d,paper:['PRIVATE']}),/PRIVATE|data-paper-visibility/);
 });
+
+test('MD13 C02 and C12 use a separately reconciled 10-minute numerator even when the old diagnostic is zero',()=>{
+ const day='2026-12-17',at=Date.parse(day+'T10:00:00+08:00');
+ const scope={expected:100,eligible:96,expired:2,unverified:2,maxAgeMs:600000,checkedAt:at};
+ const l={day,receivedAt:at-5000,listed:100,quotes:{dated:99,batchAt:at,evaluatedAt:at,within15s:0,base10m:scope}};
+ const state={marketClock:{day,trading:true},exchangeListing:l};
+ const render=rosterReadout(state);
+ assert.match(render(),/读取时基础覆盖 96%/);
+ assert.doesNotMatch(render(),/读取时 15 秒内/);
+ const a={publishedAt:at,startedAt:at-1000,snapshotVersion:'base',listings:{expected:100},base10m:scope,
+  cadence:{baseMs:600000,focusMs:5000,focusMaxGapMs:10000,instantMaxAgeMs:15000,withinBudget:true,elapsedMs:1000}};
+ matchReceipt(batchReceiptReadout(a)(),'10 分钟基础覆盖','96%');
+ scope.eligible=95;
+ assert.doesNotMatch(render(),/读取时基础覆盖 95%/);
+ assert.match(batchReceiptReadout(a)(),/基础有效覆盖待核/);
+});

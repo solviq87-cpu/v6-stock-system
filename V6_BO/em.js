@@ -449,7 +449,7 @@ async function fetchAllStocksEM() {
           if(pair||row.price!==previous.price||row.priceBasis!==previous.priceBasis)
            observed.set(row.code,{...previous,sourceConflict:true,quoteConflictEvidence:conflictPair(...(pair||[previous,row])),canTrade:false,canNotify:false});
           else
-           observed.set(row.code,require('./src/core/quote-observation-view').supplementQuoteFields(previous,row,Date.now()));
+           observed.set(row.code,require('./src/core/quote-observation-view').supplementQuoteFields(previous,row,Date.now(),'base-analysis'));
         }
         if(previous!==observed.get(row.code))changed.add(row.code);
       }
@@ -551,7 +551,7 @@ async function fetchAllStocksTx(base, universeRows = base) {
     if(pair||hasConflict(prev)||hasConflict(x)||prev.price!==x.price||prev.priceBasis!==x.priceBasis){
       emMap.set(x.code,{...prev,sourceConflict:true,quoteConflictEvidence:hasConflict(prev)?conflictPair(prev,x):hasConflict(x)?conflictPair(x,prev):conflictPair(...(pair||[prev,x])),canTrade:false,canNotify:false});
     }else{
-      emMap.set(x.code,require('./src/core/quote-observation-view').supplementQuoteFields(prev,x,Date.now()));
+      emMap.set(x.code,require('./src/core/quote-observation-view').supplementQuoteFields(prev,x,Date.now(),'base-analysis'));
     }
   }
   const originalMap = new Map();
@@ -560,7 +560,9 @@ async function fetchAllStocksTx(base, universeRows = base) {
   const quotes = new Map();
   for (const code of codes) {
     const row = emMap.get(code);
-    if (row?.quoteSource === 'eastmoney' && !hasConflict(row) && batchQuoteAtPublication(row, now).quoteFreshness === 'recent-unverified' &&
+    if (row?.quoteSource === 'eastmoney' && !hasConflict(row) && (require('./src/core/quote-observation-view').baseQuoteEligibility(row,now).eligible ||
+        (!require('./src/core/market-snapshot-quote-time').chinaMarketWindowHint(now).continuousTradingWindowHint &&
+         batchQuoteAtPublication(row,now).quoteFreshness==='recent-unverified')) &&
         Number.isFinite(row.pct)) quotes.set(code, row);
   }
   const missing = codes.filter(code => !quotes.has(code));
@@ -577,7 +579,7 @@ async function fetchAllStocksTx(base, universeRows = base) {
         // evaluation. Publication will retain the same two receipt IDs.
         completeFields:(row,at)=>{
           const other=emMap.get(row.code);
-          return other?require('./src/core/quote-observation-view').supplementQuoteFields(row,other,at):row;
+          return other?require('./src/core/quote-observation-view').supplementQuoteFields(row,other,at,'base-analysis'):row;
         }}:options;
     try{rows=await fetchBatchSnapshotTx(missing,readOptions);}
     catch(error){
@@ -634,7 +636,7 @@ async function fetchAllStocksTx(base, universeRows = base) {
       return Number.isFinite(n) ? n : null;
     };
     return {
-      ...require('./src/core/quote-observation-view').supplementQuoteFields(quote,e,completedAt),
+      ...require('./src/core/quote-observation-view').supplementQuoteFields(quote,e,completedAt,'base-analysis'),
       ...Object.fromEntries(['superNet','bigNet','midNet','smallNet','superPct','bigPct','midPct','smallPct']
         .map(key=>[key,toObservedNumber(e[key])])),
       mainInflow: toObservedNumber(e.mainInflow),
@@ -692,7 +694,7 @@ function normalizeStock(d, receipt) {
     ...orderSizeFields(d),
     fundsSource: 'eastmoney', fundsMethod: 'vendor-order-size-estimate',fundsUnit:'CNY',
     fundsRetrievedAt: receivedAt, fundsSourceTimestamp: null, // 价格时间不能冒充资金原时点
-    ...observation, quoteMode:'public-live-unverified',
+    ...observation, baseAnalysisAllowed:true, quoteMode:'public-live-unverified',
     tradeDate:quoteAt?new Date(quoteAt+28800000).toISOString().slice(0,10):null,
     canNotify:observation.canTrade,
     quoteMissingReason:quoteAt===null?'source-time-unavailable':observation.quoteFreshness==='recent-unverified'?null:observation.quoteFreshness
@@ -2695,7 +2697,7 @@ async function fetchBatchSnapshotTx(codes) {
         try { quoteAt = require('./src/core/public-market').timestamp(f[30] || ''); } catch {}
         const quoteFreshness = quoteAt === null ? 'unknown' : quoteAt > receivedAt ? 'future' : receivedAt - quoteAt > 15000 ? 'stale' : 'recent-unverified';
         out.push({
-          quoteSource: 'tencent', priceBasis:'unadjusted', quoteAt, receivedAt, quoteFreshness, canTrade:quoteFreshness === 'recent-unverified',
+          quoteSource: 'tencent', priceBasis:'unadjusted', quoteAt, receivedAt, quoteFreshness, baseAnalysisAllowed:true, canTrade:quoteFreshness === 'recent-unverified',
           quoteMode:'public-live-unverified',tradeDate:quoteAt?new Date(quoteAt+28800000).toISOString().slice(0,10):null,
           canNotify:quoteFreshness==='recent-unverified',
           code: m[1], name: f[1], price, pct: scaled(f[32]),
