@@ -146,7 +146,7 @@ bgq.onclick=async()=>{const kw=gq.value.trim();const gen=searchSess.begin(kw);oc
   ogq.innerHTML=items.map((x,i)=>`<p><button data-i="${i}">${escapeHtml(String(x.code??'—'))}</button> ${escapeHtml(String(x.name??''))} 价=${escapeHtml(String(x.price??'—'))} 涨幅=${escapeHtml(String(x.pct??'—'))}</p>`).join('');
   ogq.querySelectorAll('button').forEach(b=>b.onclick=()=>{const ctx=searchSess.select(items[+b.dataset.i],'C05');
    octx.innerHTML=`<p>上下文继承：来源卡 ${ctx.sourceCard} · 关键词 ${escapeHtml(ctx.keyword)} · 代码 ${ctx.code??'—'} · ${escapeHtml(String(ctx.name??''))} → 个股K线(C06)与证据工作台(C40)沿用此代码，切换搜索即失效。</p>`;
-   if(ctx.code){code.value=ctx.code;qcode.value=ctx.code;queryKline();cardSel.value='C40';}}); 
+   if(ctx.code){code.value=ctx.code;qcode.value=ctx.code;queryKline();cardSel.value='C40';}});
  }catch(e){if(searchSess.isCurrent(gen,kw))metagq.textContent='搜索失败：'+(e?.message||e);}};
 function boardHtml(boards){return boards.map(b=>`<h3>${escapeHtml(b.label)} ${escapeHtml(b.route||'')} [${escapeHtml(b.stateText)}] 行数 ${b.rows.length}</h3><p>${escapeHtml(b.note||'')}</p>`+(b.rows.length?'<div class="twrap"><table>'+b.rows.slice(0,20).map(r=>'<tr><td>'+escapeHtml(String(r.code||r.symbol||r.id||''))+'</td><td>'+escapeHtml(String(r.name||r.title||r.sector||''))+'</td><td>'+escapeHtml(String(r.role||r.tier||r.label||''))+'</td></tr>').join('')+'</table></div>':'')).join('');}
 async function fetchPickReview(){const payload={};try{payload['/api/decision-center/pick-review']=await client.api('/api/decision-center/pick-review');}catch(e){}return payload;}
