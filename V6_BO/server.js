@@ -635,6 +635,20 @@ const S = {
   auctionNearZTNotified: new Set() // 竞价期间接近涨停推送去重（同一只票竞价期只推一次）
 };
 
+const scoreReceipt=require('./src/server/score-backtest-receipt');
+const scoreReceiptRoot=path.join(__dirname,'data','score-backtest');
+try {
+  const saved=scoreReceipt.restore(scoreReceiptRoot);
+  if(saved){
+    S.backtest=saved.result;
+    S.backtestResultId=saved.runId;
+    S.backtestRecordedAt=saved.recordedAt;
+  }
+} catch {
+  S.backtestErr='已保存回测未通过校验，请核查私有存储。';
+  console.error('[backtest]',S.backtestErr);
+}
+
 // ── u 版：K线内存缓存加 TTL（原来永久有效 → MA5/回撤基准随盘中行情持续失真）────────
 // 读路径本就有「内存 → .kline_cache 磁盘（按交易日+写入时间判新鲜）→ 接口」三级兜底，
 // 这里只做「逐出」：过期/超量的条目删掉，下次读取自然回落到磁盘层，代价极低。
@@ -30043,15 +30057,21 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     // ⛔ 2026-10-06 补：跑回测是「遍历全市场 K 线算 40 天样本」的重活，会占满一轮 CPU，
     //    而结果对观看者毫无意义（他们只看 /api/backtest/result）。以前这里完全没有身份校验，
     //    任何持有只读令牌的设备都能反复触发。现在跑回测归开发者，取结果对只读放行。
-    {
-      let _btTok = '';
-      try { _btTok = (JSON.parse(body || '{}') || {}).token || ''; } catch {}
-      _btTok = _btTok || ((u.searchParams && u.searchParams.get('token')) || '');
-      if (!requireEditor(res, _btTok, req)) return;
-    }
+    // Use exactly the identity admitted by the shared gate, including at commit.
+    res.setHeader('Cache-Control','no-store');
+    const _btTok=req.__tok||'';
+    if (!requireEditor(res, _btTok, req)) return;
     if(req.method!=='POST'){
       res.writeHead(405,{'Allow':'POST','Content-Type':'application/json; charset=utf-8'});
       return res.end(JSON.stringify({ok:false,error:'请使用 POST 启动回测'}));
+    }
+    let params;
+    try { params=JSON.parse(body||'{}'); } catch {}
+    if(!params||typeof params!=='object'||Array.isArray(params)||
+       (params.token!=null&&params.token!==_btTok)||
+       u.searchParams.getAll('token').some(t=>t!==_btTok)){
+      res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'回测参数格式或请求身份不一致'}));
     }
     if (S.backtestPending) return json(res,{pending:true,runId:S.backtestPendingId,reused:true});
     const runId=require('node:crypto').randomUUID();
@@ -30108,10 +30128,18 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
           } catch {}
         }
         console.log('[backtest] universe ' + universe.length + ' 只（内存 ' + (universe.length - _diskN) + ' + 磁盘补齐 ' + _diskN + '）');
-        S.backtest = await A.backtestAsync(universe, 40);
-        S.backtest.inputQuality={asOf:inputAsOf,eligibleStocks:universe.length,excludedBars,
+        const result = await A.backtestAsync(universe, 40);
+        result.inputQuality={asOf:inputAsOf,scoreVersion:radarScoreVersion,eligibleStocks:universe.length,excludedBars,
           scope:'settled-original-observations-only',providerFinalityCertified:false};
-        S.backtestRecordedAt=Date.now();
+        const recordedAt=Date.now();
+        // Commit before exposing the new identity. Failed writes leave the last receipt intact.
+        try {
+          scoreReceipt.save(scoreReceiptRoot,{runId,recordedAt,result},()=>{
+            if(S.backtestPendingId!==runId||!isEditorReq(req,_btTok))throw Error('回测编辑授权或任务已变更');
+          });
+        } catch { throw Error('回测未能安全保存，请核查编辑授权和私有存储。'); }
+        S.backtest=result;
+        S.backtestRecordedAt=recordedAt;
         S.backtestResultId=runId;
         console.log('[backtest] 完成', S.backtest.总样本, '样本');
       } catch (e) {
@@ -30137,6 +30165,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   // ⛔ 失败时 S.backtest 里是上一次的成绩，绝不能再原样回给前端冒充本次结果
   if (p === '/api/backtest/result') {
     res.setHeader('Cache-Control','no-store');
+    if(req.method!=='GET'){
+      res.writeHead(405,{'Allow':'GET','Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'请使用 GET 读取回测结果'}));
+    }
     const pending=!!S.backtestPending,pendingRunId=pending?S.backtestPendingId||null:null;
     return json(res,(S.backtest&&!S.backtestErr)
       ? {...S.backtest,runId:S.backtestResultId||null,recordedAt:S.backtestRecordedAt||null,pending,pendingRunId}
