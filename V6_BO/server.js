@@ -25338,14 +25338,17 @@ const EDITABLE_SRC = ['server.js', 'analysis.js', 'em.js', 'mailer.js', 'themeMa
 let _gzipOn = true;
 let _curReq = null;            // 当前请求引用（handle 入口赋值），供 json() 兜底读取请求头
 function json(res, obj, req) {
+  // Detail responses can outlive both a history read and asynchronous compression.
+  if (res.stockReadDenied?.()) return;
   let s;
   try { s = JSON.stringify(res.marketCardTransform?res.marketCardTransform(obj):obj); } catch { s = '{"ok":false,"error":"序列化失败"}'; }
   // 调用方多数只传 (res, obj)，这里兜底读当前请求：不改几百处调用也能拿到 accept-encoding
-  const _r = req || _curReq;
+  const _r = req || (res.stockReadDenied && res.req) || _curReq;
   const ae = (_r && _r.headers && _r.headers['accept-encoding']) || '';
   if (_gzipOn && s.length > 1024 && /\bgzip\b/.test(ae)) {
     try {
       zlib.gzip(Buffer.from(s, 'utf8'), (err, buf) => {
+        if (res.stockReadDenied?.()) return;
         try {
           if (err || !buf) throw new Error('gzip failed');
           res.writeHead(200, {
@@ -26434,6 +26437,27 @@ function handle(req, res, u, body) {
   }
   // 两个接口：/api/kline 给日K+均线（任何已登录设备可见，行情数据不涉私密），
   // /api/kline-marks 给两层标注（模拟盘成交层按 requireEditor 裁，只读设备只看算法层 —— 与持仓铁律一致）。
+  if (p === '/api/analyze' || p === '/api/kline-marks' || p === '/api/kline') {
+    res.setHeader('Cache-Control','private, no-store');
+    if (req.method !== 'GET') {
+      res.writeHead(405,{'Allow':'GET','Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify({ok:false,error:'请使用 GET 读取个股资料'}));
+    }
+    // A secondary query credential must never change the projection selected by the gate.
+    const credential=req.__tok,provided=u.searchParams.getAll('token');
+    if (provided.length>1 || provided.some(t=>t!==credential))
+      return json(res,{ok:false,error:'请使用同一会话读取个股资料'},req);
+    if (!isLocalReq(req)) {
+      const admitted=roleOf(credential);
+      res.stockReadDenied=()=>{
+        if (res.destroyed || res.writableEnded) return true;
+        if (admitted && roleOf(credential)===admitted) return false;
+        res.writeHead(401,{'Content-Type':'application/json; charset=utf-8'});
+        res.end(JSON.stringify({ok:false,locked:true,needPassword:true,error:'会话已变更，请重新读取'}));
+        return true;
+      };
+    }
+  }
   if (p === '/api/kline' && req.method === 'GET') {
     const code = String(u.searchParams.get('code') || '');
     if (u.searchParams.getAll('code').length!==1||!/^[0-9]{6}$/.test(code)) return json(res, { ok: false, error: '股票代码格式不正确（应为6位数字）' });
@@ -26487,7 +26511,7 @@ function handle(req, res, u, body) {
   }
   if (p === '/api/kline-marks' && req.method === 'GET') {
     const code = String(u.searchParams.get('code') || '');
-    const mkTok = (u.searchParams && u.searchParams.get('token')) || '';
+    const mkTok = req.__tok || '';
     if (u.searchParams.getAll('code').length!==1||!/^[0-9]{6}$/.test(code)) return json(res, { ok: false, error: '股票代码格式不正确（应为6位数字）' });
     const focusDate=require('./src/core/kline-read-pagination').parseCursor(u.searchParams.get('date'));
     if(u.searchParams.has('date')&&(!focusDate||u.searchParams.getAll('date').length!==1))
@@ -26510,8 +26534,8 @@ function handle(req, res, u, body) {
         //    持仓/成交（pullPaperDownstream 自带 busy 防重入、只跑副本、失败静默）。
         //    本次返回仍用本地已同步的数据（拉取要几秒，下次打开/刷新即最新）——
         //    面板上显示 syncedAt，让"数据是哪一刻的"看得见，不拿旧数据冒充实时。
-        if (isReplica()) { try { pullPaperDownstream().catch(() => {}); } catch {} }
         const canPaper = isEditorReq(req, mkTok);
+        if (canPaper && isReplica()) { try { pullPaperDownstream().catch(() => {}); } catch {} }
         const mk = canPaper ? klineMarksOf(code, tail, true) : klineMarksOf(code, tail);
         // 用户 2026-10-14 要求「大单情况、洗盘还是出货都要显示」：拉当日四级资金流 + 量价判定
         // （klineFlowOf 自带 30s 节流缓存；失败只降级不阻断 K 线面板）
@@ -26532,7 +26556,7 @@ function handle(req, res, u, body) {
           ...chartFocus(history,tail.at(-1).date,code),
           ...(!focusDate?{currentQuote:detailQuote(code,history,Date.now())}:{}),
           replica: isReplica(), canSeePaper: !!canPaper,
-          syncedAt: isReplica() ? (_pullPaper.lastOkAt || null) : null,
+          syncedAt: canPaper && isReplica() ? (_pullPaper.lastOkAt || null) : null,
           algo: mk.algo,
           flow: flowRec && !flowRec.observation && flowRec.data ? flowRec.data : null, flowObservation:flowRec?.observation??null,
           flowWhy: flowRec && !flowRec.observation && flowRec.data ? null : ((flowRec && flowRec.why) || '资金流未取到'),
@@ -26592,19 +26616,19 @@ function handle(req, res, u, body) {
   }
   async function analyzeStock(code, canPaper) {
     const {rows,history}=await detailBars(code),review={};
-    if(!rows.length){
-      const currentQuote=detailQuote(code,history,Date.now(),review);
-      if(!currentQuote&&review.status==='conflict')return {ok:true,code,name:stockNameOf(code),currentQuote:null,quoteReview:review,historyStatus:'unavailable',ma:null};
-      if(!currentQuote)return {ok:false,error:'暂无K线和可核验的行情',code};
-      return {...currentQuote,ok:true,code,name:stockNameOf(code),currentQuote,
-        asOf:currentQuote.tradeDate,historyStatus:'unavailable',historyReason:'没有可用日线',ma:null};
-    }
-    const identity=require('./src/core/kline-source-continuity').dailySecurityIdentity(history,code);
+    // A quotation has its own tradeDate. It cannot certify an absent or unbound daily bar.
+    const identity=rows.length?require('./src/core/kline-source-continuity').dailySecurityIdentity(history,code):null;
     if(identity!=='matched'){
       const currentQuote=detailQuote(code,history,Date.now(),review);
-      const reason=identity==='missing'?'日线缺少可核对的证券标识':'日线证券标识冲突';
+      if(!rows.length&&!currentQuote&&review.status!=='conflict')
+        return {ok:false,error:'暂无K线和可核验的行情',code};
+      const reason=!rows.length?'没有可用日线':
+        identity==='missing'?'日线缺少可核对的证券标识':'日线证券标识冲突';
       return {...currentQuote,ok:true,code,name:stockNameOf(code),currentQuote,...(review.status?{quoteReview:review}:{}),
-        historyStatus:'unverified',historyReason:reason,historySource:history.src??null,historyThrough:rows.at(-1)?.date,ma:null,
+        asOf:null,historyStatus:rows.length?'unverified':'unavailable',historyReason:reason,
+        historySource:history?.src??null,historyThrough:rows.at(-1)?.date??null,ma:null,
+        flow:null,flowWhy:reason+'，未据此关联资金流',
+        ...(!canPaper?{paperHidden:'模拟盘成交层属私密数据，只读（观看）权限不可查看'}:{}),
         fourteenReview:{status:'unavailable',reason,retrospective:true,canTrain:false,canTrade:false,canNotify:false}};
     }
     const tail = rows.slice(-60);
@@ -26641,7 +26665,7 @@ function handle(req, res, u, body) {
   }
   if (p === '/api/analyze' && req.method === 'GET') {
     const code = String(u.searchParams.get('code') || '');
-    const tok = (u.searchParams && u.searchParams.get('token')) || '';
+    const tok = req.__tok || '';
     if (u.searchParams.getAll('code').length!==1||!/^[0-9]{6}$/.test(code)) return json(res, { ok: false, error: '股票代码格式不正确（应为6位数字）' });
     (async () => {
       try { json(res, await analyzeStock(code, isEditorReq(req, tok))); }

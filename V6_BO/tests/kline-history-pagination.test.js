@@ -167,3 +167,62 @@ test('detail routes reject ambiguous identifiers and invalid focus days before h
   }
  }
 });
+
+test('stock detail uses one admitted session, forbids watcher-driven replica sync, rechecks on expiry',async t=>{
+ const {createFixture}=require('./helpers/v6-studio-fixture');
+ const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'stock-read-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const clockFile=path.join(dir,'clock'),now=Date.now();
+ fs.writeFileSync(clockFile,String(now));
+ const anchor='async function detailBars(code, historyCursor=\'\') {';
+ const serverSource=server.replace(anchor,anchor+`
+   if(fs.existsSync('wait-stock-test')){
+     fs.writeFileSync('observing-stock-test','');
+     while(fs.existsSync('wait-stock-test'))await new Promise(done=>setTimeout(done,10));
+   }
+   const testBars=JSON.parse(fs.readFileSync('studio-fixture.json','utf8')).rows;
+   return {rows:testBars,history:{code,src:'tx',adjust:'qfq',rows:testBars,receivedAt:Date.now()},meta:{}};
+ `)
+ .replace('async function pullPaperDownstream() {',"async function pullPaperDownstream() {fs.writeFileSync('paper-pull-test','');return;")
+ .replace('let _quantPicksCache = { ts: 0, data: null, busy: false };', `S.config.pushRole='replica';let _quantPicksCache = { ts: 0, data: null, busy: false };`);
+ const f=await createFixture({serverSource,count:1,clockFile});
+ t.after(()=>f.close());
+ const marks='/api/kline-marks?code=600000',analyze='/api/analyze?code=600000';
+ const synced=path.join(f.tmp,'paper-pull-test');
+ fs.rmSync(synced,{force:true});
+ for(const url of [marks,analyze]){
+   assert.equal((await f.request(url,'POST',{})).status,405);
+   assert.equal((await f.request(url+'&token='+f.token,'GET',null,f.viewerToken)).body.ok,false);
+   const view=await f.request(url,'GET',null,f.viewerToken);
+   assert.equal(view.body.ok,true);assert.ok(view.body.paperHidden);assert.equal(view.body.paper,undefined);
+ }
+ assert.equal(fs.existsSync(synced),false);
+ const editor=await f.request(marks);
+ assert.ok(editor.body.paper);assert.equal(editor.body.canSeePaper,true);
+ assert.ok(fs.existsSync(synced));
+ const pause=path.join(f.tmp,'wait-stock-test'),started=path.join(f.tmp,'observing-stock-test');
+ fs.writeFileSync(pause,'');
+ const result=f.request(analyze);
+ for(let n=0;n<120&&!fs.existsSync(started);n++)await new Promise(done=>setTimeout(done,10));
+ assert.ok(fs.existsSync(started));
+ fs.writeFileSync(clockFile,String(now+2*3600000));fs.unlinkSync(pause);
+ const late=await result;
+ assert.equal(late.status,401);assert.equal(late.body.locked,true);assert.equal(late.body.paper,undefined);
+});
+
+test('analyze cannot borrow a quote date for missing or unidentified daily history',async()=>{
+ const start=server.indexOf('  async function analyzeStock(code, canPaper)');
+ const method=server.slice(start,server.indexOf("\n  if (p === '/api/analyze'",start));
+ const r=require('node:module').createRequire(path.join(root,'server.js'));
+ const quote={code:'600000',tradeDate:'2026-12-18',price:10,pct:0};
+ for(const rows of [[],[{date:'2026-12-17',close:10}]]){
+  const analyze=new Function('detailBars','detailQuote','stockNameOf','require',method+';return analyzeStock;')(
+   async()=>({rows,history:{rows,src:'tx'}}),()=>quote,()=>'',r);
+  const result=await analyze(quote.code,false);
+  assert.equal(result.asOf,null);assert.equal(result.ma,null);assert.equal(result.flow,null);
+  assert.equal(result.currentQuote.tradeDate,quote.tradeDate);assert.equal(result.pct,0);
+  assert.equal(result.historyStatus,rows.length?'unverified':'unavailable');
+  assert.equal(result.paper,undefined);assert.match(result.paperHidden,/只读/);
+  assert.equal(result.fourteenReview.canTrain,false);
+ }
+});
