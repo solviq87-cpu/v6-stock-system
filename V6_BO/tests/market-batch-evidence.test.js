@@ -484,3 +484,37 @@ test('spare admission veto is only a diagnostic label and never fabricates a rec
  const {batchTimings}=w.commit([],version,at).result;
  assert.deepEqual(batchTimings.map(x=>[x.outcome,x.receivedAt]),[['admission-held',null],['restricted',null]]);
 });
+
+test('ten-minute completion, roster membership, instantaneous qualification and comparable publication gaps remain separate',()=>{
+ const day='2026-12-18',at=t=>Date.parse(day+'T'+t+'+08:00');
+ const roster={day,codes:new Set(['600000','600001']),receivedAt:at('09:00:00'),sha256:'c'.repeat(64)};
+ function pass(begin,end,letter,previous,scope=roster,missing=false){
+  const start=at(begin),w=stage({clock:()=>start,sessionAt:()=>({day:'20261218',openDay:true})});
+  const rows=['600000','600001'].slice(0,missing?1:2).map(code=>quote(code,{tradeDate:day,receivedAt:start,quoteAt:start}));
+  return w.commit(rows,letter.repeat(64),at(end),scope,previous).result;
+ }
+ const a=pass('09:30:00','09:40:00','a');
+ assert.equal(a.captureSession.sameSessionFresh,0);
+ assert.deepEqual(a.baseInputs,{sameRound:2,complete:0,missingSpeed:2});
+ assert.deepEqual(a.cadence,{baseMs:600000,focusMs:5000,focusMaxGapMs:10000,instantMaxAgeMs:15000,
+  elapsedMs:600000,publicationGapMs:null,withinBudget:true,rosterComplete:true,missing:0});
+ const b=pass('09:40:01','09:50:02','b',a,roster,true);
+ assert.equal(b.cadence.withinBudget,false);assert.equal(b.cadence.publicationGapMs,602000);
+ assert.equal(b.cadence.rosterComplete,false);assert.equal(b.cadence.missing,1);
+ for(const c of [pass('11:29:59','11:30:00','e',a),pass('11:30:01','11:30:03','f',a),
+   pass('09:50:00','09:50:06','c',a,{...roster,sha256:undefined})]){
+  assert.equal(c.cadence.withinBudget,null);assert.equal(c.cadence.publicationGapMs,null);
+ }
+ assert.equal(pass('13:00:00','13:00:16','d',a).cadence.publicationGapMs,null);
+ assert.equal(pass('10:10:00','10:10:16','d',a,{...roster,sha256:'e'.repeat(64)}).cadence.publicationGapMs,null);
+});
+
+test('a disabled evaluator, a blocked quote and an actual read are distinct batch facts',async()=>{
+ for(const [active,q,mode,n] of [[false,quote(),'inactive',undefined],[true,quote('600000',{quoteAt:at-15001}),'quote-blocked',0],[true,quote(),'read',1]]){
+  const work=stage({active:()=>active});
+  await work.onBatch([q]);await work.finish();
+  const t=work.commit([q],version,at,null).result.batchTimings[0];
+  assert.equal(t.screening,mode);assert.equal(t.admittedAtRead,n);
+  assert.equal(t.strategyReadAt,mode==='read'?at:null);
+ }
+});

@@ -222,7 +222,7 @@ function createMarketRequestGovernor({
   }
   // Runtime-only upstream fault isolation. Persisted 403/429 and state
   // failures always take precedence. No timer issues a speculative request.
-  const failureLimit=3,recoveryDelay=30000,maxRecoveryDelay=300000;
+  const failureLimit=3,recoveryDelay=30000,maxRecoveryDelay=900000;
   function circuitRefusal(bucket,at){
     const c=bucket.circuit;
     if(!c.resumeAt||(!c.probing&&at>=c.resumeAt))return null;
@@ -248,7 +248,7 @@ function createMarketRequestGovernor({
     if(++c.failures<failureLimit&&!probe)return;
     const at=readClock();
     if(at===null)return;
-    // A 30 s pause alone never skips a slow sweep. Keep the first retry
+    // Back off past the 10 min sweep after sustained failure. Keep the first retry
     // interval, then back off repeated failed probes without starting any
     // new task. Only this provider is affected, regardless of URL wrapper.
     if(c.failures>failureLimit+1)c.recoveryDelay=Math.min(maxRecoveryDelay,2*c.recoveryDelay);

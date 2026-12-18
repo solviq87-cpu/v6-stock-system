@@ -1,6 +1,8 @@
 'use strict';
 const { quoteUseEligibility } = require('./quote-observation-view');
-const { MAX_MARKET_INSTANT } = require('./a-share-calendar');
+const { aShareCalendarDate, MAX_MARKET_INSTANT } = require('./a-share-calendar');
+const { intradayDiscoveries } = require('./intraday-discoveries');
+const { isWatchCode } = require('./fast-stock-watch');
 const { createHash } = require('node:crypto');
 const { isProxy } = require('node:util').types;
 const HELD_SCOPE='original-monitor-held-symbols-v1';
@@ -9,14 +11,19 @@ const HELD_SCOPE='original-monitor-held-symbols-v1';
 const receipts=new WeakMap();
 const heldPopulationHash=codes=>createHash('sha256').update(JSON.stringify([...new Set(codes)].sort())).digest('hex');
 const MONITOR_CAPACITY = 220;
+// This is the nomination lifetime. The full-market producer has its own cadence.
+const NOMINATION_MAX_AGE_MS = 90000;
 function heldCodes(accounts) {
   return [...new Set(Object.values(accounts || {}).flatMap(account =>
     Object.keys(account?.positions || {}).filter(code => /^\d{6}$/.test(code))))];
 }
 const batchCache=new WeakMap();
+function completeDiscoveryFields(row){
+  return [row?.pct,row?.speed,row?.turnover,row?.amount,row?.floatCap].every(Number.isFinite);
+}
 function batchDiscoveryCodes(batch){
   if(!Array.isArray(batch?.rows)||isProxy(batch.rows)||!Number.isSafeInteger(batch.receivedAt)||batch.receivedAt<=0||
-    !Number.isSafeInteger(batch.now)||batch.now>MAX_MARKET_INSTANT||batch.now<batch.receivedAt||batch.now-batch.receivedAt>90000)return [];
+    !Number.isSafeInteger(batch.now)||batch.now>MAX_MARKET_INSTANT||batch.now<batch.receivedAt||batch.now-batch.receivedAt>NOMINATION_MAX_AGE_MS)return [];
   // Frozen arrays may still contain accessors with changing row identities.
   // Reject sparse/accessor slots before iteration or cache lookup.
   for(let i=0;i<batch.rows.length;i++){
@@ -36,11 +43,32 @@ function batchDiscoveryCodes(batch){
   const codes=batch.rows.filter(row=>row&&typeof row.code==='string'&&/^(?:00|30|60)\d{4}$/.test(row.code)&&
     !duplicates.has(row.code)&&typeof row.name==='string'&&row.name.trim()&&!isJunkName(row.name)&&
     quoteUseEligibility(row,batch.receivedAt).canNotify&&
-    [row.pct,row.speed,row.turnover,row.amount,row.floatCap].every(Number.isFinite)&&
+    completeDiscoveryFields(row)&&
     row.pct>=2&&row.pct<8&&row.speed>0&&row.turnover>=2&&row.turnover<=15&&row.amount>=2e8&&row.floatCap>=35e8)
     .sort((a,b)=>b.speed-a.speed||a.code.localeCompare(b.code)).map(row=>row.code);
   if(cacheable)batchCache.set(batch.rows,{at:batch.receivedAt,codes:Object.freeze([...codes])});
   return codes;
+}
+function publicFollowCodes(batch) {
+  const now = batch?.now;
+  if (!Number.isSafeInteger(now) || now <= 0 || now > MAX_MARKET_INSTANT) return [];
+  const day = aShareCalendarDate(now);
+  const observations = batch.observations;
+  const withdrawn = row => row?.publicMarketDiscovery === true &&
+    (row.retracted === true || row.status === 'withdrawn') && Number.isSafeInteger(row.ts) && row.ts <= now;
+  const signals = intradayDiscoveries(batch.signals?.filter(row => !row?.watchCondition && !withdrawn(row)), day, now).items.filter(row => {
+    const current = observations?.get(row.code);
+    return !withdrawn(current) || current.ts < row.discoveredAt;
+  });
+  const tracking = [];
+  for (const row of observations?.values() ?? []) {
+    if (row?.publicMarketDiscovery !== true || !isWatchCode(row.code) || withdrawn(row) || !row.matchedStrategies?.length ||
+        !Number.isSafeInteger(row.ts) || row.ts > now || now - row.ts > NOMINATION_MAX_AGE_MS) continue;
+    const proof = quoteUseEligibility(row, row.ts);
+    if (proof.canNotify && proof.tradeDate === day) tracking.push(row);
+  }
+  tracking.sort((a, b) => b.ts - a.ts || a.code.localeCompare(b.code));
+  return [...signals, ...tracking].map(row => row.code).filter(isWatchCode);
 }
 function monitorPlan(accounts, candidates, sectors, offset = 0, watch = [], batch = null) {
   const held = heldCodes(accounts);
@@ -71,20 +99,32 @@ function monitorPlan(accounts, candidates, sectors, offset = 0, watch = [], batc
   const privateWatch = [], seenWatch = new Set();
   if (Array.isArray(watch)) for (let i=0; i<Math.min(watch.length,256)&&privateWatch.length<20; i++) {
     const code=watch[i];
-    if(typeof code!=='string'||!/^(?:00|30|60|68|43|83|87|88|92)\d{4}$/.test(code)||seenWatch.has(code)) continue;
+    if(!isWatchCode(code)||seenWatch.has(code)) continue;
     seenWatch.add(code); privateWatch.push(code);
   }
   for (const code of privateWatch) if (requested.size < MONITOR_CAPACITY) requested.add(code);
-  // Discoveries are public-market inputs. A watch-only code retains its read-only role.
-  const candidatesBySpeed=batchDiscoveryCodes(batch).filter(code=>!requested.has(code));
-  const seats=MONITOR_CAPACITY-requested.size;
+  // Follow publicly evidenced matches and active observations alongside new discoveries.
+  // The rotating half continues to cover candidates outside the priority group.
+  const follow = publicFollowCodes(batch);
+  const discoveries = batchDiscoveryCodes(batch);
+  const publicQueue = [];
+  for (let i = 0; i < Math.max(follow.length, discoveries.length); i++) {
+    if (i < follow.length) publicQueue.push(follow[i]);
+    if (i < discoveries.length) publicQueue.push(discoveries[i]);
+  }
+  const publicCandidates = [...new Set(publicQueue)].filter(code => !requested.has(code));
+  // Reserve only spare transport places. Do not include personal holdings
+  // in any of the original portfolio, watch or public reporting populations.
+  const available = MONITOR_CAPACITY - requested.size;
+  const privateCount = batch?.reserveFocus?.(new Set(requested),available);
+  const seats = available - (Number.isInteger(privateCount)&&privateCount>=0&&privateCount<=available?privateCount:0);
   let cursor=batch?.afterCode||'';
-  let selected=candidatesBySpeed;
-  if(candidatesBySpeed.length>seats){
-    // Keep half of spare places for newly accelerating symbols. Rotate the rest
-    // by identity so a stable high-speed group cannot starve the same tail.
-    const leaders=candidatesBySpeed.slice(0,Math.floor(seats/2));
-    const tail=candidatesBySpeed.slice(leaders.length).sort();
+  let selected=publicCandidates;
+  if(publicCandidates.length>seats){
+    // Reserve half for current priorities and rotate the rest by identity
+    // across the full public queue.
+    const leaders=publicCandidates.slice(0,Math.floor(seats/2));
+    const tail=publicCandidates.slice(leaders.length).sort();
     const after=tail.findIndex(code=>code>cursor);
     const circulating=after>0?[...tail.slice(after),...tail.slice(0,after)]:tail;
     const rotated=circulating.slice(0,seats-leaders.length);
@@ -144,4 +184,4 @@ function monitorEvidenceForRuntime(receipt,accounts,now){
   return {scope:HELD_SCOPE,status:data.status,checkedAt:data.checkedAt,observedAt:now,populationHash:data.populationHash,
     expectedSymbols:data.expectedSymbols,requestedSymbols:data.requestedSymbols,freshSymbols,conflictingSymbols:data.conflictingSymbols,verifiedExternal:false};
 }
-module.exports = { batchDiscoveryCodes, MONITOR_CAPACITY, heldCodes, monitorPlan, monitorCoverage, monitorEvidenceForRuntime, HELD_SCOPE, heldPopulationHash };
+module.exports = { completeDiscoveryFields, batchDiscoveryCodes, MONITOR_CAPACITY, heldCodes, monitorPlan, monitorCoverage, monitorEvidenceForRuntime, HELD_SCOPE, heldPopulationHash };

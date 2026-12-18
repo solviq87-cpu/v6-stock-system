@@ -13,9 +13,53 @@ function batchReceiptReadout(acquisition,day='2026-12-17',exchangeListing){
  const scope={document:{querySelector:()=>null},state:{marketClock:{day},marketAcquisition:acquisition,exchangeListing}};
  vm.runInNewContext(charts.slice(0,charts.indexOf('function bar(')),scope);
  return vm.runInContext([numLine,stampLine,textLine,
-  ui.slice(ui.indexOf('function acquisitionPanel('),ui.indexOf('function fundsPanel(')),'acquisitionPanel'].join('\n'),scope);
+  ui.slice(ui.indexOf('function cadenceReadout('),ui.indexOf('function fundsPanel(')),
+  'Object.assign(acquisitionPanel,{summary:()=>cadenceReadout(state)})'].join('\n'),scope);
 }
 const matchReceipt=(html,label,content)=>assert.ok(html.includes('<span>'+label+'</span><b class="">'+content+'</b>'),label+' → '+content);
+
+test('C01 and C12 show reported cadence and keep scan duration, scan interval and coverage independent',()=>{
+ const at=Date.parse('2026-12-17T10:00:00+08:00');
+ const cadence={baseMs:600000,focusMs:5000,focusMaxGapMs:10000,instantMaxAgeMs:15000,
+  elapsedMs:600000,publicationGapMs:610000,withinBudget:true,rosterComplete:false,missing:9};
+ const a={snapshotVersion:'batch-layered',publishedAt:at+600000,startedAt:at,cadence,listingWithinWindow:15,listings:{expected:100},baseInputs:{sameRound:91,complete:0,missingSpeed:91}};
+ const render=batchReceiptReadout(a),html=render();
+ assert.match(render.summary(),/本批配置已记录.*全市场 10 分钟一轮.*重点股定向采集目标 5–10 秒（计划按 5 秒调度）.*15 秒.*回执发布 2026-12-17 10:10:00/);
+ matchReceipt(html,'本轮开始至发布','600,000 毫秒');
+ matchReceipt(html,'本轮耗时核对','在 10 分钟内');
+ matchReceipt(html,'相邻发布间隔（同一连续竞价时段及名册）','610,000 毫秒 · 超过 10 分钟');
+ matchReceipt(html,'名册覆盖','不完整');
+ matchReceipt(html,'本轮名册缺码','9');
+ matchReceipt(html,'原异动初筛五字段齐备','0');
+ matchReceipt(html,'缺来源涨速','91');
+ matchReceipt(html,'名册内报价距发布 15 秒内','15');
+ assert.match(html,/扫描之间及未覆盖股票会有盲区。重点股达标须核对实际请求间隔及来源更新时间。原始盘口异动、板块异动未核实。全市场 15 秒覆盖仅作历史批次诊断/);
+ a.publishedAt+=1;
+ a.cadence={...cadence,elapsedMs:600001,publicationGapMs:null,withinBudget:false,rosterComplete:true,missing:0};
+ const complete=render();
+ matchReceipt(complete,'本轮耗时核对','超过 10 分钟');
+ matchReceipt(complete,'相邻发布间隔（同一连续竞价时段及名册）','未知');
+ matchReceipt(complete,'名册覆盖','完整');
+ matchReceipt(complete,'本轮名册缺码','0');
+ a.cadence={...cadence,elapsedMs:null,publicationGapMs:null,withinBudget:null,rosterComplete:null,missing:null};
+ matchReceipt(render(),'本轮开始至发布','未知');
+ matchReceipt(render(),'本轮耗时核对','未核');
+ matchReceipt(render(),'名册覆盖','未核');
+ a.cadence={...cadence,rosterComplete:true};
+ matchReceipt(render(),'本轮耗时核对','未核');
+ matchReceipt(render(),'名册覆盖','未核');
+ for(const legacy of [null,{...cadence,baseMs:90000},{...cadence,focusMaxGapMs:null}]){
+  a.cadence=legacy;
+  assert.match(render.summary(),/运行配置未核/);
+  assert.doesNotMatch(render.summary(),/本批配置已记录|回执发布/);
+  assert.match(render(),/运行配置未核.*全市场 10 分钟一轮/);
+  matchReceipt(render(),'名册内报价距发布 15 秒内','15');
+ }
+ a.cadence=cadence;
+ const stale=batchReceiptReadout(a,'2026-12-18');
+ assert.match(stale.summary(),/运行配置未核/);
+ assert.match(stale(),/未取得本交易日对应版本的发布回执.*运行配置未核/);
+});
 
 test('Muse batch receipts show local timing differences, preserve raw clocks and keep unknowns distinct from zero',()=>{
  const at=Date.parse('2026-12-17T10:00:00+08:00');

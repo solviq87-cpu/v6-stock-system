@@ -1797,6 +1797,8 @@ async function fetchBatchSnapshot(codes) {
   // array or persist private watch identities. A successful rescue wins.
   const rejected=fastMonitor?arguments[1]?.rejected:null;
   const quality=fastMonitor?{eastmoney:new Map(),tencent:new Map()}:null;
+  const timingRows=fastMonitor?new Map():null;
+  const timingBasis=fastMonitor?require('./src/core/quote-observation-view').quoteSourceIsLiveObservation:null;
   // A second provider repeating an already disputed instant is not a repair.
   // Keep this clock local to the acquisition, including the read-only fallback.
   const disputedAt=new Map(),observationsOnly=new Map();
@@ -1861,7 +1863,7 @@ async function fetchBatchSnapshot(codes) {
         ['synthetic','simulated','mock','fixture','testSample'].some(k => row[k] === true) || conflictOf(row);
       if (provider === 'research') Object.assign(current,{canTrade:false,canNotify:false,verifiedLive:false,canTrain:false});
       const prior = observations.get(row.code);
-      if (!prior || current.quoteAt > prior.row.quoteAt) observations.set(row.code, {row:current,blocked});
+      if (!prior || current.quoteAt > prior.row.quoteAt) observations.set(row.code, {row:current,blocked,original:row});
       else if (current.quoteAt === prior.row.quoteAt &&
           (blocked || current.quoteSource !== prior.row.quoteSource || evidenceFields.some(k => !Object.is(current[k] ?? null, prior.row[k] ?? null)))) {
         prior.blocked = prior.contradiction = true;
@@ -1890,7 +1892,10 @@ async function fetchBatchSnapshot(codes) {
         continue;
       }
       if(quality&&provider!=='research')quality[provider].set(code,'inWindow');
-      if (!previous || (previous.quoteSource === current.quoteSource && current.quoteAt > previous.quoteAt)) chosen.set(code, current);
+      if (!previous || (previous.quoteSource === current.quoteSource && current.quoteAt > previous.quoteAt)) {
+        chosen.set(code, current);
+        if(timingRows)timingRows.set(code,provider!=='research'&&timingBasis(result.original));
+      }
     }
   };
   const fetchMissing = async (provider, fetchRows, wanted) => {
@@ -1952,7 +1957,13 @@ async function fetchBatchSnapshot(codes) {
   const publishedAt=Date.now();
   refresh(publishedAt);
   for(const [code,row] of observationsOnly)if(batchQuoteAtPublication(row,publishedAt).quoteFreshness!=="recent-unverified")observationsOnly.delete(code);
-  if(quality)recordFocusQuotes(quality,publishedAt,blockedByDispute);
+  if(quality){
+    // Private-only marks never enter the public focus timing window.
+    for(const code of arguments[1]?.privateOnly||[]){
+      quality.eastmoney.delete(code);quality.tencent.delete(code);blockedByDispute.delete(code);
+    }
+    recordFocusQuotes(quality,publishedAt,blockedByDispute,chosen,timingRows);
+  }
   if(rejected)for(const [code,row] of chosen)if(row.canTrade===true||row.canNotify===true)rejected.delete(code);
   if (!chosen.size && (restriction || lastError)) throw restriction || lastError;
   return requested.map(code => chosen.get(code)||observationsOnly.get(code)).filter(Boolean);
@@ -1977,32 +1988,116 @@ function batchQuoteAtPublication(row, now) {
   return { ...row, quoteFreshness, canTrade: row?.canTrade === true && recent,
     ...(row?.canNotify!==undefined?{canNotify:row.canNotify===true&&recent}:{}) };
 }
-// One observation per supplier and logical monitor batch, including a
-// possible second pass for newly expired rows. No symbol or raw payload is
-// retained. This does not change provider credentials or dispatch policy.
+// Retain only aggregate history. The preceding logical batch holds timestamps
+// for pairing and is replaced even when neither supplier produced a quote.
 const focusWindows={eastmoney:[],tencent:[]};
-function recordFocusQuotes(quality,asOf,blockedByDispute){
+let priorFocusBatch={asOf:null,session:null,rows:{}};
+const focusTimingCounts=()=>({reusedReceipt:0,abnormalOrder:0,received5To10:0,sourceRepeated:0,advancedReceived5To10:0});
+const focusTimingRanges=()=>Object.fromEntries(['receivedGapMs','sourceAdvanceMs','receiveDelayMs']
+  .map(key=>[key,{count:0,min:null,max:null}]));
+function mergeFocusRange(range,count,min,max){
+  if(!count)return;
+  range.count+=count;
+  range.min=Math.min(range.min??min,min);
+  range.max=Math.max(range.max??max,max);
+}
+function focusTradingSession(at){
+  const {aShareCalendarDate,MAX_MARKET_INSTANT}=require('./src/core/a-share-calendar');
+  const {chinaMarketWindowHint}=require('./src/core/market-snapshot-quote-time');
+  if(!Number.isSafeInteger(at)||at<=0||at>MAX_MARKET_INSTANT)return null;
+  const hint=chinaMarketWindowHint(at);
+  return hint.continuousTradingWindowHint?{day:aShareCalendarDate(at),window:hint.window}:null;
+}
+function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows){
+  const {MONITOR_CAPACITY}=require('./src/core/monitor-capacity');
+  const {quoteObservationView}=require('./src/core/quote-observation-view');
+  const session=focusTradingSession(asOf);
+  let openDay=false;
+  if(session)try{openDay=providerDay(session.day)===true;}catch{/* Calendar unavailable. */}
+  const sameSession=at=>{
+    const observed=openDay&&focusTradingSession(at);
+    return observed&&observed.day===session.day&&observed.window===session.window;
+  };
+  const prior=priorFocusBatch;
+  const samePrevious=openDay&&prior.session?.day===session.day&&prior.session.window===session.window&&prior.asOf<=asOf;
+  const nextRows={};
   for(const [provider,window] of Object.entries(focusWindows)){
     const current=quality[provider];
+    const next=nextRows[provider]=new Map();
     if(!current.size)continue;
     const counts={requested:current.size,inWindow:0,conflict:0,staleAtReceipt:0,expiredWaiting:0,invalid:0,noRow:0,unavailable:0,notDispatched:0,withheld:0,blockedByDispute:0};
     if(provider==='tencent')for(const code of blockedByDispute)if(current.get(code)==='conflict')counts.blockedByDispute++;
-    for(const reason of current.values())counts[reason]++;
+    const timing={eligible:0,outsideSession:0,unverified:0,counts:focusTimingCounts(),ranges:focusTimingRanges()};
+    for(const [code,reason] of current){
+      counts[reason]++;
+      if(reason!=='inWindow')continue;
+      const row=chosen.get(code);
+      if(row?.quoteSource!==provider||!timingRows.get(code)){
+        timing.unverified++;
+        continue;
+      }
+      const {quoteAt,receivedAt}=row;
+      if(!sameSession(quoteAt)||!sameSession(receivedAt)){
+        timing.outsideSession++;
+        continue;
+      }
+      if(quoteObservationView(row,asOf).missingReason!==null){
+        timing.unverified++;
+        continue;
+      }
+      timing.eligible++;
+      const previous=samePrevious&&prior.rows[provider]?.get(code);
+      const receivedGap=previous?receivedAt-previous.receivedAt:null;
+      const sourceAdvance=previous?quoteAt-previous.quoteAt:null;
+      if(previous&&(receivedGap<0||sourceAdvance<0||receivedGap===0&&sourceAdvance!==0)){
+        timing.counts.abnormalOrder++;
+        continue;
+      }
+      if(next.size<MONITOR_CAPACITY)next.set(code,{quoteAt,receivedAt});
+      if(!previous)continue;
+      if(receivedGap===0){
+        timing.counts.reusedReceipt++;
+        continue;
+      }
+      mergeFocusRange(timing.ranges.receivedGapMs,1,receivedGap,receivedGap);
+      const inTarget=receivedGap>=5000&&receivedGap<=10000;
+      if(inTarget)timing.counts.received5To10++;
+      if(sourceAdvance===0){
+        timing.counts.sourceRepeated++;
+        continue;
+      }
+      if(inTarget)timing.counts.advancedReceived5To10++;
+      const receiveDelay=receivedAt-quoteAt;
+      mergeFocusRange(timing.ranges.sourceAdvanceMs,1,sourceAdvance,sourceAdvance);
+      mergeFocusRange(timing.ranges.receiveDelayMs,1,receiveDelay,receiveDelay);
+    }
     if(asOf<window.at(-1)?.asOf)window.length=0;
-    window.push({asOf,counts});
+    window.push({asOf,counts,timing});
     if(window.length>128)window.shift();
   }
+  priorFocusBatch={asOf,session:openDay?session:null,rows:nextRows};
 }
 function focusQuoteSummary(){
   const result={};
   for(const [provider,window] of Object.entries(focusWindows)){
     const sums={batches:window.length,asOf:window.at(-1)?.asOf??null,consecutiveEmpty:0,consecutiveUnavailable:0,coveragePct:null};
-    for(const {counts} of window){
+    const timing={eligible:0,outsideSession:0,unverified:0,...focusTimingCounts(),...focusTimingRanges()};
+    for(const [index,batch] of window.entries()){
+      const {counts,timing:sample}=batch;
       for(const [key,count] of Object.entries(counts))sums[key]=(sums[key]??0)+count;
       sums.consecutiveEmpty=counts.inWindow?0:sums.consecutiveEmpty+1;
       sums.consecutiveUnavailable=counts.requested===counts.unavailable+counts.notDispatched+counts.withheld?sums.consecutiveUnavailable+1:0;
+      timing.eligible+=sample.eligible;
+      timing.outsideSession+=sample.outsideSession;
+      timing.unverified+=sample.unverified;
+      // Both ends of every pair must belong to the retained window.
+      if(index===0)continue;
+      for(const [key,count] of Object.entries(sample.counts))timing[key]+=count;
+      for(const [key,{count,min,max}] of Object.entries(sample.ranges))mergeFocusRange(timing[key],count,min,max);
     }
     if(sums.requested>sums.unavailable+sums.notDispatched+sums.withheld)sums.coveragePct=Math.round(10000*sums.inWindow/sums.requested)/100;
+    timing.withoutPrevious=timing.eligible-timing.reusedReceipt-timing.abnormalOrder-timing.receivedGapMs.count;
+    sums.timing=timing;
     result[provider]=sums;
   }
   return result;

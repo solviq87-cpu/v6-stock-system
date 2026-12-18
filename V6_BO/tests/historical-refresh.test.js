@@ -3,6 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {refreshHistorical}=require('../src/strategy/historical-refresh');
 const {adaptCachedKline}=require('../src/strategy/cached-kline-adapter');
 const server=fs.readFileSync(path.join(__dirname,'..','server.js'),'utf8');
+const test=require('node:test');
 let n=0;const ok=x=>{assert.ok(x);n++;};
 const date=new Date(Date.now()-86400000).toISOString().slice(0,10);
 const bars=Array.from({length:35},(_,i)=>({date:new Date(Date.now()-(35-i)*86400000).toISOString().slice(0,10),
@@ -23,3 +24,113 @@ const bars=Array.from({length:35},(_,i)=>({date:new Date(Date.now()-(35-i)*86400
  ok(server.includes('codes.length>20'));
  console.log('PASS '+n+' historical refresh assertions');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+const now=Date.parse('2026-12-18T11:00:00+08:00');
+const lastClosed='2026-12-17';
+const isOpen=day=>![0,6].includes(new Date(day).getUTCDay())&&day!=='2026-10-01';
+function snapshot(code,count=120,end=lastClosed){
+ const rows=[];
+ for(let day=Date.parse(end);rows.length<count;day-=86400000){
+  const date=new Date(day).toISOString().slice(0,10);
+  if(isOpen(date))rows.push({date,open:10,high:10.5,low:9.5,close:10,volume:10000});
+ }
+ return {code,src:'em',adjust:'qfq',frequency:'1d',receivedAt:Date.parse(end+'T16:00:00+08:00'),rows:rows.reverse(),
+  volumeUnit:'lots',sharesPerLot:100,amountUnit:'CNY',amountMethod:'reported'};
+}
+
+test('history refresh reuses only cache covering every closed session with original research evidence',async()=>{
+ const complete=snapshot('000001'),sparse=snapshot('000002',121),older=snapshot('000003');
+ sparse.rows.splice(50,1);
+ older.receivedAt-=3*86400000;
+ const unfinished=snapshot('000004');
+ unfinished.receivedAt=Date.parse(lastClosed+'T14:10:00+08:00');
+ const otherBasis={...snapshot('000005'),adjust:'hfq'};
+ const otherSource={...snapshot('000006'),src:'unknown'};
+ const entries=new Map([complete,sparse,older,unfinished,otherBasis,otherSource].map(k=>[k.code,k]));
+ const calls=[];
+ const result=await refreshHistorical({codes:[...entries.keys()],now,isOpen,
+  readCached:code=>[entries.get(code)],adapt:adaptCachedKline,fetchKline:async code=>{calls.push(code);return null;}});
+ assert.deepEqual(calls.sort(),['000002','000003','000004','000005','000006']);
+ assert.equal(result.items[0].cacheHit,true);
+ assert.equal(result.items[0].receivedAt,complete.receivedAt);
+ assert.equal(result.items[0].startedAt,null);
+ assert.deepEqual(result.items[0].attempts,[]);
+ assert.equal(result.source,'existing-cache-and-external-history-fetch-unverified');
+});
+
+test('history refresh route reuses disk through repeated requests and retains a longer cache on refresh',async()=>{
+ const start=server.indexOf("  if(p==='/api/research/history-refresh'){");
+ const code=server.slice(start,server.indexOf('  // Cached OHLCV research',start));
+ const complete=snapshot('000001'),longer=snapshot('000002',150);
+ longer.rows.splice(-30,1);
+ const disk=new Map([[complete.code,complete],[longer.code,longer]]),memory=new Map(),calls=[];
+ class FixtureDate extends Date {static now(){return now;}}
+ const execute=new Function('p','req','res','body','json','requireEditor','require','path','KLINE_CACHE',
+  'S','_klineAt','configuredTradingCalendar','V6HistoricalRefresh','V6AdaptCache','klineSet','em','Date',code);
+ const request=(codes,allowed=true)=>execute('/api/research/history-refresh',{method:'POST'},{},JSON.stringify({codes}),
+  (_res,result)=>result,()=>allowed,name=>{
+   assert.equal(name,'./src/core/bounded-evidence-json');
+   return {readBoundedJson:filename=>disk.get(path.basename(filename,'.json'))};
+  },path,'/isolated-history',{klines:memory},new Map(),{isOpen},
+  options=>refreshHistorical({...options,now}),
+  (symbol,k,options)=>adaptCachedKline(symbol,k,{...options,now}),
+  (symbol,k)=>memory.set(symbol,k),{fetchKline:async (symbol,n)=>{calls.push([symbol,n]);return snapshot(symbol);}},FixtureDate);
+ assert.equal(await request(['000001'],false),undefined);
+ for(let i=0;i<2;i++){
+  const result=await request(['000001']);
+  assert.equal(result.success,0);
+  assert.equal(result.reused,1);
+  assert.equal(result.source,'existing-history-cache');
+  assert.equal(result.accepted[0].reusedCache,true);
+  assert.equal(result.accepted[0].sourceReceivedAt,complete.receivedAt);
+ }
+ assert.deepEqual(calls,[]);
+ const result=await request(['000002']);
+ assert.deepEqual(calls,[['000002',120]]);
+ assert.equal(result.success,0);
+ assert.match(result.rejected[0].reason,/保留既有长窗/);
+ assert.equal(memory.size,0);
+ assert.equal(disk.get('000002'),longer);
+});
+
+test('a verified same-source recent suffix fills only the missing sessions and retains old evidence',async()=>{
+ const at=Date.now(), china=new Date(at+28800000);
+ let day=Date.parse(china.toISOString().slice(0,10));
+ if(china.getUTCHours()*60+china.getUTCMinutes()<15*60+10)day-=86400000;
+ while(!isOpen(new Date(day).toISOString().slice(0,10)))day-=86400000;
+ const end=new Date(day).toISOString().slice(0,10);
+ const code='000001',full={...snapshot(code,120,end),receivedAt:at};
+ const original=snapshot(code,152,end);
+ original.rows.splice(-2);
+ original.receivedAt=Date.parse(original.rows.at(-1).date+'T16:00:00+08:00');
+ const short={...full,rows:full.rows.slice(-7)};
+ const calls=[];
+ const refresh=recent=>refreshHistorical({codes:[code],now:at,isOpen,readCached:()=>[original],adapt:adaptCachedKline,
+  fetchKline:async (_code,n)=>{calls.push(n);return n===120?full:recent;}});
+ const merged=(await refresh(short)).items[0];
+ assert.deepEqual(calls,[7]);
+ assert.equal(merged.incremental,true);
+ assert.equal(merged.kline.rows.length,152);
+ assert.deepEqual(merged.kline.rows.slice(0,150),original.rows.map(row=>({...row,receivedAt:original.receivedAt})));
+ assert.deepEqual(merged.kline.rows.slice(-2),full.rows.slice(-2));
+ assert.equal(original.rows.length,150);
+ assert.equal(merged.stock.dataAudit.observedAt,full.receivedAt);
+
+ const revised={...short,rows:short.rows.map((row,i)=>i===2?{...row,high:10.6}:row)};
+ const otherSource={...short,src:'tx',amountMethod:'close-times-volume-estimate'};
+ const otherVersion={...short,adjustmentVersion:'new-factor-version'};
+ const noOverlap={...short,rows:short.rows.slice(-2)};
+ for(const failure of [Object.assign(Error('limited'),{code:'MARKET_RESTRICTED'}),Error('行情请求超时')]){
+  calls.length=0;
+  const unavailable=await refreshHistorical({codes:[code],now:at,isOpen,readCached:()=>[original],adapt:adaptCachedKline,
+   fetchKline:async(_code,n)=>{calls.push(n);throw failure;}});
+  assert.equal(unavailable.success,0);assert.deepEqual(calls,[7]);
+ }
+ for(const recent of [revised,otherSource,otherVersion,noOverlap]){
+  calls.length=0;
+  const item=(await refresh(recent)).items[0];
+  assert.deepEqual(calls,[7,120]);
+  assert.equal(item.incremental,undefined);
+  assert.equal(item.kline,full);
+ }
+});

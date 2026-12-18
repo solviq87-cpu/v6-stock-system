@@ -5,7 +5,7 @@ const A=require('../../analysis');
 const {createHash}=require('node:crypto');
 const {createSettledDailyResearchFilter,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('../core/kline-source-continuity');
 const {trendFundWindow}=require('../core/fund-history-cache');
-const {batchDiscoveryCodes}=require('../core/monitor-capacity');
+const {batchDiscoveryCodes,completeDiscoveryFields}=require('../core/monitor-capacity');
 const {signalFamily}=require('../server/opportunity-radar');
 const {markRule}=require('../core/radar-rule-execution');
 const {quoteSourceIsLiveObservation}=require('../core/quote-observation-view');
@@ -148,13 +148,16 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
    }
    if(!eligible)return [];
    const out=[],add=(id,family,label,reason,risk,invalidWhen)=>out.push({id:'radar/'+id,family,label,reason,risk:risk||'流动性、公司风险与正式参与资格仍需原风控核验',invalidWhen,kind:'live-observation',source:q.quoteSource,importance:3});
-   if(markRule(checks,'radar/market-discovery',admittedHere))add('market-discovery','intraday','原全市场异动筛查','原监控规则：涨幅2~8%、速度为正、换手2~15%、成交额≥2亿、流通市值≥35亿。','这些条件是行情观察，不证明持续上涨。','不再满足原全市场异动筛查或行情超过15秒');
+   // A fallback can supply a price and no native speed. Do not record a
+   // negative test of a condition we could not evaluate with its inputs.
+   const discoveryReady=completeDiscoveryFields(q);
+   if(discoveryReady&&markRule(checks,'radar/market-discovery',admittedHere))add('market-discovery','intraday','原全市场异动筛查','原监控规则：涨幅2~8%、速度为正、换手2~15%、成交额≥2亿、流通市值≥35亿。','这些条件是行情观察，不证明持续上涨。','不再满足原全市场异动筛查或行情超过15秒');
    if(bars){
     const tr=A.trendCheck({rows:bars,fundDays:funds,price:q.price});
     const hygiene=A.trendHygiene(bars,q.price,q.floatCap),gentle=hygiene.capOk===true&&!A.trendVerdict(hygiene,'温和').jumpy;
     // Retain the original closed-bar resistance boundary, including yesterday.
     const priorHigh20=Math.max(...bars.slice(-20).map(b=>b.high));
-    if(markRule(checks,'radar/prior-high',admittedHere&&q.price>priorHigh20&&hygiene.capOk===true&&!A.trendVerdict(hygiene,'强势').jumpy))add('prior-high','trend','原趋势条件：突破前高','当前原始报价超过原趋势口径（含昨日）的前高 '+priorHigh20+'；参考K线截至 '+bars.at(-1).date+'。',null,'报价不再高于原参考前高，或参考行情/公司行为发生修订');
+    if(discoveryReady&&markRule(checks,'radar/prior-high',admittedHere&&q.price>priorHigh20&&hygiene.capOk===true&&!A.trendVerdict(hygiene,'强势').jumpy))add('prior-high','trend','原趋势条件：突破前高','当前原始报价超过原趋势口径（含昨日）的前高 '+priorHigh20+'；参考K线截至 '+bars.at(-1).date+'。',null,'报价不再高于原参考前高，或参考行情/公司行为发生修订');
     if(markRule(checks,'radar/small-up',gentle&&earlyWindow&&tr?.aboveMa5&&tr.up3&&tr.shrinkUp))add('small-up','latent','原连续小阳线观察','沿用原trendCheck连续上涨、缩量且站在均线之上的条件；不是买入信号。',null,'不再满足连续上涨、缩量或均线条件');
     if(funds&&markRule(checks,'radar/flow-trend',gentle&&tr?.aboveMa5&&tr.fund3d))add('flow-trend','funds','原三日资金与均线观察','原趋势条件站上均线，三日资金净流入（元） '+funds.map(r=>r.date+' '+r.main).join('、')+'，来源 '+funds[0].source+'，末次接收 '+new Date(Math.max(...funds.map(r=>r.retrievedAt))).toISOString(),'资金统计为供应商口径，不认定真实机构交易。','资金记录不连续、转负或价格失守均线');
    }

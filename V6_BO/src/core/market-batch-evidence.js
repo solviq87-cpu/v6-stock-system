@@ -7,6 +7,7 @@ const {createRuleChecks}=require('./radar-rule-execution');
 const {PATTERNS}=require('./radar-pattern-execution');
 const {chinaMarketWindowHint}=require('./market-snapshot-quote-time');
 const {aShareCalendarDate}=require('./a-share-calendar');
+const {REFRESH_LAYERS}=require('./refresh-cadence');
 
 const identity=['code','quoteAt','receivedAt','quoteSource','priceBasis','price','pct','volume','volumeUnit',
  'sharesPerLot','volumeShares','amount','amountUnit','amountMethod','turnover','name','preClose','open','high','low','speed','floatCap','mktcap','tradable','suspended','halt'];
@@ -96,10 +97,12 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    firstReceivedAt=Math.min(firstReceivedAt??q.receivedAt,q.receivedAt);
    lastReceivedAt=Math.max(lastReceivedAt??q.receivedAt,q.receivedAt);
   }
-  if(!active())return;
+  if(!active()){timing.screening='inactive';return;}
   // Do not promote disk histories to the hot chart cache. Pre-filter with
   // the evaluator's own admission decision, never a second set of thresholds.
   const before=clock(),fresh=batch.filter(q=>quoteUseEligibility(q,before).canNotify);
+  timing.admittedAtRead=fresh.length;
+  timing.screening=fresh.length?'pending':'quote-blocked';
   const admission=createOpportunityEvaluator({quotes:fresh,now:before});
   const wanted=fresh.filter(q=>movement?.candidate(q)||admission.requiresHistory(q));
   const unread=new Set(wanted);
@@ -129,6 +132,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     // Bind history to this exact input row, never a previous packet of the same code.
     currentHistory=row;
     timing.strategyReadAt??=clock();
+    timing.screening='read';
     const prepared=evaluate.prepare(q),key=prepared.key;
     const reused=key!==null&&cached?.key===key;
     const ruleChecks=reused?cached.ruleChecks:createRuleChecks();
@@ -187,7 +191,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   batchTimings.push(timing);
   if(!snapshot.length){timing.enqueuedAt=null;return;}
   const previous=pending;
-  pending=previous.then(()=>inspect(snapshot,timing)).catch(()=>{errors++;timing.failed=true;})
+  pending=previous.then(()=>inspect(snapshot,timing)).catch(()=>{errors++;timing.failed=true;timing.screening='failed';})
    .finally(()=>{timing.completedAt=clock();});
   await previous;
  }
@@ -262,6 +266,8 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    session.sameSessionFresh=0;
    if(primary)session.backupInSession=0;
   }
+  const inputs=result.baseInputs=result.listings?{sameRound:0,complete:0,missingSpeed:0}:null;
+  const {completeDiscoveryFields}=require('./monitor-capacity');
   const conflict=q=>q&&(q.sourceConflict===true||q.quoteSourceConflict===true||q.conflict===true||
     q.quoteStatus==='conflict'||q.evidenceStatus==='conflict'||q.quoteMissingReason==='conflicting-quote-evidence');
   for(const [code,row] of groups){
@@ -276,6 +282,14 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     row.quoteAt>q.quoteAt&&row.receivedAt>=row.quoteAt&&row.receivedAt<=at&&validAt(row,at);
    const disputed=conflict(row)||(conflict(first)&&!newerThan(first))||
     (priorStage?.disputed&&!newerThan(priorStage));
+   if(scoped&&!disputed&&Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&
+      Number.isSafeInteger(row.receivedAt)&&row.receivedAt>=startedAt&&row.receivedAt<=at&&
+      row.quoteAt<=row.receivedAt&&aShareCalendarDate(row.quoteAt)===day&&
+      (!row.tradeDate||row.tradeDate===day)&&Number.isFinite(row.price)&&row.price>0&&row.quoteSource){
+    inputs.sameRound++;
+    if(!Number.isFinite(row.speed))inputs.missingSpeed++;
+    if(completeDiscoveryFields(row))inputs.complete++;
+   }
    let rescued=false;
    if(primary){
     const stats=result.sourceComparison;
@@ -387,6 +401,23 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   result.notAssessed=groups.size-result.assessedInBatches;
   const pub=m?.publication;
   if(pub?.candidates>0&&pub.evaluated===pub.candidates&&!result.duplicateCodes&&!errors)pub.hits??=0;
+  // Base completion is about a bound roster and the time of its own round.
+  // Neither completion nor publication speed certifies any instantaneous use.
+  const elapsed=Number.isSafeInteger(at)&&Number.isSafeInteger(startedAt)&&at>=startedAt?at-startedAt:null;
+  const bound=session.status==='continuous'&&!!result.rosterSha256&&result.listings.receivedAt<=startedAt;
+  const comparable=bound&&previous?.captureSession?.status==='continuous'&&
+   previous.captureSession.endWindow===session.endWindow&&previous.listings?.day===day&&
+   previous.rosterSha256===result.rosterSha256&&previous.listings.receivedAt===result.listings.receivedAt&&
+   previous.listings.expected===result.listings.expected&&previous.snapshotVersion!==version&&
+   Number.isSafeInteger(previous.publishedAt)&&previous.publishedAt>0&&previous.publishedAt<=startedAt&&
+   aShareCalendarDate(previous.publishedAt)===day;
+  const baseMs=REFRESH_LAYERS.allMarket.producerMs;
+  result.cadence={baseMs,focusMs:REFRESH_LAYERS.focus.producerMs,focusMaxGapMs:REFRESH_LAYERS.focus.maxGapMs,
+   instantMaxAgeMs:QUOTE_NOTIFY_MAX_AGE_MS,elapsedMs:elapsed,publicationGapMs:comparable?at-previous.publishedAt:null,
+   withinBudget:bound&&elapsed!==null?elapsed<=baseMs:null,
+   rosterComplete:bound?result.listings.missing===0&&result.rosterQuality.conflict===0&&result.rosterQuality.unknown===0&&
+     result.rosterQuality.incomplete===0&&result.rosterQuality.unclassified===0:null,
+   missing:result.listings?.missing??null};
   return {result,prepared};
  }
  return {onPrimary,onBatch,finish:()=>pending,commit};

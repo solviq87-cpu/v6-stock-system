@@ -41,6 +41,8 @@ function harness({now = start, primary = async () => [], secondary, backup = () 
       if (name === './src/core/market-request-governor') return require('../src/core/market-request-governor');
       if (name === 'child_process') return {execFile: denied};
       if (name === './src/core/public-market') return require('../src/core/public-market');
+      if (['./src/core/a-share-calendar','./src/core/market-snapshot-quote-time',
+        './src/core/quote-observation-view','./src/core/monitor-capacity'].includes(name)) return require('.'+name);
       if (name === './src/core/six-photo-backups') return {photoQuoteFallback: requested => {
         backupCalls.push(Array.from(requested)); return backup(requested, control);
       }};
@@ -468,6 +470,87 @@ test('重点监控只保留最近128批且无返回不计成功',async()=>{
  assert.deepEqual([r.batches,r.requested,r.inWindow,r.noRow,r.coveragePct,r.consecutiveEmpty],[128,128,0,128,0,128]);
 });
 
+test('重点时效区分实收间隔、重复原时点、复用回执、时间回退和真正零延迟',async()=>{
+ const [a,b]=codes(2);
+ let rows=[];
+ const h=harness({primary:async()=>rows,secondary:async()=>[]});
+ h.api.setProviderCalendar(()=>true);
+ async function monitor(offset,sourceOffset,receiptOffset=offset){
+  h.set(start+offset);
+  rows=[quote(a,start+sourceOffset,{receivedAt:start+receiptOffset,price:71.23,name:'private-stock'}),quote(b,start+offset)];
+  await h.api.fetchBatchSnapshot([a,b],{monitor:true});
+ }
+ await monitor(0,0);
+ await monitor(5000,4000);
+ await monitor(15000,4000);
+ await monitor(16000,4000,15000);
+ await monitor(17000,3000);
+ const receipt=h.api.backoffStats().focusQuotes;
+ const t=receipt.eastmoney.timing;
+ assert.deepEqual(plain(t),{
+  eligible:10,outsideSession:0,unverified:0,reusedReceipt:1,abnormalOrder:1,received5To10:4,sourceRepeated:1,
+  advancedReceived5To10:3,receivedGapMs:{count:6,min:1000,max:10000},sourceAdvanceMs:{count:5,min:1000,max:10000},
+  receiveDelayMs:{count:5,min:0,max:1000},withoutPrevious:2
+ });
+ assert.equal(receipt.tencent.timing.receivedGapMs.count,0);
+ assert.doesNotMatch(JSON.stringify(receipt),/000001|000002|71\.23|private-stock/);
+});
+
+test('重点时效不会跨无样本批、源切换、午休、交易日或未知日历配对',async()=>{
+ const [a]=codes(1), morning=Date.parse('2026-11-13T11:29:58+08:00'), afternoon=Date.parse('2026-11-13T13:00:02+08:00');
+ let route='eastmoney';
+ const h=harness({now:morning,primary:async(ids,c)=>route==='eastmoney'?[quote(a,c.now())]:[],
+  secondary:async(ids,c)=>route==='tencent'?[quote(a,c.now(),{quoteSource:'tencent'})]:[]});
+ h.api.setProviderCalendar(day=>day==='2026-11-13'||day==='2026-11-16');
+ async function monitor(at,provider='eastmoney',ids=[a]){
+  route=provider;h.set(at);
+  await h.api.fetchBatchSnapshot(ids,{monitor:true});
+ }
+ await monitor(morning);await monitor(afternoon);
+ await monitor(afternoon+5000,'tencent');await monitor(afternoon+10000);
+ await monitor(afternoon+15000,'unavailable');await monitor(afternoon+20000);
+ await monitor(afternoon+25000,'eastmoney',[]);await monitor(afternoon+30000);
+ await monitor(Date.parse('2026-11-16T13:00:02+08:00'));
+ await monitor(Date.parse('2026-11-17T13:00:02+08:00'));
+ await monitor(Date.parse('2026-11-17T13:00:07+08:00'));
+ const report=h.api.backoffStats().focusQuotes;
+ assert.equal(report.eastmoney.timing.receivedGapMs.count,0);
+ assert.equal(report.eastmoney.timing.withoutPrevious,6);
+ assert.equal(report.eastmoney.timing.outsideSession,2);
+ assert.equal(report.tencent.timing.withoutPrevious,1);
+});
+
+test('重点时效排除矛盾、未核、撤下、过期、未来时点和拒发，保留原各批结果',async()=>{
+ const [a,b,c,d,e,f]=codes(6);
+ const h=harness({primary:async(ids,clock)=>{
+  const now=clock.now();
+  if(now!==start)throw Object.assign(Error('refused'),{code:'MARKET_RESTRICTED',rejectedBeforeStart:true});
+  return [quote(a,now,{quoteStatus:'unknown'}),quote(b,now,{retracted:true}),quote(c,now-15001,{receivedAt:now}),
+   quote(d,now+1,{receivedAt:now}),quote(e,now),quote(e,now,{price:11}),quote(f,now)];
+ },secondary:async()=>[]});
+ h.api.setProviderCalendar(()=>true);
+ await h.api.fetchBatchSnapshot([a,b,c,d,e,f],{monitor:true});
+ h.advance(5000);
+ await assert.rejects(h.api.fetchBatchSnapshot([a,b,c,d,e,f],{monitor:true}),{code:'MARKET_RESTRICTED'});
+ const q=h.api.backoffStats().focusQuotes.eastmoney;
+ assert.deepEqual([q.notDispatched,q.conflict,q.staleAtReceipt,q.invalid],[6,1,1,1]);
+ assert.deepEqual([q.timing.unverified,q.timing.eligible,q.timing.withoutPrevious,q.timing.receivedGapMs.count],[2,1,1,0]);
+ assert.deepEqual(plain(q.timing.receiveDelayMs),{count:0,min:null,max:null});
+});
+
+test('重点时效的成对样本两端都须位于 128 批窗口内',async()=>{
+ const [a]=codes(1);
+ const h=harness({primary:async(ids,c)=>[quote(a,c.now())]});
+ h.api.setProviderCalendar(()=>true);
+ for(let i=0;i<129;i++){
+  h.set(start+5000*i);
+  await h.api.fetchBatchSnapshot([a],{monitor:true});
+ }
+ const q=h.api.backoffStats().focusQuotes.eastmoney;
+ assert.deepEqual([q.batches,q.timing.receivedGapMs.count,q.timing.advancedReceived5To10,q.timing.withoutPrevious],[128,127,127,1]);
+ assert.deepEqual(plain(q.timing.receiveDelayMs),{count:127,min:0,max:0});
+});
+
 test('an unresolved primary conflict blocks older and equal backup ticks including research fallback',async()=>{
  for(const monitor of [true,false]){
   const [a,b,c,d]=codes(4),rejected=new Map();
@@ -659,4 +742,13 @@ test('source warnings preserve failure class and size without disclosing watched
  const log=JSON.stringify(h.warnings);
  assert.doesNotMatch(log,/000005|000006|private-transport-detail/);
  assert.match(log,/egress/);assert.match(log,/本批2只/);
+});
+
+test('private-only quotes are not counted in the shared focus diagnostics',async()=>{
+ const [a,b]=codes(2),h=harness({primary:async ids=>ids.map(c=>quote(c,start)),secondary:async()=>[]});
+ const rows=await h.api.fetchBatchSnapshot([a,b],{monitor:true,privateOnly:[b]});
+ assert.equal(rows.length,2);
+ const q=h.api.backoffStats().focusQuotes;
+ assert.equal(q.eastmoney.requested,1);assert.equal(q.eastmoney.inWindow,1);
+ assert.equal(JSON.stringify(q).includes(b),false);
 });

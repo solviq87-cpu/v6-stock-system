@@ -212,6 +212,35 @@ async function diagnostics(host,signal){
       (coverage!==q.coveragePct&&!(legacy&&coverage===null&&q.coveragePct===0)))
     return label+'<p>时点或分母不一致，暂不显示覆盖率。</p>';
    const rate=n=>auditable>0?num(Math.round(10000*n/q.requested)/100,'%'):'未知';
+   const timing=()=>{
+    const t=q.timing;
+    const label='<h4>重点股收件时效</h4>';
+    if(t==null)return label+'<p>回执未提供收件时效样本。</p>';
+    const range=(r,min,max)=>r&&count(r.count)&&(r.count===0?r.min===null&&r.max===null:
+     count(r.min)&&count(r.max)&&r.min>=min&&r.min<=r.max&&r.max<=max);
+    const gap=t.receivedGapMs,advance=t.sourceAdvanceMs,delay=t.receiveDelayMs;
+    if(![t.eligible,t.outsideSession,t.unverified,t.withoutPrevious,t.reusedReceipt,t.abnormalOrder,
+       t.received5To10,t.sourceRepeated,t.advancedReceived5To10].every(count)||
+       !range(gap,1,86400000)||!range(advance,1,86400000)||!range(delay,0,15000)||
+       t.eligible+t.outsideSession+t.unverified!==q.inWindow||
+       t.withoutPrevious+t.reusedReceipt+t.abnormalOrder+gap.count!==t.eligible||
+       t.sourceRepeated+advance.count!==gap.count||advance.count!==delay.count||
+       t.received5To10>gap.count||t.advancedReceived5To10>Math.min(t.received5To10,advance.count)||
+       t.received5To10-t.advancedReceived5To10>t.sourceRepeated||
+       (t.received5To10>0&&(gap.max<5000||gap.min>10000))||
+       (gap.count>0&&gap.min>=5000&&gap.max<=10000&&t.received5To10!==gap.count)||
+       (t.received5To10>0&&t.received5To10===gap.count&&(gap.min<5000||gap.max>10000)))
+     return label+'<p>收件时效样本不一致，读数待核。</p>';
+    const show=r=>r.count===0?'未知':r.min===r.max?num(r.min,' 毫秒'):num(r.min)+'–'+num(r.max,' 毫秒');
+    return label+kv([['定向时段有效股次',num(t.eligible)],['时段未核或不符',num(t.outsideSession)],
+     ['其他时效证据未核',num(t.unverified)],['缺前一批同股同源样本',num(t.withoutPrevious)],
+     ['重用同一收件回执',num(t.reusedReceipt)],['时点逆序或矛盾',num(t.abnormalOrder)],
+     ['实收间隔样本',num(gap.count)],['实收间隔',show(gap)],['实收间隔 5–10 秒',gap.count?num(t.received5To10):'未知'],
+     ['源时间重复',gap.count?num(t.sourceRepeated):'未知'],['源时间推进',gap.count?num(advance.count):'未知'],
+     ['源时间推进间隔',show(advance)],['5–10 秒内且源时间推进',gap.count?num(t.advancedReceived5To10):'未知'],
+     ['推进样本接收延迟',show(delay)]])+
+     '<p>按连续竞价相邻批次的同股同源原始回执统计。重复源时间可核对收件间隔。接收延迟为本次收件减源时间，仅统计源时间推进样本。以上读数用于采样核对，业务时效待实证。</p>';
+   };
    return label+kv([['最后发布核对',stamp(q.asOf)],['逻辑批次',num(q.batches)],['逻辑请求股次',num(q.requested)],['可核对股次',num(auditable)],
     ['发布时窗内股次',num(q.inWindow)],['15 秒时窗覆盖',num(coverage,'%')],['到达已过期',num(q.staleAtReceipt)],
     ['汇总等待过期',num(q.expiredWaiting)],['过期占比',rate(q.expiredWaiting+q.staleAtReceipt)],['因争议拦下股次',num(q.conflict)],
@@ -219,7 +248,7 @@ async function diagnostics(host,signal){
     ['缺行',num(q.noRow)],['请求不可用股次',num(q.unavailable)],['未派发股次',num(legacy?null:notDispatched)],['已返回但受限撤下股次',num(legacy?null:withheld)],
     ['连续无时窗内报价批次（含不可用）',num(q.consecutiveEmpty)],['连续不可核批次',num(legacy?null:consecutiveUnavailable)]])+
     (auditable===0?'<p>本窗口未取得可核对的来源回执，覆盖、过期和争议拦下占比均未知。</p>':'')+
-    '<p>比例以该来源全部逻辑请求股次为分母。腾讯仅补东财缺口，两者的样本和批次窗各自独立。比较来源表现须用同一批次和股票样本。时窗内仍需按具体用途核验。</p>';
+    '<p>比例以该来源全部逻辑请求股次为分母。腾讯仅补东财缺口，两者的样本和批次窗各自独立。比较来源表现须用同一批次和股票样本。时窗内仍需按具体用途核验。</p>'+timing();
   };
   const breaker=c=>!c?'未知':c.probing?'正在试读':c.resumeAt==null?'未熔断':
    !Number.isSafeInteger(d.at)?'时点未知':d.at<c.resumeAt?'暂停请求':'等待下一次普通请求试读';
@@ -292,7 +321,7 @@ async function receiverStatus(host,ctx){
  const moves=document.createElement('details');
  moves.id='moveOrigins';
  moves.innerHTML='<summary>重点股涨速与原始异动来源</summary>'+
-  '<p>以下是服务端用同源报价计算的近一分钟涨速，仅展示已读快照。5 秒为重点股监控目标，尚缺盘中连续采样证据。</p>'+
+  '<p>以下是服务端用同源报价计算的近一分钟涨速，仅展示已读快照。重点股定向采集目标为 5–10 秒，计划按 5 秒调度。达标须核对实际采集间隔和来源更新时间，尚缺盘中连续采样证据。实时判断、风控、信号与通知采用 15 秒报价时效门槛。</p>'+
   '<p>原始盘口异动、板块异动均未取得可核实的事件回执。无法确认事件数量，本地涨速不计入原始事件。</p>';
  try{
   // The existing risk view consumes the role-filtered state. Do not promote
@@ -1160,7 +1189,7 @@ function overview(){
  const l=state.exchangeListing,q=l?.quotes;
  if(!q)return card('市场范围待核','当日名册或同日快照未就绪，不能计算全市场覆盖率。','仍可搜索带日期的个股或查看历史复盘。','span12');
  const vals=[['名册',l.listed],['同日报价',q.dated],['涨',q.rising,'up'],['跌',q.falling,'down'],['平',q.flat],['未判',q.changeUnknown],['冲突',q.conflict],['读取时 15 秒内',q.within15s]];
- return '<section class="market-strip span12"><div class="ms-head"><b>'+text(l.day)+'　交易所名册</b>采集结束 '+stamp(q.batchAt)+'　核对 '+stamp(q.evaluatedAt)+'</div><div class="ms-grid">'+vals.map(([name,n,c])=>'<div class="ms-cell"><div class="ms-name">'+name+'</div><div class="ms-val '+(c||'')+'">'+num(n)+'</div></div>').join('')+'</div><p class="hint">同日报价含过期记录。冲突数仅反映该名册比对。时点在窗口内也不代表授权或独立价格验证通过。</p></section>';
+ return '<section class="market-strip span12"><div class="ms-head"><b>'+text(l.day)+'　交易所名册</b>采集结束 '+stamp(q.batchAt)+'　核对 '+stamp(q.evaluatedAt)+'</div><div class="ms-grid">'+vals.map(([name,n,c])=>'<div class="ms-cell"><div class="ms-name">'+name+'</div><div class="ms-val '+(c||'')+'">'+num(n)+'</div></div>').join('')+'</div><p class="hint">同日报价含过期记录。冲突数仅反映该名册比对。全市场 15 秒内股数仅供时差诊断，授权与独立价格验证须另核。</p></section>';
 }
 // The server calendar, retained data date and dashboard collection time
 // have independent meanings. None of these is an individual quote timestamp.
@@ -1200,8 +1229,9 @@ function render(){
  if(cur==='twin')body+=card('来源监测','独立区分传输、原始时点和业务质量','<div id="runtimeDiag"></div>','span12');
  body+=panelMarkup();
  const clockNote=['command','market','radar'].includes(cur)?'<br><span id="snapshotReadout">'+snapshotReadout(state)+'</span>':'';
+ const cadenceNote=cur==='command'?'<br><span id="cadenceReadout">'+cadenceReadout(state)+'</span>':'';
  const evidenceLink=cur==='command'?' <button class="btn ghost sm" id="inspectDiag">核对诊断时点与来源</button>':'';
- main.innerHTML=head(page,'绯曜 FAYO · 北京时间 · 只读，不执行交易和发送'+clockNote+evidenceLink)+'<div class="grid">'+body+'</div>';
+ main.innerHTML=head(page,'绯曜 FAYO · 北京时间 · 只读，不执行交易和发送'+clockNote+cadenceNote+evidenceLink)+'<div class="grid">'+body+'</div>';
  if(cur==='command')$('#inspectDiag').onclick=()=>{
   go('twin');
   $('#runtimeDiag')?.scrollIntoView({block:'start'});
@@ -1635,10 +1665,35 @@ function draw(){
 window.addEventListener('resize',draw);
 document.addEventListener('fullscreenchange',draw);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeKlineFull();closeSearch();closeSheet()}});
+function cadenceReadout(s,detail=false){
+ const a=s.marketAcquisition,c=a?.cadence;
+ const policy='全市场 10 分钟一轮 · 重点股定向采集目标 5–10 秒（计划按 5 秒调度） · 15 秒为实时判断、风控、信号与通知的报价时效门槛';
+ const verified=a?.snapshotVersion&&stamp(a.publishedAt).slice(0,10)===s.marketClock.day&&
+  (!Number.isSafeInteger(s.now)||a.publishedAt<=s.now)&&c?.baseMs===600000&&c.focusMs===5000&&
+  c.focusMaxGapMs===10000&&c.instantMaxAgeMs===15000;
+ const configured=verified?'本批配置已记录':'运行配置未核';
+ if(!detail)return '分层采集 · '+configured+' · '+policy+(verified?' · 回执发布 '+stamp(a.publishedAt):'');
+ const count=n=>Number.isSafeInteger(n)&&n>=0;
+ const elapsed=verified&&Number.isSafeInteger(a.startedAt)&&a.startedAt>0&&count(c.elapsedMs)&&
+  c.elapsedMs===a.publishedAt-a.startedAt?c.elapsedMs:null;
+ const gap=verified&&count(c.publicationGapMs)?c.publicationGapMs:null;
+ const missing=verified&&count(c.missing)?c.missing:null;
+ const budget=elapsed!==null&&c.withinBudget===(elapsed<=c.baseMs)?(c.withinBudget?'在 10 分钟内':'超过 10 分钟'):'未核';
+ const f=a?.baseInputs,haveInputs=verified&&count(f?.sameRound)&&f.sameRound<=a.listings?.expected&&
+   count(f.complete)&&count(f.missingSpeed)&&f.missingSpeed+f.complete<=f.sameRound;
+ const roster=verified&&c.rosterComplete===false?'不完整':verified&&c.rosterComplete===true&&missing===0?'完整':'未核';
+ return '<h3>分层采集</h3><p class="hint">'+configured+' · '+policy+'。</p>'+
+  (verified?kv([['本轮开始至发布',num(elapsed,' 毫秒')],['本轮耗时核对',budget],
+   ['相邻发布间隔（同一连续竞价时段及名册）',num(gap,' 毫秒')+(gap!==null&&gap>c.baseMs?' · 超过 10 分钟':'')],
+   ['名册覆盖',roster],['本轮名册缺码',num(missing)],['本轮有同日报价',num(haveInputs?f.sameRound:null)],
+   ['原异动初筛五字段齐备',num(haveInputs?f.complete:null)],['缺来源涨速',num(haveInputs?f.missingSpeed:null)]])+'<p class="hint">依据 /api/state 的全市场发布回执。涨幅、涨速、换手率、成交额、流通市值逐股核对。缺项不计未命中，字段齐备仍须核实用途与时效。</p>':'')+
+  '<p class="hint">按轮核对名册覆盖。两轮扫描之间及未覆盖股票会有盲区。重点股达标须核对实际请求间隔及来源更新时间。原始盘口异动、板块异动未核实。全市场 15 秒覆盖仅作历史批次诊断。</p>';
+}
 function acquisitionPanel(){
  const a=state.marketAcquisition;
+ const cadence=cadenceReadout(state,true);
  if(!a||!a.snapshotVersion||stamp(a.publishedAt).slice(0,10)!==state.marketClock.day)
-  return card('全市场分批回执','未取得本交易日对应版本的发布回执','无法核算主备救回、时效及六形态命中。名册报价数不能代替有效覆盖。','span12');
+  return card('全市场分批回执','未取得本交易日对应版本的发布回执',cadence+'<p>无法核算主备救回、时效及六形态命中。名册报价数不能代替有效覆盖。</p>','span12');
  const l=a.listings,c=a.sourceComparison,q=a.rosterQuality;
  const session=a.captureSession;
  const windows={'pre-market':'盘前','pre-open-or-auction-window':'开盘前或竞价时段',
@@ -1661,7 +1716,7 @@ function acquisitionPanel(){
   .map(window=>Object.hasOwn(windows,window)?windows[window]:'未核').join(' → ')],
   ['发布时同一连续时段内且符合 15 秒及基础字段',sessionCount(session?.sameSessionFresh)],
   ['同一连续时段腾讯补回（仅时效与基础字段）',sessionCount(session?.backupInSession)]])+
-  '<p class="hint">这两项仅核对时段、原始报价时点和基础字段。盘中覆盖签收与独立价格校验仍需各自的证据。</p>';
+  '<p class="hint">这两项仅作时段、原始报价时点和基础字段诊断。全市场覆盖按轮核对名册，独立价格校验须另核。</p>';
  const current=state.exchangeListing;
  const sameRoster=!!(l&&a.rosterSha256&&current?.sha256===a.rosterSha256&&current.day===l.day&&
   current.listed===l.expected&&current.receivedAt===l.receivedAt);
@@ -1703,7 +1758,8 @@ function acquisitionPanel(){
    kv([['批次开始',instant(t.startedAt)],['请求结束',instant(t.attemptEndedAt)],['原响应记录数',num(t.sourceRows)],['原报价范围',instant(t.firstQuoteAt)+' 至 '+instant(t.lastQuoteAt)],['收到',instant(t.receivedAt)],
        ['进入计算队列',instant(t.enqueuedAt)],['开始处理',instant(t.workStartedAt)],['计算排队耗时',elapsed(t.enqueuedAt,t.workStartedAt)],
        ['日线开始读取',instant(t.historyStartedAt)],['日线读取组数',num(t.historyGroups)],['末组日线返回',instant(t.historyCompletedAt)],
-       ['策略首次读取',instant(t.strategyReadAt)],['首次判定（含初筛排除）',instant(t.firstDecisionAt)],['首条有日线的判定',instant(t.firstHistoryDecisionAt)],
+       ['批内初筛状态',({inactive:'本轮未启用批内判定',pending:'未取得读取证据','quote-blocked':'报价用途或时效未通过',read:'已有策略读取时点',failed:'计算异常'})[t.screening]||'未记录'],
+       ['开始处理时报价门禁通过',num(t.admittedAtRead)],['策略首次读取',instant(t.strategyReadAt)],['首次判定（含初筛排除）',instant(t.firstDecisionAt)],['首条有日线的判定',instant(t.firstHistoryDecisionAt)],
        ['开始读日线至首条有日线的判定',elapsed(t.historyStartedAt,t.firstHistoryDecisionAt)],['首条有日线的判定与末组返回相比',historyLead(t)],
        ['计算结束',instant(t.completedAt)],
        ['本批末笔收到至策略首次读取',elapsed(t.receivedAt,t.strategyReadAt)],
@@ -1727,7 +1783,7 @@ function acquisitionPanel(){
  const grid='<h3>批次接收</h3>'+kv([['进入计算的批次',num(a.batches)],['接收条数',num(a.received)],['不同代码',num(a.distinct)],['重复代码',num(a.duplicateCodes)],
   ['发布批次名册摘要',text(a.rosterSha256||'未记录')],['本批名册收到时间',stamp(l?.receivedAt)],['与当前名册核对',rosterMatch],
   ['名册应有',num(l?.expected)],['名册匹配',num(l?.covered)],['名册缺失',num(l?.missing)]])+
-  '<h3>快照发布 · 时差诊断</h3>'+kv([['名册内报价距发布 15 秒内',num(a.listingWithinWindow)],
+  '<h3>快照发布 · 历史时差诊断</h3>'+kv([['名册内报价距发布 15 秒内',num(a.listingWithinWindow)],
   ['发布时已过期',num(a.staleAtPublication)],['接收即过期（含传输）',num(a.expiry?.beforeReceipt)],['等待后过期',num(a.expiry?.afterReceipt)],
   ['过期原因未知',num(a.expiry?.unclassified)],['时效未知',num(a.unknownAtPublication)]]);
  const patterns=Array.isArray(a.patterns)?a.patterns:null;
@@ -1737,7 +1793,7 @@ function acquisitionPanel(){
   a.primarySkipped==='not-dispatched'?'东财首批请求未发出，暂停期或排队限制不代表本轮收到供应商应答。无法核算主源缺码或独立补回。':
   c?.outcome==='failed'&&!c.returned?'东财本轮请求失败，缺少可供对照的东财报价，无法独立校价。':'本回执未提供独立校价证据。';
  return card('全市场分批回执','快照 '+text(a.snapshotVersion)+' · 开始 '+stamp(a.startedAt)+' · 发布 '+stamp(a.publishedAt),
-  sessionPanel+'<p class="hint">'+independent+'</p>'+previousPanel+grid+quality+
+  cadence+sessionPanel+'<p class="hint">'+independent+'</p>'+previousPanel+grid+quality+
   '<h3>同一名册 · 东财主源与腾讯补读的时差诊断</h3>'+(c?kv([
    ['东财本轮状态',outcomes[c.outcome]||'未记录'],['东财本轮耗时',num(c.durationMs,' 毫秒')],['东财缺码',num(c.absent)],['东财有记录但不可用',num(c.primaryUnusable)],
    ['其中重复代码',num(c.duplicatePrimary)],['东财取回时符合时差',num(c.primaryFresh)],['东财名册外',num(c.outside)],
@@ -1804,6 +1860,8 @@ async function poll(){
     const template=document.createElement('template');template.innerHTML=overview();
     $('.market-strip').replaceWith(template.content);
    }
+   const cadence=$('#cadenceReadout');
+   if(cadence)cadence.textContent=cadenceReadout(state);
    notice('');
   }else notice(changed?'服务器快照有更新。为保留当前证据，请返回指挥中心核对新时点。':'');
  }catch{if(turn===refreshTurn)notice('暂时无法核对行情 · 当前内容保留原始时点，等待恢复')}

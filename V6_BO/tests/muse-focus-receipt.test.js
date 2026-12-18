@@ -93,6 +93,45 @@ test('focus receipt rejects unreconciled counts, timestamps and the cross-source
  }
 });
 
+test('focus timing displays per-source receipt intervals, source advance and real zero delay',async()=>{
+ const timing={eligible:3,outsideSession:0,unverified:0,withoutPrevious:1,reusedReceipt:0,abnormalOrder:0,
+  received5To10:2,sourceRepeated:1,advancedReceived5To10:1,
+  receivedGapMs:{count:2,min:5000,max:10000},sourceAdvanceMs:{count:1,min:5000,max:5000},receiveDelayMs:{count:1,min:0,max:0}};
+ const html=await render({eastmoney:{...observation,timing:{...timing,code:'private-symbol',price:123.456}},tencent:observation});
+ const primary=source(html,'eastmoney'),backup=source(html,'tencent');
+ assert.equal(value(primary,'实收间隔'),'5,000–10,000 毫秒');
+ assert.equal(value(primary,'实收间隔 5–10 秒'),'2');
+ assert.equal(value(primary,'5–10 秒内且源时间推进'),'1');
+ assert.equal(value(primary,'源时间重复'),'1');
+ assert.equal(value(primary,'源时间推进间隔'),'5,000 毫秒');
+ assert.equal(value(primary,'推进样本接收延迟'),'0 毫秒');
+ assert.match(primary,/业务时效待实证/);
+ assert.match(backup,/回执未提供收件时效样本/);
+ assert.doesNotMatch(html,/private-symbol|123\.456/);
+});
+
+test('focus timing separates no pairs, zero advances with measured pairs, and invalid aggregates',async()=>{
+ const missing={count:0,min:null,max:null};
+ const timing={eligible:1,outsideSession:1,unverified:1,withoutPrevious:1,reusedReceipt:0,abnormalOrder:0,
+  received5To10:0,sourceRepeated:0,advancedReceived5To10:0,receivedGapMs:missing,sourceAdvanceMs:missing,receiveDelayMs:missing};
+ const content=async t=>source(await render({eastmoney:{...observation,timing:t}}),'eastmoney');
+ const absent=await content(timing);
+ assert.equal(value(absent,'实收间隔样本'),'0');
+ assert.equal(value(absent,'实收间隔 5–10 秒'),'未知');
+ assert.equal(value(absent,'源时间推进'),'未知');
+ assert.equal(value(absent,'推进样本接收延迟'),'未知');
+ const repeated=await content({...timing,withoutPrevious:0,sourceRepeated:1,received5To10:1,receivedGapMs:{count:1,min:5000,max:5000}});
+ assert.equal(value(repeated,'源时间推进'),'0');
+ assert.equal(value(repeated,'5–10 秒内且源时间推进'),'0');
+ assert.equal(value(repeated,'推进样本接收延迟'),'未知');
+ for(const patch of [{received5To10:1},{withoutPrevious:0},{receiveDelayMs:{count:0,min:0,max:0}},
+  {advancedReceived5To10:1},{sourceAdvanceMs:{count:1,min:0,max:0}}]){
+  const invalid=await content({...timing,...patch});
+  assert.match(invalid,/收件时效样本不一致/);
+  assert.doesNotMatch(invalid,/推进样本接收延迟/);
+ }
+});
+
 test('diagnostic timestamp must belong to that receipt and false is not a delivery confirmation',async()=>{
  const ts=new Date(at).toISOString();
  const text=await render({},{notificationArchive:{receiverDeliveryCertified:false}});

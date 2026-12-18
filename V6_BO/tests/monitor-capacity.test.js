@@ -28,7 +28,7 @@ function monitor(n, respond = requested => requested.map(code => ({ code, price:
   // Close the original try block and tracing callback without executing the
   // later signal/account/notification code; keep the real collection prefix.
   vm.runInContext(source.slice(a, b) + '\n} finally { strategies.end(); S.loop.running = false; } }); }', c);
-  return { c, requests, ingested, watch, run: () => c.tick() };
+  return { c, requests, ingested, watch, observations: vm.runInContext('_radarPublicObservations', c), run: () => c.tick() };
 }
 
 test('normal monitoring keeps pool-external holdings before candidates and deduplicates across accounts', async () => {
@@ -64,6 +64,55 @@ test('private watch uses spare capacity without entering strategy prices or publ
   assert.equal(h.c.S.fastStockMoves.observed, 3);
   assert.equal(h.c.S.marketFastStockMoves.observed, 1);
   assert.equal(h.c.S.marketFastStockMoves.watchRequested, undefined);
+});
+
+test('real tick requests evidenced public matches and active observations and stops on withdrawal', async () => {
+  const h = monitor(1);
+  h.watch.push('300005');
+  const quote = { price: 10, quoteSource: 'tencent', quoteAt: now - 1000, receivedAt: now, canTrade: true, canNotify: true };
+  const signal = { ...quote, code: '600010', publicMarketDiscovery: true, evidenceArchiveStatus: 'archived',
+    signalId: 'fixture', type: '趋势票', ts: now, qualityEvidence: { canNotify: true } };
+  const observation = { ...quote, code: '600020', publicMarketDiscovery: true, ts: now, matchedStrategies: [{ id: 'trend' }] };
+  h.c.S.signals = [signal, { ...signal, code: '600011', publicMarketDiscovery: false },
+    { ...signal, code: '600012', ts: now + 1 },
+    { ...signal, code: '600013', quoteAt: now - 86401000, receivedAt: now - 86400000, ts: now - 86400000 },
+    { ...signal, code: '600014', watchCondition: { price: 10 } }];
+  const observations = [[observation.code, observation],
+    ['600021', { ...observation, code: '600021', status: 'withdrawn' }],
+    ['600022', { ...observation, code: '600022', quoteAt: now - 15001 }],
+    ['600023', { ...observation, code: '600023', publicMarketDiscovery: false }],
+    ['600024', { ...observation, code: '600024', quoteAt: now - 91001, receivedAt: now - 91000, ts: now - 91000 }]];
+  for (const [code, row] of observations) h.observations.set(code, row);
+  await h.run();
+  assert.deepEqual(h.requests[0], ['600000', '000001', '300005', '600010', '600020']);
+  assert.deepEqual(h.ingested[0], ['600000', '000001', '600010', '600020']);
+  assert.equal(h.c.S.marketFastStockMoves.observed, 3);
+  h.observations.set(signal.code, { ...observation, code: signal.code, retracted: true });
+  await h.run();
+  assert.deepEqual(h.requests[1], ['600000', '000001', '300005', '600020']);
+});
+
+test('the original rotation covers new market candidates and tracked matches under pressure', () => {
+  const { monitorPlan } = require('../src/core/monitor-capacity');
+  const held = { pool: { positions: positions(216) } };
+  const quote = { name: '公开样本', price: 10, quoteSource: 'tencent', quoteAt: now - 1000,
+    receivedAt: now, canTrade: true, canNotify: true };
+  const rows = Array.from({ length: 12 }, (_, i) => ({ ...quote, code: String(601000 + i),
+    pct: 4, speed: 12 - i, turnover: 3, amount: 3e8, floatCap: 40e8 }));
+  const observations = new Map(Array.from({ length: 12 }, (_, i) => {
+    const code = String(602000 + i);
+    return [code, { ...quote, code, publicMarketDiscovery: true, ts: now, matchedStrategies: [{ id: 'trend' }] }];
+  }));
+  let afterCode;
+  const seen = new Set();
+  for (let round = 0; round < 12; round++) {
+    const plan = monitorPlan(held, [], [], 0, [], { rows, now, receivedAt: now, observations, afterCode });
+    assert.equal(plan.codes.length, 220);
+    assert.deepEqual(plan.marketCodes.slice(0, 2), ['602000', '601000']);
+    for (const code of plan.marketCodes) seen.add(code);
+    afterCode = plan.nextDiscoveryCode;
+  }
+  assert.deepEqual([...seen].sort(), [...rows.map(row => row.code), ...observations.keys()]);
 });
 
 test('overflow records an explicit incomplete snapshot and retains original quote ages', async () => {
@@ -233,4 +282,17 @@ test('A27 watch budget refuses malformed, duplicate and over-cap identities whil
  assert.deepEqual(reserved.strategyCodes,['600001']);
  assert.equal(reserved.watchTotal,2);
  assert.equal(reserved.watchRequested,2);
+});
+
+test('real tick gives manual holdings spare seats without public strategy or radar exposure',async()=>{
+ const h=monitor(1);
+ h.c.HD={reserveFocus(used,seats){assert.ok(!used.has('000002'));assert.ok(seats>0);return ['000002'];},
+  async collectFocus(publicCodes,extra,load){
+   const rows=await load([...publicCodes,...extra],extra);
+   return rows.filter(row=>publicCodes.includes(row.code));
+  }};
+ await h.run();
+ assert.deepEqual(h.requests[0],['600000','000001','000002']);
+ assert.deepEqual(h.ingested[0],['600000','000001']);
+ assert.equal(JSON.stringify(h.c.S).includes('"000002"'),false);
 });

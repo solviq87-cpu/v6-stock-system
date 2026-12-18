@@ -568,18 +568,68 @@ module.exports = function createHoldings(dep) {
     } catch {}
     return [];
   }
+  // One bounded rendezvous with the existing focus producer. A private-only
+  // symbol is never handed to a public strategy, chart, radar or watch list.
+  // Keep the 30 s risk evaluation schedule separate from price acquisition.
+  let focusBatch=null,holdingCursor=0;
+  const activeOwner=()=>typeof isReplica==='function'&&isReplica()===false&&
+    typeof dep.isContinuousTrading==='function'&&dep.isContinuousTrading()===true;
+  function reserveFocus(occupied,seats) {
+    if(!activeOwner()||seats<=0)return [];
+    const {isWatchCode}=require('./src/core/fast-stock-watch');
+    const free=[...new Set((HOLD.items||[]).map(h=>h.code).filter(c=>isWatchCode(c)&&!occupied.has(c)))].sort();
+    if(free.length<=seats){holdingCursor=0;return free;}
+    const at=holdingCursor%free.length;
+    holdingCursor=(at+seats)%free.length;
+    return [...free.slice(at),...free.slice(0,at)].slice(0,seats);
+  }
+  async function collectFocus(publicCodes,extra,load) {
+    if(!activeOwner()||!HOLD.items?.length)return load(publicCodes,[]);
+    const owned=new Set(HOLD.items.map(h=>h.code));
+    const publicSet=new Set(publicCodes);
+    const hidden=extra.filter(c=>owned.has(c)&&!publicSet.has(c));
+    const requested=[...publicCodes,...hidden],covered=new Set(requested.filter(c=>owned.has(c)));
+    if(!covered.size)return load(publicCodes,[]);
+    const at=_nowDate().getTime(),gen=_gen;
+    const pending=Promise.resolve().then(()=>load(requested,hidden));
+    const receipt=focusBatch={at,gen,covered,pending:pending.then(rows=>{
+      const result=new Map();
+      for(const q of rows||[])if(covered.has(q?.code))result.set(q.code,result.has(q.code)?null:{...q});
+      return result;
+    },()=>new Map())};
+    try{
+      const rows=await pending;
+      return hidden.length?rows.filter(row=>publicSet.has(row?.code)):rows;
+    }finally{
+      receipt.at=_nowDate().getTime();
+      if(gen!==_gen&&focusBatch===receipt)focusBatch=null;
+    }
+  }
   async function quotes(codes) {
     const out = new Map();
     if (!codes.length) return out;
-    try {
-      const snaps = await em.fetchBatchSnapshot(codes);
-      for (const s of snaps || []) if (s && s.code) out.set(s.code, s);
+    const receipt=focusBatch,now=_nowDate().getTime();
+    const windowMs=require('./src/core/refresh-cadence').REFRESH_LAYERS.focus.producerMs;
+    const gaps=new Set();
+    if(receipt&&receipt.gen===_gen&&activeOwner()&&now>=receipt.at&&now-receipt.at<windowMs){
+      const shared=await receipt.pending;
+      if(receipt.gen===_gen&&activeOwner())for(const c of codes){
+        if(!receipt.covered.has(c))continue;
+        const q=shared.get(c);
+        if(q&&quoteUseEligibility(q,_nowDate().getTime()).canNotify)out.set(c,{...q});
+        else gaps.add(c); // Do not overwrite a disputed/absent focus tick with an old base price.
+      }
+    }
+    const pending=codes.filter(c=>!out.has(c)&&!gaps.has(c));
+    if(pending.length)try {
+      const snaps = await em.fetchBatchSnapshot(pending);
+      for (const s of snaps || []) if (s && pending.includes(s.code)) out.set(s.code, {...s});
     } catch {}
     const needThs = [...out.keys()].filter(c => {
       const s = out.get(c);
       return !s || !s.price || (s.mainInflow == null && s.mainPct == null);
     });
-    const miss = codes.filter(c => !out.has(c));
+    const miss = pending.filter(c => !out.has(c));
     const thsCodes = [...new Set([...needThs, ...miss])].slice(0, 60);
     if (thsCodes.length) {
       try {
@@ -599,7 +649,7 @@ module.exports = function createHoldings(dep) {
     }
     // 兜底仍有缺口时，用全A快照补齐价格/名称
     for (const c of codes) {
-      if (out.get(c) && out.get(c).price) continue;
+      if (gaps.has(c) || out.get(c)?.price) continue;
       const st = S.stocks.find(s => s.code === c);
       if (st) {const quality=quoteUseEligibility(st,_nowDate().getTime());out.set(c, { ...(out.get(c) || {}),
         ...quoteSnapshotFields(st),code:c,name:st.name,price:st.price,pct:st.pct,
@@ -954,6 +1004,32 @@ module.exports = function createHoldings(dep) {
     }
   }
 
+  // The original observation belongs to this computation only. Never serialize
+  // it or let a newer quote renew a decision made against an older price.
+  const noticeBasis = new WeakMap();
+  function currentBasis(result,x,type,at) {
+    const basis=noticeBasis.get(result),snap=basis?.quotes.get(x.code);
+    if(!basis||basis.gen!==_gen||!snap||snap.code!==x.code||x.valuationOnly||
+       !quoteUseEligibility(snap,at).canNotify)return false;
+    if(type!=='加仓')return true;
+    return basis.complete&&fundsObservationView(snap,at).analysisEligible&&
+      result.items.every(i=>quoteUseEligibility(basis.quotes.get(i.code),at).canNotify);
+  }
+  function mayRearm(result,x,type,at) {
+    if(!currentBasis(result,x,type,at)||x.suspended||!Number.isFinite(x.floatPct))return false;
+    if(type==='止盈')return x.floatPct<=HOLD.takePct;
+    if(type!=='加仓'||x.newsStatus!=='available'||x.aboveMa5==null)return false;
+    const quote=noticeBasis.get(result).quotes.get(x.code);
+    // Missing veto inputs or loss of authority are not a reset of the signal.
+    return Number.isFinite(quote.pct)&&Number.isFinite(quote.mainInflow)&&
+      (x.floatPct<=0||!x.aboveMa5||quote.pct<=0||quote.pct>=5||quote.mainInflow<=0);
+  }
+  function stillEligible(result,fired) {
+    const context=readConfirmedPositionContext(),at=_nowDate().getTime();
+    return fired.every(({x,a})=>!x.muted&&!x.legacyNotificationSuppressed&&
+      !notificationContext(x.code,context).legacyNotificationSuppressed&&currentBasis(result,x,a.type,at));
+  }
+
   async function _computeCore(gen) {
     const items = HOLD.items || [];
     if (!items.length) {
@@ -1070,6 +1146,7 @@ module.exports = function createHoldings(dep) {
       cfg: { stopPct: HOLD.stopPct, reducePct: HOLD.reducePct, takePct: HOLD.takePct, maxPosPct: HOLD.maxPosPct }
     };
     // ⛔ 只有"算的过程中没人改过持仓"才准落缓存（详见 compute 上方 2026-10-06 说明）
+    noticeBasis.set(ret,{gen,complete,quotes:new Map([...q].map(([code,row])=>[code,{...row}]))});
     if (gen == null || gen === _gen) _cache = { t: Date.now(), data: ret };
     return ret;
   }
@@ -1134,6 +1211,14 @@ module.exports = function createHoldings(dep) {
     busy = true;
     try {
       const r = await compute(true);
+      // 无论是否推送都实时刷新面板（手机端能实时看到估值与建议变动）
+      sseSendEdit('holding', {
+        ...DECLARED_RECORD,
+        time: r.time, level: r.level,
+        items: r.items.map(i => ({ code: i.code, name: i.name, level: i.level, acts: (i.acts || []).map(a => a.type) }))
+      });
+      // A closed delivery window cannot consume a once or repetition key.
+      if (!_inDataWindow() || noticeBasis.get(r)?.gen!==_gen) return;
       const confirmedContext=readConfirmedPositionContext();
       const suppressed=x=>x.legacyNotificationSuppressed||notificationContext(x.code,confirmedContext).legacyNotificationSuppressed;
       const now = Date.now();
@@ -1144,16 +1229,25 @@ module.exports = function createHoldings(dep) {
       const _wd = _nowDate().getDay();
       const weekend = (_wd === 0 || _wd === 6);
       const weekendSkip = t => weekend && (t === '止盈' || t === '回撤提醒' || t === '回撤止盈');
-      const curOnce = new Set();
-      for (const x of r.items) { if (x.muted||suppressed(x)) continue; for (const a of (x.acts || [])) if (a.once && !weekendSkip(a.type)) curOnce.add(a.type + ':' + x.code); }
       const previousPushed = new Map(pushed), previousOnce = new Set(oncePushed);
+      const restoreDedupe=()=>{
+        pushed.clear(); for (const [key, value] of previousPushed) pushed.set(key, value);
+        oncePushed.clear(); for (const key of previousOnce) oncePushed.add(key);
+      };
       let _stateDirty = false;
-      for (const k of [...oncePushed]) if (!curOnce.has(k)) { oncePushed.delete(k); _stateDirty = true; }
+      const byCode=new Map(r.items.map(x=>[x.code,x]));
+      for(const key of previousOnce){
+        const [type,code]=key.split(':'),x=byCode.get(code);
+        if(!x||x.muted||(!weekendSkip(type)&&!suppressed(x)&&
+           !(x.acts||[]).some(a=>a.type===type&&a.once)&&mayRearm(r,x,type,_nowDate().getTime()))){
+          oncePushed.delete(key);_stateDirty=true;
+        }
+      }
       for (const x of r.items) {
         if (x.muted||suppressed(x)) continue;   // Keep facts; the confirmed-position monitor owns its external alerts.
         for (const a of (x.acts || [])) {
           if (weekendSkip(a.type)) continue;   // 周末不提醒止盈/回撤
-          if (!pushable(a)) continue;          // quiet=只面板；加仓靠 once 走一次性提醒
+          if (!pushable(a)||!currentBasis(r,x,a.type,_nowDate().getTime())) continue;          // quiet=只面板；加仓靠 once 走一次性提醒
           const key = a.type + ':' + x.code;
           if (a.once) {                          // 到止盈线 / 回撤 3%~5%：只提醒一次
             if (oncePushed.has(key)) continue;
@@ -1165,32 +1259,25 @@ module.exports = function createHoldings(dep) {
           fired.push({ x, a });
         }
       }
-      // 无论是否推送都实时刷新面板（手机端能实时看到估值与建议变动）
-      sseSendEdit('holding', {
-        ...DECLARED_RECORD,
-        time: r.time, level: r.level,
-        items: r.items.map(i => ({ code: i.code, name: i.name, level: i.level, acts: (i.acts || []).map(a => a.type) }))
-      });
       if (_stateDirty && !savePushState()) {
         // No dispatch occurred. Restore the original in-memory dedupe view so
         // a storage recovery can retry this event instead of suppressing it.
-        pushed.clear(); for (const [key, value] of previousPushed) pushed.set(key, value);
-        oncePushed.clear(); for (const key of previousOnce) oncePushed.add(key);
+        restoreDedupe();
         return {ok:false, reason:'holding-notice-state-save-failed', fired:0};
       }
       if (!fired.length) return;
-      // la 轮：盘外不自动打扰 —— A 股价格只在数据窗口（9:15–15:40）内变动，凌晨/深夜的
-      // 「风控警报」用的是上一收盘价，零增量信息、纯属重复轰炸（用户"两天弹了将近20次"）。
-      // 命中的条目本tick已记入去重标记（已落盘）：若标记 30 分钟窗口在开盘前过期，窗口开启
-      // 后会推一次；若仍在窗口内则不再重放 —— 无论哪种，夜间都是零推送。
-      // ⛔ 只闸 watch 的自动推送：上方面板刷新照常，手动「立即盯一次」（checkNow）不受影响。
-      if (!_inDataWindow()) return;
       const hasAddReduce = fired.some(f => f.a.type === '加仓');
       const head = fired.some(f => f.a.type === '止损' || f.a.type === '减仓' || f.a.type === '清仓' || f.a.type === '回撤止盈')
         ? '═══ 🚨 持仓风控警报 · 申报估算 ═══'
         : hasAddReduce ? '═══ ⚖️ 加减仓风险提醒 · 申报估算 ═══'
           : '═══ 📦 持仓盯盘提醒 · 申报估算 ═══';
-      pushAll(head + '\n' + fired.map(riskLine).join('\n') + pushTail(), false, { private: true });
+      const message=head + '\n' + fired.map(riskLine).join('\n') + pushTail();
+      if(!_inDataWindow()||!stillEligible(r,fired)){
+        restoreDedupe();
+        if(!savePushState())return {ok:false,reason:'holding-notice-rollback-failed',fired:0};
+        return {ok:false,reason:'holding-notice-basis-expired',fired:0};
+      }
+      pushAll(message, false, { private: true });
     } catch (e) { console.error('[holdings]', e && e.message); }
     finally { busy = false; }
   }
@@ -1202,12 +1289,14 @@ module.exports = function createHoldings(dep) {
     sseSendEdit('holding', { ...DECLARED_RECORD,time: r.time, level: r.level, items: r.items.map(i => ({ code: i.code, name: i.name, level: i.level, acts: (i.acts || []).map(a => a.type) })) });
     const urgent = [];
     // 手动巡检同样只报 urgent 动作（面板提示类的 quiet 不占手机消息额度）；静音的票跳过
-    for (const x of r.items) { if (x.muted||x.legacyNotificationSuppressed||notificationContext(x.code,confirmedContext).legacyNotificationSuppressed) continue; for (const a of (x.acts || [])) if (pushable(a)) urgent.push({ x, a }); }
+    for (const x of r.items) { if (x.muted||x.legacyNotificationSuppressed||notificationContext(x.code,confirmedContext).legacyNotificationSuppressed) continue; for (const a of (x.acts || [])) if (pushable(a)&&currentBasis(r,x,a.type,_nowDate().getTime())) urgent.push({ x, a }); }
     const hasAddReduce = urgent.some(u => u.a.type === '加仓');
     if (urgent.length) {
       // 是否带金额由私密通道决定（_priv 里判），此处不再写死"一律脱敏"
-      pushAll((hasAddReduce ? '═══ ⚖️ 持仓盯盘 · 手动巡检（加减仓） ═══' : '═══ 📦 持仓盯盘 · 手动巡检 ═══') + '\n'
-        + urgent.map(riskLine).join('\n') + pushTail(), true, { private: true });
+      const message=(hasAddReduce ? '═══ ⚖️ 持仓盯盘 · 手动巡检（加减仓） ═══' : '═══ 📦 持仓盯盘 · 手动巡检 ═══') + '\n'
+        + urgent.map(riskLine).join('\n') + pushTail();
+      if(!stillEligible(r,urgent))return {ok:false,reason:'holding-notice-basis-expired',fired:0,time:r.time};
+      pushAll(message, true, { private: true });
     }
     return { ok: true, fired: urgent.length, time: r.time };
   }
@@ -1218,6 +1307,7 @@ module.exports = function createHoldings(dep) {
     add: addItem, update: updateItem, remove: removeItem, removeMany, clearAll,
     lock: lockItem, setLocked, setMute, setTags, PRESET_TAGS, normTags,
     setCapital, setThresholds, compute, readForDisplay, watch, checkNow, verdict,
+    reserveFocus, collectFocus,
     get raw() { return HOLD; }
   };
 };

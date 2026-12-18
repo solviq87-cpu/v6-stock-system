@@ -29,3 +29,13 @@ test('rule execution receipt readback stays bound to original public batch',()=>
  assert.equal(projectRadarScan({day,now,receipt:{...receipt,received:2},items:[]}).lastBatch.ruleExecution,null);
  assert.equal(projectRadarScan({day:'2026-12-03',now,receipt,items:[]}).lastBatch,null);
 });
+test('a missing source speed cannot be recorded as a negative screening result, real zero can',()=>{
+ for(const speed of [null,undefined,0]){
+  const q={code:'600001',name:'正常股份',quoteAt:now,receivedAt:now,quoteSource:'tencent',canTrade:true,
+    price:12,pct:1,speed,amount:3e8,turnover:5,floatCap:50e8};
+  const checks=createRuleChecks();
+  createOpportunityEvaluator({quotes:[q],now})(q,checks);
+  assert.equal(checks['radar/market-discovery'],speed===0?'checked-no-hit':'not-checked');
+  assert.equal(checks['radar/limit-observation'],'checked-no-hit');
+ }
+});

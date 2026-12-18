@@ -717,7 +717,7 @@ test('persistent transport outage backs off ordinary probes beyond a slow sweep 
  const success=r=>{r.start('node-https');r.response(200);return true;};
  const blocked=e=>isMarketRestrictionError(e)&&e.restrictionOrigin==='transport-circuit';
  for(let i=0;i<3;i++)await assert.rejects(g.run(EM,fail),/transport 503/);
- for(const delay of [30000,30000,60000,120000,240000,300000,300000]){
+ for(const delay of [30000,30000,60000,120000,240000,480000,900000,900000]){
   const c=g.measure(EM).circuit;
   assert.equal(c.recoveryDelay,delay);
   assert.equal(c.resumeAt,clock.now()+delay);
@@ -732,9 +732,9 @@ test('persistent transport outage backs off ordinary probes beyond a slow sweep 
   await assert.rejects(g.run(EM,fail),/transport 503/);
  }
  const c=g.measure(EM).circuit;
- assert.equal(c.recoveryDelay,300000);assert.equal(c.refused,7);
- assert.throws(()=>g.checkResponse(EM,429,{'Retry-After':'600'}),e=>e.status===429);
- await clock.advance(300000);await assert.rejects(g.run(EM,success),e=>e.status===429);
+ assert.equal(c.recoveryDelay,900000);assert.equal(c.refused,8);
+ assert.throws(()=>g.checkResponse(EM,429,{'Retry-After':'1200'}),e=>e.status===429);
+ await clock.advance(900000);await assert.rejects(g.run(EM,success),e=>e.status===429);
  await clock.advance(300000);assert.equal(await g.run(EM,success),true);
  const reset=g.measure(EM).circuit;
  assert.equal(reset.resumeAt,null);assert.equal(reset.recoveryDelay,30000);assert.equal(reset.lastFailureStatus,null);

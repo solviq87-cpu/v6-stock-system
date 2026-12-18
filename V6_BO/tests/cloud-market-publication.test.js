@@ -158,3 +158,25 @@ test('listing supplement honors the current Tencent denial without blocking late
  source=null;await h.c.refreshAllStocks();
  assert.equal(supplements,2);
 });
+
+test('panel and scheduled reads share one completed continuous market slot without acquiring or renewing an old observation',async t=>{
+ const h=harness(t);let n=0,current=now;
+ h.c.abMoveCandidate=()=>false;
+ h.c.marketDisplaySession=()=>({day:'20261130',openDay:true,minute:600});
+ h.c.Date=class extends Date{static now(){return current;}};
+ h.c.em.fetchAllStocks=async()=>{n++;return rows(10+n)};
+ const first=await h.c.refreshAllStocks();
+ const version=h.S.stocksVersion;
+ current+=590000;
+ const next=await h.c.refreshAllStocks();
+ assert.equal(n,1);assert.equal(next,first);assert.equal(h.S.stocksVersion,version);assert.equal(h.S.stocksAt,now);
+ assert.equal(h.c.marketSnapshotRuntime().status().lastAttemptAt,now);
+ current+=10000;
+ await h.c.refreshAllStocks();assert.equal(n,2);
+ current=Date.parse('2026-11-30T11:30:08+08:00');
+ h.c.marketDisplaySession=()=>({openDay:true,minute:690});
+ await assert.rejects(h.c.refreshAllStocks(),/MARKET_BASE_LUNCH/);assert.equal(n,2);
+ current=Date.parse('2026-11-30T13:00:00+08:00');
+ h.c.marketDisplaySession=()=>({openDay:true,minute:780});
+ await h.c.refreshAllStocks();assert.equal(n,3);
+});
