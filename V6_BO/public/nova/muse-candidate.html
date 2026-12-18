@@ -149,6 +149,7 @@ footer{color:#9db4d8;font-size:12px;margin:16px 0}
       <button id="btnCard" type="button">逐卡校验</button>
     </div>
     <div id="outCard"></div>
+    <p class="meta" id="outChain">业务链隔离驱动（市场→池→个股→K线依据）与双端模拟校验见第五批模块；真机待验，不计签收。</p>
   </section>
 
   <footer>
@@ -173,6 +174,7 @@ import { klineFieldView, fourteenEvidenceView } from './muse-wiring-module04.mjs
 import { permissionFor } from './muse-wiring-permissions.mjs';
 import { render423, SEMANTICS_423_IDS } from './muse-semantics-423.mjs';
 import { simulateContract, rt095Status } from './muse-closure-batch3.mjs';
+import { dualViewportSimulation, validateNoEvidenceCard } from './muse-closure-batch5.mjs';
 import { redactText } from './muse-wiring-sensitive.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -663,6 +665,11 @@ $('btnCard').onclick = () => {
   let payload = {};
   try { payload = JSON.parse($('inCardPayload').value || '{}'); }
   catch { $('outCard').innerHTML = '<p class="meta">回包不是合法 JSON，未校验。</p>'; return; }
+  const noEv = validateNoEvidenceCard(id, payload, { role: 'view' });
+  if (noEv.status !== 'not-in-scope') {
+    $('outCard').innerHTML = '<p class="meta">' + esc(id) + ' 状态 ' + esc(noEv.status) +
+      '（无字段契约，仅状态判定，待主工程补契约）</p>'; return;
+  }
   const r = simulateContract(id, payload);
   const rt = rt095Status();
   $('outCard').innerHTML = '<p class="meta">' + esc(id) + ' 状态 ' + esc(r.state) +
@@ -673,6 +680,9 @@ $('btnCard').onclick = () => {
 
 // 初始：解析 hash（pool 须在 22 池白名单内，code 须 6 位数字，否则忽略）
 (async () => {
+  const dv = dualViewportSimulation(document.documentElement.outerHTML);
+  $('outChain').textContent = '双端模拟（390/1440 静态断言）' +
+    (dv.pass ? '通过' : '未通过') + '；真机待验，不计签收。';
   setIdentity();
   drawKline([]);
   const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
