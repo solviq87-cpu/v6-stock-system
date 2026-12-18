@@ -1,15 +1,16 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>绯曜FAYO 前端接线预览（第四批·全卡外壳与证据区）</title>
+<title>绯曜FAYO 前端接线预览（第五批·个股深化与展示区）</title>
 <style>body{margin:0;background:#030816;color:#eef5ff;font-family:PingFang SC,system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:16px}section{background:#0a1329;border:1px solid #2a4472;border-radius:18px;padding:16px;margin:12px 0}button,input,select{background:#0a1329;color:#eef5ff;border:1px solid #2fe0ff;border-radius:10px;padding:10px 14px;min-height:44px}.chip{display:inline-block;border:1px solid #2a4472;border-radius:999px;padding:6px 10px;margin:4px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #2a4472;padding:6px;text-align:left;word-break:break-all}.miss{color:#ffb020}canvas{width:100%;height:260px;background:#030816;border:1px solid #2a4472;border-radius:12px}.twrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{min-width:560px}
 .bottombar{position:sticky;bottom:0;background:#0a1329;border-top:1px solid #2a4472;padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:640px){main{padding:10px 10px 76px}table{font-size:12px}button,input,select{font-size:16px}section{padding:12px}}</style></head>
-<body><main><h1>绯曜FAYO 前端接线预览 · 第四批全卡外壳版</h1>
+<body><main><h1>绯曜FAYO 前端接线预览 · 第五批个股深化版</h1>
 <p>按主工程意见整改：使用现有 client（同源鉴权/身份隔离）、按原卡字段逐项展示（不截断 JSON、不统一显示正常）、K线图表、角色与逐字段时效。缺失显 —，待后台确认路由不虚构字段。身份由现有登录会话提供，本页不造身份。</p>
 <section><h2>C01/C02 原卡字段 · /api/state</h2><button id="b1">查询</button><p id="meta1">未查询</p><div id="o1"></div></section>
-<section><h2>C06 个股K线图表 · /api/kline</h2><input id="code" inputmode="numeric" placeholder="6位代码，如600000"><button id="b3">查询</button><p id="meta3">未查询</p><canvas id="chart" width="1000" height="260"></canvas><div id="o3"></div></section>
+<section><h2>C06 个股K线图表 · /api/kline</h2><input id="code" inputmode="numeric" placeholder="6位代码，如600000"><select id="period"><option value="day">日线</option><option value="week">周线</option><option value="month">月线</option></select><button id="b3">查询</button><span id="hist"></span><div id="ohit"></div><p id="meta3">未查询</p><canvas id="chart" width="1000" height="260"></canvas><div id="o3"></div></section>
 <section><h2>卡片实际接线（只读接口）</h2>
 <select id="cardSel"></select><input id="qkw" placeholder="搜索关键词（C05用）"><input id="qcode" inputmode="numeric" placeholder="6位代码（C06用）"><button id="bq">查询此卡</button>
 <p id="metaq">选卡后点查询：只调用已确认只读接口，写接口与待确认路由不自动调用、不造数据。列表行点代码联动K线。</p><div id="oq"></div></section>
+<section><h2>Radar / 复盘 / 模拟盘 / 持仓风险展示区</h2><button id="bboard">查询已有只读来源</button><p id="metaboard">仅调用已确认只读路由（雷达接收、选股复盘、回测结果、持仓）；模拟盘只读契约待后台确认，缺失如实显示。回测仅读结果，不触发 POST。</p><div id="oboard"></div></section>
 <section><h2>22股票池 / 六大形态</h2><div id="pools"></div><div id="pats"></div></section>
 <section><h2>全部40卡交互外壳</h2><p>选卡展开：只读路由可查询，写/待确认路由显未调用原因；写卡只做偏好与二次确认界面，不自动调用写路由。切换卡片清除旧结果防串卡。</p>
 <select id="shellSel"></select><button id="bshell">展开此卡</button><div id="oshell"></div></section>
@@ -21,7 +22,8 @@
 <script type="module">
 import {POOLS22,PATTERNS6,STATE_LABELS,createLinkage,escapeHtml,formatField,classifyState} from './muse-wiring-batch1.mjs';
 import {registry} from './muse-wiring-registry.mjs';
-import {createClient} from './client.js';
+import {createClient,createLatestReadGuard} from './client.js';
+import {aggregateKline,hitReasons,boardShell} from './muse-wiring-stock.mjs';
 import {bindableCards,executeCardQuery,extractRows,pendingRoutes} from './muse-wiring-cards.mjs';
 import {cardShell,createCardSession,poolBoard,evidenceBoard,confirmWrite,listView} from './muse-wiring-shell.mjs';
 const client=createClient({onUnauthorized:()=>{meta1.textContent='未登录或授权失效（401），请先在正式入口登录';}});
@@ -50,14 +52,31 @@ function drawKline(rows){
   valid.forEach((r,i)=>{const x=i*w+w/2,y=v=>240-((v-lo)/span)*220;ctx.strokeStyle=r.close>=r.open?'#ff4655':'#2bd9a0';ctx.beginPath();ctx.moveTo(x,y(r.high));ctx.lineTo(x,y(r.low));ctx.stroke();ctx.strokeRect(x-w*0.3,y(Math.max(r.open,r.close)),w*0.6,Math.max(1,Math.abs(y(r.open)-y(r.close))));});
   ctx.fillStyle='#eef5ff';ctx.fillText(`${valid[0].date} ~ ${valid[valid.length-1].date} · ${valid.length}根`,10,16);
 }
+const klineGuard=typeof createLatestReadGuard==='function'?createLatestReadGuard():null;
+let klineGen=0; const recentCodes=[];
+function renderHist(){hist.innerHTML=recentCodes.map(c=>`<button data-h="${c}">${c}</button>`).join('');
+ hist.querySelectorAll('button').forEach(b=>b.onclick=()=>{code.value=b.dataset.h;queryKline();});}
 async function queryKline(){
-  const c=code.value.trim(); if(!/^\d{6}$/.test(c)){meta3.textContent='请输入6位股票代码';return;}
-  link.emit('stock:select',{code:c}); meta3.textContent='加载中…';
-  try{ const data=await client.api('/api/kline?code='+encodeURIComponent(c)); const receivedAt=new Date().toISOString();
-    meta3.textContent=`代码=${data?.code??c} · 根数 n=${data?.n??data?.rows?.length??'—'} · hasMore=${data?.hasMore??'—'} · 收件 ${receivedAt} · quoteAt=${data?.dataQuality?.quoteAt??'—（历史日线无实时时点，不冒充实时）'}`;
-    drawKline(data?.rows); o3.innerHTML=fieldTable('C06',{'/api/kline':data},receivedAt);
-  }catch(e){ meta3.textContent=`查询失败：${e?.status||''} ${e?.message||e}`; drawKline([]); o3.innerHTML=''; }
+  const c=code.value.trim(); const per=period.value;
+  if(!/^\d{6}$/.test(c)){klineGen++;klineGuard?.invalidate?.();meta3.textContent='请输入6位股票代码（旧结果已失效）';drawKline([]);o3.innerHTML='';ohit.innerHTML='';return;}
+  const gen=++klineGen; const ticket=klineGuard?.begin?.(c+':'+per);
+  link.emit('stock:select',{code:c}); meta3.textContent='加载中…'; o3.innerHTML=''; ohit.innerHTML='';
+  const stale=()=>gen!==klineGen||code.value.trim()!==c||period.value!==per||(klineGuard&&ticket!==undefined&&!klineGuard.isCurrent?.(ticket));
+  try{ const data=await client.api('/api/kline?code='+encodeURIComponent(c));
+    if(stale())return; // 晚到旧响应不绘制，防串股
+    const receivedAt=new Date().toISOString();
+    const agg=aggregateKline(data?.rows||[],per);
+    meta3.textContent=`代码=${data?.code??c} · 周期=${per} · 日线根数=${data?.rows?.length??'—'} · 聚合后=${agg.rows.length} · 跳过无效行=${agg.skipped} · hasMore=${data?.hasMore??'—'} · 收件 ${receivedAt} · quoteAt=${data?.dataQuality?.quoteAt??'—（历史日线无实时时点）'}`;
+    drawKline(agg.rows); o3.innerHTML=fieldTable('C06',{'/api/kline':data},receivedAt);
+    if(!recentCodes.includes(c)){recentCodes.unshift(c);recentCodes.splice(8);renderHist();}
+    try{const m=await client.api('/api/v6/matches'); if(stale())return;
+      const hits=hitReasons(m).filter(h=>!h.code||h.code===c);
+      ohit.innerHTML='<h3>策略命中原因（/api/v6/matches）</h3>'+(hits.length?hits.map(h=>`<p>${escapeHtml(h.pattern||'—')}：${escapeHtml(h.reason||'—')}</p>`).join(''):'<p class="miss">该股暂无命中记录或接口未返回原因，如实显示不虚构。</p>');
+    }catch(e){if(!stale())ohit.innerHTML='<p class="miss">命中原因查询失败：'+escapeHtml(e?.message||String(e))+'</p>';}
+  }catch(e){ if(stale())return; meta3.textContent=`查询失败：${e?.status||''} ${e?.message||e}`; drawKline([]); o3.innerHTML=''; }
 }
+period.onchange=()=>{if(/^\d{6}$/.test(code.value.trim()))queryKline();};
+code.oninput=()=>{klineGen++;klineGuard?.invalidate?.();};
 b1.onclick=queryState; b3.onclick=queryKline;
 const st=registry.stats(); rstat.textContent=`共${st.cards}卡/${st.routes}路由/${st.fields}字段：已确认${st.confirmed} 部分${st.partial} 待后台${st.pending} 本地${st.local}（正式签收归主工程，本页不签收）`;
 function renderCards(list){cards.innerHTML=list.map(c=>`<button data-id="${c.id}" style="margin:4px">${c.id} ${escapeHtml(c.name)} · ${c.priority} · ${registry.bindingStatus(c.id)}</button>`).join('')||'无匹配卡片';
@@ -88,6 +107,17 @@ bpool.onclick=async()=>{metapool.textContent='查询中…';
  opool.innerHTML='<div class="twrap"><table><tr><th>池</th><th>来源</th><th>状态</th><th>行数</th></tr>'+pb.map(x=>`<tr><td>${escapeHtml(x.pool)}</td><td>${escapeHtml(x.source||'—')}</td><td>${escapeHtml(x.label)}</td><td>${x.rows.length}</td></tr>`).join('')+'</table></div>';
  oev.innerHTML='<h3>六大形态证据（/api/v6/matches）</h3>'+eb.patterns.map(x=>`<p>${escapeHtml(x.name)}：${escapeHtml(x.label)} · 命中行 ${x.rows.length}</p>`).join('')+
  `<p>十四条件：${escapeHtml(eb.conditions.label)}（${escapeHtml(eb.conditions.note)}）</p><p>36规则：${escapeHtml(eb.rules.label)}（${escapeHtml(eb.rules.note)}）</p>`;};
+bboard.onclick=async()=>{metaboard.textContent='查询中…';
+ const defs=[['radar','/api/opportunity-radar/receiver'],['review','/api/decision-center/pick-review'],['review','/api/backtest/result'],['risk','/api/holdings'],['paper',null]];
+ const out=[];
+ for(const [kind,route] of defs){
+   if(!route){out.push(boardShell(kind,null));continue;}
+   try{const d=await client.api(route);const b=boardShell(kind,d);b.route=route;
+     if(route==='/api/backtest/result')b.note='runId='+(d?.runId??'—')+' pending='+(d?.pendingRunId??'—')+' failed='+(d?.failedRunId??'—')+'（仅读结果，未触发回测）';
+     out.push(b);}catch(e){out.push({kind,label:kind,state:'error',rows:[],route,note:'查询失败：'+(e?.message||e)});}
+ }
+ metaboard.textContent='完成：无数据/无契约区显缺失，不造数。';
+ oboard.innerHTML=out.map(b=>`<h3>${escapeHtml(b.label)} ${escapeHtml(b.route||'（待后台只读契约）')} [${escapeHtml(b.state)}] 行数 ${b.rows.length}</h3><p>${escapeHtml(b.note||'')}</p>`+(b.rows.length?'<div class="twrap"><table>'+b.rows.slice(0,20).map(r=>'<tr><td>'+escapeHtml(String(r.code||r.symbol||r.id||''))+'</td><td>'+escapeHtml(String(r.name||r.title||r.reason||''))+'</td><td>'+escapeHtml(String(r.price??r.pct??r.ts??''))+'</td></tr>').join('')+'</table></div>':'')).join('');};
 bnavpool.onclick=()=>bpool.scrollIntoView({behavior:'smooth'});
 bnavcards.onclick=()=>kw.scrollIntoView({behavior:'smooth'});
 kw.oninput=applyFilter; pri.onchange=applyFilter; bst.onchange=applyFilter; applyFilter();

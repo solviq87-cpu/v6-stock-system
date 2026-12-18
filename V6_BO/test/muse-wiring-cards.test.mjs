@@ -4,7 +4,7 @@ import {READ_ONLY_ROUTES,planCardQuery,executeCardQuery,extractRows,pendingRoute
 
 test('只读白名单不含写/敏感路由',()=>{
   for(const p of ['/api/test-push','/api/lock/change','/api/lock/forgot','/api/lock/revoke','/api/holdings/ops']) assert.equal(READ_ONLY_ROUTES.has(p),false,p);
-  assert.equal(READ_ONLY_ROUTES.size,23);
+  assert.equal(READ_ONLY_ROUTES.size,24);
 });
 test('plan参数校验与跳过原因',()=>{
   assert.equal(planCardQuery('C05',{}).skipped[0].reason,'缺少参数:q');
@@ -21,10 +21,10 @@ test('execute逐路由状态/失败不造数据',async()=>{
   assert.equal('/api/diag' in r.payloadByRoute,false);
   assert.ok(r.viewModel.routes.length>=2);
 });
-test('extractRows与pending73/bindable',()=>{
+test('extractRows与pending72/bindable',()=>{
   assert.equal(extractRows([{code:'600000'}]).length,1);
   assert.equal(extractRows({picks:[{code:'000001'}]}).length,1);
   assert.equal(extractRows({a:1}).length,0);
-  assert.equal(pendingRoutes().length,73);
+  assert.equal(pendingRoutes().length,72);
   const b=bindableCards(); assert.ok(b.length>=20); assert.ok(b.find(c=>c.id==='C03').readOnlyRoutes.length===7);
 });

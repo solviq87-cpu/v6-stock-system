@@ -69,10 +69,25 @@ const payloadForRoute = (payloads, route) => {
 const readField = (payload, name) => {
   if (payload == null) return undefined;
   if (Object.prototype.hasOwnProperty.call(payload, name)) return payload[name];
-  return String(name).split(".").reduce(
-    (value, part) => value == null ? undefined : value[part],
-    payload
-  );
+  // 数组路径逐行绑定：rows[].date / items[].hit[].text / items[]
+  // 保留 0 与 null；任一层缺失返回 undefined，空数组返回 []
+  let values = [payload];
+  for (const part of String(name).split(".")) {
+    const isArr = part.endsWith("[]");
+    const key = isArr ? part.slice(0, -2) : part;
+    const next = [];
+    for (const v of values) {
+      if (v == null) return undefined;
+      const child = key ? v[key] : v;
+      if (child === undefined) return undefined;
+      if (isArr) {
+        if (!Array.isArray(child)) return undefined;
+        next.push(...child);
+      } else next.push(child);
+    }
+    values = next;
+  }
+  return String(name).includes("[]") ? values : values[0];
 };
 
 export function createRegistry({ cards = [], fields = [] } = {}) {

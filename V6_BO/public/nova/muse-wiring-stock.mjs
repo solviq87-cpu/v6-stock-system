@@ -1,0 +1,279 @@
+export function readArrayField(payload, path) {
+  if (typeof path !== "string" || !path.trim()) return undefined;
+
+  const tokens = path
+    .split(".")
+    .filter(Boolean)
+    .map((part) => {
+      const array = part.endsWith("[]");
+      return {
+        key: array ? part.slice(0, -2) : part,
+        array
+      };
+    });
+
+  function read(value, index) {
+    if (index >= tokens.length) return value;
+
+    const { key, array } = tokens[index];
+    const next = value == null ? undefined : value[key];
+
+    if (!array) return read(next, index + 1);
+    if (!Array.isArray(next)) return undefined;
+
+    if (index === tokens.length - 1) return next.slice();
+    return next.map((item) => read(item, index + 1));
+  }
+
+  return read(payload, 0);
+}
+
+export function aggregateKline(rows, period) {
+  if (!["day", "week", "month"].includes(period)) {
+    throw new RangeError(`Unsupported period: ${period}`);
+  }
+
+  if (!Array.isArray(rows)) {
+    return { rows: [], skipped: 0 };
+  }
+
+  const parsedRows = [];
+  let skipped = 0;
+
+  rows.forEach((row, index) => {
+    const date = parseDate(row?.date);
+    if (!date) {
+      skipped++;
+      return;
+    }
+    parsedRows.push({ row, date, index });
+  });
+
+  parsedRows.sort(
+    (a, b) => a.date.getTime() - b.date.getTime() || a.index - b.index
+  );
+
+  const groups = new Map();
+
+  for (const item of parsedRows) {
+    const key = periodKey(item.date, period);
+    let group = groups.get(key);
+
+    if (!group) {
+      group = {
+        date: key,
+        values: {
+          open: [],
+          close: [],
+          high: [],
+          low: [],
+          volume: [],
+          amount: []
+        }
+      };
+      groups.set(key, group);
+    }
+
+    for (const field of Object.keys(group.values)) {
+      group.values[field].push(item.row?.[field]);
+    }
+  }
+
+  const result = [];
+
+  for (const group of groups.values()) {
+    const { values } = group;
+
+    result.push({
+      date: group.date,
+      open: validSeries(values.open) ? values.open[0] : null,
+      close: validSeries(values.close)
+        ? values.close[values.close.length - 1]
+        : null,
+      high: validSeries(values.high) ? Math.max(...values.high) : null,
+      low: validSeries(values.low) ? Math.min(...values.low) : null,
+      volume: validSeries(values.volume)
+        ? values.volume.reduce((sum, value) => sum + value, 0)
+        : null,
+      amount: validSeries(values.amount)
+        ? values.amount.reduce((sum, value) => sum + value, 0)
+        : null
+    });
+  }
+
+  return { rows: result, skipped };
+
+  function validSeries(values) {
+    return (
+      values.length > 0 &&
+      values.every(
+        (value) => typeof value === "number" && Number.isFinite(value)
+      )
+    );
+  }
+
+  function periodKey(date, targetPeriod) {
+    const value = new Date(date.getTime());
+
+    if (targetPeriod === "week") {
+      const day = value.getUTCDay() || 7;
+      value.setUTCDate(value.getUTCDate() - day + 1);
+    } else if (targetPeriod === "month") {
+      value.setUTCDate(1);
+    }
+
+    return [
+      value.getUTCFullYear(),
+      String(value.getUTCMonth() + 1).padStart(2, "0"),
+      String(value.getUTCDate()).padStart(2, "0")
+    ].join("-");
+  }
+
+  function parseDate(value) {
+    if (value instanceof Date) {
+      return Number.isNaN(value.getTime())
+        ? null
+        : new Date(value.getTime());
+    }
+
+    if (typeof value === "string" && /^\d{8}$/.test(value)) {
+      value = `${value.slice(0,4)}-${value.slice(4,6)}-${value.slice(6,8)}`;
+    }
+    if (
+      typeof value === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ) {
+      const [year, month, day] = value.split("-").map(Number);
+      const date = new Date(Date.UTC(year, month - 1, day));
+
+      if (
+        date.getUTCFullYear() !== year ||
+        date.getUTCMonth() !== month - 1 ||
+        date.getUTCDate() !== day
+      ) {
+        return null;
+      }
+
+      return date;
+    }
+
+    if (
+      typeof value !== "string" &&
+      typeof value !== "number"
+    ) {
+      return null;
+    }
+
+    if (typeof value === "string" && !value.trim()) return null;
+
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+}
+
+export function hitReasons(payload) {
+  const result = [];
+  const visited = new WeakSet();
+
+  function walk(value, inheritedPattern) {
+    if (value == null || typeof value !== "object") return;
+    if (visited.has(value)) return;
+    visited.add(value);
+
+    if (Array.isArray(value)) {
+      for (const item of value) walk(item, inheritedPattern);
+      return;
+    }
+
+    const hasPattern = Object.prototype.hasOwnProperty.call(value, "pattern");
+    const hasReason = Object.prototype.hasOwnProperty.call(value, "reason");
+    const hasConditions = Object.prototype.hasOwnProperty.call(
+      value,
+      "conditions"
+    );
+    const pattern = hasPattern ? value.pattern : inheritedPattern;
+
+    if ((hasReason || hasConditions) && pattern !== undefined) {
+      result.push({
+        code: value.code ?? value.symbol,
+        pattern,
+        reason: hasReason ? value.reason : undefined,
+        conditions: hasConditions ? value.conditions : undefined
+      });
+    }
+
+    for (const key of Object.keys(value)) {
+      const child = value[key];
+      if (child && typeof child === "object") {
+        walk(child, pattern);
+      }
+    }
+  }
+
+  walk(payload, undefined);
+  return result;
+}
+
+export function boardShell(kind, payload) {
+  const labels = {
+    radar: "雷达",
+    review: "复盘",
+    paper: "模拟盘",
+    risk: "风控"
+  };
+
+  if (!Object.prototype.hasOwnProperty.call(labels, kind)) {
+    throw new RangeError(`Unsupported board kind: ${kind}`);
+  }
+
+  const root =
+    payload &&
+    typeof payload === "object" &&
+    !Array.isArray(payload) &&
+    payload[kind] != null
+      ? payload[kind]
+      : payload;
+
+  let rows = [];
+
+  if (Array.isArray(root)) {
+    rows = root;
+  } else if (root && typeof root === "object") {
+    if (Array.isArray(root.rows)) rows = root.rows;
+    else if (Array.isArray(root.items)) rows = root.items;
+    else if (Array.isArray(root.data)) rows = root.data;
+  }
+
+  const rootNote =
+    root && !Array.isArray(root) && typeof root === "object"
+      ? root.note
+      : undefined;
+  const payloadNote =
+    payload && !Array.isArray(payload) && typeof payload === "object"
+      ? payload.note
+      : undefined;
+
+  const note = rootNote ?? payloadNote ?? "";
+
+  let state = "missing";
+  if (rows.length > 0) {
+    const rootState =
+      root && !Array.isArray(root) && typeof root === "object"
+        ? root.state
+        : undefined;
+    const payloadState =
+      payload && !Array.isArray(payload) && typeof payload === "object"
+        ? payload.state
+        : undefined;
+
+    state = rootState ?? payloadState ?? "ready";
+  }
+
+  return {
+    kind,
+    label: labels[kind],
+    state,
+    rows,
+    note
+  };
+}

@@ -29,6 +29,7 @@ export const READ_ONLY_ROUTES = new Set([
   '/api/decision-center/pick-review',
   '/api/research/evidence-workbench',
   '/api/opportunity-radar/receiver',
+  '/api/backtest/result',
 ]);
 
 export const ROUTE_PARAMS = Object.freeze(
