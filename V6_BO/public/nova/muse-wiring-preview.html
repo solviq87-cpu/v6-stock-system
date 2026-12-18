@@ -24,6 +24,7 @@
 <input id="b10code" inputmode="numeric" placeholder="6位代码"><input id="b10date" type="date"><button id="b10">查询专用读数</button>
 <p id="meta10">请求前清空旧股旧日旧身份，落屏核代次/代码/交易日/角色；C29 普通收盘与深市换手分查；C10 两次查询同账户同日同版本对账，冲突停对账、缺持仓显未知。编辑路由查看者不请求，缺失如实。</p><div id="o10"></div></section>
 <section><h2>423条模块05/03/01/02字段视图</h2><button id="b13">查询 state/diag 字段视图</button><p id="meta13">FD字段148条按交接契约逐项展示，缺失显 —、真零保留；池状态区分未运行/未判/未知/零命中/锁定/缺档/日期不一致，残留代码不展示。</p><div id="o13"></div></section>
+<section><h2>423条模块06雷达板块/09复盘学习字段视图</h2><button id="b14">查询雷达接收/选股复盘字段</button><p id="meta14">06共48条、09共45条编号已加载；FD字段逐项展示，缺失显 —；写路由不自动调用，编辑路由查看者失败如实不吞错。</p><div id="o14"></div></section>
 <section><h2>40卡注册表（105路由/268字段）</h2>
 <input id="kw" placeholder="搜索卡名/编号/路由"><select id="pri"><option value="">全部优先级</option><option>P0</option><option>P1</option><option>P2</option></select>
 <select id="bst"><option value="">全部绑定状态</option><option value="confirmed">已确认</option><option value="partial">部分确认</option><option value="pending">待后台确认</option><option value="local">本地偏好</option></select>
@@ -41,6 +42,7 @@ import {diagView,diagErrorView,fourteenView,strategy36View,evidenceUrl,paperView
 import {turnoverEvidenceView,strategy36Url} from './muse-wiring-batch11.mjs';
 import {createPreviewSession} from './muse-wiring-batch12.mjs';
 import {fieldView as fieldView13,MODULE05_FIELDS,MODULE03_FIELDS,MODULE01_FIELDS,MODULE02_FIELDS,poolStateView,matchesView,diagView as diagView13,stateView,fastMovesView} from './muse-wiring-batch13.mjs';
+import {MODULE06_IDS,MODULE09_IDS,MODULE06_FIELDS,MODULE09_FIELDS,receiverView,capitalPolicyView,reviewView,learningView,radarView} from './muse-wiring-batch14.mjs';
 import {strategyStatsView,strategyDashboardView,competitionView,ruleEvidenceView,fourteenEvidenceView,klineFieldView,routeErrorView} from './muse-wiring-module04.mjs';
 const b10sess=createPreviewSession();
 const client=createClient({onUnauthorized:()=>{b10sess.invalidate('logout');sessionRole=null;if(typeof o10!=='undefined')o10.innerHTML='';meta1.textContent='未登录或授权失效（401），请先在正式入口登录';}});
@@ -239,4 +241,14 @@ b13.onclick=async()=>{o13.innerHTML='';meta13.textContent='查询中…';
  }catch(e){o13.innerHTML+='<p class="miss">diag查询失败：'+escapeHtml(String(e?.message||e))+'（不吞错）</p>';}
  meta13.textContent='模块05 FD'+MODULE05_FIELDS.length+'条、03 FD'+MODULE03_FIELDS.length+'条、02 FD'+MODULE02_FIELDS.length+'条字段表已加载，逐卡查询时按 route 绑定；未实测真实回包不冒充完成。';
 };
+
+b14.onclick=async()=>{o14.innerHTML='';meta14.textContent='查询中…';
+ const render=(t,rows)=>'<h3>'+escapeHtml(t)+'</h3><div class="twrap"><table><tr><th>编号</th><th>路径</th><th>值</th></tr>'+rows.map(r=>'<tr><td>'+escapeHtml(r.id)+'</td><td>'+escapeHtml(r.path)+'</td><td class="'+(r.present?'':'miss')+'">'+escapeHtml(r.text)+'</td></tr>').join('')+'</table></div>';
+ try{const rc=await client.api('/api/opportunity-radar/receiver');const rv=receiverView(rc);
+  o14.innerHTML=render('模块06 C38雷达接收FD',fieldView13(rc,MODULE06_FIELDS.filter(f=>f.method==='GET')))+'<p>receiver status='+escapeHtml(rv.status)+' revision='+escapeHtml(rv.revision)+' conflict='+rv.conflict+'</p>';
+ }catch(e){o14.innerHTML='<p class="miss">雷达接收查询失败：'+escapeHtml(String(e?.message||e))+'</p>';}
+ try{const pr=await client.api('/api/decision-center/pick-review');const vw=reviewView(pr);
+  o14.innerHTML+=render('模块09 选股复盘FD',fieldView13(pr,MODULE09_FIELDS))+'<p>复盘日='+escapeHtml(vw.day)+' 行='+vw.count+' dayMismatch='+vw.dayMismatch+'</p>';
+ }catch(e){o14.innerHTML+='<p class="miss">选股复盘查询失败（编辑路由查看者可能无权）：'+escapeHtml(String(e?.message||e))+'</p>';}
+ meta14.textContent='模块06编号'+MODULE06_IDS.length+'条、09编号'+MODULE09_IDS.length+'条；未实测真实回包不冒充完成。';};
 </script></body></html>
