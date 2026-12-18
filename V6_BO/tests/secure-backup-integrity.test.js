@@ -7,7 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const {backup, verify} = require('../scripts/disaster-recovery');
-const {encrypt, decrypt} = require('../scripts/secure-backup');
+const {encrypt, decrypt, verifyEncrypted} = require('../scripts/secure-backup');
 const password = 'synthetic-fixture-password-only';
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
@@ -129,15 +129,21 @@ test('normal encrypted format remains compatible and restored files retain priva
   assert.throws(() => decrypt(x.encrypted, restored, password));
 });
 
-test('old authenticated envelope and manifest remain valid inputs', t => {
-  const x = fixture(t), manifest = verify(x.saved), bytes = Buffer.from('original');
-  const raw = Buffer.from(JSON.stringify({manifest, files:[{name:'state.json', data:bytes.toString('base64')}]}));
-  const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12);
+function authenticated(x, data, iv = crypto.randomBytes(12)) {
+  const manifest = verify(x.saved);
+  const raw = Buffer.from(JSON.stringify({manifest, files:[{name:'state.json', data}]}));
+  const salt = crypto.randomBytes(16);
   const cipher = crypto.createCipheriv('aes-256-gcm', crypto.scryptSync(password, salt, 32), iv);
   cipher.setAAD(Buffer.from('V6-BACKUP-1'));
   const ciphertext = Buffer.concat([cipher.update(raw), cipher.final()]);
   fs.writeFileSync(x.encrypted, JSON.stringify({schemaVersion:1, salt:salt.toString('base64'), iv:iv.toString('base64'),
     tag:cipher.getAuthTag().toString('base64'), ciphertext:ciphertext.toString('base64')}), {mode:0o600});
+  return manifest;
+}
+
+test('old authenticated envelope and manifest remain valid inputs', t => {
+  const x = fixture(t), manifest = authenticated(x, Buffer.from('original').toString('base64'));
+  assert.deepEqual(verifyEncrypted(x.encrypted, password), {verified:true,files:1});
   const dest = path.join(x.dir, 'legacy-restored');
   assert.equal(decrypt(x.encrypted, dest, password).restored, true);
   assert.equal(sha(fs.readFileSync(path.join(dest, 'state.json'))), manifest.files[0].sha256);
@@ -346,4 +352,46 @@ test('a replaced encrypted input is rejected by the bounded descriptor read', t 
   assert.equal(injected, true);
   assert.equal(fs.existsSync(dest), false);
   assert.equal(fs.readFileSync(x.encrypted, 'utf8'), 'replacement');
+});
+
+test('noncanonical encodings are rejected before any restore, even with equal bytes', t => {
+  const x = fixture(t), dest = path.join(x.dir, 'blocked');
+  authenticated(x,Buffer.from('original').toString('base64'),Buffer.alloc(12,255));
+  const envelope = JSON.parse(fs.readFileSync(x.encrypted));
+  for (const field of ['salt','iv','tag','ciphertext']) {
+    const original = envelope[field];
+    const modified = field === 'iv' ? original.replaceAll('/','_')
+      : field === 'ciphertext' ? ' '+original : original.slice(0,-1);
+    assert.deepEqual(Buffer.from(modified,'base64'), Buffer.from(original,'base64'));
+    fs.writeFileSync(x.encrypted, JSON.stringify({...envelope, [field]:modified}));
+    assert.throws(() => verifyEncrypted(x.encrypted, password), /编码/);
+    assert.throws(() => decrypt(x.encrypted, dest, password), /编码/);
+    assert.equal(fs.existsSync(dest), false);
+  }
+  // A v1 payload with non-zero pad bits can still have the correct SHA-256.
+  const sameBytes = 'b3JpZ2luYWx=';
+  assert.equal(Buffer.from(sameBytes,'base64').toString(), 'original');
+  authenticated(x, sameBytes);
+  assert.throws(() => verifyEncrypted(x.encrypted, password), /编码/);
+  assert.throws(() => decrypt(x.encrypted, dest, password), /编码/);
+  assert.equal(fs.existsSync(dest), false);
+});
+
+test('read-only encrypted verification never emits paths or plaintext, including CLI failures', t => {
+  const x = fixture(t);
+  encrypt(x.saved, x.encrypted, password);
+  const listing = fs.readdirSync(x.dir);
+  const run = (secret,...args) => require('node:child_process').spawnSync(process.execPath,
+    [require.resolve('../scripts/secure-backup'),'verify',x.encrypted,...args],
+    {encoding:'utf8',env:{V6_BACKUP_PASSWORD:secret}});
+  const result = run(password);
+  assert.equal(result.status,0);
+  assert.deepEqual(JSON.parse(result.stdout),{verified:true,files:1});
+  assert.equal(result.stderr,'');
+  for(const failed of [run(password+'!'),run(password,path.join(x.dir,'unexpected'))]){
+    assert.equal(failed.status,1);
+    assert.equal(failed.stdout,'');
+    assert.equal(failed.stderr.trim(),'备份操作失败：请检查口令、完整性、路径和权限');
+  }
+  assert.deepEqual(fs.readdirSync(x.dir),listing);
 });

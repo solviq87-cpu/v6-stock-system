@@ -1,3 +1,7 @@
+2026-12-18 北京时间 · #168 备份校验与隔离恢复
+
+接续 7e7da01。V6_BO 使用 npm run backup:verify -- <已有加密文件>，口令由原 V6_BACKUP_PASSWORD 私密注入。只校验，不写出恢复文件。解密仍会独立重验并拒绝覆盖。原 v1 文件保留，异常编码先隔离并核对原件。回退只还原程序，不覆盖数据。四组空目录恢复和重启证据见 docs/validation/fayo-168-20261217/recovery-verify-20261218.json。未开启定时作业，未部署。
+
 2026-12-18 北京时间 · #168 深北流通股本与收盘复核
 
 接续 4686ba0。原名册按页复用北交所 xxfxsgb。编辑只读 GET /api/research/strategy36，深市沿用 basis=szse-turnover，北交所 92 代码使用 basis=bse-turnover。收盘证据新增 publication，超 15 秒只接纳有明确基础授权、发布时不超过 10 分钟且有原始摘要的归档，实时门槛未改。/api/state 的 exchangeListing.quotes.measurements 增加 bseTurnover、baseAtPublication、closeWindow 与 screeningFields。仅主工程改动，未动 Muse 文件，待其独立工作完成后按最终提交审查。见 docs/validation/fayo-168-20261217/close-capital-20261218.json。未合并或部署，回退沿用同一基线，无新增持久化。
