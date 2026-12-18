@@ -136,15 +136,15 @@ test('稳定11:权限矩阵/敏感字段/设备审批/备份', () => {
   assert.equal(dispatchBinding('C35', { requests: [], enqueued: true }).state, 'rejected');
 });
 
-test('329语义层级分布:full16/partial161/generic152', () => {
+test('329语义层级分布:full37/partial292/generic0', () => {
   const d = semanticDistribution329(C329_BINDINGS);
   assert.equal(d.total, 329);
-  assert.deepEqual(d.dist, { full: 16, partial: 161, generic: 152, missing: 0 });
-  assert.equal(bindingCoverage().semantic.dist.generic, 152);
+  assert.deepEqual(d.dist, { full: 37, partial: 292, generic: 0, missing: 0 });
+  assert.equal(bindingCoverage().semantic.dist.generic, 0);
   assert.equal(bindingDispatchSummary({}).distribution.missing, 329); // 空载荷全 missing 不假成功
-  // generic 条带层级标注，不冒充
+  // 原 generic 条现逐项语义：同载荷不再通用通过
   const g = C329_BINDINGS.find(b => b.module === '09' && b.handler === 'strategyHealth');
-  assert.equal(dispatchBinding(g.id, { returns: Array(40).fill(1) }).semanticLevel, 'generic');
+  assert.notEqual(dispatchBinding(g.id, { returns: Array(40).fill(1) }).state, 'executed');
 });
 
 // ---------- 306/FD235 字段语义 ----------
@@ -223,11 +223,11 @@ test('1229全量语义分布:423+329+D24+453', () => {
   const a = audit1229({ fourStateItems: FOUR_STATE_ITEMS, bindings329: C329_BINDINGS });
   assert.equal(a.total, 1229);
   assert.deepEqual(a.byLedger['423'], { full: 0, partial: 235, generic: 148, missing: 40, total: 423 });
-  assert.deepEqual(a.byLedger['329'], { full: 16, partial: 161, generic: 152, missing: 0, total: 329 });
+  assert.deepEqual(a.byLedger['329'], { full: 37, partial: 292, generic: 0, missing: 0, total: 329 });
   assert.deepEqual(a.byLedger.D24, { full: 0, partial: 0, generic: 0, missing: 24, total: 24 });
   assert.deepEqual(a.byLedger.signed453, { full: 0, partial: 0, generic: 0, missing: 453, total: 453 });
-  assert.deepEqual(a.dist, { full: 16, partial: 396, generic: 300, missing: 517 });
+  assert.deepEqual(a.dist, { full: 37, partial: 527, generic: 148, missing: 517 });
   // generic/missing 不计入完成：可声称语义覆盖的只有 full+partial
-  assert.equal(a.dist.full + a.dist.partial, 412);
+  assert.equal(a.dist.full + a.dist.partial, 564);
   assert.ok(a.items.every(i => i.reason));
 });

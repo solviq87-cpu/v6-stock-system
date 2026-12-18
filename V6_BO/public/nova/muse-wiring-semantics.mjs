@@ -17,6 +17,12 @@ import * as T4 from './takeover-04.mjs';
 import * as T6 from './takeover-06.mjs';
 import { permissionFor, normalizeRole } from './muse-wiring-permissions.mjs';
 import { stripSensitive } from './muse-wiring-sensitive.mjs';
+import { MOD0912_SPECS } from './muse-semantics-mod0912.mjs';
+import { MOD060302_SPECS } from './muse-semantics-mod060302.mjs';
+import { MOD050810_SPECS } from './muse-semantics-mod050810.mjs';
+
+// 非高风险模块 158 条逐项语义（02/03/05/06/08/09/10/12），与高风险 171 条合计覆盖 C329 全部。
+export const EXTRA_SPECS = { ...MOD0912_SPECS, ...MOD060302_SPECS, ...MOD050810_SPECS };
 
 export const HIGH_RISK_MODULES = ['01', '04', '07', '11'];
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -652,7 +658,13 @@ function sys11Check(spec, p) {
 
 // ---- 规格构建：171 条高风险逐条 handler ----
 export function semanticSpecFor(binding) {
-  if (!binding || !HIGH_RISK_MODULES.includes(binding.module)) return null;
+  if (!binding) return null;
+  if (!HIGH_RISK_MODULES.includes(binding.module)) {
+    const extra = EXTRA_SPECS[binding.id];
+    if (!extra) return null;
+    return { id: binding.id, module: binding.module, title: binding.title,
+      kind: 'extra', level: extra.level, passState: extra.passState };
+  }
   const { id, title } = binding;
   const base = { id, module: binding.module, title };
   if (STUDY[id]) return { ...base, kind: 'study', level: 'partial', passState: 'partial',
@@ -686,6 +698,8 @@ export function semanticHandlerFor(binding) {
         case 'route': return routeCheck(spec, p);
         case 'action': return actionCheck(spec, p);
         case 'sensitive-field': return sensitiveFieldCheck(spec, p);
+        case 'extra': return EXTRA_SPECS[spec.id].check(spec, p,
+          { result, missing, rejected, passed, permissionFor, normalizeRole });
         case 'custom': return CUSTOM[spec.id].fn(spec, p);
         case 'sys11': return sys11Check(spec, p);
         default: return result(spec, 'missing', '该条尚未建逐项语义（generic），不冒充完成');

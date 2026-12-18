@@ -19,6 +19,7 @@ export const EDIT_ONLY_ROUTES = new Set([
   '/api/research/deep', '/api/signals/evidence', '/api/close-review-evidence',
   '/api/wash-trend', '/api/preseal', '/api/shortline', '/api/release/requests',
   '/api/push-log', '/api/lock/phone', '/api/opportunity-radar/receiver',
+  '/api/system/readiness', // RT102：期望 E，查看角色不得可达（曾越权泄漏）
 ]);
 
 // 全部已确认 GET 只读路由（含编辑路由；查看者再按 EDIT_ONLY_ROUTES 过滤）。
