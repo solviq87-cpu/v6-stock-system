@@ -811,6 +811,41 @@ function fourteenReadout(row,day){
     text(x.note||'缺少原始说明')+'<br>原始判定值 '+formatValue(x.val)+'</p>').join('')+
   '<p class="hint">第 11 条为排除条件，缺失项不按未命中计。未取得的数据不从当前行情回填。</p></details>';
 }
+function orderSizeEvidence(r,day){
+ const flow=r.candidateFlow;
+ const bound=day&&flow&&flow.code===r.code&&flow.day===day&&flow.quoteAt===r.quoteAt&&
+  Number.isSafeInteger(flow.checkedAt)&&flow.checkedAt<=Date.now()&&stamp(flow.checkedAt).slice(0,10)===day;
+ const qualified=bound&&flow.source==='eastmoney'&&flow.method==='vendor-order-size-estimate'&&
+  flow.unit==='CNY'&&['eligible','amount-only'].includes(flow.status)&&Number.isFinite(r.mainInflow)&&
+  Number.isSafeInteger(flow.sourceAt)&&flow.sourceAt===r.quoteAt&&stamp(flow.sourceAt).slice(0,10)===day&&
+  Number.isSafeInteger(flow.receivedAt)&&flow.receivedAt>=flow.sourceAt&&flow.receivedAt<=flow.checkedAt&&
+  flow.checkedAt-flow.sourceAt<=(flow.scope==='base'?600000:flow.scope==='instant'?15000:-1)&&
+  (flow.status==='amount-only'?r.mainPct==null:Number.isFinite(r.mainPct)&&Math.abs(r.mainPct)<=100&&
+    r.mainPct*r.mainInflow>=0&&(r.mainInflow!==0||r.mainPct===0));
+ const note=qualified?'东财按订单规模估算，限入池当时分析。'+(flow.status==='amount-only'?'来源未提供净占比。':''):
+  !flow?'缺当日资金核对记录。':!bound?'资金记录与个股、交易日或报价时点未对齐。':
+  flow.status==='conflict'?'同刻资金记录冲突，未计分。':flow.status==='missing'?'未取得当日资金，未计分。':'资金时点或口径未核实，未计分。';
+ return {qualified,checkedAt:bound?flow.checkedAt:null,note};
+}
+function orderSizeReadout(r,day,proof,reason){
+ const flow=r.candidateFlow, show=proof.qualified&&!reason;
+ return '<p class="hint">'+text(reason||proof.note)+'</p>'+kv([
+  ['证券代码',text(r.code)],['入池交易日',text(day)],['资金来源',show?'东财':'未知'],
+  ['资金源时点',stamp(show?flow.sourceAt:null)],['资金接收',stamp(show?flow.receivedAt:null)],
+  ['入池核对',stamp(proof.checkedAt)],['主力净额',num(show?r.mainInflow:null,' 元')],['主力净占比',num(show?r.mainPct:null,'%')]
+ ]);
+}
+function activeOrderBound(r,day){
+ const event=r.trendEvidence;
+ if(r.fundSource==='ths'&&event&&(
+   event.code!==r.code||event.quoteAt!==r.quoteAt||!Number.isSafeInteger(event.computedAt)||
+   event.computedAt>Date.now()||event.computedAt<r.retrievedAt||event.computedAt-r.providerUpdatedAt>180000||
+   stamp(event.computedAt).slice(0,10)!==day||r.activeNetAmt!==r.thsNetAmt))return false;
+ return Number.isSafeInteger(r.providerUpdatedAt)&&Number.isSafeInteger(r.retrievedAt)&&
+  r.providerUpdatedAt>0&&r.providerUpdatedAt<=r.retrievedAt&&r.retrievedAt<=Date.now()&&
+  r.retrievedAt-r.providerUpdatedAt<=180000&&stamp(r.retrievedAt).slice(0,10)===day&&
+  stamp(r.providerUpdatedAt).slice(0,10)===day&&r.providerTradeDate===day&&r.sourceTimestamp==null;
+}
 function poolJudgement(r){
  if(!r?.fromPool||r.archive||r.radar||r.commandObservation)return '';
  const day=dateOf(r.poolDay);
@@ -820,24 +855,9 @@ function poolJudgement(r){
  const checks=Array.isArray(r.conditionEvidence)?r.conditionEvidence:[];
  const gaps=Array.isArray(r.conditionCoverage?.missing)?r.conditionCoverage.missing:[];
  const active=r.source==='ths'||r.fundSource==='ths';
- const activeBound=active&&Number.isSafeInteger(r.providerUpdatedAt)&&Number.isSafeInteger(r.retrievedAt)&&
-  r.providerUpdatedAt>0&&r.providerUpdatedAt<=r.retrievedAt&&r.retrievedAt<=Date.now()&&
-  r.retrievedAt-r.providerUpdatedAt<=180000&&stamp(r.retrievedAt).slice(0,10)===day&&
-  stamp(r.providerUpdatedAt).slice(0,10)===day&&r.providerTradeDate===day&&r.sourceTimestamp==null;
- const flow=r.candidateFlow;
- if(!flow&&!active&&!reasons.length&&!checks.length&&!gaps.length)return '';
- const boundFlow=flow&&flow.code===r.code&&flow.day===day&&flow.quoteAt===r.quoteAt&&
-  Number.isSafeInteger(flow.checkedAt)&&flow.checkedAt<=Date.now()&&stamp(flow.checkedAt).slice(0,10)===day;
- const qualified=boundFlow&&flow.source==='eastmoney'&&flow.method==='vendor-order-size-estimate'&&
-  flow.unit==='CNY'&&['eligible','amount-only'].includes(flow.status)&&Number.isFinite(r.mainInflow)&&
-  Number.isSafeInteger(flow.sourceAt)&&flow.sourceAt===r.quoteAt&&stamp(flow.sourceAt).slice(0,10)===day&&
-  Number.isSafeInteger(flow.receivedAt)&&flow.receivedAt>=flow.sourceAt&&flow.receivedAt<=flow.checkedAt&&
-  flow.checkedAt-flow.sourceAt<=(flow.scope==='base'?600000:flow.scope==='instant'?15000:-1)&&
-  (flow.status==='amount-only'?r.mainPct==null:Number.isFinite(r.mainPct)&&Math.abs(r.mainPct)<=100&&
-    r.mainPct*r.mainInflow>=0&&(r.mainInflow!==0||r.mainPct===0));
- const showMain=!active&&(!flow||qualified);
- const flowNote=qualified?'东财按订单规模估算，限入池当时分析。':!boundFlow?'资金记录与个股或日期未对齐。':
-  flow.status==='conflict'?'同刻资金记录冲突，未计分。':flow.status==='missing'?'未取得当日资金，未计分。':'资金时点或口径未核实，未计分。';
+ const activeBound=active&&activeOrderBound(r,day);
+ const hasOrderSize=r.candidateFlow&&!active;
+ if(!r.candidateFlow&&!active&&!reasons.length&&!checks.length&&!gaps.length)return '';
  const records=checks.map(x=>{
   if(!x||x.code!=null&&x.code!==r.code||x.tradeDate!=null&&dateOf(x.tradeDate)!==day||
      !Number.isSafeInteger(x.updatedAt)||x.updatedAt>Date.now()||stamp(x.updatedAt).slice(0,10)!==day||
@@ -848,9 +868,9 @@ function poolJudgement(r){
  return '<details class="pool-proof"><summary>入池评分及条件依据 · '+r.code+'</summary>'+
   kv([['原始分',num(r.rawScore)],['展示分',num(r.score)],['评分趋势',text(r.trendText)],
     ['报价来源',text(r.quoteSource)],['报价时间',stamp(r.quoteAt)],['涨速',num(r.speed,'%')],
-    ['成交额',num(r.amount,' 元')],['距涨停',num(r.gapToLimit,'%')],['主力净额',num(showMain?r.mainInflow:null,' 元')],['主力净占比',num(showMain?r.mainPct:null,'%')]])+
-  (flow&&!active?'<p class="hint">'+flowNote+'</p>'+kv([['资金源时点',stamp(qualified?flow.sourceAt:null)],
-   ['资金接收',stamp(qualified?flow.receivedAt:null)],['入池核对',stamp(boundFlow?flow.checkedAt:null)]]) :'')+
+    ['成交额',num(r.amount,' 元')],['距涨停',num(r.gapToLimit,'%')],
+    ...(hasOrderSize?[]:[['主力净额',num(active?null:r.mainInflow,' 元')],['主力净占比',num(active?null:r.mainPct,'%')]])])+
+  (hasOrderSize?orderSizeReadout(r,day,orderSizeEvidence(r,day)):'')+
   (active?'<h4>同花顺主动买卖估算 · 入池时观察</h4>'+kv([
     ['主动净买额',num(activeBound?r.activeNetAmt:null,' 元')],['主动净买占比',num(activeBound?r.activePct:null,'%')],
     ['来源更新',activeBound&&r.providerTimePrecision==='minute'?stamp(r.providerUpdatedAt).slice(0,16)+'（分钟）':stamp(activeBound?r.providerUpdatedAt:null)],['系统接收',stamp(activeBound?r.retrievedAt:null)]])+
@@ -1053,16 +1073,22 @@ function sourceReviewDetails(items,day,known){
   (pending.length?'<details id="reviewRolesPending"><summary>逐股查看角色待判原因与原值</summary>'+pending.join('')+'</details>':'')+'</details>';
 }
 function trendDetails(r){
- const e=r.trendEvidence;
- const bound=e&&e.code===r.code&&Number.isSafeInteger(r.quoteAt)&&r.quoteAt>0&&e.quoteAt===r.quoteAt&&
-  Number.isSafeInteger(e.computedAt)&&e.computedAt>=e.quoteAt&&e.computedAt<=Date.now();
+ const e=r.trendEvidence,day=dateOf(r.poolDay);
+ const rowBound=sameDayRows([r],day).length===1;
+ const proof=orderSizeEvidence(r,rowBound?day:null);
+ const bound=rowBound&&e&&e.code===r.code&&Number.isSafeInteger(r.quoteAt)&&r.quoteAt>0&&e.quoteAt===r.quoteAt&&
+  Number.isSafeInteger(e.computedAt)&&e.computedAt>=e.quoteAt&&e.computedAt<=Date.now()&&
+  stamp(e.computedAt).slice(0,10)===day&&(proof.checkedAt===null||e.computedAt>=proof.checkedAt);
  const days=bound&&!e.proxy&&Number.isFinite(r.fund3dSum)&&Array.isArray(e.days)&&e.days.length===3&&e.days.every((d,i)=>d&&
   typeof d.date==='string'&&dateOf(d.date)===d.date&&(!i||e.days[i-1].date<d.date)&&d.unit==='CNY'&&Number.isFinite(d.main)&&
   d.source&&d.source===e.days[0].source&&Number.isSafeInteger(d.retrievedAt)&&d.retrievedAt>0&&d.retrievedAt<=e.quoteAt)
   &&e.days[2].date===dateOf(e.historyThrough)&&
   +(e.days.reduce((n,d)=>n+d.main,0)/10000).toFixed(0)===r.fund3dSum?e.days:null;
- const basis=days?'三日供应商估算':bound&&e.proxy?'量价代理，未核实资金流入':r.fundSource==='ths'?'同花顺主动净买':
-  Number.isFinite(r.fund3dSum)?'三日汇总，缺原始明细':'资金依据待核验';
+ const activeBuy='同花顺主动净买（外内盘估算，非主力净额）';
+ const activeBound=bound&&r.fundSource==='ths'&&activeOrderBound(r,day);
+ const basis=days?'三日供应商估算':bound&&e.proxy?'量价代理，未核实资金流入':activeBound?activeBuy:
+  Number.isFinite(r.fund3dSum)?'三日汇总，缺原始明细':bound&&proof.qualified?'当日订单规模估算':'资金依据待核验';
+ const flowReason=proof.qualified&&!bound?'趋势计算与当日资金记录的身份或时点未对齐。':null;
  return '<details class="trend-proof"><summary>趋势依据 · '+text(r.code)+'</summary>'+
   '<p>'+text(r.why||'缺入池说明')+'</p>'+kv([
    ['原始报价',stamp(r.quoteAt)],['计算时间',stamp(bound?e.computedAt:null)],
@@ -1073,8 +1099,11 @@ function trendDetails(r){
    ['KDJ',text(r.kdj?.txt)],['分型',text(r.fenxing?.last)],['量价',text(r.volPrice?.kind)],
    ['历史来源',text(bound?e.historySource:null)],['历史截至',text(bound?e.historyThrough:null)],
    ['历史接收',stamp(bound?e.historyReceivedAt:null)],['资金依据',basis],
-   ['三日净额（万元，取整）',num(r.fund3dSum)],['同花顺主动净买',num(r.thsNetAmt,' 元')]
-  ])+(days?days.map(d=>'<p>'+text(d.date)+' · '+text(d.source)+' · '+num(d.main,' 元')+
+   ['三日净额（万元，取整）',num(r.fund3dSum)],[activeBuy,num(activeBound?r.activeNetAmt:null,' 元')],
+   ...(r.fundSource==='ths'?[['主动净买占比',num(activeBound?r.activePct:null,'%')],
+    ['主动买卖源时点',activeBound&&r.providerTimePrecision==='minute'?stamp(r.providerUpdatedAt).slice(0,16)+'（分钟）':stamp(activeBound?r.providerUpdatedAt:null)],
+    ['主动买卖接收',stamp(activeBound?r.retrievedAt:null)]]:[])
+  ])+orderSizeReadout(r,day,proof,flowReason)+(days?days.map(d=>'<p>'+text(d.date)+' · '+text(d.source)+' · '+num(d.main,' 元')+
    '<br>源时点 '+stamp(d.sourceTimestamp)+' · 接收 '+stamp(d.retrievedAt)+'</p>').join(''):
    '<p>缺同股同报价的完整三日明细，不据此确认连续流入。</p>')+'</details>';
 }

@@ -110,7 +110,7 @@ test('actual adapter to capture to authorized worker preserves a true zero and i
 test('actual pool fallback captures only its requested subset on success and provider failure',async t=>{
  const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('../server.js'),'utf8');
  const a=source.indexOf('function captureFundsBatch('),b=source.indexOf('\n}\n',a)+2;
- const start=source.indexOf('  // push2 批量主力资金兜底通道'),end=source.indexOf('  // 腾讯备用K线',start);
+ const start=source.indexOf('  // push2 批量主力资金兜底通道'),end=source.indexOf('  const fundReview=',start);
  assert.ok(a>=0&&b>a&&start>0&&end>start);
  for(const fail of [false,true]){
   const s=setup(t,p=>accepted(p)),rows=frame().rows,coverage=rows.fundsCoverage;

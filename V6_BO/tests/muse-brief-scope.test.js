@@ -401,12 +401,11 @@ test('same-sized replacement roster cannot reuse listing identity from previous 
 });
 
 test('Muse trend readout requires the same stock, cutoff and rounded total for three-session funds',()=>{
- const code=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
- const read=vm.runInNewContext(code.slice(code.indexOf('function trendDetails('),code.indexOf('function poolReadout('))+';trendDetails',
-  {kv:JSON.stringify,stamp:n=>String(n),dateOf:s=>s,text:s=>String(s??'未知').replaceAll('<','&lt;'),num:n=>Number.isFinite(n)?String(n):'未知'});
  const quoteAt=Date.parse('2026-12-04T10:00:00+08:00');
+ const {trendDetails:read}=poolRenderers(quoteAt+1000);
  const days=[0,10000,25000].map((main,i)=>({main,date:'2026-12-0'+(i+1),source:'eastmoney',unit:'CNY',retrievedAt:quoteAt-500}));
- const r={code:'600001',quoteAt,why:'<unsafe>',fund3dSum:4,trendEvidence:{code:'600001',quoteAt,computedAt:quoteAt+200,historyThrough:days[2].date,days}};
+ const r={code:'600001',poolDay:'2026-12-04',quoteAt,why:'<unsafe>',fund3dSum:4,
+  trendEvidence:{code:'600001',quoteAt,computedAt:quoteAt+200,historyThrough:days[2].date,days}};
  const html=read(r);
  assert.match(html,/2026-12-01 · eastmoney · 0/);
  assert.ok(!html.includes('<unsafe>'));
@@ -495,6 +494,7 @@ function poolRenderers(now=evaluatedAt+1000){
  vm.runInNewContext(between(chart,'var $=','function bar(')+between(ui,'const main=','const catalog=')+
   between(ui,'function dateOf(','function review(')+between(ui,'function archivedLevel(','function selectPool(')+
   between(ui,'function fourteenReadout(','function reviewGroupCoverage(')+
+  between(ui,'function trendDetails(','function poolReadout(')+
   between(ui,'function sameAnalysisHistory(','async function detail('),scope);
  return scope;
 }
@@ -1042,4 +1042,45 @@ test('Muse trend proof binds the scored order-size observation to its stock, tic
   assert.doesNotMatch(html,/123,?456|东财按订单规模估算/);
   assert.match(html,/主力净额(?:<[^>]*>)*未知/);
  }
+});
+
+test('Muse trend accordion and stock detail share the original same-day order-size readout',()=>{
+ const {poolJudgement,trendDetails}=poolRenderers(quoteAt+90000);
+ const candidateFlow={code:'600101',day:poolDay,source:'eastmoney',method:'vendor-order-size-estimate',unit:'CNY',
+  sourceAt:quoteAt,quoteAt,receivedAt:quoteAt+1000,checkedAt:quoteAt+60000,scope:'base',status:'eligible'};
+ const trendEvidence={code:candidateFlow.code,quoteAt,computedAt:candidateFlow.checkedAt};
+ const row={code:candidateFlow.code,fromPool:'趋势轨道',poolSource:'state:trendPool',poolDay,tradeDate:poolDay,
+  quoteAt,mainInflow:123456,mainPct:11,candidateFlow,trendEvidence};
+ for(const html of [trendDetails(row),poolJudgement(row)]){
+  assert.match(html,/证券代码[^]*?600101[^]*?入池交易日[^]*?2026-12-17[^]*?资金来源[^]*?东财/);
+  assert.match(html,/资金源时点[^]*?14:30:00[^]*?资金接收[^]*?14:30:01[^]*?入池核对[^]*?14:31:00/);
+  assert.match(html,/主力净额(?:<[^>]*>)*123,?456 元/);
+  assert.match(html,/主力净占比(?:<[^>]*>)*11%/);
+ }
+ assert.match(trendDetails(row),/当日订单规模估算/);
+ assert.doesNotMatch(trendDetails(row),/资金依据待核验/);
+ for(const patch of [{poolDay:null},{poolDay:'2026-12-16'},{tradeDate:'2026-12-16'},
+  {trendEvidence:{...trendEvidence,code:'600102'}},
+  {trendEvidence:{...trendEvidence,computedAt:candidateFlow.checkedAt-1}},
+  {candidateFlow:{...candidateFlow,day:'2026-12-16'}},{candidateFlow:null}]){
+  const html=trendDetails({...row,...patch});
+  assert.doesNotMatch(html,/123,?456|东财按订单规模估算/);
+  assert.match(html,/主力净额(?:<[^>]*>)*未知/);
+ }
+ const amountOnly=trendDetails({...row,mainInflow:0,mainPct:null,candidateFlow:{...candidateFlow,status:'amount-only'}});
+ assert.match(amountOnly,/主力净额(?:<[^>]*>)*0 元/);
+ assert.match(amountOnly,/来源未提供净占比/);
+ const active={...row,candidateFlow:{...candidateFlow,status:'missing'},fundSource:'ths',thsNetAmt:5000,
+  mainInflow:null,mainPct:null,activeNetAmt:5000,activePct:3.5,providerTimePrecision:'minute',
+  providerUpdatedAt:quoteAt,providerTradeDate:poolDay,retrievedAt:quoteAt+2000,sourceTimestamp:null};
+ const ths=trendDetails(active);
+ for(const show of [trendDetails,poolJudgement]){
+  assert.match(show(active),/3\.5%/);
+  for(const patch of [{activeNetAmt:123},{providerTradeDate:'2026-12-16'},{retrievedAt:candidateFlow.checkedAt+1}]){
+   const html=show({...active,...patch});assert.doesNotMatch(html,/3\.5%|5,?000 元/);
+  }
+ }
+ assert.match(ths,/同花顺主动净买（外内盘估算，非主力净额）(?:<[^>]*>)*5,?000 元/);
+ assert.match(ths,/未取得当日资金，未计分/);
+ assert.match(ths,/主力净额(?:<[^>]*>)*未知/);
 });

@@ -99,9 +99,33 @@ function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall,base
   const byPct = all.filter(s => Number.isFinite(s.pct) && s.pct > 0 && s.pct <= 9.5).sort((a, b) => b.pct - a.pct).slice(0, 150);
   const byDown = all.filter(s => Number.isFinite(s.pct) && s.pct < 0).sort((a, b) => a.pct - b.pct).slice(0, 220); // 跌幅榜：超跌/低位筹码密集
   const set = new Map();
-  for (const s of [...byTurnover, ...byInflow, ...byPct, ...byDown]) set.set(s.code, s);
-  return {all,set,exclusions:{...exclusions,providedRows:universe.length,eligible:all.length,
-   prescreened:set.size,rankingCut:all.length-set.size}};
+  Object.assign(exclusions,{providedRows:universe.length,eligible:all.length});
+  function select(inflows,checked){
+    set.clear();
+    for(const s of [...byTurnover,...inflows,...byPct,...byDown])set.set(s.code,checked?.get(s.code)??s);
+    exclusions.prescreened=set.size;
+    exclusions.rankingCut=all.length-set.size;
+  }
+  select(byInflow);
+  // A supplemental conflict can remove a top-200 slot. Reconcile against
+  // the original universe before scoring, retaining independent paths. No
+  // additional requests; a replacement without history stays unscored.
+  function reconcileFunds(review,applyObservedFunds){
+    const checked=new Map(),ranked=[];
+    let conflicts=0;
+    for(const s of all){
+      if(!set.has(s.code)&&!Number.isFinite(s.mainInflow))continue;
+      const row=review.scoringRow(s,baseAt!==null,applyObservedFunds);
+      checked.set(s.code,row);
+      if(row.candidateFlow.status==='conflict')conflicts++;
+      if(Number.isFinite(row.mainInflow))ranked.push(row);
+    }
+    const before=new Set(set.keys());
+    select(ranked.sort((a,b)=>b.mainInflow-a.mainInflow).slice(0,200),checked);
+    return {conflicts,added:[...set.keys()].filter(code=>!before.has(code)).length,
+      removed:[...before].filter(code=>!set.has(code)).length};
+  }
+  return {all,set,exclusions,reconcileFunds};
 }
 function twoDayTurnover(stock,bars,day){
  if(!Array.isArray(bars)||bars.length<5||bars.at(-1)?.date!==day)return null;

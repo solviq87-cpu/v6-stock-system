@@ -445,6 +445,7 @@ function providerQuoteEvidence(row,key,now,maxReceiptLag=QUOTE_NOTIFY_MAX_AGE_MS
 // imbalance cannot qualify for the order-size bucket used by momentum.
 function sameTickOrderSize(row,now,windowMs){
  if(row?.fundsMethod!=='vendor-order-size-estimate'||row.fundsSource!=='eastmoney'||
+    row.fundsUnit!=='CNY'||!validObservationTime(row.fundsRetrievedAt)||
     row.fundsSourceTimestamp!==row.quoteAt||!inspectFunds(row,now,windowMs).analysisEligible)return false;
  if(row.mainPct!=null&&(!Number.isFinite(row.mainPct)||Math.abs(row.mainPct)>100||
    row.mainPct*row.mainInflow<0||row.mainInflow===0&&row.mainPct!==0))return false;

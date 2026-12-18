@@ -5472,14 +5472,14 @@ async function rebuildPool({follow = false} = {}) {
   const roster=exchangeRoster.forDay(tradeKey);
   const listing=require('./src/server/exchange-roster').reconcile(roster,universe,tradeKey,universeReceivedAt);
   const scanUniverse=listing?universe.filter(row=>roster.codes.has(row?.code)).map(row=>({...row,listedDate:roster.listedDates.get(row.code)})):universe;
-  const {all,set,exclusions:prescreenExclusions}=prescreenCandidates(scanUniverse,{baseAt,tradeDay:tradeKey,isJunkName:A.isJunkName,listedDaysAgo:date=>listedDaysAgo(date,universeReceivedAt),capTooSmall});
+  const {all,set,exclusions:prescreenExclusions,reconcileFunds}=prescreenCandidates(scanUniverse,{baseAt,tradeDay:tradeKey,isJunkName:A.isJunkName,listedDaysAgo:date=>listedDaysAgo(date,universeReceivedAt),capTooSmall});
   if(baseAt!==null){
     const {BASE_QUOTE_MAX_AGE_MS}=require('./src/core/quote-observation-view');
     for(const stock of all)baseDeadline=Math.min(baseDeadline,stock.quoteAt+BASE_QUOTE_MAX_AGE_MS);
     // No valid ranked input must not erase the previous pool or represent an empty hit list.
     if(!baseCurrent()||!all.length&&prescreenExclusions['base-quote-unavailable'])return superseded();
   }
-  const codes = [...set.keys()];
+  let codes = [...set.keys()];
   console.log(`[pool] 精选池候选 ${codes.length} 只，拉取K线...`);
   // 时间预算：全新部署没有 K线缓存时，700 只全靠联网拉，不给预算会拖到好几分钟
   const _poolT0 = Date.now(), _poolBudget = 100000;
@@ -5591,6 +5591,11 @@ async function rebuildPool({follow = false} = {}) {
     }
   }
 
+  const fundReview=require('./src/core/candidate-fund-evidence').createCandidateFundReview({
+    day:tradeKey,asOf:Date.now(),eligible:flowMiss,batch:poolFlowBatch});
+  const flowRanking=reconcileFunds(fundReview,applyObservedFunds);
+  codes=[...set.keys()];
+
   // 腾讯备用K线无换手率：用流通股本（流通市值/现价）换算
   for (const s of set.values()) {
     const k = S.klines.get(s.code);
@@ -5621,14 +5626,10 @@ async function rebuildPool({follow = false} = {}) {
   t2.sort((a, b) => b.t2d - a.t2d);
   const total = t2.length;
 
-  const fundReview=require('./src/core/candidate-fund-evidence').createCandidateFundReview({
-    day:tradeKey,asOf:Date.now(),eligible:flowMiss,batch:poolFlowBatch});
   const fundWindows=new Map();
   const scored = [];
   for (let i = 0; i < t2.length; i++) {
-    const { k, t2d } = t2[i];
-    const s = fundReview.scoringRow(t2[i].s,baseAt!==null,applyObservedFunds);
-    t2[i].s=s; // Share the same qualified inputs with the trend and fallback paths below.
+    const { s, k, t2d } = t2[i];
     const profitRatio = factors.run(()=>A.calcProfitRatio(k.rows));
     const zt90 = k.rows.slice(-90).filter(r => A.isLimitUp(s.code, s.name, r.pct)).length;
     // gm 轮：近5日涨停基因（次日涨停率约40%的最强单一因子）—— 与回测/学习同一把尺子
@@ -5988,7 +5989,7 @@ async function rebuildPool({follow = false} = {}) {
   // candidateScanReceipt below is a summary-only copy of it. Keeping the
   // original freeze call shape preserves the paper follow-up contract.
   const scanReceipt = {
-    coverage, prescreenExclusions, poolFunds:fundReview.summary(),
+    coverage, prescreenExclusions, poolFunds:{...fundReview.summary(),flowRanking},
     // Denominator evidence for a legitimate zero: rides the freeze
     // sourceContext even when picked is empty (freeze is not skipped).
     scanEvidence:require('./src/core/candidate-scan-coverage').buildScanEvidence(
@@ -6095,9 +6096,12 @@ async function rebuildPool({follow = false} = {}) {
   // 淘汰计数：让用户（和我自己）看得见「到底拦下了什么」，别让池子悄悄变空而不知为什么
   const trendRej = { cap: 0, jumpy: 0, other: 0 };
   for (const { s, k } of t2) {
-    const thsF = thsTrend && thsTrend.get(s.code);
+    const thsRow = thsTrend && thsTrend.get(s.code);
+    const thsF = thsRow?.code===s.code&&thsRow.source==='ths'&&thsRow.upstream==='ths'&&
+      thsRow.fundsMethod==='vendor-active-order-estimate'&&thsRow.providerTradeDate===tradeKey&&
+      thsRow.sourceTimestamp===null&&currentThsSnapshot(thsRow)&&Number.isFinite(thsRow.netAmt)?thsRow:null;
     const trendFunds=require('./src/core/fund-history-cache').trendFundWindow(S.fundDays.get(s.code),s,k.rows);
-    const t = A.trendPoolCheck({ rows: require('./src/core/kline-score-rows').reportedAmountRows(k.rows,k,2), fundDays: trendFunds, price: s.price, mainInflow: s.mainInflow, thsNetAmt: thsF && currentThsSnapshot(thsF) ? thsF.netAmt : null, floatCap: s.floatCap, code: s.code, name: s.name });
+    const t = A.trendPoolCheck({ rows: require('./src/core/kline-score-rows').reportedAmountRows(k.rows,k,2), fundDays: trendFunds, price: s.price, mainInflow: s.mainInflow, thsNetAmt: thsF?.netAmt??null, floatCap: s.floatCap, code: s.code, name: s.name });
     if (t && !t.ok && (t.capOk === false || t.jumpy)) {
       if (t.capOk === false) trendRej.cap++;
       if (t.jumpy) trendRej.jumpy++;
@@ -6131,7 +6135,7 @@ async function rebuildPool({follow = false} = {}) {
       const fundDetail = [mainPctTxt, streakTxt].filter(Boolean).join('·');
       const fundTxt = t.fund3dSum != null
         ? `近3日主力净流入${Math.round(t.fund3dSum)}万${fundDetail ? '（' + fundDetail + '）' : ''}`
-        : t.source === 'ths' ? `同花顺主动净买${Math.round((t.thsNetAmt || 0) / 1e4)}万${fundDetail ? '（' + fundDetail + '）' : ''}`
+        : t.source === 'ths' ? `同花顺外内盘主动净买估算${Number.isFinite(t.thsNetAmt)? Math.round(t.thsNetAmt / 1e4)+'万':'待核'}（独立条件，不计作主力净额）`
         : (t.proxy ? '缺少可核验的直接资金记录，按量价代理判断' : '当日主力净流入为正');
       // why 差异化（2026-09-30）：以前 41 只票共用一句模板（"沿5日线上行…属多头趋势未破坏的
       // 回踩中继形态"），一字不差 —— 用户说「怎么都是那些」，一半是这个观感造成的。
@@ -6201,6 +6205,9 @@ async function rebuildPool({follow = false} = {}) {
         capYi: t.capYi, amp20: t.amp20, swingDays: t.swingDays,
         yang8: t.yang8, sum8: t.sum8, runMax: t.runMax, smallYang: t.smallYang, steadyRun: t.steadyRun,
         thsNetAmt: t.thsNetAmt == null ? null : t.thsNetAmt, fundSource: t.source,
+        ...(t.source==='ths'&&thsF?{activeNetAmt:thsF.netAmt,activePct:thsF.activePct,
+          providerUpdatedAt:thsF.providerUpdatedAt,providerTimePrecision:thsF.providerTimePrecision,
+          providerTradeDate:thsF.providerTradeDate,retrievedAt:thsF.retrievedAt,sourceTimestamp:null}:{}),
         prob, gapToLimit, sector: sectorOfStock(s), why,
         // 技术指标与通道：面板卡片直接读 flags，用户一眼能看出"用了哪些指标"
         kdj: t.kdj, fenxing: t.fenxing, volPrice: t.volPrice, channel: t.channel,
@@ -26490,7 +26497,8 @@ function handle(req, res, u, body) {
         } catch {}
       }
       if (!rows) continue;
-      const t = A.trendPoolCheck({ rows, fundDays: require('./src/core/fund-history-cache').trendFundWindow(S.fundDays.get(s.code),s,rows), price: s.price, mainInflow: s.mainInflow, floatCap: s.floatCap, code: s.code, name: s.name });
+      const mainInflow = require('./src/core/quote-observation-view').baseMainFlowAtTick(s,Date.now()) ? s.mainInflow : null;
+      const t = A.trendPoolCheck({ rows, fundDays: require('./src/core/fund-history-cache').trendFundWindow(S.fundDays.get(s.code),s,rows), price: s.price, mainInflow, floatCap: s.floatCap, code: s.code, name: s.name });
       if (!t || !(t.smallYang || t.steadyRun)) continue;
       out.push({
         code: s.code, name: s.name, price: s.price, pct: +(+s.pct).toFixed(2),
