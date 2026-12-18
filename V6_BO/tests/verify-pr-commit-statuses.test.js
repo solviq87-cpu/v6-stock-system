@@ -20,7 +20,7 @@ function mock({badStatus=false,badActor=false,runFailure=false,wrongHead=false,i
   }]};}
  },
  actions:{
-  getWorkflowRun:async()=>({data:{name:'V6 Per-Commit Smoke',status:'completed',conclusion:runFailure?'failure':'success',head_repository:{full_name:OWNER+'/'+REPO}}}),
+  getWorkflowRun:async()=>({data:{name:'V6 Per-Commit Smoke',event:'push',path:'.github/workflows/v6-per-commit-smoke.yml',run_attempt:1,status:'completed',conclusion:runFailure?'failure':'success',head_repository:{full_name:OWNER+'/'+REPO}}}),
   listJobsForWorkflowRunAttempt:async()=>({data:{total_count:3,jobs:[
    {name:'per-sha-'+A,status:'completed',conclusion:'success'},
    {name:'per-sha-'+B,status:'completed',conclusion:'success'},
@@ -157,4 +157,14 @@ test('waiting for one missing status avoids polling past successes but revalidat
  assert.equal(r.ok,false);assert.equal(r.attempts,3);assert.equal(r.failures[0].reason,'failed-smoke-status');
  assert.deepEqual(reads.filter(([n])=>n===1),[[1,B]]);
  assert.ok(reads.some(([n,ref])=>n===2&&ref===A));
+});
+
+test('a reused receipt must identify the canonical push workflow and the exact successful attempt',async()=>{
+ for(const mismatch of [{run_attempt:2},{path:'.github/workflows/lookalike.yml'},{event:'workflow_dispatch'}]){
+  const t=mock(),actions=t.github.rest.actions,read=actions.getWorkflowRun;
+  actions.getWorkflowRun=async args=>({data:{...(await read(args)).data,...mismatch}});
+  const r=await audit({github:t.github,owner:OWNER,repo:REPO,pr:base});
+  assert.equal(r.ok,false);assert.equal(r.passed,0);
+  assert.ok(r.failures.every(f=>f.reason==='unverified-smoke-run'));
+ }
 });

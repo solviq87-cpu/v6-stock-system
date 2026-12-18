@@ -103,9 +103,11 @@ async function auditReceipts({github,owner,repo,shas}){
      if(!saved){
        saved=(async()=>{
          const run=(await github.rest.actions.getWorkflowRun({owner,repo,run_id:runRef.run_id})).data;
-         ensure(run.name==='V6 Per-Commit Smoke'&&run.head_repository?.full_name===REPO,'unverified-smoke-run');
+         ensure(run.name==='V6 Per-Commit Smoke'&&run.head_repository?.full_name===REPO&&
+           run.path==='.github/workflows/v6-per-commit-smoke.yml'&&run.event==='push','unverified-smoke-run');
          if(['queued','in_progress','waiting','pending','requested'].includes(run.status))pending('smoke-run-pending');
-         ensure(run.conclusion==='success'&&run.status==='completed','unverified-smoke-run');
+         ensure(run.conclusion==='success'&&run.status==='completed'&&
+           run.run_attempt===runRef.attempt_number,'unverified-smoke-run');
          return getJobs(github,{owner,repo,...runRef});
        })();
        cache.set(key,saved);
@@ -138,4 +140,22 @@ async function auditUntilReady({maxAttempts=21,pollIntervalMs=15000,wait=ms=>new
    await wait(pollIntervalMs);
  }
 }
-module.exports={audit,auditUntilReady,statusCandidate,parseRunUrl,CONTEXT};
+
+// Large direct merges can exceed GitHub's matrix capacity. Re-read the
+// immutable forward range and verify the exact successful job for every
+// older SHA. No new status is issued for reused evidence.
+async function verifyMergeHistory({github,owner,repo,before,after,count}){
+ ensure(owner+'/'+repo===REPO&&HASH.test(before)&&HASH.test(after)&&before!==after&&
+   Number.isSafeInteger(count)&&count>0,'invalid-merge-range');
+ const rows=await readPages(async page=>{
+   const {data}=await github.rest.repos.compareCommits({owner,repo,base:before,head:after,per_page:PAGE_SIZE,page});
+   ensure(data.status==='ahead'&&data.base_commit?.sha===before&&data.ahead_by===count+1,'invalid-merge-comparison');
+   return {items:data.commits,total:data.total_commits};
+ },count+1,'incomplete-merge-range');
+ const merge=rows.pop(),shas=rows.map(r=>r?.sha);
+ ensure(merge?.sha===after&&merge.parents?.length===2&&merge.parents[0]?.sha===before&&
+   shas.includes(merge.parents[1]?.sha)&&!shas.includes(before)&&!shas.includes(after)&&
+   shas.every(s=>typeof s==='string'&&HASH.test(s))&&new Set(shas).size===count,'invalid-merge-history');
+ return auditReceipts({github,owner,repo,shas});
+}
+module.exports={audit,auditUntilReady,verifyMergeHistory,statusCandidate,parseRunUrl,CONTEXT};
