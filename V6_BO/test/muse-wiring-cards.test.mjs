@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import {READ_ONLY_ROUTES,planCardQuery,executeCardQuery,extractRows,pendingRoutes,bindableCards} from '../public/nova/muse-wiring-cards.mjs';
 
 test('只读白名单不含写/敏感路由',()=>{
-  for(const p of ['/api/test-push','/api/lock/change','/api/lock/forgot','/api/lock/revoke','/api/holdings/ops']) assert.equal(READ_ONLY_ROUTES.has(p),false,p);
-  assert.equal(READ_ONLY_ROUTES.size,24);
+  for(const p of ['/api/test-push','/api/lock/change','/api/lock/forgot','/api/lock/revoke','/api/source','/api/settings/feishu']) assert.equal(READ_ONLY_ROUTES.has(p),false,p);
+  assert.ok(READ_ONLY_ROUTES.size>=60);
 });
 test('plan参数校验与跳过原因',()=>{
   assert.equal(planCardQuery('C05',{}).skipped[0].reason,'缺少参数:q');
   assert.equal(planCardQuery('C05',{keyword:'茅台'}).requests[0].url,'/api/search?q='+encodeURIComponent('茅台'));
   assert.equal(planCardQuery('C06',{code:'abc'}).requests.length,0);
-  const p=planCardQuery('C06',{code:'600000'}); assert.equal(p.requests.length,2); assert.equal(p.skipped.length,2);
+  const p=planCardQuery('C06',{code:'600000'}); assert.equal(p.requests.length,4); assert.equal(p.skipped.length,0);
   assert.throws(()=>planCardQuery('C99',{}));
 });
 test('execute逐路由状态/失败不造数据',async()=>{
@@ -21,10 +21,10 @@ test('execute逐路由状态/失败不造数据',async()=>{
   assert.equal('/api/diag' in r.payloadByRoute,false);
   assert.ok(r.viewModel.routes.length>=2);
 });
-test('extractRows与pending72/bindable',()=>{
+test('extractRows与pending/bindable',()=>{
   assert.equal(extractRows([{code:'600000'}]).length,1);
   assert.equal(extractRows({picks:[{code:'000001'}]}).length,1);
   assert.equal(extractRows({a:1}).length,0);
-  assert.equal(pendingRoutes().length,72);
-  const b=bindableCards(); assert.ok(b.length>=20); assert.ok(b.find(c=>c.id==='C03').readOnlyRoutes.length===7);
+  assert.ok(pendingRoutes().length<72);
+  const b=bindableCards(); assert.ok(b.length>=35); assert.ok(b.find(c=>c.id==='C03').readOnlyRoutes.length===7);
 });

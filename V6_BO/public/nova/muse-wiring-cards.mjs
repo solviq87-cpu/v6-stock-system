@@ -5,43 +5,57 @@ import {
   formatField,
 } from './muse-wiring-batch1.mjs';
 
+// 主工程交接（MUSE.md 18:40 接口速查）确认的 GET 只读路由；写/敏感路由不入白名单。
+// 角色：E=仅编辑，查看者不发请求（plan 阶段跳过并注明）；其余查看/编辑均可读。
+export const EDIT_ONLY_ROUTES = new Set([
+  '/api/config','/api/holdings','/api/holdings/ops','/api/risk-workbench',
+  '/api/fast-stock-moves/watch','/api/investment-assistant','/api/investment-assistant/history',
+  '/api/lock/devices','/api/lock/pending-list','/api/research/deep/capital-policy',
+  '/api/decision-center/pick-review','/api/decision-center/account-summary',
+  '/api/research/evidence-workbench','/api/paper','/api/paper/ledger',
+  '/api/paper/execution-score','/api/paper/execution-report','/api/learn-status',
+  '/api/learnall-status','/api/learn-fused','/api/research/workspace',
+  '/api/research/shortline','/api/research/strategy36','/api/research/adaptive-latest',
+  '/api/research/agent-status','/api/research/learning-runtime','/api/research/capabilities',
+  '/api/research/stock-observation-status','/api/research/stock-observations',
+  '/api/research/stock-memory','/api/research/public-sectors','/api/research/automatic-evidence',
+  '/api/research/deep','/api/signals/evidence','/api/close-review-evidence',
+  '/api/wash-trend','/api/preseal','/api/shortline','/api/release/requests',
+]);
 export const READ_ONLY_ROUTES = new Set([
-  '/api/state',
-  '/api/diag',
-  '/api/quant-picks',
-  '/api/auction-resonance',
-  '/api/intraday-strong',
-  '/api/wash-trend',
-  '/api/preseal',
-  '/api/shortline',
-  '/api/v6/matches',
-  '/api/search',
-  '/api/analyze',
-  '/api/kline',
-  '/api/config',
-  '/api/holdings',
-  '/api/push-log',
-  '/api/lock/status',
-  '/api/lock/devices',
-  '/api/lock/pending-list',
-  '/api/lock/phone',
-  '/api/research/deep/capital-policy',
-  '/api/decision-center/pick-review',
-  '/api/research/evidence-workbench',
-  '/api/opportunity-radar/receiver',
-  '/api/backtest/result',
+  '/api/state','/api/mobile-digest','/api/diag','/api/quant-picks','/api/auction-resonance',
+  '/api/intraday-strong','/api/wash-trend','/api/preseal','/api/shortline','/api/v6/matches',
+  '/api/search','/api/analyze','/api/kline','/api/kline-marks','/api/stock-news-risk',
+  '/api/auction-log','/api/auction-review','/api/review-detail','/api/config','/api/holdings',
+  '/api/holdings/ops','/api/risk-workbench','/api/push-log','/api/lock/status','/api/lock/devices',
+  '/api/lock/pending-list','/api/lock/phone','/api/research/deep/capital-policy',
+  '/api/decision-center','/api/decision-center/pick-review','/api/decision-center/account-summary',
+  '/api/decision-sector-context','/api/reference-indexes','/api/research/news-evidence',
+  '/api/strategy/dashboard','/api/reference-strategy-stats','/api/learn-status','/api/learnall-status',
+  '/api/learn-fused','/api/research/workspace','/api/research/shortline','/api/research/evidence-workbench',
+  '/api/opportunity-radar','/api/opportunity-radar/receiver','/api/fast-stock-moves',
+  '/api/fast-stock-moves/watch','/api/investment-assistant','/api/investment-assistant/history',
+  '/api/paper','/api/paper/ledger','/api/paper/execution-score','/api/paper/execution-report',
+  '/api/research/strategy36','/api/research/adaptive-latest','/api/research/agent-status',
+  '/api/research/learning-runtime','/api/research/capabilities','/api/research/stock-observation-status',
+  '/api/research/stock-observations','/api/research/stock-memory','/api/research/public-sectors',
+  '/api/research/automatic-evidence','/api/research/deep','/api/signals/evidence',
+  '/api/close-review-evidence','/api/system/readiness','/api/release/requests','/api/backtest/result',
 ]);
 
+const CODE_ROUTES = new Set(['/api/analyze','/api/kline','/api/kline-marks','/api/stock-news-risk',
+  '/api/auction-review','/api/review-detail','/api/signals/evidence']);
+const SYMBOL_ROUTES = new Set(['/api/research/automatic-evidence','/api/research/stock-memory',
+  '/api/research/stock-observations','/api/research/evidence-workbench','/api/research/workspace']);
 export const ROUTE_PARAMS = Object.freeze(
   Object.fromEntries(
     [...READ_ONLY_ROUTES].map((path) => [
       path,
       Object.freeze(
-        path === '/api/search'
-          ? { q: 'keyword' }
-          : path === '/api/analyze' || path === '/api/kline'
-            ? { code: 'code' }
-            : {},
+        path === '/api/search' ? { q: 'keyword' }
+        : CODE_ROUTES.has(path) ? { code: 'code' }
+        : SYMBOL_ROUTES.has(path) ? { symbol: 'code' }
+        : {},
       ),
     ]),
   ),
@@ -83,7 +97,7 @@ function errorMessage(error) {
   }
 }
 
-export function planCardQuery(cardId, params = {}) {
+export function planCardQuery(cardId, params = {}, role = null) {
   const card = findCard(cardId);
   if (!card) throw new Error(`卡片不存在:${String(cardId)}`);
 
@@ -101,6 +115,10 @@ export function planCardQuery(cardId, params = {}) {
       });
       continue;
     }
+    if (EDIT_ONLY_ROUTES.has(path) && role !== 'edit') {
+      skipped.push({ path, reason: '仅编辑角色可读，查看者不发请求' });
+      continue;
+    }
 
     const spec = ROUTE_PARAMS[path] || {};
     const missingQueryName = Object.entries(spec).find(
@@ -116,7 +134,7 @@ export function planCardQuery(cardId, params = {}) {
     }
 
     if (
-      Object.prototype.hasOwnProperty.call(spec, 'code') &&
+      (Object.prototype.hasOwnProperty.call(spec, 'code') || Object.prototype.hasOwnProperty.call(spec, 'symbol')) &&
       !/^\d{6}$/.test(String(params.code))
     ) {
       skipped.push({
@@ -140,7 +158,7 @@ export async function executeCardQuery(client, cardId, params = {}) {
     throw new TypeError('client.api必须为函数');
   }
 
-  const plan = planCardQuery(cardId, params);
+  const plan = planCardQuery(cardId, params, params?.role ?? null);
   const settled = await Promise.allSettled(
     plan.requests.map(({ url }) => Promise.resolve().then(() => client.api(url))),
   );

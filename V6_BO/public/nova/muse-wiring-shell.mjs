@@ -245,110 +245,100 @@ export function createCardSession() {
   };
 }
 
-const POOL_SOURCES = new Map([
-  ["竞价引力", "/api/auction-resonance"],
-  ["盘中动量", "/api/intraday-strong"],
-  ["洗盘观察", "/api/wash-trend"],
-  ["封板前哨", "/api/preseal"],
-  ["短线信号", "/api/shortline"],
-  ["量化发现", "/api/quant-picks"],
-  ["全部命中", "/api/v6/matches"]
-]);
-
+const stateLabel = state => STATE_LABELS?.[state] ?? String(state);
+const classifyPayload = payload => { try { return classifyState({ data: payload }); } catch { return "missing"; } };
 const itemName = item => {
   if (typeof item === "string") return item;
   if (!item || typeof item !== "object") return String(item ?? "");
-  return String(
-    item.name ?? item.pool ?? item.pattern ?? item.label ?? item.title ?? item.id ?? ""
-  );
+  return String(item.name ?? item.pool ?? item.pattern ?? item.label ?? item.title ?? item.id ?? "");
 };
-
-const stateLabel = state => {
-  if (STATE_LABELS instanceof Map) {
-    return STATE_LABELS.get(state) ?? String(state);
-  }
-
-  return STATE_LABELS?.[state] ?? String(state);
-};
-
-const classifyPayload = payload => {
-  try {
-    return classifyState({ data: payload });
-  } catch {
-    return "missing";
-  }
-};
-
 const rowsFrom = payload => {
-  try {
-    const rows = extractRows(payload);
-    return Array.isArray(rows) ? rows : [];
-  } catch {
-    return [];
-  }
+  try { const rows = extractRows(payload); return Array.isArray(rows) ? rows : []; }
+  catch { return []; }
 };
-
-// 主工程18:33 C03映射：系统精选=dashboard.rows回退pool；量化发现=quant-picks；
-// 形态前沿=ztPre；全部命中=v6/matches；涨停图谱=review()+ztReviewPoolMeta.tradeDate。
-// ztPre/review 路由契约未同步前不调用错误路由，缺档/锁定不当空池。
-const POOL_SPECIAL = new Map([
-  ["系统精选", { key: "/api/state", label: "dashboard.rows（回退 pool）" }],
-  ["形态前沿", { key: "ztPre", label: "ztPre（路由待后台确认）" }],
-  ["涨停图谱", { key: "review", label: "review()（路由待后台确认）" }]
-]);
-export function poolBoard(payloadByRoute = {}) {
-  return collectionValues(POOLS22).map(poolItem => {
-    const pool = itemName(poolItem);
-    const special = POOL_SPECIAL.get(pool);
-    if (special) {
-      if (!hasOwn(payloadByRoute, special.key)) {
-        return { pool, source: special.label, state: "missing", label: "待后台确认路由/未取数", rows: [] };
-      }
-      const payload = payloadByRoute[special.key];
-      if (payload?.locked === true) return { pool, source: special.label, state: "locked", label: "已锁定（非空池）", rows: [] };
-      let rows = [];
-      if (pool === "系统精选") {
-        const dash = payload?.dashboard;
-        rows = Array.isArray(dash?.rows) ? dash.rows : rowsFrom(dash?.pool ?? payload?.pool);
-        if (!dash && !payload?.pool) return { pool, source: special.label, state: "missing", label: "缺档（dashboard/pool 均无）", rows: [] };
-      } else {
-        rows = rowsFrom(payload);
-      }
-      const tradeDate = payload?.ztReviewPoolMeta?.tradeDate ?? null;
-      return { pool, source: special.label, state: rows.length ? "ready" : "empty", label: rows.length ? "正常" : "真实空池", rows, tradeDate };
+// 主工程 18:40 C03 原 22 池读法：state 内池同读一份 /api/state，不另建池表/调度；
+// 盘后先取 closeSession.cards[id]；编辑池查看者不发请求、显权限不足；
+// freezeUnavailable/locked/缺档/未就绪不得计 0（count=null、rows=null）。
+export const POOL_DEFS = [
+  { id: "ranked", pool: "系统精选", source: "dashboard.rows（回退 pool）", kind: "ranked" },
+  { id: "quant", pool: "量化发现", source: "/api/quant-picks", kind: "route", route: "/api/quant-picks" },
+  { id: "auction", pool: "竞价引力", source: "/api/auction-resonance", kind: "route", route: "/api/auction-resonance" },
+  { id: "intraday", pool: "盘中动量", source: "/api/intraday-strong", kind: "route", route: "/api/intraday-strong" },
+  { id: "relay-first", pool: "一进二", source: "state.yierList", kind: "state", key: "yierList", editOnly: true },
+  { id: "relay-second", pool: "二进三", source: "state.lianbanList(isSecondBoard)", kind: "state", key: "lianbanList", filter: r => r?.isSecondBoard === true, editOnly: true },
+  { id: "relay-next", pool: "连板接力", source: "state.lianbanList", kind: "state", key: "lianbanList", editOnly: true },
+  { id: "movement", pool: "异动轨迹", source: "state.abMove", kind: "state", key: "abMove" },
+  { id: "conditions", pool: "十四条件", source: "state.myrules", kind: "state", key: "myrules" },
+  { id: "focused", pool: "重点跟踪", source: "dashboard.rows(focused)", kind: "focused" },
+  { id: "matches", pool: "全部命中", source: "/api/v6/matches", kind: "route", route: "/api/v6/matches" },
+  { id: "trend", pool: "趋势轨道", source: "state.trendPool", kind: "state", key: "trendPool" },
+  { id: "ztpre", pool: "形态前沿", source: "state.ztPre", kind: "state", key: "ztPre" },
+  { id: "scan", pool: "全市场扫描", source: "state.trendScan", kind: "state", key: "trendScan" },
+  { id: "steady", pool: "稳态上行", source: "state.steadyUp", kind: "state", key: "steadyUp" },
+  { id: "smallyang", pool: "小阳线", source: "state.smallyang", kind: "state", key: "smallyang" },
+  { id: "pre", pool: "蓄势池", source: "state.pre", kind: "state", key: "pre" },
+  { id: "buzhang", pool: "补涨链", source: "state.buzhang", kind: "state", key: "buzhang" },
+  { id: "limits", pool: "涨停图谱", source: "state.ztReviewPool", kind: "limits" },
+  { id: "wash", pool: "洗盘观察", source: "/api/wash-trend/published", kind: "route", route: "/api/wash-trend/published", editOnly: true },
+  { id: "preseal", pool: "封板前哨", source: "/api/preseal", kind: "route", route: "/api/preseal", editOnly: true },
+  { id: "shortline", pool: "短线信号", source: "/api/shortline", kind: "route", route: "/api/shortline", editOnly: true },
+];
+const unavailable = payload =>
+  payload?.freezeUnavailable === true || payload?.locked === true ||
+  payload?.ready === false || payload?.unavailable === true;
+function poolResult(def, state, label, rows, extra = {}) {
+  const okRows = Array.isArray(rows) ? rows : null;
+  return { id: def.id, pool: def.pool, source: def.source, state, label,
+    rows: okRows, count: okRows ? okRows.length : null, ...extra };
+}
+export function poolBoard(payloadByRoute = {}, role = null) {
+  const state = payloadByRoute["/api/state"] ?? null;
+  const effRole = role ?? state?.sessionRole ?? null;
+  const closeCards = state?.closeSession?.cards ?? null;
+  return POOL_DEFS.map(def => {
+    if (def.editOnly && effRole !== "edit")
+      return poolResult(def, "forbidden", "权限不足（仅编辑，未请求）", null);
+    // 盘后优先收盘档案卡
+    const close = closeCards?.[def.id];
+    if (close != null) {
+      if (unavailable(close)) return poolResult(def, "missing", "收盘档案缺档/未就绪（不计0）", null);
+      const rows = rowsFrom(close);
+      return poolResult(def, rows.length ? "ready" : "empty",
+        rows.length ? "正常（收盘档案）" : "真实空池（收盘档案）", rows,
+        { tradeDate: close?.tradeDate ?? state?.closeSession?.tradeDate ?? null });
     }
-    const source = POOL_SOURCES.get(pool) ?? null;
-
-    if (!source) {
-      return {
-        pool,
-        source: null,
-        state: "missing",
-        label: "待后台确认路由",
-        rows: []
-      };
+    if (def.kind === "route") {
+      if (!hasOwn(payloadByRoute, def.route))
+        return poolResult(def, "missing", "未取数（手动查档 archiveOnly=1）", null);
+      const payload = payloadByRoute[def.route];
+      if (payload?.locked === true) return poolResult(def, "locked", "已锁定（非空池）", null);
+      if (unavailable(payload)) return poolResult(def, "missing", "缺档/未就绪 freezeUnavailable（不计0）", null);
+      const rows = def.id === "shortline" && Array.isArray(payload?.candidates)
+        ? payload.candidates : rowsFrom(payload);
+      return poolResult(def, rows.length ? "ready" : "empty",
+        rows.length ? "正常" : "真实空池", rows, { tradeDate: payload?.snapshotDay ?? payload?.day ?? null });
     }
-
-    if (!hasOwn(payloadByRoute, source)) {
-      return {
-        pool,
-        source,
-        state: "missing",
-        label: stateLabel("missing"),
-        rows: []
-      };
+    if (!state) return poolResult(def, "missing", "未取 /api/state", null);
+    if (def.kind === "ranked" || def.kind === "focused") {
+      const dash = state.dashboard;
+      let rows = Array.isArray(dash?.rows) ? dash.rows : null;
+      if (def.kind === "ranked" && !rows && (dash?.pool != null || state.pool != null)) rows = rowsFrom(dash?.pool ?? state.pool);
+      if (!rows) return poolResult(def, "missing", "缺档（dashboard.rows/pool 均无）", null);
+      if (def.kind === "focused") rows = rows.filter(r => r?.focused === true);
+      return poolResult(def, rows.length ? "ready" : "empty", rows.length ? "正常" : "真实空池", rows);
     }
-
-    const payload = payloadByRoute[source];
-    const state = classifyPayload(payload);
-
-    return {
-      pool,
-      source,
-      state,
-      label: stateLabel(state),
-      rows: rowsFrom(payload)
-    };
+    if (def.kind === "limits") {
+      const rows = state.ztReviewPool;
+      if (!Array.isArray(rows)) return poolResult(def, "missing", "缺档（ztReviewPool 无）", null);
+      return poolResult(def, rows.length ? "ready" : "empty", rows.length ? "正常" : "真实空池",
+        rows, { tradeDate: state.ztReviewPoolMeta?.tradeDate ?? null });
+    }
+    const raw = state[def.key];
+    if (raw == null) return poolResult(def, "missing", `缺档（state.${def.key} 无）`, null);
+    if (unavailable(raw)) return poolResult(def, "missing", "未就绪（不计0）", null);
+    let rows = rowsFrom(raw);
+    if (def.filter) rows = rows.filter(def.filter);
+    return poolResult(def, rows.length ? "ready" : "empty", rows.length ? "正常" : "真实空池", rows);
   });
 }
 

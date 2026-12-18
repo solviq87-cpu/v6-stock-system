@@ -16,15 +16,15 @@ test('C03池映射按主工程18:33：系统精选dashboard.rows、量化quant-p
   assert.equal(by['系统精选'].rows[0].code, '600000');
   assert.equal(by['量化发现'].rows[0].code, '000001');
   assert.equal(by['全部命中'].rows[0].code, '300009');
-  assert.match(by['形态前沿'].label, /待后台/);
-  assert.match(by['涨停图谱'].label, /待后台/);
+  assert.match(by['形态前沿'].label, /缺档/); assert.equal(by['形态前沿'].count,null);
+  assert.match(by['涨停图谱'].label, /缺档/); assert.equal(by['涨停图谱'].count,null);
   assert.equal(pb.length, 22);
 });
 test('缺档/锁定不当空池，真实空池单独标', () => {
-  const locked = poolBoard({ ztPre: { locked: true, rows: [] } }).find(x => x.pool === '形态前沿');
-  assert.equal(locked.state, 'locked');
-  const empty = poolBoard({ ztPre: { rows: [] } }).find(x => x.pool === '形态前沿');
-  assert.equal(empty.state, 'empty');
+  const locked = poolBoard({ '/api/quant-picks': { locked: true, items: [] } }).find(x => x.pool === '量化发现');
+  assert.equal(locked.state, 'locked'); assert.equal(locked.count,null);
+  const empty = poolBoard({ '/api/state': { ztPre: [] } }).find(x => x.pool === '形态前沿');
+  assert.equal(empty.state, 'empty'); assert.equal(empty.count,0);
   const missing = poolBoard({ '/api/state': {} }).find(x => x.pool === '系统精选');
   assert.equal(missing.state, 'missing');
 });

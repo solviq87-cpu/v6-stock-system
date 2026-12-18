@@ -18,7 +18,7 @@
 <section><h2>22股票池 / 六大形态</h2><div id="pools"></div><div id="pats"></div></section>
 <section><h2>全部40卡交互外壳</h2><p>选卡展开：只读路由可查询，写/待确认路由显未调用原因；写卡只做偏好与二次确认界面，不自动调用写路由。切换卡片清除旧结果防串卡。</p>
 <select id="shellSel"></select><button id="bshell">展开此卡</button><div id="oshell"></div></section>
-<section><h2>22池展示 / 六形态·十四条件·36规则证据</h2><button id="bpool">查询已有只读来源</button><p id="metapool">无来源池与条件/规则逐项契约待后台确认，缺失如实显示不造数。</p><div id="opool"></div><div id="oev"></div></section>
+<section><h2>22池展示 / 六形态·十四条件·36规则证据</h2><button id="bpool">查询已有只读来源</button><p id="metapool">22池按主工程契约读 state/closeSession，编辑池查看者不请求，缺档不计0。</p><div id="opool"></div><div id="oev"></div></section>
 <section><h2>写操作卡接线（二次确认 · 预览禁写）</h2><p>已确认契约的非敏感写路由已接执行器：角色校验、必填校验、二次确认后才调用；按主工程契约联调预览禁写，本页 writeEnabled=false 不实际调用，集成时由主工程开启。敏感路由（测试推送/改密/通道/源码/发布/授权码）不入白名单。</p><select id="wcard"><option value="C15">C15 设备授权</option><option value="C25">C25 持仓</option><option value="C28">C28 模拟盘</option><option value="C13">C13 雷达</option><option value="C35">C35 风险提醒</option></select><button id="bwact">查看写动作与校验</button><div id="owact"></div></section>
 <section><h2>40卡注册表（105路由/268字段）</h2>
 <input id="kw" placeholder="搜索卡名/编号/路由"><select id="pri"><option value="">全部优先级</option><option>P0</option><option>P1</option><option>P2</option></select>
@@ -93,8 +93,10 @@ function renderCards(list){cards.innerHTML=list.map(c=>`<button data-id="${c.id}
 function applyFilter(){renderCards(registry.searchCards({keyword:kw.value,priority:pri.value||undefined,status:bst.value||undefined}))}
 cardSel.innerHTML=bindableCards().map(c=>`<option value="${c.id}">${c.id} ${escapeHtml(c.name)}（只读${c.readOnlyRoutes.length}路由）</option>`).join('');
 metaq.textContent+=` 待后台确认路由 ${pendingRoutes().length} 条已统一清单交主工程。`;
+let sessionRole=null;
+async function ensureRole(){if(sessionRole)return sessionRole;try{const d=await client.api('/api/state');sessionRole=d?.sessionRole??null;}catch(e){}return sessionRole;}
 bq.onclick=async()=>{const id=cardSel.value;metaq.textContent=id+' 查询中…';oq.innerHTML='';
- try{const r=await executeCardQuery(client,id,{keyword:qkw.value.trim(),code:qcode.value.trim()});
+ try{const role=await ensureRole();const r=await executeCardQuery(client,id,{keyword:qkw.value.trim(),code:qcode.value.trim(),role});
   metaq.textContent=id+' 完成：'+Object.entries(r.routeStates).map(([p,v])=>p+'='+v.label).join('；')+(r.plan.skipped.length?'；未调用：'+r.plan.skipped.map(x=>x.path+'（'+x.reason+'）').join('；'):'');
   oq.innerHTML=fieldTable(id,r.payloadByRoute,new Date().toISOString())+Object.entries(r.payloadByRoute).map(([p,data])=>{const rows=extractRows(data);return rows.length?`<h3>${escapeHtml(p)} 列表 ${rows.length} 行</h3>`+rows.slice(0,50).map(row=>{const cd=row.code||row.symbol||'';return `<p>${/^\d{6}$/.test(cd)?`<button data-code="${cd}">${cd}</button>`:''} ${escapeHtml(String(row.name||row.title||''))} ${escapeHtml(String(row.price??row.close??''))}</p>`}).join(''):''}).join('');
   oq.querySelectorAll('button[data-code]').forEach(b=>b.onclick=()=>{code.value=b.dataset.code;queryKline();window.scrollTo({top:0,behavior:'smooth'});});
@@ -109,12 +111,12 @@ bshell.onclick=()=>{const sel=session.select(shellSel.value);const sh=cardShell(
  const bw=document.getElementById('bw'); if(bw)bw.onclick=()=>{const c=confirmWrite(sh.id,'写操作'); if(confirm(c.message+'，确认继续仅记录偏好意图？'))document.getElementById('mw').textContent='已确认意图，未调用任何写路由（autoCall=false）。';};};
 
 bwact.onclick=()=>{const acts=writeCardActions(wcard.value);owact.innerHTML=acts.map(a=>{const plan=planWrite({route:a.route,role:'view',body:{}});return `<p>${escapeHtml(a.label)} · POST ${escapeHtml(a.route)} · 二次确认=${a.requiresConfirm} · 自动调用=${a.autoCall} · 查看角色校验：${plan.ok?'通过':escapeHtml(plan.reason)}</p>`;}).join('')+`<p class="miss">预览禁写：executeWrite writeEnabled=false 时不调用任何写路由（白名单 ${WRITE_ROUTES.length} 条）。</p>`;};
-bpool.onclick=async()=>{metapool.textContent='查询中…';
- const routes=['/api/state','/api/quant-picks','/api/auction-resonance','/api/intraday-strong','/api/wash-trend','/api/preseal','/api/shortline','/api/v6/matches'];
- const payload={}; await Promise.allSettled(routes.map(async r=>{try{payload[r]=await client.api(r);}catch(e){}}));
- const pb=poolBoard(payload),eb=evidenceBoard(payload);
- metapool.textContent='完成：有来源池按真实返回展示，无来源/无返回显缺失。';
- opool.innerHTML='<div class="twrap"><table><tr><th>池</th><th>来源</th><th>状态</th><th>行数</th></tr>'+pb.map(x=>`<tr><td>${escapeHtml(x.pool)}</td><td>${escapeHtml(x.source||'—')}</td><td>${escapeHtml(x.label)}</td><td>${x.rows.length}</td></tr>`).join('')+'</table></div>';
+bpool.onclick=async()=>{metapool.textContent='查询中（先读 /api/state 派生22池，盘后优先 closeSession.cards；不并发主动查七池）…';
+ const payload={};try{payload['/api/state']=await client.api('/api/state');sessionRole=payload['/api/state']?.sessionRole??sessionRole;}catch(e){metapool.textContent='state 查询失败：'+(e?.message||e);}
+ try{payload['/api/v6/matches']=await client.api('/api/v6/matches');}catch(e){}
+ const pb=poolBoard(payload,sessionRole),eb=evidenceBoard(payload);
+ metapool.textContent=`完成：角色=${sessionRole??'—'}，state池真实派生；量化/竞价/盘中/洗盘等主动路由未并发查询，手动查档 archiveOnly=1；缺档/未就绪不计0。`;
+ opool.innerHTML='<div class="twrap"><table><tr><th>池</th><th>来源</th><th>状态</th><th>行数</th><th>日期</th><th>前5行</th></tr>'+pb.map(x=>`<tr><td>${escapeHtml(x.pool)}</td><td>${escapeHtml(x.source||'—')}</td><td>${escapeHtml(x.label)}</td><td>${x.count??'—'}</td><td>${escapeHtml(String(x.tradeDate??'—'))}</td><td>${x.rows?escapeHtml(x.rows.slice(0,5).map(r=>String(r.code||r.symbol||'')).filter(Boolean).join(',')):'—'}</td></tr>`).join('')+'</table></div>';
  oev.innerHTML='<h3>六大形态证据（/api/v6/matches）</h3>'+eb.patterns.map(x=>`<p>${escapeHtml(x.name)}：${escapeHtml(x.label)} · 命中行 ${x.rows.length}</p>`).join('')+
  `<p>十四条件：${escapeHtml(eb.conditions.label)}（${escapeHtml(eb.conditions.note)}）</p><p>36规则：${escapeHtml(eb.rules.label)}（${escapeHtml(eb.rules.note)}）</p>`;};
 bboard.onclick=async()=>{metaboard.textContent='查询中…';
@@ -134,7 +136,7 @@ bov.onclick=async()=>{metaov.textContent='加载中…';try{const d=await client
  metaov.textContent=`角色=${m.sessionRole??'—'} · 报价日期(currentQuote.tradeDate)=${m.tradeDate??'—'} · 快照日=${m.snapshotDay??'—'}（两者分列不互借）`;
  oov.innerHTML=(m.indices.length?'<div class="twrap"><table><tr><th>指数</th><th>点位</th><th>涨跌幅</th></tr>'+m.indices.map(x=>`<tr><td>${escapeHtml(String(x.name??x.code??'—'))}</td><td>${escapeHtml(String(x.price??x.value??x.close??'—'))}</td><td>${escapeHtml(String(x.pct??'—'))}</td></tr>`).join('')+'</table></div>':'<p class="miss">指数缺失，如实显示不造数。</p>')+`<p>市场情绪：${escapeHtml(m.mood==null?'—（缺失）':JSON.stringify(m.mood))}</p>`;
  }catch(e){metaov.textContent='查询失败：'+(e?.message||e);oov.innerHTML='';}};
-bgq.onclick=async()=>{const kw=gq.value.trim();const gen=searchSess.begin(kw);octx.innerHTML='';
+bgq.onclick=async()=>{const kw=gq.value.trim();const gen=searchSess.begin(kw);octx.innerHTML='';qcode.value='';
  if(!kw){metagq.textContent='请输入关键词';ogq.innerHTML='';return;}
  metagq.textContent='搜索中…';
  try{const d=await client.api('/api/search?q='+encodeURIComponent(kw));
@@ -144,7 +146,7 @@ bgq.onclick=async()=>{const kw=gq.value.trim();const gen=searchSess.begin(kw);oc
   ogq.innerHTML=items.map((x,i)=>`<p><button data-i="${i}">${escapeHtml(String(x.code??'—'))}</button> ${escapeHtml(String(x.name??''))} 价=${escapeHtml(String(x.price??'—'))} 涨幅=${escapeHtml(String(x.pct??'—'))}</p>`).join('');
   ogq.querySelectorAll('button').forEach(b=>b.onclick=()=>{const ctx=searchSess.select(items[+b.dataset.i],'C05');
    octx.innerHTML=`<p>上下文继承：来源卡 ${ctx.sourceCard} · 关键词 ${escapeHtml(ctx.keyword)} · 代码 ${ctx.code??'—'} · ${escapeHtml(String(ctx.name??''))} → 个股K线(C06)与证据工作台(C40)沿用此代码，切换搜索即失效。</p>`;
-   if(ctx.code){code.value=ctx.code;queryKline();cardSel.value='C40';}}); 
+   if(ctx.code){code.value=ctx.code;qcode.value=ctx.code;queryKline();cardSel.value='C40';}}); 
  }catch(e){if(searchSess.isCurrent(gen,kw))metagq.textContent='搜索失败：'+(e?.message||e);}};
 function boardHtml(boards){return boards.map(b=>`<h3>${escapeHtml(b.label)} ${escapeHtml(b.route||'')} [${escapeHtml(b.stateText)}] 行数 ${b.rows.length}</h3><p>${escapeHtml(b.note||'')}</p>`+(b.rows.length?'<div class="twrap"><table>'+b.rows.slice(0,20).map(r=>'<tr><td>'+escapeHtml(String(r.code||r.symbol||r.id||''))+'</td><td>'+escapeHtml(String(r.name||r.title||r.sector||''))+'</td><td>'+escapeHtml(String(r.role||r.tier||r.label||''))+'</td></tr>').join('')+'</table></div>':'')).join('');}
 async function fetchPickReview(){const payload={};try{payload['/api/decision-center/pick-review']=await client.api('/api/decision-center/pick-review');}catch(e){}return payload;}
@@ -158,5 +160,6 @@ blearn.onclick=async()=>{metalearn.textContent='查询中…';const payload=awai
 
 bnavpool.onclick=()=>bpool.scrollIntoView({behavior:'smooth'});
 bnavcards.onclick=()=>kw.scrollIntoView({behavior:'smooth'});
+gq.oninput=()=>{qcode.value='';octx.innerHTML='';};
 kw.oninput=applyFilter; pri.onchange=applyFilter; bst.onchange=applyFilter; applyFilter();
 </script></body></html>

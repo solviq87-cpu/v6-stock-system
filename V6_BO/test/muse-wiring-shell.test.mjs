@@ -2,10 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardShell, createCardSession, poolBoard, evidenceBoard, confirmWrite, listView, WRITE_CARDS } from '../public/nova/muse-wiring-shell.mjs';
 
-test('未接线卡外壳：路由原因与不可查询', () => {
+test('卡外壳：模拟盘只读路由已接线', () => {
   const c10 = cardShell('C10');
-  assert.equal(c10.canQuery, false);
-  assert.ok(c10.routes.every(r => !r.readOnly && r.reason.includes('不自动调用')));
+  assert.equal(c10.canQuery, true);
   assert.equal(cardShell('C01').canQuery, true);
   assert.throws(() => cardShell('C99'));
 });
@@ -26,13 +25,24 @@ test('串卡/旧结果残留防护', () => {
   assert.equal(s.setResult('C01', { v: 2, generation: sel.generation }), false);
 });
 
-test('22池：有来源显真实行，无来源待后台', () => {
-  const pb = poolBoard({ '/api/state': { dashboard: { rows: [{ code: '600000' }] } }, '/api/quant-picks': { rows: [{ code: '000001' }] } });
+test('22池：state派生/编辑池权限/缺档不计0', () => {
+  const pb = poolBoard({ '/api/state': { sessionRole:'view', dashboard: { rows: [{ code: '600000', focused:true }] },
+    ztPre:[{code:'000002'}], ztReviewPool:[{code:'000586'}], ztReviewPoolMeta:{tradeDate:'2026-12-17'},
+    yierList:[{code:'000003'}] }, '/api/quant-picks': { freezeUnavailable:true, items:[] } });
   assert.equal(pb.length, 22);
-  assert.equal(pb.find(p => p.pool === '系统精选').state, 'ready');
-  assert.equal(pb.find(p => p.pool === '量化发现').rows[0].code, '000001');
-  assert.equal(pb.filter(p => !p.source).length, 12);
-  assert.ok(pb.filter(p => !p.source).every(p => p.label === '待后台确认路由' && p.rows.length === 0));
+  const by=Object.fromEntries(pb.map(x=>[x.pool,x]));
+  assert.equal(by['系统精选'].rows[0].code, '600000');
+  assert.equal(by['重点跟踪'].count, 1);
+  assert.equal(by['形态前沿'].rows[0].code, '000002');
+  assert.equal(by['涨停图谱'].count, 1); assert.equal(by['涨停图谱'].tradeDate,'2026-12-17');
+  assert.equal(by['量化发现'].count, null); assert.match(by['量化发现'].label,/不计0/);
+  assert.equal(by['一进二'].state,'forbidden'); assert.equal(by['洗盘观察'].state,'forbidden');
+  assert.equal(by['趋势轨道'].count,null);
+  const ed=poolBoard({'/api/state':{sessionRole:'edit',yierList:[{code:'000003'}],lianbanList:[{code:'000004',isSecondBoard:true},{code:'000005'}]}});
+  const eb=Object.fromEntries(ed.map(x=>[x.pool,x]));
+  assert.equal(eb['一进二'].count,1); assert.equal(eb['二进三'].count,1); assert.equal(eb['连板接力'].count,2);
+  const close=poolBoard({'/api/state':{sessionRole:'view',closeSession:{tradeDate:'2026-12-17',cards:{limits:[{code:'000586'}]}}}});
+  assert.equal(close.find(x=>x.pool==='涨停图谱').count,1);
 });
 
 test('形态证据与条件规则缺失如实', () => {
