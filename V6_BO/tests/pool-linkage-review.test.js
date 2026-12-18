@@ -64,3 +64,21 @@ test('review excludes a conflicted witness but retains an observed zero main per
  assert.equal(h.S.review.items.find(x=>x.code==='600000').mainPct,null);
  assert.equal(h.S.review.items.find(x=>x.code==='600001').mainPct,0);
 });
+
+test('review reuses a settled matching archive and cannot shrink a wider receipt while awaiting a fallback',async()=>{
+ const cutoff=Date.parse('2026-11-13T16:00:00+08:00');
+ const rows=[];
+ for(let d=cutoff;rows.length<122;d-=86400000)if(![0,6].includes(new Date(d).getUTCDay()))rows.unshift({...bars()[0],date:new Date(d).toISOString().slice(0,10)});
+ const archive={code:'600000',src:'tx',adjust:'qfq',receivedAt:cutoff,rows};
+ for(const concurrent of [false,true]){
+  const h=harness(1),writes=[];let disk=concurrent?null:archive;
+  h.c.fs={readFileSync:()=>JSON.stringify(disk),writeFileSync:(_,data)=>writes.push(data)};
+  let calls=0;
+  h.c.em.fetchKline=async()=>{calls++;disk=archive;return {...archive,rows:rows.slice(-96),fallback:true};};
+  await h.c._computeReviewInner();
+  assert.equal(calls,concurrent?1:0);
+  assert.equal(writes.length,0);
+  assert.equal(h.S.klines.get('600000')?.rows?.length,122);
+  assert.equal(h.S.klines.get('600000').receivedAt,cutoff);
+ }
+});

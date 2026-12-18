@@ -142,6 +142,21 @@ function dailyEvidenceAvailable(row,cutoff){
   return ['knownAt','firstKnownAt','availableAt','recordedAt','retrievedAt'].every(k=>
     row[k]==null||safeClock(row[k])&&row[k]<=cutoff);
 }
+// A usable older snapshot can hold more sessions than a supplier's new window.
+// Keep it intact, including its receipt clock, until a replacement covers as much.
+function dailyKlineCoversMore(prior,next,{code,targetDate,now=Date.now()}={}){
+  if(!Array.isArray(prior?.rows)||!Array.isArray(next?.rows)||!next.rows.length)return false;
+  const last=prior.rows.at(-1)?.date,nextLast=next.rows.at(-1)?.date;
+  if(!last||last>targetDate||!(last>nextLast||prior.rows.length>next.rows.length||
+    last===nextLast&&prior.receivedAt>next.receivedAt))return false;
+  const expectedCode=/^\d{6}$/.test(code)?code:undefined;
+  if(dailySecurityIdentity(prior,expectedCode)==='conflict'||
+    !dailyKlineMetadataValid(prior,{expectedBasis:expectedCode?'qfq':null})||
+    !dailyProviderRowsValid(prior.rows,now))return false;
+  const receivedAt=prior.receivedAt;
+  if(receivedAt!=null&&(!safeClock(receivedAt)||receivedAt>now))return false;
+  return [prior,...prior.rows].every(row=>receivedAt==null?!marketEvidenceAdverse(row):dailyEvidenceAvailable(row,receivedAt));
+}
 // Provider daily rows can still be displayed intraday. Only the research
 // adapters call this gate, so an explicit unfinished original observation
 // cannot become a completed sample merely because the cache was refreshed.
@@ -231,4 +246,4 @@ function dailyProviderChanges(rows){
    amp:usable?chartPercent(row.high,row.low,previous):null};
  });
 }
-module.exports = { dailySecurityIdentity,dailyEvidenceAvailable,chartPercent,dailyProviderChanges,auditKlineSourceContinuity, validCalendarDate: validDate,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid,createSettledDailyResearchFilter };
+module.exports = { dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineCoversMore,chartPercent,dailyProviderChanges,auditKlineSourceContinuity, validCalendarDate: validDate,dailyKlineMetadataValid,dailyProviderRowsValid,dailyKlineResearchEvidenceValid,createSettledDailyResearchFilter };

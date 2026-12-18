@@ -552,7 +552,7 @@ function _klineWriteErr(code, e) {
 
 // ---------------- 全局状态 ----------------
 const S = {
-  stocks: [],              // 全A快照（每2分钟全量刷新）
+  stocks: [],              // 全 A 基础快照，周期统一由 REFRESH_LAYERS.allMarket 管理
   stocksAt: 0,             // ⛔ 这份快照的拉取时刻（da 轮）：没有它就分不清"此刻的行情"与"上一交易日收盘的行情"
   candidatePool: [],       // 精选池（评分+明细，每30分钟重算）
   klines: new Map(),       // code -> rows（当日缓存）
@@ -3693,8 +3693,9 @@ async function klineBackfill(limitN, days) {
   _kbfBusy = true;
   const t0 = Date.now();
   try {
-    const {dailyKlineResearchEvidenceValid}=require('./src/core/kline-source-continuity');
+    const {dailyKlineResearchEvidenceValid,dailyKlineCoversMore}=require('./src/core/kline-source-continuity');
     const settled=k=>dailyKlineResearchEvidenceValid(k,{rows:k?.rows,observedAt:k?.receivedAt,now:Date.now()});
+    const retained=file=>{try{return JSON.parse(fs.readFileSync(file,'utf8'));}catch{return null;}};
     const validDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
     const session = backfillSession(t0, isTradeDay), ds = session.day;
     if (_kbfProg.day !== ds) { _kbfProg.day = ds; _kbfProg.scanned = 0; _kbfProg.added = 0; _kbfProg.fail = 0; }
@@ -3707,7 +3708,7 @@ async function klineBackfill(limitN, days) {
         if (!m) continue;
         cached.add(m[1]);
         try {
-          const file = path.join(KLINE_CACHE, fn), k = JSON.parse(fs.readFileSync(file, 'utf8'));
+          const file = path.join(KLINE_CACHE, fn), k = retained(file);
           const lastDate = k && Array.isArray(k.rows) ? String(k.rows.at(-1)?.date || '') : '';
           if (!validDate(lastDate) || lastDate < session.targetDate || lastDate > session.day || fs.statSync(file).mtimeMs < session.cutoffMs || !settled(k)) stale.add(m[1]);
         } catch { stale.add(m[1]); }
@@ -3741,7 +3742,9 @@ async function klineBackfill(limitN, days) {
       let result = { reason: 'source-failed' };
       try {
         attemptedThis++;
-        const k = await em.fetchKline(code, n), rows = k && k.rows;
+        const file=path.join(KLINE_CACHE,code+'.json');
+        const depth=Math.max(retained(file)?.rows?.length||0,S.klines?.get(code)?.rows?.length||0);
+        const k = await em.fetchKline(code, Math.max(n,Math.min(500,depth))), rows = k && k.rows;
         const lastDate = Array.isArray(rows) ? String(rows.at(-1)?.date || '') : '';
         const dateValid = validDate(lastDate) && lastDate <= session.day;
         if (dateValid && lastDate >= session.targetDate && rows.length && !settled(k)) {
@@ -3750,12 +3753,16 @@ async function klineBackfill(limitN, days) {
           // through the original durable budget before learning can consume it.
           result = {reason:'unfinished-daily-evidence'};_kbfProg.fail++;
         } else if (dateValid && lastDate >= session.targetDate && rows.length >= 6) {
-          if (!k.name) k.name = nameOfCode(code) || '';
-          // Preserve the supplier's source/receivedAt/row dates; never stamp a
-          // stale result as current. A failed write must remain retryable.
-          fs.writeFileSync(path.join(KLINE_CACHE, code + '.json'), JSON.stringify(k));
-          addedThis++; _kbfProg.added++;
-          result = { success: true };
+          const options={code,targetDate:session.day,now:Date.now()};
+          if([retained(file),S.klines?.get(code)].some(prior=>dailyKlineCoversMore(prior,k,options))){
+            result={reason:'source-incomplete-history'};_kbfProg.fail++;
+          }else{
+            if (!k.name) k.name = nameOfCode(code) || '';
+            // Save the supplier's original receipt and dates together.
+            fs.writeFileSync(file, JSON.stringify(k));
+            addedThis++; _kbfProg.added++;
+            result = { success: true };
+          }
         } else if (dateValid && lastDate >= session.targetDate && rows.length > 0 && rows.length < 6) {
           const stock = (S.stocks || []).find(s => String(s.code) === code), rawListed = stock && stock.listedDate;
           // Eastmoney f26 is YYYYMMDD, including when represented as a number.
@@ -5480,12 +5487,14 @@ async function rebuildPool({follow = false} = {}) {
   // 两日换手排名：今日来自快照，昨日来自K线（拉完K线后二次排名）
   const todayDash = `${todayStr().slice(0, 4)}-${todayStr().slice(4, 6)}-${todayStr().slice(6, 8)}`;
   let kdone = 0, kHit = 0, kStale = 0;
+  const {dailyKlineCoversMore}=require('./src/core/kline-source-continuity');
   await trace.async('market.history',async span=>{
   await em.pool(codes, async code => {
     if (Date.now() - _poolT0 > _poolBudget) return null;   // 超预算就放弃剩余，用已拿到的先出池
     if (S.klines.get(code)?.rows?.at(-1)?.date===tradeKey) return S.klines.get(code);
     // 先尝试磁盘缓存：以「K线最后一根的交易日」判定新鲜度（周末/节假日也能复用，避免重复拉全市场）
     const cf = path.join(KLINE_CACHE, code + '.json');
+    const readCache=()=>{try{return JSON.parse(fs.readFileSync(cf,'utf8'));}catch{return null;}};
     // ⚠️ 陈旧缓存兜底（2026-10-01 修）：新鲜度判据是「末尾K线 ≥ 数据源最新交易日」，
     //    可数据源会把节假日/休市日也算成交易日，于是节前最后一天(09-30)写的 5561 个缓存
     //    一夜之间**全部判为失效**，而夜间又拉不到新的 → 实测「K线完成 0 只」、趋势池整片空。
@@ -5494,8 +5503,8 @@ async function rebuildPool({follow = false} = {}) {
     if (fs.existsSync(cf)) {
       try {
         const mt = fs.statSync(cf).mtime;
-        const k = JSON.parse(fs.readFileSync(cf, 'utf8'));
-        if (k.rows && k.rows.length) {
+        const k = readCache();
+        if (k?.rows?.length) {
           const lastRowDay = String(k.rows[k.rows.length - 1].date || '').slice(0, 10);
           if (lastRowDay && lastRowDay <= tradeKey) priorDisk = k;
           const ageMs = Date.now() - mt.getTime();
@@ -5510,19 +5519,21 @@ async function rebuildPool({follow = false} = {}) {
         }
       } catch {}
     }
-    const k = await em.fetchKline(code, 95);
+    const depth=Math.max(S.klines.get(code)?.rows?.length||0,priorDisk?.rows?.length||0);
+    const k = await em.fetchKline(code, Math.max(95,Math.min(240,depth)));
     if (k && k.rows && k.rows.length) {
       // A short listing can still supply prices. A truncated or older
       // response must not evict a better history from either cache.
-      const last = k.rows.at(-1).date;
       const memory = S.klines.get(code);
-      const better = prior => prior?.rows?.length && prior.rows.at(-1)?.date <= tradeKey &&
-        (last < prior.rows.at(-1).date ||
-          k.rows.length < k.coverage?.requested && prior.rows.length > k.rows.length);
+      const options={code,targetDate:tradeKey,now:Date.now()};
+      const better=prior=>dailyKlineCoversMore(prior,k,options);
       if (better(memory)) return memory;
-      if (better(priorDisk)) {
-        if (!memory && stale) { klineSet(code, stale); kStale++; }
-        return memory || stale || k;
+      const retained=[readCache(),priorDisk].find(better);
+      if (retained) {
+        const day=retained.rows.at(-1).date;
+        const recent=day===tradeKey||Date.now()-Date.parse(day+'T00:00:00Z')<8*86400000;
+        if (!memory&&recent) { klineSet(code,retained); kStale++; }
+        return memory||(recent?retained:k);
       }
       klineSet(code, k);
       try { fs.writeFileSync(cf, JSON.stringify(k)); } catch (e) { _klineWriteErr(code, e); }
@@ -8452,40 +8463,76 @@ async function klineRows(code) {
     if (now.getHours() * 60 + now.getMinutes() >= 15 * 60 + 10 &&
         ((Number(gate.at) || 0) < cut.getTime() || minimumBars >= 40 && Date.now() - gate.at >= 5 * 60000)) gate = null;
   }
+  // Repeated detail reads during the retry cooldown must not switch
+  // back to yesterday. Use the same receipt only for display, not scans.
+  if(receipt&&!audit&&gate?.date===target&&gate.partial&&gate.failed&&
+     gate.minimumBars>=minimumBars&&requestNow>=gate.partial.receivedAt&&
+     requestNow-gate.partial.receivedAt<KLINE_INTRADAY_TTL&&valid(gate.partial)&&
+     _settled(gate.partial.rows,gate.partial.receivedAt)&&
+     [mem,disk].every(k=>!k||klineLastDate(k.rows)<target||
+       klineLastDate(k.rows)===target&&(k.receivedAt||0)<=gate.partial.receivedAt)){
+    return read(gate.partial.rows,gate.partial,'partial-source',gate.partial.receivedAt,gate.at);
+  }
   if (gate && gate.date === target && gate.failed && (gate.minimumBars || 30) >= minimumBars) return read((mem && mem.rows && mem.rows.length)?mem.rows:(disk?disk.rows:[]),mem||disk,'held-after-source-failure',_klineAt.get(code)||diskAt,gate.at);
   // ④ 回源取数
   try {
-    // The timer fills the same 95-session window used by strategy readers.
-    // A 30-row refresh would otherwise evict the MA60 and pattern evidence.
-    const k = await em.fetchKline(code, Math.max(audit||receipt?95:30, minimumBars));
+    // Keep the normal fetch window on a miss and ask for retained depth
+    // within the same bound available to existing readers.
+    const retainedBars=Math.max(mem?.rows.length||0,disk?.rows.length||0);
+    const k = await em.fetchKline(code, Math.max(audit||receipt?95:30,minimumBars,Math.min(240,retainedBars)));
     if (usable(k)) {
       const latest=S.klines.get(code);
-      if(latest&&latest!==memoryCandidate&&valid(latest)&&
-          (klineLastDate(latest.rows)>klineLastDate(k.rows)||
-           klineLastDate(latest.rows)===klineLastDate(k.rows)&&(latest.receivedAt||0)>=(k.receivedAt||0))){
+      const concurrent=latest!==memoryCandidate&&valid(latest)?latest:null;
+      const ld = klineLastDate(k.rows);
+      const concurrentLast=klineLastDate(concurrent?.rows);
+      if(concurrent&&(concurrentLast>ld||concurrentLast===ld&&(concurrent.receivedAt||0)>=(k.receivedAt||0))){
         return klineRows(code,minimumBars,{cacheOnly:true,receipt,scanAudit:audit});
       }
-      const ld = klineLastDate(k.rows);
       const curBest = (mem && mem.rows && mem.rows.length) ? mem.rows : (disk ? disk.rows : null);
       const curLast = klineLastDate(curBest);
-      if (k.rows.length < k.coverage?.requested && Math.max(mem?.rows?.length || 0, disk?.rows?.length || 0) > k.rows.length && ld >= curLast && _settled(k.rows,k.receivedAt)) {
-        _klineFreshGate.set(code, { date: target, failed: true, at: Date.now(), minimumBars });
+      const settled=_settled(k.rows,k.receivedAt);
+      let currentDisk=null;
+      if(settled&&(ld===target||ld>curLast)){
+        try{
+          const snapshot=JSON.parse(fs.readFileSync(cf,'utf8'));
+          if(valid(snapshot))currentDisk=snapshot;
+        }catch{}
+      }
+      const diskLast=klineLastDate(currentDisk?.rows);
+      if(currentDisk&&(diskLast>ld||diskLast===ld&&(currentDisk.receivedAt||0)>(k.receivedAt||0))){
+        _klineFreshGate.set(code,{date:target,failed:true,at:Date.now(),minimumBars});
+        return read(currentDisk.rows,currentDisk,'held-source-not-newer',null,Date.now());
+      }
+      // A supplier can fulfill its request and still omit sessions already
+      // held locally. Serve that receipt separately without merging clocks.
+      if (k.rows.length < Math.max(retainedBars,concurrent?.rows.length||0,currentDisk?.rows.length||0) && ld >= curLast && settled) {
+        const retry={date:target,failed:true,at:Date.now(),minimumBars};
+        if(receipt&&!audit&&ld===target&&Number.isSafeInteger(k.receivedAt)&&k.receivedAt>0){
+          // Bound fallback payloads without evicting any request cooldown.
+          let kept=0;
+          for(const entry of _klineFreshGate.values())if(entry.partial){
+            if(entry.date!==target||retry.at-entry.partial.receivedAt>=KLINE_INTRADAY_TTL)delete entry.partial;
+            else kept++;
+          }
+          if(kept<32)retry.partial=k;
+        }
+        _klineFreshGate.set(code,retry);
         return read(k.rows,k,'partial-source',k.receivedAt||null);
       }
-      if (ld === target && _settled(k.rows,k.receivedAt)) {                      // 取到最新交易日 → 落盘并返回
+      if (ld === target && settled) {                      // 取到最新交易日 → 落盘并返回
         klineSet(code, k);
         try { fs.writeFileSync(cf, JSON.stringify(k)); } catch (e) { _klineWriteErr(code, e); }
         if (k.rows.length >= minimumBars) _klineFreshGate.delete(code);
         else _klineFreshGate.set(code, {date: target, failed: true, at: Date.now(), minimumBars});
         return read(k.rows,k,'source',k.receivedAt||null);
       }
-      if (ld > curLast && _settled(k.rows,k.receivedAt)) {                      // 比缓存新但仍非最新（源滞后）→ 升级缓存，标记当天失败
+      if (ld > curLast && settled) {                      // 比缓存新但仍非最新（源滞后）→ 升级缓存，标记当天失败
         klineSet(code, k);
         try { fs.writeFileSync(cf, JSON.stringify(k)); } catch (e) { _klineWriteErr(code, e); }
         _klineFreshGate.set(code, { date: target, failed: true, at: Date.now(), minimumBars });
         return read(k.rows,k,'source-lagging',k.receivedAt||null);
       }
-      if(ld===target&&!_settled(k.rows,k.receivedAt)&&!curBest){
+      if(ld===target&&!settled&&!curBest){
         return read(k.rows,k,'unsettled-source-display',k.receivedAt||null,Date.now());
       }
       _klineFreshGate.set(code, { date: target, failed: true, at: Date.now(), minimumBars });   // 源返回不比缓存新 → 不降级，标记当天失败
@@ -21063,10 +21110,26 @@ async function _computeReviewInner() {
   for (let i = 0; i < need.length; i += 60) {
     await em.pool(need.slice(i, i + 60), async code => {
       try {
-        const k = await em.fetchKline(code, 95);
+        const file=path.join(KLINE_CACHE,code+'.json');
+        const {dailyKlineCoversMore,dailySecurityIdentity,dailyKlineResearchEvidenceValid,
+          dailyKlineMetadataValid,dailyProviderRowsValid}=require('./src/core/kline-source-continuity');
+        const readPrior=()=>{try{return JSON.parse(fs.readFileSync(file,'utf8'));}catch{return null;}};
+        const prior=readPrior(),day=String(S.ztDay).replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
+        const ready=row=>row?.rows?.length>=25&&row.rows.at(-1)?.date===day&&
+          dailySecurityIdentity(row,code)==='matched'&&dailyKlineMetadataValid(row,{expectedBasis:'qfq'})&&
+          dailyProviderRowsValid(row.rows,Date.now())&&dailyKlineResearchEvidenceValid(row,{observedAt:row.receivedAt});
+        if(ready(prior)){klineSet(code,prior);return prior;}
+        const k = await em.fetchKline(code, Math.max(95,Math.min(240,prior?.rows?.length||0)));
         if (k && Array.isArray(k.rows) && k.rows.length >= 25) {
+          const now=Date.now(),targetDate=new Date(now+28800000).toISOString().slice(0,10);
+          const current=readPrior(),memory=S.klines.get(code);
+          if([memory,current,prior].some(row=>dailyKlineCoversMore(row,k,{code,targetDate,now}))){
+            if(ready(current)&&!ready(memory))klineSet(code,current);
+            return null;
+          }
+          if(dailySecurityIdentity(k,code)==='conflict'||!dailyKlineMetadataValid(k,{expectedBasis:'qfq'}))return null;
           klineSet(code, k);
-          try { fs.writeFileSync(path.join(KLINE_CACHE, code + '.json'), JSON.stringify(k)); } catch (e) { _klineWriteErr(code, e); }
+          try { fs.writeFileSync(file, JSON.stringify(k)); } catch (e) { _klineWriteErr(code, e); }
         }
         return k;
       } catch (e) {
