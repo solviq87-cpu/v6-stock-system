@@ -198,3 +198,30 @@ test('risk summary distinguishes retained stale ticks from unknown clocks and co
  assert.equal(result.canTrade,false);
  assert.equal(require('../src/core/quote-observation-view').quoteUseEligibility(stale,now).canNotify,false);
 });
+
+test('base quote f22 supplement keeps daily and five-minute percentages distinct',()=>{
+ const {baseQuoteEligibility,baseProviderQuoteEvidence,nativeSpeedEvidence,quoteRecordId,supplementQuoteFields}=require('../src/core/quote-observation-view');
+ const tencent={...row,quoteAt:now-50000,receivedAt:now-49000,priceBasis:'unadjusted',pct:2.4};
+ const eastmoney={...tencent,quoteSource:'eastmoney',receivedAt:now-48000,fiveMinuteChangePct:0.9};
+ const supplement=donor=>supplementQuoteFields(tencent,donor,now,'base-analysis');
+ assert.equal(baseQuoteEligibility(tencent,now).screeningEligible,true);
+
+ const percentages=supplement(eastmoney);
+ assert.equal(percentages.pct,2.4);
+ assert.equal(baseProviderQuoteEvidence(percentages,'fiveMinuteChangePct',now).value,0.9);
+ assert.equal(baseProviderQuoteEvidence(percentages,'speed',now),null);
+ assert.equal(percentages.speed,undefined);
+
+ const donor={...eastmoney,speed:0.4};
+ const supplemented=supplement(donor);
+ const speed=baseProviderQuoteEvidence(supplemented,'speed',now);
+ assert.deepEqual([speed.field,speed.unit,speed.value],['f22','percent',0.4]);
+ assert.equal(speed.recordId,quoteRecordId(donor));
+ assert.equal(speed.priceRecordId,quoteRecordId(tencent));
+ assert.equal(quoteRecordId(supplemented),quoteRecordId(tencent));
+ assert.equal(supplemented.pct,2.4);
+ assert.equal(nativeSpeedEvidence(supplemented,now),null);
+
+ assert.strictEqual(supplement({...donor,quoteFreshness:'stale'}),tencent);
+ assert.strictEqual(supplement({...donor,quoteAt:tencent.quoteAt+1000}),tencent);
+});

@@ -905,6 +905,9 @@ function poolJudgement(r){
     ['成交额',num(r.amount,' 元')],['距涨停',num(r.gapToLimit,'%')],
     ...(hasOrderSize?[]:[['主力净额',num(active?null:r.mainInflow,' 元')],['主力净占比',num(active?null:r.mainPct,'%')]])])+
   (hasOrderSize?orderSizeReadout(r,day,orderSizeEvidence(r,day)):'')+
+  (r.fundsPercentOnly===true?'<p>仅取得原始资金占比，净额缺失。占比只供查阅，未计入评分。</p>':'')+
+  (!hasOrderSize&&!active&&r.fundsMethod==='vendor-order-size-estimate'&&r.fundsSource==='eastmoney'?
+    kv([['订单规模估算来源','东财'],['资金源时点',stamp(r.fundsSourceTimestamp)],['资金接收',stamp(r.fundsRetrievedAt)]]):'')+
   (active?'<h4>同花顺主动买卖估算 · 入池时观察</h4>'+kv([
     ['主动净买额',num(activeBound?r.activeNetAmt:null,' 元')],['主动净买占比',num(activeBound?r.activePct:null,'%')],
     ['来源更新',activeBound&&r.providerTimePrecision==='minute'?stamp(r.providerUpdatedAt).slice(0,16)+'（分钟）':stamp(activeBound?r.providerUpdatedAt:null)],['系统接收',stamp(activeBound?r.retrievedAt:null)]])+
@@ -1524,13 +1527,34 @@ function wireHistory(code,rows,volumeMAUnit,receipt){
     data.focus.brief+' · '+(data.flowWhy||'仅展示当日简析'):
     data?.ok===true&&!equal?'简析与图表的证券、日期、来源、接收时间或价量口径不一致，待核对。下列仅为原图表记录。':
     '简析暂不可用，保留已加载日线。恢复后可重新选择日期。';
+   const m=equal?data.poolMeasures:null;
+   const fromPool=m&&m.source==='eastmoney'&&m.scope==='eastmoney-limit-up-pool'&&
+    m.code===code&&m.tradeDate===date&&m.historySource==='tx'&&m.historySource===receipt.source&&
+    m.historyReceivedAt===receipt.receivedAt&&Number.isSafeInteger(m.receivedAt)&&
+    m.receivedAt>=Date.parse(date+'T15:00:00+08:00')&&m.receivedAt<=Date.parse(date+'T23:59:59.999+08:00')&&
+    m.availableAt===Math.max(m.historyReceivedAt,m.receivedAt)&&Number.isSafeInteger(m.checkedAt)&&
+    m.checkedAt>=m.availableAt&&m.checkedAt<=Date.now()&&bar.periodComplete===true&&bar.volumeStatus==='reported'&&
+    m.price===bar.close&&m.volumeShares===bar.volumeShares&&Number.isSafeInteger(m.volumeShares)&&m.volumeShares>0&&
+    m.turnoverUnit==='percent'&&m.amountUnit==='CNY'&&Number.isFinite(m.reportedTurnover)&&m.reportedTurnover>0&&
+    Number.isFinite(m.floatCapYuan)&&m.floatCapYuan>0&&
+    Math.round(m.volumeShares*m.price/m.floatCapYuan*10000)===Math.round(m.reportedTurnover*100)&&
+    (m.turnover===null||bar.turnover==null&&m.turnover===m.reportedTurnover)&&
+    (m.amountYuan===null||bar.amountYuan==null&&Number.isFinite(m.amountYuan)&&m.amountYuan>0)&&
+    m.retrospective===true&&m.canTrain===false&&m.canNotify===false&&m.canTrade===false;
    const metrics=[['开盘',num(bar.open,' 元')],['最高',num(bar.high,' 元')],['最低',num(bar.low,' 元')],['收盘',num(bar.close,' 元')],
-    ['成交量',num(bar.volumeShares,' 股')],['日线实际成交额',num(bar.amountYuan,' 元')],['日线换手率',num(bar.turnover,'%')],
+    ['成交量',num(bar.volumeShares,' 股')],[fromPool&&m.amountYuan!=null?'东财归档实报成交额':'日线实际成交额',num(bar.amountYuan??(fromPool?m.amountYuan:null),' 元')],
+    [fromPool&&m.turnover!=null?'东财归档换手率':'日线换手率',num(bar.turnover??(fromPool?m.turnover:null),'%')],
     ...[5,10,20].map(n=>[n+' 日均量',num(volumeMAUnit==='shares'&&bar.periodComplete===true?bar['volumeMA'+n]:null,' 股')])];
    if(bar.changeBasis==='qfq-adjacent-session')metrics.push(['前一交易日收盘',num(bar.adjustedPreviousClose,' 元')],
     ['涨跌额',num(bar.chg,' 元')],['涨跌幅',num(bar.pct,'%')],['振幅',num(bar.amp,'%')]);
    body.innerHTML='<p>'+text(date)+(bar.periodComplete===true?'':' · 未确认完整，仅供查档')+' · '+text(brief)+'</p>'+
     '<p>日线前复权 · 均量含当日 · 涨跌幅及振幅以相邻交易日前复权收盘为分母 · 金额排除估算值</p>'+kv(metrics);
+   if(fromPool)body.innerHTML+='<div data-daily-pool-proof><h4>东财涨停归档 · 历史字段补充</h4>'+
+    kv([['原交易日',text(date)],['补充字段',[m.turnover!=null?'换手率':'',m.amountYuan!=null?'成交额':''].filter(Boolean).join('、')],
+     ['归档收盘价',num(m.price,' 元')],['同日流通市值',num(m.floatCapYuan,' 元')],
+     ['归档接收',stamp(m.receivedAt)],['腾讯日线接收',stamp(m.historyReceivedAt)],['两份证据齐备',stamp(m.availableAt)],
+     ['交叉核对',stamp(m.checkedAt)]])+
+    '<p>补充成交额按归档实报列示，未独立验证。原日线简析未改写。用当日成交股数 × 归档收盘价 ÷ 同日流通市值 × 100 核对换手率，保留两位小数一致。只供查档，不回填历史信号。</p></div>';
    const q=detailQuote;
    if(q?.code===code&&q.tradeDate===date&&q.priceBasis==='unadjusted'&&q.quoteSource&&bar.periodComplete===true&&
       Number.isSafeInteger(q.quoteAt)&&Number.isSafeInteger(q.receivedAt)&&q.receivedAt>=q.quoteAt&&q.receivedAt<=Date.now()&&

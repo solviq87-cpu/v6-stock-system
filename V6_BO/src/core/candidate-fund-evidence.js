@@ -1,7 +1,7 @@
 'use strict';
 const {createThreeSessionInspector}=require('./fund-history-cache');
 const {auditFundBatch}=require('./fund-batch-coverage');
-const {fundsObservationView,baseMainFlowAtTick,mainFlowAtTick,quoteUseEligibility}=require('./quote-observation-view');
+const {fundsObservationView,observedPercentOnly,baseMainFlowAtTick,mainFlowAtTick,quoteUseEligibility}=require('./quote-observation-view');
 const {aShareCalendarDate}=require('./a-share-calendar');
 
 // Ranking, score and trend must consume the same tick. A dated history
@@ -42,8 +42,11 @@ function createCandidateFundReview({day,asOf,eligible=[],batch,calendarFile}){
    const copy={...stock};
    applyObservedFunds(copy,flow);
    if(candidateMainFlow(copy,asOf,day,base)){
-    conflict=valid&&(stock.mainInflow!==copy.mainInflow||
-      stock.mainPct!=null&&copy.mainPct!==stock.mainPct);
+    // A witnessed zero percentage is an observation even without an
+    // amount. It may veto an inconsistent pair, never grant a score.
+    const pct=valid?stock.mainPct:observedPercentOnly(stock,asOf,base?'base-analysis':'instant');
+    conflict=(valid&&stock.mainInflow!==copy.mainInflow)||
+      (pct!=null&&copy.mainPct!=null&&pct!==copy.mainPct);
     if(!conflict&&(!valid||stock.mainPct==null))selected=copy;
    }
   }

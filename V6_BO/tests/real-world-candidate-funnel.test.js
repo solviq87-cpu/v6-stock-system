@@ -63,3 +63,20 @@ test('a missing flow never ranks ahead of a genuine zero or outflow, and duplica
  const result=prescreenCandidates(rows,{baseAt,isJunkName:()=>false,listedDaysAgo:()=>null,capTooSmall:()=>false});
  assert.deepEqual([...result.set.keys()],['600001','600002']);
 });
+
+test('pool recovery does not rewrite shared historical turnover from current cap, including observed zero',()=>{
+ const source=require('node:fs').readFileSync(require.resolve('../server.js'),'utf8');
+ const left=source.indexOf('  codes=[...set.keys()];',source.indexOf('  const flowRanking=reconcileFunds('));
+ const right=source.indexOf('  t2.sort(',left);assert.ok(left>0&&right>left);
+ const {twoDayTurnover}=require('../src/core/candidate-scan-coverage');
+ const tradeKey='2026-11-13',stock={code:'600000',turnover:4,price:10,floatCap:5e9,tradeDate:tradeKey};
+ for(const previous of [null,0,1.75]){
+  const rows=['09','10','11','12','13'].map((d,i)=>({date:'2026-11-'+d,volume:150000,turnover:[0,0.75,null,previous,4][i]}));
+  const expected=structuredClone(rows);
+  const ctx={S:{klines:new Map([[stock.code,{src:'tx',rows}]])},tradeKey,set:new Map([[stock.code,stock]]),twoDayTurnover};
+  const list=require('node:vm').runInNewContext('let codes;'+source.slice(left,right)+';t2',ctx);
+  assert.deepEqual(rows,expected);
+  assert.equal(list.length,previous===null?0:1);
+  if(list.length)assert.equal(list[0].t2d,(4+previous)/2);
+ }
+});

@@ -339,3 +339,31 @@ test('intraday fourteen-condition inputs expire by provider time while the indep
  assert.equal(read(600000).price,10);assert.equal(read(600001).price,null);
  assert.equal(read(15001,{quoteSourceConflict:true}).price,null);
 });
+
+test('dated order archive supplements only a matching settled daily observation, never ranking or training',()=>{
+ const receivedAt=at('15:30:00'),checked=at('16:00:00');
+ const history={code,src:'tx',frequency:'1d',adjust:'qfq',receivedAt:at('15:40:00'),volumeUnit:'lots',sharesPerLot:100,
+  amountUnit:'CNY',amountMethod:'close-times-volume-estimate',rows:[{date,open:9,high:10,low:9,close:10,volume:100000,amount:1e8,turnover:null}]};
+ const bar={...require('../src/core/stock-measurements').dailyBar(history.rows[0],history),period:'day',periodComplete:true};
+ const row=raw({price:10,floatCap:5e9,turnover:2,amount:99e6,receivedAt,canTrade:false,canNotify:false,
+  poolEvidence:{source:'em',scope:'eastmoney-limit-up-pool',tradeDate:date,requestedDay:date,receivedAt,reportedCount:1,returnedCount:1,uniqueCount:1}});
+ const meta={tradeDate:date,source:'eastmoney',receivedAt,totalCount:1,providerComplete:true};
+ const check=(h=history,b=bar,r=row,m=meta)=>gate.archivedDailyMeasures(code,h,b,{rows:[r],meta:m},checked);
+ const before=JSON.stringify({history,bar,row,meta}),proof=check();
+ assert.ok(proof);assert.equal(proof.volumeShares,10000000);assert.equal(proof.amountYuan,99e6);
+ assert.equal(proof.turnover,2);assert.equal(proof.availableAt,history.receivedAt);
+ assert.equal(proof.canNotify||proof.canTrade||proof.canTrain,false);
+ for(const patch of [{code:'000001'},{code:null},{receivedAt:checked+1},{adjust:'hfq'},{src:'ths'},{withdrawn:true}]){
+  assert.equal(check({...history,...patch}),null);
+ }
+ for(const patch of [{volumeShares:100000},{periodComplete:false},{date:'2026-11-25'},{turnover:0},{close:11}]){
+  assert.equal(check(history,{...bar,...patch}),null);
+ }
+ for(const patch of [{src:'cls'},{symbol:'600001'},{sourceDateStatus:'unknown'},{turnover:null},{turnover:1.99},{amountUnit:'USD'},{amountMethod:'estimate'},{knownAt:receivedAt+1},{amountYuan:1},
+  {floatCapUnit:'wan'},{turnoverUnit:'ratio'},{receivedAt:checked+1},{retracted:true},{poolEvidence:null}]){
+  assert.equal(check(history,bar,{...row,...patch}),null);
+ }
+ assert.equal(check(history,bar,row,{...meta,providerComplete:false}),null);
+ assert.equal(gate.archivedDailyMeasures(code,history,bar,{rows:[row,row],meta},checked),null);
+ assert.equal(JSON.stringify({history,bar,row,meta}),before);
+});

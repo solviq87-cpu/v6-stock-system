@@ -181,6 +181,51 @@ function archivedBoard(code,date,price,archive,now){
    ...sectorReceipts(row,rows,source.status==='retained'?{}:archive,date,now),
    windowDays:count('streak'),limitUpCount:count('limitUpCount')||null,breakCount:count('breakCount'),sealAmount:money('sealAmount'),amount:money('amount')};
 }
+// Display-only supplement. The pool and the selected bar have separate
+// first-known times. Never write it back to historical bars or rank inputs.
+function archivedDailyMeasures(code,history,bar,archive,now){
+ const date=day(bar?.date);
+ if(!date||day(archive?.meta?.tradeDate)!==date||!stamp(now)||!stamp(history?.receivedAt)||
+    history.receivedAt>now||history.receivedAt<closeTime(date)||history.src!=='tx'||
+    history.adjust!=='qfq'||history.frequency!=='1d'||history.complete===false||
+    bar.period!=='day'||bar.periodComplete!==true||bar.volumeStatus!=='reported'||
+    !Number.isSafeInteger(bar.volumeShares)||bar.volumeShares<=0||!finite(bar.close)||bar.close<=0)return null;
+ const {dailyEvidenceAvailable,dailySecurityIdentity,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('./kline-source-continuity');
+ if(dailySecurityIdentity(history,code)!=='matched'||!dailyKlineMetadataValid(history,{expectedBasis:'qfq'}))return null;
+ const selected=history.rows.filter(r=>r.date===date);
+ if(selected.length!==1||!dailyKlineResearchEvidenceValid(history,{rows:selected,observedAt:history.receivedAt,now})||
+    [history,bar,selected[0]].some(x=>rejected(x)||!dailyEvidenceAvailable(x,history.receivedAt)))return null;
+ const original=require('./stock-measurements').dailyBar(selected[0],history);
+ if(['open','high','low','close','volumeShares','volumeStatus','amountStatus','amountYuan','turnover']
+     .some(key=>original[key]!==bar[key]))return null;
+ const board=archivedBoard(code,date,bar.close,archive,now);
+ if(!board)return null;
+ const row=archive.rows.find(r=>r.code===code);
+ const batch=require('./limit-review-pool').eastmoneyPoolReceipt(archive.meta,date,now);
+ if(!batch||![archive.meta,batch,row,row.poolEvidence].every(v=>dailyEvidenceAvailable(v,board.receivedAt))||
+    row.amountMethod!=null&&row.amountMethod!=='reported'||row.amountStatus!=null&&row.amountStatus!=='reported'||
+    row.amountYuan!=null&&row.amountYuan!==board.amount||
+    row.symbol!=null&&row.symbol!==code||row.floatCapUnit!=null&&row.floatCapUnit!=='CNY'||
+    row.turnoverUnit!=null&&!['%','percent'].includes(row.turnoverUnit)||
+    row.priceBasis!=null&&row.priceBasis!=='unadjusted'||row.turnoverConflict||row.amountConflict||
+    row.floatCapConflict||!finite(row.floatCap)||row.floatCap<=0||!finite(row.turnover)||row.turnover<=0||
+    !(board.amount>0)||!['missing','estimate','reported'].includes(bar.amountStatus))return null;
+ // Validate the *reported* percentage against same-day volume, pool close
+ // and float cap. Never infer it when hs is missing, nor mix today's shares.
+ const check=bar.volumeShares*board.price/row.floatCap*100;
+ if(!finite(check)||Math.round(check*100)!==Math.round(row.turnover*100)||
+    original.turnover!=null&&Math.round(original.turnover*100)!==Math.round(row.turnover*100)||
+    selected[0].turnover!=null&&original.turnover==null||
+    bar.amountYuan!=null&&bar.amountYuan!==board.amount)return null;
+ const amountYuan=bar.amountYuan==null?board.amount:null;
+ const turnover=bar.turnover==null?row.turnover:null;
+ if(amountYuan==null&&turnover==null)return null;
+ return {code,tradeDate:date,source:'eastmoney',scope:'eastmoney-limit-up-pool',historySource:'tx',
+  price:board.price,volumeShares:bar.volumeShares,floatCapYuan:row.floatCap,reportedTurnover:row.turnover,
+  turnover,turnoverUnit:'percent',amountYuan,amountUnit:'CNY',receivedAt:board.receivedAt,
+  historyReceivedAt:history.receivedAt,availableAt:Math.max(board.receivedAt,history.receivedAt),checkedAt:now,
+  retrospective:true,canTrade:false,canNotify:false,canTrain:false};
+}
 // Descriptive close-only recalculation. It never enters S.myrules, a scanner,
 // signal history, learning, permissions or order handling. Do not borrow live
 // sector/auction/seat facts to fill a historical gap.
@@ -249,4 +294,4 @@ function closeReview(code,name,history,quote,now,archive,session){
    historySource:quality.source,historyPriceBasis:quality.priceBasis,historyReceivedAt:quality.receivedAt,
    evaluatedAt:now,minHits:evaluator.DEFAULTS.minHits,retrospective:true,canTrade:false,canNotify:false,canTrain:false};
 }
-module.exports={closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};
+module.exports={archivedDailyMeasures,closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};

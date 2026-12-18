@@ -5600,15 +5600,8 @@ async function rebuildPool({follow = false} = {}) {
   const flowRanking=reconcileFunds(fundReview,applyObservedFunds);
   codes=[...set.keys()];
 
-  // 腾讯备用K线无换手率：用流通股本（流通市值/现价）换算
-  for (const s of set.values()) {
-    const k = S.klines.get(s.code);
-    if (!k || !k.rows.length || k.rows[0].turnover > 0 || !(s.floatCap > 0) || !(s.price > 0)) continue;
-    const floatShares = s.floatCap / s.price;
-    if (!(floatShares > 0)) continue;
-    for (const r of k.rows) r.turnover = +((r.volume * 100 / floatShares) * 100).toFixed(3);
-  }
-
+  // Leave historical bars immutable. Today's floating shares cannot
+  // establish a prior denominator, even if the oldest turnover is zero.
   // 两日换手 = (今 + 昨)/2，全市场排名（近似：在精选池内排名）
   const t2 = [];
   for (const s of set.values()) {
@@ -16129,7 +16122,7 @@ async function intradayStrongScan(opts = {}) {
   const session=marketDisplaySession(now);
   const internal=opts.internal===true&&session.trading===true;
   const {chinaMarketWindowHint}=require('./src/core/market-snapshot-quote-time');
-  const {mainFlowAtTick,nativeSpeedEvidence,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
+  const {mainFlowAtTick,observedPercentOnly,nativeSpeedEvidence,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
   const marketWindow=chinaMarketWindowHint(now);
   const baseResearch=!internal&&session.trading&&marketWindow.continuousTradingWindowHint;
   const cacheKey = board + ':' + max;
@@ -16215,11 +16208,12 @@ async function intradayStrongScan(opts = {}) {
       const turnover = fundsNumber(s.turnover);
       const amount = fundsNumber(s.amount);
       const useFunds = session.trading && mainFlowAtTick(s,now);
+      const displayPct = session.trading&&!internal&&!useFunds ? observedPercentOnly(s,now) : null;
       const mainPct = useFunds ? fundsNumber(s.mainPct) : null;
       const mainInflow = useFunds ? fundsNumber(s.mainInflow) : null;
       // The optional funds contribution has its own, tighter expiry. Recheck
       // after async enrichment and on cache reads even for a 10-minute price.
-      if (session.trading && useFunds) validUntil = Math.min(validUntil,s.fundsSourceTimestamp+QUOTE_NOTIFY_MAX_AGE_MS);
+      if (useFunds||displayPct!==null) validUntil = Math.min(validUntil,s.fundsSourceTimestamp+QUOTE_NOTIFY_MAX_AGE_MS);
       const capYi = s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : 0;
       const sector = sectorOfStock(s) || s.sector || '';
       const heat = sectorHeat(sector);
@@ -16306,7 +16300,10 @@ async function intradayStrongScan(opts = {}) {
         speed: +speed.toFixed(2),
         turnover: +turnover.toFixed(1),
         amount,
-        mainPct: fundsRounded(mainPct, 1),
+        mainPct: fundsRounded(mainPct??displayPct, 1),
+        ...(displayPct!==null?{fundsPercentOnly:true,canNotify:false,canTrade:false}:{}),
+        ...(useFunds||displayPct!==null?{fundsSource:s.fundsSource,fundsMethod:s.fundsMethod,
+          fundsSourceTimestamp:s.fundsSourceTimestamp,fundsRetrievedAt:s.fundsRetrievedAt,fundsUnit:s.fundsUnit}:{}),
         mainInflow: mainInflow === null ? null : Math.round(mainInflow),
         sector,
         score: _sm2.score,
@@ -26434,7 +26431,11 @@ function handle(req, res, u, body) {
   function chartFocus(history,day,code){
     const rows=history.rows.filter(r=>r.date<=day);
     const view=require('./src/core/stock-measurements').chartSeries({...history,rows},{code,session:measureSession});
-    return {levels:view.levels,levelReason:view.levelReason,focusBar:view.rows.at(-1),priceBasis:view.priceBasis,
+    const focusBar=view.rows.at(-1);
+    const poolMeasures=require('./src/core/live-fourteen-evidence').archivedDailyMeasures(code,history,focusBar,
+      {meta:S.ztReviewPoolMeta,rows:S.ztReviewPool},Date.now());
+    return {levels:view.levels,levelReason:view.levelReason,focusBar,priceBasis:view.priceBasis,
+      ...(poolMeasures?{poolMeasures}:{}),
       historySource:history.src??history.source??null,historyReceivedAt:history.receivedAt??null};
   }
   async function analyzeStock(code, canPaper) {

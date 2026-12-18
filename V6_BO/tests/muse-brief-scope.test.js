@@ -1107,3 +1107,26 @@ test('C03 reuses the big-money scan without mixing source meanings or restoring 
  assert.match(bigMoneyEvidence(activeData),/30,000,000 元/);
  assert.equal(bigMoneySnapshot(snapshot({...active,providerUpdatedAt:quoteAt-180000})).rows.length,0);
 });
+test('selected daily bar binds EM archived measures to the same TX receipt and independent calculation',async()=>{
+ const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+ const select={replaceChildren(){},add(){}},body={},code='000586',date='2026-12-16';
+ const bar={date,close:10,low:9,open:9,high:10,volumeShares:1e7,volumeStatus:'reported',periodComplete:true,
+  amountYuan:null,amountStatus:'estimate',turnover:null};
+ const receipt={source:'tx',receivedAt:Date.parse('2026-12-17T17:39:47+08:00')};
+ const m={source:'eastmoney',scope:'eastmoney-limit-up-pool',historySource:'tx',code,tradeDate:date,
+  price:10,volumeShares:1e7,floatCapYuan:5e9,reportedTurnover:2,turnover:2,turnoverUnit:'percent',amountUnit:'CNY',amountYuan:99e6,
+  historyReceivedAt:receipt.receivedAt,receivedAt:Date.parse(date+'T16:00:00+08:00'),availableAt:receipt.receivedAt,
+  checkedAt:receipt.receivedAt+1000,canTrade:false,canNotify:false,canTrain:false,retrospective:true};
+ const original={ok:true,code,historySource:receipt.source,historyReceivedAt:receipt.receivedAt,priceBasis:'qfq',asOf:date,focusBar:{...bar},focus:{date,brief:'日线'}};
+ const ctx={$:s=>({'#focusDate':select,'#focusBody':body})[s],Option:class{},request:1,
+  dateOf:v=>v,text:String,num:String,kv:JSON.stringify,stamp:String,Date:class extends Date{static now(){return receipt.receivedAt+1000}}};
+ vm.runInNewContext(ui.slice(ui.indexOf('let focusTurn='),ui.indexOf('function wireTrackingArchive(')),ctx);
+ ctx.wireHistory(code,[bar],'shares',receipt);select.value=date;
+ const show=async patch=>{ctx.api=async()=>({...original,poolMeasures:{...m,...patch}});await select.onchange();return body.innerHTML;};
+ const html=await show({});assert.match(html,/东财归档实报成交额/);assert.match(html,/东财归档换手率/);assert.match(html,/99000000/);
+ for(const bad of [{code:'000001'},{tradeDate:'2026-12-15'},{historyReceivedAt:m.historyReceivedAt+1},
+  {checkedAt:m.checkedAt+1},{volumeShares:1e5},{amountUnit:'USD'},{reportedTurnover:5},{canNotify:true}]){
+  assert.doesNotMatch(await show(bad),/东财归档换手率|99000000/);
+ }
+ assert.equal(bar.turnover,null);assert.equal(bar.amountYuan,null);
+});

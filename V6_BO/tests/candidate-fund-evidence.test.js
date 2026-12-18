@@ -132,6 +132,14 @@ test('only the audited batch can supply an absent candidate pair and a disagreem
  assert.equal(conflict.mainInflow,null);assert.equal(conflict.candidateFlow.status,'conflict');
  assert.equal(review({sourceTimestamp:null},observed).mainPct,1);
  assert.equal(observed.mainInflow,10);assert.equal(base.mainInflow,undefined);
+ // A separately witnessed f184 is also evidence of disagreement, even
+ // when f62 was missing. An unclocked percentage cannot veto a valid pair.
+ const partial={...observed,mainInflow:null,mainPct:0};
+ assert.equal(review({today:10,pct:1},partial).candidateFlow.status,'conflict');
+ assert.equal(review({today:10,pct:1},partial).mainInflow,null);
+ assert.equal(review({},partial).mainPct,0);
+ assert.equal(review({today:10,pct:1},{...partial,fundsSourceTimestamp:null}).mainPct,1);
+ assert.equal(partial.mainPct,0);assert.equal(partial.mainInflow,null);
  const time=Date.parse(day+'T10:15:00+08:00');
  const qualified=patch=>{
   const feed=batch({sourceTimestamp:time,retrievedAt:time+100,...patch});
