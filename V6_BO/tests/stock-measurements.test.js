@@ -493,3 +493,15 @@ test('reported turnover range review keeps source evidence, quarantines ratios a
  for(const patch of [{volumeUnit:null},{amountMethod:null},{priceBasis:'qfq'},{amount:null},{volume:0,amount:0},{high:10.1}])
   assert.equal(observe({...band,...patch}).amountRangeStatus,'unknown');
 });
+
+test('dated detail uses the chart denominator, withholds across gaps and never promotes daily data to a quote',()=>{
+ const {analysisBarPrice}=require('../src/core/stock-measurements');
+ const h=series(),end=at('16:00:00');h.receivedAt=end;
+ const read=()=>analysisBarPrice(stock.code,h,end,session);
+ const r=h.rows.at(-1);r.pct=99;
+ assert.equal(read().pct,0);assert.equal(read().adjustedPreviousClose,10);
+ r.close=10.2;assert.equal(read().pct,2);assert.equal(read().pctBasis,'qfq-adjacent-session');
+ assert.equal(read().quoteAt,null);assert.equal(read().verifiedLive,false);
+ h.rows.splice(-2,1);assert.equal(read().pct,null);assert.equal(read().price,10.2);
+ assert.equal(analysisBarPrice(stock.code,h,end,()=>false).price,null);
+});

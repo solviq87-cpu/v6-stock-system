@@ -50,4 +50,18 @@ function parseCursor(value){
  const key=dateKey(value);
  return validCursor(key)?key:null;
 }
-module.exports={paginateKlineRows,parseCursor};
+// A page selects dates, not the history from which a moving average is
+// measured. Only the prior 59 bars are needed for the existing longest MA.
+// Keep unfinished or truncated periods on the chart, outside completed MAs.
+function pageAverages(series,page,calculate){
+ if(!page.length)return null;
+ const last=series.findIndex(row=>row.date===page.at(-1).date);
+ const start=last+1-page.length;
+ if(start<0||!page.every((row,i)=>row.date===series[start+i].date))
+  throw Error('K线均线与分页日期不匹配');
+ const window=series.slice(Math.max(0,start-59),last+1)
+   .map(row=>row.periodComplete===true&&row.close>0?row:{close:null});
+ const averages=calculate(window);
+ return Object.fromEntries(Object.entries(averages).map(([k,values])=>[k,values.slice(-page.length)]));
+}
+module.exports={paginateKlineRows,parseCursor,pageAverages};

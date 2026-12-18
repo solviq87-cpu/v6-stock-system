@@ -157,7 +157,10 @@ test('detail routes reject ambiguous identifiers and invalid focus days before h
   const checks=[['code=00-0586',0],['code=000586&code=600000',0],['code=000586',1]];
   if(p==='/api/kline-marks')checks.push(...['20261216x','2026-02-29','2026-1-216','20261216&date=20261217','today',''].map(date=>['code=000586&date='+date,0]),
     ['code=000586&date=20261216',1],['code=000586&date=2026-12-16',1]);
-  if(p==='/api/kline')checks.push(['code=000586&end=20261216&end=20261217',0],['code=000586&period=day&period=month',0]);
+  if(p==='/api/kline')checks.push(['code=000586&end=20261216&end=20261217',0],['code=000586&period=day&period=month',0],
+    ...['n=21&n=30','n=20.5','n=1e2','n=0','n=-30','n=','n=9007199254740992','period=week',
+      'period=day&day=2026-12-17','period=minute&day=2026-12-17&end=20261218','period=minute&day=2026-12-17&n=30']
+      .map(suffix=>['code=000586&'+suffix,0]),['code=000586&n=1200',1]);
   for(const [query,count] of checks){
    let reads=0,roles=0;
    const read=async()=>{reads++;return {rows:[],ok:false}};
@@ -239,5 +242,35 @@ test('analyze cannot borrow a quote date for missing or unidentified daily histo
   assert.equal(result.historyStatus,rows.length?'unverified':'unavailable');
   assert.equal(result.paper,undefined);assert.match(result.paperHidden,/只读/);
   assert.equal(result.fourteenReview.canTrain,false);
+  if(rows.length){
+   const gap=new Function('detailBars','detailQuote','stockNameOf','require',method+';return analyzeStock;')(
+    async()=>({rows,history:{rows,src:'tx'}}),()=>null,()=>'',r);
+   const missing=await gap(quote.code,false);
+   assert.equal(missing.price,null);assert.equal(missing.pct,null);assert.equal(missing.priceAsOf,null);
+   assert.equal(missing.canNotify,false);assert.equal(missing.canTrade,false);
+  }
  }
+});
+
+test('K-line averages use preceding observations across page boundaries without future or incomplete candles',()=>{
+ const {pageAverages}=require('../src/core/kline-read-pagination');
+ const start=server.indexOf('function klineMaOf(rows) {');
+ const calculate=new Function(server.slice(start,server.indexOf('\n}',start)+2)+';return klineMaOf')();
+ const rows=days(132).map((bar,i)=>({...bar,close:i+1,periodComplete:true}));
+ const page=paginateKlineRows(rows,{n:30,end:rows[120].date}).rows;
+ assert.equal(page.length,30);
+ const ma=pageAverages(rows,page,calculate);
+ for(const n of [5,10,20,60]){
+  assert.deepEqual(ma['ma'+n],page.map(r=>r.close-(n-1)/2));
+ }
+ rows[119].periodComplete=false;
+ rows[90].periodComplete=false;
+ const masked=pageAverages(rows,page,calculate);
+ assert.equal(masked.ma5[0],null);
+ assert.equal(masked.ma5[4],null);
+ assert.equal(masked.ma5[5],94);
+ assert.equal(masked.ma5.at(-1),null);
+ assert.equal(masked.ma60.at(-2),null);
+ assert.throws(()=>pageAverages(rows,page.slice().reverse(),calculate),/日期/);
+ assert.equal(pageAverages(rows,[],calculate),null);
 });

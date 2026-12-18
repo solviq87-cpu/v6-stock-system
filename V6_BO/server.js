@@ -15169,7 +15169,7 @@ function marketRecovery(){
   }
   return publicMarketRecovery;
 }
-const readDrawerMinutes=require('./src/research/drawer-minutes').createDrawerMinutes();
+const readDrawerMinutes=require('./src/research/drawer-minutes').createDrawerMinutes({session:measureSession});
 function shortlineReader(){
   if(!shortlineSourceReader){
     const {createShortlineV6Reader}=require('./src/research/shortline-v6-data');
@@ -26534,9 +26534,17 @@ function handle(req, res, u, body) {
   if (p === '/api/kline' && req.method === 'GET') {
     const code = String(u.searchParams.get('code') || '');
     if (u.searchParams.getAll('code').length!==1||!/^[0-9]{6}$/.test(code)) return json(res, { ok: false, error: '股票代码格式不正确（应为6位数字）' });
-    if(['period','end','day'].some(k=>u.searchParams.getAll(k).length>1))
-      return json(res,{ok:false,error:'K线周期或日期参数重复'});
-    if (u.searchParams.get('period')==='minute') {
+    const period=u.searchParams.get('period')??'day';
+    if(['period','end','day','n'].some(k=>u.searchParams.getAll(k).length>1))
+      return json(res,{ok:false,error:'K线周期或日期参数重复，或重复指定条数'});
+    if(!['day','month','year','minute'].includes(period))
+      return json(res,{ok:false,error:'K线周期无效'});
+    if(period==='minute'?(u.searchParams.has('end')||u.searchParams.has('n')):u.searchParams.has('day'))
+      return json(res,{ok:false,error:'分时只接受 day 指定交易日，日月年线使用 end 和 n 分页'});
+    const size=u.searchParams.get('n');
+    if(size!==null&&(!/^[1-9]\d*$/.test(size)||!Number.isSafeInteger(Number(size))))
+      return json(res,{ok:false,error:'K线条数须为正整数'});
+    if (period==='minute') {
       return readDrawerMinutes(code,u.searchParams.get('day')).then(result=>json(res,{ok:true,...result,
         offlineTheme:typeof S.themeMap?.[code]==='string'?S.themeMap[code]:null}));
     }
@@ -26549,7 +26557,6 @@ function handle(req, res, u, body) {
         // Existing n cap (240) and public route stay unchanged. Historical
         // pagination must find the FIRST bar on/after end, not the first
         // earlier bar (which points at the beginning of an ascending series).
-        const period=u.searchParams.get('period')||'day';
         const {rows:series,...metrics}=require('./src/core/stock-measurements').chartSeries(history,
           {code,period,session:measureSession,end:cursor});
         const page = require('./src/core/kline-read-pagination').paginateKlineRows(
@@ -26561,7 +26568,8 @@ function handle(req, res, u, body) {
           ok: true, code, name: stockNameOf(code), ...page,...metrics,
           ...(!cursor&&period==='day'?{currentQuote:detailQuote(code,history,Date.now())}:{}),
           offlineTheme:typeof S.themeMap?.[code]==='string'?S.themeMap[code]:null,
-          ma: dataQuality.securityIdentity==='matched'&&page.rows.length ? klineMaOf(page.rows) : null,
+          ma: dataQuality.securityIdentity==='matched'&&page.rows.length ?
+            require('./src/core/kline-read-pagination').pageAverages(series,page.rows,klineMaOf) : null,
           dataQuality,
         });
       } catch (e) { json(res, { ok: false, error: (e && e.message) || String(e), code }); }
@@ -26703,7 +26711,10 @@ function handle(req, res, u, body) {
         return {ok:false,error:'暂无K线和可核验的行情',code};
       const reason=!rows.length?'没有可用日线':
         identity==='missing'?'日线缺少可核对的证券标识':'日线证券标识冲突';
-      return {...currentQuote,ok:true,code,name:stockNameOf(code),currentQuote,...(review.status?{quoteReview:review}:{}),
+      return {...(currentQuote||{price:null,pct:null,priceAsOf:null,priceSource:null,priceBasis:null,
+          quoteAt:null,quoteStatus:review.status==='conflict'?'conflict':'unavailable',missingReason:reason,
+          canTrade:false,canNotify:false,verifiedLive:false}),
+        ok:true,code,name:stockNameOf(code),currentQuote,...(review.status?{quoteReview:review}:{}),
         asOf:null,historyStatus:rows.length?'unverified':'unavailable',historyReason:reason,
         historySource:history?.src??null,historyThrough:rows.at(-1)?.date??null,ma:null,
         flow:null,flowWhy:reason+'，未据此关联资金流',
@@ -26722,7 +26733,7 @@ function handle(req, res, u, body) {
     const currentQuote=detailQuote(code,history,Date.now(),review);
     const out = {
       ok: true, code, name: stockNameOf(code),currentQuote,...(review.status?{quoteReview:review}:{}),
-      ...(currentQuote||require('./src/core/stock-measurements').analysisBarPrice(code,history,Date.now())),
+      ...(currentQuote||require('./src/core/stock-measurements').analysisBarPrice(code,history,Date.now(),measureSession)),
       maCalculatedAt,historyPriceBasis:history.adjust==='qfq'?'qfq':null,
       historyThrough:tail.at(-1).date,historySource:history.src??null,historyReceivedAt:history.receivedAt??null,
       asOf: tail[tail.length - 1].date,
