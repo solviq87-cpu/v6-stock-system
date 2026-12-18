@@ -1,9 +1,9 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>绯曜FAYO 前端接线预览（第十批）</title>
+<title>绯曜FAYO 前端接线预览（423条第一轮自查整改版）</title>
 <style>*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}input,select,button{max-width:100%;min-width:0}canvas{max-width:100%}section{min-width:0;overflow-wrap:anywhere}.twrap{max-width:100%;min-width:0}body{margin:0;background:#030816;color:#eef5ff;font-family:PingFang SC,system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:16px}section{background:#0a1329;border:1px solid #2a4472;border-radius:18px;padding:16px;margin:12px 0}button,input,select{background:#0a1329;color:#eef5ff;border:1px solid #2fe0ff;border-radius:10px;padding:10px 14px;min-height:44px}.chip{display:inline-block;border:1px solid #2a4472;border-radius:999px;padding:6px 10px;margin:4px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #2a4472;padding:6px;text-align:left;word-break:break-all}.miss{color:#ffb020}canvas{width:100%;height:260px;background:#030816;border:1px solid #2a4472;border-radius:12px}.twrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{min-width:560px}
 .bottombar{position:sticky;bottom:0;background:#0a1329;border-top:1px solid #2a4472;padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:640px){main{padding:10px 10px 76px}table{font-size:12px}button,input,select{font-size:16px}section{padding:12px}}</style></head>
-<body><main><h1>绯曜FAYO 前端接线预览 · 第十批版</h1>
+<body><main><h1>绯曜FAYO 前端接线预览 · 423条第一轮自查整改版</h1>
 <p>按主工程意见整改：使用现有 client（同源鉴权/身份隔离）、按原卡字段逐项展示（不截断 JSON、不统一显示正常）、K线图表、角色与逐字段时效。缺失显 —，待后台确认路由不虚构字段。身份由现有登录会话提供，本页不造身份。</p>
 <section><h2>C01/C02 原卡字段 · /api/state</h2><button id="b1">查询</button><p id="meta1">未查询</p><div id="o1"></div></section>
 <section><h2>C06 个股K线图表 · /api/kline</h2><input id="code" inputmode="numeric" placeholder="6位代码，如600000"><select id="period"><option value="day">日线</option><option value="week">周线</option><option value="month">月线</option></select><button id="b3">查询</button><span id="hist"></span><div id="ohit"></div><p id="meta3">未查询</p><canvas id="chart" width="1000" height="260"></canvas><div id="o3"></div></section>
@@ -19,7 +19,7 @@
 <section><h2>全部40卡交互外壳</h2><p>选卡展开：只读路由可查询，写/待确认路由显未调用原因；写卡只做偏好与二次确认界面，不自动调用写路由。切换卡片清除旧结果防串卡。</p>
 <select id="shellSel"></select><button id="bshell">展开此卡</button><div id="oshell"></div></section>
 <section><h2>22池展示 / 六形态·十四条件·36规则证据</h2><button id="bpool">查询已有只读来源</button><p id="metapool">22池按主工程契约读 state/closeSession，编辑池查看者不请求，缺档不计0。</p><div id="opool"></div><div id="oev"></div></section>
-<section><h2>写操作卡接线（二次确认 · 预览禁写）</h2><p>已确认契约的非敏感写路由已接执行器：角色校验、必填校验、二次确认后才调用；按主工程契约联调预览禁写，本页 writeEnabled=false 不实际调用，集成时由主工程开启。敏感路由（测试推送/改密/通道/源码/发布/授权码）不入白名单。</p><select id="wcard"><option value="C15">C15 设备授权</option><option value="C25">C25 持仓</option><option value="C28">C28 模拟盘</option><option value="C13">C13 雷达</option><option value="C35">C35 风险提醒</option></select><button id="bwact">查看写动作与校验</button><div id="owact"></div></section>
+<section><h2>写操作卡接线（二次确认 · 预览禁写）</h2><p>已确认契约的非敏感写路由已接执行器：角色校验、必填校验、二次确认后才调用；按主工程契约联调预览禁写，本页 writeEnabled=false 不实际调用，集成时由主工程开启。敏感路由（测试推送/改密/通道/源码/发布/授权码）不入白名单。</p><select id="wcard"><option value="C15">C15 设备授权</option><option value="C25">C25 持仓</option><option value="C28">C28 模拟盘</option><option value="C38">C38 雷达</option><option value="C35">C35 风险提醒</option></select><button id="bwact">查看写动作与校验</button><div id="owact"></div></section>
 <section><h2>专用读数（诊断/十四条件/36规则/证据/双模拟账户/模块04策略）</h2>
 <input id="b10code" inputmode="numeric" placeholder="6位代码"><input id="b10date" type="date"><button id="b10">查询专用读数</button>
 <p id="meta10">请求前清空旧股旧日旧身份，落屏核代次/代码/交易日/角色；C29 普通收盘与深市换手分查；C10 两次查询同账户同日同版本对账，冲突停对账、缺持仓显未知。编辑路由查看者不请求，缺失如实。</p><div id="o10"></div></section>
@@ -45,8 +45,8 @@ import {turnoverEvidenceView,strategy36Url} from './muse-wiring-batch11.mjs';
 import {createPreviewSession} from './muse-wiring-batch12.mjs';
 import {fieldView as fieldView13,MODULE05_FIELDS,MODULE03_FIELDS,MODULE01_FIELDS,MODULE02_FIELDS,poolStateView,matchesView,diagView as diagView13,stateView,fastMovesView} from './muse-wiring-batch13.mjs';
 import {MODULE06_IDS,MODULE09_IDS,MODULE06_FIELDS,MODULE09_FIELDS,receiverView,capitalPolicyView,reviewView,learningView,radarView} from './muse-wiring-batch14.mjs';
-import {MODULE11_IDS,MODULE10_IDS,MODULE07_IDS,MODULE11_FIELDS,MODULE07_FIELDS,holdingsView,lockView} from './muse-wiring-batch15.mjs';
-import {MODULE08_IDS,MODULE12_IDS,MODULE08_FIELDS,pushLogView} from './muse-wiring-batch16.mjs';
+import {MODULE11_IDS,MODULE10_IDS,MODULE07_IDS,MODULE11_FIELDS,MODULE07_FIELDS,holdingsView,lockView,devicesView,configView,uiStateView} from './muse-wiring-batch15.mjs';
+import {MODULE08_IDS,MODULE12_IDS,MODULE08_FIELDS,pushLogView,reportView,FOUR_STATE,BINDING_EVIDENCE} from './muse-wiring-batch16.mjs';
 import {strategyStatsView,strategyDashboardView,competitionView,ruleEvidenceView,fourteenEvidenceView,klineFieldView,routeErrorView} from './muse-wiring-module04.mjs';
 const b10sess=createPreviewSession();
 const client=createClient({onUnauthorized:()=>{b10sess.invalidate('logout');sessionRole=null;if(typeof o10!=='undefined')o10.innerHTML='';meta1.textContent='未登录或授权失效（401），请先在正式入口登录';}});
@@ -249,22 +249,44 @@ b13.onclick=async()=>{o13.innerHTML='';meta13.textContent='查询中…';
 b14.onclick=async()=>{o14.innerHTML='';meta14.textContent='查询中…';
  const render=(t,rows)=>'<h3>'+escapeHtml(t)+'</h3><div class="twrap"><table><tr><th>编号</th><th>路径</th><th>值</th></tr>'+rows.map(r=>'<tr><td>'+escapeHtml(r.id)+'</td><td>'+escapeHtml(r.path)+'</td><td class="'+(r.present?'':'miss')+'">'+escapeHtml(r.text)+'</td></tr>').join('')+'</table></div>';
  try{const rc=await client.api('/api/opportunity-radar/receiver');const rv=receiverView(rc);
-  o14.innerHTML=render('模块06 C38雷达接收FD',fieldView13(rc,MODULE06_FIELDS.filter(f=>f.method==='GET')))+'<p>receiver status='+escapeHtml(rv.status)+' revision='+escapeHtml(rv.revision)+' conflict='+rv.conflict+'</p>';
+  o14.innerHTML=render('模块06 C38雷达接收FD',fieldView13(rc,MODULE06_FIELDS.filter(f=>f.method==='GET'&&f.route==='/api/opportunity-radar/receiver')))+'<p>receiver status='+escapeHtml(rv.status)+' revision='+escapeHtml(rv.revision)+' conflict='+rv.conflict+'</p>';
  }catch(e){o14.innerHTML='<p class="miss">雷达接收查询失败：'+escapeHtml(String(e?.message||e))+'</p>';}
+ try{const cp=await client.api('/api/research/deep/capital-policy');const cv=capitalPolicyView(cp);
+  o14.innerHTML+=render('模块06 C18资金政策FD',fieldView13(cp,MODULE06_FIELDS.filter(f=>f.method==='GET'&&f.route==='/api/research/deep/capital-policy')))+'<p>capitalPolicy researchOnly='+escapeHtml(String(cv.researchOnly??'—'))+' canTrade='+escapeHtml(String(cv.canTrade??'—'))+'</p>';
+ }catch(e){o14.innerHTML+='<p class="miss">资金政策查询失败（编辑路由查看者可能无权）：'+escapeHtml(String(e?.message||e))+'</p>';}
  try{const pr=await client.api('/api/decision-center/pick-review');const vw=reviewView(pr);
   o14.innerHTML+=render('模块09 选股复盘FD',fieldView13(pr,MODULE09_FIELDS))+'<p>复盘日='+escapeHtml(vw.day)+' 行='+vw.count+' dayMismatch='+vw.dayMismatch+'</p>';
  }catch(e){o14.innerHTML+='<p class="miss">选股复盘查询失败（编辑路由查看者可能无权）：'+escapeHtml(String(e?.message||e))+'</p>';}
  meta14.textContent='模块06编号'+MODULE06_IDS.length+'条、09编号'+MODULE09_IDS.length+'条；未实测真实回包不冒充完成。';};
 
-document.getElementById('b15').onclick=async()=>{const render=(t,rows)=>'<h3>'+escapeHtml(t)+'</h3><div class="twrap"><table><tr><th>编号</th><th>路径</th><th>值</th></tr>'+rows.map(r=>'<tr><td>'+escapeHtml(r.id)+'</td><td>'+escapeHtml(r.path)+'</td><td class="'+(r.present?'':'miss')+'">'+escapeHtml(r.text)+'</td></tr>').join('')+'</table></div>';const o15=document.getElementById('o15');const meta15=document.getElementById('meta15');
- try{const h=await client.get('/api/holdings');const l=await client.get('/api/lock/status');
-  const hv=holdingsView(h||{});const lv=lockView(l||{});
-  o15.innerHTML=render('模块07持仓FD',fieldView13(h,MODULE07_FIELDS.filter(f=>f.method==='GET')))+'<p>持仓行='+hv.count+' capital='+escapeHtml(hv.capital)+' canTrade='+escapeHtml(hv.canTrade)+'</p>'+render('模块11身份FD',fieldView13(l,MODULE11_FIELDS.filter(f=>f.method==='GET'&&f.route==='/api/lock/status')))+'<p>role='+escapeHtml(lv.role)+' boundPhone='+escapeHtml(lv.boundPhone)+' appVer='+escapeHtml(lv.appVer)+'</p>';
- }catch(e){o15.innerHTML='<p>查询失败如实显示：'+escapeHtml(e?.message||e)+'</p>';}
+document.getElementById('b15').onclick=async()=>{const render=(t,rows)=>'<h3>'+escapeHtml(t)+'</h3><div class="twrap"><table><tr><th>编号</th><th>路径</th><th>值</th></tr>'+rows.map(r=>'<tr><td>'+escapeHtml(r.id)+'</td><td>'+escapeHtml(r.path)+'</td><td class="'+(r.present?'':'miss')+'">'+escapeHtml(r.text)+'</td></tr>').join('')+'</table></div>';const o15=document.getElementById('o15');const meta15=document.getElementById('meta15');o15.innerHTML='';
+ // 第一轮自查整改：真实client仅api()无get()；各接口独立try，单点失败不遮蔽其他区
+ try{const h=await client.api('/api/holdings');const hv=holdingsView(h||{});
+  o15.innerHTML+=render('模块07持仓FD',fieldView13(h,MODULE07_FIELDS.filter(f=>f.method==='GET'&&f.route==='/api/holdings')))+'<p>持仓行='+hv.count+' capital='+escapeHtml(hv.capital)+' canTrade='+escapeHtml(hv.canTrade)+'</p>';
+ }catch(e){o15.innerHTML+='<p class="miss">持仓查询失败如实显示：'+escapeHtml(e?.message||e)+'</p>';}
+ try{const l=await client.api('/api/lock/status');const lv=lockView(l||{});
+  o15.innerHTML+=render('模块11身份FD',fieldView13(l,MODULE11_FIELDS.filter(f=>f.method==='GET'&&f.route==='/api/lock/status')))+'<p>role='+escapeHtml(lv.role)+' boundPhone='+escapeHtml(lv.boundPhone)+' appVer='+escapeHtml(lv.appVer)+'</p>';
+ }catch(e){o15.innerHTML+='<p class="miss">身份状态查询失败如实显示：'+escapeHtml(e?.message||e)+'</p>';}
+ try{const dv0=await client.api('/api/lock/devices');const dv=devicesView(dv0||{});
+  o15.innerHTML+=render('模块11设备FD',fieldView13(dv0,MODULE11_FIELDS.filter(f=>f.method==='GET'&&f.route==='/api/lock/devices')))+'<p>设备行='+dv.count+' viewIdleHours='+escapeHtml(dv.viewIdleHours)+'</p>'+dv.rows.map(r=>'<p>'+escapeHtml(r.idText)+' '+escapeHtml(r.role)+' '+escapeHtml(r.state)+'</p>').join('');
+ }catch(e){o15.innerHTML+='<p class="miss">设备查询失败如实显示（编辑路由查看者可能无权）：'+escapeHtml(e?.message||e)+'</p>';}
+ try{const cf=await client.api('/api/config');const cv=configView(cf||{});
+  o15.innerHTML+=render('模块11配置FD',fieldView13(cf,MODULE11_FIELDS.filter(f=>f.method==='GET'&&f.route==='/api/config')))+'<p>config revision='+escapeHtml(cv.revision)+' writable='+escapeHtml(cv.writable)+' conflict='+cv.conflict+'</p>';
+ }catch(e){o15.innerHTML+='<p class="miss">配置查询失败如实显示：'+escapeHtml(e?.message||e)+'</p>';}
+ const uv=uiStateView({rows:[],page:1,query:''},{width:window.innerWidth||390});
+ o15.innerHTML+='<p>模块10 UI状态：generationOk='+uv.generationOk+' overflowRisk='+escapeHtml(uv.overflowRisk)+' retryable='+uv.retryable+'（真实双端点击待验证）</p>';
  meta15.textContent='模块11编号'+MODULE11_IDS.length+'条、10编号'+MODULE10_IDS.length+'条、07编号'+MODULE07_IDS.length+'条；未实测真实回包不冒充完成。';};
 document.getElementById('b16').onclick=async()=>{const o16=document.getElementById('o16');const meta16=document.getElementById('meta16');
- try{const pl=await client.get('/api/push-log');const v=pushLogView(pl||{});
-  o16.innerHTML='<p>行='+v.rowCount+' count='+escapeHtml(v.count)+' shown='+escapeHtml(v.shown)+' sentToday='+escapeHtml(v.sentToday)+' tally='+escapeHtml(JSON.stringify(v.tally))+' countMismatch='+v.countMismatch+'</p>';
- }catch(e){o16.innerHTML='<p>推送记录查询失败如实显示（编辑路由查看者可能无权）：'+escapeHtml(e?.message||e)+'</p>';}
- meta16.textContent='模块08编号'+MODULE08_IDS.length+'条、12编号'+MODULE12_IDS.length+'条；四态总清单见第十六批凭据，未实测不冒充。';};
+ const render=(t,rows)=>'<h3>'+escapeHtml(t)+'</h3><div class="twrap"><table><tr><th>编号</th><th>路径</th><th>值</th></tr>'+rows.map(r=>'<tr><td>'+escapeHtml(r.id)+'</td><td>'+escapeHtml(r.path)+'</td><td class="'+(r.present?'':'miss')+'">'+escapeHtml(r.text)+'</td></tr>').join('')+'</table></div>';
+ const rep=reportView(FOUR_STATE.flatMap(s=>Array.from({length:s.count},()=>({module:'423',state:s.state}))));
+ const four='<p>四态总清单（源=第十六批凭据）：'+FOUR_STATE.map(s=>s.label+' '+s.count).join(' / ')+'，合计 '+rep.total+'，剩余 '+rep.remaining+'；绑定证据表 '+Object.keys(BINDING_EVIDENCE).length+' 条（无字面编号→视图/路由）。正式签收归主工程。</p>';
+ // 第一轮自查整改：push-log为GET E，请求前角色守卫，查看/未知角色不发请求
+ const role=await ensureRole();
+ if(role!=='edit'){o16.innerHTML='<p class="miss">推送记录为编辑路由（GET E）：当前角色 '+(role||'未知')+' 不发请求、不展示。</p>'+four;
+  meta16.textContent='模块08编号'+MODULE08_IDS.length+'条、12编号'+MODULE12_IDS.length+'条；查看角色未请求。';return;}
+ try{const pl=await client.api('/api/push-log');const v=pushLogView(pl||{},{role});
+  o16.innerHTML=render('模块08推送FD',fieldView13(pl,MODULE08_FIELDS))+'<p>行='+v.rowCount+' 原始='+v.rawCount+' 去重移除='+v.dedupRemoved+' count='+escapeHtml(v.count)+' shown='+escapeHtml(v.shown)+' sentToday='+escapeHtml(v.sentToday)+' result='+escapeHtml(v.result)+' tally='+escapeHtml(JSON.stringify(v.tally))+' shownMismatch='+v.countMismatch+'</p>'
+   +v.rows.map(r=>'<p>'+escapeHtml(r.ts)+' '+escapeHtml(r.channel)+' '+escapeHtml(r.state)+' '+escapeHtml(r.codeText)+' '+escapeHtml(r.reason)+'</p>').join('')+four;
+ }catch(e){o16.innerHTML='<p class="miss">推送记录查询失败如实显示：'+escapeHtml(e?.message||e)+'</p>'+four;}
+ meta16.textContent='模块08编号'+MODULE08_IDS.length+'条、12编号'+MODULE12_IDS.length+'条；未实测真实回包不冒充。';};
 </script></body></html>

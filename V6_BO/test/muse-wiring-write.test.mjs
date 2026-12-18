@@ -22,7 +22,7 @@ test("角色与必填校验", () => {
 
 test("预览禁写与未确认不调用", async () => {
   let calls = 0;
-  const client = { post: async () => { calls++; return { ok: true }; } };
+  const client = { api: async () => { calls++; return { ok: true }; } }; // 真实契约无post
   const a = await executeWrite({ client, route: "/api/holdings", role: "edit", body: { action: "add" }, confirmed: true, writeEnabled: false });
   assert.equal(a.state, "disabled"); assert.equal(calls, 0);
   const b = await executeWrite({ client, route: "/api/holdings", role: "edit", body: { action: "add" }, confirmed: false, writeEnabled: true });
@@ -30,9 +30,9 @@ test("预览禁写与未确认不调用", async () => {
 });
 
 test("开启且确认后实调，失败如实", async () => {
-  const ok = await executeWrite({ client: { post: async (r, body) => ({ ok: true, r, body }) }, route: "/api/paper", role: "edit", body: { action: "toggle" }, confirmed: true, writeEnabled: true });
-  assert.equal(ok.state, "done"); assert.equal(ok.result.ok, true);
-  const err = await executeWrite({ client: { post: async () => { throw new Error("403 权限不足"); } }, route: "/api/paper", role: "edit", body: { action: "toggle" }, confirmed: true, writeEnabled: true });
+  const ok = await executeWrite({ client: { api: async (r, opts) => ({ ok: true, r, method: opts.method, body: opts.body }) }, route: "/api/paper", role: "edit", body: { action: "toggle" }, confirmed: true, writeEnabled: true });
+  assert.equal(ok.state, "done"); assert.equal(ok.result.method, "POST"); assert.deepEqual(ok.result.body, { action: "toggle" });
+  const err = await executeWrite({ client: { api: async () => { throw new Error("403 权限不足"); } }, route: "/api/paper", role: "edit", body: { action: "toggle" }, confirmed: true, writeEnabled: true });
   assert.equal(err.state, "error"); assert.match(err.reason, /403/);
 });
 

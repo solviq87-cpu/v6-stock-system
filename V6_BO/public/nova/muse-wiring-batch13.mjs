@@ -564,6 +564,7 @@ export function fastMovesView(payload, opts = {}) {
   };
 }
 
+export const RESEARCH_ACTION_IDS={FN078:{action:'capture',method:'POST',route:'/api/research/observe-stock'},FN086:{action:'publicContext',method:'POST',route:'/api/research/public-context'},FN087:{action:'linkedIntelligence',method:'POST',route:'/api/research/linked-intelligence'},FN085:{action:'stockMemory',method:'GET',route:'/api/research/stock-memory'},FN079:{action:'captureRead',method:'GET',route:'/api/research/stock-observations'},FN080:{action:'captureStatus',method:'GET',route:'/api/research/stock-observation-status'},FN084:{action:'newsEvidence',method:'GET',route:'/api/research/news-evidence'}};
 const EDIT_RESEARCH_ACTIONS = new Set([
   'capture',
   'publicContext',

@@ -162,10 +162,9 @@ export async function executeWrite({
   }
 
   try {
-    const result =
-      typeof client?.post === "function"
-        ? await client.post(plan.route, plan.body)
-        : await client.request("POST", plan.route, plan.body);
+    // 真实 client 契约仅 {api(path,{method,body}),invalidate}，无 post/request（第一轮自查 F2）
+    if (typeof client?.api !== "function") throw new TypeError("client.api必须为函数");
+    const result = await client.api(plan.route, { method: "POST", body: plan.body });
 
     return { ok: true, state: "done", result };
   } catch (err) {
@@ -189,7 +188,7 @@ const CARD_ACTIONS = Object.freeze({
   C28: [
     { route: "/api/paper", label: "模拟盘操作" }
   ],
-  C13: [
+  C38: [
     { route: "/api/opportunity-radar/receiver", label: "雷达接收设置" }
   ],
   C35: [
