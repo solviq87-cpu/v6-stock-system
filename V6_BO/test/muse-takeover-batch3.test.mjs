@@ -1,0 +1,16 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import * as m from '../muse-takeover/batch3-radar-market.mjs';
+const now=1_800_000_000_000;
+test('screen sources',()=>{const r=m.screenSources([{id:'a',cost:'free',license:'explicit',reachable:true,fields:['price']},{id:'b',cost:'paid',license:'explicit',reachable:true,fields:['price']},{id:'c',cost:'free',license:'unclear',reachable:true,fields:['price']}]);assert.equal(r.accepted.length,1);assert.equal(r.rejected.length,2);});
+test('fuse conflict not averaged',()=>{assert.equal(m.fuseQuotes([{price:10,at:now,source:'a'},{price:11,at:now,source:'b'}],now).kind,'missing');assert.equal(m.fuseQuotes([{price:10,at:now-20000,source:'a'}],now).kind,'missing');});
+test('speed/flow/book/sector',()=>{assert.ok(m.calcSpeed([{price:10,at:now-60000},{price:10.5,at:now}],60000,now).value>4.9);
+assert.equal(m.mainFundFlow([{amount:2e6,side:'buy'}],1e6).kind,'calculated');
+assert.equal(m.mainFundFlow([{amount:2e6}],1e6).kind,'estimated');
+assert.equal(m.orderBook({bids:[{price:10,vol:100}],asks:[{price:10.01,vol:50}]}).kind,'calculated');
+assert.equal(m.sectorMove([{pct:1},{pct:null,suspended:true}],0.7).kind,'missing');});
+test('ratios missing not zero',()=>{assert.equal(m.volumeRatio(100,0).value,null);assert.equal(m.turnover(100,null).value,null);assert.equal(m.turnover(1e6,1e8).value,1);});
+test('failover ratelimit cache schedule radar',()=>{let s={};for(let i=0;i<3;i++)s=m.failoverState(s,false,now);assert.equal(m.canCall(s,now),false);
+assert.equal(m.rateLimit({tokens:0,at:now},now).allowed,false);
+assert.equal(m.cacheGet({value:1,at:now-20000},now).kind,'missing');
+assert.equal(m.scheduleDue(now-600000,now,'full').due,true);
+const r=m.radarEvents([{code:'600000',type:'x',at:now-1000},{code:'600000',type:'x',at:now}],now);assert.equal(r.length,1);assert.equal(r[0].freshness,'fresh');});
