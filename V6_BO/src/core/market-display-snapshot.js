@@ -12,7 +12,8 @@ const dense=value=>Array.isArray(value)&&Array.from(value,(v,i)=>Object.hasOwn(v
 const validField=(key,value)=>ARRAY_FIELDS.has(key)?dense(value):key==='stocksAt'||key==='sectorsAt'?typeof value==='number'&&Number.isFinite(value)&&value>0:key==='idxRt'?!!value&&dense(value.items):true;
 const forbidden = /secret|token|password|credential|cookie|account|cash|balance|holding|webhook|private/i;
 const denied=new Set(['canTrade','canNotify','verifiedLive','certifiedLive','canExecute','canTrain','autoPromotion']);
-const {snapshotSourceConflict,baseQuoteEligibility}=require('./quote-observation-view');
+const {snapshotSourceConflict,baseQuoteEligibility,quoteObservationView}=require('./quote-observation-view');
+const {chinaMarketWindowHint}=require('./market-snapshot-quote-time');
 const validTime=at=>Number.isSafeInteger(at)&&at>0&&at<=8e15;
 // Display-only identity, inherited from the original durable universe publisher.
 // Never attach an unrelated in-memory generation to a restored receipt time.
@@ -119,6 +120,17 @@ function baseStockObservation(state,now){
     if(quality.eligible)latest={quoteAt:at,ageMs:quality.ageMs};
   }
   return latest;
+}
+function hasClosingAuctionQuote(state,now){
+  const window='closing-auction-window';
+  if(chinaMarketWindowHint(now).window!==window||!Array.isArray(state.stocks))return false;
+  const today=dayOf(now);
+  return state.stocks.some(row=>{
+    const at=originalTime(row,now);
+    if(at===null||dayOf(at)!==today||chinaMarketWindowHint(at).window!==window)return false;
+    const quote=quoteObservationView(row,now);
+    return quote.receivedAt!==null&&quote.quoteStatus==='recent-unverified'&&quote.missingReason===null;
+  });
 }
 function populated(value) {
   if (Array.isArray(value)) return value.length > 0;
@@ -240,12 +252,17 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
     // A retained provider quote can seed an old installation, but cannot replace
     // Friday's durable snapshot with a weekend recomputation or a Sunday receipt.
     const liveWindow=require('./closing-card-snapshot').beforeClose(now);
-    const baseObservation=openDay&&liveWindow&&sourceDay===today?baseStockObservation(state,now):null;
-    const replaceCurrent=!!baseObservation&&(!saved||saved.day<=sourceDay);
+    const currentSession=openDay&&liveWindow&&sourceDay===today;
+    const baseObservation=currentSession?baseStockObservation(state,now):null;
+    // A fresh quote from the closing auction can advance the presentation
+    // snapshot. Continuous-session screening still requires a base observation.
+    const currentDisplay=!!baseObservation||currentSession&&hasClosingAuctionQuote(state,now);
+    const replaceCurrent=currentDisplay&&(!saved||saved.day<=sourceDay);
+    const replaceBase=!!baseObservation&&replaceCurrent;
     const priorRules=saved?.day===sourceDay?saved.fields.myrules:null;
     const priorZero=priorRules?.count===0&&priorRules.items?.length===0&&saved.fieldDays.myrules===sourceDay;
     const rules=state.myrules;
-    const newerRules=replaceCurrent&&normalizedDay(rules?.date)===sourceDay&&dayOf(rules.evaluatedAt)===sourceDay&&
+    const newerRules=replaceBase&&normalizedDay(rules?.date)===sourceDay&&dayOf(rules.evaluatedAt)===sourceDay&&
       rules.evaluatedAt<=now&&(!validTime(priorRules?.evaluatedAt)||rules.evaluatedAt>priorRules.evaluatedAt);
     const clearRules=newerRules&&evaluatedRulesZero(rules,sourceDay,now);
     // Neither an incomplete empty response nor an older positive result can
@@ -265,7 +282,7 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
       let stockPublication=saved?.day===sourceDay?saved.stockPublication:null;
       let proof=saved?.day===sourceDay?saved.candidateProof:null;
       const receipt=state.candidateScanReceipt;
-      const publication=replaceCurrent&&Array.isArray(state.candidatePool)&&
+      const publication=replaceBase&&Array.isArray(state.candidatePool)&&
         Array.isArray(state.stocks)&&state.stocks.length&&receipt?.observed<=state.stocks.length&&
         receipt?.receivedAt===state.stocksAt&&receipt?.snapshotVersion===state.stocksVersion&&
         (!stockPublication||state.stocksAt>=stockPublication.at)&&
@@ -323,7 +340,7 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
     if(saved && saved.day<=today) {
       // While open, only recover missing fields from the same provider day.
       // While closed, freeze all market pools; current news/accounts stay current.
-      const retained=!trading || !baseObservation;
+      const retained=!trading || !currentDisplay;
       const fields={};
       for(const key of MARKET_FIELDS) if(key in saved.fields &&
           (retained || key==='myrules'&&keepRules || ((!sourceDay || sourceDay===saved.day) && !populated(state[key])))) fields[key]=safe(saved.fields[key]);
@@ -341,7 +358,7 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
           snapshotCapturedAt:saved.capturedAt,snapshotFieldDays:{...saved.fieldDays},snapshotSource:'last-valid-provider-quotes',
           baseStockObservation:baseObservation,marketFrozen:retained,canTrade:false}};
     }
-    return {state,mood,meta:{trading,isSnapshot:!trading||!baseObservation,snapshotRetained:false,snapshotDay:sourceDay,
+    return {state,mood,meta:{trading,isSnapshot:!trading||!currentDisplay,snapshotRetained:false,snapshotDay:sourceDay,
       snapshotCapturedAt:null,snapshotSource:sourceDay?'provider-quotes':'unavailable',baseStockObservation:baseObservation,canTrade:false}};
   }
   return {select};

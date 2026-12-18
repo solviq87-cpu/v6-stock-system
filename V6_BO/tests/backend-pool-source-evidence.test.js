@@ -28,7 +28,7 @@ test('auction cache requires supplier date and supports explicit compact target 
  const invalid=auction(()=>ticks('2026-02-30'));assert.equal(await invalid.scan('600000','2026-02-30'),null);assert.equal(invalid.calls.length,0);
 });
 function scanner(stocks,extra={}){
- const ctx=vm.createContext({Date:Clock,marketDisplaySession:()=>({trading:false}),S:{stocks,candidatePool:[]},A:{isJunkName:()=>false,limitUpProbability:()=>0.5},
+ const ctx=vm.createContext({require:require('node:module').createRequire(path.join(root,'server.js')),Date:Clock,marketDisplaySession:()=>({trading:false}),S:{stocks,candidatePool:[]},A:{isJunkName:()=>false,limitUpProbability:()=>0.5},
   reviewSnapshotFields:snapshot,sectorOfStock:()=>'',sectorHeat:()=>null,numGapRaw:()=>5,
   scoreSmoothOf:(_code,score)=>({score,rawScore:score,trend:'flat',trendText:''}),calibratedProb:x=>x,
   numNeutral:(_field,x)=>x??0,klineRows:async()=>[],console:quiet,...extra});
@@ -224,7 +224,7 @@ test('live momentum rejects old rows and rechecks the oldest contributing tick a
  let tick=now;
  const marketDisplaySession=()=>({trading:true,day:'20261116'});
  const live={marketDisplaySession,Date:class extends Clock{static now(){return tick;}},require:require('node:module').createRequire(path.join(root,'server.js'))};
- const recent=stock('000002',{quoteAt:now-15000});
+ const recent=momentumRow('000002',{quoteAt:now-600000});
  const a=scanner([stock(),recent],live);
  const result=await a.scan();
  assert.equal(result.count,1);
@@ -334,7 +334,7 @@ function momentumFixture(rows){
   roster={day:'2026-11-16',codes:new Set(codes),receivedAt:at,sha256:id.repeat(64)};
  }};
 }
-const momentumRow=(code,extra={})=>stock(code,{quoteAt:now-1500,...extra});
+const momentumRow=(code,extra={})=>stock(code,{quoteAt:now-1500,quoteSource:'eastmoney',priceBasis:'unadjusted',canNotify:true,...extra});
 test('momentum excludes nonmembers before scoring, reconciles coverage and expires the cache on roster replacement',async()=>{
  const a=momentumFixture([momentumRow('000001'),momentumRow('000002'),stock('000003'),momentumRow('000004',{speed:null})]);
  a.set(['000001','000003','000004','000005']);
@@ -352,7 +352,7 @@ test('momentum stops daily enrichment before another request after expiry or ros
  for(const method of ['expiry','roster']){
   const a=momentumFixture([momentumRow('000001'),momentumRow('000002')]);
   a.set(['000001','000002']);
-  a.c.klineRows=async code=>{a.reads.push(code);if(method==='expiry')a.advance(13501);else a.set(['000002'],'b');return []};
+  a.c.klineRows=async code=>{a.reads.push(code);if(method==='expiry')a.advance(598501);else a.set(['000002'],'b');return []};
   const r=await a.scan();
   assert.equal(a.reads.length,1);assert.equal(r.status,'computing');assert.equal(r.count,null);
  }
@@ -389,4 +389,29 @@ test('momentum previews and obsolete scans leave the real shared score history u
  a.c.klineRows=async()=>{a.c.scoreSmoothOf('000001',80);return [];};
  assert.equal((await a.scan({internal:true,force:true})).status,'computing');
  assert.equal(hist.get('000001').hist.length,2);
+});
+
+test('momentum keeps 15 seconds on internal signals and requires native speed in both lanes',async()=>{
+ const a=momentumFixture([momentumRow('000001',{quoteAt:now-15000})]);
+ a.set(['000001']);
+ assert.equal((await a.scan({internal:true})).count,1);
+ a.advance(1);
+ assert.equal((await a.scan({internal:true})).status,'unavailable');
+ const preview=await a.scan();
+ assert.equal(preview.count,1);assert.equal(preview.items[0].canNotify,false);
+ const b=momentumFixture([momentumRow('000001',{quoteSource:'tencent'})]);
+ b.set(['000001']);
+ for(const internal of [true,false])assert.equal((await b.scan({internal})).momentumScope.missingInputs,1);
+});
+test('momentum never uses untimed or active-side flows as main capital and drops expired bonus',async()=>{
+ const proof={mainInflow:20000000,mainPct:12,fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',
+   fundsSource:'eastmoney',fundsSourceTimestamp:now-1500,fundsRetrievedAt:now-1000};
+ for(const patch of [{fundsSourceTimestamp:null},{fundsSourceTimestamp:now-1700},{fundsMethod:'vendor-active-order-estimate'},{}]){
+   const a=momentumFixture([momentumRow('000001',{...proof,...patch})]);a.set(['000001']);
+   const first=(await a.scan()).items[0],valid=!Object.keys(patch).length;
+   assert.equal(first.mainPct,valid?12:null);assert.equal(first.mainInflow,valid?20000000:null);
+   a.advance(13501);
+   const second=(await a.scan()).items[0];assert.equal(second.mainPct,null);
+   assert.equal(first.rawScore,valid?47:32);assert.equal(second.rawScore,32);
+ }
 });

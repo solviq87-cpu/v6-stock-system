@@ -2,16 +2,13 @@
 const test = require('node:test'),
   assert = require('node:assert/strict'),
   fs = require('node:fs'),
-  os = require('node:os'),
   path = require('node:path');
-const { createFixture } = require('./helpers/v6-studio-fixture');
-const at = (s) => Date.parse('2026-11-16T' + s + '+08:00');
+const { at, createClosingFixture } = require('./helpers/closing-market-fixture');
 test(
   'real desktop/mobile state and card APIs retain last preclose frame while review/relay remain current',
   { timeout: 45000 },
   async (t) => {
-    const f =
-      await require('./helpers/closing-market-fixture').createClosingFixture();
+    const f = await createClosingFixture();
     t.after(() => f.close());
     // f.close must run before removing its external virtual-clock file.
     const first = await f.request('/api/state');
@@ -43,9 +40,28 @@ test(
     const preseal = await f.request('/api/preseal');
     assert.equal(preseal.status, 200);
     assert.equal(preseal.body.day, '20261116');
+    f.setTime('14:57:05');
+    const replay = await f.request('/api/state');
+    assert.equal(replay.body.pool[0].price, 1);
+    assert.equal(replay.body.pool[0].quoteAt, at('14:56:53'));
+    assert.equal(replay.body.baseStockObservation, null);
+    assert.equal(replay.body.marketFrozen, true);
+    f.setTime('14:58:10');
+    const auction = await f.request('/api/state');
+    assert.equal(auction.body.pool[0].quoteAt, at('14:58:05'));
+    assert.equal(auction.body.marketFrozen, false);
+    f.setTime('14:58:21');
+    const expired = await f.request('/api/state');
+    assert.equal(expired.body.pool[0].price, 1);
+    assert.equal(expired.body.pool[0].quoteAt, at('14:58:05'));
+    assert.equal(expired.body.marketFrozen, true);
     f.setTime('14:59:50');
     const last = await f.request('/api/state');
     assert.equal(last.body.pool[0].price, 2);
+    assert.equal(last.body.pool[0].quoteAt, at('14:59:48'));
+    assert.equal(last.body.baseStockObservation, null);
+    assert.equal(last.body.canTrade, false);
+    assert.equal(last.body.pool[0].canNotify, false);
     await f.request('/api/mobile-digest');
     f.setTime('15:00:00');
     const closed = await f.request('/api/state'),

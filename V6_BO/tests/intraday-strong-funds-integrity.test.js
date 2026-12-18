@@ -13,7 +13,7 @@ function section(start, end) {
 function scanner(stocks) {
   const modelInputs = [], neutralInputs = [];
   const ctx = vm.createContext({
-    marketDisplaySession:()=>({trading:false}),S: {stocks, candidatePool: []},
+    require:require("node:module").createRequire(require.resolve("../server.js")),marketDisplaySession:()=>({trading:false}),S: {stocks, candidatePool: []},
     A: {isJunkName: () => false, limitUpProbability: input => { modelInputs.push(input); return 0.5; }},
     sectorOfStock: () => '', sectorHeat: () => null, numGapRaw: () => 5,
     scoreSmoothOf: (_code, score) => ({score, rawScore: score, trend: 'flat', trendText: ''}),

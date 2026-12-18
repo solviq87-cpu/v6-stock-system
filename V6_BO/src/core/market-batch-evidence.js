@@ -1,7 +1,7 @@
 'use strict';
 // Temporary work for one original market refresh. This object cannot publish
 // a universe, send alerts, archive results, change a clock or grant permission.
-const {baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,quoteRecordId,nativeSpeedEvidence,providerQuoteEvidence,fundsObservationView,quoteUseEligibility,quoteObservationView,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
+const {baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,quoteRecordId,nativeSpeedEvidence,providerQuoteEvidence,mainFlowAtTick,quoteUseEligibility,quoteObservationView,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
 const {createOpportunityEvaluator}=require('../strategy/opportunity-observations');
 const {createRuleChecks}=require('./radar-rule-execution');
 const {PATTERNS}=require('./radar-pattern-execution');
@@ -105,8 +105,7 @@ function speedCoverage(groups,roster,at,disputed=new Set(),baseStart=null){
   const check=disputed.has(code)||!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>8e15||
     row.tradeDate!=null&&row.tradeDate!==roster.day||aShareCalendarDate(row.quoteAt)!==roster.day?'unknown':m.amountRangeStatus;
   result.amountRange[check]++;
-  const validFunds=fresh&&row.fundsMethod==='vendor-order-size-estimate'&&
-   row.fundsSource==='eastmoney'&&row.fundsSourceTimestamp===row.quoteAt&&fundsObservationView(row,at).analysisEligible===true;
+  const validFunds=fresh&&mainFlowAtTick(row,at);
   for(const key of fieldNames){
    const f=result.byField[key];
    const v=key==='volume'?m.volumeShares:key==='amount'?m.amountYuan:

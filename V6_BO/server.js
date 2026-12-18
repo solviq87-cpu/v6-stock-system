@@ -16042,7 +16042,7 @@ async function intradayStrongScan(opts = {}) {
   const session=marketDisplaySession(now);
   const internal=opts.internal===true&&session.trading===true;
   const {chinaMarketWindowHint}=require('./src/core/market-snapshot-quote-time');
-  const {baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
+  const {mainFlowAtTick,nativeSpeedEvidence,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
   const marketWindow=chinaMarketWindowHint(now);
   const baseResearch=!internal&&session.trading&&marketWindow.continuousTradingWindowHint;
   const cacheKey = board + ':' + max;
@@ -16100,7 +16100,8 @@ async function intradayStrongScan(opts = {}) {
       // 只取主板/中小板/创业板（00/60/30），暂不纳入科创/北交（涨跌幅规则差异大、流动性特征不同）
       if (!(c.startsWith('00') || c.startsWith('60') || c.startsWith('30'))) continue;
       const pct = fundsNumber(s.pct);
-      const speed = baseResearch?baseProviderQuoteEvidence(s,'speed',now)?.value??null:fundsNumber(s.speed);
+      const speed = !session.trading ? fundsNumber(s.speed) :
+        (baseResearch ? baseProviderQuoteEvidence(s,'speed',now) : nativeSpeedEvidence(s,now))?.value ?? null;
       const turnover = fundsNumber(s.turnover);
       const amount = fundsNumber(s.amount);
       const capYi = s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : 0;
@@ -16126,8 +16127,12 @@ async function intradayStrongScan(opts = {}) {
       const pct = fundsNumber(s.pct);
       const turnover = fundsNumber(s.turnover);
       const amount = fundsNumber(s.amount);
-      const mainPct = fundsNumber(s.mainPct);
-      const mainInflow = fundsNumber(s.mainInflow);
+      const useFunds = !session.trading || mainFlowAtTick(s,now);
+      const mainPct = useFunds ? fundsNumber(s.mainPct) : null;
+      const mainInflow = useFunds ? fundsNumber(s.mainInflow) : null;
+      // The optional funds contribution has its own, tighter expiry. Recheck
+      // after async enrichment and on cache reads even for a 10-minute price.
+      if (session.trading && useFunds) validUntil = Math.min(validUntil,s.fundsSourceTimestamp+QUOTE_NOTIFY_MAX_AGE_MS);
       const capYi = s.floatCap > 0 ? +(s.floatCap / 1e8).toFixed(1) : 0;
       const sector = sectorOfStock(s) || s.sector || '';
       const heat = sectorHeat(sector);
