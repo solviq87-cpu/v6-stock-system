@@ -19,7 +19,7 @@ function fn(source,name){
 function run(source,names,extra={}){
  const c=vm.createContext({Date:Clock,console:{log(){},error(){},warn(){}},
   require:name=>{
-   assert.ok(['./src/core/stock-measurements','./src/core/kline-source-continuity','./src/core/paper-realized-series','./src/core/market-snapshot-quote-time','./src/core/quote-observation-view'].includes(name),name);
+   assert.ok(['./src/core/stock-measurements','./src/core/kline-source-continuity','./src/core/paper-realized-series','./src/core/paper-unified-view','./src/core/market-snapshot-quote-time','./src/core/quote-observation-view'].includes(name),name);
    return serverRequire(name);
   },...extra});
  // Execute dedup with its actual lexical counter declaration from the same source.
@@ -189,7 +189,9 @@ test('paper snapshot exposes per-position quality and cannot manufacture a buy t
   PAPER:{pool:{enabled:false,cash:9000,realized:0,positions:{'000001':pp},trades:[]}},
   S:{stocks:[quote({price:8,quoteAt:null})],lastPx:new Map(),news:{badCodes:new Set()}},
   paperEquity:()=>9800,tradeDaysSince:()=>1,paperAudit:()=>({ok:true}),isReplica:()=>false,quoteBasis:()=>null});
- const row=c.paperSnap('pool',new Map([['000001',8]])).positions[0];
+ const snapshot=c.paperSnap('pool',new Map([['000001',8]])),row=snapshot.positions[0];
+ assert.equal(snapshot.cash,9000);assert.equal(snapshot.availableCash,null);assert.equal(snapshot.reservedCash,null);
+ assert.equal(snapshot.cashEvidence.status,'unknown');
  assert.equal(row.lastPrice,8);assert.equal(row.valuationQuote.quoteStatus,'unknown');assert.equal(row.valuationQuote.canTrade,false);
  assert.equal(row.natDays,null);assert.equal(row.buyTs,null);assert.equal(row.buyDate,'2026-11-12');assert.equal(row.days,1);
 });

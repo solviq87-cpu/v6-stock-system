@@ -51,6 +51,27 @@ test('desktop and mobile share original server authority, current permission pro
     for(const key of ['paper','dailyReport','reportHistory','engine'])assert.equal(r.body[key],undefined);
    }
   }
+  const paper=async()=> (await f.request('/api/paper')).body.paper;
+  const prior=await paper(),ledger=(await f.request('/api/paper/ledger')).body.paper;
+  const dashboard=(await f.request('/api/state')).body.paper;
+  for(const id of ['pool','pre']){
+    const a=prior[id],l=ledger[id].accounting;
+    assert.equal(a.accountId,id);assert.equal(a.cashEvidence.accountId,id);
+    assert.equal(a.availableCash,a.cash);assert.equal(a.reservedCash,0);
+    assert.equal(a.cashEvidence.source,'original-account-reconciliation');
+    for(const v of [l,dashboard[id]]){
+      assert.equal(v.availableCash,a.availableCash);assert.equal(v.reservedCash,a.reservedCash);
+      assert.equal(v.cashEvidence.fingerprint,a.cashEvidence.fingerprint);
+    }
+  }
+  const toggle={action:'toggle',account:'pool',expectedEnabled:prior.pool.enabled};
+  for(const [header,token,suffix] of [[f.viewerToken,f.token,''],[f.token,f.viewerToken,''],
+    [f.token,f.token,'?token='+f.viewerToken],[f.token,f.token,'?token='+f.token+'&token='+f.token]]){
+    const r=await f.request('/api/paper'+suffix,'POST',{...toggle,token},header);
+    assert.notEqual(r.body.ok,true);assert.equal(r.body.enabled,undefined);
+  }
+  const same=await paper();
+  for(const id of ['pool','pre'])assert.equal(same[id].cashEvidence.fingerprint,prior[id].cashEvidence.fingerprint);
   for(const path of ['/api/state','/api/mobile-digest']){
    for(const method of ['POST','PUT','DELETE']){
     const denied=await f.request(path,method,null,f.token);

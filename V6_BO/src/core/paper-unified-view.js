@@ -9,7 +9,27 @@ const {validateFillEvidence}=require('./paper-fill-evidence');
 const cents = n => Math.round(n * 100);
 const finite = n => typeof n === 'number' && Number.isFinite(n);
 const hash = x => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 24);
-function projectPaperAccount(account, { accountId, initialCash, audit, replica = false } = {}) {
+// Only the original order book knows active reservations and the commissions
+// already charged on partial fills. Never infer either from legacy trades.
+function paperCashEvidence(account,key,{book,accountId,revision,checkedAt,replica=false}={}){
+  const missing=reason=>({availableCash:null,reservedCash:null,cashEvidence:{status:'unknown',reason}});
+  if(replica)return missing('副本缺少主实例的完整委托账本');
+  if(!['pool','pre'].includes(key)||key!==accountId||!book||book.paperOnly!==true||book.brokerConnected!==false||
+     !Number.isSafeInteger(revision)||revision<1||revision!==book.revision||
+     !Number.isSafeInteger(checkedAt)||checkedAt<=0||checkedAt>=8e15||
+     !finite(account?.cash)||account.cash!==book.account?.cash||account.cash!==book.legacy?.cash||
+     !Number.isSafeInteger(cents(account.cash))||!/^[a-f0-9]{64}$/.test(book.fingerprint))
+    return missing('权威账本版本或现金未对应');
+  const day=aShareCalendarDate(checkedAt);
+  const check=require('./account-safety-state').reconcileAccountSnapshot(book,{tradeDate:day});
+  if(check.status!=='consistent'||!finite(check.reservedCash)||check.reservedCash<0||
+     check.reservedCash>account.cash||!Number.isSafeInteger(cents(check.reservedCash)))
+    return missing('账务或待买冻结额核对不足');
+  return {availableCash:(cents(account.cash)-cents(check.reservedCash))/100,reservedCash:check.reservedCash,
+    cashEvidence:{status:'reconciled',accountId,day,checkedAt,revision,fingerprint:book.fingerprint,
+      source:check.mode,canTrade:false,writesAccount:false}};
+}
+function projectPaperAccount(account, { accountId, initialCash, audit, replica = false, cashContext } = {}) {
   if (!account || !Array.isArray(account.trades) || !account.positions || !finite(account.cash) || !finite(initialCash)) throw new Error('模拟盘权威账户数据无效');
   if (!['pool','pre'].includes(accountId)) throw new Error('模拟盘账户标识无效');
   const events = account.trades.map((t, index) => {
@@ -36,10 +56,11 @@ function projectPaperAccount(account, { accountId, initialCash, audit, replica =
     paperOnly: true, brokerConnected: false, canSubmitOrders: false, canCancelOrders: false,
     authoritative: !replica, historicalOrdersAvailable: false,
     accounting: { initialCash, cash: account.cash, realizedPnl: finite(account.realized) ? account.realized : null,
+      ...(cashContext?paperCashEvidence(account,accountId,{...cashContext,replica}):{}),
       positions, tradeCount: account.trades.length, droppedTradeCount: account.tradesDropped || 0,
       auditStatus, audit: audit || null },
     events, eventCount: events.length, linkedFillCount:events.filter(e=>e.orderId!==null).length,
     warning: '新成交保留已知订单关联与报价证据；迁入前只有流水的历史不反推委托、撤单或冻结资金，缺失时刻保持未知。新订单与自动成交共用权威快照。'
   };
 }
-module.exports = { projectPaperAccount };
+module.exports = { projectPaperAccount, paperCashEvidence };

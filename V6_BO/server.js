@@ -17884,10 +17884,11 @@ function buildDashboardState(_stEdit = false) {
       return { ...c, retain, retainWin, retainTxt, levels, bad: newsWarnsCode(c.code) };
     });
     // 模拟盘双账户状态（A跟单盘10万 / B预选盘50万）
-    const pmPaper = paperPrices();
+    const cashContexts = _stEdit ? refreshPaperAuthority() : null;
+    const pmPaper = _stEdit ? paperPrices() : null;
     // ⛔ 2026-10-07 改：这份快照原先是内联在这里的，副本回拉要拿同一份结构 → 抽成 paperSnap()，
     //    两个实例共用同一个构造，展示口径才不会各写一份然后分叉。
-    const mkPaper = key => paperSnap(key, pmPaper);
+    const mkPaper = key => paperSnap(key, pmPaper, cashContexts[key]);
     // 利空板块 = 消息命中板块 ∪ 重挫板块（大跌+主力净流出）
     const visibleNews=newsEvidenceVisibleState(D).news;
     const newsSectorNames=new Set(visibleNews.badAll.flatMap(x=>x.sectors||[]));
@@ -18515,17 +18516,25 @@ const paperAuthorityCalendar={isOpen(date){
 }};
 const _paperAuthority={},_paperAuthorityRevision={};
 function refreshPaperAuthority(force=false){
-  if(isReplica())return;
+  if(isReplica())return {pool:{replica:true},pre:{replica:true}};
+  const contexts={};
   for(const key of Object.keys(PAPER_CFG)){
     const file=path.join(process.env.V6_ORDER_ACCOUNTS_DIR||path.join(__dirname,'data','order-accounts'),key+'.json');
     const service=_paperAuthority[key]||(_paperAuthority[key]=require('./src/core/paper-application-service').createPaperApplicationService({file,calendar:paperAuthorityCalendar}));
     const book=fs.existsSync(file)?service.read():service.adoptLegacy({...PAPER[key],initial:PAPER_CFG[key].initial});
     const legacy=require('./src/core/legacy-paper-projection').projectLegacy(book);if(!legacy)throw Error('历史账户权威路径已有其他账户，拒绝覆盖');
+    contexts[key]={book,accountId:key};
     if(!force&&_paperAuthorityRevision[key]===book.revision)continue;
     _paperAuthorityRevision[key]=book.revision;
     PAPER_CFG[key].initial=legacy.initial||PAPER_CFG[key].initial;
     PAPER[key]={...legacy};delete PAPER[key].initial;
   }
+  const checkedAt=Date.now();
+  for(const context of Object.values(contexts)){
+    context.checkedAt=checkedAt;
+    context.revision=_paperAuthorityRevision[context.accountId];
+  }
+  return contexts;
 }
 function paperFeeAmount(key,side,amount){
  const date=require('./src/core/a-share-calendar').aShareCalendarDate();
@@ -19530,11 +19539,11 @@ function paperCheckAll(pm) {
 }
 // 模拟盘账户快照（面板 /api/state 与副本回拉 GET /api/paper 共用同一份构造）。
 // ⛔ 抽成函数是为了让两个实例的【展示口径】完全一致 —— 各写一份必然分叉（bu 轮教训）。
-function paperSnap(key, pmPaper) {
-  if(typeof refreshPaperAuthority==='function')refreshPaperAuthority();
+function paperSnap(key, pmPaper, cashContext) {
   const cfg = PAPER_CFG[key], acc = PAPER[key];
   const eq = paperEquity(key, pmPaper);
   return {
+    accountId:key,...require('./src/core/paper-unified-view').paperCashEvidence(acc,key,cashContext),
     enabled: acc.enabled, name: cfg.name, initial: cfg.initial, cash: acc.cash, realized: acc.realized,
     executionPolicy: {maxPositions:cfg.maxPos,allocationPct:98/cfg.maxPos,
       stopLossPct:cfg.sl*100,takeProfitPct:cfg.tp*100,stopMode:'account-atr-trailing'},
@@ -25406,7 +25415,9 @@ function json(res, obj, req) {
 // 注意：本机直连恒等于开发者身份（即使不带 token），否则本机面板会被自己的门禁拦住。
 // ⛔ tok 为空时回落到 req.__tok（handle 里统一解析的凭证）—— 各路由取 token 的口径不一
 //    （有的只读 body、有的只读 query），实参漏传时不能把开发者判成只读。
-function isEditorReq(req, tok) { return isLocalReq(req) || roleOf(tok || (req && req.__tok) || '', clientIp(req)) === 'edit'; }
+// A legacy body/query credential may confirm the admitted session, never
+// replace a different session selected by the request authentication gate.
+function isEditorReq(req, tok) { if (tok && req?.__tok && tok!==req.__tok) return false; return isLocalReq(req) || roleOf(req?.__tok || tok || '', clientIp(req)) === 'edit'; }
 function confirmAccountSetting(req, res, body, purpose) {
   if (!requireEditor(res, body.token, req)) return false;
   if (!isLocalReq(req) && !isTrustedFeishuEditor(req)) {
@@ -29298,15 +29309,15 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (p === '/api/decision-center/account-summary' && req.method === 'GET') {
     res.setHeader('Cache-Control','private, no-store');
     if(!requireEditor(res,req.__tok,req))return;
-    let refreshed=false;
+    let cashContexts;
     const archived=require('./src/server/research-workspace-job').readWorkspaceReceipt(
       {...dailyPickOptions(),action:'home-account-read'},{active:()=>!res.destroyed&&isEditorReq(req,'')}
     ).then(reply=>reply.ok?reply.result:null);
     return require('./src/core/home-account-readout').homeAccountReadout({
       readManual:async()=>(await archived)?.manual,
       readAccount:id=>{
-        if(!refreshed){refreshPaperAuthority();refreshed=true;}
-        return V6ProjectPaperAccount(PAPER[id],{accountId:id,initialCash:PAPER_CFG[id].initial,audit:paperAudit(id),replica:isReplica()});
+        cashContexts??=refreshPaperAuthority();
+        return V6ProjectPaperAccount(PAPER[id],{accountId:id,initialCash:PAPER_CFG[id].initial,audit:paperAudit(id),replica:isReplica(),cashContext:cashContexts[id]});
       },
       readHistory:()=>{
         const {history,index}=storedAssistantDeliveryHistory();
@@ -29791,11 +29802,11 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (p === '/api/paper/ledger' && req.method === 'GET') {
     if (!isEditorReq(req, '')) return json(res, { ok: false, error: '模拟盘账务数据需要编辑权限' });
     try {
-      refreshPaperAuthority();
+      const cashContexts=refreshPaperAuthority();
       const replica = isReplica();
       return json(res, { ok: true, ts: Date.now(), paper: {
-        pool: V6ProjectPaperAccount(PAPER.pool, { accountId: 'pool', initialCash: PAPER_CFG.pool.initial, audit: paperAudit('pool'), replica }),
-        pre: V6ProjectPaperAccount(PAPER.pre, { accountId: 'pre', initialCash: PAPER_CFG.pre.initial, audit: paperAudit('pre'), replica })
+        pool: V6ProjectPaperAccount(PAPER.pool, { accountId: 'pool', initialCash: PAPER_CFG.pool.initial, audit: paperAudit('pool'), replica, cashContext:cashContexts.pool }),
+        pre: V6ProjectPaperAccount(PAPER.pre, { accountId: 'pre', initialCash: PAPER_CFG.pre.initial, audit: paperAudit('pre'), replica, cashContext:cashContexts.pre })
       }});
     } catch (e) {
       console.error('[paper/ledger] 只读投影失败', e.message);
@@ -29866,14 +29877,19 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   }
   if (p === '/api/paper' && req.method === 'GET') {
     if (!isEditorReq(req, '')) return json(res, { ok: false, error: '模拟盘账户属私密数据，只读（观看）权限不可查看' });
-    const _pm = paperPrices();
-    return json(res, { ok: true, ts: Date.now(), appVer: APP_VER, paper: { pool: paperSnap('pool', _pm), pre: paperSnap('pre', _pm) } });
+    const cashContexts=refreshPaperAuthority(),_pm=paperPrices();
+    return json(res, { ok: true, ts: Date.now(), appVer: APP_VER, paper: { pool: paperSnap('pool', _pm,cashContexts.pool), pre: paperSnap('pre', _pm,cashContexts.pre) } },req);
   }
   if (p === '/api/paper' && req.method === 'POST') {
+    res.setHeader('Cache-Control','private, no-store');
     let _paperErr = '';
     try {
       const c = JSON.parse(body || '{}');
-      if(!requireEditor(res,c.token,req))return;
+      if(!requireEditor(res,req.__tok,req))return;
+      const credentials=u.searchParams.getAll('token');
+      if(!c||typeof c!=='object'||Array.isArray(c)||credentials.length>1||
+         credentials.some(v=>v!==req.__tok)||Object.hasOwn(c,'token')&&c.token!==req.__tok)
+        return json(res,{ok:false,error:'请使用同一编辑会话操作模拟账户'},req);
       refreshPaperAuthority();
       if (['reset','setInitial','setInitialKeep','toggle','repairPositions','archivePhantomTrades'].includes(c.action) &&
           !['pre','pool'].includes(c.account)) return json(res,{ok:false,error:'请明确指定有效模拟账户'});
