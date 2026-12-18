@@ -240,16 +240,19 @@ function renderReport(result,ctx,includeRules=true){
   if(Array.isArray(r.evaluations)&&r.catalogVersion){
     const candidates=r.evaluations.filter(x=>x.status==='research_candidate').length;
     const insufficient=r.evaluations.filter(x=>x.status==='insufficient_data').length;
-    if(r.scope==='szse-turnover'&&r.evidence?.capital){
-      const e=r.evidence,c=e.capital;
-      el.append(box(r.code+' · '+r.tradeDate+' 深市换手复核',r.limitation,
-        facts([['深交所流通 A 股',String(c.floatShares)+' 股'],['腾讯成交量',String(c.volumeShares)+' 股'],
+    if(['szse-turnover','bse-turnover'].includes(r.scope)&&r.evidence?.capital){
+      const e=r.evidence,c=e.capital,bse=r.scope==='bse-turnover';
+      const exchange=bse?'北交所':'深交所',market=bse?'北交所':'深市';
+      el.append(box(r.code+' · '+r.tradeDate+' '+market+'换手复核',r.limitation,
+        facts([[exchange+'流通 A 股',String(c.floatShares)+' 股'],['腾讯成交量',String(c.volumeShares)+' 股'],
           ['腾讯换手率',String(e.turnoverPct)+'%'],['股本复算',String(c.recomputedTurnover)+'%'],
           ['腾讯未复权收盘价',e.price],['前收盘价',e.preClose],['最高价',e.high],['最低价',e.low],
           ['源报价时间',clock(e.observedAt)],['报价接收',clock(e.receivedAt)],['股本接收',clock(c.receivedAt)],
-          ['快照发布',clock(e.publishedAt)],['研究复核',clock(r.asOf)]]),
-        detail('查看深市换手核对依据',n('p','换手率 = 成交股数 ÷ 当日流通 A 股股数 × 100%，按百分数保留两位。涨幅以未复权前收为分母，收盘位置为收盘价与最低价之差除以当日高低价差。'),
-          facts([['报价记录',r.quoteRecordId],['原始快照',e.snapshotVersion],['深交所名册摘要',c.sourceHash],['证据最早可得',clock(e.availableAt)]]))));
+          ['快照发布',clock(e.publishedAt)],['研究复核',clock(r.asOf)],
+          ['发布时距源报价',((e.publishedAt-e.observedAt)/1000).toFixed(3)+' 秒'],
+          ['仅供收盘复核',e.publication?.instantAtPublication==='stale'?'发布时已超 15 秒，未超基础 10 分钟。禁止即时判断。':'发布时在 15 秒内，单源未认证。禁止即时判断。']]),
+        detail('查看'+market+'换手核对依据',n('p','换手率 = 成交股数 ÷ 当日流通 A 股股数 × 100%，按百分数保留两位。涨幅以未复权前收为分母，收盘位置为收盘价与最低价之差除以当日高低价差。'),
+          facts([['报价记录',r.quoteRecordId],['原始快照',e.snapshotVersion],[exchange+(bse?'名册分页面摘要':'名册摘要'),c.sourceHash],['证据最早可得',clock(e.availableAt)]]))));
     }
     if(r.scope==='market-close'&&r.evidence){
       const e=r.evidence,v=e.dailyVolume;
@@ -401,6 +404,7 @@ function desk(ctx){
 // A requested close is a separate observation. Never show a catalog, the
 // previous ticker or an automatic research run as its evidence.
 function validateRuleClose(data,symbol,date,scope='market-close'){
+  const bse=scope==='bse-turnover',turnover=bse||scope==='szse-turnover';
   const r=data?.result,e=r?.evidence,rows=r?.evaluations;
   const v=e?.dailyVolume;
   function validVolume(){
@@ -417,21 +421,29 @@ function validateRuleClose(data,symbol,date,scope='market-close'){
     return Number.isSafeInteger(total)&&v.value===+(days[5].volumeShares/(total/5)).toFixed(4);
   }
   function validCapital(){
-    const c=e?.capital;
-    if(!c||v!=null||e.historyReceivedAt!=null||e.source!=='tencent'||!/^([03]\d{5})$/.test(symbol)||
-       c.code!==symbol||c.tradeDate!==date||c.source!=='szse'||c.scope!=='szse-a-share-list'||
+    const c=e?.capital,window=e?.publication,age=e?.publishedAt-e?.observedAt;
+    // Legacy evidence may only use its original 15 s constraint.
+    if(age>15000&&!window||window!=null&&(
+       window.scope!=='close-publication'||window.publishedAt!==e.publishedAt||
+       window.retrospective!==true||window.canTrade!==false||window.canNotify!==false||window.canTrain!==false||
+       window.maxAgeMs!==600000||window.ageMs!==age||age>window.maxAgeMs||
+       window.instantAtPublication!==(age>15000?'stale':'recent-unverified')))return false;
+    if(!c||v!=null||e.historyReceivedAt!=null||e.source!=='tencent'||
+       !(bse?/^92\d{4}$/.test(symbol):/^[03]\d{5}$/.test(symbol))||
+       c.code!==symbol||c.tradeDate!==date||c.source!==(bse?'bse':'szse')||
+       c.scope!==(bse?'bse-listed-company':'szse-a-share-list')||bse&&!window||
        c.comparison!=='consistent'||e.turnoverStatus!=='consistent'||!Number.isFinite(e.turnoverPct)||e.turnoverPct<0||
        c.canTrade!==false||c.canNotify!==false||c.canTrain!==false||!(/^[a-f0-9]{64}$/.test(c.sourceHash))||
        !/^[a-f0-9]{64}$/.test(e.snapshotVersion)||![c.volumeShares,c.floatShares,c.receivedAt,e.publishedAt].every(n=>Number.isSafeInteger(n)&&n>0)||
        c.receivedAt<Date.parse(date+'T00:00:00+08:00')||c.receivedAt>e.publishedAt||e.publishedAt>Date.parse(date+'T23:59:59.999+08:00')||
-       e.observedAt<Date.parse(date+'T15:10:00+08:00')||e.publishedAt<e.receivedAt||e.publishedAt-e.observedAt>15000||
+       e.observedAt<Date.parse(date+'T15:10:00+08:00')||e.publishedAt<e.receivedAt||
        e.publishedAt!==e.availableAt||c.availableAt!==e.availableAt||r.asOf>Date.now())return false;
     const den=BigInt(c.floatShares);
     const hundredths=Number((BigInt(c.volumeShares)*10000n+den/2n)/den);
     return Number.isSafeInteger(hundredths)&&hundredths/100===c.recomputedTurnover&&Math.round(e.turnoverPct*100)===hundredths;
   }
   function mismatched(c){
-    if(scope==='szse-turnover'&&!c.missing){
+    if(turnover&&!c.missing){
       const expected={turnoverPct:e.turnoverPct,dailyReturnPct:(e.price/e.preClose-1)*100,closeLocation:(e.price-e.low)/(e.high-e.low)};
       if(!Object.hasOwn(expected,c.field)||c.unit!==(c.field==='closeLocation'?'ratio':'percent')||c.evidence?.unit!==c.unit||!Number.isFinite(c.value)||c.value!==expected[c.field])return true;
     }
@@ -442,8 +454,8 @@ function validateRuleClose(data,symbol,date,scope='market-close'){
     return c.evidence&&(c.evidence.evidenceId!==(ratio?v?.evidenceId:e.evidenceId)||
       ['code','source','observedAt','availableAt','recordedAt'].some(k=>c.evidence[k]!==e[k]));
   }
-  if(data?.ok!==true||!['market-close','szse-turnover'].includes(scope)||r?.scope!==scope||
-     (scope==='szse-turnover'?!validCapital():e?.capital!=null)||r.retrospective!==true||r.researchOnly!==true||
+  if(data?.ok!==true||!['market-close','szse-turnover','bse-turnover'].includes(scope)||r?.scope!==scope||
+     (turnover?!validCapital():e?.capital!=null)||r.retrospective!==true||r.researchOnly!==true||
      r.canTrade!==false||r.canTrain!==false||r.canNotify!==false||r.code!==symbol||r.tradeDate!==date||
      !r.catalogVersion||!r.quoteRecordId||e?.code!==symbol||e.observedThrough!==date||
      e.evidenceId!==r.quoteRecordId||e.priceBasis!=='unadjusted'||
@@ -452,12 +464,12 @@ function validateRuleClose(data,symbol,date,scope='market-close'){
      e.observedAt>e.receivedAt||e.receivedAt>e.availableAt||e.availableAt>e.recordedAt||e.recordedAt>r.asOf||
      !e.source||![e.price,e.preClose,e.low,e.high].every(t=>Number.isFinite(t)&&t>0)||e.low>e.price||e.high<e.price||
      v!=null&&!validVolume()||!Array.isArray(rows)||rows.length!==36||new Set(rows.map(x=>x?.id)).size!==36||
-     (scope==='szse-turnover'&&r.matched!==rows.filter(x=>x?.status==='research_candidate').length)||
+     (turnover&&r.matched!==rows.filter(x=>x?.status==='research_candidate').length)||
      rows.some(x=>!x?.id||x.canTrade!==false||x.productionEnabled!==false||
        !['insufficient_data','disabled','research_candidate','not_matched'].includes(x.status)||
        !Array.isArray(x.checks)||!x.checks.length||
        (x.status!=='disabled'&&x.checks.some(c=>c?.missing)!==(x.status==='insufficient_data'))||
-       (scope==='szse-turnover'&&['research_candidate','not_matched'].includes(x.status)&&
+       (turnover&&['research_candidate','not_matched'].includes(x.status)&&
          x.checks.every(c=>c?.pass===true)!==(x.status==='research_candidate'))||
        x.checks.some(c=>!c?.field||
          mismatched(c)||
@@ -486,12 +498,13 @@ function strategies(ctx){
     const data=await request(ctx,'/api/research/strategy36?'+new URLSearchParams({symbol,date}));
     return validateRuleClose(data,symbol,date);
   },{clearOnRead:true,message:'已读取选定交易日的原规则复核。未采用自定义参数，不用于选股、训练或通知。'});
-  if(closeDate)study.action('核对深市换手证据',async()=>{
-    const symbol=symbolValue(code),date=closeDate.value,basis='szse-turnover';
-    if(!/^[03]/.test(symbol)||!date)throw Error('请选择深市 A 股和已收盘交易日。');
+  if(closeDate)for(const [market,basis,prefix] of [['深市','szse-turnover',/^[03]/],['北交所','bse-turnover',/^92/]])
+   study.action('核对'+market+'换手证据',async()=>{
+    const symbol=symbolValue(code),date=closeDate.value;
+    if(!prefix.test(symbol)||!date)throw Error('请选择'+market+' A 股和已收盘交易日。');
     const data=await request(ctx,'/api/research/strategy36?'+new URLSearchParams({symbol,date,basis}));
     return validateRuleClose(data,symbol,date,basis);
-  },{clearOnRead:true,message:'按原规则核对深市收盘快照与流通股本。只读研究，不写入股票池。'});
+  },{clearOnRead:true,message:'按原规则核对'+market+'收盘快照与流通股本。只读研究，不写入股票池。'});
   study.action('载入规则目录',()=>request(ctx,'/api/research/strategy36'),{render:data=>{
     catalog.replaceChildren();config={};
     for(const s of arr(data.catalog?.strategies)){

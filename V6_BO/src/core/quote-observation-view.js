@@ -128,6 +128,31 @@ function baseQuoteEligibility(row,now=Date.now()){
     row.suspended!==true&&row.halt!==true&&row.tradable!==false;
  return {...result,eligible:true,screeningEligible,missingReason:null};
 }
+// A closed publication has no continuous trading window. Check its age
+// once at the immutable publication, never against a cache access time.
+// This receipt cannot grant live, training or notification eligibility.
+function closePublicationWindow(row,publishedAt){
+ if(!validObservationTime(publishedAt)||!validObservationTime(row?.quoteAt)||!validObservationTime(row.receivedAt)||
+    row.quoteAt>row.receivedAt||row.receivedAt>publishedAt||row.tradeDate!==aShareCalendarDate(publishedAt)||
+    row.quoteAt<Date.parse(row.tradeDate+'T15:10:00+08:00')||row.priceBasis!=='unadjusted'||
+    row.baseAnalysisAllowed===false||invalidBooleanFlags(row,[...commonUseFlags,'baseAnalysisAllowed','canNotify'])||
+    row.tradable===false||row.suspended||row.halt||row.stale||row.partial||row.closed===false||
+    !retainableQuote(row)||!Number.isFinite(row.price)||row.price<=0)return null;
+ const ageMs=publishedAt-row.quoteAt;
+ if(ageMs>BASE_QUOTE_MAX_AGE_MS)return null;
+ const baseOnly=ageMs>QUOTE_NOTIFY_MAX_AGE_MS;
+ if(baseOnly){
+  // Only the existing publisher's explicit instant timeout can coexist
+  // with a permitted base observation. Any other veto remains binding.
+  if(row.baseAnalysisAllowed!==true||row.quoteFreshness!=='stale'||row.quoteMissingReason!=='stale'||
+     row.canTrade!==false||row.canNotify!==false||row.quoteMode!=='public-live-unverified'||
+     !quoteSourceIsLiveObservation({...row,quoteFreshness:undefined}))return null;
+ }else if(!quoteSourceAllowsUse(row)||row.quoteMissingReason!=null||
+   quoteUseEligibility(row,publishedAt).quoteStatus!=='recent-unverified')return null;
+ return {scope:'close-publication',publishedAt,ageMs,maxAgeMs:BASE_QUOTE_MAX_AGE_MS,
+   instantAtPublication:baseOnly?'stale':'recent-unverified',retrospective:true,
+   canTrade:false,canNotify:false,canTrain:false};
+}
 function baseProviderQuoteEvidence(row,key,now){
  return baseQuoteEligibility(row,now).eligible?providerQuoteEvidence(row,key,now,BASE_QUOTE_MAX_AGE_MS):null;
 }
@@ -536,4 +561,4 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
  }
  return result;
 }
-module.exports={orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

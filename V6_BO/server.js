@@ -28244,15 +28244,17 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
          !paperAuthorityCalendar.isOpen(day)||Date.parse(day+'T15:10:00+08:00')>Date.now())
         return reply(400,{ok:false,error:'请同时选择六位证券代码和已收盘交易日'});
       if(params.has('basis')){
-        if(params.get('basis')!=='szse-turnover'||!/^[03]/.test(code))
-          return reply(400,{ok:false,error:'深市换手核对仅支持深圳 A 股及已收盘交易日'});
+        const basis=params.get('basis');
+        const exchange=basis==='szse-turnover'&&/^[03]/.test(code)?'szse':
+          basis==='bse-turnover'&&/^92/.test(code)?'bse':null;
+        if(!exchange)return reply(400,{ok:false,error:'换手核对需选择对应交易所的证券及已收盘交易日'});
         try{
           const roster=exchangeRoster.forDay(day);
-          const result=require('./src/strategy/research36-observation').compileSzseTurnover(code,day,
+          const result=require('./src/strategy/research36-observation').compileExchangeTurnover(exchange,code,day,
             {rows:S.stocks,at:S.stocksAt,snapshotVersion:S.stocksVersion},roster,Date.now());
-          if(!result)return reply(422,{ok:false,code,tradeDate:day,error:'缺少同日合格快照，或成交股数与深交所流通股本无法核对，本次未运行'});
+          if(!result)return reply(422,{ok:false,code,tradeDate:day,error:'缺少同日合格快照，或成交股数与该交易所流通股本无法核对，本次未运行'});
           return reply(200,{ok:true,result});
-        }catch{return reply(503,{ok:false,code,tradeDate:day,error:'深市换手核对暂不可用，未触发新采集'});}
+        }catch{return reply(503,{ok:false,code,tradeDate:day,error:'交易所换手核对暂不可用，未触发新采集'});}
       }
       // An explicit, local review. Never refresh a provider or save an
       // observation as a consequence of opening a read-only research card.

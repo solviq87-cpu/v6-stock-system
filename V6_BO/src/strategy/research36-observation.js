@@ -175,28 +175,39 @@ function compileMarketClose(row,receipt,asOf,context){
 // for compileMarketClose. An original published tick can still evidence
 // individual predicates when the reported turnover matches official capital.
 function compileSzseTurnover(code,date,batch,roster,asOf){
+ return compileExchangeTurnover('szse',code,date,batch,roster,asOf);
+}
+function compileExchangeTurnover(exchange,code,date,batch,roster,asOf){
+ if(typeof code!=='string'||!(exchange==='szse'?/^[03]\d{5}$/.test(code):exchange==='bse'&&/^92\d{4}$/.test(code)))return null;
  if(!day(date)||!clock(asOf)||!clock(batch?.at)||batch.at>asOf||batch.at<close(date)+600000||
     batch.at>=close(date)+9*3600000||!hash(batch.snapshotVersion)||roster?.day!==date||
     !Array.isArray(batch.rows)||!usableRow(batch,undefined,asOf))return null;
  const matches=batch.rows.filter(r=>r?.code===code);
  if(matches.length!==1)return null;
- const row=matches[0],{quoteRecordId,quoteUseEligibility,quoteSourceAllowsUse}=require('../core/quote-observation-view');
- const id=quoteRecordId(row),view=quoteUseEligibility(row,batch.at);
- if(!id||!quoteSourceAllowsUse(row)||row.quoteRecordId!=null&&row.quoteRecordId!==id||view.quoteStatus!=='recent-unverified'||view.missingReason!=null||
+ const row=matches[0],{quoteRecordId,closePublicationWindow}=require('../core/quote-observation-view');
+ const id=quoteRecordId(row),publication=closePublicationWindow(row,batch.at);
+ if(!id||!publication||row.quoteRecordId!=null&&row.quoteRecordId!==id||
     row.tradeDate!==date||!clock(row.quoteAt)||row.quoteAt<close(date)+600000||
     !clock(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>batch.at||
     ![row.preClose,row.price,row.low,row.high].every(x=>finite(x)&&x>0)||row.low>row.price||row.price>row.high||
     !finite(row.pct)||Math.abs((row.price/row.preClose-1)*100-row.pct)>0.005001)return null;
  const capital=require('../server/exchange-roster').quoteTurnover(roster,row,batch.at);
- if(capital?.comparison!=='consistent'||!hash(capital.sourceHash))return null;
+ if(capital?.source!==exchange||capital.comparison!=='consistent'||!hash(capital.sourceHash))return null;
+ // The publication clock is part of the signed-off field lineage. Changing
+ // it or any row cannot make an instant timeout a valid historical sample.
+ if((exchange==='bse'||publication.instantAtPublication==='stale')&&
+    require('../server/market-snapshot-runtime').snapshotVersionOf(batch)!==batch.snapshotVersion)return null;
  return evaluateCloseInputs(row,{publishedAt:batch.at,availableAt:capital.availableAt,checkedAt:asOf,
-   snapshotVersion:batch.snapshotVersion,turnoverStatus:capital.comparison,turnoverUnit:'percent',
+   publication,snapshotVersion:batch.snapshotVersion,turnoverStatus:capital.comparison,turnoverUnit:'percent',
    turnover:row.turnover},asOf,id,date,null,capital);
 }
 function evaluateCloseInputs(row,receipt,asOf,id,date,context,capital){
  const proof={code:row.code,source:row.quoteSource,evidenceId:id,observedAt:row.quoteAt,
   receivedAt:row.receivedAt,availableAt:receipt.availableAt,recordedAt:receipt.checkedAt,observedThrough:date};
  const original={observedAt:row.quoteAt,availableAt:row.receivedAt,recordedAt:receipt.publishedAt,...row};
+ // For the verified close-only path the instant TTL is retained separately
+ // in the output. All other negative declarations still reach usableRow.
+ if(capital&&receipt.publication?.instantAtPublication==='stale')delete original.quoteFreshness;
  if(!usableRow(original,row.code,receipt.publishedAt)||declaredProofProblem(proof,row.code,asOf))return null;
  const features={dailyReturnPct:{...proof,unit:'percent',value:(row.price/row.preClose-1)*100}};
  if(row.high>row.low)features.closeLocation={...proof,unit:'ratio',value:(row.price-row.low)/(row.high-row.low)};
@@ -210,7 +221,7 @@ function evaluateCloseInputs(row,receipt,asOf,id,date,context,capital){
   evidence:{...proof,priceBasis:row.priceBasis,snapshotVersion:receipt.snapshotVersion,historyReceivedAt:receipt.historyReceivedAt,
    price:row.price,preClose:row.preClose,high:row.high,low:row.low,turnoverStatus:receipt.turnoverStatus,
    turnoverPct:features.turnoverPct?.value??null,dailyVolume,
-   ...(capital?{capital,publishedAt:receipt.publishedAt}:{})},scope:capital?'szse-turnover':'market-close',
-  limitation:capital?'仅按归档报价核对三个研究字段。深交所股本仅复核换手率，价格来自腾讯单源。未核对日线，不用于即时信号。':'仅核对收盘研究条件。历史成交股数仅用于日量比，不以复权价格替代未复权历史。缺少输入的规则未判定。'};
+   ...(capital?{capital,publication:receipt.publication,publishedAt:receipt.publishedAt}:{})},scope:capital?capital.source+'-turnover':'market-close',
+  limitation:capital?'仅按归档报价核对三个研究字段。'+(capital.source==='bse'?'北交所':'深交所')+'股本仅复核换手率，价格来自腾讯单源。未核对日线，不用于即时信号。':'仅核对收盘研究条件。历史成交股数仅用于日量比，不以复权价格替代未复权历史。缺少输入的规则未判定。'};
 }
-module.exports={compileObservation,compileMarketClose,compileSzseTurnover};
+module.exports={compileObservation,compileMarketClose,compileSzseTurnover,compileExchangeTurnover};

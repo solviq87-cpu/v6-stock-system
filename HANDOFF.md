@@ -1,3 +1,7 @@
+2026-12-18 北京时间 · #168 深北流通股本与收盘复核
+
+接续 4686ba0。原名册按页复用北交所 xxfxsgb。编辑只读 GET /api/research/strategy36，深市沿用 basis=szse-turnover，北交所 92 代码使用 basis=bse-turnover。收盘证据新增 publication，超 15 秒只接纳有明确基础授权、发布时不超过 10 分钟且有原始摘要的归档，实时门槛未改。/api/state 的 exchangeListing.quotes.measurements 增加 bseTurnover、baseAtPublication、closeWindow 与 screeningFields。仅主工程改动，未动 Muse 文件，待其独立工作完成后按最终提交审查。见 docs/validation/fayo-168-20261217/close-capital-20261218.json。未合并或部署，回退沿用同一基线，无新增持久化。
+
 2026-12-18 北京时间 · #168 只读收盘试用与 FN034
 
 从 eeaab5c 接续。/nova/muse-live.html → 一句话选股 → 收盘选股与风险，只读同日名册与收盘日线缓存，不写池或账户。独立编辑环境按账本版本核验模拟跟踪开关。证据见 docs/validation/fayo-168-20261217/core-trial-20261218.json。#1149 的 f355c3e 独立面板待修，未合并。原生产入口、部署及回滚门禁不变，未发版。

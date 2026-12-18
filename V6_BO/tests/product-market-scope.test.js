@@ -247,7 +247,7 @@ def read(label,url,params,post,refer):
  if label=='szse':b=workbook()
  elif label=='szse-meta':b=json.dumps([dict(metadata=dict(name='A股列表',subname=date,tabkey='tab1',recordcount=2))]).encode()
  elif label=='bse':
-  bse=dict(xxjsrq=date.replace('-',''),xxzqjb='T',xxfcbj='2',xxzqdm='920001',xxzqjc='丙',fxssrq='20240101')
+  bse=dict(xxjsrq=date.replace('-',''),xxzqjb='T',xxfcbj='2',xxzqdm='920001',xxzqjc='丙',fxssrq='20240101',xxfxsgb=20000,xxzgb=40000)
   b=('null('+json.dumps([dict(number=0,totalPages=1,totalElements=1,numberOfElements=1,content=[bse],lastPage=True)])+')').encode()
  else:
   star=label=='sse-star'
@@ -305,6 +305,63 @@ t=dict(schema=1,day=date,receivedAt=received,sources=sources,securities=members,
    r=>r.matched++,r=>r.evaluations.find(x=>x.id==='turnover').checks[0].value++,r=>r.evidence.capital.code='300001']){
    const copy=structuredClone(result);change(copy);assert.throws(()=>check(copy));
  }
+ const {snapshotVersionOf}=require('../src/server/market-snapshot-runtime');
+ const {quoteUseEligibility}=require('../src/core/quote-observation-view');
+ const publication=end+300000;
+ function archived(age,patch={}){
+  const rows=[{...tick,quoteAt:publication-age,receivedAt:publication,quoteMissingReason:'stale',
+   quoteFreshness:'stale',canTrade:false,canNotify:false,baseAnalysisAllowed:true,...patch}];
+  const input={rows,at:publication};
+  return {...input,snapshotVersion:snapshotVersionOf(input)};
+ }
+ const review=input=>compileSzseTurnover(q.code,day,input,roster,publication+86400000);
+ for(const age of [15001,600000]){
+  const src=archived(age),copy=structuredClone(src),receipt=review(src);
+  assert.equal(receipt.evidence.publication.ageMs,age);
+  assert.equal(receipt.evidence.publication.instantAtPublication,'stale');
+  assert.equal(receipt.canTrade||receipt.canNotify||receipt.canTrain,false);
+  assert.equal(quoteUseEligibility(src.rows[0],publication).canNotify,false);
+  assert.equal(check(receipt).result,receipt);
+  for(const alter of [e=>delete e.publication,e=>e.publication.ageMs--,e=>e.publication.canNotify=true,
+   e=>e.publication.maxAgeMs++,e=>e.publication.instantAtPublication='recent-unverified']){
+   const clone=structuredClone(receipt);alter(clone.evidence);assert.throws(()=>check(clone));
+  }
+  assert.deepEqual(src,copy);
+  src.rows[0].receivedAt--;
+  assert.equal(review(src),null);
+ }
+ for(const age of [15000,600001])assert.equal(review(archived(age)),null);
+ for(const patch of [{quoteMissingReason:'delayed'},{canNotify:true},{baseAnalysisAllowed:false},{stale:true},
+  {status:'stale'},{quality:{usable:false}},{revoked:true},{quoteStatus:'stale'},{quoteFreshness:'recent-unverified'},
+  {quoteSourceConflict:true},{expired:true},{suspended:true},{quoteMode:'imported'},{feedStatus:'invalid'},
+  {observedThrough:'2026-12-03'},{receivedAt:publication+1},{volume:1020},{sourceTimestamp:publication}]){
+  assert.equal(review(archived(50000,patch)),null,JSON.stringify(patch));
+ }
+ const {compileExchangeTurnover}=require('../src/strategy/research36-observation');
+ const bse=archived(20000);bse.rows[0].code='920001';
+ const readBse=x=>compileExchangeTurnover('bse','920001',day,x,roster,publication+86400000);
+ const checkBse=x=>validate({ok:true,result:x},'920001',day,'bse-turnover');
+ assert.equal(readBse(bse),null); // edited code without matching digest
+ bse.snapshotVersion=snapshotVersionOf(bse);
+ const north=readBse(bse);
+ assert.equal(north.evidence.capital.floatShares,20000);
+ assert.equal(north.evidence.capital.source,'bse');
+ assert.equal(north.evidence.capital.recomputedTurnover,0.51);
+ assert.equal(north.scope,'bse-turnover');
+ assert.equal(checkBse(north).result,north);
+ assert.equal(compileSzseTurnover('920001',day,bse,roster,publication),null);
+ assert.equal(compileExchangeTurnover('bse',q.code,day,batch,roster,publication),null);
+ for(const patch of [{source:'szse'},{code:'000586'},{scope:'szse-a-share-list'},{floatShares:null}]){
+  const copy=structuredClone(north);Object.assign(copy.evidence.capital,patch);
+  assert.throws(()=>checkBse(copy));
+ }
+ const northSummary=quoteCounts(roster,bse.rows,publication).measurements[0];
+ assert.equal(northSummary.bseTurnover.consistent,1);
+ assert.equal(northSummary.baseAtPublication,null);
+ assert.deepEqual(northSummary.closeWindow,{baseOnly:1,within15s:0,ineligible:0});
+ assert.equal(northSummary.bseTurnover.pages[0].sourceHash,north.evidence.capital.sourceHash);
+ assert.equal(northSummary.szseTurnover,undefined);
+ assert.equal(JSON.stringify(roster).includes('floatShares'),false);
  const agg=rows=>quoteCounts(roster,rows,end).measurements[0]?.szseTurnover;
  assert.equal(agg([q]).consistent,1);
  assert.equal(agg([q,{...q,code:'300001',volume:0}]).zeroVolume,1);
@@ -312,4 +369,24 @@ t=dict(schema=1,day=date,receivedAt=received,sources=sources,securities=members,
  assert.equal(agg([q,q]),undefined);
  assert.equal(agg([{...q,quoteAt:at}]),undefined);
  fs.appendFileSync(path.join(root,day,'szse.gz'),'bad');assert.equal(readRoster(root,day),null);
+});
+
+test('source counts keep 10-minute eligibility separate from immediate age, wait and optional field proof',()=>{
+ const at=Date.parse(day+'T10:30:00+08:00');
+ const codes=['600001','600002','600003','600004','600005'];
+ const roster={codes:new Set(codes),day};
+ const rows=codes.map((code,i)=>row(code,{priceBasis:'unadjusted',quoteAt:at-[600000,600001,600002,15001,15000][i],
+   receivedAt:at-(i===2?5000:0),speed:0,volumeRatio:null,mainInflow:null,fiveMinuteChangePct:null}));
+ rows[0].fieldIssues={f10:'malformed'};
+ rows[3].quoteSource='eastmoney';rows[3].mainInflow=0;
+ rows[4].speed=undefined;rows[4].fiveMinuteChangePct=1.3;
+ const {measurements:[group]}=quoteCounts(roster,rows,at);
+ assert.deepEqual(group.baseAtPublication,{within10m:3,staleOnArrival:1,expiredWhileWaiting:1,other:0});
+ assert.equal(group.inWindowAtBatch,1);assert.equal(group.closeWindow,null);
+ const fields=group.screeningFields;
+ assert.equal(fields.speed.zero,2);assert.equal(fields.speed.missing,1);
+ assert.equal(fields.volumeRatio.invalid,1);assert.equal(fields.volumeRatio.missing,4);
+ assert.equal(fields.mainInflow.unverified,1);assert.equal(fields.mainInflow.zero,0);
+ assert.equal(fields.fiveMinuteChangePct.present,1);
+ for(const counts of Object.values(fields))assert.equal(Object.values(counts).reduce((n,v)=>n+v,0),5);
 });

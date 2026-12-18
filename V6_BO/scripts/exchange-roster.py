@@ -91,7 +91,7 @@ def parse_date(value):
     return dt.date.fromisoformat(value).isoformat()
 
 
-def collect(day, read, *, float_shares=None):
+def collect(day, read, *, float_shares=None, bse_shares=None):
     securities, excluded, seen = {}, [], set()
 
     def add(board, code, name, listed, delisted=None):
@@ -145,7 +145,17 @@ def collect(day, read, *, float_shares=None):
                 len(page['content']) == page['numberOfElements'] > 0 and page['lastPage'] == (index == pages - 1), 'incomplete BSE page')
         for item in page['content']:
             require(item['xxjsrq'] == day.replace('-', '') and item['xxzqjb'] == 'T' and item['xxfcbj'] == '2', 'wrong BSE scope')
-            add('北交所', item['xxzqdm'], item['xxzqjc'], item['fxssrq'])
+            code = item['xxzqdm']
+            add('北交所', code, item['xxzqjc'], item['fxssrq'])
+            # BSE listed-company response. Field semantics cross-checked with
+            # AKShare 1.20.81, stock/issue/stock_info.py, stock_info_bj_name_code.
+            # Preserve page lineage. No rounding or inference from market value.
+            if bse_shares is not None and code in securities and re.fullmatch(r'92[0-9]{4}', code):
+                issued, total_shares = item.get('xxfxsgb'), item.get('xxzgb')
+                if (type(issued) is int and type(total_shares) is int
+                        and 0 < issued <= total_shares <= 9007199254740991):
+                    label = 'bse' if not index else f'bse-{index}'
+                    bse_shares.setdefault(label, {})[code] = issued
         received += len(page['content'])
         index += 1
     require(received == total, 'incomplete BSE listing')
@@ -157,7 +167,7 @@ def membership_digest(members):
     return hashlib.sha256(ordered.encode()).hexdigest()
 
 
-def verified_archive(directory, day, *, szse=None):
+def verified_archive(directory, day, *, szse=None, bse=None):
     manifest = json.loads((directory / 'roster.json').read_text(encoding='utf-8'))
     require(manifest['schema'] == 1 and manifest['day'] == day, 'wrong archive date or schema')
     received = dt.datetime.fromtimestamp(manifest['receivedAt'] / 1000, CHINA)
@@ -180,10 +190,16 @@ def verified_archive(directory, day, *, szse=None):
 
     workbook = sources.get('szse')
     shares = {} if szse is not None else None
-    members, excluded = collect(day, read, float_shares=shares)
+    pages = {} if bse is not None else None
+    receipts = sources.copy()
+    members, excluded = collect(day, read, float_shares=shares, bse_shares=pages)
     require(not sources and members == manifest['securities'] and excluded == manifest['excluded'], 'archive membership mismatch')
     if 'securitiesSha256' in manifest:
         require(manifest['securitiesSha256'] == membership_digest(members), 'archive membership digest mismatch')
+    if bse is not None:
+        for label, stocks in pages.items():
+            bse[label] = dict(sourceHash=receipts[label]['sha256'], receivedAt=receipts[label]['receivedAt'],
+                              shares=stocks)
     if szse is not None:
         szse.update(sourceHash=workbook['sha256'], receivedAt=workbook['receivedAt'],
                     shares={code: n for code, n in shares.items() if code in members})
@@ -270,14 +286,16 @@ if __name__ == '__main__':
     parser.add_argument('directory', type=Path)
     parser.add_argument('--recover', action='store_true')
     parser.add_argument('--verify-day', type=dt.date.fromisoformat, help='replay an existing dated archive offline')
-    parser.add_argument('--szse-capital', action='store_true', help='include optional verified A-share float in offline verification')
+    parser.add_argument('--szse-capital', action='store_true', help='include verified SZSE and BSE float where available during offline verification')
     args = parser.parse_args()
     if args.szse_capital and not args.verify_day:
         parser.error('--szse-capital requires --verify-day')
     if args.verify_day:
         day = args.verify_day.isoformat()
         capital = {} if args.szse_capital else None
-        digest = membership_digest(verified_archive(args.directory / day, day, szse=capital))
-        print(json.dumps({'digest': digest, 'szse': capital}, separators=(',', ':')) if args.szse_capital else digest)
+        beijing = {} if args.szse_capital else None
+        digest = membership_digest(verified_archive(args.directory / day, day, szse=capital, bse=beijing))
+        print(json.dumps({'digest': digest, 'szse': capital, 'bse': beijing},
+                         separators=(',', ':')) if args.szse_capital else digest)
     else:
         archive(args.directory, dt.datetime.now(CHINA).date().isoformat(), recover=args.recover)
