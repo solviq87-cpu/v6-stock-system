@@ -19,14 +19,15 @@ const response=(items)=>({ok:true,json:async()=>({
 })});
 test('clist fetch explicitly requests the complete bounded per-stock quote fields',async()=>{
  let endpoint;
- const items=[row('600001',quote1),row('000001',quote2)];
+ const items=[row('600001',quote1,{f10:1.37,f11:0.64,f22:-0.27}),
+  row('000001',quote2,{f10:0,f11:0,f22:0})];
  const snapshot=await fetchEastmoneySnapshot({
   now:clock,clock:()=>clock,pageSize:2,maxPages:1,
   fetchImpl:async url=>{endpoint=url;return response(items);}
  });
  const fields=new Set(new URL(endpoint).searchParams.get('fields').split(','));
  for(const field of ['f12','f13','f14','f2','f3','f5','f6',
-  'f8','f20','f62','f184','f124'])
+  'f8','f10','f11','f20','f22','f62','f184','f124'])
   assert.equal(fields.has(field),true,field);
  assert.equal(snapshot.source,'eastmoney-clist-unverified-live');
  assert.equal(snapshot.verifiedLive,false);
@@ -46,6 +47,12 @@ test('clist fetch explicitly requests the complete bounded per-stock quote field
  assert.equal(snapshot.stocks[0].totalMarketValue,3000000000);
  assert.equal(snapshot.stocks[0].mainNetInflow,-350000);
  assert.equal(snapshot.stocks[0].mainNetInflowPct,-2.23);
+ assert.equal(snapshot.stocks[0].volumeRatio,1.37);
+ assert.equal(snapshot.stocks[0].fiveMinuteChangePct,0.64);
+ assert.equal(snapshot.stocks[0].speed,-0.27);
+ assert.equal(snapshot.stocks[1].volumeRatio,0);
+ assert.equal(snapshot.stocks[1].fiveMinuteChangePct,0);
+ assert.equal(snapshot.stocks[1].speed,0);
  assert.notEqual(snapshot.stocks[0].vendorQuoteAt,snapshot.stocks[1].vendorQuoteAt);
  assert.equal(Date.parse(snapshot.retrievedAt),clock);
  const audit=auditSnapshotQuoteTimes(snapshot,{asOf:clock});
@@ -84,6 +91,13 @@ test('placeholder fields are unknown, never fabricated zero or inferred from a n
  assert.equal(b.mainNetInflowPct,-3.25);
  assert.equal(toStock(row('600001',quote1,{f3:null})),null);
  assert.equal(toStock(row('600001',quote1,{f3:'-'})),null);
+});
+test('clist volume ratio, five-minute change and speed have independent source fields',()=>{
+ for(const [field,key] of [['f10','volumeRatio'],['f11','fiveMinuteChangePct'],['f22','speed']]){
+  for(const value of [undefined,null,'-','',false,[],NaN,Infinity])
+   assert.equal(toStock(row('600001',quote1,{f10:1.37,f11:0.64,f22:-0.27,[field]:value}))[key],null,key);
+  assert.equal(toStock(row('600001',quote1,{[field]:'0'}))[key],0,key);
+ }
 });
 test('the market breadth engine preserves previous amount semantics and never treats quote coverage as exchange-certified',async()=>{
  const result=await fetchEastmoneyBreadth({

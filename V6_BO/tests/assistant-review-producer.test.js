@@ -47,7 +47,7 @@ function fixture({preferences,now=NOW,reviewDay=day(now),dry=false,editor=true}=
   for(const name of ['guard','guardedSectorRefresh','reviewRecommendation','reviewedRows','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions',
     'prepareRecommendationDelivery','extractStockCodes','pushAll','sendResultUnknown','feishuProbeAuthority','feishuSend',
     'pushTitle','pushIsOutStatus','pushLogCoversToday','pushedToday','dayKeyOf','sentToday','poolConfirmedEmpty',
-    'prevTradeDay','reviewDataDay','reviewIsStale','todayHead','learnFusedReport','fusedEvoLine','buzhangItems'])vm.runInContext(fn(name),c);
+    'prevTradeDay','reviewDataDay','reviewIsStale','boardHeight','todayHead','learnFusedReport','fusedEvoLine','buzhangItems'])vm.runInContext(fn(name),c);
   vm.runInContext(section('function buildReviewMessage(', '// ---------------- 次日作战计划'),c);
   // The report's existing source helpers and sender alias remain real.
   vm.runInContext(section('function poolReasonSection','// ⛔⛔ 补涨池条目唯一读取入口'),c);
@@ -213,4 +213,26 @@ test('a busy or replaced archive read cannot reserve the close report',async()=>
   };
   await f.run('automatic');await f.dispatch();none(f);assert.equal(f.lock(),'');
  }
+});
+
+test('review and relay retain unknown heights separately from true first boards and observed zeros',()=>{
+ const f=fixture(),row=f.S.review.items[0];
+ const entries=[{...row,name:'实报',breakCount:0,limitUpCount:1,sealAmount:0},
+  {...row,name:'缺证',limitUpCount:null,breakCount:null,sealAmount:null},
+  {...row,name:'窗口',limitUpCount:2,streakCont:false},
+  {...row,name:'原连板',limitUpCount:2,streak:8},
+  {...row,name:'高板',limitUpCount:9}];
+ f.S.ztPool=entries;f.S.review.items=entries;
+ const head=f.c.todayHead(),message=f.c.buildReviewMessage();
+ assert.match(head,/9板 1只.*2板 1只.*首板 1只.*板位未知 2只/);
+ assert.match(message,/首板1只 连板2只 板位未知2只/);
+ assert.match(message,/缺证[(]板位未知[)]/);
+ assert.match(message,/实报[(]首板[)].*开板0次/);
+ assert.match(message,/原连板[(]2板[)]/);
+ vm.runInContext(fn('relaySection'),f.c);
+ const relay=f.c.relaySection(entries);
+ assert.match(relay,/缺证.*板位未知.*封单未知/);
+ assert.match(relay,/实报.*首板.*封单0元/);
+ assert.match(relay,/窗口.*板位未知/);
+ assert.equal(f.sent.length+f.publicSent.length,0);
 });

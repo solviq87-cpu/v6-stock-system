@@ -59,13 +59,28 @@ for(const mode of ['slow','abort'])test(`health ${mode} response is bounded and 
  assert.equal((await f.run('stop')).code,'stopped');
 });
 test('startup deadline bounds a trickling probe and keeps a recoverable owned PID record',{timeout:10000},async t=>{
- const f=setup(t,faultServer);await f.run('init',['--bundle',f.bundle]);
+ // A spawn record is deliberately written before listen(). Under load the
+ // original startup deadline may elapse during boot, before any probe can
+ // reach the fault. Observe the fixture's actual listening PID, never retry
+ // a failed healthy check or prolong the controller's startup deadline.
+ const listener=faultServer.replace('process.env.HOST);',
+   "process.env.HOST,()=>fs.writeFileSync('fixture-listening-'+process.pid,''));");
+ const f=setup(t,listener);await f.run('init',['--bundle',f.bundle]);
  const flag=path.join(f.root,'app/health-fault');fs.writeFileSync(flag,'slow');
  const started=performance.now();
  const result=await controller(f,'start',{port:await freePort(),startupTimeoutMs:250});
  assert.equal(result.code,'health-not-ready');assert.ok(performance.now()-started<1800);
  assert.equal(fs.existsSync(path.join(f.root,'run/process.json')),true);
+ const stateFile=path.join(f.root,'run/process.json'),record=fs.readFileSync(stateFile,'utf8');
+ const {pid}=JSON.parse(record);assert.ok(Number.isSafeInteger(pid)&&pid>1);
+ while(!fs.existsSync(path.join(f.root,'app','fixture-listening-'+pid))){
+  assert.ok(performance.now()-started<1800,'owned fixture did not listen before recovery deadline');
+  await new Promise(resolve=>setTimeout(resolve,10));
+ }
+ const fault=await controller(f,'check');
+ assert.equal(fault.code,'running');assert.equal(fault.health,false);
  fs.unlinkSync(flag);assert.equal((await f.run('check')).health,true);
+ assert.equal(fs.readFileSync(stateFile,'utf8'),record,'recovery must use the same process');
  assert.equal((await f.run('stop')).code,'stopped');
 });
 function requestJSON(port,url,token,body){

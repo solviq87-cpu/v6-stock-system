@@ -92,3 +92,22 @@ test('L17 original evolution HTTP refuses wrong-stock and changed raw evidence, 
  rejected=await read();assert.equal(metric(rejected).value,null);assert.match(rejected.market.financialHealth.sourceReason,/校验/);
  assert.deepEqual(fs.readFileSync(file),original);
 });
+test('fixture timeouts identify missing headers or incomplete bodies without leaking request data',async t=>{
+ const http=require('node:http'),{request}=require('./helpers/v6-studio-fixture');
+ const server=http.createServer((req,res)=>{
+  if(req.url.includes('partial')){res.writeHead(200);res.write('not-public');}
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>{server.closeAllConnections();server.close();});
+ await Promise.all(['headers','body'].map(async phase=>{
+  const url='/api/research/evolution?'+(phase==='body'?'partial':'silent')+'=hidden';
+  await assert.rejects(request(server.address().port,url,'GET',null,'private-test'),e=>{
+   assert.doesNotMatch(e.message,/hidden|partial|not-public|private-test/);
+   const r=JSON.parse(e.message.slice('studio fixture timeout '.length));
+   assert.equal(r.operation,'evolution');assert.equal(r.phase,phase);
+   assert.equal(r.bytes,phase==='headers'?0:10);
+   assert(r.elapsedMs>0&&r.connectedMs>=0&&r.sentMs>=0);
+   return true;
+  });
+ }));
+});

@@ -65,6 +65,7 @@ function createPersistentResearchCache(adapt) {
     let metadata={};
     if(snapshot!==undefined){
       if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot)||
+          !require('./kline-bar-validation').barOwnersMatch({symbol:String(code),feed:snapshot.feed},[snapshot])||
           [snapshot.code,snapshot.symbol].some(id=>id!=null&&String(id)!==String(code)))
         throw Error('原始缓存证券标识不一致');
       rows=snapshot.rows;name=snapshot.name??name;
@@ -171,7 +172,7 @@ function createPersistentResearchCache(adapt) {
         if(payload.cachedAt>now||payload.receivedAt>payload.cachedAt)return {stock:null,error:'缓存回执时序无效'};
         const result=adapt(code,payload,{cachedAt:payload.cachedAt,now});
         if(!result.stock)return result;
-        Object.assign(result.stock.dataAudit,{origin:'persisted-research-cache',declaredSource:payload.origin});
+        Object.assign(result.stock.dataAudit,{origin:'persisted-research-cache',declaredSource:payload.origin,...(payload.src?{provider:payload.src}:{})});
         if(payload.origin==='simulated')result.stock.feed.source='simulated';
         entry={day:today,stock:result.stock};
         recent.set(key,entry);

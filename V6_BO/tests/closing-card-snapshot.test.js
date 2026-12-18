@@ -327,3 +327,48 @@ test('a failing warmup is limited to three starts across both phases and keeps a
  assert.equal(calls,3);
  assert.equal(s.read('shortline:all'),null);
 });
+
+test('late completion and repeated reads do not move the captured stock batch or its evidence clock',t=>{
+ const x=setup(t),s=x.open(),key='quant:all';
+ const good={board:'all',stockSnapshotAt:at('14:57:00'),asOf:at('14:58:00'),items:[{code:'600000'}]};
+ assert.equal(s.remember(key,good,x.context()),true);
+ x.set(at('14:59:45'));
+ for(const v of [
+   {...good,asOf:at('14:57:45')},
+   {...good,stockSnapshotAt:at('14:56:59'),asOf:at('14:59:01')},
+   {...good,stockSnapshotAt:null,asOf:at('14:59:01')},
+   {...good,marketFrozen:true},{...good,snapshotRetained:true},{...good,frozen:true},
+   {...good,displayOnly:true},{...good,isSnapshot:true},
+   {...good,stockSnapshotAt:at('14:58:01')},
+ ]){
+   assert.equal(s.remember(key,{...v,items:[{code:'300001'}]},x.context()),false);
+ }
+ s.remember(key,good,x.context());
+ assert.equal(s.read(key).meta.snapshotCapturedAt,at('14:59:40'));
+ assert.equal(s.read(key).value.items[0].code,'600000');
+ const wider={...good,items:[...good.items,{code:'000001'}]};
+ assert.equal(s.remember(key,wider,x.context()),true);
+ assert.equal(s.read(key).value.items.length,2);
+});
+
+test('restart discards ineligible candidate receipts while preserving valid neighboring cards',t=>{
+ const x=setup(t),entry=value=>({day,capturedAt:at('14:56:00'),value:{items:[],...value}});
+ const deep=Array.from({length:30}).reduce(v=>({child:v}),{});
+ const entries={'wash:gem':entry({board:'all',boardFallback:true}),
+  'quant:gem':entry({deep}),'quant:all':entry({asOf:at('14:57:00')}),'auction:all':entry({day:'20261113'}),
+  'intraday:all':entry({pending:true}),'preseal:all':entry({asOf:at('14:55:00')}),
+  'wash:main':entry({board:'gem'}),'shortline:all':entry({generatedAt:at('14:59:00')})};
+ fs.writeFileSync(x.file,JSON.stringify({schemaVersion:1,entries}),{mode:0o600});
+ x.set(at('15:01:00'));
+ const s=x.open();
+ for(const key of Object.keys(entries))assert.equal(!!s.read(key),key==='preseal:all',key);
+});
+
+test('a cached earlier scan received after 14:55 cannot suppress the final warmup',async t=>{
+ const x=setup(t),s=x.open(),ctx=()=>({...x.context(),session:{...x.context().session,minute:895}});
+ x.set(at('14:55:15'));
+ assert.equal(s.remember('auction:all',{asOf:at('14:49:05'),items:[{code:'600000'}]},ctx()),true);
+ const started=s.warmBeforeClose(ctx().session,{auction:()=>({asOf:at('14:55:10'),items:[{code:'300001'}]})},ctx);
+ assert.equal(started.length,1);await Promise.all(started);
+ assert.equal(s.read('auction:all').value.items[0].code,'300001');
+});

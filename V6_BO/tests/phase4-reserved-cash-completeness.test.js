@@ -3,6 +3,26 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {reconcileAccountSnapshot:reconcile,assertAccountReconciliation:assertReconciled,pendingBuyOrderBudget:budget}=require('../src/core/account-safety-state');
 const day='2026-11-27';
 const policy={version:'fee-v1',feeBps:0,minFee:5,sellTaxBps:0};
+test('paper cash reads the exact original reservation, never a subtotal or a replica approximation',()=>{
+ const {paperCashEvidence}=require('../src/core/paper-unified-view');
+ const checkedAt=Date.parse(day+'T14:00:00+08:00'),legacy={cash:10000};
+ const b=book({a:order('a'),b:order('b',{limitPrice:20}),done:order('done',{}, {terminal:true,remainingQuantity:0})},
+  {legacy,paperOnly:true,brokerConnected:false,fingerprint:'a'.repeat(64)});
+ const before=JSON.stringify(b);
+ const view=(change={})=>paperCashEvidence(legacy,'pool',{book:b,revision:1,accountId:'pool',checkedAt,...change});
+ const result=view();
+ assert.equal(result.reservedCash,3010);assert.equal(result.availableCash,6990);
+ assert.equal(result.cashEvidence.canTrade,false);assert.equal(result.cashEvidence.writesAccount,false);
+ assert.equal(result.cashEvidence.day,day);assert.equal(JSON.stringify(b),before);
+ for(const patch of [{revision:2},{replica:true},{accountId:'pre'},{book:null},{checkedAt:null},
+     {book:{...b,account:{...b.account,cash:99}}},{book:{...b,brokerConnected:true}},
+     {book:{...b,orders:{...b.orders,b:order('b',{limitPrice:null})}}}]){
+  const r=view(patch);assert.equal(r.availableCash,null);assert.equal(r.reservedCash,null);
+  assert.equal(r.cashEvidence.status,'unknown');
+ }
+ assert.equal(view({book:{...b,orders:{}}}).reservedCash,0);
+ assert.equal(view({book:{...b,orders:{a:order('a',{limitPrice:99.95})}}}).availableCash,0);
+});
 function order(id,patch={},statePatch={},events=[]){
  return {order:{orderId:id,symbol:'600000',side:'buy',quantity:100,limitPrice:10,tradeDate:day,...patch},state:{terminal:false,remainingQuantity:100,...statePatch},events};
 }

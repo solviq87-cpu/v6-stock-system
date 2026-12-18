@@ -100,3 +100,16 @@ test('expiry aliases and withdrawn pool receipts cannot lend their dates to othe
  assert.equal(marketFieldDay('idxRt',good,sunday),'20261204');
  assert.equal(marketFieldDay('ztReviewPool',good,sunday),'20261204');
 });
+
+test('session selection rejects the same conflicting identities as the bounded quote snapshot',()=>{
+ const {quoteSnapshotFields,snapshotSourceConflict}=require('../src/core/quote-observation-view');
+ for(const patch of [{source:'eastmoney'},{quoteProvider:'sina'},{symbol:'600002'},{tradeDate:['20261204']},
+  {volumeUnitConflict:true},{sourceConflict:'false'},{quoteTimestamp:friday-1},{evidenceStatus:'conflict'}]){
+  const r=row(patch);
+  assert.equal(snapshotSourceConflict(r),true);
+  assert.equal(quoteSnapshotFields(r).sourceConflict,true);
+  assert.equal(originalQuoteDay({stocks:[r]},sunday),'');
+ }
+ const changed=row();assert.equal(originalQuoteDay({stocks:[changed]},sunday),'20261204');
+ changed.sourceConflict=true;assert.equal(originalQuoteDay({stocks:[changed]},sunday),'');
+});

@@ -108,9 +108,13 @@ test('P0 separates frozen stock prices and independent current source quotes',as
  const before=JSON.stringify(row),read=projectCardPrices(row,q,now);
  assert.equal(read.record.price,7.76);assert.equal(read.current.price,10.32);assert.equal(read.record.day,'2026-11-27');
  assert.equal(projectCardPrices(row,q,now+1).current,null);
- for(const bad of [{...q,code:'002198'},{...q,tradeDate:'2026-12-03'},{...q,receivedAt:now+1},{...q,sourceConflict:true},{...q,priceBasis:'qfq'},{...q,quoteAt:null}])
+ for(const bad of [{...q,delayed:true},{...q,isDelayed:true},{...q,quoteMode:'delayed'},{...q,quoteProvider:'tx-delay'},
+  {...q,quoteFreshness:'stale'},{...q,missingReason:'research-only'},{...q,quoteMissingReason:'stale'},{...q,code:'002198'},{...q,tradeDate:'2026-12-03'},{...q,receivedAt:now+1},{...q,sourceConflict:true},{...q,priceBasis:'qfq'},{...q,quoteAt:null}])
   assert.equal(projectCardPrices(row,bad,now).current,null);
  assert.equal(projectCardPrices(row,null,now).current,null);
+ for(const code of [undefined,null,2197,'2197','']){
+  assert.equal(projectCardPrices({...row,code},{...q,code},now).current,null);
+ }
  assert.equal(projectCardPrices({...row,poolDay:'20261204',quoteAt:q.quoteAt,receivedAt:q.receivedAt},q,now).current,null);
  assert.equal(JSON.stringify(row),before);
 });

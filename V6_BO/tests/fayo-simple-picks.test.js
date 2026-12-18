@@ -51,6 +51,31 @@ test('second-board card excludes higher boards and unknown levels, keeps its own
  const result=poolStateResult(POOLS.find(p=>p[0]==='relay-second'),{snapshotDay:'20261117',lianbanAsOf:'2026-11-16',lianbanList:[{code:'600001',level:2,targetLevel:3},{code:'600002',level:3,targetLevel:4},{code:'600003'},{code:'600004',level:2,targetLevel:4}]});
  assert.deepEqual(result.items.map(x=>x.code),['600001']);assert.equal(result.snapshotDay,'2026-11-16');
 });
+test('fourteen-rule pool uses the producer trade date for evaluated rows without quotes',async()=>{
+ const {POOLS,poolStateResult}=await api;
+ const pool=POOLS.find(p=>p[0]==='conditions');
+ const items=[{code:'600101',hits:1,hitList:[4],items:[{i:4,ok:true,note:'原条件说明'}]}];
+ const myrules={date:'2024-11-18',generatedDate:'2024-11-19',items};
+ const result=poolStateResult(pool,{myrules,snapshotDay:'20241119',snapshotFieldDays:{myrules:null}});
+ assert.equal(result.snapshotDay,'2024-11-18');
+ assert.deepEqual(result.items,items);
+});
+test('fourteen-rule pool rejects missing and contradictory producer or row dates',async()=>{
+ const {POOLS,poolStateResult}=await api;
+ const pool=POOLS.find(p=>p[0]==='conditions');
+ const day='2024-11-18',at=Date.parse(day+'T00:30:00+08:00');
+ const stock={code:'600101',tradeDate:'20241118',quoteAt:at};
+ const read=(date=day,fieldDay=day,row=stock)=>poolStateResult(pool,{
+  myrules:{date,items:[row]},snapshotFieldDays:{myrules:fieldDay},snapshotDay:day
+ }).snapshotDay;
+ assert.equal(read(),'2024-11-18','the quote belongs to the Beijing date');
+ assert.equal(read(null),null,'quote and field dates cannot replace a missing evaluation date');
+ assert.equal(read('2024-02-30'),null,'an impossible calendar date cannot anchor a batch');
+ assert.equal(read(day,'2024-11-19'),null,'snapshot-field dates cannot contradict the evaluation');
+ assert.equal(read(day,day,{...stock,sourceTradeDate:'2024-11-17'}),null);
+ assert.equal(read(day,day,{...stock,vendorQuoteAt:at-86400000}),null);
+ assert.equal(read(day,day,{...stock,quoteAt:'unknown'}),null);
+});
 test('default home paints existing candidates before slow APIs; failures do not erase them or request writes',async()=>{
  dom();const {renderPulse}=await api,ctx=context({pool:[{code:'600001',name:'已有候选',price:10,quoteAt:100}],dashboard:{rows:[{code:'000001',name:'首页候选'}]},snapshotDay:'20261116'});
  const view=renderPulse({sub:'overview'},ctx);assert.match(text(view),/已有候选/);assert.match(text(view),/今日复盘/);assert.match(text(view),/一进二/);assert.match(text(view),/二进三/);await tick();assert.match(text(view),/源暂不可用/);assert.match(text(view),/没有已保存的盘中卡片/);assert.match(text(view),/已有候选/);assert.ok(ctx.calls.every(url=>!url.includes('force=')&&!url.includes('/refresh')));
@@ -181,4 +206,39 @@ test('raw daily review shows missing flags and partial coverage without manufact
   assert.match(text(view),/有开板记录 0 只（已核 1\/2）/);
   assert.match(text(view),/未站上 MA5 0 只（已核 1\/2）/);
  }finally{ctx.controller.abort();}
+});
+
+test('a board change or failed first-page read clears prior pool evidence and pagination',async()=>{
+ dom();
+ const {renderOpportunities}=await api;
+ const ctx=context({});
+ let reject;
+ ctx.api=async()=>({items:[],cycle:{reason:'原范围独有依据'},nextCursor:'next',hasMore:true});
+ const view=renderOpportunities({sub:'quant'},ctx);
+ await tick();
+ const board=find(view,e=>e['aria-label']==='市场范围');
+ const more=find(view,e=>e.tag==='button'&&text(e).includes('加载下一页'));
+ assert.match(text(view),/原范围独有依据/);
+ assert.equal(more.hidden,false);
+ ctx.api=()=>new Promise((_,fail)=>{reject=fail;});
+ board.value='gem';board.listeners.change();
+ await tick();
+ assert.doesNotMatch(text(view),/原范围独有依据/);
+ assert.equal(more.hidden,true);
+ reject(Error('本轮读取失败'));
+ await tick();
+ assert.match(text(view),/本轮读取失败/);
+ assert.doesNotMatch(text(view),/原范围独有依据/);
+ assert.equal(more.hidden,true);
+ ctx.controller.abort();
+});
+test('next plan rejects conflicting dates or symbol and labels invalid legacy prices as history',async()=>{
+ dom();const {nextPlanCards}=await api,ctx=context({});
+ const p={date:'20261117',applyDate:'20261118',picked:[{code:'600001',name:'计划乙',entry:[10,11],
+  participationPlan:{code:'600001',state:'invalid'},dims:{资金:0},invalid:['压力位失守']}]};
+ const read=plan=>text(nextPlanCards({nextplan:plan},'2026-11-17',ctx));
+ for(const reason of ['已失效或暂停','资金 0','历史参考区间','压力位失守'])assert.ok(read(p).includes(reason));
+ for(const bad of [{date:'20261117bad'},{plan:{date:'20261116'}},{plan:{applyDate:'20261119'}},
+   {picked:[{...p.picked[0],symbol:'600003'}]}])assert.doesNotMatch(read({...p,...bad}),/计划乙/);
+ assert.match(read({}),/不能判定为零命中/);
 });

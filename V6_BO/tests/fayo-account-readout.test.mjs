@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout} from '../public/nova/account-readout.mjs';
+import {paperTrackingConfirmed,accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout} from '../public/nova/account-readout.mjs';
 
 test('only an explicit well-formed collection can be shown as an empty account',()=>{
  for(const value of [undefined,null,false,0,'',{},[null],[false],[1]])assert.equal(accountRows(value),null);
@@ -101,4 +101,20 @@ test('rule explanation remains a bounded official source reference and cannot ap
  assert.match(later.evidence[0].status,/来源时点冲突/);
  const invalid=authorityRuleReadout({...value,evidence:[{...row,effectiveFrom:'2026-02-30',status:'__proto__'}]},{now});
  assert.equal(invalid.evidence[0].effectiveFrom,'未知');assert.equal(invalid.evidence[0].status,'来源状态未知');
+});
+
+test('paper control distinguishes the exact book commit from an accepted request, stale display or replica',()=>{
+ const before={accountId:'pre',enabled:true,trackingRevision:7,trackingFingerprint:'b'.repeat(64)};
+ const receipt={ok:true,enabled:false,revision:8,accountId:'pre',replica:false};
+ const current={...before,enabled:false,trackingRevision:8,trackingFingerprint:'c'.repeat(64)};
+ const confirm=(a={},b={},c={})=>paperTrackingConfirmed({...before,...a},{...receipt,...b},{ok:true,paper:{pre:{...current,...c}}},'pre');
+ assert.equal(confirm(),true);
+ for(const patch of [{accountId:'pool'},{trackingRevision:8},{trackingFingerprint:null},{enabled:null}])
+  assert.equal(confirm(patch),false);
+ for(const patch of [{ok:false},{replica:true},{revision:7},{revision:9},{accountId:'pool'},{enabled:true}])
+  assert.equal(confirm({},patch),false);
+ for(const patch of [{trackingRevision:7},{trackingRevision:9},{accountId:'pool'},{enabled:true},{trackingFingerprint:before.trackingFingerprint},
+   {cashEvidence:{status:'reconciled',revision:7,fingerprint:current.trackingFingerprint,accountId:'pre'}}])
+  assert.equal(confirm({},{},patch),false);
+ assert.equal(paperTrackingConfirmed(before,receipt,null,'pre'),false);
 });

@@ -163,8 +163,14 @@ ok('access.json 零裸写', !/fs\.writeFileSync\(ACCESS_FILE/.test(SRC));
 }
 ok('learnall.js 原子写', /function atomicWrite\(file, text\)/.test(LEA) && /fs\.renameSync\(tmp, file\)/.test(LEA));
 ok('learnall.js 解析失败留档（不再静默 freshDb）', /\.corrupt-/.test(LEA));
-ok('ztpre.js 原子写', /fs\.renameSync\(tmp, DB_FILE\)/.test(ZTP));
-ok('ztpre.js 解析失败留档', /\.corrupt-/.test(ZTP));
+const ztCenter=fs.readFileSync(path.join(__dirname,'src/core/market-data-center.js'),'utf8');
+ok('ztpre.js 原子写', ZTP.includes("require('./src/core/market-data-center').atomicWrite(DB_FILE,JSON.stringify({...d,updatedAt}))") &&
+  ztCenter.includes("return require('../server/settings-paths').writePrivateSettings(dest,content,{beforeRename})") &&
+  /io\.fsyncSync\(fd\)/.test(SETTINGS_WRITE) && /io\.renameSync\(temp, file\)/.test(SETTINGS_WRITE) &&
+  /io\.fsyncSync\(dirFd\)/.test(SETTINGS_WRITE) && /io\.readFileSync\(file\)\.equals\(expected\)/.test(SETTINGS_WRITE) &&
+  !/fs\.(?:writeFileSync|appendFileSync)\(DB_FILE/.test(ZTP));
+ok('ztpre.js 解析失败留档', /try\s*\{\s*j=JSON\.parse\(txt\);\s*\}\s*catch\s*\{\s*throw Error\('形态库损坏，已停写并保留原档'\);\s*\}/.test(ZTP) &&
+  ZTP.includes("if(error.code!=='ENOENT') throw error;") && !/fs\.(?:unlinkSync|rmSync|renameSync)\(DB_FILE/.test(ZTP));
 ok('holdings.js 原子写', /writePrivateSettings\(HOLD_FILE, next, \{io:fs, temporary:tmp\}\)/.test(HLD) &&
   /io\.fsyncSync\(fd\)/.test(SETTINGS_WRITE) && /io\.renameSync\(temp, file\)/.test(SETTINGS_WRITE) &&
   /io\.fsyncSync\(dirFd\)/.test(SETTINGS_WRITE) && /io\.readFileSync\(file\)\.equals\(expected\)/.test(SETTINGS_WRITE));
@@ -252,9 +258,18 @@ console.log('\n【⑪ 日上限必须在占配额之前】');
 console.log('\n【⑫ 文案不得出现 null/NaN】');
 ok('八字四维度缺数据打 —（不再打 null）', /const _dim = v => \(v == null \? '—' : v\)/.test(SRC));
 ok('八字 dd60 为 null 时打 —', /dd60 == null \? '—' : dd60/.test(require('fs').readFileSync(path.join(__dirname, 'bazi.js'), 'utf8')));
-ok('turnover 主源已兜底（防复盘整份报废）',
-  /turnover: \+d\.hs \|\| 0/.test(require('fs').readFileSync(path.join(__dirname, 'em.js'), 'utf8')));
-ok('复盘取值也兜底', /turnover: \+\(Number\(z\.turnover\) \|\| 0\)\.toFixed\(1\)/.test(SRC));
+// 缺值不再降级成真实零。保留主源和复盘两个独立检查，实际样本见 limit-review 测试。
+{
+  const feed = require('fs').readFileSync(path.join(__dirname, 'em.js'), 'utf8');
+  const start = feed.indexOf('const observed = v => {',feed.indexOf('uniqueCount:new Set(j.data.pool.map'));
+  const end = feed.indexOf('limitUpCount: count(d.lbc,1)',start);
+  const mapping = feed.slice(start,end);
+  ok('turnover 主源已兜底（防复盘整份报废）',
+    start >= 0 && end > start && mapping.includes("if (typeof v !== 'number' && !(typeof v === 'string'") &&
+    mapping.includes('return Number.isFinite(n) && n >= 0 ? n : null;') &&
+    mapping.includes('turnover: observed(d.hs),'));
+}
+ok('复盘取值也兜底', SRC.includes('turnover: Number.isFinite(z.turnover) ? +z.turnover.toFixed(1) : null,'));
 
 console.log('\n【⑬ 配置白名单与实际读取对齐】');
 // ⛔ 2026-10-06 改：白名单已经从「接口里那段数组字面量」升级成取值域表 CFG_RANGE

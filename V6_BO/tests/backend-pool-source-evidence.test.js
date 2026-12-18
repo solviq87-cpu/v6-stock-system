@@ -28,7 +28,7 @@ test('auction cache requires supplier date and supports explicit compact target 
  const invalid=auction(()=>ticks('2026-02-30'));assert.equal(await invalid.scan('600000','2026-02-30'),null);assert.equal(invalid.calls.length,0);
 });
 function scanner(stocks,extra={}){
- const ctx=vm.createContext({Date:Clock,S:{stocks,candidatePool:[]},A:{isJunkName:()=>false,limitUpProbability:()=>0.5},
+ const ctx=vm.createContext({require:require('node:module').createRequire(path.join(root,'server.js')),Date:Clock,marketDisplaySession:()=>({trading:false}),S:{stocks,candidatePool:[]},A:{isJunkName:()=>false,limitUpProbability:()=>0.5},
   reviewSnapshotFields:snapshot,sectorOfStock:()=>'',sectorHeat:()=>null,numGapRaw:()=>5,
   scoreSmoothOf:(_code,score)=>({score,rawScore:score,trend:'flat',trendText:''}),calibratedProb:x=>x,
   numNeutral:(_field,x)=>x??0,klineRows:async()=>[],console:quiet,...extra});
@@ -38,25 +38,26 @@ function scanner(stocks,extra={}){
 }
 const stock=(code='000001',patch={})=>({code,name:'样本',price:10,pct:4,speed:.5,turnover:5,amount:3e8,floatCap:1e10,
  quoteAt:now-86400000*3,quoteSource:'tencent',receivedAt:now-1000,...patch});
+const datedSpeed=(code,patch)=>stock(code,{priceBasis:'unadjusted',quoteSource:'eastmoney',receivedAt:now-86400000*3+1000,...patch});
 test('intraday cache isolates board and display max without changing selection scores',async()=>{
- const a=scanner([stock(),stock('000002'),stock('300001')]);
+ const a=scanner([datedSpeed(),datedSpeed('000002'),datedSpeed('300001')]);
  const one=await a.scan({board:'main',max:1}),two=await a.scan({board:'main',max:2}),gem=await a.scan({board:'gem',max:2});
  assert.equal(one.count,1);assert.equal(two.count,2);assert.equal(gem.count,1);assert.equal(gem.items[0].code,'300001');
  assert.equal(two.items[0].rawScore,32);assert.equal(await a.scan({board:'main',max:1}),one);
 });
 test('intraday API rows preserve the exact stock quote rather than candidate metadata',async()=>{
- const original=stock();const a=scanner([original]);a.c.S.candidatePool=[{...stock(),quoteAt:now,quoteSource:'eastmoney',receivedAt:now}];
+ const original=datedSpeed();const a=scanner([original]);a.c.S.candidatePool=[{...datedSpeed(),quoteAt:now,quoteSource:'eastmoney',receivedAt:now}];
  const r=await a.scan();assert.equal(r.status,'ready');const row=r.items[0];
  for(const key of ['quoteAt','quoteSource','receivedAt'])assert.equal(row[key],original[key]);
  original.quoteAt=now;assert.notEqual(row.quoteAt,original.quoteAt);
 });
 test('intraday distinguishes genuinely empty results, unavailable market and calculation errors',async()=>{
- assert.equal((await scanner([stock('000001',{pct:1})]).scan()).status,'empty');
+ assert.equal((await scanner([datedSpeed('000001',{pct:1})]).scan()).status,'empty');
  assert.equal((await scanner([]).scan()).status,'unavailable');
- assert.equal((await scanner([stock()],{sectorOfStock(){throw Error('fixture');}}).scan()).status,'error');
+ assert.equal((await scanner([datedSpeed()],{sectorOfStock(){throw Error('fixture');}}).scan()).status,'error');
 });
 test('intraday computing result is per requested view and does not masquerade as no matches',async()=>{
- let finish;const pending=new Promise(resolve=>{finish=resolve;});const a=scanner([stock()],{klineRows:()=>pending});
+ let finish;const pending=new Promise(resolve=>{finish=resolve;});const a=scanner([datedSpeed()],{klineRows:()=>pending});
  const running=a.scan({board:'main',max:1});await Promise.resolve();const busy=await a.scan({board:'main',max:1});assert.equal(busy.status,'computing');assert.equal(busy.board,'main');
  const other=await a.scan({board:'gem',max:1});assert.equal(other.status,'empty');finish([]);await running;
 });
@@ -93,7 +94,7 @@ function admission(rows,{prior=[{code:'600001',tradeDate:'2026-11-12'}],stocks=[
  require:name=>name==='./src/core/cls-limit-up-pool'?{fetchClsLimitPool:async()=>cls}:require('node:module').createRequire(path.join(root,'server.js'))(name),
  em:{fetchSectorFlow:async()=>[],fetchZTPool:async()=>rows},reviewSnapshotFields:snapshot,
  marketReady:()=>true,deriveLimitUpMissed:()=>derived,enrichMissedStreak:async()=>{},enrichZTPoolMeta:async()=>{},A:{ztDroppedOf:()=>[],countsInZtTally:()=>true,isJunkName:()=>false}});
- vm.runInContext(code,ctx);return {state,run:ctx.refreshSectorsZT};
+ vm.runInContext(code,ctx);return {state,context:ctx,run:ctx.refreshSectorsZT};
 }
 test('accepted limit pool map reaches committed rows with source-bound fact/research evidence',async()=>{
  const a=admission([{code:'600000',src:'em',tradeDate:'2026-11-13',sourceTradeDate:'2026-11-13',receivedAt:now-1000}]);await a.run();
@@ -206,7 +207,7 @@ test('unknown sectors cannot form a mainline, even when a previous cached group 
  const c=vm.createContext({S:{ztDay:'20261116',ztPool:[
    ...Array.from({length:50},()=>({sector:'未知',limitUpCount:1})),{sector:'银行',limitUpCount:2}]},
    GEO_BOARD_RE:/^地域$/,fundsNumber:v=>v});
- vm.runInContext(fn(server,'computeMainline')+'\n'+fn(server,'isMainlineStock'),c);
+ vm.runInContext(fn(server,'boardHeight')+'\n'+fn(server,'computeMainline')+'\n'+fn(server,'isMainlineStock'),c);
  const groups=c.computeMainline().items;
  assert.equal(groups.length,1);assert.equal(groups[0].sector,'银行');
  c.S.mainline={items:[...groups,{sector:'未知',count:50,maxLb:4}]};
@@ -218,4 +219,251 @@ test('unknown sectors cannot form a mainline, even when a previous cached group 
  assert.match(unknown,/开板次数未取得/);
  const actual=analysis.buildZTReason({zt:{sector:'银行',breakCount:0,sealAmount:0,limitUpCount:1},sectorZT:3,sealRatio:0});
  assert.match(actual,/全天未开板/);assert.match(actual,/首板/);
+});
+
+test('live momentum rejects old rows and rechecks the oldest contributing tick after awaiting K lines',async()=>{
+ let tick=now;
+ const marketDisplaySession=()=>({trading:true,day:'20261116'});
+ const live={marketDisplaySession,Date:class extends Clock{static now(){return tick;}},require:require('node:module').createRequire(path.join(root,'server.js'))};
+ const recent=momentumRow('000002',{quoteAt:now-600000});
+ const a=scanner([stock(),recent],live);
+ const result=await a.scan();
+ assert.equal(result.count,1);
+ assert.equal(result.invalidQuote,1);
+ assert.equal(result.items[0].code,'000002');
+ tick++;
+ assert.equal((await a.scan()).status,'unavailable');
+ tick=now;
+ const b=scanner([recent],{...live,klineRows:async()=>{tick++;return [];}});
+ const expired=await b.scan();
+ assert.equal(expired.status,'computing');
+ assert.equal(expired.count,null);
+ assert.equal(expired.items.length,0);
+});
+
+test('Eastmoney pool distinguishes missing, invalid, zero, window and continuous level',async()=>{
+ for(const v of [null,undefined,'','   ',false,'-',-1,Infinity,'0x00',{},[]]){
+  const payload=emWire(20261113);
+  Object.assign(payload.data.pool[0],{hs:v,fund:v,zbc:v,lbc:v,amount:v,ltsz:v,p:v,fbt:v,zttj:{days:v}});
+  const [row]=await pool(payload)('20261113');
+  for(const k of ['turnover','sealAmount','breakCount','limitUpCount','amount','floatCap','price','firstSeal','streak'])assert.equal(row[k],null,k);
+ }
+ const payload=emWire(20261113);
+ Object.assign(payload.data.pool[0],{hs:'0',fund:0,zbc:0,lbc:'2',amount:0,ltsz:0,fbt:93005,zttj:{days:8}});
+ const [r]=await pool(payload)('20261113');
+ assert.deepEqual([r.turnover,r.sealAmount,r.breakCount,r.amount,r.floatCap,r.limitUpCount,r.streak,r.firstSeal,r.price],[0,0,0,0,0,2,8,'093005',11]);
+});
+
+test('incomplete board height cannot become first, drive Top 5 or assign relative roles',()=>{
+ const a={sector:'银行',code:'600000',limitUpCount:2,amount:500},b={sector:'银行',code:'601000',limitUpCount:null,amount:1000};
+ const S={ztPool:[a,b,{sector:'电力',code:'600001',limitUpCount:1}],ztBySector:{银行:[a,b]},ztDay:'20261116',stocks:[]};
+ const c=vm.createContext({S,Date:Clock,require:require('node:module').createRequire(path.join(root,'server.js')),
+  GEO_BOARD_RE:/^地域$/,fundsNumber:v=>v,themeKeyOf:r=>r.sector});
+ vm.runInContext(['boardHeight','computeMainline','isMainlineStock','classifySectorRoles','buildZTRoleMap','themeStrengthOf','themePersistOf'].map(n=>fn(server,n)).join('\n'),c);
+ for(const patch of [{limitUpCount:null},{limitUpCount:2,streakCont:false},{limitUpCount:'1'},{limitUpCount:-1},{limitUpCount:1.5}]){
+  Object.assign(b,{streakCont:true},patch);
+  S.mainline=c.computeMainline();
+  assert.equal(S.mainline.items.length,0);
+  assert.equal(S.mainline.incompleteGroups.find(g=>g.sector==='银行').lbSum,null);
+  assert.equal(S.mainline.incompleteGroups.find(g=>g.sector==='银行').stocks.find(x=>x.code===b.code).lb,null);
+  assert.equal(c.classifySectorRoles([a,b]).leader,null);
+  assert.equal(c.buildZTRoleMap().get(b.code).lb,null);
+  assert.equal(c.themePersistOf('银行').score,null);
+  const strength=c.themeStrengthOf(a);assert.equal(strength.score,null);
+  S.mainline={items:[{sector:'银行',count:2,maxLb:2}]};
+  assert.equal(c.isMainlineStock(a,strength).ok,false);
+ }
+ Object.assign(b,{limitUpCount:1,streakCont:true});
+ assert.equal(c.themeStrengthOf(a).inflowSum,null);
+ S.stocks=[{code:a.code,mainInflow:1e8},{code:b.code,mainInflow:null}];
+ assert.equal(c.themeStrengthOf(a).inflowSum,null);
+ S.stocks[1].mainInflow=-1e8;
+ assert.equal(c.themeStrengthOf(a).inflowSum,null);
+ const proof={price:10,quoteAt:now-1000,receivedAt:now,quoteSource:'eastmoney',priceBasis:'unadjusted',
+  fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',
+  fundsSourceTimestamp:now-1000,fundsRetrievedAt:now};
+ S.stocks=S.stocks.map(row=>({...row,...proof}));
+ assert.equal(c.themeStrengthOf(a).inflowSum,0);
+ S.stocks[1].fundsConflict=true;
+ assert.equal(c.themeStrengthOf(a).inflowSum,null);
+ const complete=c.computeMainline();assert.equal(complete.items[0].lbSum,3);
+ assert.equal(complete.items[0].maxLb,2);assert.equal(c.classifySectorRoles([a,b]).leader,a);
+ assert.equal(c.themePersistOf('银行').score,25);
+ assert.equal(c.classifySectorRoles([a,{...b,limitUpCount:0,strong:true}]).leader,a);
+});
+test('untimed or conflicting order-size data cannot cross the original mainline admission threshold',()=>{
+ const ztPool=[0,1,2,3].map(i=>({code:String(600001+i),sector:'银行',limitUpCount:i?1:3}));
+ const proof={price:10,quoteAt:now-600000,receivedAt:now-5000,quoteSource:'eastmoney',priceBasis:'unadjusted',
+  fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',
+  fundsSourceTimestamp:now-600000,fundsRetrievedAt:now-5000,mainInflow:12500000};
+ const rows=ztPool.map(({code})=>({code,...proof}));
+ const S={ztPool,ztDay:'20261116',stocks:rows};
+ let clock=now;
+ const DateFixture=class extends Date{static now(){return clock;}};
+ const c=vm.createContext({S,Date:DateFixture,require:require('node:module').createRequire(path.join(root,'server.js')),themeKeyOf:r=>r.sector});
+ vm.runInContext(['boardHeight','isMainlineStock','classifySectorRoles','themeStrengthOf'].map(n=>fn(server,n)).join('\n'),c);
+ const first=ztPool[0];
+ const verify=(sum,score,allowed)=>{
+  const strength=c.themeStrengthOf(first);
+  assert.equal(strength.inflowSum,sum);
+  assert.equal(strength.score,score);
+  assert.equal(c.isMainlineStock(first,strength).ok,allowed);
+ };
+ verify(5e7,40,true);
+ for(const patch of [{fundsSourceTimestamp:null},{fundsConflict:true},{symbol:'600999'},
+  {fundsMethod:'vendor-active-order-estimate',fundsSource:'ths'},
+  {quoteAt:now-600001,fundsSourceTimestamp:now-600001}]){
+  S.stocks=[...rows.slice(0,-1),{...rows.at(-1),...patch}];
+  verify(null,36,false);
+ }
+ S.stocks=[...rows,rows[0]];
+ verify(null,36,false);
+ S.stocks=rows;S.ztDay='20261113';
+ verify(null,36,false);
+ const close=Date.parse('2026-11-16T15:00:00+08:00');
+ clock=close+3600000;S.ztDay='20261116';
+ S.stocks=rows.map(row=>({...row,quoteAt:close,receivedAt:close+1000,fundsSourceTimestamp:close,
+  fundsRetrievedAt:close+1000,quoteFreshness:'stale'}));
+ verify(null,36,false);
+ assert.equal(c.themeStrengthOf(first,{closedDay:'2026-11-16'}).inflowSum,5e7);
+ assert.equal(c.themeStrengthOf(first,{closedDay:'2026-11-13'}).inflowSum,null);
+});
+test('a stale day probe cannot replace newer strategy or review rows even after enrichment',async()=>{
+ const rows=[{code:'600000',src:'em',tradeDate:'2026-11-13',sourceTradeDate:'2026-11-13',receivedAt:now-1000}];
+ for(const when of ['before','enrich','review']){
+  const a=admission(rows),fresh=[{code:'600999',tradeDate:'2026-11-16'}];
+  const newer=()=>Object.assign(a.state,{ztPool:fresh,ztDay:'20261116',ztDayProbed:true});
+  if(when==='before')newer();
+  if(when==='review')a.state.ztReviewPoolMeta={tradeDate:'2026-11-16'};
+  if(when==='enrich')a.context.enrichZTPoolMeta=async()=>newer();
+  await a.run();
+  if(when==='review')assert.equal(a.state.ztReviewPoolMeta.tradeDate,'2026-11-16');
+  else {assert.equal(a.state.ztPool,fresh);assert.equal(a.state.ztDay,'20261116');}
+ }
+});
+test('momentum ranks only known sectors by the original finite score without dropping unknown-sector stocks',async()=>{
+ const h=scanner([datedSpeed(),datedSpeed('000002'),datedSpeed('000003')],{
+  sectorOfStock:x=>x.code==='000001'?'未知':'电子',sectorHeat:()=>({hot:true,rank:3})
+ });h.c.S.sectorsDay='20261116';const r=await h.scan({board:'main',max:3});
+ assert.equal(r.count,3);
+ assert.deepEqual(Array.from(r.sectorView,g=>[g.name,g.n,g.avgPct,g.secScore]),[['电子',2,4,47]]);
+});
+test('quant groups require all returns, preserve true zero, hit IDs, and the hot sector bonus',()=>{
+ const {c}=scanner([],{sectorHeat:name=>({hot:name==='乙',rank:name==='乙'?2:35})});
+ const rows=[{sector:'甲',pct:0,hitIds:[1]},{sector:'乙',pct:1.5},{sector:'丙',pct:null},{sector:'丙',pct:10},{sector:' 未知 ',pct:9}];
+ assert.equal(c.rankedPoolSectors(rows).length,0);
+ const tradeDate='2026-11-16',x={code:'000009',sector:'乙',tradeDate,sourceTradeDate:tradeDate,receivedAt:now,src:'em'};
+ const merged=require('../src/core/limit-review-pool').mergeLimitReviewPools({tradeDate,eastmoneyRows:[x],
+  eastmoneyMeta:{totalCount:1,receivedAt:now},cls:{status:'available',complete:true,source:'cls',tradeDate,
+   totalCount:1,fetchedCount:1,uniqueCount:1,items:[{...x,src:'cls'}]}});
+ assert.equal(merged.meta.totalCount,null);
+ Object.assign(c.S,{sectorsDay:'20261116',ztDay:'20261116',ztPool:[x],ztBySector:{乙:[x]},ztReviewPool:merged.rows,ztReviewPoolMeta:merged.meta});
+ const groups=c.rankedPoolSectors(rows);
+ assert.deepEqual(Array.from(groups,g=>[g.name,g.avgPct,g.secScore]),[['乙',1.5,30],['甲',0,10]]);
+ assert.deepEqual(groups[1].picks[0].hitIds,[1]);
+});
+
+function momentumFixture(rows){
+ let t=now,roster=null;
+ const reads=[];
+ const h=scanner(rows,{
+  marketDisplaySession:()=>({trading:true,day:'20261116'}),
+  Date:class extends Clock{static now(){return t;}},
+  exchangeRoster:{forDay(){return roster;}},
+  require:require('node:module').createRequire(path.join(root,'server.js')),
+  klineRows:async code=>{reads.push(code);return [];}
+ });
+ h.c.S.stocksAt=now-500;h.c.S.stocksVersion='1'.repeat(64);
+ return {...h,reads,advance(ms){t+=ms;},set(codes,id='a',at=now-2000){
+  roster={day:'2026-11-16',codes:new Set(codes),receivedAt:at,sha256:id.repeat(64)};
+ }};
+}
+const momentumRow=(code,extra={})=>stock(code,{quoteAt:now-1500,quoteSource:'eastmoney',priceBasis:'unadjusted',canNotify:true,...extra});
+test('momentum excludes nonmembers before scoring, reconciles coverage and expires the cache on roster replacement',async()=>{
+ const a=momentumFixture([momentumRow('000001'),momentumRow('000002'),stock('000003'),momentumRow('000004',{speed:null})]);
+ a.set(['000001','000003','000004','000005']);
+ const first=await a.scan();
+ assert.deepEqual(a.reads,['000001']);
+ assert.equal(first.count,1);
+ const x=first.momentumScope;
+ assert.deepEqual([x.expectedListed,x.outsideListing,x.listedWithoutSource,x.receivedRows,x.invalidQuote,x.eligibleQuotes,x.missingInputs],[4,1,1,4,1,2,1]);
+ assert.equal(first.completeForScope,false);
+ assert.equal(await a.scan(),first);
+ a.set(['000002'],'b');
+ assert.equal((await a.scan()).items[0].code,'000002');
+});
+test('momentum stops daily enrichment before another request after expiry or roster change',async()=>{
+ for(const method of ['expiry','roster']){
+  const a=momentumFixture([momentumRow('000001'),momentumRow('000002')]);
+  a.set(['000001','000002']);
+  a.c.klineRows=async code=>{a.reads.push(code);if(method==='expiry')a.advance(598501);else a.set(['000002'],'b');return []};
+  const r=await a.scan();
+  assert.equal(a.reads.length,1);assert.equal(r.status,'computing');assert.equal(r.count,null);
+ }
+});
+test('momentum cannot certify a zero from missing fields, unknown roster, or all outside rows',async()=>{
+ const a=momentumFixture([momentumRow('000001',{amount:null})]);
+ const r=await a.scan();assert.equal(r.count,null);assert.equal(r.momentumScope.expectedListed,null);
+ a.set(['000002']);
+ const outside=await a.scan();assert.equal(outside.count,null);assert.equal(outside.momentumScope.outsideListing,1);
+});
+test('momentum keeps repeated outside rows distinct from rejected inside quotes',async()=>{
+ const a=momentumFixture([momentumRow('000001',{pct:1}),momentumRow('000002'),momentumRow('000002')]);
+ a.set(['000001']);
+ const r=await a.scan();
+ assert.equal(r.invalidQuote,0);assert.equal(r.status,'empty');
+ assert.equal(r.momentumScope.outsideListing,1);assert.equal(r.momentumScope.outsideRows,2);
+ assert.equal(r.momentumScope.eligibleQuotes,1);
+});
+test('momentum previews and obsolete scans leave the real shared score history untouched',async()=>{
+ const a=momentumFixture([momentumRow('000001')]);
+ a.set(['000001']);
+ const hist=new Map();
+ a.c._scoreHist=hist;
+ vm.runInContext(server.match(/function commitScanScores\(staged,batchCurrent\) \{[\s\S]*?\n\}/)[0],a.c);
+ vm.runInContext(server.match(/function scoreSmoothOf\(code, raw, dryRun = false\) \{[\s\S]*?\n\}/)[0],a.c);
+ await a.scan();assert.equal(hist.size,0);
+ await a.scan({internal:true});assert.equal(hist.get('000001').hist.length,1);
+ await a.scan({internal:true});assert.equal(hist.get('000001').hist.length,1);
+ const before=JSON.stringify([...hist]);
+ a.c.klineRows=async()=>{a.set(['000002'],'b');return [];};
+ assert.equal((await a.scan({internal:true,force:true})).status,'computing');
+ assert.equal(JSON.stringify([...hist]),before);
+ a.set(['000001'],'c');
+ a.c.klineRows=async()=>{a.c.scoreSmoothOf('000001',80);return [];};
+ assert.equal((await a.scan({internal:true,force:true})).status,'computing');
+ assert.equal(hist.get('000001').hist.length,2);
+});
+
+test('momentum keeps 15 seconds on internal signals and requires native speed in both lanes',async()=>{
+ const a=momentumFixture([momentumRow('000001',{quoteAt:now-15000})]);
+ a.set(['000001']);
+ assert.equal((await a.scan({internal:true})).count,1);
+ a.advance(1);
+ assert.equal((await a.scan({internal:true})).status,'unavailable');
+ const preview=await a.scan();
+ assert.equal(preview.count,1);assert.equal(preview.items[0].canNotify,false);
+ const b=momentumFixture([momentumRow('000001',{quoteSource:'tencent'})]);
+ b.set(['000001']);
+ for(const internal of [true,false])assert.equal((await b.scan({internal})).momentumScope.missingInputs,1);
+});
+test('momentum never uses untimed or active-side flows as main capital and drops expired bonus',async()=>{
+ const proof={mainInflow:20000000,mainPct:12,fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',
+   fundsSource:'eastmoney',fundsSourceTimestamp:now-1500,fundsRetrievedAt:now-1000};
+ for(const patch of [{fundsSourceTimestamp:null},{fundsSourceTimestamp:now-1700},{fundsMethod:'vendor-active-order-estimate'},{}]){
+   const a=momentumFixture([momentumRow('000001',{...proof,...patch})]);a.set(['000001']);
+   const first=(await a.scan()).items[0],valid=!Object.keys(patch).length;
+   assert.equal(first.mainPct,valid?12:null);assert.equal(first.mainInflow,valid?20000000:null);
+   a.advance(13501);
+   const second=(await a.scan()).items[0];assert.equal(second.mainPct,null);
+   assert.equal(first.rawScore,valid?47:32);assert.equal(second.rawScore,32);
+ }
+});
+test('off-session momentum cannot revive raw capital or use unsupported speed fields',async()=>{
+ const original=datedSpeed('000001',{mainInflow:2e7,mainPct:12});
+ const a=scanner([original,stock('000002'),datedSpeed('000003',{speedStatus:'derived'})]);
+ const r=await a.scan();
+ assert.equal(r.items.length,1);
+ assert.equal(r.items[0].code,'000001');assert.equal(r.items[0].rawScore,32);
+ assert.equal(r.items[0].mainInflow,null);assert.equal(r.items[0].mainPct,null);
 });

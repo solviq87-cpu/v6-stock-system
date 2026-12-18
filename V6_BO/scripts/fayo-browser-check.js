@@ -222,6 +222,33 @@ function automaticResearchRead(entry) {
    Object.keys(body.payload).every(key=>['code','day'].includes(key))&&
    (!body.payload.day||/^\d{4}-\d{2}-\d{2}$/.test(body.payload.day));
 }
+async function checkFocusedMoveRetraction(page){
+ const result=await page.evaluate(async()=>{
+ const {renderOpportunities}=await import('/nova/market.js');
+ const t=Date.now(),controller=new AbortController();
+ let update;
+ const data={tradeDate:'2026-12-17',phase:'morning',checkedAt:t,observed:1,comparable:1,requested:1,count:1,thresholdPct:1,items:[{name:'工程用例',code:'600001',quoteAt:t-14900,quoteSource:'fixture',spanMs:5000,price:11,basePrice:10,risePct:10}]};
+ const ctx={state:{trading:true,now:t,fastStockMoves:data},signal:controller.signal,canEdit:false,role:'view',navigate(){},notify(){},readPool:()=>new Promise(()=>{}),onFastMoves(f){update=f;}};
+ const view=renderOpportunities({sub:'movement'},ctx);
+ document.body.append(view);
+ try{
+ const box=view.querySelector('[data-fast-stock-moves]');
+ const btn=box.querySelector('button');btn.focus();
+ await new Promise(r=>setTimeout(r,240));
+ const expired=box.innerText.includes('历史观察')&&document.activeElement===box.querySelector('button');
+ ctx.fastFrame={servedAt:t+500,trading:true,fastStockMoves:{...data,checkedAt:t+100,items:[],count:0,observed:0,comparable:0}};
+ update();const withdrawn=!box.querySelector('button'),unconfirmed=box.innerText.includes('达标数未知');
+ ctx.fastFrame.fastStockMoves={...data,count:0,items:[]};update();
+ const zero=box.innerText.includes('达到 1% 0 只');
+ ctx.fastFrame.fastStockMoves.recentItems=data.items;update();
+ box.querySelector('[data-fast-section="recent"] summary').focus();
+ ctx.fastFrame.fastStockMoves.recentItems=[];update();
+ return {expired,withdrawn,unconfirmed,zero,focusReturned:document.activeElement===box.parentElement.querySelector('summary')};
+ }finally{controller.abort();view.remove()}
+ });
+ assert.deepEqual(result,{expired:true,withdrawn:true,unconfirmed:true,zero:true,focusReturned:true});
+}
+
 async function navigate(page,view,sub='') {
  const control=page.locator('[data-fy-route="'+view+'"]:visible').first();
  if(await control.count())await control.click();
@@ -805,6 +832,7 @@ const runChecks=async()=>{
     phase='normal';
     await page.getByRole('button',{name:'刷新结果',exact:true}).click();
     await selected.locator('[data-code="600101"]').waitFor();
+    await checkFocusedMoveRetraction(page);
     await navigate(page,'opportunities','movement');
     const fastMoves=page.locator('[data-fast-stock-moves]');
     await fastMoves.waitFor({state:'visible'});

@@ -8,3 +8,8 @@ export const PRODUCER_WINDOW_STATES=Object.freeze({'pending-close':'等待对应
  'suspended-or-no-volume':'停牌或无成交','corporate-action-unknown':'公司行为待核验',
  'unverified-original-task':'原任务或窗口凭据待核验','source-unavailable':'原始来源不可用'});
 export const producerWindowStatusLabel=status=>Object.hasOwn(PRODUCER_WINDOW_STATES,status)?PRODUCER_WINDOW_STATES[status]:'原窗口状态待核验';
+
+export const SCAN_STAGE_LABELS=Object.freeze({'not-recorded':'尚无可查询的逐股扫描回执','outside-dated-listing':'来源返回，但不在当日沪深北 A 股挂牌名册','listed-without-source-row':'已挂牌，本批未取得行情','outside-received-universe':'该批来源未收到此证券',
+   'ambiguous-source-security':'来源中证券身份重复，结果待核实','price-unavailable':'缺少有效价格',
+   'not-prescreened':'未进入该批预筛名单','not-scored':'已进入预筛，尚无可用的评分结果',
+   scored:'已评分，未进入该批最终精选名单',published:'已进入该批最终精选名单'});

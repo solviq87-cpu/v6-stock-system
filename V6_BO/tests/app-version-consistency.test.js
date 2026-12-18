@@ -22,3 +22,23 @@ test('legacy desktop JS and phone keep the retained recovery release version',()
  assert.equal(version('public/mobile.html'),'20261115dc');
  assert.ok(read('public/index.html').includes('/assets/app.js?v=20261115dc'));
 });
+test('UI14 recovery controllers use their own receipt and never remove the active service worker',async()=>{
+ const vm=require('node:vm'),active=version('server.js');
+ for(const [file,fn,end] of [['public/mobile.html','checkMobVer','function onPageVisible('],
+  ['public/assets/app.js','checkAppVer','function applyUpdate(']]){
+  const source=read(file),pinned=version(file);
+  const refresh=source.slice(source.indexOf('function forceRefreshToLatest('),source.indexOf('\n}',source.indexOf('function forceRefreshToLatest('))+2);
+  const check=source.slice(source.indexOf('async function '+fn+'('),source.indexOf(end));
+  let receipt,navigated=0,workers=0;
+  const ctx={APP_VER:pinned,URL,fetch:async()=>({json:async()=>receipt}),draftHas:()=>false,draftSnap(){},
+   document:{},navigator:{serviceWorker:{getRegistrations(){workers++;return Promise.resolve([])}}},
+   location:{pathname:'/legacy/m',href:'http://localhost/legacy/m',replace(){navigated++}}};
+  const run=vm.runInNewContext(refresh+'\n'+check+'\n'+fn,ctx);
+  for(const recoveryAppVer of [pinned,undefined,'<bad>']){
+   receipt={appVer:active,recoveryAppVer};
+   assert.equal(await run(),false);assert.equal(navigated,0);
+  }
+  receipt={appVer:pinned,recoveryAppVer:'20261231zz'};
+  assert.equal(await run(),true);assert.equal(navigated,1);assert.equal(workers,0);
+ }
+});

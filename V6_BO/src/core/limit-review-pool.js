@@ -28,7 +28,25 @@ function buildLimitReviewPool(input,{providerMeta,tradeDate,isStrategyExcluded=(
   derivedCount:rows.filter(row=>row.src==='derive').length,source:providerRows.length?'eastmoney':'dated-stock-reconstruction',
   readOnly:true,canTrade:false,canNotify:false}};
 }
-module.exports={auditLimitPoolRows,buildLimitReviewPool};
+// A union has no single supplier total. Bind date, count and timestamp
+// to one EM receipt, including when the other supplier could not respond.
+function eastmoneyPoolReceipt(meta,day,now){
+ const {dailyEvidenceAvailable}=require('./kline-source-continuity');
+ if(!day||normalizeDay(meta?.tradeDate)!==day||!dailyEvidenceAvailable(meta,now)||
+    meta.sources!=null&&!Array.isArray(meta.sources))return null;
+ const providers=meta.sources?.filter(s=>s?.source==='eastmoney')||[];
+ const source=meta.sources?.length?(providers.length===1?providers[0]:null):meta.source==='eastmoney'?meta:null;
+ if(!source||source.providerComplete!==true||normalizeDay(source.tradeDate)!==day||
+    source.status!=null&&!['available','retained','ready'].includes(source.status)||
+    !Number.isSafeInteger(source.totalCount)||source.totalCount<1||
+    !Number.isSafeInteger(source.receivedAt)||source.receivedAt>Date.parse(day+'T23:59:59.999+08:00')||
+    source.receivedAt<Date.parse(day+'T15:00:00+08:00')||source.receivedAt>now||
+    !dailyEvidenceAvailable(source,now))return null;
+ if(source!==meta&&(['invalidCount','duplicateCount'].some(k=>source[k]!=null&&source[k]!==0)||
+    ['uniqueCount','fetchedCount'].some(k=>source[k]!=null&&source[k]!==source.totalCount)))return null;
+ return source;
+}
+module.exports={auditLimitPoolRows,buildLimitReviewPool,eastmoneyPoolReceipt};
 
 function mergeLimitReviewPools({eastmoneyRows=[],eastmoneyMeta,cls,previousRows=[],previousMeta,tradeDate,
  isStrategyExcluded,isRecommendationExcluded}={}){

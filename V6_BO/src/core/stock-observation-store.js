@@ -160,6 +160,10 @@ function readChain(root,id,{asOf,adverseDates}={}){
 }
 function retainStockObservation(root,{stock,observedAt,context={}}={},assertCurrent){
  if(!Number.isSafeInteger(observedAt)||observedAt<=0||observedAt>Date.now())throw Error('观察时间无效或位于未来');
+ // An ambiguous new declaration cannot create a revision under another code.
+ // Retain validation of the original bytes of already sealed history.
+ if(stock && (['symbol','code'].some(key=>Object.hasOwn(stock,key)&&typeof stock[key]!=='string')||
+   Object.hasOwn(stock,'symbol')&&Object.hasOwn(stock,'code')&&stock.symbol!==stock.code))throw Error('股票代码不一致');
  const {id,raw}=validateStock(stock,observedAt),safeContext=canonical(context);
  if(Buffer.byteLength(encode(safeContext))>32768)throw Error('观察上下文超过上限');
  const dir=location(root,id,true);

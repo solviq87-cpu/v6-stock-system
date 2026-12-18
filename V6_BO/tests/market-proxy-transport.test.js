@@ -83,3 +83,36 @@ test('existing JSON-only curl callers retain their parsed JSON contract',async()
  const result=await h.json('https://push2ex.eastmoney.com/getTopicZTPool');
  assert.equal(result.data.qdate,20261113);assert.equal(Buffer.isBuffer(result),false);assert.ok(h.dirs.every(dir=>!fs.existsSync(dir)));
 });
+
+test('isolated daily pair checks use one governed anonymous request without impersonating another site',async()=>{
+ const route='https://api.ashareapi.com/v1/kline?code=sz000586,sh600000&period=day&count=3';
+ const make=({enabled=true,status=200,patch={}}={})=>{
+  const msg={ok:true,tier:'free',source:'multi',endpoint:'kline',data:['sz000586','sh600000'].map(symbol=>({symbol,date:'2026-12-17'})),...patch};
+  const h=harness({env:{HTTPS_PROXY:'http://proxy.invalid'},status,body:Buffer.from(JSON.stringify(msg))});
+  const ctx=vm.createContext({process:{env:{V6_ISOLATED_BOOT_SMOKE:enabled?'1':'0'}},require:require('node:module').createRequire(require.resolve('../em')),
+    nodeGetBytes:h.read,dedup:(_key,f)=>f()});
+  vm.runInContext('let dailyReviewRequest=null,dailyReviewReceipt=null;\n'+['txMarket','stageDailyReview','readDailyReview'].map(fn).join('\n'),ctx);
+  return {h,ctx};
+ };
+ const pair=['000586','600000'];
+ const guard=make({enabled:false});assert.throws(()=>guard.ctx.stageDailyReview(pair),/SCOPE/);assert.equal(guard.h.calls.length,0);
+ const {h,ctx}=make();
+ for(const bad of [[],['000586'],['000586','000586'],['000586','600000&foo'],['000586','510300']])assert.throws(()=>ctx.stageDailyReview(bad),/SCOPE/);
+ assert.equal(h.calls.length,0);assert.equal(ctx.readDailyReview('000586',Date.now()),null);
+ const flight=ctx.stageDailyReview(pair);assert.equal(ctx.stageDailyReview(pair.slice().reverse()),flight);
+ const summary=await flight;assert.equal(summary.independent,false);assert.equal(summary.count,2);
+ assert.equal(h.calls.length,1);const args=h.calls[0].args;
+ assert.equal(args.at(-1),route);assert.ok(args.includes('User-Agent: FAYO/1.0 (historical research)'));
+ assert.ok(!args.some(x=>/referer|mozilla|token|cookie|authorization/i.test(x)));
+ assert.deepEqual(h.events,['reserved','curl','status:200']);
+ const data=ctx.readDailyReview(pair[0],summary.receivedAt);
+ assert.ok(Object.isFrozen(data.rows[0]));assert.equal(ctx.readDailyReview('600001',Date.now()),null);
+ assert.equal(ctx.readDailyReview(pair[0],summary.receivedAt-1),null);
+ assert.throws(()=>ctx.stageDailyReview(['000001','600000']),/BUDGET/);
+ for(const opts of [{status:403},{status:429},{patch:{source:'unidentified'}},{patch:{tier:'paid'}},
+   {patch:{data:[...data.rows,{...data.rows[0]}]}},{patch:{data:[{...data.rows[0],symbol:'sh000586'},data.rows[1]]}}]){
+  const f=make(opts);await assert.rejects(f.ctx.stageDailyReview(pair));
+  await assert.rejects(f.ctx.stageDailyReview(pair));assert.equal(f.h.calls.length,1);
+  assert.equal(f.ctx.readDailyReview(pair[0],Date.now()),null);
+ }
+});

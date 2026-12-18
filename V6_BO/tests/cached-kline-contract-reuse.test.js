@@ -38,3 +38,12 @@ test('continuity and provider rows share canonical market dates and bounded cloc
  assert.equal(dailyKlineResearchEvidenceValid(k,{observedAt:8e15,now:8e15}),false);
  assert.equal(dailyKlineResearchEvidenceValid(k,{observedAt:now,now}),true);
 });
+
+test('raw snapshot, feed and daily security identity cannot be stripped by either cache adapter',()=>{
+ for(const fn of [legacy,v2]){
+  for(const bad of [{code:'000002'},{symbol:'SH000001'},{exchange:'SSE'},{feed:{code:'000002'}}]){
+   assert.equal(adapt(fn,{...sample(),...bad}).stock,null);
+  }
+  const k=sample();k.rows[2].code='000002';assert.equal(adapt(fn,k).stock,null);
+ }
+});

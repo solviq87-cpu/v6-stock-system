@@ -54,8 +54,29 @@ test('security lookup stages are taken from the same counted funnel',()=>{
 });
 test('a missing flow never ranks ahead of a genuine zero or outflow, and duplicate security identities cannot be scored',()=>{
  const {prescreenCandidates}=require('../src/core/candidate-scan-coverage');
- const rows=[null,0,-2,4,5].map((mainInflow,i)=>({code:String(600000+i),name:'证券',price:1,mainInflow}));
+ const tick=Date.parse('2026-12-18T10:03:00+08:00'),baseAt=tick+60000;
+ const rows=[null,0,-2,4,5,6,7].map((mainInflow,i)=>({code:String(600000+i),name:'证券',price:1,mainInflow,
+  quoteAt:tick,receivedAt:tick+2000,quoteSource:'tencent',priceBasis:'unadjusted',
+  fundsSource:'eastmoney',fundsSourceTimestamp:i===5?null:tick,fundsRetrievedAt:tick+1000,
+  fundsUnit:'CNY',fundsMethod:i===6?'vendor-active-order-estimate':'vendor-order-size-estimate'}));
  rows.push(rows[3]);rows[4].quoteSourceConflict=true;
- const result=prescreenCandidates(rows,{isJunkName:()=>false,listedDaysAgo:()=>null,capTooSmall:()=>false});
+ const result=prescreenCandidates(rows,{baseAt,isJunkName:()=>false,listedDaysAgo:()=>null,capTooSmall:()=>false});
  assert.deepEqual([...result.set.keys()],['600001','600002']);
+});
+
+test('pool recovery does not rewrite shared historical turnover from current cap, including observed zero',()=>{
+ const source=require('node:fs').readFileSync(require.resolve('../server.js'),'utf8');
+ const left=source.indexOf('  codes=[...set.keys()];',source.indexOf('  const flowRanking=reconcileFunds('));
+ const right=source.indexOf('  t2.sort(',left);assert.ok(left>0&&right>left);
+ const {twoDayTurnover}=require('../src/core/candidate-scan-coverage');
+ const tradeKey='2026-11-13',stock={code:'600000',turnover:4,price:10,floatCap:5e9,tradeDate:tradeKey};
+ for(const previous of [null,0,1.75]){
+  const rows=['09','10','11','12','13'].map((d,i)=>({date:'2026-11-'+d,volume:150000,turnover:[0,0.75,null,previous,4][i]}));
+  const expected=structuredClone(rows);
+  const ctx={S:{klines:new Map([[stock.code,{src:'tx',rows}]])},tradeKey,set:new Map([[stock.code,stock]]),twoDayTurnover};
+  const list=require('node:vm').runInNewContext('let codes;'+source.slice(left,right)+';t2',ctx);
+  assert.deepEqual(rows,expected);
+  assert.equal(list.length,previous===null?0:1);
+  if(list.length)assert.equal(list[0].t2d,(4+previous)/2);
+ }
 });

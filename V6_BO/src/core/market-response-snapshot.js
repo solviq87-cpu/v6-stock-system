@@ -188,4 +188,4 @@ function createMarketResponseSnapshot({file,clock=Date.now,onError=()=>{}}={}){
  }
  return {remember,read};
 }
-module.exports={createMarketResponseSnapshot};
+module.exports={createMarketResponseSnapshot,belongs};

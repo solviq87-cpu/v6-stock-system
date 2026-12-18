@@ -162,3 +162,23 @@ for (const gap of ['omitted', 'fetch-failure', 'unknown', 'changed-source']) {
     }
   });
 }
+
+test('actual tick keeps receipt-only deltas observable and only admits timed funds to the recommendation gate', async () => {
+  for (const originalTime of [false,true]) {
+    const {c,run}=monitor(), admitted=[];
+    c.reviewRecommendation=row=>{admitted.push(row.type);return {canRecommend:false};};
+    c.A.limitUpProbability=()=>.95;
+    c.probThreshold=()=>.8;
+    c.riseProbOf=()=>70;
+    c.probDef=()=>'';
+    c.riskNoteOf=()=>'';
+    c.stopRefOf=()=>10;
+    for(let i=0;i<12;i++){
+      const at=start+i*5000;
+      await run(at,[stock(at,1e7*(1+i),{pct:2,mainPct:8,fundsSourceTimestamp:originalTime?at-500:null})]);
+      assert.equal(c.S.loop.lastError,null);
+    }
+    assert.equal(c.fundsWindowDelta(c.S.inflowHistory.get('000001'),12,minute),11e7);
+    assert.deepEqual(admitted,originalTime?['后排涨停概率','大单快速流入']:[]);
+  }
+});

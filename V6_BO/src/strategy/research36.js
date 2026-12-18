@@ -38,22 +38,27 @@ function accepts(value,r){
 function declaredProofProblem(p,code,asOf){
  const bad=['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','superseded','invalidated','conflict','sourceConflict','stale','expired'];
  const unavailable=v=>typeof v==='string'&&/^(?:unknown|unavailable|partial|partial-evidence|retracted|withdrawn|revoked|superseded|invalid|invalidated|conflict|stale|expired|simulated|simulation|synthetic|mock|fixture)$/i.test(v.trim());
- if(bad.some(k=>[true,1,'true','1','是'].includes(p[k]))||unavailable(p.status)||unavailable(p.evidenceStatus)||unavailable(p.mode)||
-    unavailable(p.feedStatus)||unavailable(p.quoteStatus)||unavailable(p.quality?.status)||p.quality?.usable===false||p.quality?.fresh===false||
+ if(typeof p.quoteFreshness==='string'&&/^(stale|expired)$/i.test(p.quoteFreshness.trim()))return '原始行情已过期，不能作为有效规则证据';
+ if(bad.some(k=>p[k]===true||p[k]===1||typeof p[k]==='string'&&/^(true|1|是)$/i.test(p[k].trim()))||unavailable(p.status)||unavailable(p.evidenceStatus)||unavailable(p.mode)||
+    unavailable(p.feedStatus)||unavailable(p.quoteStatus)||unavailable(p.quoteFreshness)||unavailable(p.quoteMode)||unavailable(p.quality?.status)||p.quality?.usable===false||p.quality?.fresh===false||
     ['retractedAt','withdrawnAt','revokedAt','supersededAt','invalidatedAt','expiredAt'].some(k=>p[k]!=null))return '证据声明冲突、撤回、失效或非真实';
- if(p.symbol!=null&&p.symbol!==code)return '证据标的不一致';
+ if([p.symbol,p.securityCode,p.stockCode].some(id=>id!=null&&id!==code))return '证据标的不一致';
+ if(p.quoteAt!=null&&(!clock(p.quoteAt)||p.quoteAt!==p.observedAt))return '报价时点与原始证据不一致';
+ if(p.receivedAt!=null&&p.receivedAt>p.availableAt)return '本地接收晚于声明可用时点';
  if(typeof p.source==='string'&&/^(?:unknown|unavailable|missing|pending|n\/a|未知|待核验)$/i.test(p.source.trim()))return '缺少有效来源';
  if(Object.hasOwn(p,'observedThrough')){
   const d=p.observedThrough;
   if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d))||
-     new Date(d).toISOString().slice(0,10)!==d||Date.parse(d+'T00:00:00+08:00')>Math.min(asOf,p.recordedAt))
+     new Date(d).toISOString().slice(0,10)!==d||Date.parse(d+'T00:00:00+08:00')>Math.min(asOf,p.recordedAt??asOf))
     return '观察截止日无效或晚于原证据';
  }
  if(p.revisedAt!=null&&(!clock(p.revisedAt)||p.revisedAt<p.observedAt||p.revisedAt>p.availableAt||
     p.revisedAt>p.recordedAt||p.revisedAt>asOf))return '修订时点无效或未覆盖';
  if(p.expiresAt!=null&&(!clock(p.expiresAt)||p.expiresAt<=asOf))return '证据超过有效期限';
- for(const k of ['sourceTimestamp','knownAt','firstKnownAt','receivedAt','retrievedAt']){
+ for(const k of ['sourceTimestamp','knownAt','firstKnownAt','priceKnownAt','receivedAt','retrievedAt']){
   if(p[k]==null)continue;
+  if((k==='priceKnownAt'||k==='firstKnownAt')&&p.availableAt!=null&&p[k]>p.availableAt)
+   return '首次可知时点晚于声明可得时点';
   if(!clock(p[k])||p[k]>asOf||p[k]>p.recordedAt||k!=='sourceTimestamp'&&p[k]<p.observedAt||k==='sourceTimestamp'&&p[k]>p.observedAt)return '附加证据时点无效或冲突';
  }
  return null;
@@ -128,6 +133,11 @@ function technicalFeatures(stock,asOf){
 }
 function evaluateResearch36({stock,asOf,config={}}={}){
  if(!plain(stock)||typeof stock.code!=='string'||!/^\d{6}$/.test(stock.code)||!clock(asOf))throw Error('需要六位股票代码及明确研究时点');
+ // An imported bundle cannot shed a declared withdrawal, future receipt
+ // or conflicting identity by projecting only its otherwise valid features.
+ const clocks=[stock.observedAt,stock.availableAt,stock.recordedAt].filter(t=>t!=null);
+ if(clocks.some((t,i)=>!clock(t)||t>asOf||i&&t<clocks[i-1])||declaredProofProblem(stock,stock.code,asOf))
+  throw Error('研究标的身份、证据状态或时点不一致');
  if(stock.features!==undefined&&!plain(stock.features))throw Error('字段证据必须为对象');
  const strategies=settings(config),features={...technicalFeatures(stock,asOf),...(stock.features||{})};
  const evaluations=strategies.map(s=>{
@@ -239,7 +249,7 @@ const validLabel=s=>typeof s==='string'&&s.trim()===s&&s.length>0&&s.length<=240
 function routeMarketReceipt(row,date,asOf){
  // The original classifier's neutral fallback is not admissible route evidence.
  if(!plain(row)||row.date!==date||!validLabel(row.source)||!validLabel(row.evidenceId)||
-  row.simulated===true||row.synthetic===true||row.retracted===true||row.sourceConflict===true||
+  declaredProofProblem(row,undefined,asOf)||
   ![row.observedAt,row.availableAt,row.recordedAt].every(clock)||
   row.observedAt<Date.parse(date+'T00:00:00+08:00')||row.observedAt>row.availableAt||
   row.availableAt>row.recordedAt||row.recordedAt>asOf||!plain(row.scores)||
@@ -369,4 +379,4 @@ function compareResearch36(input={}){
  const definitions=[...settings(input.config||{}),{id:NATIVE_REVERSAL,family:'reversal-confirmation',rules:[]}];
  return compareResearchFamilies(input,definitions,backtestResearch36);
 }
-module.exports={getCatalog,settings,technicalFeatures,proofProblem,datedFeatures,evaluateResearch36,backtestResearch36,researchMetrics,experimentResearch36,compareResearchRoutes,summarizeRouteEconomics,compareResearch36};
+module.exports={getCatalog,settings,technicalFeatures,declaredProofProblem,proofProblem,datedFeatures,evaluateResearch36,backtestResearch36,researchMetrics,experimentResearch36,compareResearchRoutes,summarizeRouteEconomics,compareResearch36};

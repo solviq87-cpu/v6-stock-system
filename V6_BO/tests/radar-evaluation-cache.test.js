@@ -4,9 +4,9 @@ const A=require('../analysis');
 const {createOpportunityEvaluator}=require('../src/strategy/opportunity-observations');
 const {createRuleChecks}=require('../src/core/radar-rule-execution');
 const now=Date.parse('2026-12-04T10:30:00+08:00'),code='600001';
-const quote=()=>({code,name:'样本股份',quoteAt:now-500,receivedAt:now-200,quoteSource:'tencent',quoteMode:'public-live-unverified',canNotify:true,canTrade:true,priceBasis:'unadjusted',price:15,pct:3,speed:1,amount:3e8,turnover:5,floatCap:60e8});
+const quote=()=>({code,name:'样本股份',quoteAt:now-500,receivedAt:now-200,quoteSource:'eastmoney',quoteMode:'public-live-unverified',canNotify:true,canTrade:true,priceBasis:'unadjusted',price:15,pct:3,speed:1,amount:3e8,turnover:5,floatCap:60e8});
 const history=()=>({rows:Array.from({length:30},(_,i)=>{const close=10+i*.01;return {date:new Date(Date.UTC(2026,10,4+i)).toISOString().slice(0,10),open:close,close,high:close+.01,low:close-.01,volume:1000-i,pct:1};})});
-const fund=()=>[{date:'2026-12-01',main:1},{date:'2026-12-02',main:2},{date:'2026-12-03',main:3}];
+const fund=()=>[{date:'2026-12-01',main:1},{date:'2026-12-02',main:2},{date:'2026-12-03',main:3}].map(r=>({...r,source:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',retrievedAt:now-1500}));
 const clone=x=>JSON.parse(JSON.stringify(x));
 const setup=(q=quote(),extra={})=>createOpportunityEvaluator({quotes:[q],now,...extra});
 const ids=matches=>matches.map(x=>x.id);
@@ -27,6 +27,10 @@ test('explicit incompatible original price basis or contradictory provider canno
 test('native actual condition value and observation clock changes invalidate the cache without changing the original threshold',()=>{const q=quote(),s={code,type:'趋势票',originalQuote:{...q},conditionEvidence:[{id:'x',operator:'>',threshold:1,value:2,source:'tencent',updatedAt:q.quoteAt}]};const e=setup(q,{nativeSignals:[s]}),first=e.prepare(q);s.conditionEvidence[0].value=3;const second=e.prepare(q);a.notEqual(first.key,second.key);s.conditionEvidence[0].updatedAt=q.quoteAt+1;a.notEqual(second.key,e.prepare(q).key);const expired=createOpportunityEvaluator({quotes:[q],now:q.quoteAt+15001,nativeSignals:[s]}).prepare(q);a.ok(!ids(expired.run()).includes('native/趋势票'));});
 
 for(const [label,change] of [
+ ['invalid row',h=>h.rows[2]=null],
+ ['out of order today',h=>h.rows[1].date='2026-12-04'],
+ ['snapshot after quote',h=>h.receivedAt=now-499],
+ ['revision after quote',h=>h.rows.at(-1).firstKnownAt=now-499],
  ['snapshot adjusted basis',h=>h.priceBasis='qfq'],
  ['row adjusted basis',h=>h.rows.at(-1).priceBasis='hfq'],
  ['nested adjusted basis',h=>h.priceAdjustment={mode:'qfq'}],
@@ -63,4 +67,42 @@ test('unusable history cannot suppress an independent original limit observation
  const q={...quote(),pct:10},h={...history(),retracted:true},checks=createRuleChecks();
  const matches=setup(q,{getHistory:()=>h})(q,checks);
  a.ok(ids(matches).includes('radar/limit-observation'));a.equal(checks['radar/prior-high'],'not-checked');
+});
+test('early admission uses the actual radar conditions without constructing history or decision evidence',()=>{
+ for(const patch of [{},{pct:-1},{pct:0},{pct:2},{pct:8},{pct:10},{turnover:null},{amount:1},{suspended:true},{name:'ST样本'}]){
+  const q={...quote(),...patch};let accessed=0;
+  const e=setup(q,{getHistory:()=>{accessed++;return null;},getFundDays:()=>{accessed++;return null;}});
+  const first=e.requiresHistory(q);a.equal(accessed,0);
+  a.equal(first,e.prepare(q).eligible);
+ }
+});
+
+test('future-only suffix cannot change the already settled radar window',()=>{
+ const q=quote(),h=history(),e=setup(q,{getHistory:()=>h}),before=e.prepare(q);
+ h.rows.push({...h.rows.at(-1),date:'2026-12-05',close:900});
+ const after=e.prepare(q);
+ a.equal(after.key,before.key);a.deepEqual(after.run(),before.run());
+});
+test('flow trend cannot consume another stock, a late revision or missing daily funds',()=>{
+ const q=quote(),h=history();
+ const rows=()=>fund().map(r=>({...r,source:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',retrievedAt:q.quoteAt-1000}));
+ for(const patch of [{code:'600002'},{knownAt:q.quoteAt+1},{receivedAt:q.quoteAt+1},{firstObservedAt:q.quoteAt+1},{retrievedAt:q.quoteAt+1},{withdrawn:true},
+  {sourceConflict:true},{date:'2026-11-29'},{fundsUnit:'shares'},{main:null},{fundsMethod:null}]){
+  const f=rows(),e=setup(q,{getHistory:()=>h,getFundDays:()=>f}),initial=e.prepare(q);
+  a.ok(ids(initial.run()).includes('radar/flow-trend'));
+  Object.assign(f[0],patch);
+  const next=e.prepare(q),checks=createRuleChecks(),hits=ids(next.run(checks));
+  a.ok(!hits.includes('radar/flow-trend'),JSON.stringify(patch));
+  a.equal(checks['radar/flow-trend'],'not-checked');
+  a.ok(hits.includes('radar/prior-high'));a.notEqual(next.key,initial.key);
+ }
+ const corrected=rows(),e=setup(q,{getHistory:()=>h,getFundDays:()=>corrected}),first=e.prepare(q);
+ corrected[1].retrievedAt++;
+ const second=e.prepare(q);
+ a.notEqual(second.key,first.key);
+ a.match(second.run().find(r=>r.id==='radar/flow-trend').reason,/2026-12-01 1、2026-12-02 2、2026-12-03 3，来源 eastmoney/);
+ const zero=rows();zero[2].main=0;
+ const checks=createRuleChecks();
+ setup(q,{getHistory:()=>h,getFundDays:()=>zero}).prepare(q).run(checks);
+ a.equal(checks['radar/flow-trend'],'checked-no-hit');
 });

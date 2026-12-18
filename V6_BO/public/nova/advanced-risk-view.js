@@ -92,6 +92,32 @@ function defensiveControls(ctx,account,onChanged){
  root.append(form);ctx.signal?.addEventListener('abort',clear,{once:true});return root;
 }
 
+function concentrationView(r){
+ const d=r.defense,stress=d?.reverseStress;
+ const missing=why=>section('持仓集中度核对','原账户风险标准不变',note(why));
+ if(!d||d.version!=='fayo-portfolio-defense-research-v1'||d.canTrade!==false||d.writesAccount!==false||
+    d.canNotify!==false||d.researchOnly!==true||!r.account||!Number.isSafeInteger(r.accountRevision)||
+    !Number.isSafeInteger(r.checkedAt)||!/^[a-f0-9]{64}$/.test(r.accountEvidenceRef||'')||
+    !['account','accountRevision','accountEvidenceRef','checkedAt'].every(key=>r[key]===d[key]))
+  return missing('原账户、版本、证据指纹或核对时间无法匹配，集中度未知。');
+ if(!stress||stress.canTrade!==false||stress.writesAccount!==false)return missing(reason(d.reason));
+ const points=x=>finite(x)?num(x)+'%':'未知';
+ const scenario=(title,rows,unavailable)=>!Array.isArray(rows)?note(unavailable):disclosure(title,
+  rows.length?table([{label:'证券',value:x=>x.symbol},{label:'本股敞口（元）',value:x=>num(x.unchangedExposure)},
+   {label:'其他敞口（元）',value:x=>num(x.otherExposure)},{label:'当前权重',value:x=>points(x.currentPct)},
+   {label:'原门槛核对',value:x=>x.alreadyAboveLimit===true?'已超限':x.alreadyAboveLimit!==false?'未知':
+     x.touchReachable===false?'假设内无法触线':x.touchReachable!==true?'未知':
+     x.lossToTouch===0&&x.currentPct===stress.singlePositionLimitPct?'已触线，未超限':'未超限'},
+   {label:'触线损失（元）',value:x=>num(x.lossToTouch)},{label:'其他持仓共同跌幅',value:x=>points(x.otherDeclineToTouchPct)}],rows):note('本情景无持仓记录。'));
+ return section('持仓集中度核对','仅作原模拟账户压力研究，冻结买单全部成交是假设。',
+  facts([['单股上限',points(stress.singlePositionLimitPct)],['原规则版本',stress.policyVersion],
+    ['账户版本',d.accountRevision],['检查时间',dateTime(d.checkedAt)],['原凭据',d.accountEvidenceRef],
+    ['单日亏损暂停线',points(stress.maxDailyLossPausePct)],['回撤暂停线',points(stress.maxDrawdownPausePct)]]),
+  scenario('仅现有持仓',stress.heldOnly,'未取得原持仓集中度证据'),
+  scenario('假设冻结买单全部成交',stress.allPendingFill,'未取得冻结买单全成证据'),
+  note(stress.lossPauseReason||'缺少原前收权益或峰值时，不推算剩余风险额度。'),
+  note('单股价格不变，其他持仓共同下跌。公告与避险证据须另行核对，不能据此判定安全。'));
+}
 function portfolioView(r){
  if(r?.mode!=='original-account-portfolio-evidence'||r.canTrade!==false||r.writesAccount!==false)return section('组合证据','',note(reason(r?.reason)));
  const root=h('div',{class:'fy-stack'}),coverage=r.coverage||{},tail=r.tail||{},performance=r.performance||{},observed=r.observedEquityPerformance;
@@ -109,6 +135,7 @@ function portfolioView(r){
   arr(tail.industryContributions).length?disclosure('行业与主题风险贡献',...['industryContributions','themeContributions'].map(key=>table([{label:key==='industryContributions'?'行业':'主题',value:x=>x.group},{label:'权重',value:x=>pct(x.weight)},{label:'波动贡献',value:x=>pct(x.volatilityContribution)},{label:'下行贡献',value:x=>pct(x.downsideContribution)},{label:'VaR 场景贡献',value:x=>pct(x.varScenarioContribution)},{label:'ES 贡献',value:x=>pct(x.tailLossContribution)}],arr(tail[key])))):null,
   tail.correlationClusters?.status==='descriptive-unverified'?disclosure('同窗相关性分组（研究）',facts([['最近30期分组',tail.correlationClusters.recent.map(g=>g.join(' / ')).join('；')],['此前30期分组',tail.correlationClusters.previous.map(g=>g.join(' / ')).join('；')],['同组关系稳定性',pct(tail.correlationClusters.pairAgreement)],['行业一致性',pct(tail.correlationClusters.industryPairAgreement)]]),note('固定0.7相关阈值；统计分组不是产业关系或因果传播。')):null,
   arr(tail.correlations).length?disclosure('相关性变化',table([{label:'股票组合',value:x=>arr(x.symbols).join(' / ')},{label:'最近30期',value:x=>num(x.recent30)},{label:'此前30期',value:x=>num(x.previous30)},{label:'变化',value:x=>num(x.change)}],tail.correlations)):null));
+ root.append(concentrationView(r));
  const style=r.defense?.styleShock;
  if(style?.canTrade===false&&style.writesAccount===false){
   const valid=style.status==='conditional-style-scenarios'&&arr(style.scenarios).length===2&&style.scenarios.every(x=>x.canTrade===false&&x.writesAccount===false&&x.actualLoss===null);
@@ -153,11 +180,14 @@ export function renderAdvancedAccountRisk(ctx,data,{onChanged=()=>{}}={}){
   box.classList.remove('fy-panel','fy-section');const reconciliation=account.reconciliation;
   const safety=authorityReconciliationReadout(reconciliation?.accountRevision===account.revision?reconciliation:null);
   box.append(...[facts([['原账本检查',account.originalReadValidation===true?'已通过':'未知 / 需核对'],['账务核验状态',safety.label],['新增风险',safety.exposure],['权益金额证据',safety.corporate],['内部对账',safety.state==='consistent'?'一致（仅已列明范围）':safety.state==='restricted'?'当前受限；内部结构一致不能解除限制':'未知 / 异常'],['期初至当前数量流水',reconciliation?.quantityFlowVerified===true?'已核对':'历史凭据不足'],['现金',num(account.cash)],['冻结资金',num(account.reservedCash)],['可用资金',num(account.availableCash)],['原始报价权益估计',num(account.equity)]]),gaps(reconciliation?.missing),gaps(safety.reasonCodes)].filter(Boolean));
-  const exits=new Map(arr(account.portfolioEvidence?.exits).map(row=>[row.symbol,row])),rows=arr(account.positions).map(row=>({...row,exit:exits.get(row.symbol)}));
+  const candidate=account.portfolioEvidence;
+  const portfolio=candidate&&candidate.account===account.account&&candidate.accountRevision===account.revision&&
+   candidate.day===account.day&&candidate.checkedAt===account.checkedAt&&candidate.canTrade===false&&candidate.writesAccount===false?candidate:null;
+  const exits=new Map(arr(portfolio?.exits).map(row=>[row.symbol,row])),rows=arr(account.positions).map(row=>({...row,exit:exits.get(row.symbol)}));
   box.append(rows.length?table([{label:'代码',value:x=>x.symbol},{label:'持有 / 可卖批次',value:x=>val(x.quantity)+' / '+val(x.sellable)},{label:'卖单冻结',value:x=>val(x.orderFrozen)},{label:'退出费用',value:x=>num(x.estimatedFee)},{label:'冲击压力',value:x=>num(x.exit?.estimatedMarketImpact)},{label:'条件退出天数',value:x=>val(x.exit?.conditionalSessions)},{label:'原始报价',value:x=>x.quoteAt?dateTime(x.quoteAt):'未知'}],rows):empty(account.status==='observed-unverified'?'原账本暂无持仓':'持仓证据未知'));
-  const alerts=[...arr(account.alerts),...rows.flatMap(row=>arr(row.alerts)),...arr(account.portfolioEvidence?.exits).flatMap(row=>arr(row.alerts))];
+  const alerts=[...arr(account.alerts),...rows.flatMap(row=>arr(row.alerts)),...arr(portfolio?.exits).flatMap(row=>arr(row.alerts))];
   if(alerts.length)box.append(section('需要关注的持仓与账户风险','以下为原报告列出的风险，不是独立风险事件计数。',...alerts.map(x=>h('article',{class:'fy-item'},h('strong',{},val(x.object)+' · '+(({critical:'严重',high:'高',warning:'警告'})[x.severity]||'待核对')),h('p',{},'限制：'+val(x.restriction)),h('p',{},'建议检查：'+val(x.check)),professionalDetails('触发依据与解除条件',facts([['触发依据',x.basis],['解除条件',x.release]]))))));
-  box.append(defensiveControls(ctx,account,onChanged),portfolioView(account.portfolioEvidence));root.append(box);
+  box.append(defensiveControls(ctx,account,onChanged),portfolioView(portfolio));root.append(box);
  }
  for(const [account,governance] of Object.entries(data.governance||{}))if(['pool','pre'].includes(account)&&governance){
   root.append(section((account==='pool'?'精选':'预选')+'账户 · 原历史与隔离回放','按本账户相关证券读取原档案，各账户的重叠记录不相加。原始接收时点、入库时点和复核记录分别保留。',

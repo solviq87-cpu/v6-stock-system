@@ -46,6 +46,8 @@ function frozenVolume(item){
 }
 function project(item) {
   if (!item || typeof item !== 'object') return null;
+  const profitKnown=finite(item.profitRatio)!==null&&item.profitRatio>=0&&item.profitRatio<=1&&
+    ['snapshot-ratio','snapshot-percent','turnover-model'].includes(item.profitRatioBasis);
   const code=stockCode(item.code);
   if (!code) return null;
   const hit=Array.isArray(item.hit) ? item.hit.slice(0,64).map(x=>{
@@ -57,6 +59,7 @@ function project(item) {
     price:finite(item.price),pct:finite(item.pct),score:finite(item.score),
     ...quoteMeasureFields(item),
     turnover:finite(item.turnover),...frozenVolume(item),
+    profitRatio:profitKnown?item.profitRatio:null,profitRatioBasis:profitKnown?item.profitRatioBasis:null,
     receivedAt:finite(item.receivedAt),amountYuan:finite(item.amountYuan),volumeLots:finite(item.volumeLots),
     priceBasis:item.priceBasis==='unadjusted'?'unadjusted':null,
     historyStorage:['memory','disk'].includes(item.historyStorage)?item.historyStorage:null,
@@ -69,9 +72,21 @@ function project(item) {
     hitIds:Object.freeze(hit.map(x=>x.id).filter(Boolean))
   });
 }
+// Bind every page to the original stock batch, including rows not on page one.
+// A scan time alone cannot date legacy records or prove a same-day observation.
+function frozenScanDay(coverage,asOf,rows){
+  const {MAX_MARKET_INSTANT,aShareCalendarDate}=require('./a-share-calendar');
+  const at=coverage?.stockSnapshotAt;
+  if(!at||at>asOf||asOf>MAX_MARKET_INSTANT)return null;
+  const day=aShareCalendarDate(at);
+  if(day!==aShareCalendarDate(asOf))return null;
+  return rows.every(row=>Number.isSafeInteger(row.quoteAt)&&row.quoteAt>0&&row.quoteAt<=at&&
+    aShareCalendarDate(row.quoteAt)===day&&Number.isSafeInteger(row.receivedAt)&&
+    row.receivedAt>=row.quoteAt&&row.receivedAt<=at&&row.quoteSource)?day:null;
+}
 function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
   let active=null,restoring=false;
-  function publish({items,asOf,totalScanned,board,evidence={},persist=true}){
+  function publish({items,asOf,totalScanned,board,evidence={},persist=true},beforeActivate){
     if(board!=='all')return {ok:false,error:'only all-board snapshots are supported'};
     if(!Array.isArray(items)||items.length>MAX_STOCKS||
        !Number.isSafeInteger(asOf)||asOf<=0||
@@ -81,6 +96,12 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
     const scanCoverage=evidence.scanCoverage==null?null:require('./candidate-scan-coverage')
       .quantCoverage(evidence.scanCoverage,totalScanned,evidence.hotSectorsReady);
     if(evidence.scanCoverage!=null&&(!scanCoverage||!totalScanned||scanCoverage.stockSnapshotAt>asOf))return {ok:false,error:'invalid scan denominator'};
+    // Completion order is not market order. Keep the current page set (and
+    // its cursor) when an earlier scan or an earlier batch finishes late.
+    const batchAt=scanCoverage?.stockSnapshotAt,priorAt=active?.scanCoverage?.stockSnapshotAt;
+    if(active&&(asOf<active.asOf || (priorAt&&batchAt&&batchAt<priorAt))){
+      return {ok:false,status:'superseded',error:'拒绝以较早扫描或行情批次覆盖当前快照'};
+    }
     const map=new Map();
     for(const raw of items){
       const item=project(raw);
@@ -91,6 +112,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
     const rows=Object.freeze([...map.values()]);
     const snapshot=Object.freeze({
       id:crypto.randomBytes(12).toString('hex'),asOf,totalScanned,scanCoverage,
+      snapshotDay:frozenScanDay(scanCoverage,asOf,rows),
       totalStocks:rows.length,
       totalSignals:rows.reduce((n,x)=>n+x.hit.length,0),
       scope:'quant-picks-six-rules',
@@ -100,6 +122,10 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
       // A complete scan of this particular six-rule system only.
       rows
     });
+    // Projection can outlive a tick. Check the producer's original batch at
+    // activation, before replacing the current cursor or persisting any rows.
+    if(beforeActivate!==undefined&&beforeActivate()!==true)
+      return {ok:false,status:'withdrawn',error:'行情已更新，保留上一批快照'};
     active=snapshot;
     if(file&&!restoring&&persist){
       try{
@@ -141,7 +167,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
       completeForScope:active.scanCoverage?.completeForScope??true,liveCertified:false,
       scanCoverage:active.scanCoverage,
       coverage:active.coverage,
-      snapshotId:active.id,asOf:active.asOf,totalScanned:active.totalScanned,
+      snapshotId:active.id,snapshotDay:active.snapshotDay,asOf:active.asOf,totalScanned:active.totalScanned,
       totalStocks:active.totalStocks,totalSignals:active.totalSignals,
       offset,limit,items:active.rows.slice(offset,end).map(row=>volumeAtRead(row,readAt)),hasMore,nextCursor
     };

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {closedPoolArchiveState as state} from '../public/nova/market.js';
+import {closedPoolArchiveState as state,verifiedEmptyPool} from '../public/nova/market.js';
 const friday='20261211';
 test('old archives are historical even when their original scope declared complete and empty',()=>{
  assert.deepEqual(state({snapshotDay:'20261207',completeForScope:true,count:0},friday),{state:'historical',day:'2026-12-07'});
@@ -21,4 +21,22 @@ test('noncanonical or nonexistent archive dates can never validate a complete ze
   assert.equal(state(data,null).state,'date-conflict',String(bad));
  }
  assert.equal(state({snapshotDay:friday,completeForScope:true,count:0},'2026-02-30').state,'date-conflict');
+});
+
+test('Nova and Muse need explicit dated evidence before describing an empty scope',()=>{
+ const receipt={snapshotDay:friday,count:0,items:[],completeForScope:true,snapshotRetained:true};
+ const empty=(patch,key='auction',target=friday)=>{
+  const data={...receipt,...patch};
+  return verifiedEmptyPool(data,key,state(data,target));
+ };
+ assert.equal(empty({}),true);
+ for(const patch of [{completeForScope:undefined},{count:undefined},{items:undefined},{items:[{}]},
+  {hasMore:true},{boardFallback:true},{completeForBoard:false},{snapshotDay:'20261210'},
+  {snapshotDay:null},{status:'partial'},{ok:false},{totalScanned:0},{freezeUnavailable:true},
+  {scanCoverage:{zeroHitsVerified:false}},{scanCoverage:{reportedHits:1}}]){
+  assert.equal(empty(patch),false,JSON.stringify(patch));
+ }
+ assert.equal(empty({},'quant'),false);
+ assert.equal(empty({scanCoverage:{zeroHitsVerified:true}},'quant'),true);
+ assert.equal(empty({scanCoverage:{zeroHitsVerified:true,completeForScope:false}},'quant'),false);
 });

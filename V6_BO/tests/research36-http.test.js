@@ -2,10 +2,12 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {createRequire}=require('node:module'),server=require.resolve('../server.js'),source=fs.readFileSync(server,'utf8');
 const block=source.slice(source.indexOf("  if(p==='/api/research/strategy36'){"),source.indexOf("  if(p==='/api/research/news-evidence'){"));
-function call(method,body='',editor=true){
+function call(method,body='',editor=true,query=''){
  const headers={};let response=null,checked=0;
- const context={p:'/api/research/strategy36',req:{method,__tok:'fixture'},body,Buffer,Date,require:createRequire(server),res:{setHeader:(k,v)=>headers[k]=v},
-  requireEditor:()=>{checked++;return editor;},json:(_r,value,status=200)=>{response={status,value};}};
+ const context={p:'/api/research/strategy36',req:{method,__tok:'fixture'},u:new URL('http://localhost/api/research/strategy36'+query),body,Buffer,Date,require:createRequire(server),
+  paperAuthorityCalendar:{isOpen:()=>false},isEditorReq:()=>editor,res:{setHeader:(k,v)=>headers[k]=v,getHeader:k=>headers[k],
+  writeHead:(status,values)=>{response={status};Object.assign(headers,values);},end:raw=>{response.value=JSON.parse(raw);}},
+  requireEditor:()=>{checked++;return editor;}};
  vm.runInNewContext('(function(){'+block+'})()',context);
  return {response,headers,checked};
 }
@@ -21,15 +23,38 @@ test('research36 route bounds payload, rejects future clocks and unsupported ope
 });
 
 const observeBlock=source.slice(source.indexOf("  if(p==='/api/research/strategy36/observe'){"),source.indexOf("  if(p==='/api/research/strategy36'){"));
-async function observeCall(method,body,editor=true){
+async function observeCall(method,body,editor=true,query=''){
  let response=null;const jobs=[],headers={},realRequire=createRequire(server);
- await vm.runInNewContext('(function(){'+observeBlock+'})()',{p:'/api/research/strategy36/observe',req:{method},body,Buffer,
+ await vm.runInNewContext('(function(){'+observeBlock+'})()',{p:'/api/research/strategy36/observe',req:{method,__tok:'fixture'},u:new URL('http://localhost/api/research/strategy36/observe'+query),body,Buffer,
   res:{setHeader:(k,v)=>headers[k]=v,getHeader:k=>headers[k],writeHead:(status,values)=>{response={status};Object.assign(headers,values);},end:raw=>{response.value=JSON.parse(raw);}},
   requireEditor:()=>editor,isEditorReq:()=>editor,json:(_r,value,status)=>{response={value,status};},stockObservationOptions:()=>({fixture:true}),require:p=>p==='./src/server/stock-observation-job'?{runStockObservationJob:async input=>{jobs.push(input);return {ok:true};}}:realRequire(p)});
  return {response,jobs,headers};
 }
 test('stock capture route bounds input and authenticates before any collection',async()=>{
  assert.equal((await observeCall('POST','{}',false)).jobs.length,0);
- for(const [method,body,status] of [['GET','{}',405],['POST',' '.repeat(65537),413],['POST','{}',422],['POST',JSON.stringify({symbol:'600000',url:'https://example.org'}),422],['POST',JSON.stringify({symbol:'600000',historyDays:501}),422]]){const r=await observeCall(method,body);assert.equal(r.response.status,status);assert.equal(r.jobs.length,0);}
+ for(const [method,body,status] of [['GET','{}',405],['POST',' '.repeat(65537),413],['POST','{}',422],['POST',JSON.stringify({symbol:'600000',url:'https://example.org'}),422],['POST',JSON.stringify({symbol:'600000',historyDays:501}),422],['POST',JSON.stringify({symbol:['600000']}),422],['POST',JSON.stringify({symbol:600000}),422]]){const r=await observeCall(method,body);assert.equal(r.response.status,status);assert.equal(r.jobs.length,0);}
  const r=await observeCall('POST',JSON.stringify({symbol:'600000',historyDays:120}));assert.equal(r.response.status,200);assert.equal(r.jobs[0].includeFinancials,true);assert.equal(r.headers['Cache-Control'],'no-store');
+});
+
+test('scoped queries never fall back to a catalog or ignore a second identity',()=>{
+ for(const query of ['?basis=szse-turnover','?basis=szse-turnover&basis=other','?symbol=600000','?date=2026-12-18','?code=600000','?token=other','?symbol=600000&symbol=000586&date=2026-12-18','?symbol=600000&date=2026-12-20']){
+  const {response}=call('GET','',true,query);assert.equal(response.status,400);assert.equal(response.value.catalog,undefined);
+ }
+ assert.equal(call('POST','{}',true,'?symbol=600000').response.status,400);
+});
+
+test('observation admits only a single editor and an unambiguous supported stock before starting a worker',async()=>{
+ const body=JSON.stringify({symbol:'600000'});
+ for(const q of ['?token=other','?token=fixture&token=fixture','?symbol=600000','?symbol=000586','?date=2026-12-18','?provider=tencent']){
+  const r=await observeCall('POST',body,true,q);
+  assert.equal(r.response.status,400,q);assert.equal(r.jobs.length,0);
+ }
+ for(const patch of [{symbol:'999999'},{symbol:'510300'},{symbol:600000},{provider:0},{provider:false},{provider:null},{provider:''},{historyDays:26},{historyDays:501},{historyDays:null},{config:null}]){
+  const r=await observeCall('POST',JSON.stringify({symbol:'600000',...patch}));
+  assert.equal(r.response.status,422,JSON.stringify(patch));assert.equal(r.jobs.length,0);
+ }
+ for(const symbol of ['600000','000586','920001']){
+  const r=await observeCall('POST',JSON.stringify({symbol,historyDays:27}),true,'?token=fixture');
+  assert.equal(r.response.status,200);assert.equal(r.jobs.length,1);assert.equal(r.response.value.requestedSymbol,symbol);
+ }
 });

@@ -98,3 +98,28 @@ test('same-day strategy matches still count as selected',()=>{
  const f=fixture();f.paint({day,label:'策略精选',items:[{code:'600001',name:'策略命中样本',poolDay:day,pickSource:'V6 策略命中',selectionWhy:'原条件'}]});
  assert.match(f.home.opportunity.textContent,/系统精选 · 1 只/);assert.match(f.home.opportunity.textContent,/策略命中样本/);f.abort();
 });
+
+test('market overview uses the ten-minute roster receipt and treats the focus gate separately',()=>{
+ const {listingLabel,marketCountDetails}=vm.runInNewContext(discovery+'\n({listingLabel,marketCountDetails})',
+  {Date,h,dateTime:String,decisionSelectionSummary:()=>({title:'待核验',count:0})});
+ const checkedAt=at+60000;
+ const base10m={expected:10,eligible:7,expired:2,unverified:1,checkedAt,maxAgeMs:600000};
+ const quotes={batchAt:at,matched:9,absent:1,dated:9,conflict:0,unknown:0,priorDay:0,
+  within15s:1,olderThan15s:8,base10m};
+ const listing={day,listed:10,quotes};
+ const read=record=>marketCountDetails(record,{}).textContent;
+ assert.match(listingLabel(listing),/全市场 10 分钟基础覆盖 7 \/ 10 只/);
+ assert.match(read(listing),/全市场 10 分钟基础覆盖 7 \/ 10 只/);
+ assert.match(read(listing),/超过 10 分钟 2 只，未核 1 只/);
+ assert.match(read(listing),/重点股.*15 秒时效门槛/);
+ assert.doesNotMatch(read(listing),/原时点在 15 秒内|同日超过 15 秒/);
+ const zero={...listing,quotes:{...quotes,base10m:{...base10m,eligible:0,expired:9}}};
+ assert.match(listingLabel(zero),/全市场 10 分钟基础覆盖 0 \/ 10 只/);
+ for(const receipt of [undefined,null,{...base10m,maxAgeMs:15000},{...base10m,eligible:8},
+  {...base10m,checkedAt:at-1},{...base10m,checkedAt:at+86400000},{...base10m,expected:9,eligible:6}]){
+  const archive={...listing,quotes:{...quotes,base10m:receipt}};
+  assert.match(listingLabel(archive),/全市场 10 分钟基础覆盖 待核验/);
+  assert.match(read(archive),/全市场 10 分钟基础覆盖 待核验/);
+  assert.doesNotMatch(read(archive),/全市场 10 分钟基础覆盖 1 \/ 10/);
+ }
+});

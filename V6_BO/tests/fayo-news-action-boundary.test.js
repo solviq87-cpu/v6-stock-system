@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
-function fn(name){const start=source.indexOf('function '+name+'('),end=source.indexOf('\n}\n',start)+2;assert.ok(start>=0&&end>start,name);return source.slice(start,end);}
+function fn(name){let start=source.indexOf('function '+name+'(');if(source.slice(start-6,start)==='async ')start-=6;const end=source.indexOf('\n}\n',start)+2;assert.ok(start>=0&&end>start,name);return source.slice(start,end);}
 const plain=value=>JSON.parse(JSON.stringify(value));
 // Synthetic inputs isolate the effect of a classified headline. The actual
 // production functions run unchanged; no fabricated market result is stored.
@@ -34,6 +34,77 @@ test('positive headline classification cannot add auction, rise, yier or relay m
   c.ZT_INFER_PUSH_PROB=before[0].fused+1;assert.equal(c[name]().length,0,'a headline cannot promote a previously rejected candidate');
   c.ZT_INFER_PUSH_PROB=55;
  }
+});
+test('matched auction only scores original same-clock Eastmoney order-size funds',async()=>{
+ const {c,stock}=scannerContext();
+ const now=Date.parse('2026-11-13T09:25:20+08:00');
+ const quoteAt=now-1000;
+ let clock=now,phase=3;
+ class Clock extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
+ Object.assign(c,{Date:Clock,console:{log(){},warn(){}},_aucEmptyWarnAt:0,auctionCaptureAllowed:()=>true,auctionPhase:()=>phase,
+  todayStr:()=> '20261113',exchangeRoster:{forDay:()=>null},listedDaysAgo:()=>50,auctionBlocked:()=>null,
+  auctionPxOf:row=>({px:row.open??row.price,src:row.open==null?'虚拟匹配价':'开盘价'}),
+  reviewSnapshotFields:row=>({quoteAt:row.quoteAt,receivedAt:row.receivedAt,quoteSource:row.quoteSource}),
+  auctionTicksFor:async()=>null,auctionTrapOf:()=>({trap:false}),buildZTRoleMap:()=>new Map(),
+  inferLeader(){},inferZTProb(){},logAuctionSignals(){},saveAuctionSnapshot(){}});
+ c.A.isMainOrGEM=()=>true;
+ c.S.sectors=[];
+ vm.runInContext(fn('captureAuction'),c);
+ const valid={...stock,open:10,preClose:9.7,volume:1e6,listedDate:20200101,
+  quoteAt,receivedAt:now,quoteSource:'eastmoney',priceBasis:'unadjusted',canNotify:true,canTrade:true,
+  fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',
+  fundsSourceTimestamp:quoteAt,fundsRetrievedAt:now,mainPct:10};
+ const scan=async overrides=>{
+  c.S.stocks=[{...valid,...overrides}];
+  const auction=await c.captureAuction(false);
+  assert.equal(auction.phase,3);
+  assert.equal(auction.strong.length,1);
+  return auction.strong[0];
+ };
+ const absent=await scan({mainPct:null,mainInflow:null,fundsSourceTimestamp:null});
+ for(const overrides of [
+  {fundsSourceTimestamp:null},{fundsSourceTimestamp:quoteAt-1000},{fundsRetrievedAt:now+1},
+  {quoteAt:now-15001,fundsSourceTimestamp:now-15001},{fundsConflict:true},{mainPct:0,mainInflow:0,fundsSourceTimestamp:null},
+  {fundsSource:'ths',fundsMethod:'vendor-active-order-estimate'},{mainInflow:null},{quoteSource:'tencent'},
+  {fundsTradeDate:'2026-11-12'},{mainPct:-10},{superNet:1,bigNet:1}
+ ]){
+  const rejected=await scan(overrides);
+  assert.equal(rejected.score,absent.score,JSON.stringify(overrides));
+  assert.equal(rejected.mainPct,null);
+  assert.equal(rejected.mainInflow,null);
+  assert.ok(rejected.risk.includes('竞价资金证据待核验'));
+ }
+ const positive=await scan({});
+ assert.equal(positive.score,absent.score+15);
+ assert.equal(positive.mainInflow,1e7);
+ assert.equal(positive.mainPct,10);
+ assert.equal(positive.auctionFundsEvidence.sourceAt,quoteAt);
+ const lower=await scan({mainPct:-2,mainInflow:-1e7});
+ assert.equal(lower.score,absent.score-8);
+ const zero=await scan({mainPct:0,mainInflow:0});
+ assert.equal(zero.score,absent.score-6);
+ assert.equal(zero.mainInflow,0);
+ assert.equal(zero.mainPct,0);
+ const exactly=await scan({quoteAt:now-15000,fundsSourceTimestamp:now-15000});
+ assert.equal(exactly.score,positive.score);
+
+ phase=2;
+ clock=Date.parse('2026-11-13T09:24:59+08:00');
+ const day='2026-11-13';
+ c.marketDisplaySession=()=>({day});
+ c.marketRecovery=()=>({display:()=>null});
+ c.sessionAuctionDisplay=()=>({day,indicativeObserved:[{day,code:stock.code,name:stock.name,
+  source:'东方财富竞价分时',quoteAt:clock-1000,receivedAt:clock,knownAt:clock,price:10.4,preClose:10,openPct:4}]});
+ c.S.stocks=[valid];
+ const indicative=await c.captureAuction(false);
+ assert.equal(indicative.strong[0].auctionEvidenceKind,'indicative-reference');
+ assert.equal(indicative.strong[0].mainInflow,null);
+ assert.equal(indicative.strong[0].auctionFundsEvidence,null);
+
+ phase=3;
+ clock=Date.parse('2026-11-13T09:30:00+08:00');
+ assert.equal(await c.captureAuction(false),undefined);
+ assert.equal(c.S.auction,indicative);
 });
 test('the actual intraday bullish guard never lowers its threshold for a positive headline',()=>{
  const start=source.indexOf('        const goodHit = S.news.goodCodes && newsSupportsCode(s.code);'),guard=source.indexOf('        if (bullishIntent && probC > pushTh',start),end=source.indexOf('{',guard);

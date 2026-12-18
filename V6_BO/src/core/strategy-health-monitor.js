@@ -278,9 +278,7 @@ function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus
 }
 function frozenProducerStrategyEvaluation(reviews,{asOf,expectedDays=[]}={}){
  const S=require('./research-workspace-store'),producers=new Set(['candidate-pool','trend-pool','ztPre','trendScan','steadyUp','yier','lianban']);
- const {originalWindowObserved}=require('./pick-review-diagnostics');
- const {matchesRegisteredProducerTask}=require('./pick-producer-freeze');
- const {isAShareCalendarDate}=require('./a-share-calendar');
+ const {producerTaskStatus}=require('./pick-producer-freeze');
  const identities=new Map();let invalidRows=0,sourceUnavailableDays=0;
  const projected=(Array.isArray(reviews)?reviews:[]).map(review=>{
   const publication=review?.producerReview;
@@ -297,16 +295,8 @@ function frozenProducerStrategyEvaluation(reviews,{asOf,expectedDays=[]}={}){
     ruleFingerprint:cohort,rule:'independent-published-selection',strategies:[{id:producers.has(row.producer)?row.producer:'unknown'}],
     windows:(Array.isArray(row.tasks)?row.tasks:[]).map(task=>{
      if(!task||typeof task!=='object'||Array.isArray(task))return {days:null,status:'unverified-original-task'};
-     const registered=valid&&matchesRegisteredProducerTask(row,task,asOf)&&[1,3,5,10,20].includes(task.days)&&
-      isAShareCalendarDate(task.target)&&task.target>row.sourceDay&&
-      task.dueAt===Date.parse(task.target+'T15:10:00+08:00');
-     let status=task.status;
-     // Reuse the original case-review contract for the source, receipt,
-     // complete window and return arithmetic, rather than trust summary clocks.
-     if(status==='observed')status=registered&&publication?.historyStatus==='available'&&
-      Number.isSafeInteger(row.firstCapturedAt)&&row.firstCapturedAt>0&&row.firstCapturedAt<=asOf&&
-      originalWindowObserved({...row,at:row.firstCapturedAt},task,asOf)?'observed':'unverified-original-task';
-     if(status==='pending-close')status=registered&&task.dueAt>asOf?'pending-close':'unverified-original-task';
+     const status=!valid&&['observed','pending-close'].includes(task.status)?'unverified-original-task':
+      producerTaskStatus(row,task,asOf,publication?.historyStatus);
      return {...task,status};
     })};
   });

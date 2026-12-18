@@ -2,13 +2,14 @@
 const test=require('node:test'), assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {createMarketDisplaySnapshot,originalQuoteDay,marketFieldDay}=require('../src/core/market-display-snapshot');
-const friday=Date.parse('2026-11-13T14:58:00+08:00'),sunday=Date.parse('2026-11-15T20:00:00+08:00');
+const friday=Date.parse('2026-11-13T14:55:00+08:00'),sunday=Date.parse('2026-11-15T20:00:00+08:00');
 function fixture(t){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'v6-display-snapshot-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const file=path.join(dir,'snapshot.json');let now=friday;
  return {file,setNow:value=>{now=value;},open:()=>createMarketDisplaySnapshot({file,clock:()=>now})};
 }
-const market=()=>({stocksAt:friday+1000,stocks:[{code:'600001',price:10,quoteAt:friday}],
+const stockQuote=(at,price=10)=>({code:'600001',price,quoteAt:at,receivedAt:at,quoteSource:'tencent',priceBasis:'unadjusted'});
+const market=()=>({stocksAt:friday+1000,stocks:[stockQuote(friday)],
  idxRt:{at:friday+1000,items:[{code:'1.000001',price:3200,quoteAt:friday}]},
  candidatePool:[{code:'600001',price:10,quoteAt:friday,quoteSource:'provider',secret:'never-store'}],
  sectors:[{name:'行业',pct:1}],trendPool:[{code:'600001',price:10,quoteAt:friday}],
@@ -60,6 +61,69 @@ test('same-session transient empty pool retains last valid rows',t=>{
  const result=store.select({...market(),candidatePool:[],trendPool:[]},{trading:true,openDay:true});
  assert.equal(result.state.candidatePool.length,1);assert.equal(result.state.trendPool.length,1);
  assert.equal(result.meta.trading,true);assert.equal(result.meta.isSnapshot,false);
+});
+test('the basic stock display keeps 10-minute same-session inputs and protects its archive from late receipts',t=>{
+ const h=fixture(t),store=h.open(),day='2026-11-16',session={trading:true,openDay:true};
+ const at=Date.parse(day+'T10:00:00+08:00');
+ const input=(quoteAt,receivedAt,code)=>({stocksAt:receivedAt,stocks:[{...stockQuote(quoteAt),receivedAt}],
+  candidatePool:[{...stockQuote(quoteAt),code}],idxRt:{items:[{code:'1.000001',price:3200,quoteAt:receivedAt}]}});
+ h.setNow(at+600000);
+ const current=store.select(input(at,at+590000,'600001'),session);
+ assert.deepEqual(current.meta.baseStockObservation,{quoteAt:at,ageMs:600000});
+ assert.equal(current.meta.isSnapshot,false);assert.equal(current.meta.canTrade,false);
+ h.setNow(at+600001);
+ const stale=store.select(input(at,at+600001,'600002'),session);
+ assert.equal(stale.meta.baseStockObservation,null);assert.equal(stale.meta.isSnapshot,true);
+ assert.equal(stale.meta.trading,true);assert.equal(stale.state.candidatePool[0].code,'600001');
+ assert.equal(stale.state.candidatePool[0].quoteAt,at);
+ const afternoon=Date.parse(day+'T13:00:00+08:00');h.setNow(afternoon);
+ const priorAM=Date.parse(day+'T11:30:00+08:00');
+ assert.equal(store.select(input(priorAM,afternoon,'600002'),session).state.candidatePool[0].code,'600001');
+ const recovered=store.select(input(afternoon,afternoon,'600002'),session);
+ assert.deepEqual(recovered.meta.baseStockObservation,{quoteAt:afternoon,ageMs:0});
+ assert.equal(recovered.state.candidatePool[0].code,'600002');
+});
+test('only a newer same-session evaluated fourteen-rule zero clears a retained match',t=>{
+ const h=fixture(t),store=h.open(),session={trading:true,openDay:true};
+ const date='2026-11-13',code='600001',at=friday+1000;
+ const previous={date,evaluatedAt:friday,count:1,items:[{code}]};
+ const select=myrules=>store.select({...market(),myrules},session);
+ select(previous);h.setNow(at);
+ const row={...require('../myrules').evaluateOne({stock:{code,name:'样本',price:10,limitUpCount:4},rows:[]}),
+  tradeDate:date,evaluatedAt:at,historyThrough:date,historyReceivedAt:friday};
+ const zero={date,evaluatedAt:at,count:0,scanned:1,evaluated:1,items:[],all:[row],canTrade:false,canNotify:false};
+ for(const bad of [{evaluatedAt:null},{evaluatedAt:at+1},{date:'2026-11-12'},{scanned:0,evaluated:0},{scanned:2},
+  {evaluatedAt:friday,all:[{...row,evaluatedAt:friday}]},{withdrawn:true},{all:[]},{count:1},{error:'failed'},
+  {items:[{code:'600002'}]},{retrospective:true},{all:[row,row],scanned:2,evaluated:2},
+  ...[{pass:true},{verdict:'pass'},{items:[]},{tradeDate:'2026-11-12'},{historyReceivedAt:at+1},{evaluatedAt:friday},
+    {sourceConflict:true}].map(patch=>({all:[{...row,...patch}]}))]){
+  assert.deepEqual(select({...zero,...bad}).state.myrules,previous);
+ }
+ const result=select(zero);
+ assert.deepEqual(result.state.myrules,zero);
+ assert.equal(result.meta.snapshotFieldDays.myrules,'20261113');
+ assert.equal(require('../src/core/dashboard-view').dashboardView(result.state,null,at).rows[0].fourteen,false);
+ assert.deepEqual(select(previous).state.myrules,zero);
+ assert.deepEqual(select({items:[]}).state.myrules,zero);
+ const restarted=h.open();
+ assert.deepEqual(restarted.select({...market(),myrules:previous},session).state.myrules,zero);
+ h.setNow(at+1000);
+ const newer={...previous,evaluatedAt:at+1000};
+ assert.deepEqual(restarted.select({...market(),myrules:newer},session).state.myrules,newer);
+ assert.deepEqual(h.open().select({},{}).state.myrules,newer);
+});
+test('fourteen-rule zero retains the producer sample cap and cannot be overwritten on a closed day',t=>{
+ const h=fixture(t),store=h.open(),date='2026-11-13';
+ const all=Array.from({length:30},(_,i)=>({...require('../myrules').evaluateOne({stock:{code:String(600000+i),name:'样本',price:null},rows:[]}),
+  tradeDate:date,evaluatedAt:friday,historyThrough:date,historyReceivedAt:friday}));
+ const zero={date,evaluatedAt:friday,count:0,scanned:42,evaluated:42,items:[],all,canTrade:false,canNotify:false};
+ store.select({...market(),myrules:zero},{trading:true,openDay:true});
+ h.setNow(sunday);
+ const stale={date,count:1,items:[{code:'600001'}],evaluatedAt:sunday};
+ const result=h.open().select({...market(),myrules:stale},{openDay:false});
+ assert.equal(result.meta.snapshotFieldDays.myrules,'20261113');
+ assert.deepEqual(result.state.myrules,zero);
+ assert.deepEqual(h.open().select({},{}).state.myrules,zero);
 });
 test('unknown, received-only, future and weekend quote clocks never manufacture Friday data',t=>{
  const h=fixture(t);h.setNow(sunday);
@@ -313,4 +377,43 @@ test('L01 a recovered display clock never borrows a different committed stock ge
  // A retained publication with the same actual receipt is still correctly identified.
  const same=h.open().select(initial,{openDay:true});
  assert.equal(same.state.stocksVersion,version);assert.equal(same.state.stocks,initial.stocks);
+});
+
+test('a reconciled zero publication displaces old picks without reviving them after restart',t=>{
+ const h=fixture(t),store=h.open(),session={trading:true,openDay:true};
+ const {scanCoverage,reconcileScanCoverage,buildScanEvidence}=require('../src/core/candidate-scan-coverage');
+ const day='2026-11-13',snapshotVersion='a'.repeat(64),receivedAt=friday+1000;
+ const initial={...market(),stocksAt:friday,stocksVersion:'b'.repeat(64)};
+ store.select(initial,session);
+ h.setNow(friday+2000);
+ const stages=new Map(),coverage=scanCoverage({universe:initial.stocks,prescreened:['600001'],scored:initial.stocks},stages);
+ reconcileScanCoverage(coverage,stages,{published:[]});
+ const scanEvidence=buildScanEvidence({coverage,prescreened:1,published:0,day});
+ assert.equal(scanEvidence.funnelReconciled,true);
+ const candidateScanReceipt={day,receivedAt,snapshotVersion,finishedAt:friday+1500,observed:1,prescreened:1,scored:1,published:0,scanEvidence};
+ const current={...initial,candidatePool:[],stocksAt:receivedAt,stocksVersion:snapshotVersion,candidateScanReceipt};
+ for(const bad of [{published:1},{receivedAt:friday},{snapshotVersion:'c'.repeat(64)},{day:'2026-11-12'},
+  {finishedAt:friday+3000},{finishedAt:friday},{scored:2},{withdrawn:true},{scanEvidence:{...scanEvidence,stageTotal:99}}]){
+  const r=store.select({...current,candidateScanReceipt:{...candidateScanReceipt,...bad}},session);
+  assert.equal(r.state.candidatePool.length,1,JSON.stringify(bad));
+ }
+ const next=store.select(current,session);
+ assert.deepEqual(next.state.candidatePool,[]);
+ assert.equal(next.state.trendPool.length,1);
+ assert.equal(next.meta.snapshotFieldDays.candidatePool,'20261113');
+ const disk=fs.readFileSync(h.file);
+ assert.deepEqual(store.select(initial,session).state.candidatePool,[]);
+ assert.deepEqual(store.select({...current,candidatePool:initial.candidatePool},session).state.candidatePool,[]);
+ const freshEvidence=buildScanEvidence({coverage,prescreened:1,published:1,day});
+ const positive={...current,candidatePool:initial.candidatePool,
+  candidateScanReceipt:{...candidateScanReceipt,finishedAt:friday+1900,published:1,scanEvidence:freshEvidence}};
+ assert.equal(store.select(positive,session).state.candidatePool.length,1);
+ assert.equal(JSON.parse(fs.readFileSync(h.file)).fields.candidatePool.length,1);
+ assert.equal(h.open().select(current,session).state.candidatePool.length,1);
+ fs.writeFileSync(h.file,disk);
+ h.setNow(sunday);
+ const restored=h.open().select(initial,{trading:false,openDay:false});
+ assert.deepEqual(restored.state.candidatePool,[]);
+ assert.equal(restored.meta.snapshotFieldDays.candidatePool,'20261113');
+ assert.equal(restored.state.trendPool.length,1);
 });

@@ -7,7 +7,7 @@ function harness(get,curl=get){
  const context=vm.createContext({Date:Clock,EM:'https://eastmoney.invalid',get,curlGet:curl,delay:async()=>{},_srcWarn(){}});
  const a=source.indexOf('const _inflight = new Map();'),b=source.indexOf('const EM = ',a);
  vm.runInContext(source.slice(a,b),context);
- for(const name of ['pool','observedFlowNumber','uniqueFlowRows','flowProvenance','fetchBatchFlowEM'])vm.runInContext(fn(name),context);
+ for(const name of ['pool','observedFlowNumber','uniqueFlowRows','flowProvenance','orderSizeFields','fetchBatchFlowEM'])vm.runInContext(fn(name),context);
  return {run:codes=>context.fetchBatchFlowEM(codes)};
 }
 const codes=Array.from({length:422},(_,i)=>String(i+1).padStart(6,'0'));

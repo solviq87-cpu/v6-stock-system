@@ -11,14 +11,16 @@ function harness(overrides={}){
  const c=vm.createContext({Date:Clock,require:path=>path==='./src/core/runtime-trace'?trace:realRequire(path),console:{log(){},error(){}},APP_VER:'fixture',...overrides});
  return {trace,c,load:(...names)=>{for(const name of names)vm.runInContext(fn(name),c);}};
 }
-const quote={code:'600001',price:10,quoteAt:now-1000,receivedAt:now,quoteSource:'eastmoney',canTrade:true,mainInflow:500000};
+const quote={code:'600001',price:10,quoteAt:now-1000,receivedAt:now,quoteSource:'eastmoney',canTrade:true,mainInflow:500000,
+ fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',fundsRetrievedAt:now,fundsSourceTimestamp:now-600};
 function tickFixture({rows=[quote],error,running=false}={}){
  let fetches=0,strategies=0,patrol=0;
  const h=harness({S:{loop:{running,tickCount:0},candidatePool:[],sectors:[],inflowHistory:new Map(),fundDays:new Map(),klines:new Map([[quote.code,{rows:Array(25).fill({})}]])},
-  PAPER:{pool:{positions:{[quote.code]:{shares:100}}},pre:{positions:{}}},monitorCodes:[],fastStockWatch:{read:()=>[]},
-  em:{fetchBatchSnapshot:async()=>{fetches++;if(error)throw error;return rows;}},publishFastStockMoves(){},ingestPx(){},fundsHistoryObservation:()=>({t:now}),
+  PAPER:{pool:{positions:{[quote.code]:{shares:100}}},pre:{positions:{}}},monitorCodes:[],_radarPublicObservations:new Map(),fastStockWatch:{read:()=>[]},
+  em:{fetchBatchSnapshot:async()=>{fetches++;if(error)throw error;return rows;}},publishFastStockMoves(){},ingestPx(){},FUNDS_CONTINUITY_MAX_GAP_MS:15000,
   A:{isNearLimitUp:()=>false,trendCheck:()=>{strategies++;return null;}},paperPrices:()=>new Map(),paperCheckAll:()=>{patrol++;},auctionPhase:()=>0});
- h.load('tick');return {...h,calls:()=>({fetches,strategies,patrol})};
+ vm.runInContext(source.split('\n').find(line=>line.startsWith('function fundsNumber(')),h.c);
+ h.load('fundsObservationDay','fundsHistoryObservation','fundsHistoryValid','tick');return {...h,calls:()=>({fetches,strategies,patrol})};
 }
 test('actual tick connects fetched original quote, executed strategy and root without replacing holding patrol',async()=>{
  const h=tickFixture();await h.c.tick();assert.deepEqual(h.calls(),{fetches:1,strategies:1,patrol:1},h.c.S.loop.lastError);assert.equal(h.c.S.loop.tickCount,1);assert.equal(h.c.S.loop.running,false);
@@ -31,6 +33,8 @@ test('actual tick retains failure, missing quote and busy outcomes without runni
  assert.ok(failed.trace.read().spans.every(r=>r.status==='failed'));assert.doesNotMatch(JSON.stringify(failed.trace.read()),/private fixture path/);
  const empty=tickFixture({rows:[]});await empty.c.tick();assert.equal(empty.trace.read().spans.find(r=>r.stage==='market.snapshot').status,'unknown');assert.equal(empty.calls().patrol,1);assert.equal(empty.calls().strategies,0);
  const busy=tickFixture({running:true});await busy.c.tick();assert.deepEqual(busy.calls(),{fetches:0,strategies:0,patrol:0});assert.equal(busy.c.S.loop.running,true);assert.equal(busy.trace.read().spans[0].reasonCode,'ALREADY_RUNNING');
+ const untimed=tickFixture({rows:[{...quote,fundsSourceTimestamp:null}]});await untimed.c.tick();
+ assert.deepEqual(untimed.calls(),{fetches:1,strategies:0,patrol:1});
  const stale=tickFixture({rows:[{...quote,quoteAt:now-15001}]});await stale.c.tick();assert.equal(stale.calls().strategies,0);assert.equal(stale.calls().patrol,1);
 });
 test('actual rebuild root records provider failure and leaves original exception intact',async()=>{

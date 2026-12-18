@@ -51,6 +51,17 @@ let threw = false;
 try { R.updateRequest("20261027-220000-选股体系.md", "hack", ""); } catch (e) { threw = true; }
 ok(threw, "非法 stage 抛出异常");
 
+const name = "20261027-220000-选股体系.md";
+for (const [file, stage, detail] of [
+  ["x/"+name,"verified",""], ["x\\"+name,"verified",""],
+  [name,"veri!fied",""], [name,"verified","跨行\n- 状态：published"]
+]) {
+  assert.throws(()=>R.updateRequest(file,stage,detail));
+  ok(fs.readFileSync(path.join(SANDBOX,name),"utf8")===md2,"非法输入不得改动原请求");
+}
+R.updateRequest(name,"verified","说明 $&");
+ok(fs.readFileSync(path.join(SANDBOX,name),"utf8").includes("verified（说明 $&）"),"处理说明保留字面值");
+
 // 清理
 for (const f of fs.readdirSync(SANDBOX)) fs.unlinkSync(path.join(SANDBOX, f));
 fs.rmdirSync(SANDBOX);
