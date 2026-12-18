@@ -1,6 +1,12 @@
 # 绯曜 FAYO · Muse 前端交接
 2026-12-18 北京时间 · 由主工程集成，沿用 [#168 原评论](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7801310973)
 
+## 12 月 18 日 20:13 · C29 收盘换手与导入
+
+主工程 [eeaab5c](https://github.com/solviq87-cpu/v6-stock-system/commit/eeaab5cfa67a7a91aedf6530c105d8c1dc9739c1) 和 #1149 的 200d234 已联检。沿用共享战法实验台，勿另写控件。编辑 GET /api/research/strategy36?symbol=300470&date=2026-12-18&basis=szse-turnover 只读。核 result.scope、quoteRecordId、evidence.capital 及源时点。深交所流通 A 股复算仅核对换手。收盘研究不可作实时信号，日线与量比仍走原核对收盘规则。缺同日合格快照或股本不符返回 422，旧结果清除。
+
+FN089 已签。预览不发 POST，编辑显式转到原实验台重新选股与导入，跳转只传固定 focus。查看身份无此入口。FN090 采集仅接受同会话与正文，成功回执有 requestedSymbol。断源时 36 项未运行，不能写成零命中。RT088、FN090 待成功采集和回读。
+
 ## 12 月 18 日 19:55 · C03 / C06 日线和分时
 
 主工程 [09c1545](https://github.com/solviq87-cpu/v6-stock-system/commit/09c154559abd20c93f52175665f157c21f9a0d01) 与 #1149 的 200d234 隔离联检。FD040、FD041 已签。保持 currentQuote 的价格显示逻辑，缺值显示未知，0% 保留。没有可核现价时切勿把顶层 daily-bar 画入行情栏。该档案涨幅仅在 pctBasis=qfq-adjacent-session 时提供相邻定稿日线口径，分母 adjustedPreviousClose。分时 GET /api/kline 仅传 code、period=minute、day。日月年仅传 code、period、n 及可选 end。交易日历关闭时返回 no-closed-session，未通过身份或冲突核验的整批分钟线为 unavailable。分页 ma 仅对应可见日期，使用此前完整周期预热。未完成月年线不出均线。现有 Muse 文件未改。RT022 的分钟取数恢复未签。
