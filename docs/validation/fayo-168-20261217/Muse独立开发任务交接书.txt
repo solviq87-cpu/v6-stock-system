@@ -1,0 +1,3877 @@
+绯曜 FAYO  •  Muse独立开发任务交接书
+2026 年 12 月 18 日，北京时间 20:34
+━━━━━━━━━━━━━━━━━━
+
+仓库  https://github.com/solviq87-cpu/v6-stock-system
+原台账  https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7801310973
+验收原表  https://github.com/solviq87-cpu/v6-stock-system/blob/4686ba0b54ed1e9e7a1647b6db1a4599064b8ec1/docs/validation/fayo-168-20261217/items.csv
+实测证据  https://github.com/solviq87-cpu/v6-stock-system/blob/4686ba0b54ed1e9e7a1647b6db1a4599064b8ec1/docs/validation/fayo-168-20261217/core-trial-20261218.json
+
+主工程  #1148  integration/fayo-1147-delivery-20261218-276d6cb
+代码基线  4686ba0b54ed1e9e7a1647b6db1a4599064b8ec1
+Muse  #1149  feat/muse-frontend-wiring-20261218
+待修提交  f355c3e01366f8791326a9bd98c8ca71af47084b
+dev  e59f7a05baefb499200029ae86561e6c90e84fbf
+
+这是原台账按编号导出的分工快照。交接分支 feat/fayo-muse-ui-168 仅存文档。开发用 #1148，状态更新用 #168。
+
+一、开始执行
+
+你是 #1149 开发方，负责下文 423 条独立判据。A 类 161 条，B 类 262 条。11 条已有实现待接线，36 条已实现待验，376 条部分实现。先修第十、十一批，随后按下方模块次序推进，缺少上游时保留原因并继续其他可做项。已签的功能仅作为依赖复用。
+
+进入已有仓库的独立工作副本，先读 AGENTS.md、V6_BO/AGENTS.md、DEPLOYMENT.md 和 HANDOFF.md。确认工作区没有他人改动。执行以下只读核对，分支落后时先在隔离副本验证最新组合，不回退任何新提交。
+
+git fetch origin
+git status --short --branch
+git rev-parse origin/integration/fayo-1147-delivery-20261218-276d6cb
+git rev-parse origin/feat/muse-frontend-wiring-20261218
+git diff --name-status origin/integration/fayo-1147-delivery-20261218-276d6cb...origin/feat/muse-frontend-wiring-20261218
+
+仅在上列 Muse 分支正常提交及推送，沿用草稿 #1149。与主工程核对最新基线及变更契约。不得强推或合并。冻结设计见 docs/validation/fayo-ui-handoff-20261217/，原型分支 feat/fayo-ui-prototype-handoff-20261217。保留定版布局、适配、图表和交互。现有真实入口为 /nova/muse-live.html，独立实验面板 /nova/muse-wiring-preview.html 的成功不能替代用户入口。
+
+二、先处理独立审查退回
+
+复核范围  https://github.com/solviq87-cpu/v6-stock-system/compare/200d234...f355c3e01366f8791326a9bd98c8ca71af47084b
+结论  changes_requested。独立源码检查针对第十、十一批。此前批次沿用已有记录，缺少有效审查的差异须补核。不得合并当前版本。
+
+1. C06、C29、EV07、ACT13。public/nova/muse-wiring-preview.html 第 166 至 193 行。请求前清空旧股旧日及旧身份内容。取消或忽略上一代响应，每次落屏前检查请求代次、代码、交易日和角色。验证 A 慢 B 快、切日、退出及失败恢复。
+
+2. C10、UI07。muse-wiring-batch10.mjs 第 160 至 184 行。两次查询必须核对同账户、同日、状态、revision、fingerprint 和 cashEvidence。任一冲突停止对账，不把缺失持仓显示成 0。验证同一账户两次读之间版本变化、未知余额与只读拒绝。
+
+3. C29、EV03。独立预览第 176 至 179 行和 muse-wiring-batch11.mjs 第 37 至 48 行。普通收盘与深市换手分查，换手请求带 basis=szse-turnover。按 result.evidence.capital 核证券、交易日、来源、成交股数与流通股数，检查冲突、缺证和权限标志。不要从 evidence 根部猜股数。batch10 第 99 行识别 research_candidate 为研究候选，区别 not_matched、证据不足和正式入池。
+
+4. C12、FD006、C06、EV02。client.js 现有失败行为不可全局修改。隔离面板仅按诊断契约处理可识别的部分失败，不吞身份或网络错误。缺字段不得显示 undefined、[object Object] 或仅有条数。逐项展示观察值、阈值、单位、时点、来源、原因和失效条件。诊断分区不可访问时向主工程提供最小契约差异。
+
+三、唯一文件归属
+
+下列路径相对仓库根目录。每批先查现有函数。只有同一功能确实缺少独立适配时才可新建文件。
+前端  V6_BO/public/nova/muse-live.html、muse-live.js、muse-charts.js、muse-wiring-preview.html，以及同目录仅供新版使用的 muse-*.js、muse-*.mjs、muse-*.css。
+测试  V6_BO/test/muse-wiring-*.test.mjs、V6_BO/tests/muse-brief-scope.test.js、V6_BO/tests/muse-focus-receipt.test.js 和 V6_BO/tests/muse-ui-*.test.js。保留原断言。
+独立后台  仅在本批原接口确实缺少安全投影时，可在 V6_BO/src/server/muse-readouts/ 下按模块号新增独立的纯读取适配器 NN.js 和 V6_BO/tests/muse-ui-readout-NN.test.js。NN 对应下列两位模块号。仅处理主工程已授权裁剪后的输入，不访问存储、密钥、账户、网络或交易端。先在 #1149 写清输入、输出、缺值与拒绝条件，由主工程接原路由。无缺口不得新建。
+批次凭据  沿用 docs/validation/fayo-frontend-wiring-batch*-20261218.md，原编号、提交、受测入口、结果及缺口同时回填 #1149。
+
+其他文件均归主工程。特别禁止修改 server.js、em.js、analysis.js、src/core、src/strategy、其他 src/server、public/nova 下的 client.js、ui.js、market.js、research.js、research-extensions.js、operations.js、command-selection.mjs、account-readout.mjs、共用证据组件、全局样式、正式入口、CI、鉴权存储、账本与 #168 原表。主工程不并行编辑上述 Muse 文件。遇到 C 类卡片中的 A/B 字段，Muse 只实现页面、安全映射和专项测试，主工程负责后端权限、数据、写入与整卡集成。
+
+四、接口和执行约束
+
+复用 public/nova/client.js 的 createClient、当前 api、会话失效处理与取消机制。下方附原 105 条路径、方法、角色、输入和输出索引，受测分支实际契约优先。若结构变化，在 #1149 同步原编号、端点、旧新字段、类型、单位、时间语义、权限、失败样例及提交，由主工程同步 #168，未确认不切换。
+
+基础行情按源报价时点核 10 分钟；重点股核实际 5 至 10 秒到达间隔；正式即时判断、风险和通知使用 15 秒内合格报价，临用再核。不得从浏览器单拉行情、延长缓存时效或将本地计算冒充原始事件。未判、未运行、失败、受限、真零和冲突分开显示。
+GET /api/state 核 sessionRole、marketClock.day、snapshotDay、marketAcquisition、fastStockMoves。GET /api/analyze?code= 保留六位代码及 currentQuote 的 quoteRecordId、quoteAt、receivedAt、quoteSource、priceBasis。搜索和详情按同一身份及时点核值。
+GET /api/selection-command/context?view=closed-daily&day=YYYY-MM-DD 是只读收盘初筛。复用 command-selection.mjs。核对 listed、stored、reviewed、gaps、items、receivedAt、risk 和三项禁止标志。不得把两只样本当全市场或正式入池。
+C03 优先复用 market.js 和现有二十二池入口。C06 复用个股和 K 线组件。C29 参考 research.js 的有效性检查，使用 /api/research/strategy36?symbol=六位代码&date=交易日，深市换手另加 &basis=szse-turnover。
+C10 编辑读取 GET /api/paper 与 GET /api/paper/ledger，同账户同版再合并。跟踪开关 FN034 已签，直接复用现有编辑入口和版本保护，不在只读预览写入。
+写操作仅限被明确允许的隔离场景。用户确认，核对对象及版本，单发，回读，失败保留未知，禁止重复提交。严禁自动触发有副作用的 GET、真实通知、生产、券商交易、收费访问及凭证输出。令牌只留受控会话。
+
+五、开发批次与逐项清单
+
+每批文件范围均按第三节，原代码路径相对 V6_BO，行号是原表索引，先按函数或路由核对最新定位。测试命令在仓库根目录执行，Node 22。选用本批实际影响脚本，复用仍有效结果。每批在隔离真实入口实际测编辑和只读、电脑和手机触控，记录设备类型、数据日期、事件时间、版本、原响应和显示差异。无真机时不能签真机通过。
+
+04 技术指标、六大形态、十四条件及36规则  ·  8 条
+───────────────────
+共同依赖  同股同日同版本的规则输出和证据
+本批判据  逐条件列观测值、阈值、单位、来源时点与三态。复核缺证、撤回、跨日和候选语义。
+重点复用  public/nova/muse-wiring-batch10.mjs, public/nova/muse-wiring-batch11.mjs
+专项  node --test V6_BO/test/muse-wiring-batch10.test.mjs V6_BO/test/muse-wiring-batch11.test.mjs
+
+【FN011】 strategyStats · 原策略比较统计 GET /api/reference-strategy-stats
+A 类  /  Muse  /  处理中 · 待正式验收
+依赖  GET /api/reference-strategy-stats
+完成标准  按 view 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:28293 / public/nova/research-extensions.js:39
+原证据线索  tests/fayo-home-account-readout.test.js:67（921be57 同名绿测 L46）
+
+【C20】 策略竞争 · 按策略版本和样本量展示竞争结果，未校准分值不称为胜率
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同股同日同版本的规则输出和证据
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:33 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L21；trace199 两角色 C20
+
+【C29】 36 规则 · 各规则观察记录与正式选股分列，未运行、无证据和零命中分列
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同股同日同版本的规则输出和证据
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:42 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L30；trace199 两角色 C29
+
+【EV02】 十四条件逐条准入与排除证据
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同股同日同版本的规则输出和证据
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  src/core/strategy-engine.js:7
+原证据线索  tests/multi-strategy-guardrails.test.js:4（引用，未绑定单测结果）
+
+【EV03】 36规则逐条展示与独立判据
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同股同日同版本的规则输出和证据
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  src/core/radar-rule-execution.js:8
+原证据线索  tests/radar-scan-readout.integration.test.js:73（921be57 同名绿测 L71）
+
+【FN018】 strategyDashboard · 策略仪表盘 GET /api/strategy/dashboard
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/strategy/dashboard
+完成标准  按 view 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:28305 / public/nova/muse-live.js:326
+原证据线索  tests/fayo-home-account-readout.test.js:57（921be57 同名绿测 L46）
+
+【RT052】 /api/reference-strategy-stats 路由权限及异常边界 GET V
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET V /api/reference-strategy-stats
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:28293 / public/nova/research-extensions.js:39（处理入口，方法分支另核）
+原证据线索  tests/fayo-home-account-readout.test.js:67（921be57 同名绿测 L46）
+
+【RT101】 /api/strategy/dashboard 路由权限及异常边界 GET V
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET V /api/strategy/dashboard
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:28305 / public/nova/muse-live.js:326（处理入口，方法分支另核）
+原证据线索  tests/fayo-home-account-readout.test.js:57（921be57 同名绿测 L46）
+
+05 个股分析、K线、量价及判断证据  ·  32 条
+───────────────────
+共同依赖  证券身份、复权、行情编号与证据游标
+本批判据  切股切日清屏，历史图点与原值逐项相符。慢响应、缺口和失效证据均不覆盖当前证券。
+重点复用  public/nova/muse-wiring-stock.mjs, public/nova/muse-wiring-batch10.mjs
+专项  node --test V6_BO/test/muse-wiring-stock.test.mjs V6_BO/test/muse-wiring-batch10.test.mjs
+
+【FN078】 capture · 采集同股历史 POST /api/research/observe-stock
+B 类  /  Muse  /  处理中 · 待新版接线
+依赖  POST /api/research/observe-stock
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:27516 / public/nova/research.js:680 / public/nova/muse-live.js:368
+原证据线索  tests/factor-agent-http.test.js:58（921be57 同名绿测 L22）
+
+【FN086】 publicContext · 读取公共上下文 POST /api/research/public-context
+B 类  /  Muse  /  处理中 · 待新版接线
+依赖  POST /api/research/public-context
+完成标准  待同日资金原行与完整板块来源，且采集时间须不晚于研究截点。
+复用位置  server.js:27540 / public/nova/research.js:729 / public/nova/muse-live.js:368
+原证据线索  tests/factor-agent-http.test.js:58（921be57 同名绿测 L22）
+
+【FN087】 linkedIntelligence · 联动研究 POST /api/research/linked-intelligence
+B 类  /  Muse  /  处理中 · 待新版接线
+依赖  POST /api/research/linked-intelligence
+完成标准  待完整来源、Muse受控编辑、原归档重读与真机。
+复用位置  server.js:27554 / public/nova/research.js:762 / public/nova/muse-live.js:368
+原证据线索  tests/factor-agent-http.test.js:58（921be57 同名绿测 L22）
+
+【FD024】 C06 GET /api/kline rows[].volume
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  GET /api/kline
+完成标准  仍需真机和对应缺失、异常边界逐项复验。成交额实报不以无标识旧档签收。
+复用位置  server.js:25803 / public/nova/muse-live.js:1037（接口级；首读行另列） / public/nova/muse-live.js loadChart / public/nova/muse-charts.js candleMetrics / src/core/quote-observation-view.js dailyMeasureFields
+原证据线索  tests/fayo-transport-observation.test.mjs:17（921be57 同名绿测 L16）
+
+【FD027】 C06 GET /api/kline hasMore
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  GET /api/kline
+完成标准  仍需真机和对应缺失、异常边界逐项复验。成交额实报不以无标识旧档签收。
+复用位置  server.js:25803 / public/nova/muse-live.js:1037（接口级；首读行另列） / public/nova/muse-live.js loadChart / public/nova/muse-charts.js candleMetrics / src/core/quote-observation-view.js dailyMeasureFields
+原证据线索  tests/fayo-transport-observation.test.mjs:17（921be57 同名绿测 L16）
+
+【FD028】 C06 GET /api/kline nextEnd
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  GET /api/kline
+完成标准  仍需真机和对应缺失、异常边界逐项复验。成交额实报不以无标识旧档签收。
+复用位置  server.js:25803 / public/nova/muse-live.js:1037（接口级；首读行另列） / public/nova/muse-live.js loadChart / public/nova/muse-charts.js candleMetrics / src/core/quote-observation-view.js dailyMeasureFields
+原证据线索  tests/fayo-transport-observation.test.mjs:17（921be57 同名绿测 L16）
+
+【FD030】 C06 GET /api/kline dataQuality.learningEligible
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  GET /api/kline
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:25803 / public/nova/muse-live.js:1037（接口级；首读行另列） / public/nova/muse-live.js:1065 / src/core/kline-source-continuity.js dailySecurityIdentity / public/nova/muse-live.js loadChart
+原证据线索  tests/fayo-transport-observation.test.mjs:17（921be57 同名绿测 L16）
+
+【FD032】 C06 GET /api/kline dataQuality.amountMethod
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  GET /api/kline
+完成标准  仍需真机和对应缺失、异常边界逐项复验。成交额实报不以无标识旧档签收。
+复用位置  server.js:25803 / public/nova/muse-live.js:1037（接口级；首读行另列） / public/nova/muse-live.js loadChart / public/nova/muse-charts.js candleMetrics / src/core/quote-observation-view.js dailyMeasureFields
+原证据线索  tests/fayo-transport-observation.test.mjs:17（921be57 同名绿测 L16）
+
+【FN085】 stockMemory · 个股研究记忆 GET /api/research/stock-memory
+A 类  /  Muse  /  处理中 · 待正式验收
+依赖  GET /api/research/stock-memory
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:27544 / public/nova/client.js:478
+原证据线索  tests/factor-agent-http.test.js:58（921be57 同名绿测 L22）
+
+【C05】 全局搜索 · 保留六位代码前导零，快速连搜只显示最后一次的结果
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  证券身份、复权、行情编号与证据游标
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:18 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L6；trace199 两角色 C05
+
+【C06】 个股详情 · 日线与标注按所选日期对齐。无成交量或资金流保持未知，只读不展示私有成交
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  证券身份、复权、行情编号与证据游标
+完成标准  缺部分证券身份、部分日线实报、全场景逐证据及真机。
+复用位置  public/nova/muse-live.js:19 / public/nova/muse-live.js:324 / src/core/kline-source-continuity.js dailySecurityIdentity / public/nova/muse-live.js loadChart / public/nova/muse-live.js loadChart / public/nova/muse-charts.js candleMetrics / src/core/quote-observation-view.js dailyMeasureFields
+原证据线索  原双端读屏 L7；trace199 两角色 C06
+
+【C40】 证据工作台与深度研究 · 提供代码、日期和实际模式，区分长任务超时和查无证据，确认回包归属后展示
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  证券身份、复权、行情编号与证据游标
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:53 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L41；trace199 两角色 C40
+
+【EV07】 策略证据工作台切股清空，按股、日、场景匹配
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  证券身份、复权、行情编号与证据游标
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/evidence-workbench.mjs:12
+原证据线索  tests/fayo-evidence-continuation-client.test.mjs:3（引用，未绑定单测结果）
+
+【EV13】 分时与历史图表逐点取值及来源追踪
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  证券身份、复权、行情编号与证据游标
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-charts.js:4
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【FD025】 C06 GET /api/kline rows[].amount
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/kline
+完成标准  需带原始证券标识的同日实际日线成交额和真实零值。报价实报不替代日线实报。
+复用位置  server.js:25803 / public/nova/muse-live.js:1037（接口级；首读行另列） / public/nova/muse-live.js loadChart / public/nova/muse-charts.js candleMetrics / src/core/quote-observation-view.js dailyMeasureFields
+原证据线索  tests/fayo-transport-observation.test.mjs:17（921be57 同名绿测 L16）
+
+【FD046】 C06 GET /api/analyze flowWhy
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/analyze
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:25971 / public/nova/muse-live.js:958（接口级；首读行另列）
+原证据线索  b90d58b verified178 GET路径核查；未绑定字段级自动测试
+
+【FD090】 C24、C40 GET /api/research/evidence-workbench ok
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/evidence-workbench
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27259 / public/nova/muse-live.js:448（接口级；首读行另列）
+原证据线索  tests/e1-workspace-evidence-http.test.js:15（921be57 同名绿测 L5）
+
+【FD091】 C24、C40 GET /api/research/evidence-workbench result
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/evidence-workbench
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27259 / public/nova/muse-live.js:448（接口级；首读行另列）
+原证据线索  tests/e1-workspace-evidence-http.test.js:15（921be57 同名绿测 L5）
+
+【FD092】 C24、C40 GET /api/research/evidence-workbench result.templates[]
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/evidence-workbench
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27259 / public/nova/muse-live.js:448（接口级；首读行另列）
+原证据线索  tests/e1-workspace-evidence-http.test.js:15（921be57 同名绿测 L5）
+
+【FD093】 C24、C40 POST /api/research/evidence-workbench ok
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/research/evidence-workbench
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27259 / public/nova/muse-live.js:448（接口级；首读行另列）
+原证据线索  tests/e1-workspace-evidence-http.test.js:15（921be57 同名绿测 L5）
+
+【FD094】 C24、C40 POST /api/research/evidence-workbench result
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/research/evidence-workbench
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27259 / public/nova/muse-live.js:448（接口级；首读行另列）
+原证据线索  tests/e1-workspace-evidence-http.test.js:15（921be57 同名绿测 L5）
+
+【FD095】 C24、C40 POST /api/research/evidence-workbench result.templates[]
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/research/evidence-workbench
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27259 / public/nova/muse-live.js:448（接口级；首读行另列）
+原证据线索  tests/e1-workspace-evidence-http.test.js:15（921be57 同名绿测 L5）
+
+【FN015】 marks · K线策略标记/指定日解释 GET /api/kline-marks
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/kline-marks
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:25851 / public/nova/muse-live.js:893
+原证据线索  b90d58b verified178 GET路径核查；未绑定字段级自动测试
+
+【FN079】 captureRead · 读取同股历史 GET /api/research/stock-observations
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/stock-observations
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:27520 / public/nova/dividend-evidence-view.mjs:74
+原证据线索  tests/factor-agent-http.test.js:58（921be57 同名绿测 L22）
+
+【FN080】 captureStatus · 采集队列状态 GET /api/research/stock-observation-status
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/stock-observation-status
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:27497 / public/nova/research.js:682
+原证据线索  tests/factor-agent-http.test.js:58（921be57 同名绿测 L22）
+
+【FN084】 newsEvidence · 新闻证据 GET /api/research/news-evidence
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/news-evidence
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:27425 / public/nova/opportunity-map.mjs:76
+原证据线索  tests/function-integration-financial-report.test.js:96（921be57 同名绿测 L92）
+
+【RT022】 /api/kline 路由权限及异常边界 GET V
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET V /api/kline
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:25803 / public/nova/muse-live.js:1037（处理入口，方法分支另核）
+原证据线索  tests/fayo-transport-observation.test.mjs:17（921be57 同名绿测 L16）
+
+【RT076】 /api/research/news-evidence 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/research/news-evidence
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:27425 / public/nova/opportunity-map.mjs:76（处理入口，方法分支另核）
+原证据线索  tests/function-integration-financial-report.test.js:96（921be57 同名绿测 L92）
+
+【RT084】 /api/research/stock-memory 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/research/stock-memory
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:27544 / public/nova/client.js:478（处理入口，方法分支另核）
+原证据线索  tests/factor-agent-http.test.js:58（921be57 同名绿测 L22）
+
+【RT085】 /api/research/stock-observation-status 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/research/stock-observation-status
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:27497 / public/nova/research.js:682（处理入口，方法分支另核）
+原证据线索  tests/factor-agent-http.test.js:58（921be57 同名绿测 L22）
+
+【RT086】 /api/research/stock-observations 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/research/stock-observations
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:27520 / public/nova/dividend-evidence-view.mjs:74（处理入口，方法分支另核）
+原证据线索  tests/factor-agent-http.test.js:58（921be57 同名绿测 L22）
+
+【RT096】 /api/signals/evidence 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/signals/evidence
+完成标准  仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+复用位置  server.js:27563 / public/nova/opportunity-radar.js:234（处理入口，方法分支另核）
+原证据线索  tests/production-signal-read-budget.test.js:41（921be57 同名绿测 L35）
+
+03 全市场扫描、策略筛选及22个股票池  ·  137 条
+───────────────────
+共同依赖  同轮扫描、池批次、快照及候选标识
+本批判据  按池核对扫描分母、命中与排除、日期、分页去重、返回位置。未运行、未发布、零命中分列。
+重点复用  public/nova/muse-wiring-cards.mjs, public/nova/muse-wiring-registry.mjs
+专项  node --test V6_BO/test/muse-wiring-cards.test.mjs V6_BO/test/muse-wiring-registry.test.mjs
+
+【POOL19】 19 涨停图谱 · 智能选股→22池目录→涨停图谱详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 待正式验收
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:44 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【C03】 机会池（七池） · 七池分别核日期、状态、分母、分页与去重。锁页、未发布、快照和零命中可区分
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:16 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L4；trace199 两角色 C03
+
+【EV08】 无行池区分没运行、未判及有效零命中
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-live.js:691
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【EV09】 学习池13和全市场池14补充模型和学习档案
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  待真实ztpre和learnall原档及模型训练回执，不将未加载当零。
+复用位置  src/core/candidate-scan-coverage.js:6
+原证据线索  tests/daily-pick-review.test.js:90（921be57 同名绿测 L89）
+
+【EV10】 系统精选518/55输入与失效隔离追踪
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  待定位原批次518与55逐票差集、2股失效凭证及通知隔离，不根据摘要推断当前信号。
+复用位置  src/core/candidate-scan-coverage.js:6
+原证据线索  tests/daily-pick-review.test.js:90（921be57 同名绿测 L89）
+
+【EV12】 接力05、06、07分开核对真实封单和晋级
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/market.js:49
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【FD116】 C03 GET /api/shortline candidates[]
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/shortline
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28129 / public/nova/market.js:47（接口级；首读行另列）
+原证据线索  tests/client-error-security.test.js:16（引用，未绑定单测结果）
+
+【FD117】 C03 GET /api/shortline generatedAt
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/shortline
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28129 / public/nova/market.js:47（接口级；首读行另列）
+原证据线索  tests/client-error-security.test.js:16（引用，未绑定单测结果）
+
+【FD118】 C03 GET /api/shortline timing
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/shortline
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28129 / public/nova/market.js:47（接口级；首读行另列）
+原证据线索  tests/client-error-security.test.js:16（引用，未绑定单测结果）
+
+【FD119】 C03 GET /api/shortline cycle
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/shortline
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28129 / public/nova/market.js:47（接口级；首读行另列）
+原证据线索  tests/client-error-security.test.js:16（引用，未绑定单测结果）
+
+【FD120】 C03 GET /api/shortline marketFrozen
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/shortline
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28129 / public/nova/market.js:47（接口级；首读行另列）
+原证据线索  tests/client-error-security.test.js:16（引用，未绑定单测结果）
+
+【FD121】 C03 GET /api/shortline freezeUnavailable
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/shortline
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28129 / public/nova/market.js:47（接口级；首读行另列）
+原证据线索  tests/client-error-security.test.js:16（引用，未绑定单测结果）
+
+【FD122】 C03 GET /api/shortline snapshotRetained
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/shortline
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28129 / public/nova/market.js:47（接口级；首读行另列）
+原证据线索  tests/client-error-security.test.js:16（引用，未绑定单测结果）
+
+【FD123】 C03 GET /api/shortline snapshotDay
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/shortline
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28129 / public/nova/market.js:47（接口级；首读行另列）
+原证据线索  tests/client-error-security.test.js:16（引用，未绑定单测结果）
+
+【FD167】 C03 GET /api/v6/matches snapshotId
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/v6/matches
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28650 / public/nova/market.js:36（接口级；首读行另列）
+原证据线索  tests/fayo-simple-picks.test.js:129（921be57 同名绿测 L119）
+
+【FD168】 C03 GET /api/v6/matches totalScanned
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/v6/matches
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28650 / public/nova/market.js:36（接口级；首读行另列）
+原证据线索  tests/fayo-simple-picks.test.js:129（921be57 同名绿测 L119）
+
+【FD169】 C03 GET /api/v6/matches totalStocks
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/v6/matches
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28650 / public/nova/market.js:36（接口级；首读行另列）
+原证据线索  tests/fayo-simple-picks.test.js:129（921be57 同名绿测 L119）
+
+【FD170】 C03 GET /api/v6/matches totalSignals
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/v6/matches
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28650 / public/nova/market.js:36（接口级；首读行另列）
+原证据线索  tests/fayo-simple-picks.test.js:129（921be57 同名绿测 L119）
+
+【FD171】 C03 GET /api/v6/matches hasMore
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/v6/matches
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28650 / public/nova/market.js:36（接口级；首读行另列）
+原证据线索  tests/fayo-simple-picks.test.js:129（921be57 同名绿测 L119）
+
+【FD172】 C03 GET /api/v6/matches nextCursor
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/v6/matches
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28650 / public/nova/market.js:36（接口级；首读行另列）
+原证据线索  tests/fayo-simple-picks.test.js:129（921be57 同名绿测 L119）
+
+【FD173】 C03 GET /api/v6/matches items[]
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/v6/matches
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28650 / public/nova/market.js:36（接口级；首读行另列）
+原证据线索  tests/fayo-simple-picks.test.js:129（921be57 同名绿测 L119）
+
+【FD174】 C03 GET /api/v6/matches items[].hit[].id
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/v6/matches
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28650 / public/nova/market.js:36（接口级；首读行另列）
+原证据线索  tests/fayo-simple-picks.test.js:129（921be57 同名绿测 L119）
+
+【FD175】 C03 GET /api/v6/matches items[].hit[].text
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/v6/matches
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28650 / public/nova/market.js:36（接口级；首读行另列）
+原证据线索  tests/fayo-simple-picks.test.js:129（921be57 同名绿测 L119）
+
+【FD176】 C03 GET /api/v6/matches completeForScope
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/v6/matches
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28650 / public/nova/market.js:36（接口级；首读行另列）
+原证据线索  tests/fayo-simple-picks.test.js:129（921be57 同名绿测 L119）
+
+【FD177】 C03 GET /api/v6/matches liveCertified
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/v6/matches
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28650 / public/nova/market.js:36（接口级；首读行另列）
+原证据线索  tests/fayo-simple-picks.test.js:129（921be57 同名绿测 L119）
+
+【FD178】 C03 GET /api/quant-picks items[]
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/quant-picks
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD179】 C03 GET /api/quant-picks count
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/quant-picks
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD180】 C03 GET /api/quant-picks boardFallback
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/quant-picks
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD181】 C03 GET /api/quant-picks note
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/quant-picks
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD182】 C03 GET /api/quant-picks items[].currentCardObservation.quote
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/quant-picks
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD183】 C03 GET /api/quant-picks marketFrozen
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/quant-picks
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD184】 C03 GET /api/quant-picks freezeUnavailable
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/quant-picks
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD185】 C03 GET /api/quant-picks snapshotRetained
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/quant-picks
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD186】 C03 GET /api/quant-picks snapshotDay
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/quant-picks
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD187】 C03 POST /api/quant-picks items[]
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/quant-picks
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD188】 C03 POST /api/quant-picks count
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/quant-picks
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD189】 C03 POST /api/quant-picks boardFallback
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/quant-picks
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD190】 C03 POST /api/quant-picks note
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/quant-picks
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD191】 C03 POST /api/quant-picks items[].currentCardObservation.quote
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/quant-picks
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD192】 C03 POST /api/quant-picks marketFrozen
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/quant-picks
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD193】 C03 POST /api/quant-picks freezeUnavailable
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/quant-picks
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD194】 C03 POST /api/quant-picks snapshotRetained
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/quant-picks
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD195】 C03 POST /api/quant-picks snapshotDay
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/quant-picks
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FD196】 C03 GET /api/auction-resonance items[]
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/auction-resonance
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD197】 C03 GET /api/auction-resonance count
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/auction-resonance
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD198】 C03 GET /api/auction-resonance boardFallback
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/auction-resonance
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD199】 C03 GET /api/auction-resonance note
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/auction-resonance
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD200】 C03 GET /api/auction-resonance items[].currentCardObservation.quote
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/auction-resonance
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD201】 C03 GET /api/auction-resonance marketFrozen
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/auction-resonance
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD202】 C03 GET /api/auction-resonance freezeUnavailable
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/auction-resonance
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD203】 C03 GET /api/auction-resonance snapshotRetained
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/auction-resonance
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD204】 C03 GET /api/auction-resonance snapshotDay
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/auction-resonance
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD205】 C03 POST /api/auction-resonance items[]
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/auction-resonance
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD206】 C03 POST /api/auction-resonance count
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/auction-resonance
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD207】 C03 POST /api/auction-resonance boardFallback
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/auction-resonance
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD208】 C03 POST /api/auction-resonance note
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/auction-resonance
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD209】 C03 POST /api/auction-resonance items[].currentCardObservation.quote
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/auction-resonance
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD210】 C03 POST /api/auction-resonance marketFrozen
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/auction-resonance
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD211】 C03 POST /api/auction-resonance freezeUnavailable
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/auction-resonance
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD212】 C03 POST /api/auction-resonance snapshotRetained
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/auction-resonance
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD213】 C03 POST /api/auction-resonance snapshotDay
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/auction-resonance
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28689 / public/nova/market.js:28（接口级；首读行另列）
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FD214】 C03 GET /api/preseal day
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/preseal
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28733 / public/nova/market.js:46（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:43（921be57 同名绿测 L9）
+
+【FD215】 C03 GET /api/preseal sealedN
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/preseal
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28733 / public/nova/market.js:46（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:43（921be57 同名绿测 L9）
+
+【FD216】 C03 GET /api/preseal preN
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/preseal
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28733 / public/nova/market.js:46（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:43（921be57 同名绿测 L9）
+
+【FD217】 C03 GET /api/preseal preRate
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/preseal
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28733 / public/nova/market.js:46（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:43（921be57 同名绿测 L9）
+
+【FD218】 C03 GET /api/preseal items[].code
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/preseal
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28733 / public/nova/market.js:46（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:43（921be57 同名绿测 L9）
+
+【FD219】 C03 GET /api/preseal items[].via
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/preseal
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28733 / public/nova/market.js:46（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:43（921be57 同名绿测 L9）
+
+【FD220】 C03 GET /api/preseal items[].result
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/preseal
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28733 / public/nova/market.js:46（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:43（921be57 同名绿测 L9）
+
+【FD221】 C03 GET /api/preseal marketFrozen
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/preseal
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28733 / public/nova/market.js:46（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:43（921be57 同名绿测 L9）
+
+【FD222】 C03 GET /api/preseal freezeUnavailable
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/preseal
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28733 / public/nova/market.js:46（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:43（921be57 同名绿测 L9）
+
+【FD223】 C03 GET /api/preseal snapshotRetained
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/preseal
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28733 / public/nova/market.js:46（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:43（921be57 同名绿测 L9）
+
+【FD224】 C03 GET /api/preseal snapshotDay
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/preseal
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28733 / public/nova/market.js:46（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:43（921be57 同名绿测 L9）
+
+【FD225】 C03 GET /api/intraday-strong items[]
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/intraday-strong
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD226】 C03 GET /api/intraday-strong count
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/intraday-strong
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD227】 C03 GET /api/intraday-strong boardFallback
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/intraday-strong
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD228】 C03 GET /api/intraday-strong note
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/intraday-strong
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD229】 C03 GET /api/intraday-strong items[].currentCardObservation.quote
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/intraday-strong
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD230】 C03 GET /api/intraday-strong marketFrozen
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/intraday-strong
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD231】 C03 GET /api/intraday-strong freezeUnavailable
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/intraday-strong
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD232】 C03 GET /api/intraday-strong snapshotRetained
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/intraday-strong
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD233】 C03 GET /api/intraday-strong snapshotDay
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/intraday-strong
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD234】 C03 POST /api/intraday-strong items[]
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/intraday-strong
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD235】 C03 POST /api/intraday-strong count
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/intraday-strong
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD236】 C03 POST /api/intraday-strong boardFallback
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/intraday-strong
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD237】 C03 POST /api/intraday-strong note
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/intraday-strong
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD238】 C03 POST /api/intraday-strong items[].currentCardObservation.quote
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/intraday-strong
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD239】 C03 POST /api/intraday-strong marketFrozen
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/intraday-strong
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD240】 C03 POST /api/intraday-strong freezeUnavailable
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/intraday-strong
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD241】 C03 POST /api/intraday-strong snapshotRetained
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/intraday-strong
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD242】 C03 POST /api/intraday-strong snapshotDay
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/intraday-strong
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28740 / public/nova/market.js:29（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FD243】 C03 GET /api/wash-trend items[]
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/wash-trend
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28755 / public/nova/market.js:45（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:453（921be57 同名绿测 L441）
+
+【FD244】 C03 GET /api/wash-trend count
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/wash-trend
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28755 / public/nova/market.js:45（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:453（921be57 同名绿测 L441）
+
+【FD245】 C03 GET /api/wash-trend boardFallback
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/wash-trend
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28755 / public/nova/market.js:45（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:453（921be57 同名绿测 L441）
+
+【FD246】 C03 GET /api/wash-trend note
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/wash-trend
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28755 / public/nova/market.js:45（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:453（921be57 同名绿测 L441）
+
+【FD247】 C03 GET /api/wash-trend marketFrozen
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/wash-trend
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28755 / public/nova/market.js:45（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:453（921be57 同名绿测 L441）
+
+【FD248】 C03 GET /api/wash-trend freezeUnavailable
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/wash-trend
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28755 / public/nova/market.js:45（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:453（921be57 同名绿测 L441）
+
+【FD249】 C03 GET /api/wash-trend snapshotRetained
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/wash-trend
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28755 / public/nova/market.js:45（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:453（921be57 同名绿测 L441）
+
+【FD250】 C03 GET /api/wash-trend snapshotDay
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/wash-trend
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28755 / public/nova/market.js:45（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:453（921be57 同名绿测 L441）
+
+【FD251】 C03 POST /api/wash-trend items[]
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/wash-trend
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28755 / public/nova/market.js:45（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:453（921be57 同名绿测 L441）
+
+【FD252】 C03 POST /api/wash-trend count
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/wash-trend
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28755 / public/nova/market.js:45（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:453（921be57 同名绿测 L441）
+
+【FD253】 C03 POST /api/wash-trend boardFallback
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/wash-trend
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28755 / public/nova/market.js:45（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:453（921be57 同名绿测 L441）
+
+【FD254】 C03 POST /api/wash-trend note
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/wash-trend
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28755 / public/nova/market.js:45（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:453（921be57 同名绿测 L441）
+
+【FD255】 C03 POST /api/wash-trend marketFrozen
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/wash-trend
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28755 / public/nova/market.js:45（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:453（921be57 同名绿测 L441）
+
+【FD256】 C03 POST /api/wash-trend freezeUnavailable
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/wash-trend
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28755 / public/nova/market.js:45（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:453（921be57 同名绿测 L441）
+
+【FD257】 C03 POST /api/wash-trend snapshotRetained
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/wash-trend
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28755 / public/nova/market.js:45（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:453（921be57 同名绿测 L441）
+
+【FD258】 C03 POST /api/wash-trend snapshotDay
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/wash-trend
+完成标准  未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。
+复用位置  server.js:28755 / public/nova/market.js:45（接口级；首读行另列）
+原证据线索  tests/quant-scan-coverage-http.test.js:453（921be57 同名绿测 L441）
+
+【FN003】 quant · 量化候选 GET /api/quant-picks
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/quant-picks
+完成标准  按 view 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:28670 / public/nova/muse-live.js:935
+原证据线索  tests/picks-detail-live-sync.test.js:69（921be57 同名绿测 L26）
+
+【FN004】 auction · 竞价共振 GET /api/auction-resonance
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/auction-resonance
+完成标准  按 view 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:28689 / public/nova/market.js:28
+原证据线索  tests/auction-resonance-read-isolation.test.js:214（921be57 同名绿测 L212）
+
+【FN005】 intraday · 盘中强势 GET /api/intraday-strong
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/intraday-strong
+完成标准  按 view 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:28740 / public/nova/market.js:29
+原证据线索  tests/quant-scan-coverage-http.test.js:504（921be57 同名绿测 L500）
+
+【FN006】 wash · 洗盘趋势 GET /api/wash-trend
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/wash-trend
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:28755 / public/nova/market.js:45
+原证据线索  tests/quant-scan-coverage-http.test.js:453（921be57 同名绿测 L441）
+
+【FN007】 preseal · 封板前哨 GET /api/preseal
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/preseal
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:28733 / public/nova/market.js:46
+原证据线索  tests/close-freeze-http.test.js:43（921be57 同名绿测 L9）
+
+【FN008】 shortline · 短线速览 GET /api/shortline
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/shortline
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:28129 / public/nova/market.js:47
+原证据线索  tests/client-error-security.test.js:16（引用，未绑定单测结果）
+
+【FN009】 matches · 全部命中分页 GET /api/v6/matches
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/v6/matches
+完成标准  按 view 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:28650 / public/nova/market.js:36
+原证据线索  tests/fayo-simple-picks.test.js:129（921be57 同名绿测 L119）
+
+【POOL01】 01 系统精选 · 智能选股→22池目录→系统精选详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:26 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL02】 02 量化发现 · 智能选股→22池目录→量化发现详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:27 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL03】 03 竞价引力 · 智能选股→22池目录→竞价引力详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:28 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL04】 04 盘中动量 · 智能选股→22池目录→盘中动量详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:21 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL05】 05 一进二 · 智能选股→22池目录→一进二详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:30 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL06】 06 二进三 · 智能选股→22池目录→二进三详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:31 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL07】 07 连板接力 · 智能选股→22池目录→连板接力详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:32 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL08】 08 异动轨迹 · 智能选股→22池目录→异动轨迹详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:33 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL09】 09 十四条件 · 智能选股→22池目录→十四条件详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:34 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL10】 10 重点跟踪 · 智能选股→22池目录→重点跟踪详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:35 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL11】 11 全部命中 · 智能选股→22池目录→全部命中详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:36 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL12】 12 趋势轨道 · 智能选股→22池目录→趋势轨道详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:37 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL13】 13 形态前沿 · 智能选股→22池目录→形态前沿详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:38 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL14】 14 全市场扫描 · 智能选股→22池目录→全市场扫描详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:39 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL15】 15 稳态上行 · 智能选股→22池目录→稳态上行详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:40 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL16】 16 小阳线 · 智能选股→22池目录→小阳线详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:41 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL17】 17 蓄势池 · 智能选股→22池目录→蓄势池详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:38 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL18】 18 补涨链 · 智能选股→22池目录→补涨链详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:43 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL20】 20 洗盘观察 · 智能选股→22池目录→洗盘观察详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:45 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL21】 21 封板前哨 · 智能选股→22池目录→封板前哨详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:46 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【POOL22】 22 短线信号 · 智能选股→22池目录→短线信号详情（七大聚合亦可达）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同轮扫描、池批次、快照及候选标识
+完成标准  核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+复用位置  public/nova/market.js:47 / public/nova/muse-live.js:691
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【RT047】 /api/preseal 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/preseal
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:28733 / public/nova/market.js:46（处理入口，方法分支另核）
+原证据线索  tests/close-freeze-http.test.js:43（921be57 同名绿测 L9）
+
+【RT095】 /api/shortline 路由权限及异常边界 GET V
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET V /api/shortline
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:28129 / public/nova/market.js:47（处理入口，方法分支另核）
+原证据线索  tests/client-error-security.test.js:16（引用，未绑定单测结果）
+
+【RT104】 /api/v6/matches 路由权限及异常边界 GET V
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET V /api/v6/matches
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:28650 / public/nova/market.js:36（处理入口，方法分支另核）
+原证据线索  tests/fayo-simple-picks.test.js:129（921be57 同名绿测 L119）
+
+01 行情数据中心及多源治理  ·  30 条
+───────────────────
+共同依赖  同日名册、源时点、行情身份与诊断分区
+本批判据  分列基础轮次、重点实收及即时资格。断源、过期、冲突、同源、零值各自有依据。
+重点复用  public/nova/muse-wiring-batch10.mjs, public/nova/muse-wiring-cards.mjs
+专项  node --test V6_BO/test/muse-wiring-batch10.test.mjs V6_BO/test/muse-wiring-cards.test.mjs
+
+【FD003】 C01、C12 GET /api/diag ts
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  GET /api/diag
+完成标准  真实运行的隔离诊断已核，仍待真机；诊断生成时点不是行情来源时点。
+复用位置  server.js:25039 / public/nova/muse-live.js:187 / diag_snapshot.js:8 / public/nova/muse-live.js:215 / public/nova/muse-live.html #snapshotReadout / public/nova/muse-live.js render、diagnostics / scripts/fayo-account-browser.cjs
+原证据线索  tests/diag-snapshot-health.test.js · g201b 29/29；ui201log / tests/muse-focus-receipt.test.js red325→g325
+
+【FD006】 C01、C12 GET /api/diag financial
+B 类  /  Muse  /  处理中 · 待正式验收
+依赖  GET /api/diag
+完成标准  缺可验证的财报有值原档，不能以四次空档推定完整。
+复用位置  server.js:25039 / public/nova/muse-live.js:187 / diag_snapshot.js:8 / public/nova/muse-live.js:215 / public/nova/muse-live.html #snapshotReadout / public/nova/muse-live.js render、diagnostics / scripts/fayo-account-browser.cjs
+原证据线索  tests/diag-snapshot-health.test.js · g201b 29/29；ui201log
+
+【FD007】 C01、C12 GET /api/diag notificationArchive.receiverDeliveryCertified
+B 类  /  Muse  /  处理中 · 待正式验收
+依赖  GET /api/diag
+完成标准  当前原接口固定为 false，不证明终端是否实收。待有授权且可核验的正例。
+复用位置  server.js:25039 / public/nova/muse-live.js:187 / public/nova/muse-live.js:215 / public/nova/muse-live.html #snapshotReadout / public/nova/muse-live.js render、diagnostics / scripts/fayo-account-browser.cjs
+原证据线索  tests/diag-snapshot-health.test.js · g201b 29/29；ui201log
+
+【FD132】 C01、C02、C17、C38 GET /api/state snapshotSchemaVersion
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  GET /api/state
+完成标准  四入口两角色浏览器已核。需实际真机、开市状态及跨时段切换。
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列） / public/nova/muse-live.js snapshotReadout / server.js state.marketClock / public/nova/muse-live.html #snapshotReadout
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD133】 C01、C02、C17、C38 GET /api/state sessionRole
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  GET /api/state
+完成标准  四入口两角色浏览器已核。需实际真机、开市状态及跨时段切换。
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列） / public/nova/muse-live.js snapshotReadout / server.js state.marketClock / public/nova/muse-live.html #snapshotReadout
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD134】 C01、C02、C17、C38 GET /api/state marketClock.day
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  GET /api/state
+完成标准  四入口两角色浏览器已核。需实际真机、开市状态及跨时段切换。
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列） / public/nova/muse-live.js snapshotReadout / server.js state.marketClock / public/nova/muse-live.html #snapshotReadout
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD135】 C01、C02、C17、C38 GET /api/state marketClock.trading
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  GET /api/state
+完成标准  四入口两角色浏览器已核。需实际真机、开市状态及跨时段切换。
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列） / public/nova/muse-live.js snapshotReadout / server.js state.marketClock / public/nova/muse-live.html #snapshotReadout
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD136】 C01、C02、C17、C38 GET /api/state snapshotDay
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  GET /api/state
+完成标准  四入口两角色浏览器已核。需实际真机、开市状态及跨时段切换。
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列） / public/nova/muse-live.js snapshotReadout / server.js state.marketClock / public/nova/muse-live.html #snapshotReadout
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD137】 C01、C02、C17、C38 GET /api/state dashboard.observedAt
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  GET /api/state
+完成标准  四入口两角色浏览器已核。需实际真机、开市状态及跨时段切换。
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列） / public/nova/muse-live.js snapshotReadout / server.js state.marketClock / public/nova/muse-live.html #snapshotReadout
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【C01】 刷新与时点状态胶囊 · 交易日、行情时点、收件时间分列，切后台再返回不能刷新旧时点
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  同日名册、源时点、行情身份与诊断分区
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:14 / public/nova/muse-live.js:324 / public/nova/muse-live.html #snapshotReadout
+原证据线索  原双端读屏 L2；trace199 两角色 C01
+
+【C12】 检测中心 · 采集退避、行情覆盖、归档状态及上次成功时点与原始应答一致
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同日名册、源时点、行情身份与诊断分区
+完成标准  等待盘中原批次核对。空时点、倒序不填零，不把计算等待解释为网络耗时。
+复用位置  public/nova/muse-live.js:25 / public/nova/muse-live.js:185 / public/nova/muse-live.html #snapshotReadout / public/nova/muse-live.js render、diagnostics / scripts/fayo-account-browser.cjs / tests/muse-brief-scope.test.js
+原证据线索  原双端读屏 L13；trace199 两角色 C12；ui201log
+
+【C26】 数据采集与研究证据 · 股票代码与 provider 同时提供。区分已有档案读取和主动采集、导入，核实影响
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  同日名册、源时点、行情身份与诊断分区
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:39 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L27；trace199 两角色 C26
+
+【FD001】 C01、C12 GET /api/diag ok
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/diag
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:25039 / public/nova/muse-live.js:187 / diag_snapshot.js:8（接口级；首读行另列）
+原证据线索  tests/diag-snapshot-health.test.js · 另见 ui201log
+
+【FD002】 C01、C12 GET /api/diag at
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/diag
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:25039 / public/nova/muse-live.js:187 / diag_snapshot.js:8（接口级；首读行另列）
+原证据线索  tests/diag-snapshot-health.test.js · 另见 ui201log
+
+【FD004】 C01、C12 GET /api/diag backoff
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/diag
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:25039 / public/nova/muse-live.js:187 / diag_snapshot.js:8（接口级；首读行另列）
+原证据线索  tests/diag-snapshot-health.test.js · 另见 ui201log
+
+【FD005】 C01、C12 GET /api/diag dayGuard
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/diag
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:25039 / public/nova/muse-live.js:187 / diag_snapshot.js:8（接口级；首读行另列）
+原证据线索  tests/diag-snapshot-health.test.js · 另见 ui201log
+
+【FD138】 C01、C02、C17、C38 GET /api/state dashboard.indices[]
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/state
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD139】 C01、C02、C17、C38 GET /api/state dashboard.mood.upRatio
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/state
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD140】 C01、C02、C17、C38 GET /api/state dashboard.rows[]
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/state
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD141】 C01、C02、C17、C38 GET /api/state opportunityRadar.items[]
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/state
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD142】 C01、C02、C17、C38 GET /api/state external.items.margin.note
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/state
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD143】 C01、C02、C17、C38 GET /api/state external.items.margin.rzBalance
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/state
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD144】 C01、C02、C17、C38 GET /api/state external.items.margin.rqBalance
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/state
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD145】 C01、C02、C17、C38 GET /api/state external.items.margin.totalBalance
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/state
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD146】 C01、C02、C17、C38 GET /api/state external.items.margin.date
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/state
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD147】 C01、C02、C17、C38 GET /api/state external.items.margin.partial
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/state
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD148】 C01、C02、C17、C38 GET /api/state external.items.margin.sourceQuoteAt
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/state
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD149】 C01、C02、C17、C38 GET /api/state closeSession
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/state
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD150】 C01、C02、C17、C38 GET /api/state closeSession.cards
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/state
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+【FD151】 C01、C02、C17、C38 GET /api/state configRevisionHint
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/state
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列）
+原证据线索  tests/close-freeze-http.test.js:17（921be57 同名绿测 L9）
+
+02 实时异动及重点股票监控  ·  10 条
+───────────────────
+共同依赖  原生事件、接收时刻、重点报价及监控状态
+本批判据  区分盘口、板块、自算和排行。对照常规批次与首笔有效价，未见不计零，未验证不插队。
+重点复用  public/nova/muse-wiring-boards.mjs, public/nova/muse-wiring-cards.mjs
+专项  node --test V6_BO/test/muse-wiring-boards.test.mjs V6_BO/test/muse-wiring-cards.test.mjs
+
+【FD162】 C07、C38 GET /api/fast-stock-moves/watch limit
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  GET /api/fast-stock-moves/watch
+完成标准  真机、上限到达、真实配置待验，写入及业务通知未签。
+复用位置  server.js:28566 / public/nova/muse-live.js:302（接口级；首读行另列） / public/nova/muse-live.js watchReadout / src/core/fast-stock-watch.js MAX_WATCH
+原证据线索  tests/holdings-save-durability.test.js:82（921be57 同名绿测 L58）
+
+【EV11】 异动3006候选的批次与汇总时效核对
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  原生事件、接收时刻、重点报价及监控状态
+完成标准  原3006不是该次样本，待其原明细及自然盘同轮源时点、接收、判断与发布复核；本地判断不作供应商事件。
+复用位置  src/core/abnormal-move-evidence.js:8
+原证据线索  tests/market-batch-evidence.test.js:5（引用，未绑定单测结果）
+
+【FD159】 C07、C38 GET /api/fast-stock-moves/watch items[].code
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/fast-stock-moves/watch
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28566 / public/nova/muse-live.js:302（接口级；首读行另列）
+原证据线索  tests/holdings-save-durability.test.js:82（921be57 同名绿测 L58）
+
+【FD160】 C07、C38 GET /api/fast-stock-moves/watch items[].name
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/fast-stock-moves/watch
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28566 / public/nova/muse-live.js:302（接口级；首读行另列）
+原证据线索  tests/holdings-save-durability.test.js:82（921be57 同名绿测 L58）
+
+【FD161】 C07、C38 GET /api/fast-stock-moves/watch items[].condition
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/fast-stock-moves/watch
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28566 / public/nova/muse-live.js:302（接口级；首读行另列）
+原证据线索  tests/holdings-save-durability.test.js:82（921be57 同名绿测 L58）
+
+【FD163】 C07、C38 POST /api/fast-stock-moves/watch items[].code
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/fast-stock-moves/watch
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28566 / public/nova/muse-live.js:302（接口级；首读行另列）
+原证据线索  tests/holdings-save-durability.test.js:82（921be57 同名绿测 L58）
+
+【FD164】 C07、C38 POST /api/fast-stock-moves/watch items[].name
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/fast-stock-moves/watch
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28566 / public/nova/muse-live.js:302（接口级；首读行另列）
+原证据线索  tests/holdings-save-durability.test.js:82（921be57 同名绿测 L58）
+
+【FD165】 C07、C38 POST /api/fast-stock-moves/watch items[].condition
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/fast-stock-moves/watch
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28566 / public/nova/muse-live.js:302（接口级；首读行另列）
+原证据线索  tests/holdings-save-durability.test.js:82（921be57 同名绿测 L58）
+
+【FD166】 C07、C38 POST /api/fast-stock-moves/watch limit
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/fast-stock-moves/watch
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28566 / public/nova/muse-live.js:302（接口级；首读行另列）
+原证据线索  tests/holdings-save-durability.test.js:82（921be57 同名绿测 L58）
+
+【RT015】 /api/fast-stock-moves 路由权限及异常边界 GET M
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET M /api/fast-stock-moves
+完成标准  仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+复用位置  server.js:28556 / public/nova/app.js:609（处理入口，方法分支另核）
+原证据线索  tests/close-freeze-http.test.js:24（921be57 同名绿测 L9）
+
+06 市场雷达、板块分析及涨停复盘  ·  48 条
+───────────────────
+共同依赖  当日指数、行业成分、雷达批次及复盘档案
+本批判据  复核板块归属、角色依据、批次与日期，区分实时、收盘及历史。未判定不得默认为零。
+重点复用  public/nova/muse-wiring-boards.mjs, public/nova/muse-wiring-cards.mjs
+专项  node --test V6_BO/test/muse-wiring-boards.test.mjs V6_BO/test/muse-wiring-cards.test.mjs
+
+【FN082】 sectorCapture · 采集板块 POST /api/research/public-sectors
+B 类  /  Muse  /  处理中 · 待新版接线
+依赖  POST /api/research/public-sectors
+完成标准  核准供应商权限及有效目录后复核采集、分类、成员与历史边界。
+复用位置  server.js:27506 / public/nova/client.js:478 / public/nova/muse-live.js:368
+原证据线索  tests/factor-agent-http.test.js:58（921be57 同名绿测 L22）
+
+【FN083】 sectorRelations · 板块关联采集 POST /api/research/sector-capture-relations
+B 类  /  Muse  /  处理中 · 待新版接线
+依赖  POST /api/research/sector-capture-relations
+完成标准  待真实同刻冻结的成员与行情档案，核对重叠和相关。
+复用位置  server.js:27534 / public/nova/research-extensions.js:147 / public/nova/muse-live.js:368
+原证据线索  未定位直接测试，依原证据列；不推定不存在；117功能实际请求 L84
+
+【FN010】 indices · 指数雷达 GET /api/reference-indexes
+A 类  /  Muse  /  处理中 · 待正式验收
+依赖  GET /api/reference-indexes
+完成标准  按 view 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:28583 / public/nova/market.js:487
+原证据线索  tests/limit-review-pool.test.js:16（921be57 同名绿测 L15）
+
+【C02】 市场脉冲 · 同一批次核对两端指数、涨跌家数、样本范围和更新时间，缺数保留未判定
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:15 / public/nova/muse-live.js:324 / public/nova/muse-live.html #snapshotReadout
+原证据线索  原双端读屏 L3；trace199 两角色 C02
+
+【C04】 竞价复盘 · 同代码与竞价日核对冻结信号、日线字段和下个交易日，缺档显示原因
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:17 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L5；trace199 两角色 C04
+
+【C17】 板块主线与指数 · 板块日期只传一次，与成分生效范围、个股、指数交易日匹配
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:30 / public/nova/muse-live.js:324 / public/nova/muse-live.html #snapshotReadout
+原证据线索  原双端读屏 L18；trace199 两角色 C17
+
+【C18】 ETF 及大资金 · 资金金额和比例带单位、来源、时钟，不能把估计值当作成交记录
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:31 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L19；trace199 两角色 C18
+
+【C19】 政策事件与新闻公告 · 区分发布时间与可知时间，撤回、失效、缺源时不得生成确定判断
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:32 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L20；trace199 两角色 C19
+
+【C38】 机会雷达与异动盯盘 · 雷达接收与异动订阅区分。目标身份、启用状态和支持的触发条件必须可回读
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:51 / public/nova/muse-live.js:324 / public/nova/muse-live.html #snapshotReadout / src/core/fast-stock-moves.js
+原证据线索  原双端读屏 L39；trace199 两角色 C38
+
+【FD096】 C18 GET /api/research/deep/capital-policy result
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/deep/capital-policy
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27597,27613 / public/nova/capital-policy-workspaces.mjs:4（接口级；首读行另列）
+原证据线索  tests/capital-policy-workspaces.test.js:39（921be57 同名绿测 L34）
+
+【FD097】 C18 GET /api/research/deep/capital-policy result.mode
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/deep/capital-policy
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27597,27613 / public/nova/capital-policy-workspaces.mjs:4（接口级；首读行另列）
+原证据线索  tests/capital-policy-workspaces.test.js:39（921be57 同名绿测 L34）
+
+【FD098】 C18 GET /api/research/deep/capital-policy result.researchOnly
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/deep/capital-policy
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27597,27613 / public/nova/capital-policy-workspaces.mjs:4（接口级；首读行另列）
+原证据线索  tests/capital-policy-workspaces.test.js:39（921be57 同名绿测 L34）
+
+【FD099】 C18 GET /api/research/deep/capital-policy result.canNotify
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/deep/capital-policy
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27597,27613 / public/nova/capital-policy-workspaces.mjs:4（接口级；首读行另列）
+原证据线索  tests/capital-policy-workspaces.test.js:39（921be57 同名绿测 L34）
+
+【FD100】 C18 GET /api/research/deep/capital-policy result.canTrade
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/deep/capital-policy
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27597,27613 / public/nova/capital-policy-workspaces.mjs:4（接口级；首读行另列）
+原证据线索  tests/capital-policy-workspaces.test.js:39（921be57 同名绿测 L34）
+
+【FD124】 C38 GET /api/opportunity-radar/receiver result.receiver.status
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/opportunity-radar/receiver
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28392 / public/nova/muse-live.js:286（接口级；首读行另列）
+原证据线索  tests/opportunity-radar-receiver.test.js:37（921be57 同名绿测 L34）
+
+【FD125】 C38 GET /api/opportunity-radar/receiver result.receiver.revision
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/opportunity-radar/receiver
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28392 / public/nova/muse-live.js:286（接口级；首读行另列）
+原证据线索  tests/opportunity-radar-receiver.test.js:37（921be57 同名绿测 L34）
+
+【FD126】 C38 GET /api/opportunity-radar/receiver result.receiver.focus
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/opportunity-radar/receiver
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28392 / public/nova/muse-live.js:286（接口级；首读行另列）
+原证据线索  tests/opportunity-radar-receiver.test.js:37（921be57 同名绿测 L34）
+
+【FD127】 C38 GET /api/opportunity-radar/receiver result.receiver.preferences.minimumPriority
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/opportunity-radar/receiver
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28392 / public/nova/muse-live.js:286（接口级；首读行另列）
+原证据线索  tests/opportunity-radar-receiver.test.js:37（921be57 同名绿测 L34）
+
+【FD128】 C38 POST /api/opportunity-radar/receiver result.receiver.status
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/opportunity-radar/receiver
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28392 / public/nova/muse-live.js:286（接口级；首读行另列）
+原证据线索  tests/opportunity-radar-receiver.test.js:37（921be57 同名绿测 L34）
+
+【FD129】 C38 POST /api/opportunity-radar/receiver result.receiver.revision
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/opportunity-radar/receiver
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28392 / public/nova/muse-live.js:286（接口级；首读行另列）
+原证据线索  tests/opportunity-radar-receiver.test.js:37（921be57 同名绿测 L34）
+
+【FD130】 C38 POST /api/opportunity-radar/receiver result.receiver.focus
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/opportunity-radar/receiver
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28392 / public/nova/muse-live.js:286（接口级；首读行另列）
+原证据线索  tests/opportunity-radar-receiver.test.js:37（921be57 同名绿测 L34）
+
+【FD131】 C38 POST /api/opportunity-radar/receiver result.receiver.preferences.minimumPriority
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/opportunity-radar/receiver
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28392 / public/nova/muse-live.js:286（接口级；首读行另列）
+原证据线索  tests/opportunity-radar-receiver.test.js:37（921be57 同名绿测 L34）
+
+【FN016】 auctionLog · 竞价复盘列表 GET /api/auction-log
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/auction-log
+完成标准  按 view 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:25733 / public/nova/auction-review-summary.mjs:28
+原证据线索  未定位直接测试，依原证据列；不推定不存在；117功能实际请求 L17
+
+【FN017】 auctionReview · 竞价原分时与次日表现 GET /api/auction-review
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/auction-review
+完成标准  按 view 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:25749 / public/nova/market.js:649
+原证据线索  未定位直接测试，依原证据列；不推定不存在；117功能实际请求 L18
+
+【FN081】 sectorSaved · 读取板块档案 GET /api/research/public-sectors
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/public-sectors
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:27506 / public/nova/client.js:478
+原证据线索  tests/factor-agent-http.test.js:58（921be57 同名绿测 L22）
+
+【R04】 R04 公开扫描批次统计 · Radar→原24项对应（高级/详情按需展开）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  待含信号原档与盘中完整流程核验，回执须授权现场验
+复用位置  src/core/radar-publication-coverage.js:14
+原证据线索  tests/radar-scan-readout.integration.test.js:34（921be57 同名绿测 L32）
+
+【R05】 R05 过期状态识别 · Radar→原24项对应（高级/详情按需展开）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  真实运行证据待后台，取得新版真实页面及结果证据
+复用位置  src/core/radar-public-lifecycle.js:12
+原证据线索  tests/radar-public-lifecycle.test.js:3（引用，未绑定单测结果）
+
+【R14】 R14 实时运行日志 · Radar→原24项对应（高级/详情按需展开）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  待含信号原档与盘中完整流程核验，回执须授权现场验
+复用位置  src/core/radar-scan-readout.js:9
+原证据线索  tests/radar-rule-execution.integration.test.js:5（引用，未绑定单测结果）
+
+【R15】 R15 动态策略扫描界面 · Radar→原24项对应（高级/详情按需展开）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  待含信号原档与盘中完整流程核验，回执须授权现场验
+复用位置  src/server/opportunity-radar.js:27
+原证据线索  tests/quote-freshness-bj.test.js:50（921be57 同名绿测 L37）
+
+【R17】 R17 策略因子评分可视化 · Radar→原24项对应（高级/详情按需展开）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  待含信号原档与盘中完整流程核验，回执须授权现场验
+复用位置  src/server/opportunity-radar.js:27
+原证据线索  tests/quote-freshness-bj.test.js:50（921be57 同名绿测 L37）
+
+【R18】 R18 每日信号战绩统计 · Radar→原24项对应（高级/详情按需展开）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  待含信号原档与盘中完整流程核验，回执须授权现场验
+复用位置  src/core/radar-public-strategy-review.js:9
+原证据线索  tests/radar-public-strategy-review.test.js:3（引用，未绑定单测结果）
+
+【R20】 R20 策略历史表现排行 · Radar→原24项对应（高级/详情按需展开）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  待含信号原档与盘中完整流程核验，回执须授权现场验
+复用位置  src/core/radar-strategy-cohort.js:20
+原证据线索  tests/radar-next-session-review.integration.test.js:57（921be57 同名绿测 L32）
+
+【R22】 R22 手机与电脑双端 · Radar→原24项对应（高级/详情按需展开）
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  真实运行证据待后台，取得新版真实页面及结果证据
+复用位置  src/server/opportunity-radar.js:27
+原证据线索  tests/quote-freshness-bj.test.js:50（921be57 同名绿测 L37）
+
+【REVIEW02】 02 涨停池 · 复盘绩效→13项目录→涨停池
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  待冻结版对应目录及历史多日真机核对，池外补充不推定板位
+复用位置  src/core/limit-review-pool.js:4
+原证据线索  tests/limit-review-pool.test.js:29（921be57 同名绿测 L15）
+
+【REVIEW03】 03 炸板池 · 复盘绩效→13项目录→炸板池
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+复用位置  src/core/limit-review-pool.js:4
+原证据线索  tests/limit-review-pool.test.js:29（921be57 同名绿测 L15）
+
+【REVIEW04】 04 跌停分析 · 复盘绩效→13项目录→跌停分析
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+复用位置  src/core/limit-review-pool.js:4
+原证据线索  tests/limit-review-pool.test.js:29（921be57 同名绿测 L15）
+
+【REVIEW05】 05 连板梯队 · 复盘绩效→13项目录→连板梯队
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  待冻结版对应目录及历史多日真机核对，池外补充不推定板位
+复用位置  public/nova/muse-live.js:543
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【REVIEW06】 06 题材主线 · 复盘绩效→13项目录→题材主线
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+复用位置  src/core/market-sector-stock-linkage.js:17
+原证据线索  tests/market-linkage-history.test.js:3（引用，未绑定单测结果）
+
+【REVIEW07】 07 龙头榜 · 复盘绩效→13项目录→龙头榜
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+复用位置  public/nova/stock-roles.js:13
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【REVIEW08】 08 集合竞价复盘 · 复盘绩效→13项目录→集合竞价复盘
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  当日指数、行业成分、雷达批次及复盘档案
+完成标准  真实数据待接入，取得新版真实页面及结果证据
+复用位置  public/nova/market.js:49
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【RT002】 /api/auction-log 路由权限及异常边界 GET V
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET V /api/auction-log
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:25733 / public/nova/auction-review-summary.mjs:28（处理入口，方法分支另核）
+原证据线索  未定位直接测试，依原证据列；不推定不存在；参看原105路由 L5
+
+【RT004】 /api/auction-review 路由权限及异常边界 GET V
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET V /api/auction-review
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:25749 / public/nova/market.js:649（处理入口，方法分支另核）
+原证据线索  未定位直接测试，依原证据列；不推定不存在；参看原105路由 L7
+
+【RT008】 /api/close-review-evidence 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/close-review-evidence
+完成标准  仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+复用位置  server.js:28352 / public/nova/close-review.js:396（处理入口，方法分支另核）
+原证据线索  tests/intelligent-linkage-theme-http.test.js:14（921be57 同名绿测 L4）
+
+【RT010】 /api/decision-center 路由权限及异常边界 GET M
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET M /api/decision-center
+完成标准  仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+复用位置  server.js:28493 / public/nova/app.js:221（处理入口，方法分支另核）
+原证据线索  tests/fayo-b05-paper-valuation.test.js:50（921be57 同名绿测 L30）
+
+【RT013】 /api/decision-sector-context 路由权限及异常边界 GET V
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET V /api/decision-sector-context
+完成标准  仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+复用位置  server.js:25772 / public/nova/decision-sector-context.mjs:98（处理入口，方法分支另核）
+原证据线索  tests/v6-terminal-workbench.test.js:318（921be57 同名绿测 L309）
+
+【RT050】 /api/reference-indexes 路由权限及异常边界 GET V
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET V /api/reference-indexes
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:28583 / public/nova/market.js:487（处理入口，方法分支另核）
+原证据线索  tests/limit-review-pool.test.js:16（921be57 同名绿测 L15）
+
+【RT067】 /api/research/deep/capital-policy 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/research/deep/capital-policy
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:27597,27613 / public/nova/capital-policy-workspaces.mjs:4（处理入口，方法分支另核）
+原证据线索  tests/capital-policy-workspaces.test.js:39（921be57 同名绿测 L34）
+
+【RT090】 /api/review-detail 路由权限及异常边界 GET V
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET V /api/review-detail
+完成标准  仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+复用位置  server.js:25839（处理入口，方法分支另核）
+原证据线索  tests/kline-history-pagination.test.js:119（921be57 同名绿测 L117）
+
+07 模拟盘、持仓管理及风险控制  ·  20 条
+───────────────────
+共同依赖  编辑身份、账户、交易日、账本版本和指纹
+本批判据  查同账同版余额、仓位、风险与拒绝依据。另账不变，缺数留空，只读越权必须拒绝。
+重点复用  public/nova/muse-wiring-write.mjs, public/nova/muse-wiring-batch10.mjs
+专项  node --test V6_BO/test/muse-wiring-write.test.mjs V6_BO/test/muse-wiring-batch10.test.mjs
+
+【C08】 持仓资产簿 · 持仓申报与其他账户分开。资本、仓位与缺价状态一致，修改受权限与回读保护
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  编辑身份、账户、交易日、账本版本和指纹
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:21 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L9；trace199 两角色 C08
+
+【C10】 模拟盘 · 按独立模拟账户及原始交易日核委托、成交和拒绝。杜绝切换后显示上一账户结果
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  编辑身份、账户、交易日、账本版本和指纹
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:23 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L11；trace199 两角色 C10
+
+【FD101】 C07、C08、C09 GET /api/holdings items[]
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/holdings
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27903,27914 / public/nova/operations.js:106（接口级；首读行另列）
+原证据线索  tests/fayo-bearer-source.test.js:8（921be57 同名绿测 L4）
+
+【FD102】 C07、C08、C09 GET /api/holdings valuationStatus
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/holdings
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27903,27914 / public/nova/operations.js:106（接口级；首读行另列）
+原证据线索  tests/fayo-bearer-source.test.js:8（921be57 同名绿测 L4）
+
+【FD103】 C07、C08、C09 GET /api/holdings summary.capital
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/holdings
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27903,27914 / public/nova/operations.js:106（接口级；首读行另列）
+原证据线索  tests/fayo-bearer-source.test.js:8（921be57 同名绿测 L4）
+
+【FD104】 C07、C08、C09 GET /api/holdings summary.positionPct
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/holdings
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27903,27914 / public/nova/operations.js:106（接口级；首读行另列）
+原证据线索  tests/fayo-bearer-source.test.js:8（921be57 同名绿测 L4）
+
+【FD105】 C07、C08、C09 GET /api/holdings summary.market
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/holdings
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27903,27914 / public/nova/operations.js:106（接口级；首读行另列）
+原证据线索  tests/fayo-bearer-source.test.js:8（921be57 同名绿测 L4）
+
+【FD106】 C07、C08、C09 GET /api/holdings summary.profit
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/holdings
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27903,27914 / public/nova/operations.js:106（接口级；首读行另列）
+原证据线索  tests/fayo-bearer-source.test.js:8（921be57 同名绿测 L4）
+
+【FD107】 C07、C08、C09 GET /api/holdings cfg.maxPosPct
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/holdings
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27903,27914 / public/nova/operations.js:106（接口级；首读行另列）
+原证据线索  tests/fayo-bearer-source.test.js:8（921be57 同名绿测 L4）
+
+【FD108】 C07、C08、C09 GET /api/holdings cfg.stopPct
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/holdings
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27903,27914 / public/nova/operations.js:106（接口级；首读行另列）
+原证据线索  tests/fayo-bearer-source.test.js:8（921be57 同名绿测 L4）
+
+【FD109】 C07、C08、C09 GET /api/holdings cfg.reducePct
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/holdings
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27903,27914 / public/nova/operations.js:106（接口级；首读行另列）
+原证据线索  tests/fayo-bearer-source.test.js:8（921be57 同名绿测 L4）
+
+【FD110】 C07、C08、C09 GET /api/holdings cfg.takePct
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/holdings
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27903,27914 / public/nova/operations.js:106（接口级；首读行另列）
+原证据线索  tests/fayo-bearer-source.test.js:8（921be57 同名绿测 L4）
+
+【FD111】 C07、C08、C09 GET /api/holdings brokerVerified
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/holdings
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27903,27914 / public/nova/operations.js:106（接口级；首读行另列）
+原证据线索  tests/fayo-bearer-source.test.js:8（921be57 同名绿测 L4）
+
+【FD112】 C07、C08、C09 GET /api/holdings canTrade
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/holdings
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27903,27914 / public/nova/operations.js:106（接口级；首读行另列）
+原证据线索  tests/fayo-bearer-source.test.js:8（921be57 同名绿测 L4）
+
+【FD113】 C07、C08、C09 POST /api/holdings muted
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/holdings
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27903,27914 / public/nova/operations.js:106（接口级；首读行另列）
+原证据线索  tests/fayo-bearer-source.test.js:8（921be57 同名绿测 L4）
+
+【FD114】 C07、C08、C09 POST /api/holdings fired
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/holdings
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27903,27914 / public/nova/operations.js:106（接口级；首读行另列）
+原证据线索  tests/fayo-bearer-source.test.js:8（921be57 同名绿测 L4）
+
+【FD115】 C07、C08、C09 POST /api/holdings time
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/holdings
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27903,27914 / public/nova/operations.js:106（接口级；首读行另列）
+原证据线索  tests/fayo-bearer-source.test.js:8（921be57 同名绿测 L4）
+
+【FN021】 holdings.read · 读取持仓 GET /api/holdings
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/holdings
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:27903,27914 / public/nova/operations.js:106
+原证据线索  tests/fayo-bearer-source.test.js:8（921be57 同名绿测 L4）
+
+【FN091】 riskCenter · 风险研究中心 GET /api/research/risk-center
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/risk-center
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:27620 / public/nova/research-extensions.js:62
+原证据线索  tests/research-risk-center-ui.test.js:29（921be57 同名绿测 L27）
+
+【RT100】 /api/stock-news-risk 路由权限及异常边界 GET V
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET V /api/stock-news-risk
+完成标准  仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+复用位置  server.js:25981 / public/nova/market.js:1915（处理入口，方法分支另核）
+原证据线索  tests/worker-admission-native.test.js:27（921be57 同名绿测 L16）
+
+10 Muse新版UI及双端交互  ·  26 条
+───────────────────
+共同依赖  冻结布局、导航、双角色与端侧环境
+本批判据  鼠标和触控实际操作，切页、返回、断网重试无串值或重复写入。仿真与真机分别记。
+重点复用  public/nova/muse-wiring-shell.mjs, public/nova/muse-wiring-stock.mjs
+专项  node --test V6_BO/test/muse-wiring-shell.test.mjs V6_BO/test/muse-wiring-stock.test.mjs
+
+【ACT01】 搜索 · 双端真实操作与状态校验
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-live.js:98
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【ACT02】 筛选 · 双端真实操作与状态校验
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-live.js:731
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【ACT06】 跳转 · 双端真实操作与状态校验
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-live.js:501
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【ACT07】 返回 · 双端真实操作与状态校验
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-live.js:512
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【ACT08】 日期切换 · 双端真实操作与状态校验
+B 类  /  Muse  /  开发待验 · 待正式验收
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-live.js:893
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【ACT09】 历史回看 · 双端真实操作与状态校验
+B 类  /  Muse  /  开发待验 · 待正式验收
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-live.js:893
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【ACT10】 K线周期切换 · 双端真实操作与状态校验
+B 类  /  Muse  /  开发待验 · 待正式验收
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-live.js:1035
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【ACT11】 横屏K线 · 双端真实操作与状态校验
+B 类  /  Muse  /  开发待验 · 待正式验收
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-charts.js:4
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【ACT12】 模式切换 · 双端真实操作与状态校验
+A 类  /  Muse  /  处理中 · 待正式验收
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-live.js:140
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【ACT13】 连切医药科技半导体不串股 · 双端真实操作与状态校验
+B 类  /  Muse  /  开发待验 · 待正式验收
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  待真机、自然盘持续切换。延迟响应测试与真实网络表现分列。
+复用位置  public/nova/market.js:49
+原证据线索  tests/closing-strategy-card-date.test.mjs:3（引用，未绑定单测结果）
+
+【ACT17】 原生日期控件 · 双端真实操作与状态校验
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-live.js:893
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【C36】 外观与本机偏好 · 只核本机偏好与不同屏幕适配，保留定版设计，不声称云端同步
+A 类  /  Muse  /  开发待验 · 待正式验收
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  待真机及完整逐按钮业务验收，不宣称跨设备同步。
+复用位置  public/nova/muse-live.js:49 / public/nova/muse-live.js:324 / public/nova/muse-live.js theme / mountPanel
+原证据线索  原双端读屏 L37；trace199 两角色 C36
+
+【UI11】 C03归档分页、跳转、返回、旧请求隔离
+B 类  /  Muse  /  处理中 · 待正式验收
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  尚缺原归档分页、旧请求乱序及真机实证。
+复用位置  public/nova/muse-live.js:745
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【ACT03】 刷新 · 双端真实操作与状态校验
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/client.js:2
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【ACT04】 展开 · 双端真实操作与状态校验
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-live.js:488
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【ACT05】 分页 · 双端真实操作与状态校验
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  限日线分页。其他列表、权限和真机待验。
+复用位置  public/nova/market.js（关联范围） / public/nova/muse-live.js loadChart / public/nova/muse-charts.js candleMetrics / src/core/quote-observation-view.js dailyMeasureFields
+原证据线索  见运行记录；通用模块测试不证明本项
+
+【ACT16】 375宽失败重试 · 双端真实操作与状态校验
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-live.js:1199
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【EV14】 缺项、错误、原因、影响和复验条件页面呈现
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-live.js:196
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【UI02】 核仓库原型字节及预览哈希、PR最终检查
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  fd1d898 docs/validation/fayo-ui-handoff-20261217/index.html
+原证据线索  fd1d898 验证报告及 hand200
+
+【UI03】 保持Muse结构、交互、图表与自适应，逐页比对
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-live.js:13
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【UI04】 逐模块退出演示数据，缺项不回填
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-live.js:324
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【UI05】 市场到股票池、个股与K线真实接线
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-live.js:868
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【UI07】 C27/C28模拟盘账本与拒单分页
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/operations.js:27
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【UI08】 C23/C30研究收据及任务取消
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/research.js:29
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【UI09】 C38雷达归档及接收配置拒绝异常
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/muse-live.js:262
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【UI10】 C24/C40模板读回、版本冲突与删除重放
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  冻结布局、导航、双角色与端侧环境
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  public/nova/evidence-workbench.mjs:12
+原证据线索  tests/fayo-evidence-continuation-client.test.mjs:3（引用，未绑定单测结果）
+
+08 通知、回执及持续跟踪  ·  8 条
+───────────────────
+共同依赖  授权设置、事件、发送流水与回执标识
+本批判据  生成、尝试、网关受理、实收分列。重启防重复，未知保留，仅检查脱敏记录。
+重点复用  public/nova/muse-wiring-cards.mjs, public/nova/muse-wiring-write.mjs
+专项  node --test V6_BO/test/muse-wiring-cards.test.mjs V6_BO/test/muse-wiring-write.test.mjs
+
+【C11】 推送记录与回执 · 以 log 和单条真实回执为准。受理、拒绝、超时、未知与终端确认分列
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  授权设置、事件、发送流水与回执标识
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:24 / public/nova/muse-live.js:324 / public/nova/tianshu.html
+原证据线索  原双端读屏 L12；trace199 两角色 C11
+
+【FD013】 C11 GET /api/push-log log[]
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/push-log
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:25543 / public/nova/operations.js:510（接口级；首读行另列）
+原证据线索  tests/dashboard-push-privacy.test.js:66（921be57 同名绿测 L22）
+
+【FD014】 C11 GET /api/push-log count
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/push-log
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:25543 / public/nova/operations.js:510（接口级；首读行另列）
+原证据线索  tests/dashboard-push-privacy.test.js:66（921be57 同名绿测 L22）
+
+【FD015】 C11 GET /api/push-log shown
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/push-log
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:25543 / public/nova/operations.js:510（接口级；首读行另列）
+原证据线索  tests/dashboard-push-privacy.test.js:66（921be57 同名绿测 L22）
+
+【FD016】 C11 GET /api/push-log sentToday
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/push-log
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:25543 / public/nova/operations.js:510（接口级；首读行另列）
+原证据线索  tests/dashboard-push-privacy.test.js:66（921be57 同名绿测 L22）
+
+【FD017】 C11 GET /api/push-log result
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/push-log
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:25543 / public/nova/operations.js:510（接口级；首读行另列）
+原证据线索  tests/dashboard-push-privacy.test.js:66（921be57 同名绿测 L22）
+
+【FN050】 pushLog · 推送记录 GET /api/push-log
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/push-log
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:25543 / public/nova/operations.js:510
+原证据线索  tests/dashboard-push-privacy.test.js:66（921be57 同名绿测 L22）
+
+【RT048】 /api/push-log 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/push-log
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:25543 / public/nova/operations.js:510（处理入口，方法分支另核）
+原证据线索  tests/dashboard-push-privacy.test.js:66（921be57 同名绿测 L22）
+
+09 自动复盘、策略研究及学习进化  ·  45 条
+───────────────────
+共同依赖  任务编号、样本首次可知时间、版本与运行收据
+本批判据  核验运行、取消、结果回读。分离样本外与训练、旧结果与新任务，学习不得自动改规则。
+重点复用  public/nova/muse-wiring-cards.mjs, public/nova/muse-wiring-write.mjs
+专项  node --test V6_BO/test/muse-wiring-cards.test.mjs V6_BO/test/muse-wiring-write.test.mjs
+
+【FN019】 backtestStart · 启动原历史回测 POST /api/backtest
+A 类  /  Muse  /  处理中 · 待新版接线
+依赖  POST /api/backtest
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:29352 / public/nova/research-extensions.js:101 / public/nova/muse-live.js:368
+原证据线索  tests/fayo-legacy-backtest-finality-http.test.js:15（引用，未绑定单测结果）
+
+【FN077】 workspaceWrite · 研究复核/偏好/模板/预测封存 POST /api/research/workspace
+B 类  /  Muse  /  处理中 · 待新版接线
+依赖  POST /api/research/workspace
+完成标准  未取得真实预测报告和对应原始输入，复核与封存仍待验。
+复用位置  server.js:27348 / public/nova/research-card-archive.mjs:11 / public/nova/muse-live.js:368
+原证据线索  tests/adaptive-monitor-read-budget.test.js:25（921be57 同名绿测 L18）
+
+【FN093】 publicFactors · 因子计算 POST /api/research/public-factors
+B 类  /  Muse  /  处理中 · 待新版接线
+依赖  POST /api/research/public-factors
+完成标准  待带有效调整时点的价格与量、报告成交额复测，待Muse及真机。
+复用位置  server.js:27688 / public/nova/research.js:422 / public/nova/muse-live.js:368
+原证据线索  tests/factor-agent-http.test.js:58（921be57 同名绿测 L22）
+
+【FN108】 diskScan · 磁盘扫描 POST /api/research/disk-scan
+B 类  /  Muse  /  处理中 · 待新版接线
+依赖  POST /api/research/disk-scan
+完成标准  待全范围独立抽核、历史首次可知时间与Muse编辑链路；非实时、非正式策略签收。
+复用位置  server.js:27779 / public/nova/muse-live.js:368
+原证据线索  tests/research-live-http-isolated.test.js:45（引用，未绑定单测结果）
+
+【FD152】 C23、C37 GET /api/decision-center/pick-review result.day
+A 类  /  Muse  /  处理中 · 待正式验收
+依赖  GET /api/decision-center/pick-review
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28450 / public/nova/daily-pick-review.mjs:410（接口级；首读行另列）
+原证据线索  tests/daily-pick-review.test.js:85（921be57 同名绿测 L83）
+
+【C21】 AI 研究与因子 · 当前模型、样本外验证、缺失因子与未启用功能分别列示
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  任务编号、样本首次可知时间、版本与运行收据
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:34 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L22；trace199 两角色 C21
+
+【C22】 历史回测 · 核对任务身份和结果归属，查询取消不能显示已停止后台作业
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  任务编号、样本首次可知时间、版本与运行收据
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:35 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L23；trace199 两角色 C22
+
+【C23】 复盘进化与学习 · 按原交易日和 days 键核对五期限，未到期、无法估值与已观察零变化分列
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  任务编号、样本首次可知时间、版本与运行收据
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:36 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L24；trace199 两角色 C23
+
+【C24】 研究档案 · 指定工作台 mode 后再读，标明原件、来源与不可用原因
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  任务编号、样本首次可知时间、版本与运行收据
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:37 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L25；trace199 两角色 C24
+
+【C30】 自适应与完整实验 · 验证任务、进度、失败和完成时点，关闭页面不等于终止后台任务
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  任务编号、样本首次可知时间、版本与运行收据
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:43 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L31；trace199 两角色 C30
+
+【C31】 缓存磁盘实验 · 区分扫描、缓存及持久化，写入须确认并回读，失败保留原状态
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  任务编号、样本首次可知时间、版本与运行收据
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:44 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L32；trace199 两角色 C31
+
+【C32】 模型运行与容量检测 · 资源不足时展示拒绝原因和上次成功，实验可用性与生产就绪分列
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  任务编号、样本首次可知时间、版本与运行收据
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:45 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L33；trace199 两角色 C32
+
+【C37】 决策中心与每日选股复盘 · 按决策、批次和版本追踪入选、拒绝、待回验及实际到账结果，保留分母
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  任务编号、样本首次可知时间、版本与运行收据
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:50 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L38；trace199 两角色 C37
+
+【C39】 投资助手 · 只读预览与配置保存分开。历史不可用或分页变化时不显示空历史与送达
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  任务编号、样本首次可知时间、版本与运行收据
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:52 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L40；trace199 两角色 C39
+
+【EV06】 复盘结论和图表逐值回查当时原始记录
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  任务编号、样本首次可知时间、版本与运行收据
+完成标准  按该项原标准取得独立证据、实操并复查
+复用位置  src/core/daily-pick-review.js:20
+原证据线索  tests/dtl-producer-exclusion-wiring.test.js:108（921be57 同名绿测 L106）
+
+【FD153】 C23、C37 GET /api/decision-center/pick-review result.status
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/decision-center/pick-review
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28450 / public/nova/daily-pick-review.mjs:410（接口级；首读行另列）
+原证据线索  tests/daily-pick-review.test.js:85（921be57 同名绿测 L83）
+
+【FD154】 C23、C37 GET /api/decision-center/pick-review result.asOf
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/decision-center/pick-review
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28450 / public/nova/daily-pick-review.mjs:410（接口级；首读行另列）
+原证据线索  tests/daily-pick-review.test.js:85（921be57 同名绿测 L83）
+
+【FD155】 C23、C37 GET /api/decision-center/pick-review result.rows[].code
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/decision-center/pick-review
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28450 / public/nova/daily-pick-review.mjs:410（接口级；首读行另列）
+原证据线索  tests/daily-pick-review.test.js:85（921be57 同名绿测 L83）
+
+【FD156】 C23、C37 GET /api/decision-center/pick-review result.rows[].freezeHash
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/decision-center/pick-review
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28450 / public/nova/daily-pick-review.mjs:410（接口级；首读行另列）
+原证据线索  tests/daily-pick-review.test.js:85（921be57 同名绿测 L83）
+
+【FD157】 C23、C37 GET /api/decision-center/pick-review result.rows[].price
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/decision-center/pick-review
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28450 / public/nova/daily-pick-review.mjs:410（接口级；首读行另列）
+原证据线索  tests/daily-pick-review.test.js:85（921be57 同名绿测 L83）
+
+【FD158】 C23、C37 GET /api/decision-center/pick-review result.rows[].windows[]
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/decision-center/pick-review
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:28450 / public/nova/daily-pick-review.mjs:410（接口级；首读行另列）
+原证据线索  tests/daily-pick-review.test.js:85（921be57 同名绿测 L83）
+
+【FN076】 workspaceRead · 研究档案分页/回放/导出 GET /api/research/workspace
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/workspace
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:27348 / public/nova/research-card-archive.mjs:11
+原证据线索  tests/adaptive-monitor-read-budget.test.js:25（921be57 同名绿测 L18）
+
+【FN092】 agentStatus · 研究代理状态 GET /api/research/agent-status
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/agent-status
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:27670 / public/nova/muse-live.js:448
+原证据线索  tests/factor-agent-http.test.js:58（921be57 同名绿测 L22）
+
+【FN094】 adaptiveLatest · 最近自适应研究 GET /api/research/adaptive-latest
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/adaptive-latest
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:27696 / public/nova/research.js:534
+原证据线索  tests/adaptive-monitor-read-budget.test.js:24（921be57 同名绿测 L18）
+
+【FN098】 learnRead · 学习状态 GET /api/learn-status
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/learn-status
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:25523 / public/nova/research.js:622
+原证据线索  tests/fayo-r-adjacent-private-delivery.test.js:22（921be57 同名绿测 L7）
+
+【FN100】 runtimeRead · 研究运行条件 GET /api/research/learning-runtime
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/learning-runtime
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:24925,27651 / public/nova/research.js:633
+原证据线索  tests/learning-workbench.test.js:55（921be57 同名绿测 L53）
+
+【FN101】 runtimeProbe · 本地模型检查 POST /api/research/learning-runtime
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/research/learning-runtime
+完成标准  待原私有本地模型配置、摘要、推理及独立验证。
+复用位置  server.js:24925,27651 / public/nova/research.js:633 / public/nova/muse-live.js:368
+原证据线索  tests/learning-workbench.test.js:55（921be57 同名绿测 L53）
+
+【FN102】 capabilities · 研究容量 GET /api/research/capabilities
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/research/capabilities
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:27765 / public/nova/research.js:610
+原证据线索  tests/research-live-http-isolated.test.js:45（引用，未绑定单测结果）
+
+【FN105】 cacheScan · 内存扫描 POST /api/research/cache-scan
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/research/cache-scan
+完成标准  待有真实可知时间历史的成功样本及Muse编辑入口复验
+复用位置  server.js:27833 / public/nova/muse-live.js:368
+原证据线索  tests/cache-workbench.test.js:12（引用，未绑定单测结果）
+
+【REVIEW01】 01 每日市场复盘 · 复盘绩效→13项目录→每日市场复盘
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  任务编号、样本首次可知时间、版本与运行收据
+完成标准  待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+复用位置  src/core/daily-market-path-review.js:24
+原证据线索  tests/fayo-daily-market-mechanisms.test.js:3（引用，未绑定单测结果）
+
+【REVIEW09】 09 每日选股复盘 · 复盘绩效→13项目录→每日选股复盘
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  任务编号、样本首次可知时间、版本与运行收据
+完成标准  待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+复用位置  src/core/daily-pick-review.js:20
+原证据线索  tests/dtl-producer-exclusion-wiring.test.js:108（921be57 同名绿测 L106）
+
+【REVIEW10】 10 持续性复盘 · 复盘绩效→13项目录→持续性复盘
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  任务编号、样本首次可知时间、版本与运行收据
+完成标准  待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+复用位置  src/core/forward-signal-observer.js:12
+原证据线索  tests/learning-runtime-preflight.test.js:130（921be57 同名绿测 L128）
+
+【REVIEW11】 11 策略复盘 · 复盘绩效→13项目录→策略复盘
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  任务编号、样本首次可知时间、版本与运行收据
+完成标准  待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+复用位置  src/core/research-decision-review.js:15
+原证据线索  tests/fayo-evidence-condition-participation.test.js:6（引用，未绑定单测结果）
+
+【REVIEW12】 12 明日观察计划 · 复盘绩效→13项目录→明日观察计划
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  任务编号、样本首次可知时间、版本与运行收据
+完成标准  待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+复用位置  src/core/daily-pick-review.js:20
+原证据线索  tests/dtl-producer-exclusion-wiring.test.js:108（921be57 同名绿测 L106）
+
+【REVIEW13】 13 历史复盘 · 复盘绩效→13项目录→历史复盘
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  任务编号、样本首次可知时间、版本与运行收据
+完成标准  待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+复用位置  src/core/daily-pick-review.js:20
+原证据线索  tests/dtl-producer-exclusion-wiring.test.js:108（921be57 同名绿测 L106）
+
+【RT012】 /api/decision-center/pick-review 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/decision-center/pick-review
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:28450 / public/nova/daily-pick-review.mjs:410（处理入口，方法分支另核）
+原证据线索  tests/daily-pick-review.test.js:85（921be57 同名绿测 L83）
+
+【RT020】 /api/investment-assistant 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/investment-assistant
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:29241 / public/nova/investment-assistant-view.mjs:213（处理入口，方法分支另核）
+原证据线索  tests/investment-assistant-http.test.js:66（921be57 同名绿测 L22）
+
+【RT021】 /api/investment-assistant/history 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/investment-assistant/history
+完成标准  仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+复用位置  server.js:29220 / public/nova/investment-assistant-view.mjs:397（处理入口，方法分支另核）
+原证据线索  tests/assistant-history-http.test.js:22（921be57 同名绿测 L7）
+
+【RT024】 /api/learn-fused 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/learn-fused
+完成标准  仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+复用位置  server.js:26074（处理入口，方法分支另核）
+原证据线索  未定位直接测试，依原证据列；不推定不存在；参看原105路由 L27
+
+【RT026】 /api/learnall-status 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/learnall-status
+完成标准  仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+复用位置  server.js:26037（处理入口，方法分支另核）
+原证据线索  tests/learnall-passive-reuse.test.js:149（921be57 同名绿测 L134）
+
+【RT057】 /api/research/adaptive-latest 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/research/adaptive-latest
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:27696 / public/nova/research.js:534（处理入口，方法分支另核）
+原证据线索  tests/adaptive-monitor-read-budget.test.js:24（921be57 同名绿测 L18）
+
+【RT059】 /api/research/agent-status 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/research/agent-status
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:27670 / public/nova/muse-live.js:448（处理入口，方法分支另核）
+原证据线索  tests/factor-agent-http.test.js:58（921be57 同名绿测 L22）
+
+【RT060】 /api/research/automatic-evidence 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/research/automatic-evidence
+完成标准  仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+复用位置  server.js:28194 / public/nova/automatic-research.js:14（处理入口，方法分支另核）
+原证据线索  tests/automatic-research-knowledge.test.js:96（921be57 同名绿测 L90）
+
+【RT063】 /api/research/capabilities 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/research/capabilities
+完成标准  核对越权、拒绝、重试、恢复、无副作用；业务动作另见 FN
+复用位置  server.js:27765 / public/nova/research.js:610（处理入口，方法分支另核）
+原证据线索  tests/research-live-http-isolated.test.js:45（引用，未绑定单测结果）
+
+【RT066】 /api/research/deep 路由权限及异常边界 GET E
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET E /api/research/deep
+完成标准  仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。
+复用位置  server.js:27597,27597 / public/nova/deep-research.js:409（处理入口，方法分支另核）
+原证据线索  tests/deep-research-http.test.js:8（引用，未绑定单测结果）
+
+11 系统稳定性、安全权限、备份恢复及部署  ·  55 条
+───────────────────
+共同依赖  隔离身份、会话权限、原路由与存储版本
+本批判据  核过期、撤销、错码、取消及异常恢复。敏感值不显示不留痕，拒绝路径无副作用。恢复项核空目录读回。
+重点复用  public/nova/muse-wiring-write.mjs, public/nova/muse-wiring-shell.mjs
+专项  node --test V6_BO/test/muse-wiring-write.test.mjs V6_BO/test/muse-wiring-shell.test.mjs
+
+【FN055】 pendingList · 读取待批准设备 POST /api/lock/pending-list
+B 类  /  Muse  /  处理中 · 待新版接线
+依赖  POST /api/lock/pending-list
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:26761 / public/nova/operations.js:1086 / public/nova/muse-live.js:368 / public/nova/operations.js:1119
+原证据线索  tests/view-device-notice-lifecycle.test.js:58（921be57 同名绿测 L56）；g204 36/36，identity205 隔离，不外推实机
+
+【FN072】 pendingStatus · 等待批准 GET /api/lock/pending-status
+A 类  /  Muse  /  处理中 · 待新版接线
+依赖  GET /api/lock/pending-status
+完成标准  剩余原权限真实设备、异常恢复和冻结页面迁移复核；临时实例未实发。
+复用位置  server.js:26734,24975 / public/nova/app.js:757
+原证据线索  tests/fayo-bearer-source.test.js:21（921be57 同名绿测 L4）
+
+【FD074】 C16 POST /api/lock/bind-phone bound
+B 类  /  Muse  /  开发待验 · 待正式验收
+依赖  POST /api/lock/bind-phone
+完成标准  实际设备和原身份现场验收待补。仅本地临时身份，未使用真实口令、手机或私密通道，未验真实送达。
+复用位置  server.js:26963 / public/nova/operations.js:1206（接口级；首读行另列） / public/nova/muse-live.js pointToRecovery / public/nova/operations.js recoveryReadout、recoveryPhoneForm / server.js /api/lock/bind-phone
+原证据线索  tests/tianshu-ui-integration.test.js:38（921be57 同名绿测 L36）
+
+【FD075】 C16 POST /api/lock/bind-phone masked
+B 类  /  Muse  /  开发待验 · 待正式验收
+依赖  POST /api/lock/bind-phone
+完成标准  实际设备和原身份现场验收待补。仅本地临时身份，未使用真实口令、手机或私密通道，未验真实送达。
+复用位置  server.js:26963 / public/nova/operations.js:1206（接口级；首读行另列） / public/nova/muse-live.js pointToRecovery / public/nova/operations.js recoveryReadout、recoveryPhoneForm / server.js /api/lock/bind-phone
+原证据线索  tests/tianshu-ui-integration.test.js:38（921be57 同名绿测 L36）
+
+【FD076】 C16 POST /api/lock/bind-phone ownershipVerified
+B 类  /  Muse  /  开发待验 · 待正式验收
+依赖  POST /api/lock/bind-phone
+完成标准  实际设备和原身份现场验收待补。仅本地临时身份，未使用真实口令、手机或私密通道，未验真实送达。
+复用位置  server.js:26963 / public/nova/operations.js:1206（接口级；首读行另列） / public/nova/muse-live.js pointToRecovery / public/nova/operations.js recoveryReadout、recoveryPhoneForm / server.js /api/lock/bind-phone
+原证据线索  tests/tianshu-ui-integration.test.js:38（921be57 同名绿测 L36）
+
+【C33】 系统就绪与版本 · 页面版本、服务运行版本、部署提交独立显示。未知版本不能标为已更新
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  隔离身份、会话权限、原路由与存储版本
+完成标准  真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+复用位置  public/nova/muse-live.js:46 / public/nova/muse-live.js:324
+原证据线索  原双端读屏 L34；trace199 两角色 C33
+
+【FD048】 C13、C33 GET /api/lock/status role
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/lock/status
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26379,24972 / public/nova/muse-live.js:227（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:16（921be57 同名绿测 L10）
+
+【FD049】 C13、C33 GET /api/lock/status hasPassword
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/lock/status
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26379,24972 / public/nova/muse-live.js:227（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:16（921be57 同名绿测 L10）
+
+【FD050】 C13、C33 GET /api/lock/status hasViewPassword
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/lock/status
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26379,24972 / public/nova/muse-live.js:227（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:16（921be57 同名绿测 L10）
+
+【FD051】 C13、C33 GET /api/lock/status hasBoundPhone
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/lock/status
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26379,24972 / public/nova/muse-live.js:227（接口级；首读行另列） / public/nova/operations.js:1158
+原证据线索  tests/assistant-principal-http.test.js:16（921be57 同名绿测 L10）；g204 36/36，identity205 隔离，不外推实机
+
+【FD052】 C13、C33 GET /api/lock/status boundPhone
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/lock/status
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26379,24972 / public/nova/muse-live.js:227（接口级；首读行另列） / public/nova/operations.js:1158
+原证据线索  tests/assistant-principal-http.test.js:16（921be57 同名绿测 L10）；g204 36/36，identity205 隔离，不外推实机
+
+【FD053】 C13、C33 GET /api/lock/status appVer
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/lock/status
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26379,24972 / public/nova/muse-live.js:227（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:16（921be57 同名绿测 L10）
+
+【FD054】 C14 POST /api/lock/change ok
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/change
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26511,24972 / public/nova/operations.js:1187（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:19（921be57 同名绿测 L10）
+
+【FD055】 C14 POST /api/lock/change role
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/change
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26511,24972 / public/nova/operations.js:1187（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:19（921be57 同名绿测 L10）
+
+【FD056】 C14 POST /api/lock/change unchanged
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/change
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26511,24972 / public/nova/operations.js:1187（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:19（921be57 同名绿测 L10）
+
+【FD058】 C14 POST /api/lock/change purpose
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/change
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26511,24972 / public/nova/operations.js:1187（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:19（921be57 同名绿测 L10）
+
+【FD059】 C15 POST /api/lock/pending-list list[].req
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/pending-list
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26761 / public/nova/operations.js:1086（接口级；首读行另列）
+原证据线索  tests/view-device-notice-lifecycle.test.js:58（921be57 同名绿测 L56）
+
+【FD060】 C15 POST /api/lock/pending-list list[].name
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/pending-list
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26761 / public/nova/operations.js:1086（接口级；首读行另列）
+原证据线索  tests/view-device-notice-lifecycle.test.js:58（921be57 同名绿测 L56）
+
+【FD061】 C15 POST /api/lock/pending-list list[].ts
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/pending-list
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26761 / public/nova/operations.js:1086（接口级；首读行另列）
+原证据线索  tests/view-device-notice-lifecycle.test.js:58（921be57 同名绿测 L56）
+
+【FD062】 C15 POST /api/lock/pending-list stats.pending
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/pending-list
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26761 / public/nova/operations.js:1086（接口级；首读行另列）
+原证据线索  tests/view-device-notice-lifecycle.test.js:58（921be57 同名绿测 L56）
+
+【FD063】 C15 POST /api/lock/pending-list recent[]
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/pending-list
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26761 / public/nova/operations.js:1086（接口级；首读行另列）
+原证据线索  tests/view-device-notice-lifecycle.test.js:58（921be57 同名绿测 L56）
+
+【FD064】 C15 POST /api/lock/pending-approve state
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/pending-approve
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26782 / public/nova/operations.js:1121（接口级；首读行另列）
+原证据线索  tests/fayo-bearer-source.test.js:20（921be57 同名绿测 L4）
+
+【FD065】 C15 POST /api/lock/pending-approve name
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/pending-approve
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26782 / public/nova/operations.js:1121（接口级；首读行另列）
+原证据线索  tests/fayo-bearer-source.test.js:20（921be57 同名绿测 L4）
+
+【FD067】 C14、C16 POST /api/lock/forgot expiresIn
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/forgot
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26827,24973 / public/nova/ui.js:303（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:77（921be57 同名绿测 L37）
+
+【FD068】 C14、C16 POST /api/lock/forgot resendAfter
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/forgot
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26827,24973 / public/nova/ui.js:303（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:77（921be57 同名绿测 L37）
+
+【FD069】 C14、C16 POST /api/lock/forgot deliveryStatus
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/forgot
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26827,24973 / public/nova/ui.js:303（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:77（921be57 同名绿测 L37）
+
+【FD070】 C14、C16 POST /api/lock/forgot deliveryChannel
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/forgot
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26827,24973 / public/nova/ui.js:303（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:77（921be57 同名绿测 L37）
+
+【FD073】 C14、C16 POST /api/lock/verify-code expiresIn
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/verify-code
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26862,24973 / public/nova/ui.js:316（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:81（921be57 同名绿测 L37）
+
+【FD077】 C16 GET /api/lock/phone bound
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/lock/phone
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26980,24973 / public/nova/operations.js:1150（接口级；首读行另列） / public/nova/operations.js:1158
+原证据线索  tests/user-access-settings-http.test.js:22（921be57 同名绿测 L11）；g204 36/36，identity205 隔离，不外推实机
+
+【FD078】 C16 GET /api/lock/phone masked
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/lock/phone
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26980,24973 / public/nova/operations.js:1150（接口级；首读行另列） / public/nova/operations.js:1158
+原证据线索  tests/user-access-settings-http.test.js:22（921be57 同名绿测 L11）；g204 36/36，identity205 隔离，不外推实机
+
+【FD079】 C16 GET /api/lock/phone ownershipVerified
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/lock/phone
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:26980,24973 / public/nova/operations.js:1150（接口级；首读行另列） / public/nova/operations.js:1158
+原证据线索  tests/user-access-settings-http.test.js:22（921be57 同名绿测 L11）；g204 36/36，identity205 隔离，不外推实机
+
+【FD080】 C15 GET /api/lock/devices items[].id
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/lock/devices
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27009,27079 / public/nova/operations.js:1088（接口级；首读行另列）
+原证据线索  tests/auth-code-http-boundary.test.js:33（921be57 同名绿测 L29）
+
+【FD081】 C15 GET /api/lock/devices items[].role
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/lock/devices
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27009,27079 / public/nova/operations.js:1088（接口级；首读行另列）
+原证据线索  tests/auth-code-http-boundary.test.js:33（921be57 同名绿测 L29）
+
+【FD082】 C15 GET /api/lock/devices items[].ts
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/lock/devices
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27009,27079 / public/nova/operations.js:1088（接口级；首读行另列）
+原证据线索  tests/auth-code-http-boundary.test.js:33（921be57 同名绿测 L29）
+
+【FD083】 C15 GET /api/lock/devices items[].idleLeftHours
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/lock/devices
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27009,27079 / public/nova/operations.js:1088（接口级；首读行另列） / public/nova/operations.js:1119
+原证据线索  tests/auth-code-http-boundary.test.js:33（921be57 同名绿测 L29）；g204 36/36，identity205 隔离，不外推实机
+
+【FD084】 C15 GET /api/lock/devices viewIdleHours
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/lock/devices
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27009,27079 / public/nova/operations.js:1088（接口级；首读行另列） / public/nova/operations.js:1119
+原证据线索  tests/auth-code-http-boundary.test.js:33（921be57 同名绿测 L29）；g204 36/36，identity205 隔离，不外推实机
+
+【FD085】 C15 POST /api/lock/devices removed
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/devices
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27009,27079 / public/nova/operations.js:1088（接口级；首读行另列）
+原证据线索  tests/auth-code-http-boundary.test.js:33（921be57 同名绿测 L29）
+
+【FD086】 C15 POST /api/lock/revoke revoked
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/lock/revoke
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27042 / public/nova/operations.js:1094（接口级；首读行另列）
+原证据线索  tests/auth-code-http-boundary.test.js:35（921be57 同名绿测 L29）
+
+【FD088】 C15 POST /api/auth/code role
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/auth/code
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27140 / public/nova/operations.js:1220（接口级；首读行另列）
+原证据线索  tests/auth-code-http-boundary.test.js:12（921be57 同名绿测 L7）
+
+【FD089】 C15 POST /api/auth/code expMin
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/auth/code
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:27140 / public/nova/operations.js:1220（接口级；首读行另列）
+原证据线索  tests/auth-code-http-boundary.test.js:12（921be57 同名绿测 L7）
+
+【FD259】 C07、C25 GET /api/config revision
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/config
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:29249,29254,25012 / public/nova/app.js:110（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:16（921be57 同名绿测 L10）
+
+【FD260】 C07、C25 GET /api/config writable
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/config
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:29249,29254,25012 / public/nova/app.js:110（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:16（921be57 同名绿测 L10）
+
+【FD261】 C07、C25 GET /api/config investmentAssistant
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/config
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:29249,29254,25012 / public/nova/app.js:110（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:16（921be57 同名绿测 L10）
+
+【FD262】 C07、C25 GET /api/config cfgSet
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/config
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:29249,29254,25012 / public/nova/app.js:110（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:16（921be57 同名绿测 L10）
+
+【FD263】 C07、C25 GET /api/config cfgRange
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/config
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:29249,29254,25012 / public/nova/app.js:110（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:16（921be57 同名绿测 L10）
+
+【FD264】 C07、C25 POST /api/config revision
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/config
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:29249,29254,25012 / public/nova/app.js:110（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:16（921be57 同名绿测 L10）
+
+【FD265】 C07、C25 POST /api/config writable
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/config
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:29249,29254,25012 / public/nova/app.js:110（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:16（921be57 同名绿测 L10）
+
+【FD266】 C07、C25 POST /api/config investmentAssistant
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/config
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:29249,29254,25012 / public/nova/app.js:110（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:16（921be57 同名绿测 L10）
+
+【FD267】 C07、C25 POST /api/config cfgSet
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/config
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:29249,29254,25012 / public/nova/app.js:110（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:16（921be57 同名绿测 L10）
+
+【FD268】 C07、C25 POST /api/config cfgRange
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  POST /api/config
+完成标准  核对原值、计算口径、时间、页面展示、缺值与真零
+复用位置  server.js:29249,29254,25012 / public/nova/app.js:110（接口级；首读行另列）
+原证据线索  tests/assistant-principal-http.test.js:16（921be57 同名绿测 L10）
+
+【FN047】 devices · 受信设备 GET /api/lock/devices
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/lock/devices
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:27009,27079 / public/nova/operations.js:1088 / public/nova/operations.js:1119
+原证据线索  tests/auth-code-http-boundary.test.js:33（921be57 同名绿测 L29）；g204 36/36，identity205 隔离，不外推实机
+
+【FN048】 online · 在线设备 GET /api/devices
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/devices
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:26346 / public/nova/operations.js:1088
+原证据线索  未定位直接测试，依原证据列；不推定不存在；117功能实际请求 L49
+
+【FN049】 phone · 找回手机状态 GET /api/lock/phone
+B 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/lock/phone
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:26980,24973 / public/nova/operations.js:1150 / public/nova/operations.js:1158
+原证据线索  tests/user-access-settings-http.test.js:22（921be57 同名绿测 L11）；g204 36/36，identity205 隔离，不外推实机
+
+【FN053】 releaseRequests · 发布请求 GET /api/release/requests
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/release/requests
+完成标准  按 edit 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:25167 / public/nova/operations.js:1255
+原证据线索  未定位直接测试，依原证据列；不推定不存在；117功能实际请求 L54
+
+【FN067】 authStatus · 身份状态 GET /api/lock/status
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  GET /api/lock/status
+完成标准  按 public 权限在冻结位置完成业务动作和结果核对
+复用位置  server.js:26379,24972 / public/nova/muse-live.js:227
+原证据线索  tests/assistant-principal-http.test.js:16（921be57 同名绿测 L10）
+
+12 全系统真实业务验收与最终交付  ·  4 条
+───────────────────
+共同依赖  受测源码、运行记录、原编号与独立凭据
+本批判据  逐项关联版本、操作、期望、结果、差异及待复验条件。合并、代码、联调和正式签收分开。
+重点复用  public/nova/muse-wiring-registry.mjs, public/nova/muse-wiring-shell.mjs
+专项  node --test V6_BO/test/muse-wiring-registry.test.mjs V6_BO/test/muse-wiring-shell.test.mjs
+
+【REPORT03】 全部卡片逐项验收清单
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  受测源码、运行记录、原编号与独立凭据
+完成标准  四环境操作只证明打开，未签收全指标。
+复用位置  public/nova/muse-live.js:65（报告输入）
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【REPORT04】 全部应展示指标与证据核对
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  受测源码、运行记录、原编号与独立凭据
+完成标准  空值和档案映射见字段实测。写入需独立验证。
+复用位置  src/core/stock-measurements.js:20（报告输入）
+原证据线索  tests/research-card-current-quotes.test.js:136（921be57 同名绿测 L134）
+
+【REPORT08】 手机端及电脑端验收
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  受测源码、运行记录、原编号与独立凭据
+完成标准  390 是触摸视口，iOS 和真实设备仍需现场。
+复用位置  public/nova/muse-live.js:65（报告输入）
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+【REPORT11】 原有功能保留与迁移
+A 类  /  Muse  /  处理中 · 部分实现
+依赖  受测源码、运行记录、原编号与独立凭据
+完成标准  仍缺完整迁移与各写操作验收。
+复用位置  public/nova/muse-live.js:65（报告输入）
+原证据线索  未定位直接测试，依原证据列；不推定不存在
+
+六、原路由契约速查。只供复用，不新增分派
+───────────────────
+A 登录或独立校验，V 授权查看，M 按角色裁剪，E 编辑，T 受信编辑并另核敏感操作，S 同步专用。这里是权限标记。历史契约跨分支并集仅供定位。未实际返回的字段不可补默认值。引用原编号不重复认领。
+
+RT001 GET M  /api/analyze 个股分析
+查询  code
+正文或动作  —
+返回键  ok code name price pct asOf ma algo flow flowWhy wash brief paper paperHidden
+对应功能  FN013
+
+RT002 GET V  /api/auction-log 竞价历史
+查询  n
+正文或动作  —
+返回键  ok count items
+对应功能  FN016
+
+RT003 GET M  /api/auction-resonance 竞价共振
+查询  force max board
+正文或动作  —
+返回键  items count note sentinel auctionObservations marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify
+对应功能  FN004
+
+RT004 GET V  /api/auction-review 竞价复盘
+查询  code date
+正文或动作  —
+返回键  ok code date signal outcome sigDay
+对应功能  FN017
+
+RT007 GET V  /api/backtest/result 回测结果
+查询  —
+正文或动作  —
+返回键  recordedAt pending empty error
+对应功能  FN020
+
+RT008 GET E  /api/close-review-evidence 收盘证据
+查询  list date retained
+正文或动作  —
+返回键  ok needAuth latestDay recentDays archivedDays result archived
+对应功能  —
+
+RT009 GET E  /api/config 用户设置
+查询  —
+正文或动作  —
+返回键  ok revision writable cfgSet cfgRange workbenchLayout mailReady favoriteWorkspaces investmentAssistant optionalResearchWorkers
+对应功能  —
+
+RT010 GET M  /api/decision-center 决策中心与扫描阶段
+查询  scanCode scanDay
+正文或动作  —
+返回键  ok cards authority schemaVersion calculatedAt ruleVersion ruleFingerprint resonanceByCode conclusions qualityByCode evidenceByCode approvedFactorRanking authorityNote code day stage finishedAt poolFunds fundsArchive
+对应功能  —
+
+RT011 GET E  /api/decision-center/account-summary 账户概要
+查询  —
+正文或动作  —
+返回键  ok summary
+对应功能  —
+
+RT012 GET E  /api/decision-center/pick-review 选股复盘与冻结版本
+查询  day revision code asOf caseOffset caseLimit caseCode caseCategory
+正文或动作  —
+返回键  ok result
+对应功能  —
+
+RT013 GET V  /api/decision-sector-context 交易日板块联动
+查询  date
+正文或动作  —
+返回键  ok rows canTrade
+对应功能  —
+
+RT014 GET V  /api/diag 数据源诊断与投递存档状态
+查询  —
+正文或动作  —
+返回键  ok at ts backoff dayGuard financial notificationArchive
+对应功能  —
+
+RT015 GET M  /api/fast-stock-moves 快速异动
+查询  —
+正文或动作  —
+返回键  schemaVersion servedAt trading isSnapshot fastStockMoves providerLimits
+对应功能  —
+
+RT016 GET E  /api/fast-stock-moves/watch 自选监控
+查询  —
+正文或动作  —
+返回键  ok items limit
+对应功能  —
+
+RT017 GET E  /api/holdings 申报持仓、估值、阈值与巡检
+查询  view
+正文或动作  —
+返回键  ok items summary cfg allTags level time valuationStatus recordKind userConfirmed brokerVerified pnlBasis holdingPeriodKnown canTrade
+对应功能  FN021
+
+RT018 GET E  /api/holdings/ops 持仓操作流水
+查询  n
+正文或动作  —
+返回键  ok ops snapshots count
+对应功能  —
+
+RT019 GET M  /api/intraday-strong 盘中强势
+查询  force max board
+正文或动作  —
+返回键  items count total note sentinel marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify
+对应功能  FN005
+
+RT020 GET E  /api/investment-assistant 助理状态
+查询  —
+正文或动作  —
+返回键  ok readOnly canTrade revision preferences defaults session center rules deliveryReadiness preview runtime channel dispatch history historyStatus historyCoverage integration
+对应功能  —
+
+RT021 GET E  /api/investment-assistant/history 助理投递历史
+查询  limit cursor q status reportKey fromAt throughAt
+正文或动作  —
+返回键  ok readOnly canTrade schemaVersion scope coverage wholeHistoryComplete priorHistory query archiveRevision archiveDigest capturedTransitions matchedTransitions offset rows nextCursor receiverConfirmed
+对应功能  —
+
+RT022 GET V  /api/kline 日K与指定日分钟线
+查询  code period day end n
+正文或动作  —
+返回键  ok code name rows n asOf hasMore nextEnd offlineTheme ma dataQuality
+对应功能  FN014
+
+RT023 GET M  /api/kline-marks K线标注
+查询  code date
+正文或动作  —
+返回键  ok code name asOf replica canSeePaper syncedAt algo flow flowWhy wash focus paper paperHidden
+对应功能  FN015
+
+RT024 GET E  /api/learn-fused 融合学习报告
+查询  —
+正文或动作  —
+返回键  ok report emp la cache
+对应功能  —
+
+RT025 GET E  /api/learn-status 学习状态与重算
+查询  —
+正文或动作  —
+返回键  ok status total voided resolved pending samples ran seeded
+对应功能  FN098
+
+RT026 GET E  /api/learnall-status 全量学习状态
+查询  —
+正文或动作  —
+返回键  ok ver n hits hitsZt rate rateZt buckets updatedAt lastDay days codes labelThr kline rulesUp3 rulesZt
+对应功能  —
+
+RT029 GET E  /api/lock/devices 授权设备与清理
+查询  —
+正文或动作  —
+返回键  ok readOnly items groups ips viewIdleHours viewIdleSoon
+对应功能  FN047
+
+RT034 GET A  /api/lock/phone 绑定状态（编辑可见掩码）
+查询  —
+正文或动作  —
+返回键  ok bound masked ownershipVerified
+对应功能  FN049
+
+RT036 GET A  /api/lock/status 身份状态
+查询  —
+正文或动作  —
+返回键  hasPassword hasViewPassword local role hasBoundPhone boundPhone appVer pushRole feishuReady gen viewGen viewIdleHours
+对应功能  FN067
+
+RT040 GET M  /api/mobile-digest 移动摘要
+查询  —
+正文或动作  —
+返回键  dashboard now trading ready isSnapshot snapshotDay stocksAt stocksAgeSec mood auction ztPool marketRecovery snapshotSchemaVersion sessionRole marketClock closeSession systemReadiness configRevisionHint learningRevision pushLogRevision
+对应功能  FN002
+
+RT041 GET M  /api/opportunity-radar 雷达研究与设置
+查询  view day fromDay code until step
+正文或动作  —
+返回键  ok locked frame result groups
+对应功能  —
+
+RT042 GET V  /api/opportunity-radar/receiver 雷达已读与关注
+查询  day
+正文或动作  —
+返回键  ok locked result
+对应功能  —
+
+RT043 GET E  /api/paper 模拟账户操作
+查询  —
+正文或动作  —
+返回键  ok ts appVer paper
+对应功能  FN033
+
+RT044 GET E  /api/paper/execution-report 模拟执行报告
+查询  date
+正文或动作  —
+返回键  ok replica dailyReport note day reportHistory runtime
+对应功能  —
+
+RT045 GET E  /api/paper/execution-score 模拟执行评分
+查询  date
+正文或动作  —
+返回键  ok replica paper note day dailyReport reportHistory checklist reportRuntime observer
+对应功能  —
+
+RT046 GET E  /api/paper/ledger 模拟账务
+查询  —
+正文或动作  —
+返回键  ok ts paper
+对应功能  —
+
+RT047 GET E  /api/preseal 封板前哨
+查询  —
+正文或动作  —
+返回键  day sealedN preN preRate items note marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify
+对应功能  FN007
+
+RT048 GET E  /api/push-log 推送流水与计划回溯
+查询  planNotice n only
+正文或动作  —
+返回键  ok result replica count sentToday shown log gov
+对应功能  FN050
+
+RT049 GET M  /api/quant-picks 量化候选
+查询  force max board
+正文或动作  —
+返回键  items count total note sentinel marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify
+对应功能  FN003
+
+RT050 GET V  /api/reference-indexes 指数参照
+查询  —
+正文或动作  —
+返回键  ok source asOf asOfKind crossValidated items missing
+对应功能  FN010
+
+RT052 GET V  /api/reference-strategy-stats 策略统计
+查询  —
+正文或动作  —
+返回键  ok items
+对应功能  FN011
+
+RT053 GET E  /api/release/command 命令队列
+查询  —
+正文或动作  —
+返回键  ok pending status queue files at from force id
+对应功能  —
+
+RT055 GET E  /api/release/requests 发布请求读取
+查询  —
+正文或动作  —
+返回键  ok date count requests syncedAt lastRelease onlineVer
+对应功能  FN053
+
+RT057 GET E  /api/research/adaptive-latest 最新自适应报告
+查询  —
+正文或动作  —
+返回键  ok status revision reportFingerprint asOf ageDays maxAgeDays stale sourceStatus result
+对应功能  FN094
+
+RT059 GET E  /api/research/agent-status 研究进程状态
+查询  —
+正文或动作  —
+返回键  ok agent catalog
+对应功能  FN092
+
+RT060 GET E  /api/research/automatic-evidence 自动证据
+查询  symbol
+正文或动作  —
+返回键  ok result reuse
+对应功能  —
+
+RT063 GET E  /api/research/capabilities 研究能力与历史覆盖
+查询  —
+正文或动作  —
+返回键  ok verifiedLive capabilities memoryKlineCount diskKlineCountAtMost100 diskError note
+对应功能  FN102
+
+RT066 GET E  /api/research/deep 深度研究
+查询  —
+正文或动作  —
+返回键  ok result
+对应功能  —
+
+RT067 GET E  /api/research/deep/capital-policy ETF份额与政策
+查询  —
+正文或动作  —
+返回键  ok result
+对应功能  —
+
+RT072 GET E  /api/research/evidence-workbench 证据工作台
+查询  mode symbol runId asOf window board include
+正文或动作  —
+返回键  ok result
+对应功能  —
+
+RT075 GET E  /api/research/learning-runtime 学习运行状态
+查询  —
+正文或动作  —
+返回键  ok result
+对应功能  FN100
+
+RT076 GET E  /api/research/news-evidence 新闻证据
+查询  asOf offset symbol limit
+正文或动作  —
+返回键  ok result status
+对应功能  FN084
+
+RT079 GET E  /api/research/paper-account 历史模拟账户
+查询  accountId
+正文或动作  —
+返回键  ok empty account report updated reconciliation
+对应功能  —
+
+RT081 GET E  /api/research/public-sectors 板块存档与采集
+查询  —
+正文或动作  —
+返回键  ok result
+对应功能  FN081
+
+RT083 GET E  /api/research/shortline 短线研究档案
+查询  —
+正文或动作  —
+返回键  ok result
+对应功能  —
+
+RT084 GET E  /api/research/stock-memory 个股记忆
+查询  symbol
+正文或动作  —
+返回键  ok result archive
+对应功能  FN085
+
+RT085 GET E  /api/research/stock-observation-status 个股观察任务
+查询  —
+正文或动作  —
+返回键  ok enabled running researchOnly canTrade
+对应功能  FN080
+
+RT086 GET E  /api/research/stock-observations 个股原观察
+查询  symbol provider
+正文或动作  —
+返回键  ok result
+对应功能  FN079
+
+RT087 GET E  /api/research/strategy36 策略目录与评估
+查询  无参数取目录，symbol 与 date 同传取收盘复核
+正文或动作  —
+返回键  ok catalog 或 ok result
+对应功能  FN088
+
+RT089 GET E  /api/research/workspace 研究工作区
+查询  symbol runId compareId screenId asOf offset experimentOffset limit status minScore export
+正文或动作  —
+返回键  ok result
+对应功能  FN076
+
+RT090 GET V  /api/review-detail 复盘详情
+查询  code date
+正文或动作  —
+返回键  ok code date name auction nextDayK
+对应功能  —
+
+RT091 GET E  /api/risk-workbench 风控证据
+查询  account code
+正文或动作  —
+返回键  ok result locked readOnly
+对应功能  —
+
+RT093 GET V  /api/search 代码名称检索
+查询  q
+正文或动作  —
+返回键  ok items
+对应功能  FN012
+
+RT094 GET T  /api/settings/feishu 通道设置、验证及私密候选确认
+查询  —
+正文或动作  —
+返回键  ok revision requiresOtp public private diagnostics continuity pending stage gatewayStatus testedChannel
+对应功能  —
+
+RT095 GET V  /api/shortline 短线周期与候选
+查询  —
+正文或动作  —
+返回键  strongPositiveRate cycle timing candidates generatedAt marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify
+对应功能  FN008
+
+RT096 GET E  /api/signals/evidence 信号证据
+查询  code date id limit
+正文或动作  —
+返回键  ok schemaVersion canTrade records total
+对应功能  —
+
+RT097 GET E  /api/source 白名单源码
+查询  file
+正文或动作  —
+返回键  ok file content
+对应功能  FN051
+
+RT098 GET E  /api/source-all 源码导出
+查询  —
+正文或动作  —
+返回键  ok count size source
+对应功能  FN052
+
+RT099 GET M  /api/state 行情主状态
+查询  —
+正文或动作  —
+返回键  dashboard now trading snapshotDay marketClock marketRecovery sectors external opportunityRadar exchangeListing auction auctionObservations dabanke intradayDiscoveries indexChannels snapshotSchemaVersion sessionRole closeSession systemReadiness configRevisionHint learningRevision pushLogRevision isSnapshot snapshotRetained snapshotCapturedAt snapshotSource canTrade stocksAt stocksAgeSec sectorsAt sectorsAgeSec sectorsDay fastStockMoves
+对应功能  FN001
+
+RT100 GET V  /api/stock-news-risk 新闻风险
+查询  code
+正文或动作  —
+返回键  ok code schemaVersion status canRecommend matches reason scope
+对应功能  —
+
+RT101 GET V  /api/strategy/dashboard 策略看板
+查询  —
+正文或动作  —
+返回键  ok code updatedAt market regime items evidence
+对应功能  FN018
+
+RT102 GET E  /api/system/readiness 系统就绪度
+查询  —
+正文或动作  —
+返回键  ok result
+对应功能  —
+
+RT104 GET V  /api/v6/matches 六规则快照分页
+查询  limit cursor
+正文或动作  —
+返回键  ok source scope completeForScope liveCertified coverage snapshotId asOf totalScanned totalStocks totalSignals offset limit items hasMore nextCursor
+对应功能  FN009
+
+RT105 GET E  /api/wash-trend 洗盘趋势
+查询  force max board
+正文或动作  —
+返回键  items count total note boardFallback marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify
+对应功能  FN006
+
+RT003 POST E  /api/auction-resonance 竞价强制重算
+查询  force max board
+正文或动作  —
+返回键  items count note sentinel auctionObservations marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify
+对应功能  —
+
+RT005 POST E  /api/auth/code 创建设备授权码
+查询  —
+正文或动作  role
+返回键  ok code role expMin
+对应功能  FN058
+
+RT006 POST E  /api/backtest 回测启动
+查询  —
+正文或动作  —
+返回键  pending
+对应功能  FN019
+
+RT009 POST E  /api/config 用户设置
+查询  —
+正文或动作  expectedRevision investmentAssistant favoriteWorkspaces workbenchLayout optionalResearchWorkers cfgSet及cfgRange白名单键 qqMail currentPassword password otpToken 单通道兼容键
+返回键  ok revision writable cfgSet cfgRange workbenchLayout mailReady favoriteWorkspaces investmentAssistant optionalResearchWorkers config
+对应功能  FN062
+
+RT016 POST E  /api/fast-stock-moves/watch 自选监控
+查询  —
+正文或动作  code enabled condition
+返回键  ok items limit
+对应功能  —
+
+RT017 POST E  /api/holdings 申报持仓、估值、阈值与巡检
+查询  —
+正文或动作  action item code data capital cfg codes remote locked muted tags / add update capital cfg removeMany clear purgeOps lock setlocked mute tags remove check
+返回键  ok msg muted fired time
+对应功能  FN022 FN023 FN024 FN025 FN026 FN027 FN028 FN029 FN030 FN031 FN032
+
+RT019 POST E  /api/intraday-strong 强制刷新盘中强势
+查询  force max board
+正文或动作  —
+返回键  items count total note sentinel marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify
+对应功能  —
+
+RT025 POST E  /api/learn-status 学习状态与重算
+查询  —
+正文或动作  force seed limit
+返回键  ok status total voided resolved pending samples ran seeded
+对应功能  FN099
+
+RT027 POST T  /api/lock/bind-phone 更改找回标识
+查询  —
+正文或动作  action phone password currentPassword otpToken / bind unbind
+返回键  ok bound masked ownershipVerified note
+对应功能  FN061
+
+RT028 POST T  /api/lock/change 口令变更
+查询  —
+正文或动作  role password currentPassword newPassword otpToken
+返回键  ok readOnly role unchanged note code token
+对应功能  FN059 FN060
+
+RT029 POST E  /api/lock/devices 授权设备与清理
+查询  —
+正文或动作  action days / prune
+返回键  ok readOnly removed note
+对应功能  FN054
+
+RT030 POST A  /api/lock/forgot 私密验证发起
+查询  —
+正文或动作  purpose phone authCode password fp
+返回键  ok ticket expiresIn resendAfter deliveryStatus deliveryChannel note
+对应功能  FN073
+
+RT031 POST A  /api/lock/otp-delivery 验证码投递状态
+查询  —
+正文或动作  purpose fp ticket
+返回键  ok deliveryStatus expiresIn
+对应功能  —
+
+RT032 POST E  /api/lock/pending-approve 批准或拒绝
+查询  —
+正文或动作  req allow
+返回键  ok state name
+对应功能  FN056
+
+RT033 POST E  /api/lock/pending-list 待审设备
+查询  —
+正文或动作  —
+返回键  ok list stats recent
+对应功能  FN055
+
+RT035 POST E  /api/lock/revoke 撤销授权
+查询  —
+正文或动作  id
+返回键  ok readOnly revoked
+对应功能  FN057
+
+RT037 POST A  /api/lock/trust 设备信任
+查询  —
+正文或动作  password name role fp otpToken
+返回键  ok role deviceToken token
+对应功能  FN069
+
+RT038 POST A  /api/lock/unlock 解锁
+查询  —
+正文或动作  password role fp name otpToken
+返回键  ok role token deviceToken note needViewSetup needSetup
+对应功能  FN068
+
+RT039 POST A  /api/lock/verify-code 验证码校验
+查询  —
+正文或动作  purpose fp ticket code
+返回键  ok otpToken expiresIn resetToken
+对应功能  FN074
+
+RT041 POST E  /api/opportunity-radar 雷达设置更新
+查询  —
+正文或动作  action revision watch id feedback code day / watch-save watch-remove feedback
+返回键  ok locked frame result groups
+对应功能  —
+
+RT042 POST V  /api/opportunity-radar/receiver 雷达已读与关注
+查询  day
+正文或动作  action revision items preferences focus / read preferences
+返回键  ok locked result
+对应功能  —
+
+RT043 POST E  /api/paper 模拟账户操作
+查询  —
+正文或动作  account action orderId expectedRevision planId requestId code day decisionId amount / queuePlan cancelConditionalOrder preparePlan executePlan reset setInitial setInitialKeep toggle repairPositions archivePhantomTrades
+返回键  ok msg plan reused enabled changed notes
+对应功能  FN034 FN035 FN036 FN037 FN038 FN039
+
+RT049 POST E  /api/quant-picks 量化强制重算
+查询  force max board
+正文或动作  —
+返回键  items count total note sentinel marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify
+对应功能  —
+
+RT051 POST E  /api/reference-strategy-research 参考策略研究
+查询  —
+正文或动作  history snapshots pythonEvidence splitDay
+返回键  ok research note
+对应功能  FN116
+
+RT054 POST E  /api/release/publish 发布排队
+查询  —
+正文或动作  files
+返回键  ok queued count dedup existingId note checkResult
+对应功能  FN065
+
+RT056 POST E  /api/release/update 请求状态变更
+查询  —
+正文或动作  file stage detail
+返回键  ok file stage detail
+对应功能  FN066
+
+RT058 POST E  /api/research/adaptive-market 自适应市场分析
+查询  —
+正文或动作  市场研究数据对象
+返回键  ok result
+对应功能  FN095
+
+RT061 POST E  /api/research/cache-ledger 内存账本
+查询  —
+正文或动作  limit codes
+返回键  ok selected accepted skipped verifiedLive provenance warning result
+对应功能  FN106
+
+RT062 POST E  /api/research/cache-scan 内存扫描
+查询  —
+正文或动作  limit codes
+返回键  ok selected accepted skipped verifiedLive provenance warning result
+对应功能  FN105
+
+RT064 POST E  /api/research/complete-run 组合研究
+查询  —
+正文或动作  history calendar paperConfig snapshots pythonEvidence
+返回键  ok result
+对应功能  FN096
+
+RT065 POST E  /api/research/decision-pipeline 决策研究
+查询  —
+正文或动作  scores scoreSource scoreDate minCoverage
+返回键  ok candidateInputScope
+对应功能  FN114
+
+RT068 POST E  /api/research/disk-ledger 磁盘账本
+查询  —
+正文或动作  codes
+返回键  ok verifiedLive provenance selected skipped result
+对应功能  FN109
+
+RT069 POST E  /api/research/disk-save 日K缓存存盘
+查询  —
+正文或动作  codes
+返回键  ok saved skipped verifiedLive
+对应功能  FN107
+
+RT070 POST E  /api/research/disk-scan 磁盘扫描
+查询  —
+正文或动作  codes
+返回键  ok verifiedLive provenance selected skipped result
+对应功能  FN108
+
+RT071 POST E  /api/research/eastmoney-breadth 市场广度
+查询  —
+正文或动作  —
+返回键  ok verifiedLive
+对应功能  FN112
+
+RT072 POST E  /api/research/evidence-workbench 证据工作台
+查询  —
+正文或动作  action + 模板/解释/反馈参数 / save-template delete-template explain save-feedback
+返回键  ok result
+对应功能  —
+
+RT073 POST E  /api/research/history-refresh 历史补采
+查询  —
+正文或动作  codes
+返回键  ok verifiedLive source retrievedAt requested success accepted rejected warning
+对应功能  FN110
+
+RT074 POST E  /api/research/import-workbook 工作簿导入
+查询  —
+正文或动作  已解析工作簿对象
+返回键  ok result
+对应功能  FN117
+
+RT075 POST E  /api/research/learning-runtime 学习运行状态
+查询  —
+正文或动作  probeModel
+返回键  ok result
+对应功能  FN101
+
+RT077 POST E  /api/research/observe-stock 个股采集
+查询  —
+正文或动作  symbol provider historyDays includeContext sectorCode
+返回键  ok result
+对应功能  FN078
+
+RT078 POST E  /api/research/order-account 研究账户与风控证据
+查询  —
+正文或动作  accountId action initialCash order riskContext orderId eventId quote query evidenceList expectedRevision evidence configuration settlement pagination state reason acknowledge / initialize submit fill risk-evidence-status preview-risk-evidence-import import-risk-evidence-batch import-risk-evidence configure settle audit reconcile set-defense cancel read
+返回键  ok paperOnly verifiedLive brokerConnected result
+对应功能  FN040 FN041 FN042 FN043 FN044 FN045 FN046
+
+RT079 POST E  /api/research/paper-account 历史模拟账户
+查询  —
+正文或动作  accountId action history config
+返回键  ok empty account report updated reconciliation
+对应功能  FN097
+
+RT080 POST E  /api/research/public-factors 公开因子
+查询  —
+正文或动作  公开因子数据对象
+返回键  ok result
+对应功能  FN093
+
+RT081 POST E  /api/research/public-sectors 板块存档与采集
+查询  —
+正文或动作  boards
+返回键  ok result
+对应功能  FN082
+
+RT082 POST E  /api/research/sector-capture-relations 板块关系
+查询  —
+正文或动作  sectorIds
+返回键  ok result
+对应功能  FN083
+
+RT083 POST E  /api/research/shortline 短线研究档案
+查询  —
+正文或动作  revision action payload
+返回键  ok result
+对应功能  —
+
+RT087 POST E  /api/research/strategy36 策略目录与评估
+查询  —
+正文或动作  stock asOf config
+返回键  ok result
+对应功能  FN089
+
+RT088 POST E  /api/research/strategy36/observe 36策略观察
+查询  —
+正文或动作  symbol provider historyDays config
+返回键  ok result
+对应功能  FN090
+
+RT089 POST E  /api/research/workspace 研究工作区
+查询  —
+正文或动作  action requestId symbol provider nativeEvidence runId prediction problemId expectedRevision evidence hypothesis validUntil value name revision / review freeze-forecast register-research-problem preferences restore-preferences preset restore-preset
+返回键  ok result
+对应功能  FN077
+
+RT092 POST E  /api/risk-workbench/alerts 风险提醒状态
+查询  account code
+正文或动作  action accountId accountEpoch rootCauseId classification mutedUntil expectedRevision
+返回键  ok result locked readOnly
+对应功能  —
+
+RT094 POST T  /api/settings/feishu 通道设置、验证及私密候选确认
+查询  —
+正文或动作  channel action expectedRevision webhook secret oldPassword otpToken recoveryCode ticket code / save disable test confirm
+返回键  ok revision requiresOtp public private diagnostics continuity pending stage gatewayStatus testedChannel
+对应功能  —
+
+RT097 POST E  /api/source 白名单源码
+查询  —
+正文或动作  file content
+返回键  ok file time
+对应功能  FN064
+
+RT103 POST E  /api/test-push 私密飞书实发自检
+查询  —
+正文或动作  —
+返回键  ok time detail gatewayStatus mask channel tip
+对应功能  FN063
+
+RT105 POST E  /api/wash-trend 洗盘趋势
+查询  force max board
+正文或动作  —
+返回键  items count total note boardFallback marketFrozen isSnapshot snapshotRetained snapshotDay freezeUnavailable canTrade canNotify
+对应功能  —
+
+七、交付
+───────────────────
+每批推送 #1149 后留下基线和提交完整 SHA、原编号、差异路径、专项结果、真实页面操作和未过条件。等待独立复核期间转下一批。只修退回范围，主工程按最终审查过的 SHA 集成。不得自行合入 #1148、dev 或生产。
