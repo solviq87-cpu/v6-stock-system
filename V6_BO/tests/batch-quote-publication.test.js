@@ -496,6 +496,79 @@ test('重点时效区分实收间隔、重复原时点、复用回执、时间�
  assert.doesNotMatch(JSON.stringify(receipt),/000001|000002|71\.23|private-stock/);
 });
 
+test('重点当前时段分别核对读取时效、实收间隔、源时点推进与接收延迟',async()=>{
+ const [a,b]=codes(2);
+ const h=harness({primary:async(ids,c)=>{
+  const now=c.now();
+  if(now===start)return [quote(a,start-1000,{receivedAt:now}),quote(b,now)];
+  if(now===start+6000)return [quote(a,start-1000,{receivedAt:now}),
+   quote(b,start+4500,{receivedAt:now,canTrade:false,canNotify:false})];
+  throw new Error('provider unavailable');
+ },secondary:async()=>[]});
+ h.api.setProviderCalendar(()=>true);
+ const report=()=>h.api.backoffStats().focusQuotes.eastmoney;
+ await h.api.fetchBatchSnapshot([a,b],{monitor:true});
+ h.advance(6000);
+ const rows=await h.api.fetchBatchSnapshot([a,b],{monitor:true});
+ assert.equal(rows.find(row=>row.code===b).canTrade,false);
+ assert.equal(rows.find(row=>row.code===b).canNotify,false);
+ let s=report().currentSession;
+ assert.deepEqual([s.day,s.window,s.readAt,s.batches,s.requested,s.inWindow],
+  ['2026-11-13','morning-continuous-window',start+6000,2,4,4]);
+ assert.deepEqual(plain(s.latest),{requested:2,auditable:2,eligible15s:2});
+ assert.deepEqual([s.timing.received5To10,s.timing.sourceRepeated,s.timing.advancedReceived5To10],[2,1,1]);
+ assert.deepEqual(plain(s.timing.sourceAdvanceMs),{count:1,min:4500,max:4500});
+ assert.deepEqual(plain(s.receiptDelayMs),{count:4,min:0,max:7000});
+ assert.deepEqual(plain(report().timing.receiveDelayMs),{count:1,min:1500,max:1500});
+ h.set(start+14000);
+ assert.deepEqual(plain(report().currentSession.latest),{requested:2,auditable:2,eligible15s:2});
+ h.advance(1);
+ assert.deepEqual(plain(report().currentSession.latest),{requested:2,auditable:2,eligible15s:1});
+ h.set(start+19501);
+ assert.deepEqual(plain(report().currentSession.latest),{requested:2,auditable:2,eligible15s:0});
+ assert.equal(report().currentSession.inWindow,4);
+ await assert.rejects(h.api.fetchBatchSnapshot([a],{monitor:true}),/provider unavailable/);
+ s=report().currentSession;
+ assert.deepEqual(plain(s.latest),{requested:1,auditable:0,eligible15s:0});
+ assert.equal(s.unavailable,1);
+ assert.doesNotMatch(JSON.stringify(s),/000001|000002|expiries/);
+});
+
+test('重点当前时段随官方交易日和连续时段切换，历史批次仍保留',async()=>{
+ const h=harness({primary:async(ids,c)=>[quote(ids[0],c.now())]});
+ const at=time=>Date.parse(time+'+08:00');
+ const report=()=>h.api.backoffStats().focusQuotes.eastmoney;
+ const record=async time=>{
+  h.set(at(time));
+  await h.api.fetchBatchSnapshot(['000001'],{monitor:true});
+ };
+ assert.equal(report().currentSession,null);
+ h.api.setProviderCalendar(day=>day==='2026-11-13'||day==='2026-11-16');
+ await record('2026-11-13T11:29:55');
+ assert.equal(report().currentSession.batches,1);
+ h.set(at('2026-11-13T11:30:00'));
+ assert.equal(report().currentSession,null);
+ h.set(at('2026-11-13T13:00:00'));
+ assert.deepEqual([report().currentSession.batches,report().currentSession.latest],[0,null]);
+ await record('2026-11-13T13:00:01');
+ await record('2026-11-13T13:00:08');
+ assert.equal(report().currentSession.window,'afternoon-continuous-window');
+ assert.deepEqual([report().batches,report().currentSession.batches,report().currentSession.timing.received5To10],[3,2,1]);
+ h.set(at('2026-11-13T13:00:05'));
+ assert.deepEqual([report().currentSession.batches,report().currentSession.latest],[1,null]);
+ h.set(at('2026-11-13T14:57:00'));
+ assert.equal(report().currentSession,null);
+ h.set(at('2026-11-14T10:00:00'));
+ assert.equal(report().currentSession,null);
+ await record('2026-11-16T13:00:01');
+ assert.deepEqual([report().batches,report().currentSession.batches,report().currentSession.timing.received5To10],[4,1,0]);
+ h.set(at('2026-11-17T13:00:01'));
+ assert.equal(report().currentSession,null);
+ h.api.setProviderCalendar(()=>{throw Error('calendar unavailable');});
+ assert.equal(report().currentSession,null);
+ assert.equal(report().batches,4);
+});
+
 test('重点时效不会跨无样本批、源切换、午休、交易日或未知日历配对',async()=>{
  const [a]=codes(1), morning=Date.parse('2026-11-13T11:29:58+08:00'), afternoon=Date.parse('2026-11-13T13:00:02+08:00');
  let route='eastmoney';
@@ -549,6 +622,9 @@ test('重点时效的成对样本两端都须位于 128 批窗口内',async()=>{
  const q=h.api.backoffStats().focusQuotes.eastmoney;
  assert.deepEqual([q.batches,q.timing.receivedGapMs.count,q.timing.advancedReceived5To10,q.timing.withoutPrevious],[128,127,127,1]);
  assert.deepEqual(plain(q.timing.receiveDelayMs),{count:127,min:0,max:0});
+ const s=q.currentSession;
+ assert.deepEqual([s.batches,s.timing.receivedGapMs.count,s.timing.withoutPrevious],[128,127,1]);
+ assert.deepEqual(plain(s.receiptDelayMs),{count:128,min:0,max:0});
 });
 
 test('an unresolved primary conflict blocks older and equal backup ticks including research fallback',async()=>{

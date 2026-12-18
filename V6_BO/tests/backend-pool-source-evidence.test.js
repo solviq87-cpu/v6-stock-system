@@ -38,25 +38,26 @@ function scanner(stocks,extra={}){
 }
 const stock=(code='000001',patch={})=>({code,name:'样本',price:10,pct:4,speed:.5,turnover:5,amount:3e8,floatCap:1e10,
  quoteAt:now-86400000*3,quoteSource:'tencent',receivedAt:now-1000,...patch});
+const datedSpeed=(code,patch)=>stock(code,{priceBasis:'unadjusted',quoteSource:'eastmoney',receivedAt:now-86400000*3+1000,...patch});
 test('intraday cache isolates board and display max without changing selection scores',async()=>{
- const a=scanner([stock(),stock('000002'),stock('300001')]);
+ const a=scanner([datedSpeed(),datedSpeed('000002'),datedSpeed('300001')]);
  const one=await a.scan({board:'main',max:1}),two=await a.scan({board:'main',max:2}),gem=await a.scan({board:'gem',max:2});
  assert.equal(one.count,1);assert.equal(two.count,2);assert.equal(gem.count,1);assert.equal(gem.items[0].code,'300001');
  assert.equal(two.items[0].rawScore,32);assert.equal(await a.scan({board:'main',max:1}),one);
 });
 test('intraday API rows preserve the exact stock quote rather than candidate metadata',async()=>{
- const original=stock();const a=scanner([original]);a.c.S.candidatePool=[{...stock(),quoteAt:now,quoteSource:'eastmoney',receivedAt:now}];
+ const original=datedSpeed();const a=scanner([original]);a.c.S.candidatePool=[{...datedSpeed(),quoteAt:now,quoteSource:'eastmoney',receivedAt:now}];
  const r=await a.scan();assert.equal(r.status,'ready');const row=r.items[0];
  for(const key of ['quoteAt','quoteSource','receivedAt'])assert.equal(row[key],original[key]);
  original.quoteAt=now;assert.notEqual(row.quoteAt,original.quoteAt);
 });
 test('intraday distinguishes genuinely empty results, unavailable market and calculation errors',async()=>{
- assert.equal((await scanner([stock('000001',{pct:1})]).scan()).status,'empty');
+ assert.equal((await scanner([datedSpeed('000001',{pct:1})]).scan()).status,'empty');
  assert.equal((await scanner([]).scan()).status,'unavailable');
- assert.equal((await scanner([stock()],{sectorOfStock(){throw Error('fixture');}}).scan()).status,'error');
+ assert.equal((await scanner([datedSpeed()],{sectorOfStock(){throw Error('fixture');}}).scan()).status,'error');
 });
 test('intraday computing result is per requested view and does not masquerade as no matches',async()=>{
- let finish;const pending=new Promise(resolve=>{finish=resolve;});const a=scanner([stock()],{klineRows:()=>pending});
+ let finish;const pending=new Promise(resolve=>{finish=resolve;});const a=scanner([datedSpeed()],{klineRows:()=>pending});
  const running=a.scan({board:'main',max:1});await Promise.resolve();const busy=await a.scan({board:'main',max:1});assert.equal(busy.status,'computing');assert.equal(busy.board,'main');
  const other=await a.scan({board:'gem',max:1});assert.equal(other.status,'empty');finish([]);await running;
 });
@@ -298,7 +299,7 @@ test('a stale day probe cannot replace newer strategy or review rows even after 
  }
 });
 test('momentum ranks only known sectors by the original finite score without dropping unknown-sector stocks',async()=>{
- const h=scanner([stock(),stock('000002'),stock('000003')],{
+ const h=scanner([datedSpeed(),datedSpeed('000002'),datedSpeed('000003')],{
   sectorOfStock:x=>x.code==='000001'?'未知':'电子',sectorHeat:()=>({hot:true,rank:3})
  });h.c.S.sectorsDay='20261116';const r=await h.scan({board:'main',max:3});
  assert.equal(r.count,3);
@@ -414,4 +415,12 @@ test('momentum never uses untimed or active-side flows as main capital and drops
    const second=(await a.scan()).items[0];assert.equal(second.mainPct,null);
    assert.equal(first.rawScore,valid?47:32);assert.equal(second.rawScore,32);
  }
+});
+test('off-session momentum cannot revive raw capital or use unsupported speed fields',async()=>{
+ const original=datedSpeed('000001',{mainInflow:2e7,mainPct:12});
+ const a=scanner([original,stock('000002'),datedSpeed('000003',{speedStatus:'derived'})]);
+ const r=await a.scan();
+ assert.equal(r.items.length,1);
+ assert.equal(r.items[0].code,'000001');assert.equal(r.items[0].rawScore,32);
+ assert.equal(r.items[0].mainInflow,null);assert.equal(r.items[0].mainPct,null);
 });

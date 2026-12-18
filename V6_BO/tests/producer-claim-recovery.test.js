@@ -6,10 +6,10 @@ function fn(name){let a=source.indexOf('function '+name+'(');if(source.slice(a-6
 function fixture({kind='pre',result=true,receipt=null,cap=true,rows=1,hour=10,governor=true}={}){
  const deliveries=[],releases=[];let clock=now;
  class Clock extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}getHours(){return hour;}getMinutes(){return 0;}}
- const items=Array.from({length:rows},(_,i)=>({code:String(i+1).padStart(6,'0'),name:'隔离样本',price:10,pct:3,prob:80,ztP:20,ztBase:10,sector:'板块',reason:'原条件',secZT:3,leaderName:'龙头',leaderLb:2,startSignal:true,launchReady:true,ctx:{flowKind:'趋势中加仓'},source:'em',mainPct:2,mainInflow:1e7}));
+ const items=Array.from({length:rows},(_,i)=>({code:String(i+1).padStart(6,'0'),name:'隔离样本',quoteAt:now,price:10,pct:3,prob:80,ztP:20,ztBase:10,sector:'板块',reason:'原条件',secZT:3,leaderName:'龙头',leaderLb:2,startSignal:true,launchReady:true,ctx:{flowKind:'趋势中加仓'},source:'em',mainPct:2,mainInflow:1e7}));
  for(const row of items)row.fundsProof={code:row.code,source:'eastmoney',mode:'vendor-order-size-estimate',unit:'CNY',analysisEligible:true,
   analysisValue:row.mainInflow,quoteAt:now,receivedAt:now,tradeDate:'2026-11-13'};
- const c=vm.createContext({Date:Clock,Map,Set,console:{log(){},error(){}},S:{prePushed:new Map(items.map(x=>[x.code,prior])),bzPushed:new Map(items.map(x=>[x.code,prior])),bigMoneyPushed:new Map(items.map(x=>[x.code,prior])),bzLastPush:prior},
+ const c=vm.createContext({require:require('node:module').createRequire(require.resolve('../server.js')),Date:Clock,Map,Set,console:{log(){},error(){}},S:{prePushed:new Map(items.map(x=>[x.code,prior])),bzPushed:new Map(items.map(x=>[x.code,prior])),bigMoneyPushed:new Map(items.map(x=>[x.code,prior])),bzLastPush:prior},
   _prePublished:{},_bmPublished:{},boardQuotePublicationCurrent:()=>true,bigMoneyBatchCurrent:()=>true,
   scanPreBreakout:async()=>items,scanBigMoney:async()=>items,isTradingTime:()=>true,inQuietHours:()=>false,
   govTake:()=>({ok:governor,undo:{code:'000001',type:kind}}),govFilter:(type,list)=>{Object.defineProperty(list,'$undo',{value:list.map(row=>({code:row.code,type})),configurable:true});return list;},govUndoOf:(...batches)=>batches.flatMap(batch=>batch.$undo||[]),govReleaseAll:list=>releases.push('gov:'+list.map(row=>row.code).join(',')),
@@ -79,4 +79,22 @@ test('actual big-money delivery rejects receipt-only or expired evidence before 
 });
 test('actual empty qualified BuZhang batch returns its one unused module reservation',async()=>{
  const f=fixture({kind:'buzhang',governor:false});await f.run();assert.equal(f.deliveries.length,0);assert.deepEqual(f.releases,['module']);
+});
+test('big-money reservations and private queue preserve the original funds/quote pair',async()=>{
+ const a=fixture({kind:'bigmoney'});a.items[0].quoteAt-=1;
+ await a.run();assert.equal(a.deliveries.length,0);assert.equal(a.releases.length,0);
+ const h=fixture({kind:'bigmoney'}),c=h.c;
+ Object.assign(c,{reviewSnapshotFields:r=>({quoteAt:r.quoteAt}),reviewRecommendation:()=>({canRecommend:true}),
+  recommendationNewsReview:()=>({canRecommend:true})});
+ vm.runInContext(fn('freezeNewsRecommendationRows')+'\n'+fn('freezeRecommendationRows')+'\n'+fn('prepareRecommendationDelivery'),c);
+ const rows=c.freezeRecommendationRows(h.items);
+ const opt={modDay:'bigmoney',recommendationRows:rows};
+ assert.ok(Object.isFrozen(rows[0].fundsProof));h.items[0].fundsProof.quoteAt=now+1000;
+ assert.equal(c.prepareRecommendationDelivery('local',opt,now+15000).canRecommend,true);
+ for(const [check,t] of [[opt,now+15001],[{...opt,recommendationRows:[{...rows[0],quoteAt:now+1}]},now+1],
+  [{...opt,recommendationRows:[{...rows[0],fundsProof:null}]},now]]){
+  const r=c.prepareRecommendationDelivery('local',check,t);
+  assert.equal(r.canRecommend,false);assert.equal(r.ok,false);assert.equal(r.text,'');
+  assert.equal(r.kind,'expired-or-mismatched-order-size-evidence');
+ }
 });

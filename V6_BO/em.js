@@ -2075,6 +2075,7 @@ function batchQuoteAtPublication(row, now) {
 // Retain only aggregate history. The preceding logical batch holds timestamps
 // for pairing and is replaced even when neither supplier produced a quote.
 const focusWindows={eastmoney:[],tencent:[]};
+const latestFocusExpiry={};
 let priorFocusBatch={asOf:null,session:null,rows:{}};
 const focusTimingCounts=()=>({reusedReceipt:0,abnormalOrder:0,received5To10:0,sourceRepeated:0,advancedReceived5To10:0});
 const focusTimingRanges=()=>Object.fromEntries(['receivedGapMs','sourceAdvanceMs','receiveDelayMs']
@@ -2092,18 +2093,21 @@ function focusTradingSession(at){
   const hint=chinaMarketWindowHint(at);
   return hint.continuousTradingWindowHint?{day:aShareCalendarDate(at),window:hint.window}:null;
 }
+function officialFocusSession(at){
+  const session=focusTradingSession(at);
+  try{if(session&&providerDay(session.day)===true)return session;}catch{/* Calendar unavailable. */}
+  return null;
+}
 function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows){
   const {MONITOR_CAPACITY}=require('./src/core/monitor-capacity');
-  const {quoteObservationView}=require('./src/core/quote-observation-view');
-  const session=focusTradingSession(asOf);
-  let openDay=false;
-  if(session)try{openDay=providerDay(session.day)===true;}catch{/* Calendar unavailable. */}
+  const {quoteObservationView,QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
+  const session=officialFocusSession(asOf);
   const sameSession=at=>{
-    const observed=openDay&&focusTradingSession(at);
+    const observed=session&&focusTradingSession(at);
     return observed&&observed.day===session.day&&observed.window===session.window;
   };
   const prior=priorFocusBatch;
-  const samePrevious=openDay&&prior.session?.day===session.day&&prior.session.window===session.window&&prior.asOf<=asOf;
+  const samePrevious=session&&prior.session?.day===session.day&&prior.session.window===session.window&&prior.asOf<=asOf;
   const nextRows={};
   for(const [provider,window] of Object.entries(focusWindows)){
     const current=quality[provider];
@@ -2112,6 +2116,10 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows){
     const counts={requested:current.size,inWindow:0,conflict:0,staleAtReceipt:0,expiredWaiting:0,invalid:0,noRow:0,unavailable:0,notDispatched:0,withheld:0,blockedByDispute:0};
     if(provider==='tencent')for(const code of blockedByDispute)if(current.get(code)==='conflict')counts.blockedByDispute++;
     const timing={eligible:0,outsideSession:0,unverified:0,counts:focusTimingCounts(),ranges:focusTimingRanges()};
+    const receiptDelayMs={count:0,min:null,max:null};
+    // Keep only expiry counts for the latest provider batch. Reading cannot
+    // renew an observation or infer permission from a valid original clock.
+    const expiries=new Map();
     for(const [code,reason] of current){
       counts[reason]++;
       if(reason!=='inWindow')continue;
@@ -2130,6 +2138,10 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows){
         continue;
       }
       timing.eligible++;
+      const receiveDelay=receivedAt-quoteAt;
+      mergeFocusRange(receiptDelayMs,1,receiveDelay,receiveDelay);
+      const expiry=quoteAt+QUOTE_NOTIFY_MAX_AGE_MS;
+      expiries.set(expiry,(expiries.get(expiry)??0)+1);
       const previous=samePrevious&&prior.rows[provider]?.get(code);
       const receivedGap=previous?receivedAt-previous.receivedAt:null;
       const sourceAdvance=previous?quoteAt-previous.quoteAt:null;
@@ -2151,15 +2163,16 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows){
         continue;
       }
       if(inTarget)timing.counts.advancedReceived5To10++;
-      const receiveDelay=receivedAt-quoteAt;
       mergeFocusRange(timing.ranges.sourceAdvanceMs,1,sourceAdvance,sourceAdvance);
       mergeFocusRange(timing.ranges.receiveDelayMs,1,receiveDelay,receiveDelay);
     }
     if(asOf<window.at(-1)?.asOf)window.length=0;
-    window.push({asOf,counts,timing});
+    const batch={asOf,counts,timing,session,receiptDelayMs};
+    window.push(batch);
+    latestFocusExpiry[provider]={batch,expiries};
     if(window.length>128)window.shift();
   }
-  priorFocusBatch={asOf,session:openDay?session:null,rows:nextRows};
+  priorFocusBatch={asOf,session,rows:nextRows};
 }
 function preferFocusBackup(now){
   // Three pairs of real completions. A single bad batch, a supplier
@@ -2184,29 +2197,51 @@ function preferFocusBackup(now){
   });
 }
 function focusQuoteSummary(){
+  const readAt=Date.now(),session=officialFocusSession(readAt);
   const result={};
   for(const [provider,window] of Object.entries(focusWindows)){
-    const sums={batches:window.length,asOf:window.at(-1)?.asOf??null,consecutiveEmpty:0,consecutiveUnavailable:0,coveragePct:null};
-    const timing={eligible:0,outsideSession:0,unverified:0,...focusTimingCounts(),...focusTimingRanges()};
-    for(const [index,batch] of window.entries()){
-      const {counts,timing:sample}=batch;
-      for(const [key,count] of Object.entries(counts))sums[key]=(sums[key]??0)+count;
-      sums.consecutiveEmpty=counts.inWindow?0:sums.consecutiveEmpty+1;
-      sums.consecutiveUnavailable=counts.requested===counts.unavailable+counts.notDispatched+counts.withheld?sums.consecutiveUnavailable+1:0;
-      timing.eligible+=sample.eligible;
-      timing.outsideSession+=sample.outsideSession;
-      timing.unverified+=sample.unverified;
-      // Both ends of every pair must belong to the retained window.
-      if(index===0)continue;
-      for(const [key,count] of Object.entries(sample.counts))timing[key]+=count;
-      for(const [key,{count,min,max}] of Object.entries(sample.ranges))mergeFocusRange(timing[key],count,min,max);
+    const history=summarizeFocusWindow(window);
+    history.currentSession=null;
+    result[provider]=history;
+    if(!session)continue;
+    const batches=window.filter(batch=>batch.asOf<=readAt&&batch.session?.day===session.day&&batch.session.window===session.window);
+    const receiptDelayMs={count:0,min:null,max:null};
+    for(const batch of batches){
+      const {count,min,max}=batch.receiptDelayMs;
+      mergeFocusRange(receiptDelayMs,count,min,max);
     }
-    if(sums.requested>sums.unavailable+sums.notDispatched+sums.withheld)sums.coveragePct=Math.round(10000*sums.inWindow/sums.requested)/100;
-    timing.withoutPrevious=timing.eligible-timing.reusedReceipt-timing.abnormalOrder-timing.receivedGapMs.count;
-    sums.timing=timing;
-    result[provider]=sums;
+    const expiry=latestFocusExpiry[provider];
+    let latest=null;
+    if(expiry&&expiry.batch===batches.at(-1)){
+      let eligible15s=0;
+      for(const [expiresAt,count] of expiry.expiries)if(readAt<=expiresAt)eligible15s+=count;
+      const {requested,unavailable,notDispatched,withheld}=expiry.batch.counts;
+      latest={requested,auditable:requested-unavailable-notDispatched-withheld,eligible15s};
+    }
+    history.currentSession={...session,readAt,...summarizeFocusWindow(batches),receiptDelayMs,latest};
   }
   return result;
+}
+function summarizeFocusWindow(window){
+  const sums={batches:window.length,asOf:window.at(-1)?.asOf??null,consecutiveEmpty:0,consecutiveUnavailable:0,coveragePct:null};
+  const timing={eligible:0,outsideSession:0,unverified:0,...focusTimingCounts(),...focusTimingRanges()};
+  for(const [index,batch] of window.entries()){
+    const {counts,timing:sample}=batch;
+    for(const [key,count] of Object.entries(counts))sums[key]=(sums[key]??0)+count;
+    sums.consecutiveEmpty=counts.inWindow?0:sums.consecutiveEmpty+1;
+    sums.consecutiveUnavailable=counts.requested===counts.unavailable+counts.notDispatched+counts.withheld?sums.consecutiveUnavailable+1:0;
+    timing.eligible+=sample.eligible;
+    timing.outsideSession+=sample.outsideSession;
+    timing.unverified+=sample.unverified;
+    // Both ends of every pair must belong to the retained window.
+    if(index===0)continue;
+    for(const [key,count] of Object.entries(sample.counts))timing[key]+=count;
+    for(const [key,{count,min,max}] of Object.entries(sample.ranges))mergeFocusRange(timing[key],count,min,max);
+  }
+  if(sums.requested>sums.unavailable+sums.notDispatched+sums.withheld)sums.coveragePct=Math.round(10000*sums.inWindow/sums.requested)/100;
+  timing.withoutPrevious=timing.eligible-timing.reusedReceipt-timing.abnormalOrder-timing.receivedGapMs.count;
+  sums.timing=timing;
+  return sums;
 }
 function batchQuoteWarn(provider, codes, reason) {
   // The membership of a private watch list is not a public identifier.

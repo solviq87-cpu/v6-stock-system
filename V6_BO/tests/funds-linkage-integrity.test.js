@@ -234,11 +234,11 @@ test('funds observations store unknown and replace prior sector baseline with un
 });
 
 test('big-money cache and in-flight funds enrichment cannot cross a committed market publication', async () => {
-  const mk = (price) => ({code:'000001',name:'样本',price,pct:3,floatCap:5e9});
+  const mk = (price) => ({code:'000001',name:'样本',price,pct:3,floatCap:5e9,quoteAt:Date.parse('2026-12-10T02:00:00Z'),receivedAt:Date.parse('2026-12-10T02:00:00Z'),quoteSource:'tencent',canNotify:true});
   const initial = [mk(10)];
   const S = {stocks:initial,stocksAt:100,stocksVersion:'a',bigMoney:{time:null,items:[]}};
   const marks=[], tasks=[];
-  const ctx=context({S,Date,console:{error(){},log(){}},staleMark:(pool,kind)=>marks.push(kind),
+  const ctx=context({S,Date:class extends Date{static now(){return initial[0].quoteAt;}},console:{error(){},log(){}},staleMark:(pool,kind)=>marks.push(kind),
     taskSet:(pool,value)=>tasks.push(value),outN:()=>1,outWhy:()=>'',A:{isJunkName:()=>false},
     capTooSmall:()=>false,_govCfg:()=>6,marketReady:()=>true});
   vm.runInContext(extract(server,'let _bmBusy = false','// 取K线（内存'),ctx);

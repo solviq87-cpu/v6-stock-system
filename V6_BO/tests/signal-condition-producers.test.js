@@ -119,7 +119,7 @@ test('actual seal broadcaster keeps selected records and snapshots the pre-mutat
  assert.equal(first.conditionEvidence.find(rule=>rule.id.endsWith(':seal-amount')).threshold,5e7);assert.equal(after.c._ztSentPushed.has('000001'),true);
 });
 test('actual bigmoney scanner freezes unrounded funds and the dynamic strict threshold',async()=>{
- const {result,after}=await pair(['scanBigMoneyInner'],({c})=>{c.S.stocks=[stock(),stock({code:'000002',mainPct:6.03})];},({c})=>c.scanBigMoneyInner());
+ const {result,after}=await pair(['applyObservedFunds','scanBigMoneyInner'],({c})=>{const proof={fundsSourceTimestamp:now-1000,fundsRetrievedAt:now,fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY'};c.S.stocks=[stock(proof),stock({...proof,code:'000002',mainPct:6.03})];},({c})=>c.scanBigMoneyInner());
  assert.equal(result.length,1);assert.equal(result[0].mainPct,6);const rule=result[0].conditionEvidence.find(rule=>rule.id.endsWith(':main-percent'));
  assert.equal(rule.value,6.04);assert.equal(rule.threshold,6.03);assert.equal(rule.operator,'>');after.c.S.stocks[0].mainPct=99;assert.equal(rule.value,6.04);
 });

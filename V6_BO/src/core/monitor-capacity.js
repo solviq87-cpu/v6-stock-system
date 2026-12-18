@@ -168,11 +168,17 @@ function recoveredSpeedCodes(plan,rows,now){
  const qualified=new Set(batchDiscoveryCodes({rows:subset,receivedAt:now,now}));
  return subset.filter(q=>qualified.has(q.code)&&nativeSpeedEvidence(q,now)).map(q=>q.code);
 }
-function monitorCoverage(plan, rows, now, status = 'observed', accounts = null) {
+function monitorCoverage(plan, rows, now, status = 'observed', accounts = null, rejected = null) {
   const requested = new Set(plan.codes), held = new Set(accounts === null ? plan.held : heldCodes(accounts));
   const plannedHeld = new Set(plan.held);
   const heldChanged = held.size !== plannedHeld.size || [...held].some(code => !plannedHeld.has(code));
   const observed = new Map(), fresh = new Map(), conflicts=new Set();
+  // The provider withholds disputed rows and clears resolved rejections before returning.
+  if (status === 'observed' && rejected) {
+    for (const code of requested) {
+      if (held.has(code) && rejected.get(code) === 'conflict') conflicts.add(code);
+    }
+  }
   for (const row of rows || []) {
     if (!requested.has(row?.code) || !held.has(row.code)) continue;
     const use = quoteUseEligibility(row, now);

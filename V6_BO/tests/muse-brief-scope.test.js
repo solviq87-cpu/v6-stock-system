@@ -1084,3 +1084,26 @@ test('Muse trend accordion and stock detail share the original same-day order-si
  assert.match(ths,/未取得当日资金，未计分/);
  assert.match(ths,/主力净额(?:<[^>]*>)*未知/);
 });
+test('C03 reuses the big-money scan without mixing source meanings or restoring late prices',()=>{
+ const {bigMoneySnapshot,bigMoneyEvidence}=poolRenderers();
+ const r={name:'隔离样本',code:'000001',price:8,source:'em',quoteAt,receivedAt:quoteAt+10,quoteSource:'eastmoney',
+  mainInflow:5e7,mainPct:8,candidateFlow:{code:'000001',day:poolDay,quoteAt,sourceAt:quoteAt,receivedAt:quoteAt+10,
+   checkedAt:evaluatedAt,scope:'base',status:'eligible',method:'vendor-order-size-estimate',source:'eastmoney',unit:'CNY'}};
+ const a={day:poolDay,asOf:evaluatedAt,publishAt:evaluatedAt+300,shortlisted:2,expiredOrWithdrawn:1,flowStatus:{eligible:2,unverified:1}};
+ const snapshot=(row,extra={})=>({bigMoney:{source:row.source,items:[row],fundsReview:{...a,...extra}}});
+ const data=snapshot(r),html=bigMoneyEvidence(data);
+ assert.match(html,/东财按订单规模估算/);assert.match(html,/排名不完整/);assert.match(html,/50,000,000 元/);
+ assert.equal(bigMoneySnapshot(data).rows[0].canNotify,false);assert.equal(bigMoneySnapshot(data).rows[0].canTrade,false);
+ assert.equal(bigMoneySnapshot({...data,snapshotFieldDays:{bigMoney:'20261216'}}),null);
+ assert.match(bigMoneyEvidence({}),/无法判断入池数量/);
+ for(const row of [{...r,quoteAt:quoteAt-1},{...r,sourceConflict:true},{...r,candidateFlow:{...r.candidateFlow,sourceAt:null}},
+  {...r,source:'ths'},{...r,source:'none'}]){
+  assert.equal(bigMoneySnapshot(snapshot(row)).rows.length,0);
+  assert.doesNotMatch(bigMoneyEvidence(snapshot(row)),/50,000,000 元/);
+ }
+ const active={...r,source:'ths',mainInflow:null,mainPct:null,candidateFlow:null,fundsMethod:'vendor-active-order-estimate',
+  providerTradeDate:poolDay,providerUpdatedAt:quoteAt,sourceTimestamp:null,retrievedAt:quoteAt+50,activeNetAmt:3e7,activePct:9};
+ const activeData=snapshot(active,{flowStatus:{missing:3}});
+ assert.match(bigMoneyEvidence(activeData),/30,000,000 元/);
+ assert.equal(bigMoneySnapshot(snapshot({...active,providerUpdatedAt:quoteAt-180000})).rows.length,0);
+});

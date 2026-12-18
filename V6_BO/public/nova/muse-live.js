@@ -210,8 +210,39 @@ async function diagnostics(host,signal){
   if(!Array.isArray(sources))throw Error('缺少来源状态');
   const focusReadout=provider=>{
    if(!['tencent','eastmoney'].includes(provider))return '';
-   const q=d.backoff?.focusQuotes?.[provider],count=v=>Number.isSafeInteger(v)&&v>=0;
-   const label='<h4>重点股 · 最近最多 128 批</h4>';
+   const history=d.backoff?.focusQuotes?.[provider],count=v=>Number.isSafeInteger(v)&&v>=0;
+   const period=history?.currentSession;
+   const sessionLabel='<h4>重点股 · 本时段</h4>';
+   const session=()=>{
+    if(d.focusRuntime?.isolated===true)return sessionLabel+'<p>隔离预览已关闭定时采集，无法核验重点股实时覆盖。</p>';
+    if(!period)return sessionLabel+'<p>当前未确认连续竞价时段，实时覆盖待核。</p>';
+    const {readAt,day,window,latest,receiptDelayMs:r}=period;
+    const rejected=sessionLabel+'<p>本时段时点或股次不一致，实时覆盖待核。</p>';
+    const limit=d.focusRuntime?.readAt??d.at;
+    const within=at=>{
+     if(!count(at)||at<1||at>8e15||stamp(at).slice(0,10)!==day)return false;
+     const time=stamp(at).slice(11,16);
+     return window==='morning-continuous-window'?time>='09:30'&&time<'11:30':
+       window==='afternoon-continuous-window'&&time>='13:00'&&time<'14:57';
+    };
+    if(!within(readAt)||!count(limit)||!count(d.at)||readAt<d.at||readAt>limit||
+       !count(period.batches)||period.batches>history.batches||period.requested>history.requested)return rejected;
+    if(!period.batches||!latest)return sessionLabel+'<p>本时段没有可核对的最新批次，实时覆盖未知。</p>';
+    const {requested,auditable,eligible15s}=latest;
+    if(!within(period.asOf)||period.asOf>readAt||period.asOf!==history.asOf||
+       ![requested,auditable,eligible15s,period.requested,period.timing?.eligible,r?.count].every(count)||
+       !requested||requested>period.requested||auditable>requested||eligible15s>auditable||
+       eligible15s>period.timing.eligible||period.timing.eligible>period.inWindow||
+       (eligible15s&&readAt-period.asOf>15000)||r.count!==period.timing.eligible||
+       (r.count?(!count(r.min)||!count(r.max)||r.min>r.max||r.max>15000):r.min!==null||r.max!==null))return rejected;
+    return sessionLabel+kv([['核验时点',stamp(readAt)],['最近一批请求',num(requested)],
+     ['最近一批可核对',num(auditable)],['读取时仍在 15 秒内',auditable?num(eligible15s):'未知'],
+     ['最近一批时效覆盖',auditable?num(Math.round(10000*eligible15s/requested)/100,'%'):'未知'],
+     ['本时段接收延迟',r.count?num(r.min)+'–'+num(r.max,' 毫秒'):'未知']])+
+     '<p>最近一批按该来源请求股数计算，按原报价时间复核。重复报价不算源时间推进。即时信号另核权限和证据。</p>'+
+     renderWindow(period,'<h4>本时段收件 · 最多 128 批</h4>');
+   };
+   function renderWindow(q,label){
    if(!q||!q.batches)return label+'<p>无可核实的重点股批次，覆盖率未知。</p>';
    const extensions=['notDispatched','withheld','blockedByDispute','consecutiveUnavailable'];
    const legacy=extensions.every(key=>!Object.hasOwn(q,key));
@@ -265,7 +296,10 @@ async function diagnostics(host,signal){
     ['缺行',num(q.noRow)],['请求不可用股次',num(q.unavailable)],['未派发股次',num(legacy?null:notDispatched)],['已返回但受限撤下股次',num(legacy?null:withheld)],
     ['连续无时窗内报价批次（含不可用）',num(q.consecutiveEmpty)],['连续不可核批次',num(legacy?null:consecutiveUnavailable)]])+
     (auditable===0?'<p>本窗口未取得可核对的来源回执，覆盖、过期和争议拦下占比均未知。</p>':'')+
-    '<p>比例以该来源全部逻辑请求股次为分母。腾讯仅补东财缺口，两者的样本和批次窗各自独立。比较来源表现须用同一批次和股票样本。时窗内仍需按具体用途核验。</p>'+timing();
+    '<p>比例以该来源全部逻辑请求股次为分母。腾讯仅补东财缺口时，两者的样本和批次窗各自独立。备用接管时按实际请求核对。比较来源表现须用同一批次和股票样本。时窗内仍需按具体用途核验。</p>'+timing();
+   }
+   return (history&&Object.hasOwn(history,'currentSession')||d.focusRuntime?session():'')+
+    renderWindow(history,'<h4>重点股 · 最近最多 128 批</h4><p>历史批次可能跨交易时段，仅反映当时的收件情况。</p>');
   };
   const breaker=c=>!c?'未知':c.probing?'正在试读':c.resumeAt==null?'未熔断':
    !Number.isSafeInteger(d.at)?'时点未知':d.at<c.resumeAt?'暂停请求':'等待下一次普通请求试读';
@@ -738,7 +772,7 @@ async function mountSelection(){
 function poolCard(){
  const def=POOLS.find(p=>p[0]===selectedPool);
  const tabs=POOLS.map(([id,name])=>'<button class="btn sm '+(id===selectedPool?'':'ghost')+'" data-pool="'+id+'" onclick="selectPool(this.dataset.pool)">'+text(name)+'</button>').join(' ');
- return card('股票池 · '+text(def?.[1]),text(def?.[2])+' · 仅查阅，不发信号。','<div id="selectionWorkspace"></div><details><summary>切换股票池</summary><div class="acts">'+tabs+'</div></details><div id="poolBody" aria-live="polite">核对数据中…</div>','span12');
+ return card('股票池 · '+text(def?.[1]),text(def?.[2])+' · 仅查阅，不发信号。','<div id="selectionWorkspace"></div><details><summary>切换股票池</summary><div class="acts">'+tabs+'</div></details>'+bigMoneyEvidence(state)+'<div id="poolBody" aria-live="polite">核对数据中…</div>','span12');
 }
 // Re-read only the archived first page on request. The original evidence stays
 // pinned even if a new scan is published while the comparison is in flight.
@@ -878,6 +912,53 @@ function poolJudgement(r){
   reasons.map(s=>'<p>'+text(s)+'</p>').join('')+records.join('')+
   gaps.map(g=>'<p class="hint">尚缺依据 · '+text(g?.id)+' · '+text(g?.source)+'</p>').join('')+
   '<p class="hint">仅展示原池已记录的依据，不代表完整策略或交易授权。</p></details>';
+}
+// Show the existing scan as evidence within C03. It does not extend the 22-pool catalog.
+function bigMoneySnapshot(snapshot){
+ const pool=snapshot.bigMoney,a=pool?.fundsReview,day=dateOf(a?.day);
+ const fieldDay=snapshot.snapshotFieldDays?.bigMoney;
+ const count=n=>Number.isSafeInteger(n)&&n>=0;
+ if(!day||fieldDay!=null&&dateOf(fieldDay)!==day||!Array.isArray(pool.items)||pool.items.length>12||
+    !count(a.asOf)||!count(a.publishAt)||a.asOf>a.publishAt||a.publishAt>Date.now()||
+    stamp(a.asOf).slice(0,10)!==day||stamp(a.publishAt).slice(0,10)!==day||
+    !count(a.shortlisted)||a.shortlisted>20||!count(a.expiredOrWithdrawn)||
+    a.shortlisted-a.expiredOrWithdrawn<pool.items.length||!['em','ths','none'].includes(pool.source))return null;
+ const counts=a.flowStatus;
+ const keys=['eligible','amount-only','unverified','missing','conflict'];
+ if(!counts||!Object.keys(counts).length||!Object.entries(counts).every(([k,v])=>keys.includes(k)&&count(v)))return null;
+ const total=Object.values(counts).reduce((x,y)=>x+y,0);
+ if(!Number.isSafeInteger(total)||total<a.shortlisted||pool.source==='em'&&!(counts.eligible>=a.shortlisted))return null;
+ const label=pool.source==='em'?'东财按订单规模估算':pool.source==='ths'?'同花顺主动买卖估算':'量价筛选';
+ const rows=sameDayRows(pool.items,day).filter(r=>{
+  if(r.source!==pool.source||!Number.isSafeInteger(r.quoteAt)||!Number.isSafeInteger(r.receivedAt)||
+     r.receivedAt>a.asOf||a.publishAt-r.quoteAt>600000||!Number.isFinite(r.price)||r.price<=0)return false;
+  if(pool.source==='em')return r.candidateFlow?.checkedAt===a.asOf&&r.candidateFlow.status==='eligible'&&
+    orderSizeEvidence(r,day).qualified&&r.mainInflow>0&&r.mainPct>0;
+  if(r.mainInflow!=null||r.mainPct!=null||r.candidateFlow!=null)return false;
+  if(pool.source==='ths')return r.fundsMethod==='vendor-active-order-estimate'&&activeOrderBound(r,day)&&
+    r.retrievedAt<=a.publishAt&&a.publishAt-r.providerUpdatedAt<=180000&&
+    Number.isFinite(r.activeNetAmt)&&r.activeNetAmt>0&&Number.isFinite(r.activePct)&&r.activePct>0;
+  const speed=r.speedEvidence;
+  return speed?.kind==='native'&&speed.field==='f22'&&speed.source==='eastmoney'&&speed.unit==='percent'&&
+    speed.code===r.code&&speed.quoteAt===r.quoteAt&&speed.price===r.price&&Number.isFinite(r.speed)&&r.speed===speed.value;
+ }).map(r=>({...r,fromPool:'大单流入观察',poolDay:day,poolSource:'state:bigMoney',
+    heldRecord:true,canNotify:false,canTrade:false}));
+ return {a,day,label,counts,total,rows,rejected:pool.items.length-rows.length};
+}
+function bigMoneyEvidence(snapshot){
+ const report=bigMoneySnapshot(snapshot);
+ const title='<details id="orderSizeScan"><summary>大单流入 · 扫描依据</summary>';
+ if(!report)return title+'<p>缺少可核对的大单扫描回执。无法判断入池数量，待同日报价与资金来源核实。</p></details>';
+ const {a,label,counts,total,rows,rejected}=report;
+ const detail=rows.map(r=>'<div class="kv"><button class="btn text stock-link" data-code="'+r.code+
+  '" data-review="order-size" onclick="openStock(this.dataset.code,this.dataset.review)">'+text(r.name)+' · '+r.code+
+  '</button><span>入池价 '+num(r.price,' 元')+' · 加权分 '+num(r.bmScore)+'</span></div>'+poolJudgement(r)).join('');
+ return title+kv([['入池口径',label],['扫描时点',stamp(a.asOf)],['发布时点',stamp(a.publishAt)],
+  ['本批初筛',num(total)],['主力净额与占比可核',num(counts.eligible??0)],['仅净额可核',num(counts['amount-only']??0)],
+  ['时点或口径未核',num(counts.unverified??0)],['未取得资金',num(counts.missing??0)],['同刻冲突',num(counts.conflict??0)],
+  ['补资料时过期或撤回',num(a.expiredOrWithdrawn)],['入池可查',num(rows.length)],['入池依据不符',num(rejected)]])+
+  (a.expiredOrWithdrawn||rejected?'<p>部分候选依据失效，本次排名不完整，待下一轮复核。</p>':'')+
+  '<p>仅查入池当时依据。主动买卖和量价筛选均不能补作主力资金。资金缺失时无法核验原资金条件。</p>'+detail+'</details>';
 }
 function rulesBatch(m,day){
  if(!day||dateOf(m?.date)!==day||m.error||m.pending||m.ok===false||m.retrospective||m.withdrawn||m.conflict||
@@ -1382,7 +1463,7 @@ function render(){
 }
 function openStock(code,context){
  if(!navigationReady||backPending||!valid(code))return;
- const selected=(context?.radar===true||context?.commandObservation===true)&&context.code===code?context:context==='comparison'?(comparisonRows()||[]).find(r=>r.code===code):context==='pool'?selection.find(r=>r.code===code):context==='yes'?review().find(r=>r.code===code):null;
+ const selected=(context?.radar===true||context?.commandObservation===true)&&context.code===code?context:context==='comparison'?(comparisonRows()||[]).find(r=>r.code===code):context==='pool'?selection.find(r=>r.code===code):context==='order-size'?bigMoneySnapshot(state)?.rows.find(r=>r.code===code):context==='yes'?review().find(r=>r.code===code):null;
  go('stock',false,()=>{origin=selected||null;current=code});
 }
 function analysisPanel(d){

@@ -237,6 +237,7 @@ function freezeRecommendationRows(rows, historical = false) {
       : historical && Number.isSafeInteger(row.ts) && row.ts > 0 ? row.ts
       : historical && Number.isSafeInteger(row.receivedAt) && row.receivedAt > 0 ? row.receivedAt : now,
     signalId: row.signalId || null, type: row.type || null,
+    ...(row.fundsProof?{fundsProof:Object.freeze({...row.fundsProof})}:{}),
     ...(row.participationPlan?{participationPlan:row.participationPlan}:{})
   }));
 }
@@ -276,6 +277,9 @@ function prepareRecommendationDelivery(text, options, now = Date.now()) {
   }
   const rows = options.recommendationRows;
   if (!rows.length) return {ok: false, text: '', kind: 'missing-recommendation-evidence', canRecommend: false};
+  if ((options.modDay==='bigmoney'||rows.some(row=>row?.fundsProof))&&
+      !rows.every(row=>require('./src/core/candidate-fund-evidence').currentBigMoneyProof(row,now)))
+    return {ok:false,text:'',kind:'expired-or-mismatched-order-size-evidence',canRecommend:false};
   const current = rows.map(row => reviewRecommendation(row, 'intraday-recommendation', now));
   // A second quote can only invalidate frozen current-price wording. It cannot
   // supply missing evidence or renew the original candidate's quote clock.
@@ -7401,7 +7405,7 @@ async function tick() {
       for (const code of codes) S.inflowHistory.delete(code);
       throw e;
     }
-    S.loop.monitor = monitorCoverage(plan, snaps, Date.now(), 'observed', PAPER);
+    S.loop.monitor = monitorCoverage(plan, snaps, Date.now(), 'observed', PAPER, rejected);
     const now = Date.now();
     if(plan.speedCodes?.length&&isContinuousTrading()&&!isReplica()&&
         exchangeRoster.forDay(aShareCalendarDate(now))?.sha256===focusRoster.sha256){
@@ -7948,7 +7952,14 @@ S.bigMoney = S.bigMoney || { time: null, items: [] };
 S.bigMoneyPushed = S.bigMoneyPushed || new Map();
 let _bmBusy = false, _bmTs = 0, _bmPublished = null;
 function bigMoneyBatchCurrent(batch) {
-  return !!batch && batch.rows === S.stocks && batch.at === S.stocksAt && batch.version === S.stocksVersion;
+  if(!batch||batch.rows!==S.stocks||batch.at!==S.stocksAt||batch.version!==S.stocksVersion)return false;
+  // The TTL limits work, never extends the underlying observation. The
+  // small witness list belongs to this in-memory publication only.
+  if(!batch.witnesses)return true;
+  const at=Date.now();
+  if(at<batch.publishedAt)return false;
+  return batch.witnesses.every(w=>require('./src/core/quote-observation-view').baseQuoteEligibility(w.quote,at).screeningEligible&&
+    (!w.active||require('./src/core/ths-snapshot-evidence').sameActiveObservation(w.active,em.readThsActiveObservation?.(w.quote.code,at),at)));
 }
 function bigMoneyPublicationChanged() {
   if (S.bigMoney?.time && !bigMoneyBatchCurrent(_bmPublished)) staleMark('bigMoney', 'held');
@@ -7964,7 +7975,7 @@ async function scanBigMoney(force) {
   const previous = S.bigMoney;
   _bmBusy = true;
   try {
-    const _r = await scanBigMoneyInner();
+    const _r = await scanBigMoneyInner(publication);
     if (!bigMoneyBatchCurrent(publication)) throw new Error('BIGMONEY_MARKET_PUBLICATION_CHANGED');
     if (S.bigMoney === previous) { _bmPublished = null; taskSet('bigmoney', { ok: false, error: '行情未就绪' }); return []; }
     _bmPublished = publication;
@@ -7982,7 +7993,7 @@ async function scanBigMoney(force) {
     return [];
   } finally { _bmBusy = false; }
 }
-async function scanBigMoneyInner() {
+async function scanBigMoneyInner(cache) {
   const publication = { rows: S.stocks, at: S.stocksAt, version: S.stocksVersion };
   const requireCurrent = () => { if (!bigMoneyBatchCurrent(publication)) throw new Error('BIGMONEY_MARKET_PUBLICATION_CHANGED'); };
   const th = _govCfg('bigMoneyPct'); // 主力净占比门槛（默认6%）
@@ -7997,10 +8008,16 @@ async function scanBigMoneyInner() {
     else staleMark('bigMoney', 'held');
     return [];
   }
-  // 备用快照源（新浪/腾讯）不带主力资金字段 → 先用东财 push2 给"交投最活跃头部"补齐，再扫描
+  const {baseQuoteEligibility,baseProviderQuoteEvidence,fundsObservationView}=require('./src/core/quote-observation-view');
+  const {createCandidateFundReview,candidateMainFlow}=require('./src/core/candidate-fund-evidence');
+  const {aShareCalendarDate}=require('./src/core/a-share-calendar');
+  const start=Date.now(), day=aShareCalendarDate(start);
+  base=base.filter(s=>baseQuoteEligibility(s,start).screeningEligible);
+  if (!base.length) { staleMark('bigMoney','held'); return []; }
+  // The transport budget is unchanged. Raw field presence is never an admission decision.
   const completeFlow = s => fundsNumber(s.mainInflow) !== null && fundsNumber(s.mainPct) !== null;
   const hasFlow = base.filter(completeFlow).length > base.length * 0.3;
-  let fundsSupplement = null;
+  let fundsSupplement = null, batch = null, eligible = [];
   if (!hasFlow) {
     const top = [...base].sort((a, b) => (b.amount || 0) - (a.amount || 0)).slice(0, 700);
     try {
@@ -8008,23 +8025,35 @@ async function scanBigMoneyInner() {
       captureFundsBatch(top.map(s=>s.code),flows,flows.fundsCoverage,'big-money-fallback',true);
       requireCurrent();
       fundsSupplement = flows.fundsCoverage || null;
-      const fm = new Map(flows.map(f => [f.code, f]));
-      let n = 0;
-      for (const s of top) {
-        const f = fm.get(s.code); if (!f) continue;
-        if (completeFlow(s) && (!Number.isFinite(f.today) || !Number.isFinite(f.pct))) continue;
-        applyObservedFunds(s, f);
-        if (fundsNumber(f.today) !== null && fundsNumber(f.pct) !== null) n++;
-      }
-      console.log(`[bigmoney] push2 补齐主力资金 ${n}/${top.length} 只`);
+      batch=flows;
+      eligible=top.map(s=>s.code);
+      console.log(`[bigmoney] push2 返回金额和占比 ${flows.filter(f=>Number.isFinite(f.today)&&Number.isFinite(f.pct)).length}/${top.length} 只，须另核原时点`);
     } catch (e) {
       fundsSupplement = e.fundsCoverage || null;
       if(e?.fundsCoverage)captureFundsBatch(top.map(s=>s.code),[],e.fundsCoverage,'big-money-fallback',true);
       console.error('[bigmoney] push2补齐失败:', e.message);
     }
     requireCurrent();
-    base = top;
+    // A qualified original outside the fetch budget must not disappear.
+    const requested=new Set(top.map(s=>s.code));
+    base=base.filter(s=>requested.has(s.code)||completeFlow(s));
   }
+  const asOf=Date.now();
+  const review=createCandidateFundReview({day,asOf,eligible,batch});
+  const admitted=new Map();
+  const flowStatus={};
+  for(const raw of base){
+    if(!baseQuoteEligibility(raw,asOf).screeningEligible)continue;
+    const s=review.scoringRow(raw,true,applyObservedFunds);
+    const state=s.candidateFlow.status;
+    flowStatus[state]=(flowStatus[state]||0)+1;
+    // Only native f22, including a same-record supplement, may enter the price proxy.
+    const speed=baseProviderQuoteEvidence(raw,'speed',asOf);
+    admitted.set(s.code,{...s,speed:speed?.value??null,speedEvidence:speed});
+  }
+  base=[...admitted.values()];
+  if(!base.length){staleMark('bigMoney','held');return [];}
+  const {validActiveObservation,sameActiveObservation}=require('./src/core/ths-snapshot-evidence');
   // 数据源三级保障：① 东财主力资金流 → ② 同花顺外盘/内盘（主动净买）→ ③ 纯量价代理
   let source = base.some(completeFlow) ? 'em' : 'none';
   let ths = null;
@@ -8034,8 +8063,7 @@ async function scanBigMoneyInner() {
       ths = await em.fetchThsActiveBatch(cand.map(s => s.code));
       const receivedAt = Date.now();
       for (const [code, row] of ths) {
-        if (row?.code !== code || !currentThsSnapshot(row, receivedAt) ||
-            !Number.isSafeInteger(row.retrievedAt) || row.retrievedAt < row.providerUpdatedAt || row.retrievedAt > receivedAt) ths.delete(code);
+        if (!admitted.has(code)||!validActiveObservation(row,code,receivedAt)) ths.delete(code);
       }
       if (ths.size) source = 'ths';
       console.log(`[bigmoney] 同花顺外盘/内盘补齐主动买盘 ${ths.size}/${cand.length} 只`);
@@ -8049,7 +8077,7 @@ async function scanBigMoneyInner() {
     const mp = src === 'em' ? fundsNumber(mpOverride) : null;
     const mi = src === 'em' ? fundsNumber(miOverride) : null;
     const fundsProof = src === 'em' ? Object.freeze({code:s.code,
-      ...require('./src/core/quote-observation-view').fundsObservationView(s, Date.now())}) : null;
+      ...fundsObservationView(s, Date.now())}) : null;
     const prob = activeReceipt ? null : +calibratedProb(A.limitUpProbability({
       score: numNeutral('score', poolItem ? poolItem.score : null),
       mainPct: numNeutral('mainPct', mp),
@@ -8062,7 +8090,8 @@ async function scanBigMoneyInner() {
       ...reviewSnapshotFields(s),
       code: s.code, name: s.name, price: s.price, pct: fundsRounded(s.pct, 2),
       mainPct: fundsRounded(mp, 1), mainInflow: fundsRounded(mi),
-      ...(activeReceipt ? {activeNetAmt: miOverride, activePct: mpOverride,
+      amount:fundsNumber(s.amount),
+      ...(activeReceipt ? {activeNetAmt: miOverride, activePct: mpOverride, fundsMethod:activeReceipt.fundsMethod,
         providerUpdatedAt: activeReceipt.providerUpdatedAt, providerTradeDate: activeReceipt.providerTradeDate, providerTimePrecision: activeReceipt.providerTimePrecision,
         retrievedAt: activeReceipt.retrievedAt, sourceTimestamp: null} : {}),
       // 买卖两侧都要摊开：以前只给一个净额，用户问"也有流出啊到底谁多"时答不上来
@@ -8071,7 +8100,8 @@ async function scanBigMoneyInner() {
       flow: (() => { try { return src === 'em' ? em.flowBalance(s) : null; } catch { return null; } })(),
       sector: sectorOfStock(s), prob, gapToLimit,
       source, proxy: src !== 'em', fundsProof,
-      turnover: fundsNumber(s.turnover), speed: fundsNumber(s.speed),
+      ...(src==='em'?{candidateFlow:s.candidateFlow}:{}),
+      turnover: fundsNumber(s.turnover), speed: fundsNumber(s.speed), speedEvidence:s.speedEvidence,
       // 位置与板块冷热（2026-09-30 新增）：ctx 由 enrichBigMoney 拿到 K 线后回填，
       // 这里先占位，排序阶段按"无数据=中性 0.7"处理，绝不因为缺 K 线就把票判死。
       ctx: null, bmScore: null,
@@ -8131,17 +8161,20 @@ async function scanBigMoneyInner() {
   // 补「20日新高 / 启动信号 / 大单性质 / 板块冷热」后再落库，保证面板每条卡片都带完整信息
   await enrichHigh20(list);
   requireCurrent();
+  const publishAt=Date.now(),shortlisted=list.length;
+  list=list.filter(row=>{
+    const original=admitted.get(row.code);
+    return original&&baseQuoteEligibility(original,publishAt).screeningEligible&&
+      (source!=='em'||candidateMainFlow(original,publishAt,day,true));
+  });
   if (source === 'ths') {
-    const publishAt = Date.now();
     list = list.filter(row => {
       const original = ths.get(row.code);
       const current = em.readThsActiveObservation?.(row.code, publishAt);
-      return current?.code === row.code && current.retrievedAt === original.retrievedAt &&
-        current.providerUpdatedAt === original.providerUpdatedAt && current.providerTradeDate === original.providerTradeDate &&
-        current.providerTimePrecision === original.providerTimePrecision &&
-        current.netAmt === original.netAmt && current.activePct === original.activePct;
+      return sameActiveObservation(original,current,publishAt);
     });
   }
+  const expiredOrWithdrawn=shortlisted-list.length;
   // ── 加权重排（2026-09-30）────────────────────────────────────────────
   // 旧排序纯看主力净占比 → 大盘权重股天然占比高，「下跌途中护盘单」永远排在「上升通道主线票」前面。
   // 现在名次 = 净占比 × 位置权重 × 板块冷热：接盘0.25/深跌承接0.40/震荡0.60/回踩0.85/趋势加仓1.00，
@@ -8181,8 +8214,13 @@ async function scanBigMoneyInner() {
   const downN = list.filter(x => x.ctx && (x.ctx.flowKind === '下跌途中接盘' || x.ctx.flowKind === '深跌后承接')).length;
   const coldN = list.filter(x => x.heat && x.heat.cold).length;
   const heavyN = list.filter(isHeavy).length;
+  if(cache){
+    cache.publishedAt=publishAt;
+    cache.witnesses=list.map(row=>({quote:admitted.get(row.code),active:source==='ths'?ths.get(row.code):null}));
+  }
   S.bigMoney = {
     time: new Date().toLocaleTimeString('zh-CN'), source, items: list, fundsSupplement,
+    fundsReview:{day,asOf,publishAt,batchStatus:review.summary().batchStatus,flowStatus,shortlisted,expiredOrWithdrawn},
     stat: { down: downN, cold: coldN, heavy: heavyN, total: list.length }
   };
   staleMark('bigMoney', 'fresh');
@@ -9353,14 +9391,8 @@ async function scanBigMoneyPush() {
   const list = await scanBigMoney();
   if (!bigMoneyBatchCurrent(_bmPublished)) return;
   const now = Date.now();
-  const currentFunds = x => {
-    const f = x.fundsProof;
-    return f?.analysisEligible === true && f.code === x.code && f.source === 'eastmoney' &&
-      f.mode === 'vendor-order-size-estimate' && f.unit === 'CNY' && f.analysisValue > 0 &&
-      Number.isSafeInteger(f.quoteAt) && Number.isSafeInteger(f.receivedAt) && f.quoteAt <= f.receivedAt &&
-      f.receivedAt <= now && now - f.quoteAt <= 15000 && f.tradeDate === fundsObservationDay(now);
-  };
-  const recommendable = list.filter(currentFunds);
+  const {currentBigMoneyProof}=require('./src/core/candidate-fund-evidence');
+  const recommendable = list.filter(x=>currentBigMoneyProof(x,now));
   const aged = (x, min) => now - (S.bigMoneyPushed.get(x.code) || 0) > min * 60000;
   // —— A/B 对照实验（方案C，2026-09-29 用户拍板）——
   // A组(🅰️模型组)：沿用现状，按模型概率排序推送（govFilter 内部 prob 降序逐个过闸）。
@@ -16155,7 +16187,7 @@ async function intradayStrongScan(opts = {}) {
       // 只取主板/中小板/创业板（00/60/30），暂不纳入科创/北交（涨跌幅规则差异大、流动性特征不同）
       if (!(c.startsWith('00') || c.startsWith('60') || c.startsWith('30'))) continue;
       const pct = fundsNumber(s.pct);
-      const speed = !session.trading ? fundsNumber(s.speed) :
+      const speed = !session.trading ? require('./src/core/quote-observation-view').providerQuoteEvidence(s,'speed',now)?.value ?? null :
         (baseResearch ? baseProviderQuoteEvidence(s,'speed',now) : nativeSpeedEvidence(s,now))?.value ?? null;
       const turnover = fundsNumber(s.turnover);
       const amount = fundsNumber(s.amount);
@@ -16182,7 +16214,7 @@ async function intradayStrongScan(opts = {}) {
       const pct = fundsNumber(s.pct);
       const turnover = fundsNumber(s.turnover);
       const amount = fundsNumber(s.amount);
-      const useFunds = !session.trading || mainFlowAtTick(s,now);
+      const useFunds = session.trading && mainFlowAtTick(s,now);
       const mainPct = useFunds ? fundsNumber(s.mainPct) : null;
       const mainInflow = useFunds ? fundsNumber(s.mainInflow) : null;
       // The optional funds contribution has its own, tighter expiry. Recheck
@@ -25498,7 +25530,9 @@ function handle(req, res, u, body) {
   }
   // 数据源自检快照（只读，经 /api/diag 暴露；本机 & 已登录设备可见，未登录外网被门禁挡回）
   if (p === '/api/diag') {
-    return json(res, {...buildSelfCheck(em),notificationArchive:{..._pushLogArchiveHealth,
+    return json(res, {...buildSelfCheck(em),focusRuntime:{
+      isolated:process.env.V6_ISOLATED_BOOT_SMOKE==='1',readAt:Date.now()
+    },notificationArchive:{..._pushLogArchiveHealth,
       scope:'original-log-and-dispatch-evidence',receiverDeliveryCertified:false}});
   }
   if (p === '/api/test-push' && req.method === 'POST') {

@@ -251,9 +251,13 @@ function inspectFunds(row,now,maxAge){
  const unitAliases=[row?.fundsUnit,row?.unit].filter(v=>v!=null&&v!=='');
  const unit=unitAliases[0]??null;
  const amountAliases=[row?.mainInflowYuan,row?.netInflowYuan].filter(v=>v!=null);
- const rawAt=row?.fundsSourceTimestamp??row?.sourceTimestamp;
+ // Generic clocks belong to legacy funds-only receipts. On a mixed row
+ // their origin is ambiguous, and an explicit null is evidence of a gap.
+ const carriesQuote=['price','quoteAt','quoteSource','quoteProvider','receivedAt','vendorQuoteAt','quoteTimestamp']
+   .some(key=>Object.hasOwn(row||{},key));
+ const rawAt=carriesQuote||Object.hasOwn(row||{},'fundsSourceTimestamp')?row?.fundsSourceTimestamp:row?.sourceTimestamp;
  const quoteAt=validObservationTime(rawAt)?rawAt:null;
- const rawReceived=row?.fundsRetrievedAt??row?.retrievedAt;
+ const rawReceived=carriesQuote||Object.hasOwn(row||{},'fundsRetrievedAt')?row?.fundsRetrievedAt:row?.retrievedAt;
  const receivedAt=validObservationTime(rawReceived)?rawReceived:null;
  const day=aShareCalendarDate;
  const tradeDate=quoteAt===null?null:day(quoteAt);

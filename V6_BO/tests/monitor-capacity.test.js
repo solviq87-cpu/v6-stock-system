@@ -20,7 +20,10 @@ function monitor(n, respond = requested => requested.map(code => ({ code, price:
     PAPER: { pool: { positions: positions(n) }, pre: { positions: {} } }, monitorCodes: [],
     fastStockWatch: { read: () => watch.map(code => ({ code })) },
     ingestPx(rows) { ingested.push(Array.from(rows, row => row.code)); },
-    em: { async fetchBatchSnapshot(requested) { requests.push(Array.from(requested)); return respond(requested); } }
+    em: { async fetchBatchSnapshot(requested, options) {
+      requests.push(Array.from(requested));
+      return respond(requested, options);
+    } }
   });
   const a = source.indexOf('const observeFastStockMoves =');
   const b = source.indexOf('    const alerts = [];', a);
@@ -142,12 +145,17 @@ test('missing, stale, future and observation-only rows cannot inflate held cover
   assert.equal(h.c.S.loop.monitor.maxHeldQuoteAgeMs, 15000);
 });
 
-test('collection failure exposes zero fresh coverage and a failed snapshot', async () => {
-  const h = monitor(221, () => { throw Error('fixture outage'); });
+test('collection failure preserves the failed held receipt and keeps source conflicts in focus diagnostics', async () => {
+  const h = monitor(221, (_requested, {rejected}) => {
+    rejected.set('600000', 'conflict');
+    throw Error('fixture outage');
+  });
   await assert.rejects(h.run(), /fixture outage/);
   assert.equal(h.c.S.loop.monitor.status, 'fetch-failed');
   assert.equal(h.c.S.loop.monitor.heldFresh, 0);
   assert.equal(h.c.S.loop.monitor.heldUncovered, 221);
+  assert.equal(h.c.S.loop.monitor.heldConflicting, 0);
+  assert.equal(h.c.S.fastStockMoves.cadence.conflict, 1);
 });
 
 test('a deferred stock loses its old funds baseline, even when it returns in the next tick', async () => {
@@ -228,6 +236,46 @@ test('contradictory held quote duplicates cannot inflate original monitor covera
   });
   await h.run();const r=h.c.S.loop.monitor;
   assert.equal(r.heldConflicting,2);assert.equal(r.heldFresh,1);assert.equal(r.heldUncovered,2);assert.equal(r.complete,false);
+});
+
+test('held coverage counts withheld source conflicts once and a newer recovered quote clears them', async () => {
+  const {monitorEvidenceForRuntime} = require('../src/core/monitor-capacity');
+  let recovered = false;
+  const h = monitor(5, (requested, {rejected}) => {
+    const rows = requested.map(code => ({code, price: 10, quoteAt: now - (recovered ? 500 : 1000),
+      receivedAt: now, quoteSource: 'tencent', canTrade: true}));
+    if (recovered) return rows;
+    rejected.set('600000', 'conflict');
+    rejected.set('600001', 'conflict');
+    rejected.set('600002', 'expiredWaiting');
+    rejected.set('000001', 'conflict');
+    rejected.set('000002', 'conflict');
+    return rows.filter(row => ['600001', '600004'].includes(row.code))
+      .map(row => row.code === '600001' ? {...row, sourceConflict: true} : row);
+  });
+  h.c.HD = {
+    reserveFocus: () => ['000002'],
+    async collectFocus(publicCodes, extra, load) {
+      return (await load([...publicCodes, ...extra], extra)).filter(row => publicCodes.includes(row.code));
+    }
+  };
+  await h.run();
+  const first = h.c.S.loop.monitor;
+  assert.equal(first.heldConflicting, 2);
+  assert.equal(first.heldFresh, 1);
+  assert.equal(first.heldUncovered, 4);
+  assert.equal(first.complete, false);
+  const receipt = monitorEvidenceForRuntime(first, h.c.PAPER, now);
+  assert.equal(receipt.conflictingSymbols, 2);
+  assert.equal(receipt.freshSymbols, 1);
+  assert.doesNotMatch(JSON.stringify(receipt), /"000002"|"600000"/);
+
+  recovered = true;
+  await h.run();
+  const next = h.c.S.loop.monitor;
+  assert.equal(next.heldConflicting, 0);
+  assert.equal(next.heldFresh, 5);
+  assert.equal(next.complete, true);
 });
 
 test('runtime uses only original monitor receipts for unchanged holdings and re-ages each original quote', async () => {

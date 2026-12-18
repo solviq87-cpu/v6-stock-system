@@ -29,4 +29,15 @@ function currentThsSnapshot(row,now=Date.now()){
   now-at<=180000&&aShareCalendarDate(at)===aShareCalendarDate(now)&&row.providerTradeDate===aShareCalendarDate(at);
 }
 
-module.exports={parseThsRealhead,thsSnapshotThrough,currentThsSnapshot};
+function validActiveObservation(row,code,at){
+ return row?.code===code&&row.source==='ths'&&row.upstream==='ths'&&
+  row.fundsMethod==='vendor-active-order-estimate'&&row.sourceTimestamp===null&&
+  Number.isFinite(row.netAmt)&&Number.isFinite(row.activePct)&&Math.abs(row.activePct)<=100&&
+  currentThsSnapshot(row,at);
+}
+function sameActiveObservation(original,current,at){
+ return !!original&&validActiveObservation(current,original.code,at)&&
+  ['retrievedAt','providerUpdatedAt','providerTradeDate','providerTimePrecision','netAmt','activePct']
+   .every(k=>current[k]===original[k]);
+}
+module.exports={parseThsRealhead,thsSnapshotThrough,currentThsSnapshot,validActiveObservation,sameActiveObservation};

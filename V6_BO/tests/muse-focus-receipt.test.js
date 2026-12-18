@@ -153,3 +153,31 @@ test('daily guard summaries show real zero separately from absent counts and unr
   assert.equal(value(x,'最近修正或丢弃'),'未记录');
  }
 });
+
+test('focus current period distinguishes receipt checks, last read expiry and disabled collection',async()=>{
+ const timing={eligible:3,outsideSession:0,unverified:0,withoutPrevious:1,reusedReceipt:0,abnormalOrder:0,
+  received5To10:2,sourceRepeated:1,advancedReceived5To10:1,
+  receivedGapMs:{count:2,min:5000,max:10000},sourceAdvanceMs:{count:1,min:5000,max:5000},receiveDelayMs:{count:1,min:0,max:0}};
+ const period={...observation,day:'2026-12-17',readAt:at,window:'afternoon-continuous-window',timing,
+  latest:{requested:5,auditable:3,eligible15s:1},receiptDelayMs:{count:3,min:0,max:3000}};
+ const show=async(p,isolated=false)=>source(await render({eastmoney:{...observation,currentSession:p}},
+  {focusRuntime:{isolated,readAt:at}}),'eastmoney');
+ const live=await show(period);
+ assert.equal(value(live,'最近一批时效覆盖'),'20%');
+ assert.equal(value(live,'15 秒时窗覆盖'),'30%');
+ assert.equal(value(live,'本时段接收延迟'),'0–3,000 毫秒');
+ assert.equal(value(live,'5–10 秒内且源时间推进'),'1');
+ const offline=await show(null,true);
+ assert.match(offline,/隔离预览已关闭定时采集/);assert.doesNotMatch(offline,/最近一批时效覆盖/);
+ assert.match(await show(null),/未确认连续竞价时段/);
+ assert.match(await show({...period,latest:null}),/没有可核对的最新批次/);
+ for(const auditable of [0,3]){
+  const html=await show({...period,latest:{requested:5,auditable,eligible15s:0}});
+  assert.equal(value(html,'最近一批时效覆盖'),auditable?'0%':'未知');
+ }
+ for(const patch of [{day:'2026-12-16'},{readAt:at+1},{window:'morning-continuous-window'},
+  {latest:{requested:3,auditable:0,eligible15s:1}},{receiptDelayMs:{count:3,min:0,max:15001}}]){
+  const invalid=await show({...period,...patch});
+  assert.match(invalid,/本时段时点或股次不一致/);assert.doesNotMatch(invalid,/最近一批时效覆盖/);
+ }
+});

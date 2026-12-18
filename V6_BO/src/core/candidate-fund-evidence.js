@@ -90,4 +90,14 @@ function createCandidateFundReview({day,asOf,eligible=[],batch,calendarFile}){
  }
  return {review,scoringRow,summary:()=>({day,batchStatus,batchTotals:totals,statusCounts:{...counts}})};
 }
-module.exports={createCandidateFundReview,candidateMainFlow};
+// Recheck the frozen pair before reserving and again at each queued send.
+// Advancing the price or refreshing a receipt cannot extend the signal.
+function currentBigMoneyProof(row,now){
+ const f=row?.fundsProof;
+ return f?.analysisEligible===true&&f.code===row.code&&f.source==='eastmoney'&&
+   f.mode==='vendor-order-size-estimate'&&f.unit==='CNY'&&Number.isFinite(f.analysisValue)&&f.analysisValue>0&&
+   Number.isSafeInteger(f.quoteAt)&&f.quoteAt>0&&f.quoteAt===row.quoteAt&&Number.isSafeInteger(f.receivedAt)&&
+   f.quoteAt<=f.receivedAt&&f.receivedAt<=now&&now-f.quoteAt<=require('./quote-observation-view').QUOTE_NOTIFY_MAX_AGE_MS&&
+   f.tradeDate===aShareCalendarDate(now)&&f.tradeDate===aShareCalendarDate(f.quoteAt);
+}
+module.exports={createCandidateFundReview,candidateMainFlow,currentBigMoneyProof};
