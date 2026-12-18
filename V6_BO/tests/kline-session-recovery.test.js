@@ -67,7 +67,7 @@ function replicaHarness(){
  let calls=0,stored=null,reply=remote,writeOK=true;
  const flights=new Map();
  c.latestTradeDate=()=>day;
- c.isTradeDay=()=>true;
+ c.isTradeDay=date=>![0,6].includes(date.getDay());
  c.S.config={syncUpstream:{enabled:true,url:'isolated',token:'fixture'}};
  c.S.klines.clear();
  c.require=require('node:module').createRequire(require.resolve('../server.js'));
@@ -83,8 +83,8 @@ function replicaHarness(){
  c.fs.readFileSync=()=>{if(stored)return JSON.stringify(stored);throw Error('no disk');};
  c.fs.statSync=()=>({mtimeMs:c.Date.now()});
  c.atomicWrite=(_path,bytes)=>{if(!writeOK)return false;stored=JSON.parse(bytes);return true;};
- vm.runInContext("const _pullKline={busy:false,lastOkAtByCode:{}};const KL_SYNC_REFRESH_MS=120000;\n"+
-  ['detailWithin','detailBars','pullKlineDownstream'].map(fn).join('\n'),c);
+ const syncState=source.slice(source.indexOf('const _pullKline ='),source.indexOf('async function pullKlineDownstream('));
+ vm.runInContext(syncState+['measureSession','detailWithin','detailBars','pullKlineDownstream'].map(fn).join('\n'),c);
  return {h,c,code,snapshot,remote,request:()=>c.detailBars(code),pull:()=>c.pullKlineDownstream(code),
   remoteCalls:()=>calls,stored:()=>stored,setDisk:value=>{stored=value;},setReply:value=>{reply=value;},failWrite:()=>{writeOK=false;}};
 }
@@ -140,6 +140,46 @@ test('replica pulls preserve a newer or longer disk receipt and avoid a memory-o
  }
  const f=replicaHarness();f.failWrite();await f.pull();
  assert.equal(f.stored(),null);assert.equal(f.c.S.klines.has(f.code),false);
+});
+
+test('a longer withdrawn receipt in memory and on disk cannot block a usable replica refresh',async()=>{
+ for(const withdraw of [snapshot=>{snapshot.withdrawn=true;},snapshot=>{snapshot.rows[0].withdrawn=true;}]){
+  const f=replicaHarness(),old=structuredClone(f.snapshot);
+  old.rows.unshift({...old.rows[0],date:'2026-01-05'});withdraw(old);
+  f.c.S.klines.set(f.code,old);f.setDisk(old);
+  const result=await f.request();
+  assert.equal(f.stored().rows.length,f.snapshot.rows.length);
+  assert.equal(result.history.withdrawn,undefined);
+  assert.ok(result.rows.every(row=>!row.withdrawn));
+  assert.equal(f.remoteCalls(),1);assert.equal(f.h.calls(),0);
+ }
+});
+
+test('a rejected replica receipt cools down for 15 seconds and success keeps the original 120 seconds',async()=>{
+ const f=replicaHarness();f.h.fail(true);
+ f.setReply({...f.remote,withdrawn:true});
+ await f.request();await f.request();
+ f.h.at('2026-12-12T12:00:14.999');
+ await f.request();assert.equal(f.remoteCalls(),1);assert.equal(f.stored(),null);
+ f.setReply(f.remote);f.h.at('2026-12-12T12:00:15');
+ await f.request();assert.equal(f.remoteCalls(),2);
+ assert.equal(f.stored().receivedAt,f.snapshot.receivedAt);
+ f.h.at('2026-12-12T12:02:14.999');await f.pull();assert.equal(f.remoteCalls(),2);
+ f.h.at('2026-12-12T12:02:15');await f.pull();assert.equal(f.remoteCalls(),3);
+});
+
+test('replica persistence rejects a peer receipt that labels a calendar closure as usable',async()=>{
+ for(const knownClosure of ['2026-12-05','2026-12-10']){
+  const f=replicaHarness(),remote=structuredClone(f.remote),isTradeDay=f.c.isTradeDay;
+  const closedAt=Date.parse(knownClosure+'T12:00:00');
+  f.c.isTradeDay=date=>isTradeDay(date)&&date.getTime()!==closedAt;
+  if(knownClosure==='2026-12-05'){
+   remote.rows.push({...remote.rows.at(-1),date:knownClosure});remote.rows.sort((a,b)=>a.date.localeCompare(b.date));
+   remote.n=remote.rows.length;
+  }
+  f.setReply(remote);await f.pull();
+  assert.equal(f.stored(),null);assert.equal(f.c.S.klines.has(f.code),false);
+ }
 });
 
 test('an exclusive earlier cursor reuses a qualified historical prefix without refreshing the current day',async()=>{

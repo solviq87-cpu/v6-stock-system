@@ -570,3 +570,13 @@ test('late same-tick field repair refreshes the evaluation only with the origina
   assert.equal(r.speedCoverage.byField.speed.supplemented,Number(valid));
  }
 });
+
+test('same-record turnover and volume audit separates an out-of-range amount from a missing field or a price veto',()=>{
+ const {speedCoverage}=require('../src/core/market-batch-evidence');
+ const rows=[100000,100001,null].map((amount,i)=>quote('60000'+i,{high:10,low:10,amount,amountUnit:'CNY',amountMethod:'reported'}));
+ const codes=new Set(rows.map(r=>r.code));
+ const r=speedCoverage(new Map(rows.map(x=>[x.code,x])),{codes,day:'2026-11-16'},at);
+ assert.deepEqual(r.amountRange,{within:1,review:1,unknown:1});
+ assert.equal(r.byField.amount.valid,2);assert.equal(r.byField.amount.usable,1);
+ assert.equal(r.byField.price.usable,3);
+});

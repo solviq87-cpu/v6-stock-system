@@ -782,3 +782,38 @@ test('sparse repeated monitor receipts recover only verified native observations
   assert(!got[0]?.fieldEvidence?.fiveMinuteChangePct);
  }
 });
+
+test('a single late supplier correction can retract a retained endpoint but never enters observations',async()=>{
+ const code='000001',codes=[code],priceBasis='unadjusted';
+ for(const quoteSource of ['eastmoney','tencent'])for(const elapsed of [60000,300000])for(const contradicts of [true,false]){
+  const now=start+elapsed,conflictTicks=[];
+  const observe=require('../src/core/fast-stock-moves').createFastStockMoves();
+  observe(codes,[quote(code,start,{quoteSource,priceBasis})],start+100);
+  const correction=contradicts?12:10;
+  const h=harness({now,primary:async()=>quoteSource==='tencent'?[]:[
+    quote(code,now,{price:11,priceBasis}),quote(code,start,{receivedAt:now,price:correction,priceBasis})],
+   rawTx:()=>Buffer.from([wire(code,now,{3:11}),wire(code,start,{3:correction})].join('\n'))});
+  const rows=await h.api.fetchBatchSnapshot(codes,{monitor:true,conflictTicks,disputesEndpoint:observe.disputesEndpoint});
+  assert.equal(rows.length,1);assert.equal(rows[0].quoteAt,now);
+  assert.deepEqual(plain(conflictTicks),contradicts?[{code,quoteAt:start,quoteSource}]:[]);
+  const result=observe(codes,rows,now,{conflictTicks});
+  assert.equal(result.observed,1);
+  const values=elapsed===60000?result.minuteSpeeds:result.fiveMinuteReturns;
+  assert.equal(values.length,contradicts?0:1,quoteSource+' '+elapsed);
+  assert.equal(JSON.stringify(result).includes('disputesEndpoint'),false);
+ }
+});
+
+test('a conflicting retained tick cannot be re-admitted by another supplier at that same time',async()=>{
+ const code='000001',codes=[code],priceBasis='unadjusted';
+ for(const advances of [false,true]){
+  const observe=require('../src/core/fast-stock-moves').createFastStockMoves();
+  observe(codes,[quote(code,start,{priceBasis})],start+100);
+  const h=harness({now:start+2000,primary:async()=>[quote(code,start,{price:11,priceBasis})],
+    secondary:async()=>[quote(code,start+(advances?1000:0),{price:11,quoteSource:'tencent',priceBasis})]});
+  const conflictTicks=[];
+  const rows=await h.api.fetchBatchSnapshot(codes,{monitor:true,conflictTicks,disputesEndpoint:observe.disputesEndpoint});
+  assert.equal(rows.length,advances?1:0);
+  assert.deepEqual(plain(conflictTicks),[{code,quoteAt:start,quoteSource:'eastmoney'}]);
+ }
+});

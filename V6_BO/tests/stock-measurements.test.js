@@ -457,3 +457,16 @@ test('stock detail isolates same-instant native speed, volume ratio and five-min
   assert.deepEqual(review.conflictFields,['speed','volumeRatio','fiveMinuteChangePct']);
  }
 });
+
+test('reported turnover range review keeps source evidence, quarantines ratios and never reconstructs a replacement',()=>{
+ const band={high:10.2,low:10.2};
+ const exact=observe(band);
+ assert.equal(exact.amountRangeStatus,'within');
+ for(const amount of [152999.99,153000.01]){
+  const x=observe({...band,amount});
+  assert.equal(x.amountRangeStatus,'review');assert.equal(x.amountYuan,amount);
+  assert.equal(x.volumeStats.amountMultiple,null);
+ }
+ for(const patch of [{volumeUnit:null},{amountMethod:null},{priceBasis:'qfq'},{amount:null},{volume:0,amount:0},{high:10.1}])
+  assert.equal(observe({...band,...patch}).amountRangeStatus,'unknown');
+});

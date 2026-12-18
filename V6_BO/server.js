@@ -7336,7 +7336,10 @@ async function tick() {
     const rejected=new Map(),conflictTicks=[];
     let snaps;
     try { snaps = await trace.async('market.snapshot',async span=>{
-      const load=(symbols,privateOnly)=>em.fetchBatchSnapshot(symbols,{monitor:true,rejected,conflictTicks,privateOnly});
+      const visibleCodes=new Set(codes);
+      const disputesEndpoint=row=>visibleCodes.has(row.code)&&
+        (observeFastStockMoves.disputesEndpoint(row)||observeMarketFastStockMoves.disputesEndpoint(row));
+      const load=(symbols,privateOnly)=>em.fetchBatchSnapshot(symbols,{monitor:true,rejected,conflictTicks,privateOnly,disputesEndpoint});
       try {
         const rows=owner?await owner.collectFocus(codes,personal,load):await load(codes,[]);
         if(!Array.isArray(rows)||!rows.length)span.mark('unknown','SOURCE_UNAVAILABLE');
@@ -8167,7 +8170,8 @@ function isMarketOpenNow() {
   return (hm >= 9 * 60 + 15 && hm <= 11 * 60 + 30) || (hm >= 13 * 60 && hm <= 15 * 60 + 10);
 }
 // One calendar and one immutable receipt for all read-only views of a stock.
-function measureSession(day) { return isTradeDay(new Date(day+'T12:00:00+08:00')); }
+// isTradeDay reads local calendar fields, so pass the label as local noon.
+function measureSession(day) { return isTradeDay(new Date(day+'T12:00:00')); }
 async function detailWithin(work,ms) {
   let timer;
   try {
@@ -8188,7 +8192,7 @@ async function detailBars(code, historyCursor='') {
     const edge=rows.findIndex(r=>r.date.replaceAll('-','')>=historyCursor);
     if(edge>0&&history.adjust==='qfq'){
       const q=require('./src/core/quote-observation-view').klineObservation(history,rows.slice(0,edge),
-        {...receipt.meta,now:Date.now(),expectedCode:code});
+        {...receipt.meta,now:Date.now(),expectedCode:code,session:measureSession});
       if(q.learningEligible&&q.securityIdentity==='matched'&&q.dailyBarFinalityUsable)
         return {rows,meta:receipt.meta,history};
     }
@@ -8203,7 +8207,7 @@ async function detailBars(code, historyCursor='') {
         const history={...snapshot,rows:cached},observedAt=history.receivedAt;
         if(history.src&&history.adjust==='qfq'&&dailySecurityIdentity(history,code)==='matched'&&
            dailyKlineMetadataValid(history,{expectedBasis:'qfq'})&&dailyProviderRowsValid(cached,Date.now())&&
-           [history,...cached].every(bar=>dailyEvidenceAvailable(bar,observedAt)))
+           cached.every(bar=>measureSession(bar.date))&&[history,...cached].every(bar=>dailyEvidenceAvailable(bar,observedAt)))
           return {rows:cached,meta:receipt.meta,history};
       }
       try{await pullKlineDownstream(code);}catch{}
@@ -10069,8 +10073,9 @@ async function pullPaperDownstream() {
 // 与 pullPaperDownstream 同源口径：持仓/模拟盘已确立"线上为唯一权威、副本只搬展示"，
 // 日K 也走同一思路 —— 副本不维护一份会和线上分叉的行情缓存，打开面板时向线上拉一次权威日K
 // （busy 防重入 + 按票节流 + 失败静默沿用本地缓存，绝不拿"判不出"当"已同步"）。
-const _pullKline = { busy: false, lastOkAt: 0, lastErr: '', lastTryAt: 0, lastOkAtByCode: {} };
+const _pullKline = { busy: false, lastOkAt: 0, lastErr: '', lastTryAt: 0, lastOkAtByCode: {}, failedAtByCode: new Map() };
 const KL_SYNC_REFRESH_MS = 120000; // 同票 2 分钟内不重复拉（线上的日K 本就按上游懒缓存，2 分钟足够贴齐）
+const KL_SYNC_RETRY_MS = 15000;
 async function pullKlineDownstream(code) {
   if (!isReplica()) return;                       // 线上是终点，不向自己回拉（防回环）
   const sc = (S.config && S.config.syncUpstream) || {};
@@ -10080,6 +10085,8 @@ async function pullKlineDownstream(code) {
   const now = Date.now();
   if (_pullKline.busy) return;                    // 防重入
   if (now - (_pullKline.lastOkAtByCode[c] || 0) < KL_SYNC_REFRESH_MS) return; // 按票节流
+  const failedAt=_pullKline.failedAtByCode.get(c);
+  if(failedAt!=null&&now-failedAt<KL_SYNC_RETRY_MS)return;
   _pullKline.busy = true; _pullKline.lastTryAt = now;
   try {
     const r = await _syncGet('/api/kline?code=' + encodeURIComponent(c) + '&n=240');
@@ -10096,16 +10103,19 @@ async function pullKlineDownstream(code) {
        [x.code,x.symbol].every(id=>id==null||id===c)))throw Error('线上日K回执身份、口径或证据状态不符');
     const k={code:r.code,name:r.name||stockNameOf(c),rows,asOf:last,src:q.source,period:r.period,
       adjust:q.priceBasis,frequency:q.frequency,receivedAt:q.receivedAt,amountUnit:q.amountUnit,amountMethod:q.amountMethod};
-    if(dailySecurityIdentity(k,c)!=='matched'||!dailyProviderRowsValid(rows,checkedAt)||
+    if(dailySecurityIdentity(k,c)!=='matched'||!dailyProviderRowsValid(rows,checkedAt)||!rows.every(bar=>measureSession(bar.date))||
        !dailyKlineResearchEvidenceValid(k,{observedAt:q.receivedAt,now:checkedAt}))
       throw Error('线上日K身份、时点或日期无法核对');
     const cf=path.join(KLINE_CACHE,c+'.json');
     let disk;
     try{disk=JSON.parse(fs.readFileSync(cf,'utf8'));}catch{}
+    const {marketEvidenceAdverse}=require('./src/core/market-evidence-quality');
     const preservesLocal=[S.klines.get(c),disk].some(prior=>{
       if(!prior||dailySecurityIdentity(prior,c)==='conflict'||!dailyKlineMetadataValid(prior,{expectedBasis:'qfq'})||
          !dailyProviderRowsValid(prior.rows,checkedAt)||prior.receivedAt!=null&&
          (!Number.isSafeInteger(prior.receivedAt)||prior.receivedAt<=0||prior.receivedAt>checkedAt))return false;
+      const validEvidence=bar=>prior.receivedAt==null?!marketEvidenceAdverse(bar):dailyEvidenceAvailable(bar,prior.receivedAt);
+      if(!validEvidence(prior)||!prior.rows.every(bar=>measureSession(bar.date)&&validEvidence(bar)))return false;
       const day=klineLastDate(prior.rows);
       return day>last||prior.rows.length>rows.length||day===last&&prior.receivedAt>=q.receivedAt;
     });
@@ -10117,8 +10127,13 @@ async function pullKlineDownstream(code) {
       if(!atomicWrite(cf,JSON.stringify(k),e=>_klineWriteErr(c,e)))throw Error('线上日K保存失败');
       klineSet(c,k);
     }
+    _pullKline.failedAtByCode.delete(c);
     _pullKline.lastOkAt = now; _pullKline.lastOkAtByCode[c] = now; _pullKline.lastErr = '';
   } catch (e) {
+    const failures=_pullKline.failedAtByCode;
+    failures.delete(c);
+    failures.set(c,Date.now());
+    if(failures.size>1500)failures.delete(failures.keys().next().value);
     _pullKline.lastErr = String((e && e.message) || e);
     _syncLog('pullKline', '[sync↓] 回拉线上日K失败（本机沿用本地缓存）: ' + _pullKline.lastErr, true);
   } finally { _pullKline.busy = false; }
@@ -26137,7 +26152,7 @@ function handle(req, res, u, body) {
           series, { n: u.searchParams.get('n'), end: cursor }
         );
         const dataQuality=require('./src/core/quote-observation-view').klineObservation(
-          history,cursor?rows.filter(row=>row.date.replaceAll('-','')<cursor):rows,{...meta,now:Date.now(),expectedCode:code});
+          history,cursor?rows.filter(row=>row.date.replaceAll('-','')<cursor):rows,{...meta,now:Date.now(),expectedCode:code,session:measureSession});
         json(res, {
           ok: true, code, name: stockNameOf(code), ...page,...metrics,
           ...(!cursor&&period==='day'?{currentQuote:detailQuote(code,history,Date.now())}:{}),
@@ -26272,7 +26287,7 @@ function handle(req, res, u, body) {
         fourteenReview:{status:'unavailable',reason,retrospective:true,canTrain:false,canTrade:false,canNotify:false}};
     }
     const tail = rows.slice(-60);
-    const ma = klineMaOf(tail);
+    const ma = klineMaOf(tail),maCalculatedAt=Date.now();
     const mk = canPaper ? klineMarksOf(code, tail, true) : klineMarksOf(code, tail);
     let flowRec = null;
     const barDay = String(tail.at(-1).date).replace(/-/g, '');
@@ -26284,6 +26299,7 @@ function handle(req, res, u, body) {
     const out = {
       ok: true, code, name: stockNameOf(code),currentQuote,...(review.status?{quoteReview:review}:{}),
       ...(currentQuote||require('./src/core/stock-measurements').analysisBarPrice(code,history,Date.now())),
+      maCalculatedAt,historyPriceBasis:history.adjust==='qfq'?'qfq':null,
       historyThrough:tail.at(-1).date,historySource:history.src??null,historyReceivedAt:history.receivedAt??null,
       asOf: tail[tail.length - 1].date,
       ma: { ma5: ma.ma5[ma.ma5.length - 1], ma10: ma.ma10[ma.ma10.length - 1], ma20: ma.ma20[ma.ma20.length - 1], ma60:ma.ma60.at(-1) },

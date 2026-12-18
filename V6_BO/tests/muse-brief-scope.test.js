@@ -926,6 +926,38 @@ test('C38 and C06 keep the five-minute calculation distinct and bound to the sam
  }
 });
 
+test('C38 and C06 retain only the exact morning close endpoint as historical evidence',()=>{
+ const day='2026-12-17',code='000001',close=Date.parse(day+'T11:30:00+08:00');
+ const afternoonClose=Date.parse(day+'T15:00:00+08:00');
+ const auction=Date.parse(day+'T14:57:00+08:00');
+ const read=batchReceiptReadout(null).minuteSpeedReadout;
+ for(const [windowMs,kind,key] of [[60000,'computed-60s','minuteSpeeds'],[300000,'computed-300s','fiveMinuteReturns']]){
+  const render=(quoteAt,patch={},now=quoteAt+1000,activeCode=code,marketDay=day)=>{
+   const baseAt=quoteAt-windowMs;
+   const row={code,kind,windowMs,baseAt,basePrice:10,baseReceivedAt:baseAt+100,quoteAt,price:10,
+    receivedAt:quoteAt+200,computedAt:quoteAt+999,value:0,source:'tencent',unit:'percent',priceBasis:'unadjusted',
+    baseRecordId:'first',recordId:'last',canTrade:false,canNotify:false,...patch};
+   return read({marketClock:{day:marketDay,trading:true},fastStockMoves:{[key]:[row]}},activeCode,now);
+  };
+  const closed=render(close);
+  assert.match(closed,/000001 · 0% · <span>历史观察 · 非实时/);
+  matchReceipt(closed,'末端报价时点',day+' 11:30:00.000');
+  matchReceipt(closed,'计算时间',day+' 11:30:00.999');
+  assert.doesNotMatch(closed,/data-minute-speed-expiry|原时点观察/);
+  for(const t of [close+1,auction,afternoonClose])assert.doesNotMatch(render(t),/000001 ·/);
+  for(const patch of [{computedAt:close+1000},{receivedAt:close+1000,computedAt:close+1000},
+   {receivedAt:close-1},{computedAt:close+100},{baseReceivedAt:close-windowMs+15001},
+   {recordId:'first'},{source:''},{priceBasis:'qfq'},{canNotify:true}]){
+   assert.doesNotMatch(render(close,patch),/000001 ·/);
+  }
+  assert.doesNotMatch(render(close,{},close+1000,'600001'),/000001 ·/);
+  assert.doesNotMatch(render(close,{},close+1000,code,'2026-12-18'),/000001 ·/);
+  const opening=render(close-2000,{},close-1000);
+  assert.match(opening,new RegExp('data-minute-speed-expiry="'+close+'"'));
+  assert.match(render(close-2000,{},close),/历史观察 · 非实时/);
+ }
+});
+
 test('a next-day display exposes only aligned historical rule inputs with no whole-stock verdict',()=>{
  const day='2026-12-17',time=Date.parse(day+'T15:30:00+08:00'),later=Date.parse('2026-12-18T10:00:00+08:00');
  const code='000586',q={code,tradeDate:'2026-12-18',quoteAt:later,receivedAt:later+100,quoteRecordId:'today'};
@@ -944,4 +976,20 @@ test('a next-day display exposes only aligned historical rule inputs with no who
   assert.equal(show(x),'缺收盘报价');
  }
  assert.equal(show({},{currentQuote:{...q,receivedAt:later+1500}}),'缺收盘报价');
+});
+
+test('C06 shows the actual readonly receipt separately from flow status without echoing private or untrusted data',()=>{
+ const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+ const scope={card:(a,b,html)=>html,text:String,stamp:String,dateOf:v=>v,num:String,kv:()=>'',state:{sessionRole:'view'}};
+ vm.runInNewContext(ui.slice(ui.indexOf('function analysisPanel('),ui.indexOf('let focusTurn=')),scope);
+ const reason='模拟盘成交层属私密数据，只读（观看）权限不可查看',day='2026-12-17';
+ const d={brief:{date:day},asOf:day,historyThrough:day,paperHidden:reason,flowWhy:'历史日线不混用当前资金流'};
+ const html=scope.analysisPanel(d);
+ assert.ok(html.includes(reason)&&html.includes(d.flowWhy)&&html.includes('算术平均'));
+ for(const data of [{...d,paper:['PRIVATE']},{...d,paperHidden:'PRIVATE'},{...d,paperHidden:null}]){
+  const fallback=scope.analysisPanel(data);
+  assert.ok(fallback.includes('回执待核对')&&!fallback.includes('PRIVATE'));
+ }
+ scope.state.sessionRole='edit';
+ assert.doesNotMatch(scope.analysisPanel({...d,paper:['PRIVATE']}),/PRIVATE|data-paper-visibility/);
 });

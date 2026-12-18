@@ -1,5 +1,5 @@
 'use strict';
-const {aShareCalendarDate,assessDailyBarFinality,MAX_MARKET_INSTANT}=require('./a-share-calendar');
+const {aShareCalendarDate,assessDailyBarFinality,isAShareCalendarDate,MAX_MARKET_INSTANT}=require('./a-share-calendar');
 const QUOTE_NOTIFY_MAX_AGE_MS=15000; // Existing quote-use window; scheduling must not outlive it.
 const validObservationTime=v=>Number.isSafeInteger(v)&&v>0&&v<=MAX_MARKET_INSTANT;
 // Omitted legacy flags remain unknown. Explicit malformed declarations must
@@ -283,7 +283,7 @@ function fundsObservationView(row,now=Date.now()){
    missingReason,analysisValue:analysisMissingReason===null?value:null,analysisEligible:analysisMissingReason===null,analysisMissingReason,
    canTrade:false,canNotify:false,verifiedLive:false};
 }
-function klineObservation(snapshot,rows,{expectedCode,targetDate='',cacheLayer='unknown',cacheAt=null,lastAttemptAt=null,now=Date.now()}={}){
+function klineObservation(snapshot,rows,{expectedCode,targetDate='',cacheLayer='unknown',cacheAt=null,lastAttemptAt=null,now=Date.now(),session}={}){
  if(!validObservationTime(now))throw Error('K线视图时钟无效');
  const last=Array.isArray(rows)&&rows.length?rows[rows.length-1]:null;
  const rawDate=typeof last?.date==='string'?last.date:null;
@@ -297,19 +297,23 @@ function klineObservation(snapshot,rows,{expectedCode,targetDate='',cacheLayer='
  const securityIdentity=dailySecurityIdentity(snapshot,expectedCode,rows);
  const metadataValid=dailyKlineMetadataValid(snapshot,{rows});
  const tailMetadata=Array.isArray(snapshot?.rows)&&snapshot.rows.at(-1)?.date!==date?{}:snapshot;
- const settled=!!(finality?.usable&&dailyEvidenceAvailable(snapshot,receivedAt)&&dailyKlineResearchEvidenceValid(tailMetadata,{rows:[last],observedAt:receivedAt,now}));
- const learningEligible=!!(securityIdentity==='matched'&&settled&&metadataValid&&source&&snapshot?.adjust==='qfq'&&!future&&
+ const tradingDate=day=>isAShareCalendarDate(day)&&![0,6].includes(new Date(day+'T00:00:00Z').getUTCDay())&&
+   (!session||session(day)===true);
+ const tailTradingDate=tradingDate(date);
+ const nonSession=Array.isArray(rows)&&rows.some(row=>isAShareCalendarDate(row?.date)&&!tradingDate(row.date));
+ const settled=!!(finality?.usable&&tailTradingDate&&dailyEvidenceAvailable(snapshot,receivedAt)&&dailyKlineResearchEvidenceValid(tailMetadata,{rows:[last],observedAt:receivedAt,now}));
+ const learningEligible=!!(securityIdentity==='matched'&&settled&&!nonSession&&metadataValid&&source&&snapshot?.adjust==='qfq'&&!future&&
    dailyProviderRowsValid(rows,now)&&rows.every(row=>{
     const m=dailyMeasureFields(row,snapshot);
     return !['invalid','conflict'].includes(m.volumeStatus)&&!['invalid','conflict','unverified-zero'].includes(m.amountStatus);
    })&&dailyKlineResearchEvidenceValid(tailMetadata,{rows,observedAt:receivedAt,now})&&
    [snapshot,...rows].every(r=>!['fixture','simulated','mock','synthetic','sourceConflict','quoteSourceConflict','withdrawn','invalidated','retracted'].some(k=>r[k]===true)));
- const missingReason=!last?'missing-bars':!source?'missing-source':!date?'missing-bar-date':future?'future-bar-date':receivedAt>now?'future-received-time':targetDate&&date<targetDate?'source-behind-target':null;
+ const missingReason=!last?'missing-bars':!source?'missing-source':!date?'missing-bar-date':future?'future-bar-date':receivedAt>now?'future-received-time':nonSession?'non-trading-session':targetDate&&date<targetDate?'source-behind-target':null;
  return {source,securityIdentity,quoteAt:null,receivedAt,tradeDate:date,mode:'historical-bars',frequency:'1d',
    priceBasis:snapshot?.adjust||snapshot?.adjustment||snapshot?.priceBasis||'unverified',cacheLayer,
    ...(metadataValid&&snapshot?.amountUnit==='CNY'&&['reported','close-times-volume-estimate'].includes(snapshot?.amountMethod)?
      {amountUnit:'CNY',amountMethod:snapshot.amountMethod}:{}),
-   dailyFinality:finality?.status??'unknown',dailyBarFinalityUsable:settled,learningEligible,
+   dailyFinality:date&&!future&&!tailTradingDate?'non-trading-session':finality?.status??'unknown',dailyBarFinalityUsable:settled,learningEligible,
    cacheAt:Number.isFinite(cacheAt)&&cacheAt>0?cacheAt:null,lastAttemptAt:Number.isFinite(lastAttemptAt)&&lastAttemptAt>0?lastAttemptAt:null,targetDate:targetDate||null,
    freshness:!last||!source||!date?'unknown':future||receivedAt>now?'future':targetDate&&date<targetDate?'source-lagging':'dated-bars',missingReason,
    canTrade:false,canNotify:false,verifiedLive:false};

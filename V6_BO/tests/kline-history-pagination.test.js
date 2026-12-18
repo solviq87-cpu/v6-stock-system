@@ -1,11 +1,29 @@
 'use strict';
+
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {paginateKlineRows}=require('../src/core/kline-read-pagination');
+const {klineObservation}=require('../src/core/quote-observation-view');
 const periods=require('../public/assets/picks-periods');
 const root=path.join(__dirname,'..');
 const server=fs.readFileSync(path.join(root,'server.js'),'utf8');
 const client=fs.readFileSync(path.join(root,'public/assets/picks-three-k.js'),'utf8');
+
+test('historical K-line observations keep closed sessions readable without granting learning eligibility',()=>{
+ const code='600000',now=Date.parse('2026-12-12T15:30:00+08:00'),receivedAt=now-86400000;
+ const row=date=>({date,open:10,high:11,low:9,close:10,volume:100,volumeUnit:'lots'});
+ const snapshot={code,src:'em',adjust:'qfq',receivedAt};
+ const quality=(days,session)=>klineObservation(snapshot,days.map(row),{expectedCode:code,now,session});
+ assert.equal(quality(['2026-12-09','2026-12-11']).learningEligible,true);
+ for(const invalid of [quality(['2026-12-05','2026-12-11']),
+  quality(['2026-12-09','2026-12-11'],day=>day!=='2026-12-09')]){
+  assert.equal(invalid.tradeDate,'2026-12-11');assert.equal(invalid.mode,'historical-bars');
+  assert.equal(invalid.missingReason,'non-trading-session');assert.equal(invalid.learningEligible,false);
+ }
+ const tail=quality(['2026-12-11'],()=>false);
+ assert.equal(tail.dailyFinality,'non-trading-session');assert.equal(tail.dailyBarFinalityUsable,false);
+});
+
 function days(n){
  const rows=[];
  for(let i=0;i<n;i++){

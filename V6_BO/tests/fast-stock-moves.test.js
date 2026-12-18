@@ -293,3 +293,25 @@ test('no synthetic five-minute pair on source/phase gaps, missed endpoints, conf
  const observe=createFastStockMoves();
  for(const t of [at('11:25:05'),at('11:30:05')])assert.deepEqual(observe(codes,[row(t,100,{priceBasis:'unadjusted'})],t+500).fiveMinuteReturns,[]);
 });
+
+test('a late packet can only challenge a retained quote in its original identity, session and basis',()=>{
+ const observe=createFastStockMoves(),priceBasis='unadjusted';
+ observe(codes,[row(base,100,{priceBasis})],base+500);
+ const old=row(base,105,{priceBasis,receivedAt:base+300000,quoteFreshness:'stale',canTrade:false});
+ for(const changes of [{code:'000858'},{quoteSource:'eastmoney'},{priceBasis:'qfq'},{tradeDate:'2026-11-19'},
+   {receivedAt:base+86400000},{mock:true},{price:100},{price:0},{quoteAt:base+1}]){
+  assert.equal(observe.disputesEndpoint({...old,...changes}),false);
+ }
+ assert.equal(observe.disputesEndpoint(old),true);
+});
+
+test('morning close accepts only the exact final source clock in its own second for retrospective intervals',()=>{
+ const close=at('11:30:00'),priceBasis='unadjusted';
+ for(const [source,delay,valid] of [[0,999,true],[1,400,false],[0,1000,false],[-500,600,false],[-800,500,true]]){
+  const observe=createFastStockMoves(),end=close+source;
+  observe(codes,[row(end-300000,100,{priceBasis})],end-300000+500);
+  const [pair]=observe(codes,[row(end,110,{priceBasis})],end+delay).fiveMinuteReturns;
+  assert.equal(!!pair,valid);
+  if(pair)assert.equal(pair.canNotify||pair.canTrade,false);
+ }
+});

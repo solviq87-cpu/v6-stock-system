@@ -133,7 +133,8 @@ test('sealed candidates retain identity-bound metadata and mismatched or future 
  assert.equal(c.learningSignalExtra(row).governanceEvidence,undefined,'sealed candidates also lose stale allowed metadata on missing score');
 });
 
-test('real tick archives its later reservation before enqueue while keeping the original trigger time',async t=>{
+for(const timed of [false,true])test(timed?'real tick archives its later reservation before enqueue while keeping the original trigger time':
+ 'missing original funds times cannot open that same enqueue path even with timely price and receipt clocks',async t=>{
  const {c,dir}=context(t,{advanceOnReset:5,advanceOnSave:5});
  const news=require('../src/core/news-evidence-journal'),newsRoot=path.join(dir,'news-evidence');
  c.process.env.V6_NEWS_EVIDENCE_DIR=newsRoot;
@@ -148,7 +149,7 @@ test('real tick archives its later reservation before enqueue while keeping the 
   later=news.appendBatch(newsRoot,[{...original,sourceRevisionId:'two',kind:'revised',supersedes:before.eventHash,
    title:'审核期间收到修订',body:'较晚正文',receivedAt:at+6,revisedAt:at+6}],{now:at+7}).results[0];
  };
- const stock=live({mainPct:2,mainInflow:12e7,floatCap:1e10,fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',fundsRetrievedAt:at,fundsSourceTimestamp:null});
+ const stock=live({mainPct:2,mainInflow:12e7,floatCap:1e10,fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',fundsRetrievedAt:at,fundsSourceTimestamp:timed?at-300:null});
  Object.assign(c,{PAPER:{pool:{positions:{}},pre:{positions:{}}},monitorCodes:[],em:{fetchBatchSnapshot:async()=>[stock]},ingestPx(){},
   numNeutral:(_,value)=>value,sectorZTCountFor:()=>0,numGapRaw:()=>2,calibratedProb:value=>value,probThreshold:()=>.9,
   riseProbOf:()=>70,riskNoteOf:()=> 'fixture risk',stopRefOf:()=> '9',isStrongAlert:()=>false,modDayTake:()=>true,
@@ -158,9 +159,11 @@ test('real tick archives its later reservation before enqueue while keeping the 
  vm.runInContext(section(source,'const NEWS_EVIDENCE_ROOT=','const HOLIDAY_BUF_CAP'),c);
  vm.runInContext(section(source,'function fundsNumber(','const { analyzeShortline }'),c);
  vm.runInContext(section(source,'function countStreak(h)','function sectorZTCountFor('),c);
- c.S.inflowHistory.set(stock.code,Array.from({length:11},(_,i)=>c.fundsHistoryObservation({...stock,mainInflow:(i+1)*1e7,fundsRetrievedAt:at-(11-i)*5000},at-(11-i)*5000)));
+ c.S.inflowHistory.set(stock.code,Array.from({length:11},(_,i)=>c.fundsHistoryObservation({...stock,mainInflow:(i+1)*1e7,fundsRetrievedAt:at-(11-i)*5000,fundsSourceTimestamp:timed?at-(11-i)*5000-300:null},at-(11-i)*5000)));
  vm.runInContext(section(source,'const observeFastStockMoves =','\nfunction countStreak(h)'),c);
- await c.tick();assert.equal(c.S.loop.lastError,null);assert.equal(c.enqueued.length,1);
+ await c.tick();assert.equal(c.S.loop.lastError,null);
+ if(!timed){assert.equal(c.enqueued?.length??0,0);assert.equal(c.S.inflowHistory.get(stock.code).length,12);return;}
+ assert.equal(c.enqueued.length,1);
  const signal=c.enqueued[0],archive=Journal.readEvidence(dir,{date:'2026-11-13',code:stock.code,id:signal.signalId}).records[0].evidence;
  assert.equal(archive.triggerAt,at);assert.equal(archive.governanceEvidence.evaluatedAt,at+10);assert.equal(archive.capturedAt,at+10);
  assert.ok(archive.governanceEvidence.evaluatedAt>archive.triggerAt);assert.equal(archive.governanceEvidence.stateAt,at+5);

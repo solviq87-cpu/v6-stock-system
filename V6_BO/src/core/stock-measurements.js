@@ -34,11 +34,25 @@ function contaminated(row,code,now){
 function hasPrices(row){
  return [row.open,row.close,row.high,row.low].every(positive)&&row.low<=Math.min(row.open,row.close)&&row.high>=Math.max(row.open,row.close);
 }
+// Diagnostic only. A reported turnover may have been rounded at the
+// supplier. Never infer more precision or replace it with close * shares.
+function amountRangeStatus(row,shares,yuan){
+ if(row.priceBasis!=='unadjusted'||!positive(row.low)||!positive(row.high)||!positive(row.price)||
+    row.low>row.price||row.price>row.high||!Number.isSafeInteger(shares)||shares<=0||!positive(yuan))return 'unknown';
+ const exactCents=value=>{
+  const scaled=value*100,rounded=Math.round(scaled);
+  return Number.isSafeInteger(rounded)&&Math.abs(scaled-rounded)<=Math.abs(scaled)*Number.EPSILON?rounded:null;
+ };
+ const low=exactCents(row.low),high=exactCents(row.high),amount=exactCents(yuan);
+ if(low===null||high===null||amount===null||!Number.isSafeInteger(high*shares))return 'unknown';
+ return amount<low*shares||amount>high*shares?'review':'within';
+}
 function quoteNumbers(row){
  const m=quoteMeasureFields(row);
+ const amount=amountReadout(row,m.volumeShares,m.amountUnit,m.amountMethod);
  const price=positive(row.price)?row.price:null,preClose=positive(row.preClose)?row.preClose:null;
  return {...m,volumeShares:m.volumeShares??null,volumeLots:m.volumeShares==null?null:m.volumeShares/100,
-  ...amountReadout(row,m.volumeShares,m.amountUnit,m.amountMethod),
+  ...amount,amountRangeStatus:amountRangeStatus(row,m.volumeShares,amount.amountYuan),
   price,pct:finite(row.pct)?row.pct:null,preClose,change:price&&preClose?rounded(price-preClose):null,
   amplitudePct:price&&preClose&&positive(row.low)&&positive(row.high)&&
    row.low<=price&&row.high>=price&&(!positive(row.open)||row.open>=row.low&&row.open<=row.high)
@@ -201,7 +215,7 @@ function measureAt(row,history,now,session,withLevels,cutoff){
   unit:'shares',avgVolume5:rounded(mean5),avgVolume10:rounded(mean10),avgVolume20:rounded(mean20),
   tradingMinutes:rounded(minutes),observedRatio:ratio,liveVolumeRatio:current&&!close?ratio:null,
   dayVolumeMultiple:close?divide(cumulative,mean5):null,averageVolume5To20:divide(mean5,mean20),
-  amountMultiple:!halted?divide(data.amountYuan,mean(prior,5,'amountYuan')):null,
+  amountMultiple:!halted&&data.amountRangeStatus!=='review'?divide(data.amountYuan,mean(prior,5,'amountYuan')):null,
   turnoverMultiple:!halted?divide(data.turnover,mean(prior,5,'turnover')):null,
   status:ratio==null?'unavailable':close?'close':current?'intraday':'stale',reason
  };

@@ -1845,6 +1845,7 @@ async function fetchBatchSnapshot(codes) {
   // Keep this clock local to the acquisition, including the read-only fallback.
   const disputedAt=new Map(),observationsOnly=new Map();
   const conflictTicks=fastMonitor?arguments[1]?.conflictTicks:null;
+  const disputesEndpoint=fastMonitor?arguments[1]?.disputesEndpoint:null;
   const conflictOf=row=>row.sourceConflict===true||row.quoteSourceConflict===true||row.conflict===true||
     row.quoteStatus==='conflict'||row.evidenceStatus==='conflict'||row.quoteMissingReason==='conflicting-quote-evidence';
   const reject=(row,conflict=false,provider=row.quoteSource)=>{
@@ -1905,7 +1906,10 @@ async function fetchBatchSnapshot(codes) {
     const {code,quoteAt}=row,key=provider+'|'+code+'|'+quoteAt;
     const prior=endpoints.get(key);
     if(prior===null)return;
-    if(conflictOf(row)||prior&&originalFields.some(k=>{
+    const retainedConflict=typeof disputesEndpoint==='function'&&disputesEndpoint(row);
+    if(retainedConflict&&(!disputedAt.has(code)||quoteAt>disputedAt.get(code).row.quoteAt))
+      disputedAt.set(code,{row,blocked:true,contradiction:true});
+    if(conflictOf(row)||retainedConflict||prior&&originalFields.some(k=>{
       if(provider!=='eastmoney'||!optionalFields.has(k))return differs(prior.first,row,k);
       if(row[k]==null)return false;
       const previous=prior.witnesses.get(k);

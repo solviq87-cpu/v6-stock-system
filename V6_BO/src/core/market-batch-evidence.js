@@ -88,6 +88,7 @@ function speedCoverage(groups,roster,at,disputed=new Set()){
  const result={expected:roster.codes.size,received:0,sourceReported:0,sourceUsable:0,expired:0,
   computed:0,backup:0,usable:0,missing:null,providers:[],missingFields};
  const fieldNames=Object.keys(missingFields);
+ result.amountRange={within:0,review:0,unknown:0};
  result.byField=Object.fromEntries(fieldNames.map(k=>[k,{valid:0,zero:0,invalid:0,missing:0,usable:0,supplemented:0}]));
  const funds=new Set(['mainInflow','mainPct','superNet','bigNet','midNet','smallNet']);
  for(const code of roster.codes){
@@ -99,6 +100,9 @@ function speedCoverage(groups,roster,at,disputed=new Set()){
   p.received++;result.received++;
   const m=quoteNumbers(row),fresh=!disputed.has(code)&&quoteUseEligibility(row,at).canNotify&&
     aShareCalendarDate(row.quoteAt)===roster.day;
+  const check=disputed.has(code)||!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>8e15||
+    row.tradeDate!=null&&row.tradeDate!==roster.day||aShareCalendarDate(row.quoteAt)!==roster.day?'unknown':m.amountRangeStatus;
+  result.amountRange[check]++;
   const validFunds=fresh&&row.fundsMethod==='vendor-order-size-estimate'&&
    row.fundsSource==='eastmoney'&&row.fundsSourceTimestamp===row.quoteAt&&fundsObservationView(row,at).analysisEligible===true;
   for(const key of fieldNames){
@@ -112,7 +116,7 @@ function speedCoverage(groups,roster,at,disputed=new Set()){
     continue;
    }
    f.valid++;if(v===0)f.zero++;
-   if(key==='speed')continue;
+   if(key==='speed'||key==='amount'&&check==='review')continue;
    if((key==='volumeRatio'||key==='fiveMinuteChangePct')&&!providerQuoteEvidence(row,key,at))continue;
    if(funds.has(key)?validFunds:fresh){
     f.usable++;

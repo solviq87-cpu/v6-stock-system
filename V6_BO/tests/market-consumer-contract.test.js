@@ -79,7 +79,7 @@ test('full-A EM uses its own f124 while price time never becomes funds time',()=
   const r=c.normalizeStock({...input,f124:at});assert.equal(r.quoteAt,null);assert.equal(r.canNotify,false);
  }
  for(const at of [now-16000,now+1000])assert.equal(c.normalizeStock({...input,f124:at/1000}).canNotify,false);
- assert.match(em,/fields=f12,f14,f2,f3,f5,f6,f8,f15,f16,f17,f18,f20,f21,f22,f26,f62,f184,f124/);
+ assert.match(em,/fields=f12,f13,f14,f2,f3,f5,f6,f8,f15,f16,f17,f18,f20,f21,f22,f26,f62,f184,f124,f10,f11,f66,f69,f72,f75,f78,f81,f84,f87/);
 });
 
 test('Sina full-A cannot guess the original date from HH:MM or the local clock',async()=>{

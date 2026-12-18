@@ -1328,15 +1328,21 @@ function openStock(code,context){
 }
 function analysisPanel(d){
  const day=dateOf(d.historyThrough),brief=d.brief,w=d.wash;
+ // Show the permission receipt without exposing private or unexpected payloads.
+ const reason='模拟盘成交层属私密数据，只读（观看）权限不可查看';
+ const privacy=state.sessionRole==='view'?'<p class="hint" data-paper-visibility>'+
+   (d.paperHidden===reason&&!Object.hasOwn(d,'paper')?text(d.paperHidden):'只读会话不展示模拟盘成交，权限回执待核对')+'</p>':'';
  const selector='<label>历史日线核查 <select id="focusDate" aria-label="历史日线核查"><option value="">选择交易日</option></select></label><div id="focusBody" aria-live="polite"></div>';
  if(!day||!brief||dateOf(brief.date)!==day||day!==dateOf(d.asOf))
   return card('策略与量价证据','缺少同日分析','<p>'+text(d.historyReason||'分析日期无法核对，暂不展示结论。')+'</p>'+
-   '<button id="retryAnalysis" type="button" class="btn ghost">重新读取分析</button>'+selector,'span12');
+   '<button id="retryAnalysis" type="button" class="btn ghost">重新读取分析</button>'+privacy+selector,'span12');
  const yes=value=>value===true?'是':value===false?'否':'未知';
  const signals=Array.isArray(brief.buy)?brief.buy.filter(b=>dateOf(b.date)===day):null;
  const reasons=Array.isArray(w?.reasons)?w.reasons.filter(r=>typeof r.text==='string'&&r.text.trim()):[];
  const verdict=({mixed:'方向不明确',wash:'偏洗盘',distribute:'偏出货',neutral:'中性'})[w?.verdict];
  return card('策略与量价证据',day+' · '+text(d.historySource)+' · 日线接收 '+stamp(d.historyReceivedAt)+' · 仅作历史观察',
+  privacy+'<p class="hint" data-ma-basis>均线按截至该交易日的日线收盘价做算术平均，含当日。'+
+   (d.historyPriceBasis==='qfq'?'前复权':'复权口径待核对')+' · 计算于 '+stamp(d.maCalculatedAt)+' · 样本不足时显示未知。</p>'+
   kv([...[5,10,20,60].map(n=>['日线 MA'+n,num(d.ma?.['ma'+n],' 元')]),['收盘高于 MA5',yes(brief.above5)],['收盘高于 MA10',yes(brief.above10)],['MA20 上行',yes(brief.ma20Up)],
    ['做 T 区（高低差 ÷ 收盘 ≥ 4%）',yes(brief.t)],['趋势锁仓标记',yes(brief.lock)],
    ['当日算法标记',signals?num(signals.length,' 条'):'未知']])+
@@ -1575,6 +1581,7 @@ async function detail(code,recovered=null){
  const fieldProofs=Object.values(q.sourceFields||{}).filter(f=>f&&f.priceRecordId===q.quoteRecordId&&f.quoteAt===q.quoteAt);
  const basis=card('量价计算依据',(archive?'盘后复算 '+stamp(archive.computedAt)+' · 日线晚于报价收到，不作为当时信号依据。':'')+'量价历史截至 '+text(v.historyThrough)+' · '+text(v.historySource)+' · 接收 '+stamp(v.historyReceivedAt),
  '<p class="hint">涨跌额按现价减前收计算，振幅按最高与最低价之差除以前收计算。测算于 '+stamp(q.measuredAt)+'。原时点涨速和五分钟涨跌幅分别列示，供应商量比与本地量比分开核对。</p>'+
+ (q.amountRangeStatus==='review'?'<p class="hint" data-amount-warning>成交额待核对。报送金额除以股数超出同笔未复权高低价范围。保留报送值，未计算成交额倍数。请复核来源的金额精度与单位。</p>':'')+
  fieldProofs.map(f=>'<p style="overflow-wrap:anywhere">'+text(f.source)+' · '+text(f.field)+' · 原始 '+stamp(f.quoteAt)+' · 接收 '+stamp(f.receivedAt)+' · '+text(f.recordId)+'</p>').join('')+
  kv([['前五日均量',num(v.avgVolume5,' 股')],['前十日均量',num(v.avgVolume10,' 股')],['前二十日均量',num(v.avgVolume20,' 股')],['累计交易分钟',num(v.tradingMinutes)],['全日成交量 ÷ 前五日均量',num(v.dayVolumeMultiple)],['盘中量比',num(v.liveVolumeRatio)],['五日均量 ÷ 二十日均量',num(v.averageVolume5To20)],['成交额 ÷ 前五日均额',num(v.amountMultiple)],['换手率 ÷ 前五日均换手率',num(v.turnoverMultiple)],['量价变化',text(v.volumeChange)+' · '+text(v.priceChange)]])+
  '<p class="hint" id="ratioBasis">行情时点 '+stamp(v.quoteAt)+' · 收盘量比按全日成交量除以前五个完整交易日均量。盘中量比按累计成交量除以同期基准（前五日均量 × 已交易分钟 ÷ 240）。换手率倍数单列。'+
@@ -1841,6 +1848,10 @@ function speedCoverageReadout(s,detail=false){
    '<p>来源明细未知。</p>')+'<h4>已返回名册股的字段缺项</h4>'+
   '<p class="hint">每项以本轮收到报价的 '+num(r.received)+' 只名册股为分母。同一只股票可能有多个字段缺项。</p>'+
   kv(fieldRows.map(([label,n])=>[label,num(n)]))+
+  (r.amountRange&&[r.amountRange.within,r.amountRange.review,r.amountRange.unknown].every(count)&&
+   r.amountRange.within+r.amountRange.review+r.amountRange.unknown===r.received?
+   '<p data-amount-range>报送成交额除以股数，按同笔未复权高低价核对。区间内 '+num(r.amountRange.within)+'，区间外待核对 '+num(r.amountRange.review)+
+   '，无法核对 '+num(r.amountRange.unknown)+'。区间外金额仍保留原报送值，不计入本项合格数。需复核单位和报送精度。</p>':'')+
   (r.byField?'<h4>发布时逐字段核验</h4><p>按原时点核验，零值和补齐均为子集。有效时差不能证明数据授权。主力资金须另有来源时间。涨跌额与振幅按同一报价前收计算。</p>'+
     Object.entries(fields).map(([key,label])=>{
      const f=r.byField[key];
@@ -1855,12 +1866,20 @@ function minuteSpeedReadout(s,code=null,now=Date.now()){
  const hasText=v=>typeof v==='string'&&v.trim().length>0;
  const instant=t=>Number.isSafeInteger(t)&&t>0&&t<=now;
  const sameDay=t=>instant(t)&&stamp(t).slice(0,10)===day;
- // Use the source clock and the uninterrupted A-share trading window.
+ const clock=t=>new Date(t+28800000).toISOString().slice(11,23);
  const session=t=>{
-  const clock=new Date(t+28800000).toISOString().slice(11,23);
-  if(clock>='09:30:00.000'&&clock<='11:30:00.000')return 'am';
-  if(clock>='13:00:00.000'&&clock<'14:57:00.000')return 'pm';
+  const local=clock(t);
+  if(local>='09:30:00.000'&&local<'11:30:00.000')return 'am';
+  if(local>='13:00:00.000'&&local<'14:57:00.000')return 'pm';
   return null;
+ };
+ // The final morning quote may arrive and be computed within its original
+ // second. It is retained as a historical observation from the outset.
+ const morningClose=t=>clock(t)==='11:30:00.000';
+ const intervalSessionValid=r=>{
+  const start=session(r.baseAt);
+  if(morningClose(r.quoteAt))return start==='am'&&r.computedAt-r.quoteAt<1000;
+  return !!start&&start===session(r.quoteAt)&&start===session(r.computedAt);
  };
  function interval(items,windowMs,kind,label,note){
  const rows=Array.isArray(items)?items.filter(r=>{
@@ -1869,7 +1888,7 @@ function minuteSpeedReadout(s,code=null,now=Date.now()){
      r.canTrade===true||r.canNotify===true||
      !hasText(r.source)||!hasText(r.baseRecordId)||!hasText(r.recordId)||r.baseRecordId===r.recordId||
      ![r.baseAt,r.baseReceivedAt,r.quoteAt,r.receivedAt,r.computedAt].every(sameDay)||r.quoteAt-r.baseAt!==windowMs||
-     !session(r.baseAt)||session(r.baseAt)!==session(r.quoteAt)||session(r.quoteAt)!==session(r.computedAt)||
+     !intervalSessionValid(r)||
      r.baseAt>r.baseReceivedAt||r.baseReceivedAt-r.baseAt>15000||r.baseReceivedAt>=r.receivedAt||
      r.quoteAt>r.receivedAt||r.receivedAt>r.computedAt||r.computedAt-r.quoteAt>15000||
      ![r.basePrice,r.price].every(p=>Number.isFinite(p)&&p>0)||!Number.isFinite(r.value))return false;
@@ -1878,7 +1897,11 @@ function minuteSpeedReadout(s,code=null,now=Date.now()){
  const precise=t=>stamp(t)+'.'+String(t%1000).padStart(3,'0');
  return '<h4>系统精确 '+label+'涨幅</h4><p class="hint">以同源端点价格计算百分比，仅供观察。'+note+'</p>'+
   (rows.length?rows.map(r=>{
-   const end=r.quoteAt+15000, fresh=s.marketClock.trading===true&&now<end;
+   const sourceSession=session(r.quoteAt);
+   const localDayStart=r.quoteAt-(r.quoteAt+28800000)%86400000;
+   const sessionEnd=localDayStart+(sourceSession==='am'?690:897)*60000;
+   const end=Math.min(r.quoteAt+15000,sessionEnd);
+   const fresh=s.marketClock.trading===true&&sourceSession!==null&&sourceSession===session(now)&&now<end;
    return '<details><summary>'+r.code+' · '+num(r.value,'%')+' · <span'+(fresh?' data-minute-speed-expiry="'+end+'"':'')+'>'+
     (fresh?'原时点观察':'历史观察 · 非实时')+'</span></summary>'+kv([
      ['来源',text(r.source)],['起点报价时点',precise(r.baseAt)],['起点价格',num(r.basePrice,' 元')],['起点接收',precise(r.baseReceivedAt)],

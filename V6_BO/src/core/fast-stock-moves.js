@@ -1,7 +1,7 @@
 'use strict';
 
 const {producerMs:TARGET_MS}=require('./refresh-cadence').REFRESH_LAYERS.focus;
-const {QUOTE_NOTIFY_MAX_AGE_MS,quoteUseEligibility,quoteRecordId}=require('./quote-observation-view');
+const {QUOTE_NOTIFY_MAX_AGE_MS,quoteUseEligibility,quoteRecordId,retainableQuote}=require('./quote-observation-view');
 const {aShareCalendarDate}=require('./a-share-calendar');
 const WINDOW_MS=60000;
 const FIVE_MINUTES_MS=5*WINDOW_MS;
@@ -13,7 +13,10 @@ const RECENT_MS=180000;
 // questions. Never time-scale a shorter move or substitute a daily return.
 // The existing window retains the two original receipts, not interpolations.
 function intervalChange(row,points,now,phase,windowMs){
- if((phase==='morning'&&new Date(now+28800000).toISOString().slice(11,19)>'11:30:00')||
+ // 11:30:00.000 is the last source instant. A receipt in that same
+ // second can still document the close, never a post-close observation.
+ const close=row.quoteAt-(row.quoteAt+28800000)%86400000+690*60000;
+ if((phase==='morning'&&(row.quoteAt>close||now>=close+(row.quoteAt===close?1000:0)))||
     !['morning','afternoon'].includes(phase)||row.priceBasis!=='unadjusted'||
     phaseAt(row.quoteAt)!==phase||!quoteUseEligibility(row,now).canNotify)return null;
  const base=points.find(p=>p.at===row.quoteAt-windowMs);
@@ -171,6 +174,20 @@ function createFastStockMoves(){
    count:items.length,items:items.slice(0,20),recentItems,sources,fetchMs:Math.max(0,now-startedAt),
    failed,sessionTotals:[...sessions.values()],windowSeconds:WINDOW_MS/1000,thresholdPct:THRESHOLD_PCT};
  }
+ // Compare before the provider reduces a batch to its latest tick. The
+ // caller receives a boolean only. A late packet may disprove an endpoint,
+ // never supply a new value, timestamp, identity or permission.
+ observe.disputesEndpoint=row=>{
+  const window=history.get(row?.code),prior=recent.get(row?.code);
+  if((!window&&!prior)||!Number.isSafeInteger(row.quoteAt)||!Number.isSafeInteger(row.receivedAt)||
+     row.quoteAt<=0||row.quoteAt>row.receivedAt||row.receivedAt>8e15||!Number.isFinite(row.price)||row.price<=0||
+     aShareCalendarDate(row.quoteAt)!==day||aShareCalendarDate(row.receivedAt)!==day||
+     row.tradeDate!=null&&row.tradeDate!==day||!retainableQuote(row))return false;
+  if(window&&window.source===row.quoteSource&&window.basis===row.priceBasis&&
+     window.points.some(p=>p.at===row.quoteAt&&p.price!==row.price))return true;
+  return !!prior&&prior.quoteSource===row.quoteSource&&row.priceBasis==='unadjusted'&&
+    (prior.baseAt===row.quoteAt&&prior.basePrice!==row.price||prior.quoteAt===row.quoteAt&&prior.price!==row.price);
+ };
  return observe;
 }
 
