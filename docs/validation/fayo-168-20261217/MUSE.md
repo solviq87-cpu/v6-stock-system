@@ -1,6 +1,10 @@
 # 绯曜 FAYO · Muse 前端交接
 2026-12-18 北京时间 · 由主工程集成，沿用 [#168 原评论](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7801310973)
 
+## 12 月 18 日 19:28 · C29 的收盘日量比
+
+#1148 [ecc7e41](https://github.com/solviq87-cpu/v6-stock-system/commit/ecc7e414d23170e8e5134f2ba2cb69ac98e295bd) 与 #1149 的 200d234 联检。原共享工作台已接好，无需再加按钮。指定日 GET /api/research/strategy36 的 result.evidence.dailyVolume 为 null 或六日凭据。observations 每行含 date、volumeShares，value 为当日股数除以前五日均量。volumeRatio 条件回指该份 evidenceId，quoteRecordId 仍关联同笔收盘。规则超时保持未判定。仅编辑可读，不进入即时判断。见 rule-volume-20261218.json。
+
 ## 12 月 18 日 19:19 · C29 共享工作台
 
 #1148 [a147ff5](https://github.com/solviq87-cpu/v6-stock-system/commit/a147ff5d6a6cfe28b446e65ae164d87ad7b8057d) 已与 #1149 的 200d234 隔离联检。直接复用原 C29 → lab/strategies → 战法实验台。编辑身份可点「载入规则目录」，或填股票和日期后点「核对收盘规则」。无需另写展示器，保留原只读身份隔离和工作台输入失效处理。原正式入口未改。[目录与判据逐条实测](https://github.com/solviq87-cpu/v6-stock-system/blob/a147ff5d6a6cfe28b446e65ae164d87ad7b8057d/docs/validation/fayo-168-20261217/rule-close-20261218.json)。
