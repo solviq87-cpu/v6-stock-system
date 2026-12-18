@@ -29810,15 +29810,26 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         engine:{enabled:decisionCenterEnabled(),intervalMs:5000,privateChannel:feishuSecReady()?'configured':'unconfigured'}},req);
     }catch{return json(res,{ok:false,error:'条件计划记录尚未通过完整性校验，原账户与意图保持'},req);}
   }
+  // Only an omitted date may select today's session. An empty field from
+  // a cleared archive picker must not pull another day's account evidence.
+  function paperExecutionDay(){
+    const query=u.searchParams,today=aShareCalendarDate(),day=query.get('date')??today;
+    if([...query.keys()].some(k=>k!=='date')||query.getAll('date').length>1||
+       !require('./src/core/a-share-calendar').isAShareCalendarDate(day)||
+       !paperAuthorityCalendar.isOpen(day)||day>today)throw Error('请选择已开始的有效交易日');
+    return day;
+  }
+  if ((p==='/api/paper/execution-score'||p==='/api/paper/execution-report')&&req.method!=='GET'){
+    res.writeHead(405,{'Allow':'GET','Cache-Control':'private, no-store','Content-Type':'application/json; charset=utf-8'});
+    return res.end(JSON.stringify({ok:false,error:'请使用 GET 核对模拟执行记录'}));
+  }
   if (p === '/api/paper/execution-score' && req.method === 'GET') {
     res.setHeader('Cache-Control','private, no-store');
     if (!requireEditor(res,req.__tok,req)) return;
-    if (isReplica()) return json(res,{ok:true,replica:true,paper:null,note:'当前为副本，执行评分需核对原主实例完整账本'});
     return (async()=>{
     try {
-      const day=u.searchParams.get('date')||aShareCalendarDate();
-      if ([...u.searchParams.keys()].some(key=>key!=='date') || u.searchParams.getAll('date').length>1 ||
-          !paperAuthorityCalendar.isOpen(day) || day>aShareCalendarDate()) throw Error('请选择已开始的有效交易日');
+      const day=paperExecutionDay();
+      if (isReplica()) return json(res,{ok:true,replica:true,paper:null,note:'当前为副本，执行评分需核对原主实例完整账本'});
       const archive=await require('./src/server/research-workspace-job').runWorkspaceJob({action:'shortline',root:shortlineResearchDir(),book:'main',replica:false});
       if (!archive.ok || !archive.state) throw Error('事前冻结计划尚未完成校验');
       if (!requireEditor(res,req.__tok,req)) return;
@@ -29846,12 +29857,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (p === '/api/paper/execution-report' && req.method === 'GET') {
     res.setHeader('Cache-Control','private, no-store');
     if(!requireEditor(res,req.__tok,req))return;
-    if(isReplica())return json(res,{ok:true,replica:true,dailyReport:null,note:'执行日报需读取原主实例证据档案'},req);
     try{
-      const day=u.searchParams.get('date')||aShareCalendarDate();
-      if([...u.searchParams.keys()].some(key=>key!=='date')||u.searchParams.getAll('date').length>1||
-         !/^\d{4}-\d{2}-\d{2}$/.test(day)||!paperAuthorityCalendar.isOpen(day)||day>aShareCalendarDate())
-        throw Error('请选择已开始的有效交易日');
+      const day=paperExecutionDay();
+      if(isReplica())return json(res,{ok:true,replica:true,dailyReport:null,note:'执行日报需读取原主实例证据档案'},req);
       return json(res,{ok:true,day,dailyReport:executionReportStore().read({day}),
         reportHistory:executionReportStore().history({day}),runtime:executionReportRuntime().status()},req);
     }catch(error){return json(res,{ok:false,error:'执行日报不可用：'+error.message},req);}

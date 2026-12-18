@@ -332,9 +332,9 @@ function executionScorePanel(score,error,ctx,observer,title='当前证据核对 
       ['核验项',r=>r.fact.rule],['结论',r=>r.fact.status],['依据',r=>r.fact.evidence]],arr(score.rows).flatMap(r=>arr(r.facts).map(fact=>({...r,fact})))):
       notice('该日期没有可核对的事前冻结计划，不能据此生成满分。'));
 }
-function executionEvidencePanel(payload,ctx){
+function executionEvidencePanel(payload,ctx,selectedDay,archiveOnly=false){
   if(!editor(ctx))return privateView();
-  const day=paperEvidenceDay(ctx),aligned=executionDay(payload?.day)===day;
+  const day=selectedDay??paperEvidenceDay(ctx),aligned=executionDay(payload?.day)===day;
   const data=aligned?payload||{}:{error:payload?.error||payload?.note||'执行回执与所选日期尚未对应'};
   const saved=readExecutionReport(data.dailyReport,{day,role:ctx.role});
   const versions=readExecutionReportHistory(data.reportHistory,{day,role:ctx.role});
@@ -383,10 +383,45 @@ function executionEvidencePanel(payload,ctx){
     item.review?el('p',{},'对应持久日报 v'+item.review.reportVersion+' · '+date(item.review.recordedAt)):null,
     item.missing.length?el('ul',{},item.missing.map(reason=>el('li',{},reason))):null));
   box.append(states);
+  if(archiveOnly)return box;
   const preview=executionDay(data.paper?.pool?.day)===day?data.paper.pool:null;
   box.append(el('details',{class:'fy-advanced',id:'fy-execution-current-'+day},el('summary',{},'查看当前核对结果与观察记录'),
     executionScorePanel(preview,data.error||'当前证据核对尚未返回',ctx,data.observer)));
   return box;
+}
+// Isolated pool-account review. A historical lookup replaces only its
+// evidence, never the account valuation or the selected decision plan.
+function paperEvidencePicker(ctx,initial){
+  const day=input('execution-day',paperEvidenceDay(ctx),'date',{'data-paper-evidence-day':true});
+  const output=el('div',{'aria-live':'polite'},executionEvidencePanel(initial,ctx));
+  let revision=0;
+  const buttons=[action('读取归档日报',()=>load(true)),action('核对该日执行',()=>load(false))];
+  const busy=value=>buttons.forEach(b=>{b.disabled=value;});
+  day.addEventListener('input',()=>{
+    revision++;busy(false);
+    output.replaceChildren(notice('已清除上次结果，请按选定交易日重新核对。'));
+  });
+  async function load(archive){
+    const key=++revision,selected=executionDay(day.value);
+    if(!selected||!editor(ctx)||ctx.signal?.aborted){
+      output.replaceChildren(notice('请用编辑身份选择有效交易日。'));return;
+    }
+    const active=()=>key===revision&&output.isConnected&&!ctx.signal?.aborted&&editor(ctx)&&day.value===selected;
+    busy(true);output.replaceChildren(notice('正在核对 '+selected+' 的原始记录…'));
+    try{
+      const path=archive?'/api/paper/execution-report':'/api/paper/execution-score';
+      const response=await request(ctx,path+'?'+new URLSearchParams({date:selected}));
+      if(!active())return;
+      if(response.replica)throw Error('副本不能核对原主实例执行记录。');
+      if(response.ok!==true||response.day!==selected||response.dailyReport?.day!==selected||
+         (!archive&&response.paper?.pool?.day!==selected))
+        throw Error('执行记录与所选交易日不一致，请重新核对。');
+      output.replaceChildren(executionEvidencePanel(response,ctx,selected,archive));
+    }catch(error){if(active())output.replaceChildren(notice(error.message||'读取失败，请重试。'));}
+    finally{if(active())busy(false);}
+  }
+  return el('div',{class:'fy-stack'},field('模拟执行交易日',day,'仅核对策略跟踪账户的执行证据，账面资产仍为当前快照。'),
+    el('div',{class:'fy-toolbar'},...buttons),output);
 }
 function markSignalAccount(node,key,kind='paper') {
   node.classList.add('fy-signal-account-panel');node.setAttribute('data-signal-account-scope',key);node.setAttribute('data-signal-account-kind',kind);
@@ -431,7 +466,7 @@ function paper(ctx,ledger=false) {
       card.append(el('section',{class:'fy-signal-settled-curve'},el('h3',{},'已实现收益曲线 · 非账户权益'),el('small',{},'仅本模拟账户按成交日累计，单位为元，未计持仓浮盈；不用于计算账户净值或连续回撤。'),
         curve.length?priceLine(curve,'模拟账户已实现收益曲线',{timeLabel:p=>p.day}):empty('暂无可核实的成交流水'),action('查看原权益与分段回撤',()=>ctx.navigate('assets','risk'),'quiet')));
       if(key==='pool'){
-        const evidence=executionEvidencePanel(data.executionScore,ctx);
+        const evidence=ctx.readOnlyPreview?paperEvidencePicker(ctx,data.executionScore):executionEvidencePanel(data.executionScore,ctx);
         for(const details of evidence.querySelectorAll('details[id]'))if(opened.has(details.id))details.open=true;
         card.append(evidence);
       }
