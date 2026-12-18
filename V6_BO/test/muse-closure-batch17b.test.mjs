@@ -310,12 +310,13 @@ test('H6 issuedSessions 弱引用有界，verifyToken 不泄漏', async () => {
     assert.ok(refs.filter((r) => r.deref()).length <= 10,
       '会话对象不应被强引用保留');
   }
-  // 上限淘汰：最旧登记 authorize fail-closed，最新可用
+  // batch23b M5 口径变更：淘汰不误杀存活会话（软上限），最旧存活
+  // 登记 authorize 仍可用，吊销后全部失效（见下）
   const sessions = [];
   for (let i = 0; i < 20; i++) sessions.push(auth.verifyToken(token).session);
-  assert.equal(auth.authorize(sessions[0], 'POST', '/api/holdings').allow, false);
+  assert.equal(auth.authorize(sessions[0], 'POST', '/api/holdings').allow, true);
   assert.equal(auth.authorize(sessions[19], 'POST', '/api/holdings').allow, true);
-  assert.equal(auth.authorize(session, 'POST', '/api/holdings').allow, false);
+  assert.equal(auth.authorize(session, 'POST', '/api/holdings').allow, true);
   // 吊销后全部失效
   assert.equal(auth.revokeSession(session.sid), true);
   assert.equal(auth.authorize(sessions[19], 'POST', '/api/holdings').allow, false);

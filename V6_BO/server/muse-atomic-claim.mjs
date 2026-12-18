@@ -113,12 +113,31 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
     try { return await fn(); }
     finally {
       clearInterval(heartbeat);
+      // batch23b mutex TOCTOU：旧实现 read owner==token 后按路径
+      // unlink+rmdir，校验与删除之间被陈旧回收换代时删的是继任者
+      // 的锁。改原子 rename lockDir 到唯一 grave 后在 grave 内验
+      // owner：只删 grave（唯一路径），永不按 lockDir 路径删除；
+      // grave 内 owner 非己（已被回收、继任者已装锁）则 rename
+      // 回原位恢复，恢复失败（第三方已抢占）清理 grave。
+      // 残余：持锁进程暂停超 stale 被回收后又 resume 的极端窗口
+      // 仍可能短暂移走继任者锁目录，靠 heartbeat+stale 阈值与
+      // fencing gen 下游校验兜底（无条件删除原语不存在）。
       const cur = await readFile(ownerFile, 'utf8').catch(() => null);
       if (cur === token) {
-        await unlink(ownerFile).catch(() => {});
-        await rmdir(lockDir).catch(() => {});
+        const grave = `${lockDir}.grave-${randomBytes(8).toString('hex')}`;
+        try {
+          await rename(lockDir, grave);
+          const owner = await readFile(join(grave, 'owner'), 'utf8')
+            .catch(() => null);
+          if (owner === token) {
+            await rm(grave, { recursive: true, force: true }).catch(() => {});
+          } else {
+            try { await rename(grave, lockDir); }
+            catch { await rm(grave, { recursive: true, force: true }).catch(() => {}); }
+          }
+        } catch { /* lockDir 已被回收/不存在，不按路径强删 */ }
       }
-      // cur !== token：锁已被陈旧回收换代，继任者 lockdir 不得删除。
+      // cur !== token：锁已被陈旧回收换代，继任者 lockdir 不得触碰。
     }
   }
 

@@ -5,7 +5,7 @@ import {runPipeline,auditChainCoverage,PIPELINE_STAGES} from '../public/nova/mus
 
 const NOW=1797600000000; // 固定注入时点，无隐式时钟
 const ev=(prefix,n,hit)=>Array.from({length:n},(_,i)=>(
-{id:`${prefix}${i+1}`,code:'600000',value:hit(i)?2:0,threshold:1,op:'>=',time:NOW-1000}));
+{id:`${prefix}${i+1}`,code:'600000',value:hit(i)?2:0,threshold:1,op:'>=',time:NOW-1000,basis:'量价齐升证据'}));
 // 仅联调夹具，非真实行情
 function simulatedInput(over={}){
 const ledger={account:'SIM-ACC',date:'2026-12-18',revision:1,fingerprint:'a'.repeat(64),

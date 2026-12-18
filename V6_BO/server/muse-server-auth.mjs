@@ -85,6 +85,53 @@ export function createServerAuth({
   const accountsHash = (accounts) => createHash('sha256')
     .update(JSON.stringify(accounts == null ? null : [...accounts].sort()))
     .digest('hex');
+  // batch23b M1：会话 store 记录 MAC（secret 派生，域分离），
+  // create/setRole/revoke 写入时更新；verify/authorize 单次快照
+  // 读取全部字段后验 MAC，防 role view->edit 篡改、revoked 翻
+  // false 重启复活、flipping getter 二读扩张。无 MAC 旧记录
+  // fail-closed 拒绝（升级后旧会话须重新登录，残余登记）。
+  const recordMac = (snap) => createHmac('sha256', secretBuf)
+    .update('session-record-v1\n' + JSON.stringify({
+      sid: snap.sid, sub: snap.sub, role: snap.role,
+      createdAt: snap.createdAt, expiresAt: snap.expiresAt,
+      revoked: snap.revoked === true,
+      accountIds: snap.accountIds == null ? null : [...snap.accountIds],
+    })).digest('hex');
+  const withMac = (snap) => ({ ...snap, revoked: snap.revoked === true,
+    accountIds: snap.accountIds == null ? null : [...snap.accountIds],
+    mac: recordMac(snap) });
+  // 单次快照：每字段只读一次（getter 翻转不扩张），形状/MAC 不符 null
+  const snapshotRecord = (record) => {
+    if (!record || typeof record !== 'object' || Array.isArray(record))
+      return null;
+    let snap;
+    try {
+      const accountIds = record.accountIds;
+      snap = {
+        sid: record.sid, sub: record.sub, role: record.role,
+        createdAt: record.createdAt, expiresAt: record.expiresAt,
+        revoked: isTruthyFlag(record.revoked),
+        accountIds: accountIds == null ? null
+          : Array.isArray(accountIds) ? [...accountIds] : 'invalid',
+        mac: record.mac,
+      };
+    } catch { return null; }
+    if (!validId(snap.sid) || !validId(snap.sub)) return null;
+    if (normalizeRole(snap.role) === 'unknown') return null;
+    if (!Number.isFinite(snap.createdAt) || !Number.isFinite(snap.expiresAt))
+      return null;
+    if (snap.accountIds === 'invalid' ||
+        (snap.accountIds != null &&
+         (snap.accountIds.length > 1000 ||
+          snap.accountIds.some((a) => !validId(a))))) return null;
+    if (typeof snap.mac !== 'string' || !/^[0-9a-f]{64}$/.test(snap.mac))
+      return null;
+    const expected = Buffer.from(recordMac(snap), 'utf8');
+    const given = Buffer.from(snap.mac, 'utf8');
+    if (given.length !== expected.length || !timingSafeEqual(given, expected))
+      return null;
+    return snap;
+  };
 
   /** 登录成功后由服务端调用：建会话（角色只存服务端）并签发 token。
    *  role 只接受 edit/view，其余抛错——未知角色不建会话。 */
@@ -107,19 +154,17 @@ export function createServerAuth({
     }
     const t = now();
     const sid = randomBytes(24).toString('base64url');
-    const record = { sid, sub, role: r, createdAt: t, expiresAt: t + ttl, revoked: false,
-      accountIds: accounts };
+    const record = withMac({ sid, sub, role: r, createdAt: t,
+      expiresAt: t + ttl, revoked: false, accountIds: accounts });
     try { sessionStore.set(sid, record); }
     catch { throw new Error('server-auth: session store 写入失败，拒绝签发'); }
     // 写后验读：store 静默 no-op/篡改账户/延过期时不得签发
     let back; try { back = sessionStore.get(sid); } catch { back = null; }
-    let backOk = false;
-    try {
-      backOk = !!back && back.sid === sid && back.sub === sub &&
-        back.role === r && back.expiresAt === t + ttl &&
-        !isTruthyFlag(back.revoked) &&
-        accountsHash(back.accountIds ?? null) === accountsHash(accounts);
-    } catch { backOk = false; }
+    const backSnap = snapshotRecord(back);
+    const backOk = !!backSnap && backSnap.sid === sid &&
+      backSnap.sub === sub && backSnap.role === r &&
+      backSnap.expiresAt === t + ttl && !backSnap.revoked &&
+      accountsHash(backSnap.accountIds) === accountsHash(accounts);
     if (!backOk)
       throw new Error('server-auth: session store 写入未落盘或被篡改，拒绝签发');
     const payload = { sub, sid, iat: t, exp: t + ttl, acct: accountsHash(accounts) };
@@ -154,13 +199,9 @@ export function createServerAuth({
   // 毒化记录/会话 getter 抛错一律 fail-closed 不 throw（batch21 中风险）
   const safeGet = (obj, key) => { try { return obj?.[key]; } catch { return undefined; } };
   const recordSane = (record, sid, sub) => {
-    if (!record || typeof record !== 'object') return false;
-    try {
-      return !isTruthyFlag(record.revoked) && record.sub === sub &&
-        record.sid === sid && normalizeRole(record.role) !== 'unknown' &&
-        Number.isFinite(record.expiresAt) && now() < record.expiresAt &&
-        (record.accountIds == null || Array.isArray(record.accountIds));
-    } catch { return false; }
+    const snap = snapshotRecord(record);
+    return !!snap && !snap.revoked && snap.sub === sub &&
+      snap.sid === sid && now() < snap.expiresAt;
   };
   function publicSession(record) {
     // revoked 真值单一真源：1/'true'/'yes' 等非布尔真值一律按已吊销判定，
@@ -175,22 +216,32 @@ export function createServerAuth({
     sessionAuthority.register(session);
     let refs = liveRefs(record.sid);
     refs.push(new WeakRef(session));
+    // batch23b M5：淘汰不误杀存活/在途会话——只回收已过期快照，
+    // 存活会话超上限保留登记（软上限；WeakRef 不强引用，死引用
+    // 由 liveRefs/pruneExpired 清理）。旧口径超限吊销最旧存活
+    // 会话致在途请求被误杀；revoke/setRole 仍覆盖全部存活登记。
     if (refs.length > maxIssuedSessionsPerSid) {
-      // batch21 B-H1：被淘汰会话必须同步吊销权威快照，否则淘汰后
-      // revokeIssued/setSessionRole 覆盖不到它，executor 仍 verified。
-      const evicted = refs.slice(0, refs.length - maxIssuedSessionsPerSid);
-      for (const ref of evicted) {
-        const old = ref.deref();
-        if (old && old !== session) sessionAuthority.revoke(old);
-      }
-      refs = refs.slice(refs.length - maxIssuedSessionsPerSid);
+      const t = now();
+      refs = refs.filter((ref) => {
+        const sess = ref.deref();
+        if (!sess) return false;
+        let exp; try { exp = sess.expiresAt; } catch { exp = NaN; }
+        if (sess !== session && (!Number.isFinite(exp) || t >= exp)) {
+          sessionAuthority.revoke(sess);
+          return false;
+        }
+        return true;
+      });
     }
     issuedSessions.delete(record.sid); // 刷新 FIFO 顺序
     issuedSessions.set(record.sid, refs);
-    while (issuedSessions.size > maxIssuedSids) {
-      const oldest = issuedSessions.keys().next().value;
-      if (oldest === record.sid) break;
-      revokeIssued(oldest);
+    if (issuedSessions.size > maxIssuedSids) {
+      // 只回收无存活登记的 sid；全存活时软超限不误杀
+      for (const sid of [...issuedSessions.keys()]) {
+        if (issuedSessions.size <= maxIssuedSids) break;
+        if (sid !== record.sid && liveRefs(sid).length === 0)
+          issuedSessions.delete(sid);
+      }
     }
     return session;
   }
@@ -224,31 +275,21 @@ export function createServerAuth({
     let record;
     try { record = sessionStore.get(sid); }
     catch { return { ok: false, reason: 'session-store-unavailable', status: 503 }; }
-    let recordRevoked, recordSub, recordSid, recordExp, recordRole, recordAccounts;
-    try {
-      recordRevoked = record?.revoked; recordSub = record?.sub;
-      recordSid = record?.sid; recordExp = record?.expiresAt;
-      recordRole = record?.role; recordAccounts = record?.accountIds;
-    } catch { return invalid; }
     if (revokedSids.has(sid)) return invalid;
-    if (!record || isTruthyFlag(recordRevoked)) return invalid;
-    if (recordSub !== sub || recordSid !== sid) return invalid;
-    if (!Number.isFinite(recordExp) || t >= recordExp) {
-      return { ok: false, reason: 'token-expired' };
-    }
-    if (recordExp > exp + clockSkewMs) return invalid;
-    if (normalizeRole(recordRole) === 'unknown') return invalid;
-    if (recordAccounts != null && !Array.isArray(recordAccounts)) return invalid;
+    // batch23b M1：单次快照+MAC 验真后全部判定只用快照
+    const snap = snapshotRecord(record);
+    if (!snap || snap.revoked) return invalid;
+    if (snap.sub !== sub || snap.sid !== sid) return invalid;
+    if (t >= snap.expiresAt) return { ok: false, reason: 'token-expired' };
+    if (snap.expiresAt > exp + clockSkewMs) return invalid;
     if (typeof acct === 'string') {
-      let recordHash;
-      try { recordHash = accountsHash(recordAccounts ?? null); }
-      catch { return invalid; }
+      const recordHash = accountsHash(snap.accountIds);
       const a = Buffer.from(acct, 'utf8'), b = Buffer.from(recordHash, 'utf8');
       if (a.length !== b.length || !timingSafeEqual(a, b)) return invalid;
     }
     try {
       return { ok: true, session: publicSession(
-        { ...record, expiresAt: Math.min(recordExp, exp) }) };
+        { ...snap, expiresAt: Math.min(snap.expiresAt, exp) }) };
     } catch { return invalid; }
   }
 
@@ -285,10 +326,10 @@ export function createServerAuth({
     let record = null;
     try { record = sessionStore.get(sid); }
     catch { return { allow: false, allowed: false, reason: 'session-store-unavailable' }; }
-    if (!recordSane(record, sid, sub)) return denyAuth;
-    let recordRole, recordAccounts;
-    try { recordRole = record.role; recordAccounts = record.accountIds; }
-    catch { return denyAuth; }
+    const snap = snapshotRecord(record);
+    if (!snap || snap.revoked || snap.sub !== sub || snap.sid !== sid ||
+        now() >= snap.expiresAt) return denyAuth;
+    const recordRole = snap.role, recordAccounts = snap.accountIds;
     if (normalizeRole(sessRole) !== normalizeRole(recordRole)) return denyAuth;
     const normAccounts = (a) => a == null ? null
       : Array.isArray(a) ? [...new Set(a)].sort() : 'invalid';
@@ -321,32 +362,50 @@ export function createServerAuth({
     revokeIssued(sid);
     let record;
     try { record = sessionStore.get(sid); } catch { return false; }
-    if (!record) return false;
-    try { sessionStore.set(sid, { ...record, revoked: true }); }
+    const snap = snapshotRecord(record);
+    if (!snap) return false; // 无 MAC/篡改记录：墓碑已落，fail-closed
+    if (snap.sid !== sid) return false;
+    try { sessionStore.set(sid, withMac({ ...snap, revoked: true })); }
     catch { return false; }
     let back; try { back = sessionStore.get(sid); } catch { return false; }
-    try { return !!back && isTruthyFlag(back.revoked); } catch { return false; }
+    const backSnap = snapshotRecord(back);
+    return !!backSnap && backSnap.revoked && backSnap.sid === sid;
   }
 
   /** 服务端调整角色（如降级 edit->view）：下一请求立即按新角色判定。 */
   function setSessionRole(sid, role) {
     const r = normalizeRole(role);
     if (r === 'unknown') throw new Error('server-auth: role 只接受 edit/view');
-    let record;
-    try { record = sessionStore.get(sid); } catch { return false; }
-    try { if (!record || isTruthyFlag(record.revoked)) return false; }
-    catch { return false; }
-    try { sessionStore.set(sid, { ...record, role: r }); }
-    catch {
-      // 降级落盘失败：墓碑吊销整会话 fail-closed，不以旧角色继续放行
+    const tombstone = () => {
       if (typeof sid === 'string' && sid) revokedSids.set(sid, now());
       revokeIssued(sid);
+    };
+    if (typeof sid === 'string' && revokedSids.has(sid)) return false;
+    let record;
+    try { record = sessionStore.get(sid); } catch { tombstone(); return false; }
+    const snap = snapshotRecord(record);
+    if (!snap || snap.revoked || snap.sid !== sid) {
+      // 无 MAC/篡改记录不升级不续用，墓碑 fail-closed
+      if (snap?.revoked) return false;
+      tombstone();
       return false;
     }
-    // 角色变更同步失效全部已签发快照（含曾被淘汰者已在淘汰时吊销）
+    try { sessionStore.set(sid, withMac({ ...snap, role: r })); }
+    catch {
+      // 降级落盘失败：墓碑吊销整会话 fail-closed，不以旧角色继续放行
+      tombstone();
+      return false;
+    }
+    // 角色变更同步失效全部已签发快照
     revokeIssued(sid);
-    let back; try { back = sessionStore.get(sid); } catch { return false; }
-    try { return !!back && normalizeRole(back.role) === r; } catch { return false; }
+    let back; try { back = sessionStore.get(sid); } catch { back = null; }
+    const backSnap = snapshotRecord(back);
+    if (!backSnap || backSnap.role !== r || backSnap.sid !== sid) {
+      // batch23b M2：静默 no-op/写坏验读失败同样墓碑，不以旧角色放行
+      tombstone();
+      return false;
+    }
+    return true;
   }
 
   function pruneExpired() {

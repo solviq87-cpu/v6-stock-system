@@ -12,7 +12,15 @@
 // 5. 敏感字段不落日志/存储：结果与回读经 stripSensitive 后才返回与入幂等记录；
 //    日志只记事件/路由/状态/主体哈希/幂等键哈希，不记正文、token 与原值。
 // 6. 权限/规格拒绝不入幂等记录（无副作用，且不让攻击者毒化他人的键）。
-// 7. 记录完整性（第六/七轮）：记录恒带 HMAC-SHA256 MAC（绑定
+// 7. 崩溃窗口（batch23b H1）：apply 前先持久化 MAC 意图记录
+//    （kind:'intent'，digest+in-progress 终态形 outcome），终态落库
+//    覆盖同一 scopeKey。进程在 apply 后/终态前死亡，同键重试见意图
+//    未终态一律 error-unknown/409 不重执行；异 digest conflict。
+//    意图与终态同 TTL：过期后 prune 回收、允许同键重新执行（与终态
+//    过期口径一致，TTL 内防重放）；影子意图（store 写失败落
+//    memFallback）同进程不重执行，跨进程/崩溃保护依赖 store 真落盘，
+//    store 静默失败时如实残余（见凭据文档）。
+// 8. 记录完整性（第六/七轮）：记录恒带 HMAC-SHA256 MAC（绑定
 //    scope/digest/时间/outcome），伪造规整 verified 记录无有效 MAC 一律
 //    503 store-corrupt。未注入 recordSecret 时按 store 对象共享进程内
 //    临时密钥（同进程多 executor 同 store 可互验，外部预置/伪造记录
@@ -86,9 +94,9 @@ export function createMemoryIdempotencyStore() {
 const SHARED_BY_STORE = new WeakMap();
 function sharedState(store) {
   if (!store || (typeof store !== 'object' && typeof store !== 'function'))
-    return { inFlight: new Map(), reserved: new Set(), ephemeralRecordSecret: null };
+    return { inFlight: new Map(), reserved: new Set(), ephemeralRecordSecret: null, ownRecords: new Map() };
   let s = SHARED_BY_STORE.get(store);
-  if (!s) { s = { inFlight: new Map(), reserved: new Set(), ephemeralRecordSecret: null }; SHARED_BY_STORE.set(store, s); }
+  if (!s) { s = { inFlight: new Map(), reserved: new Set(), ephemeralRecordSecret: null, ownRecords: new Map() }; SHARED_BY_STORE.set(store, s); }
   return s;
 }
 
@@ -126,11 +134,15 @@ export function createWriteExecutor({
   }
   const recordMac = (scopeKey, rec) => createHmac('sha256', recordSecretBuf)
     .update(canonicalJson({ scopeKey, digest: rec.digest, id: rec.id ?? null,
+      ...(rec.kind != null ? { kind: rec.kind } : {}),
       createdAt: rec.createdAt, expiresAt: rec.expiresAt, outcome: rec.outcome }))
     .digest('hex');
   const clone = (v) => { try { return JSON.parse(JSON.stringify(v)); } catch { return v; } };
   const memFallback = new Map(); // store.set 失败时内存兜底，防重放重执行
-  let storedCount = 0; // store 无 entries/size 时的容量计数（本实例写入数）
+  // batch23b M3：store 无 entries/size 时按本进程自有记录到期表计数，
+  // 过期即回收（旧 storedCount 只增不减致永久 capacity）。同 store
+  // 对象多 executor 共享；不同门面同后端无 entries 时不可见，残余登记。
+  const ownRecords = sharedState(store).ownRecords;
   const isThenable = (v) => !!v && (typeof v === 'object' || typeof v === 'function') &&
     typeof v.then === 'function';
   // apply/readback 超时按「结果未知」处理：记录终态防重放重写，不无限占键。
@@ -207,6 +219,7 @@ export function createWriteExecutor({
   function validateRecordInner(rec, scopeKey = null) {
     if (!rec || typeof rec !== 'object' || Array.isArray(rec)) return false;
     if (typeof rec.digest !== 'string' || !/^[0-9a-f]{64}$/.test(rec.digest)) return false;
+    if (rec.kind != null && rec.kind !== 'intent') return false;
     if (rec.id != null && (typeof rec.id !== 'string' || rec.id.length > 64)) return false;
     if (!Number.isFinite(rec.createdAt) || !Number.isFinite(rec.expiresAt)) return false;
     if (rec.createdAt > now() + 60000) return false;
@@ -238,6 +251,7 @@ export function createWriteExecutor({
 
   function prune() {
     const t = now();
+    for (const [k, exp] of ownRecords) if (t >= exp) ownRecords.delete(k);
     for (const [k, rec] of memFallback)
       if (validateRecord(rec, k) && t >= rec.expiresAt + DEFAULT_TTL_MS)
         memFallback.delete(k);
@@ -360,6 +374,11 @@ export function createWriteExecutor({
         log('write.conflict', { route, actorHash, keyHash: sha256Hex(idempotencyKey).slice(0, 12) });
         return { ok: false, state: 'conflict', status: 409, reason: 'idempotency-key-reused-with-different-payload' };
       }
+      if (rec.kind === 'intent') {
+        // batch23b H1：意图未终态（崩溃窗口/在途跨进程）不重执行
+        log('write.intent-unknown', { route, actorHash });
+        return { ...clone(rec.outcome), replayed: true, _intent: true };
+      }
       log('write.replayed', { route, state: rec.outcome.state, actorHash });
       return { ...clone(rec.outcome), replayed: true };
     };
@@ -420,16 +439,50 @@ export function createWriteExecutor({
         (accountScoped && (idResource || frozenBody.accountId == null))) {
       log('write.ownership-unverified', { route, actorHash });
     }
+    // batch23b H3：等待回放（inFlight/claim settled）返回前复核会话与
+    // 账户归属，等待期吊销/归属移除不回放 verified 终态。
+    const replayGate = async () => {
+      if (!recheckSession())
+        return deny(401, 'unauthenticated', 'unauthenticated');
+      if (typeof accountAuthority === 'function') {
+        let owned;
+        try { owned = await checkAccountAuthority(); }
+        catch { return deny(503, 'ownership-unavailable', 'account-ownership-unavailable'); }
+        if (!owned) return deny(403, 'forbidden', 'account-not-owned');
+        if (!recheckSession())
+          return deny(401, 'unauthenticated', 'unauthenticated');
+      }
+      return null;
+    };
     const prior = existingOutcome();
-    if (prior) return prior;
+    // 意图在途且有等待通道（同进程 inFlight / 跨进程 claim）时等待
+    // 终态回放，不立即 error-unknown；无通道（崩溃残留）直接返回。
+    if (prior && !(prior._intent && (claimStore != null || inFlight.has(scopeKey)))) {
+      const { _intent, ...rest } = prior;
+      return rest;
+    }
 
-    const reentrant = reentry.getStore()?.has(scopeKey) === true;
+    const reentryEntry = reentry.getStore()?.get(scopeKey);
+    const reentrant = reentryEntry != null;
+    // batch23b H2：apply/readback 回调内重入同键——异载荷 conflict、
+    // 同载荷 error-unknown，均不重执行（旧实现跳过 inFlight 与
+    // digest 检查致双 apply）。claim 阶段重入（占键回调内另一
+    // executor 先 settle，batch22 P6）尚未 apply，仍放行。
+    if (reentrant && reentryEntry.executing) {
+      if (reentryEntry.digest !== digest)
+        return { ok: false, state: 'conflict', status: 409, reason: 'idempotency-key-reused-with-different-payload' };
+      return { ok: false, state: 'error-unknown', status: 409,
+        reason: 'same-idempotency-key-reentrant-in-progress',
+        note: '同键写正在执行（重入），结果未知；禁止换键重写，同键重试查终态' };
+    }
     if (inFlight.has(scopeKey) && !reentrant) {
       const pending = inFlight.get(scopeKey);
       if (pending.digest !== digest) {
         return { ok: false, state: 'conflict', status: 409, reason: 'idempotency-key-reused-with-different-payload' };
       }
       const outcome = await pending.promise;
+      const gateFail = await replayGate();
+      if (gateFail) return gateFail;
       return { ...clone(outcome), replayed: true };
     }
     // 容量同步预留（第六轮）：检查与预留同临界段完成（无 await 间隔），
@@ -441,6 +494,7 @@ export function createWriteExecutor({
         try {
           alive = [...store.entries()].filter((p) => {
             if (!Array.isArray(p)) return true;
+            try { if (reserved.has(p[0])) return false; } catch { return true; }
             let rec;
             try { rec = p[1]; } catch { return true; }
             if (!rec || typeof rec !== 'object') return true;
@@ -456,17 +510,20 @@ export function createWriteExecutor({
         }
         if (!Number.isFinite(alive) || alive < 0)
           return deny(503, 'store-unavailable', 'idempotency-store-unavailable');
-      } else alive = storedCount;
-      if (alive + memFallback.size + reserved.size >= maxEntries)
+      } else {
+        prune();
+        alive = [...ownRecords.keys()].filter((k) => !memFallback.has(k) && !reserved.has(k)).length;
+      }
+      if (alive + [...memFallback.keys()].filter((k) => !reserved.has(k)).length + reserved.size >= maxEntries)
         return deny(503, 'capacity', 'idempotency-store-full');
       reserved.add(scopeKey);
     }
 
     const claimState = { claim: null, abort: null, renewTimer: null,
       late: null, rec: null, released: false };
-    const run = reentry.run(
-      new Set([...(reentry.getStore() ?? []), scopeKey]),
-      () => (async () => {
+    const reentryMap = new Map(reentry.getStore() ?? []);
+    if (!reentrant) reentryMap.set(scopeKey, { digest, executing: false });
+    const run = reentry.run(reentryMap, () => (async () => {
       // 跨进程原子占键接线（第五轮）：注入 claimStore 后，apply 前必须
       // 原子占键；被占则轮询共享幂等记录等终态回放/冲突，超时 409
       // in-progress 不执行；占键故障 503 fail-closed。续租失败中止 apply。
@@ -518,7 +575,9 @@ export function createWriteExecutor({
                   new Promise((r) => { const t = setTimeout(r, 500); t?.unref?.(); }),
                 ]);
               } catch { /* TTL 回收 */ }
-              return settled;
+              // batch23b H3：等待后复核再回放（意图残留同口径）
+              const { _intent, ...settledRest } = settled;
+              return (await replayGate()) ?? settledRest;
             }
             // batch22 P1：占键等待期间会话吊销，拿到占键也不执行
             if (!recheckSession()) {
@@ -534,10 +593,16 @@ export function createWriteExecutor({
             break;
           }
           const settled = existingOutcome();
-          if (settled) return settled;
-          if (Date.now() >= deadline)
+          if (settled && !settled._intent)
+            return (await replayGate()) ?? settled;
+          if (Date.now() >= deadline) {
+            if (settled?._intent) {
+              const { _intent, ...intentRest } = settled;
+              return (await replayGate()) ?? intentRest;
+            }
             return { ok: false, state: 'in-progress', status: 409,
               reason: 'same-idempotency-key-in-progress-other-process' };
+          }
           await new Promise((r) => setTimeout(r, 25));
         }
         claimState.abort = new AbortController();
@@ -549,17 +614,22 @@ export function createWriteExecutor({
             ? Math.max(50, Math.min(10000, (exp - Date.now()) / 3)) : 10000;
           claimState.renewTimer = setTimeout(async () => {
             try {
+              // batch23b M7：renew 慢成功不误中止——race 截止以 claim
+              // expiresAt 为界（旧实现以续租间隔 delay 为界，renew
+              // 耗时超 delay 但未过期即 abort apply）。
+              const expAt = Number.isFinite(claim.expiresAt)
+                ? claim.expiresAt : Date.now() + delay;
               let timer = null;
               const r = await Promise.race([
                 Promise.resolve().then(() => claim.renew()),
                 new Promise((_, rej) => {
                   timer = setTimeout(() => rej(new Error('renew-timeout')),
-                    Math.max(50, delay));
+                    Math.max(50, expAt - Date.now()));
                   timer?.unref?.();
                 }),
               ]).finally(() => { if (timer) clearTimeout(timer); });
               if (!r?.ok) throw new Error('renew-failed');
-              scheduleRenew();
+              if (!claimState.released) scheduleRenew();
             } catch { claimState.abort?.abort(); }
           }, delay);
           claimState.renewTimer?.unref?.();
@@ -571,6 +641,18 @@ export function createWriteExecutor({
       // batch22 P1：apply 前最后复核（无 claimStore 路径同样）
       if (!recheckSession())
         return deny(401, 'unauthenticated', 'unauthenticated');
+      // batch23b H1/H2：apply 前持久化 MAC 意图记录并标记重入
+      // executing；崩溃后同键见意图 error-unknown 不重执行。
+      {
+        const t = now();
+        persist({ kind: 'intent', digest, id: randomBytes(12).toString('hex'),
+          createdAt: t, expiresAt: t + ttlMs,
+          outcome: { ok: false, state: 'error-unknown', status: 409,
+            reason: 'apply-intent-in-progress-outcome-unknown',
+            note: 'apply 意图已落库但终态未确认（可能崩溃/在途），结果未知；禁止换键重写，同键重试查终态并先核对是否已落库' } });
+        const entry = reentryMap.get(scopeKey);
+        if (entry) entry.executing = true;
+      }
       try {
         result = await withTimeout((signal) => apply(
           JSON.parse(JSON.stringify(frozenBody)),
@@ -582,7 +664,7 @@ export function createWriteExecutor({
       } catch (err) {
         outcome = {
           ok: false, state: 'error-unknown', status: 500,
-          reason: redactText((err && err.message) || err),
+          reason: redactText(String((err && err.message) || err).slice(0, 8192)),
           lateSettlement: err?.latePromise ? 'pending' : undefined,
           note: 'apply 抛错/超时，结果未知；已记录终态，重放不重执行，须先核对是否已落库再决定重试（禁止直接换键重写）',
         };
@@ -619,7 +701,7 @@ export function createWriteExecutor({
         outcome = {
           ok: false, state: 'readback-failed', status: 502,
           result: stripSensitive(result),
-          reason: redactText((err && err.message) || err),
+          reason: redactText(String((err && err.message) || err).slice(0, 8192)),
           note: READBACK_NOTE,
         };
         return finish(outcome);
@@ -677,39 +759,58 @@ export function createWriteExecutor({
           };
       return finish(outcome);
 
-      function persist(rec, countNew = false) {
+      function persist(rec) {
         rec = { ...rec, mac: recordMac(scopeKey, rec) };
         claimState.rec = rec;
         try {
           const r = store.set(scopeKey, rec);
           if (isThenable(r)) { r.catch?.(() => {}); throw new Error('async-store'); }
-          // 写后验读：set 静默无-op/写坏时落影子，防重放重执行
+          // 写后验读：set 静默无-op/写坏/仍是旧意图时落影子，防重放
+          // 重执行（batch23b：验 id+kind，终态未覆盖意图不得误判落盘）
           const backRec = store.get(scopeKey);
           if (isThenable(backRec) || !validateRecord(backRec, scopeKey) ||
-              backRec.digest !== digest) throw new Error('store-verify-failed');
+              backRec.digest !== digest || backRec.id !== rec.id ||
+              (backRec.kind ?? null) !== (rec.kind ?? null))
+            throw new Error('store-verify-failed');
           memFallback.delete(scopeKey);
-          if (countNew) storedCount++;
-        } catch { memFallback.set(scopeKey, rec); }
+          ownRecords.set(scopeKey, rec.expiresAt);
+        } catch {
+          memFallback.set(scopeKey, rec);
+          ownRecords.delete(scopeKey);
+        }
       }
       // outcome 大小上限：超限截断 result/readback 明细（保留状态/原因/
       // note），存储与返回同口径，防大回读撑爆幂等存储。
       function capOutcome(o) {
         const clean = clone(stripSensitive(o));
-        let bytes = 0;
-        try { bytes = Buffer.byteLength(JSON.stringify(clean), 'utf8'); }
-        catch { bytes = MAX_OUTCOME_BYTES + 1; }
-        if (bytes <= MAX_OUTCOME_BYTES) return clean;
+        // batch23b M6：超大 reason/note 先截断，防撑爆记录致
+        // validateRecord 判 store-corrupt（重放 503 且毒化该键）
+        for (const k of ['reason', 'note'])
+          if (typeof clean[k] === 'string' && clean[k].length > 4096)
+            clean[k] = clean[k].slice(0, 4096) + '…[truncated]';
+        const bytesOf = (v) => {
+          try { return Buffer.byteLength(JSON.stringify(v), 'utf8'); }
+          catch { return MAX_OUTCOME_BYTES + 1; }
+        };
+        if (bytesOf(clean) <= MAX_OUTCOME_BYTES) return clean;
         const { result, readback, ...rest } = clean;
-        return { ...rest, truncated: true,
+        const capped = { ...rest, truncated: true,
           note: [rest.note, 'outcome 超大小上限，result/readback 明细已截断']
             .filter(Boolean).join('；') };
+        if (bytesOf(capped) <= MAX_OUTCOME_BYTES) return capped;
+        // 仍超限（其它大字符串字段）：收敛为最小终态形，保 ok/state/status
+        return { ok: capped.ok, state: capped.state, status: capped.status,
+          reason: typeof capped.reason === 'string'
+            ? capped.reason.slice(0, 512) : 'outcome-truncated',
+          truncated: true,
+          note: 'outcome 超大小上限，明细已截断；禁止换键重写，同键重试查终态' };
       }
       function finish(o) {
         const t = now();
         const capped = capOutcome(o);
         const rec = { digest, id: randomBytes(12).toString('hex'),
           createdAt: t, expiresAt: t + ttlMs, outcome: capped };
-        persist(rec, true);
+        persist(rec);
         log('write.done', { route, state: capped.state, actorHash, keyHash: sha256Hex(idempotencyKey).slice(0, 12) });
         return clone(capped);
       }

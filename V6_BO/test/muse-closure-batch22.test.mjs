@@ -346,7 +346,7 @@ test('中风险 concentration/riskAlert/regression/sectorMove/canTrade', () => {
 const NOW = 1797600000000;
 const ev = (pre, n) => Array.from({ length: n }, (_, i) =>
   ({ id: `${pre}${i + 1}`, code: '600000', value: 2, threshold: 1, op: '>=',
-    time: NOW - 1000 }));
+    time: NOW - 1000, basis: '量价齐升证据' }));
 const ledger = { account: 'A', date: '2026-12-18', revision: 1,
   fingerprint: 'a'.repeat(64), status: 'reconciled', cash: 100000,
   availableCash: 80000, reservedCash: 20000, equity: 110000,

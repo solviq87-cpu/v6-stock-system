@@ -4,7 +4,7 @@ const fin=v=>typeof v==='number'&&Number.isFinite(v);
 export const miss=r=>({value:null,kind:'missing',reason:r});
 import {isSensitiveKey,redactText,stripSensitive,isSensitiveScalar} from './muse-wiring-sensitive.mjs';
 import {normalizeRole} from './muse-wiring-permissions.mjs';
-import {payloadRejection,isTruthyFlag} from './muse-wiring-state.mjs';
+import {payloadRejection,isTruthyFlag,simulatedMarker} from './muse-wiring-state.mjs';
 const SENSITIVE={test:k=>isSensitiveKey(k)};
 
 // 权限：角色矩阵默认拒绝，edit>view，未知角色零权限
@@ -94,7 +94,7 @@ export function healthSnapshot(deps=[]){
   if(!deps.length)return {health:'unknown',reason:'no-deps'};
   if(deps.some(d=>d.critical&&d.status==='down'))return {health:'down',down:deps.filter(d=>d.status==='down').map(d=>d.name)};
   if(deps.every(d=>d.status==='unknown'))return {health:'unknown',reason:'all-unknown'};
-  const bad=d=>d.status!=='up'||!!payloadRejection(d);
+  const bad=d=>d.status!=='up'||!!payloadRejection(d)||simulatedMarker(d); // batch23 M4 模拟依赖不 healthy
   if(deps.some(bad))return {health:'degraded',degraded:deps.filter(bad).map(d=>d.name)};
   return {health:'healthy'};
 }

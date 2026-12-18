@@ -29,9 +29,13 @@ const SENSITIVE_PARTS = new Set([
   // batch22 H3/P9：assertion/cred/qq/wechat/telegram/username/ip/经纬度
   'assertion', 'cred', 'creds', 'qq', 'wechat', 'telegram', 'whatsapp',
   'username', 'ip', 'lat', 'lng', 'lon', 'identitycardno',
+  // batch23 M3：车牌/驾照/定位/税号/客户会员标识
+  'licenseplate', 'platenumber', 'plate', 'driverlicense', 'gps',
+  'geolocation', 'coordinates', 'coordinate', 'taxnumber', 'customerid',
+  'memberid',
 ]);
 
-const ZH_SENSITIVE = /账号|账户号码|联系方式|联系电话|微信|支付宝|短信码|密保|密匙|校验码|通行码|出生日期|出生年月|户名|开户行|密码|口令|验证码|密钥|秘钥|令牌|身份证|证件号码|证件号|银行卡|社保|护照|手机号|手机号码|电话号码|邮箱|电子邮件|住址|地址|真实姓名|姓名|实名|私钥|公钥|凭据|凭证|会话|授权码|动态码|安全码|支付密码|交易密码|车牌|QQ|家庭电话|社保卡/;
+const ZH_SENSITIVE = /账号|账户号码|联系方式|联系电话|联系人|微信|支付宝|短信码|密保|密匙|校验码|通行码|出生日期|出生年月|户名|开户行|密码|口令|验证码|密钥|秘钥|令牌|身份证|证件号码|证件号|银行卡|社保|护照|手机号|手机号码|手机|电话号码|电话|邮箱|电子邮件|住址|地址|真实姓名|姓名|实名|私钥|公钥|凭据|凭证|会话|授权码|动态码|安全码|支付密码|交易密码|车牌|QQ|家庭电话|社保卡|驾驶证|纳税人/;
 export function isSensitiveKey(key) {
   if (key == null) return false;
   if (ZH_SENSITIVE.test(String(key))) return true;
@@ -78,7 +82,7 @@ export function isSensitiveKey(key) {
     for (let i = 0; i < 3; i++) {
       if (SENSITIVE_PARTS.has(stem) || stem === 'pass' || stem === 'key')
         return true;
-      if (/(password|passphrase|bankcard|idcard|identitycard|clientid|userid|deviceid|bankaccount|cardnumber|accountno|securitycode|logincode|confirmationcode|driverslicense|licensenumber|vehicleplate|assertion|token|secret|credential|privatekey|apikey)/.test(stem))
+      if (/(password|passphrase|bankcard|idcard|identitycard|clientid|userid|deviceid|bankaccount|cardnumber|accountno|securitycode|logincode|confirmationcode|driverslicense|driverlicense|licensenumber|vehicleplate|licenseplate|platenumber|geolocation|taxnumber|customerid|memberid|assertion|token|secret|credential|privatekey|apikey)/.test(stem))
         return true;
       const next = stem.replace(/(value|val|data|text|str|info|detail)s?$/, '');
       if (next === stem) break;
@@ -126,8 +130,14 @@ export function redactText(value) {
     .replace(/\bpa55word\b/gi, 'password').replace(/\bt0ken\b/gi, 'token')
     .replace(/\bs3cret\b/gi, 'secret').replace(/\bsecr3t\b/gi, 'secret');
   // 裸令牌形态（hf_/npm_/dop_v1_/SG./xapp-1-/ya29./Telegram bot）
-  s = s.replace(/\b(?:hf_[A-Za-z0-9]{8,}|npm_[A-Za-z0-9]{8,}|dop_v1_[A-Za-z0-9]{8,}|SG\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}|xapp-1-[A-Za-z0-9-]{8,}|ya29\.[A-Za-z0-9_-]{8,})\b/g, '•••');
+  s = s.replace(/\b(?:hf_[A-Za-z0-9]{8,}|npm_[A-Za-z0-9]{8,}|dop_v1_[A-Za-z0-9]{8,}|SG\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}|xapp-1-[A-Za-z0-9-]{8,}|ya29\.[A-Za-z0-9_-]{8,}|shpat_[A-Za-z0-9]{8,}|pypi-[A-Za-z0-9_-]{8,}|gsk_[A-Za-z0-9]{8,}|r8_[A-Za-z0-9]{8,}|xai-[A-Za-z0-9]{8,})\b/g, '•••');
   s = s.replace(/\b\d{8,10}:[A-Za-z0-9_-]{30,}\b/g, '•••');
+  // batch23 M3：身份证空格分隔任意分组（6-8-4/4-4-4-4-2 等）全段抹除，
+  // 不被卡号分组规则截断留尾段
+  s = s.replace(/(?<!\d)(?:\d{2,8} ){2,5}\d{1,7}[\dXx](?![\dXx])/g, (m) => {
+    const digits = m.replace(/[^0-9Xx]/g, '');
+    return digits.length === 18 ? '•••身份证•••' : m;
+  });
   // base64 编码的 password:/token: 等凭据串
   s = s.replace(/\b[A-Za-z0-9+/]{16,}={0,2}\b/g, (m) => {
     try {
@@ -179,7 +189,7 @@ export function redactText(value) {
   // 中文标签形态：密码/验证码/密钥/令牌/身份证号等后整值抹除（致命项）
   s = s.replace(/(通讯地址|联系地址|户籍地址|收货地址|家庭地址|居住地址|家庭住址|住址)(\s*[:：=]\s*)[^\r\n;；]+/g, '$1$2•••');
   s = s.replace(/(密码|口令|验证码|校验码|通行码|密匙|密钥|秘钥|令牌|身份证号?|证件号码|证件号|银行卡号?|社保卡号|社保号?|护照号?|手机号|手机号码|电话号码|联系电话|家庭电话|邮箱|电子邮件|真实姓名|姓名|出生年月|私钥|授权码|动态码|安全码|账号|账户号码|微信号?|支付宝账号|支付宝|短信码|密保问题|密保答案|联系方式|车牌号|QQ号)(\s*[:：=是为]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/g, '$1$2•••');
-  s = s.replace(/\b(cred|creds|credValue|assertion|samlAssertion|clientAssertion|username|telegramId|telegramBot|wechat|qq)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi, '$1$2•••');
+  s = s.replace(/\b(cred|creds|credValue|assertion|samlAssertion|clientAssertion|username|telegramId|telegramBot|wechat|qq|licensePlate|plateNumber|driverLicense|gps|geoLocation|coordinates|taxNumber|customerId|memberId)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi, '$1$2•••');
   s = s.replace(/(密码|口令|验证码|校验码|通行码|密匙|密钥|秘钥|令牌|身份证号?|证件号码|银行卡号?|手机号|联系电话|电子邮件|居住地址|姓名|出生年月|账号|微信号|短信码)(\s+)(?!(?:是|为)(?:\s|$))[^\s,;，；&]+/g, '$1$2•••');
   s = s.replace(/(【(?:密码|口令|验证码|密钥|令牌|账号|微信号|短信码)】\s*)[^\s,;，；&]+/g, '$1•••');
   s = s.replace(/\b(seed\s+phrase|mnemonic)(\s*[:=]\s*)[^\r\n;；]+/gi, '$1$2•••');
@@ -221,7 +231,7 @@ export function redactText(value) {
   s = s.replace(/(https?:\/\/[^\s/]+\/(?:token|auth|session|hooks?)\/)[^\s/?#]+/gi, '$1•••');
   // JSON/复合键（有界量词防二次回溯）
   s = s.replace(
-    /(["']?[A-Za-z0-9_-]{0,48}?(?:token|secret|password|passwd|pwd|passcode|verification|mfa|sms|iban|mnemonic|seed|accountnumber|creditcard|magiclink|api[_-]?key|access[_-]?key|private[_-]?key|credential|authorization|cookie|session|sharecode|webhook|otp|phone|mobile|dsn|bearer|jwt|signature|sign|hmac|salt|cvv|pin|captcha|csrf|phpsessid|connect\.sid|assertion|clientid|userid|deviceid|securitycode|logincode|confirmationcode|bankcard|idcard|cardnumber|accountno|vehicleplate|driverslicense|licensenumber|passphrase)[A-Za-z0-9_-]{0,48}["']?(?:\[\d+\])?\s*[:=]\s*["']?)[^\s;；&"']+/gi,
+    /(["']?[A-Za-z0-9_-]{0,48}?(?:token|secret|password|passwd|pwd|passcode|verification|mfa|sms|iban|mnemonic|seed|accountnumber|creditcard|magiclink|api[_-]?key|access[_-]?key|private[_-]?key|credential|authorization|cookie|session|sharecode|webhook|otp|phone|mobile|dsn|bearer|jwt|signature|sign|hmac|salt|cvv|pin|captcha|csrf|phpsessid|connect\.sid|assertion|clientid|userid|deviceid|securitycode|logincode|confirmationcode|bankcard|idcard|cardnumber|accountno|vehicleplate|licenseplate|platenumber|driverslicense|driverlicense|licensenumber|geolocation|taxnumber|customerid|memberid|passphrase)[A-Za-z0-9_-]{0,48}["']?(?:\[\d+\])?\s*[:=]\s*["']?)[^\s;；&"']+/gi,
     '$1•••',
   );
   s = s.replace(/[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,128}\.[A-Za-z]{2,24}/g, '•••邮箱•••');

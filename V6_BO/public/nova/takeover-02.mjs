@@ -56,7 +56,9 @@ export function judgeEvidence(items=[]){
 }
 export function combineEvidence(results=[]){
   if(!Array.isArray(results)||!results.length) return "unknown";
-  if(results.some(r=>payloadRejection(r)||simulatedMarker(r))) return "unknown";
+  if(results.some(r=>!r||typeof r!=='object'||payloadRejection(r)||simulatedMarker(r))) return "unknown";
+  // batch23 M4：status 非 hit/miss/unknown（bogus 等）判 unknown 不判 miss
+  if(results.some(r=>!["hit","miss","unknown"].includes(r.status))) return "unknown";
   if(results.some(r=>r.status==="unknown")) return "unknown";
   return results.every(r=>r.status==="hit")?"hit":"miss";
 }
@@ -97,6 +99,11 @@ export function uiState({loading,error,rows,permission}={}){
   return good.length?"ready":"empty";
 }
 export function acceptResponse(req,resp){
-  // 防串股/旧请求覆盖：requestId+code 必须一致
-  return !!req&&!!resp&&req.id===resp.id&&req.code===resp.code&&code6(req.code)&&!payloadRejection(resp)&&!simulatedMarker(resp);
+  // 防串股/旧请求覆盖：requestId+code 必须一致且 id 双方均须存在
+  // （batch23 M4：双方 id 缺失 undefined===undefined 不放行）
+  const idOk=v=>(typeof v==='string'&&v.trim()!=='')||
+    (typeof v==='number'&&Number.isFinite(v));
+  return !!req&&!!resp&&idOk(req.id)&&idOk(resp.id)&&
+    String(req.id)===String(resp.id)&&req.code===resp.code&&code6(req.code)&&
+    !payloadRejection(resp)&&!simulatedMarker(resp);
 }

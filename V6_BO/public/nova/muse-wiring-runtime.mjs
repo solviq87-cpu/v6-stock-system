@@ -214,7 +214,8 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  const idem=retainIdempotencyKey(idemScope,typeof body.idempotencyKey==='string'?body.idempotencyKey:null);
  let res;
  try{res=await timed((signal)=>layer.api(route,{method:'POST',role,body:{...JSON.parse(JSON.stringify(verifyBody)),idempotencyKey:idem},signal}),'write');}
- catch(e){const to=/write-timeout/.test(String(e?.message||e));
+ catch(e){// batch23b M4：与 executeWrite 同口径（layer timeout/TIMEOUT/AbortError）
+  const to=e?.code==='TIMEOUT'||e?.code==='ETIMEDOUT'||e?.name==='TimeoutError'||e?.name==='AbortError'||/(^|[-_\s])timeout$/i.test(String(e?.message||e).trim());
   return{ok:false,state:to?'error-unknown':'error',reason:redactText(e?.message||e),idempotencyKey:idem,
    note:to?'写超时结果未知，保留幂等键同键重试，禁止换键重写':undefined};}
  const ackEnv=validateEnvelope(res,{kind:'ack'});
@@ -222,7 +223,7 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  if(businessRejection(res))return{ok:false,state:'rejected',idempotencyKey:idem,result:stripSensitive(res)};
  let back;
  try{back=await timed((signal)=>layer.api(effReadRoute,{role,signal}),'readback');}
- catch(e){return{ok:false,state:'readback-failed',reason:redactText(e?.message||e),idempotencyKey:idem,result:stripSensitive(res)};}
+ catch(e){return{ok:false,state:'readback-failed',reason:redactText(e?.message||e),idempotencyKey:idem,result:stripSensitive(res),note:'apply 已执行但回读失败/超时，结果未知；保留幂等键同键重试，禁止换键重写'};}
  if(businessRejection(back))return{ok:false,state:'readback-failed',reason:'回读业务拒绝',idempotencyKey:idem,result:stripSensitive(res),readback:stripSensitive(back)};
  // H1 统一 overlay：writeReadback 与 executeWrite/服务端 executor 共用
  // writeVerification（ack 绑定/缺席证明/prune 清单/toggle 结果状态/

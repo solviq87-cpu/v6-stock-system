@@ -1,6 +1,6 @@
 // C类第五批：模块09复盘学习61。隔离纯函数，供主工程复用审查。
 // 口径：缺失null不填零；尾部不足窗口不算收益；防未来函数；样本按时间切分；权重防过拟合。
-import {payloadRejection,simulatedMarker,isNegativeBasisText} from './muse-wiring-state.mjs';
+import {payloadRejection,simulatedMarker,isNegativeBasisText,isStrictDateString} from './muse-wiring-state.mjs';
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 export const miss=r=>({value:null,kind:'missing',reason:r});
 
@@ -80,6 +80,14 @@ export function reviewEvidence(ev={}){
   const need=['code','signalDate','window','returnPct','source'];
   const missing=need.filter(k=>ev[k]==null||ev[k]==='');
   if(!/^\d{6}$/.test(ev.code??''))missing.push('code-format');
+  // batch23 M4：signalDate 垃圾/window bogus 不 complete
+  if(ev.signalDate!=null&&!isStrictDateString(String(ev.signalDate).slice(0,10)))
+    missing.push('signalDate-format');
+  const windowOk=(Number.isSafeInteger(ev.window)&&ev.window>0)||
+    (typeof ev.window==='string'&&/^T\+\d+$/i.test(ev.window.trim()));
+  if(ev.window!=null&&ev.window!==''&&!windowOk)missing.push('window-format');
+  if(ev.source!=null&&(typeof ev.source!=='string'||!ev.source.trim()))
+    missing.push('source-format');
   return {complete:!missing.length,missing,learnable:!missing.length&&fin(ev.returnPct)};
 }
 // 学习状态机：待复盘→已复盘→已学习，证据不全不进学习

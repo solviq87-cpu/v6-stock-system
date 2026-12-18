@@ -10,6 +10,10 @@ export function reconcileLedgers(a,b){
     return {ok:false,reason:'ledger-missing',missing:['ledger'],conflicts:[]};
   if(payloadRejection(a)||payloadRejection(b))
     return {ok:false,reason:'ledger-rejected',missing:[],conflicts:['payload-rejected']};
+  // batch23 M4：双账任一模拟不判 balanced（kind:'paper' 账本种类不误杀，
+  // simulatedMarker 已区分）
+  if(simulatedMarker(a)||simulatedMarker(b))
+    return {ok:false,reason:'ledger-simulated',missing:[],conflicts:['simulated']};
   const pick=(o,...keys)=>{for(const k of keys)if(o[k]!=null)return o[k];return null;};
   const norm=o=>({
     account:pick(o,'account','accountId'),
@@ -172,7 +176,8 @@ export function tradeCost(amount,side,rates={}){
 }
 // 未核验不显可交易
 export const canTradeView=a=>{
-  const rej=a&&typeof a==='object'?payloadRejection(a):'rejected';
+  const rej=a&&typeof a==='object'
+    ?(simulatedMarker(a)?'simulated':payloadRejection(a)):'rejected';
   const notReady=a&&typeof a==='object'&&['ready','available','authorized',
     'authenticated','online','healthy','enabled','active','valid']
     .some(k=>isExplicitFalseFlag(a[k]));

@@ -42,11 +42,12 @@ test('B-H1 会话淘汰吊销/降级覆盖全部，authorize 与 gate 一致', (
   const { token, session: s0 } = auth.createSession(
     { sub: 'alice', role: 'edit', accountIds: ['A'] });
   const s1 = auth.verifyToken(token).session;
-  const s2 = auth.verifyToken(token).session; // s0 被淘汰
-  assert.equal(auth.sessionAuthority.gate({ session: s0 }).ok, false);
-  assert.equal(auth.authorize(s0, 'GET', '/api/state').allow, false);
+  const s2 = auth.verifyToken(token).session; // batch23b M5：存活不淘汰
+  assert.equal(auth.sessionAuthority.gate({ session: s0 }).ok, true);
+  assert.equal(auth.authorize(s0, 'GET', '/api/state').allow, true);
   assert.equal(auth.authorize(s2, 'GET', '/api/state').allow, true);
   auth.setSessionRole(s2.sid, 'view');
+  assert.equal(auth.sessionAuthority.gate({ session: s0 }).ok, false);
   assert.equal(auth.sessionAuthority.gate({ session: s1 }).ok, false);
   assert.equal(auth.sessionAuthority.gate({ session: s2 }).ok, false);
   assert.equal(auth.authorize(s2, 'GET', '/api/state').allow, false);
@@ -290,7 +291,7 @@ test('A-H4 fuseQuotes kind 归一，estimated 参与不原生', () => {
 const NOW = 1797600000000;
 const ev = (pre, n) => Array.from({ length: n }, (_, i) =>
   ({ id: `${pre}${i + 1}`, code: '600000', value: 2, threshold: 1, op: '>=',
-    time: NOW - 1000 }));
+    time: NOW - 1000, basis: '量价齐升证据' }));
 const ledger = { account: 'A', date: '2026-12-18', revision: 1,
   fingerprint: 'a'.repeat(64), status: 'reconciled', cash: 100000,
   availableCash: 80000, reservedCash: 20000, equity: 110000,

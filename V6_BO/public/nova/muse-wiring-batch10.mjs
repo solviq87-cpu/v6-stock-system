@@ -1,7 +1,7 @@
 // 第十批专用读数 + 423条首轮审查整改（C10/C12/C29/EV02/EV03/FD006/UI07）。
 // 纯函数：不发请求、不造数据，缺失如实（null/unknown），unknown 优先于 ok。
 import { safeDisplay, classifyRequestError } from './muse-wiring-batch12.mjs';
-import { payloadRejection, simulatedMarker, rowRejection } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker, rowRejection, hasRevokedRow } from './muse-wiring-state.mjs';
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -13,6 +13,14 @@ export { safeDisplay, classifyRequestError };
 // 逐项展开标量，缺字段显 —，绝不 undefined/[object Object]/仅条数。
 export function diagView(p, opts = {}) {
   if (!isObj(p)) return { ok: false, state: 'missing', financialError: null, sections: [], note: '诊断无数据，如实显示' };
+  // batch23 H5：模拟/吊销诊断不 ready、清业务分区（不走 financial 部分失败路径）
+  if (simulatedMarker(p))
+    return { ok: false, state: 'simulated', financialError: null, sections: [],
+      note: '诊断为模拟数据（非真实），不报正常' };
+  if (hasRevokedRow(p) ||
+      ['revoked', 'banned', 'deactivated', 'invalidated'].some((k) => p[k] === true))
+    return { ok: false, state: 'error', financialError: null, sections: [],
+      note: '诊断回包已吊销/封禁，不报正常' };
   const keys = ['backoff', 'dayGuard', 'financial', 'notificationArchive'];
   const sections = keys.map(key => {
     const value = own(p, key) ? p[key] : null;
@@ -91,6 +99,10 @@ export function poolGenericState(p, opts = {}) {
       : { state: 'empty', label: '真实空池', count: 0 };
   }
   if (!isObj(p)) return { state: 'missing', label: '缺档（格式未知，不计0）', count: null };
+  // batch23 H1：对象形池与数组形同口径查模拟（此前对象分支不查，
+  // simulated 池 ready 透传）
+  if (simulatedMarker(p))
+    return { state: 'simulated', label: '模拟数据（非真实，不计0）', count: null };
   const rej10 = payloadRejection(p);
   if (rej10) {
     return { state: rej10 === 'locked' ? 'locked' : rej10 === 'stale' ? 'stale' : 'error',
@@ -112,17 +124,35 @@ export function poolGenericState(p, opts = {}) {
   if (p.freezeUnavailable === true || p.unavailable === true || p.ready === false) {
     return { state: 'missing', label: '缺档/未就绪（不计0）', count: null };
   }
+  if (/simulat|mock|demo|模拟|演示/.test(pState))
+    return { state: 'simulated', label: '模拟数据（非真实，不计0）', count: null };
   const rows = ['rows', 'items', 'candidates', 'list', 'pool']
     .map(k => p[k]).find(Array.isArray);
   if (!rows) return { state: 'missing', label: '缺档（无行数据，不计0）', count: null };
-  return rows.length
-    ? { state: 'ready', label: '正常', count: rows.length }
+  // batch23 H1：行拒绝/模拟行过滤计数，全坏不 ready 不计 0
+  const good = rows.filter((r) =>
+    !(r && typeof r === 'object' && (simulatedMarker(r) || rowRejection(r))));
+  if (rows.length && !good.length)
+    return { state: 'error', label: '行数据拒绝（不计0）', count: null };
+  return good.length
+    ? { state: 'ready', label: '正常', count: good.length }
     : { state: 'empty', label: '真实空池', count: 0 };
 }
 
 // C06/EV02：fourteenReview 逐项证据（观察值/阈值/单位/时点/来源/原因/失效条件），
 // unknown 优先于 ok；标注收盘复算。缺字段 null 显 —，不猜。
 export function fourteenView(p, expect = {}) {
+  // batch23 H5：模拟/吊销十四条件不 ready、清判定项
+  if (isObj(p) && simulatedMarker(p))
+    return { state: 'simulated', status: null, tradeDate: null,
+      quoteRecordId: null, quoteAt: null, receivedAt: null, evaluatedAt: null,
+      evaluatorVersion: null, items: [], judged: 0, total: 0,
+      note: '模拟数据（非真实），不判十四条件' };
+  if (isObj(p) && hasRevokedRow(p))
+    return { state: 'error', status: null, tradeDate: null,
+      quoteRecordId: null, quoteAt: null, receivedAt: null, evaluatedAt: null,
+      evaluatorVersion: null, items: [], judged: 0, total: 0,
+      note: '十四条件含吊销行，不判正常' };
   const r = isObj(p) ? p.fourteenReview : null;
   if (!isObj(r)) {
     return { state: 'missing', status: null, items: [], judged: 0, total: 0, note: 'fourteenReview 缺失，如实显示' };
@@ -132,7 +162,7 @@ export function fourteenView(p, expect = {}) {
       threshold: null, unit: null, source: null, at: null, reason: '条目格式未知', invalidation: null };
     const OPS={'>=':(a,b)=>a>=b,'>':(a,b)=>a>b,'<=':(a,b)=>a<=b,'<':(a,b)=>a<b,'==':(a,b)=>a===b};
     const recomputed=(Number.isFinite(x.val)&&Number.isFinite(x.threshold)&&OPS[x.op])?OPS[x.op](x.val,x.threshold):null;
-    const unknown = x.unknown === true || x.status === 'unknown' || recomputed===null;
+    const unknown = x.unknown === true || x.status === 'unknown' || recomputed===null || !!rowRejection(x);
     const ev = isObj(x.evidence) ? x.evidence : {};
     return {
       i: x.i ?? idx + 1,
@@ -182,6 +212,15 @@ export function fourteenView(p, expect = {}) {
 // 与 not_matched（未命中）、insufficient_data（证据不足未判定）、disabled（停用）分开计数。
 export function strategy36View(p, expect = {}) {
   if (!isObj(p)) return { state: 'missing', catalog: [], catalogCount: 0, evaluations: [], counts: null, note: '无数据' };
+  // batch23 H5：模拟/吊销 36 规则不 ready、清目录与判定
+  if (simulatedMarker(p)) {
+    return { state: 'simulated', catalog: [], catalogCount: 0, evaluations: [],
+      counts: null, note: '模拟数据（非真实），不判36规则' };
+  }
+  if (hasRevokedRow(p)) {
+    return { state: 'error', catalog: [], catalogCount: 0, evaluations: [],
+      counts: null, note: '36规则含吊销行，不判正常' };
+  }
   if (!!payloadRejection(p)) {
     return { state: 'error', catalog: [], catalogCount: 0, evaluations: [], counts: null,
       note: safeDisplay(p.error ?? p.message) };

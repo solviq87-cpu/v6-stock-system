@@ -67,8 +67,11 @@ export function classifyRole(row) {
       let idx = text.indexOf(role);
       while (idx >= 0) {
         const before = text.slice(Math.max(0, idx - 8), idx);
-        if (!/(非|不是|不属于|未达|未成|没有|距离|还差|曾经|曾是|以前|过去|有望|冲击|挑战|转|向|疑似|not\s*|non-?)$/.test(before.trimEnd()) &&
-            !/(非|不是|不属于|未达|未成|没有|距离|曾经|曾是|以前|过去|有望|冲击|挑战|疑似)/.test(before))
+        const after = text.slice(idx + role.length, idx + role.length + 4);
+        // batch23 M5：前龙头/准龙头（前缀）与龙头候选（后缀）不是当前角色
+        if (!/(非|不是|不属于|未达|未成|没有|距离|还差|曾经|曾是|以前|过去|有望|冲击|挑战|转|向|疑似|前|准|拟|潜在|not\s*|non-?)$/.test(before.trimEnd()) &&
+            !/(非|不是|不属于|未达|未成|没有|距离|曾经|曾是|以前|过去|有望|冲击|挑战|疑似)/.test(before) &&
+            !/^(候选|储备|预备)/.test(after))
           hits.push({ role, idx });
         idx = text.indexOf(role, idx + role.length);
       }
@@ -279,12 +282,19 @@ export function marketOverview(statePayload, digestPayload) {
     return d > refDay ||
       (Date.parse(refDay) - Date.parse(d)) > 30 * 86400000;
   });
+  // batch23 M5：双空对象无任何业务字段不 ok
+  const hasBusiness = goodIndices.length > 0 ||
+    (dashboard.mood ?? digest.mood) != null ||
+    currentQuote.tradeDate != null || state.snapshotDay != null ||
+    digest.snapshotDay != null ||
+    (state.sessionRole ?? dashboard.sessionRole ?? digest.sessionRole) != null;
+  const emptyBusiness = !clear && !hasBusiness;
   const rowBad = indices.length > 0 && goodIndices.length === 0;
   const partialRows = goodIndices.length > 0 && goodIndices.length < indices.length;
-  const clearAll = clear || dateStale || rowBad;
+  const clearAll = clear || dateStale || rowBad || emptyBusiness;
   return {
     state: sim ? 'simulated' : (bad || envBad || rowBad) ? 'error'
-      : missing ? 'missing' : dateStale ? 'stale'
+      : (missing || emptyBusiness) ? 'missing' : dateStale ? 'stale'
       : partialRows ? 'partial' : 'ok',
     indices: clearAll ? [] : stripSensitive(goodIndices),
     mood: clearAll ? null : stripSensitive(dashboard.mood ?? digest.mood ?? null),
@@ -305,9 +315,11 @@ export function analyzeView(payload, expect = {}) {
   const identityBad = !sim && !bad && !envBad && expect.code != null &&
     (value.code == null || String(value.code) !== String(expect.code));
   const missing = !sim && !bad && !envBad && !identityBad && value.code == null;
-  // price 负/非数值、pct 非数值、asOf 日期垃圾不 ok（batch21 B-H4）
-  const priceBad = value.price != null &&
-    (typeof value.price !== 'number' || !Number.isFinite(value.price) || value.price < 0);
+  // batch23 M5：代码非六位（ABC）/无价不 ok
+  const codeBad = value.code != null && !/^\d{6}$/.test(String(value.code));
+  // price 缺失/负/非数值、pct 非数值、asOf 日期垃圾不 ok（batch21 B-H4）
+  const priceBad = value.price == null ||
+    (typeof value.price !== 'number' || !Number.isFinite(value.price) || value.price <= 0);
   const pctBad = value.pct != null &&
     (typeof value.pct !== 'number' || !Number.isFinite(value.pct));
   const dateBad = value.asOf != null &&
@@ -319,7 +331,7 @@ export function analyzeView(payload, expect = {}) {
   const dateStale = !dateBad && asOfDay != null &&
     (Date.parse(String(refDay).slice(0, 10)) - Date.parse(asOfDay)) > 30 * 86400000;
   const invalid = !sim && !bad && !envBad && !identityBad && !missing &&
-    (priceBad || pctBad || dateBad || dateFuture);
+    (codeBad || priceBad || pctBad || dateBad || dateFuture);
   const stale = !sim && !bad && !envBad && !identityBad && !missing &&
     !invalid && dateStale;
   const clear = sim || bad || envBad || identityBad || missing || invalid || stale;

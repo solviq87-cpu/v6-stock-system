@@ -1,6 +1,6 @@
 // 接管首批（模块01 C类隔离实现，供主工程审查复用；不接生产、不改共享底层）
 // 覆盖编号：MD04 MD05 MD06 MD07 MD09 MD10 MD12 MD14 MD26 SYS01 SYS02
-import {payloadRejection,simulatedMarker} from './muse-wiring-state.mjs';
+import {payloadRejection,simulatedMarker,rowRejection} from './muse-wiring-state.mjs';
 import {stripSensitive} from './muse-wiring-sensitive.mjs';
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 const missing=v=>v===undefined||v===null||(typeof v==='number'&&!Number.isFinite(v));
@@ -72,10 +72,14 @@ export function quotaGate({used,limit}={}){
 }
 // MD12 同批重复/冲突隔离，不平均：同键同值去重，同键异值整组隔离
 export function dedupeBatch(rows=[],keyFn=r=>r?.code,valueFn=r=>r?.price){ if(!Array.isArray(rows))return{kept:[],isolated:[],dedupRemoved:0};
-  const groups=new Map();
-  for(const r of rows){if(simulatedMarker(r))continue;const k=keyFn(r);if(missing(k))continue;
+  const groups=new Map();const rejectedRows=[];
+  for(const r of rows){if(simulatedMarker(r))continue;
+    // batch23 M4：error/拒绝行不 kept，隔离留痕
+    if(r&&typeof r==='object'&&(rowRejection(r)||payloadRejection(r))){
+      rejectedRows.push({key:keyFn(r)??null,rows:[r],reason:'拒绝行隔离，不参与去重保留'});continue;}
+    const k=keyFn(r);if(missing(k))continue;
     if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);}
-  const kept=[],isolated=[];let dedupRemoved=0;
+  const kept=[],isolated=[...rejectedRows];let dedupRemoved=0;
   for(const[k,g]of groups){const vals=new Set(g.map(r=>String(valueFn(r))));
     if(vals.size>1)isolated.push({key:k,rows:g,reason:'同键异值冲突隔离，不平均'});
     else{kept.push(g[0]);dedupRemoved+=g.length-1;}}

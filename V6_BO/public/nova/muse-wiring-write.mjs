@@ -630,6 +630,15 @@ export const WRITE_READBACK_ROUTES = Object.freeze({
 });
 
 const inFlight=new Set();
+// batch23b M4 超时判定单一口径（executeWrite/writeReadback 共用语义）
+export function isWriteTimeoutError(err) {
+  try {
+    const code = String(err?.code ?? '').toUpperCase();
+    if (code === 'TIMEOUT' || code === 'ETIMEDOUT') return true;
+    if (err?.name === 'TimeoutError' || err?.name === 'AbortError') return true;
+    return /(^|[-_\s])timeout$/i.test(String(err?.message || err).trim());
+  } catch { return false; }
+}
 export async function executeWrite({
   client,
   route,
@@ -727,7 +736,10 @@ export async function executeWrite({
         body: { ...JSON.parse(JSON.stringify(verifyBody)), idempotencyKey },
         headers: { 'x-idempotency-key': idempotencyKey } }, 'write');
     } catch (err) {
-      const timedOut = /write-timeout/.test(String(err?.message || err));
+      // batch23b M4：统一超时分类——本层 write-timeout、请求层
+      // Error('timeout')/code TIMEOUT、fetch AbortError/TimeoutError
+      // 均结果未知，禁止换键重写（旧正则只认 write-timeout 误报 error）
+      const timedOut = isWriteTimeoutError(err);
       return { ok: false, state: timedOut ? 'error-unknown' : 'error',
         reason: redactText((err && err.message) || err), idempotencyKey,
         note: timedOut ? '写请求超时，结果未知（可能迟到落库）；保留幂等键，同键重试查终态，禁止换键重写' : undefined };
@@ -765,7 +777,8 @@ export async function executeWrite({
       back = await callApi(backRoute, { method: "GET", role }, 'readback');
     } catch (err) {
       return { ok: false, state: "readback-failed", result: stripSensitive(result),
-        reason: redactText((err && err.message) || err) };
+        reason: redactText((err && err.message) || err), idempotencyKey,
+        note: 'apply 已执行但回读失败/超时，结果未知；保留幂等键，同键重试查终态，禁止换键重写' };
     }
     if (businessRejection(back) ||
         !validateEnvelope(Array.isArray(back) ? { items: back } : back).ok) {

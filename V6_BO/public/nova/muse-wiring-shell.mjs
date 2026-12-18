@@ -302,6 +302,18 @@ const unavailable = payload =>
 const simResult = (def, extra = {}) =>
   poolResult(def, "simulated", "模拟数据（非真实，不计0）", null, extra);
 function poolResult(def, state, label, rows, extra = {}) {
+  // batch23 H6：所有池分支（ranked/focused/limits/shortline/route/state/
+  // 收盘档案）统一在此过滤拒绝/模拟行，不再直读透传；全坏不 ready 不计 0。
+  if (Array.isArray(rows) && (state === 'ready' || state === 'empty')) {
+    const good = rows.filter((r) =>
+      !(r && typeof r === 'object' && (simulatedMarker(r) || rowRejection(r))));
+    if (rows.length && !good.length)
+      return { id: def.id, pool: def.pool, source: def.source, state: 'error',
+        label: '行数据拒绝（不计0）', rows: null, count: null, ...extra };
+    rows = good;
+    state = good.length ? 'ready' : 'empty';
+    if (!good.length) label = '真实空池';
+  }
   const okRows = Array.isArray(rows) ? stripSensitive(rows) : null;
   return { id: def.id, pool: def.pool, source: def.source, state, label,
     rows: okRows, count: okRows ? okRows.length : null, ...extra };
@@ -430,9 +442,10 @@ export function evidenceBoard(payloadByRoute = {}, role = 'view') {
       const before = text.slice(Math.max(0, idx - 8), idx);
       // batch22 H7：形态词后否定（箱体突破失败/N字反转未成立）与
       // 疑似前缀不计数
-      const after = text.slice(idx + name.length, idx + name.length + 6);
+      const after = text.slice(idx + name.length, idx + name.length + 8);
+      // batch23 M5：形态词后带连接词否定（箱体突破后失败/已失效）不计数
       if (!/(非|未|不|无|没有|尚未|未形成|未达|疑似|疑|可能|有望|冲击)/.test(before) &&
-          !/^(失败|未成立|未形成|不成立|无效|失效|落空|未确认|待确认|疑似)/.test(after))
+          !/^(后|已|又|最终|随后|继而)?(失败|未成立|未形成|不成立|无效|失效|落空|未确认|待确认|疑似)/.test(after))
         return true;
       idx = text.indexOf(name, idx + name.length);
     }

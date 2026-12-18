@@ -216,7 +216,7 @@ test('中风险 handler 绝对URL拒绝、BigInt响应可序列化', async () =>
 test('H3 pipeline 旧池/旧账/超量证据/锁定账户/无code持仓不 candidate', () => {
   const NOW = 1797600000000;
   const ev = (pre, n) => Array.from({ length: n }, (_, i) =>
-    ({ id: `${pre}${i + 1}`, code: '600000', value: 2, threshold: 1, op: '>=', time: NOW - 1000 }));
+    ({ id: `${pre}${i + 1}`, code: '600000', value: 2, threshold: 1, op: '>=', time: NOW - 1000, basis: '量价齐升证据' }));
   const ledger = { account: 'A', date: '2026-12-18', revision: 1,
     fingerprint: 'a'.repeat(64), status: 'reconciled', cash: 100000,
     availableCash: 80000, reservedCash: 20000, equity: 110000, marketValue: 10000,

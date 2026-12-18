@@ -43,7 +43,7 @@ export function aggregateKline(rows, period) {
   let skipped = 0;
 
   rows.forEach((row, index) => {
-    if (row && typeof row === 'object' && simulatedMarker(row)) { skipped++; return; }
+    if (row && typeof row === 'object' && (simulatedMarker(row) || rowRejection(row))) { skipped++; return; }
     const date = parseDate(row?.date);
     const ohlc=[row?.open,row?.high,row?.low,row?.close];
     if (!date || !ohlc.every(v=>Number.isFinite(v)&&v>0) || row.high<Math.max(row.open,row.close) || row.low>Math.min(row.open,row.close) || (row.volume!=null&&(!Number.isFinite(row.volume)||row.volume<0))) {
@@ -209,7 +209,24 @@ export function hitReasons(payload, expect = {}) {
         pattern: typeof pattern === 'string' ? redactText(pattern) : pattern,
         reason: hasReason && typeof value.reason === 'string'
           ? redactText(value.reason) : hasReason ? stripSensitive(value.reason) : undefined,
-        conditions: hasConditions ? stripSensitive(value.conditions) : undefined
+        // batch23 M5：conditions 内异股/error/模拟行过滤不保留
+        conditions: hasConditions
+          ? stripSensitive(Array.isArray(value.conditions)
+              ? value.conditions.filter((c) =>
+                  !(c && typeof c === 'object' &&
+                    (simulatedMarker(c) || rowRejection(c) ||
+                     ((c.code ?? c.symbol) != null &&
+                      String(c.code ?? c.symbol) !== String(rowCode)) ||
+                     (expect?.code != null && (c.code ?? c.symbol) != null &&
+                      String(c.code ?? c.symbol) !== String(expect.code)))))
+              : (value.conditions && typeof value.conditions === 'object' &&
+                  (simulatedMarker(value.conditions) ||
+                   rowRejection(value.conditions) ||
+                   ((value.conditions.code ?? value.conditions.symbol) != null &&
+                    String(value.conditions.code ?? value.conditions.symbol) !==
+                      String(rowCode))))
+                ? undefined : value.conditions)
+          : undefined
       });
     }
 
@@ -289,12 +306,16 @@ export function boardShell(kind, payload, expect = {}) {
   else if (!explicitRows) state = 'missing';
   else if (rows.length === 0) state = 'empty';
   else {
-    const declared = (root && !Array.isArray(root) && typeof root === "object" ? root.state : undefined) ??
-      (payload && !Array.isArray(payload) && typeof payload === "object" ? payload.state : undefined);
+    const declared = (root && !Array.isArray(root) && typeof root === "object"
+        ? (root.state ?? root.status) : undefined) ??
+      (payload && !Array.isArray(payload) && typeof payload === "object"
+        ? (payload.state ?? payload.status) : undefined);
     const d = String(declared ?? '').trim().toLowerCase().replace(/[\s_]+/g, '-');
-    state = ['missing', 'unknown', 'error', 'failed', 'pending', 'queued',
-        'loading', 'processing', 'waiting', 'not-ready', 'simulated', 'mock']
-        .includes(d) ? (d === 'simulated' || d === 'mock' ? 'simulated' : 'missing')
+    // batch23 M5：simulated-data/mock-data 等模拟状态词不 ready
+    state = /simulat|mock|demo|fake|模拟|演示/.test(d) ? 'simulated'
+      : ['missing', 'unknown', 'error', 'failed', 'pending', 'queued',
+        'loading', 'processing', 'waiting', 'not-ready']
+        .includes(d) ? 'missing'
       : ['partial', 'incomplete', 'warning', 'degraded'].includes(d) ? 'partial'
       : ['stale', 'expired'].includes(d) ? 'stale' : 'ready';
   }

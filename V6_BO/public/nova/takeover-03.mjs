@@ -27,7 +27,9 @@ export function screenSources(sources=[]){
     if(!s||!s.id)reasons.push('no-id'); else if(seenIds.has(normalizeSourceId(s.id)))reasons.push('duplicate-id'); else seenIds.add(normalizeSourceId(s.id));
     if(s&&s.latencyMs!=null&&(!fin(s.latencyMs)||s.latencyMs<0))reasons.push('latency-invalid');
     if(s&&Array.isArray(s.fields)&&(new Set(s.fields).size!==s.fields.length||s.fields.some(f=>!f||typeof f!=='string')))reasons.push('fields-invalid');
-    if(s&&(!s.evidence||(typeof s.evidence==='string'&&isNegativeBasisText(s.evidence))))reasons.push('evidence-missing');
+    // batch23 M4：evidence 须为有意义非否定字符串（evidence:123 不接受）
+    if(s&&(typeof s.evidence!=='string'||!s.evidence.trim()||
+      isNegativeBasisText(s.evidence)))reasons.push('evidence-missing');
     if(s&&simulatedMarker(s))reasons.push('simulated-source');
     if(s&&s.cost!=='free')reasons.push('not-free');
     if(s&&s.license!=='explicit')reasons.push('license-unclear');
@@ -48,6 +50,8 @@ export function fuseQuotes(inputs=[],now=Date.now(),tolPct=0.5,expectedCode){
   const codes=new Set(inputs.map(i=>i.code));
   if(codes.size>1||(expectedCode&&!codes.has(expectedCode)))return {...miss('cross-stock'),codes:[...codes]};
   const bySource=new Map();
+  // batch23 H2：模拟源参与融合一律降级 estimated/low，不 calculated/high
+  // 不原生（batch22 kind simulated→estimated 口径保留值供联调标注）。
   for(const i of inputs){if(!payloadRejection(i)&&fin(i.price)&&i.price>0&&fin(i.at)&&i.at<=now&&now-i.at<=FRESH.decisionMs&&i.source){const sid=normalizeSourceId(i.source);const prev=bySource.get(sid);if(!prev||i.at>prev.at)bySource.set(sid,i);}}
   const fresh=[...bySource.values()];
   if(!fresh.length)return {...miss('no-fresh-source'),stale:inputs.length};
@@ -61,13 +65,14 @@ export function fuseQuotes(inputs=[],now=Date.now(),tolPct=0.5,expectedCode){
     return k.startsWith('estim')||k==='estimate'?'estimated'
       :k.startsWith('calc')?'calculated':k.startsWith('native')||k==='real'||k==='live'?'native':'unknown';};
   // batch22 H6：kind simulated/approx/未知非空一律 estimated，不冒充原生
-  const anyEstimated=fresh.some(i=>kindOf(i)==='estimated'||
+  const kindEstimated=fresh.some(i=>kindOf(i)==='estimated'||
     (kindOf(i)==='unknown'&&i.kind!=null&&String(i.kind).trim()!==''));
+  const anyEstimated=kindEstimated||fresh.some(i=>simulatedMarker(i));
   const anyUnknown=anyEstimated;
   return {value:med,kind:anyEstimated?'estimated':fresh.length>1?'calculated':'native',
     confidence:fresh.length<2||anyEstimated||anyUnknown?'low':dev<0.1?'high':'medium',
-    sources:fresh.map(i=>i.source),deviationPct:dev,code:[...codes][0],
-    estimatedSources:fresh.filter(i=>kindOf(i)!=='native'&&kindOf(i)!=='calculated').map(i=>i.source)};
+    sources:fresh.map(i=>i.source),deviationPct:dev,code:[...codes][0],kindEstimated,
+    estimatedSources:fresh.filter(i=>simulatedMarker(i)||(kindOf(i)!=='native'&&kindOf(i)!=='calculated')).map(i=>i.source)};
 }
 // 故障切换+熔断半开
 export function failoverState(state={},ok,now=Date.now()){
@@ -88,7 +93,9 @@ export function rateLimit(bucket={},now=Date.now(),cap=10,refillPerSec=2){ if(!b
 export function cacheGet(entry,now=Date.now(),ttl=FRESH.decisionMs){
   if(!entry||payloadRejection(entry)||!fin(entry.at)||!fin(entry.value))return miss('cache-empty');
   if(entry.at>now)return {...miss('cache-future'),ageMs:now-entry.at};
-  const kind=['native','calculated','estimated'].includes(entry.kind)?entry.kind
+  // batch23 H2：模拟缓存降级 estimated 不冒充 native
+  const kind=simulatedMarker(entry)?'estimated'
+    :['native','calculated','estimated'].includes(entry.kind)?entry.kind
     :(entry.kind!=null&&String(entry.kind).trim()!==''?'estimated':'native');
   const effTtl=fin(ttl)&&ttl>0?Math.min(ttl,FRESH.fullMarketMs):FRESH.decisionMs;
   return now-entry.at<=effTtl?{value:entry.value,kind,ageMs:now-entry.at}:{...miss('cache-stale'),ageMs:now-entry.at};
@@ -109,7 +116,7 @@ export function mainFundFlow(trades=[],threshold=null){
   if(!Array.isArray(trades)||!trades.length||!fin(threshold)||threshold<=0)return miss('no-trades-or-threshold');
   if(new Set(trades.map(t=>t?.code).filter(c=>c!=null)).size>1)return miss('cross-stock');
   let net=0,seen=0,dirKnown=true,partial=false;
-  for(const t of trades){if(!t||simulatedMarker(t)||!fin(t.amount)||t.amount<0){partial=true;continue;}if(t.amount<threshold)continue;seen++;
+  for(const t of trades){if(!t||simulatedMarker(t)||rowRejection(t)||payloadRejection(t)||!fin(t.amount)||t.amount<0){partial=true;continue;}if(t.amount<threshold)continue;seen++;
     if(t.side==='buy')net+=t.amount;else if(t.side==='sell')net-=t.amount;else dirKnown=false;}
   if(!seen)return miss('no-large-trades');
   if(!dirKnown)return {...miss('direction-unknown'),largeCount:seen,threshold};

@@ -17,7 +17,7 @@ import {rolePermission,validateInput,maskSensitive,auditRecord} from './takeover
 import {PATTERNS6,POOLS22} from './muse-wiring-batch1.mjs';
 import {C329_BINDINGS,dispatchBinding,permissionFor} from './muse-wiring-runtime.mjs';
 import {registry} from './muse-wiring-registry.mjs';
-import {payloadRejection,simulatedMarker} from './muse-wiring-state.mjs';
+import {payloadRejection,simulatedMarker,isNegativeBasisText,isMeaningfulValue} from './muse-wiring-state.mjs';
 import {stripSensitive} from './muse-wiring-sensitive.mjs';
 
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
@@ -33,6 +33,19 @@ function stage(name,status,reasons,detail,trace){
   return {stage:name,status,reasons,detail,trace};
 }
 
+// batch23 M6：basis/evidence/source 无有意义非否定依据的证据项判
+// unknown（batch22 口径 basis 无证据 unknown），不进 candidate 判定。
+function basisOk(v,depth=0){
+  if(depth>4)return false;
+  if(typeof v==='string')return v.trim()!==''&&!isNegativeBasisText(v);
+  if(Array.isArray(v))return v.some(x=>basisOk(x,depth+1));
+  if(v&&typeof v==='object')
+    return ['note','reason','text','description','verdict','rule','name','detail']
+      .some(k=>basisOk(v[k],depth+1));
+  return false;
+}
+const hasBasis=i=>basisOk(i?.basis)||basisOk(i?.evidence)||basisOk(i?.source);
+
 // 证据组覆盖核查：期望条数不足补 unknown，绝不以少判 hit；串股证据剔除并留痕。
 function evidenceGroup(items,expected,code,now,label){
   const list=Array.isArray(items)?items:[];
@@ -46,6 +59,7 @@ function evidenceGroup(items,expected,code,now,label){
     const t=typeof i.time==='number'?i.time:Date.parse(i.time??'');
     if(!Number.isFinite(t)||t>now||now-t>24*3600_000)return false;
     if(simulatedMarker(i))return false; // 模拟证据不计真实证据（上限 candidate-simulated 由顶层 simulated 判定）
+    if(!hasBasis(i))return false; // batch23 M6 basis 缺失补 unknown 阻断 candidate
     return true;
   });
   const excess=Math.max(0,list.length-expected);
@@ -162,7 +176,9 @@ export function runPipeline(input={},opts={}){
       trace.push('takeover-01:classifyState');
       if(fused.kind==='missing')reasons.push('quote-missing:'+fused.reason);
       else if(!fresh)reasons.push('quote-stale:最新报价超15秒决策门');
-      if(fused.kind==='estimated')reasons.push('quote-estimated:估算价不作原生信号依据');
+      // batch23 H2：模拟源融合降级 estimated；真实链路估算价阻断信号，
+      // 全模拟联调链路上限 candidate-simulated 已标注，不重复降级。
+      if(fused.kind==='estimated'&&(!simulated||fused.kindEstimated))reasons.push('quote-estimated:估算价不作原生信号依据');
       const hard=reasons.some(r=>r.startsWith('quote-missing')||r.startsWith('quote-stale')||r.includes('cross-stock'));
       stages.market=stage('market',hard?'blocked':(reasons.length?'degraded':'ok'),reasons,
         {fused,newestAt,fresh,state,speed,fund,book,primaryPick,screened,droppedRejectedQuotes},trace);

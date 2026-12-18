@@ -4,7 +4,7 @@
 // 统一入口校验：形态不对 = invalid，业务拒绝 = rejected，缺失 = missing，
 // 三者都不报正常。业务字段本身不在此校验（归 semantics 逐项语义）。
 import { payloadRejection, simulatedMarker, isStrictDateString, isTruthyFlag, isExplicitFalseFlag,
-  normalizeEnvelopeKey } from './muse-wiring-state.mjs';
+  normalizeEnvelopeKey, hasRevokedRow } from './muse-wiring-state.mjs';
 
 const isPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v) &&
   (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
@@ -219,6 +219,19 @@ export function validateEnvelope(payload, { kind = 'any', structuralOnly = false
   }
   if (!structuralOnly && simulatedMarker(payload))
     return { ok: false, state: 'invalid', reason: '模拟/干跑数据不作真实回包' };
+  // batch23 M4：ack 明确 false（ack:'false' 等）不作成功确认；
+  // data 内吊销行（revoked/banned 行）不因业务行形态放行。
+  if (!structuralOnly && hasRevokedRow(payload))
+    return { ok: false, state: 'rejected', reason: '回包含吊销/封禁行，不报正常' };
+  if (!structuralOnly) {
+    for (const node of allNodes(payload)) {
+      const nv = nodeView(node);
+      if ('ack' in nv && isExplicitFalseFlag(nv.ack) &&
+          (kind === 'ack' || 'data' in nv || 'result' in nv ||
+           'ok' in nv || 'success' in nv))
+        return { ok: false, state: 'invalid', reason: 'ack 明确未确认，不报成功' };
+    }
+  }
   let rejection = structuralOnly ? null : payloadRejection(payload);
   if (rejection && kind === 'ack') {
     // M2：ack 业务 state（running/paused/acked/stopped 等实体状态）不是
@@ -323,7 +336,7 @@ const NESTED_COLLECTION_KEYS = new Set(['items','data','detail','rows','members'
 // 身份串项仍拒。items/data/detail 信封集合维持原强口径。
 const BUSINESS_COLLECTION_KEYS = new Set([...NESTED_COLLECTION_KEYS]
   .filter((k) => !['items', 'data', 'detail'].includes(k)));
-const STRONG_BUSINESS_ROW_STATUS = /(^|-)(error|errors|failed|failure|fail|rejected|denied|unauthorized|unauthenticated|forbidden|blocked|invalid|exception|unavailable|offline|down|fatal|crashed)(-|$|:)/;
+const STRONG_BUSINESS_ROW_STATUS = /(^|-)(error|errors|failed|failure|fail|rejected|denied|unauthorized|unauthenticated|forbidden|blocked|invalid|exception|unavailable|offline|down|fatal|crashed|revoked|banned|deactivated|invalidated)(-|$|:)/;
 function nestedArrayRejection(id, v, depth = 0, seen = new WeakSet(),
   inCollection = false, businessCollection = false) {
   if (!v || typeof v !== 'object' || depth > 12 || seen.has(v)) return null;
@@ -367,7 +380,14 @@ function nestedArrayRejection(id, v, depth = 0, seen = new WeakSet(),
                 'expired','denied','failed','failure','unauthorized','forbidden',
                 'blocked','rejected','allowed','httpstatus','statuscode',
                 'errno','errcode','errorcode'];
-            const strong = strongKeys
+            // batch23 H3：revoked/banned/deactivated/invalidated 标志行
+            // 在任意业务数组（rules/items/evidence/holdings）均强拒绝；
+            // 合法 rules 行（enabled/generic id）无此标志不误杀。
+            const revokedFlag = Object.entries(view).some(([k, v]) =>
+              isTruthyFlag(v) &&
+              /(revoked|banned|deactivated|invalidated)/.test(k) &&
+              !/(notrevoked|unbanned)/.test(k));
+            const strong = revokedFlag || strongKeys
               .some((k) => k in view && view[k] !== undefined &&
                 !(k === 'error' && (view[k] == null || view[k] === false || view[k] === ''))) ||
               ['status','state','result'].some((k) => typeof view[k] === 'string' &&
