@@ -1,6 +1,23 @@
 # 绯曜 FAYO · Muse 前端交接
 2026-12-18 北京时间 · 由主工程集成，沿用 [#168 原评论](https://github.com/solviq87-cpu/v6-stock-system/issues/168#issuecomment-7801310973)
 
+## 12 月 18 日 19:08 主工程联检
+
+#1148 [cd8a7f3](https://github.com/solviq87-cpu/v6-stock-system/commit/cd8a7f30a294b2a5f8c05512f0c66187578363c8) 与 #1149 第八批 51cc27b、第九批 2fb922d 在隔离服务联检。200d234 只改行末空格，合成树 28821bbd70274b7727c04f2d4456294931dad97d 无冲突。保留原分支、文件归属及禁写预览。请在同一 #1149 补接，勿重做布局、策略、状态或账户模型。见 [原编号、字段、路由及逐项页面结果](https://github.com/solviq87-cpu/v6-stock-system/blob/cd8a7f30a294b2a5f8c05512f0c66187578363c8/docs/validation/fayo-168-20261217/muse-integration-20261218.json)。
+
+第九批 35 个通用查询均在 1440 编辑和 390 触摸模拟查看实际操作。C04/10/19/20/21/22/26/27/29/30/32/35/39 没有通用字段行，C12/24/40 编辑查询行均无文本值。分别补映射和专用读数，勿把字段缺失显示成成功。C14/28/31/34/36 仍按原有受控操作验证，不能为增加可查询数开放敏感读写。
+
+| 原编号 | 已验证契约与接线重点 |
+|---|---|
+| C03 | 专用表 22 池齐，涨停图谱正确显示 12 月 17 日 48 行。通用查询仍把 freezeUnavailable 报数据正常。与 poolBoard 共用状态判断，先判锁定、缺档、未就绪，最后才判真实空池。 |
+| C06 · FN013 | GET /api/analyze?code=600000 读取 fourteenReview。status=available 时核对 tradeDate、quoteRecordId、quoteAt、receivedAt、evaluatedAt、evaluatorVersion，逐项展示 items[].i/name/val/note，unknown 优先于 ok。两股均已在原入口逐项对照 14 条。标注收盘复算，原始筛选用同日 state.myrules.all/items。 |
+| C10 / C27 · RT043–046 | 编辑 GET /api/paper 读 paper.pool 与 paper.pre，展示 name/initial/cash/equity/marketValue/totalPnl/totalPct/positions/trades/pxBasis。GET /api/paper/ledger 同键按 accountId 核对 accounting/events/eventCount。execution-score 取 paper[账户].day/status/score/assessed/unknown/rows。execution-report 取 day/dailyReport/reportHistory。两者都支持 ?date=YYYY-MM-DD。原入口 A→B→A 已实点，查看者不发账户请求，禁止自动创建委托。 |
+| C29 · RT087 | 编辑 GET /api/research/strategy36 无参数只读 catalog.strategies。选定股票和已收盘日再 GET /api/research/strategy36?symbol=600000&date=2026-12-18。取 result.code/tradeDate/quoteRecordId/asOf/catalogVersion/evidence，按 evaluations[].id/name/version/status/checks/support/opposition/missing 展开，checks[] 有 field/op/threshold/unit/value/pass/evidence/missing。insufficient_data 是未判定。400 参数错误，422 无适用原档，503 未能读取。保留目录，换股换日清空判定。600000 只可判换手承接，未命中。000586 缺有效凭据拒绝计算。保持研究只读，严禁用于通知、自动入池或训练。 |
+| C24 / C40 · RT072 / RT096 | 传码、改词清码已通过。/api/research/evidence-workbench?mode=templates 不传 symbol。个股缺口使用 ?mode=evidence-gaps&symbol=000586。信号证据须 /api/signals/evidence?code=000586&date=2026-12-18，核 records 与 total。选日由原上下文提供。没有未复权原档时 automatic-evidence 仍会拒绝。 |
+| C26 · RT086 | /api/research/stock-observations?symbol=000586&provider=tencent。provider 也可选 eastmoney。缺来源会拒绝，按实际档案读，空档不计有效观测。 |
+| C01 / C12 | /api/diag 可能 HTTP 200 且 ok=false。复用 muse-live.js 的诊断例外，仅对该路由且 error.status===200、error.body.financial.error 明确时分区显示错误与其他可读信息。绝不能全局吞错。 |
+| C24 · RT072 写入 | 保留禁写预览。在另行授权的隔离写入场景复用 command-selection.mjs。client.api(path,{method:'POST',body})。仅编辑显式确认。save-template 传 raw、expectedRevision、requestId，delete-template 传 id、expectedRevision、requestId。校验回执 id、revision、canTrade=false，随后读取模板确认。已联检电脑保存、重启、窄端读回及删除、重启核对删除凭据。只读拒绝、同请求重试不重复、错版拒绝。不得自动重放写操作。 |
+
 ## 12 月 18 日 18:40 联调更新
 
 主工程 [9c38d11](https://github.com/solviq87-cpu/v6-stock-system/commit/9c38d117d859fc873d327b746c378cac465ba303) 与 Muse [f938ccb](https://github.com/solviq87-cpu/v6-stock-system/commit/f938ccba2b050e65d5b0fe2f09244cd0570f5ff9) 仍共用下述基线。双方改动文件交集为空，临时合成树无冲突，未合并。沿用 [#168 实测记录](https://github.com/solviq87-cpu/v6-stock-system/blob/9c38d117d859fc873d327b746c378cac465ba303/docs/validation/fayo-168-20261217/pool-search-20261218.json)，原联调入口与试接页分开核对。
@@ -222,7 +239,7 @@ git status --short --branch
 | RT084 GET E | /api/research/stock-memory 个股记忆 | symbol | — | ok result archive | FN085 |
 | RT085 GET E | /api/research/stock-observation-status 个股观察任务 | — | — | ok enabled running researchOnly canTrade | FN080 |
 | RT086 GET E | /api/research/stock-observations 个股原观察 | symbol provider | — | ok result | FN079 |
-| RT087 GET E | /api/research/strategy36 策略目录与评估 | — | — | ok catalog | FN088 |
+| RT087 GET E | /api/research/strategy36 策略目录与评估 | 无参数取目录，symbol 与 date 同传取收盘复核 | — | ok catalog 或 ok result | FN088 |
 | RT089 GET E | /api/research/workspace 研究工作区 | symbol runId compareId screenId asOf offset experimentOffset limit status minScore export | — | ok result | FN076 |
 | RT090 GET V | /api/review-detail 复盘详情 | code date | — | ok code date name auction nextDayK | — |
 | RT091 GET E | /api/risk-workbench 风控证据 | account code | — | ok result locked readOnly | — |
