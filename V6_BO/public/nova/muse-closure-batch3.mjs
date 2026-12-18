@@ -16,6 +16,7 @@ import { validateFieldValue, validateFieldSet } from './muse-wiring-field-semant
 import { planWrite, WRITE_READBACK_ROUTES } from './muse-wiring-write.mjs';
 import { businessRejection, strictReadbackMatch } from './muse-wiring-runtime.mjs';
 import { stripSensitive } from './muse-wiring-sensitive.mjs';
+import { validateEnvelope, writePostcondition } from './muse-wiring-envelope.mjs';
 
 const cardById = new Map(CARD_REGISTRY.map(c => [c.id, c]));
 const getPath = (obj, path) => String(path).split('.').reduce(
@@ -130,6 +131,10 @@ export function createIsolatedWriteLoop({ apply, readback } = {}) {
         return { ok: false, state: 'rejected', reason: '幂等键必填（8-128 字符）' };
       const plan = planWrite({ route, role, body });
       if (!plan.ok) return { ok: false, state: 'rejected', reason: plan.reason };
+      if (route === '/api/opportunity-radar/receiver' && plan.body.action === 'read')
+        return { ok: false, state: 'rejected', reason: 'receiver-read-not-a-write' };
+      if (route === '/api/paper' && plan.body.accountId == null)
+        return { ok: false, state: 'rejected', reason: 'paper 动作缺少 accountId' };
       const frozenBody = clone(plan.body);
       if (typeof subject !== 'string' || !subject)
         return { ok: false, state: 'rejected', reason: '主体必填，匿名不执行/不重放' };
@@ -150,11 +155,14 @@ export function createIsolatedWriteLoop({ apply, readback } = {}) {
         let outcome;
         try {
           const applied = await apply(route, clone(frozenBody));
-          if (!applied || typeof applied !== 'object' || businessRejection(applied)) {
-            outcome = { ok: false, state: 'rejected', reason: '业务拒绝，不报成功' };
+          const ackEnv = validateEnvelope(applied, { kind: 'ack' });
+          if (!applied || typeof applied !== 'object' || businessRejection(applied) || !ackEnv.ok) {
+            outcome = { ok: false, state: 'rejected', reason: 'ack 无正向证据/业务拒绝，不报成功' };
           } else {
             const back = await readback(WRITE_READBACK_ROUTES[route] || route, clone(frozenBody));
-            outcome = businessRejection(back) || !strictReadbackMatch(frozenBody, back)
+            const post = writePostcondition(route, frozenBody, back, { ack: applied });
+            outcome = businessRejection(back) || !post.ok ||
+              !(strictReadbackMatch(frozenBody, back) || post.sufficient === true)
               ? { ok: false, state: 'readback-mismatch', reason: '回读不一致，不报成功' }
               : { ok: true, state: 'verified-isolated', readback: stripSensitive(back),
                   note: '隔离环境写回读闭环；真实后端写实调未验' };

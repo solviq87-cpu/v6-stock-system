@@ -96,6 +96,9 @@ export function validateBoundCard(cardId,payload){
 }
 // 真实接口隔离接线：新浪免费行情，超时/失败如实，字段标native，日期校验防旧冒充
 export function parseSinaQuote(text,expectedDate){
+  // 第七轮清登记中风险：未传期望日期默认按上海当日判时效，
+  // 旧日期行情标 stale 不再报 ok（历史解析须显式传 expectedDate）。
+  if(expectedDate==null||expectedDate==='') expectedDate=todayShanghai();
   const out={};
   const badExpected=expectedDate&&(!/^\d{4}-\d{2}-\d{2}$/.test(expectedDate)||
     new Date(expectedDate+'T00:00:00Z').toISOString().slice(0,10)!==expectedDate);

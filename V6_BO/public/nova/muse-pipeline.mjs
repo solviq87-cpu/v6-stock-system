@@ -48,14 +48,15 @@ function evidenceGroup(items,expected,code,now,label){
     if(simulatedMarker(i))return false; // 模拟证据不计真实证据（上限 candidate-simulated 由顶层 simulated 判定）
     return true;
   });
+  const excess=Math.max(0,list.length-expected);
   const judged=judgeEvidence(own);
   const missingCount=Math.max(0,expected-judged.length);
   for(let i=0;i<missingCount;i++)judged.push({id:`${label}-missing-${i+1}`,status:'unknown',value:null,reason:'evidence-missing'});
   const look=noLookahead(own.filter(i=>i?.time!=null).map(i=>({name:i.id,time:i.time})),now);
   const counts={hit:0,miss:0,unknown:0};
   for(const j of judged)counts[j.status]=(counts[j.status]||0)+1;
-  return {label,expected,provided:list.length,foreignDropped:foreign.length,
-    counts,combined:look.ok?combineEvidence(judged):'unknown',
+  return {label,expected,provided:list.length,excess,foreignDropped:foreign.length,
+    counts,combined:(look.ok&&!excess)?combineEvidence(judged):'unknown',
     lookaheadOk:look.ok,items:judged};
 }
 
@@ -68,7 +69,7 @@ export function runPipeline(input={},opts={}){
   const stages={};
   const now=input?.now, code=input?.code;
   const provenance=input?.provenance; // 'real' | 'simulated'，缺失即阻断（防模拟冒充真实）
-  const simulated=provenance==='simulated'||simulatedMarker({q:input?.quotes,e:[input?.patterns,input?.fourteen,input?.rules36],p:input?.pools,l:[input?.ledgerA,input?.ledgerB],r:input?.radar});
+  const simulated=provenance==='simulated'||simulatedMarker({q:input?.quotes,e:[input?.patterns,input?.fourteen,input?.rules36],p:input?.pools,l:[input?.ledgerA,input?.ledgerB],r:input?.radar,b:input?.bars,pos:input?.positions,acct:input?.account});
 
   // ---- 0 入口守卫：输入/权限/跨日/时段/回包身份 ----
   {
@@ -158,7 +159,11 @@ export function runPipeline(input={},opts={}){
         const ps=poolState(p);trace.push('takeover-02:poolState');
         const dd=dedupeBatch(Array.isArray(p.rows)?p.rows:[]);
         trace.push('takeover-01:dedupeBatch');
-        const member=POOLS22.includes(name)&&!payloadRejection(p)&&dd.kept.some(r=>r?.code===code&&!payloadRejection(r));
+        const poolDay=p.date??p.tradeDate??p.day??null;
+        const poolStale=poolDay!=null&&input.targetDay!=null&&String(poolDay).slice(0,10)!==String(input.targetDay).slice(0,10);
+        if(poolStale)reasons.push(`pool-stale:${name}池日期${poolDay}≠目标日${input.targetDay}`);
+        const member=!poolStale&&POOLS22.includes(name)&&!payloadRejection(p)&&dd.kept.some(r=>r?.code===code&&!payloadRejection(r)&&
+          !((r.date??r.tradeDate??r.day)!=null&&input.targetDay!=null&&String(r.date??r.tradeDate??r.day).slice(0,10)!==String(input.targetDay).slice(0,10)));
         const conflicted=dd.isolated.some(g=>g.key===code);
         if(member)inPool=true;
         if(conflicted)poolConflict=true;
@@ -195,6 +200,7 @@ export function runPipeline(input={},opts={}){
         if(g.foreignDropped)reasons.push(`${g.label}-cross-stock-dropped:${g.foreignDropped}`);
         if(!g.lookaheadOk)reasons.push(`${g.label}-lookahead:证据时点晚于决策时点`);
         if(g.counts.unknown)reasons.push(`${g.label}-unknown:${g.counts.unknown}项判据缺失`);
+        if(g.excess)reasons.push(`${g.label}-excess:${g.excess}项超期望条数，证据集不可信`);
       }
       ev={patterns,fourteen,rules36,bars:{valid:vb.bars.length,foreignDropped:foreignBars,ok:vb.ok}};
       const miss=(policy.requireFourteenHit&&fourteen.combined==='miss')||
@@ -238,7 +244,11 @@ export function runPipeline(input={},opts={}){
     else{
       const rec=(input.ledgerA||input.ledgerB)?reconcileLedgers(input.ledgerA,input.ledgerB):null;
       trace.push('takeover-04:reconcileLedgers');
-      ledgerOk=rec?.ok===true;
+      const ledgerStale=[input.ledgerA,input.ledgerB].some(l=>{
+        const d=l?.date??l?.day??l?.tradeDate??null;
+        return d!=null&&input.targetDay!=null&&String(d).slice(0,10)!==String(input.targetDay).slice(0,10);});
+      if(ledgerStale)reasons.push('ledger-stale:双账日期≠目标日，旧账不判平衡');
+      ledgerOk=rec?.ok===true&&!ledgerStale;
       if(!rec)reasons.push('ledger-missing:双账未提供');
       else if(!rec.ok)reasons.push(`ledger-${rec.reason}:missing=${(rec.missing||[]).join(',')} conflicts=${(rec.conflicts||[]).join(',')}`);
       const positions=Array.isArray(input.positions)?input.positions:[];
@@ -250,7 +260,9 @@ export function runPipeline(input={},opts={}){
       trace.push('takeover-04:concentration');
       if(conc.kind==='missing')reasons.push('concentration-missing:'+conc.reason);
       const view=canTradeView(input.account||{});trace.push('takeover-04:canTradeView');
-      if(input.order&&!view.canTrade)reasons.push('cannot-trade:'+view.reason);
+      if(input.account&&!view.canTrade)reasons.push('cannot-trade:'+view.reason);
+      else if(input.order&&!view.canTrade)reasons.push('cannot-trade:'+view.reason);
+      if(positions.some(p=>!code6(p?.code)))reasons.push('positions-invalid:持仓行缺六位代码，集中度不可信');
       let sellable=null,fill=null,cost=null;
       const targetPos=positions.find(p=>p?.code===code);
       if(targetPos){sellable=sellableQty(targetPos,input.targetDay);trace.push('takeover-04:sellableQty');}

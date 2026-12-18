@@ -30,8 +30,8 @@ test('模拟契约恒标注simulated不计真实', () => {
 test('写闭环隔离：确认/幂等/回读/重放/冲突/查看拒绝', async () => {
   let applied = 0; const store = {};
   const loop = createIsolatedWriteLoop({
-    apply: async (route, body) => { applied++; Object.assign(store, body); return { ok: true }; },
-    readback: async () => ({ ...store }),
+    apply: async (route, body) => { applied++; Object.assign(store, body); return { ok: true, applied: true, id: 'w1', ...body }; },
+    readback: async () => ({ items: [{ ...store }] }),
   });
   const body = { code: '600000', enabled: true };
   assert.equal((await loop.execute({ route: '/api/fast-stock-moves/watch', role: 'edit', body, idempotencyKey: 'key-0001' })).state, 'needs-confirm');
@@ -45,14 +45,14 @@ test('写闭环隔离：确认/幂等/回读/重放/冲突/查看拒绝', async 
 });
 
 test('写回读不一致不报成功；未注入不假执行', async () => {
-  const bad = createIsolatedWriteLoop({ apply: async () => ({ ok: true }),
+  const bad = createIsolatedWriteLoop({ apply: async () => ({ ok: true, applied: true, id: 'w2' }),
     readback: async () => ({ code: '000001', enabled: false }) });
   const r = await bad.execute({ route: '/api/fast-stock-moves/watch', role: 'edit',
     body: { code: '600000', enabled: true }, confirmed: true, subject: 'u1', idempotencyKey: 'key-0002' });
   assert.equal(r.ok, false); assert.equal(r.state, 'readback-mismatch');
   const none = createIsolatedWriteLoop({});
   assert.equal((await none.execute({ route: '/api/paper', role: 'edit',
-    body: { action: 'start' }, confirmed: true, subject: 'u1', idempotencyKey: 'key-0003' })).state, 'missing');
+    body: { action: 'start', accountId: 'paper-a' }, confirmed: true, subject: 'u1', idempotencyKey: 'key-0003' })).state, 'missing');
 });
 
 test('入口候选四步不切生产；RT095冲突如实不放开', () => {

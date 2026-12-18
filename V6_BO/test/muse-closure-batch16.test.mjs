@@ -23,7 +23,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function mkExec(store, opts = {}, sessionOpts = {}) {
   const auth = createServerAuth({ secret: SECRET });
   const { session } = auth.createSession({ sub: 'u1', role: 'edit', ...sessionOpts });
-  const ex = createWriteExecutor({ store, sessionAuthority: auth.sessionAuthority, ...opts });
+  const ex = createWriteExecutor({ store, sessionAuthority: auth.sessionAuthority,
+    ...('accountAuthority' in opts ? {} : { accountAuthority: async () => true }), ...opts });
   return { auth, session, ex };
 }
 const paperArgs = (session, apply, extra = {}) => ({
@@ -96,7 +97,7 @@ test('红方16 跨账户归属：会话清单/权威/强制模式', async () => 
   assert.equal((await e.ex.execute(paperArgs(e.session,
     async () => { applied++; return { ok: true }; }))).status, 503);
   // 强制模式无核定来源 -> 403
-  const f = mkExec(createMemoryIdempotencyStore(), { requireAccountOwnership: true });
+  const f = mkExec(createMemoryIdempotencyStore(), { requireAccountOwnership: true, accountAuthority: null });
   assert.equal((await f.ex.execute(paperArgs(f.session,
     async () => { applied++; return { ok: true }; }))).status, 403);
   assert.equal(applied, 0);
@@ -237,8 +238,8 @@ test('红方16 跨进程原子占键接线 executor：双进程模拟只执行�
     delete: (k) => { shared.delete(k); },
     entries: () => [...shared.entries()],
   });
-  const a = mkExec(facade(), { claimStore });
-  const b = mkExec(facade(), { claimStore });
+  const a = mkExec(facade(), { claimStore, recordSecret: 'b16-record-secret-71ac09e3f5b648d2a90c1e7f34b68502' });
+  const b = mkExec(facade(), { claimStore, recordSecret: 'b16-record-secret-71ac09e3f5b648d2a90c1e7f34b68502' });
   let applies = 0; const fences = [];
   const slowApply = async (body, ctx) => {
     applies++; fences.push(ctx.fencingToken);
@@ -254,6 +255,7 @@ test('红方16 跨进程原子占键接线 executor：双进程模拟只执行�
   assert.ok(Number.isSafeInteger(fences[0]));
   // 占键故障 fail-closed 不执行
   const c = mkExec(createMemoryIdempotencyStore(), {
+    recordSecret: 'b16-record-secret-71ac09e3f5b648d2a90c1e7f34b68502',
     claimStore: { claim: async () => { throw new Error('fs down'); } } });
   const r3 = await c.ex.execute(paperArgs(c.session,
     async () => { applies++; return { ok: true }; }));
@@ -262,6 +264,7 @@ test('红方16 跨进程原子占键接线 executor：双进程模拟只执行�
   const held = await claimStore.claim('held-key-scope');
   assert.equal(held.ok, true);
   const d = mkExec(createMemoryIdempotencyStore(), {
+    recordSecret: 'b16-record-secret-71ac09e3f5b648d2a90c1e7f34b68502',
     claimStore: { claim: async () => ({ ok: false, reason: 'held' }) },
     claimWaitMs: 120 });
   const r4 = await d.ex.execute(paperArgs(d.session,
@@ -271,6 +274,7 @@ test('红方16 跨进程原子占键接线 executor：双进程模拟只执行�
   await held.release();
   // 续租失败中止 apply，结果未知不报成功
   const e2 = mkExec(createMemoryIdempotencyStore(), {
+    recordSecret: 'b16-record-secret-71ac09e3f5b648d2a90c1e7f34b68502',
     applyTimeoutMs: 5000,
     claimStore: { claim: async () => ({ ok: true, gen: 1, fencingToken: 1,
       expiresAt: Date.now() + 300, renew: async () => ({ ok: false }),
@@ -292,7 +296,7 @@ test('红方16 跨模块：handler 头体幂等键不一致/自报角色仍拒�
   const { token } = auth.createSession({ sub: 'u1', role: 'edit',
     accountIds: ['paper-a'] });
   const ex = createWriteExecutor({ store: createMemoryIdempotencyStore(),
-    sessionAuthority: auth.sessionAuthority });
+    sessionAuthority: auth.sessionAuthority, accountAuthority: async () => true });
   let applied = 0;
   const handler = createServerHandler({ auth, writeExecutor: ex,
     writeHandlers: { '/api/paper': {

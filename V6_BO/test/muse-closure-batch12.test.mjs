@@ -39,18 +39,18 @@ test('batch12 脱敏键表/形态/结构绕过/ReDoS', () => {
 test('batch12 写闭环并发/跨对象/克隆', async () => {
   let applies = 0;
   const loop = createIsolatedWriteLoop({
-    apply: async () => { applies++; await new Promise(r => setTimeout(r, 20)); return { ok: true }; },
-    readback: async () => ({ action: 'add', code: '600000', qty: 100, note: 'orig' }),
+    apply: async () => { applies++; await new Promise(r => setTimeout(r, 20)); return { ok: true, applied: true, id: 'h1', code: '600000' }; },
+    readback: async () => ({ items: [{ id: 'h1', action: 'add', code: '600000', qty: 100, note: 'orig' }] }),
   });
   const args = { route: '/api/holdings', role: 'edit', subject: 'u1',
     body: { action: 'add', code: '600000', qty: 100 }, confirmed: true,
     idempotencyKey: 'key-12345678' };
   const [a, b] = await Promise.all([loop.execute(args), loop.execute({ ...args })]);
   assert.equal(applies, 1);
-  a.readback.note = 'HACKED';
+  a.readback.items[0].note = 'HACKED';
   const replay = await loop.execute(args);
-  assert.equal(replay.readback.note, 'orig');
-  const cross = createIsolatedWriteLoop({ apply: async () => ({ ok: true }),
+  assert.equal(replay.readback.items[0].note, 'orig');
+  const cross = createIsolatedWriteLoop({ apply: async () => ({ ok: true, applied: true, id: 'h2', code: '600000' }),
     readback: async () => ({ holdings: [{ code: '600000', qty: 1 }], ops: [{ action: 'add', qty: 100 }] }) });
   assert.equal((await cross.execute({ ...args, idempotencyKey: 'key-cross-123' })).ok, false);
 });
@@ -87,7 +87,7 @@ test('batch12 服务端伪造会话/配置/存储失败', async () => {
   let n = 0;
   const store = { get: () => null, set: () => { throw new Error('disk'); },
     delete: () => {}, entries: () => [] };
-  const exec = createWriteExecutor({ store, ttlMs: NaN, maxEntries: 0, sessionAuthority: auth.sessionAuthority });
+  const exec = createWriteExecutor({ store, ttlMs: NaN, maxEntries: 0, sessionAuthority: auth.sessionAuthority, accountAuthority: async () => true });
   const a = () => exec.execute({ session: s.session, route: '/api/holdings',
     body: { action: 'add', code: '600000', qty: 1, accountId: 'acc-1' }, idempotencyKey: 'store-key-123',
     apply: async () => { n++; return { ok: true }; },

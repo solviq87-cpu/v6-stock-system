@@ -30,6 +30,7 @@ const writeExecutor = createWriteExecutor({
   store: persistentIdempotencyStore,       // 同步 get/set/delete（可选 entries/size）；异步实现 fail-closed
   logger: (line) => log(line),             // 日志已脱敏，只含事件/路由/状态/哈希
   claimStore: createAtomicClaimStore({ dir: claimDir }), // 跨进程部署必填：apply 前原子占键
+  recordSecret: process.env.FAYO_RECORD_SECRET, // 跨进程/持久化必填 >=32字节：幂等记录 MAC 固定密钥
   accountAuthority: async ({ sub, route, body }) => true, // 归属核定（或会话 accountIds 清单）
   requireAccountOwnership: true,           // 无核定来源时 accountId 写一律拒绝
 });
@@ -63,6 +64,9 @@ const handler = createServerHandler({
   PREFS_SPEC，新增偏好字段须登记类型。
 - 跨进程：注入 claimStore 后 apply 前原子占键、续租、fencingToken 传入
   apply ctx；被占等待终态回放，超时 409 in-progress；未注入仅单进程口径。
+  幂等记录恒带 HMAC MAC：未注入 recordSecret 时用按 store 共享的进程内
+  临时密钥（伪造/预置记录必拒，recordMac=hmac-sha256-ephemeral）；
+  注入 claimStore 时构造期强制固定 recordSecret，跨进程/重启才能互验重放。
 - 前端信任：浏览器内 session authority 可自建，gate 只证明登记未篡改，
   trusted 恒 false；服务端 token 验签+会话记录才是授权真源。
 - 回读核对不过不报成功（含无回读、回读失败、业务拒绝）。

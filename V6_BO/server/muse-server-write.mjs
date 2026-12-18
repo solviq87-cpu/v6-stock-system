@@ -12,11 +12,13 @@
 // 5. 敏感字段不落日志/存储：结果与回读经 stripSensitive 后才返回与入幂等记录；
 //    日志只记事件/路由/状态/主体哈希/幂等键哈希，不记正文、token 与原值。
 // 6. 权限/规格拒绝不入幂等记录（无副作用，且不让攻击者毒化他人的键）。
-// 7. 记录完整性（第六轮）：集成方应注入 recordSecret（≥32 字节），记录带
-//    HMAC-SHA256 MAC（绑定 scope/digest/时间/outcome），伪造规整 verified
-//    记录无 MAC 一律 503 store-corrupt。未注入 recordSecret 时记录无 MAC
-//    保护、仅形状校验——这是集成义务，executor.recordMac 如实标注
-//    'none-integration-obligation'，不得冒充已防伪造；损坏记录仍 fail-closed。
+// 7. 记录完整性（第六/七轮）：记录恒带 HMAC-SHA256 MAC（绑定
+//    scope/digest/时间/outcome），伪造规整 verified 记录无有效 MAC 一律
+//    503 store-corrupt。未注入 recordSecret 时按 store 对象共享进程内
+//    临时密钥（同进程多 executor 同 store 可互验，外部预置/伪造记录
+//    必拒）；跨进程/持久化重启后旧记录 MAC 不符将 fail-closed，集成方
+//    须注入固定 recordSecret（≥32 字节）才能跨进程重放——
+//    executor.recordMac 如实标注 hmac-sha256 / hmac-sha256-ephemeral。
 
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { permissionFor } from '../public/nova/muse-wiring-permissions.mjs';
@@ -81,9 +83,9 @@ export function createMemoryIdempotencyStore() {
 const SHARED_BY_STORE = new WeakMap();
 function sharedState(store) {
   if (!store || (typeof store !== 'object' && typeof store !== 'function'))
-    return { inFlight: new Map(), reserved: new Set() };
+    return { inFlight: new Map(), reserved: new Set(), ephemeralRecordSecret: null };
   let s = SHARED_BY_STORE.get(store);
-  if (!s) { s = { inFlight: new Map(), reserved: new Set() }; SHARED_BY_STORE.set(store, s); }
+  if (!s) { s = { inFlight: new Map(), reserved: new Set(), ephemeralRecordSecret: null }; SHARED_BY_STORE.set(store, s); }
   return s;
 }
 
@@ -99,7 +101,7 @@ export function createWriteExecutor({
   claimWaitMs = null,
   accountAuthority = null,
   accountAuthorityTimeoutMs = null,
-  requireAccountOwnership = false,
+  requireAccountOwnership = true, // 第七轮 H6：默认强制归属核定，漏配不放行跨账户写；显式 false 才降级（集成须知情）
   recordSecret = null,
 } = {}) {
   if (!Number.isFinite(ttlMs) || ttlMs <= 0) ttlMs = DEFAULT_TTL_MS;
@@ -163,7 +165,20 @@ export function createWriteExecutor({
         externalSignal.removeEventListener?.('abort', onExternal);
     });
   };
-  const { inFlight, reserved } = sharedState(store);
+  const shared = sharedState(store);
+  const { inFlight, reserved } = shared;
+  // 第七轮清登记中风险：未注入 recordSecret 不再无 MAC 裸奔。
+  // 临时密钥按 store 对象共享（同进程多实例互验），不落盘不外泄。
+  const recordSecretInjected = !!recordSecretBuf;
+  // 跨进程占键（claimStore）意味着多进程共享记录：临时密钥各进程不同
+  // 必致 MAC 不符，构造期强制注入固定 recordSecret，不静默降级。
+  if (claimStore && !recordSecretInjected)
+    throw new Error('write-executor: 注入 claimStore 跨进程时必须同时注入固定 recordSecret');
+  if (!recordSecretBuf) {
+    if (!shared.ephemeralRecordSecret)
+      shared.ephemeralRecordSecret = randomBytes(32);
+    recordSecretBuf = shared.ephemeralRecordSecret;
+  }
 
   const log = (event, fields) => {
     if (typeof logger !== 'function') return;
@@ -198,7 +213,7 @@ export function createWriteExecutor({
         (typeof rec.mac !== 'string' || !/^[0-9a-f]{64}$/.test(rec.mac))) return false;
     // 注入 recordSecret 时 MAC 必验：缺失/伪造规整记录一律损坏 fail-closed。
     // scopeKey 未知（容量/prune 扫描）时只验形状，命中键路径必带 scope 验 MAC。
-    if (recordSecretBuf && scopeKey != null) {
+    if (scopeKey != null) {
       if (typeof rec.mac !== 'string') return false;
       const expected = Buffer.from(recordMac(scopeKey, rec), 'utf8');
       const given = Buffer.from(rec.mac, 'utf8');
@@ -304,8 +319,6 @@ export function createWriteExecutor({
         log('write.store-corrupt', { route, actorHash });
         return deny(503, 'store-corrupt', 'idempotency-record-corrupt');
       }
-      if (!recordSecretBuf)
-        log('write.record-mac-unverified', { route, actorHash });
       if (!shadow && now() >= rec.expiresAt) return null; // 已过期，可重新执行
       if (rec.digest !== digest) {
         log('write.conflict', { route, actorHash, keyHash: sha256Hex(idempotencyKey).slice(0, 12) });
@@ -572,7 +585,7 @@ export function createWriteExecutor({
       return finish(outcome);
 
       function persist(rec, countNew = false) {
-        if (recordSecretBuf) rec = { ...rec, mac: recordMac(scopeKey, rec) };
+        rec = { ...rec, mac: recordMac(scopeKey, rec) };
         claimState.rec = rec;
         try {
           const r = store.set(scopeKey, rec);
@@ -673,5 +686,5 @@ export function createWriteExecutor({
   }
 
   return { execute, prune,
-    recordMac: recordSecretBuf ? 'hmac-sha256' : 'none-integration-obligation' };
+    recordMac: recordSecretInjected ? 'hmac-sha256' : 'hmac-sha256-ephemeral' };
 }

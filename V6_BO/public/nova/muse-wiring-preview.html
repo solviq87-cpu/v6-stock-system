@@ -92,7 +92,7 @@ async function api(route,opts={}){
  if(rej){const e=new Error('business-'+rej);e.code='BUSINESS';e.reason=rej;throw e;}
  return data;
 }
-const errText=e=>redactText(errText(e));
+const errText=e=>redactText(e?.message||e);
 async function ensureRole(){
  try{const d=await api('/api/state',{role:sessionRole??'view'});
   sessionRole=(!payloadRejection(d)&&(d?.sessionRole==='edit'||d?.sessionRole==='view'))?d.sessionRole:null;

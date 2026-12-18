@@ -103,6 +103,10 @@ export function createServerAuth({
     const record = { sid, sub, role: r, createdAt: t, expiresAt: t + ttl, revoked: false,
       accountIds: accounts };
     sessionStore.set(sid, record);
+    // 写后验读：store 静默 no-op 时不得签发无法吊销/核验的会话
+    let back; try { back = sessionStore.get(sid); } catch { back = null; }
+    if (!back || back.sid !== sid || back.sub !== sub || back.role !== r)
+      throw new Error('server-auth: session store 写入未落盘，拒绝签发');
     const payload = { sub, sid, iat: t, exp: t + ttl };
     const payloadB64 = b64urlEncode(JSON.stringify(payload));
     const token = `${TOKEN_VERSION}.${payloadB64}.${b64urlEncode(sign(payloadB64))}`;
@@ -192,6 +196,7 @@ export function createServerAuth({
       return { ok: false, reason: 'token-expired' };
     }
     if (normalizeRole(record.role) === 'unknown') return invalid;
+    if (record.accountIds != null && !Array.isArray(record.accountIds)) return invalid;
     return { ok: true, session: publicSession(record) };
   }
 
@@ -246,7 +251,9 @@ export function createServerAuth({
     try { sessionStore.set(sid, { ...record, revoked: true }); }
     catch { return false; }
     revokeIssued(sid);
-    return true;
+    // 写后验读：静默 no-op 时吊销未落盘，如实返回 false（已签发快照已失效）
+    let back; try { back = sessionStore.get(sid); } catch { return false; }
+    return !!back && isTruthyFlag(back.revoked);
   }
 
   /** 服务端调整角色（如降级 edit->view）：下一请求立即按新角色判定。 */
@@ -259,7 +266,8 @@ export function createServerAuth({
     try { sessionStore.set(sid, { ...record, role: r }); } catch { return false; }
     // 角色变更同步失效已签发快照：缓存会话不得继续以旧角色执行
     revokeIssued(sid);
-    return true;
+    let back; try { back = sessionStore.get(sid); } catch { return false; }
+    return !!back && normalizeRole(back.role) === r;
   }
 
   function pruneExpired() {

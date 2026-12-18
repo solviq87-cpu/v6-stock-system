@@ -48,7 +48,10 @@ export function createServerHandler({
     const m = String(method ?? '');
     // 原始路径先查点段/编码分隔符：URL 解析器会归一化 /api/./x，
     // 归一化后再查等于放行，须在原始串上拒绝。
-    const rawPath = String(url ?? '').split(/[?#]/)[0];
+    const rawUrl = String(url ?? '');
+    if (/^[a-z][a-z0-9+.-]*:\/\//i.test(rawUrl) || rawUrl.startsWith('//'))
+      return fail(404, 'unknown-route'); // 只认相对路径，绝对/协议相对 URL 不处理
+    const rawPath = rawUrl.split(/[?#]/)[0];
     if (/(^|\/)\.\.?(\/|$)/.test(rawPath) || /%2[ef]/i.test(rawPath) ||
         rawPath.includes('\\'))
       return fail(404, 'unknown-route');
@@ -92,7 +95,9 @@ export function createServerHandler({
       }
       if (!result || typeof result !== 'object' || Array.isArray(result))
         return fail(502, 'invalid-result');
-      const clean = stripSensitive(result);
+      // BigInt/函数等不可 JSON 序列化值先转字符串，集成方 stringify 不抛错
+      const clean = JSON.parse(JSON.stringify(stripSensitive(result),
+        (k, v) => typeof v === 'bigint' ? String(v) : v));
       const env = validateEnvelope(result);
       if (!env.ok) {
         return env.state === 'rejected'

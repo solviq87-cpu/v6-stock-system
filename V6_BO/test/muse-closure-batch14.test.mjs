@@ -129,7 +129,7 @@ test('红B致命F1：服务端写执行器 ack 信封+后置条件，echo 不 ve
       async () => ({ items: [{ id: 'a1', state: 'pending' }] })],
   ];
   for (const [name, apply, readback] of cases) {
-    const exec = createWriteExecutor({ store: createMemoryIdempotencyStore() });
+    const exec = createWriteExecutor({ store: createMemoryIdempotencyStore(), accountAuthority: async () => true });
     const route = name === 'pending-echo' ? '/api/risk-workbench/alerts' : '/api/holdings';
     const b = name === 'pending-echo' ? { action: 'ack', id: 'a1' } : body;
     const out = await exec.execute({ session, sessionAuthority: auth.sessionAuthority,
@@ -141,13 +141,13 @@ test('红B致命F1：服务端写执行器 ack 信封+后置条件，echo 不 ve
   // 深嵌 ok:false
   let deep = { ok: false };
   for (let i = 0; i < 15; i++) deep = { a: deep };
-  const exec = createWriteExecutor({ store: createMemoryIdempotencyStore() });
+  const exec = createWriteExecutor({ store: createMemoryIdempotencyStore(), accountAuthority: async () => true });
   const out = await exec.execute({ session, sessionAuthority: auth.sessionAuthority,
     route: '/api/holdings', body, idempotencyKey: 'key-f1-deep1',
     apply: async () => ({ ok: true, deep }), readback: goodBack });
   assert.equal(out.ok, false);
   // 正常闭环仍 verified
-  const exec2 = createWriteExecutor({ store: createMemoryIdempotencyStore() });
+  const exec2 = createWriteExecutor({ store: createMemoryIdempotencyStore(), accountAuthority: async () => true });
   const ok = await exec2.execute({ session, sessionAuthority: auth.sessionAuthority,
     route: '/api/holdings', body, idempotencyKey: 'key-f1-good1',
     apply: async () => ({ ok: true }), readback: goodBack });
@@ -263,7 +263,7 @@ test('红B高：memFallback 影子记录过期重放不重执行', async () => {
   let applied = 0;
   const store = { get: () => null, set: () => { throw new Error('disk'); },
     delete: () => {}, entries: () => [] };
-  const exec = createWriteExecutor({ store, ttlMs: 1000, now: () => nowMs });
+  const exec = createWriteExecutor({ store, ttlMs: 1000, now: () => nowMs, accountAuthority: async () => true });
   const args = { session, sessionAuthority: auth.sessionAuthority,
     route: '/api/holdings', body: { action: 'add', code: '600000', qty: 1, accountId: 'acc-1' },
     idempotencyKey: 'key-shadow-1',

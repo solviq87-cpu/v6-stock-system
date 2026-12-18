@@ -48,7 +48,7 @@ test('红B致命：权限门面forEach不泄漏、模拟回读不verified、exec
   const auth = createServerAuth({ secret: 'batch15-test-secret-0123456789abcdef-XYZ!' });
   const { session } = auth.createSession({ sub: 'u1', role: 'edit' });
   const body = { action: 'add', code: '600000', qty: 100, accountId: 'acc-1' };
-  const exec = createWriteExecutor({ store: createMemoryIdempotencyStore() });
+  const exec = createWriteExecutor({ store: createMemoryIdempotencyStore(), accountAuthority: async () => true });
   const forged = await exec.execute({ session: { sub: 'attacker', sid: 'forged', role: 'edit',
     expiresAt: Date.now() + 60000 }, route: '/api/holdings', body,
     idempotencyKey: 'key-forged-01', apply: async () => ({ ok: true, id: 'h1' }),

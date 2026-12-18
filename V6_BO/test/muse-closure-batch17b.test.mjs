@@ -29,7 +29,9 @@ function setup(opts = {}, sessionOpts = { accountIds: ['acct-A'] }) {
     { sub: 'alice', role: 'edit', ...sessionOpts });
   const store = opts.store || createMemoryIdempotencyStore();
   const ex = createWriteExecutor(
-    { sessionAuthority: auth.sessionAuthority, ...opts, store });
+    { sessionAuthority: auth.sessionAuthority,
+      ...('accountAuthority' in opts ? {} : { accountAuthority: async () => true }),
+      ...opts, store });
   return { auth, token, session, store, ex };
 }
 const watch = { route: '/api/fast-stock-moves/watch',
@@ -37,7 +39,7 @@ const watch = { route: '/api/fast-stock-moves/watch',
   readback: async () => ({ items: [{ code: '600519', enabled: true }] }) };
 
 test('H1 require 模式省略 accountId/id 资源一律拒绝，权威核定放行', async () => {
-  const { session, ex } = setup({ requireAccountOwnership: true });
+  const { session, ex } = setup({ requireAccountOwnership: true, accountAuthority: null });
   let n = 0;
   const apply = async () => { n++; return { ok: true, id: 'x', existed: true }; };
   for (const [route, body, key] of [
@@ -86,7 +88,7 @@ test('H1 require 模式省略 accountId/id 资源一律拒绝，权威核定放�
     body: { action: 'stop' }, idempotencyKey: 'key-h1-0017', apply: ackOk,
     readback: async () => ({ items: [{ accountId: 'acct-A', state: 'stopped' }] }) });
   assert.equal(paperAuth.ok, true);
-  const d = setup();
+  const d = setup({ accountAuthority: null });
   const paperNoAuth = await d.ex.execute({ session: d.session, route: '/api/paper',
     body: { action: 'stop' }, idempotencyKey: 'key-h1-0018', apply,
     readback: async () => ({ items: [{ accountId: 'acct-B', state: 'stopped' }] }) });
@@ -98,7 +100,7 @@ test('H1 require 模式省略 accountId/id 资源一律拒绝，权威核定放�
     body: { action: 'start', accountId: 'a b' } }).ok, false);
   // 非 require 无核定来源：日志 ownership-unverified，不冒充已核
   const logs = [];
-  const e = setup({ logger: (s) => logs.push(s) });
+  const e = setup({ logger: (s) => logs.push(s), requireAccountOwnership: false, accountAuthority: null });
   await e.ex.execute({ session: e.session, route: '/api/holdings',
     body: { action: 'remove', id: 'h1' }, idempotencyKey: 'key-h1-0019',
     apply: async () => ({ ok: true, id: 'h1' }),
@@ -243,7 +245,7 @@ test('H4 容量预留：并发不同键不超额，损坏计入，outcome 上限
   assert.equal(replay.replayed, true);
   assert.equal(replay.ok, true);
   // 伪造超大 outcome 记录判损坏
-  const d = setup();
+  const d = setup({ accountAuthority: null });
   const scope = createHash('sha256')
     .update('alice\n/api/fast-stock-moves/watch\nkey-h4-big2').digest('hex');
   d.store.set(scope, { digest: payloadDigest(watch.route, watch.body),
@@ -268,7 +270,7 @@ test('H5 prune 不删损坏记录，recordSecret MAC 防伪造', async () => {
   assert.equal(r2.state, 'store-corrupt');
   assert.equal(n, 1); // 不重执行
   assert.equal(store.size(), 1); // prune 未删损坏记录
-  assert.equal(ex.recordMac, 'none-integration-obligation');
+  assert.equal(ex.recordMac, 'hmac-sha256-ephemeral'); // 第七轮：未注入亦恒 MAC
   // 有 recordSecret：伪造规整 verified（无 MAC/错 MAC）拒绝，真记录可重放
   const b = setup({ recordSecret: RECORD_SECRET });
   assert.equal(b.ex.recordMac, 'hmac-sha256');
@@ -375,7 +377,7 @@ test('中风险 accountAuthority/claim 超时截止，readback-failed 带禁换�
   const r1 = await a.ex.execute({ session: a.session, ...watch,
     idempotencyKey: 'key-to-0001', apply: ackOk });
   assert.equal(r1.status, 503);
-  const b = setup({ claimStore: { claim: () => new Promise(() => {}) },
+  const b = setup({ recordSecret: RECORD_SECRET, claimStore: { claim: () => new Promise(() => {}) },
     claimWaitMs: 100, applyTimeoutMs: 50 });
   const r2 = await b.ex.execute({ session: b.session, ...watch,
     idempotencyKey: 'key-to-0002', apply: ackOk });

@@ -103,7 +103,7 @@ const normKey = (k) => normText(k).replace(/[^a-z0-9]/g, '');
 // provenance/source 值判定：字符串 token（demo/test/fake/synthetic/sample-data）
 // 与嵌套形态（{kind:simulated}/['simulated']）同口径；深扫字符串值。
 const SIM_TOKENS = new Set(['simulated','simulation','mock','demo','test','fake',
-  'synthetic','fixture','sample','sampledata','dryrun','模拟','演示','测试数据','样本数据']);
+  'synthetic','fixture','sample','sampledata','dryrun','sim','sandbox','staging-demo','模拟','演示','测试数据','样本数据']);
 function provenanceSimulated(v, depth = 0) {
   if (depth > 6) return true;
   if (typeof v === 'string') {
@@ -133,7 +133,7 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
         'demo','isdemo','demomode','fake','isfake','fakemode','synthetic',
         'issynthetic','syntheticdata','testdata','istestdata','testmode'].includes(nk) &&
           isTruthyFlag(v)) return true;
-      if (['provenance','source','origin','dataprovenance','datasource'].includes(nk) &&
+      if (['provenance','source','origin','dataprovenance','datasource','mode','kind','environment','env','datakind','origintype','channel','venue','dataset','datamode'].includes(nk) &&
           provenanceSimulated(v, depth)) return true;
       if (v && typeof v === 'object' && simulatedMarker(v, depth + 1, seen)) return true;
     }
@@ -204,6 +204,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
     };
     if (staleFlag(view.stale) || staleFlag(view.isstale) ||
         staleFlag(view.expired) || staleFlag(view.isexpired)) return 'stale';
+    if (['halted','ishalted','paused','ispaused','throttled','isthrottled'].some((k) => truthy(view[k]))) return 'rejected';
     if (['failed','isfail','isfailed','hasfailed','failedflag','failure','iserror','haserror',
       'errorflag','errored','denied','isdenied','permissiondenied','accessdenied',
       'unauthorized','isunauthorized','forbidden','isforbidden','blocked','isblocked',
@@ -222,7 +223,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
           !/notdenied|notblocked|notrejected/.test(k)) return 'rejected';
     }
     if (typeof view.freshness === 'string' &&
-        /stale|expired|outdated|(^|[-_\s])old($|[-_\s])|过期|陈旧|过旧/i.test(normText(view.freshness))) return 'stale';
+        /stale|expired|outdated|delayed|lagging|(^|[-_\s])old($|[-_\s])|过期|陈旧|过旧/i.test(normText(view.freshness))) return 'stale';
     if ('allowed' in view && view.allowed !== undefined && !(view.allowed === true || view.allowed === 1 ||
         (typeof view.allowed === 'string' && ['true','1','yes'].includes(norm(view.allowed))))) return 'rejected';
     for (const key of inRow ? [] : ['status', 'state', 'result']) {
@@ -251,7 +252,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
         const envelopeLayer = depth === 0 ||
           ['data','result','meta','detail','info'].includes(parentKey);
         if (envelopeLayer &&
-            /(^|-)(pending|queued|unknown|warning)(-|$|:)/.test(st))
+            /(^|-)(pending|queued|unknown|warning|partial|incomplete|throttled|busy|not-ready|delayed|unverified|halted|paused|partial-success|busy-retry)(-|$|:)/.test(st))
           return 'rejected';
       }
     }
@@ -293,7 +294,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
         const csn = cs.replace(/_/g, '-');
         if (/^(error|failed|failure|fail|denied|invalid|unauthorized|unauthorised|unauthenticated|not-authorized|no-permission|authentication-required|login-required|rate-limited|too-many-requests|quota-exceeded|degraded|offline|down|unhealthy|revoked|banned|declined|refused|aborted|crashed|fatal|errored|restricted|access-restricted|insufficient-balance|forbidden|rejected|timeout|timed-out|exception|permission-denied|access-denied|not-found|unavailable)$/.test(csn) ||
             ((depth === 0 || ['data','result','meta','detail','info'].includes(parentKey)) &&
-             /^(pending|queued|unknown|warning)$/.test(csn)) ||
+             /^(pending|queued|unknown|warning|partial|incomplete|throttled|busy|not-ready|delayed|unverified|halted|paused)$/.test(csn)) ||
             /^e(rr)?[_-]/.test(cs) || /^e(rr)?\d+$/.test(cs) ||
             (/^-?\d+(\.0+)?$/.test(cs) && +cs !== 0 && !(+cs >= 200 && +cs <= 299) &&
              !/^\d{6}$/.test(cs)) ||

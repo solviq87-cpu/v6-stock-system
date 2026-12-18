@@ -26,7 +26,7 @@ function fixture() {
   const idemStore = createMemoryIdempotencyStore();
   const writeExecutor = createWriteExecutor({
     store: idemStore, logger: (line) => logs.push(line), now: () => nowMs,
-    sessionAuthority: auth.sessionAuthority,
+    sessionAuthority: auth.sessionAuthority, accountAuthority: async () => true,
   });
   return {
     auth, sessionStore, writeExecutor, idemStore, logs,
@@ -327,7 +327,7 @@ test('红方:apply超时不占键且重放不重写;apply篡改body不影响回�
   const f = writeFixture();
   const fast = createWriteExecutor({
     store: createMemoryIdempotencyStore(), now: f.now, applyTimeoutMs: 30,
-    sessionAuthority: f.auth.sessionAuthority,
+    sessionAuthority: f.auth.sessionAuthority, accountAuthority: async () => true,
   });
   let applied = 0;
   const args = {

@@ -15,11 +15,17 @@ const SENSITIVE_PARTS = new Set([
   'passcode','verification','accountnumber','bankaccountnumber','creditcardnumber','iban','seed','mfa','sms','keyfile','decryptionkey','magiclink','fullname','dateofbirth','dob','taxid','nationalid','mnemonic','seedphrase','ssn', 'passport', 'passportno', 'passportnumber', 'openid', 'unionid',
   'homeaddress', 'realname', 'address', 'socialsecurity', 'socialsecuritynumber',
   // 第六轮：refresh/access/hash/digest/fingerprint/webauthn/cell/contact/birth 类
-  // 注：accountId/code/uuid 争议键不入表（业务标识，避免误杀股票代码/账户绑定核对）。
+  // 注：accountId/code/uuid 结构键不入表（业务标识，避免误杀股票代码/
+  // 账户绑定核对）；但文本标签形态 accountId:/uuid: 在 redactText 脱敏，
+  // 且值本身呈手机号/邮箱/卡号形态时 stripSensitive 按值脱敏（第七轮）。
   'refresh', 'access', 'hash', 'digest', 'fingerprint', 'webauthn', 'cell',
   'contact', 'contactinfo', 'birth', 'birthdate', 'birthday', 'recoverycode',
   'backupcode', 'securitycode', 'logincode', 'confirmationcode',
-  'authenticatorcode', 'recoveryphrase',
+  'authenticatorcode', 'recoveryphrase', 'authenticator', 'securityanswer',
+  'mothermaidenname', 'imei', 'imsi', 'deviceserial', 'latitude', 'longitude',
+  'gpscoordinates', 'driverslicense', 'licensenumber', 'vehicleplate',
+  'confidential', 'sensitivedata', 'clientid', 'userid',
+  'nationalinsurancenumber', 'recovery', 'backup',
 ]);
 
 const ZH_SENSITIVE = /账号|账户号码|联系方式|联系电话|微信号|支付宝|短信码|密保|密匙|校验码|通行码|出生日期|出生年月|户名|开户行|密码|口令|验证码|密钥|秘钥|令牌|身份证|证件号码|证件号|银行卡|社保|护照|手机号|手机号码|电话号码|邮箱|电子邮件|住址|居住地址|家庭地址|真实姓名|姓名|实名|私钥|公钥|凭据|凭证|会话|授权码|动态码|安全码|支付密码|交易密码/;
@@ -63,7 +69,7 @@ export function redactText(value) {
   // 𝐭𝐨𝐤𝐞𝐧:/töken: 与 token: 同等脱敏。
   let s = normalizeConfusableText(value ?? '')
     .replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
-    .replace(/　/g, ' ');
+    .replace(/　/g, ' ').replace(/\u00ad/g, '');
   // 编码形态先解码再判定：JSON unicode 转义键 pass\u0077ord、token%3A、
   // password&#61; 等分隔符编码不绕过标签规则。
   s = s.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
@@ -125,6 +131,10 @@ export function redactText(value) {
   // 空格分隔形态 session xxx / x-api-key xxx / otp 123456 / 验证码 123456
   s = s.replace(/\b(session|token|x-api-key|api[_-]?key|otp|sms[_-]?code|验证码)(\s+)\S+/gi, '$1$2•••');
   s = s.replace(/(验证码\s*[:：]?\s*)\d{4,8}\b/g, '$1•••');
+  // 账户/会话标识文本标签形态脱敏（结构化绑定核对不受影响）
+  s = s.replace(/([\"']?\b(?:account[_-]?id|uuid|guid|session[_-]?uuid)\b[\"']?\s*[:=]\s*)(?:\"[^\"]*\"|'[^']*'|[^\s,;，；&]+)/gi, '$1•••');
+  s = s.replace(/\b(recovery|backup|security answer|mother maiden name|imei|imsi|latitude|longitude|authenticator|client[_-]?id|user[_-]?id)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;，；&]+)/gi, '$1$2•••');
+  s = s.replace(/\b(uuid|guid)(\s+)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, '$1$2•••');
   // URL 查询串敏感参数（含 key/sign/signature/code）
   s = s.replace(/([?&](?:sharecode|token|api[_-]?key|auth|session|cookie|otp|phone|webhook|key|sign|signature|code|csrf|secret|password|verification|passcode|mfa|sms|magic[_-]?link)=)[^&\s]+/gi, '$1•••');
   s = s.replace(/https?:\/\/[^\s]*\/(?:open-apis\/bot|webhook)[^\s]*/gi, '•••webhook•••');

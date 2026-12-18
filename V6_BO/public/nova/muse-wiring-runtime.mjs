@@ -30,8 +30,10 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
   if(!client||typeof client.api!=='function')throw new TypeError('client.api必须为函数');
   const myGen=opts.generation??gen;
   if(myGen!==gen){const e=new Error('stale-generation');e.code='STALE';throw e;}
-  const key=[method,route,opts.role,myGen,JSON.stringify(opts.body??null)].join(' ');
-  if(method==='GET'&&inflight.has(key))return inflight.get(key);
+  const headerKey=opts.headers&&typeof opts.headers==='object'
+   ?JSON.stringify(Object.entries(opts.headers).map(([k,v])=>[String(k).toLowerCase(),String(v)]).sort()):'';
+  const key=[method,route,opts.role,myGen,JSON.stringify(opts.body??null),headerKey].join(' ');
+  if(method==='GET'&&!opts.signal&&inflight.has(key))return inflight.get(key);
   const staleError=()=>Object.assign(new Error('stale-generation'),{code:'STALE'});
   const run=(async()=>{let last;
    const attempts=method==='GET'?Math.max(0,maxRetries)+1:1;
@@ -40,7 +42,11 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
     const controller=typeof AbortController==='function'?new AbortController():null;
     let timer=null;
     try{
-     const call=Promise.resolve().then(()=>client.api(route,{...opts,method,signal:controller?.signal}));
+     if(opts.signal?.aborted)throw Object.assign(new Error('aborted'),{code:'ABORTED'});
+     const onCallerAbort=()=>{try{controller?.abort();}catch{}};
+     opts.signal?.addEventListener?.('abort',onCallerAbort,{once:true});
+     const call=Promise.resolve().then(()=>client.api(route,{...opts,method,signal:controller?.signal}))
+       .finally(()=>opts.signal?.removeEventListener?.('abort',onCallerAbort));
      const timeout=new Promise((_,rej)=>{timer=setTimeout(()=>{
        try{controller?.abort();}catch{}
        rej(Object.assign(new Error('timeout'),{code:'TIMEOUT'}));
@@ -63,7 +69,7 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
      if(myGen!==gen)throw staleError();
     }finally{if(timer!==null)clearTimeout(timer);}
    }throw last;})();
-  if(method==='GET'){inflight.set(key,run);
+  if(method==='GET'&&!opts.signal){inflight.set(key,run);
     run.then(()=>{if(inflight.get(key)===run)inflight.delete(key);},
              ()=>{if(inflight.get(key)===run)inflight.delete(key);});}
   return run;
@@ -115,6 +121,17 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  if(!gate.ok)return{ok:false,state:'unauthorized',reason:gate.reason};
  role=gate.role;
  if(!body||typeof body!=='object'||Array.isArray(body))return{ok:false,state:'invalid',reason:'body必须是对象'};
+ // H4：与 executeWrite 同口径 planWrite 规格门（未知写路由/夹带敏感字段/
+ // paper 无 accountId 一律拒绝，不靠 layer 契约）；/local/ 本地偏好除外。
+ if(!String(route??'').startsWith('/local/')){
+  const {planWrite}=await import('./muse-wiring-write.mjs');
+  const {idempotencyKey:_ik,...specBody}=body;
+  const plan=planWrite({route,role,body:specBody});
+  if(!plan.ok)return{ok:false,state:'invalid',reason:redactText(plan.reason)};
+  if(route==='/api/paper'&&specBody.accountId==null)
+   return{ok:false,state:'invalid',reason:'paper 动作缺少 accountId，归属无从核定'};
+  body=plan.body;
+ }
  const idemScope=idempotencyScope(gate.sub||role,route,Object.fromEntries(Object.entries(body).filter(([k])=>k!=='idempotencyKey')));
  const idem=retainIdempotencyKey(idemScope,typeof body.idempotencyKey==='string'?body.idempotencyKey:null);
  let res;
