@@ -407,3 +407,31 @@ test('指标红方: 涨跌停相等整组null,仅振幅在场也算指标接通'
     backupFetchImpl:async()=>resp(ampOnly)});
   assert.equal(r.metrics.turnoverPct,null);assert.ok(!r.missingInputs.includes('metrics'));
 });
+
+// 第二十五轮：主力资金新浪原生
+import {parseSinaFundFlow,fetchSinaFundFlow} from '../public/nova/muse-fund-flow.mjs';
+const ffRow=(d,trade,net,ratio)=>({opendate:d,trade,netamount:net,ratioamount:ratio,r0_net:'42711126.0000',r0_ratio:'0.08263452'});
+test('fundFlow: 真实形状解析+成交额复算',()=>{
+  const t=JSON.stringify([ffRow('2026-12-18','10.4100','25520048.0000','0.0493744'),ffRow('2026-12-17','10.5600','4028643.6900','0.00677212')]);
+  const r=parseSinaFundFlow(t,{code:'600000',expectedDate:'2026-12-18',expectedClose:10.41,expectedAmountYuan:516870000});
+  assert.equal(r.status,'ok');assert.equal(r.netAmountYuan,25520048);assert.equal(r.checks.amountOk,true);assert.equal(r.checks.closeOk,true);
+});
+test('fundFlow: 串股收盘价不一致invalid/旧日期stale/符号矛盾invalid',()=>{
+  const t=JSON.stringify([ffRow('2026-12-18','10.4100','25520048.0000','0.0493744')]);
+  assert.equal(parseSinaFundFlow(t,{code:'600000',expectedDate:'2026-12-18',expectedClose:20}).status,'invalid');
+  assert.equal(parseSinaFundFlow(t,{code:'600000',expectedDate:'2026-12-19',expectedClose:10.41}).status,'stale');
+  const bad=JSON.stringify([ffRow('2026-12-18','10.4100','-25520048.0000','0.0493744')]);
+  assert.equal(parseSinaFundFlow(bad,{code:'600000',expectedDate:'2026-12-18',expectedClose:10.41}).status,'invalid');
+});
+test('fundFlow: 无注入missing不假执行,核心链接入wired',async()=>{
+  assert.equal((await fetchSinaFundFlow('sh600000',{expectedDate:'2026-12-19'})).status,'missing');
+  const ff=async()=>({ok:true,text:async()=>JSON.stringify([ffRow('2026-12-19','10.1000','1000000.0000','0.0100000')])});
+  const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),fundFetchImpl:ff});
+  assert.equal(r.fundFlow.status,'ok');assert.ok(r.wired.some(w=>w.startsWith('fundFlow:主力净1000000元')));
+  assert.ok(!r.missingInputs.includes('fundFlow'));
+  assert.equal(r.stages.market.detail.fundNative.netAmountYuan,1000000);
+});
+test('fundFlow: 成交额复算不一致invalid不报ok',()=>{
+  const t=JSON.stringify([ffRow('2026-12-18','10.4100','25520048.0000','0.0493744')]);
+  assert.equal(parseSinaFundFlow(t,{code:'600000',expectedDate:'2026-12-18',expectedClose:10.41,expectedAmountYuan:100000000}).status,'invalid');
+});

@@ -9,6 +9,7 @@ import {reviewView, learningView} from './muse-wiring-batch14.mjs';
 import {fetchTencentQuote, crossCheckQuotes} from './muse-quote-backup.mjs';
 import {holdingsView} from './muse-wiring-batch15.mjs';
 import {fetchTencentMinute} from './muse-minute-series.mjs';
+import {fetchSinaFundFlow} from './muse-fund-flow.mjs';
 
 const INPUTS = [
   'patterns', 'fourteen', 'rules36', 'pools', 'bars', 'ledgerA', 'ledgerB',
@@ -388,7 +389,8 @@ export async function runCoreChain({
   learning,
   riskLimits,
   backupFetchImpl,
-  seriesFetchImpl
+  seriesFetchImpl,
+  fundFetchImpl
 }) {
   const values = {
     patterns, fourteen, rules36, pools, bars, ledgerA, ledgerB, positions,
@@ -437,6 +439,16 @@ export async function runCoreChain({
       staleCross = crossCheckQuotes({ ...raw, status: 'ok' }, staleBackup);
     }
     if (!staleCross?.verified) missingInputs.push('single-source-no-backup');
+    // 第二十五轮：主力资金随 stale 暴露供核对，裁决仍 blocked
+    let staleFund = null;
+    if (raw?.status === 'stale' && fundFetchImpl) {
+      staleFund = await fetchSinaFundFlow(key, { fetchImpl: fundFetchImpl,
+        expectedDate: raw.date, expectedClose: raw.price,
+        expectedAmountYuan: staleBackup?.metrics?.amountWan != null ? staleBackup.metrics.amountWan * 10000 : null });
+      if (staleFund.status === 'ok' && staleFund.code === code)
+        wired = [...(wired || []), `fundFlow:主力净${staleFund.netAmountYuan}元/占比${(staleFund.netRatio*100).toFixed(2)}%(新浪原生,stale不进信号)`];
+      else missingInputs.push('fundFlow');
+    } else missingInputs.push('fundFlow');
     const status = raw?.status || 'missing';
     const result = {
       status,
@@ -447,6 +459,7 @@ export async function runCoreChain({
       book: staleBackup?.book ?? null,
       metrics: staleBackup?.metrics ?? raw?.metrics ?? null,
       series: series ?? null,
+      fundFlow: staleFund,
       crossCheck: staleCross,
       quote: raw,
       missingInputs,
@@ -479,6 +492,17 @@ export async function runCoreChain({
   if (metrics && [metrics.turnoverPct, metrics.volumeRatio, metrics.amplitudePct, metrics.limitUp].some(v => v != null))
     wired = [...(wired || []), `metrics:换手${metrics.turnoverPct ?? '缺失'}%/量比${metrics.volumeRatio ?? '缺失'}/振幅${metrics.amplitudePct ?? '缺失'}%(腾讯原生)`];
   else missingInputs.push('metrics');
+  // 第二十五轮：主力资金净流入接新浪 MoneyFlow 原生（此前零真实来源）。
+  // 回包无 code，以收盘价核对防串股；成交额复算不一致如实标注。
+  let fundFlow = null;
+  if (fundFetchImpl) {
+    fundFlow = await fetchSinaFundFlow(key, { fetchImpl: fundFetchImpl,
+      expectedDate: raw.date, expectedClose: raw.price,
+      expectedAmountYuan: metrics?.amountWan != null ? metrics.amountWan * 10000 : null });
+    if (fundFlow.status === 'ok' && fundFlow.code === code)
+      wired = [...(wired || []), `fundFlow:主力净${fundFlow.netAmountYuan}元/占比${(fundFlow.netRatio*100).toFixed(2)}%/超大单净${fundFlow.r0NetYuan}元(新浪原生${fundFlow.checks.amountOk === false ? ',成交额复算不一致' : ''})`];
+    else missingInputs.push('fundFlow');
+  } else missingInputs.push('fundFlow');
   const at = Date.parse(`${raw.date}T${raw.time}+08:00`);
   const quotes = [{
     code,
@@ -531,7 +555,8 @@ export async function runCoreChain({
     declaredAccount,
     learningState: learning?.learningState ?? 'pending',
     maxConcentrationPct: riskLimits?.maxConcentrationPct ?? undefined,
-    drawdownThresholdPct: riskLimits?.drawdownThresholdPct ?? undefined
+    drawdownThresholdPct: riskLimits?.drawdownThresholdPct ?? undefined,
+    fundFlowNative: fundFlow?.status === 'ok' ? fundFlow : null
   });
   const age = now - at;
   const result = {
@@ -552,6 +577,7 @@ export async function runCoreChain({
     backup: backupRaw,
     book,
     metrics,
+    fundFlow,
     series: series ?? null,
     crossCheck,
     singleSource: !crossCheck.verified,

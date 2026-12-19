@@ -174,6 +174,13 @@ export function runPipeline(input={},opts={}){
       const speed=calcSpeed(ownSeries,input.speedWindowMs??60000,now);
       trace.push('takeover-03:calcSpeed');
       const fund=mainFundFlow(ownTrades,input.largeThreshold??null);
+      // 第二十五轮：原生主力资金证据（新浪 MoneyFlow），与逐笔估算分开；
+      // 异股/异日不进证据，不升级裁决。
+      const ff=input.fundFlowNative;
+      const fundNative=(ff&&ff.code===code&&ff.date===(input.targetDay??ff.date)&&fin(ff.netAmountYuan))
+        ?{netAmountYuan:ff.netAmountYuan,netRatio:ff.netRatio??null,r0NetYuan:ff.r0NetYuan??null,kind:'native',source:ff.source??null,checks:ff.checks??null}:null;
+      if(ff&&!fundNative)reasons.push('fundflow-native-mismatch:原生主力资金异股或异日已隔离');
+      if(fundNative)trace.push('sina-moneyflow:fundFlowNative');
       trace.push('takeover-03:mainFundFlow');
       const book=input.book?orderBook(input.book,now):null;
       if(book)trace.push('takeover-03:orderBook');
@@ -187,7 +194,7 @@ export function runPipeline(input={},opts={}){
       if(fused.kind==='estimated'&&(!simulated||fused.kindEstimated))reasons.push('quote-estimated:估算价不作原生信号依据');
       const hard=reasons.some(r=>r.startsWith('quote-missing')||r.startsWith('quote-stale')||r.includes('cross-stock'));
       stages.market=stage('market',hard?'blocked':(reasons.length?'degraded':'ok'),reasons,
-        {fused,newestAt,fresh,state,speed,fund,book,primaryPick,screened,droppedRejectedQuotes},trace);
+        {fused,newestAt,fresh,state,speed,fund,fundNative,book,primaryPick,screened,droppedRejectedQuotes},trace);
     }
     traceAll.push(...stages.market.trace);
   }
