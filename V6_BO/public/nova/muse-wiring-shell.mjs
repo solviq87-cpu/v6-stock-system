@@ -395,6 +395,21 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
         return poolResult(def, "missing", "未取数（手动查档 archiveOnly=1）", null);
       const payload = payloadByRoute[def.route];
       if (simulatedMarker(payload)) return simResult(def);
+      // batch81: 池回包生成时点在未来/垃圾或交易日在未来此前 ready
+      if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+        for (const k of ['generatedAt', 'updatedAt']) {
+          const v = payload[k];
+          if (v == null || v === '') continue;
+          const t = typeof v === 'number' ? v
+            : typeof v === 'string' ? Date.parse(v) : NaN;
+          if (!Number.isFinite(t) || t <= 0 || t > Date.now() + 5 * 60000)
+            return poolResult(def, "error", "回包生成时点异常（不计0）", null);
+        }
+        const td = payload.tradeDate ?? payload.day;
+        if (typeof td === 'string' && /^\d{4}-\d{2}-\d{2}/.test(td) &&
+            td.slice(0, 10) > todayShanghai())
+          return poolResult(def, "error", "回包交易日在未来（不计0）", null);
+      }
       if (payload?.locked === true) return poolResult(def, "locked", "已锁定（非空池）", null);
       if (unavailable(payload)) return poolResult(def, "missing", "缺档/未就绪 freezeUnavailable（不计0）", null);
       // 并行线E：全部 route 池认 candidates（原仅 shortline 特判，
@@ -491,7 +506,20 @@ export function evidenceBoard(payloadByRoute = {}, role = 'view') {
   const matchesPayload = hasOwn(payloadByRoute, matchesRoute)
     ? payloadByRoute[matchesRoute] : null;
   const matchesSim = simulatedMarker(matchesPayload);
-  const matchesBad = unavailable(matchesPayload);
+  // batch81: 形态回包生成时点在未来/垃圾此前 ok 计命中
+  const matchesStampBad = (() => {
+    if (!matchesPayload || typeof matchesPayload !== 'object') return false;
+    for (const k of ['generatedAt', 'updatedAt']) {
+      const v = matchesPayload[k];
+      if (v == null || v === '') continue;
+      const t = typeof v === 'number' ? v
+        : typeof v === 'string' ? Date.parse(v) : NaN;
+      if (!Number.isFinite(t) || t <= 0 || t > Date.now() + 5 * 60000)
+        return true;
+    }
+    return false;
+  })();
+  const matchesBad = unavailable(matchesPayload) || matchesStampBad;
   const matchRows = matchesPayload && !matchesBad ? rowsFrom(matchesPayload) : [];
 
   const effRole = (role && typeof role === 'object') ? role.role : role;
@@ -587,11 +615,15 @@ export function listView(rows, opts = {}) {
     !(r && typeof r === 'object' && (simulatedMarker(r) || rowRejection(r))));
   const filtered = filterRows(cleanSource, { query });
   const sorted = sortRows(filtered, sortKey, dir);
-  const result = paginate(sorted, page, size);
+  // batch81: 页码越界此前返回空页且 page>pages,钳到末页
+  const safeSize0 = Number(size) > 0 ? Math.trunc(Number(size)) : 20;
+  const maxPage = Math.max(1, Math.ceil(sorted.length / safeSize0));
+  const effPage = Math.min(Math.max(1, Math.trunc(Number(page)) || 1), maxPage);
+  const result = paginate(sorted, effPage, size);
 
   if (Array.isArray(result)) {
     const safeSize = Number(size) > 0 ? Math.trunc(Number(size)) : 20; // batch79
-    const safePage = Math.max(1, Number(page) || 1);
+    const safePage = effPage;
 
     return {
       rows: stripSensitive(result),

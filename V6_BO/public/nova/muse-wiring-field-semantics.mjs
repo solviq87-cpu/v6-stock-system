@@ -272,6 +272,12 @@ export function validateFieldValue(spec, value, ctx = {}) {
   } else if (t.includes('YYYY-MM-DD') || t === 'date string' || t === 'last bar date' ||
              ['date', 'day', 'tradeDate'].includes(tail)) { // batch79: 2026-02-30 此前 ok
     if (value !== '' && !isDay10(value) && !isDay8(value)) issues.push('应为合法日期');
+    // batch81: 数据所属日/交易日在未来此前 ok(上海今日为界)
+    else if (value !== '' && ['date', 'tradeDate'].includes(tail)) {
+      const d = String(value).replaceAll('-', '');
+      const today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10).replaceAll('-', '');
+      if (d > today) issues.push('数据日期在未来');
+    }
   } else if (t.includes('epoch ms') || ['generatedAt', 'observedAt', 'at'].includes(tail)) {
     if (!fin(value) || value <= 0) issues.push('应为 epoch ms 正数');
   } else if (t === 'seconds' || tail === 'expiresIn' || tail === 'resendAfter') {
@@ -319,6 +325,23 @@ export function validateFieldValue(spec, value, ctx = {}) {
     const tms = fin(value) ? (value < 1e11 ? value * 1000 : value) : NaN;
     if (!Number.isFinite(tms) || tms <= 0) issues.push('应为 epoch 时点正数');
     else if (tms > Date.now() + 5 * 60000) issues.push('时点在未来');
+  } else if (['open', 'close', 'high', 'low', 'prevClose', 'limitUp',
+      'limitDown'].includes(tail)) {
+    // batch81: OHLC/前收/涨跌停价非正此前 ok(price 已判,同类价漏判)
+    if (!fin(value) || value <= 0) issues.push('价格应为正数，缺价应为 null');
+  } else if (tail === 'amplitude' || tail === 'amplitudePct') {
+    if (!fin(value) || value < 0 || value > 100) issues.push('振幅应在 0–100');
+  } else if (tail === 'volumeRatio') {
+    if (!fin(value) || value < 0) issues.push('量比应为非负有限数');
+  } else if (tail === 'weekday') {
+    if (!Number.isSafeInteger(value) || value < 0 || value > 7)
+      issues.push('weekday 应为 0–7 整数');
+  } else if (['url', 'href', 'link'].includes(tail)) {
+    // batch81: javascript:/data: 链接此前 ok,渲染成 href 即脚本注入
+    if (typeof value !== 'string' ||
+        /^(javascript|data|vbscript):/i.test(
+          value.replace(/[\s\u0000-\u0020]+/g, '')))
+      issues.push('链接应为 http/https 或相对路径字符串');
   } else if (t.includes(' | ')) {
     const opts = t.split('|').map(s => s.trim()).filter(s => s !== 'null');
     if (opts.length && opts.every(o => /^[a-z][a-z-]*$/.test(o)) && !opts.includes(String(value)))

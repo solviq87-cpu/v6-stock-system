@@ -217,6 +217,14 @@ export function extractRows(payload) {
       ? [] : objectRows(payload);
   if (payload === null || typeof payload !== 'object') return [];
   if (payloadRejection(payload) || simulatedMarker(payload)) return []; // 拒绝/模拟包行数据不得照常可用
+  // batch81: 生成/更新时点在未来或垃圾此前仍透传行(同 batch80 板块口径)
+  for (const k of ['generatedAt', 'updatedAt']) {
+    const v = payload[k];
+    if (v == null || v === '') continue;
+    const t = typeof v === 'number' ? v
+      : typeof v === 'string' ? Date.parse(v) : NaN;
+    if (!Number.isFinite(t) || t <= 0 || t > Date.now() + 5 * 60000) return [];
+  }
 
   const preferredKeys = [
     'rows',

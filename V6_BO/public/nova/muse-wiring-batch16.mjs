@@ -12,7 +12,9 @@ const show=v=>missing(v)?'—':safeText(v);
 const STATUS={accepted:'accepted',ok:'accepted',sent:'accepted',rejected:'rejected',failed:'rejected',timeout:'timeout',confirmed:'confirmed',delivered:'confirmed'};
 export function pushLogView(p={},opts={}){
  if(opts.role!=='edit')return{allowed:false,state:'permission',rows:[],count:'—',reason:'推送记录为编辑路由（GET E）：角色非edit或未知不请求、不展示'};
- if(!!payloadRejection(p))return{allowed:true,state:'error',rows:[],tally:{accepted:0,rejected:0,timeout:0,unknown:0,confirmed:0},count:'—',shown:'—',sentToday:'—',result:'—',rowCount:null,rawCount:null,dedupRemoved:null,countMismatch:false};
+ // batch81: 推送日志生成时点在未来/垃圾此前 ready
+ const stampBad=['generatedAt','updatedAt'].some(k=>{const v=p?.[k];if(v==null||v==='')return false;const t=typeof v==='number'?v:typeof v==='string'?Date.parse(v):NaN;return !Number.isFinite(t)||t<=0||t>Date.now()+5*60000;});
+ if(stampBad||!!payloadRejection(p))return{allowed:true,state:'error',rows:[],tally:{accepted:0,rejected:0,timeout:0,unknown:0,confirmed:0},count:'—',shown:'—',sentToday:'—',result:'—',rowCount:null,rawCount:null,dedupRemoved:null,countMismatch:false};
  const seen=new Set();const rows=[];const tally={accepted:0,rejected:0,timeout:0,unknown:0,confirmed:0};
  for(const r of Array.isArray(p.log)?p.log:[]){
   if(!r||typeof r!=='object')continue;

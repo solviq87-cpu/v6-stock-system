@@ -427,8 +427,17 @@ export function analyzeView(payload, expect = {}) {
      value.high < value.low) ||
     (typeof value.limitUp === 'number' && typeof value.limitDown === 'number' &&
      value.limitUp < value.limitDown);
+  // batch81: pct 与现价/前收严重不一致、现价越出 [low,high] 此前 ok
+  const pctMismatch = !priceBad && typeof value.prevClose === 'number' &&
+    value.prevClose > 0 && typeof value.pct === 'number' &&
+    Number.isFinite(value.pct) &&
+    Math.abs(value.pct - (value.price / value.prevClose - 1) * 100) > 1;
+  const priceOutOfRange = !priceBad &&
+    ((typeof value.high === 'number' && value.price > value.high + 0.01) ||
+     (typeof value.low === 'number' && value.price < value.low - 0.01));
   const invalid = !sim && !bad && !envBad && !identityBad && !missing &&
-    (codeBad || priceBad || pctBad || dateBad || dateFuture || maBad || ohlcBad);
+    (codeBad || priceBad || pctBad || dateBad || dateFuture || maBad || ohlcBad ||
+     pctMismatch || priceOutOfRange);
   const stale = !sim && !bad && !envBad && !identityBad && !missing &&
     !invalid && dateStale;
   const clear = sim || bad || envBad || identityBad || missing || invalid || stale;
@@ -480,6 +489,10 @@ export function createSearchSession() {
           ? String(rawCode)
           : null;
 
+      // batch81: 非模拟/非拒绝行代码垃圾此前仍建 code=null 上下文
+      // 冒充已选;模拟/拒绝行保留既有 code=null 上下文契约
+      if (code === null && isObject(item) && !simulatedMarker(item) &&
+          !payloadRejection(item)) { selectedContext = null; return null; }
       selectedContext = {
         code,
         name: value.name == null ? null : redactText(String(value.name)),

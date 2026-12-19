@@ -198,6 +198,24 @@ export function classifyState({
       if (!Number.isFinite(t) || t <= 0 || t > Date.now() + 5 * 60000)
         return 'error';
     }
+    // batch81: rows/items 等行载体非数组此前 ok;asOf/tradeDate 在
+    // 未来此前 ok;shown>count 此前 ok(展示数不得超总数)
+    for (const k of ['rows', 'items', 'list', 'results', 'candidates'])
+      if (dataObj[k] != null && !Array.isArray(dataObj[k])) return 'error';
+    if (dataObj.asOf != null && dataObj.asOf !== '') {
+      const v = dataObj.asOf;
+      const t = typeof v === 'number' ? v
+        : typeof v === 'string' ? Date.parse(v) : NaN;
+      if (!Number.isFinite(t) || t <= 0 || t > Date.now() + 5 * 60000)
+        return 'error';
+    }
+    if (typeof dataObj.tradeDate === 'string' &&
+        /^\d{4}-\d{2}-\d{2}/.test(dataObj.tradeDate) &&
+        dataObj.tradeDate.slice(0, 10) >
+          new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10))
+      return 'error';
+    if (Number.isFinite(dataObj.shown) && Number.isFinite(dataObj.count) &&
+        dataObj.shown > dataObj.count) return 'partial';
     if (dataObj.locked === true) return 'permission';
     if (dataObj.ready === false || dataObj.unavailable === true ||
         dataObj.freezeUnavailable === true || dataObj.ran === false ||
