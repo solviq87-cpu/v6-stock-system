@@ -435,3 +435,54 @@ test('fundFlow: 成交额复算不一致invalid不报ok',()=>{
   const t=JSON.stringify([ffRow('2026-12-18','10.4100','25520048.0000','0.0493744')]);
   assert.equal(parseSinaFundFlow(t,{code:'600000',expectedDate:'2026-12-18',expectedClose:10.41,expectedAmountYuan:100000000}).status,'invalid');
 });
+
+// 第二十六轮：板块异动新浪行业原生
+import {parseSinaIndustryBoards,fetchSinaIndustryBoards} from '../public/nova/muse-sector-board.mjs';
+const boardText=(pcts)=>{const o={};pcts.forEach((p,i)=>{const ch=(10*p/(100+p)).toFixed(6);
+  o['new_b'+i]=`new_b${i},Board${i},${20+i},10,${ch},${p},1000000,10000000,sh60000${i%10},${p},10,${ch},Leader${i}`;});
+  return `var S_Finance_bankuai_sinaindustry = ${JSON.stringify(o)};`;};
+test('sector: 真实形状解析+涨跌幅复算+涨跌家数',()=>{
+  const r=parseSinaIndustryBoards(boardText([1.61,-2.33,0,0.5,-0.5,1,-1,2,-2,0.1,-0.1,3]));
+  assert.equal(r.status,'ok');assert.equal(r.boardCount,12);
+  assert.equal(r.up,6);assert.equal(r.down,5);assert.equal(r.flat,1);
+  assert.equal(r.top.changePct,3);assert.equal(r.bottom.changePct,-2.33);
+  assert.equal(r.date,null);assert.equal(r.kind,'native');
+});
+test('sector: 复算不一致/key不一致/行数不足整组不报ok',()=>{
+  const lie=boardText([1,2,3,4,5,6,7,8,9,10,11,12]).replace(',3,1000000',',9,1000000');
+  assert.equal(parseSinaIndustryBoards(lie).status,'invalid');
+  const keyBad=boardText([1,2,3,4,5,6,7,8,9,10,11,12]).replace('"new_b0":"new_b0','"new_b0":"new_xx');
+  assert.equal(parseSinaIndustryBoards(keyBad).status,'invalid');
+  assert.equal(parseSinaIndustryBoards(boardText([1,2,3])).status,'missing');
+  assert.equal(parseSinaIndustryBoards('').status,'missing');
+});
+test('sector: 无注入missing不假执行,核心链接入wired且pipeline证据无时点',async()=>{
+  assert.equal((await fetchSinaIndustryBoards({})).status,'missing');
+  const sf=async()=>resp(boardText([1.61,-2.33,0,0.5,-0.5,1,-1,2,-2,0.1,-0.1,3]));
+  const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),sectorFetchImpl:sf});
+  assert.equal(r.sector.status,'ok');assert.ok(!r.missingInputs.includes('sector'));
+  assert.ok(r.wired.some(w=>w.startsWith('sector:行业12')));
+  assert.equal(r.stages.market.detail.sectorNative.boardCount,12);
+  assert.equal(r.stages.market.detail.sectorNative.date,null);
+  const r2=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55'))});
+  assert.ok(r2.missingInputs.includes('sector'));
+});
+test('sector红方: 超大回包/家数不一致隔离,无时点记degraded不升级',async()=>{
+  const big=async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1048577)});
+  assert.equal((await fetchSinaIndustryBoards({fetchImpl:big})).status,'invalid');
+  const sf=async()=>resp(boardText([1.61,-2.33,0,0.5,-0.5,1,-1,2,-2,0.1,-0.1,3]));
+  const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),sectorFetchImpl:sf});
+  assert.ok(r.stages.market.reasons.some(x=>x.startsWith('sector-undated')));
+  assert.notEqual(r.status,'candidate');
+});
+
+test('fundFlow口径: vendor-calculated/r1派生/raw保留/分页URL',async()=>{
+  const row={opendate:'2026-12-18',trade:'10.4100',changeratio:'-0.00951475',turnover:'14.8552',netamount:'25520048.0000',ratioamount:'0.0493744',r0_net:'42711126.0000',r0_ratio:'0.08263452',r0x_ratio:'96.5683',cnt_r0x_ratio:'2',cate_ra:'0.10641',cate_na:'2953513178.3900'};
+  const r=parseSinaFundFlow(JSON.stringify([row]),{code:'600000',expectedDate:'2026-12-18',expectedClose:10.41,expectedAmountYuan:516870000});
+  assert.equal(r.kind,'vendor-calculated');assert.equal(r.timePrecision,'date');
+  assert.equal(r.r1NetYuan,25520048-42711126);assert.equal(r.r1Kind,'calculated');
+  assert.equal(r.raw.netamount,'25520048.0000');assert.match(r.definition,/超大单净流入\+大单净流入/);
+  let seen='';const f=async(u)=>{seen=u;return{ok:true,text:async()=>JSON.stringify([row])};};
+  const r2=await fetchSinaFundFlow('sh600000',{fetchImpl:f,expectedDate:'2026-12-18',expectedClose:10.41});
+  assert.match(seen,/page=1&num=2/);assert.ok(r2.fetchedAt>0);
+});

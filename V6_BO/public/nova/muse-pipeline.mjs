@@ -91,7 +91,7 @@ export function runPipeline(input={},opts={}){
   const simulated=provenance==='simulated'||simulatedMarker({q:input?.quotes,e:[input?.patterns,input?.fourteen,input?.rules36],p:input?.pools,l:[input?.ledgerA,input?.ledgerB],r:input?.radar,b:input?.bars,pos:input?.positions,acct:input?.account,book:input?.book,trades:input?.trades,series:input?.series,primary:input?.primary,backup:input?.backup,order:input?.order,
     // batch26a H2：response/market/pool/sourcesMeta 模拟同样上限 candidate-simulated
     resp:input?.response,mkt:input?.market,pool:input?.pool,srcMeta:input?.sourcesMeta,
-    ntf:input?.notify,revEv:input?.reviewEvidence,revFeat:input?.reviewFeatures});
+    ntf:input?.notify,revEv:input?.reviewEvidence,revFeat:input?.reviewFeatures,sector:input?.sectorNative});
 
   // ---- 0 入口守卫：输入/权限/跨日/时段/回包身份 ----
   {
@@ -178,9 +178,17 @@ export function runPipeline(input={},opts={}){
       // 异股/异日不进证据，不升级裁决。
       const ff=input.fundFlowNative;
       const fundNative=(ff&&ff.code===code&&ff.date===(input.targetDay??ff.date)&&fin(ff.netAmountYuan))
-        ?{netAmountYuan:ff.netAmountYuan,netRatio:ff.netRatio??null,r0NetYuan:ff.r0NetYuan??null,kind:'native',source:ff.source??null,checks:ff.checks??null}:null;
-      if(ff&&!fundNative)reasons.push('fundflow-native-mismatch:原生主力资金异股或异日已隔离');
+        ?{netAmountYuan:ff.netAmountYuan,netRatio:ff.netRatio??null,r0NetYuan:ff.r0NetYuan??null,r1NetYuan:ff.r1NetYuan??null,date:ff.date,timePrecision:ff.timePrecision??'date',definition:ff.definition??null,kind:ff.kind??'vendor-calculated',source:ff.source??null,checks:ff.checks??null,raw:ff.raw??null}:null;
+      if(ff&&!fundNative)reasons.push('fundflow-native-mismatch:厂商计算主力资金异股或异日已隔离');
       if(fundNative)trace.push('sina-moneyflow:fundFlowNative');
+      // 第二十六轮：板块异动原生证据（新浪行业，回包无日期）。只认
+      // native+sina-industry+形状完整，异源/模拟已由 simulated 扫描
+      // 上限；无时点不升级裁决，形状不符隔离并记 reason。
+      const sb=input.sectorNative;
+      const sectorNative=(sb&&sb.status==='ok'&&sb.kind==='native'&&sb.source==='sina-industry'&&sb.date==null&&fin(sb.boardCount)&&sb.boardCount>=10&&fin(sb.top?.changePct)&&fin(sb.bottom?.changePct)&&sb.top.changePct>=sb.bottom.changePct&&fin(sb.up)&&fin(sb.down)&&fin(sb.flat)&&sb.up+sb.down+sb.flat===sb.boardCount)
+        ?{boardCount:sb.boardCount,up:sb.up??null,down:sb.down??null,top:sb.top,bottom:sb.bottom,kind:'native',source:sb.source,date:null}:null;
+      if(sb&&!sectorNative)reasons.push('sector-native-mismatch:板块异动证据形状/来源不符已隔离');
+      if(sectorNative){trace.push('sina-industry:sectorNative');reasons.push('sector-undated:板块回包无日期,不作当日信号依据');}
       trace.push('takeover-03:mainFundFlow');
       const book=input.book?orderBook(input.book,now):null;
       if(book)trace.push('takeover-03:orderBook');
@@ -194,7 +202,7 @@ export function runPipeline(input={},opts={}){
       if(fused.kind==='estimated'&&(!simulated||fused.kindEstimated))reasons.push('quote-estimated:估算价不作原生信号依据');
       const hard=reasons.some(r=>r.startsWith('quote-missing')||r.startsWith('quote-stale')||r.includes('cross-stock'));
       stages.market=stage('market',hard?'blocked':(reasons.length?'degraded':'ok'),reasons,
-        {fused,newestAt,fresh,state,speed,fund,fundNative,book,primaryPick,screened,droppedRejectedQuotes},trace);
+        {fused,newestAt,fresh,state,speed,fund,fundNative,sectorNative,book,primaryPick,screened,droppedRejectedQuotes},trace);
     }
     traceAll.push(...stages.market.trace);
   }

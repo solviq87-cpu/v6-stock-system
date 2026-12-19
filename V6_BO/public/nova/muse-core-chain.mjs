@@ -10,6 +10,7 @@ import {fetchTencentQuote, crossCheckQuotes} from './muse-quote-backup.mjs';
 import {holdingsView} from './muse-wiring-batch15.mjs';
 import {fetchTencentMinute} from './muse-minute-series.mjs';
 import {fetchSinaFundFlow} from './muse-fund-flow.mjs';
+import {fetchSinaIndustryBoards} from './muse-sector-board.mjs';
 
 const INPUTS = [
   'patterns', 'fourteen', 'rules36', 'pools', 'bars', 'ledgerA', 'ledgerB',
@@ -390,7 +391,8 @@ export async function runCoreChain({
   riskLimits,
   backupFetchImpl,
   seriesFetchImpl,
-  fundFetchImpl
+  fundFetchImpl,
+  sectorFetchImpl
 }) {
   const values = {
     patterns, fourteen, rules36, pools, bars, ledgerA, ledgerB, positions,
@@ -446,9 +448,17 @@ export async function runCoreChain({
         expectedDate: raw.date, expectedClose: raw.price,
         expectedAmountYuan: staleBackup?.metrics?.amountWan != null ? staleBackup.metrics.amountWan * 10000 : null });
       if (staleFund.status === 'ok' && staleFund.code === code)
-        wired = [...(wired || []), `fundFlow:主力净${staleFund.netAmountYuan}元/占比${(staleFund.netRatio*100).toFixed(2)}%(新浪原生,stale不进信号)`];
+        wired = [...(wired || []), `fundFlow:主力净${staleFund.netAmountYuan}元/占比${(staleFund.netRatio*100).toFixed(2)}%(新浪厂商计算=超大+大,stale不进信号)`];
       else missingInputs.push('fundFlow');
     } else missingInputs.push('fundFlow');
+    // 第二十六轮：板块异动随 stale 暴露供核对（回包无日期，不冒充当日）
+    let staleSector = null;
+    if (sectorFetchImpl) {
+      staleSector = await fetchSinaIndustryBoards({ fetchImpl: sectorFetchImpl });
+      if (staleSector.status === 'ok')
+        wired = [...(wired || []), `sector:行业${staleSector.boardCount}涨${staleSector.up}/跌${staleSector.down}领涨${staleSector.top.name}${staleSector.top.changePct.toFixed(2)}%(新浪原生,无时点不进信号)`];
+      else missingInputs.push('sector');
+    } else missingInputs.push('sector');
     const status = raw?.status || 'missing';
     const result = {
       status,
@@ -460,6 +470,7 @@ export async function runCoreChain({
       metrics: staleBackup?.metrics ?? raw?.metrics ?? null,
       series: series ?? null,
       fundFlow: staleFund,
+      sector: staleSector,
       crossCheck: staleCross,
       quote: raw,
       missingInputs,
@@ -500,9 +511,18 @@ export async function runCoreChain({
       expectedDate: raw.date, expectedClose: raw.price,
       expectedAmountYuan: metrics?.amountWan != null ? metrics.amountWan * 10000 : null });
     if (fundFlow.status === 'ok' && fundFlow.code === code)
-      wired = [...(wired || []), `fundFlow:主力净${fundFlow.netAmountYuan}元/占比${(fundFlow.netRatio*100).toFixed(2)}%/超大单净${fundFlow.r0NetYuan}元(新浪原生${fundFlow.checks.amountOk === false ? ',成交额复算不一致' : ''})`];
+      wired = [...(wired || []), `fundFlow:主力净${fundFlow.netAmountYuan}元/占比${(fundFlow.netRatio*100).toFixed(2)}%/超大单净${fundFlow.r0NetYuan}元/大单净(派生)${fundFlow.r1NetYuan}元/${fundFlow.date}日级无时刻(新浪厂商计算=超大+大${fundFlow.checks.amountOk === false ? ',成交额复算不一致' : ''})`];
     else missingInputs.push('fundFlow');
   } else missingInputs.push('fundFlow');
+  // 第二十六轮：板块异动接新浪行业原生（此前零真实来源）。回包无
+  // 日期，只作证据进 pipeline，不升级裁决。
+  let sector = null;
+  if (sectorFetchImpl) {
+    sector = await fetchSinaIndustryBoards({ fetchImpl: sectorFetchImpl });
+    if (sector.status === 'ok')
+      wired = [...(wired || []), `sector:行业${sector.boardCount}涨${sector.up}/跌${sector.down}领涨${sector.top.name}${sector.top.changePct.toFixed(2)}%领跌${sector.bottom.name}${sector.bottom.changePct.toFixed(2)}%(新浪原生,无时点)`];
+    else missingInputs.push('sector');
+  } else missingInputs.push('sector');
   const at = Date.parse(`${raw.date}T${raw.time}+08:00`);
   const quotes = [{
     code,
@@ -556,7 +576,8 @@ export async function runCoreChain({
     learningState: learning?.learningState ?? 'pending',
     maxConcentrationPct: riskLimits?.maxConcentrationPct ?? undefined,
     drawdownThresholdPct: riskLimits?.drawdownThresholdPct ?? undefined,
-    fundFlowNative: fundFlow?.status === 'ok' ? fundFlow : null
+    fundFlowNative: fundFlow?.status === 'ok' ? fundFlow : null,
+    sectorNative: sector?.status === 'ok' ? sector : null
   });
   const age = now - at;
   const result = {
@@ -578,6 +599,7 @@ export async function runCoreChain({
     book,
     metrics,
     fundFlow,
+    sector,
     series: series ?? null,
     crossCheck,
     singleSource: !crossCheck.verified,
