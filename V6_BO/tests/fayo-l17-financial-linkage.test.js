@@ -111,3 +111,16 @@ test('fixture timeouts identify missing headers or incomplete bodies without lea
   });
  }));
 });
+
+test('fixture requests do not inherit an earlier response keep-alive timeout',async t=>{
+ const http=require('node:http'),{request}=require('./helpers/v6-studio-fixture');
+ const sockets=new Set();
+ const server=http.createServer((req,res)=>{
+  sockets.add(req.socket);
+  res.end('{}');
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>new Promise(resolve=>server.close(resolve)));
+ for(let i=0;i<2;i++)assert.equal((await request(server.address().port,'/')).status,200);
+ assert.equal(sockets.size,2);
+});

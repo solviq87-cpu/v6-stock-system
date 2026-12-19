@@ -11,7 +11,9 @@ function request(port,url,method='GET',body=null,token=''){
   const elapsed=()=>Number((process.hrtime.bigint()-started)/1000000n);
   const phases={connectedMs:null,sentMs:null,headersMs:null,bytes:0};
   const data=body===null?'':JSON.stringify(body);
-  const req=http.request({hostname:'127.0.0.1',port,path:url,method,timeout:5000,
+  // On Node 22 a reused socket may inherit a 4 s idle timeout from
+  // Keep-Alive: timeout=5. Give each isolated request its own 5 s budget.
+  const req=http.request({hostname:'127.0.0.1',port,path:url,method,timeout:5000,agent:false,
    headers:{...(data?{'Content-Type':'application/json','Content-Length':Buffer.byteLength(data)}:{}),...(token?{Authorization:'Bearer '+token}:{})}},res=>{
    phases.headersMs=elapsed();
    const chunks=[];res.on('data',b=>{phases.bytes+=b.length;chunks.push(Buffer.from(b));});res.on('end',()=>{const raw=Buffer.concat(chunks).toString('utf8');let body;try{body=JSON.parse(raw);}catch{}resolve({status:res.statusCode,body,raw,headers:res.headers});});
