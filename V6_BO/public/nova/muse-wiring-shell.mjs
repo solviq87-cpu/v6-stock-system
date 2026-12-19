@@ -1,0 +1,661 @@
+import { registry } from "./muse-wiring-registry.mjs";
+import { payloadRejection, simulatedMarker, rowRejection, todayShanghai, isStrictDateString } from './muse-wiring-state.mjs';
+import {
+  POOLS22,
+  PATTERNS6,
+  STATE_LABELS,
+  classifyState,
+  escapeHtml,
+  formatField,
+  filterRows,
+  sortRows,
+  paginate
+} from "./muse-wiring-batch1.mjs";
+import { stripSensitive } from "./muse-wiring-sensitive.mjs";
+import { permissionFor } from "./muse-wiring-permissions.mjs";
+import {
+  READ_ONLY_ROUTES,
+  planCardQuery,
+  executeCardQuery,
+  extractRows
+} from "./muse-wiring-cards.mjs";
+
+export const WRITE_CARDS = new Set([
+  "C07",
+  "C08",
+  "C09",
+  "C11",
+  "C13",
+  "C14",
+  "C15",
+  "C16",
+  "C25",
+  "C28",
+  "C35",
+  "C36"
+]);
+
+const hasOwn = (value, key) =>
+  value != null && Object.prototype.hasOwnProperty.call(value, key);
+
+const collectionValues = value => {
+  if (value instanceof Map) return [...value.values()];
+  if (Array.isArray(value)) return value;
+  if (value && Array.isArray(value.cards)) return value.cards;
+  if (value && typeof value === "object") return Object.values(value);
+  return [];
+};
+
+const findCard = cardId => {
+  if (registry instanceof Map) return registry.get(cardId);
+
+  if (hasOwn(registry, cardId)) return registry[cardId];
+
+  return collectionValues(registry).find(
+    card => card && String(card.id ?? card.cardId ?? card.code) === cardId
+  );
+};
+
+const routePath = route => {
+  if (typeof route === "string") return route;
+  if (!route || typeof route !== "object") return null;
+  return route.path ?? route.route ?? route.url ?? route.endpoint ?? null;
+};
+
+const routeList = value => {
+  if (!value) return [];
+  if (typeof value === "string") return [value];
+  if (Array.isArray(value)) return value;
+  if (value instanceof Set) return [...value];
+  if (value instanceof Map) return [...value.values()];
+  if (typeof value[Symbol.iterator] === 'function') return [...value]; // 权限不可变门面
+  return [];
+};
+
+const readonlyRoutePaths = (() => {
+  const values =
+    READ_ONLY_ROUTES instanceof Set
+      ? [...READ_ONLY_ROUTES]
+      : routeList(READ_ONLY_ROUTES);
+
+  return new Set(values.map(routePath).filter(Boolean));
+})();
+
+const plannedRoutes = cardId => {
+  try {
+    const plan = planCardQuery(cardId);
+    if (!plan) return [];
+
+    if (Array.isArray(plan)) return plan;
+
+    return routeList(
+      plan.routes ??
+        plan.route ??
+        plan.paths ??
+        plan.queries ??
+        plan.endpoints ??
+        plan.path
+    );
+  } catch {
+    return [];
+  }
+};
+
+const cardRoutes = (card, cardId) => {
+  const declared = routeList(
+    card.routes ??
+      card.apiRoutes ??
+      card.endpoints ??
+      card.route ??
+      card.path ??
+      card.api
+  );
+
+  const source = declared.length ? declared : plannedRoutes(cardId);
+  const seen = new Set();
+
+  return source
+    .map(routePath)
+    .filter(path => {
+      if (!path || seen.has(path)) return false;
+      seen.add(path);
+      return true;
+    })
+    .map(path => {
+      const readOnly = readonlyRoutePaths.has(path);
+      return {
+        path,
+        readOnly,
+        reason: readOnly
+          ? "已确认只读可查询"
+          : "写操作或待后台确认不自动调用"
+      };
+    });
+};
+
+export function cardShell(cardId, role = null) {
+  const id = String(cardId);
+  const card = findCard(id);
+
+  if (!card) {
+    throw new Error(`未知卡片: ${id}`);
+  }
+
+  const routes = cardRoutes(card, id);
+
+  return {
+    id,
+    name: card.name ?? card.title ?? card.label ?? id,
+    priority: card.priority ?? null,
+    status: registry.bindingStatus(id),
+    criteria:
+      card.criteria ??
+      card.acceptanceCriteria ??
+      card.acceptance ??
+      card.requirements ??
+      null,
+    routes: routes.map(r => ({
+      ...r,
+      allowed: permissionFor(role, 'GET', r.path).allow,
+      reason: !r.readOnly ? r.reason
+        : permissionFor(role, 'GET', r.path).allow ? r.reason
+        : '编辑路由或角色未知：不发请求',
+    })),
+    writeCard: WRITE_CARDS.has(id),
+    canQuery: routes.some(route => permissionFor(role, 'GET', route.path).allow)
+  };
+}
+
+export function createCardSession() {
+  let selected = null;
+  let version = 0;
+  let storedCardId = null;
+  let storedResult;
+  let hasStoredResult = false;
+
+  const clearResult = () => {
+    storedCardId = null;
+    storedResult = undefined;
+    hasStoredResult = false;
+  };
+
+  const resultGeneration = result => {
+    if (!result || typeof result !== "object") return null;
+
+    const value =
+      result.generation ??
+      result.__generation ??
+      result.sessionGeneration ??
+      result.meta?.generation;
+
+    const numeric = Number(value);
+    return Number.isFinite(numeric) ? numeric : null;
+  };
+
+  return {
+    select(cardId) {
+      const shell = cardShell(cardId);
+      selected = shell;
+      version += 1;
+      clearResult();
+
+      return {
+        ...shell,
+        generation: version
+      };
+    },
+
+    current() {
+      return selected;
+    },
+
+    setResult(cardId, result) {
+      const id = String(cardId);
+      const suppliedGeneration = resultGeneration(result);
+
+      if (
+        !selected ||
+        selected.id !== id ||
+        suppliedGeneration === null ||
+        suppliedGeneration !== version
+      ) {
+        return false;
+      }
+
+      storedCardId = id;
+      storedResult = result;
+      hasStoredResult = true;
+      return true;
+    },
+
+    resultFor(cardId) {
+      const id = String(cardId);
+
+      if (
+        !selected ||
+        selected.id !== id ||
+        storedCardId !== id ||
+        !hasStoredResult
+      ) {
+        return undefined;
+      }
+
+      return storedResult;
+    },
+
+    invalidate() {
+      version += 1;
+      clearResult();
+      return version;
+    },
+
+    generation() {
+      return version;
+    }
+  };
+}
+
+const stateLabel = state => STATE_LABELS?.[state] ?? String(state);
+const classifyPayload = payload => { try { return classifyState({ data: payload }); } catch { return "missing"; } };
+const itemName = item => {
+  if (typeof item === "string") return item;
+  if (!item || typeof item !== "object") return String(item ?? "");
+  return String(item.name ?? item.pool ?? item.pattern ?? item.label ?? item.title ?? item.id ?? "");
+};
+const rowsFrom = payload => {
+  try { const rows = extractRows(payload); return Array.isArray(rows) ? rows : []; }
+  catch { return []; }
+};
+// 主工程 18:40 C03 原 22 池读法：state 内池同读一份 /api/state，不另建池表/调度；
+// 盘后先取 closeSession.cards[id]；编辑池查看者不发请求、显权限不足；
+// freezeUnavailable/locked/缺档/未就绪不得计 0（count=null、rows=null）。
+export const POOL_DEFS = [
+  { id: "ranked", pool: "系统精选", source: "dashboard.rows（回退 pool）", kind: "ranked" },
+  { id: "quant", pool: "量化发现", source: "/api/quant-picks", kind: "route", route: "/api/quant-picks" },
+  { id: "auction", pool: "竞价引力", source: "/api/auction-resonance", kind: "route", route: "/api/auction-resonance" },
+  { id: "intraday", pool: "盘中动量", source: "/api/intraday-strong", kind: "route", route: "/api/intraday-strong" },
+  { id: "relay-first", pool: "一进二", source: "state.yierList", kind: "state", key: "yierList", editOnly: true },
+  { id: "relay-second", pool: "二进三", source: "state.lianbanList(isSecondBoard)", kind: "state", key: "lianbanList", filter: r => r?.isSecondBoard === true, editOnly: true },
+  { id: "relay-next", pool: "连板接力", source: "state.lianbanList", kind: "state", key: "lianbanList", editOnly: true },
+  { id: "movement", pool: "异动轨迹", source: "state.abMove", kind: "state", key: "abMove" },
+  { id: "conditions", pool: "十四条件", source: "state.myrules", kind: "state", key: "myrules" },
+  { id: "focused", pool: "重点跟踪", source: "dashboard.rows(focused)", kind: "focused" },
+  { id: "matches", pool: "全部命中", source: "/api/v6/matches", kind: "route", route: "/api/v6/matches" },
+  { id: "trend", pool: "趋势轨道", source: "state.trendPool", kind: "state", key: "trendPool" },
+  { id: "ztpre", pool: "形态前沿", source: "state.ztPre", kind: "state", key: "ztPre" },
+  { id: "scan", pool: "全市场扫描", source: "state.trendScan", kind: "state", key: "trendScan" },
+  { id: "steady", pool: "稳态上行", source: "state.steadyUp", kind: "state", key: "steadyUp" },
+  { id: "smallyang", pool: "小阳线", source: "state.smallyang", kind: "state", key: "smallyang" },
+  { id: "pre", pool: "蓄势池", source: "state.pre", kind: "state", key: "pre" },
+  { id: "buzhang", pool: "补涨链", source: "state.buzhang", kind: "state", key: "buzhang" },
+  { id: "limits", pool: "涨停图谱", source: "state.ztReviewPool", kind: "limits" },
+  { id: "wash", pool: "洗盘观察", source: "/api/wash-trend", kind: "route", route: "/api/wash-trend", editOnly: true },
+  { id: "preseal", pool: "封板前哨", source: "/api/preseal", kind: "route", route: "/api/preseal", editOnly: true },
+  { id: "shortline", pool: "短线信号", source: "/api/shortline", kind: "route", route: "/api/shortline", editOnly: true },
+];
+const unavailable = payload =>
+  payload?.freezeUnavailable === true || payload?.locked === true ||
+  Object.is(payload?.ready, false) || payload?.unavailable === true ||
+  !!payloadRejection(payload) || simulatedMarker(payload);
+// 第八轮视图层：模拟载荷单独标 simulated（行清空、count=null 不计 0），
+// 不混作 missing/empty/ready 透传。
+const simResult = (def, extra = {}) =>
+  poolResult(def, "simulated", "模拟数据（非真实，不计0）", null, extra);
+function poolResult(def, state, label, rows, extra = {}) {
+  // batch23 H6：所有池分支（ranked/focused/limits/shortline/route/state/
+  // 收盘档案）统一在此过滤拒绝/模拟行，不再直读透传；全坏不 ready 不计 0。
+  if (Array.isArray(rows) && (state === 'ready' || state === 'empty')) {
+    // batch79: 池行代码非六位/日期在未来/同股重复此前 ready 且
+    // count 虚增;中央过滤同口径(无 code 行保留,板块 BK 代码保留)
+    const seenCode = new Set();
+    const good = rows.filter((r) => {
+      if (r && typeof r === 'object' && (simulatedMarker(r) || rowRejection(r)))
+        return false;
+      if (!r || typeof r !== 'object') return false;
+      if (r.code != null) {
+        const c = String(r.code);
+        if (!/^\d{6}$/.test(c) && !/^BK\d{4}$/i.test(c)) return false;
+        if (seenCode.has(c)) return false;
+        seenCode.add(c);
+      }
+      const rd = r.date ?? r.tradeDate ?? r.day;
+      if (rd != null && rd !== '') {
+        const d = String(rd).slice(0, 10).replaceAll('-', '');
+        // batch80: 非法日历日(2026-02-30)此前 ready
+        if (!/^\d{8}$/.test(d) || d > todayShanghai().replaceAll('-', '') ||
+            !isStrictDateString(`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`))
+          return false;
+      }
+      // batch80: 池行 pct=999/量额为负此前 ready
+      // batch82: pct/volume/amount 为字符串等非数值此前 ready 透传
+      const pct = r.pct ?? r.changePct;
+      if (pct != null && (typeof pct !== 'number' ||
+          !Number.isFinite(pct) || Math.abs(pct) > 35))
+        return false;
+      for (const k of ['volume', 'amount'])
+        if (r[k] != null && (typeof r[k] !== 'number' ||
+            !Number.isFinite(r[k]) || r[k] < 0))
+          return false;
+      return true;
+    });
+    if (rows.length && !good.length)
+      return { id: def.id, pool: def.pool, source: def.source, state: 'error',
+        label: '行数据拒绝（不计0）', rows: null, count: null, ...extra };
+    rows = good;
+    state = good.length ? 'ready' : 'empty';
+    if (!good.length) label = '真实空池';
+  }
+  const okRows = Array.isArray(rows) ? stripSensitive(rows) : null;
+  return { id: def.id, pool: def.pool, source: def.source, state, label,
+    rows: okRows, count: okRows ? okRows.length : null, ...extra };
+}
+export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
+  // batch79: null 入参此前抛错
+  if (!payloadByRoute || typeof payloadByRoute !== 'object') payloadByRoute = {};
+  if (!opts || typeof opts !== 'object') opts = {};
+  const rawState = payloadByRoute["/api/state"] ?? null;
+  const stateSim = simulatedMarker(rawState);
+  const stateBad = unavailable(rawState);
+  const state = stateBad ? null : rawState;
+  const effRole = role ?? null; // 角色只认调用方会话，回包自报 sessionRole 不授权
+  const expectDay = opts.expectDay ?? state?.marketClock?.day ?? null;
+  const closeCards = state?.closeSession?.cards ?? null;
+  // batch21 B-H5：snapshotDay 与 marketClock.day 矛盾三分支同口径不 ready
+  const clockDay = state?.marketClock?.day ?? null;
+  const snapDay = state?.snapshotDay ?? null;
+  const day10 = (d) => { const t = String(d ?? '').trim();
+    return /^\d{8}$/.test(t) ? `${t.slice(0,4)}-${t.slice(4,6)}-${t.slice(6,8)}`
+      : t.slice(0, 10); };
+  const dayContradiction = clockDay && snapDay && day10(clockDay) !== day10(snapDay);
+  const stateDay = snapDay ?? clockDay ?? state?.closeSession?.tradeDate ?? null;
+  return POOL_DEFS.map(def => {
+    if (def.editOnly && effRole !== "edit")
+      return poolResult(def, "forbidden", "权限不足（仅编辑，未请求）", null);
+    // 盘后优先收盘档案卡
+    const close = closeCards?.[def.id];
+    if (close != null) {
+      if (simulatedMarker(close)) return simResult(def);
+      if (unavailable(close)) return poolResult(def, "missing", "收盘档案缺档/未就绪（不计0）", null);
+      if (dayContradiction)
+        return poolResult(def, "stale", "snapshotDay 与 marketClock 矛盾（不计0）", null, { tradeDate: snapDay });
+      const closeDay = close?.tradeDate ?? close?.date ?? close?.day ??
+        state?.closeSession?.tradeDate ?? null;
+      if (expectDay && !closeDay)
+        return poolResult(def, "missing", "收盘档案无日期，期望日已知不判 ready（不计0）", null);
+      if (expectDay && closeDay && day10(closeDay) !== day10(expectDay))
+        return poolResult(def, "stale", "收盘档案日期不一致（不计0）", null, { tradeDate: closeDay });
+      if (!rowsFrom(close).length && !Array.isArray(close?.rows) && !Array.isArray(close?.items) && !Array.isArray(close?.candidates))
+        return poolResult(def, "missing", "收盘档案缺档（不计0）", null);
+      // 并行线E：candidates 也是行载体，extractRows 不认该键时不得误报空池
+      let rows = rowsFrom(close);
+      if (!rows.length && Array.isArray(close?.candidates)) rows = close.candidates.filter(r => r && typeof r === 'object' && !Array.isArray(r));
+      return poolResult(def, rows.length ? "ready" : "empty",
+        rows.length ? "正常（收盘档案）" : "真实空池（收盘档案）", rows,
+        { tradeDate: close?.tradeDate ?? state?.closeSession?.tradeDate ?? null });
+    }
+    if (def.kind === "route") {
+      if (!hasOwn(payloadByRoute, def.route))
+        return poolResult(def, "missing", "未取数（手动查档 archiveOnly=1）", null);
+      const payload = payloadByRoute[def.route];
+      if (simulatedMarker(payload)) return simResult(def);
+      // batch81: 池回包生成时点在未来/垃圾或交易日在未来此前 ready
+      if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+        for (const k of ['generatedAt', 'updatedAt']) {
+          const v = payload[k];
+          if (v == null || v === '') continue;
+          const t = typeof v === 'number' ? v
+            : typeof v === 'string' ? Date.parse(v) : NaN;
+          if (!Number.isFinite(t) || t <= 0 || t > Date.now() + 5 * 60000)
+            return poolResult(def, "error", "回包生成时点异常（不计0）", null);
+        }
+        const td = payload.tradeDate ?? payload.day;
+        if (typeof td === 'string' && /^\d{4}-\d{2}-\d{2}/.test(td) &&
+            td.slice(0, 10) > todayShanghai())
+          return poolResult(def, "error", "回包交易日在未来（不计0）", null);
+      }
+      if (payload?.locked === true) return poolResult(def, "locked", "已锁定（非空池）", null);
+      if (unavailable(payload)) return poolResult(def, "missing", "缺档/未就绪 freezeUnavailable（不计0）", null);
+      // 并行线E：全部 route 池认 candidates（原仅 shortline 特判，
+      // quant/matches 等仅 candidates 回包被误报真实空池）
+      let rows = rowsFrom(payload);
+      if (!rows.length && Array.isArray(payload?.candidates))
+        rows = payload.candidates.filter(r => r && typeof r === 'object' && !Array.isArray(r));
+      const tradeDate = payload?.snapshotDay ?? payload?.day ?? payload?.tradeDate ?? null;
+      const payloadClockDay = payload?.marketClock?.day ?? null;
+      if (dayContradiction || (payloadClockDay && payload?.snapshotDay &&
+          day10(payloadClockDay) !== day10(payload.snapshotDay)))
+        return poolResult(def, "stale", "snapshotDay 与 marketClock 矛盾（不计0）", null, { tradeDate });
+      if (expectDay && !tradeDate)
+        return poolResult(def, "missing", "池回包无日期，期望日已知不判 ready（不计0）", null, { tradeDate });
+      if (expectDay && tradeDate && day10(tradeDate) !== day10(expectDay)) {
+        return poolResult(def, "stale", "日期不一致（不计0）", null, { tradeDate });
+      }
+      if (!Array.isArray(payload?.rows) && !Array.isArray(payload?.items) &&
+          !Array.isArray(payload?.candidates) && !Array.isArray(payload)) {
+        return poolResult(def, "missing", "缺档（无行数据，不计0）", null, { tradeDate });
+      }
+      // batch69 P2-A: 路由池元字段透传(标量), boardFallback明示兜底非原生命中
+      const meta={}; for(const k of ['reportedCount','boardFallback','note','marketFrozen','freezeUnavailable','snapshotRetained','snapshotDay','generatedAt','sealedN','preN','preRate','totalScanned','totalStocks','totalSignals','hasMore','nextCursor','snapshotId','completeForScope','liveCertified'])
+        if(payload?.[k]!=null && typeof payload[k]!=='object') meta[k]=payload[k];
+      if(typeof payload?.count==='number') meta.reportedCount=payload.count;
+      return poolResult(def, rows.length ? "ready" : "empty",
+        rows.length ? (meta.boardFallback===true?"正常（板块兜底，非原生命中）":"正常") : "真实空池", rows, { tradeDate, meta });
+    }
+    if (!state) return stateSim ? simResult(def)
+      : poolResult(def, "missing", "未取 /api/state", null);
+    if (dayContradiction)
+      return poolResult(def, "stale", "snapshotDay 与 marketClock 矛盾（不计0）", null, { tradeDate: snapDay });
+    if (expectDay && !stateDay)
+      return poolResult(def, "missing", "state 无日期，期望日已知不判 ready（不计0）", null);
+    if (expectDay && stateDay &&
+        day10(stateDay) !== day10(expectDay))
+      return poolResult(def, "stale", "state 日期与期望日不一致（不计0）", null, { tradeDate: stateDay });
+    if (def.kind === "ranked" || def.kind === "focused") {
+      const dash = state.dashboard;
+      let rows = Array.isArray(dash?.rows) ? dash.rows : null;
+      if (def.kind === "ranked" && !rows && (dash?.pool != null || state.pool != null)) {
+        const poolRaw = dash?.pool ?? state.pool;
+        rows = rowsFrom(poolRaw);
+        if (!rows.length && Array.isArray(poolRaw?.candidates)) rows = poolRaw.candidates.filter(r => r && typeof r === 'object' && !Array.isArray(r));
+        // pool 为 {count} 等无行数组结构不得误报真实空池
+        if (!rows.length && !Array.isArray(poolRaw) &&
+            !['rows','items','list','results','picks','stocks','alerts','records','candidates']
+              .some(k => Array.isArray(poolRaw?.[k])))
+          return poolResult(def, "missing", "缺档（dashboard.pool 无行数组，不计0）", null, { tradeDate: stateDay });
+      }
+      if (!rows) return poolResult(def, "missing", "缺档（dashboard.rows/pool 均无）", null, { tradeDate: stateDay });
+      if (def.kind === "focused") rows = rows.filter(r => r?.focused === true);
+      return poolResult(def, rows.length ? "ready" : "empty", rows.length ? "正常" : "真实空池", rows, { tradeDate: stateDay });
+    }
+    if (def.kind === "limits") {
+      const rows = state.ztReviewPool;
+      if (!Array.isArray(rows)) return poolResult(def, "missing", "缺档（ztReviewPool 无）", null);
+      const metaDay = state.ztReviewPoolMeta?.tradeDate ?? null;
+      // 并行线E：涨停图谱池自带日期须与期望日一致，旧档不得 ready
+      if (expectDay && !metaDay)
+        return poolResult(def, "missing", "涨停图谱无池日期，期望日已知不判 ready（不计0）", null, { tradeDate: metaDay });
+      if (expectDay && metaDay && day10(metaDay) !== day10(expectDay))
+        return poolResult(def, "stale", "涨停图谱日期不一致（不计0）", null, { tradeDate: metaDay });
+      return poolResult(def, rows.length ? "ready" : "empty", rows.length ? "正常" : "真实空池",
+        rows, { tradeDate: metaDay ?? stateDay });
+    }
+    const raw = state[def.key];
+    if (raw == null) return poolResult(def, "missing", `缺档（state.${def.key} 无）`, null);
+    if (simulatedMarker(raw)) return simResult(def);
+    if (unavailable(raw)) return poolResult(def, "missing", "未就绪（不计0）", null);
+    let rows = rowsFrom(raw);
+    if (!rows.length && Array.isArray(raw?.candidates)) rows = raw.candidates.filter(r => r && typeof r === 'object' && !Array.isArray(r));
+    // 并行线E：raw 为 {count:3}/原始值等无行数组结构不得误报真实空池，
+    // 仅识别到空行数组才 empty
+    if (!rows.length && !Array.isArray(raw) &&
+        !['rows','items','list','results','picks','stocks','alerts','records','candidates']
+          .some(k => Array.isArray(raw?.[k])))
+      return poolResult(def, "missing", `缺档（state.${def.key} 无行数组，不计0）`, null, { tradeDate: stateDay });
+    if (def.filter) rows = rows.filter(def.filter);
+    return poolResult(def, rows.length ? "ready" : "empty", rows.length ? "正常" : "真实空池", rows, { tradeDate: stateDay });
+  });
+}
+
+const patternField = row =>
+  [row?.pattern, row?.form, row?.shape]
+    .filter(value => value != null)
+    .map(String)
+    .join(" ");
+
+export function evidenceBoard(payloadByRoute = {}, role = 'view') {
+  if (!payloadByRoute || typeof payloadByRoute !== 'object') payloadByRoute = {};
+  const matchesRoute = "/api/v6/matches";
+  const strategyRoute = "/api/research/strategy36";
+  const matchesPayload = hasOwn(payloadByRoute, matchesRoute)
+    ? payloadByRoute[matchesRoute] : null;
+  const matchesSim = simulatedMarker(matchesPayload);
+  // batch81: 形态回包生成时点在未来/垃圾此前 ok 计命中
+  const matchesStampBad = (() => {
+    if (!matchesPayload || typeof matchesPayload !== 'object') return false;
+    for (const k of ['generatedAt', 'updatedAt']) {
+      const v = matchesPayload[k];
+      if (v == null || v === '') continue;
+      const t = typeof v === 'number' ? v
+        : typeof v === 'string' ? Date.parse(v) : NaN;
+      if (!Number.isFinite(t) || t <= 0 || t > Date.now() + 5 * 60000)
+        return true;
+    }
+    return false;
+  })();
+  // batch82: 形态回包 tradeDate/day 在未来此前 ok 计命中
+  const matchesDayBad = (() => {
+    if (!matchesPayload || typeof matchesPayload !== 'object') return false;
+    const td = matchesPayload.tradeDate ?? matchesPayload.day;
+    return typeof td === 'string' && /^\d{4}-\d{2}-\d{2}/.test(td) &&
+      td.slice(0, 10) > todayShanghai();
+  })();
+  const matchesBad = unavailable(matchesPayload) || matchesStampBad ||
+    matchesDayBad;
+  const matchRows = matchesPayload && !matchesBad ? rowsFrom(matchesPayload) : [];
+
+  const effRole = (role && typeof role === 'object') ? role.role : role;
+  const matchesAllowed = permissionFor(effRole ?? 'view', 'GET', matchesRoute).allow;
+  const strategyAllowed = permissionFor(effRole ?? 'view', 'GET', strategyRoute).allow;
+  const patternHit = (row, name) => {
+    if (rowRejection(row)) return false;
+    const text = patternField(row);
+    let idx = text.indexOf(name);
+    while (idx >= 0) {
+      const before = text.slice(Math.max(0, idx - 8), idx);
+      // batch22 H7：形态词后否定（箱体突破失败/N字反转未成立）与
+      // 疑似前缀不计数
+      const after = text.slice(idx + name.length, idx + name.length + 8);
+      // batch23 M5：形态词后带连接词否定（箱体突破后失败/已失效）不计数
+      if (!/(非|未|不|无|没有|尚未|未形成|未达|疑似|疑|可能|有望|冲击)/.test(before) &&
+          !/^(后|已|又|最终|随后|继而)?(失败|未成立|未形成|不成立|无效|失效|落空|未确认|待确认|疑似)/.test(after))
+        return true;
+      idx = text.indexOf(name, idx + name.length);
+    }
+    return false;
+  };
+  const patterns = collectionValues(PATTERNS6).map(patternItem => {
+    const name = itemName(patternItem);
+    // batch80: 同股同形态同日重复/pct=999/非法日历日此前 ok 计命中
+    const seenEv = new Set();
+    const rows = matchesAllowed
+      ? stripSensitive(matchRows.filter(row => patternHit(row, name) &&
+          !simulatedMarker(row) &&
+          // batch79: 代码非六位/日期在未来的形态行此前 ok 计命中
+          (row.code == null || /^\d{6}$/.test(String(row.code))) &&
+          !(typeof (row.pct ?? row.changePct) === 'number' &&
+            (!Number.isFinite(row.pct ?? row.changePct) ||
+             Math.abs(row.pct ?? row.changePct) > 35)) &&
+          (() => { const rd = row.date ?? row.tradeDate ?? row.day;
+            if (rd == null || rd === '') return true;
+            const d = String(rd).slice(0, 10).replaceAll('-', '');
+            return /^\d{8}$/.test(d) && d <= todayShanghai().replaceAll('-', '') &&
+              isStrictDateString(`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`); })() &&
+          (() => { if (row.code == null) return true;
+            const key = `${row.code}|${String(row.date ?? row.tradeDate ?? row.day ?? '').slice(0, 10)}`;
+            if (seenEv.has(key)) return false;
+            seenEv.add(key); return true; })())) : [];
+    const state = !matchesAllowed ? "forbidden" : matchesSim ? "simulated" : matchesBad ? "error" : rows.length ? classifyPayload(rows) : "missing";
+
+    return {
+      name,
+      state,
+      label: state === 'forbidden' ? '权限不足（仅编辑，未请求）' : stateLabel(state),
+      rows
+    };
+  });
+
+  const hasStrategy = hasOwn(payloadByRoute, strategyRoute);
+  const strategyState = !strategyAllowed ? "forbidden"
+    : hasStrategy ? classifyPayload(payloadByRoute[strategyRoute]) : "missing";
+
+  return {
+    patterns,
+    conditions: {
+      total: 14,
+      state: strategyState,
+      label: strategyState === 'forbidden' ? '权限不足（仅编辑，未请求）' : stateLabel(strategyState),
+      note: "十四条件逐项契约待后台确认"
+    },
+    rules: {
+      total: 36,
+      state: strategyState,
+      label: strategyState === 'forbidden' ? '权限不足（仅编辑，未请求）' : stateLabel(strategyState),
+      note: "36规则逐项契约待后台确认"
+    }
+  };
+}
+
+export function confirmWrite(cardId, action) {
+  return {
+    cardId,
+    action,
+    requiresConfirm: true,
+    autoCall: false,
+    message: "写操作须二次确认且待主工程确认契约，本页不自动调用"
+  };
+}
+
+export function listView(rows, opts = {}) {
+  // batch79: opts=null 此前解构抛错
+  const { query = "", sortKey = null, dir = "asc", page = 1, size = 20 } =
+    opts && typeof opts === 'object' ? opts : {};
+  const source = Array.isArray(rows) ? rows : [];
+  if (simulatedMarker(source))
+    return { rows: [], total: 0, page: 1, pages: 0, state: "simulated" };
+  const cleanSource = source.filter((r) =>
+    !(r && typeof r === 'object' && (simulatedMarker(r) || rowRejection(r))));
+  const filtered = filterRows(cleanSource, { query });
+  const sorted = sortRows(filtered, sortKey, dir);
+  // batch81: 页码越界此前返回空页且 page>pages,钳到末页
+  const safeSize0 = Number(size) > 0 ? Math.trunc(Number(size)) : 20;
+  const maxPage = Math.max(1, Math.ceil(sorted.length / safeSize0));
+  const effPage = Math.min(Math.max(1, Math.trunc(Number(page)) || 1), maxPage);
+  const result = paginate(sorted, effPage, size);
+
+  if (Array.isArray(result)) {
+    const safeSize = Number(size) > 0 ? Math.trunc(Number(size)) : 20; // batch79
+    const safePage = effPage;
+
+    return {
+      rows: stripSensitive(result),
+      total: sorted.length,
+      page: safePage,
+      pages: Math.ceil(sorted.length / safeSize)
+    };
+  }
+
+  return {
+    rows: stripSensitive(Array.isArray(result?.rows)
+      ? result.rows
+      : Array.isArray(result?.items)
+        ? result.items
+        : []),
+    total: Number(result?.total ?? sorted.length),
+    page: Number(result?.page ?? page),
+    pages: Number(
+      result?.pages ??
+        result?.totalPages ??
+        Math.ceil(sorted.length / (Number(size) > 0 ? Math.trunc(Number(size)) : 20))
+    )
+  };
+}

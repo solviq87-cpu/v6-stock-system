@@ -1,0 +1,371 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>绯曜FAYO 前端接线预览（红蓝对抗整改候选版（未签收））</title>
+<style>*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}input,select,button{max-width:100%;min-width:0}canvas{max-width:100%}section{min-width:0;overflow-wrap:anywhere}.twrap{max-width:100%;min-width:0}body{margin:0;background:#030816;color:#eef5ff;font-family:PingFang SC,system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:16px}section{background:#0a1329;border:1px solid #2a4472;border-radius:18px;padding:16px;margin:12px 0}button,input,select{background:#0a1329;color:#eef5ff;border:1px solid #2fe0ff;border-radius:10px;padding:10px 14px;min-height:44px}.chip{display:inline-block;border:1px solid #2a4472;border-radius:999px;padding:6px 10px;margin:4px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #2a4472;padding:6px;text-align:left;word-break:break-all}.miss{color:#ffb020}canvas{width:100%;height:260px;background:#030816;border:1px solid #2a4472;border-radius:12px}.twrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{min-width:560px}
+.bottombar{position:sticky;bottom:0;background:#0a1329;border-top:1px solid #2a4472;padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:640px){main{padding:10px 10px 76px}table{font-size:12px}button,input,select{font-size:16px}section{padding:12px}}</style></head>
+<body><main><h1>绯曜FAYO 前端接线预览 · 红蓝对抗整改候选版（未签收）</h1>
+<p>按主工程意见整改：使用现有 client（同源鉴权/身份隔离）、按原卡字段逐项展示（不截断 JSON、不统一显示正常）、K线图表、角色与逐字段时效。缺失显 —，待后台确认路由不虚构字段。身份由现有登录会话提供，本页不造身份。</p>
+<section><h2>C01/C02 原卡字段 · /api/state</h2><button id="b1">查询</button><p id="meta1">未查询</p><div id="o1"></div></section>
+<section><h2>C06 个股K线图表 · /api/kline</h2><input id="code" inputmode="numeric" placeholder="6位代码，如600000"><select id="period"><option value="day">日线</option><option value="week">周线</option><option value="month">月线</option></select><button id="b3">查询</button><span id="hist"></span><div id="ohit"></div><p id="meta3">未查询</p><canvas id="chart" width="1000" height="260"></canvas><div id="o3"></div></section>
+<section><h2>卡片实际接线（只读接口）</h2>
+<select id="cardSel"></select><input id="qkw" placeholder="搜索关键词（C05用）"><input id="qcode" inputmode="numeric" placeholder="6位代码（C06用）"><button id="bq">查询此卡</button>
+<p id="metaq">选卡后点查询：只调用已确认只读接口，写接口与待确认路由不自动调用、不造数据。列表行点代码联动K线。</p><div id="oq"></div></section>
+<section><h2>Radar / 复盘 / 模拟盘 / 持仓风险展示区</h2><button id="bboard">查询已有只读来源</button><p id="metaboard">仅调用已确认只读路由（雷达接收、选股复盘、回测结果、持仓）；模拟盘只读契约待后台确认，缺失如实显示。回测仅读结果，不触发 POST。</p><div id="oboard"></div></section>
+<section><h2>市场总览与全局搜索联动（C02/C05→C06/C40）</h2><button id="bov">查询市场总览</button><p id="metaov">指数/情绪来自 /api/state，报价日期只取 currentQuote.tradeDate，缺失显 —。</p><div id="oov"></div>
+<input id="gq" placeholder="全局搜索：代码或名称"><button id="bgq">搜索</button><p id="metagq">快速连搜只显示最后一次；点结果继承上下文跳个股K线与证据。</p><div id="ogq"></div><div id="octx"></div></section>
+<section><h2>涨停复盘 / 热点板块 / 龙头·中军·后排·跟风</h2><button id="brev">查询已有只读来源</button><p id="metarev">仅选股复盘已确认只读；竞价/板块等路由待后台契约，缺失如实显示，角色只按接口明示字段分组不猜。</p><div id="orev"></div><div id="osec"></div></section>
+<section><h2>自动学习结果</h2><button id="blearn">查询已有只读来源</button><p id="metalearn">学习状态等路由待后台只读契约；选股复盘已绑定，缺失如实显示。</p><div id="olearn"></div></section>
+<section><h2>22股票池 / 六大形态</h2><div id="pools"></div><div id="pats"></div></section>
+<section><h2>全部40卡交互外壳</h2><p>选卡展开：只读路由可查询，写/待确认路由显未调用原因；写卡只做偏好与二次确认界面，不自动调用写路由。切换卡片清除旧结果防串卡。</p>
+<select id="shellSel"></select><button id="bshell">展开此卡</button><div id="oshell"></div></section>
+<section><h2>22池展示 / 六形态·十四条件·36规则证据</h2><button id="bpool">查询已有只读来源</button><p id="metapool">22池按主工程契约读 state/closeSession，编辑池查看者不请求，缺档不计0。</p><div id="opool"></div><div id="oev"></div></section>
+<section><h2>写操作卡接线（二次确认 · 预览禁写）</h2><p>已登记写路由（含敏感分级，见白名单标注）已接执行器：角色校验、必填校验、二次确认后才调用；按主工程契约联调预览禁写，本页 writeEnabled=false 不实际调用，集成时由主工程开启。敏感路由（测试推送/改密/通道/源码/发布/授权码）不入白名单。</p><select id="wcard"><option value="C15">C15 设备授权</option><option value="C25">C25 持仓</option><option value="C28">C28 模拟盘</option><option value="C38">C38 雷达</option><option value="C35">C35 风险提醒</option></select><button id="bwact">查看写动作与校验</button><div id="owact"></div></section>
+<section><h2>专用读数（诊断/十四条件/36规则/证据/双模拟账户/模块04策略）</h2>
+<input id="b10code" inputmode="numeric" placeholder="6位代码"><input id="b10date" type="date"><button id="b10">查询专用读数</button>
+<p id="meta10">请求前清空旧股旧日旧身份，落屏核代次/代码/交易日/角色；C29 普通收盘与深市换手分查；C10 两次查询同账户同日同版本对账，冲突停对账、缺持仓显未知。编辑路由查看者不请求，缺失如实。</p><div id="o10"></div></section>
+<section><h2>423条模块05/03/01/02字段视图</h2><button id="b13">查询 state/diag 字段视图</button><p id="meta13">FD字段148条按交接契约逐项展示，缺失显 —、真零保留；池状态区分未运行/未判/未知/零命中/锁定/缺档/日期不一致，残留代码不展示。</p><div id="o13"></div></section>
+<section><h2>423条模块06雷达板块/09复盘学习字段视图</h2><button id="b14">查询雷达接收/选股复盘字段</button><p id="meta14">06共48条、09共45条编号已加载；FD字段逐项展示，缺失显 —；写路由不自动调用，编辑路由查看者失败如实不吞错。</p><div id="o14"></div></section>
+<section><h2>423条模块11稳定安全/10 UI双端/07模拟盘风险字段视图</h2><button id="b15">查询持仓/身份状态字段</button><p id="meta15">11共55条、10共26条、07共20条编号已加载；敏感值不显示原值，缺失显 —，写路由不自动调用。</p><div id="o15"></div></section>
+<section><h2>423条模块08通知/12验收交付与四态总清单</h2><button id="b16">查询推送记录字段</button><p id="meta16">08共8条、12共4条；全423四态由423条逐项清单计算（点查询见分布），已完成视图层不等于正式签收。受理/拒绝/超时/未知/确认分列，未知不算成功。</p><div id="o16"></div></section>
+<section><h2>Takeover六模块集成 · C329编号绑定分发</h2><input id="bindId" placeholder="编号如MD04/FN022/SYS01"><input id="bindPayload" placeholder="JSON载荷(可选)，如{&quot;role&quot;:&quot;edit&quot;,&quot;action&quot;:&quot;view&quot;}"><button id="bbind">分发执行</button><button id="bbindall">全329覆盖核查</button><p id="metabind">六模块已挂载预览，329编号按原文标题语义映射具体handler，未逐条正式验收；缺数据显missing、拒绝/抛错不报executed。</p><div id="obind"></div>
+<h3>隔离写回读验证（本地存储，不发真实通知/交易）</h3><button id="bwr">执行写→回读核对</button><div id="owr"></div></section>
+<section><h2>全部FD字段逐项渲染（235条）</h2><button id="bfdall">按路由取数渲染全部FD</button><p id="metafd">按字段表 route+method 分组，GET 路由逐条取数（权限拒绝如实标注），POST 字段不自动调用只列规格；缺失显 —。</p><div id="ofd"></div></section>
+<section><h2>40卡注册表（105路由/268字段）</h2>
+<input id="kw" placeholder="搜索卡名/编号/路由"><select id="pri"><option value="">全部优先级</option><option>P0</option><option>P1</option><option>P2</option></select>
+<select id="bst"><option value="">全部绑定状态</option><option value="confirmed">已确认</option><option value="partial">部分确认</option><option value="pending">待后台确认</option><option value="local">本地偏好</option></select>
+<p id="rstat"></p><div id="cards"></div><div id="detail">点卡片展开路由与字段；同路由卡联动列示</div></section></main><nav class="bottombar"><button onclick="window.scrollTo({top:0,behavior:'smooth'})">顶部</button><button id="bnavpool">池与证据</button><button id="bnavcards">40卡</button></nav>
+<script type="module">
+import {POOLS22,PATTERNS6,STATE_LABELS,createLinkage,escapeHtml,formatField,classifyState} from './muse-wiring-batch1.mjs';
+import {registry} from './muse-wiring-registry.mjs';
+import {createRequestLayer,createStore,writeReadback,dispatchBinding,bindingCoverage,bindingDispatchSummary,permissionFor} from './muse-wiring-runtime.mjs';
+let createClient,createLatestReadGuard,standalone=false;
+try{({createClient,createLatestReadGuard}=await import('./client.js'));}catch(e){standalone=true;createLatestReadGuard=()=>({begin:()=>1,current:()=>true,finish:()=>{},reset:()=>{}});createClient=()=>({api:async()=>{throw Object.assign(new Error('standalone-no-backend'),{code:'STANDALONE'});}});}
+import {aggregateKline,hitReasons,boardShell} from './muse-wiring-stock.mjs';
+import {bindableCards,executeCardQuery,extractRows,pendingRoutes} from './muse-wiring-cards.mjs';
+import {cardShell,createCardSession,poolBoard,evidenceBoard,confirmWrite,listView} from './muse-wiring-shell.mjs';
+import {WRITE_ROUTES,planWrite,executeWrite,writeCardActions} from './muse-wiring-write.mjs';
+import {reviewBoard,sectorBoard,learningBoard,marketOverview,createSearchSession,ROLE_KEYS} from './muse-wiring-boards.mjs';
+import {diagView,diagErrorView,fourteenView,strategy36View,evidenceUrl,paperView,scalarRows,safeDisplay} from './muse-wiring-batch10.mjs';
+import {turnoverEvidenceView,strategy36Url} from './muse-wiring-batch11.mjs';
+import {createPreviewSession} from './muse-wiring-batch12.mjs';
+import {fieldView as fieldView13,MODULE05_FIELDS,MODULE03_FIELDS,MODULE01_FIELDS,MODULE02_FIELDS,poolStateView,matchesView,diagView as diagView13,stateView,fastMovesView} from './muse-wiring-batch13.mjs';
+import {MODULE06_IDS,MODULE09_IDS,MODULE06_FIELDS,MODULE09_FIELDS,receiverView,capitalPolicyView,reviewView,learningView,radarView} from './muse-wiring-batch14.mjs';
+import {MODULE11_IDS,MODULE10_IDS,MODULE07_IDS,MODULE11_FIELDS,MODULE07_FIELDS,holdingsView,lockView,devicesView,configView,uiStateView} from './muse-wiring-batch15.mjs';
+import {MODULE08_IDS,MODULE12_IDS,MODULE08_FIELDS,pushLogView,reportView,FOUR_STATE,FOUR_STATE_ITEMS,FOUR_STATE_SOURCE,BINDING_EVIDENCE} from './muse-wiring-batch16.mjs';
+import {validateBars,poolState} from './takeover-02.mjs';
+import {payloadRejection} from './muse-wiring-state.mjs';
+import {redactText,stripSensitive} from './muse-wiring-sensitive.mjs';
+import {radarEvents,decisionFresh} from './takeover-03.mjs';
+import {reconcileLedgers,concentration} from './takeover-04.mjs';
+import {strategyStatsView,strategyDashboardView,competitionView,ruleEvidenceView,fourteenEvidenceView,klineFieldView,routeErrorView} from './muse-wiring-module04.mjs';
+const b10sess=createPreviewSession();
+let sessionRole=null;
+const secGen={};
+function beginSec(k){secGen[k]=(secGen[k]||0)+1;return secGen[k];}
+function curSec(k,g){return secGen[k]===g;}
+const store=createStore(typeof localStorage!=='undefined'?localStorage:null);
+// 401/身份失效：清全部结果区 + 代次 bump（晚到响应丢弃）+ 清 store
+function clearAll(reason){
+ sessionRole=null;
+ try{layer.invalidate();}catch(e){}
+ try{b10sess.invalidate(reason||'logout');}catch(e){}
+ try{searchSess.invalidate();}catch(e){}
+ try{session.invalidate();}catch(e){}
+ for(const k of Object.keys(secGen))secGen[k]++;
+ try{klineGen++;klineGuard?.reset?.();}catch(e){}
+ try{store.clear();}catch(e){}
+ document.querySelectorAll('div[id^="o"],#detail,#hist').forEach(el=>{el.innerHTML='';});
+ try{drawKline([]);}catch(e){}
+ meta1.textContent='未登录或授权失效（401），全部结果区已清空，请先在正式入口登录';
+}
+const client=createClient({onUnauthorized:()=>clearAll('401')});
+const layer=createRequestLayer(client,{onUnauthorized:()=>clearAll('401')});
+if(standalone){meta1.textContent='独立打开模式：未接主工程client，真实接口不可用如实显示；本地持久化与写回读隔离验证可用。';}
+// 全部查询统一走 layer.api + permissionFor：view 零编辑请求，未知角色仅以 view 最小权限探角色
+async function api(route,opts={}){
+ const method=String(opts.method||'GET').toUpperCase();
+ const role=opts.role??sessionRole??(method==='GET'?'view':undefined);
+ const perm=permissionFor(role,method,route);
+ if(!perm.allow){const e=new Error('permission-denied:'+perm.reason);e.code='PERMISSION';e.reason=perm.reason;throw e;}
+ const data=await layer.api(route,{...opts,method,role});
+ const rej=payloadRejection(data);
+ if(rej){const e=new Error('business-'+rej);e.code='BUSINESS';e.reason=rej;throw e;}
+ return data;
+}
+const errText=e=>redactText(e?.message||e);
+async function ensureRole(){
+ try{const d=await api('/api/state',{role:sessionRole??'view'});
+  sessionRole=(!payloadRejection(d)&&(d?.sessionRole==='edit'||d?.sessionRole==='view'))?d.sessionRole:null;
+ }catch(e){if(e?.status!==401)sessionRole=null;}
+ return sessionRole;
+}
+const link=createLinkage();
+pools.innerHTML=POOLS22.map(p=>`<span class="chip">${escapeHtml(p)}</span>`).join('');
+pats.innerHTML=PATTERNS6.map(p=>`<span class="chip">${escapeHtml(p)}</span>`).join('');
+function fieldTable(cardId,payloadByRoute,receivedAt){
+  const vm=registry.buildCardViewModel(cardId,payloadByRoute,v=>formatField(v));
+  return vm.routes.map(r=>`<h3>${escapeHtml(r.path)} [${escapeHtml(r.label)}]</h3>`+(r.fields.length?
+   `<div class="twrap"><table><tr><th>字段</th><th>值</th><th>类型</th><th>权限</th><th>时效</th></tr>${r.fields.map(f=>`<tr><td>${escapeHtml(f.field)}</td><td class="${escapeHtml(String(f.missing?'miss':''))}">${escapeHtml(String(f.displayValue))}</td><td>${escapeHtml(f.type||'')}</td><td>${escapeHtml(f.permission||'')}</td><td>收件 ${escapeHtml(receivedAt)}${escapeHtml(String(f.field.includes('quoteAt')||f.field.includes('observedAt')?' · 源时点见值':''))}</td></tr>`).join('')}</table></div>`
+   :(()=>{const rows=scalarRows(payloadByRoute[r.path]);return rows.length?'<div class="twrap"><table><tr><th>字段（实际回包）</th><th>值</th></tr>'+rows.map(x=>`<tr><td>${escapeHtml(x.field)}</td><td class="${escapeHtml(String(x.missing?'miss':''))}">${escapeHtml(x.display)}</td></tr>`).join('')+'</table></div><p>无字段契约卡：按实际回包标量展示，缺失显 —，不冒充成功。</p>':'<p class="miss">待后台确认：无字段契约且无回包数据，不展示虚构字段</p>';})())).join('');
+}
+async function queryState(){
+  meta1.textContent='加载中…'; const t0=new Date().toISOString();
+  try{ const data=await api('/api/state',{role:sessionRole??'view'}); sessionRole=(!payloadRejection(data)&&(data?.sessionRole==='edit'||data?.sessionRole==='view'))?data.sessionRole:null; const receivedAt=new Date().toISOString();
+    const state=classifyState({data,status:data?.marketClock?.trading===false?'closed':null});
+    meta1.textContent=`角色 sessionRole=${data?.sessionRole??'—'} · 交易日=${data?.marketClock?.day??'—'} · trading=${data?.marketClock?.trading??'—'} · 状态=${STATE_LABELS[state]} · 请求 ${t0} · 收件 ${receivedAt}（收件时间不刷新行情时点）`;
+    o1.innerHTML=fieldTable('C01',{'/api/state':data},receivedAt)+fieldTable('C02',{'/api/state':data},receivedAt);
+  }catch(e){ meta1.textContent=`查询失败：${e?.status||''} ${errText(e)}（状态=${STATE_LABELS[classifyState({error:e,status:e?.status})]}）`; o1.innerHTML=''; }
+}
+function drawKline(rows){
+  const ctx=chart.getContext('2d'); ctx.clearRect(0,0,chart.width,chart.height);
+  const valid=(rows||[]).filter(r=>Number.isFinite(r?.high)&&Number.isFinite(r?.low)&&Number.isFinite(r?.open)&&Number.isFinite(r?.close));
+  if(!valid.length){ctx.fillStyle='#ffb020';ctx.fillText('无可绘K线数据（缺失不绘假图）',20,40);return;}
+  const hi=Math.max(...valid.map(r=>r.high)),lo=Math.min(...valid.map(r=>r.low)),span=(hi-lo)||1,w=chart.width/valid.length;
+  valid.forEach((r,i)=>{const x=i*w+w/2,y=v=>240-((v-lo)/span)*220;ctx.strokeStyle=r.close>=r.open?'#ff4655':'#2bd9a0';ctx.beginPath();ctx.moveTo(x,y(r.high));ctx.lineTo(x,y(r.low));ctx.stroke();ctx.strokeRect(x-w*0.3,y(Math.max(r.open,r.close)),w*0.6,Math.max(1,Math.abs(y(r.open)-y(r.close))));});
+  ctx.fillStyle='#eef5ff';ctx.fillText(`${valid[0].date} ~ ${valid[valid.length-1].date} · ${valid.length}根`,10,16);
+}
+const klineGuard=typeof createLatestReadGuard==='function'?createLatestReadGuard():null;
+let klineGen=0; const recentCodes=[];
+function renderHist(){hist.innerHTML=recentCodes.map(c=>`<button data-h="${escapeHtml(String(c))}">${escapeHtml(String(c))}</button>`).join('');
+ hist.querySelectorAll('button').forEach(b=>b.onclick=()=>{code.value=b.dataset.h;queryKline();});}
+async function queryKline(){
+  const c=code.value.trim(); const per=period.value;
+  if(!/^\d{6}$/.test(c)){klineGen++;klineGuard?.reset?.();meta3.textContent='请输入6位股票代码（旧结果已失效）';drawKline([]);o3.innerHTML='';ohit.innerHTML='';return;}
+  const gen=++klineGen; const ticket=klineGuard?.begin?.('kline');
+  link.emit('stock:select',{code:c}); meta3.textContent='加载中…'; o3.innerHTML=''; ohit.innerHTML='';
+  const stale=()=>gen!==klineGen||code.value.trim()!==c||period.value!==per||(klineGuard&&ticket!==undefined&&klineGuard.current?.('kline',ticket)===false);
+  try{ const data=await api('/api/kline?code='+encodeURIComponent(c),{role:sessionRole??'view'});
+    if(stale())return; // 晚到旧响应不绘制，防串股
+    const receivedAt=new Date().toISOString();
+    const kv0=klineFieldView(data,{code:c});
+    if(kv0.state==='identity_mismatch'||kv0.state==='error'||kv0.state==='missing'){
+      meta3.textContent='K线回包'+kv0.state+'：'+(kv0.note||'身份/数据异常')+'，不绘制不展示旧图';
+      drawKline([]);o3.innerHTML='<p class="miss">K线身份/数据异常如实显示，不串股不造图。</p>';return;
+    }
+    const vb=validateBars(data?.rows||[],c);const agg=aggregateKline(vb.bars,per,{code:c}); // 红队2 H1:聚合层传期望代码,行级异股整包拒绝
+    meta3.textContent=`代码=${data?.code??c} · 周期=${per} · 日线根数=${data?.rows?.length??'—'} · 聚合后=${agg.rows.length} · 跳过无效行=${agg.skipped} · hasMore=${data?.hasMore??'—'} · 收件 ${receivedAt} · quoteAt=${data?.dataQuality?.quoteAt??'—（历史日线无实时时点）'}`;
+    drawKline(agg.rows); const kv=kv0; o3.innerHTML=fieldTable('C06',{'/api/kline':data},receivedAt)+`<p>FD字段核对[${escapeHtml(String(kv.state))}] hasMore=${escapeHtml(String(kv.hasMore??'—'))} nextEnd=${escapeHtml(safeDisplay(kv.nextEnd))} learningEligible=${escapeHtml(String(kv.learningEligible??'—'))} amountMethod=${escapeHtml(safeDisplay(kv.amountMethod))}（${escapeHtml(kv.amountLabel)}）末行 volume=${escapeHtml(String(kv.rows?.at(-1)?.volume??'—'))} amount=${escapeHtml(String(kv.rows?.at(-1)?.amount??'—'))}</p>`;
+    if(!recentCodes.includes(c)){recentCodes.unshift(c);recentCodes.splice(8);renderHist();}
+    try{const m=await api('/api/v6/matches',{role:sessionRole??'view'}); if(stale())return;
+      if(payloadRejection(m))throw new Error(String(m.error?.message??m.error??'matches业务失败'));
+      const hits=hitReasons(m).filter(h=>h.code===c);
+      ohit.innerHTML='<h3>策略命中原因（/api/v6/matches）</h3>'+(hits.length?hits.map(h=>`<p>${escapeHtml(h.pattern||'—')}：${escapeHtml(h.reason||'—')}</p>`).join(''):'<p class="miss">该股暂无命中记录或接口未返回原因，如实显示不虚构。</p>');
+    }catch(e){if(!stale())ohit.innerHTML='<p class="miss">命中原因查询失败：'+escapeHtml(errText(e))+'</p>';}
+  }catch(e){ if(stale())return; meta3.textContent=`查询失败：${e?.status||''} ${errText(e)}`; drawKline([]); o3.innerHTML=''; }
+  finally{ klineGuard?.finish?.('kline',ticket); }
+}
+period.onchange=()=>{if(/^\d{6}$/.test(code.value.trim()))queryKline();};
+code.oninput=()=>{klineGen++;klineGuard?.reset?.();meta3.textContent='输入已变化，旧图表已清空';drawKline([]);o3.innerHTML='';ohit.innerHTML='';};
+b1.onclick=queryState; b3.onclick=queryKline;
+const st=registry.stats(); rstat.textContent=`共${st.cards}卡/${st.routes}路由/${st.fields}字段：已确认${st.confirmed} 部分${st.partial} 待后台${st.pending} 本地${st.local}（正式签收归主工程，本页不签收）`;
+function renderCards(list){cards.innerHTML=list.map(c=>`<button data-id="${escapeHtml(String(c.id))}" style="margin:4px">${escapeHtml(String(c.id))} ${escapeHtml(c.name)} · ${escapeHtml(String(c.priority))} · ${escapeHtml(String(registry.bindingStatus(c.id)))}</button>`).join('')||'无匹配卡片';
+ cards.querySelectorAll('button').forEach(b=>b.onclick=()=>{const vm=registry.buildCardViewModel(b.dataset.id,{},v=>formatField(v));
+  detail.innerHTML=`<h3>${escapeHtml(String(vm.id))} ${escapeHtml(vm.name)}</h3><p>判据：${escapeHtml(vm.criteria)}</p>`+vm.routes.map(r=>`<p>${escapeHtml(r.path)} [${escapeHtml(r.label)}] 字段${escapeHtml(String(r.fields.length))}个，同路由卡：${escapeHtml(String(registry.cardsForRoute(r.path).map(x=>x.id).join(',')))}</p>`).join('');});}
+function applyFilter(){renderCards(registry.searchCards({keyword:kw.value,priority:pri.value||undefined,status:bst.value||undefined}))}
+cardSel.innerHTML=bindableCards().map(c=>`<option value="${escapeHtml(String(c.id))}">${escapeHtml(String(c.id))} ${escapeHtml(c.name)}（只读${escapeHtml(String(c.readOnlyRoutes.length))}路由）</option>`).join('');
+metaq.textContent+=` 待后台确认路由 ${pendingRoutes().length} 条已统一清单交主工程。`;
+bq.onclick=async()=>{const id=cardSel.value;const g=beginSec('bq');metaq.textContent=id+' 查询中…';oq.innerHTML='';
+ try{const role=await ensureRole();if(!curSec('bq',g)||cardSel.value!==id)return;const r=await executeCardQuery({api:(u,o)=>api(u,o)},id,{keyword:qkw.value.trim(),code:qcode.value.trim(),role});if(!curSec('bq',g)||cardSel.value!==id)return;
+  metaq.textContent=id+' 完成：'+Object.entries(r.routeStates).map(([p,v])=>p+'='+v.label).join('；')+(r.plan.skipped.length?'；未调用：'+r.plan.skipped.map(x=>x.path+'（'+x.reason+'）').join('；'):'');
+  oq.innerHTML=fieldTable(id,r.payloadByRoute,new Date().toISOString())+Object.entries(r.payloadByRoute).map(([p,data])=>{const rows=extractRows(data);return rows.length?`<h3>${escapeHtml(p)} 列表 ${escapeHtml(String(rows.length))} 行</h3>`+rows.slice(0,50).map(row=>{const cd=row.code||row.symbol||'';return `<p>${/^\d{6}$/.test(cd)?`<button data-code="${escapeHtml(String(cd))}">${escapeHtml(String(cd))}</button>`:''} ${escapeHtml(String(row.name||row.title||''))} ${escapeHtml(String(row.price??row.close??''))}</p>`}).join(''):''}).join('');
+  oq.querySelectorAll('button[data-code]').forEach(b=>b.onclick=()=>{code.value=b.dataset.code;queryKline();window.scrollTo({top:0,behavior:'smooth'});});
+ }catch(e){metaq.textContent='查询失败：'+(errText(e));}};
+const session=createCardSession();
+shellSel.innerHTML=registry.searchCards({}).map(c=>`<option value="${escapeHtml(String(c.id))}">${escapeHtml(String(c.id))} ${escapeHtml(c.name)}</option>`).join('');
+bshell.onclick=()=>{const sel=session.select(shellSel.value);const sh=cardShell(sel.id,sessionRole);
+ oshell.innerHTML=`<h3>${escapeHtml(String(sh.id))} ${escapeHtml(sh.name)} · ${escapeHtml(String(sh.priority))} · ${escapeHtml(String(sh.status))}${escapeHtml(String(sh.writeCard?' · 写操作卡':''))}</h3><p>判据：${escapeHtml(sh.criteria||'')}</p>`+
+ sh.routes.map(r=>`<p>${escapeHtml(r.path)} — ${escapeHtml(r.reason)}</p>`).join('')+
+ (sh.writeCard?`<button id="bw">写操作（二次确认演示，不调用）</button><p id="mw"></p>`:'')+
+ (sh.canQuery?'<p>可查询：在上方卡片接线区选此卡查询。</p>':'<p class="miss">本卡暂无已确认只读路由，不自动调用。</p>');
+ const bw=document.getElementById('bw'); if(bw)bw.onclick=()=>{const c=confirmWrite(sh.id,'写操作'); if(confirm(c.message+'，确认继续仅记录偏好意图？'))document.getElementById('mw').textContent='已确认意图，未调用任何写路由（autoCall=false）。';};};
+
+bwact.onclick=()=>{const acts=writeCardActions(wcard.value);owact.innerHTML=acts.map(a=>{const plan=planWrite({route:a.route,role:'view',body:{}});return `<p>${escapeHtml(a.label)} · POST ${escapeHtml(a.route)} · 二次确认=${escapeHtml(String(a.requiresConfirm))} · 自动调用=${escapeHtml(String(a.autoCall))} · 查看角色校验：${escapeHtml(String(plan.ok?'通过':escapeHtml(plan.reason)))}</p>`;}).join('')+`<p class="miss">预览禁写：executeWrite writeEnabled=false 时不调用任何写路由（白名单 ${escapeHtml(String(WRITE_ROUTES.length))} 条）。</p>`;};
+bpool.onclick=async()=>{const gpool=beginSec('bpool');opool.innerHTML='';oev.innerHTML='';metapool.textContent='查询中（先读 /api/state 派生22池，盘后优先 closeSession.cards；不并发主动查七池）…';
+ const payload={};try{payload['/api/state']=await api('/api/state',{role:sessionRole??'view'});const sr=payload['/api/state']?.sessionRole;sessionRole=(!payloadRejection(payload['/api/state'])&&(sr==='edit'||sr==='view'))?sr:null;}catch(e){if(!curSec('bpool',gpool))return;metapool.textContent='state 查询失败：'+(errText(e));}
+ if(!curSec('bpool',gpool))return;
+ try{payload['/api/v6/matches']=await api('/api/v6/matches',{role:sessionRole??'view'});}catch(e){}
+ if(!curSec('bpool',gpool))return;
+ const pb=poolBoard(payload,sessionRole),eb=evidenceBoard(payload,sessionRole??'view');
+ metapool.textContent=`完成：角色=${sessionRole??'—'}，池状态核验=${pb.map(x=>x.pool+':'+poolState({rows:x.rows||[]}).state).slice(0,3).join(',')}…，state池真实派生；量化/竞价/盘中/洗盘等主动路由未并发查询，手动查档 archiveOnly=1；缺档/未就绪不计0。`;
+ opool.innerHTML='<div class="twrap"><table><tr><th>池</th><th>来源</th><th>状态</th><th>行数</th><th>日期</th><th>前5行</th></tr>'+pb.map(x=>`<tr><td>${escapeHtml(x.pool)}</td><td>${escapeHtml(x.source||'—')}</td><td>${escapeHtml(x.label)}</td><td>${escapeHtml(String(x.count??'—'))}</td><td>${escapeHtml(String(x.tradeDate??'—'))}</td><td>${escapeHtml(String(x.rows?escapeHtml(x.rows.slice(0,5).map(r=>String(r.code||r.symbol||'')).filter(Boolean).join(',')):'—'))}</td></tr>`).join('')+'</table></div>';
+ oev.innerHTML='<h3>六大形态证据（/api/v6/matches）</h3>'+eb.patterns.map(x=>`<p>${escapeHtml(x.name)}：${escapeHtml(x.label)} · 命中行 ${escapeHtml(String(x.rows.length))}</p>`).join('')+
+ `<p>十四条件：${escapeHtml(eb.conditions.label)}（${escapeHtml(eb.conditions.note)}）</p><p>36规则：${escapeHtml(eb.rules.label)}（${escapeHtml(eb.rules.note)}）</p>`;};
+bboard.onclick=async()=>{const gboard=beginSec('bboard');oboard.innerHTML='';metaboard.textContent='查询中…';const roleB=await ensureRole();if(!curSec('bboard',gboard))return;const EDITB=new Set(['/api/decision-center/pick-review','/api/holdings','/api/opportunity-radar/receiver','/api/paper']);
+ const defs=[['radar','/api/opportunity-radar/receiver'],['review','/api/decision-center/pick-review'],['review','/api/backtest/result'],['risk','/api/holdings'],['paper','/api/paper']];
+ const out=[];
+ for(const [kind,route] of defs){
+   if(!route){out.push(boardShell(kind,null));continue;}
+   if(EDITB.has(route)&&roleB!=='edit'){const b=boardShell(kind,null);b.route=route;b.state='permission';b.note='编辑路由：查看/未知角色不发请求';out.push(b);continue;}
+   if(!permissionFor(roleB??'view','GET',route).allow){const b=boardShell(kind,null);b.route=route;b.state='permission';b.note='权限拒绝，不发请求';out.push(b);continue;}
+   try{const d=await api(route,{role:roleB??'view'});if(!curSec('bboard',gboard))return;const b=boardShell(kind,d);b.route=route;
+     if(kind==='radar'&&b.rows.length)b.rows=radarEvents(b.rows.filter(r=>(r.at||r.ts)&&(r.type||r.kind)).map(r=>({...r,code:r.code||r.symbol,type:r.type||r.kind,at:r.at||r.ts})),Date.now());
+     if(route==='/api/holdings'&&Array.isArray(d?.positions))b.note='集中度核验='+JSON.stringify(concentration(d.positions.map(p=>({code:p.code,qty:p.shares??p.quantity,price:p.price})),d.equity??d.netAssets));
+     if(route==='/api/paper'&&d?.paper)b.note='双账核验='+JSON.stringify(reconcileLedgers(d.paper.pool||{},d.paper.pre||{}));
+     if(route==='/api/backtest/result')b.note='runId='+(d?.runId??'—')+' pending='+(d?.pendingRunId??'—')+' failed='+(d?.failedRunId??'—')+'（仅读结果，未触发回测）';
+     out.push(b);}catch(e){out.push({kind,label:kind,state:'error',rows:[],route,note:'查询失败：'+(errText(e))});}
+ }
+ metaboard.textContent='完成：无数据/无契约区显缺失，不造数。';
+ oboard.innerHTML=out.map(b=>`<h3>${escapeHtml(b.label)} ${escapeHtml(b.route||'（待后台只读契约）')} [${escapeHtml(b.state)}] 行数 ${escapeHtml(String(b.rows.length))}</h3><p>${escapeHtml(b.note||'')}</p>`+(b.rows.length?'<div class="twrap"><table>'+b.rows.slice(0,20).map(r=>'<tr><td>'+escapeHtml(String(r.code||r.symbol||r.id||''))+'</td><td>'+escapeHtml(String(r.name||r.title||r.reason||''))+'</td><td>'+escapeHtml(String(r.price??r.pct??r.ts??''))+'</td></tr>').join('')+'</table></div>':'')).join('');};
+
+const searchSess=createSearchSession();
+bov.onclick=async()=>{const gov=beginSec('bov');oov.innerHTML='';metaov.textContent='加载中…';try{const d=await api('/api/state',{role:sessionRole??'view'});if(!curSec('bov',gov))return;const sr=d?.sessionRole;sessionRole=(!payloadRejection(d)&&(sr==='edit'||sr==='view'))?sr:null;const m=marketOverview(d,null);
+ metaov.textContent=`决策时效15秒=${decisionFresh(d?.currentQuote?.quoteAt?Date.parse(d.currentQuote.quoteAt):null,Date.now())} · 角色=${m.sessionRole??'—'} · 报价日期(currentQuote.tradeDate)=${m.tradeDate??'—'} · 快照日=${m.snapshotDay??'—'}（两者分列不互借）`;
+ oov.innerHTML=(m.indices.length?'<div class="twrap"><table><tr><th>指数</th><th>点位</th><th>涨跌幅</th></tr>'+m.indices.map(x=>`<tr><td>${escapeHtml(String(x.name??x.code??'—'))}</td><td>${escapeHtml(String(x.price??x.value??x.close??'—'))}</td><td>${escapeHtml(String(x.pct??'—'))}</td></tr>`).join('')+'</table></div>':'<p class="miss">指数缺失，如实显示不造数。</p>')+`<p>市场情绪：${escapeHtml(m.mood==null?'—（缺失）':JSON.stringify(stripSensitive(m.mood)))}</p>`;
+ }catch(e){metaov.textContent='查询失败：'+(errText(e));oov.innerHTML='';}};
+bgq.onclick=async()=>{const kw=gq.value.trim();const gen=searchSess.begin(kw);octx.innerHTML='';qcode.value='';
+ if(!kw){metagq.textContent='请输入关键词';ogq.innerHTML='';return;}
+ metagq.textContent='搜索中…';
+ try{const d=await api('/api/search?q='+encodeURIComponent(kw),{role:sessionRole??'view'});
+  if(!searchSess.isCurrent(gen,kw))return;
+  if(payloadRejection(d))throw new Error(String(d.error?.message??d.error??'搜索业务失败'));
+   const items=Array.isArray(d?.items)?d.items.slice(0,15):[];
+  metagq.textContent=items.length?`命中 ${items.length} 条（至多15）`:'无匹配，如实显示';
+  ogq.innerHTML=items.map((x,i)=>`<p><button data-i="${escapeHtml(String(i))}">${escapeHtml(String(x.code??'—'))}</button> ${escapeHtml(String(x.name??''))} 价=${escapeHtml(String(x.price??'—'))} 涨幅=${escapeHtml(String(x.pct??'—'))}</p>`).join('');
+  ogq.querySelectorAll('button').forEach(b=>b.onclick=()=>{const ctx=searchSess.select(items[+b.dataset.i],'C05');
+   octx.innerHTML=`<p>上下文继承：来源卡 ${escapeHtml(String(ctx.sourceCard))} · 关键词 ${escapeHtml(ctx.keyword)} · 代码 ${escapeHtml(String(ctx.code??'—'))} · ${escapeHtml(String(ctx.name??''))} → 个股K线(C06)与证据工作台(C40)沿用此代码，切换搜索即失效。</p>`;
+   if(ctx.code){code.value=ctx.code;qcode.value=ctx.code;queryKline();cardSel.value='C40';}});
+ }catch(e){if(searchSess.isCurrent(gen,kw))metagq.textContent='搜索失败：'+(errText(e));}};
+function boardHtml(boards){return boards.map(b=>`<h3>${escapeHtml(b.label)} ${escapeHtml(b.route||'')} [${escapeHtml(b.stateText)}] 行数 ${escapeHtml(String(b.rows.length))}</h3><p>${escapeHtml(b.note||'')}</p>`+(b.rows.length?'<div class="twrap"><table>'+b.rows.slice(0,20).map(r=>'<tr><td>'+escapeHtml(String(r.code||r.symbol||r.id||''))+'</td><td>'+escapeHtml(String(r.name||r.title||r.sector||''))+'</td><td>'+escapeHtml(String(r.role||r.tier||r.label||''))+'</td></tr>').join('')+'</table></div>':'')).join('');}
+async function fetchPickReview(){const payload={};const role=await ensureRole();if(role!=='edit')return payload;try{payload['/api/decision-center/pick-review']=await api('/api/decision-center/pick-review',{role});}catch(e){}return payload;}
+brev.onclick=async()=>{const grev=beginSec('brev');orev.innerHTML='';osec.innerHTML='';metarev.textContent='查询中…';const payload=await fetchPickReview();if(!curSec('brev',grev))return;
+ orev.innerHTML=boardHtml(reviewBoard(payload,sessionRole??'view'));
+ const sec=sectorBoard(payload,sessionRole??'view');
+ osec.innerHTML=boardHtml(sec.boards)+'<h3>角色分组（仅接口明示）</h3>'+[...ROLE_KEYS,'未分类'].map(k=>`<p>${escapeHtml(String(k))}：${escapeHtml(String(sec.roleGroups[k].length))} 行</p>`).join('');
+ metarev.textContent='完成：待契约区显缺失，不造数。';};
+blearn.onclick=async()=>{const glearn=beginSec('blearn');olearn.innerHTML='';metalearn.textContent='查询中…';const payload=await fetchPickReview();if(!curSec('blearn',glearn))return;
+ olearn.innerHTML=boardHtml(learningBoard(payload,sessionRole??'view'));metalearn.textContent='完成：学习路由待后台契约，缺失如实显示。';};
+
+b10code.oninput=b10date.onchange=()=>{b10sess.invalidate('input-change');o10.innerHTML='';meta10.textContent='输入已变化，旧股旧日旧身份内容已清空，请重新查询。';};
+b10.onclick=async()=>{const c=b10code.value.trim()||qcode.value.trim()||code.value.trim();const dt=b10date.value;
+ const gen=b10sess.begin({code:c,date:dt});o10.innerHTML='';meta10.textContent='查询中…（已清空旧结果）';const out=[];
+ const cur=(role)=>b10sess.isCurrent(gen,{code:c,date:dt,role:role??sessionRole});
+ const fail=(title,e)=>{const v=diagErrorView(e);if(v.kind==='identity'||e?.status===401){clearAll('401');meta10.textContent='身份失效，全部结果区已清空，请重新登录后查询。';return false;}
+  out.push(`<h3>${escapeHtml(String(title))}</h3><p class="miss">${escapeHtml(v.label)}：${escapeHtml(v.message)}（${escapeHtml(v.note)}）</p>`);return true;};
+ try{const d=await api('/api/diag',{role:sessionRole??'view'});if(!cur())return;const v=diagView(d);
+  out.push(`<h3>C01/C12 诊断 [${escapeHtml(String(v.state))}]</h3>`+(v.financialError?`<p class="miss">财务区错误：${escapeHtml(safeDisplay(v.financialError?.message??v.financialError))}</p>`:'')+v.sections.map(x=>`<p>${escapeHtml(String(x.key))}：${escapeHtml(String(x.present?x.rows.map(r=>escapeHtml(r.field)+'='+escapeHtml(r.display)).join(' · ')||'有数据（无标量字段）':'—（缺失）'))}</p>`).join('')+(v.note?`<p>${escapeHtml(v.note)}</p>`:''));
+ }catch(e){if(!cur())return;if(!fail('C01/C12 诊断',e))return;}
+ if(/^\d{6}$/.test(c)){
+  try{const a=await api('/api/analyze?code='+c,{role:sessionRole??'view'});if(!cur())return;const f=fourteenEvidenceView(a,{code:c,date:dt||null});
+   out.push(`<h3>C06/EV02 十四条件（收盘复算）[${escapeHtml(String(f.state))}] ${escapeHtml(String(f.judged))}/${escapeHtml(String(f.total))} 可判 · 交易日=${escapeHtml(String(f.tradeDate??'—'))} · 凭证=${escapeHtml(safeDisplay(f.quoteRecordId))}</h3>`+f.rows.map(x=>`<p>${escapeHtml(String(x.i))}. ${escapeHtml(safeDisplay(x.name))}：${escapeHtml(safeDisplay(x.label))} 观察值=${escapeHtml(safeDisplay(x.observed))} 阈值=${escapeHtml(safeDisplay(x.threshold))} 单位=${escapeHtml(safeDisplay(x.unit))} 时点=${escapeHtml(safeDisplay(x.at))} 来源=${escapeHtml(safeDisplay(x.source))} 原因=${escapeHtml(safeDisplay(x.reason))} 失效=${escapeHtml(safeDisplay(x.invalidation))}</p>`).join(''));
+  }catch(e){if(!cur())return;if(!fail('C06 十四条件',e))return;}
+  let role=null;
+  try{const st=await api('/api/state',{role:sessionRole??'view'});if(!cur())return;role=(!payloadRejection(st)&&(st?.sessionRole==='edit'||st?.sessionRole==='view'))?st.sessionRole:null;sessionRole=role;
+   if(!b10sess.bindRole(gen,role)){return;}
+  }catch(e){if(!cur())return;if(!fail('身份核对 /api/state',e))return;out.push('<p class="miss">角色未知：编辑路由不发请求。</p>');}
+  // 模块04 FN011/FN018/C20/RT052/RT101：view 权限只读，两角色均可查，错误原样保留
+  let statsV=null,dashV=null;
+  try{const d=await api('/api/reference-strategy-stats',{role:role??'view'});if(!cur(role))return;statsV=strategyStatsView(d,{role});
+   out.push(`<h3>FN011/RT052 策略统计 [${escapeHtml(String(statsV.state))}] 日=${escapeHtml(safeDisplay(statsV.day))} 版本=${escapeHtml(safeDisplay(statsV.version))}</h3>`+statsV.rows.map(x=>`<p>${escapeHtml(safeDisplay(x.key))} ${escapeHtml(safeDisplay(x.name))}：计数=${escapeHtml(String(x.count??'—'))} 样本=${escapeHtml(String(x.sampleSize??'—'))} 分值=${escapeHtml(String(x.score??'—'))}（${escapeHtml(safeDisplay(x.scoreLabel))}）胜率=${escapeHtml(String(x.winRate??'—'))}</p>`).join('')+(statsV.note?`<p>${escapeHtml(statsV.note)}</p>`:''));
+  }catch(e){if(!cur(role))return;const v=routeErrorView(e,'/api/reference-strategy-stats');out.push(`<p class="miss">FN011/RT052 ${escapeHtml(v.label)}：${escapeHtml(v.message)}（无副作用，可重试=${escapeHtml(String(v.retryable))}）</p>`);}
+  try{const d=await api('/api/strategy/dashboard',{role:role??'view'});if(!cur(role))return;dashV=strategyDashboardView(d);
+   out.push(`<h3>FN018/RT101 策略仪表盘 [${escapeHtml(String(dashV.state))}] 市场分=${escapeHtml(String(dashV.marketScore??'—'))} 候选=${escapeHtml(String(dashV.candidateCount??'—'))} 日=${escapeHtml(safeDisplay(dashV.day))}</h3>`+(dashV.note?`<p>${escapeHtml(dashV.note)}</p>`:''));
+  }catch(e){if(!cur(role))return;const v=routeErrorView(e,'/api/strategy/dashboard');out.push(`<p class="miss">FN018/RT101 ${escapeHtml(v.label)}：${escapeHtml(v.message)}（无副作用，可重试=${escapeHtml(String(v.retryable))}）</p>`);}
+  if(statsV&&dashV){const cv=competitionView(statsV,dashV);
+   out.push(`<h3>C20 策略竞争 [${escapeHtml(String(cv.state))}]</h3>`+cv.rows.map(x=>`<p>${escapeHtml(safeDisplay(x.key))}：计数=${escapeHtml(String(x.count??'—'))} 样本=${escapeHtml(String(x.sampleSize??'—'))}（${escapeHtml(safeDisplay(x.scoreLabel))}）</p>`).join('')+(cv.note?`<p>${escapeHtml(cv.note)}</p>`:''));}
+  if(role==='edit'){
+   if(!dt){out.push('<p class="miss">C29 36规则：请选择交易日后分查普通收盘与深市换手（未选日不展示旧判定）。</p>');}
+   else{
+    const u1=strategy36Url(c,dt);
+    try{const raw=await api(u1.url,{role:'edit'});if(!cur(role))return;const v=strategy36View(raw,{code:c,date:dt});const rv=ruleEvidenceView(raw,{code:c,date:dt});
+     out.push(`<h3>C29/EV03 36规则（普通收盘）[${escapeHtml(String(rv.state))}] 目录${escapeHtml(String(v.catalogCount))}条 · 研究候选=${escapeHtml(String(rv.counts.researchCandidate))} 未命中=${escapeHtml(String(rv.counts.notMatched))} 证据不足=${escapeHtml(String(rv.counts.insufficient))} 停用=${escapeHtml(String(rv.counts.disabled))}（${escapeHtml(safeDisplay(v.tradeDate))}，研究候选非正式入池）</h3>`+rv.rows.map(e=>`<p>${escapeHtml(safeDisplay(e.name??e.id))}：${escapeHtml(safeDisplay(e.label))}</p>`+e.checks.map(x=>`<p>· ${escapeHtml(safeDisplay(x.field))} 观察值=${escapeHtml(safeDisplay(x.observed))} 阈值=${escapeHtml(safeDisplay(x.threshold))} 单位=${escapeHtml(safeDisplay(x.unit))} 时点=${escapeHtml(safeDisplay(x.at))} 来源=${escapeHtml(safeDisplay(x.source))} 原因=${escapeHtml(safeDisplay(x.reason))} 失效=${escapeHtml(safeDisplay(x.invalidation))} ${escapeHtml(String(x.pass===true?'满足':x.pass===false?'未满足':'待判'))}</p>`).join('')).join(''));
+    }catch(e){if(!cur(role))return;if(!fail('C29 36规则（普通收盘）',e))return;}
+    const u2=strategy36Url(c,dt,'szse-turnover');
+    if(!u2.ok)out.push(`<p class="miss">C29 深市换手：未调用（${escapeHtml(u2.reason)}）</p>`);
+    else try{const raw2=await api(u2.url,{role:'edit'});if(!cur(role))return;const tv=turnoverEvidenceView(raw2,{code:c,date:dt,role});
+     out.push(`<h3>C29 深市换手证据 [${escapeHtml(String(tv.state))}] ${escapeHtml(tv.label)}</h3><p>满足=${escapeHtml(String(tv.satisfiedCount??'—'))} 待判=${escapeHtml(String(tv.pendingCount??'—'))} 成交股数=${escapeHtml(String(tv.volumeShares??'—'))} 流通股本=${escapeHtml(String(tv.floatShares??'—'))} 复算换手=${escapeHtml(String(tv.turnoverCalc??'—'))}（${escapeHtml(tv.turnoverCalcNote||tv.note||'')}）只读无编辑入口${escapeHtml(String(tv.importAction?'；证据导入须显式转原实验台':''))}</p>`+(tv.turnoverEvidence||[]).map(x=>`<p>${escapeHtml(safeDisplay(x.field))}：值=${escapeHtml(safeDisplay(x.value))} 阈值=${escapeHtml(safeDisplay(x.threshold))} 单位=${escapeHtml(safeDisplay(x.unit))} 来源=${escapeHtml(safeDisplay(x.source))} ${escapeHtml(String(x.excluded?'已排除（'+escapeHtml(x.exclusionReason)+'）':x.pass===true?'满足':x.pass===false?'未满足':'待判'))}</p>`).join(''));
+    }catch(e){if(!cur(role))return;if(!fail('C29 深市换手证据',e))return;}
+   }
+   for(const mode of ['templates','evidence-gaps','signals']){
+     const ev=evidenceUrl(mode,c,dt);
+     if(!ev.ok){out.push(`<p>C24/C40 ${escapeHtml(String(mode))}：未调用（${escapeHtml(ev.reason)}）</p>`);continue;}
+     try{const d=await api(ev.url,{role:'edit'});if(!cur(role))return;const rows=scalarRows(d,12);
+      out.push(`<h3>C24/C40 ${escapeHtml(String(mode))}</h3>`+rows.map(x=>`<p>${escapeHtml(x.field)}=${escapeHtml(x.display)}</p>`).join(''));
+     }catch(e){if(!cur(role))return;if(!fail('C24/C40 '+mode,e))return;}
+   }
+   try{const pp=await api('/api/paper',{role:'edit'});if(!cur(role))return;let ll=null,ledgerError=null;
+    try{ll=await api('/api/paper/ledger',{role:'edit'});}catch(e){ledgerError=e;}
+    if(!cur(role))return;
+    out.push('<h3>C10/C27 双模拟账户</h3>'+paperView(pp,ll,{ledgerError}).map(a=>`<p>${escapeHtml(String(a.key))} ${escapeHtml(safeDisplay(a.name))} [${escapeHtml(String(a.state))}] 日=${escapeHtml(safeDisplay(a.day))} 版本=${escapeHtml(String(a.revision??'—'))} 可用=${escapeHtml(String(a.availableCash??'—'))} 冻结=${escapeHtml(String(a.reservedCash??'—'))} 净值=${escapeHtml(String(a.equity??'—'))} 持仓${escapeHtml(String(a.positionsCount==null?'未知':a.positionsCount+'行'))} · ${escapeHtml(a.note||'')}</p>`).join(''));
+   }catch(e){if(!cur(role))return;if(!fail('C10/C27 双模拟账户',e))return;}
+  }else if(role)out.push('<p class="miss">C29/C24/C40/C10 编辑路由：查看者不发请求。</p>');
+ }else out.push('<p class="miss">填6位代码后查十四条件/36规则/证据/双账户。</p>');
+ if(!cur())return;
+ meta10.textContent='完成：缺失如实，不造数。';o10.innerHTML=out.join('');};
+bnavpool.onclick=()=>bpool.scrollIntoView({behavior:'smooth'});
+bnavcards.onclick=()=>kw.scrollIntoView({behavior:'smooth'});
+gq.oninput=()=>{qcode.value='';octx.innerHTML='';};
+kw.oninput=applyFilter; pri.onchange=applyFilter; bst.onchange=applyFilter; applyFilter();
+
+b13.onclick=async()=>{const g13=beginSec('b13');o13.innerHTML='';meta13.textContent='查询中…';const role13=await ensureRole();if(!curSec('b13',g13))return;
+ const render=(title,rows)=>'<h3>'+escapeHtml(title)+'</h3><div class="twrap"><table><tr><th>编号</th><th>路径</th><th>值</th></tr>'+rows.map(r=>'<tr><td>'+escapeHtml(r.id)+'</td><td>'+escapeHtml(r.path)+'</td><td class="'+(r.present?'':'miss')+'">'+escapeHtml(r.text)+'</td></tr>').join('')+'</table></div>';
+ try{if(!permissionFor(role13??'view','GET','/api/state').allow)throw Object.assign(new Error('permission-denied'),{code:'PERMISSION'});const st=await api('/api/state',{role:role13??'view'});if(!curSec('b13',g13))return;const sv=stateView(st);
+  o13.innerHTML=render('模块01 state字段',fieldView13(st,MODULE01_FIELDS.filter(f=>f.route==='/api/state')))+'<p>时钟分离 stale='+escapeHtml(String(sv.clockSeparation.stale))+' 交易日='+escapeHtml(String(sv.clockSeparation.tradeDay??'—'))+' 观察='+escapeHtml(String(sv.clockSeparation.observedAt??'—'))+'</p>';
+ }catch(e){o13.innerHTML='<p class="miss">state查询失败：'+escapeHtml(errText(e))+'</p>';}
+ try{if(!permissionFor(role13??'view','GET','/api/diag').allow)throw Object.assign(new Error('permission-denied'),{code:'PERMISSION'});const dg=await api('/api/diag',{role:role13??'view'});if(!curSec('b13',g13))return;const dv=diagView13(dg);
+  o13.innerHTML+=render('模块01 diag字段',fieldView13(dg,MODULE01_FIELDS.filter(f=>f.route==='/api/diag')))+'<p>partial='+escapeHtml(String(dv.partial))+' overallError='+escapeHtml(String(dv.overallError??'—'))+'</p>';
+ }catch(e){o13.innerHTML+='<p class="miss">diag查询失败：'+escapeHtml(errText(e))+'（不吞错）</p>';}
+ meta13.textContent='模块05 FD'+MODULE05_FIELDS.length+'条、03 FD'+MODULE03_FIELDS.length+'条、02 FD'+MODULE02_FIELDS.length+'条字段表已加载，逐卡查询时按 route 绑定；未实测真实回包不冒充完成。';
+};
+
+b14.onclick=async()=>{const g=beginSec('b14');o14.innerHTML='';meta14.textContent='查询中…';const role14=await ensureRole();if(!curSec('b14',g))return;
+ const render=(t,rows)=>'<h3>'+escapeHtml(t)+'</h3><div class="twrap"><table><tr><th>编号</th><th>路径</th><th>值</th></tr>'+rows.map(r=>'<tr><td>'+escapeHtml(r.id)+'</td><td>'+escapeHtml(r.path)+'</td><td class="'+(r.present?'':'miss')+'">'+escapeHtml(r.text)+'</td></tr>').join('')+'</table></div>';
+ if(role14!=='edit'){o14.innerHTML='<p class="miss">雷达接收为编辑路由：查看/未知角色不发请求。</p>';}else try{const rc=await api('/api/opportunity-radar/receiver',{role:'edit'});if(!curSec('b14',g))return;const rv=receiverView(rc);
+  o14.innerHTML=render('模块06 C38雷达接收FD',fieldView13(rc,MODULE06_FIELDS.filter(f=>f.method==='GET'&&f.route==='/api/opportunity-radar/receiver')))+'<p>receiver status='+escapeHtml(rv.status)+' revision='+escapeHtml(rv.revision)+' conflict='+escapeHtml(String(rv.conflict))+'</p>';
+ }catch(e){if(!curSec('b14',g))return;o14.innerHTML='<p class="miss">雷达接收查询失败：'+escapeHtml(errText(e))+'</p>';}
+ if(role14!=='edit'){o14.innerHTML+='<p class="miss">资金政策为编辑路由：查看/未知角色不发请求。</p>';}else try{const cp=await api('/api/research/deep/capital-policy',{role:'edit'});if(!curSec('b14',g))return;const cv=capitalPolicyView(cp);
+  o14.innerHTML+=render('模块06 C18资金政策FD',fieldView13(cp,MODULE06_FIELDS.filter(f=>f.method==='GET'&&f.route==='/api/research/deep/capital-policy')))+'<p>capitalPolicy researchOnly='+escapeHtml(String(cv.researchOnly??'—'))+' canTrade='+escapeHtml(String(cv.canTrade??'—'))+'</p>';
+ }catch(e){o14.innerHTML+='<p class="miss">资金政策查询失败（编辑路由查看者可能无权）：'+escapeHtml(errText(e))+'</p>';}
+ if(role14!=='edit'){o14.innerHTML+='<p class="miss">选股复盘为编辑路由：查看/未知角色不发请求。</p>';}else try{const pr=await api('/api/decision-center/pick-review',{role:'edit'});if(!curSec('b14',g))return;const vw=reviewView(pr);
+  o14.innerHTML+=render('模块09 选股复盘FD',fieldView13(pr,MODULE09_FIELDS))+'<p>复盘日='+escapeHtml(vw.day)+' 行='+escapeHtml(String(vw.count))+' dayMismatch='+escapeHtml(String(vw.dayMismatch))+'</p>';
+ }catch(e){o14.innerHTML+='<p class="miss">选股复盘查询失败（编辑路由查看者可能无权）：'+escapeHtml(errText(e))+'</p>';}
+ meta14.textContent='模块06编号'+MODULE06_IDS.length+'条、09编号'+MODULE09_IDS.length+'条；未实测真实回包不冒充完成。';};
+
+document.getElementById('b15').onclick=async()=>{const g15=beginSec('b15');const role15=await ensureRole();if(!curSec('b15',g15))return;const editOnly15=(label)=>{if(role15==='edit')return false;document.getElementById('o15').innerHTML+='<p class="miss">'+escapeHtml(label)+'为编辑路由：查看/未知角色不发请求。</p>';return true;};const render=(t,rows)=>'<h3>'+escapeHtml(t)+'</h3><div class="twrap"><table><tr><th>编号</th><th>路径</th><th>值</th></tr>'+rows.map(r=>'<tr><td>'+escapeHtml(r.id)+'</td><td>'+escapeHtml(r.path)+'</td><td class="'+(r.present?'':'miss')+'">'+escapeHtml(r.text)+'</td></tr>').join('')+'</table></div>';const o15=document.getElementById('o15');const meta15=document.getElementById('meta15');o15.innerHTML='';
+ // 第一轮自查整改：真实client仅api()无get()；各接口独立try，单点失败不遮蔽其他区
+ if(!editOnly15('持仓'))try{const h=await api('/api/holdings',{role:'edit'});if(!curSec('b15',g15))return;const hv=holdingsView(h||{});
+  o15.innerHTML+=render('模块07持仓FD',fieldView13(h,MODULE07_FIELDS.filter(f=>f.method==='GET'&&f.route==='/api/holdings')))+'<p>持仓行='+escapeHtml(String(hv.count))+' capital='+escapeHtml(hv.capital)+' canTrade='+escapeHtml(hv.canTrade)+'</p>';
+ }catch(e){o15.innerHTML+='<p class="miss">持仓查询失败如实显示：'+escapeHtml(errText(e))+'</p>';}
+ try{const l=await api('/api/lock/status',{role:role15??'view'});if(!curSec('b15',g15))return;const lv=lockView(l||{});
+  o15.innerHTML+=render('模块11身份FD',fieldView13(l,MODULE11_FIELDS.filter(f=>f.method==='GET'&&f.route==='/api/lock/status')))+'<p>role='+escapeHtml(lv.role)+' boundPhone='+escapeHtml(lv.boundPhone)+' appVer='+escapeHtml(lv.appVer)+'</p>';
+ }catch(e){o15.innerHTML+='<p class="miss">身份状态查询失败如实显示：'+escapeHtml(errText(e))+'</p>';}
+ if(!editOnly15('设备'))try{const dv0=await api('/api/lock/devices',{role:'edit'});if(!curSec('b15',g15))return;const dv=devicesView(dv0||{});
+  o15.innerHTML+=render('模块11设备FD',fieldView13(dv0,MODULE11_FIELDS.filter(f=>f.method==='GET'&&f.route==='/api/lock/devices')))+'<p>设备行='+escapeHtml(String(dv.count))+' viewIdleHours='+escapeHtml(dv.viewIdleHours)+'</p>'+dv.rows.map(r=>'<p>'+escapeHtml(r.idText)+' '+escapeHtml(r.role)+' '+escapeHtml(r.state)+'</p>').join('');
+ }catch(e){o15.innerHTML+='<p class="miss">设备查询失败如实显示（编辑路由查看者可能无权）：'+escapeHtml(errText(e))+'</p>';}
+ if(!editOnly15('配置'))try{const cf=await api('/api/config',{role:'edit'});if(!curSec('b15',g15))return;const cv=configView(cf||{});
+  o15.innerHTML+=render('模块11配置FD',fieldView13(cf,MODULE11_FIELDS.filter(f=>f.method==='GET'&&f.route==='/api/config')))+'<p>config revision='+escapeHtml(cv.revision)+' writable='+escapeHtml(cv.writable)+' conflict='+escapeHtml(String(cv.conflict))+'</p>';
+ }catch(e){o15.innerHTML+='<p class="miss">配置查询失败如实显示：'+escapeHtml(errText(e))+'</p>';}
+ const uv=uiStateView({rows:[],page:1,query:''},{width:window.innerWidth||390});
+ o15.innerHTML+='<p>模块10 UI状态：generationOk='+escapeHtml(String(uv.generationOk))+' overflowRisk='+escapeHtml(uv.overflowRisk)+' retryable='+escapeHtml(String(uv.retryable))+'（真实双端点击待验证）</p>';
+ meta15.textContent='模块11编号'+MODULE11_IDS.length+'条、10编号'+MODULE10_IDS.length+'条、07编号'+MODULE07_IDS.length+'条；未实测真实回包不冒充完成。';};
+document.getElementById('b16').onclick=async()=>{const g16=beginSec('b16');const o16=document.getElementById('o16');const meta16=document.getElementById('meta16');o16.innerHTML='';
+ const render=(t,rows)=>'<h3>'+escapeHtml(t)+'</h3><div class="twrap"><table><tr><th>编号</th><th>路径</th><th>值</th></tr>'+rows.map(r=>'<tr><td>'+escapeHtml(r.id)+'</td><td>'+escapeHtml(r.path)+'</td><td class="'+(r.present?'':'miss')+'">'+escapeHtml(r.text)+'</td></tr>').join('')+'</table></div>';
+ const rep=reportView(FOUR_STATE_ITEMS);
+ const four='<p>四态总清单（'+escapeHtml(FOUR_STATE_SOURCE)+'）：'+FOUR_STATE.map(s=>escapeHtml(s.label)+' '+escapeHtml(String(s.count))).join(' / ')+'，合计 '+escapeHtml(String(rep.total))+'，剩余 '+escapeHtml(String(rep.remaining))+'；绑定证据表 '+escapeHtml(String(Object.keys(BINDING_EVIDENCE).length))+' 条。正式签收归主工程。</p>';
+ // 第一轮自查整改：push-log为GET E，请求前角色守卫，查看/未知角色不发请求
+ const role=await ensureRole();if(!curSec('b16',g16))return;
+ if(role!=='edit'){o16.innerHTML='<p class="miss">推送记录为编辑路由（GET E）：当前角色 '+escapeHtml(String(role||'未知'))+' 不发请求、不展示。</p>'+four;
+  meta16.textContent='模块08编号'+MODULE08_IDS.length+'条、12编号'+MODULE12_IDS.length+'条；查看角色未请求。';return;}
+ try{const pl=await api('/api/push-log',{role:'edit'});if(!curSec('b16',g16))return;const v=pushLogView(pl||{},{role});
+  o16.innerHTML=render('模块08推送FD',fieldView13(pl,MODULE08_FIELDS))+'<p>行='+escapeHtml(String(v.rowCount))+' 原始='+escapeHtml(String(v.rawCount))+' 去重移除='+escapeHtml(String(v.dedupRemoved))+' count='+escapeHtml(v.count)+' shown='+escapeHtml(v.shown)+' sentToday='+escapeHtml(v.sentToday)+' result='+escapeHtml(v.result)+' tally='+escapeHtml(JSON.stringify(v.tally))+' shownMismatch='+escapeHtml(String(v.countMismatch))+'</p>'
+   +v.rows.map(r=>'<p>'+escapeHtml(r.ts)+' '+escapeHtml(r.channel)+' '+escapeHtml(r.state)+' '+escapeHtml(r.codeText)+' '+escapeHtml(r.reason)+'</p>').join('')+four;
+ }catch(e){o16.innerHTML='<p class="miss">推送记录查询失败如实显示：'+escapeHtml(errText(e))+'</p>'+four;}
+ meta16.textContent='模块08编号'+MODULE08_IDS.length+'条、12编号'+MODULE12_IDS.length+'条；未实测真实回包不冒充。';};
+
+document.getElementById('bbind').onclick=()=>{const id=document.getElementById('bindId').value.trim();let payload={};const raw=document.getElementById('bindPayload').value.trim();if(raw){try{payload=JSON.parse(raw);}catch(e){document.getElementById('obind').innerHTML='<p class="miss">载荷JSON无效，未分发：'+escapeHtml(errText(e))+'</p>';return;}}const r=dispatchBinding(id,payload);document.getElementById('obind').innerHTML='<p>'+escapeHtml(JSON.stringify(r))+'</p>';};
+const renderFd=(title,rows)=>'<div class="twrap"><table><tr><th>编号</th><th>路径</th><th>值</th></tr>'+rows.map(r=>'<tr><td>'+escapeHtml(r.id)+'</td><td>'+escapeHtml(r.path)+'</td><td class="'+(r.present?'':'miss')+'">'+escapeHtml(r.text)+'</td></tr>').join('')+'</table></div>';
+document.getElementById('bfdall').onclick=async()=>{const g=beginSec('bfd');const all=[...MODULE05_FIELDS,...MODULE03_FIELDS,...MODULE01_FIELDS,...MODULE02_FIELDS,...MODULE06_FIELDS,...MODULE09_FIELDS,...MODULE07_FIELDS,...MODULE11_FIELDS,...MODULE08_FIELDS];
+ const groups=new Map();for(const fd of all){const k=fd.method+' '+fd.route;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(fd);}
+ const role=await ensureRole();let html='',rendered=0;
+ for(const [k,fields] of groups){if(!curSec('bfd',g))return;const [method,route]=k.split(' ');
+  if(method!=='GET'){html+='<h3>'+escapeHtml(k)+'（写路由不自动调用，'+fields.length+'字段）</h3>'+renderFd(k,fieldView13({},fields));rendered+=fields.length;continue;}
+  if(!permissionFor(role??'view','GET',route).allow){html+='<h3>'+escapeHtml(k)+'（权限拒绝不发请求，'+fields.length+'字段）</h3>'+renderFd(k,fieldView13({},fields));rendered+=fields.length;continue;}
+  try{const d=await api(route,{role:role??'view'});html+='<h3>'+escapeHtml(k)+'</h3>'+renderFd(k,fieldView13(d,fields));}
+  catch(e){html+='<h3>'+escapeHtml(k)+' 查询失败：'+escapeHtml(errText(e))+'</h3>'+renderFd(k,fieldView13({},fields));}
+  rendered+=fields.length;}
+ document.getElementById('metafd').textContent='已逐项渲染 FD '+rendered+'/'+all.length+' 条（按路由取数，缺失/权限/写路由如实标注）';
+ document.getElementById('ofd').innerHTML=html;};
+document.getElementById('bbindall').onclick=()=>{const sum=bindingDispatchSummary({});document.getElementById('metabind').textContent='329编号按原文标题语义映射具体handler，未逐条正式验收 · 空载荷真实遍历329编号状态分布：'+Object.entries(sum.distribution).map(([k,v])=>k+'='+v).join(' / ')+'（total='+sum.total+' unique='+sum.unique+' handlerClasses='+sum.handlerClasses+'）';document.getElementById('obind').innerHTML='<p>空载荷下 executed 应为 0：缺数据/拒绝/抛错均如实分布，不冒充逐条验收。</p>';};
+document.getElementById('bwr').onclick=async()=>{const local={data:null,api:async(route,opts={})=>{if(opts.method==='POST'){local.data=opts.body;store.save({wr:opts.body});return{ok:true};}return local.data;}};
+ const l2=createRequestLayer(local);const r=await writeReadback(l2,{route:'/local/pref',body:{theme:'dark'},role:'edit',confirm:true,verify:b=>b?.theme==='dark'});
+ document.getElementById('owr').innerHTML='<p>写回读 ok='+escapeHtml(String(r.ok))+' state='+escapeHtml(r.state)+' 持久化回读='+escapeHtml(JSON.stringify(store.load()))+'</p>';};
+</script></body></html>

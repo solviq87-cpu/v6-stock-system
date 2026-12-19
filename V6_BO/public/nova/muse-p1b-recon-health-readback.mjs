@@ -1,0 +1,253 @@
+// P1-B113 对账/策略健康可自主项补强：统一派发 + 回读接线 + STR05 复算。
+// 背景（validation）：策略健康研究21（batch71-line04）只有离线复算、未接
+// 派发；对账/策略健康9（muse-p1b-recon-health-recalc）已接 hub 但只有
+// 单读 handler；两批共同剩余均为"真实全集导出/分母完整性指纹未给"。
+// 本层补三件可自主的事，不改共享 hub/正式入口（集成方注入即可）：
+//  1) STR05 共振增益（同一样本对照）逐样本配对复算——113 中等清单里
+//     唯一未被 21+9 覆盖的策略健康研究项；
+//  2) 31 条（21+9+STR05）统一 dispatchReconHealth，编号大小写归一；
+//  3) 回读接线：同一导出读两次逐字段指纹比对，漂移即停（不合并、
+//     不呈现计算值）；导出清单 manifest（rowCount+sampleIdHash）核对
+//     分母完整性，缺清单如实 unverified，不冒充全集。
+// 红线同前：只证明给定行算术自洽+两次读一致，不证明来源真实/长周期
+// 有效；acceptance 恒 not-formally-accepted，不升级层级、不计签收。
+import {payloadRejection,simulatedMarker} from './muse-wiring-state.mjs';
+import {recalcStudy21,STUDY21_IDS} from './muse-batch71-line04-recalc.mjs';
+import {recalcReconHealth9,RECON_HEALTH9_IDS}
+  from './muse-p1b-recon-health-recalc.mjs';
+
+const fin=v=>typeof v==='number'&&Number.isFinite(v);
+const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const rate=(n,d)=>d?n/d*100:null;
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const MAX_ROWS=50000,TOL=0.011;
+
+export const P1B_RECON_HEALTH_IDS=Object.freeze(
+  [...STUDY21_IDS,...RECON_HEALTH9_IDS,'STR05'].sort());
+const BY_LOWER=new Map(P1B_RECON_HEALTH_IDS.map(id=>[id.toLowerCase(),id]));
+export const normalizeReconHealthId=id=>
+  typeof id==='string'?BY_LOWER.get(id.trim().toLowerCase())??null:null;
+
+// ---- 确定性指纹（cyrb53 双种子，浏览器/Node 同结果，无依赖）----
+// 导出方用 sampleIdSetFingerprint(rows) 生成 manifest.sampleIdHash。
+const canon=v=>{
+  if(Array.isArray(v))return`[${v.map(canon).join(',')}]`;
+  if(isObj(v))return`{${Object.keys(v).sort()
+    .map(k=>`${JSON.stringify(k)}:${canon(v[k])}`).join(',')}}`;
+  if(typeof v==='number'&&!Number.isFinite(v))return`"#${String(v)}"`;
+  return JSON.stringify(v)??'"#undefined"';
+};
+function hash53(str,seed=0){
+  let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;
+  for(let i=0;i<str.length;i++){
+    const ch=str.charCodeAt(i);
+    h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);
+  }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return(4294967296*(2097151&h2)+(h1>>>0)).toString(16).padStart(14,'0');
+}
+const fingerprintOf=v=>`${hash53(canon(v),1)}-${hash53(canon(v),2)}`;
+// 行序不敏感（导出排序漂移不误报）、内容敏感；重复 sampleId 保留计数。
+const sortedRows=rows=>Array.isArray(rows)
+  ?[...rows].sort((a,b)=>String(a?.sampleId)<String(b?.sampleId)?-1:
+      String(a?.sampleId)>String(b?.sampleId)?1:
+      canon(a)<canon(b)?-1:canon(a)>canon(b)?1:0):null;
+export function sampleIdSetFingerprint(rows){
+  if(!Array.isArray(rows))return null;
+  return fingerprintOf(rows.map(r=>r?.sampleId??null).sort());
+}
+export function rowsFingerprint(rows){
+  const s=sortedRows(rows);return s?fingerprintOf(s):null;
+}
+
+// ---- 导出清单核对：分母完整性的可自主一半 ----
+// manifest:{rowCount,sampleIdHash,exportRevision?} 由导出方随行给出。
+// 两键齐且全等才 verified；任一不符 mismatch（停）；缺失 unverified。
+export function verifyExportManifest(input){
+  const rows=isObj(input)?input.rows:undefined;
+  const m=isObj(input)?input.manifest:undefined;
+  const actual={rowCount:Array.isArray(rows)?rows.length:null,
+    sampleIdHash:sampleIdSetFingerprint(rows)};
+  if(m===undefined||m===null)
+    return{state:'unverified',reason:'manifest-missing',actual,
+      note:'无导出清单,分母是否全集未验'};
+  if(!isObj(m)||payloadRejection(m)||simulatedMarker(m))
+    return{state:'mismatch',reason:'manifest-malformed',actual};
+  const diffs=[];
+  if(m.rowCount!==undefined&&m.rowCount!==actual.rowCount)
+    diffs.push(`rowCount:清单${JSON.stringify(m.rowCount)}≠实际${actual.rowCount}`);
+  if(m.sampleIdHash!==undefined&&m.sampleIdHash!==actual.sampleIdHash)
+    diffs.push('sampleIdHash:清单≠实际样本集指纹(漏行/串样本)');
+  if(diffs.length)return{state:'mismatch',reason:'manifest-mismatch',
+    differences:diffs,actual};
+  const missing=['rowCount','sampleIdHash'].filter(k=>m[k]===undefined);
+  if(missing.length)return{state:'unverified',reason:'manifest-incomplete',
+    missingFields:missing,actual,note:'清单不全,分母完整性未验'};
+  return{state:'verified',actual,
+    exportRevision:m.exportRevision??null,
+    note:'清单与实际行集一致;清单本身真伪仍靠导出方'};
+}
+
+// ---- STR05 共振增益：同一样本单信号 vs 共振配对逐行复算 ----
+export function recalcStr05(input={}){
+  const base={id:'STR05',kind:'resonance-gain-paired',level:'partial',
+    acceptance:'not-formally-accepted',
+    conclusionScope:'offline-sample-recalc-only',
+    longCycleConclusion:'not-assessed-no-long-cycle-promise',
+    externalRemainder:'真实同一样本对照导出/分母清单/正式入口集成/签收'};
+  if(!isObj(input)||payloadRejection(input)||simulatedMarker(input))
+    return{...base,status:'rejected',violations:['input被拒/模拟标记']};
+  if(input.kind!==undefined&&input.kind!==base.kind)
+    return{...base,status:'rejected',
+      violations:[`类别串项:本条${base.kind},入参${input.kind}`]};
+  const ctx=isObj(input.ctx)?input.ctx:{};
+  const violations=[],invalid=[];let duplicatesExcluded=0;
+  const rows=[];const seen=new Map();
+  if(!Array.isArray(input.rows)||!input.rows.length)invalid.push('rows-empty');
+  else if(input.rows.length>MAX_ROWS)
+    violations.push(`rows超过${MAX_ROWS}须分片`);
+  else for(const r of input.rows){
+    if(!isObj(r)||payloadRejection(r)||simulatedMarker(r)){
+      invalid.push('row-not-object-or-rejected');continue;}
+    const miss=['sampleId','source','firstKnownAt','decisionAt']
+      .filter(k=>r[k]===undefined||r[k]===null||r[k]==='');
+    if(miss.length){invalid.push(`${r.sampleId??'?'}:缺${miss.join('/')}`);continue;}
+    if(typeof r.sampleId!=='string'||typeof r.source!=='string'||!r.source.trim()){
+      invalid.push(`${r.sampleId}:sampleId/source须非空字符串`);continue;}
+    if(!fin(r.firstKnownAt)||!fin(r.decisionAt)){
+      invalid.push(`${r.sampleId}:时点须epoch ms`);continue;}
+    if(r.firstKnownAt>r.decisionAt)
+      violations.push(`${r.sampleId}:首次可知晚于决策(未来函数)`);
+    if(ctx.expectedSource!==undefined&&r.source!==ctx.expectedSource)
+      violations.push(`${r.sampleId}:来源≠期望${ctx.expectedSource}`);
+    // 同一样本对照：两臂必须同行齐备，缺一臂不可比（不许拼两批样本）
+    if(typeof r.singleHit!=='boolean'||typeof r.combinedHit!=='boolean')
+      violations.push(`${r.sampleId}:singleHit/combinedHit须布尔(同一样本两臂齐备)`);
+    const hasS=r.singleReturnPct!==undefined,hasC=r.combinedReturnPct!==undefined;
+    if(hasS!==hasC)
+      violations.push(`${r.sampleId}:收益对照须两臂全有或全无`);
+    for(const[k,has]of[['singleReturnPct',hasS],['combinedReturnPct',hasC]])
+      if(has&&(!fin(r[k])||r[k]<-100||r[k]>10000))
+        violations.push(`${r.sampleId}:${k}域外`);
+    const prev=seen.get(r.sampleId);
+    if(prev!==undefined){
+      if(prev===canon(r))duplicatesExcluded++;
+      else violations.push(`${r.sampleId}:同sampleId内容冲突(重复计数/串样本)`);
+      continue;
+    }
+    seen.set(r.sampleId,canon(r));rows.push(r);
+  }
+  let computed=null;
+  if(rows.length){
+    const n=rows.length;
+    const singleHits=rows.filter(r=>r.singleHit===true).length;
+    const combinedHits=rows.filter(r=>r.combinedHit===true).length;
+    const withRet=rows.filter(r=>fin(r.singleReturnPct)&&fin(r.combinedReturnPct));
+    const retComplete=withRet.length===n;
+    computed={denominator:n,numerator:combinedHits,
+      ratePct:rate(combinedHits,n),metrics:{
+        singleHits,combinedHits,
+        singleRatePct:rate(singleHits,n),combinedRatePct:rate(combinedHits,n),
+        gainPct:rate(combinedHits,n)-rate(singleHits,n),
+        bothHit:rows.filter(r=>r.singleHit&&r.combinedHit).length,
+        singleOnly:rows.filter(r=>r.singleHit&&!r.combinedHit).length,
+        combinedOnly:rows.filter(r=>!r.singleHit&&r.combinedHit).length,
+        neither:rows.filter(r=>!r.singleHit&&!r.combinedHit).length,
+        singleExpectancyPct:retComplete?mean(withRet.map(r=>r.singleReturnPct)):null,
+        combinedExpectancyPct:retComplete?mean(withRet.map(r=>r.combinedReturnPct)):null,
+        expectancyGainPct:retComplete
+          ?mean(withRet.map(r=>r.combinedReturnPct-r.singleReturnPct)):null,
+        evidenceTier:retComplete?'paired-claimed-returns':'paired-hits-only'}};
+  }
+  const mismatches=[],uncompared=[];
+  if(computed&&input.claimed!=null){
+    if(!isObj(input.claimed))mismatches.push('claimed须对象');
+    else for(const[k,val]of Object.entries(input.claimed)){
+      const got=k in computed?computed[k]:computed.metrics[k];
+      if(got===undefined){uncompared.push(k);continue;}
+      const ok=(k==='denominator'||k==='numerator')?val===got:
+        fin(val)&&fin(got)?Math.abs(val-got)<=TOL:canon(val)===canon(got);
+      if(!ok)mismatches.push(`${k}:声称${JSON.stringify(val)}≠复算${JSON.stringify(got)}`);
+    }
+  }
+  const minSamples=Number.isSafeInteger(ctx.minSamples)&&ctx.minSamples>0
+    ?ctx.minSamples:30;
+  const status=violations.length?'rejected':
+    invalid.length||!computed?'incomplete-denominator':
+    mismatches.length?'mismatch':
+    computed.denominator<minSamples?'insufficient-samples':
+    input.claimed!=null?'ok-recalculated':'recalculated-unclaimed';
+  return{...base,status,computed,violations,invalidRows:invalid,
+    duplicatesExcluded,mismatches,uncomparedClaimedKeys:uncompared,
+    sources:[...new Set(rows.map(r=>r.source))],minSamples,
+    note:'增益只对同一样本配对成立;样本完整性/来源真实性/长周期未验,不升级签收'};
+}
+
+// ---- 31 条统一派发（供 hub/候选页集成方注入，本层不改共享文件）----
+export function dispatchReconHealth(id,input={}){
+  const canonId=normalizeReconHealthId(id);
+  if(!canonId)return{wired:false,state:'undecided',id:id??null,
+    acceptance:'not-formally-accepted'};
+  const r=canonId==='STR05'?recalcStr05(input)
+    :RECON_HEALTH9_IDS.includes(canonId)?recalcReconHealth9(canonId,input)
+    :recalcStudy21(canonId,input);
+  const manifest=verifyExportManifest(isObj(input)?input:{});
+  if(manifest.state==='mismatch')
+    return{...r,wired:true,route:'p1b-recon-health-readback',id:canonId,
+      status:'rejected',recalcStatus:r.status,manifest,
+      violations:[...(r.violations??[]),
+        `导出清单不符:${(manifest.differences??[manifest.reason]).join(';')}`]};
+  return{...r,wired:true,route:'p1b-recon-health-readback',id:canonId,
+    manifest};
+}
+
+// ---- 双读回读：两次导出逐组件指纹比对，漂移停算不合并 ----
+const revisionOf=input=>isObj(input)
+  ?(input.manifest?.exportRevision??input.exportRevision??input.revision??null)
+  :null;
+export function verifyReadbackPair(id,first,second){
+  const canonId=normalizeReconHealthId(id);
+  const base={id:canonId??id??null,acceptance:'not-formally-accepted'};
+  if(!canonId)return{...base,ok:false,state:'rejected',
+    reason:'unknown-recon-health-id'};
+  for(const[phase,v]of[['read',first],['readback',second]])
+    if(!isObj(v))return{...base,ok:false,state:'unknown',
+      reason:'sample-export-missing',phase};
+  const parts=v=>({rows:rowsFingerprint(v.rows),
+    claimed:fingerprintOf(v.claimed??null),ctx:fingerprintOf(v.ctx??null),
+    manifest:fingerprintOf(v.manifest??null),revision:revisionOf(v)});
+  const a=parts(first),b=parts(second);
+  const differences=Object.keys(a).filter(k=>a[k]!==b[k]);
+  if(differences.length)
+    return{...base,ok:false,state:'readback-drift',differences,
+      firstFingerprint:fingerprintOf(a),secondFingerprint:fingerprintOf(b),
+      note:'两次读不一致,停算不合并;待导出方稳定后重读'};
+  const r=dispatchReconHealth(canonId,first);
+  return{...r,ok:r.status==='ok-recalculated'||
+      r.status==='recalculated-unclaimed',
+    state:r.status,
+    readback:{state:'consistent',reads:2,fingerprint:fingerprintOf(a),
+      revision:a.revision}};
+}
+
+// 后台只读回读 handler：loadRows(id,query,phase) 由集成方注入真实导出，
+// phase='read'|'readback'；本层不造样本、不读生产库、不回显载荷。
+export function createReconHealthReadbackHandler(loadRows){
+  if(typeof loadRows!=='function')
+    throw new Error('recon-health-readback: 必须注入 loadRows 真实样本导出函数');
+  return async({query={}}={})=>{
+    const id=normalizeReconHealthId(query.id);
+    if(!id)return{ok:false,state:'rejected',
+      reason:'unknown-recon-health-id',acceptance:'not-formally-accepted'};
+    let first,second;
+    try{
+      first=await loadRows(id,query,'read');
+      if(isObj(first))second=await loadRows(id,query,'readback');
+    }catch{
+      return{ok:false,state:'unknown',id,reason:'sample-export-error',
+        acceptance:'not-formally-accepted'};
+    }
+    return verifyReadbackPair(id,first,second);
+  };
+}
