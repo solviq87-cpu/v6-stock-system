@@ -15,6 +15,7 @@ import {fetchSinaIndexes} from './muse-index-quote.mjs';
 import {fetchTencentDailyBars} from './muse-daily-bars.mjs';
 import {fetchSinaFundamentals} from './muse-fundamentals.mjs';
 import {computeTechnical} from './muse-technical.mjs';
+import {computeOscillators} from './muse-oscillators.mjs';
 import {classifyDataTiers} from './muse-data-tiers.mjs';
 
 const INPUTS = [
@@ -367,7 +368,7 @@ export function coreChainSummary(r) {
 }
 
 // batch44：已解析证据统一时效分层进卡片/策略证据链。
-function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,bars},now,targetDay){
+function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,bars},now,targetDay){
   const ev=[];
   if(raw?.date&&raw?.time)ev.push({id:'quote',granularity:'realtime',source:raw.source??'sina-free',kind:'native',date:raw.date,at:Date.parse(`${raw.date}T${raw.time}+08:00`)});
   if(book)ev.push({id:'book',granularity:'realtime',source:'tencent',kind:'native',date:book.date??raw?.date,at:book.at??null});
@@ -377,6 +378,7 @@ function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,tech
   if(index?.status==='ok')ev.push({id:'index',granularity:'realtime',source:index.source,kind:index.kind,date:index.date,at:index.indexes?.[0]?.time?Date.parse(`${index.date}T${index.indexes[0].time}+08:00`):null});
   if(fundamentals?.status==='ok')ev.push({id:'fundamentals',source:fundamentals.source,kind:fundamentals.kind,date:fundamentals.publishDate});
   if(technical?.status==='ok')ev.push({id:'technical',source:technical.source,kind:technical.kind,date:technical.date});
+  if(oscillators?.status==='ok')ev.push({id:'oscillators',source:oscillators.source,kind:oscillators.kind,date:oscillators.date});
   if(Array.isArray(bars)&&bars.length)ev.push({id:'bars',source:'tencent-daily',kind:'native',date:bars[bars.length-1]?.date});
   return classifyDataTiers(ev,now,targetDay);
 }
@@ -520,6 +522,11 @@ export async function runCoreChain({
     if (staleTechnical?.status === 'ok')
       wired = [...(wired || []), `technical:MA20${staleTechnical.ma20?.toFixed(2) ?? '样本不足'}/偏离${staleTechnical.deviation20Pct?.toFixed(2) ?? '缺失'}%/量比5${staleTechnical.volRatio5?.toFixed(2) ?? '缺失'}/连涨${staleTechnical.upStreak ?? '缺失'}日(日线自行计算未复权,stale不进信号)`];
     else missingInputs.push('technical');
+    const staleOscillators = bars && raw?.date
+      ? computeOscillators(bars, code, raw.date) : null;
+    if (staleOscillators?.status === 'ok')
+      wired = [...(wired || []), `oscillators:RSI14${staleOscillators.rsi14?.toFixed(1) ?? '样本不足'}/MACD柱${staleOscillators.macdHist?.toFixed(3) ?? '样本不足'}/K${staleOscillators.k?.toFixed(1) ?? '样本不足'} D${staleOscillators.d?.toFixed(1) ?? '样本不足'} J${staleOscillators.j?.toFixed(1) ?? '样本不足'}(日线自行计算未复权,stale不进信号)`];
+    else missingInputs.push('oscillators');
     const status = raw?.status || 'missing';
     const result = {
       status,
@@ -536,7 +543,8 @@ export async function runCoreChain({
       dailyBars,
       fundamentals: staleFundamentals,
       technical: staleTechnical,
-      dataTiers: buildDataTiers({raw,book:staleBackup?.book,series,fundFlow:staleFund,sector:staleSector,index:staleIndex,fundamentals:staleFundamentals,technical:staleTechnical,bars},now,raw?.date??targetDay),
+      oscillators: staleOscillators,
+      dataTiers: buildDataTiers({raw,book:staleBackup?.book,series,fundFlow:staleFund,sector:staleSector,index:staleIndex,fundamentals:staleFundamentals,technical:staleTechnical,oscillators:staleOscillators,bars},now,raw?.date??targetDay),
       crossCheck: staleCross,
       quote: raw,
       missingInputs,
@@ -614,6 +622,10 @@ export async function runCoreChain({
   if (technical?.status === 'ok')
     wired = [...(wired || []), `technical:MA5${technical.ma5?.toFixed(2) ?? '样本不足'}/MA20${technical.ma20?.toFixed(2) ?? '样本不足'}/偏离${technical.deviation20Pct?.toFixed(2) ?? '缺失'}%/量比5${technical.volRatio5?.toFixed(2) ?? '缺失'}/连涨${technical.upStreak ?? '缺失'}日(日线自行计算未复权)`];
   else missingInputs.push('technical');
+  const oscillators = bars ? computeOscillators(bars, code, raw.date) : null;
+  if (oscillators?.status === 'ok')
+    wired = [...(wired || []), `oscillators:RSI14${oscillators.rsi14?.toFixed(1) ?? '样本不足'}/MACD柱${oscillators.macdHist?.toFixed(3) ?? '样本不足'}/K${oscillators.k?.toFixed(1) ?? '样本不足'} D${oscillators.d?.toFixed(1) ?? '样本不足'} J${oscillators.j?.toFixed(1) ?? '样本不足'}(日线自行计算未复权)`];
+  else missingInputs.push('oscillators');
   const at = Date.parse(`${raw.date}T${raw.time}+08:00`);
   const quotes = [{
     code,
@@ -671,7 +683,8 @@ export async function runCoreChain({
     sectorNative: sector?.status === 'ok' ? sector : null,
     indexNative: index?.status === 'ok' ? index : null,
     fundamentalsNative: fundamentals?.status === 'ok' ? fundamentals : null,
-    technicalNative: technical?.status === 'ok' ? technical : null
+    technicalNative: technical?.status === 'ok' ? technical : null,
+    oscillatorsNative: oscillators?.status === 'ok' ? oscillators : null
   });
   const age = now - at;
   const result = {
@@ -698,7 +711,8 @@ export async function runCoreChain({
     dailyBars,
     fundamentals,
     technical,
-    dataTiers: buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,bars},now,targetDay),
+    oscillators,
+    dataTiers: buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,bars},now,targetDay),
     series: series ?? null,
     crossCheck,
     singleSource: !crossCheck.verified,

@@ -7,7 +7,7 @@ import {payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
 
 export const DATA_TIERS = Object.freeze(['realtime', 'minute', 'daily', 'undated']);
 const FORCED = Object.freeze({
-  fundFlow: 'daily', fundamentals: 'daily', technical: 'daily', bars: 'daily',
+  fundFlow: 'daily', fundamentals: 'daily', technical: 'daily', oscillators: 'daily', bars: 'daily',
   sector: 'undated', series: 'minute'
 });
 const dateOk = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) &&
