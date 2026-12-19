@@ -181,3 +181,93 @@ test('derive增量红方: rules36重复id不判miss,雷达秒级epoch不猜,持�
   assert.equal(bad.ledgerA,null);
   assert.ok(bad.skipped.includes('ledger:position-account-cross'));
 });
+
+// 第二十轮增量：通知/复盘/申报账户接真实回包形状（夹具构造，不冒充真实回包验收）
+const pushFixture=(rows)=>({log:rows,count:rows.length,shown:rows.length,sentToday:rows.length,result:'ok'});
+test('derive: push-log仅本股最新带时点回执,受理不等于实收,查看角色不接',()=>{
+  const d=deriveCoreInputs({code:'600000',role:'edit',today:'2026-12-19',pushLogPayload:pushFixture([
+    {id:'1',code:'600000',ts:'2026-12-19T09:00:00+08:00',channel:'feishu',status:'confirmed'},
+    {id:'2',code:'600000',ts:'2026-12-19T09:30:00+08:00',channel:'feishu',status:'accepted'},
+    {id:'3',code:'000001',ts:'2026-12-19T09:40:00+08:00',channel:'feishu',status:'confirmed'},
+    {id:'4',code:'600000',channel:'feishu',status:'confirmed'}])});
+  assert.equal(d.notify.state,'accepted'); // 最新本股回执为准,异股/无时点不算
+  const v=deriveCoreInputs({code:'600000',role:'view',pushLogPayload:pushFixture([
+    {id:'1',code:'600000',ts:'2026-12-19T09:00:00+08:00',status:'confirmed'}])});
+  assert.equal(v.notify,null);
+  assert.ok(v.skipped.includes('notify:push-log-edit-role-required'));
+  const none=deriveCoreInputs({code:'600000',role:'edit',today:'2026-12-19',pushLogPayload:pushFixture([
+    {id:'1',code:'000001',ts:'2026-12-19T09:00:00+08:00',status:'confirmed'}])});
+  assert.equal(none.notify,null);
+});
+test('derive: pick-review须freezeHash+已观察窗作证据,无hash/未到期不接',()=>{
+  const mk=(row)=>({result:{day:'2026-12-12',status:'ready',asOf:'2026-12-19T09:00:00+08:00',rows:[row]}});
+  const d=deriveCoreInputs({code:'600000',role:'edit',pickReviewPayload:mk(
+    {code:'600000',freezeHash:'abc123',price:10,windows:[
+      {days:1,status:'observed',change:1.5},{days:5,status:'observed',change:-2},
+      {days:20,status:'notDue'}]})});
+  assert.equal(d.reviewEvidence.window,5);assert.equal(d.reviewEvidence.returnPct,-2);
+  assert.equal(d.reviewEvidence.signalDate,'2026-12-12');
+  const noHash=deriveCoreInputs({code:'600000',role:'edit',pickReviewPayload:mk(
+    {code:'600000',price:10,windows:[{days:5,status:'observed',change:3}]})});
+  assert.equal(noHash.reviewEvidence,null);
+  assert.ok(noHash.skipped.includes('review:no-freezeHash-not-linked'));
+  const notDue=deriveCoreInputs({code:'600000',role:'edit',pickReviewPayload:mk(
+    {code:'600000',freezeHash:'abc123',windows:[{days:20,status:'notDue'}]})});
+  assert.equal(notDue.reviewEvidence,null);
+});
+test('derive: holdings申报账户与双账分开,未核验不判可交易,不替代paper account',()=>{
+  const d=deriveCoreInputs({code:'600000',role:'edit',holdingsPayload:{
+    items:[{code:'600000',qty:100,price:10.1,profit:5},{code:'000001',qty:200}],
+    valuationStatus:'ok',summary:{capital:10000},cfg:{},brokerVerified:false,canTrade:true}});
+  assert.equal(d.declaredAccount.held,true);
+  assert.equal(d.declaredAccount.brokerVerified,false);
+  assert.equal(d.declaredAccount.canTrade,false); // 未核验时canTrade自报不算
+  assert.equal(d.account,null); // 不替代模拟双账账户
+  const v=deriveCoreInputs({code:'600000',role:'view',holdingsPayload:{items:[]}});
+  assert.equal(v.declaredAccount,null);
+});
+test('核心链: 接notify/review/declared后missingInputs对应项消除,accepted判unknown不candidate',async()=>{
+  const d=deriveCoreInputs({code:'600000',role:'edit',today:'2026-12-19',
+    pushLogPayload:pushFixture([{id:'1',code:'600000',ts:'2026-12-19T09:59:00+08:00',channel:'feishu',status:'accepted'}]),
+    pickReviewPayload:{result:{day:'2026-12-12',status:'ready',rows:[
+      {code:'600000',freezeHash:'abc123',windows:[{days:5,status:'observed',change:2}]}]}},
+    holdingsPayload:{items:[{code:'600000',qty:100}],valuationStatus:'ok',summary:{},cfg:{},brokerVerified:false}});
+  const r=await runCoreChain({...base,role:'edit',notify:d.notify,reviewEvidence:d.reviewEvidence,
+    declaredAccount:d.declaredAccount,wired:d.wired,
+    fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55'))});
+  for(const k of['notify','reviewEvidence','declaredAccount'])
+    assert.ok(!r.missingInputs.includes(k),k);
+  assert.equal(r.stages.notify.status,'unknown'); // 受理不等于实收
+  assert.equal(r.stages.review.detail.evidence.complete,true);
+  assert.notEqual(r.status,'candidate');
+});
+test('derive增量红方: 旧回执/秒级ts/同刻冲突/空白hash/窗口矛盾/申报串户mock不接',()=>{
+  const stale=deriveCoreInputs({code:'600000',role:'edit',today:'2026-12-19',pushLogPayload:pushFixture([
+    {id:'1',code:'600000',ts:'2026-12-18T09:00:00+08:00',status:'confirmed'}])});
+  assert.equal(stale.notify,null);
+  assert.ok(stale.skipped.includes('notify:stale-receipt-not-today'));
+  const sec=deriveCoreInputs({code:'600000',role:'edit',today:'2026-12-19',pushLogPayload:pushFixture([
+    {id:'1',code:'600000',ts:1766100000,status:'confirmed'}])});
+  assert.equal(sec.notify,null); // 秒级epoch不猜单位
+  const conflict=deriveCoreInputs({code:'600000',role:'edit',today:'2026-12-19',pushLogPayload:pushFixture([
+    {id:'1',code:'600000',ts:'2026-12-19T09:00:00+08:00',status:'confirmed'},
+    {id:'2',code:'600000',ts:Date.parse('2026-12-19T09:00:00+08:00'),status:'rejected'}])});
+  assert.equal(conflict.notify.state,'unknown');assert.equal(conflict.notify.conflict,true);
+  const blank=deriveCoreInputs({code:'600000',role:'edit',today:'2026-12-19',pickReviewPayload:
+    {result:{day:'2026-12-12',status:'ready',rows:[{code:'600000',freezeHash:' ',
+      windows:[{days:5,status:'observed',change:1}]}]}}});
+  assert.equal(blank.reviewEvidence,null);
+  const winConflict=deriveCoreInputs({code:'600000',role:'edit',today:'2026-12-19',pickReviewPayload:
+    {result:{day:'2026-12-12',status:'ready',rows:[{code:'600000',freezeHash:'abc',
+      windows:[{days:5,status:'observed',change:1},{window:'T+5',status:'observed',change:0}]}]}}});
+  assert.equal(winConflict.reviewEvidence,null);
+  assert.ok(winConflict.skipped.includes('review:window-conflict-same-days'));
+  const cross=deriveCoreInputs({code:'600000',role:'edit',holdingsPayload:{
+    items:[{code:'600000',qty:1,accountId:'u2'}],account:'u1',valuationStatus:'ok',
+    summary:{},cfg:{},brokerVerified:true,canTrade:true}});
+  assert.equal(cross.declaredAccount,null);
+  const mock=deriveCoreInputs({code:'600000',role:'edit',holdingsPayload:{
+    items:[{code:'600000',qty:1}],valuationStatus:'ok',summary:{},cfg:{},
+    brokerVerified:true,canTrade:true,source:'mock'}});
+  assert.equal(mock.declaredAccount,null);
+});

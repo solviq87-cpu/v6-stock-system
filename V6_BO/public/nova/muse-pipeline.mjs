@@ -429,7 +429,17 @@ export function runPipeline(input={},opts={}){
   // ---- 6 通知回执（只判状态机，不实发） ----
   {
     const trace=[];const reasons=[];
-    if(input.notify){
+    if(input.notify&&typeof input.notify.state==='string'){
+      // 第二十轮：真实回执状态原样判定，受理不等于实收，不伪造迁移。
+      const st=input.notify.state;
+      if(st==='rejected')reasons.push('receipt-rejected:回执明确拒绝');
+      else if(st==='accepted')reasons.push('receipt-accepted-not-confirmed:网关受理不等于实收');
+      else if(st!=='confirmed')reasons.push('receipt-'+st+':回执未决不记成功');
+      stages.notify=stage('notify',st==='confirmed'?'ok':st==='rejected'?'blocked':'unknown',reasons,
+        {receipt:{state:st,at:input.notify.at??null,channel:input.notify.channel??null,
+          source:input.notify.source??null,conflict:!!input.notify.conflict},
+         note:'本股真实回执判定，受理不等于实收'},trace);
+    }else if(input.notify){
       const t=receiptTransition(input.notify.current,input.notify.next);
       trace.push('takeover-02:receiptTransition');
       if(!t.ok)reasons.push('receipt-illegal-transition');

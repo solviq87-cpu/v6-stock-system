@@ -4,11 +4,14 @@ import {runPipeline} from './muse-pipeline.mjs';
 import {payloadRejection} from './muse-wiring-state.mjs';
 import {fourteenView, strategy36View, paperView} from './muse-wiring-batch10.mjs';
 import {hitReasons} from './muse-wiring-stock.mjs';
+import {pushLogView} from './muse-wiring-batch16.mjs';
+import {reviewView} from './muse-wiring-batch14.mjs';
+import {holdingsView} from './muse-wiring-batch15.mjs';
 
 const INPUTS = [
   'patterns', 'fourteen', 'rules36', 'pools', 'bars', 'ledgerA', 'ledgerB',
-  'positions', 'account', 'order', 'radar', 'series', 'notify',
-  'reviewPrices', 'role', 'minutes'
+  'positions', 'account', 'declaredAccount', 'order', 'radar', 'series', 'notify',
+  'reviewEvidence', 'role', 'minutes'
 ];
 
 // 第十七轮：只用候选页已取的真实回包组装核心链输入，不造数。
@@ -23,6 +26,13 @@ const INPUTS = [
 // （paperView ready 才纳入，两侧独立提取不互补，account 不造 verified）；
 // 雷达接已取 /api/state 的 opportunityRadar.items（仅本股带时点事件，
 // 无本股事件不冒充 radar ok）。
+// 第二十轮：通知接 /api/push-log 本股最新带时点回执（受理≠实收，
+// 不伪造状态迁移）；复盘接 /api/decision-center/pick-review 本股行
+// （须 freezeHash 关联冻结信号，windows 为同一入选相关观察，只取
+// 最长已观察窗作 reviewEvidence，不算命中率、不造价格序列）；
+// 账户接 /api/holdings 申报持仓（与模拟双账分开，绝不替代 paper
+// account，brokerVerified 非 true 不判可交易）。三路均为编辑路由，
+// role 非 edit 不接。
 // 数值时点只认毫秒 epoch(>=1e12),秒级不猜单位判缺失
 const epochMs = v => (Number.isFinite(v) && v >= 1e12) ? v
   : (typeof v === 'string' && v.includes('T') && Number.isFinite(Date.parse(v)) ? Date.parse(v) : null);
@@ -49,7 +59,8 @@ function ledgerSide(acct) {
 export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klinePeriod,
   analyzePayload, analyzeCode, matchesPayload,
   strategy36Payload, strategy36Code, strategy36Date,
-  paperPayload, ledgerPayload, statePayload } = {}) {
+  paperPayload, ledgerPayload, statePayload,
+  pushLogPayload, pickReviewPayload, holdingsPayload, role, today } = {}) {
   const pools = {};
   const wired = [];
   const skipped = [];
@@ -201,8 +212,98 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
     } else skipped.push('radar:no-own-timed-event-not-ok');
   }
 
+  let notify = null;
+  if (role !== 'edit') skipped.push('notify:push-log-edit-role-required');
+  else if (!pushLogPayload) skipped.push('notify:push-log-unqueried');
+  else {
+    const view = pushLogView(pushLogPayload, { role });
+    if (view.state !== 'ready') skipped.push(`notify:push-log-state-${view.state}`);
+    else {
+      const ownAll = view.rows.filter(r => r.codeText === code)
+        .map(r => ({ ...r, at: /^\d{13}$/.test(r.ts) ? Number(r.ts) : epochMs(r.ts) }))
+        .filter(r => r.at != null);
+      // 旧回执不冒充当前通知：只认 today（上海日）当天的回执，
+      // today 缺失不接（无从判新旧）。
+      const own = /^\d{4}-\d{2}-\d{2}$/.test(today ?? '')
+        ? ownAll.filter(r => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date(r.at)) === today)
+        : [];
+      if (!own.length) skipped.push(ownAll.length ? 'notify:stale-receipt-not-today' : 'notify:no-own-timed-receipt-not-sent');
+      else {
+        const latestAt = Math.max(...own.map(r => r.at));
+        const latest = own.filter(r => r.at === latestAt);
+        const states = [...new Set(latest.map(r => r.state))];
+        notify = { code, state: states.length === 1 ? states[0] : 'unknown',
+          conflict: states.length > 1, at: latestAt,
+          channel: latest[0].channel, source: '/api/push-log',
+          ownCount: own.length };
+        wired.push(`notify:本股回执${notify.state}${notify.conflict ? '(同刻冲突)' : ''}(/api/push-log,受理不等于实收)`);
+      }
+    }
+  }
+
+  let reviewEvidence = null, review = null;
+  if (role !== 'edit') skipped.push('review:pick-review-edit-role-required');
+  else if (!pickReviewPayload) skipped.push('review:pick-review-unqueried');
+  else {
+    const view = reviewView(pickReviewPayload);
+    const row = view.state === 'ready' ? view.rows.find(r => r.code === code) : null;
+    if (!row) skipped.push(`review:pick-review-state-${view.state}-or-no-own-row`);
+    else if (!row.freezeHash || row.freezeHash.trim() === '' || row.freezeHash.trim() === '—') skipped.push('review:no-freezeHash-not-linked');
+    else if (!/^\d{4}-\d{2}-\d{2}$/.test(view.day)) skipped.push('review:signal-day-missing');
+    else if (/^\d{4}-\d{2}-\d{2}$/.test(today ?? '') && view.day > today) skipped.push('review:signal-day-future');
+    else {
+      const observed = [...row.windows.observed, ...row.windows.zeroChange]
+        .map(w => {
+          const raw = w?.days ?? w?.window ?? w?.horizon;
+          const days = Number.isSafeInteger(raw) ? raw
+            : (typeof raw === 'string' && /^T\+(\d+)$/i.test(raw.trim()) ? Number(raw.trim().slice(2)) : null);
+          return { days, change: Number.isFinite(w?.change) ? w.change : null };
+        })
+        .filter(w => w.days > 0 && w.change != null)
+        .sort((a, b) => b.days - a.days);
+      if (!observed.length) skipped.push('review:no-observed-window-with-days');
+      else if (new Set(observed.filter(w => w.days === observed[0].days).map(w => w.change)).size > 1)
+        skipped.push('review:window-conflict-same-days');
+      else {
+        reviewEvidence = { code, signalDate: view.day, window: observed[0].days,
+          returnPct: observed[0].change, freezeHash: row.freezeHash,
+          source: '/api/decision-center/pick-review' };
+        review = { day: view.day, freezeHash: row.freezeHash,
+          observedWindows: observed.length,
+          notDue: row.windows.notDue.length, unvaluable: row.windows.unvaluable.length };
+        wired.push(`review:T+${observed[0].days}已观察${observed[0].change}%(/api/decision-center/pick-review,单入选不算命中率)`);
+      }
+    }
+  }
+
+  let declaredAccount = null;
+  if (role !== 'edit') skipped.push('declaredAccount:holdings-edit-role-required');
+  else if (!holdingsPayload) skipped.push('declaredAccount:holdings-unqueried');
+  else {
+    const view = holdingsView(holdingsPayload);
+    const itemAccts = [...new Set((Array.isArray(holdingsPayload.items) ? holdingsPayload.items : [])
+      .map(r => r?.accountId).filter(v => v != null && v !== '').map(String))];
+    const acctCross = itemAccts.length > 1 ||
+      (holdingsPayload.account != null && itemAccts.length === 1 && itemAccts[0] !== String(holdingsPayload.account));
+    const simSource = typeof holdingsPayload.source === 'string' &&
+      /mock|simulat|demo|fixture/i.test(holdingsPayload.source);
+    if (view.state !== 'ready') skipped.push(`declaredAccount:holdings-state-${view.state}`);
+    else if (acctCross) skipped.push('declaredAccount:holdings-account-cross');
+    else if (simSource) skipped.push('declaredAccount:holdings-simulated-source');
+    else {
+      const own = view.rows.find(r => r.code === code) || null;
+      declaredAccount = { source: '/api/holdings', held: !!own,
+        qtyText: own?.qtyText ?? null, valuationStatus: holdingsPayload.valuationStatus ?? null,
+        brokerVerified: holdingsPayload.brokerVerified === true,
+        canTrade: holdingsPayload.brokerVerified === true && holdingsPayload.canTrade === true,
+        holdingsCount: view.count };
+      wired.push(`declaredAccount:申报持仓${view.count}行本股${own ? '持有' : '未持有'}(/api/holdings,与模拟双账分开${declaredAccount.brokerVerified ? '' : ',未核验不可交易'})`);
+    }
+  }
+
   return { pools: poolCount ? pools : null, bars, fourteen, patterns,
-    rules36, ledgerA, ledgerB, positions, account, radar, wired, skipped };
+    rules36, ledgerA, ledgerB, positions, account, radar, notify,
+    reviewEvidence, review, declaredAccount, wired, skipped };
 }
 
 export function coreChainSummary(r) {
@@ -239,11 +340,13 @@ export async function runCoreChain({
   radar,
   series,
   notify,
-  reviewPrices
+  reviewPrices,
+  reviewEvidence,
+  declaredAccount
 }) {
   const values = {
     patterns, fourteen, rules36, pools, bars, ledgerA, ledgerB, positions,
-    account, order, radar, series, notify, reviewPrices, role, minutes
+    account, declaredAccount, order, radar, series, notify, reviewEvidence, role, minutes
   };
   const missingInputs = INPUTS.filter(k => values[k] == null);
   missingInputs.push('single-source-no-backup');
@@ -314,7 +417,9 @@ export async function runCoreChain({
     account,
     order,
     notify,
-    reviewPrices
+    reviewPrices,
+    reviewEvidence,
+    declaredAccount
   });
   const age = now - at;
   const result = {
