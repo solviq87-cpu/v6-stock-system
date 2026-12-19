@@ -186,7 +186,10 @@ export function snapshotExpanded(value,
   }
 }
 
-export function planWrite({ route, role, body } = {}) {
+export function planWrite(input = {}) {
+  const { route: routeIn, role, body } =
+    input && typeof input === 'object' ? input : {}; // batch79: null 不抛错
+  let route = routeIn;
   // batch26b：route 单次字符串快照，String 对象/toString 翻转不让
   // 规格判定与后续 route=== 守卫（receiver-read/paper 归属）分叉。
   // batch28b：数组/toString 对象不强转放行（permissionFor 严格口径

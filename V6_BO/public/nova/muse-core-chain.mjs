@@ -447,6 +447,7 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
 }
 
 export function coreChainSummary(r) {
+  if (!r || typeof r !== 'object') r = {}; // batch79: null 此前抛错
   const q = r.quote;
   const quote = q
     ? `行情价:${q.price ?? '缺失'} 日期时间:${q.date ?? '-'} ${q.time ?? '-'}`

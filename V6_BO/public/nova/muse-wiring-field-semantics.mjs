@@ -154,6 +154,7 @@ function freshnessFor(spec, tail) {
 }
 
 export function fieldSemantic(spec = {}) {
+  spec = spec && typeof spec === 'object' ? spec : {}; // batch79: null spec 不抛错
   const method = String(spec.method || 'GET').toUpperCase();
   const route = spec.route || spec.pathRoute || '';
   const path = spec.path || spec.field || '';
@@ -253,10 +254,11 @@ export function validateFieldValue(spec, value, ctx = {}) {
     else if (value < 0 && !/profit/.test(tail)) issues.push('计数/版本不得为负');
   } else if (t === 'symbol' || tail === 'code') {
     if (!/^\d{6}$/.test(String(value)) || typeof value !== 'string') issues.push('应为六位数字字符串代码');
-  } else if (t.includes('price')) {
+  } else if (t.includes('price') || tail === 'price') { // batch79: 无注册表类型时 price 负/零此前 ok
     if (!fin(value) || value <= 0) issues.push('价格应为正数，缺价应为 null');
-  } else if (t.includes('percentage points') || tail === 'preRate' || tail === 'upRatio' || tail.endsWith('Pct')) {
+  } else if (t.includes('percentage points') || tail === 'preRate' || tail === 'upRatio' || tail === 'pct' || tail.endsWith('Pct')) {
     if (!fin(value)) issues.push('百分比应为有限数');
+    else if (tail === 'pct' && Math.abs(value) > 35) issues.push('单日涨跌幅超出 ±35% 合理域'); // batch79: pct=999 此前 ok
     else if ((tail === 'preRate' || tail === 'upRatio' || tail === 'positionPct') && (value < 0 || value > 100))
       issues.push('占比应在 0–100');
     else if (value < -100 || value > 1000) issues.push('百分比超出合理值域');
@@ -265,8 +267,11 @@ export function validateFieldValue(spec, value, ctx = {}) {
     else if (value < 0 && tail !== 'profit') issues.push('金额不得为负');
   } else if (t.includes('YYYYMMDD') || tail === 'snapshotDay' || tail === 'nextEnd') {
     if (value !== '' && !isDay8(value)) issues.push('应为合法 YYYYMMDD 日期');
-  } else if (t.includes('YYYY-MM-DD') || t === 'date string' || t === 'last bar date') {
-    if (!isDay10(value) && !isDay8(value)) issues.push('应为合法日期');
+  } else if (tail === 'volume') { // batch79: volume 负数此前 ok
+    if (!fin(value) || value < 0) issues.push('成交量应为非负有限数');
+  } else if (t.includes('YYYY-MM-DD') || t === 'date string' || t === 'last bar date' ||
+             ['date', 'day', 'tradeDate'].includes(tail)) { // batch79: 2026-02-30 此前 ok
+    if (value !== '' && !isDay10(value) && !isDay8(value)) issues.push('应为合法日期');
   } else if (t.includes('epoch ms') || ['generatedAt', 'observedAt', 'at'].includes(tail)) {
     if (!fin(value) || value <= 0) issues.push('应为 epoch ms 正数');
   } else if (t === 'seconds' || tail === 'expiresIn' || tail === 'resendAfter') {
@@ -278,7 +283,7 @@ export function validateFieldValue(spec, value, ctx = {}) {
   } else if (t.includes('masked')) {
     if (typeof value !== 'string' || !value.includes('*')) issues.push('应为脱敏字符串（含 *），原值不得展示');
   } else if (['candidate', 'holding', 'signal', 'observation', 'window', 'delivery'].includes(t) ||
-             spec.path?.endsWith('[]')) {
+             spec?.path?.endsWith('[]')) {
     if (!Array.isArray(value) && typeof value !== 'object') issues.push('应为数组/对象行');
   } else if (t.includes('object') || t.includes('preferences') || t.includes('settings') || t.includes('ranges')) {
     if (typeof value !== 'object' || Array.isArray(value)) issues.push('应为对象');
@@ -361,8 +366,20 @@ export function validateFieldValues(spec, values, ctx = {}) {
 // snapshotRetained 已证明同日不阻断（reasons 记 retained-same-day）；无参考日无法证明同日按旧日降级。
 export function payloadTerminalState(payload, ctx = {}) {
   ctx = ctx && typeof ctx === 'object' ? ctx : {};
-  const body = payload && typeof payload === 'object' ? payload : {};
+  // batch79: null/标量/数组载荷此前 state=ok success=true 假成功
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload))
+    return { state: 'missing', success: false, degraded: true, reasons: ['payload-missing'] };
+  const body = payload;
   const reasons = [];
+  // batch79: generatedAt 垃圾/未来时点此前终态 ok
+  let generatedBad = false;
+  if (body.generatedAt != null && body.generatedAt !== '') {
+    const g = body.generatedAt;
+    const t = fin(g) ? g : typeof g === 'string' ? Date.parse(g) : NaN;
+    const now = fin(ctx.now) ? ctx.now : Date.now();
+    if (!Number.isFinite(t) || t <= 0) { generatedBad = true; reasons.push('generatedAt-invalid'); }
+    else if (t > now + 5 * 60000) { generatedBad = true; reasons.push('generatedAt-in-future'); }
+  }
   const normDay = v => {
     if (v === undefined || v === null || v === '') return undefined;
     const raw = String(v).trim();
@@ -386,7 +403,8 @@ export function payloadTerminalState(payload, ctx = {}) {
   }
   if (boardFallback) reasons.push('board-fallback');
   const state = locked ? 'locked' : freezeUnavailable ? 'freeze-unavailable'
-    : retainedStale ? 'snapshot-retained-stale' : boardFallback ? 'board-fallback' : 'ok';
+    : retainedStale ? 'snapshot-retained-stale' : boardFallback ? 'board-fallback'
+    : generatedBad ? 'invalid' : 'ok';
   const success = state === 'ok';
   return { state, success, degraded: !success, reasons };
 }
@@ -394,11 +412,19 @@ export function payloadTerminalState(payload, ctx = {}) {
 // 跨字段复核：count/items、totalScanned/totalStocks、preRate、totalBalance、positionPct、hasMore/cursor、pending/list
 export function validateFieldSet(payload = {}, specs = [], ctx = {}) {
   ctx = ctx && typeof ctx === 'object' ? ctx : {};
-  payload = payload && typeof payload === 'object' ? payload : {};
+  // batch79: payload=null/specs=null 此前整包 ok 或抛错
+  const payloadBad = payload === null ||
+    (payload != null && (typeof payload !== 'object' || Array.isArray(payload)));
+  const specsBad = !Array.isArray(specs);
+  if (specsBad) specs = [];
+  payload = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
   const byPath = new Map();
+  const headIssues = [];
+  if (payloadBad) headIssues.push({ rule: 'payload-present', detail: '载荷缺失/非对象，不报成功', fields: [] });
+  if (specsBad) headIssues.push({ rule: 'specs-array', detail: '字段规格非数组', fields: [] });
   const get = p => p.split('.').reduce((o, k) => (o == null ? undefined : o[k.replace(/\[\]$/, '')]), payload);
   for (const s of specs) byPath.set(s.path, get(s.path));
-  const issues = [];
+  const issues = [...headIssues];
   const rowsOf = (...ps) => { for (const p of ps) { const v = get(p); if (Array.isArray(v)) return v; } return null; };
   const count = get('count'), rows = rowsOf('items', 'candidates', 'log');
   if (fin(count) && rows && count !== rows.length && !ctx.paged)
@@ -521,7 +547,7 @@ export function semanticFieldView(payload, specs, ctx = {}, getPathFn) {
 }
 
 export function fieldSemanticSummary(specs = []) {
-  const metas = specs.map(fieldSemantic);
+  const metas = (Array.isArray(specs) ? specs : []).map(fieldSemantic); // batch79: null 不抛错
   return {
     total: metas.length,
     registryTyped: metas.filter(m => m.typeSource === 'registry').length,

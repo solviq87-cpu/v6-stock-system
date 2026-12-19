@@ -92,7 +92,22 @@ const readField = (payload, name) => {
   return String(name).includes("[]") ? values : values[0];
 };
 
-export function createRegistry({ cards = [], fields = [] } = {}) {
+export function createRegistry(input = {}) {
+  // batch79: null 入参抛错、重复 card/field id 双计 stats/search
+  const { cards: rawCards = [], fields: rawFields = [] } =
+    input && typeof input === 'object' ? input : {};
+  const dedupeById = (list) => {
+    const seen = new Set(); const out = [];
+    for (const item of Array.isArray(list) ? list : []) {
+      if (!item || typeof item !== 'object') continue;
+      const id = item.id == null ? null : String(item.id);
+      if (id != null) { if (seen.has(id)) continue; seen.add(id); }
+      out.push(item);
+    }
+    return out;
+  };
+  const cards = dedupeById(rawCards);
+  const fields = dedupeById(rawFields);
   const normalizedFields = freeze(fields.map(item => {
     const route = fieldRoute(item);
     return {

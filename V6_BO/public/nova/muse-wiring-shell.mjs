@@ -1,5 +1,5 @@
 import { registry } from "./muse-wiring-registry.mjs";
-import { payloadRejection, simulatedMarker, rowRejection } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker, rowRejection, todayShanghai } from './muse-wiring-state.mjs';
 import {
   POOLS22,
   PATTERNS6,
@@ -305,8 +305,27 @@ function poolResult(def, state, label, rows, extra = {}) {
   // batch23 H6：所有池分支（ranked/focused/limits/shortline/route/state/
   // 收盘档案）统一在此过滤拒绝/模拟行，不再直读透传；全坏不 ready 不计 0。
   if (Array.isArray(rows) && (state === 'ready' || state === 'empty')) {
-    const good = rows.filter((r) =>
-      !(r && typeof r === 'object' && (simulatedMarker(r) || rowRejection(r))));
+    // batch79: 池行代码非六位/日期在未来/同股重复此前 ready 且
+    // count 虚增;中央过滤同口径(无 code 行保留,板块 BK 代码保留)
+    const seenCode = new Set();
+    const good = rows.filter((r) => {
+      if (r && typeof r === 'object' && (simulatedMarker(r) || rowRejection(r)))
+        return false;
+      if (!r || typeof r !== 'object') return false;
+      if (r.code != null) {
+        const c = String(r.code);
+        if (!/^\d{6}$/.test(c) && !/^BK\d{4}$/i.test(c)) return false;
+        if (seenCode.has(c)) return false;
+        seenCode.add(c);
+      }
+      const rd = r.date ?? r.tradeDate ?? r.day;
+      if (rd != null && rd !== '') {
+        const d = String(rd).replaceAll('-', '').slice(0, 8);
+        if (!/^\d{8}$/.test(d) || d > todayShanghai().replaceAll('-', ''))
+          return false;
+      }
+      return true;
+    });
     if (rows.length && !good.length)
       return { id: def.id, pool: def.pool, source: def.source, state: 'error',
         label: '行数据拒绝（不计0）', rows: null, count: null, ...extra };
@@ -319,6 +338,9 @@ function poolResult(def, state, label, rows, extra = {}) {
     rows: okRows, count: okRows ? okRows.length : null, ...extra };
 }
 export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
+  // batch79: null 入参此前抛错
+  if (!payloadByRoute || typeof payloadByRoute !== 'object') payloadByRoute = {};
+  if (!opts || typeof opts !== 'object') opts = {};
   const rawState = payloadByRoute["/api/state"] ?? null;
   const stateSim = simulatedMarker(rawState);
   const stateBad = unavailable(rawState);
@@ -454,6 +476,7 @@ const patternField = row =>
     .join(" ");
 
 export function evidenceBoard(payloadByRoute = {}, role = 'view') {
+  if (!payloadByRoute || typeof payloadByRoute !== 'object') payloadByRoute = {};
   const matchesRoute = "/api/v6/matches";
   const strategyRoute = "/api/research/strategy36";
   const matchesPayload = hasOwn(payloadByRoute, matchesRoute)
@@ -486,7 +509,13 @@ export function evidenceBoard(payloadByRoute = {}, role = 'view') {
     const name = itemName(patternItem);
     const rows = matchesAllowed
       ? stripSensitive(matchRows.filter(row => patternHit(row, name) &&
-          !simulatedMarker(row))) : [];
+          !simulatedMarker(row) &&
+          // batch79: 代码非六位/日期在未来的形态行此前 ok 计命中
+          (row.code == null || /^\d{6}$/.test(String(row.code))) &&
+          (() => { const rd = row.date ?? row.tradeDate ?? row.day;
+            if (rd == null || rd === '') return true;
+            const d = String(rd).replaceAll('-', '').slice(0, 8);
+            return /^\d{8}$/.test(d) && d <= todayShanghai().replaceAll('-', ''); })())) : [];
     const state = !matchesAllowed ? "forbidden" : matchesSim ? "simulated" : matchesBad ? "error" : rows.length ? classifyPayload(rows) : "missing";
 
     return {
@@ -528,16 +557,10 @@ export function confirmWrite(cardId, action) {
   };
 }
 
-export function listView(
-  rows,
-  {
-    query = "",
-    sortKey = null,
-    dir = "asc",
-    page = 1,
-    size = 20
-  } = {}
-) {
+export function listView(rows, opts = {}) {
+  // batch79: opts=null 此前解构抛错
+  const { query = "", sortKey = null, dir = "asc", page = 1, size = 20 } =
+    opts && typeof opts === 'object' ? opts : {};
   const source = Array.isArray(rows) ? rows : [];
   if (simulatedMarker(source))
     return { rows: [], total: 0, page: 1, pages: 0, state: "simulated" };
@@ -548,7 +571,7 @@ export function listView(
   const result = paginate(sorted, page, size);
 
   if (Array.isArray(result)) {
-    const safeSize = Math.max(1, Number(size) || 20);
+    const safeSize = Number(size) > 0 ? Math.trunc(Number(size)) : 20; // batch79
     const safePage = Math.max(1, Number(page) || 1);
 
     return {
@@ -570,7 +593,7 @@ export function listView(
     pages: Number(
       result?.pages ??
         result?.totalPages ??
-        Math.ceil(sorted.length / Math.max(1, Number(size) || 20))
+        Math.ceil(sorted.length / (Number(size) > 0 ? Math.trunc(Number(size)) : 20))
     )
   };
 }

@@ -331,7 +331,9 @@ export function paginate(rows, page = 1, size = 20) {
   if (!Array.isArray(rows)) return [];
 
   const safePage = Math.max(1, Math.trunc(Number(page)) || 1);
-  const safeSize = Math.max(1, Math.trunc(Number(size)) || 20);
+  // batch79: size 负数此前钳成 1 导致页数虚增,非正回落默认 20
+  const rawSize = Math.trunc(Number(size));
+  const safeSize = rawSize > 0 ? rawSize : 20;
   const start = (safePage - 1) * safeSize;
 
   return rows.slice(start, start + safeSize);

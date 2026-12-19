@@ -122,8 +122,11 @@ export function recheckFourteen(payload, expect = {}) {
   issues.push(...structural);
   for (const it of items) for (const s of it.issues) issues.push(`item-${it.i ?? '?'}:${s}`);
 
-  const hit = items.filter(x => x.recomputed === 'hit').length;
-  const miss = items.filter(x => x.recomputed === 'miss').length;
+  // batch79: 结构性 invalid(i/name 重复等)此前 judged/hit 仍计 14,
+  // 与 invalid 状态自相矛盾,下游按 hit 数会误判全命中
+  const structuralBad = structural.length > 0;
+  const hit = structuralBad ? 0 : items.filter(x => x.recomputed === 'hit').length;
+  const miss = structuralBad ? 0 : items.filter(x => x.recomputed === 'miss').length;
   const unknown = items.length - hit - miss;
   const status = structural.length ? 'invalid'
     : unknown > 0 ? 'partial' : 'ok';

@@ -36,6 +36,14 @@ const ENVELOPE_TYPES = {
 const COLLECTION_KEYS = ['items', 'rows', 'list', 'results', 'holdings', 'positions',
   'devices', 'pending', 'alerts', 'watchlist', 'members', 'bars'];
 const DATE_KEYS = ['at', 'timestamp', 'generatedat', 'tradedate', 'date', 'asof', 'updatedat', 'createdat'];
+// batch79: 生成/更新时点在未来(超5分钟时钟偏差)此前信封 ok;
+// 业务日期(tradedate/date/asof)归各业务板判定,不在此误杀。
+const GEN_TIME_KEYS = ['generatedat', 'updatedat', 'createdat', 'timestamp'];
+const isFutureGenTime = (nk, v) => {
+  if (!GEN_TIME_KEYS.includes(nk) || typeof v !== 'string' || v === '') return false;
+  const t = Date.parse(v.includes('T') || v.includes(' ') ? v : v + 'T00:00:00+08:00');
+  return Number.isFinite(t) && t > Date.now() + 5 * 60000;
+};
 const WRAPPER_KEYS = ['data', 'result', 'meta'];
 
 function wrapperNodes(payload, depth = 0, out = []) {
@@ -125,6 +133,8 @@ export function validateEnvelope(payload, { kind = 'any', structuralOnly = false
     if (DATE_KEYS.includes(nk) && v != null &&
         (typeof v !== 'string' || (v !== '' && !isStrictDateString(v))))
       return { ok: false, state: 'invalid', reason: `信封字段 ${k} 不是严格日期` };
+    if (isFutureGenTime(nk, v))
+      return { ok: false, state: 'invalid', reason: `信封字段 ${k} 时点在未来` };
     if (nk === 'error' && v != null && typeof v !== 'string' && !isPlain(v) && v !== false && v !== 0)
       return { ok: false, state: 'invalid', reason: '信封字段 error 类型非法' };
   }
@@ -189,6 +199,9 @@ export function validateEnvelope(payload, { kind = 'any', structuralOnly = false
           if (DATE_KEYS.includes(nk) && v != null &&
               (typeof v !== 'string' || (v !== '' && !isStrictDateString(v)))) {
             bad = `信封字段 ${k} 不是严格日期`; return;
+          }
+          if (!inRow && isFutureGenTime(nk, v)) {
+            bad = `信封字段 ${k} 时点在未来`; return;
           }
           if (['total','count','revision'].includes(nk) && v != null &&
               (!Number.isSafeInteger(v) || v < 0)) {

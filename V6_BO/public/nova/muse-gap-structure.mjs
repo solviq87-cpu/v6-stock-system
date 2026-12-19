@@ -38,6 +38,13 @@ export function computeGapStructure(bars,code,expectedDate){
       return base('invalid',code);
     if(prev!==null&&b.high/b.low>2) // batch78: 日内高低比物理不可能
       return base('invalid',code);
+    // batch79: amount 负/零量有额/均价股手双单位均出高低外此前 ok
+    if(b.amount!=null&&(!(typeof b.amount==='number'&&Number.isFinite(b.amount))||
+       b.amount<0||(b.amount>0&&b.volume===0)||
+       (b.amount>0&&b.volume>0&&
+        !((b.amount/b.volume>=b.low*0.99&&b.amount/b.volume<=b.high*1.01)||
+          (b.amount/b.volume/100>=b.low*0.99&&b.amount/b.volume/100<=b.high*1.01)))))
+      return base('invalid',code);
     prev=b.date;
   }
   const last=bars[bars.length-1],n=bars.length;

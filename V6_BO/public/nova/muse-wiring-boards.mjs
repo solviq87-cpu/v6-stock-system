@@ -125,15 +125,31 @@ export function boardFromRoutes(defs, payloadByRoute, role = 'view') {
       state = 'missing';
     }
 
+    // batch79: 行代码非六位/行日期在未来此前整板 ok 透传
+    const rawRows = ['ok', 'empty', 'partial', 'closed'].includes(state)
+      ? safeExtractRows(payload) : [];
+    const goodRows = rawRows.filter((r) => {
+      if (simulatedMarker(r) || rowRejection(r)) return false;
+      if (!r || typeof r !== 'object') return false;
+      if (r.code != null && !/^\d{6}$/.test(String(r.code)) &&
+          !/^BK\d{4}$/i.test(String(r.code))) return false;
+      const rd = r.date ?? r.tradeDate ?? r.day;
+      if (rd != null && rd !== '') {
+        const d = String(rd).replaceAll('-', '').slice(0, 8);
+        if (!/^\d{8}$/.test(d) || d > todayShanghai().replaceAll('-', ''))
+          return false;
+      }
+      return true;
+    });
+    if (state === 'ok' && rawRows.length && goodRows.length < rawRows.length)
+      state = goodRows.length ? 'partial' : 'error';
     return [{
       key: item.key ?? null,
       label: item.label ?? null,
       route,
       state,
       stateText: stateTextFor(state),
-      rows: ['ok', 'empty', 'partial', 'closed'].includes(state)
-        ? stripSensitive(safeExtractRows(payload)
-            .filter((r) => !simulatedMarker(r) && !rowRejection(r))) : [],
+      rows: stripSensitive(goodRows),
       note: state === 'missing'
         ? MISSING_NOTE
         : item.readOnly
@@ -311,7 +327,10 @@ export function marketOverview(statePayload, digestPayload) {
     (state.sessionRole ?? dashboard.sessionRole ?? digest.sessionRole) != null;
   const emptyBusiness = !clear && !hasBusiness;
   const rowBad = indices.length > 0 && goodIndices.length === 0;
-  const partialRows = goodIndices.length > 0 && goodIndices.length < indices.length;
+  const partialRows = (goodIndices.length > 0 && goodIndices.length < indices.length) ||
+    // batch79: 指数数组明确为空仅剩 mood 此前整板 ok
+    (Array.isArray(dashboard.indices) && dashboard.indices.length === 0 &&
+     !Array.isArray(digest.indices));
   const clearAll = clear || dateStale || rowBad || emptyBusiness;
   return {
     state: sim ? 'simulated' : (bad || envBad || rowBad) ? 'error'
@@ -343,7 +362,8 @@ export function analyzeView(payload, expect = {}) {
   const priceBad = value.price == null ||
     (typeof value.price !== 'number' || !Number.isFinite(value.price) || value.price <= 0);
   const pctBad = value.pct != null &&
-    (typeof value.pct !== 'number' || !Number.isFinite(value.pct));
+    (typeof value.pct !== 'number' || !Number.isFinite(value.pct) ||
+     Math.abs(value.pct) > 35); // batch79: pct=999 此前 ok
   const dateBad = value.asOf != null &&
     (typeof value.asOf !== 'string' || !isStrictDateString(value.asOf));
   // batch22 H7：asOf 未来/过旧不 ok（期望日已知时以期望日为参照）

@@ -1,5 +1,5 @@
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
-import { payloadRejection, simulatedMarker, rowRejection } from './muse-wiring-state.mjs';
+import { payloadRejection, simulatedMarker, rowRejection, todayShanghai } from './muse-wiring-state.mjs';
 export function readArrayField(payload, path) {
   if (typeof path !== "string" || !path.trim()) return undefined;
 
@@ -58,6 +58,11 @@ export function aggregateKline(rows, period) {
         // batch78: 负/非有限成交额、零额有量此前原样聚合暴露
         (row.amount!=null&&(!Number.isFinite(row.amount)||row.amount<0)) ||
         (row.amount===0&&Number.isFinite(row.volume)&&row.volume>0) ||
+        // batch79: 未来日期行、零量有额此前原样聚合(日期兼容
+        // YYYYMMDD;amount 单位未定不在聚合层判均价)
+        String(row.date).replaceAll('-','').slice(0,8) >
+          todayShanghai().replaceAll('-','') ||
+        (Number.isFinite(row.amount)&&row.amount>0&&row.volume===0) ||
         (rowCode!=null&&!/^\d{6}$/.test(String(rowCode))) ||
         (rowCode!=null&&aggCode!=null&&String(rowCode)!==aggCode)) {
       skipped++;
