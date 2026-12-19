@@ -352,7 +352,9 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
         return poolResult(def, "stale", "收盘档案日期不一致（不计0）", null, { tradeDate: closeDay });
       if (!rowsFrom(close).length && !Array.isArray(close?.rows) && !Array.isArray(close?.items) && !Array.isArray(close?.candidates))
         return poolResult(def, "missing", "收盘档案缺档（不计0）", null);
-      const rows = rowsFrom(close);
+      // 并行线E：candidates 也是行载体，extractRows 不认该键时不得误报空池
+      let rows = rowsFrom(close);
+      if (!rows.length && Array.isArray(close?.candidates)) rows = close.candidates.filter(r => r && typeof r === 'object' && !Array.isArray(r));
       return poolResult(def, rows.length ? "ready" : "empty",
         rows.length ? "正常（收盘档案）" : "真实空池（收盘档案）", rows,
         { tradeDate: close?.tradeDate ?? state?.closeSession?.tradeDate ?? null });
@@ -364,8 +366,11 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
       if (simulatedMarker(payload)) return simResult(def);
       if (payload?.locked === true) return poolResult(def, "locked", "已锁定（非空池）", null);
       if (unavailable(payload)) return poolResult(def, "missing", "缺档/未就绪 freezeUnavailable（不计0）", null);
-      const rows = def.id === "shortline" && Array.isArray(payload?.candidates)
-        ? payload.candidates : rowsFrom(payload);
+      // 并行线E：全部 route 池认 candidates（原仅 shortline 特判，
+      // quant/matches 等仅 candidates 回包被误报真实空池）
+      let rows = rowsFrom(payload);
+      if (!rows.length && Array.isArray(payload?.candidates))
+        rows = payload.candidates.filter(r => r && typeof r === 'object' && !Array.isArray(r));
       const tradeDate = payload?.snapshotDay ?? payload?.day ?? payload?.tradeDate ?? null;
       const payloadClockDay = payload?.marketClock?.day ?? null;
       if (dayContradiction || (payloadClockDay && payload?.snapshotDay &&
@@ -395,24 +400,46 @@ export function poolBoard(payloadByRoute = {}, role = null, opts = {}) {
     if (def.kind === "ranked" || def.kind === "focused") {
       const dash = state.dashboard;
       let rows = Array.isArray(dash?.rows) ? dash.rows : null;
-      if (def.kind === "ranked" && !rows && (dash?.pool != null || state.pool != null)) rows = rowsFrom(dash?.pool ?? state.pool);
-      if (!rows) return poolResult(def, "missing", "缺档（dashboard.rows/pool 均无）", null);
+      if (def.kind === "ranked" && !rows && (dash?.pool != null || state.pool != null)) {
+        const poolRaw = dash?.pool ?? state.pool;
+        rows = rowsFrom(poolRaw);
+        if (!rows.length && Array.isArray(poolRaw?.candidates)) rows = poolRaw.candidates.filter(r => r && typeof r === 'object' && !Array.isArray(r));
+        // pool 为 {count} 等无行数组结构不得误报真实空池
+        if (!rows.length && !Array.isArray(poolRaw) &&
+            !['rows','items','list','results','picks','stocks','alerts','records','candidates']
+              .some(k => Array.isArray(poolRaw?.[k])))
+          return poolResult(def, "missing", "缺档（dashboard.pool 无行数组，不计0）", null, { tradeDate: stateDay });
+      }
+      if (!rows) return poolResult(def, "missing", "缺档（dashboard.rows/pool 均无）", null, { tradeDate: stateDay });
       if (def.kind === "focused") rows = rows.filter(r => r?.focused === true);
-      return poolResult(def, rows.length ? "ready" : "empty", rows.length ? "正常" : "真实空池", rows);
+      return poolResult(def, rows.length ? "ready" : "empty", rows.length ? "正常" : "真实空池", rows, { tradeDate: stateDay });
     }
     if (def.kind === "limits") {
       const rows = state.ztReviewPool;
       if (!Array.isArray(rows)) return poolResult(def, "missing", "缺档（ztReviewPool 无）", null);
+      const metaDay = state.ztReviewPoolMeta?.tradeDate ?? null;
+      // 并行线E：涨停图谱池自带日期须与期望日一致，旧档不得 ready
+      if (expectDay && !metaDay)
+        return poolResult(def, "missing", "涨停图谱无池日期，期望日已知不判 ready（不计0）", null, { tradeDate: metaDay });
+      if (expectDay && metaDay && day10(metaDay) !== day10(expectDay))
+        return poolResult(def, "stale", "涨停图谱日期不一致（不计0）", null, { tradeDate: metaDay });
       return poolResult(def, rows.length ? "ready" : "empty", rows.length ? "正常" : "真实空池",
-        rows, { tradeDate: state.ztReviewPoolMeta?.tradeDate ?? null });
+        rows, { tradeDate: metaDay ?? stateDay });
     }
     const raw = state[def.key];
     if (raw == null) return poolResult(def, "missing", `缺档（state.${def.key} 无）`, null);
     if (simulatedMarker(raw)) return simResult(def);
     if (unavailable(raw)) return poolResult(def, "missing", "未就绪（不计0）", null);
     let rows = rowsFrom(raw);
+    if (!rows.length && Array.isArray(raw?.candidates)) rows = raw.candidates.filter(r => r && typeof r === 'object' && !Array.isArray(r));
+    // 并行线E：raw 为 {count:3}/原始值等无行数组结构不得误报真实空池，
+    // 仅识别到空行数组才 empty
+    if (!rows.length && !Array.isArray(raw) &&
+        !['rows','items','list','results','picks','stocks','alerts','records','candidates']
+          .some(k => Array.isArray(raw?.[k])))
+      return poolResult(def, "missing", `缺档（state.${def.key} 无行数组，不计0）`, null, { tradeDate: stateDay });
     if (def.filter) rows = rows.filter(def.filter);
-    return poolResult(def, rows.length ? "ready" : "empty", rows.length ? "正常" : "真实空池", rows);
+    return poolResult(def, rows.length ? "ready" : "empty", rows.length ? "正常" : "真实空池", rows, { tradeDate: stateDay });
   });
 }
 
