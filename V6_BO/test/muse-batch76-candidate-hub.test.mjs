@@ -9,7 +9,7 @@ const html = readFileSync(new URL('../public/nova/muse-candidate.html', import.m
 test('batch76 candidate wires batch72 hub into 423 validator', () => {
   assert.match(html, /from '\.\/muse-batch72-dispatch\.mjs'/);
   assert.match(html, /const hubRoute = batch72RouteFor\(id\)/);
-  assert.match(html, /dispatchBatch72\(id, payload\)/);
+  assert.match(html, /dispatchBatch72\(id, payload,\s*\{ now: ctx423\.now, tradeDay: ctx423\.tradeDay, roster: ctx423\.roster \}\)/);
   assert.match(html, /not-formally-accepted/);
   // 只展示状态/路由/验收，不把 hub 证据或载荷整包塞进页面
   assert.doesNotMatch(html, /JSON\.stringify\(hub/);

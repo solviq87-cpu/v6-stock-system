@@ -253,3 +253,120 @@ test('P3AHUB-7 P2-A §4:载荷 id 不一致拒绝 + /api/ 键歧义显式拒绝'
         { items: [{ code: '600000' }], count: 1 } } }).state,
       'rejected', '显式 payloadByRoute 不得被守卫误拒');
   });
+
+// 红队 P3-A 高：隔离环 role 入口门 + 串项守卫绕过（原反例复跑）。
+// 此前直调隔离环无角色即内部自建 edit 会话出 done/ok，hub 门可
+// 绕过；串项守卫只看顶层/一层包装，深层/data/别名键/原型链/
+// 数组·函数型容器可藏串项 id 与非 edit role。
+import { runP3aIdem, runP3aIdemAll }
+  from '../public/nova/muse-p3a-idem.mjs';
+import { runLockWriteLoop, runQueryRepeatLoop, runPoolContractLoop,
+  runSensitiveRetryLoop, runP3a77WriteLoop }
+  from '../public/nova/muse-p3a77-write-loop.mjs';
+import { runLockDryRun, runQueryIsolated, runPoolResponse,
+  runSensitiveGate, runP3a77Isolated }
+  from '../public/nova/muse-p3a-write-closeout.mjs';
+import { runP3aDryRun } from '../public/nova/muse-p3a-write-classify.mjs';
+import { runPoolContract, runPool35ContractAll }
+  from '../public/nova/muse-p3a-pool-contract.mjs';
+
+test('P3AHUB-8 隔离环直调 role 门:缺失/view/串项零done零ok', async () => {
+  const entries = [
+    () => runP3aIdem('FD163', 'ok'),
+    () => runP3aIdem('FD163', 'ok', { role: 'view' }),
+    () => runLockWriteLoop('FD086', 'ok'),
+    () => runLockWriteLoop('FD086', 'ok', { role: 'view' }),
+    () => runQueryRepeatLoop('FN055'),
+    () => runQueryRepeatLoop('FN055', { role: 'view' }),
+    () => runPoolContractLoop('FD187', 'ok'),
+    () => runSensitiveRetryLoop('FD264'),
+    () => runLockDryRun('FD086', 'ok'),
+    () => runQueryIsolated('FN055'),
+    () => runQueryIsolated('FN055', { role: 'view' }),
+    () => runPoolResponse('FD187'),
+    () => runSensitiveGate('FD264'),
+    () => runP3aDryRun('FD163', 'ok'),
+    () => runPoolContract('FD187', 'ok'),
+    // edit 但夹带串项 id / 冲突 role 同样拒绝
+    () => runP3aIdem('FD163', 'ok', { role: 'edit', id: 'FD999' }),
+    () => runLockWriteLoop('FD086', 'ok',
+      { role: 'edit', session: { role: 'view' } }),
+    () => runQueryIsolated('FN055',
+      { role: 'edit', data: { role: 'view' } }),
+  ];
+  for (const run of entries) {
+    const r = await run();
+    assert.equal(r.state, 'rejected', JSON.stringify(r));
+    assert.equal(r.ok, false, JSON.stringify(r));
+    assert.notEqual(r.state, 'done');
+    const calls = Array.isArray(r.calls) ? r.calls.length : r.calls;
+    assert.equal(calls ?? 0, 0, JSON.stringify(r));
+    assert.equal(r.applyCount ?? 0, 0, JSON.stringify(r));
+  }
+  // 聚合入口同门：缺失/view 不出结果集
+  for (const run of [() => runP3aIdemAll(), () => runP3a77WriteLoop(),
+      () => runP3a77Isolated(), () => runPool35ContractAll(),
+      () => runP3aIdemAll({ role: 'view' })]) {
+    const r = await run();
+    assert.equal(r.state, 'rejected');
+    assert.deepEqual(r.results, []);
+  }
+  // 对照：显式 edit 直调仍可跑（不误杀）
+  assert.equal((await runP3aIdem('FD163', 'ok', { role: 'edit' })).state,
+    'done');
+  assert.equal((await runQueryIsolated('FN055', { role: 'edit' })).state,
+    'isolated-query-ok');
+});
+
+test('P3AHUB-9 串项守卫深层绕过:嵌套/data/别名/原型/容器型全拒',
+  async () => {
+    const syncCases = [
+      { role: 'edit', result: { result: { id: 'FD999', role: 'view' } } },
+      { role: 'edit', data: { id: 'FD999', role: 'view' } },
+      { role: 'edit', context: { session: { role: 'view' } } },
+      { role: 'edit', ID: 'FD999' },
+      { role: 'edit', caseId: 'FD999' },
+      { role: 'edit', userRole: 'view' },
+      Object.assign(Object.create({ id: 'FD999' }), { role: 'edit' }),
+      Object.assign(Object.create({ role: 'view' }), { role: 'edit' }),
+    ];
+    for (const p of syncCases)
+      assert.equal(dispatchIntegrated('FD163', p).state, 'rejected',
+        JSON.stringify(p));
+    // 数组/函数型 opts 不再静默忽略
+    assert.equal(dispatchIntegrated('FD163', {}, [{ role: 'view' }])
+      .state, 'rejected');
+    assert.equal(dispatchIntegrated('FD163', {},
+      Object.assign(() => {}, { role: 'view' })).state, 'rejected');
+    assert.equal(dispatchIntegrated('FD163',
+      Object.assign(() => {}, { id: 'FD999', role: 'view' })).state,
+      'rejected');
+    // 异步入口深层夹带同样拒绝，零 done
+    for (const opts of [
+        { role: 'edit', data: { id: 'FD999', role: 'view' } },
+        { role: 'edit', session: { session: { role: 'view' } } },
+        { role: 'edit', ID: 'FD999' }]) {
+      const r = await dispatchP3aWriteIsolated('FD163', 'ok', opts);
+      assert.equal(r.state, 'rejected', JSON.stringify(opts));
+      assert.equal(r.ok, false);
+      assert.equal(r.applyCount, 0);
+    }
+    // P2-A：显式 payloadByRoute 不再跳过串项守卫；表内/嵌套 id 同拒
+    const OPT = { now: Date.parse('2026-12-19T10:00:00Z'),
+      tradeDay: '2026-12-19' };
+    const table = { '/api/quant-picks':
+      { items: [{ code: '600000' }], count: 1 } };
+    assert.equal(dispatchIntegrated('FD178',
+      { id: 'FD999', items: [{ code: '000001' }], count: 1 },
+      { ...OPT, payloadByRoute: table }).state, 'rejected');
+    assert.equal(dispatchIntegrated('FD178',
+      { result: { id: 'FD999' }, items: [{ code: '600000' }], count: 1 },
+      OPT).state, 'rejected');
+    assert.equal(dispatchIntegrated('FD178',
+      { '/api/quant-picks': { id: 'FD999',
+        items: [{ code: '600000' }], count: 1 } }, OPT).state, 'rejected');
+    // 对照：一致 id + 合法 edit 仍 classified（不误杀）
+    assert.equal(dispatchIntegrated('FD163',
+      { role: 'edit', data: { id: 'FD163', role: 'edit' } }).state,
+      'classified');
+  });

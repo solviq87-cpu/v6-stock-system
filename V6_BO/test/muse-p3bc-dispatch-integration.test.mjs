@@ -88,7 +88,9 @@ test('未知编号不贴 P3-BC 标签；候选页先问 hub 再设门禁且展�
   const r = via('ZZZ999', {});
   assert.notEqual(r.route, 'p3bc-overlay49');
   const html = readFileSync(new URL('../public/nova/muse-candidate.html', import.meta.url), 'utf8');
-  const dispatchAt = html.indexOf('const integrated=dispatchIntegrated(id,payload,{now:Date.now(),tradeDay});');
+  const dispatchAt = html.indexOf('const integrated=dispatchIntegrated(id,payload,{now:ctx423.now,tradeDay:ctx423.tradeDay,roster:ctx423.roster});');
+  // 红队 P2-A 高2：ctx tradeDay 须经可信时钟锚定，载荷自报日不自证
+  assert.match(html, /tradeDay: trustedTradeDay\(\)/);
   const gateAt = html.indexOf('if (!in423 && !hubRoute && !integrated.wired)');
   assert.ok(dispatchAt >= 0 && gateAt > dispatchAt, '候选页须先派发 hub 再设门禁，P3-C 不被挡');
   assert.ok(html.includes("integrated.route==='p3bc-overlay49'"), 'overlay 未达标原因须展示');

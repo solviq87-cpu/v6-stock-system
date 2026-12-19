@@ -17,7 +17,7 @@ import {rolePermission,validateInput,maskSensitive,auditRecord} from './takeover
 import {PATTERNS6,POOLS22} from './muse-wiring-batch1.mjs';
 import {C329_BINDINGS,dispatchBinding,permissionFor} from './muse-wiring-runtime.mjs';
 import {registry} from './muse-wiring-registry.mjs';
-import {payloadRejection,simulatedMarker,isNegativeBasisText,isMeaningfulValue} from './muse-wiring-state.mjs';
+import {payloadRejection,simulatedMarker,isNegativeBasisText} from './muse-wiring-state.mjs'; // 判定真源（死 import 已清）
 import {stripSensitive} from './muse-wiring-sensitive.mjs';
 
 const fin=v=>typeof v==='number'&&Number.isFinite(v);

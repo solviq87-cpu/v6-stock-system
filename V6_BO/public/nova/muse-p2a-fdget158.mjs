@@ -10,6 +10,10 @@ import { isRejectedOk } from './muse-wiring-state.mjs'; // 判定真源(信封�
 //           本模块只判存在与形状，state=needs-backend，绝不冒充 ok/已接通。
 // 缺失 != null != 空数组：missing / ok-null / 空行数组 ok(0行) / 数组标量空=missing。
 // 脱敏字段（boundPhone/masked）永不回显原值；疑似未脱敏手机号判 invalid 且不回显。
+// 红队 P2-A 高1-3 整改（简单/中等106条）：count/shown/totalSignals
+// 与行数对账（零行谎报 invalid）、日期/时点绑定参考交易日（旧
+// stale/未来 invalid，不取载荷自报日期自证）、symbol 行 roster
+// 核存在与名称（999999 undetermined、串名 invalid）。
 // 未接共享分发/正式入口，待中央攒批集成；正式签收仍归主工程，success 恒 false。
 
 const ROWS = [["FD003","/api/diag","ts","ISO 8601","V","medium","跨字段/时效复核"],["FD006","/api/diag","financial","object | null","V","complex","对象/行契约 type=object | null"],["FD007","/api/diag","notificationArchive.receiverDeliveryCertified","false","V","simple","标量直读+类型校验"],["FD132","/api/state","snapshotSchemaVersion","1","M","simple","标量直读+类型校验"],["FD133","/api/state","sessionRole","edit | view","M","simple","标量直读+类型校验"],["FD134","/api/state","marketClock.day","YYYY-MM-DD","M","medium","跨字段/时效复核"],["FD135","/api/state","marketClock.trading","boolean","M","simple","标量直读+类型校验"],["FD136","/api/state","snapshotDay","YYYYMMDD | empty | null","M","medium","跨字段/时效复核"],["FD137","/api/state","dashboard.observedAt","epoch ms | null","M","medium","跨字段/时效复核"],["FD001","/api/diag","ok","boolean","V","simple","标量直读+类型校验"],["FD002","/api/diag","at","epoch ms","V","medium","跨字段/时效复核"],["FD004","/api/diag","backoff","object | null","V","complex","对象/行契约 type=object | null"],["FD005","/api/diag","dayGuard","object | null","V","complex","对象/行契约 type=object | null"],["FD138","/api/state","dashboard.indices[]","observation","M","complex","wire08定键/单位/样本"],["FD139","/api/state","dashboard.mood.upRatio","percentage points | null","M","medium","跨字段/时效复核"],["FD140","/api/state","dashboard.rows[]","candidate","M","complex","对象/行契约 type=candidate"],["FD141","/api/state","opportunityRadar.items[]","signal","M","complex","对象/行契约 type=signal"],["FD142","/api/state","external.items.margin.note","string","M","simple","标量直读+类型校验"],["FD143","/api/state","external.items.margin.rzBalance","CNY | null","M","simple","标量直读+类型校验"],["FD144","/api/state","external.items.margin.rqBalance","CNY | null","M","simple","标量直读+类型校验"],["FD145","/api/state","external.items.margin.totalBalance","CNY | null","M","medium","跨字段/时效复核"],["FD146","/api/state","external.items.margin.date","string | null","M","medium","跨字段/时效复核"],["FD147","/api/state","external.items.margin.partial","boolean","M","medium","跨字段/时效复核"],["FD148","/api/state","external.items.margin.sourceQuoteAt","null","M","medium","跨字段/时效复核"],["FD149","/api/state","closeSession","object | null","M","complex","对象/行契约 type=object | null"],["FD150","/api/state","closeSession.cards","object","M","complex","对象/行契约 type=object"],["FD151","/api/state","configRevisionHint","integer | null","M","simple","标量直读+类型校验"],["FD162","/api/fast-stock-moves/watch","limit","20","E","simple","标量直读+类型校验"],["FD159","/api/fast-stock-moves/watch","items[].code","symbol","E","medium","数组行标量提取"],["FD160","/api/fast-stock-moves/watch","items[].name","string","E","complex","wire08定键/单位/样本"],["FD161","/api/fast-stock-moves/watch","items[].condition","price condition, may be omitted","E","complex","对象/行契约 type=price condition, may be omitted"],["FD116","/api/shortline","candidates[]","candidate","V","complex","对象/行契约 type=candidate"],["FD117","/api/shortline","generatedAt","epoch ms","V","medium","跨字段/时效复核"],["FD118","/api/shortline","timing","object","V","complex","对象/行契约 type=object"],["FD119","/api/shortline","cycle","object","V","complex","对象/行契约 type=object"],["FD120","/api/shortline","marketFrozen","boolean","V","medium","跨字段/时效复核"],["FD121","/api/shortline","freezeUnavailable","boolean","V","medium","跨字段/时效复核"],["FD122","/api/shortline","snapshotRetained","boolean","V","medium","跨字段/时效复核"],["FD123","/api/shortline","snapshotDay","YYYYMMDD | null","V","medium","跨字段/时效复核"],["FD167","/api/v6/matches","snapshotId","opaque string","V","simple","标量直读+类型校验"],["FD168","/api/v6/matches","totalScanned","integer","V","medium","跨字段/时效复核"],["FD169","/api/v6/matches","totalStocks","integer","V","medium","跨字段/时效复核"],["FD170","/api/v6/matches","totalSignals","integer","V","medium","跨字段/时效复核"],["FD171","/api/v6/matches","hasMore","boolean","V","medium","跨字段/时效复核"],["FD172","/api/v6/matches","nextCursor","opaque string | null","V","medium","跨字段/时效复核"],["FD173","/api/v6/matches","items[]","candidate","V","complex","对象/行契约 type=candidate"],["FD174","/api/v6/matches","items[].hit[].id","string","V","medium","数组行标量提取"],["FD175","/api/v6/matches","items[].hit[].text","string","V","medium","数组行标量提取"],["FD176","/api/v6/matches","completeForScope","true","V","medium","跨字段/时效复核"],["FD177","/api/v6/matches","liveCertified","false","V","medium","跨字段/时效复核"],["FD178","/api/quant-picks","items[]","candidate","M","complex","对象/行契约 type=candidate"],["FD179","/api/quant-picks","count","integer","M","medium","跨字段/时效复核"],["FD180","/api/quant-picks","boardFallback","boolean","M","medium","跨字段/时效复核"],["FD181","/api/quant-picks","note","string","M","simple","标量直读+类型校验"],["FD182","/api/quant-picks","items[].currentCardObservation.quote","observation | null","M","complex","wire08定键/单位/样本"],["FD183","/api/quant-picks","marketFrozen","boolean","M","medium","跨字段/时效复核"],["FD184","/api/quant-picks","freezeUnavailable","boolean","M","medium","跨字段/时效复核"],["FD185","/api/quant-picks","snapshotRetained","boolean","M","medium","跨字段/时效复核"],["FD186","/api/quant-picks","snapshotDay","YYYYMMDD | null","M","medium","跨字段/时效复核"],["FD196","/api/auction-resonance","items[]","candidate","M","complex","对象/行契约 type=candidate"],["FD197","/api/auction-resonance","count","integer","M","medium","跨字段/时效复核"],["FD198","/api/auction-resonance","boardFallback","boolean","M","medium","跨字段/时效复核"],["FD199","/api/auction-resonance","note","string","M","simple","标量直读+类型校验"],["FD200","/api/auction-resonance","items[].currentCardObservation.quote","observation | null","M","complex","wire08定键/单位/样本"],["FD201","/api/auction-resonance","marketFrozen","boolean","M","medium","跨字段/时效复核"],["FD202","/api/auction-resonance","freezeUnavailable","boolean","M","medium","跨字段/时效复核"],["FD203","/api/auction-resonance","snapshotRetained","boolean","M","medium","跨字段/时效复核"],["FD204","/api/auction-resonance","snapshotDay","YYYYMMDD | null","M","medium","跨字段/时效复核"],["FD214","/api/preseal","day","YYYYMMDD","E","medium","跨字段/时效复核"],["FD215","/api/preseal","sealedN","integer | null","E","medium","跨字段/时效复核"],["FD216","/api/preseal","preN","integer | null","E","medium","跨字段/时效复核"],["FD217","/api/preseal","preRate","percentage points | null","E","medium","跨字段/时效复核"],["FD218","/api/preseal","items[].code","symbol","E","medium","数组行标量提取"],["FD219","/api/preseal","items[].via","string","E","medium","数组行标量提取"],["FD220","/api/preseal","items[].result","string","E","medium","数组行标量提取"],["FD221","/api/preseal","marketFrozen","boolean","E","medium","跨字段/时效复核"],["FD222","/api/preseal","freezeUnavailable","boolean","E","medium","跨字段/时效复核"],["FD223","/api/preseal","snapshotRetained","boolean","E","medium","跨字段/时效复核"],["FD224","/api/preseal","snapshotDay","YYYYMMDD | null","E","medium","跨字段/时效复核"],["FD225","/api/intraday-strong","items[]","candidate","M","complex","对象/行契约 type=candidate"],["FD226","/api/intraday-strong","count","integer","M","medium","跨字段/时效复核"],["FD227","/api/intraday-strong","boardFallback","boolean","M","medium","跨字段/时效复核"],["FD228","/api/intraday-strong","note","string","M","simple","标量直读+类型校验"],["FD229","/api/intraday-strong","items[].currentCardObservation.quote","observation | null","M","complex","wire08定键/单位/样本"],["FD230","/api/intraday-strong","marketFrozen","boolean","M","medium","跨字段/时效复核"],["FD231","/api/intraday-strong","freezeUnavailable","boolean","M","medium","跨字段/时效复核"],["FD232","/api/intraday-strong","snapshotRetained","boolean","M","medium","跨字段/时效复核"],["FD233","/api/intraday-strong","snapshotDay","YYYYMMDD | null","M","medium","跨字段/时效复核"],["FD243","/api/wash-trend","items[]","candidate","E","complex","对象/行契约 type=candidate"],["FD244","/api/wash-trend","count","integer","E","medium","跨字段/时效复核"],["FD245","/api/wash-trend","boardFallback","boolean","E","medium","跨字段/时效复核"],["FD246","/api/wash-trend","note","string","E","simple","标量直读+类型校验"],["FD247","/api/wash-trend","marketFrozen","boolean","E","medium","跨字段/时效复核"],["FD248","/api/wash-trend","freezeUnavailable","boolean","E","medium","跨字段/时效复核"],["FD249","/api/wash-trend","snapshotRetained","boolean","E","medium","跨字段/时效复核"],["FD250","/api/wash-trend","snapshotDay","YYYYMMDD | null","E","medium","跨字段/时效复核"],["FD024","/api/kline","rows[].volume","number | null","V","complex","wire08定键/单位/样本"],["FD027","/api/kline","hasMore","boolean","V","medium","跨字段/时效复核"],["FD028","/api/kline","nextEnd","YYYYMMDD | null","V","medium","跨字段/时效复核"],["FD030","/api/kline","dataQuality.learningEligible","boolean","V","simple","标量直读+类型校验"],["FD032","/api/kline","dataQuality.amountMethod","reported | close-times-volume-estimate","V","simple","标量直读+类型校验"],["FD025","/api/kline","rows[].amount","number | null","V","complex","wire08定键/单位/样本"],["FD046","/api/analyze","flowWhy","string | null","M","simple","标量直读+类型校验"],["FD090","/api/research/evidence-workbench","ok","boolean","E","simple","标量直读+类型校验"],["FD091","/api/research/evidence-workbench","result","mode-specific object","E","complex","对象/行契约 type=mode-specific object"],["FD092","/api/research/evidence-workbench","result.templates[]","template in templates mode","E","complex","对象/行契约 type=template in templates mode"],["FD096","/api/research/deep/capital-policy","result","object","E","complex","对象/行契约 type=object"],["FD097","/api/research/deep/capital-policy","result.mode","string","E","simple","标量直读+类型校验"],["FD098","/api/research/deep/capital-policy","result.researchOnly","true","E","simple","标量直读+类型校验"],["FD099","/api/research/deep/capital-policy","result.canNotify","false","E","simple","标量直读+类型校验"],["FD100","/api/research/deep/capital-policy","result.canTrade","false","E","simple","标量直读+类型校验"],["FD124","/api/opportunity-radar/receiver","result.receiver.status","available | unavailable","V","simple","标量直读+类型校验"],["FD125","/api/opportunity-radar/receiver","result.receiver.revision","integer | null","V","simple","标量直读+类型校验"],["FD126","/api/opportunity-radar/receiver","result.receiver.focus","array<symbol> | null","V","complex","对象/行契约 type=array<symbol> | null"],["FD127","/api/opportunity-radar/receiver","result.receiver.preferences.minimumPriority","1 | 2 | 3","V","simple","标量直读+类型校验"],["FD101","/api/holdings","items[]","holding","E","complex","对象/行契约 type=holding"],["FD102","/api/holdings","valuationStatus","pending | incomplete, may be omitted","E","simple","标量直读+类型校验"],["FD103","/api/holdings","summary.capital","CNY","E","medium","跨字段/时效复核"],["FD104","/api/holdings","summary.positionPct","percentage points | null","E","medium","跨字段/时效复核"],["FD105","/api/holdings","summary.market","CNY | null","E","complex","wire08定键/单位/样本"],["FD106","/api/holdings","summary.profit","CNY | null","E","medium","跨字段/时效复核"],["FD107","/api/holdings","cfg.maxPosPct","percentage points","E","simple","标量直读+类型校验"],["FD108","/api/holdings","cfg.stopPct","percentage points","E","simple","标量直读+类型校验"],["FD109","/api/holdings","cfg.reducePct","percentage points","E","simple","标量直读+类型校验"],["FD110","/api/holdings","cfg.takePct","percentage points","E","simple","标量直读+类型校验"],["FD111","/api/holdings","brokerVerified","false","E","simple","标量直读+类型校验"],["FD112","/api/holdings","canTrade","false","E","simple","标量直读+类型校验"],["FD013","/api/push-log","log[]","delivery","E","complex","对象/行契约 type=delivery"],["FD014","/api/push-log","count","integer","E","medium","跨字段/时效复核"],["FD015","/api/push-log","shown","integer","E","medium","跨字段/时效复核"],["FD016","/api/push-log","sentToday","integer","E","medium","跨字段/时效复核"],["FD017","/api/push-log","result","plan notice detail only","E","complex","对象/行契约 type=plan notice detail only"],["FD152","/api/decision-center/pick-review","result.day","YYYY-MM-DD | null","E","medium","跨字段/时效复核"],["FD153","/api/decision-center/pick-review","result.status","string","E","simple","标量直读+类型校验"],["FD154","/api/decision-center/pick-review","result.asOf","epoch ms","E","medium","跨字段/时效复核"],["FD155","/api/decision-center/pick-review","result.rows[].code","symbol","E","medium","数组行标量提取"],["FD156","/api/decision-center/pick-review","result.rows[].freezeHash","digest","E","medium","数组行标量提取"],["FD157","/api/decision-center/pick-review","result.rows[].price","price | null","E","complex","wire08定键/单位/样本"],["FD158","/api/decision-center/pick-review","result.rows[].windows[]","window","E","complex","对象/行契约 type=window"],["FD048","/api/lock/status","role","edit | view | null","A","complex","权限/配置后端真值"],["FD049","/api/lock/status","hasPassword","boolean","A","complex","权限/配置后端真值"],["FD050","/api/lock/status","hasViewPassword","boolean","A","complex","权限/配置后端真值"],["FD051","/api/lock/status","hasBoundPhone","boolean","A","complex","权限/配置后端真值"],["FD052","/api/lock/status","boundPhone","masked string | null","A","complex","权限/配置后端真值"],["FD053","/api/lock/status","appVer","string","A","complex","权限/配置后端真值"],["FD077","/api/lock/phone","bound","boolean","A","complex","权限/配置后端真值"],["FD078","/api/lock/phone","masked","masked string | null","A","complex","权限/配置后端真值"],["FD079","/api/lock/phone","ownershipVerified","false","A","complex","权限/配置后端真值"],["FD080","/api/lock/devices","items[].id","opaque device id","E","complex","权限/配置后端真值"],["FD081","/api/lock/devices","items[].role","edit | view","E","complex","权限/配置后端真值"],["FD082","/api/lock/devices","items[].ts","epoch ms","E","complex","权限/配置后端真值"],["FD083","/api/lock/devices","items[].idleLeftHours","number | null","E","complex","权限/配置后端真值"],["FD084","/api/lock/devices","viewIdleHours","number","E","complex","权限/配置后端真值"],["FD259","/api/config","revision","non-negative integer","E","complex","权限/配置后端真值"],["FD260","/api/config","writable","boolean","E","complex","权限/配置后端真值"],["FD261","/api/config","investmentAssistant","preferences","E","complex","对象/行契约 type=preferences"],["FD262","/api/config","cfgSet","server settings","E","complex","对象/行契约 type=server settings"],["FD263","/api/config","cfgRange","server ranges","E","complex","对象/行契约 type=server ranges"]];
@@ -131,6 +135,112 @@ function checkValue(spec, v, ctx) {
   return null; // 对象类复杂型在 extractField 形状判定，不在此放行
 }
 
+// 红队 P2-A 高1-3（简单/中等106条此前无绑定）：零行 count 对账、
+// 旧日期绑定、roster 核存在与名称。参考日只认 ctx.tradeDay/day，
+// 缺省以 ctx.now（或系统时钟）的上海自然日为锚，不取载荷自报日期
+// 自证新鲜。历史类日期（快照/两融/预封/复盘日）允许上一交易日
+// 滞后，窗口 11 天（覆盖长假）；当日类（marketClock.day、生成/
+// 观测时点）须与参考日一致，旧记 stale、未来记 invalid。
+const normDay = v => {
+  if (typeof v !== 'string') return null;
+  const m = /^(\d{4})-?(\d{2})-?(\d{2})$/.exec(v.trim());
+  if (!m) return null;
+  const d = `${m[1]}-${m[2]}-${m[3]}`;
+  return validDate10(d) ? d : null;
+};
+const cstDay = ms => new Date(ms + 8 * 3600000).toISOString().slice(0, 10);
+const refDay = ctx => normDay(ctx?.tradeDay ?? ctx?.day)
+  || cstDay(fin(ctx?.now) ? ctx.now : Date.now());
+const dayDiff = (a, b) => Math.round(
+  (Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 86400000);
+const EXACT_DAY_IDS = new Set(['FD134']); // marketClock.day
+const WINDOW_DAY_IDS = new Set(['FD136', 'FD123', 'FD186', 'FD204',
+  'FD224', 'FD233', 'FD250', 'FD146', 'FD214', 'FD152']);
+const EPOCH_NOW_IDS = new Set(['FD002', 'FD003', 'FD117', 'FD137', 'FD154']);
+const SNAPSHOT_RETAINED_IDS = new Set(['FD122', 'FD185', 'FD203',
+  'FD223', 'FD232', 'FD249']);
+// count 类：值须与同包行数组对账，大于行数仅分页证据下成立
+const COUNT_ROWS = { FD179: 'items', FD197: 'items', FD226: 'items',
+  FD244: 'items', FD014: 'log', FD170: 'items' };
+const paged = p => p?.hasMore === true
+  || (typeof p?.nextCursor === 'string' && p.nextCursor !== '');
+
+function bindingIssue(spec, payload, value, ctx) {
+  const ref = refDay(ctx);
+  if (EXACT_DAY_IDS.has(spec.id) || WINDOW_DAY_IDS.has(spec.id)) {
+    if (value === null || value === '') return null;
+    const d = normDay(value);
+    if (!d) return { state: 'invalid', issue: `${spec.path} 非合法日期，无法绑定交易日` };
+    if (d > ref) return { state: 'invalid', issue: `${spec.path} ${d} 晚于交易日 ${ref}，未来日期不消费` };
+    if (EXACT_DAY_IDS.has(spec.id) && d < ref)
+      return { state: 'stale', issue: `${spec.path} ${d} 旧于交易日 ${ref}，旧日期记 stale 不冒充当日` };
+    if (WINDOW_DAY_IDS.has(spec.id) && dayDiff(ref, d) > 11)
+      return { state: 'stale', issue: `${spec.path} ${d} 距交易日 ${ref} 超 11 天，旧日期记 stale` };
+    // 保留旧快照：snapshotDay 旧于参考日即 stale（与复杂52同口径）
+    if (payload?.snapshotRetained === true && /snapshotDay$/.test(spec.path) && d < ref)
+      return { state: 'stale', issue: `snapshotRetained 旧快照 ${d} 旧于交易日 ${ref}，记 stale` };
+    return null;
+  }
+  if (EPOCH_NOW_IDS.has(spec.id)) {
+    const t = fin(value) ? value
+      : typeof value === 'string' ? Date.parse(value) : NaN;
+    if (Number.isFinite(t) && t < Date.parse(ref + 'T00:00:00+08:00'))
+      return { state: 'stale', issue: `${spec.path} 旧于交易日 ${ref}，旧时点记 stale` };
+    return null;
+  }
+  if (SNAPSHOT_RETAINED_IDS.has(spec.id) && value === true) {
+    const d = normDay(payload?.snapshotDay);
+    if (!d) return { state: 'invalid', issue: 'snapshotRetained=true 须带合法 snapshotDay' };
+    if (d < ref) return { state: 'stale', issue: `snapshotRetained 旧快照 ${d} 旧于交易日 ${ref}，记 stale` };
+    if (d > ref) return { state: 'invalid', issue: `snapshotDay ${d} 晚于交易日 ${ref}` };
+    return null;
+  }
+  const rowKey = COUNT_ROWS[spec.id];
+  if (rowKey) {
+    if (!Number.isSafeInteger(value) || value < 0)
+      return { state: 'invalid', issue: `${spec.path} 须为非负整数` };
+    const rows = payload?.[rowKey];
+    if (!Array.isArray(rows))
+      return { state: 'undetermined', issue: `${spec.path} 无同包 ${rowKey} 行数组可对账，未判定不消费` };
+    if (value < rows.length)
+      return { state: 'invalid', issue: `${spec.path}=${value} 小于实际行数 ${rows.length}` };
+    if (value > rows.length && !paged(payload))
+      return { state: 'invalid', issue: `${spec.path}=${value} 大于实际行数 ${rows.length} 且无分页证据（hasMore/nextCursor），计数不对账（零行谎报同此）` };
+    return null;
+  }
+  if (spec.id === 'FD015') { // shown 须与 log 行数对账
+    if (!Number.isSafeInteger(value) || value < 0)
+      return { state: 'invalid', issue: 'shown 须为非负整数' };
+    if (!Array.isArray(payload?.log))
+      return { state: 'undetermined', issue: 'shown 无同包 log 行数组可对账，未判定不消费' };
+    if (value !== payload.log.length)
+      return { state: 'invalid', issue: `shown=${value} 与 log 实际行数 ${payload.log.length} 不对账` };
+  }
+  return null;
+}
+
+// symbol 行（FD159/FD218/FD155）：roster 已提供核存在与名称绑定，
+// 未覆盖 undetermined、串名 invalid、重复 invalid；无 roster 不臆造。
+function symbolRowsIssue(spec, payload, codes, ctx) {
+  if (new Set(codes).size !== codes.length)
+    return { state: 'invalid', issue: '代码行重复，疑似串行不消费' };
+  if (!isObj(ctx?.roster)) return null;
+  const parentPath = spec.path.replace(/\[\]\.code$/, '');
+  let rows = [];
+  try { const g = extract(payload, parentPath); if (Array.isArray(g.value)) rows = g.value; }
+  catch { rows = []; }
+  for (let i = 0; i < codes.length; i++) {
+    const code = codes[i];
+    if (!Object.hasOwn(ctx.roster, code))
+      return { state: 'undetermined', issue: `roster 未覆盖代码 ${code}，存在性未核，不进证据` };
+    const name = isObj(rows[i]) ? rows[i].name : undefined;
+    if (name !== undefined && name !== null && name !== ''
+      && name !== ctx.roster[code])
+      return { state: 'invalid', issue: `代码 ${code} 名称与 roster 绑定不一致（疑似串股）` };
+  }
+  return null;
+}
+
 const OBJECT_TYPES = new Set(['object', 'object | null', 'observation', 'observation | null',
   'candidate', 'signal', 'holding', 'delivery', 'window', 'template in templates mode',
   'mode-specific object', 'preferences', 'server settings', 'server ranges',
@@ -198,11 +308,19 @@ export function extractField(payload, specOrId, ctx = {}) {
     });
     if (issues.length) return { ...base, state: 'invalid', value: null, issues };
     const allNull = got.value.every(v => v === null);
+    if (!allNull && spec.type === 'symbol') {
+      const hit = symbolRowsIssue(spec, payload, got.value, ctx);
+      if (hit) return { ...base, state: hit.state, value: null, issues: [hit.issue] };
+    }
     return { ...base, state: allNull ? 'ok-null' : 'ok', value: got.value.map(show), issues: [] };
   }
 
   const issue = checkValue(spec, got.value, ctx);
   if (issue) return { ...base, state: 'invalid', value: null, issues: [issue] };
+  if (got.value !== null) {
+    const hit = bindingIssue(spec, payload, got.value, ctx);
+    if (hit) return { ...base, state: hit.state, value: show(got.value), issues: [hit.issue] };
+  }
   return { ...base, state: got.value === null ? 'ok-null' : 'ok', value: show(got.value), issues: [] };
 }
 
@@ -223,6 +341,7 @@ function crossCheck(payload, rows) {
     : Array.isArray(payload?.log) ? payload.log.length : null;
   const count = num('count'), shown = num('shown');
   if (count !== null && itemsLen !== null && count < itemsLen) flag('count', 'count 小于实际行数');
+  if (count !== null && itemsLen !== null && count > itemsLen && !paged(payload)) flag('count', 'count 大于实际行数且无分页证据，计数不对账');
   if (count !== null && shown !== null && shown > count) flag('shown', 'shown 大于 count');
   const sealedN = num('sealedN'), preN = num('preN'), preRate = num('preRate');
   if (preN !== null && preN > 0 && sealedN !== null && preRate !== null
@@ -238,6 +357,7 @@ function crossCheck(payload, rows) {
   const scanned = num('totalScanned'), stocks = num('totalStocks'), signals = num('totalSignals');
   if (scanned !== null && stocks !== null && scanned > stocks) flag('totalScanned', 'totalScanned 大于 totalStocks');
   if (signals !== null && itemsLen !== null && signals < itemsLen) flag('totalSignals', 'totalSignals 小于本页行数');
+  if (signals !== null && itemsLen !== null && signals > itemsLen && !paged(payload)) flag('totalSignals', 'totalSignals 大于本页行数且无分页证据，计数不对账');
   const hasMore = byTail.get('hasMore')?.value;
   for (const nxt of ['nextCursor', 'nextEnd']) {
     const r = byTail.get(nxt);

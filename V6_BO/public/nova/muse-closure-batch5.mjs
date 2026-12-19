@@ -4,7 +4,7 @@
 import { permissionFor, normalizeRole } from './muse-wiring-permissions.mjs';
 import { stripSensitive, redactText } from './muse-wiring-sensitive.mjs';
 import { NO_EVIDENCE_CARDS } from './muse-closure-batch4.mjs';
-import { isMeaningfulValue, isRejectedOk, isNegativeBasisText, isStrictDateString, payloadRejection, simulatedMarker, todayShanghai, isTruthyFlag } from './muse-wiring-state.mjs';
+import { isMeaningfulValue, isNegativeBasisText, isStrictDateString, payloadRejection, simulatedMarker, todayShanghai } from './muse-wiring-state.mjs'; // 判定真源（死 import 已清）
 
 const code6 = c => /^\d{6}$/.test(String(c ?? ''));
 const fin = v => typeof v === 'number' && Number.isFinite(v);

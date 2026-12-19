@@ -4,6 +4,9 @@
 // 口径：缺失=null 不填零；不由比例/行数推导计数；敏感值不输出原值；
 // 冲突如实标 conflict，不取其一冒充 ready。
 import { payloadRejection } from './muse-wiring-state.mjs';
+// ack 碰撞窄判定：FN100 conditions[].ok=false 只剔精确叶字段后余部
+// 全扫（行内额外拒绝/ok-met 不一致不洗白），替代整删 conditions。
+import { sanitizeAckCollision } from './muse-ack-collision.mjs';
 import { redactText } from './muse-wiring-sensitive.mjs';
 // 中央集成2：复杂22提取唯一真源在 muse-p1a43-extract（本文件只
 // 统一派发，不复制实现）；m09x 子集8条同源。编号清单亦由该文件
@@ -746,10 +749,19 @@ export function extractFN094(payload) {
 export function extractFN100(payload) {
   const out = { ...base('FN100', '/api/research/learning-runtime'),
     runtimeReady: null, conditions: null, unmet: null };
-  // conditions[].ok/met=false 是业务未满足，非信封拒绝：域内豁免信封门。
-  if (!guardExempt(out, payload, { conditions: v => Array.isArray(v)
-    && v.every(x => isObj(x)
-      && [x.met, x.ok].some(b => typeof b === 'boolean')) })) return out;
+  // conditions[].ok=false 是业务未满足，非信封拒绝：走 ack 碰撞
+  // 窄判定（只剔 ok:false 叶、余部含行内拒绝全扫），不再整删
+  // conditions 洗白行内 error/ok-met 不一致。conditions 缺失/非数组
+  // 时照常过信封门后报 missing，不冒充 error。
+  if (!isObj(payload)) { out.missing.push('payload'); return out; }
+  if (Array.isArray(payload.conditions)) {
+    const clean = sanitizeAckCollision('FN100', 'payload', payload);
+    if (!clean.payload) {
+      out.state = 'error';
+      out.missing.push(`payloadRejected:${clean.invalid.join(',')}`);
+      return out;
+    }
+  } else if (!guard(out, payload)) return out;
   const p = unwrap(payload);
   routeCheck(out, p, out.route);
   out.runtimeReady = bool(p.runtimeReady);

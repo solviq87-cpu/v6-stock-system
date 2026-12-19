@@ -4,6 +4,10 @@
 // 口径：本层只校验前端可判的语义（类型/值域/跨字段复核/时效），后端数值真伪未验，层级最高 partial。
 import { FIELD_BINDINGS } from './muse-wiring-registry.mjs';
 import { isSensitiveKey, maskSensitiveValue, redactText } from './muse-wiring-sensitive.mjs';
+// ARCH-H1 整改：终态判定接判定真源，不再豁免自判 success——
+// 信封拒绝/模拟载荷（ok:false、status:'error'、meta.ok:false、
+// locked 非布尔等）一律 success:false，见 payloadTerminalState。
+import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 
 const REG = new Map(FIELD_BINDINGS.map(f => [`${f.method} ${f.path} ${f.field}`, f]));
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -460,11 +464,18 @@ export function payloadTerminalState(payload, ctx = {}) {
     if (isDay10(raw)) return raw.replaceAll('-', '');
     return undefined;
   };
-  const locked = body.locked === true;
+  // ARCH-H1：先过判定真源。locked:'locked' 等非布尔锁、嵌套拒绝、
+  // 模拟标记此前被自判终态放行 success:true，现一律降级不报成功。
+  // 业务行 status/code 等真源已豁免的形态不受影响（口径同真源）。
+  const rejection = payloadRejection(body);
+  const simulated = simulatedMarker(body);
+  if (rejection) reasons.push(`payload-rejected:${rejection}`);
+  if (simulated) reasons.push('simulated-payload');
+  const locked = body.locked === true || rejection === 'locked';
   const freezeUnavailable = body.freezeUnavailable === true;
   const boardFallback = body.boardFallback === true;
   let retainedStale = false;
-  if (locked) reasons.push('locked');
+  if (body.locked === true) reasons.push('locked');
   if (freezeUnavailable) reasons.push('freeze-unavailable');
   if (body.snapshotRetained === true) {
     const snap = normDay(body.snapshotDay);
@@ -475,7 +486,10 @@ export function payloadTerminalState(payload, ctx = {}) {
     else reasons.push('retained-same-day');
   }
   if (boardFallback) reasons.push('board-fallback');
-  const state = locked ? 'locked' : freezeUnavailable ? 'freeze-unavailable'
+  const state = locked ? 'locked'
+    : rejection ? (rejection === 'stale' ? 'stale' : 'rejected')
+    : simulated ? 'simulated'
+    : freezeUnavailable ? 'freeze-unavailable'
     : retainedStale ? 'snapshot-retained-stale' : boardFallback ? 'board-fallback'
     : generatedBad ? 'invalid' : 'ok';
   const success = state === 'ok';

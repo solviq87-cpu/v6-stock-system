@@ -84,7 +84,7 @@ test('H5 invalidation: clearAll/select/input/period/refresh clear derived zones'
     /invalidateDerived\(\)/);
   // 同步校验先清旧结果,抛错不残留
   assert.match(html, /\$\('btn423'\)\.onclick = \(\) => \{\n  \$\('out423'\)\.innerHTML = '';/);
-  assert.match(html, /\$\('btnCard'\)\.onclick = \(\) => \{\n  \$\('outCard'\)\.innerHTML = '';/);
+  assert.match(html, /\$\('btnCard'\)\.onclick = async \(\) => \{\n  \$\('outCard'\)\.innerHTML = '';/);
 });
 
 test('H6 lastKline: cleared at selectStock start (incl invalid), resize guarded', () => {

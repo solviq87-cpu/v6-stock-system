@@ -27,7 +27,7 @@ test('P1-B169 candidate gate does not block hub-only ids', () => {
   // 旧门禁 (!in423 && !hubRoute) 会挡住其余 48 条。
   assert.equal(P1B_SIMPLE56_IDS.filter(id=>SEMANTICS_423_IDS.includes(id)).length, 0);
   assert.equal(P1B_SIMPLE56_IDS.filter(id=>batch72RouteFor(id)).length, 8);
-  assert.match(html, /const integrated=dispatchIntegrated\(id,payload,\{now:Date\.now\(\),tradeDay\}\);/);
+  assert.match(html, /const integrated=dispatchIntegrated\(id,payload,\{now:ctx423\.now,tradeDay:ctx423\.tradeDay,roster:ctx423\.roster\}\);/);
   assert.match(html, /if \(!in423 && !hubRoute && !integrated\.wired\)/);
   assert.doesNotMatch(html, /if \(!in423 && !hubRoute\) \{/);
 });

@@ -1,6 +1,7 @@
 import { planWrite, executeWrite } from './muse-wiring-write.mjs';
 import { createSessionTrustAuthority } from './muse-wiring-envelope.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs'; // 判定真源
+import { p3aRoleGate } from './muse-p3a-role-gate.mjs';
 
 const range = (start, end) =>
   Array.from({ length: end - start + 1 }, (_, i) => `FD${String(start + i).padStart(3, '0')}`);
@@ -161,13 +162,15 @@ export const P3A_SIMPLE_CASES = {
   FN019: makeCase(backtest, 'runId', 'run-1')
 };
 
-const authority = createSessionTrustAuthority();
-const session = authority.register({
-  sub: 'u1',
-  role: 'edit',
-  sid: 's1',
-  expiresAt: Date.now() + 1e6
-});
+// 每跑唯一 actor：pending-unknown 登记按 actor 作用域，隔离场景
+// 互不串扰（上一场景未知登记不误杀下一独立场景）
+let drySeq = 0;
+const freshSession = () => {
+  const authority = createSessionTrustAuthority();
+  const session = authority.register({ sub: `u1-${++drySeq}`,
+    role: 'edit', sid: 's1', expiresAt: Date.now() + 1e6 });
+  return { authority, session };
+};
 
 const extract = (value, field) =>
   field.replace(/\[\]/g, '.0').split('.').reduce(
@@ -180,7 +183,18 @@ const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // 写 ack/回读被判定真源拒绝时不算 dry-run 通过
 export const p3aPayloadGate = payload => !payloadRejection(payload);
 
-export async function runP3aDryRun(id, scenario = 'ok') {
+// 子模块场景白名单（红队 P3-A H4）：未知场景 unsupported-scenario
+// 零调用终态（不抛错、不落 ok 分支假 done）。
+export const P3A_DRYRUN_SCENARIOS = Object.freeze(
+  ['ok', 'view', 'disabled', 'unknown', 'mismatch']);
+export async function runP3aDryRun(id, scenario = 'ok', opts) {
+  // 隔离环 role 入口门：直调须显式 edit，缺失/view/串项零调用拒绝，
+  // 不再内部自建 edit 会话替无角色调用方出 done 证据。
+  const gate = p3aRoleGate(opts, id);
+  if (!gate.ok) return { id, tier: classifyP3a(id)?.tier ?? null,
+    scenario, ok: false, state: 'rejected', role: gate.role,
+    reason: gate.reason, calls: 0, countsAsReal: false,
+    proof: 'isolated' };
   const classification = classifyP3a(id);
 
   if (!classification || classification.tier !== 'simple') {
@@ -195,8 +209,13 @@ export async function runP3aDryRun(id, scenario = 'ok') {
     };
   }
 
-  if (!['ok', 'view', 'disabled', 'unknown', 'mismatch'].includes(scenario)) {
-    throw new Error(`Unknown scenario: ${scenario}`);
+  if (!P3A_DRYRUN_SCENARIOS.includes(scenario)) {
+    return {
+      id, tier: 'simple',
+      scenario: typeof scenario === 'string' ? scenario : typeof scenario,
+      ok: false, state: 'unsupported-scenario', calls: 0,
+      countsAsReal: false, proof: 'isolated', reason: '不支持场景，零调用'
+    };
   }
 
   const testCase = copy(P3A_SIMPLE_CASES[id]);
@@ -221,6 +240,7 @@ export async function runP3aDryRun(id, scenario = 'ok') {
       }
     };
 
+    const { authority, session } = freshSession();
     const result = await executeWrite({
       client,
       route: testCase.route,

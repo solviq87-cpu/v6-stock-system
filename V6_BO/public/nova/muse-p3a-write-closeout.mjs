@@ -8,6 +8,8 @@ import { planWrite, executeWrite } from './muse-wiring-write.mjs';
 import { createSessionTrustAuthority } from './muse-wiring-envelope.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
 import { P3A_GROUPS } from './muse-p3a-write-classify.mjs';
+import { p3aRoleGate, checkP3aClaims, ownClaimValue }
+  from './muse-p3a-role-gate.mjs';
 
 const range = (p, a, b) => Array.from({ length: b - a + 1 },
   (_, i) => `${p}${String(a + i).padStart(3, '0')}`);
@@ -31,6 +33,10 @@ export function p3a77Tier(id) {
 }
 const copy = (v) => JSON.parse(JSON.stringify(v));
 const base = (id, tier) => ({ id, tier, proof: 'isolated', countsAsReal: false });
+// 隔离环 role 入口门（直调同 hub 口径）：缺失/view/串项零调用拒绝。
+const gateReject = (id, tier, gate, extra = {}) => ({ ...base(id, tier),
+  ok: false, state: 'rejected', role: gate.role, reason: gate.reason,
+  calls: 0, ...extra });
 
 // ---- lock4：白名单内敏感写，隔离 mock 干跑（真实执行仍须后台身份）----
 const LOCK_CASES = {
@@ -58,11 +64,28 @@ const LOCK_CASES = {
     readback: { ok: true, items: [{ id: 'd2' }] },
     field: 'revoked', expect: true, from: 'derived' },
 };
-const authority = createSessionTrustAuthority();
-const session = authority.register({ sub: 'u1', role: 'edit', sid: 's1',
-  expiresAt: Date.now() + 1e6 });
+// 每跑唯一 actor：pending-unknown 登记按 actor 作用域，隔离场景
+// 互不串扰（上一场景未知登记不误杀下一独立场景）
+let drySeq = 0;
+const freshSession = () => {
+  const authority = createSessionTrustAuthority();
+  const session = authority.register({ sub: `u1-${++drySeq}`,
+    role: 'edit', sid: 's1', expiresAt: Date.now() + 1e6 });
+  return { authority, session };
+};
 
-export async function runLockDryRun(id, scenario = 'ok') {
+// 子模块场景白名单（红队 P3-A H4）：直调未知/跨档/大小写变体场景
+// 一律 unsupported-scenario 零调用，不落 ok 分支假 done。
+export const LOCK_DRYRUN_SCENARIOS = Object.freeze(['ok', 'view',
+  'disabled', 'unknown', 'collision', 'mismatch']);
+export async function runLockDryRun(id, scenario = 'ok', opts) {
+  const gate = p3aRoleGate(opts, id);
+  if (!gate.ok) return gateReject(id, 'lockDryRun', gate);
+  if (!LOCK_DRYRUN_SCENARIOS.includes(scenario))
+    return { ...base(id, 'lockDryRun'),
+      scenario: typeof scenario === 'string' ? scenario : typeof scenario,
+      ok: false, state: 'unsupported-scenario', calls: 0,
+      reason: '不支持场景，零调用' };
   const c = LOCK_CASES[id];
   if (!c) return { ...base(id, null), ok: false, state: 'not-lock', calls: 0 };
   if (scenario === 'view') {
@@ -84,6 +107,7 @@ export async function runLockDryRun(id, scenario = 'ok') {
       ? { ok: true, list: [{ req: 'r1' }], items: [{ id: 'd1' }, { id: 'd-old' }] }
       : c.readback);
   } };
+  const { authority, session } = freshSession();
   const r = await executeWrite({ client, route: c.route, role: 'edit',
     body: copy(c.body), confirmed: true, writeEnabled: scenario !== 'disabled',
     session, sessionAuthority: authority });
@@ -141,12 +165,16 @@ export function extractPath(obj, path) {
   return path.replace(/\[\]/g, '.0').split('.')
     .reduce((v, k) => (v == null ? undefined : v[k]), obj);
 }
-// 只读隔离：edit 才调注入 transport（默认 mock），view 零调用；永不报写 done。
-export async function runQueryIsolated(id, { role = 'edit', client, resp } = {}) {
+// 只读隔离：显式 edit 才调注入 transport（默认 mock），缺失/view
+// 零调用拒绝（旧口径 role 默认 'edit'，无角色直调即出 ok 证据，
+// 已整改）；永不报写 done。client/resp 经描述符读防 getter 翻转。
+export async function runQueryIsolated(id, opts = {}) {
+  const gate = p3aRoleGate(opts, id);
+  if (!gate.ok) return gateReject(id, 'queryRead', gate);
+  const client = ownClaimValue(opts, 'client').value;
+  const resp = ownClaimValue(opts, 'resp').value;
   const c = QUERY_CASES[id];
   if (!c) return { ...base(id, null), ok: false, state: 'not-query', calls: 0 };
-  if (role !== 'edit')
-    return { ...base(id, 'queryRead'), ok: false, state: 'rejected-view', calls: 0 };
   let calls = 0;
   const transport = client || { api: async () => { calls++; return copy(resp ?? c.resp); } };
   let r;
@@ -222,7 +250,10 @@ export function validatePoolPayload(p, tradeDay) {
       issues: all };
   return { state: issues.length ? 'degraded' : 'response-ok', issues: all };
 }
-export function runPoolResponse(id, payload, tradeDay = '20261219') {
+export function runPoolResponse(id, payload, tradeDay = '20261219', opts) {
+  const gate = p3aRoleGate(opts, id);
+  if (!gate.ok) return gateReject(id, 'poolResponse', gate,
+    { writeState: 'pending-backend' });
   const c = POOL_CASES[id];
   if (!c) return { ...base(id, null), ok: false, state: 'not-pool', calls: 0 };
   const p = payload ?? { ok: true, count: 1, boardFallback: false, note: '',
@@ -254,12 +285,15 @@ export const SENSITIVE_ROUTES = {
   FD264: '/api/config', FD265: '/api/config', FD266: '/api/config',
   FD267: '/api/config', FD268: '/api/config',
 };
-export async function runSensitiveGate(id) {
+export async function runSensitiveGate(id, opts) {
+  const gate = p3aRoleGate(opts, id);
+  if (!gate.ok) return gateReject(id, 'sensitiveGate', gate);
   const route = SENSITIVE_ROUTES[id];
   if (!route) return { ...base(id, null), ok: false, state: 'not-sensitive', calls: 0 };
   let calls = 0;
   const client = { api: async () => { calls++; return { ok: true }; } };
   const plan = planWrite({ role: 'edit', route, body: {} });
+  const { authority, session } = freshSession();
   const r = await executeWrite({ client, route, role: 'edit', body: {},
     confirmed: true, writeEnabled: true, session, sessionAuthority: authority });
   return { ...base(id, 'sensitiveGate'),
@@ -269,12 +303,20 @@ export async function runSensitiveGate(id) {
     note: '须后台真实身份/认证/配置 revision/采集契约+授权，不扩白名单' };
 }
 
-export async function runP3a77Isolated() {
+export async function runP3a77Isolated(opts) {
+  const gate = checkP3aClaims({ opts, id: null, requireRole: true });
+  if (!gate.ok) return { ok: false, state: 'rejected', role: gate.role,
+    reason: gate.reason, results: [], proof: 'isolated',
+    countsAsReal: false };
   const out = [];
-  for (const id of P3A77_GROUPS.lockDryRun) out.push(await runLockDryRun(id));
-  for (const id of P3A77_GROUPS.queryRead) out.push(await runQueryIsolated(id));
-  for (const id of P3A77_GROUPS.poolResponse) out.push(runPoolResponse(id));
-  for (const id of P3A77_GROUPS.sensitiveGate) out.push(await runSensitiveGate(id));
+  for (const id of P3A77_GROUPS.lockDryRun)
+    out.push(await runLockDryRun(id, 'ok', { role: 'edit' }));
+  for (const id of P3A77_GROUPS.queryRead)
+    out.push(await runQueryIsolated(id, { role: 'edit' }));
+  for (const id of P3A77_GROUPS.poolResponse)
+    out.push(runPoolResponse(id, undefined, undefined, { role: 'edit' }));
+  for (const id of P3A77_GROUPS.sensitiveGate)
+    out.push(await runSensitiveGate(id, { role: 'edit' }));
   return out;
 }
 // 与既有分类对账：77 = medium19 + complex58，简单 12 不重叠

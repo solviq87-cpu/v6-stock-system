@@ -851,16 +851,20 @@ export function isWriteTimeoutError(err) {
   } catch { return false; }
 }
 
-// 红队 P3-A H2：未知终态强制拦截（不再只靠 note 提示禁止换键）。
-// POST 已发出且终态未知（error-unknown / in-progress / pending 类 /
-// invalid-ack / 会话中途吊销）时登记 pending-unknown，维度为
-// actor+route+目标标识（单例路由 prune/backtest/receiver 即
-// actor+route；无关目标不误杀）。登记解除前，同目标重试只允许
-// 「原幂等键 + 原载荷」（省略键沿用原键查终态）；换显式新键或
-// 改载荷在 POST 前拒绝、零调用，apply 不增。done / rejected /
-// conflict 为已知终态，解除登记。readback-failed/mismatch 是
-// ack 已确认、回读未核对的已知态，不登记（保留键仍防同载荷换键
-// 之外的重放由服务端幂等兜底）。登记与保留键同为 30 分钟时效。
+// 红队 P3-A H2 + 未知结果换键强制整改：未知终态强制拦截（不再
+// 只靠 note 提示禁止换键）。POST 已发出且终态未知（error-unknown /
+// in-progress / pending 类 / invalid-ack / 会话中途吊销 / 回读断链
+// readback-failed）登记 pending-unknown（mode:'unknown'）；
+// ack 已确认但回读未核对（readback-mismatch / postcondition-failed /
+// done-unverified / 服务端 readback-*）登记 mode:'unverified'。
+// 槽位含 actor（与服务端幂等 actor 作用域一致，不同主体互不
+// 误杀；同 actor 内 holdings/alerts/receiver 另加单例槽，id 与
+// code+account、action 别名等目标别名不绕过）。unknown 登记解除
+// 前同目标只允许「原幂等键 + 原载荷」，同 actor 换键/改载荷在
+// POST 前拒绝零调用；unverified 只拦同载荷换新键（重复落库），
+// 改载荷的纠正写不误杀。任一未决登记不匹配即拦截，不因另一条
+// 匹配登记放行。done / rejected / conflict 为已知终态解除登记。
+// 登记与保留键同为 30 分钟时效。
 const pendingUnknown = new Map(); // slot -> Map(key -> entry)
 const PENDING_UNKNOWN_TTL_MS = 30 * 60 * 1000;
 function writeTargetSlots(actor, route, body) {
@@ -872,18 +876,21 @@ function writeTargetSlots(actor, route, body) {
     case '/api/lock/revoke': return [slot(`id:${b.id}`)];
     case '/api/lock/devices': return [slot(`action:${b.action}`)];
     case '/api/holdings': {
-      const slots = [];
+      // id 与 code+account 是同一持仓的别名目标，前端无映射表，
+      // 加单例槽防别名绕过（unknown 期间全部持仓写停手核对）
+      const slots = [slot('singleton')];
       if (b.id != null) slots.push(slot(`id:${b.id}`));
       if (b.code != null) slots.push(slot(`code:${b.code}|${b.accountId ?? ''}`));
-      return slots.length ? slots : [slot('singleton')];
+      return slots;
     }
     case '/api/risk-workbench/alerts': {
-      const slots = [];
+      const slots = [slot('singleton')];
       if (b.id != null) slots.push(slot(`id:${b.id}`));
       if (b.code != null) slots.push(slot(`code:${b.code}`));
-      return slots.length ? slots : [slot('singleton')];
+      return slots;
     }
-    case '/api/opportunity-radar/receiver': return [slot(`action:${b.action}`)];
+    case '/api/opportunity-radar/receiver':
+      return [slot('singleton'), slot(`action:${b.action}`)];
     case '/api/paper': return [slot(`account:${b.accountId}`)];
     default: return [slot('singleton')];
   }
@@ -899,20 +906,25 @@ function prunePendingUnknown(now) {
 // （同目标已有未知终态且本次换键/改载荷，POST 前拒绝）。
 function checkPendingUnknown(actor, route, body, scope, callerKey) {
   prunePendingUnknown(Date.now());
-  const entries = [];
-  for (const slotKey of writeTargetSlots(actor, route, body)) {
-    const byKey = pendingUnknown.get(slotKey);
-    if (byKey) entries.push(...byKey.values());
-  }
-  const matched = entries.find((e) => e.scope === scope &&
-    (callerKey == null || callerKey === e.key));
-  if (matched) return { matched };
-  return entries.length ? { blockedBy: entries[0] } : {};
+  const entries = [...new Set(writeTargetSlots(actor, route, body)
+    .flatMap((slotKey) => [...(pendingUnknown.get(slotKey)?.values()
+      ?? [])]))];
+  const isMatch = (e) => e.scope === scope &&
+    (callerKey == null || callerKey === e.key);
+  const matched = entries.find(isMatch) || null;
+  // 任一未决登记构成拦截即拦：unknown 拦一切不匹配重试（含换
+  // actor/改载荷/换键），unverified 拦同载荷换新键；不因另一条
+  // 登记恰好匹配而放行绕过其余未决项。
+  const blockedBy = entries.find((e) => !isMatch(e) &&
+    (e.mode !== 'unverified' || e.scope === scope));
+  if (blockedBy) return { blockedBy, matched };
+  return matched ? { matched } : {};
 }
-function registerPendingUnknown(actor, route, body, scope, key) {
+function registerPendingUnknown(actor, route, body, scope, key,
+    mode = 'unknown') {
   prunePendingUnknown(Date.now());
   const slots = writeTargetSlots(actor, route, body);
-  const entry = { key, scope, at: Date.now(), slots };
+  const entry = { key, scope, mode, at: Date.now(), slots };
   for (const slotKey of slots) {
     if (!pendingUnknown.has(slotKey)) pendingUnknown.set(slotKey, new Map());
     pendingUnknown.get(slotKey).set(key, entry);
@@ -1148,9 +1160,9 @@ export async function executeWrite({
     pendingCtx = { actor, route: plan.route, body: verifyBody,
       scope: idemScope, key: idempotencyKey };
     let pendingEntry = pending.matched || null;
-    const markPendingUnknown = () => {
+    const markPendingUnknown = (mode = 'unknown') => {
       pendingEntry = registerPendingUnknown(actor, plan.route, verifyBody,
-        idemScope, idempotencyKey);
+        idemScope, idempotencyKey, mode);
     };
     const settlePendingUnknown = () => {
       clearPendingUnknown(pendingEntry); pendingEntry = null;
@@ -1237,8 +1249,8 @@ export async function executeWrite({
     const serverState = classifyServerWriteState(result);
     if (serverState) {
       if (serverState.state === 'conflict') settlePendingUnknown();
-      else if (!KNOWN_READBACK_STATES.has(serverState.state))
-        markPendingUnknown();
+      else markPendingUnknown(KNOWN_READBACK_STATES.has(serverState.state)
+        ? 'unverified' : 'unknown');
       return { ok: false, state: serverState.state, idempotencyKey,
         result: stripSensitive(result),
         reason: serverState.unknownState
@@ -1278,25 +1290,29 @@ export async function executeWrite({
           result: stripSensitive(result), reason: binding.reason,
           note: UNKNOWN_WRITE_NOTE };
       }
+      markPendingUnknown('unverified');
       return { ok: false, state: "done-unverified", trusted: false, idempotencyKey, result: stripSensitive(result),
-        note: '未回读核对，不作成功签收' };
+        note: '未回读核对，不作成功签收；同载荷禁止换键重写' };
     }
     let back;
     try {
       back = await callApi(backRoute, { method: "GET", role }, 'readback');
     } catch (err) {
+      markPendingUnknown();
       return { ok: false, state: "readback-failed", result: stripSensitive(result),
         reason: redactText((err && err.message) || err), idempotencyKey,
         note: 'apply 已执行但回读失败/超时，结果未知；保留幂等键，同键重试查终态，禁止换键重写' };
     }
     if (expandedTooLarge(back,
         { maxNodes: 5000, maxChars: 1024 * 1024, maxDepth: 64 })) {
+      markPendingUnknown();
       return { ok: false, state: "readback-failed", idempotencyKey,
         result: stripSensitive(result),
         reason: '回读展开量超上限，未核对不报成功' };
     }
     if (businessRejection(back) ||
         !validateEnvelope(Array.isArray(back) ? { items: back } : back).ok) {
+      markPendingUnknown();
       return { ok: false, state: "readback-failed", idempotencyKey, result: stripSensitive(result),
         readback: stripSensitive(back), reason: '回读信封不通过/业务拒绝' };
     }
@@ -1310,10 +1326,12 @@ export async function executeWrite({
         : (strictOk || post.sufficient === true));
     } catch { verified = false; }
     if (!post.ok) {
+      markPendingUnknown('unverified');
       return { ok: false, state: 'postcondition-failed', idempotencyKey, result: stripSensitive(result),
         readback: stripSensitive(back), reason: post.reason };
     }
     if (!verified) {
+      markPendingUnknown('unverified');
       return { ok: false, state: "readback-mismatch", idempotencyKey, result: stripSensitive(result),
         readback: stripSensitive(back), reason: '回读与写入不一致，不报成功' };
     }
@@ -1332,6 +1350,7 @@ export async function executeWrite({
     // allowUntrusted 路径即便回读一致也不报 done（身份未验证，服务端
     // 才是授权真源），降级 done-unverified 且不释放幂等键。
     if (!gate.registered) {
+      markPendingUnknown('unverified');
       return { ok: false, state: "done-unverified", trusted: false, idempotencyKey,
         result: stripSensitive(result), readback: stripSensitive(back),
         note: '身份未经服务端会话验证（allowUntrusted），回读一致也不作成功签收' };

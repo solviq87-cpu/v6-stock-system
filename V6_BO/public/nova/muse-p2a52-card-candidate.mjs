@@ -55,6 +55,15 @@ function cardView(cardMeta, rows) {
   };
 }
 
+// 架构门禁整改：判定真源实际调用（此前 import 后零调用）——逐路由
+// 登记被真源拒绝的回包，拒绝路由的字段只列未判定、不进 consumed。
+const rejectedRoutesOf = (payloadByRoute) =>
+  (payloadByRoute && typeof payloadByRoute === 'object'
+    && !Array.isArray(payloadByRoute)
+    ? Object.entries(payloadByRoute)
+        .filter(([, p]) => payloadRejection(p)).map(([route]) => route)
+    : []);
+
 // 40 卡复杂字段消费视图（一次 consumeComplex52，40 卡共享同一批行结果）
 export function consumeP2A52Cards(payloadByRoute = {}, ctx = {}) {
   const base = consumeComplex52(payloadByRoute, ctx);
@@ -63,6 +72,7 @@ export function consumeP2A52Cards(payloadByRoute = {}, ctx = {}) {
   for (const c of perCard) verdicts[c.verdict] = (verdicts[c.verdict] || 0) + 1;
   return { total: base.total, byState: base.byState,
     consumedIds: base.consumedIds, remainingIds: base.remainingIds,
+    rejectedRoutes: rejectedRoutesOf(payloadByRoute),
     cards: perCard.length, verdicts, perCard,
     success: false, responseVerified: false,
     acceptance: 'not-formally-accepted' };
@@ -75,7 +85,8 @@ export function consumeP2A52Card(cardId, payloadByRoute = {}, ctx = {}) {
     invalidIds: [], rows: [], blockers: [`卡片不存在: ${String(cardId)}`],
     success: false, responseVerified: false,
     acceptance: 'not-formally-accepted' };
-  return cardView(meta, consumeComplex52(payloadByRoute, ctx).rows);
+  return { ...cardView(meta, consumeComplex52(payloadByRoute, ctx).rows),
+    rejectedRoutes: rejectedRoutesOf(payloadByRoute) };
 }
 
 // 候选消费：只汇 consumed 行的 evidence.codes 为逐代码来源证据。
@@ -122,6 +133,7 @@ export function consumeP2A52Candidates(payloadByRoute = {}, ctx = {}) {
         ? 'evidence-complete-offline' : 'undetermined' }));
   return {
     fieldIds: [...P2A52_CANDIDATE_IDS], byState: tally(rows), verdict,
+    rejectedRoutes: rejectedRoutesOf(payloadByRoute),
     consumedIds: idsIn(rows, OK), undeterminedIds, invalidIds,
     candidates, candidateCount: candidates.length, undatedCodes,
     gate: { usable: verdict === 'consumed-offline' && candidates.length > 0,

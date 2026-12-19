@@ -4,7 +4,7 @@
 // （真实回包/真机/后端执行未验，不冒充正式签收）。红方反例见测试文件。
 import { permissionFor, normalizeRole } from './muse-wiring-permissions.mjs';
 import { stripSensitive } from './muse-wiring-sensitive.mjs';
-import { payloadRejection } from './muse-wiring-state.mjs';
+// 判定真源经 envelope semanticsEntryGate 过闸（死 import 已清，不留门禁通行证）
 import { semanticsEntryGate } from './muse-wiring-envelope.mjs';
 
 const fin=v=>typeof v==='number'&&Number.isFinite(v);

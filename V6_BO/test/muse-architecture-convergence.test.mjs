@@ -45,10 +45,12 @@ test('全仓无弱 ok 判定（ok!==false / ok===false 自写判定）', () => {
 });
 
 test('判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection', () => {
-  // 豁免：真源本身、纯规格/注册表数据、字段语义（值级校验）、预览会话（脱敏真源）
+  // 豁免：真源本身、纯规格/注册表数据、预览会话（脱敏真源）。
+  // ARCH-H1 整改后 field-semantics 已接真源，移出豁免（自判
+  // success 的模块不得再以豁免绕过判定真源）。
   const exempt = new Set([
     'muse-wiring-state.mjs', 'muse-wiring-sensitive.mjs', 'muse-wiring-permissions.mjs',
-    'muse-wiring-field-semantics.mjs', 'muse-wiring-batch12.mjs',
+    'muse-wiring-batch12.mjs',
     'muse-semantics-423.mjs', 'muse-semantics-mod050810.mjs',
     'muse-semantics-mod060302.mjs', 'muse-semantics-mod0912.mjs',
     'muse-wiring-semantics.mjs', 'muse-wiring-write.mjs', 'muse-wiring-cards.mjs',
@@ -58,6 +60,27 @@ test('判定真源覆盖：业务模块必须 import state 或经 runtime busine
     const s = readFileSync(new URL(f, nova), 'utf8');
     assert.ok(s.includes('muse-wiring-state') || s.includes('businessRejection'),
       `${f} 未接判定真源`);
+  }
+});
+
+test('判定真源死 import 门禁：import 后零引用不算接真源', () => {
+  // 三模块（p2a52/p3a-idem/p3a77）此前 import payloadRejection
+  // 后零调用靠字符串过门禁；现要求每个真源导入名在 import 语句
+  // 与注释之外至少一处引用（调用或转发），死 import 即 fail。
+  for (const f of readdirSync(nova)) {
+    if (!f.endsWith('.mjs') || f === 'muse-wiring-state.mjs') continue;
+    const s = readFileSync(new URL(f, nova), 'utf8');
+    for (const m of s.matchAll(
+      /import\s*\{([^}]*)\}\s*from\s*'\.\/muse-wiring-state\.mjs'/gs)) {
+      const body = s.slice(m.index + m[0].length)
+        .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+      for (const part of m[1].split(',')) {
+        const local = part.trim().split(/\s+as\s+/).pop()?.trim();
+        if (!local) continue;
+        assert.ok(new RegExp(`\\b${local}\\b`).test(body),
+          `${f} 死 import 真源函数 ${local}（零引用）`);
+      }
+    }
   }
 });
 
@@ -116,4 +139,86 @@ test('semantics gate 与写 ack', async () => {
     route: '/api/holdings', role: 'edit', body: { action: 'add', code: '600000', qty: 100 },
     confirmed: true, writeEnabled: true, allowUntrusted: true });
   assert.equal(r.ok, false);
+});
+
+// ---- ARCH-H1 + 三模块零调用 + ack 碰撞接线：原反例复跑 ----
+import { payloadTerminalState, validateFieldSet, semanticFieldView }
+  from '../public/nova/muse-wiring-field-semantics.mjs';
+import { fieldView } from '../public/nova/muse-wiring-batch13.mjs';
+import { verifyLockReadback } from '../public/nova/muse-p3a77-write-loop.mjs';
+import { verifyIdemReadback } from '../public/nova/muse-p3a-idem.mjs';
+import { consumeP2A52Cards, consumeP2A52Candidates }
+  from '../public/nova/muse-p2a52-card-candidate.mjs';
+import { dispatchP1a } from '../public/nova/muse-p1a-closeout.mjs';
+
+test('ARCH-H1 原反例：拒绝载荷终态/整包/字段行/batch13 均不报 success', () => {
+  for (const p of [{ ok: false }, { status: 'error' }, { meta: { ok: false } },
+    { locked: 'locked' }, { simulated: true }, { success: false }]) {
+    const t = payloadTerminalState(p);
+    assert.equal(t.success, false, JSON.stringify(p));
+    assert.notEqual(t.state, 'ok', JSON.stringify(p));
+  }
+  assert.equal(payloadTerminalState({ locked: 'locked' }).state, 'locked');
+  assert.equal(payloadTerminalState({}).success, true); // 空包口径不变
+  const set = validateFieldSet({ ok: false, count: 1, items: [{ code: '600000' }] }, []);
+  assert.equal(set.ok, false); assert.equal(set.success, false);
+  const rows = semanticFieldView({ ok: false, count: 3 },
+    [{ id: 'FD001', path: 'count' }]);
+  assert.equal(rows[0].success, false);
+  const rows13 = fieldView({ ok: false, count: 3 },
+    [{ id: 'FD001', path: 'count' }]);
+  assert.ok(rows13.every(r => r.success !== true));
+});
+
+test('三模块真源实际调用：p3a 复核嵌套拒绝不放行、p2a52 登记拒绝路由', () => {
+  assert.equal(verifyLockReadback('FD064', { req: 'r1', allow: true },
+    { ok: true, caseId: 'FD064', req: 'r1', allow: true, meta: { ok: false } },
+    { ok: true, list: [] }).ok, false);
+  assert.equal(verifyLockReadback('FD064', { req: 'r1', allow: true },
+    { ok: true, caseId: 'FD064', req: 'r1', allow: true },
+    { ok: true, status: 'error', list: [] }).ok, false);
+  assert.equal(verifyIdemReadback('FN019',
+    { ok: true, runId: 'run-1', meta: { ok: false } },
+    { ok: true, runId: 'run-1' }).ok, false);
+  const cards = consumeP2A52Cards({ '/api/x': { ok: false } }, {});
+  assert.deepEqual(cards.rejectedRoutes, ['/api/x']);
+  assert.equal(cards.success, false);
+  const cand = consumeP2A52Candidates({ '/api/x': { status: 'error' } }, {});
+  assert.deepEqual(cand.rejectedRoutes, ['/api/x']);
+  assert.equal(cand.gate.usable, false);
+});
+
+test('ack 碰撞接线：形态匹配只报 pending、不误杀不放行，额外拒绝不洗白', () => {
+  const fd086 = verifyLockReadback('FD086', { id: 'd1' },
+    { ok: true, caseId: 'FD086', id: 'd1', removed: true, revoked: true },
+    { ok: true, items: [{ id: 'd2' }] });
+  assert.equal(fd086.ok, false);
+  assert.equal(fd086.state, 'pending-backend-contract');
+  assert.deepEqual(fd086.collision, ['ack.revoked']);
+  const fd064 = verifyLockReadback('FD064', { req: 'r1', allow: true },
+    { ok: true, caseId: 'FD064', req: 'r1', allow: true, state: 'approved' },
+    { ok: true, list: [], stats: { pending: 0 } });
+  assert.equal(fd064.ok, false);
+  assert.equal(fd064.state, 'pending-backend-contract');
+  assert.deepEqual(fd064.collision, ['ack.state', 'readback.stats.pending']);
+  // 碰撞叶在场但余部带额外拒绝：rejected，不洗白成 pending/ok
+  const dirty = verifyLockReadback('FD086', { id: 'd1' },
+    { ok: true, caseId: 'FD086', id: 'd1', removed: true, revoked: true,
+      meta: { ok: false } },
+    { ok: true, items: [{ id: 'd2' }] });
+  assert.equal(dirty.ok, false); assert.equal(dirty.state, 'rejected');
+  // 碰撞值域外（revoked 非 true / pending≠行数）不豁免
+  assert.equal(verifyLockReadback('FD086', { id: 'd1' },
+    { ok: true, caseId: 'FD086', id: 'd1', removed: true, revoked: 'yes' },
+    { ok: true, items: [{ id: 'd2' }] }).ok, false);
+  assert.equal(verifyLockReadback('FD064', { req: 'r1', allow: true },
+    { ok: true, caseId: 'FD064', req: 'r1', allow: true, state: 'approved' },
+    { ok: true, list: [], stats: { pending: 3 } }).ok, false);
+  // FN100：未满足是业务 conflict 非 error；行内额外拒绝/ok-met 不一致不洗白
+  assert.equal(dispatchP1a('FN100', { ok: true, runtimeReady: true,
+    conditions: [{ name: 'a', ok: false }] }).state, 'conflict');
+  assert.equal(dispatchP1a('FN100', { ok: true, runtimeReady: false,
+    conditions: [{ name: 'a', ok: false, error: 'boom' }] }).state, 'error');
+  assert.equal(dispatchP1a('FN100', { ok: true, runtimeReady: true,
+    conditions: [{ name: 'a', ok: true, met: false }] }).state, 'error');
 });

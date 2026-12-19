@@ -15,7 +15,8 @@ h2{font-size:17px;margin:0 0 10px}
 h3{font-size:14px;margin:14px 0 6px;color:#9fd8ff}
 .sub{color:#9db4d8;font-size:13px;margin:4px 0 0}
 section{background:#0a1329;border:1px solid #2a4472;border-radius:18px;padding:16px;margin:12px 0;min-width:0;overflow-wrap:anywhere}
-button,input,select{background:#0a1329;color:#eef5ff;border:1px solid #2fe0ff;border-radius:10px;padding:10px 14px;min-height:44px;font-size:15px;max-width:100%}
+button,input,select,textarea{background:#0a1329;color:#eef5ff;border:1px solid #2fe0ff;border-radius:10px;padding:10px 14px;min-height:44px;font-size:15px;max-width:100%}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;resize:vertical}
 button{cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed}
 button.primary{background:#0b3a52}
@@ -43,6 +44,7 @@ table{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
 td,th{border-bottom:1px solid #2a4472;padding:6px;text-align:left;word-break:break-all}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .row input{flex:1 1 180px;min-width:0}
+.row textarea{flex:1 1 260px;min-width:0}
 canvas{width:100%;height:280px;background:#030816;border:1px solid #2a4472;border-radius:12px;display:block}
 .kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
 .kv div{border:1px solid #2a4472;border-radius:10px;padding:8px 10px}
@@ -54,7 +56,7 @@ footer{color:#9db4d8;font-size:12px;margin:16px 0}
   main{padding:10px 10px 110px}
   h1{font-size:19px}
   section{padding:12px}
-  button,input,select{font-size:16px}
+  button,input,select,textarea{font-size:16px}
   table{font-size:12px;min-width:460px}
   canvas{height:220px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
@@ -138,24 +140,25 @@ footer{color:#9db4d8;font-size:12px;margin:16px 0}
 
   <section id="sec423">
     <h2>423 逐项语义校验（generic148 + missing40）</h2>
-    <p class="meta">188 条逐项规格与 batch72 中央派发已挂载：输入编号与 JSON 载荷做专属复核；重叠编号两层都判、任一拒绝即不通过且互不覆盖，缺参显缺失、串项拒绝，通过仅为 partial（真实回包/真机未验）。P3-A19（medium19：锁干跑4+查询只读15）另经 hub 隔离环展示隔离状态：全内存 mock、不执行真实写，同步派发被拒（非 edit 会话/串项/载荷被拒）或隔离环异常时显未判定，不冒充写成功。</p>
+    <p class="meta">188 条逐项规格与 batch72 中央派发已挂载：输入编号与 JSON 载荷做专属复核；重叠编号两层都判、任一拒绝即不通过且互不覆盖，缺参显缺失、串项拒绝，通过仅为 partial（真实回包/真机未验）。P3-A19（medium19：锁干跑4+查询只读15）另经 hub 隔离环展示隔离状态：全内存 mock、不执行真实写，同步派发被拒（非 edit 会话/串项/载荷被拒）或隔离环异常时显未判定，不冒充写成功。P2-A 项派发带页面交易日与 roster（页面已取回包 code-name 汇总，非权威全名册）：交易日未取到时 latest 报价新鲜度未判定不 consumed，roster 未提供时 code-name 绑定未核、consumed 入口层降级未判定；改编号/载荷即清旧结果。</p>
     <div class="row">
       <input id="in423Id" placeholder="编号，如 POOL01 / RT076 / ACT13" aria-label="423编号">
-      <input id="in423Payload" placeholder='JSON 载荷，如 {"route":"/api/research/news-evidence","role":"view"}' aria-label="423载荷">
+      <textarea id="in423Payload" rows="3" placeholder='JSON 载荷，如 {"route":"/api/research/news-evidence","role":"view"}' aria-label="423载荷"></textarea>
       <button id="btn423" type="button">逐项校验</button>
     </div>
-    <div id="out423"></div>
+    <div id="out423" aria-live="polite"></div>
   </section>
 
   <section id="secClosure">
     <h2>FD 逐卡契约校验（第三批闭环）</h2>
-    <p class="meta">40 卡逐卡核验已接 card tiers 分级（简单5/中等17/复杂17/本地1；契约22卡、note12卡、无证据6卡，268 唯一契约绑定/105 路由）；输入卡号与回包 JSON（按路由）校验，复杂卡恒 blocked-no-contract、skipped 路由载荷不计完成，缺契约字段/note未见/无契约路由逐项列名（只记名不记值）；模拟回包恒标注、不计真实验收。RT095 权限冲突待主工程裁决，不放开。</p>
+    <p class="meta">40 卡逐卡核验已接 card tiers 分级（简单5/中等17/复杂17/本地1；契约22卡、note12卡、无证据6卡，268 唯一契约绑定/105 路由）与 P2-A52 复杂字段落卡（本卡 consumed/未判定/无效逐条列名 + 本卡 quote 子集；候选证据为全域汇总、非本卡结论，无复杂字段卡只给全域 verdict 不重复展开）；回包框留空默认用页面已取回包（/api/state+池路由+matches），粘贴 JSON 则覆盖已取回包并标注来源。校验带页面交易日与 roster（已取回包 code-name 汇总，非权威全名册，未覆盖代码按绑定未核降级；roster 未提供时绑定未核、consumed 入口层降级未判定；交易日未取到时 latest 报价新鲜度未判定）。复杂卡 tier 层恒 blocked-no-contract（与 P2-A52 离线 consumed 分列、互不升级），skipped 路由载荷不计完成，缺契约字段/note未见/无契约路由逐项列名（只记名不记值）；改卡号/回包即清旧结果；模拟回包恒标注、不计真实验收。RT095 权限冲突待主工程裁决，不放开。</p>
     <div class="row">
       <input id="inCardId" placeholder="卡号，如 C01 / C03 / C06" aria-label="卡号">
-      <input id="inCardPayload" placeholder='回包JSON，如 {"/api/diag":{"ok":true}}' aria-label="回包">
+      <textarea id="inCardPayload" rows="3" placeholder='回包JSON（留空用页面已取回包），如 {"/api/diag":{"ok":true}}' aria-label="回包"></textarea>
       <button id="btnCard" type="button">逐卡校验</button>
+      <button id="btnCardAll" type="button">40卡总览</button>
     </div>
-    <div id="outCard"></div>
+    <div id="outCard" aria-live="polite"></div>
     <p class="meta" id="outChain">业务链隔离驱动（市场→池→个股→K线依据）与双端模拟校验见第五批模块；真机待验，不计签收。</p>
   </section>
 
@@ -170,6 +173,7 @@ footer{color:#9db4d8;font-size:12px;margin:16px 0}
   <button type="button" data-go="secPools">股票池</button>
   <button type="button" data-go="secStock">个股</button>
   <button type="button" data-go="secKline">K线依据</button>
+  <button type="button" data-go="secClosure">逐卡校验</button>
 </nav>
 
 <script type="module">
@@ -227,14 +231,18 @@ let lastKlineCode = null;
 let lastKlinePeriod = null;
 let lastAnalyzePayload = null;
 let lastAnalyzeCode = null;
-const gen = { market: 0, pools: 0, stock: 0, kline: 0, core: 0, flow: 0, identity: 0, check423: 0 };
+const gen = { market: 0, pools: 0, stock: 0, kline: 0, core: 0, flow: 0, identity: 0, check423: 0, card: 0 };
 // H3/H4/H5: 派生区(流程/核心链/校验)统一失效——递增代际使在途旧结果
 // 写回前被拦下(慢旧/双击/ABA/401后复活),并清区+归档,不留无标签残留。
 function invalidateDerived() {
-  gen.flow++; gen.core++; gen.check423++; // check423: P3-A19 隔离异步结果同失效
+  gen.flow++; gen.core++; gen.check423++; gen.card++; // check423/card: 异步校验结果同失效
   flowArchive = createFlowArchive();
   for (const id of ['outFlow', 'outCoreChain', 'out423', 'outCard']) {
     const el = $(id); if (el) el.innerHTML = '';
+  }
+  // 失效时逐卡按钮恢复可用（在途计算结果已被代际拦下，不写回）
+  for (const id of ['btnCard', 'btnCardAll']) {
+    const el = $(id); if (el) el.disabled = false;
   }
 }
 // H7 跨日新鲜度:与期望交易日(tradeDay)比对;日期缺失/期望日未知一律
@@ -247,7 +255,103 @@ const freshness = (date, expectDay = tradeDay) => {
 let loadedDayShanghai = null; // 市场数据取数自然日(上海),跨日回前台提示
 const todayShanghai = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date());
+// 红队 P2-A 高2：tradeDay 取自 /api/state 载荷 marketClock.day，
+// 不得自证新鲜。仅当它与上海今日一致（可信时钟锚定）才作为
+// P2-A 判定 ctx 传入；旧 state/非交易日如实传 null，quote 等
+// 记 undetermined/stale，不借自洽旧日期冒充当日。
+const trustedTradeDay = () =>
+  day10(tradeDay) === todayShanghai() ? day10(tradeDay) : null;
 const searchSess = createSearchSession();
+
+// D2/D3 入口整改：逐卡/423 校验上下文与已取回包。
+// 页面已取回包表（state+池路由+matches），与 poolsView 同生同清：
+// 401/市场失败/刷新失败时 statePayload/poolPayloadAll/matchesPayload
+// 已被清，此处不另存副本、不借旧回包冒充本次。
+function fetchedPayloadByRoute() {
+  const out = {};
+  if (statePayload) out['/api/state'] = statePayload;
+  for (const [route, d] of Object.entries(poolPayloadAll || {}))
+    if (d && typeof d === 'object') out[route] = d;
+  if (matchesPayload) out['/api/v6/matches'] = matchesPayload;
+  return out;
+}
+// roster（代码-名称名册）：权威全名册接口未接通前，只从页面已取
+// 回包的已知行容器汇总 code-name 绑定，明确非权威全名册；同代码
+// 多名冲突整条剔除并计数，不取其一冒充绑定。汇总为空时返回
+// undefined，调用方必须明示绑定未核并降级，不得静默不传。
+function rosterFromFetched() {
+  const roster = {}, conflicts = new Set();
+  const addRows = (rows) => {
+    if (!Array.isArray(rows)) return;
+    for (const r of rows.slice(0, 6000)) {
+      const code = typeof r?.code === 'string' ? r.code.trim() : '';
+      const name = typeof r?.name === 'string' ? r.name.trim() : '';
+      if (!/^\d{6}$/.test(code) || !name || conflicts.has(code)) continue;
+      if (roster[code] && roster[code] !== name) {
+        delete roster[code]; conflicts.add(code);
+      } else roster[code] = name;
+    }
+  };
+  for (const d of Object.values(fetchedPayloadByRoute())) {
+    addRows(d.items); addRows(d.candidates); addRows(d.rows);
+    addRows(d.dashboard?.rows); addRows(d.opportunityRadar?.items);
+  }
+  const size = Object.keys(roster).length;
+  return { roster: size ? roster : undefined, size,
+    conflicts: [...conflicts].sort() };
+}
+function checkCtx() {
+  const r = rosterFromFetched();
+  return { now: Date.now(), tradeDay: trustedTradeDay(), roster: r.roster,
+    rosterSize: r.size, rosterConflicts: r.conflicts };
+}
+// ctx 口径说明：交易日/roster 缺失必须可见，fail-closed 不冒充已核。
+function ctxNote(ctx) {
+  const day = ctx.tradeDay
+    ? '交易日=' + ctx.tradeDay
+    : '交易日未取到或与上海今日不一致（载荷自报日不自证新鲜）：latest报价新鲜度未判定（fail-closed，不 consumed）';
+  const ros = ctx.roster
+    ? 'roster已传（页面已取回包code-name汇总' + ctx.rosterSize +
+      '只，非权威全名册，未覆盖代码按绑定未核降级' +
+      (ctx.rosterConflicts.length
+        ? '；同代码多名冲突剔除' + ctx.rosterConflicts.join(',') : '') + '）'
+    : 'roster未提供（页面未取到带code-name的回包行）：code-name绑定未核';
+  return day + '；' + ros;
+}
+// D5/D6：本卡结论与候选全域分列。consumed 逐条列名；本卡无效0但
+// quote 三池价差致 invalid 时明说分歧来源；无复杂字段卡不重复
+// 展开全域清单，只给全域 verdict 并标非本卡。
+function entryP2a52Text(v, ctx) {
+  if (!v || v.verdict === 'unknown-card') return formatP2a52CardView(v);
+  const c = v.complex, qt = v.quote, cand = v.candidates;
+  const ids = (list) => list.length ? ':' + list.join(',') : '';
+  let text = 'P2-A52本卡结论 ' + v.verdict + '（本卡' + c.total +
+    '条 consumed ' + c.consumedIds.length + ids(c.consumedIds) +
+    '/未判定 ' + c.undeterminedIds.length + ids(c.undeterminedIds) +
+    '/无效 ' + c.invalidIds.length + ids(c.invalidIds) + '）';
+  text += qt.fieldIds.length
+    ? '；本卡quote ' + qt.rows.map((r) => r.id + '=' + r.state).join('/') +
+      ' 可用报价' + qt.usableQuoteCount + '条' +
+      (qt.maxAgeMs != null ? ' 最大age ' + qt.maxAgeMs + 'ms' : '') +
+      (qt.divergentCodes.length
+        ? ' 三池价差分歧:' + qt.divergentCodes.join(',') +
+          (c.invalidIds.length === 0
+            ? '（本卡复杂字段无效0，invalid源于quote价差分歧，非字段无效）' : '')
+        : '')
+    : '；本卡无quote子集字段';
+  text += c.total === 0
+    ? '；候选证据全域（非本卡结论，本卡无复杂字段不重复展开）' +
+      cand.verdict + ' 候选代码' + cand.candidateCount + '个'
+    : '；候选证据全域（非本卡结论，' + cand.fieldIds.length + '字段）' +
+      cand.verdict + ' 候选代码' + cand.candidateCount + '个' +
+      (cand.undeterminedIds.length
+        ? ' 未判定:' + cand.undeterminedIds.join(',') : '') +
+      (cand.invalidIds.length ? ' 无效:' + cand.invalidIds.join(',') : '');
+  if (!ctx.roster && v.verdict === 'consumed-offline')
+    text += '；入口降级：roster未提供、code-name绑定未核，本卡结论按未判定看待（不计consumed）';
+  return text + '；' + ctxNote(ctx) +
+    '；success=false/responseVerified=false（离线消费，不计签收）';
+}
 
 function setStep(n, cls, text) {
   const el = $('step' + n);
@@ -925,22 +1029,41 @@ $('btn423').onclick = () => {
   let payload = {};
   try { payload = JSON.parse($('in423Payload').value || '{}'); }
   catch { $('out423').innerHTML = '<p class="meta">载荷不是合法 JSON，未校验。</p>'; return; }
-  // batch70：role 以服务端会话为准，忽略载荷自报 role（view 自填 edit 不提权）
-  if (payload && typeof payload === 'object' && !Array.isArray(payload))
+  // batch70：role 以服务端会话为准，忽略载荷自报 role（view 自填 edit 不提权）。
+  // D2 附带修复：纯 /api/ 路由表载荷不注入 role，否则 hub 入参歧义
+  // 守卫把全表判 rejected，p2a 项永远接不到真实回包表。
+  const payloadKeys = payload && typeof payload === 'object' &&
+    !Array.isArray(payload) ? Object.keys(payload) : [];
+  const isRouteTable = payloadKeys.length > 0 &&
+    payloadKeys.every((k) => k.startsWith('/api/'));
+  if (payload && typeof payload === 'object' && !Array.isArray(payload) &&
+      !isRouteTable)
     payload = { ...payload, role: sessionRole ?? 'unknown' };
   const in423 = SEMANTICS_423_IDS.includes(id);
   const hubRoute = batch72RouteFor(id);
   // P1-B169 handler56 只在集成hub、不在423表（0条）且仅8条有batch72路由：
   // 先问集成hub再设门禁，否则48条在派发前被挡；15.A/18.A 由hub归一。
-  // 64裁决入口修复D1：补传now/tradeDay，旧报价不得因缺ctx冒充consumed
-  const integrated=dispatchIntegrated(id,payload,{now:Date.now(),tradeDay});
+  // 64裁决入口修复D1/D2：补传now/tradeDay/roster，旧报价与错名
+  // 绑定不得因缺ctx冒充consumed；roster缺失时下方明示绑定未核降级
+  const ctx423 = checkCtx();
+  const integrated=dispatchIntegrated(id,payload,{now:ctx423.now,tradeDay:ctx423.tradeDay,roster:ctx423.roster});
   if (!in423 && !hubRoute && !integrated.wired) {
     $('out423').innerHTML = '<p class="meta">编号不在 188 条逐项语义表、batch72 中央派发或集成hub内。</p>';
     return;
   }
   // P2-B134：守卫/阻断权威判定，禁止 render423 假通过 partial 与守卫拒绝并列
   let html = in423 && !integrated.authoritative ? render423(id, payload) : '';
-  if(integrated.wired) html+='<p class="meta">集成hub '+esc(integrated.id??id)+' 状态 '+esc(integrated.state)+(integrated.tier?(integrated.route==='p3a-write-isolated'?' · P3-A分档 '+esc(integrated.tier)+(integrated.writeTier?'/'+esc(integrated.writeTier):''):' · P1-A分档 '+esc(integrated.tier)+' · 剩余 '+esc(integrated.remaining??'')):'')+(integrated.p2bClass?' · P2-B '+esc(integrated.p2bClass)+'：'+esc(integrated.reason??''):'')+(integrated.route?.startsWith('p2a')?' · '+esc(integrated.route)+(integrated.verdict?' verdict '+esc(integrated.verdict):'')+(integrated.candidateVerdict?' 候选 '+esc(integrated.candidateVerdict):''):'')+'，验收 not-formally-accepted。</p>';
+  if(integrated.wired) html+='<p class="meta">集成hub '+esc(integrated.id??id)+' 状态 '+esc(integrated.state)+(integrated.tier?(integrated.route==='p3a-write-isolated'?' · P3-A分档 '+esc(integrated.tier)+(integrated.writeTier?'/'+esc(integrated.writeTier):''):' · P1-A分档 '+esc(integrated.tier)+' · 剩余 '+esc(integrated.remaining??'')):'')+(integrated.p2bClass?' · P2-B '+esc(integrated.p2bClass)+'：'+esc(integrated.reason??''):'')+(integrated.route?.startsWith('p2a')?' · '+esc(integrated.route)+(integrated.verdict?' 本项verdict '+esc(integrated.verdict):'')+(integrated.candidateVerdict?' 候选全域（非本项结论） '+esc(integrated.candidateVerdict):''):'')+'，验收 not-formally-accepted。</p>';
+  // D2：p2a项附ctx口径；roster未提供且判consumed时入口层降级未判定
+  if (integrated.route?.startsWith('p2a'))
+    html += '<p class="meta">' + esc(ctxNote(ctx423)) +
+      (!ctx423.roster && integrated.state === 'consumed'
+        ? '；入口降级：code-name绑定未核，本项按未判定看待（不计consumed）。'
+        : '。') + '</p>';
+  // 拒绝原因可见（入参歧义/串项等），不只剩 rejected 状态
+  if (integrated.state === 'rejected' && integrated.reason &&
+      !integrated.p2bClass)
+    html += '<p class="meta">拒绝原因：' + esc(integrated.reason) + '</p>';
   // P3-BC49 overlay：未达标/可送审原因必须可见，不能只剩基础层 partial
   if(integrated.route==='p3bc-overlay49'&&(integrated.computed?.unmet||integrated.closeoutReady))
     html+='<p class="meta">P3-BC overlay '+(integrated.closeoutReady?'可交主工程复核（未正式验收）':'未达标（不计通过）')+'：'+esc(integrated.reason)+'</p>';
@@ -951,7 +1074,8 @@ $('btn423').onclick = () => {
   if (hubRoute) {
     // batch76: hub 已接候选页正式校验路径；只展示状态/路由/验收，
     // 不回显载荷或证据细节，hub 封顶 partial 不升级正式签收。
-    const hub = dispatchBatch72(id, payload);
+    const hub = dispatchBatch72(id, payload,
+      { now: ctx423.now, tradeDay: ctx423.tradeDay, roster: ctx423.roster });
     const hubStatus = hub?.status ?? hub?.state ?? 'rejected';
     html += '<p class="meta">batch72 中央派发 ' + esc(id) + ' 状态 ' +
       esc(hubStatus) + '，路由 ' + esc(hub?.route ?? hubRoute) +
@@ -1016,38 +1140,139 @@ $('btn423').onclick = () => {
   }
 };
 
-$('btnCard').onclick = () => {
-  $('outCard').innerHTML = '';
-  const id = $('inCardId').value.trim().toUpperCase();
-  let payload = {};
-  try { payload = JSON.parse($('inCardPayload').value || '{}'); }
-  catch { $('outCard').innerHTML = '<p class="meta">回包不是合法 JSON，未校验。</p>'; return; }
-  const tierText = '；' + esc(summarizeTierVerify(
-    verifyCardWithTier(id, payload, { role: sessionRole ?? 'view' })));
-  // 缺字段证据展示：逐项列缺契约字段/note未见/无契约路由，只记名不记值
-  const evidenceText = '；证据缺口：' + esc(formatEvidenceDisplay(
-    evidenceDisplay(id, payload, { role: sessionRole ?? 'view' })));
-  // 中央集成3：P2-A52复杂字段落卡+quote子集+候选证据全域汇总，
-  // payload为按路由回包表；缺回包如实未判定，不填零不借旧价。
-  const p2a52Text = '；' + esc(formatP2a52CardView(
-    p2a52CardView(id, payload, { now: Date.now(), tradeDay })));
-  const noEv = validateNoEvidenceCard(id, payload, { role: sessionRole ?? 'unknown' });
-  if (noEv.status !== 'not-in-scope') {
-    $('outCard').innerHTML = '<p class="meta">' + esc(id) + ' 状态 ' + esc(noEv.status) +
-      '（无字段契约，仅状态判定，待主工程补契约）' + tierText + evidenceText + p2a52Text + '</p>'; return;
+// D3：回包来源解析。粘贴非空JSON覆盖已取回包；留空默认喂页面
+// 已取回包表；两者皆无按空回包未判定。来源与跨日过期必须标注。
+function resolveCardPayload() {
+  const raw = $('inCardPayload').value.trim();
+  if (raw) {
+    try { return { payload: JSON.parse(raw),
+      source: '手动粘贴回包（覆盖页面已取回包）' }; }
+    catch { return { error: '回包不是合法 JSON，未校验。' }; }
   }
-  const bound = validateBoundCard(id, payload);
-  const boundText = bound.status === 'no-contract' ? ''
-    : '；字段契约 ' + esc(bound.status) + ' present ' + esc(bound.present ?? 0) +
-      '/' + esc(bound.total ?? 0) + ' missing ' + esc(bound.missing ?? 0) +
-      '（11卡绑契约/6卡留0，覆盖 ' + esc(batch4Coverage().nowBound) + '/17）';
-  const r = simulateContract(id, payload);
-  const rt = rt095Status();
-  $('outCard').innerHTML = '<p class="meta">' + esc(id) + ' 状态 ' + esc(r.state) +
-    '（模拟契约核，不计真实验收）字段 ' + esc(r.summary?.total ?? 0) +
-    '，missing ' + esc(r.summary?.missing ?? 0) + '，invalid ' + esc(r.summary?.invalid ?? 0) + boundText +
-    '；RT095 ' + esc(rt.state) + '（待主工程裁决）' + tierText + evidenceText + p2a52Text + '</p>';
+  const fetched = fetchedPayloadByRoute();
+  const routes = Object.keys(fetched);
+  if (!routes.length) return { payload: {},
+    source: '页面尚无已取回包，按空回包未判定（不造数）' };
+  return { payload: fetched, source: '页面已取回包 ' + routes.join('、') +
+    '（交易日=' + fmt(tradeDay) + '）' +
+    (loadedDayShanghai && loadedDayShanghai !== todayShanghai()
+      ? '；已跨日过期（取数日' + loadedDayShanghai + '），请刷新全部' : '') };
+}
+$('btnCard').onclick = async () => {
+  $('outCard').innerHTML = '';
+  const gCard = ++gen.card, gIdentityCard = gen.identity;
+  const id = $('inCardId').value.trim().toUpperCase();
+  const resolved = resolveCardPayload();
+  if (resolved.error) {
+    $('outCard').innerHTML = '<p class="meta">' + esc(resolved.error) + '</p>'; return;
+  }
+  const payload = resolved.payload;
+  // D5 忙碌态：同步计算约0.2-1.2s，先显计算中并让出一帧再算；
+  // 期间改输入/刷新/身份变化递增代际，旧结果不写回。
+  $('btnCard').disabled = true; $('btnCardAll').disabled = true;
+  $('outCard').innerHTML = '<p class="meta">' + esc(id || '（未填卡号）') +
+    ' 逐卡校验计算中…</p>';
+  await new Promise((r) => setTimeout(r, 0));
+  try {
+    if (gCard !== gen.card || gIdentityCard !== gen.identity) return;
+    const ctxCard = checkCtx();
+    const tierText = '；' + esc(summarizeTierVerify(
+      verifyCardWithTier(id, payload, { role: sessionRole ?? 'view' })));
+    // 缺字段证据展示：逐项列缺契约字段/note未见/无契约路由，只记名不记值
+    const evidenceText = '；证据缺口：' + esc(formatEvidenceDisplay(
+      evidenceDisplay(id, payload, { role: sessionRole ?? 'view' })));
+    // 中央集成3 + D2/D5/D6：P2-A52落卡带tradeDay/roster，本卡与
+    // 全域分列、consumed逐条列名；缺回包如实未判定，不填零不借旧价。
+    const p2a52Text = '；' + esc(entryP2a52Text(
+      p2a52CardView(id, payload,
+        { now: ctxCard.now, tradeDay: ctxCard.tradeDay, roster: ctxCard.roster }),
+      ctxCard));
+    const sourceText = '；回包来源：' + esc(resolved.source);
+    const noEv = validateNoEvidenceCard(id, payload, { role: sessionRole ?? 'unknown' });
+    if (noEv.status !== 'not-in-scope') {
+      $('outCard').innerHTML = '<p class="meta">' + esc(id) + ' 状态 ' + esc(noEv.status) +
+        '（无字段契约，仅状态判定，待主工程补契约）' + tierText + evidenceText + p2a52Text + sourceText + '</p>'; return;
+    }
+    const bound = validateBoundCard(id, payload);
+    const boundText = bound.status === 'no-contract' ? ''
+      : '；字段契约 ' + esc(bound.status) + ' present ' + esc(bound.present ?? 0) +
+        '/' + esc(bound.total ?? 0) + ' missing ' + esc(bound.missing ?? 0) +
+        '（11卡绑契约/6卡留0，覆盖 ' + esc(batch4Coverage().nowBound) + '/17）';
+    const r = simulateContract(id, payload);
+    const rt = rt095Status();
+    $('outCard').innerHTML = '<p class="meta">' + esc(id) + ' 状态 ' + esc(r.state) +
+      '（模拟契约核，不计真实验收）字段 ' + esc(r.summary?.total ?? 0) +
+      '，missing ' + esc(r.summary?.missing ?? 0) + '，invalid ' + esc(r.summary?.invalid ?? 0) + boundText +
+      '；RT095 ' + esc(rt.state) + '（待主工程裁决）' + tierText + evidenceText + p2a52Text + sourceText + '</p>';
+  } finally {
+    if (gCard === gen.card) {
+      $('btnCard').disabled = false; $('btnCardAll').disabled = false;
+    }
+  }
 };
+// D3 40卡总览：同一回包逐卡P2-A52本卡结论，候选全域只在表头给
+// 一次（非逐卡结论）；逐卡让出主线程并报进度，改输入即失效。
+$('btnCardAll').onclick = async () => {
+  $('outCard').innerHTML = '';
+  const gCard = ++gen.card, gIdentityCard = gen.identity;
+  const resolved = resolveCardPayload();
+  if (resolved.error) {
+    $('outCard').innerHTML = '<p class="meta">' + esc(resolved.error) + '</p>'; return;
+  }
+  const ctxAll = checkCtx();
+  const staleAll = () => gCard !== gen.card || gIdentityCard !== gen.identity;
+  $('btnCard').disabled = true; $('btnCardAll').disabled = true;
+  try {
+    const rows = [];
+    let globalText = '';
+    for (let n = 1; n <= 40; n++) {
+      const cardId = 'C' + String(n).padStart(2, '0');
+      $('outCard').innerHTML = '<p class="meta">40卡总览计算中 ' + n + '/40…</p>';
+      await new Promise((r) => setTimeout(r, 0));
+      if (staleAll()) return;
+      const v = p2a52CardView(cardId, resolved.payload,
+        { now: ctxAll.now, tradeDay: ctxAll.tradeDay, roster: ctxAll.roster });
+      if (!globalText && v.candidates) globalText =
+        '候选证据全域（非逐卡结论）' + v.candidates.verdict +
+        ' 候选代码' + v.candidates.candidateCount + '个';
+      const downgraded = !ctxAll.roster && v.verdict === 'consumed-offline';
+      rows.push('<tr><td>' + esc(cardId) + '</td><td>' + esc(v.name ?? '—') +
+        '</td><td>' + esc(downgraded ? 'undetermined（绑定未核降级）' : v.verdict) +
+        '</td><td>' + esc(v.complex ? v.complex.consumedIds.length + '/' +
+          v.complex.total : '—') + '</td><td>' +
+        esc(v.complex?.undeterminedIds.join(',') || '—') + '</td><td>' +
+        esc(v.complex?.invalidIds.join(',') || '—') + '</td><td>' +
+        esc(v.quote?.verdict ?? '—') + '</td></tr>');
+    }
+    if (staleAll()) return;
+    $('outCard').innerHTML = '<p class="meta">40卡总览（P2-A52本卡结论逐卡列示；' +
+      esc(globalText) + '；回包来源：' + esc(resolved.source) + '；' +
+      esc(ctxNote(ctxAll)) +
+      '；success=false/responseVerified=false，不计签收）</p>' +
+      '<div class="twrap"><table><tr><th>卡号</th><th>名称</th><th>本卡结论</th>' +
+      '<th>consumed/复杂字段</th><th>未判定</th><th>无效</th><th>quote</th></tr>' +
+      rows.join('') + '</table></div>';
+  } finally {
+    if (gCard === gen.card) {
+      $('btnCard').disabled = false; $('btnCardAll').disabled = false;
+    }
+  }
+};
+// D4：改编号/载荷/卡号/回包即清旧结果并递增代际（在途异步结果
+// 不写回），与inCode改动即失效口径一致，防误读串卡/串项。
+for (const inputId of ['in423Id', 'in423Payload'])
+  $(inputId).addEventListener('input', () => {
+    gen.check423++;
+    $('out423').innerHTML =
+      '<p class="meta">输入已变化，旧校验结果已清空，请重新校验。</p>';
+  });
+for (const inputId of ['inCardId', 'inCardPayload'])
+  $(inputId).addEventListener('input', () => {
+    gen.card++;
+    $('btnCard').disabled = false; $('btnCardAll').disabled = false;
+    $('outCard').innerHTML =
+      '<p class="meta">输入已变化，旧逐卡结果已清空，请重新校验。</p>';
+  });
 
 // 初始：解析 hash（pool 须在 22 池白名单内，code 须 6 位数字，否则忽略）
 (async () => {

@@ -171,7 +171,7 @@ test('候选页逐卡与423区实际调用（非仅import）', () => {
     '../public/nova/muse-candidate.html', import.meta.url), 'utf8');
   assert.match(html,
     /import \{ dispatchIntegrated, p1aCoreChain, p2a52CardView, formatP2a52CardView \}/);
-  assert.match(html, /p2a52CardView\(id, payload, \{ now: Date\.now\(\), tradeDay \}\)/);
+  assert.match(html, /p2a52CardView\(id, payload,\s*\{ now: ctxCard\.now, tradeDay: ctxCard\.tradeDay, roster: ctxCard\.roster \}\)/);
   // 定义1处 + 无证据分支 + 常规分支各拼接1处
   assert.equal((html.match(/p2a52Text/g) || []).length, 3);
   assert.match(html, /integrated\.route\?\.startsWith\('p2a'\)/);
@@ -206,4 +206,15 @@ test('红队高1-3 hub原反例复跑：空表/旧快照/999999 不 consumed 不
     { items: [{ code: '999999' }], count: 1 }, OPT);
   assert.notEqual(unknown.state, 'consumed');
   assert.notEqual(unknown.candidateVerdict, 'consumed-offline');
+});
+
+test('红队高1-3 hub简单/中等原反例：ctx透传后零行谎报/旧日期/999999不ok', () => {
+  assert.equal(dispatchIntegrated('FD179', { items: [], count: 5 }, OPT).state, 'invalid');
+  assert.equal(dispatchIntegrated('FD134', { marketClock: { day: '2020-01-02' } }, OPT).state, 'stale');
+  assert.equal(dispatchIntegrated('FD159', { items: [{ code: '999999' }] }, OPT).state, 'undetermined');
+  assert.equal(dispatchIntegrated('FD159',
+    { items: [{ code: '600000', name: '平安银行' }] }, OPT).state, 'invalid');
+  // 全量表入参取本路由回包，不串用他路由
+  assert.equal(dispatchIntegrated('FD179',
+    { '/api/quant-picks': { items: [], count: 5 } }, OPT).state, 'invalid');
 });

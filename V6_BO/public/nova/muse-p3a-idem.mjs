@@ -13,6 +13,7 @@ import { planWrite, executeWrite, WRITE_READBACK_ROUTES }
 import { createSessionTrustAuthority } from './muse-wiring-envelope.mjs';
 import { P3A_GROUPS, P3A_SIMPLE_CASES } from './muse-p3a-write-classify.mjs';
 import { createIsolatedIdempotentStore } from './muse-p3a77-write-loop.mjs';
+import { p3aRoleGate, checkP3aClaims } from './muse-p3a-role-gate.mjs';
 
 export const P3A_IDEM_IDS = [...P3A_GROUPS.simple];
 
@@ -51,6 +52,11 @@ export function verifyIdemReadback(id, ack, back) {
   if (!c) return { ok: false, reason: '非 simple12' };
   if (!ack || ack.ok !== true || !back || back.ok !== true)
     return { ok: false, reason: 'ack/回读无正向 ok' };
+  // 架构门禁整改：真源实际调用——嵌套/状态拒绝（meta.ok:false、
+  // status:'error' 等）不因顶层 ok:true 放行（原反例复跑见专项测试）。
+  const rej = payloadRejection(ack) || payloadRejection(back);
+  if (rej) return { ok: false, state: 'rejected',
+    reason: `ack/回读被判定真源拒绝:${rej}` };
   if (JSON.stringify(extract(back, c.field)) !== JSON.stringify(c.expect))
     return { ok: false, reason: `回读字段 ${c.field} 与期望不一致` };
   if (c.route === '/api/fast-stock-moves/watch') {
@@ -83,11 +89,17 @@ export function verifyIdemReadback(id, ack, back) {
  * mismatch | missing-readback | view | disabled | bad-key
  * 非 simple12 直接 not-simple 零调用（不借本子集扩围到 lock/敏感档）。
  */
-export async function runP3aIdem(id, scenario = 'ok') {
+export async function runP3aIdem(id, scenario = 'ok', opts) {
+  // 隔离环 role 入口门：直调须显式 edit，缺失/view/串项零调用拒绝。
+  const gate = p3aRoleGate(opts, id);
+  if (!gate.ok) return { ...base(id), scenario, ok: false,
+    state: 'rejected', role: gate.role, reason: gate.reason,
+    calls: [], applyCount: 0, replayCount: 0 };
   if (!P3A_IDEM_SCENARIOS.includes(scenario))
-    return { ...base(id), scenario, ok: false,
-      state: 'unsupported-scenario', calls: [], applyCount: 0,
-      replayCount: 0, reason: `不支持场景 ${String(scenario)}，零调用` };
+    return { ...base(id),
+      scenario: typeof scenario === 'string' ? scenario : typeof scenario,
+      ok: false, state: 'unsupported-scenario', calls: [], applyCount: 0,
+      replayCount: 0, reason: '不支持场景，零调用' };
   const c = P3A_SIMPLE_CASES[id];
   if (!c || !P3A_IDEM_IDS.includes(id))
     return { ...base(id), tier: null, ok: false, state: 'not-simple',
@@ -110,18 +122,24 @@ export async function runP3aIdem(id, scenario = 'ok') {
         await new Promise((r) => setTimeout(r, 20));
       lastKey = opts.body?.idempotencyKey ?? null;
       const ack = store.post(route, opts.body, lastKey, 'u1');
-      if (postFault) { postFault = false; throw new Error('ECONNRESET'); }
+      if (postFault) { postFault = false;
+        store.markUnknown(route, opts.body, lastKey, 'u1');
+        throw new Error('ECONNRESET'); }
       return ack; // 已落库后断链：结果未知，须同键重试查终态
     }
-    if (getFault) { getFault = false; throw new Error('ECONNRESET'); }
+    if (getFault) { getFault = false;
+      store.markUnknown(c.route, c.body, lastKey, 'u1');
+      throw new Error('ECONNRESET'); }
     if (scenario === 'mismatch') return copy(c.mismatchReadback);
     if (scenario === 'missing-readback')
       return { ok: false, error: 'no-readback' };
     return store.get(route, lastKey, 'u1') ?? { ok: false, error: 'no-readback' };
   } };
   const authority = createSessionTrustAuthority();
-  const session = authority.register({ sub: 'u1', role: 'edit', sid: 's1',
-    expiresAt: Date.now() + 1e6 });
+  // 每跑唯一 actor：executeWrite pending-unknown 登记按 actor 作用域，
+  // 隔离场景互不串扰（上一场景未知登记不误杀下一独立场景）
+  const session = authority.register({ sub: `u1-${++seq}`, role: 'edit',
+    sid: 's1', expiresAt: Date.now() + 1e6 });
   const exec = (body, extra = {}) => executeWrite({ client,
     route: c.route, role: 'edit', body: copy(body), confirmed: true,
     writeEnabled: true, session, sessionAuthority: authority, ...extra });
@@ -204,12 +222,16 @@ export async function runP3aIdem(id, scenario = 'ok') {
 }
 
 // 全 12 聚合：每条带闭环/重放/断链同键重试证据，仍全隔离不计真实。
-export async function runP3aIdemAll() {
+export async function runP3aIdemAll(opts) {
+  const gate = checkP3aClaims({ opts, id: null, requireRole: true });
+  if (!gate.ok) return { ok: false, state: 'rejected', role: gate.role,
+    reason: gate.reason, results: [], proof: 'isolated',
+    countsAsReal: false };
   const out = [];
   for (const id of P3A_IDEM_IDS) {
-    const okRun = await runP3aIdem(id, 'ok');
-    const replay = await runP3aIdem(id, 'replay');
-    const retry = await runP3aIdem(id, 'unknown-retry');
+    const okRun = await runP3aIdem(id, 'ok', { role: 'edit' });
+    const replay = await runP3aIdem(id, 'replay', { role: 'edit' });
+    const retry = await runP3aIdem(id, 'unknown-retry', { role: 'edit' });
     out.push({ ...base(id), state: okRun.state,
       ok: okRun.ok && replay.ok && retry.ok,
       applyCount: okRun.applyCount, readRoute: okRun.readRoute,

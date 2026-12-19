@@ -108,3 +108,41 @@ test('汇总恒不签收；未知编号 invalid 不抛错', () => {
   assert.equal(extractField({}, 'FD999').state, 'invalid');
   assert.equal(extractField(null, 'FD001').state, 'missing');
 });
+
+test('红队高1：零行/count谎报不ok，分页证据除外，shown对账', () => {
+  const ctx = { now: NOW, tradeDay: '2026-12-19',
+    roster: { '600000': '浦发银行', '000001': '平安银行' } };
+  assert.equal(extractField({ items: [], count: 5 }, 'FD179', ctx).state, 'invalid');
+  assert.equal(extractField({ items: [{ code: '600000' }], count: 999 }, 'FD179', ctx).state, 'invalid');
+  assert.equal(extractField({ items: [], count: 0 }, 'FD179', ctx).state, 'ok');
+  assert.equal(extractField({ items: [{}], count: 5, hasMore: true }, 'FD179', ctx).state, 'ok');
+  assert.equal(extractField({ count: 5 }, 'FD179', ctx).state, 'undetermined');
+  assert.equal(extractField({ log: [], count: 5, shown: 5 }, 'FD015', ctx).state, 'invalid');
+  assert.equal(extractField({ items: [], totalSignals: 5 }, 'FD170', ctx).state, 'invalid');
+});
+
+test('红队高2：旧日期/旧时点 stale、未来 invalid，合法滞后不误杀', () => {
+  const ctx = { now: NOW, tradeDay: '2026-12-19' };
+  const old = Date.UTC(2020, 0, 2, 10);
+  assert.equal(extractField({ marketClock: { day: '2020-01-02' } }, 'FD134', ctx).state, 'stale');
+  assert.equal(extractField({ marketClock: { day: '2099-01-01' } }, 'FD134', ctx).state, 'invalid');
+  assert.equal(extractField({ marketClock: { day: '2026-12-19' } }, 'FD134', ctx).state, 'ok');
+  assert.equal(extractField({ snapshotDay: '20200102' }, 'FD136', ctx).state, 'stale');
+  assert.equal(extractField({ snapshotDay: '20261218' }, 'FD136', ctx).state, 'ok');
+  assert.equal(extractField({ snapshotRetained: true, snapshotDay: '20261218' }, 'FD185', ctx).state, 'stale');
+  assert.equal(extractField({ generatedAt: old }, 'FD117', ctx).state, 'stale');
+  assert.equal(extractField({ ts: '2020-01-02T10:00:00Z' }, 'FD003', ctx).state, 'stale');
+  assert.equal(extractField({ day: '20200102' }, 'FD214', ctx).state, 'stale');
+  assert.equal(extractField({ result: { day: '2026-12-18' } }, 'FD152', ctx).state, 'ok');
+});
+
+test('红队高3：999999 undetermined、串名/重复 invalid，roster内 ok', () => {
+  const ctx = { now: NOW, tradeDay: '2026-12-19',
+    roster: { '600000': '浦发银行', '000001': '平安银行' } };
+  assert.equal(extractField({ items: [{ code: '999999' }] }, 'FD159', ctx).state, 'undetermined');
+  assert.equal(extractField({ items: [{ code: '999999' }] }, 'FD218', ctx).state, 'undetermined');
+  assert.equal(extractField({ result: { rows: [{ code: '999999' }] } }, 'FD155', ctx).state, 'undetermined');
+  assert.equal(extractField({ items: [{ code: '600000', name: '平安银行' }] }, 'FD159', ctx).state, 'invalid');
+  assert.equal(extractField({ items: [{ code: '600000' }, { code: '600000' }] }, 'FD159', ctx).state, 'invalid');
+  assert.equal(extractField({ items: [{ code: '600000', name: '浦发银行' }] }, 'FD159', ctx).state, 'ok');
+});

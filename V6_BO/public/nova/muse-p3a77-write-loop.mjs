@@ -11,6 +11,10 @@
 // 全部内存 mock，零真实 POST、零真实通知/账户写，proof:'isolated'、
 // countsAsReal:false，不扩白名单、不计签收（正式签收仍 453/1229）。
 import { payloadRejection } from './muse-wiring-state.mjs';
+// ack 碰撞窄判定（FD064 ack.state/stats.pending、FD086 ack.revoked）：
+// 碰撞叶字段在场时只剔精确叶后余部全扫，形态匹配也只报
+// pending-backend-contract，不自行放宽报 ok（契约待主工程确认）。
+import { sanitizeAckCollision } from './muse-ack-collision.mjs';
 import { planWrite, executeWrite, WRITE_READBACK_ROUTES }
   from './muse-wiring-write.mjs';
 import { createSessionTrustAuthority, isValidIdempotencyKey,
@@ -18,6 +22,7 @@ import { createSessionTrustAuthority, isValidIdempotencyKey,
 import { P3A77_GROUPS, p3a77Tier, QUERY_CASES, POOL_CASES,
   SENSITIVE_ROUTES, runQueryIsolated, validatePoolPayload, extractPath }
   from './muse-p3a-write-closeout.mjs';
+import { p3aRoleGate, checkP3aClaims } from './muse-p3a-role-gate.mjs';
 
 const copy = (v) => JSON.parse(JSON.stringify(v));
 const base = (id) => ({ id, tier: p3a77Tier(id),
@@ -29,21 +34,103 @@ const uniq = (p) => `${p}-${++seq}`;
 // （idempotencyScope），NaN/Infinity/null/undefined/缺失/-0/0、
 // Date/Map/Set 与普通对象互不碰撞；仅顶层 idempotencyKey 不入
 // 指纹（同键异载荷判定口径），嵌套同名字段是业务载荷、照常入
-// 指纹。节点/深度超预算时 idempotencyScope 抛受控错误，调用方
-// （仓 post）须转 invalid 终态 fail-closed，不得崩溃或截断碰撞。
-export const payloadFingerprint = (route, body) => {
-  let b = body ?? {};
-  if (b && typeof b === 'object' && !Array.isArray(b)
-      && !(b instanceof Date) && !(b instanceof Map)
-      && !(b instanceof Set) && !(b instanceof RegExp)
-      && !(b instanceof Error)) {
-    const snap = {};
-    for (const k of Reflect.ownKeys(b))
-      if (k !== 'idempotencyKey') snap[k] = b[k];
-    b = snap;
-  }
-  return idempotencyScope(null, route ?? null, b);
+// 指纹。canon 本身分不清的形态先经 tagPayload 打模块私有 Symbol
+// 标签再入 canon：__proto__ 自有键（普通赋值会吞键碰撞）、
+// null/undefined/{} 顶层归一、TypedArray/ArrayBuffer/DataView 与
+// 普通对象、类实例与普通对象、null 原型与普通对象、
+// Date/Map/Set/RegExp/Error 的自有属性。Promise/WeakMap/WeakSet/
+// WeakRef 内容不可指纹化，抛受控错误；节点/深度超预算同样抛错。
+// 调用方（仓 post）须转 invalid 终态 fail-closed，不得崩溃放行
+// 或截断碰撞。每个属性只读一次（getter 翻转不产生双读分叉）。
+const FP_TAG = Symbol('p3a-fingerprint-tag');
+const tagPayload = (body) => {
+  let budget = 20000;
+  const seen = new WeakMap();
+  const ownProps = (v, depth, skipKey = null) => {
+    const out = Object.create(null);
+    for (const k of Reflect.ownKeys(v)) {
+      if (k === skipKey) continue;
+      out[k] = walk(v[k], depth + 1);
+    }
+    return out;
+  };
+  const walk = (v, depth, top = false) => {
+    if (--budget < 0 || depth > 64)
+      throw new Error('payload-fingerprint: 载荷过大/过深，fail-closed');
+    if (v === null || typeof v !== 'object') return v;
+    if (seen.has(v)) return seen.get(v);
+    let out;
+    const tagged = (kind, extra) => {
+      out = Object.create(null);
+      out[FP_TAG] = kind;
+      Object.assign(out, extra);
+      seen.set(v, out);
+      return out;
+    };
+    if (v instanceof Promise || v instanceof WeakMap
+        || v instanceof WeakSet || v instanceof WeakRef)
+      throw new Error('payload-fingerprint: 不可指纹化载荷，fail-closed');
+    if (ArrayBuffer.isView(v)) {
+      const bytes = v instanceof DataView
+        ? [...new Uint8Array(v.buffer, v.byteOffset, v.byteLength)]
+        : [...new Uint8Array(v.buffer, v.byteOffset, v.byteLength)];
+      tagged('view:' + v.constructor.name, { bytes });
+      out.props = ownProps(v, depth);
+      return out;
+    }
+    if (v instanceof ArrayBuffer) {
+      tagged('arraybuffer', { bytes: [...new Uint8Array(v)] });
+      out.props = ownProps(v, depth);
+      return out;
+    }
+    if (v instanceof Date || v instanceof RegExp || v instanceof Error) {
+      tagged('builtin:' + v.constructor.name, { value: v });
+      out.props = ownProps(v, depth);
+      return out;
+    }
+    if (v instanceof Map) {
+      tagged('map', { entries: [], props: null });
+      for (const [k, val] of v.entries())
+        out.entries.push([walk(k, depth + 1), walk(val, depth + 1)]);
+      // Map/Set 插入序无关（与 canon 原口径一致）：按条目指纹排序
+      const sortKey = (x) => idempotencyScope(null, null, x);
+      out.entries.sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
+      out.props = ownProps(v, depth);
+      return out;
+    }
+    if (v instanceof Set) {
+      tagged('set', { items: [], props: null });
+      for (const item of v) out.items.push(walk(item, depth + 1));
+      const sortKey = (x) => idempotencyScope(null, null, x);
+      out.items.sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
+      out.props = ownProps(v, depth);
+      return out;
+    }
+    if (Array.isArray(v)) {
+      out = [];
+      seen.set(v, out);
+      out.length = v.length;
+      for (const k of Reflect.ownKeys(v)) {
+        if (k === 'length') continue;
+        // defineProperty 防 __proto__ 命名属性被赋值吞键
+        Object.defineProperty(out, k, { value: walk(v[k], depth + 1),
+          enumerable: true, writable: true, configurable: true });
+      }
+      return out;
+    }
+    const proto = Object.getPrototypeOf(v);
+    const plain = proto === Object.prototype || proto === null;
+    tagged(plain ? (proto === null ? 'null-proto' : 'plain')
+      : 'instance:' + (proto?.constructor?.name ?? 'unknown'), {});
+    out.props = ownProps(v, depth, top ? 'idempotencyKey' : null);
+    return out;
+  };
+  return walk(body, 0, true);
 };
+export const payloadFingerprint = (route, body) =>
+  // 数组包装防 idempotencyScope 把顶层 null/undefined 归一成 {}：
+  // null/undefined/{} 三者指纹互不相同。
+  idempotencyScope(null, route ?? null, ['p3a-body', tagPayload(body)]);
 
 // 子模块场景白名单（红队 P3-A H4）：与 hub P3A_SCENARIOS 同口径，
 // 直调未知/跨档/大小写变体场景一律 unsupported-scenario 零调用，
@@ -54,8 +141,14 @@ export const LOCK_SCENARIOS = Object.freeze(['ok', 'replay',
 export const POOL_SCENARIOS = Object.freeze(['ok', 'conflict',
   'stale', 'missing-readback']);
 const unsupported = (id, scenario, extra = {}) => ({ ...base(id),
-  scenario, ok: false, state: 'unsupported-scenario', ...extra,
-  reason: `不支持场景 ${String(scenario)}，零调用` });
+  scenario: typeof scenario === 'string' ? scenario : typeof scenario,
+  ok: false, state: 'unsupported-scenario', ...extra,
+  reason: '不支持场景，零调用' });
+// 隔离环 role 入口门（直调同 hub 口径）：缺失/view/串项零调用拒绝，
+// 不再内部自建 edit 会话替无角色调用方出 done/ok 证据。
+const gateReject = (id, scenario, gate, extra = {}) => ({ ...base(id),
+  scenario, ok: false, state: 'rejected', role: gate.role,
+  reason: gate.reason, ...extra });
 
 /**
  * 隔离幂等仓：模拟服务端去重契约（非真实后端）。
@@ -73,6 +166,11 @@ const unsupported = (id, scenario, extra = {}) => ({ ...base(id),
 export function createIsolatedIdempotentStore(apply) {
   const byKey = new Map(); // actor\0route\0key -> {fingerprint,ack,readRoute,readback}
   const routeByActorKey = new Map(); // actor\0key -> route（跨路由冲突判定）
+  // 未知结果换键强制：调用方在落库后断链/回读失败时经 markUnknown
+  // 登记 actor+route+载荷指纹 -> 原键；登记解除前同载荷换新键
+  // POST 在 apply 前拦截（error-unknown，零 apply），只有原键
+  // 重放/落库查终态才解除。此前仓只认键去重，换键即重复 apply。
+  const pendingUnknown = new Map();
   const stats = { applyCount: 0, postCount: 0, getCount: 0, replayCount: 0 };
   const clone = (v) => structuredClone(v);
   return {
@@ -81,19 +179,27 @@ export function createIsolatedIdempotentStore(apply) {
       stats.postCount++;
       if (!isValidIdempotencyKey(key))
         return { ok: false, state: 'invalid', reason: '幂等键缺失/格式非法' };
-      if (typeof actor !== 'string' || !actor.trim())
+      if (typeof actor !== 'string' || !actor.trim()
+          || actor.includes('\0'))
         return { ok: false, state: 'invalid',
           reason: 'actor 作用域缺失/非法，fail-closed 不入共享桶' };
-      if (typeof route !== 'string' || !route)
+      if (typeof route !== 'string' || !route || route.includes('\0'))
         return { ok: false, state: 'invalid', reason: 'route 缺失/非法' };
       let snapshot, fp;
       try {
-        snapshot = clone(body ?? {});
+        // 正文 null/undefined/{} 不归一（指纹互不相同，H6）；
+        // apply 仍收到对象形快照。
+        snapshot = clone(body);
         fp = payloadFingerprint(route, snapshot);
       } catch {
         return { ok: false, state: 'invalid',
           reason: '载荷不可快照/指纹超预算，fail-closed 未落库' };
       }
+      const pendingKey = pendingUnknown.get(`${actor}\0${route}\0${fp}`);
+      if (pendingKey !== undefined && pendingKey !== key)
+        return { ok: false, state: 'error-unknown',
+          blockedByPendingUnknown: true, idempotencyKey: pendingKey,
+          reason: '同载荷上一写结果未知，换键重试已拦截；只能原键重试查终态' };
       const actorKey = `${actor}\0${key}`;
       const seenRoute = routeByActorKey.get(actorKey);
       if (seenRoute !== undefined && seenRoute !== route)
@@ -105,11 +211,12 @@ export function createIsolatedIdempotentStore(apply) {
           return { ok: false, state: 'conflict',
             reason: '同幂等键载荷冲突，停手核对，禁止换键绕过去重' };
         stats.replayCount++;
+        pendingUnknown.delete(`${actor}\0${route}\0${fp}`);
         return { ...clone(hit.ack), replayed: true };
       }
       let ack, readback, readRoute;
       try {
-        ({ ack, readback, readRoute } = apply(route, clone(snapshot)));
+        ({ ack, readback, readRoute } = apply(route, clone(snapshot ?? {})));
         ack = clone(ack);
         readback = readback ? clone(readback) : readback;
       } catch {
@@ -117,14 +224,29 @@ export function createIsolatedIdempotentStore(apply) {
           reason: 'ack/回读不可快照，fail-closed 不记键不冒充落库' };
       }
       stats.applyCount++;
+      pendingUnknown.delete(`${actor}\0${route}\0${fp}`);
       byKey.set(`${actorKey}\0${route}`,
         { fingerprint: fp, ack: clone(ack), readRoute, readback });
       routeByActorKey.set(actorKey, route);
       return ack;
     },
+    markUnknown(route, body, key, actor) {
+      if (!isValidIdempotencyKey(key)
+          || typeof actor !== 'string' || !actor.trim()
+          || typeof route !== 'string' || !route)
+        return { ok: false, state: 'invalid',
+          reason: 'markUnknown 须合法 route/key/actor' };
+      let fp;
+      try { fp = payloadFingerprint(route, clone(body ?? {})); }
+      catch { return { ok: false, state: 'invalid',
+        reason: '载荷不可快照/指纹超预算，未登记' }; }
+      pendingUnknown.set(`${actor}\0${route}\0${fp}`, key);
+      return { ok: true, state: 'pending-unknown', idempotencyKey: key };
+    },
     get(route, key, actor) {
       stats.getCount++;
       if (typeof actor !== 'string' || !actor.trim()
+          || actor.includes('\0')
           || !isValidIdempotencyKey(key)) return null;
       // 按 actor+key 找落库记录，再核回读路由对齐；异 actor/
       // 异键/异路由一律 null，不串读。
@@ -165,18 +287,50 @@ function lockCase(id, tag) {
 
 // 回读绑定独立复核（不只信 executeWrite 的 done）：ack 绑定目标且
 // 回读中目标缺席；prune 另核 remainingCount 与回读行数一致。
+// 架构门禁整改：ack/回读先过判定真源（嵌套 meta.ok:false、
+// status:'error' 不因顶层 ok:true 放行）；FD064/FD086 碰撞叶字段
+// 在场时走 sanitizeAckCollision 窄剔除+余部全扫，绑定亦成立时
+// 只报 pending-backend-contract（ok:false），不误杀为 rejected、
+// 也不在契约未确认前报 ok。碰撞字段不在场的隔离形态照常绑定复核。
 export function verifyLockReadback(id, body, ack, back) {
   if (!ack || ack.ok !== true || !back || back.ok !== true)
     return { ok: false, reason: 'ack/回读无正向 ok' };
   if (ack.caseId !== id)
     return { ok: false, reason: 'ack 未绑定本条编号（串项 ack 不验）' };
+  if (!body || typeof body !== 'object' || Array.isArray(body))
+    return { ok: false, reason: 'body 缺失/非对象，绑定无从核对' };
+  const collision = [];
+  const gate = (phase, p, hasCollisionLeaf) => {
+    if (hasCollisionLeaf) {
+      const clean = sanitizeAckCollision(id, phase, p);
+      if (!clean.payload) return clean.invalid.join(',');
+      collision.push(...clean.stripped);
+      return null;
+    }
+    return payloadRejection(p);
+  };
+  const ackRej = gate('ack', ack,
+    (id === 'FD064' && 'state' in ack)
+    || (id === 'FD086' && 'revoked' in ack));
+  if (ackRej) return { ok: false, state: 'rejected',
+    reason: `ack 被判定真源拒绝:${ackRej}` };
+  const backRej = gate('readback', back,
+    id === 'FD064' && back.stats != null
+    && typeof back.stats === 'object' && 'pending' in back.stats);
+  if (backRej) return { ok: false, state: 'rejected',
+    reason: `回读被判定真源拒绝:${backRej}` };
+  const finish = (checked) => collision.length
+    ? { ok: false, state: 'pending-backend-contract', collision,
+        contractShape: 'match', checked,
+        reason: 'ack/回读碰撞形态匹配但契约待主工程确认，不报 ok' }
+    : { ok: true, checked };
   if (id === 'FD064' || id === 'FD065') {
     if (ack.req !== body.req || ack.allow !== body.allow)
       return { ok: false, reason: 'ack 未绑定 req/allow' };
     if (!Array.isArray(back.list)
         || back.list.some((x) => x?.req === body.req))
       return { ok: false, reason: '回读待审批仍含已处理 req' };
-    return { ok: true, checked: 'req 已处理且回读缺席' };
+    return finish('req 已处理且回读缺席');
   }
   if (id === 'FD086') {
     if (ack.id !== body.id || ack.removed !== true)
@@ -184,7 +338,7 @@ export function verifyLockReadback(id, body, ack, back) {
     if (!Array.isArray(back.items)
         || back.items.some((x) => x?.id === body.id))
       return { ok: false, reason: '回读设备仍含已撤销 id' };
-    return { ok: true, checked: '设备已撤销且回读缺席' };
+    return finish('设备已撤销且回读缺席');
   }
   if (id === 'FD085') {
     if (!Array.isArray(ack.prunedIds) || ack.prunedCount !== ack.prunedIds.length)
@@ -194,7 +348,7 @@ export function verifyLockReadback(id, body, ack, back) {
       return { ok: false, reason: '回读仍含已清理设备' };
     if (ack.remainingCount !== back.items.length)
       return { ok: false, reason: 'remainingCount 与回读行数不一致' };
-    return { ok: true, checked: 'prunedIds 回读缺席且剩余数对齐' };
+    return finish('prunedIds 回读缺席且剩余数对齐');
   }
   return { ok: false, reason: '非 lock4' };
 }
@@ -205,7 +359,10 @@ export function verifyLockReadback(id, body, ack, back) {
  * duplicate | view | disabled | bad-key | mismatch
  * 返回含 calls 明细（route/method/键一致性）、applyCount、回读绑定。
  */
-export async function runLockWriteLoop(id, scenario = 'ok') {
+export async function runLockWriteLoop(id, scenario = 'ok', opts) {
+  const gate = p3aRoleGate(opts, id);
+  if (!gate.ok) return gateReject(id, scenario, gate,
+    { calls: [], applyCount: 0, replayCount: 0 });
   if (!LOCK_SCENARIOS.includes(scenario))
     return unsupported(id, scenario,
       { calls: [], applyCount: 0, replayCount: 0 });
@@ -232,19 +389,22 @@ export async function runLockWriteLoop(id, scenario = 'ok') {
       const ack = store.post(route, opts.body, lastKey, 'u1');
       if (postFault === 'after-apply') { // 已落库后断链：结果未知
         postFault = null;
+        store.markUnknown(route, opts.body, lastKey, 'u1');
         throw new Error('ECONNRESET');
       }
       return ack;
     }
-    if (getFault) { getFault = false; throw new Error('ECONNRESET'); }
+    if (getFault) { getFault = false;
+      store.markUnknown(c.route, c.body, lastKey, 'u1');
+      throw new Error('ECONNRESET'); }
     if (scenario === 'mismatch')
       return { ok: true, list: [{ req: c.body.req }],
         items: [{ id: c.body.id ?? c.ack.prunedIds?.[0] }] };
     return store.get(route, lastKey, 'u1') ?? { ok: false, error: 'no-readback' };
   } };
   const authority = createSessionTrustAuthority();
-  const session = authority.register({ sub: 'u1', role: 'edit', sid: 's1',
-    expiresAt: Date.now() + 1e6 });
+  const session = authority.register({ sub: `u1-${tag}`, role: 'edit',
+    sid: 's1', expiresAt: Date.now() + 1e6 });
   const exec = (body, extra = {}) => executeWrite({ client,
     route: c.route, role: 'edit', body: copy(body), confirmed: true,
     writeEnabled: true, session, sessionAuthority: authority, ...extra });
@@ -325,7 +485,9 @@ export async function runLockWriteLoop(id, scenario = 'ok') {
 }
 
 // ---- query15 重复查询幂等（只读，不冒充写）----
-export async function runQueryRepeatLoop(id) {
+export async function runQueryRepeatLoop(id, opts) {
+  const gate = p3aRoleGate(opts, id);
+  if (!gate.ok) return gateReject(id, 'repeat', gate, { calls: 0 });
   const c = QUERY_CASES[id];
   if (!c) return { ...base(id), ok: false, state: 'not-query', calls: 0 };
   const sent = [];
@@ -333,10 +495,10 @@ export async function runQueryRepeatLoop(id) {
     sent.push({ route, method: opts.method, body: copy(opts.body) });
     return copy(c.resp);
   } };
-  const a = await runQueryIsolated(id, { client });
-  const b = await runQueryIsolated(id, { client });
+  const a = await runQueryIsolated(id, { role: 'edit', client });
+  const b = await runQueryIsolated(id, { role: 'edit', client });
   const drift = await runQueryIsolated(id,
-    { client: { api: async () => ({ ok: true }) } });
+    { role: 'edit', client: { api: async () => ({ ok: true }) } });
   return { ...base(id), scenario: 'repeat',
     state: a.state, calls: sent.length,
     bodyBound: sent.every((s) => s.route === c.route
@@ -349,7 +511,11 @@ export async function runQueryRepeatLoop(id) {
 
 // ---- pool35 隔离契约仓：同键重放/冲突/回读校验（非真实契约）----
 export function runPoolContractLoop(id, scenario = 'ok',
-    tradeDay = '20261219') {
+    tradeDay = '20261219', opts) {
+  const gate = p3aRoleGate(opts, id);
+  if (!gate.ok) return gateReject(id, scenario, gate,
+    { calls: 0, applyCount: 0, replayCount: 0,
+      writeState: 'pending-backend-contract' });
   if (!POOL_SCENARIOS.includes(scenario))
     return unsupported(id, scenario, { calls: 0, applyCount: 0,
       replayCount: 0, writeState: 'pending-backend-contract' });
@@ -395,7 +561,10 @@ export function runPoolContractLoop(id, scenario = 'ok',
 }
 
 // ---- sensitive23 带键重试仍 fail-closed ----
-export async function runSensitiveRetryLoop(id, attempts = 3) {
+export async function runSensitiveRetryLoop(id, attempts = 3, opts) {
+  const gate = p3aRoleGate(opts, id);
+  if (!gate.ok) return gateReject(id, 'retry-gate', gate,
+    { attempts, calls: 0, states: [] });
   if (!Number.isInteger(attempts) || attempts < 1 || attempts > 10)
     return { ...base(id), scenario: 'retry-gate', attempts,
       ok: false, state: 'unsupported-scenario', calls: 0, states: [],
@@ -423,12 +592,17 @@ export async function runSensitiveRetryLoop(id, attempts = 3) {
 }
 
 // 全 77 聚合：每条带本层闭环/幂等证据，仍全隔离不计真实。
-export async function runP3a77WriteLoop() {
+export async function runP3a77WriteLoop(opts) {
+  const gate = checkP3aClaims({ opts, id: null, requireRole: true });
+  if (!gate.ok) return { ok: false, state: 'rejected', role: gate.role,
+    reason: gate.reason, results: [], proof: 'isolated',
+    countsAsReal: false };
   const out = [];
   for (const id of P3A77_GROUPS.lockDryRun) {
-    const okRun = await runLockWriteLoop(id, 'ok');
-    const replay = await runLockWriteLoop(id, 'replay');
-    const retry = await runLockWriteLoop(id, 'unknown-retry');
+    const okRun = await runLockWriteLoop(id, 'ok', { role: 'edit' });
+    const replay = await runLockWriteLoop(id, 'replay', { role: 'edit' });
+    const retry = await runLockWriteLoop(id, 'unknown-retry',
+      { role: 'edit' });
     out.push({ ...base(id), state: okRun.state,
       ok: okRun.ok && replay.ok && retry.ok,
       applyCount: okRun.applyCount, readRoute: okRun.readRoute,
@@ -437,10 +611,10 @@ export async function runP3a77WriteLoop() {
       unknownRetrySameKey: retry.sameKey === true });
   }
   for (const id of P3A77_GROUPS.queryRead)
-    out.push(await runQueryRepeatLoop(id));
+    out.push(await runQueryRepeatLoop(id, { role: 'edit' }));
   for (const id of P3A77_GROUPS.poolResponse)
-    out.push(runPoolContractLoop(id));
+    out.push(runPoolContractLoop(id, 'ok', undefined, { role: 'edit' }));
   for (const id of P3A77_GROUPS.sensitiveGate)
-    out.push(await runSensitiveRetryLoop(id));
+    out.push(await runSensitiveRetryLoop(id, undefined, { role: 'edit' }));
   return out;
 }

@@ -167,3 +167,89 @@ test("P3A-M3 pending归error-unknown带同键提示，自造readback词不透传
     route, body, ...WBASE, ...mkSess("m3-known") });
   assert.equal(known.state, "readback-failed");
 });
+
+// 红队 P3-A 高：未知结果换键强制残余绕过（原反例复跑）。
+// 此前 readback-failed/mismatch 未登记 pending-unknown，同载荷
+// 换新键可重复落库；holdings id 与 code+account 别名目标可绕
+// 同目标拦截。
+test("P3A-H2b 回读失败/不一致后同载荷换键拦截，同键恢复", async () => {
+  const route = "/api/fast-stock-moves/watch";
+  const body = { code: "600000", enabled: true };
+  // readback-failed（回读断链，结果未知）
+  {
+    let posts = 0, gets = 0;
+    const client = { api: async (r, o) => {
+      if (o.method === "POST") { posts++;
+        return { ok: true, code: "600000", enabled: true,
+          idempotencyKey: o.body.idempotencyKey }; }
+      gets++;
+      if (gets === 1) throw new Error("ECONNRESET");
+      return { ok: true, items: [{ code: "600000", enabled: true }] };
+    } };
+    const s = mkSess("h2b-readback");
+    const a = await executeWrite({ client, route, body, ...WBASE, ...s });
+    assert.equal(a.state, "readback-failed");
+    const blocked = await executeWrite({ client, route,
+      body: { ...body, idempotencyKey: "brand-new-key-9" }, ...WBASE, ...s });
+    assert.equal(blocked.blockedByPendingUnknown, true);
+    assert.equal(blocked.idempotencyKey, a.idempotencyKey);
+    assert.equal(posts, 1, "拦截零POST");
+    const done = await executeWrite({ client, route, body, ...WBASE, ...s });
+    assert.equal(done.state, "done", "同键原载荷恢复");
+    assert.equal(done.idempotencyKey, a.idempotencyKey);
+  }
+  // readback 不一致（ack 已确认未核对）：同载荷换键拦截
+  {
+    let posts = 0, backOk = false;
+    const client = { api: async (r, o) => {
+      if (o.method === "POST") { posts++;
+        return { ok: true, code: "600000", enabled: true,
+          idempotencyKey: o.body.idempotencyKey }; }
+      return { ok: true, items: [{ code: "600000", enabled: backOk }] };
+    } };
+    const s = mkSess("h2b-mismatch");
+    const a = await executeWrite({ client, route, body, ...WBASE, ...s });
+    assert.notEqual(a.state, "done");
+    assert.equal(a.ok, false);
+    const blocked = await executeWrite({ client, route,
+      body: { ...body, idempotencyKey: "brand-new-key-8" }, ...WBASE, ...s });
+    assert.equal(blocked.blockedByPendingUnknown, true,
+      "未核对同载荷换键须拦截");
+    assert.equal(posts, 1, "拦截零POST");
+    backOk = true;
+    const done = await executeWrite({ client, route, body, ...WBASE, ...s });
+    assert.equal(done.state, "done", "同键重试回读核对恢复");
+    assert.equal(done.idempotencyKey, a.idempotencyKey);
+  }
+});
+
+test("P3A-H2b holdings 别名目标未知后换键/改账户拦截", async () => {
+  let posts = 0, first = true;
+  const client = { api: async (r, o) => {
+    if (o.method !== "POST")
+      return { ok: true, items: [{ id: "h1", code: "600000",
+        qty: 100, accountId: "a1" }] };
+    posts++;
+    if (first) { first = false; throw new Error("ECONNRESET"); }
+    return { ok: true, id: "h1", code: o.body.code,
+      accountId: o.body.accountId, idempotencyKey: o.body.idempotencyKey };
+  } };
+  const s = mkSess("h2b-holdings");
+  const route = "/api/holdings";
+  const body = { action: "add", code: "600000", qty: 100, accountId: "a1" };
+  const a = await executeWrite({ client, route, body, ...WBASE, ...s });
+  assert.equal(a.state, "error-unknown");
+  // 别名：remove by id（无 code/account）不得绕同目标拦截
+  const alias = await executeWrite({ client, route,
+    body: { action: "remove", id: "h1" }, ...WBASE, ...s });
+  assert.equal(alias.blockedByPendingUnknown, true, "id 别名须拦截");
+  // 改账户同 code 换键同样拦截
+  const other = await executeWrite({ client, route,
+    body: { ...body, accountId: "a2", idempotencyKey: "brand-new-key-7" },
+    ...WBASE, ...s });
+  assert.equal(other.blockedByPendingUnknown, true);
+  assert.equal(posts, 1, "拦截零POST，apply仍1");
+  const done = await executeWrite({ client, route, body, ...WBASE, ...s });
+  assert.equal(done.state, "done", "原键原载荷恢复");
+  assert.equal(done.idempotencyKey, a.idempotencyKey);
+});

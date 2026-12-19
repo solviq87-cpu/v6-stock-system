@@ -9,6 +9,7 @@ import {extractField,P2A_FDGET158} from './muse-p2a-fdget158.mjs';
 import {consumeP2A52Card,consumeP2A52Cards,consumeP2A52Candidates,P2A52_CANDIDATE_IDS} from './muse-p2a52-card-candidate.mjs';
 import {consumeP2AQuote,P2A_QUOTE_IDS} from './muse-p2a-quote.mjs';
 import {classifyP3a} from './muse-p3a-write-classify.mjs';
+import {checkP3aClaims,ownClaimValue} from './muse-p3a-role-gate.mjs';
 import {P3A_IDEM_IDS,runP3aIdem,runP3aIdemAll} from './muse-p3a-idem.mjs';
 import {P3A77_GROUPS,P3A77_IDS,p3a77Tier} from './muse-p3a-write-closeout.mjs';
 import {runLockWriteLoop,runQueryRepeatLoop,runPoolContractLoop,runSensitiveRetryLoop,runP3a77WriteLoop} from './muse-p3a77-write-loop.mjs';
@@ -88,55 +89,10 @@ export const P2B_WIRING=Object.freeze({total:P2B_COUNTS.total,guard:P2B_GUARD_ID
 export const P3A_WRITE_IDS=Object.freeze([...P3A_IDEM_IDS,...P3A77_IDS]);
 export const P3A_WRITE_WIRING=Object.freeze({total:P3A_WRITE_IDS.length,simple:P3A_IDEM_IDS.length,lockDryRun:P3A77_GROUPS.lockDryRun.length,queryRead:P3A77_GROUPS.queryRead.length,poolResponse:P3A77_GROUPS.poolResponse.length,sensitiveGate:P3A77_GROUPS.sensitiveGate.length,proof:'isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',signoffDelta:0});
 export function p3aWriteTier(id){const u=typeof id==='string'?id.trim().toUpperCase():id;if(P3A_IDEM_IDS.includes(u))return'simple';return p3a77Tier(u);}
-// 红队 P3-A H1/H3 + P2-A §4 hub 守卫：id/role 声明只经自有属性
-// 描述符单遍快照读取，永不触发 getter（防翻转 TOCTOU）、永不
-// String() 强转（数组/{toString} 冒充编号一律拒）；访问器、
-// 非字符串、与派发编号不符、非 edit、缺失 role 均 fail-closed。
-function ownClaim(obj,key){
- if(!obj||typeof obj!=='object')return{present:false};
- let d;try{d=Object.getOwnPropertyDescriptor(obj,key);}
- catch{return{present:true,accessor:true};}
- if(!d)return{present:false};
- if(!('value'in d))return{present:true,accessor:true};
- return{present:true,value:d.value};}
-// 声明容器：顶层 + result/session/opts 嵌套 + 调用方 opts/session。
-// 容器本身是访问器或数组（可藏声明）即标 invalid，不静默忽略。
-function claimContainers(payload,opts){
- const out=[],bad=[];
- const push=(obj,where)=>{if(obj&&typeof obj==='object'&&!Array.isArray(obj))out.push([obj,where]);};
- push(payload,'payload');push(opts,'opts');
- for(const[base,where]of[[payload,'payload'],[opts,'opts']]){
-  if(!base||typeof base!=='object'||Array.isArray(base))continue;
-  for(const k of['result','session','opts']){
-   const c=ownClaim(base,k);if(!c.present)continue;
-   if(c.accessor||Array.isArray(c.value))bad.push(`${where}.${k}`);
-   else push(c.value,`${where}.${k}`);}}
- return{containers:out,bad};}
-// 校验全部 id/role 声明；requireRole 时无任一 edit 声明即拒。
-// 返回 {ok,reason,role}，role 为已见 edit 或 'unknown'。
-function checkIdRoleClaims(payload,opts,upperId,requireRole){
- if(typeof opts==='string')opts={role:opts};
- if(Array.isArray(payload))return{ok:false,role:'unknown',
-  reason:'数组载荷不进守卫判定，串项/角色无法核验，拒绝'};
- const{containers,bad}=claimContainers(payload,opts);
- if(bad.length)return{ok:false,role:'unknown',
-  reason:`声明容器 ${bad.join('、')} 为访问器/数组，拒绝`};
- let sawEdit=false;
- for(const[obj,where]of containers){
-  const idc=ownClaim(obj,'id');
-  if(idc.present&&(idc.accessor||typeof idc.value!=='string'
-   ||idc.value.trim().toUpperCase()!==upperId))
-   return{ok:false,role:sawEdit?'edit':'unknown',
-    reason:`${where}.id 与派发编号不一致或非字符串/访问器，串项拒绝`};
-  const rc=ownClaim(obj,'role');
-  if(rc.present){
-   if(rc.accessor||typeof rc.value!=='string'||rc.value!=='edit')
-    return{ok:false,role:'unknown',
-     reason:`${where}.role 非 edit（或非字符串/访问器），零调用拒绝`};
-   sawEdit=true;}}
- if(requireRole&&!sawEdit)return{ok:false,role:'unknown',
-  reason:'缺失 edit 角色声明，fail-closed 零调用拒绝'};
- return{ok:true,role:sawEdit?'edit':'unknown'};}
+// 红队 P3-A H1/H3 + 串项守卫绕过整改：id/role 声明判定统一走
+// muse-p3a-role-gate（深层包装递归/别名键/原型链/访问器/数组·
+// 函数型容器全拒，描述符单遍快照不触发 getter、不强转），hub
+// 与各隔离环直调入口共用同一口径，不再 hub 一份、子模块无门。
 const P3A_SCENARIOS={simple:['ok','replay','unknown-retry','readback-retry','conflict','duplicate','mismatch','missing-readback','view','disabled','bad-key'],lockDryRun:['ok','replay','unknown-retry','readback-retry','conflict','duplicate','mismatch','view','disabled','bad-key'],queryRead:['ok','repeat'],poolResponse:['ok','conflict','stale','missing-readback'],sensitiveGate:['ok','retry-gate']};
 // 红队 H1：异步隔离入口须显式 edit 角色（opts.role 或
 // opts.session.role，字符串 opts 视为 role），view/未知/缺失/
@@ -146,23 +102,23 @@ export async function dispatchP3aWriteIsolated(id,scenario='ok',opts={}){
  const u=typeof id==='string'?id.trim().toUpperCase():id;
  const tier=p3aWriteTier(u);
  if(!tier)return{id:u,ok:false,state:'undecided',wired:false,route:'p3a-write-isolated',proof:'isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',reason:'非 P3-A 写链89，未判定'};
- const gate=checkIdRoleClaims(null,typeof opts==='string'?{role:opts}:opts,u,true);
+ const gate=checkP3aClaims({opts,id:u,requireRole:true});
  if(!gate.ok)return{id:u,tier,ok:false,state:'rejected',role:gate.role,applyCount:0,calls:0,wired:true,route:'p3a-write-isolated',proof:'isolated',countsAsReal:false,realPost:false,level:'partial',acceptance:'not-formally-accepted',reason:gate.reason};
  if(!P3A_SCENARIOS[tier].includes(scenario))return{id:u,tier,ok:false,state:'unsupported-scenario',wired:true,route:'p3a-write-isolated',proof:'isolated',countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',reason:`${tier} 不支持场景 ${scenario}，零调用`};
- const r=tier==='simple'?await runP3aIdem(u,scenario)
-  :tier==='lockDryRun'?await runLockWriteLoop(u,scenario)
-  :tier==='queryRead'?await runQueryRepeatLoop(u)
-  :tier==='poolResponse'?runPoolContractLoop(u,scenario)
-  :await runSensitiveRetryLoop(u);
+ const r=tier==='simple'?await runP3aIdem(u,scenario,{role:'edit'})
+  :tier==='lockDryRun'?await runLockWriteLoop(u,scenario,{role:'edit'})
+  :tier==='queryRead'?await runQueryRepeatLoop(u,{role:'edit'})
+  :tier==='poolResponse'?runPoolContractLoop(u,scenario,undefined,{role:'edit'})
+  :await runSensitiveRetryLoop(u,undefined,{role:'edit'});
  return{...r,id:u,tier,role:'edit',evidenceIssuer:'self-asserted',wired:true,route:'p3a-write-isolated',proof:'isolated',countsAsReal:false,realPost:false,level:'partial',acceptance:'not-formally-accepted'};}
 export async function runP3aWriteSummary(opts={}){
- const gate=checkIdRoleClaims(null,typeof opts==='string'?{role:opts}:opts,null,true);
+ const gate=checkP3aClaims({opts,id:null,requireRole:true});
  if(!gate.ok)return{total:0,unique:0,okCount:0,doneCount:0,queryOkCount:0,
   pendingBackendCount:0,byTier:{},byState:{rejected:1},results:[],
   state:'rejected',ok:false,role:gate.role,proof:'isolated',
   countsAsReal:false,realPost:false,acceptance:'not-formally-accepted',
   formalSignoff:'453/1229',signoffDelta:0,reason:gate.reason};
- const results=[...(await runP3aIdemAll()),...(await runP3a77WriteLoop())];
+ const results=[...(await runP3aIdemAll({role:'edit'})),...(await runP3a77WriteLoop({role:'edit'}))];
  const byTier={},byState={};
  for(const r of results){const t=p3aWriteTier(r.id);byTier[t]=(byTier[t]||0)+1;byState[r.state]=(byState[r.state]||0)+1;}
  return{total:results.length,unique:new Set(results.map(r=>r.id)).size,
@@ -190,21 +146,34 @@ const p2aCtx=opts=>({now:opts?.now,tradeDay:opts?.tradeDay??opts?.day,roster:opt
 // （全量表还是单路由？），显式拒绝不静默二选一——全量表请只给
 // /api/ 键或走 opts.payloadByRoute，单路由请去掉路由键。
 function p2aPayloadGuard(spec,payload,opts){
- if(opts?.payloadByRoute&&typeof opts.payloadByRoute==='object'
-  &&!Array.isArray(opts.payloadByRoute))return null; // 显式全量表优先，口径明确
+ // 串项守卫绕过整改：显式 payloadByRoute 不再整段跳过守卫——
+ // payload/opts 的 id/role 声明（深层包装/别名/原型链）与全量表
+ // 各路由载荷的顶层 id 声明一律先核，串项拒绝后再谈取表口径；
+ // payloadByRoute 只经描述符读，getter 翻转不换表。
+ const claim=checkP3aClaims({payload,opts,id:spec.id,requireRole:false,ignoreRole:true});
+ if(!claim.ok)return claim.reason;
+ const byRouteClaim=ownClaimValue(opts,'payloadByRoute');
+ if(byRouteClaim.accessor)return'opts.payloadByRoute 为访问器，拒绝';
+ const table=isPlainTable(byRouteClaim.value)?byRouteClaim.value
+  :(payload&&typeof payload==='object'&&!Array.isArray(payload)
+    &&Object.keys(payload).some(k=>k.startsWith('/api/'))?payload:null);
+ if(table){
+  for(const [route,row] of Object.entries(table)){
+   if(!route.startsWith('/api/'))continue;
+   if(row&&typeof row==='object'&&!Array.isArray(row)){
+    const rc=checkP3aClaims({payload:row,id:spec.id,requireRole:false,ignoreRole:true});
+    if(!rc.ok)return`全量表 ${route} 载荷串项：${rc.reason}`;}}}
+ if(byRouteClaim.present&&isPlainTable(byRouteClaim.value))return null;
  if(!payload||typeof payload!=='object'||Array.isArray(payload))return null;
  let keys;try{keys=Object.keys(payload);}catch{return'载荷键枚举失败，拒绝';}
  const apiKeys=keys.filter(k=>k.startsWith('/api/'));
  if(apiKeys.length&&apiKeys.length<keys.length)
   return`载荷同时含 /api/ 路由键与自身字段（${keys.filter(k=>!k.startsWith('/api/')).join('、')}），入参歧义拒绝：全量表只给路由键或 opts.payloadByRoute，单路由去掉路由键`;
- if(apiKeys.length)return null; // 纯全量表
- const idc=ownClaim(payload,'id');
- if(idc.present&&(idc.accessor||typeof idc.value!=='string'
-  ||idc.value.trim().toUpperCase()!==spec.id))
-  return'载荷 id 与派发编号不一致或非字符串/访问器，串项拒绝';
  return null;}
+function isPlainTable(v){return !!v&&typeof v==='object'&&!Array.isArray(v);}
 function p2aByRoute(spec,payload,opts){
- if(opts?.payloadByRoute&&typeof opts.payloadByRoute==='object'&&!Array.isArray(opts.payloadByRoute))return opts.payloadByRoute;
+ const t=ownClaimValue(opts,'payloadByRoute');
+ if(isPlainTable(t.value))return t.value;
  if(payload&&typeof payload==='object'&&!Array.isArray(payload)&&Object.keys(payload).some(k=>k.startsWith('/api/')))return payload;
  return {[spec.route]:payload};}
 function dispatchP2a52Field(spec,payload,opts){
@@ -242,7 +211,7 @@ export function p2a52CardView(cardId,payloadByRoute={},ctx={}){
   acceptance:'not-formally-accepted'};
  const q=consumeP2AQuote(payloadByRoute,ctx);
  const quoteRows=q.rows.filter(r=>r.cards.includes(id));
- const quoteUnd=quoteRows.filter(r=>['missing','blocked'].includes(r.state)).map(r=>r.id);
+ const quoteUnd=quoteRows.filter(r=>['missing','blocked','ok-empty','undetermined'].includes(r.state)).map(r=>r.id);
  const quoteInv=quoteRows.filter(r=>['invalid','stale'].includes(r.state)).map(r=>r.id);
  const divergent=quoteRows.length?q.divergentCodes:[];
  const quoteVerdict=!quoteRows.length?'no-quote-fields'
@@ -317,7 +286,11 @@ export function dispatchIntegrated(id,payload={},opts={}){
    state:'rejected',success:false,responseVerified:false,
    acceptance:'not-formally-accepted',issues:[guardReason],reason:guardReason};
   if(fdSpec.complexity==='complex')return dispatchP2a52Field(fdSpec,payload,safeOpts);
-  return{...extractField(payload,upperId),wired:true,id:upperId};}
+  // 红队高1-3：简单/中等同样透传可信 ctx（now/tradeDay/roster），
+  // 全量表入参取本路由回包，不再无 ctx 直读把旧日期/999999/count
+  // 谎报判 ok。
+  const routePayload=p2aByRoute(fdSpec,payload,safeOpts)[fdSpec.route];
+  return{...extractField(routePayload??payload,upperId,p2aCtx(safeOpts)),wired:true,id:upperId};}
  if(BATCH82_IDS.includes(upperId))return{...auditMarketTimeliness(upperId,payload,safeOpts),wired:true,id:upperId};
  // 中央集成4：P1-B113 对账/策略健康31条（研究21+对账健康9+STR05）
  // 统一经 muse-p1b-recon-health-readback 派发，hub 不再直调 9 条
@@ -339,7 +312,7 @@ export function dispatchIntegrated(id,payload={},opts={}){
   // 缺失时同步层仅贴标（ok:false 不造证据）并显式标 role:'unknown'
   // 不冒充 edit（候选页注入会话 role，缺会话为 'unknown' 已被拒）；
   // 异步隔离入口则缺失即拒（见 dispatchP3aWriteIsolated）。
-  const gate=checkIdRoleClaims(payload,opts,upperId,false);
+  const gate=checkP3aClaims({payload,opts,id:upperId,requireRole:false});
   if(!gate.ok)return{...tagged,state:'rejected',role:gate.role,reason:gate.reason};
   return{...tagged,state:'classified',role:gate.role,note:'同步派发仅分类贴标未执行写；隔离闭环/幂等证据经 dispatchP3aWriteIsolated'+(gate.role==='unknown'?'；role 缺失标 unknown，非 edit 不得据此运行隔离环':'')};}
  return{id:rawId,state:'undecided',wired:false,reason:'未接线或编号未知，未判定',acceptance:'not-formally-accepted'};}
