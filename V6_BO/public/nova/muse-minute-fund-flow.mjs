@@ -35,7 +35,12 @@ export function parseMinuteFundFlow(payload, code, expectedDate) {
   for (const line of lines) {
     if (typeof line !== 'string') return base('invalid', code);
     const p = line.split(',');
-    if (p.length < 6) return base('invalid', code);
+    // batch86: 第7字段后垃圾尾巴此前被忽略;只认6字段或
+    // 6+主力占比数值字段,多余/畸形尾巴整组拒绝。
+    if (p.length < 6 || p.length > 7 ||
+        (p.length === 7 && !(NUM.test(p[6].trim()) &&
+          Math.abs(Number(p[6])) <= 100)))
+      return base('invalid', code);
     const m = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})$/.exec(p[0].trim());
     if (!p.slice(1, 6).every(v => NUM.test(v.trim())))
       return base('invalid', code);

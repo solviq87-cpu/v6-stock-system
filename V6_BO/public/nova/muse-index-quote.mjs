@@ -46,6 +46,15 @@ export function parseSinaIndexes(text, expectedDate) {
     if (f.slice(6, 8).concat(f.slice(10, 30)).some(v => num(v) === null))
       return base('invalid');
     if (!dateOk(f[30]) || !timeOk(f[31])) return base('invalid');
+    // batch86: 夜盘/凌晨时刻与量额均价天文数字此前报 ok;
+    // 指数时刻只认盘前至收盘后半小时,量额设物理上限且
+    // 额/量均价须在指数点位千倍域内(单位差异容忍)。
+    if (f[31] < '09:00:00' || f[31] > '15:30:00' ||
+        volume > 1e13 || amount > 1e14 ||
+        (volume > 0 && amount > 0 &&
+          (amount / volume < price / 10000 ||
+           amount / volume > price * 10000)))
+      return base('invalid');
     const rec = {key, name: f[0], open, prevClose, price, high, low, volume, amount,
       date: f[30], time: f[31],
       changePct: (price - prevClose) / prevClose * 100,

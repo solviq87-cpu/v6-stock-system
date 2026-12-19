@@ -99,6 +99,9 @@ export function parseSinaFundamentals(payload, key, asOfDate) {
   // batch77: 营业收入非正=字段错位/拼包,整组 invalid 不报 ok。
   if (!(metrics.revenueYuan.value > 0) ||
       Math.abs(metrics.epsBasicYuan.value) > 1e4 ||
+      // batch86: 每股净资产天文数字此前不设域。
+      (metrics.netAssetPerShareYuan.value !== null &&
+        Math.abs(metrics.netAssetPerShareYuan.value) > 1e4) ||
       Math.abs(metrics.roeWeightedPct.value) > 1e3 ||
       (metrics.debtRatioPct.value !== null &&
         (metrics.debtRatioPct.value < 0 || metrics.debtRatioPct.value > 1e3)) ||
@@ -130,7 +133,9 @@ export function parseSinaFundamentals(payload, key, asOfDate) {
   // 新鲜度三判：发布距 asOf、报告期距 asOf、发布距报告期（旧报告
   // 近期重发不冒充最新，红方）
   const days = (a, b) => (Date.parse(a) - Date.parse(b)) / 86400000;
-  const stale = days(publishDate, periodEnd) > 200 ||
+  // batch86: 无 asOf 时无法判新鲜,此前旧财报直接报 ok;
+  // 如实 stale 暴露,不冒充当前基本面证据。
+  const stale = asOf === null || days(publishDate, periodEnd) > 200 ||
     (asOf !== null && (days(asOf, publishDate) > 200 ||
       days(asOf, periodEnd) > 300));
   return base(stale ? 'stale' : 'ok', code, {periodEnd, publishDate,

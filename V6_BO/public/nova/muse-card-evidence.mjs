@@ -98,13 +98,16 @@ export function auditOfflineSample(cardId, payload, opts = {}) {
     !(typeof v === 'object' && !Object.keys(v).length));
   if (!meaningful)
     return { ...base, sampleState: 'missing', sampleNote: '样本为空对象，不计证据' };
-  if (opts.code != null && payload.code != null &&
-      String(payload.code) !== String(opts.code))
-    return { ...base, sampleState: 'rejected', sampleNote: '样本代码与期望不一致(串股)，不计证据' };
+  // batch86: 期望 code/date 已给而样本缺该字段此前跳过核对
+  // 仍计 sample-present,串股/旧样本靠删字段绕过。
+  if (opts.code != null &&
+      (payload.code == null || String(payload.code) !== String(opts.code)))
+    return { ...base, sampleState: 'rejected', sampleNote: '样本代码缺失或与期望不一致(串股)，不计证据' };
   const sampleDay = payload.date ?? payload.tradeDate ?? payload.snapshotDay;
-  if (opts.date != null && sampleDay != null &&
-      String(sampleDay).slice(0, 10) !== String(opts.date).slice(0, 10))
-    return { ...base, sampleState: 'rejected', sampleNote: '样本日期与期望不一致(旧样本)，不计证据' };
+  if (opts.date != null &&
+      (sampleDay == null ||
+       String(sampleDay).slice(0, 10) !== String(opts.date).slice(0, 10)))
+    return { ...base, sampleState: 'rejected', sampleNote: '样本日期缺失或与期望不一致(旧样本)，不计证据' };
   const contract = registry.fieldsForCard(cardId);
   const knownFields = new Set([
     ...contract.map(b => b.field), ...noteFieldsFor(cardId)]);

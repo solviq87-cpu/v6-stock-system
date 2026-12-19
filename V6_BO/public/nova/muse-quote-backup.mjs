@@ -10,7 +10,12 @@ const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s ?? '') &&
 
 export function parseTencentQuote(text, expectedKey, expectedDate) {
   if (!/^(sh|sz|bj)\d{6}$/.test(expectedKey ?? '')) return { status: 'invalid', note: 'key-invalid' };
-  const m = String(text ?? '').match(new RegExp(`v_${expectedKey}="([^"]*)"`));
+  // batch86: 超大文本/同股重复行拼包此前只取首行报 ok。
+  if (typeof text !== 'string' || text.length > 65536)
+    return { status: 'invalid', note: 'body-invalid-or-too-large' };
+  if (text.split(`v_${expectedKey}=`).length > 2)
+    return { status: 'invalid', note: 'duplicate-own-row' };
+  const m = text.match(new RegExp(`v_${expectedKey}="([^"]*)"`));
   if (!m) return { status: 'missing', note: 'no-own-row-cross-stock-or-empty' };
   const p = m[1].split('~');
   if (p.length < 35) return { status: 'missing', note: 'fields-insufficient' };
@@ -75,7 +80,12 @@ export function parseTencentQuote(text, expectedKey, expectedDate) {
     amplitudeOk: amplitudeCalc != null && metrics.amplitudePct != null
       ? Math.abs(metrics.amplitudePct - amplitudeCalc) <= 0.06 : null
   };
+  // batch86: 高低缺失/为零、现价相对昨收跳变>50%(字段错位)
+  // 此前仍报 ok 进双源交叉与核心链。
   const inconsistent = !(price > 0) || !(prevClose > 0) || !(open > 0) ||
+    !(high > 0) || !(low > 0) || price > 1e6 || prevClose > 1e6 ||
+    Math.abs(price / prevClose - 1) > 0.5 ||
+    Math.abs(open / prevClose - 1) > 0.5 ||
     (high != null && low != null && high < low) ||
     (price > 0 && high > 0 && low > 0 && (price > high || price < low)) ||
     // batch77: 今开须落在当日高低内,此前开盘价在区间外仍报 ok。
@@ -129,10 +139,13 @@ export function crossCheckQuotes(primary, backup) {
   // 可冒充双源一致。任一侧带 code 时另一侧缺失同样不核。
   const pCode = primary.code ?? null;
   const bCode = backup.code ?? backup.book?.code ?? null;
-  if ((pCode == null) !== (bCode == null) ||
-      (pCode != null && String(pCode) !== String(bCode)))
+  // batch86: 双侧都无 code 此前 verified=true,无身份不算双源。
+  if (!/^\d{6}$/.test(String(pCode ?? '')) ||
+      !/^\d{6}$/.test(String(bCode ?? '')) ||
+      String(pCode) !== String(bCode))
     return { state: 'code-mismatch', verified: false };
   if (!(primary.price > 0) || !(backup.price > 0) ||
+      primary.price > 1e6 || backup.price > 1e6 ||
       !isDate(primary.date) || !isDate(backup.date))
     return { state: 'price-or-date-invalid', verified: false };
   if (backup.date !== primary.date) return { state: 'date-mismatch', verified: false };

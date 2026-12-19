@@ -33,6 +33,8 @@ export function parseSinaIndustryBoards(text) {
     const [key, name, countT, avgT, avgChT, pctT, volT, amtT,
       leaderKey, leaderPctT, leaderPriceT, leaderChT, leaderName] = f;
     if (key !== outerKey || !name || !leaderName ||
+        // batch86: 板块/领涨名巨型字符串此前原样进证据展示。
+        name.length > 64 || leaderName.length > 64 ||
         !/^[1-9]\d*$/.test(countT) || !/^(sh|sz|bj)\d{6}$/.test(leaderKey))
       return base('invalid');
     const [avgPrice, avgChange, changePct, volume, amountYuan,
@@ -45,7 +47,13 @@ export function parseSinaIndustryBoards(text) {
     seenNames.add(name);
     if ([avgPrice, avgChange, changePct, volume, amountYuan,
       leaderChangePct, leaderPrice, leaderChange].some(v => v === null) ||
-      avgPrice <= 0 || leaderPrice <= 0 || volume < 0 || amountYuan < 0 ||
+      avgPrice <= 0 || avgPrice > 1e6 || leaderPrice <= 0 || leaderPrice > 1e6 ||
+      volume < 0 || amountYuan < 0 ||
+      // batch86: 量额均价天文数字(字段错位)此前复算自洽仍 ok;
+      // 额/量须在均价千倍域内(股/手单位差异容忍)。
+      (volume > 0 && amountYuan > 0 &&
+        (amountYuan / volume < avgPrice / 1000 ||
+         amountYuan / volume > avgPrice * 1000)) ||
       (volume > 0) !== (amountYuan > 0) ||
       Math.abs(changePct) > 35 || Math.abs(leaderChangePct) > 35 ||
       volume > 1e15 || amountYuan > 1e15 || Number(countT) > 10000 ||

@@ -66,9 +66,14 @@ export function parseTencentMinute(payload, key, expectedDate) {
     const hhmm = hour * 100 + min;
     const inSession = (hhmm >= 930 && hhmm <= 1130) ||
       (hhmm >= 1300 && hhmm <= 1500);
-    if (!inSession || !Number.isFinite(price) || price <= 0 ||
-        !Number.isSafeInteger(vol) || vol < 0 ||
-        !Number.isFinite(amount) || amount < 0)
+    if (!inSession || !Number.isFinite(price) || price <= 0 || price > 1e6 ||
+        !Number.isSafeInteger(vol) || vol < 0 || vol > 1e12 ||
+        !Number.isFinite(amount) || amount < 0 || amount > 1e14)
+      return result('invalid', code, minute.date);
+    // batch86: 零量零额时均价自洽检查被绕过,1分钟价格翻10倍
+    // 此前报 ok 进涨速;相邻点跳变>50%为字段错位整组拒绝。
+    if (points.length &&
+        Math.abs(price / points[points.length - 1].price - 1) > 0.5)
       return result('invalid', code, minute.date);
     minPrice = Math.min(minPrice, price);
     maxPrice = Math.max(maxPrice, price);
@@ -86,8 +91,10 @@ export function parseTencentMinute(payload, key, expectedDate) {
     points.push({code, price, at, vol});
   }
   const date = `${minute.date.slice(0, 4)}-${minute.date.slice(4, 6)}-${minute.date.slice(6, 8)}`;
+  // batch86: stale 不再暴露 points,防下游忽略 status 直接误用
+  // 旧日/未来日分时(同日线 future-bar 不暴露口径)。
   if (expected !== undefined && minute.date !== expected)
-    return result('stale', code, date, points);
+    return result('stale', code, date, []);
   return result('ok', code, date, points);
 }
 

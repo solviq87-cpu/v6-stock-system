@@ -22,6 +22,14 @@ export function parseSinaFundFlow(text, { code, expectedDate, expectedClose, exp
   // batch77: 非法日历日期(2026-02-30)此前行与期望同错即报 ok。
   if (expectedDate !== undefined && !dateOk(expectedDate))
     return base('invalid', code);
+  // batch86: 期望收盘/成交额存在但畸形时此前静默降为 null,
+  // 防串股复算被调用方笔误悄悄关闭;null/undefined 才算未提供。
+  if ((expectedClose != null && !(typeof expectedClose === 'number' &&
+        Number.isFinite(expectedClose) && expectedClose > 0)) ||
+      (expectedAmountYuan != null &&
+        !(typeof expectedAmountYuan === 'number' &&
+          Number.isFinite(expectedAmountYuan) && expectedAmountYuan > 0)))
+    return base('invalid', code);
   if (typeof text !== 'string' || !text.trim()) return base('missing', code);
   if (text.length > 262144) return base('invalid', code);
   let rows;
@@ -39,9 +47,28 @@ export function parseSinaFundFlow(text, { code, expectedDate, expectedClose, exp
   const close = num(row.trade), net = num(row.netamount), ratio = num(row.ratioamount);
   const r0Net = num(row.r0_net), r0Ratio = num(row.r0_ratio);
   if ([close, net, ratio, r0Net, r0Ratio].some(v => v === null) || close <= 0 ||
+      close > 1e6 || Math.abs(net) > 1e13 || Math.abs(r0Net) > 1e13 ||
       Math.abs(ratio) > 1 || Math.abs(r0Ratio) > 1 ||
       Math.sign(net) !== Math.sign(ratio) || Math.sign(r0Net) !== Math.sign(r0Ratio))
     return base('invalid', code, { date: expectedDate });
+  // batch86: raw 涨跌幅/换手存在却畸形或超域此前原样进证据;
+  // changeratio 为小数(实测 -0.0095),turnover 为百分数。
+  for (const [v, lo, hi] of [[row.changeratio, -0.35, 0.35],
+                             [row.turnover, 0, 1000]]) {
+    if (v != null && v !== '') {
+      const n = num(v);
+      if (n === null || n < lo || n > hi)
+        return base('invalid', code, { date: expectedDate });
+    }
+  }
+  // batch86: 主力与超大单两路反推成交额须一致;此前 r0 字段
+  // 错位/拼包时只要主力一路自洽仍报 ok。
+  if (ratio !== 0 && r0Ratio !== 0 && expectedAmountYuan != null) {
+    const b = r0Net / r0Ratio;
+    if (!(b > 0) || b > 1e14 ||
+        Math.abs(b - expectedAmountYuan) / expectedAmountYuan > 0.05)
+      return base('invalid', code, { date: expectedDate });
+  }
   // 无 code 字段防串股：收盘价须与行情价一致（分级容差 0.011）
   const closeOk = Number.isFinite(expectedClose) ? Math.abs(close - expectedClose) <= 0.011 : null;
   if (Object.is(closeOk, false)) return base('invalid', code, { date: expectedDate, checks: { closeOk, amountOk: null } });

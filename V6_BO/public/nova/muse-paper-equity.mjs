@@ -19,6 +19,17 @@ const base = (status, accountId) => ({status, accountId: accountId ?? null,
 
 function sideRows(side) {
   if (!side || typeof side !== 'object' || Array.isArray(side)) return null;
+  // batch86: equityHistory 与 history 双字段并存且不一致此前
+  // 静默取前者,另一份冲突账被隐藏;双存须逐点一致。
+  if (Array.isArray(side.equityHistory) && Array.isArray(side.history)) {
+    const a = side.equityHistory, b = side.history;
+    if (a.length !== b.length || a.some((r, i) =>
+        r?.date !== b[i]?.date ||
+        Math.round((r?.equity ?? NaN) * 100) !==
+          Math.round((b[i]?.equity ?? NaN) * 100)))
+      return 'conflict';
+    return a;
+  }
   const rows = Array.isArray(side.equityHistory) ? side.equityHistory
     : Array.isArray(side.history) ? side.history : null;
   return rows;
@@ -55,6 +66,8 @@ export function derivePaperPeakEquity(sideA, sideB, today) {
       simulatedMarker(sideA) || simulatedMarker(sideB))
     return base('invalid', idA);
   const rowsA = sideRows(sideA), rowsB = sideRows(sideB);
+  if (rowsA === 'conflict' || rowsB === 'conflict')
+    return base('conflict', idA);
   if (!rowsA || !rowsB || !rowsA.length || !rowsB.length)
     return base('missing', idA);
   if (validateRows(rowsA, today) !== 'ok' ||
@@ -79,10 +92,13 @@ export function derivePaperPeakEquity(sideA, sideB, today) {
   const currentCents = Math.round(last.equity * 100);
   // 侧带当前净值时须与历史末点一致, 防陈旧末点冒充当前
   for (const side of [sideA, sideB]) {
-    if (side.equity != null &&
-        (typeof side.equity !== 'number' || !Number.isFinite(side.equity) ||
-         Math.round(side.equity * 100) !== currentCents))
-      return base('conflict', idA);
+    // batch86: currentEquity 别名字段此前不核,陈旧当前净值可藏。
+    for (const v of [side.equity, side.currentEquity]) {
+      if (v != null &&
+          (typeof v !== 'number' || !Number.isFinite(v) ||
+           Math.round(v * 100) !== currentCents))
+        return base('conflict', idA);
+    }
   }
   // batch77: 末点距 today 超 14 天标 stale(周末/长假容忍内),
   // 陈旧净值不以 current 名义进回撤判定;指标仍如实暴露。

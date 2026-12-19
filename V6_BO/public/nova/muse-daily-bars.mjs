@@ -43,7 +43,11 @@ export function parseTencentDailyBars(payload, key, expectedDate) {
     if (!Array.isArray(row) || (row.length !== 6 && row.length !== 7) ||
         !row.slice(0, 6).every(v => typeof v === 'string') ||
         (row.length === 7 && (!row[6] || typeof row[6] !== 'object' || Array.isArray(row[6]) ||
-          !Object.values(row[6]).every(v => typeof v === 'string'))))
+          // batch86: 空标注/巨型标注此前冒充除权证据进链。
+          Object.keys(row[6]).length === 0 || Object.keys(row[6]).length > 8 ||
+          !Object.entries(row[6]).every(([k, v]) =>
+            k.length <= 32 && typeof v === 'string' && v.length > 0 &&
+            v.length <= 200))))
       return base('invalid', code);
     const [date, o, c, h, l, v] = row;
     if (!dateOk(date) || ![o, c, h, l, v].every(x => NUM.test(x))) return base('invalid', code);
@@ -55,7 +59,13 @@ export function parseTencentDailyBars(payload, key, expectedDate) {
         low > Math.min(open, close) || high < Math.max(open, close))
       return base('invalid', code);
     // 相邻收盘跳变>50%超出A股涨跌停+除权合理域,整组invalid防中段投毒
-    if (bars.length && Math.abs(close / bars[bars.length - 1].close - 1) > 0.5)
+    // batch86: 开盘跳变/日内高低比/零量却有价格区间(停牌bar应
+    // 四价一致)此前均可报 ok,与 review-prices/radar 同口径。
+    if (bars.length && (Math.abs(close / bars[bars.length - 1].close - 1) > 0.5 ||
+        Math.abs(open / bars[bars.length - 1].close - 1) > 0.5 ||
+        high / low > 2))
+      return base('invalid', code);
+    if (volume === 0 && !(open === high && high === low && low === close))
       return base('invalid', code);
     const bar = {code, date, open, high, low, close, volume,
       source: 'tencent-daily', kind: 'native',

@@ -39,9 +39,13 @@ const present = v => v !== undefined && v !== null && v !== '';
 function normDay(v) {
   if (typeof v !== 'string') return null;
   const s = v.trim();
+  // batch86: '2026-12-18GARBAGE' 此前截前10位冒充合法数据日;
+  // 只认纯日期或带 T 的完整时点(取其日期段须经严格校验)。
   const d = /^\d{8}$/.test(s)
     ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`
-    : /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null;
+    : /^\d{4}-\d{2}-\d{2}$/.test(s) ? s
+    : /^\d{4}-\d{2}-\d{2}T/.test(s) && isStrictDateString(s)
+      ? s.slice(0, 10) : null;
   return d && isStrictDateString(d) ? d : null;
 }
 const shanghaiDay = ms => new Intl.DateTimeFormat('en-CA', {
@@ -68,6 +72,11 @@ export function classifyFreshness({ generatedAt, fetchedAt, dataDay,
 
   if (!fin(now) || now < 1e12)
     return out('undecided', { reasons: [...reasons, 'now 缺失或非毫秒时点，未判定'] });
+  // batch86: 期望交易日存在但非法此前被 normDay 吞掉后仍判
+  // fresh,跨日核对被笔误悄悄关闭;与数据日非法同口径拒绝。
+  if (present(expectDay) && normDay(expectDay) === null)
+    return out('rejected', { reasons: [...reasons,
+      '期望交易日存在但非法，不放行'] });
   for (const [name, v] of [['generatedAt', generatedAt], ['fetchedAt', fetchedAt]])
     if (present(v) && epochMs(v) === null)
       return out('rejected', { reasons: [...reasons,

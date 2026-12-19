@@ -132,11 +132,24 @@ export function buildReviewPrices(bars, code, signalDate, asOfDate,
 // pipeline/core-chain 输入适配:无入场价时返回 null,不给空数组
 // 冒充可复盘;调用方据此如实缺失,不自行补价。
 export function toReviewInput(result) {
-  if (!result || typeof result !== 'object' ||
+  // batch86: 只认 buildReviewPrices 的 ok/stale 产物形状;
+  // 此前手造 {reviewPrices:[...]} 即可冒充复盘输入进下游。
+  if (!result || typeof result !== 'object' || Array.isArray(result) ||
+      (result.status !== 'ok' && result.status !== 'stale') ||
+      typeof result.code !== 'string' || !/^\d{6}$/.test(result.code) ||
+      !dateOk(result.signalDate) || !dateOk(result.asOfDate) ||
+      !dateOk(result.entryDate) ||
+      !(result.signalDate < result.entryDate) ||
+      result.entryDate > result.asOfDate ||
+      result.source !== 'daily-bars-review' ||
       !Array.isArray(result.reviewPrices) || result.reviewPrices.length === 0 ||
+      result.reviewPrices.length > 251 ||
       result.signalIndex !== 0 ||
-      result.reviewPrices.some(p =>
-        typeof p !== 'number' || !Number.isFinite(p) || p <= 0))
+      result.entryPrice !== result.reviewPrices[0] ||
+      result.reviewPrices.some((p, i) =>
+        typeof p !== 'number' || !Number.isFinite(p) || p <= 0 || p > 1e6 ||
+        (i > 0 && Math.abs(p / result.reviewPrices[i - 1] - 1) > 0.5)) ||
+      payloadRejection(result) || simulatedMarker(result))
     return null;
   return {reviewPrices: [...result.reviewPrices], signalIndex: 0};
 }
