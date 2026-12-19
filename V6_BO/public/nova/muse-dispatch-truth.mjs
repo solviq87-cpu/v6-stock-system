@@ -1,5 +1,6 @@
 // 三派发唯一真源路由表：dispatch423 / dispatchBatch72 / dispatchIntegrated
-// 编号归属去重判定（离线，未接共享入口、未改三派发本身，不签收）。
+// 编号归属去重判定（离线，未改三派发本身，不签收）。定版消费方：
+// muse-live-entry 隔离挂载（候选页唯一派发入口），正式入口未接。
 //
 // 背景：候选页现对同一编号可三路并派（render423 + dispatchIntegrated +
 // dispatchBatch72），重叠编号被重复判定、重复计数。本表从三派发各自的
@@ -26,7 +27,7 @@ import { WIRE05_IDS } from './muse-batch72-wire05.mjs';
 import { WIRE07_IDS } from './muse-batch72-wire07.mjs';
 import { WIRE10_IDS } from './muse-batch72-wire10.mjs';
 import {
-  P2B_IDS, P3BC_IDS, P3A_WRITE_IDS, dispatchIntegrated,
+  P2B_IDS, P3BC_IDS, P3A_WRITE_IDS, P1B82_HUB_IDS, dispatchIntegrated,
 } from './muse-integration-hub.mjs';
 import { P1B_SIMPLE56_IDS } from './muse-p1b-handler-complete.mjs';
 import { P2A_FDGET158 } from './muse-p2a-fdget158.mjs';
@@ -51,6 +52,9 @@ export const INTEGRATED_BRANCH_IDS = Object.freeze({
   'p1a-dispatch': Object.freeze(
     Object.values(P1A_CLASSIFICATION).flat()),
   'p3a-write-isolated': Object.freeze([...P3A_WRITE_IDS]),
+  // 中央集成7：p1b82 仅认领此前三派发无 owner 编号（hub 判定
+  // 顺序末位），batch72/423 已有判定者不翻 owner、不降级。
+  'p1b82-isolation': Object.freeze([...P1B82_HUB_IDS]),
 });
 
 // batch72 内部五路：顺序与 muse-batch72-dispatch ROUTES 一致

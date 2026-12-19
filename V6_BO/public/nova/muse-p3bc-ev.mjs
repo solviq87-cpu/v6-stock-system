@@ -24,6 +24,7 @@ import {
 import {
   P3BC36_EVIDENCE_SPEC, validateP3bc36Evidence,
 } from './muse-p3bc36-evidence.mjs';
+import { verifyEvidenceArtifact } from './muse-p3bc21-authority.mjs';
 
 export const P3BC_EV_IDS = Object.freeze([...P3B_IDS, ...P3C_IDS]);
 export const P3BC_EV_SIMPLE13_IDS = Object.freeze(
@@ -104,12 +105,14 @@ const stable = v => Array.isArray(v) ? `[${v.map(stable).join(',')}]`
   : JSON.stringify(v) ?? 'null';
 
 /** 单项证据校验：36 条委托 p3bc36（单真源），简单13 同口径校验。 */
-export function validateP3bcEvidenceItem(item, { revision, nowMs, maxAgeMs } = {}) {
+export function validateP3bcEvidenceItem(item,
+  { revision, nowMs, maxAgeMs, artifactResolver } = {}) {
   if (!isObj(item)) return ['证据项须为对象'];
   if (!(typeof item.id === 'string' && Object.hasOwn(P3BC_EV_SPEC, item.id)))
     return [`非 P3-BC 编号：${item.id}`];
   if (Object.hasOwn(P3BC36_EVIDENCE_SPEC, item.id))
-    return validateP3bc36Evidence(item, { revision, nowMs, maxAgeMs });
+    return validateP3bc36Evidence(item,
+      { revision, nowMs, maxAgeMs, artifactResolver });
   const spec = P3BC_EV_SPEC[item.id];
   const issues = [];
   if (typeof revision !== 'string' || !revision.trim())
@@ -140,6 +143,8 @@ export function validateP3bcEvidenceItem(item, { revision, nowMs, maxAgeMs } = {
   // replayRejected/REPORT02 staleRatePct 等合法正例（已实测）。
   else if (isRejectedOk(item) || isRejectedOk(item.payload))
     issues.push('证据项/payload 信封被判定真源拒绝（拒绝信封不构成证据）');
+  // P3-BC21：简单13 同样须原件校验闭环，标注 alone 不送审。
+  issues.push(...verifyEvidenceArtifact(item, { revision, artifactResolver }));
   return issues;
 }
 
@@ -148,8 +153,9 @@ export function validateP3bcEvidenceItem(item, { revision, nowMs, maxAgeMs } = {
  * items: [{id, revision, provenance, capturedAt, evidenceRef|evidenceHash, payload}]
  * subsetIds 省略=全 49；自选子集须为 49 名册的非空去重子集，
  * 子集齐备只算 subsetReady/scopeReady，永不冒充全量就绪。
- * options 透传 p3bcCheck（nowMs/today/expectedIndicators/expectedFeatures）
- * 及 maxAgeMs 时效窗。
+ * options 透传 p3bcCheck（nowMs/today/denominators 权威名册/
+ * isolatedEntries 入口注册表）、maxAgeMs 与 artifactResolver
+ * 原件校验（P3-BC21，未注入逐项不合格）。
  * - reviewSubsetReady（全 49 口径）：34 条可复核候选全部到齐、来源
  *   合格、逐项 closeoutReady 且无重复/未知/串证——仅表示可交主工程
  *   复核子集；外部阻断 15 条未解除前 readyForMainReview 恒 false。
@@ -204,8 +210,10 @@ export function assembleP3bcEvidence({ items, revision, subsetIds, options = {} 
     seenOnce.add(x.id);
     const spec = P3BC_EV_SPEC[x.id];
     const evidenceIssues = validateP3bcEvidenceItem(x,
-      { revision, nowMs, maxAgeMs: options.maxAgeMs });
-    const r = isObj(x.payload) ? p3bcCheck(x.id, x.payload, options)
+      { revision, nowMs, maxAgeMs: options.maxAgeMs,
+        artifactResolver: options.artifactResolver });
+    const r = isObj(x.payload) ? p3bcCheck(x.id, x.payload,
+        { ...options, revision: options.revision ?? revision })
       : { state: 'missing', closeoutReady: false, reason: '缺 payload' };
     const ready = !spec.externalBlocker && evidenceIssues.length === 0 &&
       r.closeoutReady === true;

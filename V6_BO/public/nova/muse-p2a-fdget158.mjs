@@ -149,8 +149,17 @@ const normDay = v => {
   return validDate10(d) ? d : null;
 };
 const cstDay = ms => new Date(ms + 8 * 3600000).toISOString().slice(0, 10);
-const refDay = ctx => normDay(ctx?.tradeDay ?? ctx?.day)
-  || cstDay(fin(ctx?.now) ? ctx.now : Date.now());
+// 可信 tradeDay 与 muse-p2a-card-candidate 同口径（P2-A45）：合法
+// 日历日、不晚于上海今日、不早于 11 天前；畸形/未来/过旧不作锚点，
+// 回落上海今日判 stale/invalid，不借自洽旧日期自证新鲜。
+const refDay = ctx => {
+  const day = normDay(ctx?.tradeDay ?? ctx?.day);
+  const today = cstDay(fin(ctx?.now) ? ctx.now : Date.now());
+  if (!day) return today;
+  const diff = Math.round((Date.parse(today + 'T00:00:00Z')
+    - Date.parse(day + 'T00:00:00Z')) / 86400000);
+  return diff >= 0 && diff <= 11 ? day : today;
+};
 const dayDiff = (a, b) => Math.round(
   (Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 86400000);
 const EXACT_DAY_IDS = new Set(['FD134']); // marketClock.day
@@ -356,6 +365,11 @@ function crossCheck(payload, rows) {
     && Math.abs(pos - mkt / cap * 100) > 0.11) flag('positionPct', 'positionPct 与 market/capital 复算不符');
   const scanned = num('totalScanned'), stocks = num('totalStocks'), signals = num('totalSignals');
   if (scanned !== null && stocks !== null && scanned > stocks) flag('totalScanned', 'totalScanned 大于 totalStocks');
+  if (scanned !== null && signals !== null && signals > scanned) flag('totalSignals', 'totalSignals 大于 totalScanned，coverage 不对账');
+  if (scanned !== null && itemsLen !== null && itemsLen > scanned) flag('totalScanned', '本页行数大于 totalScanned，coverage 不对账');
+  if (byTail.get('completeForScope')?.value === true
+    && scanned !== null && stocks !== null && scanned < stocks)
+    flag('completeForScope', 'completeForScope=true 但 totalScanned 小于 totalStocks，coverage 矛盾');
   if (signals !== null && itemsLen !== null && signals < itemsLen) flag('totalSignals', 'totalSignals 小于本页行数');
   if (signals !== null && itemsLen !== null && signals > itemsLen && !paged(payload)) flag('totalSignals', 'totalSignals 大于本页行数且无分页证据，计数不对账');
   const hasMore = byTail.get('hasMore')?.value;

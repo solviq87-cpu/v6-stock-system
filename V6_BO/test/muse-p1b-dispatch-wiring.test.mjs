@@ -27,9 +27,9 @@ test('P1-B169 candidate gate does not block hub-only ids', () => {
   // 旧门禁 (!in423 && !hubRoute) 会挡住其余 48 条。
   assert.equal(P1B_SIMPLE56_IDS.filter(id=>SEMANTICS_423_IDS.includes(id)).length, 0);
   assert.equal(P1B_SIMPLE56_IDS.filter(id=>batch72RouteFor(id)).length, 8);
-  assert.match(html, /const integrated=dispatchIntegrated\(id,payload,\{now:ctx423\.now,tradeDay:ctx423\.tradeDay,roster:ctx423\.roster\}\);/);
-  assert.match(html, /if \(!in423 && !hubRoute && !integrated\.wired\)/);
-  assert.doesNotMatch(html, /if \(!in423 && !hubRoute\) \{/);
+  // 唯一真源定版：无 in423/hubRoute 门禁，owner 名册决定可达性
+  assert.match(html, /liveEntry\.dispatchLive\(rawId/);
+  assert.doesNotMatch(html, /!in423 && !hubRoute/);
 });
 
 test('P1-B169 uppercase candidate input normalizes 15.A/18.A', () => {
@@ -55,6 +55,11 @@ test('P1-B169 positive payload reaches handler, remainder stays unwired', () => 
   assert.equal(study.status, 'incomplete-denominator');
   assert.equal(study.acceptance, 'not-formally-accepted');
   const r = dispatchIntegrated('FN095', {});
-  assert.equal(r.wired, false, 'FN095');
+  // wave20 中央集成：FN095 已接 p1b82 隔离契约（wired 但不执行写、
+  // 不冒充真实后端），旧「未接线」断言更新为隔离口径。
+  assert.equal(r.wired, true, 'FN095');
+  assert.equal(r.route, 'p1b82-isolation', 'FN095');
+  assert.equal(r.countsAsReal, false, 'FN095');
+  assert.equal(r.realPost, false, 'FN095');
   assert.equal(r.acceptance, 'not-formally-accepted', 'FN095');
 });

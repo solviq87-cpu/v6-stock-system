@@ -10,13 +10,13 @@ import { dispatch423 } from '../public/nova/muse-semantics-423.mjs';
 import { batch72RouteFor } from '../public/nova/muse-batch72-dispatch.mjs';
 import { dispatchIntegrated } from '../public/nova/muse-integration-hub.mjs';
 
-test('去重计数闭合：union=692，owner 分列 643/49/0', () => {
+test('去重计数闭合：union=731，owner 分列 682/49/0（中央集成7 p1b82 无owner39入hub）', () => {
   const s = summarizeDispatchTruth();
-  assert.equal(s.union, 692);
+  assert.equal(s.union, 731);
   assert.deepEqual({ ...s.memberships },
-    { integrated: 643, batch72: 72, dispatch423: 188 });
+    { integrated: 682, batch72: 72, dispatch423: 188 });
   assert.deepEqual({ ...s.byOwner },
-    { integrated: 643, batch72: 49, dispatch423: 0 });
+    { integrated: 682, batch72: 49, dispatch423: 0 });
   assert.equal(s.byOwner.integrated + s.byOwner.batch72
     + s.byOwner.dispatch423, s.union);
   // memberships 含重叠不得相加冒充覆盖

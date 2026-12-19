@@ -435,12 +435,24 @@ export async function runLockWriteLoop(id, scenario = 'ok', opts) {
         && store.stats.applyCount === 1, ...evidence() };
   }
   if (scenario === 'conflict') {
-    if (!c.altBody) { // prune 正文固定：仓层同键异载荷直测
-      store.post(c.route, c.body, explicitKey, 'u1');
+    if (!c.altBody) { // prune 正文被白名单钉死（仅 action:'prune'）：
+      // 合法异载荷不存在，冲突经全链不可达。补全证据分两层且不混报：
+      // (a) 全链：先 executeWrite done，同键带 extra 字段再写须在
+      //     POST 前 invalid 零新增调用、apply 恒 1；
+      // (b) 仓层纵深：若白名单日后放宽，同键异载荷仍 conflict。
+      const first = await exec({ ...c.body, idempotencyKey: explicitKey });
+      const callsAfterFirst = calls.length;
+      const illegal = await exec({ action: 'prune', extra: 1,
+        idempotencyKey: explicitKey });
       const r = store.post(c.route, { action: 'prune', extra: 1 },
         explicitKey, 'u1');
       return { ...base(id), scenario, state: r.state,
-        ok: r.state === 'conflict' && store.stats.applyCount === 1,
+        fullChainState: illegal.state,
+        fullChainZeroExtraCalls: calls.length === callsAfterFirst,
+        storeConflict: r.state === 'conflict',
+        ok: first.state === 'done' && illegal.state === 'invalid'
+          && calls.length === callsAfterFirst
+          && r.state === 'conflict' && store.stats.applyCount === 1,
         ...evidence() };
     }
     const first = await exec({ ...c.body, idempotencyKey: explicitKey });
@@ -488,6 +500,13 @@ export async function runLockWriteLoop(id, scenario = 'ok', opts) {
 export async function runQueryRepeatLoop(id, opts) {
   const gate = p3aRoleGate(opts, id);
   if (!gate.ok) return gateReject(id, 'repeat', gate, { calls: 0 });
+  // ok/repeat 是同一证据单元的两种入口标签，不冒充两份独立证据；
+  // 未知场景零调用拒绝（此前任意 scenario 都被 hub 归一成 repeat）。
+  const sc = opts && typeof opts === 'object'
+    ? Object.getOwnPropertyDescriptor(opts, 'scenario') : null;
+  if (sc && (!('value' in sc) || !['ok', 'repeat'].includes(sc.value)))
+    return unsupported(id, sc && 'value' in sc ? sc.value : 'accessor',
+      { calls: 0 });
   const c = QUERY_CASES[id];
   if (!c) return { ...base(id), ok: false, state: 'not-query', calls: 0 };
   const sent = [];
@@ -499,14 +518,16 @@ export async function runQueryRepeatLoop(id, opts) {
   const b = await runQueryIsolated(id, { role: 'edit', client });
   const drift = await runQueryIsolated(id,
     { role: 'edit', client: { api: async () => ({ ok: true }) } });
-  return { ...base(id), scenario: 'repeat',
-    state: a.state, calls: sent.length,
+  return { ...base(id), scenario: sc?.value ?? 'repeat',
+    state: a.state, calls: sent.length + 1,
+    callBreakdown: { consistent: sent.length, driftProbe: 1 },
+    evidenceUnits: 1,
     bodyBound: sent.every((s) => s.route === c.route
       && JSON.stringify(s.body) === JSON.stringify(c.body)),
     ok: a.ok && b.ok && a.state === 'isolated-query-ok'
       && JSON.stringify(a.fieldValue) === JSON.stringify(b.fieldValue)
       && Object.is(drift.ok, false), // 第二份回包漂移必须被发现，不吃缓存假成功
-    note: '查询型 POST 重复一致；落库定性仍待主工程，永不报写 done' };
+    note: '查询型 POST 两次一致+一次漂移探针=同一证据单元；落库定性仍待主工程，永不报写 done' };
 }
 
 // ---- pool35 隔离契约仓：同键重放/冲突/回读校验（非真实契约）----

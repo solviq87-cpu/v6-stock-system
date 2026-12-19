@@ -11,10 +11,29 @@ import {
 } from '../public/nova/muse-p3bc36-evidence.mjs';
 import { P3BC_REMAINING36_IDS } from '../public/nova/muse-p3bc-closeout.mjs';
 
+import {
+  createAuthoritativeDenominator, createIsolatedEntryRegistry, sha256Hex,
+} from '../public/nova/muse-p3bc21-authority.mjs';
 const H = n => String(n).padStart(64, '0');
-const OPT = { nowMs: Date.parse('2026-12-19T10:00:00Z'), today: '2026-12-19',
-  expectedIndicators: 268, expectedFeatures: 117 };
+// P3-BC21 真源注入夹具：合成名册/入口注册表/原件仅模拟主工程注入
+// 通道（268/117 为既有夹具规模，非权威数值确认，E3 仍待主工程）。
+const NOW = Date.parse('2026-12-19T10:00:00Z');
 const REV = 'rev-1';
+const artifactContent = id => `artifact:${REV}:${id}`;
+const OPT = { nowMs: NOW, today: '2026-12-19', revision: REV,
+  denominators: {
+    indicators: createAuthoritativeDenominator({ kind: 'indicators',
+      ids: Array.from({ length: 268 }, (_, i) => `ind-${i + 1}`),
+      revision: REV, sourceRef: 'main-roster/indicators', issuedAt: NOW - 60000 }),
+    features: createAuthoritativeDenominator({ kind: 'features',
+      ids: Array.from({ length: 117 }, (_, i) => `feat-${i + 1}`),
+      revision: REV, sourceRef: 'main-roster/features', issuedAt: NOW - 60000 }),
+  },
+  isolatedEntries: createIsolatedEntryRegistry([{ entryRef: 'isolated-entry-1',
+    environment: 'isolated', productionTouched: false, revision: REV,
+    sourceRef: 'main-entry/isolated-1', criticalPath: ['open', 'pool', 'stock'] }]),
+  artifactResolver: ref => { const id = String(ref).replace(/^ev-/, '');
+    return { content: artifactContent(id), id, revision: REV }; } };
 // 中等21 齐备 payload（同 p3bc-remaining36 正例口径）。
 const PAYLOADS = {
   ACT01: { query: '600000', generation: 1, displayedGeneration: 1, items: [{ code: '600000' }] },
@@ -50,7 +69,8 @@ const PAYLOADS = {
 };
 const item = (id, i, over = {}) => ({ id, revision: REV,
   provenance: P3BC36_EVIDENCE_SPEC[id].provenance[0],
-  capturedAt: OPT.nowMs - 60000, evidenceHash: H(i + 1),
+  capturedAt: OPT.nowMs - 60000, evidenceRef: `ev-${id}`,
+  evidenceHash: sha256Hex(artifactContent(id)),
   payload: PAYLOADS[id], ...over });
 const medium21 = () => P3BC36_REVIEW_CANDIDATE_IDS.map((id, i) => item(id, i));
 
@@ -141,7 +161,8 @@ test('STATE7+复杂8：来源标注合格也只登记，阻断不解除', () => 
       ran: true, accepted: true, authorityRef: 'auth-1' }] } },
   ].map((x, i) => ({ ...x, revision: REV,
     provenance: P3BC36_EVIDENCE_SPEC[x.id].provenance[0],
-    capturedAt: OPT.nowMs - 60000, evidenceHash: H(100 + i) }));
+    capturedAt: OPT.nowMs - 60000, evidenceRef: `ev-${x.id}`,
+    evidenceHash: sha256Hex(artifactContent(x.id)) }));
   const b = assembleP3bc36Evidence(
     { items: [...medium21(), ...extra], revision: REV, options: OPT });
   assert.equal(b.readyForMainReview, false);

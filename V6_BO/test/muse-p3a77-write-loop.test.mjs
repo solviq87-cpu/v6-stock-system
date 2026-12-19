@@ -105,7 +105,7 @@ test('P3A77L-6 query15重复一致/正文绑定/漂移被发现/永不写done', 
     const r = await runQueryRepeatLoop(id, { role: 'edit' });
     assert.equal(r.ok, true, id + JSON.stringify(r));
     assert.equal(r.state, 'isolated-query-ok', id);
-    assert.equal(r.calls, 2, id);
+    assert.equal(r.calls, 3, id); assert.deepEqual(r.callBreakdown,{consistent:2,driftProbe:1},id); assert.equal(r.evidenceUnits,1,id);
     assert.equal(r.bodyBound, true, id);
   }
 });

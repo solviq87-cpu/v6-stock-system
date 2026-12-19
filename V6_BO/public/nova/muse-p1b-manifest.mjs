@@ -345,3 +345,31 @@ export function createSampleManifestHandler(loadExport,opts={}){
       maxAgeMs:opts.maxAgeMs,
       now:typeof opts.now==='function'?opts.now():opts.now});
   };}
+
+// ---- 导出方组装入口：真实行 + 严格 manifest 一次成型 ----
+// 主工程导出侧用 buildSampleExport(rows,meta,{claimed?,ctx?}) 产出
+// loadRows 应返回的 {rows,manifest,claimed?,ctx?}；行集不干净
+// （无效/冲突/无理由排除）拒绝组装不造清单。extra 只许 claimed/ctx：
+// expected/previousManifest/maxAgeMs/now/thresholdOpts 等判定侧
+// 可信注入若混进导出载荷即自证，一律拒绝组装（派发层亦不认）。
+export function buildSampleExport(rows,meta={},extra={}){
+  if(!isObj(extra)||payloadRejection(extra)||simulatedMarker(extra))
+    return{ok:false,errors:['extra-rejected-or-simulated'],export:null};
+  const badKeys=Object.keys(extra)
+    .filter(k=>!['claimed','ctx'].includes(k));
+  if(badKeys.length)
+    return{ok:false,export:null,
+      errors:badKeys.map(k=>`extra-self-certification-key:${k}`)};
+  for(const k of['claimed','ctx'])
+    if(extra[k]!==undefined&&(!isObj(extra[k])||
+       payloadRejection(extra[k])||simulatedMarker(extra[k])))
+      return{ok:false,errors:[`extra-${k}-not-object-or-rejected`],
+        export:null};
+  const built=buildSampleManifest(rows,meta);
+  if(!built.ok)return{ok:false,errors:built.errors,export:null,
+    invalidCount:built.invalidCount??null,
+    conflictCount:built.conflictCount??null};
+  return{ok:true,errors:[],acceptance:'not-formally-accepted',
+    export:{rows:rows.slice(),manifest:built.manifest,
+      ...(extra.claimed!==undefined?{claimed:extra.claimed}:{}),
+      ...(extra.ctx!==undefined?{ctx:extra.ctx}:{})}};}

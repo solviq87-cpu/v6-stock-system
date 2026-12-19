@@ -11,10 +11,47 @@ import {
 } from '../public/nova/muse-p3bc-ev.mjs';
 import { P3B_IDS, P3C_IDS } from '../public/nova/muse-p3bc-closeout.mjs';
 
+import {
+  createAuthoritativeDenominator, createIsolatedEntryRegistry, sha256Hex,
+} from '../public/nova/muse-p3bc21-authority.mjs';
 const H = n => String(n).padStart(64, '0');
-const OPT = { nowMs: Date.parse('2026-12-19T10:00:00Z'), today: '2026-12-19',
-  expectedIndicators: 268, expectedFeatures: 117 };
+// P3-BC21 真源注入夹具：合成名册/入口注册表/原件仅模拟主工程注入
+// 通道（268/117 为既有夹具规模，非权威数值确认，E3 仍待主工程）。
+const NOW = Date.parse('2026-12-19T10:00:00Z');
 const REV = 'rev-1';
+const artifactContent = id => `artifact:${REV}:${id}`;
+const OPT = { nowMs: NOW, today: '2026-12-19', revision: REV,
+  denominators: {
+    indicators: createAuthoritativeDenominator({ kind: 'indicators',
+      ids: Array.from({ length: 268 }, (_, i) => `ind-${i + 1}`),
+      revision: REV, sourceRef: 'main-roster/indicators', issuedAt: NOW - 60000 }),
+    features: createAuthoritativeDenominator({ kind: 'features',
+      ids: Array.from({ length: 117 }, (_, i) => `feat-${i + 1}`),
+      revision: REV, sourceRef: 'main-roster/features', issuedAt: NOW - 60000 }),
+  },
+  isolatedEntries: createIsolatedEntryRegistry([{ entryRef: 'isolated-entry-1',
+    environment: 'isolated', productionTouched: false, revision: REV,
+    sourceRef: 'main-entry/isolated-1', criticalPath: ['open', 'pool', 'stock'] }]),
+  artifactResolver: ref => { const id = String(ref).replace(/^ev-/, '');
+    return { content: artifactContent(id), id, revision: REV }; } };
+
+// 换版须同步换真源（名册/入口/原件 revision 绑定，旧版真源不放行新版证据）。
+const optForRev = rev => ({ ...OPT, revision: rev,
+  denominators: {
+    indicators: createAuthoritativeDenominator({ kind: 'indicators',
+      ids: Array.from({ length: 268 }, (_, i) => `ind-${i + 1}`),
+      revision: rev, sourceRef: 'main-roster/indicators', issuedAt: NOW - 60000 }),
+    features: createAuthoritativeDenominator({ kind: 'features',
+      ids: Array.from({ length: 117 }, (_, i) => `feat-${i + 1}`),
+      revision: rev, sourceRef: 'main-roster/features', issuedAt: NOW - 60000 }),
+  },
+  isolatedEntries: createIsolatedEntryRegistry([{ entryRef: 'isolated-entry-1',
+    environment: 'isolated', productionTouched: false, revision: rev,
+    sourceRef: 'main-entry/isolated-1', criticalPath: ['open', 'pool', 'stock'] }]),
+  artifactResolver: ref => { const id = String(ref).replace(/^ev-/, '');
+    return { content: `artifact:${rev}:${id}`, id, revision: rev }; } });
+const itemRev = (x, rev) => ({ ...x, revision: rev,
+  evidenceHash: sha256Hex(`artifact:${rev}:${x.id}`) });
 const PAYLOADS = {
   // 简单13
   ACT04: { expanded: true, contentVisible: true, collapsedHeight: 40, expandedHeight: 200 },
@@ -67,7 +104,8 @@ const PAYLOADS = {
 };
 const item = (id, i, over = {}) => ({ id, revision: REV,
   provenance: P3BC_EV_SPEC[id].provenance[0],
-  capturedAt: OPT.nowMs - 60000, evidenceHash: H(i + 1),
+  capturedAt: OPT.nowMs - 60000, evidenceRef: `ev-${id}`,
+  evidenceHash: sha256Hex(artifactContent(id)),
   payload: PAYLOADS[id], ...over });
 const candidates34 = () => P3BC_EV_REVIEW_CANDIDATE_IDS.map((id, i) => item(id, i));
 
@@ -135,7 +173,8 @@ test('子集：齐备只算 subsetReady，不冒充全量；含阻断/范围外�
     subsetIds: ['ACT04', 'STATE01'],
     items: [item('ACT04', 0), { id: 'STATE01', revision: REV,
       provenance: 'fault-injection', capturedAt: OPT.nowMs - 60000,
-      evidenceHash: H(9),
+      evidenceRef: 'ev-STATE01',
+      evidenceHash: sha256Hex(artifactContent('STATE01')),
       payload: { injectedState: 'normal',
         trace: [{ stage: 'quote', state: 'normal' }, { stage: 'signal', state: 'normal' }] } }] });
   assert.equal(withBlocked.subsetReady, false);
@@ -208,8 +247,9 @@ test('缺口清单：逐项状态与下一步，畸形 bundle fail-closed', () =
 
 test('跨包对比：ready 丢失标 regression，新增/无丢失不误报', () => {
   const full = assembleP3bcEvidence({ items: candidates34(), revision: REV, options: OPT });
-  const fewer = assembleP3bcEvidence({ revision: 'rev-2', options: OPT,
-    items: candidates34().slice(1).map(x => ({ ...x, revision: 'rev-2' })) });
+  const fewer = assembleP3bcEvidence({ revision: 'rev-2',
+    options: optForRev('rev-2'),
+    items: candidates34().slice(1).map(x => itemRev(x, 'rev-2')) });
   let c = compareP3bcEvidenceBundles(full, fewer);
   assert.equal(c.regression, true);
   assert.deepEqual(c.readyLost, [P3BC_EV_REVIEW_CANDIDATE_IDS[0]]);

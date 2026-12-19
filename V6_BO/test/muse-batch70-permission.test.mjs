@@ -109,5 +109,8 @@ test('SYS07/35 身份门改值域,SYS11/25/26 实质检查(handler 层)', () => 
 
 test('候选页 btn423: role 以会话为准忽略载荷 role(源码核对)', () => {
   const html = readFileSync(new URL('../public/nova/muse-candidate.html', import.meta.url), 'utf8');
-  assert.match(html, /payload = \{ \.\.\.payload, role: sessionRole \?\? 'unknown' \}/);
+  // 唯一真源定版：role 覆盖收口在 muse-live-entry，候选页只传会话 provider
+  assert.match(html, /getSessionRole: \(\) => sessionRole \?\? 'unknown'/);
+  const live = readFileSync(new URL('../public/nova/muse-live-entry.mjs', import.meta.url), 'utf8');
+  assert.match(live, /payload = \{ \.\.\.payload, role \}/);
 });

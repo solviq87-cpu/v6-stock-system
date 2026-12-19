@@ -7,9 +7,11 @@ import {SEMANTICS_423_IDS} from '../public/nova/muse-semantics-423.mjs';
 const html = readFileSync(new URL('../public/nova/muse-candidate.html', import.meta.url), 'utf8');
 
 test('batch76 candidate wires batch72 hub into 423 validator', () => {
-  assert.match(html, /from '\.\/muse-batch72-dispatch\.mjs'/);
-  assert.match(html, /const hubRoute = batch72RouteFor\(id\)/);
-  assert.match(html, /dispatchBatch72\(id, payload,\s*\{ now: ctx423\.now, tradeDay: ctx423\.tradeDay, roster: ctx423\.roster \}\)/);
+  // 三派发唯一真源定版：候选页不直调 batch72，经 liveEntry owner 派发
+  assert.match(html, /from '\.\/muse-live-entry\.mjs'/);
+  assert.match(html, /liveEntry\.dispatchLive\(rawId/);
+  assert.doesNotMatch(html, /dispatchBatch72\(/);
+  assert.match(html, /batch72 中央派发/);
   assert.match(html, /not-formally-accepted/);
   // 只展示状态/路由/验收，不把 hub 证据或载荷整包塞进页面
   assert.doesNotMatch(html, /JSON\.stringify\(hub/);

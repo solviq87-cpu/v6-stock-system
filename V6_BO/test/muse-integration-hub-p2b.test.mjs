@@ -210,6 +210,9 @@ test('中央集成1 防双路：hub 无直调判定、加固层反例经 hub 全
 
 test('候选页权威接线：P2-B 时不并列 render423，且展示 P2-B 原因', () => {
   const html = readFileSync(new URL('../public/nova/muse-candidate.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('in423 && !integrated.authoritative ? render423'));
-  assert.ok(html.includes("integrated.p2bClass?' · P2-B '"));
+  // 唯一真源定版：候选页不直调 render423，P2-B 影子 423 不双跑
+  // （模块层 dualRunRecommended=false，见 muse-live-entry.test）
+  assert.ok(!html.includes('render423'));
+  assert.ok(html.includes('基础语义为影子成员，真源未标双跑'));
+  assert.ok(html.includes("integrated.p2bClass ? ' · P2-B '"));
 });

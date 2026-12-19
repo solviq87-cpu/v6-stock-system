@@ -11,6 +11,9 @@ import {
   parseFundFlow,
   parseStockChanges,
   parseBoardChanges,
+  BOARD_ZJL_UNIT,
+  reconcileBoardZjlUnit,
+  applyBoardZjlReconciliation,
   parseDt,
   createEastMoneyClient,
 } from '../public/nova/muse-source-eastmoney.mjs';
@@ -113,7 +116,7 @@ test('stock changes: tm HHMMSS, type label, info kept raw, unknown type -> null 
   assert.equal(rows[1].typeLabel, null);
 });
 
-test('board changes: new fields, dt asOf, zjl unit unknown, distribution', () => {
+test('board changes: new fields, dt asOf, zjl wan-yuan reconciled to yuan, distribution', () => {
   const { total, asOf, rows } = parseBoardChanges({
     data: {
       dt: 20261218150000, tc: 1069,
@@ -127,8 +130,13 @@ test('board changes: new fields, dt asOf, zjl unit unknown, distribution', () =>
   assert.equal(total, 1069);
   assert.equal(asOf, '2026-12-18T15:00:00+08:00');
   assert.equal(rows[0].pctRaw, -0.86);
-  assert.equal(rows[0].mainNetRaw, -3556528.128);
-  assert.equal(rows[0].mainNetUnit, 'unknown');
+  assert.equal(rows[0].pct, -0.86); // %
+  assert.equal(rows[0].mainNetRaw, -3556528.128); // 万元
+  assert.equal(rows[0].mainNetWanYuan, -3556528.128);
+  assert.equal(rows[0].mainNetYuan, -3556528.128 * 10000);
+  assert.equal(rows[0].mainNetUnit, 'wan-yuan');
+  assert.equal(rows[0].mainNetScaleToYuan, 10000);
+  assert.equal(rows[0].unitStatus, 'reconciled-2026-12-19');
   assert.equal(rows[0].changeCount, 6110);
   assert.equal(rows[0].topStock.name, 'N泓毅');
   assert.equal(rows[0].distribution[0].typeLabel, '火箭发射');
@@ -142,6 +150,83 @@ test('board changes: legacy field names still parse', () => {
   });
   assert.equal(rows[0].boardName, '银行');
   assert.equal(rows[0].mainNetRaw, 345);
+  // 旧字段 bkj 未参与单位对账：不套用万元换算，元值保持 null 不冒充
+  assert.equal(rows[0].mainNetYuan, null);
+  assert.equal(rows[0].mainNetUnit, 'unknown');
+  assert.equal(rows[0].unitStatus, 'unreconciled-legacy-field');
+});
+
+test('zjl unit evidence: 2026-12-18 twelve boards, zjl wan-yuan vs clist f62 yuan', () => {
+  assert.equal(BOARD_ZJL_UNIT.rawUnit, 'wan-yuan');
+  assert.equal(BOARD_ZJL_UNIT.scaleToYuan, 10000);
+  assert.equal(BOARD_ZJL_UNIT.evidence.length, 12);
+  const boardRows = BOARD_ZJL_UNIT.evidence.map(([boardCode, boardName, zjl, , pct]) =>
+    ({ boardCode, boardName, mainNetRaw: zjl, pct }));
+  const refs = BOARD_ZJL_UNIT.evidence.map(([boardCode, , , yi, pct]) =>
+    ({ code: boardCode, mainNetYuan: yi * 1e8, pct }));
+  const r = reconcileBoardZjlUnit(boardRows, refs, { tolerance: 0.002 });
+  assert.equal(r.status, 'reconciled');
+  assert.equal(r.matched, 12);
+  assert.ok(r.maxRelError < 0.002, `maxRelError=${r.maxRelError}`);
+  assert.ok(Math.abs(r.medianRatio - 10000) / 10000 < 0.002);
+});
+
+test('zjl reconcile guard: wrong scale -> conflicting, yuan stripped, raw kept', () => {
+  const rows = parseBoardChanges({
+    data: { tc: 3, allbk: [
+      { c: 'BK0001', n: '甲', u: '1.0', zjl: 20000, ct: 1 },
+      { c: 'BK0002', n: '乙', u: '-1.0', zjl: -30000, ct: 1 },
+      { c: 'BK0003', n: '丙', u: '0.5', zjl: 40000, ct: 1 },
+    ] },
+  }).rows;
+  const refs = rows.map((r) => ({ code: r.boardCode, mainNetYuan: r.mainNetRaw * 1000, pct: r.pct }));
+  const rec = reconcileBoardZjlUnit(rows, refs);
+  assert.equal(rec.status, 'conflicting');
+  assert.equal(rec.medianRatio, 1000);
+  const applied = applyBoardZjlReconciliation(rows, rec);
+  assert.equal(applied[0].mainNetYuan, null);
+  assert.equal(applied[0].mainNetRaw, 20000);
+  assert.equal(applied[0].unitStatus, 'conflicting-with-reference');
+  assert.equal(rows[0].mainNetYuan, 20000 * 10000);
+});
+
+test('zjl reconcile guard: insufficient matches and pct mismatch do not judge unit', () => {
+  const rows = [1, 2, 3].map((i) => ({
+    boardCode: `BK000${i}`, mainNetRaw: 20000, pct: 1.0,
+    mainNetYuan: 2e8, unitStatus: 'reconciled-2026-12-19',
+  }));
+  const refs = [
+    { code: 'BK0001', mainNetYuan: 2e8, pct: 1.0 },
+    { code: 'BK0002', mainNetYuan: 2e8, pct: 3.5 },
+    { code: 'BK0003', mainNetYuan: null, pct: 1.0 },
+  ];
+  const rec = reconcileBoardZjlUnit(rows, refs);
+  assert.equal(rec.status, 'insufficient-matches');
+  assert.equal(rec.matched, 1);
+  assert.deepEqual(rec.rejected.map((x) => x.reason), ['pct-mismatch', 'missing-value']);
+  const applied = applyBoardZjlReconciliation(rows, rec);
+  assert.equal(applied[0].mainNetYuan, 2e8);
+  assert.match(applied[0].unitStatus, /batch-insufficient-matches/);
+});
+
+test('client boardChanges with referenceRows: conflict strips yuan, attaches evidence', async () => {
+  const body = { data: { dt: 20261218150000, tc: 3, allbk: [
+    { c: 'BK0001', n: '甲', u: '1.0', zjl: 20000, ct: 1 },
+    { c: 'BK0002', n: '乙', u: '-1.0', zjl: -30000, ct: 1 },
+    { c: 'BK0003', n: '丙', u: '0.5', zjl: 40000, ct: 1 },
+  ] } };
+  const c = createEastMoneyClient({ fetchImpl: async () => jsonResp(body), minIntervalMs: 0 });
+  const ok = await c.boardChanges({ pagesize: 3 });
+  assert.equal(ok.rows[0].mainNetYuan, 2e8);
+  assert.equal(ok.zjlReconciliation, undefined);
+  const bad = await c.boardChanges({ pagesize: 3, referenceRows: [
+    { code: 'BK0001', mainNetYuan: 2e7, pct: 1.0 },
+    { code: 'BK0002', mainNetYuan: -3e7, pct: -1.0 },
+    { code: 'BK0003', mainNetYuan: 4e7, pct: 0.5 },
+  ] });
+  assert.equal(bad.zjlReconciliation.status, 'conflicting');
+  assert.equal(bad.rows[0].mainNetYuan, null);
+  assert.equal(bad.rows[0].mainNetWanYuan, 20000);
 });
 
 test('push2 HTTP 502 -> unavailable + circuit open, second call sends no request', async () => {

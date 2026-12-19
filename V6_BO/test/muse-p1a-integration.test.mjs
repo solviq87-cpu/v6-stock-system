@@ -86,7 +86,11 @@ test('central2: complex22+m09x8 single source via dispatchP1a/hub', () => {
     assert.equal(viaHub.extractor, true, id);
     assert.equal(viaHub.tier, 'complex', id);
     assert.equal(viaHub.p1a43, 'complex22-new', id);
-    assert.deepEqual(viaHub, viaP1a, id);
+    // wave20：hub 另挂 producer 描述符（证据层，不改判定），
+    // 剥离后与 p1a 单源逐字段一致；描述符本身须如实标注 stillNeeds。
+    const { producer, ...hubCore } = viaHub;
+    if (producer) assert.ok(producer.stillNeeds, id);
+    assert.deepEqual(hubCore, viaP1a, id);
     assert.deepEqual(via43, viaP1a, id);
     assert.notEqual(viaHub.state, 'ready', id); // 空载荷不假 ready
     assert.ok(viaHub.externalRemaining, id);
@@ -138,6 +142,6 @@ test('candidate page actually calls p1a core chain + hub', () => {
   const html = readFileSync(new URL(
     '../public/nova/muse-candidate.html', import.meta.url), 'utf8');
   assert.match(html, /p1aCoreChain\(freshState \?\? statePayload/);
-  assert.match(html, /dispatchIntegrated\(id,payload,\{now:ctx423\.now,tradeDay:ctx423\.tradeDay,roster:ctx423\.roster\}\)/);
+  assert.match(html, /liveEntry\.dispatchLive\(rawId/); // 唯一真源定版，ctx 经 getCtx 注入
   assert.match(html, /P1-A分档/);
 });

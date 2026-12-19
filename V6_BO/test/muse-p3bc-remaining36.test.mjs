@@ -9,9 +9,29 @@ import {
   P3BC_COUNTS, P3BC_REMAINING36_IDS, P3BC_AUTHORITATIVE,
 } from '../public/nova/muse-p3bc-closeout.mjs';
 
+import {
+  createAuthoritativeDenominator, createIsolatedEntryRegistry, sha256Hex,
+} from '../public/nova/muse-p3bc21-authority.mjs';
 const H = 'a'.repeat(64);
-const OPT = { nowMs: Date.parse('2026-12-19T10:00:00Z'), today: '2026-12-19',
-  expectedIndicators: 268, expectedFeatures: 117 };
+// P3-BC21 真源注入夹具：合成名册/入口注册表/原件仅模拟主工程注入
+// 通道（268/117 为既有夹具规模，非权威数值确认，E3 仍待主工程）。
+const NOW = Date.parse('2026-12-19T10:00:00Z');
+const REV = 'rev-1';
+const artifactContent = id => `artifact:${REV}:${id}`;
+const OPT = { nowMs: NOW, today: '2026-12-19', revision: REV,
+  denominators: {
+    indicators: createAuthoritativeDenominator({ kind: 'indicators',
+      ids: Array.from({ length: 268 }, (_, i) => `ind-${i + 1}`),
+      revision: REV, sourceRef: 'main-roster/indicators', issuedAt: NOW - 60000 }),
+    features: createAuthoritativeDenominator({ kind: 'features',
+      ids: Array.from({ length: 117 }, (_, i) => `feat-${i + 1}`),
+      revision: REV, sourceRef: 'main-roster/features', issuedAt: NOW - 60000 }),
+  },
+  isolatedEntries: createIsolatedEntryRegistry([{ entryRef: 'isolated-entry-1',
+    environment: 'isolated', productionTouched: false, revision: REV,
+    sourceRef: 'main-entry/isolated-1', criticalPath: ['open', 'pool', 'stock'] }]),
+  artifactResolver: ref => { const id = String(ref).replace(/^ev-/, '');
+    return { content: artifactContent(id), id, revision: REV }; } };
 const via = (id, p, opt = OPT) => dispatchIntegrated(id, p, opt);
 const ready = (id, p, opt) => {
   const r = via(id, p, opt);

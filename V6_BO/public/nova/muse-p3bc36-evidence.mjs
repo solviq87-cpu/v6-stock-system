@@ -15,6 +15,7 @@ import { isRejectedOk } from './muse-wiring-state.mjs'; // 判定真源(信封�
 import {
   p3bcCheck, P3BC_CLASSIFICATION, P3BC_REMAINING36_IDS,
 } from './muse-p3bc-closeout.mjs';
+import { verifyEvidenceArtifact } from './muse-p3bc21-authority.mjs';
 
 // 来源证明种类。self-reported/fixture 仅作登记，永不满足规格。
 export const P3BC36_PROVENANCE_KINDS = Object.freeze([
@@ -32,11 +33,11 @@ const SPEC_OVERRIDE = {
   REPORT03: { provenance: ['authoritative-roster', 'formal-entry-replay', 'real-return'],
     needs: ['40 卡注册表逐卡回包'] },
   REPORT04: { provenance: ['authoritative-roster'],
-    needs: ['主工程权威指标名册（opts.expectedIndicators）', '逐指标证据回包'] },
+    needs: ['主工程权威指标名册真源（denominators.indicators）', '逐指标证据原件'] },
   REPORT11: { provenance: ['authoritative-roster'],
-    needs: ['主工程权威功能名册（opts.expectedFeatures）', '移除清单对账'] },
+    needs: ['主工程权威功能名册真源（denominators.features）', '移除清单对账原件'] },
   SITE05: { provenance: ['isolated-entry'],
-    needs: ['真实隔离入口引用 entryRef', '关键路径实跑记录'] },
+    needs: ['隔离入口注册表真源（isolatedEntries）登记的 entryRef', '关键路径实跑原件'] },
   OUT01: { provenance: ['package-artifact'],
     needs: ['受测包哈希与 revision 绑定', '回退方案实测记录'] },
   ACT11: { provenance: ['real-device'], needs: ['真机横屏 K 线实操记录（外部）'] },
@@ -133,8 +134,13 @@ const stable = v => Array.isArray(v) ? `[${v.map(stable).join(',')}]`
   : isObj(v) ? `{${Object.keys(v).sort().map(k => `${JSON.stringify(k)}:${stable(v[k])}`).join(',')}}`
   : JSON.stringify(v) ?? 'null';
 
-/** 单项证据校验：返回问题清单（空=来源/时效/版本合格，不含 payload 复核）。 */
-export function validateP3bc36Evidence(item, { revision, nowMs, maxAgeMs } = {}) {
+/**
+ * 单项证据校验：返回问题清单（空=来源/时效/版本/原件合格，
+ * 不含 payload 复核）。P3-BC21：原件校验必经 artifactResolver
+ * 取原件重算哈希，未注入即不合格（标注 alone 不构成原件证明）。
+ */
+export function validateP3bc36Evidence(item,
+  { revision, nowMs, maxAgeMs, artifactResolver } = {}) {
   const issues = [];
   if (!isObj(item)) return ['证据项须为对象'];
   const spec = Object.hasOwn(P3BC36_EVIDENCE_SPEC, item.id)
@@ -170,14 +176,16 @@ export function validateP3bc36Evidence(item, { revision, nowMs, maxAgeMs } = {})
   // replayRejected/REPORT02 staleRatePct 等合法正例（已实测）。
   else if (isRejectedOk(item) || isRejectedOk(item.payload))
     issues.push('证据项/payload 信封被判定真源拒绝（拒绝信封不构成证据）');
+  issues.push(...verifyEvidenceArtifact(item, { revision, artifactResolver }));
   return issues;
 }
 
 /**
  * 36 条证据包组装 + 验收门汇总（不自签）。
  * items: [{id, revision, provenance, capturedAt, evidenceRef|evidenceHash, payload}]
- * options 透传 p3bcCheck（nowMs/today/expectedIndicators/expectedFeatures）
- * 及 maxAgeMs 时效窗。
+ * options 透传 p3bcCheck（nowMs/today/denominators 权威名册/
+ * isolatedEntries 入口注册表）、maxAgeMs 时效窗与
+ * artifactResolver 原件校验（P3-BC21，未注入逐项不合格）。
  * - mediumSubsetReady：21 条可复核候选全部到齐、来源合格、逐项
  *   closeoutReady，且无重复/未知/串证——仅表示可交主工程复核子集。
  * - readyForMainReview（全 36）：STATE7/复杂8 外部阻断解除前恒 false，
@@ -215,8 +223,10 @@ export function assembleP3bc36Evidence({ items, revision, options = {} } = {}) {
     .map(x => {
       const spec = P3BC36_EVIDENCE_SPEC[x.id];
       const evidenceIssues = validateP3bc36Evidence(x,
-        { revision, nowMs, maxAgeMs: options.maxAgeMs });
-      const r = isObj(x.payload) ? p3bcCheck(x.id, x.payload, options)
+        { revision, nowMs, maxAgeMs: options.maxAgeMs,
+          artifactResolver: options.artifactResolver });
+      const r = isObj(x.payload) ? p3bcCheck(x.id, x.payload,
+          { ...options, revision: options.revision ?? revision })
         : { state: 'missing', closeoutReady: false, reason: '缺 payload' };
       const ready = evidenceIssues.length === 0 && r.closeoutReady === true;
       return { id: x.id, tier: spec.tier, externalBlocker: spec.externalBlocker,

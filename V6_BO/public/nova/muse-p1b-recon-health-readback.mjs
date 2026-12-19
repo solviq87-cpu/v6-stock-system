@@ -15,6 +15,9 @@ import {payloadRejection,simulatedMarker} from './muse-wiring-state.mjs';
 import {recalcStudy21,STUDY21_IDS} from './muse-batch71-line04-recalc.mjs';
 import {recalcReconHealth9,RECON_HEALTH9_IDS}
   from './muse-p1b-recon-health-recalc.mjs';
+import {verifySampleManifest} from './muse-p1b-manifest.mjs';
+import {applyThresholdConfig,validateThresholdOptsShape}
+  from './muse-p1b-threshold-contract.mjs';
 
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
 const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
@@ -184,29 +187,91 @@ export function recalcStr05(input={}){
     note:'增益只对同一样本配对成立;样本完整性/来源真实性/长周期未验,不升级签收'};
 }
 
+// ---- 严格 manifest 分母契约（145 之 P1-B9 转完整条件②的内部一半）----
+// 旧两键核对（rowCount+sampleIdHash）抓不住同 ID 集换内容、静默
+// 排除缩小分母；导出方一旦给出严格字段（buildSampleManifest 签发
+// 形态）或集成方 opts.requireStrictManifest=true，即经既有
+// verifySampleManifest 三指纹/分母恒等/分层全核，未 verified 一律
+// fail-closed 拒绝，不降回旧两键放行。身份钉住 expected、上一版
+// previousManifest、新鲜度 maxAgeMs/now 只认集成方 opts 注入
+// （可信时钟源），导出载荷自报的同名字段不参与判定，防自证。
+// 旧形态清单（仅 rowCount/sampleIdHash/exportRevision）行为不变，
+// 仍只报 legacy verified/unverified，不冒充严格分母已验。
+const STRICT_MANIFEST_KEYS=['schemaVersion','denominator',
+  'denominatorCount','sampleCount','excludedCount','excluded',
+  'duplicateCount','duplicates','denominatorIdHash',
+  'denominatorHash','contentHash','rowsHash','strata'];
+export const hasStrictManifest=m=>isObj(m)&&
+  STRICT_MANIFEST_KEYS.some(k=>m[k]!==undefined&&m[k]!==null);
+function strictManifestCheck(input,opts){
+  const m=isObj(input)?input.manifest:undefined;
+  if(opts?.requireStrictManifest!==true&&!hasStrictManifest(m))
+    return null;
+  const v=verifySampleManifest({rows:isObj(input)?input.rows:undefined,
+    manifest:m,expected:opts?.expected,
+    previousManifest:opts?.previousManifest,
+    maxAgeMs:opts?.maxAgeMs,
+    now:typeof opts?.now==='function'?opts.now():opts?.now});
+  // 只回摘要：不回显 sampleId/身份原文，分母未验停显（null）。
+  return{state:v.state,reason:v.reason??null,
+    denominator:v.state==='verified'?v.denominator:null,
+    ...(v.state==='verified'
+      ?{excludedCount:v.excludedCount,duplicateCount:v.duplicateCount,
+        strata:v.strata,freshness:v.freshness,
+        exportRevision:v.identity?.exportRevision??null}
+      :{...(v.differences?{differences:v.differences}:{}),
+        ...(v.missingFields?{missingFields:v.missingFields}:{})}),
+    acceptance:'not-formally-accepted'};
+}
+
 // ---- 31 条统一派发（供 hub/候选页集成方注入，本层不改共享文件）----
-export function dispatchReconHealth(id,input={}){
+// opts 为集成方可信注入：{requireStrictManifest,expected,
+// previousManifest,maxAgeMs,now} 见上严格 manifest 口径；
+// opts.thresholdOpts 为阈值配置契约注入（configVersion/values/
+// byId，见 muse-p1b-threshold-contract），生效阈值覆盖载荷 ctx
+// 自报，缺失/越域/错拼 fail-closed。载荷自带 thresholdOpts/
+// expected/now 不参与判定，防导出方自证。
+export function dispatchReconHealth(id,input={},opts={}){
   const canonId=normalizeReconHealthId(id);
   if(!canonId)return{wired:false,state:'undecided',id:id??null,
     acceptance:'not-formally-accepted'};
-  const r=canonId==='STR05'?recalcStr05(input)
-    :RECON_HEALTH9_IDS.includes(canonId)?recalcReconHealth9(canonId,input)
-    :recalcStudy21(canonId,input);
+  const safeOpts=isObj(opts)?opts:{};
+  const tc=applyThresholdConfig(canonId,input,safeOpts.thresholdOpts);
+  const effective=tc.input;
+  const r=canonId==='STR05'?recalcStr05(effective)
+    :RECON_HEALTH9_IDS.includes(canonId)
+      ?recalcReconHealth9(canonId,effective)
+    :recalcStudy21(canonId,effective);
   const manifest=verifyExportManifest(isObj(input)?input:{});
+  const manifestStrict=strictManifestCheck(input,safeOpts);
+  const thresholdConfig=tc.verdict;
+  const rejected=(violations)=>({...r,wired:true,
+    route:'p1b-recon-health-readback',id:canonId,status:'rejected',
+    recalcStatus:r.status,manifest,manifestStrict,thresholdConfig,
+    violations:[...(r.violations??[]),...violations]});
+  if(safeOpts.thresholdOpts!==undefined&&!thresholdConfig.ok)
+    return rejected([`阈值配置未通过:${thresholdConfig.state}`+
+      `${thresholdConfig.missingKeys
+        ?`缺${thresholdConfig.missingKeys.join('/')}`:''}`+
+      `${thresholdConfig.errors
+        ?`(${thresholdConfig.errors.join(';')})`:''}`+
+      '（阈值不回落载荷自报，不放行）']);
   if(manifest.state==='mismatch')
-    return{...r,wired:true,route:'p1b-recon-health-readback',id:canonId,
-      status:'rejected',recalcStatus:r.status,manifest,
-      violations:[...(r.violations??[]),
-        `导出清单不符:${(manifest.differences??[manifest.reason]).join(';')}`]};
+    return rejected(
+        [`导出清单不符:${(manifest.differences??[manifest.reason]).join(';')}`]);
+  if(manifestStrict&&manifestStrict.state!=='verified')
+    return rejected(
+        [`严格manifest未通过:${manifestStrict.state}/`+
+        `${manifestStrict.reason??'unknown'}（分母完整性未成立，不放行）`]);
   return{...r,wired:true,route:'p1b-recon-health-readback',id:canonId,
-    manifest};
+    manifest,manifestStrict,thresholdConfig};
 }
 
 // ---- 双读回读：两次导出逐组件指纹比对，漂移停算不合并 ----
 const revisionOf=input=>isObj(input)
   ?(input.manifest?.exportRevision??input.exportRevision??input.revision??null)
   :null;
-export function verifyReadbackPair(id,first,second){
+export function verifyReadbackPair(id,first,second,opts={}){
   const canonId=normalizeReconHealthId(id);
   const base={id:canonId??id??null,acceptance:'not-formally-accepted'};
   if(!canonId)return{...base,ok:false,state:'rejected',
@@ -223,7 +288,7 @@ export function verifyReadbackPair(id,first,second){
     return{...base,ok:false,state:'readback-drift',differences,
       firstFingerprint:fingerprintOf(a),secondFingerprint:fingerprintOf(b),
       note:'两次读不一致,停算不合并;待导出方稳定后重读'};
-  const r=dispatchReconHealth(canonId,first);
+  const r=dispatchReconHealth(canonId,first,opts);
   return{...r,ok:r.status==='ok-recalculated'||
       r.status==='recalculated-unclaimed',
     state:r.status,
@@ -233,9 +298,21 @@ export function verifyReadbackPair(id,first,second){
 
 // 后台只读回读 handler：loadRows(id,query,phase) 由集成方注入真实导出，
 // phase='read'|'readback'；本层不造样本、不读生产库、不回显载荷。
-export function createReconHealthReadbackHandler(loadRows){
+// opts.manifestOpts 为集成方可信注入（requireStrictManifest/
+// expected/previousManifest/maxAgeMs/now），opts.thresholdOpts 为
+// 阈值配置契约注入；两者类型/结构错均构造期抛错（集成方配置
+// 错误 fail-fast，不等请求期才 422），逐编号必填缺失请求期拒绝。
+export function createReconHealthReadbackHandler(loadRows,opts={}){
   if(typeof loadRows!=='function')
     throw new Error('recon-health-readback: 必须注入 loadRows 真实样本导出函数');
+  const manifestOpts=opts?.manifestOpts;
+  if(manifestOpts!==undefined&&!isObj(manifestOpts))
+    throw new Error('recon-health-readback: manifestOpts 须为对象');
+  const thresholdOpts=opts?.thresholdOpts;
+  const thresholdErrors=validateThresholdOptsShape(thresholdOpts);
+  if(thresholdErrors.length)
+    throw new Error('recon-health-readback: thresholdOpts 不合规:'+
+      thresholdErrors.join(';'));
   return async({query={}}={})=>{
     const id=normalizeReconHealthId(query.id);
     if(!id)return{ok:false,state:'rejected',
@@ -248,6 +325,7 @@ export function createReconHealthReadbackHandler(loadRows){
       return{ok:false,state:'unknown',id,reason:'sample-export-error',
         acceptance:'not-formally-accepted'};
     }
-    return verifyReadbackPair(id,first,second);
+    return verifyReadbackPair(id,first,second,
+      {...(manifestOpts??{}),thresholdOpts});
   };
 }

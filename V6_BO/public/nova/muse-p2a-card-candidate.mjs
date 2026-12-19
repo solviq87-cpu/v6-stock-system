@@ -56,8 +56,30 @@ export function p2aNormDay(v) {
   return !Number.isNaN(t)
     && new Date(t).toISOString().slice(0, 10) === day ? day : null;
 }
-export const p2aTradeDay = (ctx) => p2aNormDay(ctx?.tradeDay ?? ctx?.day);
 export const p2aNow = (ctx) => (finNum(ctx?.now) ? ctx.now : Date.now());
+// 可信 tradeDay（P2-A45）：合法日历日且锚定 ctx.now 的上海自然日——
+// 不晚于今日（未来日不自证）、不早于 11 天前（覆盖长假/周末的上一
+// 交易日；更旧视为旧载荷自报日）。畸形/未来/过旧一律不可信返回
+// null，调用方 fail-closed（undetermined/stale），不借自洽旧日期
+// 冒充当日。候选页入口更严：仅与上海今日一致才传入（见候选页）。
+export function p2aTradeDay(ctx) {
+  const day = p2aNormDay(ctx?.tradeDay ?? ctx?.day);
+  if (!day) return null;
+  const today = p2aCstDay(p2aNow(ctx));
+  const diff = Math.round((Date.parse(today + 'T00:00:00Z')
+    - Date.parse(day + 'T00:00:00Z')) / 86400000);
+  return diff >= 0 && diff <= 11 ? day : null;
+}
+export const p2aTrustedTradeDay = p2aTradeDay;
+// 不可信原因（证据/文案用）：missing/malformed/future/too-old/null=可信
+export function p2aTradeDayIssue(ctx) {
+  const raw = ctx?.tradeDay ?? ctx?.day;
+  if (raw === undefined || raw === null || raw === '') return 'missing';
+  const day = p2aNormDay(raw);
+  if (!day) return 'malformed';
+  if (p2aTradeDay(ctx)) return null;
+  return day > p2aCstDay(p2aNow(ctx)) ? 'future' : 'too-old';
+}
 // 交易日按上海时区零点划界（epoch 时点与交易日比较的统一口径）
 export const p2aDayStartMs = (day) => Date.parse(day + 'T00:00:00+08:00');
 export const p2aCstDay = (ms) =>
@@ -70,6 +92,12 @@ export const p2aRefDay = (ctx) => p2aTradeDay(ctx) || p2aCstDay(p2aNow(ctx));
 export function p2aSnapshotIssue(payload, ctx) {
   if (!isPlainObj(payload)) return null;
   const retained = payload.snapshotRetained === true;
+  // snapshotDay 出现但畸形（非空非 null 却非法日历日）不得静默忽略
+  if (payload.snapshotDay !== undefined && payload.snapshotDay !== null
+    && payload.snapshotDay !== '' && !p2aNormDay(payload.snapshotDay)) {
+    return { state: 'invalid',
+      issue: 'snapshotDay 非合法日期，无法绑定交易日' };
+  }
   const day = p2aNormDay(payload.snapshotDay);
   if (retained && !day) {
     return { state: 'stale',
@@ -108,18 +136,84 @@ export function p2aRosterIssue(code, name, ctx) {
 // count 对账：count 须为非负整数；小于行数 invalid；大于行数仅在分页
 // 证据（hasMore=true 或 nextCursor 非空）下成立，否则谎报大数 invalid。
 export function p2aCountIssue(count, rowLen, payload, label = 'count') {
+  // 分页证据自洽（P2-A45 coverage/count 裁决）：hasMore/nextCursor
+  // 出现即须自洽，矛盾证据不作分页放行依据。
+  const hasMore = payload?.hasMore, cursor = payload?.nextCursor;
+  if (hasMore !== undefined && typeof hasMore !== 'boolean')
+    return `hasMore 须为 boolean`;
+  if (cursor !== undefined && cursor !== null
+    && (typeof cursor !== 'string' || cursor === ''))
+    return `nextCursor 须为非空字符串或 null`;
+  if (hasMore === false && typeof cursor === 'string' && cursor)
+    return `hasMore=false 但 nextCursor 非空，分页证据矛盾`;
+  if (hasMore === true && cursor === null)
+    return `hasMore=true 但 nextCursor=null，分页证据矛盾`;
   if (count === undefined || count === null) return null;
   if (!Number.isSafeInteger(count) || count < 0) {
     return `${label} 须为非负整数`;
   }
   if (count < rowLen) return `${label}=${count} 小于实际行数 ${rowLen}`;
+  if (count === rowLen && hasMore === true)
+    return `${label}=${count} 已等于实际行数但 hasMore=true，计数不对账`;
   if (count > rowLen) {
-    const paged = payload?.hasMore === true
-      || (typeof payload?.nextCursor === 'string' && payload.nextCursor);
+    if (hasMore === false)
+      return `${label}=${count} 大于实际行数 ${rowLen} 但 hasMore=false，计数不对账`;
+    const paged = hasMore === true
+      || (typeof cursor === 'string' && cursor);
     if (!paged) {
       return `${label}=${count} 大于实际行数 ${rowLen} 且无分页证据（hasMore/nextCursor），计数不对账`;
     }
   }
+  return null;
+}
+
+// matches coverage 裁决（P2-A45）：totalScanned/totalStocks/
+// totalSignals/completeForScope 跨字段对账。缺 coverage 证据记
+// undetermined（不把未知覆盖报成全市场齐备）；自报 complete 却
+// scanned<stocks、signals>scanned 等矛盾记 invalid。
+export function p2aCoverageIssue(payload, rowLen) {
+  if (!isPlainObj(payload)) return null;
+  const scanned = payload.totalScanned, stocks = payload.totalStocks;
+  const signals = payload.totalSignals, complete = payload.completeForScope;
+  for (const [k, v] of [['totalScanned', scanned], ['totalStocks', stocks],
+    ['totalSignals', signals]]) {
+    if (v !== undefined && v !== null
+      && (!Number.isSafeInteger(v) || v < 0))
+      return { state: 'invalid', issue: `${k} 须为非负整数` };
+  }
+  if (complete !== undefined && typeof complete !== 'boolean')
+    return { state: 'invalid', issue: 'completeForScope 须为 boolean' };
+  if (payload.liveCertified !== undefined
+    && payload.liveCertified !== false)
+    return { state: 'invalid',
+      issue: 'liveCertified 契约恒 false，自报 true 不消费' };
+  if (scanned != null && stocks != null && scanned > stocks)
+    return { state: 'invalid',
+      issue: `totalScanned=${scanned} 大于 totalStocks=${stocks}，coverage 不对账` };
+  if (scanned != null && signals != null && signals > scanned)
+    return { state: 'invalid',
+      issue: `totalSignals=${signals} 大于 totalScanned=${scanned}，coverage 不对账` };
+  if (scanned != null && Number.isSafeInteger(rowLen) && rowLen > scanned)
+    return { state: 'invalid',
+      issue: `本页行数 ${rowLen} 大于 totalScanned=${scanned}，coverage 不对账` };
+  if (complete === true) {
+    if (scanned == null || stocks == null)
+      return { state: 'undetermined',
+        issue: 'completeForScope=true 但 totalScanned/totalStocks 缺失，coverage 未判定' };
+    if (scanned < stocks)
+      return { state: 'invalid',
+        issue: `completeForScope=true 但 totalScanned=${scanned} 小于 totalStocks=${stocks}，coverage 矛盾` };
+    return null;
+  }
+  if (complete === false)
+    return { state: 'undetermined',
+      issue: 'completeForScope=false，扫描 coverage 未齐，候选集完整性未判定' };
+  if (scanned == null && stocks == null)
+    return { state: 'undetermined',
+      issue: 'totalScanned/totalStocks/completeForScope 缺失，coverage 未判定' };
+  if (scanned != null && stocks != null && scanned < stocks)
+    return { state: 'undetermined',
+      issue: `totalScanned=${scanned} 小于 totalStocks=${stocks} 且未声明 completeForScope，coverage 未齐` };
   return null;
 }
 
@@ -615,6 +709,13 @@ export function consumeCandidateP2A(payloadByRoute = {}, ctx = {}) {
       metaUsable = false;
       addReason(reasons, `候选路由 ${routeResult.route} ${countIssue}`);
     }
+    if (routeResult.route === '/api/v6/matches') {
+      const cov = p2aCoverageIssue(payload, candRows.length);
+      if (cov) {
+        metaUsable = false;
+        addReason(reasons, `候选路由 /api/v6/matches ${cov.issue}`);
+      }
+    }
     for (const r of candRows) {
       if (!isPlainObj(r) || !p2aCode6(r.code)) {
         metaUsable = false;
@@ -651,6 +752,14 @@ export function consumeCandidateP2A(payloadByRoute = {}, ctx = {}) {
         }
       }
     }
+  }
+  // ctx 自带 tradeDay 但不可信（畸形/未来/过旧）：新鲜度锚点失效，
+  // gate 不开；未提供 tradeDay 的 meta 口径不变（理由中如实分列）。
+  const tdIssue = p2aTradeDayIssue(ctx);
+  if (tdIssue && tdIssue !== 'missing') {
+    metaUsable = false;
+    addReason(reasons,
+      `ctx tradeDay 不可信（${tdIssue}），新鲜度锚点未判定，gate 不开`);
   }
   if (candidateCodeCount === 0) {
     metaUsable = false;

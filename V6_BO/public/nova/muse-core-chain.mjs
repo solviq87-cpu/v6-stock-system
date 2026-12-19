@@ -40,6 +40,7 @@ import {computeRadarOffline} from './muse-radar-offline.mjs';
 import {derivePaperPeakEquity} from './muse-paper-equity.mjs';
 import {recheckFourteen} from './muse-fourteen-recheck.mjs';
 import {auditMarketTimeliness,BATCH82_IDS} from './muse-batch82-market-timeliness.mjs';
+import {fetchMultiTimeframeKline,multiTimeframeEvidence,cardEvidenceRows,SINA_SCALE_LABEL} from './muse-multitimeframe-kline.mjs';
 
 const INPUTS = [
   'patterns', 'fourteen', 'rules36', 'pools', 'bars', 'ledgerA', 'ledgerB',
@@ -471,11 +472,11 @@ export function coreChainSummary(r) {
   const stages = r.stages
     ? Object.entries(r.stages).map(([k, v]) => `${k}=${v?.status ?? 'missing'}`).join(',')
     : `quote=${r.stage === 'quote' ? r.status : 'missing'}`;
-  return `${quote} 来源:${r.crossCheck?.verified ? 'sina+tencent双源一致' : 'sina-free单源'} 已接:${(r.wired || []).join(';') || '无'} 阶段:${stages} 裁决:${r.verdict?.status ?? r.status ?? 'missing'} 缺失项:${(r.missingInputs || []).join(',')} 时效分层:${r.dataTiers?.summary ?? '未分层'}(盘中可用:${(r.dataTiers?.intradayReady||[]).join(',')||'无'}) 行情时效batch82:${r.marketTimeliness ? `pass${r.marketTimeliness.counts.pass}/拒${r.marketTimeliness.counts.rejected}/未全${r.marketTimeliness.counts.incomplete}/缺${r.marketTimeliness.counts.missing}` : '未复核'}`;
+  return `${quote} 来源:${r.crossCheck?.verified ? 'sina+tencent双源一致' : 'sina-free单源'} 已接:${(r.wired || []).join(';') || '无'} 阶段:${stages} 裁决:${r.verdict?.status ?? r.status ?? 'missing'} 缺失项:${(r.missingInputs || []).join(',')} 时效分层:${r.dataTiers?.summary ?? '未分层'}(盘中可用:${(r.dataTiers?.intradayReady||[]).join(',')||'无'}) 多周期:${r.multiTimeframe?.status==='ok'?`可用${r.multiTimeframe.okScales.length}/7档结构票${r.multiTimeframe.structureVotes}(同族1票辅助不计票)`:'未判定'} 行情时效batch82:${r.marketTimeliness ? `pass${r.marketTimeliness.counts.pass}/拒${r.marketTimeliness.counts.rejected}/未全${r.marketTimeliness.counts.incomplete}/缺${r.marketTimeliness.counts.missing}` : '未复核'}`;
 }
 
 // batch44：已解析证据统一时效分层进卡片/策略证据链。
-function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,volumeStructure,gapStructure,candleStructure,costStructure,trendStrength,moneyFlowIndex,accumulation,cciWilliams,ichimoku,parabolicSar,aroon,vortex,chaikin,ultimateOscillator,keltner,bars,patterns6,radarOffline,fourteenRecheck,paperEquity},now,targetDay){
+function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,volumeStructure,gapStructure,candleStructure,costStructure,trendStrength,moneyFlowIndex,accumulation,cciWilliams,ichimoku,parabolicSar,aroon,vortex,chaikin,ultimateOscillator,keltner,bars,patterns6,radarOffline,fourteenRecheck,paperEquity,multiTimeframe},now,targetDay){
   const ev=[];
   if(raw?.date&&raw?.time)ev.push({id:'quote',granularity:'realtime',source:raw.source??'sina-free',kind:'native',date:raw.date,at:Date.parse(`${raw.date}T${raw.time}+08:00`)});
   if(book)ev.push({id:'book',granularity:'realtime',source:'tencent',kind:'native',date:book.date??raw?.date,at:book.at??null});
@@ -509,6 +510,9 @@ function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,tech
   if(radarOffline?.status==='ok')ev.push({id:'radarOffline',granularity:radarOffline.minutePoints?'minute':'daily',source:radarOffline.source,kind:radarOffline.kind,date:radarOffline.date});
   if(fourteenRecheck&&(fourteenRecheck.status==='ok'||fourteenRecheck.status==='partial'))ev.push({id:'fourteenRecheck',source:fourteenRecheck.source,kind:fourteenRecheck.kind,date:fourteenRecheck.tradeDate});
   if(paperEquity?.status==='ok')ev.push({id:'paperEquity',source:paperEquity.source,kind:paperEquity.kind,date:paperEquity.currentDate});
+  // 任务14:多周期混合分钟/日级,含分钟档标 minute、纯日周月标 daily,
+  // 永不 realtime,不进盘中信号白名单。
+  if(multiTimeframe?.status==='ok')ev.push({id:'multiTimeframe',granularity:multiTimeframe.okScales.some(x=>x<240)?'minute':'daily',source:multiTimeframe.source,kind:multiTimeframe.kind,date:multiTimeframe.date});
   return classifyDataTiers(ev,now,targetDay);
 }
 // batch82 行情时效接核心链：MD07/SYS01/SYS02 用本链实值复核
@@ -617,6 +621,8 @@ export async function runCoreChain({
   indexFetchImpl,
   barsFetchImpl,
   fundamentalsFetchImpl,
+  klineFetchImpl,
+  multiTimeframeBars,
   marketEvidence
 }) {
   const values = {
@@ -671,6 +677,30 @@ export async function runCoreChain({
       if (i >= 0) missingInputs.splice(i, 1);
     }
   }
+  // 任务14:多周期K线七档(5/15/30/60/日/周/月)接核心链辅助证据。
+  // 注入 klineFetchImpl 才取数(单股重点档,单档失败隔离);或调用方
+  // 传 multiTimeframeBars(byScale,缓存复用)不重拉。signalAt=报价
+  // 时刻,只用已完成K线防未来;同族结构票恒<=1,辅助不进形态/十四/
+  // 36 计票、不造入池/雷达事件、不升级裁决。无报价锚不取不算。
+  let multiTimeframe = null, multiTimeframeFetch = null;
+  const mtfSignalAt = raw?.date && raw?.time ? `${raw.date} ${raw.time}` : null;
+  if (mtfSignalAt && (multiTimeframeBars || klineFetchImpl)) {
+    let byScale = multiTimeframeBars ?? null;
+    if (!byScale) {
+      const nowText = Number.isFinite(now)
+        ? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit',
+            hour12: false }).format(new Date(now)) : mtfSignalAt;
+      multiTimeframeFetch = await fetchMultiTimeframeKline(key,
+        { fetchImpl: klineFetchImpl, now: nowText, quoteClose: raw.price });
+      if (multiTimeframeFetch.code === code) byScale = multiTimeframeFetch.byScale;
+    }
+    if (byScale) multiTimeframe = multiTimeframeEvidence(byScale, code, mtfSignalAt);
+  }
+  if (multiTimeframe?.status === 'ok')
+    wired = [...(wired || []), `multiTimeframe:七档可用${multiTimeframe.okScales.length}/7(${multiTimeframe.okScales.map(x=>SINA_SCALE_LABEL[x]).join('/')})趋势对齐${multiTimeframe.trendAligned}突破档${multiTimeframe.breakoutScales.length}结构票${multiTimeframe.structureVotes}(同族只计1票,辅助证据不进形态/十四/36计票,池/雷达仅辅助不造入池/事件,新浪复权未核实${raw?.status==='ok'?'':',stale不进信号'})`];
+  else missingInputs.push('multiTimeframe');
   if (!raw || raw.status !== 'ok') {
     // stale 主源也取备份交叉核价（同旧日期一致只证明双源同价，
     // 不把 stale 升级为信号）；备份失败如实单源。
@@ -874,10 +904,13 @@ export async function runCoreChain({
       keltner: staleKeltner,
       patterns6: stalePatterns6,
       radarOffline: staleRadarOffline,
+      multiTimeframe,
+      multiTimeframeFetch,
+      multiTimeframeCardRows: cardEvidenceRows(multiTimeframe),
       fourteenRecheck: fourteenRecheck ?? null,
       paperEquity: paperEquity ?? null,
       peakEquity: peakEquity ?? (paperEquity?.status === 'ok' ? paperEquity.peakEquity : null),
-      dataTiers: buildDataTiers({raw,book:staleBackup?.book,series,fundFlow:staleFund,sector:staleSector,index:staleIndex,fundamentals:staleFundamentals,technical:staleTechnical,oscillators:staleOscillators,volatility:staleVolatility,returns:staleReturns,pricePosition:stalePricePosition,volumeStructure:staleVolumeStructure,gapStructure:staleGapStructure,candleStructure:staleCandleStructure,costStructure:staleCostStructure,trendStrength:staleTrendStrength,moneyFlowIndex:staleMoneyFlowIndex,accumulation:staleAccumulation,cciWilliams:staleCciWilliams,ichimoku:staleIchimoku,parabolicSar:staleParabolicSar,aroon:staleAroon,vortex:staleVortex,chaikin:staleChaikin,ultimateOscillator:staleUltimateOscillator,keltner:staleKeltner,bars,patterns6:stalePatterns6,radarOffline:staleRadarOffline,fourteenRecheck,paperEquity},now,raw?.date??targetDay),
+      dataTiers: buildDataTiers({raw,book:staleBackup?.book,series,fundFlow:staleFund,sector:staleSector,index:staleIndex,fundamentals:staleFundamentals,technical:staleTechnical,oscillators:staleOscillators,volatility:staleVolatility,returns:staleReturns,pricePosition:stalePricePosition,volumeStructure:staleVolumeStructure,gapStructure:staleGapStructure,candleStructure:staleCandleStructure,costStructure:staleCostStructure,trendStrength:staleTrendStrength,moneyFlowIndex:staleMoneyFlowIndex,accumulation:staleAccumulation,cciWilliams:staleCciWilliams,ichimoku:staleIchimoku,parabolicSar:staleParabolicSar,aroon:staleAroon,vortex:staleVortex,chaikin:staleChaikin,ultimateOscillator:staleUltimateOscillator,keltner:staleKeltner,bars,patterns6:stalePatterns6,radarOffline:staleRadarOffline,fourteenRecheck,paperEquity,multiTimeframe},now,raw?.date??targetDay),
       crossCheck: staleCross,
       marketTimeliness,
       quote: raw,
@@ -1140,6 +1173,7 @@ export async function runCoreChain({
     keltnerNative: keltner?.status === 'ok' ? keltner : null,
     patterns6Native: patterns6?.status === 'ok' ? patterns6 : null,
     radarOfflineNative: radarOffline?.status === 'ok' ? radarOffline : null,
+    multiTimeframeNative: multiTimeframe?.status === 'ok' ? multiTimeframe : null,
     fourteenRecheckNative: fourteenRecheck ?? null,
     paperEquityNative: paperEquity?.status === 'ok' ? paperEquity : null,
     peakEquity: effPeakEquity ?? undefined
@@ -1204,10 +1238,13 @@ export async function runCoreChain({
     keltner,
     patterns6,
     radarOffline,
+    multiTimeframe,
+    multiTimeframeFetch,
+    multiTimeframeCardRows: cardEvidenceRows(multiTimeframe),
     fourteenRecheck: fourteenRecheck ?? null,
     paperEquity: paperEquity ?? null,
     peakEquity: effPeakEquity,
-    dataTiers: buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,volumeStructure,gapStructure,candleStructure,costStructure,trendStrength,moneyFlowIndex,accumulation,cciWilliams,ichimoku,parabolicSar,aroon,vortex,chaikin,ultimateOscillator,keltner,bars,patterns6,radarOffline,fourteenRecheck,paperEquity},now,targetDay),
+    dataTiers: buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,volumeStructure,gapStructure,candleStructure,costStructure,trendStrength,moneyFlowIndex,accumulation,cciWilliams,ichimoku,parabolicSar,aroon,vortex,chaikin,ultimateOscillator,keltner,bars,patterns6,radarOffline,fourteenRecheck,paperEquity,multiTimeframe},now,targetDay),
     series: series ?? null,
     crossCheck,
     singleSource: !crossCheck.verified,

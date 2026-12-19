@@ -169,8 +169,10 @@ test('逐卡合并视图：quote卡三路可见，空回包未判定，未知卡
 test('候选页逐卡与423区实际调用（非仅import）', () => {
   const html = readFileSync(new URL(
     '../public/nova/muse-candidate.html', import.meta.url), 'utf8');
+  // 唯一真源定版：423 区经 liveEntry 派发，hub 直调 import 已移除
   assert.match(html,
-    /import \{ dispatchIntegrated, p1aCoreChain, p2a52CardView, formatP2a52CardView \}/);
+    /import \{ p1aCoreChain, p2a52CardView, formatP2a52CardView \}/);
+  assert.match(html, /liveEntry\.dispatchLive\(rawId/);
   assert.match(html, /p2a52CardView\(id, payload,\s*\{ now: ctxCard\.now, tradeDay: ctxCard\.tradeDay, roster: ctxCard\.roster \}\)/);
   // 定义1处 + 无证据分支 + 常规分支各拼接1处
   assert.equal((html.match(/p2a52Text/g) || []).length, 3);

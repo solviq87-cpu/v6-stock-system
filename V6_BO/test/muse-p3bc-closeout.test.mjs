@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {
   P3B_IDS, P3C_IDS, P3BC_CLASSIFICATION, p3bcCheck, assembleP3CEvidence,
 } from '../public/nova/muse-p3bc-closeout.mjs';
+import { sha256Hex } from '../public/nova/muse-p3bc21-authority.mjs';
 
 const H = 'a'.repeat(64);
 const OPT = { nowMs: Date.parse('2026-12-19T10:00:00Z'), today: '2026-12-19' };
@@ -126,7 +127,10 @@ test('assembleP3CEvidence：权威名册+逐项复核，自报 passed 不送审�
     revision: 'abc1234' }).readyForMainReview, false);
   assert.equal(assembleP3CEvidence({ items: fake }).readyForMainReview, false);
   const subset = assembleP3CEvidence({ expectedIds: ['REPORT13'], revision: 'r1',
-    options: OPT, items: [{ id: 'REPORT13', evidenceRef: 'ev', revision: 'r1',
+    options: { ...OPT, artifactResolver: () => ({
+      content: 'artifact:r1:REPORT13', id: 'REPORT13', revision: 'r1' }) },
+    items: [{ id: 'REPORT13', evidenceRef: 'ev-REPORT13', revision: 'r1',
+      evidenceHash: sha256Hex('artifact:r1:REPORT13'),
       payload: { items: [{ id: 'x', status: 'blocked', plan: 'p',
         nextWindow: '2026-12-20' }] } }] });
   assert.equal(subset.assembledSubset, true);

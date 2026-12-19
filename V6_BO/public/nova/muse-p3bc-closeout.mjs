@@ -14,6 +14,9 @@ import { dispatch423, SPECS_423 } from './muse-semantics-423.mjs';
 import { CARD_REGISTRY } from './muse-wiring-registry.mjs';
 import { isRejectedOk } from './muse-wiring-state.mjs'; // 判定真源(信封层;证据嵌套状态是数据)
 import { mod0912Check } from './muse-semantics-mod0912.mjs';
+import {
+  denominatorIssuesFor, isolatedEntryIssuesFor, verifyEvidenceArtifact,
+} from './muse-p3bc21-authority.mjs';
 
 export const P3B_IDS = Object.freeze([
   'ACT01', 'ACT02', 'ACT06', 'ACT07', 'ACT08', 'ACT09', 'ACT10', 'ACT11',
@@ -196,22 +199,16 @@ function strict(id, p, opt) {
       return u.length ? { unmet: u } : null;
     }
     case 'REPORT04': {
-      // 指标分母仓内无权威名册：只能由主工程经 opts 提供，载荷自报不计。
-      if (!fin(opt.expectedIndicators) || opt.expectedIndicators <= 0)
-        return { unmet: ['指标分母自报，未与主工程权威名册对账（opts.expectedIndicators 缺失）'] };
-      if (p.indicatorsTotal !== opt.expectedIndicators)
-        return { unmet: [`指标分母 ${p.indicatorsTotal}≠权威名册 ${opt.expectedIndicators}`] };
-      return null;
+      // P3-BC21：分母须与主工程注入的权威名册真源对账（ids 全集+
+      // 指纹重算），裸数字 expectedIndicators 不再构成对账。
+      const { issues } = denominatorIssuesFor('REPORT04', p.indicatorsTotal, opt);
+      return issues.length ? { unmet: issues } : null;
     }
     case 'REPORT11': {
-      const u = [];
       if (!Array.isArray(p.removed))
         return { reject: 'removed 须为数组（非数组冒充零移除）' };
-      if (!fin(opt.expectedFeatures) || opt.expectedFeatures <= 0)
-        u.push('原有功能分母自报，未与主工程权威名册对账（opts.expectedFeatures 缺失）');
-      else if (p.featuresBefore !== opt.expectedFeatures)
-        u.push(`原有功能分母 ${p.featuresBefore}≠权威名册 ${opt.expectedFeatures}`);
-      return u.length ? { unmet: u } : null;
+      const { issues } = denominatorIssuesFor('REPORT11', p.featuresBefore, opt);
+      return issues.length ? { unmet: issues } : null;
     }
     case 'ACT08': case 'ACT17': case 'UI09': {
       const d = p.selectedDay || p.dataDay || p.value || p.archiveDay;
@@ -404,9 +401,10 @@ function strict(id, p, opt) {
     case 'SITE05': {
       const names = (p.steps || []).map(x => x.name);
       if (!uniq(names)) return { reject: '关键路径步骤重名冒充多步' };
-      if (typeof p.entryRef !== 'string' || !p.entryRef.trim())
-        return { unmet: ['缺隔离入口引用 entryRef，入口可直达未证明（仅自报 isolated 不计）'] };
-      return null;
+      // P3-BC21：entryRef 须在主工程注入的隔离入口注册表中解析
+      // （环境/版本/有效期/关键路径逐步对账），自报引用不计。
+      const issues = isolatedEntryIssuesFor(p, opt);
+      return issues.length ? { unmet: issues } : null;
     }
     case 'OUT01': {
       if (Array.isArray(p.testedSteps) && !uniq(p.testedSteps))
@@ -481,8 +479,9 @@ export function p3bcCheck(id, payload, options = {}) {
  *   {status:'passed',evidenceRef:'e'} 曾可送审）。
  * - 复杂项（80.p/REPORT06/REPORT10/OUT06）与 STATE 自报 trace 在外部
  *   条件满足前恒 notReady，组装如实报缺口，不自签。
- * options 透传 p3bcCheck（nowMs/today/expectedIndicators/expectedFeatures
- * 等主工程权威分母）。
+ * options 透传 p3bcCheck（nowMs/today/denominators 权威名册/
+ * isolatedEntries 入口注册表）；每项另经证据原件校验
+ * （options.artifactResolver 取原件重算哈希，P3-BC21）。
  */
 export function assembleP3CEvidence({ expectedIds, items, revision, options = {} } = {}) {
   const fail = (reason, extra = {}) => ({ ok: false, readyForMainReview: false,
@@ -509,17 +508,29 @@ export function assembleP3CEvidence({ expectedIds, items, revision, options = {}
     !(typeof x?.evidenceHash === 'string' && x.evidenceHash.trim()))
     .map(x => x?.id ?? '?');
   const revBad = items.filter(x => x?.revision !== revision).map(x => x?.id ?? '?');
+  // P3-BC21 原件校验：逐项按 evidenceRef 取原件重算哈希+绑定核对；
+  // resolver 未注入/原件缺失/哈希不符一律 notReady（不看来源标注）。
+  const artifactIssues = Object.fromEntries(items
+    .filter(x => roster.includes(x?.id))
+    .map(x => [x.id, verifyEvidenceArtifact(x,
+      { revision, artifactResolver: options.artifactResolver })])
+    .filter(([, v]) => v.length));
   // 逐项复核：payload 缺失或未 closeoutReady 一律 notReady，不看自报 status。
+  const checkOpts = { ...options, revision: options.revision ?? revision };
   const checks = items.filter(x => roster.includes(x?.id)).map(x => {
-    const r = isObj(x.payload) ? p3bcCheck(x.id, x.payload, options)
+    const r = isObj(x.payload) ? p3bcCheck(x.id, x.payload, checkOpts)
       : { id: x.id, state: 'missing', closeoutReady: false,
           reason: '证据项缺 payload，未逐项复核' };
-    return { id: x.id, state: r.state, closeoutReady: r.closeoutReady === true,
-      reason: r.reason };
+    const art = artifactIssues[x.id] || [];
+    return { id: x.id, state: r.state,
+      closeoutReady: r.closeoutReady === true && !art.length,
+      artifactIssues: art,
+      reason: art.length ? art.join('；') : r.reason };
   });
   const notReady = checks.filter(c => !c.closeoutReady).map(c => c.id);
   const problems = { duplicates: [...new Set(dup)], missing, unknown,
-    noEvidence, revisionMismatch: revBad, notReady };
+    noEvidence, revisionMismatch: revBad, notReady,
+    artifactIssues: Object.keys(artifactIssues) };
   const fullRoster = roster.length === P3C_IDS.length;
   if (Object.values(problems).some(a => a.length))
     return fail('证据组装未齐（缺/未知/重复/无证据/串版/逐项复核未达标），不送审',

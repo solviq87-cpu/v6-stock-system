@@ -143,10 +143,21 @@ export const QUERY_CASES = {
   FD093: { route: '/api/research/evidence-workbench', body: {},
     resp: { ok: true, result: { templates: [{ id: 't1' }] } }, field: 'ok', expect: true,
     check: (r) => Array.isArray(r.result?.templates) || 'result.templates缺失' },
+  // FD094=result 本体、FD095=result.templates[]（batch13 登记路径）：
+  // 两条字段独立核，不再共用 templates[].id 一份证据冒充两条。
   FD094: { route: '/api/research/evidence-workbench', body: {},
-    resp: { ok: true, result: { templates: [{ id: 't1' }] } }, field: 'result.templates[].id', expect: 't1' },
+    resp: { ok: true, result: { templates: [{ id: 't1' }] } },
+    field: 'result', expect: { templates: [{ id: 't1' }] },
+    check: (r) => (!!r.result && typeof r.result === 'object'
+      && !Array.isArray(r.result) && Array.isArray(r.result.templates))
+      || 'result非对象或templates缺失' },
   FD095: { route: '/api/research/evidence-workbench', body: {},
-    resp: { ok: true, result: { templates: [{ id: 't1' }] } }, field: 'result.templates[].id', expect: 't1' },
+    resp: { ok: true, result: { templates: [{ id: 't1' }] } },
+    field: 'result.templates', expect: [{ id: 't1' }],
+    check: (r) => (Array.isArray(r.result?.templates)
+      && r.result.templates.length > 0
+      && r.result.templates.every((t) => typeof t?.id === 'string' && t.id))
+      || 'result.templates[]行id缺失' },
   FN093: { route: '/api/research/public-factors', body: { factorIds: ['f1'], day: '2026-12-19' },
     resp: { ok: true, day: '2026-12-19', factors: [{ id: 'f1', value: 0.5 }] },
     field: 'factors[].id', expect: 'f1',

@@ -11,10 +11,47 @@ import {
   summarizeP3bcEvidenceCentral, P3BC36_COUNTEREXAMPLES,
 } from '../public/nova/muse-integration-hub.mjs';
 
+import {
+  createAuthoritativeDenominator, createIsolatedEntryRegistry, sha256Hex,
+} from '../public/nova/muse-p3bc21-authority.mjs';
 const H = n => String(n).padStart(64, '0');
-const OPT = { nowMs: Date.parse('2026-12-19T10:00:00Z'), today: '2026-12-19',
-  expectedIndicators: 268, expectedFeatures: 117 };
+// P3-BC21 真源注入夹具：合成名册/入口注册表/原件仅模拟主工程注入
+// 通道（268/117 为既有夹具规模，非权威数值确认，E3 仍待主工程）。
+const NOW = Date.parse('2026-12-19T10:00:00Z');
 const REV = 'rev-1';
+const artifactContent = id => `artifact:${REV}:${id}`;
+const OPT = { nowMs: NOW, today: '2026-12-19', revision: REV,
+  denominators: {
+    indicators: createAuthoritativeDenominator({ kind: 'indicators',
+      ids: Array.from({ length: 268 }, (_, i) => `ind-${i + 1}`),
+      revision: REV, sourceRef: 'main-roster/indicators', issuedAt: NOW - 60000 }),
+    features: createAuthoritativeDenominator({ kind: 'features',
+      ids: Array.from({ length: 117 }, (_, i) => `feat-${i + 1}`),
+      revision: REV, sourceRef: 'main-roster/features', issuedAt: NOW - 60000 }),
+  },
+  isolatedEntries: createIsolatedEntryRegistry([{ entryRef: 'isolated-entry-1',
+    environment: 'isolated', productionTouched: false, revision: REV,
+    sourceRef: 'main-entry/isolated-1', criticalPath: ['open', 'pool', 'stock'] }]),
+  artifactResolver: ref => { const id = String(ref).replace(/^ev-/, '');
+    return { content: artifactContent(id), id, revision: REV }; } };
+
+// 换版须同步换真源（名册/入口/原件 revision 绑定，旧版真源不放行新版证据）。
+const optForRev = rev => ({ ...OPT, revision: rev,
+  denominators: {
+    indicators: createAuthoritativeDenominator({ kind: 'indicators',
+      ids: Array.from({ length: 268 }, (_, i) => `ind-${i + 1}`),
+      revision: rev, sourceRef: 'main-roster/indicators', issuedAt: NOW - 60000 }),
+    features: createAuthoritativeDenominator({ kind: 'features',
+      ids: Array.from({ length: 117 }, (_, i) => `feat-${i + 1}`),
+      revision: rev, sourceRef: 'main-roster/features', issuedAt: NOW - 60000 }),
+  },
+  isolatedEntries: createIsolatedEntryRegistry([{ entryRef: 'isolated-entry-1',
+    environment: 'isolated', productionTouched: false, revision: rev,
+    sourceRef: 'main-entry/isolated-1', criticalPath: ['open', 'pool', 'stock'] }]),
+  artifactResolver: ref => { const id = String(ref).replace(/^ev-/, '');
+    return { content: `artifact:${rev}:${id}`, id, revision: rev }; } });
+const itemRev = (x, rev) => ({ ...x, revision: rev,
+  evidenceHash: sha256Hex(`artifact:${rev}:${x.id}`) });
 // 34 候选齐备 payload（同 p3bc-ev / p3bc36-evidence 正例口径）。
 const PAYLOADS = {
   ACT04: { expanded: true, contentVisible: true, collapsedHeight: 40, expandedHeight: 200 },
@@ -66,7 +103,8 @@ const PAYLOADS = {
 };
 const item = (id, i, over = {}) => ({ id, revision: REV,
   provenance: p3bcEvidenceSpecFor(id).provenance[0],
-  capturedAt: OPT.nowMs - 60000, evidenceHash: H(i + 1),
+  capturedAt: OPT.nowMs - 60000, evidenceRef: `ev-${id}`,
+  evidenceHash: sha256Hex(artifactContent(id)),
   payload: PAYLOADS[id], ...over });
 const candidates34 = () => Object.keys(PAYLOADS).map((id, i) => item(id, i));
 const central = over => summarizeP3bcEvidenceCentral(
@@ -183,8 +221,8 @@ test('原反例门 + 跨包回归：复跑未齐中央不就绪，ready 丢失�
   assert.equal(complete.reviewSubsetReady, true, complete.reason);
   const prev = central().bundle49;
   const next = summarizeP3bcEvidenceCentral({ revision: 'rev-2',
-    options: OPT, prevBundle: prev,
-    items: candidates34().slice(1).map(x => ({ ...x, revision: 'rev-2' })) });
+    options: optForRev('rev-2'), prevBundle: prev,
+    items: candidates34().slice(1).map(x => itemRev(x, 'rev-2')) });
   assert.equal(next.regression.regression, true);
   assert.equal(next.regression.readyLost.length, 1);
   assert.equal(next.signoffAllowed, false);

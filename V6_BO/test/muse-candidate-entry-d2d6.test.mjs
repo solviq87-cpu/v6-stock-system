@@ -209,3 +209,38 @@ test('D3/D5 静态：多行载荷框、导航入口、文案同步P2-A52', () =>
   assert.match(sec, /留空默认用页面已取回包/);
   assert.doesNotMatch(sec, /复杂卡恒 blocked-no-contract、/);
 });
+
+test('P2-A45 D2-D6收口：严格日期、非对象载荷、gate/undated可见、423防重入', async () => {
+  const { el } = await loadPage({
+    '/api/state': stateOk, ...poolRoutes(10, TODAY),
+    '/api/v6/matches': { items: [{ code: '600000', name: '浦发银行',
+        hit: [{ id: 'h', text: 'x' }] }],
+      totalScanned: 5582, totalStocks: 5582, totalSignals: 1,
+      hasMore: false, nextCursor: null, completeForScope: true,
+      liveCertified: false } });
+  // D6：全域 gate 可用性可见
+  el('inCardId').value = 'C03';
+  el('inCardPayload').value = '';
+  await el('btnCard').click();
+  assert.match(el('outCard').innerHTML, /gate可用=(是|否)/);
+  // D3：非对象 JSON 载荷拒绝，不冒充路由表校验
+  el('inCardPayload').value = '[1,2]';
+  await el('btnCard').click();
+  assert.match(el('outCard').innerHTML, /须为 JSON 对象/);
+  el('inCardPayload').value = '"x"';
+  await el('btnCardAll').click();
+  assert.match(el('outCard').innerHTML, /须为 JSON 对象/);
+  // D5：423 校验后按钮恢复可用（防重入守卫不卡死）
+  el('in423Id').value = 'FD173';
+  el('in423Payload').value = JSON.stringify(
+    { '/api/v6/matches': { items: [{ code: '600000', name: '浦发银行',
+        hit: [{ id: 'h', text: 'x' }] }], totalSignals: 1 } });
+  el('btn423').click();
+  assert.equal(el('btn423').disabled, false);
+  // coverage 缺失的 FD173 不得 consumed
+  assert.doesNotMatch(el('out423').innerHTML, /状态 consumed/);
+  // 静态：严格日历日 + 取数日绑定可信 tradeDay
+  assert.match(html, /P2-A45 日期契约/);
+  assert.match(html, /loadedDayShanghai === todayShanghai\(\)/);
+  assert.match(html, /busy423/);
+});

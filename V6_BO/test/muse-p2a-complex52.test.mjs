@@ -192,9 +192,11 @@ test('红队高1：零行 ok-empty 不 consumed，count 谎报大数 invalid（�
   assert.equal(byId(consumeComplex52({ '/api/quant-picks': {
     items: [{ code: '600000', name: '浦发银行', price: 10 }],
     count: 999 } }, CTX)).get('FD178').state, 'invalid');
-  // 分页证据在场时 count>行数合法
+  // 分页证据在场时 count>行数合法（coverage 齐备：P2-A45 起缺
+  // coverage 记 undetermined，见 muse-p2a45-date-coverage.test）
   assert.equal(byId(consumeComplex52({ '/api/v6/matches': {
     items: [{ code: '600000', hit: [{ id: 'h', text: 'x' }] }],
+    totalScanned: 5582, totalStocks: 5582, completeForScope: true,
     totalSignals: 5, hasMore: true, nextCursor: 'c' } }, CTX))
     .get('FD173').state, 'consumed');
 });

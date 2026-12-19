@@ -12,6 +12,8 @@
 //   （403/404/429/502/503）触发该域名熔断冷却（默认 10 分钟，期内不再发请求）。
 // - 单位：价格 元、涨跌幅/涨速/5分钟涨跌/换手/振幅 %、成交量 手、
 //   成交额/市值/资金净额 元、量比 无量纲。缺失（'-'/'--'/''/null）一律 null。
+//   例外：push2ex 板块异动 zjl 原始单位为万元（2026-12-19 对账确证，
+//   见 BOARD_ZJL_UNIT），解析时保留 raw 并另给 mainNetYuan=raw*10000。
 
 import { payloadRejection } from './muse-wiring-state.mjs';
 export const EASTMONEY_HOSTS = Object.freeze({
@@ -271,7 +273,37 @@ export function parseStockChanges(json) {
 // data{dt,tc,allbk[{c:BK码,m:90,n:板块名,u:涨跌幅字符串,zjl:主力净流入,
 // ct:异动总次数,ms:{c,m,n,t}主力净流入最大股,ydl:[{t,ct}]异动类型分布}]}
 // 字段曾改名 bkn/bkz/bkj/bkc -> n/u/zjl/ct、bkdf -> ydl，旧名保留兜底。
-// zjl 量级疑似万元（样本 -3556528.128），未经与 clist f62(元) 对账前不赋单位。
+//
+// zjl 单位对账（2026-12-19，任务19）：zjl 原始单位=万元，u=涨跌幅 %。
+// 证据：2026-12-18 收盘 push2ex（dt=15:00）12 个概念板块 zjl/10000（亿）
+// 与同日东财 clist 概念榜 f62（元）公开记录逐项吻合，差 <0.005 亿
+// （参照值保留 2 位小数亿元的舍入内），涨跌幅亦逐项一致；样本见
+// BOARD_ZJL_UNIT.evidence。本机 push2 当日回 502、push2his 网络失败，
+// 故参照取公开记录而非本机直连 clist；口径同为东财厂商主力（超大+大）。
+// 旧字段 bkj 未参与对账：仅 bkj 时不套用万元换算，单位保持 unknown。
+// 上游若再改单位，reconcileBoardZjlUnit 以 clist f62 参照检出冲突并
+// 剥离 mainNetYuan（raw 保留），绝不静默按旧倍率出数。
+export const BOARD_ZJL_UNIT = Object.freeze({
+  rawUnit: 'wan-yuan', // 万元
+  scaleToYuan: 10000,
+  reconciledOn: '2026-12-19',
+  reference: 'eastmoney clist concept-board f62 (CNY), 2026-12-18 close',
+  // [板块码, 板块名, zjl(万元), clist f62 参照(亿元, 2位小数), 涨跌幅%]
+  evidence: Object.freeze([
+    ['BK0596', '融资融券', -3556528.128, -355.65, -0.86],
+    ['BK0804', '深股通', -2069160.9856, -206.92, -0.83],
+    ['BK1090', '机器人概念', -1543593.9328, -154.36, -1.55],
+    ['BK0854', '华为概念', -1372113.024, -137.21, -1.37],
+    ['BK0714', '5G概念', -1131978.3168, -113.20, -1.60],
+    ['BK0900', '新能源车', -1106383.8976, -110.64, -1.37],
+    ['BK1184', '人形机器人', -918053.0432, -91.81, -2.33],
+    ['BK1128', 'CPO概念', -862828.5184, -86.28, -2.44],
+    ['BK1193', '海南自贸', 87852.1536, 8.79, 1.88],
+    ['BK0577', '核能核电', 83610.9568, 8.36, -0.06],
+    ['BK0485', '旅游酒店', 63022.848, 6.30, 1.70],
+    ['BK1024', '绿色电力', 61976.504, 6.20, 0.34],
+  ].map((r) => Object.freeze(r))),
+});
 export function parseBoardChanges(json) {
   if (payloadRejection(json)) throw new EastMoneyUnavailableError('boardChanges: payload-rejected', { code: 'EASTMONEY_PAYLOAD_REJECTED' });
   const data = json?.data;
@@ -284,21 +316,122 @@ export function parseBoardChanges(json) {
   return {
     total: num(data.tc),
     asOf: parseDt(data.dt),
-    rows: list.map((r) => ({
+    rows: list.map((r) => {
+      const zjl = num(r.zjl);
+      const mainNetRaw = zjl ?? num(r.bkj);
+      const reconciled = zjl !== null;
+      return {
       boardCode: str(r.c),
       market: num(r.m),
       boardName: str(r.n ?? r.bkn),
+      pct: num(r.u ?? r.bkz), // %（与 clist f3 对账一致）
       pctRaw: num(r.u ?? r.bkz),
-      mainNetRaw: num(r.zjl ?? r.bkj),
-      mainNetUnit: 'unknown', // 疑似万元，待对账；禁止直接当元用
+      mainNetRaw, // zjl 原值，单位万元（旧字段 bkj 时单位未对账）
+      mainNetWanYuan: reconciled ? zjl : null,
+      mainNetYuan: reconciled ? zjl * BOARD_ZJL_UNIT.scaleToYuan : null,
+      mainNetUnit: reconciled ? BOARD_ZJL_UNIT.rawUnit : 'unknown',
+      mainNetScaleToYuan: reconciled ? BOARD_ZJL_UNIT.scaleToYuan : null,
+      unitStatus: reconciled ? 'reconciled-2026-12-19' : 'unreconciled-legacy-field',
       changeCount: num(r.ct ?? r.bkc),
       topStock: r.ms ? { code: str(r.ms.c), market: num(r.ms.m), name: str(r.ms.n), type: num(r.ms.t) } : null,
       distribution: Array.isArray(r.ydl)
         ? r.ydl.map((d) => ({ type: num(d.t), typeLabel: STOCK_CHANGE_TYPES[d.t] ?? null, count: num(d.ct) }))
         : (r.bkdf ?? null),
       raw: r,
-    })),
+      };
+    }),
   };
+}
+
+// zjl 单位运行时对账守卫：以同快照 clist 板块行（parseClist 输出，
+// {code, mainNetYuan(f62,元), pct(f3,%)}；或 {boardCode, mainNetYuan}）
+// 为参照，核 zjl*10000 是否仍等于 f62。防上游悄悄改单位/字段语义。
+// - usable 对：两边非空、|zjl|>=minAbsRaw（避近零噪声）、涨跌幅双有
+//   时差 <=pctTolerance（防拿不同快照/不同板块对账）。
+// - 任一 usable 对相对误差 >tolerance（含符号相反）=> conflicting，
+//   并报 medianRatio 提示疑似新倍率，但绝不自动改倍率出数。
+// - usable <minMatches => insufficient-matches（不判对错）。
+export function reconcileBoardZjlUnit(boardRows, referenceRows, opts = {}) {
+  const tolerance = opts.tolerance ?? 0.01;
+  const minMatches = opts.minMatches ?? 3;
+  const minAbsRaw = opts.minAbsRaw ?? 1000; // 万元，即 1000 万元
+  const pctTolerance = opts.pctTolerance ?? 0.1;
+  const scale = BOARD_ZJL_UNIT.scaleToYuan;
+  const refs = new Map();
+  for (const r of referenceRows ?? []) {
+    const code = r?.boardCode ?? r?.code;
+    if (code) refs.set(String(code), r);
+  }
+  const evidence = [];
+  const rejected = [];
+  for (const b of boardRows ?? []) {
+    const code = b?.boardCode ?? b?.code;
+    const ref = code ? refs.get(String(code)) : null;
+    if (!ref) continue;
+    const raw = num(b.mainNetRaw ?? b.zjl);
+    const refYuan = num(ref.mainNetYuan ?? ref.f62);
+    if (raw === null || refYuan === null || refYuan === 0) {
+      rejected.push({ boardCode: code, reason: 'missing-value' });
+      continue;
+    }
+    if (Math.abs(raw) < minAbsRaw) {
+      rejected.push({ boardCode: code, reason: 'below-min-abs-raw' });
+      continue;
+    }
+    const bPct = num(b.pct ?? b.pctRaw);
+    const rPct = num(ref.pct);
+    if (bPct !== null && rPct !== null && Math.abs(bPct - rPct) > pctTolerance) {
+      rejected.push({ boardCode: code, reason: 'pct-mismatch', boardPct: bPct, referencePct: rPct });
+      continue;
+    }
+    evidence.push({
+      boardCode: code,
+      boardName: b.boardName ?? b.name ?? null,
+      zjlRaw: raw,
+      referenceYuan: refYuan,
+      ratio: refYuan / raw,
+      relError: Math.abs(raw * scale - refYuan) / Math.abs(refYuan),
+    });
+  }
+  const ratios = evidence.map((e) => e.ratio).sort((a, b) => a - b);
+  const medianRatio = ratios.length
+    ? (ratios.length % 2 ? ratios[(ratios.length - 1) / 2]
+      : (ratios[ratios.length / 2 - 1] + ratios[ratios.length / 2]) / 2)
+    : null;
+  const maxRelError = evidence.length ? Math.max(...evidence.map((e) => e.relError)) : null;
+  const status = evidence.length < minMatches
+    ? 'insufficient-matches'
+    : (maxRelError <= tolerance ? 'reconciled' : 'conflicting');
+  return {
+    status,
+    rawUnit: BOARD_ZJL_UNIT.rawUnit,
+    expectedScaleToYuan: scale,
+    tolerance,
+    matched: evidence.length,
+    maxRelError,
+    medianRatio,
+    evidence,
+    rejected,
+  };
+}
+
+// 对账冲突时剥离元值（raw/万元保留、unitStatus 标冲突），其余状态
+// 原样返回并标注本批对账结论；不改入参行对象。
+export function applyBoardZjlReconciliation(boardRows, reconciliation) {
+  if (!reconciliation || reconciliation.status === 'reconciled') {
+    return (boardRows ?? []).map((r) => ({ ...r }));
+  }
+  if (reconciliation.status !== 'conflicting') {
+    return (boardRows ?? []).map((r) => ({
+      ...r,
+      unitStatus: r.mainNetYuan === null ? r.unitStatus : `${r.unitStatus}+batch-${reconciliation.status}`,
+    }));
+  }
+  return (boardRows ?? []).map((r) => ({
+    ...r,
+    mainNetYuan: null,
+    unitStatus: 'conflicting-with-reference',
+  }));
 }
 
 const RISK_STATUSES = new Set([403, 404, 429, 502, 503]);
@@ -464,12 +597,22 @@ export function createEastMoneyClient(opts = {}) {
     return envelope(meta, parseStockChanges(meta.json));
   }
 
-  async function boardChanges({ pageindex = 0, pagesize = 100 } = {}) {
+  // referenceRows 可选：同快照 clist 板块行（f62 元）。传入则做 zjl
+  // 单位对账，冲突时剥离 mainNetYuan 并附 zjlReconciliation 证据；
+  // 不传则按 2026-12-19 对账结论（万元×10000）出数。
+  async function boardChanges({ pageindex = 0, pagesize = 100, referenceRows = null } = {}) {
     if (pagesize > 500) throw new RangeError('pagesize must be <=500 (self-imposed cap)');
     const meta = await requestJson('push2ex', '/getAllBKChanges', {
       dpt: 'wzchanges', ut: PUSH2EX_UT, pageindex, pagesize,
     });
-    return envelope(meta, parseBoardChanges(meta.json));
+    const parsed = parseBoardChanges(meta.json);
+    if (!referenceRows) return envelope(meta, parsed);
+    const zjlReconciliation = reconcileBoardZjlUnit(parsed.rows, referenceRows);
+    return envelope(meta, {
+      ...parsed,
+      rows: applyBoardZjlReconciliation(parsed.rows, zjlReconciliation),
+      zjlReconciliation,
+    });
   }
 
   async function boardRank({ kind = 'industry', fid = 'f22', pz = 50, po = 1 } = {}) {

@@ -139,11 +139,11 @@ footer{color:#9db4d8;font-size:12px;margin:16px 0}
   </section>
 
   <section id="sec423">
-    <h2>423 逐项语义校验（generic148 + missing40）</h2>
-    <p class="meta">188 条逐项规格与 batch72 中央派发已挂载：输入编号与 JSON 载荷做专属复核；重叠编号两层都判、任一拒绝即不通过且互不覆盖，缺参显缺失、串项拒绝，通过仅为 partial（真实回包/真机未验）。P3-A19（medium19：锁干跑4+查询只读15）另经 hub 隔离环展示隔离状态：全内存 mock、不执行真实写，同步派发被拒（非 edit 会话/串项/载荷被拒）或隔离环异常时显未判定，不冒充写成功。P2-A 项派发带页面交易日与 roster（页面已取回包 code-name 汇总，非权威全名册）：交易日未取到时 latest 报价新鲜度未判定不 consumed，roster 未提供时 code-name 绑定未核、consumed 入口层降级未判定；改编号/载荷即清旧结果。</p>
+    <h2>逐项校验（三派发唯一真源定版）</h2>
+    <p class="meta">编号归属与计数只认三派发唯一真源（integrated&gt;batch72&gt;dispatch423，owner 唯一计数判定，影子成员如实列示不重复计数；仅真源标记者补跑影子作补充证据，补充拒绝降级、补充通过不升级）。载荷留空依次用宿主注入真实回包（window.__FAYO_LIVE_ENTRY__.injectRealPayloads，正式入口隔离注入面）、页面已取回包；手动粘贴 JSON 覆盖且标注非真实回包。注入回包与判定交易日不一致标 stale 降级；刷新/401/身份或交易日变化即清注入，旧身份回包不串判定。缺参显缺失、串项拒绝，通过不升级签收（真实回包逐卡/真机未验）。P3-A19（medium19：锁干跑4+查询只读15）另经 hub 隔离环展示隔离状态：全内存 mock、不执行真实写，同步派发被拒（非 edit 会话/串项/载荷被拒）或隔离环异常时显未判定，不冒充写成功。P2-A 项派发带页面交易日与 roster（页面已取回包 code-name 汇总，非权威全名册）：交易日未取到时 latest 报价新鲜度未判定不 consumed，roster 未提供时 code-name 绑定未核、consumed 入口层降级未判定；改编号/载荷即清旧结果。</p>
     <div class="row">
       <input id="in423Id" placeholder="编号，如 POOL01 / RT076 / ACT13" aria-label="423编号">
-      <textarea id="in423Payload" rows="3" placeholder='JSON 载荷，如 {"route":"/api/research/news-evidence","role":"view"}' aria-label="423载荷"></textarea>
+      <textarea id="in423Payload" rows="3" placeholder='JSON 载荷（留空用注入/页面已取真实回包），如 {"/api/state":{...}}' aria-label="423载荷"></textarea>
       <button id="btn423" type="button">逐项校验</button>
     </div>
     <div id="out423" aria-live="polite"></div>
@@ -151,7 +151,7 @@ footer{color:#9db4d8;font-size:12px;margin:16px 0}
 
   <section id="secClosure">
     <h2>FD 逐卡契约校验（第三批闭环）</h2>
-    <p class="meta">40 卡逐卡核验已接 card tiers 分级（简单5/中等17/复杂17/本地1；契约22卡、note12卡、无证据6卡，268 唯一契约绑定/105 路由）与 P2-A52 复杂字段落卡（本卡 consumed/未判定/无效逐条列名 + 本卡 quote 子集；候选证据为全域汇总、非本卡结论，无复杂字段卡只给全域 verdict 不重复展开）；回包框留空默认用页面已取回包（/api/state+池路由+matches），粘贴 JSON 则覆盖已取回包并标注来源。校验带页面交易日与 roster（已取回包 code-name 汇总，非权威全名册，未覆盖代码按绑定未核降级；roster 未提供时绑定未核、consumed 入口层降级未判定；交易日未取到时 latest 报价新鲜度未判定）。复杂卡 tier 层恒 blocked-no-contract（与 P2-A52 离线 consumed 分列、互不升级），skipped 路由载荷不计完成，缺契约字段/note未见/无契约路由逐项列名（只记名不记值）；改卡号/回包即清旧结果；模拟回包恒标注、不计真实验收。RT095 权限冲突待主工程裁决，不放开。</p>
+    <p class="meta">40 卡逐卡核验已接 card tiers 分级（简单5/中等17/复杂17/本地1；契约22卡、note12卡、无证据6卡，268 唯一契约绑定/105 路由）与 P2-A52 复杂字段落卡（本卡 consumed/未判定/无效逐条列名 + 本卡 quote 子集；候选证据为全域汇总、非本卡结论，无复杂字段卡只给全域 verdict 不重复展开）；回包框留空默认用页面已取回包（/api/state+池路由+matches），粘贴 JSON 则覆盖已取回包并标注来源。校验带页面交易日与 roster（已取回包 code-name 汇总，非权威全名册，未覆盖代码按绑定未核降级；roster 未提供时绑定未核、consumed 入口层降级未判定；交易日未取到时 latest 报价新鲜度未判定）。复杂卡 tier 层恒 blocked-no-contract（与 P2-A52 离线 consumed 分列、互不升级），skipped 路由载荷不计完成，缺契约字段/note未见/无契约路由逐项列名（只记名不记值），40卡总览逐卡同列证据verdict与缺口并给汇总计数；改卡号/回包即清旧结果；模拟回包恒标注、不计真实验收。RT095 权限冲突待主工程裁决，不放开。</p>
     <div class="row">
       <input id="inCardId" placeholder="卡号，如 C01 / C03 / C06" aria-label="卡号">
       <textarea id="inCardPayload" rows="3" placeholder='回包JSON（留空用页面已取回包），如 {"/api/diag":{"ok":true}}' aria-label="回包"></textarea>
@@ -183,8 +183,7 @@ import { poolBoard, evidenceBoard } from './muse-wiring-shell.mjs';
 import { aggregateKline, hitReasons } from './muse-wiring-stock.mjs';
 import { klineFieldView, fourteenEvidenceView } from './muse-wiring-module04.mjs';
 import { permissionFor } from './muse-wiring-permissions.mjs';
-import { render423, SEMANTICS_423_IDS } from './muse-semantics-423.mjs';
-import { batch72RouteFor, dispatchBatch72 } from './muse-batch72-dispatch.mjs';
+import { createLiveEntryMount } from './muse-live-entry.mjs';
 import { simulateContract, rt095Status } from './muse-closure-batch3.mjs';
 import { dualViewportSimulation, validateNoEvidenceCard, createCandidateChain } from './muse-closure-batch5.mjs';
 import { validateBoundCard, batch4Coverage, parseSinaQuote } from './muse-closure-batch4.mjs';
@@ -193,7 +192,7 @@ import { payloadRejection } from './muse-wiring-state.mjs';
 import { runCoreChain, deriveCoreInputs } from './muse-core-chain.mjs';
 import { linkFourDomainCore } from './muse-radar-review-paper-risk-core.mjs';
 import { runMarketPoolStockFlow, createFlowArchive } from './muse-flow-market-pool-stock.mjs';
-import { dispatchIntegrated, p1aCoreChain, p2a52CardView, formatP2a52CardView } from './muse-integration-hub.mjs';
+import { p1aCoreChain, p2a52CardView, formatP2a52CardView } from './muse-integration-hub.mjs';
 import { dispatchP3aWriteIsolated, p3aWriteTier } from './muse-integration-hub.mjs'; // P3-A19 隔离状态（只读展示，不执行真实写）
 import { verifyCardWithTier, summarizeTierVerify } from './muse-card-tier-verify.mjs';
 import { evidenceDisplay, formatEvidenceDisplay } from './muse-card-evidence-display.mjs';
@@ -241,13 +240,22 @@ function invalidateDerived() {
     const el = $(id); if (el) el.innerHTML = '';
   }
   // 失效时逐卡按钮恢复可用（在途计算结果已被代际拦下，不写回）
-  for (const id of ['btnCard', 'btnCardAll']) {
+  for (const id of ['btnCard', 'btnCardAll', 'btn423']) {
     const el = $(id); if (el) el.disabled = false;
   }
 }
 // H7 跨日新鲜度:与期望交易日(tradeDay)比对;日期缺失/期望日未知一律
 // unknown 降级,不冒充 fresh。旧 matches/池/K线/analyze 不与今日拼链计新鲜。
-const day10 = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null;
+// P2-A45 日期契约：YYYY-MM-DD（可带 T/空格时点后缀）且为合法
+// 日历日；后缀垃圾/2026-02-30 等畸形一律 null，不截断冒充日期。
+const day10 = (v) => {
+  if (typeof v !== 'string') return null;
+  const m = /^(\d{4}-\d{2}-\d{2})(?:[T ].*)?$/.exec(v.trim());
+  if (!m) return null;
+  const t = Date.parse(m[1] + 'T00:00:00Z');
+  return !Number.isNaN(t)
+    && new Date(t).toISOString().slice(0, 10) === m[1] ? m[1] : null;
+};
 const freshness = (date, expectDay = tradeDay) => {
   const d = day10(date), e = day10(expectDay);
   return !d || !e ? 'unknown' : d === e ? 'fresh' : 'stale';
@@ -259,8 +267,14 @@ const todayShanghai = () =>
 // 不得自证新鲜。仅当它与上海今日一致（可信时钟锚定）才作为
 // P2-A 判定 ctx 传入；旧 state/非交易日如实传 null，quote 等
 // 记 undetermined/stale，不借自洽旧日期冒充当日。
+// 另须取数日=上海今日：昨日取到、自报日恰为今日的旧 state 不得
+// 在跨日后冒充今日可信锚点（D2/D3 跨日收口）；tradeDay 须为
+// 严格 YYYY-MM-DD，带时点后缀不作交易日锚点。
 const trustedTradeDay = () =>
-  day10(tradeDay) === todayShanghai() ? day10(tradeDay) : null;
+  typeof tradeDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(tradeDay)
+    && day10(tradeDay) === todayShanghai()
+    && loadedDayShanghai === todayShanghai()
+    ? tradeDay : null;
 const searchSess = createSearchSession();
 
 // D2/D3 入口整改：逐卡/423 校验上下文与已取回包。
@@ -303,7 +317,10 @@ function rosterFromFetched() {
 function checkCtx() {
   const r = rosterFromFetched();
   return { now: Date.now(), tradeDay: trustedTradeDay(), roster: r.roster,
-    rosterSize: r.size, rosterConflicts: r.conflicts };
+    rosterSize: r.size, rosterConflicts: r.conflicts,
+    fetchedDay: loadedDayShanghai,
+    fetchedCrossDay: !!loadedDayShanghai
+      && loadedDayShanghai !== todayShanghai() };
 }
 // ctx 口径说明：交易日/roster 缺失必须可见，fail-closed 不冒充已核。
 function ctxNote(ctx) {
@@ -316,7 +333,9 @@ function ctxNote(ctx) {
       (ctx.rosterConflicts.length
         ? '；同代码多名冲突剔除' + ctx.rosterConflicts.join(',') : '') + '）'
     : 'roster未提供（页面未取到带code-name的回包行）：code-name绑定未核';
-  return day + '；' + ros;
+  return day + '；' + ros + (ctx.fetchedCrossDay
+    ? '；页面已取回包为跨日取数（取数日' + ctx.fetchedDay +
+      '），旧回包不作当日证据，请刷新全部' : '');
 }
 // D5/D6：本卡结论与候选全域分列。consumed 逐条列名；本卡无效0但
 // quote 三池价差致 invalid 时明说分歧来源；无复杂字段卡不重复
@@ -346,12 +365,31 @@ function entryP2a52Text(v, ctx) {
       cand.verdict + ' 候选代码' + cand.candidateCount + '个' +
       (cand.undeterminedIds.length
         ? ' 未判定:' + cand.undeterminedIds.join(',') : '') +
-      (cand.invalidIds.length ? ' 无效:' + cand.invalidIds.join(',') : '');
+      (cand.invalidIds.length ? ' 无效:' + cand.invalidIds.join(',') : '') +
+      ' gate可用=' + (cand.gate?.usable ? '是' : '否') +
+      (cand.undatedCodes?.length
+        ? ' 无带日期来源代码:' + cand.undatedCodes.join(',') : '');
   if (!ctx.roster && v.verdict === 'consumed-offline')
     text += '；入口降级：roster未提供、code-name绑定未核，本卡结论按未判定看待（不计consumed）';
   return text + '；' + ctxNote(ctx) +
     '；success=false/responseVerified=false（离线消费，不计签收）';
 }
+
+// 正式入口隔离挂载：三派发唯一真源 + 真实回包注入接口。
+// role/ctx 只认本页服务端会话与可信交易日，注入方不能自报提权；
+// 注入新回包即清旧校验结果防串包，401/身份变化/刷新清注入（见各处）。
+const liveEntry = createLiveEntryMount({
+  getSessionRole: () => sessionRole ?? 'unknown',
+  getCtx: () => checkCtx(),
+  onPayloadsChanged: (event) => {
+    if (event.type !== 'injected') return;
+    gen.check423++;
+    $('out423').innerHTML =
+      '<p class="meta">真实回包已注入（' + esc(event.routes.join('、')) +
+      '），旧校验结果已清空，请重新校验。</p>';
+  },
+});
+window.__FAYO_LIVE_ENTRY__ = liveEntry;
 
 function setStep(n, cls, text) {
   const el = $('step' + n);
@@ -423,6 +461,7 @@ async function apiGet(route) {
 }
 
 function clearAll(reason) {
+  liveEntry.clearRealPayloads('identity-clear:' + reason);
   sessionRole = null; tradeDay = null; statePayload = null; matchesPayload = null; loadedDayShanghai = null;
   poolsView = []; poolPayloadAll = {}; selectedPool = null; selectedCode = null; lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null; lastAnalyzePayload = null; lastAnalyzeCode = null;
   for (const k of Object.keys(gen)) gen[k]++; // 含 flow/core/identity:在途旧结果不得写回
@@ -461,6 +500,7 @@ async function loadMarket() {
     loadedDayShanghai = todayShanghai();
     if (sessionRole !== prevRole || tradeDay !== prevDay) {
       gen.identity++; invalidateDerived(); // 身份/交易日变化:旧派生结果失效
+      liveEntry.clearRealPayloads('identity-or-day-changed');
     }
     setIdentity();
     const m = marketOverview(data, null);
@@ -949,6 +989,7 @@ $('btnCoreChain').onclick = async () => {
       sectorFetchImpl: (u, o) => fetch(u, o), indexFetchImpl: (u, o) => fetch(u, o),
       barsFetchImpl: (u, o) => fetch(u, o),
       fundamentalsFetchImpl: (u, o) => fetch(u, o),
+      klineFetchImpl: (u, o) => fetch(u, o),
       wired: [...derived.wired,
         ...four.wired.map((w) => `fourDomain:${w}`),
         `fourDomain:四域闸门${four.status}(radar=${four.domains.radar.status}/review=${four.domains.review.status}/paper=${four.domains.paper.status}/risk=${four.domains.risk.status}${four.rejectedPayloads.length ? ',拒绝回包隔离:' + four.rejectedPayloads.join(',') : ''},complete仅证据链完整不冒充签收)`] });
@@ -1004,6 +1045,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 async function refreshAll() {
+  liveEntry.clearRealPayloads('refresh'); // 刷新清注入,防旧回包冒充本次
   invalidateDerived(); // H4/H5: 刷新使在途流程/核心链失效并清派生区
   $('btnRefresh').disabled = true;
   try {
@@ -1022,82 +1064,104 @@ async function refreshAll() {
   }
 }
 $('btnRefresh').onclick = refreshAll;
+let busy423 = false; // D5：423 同步校验防重入（双击/程序化连点）
 $('btn423').onclick = () => {
+  if (busy423) return;
+  busy423 = true; $('btn423').disabled = true;
+  try { run423Check(); } finally {
+    busy423 = false; $('btn423').disabled = false;
+  }
+};
+function run423Check() {
   $('out423').innerHTML = ''; // 先清旧校验结果,抛错不残留
   const g423 = ++gen.check423; const gIdentity423 = gen.identity;
-  const id = $('in423Id').value.trim().toUpperCase();
-  let payload = {};
-  try { payload = JSON.parse($('in423Payload').value || '{}'); }
-  catch { $('out423').innerHTML = '<p class="meta">载荷不是合法 JSON，未校验。</p>'; return; }
-  // batch70：role 以服务端会话为准，忽略载荷自报 role（view 自填 edit 不提权）。
-  // D2 附带修复：纯 /api/ 路由表载荷不注入 role，否则 hub 入参歧义
-  // 守卫把全表判 rejected，p2a 项永远接不到真实回包表。
-  const payloadKeys = payload && typeof payload === 'object' &&
-    !Array.isArray(payload) ? Object.keys(payload) : [];
-  const isRouteTable = payloadKeys.length > 0 &&
-    payloadKeys.every((k) => k.startsWith('/api/'));
-  if (payload && typeof payload === 'object' && !Array.isArray(payload) &&
-      !isRouteTable)
-    payload = { ...payload, role: sessionRole ?? 'unknown' };
-  const in423 = SEMANTICS_423_IDS.includes(id);
-  const hubRoute = batch72RouteFor(id);
-  // P1-B169 handler56 只在集成hub、不在423表（0条）且仅8条有batch72路由：
-  // 先问集成hub再设门禁，否则48条在派发前被挡；15.A/18.A 由hub归一。
-  // 64裁决入口修复D1/D2：补传now/tradeDay/roster，旧报价与错名
-  // 绑定不得因缺ctx冒充consumed；roster缺失时下方明示绑定未核降级
+  const rawId = $('in423Id').value.trim();
+  // 三派发唯一真源定版：owner 唯一计数判定，影子不重复计数，
+  // dualRunRecommended 才补跑补充证据。载荷留空依次用宿主注入
+  // 真实回包/页面已取回包，手动粘贴覆盖并标注非真实回包；
+  // role 以服务端会话为准、纯路由表不注入 role（模块内定版）。
   const ctx423 = checkCtx();
-  const integrated=dispatchIntegrated(id,payload,{now:ctx423.now,tradeDay:ctx423.tradeDay,roster:ctx423.roster});
-  if (!in423 && !hubRoute && !integrated.wired) {
-    $('out423').innerHTML = '<p class="meta">编号不在 188 条逐项语义表、batch72 中央派发或集成hub内。</p>';
+  const live = liveEntry.dispatchLive(rawId, {
+    manualText: $('in423Payload').value,
+    fetchedByRoute: fetchedPayloadByRoute(),
+  });
+  if (live.error) {
+    $('out423').innerHTML = '<p class="meta">' + esc(live.error) + '</p>';
     return;
   }
-  // P2-B134：守卫/阻断权威判定，禁止 render423 假通过 partial 与守卫拒绝并列
-  let html = in423 && !integrated.authoritative ? render423(id, payload) : '';
-  if(integrated.wired) html+='<p class="meta">集成hub '+esc(integrated.id??id)+' 状态 '+esc(integrated.state)+(integrated.tier?(integrated.route==='p3a-write-isolated'?' · P3-A分档 '+esc(integrated.tier)+(integrated.writeTier?'/'+esc(integrated.writeTier):''):' · P1-A分档 '+esc(integrated.tier)+' · 剩余 '+esc(integrated.remaining??'')):'')+(integrated.p2bClass?' · P2-B '+esc(integrated.p2bClass)+'：'+esc(integrated.reason??''):'')+(integrated.route?.startsWith('p2a')?' · '+esc(integrated.route)+(integrated.verdict?' 本项verdict '+esc(integrated.verdict):'')+(integrated.candidateVerdict?' 候选全域（非本项结论） '+esc(integrated.candidateVerdict):''):'')+'，验收 not-formally-accepted。</p>';
-  // D2：p2a项附ctx口径；roster未提供且判consumed时入口层降级未判定
-  if (integrated.route?.startsWith('p2a'))
-    html += '<p class="meta">' + esc(ctxNote(ctx423)) +
-      (!ctx423.roster && integrated.state === 'consumed'
-        ? '；入口降级：code-name绑定未核，本项按未判定看待（不计consumed）。'
-        : '。') + '</p>';
-  // 拒绝原因可见（入参歧义/串项等），不只剩 rejected 状态
-  if (integrated.state === 'rejected' && integrated.reason &&
-      !integrated.p2bClass)
-    html += '<p class="meta">拒绝原因：' + esc(integrated.reason) + '</p>';
-  // P3-BC49 overlay：未达标/可送审原因必须可见，不能只剩基础层 partial
-  if(integrated.route==='p3bc-overlay49'&&(integrated.computed?.unmet||integrated.closeoutReady))
-    html+='<p class="meta">P3-BC overlay '+(integrated.closeoutReady?'可交主工程复核（未正式验收）':'未达标（不计通过）')+'：'+esc(integrated.reason)+'</p>';
-  // 中央集成6：证据规格经 hub 汇总层展示（来源/所需证据/外部阻断），
-  // 只展示静态规格不回显载荷，自报来源不构成证明、不升级签收。
-  if(integrated.route==='p3bc-overlay49'&&integrated.evidence)
-    html+='<p class="meta">P3-BC 证据规格 来源 '+esc(integrated.evidence.provenance.join('/'))+' · 需 '+esc(integrated.evidence.needs.join('；'))+(integrated.evidence.externalBlocker?' · 外部阻断：'+esc(integrated.evidence.externalBlocker):' · 证据齐备可交主工程复核（未正式验收）')+'</p>';
-  if (hubRoute) {
-    // batch76: hub 已接候选页正式校验路径；只展示状态/路由/验收，
-    // 不回显载荷或证据细节，hub 封顶 partial 不升级正式签收。
-    const hub = dispatchBatch72(id, payload,
-      { now: ctx423.now, tradeDay: ctx423.tradeDay, roster: ctx423.roster });
-    const hubStatus = hub?.status ?? hub?.state ?? 'rejected';
-    html += '<p class="meta">batch72 中央派发 ' + esc(id) + ' 状态 ' +
-      esc(hubStatus) + '，路由 ' + esc(hub?.route ?? hubRoute) +
-      '，验收 not-formally-accepted（真实回包未验）。</p>';
+  if (!live.owner) {
+    $('out423').innerHTML = '<p class="meta">编号不在三派发唯一真源名册内，未判定（fail-closed，不落回任一派发冒充）。载荷来源：' +
+      esc(live.payloadSource.sourceLabel) + '。</p>';
+    return;
   }
+  const id = live.canonicalId;
+  const integrated = live.owner === 'integrated' ? live.ownerResult : null;
+  let html = '<p class="meta">唯一真源 ' + esc(id) +
+    (live.normalizedFrom ? '（由 ' + esc(live.normalizedFrom) + ' 归一）' : '') +
+    ' · owner=' + esc(live.owner) + '/' + esc(live.ownerRoute) +
+    ' · 计数判定 ' + esc(live.displayState) +
+    ' · 影子成员 ' + esc(live.shadowed.length ? live.shadowed.join('、') : '无') +
+    '（不重复计数）· 载荷来源：' + esc(live.payloadSource.sourceLabel) +
+    '，验收 not-formally-accepted。</p>';
+  if (integrated) {
+    html += '<p class="meta">集成hub ' + esc(integrated.id ?? id) + ' 状态 ' + esc(integrated.state) + (integrated.tier ? (integrated.route === 'p3a-write-isolated' ? ' · P3-A分档 ' + esc(integrated.tier) + (integrated.writeTier ? '/' + esc(integrated.writeTier) : '') : ' · P1-A分档 ' + esc(integrated.tier) + ' · 剩余 ' + esc(integrated.remaining ?? '')) : '') + (integrated.p2bClass ? ' · P2-B ' + esc(integrated.p2bClass) + '：' + esc(integrated.reason ?? '') : '') + (integrated.route?.startsWith('p2a') ? ' · ' + esc(integrated.route) + (integrated.verdict ? ' 本项verdict ' + esc(integrated.verdict) : '') + (integrated.candidateVerdict ? ' 候选全域（非本项结论） ' + esc(integrated.candidateVerdict) : '') : '') + '，验收 not-formally-accepted。</p>';
+    // D2：p2a项附ctx口径；roster未提供且判consumed时入口层降级未判定
+    if (integrated.route?.startsWith('p2a'))
+      html += '<p class="meta">' + esc(ctxNote(ctx423)) +
+        (!ctx423.roster && integrated.state === 'consumed'
+          ? '；入口降级：code-name绑定未核，本项按未判定看待（不计consumed）。'
+          : '。') + '</p>';
+    if (integrated.state === 'rejected' && integrated.reason &&
+        !integrated.p2bClass)
+      html += '<p class="meta">拒绝原因：' + esc(integrated.reason) + '</p>';
+    if (integrated.route === 'p3bc-overlay49' &&
+        (integrated.computed?.unmet || integrated.closeoutReady))
+      html += '<p class="meta">P3-BC overlay ' + (integrated.closeoutReady ? '可交主工程复核（未正式验收）' : '未达标（不计通过）') + '：' + esc(integrated.reason) + '</p>';
+    if (integrated.route === 'p3bc-overlay49' && integrated.evidence)
+      html += '<p class="meta">P3-BC 证据规格 来源 ' + esc(integrated.evidence.provenance.join('/')) + ' · 需 ' + esc(integrated.evidence.needs.join('；')) + (integrated.evidence.externalBlocker ? ' · 外部阻断：' + esc(integrated.evidence.externalBlocker) : ' · 证据齐备可交主工程复核（未正式验收）') + '</p>';
+    // 中央集成7 描述符展示（只读规格，不回显载荷/敏感值）
+    if (integrated.producer)
+      html += '<p class="meta">后端生产者 ' + esc(integrated.producer.autonomy) + ' · ' + esc(integrated.producer.producer) + ' · 仍需 ' + esc(integrated.producer.stillNeeds) + '（生产者就绪≠后端接通）</p>';
+    if (integrated.p3a58)
+      html += '<p class="meta">P3-A58 隔离 ' + esc(integrated.p3a58.tier) + ' · 字段 ' + esc(integrated.p3a58.field ?? '') + '（隔离证据不计真实写）</p>';
+    if (integrated.p3bc15)
+      html += '<p class="meta">P3-BC15 隔离 ' + esc(integrated.p3bc15.tier) + '（隔离证据不计生产验收）</p>';
+    if (integrated.p1b82)
+      html += '<p class="meta">P1-B82 隔离 ' + esc(integrated.p1b82.group) + (integrated.p1b82.route ? ' · ' + esc(integrated.p1b82.route) : '') + '（样本/契约隔离，不计真实/签收）</p>';
+  } else if (live.owner === 'batch72') {
+    html += '<p class="meta">batch72 中央派发 ' + esc(id) + ' 状态 ' +
+      esc(live.ownerResult?.status ?? live.ownerResult?.state ?? 'rejected') +
+      '，路由 ' + esc(live.ownerResult?.route ?? live.ownerRoute) +
+      '，验收 not-formally-accepted（真实回包未验）。</p>';
+  } else {
+    html += '<p class="meta">423 基础语义 ' + esc(id) + ' 状态 ' +
+      esc(live.ownerResult?.state ?? 'rejected') + '：' +
+      esc(live.ownerResult?.reason ?? '') +
+      '，验收 not-formally-accepted。</p>';
+  }
+  // 补充证据（dualRunRecommended 才补跑）：只并列不计数，拒绝
+  // 已在计数判定展示态降级，通过不升级 owner。
+  for (const sup of live.supplementary) {
+    html += '<p class="meta">补充证据 ' + esc(sup.dispatcher) + ' 状态 ' +
+      esc(sup.state) + (sup.result?.title ? ' · ' + esc(sup.result.title) : '') +
+      (sup.result?.reason ? '：' + esc(sup.result.reason) : '') +
+      (sup.reason ? '：' + esc(sup.reason) : '') +
+      '（counts=false，不重复计数、不升级 owner 判定）。</p>';
+  }
+  if (!live.dualRunRecommended && live.shadowed.includes('dispatch423'))
+    html += '<p class="meta">423 基础语义为影子成员，真源未标双跑：不并列判定（权威守卫/owner 内含），不得报基础语义已判定。</p>';
   // P3-A19 隔离状态（medium19=lockDryRun4+queryRead15）：同步
-  // dispatchIntegrated 只贴标，此处经 dispatchP3aWriteIsolated 跑
-  // 全内存隔离环展示状态；不执行真实写/真实 POST、不计真实/签收。
-  // 同步派发被拒（非 edit 会话含缺会话、串项、载荷被拒）时不跑
-  // 隔离环，显未判定；隔离环抛错/返回形状不全同样未判定，
-  // 不拿贴标或异常冒充隔离通过。只展示白名单标量（状态/档位/
-  // 计数/验收），不回显载荷、calls、键或路由细节，动态值全 esc。
-  // 以编号档位识别 19 条（载荷被真源拒绝时 route 被改写，
-  // 仍须显未判定）；真正运行隔离环另须 route+classified 双条件。
+  // owner 判定只贴标，此处经 dispatchP3aWriteIsolated 跑全内存
+  // 隔离环展示状态；不执行真实写/真实 POST、不计真实/签收。
+  // 同步派发被拒时不跑隔离环，显未判定；只展示白名单标量。
   const p3a19Tier = p3aWriteTier(id);
   const p3a19 = p3a19Tier === 'lockDryRun' || p3a19Tier === 'queryRead';
-  const p3a19Run = p3a19 && integrated.route === 'p3a-write-isolated' &&
+  const p3a19Run = p3a19 && integrated?.route === 'p3a-write-isolated' &&
     integrated.state === 'classified';
   if (p3a19 && !p3a19Run) {
-    html += '<p class="meta">P3-A19 隔离状态 ' + esc(integrated.id ?? id) +
-      ' 未判定：同步派发 ' + esc(integrated.state ?? '未知') +
-      (integrated.reason ? '（' + esc(integrated.reason) + '）' : '') +
+    html += '<p class="meta">P3-A19 隔离状态 ' + esc(integrated?.id ?? id) +
+      ' 未判定：同步派发 ' + esc(integrated?.state ?? '未知') +
+      (integrated?.reason ? '（' + esc(integrated.reason) + '）' : '') +
       '，未运行隔离环、不执行真实写，验收 not-formally-accepted。</p>';
   } else if (p3a19Run) {
     html += '<p class="meta" id="outP3a19">P3-A19 隔离状态 ' +
@@ -1138,16 +1202,20 @@ $('btn423').onclick = () => {
         esc(errText(e)) + '），不执行真实写，验收 not-formally-accepted。';
     });
   }
-};
+}
 
 // D3：回包来源解析。粘贴非空JSON覆盖已取回包；留空默认喂页面
 // 已取回包表；两者皆无按空回包未判定。来源与跨日过期必须标注。
 function resolveCardPayload() {
   const raw = $('inCardPayload').value.trim();
   if (raw) {
-    try { return { payload: JSON.parse(raw),
-      source: '手动粘贴回包（覆盖页面已取回包）' }; }
+    let parsed;
+    try { parsed = JSON.parse(raw); }
     catch { return { error: '回包不是合法 JSON，未校验。' }; }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
+      return { error: '回包须为 JSON 对象（路由表），未校验。' };
+    return { payload: parsed,
+      source: '手动粘贴回包（覆盖页面已取回包）' };
   }
   const fetched = fetchedPayloadByRoute();
   const routes = Object.keys(fetched);
@@ -1225,6 +1293,10 @@ $('btnCardAll').onclick = async () => {
   try {
     const rows = [];
     let globalText = '';
+    // 40卡证据缺口展示：与单卡同源 evidenceDisplay，逐卡 verdict+
+    // 缺口列名（截断报总数），汇总计数分开不混称；只记名不记值。
+    const gapSum = { missingCards: 0, missing: 0, invalid: 0,
+      rejected: 0, noteAbsent: 0, noFieldRouteCards: 0 };
     for (let n = 1; n <= 40; n++) {
       const cardId = 'C' + String(n).padStart(2, '0');
       $('outCard').innerHTML = '<p class="meta">40卡总览计算中 ' + n + '/40…</p>';
@@ -1236,21 +1308,36 @@ $('btnCardAll').onclick = async () => {
         '候选证据全域（非逐卡结论）' + v.candidates.verdict +
         ' 候选代码' + v.candidates.candidateCount + '个';
       const downgraded = !ctxAll.roster && v.verdict === 'consumed-offline';
+      const ev = evidenceDisplay(cardId, resolved.payload,
+        { role: sessionRole ?? 'view' });
+      if (ev.missingFields.length) gapSum.missingCards++;
+      gapSum.missing += ev.missingFields.length;
+      gapSum.invalid += ev.invalidFields.length;
+      gapSum.rejected += ev.rejectedFields.length;
+      gapSum.noteAbsent += ev.noteFieldsAbsent.length;
+      if (ev.routesWithoutFields.length) gapSum.noFieldRouteCards++;
       rows.push('<tr><td>' + esc(cardId) + '</td><td>' + esc(v.name ?? '—') +
         '</td><td>' + esc(downgraded ? 'undetermined（绑定未核降级）' : v.verdict) +
         '</td><td>' + esc(v.complex ? v.complex.consumedIds.length + '/' +
           v.complex.total : '—') + '</td><td>' +
         esc(v.complex?.undeterminedIds.join(',') || '—') + '</td><td>' +
         esc(v.complex?.invalidIds.join(',') || '—') + '</td><td>' +
-        esc(v.quote?.verdict ?? '—') + '</td></tr>');
+        esc(v.quote?.verdict ?? '—') + '</td><td>' + esc(ev.verdict) +
+        '</td><td>' + esc(formatEvidenceDisplay(ev, { limit: 4 })) +
+        '</td></tr>');
     }
     if (staleAll()) return;
     $('outCard').innerHTML = '<p class="meta">40卡总览（P2-A52本卡结论逐卡列示；' +
       esc(globalText) + '；回包来源：' + esc(resolved.source) + '；' +
       esc(ctxNote(ctxAll)) +
-      '；success=false/responseVerified=false，不计签收）</p>' +
+      '；证据缺口汇总（逐卡实例、共享路由重复计数）：缺契约字段 ' +
+      gapSum.missingCards + ' 卡/' + gapSum.missing + ' 项、字段异常 ' +
+      gapSum.invalid + ' 项、拒绝载荷字段 ' + gapSum.rejected +
+      ' 项不计证据、note未见 ' + gapSum.noteAbsent + ' 项、含无契约字段路由 ' +
+      gapSum.noFieldRouteCards + ' 卡；success=false/responseVerified=false，不计签收）</p>' +
       '<div class="twrap"><table><tr><th>卡号</th><th>名称</th><th>本卡结论</th>' +
-      '<th>consumed/复杂字段</th><th>未判定</th><th>无效</th><th>quote</th></tr>' +
+      '<th>consumed/复杂字段</th><th>未判定</th><th>无效</th><th>quote</th>' +
+      '<th>证据verdict</th><th>证据缺口（逐项列名，截断报总数）</th></tr>' +
       rows.join('') + '</table></div>';
   } finally {
     if (gCard === gen.card) {

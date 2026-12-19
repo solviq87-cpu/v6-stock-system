@@ -254,6 +254,9 @@ const PREAUTH_IDS = Object.freeze(
   ['FN068', 'FN069', 'FN070', 'FN071', 'FN073', 'FN074', 'FN075']);
 export const P2B_BLOCKED_IDS = Object.freeze(
   [...T_LETTER_IDS, ...PREAUTH_IDS, ...COMPLEX]);
+// 预认证 7 条机器可读真源（供 server 窄入口承接面引用，防路由
+// 口径漂移；前端契约仍 fail-closed 拦截，不因导出而放行）。
+export const P2B_PREAUTH_IDS = PREAUTH_IDS;
 export const P2B_CONTRACT_IDS = Object.freeze(MEDIUM.filter(
   id => !T_LETTER_IDS.includes(id) && !PREAUTH_IDS.includes(id)));
 export const P2B_CONTRACT_COUNTS = Object.freeze({
@@ -665,3 +668,50 @@ export function p2bContract(id, payload) {
       { pending: id === 'RT095' ? 'rt095-ruling' : 'preauth-entry' });
   return rejected(id, '编号不在 P2-B 中等/复杂契约范围');
 }
+
+// ---- P2-B51 后端权限真值契约（供 server 定版白名单校验，2026-12-19）----
+// 51 条逐条期望的机器可读真源：路由/方法/字母、角色上限（maxRoles，
+// 后端白名单只能收窄不能扩权）、step-up 是否必需及用途绑定。
+// 阻断 18（T 字母 3 + 预认证 7 + 复杂 8，含 RT095）不在表内，
+// 后端定版表出现这些编号即整表无效，fail-closed 不放行。
+// 非路由条目（自定义 3 + SYS/报告/状态 6）pairs 为空，裁决访问
+// 上限 edit-only（收窄口径，待主工程裁决前不放 view）。
+const truthPair = (route, method, letter) => Object.freeze({
+  route, method, letter,
+  maxRoles: Object.freeze(letter === 'M' ? ['view', 'edit'] : ['edit']),
+});
+export const P2B51_TRUTH_SPECS = Object.freeze(P2B_CONTRACT_IDS.map(id => {
+  if (Object.hasOwn(CONTRACT_ROUTES, id)) {
+    const [route, pairs] = CONTRACT_ROUTES[id];
+    return Object.freeze({ id, kind: 'route',
+      pairs: Object.freeze(pairs.map(([m, l]) => truthPair(route, m, l))),
+      stepUpRequired: false, stepUpPurpose: null });
+  }
+  if (id === 'RT077' || id === 'RT103')
+    return Object.freeze({ id, kind: 'special-route',
+      pairs: Object.freeze([truthPair(
+        id === 'RT077' ? '/api/research/observe-stock' : '/api/test-push',
+        'POST', 'E')]),
+      stepUpRequired: false, stepUpPurpose: null });
+  if (Object.hasOwn(ACTION_SPECS, id)) {
+    const [action, method, route] = ACTION_SPECS[id];
+    return Object.freeze({ id, kind: 'action', action,
+      pairs: Object.freeze([truthPair(route, method, 'E')]),
+      stepUpRequired: true, stepUpPurpose: action });
+  }
+  if (id === 'C14')
+    return Object.freeze({ id, kind: 'custom', pairs: Object.freeze([]),
+      maxRoles: Object.freeze(['edit']),
+      stepUpRequired: true, stepUpPurpose: 'change-password' });
+  return Object.freeze({ id,
+    kind: ['C34', 'C35'].includes(id) ? 'custom' : 'evidence',
+    pairs: Object.freeze([]), maxRoles: Object.freeze(['edit']),
+    stepUpRequired: false, stepUpPurpose: null });
+}));
+export const P2B51_TRUTH_SPEC_BY_ID = Object.freeze(
+  Object.fromEntries(P2B51_TRUTH_SPECS.map(s => [s.id, s])));
+export const P2B_PREAUTH_ACTIONS = Object.freeze(Object.fromEntries(
+  PREAUTH_IDS.map(id => {
+    const [action, method, route] = ACTION_SPECS[id];
+    return [id, Object.freeze({ action, method, route })];
+  })));

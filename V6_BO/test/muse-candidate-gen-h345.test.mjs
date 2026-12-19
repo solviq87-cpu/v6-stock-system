@@ -83,7 +83,9 @@ test('H5 invalidation: clearAll/select/input/period/refresh clear derived zones'
   assert.match(seg('async function refreshAll()', "$('btnRefresh').onclick"),
     /invalidateDerived\(\)/);
   // 同步校验先清旧结果,抛错不残留
-  assert.match(html, /\$\('btn423'\)\.onclick = \(\) => \{\n  \$\('out423'\)\.innerHTML = '';/);
+  // P2-A45 D5 防重入包装后，run423Check 仍先清旧结果
+  assert.match(html, /function run423Check\(\) \{\n  \$\('out423'\)\.innerHTML = '';/);
+  assert.match(html, /busy423/);
   assert.match(html, /\$\('btnCard'\)\.onclick = async \(\) => \{\n  \$\('outCard'\)\.innerHTML = '';/);
 });
 

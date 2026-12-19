@@ -16,12 +16,14 @@
 import { P2A_FDGET158, P2A_REMAINING_COMPLEX_IDS } from './muse-p2a-fdget158.mjs';
 import { adaptWire08, WIRE08_IDS } from './muse-batch72-wire08.mjs';
 import { p2aSpecsForCard, p2aSnapshotIssue, p2aRosterIssue,
-  p2aCountIssue, p2aBareCandidateRow, p2aPayloadTimeIssue, p2aNormDay,
-  p2aTradeDay, p2aRefDay, p2aDayStartMs, p2aCstDay, p2aNow }
+  p2aCountIssue, p2aCoverageIssue, p2aBareCandidateRow,
+  p2aPayloadTimeIssue, p2aNormDay, p2aTradeDay, p2aTradeDayIssue,
+  p2aRefDay, p2aDayStartMs, p2aCstDay, p2aNow }
   from './muse-p2a-card-candidate.mjs';
 import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 import { holdingsView, lockView, devicesView, configView } from './muse-wiring-batch15.mjs';
 import { pushLogView } from './muse-wiring-batch16.mjs';
+import { readP2aField, P2A7_IDS } from './muse-backend-producers.mjs';
 
 export const P2A_COMPLEX52_IDS = P2A_REMAINING_COMPLEX_IDS;
 const SPECS = P2A_FDGET158.filter(s => s.complexity === 'complex');
@@ -62,6 +64,58 @@ function graded(spec, evidence, buckets) {
 const pushIssue = (buckets, hit) => {
   if (hit) (buckets[hit.state] ??= []).push(hit.issue);
 };
+
+// ---- 日期契约（P2-A45，FD173/161/126 等无日期字段契约者）：后端
+// 契约无日期字段时不臆造必填，如实 dated=false；但载荷/行/子对象
+// 一旦自带日期键，畸形 invalid、旧于交易日 stale、未来 invalid，
+// 不得静默忽略后冒充新鲜。binding 日键（tradeDay/date/day/
+// tradeDate/snapshotDay）须与参考交易日一致；freshness 时点键
+// （at/ts/generatedAt/observedAt/asOf）须落在交易日；
+// createdAt/updatedAt 为设置/更新时刻，只判畸形与未来、不判旧。
+// snapshotDay 由 p2aSnapshotIssue 管（保留/滞后口径不同），不在此列
+const DAY_KEYS = ['tradeDay', 'tradeDate', 'date', 'day'];
+const EPOCH_KEYS = ['at', 'ts', 'generatedAt', 'observedAt', 'asOf'];
+const STAMP_KEYS = ['createdAt', 'updatedAt'];
+function dateContract(buckets, obj, ctx, label, skip = []) {
+  let dated = false;
+  if (!isObj(obj)) return dated;
+  const ref = p2aRefDay(ctx), now = p2aNow(ctx);
+  for (const k of DAY_KEYS) {
+    const v = obj[k];
+    if (v === undefined || v === null || v === '') continue;
+    const d = p2aNormDay(v);
+    if (!d) pushIssue(buckets, { state: 'invalid',
+      issue: `${label}${k} 非合法日期，日期契约不成立` });
+    else if (d !== ref) pushIssue(buckets,
+      { state: d < ref ? 'stale' : 'invalid',
+        issue: `${label}${k}=${d} 与交易日 ${ref} 不一致` });
+    else dated = true;
+  }
+  for (const k of [...EPOCH_KEYS, ...STAMP_KEYS]) {
+    if (skip.includes(k)) continue;
+    const v = obj[k];
+    if (v === undefined || v === null || v === '') continue;
+    const t = fin(v) ? v : typeof v === 'string' ? Date.parse(v) : NaN;
+    if (!Number.isFinite(t) || t <= 0)
+      pushIssue(buckets, { state: 'invalid',
+        issue: `${label}${k} 非合法时点，日期契约不成立` });
+    else if (t > now + 60000)
+      pushIssue(buckets, { state: 'invalid',
+        issue: `${label}${k} 在未来` });
+    else if (EPOCH_KEYS.includes(k) && t < p2aDayStartMs(ref))
+      pushIssue(buckets, { state: 'stale',
+        issue: `${label}${k} 旧于交易日 ${ref}，记 stale` });
+    else if (EPOCH_KEYS.includes(k)) dated = true;
+  }
+  return dated;
+}
+// 无可信 tradeDay 时无日期锚点：有行字段记 undetermined 不 consumed
+function trustedDayIssue(buckets, ctx) {
+  if (!p2aTradeDay(ctx))
+    pushIssue(buckets, { state: 'undetermined',
+      issue: `ctx 无可信 tradeDay（${p2aTradeDayIssue(ctx) || 'missing'}），`
+        + '新鲜度未判定，不 consumed（fail-closed）' });
+}
 
 // ---- wire08 九条：payloadByRoute -> adaptWire08 入参映射（复用，不重实现单位归一）
 function wire08Rows(P, ctx) {
@@ -192,8 +246,16 @@ function candidateRow(spec, payload, ctx) {
   const countLabel = spec.id === 'FD173' ? 'totalSignals' : 'count';
   if (rows.length === 0) {
     const ci = p2aCountIssue(count, 0, payload, countLabel);
-    const ev0 = { rowCount: 0, codes: [], count: fin(count) ? count : null };
-    return ci ? invalid(spec, [ci], ev0) : okEmpty(spec, ev0);
+    const cov = spec.id === 'FD173' ? p2aCoverageIssue(payload, 0) : null;
+    const ev0 = { rowCount: 0, codes: [], dated: false,
+      count: fin(count) ? count : null,
+      ...(spec.id === 'FD173' ? { coverage: {
+        totalScanned: fin(payload.totalScanned) ? payload.totalScanned : null,
+        totalStocks: fin(payload.totalStocks) ? payload.totalStocks : null,
+        completeForScope: payload.completeForScope ?? null } } : {}) };
+    if (ci) return invalid(spec, [ci], ev0);
+    if (cov?.state === 'invalid') return invalid(spec, [cov.issue], ev0);
+    return okEmpty(spec, ev0);
   }
   const buckets = {}, codes = [], seen = new Set(), bareCodes = [];
   const ref = p2aRefDay(ctx);
@@ -209,6 +271,18 @@ function candidateRow(spec, payload, ctx) {
   }
   const ci = p2aCountIssue(count, rows.length, payload, countLabel);
   if (ci) pushIssue(buckets, { state: 'invalid', issue: ci });
+  // count 契约在场者（FD173 totalSignals/池 count）缺失记未判定；
+  // FD140/FD116 契约无 count，不臆造必填。
+  if (!['FD140', 'FD116'].includes(spec.id)
+    && (count === undefined || count === null))
+    pushIssue(buckets, { state: 'undetermined',
+      issue: `${countLabel} 缺失，计数未对账，不 consumed` });
+  if (spec.id === 'FD173')
+    pushIssue(buckets, p2aCoverageIssue(payload, rows.length));
+  trustedDayIssue(buckets, ctx);
+  // 载荷级日期契约（matches 自带 tradeDate/day/generatedAt 等时）
+  let payloadDated = dateContract(buckets, payload, ctx, '载荷 ',
+    ['generatedAt', 'observedAt', 'asOf']);
   rows.forEach((r, i) => {
     if (!isObj(r)) {
       pushIssue(buckets, { state: 'invalid', issue: `第${i + 1}行非对象` });
@@ -238,38 +312,51 @@ function candidateRow(spec, payload, ctx) {
     // 与 quote 字段分开判定而让旧池候选继续 consumed。
     const q = r.currentCardObservation?.quote;
     if (isObj(q)) {
+      if (q.tradeDay !== undefined && q.tradeDay !== null
+        && q.tradeDay !== '' && !p2aNormDay(q.tradeDay))
+        pushIssue(buckets, { state: 'invalid',
+          issue: `代码 ${r.code} quote.tradeDay 非合法日期` });
       const qDay = p2aNormDay(q.tradeDay);
       if (qDay && qDay !== ref)
         pushIssue(buckets, { state: qDay < ref ? 'stale' : 'invalid',
           issue: `代码 ${r.code} quote.tradeDay ${qDay} 与交易日 ${ref} 不一致` });
-      if (q.priceType === 'latest' && fin(q.at)
+      if (q.at !== undefined && q.at !== null
+        && (!fin(q.at) || q.at <= 0))
+        pushIssue(buckets, { state: 'invalid',
+          issue: `代码 ${r.code} quote.at 非合法时点` });
+      else if (fin(q.at) && q.at > p2aNow(ctx) + 60000)
+        pushIssue(buckets, { state: 'invalid',
+          issue: `代码 ${r.code} quote.at 在未来` });
+      else if (q.priceType === 'latest' && fin(q.at)
         && q.at < p2aDayStartMs(ref))
         pushIssue(buckets, { state: 'stale',
           issue: `代码 ${r.code} quote.at 旧于交易日，旧池记 stale` });
     }
-    for (const k of ['tradeDay', 'date', 'day']) {
-      const d = p2aNormDay(r[k]);
-      if (d && d !== ref)
-        pushIssue(buckets, { state: d < ref ? 'stale' : 'invalid',
-          issue: `代码 ${r.code} ${k}=${d} 与交易日 ${ref} 不一致` });
-    }
-    for (const k of ['at', 'ts', 'generatedAt']) {
-      if (fin(r[k]) && r[k] > 0 && r[k] < p2aDayStartMs(ref))
-        pushIssue(buckets, { state: 'stale',
-          issue: `代码 ${r.code} ${k} 旧于交易日，记 stale` });
-    }
+    // 行级日期契约：自带日期键畸形/旧/未来一律裁决，不静默忽略
+    if (dateContract(buckets, r, ctx, `代码 ${r.code} `))
+      payloadDated = true;
   });
   // dated: 本字段是否有可核时点证据（载荷时点/marketClock/行 quote/
   // 行日期）。matches 等无日期契约字段 dated=false，候选聚合须有带
   // 日期来源佐证才开 gate，旧载荷不能靠无日期字段洗新鲜。
-  const dated = ['generatedAt', 'observedAt', 'asOf']
-    .some(k => fin(payload[k]))
+  const dated = payloadDated
     || fin(payload.dashboard?.observedAt)
-    || !!p2aNormDay(payload.marketClock?.day)
-    || rows.some(r => isObj(r) && (isObj(r.currentCardObservation?.quote)
-      || p2aNormDay(r.tradeDay) || p2aNormDay(r.date) || fin(r.at)));
+    || p2aNormDay(payload.marketClock?.day) === ref
+    || rows.some(r => isObj(r)
+      && p2aNormDay(r.currentCardObservation?.quote?.tradeDay) === ref);
   const ev = { rowCount: rows.length, codes, bareCodes, dated,
-    count: fin(count) ? count : null };
+    tradeDay: p2aTradeDay(ctx), count: fin(count) ? count : null,
+    ...(spec.id === 'FD173' ? { coverage: {
+      totalScanned: fin(payload.totalScanned) ? payload.totalScanned : null,
+      totalStocks: fin(payload.totalStocks) ? payload.totalStocks : null,
+      completeForScope: payload.completeForScope ?? null,
+      coveragePct: fin(payload.totalScanned) && fin(payload.totalStocks)
+        && payload.totalStocks > 0
+        ? Math.round(payload.totalScanned / payload.totalStocks * 10000) / 100
+        : null } } : {}) };
+  if (!dated)
+    (buckets.notes ??= []).push(
+      '无日期字段（dated=false）：本字段不自证新鲜，候选 gate 须带日期来源佐证');
   return graded(spec, ev, buckets);
 }
 
@@ -408,7 +495,80 @@ function objectRow(spec, payload, ctx) {
     return checked.length ? consumed(spec, { ...ev, rangeChecked: checked })
       : needsBackend(spec, ev, 'cfgSet/cfgRange 内键与范围形状无样本，待后端真回包');
   }
+  if (P2A7_IDS.includes(spec.id)) return p2a7Row(spec, payload, ctx, ev);
   return needsBackend(spec, ev);
+}
+
+// P2-A 内部 7（FD004/005/017/091/118/119/261）：隔离内键契约
+// 生产者/双读（muse-backend-producers）接消费端。contract 只记
+// 离线 consumed（success/responseVerified 恒 false、countsAsReal
+// false、生产真值待确认/真回包样本）；旧空对象仍 needs-backend，
+// 日期/tradeDay/coverage 不合分列 stale/undetermined/invalid，
+// 不因接线把 7 条冒充真实回包已验或计签收。证据只给键名与安全
+// 标量（状态/计数/交易日），不回显 id/通道/敏感值。
+function p2a7Row(spec, payload, ctx, ev) {
+  const snap = p2aSnapshotIssue(payload, ctx);
+  if (snap?.state === 'invalid') return invalid(spec, [snap.issue], ev);
+  if (snap?.state === 'stale') return staleRow(spec, ev, [snap.issue]);
+  // now 缺省取系统可信时钟（p2aNow）；tradeDay 不缺省、不借载荷自报
+  const r = readP2aField(spec.id, payload,
+    { now: p2aNow(ctx), tradeDay: ctx?.tradeDay ?? ctx?.day,
+      roster: ctx?.roster, totalStocks: ctx?.totalStocks });
+  // 带交易日语义的 3 条无可信锚点 fail-closed（同 FD173/161/126
+  // 口径）：契约形状成立也不 consumed，旧日期不得自证新鲜。
+  if (r.state === 'contract' && !r.dated
+    && ['FD005', 'FD118', 'FD119'].includes(spec.id))
+    return undetermined(spec,
+      { ...ev, contract: 'muse-isolated-v1', countsAsReal: false,
+        dated: false, tradeDay: null },
+      [`ctx 无可信 tradeDay（${p2aTradeDayIssue(ctx) || 'missing'}），`
+        + '日期绑定未判定，不 consumed（fail-closed）']);
+  const v = r.value || {};
+  const safe = { ...ev, contract: 'muse-isolated-v1',
+    countsAsReal: false, dated: r.dated, tradeDay: r.tradeDay,
+    unknownKeys: r.unknownKeys || [] };
+  if (spec.id === 'FD004') Object.assign(safe,
+    { failures: v.failures ?? null, coolingDown: v.coolingDown ?? null });
+  if (spec.id === 'FD005') Object.assign(safe,
+    { guardState: v.guardState ?? null,
+      intercept: v.intercept ?? null });
+  if (spec.id === 'FD017') Object.assign(safe,
+    { receiptState: v.receiptState ?? null,
+      deliveredClaimed: v.deliveredClaimed ?? null,
+      attempts: v.attempts ?? null });
+  if (spec.id === 'FD091') Object.assign(safe,
+    { mode: v.mode ?? null,
+      templateCount: v.templateCount ?? null,
+      gapCount: v.gapCount ?? null,
+      gapsComplete: v.gapsComplete ?? null });
+  if (spec.id === 'FD118') Object.assign(safe,
+    { phase: v.phase ?? null, sessionOpen: v.sessionOpen ?? null });
+  if (spec.id === 'FD119') Object.assign(safe,
+    { stage: v.stage ?? null, sampleSize: v.sampleSize ?? null,
+      breadthUpRatio: v.breadthUpRatio ?? null,
+      coveragePct: Number.isSafeInteger(ctx?.totalStocks)
+        && ctx.totalStocks > 0 && fin(v.sampleSize)
+        ? Math.round(v.sampleSize / ctx.totalStocks * 10000) / 100
+        : null });
+  if (spec.id === 'FD261') Object.assign(safe,
+    { enabled: v.enabled ?? null, mode: v.mode ?? null,
+      watchCount: Array.isArray(v.watchCodes) ? v.watchCodes.length
+        : null });
+  switch (r.state) {
+    case 'contract': return consumed(spec, safe,
+      ['隔离内键契约已消费（muse-isolated-v1）；生产真值待确认'
+        + '与真回包样本，不计真实/签收',
+        ...(r.unknownKeys?.length
+          ? [`含契约外键 ${r.unknownKeys.join(',')}，已忽略并登记`]
+          : [])]);
+    case 'ok-null': return row(spec, 'ok-null', safe, [r.note]);
+    case 'needs-backend': return needsBackend(spec, safe, r.note);
+    case 'stale': return staleRow(spec, safe, r.problems);
+    case 'undetermined': return undetermined(spec, safe, r.problems);
+    case 'missing': return missing(spec, r.note);
+    default: return invalid(spec, r.problems?.length ? r.problems
+      : [r.note || '内键不合契约'], safe);
+  }
 }
 
 // ---- 其余逐条
@@ -423,6 +583,21 @@ function miscRow(spec, payload, ctx) {
           unconditioned: 0 });
       const buckets = {}, codes = []; let conditioned = 0;
       pushIssue(buckets, p2aPayloadTimeIssue(payload, ctx));
+      trustedDayIssue(buckets, ctx);
+      let dated161 = dateContract(buckets, payload, ctx, '载荷 ',
+        ['generatedAt', 'observedAt', 'asOf']);
+      // count/limit 裁决：limit 出现须为正整数且行数不超 limit；
+      // count 出现须与行数对账（分页矛盾同 p2aCountIssue）。
+      if (payload.limit !== undefined && payload.limit !== null) {
+        if (!Number.isSafeInteger(payload.limit) || payload.limit <= 0)
+          pushIssue(buckets, { state: 'invalid',
+            issue: 'limit 须为正整数' });
+        else if (items.length > payload.limit)
+          pushIssue(buckets, { state: 'invalid',
+            issue: `items 行数 ${items.length} 大于 limit=${payload.limit}，计数不对账` });
+      }
+      const ci161 = p2aCountIssue(payload.count, items.length, payload);
+      if (ci161) pushIssue(buckets, { state: 'invalid', issue: ci161 });
       items.forEach((r, i) => {
         if (!isObj(r) || !code6(r.code)) {
           pushIssue(buckets, { state: 'invalid',
@@ -438,8 +613,12 @@ function miscRow(spec, payload, ctx) {
             pushIssue(buckets, { state: 'undetermined',
               issue: `代码 ${r.code} 为裸 code 行（无 name/condition），证据未齐降级` });
         }
+        if (dateContract(buckets, r, ctx, `代码 ${r.code} `))
+          dated161 = true;
         const c = r.condition;
         if (c === undefined || c === null) return;
+        if (isObj(c) && dateContract(buckets, c, ctx,
+          `代码 ${r.code} condition `)) dated161 = true;
         conditioned++;
         if (!isObj(c) && typeof c !== 'string')
           pushIssue(buckets, { state: 'invalid',
@@ -450,9 +629,13 @@ function miscRow(spec, payload, ctx) {
               issue: `第${i + 1}行 condition.${k} 须大于0` });
       });
       const ev = { rowCount: items.length, codes, conditioned,
-        dated: ['generatedAt', 'observedAt', 'asOf']
-          .some(k => fin(payload[k])),
+        dated: dated161, tradeDay: p2aTradeDay(ctx),
+        limit: fin(payload.limit) ? payload.limit : null,
+        count: fin(payload.count) ? payload.count : null,
         unconditioned: items.length - conditioned };
+      if (!dated161)
+        (buckets.notes ??= []).push(
+          '无日期字段（dated=false）：关注名单不自证新鲜，单独不作候选日期佐证');
       return graded(spec, ev, buckets);
     }
     case 'FD101': { // 持仓行 code/qty/price（holdingsView 子键口径）
@@ -582,7 +765,25 @@ function miscRow(spec, payload, ctx) {
         return invalid(spec, ['focus 代码重复: ' + [...new Set(dup)].join(',')], { codes: v });
       const buckets = {};
       for (const c of v) pushIssue(buckets, p2aRosterIssue(c, null, ctx));
-      return graded(spec, { codes: v, dated: false }, buckets);
+      trustedDayIssue(buckets, ctx);
+      // 日期契约：payload/result/receiver 自带日期键一律裁决
+      const dated126 = [payload, payload?.result,
+        payload?.result?.receiver]
+        .reduce((acc, o) => dateContract(buckets, o, ctx, 'receiver ')
+          || acc, false);
+      // count 裁决：focusCount/count 出现须与 focus 行数相等
+      const recv = payload?.result?.receiver || {};
+      for (const k of ['focusCount', 'count']) {
+        if (recv[k] !== undefined && recv[k] !== null
+          && recv[k] !== v.length)
+          pushIssue(buckets, { state: 'invalid',
+            issue: `receiver.${k}=${recv[k]} 与 focus 行数 ${v.length} 不对账` });
+      }
+      if (!dated126)
+        (buckets.notes ??= []).push(
+          '无日期字段（dated=false）：focus 名单不自证新鲜，单独不作候选日期佐证');
+      return graded(spec, { codes: v, dated: dated126,
+        tradeDay: p2aTradeDay(ctx), rowCount: v.length }, buckets);
     }
     case 'FD158': { // windows 期限键（wire06 days/change/state）
       const rows = payload?.result?.rows;
