@@ -22,6 +22,10 @@ import {computePricePosition} from './muse-price-position.mjs';
 import {computeVolumeStructure} from './muse-volume-structure.mjs';
 import {computeGapStructure} from './muse-gap-structure.mjs';
 import {classifyDataTiers} from './muse-data-tiers.mjs';
+import {computePatterns6, patterns6Evidence} from './muse-patterns6.mjs';
+import {computeRadarOffline} from './muse-radar-offline.mjs';
+import {derivePaperPeakEquity} from './muse-paper-equity.mjs';
+import {recheckFourteen} from './muse-fourteen-recheck.mjs';
 
 const INPUTS = [
   'patterns', 'fourteen', 'rules36', 'pools', 'bars', 'ledgerA', 'ledgerB',
@@ -68,7 +72,12 @@ function ledgerSide(acct) {
     equity: finOrNull(acct.equity ?? acc.equity),
     marketValue: finOrNull(acct.marketValue ?? acc.marketValue),
     positions: Array.isArray(acc.positions) ? acc.positions
-      : Array.isArray(acct.positions) ? acct.positions : null
+      : Array.isArray(acct.positions) ? acct.positions : null,
+    // batch51: 双账净值历史原样透传供 paper-equity 逐日对账派生峰值
+    equityHistory: Array.isArray(acct.equityHistory) ? acct.equityHistory
+      : Array.isArray(acc.equityHistory) ? acc.equityHistory
+      : Array.isArray(acct.history) ? acct.history
+      : Array.isArray(acc.history) ? acc.history : null
   };
 }
 export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klinePeriod,
@@ -123,10 +132,20 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
       if (valid.length < klineRows.length) skipped.push(`bars-invalid:${klineRows.length - valid.length}根`);
     } else skipped.push('bars:all-invalid');
   }
-  let fourteen = null;
+  let fourteen = null, fourteenRecheck = null;
   if (analyzeCode !== code || !analyzePayload) skipped.push('fourteen:analyze-unqueried-or-code-mismatch');
   else {
+    // batch51: 十四离线复算门禁。结构身份缺陷(i重复/缺号/条数/代码/
+    // 交易日/status/name)整组不接,防 view ready 过报进证据链。
+    // expect 不传 today:周末 tradeDate 为上一
+    // 交易日不误杀,日期真实性由复算内部核对。
+    fourteenRecheck = recheckFourteen(analyzePayload, { code });
+    const structuralBlock = fourteenRecheck.issues.filter(s =>
+      !s.startsWith('item-'));
     const view = fourteenView(analyzePayload, { code });
+    if (structuralBlock.length) {
+      skipped.push(`fourteen:recheck-structural-${structuralBlock.join('|')}`);
+    } else
     if ((view.state === 'ready' || view.state === 'partial') && view.items.length) {
       fourteen = view.items.map(({ i, val, unknown, threshold, op, source, at, reason }) => ({
         code, id: `fourteen-${i}`,
@@ -135,7 +154,7 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
         value: unknown ? null : val,
         threshold, op, source, basis: reason || source
       }));
-      wired.push(`fourteen:${view.judged}/${view.total}可判(/api/analyze,${view.state})`);
+      wired.push(`fourteen:${view.judged}/${view.total}可判(/api/analyze,${view.state},复算${fourteenRecheck.status}判${fourteenRecheck.judged}/14${fourteenRecheck.viewOverclaims ? ',view过报已拦截' : ''})`);
     } else skipped.push(`fourteen:state-${view.state}`);
   }
 
@@ -181,7 +200,7 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
     } else skipped.push(`rules36:state-${view.state}`);
   }
 
-  let ledgerA = null, ledgerB = null, positions = null, account = null;
+  let ledgerA = null, ledgerB = null, positions = null, account = null, paperEquity = null;
   if (!paperPayload || !ledgerPayload) skipped.push('ledger:paper-unqueried-or-view-role');
   else {
     const views = paperView(paperPayload, ledgerPayload);
@@ -201,6 +220,12 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
         skipped.push('ledger:position-account-cross');
       } else {
         positions = (ready.positions || []).map(p => ({ ...p, accountId: ready.accountId }));
+        // batch51: 双账净值历史逐日对账派生 peakEquity,供 pipeline
+        // drawdown 判定;today 缺失/历史缺失如实 missing 不造峰值。
+        paperEquity = derivePaperPeakEquity(ledgerA, ledgerB, today);
+        if (paperEquity.status === 'ok')
+          wired.push(`paperEquity:峰值${paperEquity.peakEquity}@${paperEquity.peakDate}/当前回撤${paperEquity.drawdownPct.toFixed(2)}%(双账净值历史${paperEquity.points}点对账一致)`);
+        else skipped.push(`paperEquity:${paperEquity.status}`);
         // 不造 verified：canTrade 由 pipeline 如实判 unverified。
         account = { accountId: ready.accountId, availableCash: ready.availableCash };
         wired.push(`ledger:${ready.key}双账对账一致(/api/paper+/api/paper/ledger,持仓${positions.length}行)`);
@@ -356,8 +381,9 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
     }
   }
 
-  return { pools: poolCount ? pools : null, bars, fourteen, patterns,
-    rules36, ledgerA, ledgerB, positions, account, radar, notify,
+  return { pools: poolCount ? pools : null, bars, fourteen, fourteenRecheck, patterns,
+    rules36, ledgerA, ledgerB, positions, account, paperEquity,
+    peakEquity: paperEquity?.status === 'ok' ? paperEquity.peakEquity : null, radar, notify,
     reviewEvidence, review, declaredAccount, learning, riskLimits, wired, skipped };
 }
 
@@ -373,7 +399,7 @@ export function coreChainSummary(r) {
 }
 
 // batch44：已解析证据统一时效分层进卡片/策略证据链。
-function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,volumeStructure,gapStructure,bars},now,targetDay){
+function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,volumeStructure,gapStructure,bars,patterns6,radarOffline,fourteenRecheck,paperEquity},now,targetDay){
   const ev=[];
   if(raw?.date&&raw?.time)ev.push({id:'quote',granularity:'realtime',source:raw.source??'sina-free',kind:'native',date:raw.date,at:Date.parse(`${raw.date}T${raw.time}+08:00`)});
   if(book)ev.push({id:'book',granularity:'realtime',source:'tencent',kind:'native',date:book.date??raw?.date,at:book.at??null});
@@ -390,6 +416,10 @@ function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,tech
   if(volumeStructure?.status==='ok')ev.push({id:'volumeStructure',source:volumeStructure.source,kind:volumeStructure.kind,date:volumeStructure.date});
   if(gapStructure?.status==='ok')ev.push({id:'gapStructure',source:gapStructure.source,kind:gapStructure.kind,date:gapStructure.date});
   if(Array.isArray(bars)&&bars.length)ev.push({id:'bars',source:'tencent-daily',kind:'native',date:bars[bars.length-1]?.date});
+  if(patterns6?.status==='ok')ev.push({id:'patterns6',source:patterns6.source,kind:patterns6.kind,date:patterns6.date});
+  if(radarOffline?.status==='ok')ev.push({id:'radarOffline',granularity:radarOffline.minutePoints?'minute':'daily',source:radarOffline.source,kind:radarOffline.kind,date:radarOffline.date});
+  if(fourteenRecheck&&(fourteenRecheck.status==='ok'||fourteenRecheck.status==='partial'))ev.push({id:'fourteenRecheck',source:fourteenRecheck.source,kind:fourteenRecheck.kind,date:fourteenRecheck.tradeDate});
+  if(paperEquity?.status==='ok')ev.push({id:'paperEquity',source:paperEquity.source,kind:paperEquity.kind,date:paperEquity.currentDate});
   return classifyDataTiers(ev,now,targetDay);
 }
 export async function runCoreChain({
@@ -420,6 +450,9 @@ export async function runCoreChain({
   declaredAccount,
   learning,
   riskLimits,
+  fourteenRecheck,
+  paperEquity,
+  peakEquity,
   backupFetchImpl,
   seriesFetchImpl,
   fundFetchImpl,
@@ -562,6 +595,19 @@ export async function runCoreChain({
     if (staleGapStructure?.status === 'ok')
       wired = [...(wired || []), `gapStructure:20日上跳${staleGapStructure.gapUpCount20 ?? '样本不足'}次/下跳${staleGapStructure.gapDownCount20 ?? '样本不足'}次/最近跳空${staleGapStructure.lastGapPct?.toFixed(2) ?? '样本不足'}%(日线自行计算未复权,stale不进信号)`];
     else missingInputs.push('gapStructure');
+    // batch51: 六形态/雷达离线随 stale 暴露研究证据,裁决仍 blocked
+    const stalePatterns6 = bars && raw?.date
+      ? computePatterns6(bars, code, raw.date) : null;
+    if (stalePatterns6?.status === 'ok')
+      wired = [...(wired || []), `patterns6:六形态结构指标${stalePatterns6.patterns.filter(p => p.metrics).length}/6有指标(日线自行计算未复权,无spec判unknown,stale不进信号)`];
+    else missingInputs.push('patterns6');
+    const staleRadarOffline = (series?.length || bars?.length)
+      ? computeRadarOffline({code, series, bars, expectedDate: raw?.date, now,
+          limitUp: staleBackup?.metrics?.limitUp ?? null,
+          limitDown: staleBackup?.metrics?.limitDown ?? null}) : null;
+    if (staleRadarOffline?.status === 'ok')
+      wired = [...(wired || []), `radarOffline:离线研究事件${staleRadarOffline.events.length}条(${staleRadarOffline.events.map(e => e.type).join(',') || '无事件不冒充雷达正常'},分钟/日级不冒充实时,stale不进信号)`];
+    else missingInputs.push('radarOffline');
     const status = raw?.status || 'missing';
     const result = {
       status,
@@ -584,7 +630,12 @@ export async function runCoreChain({
       pricePosition: stalePricePosition,
       volumeStructure: staleVolumeStructure,
       gapStructure: staleGapStructure,
-      dataTiers: buildDataTiers({raw,book:staleBackup?.book,series,fundFlow:staleFund,sector:staleSector,index:staleIndex,fundamentals:staleFundamentals,technical:staleTechnical,oscillators:staleOscillators,volatility:staleVolatility,returns:staleReturns,pricePosition:stalePricePosition,volumeStructure:staleVolumeStructure,gapStructure:staleGapStructure,bars},now,raw?.date??targetDay),
+      patterns6: stalePatterns6,
+      radarOffline: staleRadarOffline,
+      fourteenRecheck: fourteenRecheck ?? null,
+      paperEquity: paperEquity ?? null,
+      peakEquity: peakEquity ?? (paperEquity?.status === 'ok' ? paperEquity.peakEquity : null),
+      dataTiers: buildDataTiers({raw,book:staleBackup?.book,series,fundFlow:staleFund,sector:staleSector,index:staleIndex,fundamentals:staleFundamentals,technical:staleTechnical,oscillators:staleOscillators,volatility:staleVolatility,returns:staleReturns,pricePosition:stalePricePosition,volumeStructure:staleVolumeStructure,gapStructure:staleGapStructure,bars,patterns6:stalePatterns6,radarOffline:staleRadarOffline,fourteenRecheck,paperEquity},now,raw?.date??targetDay),
       crossCheck: staleCross,
       quote: raw,
       missingInputs,
@@ -686,6 +737,34 @@ export async function runCoreChain({
   if (gapStructure?.status === 'ok')
     wired = [...(wired || []), `gapStructure:20日上跳${gapStructure.gapUpCount20 ?? '样本不足'}次/下跳${gapStructure.gapDownCount20 ?? '样本不足'}次/最近跳空${gapStructure.lastGapPct?.toFixed(2) ?? '样本不足'}%/最大上跳${gapStructure.maxGapUp20Pct?.toFixed(2) ?? '无'}%/最大下跳${gapStructure.maxGapDown20Pct?.toFixed(2) ?? '无'}%(日线自行计算未复权)`];
   else missingInputs.push('gapStructure');
+  // batch51: 六形态日线结构指标接证据链。无主工程 spec 一律
+  // value=null 判 unknown,不自创命中;与 matches 命中原因按 id
+  // 合并补齐六形态,不重复不覆盖命中原因。
+  const patterns6 = bars ? computePatterns6(bars, code, raw.date) : null;
+  if (patterns6?.status === 'ok') {
+    const have = new Set((patterns || []).map(p => p.id));
+    const extra = patterns6Evidence(patterns6).filter(e => !have.has(e.id));
+    if (extra.length) {
+      patterns = [...(patterns || []), ...extra];
+      const i = missingInputs.indexOf('patterns');
+      if (i >= 0) missingInputs.splice(i, 1);
+    }
+    wired = [...(wired || []), `patterns6:六形态结构指标${patterns6.patterns.filter(p => p.metrics).length}/6有指标(日线自行计算未复权,无spec判unknown不冒充命中)`];
+  } else missingInputs.push('patterns6');
+  // batch51: 雷达离线自算事件(分钟/日级研究证据,不进15秒雷达
+  // 阶段冒充实时;无事件不冒充雷达正常)
+  const radarOffline = (series?.length || bars?.length)
+    ? computeRadarOffline({code, series, bars, expectedDate: raw.date, now,
+        limitUp: metrics?.limitUp ?? null, limitDown: metrics?.limitDown ?? null})
+    : null;
+  if (radarOffline?.status === 'ok')
+    wired = [...(wired || []), `radarOffline:离线研究事件${radarOffline.events.length}条(${radarOffline.events.map(e => `${e.type}[${e.tier}]`).join(',') || '无事件不冒充雷达正常'})`];
+  else missingInputs.push('radarOffline');
+  if (fourteenRecheck) wired = [...(wired || []),
+    `fourteenRecheck:复算${fourteenRecheck.status}判${fourteenRecheck.judged}/14${fourteenRecheck.viewOverclaims ? '(view过报已拦截)' : ''}`];
+  const effPeakEquity = peakEquity ?? (paperEquity?.status === 'ok' ? paperEquity.peakEquity : null);
+  if (paperEquity?.status === 'ok')
+    wired = [...(wired || []), `paperEquity:峰值${paperEquity.peakEquity}@${paperEquity.peakDate}/当前回撤${paperEquity.drawdownPct.toFixed(2)}%(双账对账派生,进pipeline回撤判定)`];
   const at = Date.parse(`${raw.date}T${raw.time}+08:00`);
   const quotes = [{
     code,
@@ -749,7 +828,12 @@ export async function runCoreChain({
     returnsNative: returns?.status === 'ok' ? returns : null,
     pricePositionNative: pricePosition?.status === 'ok' ? pricePosition : null,
     volumeStructureNative: volumeStructure?.status === 'ok' ? volumeStructure : null,
-    gapStructureNative: gapStructure?.status === 'ok' ? gapStructure : null
+    gapStructureNative: gapStructure?.status === 'ok' ? gapStructure : null,
+    patterns6Native: patterns6?.status === 'ok' ? patterns6 : null,
+    radarOfflineNative: radarOffline?.status === 'ok' ? radarOffline : null,
+    fourteenRecheckNative: fourteenRecheck ?? null,
+    paperEquityNative: paperEquity?.status === 'ok' ? paperEquity : null,
+    peakEquity: effPeakEquity ?? undefined
   });
   const age = now - at;
   const result = {
@@ -782,7 +866,12 @@ export async function runCoreChain({
     pricePosition,
     volumeStructure,
     gapStructure,
-    dataTiers: buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,volumeStructure,gapStructure,bars},now,targetDay),
+    patterns6,
+    radarOffline,
+    fourteenRecheck: fourteenRecheck ?? null,
+    paperEquity: paperEquity ?? null,
+    peakEquity: effPeakEquity,
+    dataTiers: buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,volumeStructure,gapStructure,bars,patterns6,radarOffline,fourteenRecheck,paperEquity},now,targetDay),
     series: series ?? null,
     crossCheck,
     singleSource: !crossCheck.verified,

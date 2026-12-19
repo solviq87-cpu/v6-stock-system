@@ -91,7 +91,7 @@ export function runPipeline(input={},opts={}){
   const simulated=provenance==='simulated'||simulatedMarker({q:input?.quotes,e:[input?.patterns,input?.fourteen,input?.rules36],p:input?.pools,l:[input?.ledgerA,input?.ledgerB],r:input?.radar,b:input?.bars,pos:input?.positions,acct:input?.account,book:input?.book,trades:input?.trades,series:input?.series,primary:input?.primary,backup:input?.backup,order:input?.order,
     // batch26a H2：response/market/pool/sourcesMeta 模拟同样上限 candidate-simulated
     resp:input?.response,mkt:input?.market,pool:input?.pool,srcMeta:input?.sourcesMeta,
-    ntf:input?.notify,revEv:input?.reviewEvidence,revFeat:input?.reviewFeatures,sector:input?.sectorNative,fundamentals:input?.fundamentalsNative,technical:input?.technicalNative,oscillators:input?.oscillatorsNative,volatility:input?.volatilityNative,returns:input?.returnsNative,pricePosition:input?.pricePositionNative,volumeStructure:input?.volumeStructureNative,gapStructure:input?.gapStructureNative});
+    ntf:input?.notify,revEv:input?.reviewEvidence,revFeat:input?.reviewFeatures,sector:input?.sectorNative,fundamentals:input?.fundamentalsNative,technical:input?.technicalNative,oscillators:input?.oscillatorsNative,volatility:input?.volatilityNative,returns:input?.returnsNative,pricePosition:input?.pricePositionNative,volumeStructure:input?.volumeStructureNative,gapStructure:input?.gapStructureNative,patterns6:input?.patterns6Native,radarOffline:input?.radarOfflineNative,fourteenRecheck:input?.fourteenRecheckNative,paperEquity:input?.paperEquityNative});
 
   // ---- 0 入口守卫：输入/权限/跨日/时段/回包身份 ----
   {
@@ -262,6 +262,30 @@ export function runPipeline(input={},opts={}){
         ?{date:gs.date,bars:gs.bars,gapUpCount20:gs.gapUpCount20??null,gapDownCount20:gs.gapDownCount20??null,lastGapPct:gs.lastGapPct??null,maxGapUp20Pct:gs.maxGapUp20Pct??null,maxGapDown20Pct:gs.maxGapDown20Pct??null,kind:'calculated',source:gs.source,adjust:gs.adjust??null,code:gs.code}:null;
       if(gs&&!gapStructureNative)reasons.push('gap-structure-native-mismatch:跳空结构证据形状/日期/来源不符已隔离');
       if(gapStructureNative)trace.push('daily-bars-gap-structure:gapStructureNative');
+      // batch51 十线收口: 六形态/雷达离线/十四复算/双账峰值证据
+      // 接入。只认 calculated/recheck+本股+目标日形状,研究证据
+      // 不升级裁决;雷达离线事件不进15秒雷达阶段冒充实时。
+      const p6=input.patterns6Native;
+      const patterns6Native=(p6&&p6.status==='ok'&&p6.kind==='calculated'&&p6.source==='daily-bars-patterns6'&&p6.code===code&&p6.date===(input.targetDay??p6.date)&&Array.isArray(p6.patterns)&&p6.patterns.length===PATTERNS6.length&&p6.patterns.every((x,i)=>x&&x.name===PATTERNS6[i]&&(x.metrics===null||(typeof x.metrics==='object'&&!Array.isArray(x.metrics)&&Object.values(x.metrics).every(v=>v===null||typeof v==='boolean'||typeof v==='string'||fin(v))))))
+        ?{date:p6.date,bars:p6.bars??null,withMetrics:p6.patterns.filter(x=>x.metrics).length,kind:'calculated',source:p6.source,adjust:p6.adjust??null,code:p6.code}:null;
+      if(p6&&!patterns6Native)reasons.push('patterns6-native-mismatch:六形态证据形状/日期/来源不符已隔离');
+      if(patterns6Native)trace.push('daily-bars-patterns6:patterns6Native');
+      const ro=input.radarOfflineNative;
+      const radarOfflineNative=(ro&&ro.status==='ok'&&ro.kind==='calculated'&&ro.source==='radar-offline'&&ro.code===code&&ro.date===(input.targetDay??ro.date)&&Array.isArray(ro.events)&&ro.events.length<=32&&ro.events.every(e=>e&&e.code===code&&e.severity==='research'&&['minute','daily'].includes(e.tier)&&typeof e.type==='string'&&e.type&&fin(e.at)&&fin(e.valuePct)))
+        ?{date:ro.date,eventCount:ro.events.length,types:ro.events.map(e=>e.type),tiers:[...new Set(ro.events.map(e=>e.tier))],kind:'calculated',source:ro.source,code:ro.code,note:'research-only:not-realtime'}:null;
+      if(ro&&!radarOfflineNative)reasons.push('radar-offline-native-mismatch:雷达离线证据形状/日期/来源不符已隔离');
+      if(radarOfflineNative)trace.push('radar-offline:radarOfflineNative');
+      const fr=input.fourteenRecheckNative;
+      const fourteenRecheckNative=(fr&&fr.kind==='recheck'&&fr.source==='fourteen-offline-recheck'&&fr.code===code&&['ok','partial','invalid','missing','simulated'].includes(fr.status)&&fin(fr.total)&&fin(fr.judged)&&fin(fr.hit)&&fin(fr.miss)&&fin(fr.unknown)&&fr.hit+fr.miss===fr.judged&&fr.judged+fr.unknown===fr.total)
+        ?{status:fr.status,tradeDate:fr.tradeDate??null,total:fr.total,judged:fr.judged,hit:fr.hit,miss:fr.miss,unknown:fr.unknown,viewOverclaims:fr.viewOverclaims===true,kind:'recheck',source:fr.source,code:fr.code}:null;
+      if(fr&&!fourteenRecheckNative)reasons.push('fourteen-recheck-native-mismatch:十四复算证据形状/来源不符已隔离');
+      if(fourteenRecheckNative)trace.push('fourteen-offline-recheck:fourteenRecheckNative');
+      if(fourteenRecheckNative?.viewOverclaims)reasons.push('fourteen-view-overclaims:十四view过报,复算未全判');
+      const pe=input.paperEquityNative;
+      const paperEquityNative=(pe&&pe.status==='ok'&&pe.kind==='calculated'&&pe.source==='paper-dual-ledger-equity-history'&&fin(pe.peakEquity)&&pe.peakEquity>0&&fin(pe.currentEquity)&&pe.currentEquity>0&&pe.peakEquity>=pe.currentEquity-1e-9&&fin(pe.drawdownPct)&&pe.drawdownPct<=1e-9&&fin(pe.points)&&pe.points>=1&&(!fin(input.peakEquity)||Math.abs(input.peakEquity-pe.peakEquity)<0.005))
+        ?{accountId:pe.accountId??null,points:pe.points,peakEquity:pe.peakEquity,peakDate:pe.peakDate??null,currentEquity:pe.currentEquity,currentDate:pe.currentDate??null,drawdownPct:pe.drawdownPct,maxDrawdownPct:pe.maxDrawdownPct??null,kind:'calculated',source:pe.source}:null;
+      if(pe&&!paperEquityNative)reasons.push('paper-equity-native-mismatch:双账峰值证据形状/来源不符已隔离');
+      if(paperEquityNative)trace.push('paper-dual-ledger-equity-history:paperEquityNative');
       trace.push('takeover-03:mainFundFlow');
       const book=input.book?orderBook(input.book,now):null;
       if(book)trace.push('takeover-03:orderBook');
@@ -275,7 +299,7 @@ export function runPipeline(input={},opts={}){
       if(fused.kind==='estimated'&&(!simulated||fused.kindEstimated))reasons.push('quote-estimated:估算价不作原生信号依据');
       const hard=reasons.some(r=>r.startsWith('quote-missing')||r.startsWith('quote-stale')||r.includes('cross-stock'));
       stages.market=stage('market',hard?'blocked':(reasons.length?'degraded':'ok'),reasons,
-        {fused,newestAt,fresh,state,speed,fund,fundNative,sectorNative,indexNative,fundamentalsNative,technicalNative,oscillatorsNative,volatilityNative,returnsNative,pricePositionNative,volumeStructureNative,gapStructureNative,book,primaryPick,screened,droppedRejectedQuotes},trace);
+        {fused,newestAt,fresh,state,speed,fund,fundNative,sectorNative,indexNative,fundamentalsNative,technicalNative,oscillatorsNative,volatilityNative,returnsNative,pricePositionNative,volumeStructureNative,gapStructureNative,patterns6Native,radarOfflineNative,fourteenRecheckNative,paperEquityNative,book,primaryPick,screened,droppedRejectedQuotes},trace);
     }
     traceAll.push(...stages.market.trace);
   }

@@ -9,6 +9,7 @@ export const DATA_TIERS = Object.freeze(['realtime', 'minute', 'daily', 'undated
 const FORCED = Object.freeze({
   fundFlow: 'daily', fundamentals: 'daily', technical: 'daily', oscillators: 'daily', bars: 'daily',
   volatility: 'daily', returns: 'daily', pricePosition: 'daily', volumeStructure: 'daily', gapStructure: 'daily',
+  patterns6: 'daily', fourteenRecheck: 'daily', paperEquity: 'daily',
   sector: 'undated', series: 'minute'
 });
 const dateOk = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) &&

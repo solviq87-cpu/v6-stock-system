@@ -100,7 +100,9 @@ test('derive增量红方: pattern空白变体去重,日期only时点不判',()=>
   const items=Array.from({length:14},(_,k)=>({i:k+1,val:2,threshold:1,op:'>=',source:'ev',at:'2026-12-19'}));
   const f=deriveCoreInputs({code:'600000',analyzeCode:'600000',
     analyzePayload:{code:'600000',fourteenReview:{code:'600000',tradeDate:'2026-12-19',status:'available',items}}});
-  assert.equal(f.fourteen[0].time,null);
+  // batch51: name全缺为结构缺陷,复算门禁整组不接(原期望已收紧)
+  assert.equal(f.fourteen,null);
+  assert.ok(f.skipped.some(s=>s.startsWith('fourteen:recheck-structural')));
 });
 
 // 第十九轮增量：rules36/双账/雷达接真实回包形状（夹具构造，不冒充真实回包验收）
@@ -692,4 +694,71 @@ test('technical: pipeline伪造指标(负MA/高低倒挂/连涨超样本)隔离'
   assert.equal(mk(good).stages.market.detail.technicalNative.ma5,10.2);
   for(const bad of[{...good,ma5:-1},{...good,high20:9,low20:10},{...good,upStreak:99},{...good,volRatio5:-1}])
     assert.equal(mk(bad).stages.market.detail.technicalNative,null);
+});
+
+// batch51 十线收口: patterns6/radar-offline/paper-equity/fourteen-recheck 集成
+const bars120=(lastDate='2026-12-19')=>Array.from({length:120},(_,i)=>{
+  const d=new Date(Date.parse(lastDate+'T00:00:00Z')-(119-i)*86400000);
+  const c=10+Math.sin(i/9)*0.3+i*0.001;
+  return {code:'600000',date:d.toISOString().slice(0,10),open:c,high:c+0.1,
+    low:c-0.1,close:c,volume:1000+i};});
+test('batch51 derive: 十四i重复复算门禁整组不接,完整十四复算ok接通',()=>{
+  const dup=analyzeFixture();dup.fourteenReview.items[1].i=1;
+  const bad=deriveCoreInputs({code:'600000',analyzePayload:dup,analyzeCode:'600000'});
+  assert.equal(bad.fourteen,null);
+  assert.equal(bad.fourteenRecheck.viewOverclaims,true);
+  assert.ok(bad.skipped.some(s=>s.startsWith('fourteen:recheck-structural')));
+  const good=deriveCoreInputs({code:'600000',analyzePayload:analyzeFixture(),analyzeCode:'600000'});
+  assert.equal(good.fourteen.length,14);
+  assert.equal(good.fourteenRecheck.status,'ok');
+  assert.ok(good.wired.some(w=>w.includes('复算ok')));
+});
+test('batch51 derive: 双账净值历史派生peakEquity,冲突不造峰值',()=>{
+  const hist=[{date:'2026-12-17',equity:100},{date:'2026-12-18',equity:110},
+    {date:'2026-12-19',equity:100}];
+  const [p,l]=paperFixture();
+  p.paper.pool.equityHistory=hist;l.paper.pool.equityHistory=hist.map(x=>({...x}));
+  const d=deriveCoreInputs({code:'600000',paperPayload:p,ledgerPayload:l,today:'2026-12-19'});
+  assert.equal(d.paperEquity.status,'ok');assert.equal(d.peakEquity,110);
+  assert.ok(d.wired.some(w=>w.startsWith('paperEquity:峰值110')));
+  const [p2,l2]=paperFixture();
+  p2.paper.pool.equityHistory=hist;
+  l2.paper.pool.equityHistory=hist.map(x=>x.date==='2026-12-18'?{...x,equity:111}:x);
+  const bad=deriveCoreInputs({code:'600000',paperPayload:p2,ledgerPayload:l2,today:'2026-12-19'});
+  assert.equal(bad.paperEquity.status,'conflict');assert.equal(bad.peakEquity,null);
+});
+test('batch51 核心链: patterns6补齐六形态unknown+radar离线研究证据+分层',async()=>{
+  const r=await runCoreChain({...base,bars:bars120(),
+    patterns:[{code:'600000',id:'pattern-箱体突破',basis:'放量突破'}],
+    fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55'))});
+  assert.equal(r.patterns6.status,'ok');
+  assert.equal(r.radarOffline.status,'ok');
+  assert.ok(r.wired.some(w=>w.startsWith('patterns6:六形态')));
+  assert.ok(r.wired.some(w=>w.startsWith('radarOffline:离线研究事件')));
+  assert.equal(r.stages.evidence.detail.patterns.provided,6);
+  assert.equal(r.stages.evidence.detail.patterns.counts.hit,0); // 无spec不冒充命中
+  assert.ok(r.stages.market.detail.patterns6Native);
+  assert.ok(r.stages.market.detail.radarOfflineNative);
+  assert.ok(r.dataTiers.researchReady.includes('patterns6'));
+  assert.ok(!r.dataTiers.intradayReady.includes('patterns6'));
+  assert.ok(!r.dataTiers.intradayReady.includes('radarOffline'));
+  assert.notEqual(r.status,'candidate');
+});
+test('batch51 核心链: peakEquity进pipeline回撤判定,stale暴露形态雷达不进信号',async()=>{
+  const [p,l]=paperFixture();
+  const hist=[{date:'2026-12-17',equity:100},{date:'2026-12-18',equity:110},
+    {date:'2026-12-19',equity:100}];
+  p.paper.pool.equityHistory=hist;l.paper.pool.equityHistory=hist.map(x=>({...x}));
+  const d=deriveCoreInputs({code:'600000',paperPayload:p,ledgerPayload:l,today:'2026-12-19'});
+  const r=await runCoreChain({...base,ledgerA:d.ledgerA,ledgerB:d.ledgerB,
+    positions:d.positions,account:d.account,paperEquity:d.paperEquity,
+    peakEquity:d.peakEquity,riskLimits:{drawdownThresholdPct:5},
+    fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55'))});
+  assert.ok(r.stages.paper.detail.drawdown);
+  assert.ok(r.stages.paper.reasons.some(x=>x.startsWith('drawdown-stop')));
+  assert.ok(r.stages.market.detail.paperEquityNative);
+  const stale=await runCoreChain({...base,bars:bars120('2026-12-18'),
+    fetchImpl:async()=>resp(line('sh600000','2026-12-18','15:00:00'))});
+  assert.equal(stale.status,'stale');assert.equal(stale.candidate,false);
+  assert.equal(stale.patterns6.status,'ok');assert.equal(stale.radarOffline.status,'ok');
 });
