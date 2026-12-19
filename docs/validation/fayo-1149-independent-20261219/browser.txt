@@ -1,0 +1,36 @@
+Markup {"ed6a923e": {"bytes": 61123, "ids": 13, "styleBytes": 58478, "styleSha256": "8d40654ec94ebd00bd232709d5b7e2ae21b4c07036bf085c00ced52c87188a20", "scriptSrc": ["/nova/muse-charts.js", "/nova/muse-live.js"], "stylesheet": [], "buttons": 5, "navs": 2}, "cd2a4783": {"bytes": 89099, "ids": 52, "styleBytes": 3393, "styleSha256": "85aba1488c2b93df5853a6e2df05f4b8adeb152627ea4c773280e47f2cb91cb4", "scriptSrc": [], "stylesheet": [], "buttons": 17, "navs": 2}, "commonIds": [], "removedIds": ["bottomNav", "kFull", "main", "mask", "mobileAction", "navToggle", "searchInput", "searchOverlay", "searchResults", "sheet", "shell", "sideNav", "toast"], "addedIds": ["btn423", "btnCard", "btnCardAll", "btnCoreChain", "btnFlow", "btnRefresh", "btnSearch", "btnStock", "chart", "globalMeta", "identity", "in423Id", "in423Payload", "inCardId", "inCardPayload", "inCode", "inSearch", "metaKline", "metaMarket", "metaPools", "metaSearch", "metaStock", "out423", "outBasis", "outCard", "outChain", "outCoreChain", "outFlow", "outMarket", "outPoolRows", "outPools", "outSearch", "outStock", "pillDay", "pillMode", "pillRole", "sec423", "secClosure", "secCoreChain", "secKline", "secMarket", "secPools", "secStock", "selPeriod", "step1", "step1s", "step2", "step2s", "step3", "step3s", "step4", "step4s"]}
+Browser ed6a923e view 390 directory 40 errors [] calls [('GET', '/api/state')] geometry {"viewport": 390, "bodyScrollWidth": 390, "title": "绯曜 FAYO 行情联调", "topbar": false, "nativeSearch": true, "mobileNav": false, "candidateNav": false, "mainBackground": "rgb(3, 8, 22)", "mainText": "全局指挥中心", "headings": ["C06 个股详情"], "chartIds": []}
+Browser ed6a923e edit 1440 directory 40 errors [] calls [('GET', '/api/state')] geometry {"viewport": 1440, "bodyScrollWidth": 1440, "title": "绯曜 FAYO 行情联调", "topbar": false, "nativeSearch": true, "mobileNav": false, "candidateNav": false, "mainBackground": "rgb(3, 8, 22)", "mainText": "全局指挥中心", "headings": ["C06 个股详情"], "chartIds": []}
+Browser cd2a4783 view 390 directory 0 errors [] calls [('GET', '/api/state'), ('GET', '/api/quant-picks'), ('GET', '/api/auction-resonance'), ('GET', '/api/intraday-strong'), ('GET', '/api/v6/matches')] geometry {"viewport": 390, "bodyScrollWidth": 390, "title": "绯曜 FAYO · 正式入口 muse-live（未签收）", "topbar": false, "nativeSearch": false, "mobileNav": false, "candidateNav": true, "mainBackground": "rgb(3, 8, 22)", "mainText": "绯曜 FAYO · 正式入口", "headings": ["1 · 市场总览", "2 · 股票池（22 池）", "3 · 个股", "4 · K线与判断依据", "5 · 核心链（真实行情→融合→流水线裁决）", "逐项校验（三派发唯一真源定版）", "FD 逐卡契约校验（第三批闭环）"], "chartIds": ["chart"]}
+Browser cd2a4783 edit 1440 directory 0 errors [] calls [('GET', '/api/state'), ('GET', '/api/quant-picks'), ('GET', '/api/auction-resonance'), ('GET', '/api/intraday-strong'), ('GET', '/api/v6/matches'), ('GET', '/api/wash-trend'), ('GET', '/api/preseal'), ('GET', '/api/shortline')] geometry {"viewport": 1440, "bodyScrollWidth": 1440, "title": "绯曜 FAYO · 正式入口 muse-live（未签收）", "topbar": false, "nativeSearch": false, "mobileNav": false, "candidateNav": true, "mainBackground": "rgb(3, 8, 22)", "mainText": "绯曜 FAYO · 正式入口", "headings": ["1 · 市场总览", "2 · 股票池（22 池）", "3 · 个股", "4 · K线与判断依据", "5 · 核心链（真实行情→融合→流水线裁决）", "逐项校验（三派发唯一真源定版）", "FD 逐卡契约校验（第三批闭环）"], "chartIds": ["chart"]}
+viewport 320x568: 40 card rows, controlled horizontal table, navigation targets >=44px
+viewport 360x800: 40 card rows, controlled horizontal table, navigation targets >=44px
+viewport 375x812: 40 card rows, controlled horizontal table, navigation targets >=44px
+viewport 390x844: 40 card rows, controlled horizontal table, navigation targets >=44px
+viewport 402x874: 40 card rows, controlled horizontal table, navigation targets >=44px
+viewport 430x932: 40 card rows, controlled horizontal table, navigation targets >=44px
+viewport 768x1024: 40 card rows, controlled horizontal table, navigation targets >=44px
+viewport 1366x768: 40 card rows, controlled horizontal table, navigation targets >=44px
+viewport 1440x900: 40 card rows, controlled horizontal table, navigation targets >=44px
+view 390px: actual client role, invalid/empty evidence, invalid search row, search→detail, month and freshness
+edit 1440px: actual client role, invalid/empty evidence, invalid search row, search→detail, month and freshness
+390px: 401 deep link cleared without new stock request
+390px: delayed search and stock results cannot restore obsolete input or stock
+preview view 390px: 40 registry buttons and C06 actual route display, 235/235 FD audit rendered, 9 fixture GET routes
+preview edit 1440px: 40 registry buttons and C06 actual route display, 235/235 FD audit rendered, 22 fixture GET routes
+baseline 401 deep link calls [('GET', '/api/state', ''), ('GET', '/api/analyze', 'code=600000'), ('GET', '/api/kline', 'code=600000')]
+baseline candidate late search results '600000 旧数据 价=— 涨幅=—'
+baseline preview late search results '600000 旧数据 价=— 涨幅=—'
+baseline invalid quote/empty sticks step done step done
+baseline preview state error 完成：角色=—，池状态核验=系统精选:zeroHit,量化发现:zeroHit,竞价引力:zeroHit…，state池真实派生；量化/竞价/盘中/洗盘等主动路由未并发查询，手动查档 archiveOnly=1；缺档/未就绪不计0。
+fixed 401 deep link calls [('GET', '/api/state', '')]
+fixed candidate late search results ''
+fixed preview late search results ''
+fixed invalid quote/empty sticks step step
+fixed preview state error 市场来源查询失败：fixture unavailable。角色=—，池状态=系统精选:未取 /api/state、量化发现:未取数（手动查档 archiveOnly=1）、竞价引力:未取数（手动查档 archiveOnly=1）…；量化/竞价/盘中/洗盘等主动路由未并发查询，缺档/未就绪不计0。
+8d86162e 重新复现
+baseline 401 deep link calls [('GET', '/api/state', ''), ('GET', '/api/analyze', 'code=600000'), ('GET', '/api/kline', 'code=600000')]
+baseline candidate late search results '600000 旧数据 价=— 涨幅=—'
+baseline preview late search results '600000 旧数据 价=— 涨幅=—'
+baseline invalid quote/empty sticks step done step done
+baseline preview state error 完成：角色=—，池状态核验=系统精选:zeroHit,量化发现:zeroHit,竞价引力:zeroHit…，state池真实派生；量化/竞价/盘中/洗盘等主动路由未并发查询，手动查档 archiveOnly=1；缺档/未就绪不计0。

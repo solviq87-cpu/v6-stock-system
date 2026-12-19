@@ -1,0 +1,228 @@
+
+## full.log
+ok 7122 - actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP
+ok 9654 - 五类模型通过同一研究入口、筛选条件和成本账本完成比较 # SKIP 需要 requirements-models-optional.txt
+ok 10386 - 可选 lightgbm 对含负收益标签的固定数据产生确定性回归输出 # SKIP lightgbm 未安装；安装 tools/requirements-models-optional.txt 后运行
+ok 10388 - 可选 xgboost 对含负收益标签的固定数据产生确定性回归输出 # SKIP xgboost 未安装；安装 tools/requirements-models-optional.txt 后运行
+ok 10389 - day-grouped ranker requires comparable relevance within a day # SKIP optional LightGBM absent
+# tests 17093
+# suites 0
+# pass 17088
+# fail 0
+# cancelled 0
+# skipped 5
+# duration_ms 608166.968643
+
+## compat-final
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 2733.26901
+
+## check-final
+not ok 21 - 全仓无弱 ok 判定（ok!==false / ok===false 自写判定）
+  error: 'tianshu.html 仍有弱 ok 判定: if (json && json.ok === false && !allowOkFalse)'
+not ok 22 - 判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection
+  error: 'account-readout.mjs 未接判定真源'
+ok 2042 - LIVE 小量公开请求 # SKIP
+# tests 2313
+# suites 0
+# pass 2310
+# fail 2
+# cancelled 0
+# skipped 1
+# duration_ms 32876.141744
+
+## idpost
+# tests 140
+# suites 0
+# pass 140
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 2415.808865
+
+## logpost
+# tests 68
+# suites 0
+# pass 68
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 432.607915
+
+## final91
+# tests 239
+# suites 0
+# pass 239
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 21281.442158
+
+## ported91
+not ok 21 - 全仓无弱 ok 判定（ok!==false / ok===false 自写判定）
+  error: 'tianshu.html 仍有弱 ok 判定: if (json && json.ok === false && !allowOkFalse)'
+not ok 22 - 判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection
+  error: 'account-readout.mjs 未接判定真源'
+not ok 1133 - 七档5/15/30/60/日周月压力支撑突破站稳回踩汇总同族1票
+ok 2172 - LIVE 小量公开请求 # SKIP
+# tests 2475
+# suites 0
+# pass 2471
+# fail 3
+# cancelled 0
+# skipped 1
+# duration_ms 36462.290028
+
+## last91
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 1832.479744
+
+## kt-audit
+# tests 100
+# suites 0
+# pass 100
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 4279.244139
+
+## kt-audit91
+# tests 126
+# suites 0
+# pass 126
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 2936.56679
+
+## clean91
+not ok 21 - 全仓无弱 ok 判定（ok!==false / ok===false 自写判定）
+  error: 'tianshu.html 仍有弱 ok 判定: if (json && json.ok === false && !allowOkFalse)'
+not ok 22 - 判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection
+  error: 'account-readout.mjs 未接判定真源'
+ok 2175 - LIVE 小量公开请求 # SKIP
+# tests 2478
+# suites 0
+# pass 2475
+# fail 2
+# cancelled 0
+# skipped 1
+# duration_ms 36126.625499
+
+## pair-unfixed91
+not ok 1 - MD07 日期越界只拒绝该源，盘口数量畸形不污染报价
+not ok 2 - MD07、MD08 路由不能把无身份、同上游或无时钟的记录判为双源
+not ok 3 - MD04 单源慢读或异常只隔离该源，超时会中断取数器
+not ok 4 - MD11 存量异形键取最新值，迟到行不能回退缓存
+not ok 5 - MD10 失败重派后旧请求的重复回报不能代替备源完成分片
+not ok 6 - MD02、MD12 腾讯批量拒绝串股、重复和未请求行，坏片不吞正常片
+not ok 7 - 主力万元转元，非法分钟、伪来源、跨证券与不同累计口径不能互证
+not ok 8 - 任务14 七档拒绝畸形日期、同刻重复、错档、异股和非数字量
+not ok 9 - MD13、MD16、MD36 基础和重点观察不冒充即时单条确认，独立资金时标不借用现价
+not ok 10 - MD34–36 分钟仅发现，确认需要真实报价粒度，调用方不能延长15秒有效期
+not ok 11 - MD30 仅单条报价受15秒限制，分钟资金独立核未来、错日和未授权
+not ok 12 - 任务14 周/月未完末根仅观察，真实月内快照不计入结构计算
+not ok 13 - EV13 缺压力、样本不满20根和缺档都必须显示未判定
+not ok 14 - STR02 仅凭自报信号价的算术不能宣称已排除提示前涨幅
+not ok 15 - MD30 取数耗时计入判定并在跨午休、时钟回拨时关闭信号
+not ok 16 - MD16 收紧时效后，未采纳的无效新价不能替旧价续期
+not ok 17 - SYS02 无效日与不可表示时间戳不得抛错
+not ok 18 - EV02 重复/空白证据和多出的形态不得升级候选
+not ok 19 - Radar 同股同窗同刻冲突事件无新鲜票
+not ok 20 - SYS24 只认同股当日、非未来且无冲突的实收
+not ok 21 - STR12 异股、未来、窗口尚不可能成熟或特征越界时学习不晋级
+not ok 22 - 36.a 双账可卖为零不得按持仓卖出，别名冲突拒绝
+not ok 23 - STR06 买单金额、费用、日期、限价、双账版本均需一致
+not ok 24 - MD30/EV13 盘后固定价附加段与盘中分离，非交易段或串价仍拒绝
+not ok 25 - OUT03 只有编号与自报映射数，不能代表状态与证据均已核对
+not ok 26 - 会话、持仓单写、回读、重放与回调异常均经本地 HTTP 验证
+not ok 27 - SYS24 拒绝或错误响应即使带流水数组也不能成为成功历史
+# tests 27
+# suites 0
+# pass 0
+# fail 27
+# cancelled 0
+# skipped 0
+# duration_ms 972.513202
+
+## pair-audit
+ok 1 - MD07 日期越界只拒绝该源，盘口数量畸形不污染报价
+ok 2 - MD07、MD08 路由不能把无身份、同上游或无时钟的记录判为双源
+ok 3 - MD04 单源慢读或异常只隔离该源，超时会中断取数器
+ok 4 - MD11 存量异形键取最新值，迟到行不能回退缓存
+ok 5 - MD10 失败重派后旧请求的重复回报不能代替备源完成分片
+ok 6 - MD02、MD12 腾讯批量拒绝串股、重复和未请求行，坏片不吞正常片
+ok 7 - 主力万元转元，非法分钟、伪来源、跨证券与不同累计口径不能互证
+ok 8 - 任务14 七档拒绝畸形日期、同刻重复、错档、异股和非数字量
+ok 9 - MD13、MD16、MD36 基础和重点观察不冒充即时单条确认，独立资金时标不借用现价
+ok 10 - MD34–36 分钟仅发现，确认需要真实报价粒度，调用方不能延长15秒有效期
+ok 11 - MD30 仅单条报价受15秒限制，分钟资金独立核未来、错日和未授权
+ok 12 - 任务14 周/月未完末根仅观察，真实月内快照不计入结构计算
+ok 13 - EV13 缺压力、样本不满20根和缺档都必须显示未判定
+ok 14 - STR02 仅凭自报信号价的算术不能宣称已排除提示前涨幅
+ok 15 - MD30 取数耗时计入判定并在跨午休、时钟回拨时关闭信号
+ok 16 - MD16 收紧时效后，未采纳的无效新价不能替旧价续期
+ok 17 - SYS02 无效日与不可表示时间戳不得抛错
+ok 18 - EV02 重复/空白证据和多出的形态不得升级候选
+ok 19 - Radar 同股同窗同刻冲突事件无新鲜票
+ok 20 - SYS24 只认同股当日、非未来且无冲突的实收
+ok 21 - STR12 异股、未来、窗口尚不可能成熟或特征越界时学习不晋级
+ok 22 - 36.a 双账可卖为零不得按持仓卖出，别名冲突拒绝
+ok 23 - STR06 买单金额、费用、日期、限价、双账版本均需一致
+ok 24 - MD30/EV13 盘后固定价附加段与盘中分离，非交易段或串价仍拒绝
+ok 25 - OUT03 只有编号与自报映射数，不能代表状态与证据均已核对
+ok 26 - 会话、持仓单写、回读、重放与回调异常均经本地 HTTP 验证
+ok 27 - SYS24 拒绝或错误响应即使带流水数组也不能成为成功历史
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 2064.027163
+
+## pair-audit91
+ok 1 - MD07 日期越界只拒绝该源，盘口数量畸形不污染报价
+ok 2 - MD07、MD08 路由不能把无身份、同上游或无时钟的记录判为双源
+ok 3 - MD04 单源慢读或异常只隔离该源，超时会中断取数器
+ok 4 - MD11 存量异形键取最新值，迟到行不能回退缓存
+ok 5 - MD10 失败重派后旧请求的重复回报不能代替备源完成分片
+ok 6 - MD02、MD12 腾讯批量拒绝串股、重复和未请求行，坏片不吞正常片
+ok 7 - 主力万元转元，非法分钟、伪来源、跨证券与不同累计口径不能互证
+ok 8 - 任务14 七档拒绝畸形日期、同刻重复、错档、异股和非数字量
+ok 9 - MD13、MD16、MD36 基础和重点观察不冒充即时单条确认，独立资金时标不借用现价
+ok 10 - MD34–36 分钟仅发现，确认需要真实报价粒度，调用方不能延长15秒有效期
+ok 11 - MD30 仅单条报价受15秒限制，分钟资金独立核未来、错日和未授权
+ok 12 - 任务14 周/月未完末根仅观察，真实月内快照不计入结构计算
+ok 13 - EV13 缺压力、样本不满20根和缺档都必须显示未判定
+ok 14 - STR02 仅凭自报信号价的算术不能宣称已排除提示前涨幅
+ok 15 - MD30 取数耗时计入判定并在跨午休、时钟回拨时关闭信号
+ok 16 - MD16 收紧时效后，未采纳的无效新价不能替旧价续期
+ok 17 - SYS02 无效日与不可表示时间戳不得抛错
+ok 18 - EV02 重复/空白证据和多出的形态不得升级候选
+ok 19 - Radar 同股同窗同刻冲突事件无新鲜票
+ok 20 - SYS24 只认同股当日、非未来且无冲突的实收
+ok 21 - STR12 异股、未来、窗口尚不可能成熟或特征越界时学习不晋级
+ok 22 - 36.a 双账可卖为零不得按持仓卖出，别名冲突拒绝
+ok 23 - STR06 买单金额、费用、日期、限价、双账版本均需一致
+ok 24 - MD30/EV13 盘后固定价附加段与盘中分离，非交易段或串价仍拒绝
+ok 25 - OUT03 只有编号与自报映射数，不能代表状态与证据均已核对
+ok 26 - 会话、持仓单写、回读、重放与回调异常均经本地 HTTP 验证
+ok 27 - SYS24 拒绝或错误响应即使带流水数组也不能成为成功历史
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 1506.720655

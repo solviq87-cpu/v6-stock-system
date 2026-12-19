@@ -1,0 +1,38 @@
+{
+  "node": "v22.24.0",
+  "originalCommit": "4686ba0b54ed1e9e7a1647b6db1a4599064b8ec1",
+  "criterionAndStatusMatches": 1229,
+  "identifiedCount": 1229,
+  "unresolvedSignedCount": 0,
+  "identityStatus": "matched-supplied-rows",
+  "byLedger": {
+    "329": {
+      "full": 37,
+      "partial": 292,
+      "generic": 0,
+      "missing": 0,
+      "total": 329
+    },
+    "423": {
+      "full": 0,
+      "partial": 423,
+      "generic": 0,
+      "missing": 0,
+      "total": 423
+    },
+    "D24": {
+      "full": 0,
+      "partial": 0,
+      "generic": 0,
+      "missing": 24,
+      "total": 24
+    },
+    "signed453": {
+      "full": 0,
+      "partial": 0,
+      "generic": 0,
+      "missing": 453,
+      "total": 453
+    }
+  }
+}

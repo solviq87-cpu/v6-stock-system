@@ -1,0 +1,268 @@
+{
+  "meta": {
+    "5": {
+      "bytes": 26974,
+      "http": 200,
+      "sha256": "ebc6012d30945531887582ab142bc9ee1cd6405dad92ca858057d28258a44df2"
+    },
+    "15": {
+      "bytes": 27132,
+      "http": 200,
+      "sha256": "558b71ab5ac77c1a54adcb5398423998633bb00edc72a9d9a303751de55d1986"
+    },
+    "30": {
+      "bytes": 27179,
+      "http": 200,
+      "sha256": "5fb4b5d7055bf3862381c01593403f1bdf3572fcbc3d7433529bb42c3d313091"
+    },
+    "60": {
+      "bytes": 26888,
+      "http": 200,
+      "sha256": "ec05110530b28c7dfdf87db2bc31b9c6ae0e32cbea89f0e76b82596e1369f280"
+    },
+    "240": {
+      "bytes": 24634,
+      "http": 200,
+      "sha256": "3ef837070a1e4c2d79ab57d915a749b14916ca4f866d9e8f36aac86e8ac0aab6"
+    },
+    "1200": {
+      "bytes": 24752,
+      "http": 200,
+      "sha256": "3d15f48ccad978e10f6098f8c03405ea4ff58b63da83ec377f2ab43693e4b1ac"
+    },
+    "7200": {
+      "bytes": 25205,
+      "http": 200,
+      "sha256": "752be83a5ac47a5f7d00ffde96bdcd0bd7fe023074ee72ac85b223079af69f87"
+    },
+    "sn": {
+      "bytes": 279,
+      "http": 200,
+      "sha256": "be23ea6794af70438af8ed5351d94088f1e2318f9a7316a9d8972061d1ded19d"
+    },
+    "tx": {
+      "bytes": 524,
+      "http": 200,
+      "sha256": "4c360a4e7b1c578a86f7c0b295c57b7a7bcde26c58f12388eae1fb897680d6bb"
+    },
+    "minute": {
+      "bytes": 10361,
+      "http": 200,
+      "sha256": "19a0efa9a1187018dca36db9305ec426d7aed9522b6713c43839b001eba557a3"
+    },
+    "day": {
+      "bytes": 9063,
+      "http": 200,
+      "sha256": "d987302e9417afd942be783520547b508ff25ee2d30d039af457781cd2a2716f"
+    },
+    "fund": {
+      "bytes": 572,
+      "http": 200,
+      "sha256": "7afb956a84a31bd872e0a31f89122e413771053e218cecd2783bc3a56a27b297"
+    },
+    "flow": {
+      "bytes": 157,
+      "http": 502,
+      "sha256": "24fe03fdb26088bfff8b1363911c29c79a19614bca42cdcdb9fefdf52917aeb1"
+    }
+  },
+  "code": "600000",
+  "targetDay": "2026-12-19",
+  "isTradingDay": false,
+  "verdict": {
+    "status": "blocked",
+    "explain": "行情stale不进信号"
+  },
+  "status": "stale",
+  "quote": {
+    "status": "stale",
+    "kind": "native",
+    "code": "600000",
+    "name": "浦发银行",
+    "isIndex": false,
+    "open": 10.5,
+    "prevClose": 10.51,
+    "price": 10.41,
+    "high": 10.57,
+    "low": 10.36,
+    "volume": 49476486,
+    "amount": 516867852,
+    "date": "2026-12-18",
+    "time": "15:34:58"
+  },
+  "tencent": {
+    "status": "stale",
+    "kind": "native",
+    "code": "600000",
+    "price": 10.41,
+    "prevClose": 10.51,
+    "open": 10.5,
+    "high": 10.57,
+    "low": 10.36,
+    "date": "2026-12-18",
+    "time": "16:14:49",
+    "at": 1797581689000,
+    "book": {
+      "code": "600000",
+      "bids": [
+        {
+          "price": 10.4,
+          "vol": 1414
+        },
+        {
+          "price": 10.39,
+          "vol": 805
+        },
+        {
+          "price": 10.38,
+          "vol": 924
+        },
+        {
+          "price": 10.37,
+          "vol": 1715
+        },
+        {
+          "price": 10.36,
+          "vol": 2761
+        }
+      ],
+      "asks": [
+        {
+          "price": 10.41,
+          "vol": 2618
+        },
+        {
+          "price": 10.42,
+          "vol": 936
+        },
+        {
+          "price": 10.43,
+          "vol": 734
+        },
+        {
+          "price": 10.44,
+          "vol": 2239
+        },
+        {
+          "price": 10.45,
+          "vol": 1375
+        }
+      ],
+      "at": 1797581689000,
+      "source": "tencent-free"
+    },
+    "metrics": {
+      "volHands": 494765,
+      "amountWan": 51687,
+      "turnoverPct": 0.15,
+      "amplitudePct": 2,
+      "floatMktCapYi": 3467.14,
+      "totalMktCapYi": 3467.14,
+      "limitUp": 11.56,
+      "limitDown": 9.46,
+      "volumeRatio": 0.81,
+      "floatShares": 33305838300,
+      "kind": "native",
+      "source": "tencent-free",
+      "at": 1797581689000,
+      "checks": {
+        "turnoverOk": true,
+        "amplitudeOk": true
+      }
+    },
+    "source": "tencent-free"
+  },
+  "comparison": {
+    "state": "agree",
+    "verified": true,
+    "devPct": 0,
+    "sources": [
+      "sina-free",
+      "tencent-free"
+    ]
+  },
+  "series": {
+    "status": "ok",
+    "n": 242,
+    "afterHoursCount": 25,
+    "last": {
+      "code": "600000",
+      "price": 10.41,
+      "at": 1797577200000,
+      "vol": 494765
+    }
+  },
+  "dayBars": 120,
+  "scales": {
+    "5": {
+      "status": "ok",
+      "bars": 240,
+      "date": "2026-12-18",
+      "crossChecked": true,
+      "incompleteLast": false
+    },
+    "15": {
+      "status": "ok",
+      "bars": 240,
+      "date": "2026-12-18",
+      "crossChecked": true,
+      "incompleteLast": false
+    },
+    "30": {
+      "status": "ok",
+      "bars": 240,
+      "date": "2026-12-18",
+      "crossChecked": true,
+      "incompleteLast": false
+    },
+    "60": {
+      "status": "ok",
+      "bars": 240,
+      "date": "2026-12-18",
+      "crossChecked": true,
+      "incompleteLast": false
+    },
+    "240": {
+      "status": "ok",
+      "bars": 240,
+      "date": "2026-12-18",
+      "crossChecked": true,
+      "incompleteLast": false
+    },
+    "1200": {
+      "status": "ok",
+      "bars": 240,
+      "date": "2026-12-18",
+      "crossChecked": true,
+      "incompleteLast": false
+    },
+    "7200": {
+      "status": "ok",
+      "bars": 240,
+      "date": "2026-12-18",
+      "crossChecked": true,
+      "incompleteLast": true
+    }
+  },
+  "usable": [
+    5,
+    15,
+    30,
+    60,
+    240,
+    1200,
+    7200
+  ],
+  "monthlyThrough": "2026-11-30 15:00:00",
+  "fund": "ok",
+  "flow": "missing",
+  "points": 0,
+  "wired": [
+    "series:分时242点(腾讯1分钟)",
+    "bars:120根日线(腾讯未复权,末根2026-12-18)",
+    "multiTimeframe:七档可用7/7(5分钟/15分钟/30分钟/60分钟/日K/周K/月K)趋势对齐3/7突破档0结构票0(同族只计1票,辅助证据不进形态/十四/36计票,池/雷达仅辅助不造入池/事件,新浪复权未核实,stale不进信号)",
+    "fundFlow:主力净25520048元/占比4.94%(新浪厂商计算=超大+大,stale不进信号)",
+    "technical:MA2010.42/偏离-0.08%/量比50.81/连涨0日(日线自行计算未复权,stale不进信号)",
+    "oscillators:RSI1452.8/MACD柱-0.035/K64.0 D57.4 J77.3(日线自行计算未复权,stale不进信号)"
+  ]
+}
