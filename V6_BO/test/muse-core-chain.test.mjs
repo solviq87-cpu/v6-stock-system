@@ -486,3 +486,48 @@ test('fundFlow口径: vendor-calculated/r1派生/raw保留/分页URL',async()=>{
   const r2=await fetchSinaFundFlow('sh600000',{fetchImpl:f,expectedDate:'2026-12-18',expectedClose:10.41});
   assert.match(seen,/page=1&num=2/);assert.ok(r2.fetchedAt>0);
 });
+
+// 第二十七轮：大盘指数新浪三指数原生
+import {parseSinaIndexes,fetchSinaIndexes} from '../public/nova/muse-index-quote.mjs';
+const idxLine=(key,name,prev,price,date='2026-12-19')=>{
+  const f=[name,prev,prev,price,Math.max(prev,price),Math.min(prev,price),0,0,1000,2000,
+    ...Array(20).fill(0),date,'15:00:03','00'];
+  return `var hq_str_${key}="${f.join(',')}";`;};
+const idxText=(date='2026-12-19')=>[idxLine('sh000001','上证指数',3600,3636,date),
+  idxLine('sz399001','深证成指',10800,10746,date),
+  idxLine('sz399006','创业板指',2366,2338,date)].join('\n');
+test('index: 真实形状解析+涨跌幅复算+同日ok异日stale',()=>{
+  const r=parseSinaIndexes(idxText(),'2026-12-19');
+  assert.equal(r.status,'ok');assert.equal(r.indexes.length,3);
+  assert.ok(Math.abs(r.indexes[0].changePct-1)<1e-9);
+  assert.equal(r.indexes[0].changePctKind,'calculated');
+  assert.equal(parseSinaIndexes(idxText('2026-12-18'),'2026-12-19').status,'stale');
+});
+test('index: 名称错位/重复行/缺指数/高低矛盾整组不报ok',()=>{
+  assert.equal(parseSinaIndexes(idxText().replace('上证指数','深证成指'),'2026-12-19').status,'invalid');
+  assert.equal(parseSinaIndexes(idxText()+'\n'+idxLine('sh000001','上证指数',3600,3636),'2026-12-19').status,'invalid');
+  assert.equal(parseSinaIndexes(idxLine('sh000001','上证指数',3600,3636),'2026-12-19').status,'invalid');
+  assert.equal(parseSinaIndexes(idxText().replace(',3636,',',9999,'),'2026-12-19').status,'invalid');
+  assert.equal(parseSinaIndexes('','2026-12-19').status,'missing');
+});
+test('index: 无注入missing不假执行,核心链接入wired且pipeline证据同日',async()=>{
+  assert.equal((await fetchSinaIndexes({})).status,'missing');
+  const gbk=Buffer.from('dmFyIGhxX3N0cl9zaDAwMDAwMT0iyc/WpNa4yv0sMzYwMCwzNjAwLDM2MzYsMzYzNiwzNjAwLDAsMCwxMDAwLDIwMDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDIwMjYtMTItMTksMTU6MDA6MDMsMDAiOwp2YXIgaHFfc3RyX3N6Mzk5MDAxPSLJ7taks8nWuCwxMDgwMCwxMDgwMCwxMDc0NiwxMDgwMCwxMDc0NiwwLDAsMTAwMCwyMDAwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwyMDI2LTEyLTE5LDE1OjAwOjAzLDAwIjsKdmFyIGhxX3N0cl9zejM5OTAwNj0itLTStbDl1rgsMjM2NiwyMzY2LDIzMzgsMjM2NiwyMzM4LDAsMCwxMDAwLDIwMDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDIwMjYtMTItMTksMTU6MDA6MDMsMDAiOw==','base64'); // GBK字节夹具(中文名UTF-8会被GBK解码错位)
+  const ix=async()=>({ok:true,arrayBuffer:async()=>gbk.buffer.slice(gbk.byteOffset,gbk.byteOffset+gbk.byteLength)});
+  const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),indexFetchImpl:ix});
+  assert.equal(r.index.status,'ok');assert.ok(!r.missingInputs.includes('index'));
+  assert.ok(r.wired.some(w=>w.startsWith('index:上证指数+1.00%')));
+  assert.equal(r.stages.market.detail.indexNative.indexes.length,3);
+  assert.equal(r.stages.market.detail.indexNative.date,'2026-12-19');
+  const r2=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55'))});
+  assert.ok(r2.missingInputs.includes('index'));
+});
+test('index红方: 科学计数/尾随垃圾/非法日期/负量额整组invalid,未来时刻不升级',async()=>{
+  for(const bad of [idxText().replace(',3636,',',1e309,'),idxText().replace(',3636,',',3636xyz,'),
+    idxText('2026-02-31'),idxText().replace(',1000,2000,',',-1,2000,')])
+    assert.equal(parseSinaIndexes(bad,'2026-12-19').status,'invalid');
+  const gbk=Buffer.from('dmFyIGhxX3N0cl9zaDAwMDAwMT0iyc/WpNa4yv0sMzYwMCwzNjAwLDM2MzYsMzYzNiwzNjAwLDAsMCwxMDAwLDIwMDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDIwMjYtMTItMTksMjM6NTk6NTksMDAiOwp2YXIgaHFfc3RyX3N6Mzk5MDAxPSLJ7taks8nWuCwxMDgwMCwxMDgwMCwxMDc0NiwxMDgwMCwxMDc0NiwwLDAsMTAwMCwyMDAwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDIwMjYtMTItMTksMjM6NTk6NTksMDAiOwp2YXIgaHFfc3RyX3N6Mzk5MDA2PSLStLTStbDl1rgsMjM2NiwyMzY2LDIzMzgsMjM2NiwyMzM4LDAsMCwxMDAwLDIwMDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDIwMjYtMTItMTksMjM6NTk6NTksMDAiOw==','base64');
+  const ix=async()=>({ok:true,arrayBuffer:async()=>gbk.buffer.slice(gbk.byteOffset,gbk.byteOffset+gbk.byteLength)});
+  const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),indexFetchImpl:ix});
+  assert.notEqual(r.status,'candidate'); // 指数证据不升级裁决
+});

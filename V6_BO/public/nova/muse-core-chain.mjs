@@ -11,6 +11,7 @@ import {holdingsView} from './muse-wiring-batch15.mjs';
 import {fetchTencentMinute} from './muse-minute-series.mjs';
 import {fetchSinaFundFlow} from './muse-fund-flow.mjs';
 import {fetchSinaIndustryBoards} from './muse-sector-board.mjs';
+import {fetchSinaIndexes} from './muse-index-quote.mjs';
 
 const INPUTS = [
   'patterns', 'fourteen', 'rules36', 'pools', 'bars', 'ledgerA', 'ledgerB',
@@ -392,7 +393,8 @@ export async function runCoreChain({
   backupFetchImpl,
   seriesFetchImpl,
   fundFetchImpl,
-  sectorFetchImpl
+  sectorFetchImpl,
+  indexFetchImpl
 }) {
   const values = {
     patterns, fourteen, rules36, pools, bars, ledgerA, ledgerB, positions,
@@ -459,6 +461,14 @@ export async function runCoreChain({
         wired = [...(wired || []), `sector:行业${staleSector.boardCount}涨${staleSector.up}/跌${staleSector.down}领涨${staleSector.top.name}${staleSector.top.changePct.toFixed(2)}%(新浪原生,无时点不进信号)`];
       else missingInputs.push('sector');
     } else missingInputs.push('sector');
+    // 第二十七轮：大盘指数随 stale 暴露供核对（同旧日期才展示，裁决仍 blocked）
+    let staleIndex = null;
+    if (indexFetchImpl) {
+      staleIndex = await fetchSinaIndexes({fetchImpl: indexFetchImpl, expectedDate: raw?.date ?? targetDay});
+      if (staleIndex.status === 'ok')
+        wired = [...(wired || []), `index:${staleIndex.indexes.map(i=>`${i.name}${i.changePct>=0?'+':''}${i.changePct.toFixed(2)}%`).join('/')}(新浪原生,${staleIndex.date}不进信号)`];
+      else missingInputs.push('index');
+    } else missingInputs.push('index');
     const status = raw?.status || 'missing';
     const result = {
       status,
@@ -471,6 +481,7 @@ export async function runCoreChain({
       series: series ?? null,
       fundFlow: staleFund,
       sector: staleSector,
+      index: staleIndex,
       crossCheck: staleCross,
       quote: raw,
       missingInputs,
@@ -523,6 +534,15 @@ export async function runCoreChain({
       wired = [...(wired || []), `sector:行业${sector.boardCount}涨${sector.up}/跌${sector.down}领涨${sector.top.name}${sector.top.changePct.toFixed(2)}%领跌${sector.bottom.name}${sector.bottom.changePct.toFixed(2)}%(新浪原生,无时点)`];
     else missingInputs.push('sector');
   } else missingInputs.push('sector');
+  // 第二十七轮：大盘指数环境接新浪三指数原生（此前零真实来源）。
+  // 同日才进 pipeline 证据，不升级裁决。
+  let index = null;
+  if (indexFetchImpl) {
+    index = await fetchSinaIndexes({fetchImpl: indexFetchImpl, expectedDate: raw.date});
+    if (index.status === 'ok')
+      wired = [...(wired || []), `index:${index.indexes.map(i=>`${i.name}${i.changePct>=0?'+':''}${i.changePct.toFixed(2)}%`).join('/')}(新浪原生)`];
+    else missingInputs.push('index');
+  } else missingInputs.push('index');
   const at = Date.parse(`${raw.date}T${raw.time}+08:00`);
   const quotes = [{
     code,
@@ -577,7 +597,8 @@ export async function runCoreChain({
     maxConcentrationPct: riskLimits?.maxConcentrationPct ?? undefined,
     drawdownThresholdPct: riskLimits?.drawdownThresholdPct ?? undefined,
     fundFlowNative: fundFlow?.status === 'ok' ? fundFlow : null,
-    sectorNative: sector?.status === 'ok' ? sector : null
+    sectorNative: sector?.status === 'ok' ? sector : null,
+    indexNative: index?.status === 'ok' ? index : null
   });
   const age = now - at;
   const result = {
@@ -600,6 +621,7 @@ export async function runCoreChain({
     metrics,
     fundFlow,
     sector,
+    index,
     series: series ?? null,
     crossCheck,
     singleSource: !crossCheck.verified,

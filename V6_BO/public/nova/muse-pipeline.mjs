@@ -189,6 +189,14 @@ export function runPipeline(input={},opts={}){
         ?{boardCount:sb.boardCount,up:sb.up??null,down:sb.down??null,top:sb.top,bottom:sb.bottom,kind:'native',source:sb.source,date:null}:null;
       if(sb&&!sectorNative)reasons.push('sector-native-mismatch:板块异动证据形状/来源不符已隔离');
       if(sectorNative){trace.push('sina-industry:sectorNative');reasons.push('sector-undated:板块回包无日期,不作当日信号依据');}
+      // 第二十七轮：大盘指数原生证据（新浪三指数）。只认 native+
+      // sina-index+三指数齐全+同日(targetDay)，异日/异源隔离，
+      // 只作市场环境证据不升级裁决。
+      const ix=input.indexNative;
+      const indexNative=(ix&&ix.status==='ok'&&ix.kind==='native'&&ix.source==='sina-index'&&ix.date===(input.targetDay??ix.date)&&Array.isArray(ix.indexes)&&ix.indexes.length===3&&ix.indexes.every(i=>i&&i.date===ix.date&&fin(i.price)&&i.price>0&&fin(i.changePct)))
+        ?{date:ix.date,indexes:ix.indexes.map(i=>({key:i.key,name:i.name,price:i.price,changePct:i.changePct,time:i.time})),kind:'native',source:ix.source}:null;
+      if(ix&&!indexNative)reasons.push('index-native-mismatch:大盘指数证据形状/日期/来源不符已隔离');
+      if(indexNative)trace.push('sina-index:indexNative');
       trace.push('takeover-03:mainFundFlow');
       const book=input.book?orderBook(input.book,now):null;
       if(book)trace.push('takeover-03:orderBook');
@@ -202,7 +210,7 @@ export function runPipeline(input={},opts={}){
       if(fused.kind==='estimated'&&(!simulated||fused.kindEstimated))reasons.push('quote-estimated:估算价不作原生信号依据');
       const hard=reasons.some(r=>r.startsWith('quote-missing')||r.startsWith('quote-stale')||r.includes('cross-stock'));
       stages.market=stage('market',hard?'blocked':(reasons.length?'degraded':'ok'),reasons,
-        {fused,newestAt,fresh,state,speed,fund,fundNative,sectorNative,book,primaryPick,screened,droppedRejectedQuotes},trace);
+        {fused,newestAt,fresh,state,speed,fund,fundNative,sectorNative,indexNative,book,primaryPick,screened,droppedRejectedQuotes},trace);
     }
     traceAll.push(...stages.market.trace);
   }
