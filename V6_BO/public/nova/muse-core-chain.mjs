@@ -429,6 +429,7 @@ export async function runCoreChain({
       candidate: false,
       singleSource: !staleCross?.verified,
       backup: staleBackup,
+      book: staleBackup?.book ?? null,
       crossCheck: staleCross,
       quote: raw,
       missingInputs,
@@ -449,6 +450,12 @@ export async function runCoreChain({
   const crossCheck = failover ? { state: 'backup-only-failover', verified: false, from: raw.failoverFrom }
     : crossCheckQuotes(raw, backupRaw);
   if (!crossCheck.verified) missingInputs.push('single-source-no-backup');
+  // 第二十二轮：五档盘口接 pipeline（此前 orderBook 零调用者）。
+  // 盘口只来自腾讯回包同刻字段，畸形整组 null 如实缺失；
+  // 新鲜度/交叉由 pipeline orderBook 判定，不在此升级。
+  const book = (failover ? raw.book : backupRaw?.book) ?? null;
+  if (book && book.code === code) wired = [...(wired || []), 'book:五档盘口(腾讯同刻字段)'];
+  else missingInputs.push('book');
   const at = Date.parse(`${raw.date}T${raw.time}+08:00`);
   const quotes = [{
     code,
@@ -479,6 +486,7 @@ export async function runCoreChain({
     },
     backup: backupRaw?.status === 'ok' ? { code, price: backupRaw.price, quoteAt: backupRaw.at, source: 'tencent' } : null,
     series,
+    book: book && book.code === code ? book : null,
     pools,
     bars,
     patterns,
@@ -515,6 +523,7 @@ export async function runCoreChain({
     },
     fused,
     backup: backupRaw,
+    book,
     crossCheck,
     singleSource: !crossCheck.verified,
     quoteAgeMs: age,

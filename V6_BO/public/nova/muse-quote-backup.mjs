@@ -24,14 +24,26 @@ export function parseTencentQuote(text, expectedKey, expectedDate) {
   if (!isDate(date) || !/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(time))
     return { status: 'invalid', note: 'timestamp-invalid' };
   const at = Date.parse(`${date}T${time}+08:00`);
+  // 第二十二轮：五档盘口（2026-12-19 隔离实测 sh600000 字段核对：
+  // 9/11/13/15/17 买价、10/12/14/16/18 买量、19/21/23/25/27 卖价、
+  // 20/22/24/26/28 卖量，量单位手）。任一档畸形整组 book=null，
+  // 不静默过滤冒充完整盘口；交叉/零量由 pipeline orderBook 判定。
+  const levels = (ps, vs) => ps.map((pi, i) => {
+    const price = num(pi), vol = num(vs[i]);
+    return price > 0 && vol != null && vol >= 0 ? { price, vol } : null;
+  });
+  const bids = levels([9, 11, 13, 15, 17], [10, 12, 14, 16, 18]);
+  const asks = levels([19, 21, 23, 25, 27], [20, 22, 24, 26, 28]);
+  const book = [...bids, ...asks].includes(null)
+    ? null : { code: p[2], bids, asks, at, source: 'tencent-free' };
   const inconsistent = !(price > 0) || !(prevClose > 0) || !(open > 0) ||
     (high != null && low != null && high < low) ||
     (price > 0 && high > 0 && low > 0 && (price > high || price < low)) ||
     at > Date.now() + 5 * 60000;
   if (inconsistent) return { status: 'invalid', note: 'fields-inconsistent', date, time };
   if (expectedDate && isDate(expectedDate) && date !== expectedDate)
-    return { status: 'stale', kind: 'native', price, prevClose, open, high, low, date, time, at, source: 'tencent-free' };
-  return { status: 'ok', kind: 'native', price, prevClose, open, high, low, date, time, at, source: 'tencent-free' };
+    return { status: 'stale', kind: 'native', price, prevClose, open, high, low, date, time, at, book, source: 'tencent-free' };
+  return { status: 'ok', kind: 'native', price, prevClose, open, high, low, date, time, at, book, source: 'tencent-free' };
 }
 
 export async function fetchTencentQuote(key, { fetchImpl, timeoutMs = 8000, expectedDate } = {}) {

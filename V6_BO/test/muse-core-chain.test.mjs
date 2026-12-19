@@ -317,3 +317,28 @@ test('核心链红方: 主源stale备份当日ok故障切换,标failover单源�
   assert.equal(r.singleSource,true);assert.ok(r.missingInputs.includes('single-source-no-backup'));
   assert.notEqual(r.status,'candidate');
 });
+
+// 第二十二轮增量：五档盘口（腾讯同刻字段，夹具构造）
+const tencentBookLine=()=>{const p=Array(35).fill('0');p[0]='1';p[1]='PF';p[2]='600000';p[3]='10.10';p[4]='9.90';p[5]='10.00';
+  [10.09,10.08,10.07,10.06,10.05].forEach((v,i)=>{p[9+i*2]=String(v);p[10+i*2]=String(100+i);});
+  [10.11,10.12,10.13,10.14,10.15].forEach((v,i)=>{p[19+i*2]=String(v);p[20+i*2]=String(200+i);});
+  p[30]='20261219095955';p[33]='10.20';p[34]='9.80';return `v_sh600000="${p.join('~')}";`;};
+test('盘口: 五档解析同刻,任一档畸形整组null不静默过滤',()=>{
+  const q=parseTencentQuote(tencentBookLine(),'sh600000','2026-12-19');
+  assert.equal(q.book.bids.length,5);assert.equal(q.book.asks[0].price,10.11);
+  assert.equal(q.book.at,q.at);assert.equal(q.book.code,'600000');
+  const bad=parseTencentQuote(tencentBookLine().replace('10.07',''),'sh600000','2026-12-19');
+  assert.equal(bad.book,null);
+  const zeroVol=parseTencentQuote(tencentBookLine().replace('~100~','~0~'),'sh600000','2026-12-19');
+  assert.equal(zeroVol.book.bids[0].vol,0); // 零量保留,由pipeline过滤判
+});
+test('核心链: 盘口进pipeline且wired标注,无盘口missing如实',async()=>{
+  const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),
+    backupFetchImpl:async()=>resp(tencentBookLine())});
+  assert.equal(r.book.bids.length,5);assert.ok(!r.missingInputs.includes('book'));
+  assert.match(r.summary,/五档盘口/);
+  assert.ok(r.stages.market.detail.book.value!=null); // orderBook真判定
+  const r2=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),
+    backupFetchImpl:async()=>resp(tencentLine())});
+  assert.equal(r2.book,null);assert.ok(r2.missingInputs.includes('book'));
+});
