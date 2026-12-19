@@ -194,9 +194,10 @@ test('拒绝载荷不提取；非子集编号不冒充覆盖；复用入口走 c
     { route: '/api/research/capabilities', capacity: 10, used: 3, unit: 'GB' });
   assert.equal(fn102.state, 'ready');
   assert.equal(fn102.extractor, true);
-  // 等真实回包组如实报 awaiting，不冒充 ready
+  // D组规格提取器已接：空载荷逐字段missing，不冒充ready
   const c21 = extractM09Reused('C21', {});
-  assert.equal(c21.state, 'awaiting-real-payload');
+  assert.equal(c21.state, 'missing');
+  assert.equal(c21.extractor, true);
   assert.equal(extractM09Reused('C22', READY.C22), null);
 });
 

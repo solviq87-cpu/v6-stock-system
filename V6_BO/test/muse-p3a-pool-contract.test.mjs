@@ -348,3 +348,31 @@ test('POOL35-14 未知/回读失败/在途后换键拦截apply恒1,原键恢复'
       assert.equal(store.stats.applyCount, 1);
     }
   });
+
+// 模块16原反例：非空items但ran/judged非true不得response-ok，
+// ack↔回读ran/judged不一致须mismatch，invalid ack不落仓不消耗键。
+test('POOL35-15 未跑未判定带旧行假成功封死+ran/judged绑定', () => {
+  for (const route of POOL35_ROUTES) {
+    const ack = makePoolSnapshot(route, '20261219');
+    for (const mut of [{ ran: false }, { judged: false },
+        { ran: undefined }, { judged: 'true' }]) {
+      const back = { ...structuredClone(ack), ...mut };
+      assert.equal(validatePoolForRoute(route, back, '20261219').state,
+        'invalid', route + JSON.stringify(mut));
+      const id = POOL35_IDS.find((x) => POOL_CASES[x].route === route);
+      const bind = verifyPoolReadback(id, { tradeDay: '20261219' },
+        ack, back);
+      assert.equal(bind.ok, false, route);
+      assert.notEqual(bind.state, 'response-ok', route);
+    }
+  }
+  const store = createPoolContractStore((route, body) => {
+    const snap = makePoolSnapshot(route, body.tradeDay, { ran: false });
+    return { ack: snap, readback: snap };
+  });
+  assert.equal(store.post('/api/quant-picks', { tradeDay: '20261219' },
+    'pool-ran-key-01', 'u1').state, 'invalid');
+  assert.equal(store.stats.applyCount, 0);
+  assert.equal(store.get('/api/quant-picks', '20261219', 'u1',
+    'pool-ran-key-01'), null);
+});

@@ -51,7 +51,8 @@ test('medium21 all dispatch to real extractors, ok sample ready', () => {
     assert.notEqual(empty.state, 'ready', id);
   }
   assert.deepEqual(M.p1aRemaining(), { total: 116, wired: 116,
-    extractorWired: 53, codeCompleteAwaitingIntegration: 94,
+    extractorWired: 116, dedicatedExtractorWired: 53,
+    specExtractorWired: 63, codeCompleteAwaitingIntegration: 94,
     extractionRemaining: 0, blockedBackendOrExternal: 22,
     complexExtractionWired: 22, sourceOrExternalBlocked: 22,
     realPayloadUnverified: 116, formallyAcceptedNew: 0 });

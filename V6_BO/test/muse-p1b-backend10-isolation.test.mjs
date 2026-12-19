@@ -6,8 +6,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { P1B_BACKEND10_IDS, P1B_BACKEND10_ROUTES,
-  P1B_BACKEND10_OWNER_NULL_GAP,
-  p1bBackend10Contract, createP1bBackend10 }
+  P1B_BACKEND10_OWNER_NULL_GAP, P1B_BACKEND10_SUPPLY_CONTRACT,
+  p1bBackend10Contract, createP1bBackend10,
+  dispatchBackend10Supply }
   from '../public/nova/muse-p1b-backend10-isolation.mjs';
 import { dispatchTruthFor }
   from '../public/nova/muse-dispatch-truth.mjs';
@@ -484,4 +485,192 @@ test('身份层级：session-role 非私密可走、R10 恒须 account、pct 缺
   assert.equal(be.dispatch('R01',
     { code: '600000', day: '2026-12-18' },
     { sessionRole: 'view', role: 'edit' }).ok, false);
+});
+
+// ── 326 路11/C2b：执行供数翻译逐条 ok/如实拒绝 + 缺陷回归 ──
+test('缺陷回归：空注册表/空队列不假绿、被拒入队不污染状态', () => {
+  const be = make();
+  // handler 状态查询契约不变；空供数降 missing 在供数层（下测）
+  assert.equal(dispatchBackend10Supply(be, 'R02', {}, OWNER, {})
+    .state, 'missing', '空雷达注册表供数不报复用正常');
+  assert.equal(dispatchBackend10Supply(be, 'R03', {}, OWNER, {})
+    .state, 'missing', '从未入队供数不报扫描正常');
+  be.dispatch('R03', { action: 'enqueue', day: '2026-12-18',
+    roster: ['600000', '600001'], codes: ['600000'] }, OWNER);
+  assert.equal(be.dispatch('R03', { action: 'enqueue',
+    day: '2026-12-21', roster: ['000001'], codes: ['999999'] },
+    OWNER).ok, false);
+  const after = be.dispatch('R03', {}, OWNER);
+  assert.equal(after.ok, true);
+  assert.equal(after.computed.day, '2026-12-18', '被拒入队不清队');
+  assert.equal(after.computed.rosterCount, 2, '被拒入队不换分母');
+  assert.equal(be.dispatch('R03', { action: 'enqueue',
+    day: '2026-12-18', roster: ['600000', '600002'],
+    codes: ['600002'] }, OWNER).ok, false, '同日换名册分母拒绝');
+  // 参数域：负价/未来报价/未来或模拟事件/数字证据 id
+  assert.equal(be.dispatch('R01', { action: 'seed-origin',
+    code: '600000', day: '2026-12-18', price: -5, quoteAt: clock },
+    OWNER).ok, false);
+  assert.equal(be.dispatch('R01', { action: 'seed-origin',
+    code: '600000', day: '2026-12-18', price: 5,
+    quoteAt: clock + 3_600_000 }, OWNER).ok, false, '未来报价拒绝');
+  assert.equal(be.dispatch('R02', { action: 'seed-origin', event: {
+    id: 'ev-future', code: '600000', type: 'x',
+    at: clock + 3_600_000 } }, OWNER).ok, false);
+  assert.equal(be.dispatch('R02', { action: 'seed-origin', event: {
+    id: 'ev-sim', code: '600000', type: 'x', at: clock,
+    simulated: true } }, OWNER).ok, false, '模拟事件不入原雷达');
+  assert.equal(be.dispatch('R10', { action: 'put', evidenceId: 123,
+    visibility: 'private', data: {} }, OWNER).ok, false);
+  // R11 拒绝信封带 sampleId 不算集成
+  const rej = make({ radarBackend: { endpoint: '/x',
+    handler: () => ({ ok: false, error: 'down', sampleId: 's1' }) } });
+  assert.equal(rej.dispatch('R11',
+    { endpoint: '/x', request: {} }, OWNER).ok, false);
+  // SYS50 tests 计数不守恒（passed=0/total=5）判 defect 不判 reuse
+  const mods = Array.from({ length: 12 }, (_, i) => ({
+    module: String(i + 1).padStart(2, '0'), history: 'h',
+    originImpl: 'o', callPath: 'c',
+    tests: { total: 5, passed: 0, failed: 0 } }));
+  assert.equal(be.dispatch('SYS50', { modules: mods }, OWNER)
+    .computed.byVerdict.defect, 12);
+});
+
+test('缺陷回归：R16 账本去重/冲突、unknown 共振未定', () => {
+  const be = make({ strategies: [
+    ...sixStrategies([true, false, false, false, false]),
+    { id: 'strat-6' }] });
+  const run = be.dispatch('R13', { code: '600000',
+    day: '2026-12-18', input: {} }, OWNER);
+  assert.equal(run.state, 'partial');
+  const row = { action: 'ingest-outcome', code: '600001',
+    day: '2026-12-17', hitCount: 1, outcomePct: 1 };
+  assert.equal(be.dispatch('R16', row, OWNER).ok, true);
+  const dup = be.dispatch('R16', row, OWNER);
+  assert.equal(dup.computed.duplicate, true, '同行重复不双计');
+  assert.equal(dup.computed.ledgerRows, 1);
+  assert.equal(be.dispatch('R16',
+    { ...row, outcomePct: 9 }, OWNER).ok, false, '同股同日冲突拒绝');
+  be.dispatch('R16', { action: 'ingest-outcome', code: '600002',
+    day: '2026-12-17', hitCount: 2, outcomePct: 4 }, OWNER);
+  const und = be.dispatch('R16',
+    { runId: run.computed.runId, claimedResonance: false }, OWNER);
+  assert.equal(und.state, 'partial', 'unknown 可翻转共振时未定');
+  assert.equal(und.computed.resonance, null);
+});
+
+test('供数翻译 10/10：全供给逐条执行 ok（合成，隔离不计真实）', () => {
+  const be = make({ radarBackend: {
+    endpoint: '/api/opportunity-radar/receiver',
+    handler: req => ({ sampleId: 'orig-1', echo: req.q }) } });
+  const table = {
+    '/api/state': { marketClock: { day: '2026-12-18' },
+      opportunityRadar: { items: [
+        { id: 'ev1', code: '600000', type: 'breakout', at: clock },
+        { code: '600001', type: 'x', at: clock }] } },
+    '/api/quant-picks': { items: [{ code: '600000',
+      currentCardObservation: { quote: { price: 10.5, at: clock,
+        tradeDay: '2026-12-18' } } }] },
+    '/api/v6/matches': { totalStocks: 2, totalScanned: 2,
+      items: [{ code: '600000' }] },
+    '/api/kline': { code: '600000',
+      rows: [{ day: '2026-12-18', close: 10.5 }] },
+  };
+  const opts = { roster: ['600000', '600001'],
+    targetCode: '600000', targetDay: '2026-12-18',
+    request: { q: 1 }, claimedSampleId: 'orig-1',
+    outcomeRows: [
+      { code: '600001', day: '2026-12-17', hitCount: 1, outcomePct: 1 },
+      { code: '600002', day: '2026-12-17', hitCount: 3, outcomePct: 4 }],
+    modules: Array.from({ length: 12 }, (_, i) => ({
+      module: String(i + 1).padStart(2, '0'), history: 'h',
+      originImpl: 'o', callPath: 'c',
+      tests: { total: 5, passed: 5, failed: 0 } })) };
+  // R10 证据由宿主 account 供数（路由表不供私密证据）
+  assert.equal(be.dispatch('R10', { action: 'put', evidenceId: 'e1',
+    visibility: 'private', data: { note: 'x' } }, OWNER).ok, true);
+  const got = {};
+  for (const id of P1B_BACKEND10_IDS) {
+    if (id === 'R16') continue; // 须先 R13 得 runId
+    got[id] = dispatchBackend10Supply(be, id, table, OWNER, opts);
+  }
+  got.R16 = dispatchBackend10Supply(be, 'R16', table, OWNER,
+    { ...opts, runId: got.R13.computed.runId });
+  for (const id of P1B_BACKEND10_IDS) {
+    assert.equal(got[id].ok, true, `${id}: ${got[id].reason ?? ''}`);
+    assert.equal(got[id].executed, true, id);
+    assert.equal(got[id].countsAsReal, false, id);
+    assert.equal(got[id].formallyAcceptedNew, 0, id);
+    assert.ok(P1B_BACKEND10_SUPPLY_CONTRACT[id], id);
+  }
+  assert.equal(got.R01.supply.seeded, 1);
+  assert.equal(got.R02.supply.seeded, 1);
+  assert.equal(got.R02.supply.skipped, 1, '无 id 事件跳过计数');
+  assert.equal(got.R16.computed.resonance, true);
+  assert.equal(got.R16.supply.ingested, 2);
+  assert.equal(got.SYS50.computed.byVerdict.reuse, 12);
+  assert.equal(got.R10.computed.sealedCount, 1,
+    '私密证据封存、公开投影不泄漏才算隔离执行');
+});
+
+test('供数翻译如实拒绝：空表/manual/拒绝信封/串股/角色逐条', () => {
+  // 空路由表+空 config：10 条无一假绿
+  const bare = createP1bBackend10({ now });
+  for (const id of P1B_BACKEND10_IDS) {
+    const r = dispatchBackend10Supply(bare, id, {}, OWNER, {});
+    assert.equal(r.ok, false, `${id} 空供数不得 ok`);
+    assert.ok(['missing', 'rejected', 'partial'].includes(r.state),
+      `${id} ${r.state}`);
+  }
+  // manual 粘贴不 seed：R01/R02/R03 全 missing 且 seeded=0
+  const be = make();
+  const table = {
+    '/api/state': { marketClock: { day: '2026-12-18' },
+      opportunityRadar: { items: [
+        { id: 'ev1', code: '600000', type: 'x', at: clock }] } },
+    '/api/quant-picks': { items: [{ code: '600000',
+      currentCardObservation: { quote: { price: 10.5, at: clock,
+        tradeDay: '2026-12-18' } } }] },
+    '/api/v6/matches': { items: [{ code: '600000' }] },
+  };
+  for (const id of ['R01', 'R02', 'R03']) {
+    const r = dispatchBackend10Supply(be, id, table, OWNER,
+      { supplySource: 'manual', roster: ['600000'] });
+    assert.equal(r.ok, false, id);
+    assert.equal(r.supply.seeded, 0, id);
+  }
+  // 拒绝信封整路零供数
+  const rejTable = { '/api/state': { ok: false, error: 'down',
+    opportunityRadar: { items: [
+      { id: 'ev1', code: '600000', type: 'x', at: clock }] } } };
+  const rr = dispatchBackend10Supply(make(), 'R02', rejTable, OWNER, {});
+  assert.equal(rr.ok, false);
+  assert.deepEqual(rr.supply.rejectedRoutes, ['/api/state']);
+  assert.equal(rr.supply.seeded, 0);
+  // kline 串股整组拒绝
+  const kr = dispatchBackend10Supply(make(), 'R13',
+    { '/api/kline': { code: '000001', rows: [{ close: 1 }] } },
+    OWNER, { targetCode: '600000', targetDay: '2026-12-18' });
+  assert.equal(kr.ok, false);
+  assert.match(kr.supply.note, /串股/);
+  // session-role 走 R10 拒绝；view 供 R16 账本被拒不入账
+  const sr = dispatchBackend10Supply(make(), 'R10', {},
+    { sessionRole: 'edit', role: 'edit' }, {});
+  assert.equal(sr.ok, false, 'R10 恒须 account');
+  const vb = make();
+  const run = vb.dispatch('R13', { code: '600000',
+    day: '2026-12-18', input: {} }, OWNER);
+  const vr = dispatchBackend10Supply(vb, 'R16', {}, VIEW,
+    { runId: run.computed.runId, outcomeRows: [
+      { code: '600001', day: '2026-12-17', hitCount: 1, outcomePct: 1 },
+      { code: '600002', day: '2026-12-17', hitCount: 3, outcomePct: 4 }] });
+  assert.equal(vr.ok, false);
+  assert.equal(vr.supply.ingested, 0, 'view 不入账');
+  // 非路由表/无实例/范围外零执行
+  assert.equal(dispatchBackend10Supply(be, 'R01',
+    { code: '600000' }, OWNER, {}).executed, false);
+  assert.equal(dispatchBackend10Supply(null, 'R01', {}, OWNER, {})
+    .executed, false);
+  assert.equal(dispatchBackend10Supply(be, 'R21', {}, OWNER, {})
+    .state, 'out-of-scope');
 });

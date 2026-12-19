@@ -253,16 +253,30 @@ test('后端：research16逐 handler 校验（交集复算/K线物理域/阶段�
   assert.equal(call(be, 'FN114', { stages: ['market', 'pool'] }).error,
     'stage-order-invalid');
   assert.equal(call(be, 'FN114', { stages: ['market', 'scan'] })
-    .result.complete, false);
+    .result.stagesComplete, false);
   assert.equal(call(be, 'FN106', { cash: 1, marketValue: 2, equity: 9 })
     .error, 'equity-mismatch');
   for (const id of ['FN095', 'FN096', 'FN099'])
     assert.equal(call(be, id, { datasetId: 'd',
       window: { from: '2026-01-01', to: '2026-06-30' } }).state,
       'executed-isolated', id);
-  for (const id of ['FN103', 'FN104', 'FN111', 'FN116', 'FN117', 'FN090',
-    'FN115'])
-    assert.equal(call(be, id, { rows: [{ a: 1 }] }).result.rowCount, 1, id);
+  // 326 波次 12 路：逐 handler 行校验，任意对象行不再通用放行
+  const rowOk = { FN103: [{ code: '600000', pct: 1 }],
+    FN104: [{ code: '600000', equity: 100 }],
+    FN111: [{ regime: 'range', from: '2026-01-01' }],
+    FN116: [{ code: '600000', tradeDate: '2026-06-30' }],
+    FN117: [{ code: '600000', qty: 100 }],
+    FN090: [{ code: '600000', rule: 'r1' }],
+    FN115: [{ system: 'native', score: 1 },
+      { system: 'reference', score: 2 }] };
+  for (const [id, rows] of Object.entries(rowOk)) {
+    assert.equal(call(be, id, { rows }).result.rowCount, rows.length, id);
+    assert.equal(call(be, id, { rows: [{ a: 1 }] }).error,
+      `rows-invalid:${id}`, id);
+  }
+  assert.equal(call(be, 'FN115',
+    { rows: [{ system: 'native', score: 1 }] }).error,
+    'comparison-systems-required');
   assert.equal(call(be, 'FN103', { rows: [] }).error, 'rows-required');
   assert.equal(call(be, 'FN109', { cash: 1, marketValue: 2, equity: 3 })
     .result.storage, 'disk-isolated');

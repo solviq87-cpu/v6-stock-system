@@ -76,7 +76,7 @@ function supplyC1() {
     { id: 'x1', returnPct: 5 }, { id: 'x2', returnPct: -3 }] });
   S.executeC31({ key: 'cache1', content: { rows: [1, 2, 3] },
     confirmed: true, at: AT });
-  S.previewC39({ at: AT });
+  S.previewC39({ config: { watch: ['600000'] }, at: AT });
   S.saveC39({ config: { watch: ['600000'] }, at: AT + 1000 });
   S.deliverC39({ receiptId: 'rcpt1', at: AT + 2000 });
   S.archiveC26({ code: '600000', provider: 'archive-src', at: AT,
@@ -224,7 +224,7 @@ test('C1:C22取消≠停止/C31未确认不写/C39预览≠送达/C26写不执�
     confirmed: true, at: AT }).readbackOk, true);
   assert.equal(S.readC31('k').state, 'produced');
 
-  S.previewC39({ at: AT });
+  S.previewC39({ config: { watch: ['600000'] }, at: AT });
   assert.equal(S.deliverC39({ receiptId: 'r1', at: AT }).state,
     'undetermined'); // 预览未保存不冒充送达
   assert.equal(S.readC39().payload.deliveredClaimed, false);
@@ -409,4 +409,140 @@ test('26条汇总:供数齐备=候选待外部,未供数=非候选,不自报转�
   assert.equal(empty.notCandidate.length, 26);
   assert.equal(LEDGER26_IDS.length, 26);
   assert.equal(new Set(LEDGER26_IDS).size, 26);
+});
+
+// wave08(08路 C1 17):原反例回归——假候选/伪造步序/模拟标记剥除/
+// 未来账本/分母膨胀/旧摘要/同股双计数。
+test('wave08 C1:直用ledger7绕供数层指纹未登记,报告不成候选', () => {
+  const S = createP1aSupplyLedger();
+  S.ledger7.recordEV10({ day: DAY, inputCodes: ['600000'],
+    keptCodes: ['600000'], invalidatedCodes: [] });
+  const d = S.dispatchLedger7('EV10', { day: DAY });
+  assert.equal(d.state, 'ready'); // 提取可达
+  assert.equal(d.denominator.state, 'not-registered'); // 指纹未验
+  const item = ledger26Report({ c1: { EV10: d } })
+    .items.find(i => i.id === 'EV10');
+  assert.equal(item.denominatorVerified, false);
+  assert.equal(item.candidate, 'not-candidate');
+  // 经供数层落账则随附 verified 指纹且成候选(合成只到候选)
+  const S2 = createP1aSupplyLedger();
+  S2.recordLedger7('EV10', { day: DAY, inputCodes: ['600000'],
+    keptCodes: ['600000'], invalidatedCodes: [] });
+  const d2 = S2.dispatchLedger7('EV10', { day: DAY });
+  assert.equal(d2.denominator.state, 'verified');
+  assert.equal(ledger26Report({ c1: { EV10: d2 } })
+    .items.find(i => i.id === 'EV10').candidate,
+    'candidate-pending-external');
+  // 最小伪造结果不成候选(缺闭环证据)
+  assert.equal(ledger26Report({ c1: { C37: { state: 'produced',
+    denominator: { state: 'verified' } } } })
+    .items.find(i => i.id === 'C37').candidate, 'not-candidate');
+});
+
+test('wave08 C1:C39未预览保存不伪造preview步;送达回执不覆盖', () => {
+  const S = createP1aSupplyLedger();
+  assert.equal(S.saveC39({ config: { a: 1 }, at: AT }).state,
+    'undetermined');
+  assert.equal(S.readC39().state, 'undetermined');
+  S.previewC39({ config: { a: 1 }, at: AT });
+  assert.equal(S.saveC39({ config: { a: 1 }, at: AT + 1 }).state,
+    'recorded');
+  assert.equal(S.deliverC39({ receiptId: 'r1', at: AT + 2 }).state,
+    'recorded');
+  assert.equal(S.deliverC39({ receiptId: 'r1', at: AT + 3 })
+    .idempotent, true);
+  assert.equal(S.deliverC39({ receiptId: 'r2', at: AT + 4 }).state,
+    'undetermined');
+  assert.equal(S.readC39().payload.deliveryReceiptId, 'r1');
+  assert.equal(S.readC39().state, 'produced');
+});
+
+test('wave08 C1:行级模拟标记/未来账本/同股双计数拒绝', () => {
+  const S = createP1aSupplyLedger();
+  const c37 = { decisionId: 'd', batchId: 'b', version: 'v',
+    day: DAY, at: AT };
+  assert.equal(S.recordC37({ ...c37, rows: [{ code: '600000',
+    outcome: 'selected', arrived: true, simulated: true }] }).state,
+    'undetermined');
+  assert.equal(S.recordC37({ ...c37, day: '2099-01-01', rows:
+    [{ code: '600000', outcome: 'selected', arrived: true }] }).state,
+    'undetermined');
+  assert.equal(S.recordC37({ ...c37, rows: [
+    { id: '1', code: '600000', outcome: 'selected', arrived: true },
+    { id: '2', code: '600000', outcome: 'rejected', arrived: false }] })
+    .state, 'undetermined');
+  assert.equal(S.recordR20({ at: AT, rows: [{ id: 'a',
+    strategyId: 's', returnPct: 1, day: '2099-01-01' }] }).state,
+    'undetermined');
+  assert.equal(S.archiveC26({ code: '600000', provider: 'p', at: AT,
+    rows: [{ id: 'k1', day: '2099-01-01', close: 10 }] }).state,
+    'undetermined');
+  assert.equal(S.archiveC26({ code: '600000', provider: 'p', at: AT,
+    rows: [{ id: 'k1', day: DAY, close: -5 }] }).state,
+    'undetermined');
+  assert.equal(S.recordReview12({ day: DAY, planDay: '2026-12-22',
+    planSource: 'p', at: AT, noWatch: true,
+    rows: [{ code: '600000', watch: true }] }).state, 'undetermined');
+  assert.equal(S.recordLedger7('EV10', { day: DAY, simulated: true,
+    inputCodes: ['600000'], keptCodes: ['600000'],
+    invalidatedCodes: [] }).state, 'undetermined');
+});
+
+test('wave08 C1:R14重放分母不膨胀/C31二次写指纹随新摘要/C22时序', () => {
+  const S = createP1aSupplyLedger();
+  const inp = { runId: 'r1', startedAt: AT,
+    lines: [{ at: AT, level: 'info', text: 'a' }] };
+  const first = S.recordLedger7('R14', inp);
+  const replay = S.recordLedger7('R14', inp);
+  assert.equal(replay.denominator.manifest.rowCount,
+    first.denominator.manifest.rowCount);
+  assert.equal(replay.denominator.duplicateCount, 0);
+  assert.equal(replay.denominator.revision,
+    first.denominator.revision);
+
+  S.executeC31({ key: 'k', content: { a: 1 }, confirmed: true, at: AT });
+  const h1 = S.readC31('k').denominator.fingerprints.contentHash;
+  S.executeC31({ key: 'k', content: { a: 2 }, confirmed: true,
+    at: AT + 1 });
+  const r = S.readC31('k');
+  assert.equal(r.state, 'produced');
+  assert.notEqual(r.denominator.fingerprints.contentHash, h1);
+  assert.equal(r.denominator.denominator, 2); // 两次写入两行
+
+  S.startC22({ taskId: 'bt', at: AT });
+  assert.equal(S.stoppedC22({ taskId: 'bt', status: 'stopped',
+    stoppedAt: AT - 1 }).state, 'undetermined');
+  assert.equal(S.resultC22({ taskId: 'bt', at: AT - 1,
+    rows: [{ id: 'x1' }] }).state, 'undetermined');
+});
+
+test('wave08b C1:C39预览绑配置/送达不串配置;opts不覆盖落账day', () => {
+  const S = createP1aSupplyLedger();
+  // 无配置预览、预览A保存B 均不形成步序证据
+  assert.equal(S.previewC39({ at: AT }).state, 'undetermined');
+  S.previewC39({ config: { watch: ['600000'] }, at: AT });
+  assert.equal(S.saveC39({ config: { watch: ['000001'] }, at: AT + 1 })
+    .state, 'undetermined');
+  assert.equal(S.saveC39({ config: { watch: ['600000'] }, at: AT + 2 })
+    .state, 'recorded');
+  assert.equal(S.deliverC39({ receiptId: 'r1', at: AT + 3 }).state,
+    'recorded');
+  assert.equal(S.readC39().payload.deliveredClaimed, true);
+  // 变更配置后旧回执不冒充新配置送达,新回执可登记
+  S.previewC39({ config: { watch: ['300750'] }, at: AT + 4 });
+  assert.equal(S.saveC39({ config: { watch: ['300750'] }, at: AT + 5 })
+    .state, 'recorded');
+  assert.equal(S.readC39().payload.deliveredClaimed, false);
+  assert.equal(S.readC39().payload.deliveryReceiptId, null);
+  assert.equal(S.deliverC39({ receiptId: 'r2', at: AT + 6 }).state,
+    'recorded');
+  assert.equal(S.readC39().payload.deliveryReceiptId, 'r2');
+  assert.equal(S.readC39().state, 'produced');
+  // opts.day 不得覆盖落账日上下文
+  const T = createP1aSupplyLedger();
+  T.recordC37({ decisionId: 'd1', batchId: 'b1', version: 'v1',
+    day: DAY, at: AT, rows: [
+      { code: '600000', outcome: 'selected', arrived: true }] });
+  assert.equal(T.readC37('b1', { day: '2099-01-01' }).state,
+    'produced');
 });

@@ -218,3 +218,52 @@ test('判定真源：拒绝信封行不入供数', () => {
     ok: false });
   assert.equal(r.status, 'rejected'); assert.equal(r.usable, false);
 });
+
+test('02供数切换:腾讯批量抛错切新浪补缺,行标failover不冒充主源', async () => {
+  const s = createMarketSupply({ now: () => NOW, sleep: async () => {},
+    fetchImpl: async url => {
+      if (String(url).includes('gtimg')) throw new Error('tencent-down');
+      if (String(url).includes('hq.sinajs.cn')) return textRes(sinaText());
+      throw new Error('unexpected'); } });
+  const r = await s.quoteBatch(['sh600519'], { targetDay: '2026-12-18' });
+  assert.equal(r.status, 'ok'); assert.equal(r.received, 1);
+  assert.deepEqual(r.missing, []); assert.equal(r.rows[0].source, 'sina');
+  assert.equal(r.rows[0].failover, true);
+  assert.equal(r.failover.filled, 1);
+  assert.equal(r.failover.reason, 'primary-empty');
+  assert.equal(s.healthSnapshot().tencent.state, 'degraded');
+});
+
+test('02供数切换:双源全挂如实missing不填零', async () => {
+  const s = createMarketSupply({ now: () => NOW, sleep: async () => {},
+    fetchImpl: async () => { throw new Error('all-down'); } });
+  const r = await s.quoteBatch(['sh600519'], { targetDay: '2026-12-18' });
+  assert.equal(r.status, 'missing'); assert.equal(r.received, 0);
+  assert.deepEqual(r.missing, ['600519']); assert.equal(r.failover.filled, 0);
+});
+
+test('02供数切换:连续3失败熔断跳过坏源,冷却后探活', async () => {
+  let nowMs = NOW, calls = 0;
+  const s = createMarketSupply({ now: () => nowMs, sleep: async () => {},
+    fetchImpl: async url => { calls++;
+      if (String(url).includes('gtimg')) throw new Error('down');
+      return textRes(sinaText()); } });
+  for (let i = 0; i < 3; i++)
+    assert.equal(await s.quoteTencent({ code: '600519', market: 'sh' }), null);
+  assert.equal(s.circuitOpen('tencent'), true);
+  assert.ok(!s.dispatchableSourceIds().includes('tencent'));
+  assert.ok(s.dispatchableSourceIds().includes('sina'));
+  const before = calls;
+  const f = s.fetchersByField({ code: '600519', market: 'sh',
+    targetDay: '2026-12-18' });
+  assert.equal(await f.quote.tencent(), null);
+  assert.equal(calls, before); // 熔断期不打坏源
+  const sinaRow = await f.quote.sina(); // 备源照常供数
+  assert.equal(sinaRow.source, 'sina');
+  nowMs += 31_000; // 冷却后放行探活(仍失败则续熔断)
+  assert.equal(s.circuitOpen('tencent'), false);
+  assert.equal(await s.fetchersByField({ code: '600519', market: 'sh' })
+    .quote.tencent(), null);
+  assert.ok(calls > before);
+  assert.equal(s.circuitOpen('tencent'), true);
+});

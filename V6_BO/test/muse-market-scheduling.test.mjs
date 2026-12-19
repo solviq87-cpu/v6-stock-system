@@ -51,7 +51,7 @@ test('防饿死:异动洪水连续优先达上限后先派全市场分片', () =
 });
 
 test('15秒即时未判定:边界新鲜可判定,过期/无时点/未来一律未判定非否定', () => {
-  assert.equal(decisionGate({ code: '600000', quoteAt: 0 }, 15000).canSignal, true);
+  assert.equal(decisionGate({ code: '600000', price: 10.41, quoteAt: 0 }, 15000).canSignal, true);
   for (const [row, now] of [[{ code: '600000', quoteAt: 0 }, 15001],
       [{ code: '600000' }, 0], [{ code: '600000', quoteAt: 99999 }, 0]]) {
     const g = decisionGate(row, now);
@@ -68,7 +68,7 @@ test('15秒即时未判定:边界新鲜可判定,过期/无时点/未来一律�
   }
   const s = new MarketScheduler();
   const out = gateAndRequeue(s,
-    [{ code: '600000', quoteAt: 100000 }, { code: '000001', quoteAt: 0 }], 100000);
+    [{ code: '600000', price: 10.41, quoteAt: 100000 }, { code: '000001', price: 11.7, quoteAt: 0 }], 100000);
   assert.equal(out.eligible.length, 1); assert.equal(out.undetermined.length, 1);
   assert.deepEqual(out.requeuedCodes, ['000001']);
   assert.equal(s.snapshot(100000).queue.focus, 1);
@@ -189,4 +189,65 @@ test('主备动态:全行旧时点计降级连续2次切备,单次不误切', ()
     assert.equal(out.switched, i === 1);
   }
   assert.equal(s.pickSource(20000).source, 'sina');
+});
+
+test('01供数:无价格新鲜行未判定,不产信号', () => {
+  const g = decisionGate({ code: '600000', quoteAt: 100000 }, 100000);
+  assert.equal(g.canSignal, false); assert.equal(g.verdict, '未判定');
+  assert.equal(g.reason, 'price-domain-invalid');
+});
+
+import { ScanExecutor } from '../public/nova/muse-market-scheduling.mjs';
+const fakeClock = (t0 = 0) => { let t = t0; return {
+  nowFn: () => t, sleepFn: async ms => { t += ms; }, get t() { return t; } }; };
+
+test('扫描执行器:全市场分片增量发布,空批只补缺码切备源,轮次记录齐', async () => {
+  const clock = fakeClock(1000000); const published = []; const calls = [];
+  let emptied = false;
+  const ex = new ScanExecutor({ ...clock,
+    onShard: rec => published.push(rec.rows.length),
+    fetchBatch: async ({ source, codes }) => {
+      calls.push({ source, n: codes.length });
+      if (!emptied && codes.length === 200) { emptied = true; return []; }
+      return codes.map(code => ({ code, price: 10, quoteAt: clock.t }));
+    } });
+  const round = await ex.runFullRound(roster(450));
+  assert.equal(round.expected, 450); assert.equal(round.scanned, 450);
+  assert.equal(round.complete, true); assert.deepEqual(round.missing, []);
+  assert.ok(round.publishedAt <= round.deadlineAt);
+  assert.ok(published.length >= 3); // 逐片发布不等凑齐
+  assert.ok(calls.some(c => c.source === 'sina')); // 空批切备源补缺
+});
+
+test('扫描执行器:连续两轮按10分钟开轮,缺码原因留痕不冒充complete', async () => {
+  const clock = fakeClock(0);
+  const ex = new ScanExecutor({ ...clock,
+    fetchBatch: async ({ codes }) => codes
+      .filter(c => c !== '600001')
+      .map(code => ({ code, price: 10, quoteAt: clock.t })) });
+  const [r1, r2] = await ex.runFullRounds(roster(3), 2);
+  assert.equal(r2.startedAt - r1.startedAt, 600000);
+  for (const r of [r1, r2]) {
+    assert.equal(r.complete, false); assert.equal(r.scanned, 2);
+    assert.equal(r.missing[0].code, '600001');
+    assert.ok(r.missing[0].reason);
+  }
+});
+
+test('扫描执行器:异动插队先于全市场,同戳旧价不算刷新成功', async () => {
+  const clock = fakeClock(5000); const order = [];
+  const ex = new ScanExecutor({ ...clock,
+    fetchBatch: async ({ codes, kind }) => { order.push(kind);
+      return codes.map(code => ({ code, price: 10, quoteAt: 5000 })); } });
+  ex.scheduler.enqueueFullMarket(roster(10), 5000);
+  const a1 = await ex.runFocusRound(['600000'],
+    { anomalyReason: 'speed-anomaly' });
+  assert.equal(order[0], 'anomaly'); // 插队
+  assert.deepEqual(a1.refreshedCodes, ['600000']);
+  assert.equal(a1.rows[0].sourceAt, 5000);
+  assert.ok(a1.rows[0].receivedAt >= 5000);
+  const a2 = await ex.runFocusRound(['600000'],
+    { anomalyReason: 'speed-anomaly-again' });
+  assert.deepEqual(a2.refreshedCodes, []); // 同时间戳旧价
+  assert.deepEqual(a2.staleRepeatCodes, ['600000']);
 });

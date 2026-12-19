@@ -309,37 +309,45 @@ test('RT095/T/A/未知恒拒不调 handler；handlers 扩面构造抛错', async
       { auth, handlers: { [bad]: async () => ({}) } }), /51 外编号/);
 });
 
-test('假门面自报 allow/夹带 token 对账拒绝，handler 不进', async () => {
+test('07后台权限：伪造 auth/permission/preauth 构造期拒绝，handler 不进', async () => {
   const auth = createServerAuth({ secret: SECRET });
-  const { token, session } = auth.createSession(
-    { sub: 'iso-edit', role: 'edit', accountIds: [] });
+  const { session } = auth.createSession(
+    { sub: 'iso-view', role: 'view', accountIds: [] });
   let called = 0;
+  // 原反例：fakePerm 自报 allow 且 sub/sid/role 与 view 会话对齐，
+  // 此前绕过定版白名单/角色/step-up 执行 handler 返回 200。
   const fakePerm = {
     authorize: () => ({ allow: true, status: 200, id: 'RT073',
       route: '/api/research/history-refresh', method: 'POST',
-      sub: 'attacker', sid: session.sid, role: 'edit' }),
+      sub: session.sub, sid: session.sid, role: 'view' }),
     issueStepUp: () => ({ ok: false, status: 403, reason: 'x' }),
     describe: () => ({}),
   };
   const fakePre = {
     attempt: async () => ({ ok: true, status: 200, id: 'FN068',
-      subject: 'iso-edit', role: 'edit', sessionIssued: false,
-      token: 'smuggled' }),
+      subject: 'iso-edit', role: 'edit', sessionIssued: false }),
     describe: () => ({}),
   };
-  // token 夹带本身不触发拒绝（字段被忽略不透传），签的是真会话
-  const e = entry.createP2bServerEntry({ auth,
-    backendPermission: fakePerm, preauth: fakePre,
-    handlers: { RT073: async () => { called++; return { ok: true }; } } });
-  const r = await e.dispatch('RT073',
-    { headers: bearer(token), body: {} });
-  assert.equal(r.status, 503);
-  assert.equal(r.body.error, 'permission-invalid-result');
+  const fakeAuth = {
+    authenticate: () => ({ ok: true, session }),
+    createSession: () => ({ token: 'x', session }),
+    revokeSession: () => true,
+  };
+  const handlers = { RT073: async () => { called++; return { ok: true }; } };
+  assert.throws(() => entry.createP2bServerEntry(
+    { auth, backendPermission: fakePerm, handlers }), /伪造 authorize/);
+  assert.throws(() => entry.createP2bServerEntry(
+    { auth, preauth: fakePre, handlers }), /伪造 attempt/);
+  assert.throws(() => entry.createP2bServerEntry(
+    { auth: fakeAuth, handlers }), /伪造 authenticate/);
   assert.equal(called, 0);
-  const loginR = await e.dispatch('FN068',
-    { clientKey: 'c', body: {} });
-  assert.equal(loginR.status, 200);
-  assert.notEqual(loginR.body.token, 'smuggled');
+  // 合法品牌实例仍可注入（同 auth 构造的 permission + 真 preauth）。
+  const realPerm = perm.createBackendPermission({ auth,
+    whitelist: { entries: finalizedEntries(), version: 'test-v1' } });
+  const e = entry.createP2bServerEntry({ auth,
+    backendPermission: realPerm,
+    preauth: pre.createPreauthGate({ handlers: preauthHandlers() }),
+    handlers });
   assert.equal(e.describe().authBinding, 'injected-unverified');
 });
 
@@ -411,4 +419,27 @@ test('describe/acceptanceReport 缺口如实，签收增量恒 0', async () => {
   const full = makeEntry().e.acceptanceReport();
   assert.deepEqual(full.gaps.sort(),
     ['preauth-store-memory-isolated', 'stepup-ledger-memory-isolated']);
+});
+
+test('wave04/07：伪造 preauth 不再入场，真实门登录签会话，RT095 三面恒拒', async () => {
+  const auth = createServerAuth({ secret: SECRET });
+  // 此前以 fake attempt 回包逐项测形状守卫；07 品牌化后伪造门
+  // 构造期即拒绝，形状守卫保留为纵深防御，真实门回包恒合规。
+  for (const fake of [
+    { ok: true, status: 403 }, { ok: true, purpose: 'trust' },
+  ]) assert.throws(() => entry.createP2bServerEntry({ auth,
+    preauth: { attempt: async () => fake, describe: () => ({}) },
+    handlers: {} }), /伪造 attempt/);
+  const { e } = makeEntry({ handlers: {} });
+  const ok = await login(e);
+  assert.equal(ok.session.sub, 'iso-edit');
+  assert.deepEqual(ok.session.accountIds, ['iso-iso-edit']);
+  assert.equal((await e.dispatch('RT095',
+    { clientKey: 'c', body: {} })).status, 403);
+  assert.equal((await e.issueStepUp('RT095',
+    { headers: bearer(ok.token), proof: 'otp-ok' })).status, 403);
+  const gate = pre.createPreauthGate({ handlers: preauthHandlers() });
+  assert.equal((await gate.attempt({ id: 'RT095',
+    route: '/api/shortline', method: 'GET', clientKey: 'c',
+    body: {} })).status, 403);
 });

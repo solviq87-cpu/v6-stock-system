@@ -1,7 +1,8 @@
 // P1-B 研究复算38前半19条样本管线专项（合成数据，只验派生/防未来逻辑）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { P1B_RESEARCH38A_IDS, research38aContract, runResearch38a }
+import { P1B_RESEARCH38A_IDS, ingestResearch38aFullSet,
+  research38aContract, runResearch38a, verifyResearch38aReadback }
   from '../public/nova/muse-p1b-research38a-pipeline.mjs';
 import { buildSampleManifest }
   from '../public/nova/muse-p1b-manifest.mjs';
@@ -440,4 +441,195 @@ test('manifest 分母核对:清单与决策行集不符拒绝,可信要求缺失
     { ...TRUSTED, requireManifest: true });
   assert.equal(missing.state, 'incomplete-denominator');
   assert.equal(missing.denominator, null); noRate(missing);
+});
+
+// ---- wave09 样本全集 ingest + 执行回读（合成夹具，只验全集语义）----
+const fullSetBundle = () => {
+  const idn = p => ({ ...p, datasetId: 'study-full',
+    source: 'research-export' });
+  const stock = ds => idn(stockPayload(ds));
+  const rej = [dec('S1', '600000', 'rejected', { gateKind: 'risk' }),
+    dec('S2', '000001', 'rejected', { gateKind: 'strategy-gate' })];
+  const unsel = [dec('S1', '600000', 'unselected',
+      { reason: 'gate-too-strict' }),
+    dec('S2', '300750', 'unselected', { reason: 'data-missing' }),
+    dec('S3', '000001', 'unselected')];
+  const paired = rows => idn(pairedPayload(rows));
+  const arm = extra => [pairedRow('S1', { withPct: 3, withoutPct: 1,
+      ...extra }),
+    pairedRow('S2', { withPct: 2.8, withoutPct: 1, ...extra })];
+  const fair = ss => idn(fairPayload(ss));
+  const noDec = stock([]); delete noDec.decisions;
+  const missed = stock([dec('S1', '600000', 'missed',
+    { anomalyKind: 'missing' })]);
+  missed.bars = missed.bars.filter(b => !(b.code === '600000'
+    && b.tradeDate === '2026-12-02'));
+  const terms = { fillRule: 'next-open', costPct: 0.1,
+    limitHandling: 'no-fill-at-limit-up',
+    suspensionHandling: 'defer-to-resume' };
+  const win = { from: '2026-01-01', to: '2026-06-30' };
+  const bench = [{ tradeDate: '2026-01-05', close: 100 },
+    { tradeDate: '2026-01-06', close: 101 }];
+  return { entries: {
+    '09.a': noDec, '09.o': stock(rej),
+    '09.p': paired([
+      pairedRow('B1', { strategyId: 'st1', period: 'baseline',
+        outcomePct: 4, decisionAt: DEC_AT - 86400e3 * 60,
+        featureAt: DEC_AT - 86400e3 * 61,
+        outcomeAt: DEC_AT - 86400e3 * 30 }),
+      pairedRow('B2', { strategyId: 'st1', period: 'baseline',
+        outcomePct: 6, decisionAt: DEC_AT - 86400e3 * 60,
+        featureAt: DEC_AT - 86400e3 * 61,
+        outcomeAt: DEC_AT - 86400e3 * 30 }),
+      pairedRow('R1', { strategyId: 'st1', period: 'recent',
+        outcomePct: 1 }),
+      pairedRow('R2', { strategyId: 'st1', period: 'recent',
+        outcomePct: 7 })]),
+    '09.r': missed, '41.c': stock(unsel),
+    '41.d': stock([dec('S1', '000001', 'excluded'),
+      dec('S2', '600000', 'excluded')]),
+    '42.b': stock([dec('S1', '600000', 'selected'),
+      dec('S2', '300750', 'selected')]),
+    '44.a': stock(unsel), '45.a': stock(rej),
+    '45.b': paired([pairedRow('S1', { filterId: 'f1',
+        withFilterPct: 3, withoutFilterPct: 1 }),
+      pairedRow('S2', { filterId: 'f1', withFilterPct: 1.2,
+        withoutFilterPct: 1 })]),
+    '48.c': paired(arm({ factorId: 'fac1' })),
+    '48.e': paired(arm({ factorId: 'fac1' })),
+    '49.b': paired(arm({ dataKind: 'capital',
+      dataAvailableAt: DEC_AT - 1000 })),
+    '49.e': paired(arm({ dataKind: 'fundamental',
+      reportPeriod: '2026Q3', dataAvailableAt: DEC_AT - 1000 })),
+    '49.g': paired(arm({ dataKind: 'history',
+      experienceDate: '2026-11-01', decisionDate: '2026-12-02',
+      dataAvailableAt: DEC_AT - 1000 })),
+    '51.a': fair([strat('a', { sampleIds: ['x', 'y', 'z'] }),
+      strat('b', { sampleIds: ['z', 'y', 'x'] })]),
+    '51.b': { ...fair([strat('a', { window: win }),
+      strat('b', { window: { ...win } })]),
+      calendar: ['2026-01-05', '2026-02-02'] },
+    '51.c': fair([strat('a', { benchmarkId: 'idx1',
+        benchmarkBars: bench }),
+      strat('b', { benchmarkId: 'idx1',
+        benchmarkBars: [...bench].reverse() })]),
+    '51.d': fair([strat('a', terms), strat('b', { ...terms })]),
+  } };
+};
+const FULL_TRUSTED = { common: { ...TRUSTED,
+  expectedDatasetId: 'study-full', expectedSource: 'research-export',
+  reportPeriod: '2026Q3', experienceCutoffDay: '2026-11-30' } };
+
+test('全集19条 ingest+复算+回读:齐全/钉真源/双跑指纹一致才 full-set', () => {
+  const bundle = fullSetBundle();
+  const snapshot = JSON.stringify(bundle);
+  const r = ingestResearch38aFullSet(bundle, FULL_TRUSTED);
+  assert.equal(r.state, 'full-set-computed', JSON.stringify(r, null, 1));
+  assert.equal(r.expectedCount, 19); assert.equal(r.presentCount, 19);
+  assert.equal(r.computedCount, 19);
+  assert.equal(r.sourcePinnedCount, 19);
+  assert.equal(r.readbackMatchedCount, 19);
+  assert.deepEqual(r.missingIds, []); assert.deepEqual(r.extraIds, []);
+  assert.deepEqual(r.results.map(x => x.id), [...P1B_RESEARCH38A_IDS]);
+  assert.ok(r.results.every(x => x.receiptFingerprint
+    && x.readbackMatched && x.sourcePinned));
+  assert.ok(r.ingestedRows > 0);
+  assert.equal(JSON.stringify(bundle), snapshot, '执行不得改动输入样本');
+  assert.equal(r.countsAsReal, false);
+  assert.equal(r.formallyAcceptedNew, 0);
+  assert.equal(r.acceptance, 'not-formally-accepted');
+});
+
+test('缺样本真源如实:缺条目/后半编号/未钉真源都不凑全集', () => {
+  const empty = ingestResearch38aFullSet({}, FULL_TRUSTED);
+  assert.equal(empty.state, 'incomplete-full-set');
+  assert.equal(empty.presentCount, 0); assert.equal(empty.computedCount, 0);
+  assert.equal(empty.missingIds.length, 19);
+  assert.ok(empty.results.every(x =>
+    x.state === 'missing-sample-source' && x.ratePct === null));
+  const bundle = fullSetBundle();
+  delete bundle.entries['49.e']; delete bundle.entries['51.d'];
+  bundle.entries['53.e'] = bundle.entries['42.b']; // 后半编号不执行
+  const part = ingestResearch38aFullSet(bundle, FULL_TRUSTED);
+  assert.equal(part.state, 'incomplete-full-set');
+  assert.deepEqual(part.missingIds, ['49.e', '51.d']);
+  assert.deepEqual(part.extraIds, ['53.e']);
+  assert.equal(part.computedCount, 17);
+  // 载荷自报身份不算真源:无可信钉住时算得出也不报全集
+  const unpinned = ingestResearch38aFullSet(fullSetBundle(),
+    { common: { ...TRUSTED, reportPeriod: '2026Q3',
+      experienceCutoffDay: '2026-11-30' } });
+  assert.equal(unpinned.computedCount, 19);
+  assert.equal(unpinned.sourcePinnedCount, 0);
+  assert.equal(unpinned.state, 'incomplete-full-set');
+  assert.ok(unpinned.results.every(x => x.errors
+    .includes('sample-truth-source-not-pinned')));
+  // 钉住但与载荷不一致:单条拒绝,全集不完整
+  const wrongPin = ingestResearch38aFullSet(fullSetBundle(),
+    { common: { ...FULL_TRUSTED.common,
+      expectedDatasetId: 'other-export' } });
+  assert.equal(wrongPin.state, 'incomplete-full-set');
+  assert.equal(wrongPin.computedCount, 0);
+});
+
+test('数组 ingest 重复条目:同载荷去重计数,异载荷整集拒绝', () => {
+  const bundle = fullSetBundle();
+  const list = Object.entries(bundle.entries)
+    .map(([id, payload]) => ({ id, payload }));
+  const dupSame = ingestResearch38aFullSet(
+    { entries: [...list, list[0]] }, FULL_TRUSTED);
+  assert.equal(dupSame.state, 'full-set-computed');
+  assert.equal(dupSame.duplicateEntries, 1);
+  assert.equal(dupSame.presentCount, 19);
+  const conflict = ingestResearch38aFullSet({ entries: [...list,
+    { id: '42.b', payload: { ...bundle.entries['42.b'],
+      datasetId: 'tampered' } }] }, FULL_TRUSTED);
+  assert.equal(conflict.state, 'rejected');
+  assert.ok(conflict.errors
+    .includes('duplicate-entry-conflict:42.b'));
+});
+
+test('回执回读:原回执复跑 matched,篡改分子/比率/指纹必 mismatch', () => {
+  const bundle = fullSetBundle();
+  const full = ingestResearch38aFullSet(bundle, FULL_TRUSTED);
+  const entry = full.results.find(x => x.id === '42.b');
+  const receipt = { id: '42.b', state: entry.state,
+    denominator: entry.denominator, numerator: entry.numerator,
+    ratePct: entry.ratePct,
+    receiptFingerprint: entry.receiptFingerprint };
+  const ok = verifyResearch38aReadback('42.b',
+    bundle.entries['42.b'], FULL_TRUSTED.common, receipt);
+  assert.equal(ok.matched, true, JSON.stringify(ok));
+  assert.equal(ok.state, 'readback-matched');
+  for (const tamper of [{ numerator: 99 }, { ratePct: 50 },
+    { receiptFingerprint: 'deadbeef' }, { denominator: 1 }]) {
+    const bad = verifyResearch38aReadback('42.b',
+      bundle.entries['42.b'], FULL_TRUSTED.common,
+      { ...receipt, ...tamper });
+    assert.equal(bad.matched, false, JSON.stringify(tamper));
+    assert.equal(bad.state, 'mismatch');
+  }
+  // 样本被换掉后旧回执不再匹配(指纹绑定输入)
+  const swapped = verifyResearch38aReadback('42.b',
+    bundle.entries['09.o'], FULL_TRUSTED.common, receipt);
+  assert.equal(swapped.matched, false);
+  assert.equal(verifyResearch38aReadback('53.e', {}, {}, receipt)
+    .state, 'out-of-scope');
+  assert.equal(verifyResearch38aReadback('42.b',
+    bundle.entries['42.b'], FULL_TRUSTED.common, null).matched,
+    false);
+});
+
+test('全集内单条未来函数:该条拒绝/回读仍确定,全集不报 computed', () => {
+  const bundle = fullSetBundle();
+  bundle.entries['49.e'] = { ...bundle.entries['49.e'],
+    rows: bundle.entries['49.e'].rows.map((r, i) => i === 0
+      ? { ...r, dataAvailableAt: DEC_AT + 1 } : r) };
+  const r = ingestResearch38aFullSet(bundle, FULL_TRUSTED);
+  assert.equal(r.state, 'incomplete-full-set');
+  assert.equal(r.computedCount, 18);
+  const bad = r.results.find(x => x.id === '49.e');
+  assert.equal(bad.state, 'rejected'); assert.equal(bad.ratePct, null);
+  assert.equal(bad.readbackMatched, true);
+  assert.equal(r.readbackMatchedCount, 19);
 });

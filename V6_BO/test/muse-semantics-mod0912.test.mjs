@@ -7,6 +7,18 @@ import {
   MOD0912_SPECS, MOD0912_IDS, MOD09_IDS, MOD12_IDS, mod0912Check, mod0912Summary,
 } from '../public/nova/muse-semantics-mod0912.mjs';
 
+import {readFileSync,existsSync} from 'node:fs';
+import {ORIGINAL_TASK_IDS} from '../public/nova/muse-semantics-mod0912.mjs';
+// 仅复用仓库原表首列编号。状态与证据为本地测试夹具，保留重复行正例。
+// 本地子集无原表时回退模块只读索引；原表存在时以原表为准并交叉核对索引。
+const csvUrl = new URL('../../docs/validation/fayo-168-20261217/items.csv',import.meta.url);
+const ids = existsSync(csvUrl)
+  ? readFileSync(csvUrl,'utf8').trimEnd().split(/\r?\n/).slice(1).map(line=>line.split(',')[0])
+  : [...ORIGINAL_TASK_IDS];
+if (existsSync(csvUrl)) {
+  const {default:assert0} = await import('node:assert/strict');
+  assert0.deepEqual(new Set(ids), new Set(ORIGINAL_TASK_IDS));
+}
 const NOW = 1797600000000;
 const H = 'a'.repeat(64);
 const sample = (kind, extra = {}, denominator = 100, numerator = 40) => ({
@@ -90,7 +102,8 @@ const VALID = {
   SITE05: { entryKind: 'isolated', productionTouched: false, steps: [{ name: 'open', passed: true }, { name: 'scan', passed: true }, { name: 'review', passed: true }] },
   OUT01: { version: 'v6', packageHash: H, testedSteps: ['install', 'smoke'], rollbackPlan: 'restore-prev', testedRevision: 'abc1234', packageRevision: 'abc1234' },
   OUT02: { sources: [{ id: 'tencent', qualityScore: 90, coveragePct: 99, gap: null, plan: null }, { id: 'eastmoney', qualityScore: 60, coveragePct: 80, gap: 'rate-limit', plan: 'layered-collect' }], claimedAvgCoveragePct: 89.5 },
-  OUT03: { ids: ['A1', 'A2', 'A2', 'A3'], mappedCount: 3, claimedUnique: 3, claimedDuplicates: 1 },
+  OUT03: { ids: [...ids,ids[1]], mappedCount: ids.length, claimedUnique: ids.length, claimedDuplicates: 1,
+    originalRows: ids.map(id=>({编号:id,独立验收对象:'测试对象'+id,核对状态:'处理中',证据或现状:'test/'+id})) },
   OUT04: { batches: [{ id: 'b1', result: 'passed', dependsOn: [], nextWindow: '2026-12-19' }, { id: 'b2', result: 'partial', dependsOn: ['b1'], nextWindow: '2026-12-20' }] },
   OUT06: { items: [{ id: 't1', codeDone: true, merged: true, ran: true, accepted: true }, { id: 't2', codeDone: true, merged: false, ran: true, accepted: false }], claimedAccepted: 1 },
   SYS50: { modules: Array.from({ length: 12 }, (_, i) => ({ module: String(i + 1).padStart(2, '0'), verdict: 'reuse', evidence: 'path+test' })) },
@@ -268,4 +281,18 @@ test('helpers注入:外部result/missing/rejected/passed被使用且形状一致
   assert.ok(calls.length >= 2);
   // 未知编号不贴编号假成功
   assert.equal(mod0912Check('NOPE', {}), null);
+});
+
+test('OUT03 原表缺证、缺状态、重号与缺号不得报执行通过',()=>{
+  for(const change of [r=>r[0].证据或现状=' ',r=>delete r[0].核对状态,
+    r=>r[1].编号=r[0].编号,r=>r.pop()]){
+    const p=structuredClone(VALID.OUT03);
+    change(p.originalRows);
+    assert.equal(mod0912Check('OUT03',p).ok,false);
+  }
+});
+test('OUT03 同时篡改两份投影编号却保持总量不变也应拒绝',()=>{
+  const p=structuredClone(VALID.OUT03);
+  p.ids[0]=p.originalRows[0].编号='FD9999';
+  assert.equal(mod0912Check('OUT03',p).ok,false);
 });

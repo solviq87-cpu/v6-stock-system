@@ -142,3 +142,19 @@ test('assembleP3CEvidence：权威名册+逐项复核，自报 passed 不送审�
     revision: 'abc1234', options: OPT });
   assert.deepEqual(dup.duplicates, [P3C_IDS[0]]);
 });
+
+test('326波01 B3缺权威输入：authorityMissing标注，不借自报分母', () => {
+  for (const [id, p] of [
+    ['REPORT04', { indicatorsTotal: 268, indicatorsChecked: 268, evidenceMissing: 0 }],
+    ['REPORT11', { featuresBefore: 117, featuresAfter: 117, removed: [] }],
+    ['SITE05', { entryKind: 'isolated', entryRef: 'iso-1', productionTouched: false,
+      steps: [{ name: 'open', passed: true }, { name: 'pool', passed: true },
+        { name: 'stock', passed: true }] }],
+  ]) {
+    const r = p3bcCheck(id, p, OPT);
+    assert.equal(r.closeoutReady, false, id);
+    assert.equal(r.computed.authorityMissing, true, `${id} ${r.reason}`);
+    assert.ok(r.computed.missingReasons.length, id);
+    assert.equal(r.ok, false, id);
+  }
+});

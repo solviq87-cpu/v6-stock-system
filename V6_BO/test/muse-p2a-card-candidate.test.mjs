@@ -96,10 +96,11 @@ test('逐卡核验（合成全路由回包）：无invalid/missing，复杂只ne
     v.perCard.flatMap(c => c.rows.filter(r => r.state === 'invalid')
       .map(r => c.cardId + ':' + r.id + ':' + r.issues.join()))));
   assert.equal(v.summary.byState.missing, 0);
-  // holdings valuationStatus=pending 与 push-log result={} 触发共享
-  // 拒绝守卫(fail-closed):C07/C08/C09/C11 共41行blocked,如实登记不绕过
-  assert.equal(v.summary.byState.blocked, 41);
-  for (const id of ['C08', 'C09', 'C11']) {
+  // push-log result={} 触发共享拒绝守卫(fail-closed):仅 C11
+  // 共5行blocked(holdings valuationStatus=pending 已细化到行级
+  // 不再整卡阻断),如实登记不绕过
+  assert.equal(v.summary.byState.blocked, 5);
+  for (const id of ['C11']) {
     const c = v.perCard.find(x => x.cardId === id);
     assert.equal(c.summary.byState.blocked, c.summary.total, id);
   }

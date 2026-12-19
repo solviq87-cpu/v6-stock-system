@@ -175,3 +175,123 @@ test('G6 hub入口:宿主注入后端+ctx才执行,只出白名单标量', () =>
   assert.equal(/fetch\(|XMLHttpRequest|sendBeacon|WebSocket/
     .test(code), false);
 });
+
+// ---- wave07 B5 19 逐条：本地写+回读+账号隔离（隔离不计真实）----
+const B5 = ['FD064', 'FD065', 'FD085', 'FD086', 'FN055', 'FD059',
+  'FD060', 'FD061', 'FD062', 'FD063', 'FN086', 'FN087', 'FD093',
+  'FD094', 'FD095', 'FN093', 'FN108', 'FN101', 'FN105'];
+
+test('W07-1 B5 19逐条本地执行+独立回读,跨账号/未执行/view全拒', () => {
+  const b = createP3a69LocalBackend({ accounts: [
+    { accountId: 'w7-a', role: 'edit' },
+    { accountId: 'w7-b', role: 'edit' },
+    { accountId: 'w7-v', role: 'view' }] });
+  const A = { accountId: 'w7-a', role: 'edit' };
+  const B = { accountId: 'w7-b', role: 'edit' };
+  const V = { accountId: 'w7-v', role: 'view' };
+  for (const id of B5) {
+    const r = b.execute(id, undefined, A);
+    assert.equal(r.ok, true, id);
+    assert.equal(r.applyCount, 1, id);
+    assert.equal(r.proof, 'isolated', id);
+    assert.equal(r.countsAsReal, false, id);
+    assert.equal(r.realPost, false, id);
+    assert.equal(r.signoffDelta, 0, id);
+    assert.equal(r.permission.accountId, 'w7-a', id);
+    const back = b.readback(id, A);
+    assert.equal(back.ok, true, `${id} readback`);
+    assert.equal(back.state, 'readback-ok', id);
+    // 账号隔离：B 未执行不得读到 A 的记录，指定 owner 串读拒
+    assert.equal(b.readback(id, B).state, 'readback-missing', id);
+    assert.equal(b.readback(id, B,
+      { ownerAccountId: 'w7-a' }).state, 'forbidden', id);
+    assert.equal(b.execute(id, undefined, V).state, 'forbidden', id);
+  }
+  assert.equal(b.stats()['w7-a'].applyTotal, 19);
+  assert.equal(b.stats()['w7-b'].applyTotal, 0);
+  assert.equal(b.stats()['w7-v'].applyTotal, 0);
+  // B 独立执行同 19 条各自落状态（同缺省键不串账），互不影响
+  for (const id of B5)
+    assert.equal(b.execute(id, undefined, B).ok, true, `B ${id}`);
+  assert.equal(b.stats()['w7-b'].applyTotal, 19);
+  assert.equal(b.readback('FD064', A).ok, true);
+  assert.equal(b.readback('FD064', B).ok, true);
+});
+
+test('W07-2 query15正文严格校验:原反例不崩溃不造值零落库可重试', () => {
+  const b = createP3a69LocalBackend();
+  const cases = [
+    ['FN093', { factorIds: 'f1', day: '2026-12-19' }, 'invalid'],
+    ['FN093', { factorIds: [123], day: 123 }, 'invalid'],
+    ['FN093', { factorIds: [], day: '2026-12-19' }, 'invalid'],
+    ['FN093', { factorIds: ['f1', 'f1'], day: '2026-13-99' },
+      'invalid'],
+    ['FN093', {}, 'invalid'],
+    ['FN086', {}, 'invalid'],
+    ['FN086', { code: '' }, 'invalid'],
+    ['FN086', { code: ' 600000 ' }, 'invalid'],
+    ['FN086', { code: '999999' }, 'not-found'],
+    ['FN087', { code: '999999' }, 'not-found'],
+    ['FN101', {}, 'invalid'],
+    ['FN101', { modelId: '' }, 'invalid'],
+    ['FN101', { modelId: 'nope' }, 'not-found'],
+    ['FD059', { evil: 1 }, 'invalid'],
+  ];
+  cases.forEach(([id, body, state], i) => {
+    const r = b.execute(id, body, OWNER,
+      { idempotencyKey: `w07-bad-${i}-key` });
+    assert.equal(r.ok, false, `${id} ${JSON.stringify(body)}`);
+    assert.equal(r.state, state, `${id} ${JSON.stringify(body)}`);
+    assert.equal(r.applyCount, 0, id);
+  });
+  assert.equal(b.stats()['isolated-owner'].applyTotal, 0);
+  assert.equal(b.stats()['isolated-owner'].ledgerSize, 0);
+  // 失败不占幂等键：同键改合法正文可重试成功
+  const retry = b.execute('FN086', { code: '600000' }, OWNER,
+    { idempotencyKey: 'w07-bad-8-key' });
+  assert.equal(retry.ok, true);
+  assert.equal(retry.fieldValue, '银行');
+});
+
+test('W07-3 lock结论语义:allow:false不报approved,反结论conflict', () => {
+  const b = createP3a69LocalBackend();
+  const no = b.execute('FD064', { req: 'r1', allow: false }, OWNER);
+  assert.equal(no.ok, true);
+  assert.equal(no.ack.approved, false);
+  assert.equal(no.fieldValue, false);
+  const flip = b.execute('FD064', { req: 'r1', allow: true }, OWNER,
+    { idempotencyKey: 'w07-flip-key' });
+  assert.equal(flip.state, 'conflict');
+  assert.equal(flip.applyCount, 0);
+  const again = b.execute('FD065', { req: 'r1', allow: false },
+    OWNER, { idempotencyKey: 'w07-again-key' });
+  assert.equal(again.ok, true);
+  assert.equal(again.applyCount, 0);
+  assert.equal(again.ack.approved, false);
+  assert.equal(again.ack.name, 'dev-a');
+});
+
+test('W07-4 pending回读现取当前状态,清空后行字段missing不填假', () => {
+  const b = createP3a69LocalBackend();
+  assert.equal(b.execute('FN055', undefined, OWNER).fieldValue, 3);
+  assert.equal(b.execute('FD059', undefined, OWNER,
+    { idempotencyKey: 'w07-pend-1' }).fieldValue, 'r1');
+  b.execute('FD064', undefined, OWNER); // 处理 r1
+  // 独立回读反映当前状态（2 条/r2），非执行时快照（3 条/r1）
+  assert.equal(b.readback('FN055', OWNER).fieldValue, 2);
+  assert.equal(b.readback('FD059', OWNER).fieldValue, 'r2');
+  b.execute('FD065', undefined, OWNER); // 处理 r2
+  b.execute('FD064', { req: 'r3', allow: true }, OWNER,
+    { idempotencyKey: 'w07-pend-r3' });
+  // 待审批清空：stats 如实 0，行字段查询 missing 零落库
+  const zero = b.execute('FN055', {}, OWNER,
+    { idempotencyKey: 'w07-pend-zero' });
+  assert.equal(zero.ok, true);
+  assert.equal(zero.fieldValue, 0);
+  const miss = b.execute('FD059', {}, OWNER,
+    { idempotencyKey: 'w07-pend-miss' });
+  assert.equal(miss.state, 'missing');
+  assert.equal(miss.ok, false);
+  assert.equal(miss.applyCount, 0);
+  assert.equal(b.readback('FD059', OWNER).ok, false);
+});

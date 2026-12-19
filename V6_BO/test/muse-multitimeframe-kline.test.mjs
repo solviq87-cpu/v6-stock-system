@@ -1,6 +1,6 @@
 import{test}from'node:test';import assert from'node:assert/strict';
 import{parseSinaKline,sinaKlineUrl,multiTimeframeEvidence,
- backtestFromSignal,planKlineFetch,cardEvidenceRows}
+ backtestFromSignal,planKlineFetch,cardEvidenceRows,fetchMultiTimeframeKline}
  from'../public/nova/muse-multitimeframe-kline.mjs';
 const rows=(n,base=10)=>Array.from({length:n},(_,i)=>({
  day:`2026-12-${String(i+1).padStart(2,'0')} 10:00:00`,
@@ -35,3 +35,15 @@ test('缓存计划重点优先全市场只日K',()=>{
   now:'2026-12-19 10:00:00'});
  assert.equal(p[0].code,'000001');
  assert.equal(p.filter(x=>x.code==='600000').length,1);});
+test('missing档串行重试一次invalid不重试',async()=>{
+ const counts={};
+ const fetchImpl=async url=>{
+  const scale=+new URL(url).searchParams.get('scale');
+  counts[scale]=(counts[scale]??0)+1;
+  if(scale===5&&counts[scale]===1)throw new Error('timeout');
+  const body=scale===15?'[{"day":"bad"}]':JSON.stringify(rows(3));
+  return{ok:true,status:200,text:async()=>body};};
+ const r=await fetchMultiTimeframeKline('sz000001',
+  {fetchImpl,now:'2026-12-19 15:00:00',scales:[5,15,30]});
+ assert.equal(counts[5],2);assert.equal(counts[15],1);
+ assert.deepEqual(r.okScales,[5,30]);assert.deepEqual(r.failedScales,[15]);});

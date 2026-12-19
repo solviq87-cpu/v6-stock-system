@@ -1,8 +1,10 @@
 // P2-A 复杂52 深消费接卡片证据（离线合成回包，非真实回包验收）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { consumeComplex52, summarizeComplex52, P2A_COMPLEX52_IDS }
-  from '../public/nova/muse-p2a-complex52.mjs';
+import { consumeComplex52, summarizeComplex52, P2A_COMPLEX52_IDS,
+  P2A7_INNERKEY_CONFLICTS } from '../public/nova/muse-p2a-complex52.mjs';
+import { P2A7_IDS, P2A7_CONTRACTS }
+  from '../public/nova/muse-backend-producers.mjs';
 
 const NOW = Date.UTC(2026, 11, 19, 10, 0, 0);
 const CTX = { now: NOW, tradeDay: '2026-12-19',
@@ -287,5 +289,113 @@ test('红队高3：roster 核存在与名称，裸 code 行降级 undetermined',
     const r = byId(consumeComplex52(p, CTX)).get(id);
     assert.notEqual(r.state, 'consumed', id);
     assert.equal(r.success, false, id);
+  }
+});
+
+test('326-15 C3内键：冲突登记7条齐全且与隔离契约同源不漂移', () => {
+  assert.deepEqual(P2A7_INNERKEY_CONFLICTS.map(r => r.id), [...P2A7_IDS]);
+  for (const r of P2A7_INNERKEY_CONFLICTS) {
+    assert.equal(r.route, P2A7_CONTRACTS[r.id].route, r.id);
+    assert.equal(r.path, P2A7_CONTRACTS[r.id].path, r.id);
+    assert.deepEqual(r.contractKeys,
+      P2A7_CONTRACTS[r.id].fields.map(f => f.name), r.id);
+    assert.equal(r.countsAsReal, false, r.id);
+    assert.equal(r.truthStatus, 'isolated-contract-unconfirmed', r.id);
+    assert.match(r.conflict, /needs-backend|unknownKeys|不冒充|不映射/);
+    assert.match(r.disposition, /整组移 E3/);
+    assert.ok(Object.isFrozen(r), r.id);
+  }
+});
+
+test('326-15 C3内键：旧形状逐条needs-backend，issue不冒充合契约', () => {
+  const m = byId(consumeComplex52({
+    '/api/diag': { backoff: { reason: '限流', nextRetryAt: NOW + 1000 },
+      dayGuard: { tradingDay: '2026-12-19' } },
+    '/api/shortline': { timing: { generatedAt: NOW }, cycle: { round: 1 } },
+    '/api/config': { investmentAssistant: { enabled: true } },
+    '/api/research/evidence-workbench': { result: { mode: 'templates',
+      templates: [{ id: 't1', name: '模板一' }] } },
+    '/api/push-log': { result: { id: 'n1', status: 'accepted',
+      channel: 'feishu' } },
+  }, CTX));
+  for (const id of P2A7_IDS) {
+    const r = m.get(id);
+    assert.equal(r.state, 'needs-backend', id);
+    assert.equal(r.success, false, id);
+    assert.equal(r.evidence.countsAsReal, false, id);
+    assert.equal(r.evidence.truthStatus,
+      'isolated-contract-unconfirmed', id);
+    assert.equal(typeof r.evidence.dated, 'boolean', id);
+    assert.ok('tradeDay' in r.evidence, id);
+    assert.ok(Array.isArray(r.evidence.missingFields), id);
+    assert.ok(!r.issues.join('').includes('内键合契约'), id);
+    assert.match(r.issues.join(''), /待后端真回包样本/, id);
+  }
+  // 冲突键登记不别名映射：generatedAt/round/reason/id/status
+  assert.deepEqual(m.get('FD118').evidence.unknownKeys, ['generatedAt']);
+  assert.deepEqual(m.get('FD119').evidence.unknownKeys, ['round']);
+  assert.deepEqual(m.get('FD004').evidence.unknownKeys, ['reason']);
+  assert.deepEqual(m.get('FD017').evidence.unknownKeys, ['id', 'status']);
+  // 缺键明示：单键形缺哪些契约内键可核对
+  assert.ok(m.get('FD261').evidence.missingFields
+    .some(x => x.startsWith('mode')));
+  assert.ok(m.get('FD091').evidence.missingFields
+    .some(x => x.startsWith('templateCount')));
+  assert.ok(m.get('FD005').evidence.missingFields
+    .some(x => x.startsWith('calendarDay')));
+});
+
+test('326-15 C3内键：null走契约面标注，旧快照null不报ok-null', () => {
+  const m = byId(consumeComplex52({
+    '/api/diag': { backoff: null, dayGuard: null },
+    '/api/shortline': { timing: null, cycle: null },
+    '/api/config': { investmentAssistant: null },
+    '/api/push-log': { result: null },
+    '/api/research/evidence-workbench': { result: null },
+  }, CTX));
+  for (const id of ['FD004', 'FD005']) {
+    assert.equal(m.get(id).state, 'ok-null', id);
+    assert.equal(m.get(id).evidence.contract, 'muse-isolated-v1', id);
+    assert.equal(m.get(id).evidence.countsAsReal, false, id);
+    assert.match(m.get(id).issues.join(''), /生产真值待确认/, id);
+  }
+  for (const id of ['FD118', 'FD119', 'FD261', 'FD017', 'FD091']) {
+    assert.equal(m.get(id).state, 'invalid', id);
+    assert.equal(m.get(id).evidence.countsAsReal, false, id);
+  }
+  const snap = byId(consumeComplex52({ '/api/diag': { backoff: null,
+    dayGuard: null, snapshotRetained: true, snapshotDay: '20261218' } },
+    CTX));
+  assert.equal(snap.get('FD004').state, 'stale');
+  assert.equal(snap.get('FD005').state, 'stale');
+  // 非对象同样走契约面 invalid，不回显原值
+  const bad = byId(consumeComplex52(
+    { '/api/config': { investmentAssistant: 'secret-pref' } }, CTX));
+  assert.equal(bad.get('FD261').state, 'invalid');
+  assert.ok(!JSON.stringify(bad.get('FD261')).includes('secret-pref'));
+});
+
+test('326-15 C3内键：契约全形只记隔离consumed，敏感值不回显', () => {
+  const m = byId(consumeComplex52({
+    '/api/config': { investmentAssistant: { enabled: true, mode: 'assist',
+      riskProfile: null, watchCodes: ['600000'], notify: true,
+      apiToken: 'SECRET-VALUE-15' } },
+  }, CTX));
+  const r = m.get('FD261');
+  assert.equal(r.state, 'invalid'); // 敏感键在场整条降级
+  assert.ok(!JSON.stringify(r).includes('SECRET-VALUE-15'));
+  const ok = byId(consumeComplex52({
+    '/api/diag': { backoff: { failures: 2, delayMs: 2000, capMs: 60000,
+        nextRetryAt: NOW + 1000, coolingDown: true },
+      dayGuard: { tradingDay: '20261219', calendarDay: '20261219',
+        isTradingDay: true, guardState: 'open', intercept: false,
+        reason: null, checkedAt: NOW } },
+  }, CTX));
+  for (const id of ['FD004', 'FD005']) {
+    assert.equal(ok.get(id).state, 'consumed', id);
+    assert.equal(ok.get(id).evidence.truthStatus,
+      'isolated-contract-unconfirmed', id);
+    assert.deepEqual(ok.get(id).evidence.missingFields, [], id);
+    assert.match(ok.get(id).issues.join(''), /不计真实\/签收/, id);
   }
 });

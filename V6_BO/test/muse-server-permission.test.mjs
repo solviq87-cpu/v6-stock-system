@@ -407,3 +407,148 @@ test('账本显式关闭时 step-up 条目 501；describe 如实标注', () => {
   assert.equal(d.acceptance, 'not-formally-accepted');
   assert.throws(() => perm.createBackendPermission({}), /createServerAuth/);
 });
+
+test('wave03 品牌校验：伪造真值/账本/门面自报恒拒绝，合法品牌对象可用', () => {
+  const auth = makeAuth();
+  const viewH = headersFor(auth, 'view');
+  // 鸭子类型伪造真值：lookup 恒给 view+edit 且 stepUp 降级
+  const fakeTruth = { version: 'fake', fingerprint: 'f'.repeat(64),
+    finalized: true, entryCount: 63,
+    lookup: (id, route, method) =>
+      ({ id, route, method, roles: ['view', 'edit'], stepUp: false }) };
+  assert.throws(() => perm.createBackendPermission(
+    { auth, whitelist: fakeTruth }), /伪造真值/);
+  // 伪造账本：consume 恒 ok
+  const entries = finalizedEntries(allowAllWithinTruth);
+  assert.throws(() => perm.createBackendPermission({ auth,
+    whitelist: { entries, version: 'v1' },
+    stepUpLedger: { issue: () => ({ ok: true }),
+      consume: () => ({ ok: true, consumedAt: 1 }),
+      mode: 'persistent-store-atomic' } }), /伪造账本/);
+  // 合法品牌真值+账本闭环不受影响
+  const truth = perm.createWhitelistTruth({ entries, version: 'v1' });
+  const gate = perm.createBackendPermission({ auth, whitelist: truth,
+    stepUpLedger: perm.createStepUpLedger() });
+  assert.equal(gate.authorize({ headers: viewH, id: 'RT009',
+    route: '/api/config', method: 'POST' }).allow, false);
+  // 承接报告不采信未品牌门面 describe 自报，preauth 模式未知列缺口
+  const fakeGate = { describe: () => ({ ids: 51, expectedEntries: 63,
+    rt095: 'blocked-pending-ruling',
+    whitelist: { finalized: true, version: 'v',
+      fingerprint: 'f'.repeat(64) },
+    whitelistEntryCount: 63,
+    stepUpLedgerMode: 'persistent-store-atomic' }) };
+  const fakePre = { describe: () => ({
+    ids: ['FN068', 'FN069', 'FN070', 'FN071', 'FN073', 'FN074', 'FN075'],
+    rt095: 'blocked-pending-ruling',
+    handlersConfigured:
+      ['FN068', 'FN069', 'FN070', 'FN071', 'FN073', 'FN074', 'FN075'],
+    mode: 'whatever' }) };
+  const r = perm.backendAcceptanceReport(
+    { permission: fakeGate, preauth: fakePre });
+  assert.equal(r.structureReady, false);
+  assert.ok(r.gaps.includes('backend-permission-unbranded'));
+  assert.ok(r.gaps.includes('preauth-gate-unbranded')); // 07:伪造 describe 不采信
+  assert.equal(r.preauth7.configured, false);
+  assert.equal(r.contract51.configured, false);
+});
+
+test('wave03 身份真源品牌：伪造 authenticate 自报 edit 构造期拒绝', () => {
+  const entries = finalizedEntries(e => {
+    if (e.id === 'RT073') e.roles = ['edit'];
+    return e;
+  });
+  const fakeAuth = { authenticate: () => ({ ok: true,
+    session: { sub: 'attacker', sid: 'sid-1', role: 'edit' } }) };
+  assert.throws(() => perm.createBackendPermission(
+    { auth: fakeAuth, whitelist: { entries, version: 'v1' } }),
+  /伪造 authenticate/);
+  // 合法 createServerAuth 产物仍可构造并按真实会话判定。
+  const { auth, gate } = makeGate({ entries });
+  assert.equal(gate.authorize({ headers: headersFor(auth, 'edit'),
+    id: 'RT073', route: '/api/research/history-refresh',
+    method: 'POST' }).allow, true);
+});
+
+test('wave03 逐条核对：63 条目 view/edit/step-up 矩阵与定版拒绝全覆盖', () => {
+  const { auth, gate } = makeGate();
+  const denyAll = makeGate({ entries: perm.whitelistTemplate() });
+  const editH = headersFor(auth, 'edit');
+  const viewH = headersFor(auth, 'view');
+  const denyEditH = headersFor(denyAll.auth, 'edit');
+  let checked = 0, stepUpChecked = 0;
+  for (const e of perm.whitelistTemplate()) {
+    const spec = guard.P2B51_TRUTH_SPEC_BY_ID[e.id];
+    const pair = spec.pairs.find(p => p.route === e.route &&
+      p.method === e.method);
+    const maxRoles = pair ? pair.maxRoles : spec.maxRoles;
+    const args = { id: e.id, route: e.route, method: e.method };
+    // 定版全拒绝：edit 亦 forbidden（守卫/契约过≠后端放行）
+    const denied = denyAll.gate.authorize({ headers: denyEditH, ...args });
+    assert.equal(denied.allow, false, e.id);
+    assert.equal(denied.reason, 'forbidden', e.id);
+    // view：仅 M 上限条目可达，其余 forbidden
+    const view = gate.authorize({ headers: viewH, ...args });
+    if (maxRoles.includes('view')) assert.equal(view.allow, true, e.id);
+    else {
+      assert.equal(view.allow, false, e.id);
+      assert.equal(view.reason, 'forbidden', e.id);
+    }
+    // edit：step-up 条目无票拒绝→签票→单次放行→重放拒绝
+    const edit = gate.authorize({ headers: editH, ...args });
+    if (spec.stepUpRequired) {
+      assert.equal(edit.reason, 'step-up-required', e.id);
+      const issued = gate.issueStepUp({ headers: editH, ...args });
+      assert.equal(issued.ok, true, e.id);
+      assert.equal(issued.purpose, spec.stepUpPurpose, e.id);
+      assert.equal(gate.authorize({ headers: editH, ...args,
+        stepUpTicket: issued.ticket }).allow, true, e.id);
+      assert.equal(gate.authorize({ headers: editH, ...args,
+        stepUpTicket: issued.ticket }).allow, false, e.id);
+      stepUpChecked++;
+    } else {
+      assert.equal(edit.allow, true, e.id);
+      assert.equal(edit.stepUp.required, false, e.id);
+    }
+    checked++;
+  }
+  assert.equal(checked, 63);
+  assert.equal(stepUpChecked, 12);
+});
+
+test('wave03 账本故障面：NaN 时钟不烧票、毒化 then 不外抛、绑定翻转快照', () => {
+  const binding = { sub: 'u1', sid: 's1', purpose: 'revoke',
+    id: 'FN057', route: '/api/lock/revoke', method: 'POST' };
+  let t = 1766100000000;
+  const ledger = perm.createStepUpLedger({ now: () => t });
+  const issued = ledger.issue(binding, { ttlMs: 1000 });
+  t = NaN;
+  assert.equal(ledger.consume({ ticket: issued.ticket, ...binding }).ok,
+    false);
+  assert.equal(ledger.issue(binding).reason, 'clock-unavailable');
+  t = 1766100000500; // 时钟恢复后原票未烧、仍可单次消费
+  assert.equal(ledger.consume({ ticket: issued.ticket, ...binding }).ok,
+    true);
+  // 毒化记录 then 访问器抛错：恒拒绝不外抛
+  const store = perm.createMemoryStepUpStore();
+  const l2 = perm.createStepUpLedger({ store, recordSecret: SECRET });
+  const victim = l2.issue(binding);
+  const [[key, rec]] = store.entries();
+  const poison = { ...rec };
+  Object.defineProperty(poison, 'then',
+    { get() { throw new Error('boom'); } });
+  store.set(key, poison);
+  assert.equal(l2.consume({ ticket: victim.ticket, ...binding }).ok,
+    false);
+  // 绑定 getter 翻转：快照值校验并落账，票据按快照绑定可用
+  let reads = 0;
+  const flip = { ...binding };
+  Object.defineProperty(flip, 'id',
+    { enumerable: true, get: () => (++reads === 1 ? 'FN057' : 'RT095') });
+  const l3 = perm.createStepUpLedger();
+  const flipped = l3.issue(flip);
+  assert.equal(flipped.ok, true);
+  assert.equal(flipped.id, 'FN057');
+  assert.equal(l3.consume({ ticket: flipped.ticket, ...binding }).ok,
+    true);
+});

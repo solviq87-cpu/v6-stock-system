@@ -32,9 +32,10 @@ test('P1-A 116 all wired via integration hub, none fake-ready', () => {
   }
 });
 
-test('remaining counts: 94 code-complete / 53 extractors / 22 external', () => {
+test('remaining counts: 94 code-complete / 116 extractors(53专用+63规格) / 22 external', () => {
   assert.deepEqual(p1aRemaining(), {
-    total: 116, wired: 116, extractorWired: 53,
+    total: 116, wired: 116, extractorWired: 116,
+    dedicatedExtractorWired: 53, specExtractorWired: 63,
     codeCompleteAwaitingIntegration: 94, extractionRemaining: 0,
     blockedBackendOrExternal: 22, complexExtractionWired: 22,
     sourceOrExternalBlocked: 22, realPayloadUnverified: 116,
@@ -43,7 +44,7 @@ test('remaining counts: 94 code-complete / 53 extractors / 22 external', () => {
   assert.equal(INTEGRATION_WIRED.p1aCodeComplete, 94);
   assert.equal(INTEGRATION_WIRED.p1aExtractionRemaining, 0);
   assert.equal(INTEGRATION_WIRED.p1aBlocked, 22);
-  assert.equal(INTEGRATION_WIRED.p1aExtractor, 53);
+  assert.equal(INTEGRATION_WIRED.p1aExtractor, 116);
   assert.equal(INTEGRATION_WIRED.p1a43, 43);
   assert.equal(INTEGRATION_WIRED.p1aComplexExtractionWired, 22);
   assert.equal(INTEGRATION_WIRED.p1aSourceOrExternalBlocked, 22);
@@ -75,7 +76,11 @@ test('medium/complex extraction wired, external not upgraded; unknown null', () 
   assert.equal(c03.extractor, true);
   assert.ok(c03.externalRemaining);
   assert.equal(c03.remaining, c03.externalRemaining);
-  assert.equal(dispatchP1a('POOL01', {}).state, 'awaiting-real-payload');
+  // D组：POOL01规格提取器已接，空载荷逐字段missing不恒awaiting
+  const pool01 = dispatchP1a('POOL01', {});
+  assert.equal(pool01.state, 'missing');
+  assert.equal(pool01.extractor, true);
+  assert.ok(pool01.missing.includes('denominator'));
   assert.equal(dispatchP1a('NOPE99', {}), null);
   assert.equal(dispatchIntegrated('NOPE99', {}).wired, false);
 });

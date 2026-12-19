@@ -8,6 +8,7 @@ import {
   P3BC36_EXTERNAL_BLOCKED_IDS, P3BC36_COUNTEREXAMPLES,
   validateP3bc36Evidence, assembleP3bc36Evidence,
   verifyP3bc36CounterexampleReplay, p3bc36Summary,
+  P3BC21_A18_IDS, P3BC21_B3_IDS, evaluateP3bc21Evidence,
 } from '../public/nova/muse-p3bc36-evidence.mjs';
 import { P3BC_REMAINING36_IDS } from '../public/nova/muse-p3bc-closeout.mjs';
 
@@ -193,4 +194,66 @@ test('原反例复跑：全覆盖同 revision 才 complete，缺/败/串版不�
   assert.ok(r.failed.length);
   r = verifyP3bc36CounterexampleReplay({ results: all });
   assert.equal(r.replayComplete, false);
+});
+
+test('326波01 A18+B3逐编号：空证据21 missing，齐备只到候选不转完整', () => {
+  assert.equal(P3BC21_A18_IDS.length, 18);
+  assert.deepEqual([...P3BC21_B3_IDS], ['REPORT04', 'REPORT11', 'SITE05']);
+  const empty = evaluateP3bc21Evidence({ items: [], revision: REV, options: OPT });
+  assert.equal(empty.rows.length, 21);
+  assert.equal(empty.counts.missing, 21);
+  assert.equal(empty.counts.candidate, 0);
+  assert.equal(empty.counts.complete, 0);
+  assert.equal(empty.counts.remaining21, 21);
+  assert.ok(empty.rows.every(r => r.state === 'missing' && !r.complete
+    && r.countsAsReal === false));
+  // 合成归档齐备（模拟宿主注入通道）：21 只到候选，complete 恒 0
+  const full = evaluateP3bc21Evidence(
+    { items: medium21(), revision: REV, options: OPT });
+  assert.equal(full.counts.candidate, 21, full.reason);
+  assert.equal(full.counts.a18Candidate, 18);
+  assert.equal(full.counts.b3Candidate, 3);
+  assert.equal(full.counts.complete, 0);
+  assert.equal(full.candidateOnly, true);
+  assert.equal(full.signoffAllowed, false);
+  assert.ok(full.rows.every(r => r.verdict === 'candidate' && !r.complete));
+  // 组装包内嵌同判定（hub/producer 现有 bundle 通道自动携带）
+  const b = assembleP3bc36Evidence({ items: medium21(), revision: REV, options: OPT });
+  assert.equal(b.p3bc21.counts.candidate, 21);
+  assert.equal(b.completeCount, 0);
+  assert.ok(b.checks.every(c => c.complete === false
+    && c.countsAsReal === false));
+});
+
+test('326波01 缺权威分母/注册表/原件：B3如实missing不填零', () => {
+  const noAuth = { nowMs: OPT.nowMs, today: OPT.today, revision: REV,
+    artifactResolver: OPT.artifactResolver };
+  const r = evaluateP3bc21Evidence(
+    { items: medium21(), revision: REV, options: noAuth });
+  assert.equal(r.counts.a18Candidate, 18, r.reason);
+  assert.equal(r.counts.b3Candidate, 0);
+  assert.equal(r.counts.b3Missing, 3);
+  for (const id of P3BC21_B3_IDS) {
+    const row = r.rows.find(x => x.id === id);
+    assert.equal(row.state, 'missing', `${id} ${row.reason}`);
+    assert.equal(row.authorityMissing, true, id);
+    assert.equal(row.candidate, false, id);
+  }
+  assert.equal(r.mediumSubsetReady, false);
+  // 缺 artifactResolver：原件不可取回，21 全 missing 不候选
+  const noResolver = evaluateP3bc21Evidence({ items: medium21(),
+    revision: REV, options: { ...OPT, artifactResolver: undefined } });
+  assert.equal(noResolver.counts.candidate, 0);
+  assert.equal(noResolver.counts.missing, 21);
+  // fixture 来源/串证污染：不计候选
+  const fx = medium21();
+  fx[0] = { ...fx[0], provenance: 'fixture' };
+  const rFx = evaluateP3bc21Evidence({ items: fx, revision: REV, options: OPT });
+  assert.equal(rFx.rows.find(x => x.id === fx[0].id).candidate, false);
+  assert.equal(rFx.counts.candidate, 20);
+  const dup = medium21();
+  dup[1] = { ...dup[1], evidenceHash: dup[0].evidenceHash };
+  const rDup = evaluateP3bc21Evidence({ items: dup, revision: REV, options: OPT });
+  assert.equal(rDup.rows.find(x => x.id === dup[1].id).candidate, false);
+  assert.equal(rDup.mediumSubsetReady, false);
 });

@@ -8,8 +8,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   P1B_AUTHORITY_ROUTE_IDS, contractFor, resolveRouteContract,
-  createAuthorityLedger, authorityRouteStatus,
+  createAuthorityLedger, authorityRouteStatus, guardTruthAudit,
 } from '../public/nova/muse-p1b-authority-route-contract.mjs';
+import { C329_BINDINGS } from '../public/nova/muse-wiring-runtime.mjs';
 
 const NOW = Date.parse('2026-12-19T10:00:00Z');
 const E = { accountId: 'acct-a', permissions: ['E'], nowMs: NOW,
@@ -403,4 +404,111 @@ test('账号隔离：账本/限额/结算互不可见', () => {
   assert.equal(read(be, 'FN040', {}, { ...V, accountId: 'acct-b' })
     .result.settlementCount, 0);
   assert.equal(be.snapshot(E).limits.maxPosPct, 20);
+});
+
+// ---- 326 第14路：后端契约真值核对（2026-12-19）----
+test('真值核对① C329 标题逐条：路由/动作/字母与契约表一致', () => {
+  const byId = new Map(C329_BINDINGS.map(b => [b.id, b.title]));
+  for (const id of P1B_AUTHORITY_ROUTE_IDS) {
+    const title = byId.get(id);
+    assert.ok(title, `${id} 标题缺失`);
+    const c = contractFor(id);
+    assert.ok(title.includes(c.route), `${id} 标题路由不符:${title}`);
+    if (c.action) assert.ok(title.includes(c.action),
+      `${id} 标题动作不符:${title}`);
+    if (c.methods) for (const [m, l] of Object.entries(c.methods))
+      assert.ok(title.includes(`${m} ${l}`),
+        `${id} 标题字母不符:${title}`);
+  }
+  // 同路由他编号标题亦在（路由不能反推编号的真源证据）
+  for (const id of ['RT078', 'RT079', 'FN114', 'FN112'])
+    assert.ok(byId.has(id), `${id} 应存在`);
+});
+
+test('真值核对② 守卫白名单审计：14 项判定如实，不冒充后端放行', () => {
+  const a = guardTruthAudit();
+  assert.equal(a.checks.length, 14);
+  assert.deepEqual(a.summary, { 'route-missing-from-guard-whitelist': 10,
+    'letter-semantics-undefined': 1, conflict: 2, consistent: 1 });
+  assert.equal(a.backendPayloadTruth, 'missing-in-repo');
+  assert.equal(a.countsAsReal, false);
+  assert.equal(a.formallyAcceptedNew, 0);
+  const get = (id, m) => a.checks.find(c => c.id === id && c.method === m);
+  // 唯一一致：RT011 GET E（守卫 edit-only）
+  assert.equal(get('RT011', 'GET').verdict, 'consistent');
+  // RT042 标 V 但守卫 edit-only/写需 edit：冲突待裁决
+  assert.equal(get('RT042', 'GET').verdict, 'conflict');
+  assert.equal(get('RT042', 'POST').verdict, 'conflict');
+  // RT041 GET M 无角色映射，守卫却 view/edit 均放行
+  assert.equal(get('RT041', 'GET').verdict, 'letter-semantics-undefined');
+  assert.deepEqual(get('RT041', 'GET').guard,
+    { view: 'allow', edit: 'allow' });
+  // 其余 POST 路由守卫白名单根本没有：edit 也 unknown-route
+  for (const id of ['FN040', 'FN042', 'FN043', 'FN044', 'FN045',
+    'FN046', 'FN097', 'RT065', 'RT071'])
+    assert.equal(get(id, 'POST').verdict,
+      'route-missing-from-guard-whitelist', id);
+  assert.deepEqual(authorityRouteStatus().guardTruthSummary, a.summary);
+});
+
+test('归一化：账号/幂等键/证据 kind-ref 空白同义不分裂', () => {
+  const be = createAuthorityLedger();
+  const spaced = { ...E, accountId: ' acct-a ' };
+  const r1 = be.dispatch('FN042', { method: 'POST', route: ROUTE.FN042,
+    action: 'configure', payload: { limits: { maxPosPct: 20 } },
+    idempotencyKey: ' k1 ', expectedRevision: 0 }, spaced);
+  assert.equal(r1.state, 'executed-isolated');
+  assert.equal(be.snapshot(E).limits.maxPosPct, 20); // 同一账号
+  const r2 = be.dispatch('FN042', { method: 'POST', route: ROUTE.FN042,
+    action: 'configure', payload: { limits: { maxPosPct: 20 } },
+    idempotencyKey: 'k1', expectedRevision: 0 }, E);
+  assert.equal(r2.replayed, true); // 同键重放不重复执行
+  assert.equal(be.readback(r1.receiptId, spaced).readback, true);
+  // 证据 kind 带空白与分母同义，齐备不假阴性
+  const ev = [{ kind: ' risk ', ref: ' ev/1 ' }];
+  const t = write(be, 'FN044', { evidence: ev,
+    requiredKinds: ['risk'] }).result.previewToken;
+  write(be, 'FN045', { previewToken: t, evidence: ev });
+  assert.equal(read(be, 'FN046').result.complete, true);
+});
+
+test('fail-closed 补强：深嵌套/坏可信时钟/超量证据/假 since 日期', () => {
+  const be = createAuthorityLedger();
+  let deep = { limits: { maxPosPct: 1 } }; let cur = deep;
+  for (let i = 0; i < 40; i++) { cur.n = {}; cur = cur.n; }
+  assert.equal(write(be, 'FN042', deep).error, 'payload-too-deep');
+  assert.equal(be.dispatch('FN040', { method: 'POST', route: ROUTE.FN040,
+    action: 'read', payload: {} }, { ...V, today: '2026-02-30' }).error,
+    'trusted-today-invalid');
+  assert.equal(be.dispatch('FN040', { method: 'POST', route: ROUTE.FN040,
+    action: 'read', payload: {} }, { ...V, nowMs: NaN }).error,
+    'trusted-now-invalid');
+  const many = Array.from({ length: 1001 },
+    (_, i) => ({ kind: 'risk', ref: `ev/${i}` }));
+  assert.equal(write(be, 'FN044', { evidence: many,
+    requiredKinds: ['risk'] }).error, 'evidence-too-many-must-shard');
+  assert.equal(rt(be, 'RT041', 'GET', '/api/opportunity-radar',
+    { since: '2026-02-30' }, M).error, 'since-invalid');
+  // FN097 sourceRef 不再静默丢弃，坏类型拒绝
+  const rows = [{ date: '2026-12-18', code: '600000', qty: 1, price: 9 }];
+  assert.equal(write(be, 'FN097', { rows, sourceRef: 42 }).error,
+    'sourceRef-invalid');
+  assert.equal(write(be, 'FN097', { rows, sourceRef: ' import/1 ' })
+    .result.sourceRef, 'import/1');
+});
+
+test('预检令牌：未消费上限与过期清退（不无界堆积）', () => {
+  const be = createAuthorityLedger();
+  for (let i = 0; i < 100; i++)
+    assert.equal(write(be, 'FN044', { evidence:
+      [{ kind: 'risk', ref: `ev/${i}` }], requiredKinds: ['risk'] })
+      .state, 'executed-isolated');
+  assert.equal(write(be, 'FN044', { evidence:
+    [{ kind: 'risk', ref: 'ev/over' }], requiredKinds: ['risk'] }).error,
+    'preview-too-many-pending');
+  // 推进可信时钟过 TTL 后新预检清退旧令牌，名额恢复
+  const later = { ...E, nowMs: NOW + 16 * 60 * 1000 };
+  assert.equal(write(be, 'FN044', { evidence:
+    [{ kind: 'risk', ref: 'ev/new' }], requiredKinds: ['risk'] },
+    {}, later).state, 'executed-isolated');
 });

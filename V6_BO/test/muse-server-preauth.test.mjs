@@ -416,3 +416,18 @@ test('与 51/step-up 隔离：预认证票不当 step-up、step-up 票不当预�
     assert.equal(r.allow, false, id);
   }
 });
+
+test('wave04 原反例：单 client 洪泛不烧全局配额，他人不被锁死', async () => {
+  let calls = 0;
+  const g = pre.createPreauthGate({ handlers: {
+    FN068: async () => { calls++; return { ok: false }; } } });
+  const body = { purpose: 'unlock', credential: 'x' };
+  for (let i = 0; i < 35; i++)
+    await att(g, 'FN068', body, 'attacker');
+  assert.equal(calls, 5, 'per-client 上限后 handler 不再进');
+  const victim = await att(g, 'FN068', body, 'victim');
+  assert.equal(victim.status, 401,
+    'victim 自身配额未用，不应被单 client 洪泛锁成 429');
+  assert.equal(victim.reason, 'credential-rejected');
+  assert.equal(calls, 6);
+});
