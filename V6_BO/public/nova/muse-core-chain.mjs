@@ -36,11 +36,19 @@ import {computeUltimateOscillator} from './muse-ultimate-oscillator.mjs';
 import {computeKeltner} from './muse-keltner.mjs';
 import {classifyDataTiers} from './muse-data-tiers.mjs';
 import {computePatterns6, patterns6Evidence} from './muse-patterns6.mjs';
+import {PATTERNS6} from './muse-wiring-batch1.mjs';
 import {computeRadarOffline} from './muse-radar-offline.mjs';
 import {derivePaperPeakEquity} from './muse-paper-equity.mjs';
 import {recheckFourteen} from './muse-fourteen-recheck.mjs';
 import {auditMarketTimeliness,BATCH82_IDS} from './muse-batch82-market-timeliness.mjs';
 import {fetchMultiTimeframeKline,multiTimeframeEvidence,cardEvidenceRows,SINA_SCALE_LABEL} from './muse-multitimeframe-kline.mjs';
+// remaining7 任务C：四模块正式业务贯通（此前仅测试引用）。调度
+// 15秒门/异动插队/K线缓存、工作台供数异动、K线业务五消费方挂载、
+// 自算突破站稳回踩，统一组装 strategyEvidence 进 pipeline 决策。
+import {MarketScheduler,KlineCache,decisionGate,gateAndRequeue} from './muse-market-scheduling.mjs';
+import {fetchWorkbenchSupply,detectWorkbenchAnomalies,movingAverage,createRefreshGuard} from './muse-workbench-market.mjs';
+import {buildKlineBusiness,attachToPatterns6,attachToFourteen,attachToRules36,attachToPools22,attachToRadar} from './muse-kline-business.mjs';
+import {evaluateSelfCalcSignal} from './muse-selfcalc-signal.mjs';
 
 const INPUTS = [
   'patterns', 'fourteen', 'rules36', 'pools', 'bars', 'ledgerA', 'ledgerB',
@@ -177,11 +185,14 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
       skipped.push(`fourteen:recheck-structural-${structuralBlock.join('|')}`);
     } else
     if ((view.state === 'ready' || view.state === 'partial') && view.items.length) {
+      // 模块14: 逐项以独立复算为准，recheck unknown（未来时点/无时点/
+      // ok冲突等）不得借 view 数值进 pipeline 判 hit/miss。
+      const recheckByI = new Map(fourteenRecheck.items.map(x => [x.i, x.recomputed]));
       fourteen = view.items.map(({ i, val, unknown, threshold, op, source, at, reason }) => ({
         code, id: `fourteen-${i}`,
         // pipeline noLookahead 只认数值时点，字符串时点会被误判未来
         time: Number.isFinite(at) ? at : (typeof at === 'string' && at.includes('T') && Number.isFinite(Date.parse(at)) ? Date.parse(at) : null),
-        value: unknown ? null : val,
+        value: unknown || recheckByI.get(i) === 'unknown' || !recheckByI.has(i) ? null : val,
         threshold, op, source, basis: reason || source
       }));
       wired.push(`fourteen:${view.judged}/${view.total}可判(/api/analyze,${view.state},复算${fourteenRecheck.status}判${fourteenRecheck.judged}/14${fourteenRecheck.viewOverclaims ? ',view过报已拦截' : ''})`);
@@ -194,7 +205,7 @@ export function deriveCoreInputs({ code, poolsView, klineRows, klineCode, klineP
   const patternItems = [];
   for (const h of hits) {
     const name = typeof h.pattern === 'string' ? h.pattern.trim() : null;
-    if (!name || seenPattern.has(name)) continue;
+    if (!name || !PATTERNS6.includes(name) || seenPattern.has(name)) continue; // 模块14: 自创形态不进六形态证据组
     seenPattern.add(name);
     patternItems.push({ code, id: `pattern-${name}`, basis: h.reason ?? null });
   }
@@ -472,7 +483,7 @@ export function coreChainSummary(r) {
   const stages = r.stages
     ? Object.entries(r.stages).map(([k, v]) => `${k}=${v?.status ?? 'missing'}`).join(',')
     : `quote=${r.stage === 'quote' ? r.status : 'missing'}`;
-  return `${quote} 来源:${r.crossCheck?.verified ? 'sina+tencent双源一致' : 'sina-free单源'} 已接:${(r.wired || []).join(';') || '无'} 阶段:${stages} 裁决:${r.verdict?.status ?? r.status ?? 'missing'} 缺失项:${(r.missingInputs || []).join(',')} 时效分层:${r.dataTiers?.summary ?? '未分层'}(盘中可用:${(r.dataTiers?.intradayReady||[]).join(',')||'无'}) 多周期:${r.multiTimeframe?.status==='ok'?`可用${r.multiTimeframe.okScales.length}/7档结构票${r.multiTimeframe.structureVotes}(同族1票辅助不计票)`:'未判定'} 行情时效batch82:${r.marketTimeliness ? `pass${r.marketTimeliness.counts.pass}/拒${r.marketTimeliness.counts.rejected}/未全${r.marketTimeliness.counts.incomplete}/缺${r.marketTimeliness.counts.missing}` : '未复核'}`;
+  return `${quote} 来源:${r.crossCheck?.verified ? 'sina+tencent双源一致' : 'sina-free单源'} 已接:${(r.wired || []).join(';') || '无'} 阶段:${stages} 裁决:${r.verdict?.status ?? r.status ?? 'missing'} 缺失项:${(r.missingInputs || []).join(',')} 时效分层:${r.dataTiers?.summary ?? '未分层'}(盘中可用:${(r.dataTiers?.intradayReady||[]).join(',')||'无'}) 多周期:${r.multiTimeframe?.status==='ok'?`可用${r.multiTimeframe.okScales.length}/7档结构票${r.multiTimeframe.structureVotes}(同族1票辅助不计票)`:'未判定'} 行情时效batch82:${r.marketTimeliness ? `pass${r.marketTimeliness.counts.pass}/拒${r.marketTimeliness.counts.rejected}/未全${r.marketTimeliness.counts.incomplete}/缺${r.marketTimeliness.counts.missing}` : '未复核'} 策略证据:${r.strategyEvidence?`调度门${r.strategyEvidence.gate?.state}/K线业务${r.strategyEvidence.klineBusiness?.status}挂载${Object.values(r.strategyEvidence.attachments||{}).filter(a=>a.status==='attached').length}/5新增0票/工作台异动${r.strategyEvidence.workbench?.anomalies?.length??0}/自算${r.strategyEvidence.selfCalc?.overall}结构${r.strategyEvidence.selfCalc?.structure?.state}`:'未组装'}`;
 }
 
 // batch44：已解析证据统一时效分层进卡片/策略证据链。
@@ -582,11 +593,190 @@ function wireMarketTimeliness(mt, wired, missingInputs) {
   return wired;
 }
 
+// remaining7 任务C 策略证据组装：四模块在正式核心链内真调用。
+// 口径：调度15秒门是硬门（未判定不进信号且自动排重点复核）；
+// K线业务同族1票、挂五消费方新增0票不升级裁决；工作台异动与
+// 自算异动只发现不产生信号，突破站稳回踩提示为研究提示进
+// pipeline 证据阶段与裁决说明，不改十四/36/形态正式计数与阈值。
+export async function buildStrategyEvidence({code,market='sh',now,raw,at,
+  series,bars,book,metrics,patterns6,fourteenRecheck,rules36,poolsView,
+  radarOffline,mtfByScale,mtfPerScale,marketScheduler,klineCache,
+  workbenchFetchImpl,workbenchRefreshGuard,workbenchUnacked,
+  selfCalcLevel,selfCalcLevelSource,sectorRecords,sectorName,
+  previousSeal}={}) {
+  const key=market+code;
+  const signalAt=raw?.date&&raw?.time?`${raw.date} ${raw.time}`:null;
+  const scheduler=marketScheduler instanceof MarketScheduler
+    ?marketScheduler:new MarketScheduler();
+  const cache=klineCache instanceof KlineCache?klineCache:new KlineCache();
+  // 1) 行情调度：15秒决策门 + 未判定自动复核 + 重点派发回报覆盖
+  const gateRow={code,price:raw?.price??null,at:at??null};
+  const gated=gateAndRequeue(scheduler,[gateRow],now);
+  const gate=gated.eligible[0]?.gate??gated.undetermined[0]?.gate
+    ??decisionGate(gateRow,now);
+  let dispatch=null;
+  if(gate.canSignal){
+    scheduler.enqueueFocus([code],now);
+    const next=scheduler.nextTask(now);
+    if(next.task){
+      const outcome=scheduler.reportOutcome(next.task.id,
+        {ok:true,rows:[gateRow],latencyMs:null},now);
+      dispatch={taskId:next.task.id,kind:next.task.kind,
+        source:next.task.source,isBackup:next.task.isBackup===true,
+        outcomeStatus:outcome.status,coverage:outcome.coverage??null,
+        degraded:outcome.degraded===true};
+    }else dispatch={taskId:null,reason:next.reason,retryAt:next.retryAt??null};
+  }
+  // K线缓存增量计划 + 本轮七档 bars 合并（冲突如实标 needsFullRefetch）
+  const cachePlan=signalAt?cache.plan([code],
+    {focus:new Set([code]),now:signalAt}):{plan:[],invalid:[]};
+  const merges=[];
+  for(const [scale,scaleBars] of Object.entries(mtfByScale??{})){
+    const m=cache.merge(code,Number(scale),scaleBars,
+      {fetchedAt:now,now:signalAt??''});
+    merges.push({scale:Number(scale),status:m.status,
+      accepted:m.accepted,totalBars:m.totalBars,
+      needsFullRefetch:m.needsFullRefetch===true,
+      conflicts:m.conflicts?.length??0});
+  }
+  // 2) K线业务：七档结构证据挂六形态/十四/36/22池/Radar（0票）
+  const klineBusiness=buildKlineBusiness({code,signalAt,
+    byScale:mtfByScale??{},perScale:mtfPerScale});
+  const slim=r=>({status:r?.status??'rejected',
+    reason:r?.reason??null,votesAdded:r?.votesAdded??0,
+    membershipChanged:r?.membershipChanged===true,
+    eventsCreated:r?.eventsCreated??0,
+    verdictChanged:r?.verdictChanged===true,
+    auxiliary:r?.consumer?.klineAuxiliary??null});
+  const missingConsumer=(name)=>({status:'rejected',
+    reason:`${name}-missing`,votesAdded:0,membershipChanged:false,
+    eventsCreated:0,verdictChanged:false,auxiliary:null});
+  const attachments={
+    patterns6:patterns6?slim(attachToPatterns6(patterns6,klineBusiness))
+      :missingConsumer('patterns6'),
+    fourteen:fourteenRecheck
+      ?slim(attachToFourteen(fourteenRecheck,klineBusiness))
+      :missingConsumer('fourteen'),
+    rules36:Array.isArray(rules36)&&rules36.length
+      ?slim(attachToRules36(rules36,klineBusiness,code))
+      :missingConsumer('rules36'),
+    pools22:Array.isArray(poolsView)
+      ?slim(attachToPools22(poolsView,klineBusiness,code))
+      :missingConsumer('pools22'),
+    radar:radarOffline?slim(attachToRadar(radarOffline,klineBusiness))
+      :missingConsumer('radar')};
+  // 3) 工作台：注入 fetch 才真供数（报价五档三指数+七档），未注入
+  // 用核心链已取报价/分时/日线做异动识别，不假装已供数。
+  let supply=null,refresh=null;
+  if(typeof workbenchFetchImpl==='function'){
+    supply=await fetchWorkbenchSupply(key,
+      {fetchImpl:workbenchFetchImpl,now:signalAt});
+    const guard=workbenchRefreshGuard
+      &&typeof workbenchRefreshGuard.next==='function'
+      &&typeof workbenchRefreshGuard.accept==='function'
+      ?workbenchRefreshGuard:createRefreshGuard();
+    refresh=supply?.quote?.asOf
+      ?guard.accept(guard.next(),supply.quote.asOf)
+      :{accepted:false,reason:'supply-quote-missing'};
+  }
+  const wbQuote=supply?.quote??{symbol:key,price:raw?.price??null,
+    pct:Number.isFinite(raw?.prevClose)&&raw.prevClose>0
+      ?(raw.price-raw.prevClose)/raw.prevClose*100:null,
+    volumeShares:Number.isFinite(raw?.volume)?raw.volume:null,
+    asOf:signalAt};
+  const history=(Array.isArray(series)?series:[])
+    .filter(p=>p&&p.code===code)
+    .map(p=>({symbol:key,price:p.price,at:p.at,
+      volumeShares:Number.isFinite(p.vol)?p.vol*100:null}));
+  const anomalies=detectWorkbenchAnomalies({quote:wbQuote,history,
+    dailyBars:Array.isArray(bars)?bars:[],
+    unacked:workbenchUnacked instanceof Set?workbenchUnacked:new Set()});
+  const workbench={status:anomalies.status,
+    supplyStatus:supply?supply.status:'not-injected',
+    equivalentImplementation:true,
+    indices:supply?.indices??[],refresh,
+    anomalies:anomalies.events,ma20:movingAverage(bars,20),
+    note:'工作台异动只进观察(signal=false),不产生策略信号'};
+  // 4) 自算信号：分时序列+原生盘口封单+关口（调用方关口优先，
+  // 否则此前20日高点自算并标注来源；样本不足如实未判定）
+  let level=Number.isFinite(selfCalcLevel)&&selfCalcLevel>0
+    ?selfCalcLevel:null;
+  let levelSource=typeof selfCalcLevelSource==='string'
+    &&selfCalcLevelSource.trim()?selfCalcLevelSource.trim():null;
+  if(level===null&&Array.isArray(bars)){
+    const prior=bars.filter(b=>b&&b.code===code
+      &&Number.isFinite(b.high)&&b.high>0
+      &&(!raw?.date||b.date<raw.date)).slice(-20);
+    if(prior.length>=5){
+      level=Math.max(...prior.map(b=>b.high));
+      levelSource='calculated:daily-bars-prior-20d-high';
+    }
+  }
+  const selfCalcFull=evaluateSelfCalcSignal({code,now,
+    points:Array.isArray(series)?series:[],book:book??null,
+    limitUp:metrics?.limitUp??null,
+    limitUpSource:metrics?.limitUp!=null?'tencent-free':null,
+    level,levelSource,sectorRecords,sectorName,previousSeal});
+  const selfCalc={overall:selfCalcFull.overall,
+    anomaly:{status:selfCalcFull.anomaly.status,
+      isAnomaly:selfCalcFull.anomaly.isAnomaly===true,kind:'calculated'},
+    confirmation:selfCalcFull.confirmation,
+    structure:{state:selfCalcFull.structure.state,
+      determined:selfCalcFull.structure.determined===true,
+      promptEligible:selfCalcFull.structure.promptEligible===true,
+      level:selfCalcFull.structure.level,
+      levelSource:selfCalcFull.structure.levelSource,
+      breakoutAt:selfCalcFull.structure.breakoutAt,
+      holdAchievedAt:selfCalcFull.structure.holdAchievedAt,
+      pullbackAt:selfCalcFull.structure.pullbackAt,
+      reclaimAt:selfCalcFull.structure.reclaimAt,
+      reasons:selfCalcFull.structure.reasons},
+    seal:{status:selfCalcFull.seal.status,
+      determined:selfCalcFull.seal.determined===true,
+      sealAmountYuan:selfCalcFull.seal.sealAmountYuan},
+    signalPrompt:selfCalcFull.signalPrompt,
+    undeterminedReasons:selfCalcFull.undeterminedReasons,
+    invalidations:selfCalcFull.invalidations};
+  // 异动插队：工作台/自算异动只排调度复核，不直达信号
+  let anomalyEnqueue=null;
+  const anomalyReasons=[
+    ...anomalies.events.map(e=>`workbench:${e.type}`),
+    ...(selfCalc.anomaly.isAnomaly?['selfcalc:speed-anomaly']:[])];
+  if(anomalyReasons.length&&Number.isFinite(now))
+    anomalyEnqueue=scheduler.enqueueAnomaly([code],now,
+      {reason:anomalyReasons.join(',')});
+  const attachedNames=Object.entries(attachments)
+    .filter(([,v])=>v.status==='attached').map(([k])=>k);
+  const strategyEvidence={code,at:now??null,signalAt,gate,
+    scheduling:{requeuedCodes:gated.requeuedCodes,dispatch,
+      anomalyEnqueue,snapshot:scheduler.snapshot(now),
+      klineCache:{planCount:cachePlan.plan.length,
+        plan:cachePlan.plan,merges,
+        needsFullRefetchScales:merges.filter(m=>m.needsFullRefetch)
+          .map(m=>m.scale)}},
+    workbench,klineBusiness,attachments,selfCalc,
+    votesAdded:0,canUpgradeVerdict:false,
+    acceptance:'not-formally-accepted'};
+  const wired=[`strategyEvidence:调度门${gate.state}`+
+    `(15秒${gate.canSignal?'可判定':'未判定排复核'+gated.requeuedCodes.join('/')})`+
+    ` K线业务${klineBusiness.status}可用${klineBusiness.okScales.length}/7档`+
+    `挂载[${attachedNames.join('/')||'无'}]新增0票`+
+    ` 工作台异动${anomalies.events.length}条(供数${workbench.supplyStatus})`+
+    ` 自算${selfCalc.overall}/结构${selfCalc.structure.state}`+
+    `(关口${selfCalc.structure.level??'未判定'} ${selfCalc.structure.levelSource??''})`];
+  const missing=[];
+  if(!gate.canSignal)missing.push('decisionGate-undetermined');
+  if(klineBusiness.status!=='ok')missing.push('klineBusiness');
+  if(supply&&supply.status!=='ok')missing.push('workbenchSupply');
+  return {strategyEvidence,wired,missing,scheduler,klineCache:cache};
+}
+
 export async function runCoreChain({
   code,
   market = 'sh',
   fetchImpl,
   now,
+  decisionClock,
   role,
   targetDay,
   isTradingDay,
@@ -607,6 +797,8 @@ export async function runCoreChain({
   notify,
   reviewPrices,
   reviewReturns,
+  reviewSamples,
+  reviewReturnsMeta,
   reviewEvidence,
   declaredAccount,
   learning,
@@ -623,7 +815,18 @@ export async function runCoreChain({
   fundamentalsFetchImpl,
   klineFetchImpl,
   multiTimeframeBars,
-  marketEvidence
+  marketEvidence,
+  poolsView,
+  marketScheduler,
+  klineCache,
+  workbenchFetchImpl,
+  workbenchRefreshGuard,
+  workbenchUnacked,
+  selfCalcLevel,
+  selfCalcLevelSource,
+  sectorRecords,
+  sectorName,
+  previousSeal
 }) {
   const values = {
     patterns, fourteen, rules36, pools, bars, ledgerA, ledgerB, positions,
@@ -683,6 +886,7 @@ export async function runCoreChain({
   // 时刻,只用已完成K线防未来;同族结构票恒<=1,辅助不进形态/十四/
   // 36 计票、不造入池/雷达事件、不升级裁决。无报价锚不取不算。
   let multiTimeframe = null, multiTimeframeFetch = null;
+  let mtfByScale = null, mtfPerScale = null;
   const mtfSignalAt = raw?.date && raw?.time ? `${raw.date} ${raw.time}` : null;
   if (mtfSignalAt && (multiTimeframeBars || klineFetchImpl)) {
     let byScale = multiTimeframeBars ?? null;
@@ -694,8 +898,12 @@ export async function runCoreChain({
             hour12: false }).format(new Date(now)) : mtfSignalAt;
       multiTimeframeFetch = await fetchMultiTimeframeKline(key,
         { fetchImpl: klineFetchImpl, now: nowText, quoteClose: raw.price });
-      if (multiTimeframeFetch.code === code) byScale = multiTimeframeFetch.byScale;
+      if (multiTimeframeFetch.code === code) {
+        byScale = multiTimeframeFetch.byScale;
+        mtfPerScale = multiTimeframeFetch.perScale ?? null;
+      }
     }
+    mtfByScale = byScale;
     if (byScale) multiTimeframe = multiTimeframeEvidence(byScale, code, mtfSignalAt);
   }
   if (multiTimeframe?.status === 'ok')
@@ -867,6 +1075,23 @@ export async function runCoreChain({
       backup: staleBackup ?? prefetchedBackup, now, targetDay,
       isTradingDay, minutes, marketEvidence });
     wired = wireMarketTimeliness(marketTimeliness, wired, missingInputs);
+    // remaining7 任务C：stale/missing 同样过调度门与策略证据组装，
+    // 门未判定排重点复核；证据只供核对，裁决仍 blocked 不升级旧价。
+    const staleAt = raw?.date && raw?.time
+      ? Date.parse(`${raw.date}T${raw.time}+08:00`) : null;
+    const strategyBuilt = await buildStrategyEvidence({code, market, now,
+      raw, at: Number.isFinite(staleAt) ? staleAt : null, series, bars,
+      book: staleBackup?.book ?? null,
+      metrics: staleBackup?.metrics ?? raw?.metrics ?? null,
+      patterns6: stalePatterns6, fourteenRecheck, rules36, poolsView,
+      radarOffline: staleRadarOffline, mtfByScale, mtfPerScale,
+      marketScheduler, klineCache, workbenchUnacked,
+      selfCalcLevel, selfCalcLevelSource, sectorRecords, sectorName,
+      previousSeal});
+    const strategyEvidence = strategyBuilt.strategyEvidence;
+    wired = [...(wired || []), ...strategyBuilt.wired];
+    for (const m of strategyBuilt.missing)
+      if (!missingInputs.includes(m)) missingInputs.push(m);
     const status = raw?.status || 'missing';
     const result = {
       status,
@@ -907,6 +1132,14 @@ export async function runCoreChain({
       multiTimeframe,
       multiTimeframeFetch,
       multiTimeframeCardRows: cardEvidenceRows(multiTimeframe),
+      strategyEvidence,
+      klineBusiness: strategyEvidence.klineBusiness,
+      klineBusinessCardRows: strategyEvidence.klineBusiness.cardRows,
+      selfCalcSignal: strategyEvidence.selfCalc,
+      workbenchMarket: strategyEvidence.workbench,
+      marketScheduling: strategyEvidence.scheduling,
+      marketScheduler: strategyBuilt.scheduler,
+      klineCache: strategyBuilt.klineCache,
       fourteenRecheck: fourteenRecheck ?? null,
       paperEquity: paperEquity ?? null,
       peakEquity: peakEquity ?? (paperEquity?.status === 'ok' ? paperEquity.peakEquity : null),
@@ -1070,10 +1303,16 @@ export async function runCoreChain({
   // 合并补齐六形态,不重复不覆盖命中原因。
   const patterns6 = bars ? computePatterns6(bars, code, raw.date) : null;
   if (patterns6?.status === 'ok') {
-    const have = new Set((patterns || []).map(p => p.id));
-    const extra = patterns6Evidence(patterns6).filter(e => !have.has(e.id));
+    const evidence = patterns6Evidence(patterns6);
+    const evidenceIds = new Set(evidence.map(e => e.id));
+    // 模块14: matches 无时点占位不得挡住同 id 可判证据；保留命中原因作 basis 附注。
+    const placeholders = (patterns || []).filter(p => !evidenceIds.has(p.id));
+    const extra = evidence.map(e => {
+      const hit = (patterns || []).find(p => p.id === e.id);
+      return hit?.basis ? {...e, basis: `${e.basis};matches:${hit.basis}`} : e;
+    });
     if (extra.length) {
-      patterns = [...(patterns || []), ...extra];
+      patterns = [...placeholders, ...extra];
       const i = missingInputs.indexOf('patterns');
       if (i >= 0) missingInputs.splice(i, 1);
     }
@@ -1109,7 +1348,34 @@ export async function runCoreChain({
   // 快照时刻不晚于末个分钟点则不追加，不造未来点。
   if (Array.isArray(series) && series.length && at > series[series.length - 1].at)
     series = [...series, {code, price: raw.price, at, vol: null}];
+  // MD30 只在即时判定前重新取时。离线回放仍用显式注入的固定时点。
+  // 抓取与指标计算的耗时不能延长报价寿命，时钟异常不回退到旧时点。
+  if (decisionClock !== undefined) {
+    let end;
+    try { end = decisionClock(); } catch { end = null; }
+    if (!Number.isFinite(now) || !Number.isSafeInteger(end) || end < now ||
+        !Number.isFinite(new Date(end).getTime())) {
+      return {status:'blocked', candidate:false, fresh:false, stage:'clock',
+        verdict:{status:'blocked', explain:'决策时钟缺失或回拨，无法核实报价时效'},
+        summary:'决策时钟缺失或回拨，无法核实报价时效', wired:wired || [], missingInputs};
+    }
+    now = end;
+    const shanghai = new Date(now + 8 * 3600000);
+    minutes = shanghai.getUTCHours() * 60 + shanghai.getUTCMinutes();
+  }
   const fused = fuseQuotes(quotes, now);
+  // remaining7 任务C：四模块策略证据真进 pipeline 决策（调度门
+  // 硬门、K线挂载0票、自算结构提示/失效、工作台异动观察）。
+  const strategyBuilt = await buildStrategyEvidence({code, market, now,
+    raw, at, series, bars, book, metrics, patterns6, fourteenRecheck,
+    rules36, poolsView, radarOffline, mtfByScale, mtfPerScale,
+    marketScheduler, klineCache, workbenchFetchImpl,
+    workbenchRefreshGuard, workbenchUnacked, selfCalcLevel,
+    selfCalcLevelSource, sectorRecords, sectorName, previousSeal});
+  const strategyEvidence = strategyBuilt.strategyEvidence;
+  wired = [...(wired || []), ...strategyBuilt.wired];
+  for (const m of strategyBuilt.missing)
+    if (!missingInputs.includes(m)) missingInputs.push(m);
   const pipeline = runPipeline({
     provenance: 'real',
     now,
@@ -1142,6 +1408,8 @@ export async function runCoreChain({
     notify,
     reviewPrices,
     reviewReturns,
+    reviewSamples,
+    reviewReturnsMeta,
     reviewEvidence,
     declaredAccount,
     learningState: learning?.learningState ?? 'pending',
@@ -1174,6 +1442,7 @@ export async function runCoreChain({
     patterns6Native: patterns6?.status === 'ok' ? patterns6 : null,
     radarOfflineNative: radarOffline?.status === 'ok' ? radarOffline : null,
     multiTimeframeNative: multiTimeframe?.status === 'ok' ? multiTimeframe : null,
+    strategyEvidence,
     fourteenRecheckNative: fourteenRecheck ?? null,
     paperEquityNative: paperEquity?.status === 'ok' ? paperEquity : null,
     peakEquity: effPeakEquity ?? undefined
@@ -1241,6 +1510,14 @@ export async function runCoreChain({
     multiTimeframe,
     multiTimeframeFetch,
     multiTimeframeCardRows: cardEvidenceRows(multiTimeframe),
+    strategyEvidence,
+    klineBusiness: strategyEvidence.klineBusiness,
+    klineBusinessCardRows: strategyEvidence.klineBusiness.cardRows,
+    selfCalcSignal: strategyEvidence.selfCalc,
+    workbenchMarket: strategyEvidence.workbench,
+    marketScheduling: strategyEvidence.scheduling,
+    marketScheduler: strategyBuilt.scheduler,
+    klineCache: strategyBuilt.klineCache,
     fourteenRecheck: fourteenRecheck ?? null,
     paperEquity: paperEquity ?? null,
     peakEquity: effPeakEquity,

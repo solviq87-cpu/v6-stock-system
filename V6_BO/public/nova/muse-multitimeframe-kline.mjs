@@ -8,11 +8,16 @@
 // 不重复计票: 同指标族跨周期只计1票(voteGroup),多周期仅作交叉验证
 // 强度标注,不抬高成功率。状态为描述性计算证据,不升级策略裁决,
 // 六形态/十四/36/池/Radar只作辅助证据,正式阈值归主工程。
-import {payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
+import {withSourceDeadline, sourceResponseOk} from './muse-source-deadline.mjs';
+import {isStrictDateString, payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
 export const SINA_SCALES=[5,15,30,60,240,1200,7200];
 export const SINA_SCALE_LABEL={5:'5分钟',15:'15分钟',30:'30分钟',60:'60分钟',240:'日K',1200:'周K',7200:'月K'};
 const SYM=/^(sh|sz|bj)(\d{6})$/;
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
+const decimal=v=>typeof v==='string'&&/^\d+(?:\.\d+)?$/.test(v)?Number(v):fin(v)?v:null;
+const validClock=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(v)&&isStrictDateString(v);
+const validBar=(o,h,l,c,v)=>[o,h,l,c,v].every(fin)&&o>0&&l>0&&c>0&&
+  l<=Math.min(o,c)&&h>=Math.max(o,c)&&h<=1e6&&Number.isSafeInteger(v)&&v>=0&&v<=1e12;
 const r2=v=>fin(v)?Math.round(v*100)/100:null;
 export function sinaKlineUrl(symbol,scale,datalen=240){
   if(!SYM.test(symbol??'')||!SINA_SCALES.includes(scale))return null;
@@ -22,12 +27,22 @@ export function sinaKlineUrl(symbol,scale,datalen=240){
 // 交易时段(分钟K bar结束时刻): 09:35-11:30,13:05-15:00(5分粒度)
 const inSession=hm=>{const[m,h]=[+hm.slice(3,5),+hm.slice(0,2)];const t=h*60+m;
   return (t>570&&t<=690)||(t>780&&t<=900);};
+// 周/月线的 day 会随当期成交日滚动。没有交易日历时，不猜假日提前收盘。
+// 后续周期已出现的历史根按原始收盘日保留；末根须到周五或月末最后工作日。
+function pendingPeriodEnd(day,scale){
+  if(scale!==1200&&scale!==7200)return false;
+  const end=new Date(day+'T00:00:00Z');
+  if(scale===1200)return end.getUTCDay()!==5;
+  end.setUTCMonth(end.getUTCMonth()+1,0);
+  while(end.getUTCDay()===0||end.getUTCDay()===6)end.setUTCDate(end.getUTCDate()-1);
+  return end.toISOString().slice(0,10)!==day;
+}
 export function parseSinaKline(payload,symbol,scale,{now=null,quoteClose=null}={}){
   const m=SYM.exec(symbol??'');const code=m?.[2]??null;
   const base=(status,extra={})=>({status,code,symbol:m?symbol:null,scale,
     kind:'native',source:'sina-kline',adjust:'sina-unverified',bars:[],...extra});
   if(!m||!SINA_SCALES.includes(scale))return base('invalid');
-  if(!Array.isArray(payload))return base('invalid');
+  if(!Array.isArray(payload)||(now!=null&&!validClock(now)))return base('invalid');
   if(payload.length===0)return base('missing');
   if(payload.length>1023||payloadRejection(payload)||simulatedMarker(payload))
     return base('invalid');
@@ -37,22 +52,26 @@ export function parseSinaKline(payload,symbol,scale,{now=null,quoteClose=null}={
     const day=row.day;
     const dayOk=scale>=240?/^\d{4}-\d{2}-\d{2}$/.test(day??'')
       :/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(day??'');
-    if(!dayOk||day<=prev)return base('invalid');
+    if(typeof day!=='string'||!dayOk||!isStrictDateString(day)||
+       (row.code!=null&&row.code!==code&&row.code!==symbol)||
+       (row.symbol!=null&&row.symbol!==symbol)||
+       (row.scale!=null&&row.scale!==scale))return base('invalid');
     if(scale<240&&!inSession(day.slice(11,16)))return base('invalid');
-    const[o,h,l,c,v]=[row.open,row.high,row.low,row.close,row.volume].map(Number);
-    if(![o,h,l,c,v].every(fin)||o<=0||h<=0||l<=0||c<=0||v<0||h>1e6||v>1e12||
-       l>Math.min(o,c)||h<Math.max(o,c))return base('invalid');
+    const[o,h,l,c,v]=[row.open,row.high,row.low,row.close,row.volume].map(decimal);
+    if(!validBar(o,h,l,c,v))return base('invalid');
     if(bars.length&&Math.abs(c/bars[bars.length-1].close-1)>0.5)return base('invalid');
     const end=scale>=240?`${day} 15:00:00`:(day.length===16?`${day}:00`:day);
+    if(end<=prev)return base('invalid');
     const bar={code,scale,time:day,barEnd:end,open:o,high:h,low:l,close:c,
       volumeShares:v,volumeHands:v/100,barState:now&&end>now?'forming':'closed',
       source:'sina-kline',kind:'native',adjust:'sina-unverified'};
     if(payloadRejection(bar))return base('invalid');
-    bars.push(bar);prev=day;
+    bars.push(bar);prev=end;
   }
   if(now&&bars[bars.length-1].barEnd>now&&scale>=240&&
      bars[bars.length-1].time>now.slice(0,10))return base('invalid');
   const last=bars[bars.length-1];
+  if(scale>=1200&&(!now||pendingPeriodEnd(last.time,scale)))last.barState='forming';
   const crossChecked=fin(quoteClose)&&quoteClose>0&&
     Math.abs(last.close/quoteClose-1)<=0.001;
   return base('ok',{bars,date:last.time.slice(0,10),crossChecked,
@@ -84,7 +103,7 @@ export function analyzeTimeframe(bars,scale){
     last.low<=resistance.price*1.01&&last.close>=resistance.price:null;
   const falseBreak=resistance?last.high>resistance.price&&
     last.close<=resistance.price:null;
-  const rushFall=upperShadow!==null&&upperShadow>=0.5&&closePos<=0.4;
+  const rushFall=upperShadow===null?null:upperShadow>=0.5&&closePos<=0.4;
   return{scale,status:'ok',kind:'calculated',voteGroup:'kline-structure',
     asOf:last.barEnd,metrics:{close:last.close,resistance,support,
     distToResistancePct:resistance?r2((last.close/resistance.price-1)*100):null,
@@ -96,25 +115,38 @@ export function analyzeTimeframe(bars,scale){
     trendUp:done.length>=20?last.close>
       done.slice(-20).reduce((s,b)=>s+b.close,0)/20:null}};
 }
+export const evidenceFlag=v=>v===true?'是':v===false?'否':'未判定';
+export function trendAlignment(frames){
+  const known=frames.filter(f=>f.status==='ok'&&typeof f.metrics?.trendUp==='boolean');
+  return known.length?`${known.filter(f=>f.metrics.trendUp).length}/${known.length}`:'未判定';
+}
 // 多周期交叉: 只用signalAt前已完成K线;同族1票
 export function multiTimeframeEvidence(byScale,code,signalAt){
-  if(!/^\d{6}$/.test(code??'')||typeof signalAt!=='string')
+  if(!/^\d{6}$/.test(code??'')||!validClock(signalAt))
     return{status:'invalid',code:code??null};
   const frames={};let votes=0;const seen=new Set();
   for(const scale of SINA_SCALES){
-    const bars=(byScale?.[scale]??[]).filter(b=>b.code===code&&
-      b.barState!=='forming'&&b.barEnd<=signalAt);
+    // 预取与直连执行相同身份、单位、顺序检查；坏档单独隔离。
+    const frame=byScale?.[scale];
+    const valid=Array.isArray(frame)&&frame.length<=1023&&
+      !payloadRejection(frame)&&!simulatedMarker(frame)&&frame.every((b,i)=>
+        b?.code===code&&b.scale===scale&&b.source==='sina-kline'&&
+        b.adjust==='sina-unverified'&&['closed','forming'].includes(b.barState)&&
+        validClock(b.barEnd)&&(i===0||b.barEnd>frame[i-1].barEnd)&&
+        validBar(b.open,b.high,b.low,b.close,b.volumeShares)&&
+        b.volumeHands===b.volumeShares/100);
+    const bars=valid?frame.filter((b,i)=>b.barState==='closed'&&b.barEnd<=signalAt&&
+      (i<frame.length-1||!pendingPeriodEnd(b.barEnd.slice(0,10),scale))):[];
     const a=analyzeTimeframe(bars,scale);frames[scale]=a;
     if(a.status==='ok'&&a.metrics.breakout&&!seen.has(a.voteGroup)){
       seen.add(a.voteGroup);votes++;}
   }
   const okScales=SINA_SCALES.filter(s=>frames[s].status==='ok');
-  const aligned=okScales.filter(s=>frames[s].metrics.trendUp).length;
   const scalesWhere=k=>okScales.filter(s=>frames[s].metrics[k]===true);
   return{status:okScales.length?'ok':'missing',code,signalAt,
     date:signalAt.slice(0,10),kind:'calculated',
     source:'sina-kline-multitimeframe',adjust:'sina-unverified',
-    frames,okScales,trendAligned:`${aligned}/${okScales.length}`,
+    frames,okScales,trendAligned:trendAlignment(Object.values(frames)),
     breakoutScales:scalesWhere('breakout'),
     falseBreakoutScales:scalesWhere('falseBreakout'),
     rushFallScales:scalesWhere('rushFallRisk'),
@@ -128,7 +160,7 @@ export function multiTimeframeEvidence(byScale,code,signalAt){
       pools22:'auxiliary',radar:'auxiliary',card:'evidence'},
     acceptance:'not-formally-accepted'};
 }
-// 回测: 收益从信号确认时刻价起算,信号前涨幅不计
+// 仅复算传入价格的变动。当前入参不包含可核实的首次提示凭据和逐窗原时点。
 export function backtestFromSignal(samples){
   if(!Array.isArray(samples))return{status:'invalid'};
   const rows=samples.filter(s=>s&&fin(s.signalPrice)&&s.signalPrice>0&&
@@ -137,8 +169,8 @@ export function backtestFromSignal(samples){
     for(const[h,p]of Object.entries(s.prices))
       out.returns[h]=fin(p)&&p>0?r2((p/s.signalPrice-1)*100):null;
     return out;});
-  return{status:rows.length?'ok':'missing',rows,
-    note:'基准价=信号确认时刻价,提示前涨幅不计入'};
+  return{status:rows.length?'unverified':'missing',rows,eligibleForStatistics:false,
+    note:'仅为传入价格的算术变化，首次确认与提示时点未核实，不计入策略收益或成功率'};
 }
 // 缓存/增量计划: 全市场只日K低频,重点股分钟K优先,命中缓存不重拉
 export function planKlineFetch(codes,{focus=new Set(),cache=new Map(),now=''}={}){
@@ -166,13 +198,13 @@ export async function fetchSinaKline(symbol,scale,
     return{status:'missing',code:m[2],symbol,scale,kind:'native',
       source:'sina-kline',adjust:'sina-unverified',bars:[]};
   try{
-    const r=await fetchImpl(url,{method:'GET',
-      signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout
-        ?AbortSignal.timeout(8000):undefined});
-    if(!r||r.ok!==true||typeof r.text!=='function')
+    const text=await withSourceDeadline(async signal=>{
+      const r=await fetchImpl(url,{method:'GET',signal});
+      return sourceResponseOk(r)&&typeof r.text==='function'?r.text():null;
+    });
+    if(text==null)
       return{status:'missing',code:m[2],symbol,scale,kind:'native',
         source:'sina-kline',adjust:'sina-unverified',bars:[]};
-    const text=await r.text();
     if(typeof text!=='string'||text.length>1048576)
       return{status:'invalid',code:m[2],symbol,scale,kind:'native',
         source:'sina-kline',adjust:'sina-unverified',bars:[]};
@@ -190,6 +222,13 @@ export async function fetchMultiTimeframeKline(symbol,
     kind:'native',source:'sina-kline',adjust:'sina-unverified'};
   const results=await Promise.all(want.map(scale=>
     fetchSinaKline(symbol,scale,{fetchImpl,now,quoteClose})));
+  // 七档并行时单档可能超期限被隔离(20261219真实回包5分钟档首查
+  // missing、单查ok)。missing档串行重试一次;invalid是数据问题
+  // 不重试,避免对坏数据反复请求。重试仍失败如实保留missing。
+  for(let i=0;i<results.length;i++)
+    if(results[i].status==='missing')
+      results[i]=await fetchSinaKline(symbol,results[i].scale,
+        {fetchImpl,now,quoteClose});
   const byScale={},perScale={};
   for(const r of results){
     perScale[r.scale]={status:r.status,bars:r.bars.length,
@@ -204,11 +243,14 @@ export async function fetchMultiTimeframeKline(symbol,
     kind:'native',source:'sina-kline',adjust:'sina-unverified'};
 }
 export function cardEvidenceRows(ev){
-  if(ev?.status!=='ok')return[{label:'多周期K线',value:'未判定'}];
-  return ev.okScales.map(s=>{const m=ev.frames[s].metrics;
+  return SINA_SCALES.map(s=>{
+    const frame=ev?.frames?.[s];
+    if(ev?.status!=='ok'||frame?.status!=='ok'||!frame.metrics)
+      return{label:`${SINA_SCALE_LABEL[s]}结构`,value:'未判定',asOf:null};
+    const m=frame.metrics;
     return{label:`${SINA_SCALE_LABEL[s]??s}结构`,
       value:`压力${m.resistance?.price??'未判定'} 支撑${m.support?.price??'未判定'} `+
-      `突破${m.breakout?'是':'否'} 量比${m.volumeRatio20??'未判定'} `+
-      `假突破${m.falseBreakout?'是':'否'} 冲高回落风险${m.rushFallRisk?'是':'否'}`,
+      `突破${evidenceFlag(m.breakout)} 量比${m.volumeRatio20??'未判定'} `+
+      `假突破${evidenceFlag(m.falseBreakout)} 冲高回落风险${evidenceFlag(m.rushFallRisk)}`,
       asOf:ev.frames[s].asOf};});
 }

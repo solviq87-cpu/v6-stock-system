@@ -18,16 +18,9 @@ export const MD17_SOURCES = Object.freeze([
   { id:'sse-official', kind:'official', docUrl:'https://www.sse.com.cn/', license:'unverified', cost:'free', sampleSize:1, checkedAt:'2026-12-19', note:'两融日频官方发布，复用授权未明示' },
 ]);
 
-export function buildC1Evidence(input={}) {
-  // batch96: input=null 解构抛错;池 total 负/小数/天文、天文
-  // 日线数组、畸形 nowMs 此前照单进证据/审计。
-  const { pools=null, klineDays=null, tradingDays=null, ui05Input=null,
-    nowMs: nowIn=Date.now() } =
-    input && typeof input === 'object' ? input : {};
-  const nowMs = fin(nowIn) && nowIn > 0 &&
-    nowIn <= 4102444800000 ? nowIn : Date.now();
+export function buildC1Evidence({ pools=null, klineDays=null, tradingDays=null, ui05Input=null, nowMs=Date.now() }={}) {
   const rows = [];
-  const poolOk = !rejected(pools) && isObj(pools) && ['zt','zb','dt'].every(k=>isObj(pools[k]) && Number.isSafeInteger(pools[k].total) && pools[k].total >= 0 && pools[k].total <= 10000);
+  const poolOk = !rejected(pools) && isObj(pools) && ['zt','zb','dt'].every(k=>isObj(pools[k]) && fin(pools[k].total));
   rows.push({ id:'C03', name:'机会池（七池）',
     publicEvidence: poolOk ? { zt:pools.zt.total, zb:pools.zb.total, dt:pools.dt.total,
       complete:['zt','zb','dt'].every(k=>pools[k].complete===true),
@@ -58,8 +51,7 @@ export function buildC1Evidence(input={}) {
       unverified:MD17_SOURCES.filter(s=>s.license!=='explicit').map(s=>s.id) },
     state:'public-partial', lastStep:'任一源取得 explicit 授权证据或所有者自备映射确认权利来源' });
   let md18 = null;
-  if (Array.isArray(klineDays) && Array.isArray(tradingDays) &&
-      klineDays.length <= 10000 && tradingDays.length <= 10000)
+  if (Array.isArray(klineDays) && Array.isArray(tradingDays))
     md18 = auditMarketTimeliness('MD18', { tradingDays, barDays:klineDays }, { today:'2026-12-19' });
   rows.push({ id:'MD18', name:'历史日线连续性',
     publicEvidence: md18 ? { auditState:md18.state ?? md18.verdict ?? null, bars:klineDays.length, tradingDays:tradingDays.length } : null,
@@ -78,27 +70,15 @@ async function fetchEmPool(fetchFn, kind, sort, tradeDay) {
   if(!r||r.ok!==true) throw new Error(`HTTP ${r?.status} ${kind}`);
   const j=await r.json();
   if (rejected(j)) throw new Error(`判定真源拒绝 ${kind} 回包`);
-  if (Array.isArray(j?.data?.pool) && j.data.pool.length > 10000)
-    throw new Error(`pool-oversize ${kind}`);
   const rows=Array.isArray(j?.data?.pool)?j.data.pool.filter(x=>/^\d{6}$/.test(x?.c??'')):[];
-  const total=Number.isSafeInteger(j?.data?.tc) && j.data.tc >= 0 &&
-    j.data.tc <= 10000 ? j.data.tc : null;
+  const total=fin(j?.data?.tc)?j.data.tc:null;
   return { total, rows:rows.length, complete: total===rows.length };
 }
-export async function fetchC1Public(input={}) {
-  // batch96: input=null 解构抛错;不存在日历日/畸形 tradeDay
-  // 此前拼 URL 真发请求。
-  const { fetchFn=fetch, tradeDay='2026-12-18' } =
-    input && typeof input === 'object' ? input : {};
+export async function fetchC1Public({ fetchFn=fetch, tradeDay='2026-12-18' }={}) {
   const errors=[]; let pools=null;
-  const dayOk = typeof tradeDay === 'string' &&
-    /^\d{4}-\d{2}-\d{2}$/.test(tradeDay) &&
-    new Date(`${tradeDay}T00:00:00Z`).toISOString().slice(0, 10) === tradeDay;
-  if (!dayOk || typeof fetchFn !== 'function')
-    errors.push('tradeDay/fetchFn-invalid');
-  else try { pools={ zt:await fetchEmPool(fetchFn,'ZT','fbt:asc',tradeDay),
+  try { pools={ zt:await fetchEmPool(fetchFn,'ZT','fbt:asc',tradeDay),
     zb:await fetchEmPool(fetchFn,'ZB','fbt:asc',tradeDay),
     dt:await fetchEmPool(fetchFn,'DT','fund:asc',tradeDay) }; }
-  catch(e){ errors.push(String(e?.message??e).slice(0, 200)); }
+  catch(e){ errors.push(String(e?.message??e)); }
   return { tradeDay, pools, errors, fetchedAt:new Date().toISOString() };
 }

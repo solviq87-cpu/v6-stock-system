@@ -50,6 +50,7 @@
 // 零执行/不报正常，业务字段不误杀。
 import { payloadRejection } from './muse-wiring-state.mjs';
 import { sha256Hex } from './muse-p3bc21-authority.mjs';
+import { permissionFor } from './muse-wiring-permissions.mjs';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -82,10 +83,12 @@ function validDate(s) {
 const IDENTITY_KEY = /^(actor|accountId|permissions?|role|isAdmin|admin|owner|userId|uid)$/i;
 const SECRET_KEY = /pass(word)?|token|secret|credential|private|api[-_]?key|sharecode/i;
 // previewToken 是本层签发的批次指纹（非凭据），唯一例外。
-function findForbidden(v, path = '') {
+function findForbidden(v, path = '', depth = 0) {
+  // 深嵌套载荷不得靠爆栈绕过/打崩守卫：超深一律拒绝。
+  if (depth > 32) return 'payload-too-deep';
   if (Array.isArray(v)) {
     for (let i = 0; i < v.length; i++) {
-      const hit = findForbidden(v[i], `${path}[${i}]`);
+      const hit = findForbidden(v[i], `${path}[${i}]`, depth + 1);
       if (hit) return hit;
     }
     return null;
@@ -95,7 +98,7 @@ function findForbidden(v, path = '') {
     if (IDENTITY_KEY.test(k)) return `self-reported-identity:${path}${k}`;
     if (k !== 'previewToken' && SECRET_KEY.test(k))
       return `secret-field:${path}${k}`;
-    const hit = findForbidden(x, `${path}${k}.`);
+    const hit = findForbidden(x, `${path}${k}.`, depth + 1);
     if (hit) return hit;
   }
   return null;
@@ -157,6 +160,48 @@ export function resolveRouteContract(route, method) {
   return { route, method, candidates: all,
     ambiguous: all.length !== 1,
     ...(all.length === 0 ? { error: 'route-not-in-contract' } : {}) };
+}
+
+// ---- 后端契约真值核对（326 第14路，2026-12-19）----
+// 仓内可核真源只有三层，均非生产后端回包：①C329_BINDINGS 标题
+// （路由/动作/字母，测试侧逐条对标题）②muse-wiring-permissions
+// permissionFor 前端守卫白名单（view/edit 两角色）③p1b82 契约表
+// （与本层同源抄录，不构成独立真值）。生产后端对这 12 条的真实
+// 载荷形状/字母语义/幂等契约仓内无回包样本，缺真值如实登记，
+// 本审计只报冲突不改判定（dispatch 仍 fail-closed 隔离执行）。
+// 字母→角色映射仅 V=view、E=edit 有仓内依据（p1b82 注释）；
+// M 无对应角色，语义未明示，不发明映射。
+const LETTER_ROLE = { V: 'view', E: 'edit' };
+export function guardTruthAudit() {
+  const checks = [];
+  const check = (id, method, route, letter) => {
+    const view = permissionFor('view', method, route);
+    const edit = permissionFor('edit', method, route);
+    let verdict;
+    if (!LETTER_ROLE[letter]) verdict = 'letter-semantics-undefined';
+    else if (!view.allow && !edit.allow)
+      verdict = 'route-missing-from-guard-whitelist';
+    else if (letter === 'V' && !view.allow) verdict = 'conflict';
+    else if (letter === 'E' && (view.allow || !edit.allow))
+      verdict = 'conflict';
+    else verdict = 'consistent';
+    checks.push({ id, method, route, letter, verdict,
+      guard: { view: view.allow ? 'allow' : view.reason,
+        edit: edit.allow ? 'allow' : edit.reason } });
+  };
+  for (const [id, [route, , letter]] of Object.entries(FN_CONTRACTS))
+    check(id, 'POST', route, letter);
+  for (const [id, [route, methods]] of Object.entries(RT_CONTRACTS))
+    for (const [method, letter] of Object.entries(methods))
+      check(id, method, route, letter);
+  const summary = {};
+  for (const c of checks) summary[c.verdict] = (summary[c.verdict] ?? 0) + 1;
+  return { ...BASE, state: 'guard-truth-audit-isolated',
+    truthSource: 'muse-wiring-permissions.permissionFor（前端守卫，'
+      + '非生产后端回包）',
+    backendPayloadTruth: 'missing-in-repo',
+    checks, summary,
+    note: 'consistent 只表示与前端守卫不冲突，不等于后端放行/转完整' };
 }
 
 // 风控上限白名单与物理域（未知键拒绝，主工程扩展须改白名单留痕）。
@@ -253,7 +298,8 @@ export function createAuthorityLedger() {
         if (Math.abs(p.equity - p.cash - p.marketValue) > TOL)
           return { error: 'equity-mismatch' };
         if (p.positions !== undefined) {
-          if (!Array.isArray(p.positions)) return { error: 'positions-invalid' };
+          if (!Array.isArray(p.positions) || p.positions.length > 10000)
+            return { error: 'positions-invalid' };
           const seen = new Set(); let sum = 0;
           for (const x of p.positions) {
             if (!isObj(x) || !code6(x.code) || !fin(x.qty) || x.qty < 0
@@ -292,16 +338,24 @@ export function createAuthorityLedger() {
         if (bad.length) return { error: `unknown-field:${bad[0]}` };
         const v = validateEvidence(p.evidence, p.requiredKinds);
         if (v.error) return v;
+        // 过期/已消费令牌及时清退，防 previews 无界堆积；未消费
+        // 令牌设上限，超限拒绝而非静默驱逐他人预检。
+        for (const [t, pv] of st.previews)
+          if (pv.consumed || nowOf(ctx) > pv.expiresAt)
+            st.previews.delete(t);
+        if (st.previews.size >= 100)
+          return { error: 'preview-too-many-pending' };
         const expiresAt = nowOf(ctx) + PREVIEW_TTL_MS;
-        const token = fpOf({ acct: ctx.accountId, revision: st.revision,
-          evidence: p.evidence, requiredKinds: v.requiredKinds, expiresAt });
-        st.previews.set(token, { evidence: clone(p.evidence),
+        const token = fpOf({ acct: str(ctx.accountId),
+          revision: st.revision, evidence: v.evidence,
+          requiredKinds: v.requiredKinds, expiresAt });
+        st.previews.set(token, { evidence: clone(v.evidence),
           requiredKinds: v.requiredKinds, revision: st.revision,
           expiresAt, consumed: false });
-        const have = new Set(p.evidence.map(e => e.kind));
+        const have = new Set(v.evidence.map(e => e.kind));
         return { mutated: false, preview: true, result: {
           previewToken: token, expiresAt,
-          evidenceCount: p.evidence.length,
+          evidenceCount: v.evidence.length,
           missingKinds: v.requiredKinds.filter(k => !have.has(k)) } };
       }
       case 'import-risk-evidence-batch': { // FN045
@@ -313,7 +367,11 @@ export function createAuthorityLedger() {
         if (nowOf(ctx) > pv.expiresAt) return { error: 'preview-expired' };
         if (pv.revision !== st.revision)
           return { error: 'preview-stale-revision' };
-        if (canon(p.evidence) !== canon(pv.evidence))
+        if (!Array.isArray(p.evidence)
+          || canon(p.evidence.map(e => isObj(e)
+            ? { ...e, kind: str(e.kind) ?? e.kind,
+                ref: str(e.ref) ?? e.ref } : e))
+            !== canon(pv.evidence))
           return { error: 'evidence-differs-from-preview' };
         const existing = new Map(st.evidence.map(e => [`${e.kind}\0${e.ref}`, e]));
         for (const e of pv.evidence) {
@@ -349,6 +407,8 @@ export function createAuthorityLedger() {
         if (!Array.isArray(p.rows) || !p.rows.length)
           return { error: 'rows-required' };
         if (p.rows.length > 50000) return { error: 'rows-too-many-must-shard' };
+        if (p.sourceRef !== undefined && !str(p.sourceRef))
+          return { error: 'sourceRef-invalid' };
         const byDate = new Map(); const seen = new Set();
         for (const r of p.rows) {
           if (!isObj(r) || !validDate(r.date) || !code6(r.code)
@@ -383,6 +443,7 @@ export function createAuthorityLedger() {
         st.historicalFingerprints.add(fingerprint);
         const batch = { rowCount: p.rows.length,
           dates: [...byDate.keys()].sort(), fingerprint,
+          ...(p.sourceRef ? { sourceRef: p.sourceRef.trim() } : {}),
           accountKind: 'historical-isolated' };
         st.historical.push(batch);
         return { mutated: true, result: { ...batch,
@@ -394,7 +455,9 @@ export function createAuthorityLedger() {
   function validateEvidence(evidence, requiredKinds) {
     if (!Array.isArray(evidence) || !evidence.length)
       return { error: 'evidence-required' };
-    const seen = new Set();
+    if (evidence.length > 1000)
+      return { error: 'evidence-too-many-must-shard' };
+    const seen = new Set(); const normalized = [];
     for (const e of evidence) {
       if (!isObj(e) || !str(e.kind) || !str(e.ref)
         || unknownKeys(e, ['kind', 'ref', 'hash', 'asOf']).length)
@@ -403,15 +466,21 @@ export function createAuthorityLedger() {
         return { error: 'evidence-hash-invalid' };
       if (e.asOf !== undefined && !validDate(e.asOf))
         return { error: 'evidence-asOf-invalid' };
-      const key = `${e.kind}\0${e.ref}`;
+      // kind/ref 去空白后存储：' risk ' 与分母 'risk' 必须同义，
+      // 否则齐备判定假阴性；去重也按归一值。
+      const item = { kind: e.kind.trim(), ref: e.ref.trim(),
+        ...(e.hash !== undefined
+          ? { hash: String(e.hash).toLowerCase() } : {}),
+        ...(e.asOf !== undefined ? { asOf: e.asOf } : {}) };
+      const key = `${item.kind}\0${item.ref}`;
       if (seen.has(key)) return { error: 'evidence-duplicate-in-batch' };
-      seen.add(key);
+      seen.add(key); normalized.push(item);
     }
     if (!Array.isArray(requiredKinds) || !requiredKinds.length
       || requiredKinds.some(k => !str(k)))
       return { error: 'required-kinds-required' };
     const kinds = [...new Set(requiredKinds.map(k => k.trim()))];
-    return { requiredKinds: kinds };
+    return { requiredKinds: kinds, evidence: normalized };
   }
 
   // ---- RT 载荷契约：返回 {error} 或 {result} ----
@@ -427,7 +496,9 @@ export function createAuthorityLedger() {
             return { error: `unknown-field:${bad(['limit', 'since'])[0]}` };
           if (p.limit !== undefined && (!Number.isInteger(p.limit)
             || p.limit < 1 || p.limit > 200)) return { error: 'limit-invalid' };
-          if (p.since !== undefined && !fin(Date.parse(p.since)))
+          if (p.since !== undefined && (!fin(Date.parse(p.since))
+            || (/^\d{4}-\d{2}-\d{2}$/.test(p.since)
+              && !validDate(p.since))))
             return { error: 'since-invalid' };
           return { result: { limit: p.limit ?? 50 } };
         }
@@ -514,6 +585,13 @@ export function createAuthorityLedger() {
   // nowMs?,today?} 为可信注入（服务端真值，非载荷自报）。
   function dispatch(id, req = {}, ctx = {}) {
     if (!str(ctx.accountId)) return reject(id, 'account-context-missing');
+    // 可信 ctx 给了坏 today/nowMs 不得静默回退系统时钟（会把
+    // 未来日/过期判定悄悄改口径）：明示拒绝。
+    if (ctx.today !== undefined && !validDate(ctx.today))
+      return reject(id, 'trusted-today-invalid');
+    if (ctx.nowMs !== undefined && !fin(ctx.nowMs))
+      return reject(id, 'trusted-now-invalid');
+    ctx = { ...ctx, accountId: ctx.accountId.trim() };
     const perms = Array.isArray(ctx.permissions) ? ctx.permissions : [];
     const envPayload = req.payload && typeof req.payload === 'object' && !Array.isArray(req.payload) ? req.payload : {};
     const env = {}; for (const k of ['ok', 'success', 'error']) if (k in envPayload) env[k] = envPayload[k];
@@ -551,11 +629,13 @@ export function createAuthorityLedger() {
     const st = stateOf(ctx.accountId);
 
     if (write) {
-      if (!str(req.idempotencyKey) || req.idempotencyKey.length > 128)
+      if (!str(req.idempotencyKey)
+        || req.idempotencyKey.trim().length > 128)
         return reject(id, 'idempotency-key-required');
+      const idemKey = req.idempotencyKey.trim();
       const fp = fpOf({ id, action, payload,
         expectedRevision: req.expectedRevision ?? null });
-      const prior = st.idem.get(req.idempotencyKey);
+      const prior = st.idem.get(idemKey);
       if (prior) {
         if (prior.fingerprint !== fp)
           return reject(id, 'idempotency-key-conflict');
@@ -576,9 +656,9 @@ export function createAuthorityLedger() {
         action, revision: st.revision, result: applied.result,
         ...(chainHash ? { chainHash } : {}) };
       receipt.receiptId = fpOf({ acct: ctx.accountId, id,
-        rev: st.revision, payload, key: req.idempotencyKey });
+        rev: st.revision, payload, key: idemKey });
       st.receipts.set(receipt.receiptId, clone(receipt));
-      st.idem.set(req.idempotencyKey,
+      st.idem.set(idemKey,
         { fingerprint: fp, receipt: clone(receipt) });
       return receipt;
     }
@@ -596,13 +676,13 @@ export function createAuthorityLedger() {
 
   function readback(receiptId, ctx = {}) {
     if (!str(ctx.accountId)) return reject(null, 'account-context-missing');
-    const r = accounts.get(ctx.accountId)?.receipts.get(receiptId);
+    const r = accounts.get(ctx.accountId.trim())?.receipts.get(receiptId);
     return r ? { ...clone(r), readback: true }
       : reject(null, 'receipt-not-found');
   }
   function snapshot(ctx = {}) {
     if (!str(ctx.accountId)) return reject(null, 'account-context-missing');
-    const st = stateOf(ctx.accountId);
+    const st = stateOf(ctx.accountId.trim());
     return { ...BASE, state: 'snapshot-isolated', revision: st.revision,
       limits: clone(st.limits), settlements: clone(st.settlements),
       evidenceCount: st.evidence.length,
@@ -612,7 +692,7 @@ export function createAuthorityLedger() {
   }
   function verifyChain(ctx = {}) {
     if (!str(ctx.accountId)) return reject(null, 'account-context-missing');
-    const st = stateOf(ctx.accountId);
+    const st = stateOf(ctx.accountId.trim());
     let prevHash = 'genesis';
     for (const e of st.chain) {
       if (e.prevHash !== prevHash) return { ...BASE, ok: false,
@@ -632,5 +712,7 @@ export function authorityRouteStatus() {
   return { ...BASE, ids: [...P1B_AUTHORITY_ROUTE_IDS], total: 12,
     ledgerIds: Object.keys(FN_CONTRACTS),
     routeIds: Object.keys(RT_CONTRACTS),
+    guardTruthSummary: guardTruthAudit().summary,
+    backendPayloadTruth: 'missing-in-repo',
     note: '隔离契约闭环不等于正式签收；真实回包/入口/签收待主工程' };
 }

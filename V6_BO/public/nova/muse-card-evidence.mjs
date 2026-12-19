@@ -19,6 +19,9 @@ const bindingKey = b => `${b.method} ${b.path} ${b.field}`;
 const semanticOf = b => fieldSemantic({ method: b.method, route: b.path, path: b.field });
 
 export function auditCard(cardId) {
+  // 10卡片证据：卡号归一与 display/judge/verify 同口径，
+  // 此前 auditCard('c01') 直查误报 unknown-card。
+  cardId = typeof cardId === 'string' ? cardId.trim().toUpperCase() : cardId;
   const card = registry.cards.find(c => c.id === cardId);
   if (!card) return { cardId, status: 'unknown-card', evidenceLevel: 'none', gaps: ['卡片不存在'] };
   const routes = [...new Set((card.routes || []).map(routePath).filter(Boolean))];
@@ -90,6 +93,8 @@ export function auditAllCards() {
 
 // 离线样本核对入口：拒绝信封不进入证据计数，防止把失败回包当样本通过。
 export function auditOfflineSample(cardId, payload, opts = {}) {
+  // 10卡片证据：opts=null/畸形此前深处读 .code 抛错，降为空 opts。
+  opts = opts && typeof opts === 'object' && !Array.isArray(opts) ? opts : {};
   const base = auditCard(cardId);
   if (base.status === 'unknown-card') return base;
   if (!payload || typeof payload !== 'object' || Array.isArray(payload))

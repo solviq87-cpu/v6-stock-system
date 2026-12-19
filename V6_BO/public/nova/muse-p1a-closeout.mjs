@@ -28,6 +28,12 @@ export { P1A_MEDIUM21_IDS, P1A43_IDS, P1A43_COMPLEX22_IDS };
 // 定义并由集成测试与 ledger7 导出逐条对账防漂移。
 import { INTERNAL_CLOSURE_IDS, closeItem }
   from './muse-p1a-internal-closure.mjs';
+// 326攻坚D组：63条simple此前hub只有awaiting标签、无逐条判定；
+// 其逐项规格（required/checks/route/池身份）在423语义层已有真源，
+// 此处把规格判定接回owner派发（提取=路由表解包/池看板派生/
+// 字段派生标注），影子双跑不再是唯一判定、计数不再恒awaiting。
+import { SPECS_423, dispatch423 } from './muse-semantics-423.mjs';
+import { poolBoard, POOL_DEFS } from './muse-wiring-shell.mjs';
 export const P1A_LEDGER7_IDS = Object.freeze(
   ['C03', 'EV09', 'EV10', 'C04', 'R14', 'R15', 'R18']);
 export { INTERNAL_CLOSURE_IDS };
@@ -851,6 +857,192 @@ export const P1A_EXTRACTOR_IDS = Object.freeze(
   [...P1A_CLOSEOUT_IDS, ...P1A_MEDIUM21_IDS,
     ...P1A43_COMPLEX22_IDS]);
 
+// 63条规格提取器：simple中无专用提取函数者，逐条规格在423层
+// （POOL22池身份 + FN/C/EV/R/REVIEW41语义），非通用挂编号：
+// 每条required/checks/route不同，dispatchP1a按规格真判定。
+export const P1A_SPEC_EXTRACTOR_IDS = Object.freeze(
+  ['POOL01','POOL02','POOL03','POOL04','POOL05','POOL06','POOL07',
+   'POOL08','POOL09','POOL10','POOL11','POOL12','POOL13','POOL14',
+   'POOL15','POOL16','POOL17','POOL18','POOL19','POOL20','POOL21',
+   'POOL22','FN003','FN004','FN005','FN006','FN007','FN008','FN009',
+   'C01','C12','FN011','C20','C29','EV02','EV03','FN018','C05','C06',
+   'C40','EV07','EV13','EV11','FN010','C38','FN016','FN017','R04',
+   'R05','REVIEW02','REVIEW03','REVIEW04','REVIEW05','REVIEW08','C08',
+   'C10','FN021','C11','FN050','C21','C23','FN098','FN047']
+   .filter(id => SPECS_423.some(spec => spec.id === id)));
+
+// ---- wave19（326主任务20路之19）：63提取器逐条供数 ----
+// 提取判定已接（任务D），本波补供数翻译：宿主/中央按本清单逐条
+// 取数——池22 给 poolBoard 路由表 + 分母真源，路由语义16 给声明
+// 路由回包，无路由语义25 给直供视图载荷（或 opts.supplyById）。
+// 供数只翻译形状（信封/行容器/字段别名/分母来源），逐项标注
+// derivedFields；不造值：totalSignals/total/count 不是分母、
+// 行无日期不填日期、身份字段（code/accountId）只认载荷或宿主
+// 会话 opts 且不一致标 conflict。partial 仍非转完整/签收。
+const poolDefFor = spec => POOL_DEFS.find(d => d.pool === spec.poolName)
+  ?? null;
+export const P1A_SPEC63_SUPPLY = Object.freeze(Object.fromEntries(
+  P1A_SPEC_EXTRACTOR_IDS.map(id => {
+    const spec = SPECS_423.find(x => x.id === id);
+    const def = spec.kind === 'pool' ? poolDefFor(spec) : null;
+    return [id, Object.freeze({
+      id, kind: spec.kind, route: spec.route ?? null,
+      required: Object.freeze([...spec.required]),
+      supply: spec.kind === 'pool' ? 'poolBoard+denominator'
+        : spec.route ? 'route-table' : 'direct-view',
+      ...(def ? { poolName: spec.poolName, poolSource: def.source,
+        poolRoute: def.route ?? null,
+        denominatorFrom: 'denominator|totalScanned|totalStocks'
+          + '|universeCount|scannedCount（源对象/meta/'
+          + 'opts.poolDenominators，须同日多源一致）' } : {}),
+    })];
+  })));
+
+// 分母候选字段：扫描/名册全集口径才算分母；totalSignals（信号
+// 总数）、total/count（命中数）冒充分母会让 count<=denominator
+// 恒真，明确排除。
+const DENOM_KEYS = ['denominator', 'totalScanned', 'totalStocks',
+  'universeCount', 'scannedCount'];
+function denomCandidatesFrom(obj, source, poolDay, out, conflicts) {
+  if (!isObj(obj)) return;
+  const srcDay = day10(obj.day ?? obj.tradeDate ?? obj.snapshotDay
+    ?? obj.auctionDay);
+  for (const k of DENOM_KEYS) {
+    if (obj[k] === undefined || obj[k] === null) continue;
+    const v = nonNegInt(obj[k]);
+    if (v === null) {
+      conflicts.push(`denominator供数非法:${source}.${k}`); continue;
+    }
+    if (srcDay && poolDay && srcDay !== poolDay) {
+      conflicts.push(`denominator供数串日:${source} ${srcDay}≠${poolDay}`);
+      continue;
+    }
+    out.push({ value: v, source: `${source}.${k}` });
+  }
+}
+// 池分母多源收集：poolBoard 行 meta（路由池 totalScanned 在此，
+// 此前只读行顶层恒缺）、源对象（路由回包/state 池对象/收盘卡/
+// dashboard）、宿主 opts.poolDenominators[POOLxx|池名]（数或
+// {denominator|totalScanned|...,day,source}）。多源不一致不取
+// 其一：冲突 + 不供数，missing 如实。
+function poolDenominator(spec, payload, row, opts, poolDay, conflicts) {
+  const cands = [];
+  denomCandidatesFrom(row, 'poolBoardRow', poolDay, cands, conflicts);
+  denomCandidatesFrom(row?.meta, 'poolBoardRow.meta', poolDay,
+    cands, conflicts);
+  const def = poolDefFor(spec);
+  const state = isObj(payload?.['/api/state'])
+    ? payload['/api/state'] : null;
+  if (def?.route) denomCandidatesFrom(payload?.[def.route],
+    def.route, poolDay, cands, conflicts);
+  if (state && def) {
+    denomCandidatesFrom(state.closeSession?.cards?.[def.id],
+      `closeSession.cards.${def.id}`, poolDay, cands, conflicts);
+    if (def.kind === 'state') denomCandidatesFrom(state[def.key],
+      `/api/state.${def.key}`, poolDay, cands, conflicts);
+    if (def.kind === 'ranked' || def.kind === 'focused') {
+      denomCandidatesFrom(state.dashboard, '/api/state.dashboard',
+        poolDay, cands, conflicts);
+      denomCandidatesFrom(isObj(state.dashboard?.pool)
+        ? state.dashboard.pool : state.pool,
+        '/api/state.pool', poolDay, cands, conflicts);
+    }
+    if (def.kind === 'limits') denomCandidatesFrom(
+      state.ztReviewPoolMeta, '/api/state.ztReviewPoolMeta',
+      poolDay, cands, conflicts);
+  }
+  const host = opts.poolDenominators?.[spec.id]
+    ?? opts.poolDenominators?.[spec.poolName];
+  if (host !== undefined && host !== null) {
+    if (isObj(host)) denomCandidatesFrom(host,
+      `opts.poolDenominators[${spec.id}]`, poolDay, cands, conflicts);
+    else if (nonNegInt(host) !== null) cands.push({ value: host,
+      source: `opts.poolDenominators[${spec.id}]` });
+    else conflicts.push(
+      `denominator供数非法:opts.poolDenominators[${spec.id}]`);
+  }
+  const values = [...new Set(cands.map(c => c.value))];
+  if (values.length > 1) {
+    conflicts.push('denominator多源不一致:'
+      + cands.map(c => `${c.source}=${c.value}`).join(','));
+    return null;
+  }
+  return cands[0] ?? null;
+}
+
+// 路由回包/直供载荷形状翻译：信封 result/data 解包（同名字段
+// 不一致标 conflict 不取其一）、行容器与标量别名只在目标字段
+// 缺失且本条 required 需要时补，逐项 derived 标注。
+const ROW_ALIASES = {
+  items: ['rows', 'candidates', 'list', 'results', 'picks', 'stocks',
+    'alerts', 'records', 'logs', 'holdings'],
+  candidates: ['items', 'rows', 'list'],
+  devices: ['items', 'rows', 'list'],
+  indices: ['rows', 'list', 'items'],
+  strategies: ['rows', 'items', 'list'],
+  receipts: ['items', 'rows', 'list'],
+  tiers: ['rows', 'items', 'list'],
+  rules: ['items', 'rows', 'list'],
+  conditions: ['items', 'rows', 'list'],
+  bars: ['rows', 'items', 'list', 'klines'],
+  points: ['rows', 'items', 'list'],
+  orders: ['items', 'rows', 'list'],
+};
+const SCALAR_ALIASES = {
+  learnState: ['state', 'status'],
+  sampleCount: ['samples', 'sampleSize', 'totalSamples'],
+  marketFrozen: ['frozen'],
+  page: ['pageNo', 'currentPage'],
+  pageSize: ['size', 'limit'],
+  sampleSize: ['samples', 'totalSamples'],
+  winCount: ['wins'],
+  claimedWinRate: ['winRate'],
+  strategyVersion: ['version'],
+  auctionDay: ['tradeDate', 'day'],
+  nextDayReturnPct: ['nextReturnPct', 'returnPct'],
+  snapshotDay: ['snapshotDate'],
+};
+function translateSpecSupply(spec, input, opts, derived, conflicts) {
+  let base = isObj(input) ? { ...input } : {};
+  for (const wrap of ['result', 'data']) {
+    if (!isObj(base[wrap])) continue;
+    const inner = base[wrap];
+    for (const [k, v] of Object.entries(inner))
+      if (base[k] !== undefined && base[k] !== null
+          && JSON.stringify(base[k]) !== JSON.stringify(v))
+        conflicts.push(`信封${wrap}.${k}与顶层不一致`);
+    base = { ...inner, ...Object.fromEntries(
+      Object.entries(base).filter(([k]) => k !== wrap)) };
+    derived.push(`unwrap:${wrap}`);
+    break;
+  }
+  for (const [target, aliases] of Object.entries(ROW_ALIASES)) {
+    if (!spec.required.includes(target) || Array.isArray(base[target]))
+      continue;
+    const hit = aliases.find(a => Array.isArray(base[a]));
+    if (hit) { base[target] = base[hit];
+      derived.push(`${target}<=${hit}`); }
+  }
+  for (const [target, aliases] of Object.entries(SCALAR_ALIASES)) {
+    if (!spec.required.includes(target)
+        || (base[target] !== undefined && base[target] !== null))
+      continue;
+    const hit = aliases.find(a => base[a] !== undefined
+      && base[a] !== null);
+    if (hit) { base[target] = base[hit];
+      derived.push(`${target}<=${hit}`); }
+  }
+  // 身份锚点：载荷缺失时只认宿主会话 opts（目标股/账户），
+  // 载荷自报与宿主不一致标 conflict，不静默覆盖防串股/串账户。
+  for (const k of ['code', 'accountId']) {
+    if (!spec.required.includes(k) || !str(opts[k])) continue;
+    if (base[k] === undefined || base[k] === null) {
+      base[k] = opts[k]; derived.push(`${k}<=opts.${k}(host)`);
+    } else if (String(base[k]) !== String(opts[k]))
+      conflicts.push(`${k}与宿主opts.${k}不一致`);
+  }
+  return base;
+}
 
 // 116 条剩余工作量分类（2026-12-19，含本批补齐后）：
 // simple=代码完整（视图/提取/核心链已有），只剩正式入口挂载/取数与真实回包核对；
@@ -923,7 +1115,10 @@ export const P1A_SOURCE_ROUTES = Object.freeze(Object.fromEntries(
 export function p1aSourceRouteFor(id) {
   const key = typeof id === 'string' ? id.trim().toUpperCase() : '';
   if (!p1aTierFor(key)) return undefined; // 未知编号与无路由区分
-  return P1A_SOURCE_ROUTES[key] ?? null;
+  if (Object.hasOwn(P1A_SOURCE_ROUTES, key))
+    return P1A_SOURCE_ROUTES[key] ?? null;
+  // 63规格提取器：声明路由取规格真源（池/无路由语义为null）
+  return SPECS_423.find(x => x.id === key)?.route ?? null;
 }
 
 // ctx 口径归一（wave20-02 G2）：入口/live-entry 给 now/tradeDay，
@@ -954,12 +1149,17 @@ function unwrapRouteTable(key, payload) {
   const sourceRoute = p1aSourceRouteFor(key);
   const routeKeys = isObj(payload)
     ? Object.keys(payload).filter(k => k.startsWith('/api/')) : [];
-  if (!routeKeys.length)
-    return { payload: isObj(payload) ? payload : {},
-      sourceRoute, payloadSource: isObj(payload)
-        && Object.keys(payload).length ? 'direct' : 'none',
-      hasDirect: isObj(payload) && Object.keys(payload).length > 0,
-      missing: [] };
+  if (!routeKeys.length) {
+    // 08闭环机制：正式入口给空载荷注入会话 role 后，{role}
+    // 不是直供载荷——此前 hasDirect=true 挡住账本7回读与
+    // supplyById 直供，direct11 落账后 dispatchLive 恒
+    // missing。仅 role 键按无直供处理（同 hub p3bc 口径）。
+    const keys = isObj(payload) ? Object.keys(payload) : [];
+    const hasDirect = keys.some(k => k !== 'role');
+    return { payload: hasDirect ? payload : {},
+      sourceRoute, payloadSource: hasDirect ? 'direct' : 'none',
+      hasDirect, missing: [] };
+  }
   if (Array.isArray(sourceRoute)) {
     // C03 七池表：任一池路由在表、或 /api/state 带收盘档案卡
     // (poolBoard 同真源) 才算直供；只有无关路由的表不堵账本回读。
@@ -1010,12 +1210,187 @@ const ledgerEvidence = (read) => read ? {
   formallyAcceptedNew: 0,
   missing: ['p1aLedger7实例未注入(opts.p1aLedger7)'] };
 
+// 裁决A（2026-12-19）：dispatchP1a 全路径统一派生 ok，不按编号
+// 特判。ok 只表本层离线判定完整：state=ready 且无外部剩余、
+// 非隔离账本供数、内部闭环非 open；其余一律 false。规格63
+// state 最高 partial，故同公式下恒 false。acceptance/signoff
+// 在各返回点统一封顶，ok=true 不等于真实回包已验或正式签收。
+function hasExternalRemaining(value) {
+  if (typeof value === 'string') return value.trim().length > 0;
+  if (Array.isArray(value)) return value.some(hasExternalRemaining);
+  return value !== null && value !== undefined && value !== false;
+}
+function deriveP1aOk({ state, externalRemaining, payloadSource,
+  closure } = {}) {
+  return state === 'ready'
+    && !hasExternalRemaining(externalRemaining)
+    && payloadSource !== 'p1a-ledger7-isolated'
+    && closure?.closure !== 'open';
+}
+
+// 63条规格提取：把真实载荷形态提取为本条规格入参再真判定。
+// 路由规格从路由表取本条路由回包（串路由不借）；池规格从
+// poolBoard（/api/state+池路由派生）取本池行；无路由语义规格
+// 只认直供视图载荷，路由表无从解包如实missing。派生字段
+// （route/day/count/items/poolState）逐项标注derivedFields，
+// 分母denominator无真源不派生、不填零，缺则missing如实。
+function extractBySpec423(key, payload, opts) {
+  const spec = SPECS_423.find(x => x.id === key);
+  if (!spec) return null;
+  const norm = normalizeP1aOpts(opts);
+  const nopts = norm.opts;
+  const routeKeys = isObj(payload)
+    ? Object.keys(payload).filter(k => k.startsWith('/api/')) : [];
+  const derived = [];
+  const conflicts = [...norm.conflicts];
+  let base = null; let sourceRoute = spec.route ?? null;
+  let payloadSource = 'none';
+  let denominatorSupply = null;
+  // 宿主逐条直供（opts.supplyById[id]）：只在路由表/直供无本条
+  // 载荷时兜底，不覆盖已取回包；形状仍过同一翻译+规格判定。
+  const hostSupply = isObj(nopts.supplyById?.[key])
+    ? nopts.supplyById[key] : null;
+  if (spec.kind === 'pool') {
+    let row = null;
+    if (routeKeys.length) {
+      payloadSource = 'route-table-poolBoard';
+      try {
+        row = poolBoard(payload, nopts.role ?? null,
+          { expectDay: nopts.day ?? null })
+          .find(r => r.pool === spec.poolName) ?? null;
+      } catch { row = null; }
+    } else if (Array.isArray(payload?.poolBoardRows)) {
+      payloadSource = 'poolBoardRows';
+      row = payload.poolBoardRows.find(r => r?.pool === spec.poolName)
+        ?? null;
+    } else if (isObj(payload) && Object.keys(payload).length) {
+      base = { ...payload }; payloadSource = 'direct';
+    } else if (hostSupply) {
+      base = { ...hostSupply }; payloadSource = 'opts.supplyById';
+    }
+    if (row) {
+      const rows = Array.isArray(row.rows) ? row.rows : null;
+      const poolDay = day10(row.tradeDate) ?? nopts.day ?? null;
+      // wave19 分母供数：meta/源对象/宿主多源同日一致才供，
+      // 无真源不派生不填零（防 count<=denominator 恒真假绿）。
+      denominatorSupply = poolDenominator(spec, payload, row,
+        nopts, poolDay, conflicts);
+      base = {
+        poolId: spec.id, poolName: spec.poolName,
+        day: poolDay,
+        ...(denominatorSupply
+          ? { denominator: denominatorSupply.value } : {}),
+        count: rows ? rows.length : null,
+        items: rows,
+        poolState: row.state === 'ready' ? 'has-rows'
+          : row.state === 'empty' ? 'zero-hit'
+          : row.state === 'forbidden' ? 'locked'
+          : row.state === 'missing' ? 'not-run' : 'unjudged',
+      };
+      derived.push('poolId', 'poolName', 'count', 'items', 'poolState');
+      if (base.day) derived.push('day');
+      if (denominatorSupply)
+        derived.push(`denominator<=${denominatorSupply.source}`);
+      if (base.day == null) delete base.day;
+      if (base.count == null) delete base.count;
+      if (base.items == null) delete base.items;
+    } else if (base) {
+      // 直供/宿主直供池载荷：分母与宿主 poolDenominators 交叉
+      // 核对，不一致标 conflict 且不以任一冒充（规格仍判原值，
+      // 冲突降级见下）；直供缺分母时宿主分母可补供并标注。
+      const poolDay = day10(base.day ?? base.tradeDate) ?? nopts.day
+        ?? null;
+      denominatorSupply = poolDenominator(spec, {}, null, nopts,
+        poolDay, conflicts);
+      if (denominatorSupply) {
+        if (base.denominator === undefined
+            || base.denominator === null) {
+          base.denominator = denominatorSupply.value;
+          derived.push(`denominator<=${denominatorSupply.source}`);
+        } else if (nonNegInt(base.denominator)
+            !== denominatorSupply.value)
+          conflicts.push('denominator直供与宿主供数不一致:'
+            + `${base.denominator}≠${denominatorSupply.value}`);
+      }
+    }
+  } else if (routeKeys.length) {
+    if (spec.route && isObj(payload[spec.route])) {
+      base = { ...payload[spec.route] };
+      payloadSource = 'route-table';
+    } else if (hostSupply) {
+      base = { ...hostSupply }; payloadSource = 'opts.supplyById';
+    } else {
+      return { id: key, wired: true, tier: 'simple', extractor: true,
+        extractorKind: 'spec423', state: 'missing', ok: false,
+        route: 'p1a-dispatch', sourceRoute,
+        payloadSource: 'route-table',
+        missing: [spec.route ? `route:${spec.route}`
+          : 'sourceRoute:未登记路由,路由表无从解包'],
+        conflicts, acceptance: 'not-formally-accepted',
+        signoffDelta: 0, formallyAcceptedNew: 0,
+        supply: P1A_SPEC63_SUPPLY[key],
+        remaining: '宿主按声明路由取数或直供本条视图载荷后复跑' };
+    }
+  } else if (isObj(payload) && Object.keys(payload).length) {
+    base = { ...payload }; payloadSource = 'direct';
+  } else if (hostSupply) {
+    base = { ...hostSupply }; payloadSource = 'opts.supplyById';
+  }
+  base = translateSpecSupply(spec, isObj(base) ? base : {}, nopts,
+    derived, conflicts);
+  // 字段派生（仅缺失且有真源字段时，逐项标注不冒充直供）
+  if (spec.route && base.route == null) {
+    base.route = spec.route; derived.push('route');
+  }
+  if (base.day == null) {
+    const d = day10(base.tradeDate ?? base.snapshotDay
+      ?? base.auctionDay) ?? nopts.day ?? null;
+    if (d) { base.day = d; derived.push('day'); }
+  }
+  // count 供数：回包自报 reportedCount 优先（与行数不一致由
+  // 规格 countRows 如实拒绝，不以行数派生掩盖）；无自报才派生。
+  if (base.count == null && nonNegInt(base.reportedCount) !== null) {
+    base.count = base.reportedCount;
+    derived.push('count<=reportedCount');
+  }
+  if (base.count == null && Array.isArray(base.items)) {
+    base.count = base.items.length; derived.push('count<=items.length');
+  }
+  if (base.snapshotDay == null && day10(base.day)) {
+    base.snapshotDay = day10(base.day); derived.push('snapshotDay<=day');
+  }
+  const r = dispatch423(key, base);
+  const missing = r.computed?.missingFields
+    ? [...r.computed.missingFields] : [];
+  // 供数冲突（串日分母/多源不一致/身份不一致/ctx 自相矛盾）
+  // 不得被规格 partial 掩盖：取严降 rejected。
+  const state = conflicts.length && r.state === 'partial'
+    ? 'rejected' : r.state;
+  return { id: key, wired: true, tier: 'simple', extractor: true,
+    extractorKind: 'spec423', specKind: spec.kind,
+    state, ok: deriveP1aOk({ state, payloadSource }), level: r.level,
+    route: 'p1a-dispatch', sourceRoute, payloadSource,
+    derivedFields: derived, missing, conflicts,
+    ...(denominatorSupply
+      ? { denominatorSupply } : {}),
+    supply: P1A_SPEC63_SUPPLY[key],
+    reason: r.reason ?? null,
+    checks: spec.checks, required: spec.required,
+    acceptance: 'not-formally-accepted',
+    signoffDelta: 0, formallyAcceptedNew: 0,
+    remaining: state === 'partial'
+      ? '规格判定通过,真实回包逐卡/正式入口核对未验'
+      : '补齐missing真实供数后复跑,不填零' };
+}
+
 export function dispatchP1a(id, payload = {}, opts = {}) {
   const key = typeof id === 'string' ? id.trim().toUpperCase() : '';
   const tier = p1aTierFor(key);
   if (!tier) return null;
   const acceptance = 'not-formally-accepted';
   const extract = P1A_EXTRACTORS[key];
+  if (!extract && P1A_SPEC_EXTRACTOR_IDS.includes(key))
+    return extractBySpec423(key, payload, opts);
   if (!extract) {
     const state = tier === 'simple' ? 'awaiting-real-payload'
       : tier === 'medium' ? 'extraction-unimplemented'
@@ -1024,11 +1399,13 @@ export function dispatchP1a(id, payload = {}, opts = {}) {
       ? '正式入口挂载取数+真实回包逐卡核对'
       : tier === 'medium' ? '补字段提取/对齐后接真实回包'
       : '后端契约/数据源/长样本/真机/写链（前端补不了）';
+    const payloadSource = isObj(payload)
+      && Object.keys(payload).length ? 'direct' : 'none';
     return { id: key, wired: true, tier, extractor: false, state,
-      route: 'p1a-dispatch', sourceRoute: null,
-      payloadSource: isObj(payload) && Object.keys(payload).length
-        ? 'direct' : 'none',
-      missing: ['realPayload'], conflicts: [], acceptance, remaining };
+      ok: deriveP1aOk({ state, payloadSource }),
+      route: 'p1a-dispatch', sourceRoute: null, payloadSource,
+      missing: ['realPayload'], conflicts: [], acceptance,
+      signoffDelta: 0, formallyAcceptedNew: 0, remaining };
   }
   const norm = normalizeP1aOpts(opts);
   const nopts = norm.opts;
@@ -1037,6 +1414,19 @@ export function dispatchP1a(id, payload = {}, opts = {}) {
   let payloadSource = un.payloadSource;
   const extraMissing = [...un.missing];
   const extraConflicts = [...norm.conflicts];
+  // 12下一波：专用53与规格63同口径认宿主逐条直供
+  // opts.supplyById[id]——此前专用条目（尤其25条无声明路由）
+  // 经统一入口只有路由表时恒missing sourceRoute，宿主直供
+  // 视图载荷被丢弃。只在无直供/无本条路由回包时兜底，
+  // 已取真实回包不被覆盖；形状仍过同一提取器判定。
+  let hasSupply = un.hasDirect;
+  if (!un.hasDirect && isObj(nopts.supplyById?.[key])
+      && Object.keys(nopts.supplyById[key]).length) {
+    direct = { ...nopts.supplyById[key] };
+    payloadSource = 'opts.supplyById';
+    hasSupply = true;
+    extraMissing.length = 0;
+  }
   let ledger = null;
   let ledgerRead = null;
   if (P1A_LEDGER7_IDS.includes(key)) {
@@ -1044,7 +1434,7 @@ export function dispatchP1a(id, payload = {}, opts = {}) {
     if (inst) {
       ledgerRead = readLedger7(key, inst, direct, nopts);
       ledger = ledgerEvidence(ledgerRead);
-      const hasDirect = un.hasDirect;
+      const hasDirect = hasSupply;
       if (!hasDirect && ledgerRead.state === 'produced'
           && isObj(ledgerRead.payload)) {
         // 无直供载荷时隔离账本回读供提取；ready 只表提取完整，
@@ -1098,9 +1488,17 @@ export function dispatchP1a(id, payload = {}, opts = {}) {
   }
   if (payloadSource === 'p1a-ledger7-isolated')
     remaining += '；载荷源=隔离账本7回读(countsAsReal=false)';
-  return { ...r, state, missing, conflicts, wired: true, tier,
-    extractor: true, acceptance, route: 'p1a-dispatch',
+  const externalRemaining = r.externalRemaining
+    ?? closure?.externalRemaining ?? null;
+  const ok = deriveP1aOk({ state, externalRemaining,
+    payloadSource, closure });
+  // ok/acceptance/signoff 后置覆盖提取器自报，防单条自报刷绿签收。
+  return { ...r, state, ok, missing, conflicts, wired: true, tier,
+    extractor: true, acceptance, signoffDelta: 0,
+    formallyAcceptedNew: 0, route: 'p1a-dispatch',
     sourceRoute: un.sourceRoute, payloadSource,
+    ...(hasExternalRemaining(externalRemaining)
+      ? { externalRemaining } : {}),
     ...(ledger ? { ledger } : {}),
     ...(closure ? { closure } : {}),
     ...(P1A43_IDS.includes(key)
@@ -1113,7 +1511,10 @@ export function dispatchP1a(id, payload = {}, opts = {}) {
 export function p1aRemaining() {
   const s = p1aClassificationSummary();
   return { total: s.total, wired: s.total,
-    extractorWired: P1A_EXTRACTOR_IDS.length,
+    extractorWired: P1A_EXTRACTOR_IDS.length
+      + P1A_SPEC_EXTRACTOR_IDS.length,
+    dedicatedExtractorWired: P1A_EXTRACTOR_IDS.length,
+    specExtractorWired: P1A_SPEC_EXTRACTOR_IDS.length,
     codeCompleteAwaitingIntegration: s.simple,
     extractionRemaining: s.medium, blockedBackendOrExternal: s.complex,
     complexExtractionWired: P1A43_COMPLEX22_IDS.length,
@@ -1235,4 +1636,104 @@ export function p1aCoreChain(statePayload, opts = {}) {
       + `${rem.complexExtractionWired} 但后端/外部阻断 `
       + `${rem.blockedBackendOrExternal}，真实回包未验 `
       + `${rem.realPayloadUnverified}，正式签收新增 0。` };
+}
+
+// ---- 12下一波：extractorWired116 真实回包逐项审计 ----
+// 宿主/中央一次喂入已取真实回包（routeTable 路由表 +
+// payloadById 逐条直供 + poolDenominators 逐池分母），逐条
+// 实派116并分类登记：缺提取器清单（extractor!==true，须补
+// 提取器）、逐条 state/missing/conflicts/payloadSource、
+// 供数需求（声明路由/池分母/直供视图）与 missing 字段汇总，
+// 供宿主按清单取数复跑。防假绿口径：realPayloadVerified 只
+// 在 sourceKind='fetched'（宿主已取真实回包）且本条判定
+// partial/ready 且载荷源非 none/隔离账本时计数；manual/
+// injected/synthetic 只验形状 verified 恒0。partial/ready
+// 仍非转完整/签收，acceptance 恒 not-formally-accepted，
+// formallyAcceptedNew 恒0，326分布不在此改。
+export const P1A_ALL_EXTRACTOR_IDS = Object.freeze(
+  [...P1A_EXTRACTOR_IDS, ...P1A_SPEC_EXTRACTOR_IDS]);
+
+function p1aSupplyNeed(id) {
+  const spec = P1A_SPEC63_SUPPLY[id];
+  if (spec) return spec.supply === 'poolBoard+denominator'
+    ? `poolBoard+denominator(${spec.poolName})`
+    : spec.supply === 'route-table' ? `route:${spec.route}`
+    : 'direct-view(supplyById)';
+  const route = p1aSourceRouteFor(id);
+  if (Array.isArray(route)) return `route:${route.join('|')}`;
+  if (typeof route === 'string') return `route:${route}`;
+  return 'direct-view(supplyById)';
+}
+
+export function auditP1aRealPayloads(input = {}, opts = {}) {
+  const inp = isObj(input) ? input : {};
+  const o = isObj(opts) ? opts : {};
+  const routeTable = isObj(inp.routeTable) ? inp.routeTable : null;
+  const payloadById = isObj(inp.payloadById) ? inp.payloadById : {};
+  const sourceKind = typeof inp.sourceKind === 'string'
+    ? inp.sourceKind : 'undeclared';
+  const dispatchOpts = { ...o,
+    ...(isObj(inp.poolDenominators)
+      ? { poolDenominators: inp.poolDenominators } : {}),
+    supplyById: { ...(isObj(o.supplyById) ? o.supplyById : {}),
+      ...payloadById } };
+  const items = P1A_ALL_EXTRACTOR_IDS.map((id) => {
+    const payload = id in payloadById ? payloadById[id]
+      : routeTable ?? {};
+    const r = dispatchP1a(id, payload, dispatchOpts);
+    const verified = sourceKind === 'fetched'
+      && ['partial', 'ready'].includes(r.state)
+      && !['none', 'p1a-ledger7-isolated']
+        .includes(r.payloadSource);
+    return { id,
+      extractorKind: r.extractorKind
+        ?? (P1A_SPEC_EXTRACTOR_IDS.includes(id)
+          ? 'spec423' : 'dedicated'),
+      extractor: r.extractor === true,
+      state: r.state, ok: r.ok === true,
+      missing: r.missing ?? [], conflicts: r.conflicts ?? [],
+      payloadSource: r.payloadSource ?? 'none',
+      ...(hasExternalRemaining(r.externalRemaining)
+        ? { externalRemaining: r.externalRemaining } : {}),
+      ...(r.closure ? { closure: r.closure } : {}),
+      supplyNeed: p1aSupplyNeed(id),
+      ...(r.denominatorSupply
+        ? { denominatorSupply: r.denominatorSupply } : {}),
+      realPayloadVerified: verified,
+      acceptance: 'not-formally-accepted',
+      signoffDelta: 0, formallyAcceptedNew: 0 };
+  });
+  const byState = {};
+  const missingFieldCounts = {};
+  for (const it of items) {
+    byState[it.state] = (byState[it.state] ?? 0) + 1;
+    for (const f of it.missing)
+      missingFieldCounts[f] = (missingFieldCounts[f] ?? 0) + 1;
+  }
+  const extractorMissing = items.filter(i => !i.extractor)
+    .map(i => i.id);
+  const verifiedIds = items.filter(i => i.realPayloadVerified)
+    .map(i => i.id);
+  return { total: items.length, items, byState,
+    extractorWired: items.length - extractorMissing.length,
+    extractorMissing,
+    dedicated: P1A_EXTRACTOR_IDS.length,
+    spec63: P1A_SPEC_EXTRACTOR_IDS.length,
+    sourceKind,
+    realPayloadVerified: verifiedIds.length, verifiedIds,
+    realPayloadUnverified: items.length - verifiedIds.length,
+    missingFieldCounts,
+    supplyNeeds: items.filter(i => i.state === 'missing')
+      .map(i => ({ id: i.id, supplyNeed: i.supplyNeed,
+        missing: i.missing })),
+    acceptance: 'not-formally-accepted', signoffDelta: 0,
+    formallyAcceptedNew: 0,
+    line: `P1-A116逐项审计(${sourceKind})：提取器接线 `
+      + `${items.length - extractorMissing.length}/${items.length}`
+      + `（专用${P1A_EXTRACTOR_IDS.length}+规格`
+      + `${P1A_SPEC_EXTRACTOR_IDS.length}），缺提取器 `
+      + `${extractorMissing.length}，状态 `
+      + Object.entries(byState).map(([k, v]) => `${k} ${v}`)
+        .join('/'),
+  };
 }

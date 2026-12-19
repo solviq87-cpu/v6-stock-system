@@ -1,7 +1,7 @@
 // 全系统业务集成hub：统一派发已完成模块，区分接线/实测/签收。
 import {dispatchP1bSimple,P1B_SIMPLE56_IDS} from './muse-p1b-handler-complete.mjs';
 import {P2B_GUARD_IDS,P2B_CONTRACT_IDS,P2B_BLOCKED_IDS,P2B_CLASSIFICATION,P2B_COUNTS} from './muse-p2b-permission-guard.mjs';
-import {dispatchP2b69} from './muse-p2b69-contract-wiring.mjs';
+import {dispatchP2b69,dispatchP2bEntry,P2B_ENTRY_SPEC_BY_ID} from './muse-p2b69-contract-wiring.mjs';
 import {p3bcCheck,P3BC_CLASSIFICATION} from './muse-p3bc-closeout.mjs';
 import {assembleP3bc36Evidence,verifyP3bc36CounterexampleReplay,p3bc36Summary,P3BC36_EVIDENCE_SPEC,P3BC36_REVIEW_CANDIDATE_IDS,P3BC36_EXTERNAL_BLOCKED_IDS,P3BC36_COUNTEREXAMPLES} from './muse-p3bc36-evidence.mjs';
 import {assembleP3bcEvidence,p3bcEvidenceGaps,compareP3bcEvidenceBundles,p3bcEvidenceSummary,P3BC_EV_IDS,P3BC_EV_SPEC,P3BC_EV_SIMPLE13_IDS,P3BC_EV_REVIEW_CANDIDATE_IDS,P3BC_EV_EXTERNAL_BLOCKED_IDS} from './muse-p3bc-ev.mjs';
@@ -12,7 +12,7 @@ import {consumeP2A52Card,consumeP2A52Cards,consumeP2A52Candidates,P2A52_CANDIDAT
 // P3-A69 入口展示派发注入、40卡 card-gap 合并出口。只挂共享
 // hub/candidate/dispatch-truth/core-chain，不新增独立模块；
 // 全部隔离/离线口径，零真实 POST、signoffDelta 0。
-import {P1B_BACKEND10_IDS,P1B_BACKEND10_ROUTES,p1bBackend10Contract,createP1bBackend10} from './muse-p1b-backend10-isolation.mjs';
+import {P1B_BACKEND10_IDS,P1B_BACKEND10_ROUTES,p1bBackend10Contract,createP1bBackend10,dispatchBackend10Supply,P1B_BACKEND10_SUPPLY_CONTRACT} from './muse-p1b-backend10-isolation.mjs';
 import {P3A69_IDS,P3A69_WIRED19_IDS,P3A69_INTERNAL50_IDS,p3a69Group,runP3a69EntryDisplay,createP3a69DisplayGuard} from './muse-p3a69-entry-display.mjs';
 import {createP3a69LocalBackend,P3A69_LOCAL_WIRING} from './muse-p3a69-local-backend.mjs'; // 任务G:P3-A69本地后端写执行+回读+隔离账号权限(零真实POST)
 import {cardGapEvidenceSummary,formatCardGapSummary} from './muse-card-gap.mjs';
@@ -477,10 +477,7 @@ export const P1B_BACKEND10_WIRING=Object.freeze({
  ownerRoute:'p1b-backend10-isolation',
  syncDispatch:'execute-when-host-supplied-else-classified',
  isolatedEntry:'dispatchP1bBackend10Isolated',
- supplyRoutes:Object.freeze(['R01:pool quote observation',
-  'R02:/api/state opportunityRadar.items',
-  'R03:opts.roster+/api/v6/matches','R13:/api/kline rows',
-  'R19:/api/state marketClock.day']),
+ supplyRoutes:Object.freeze(Object.entries(P1B_BACKEND10_SUPPLY_CONTRACT).map(([k,v])=>k+':'+v)),
  proof:'isolated',countsAsReal:false,realPost:false,
  acceptance:'not-formally-accepted',signoffDelta:0});
 export {P1B_BACKEND10_IDS,P1B_BACKEND10_ROUTES};
@@ -497,105 +494,6 @@ const b10Fin=v=>typeof v==='number'&&Number.isFinite(v);
 // 路由表供数翻译：seed 经同一单实例 dispatch（供数 ctx 仅用于
 // R01/R02 seed-origin 把服务端回包灌入原中心/原雷达，读回仍用
 // 调用方 ctx 与身份层级判定）；返回 {payload,supply}。
-function backend10RouteSupply(u,table,o,instance,ctx){
- const supply={source:'route-table',supplySource:o.supplySource??'host',
-  routes:Object.keys(table).sort(),seeded:0,skipped:0};
- const canSeed=o.supplySource!=='manual';
- // 供数 seed 身份=宿主供数面（回包已由服务端下发），非用户写权限提升；
- // 仅 R01/R02 seed-origin 使用，读回仍按调用方 ctx 层级判定。
- const seedCtx=ctx.accountId?{accountId:ctx.accountId,role:'edit'}
-  :{sessionRole:'edit',role:'edit'};
- const state=b10Obj(table['/api/state'])?table['/api/state']:{};
- if(u==='R01'){
-  const seeded=[];
-  for(const [route,body] of Object.entries(table)){
-   const items=b10Obj(body)&&Array.isArray(body.items)?body.items:[];
-   for(const it of items){
-    if(!b10Obj(it)||!b10Obj(it.currentCardObservation))continue;
-    const q=it.currentCardObservation.quote;
-    if(!b10Code6(it.code)||!b10Obj(q)||!b10Fin(q.price)
-      ||!b10Fin(q.at)||!b10Day(q.tradeDay)){supply.skipped++;continue;}
-    if(!canSeed){supply.skipped++;continue;}
-    const r=instance.dispatch('R01',{action:'seed-origin',code:it.code,
-     day:q.tradeDay,price:q.price,
-     pct:b10Fin(q.pct)?q.pct:b10Fin(q.changePct)?q.changePct:null,
-     quoteAt:q.at},seedCtx,P1B_BACKEND10_ROUTES.R01);
-    if(r.ok){supply.seeded++;seeded.push({code:it.code,day:q.tradeDay,route});}
-    else supply.skipped++;}}
-  supply.seededFrom=[...new Set(seeded.map(s=>s.route))].sort();
-  const target=seeded.find(s=>s.code===o.targetCode
-    &&(!o.targetDay||s.day===o.targetDay))
-   ??seeded.sort((a,b)=>a.code.localeCompare(b.code))[0];
-  supply.target=target?{code:target.code,day:target.day,
-   basis:o.targetCode?'host-target':'first-seeded-sample'}:null;
-  if(!canSeed)supply.note='手动粘贴路由表不 seed，防自贴自证';
-  else if(!target)supply.note='路由表无可用 quote observation 行';
-  return{payload:target?{code:target.code,day:target.day}:{},supply};}
- if(u==='R02'){
-  const items=Array.isArray(state.opportunityRadar?.items)
-   ?state.opportunityRadar.items:null;
-  supply.radarItems=items?items.length:null;
-  for(const e of items??[]){
-   const at=b10Fin(e?.at)?e.at
-    :typeof e?.at==='string'?Date.parse(e.at):NaN;
-   const eid=typeof e?.id==='string'&&e.id.trim()?e.id.trim()
-    :b10Fin(e?.id)?String(e.id):null;
-   if(!eid||!b10Code6(e?.code)||typeof e?.type!=='string'
-     ||!e.type.trim()||!b10Fin(at)||!canSeed){supply.skipped++;continue;}
-   const r=instance.dispatch('R02',{action:'seed-origin',
-    event:{id:eid,code:e.code,type:e.type.trim(),at}},
-    seedCtx,P1B_BACKEND10_ROUTES.R02);
-   if(r.ok)supply.seeded++;else supply.skipped++;}
-  if(!items)supply.note='/api/state 无 opportunityRadar.items，未供数';
-  else if(!canSeed)supply.note='手动粘贴路由表不 seed，防自贴自证';
-  return{payload:{},supply};}
- if(u==='R03'){
-  const day=b10Day(o.tradeDay)??b10Day(state.marketClock?.day);
-  const roster=Array.isArray(o.roster)?o.roster.filter(b10Code6)
-   :b10Obj(o.roster)?Object.keys(o.roster).filter(b10Code6):[];
-  const matches=b10Obj(table['/api/v6/matches'])
-   ?table['/api/v6/matches']:null;
-  supply.day=day;supply.rosterSize=roster.length;
-  supply.rosterSource='host-ctx（页面已取回包汇总，非权威全名册）';
-  supply.matches=matches?{totalStocks:matches.totalStocks??null,
-   totalScanned:matches.totalScanned??null,
-   itemCodes:Array.isArray(matches.items)
-    ?matches.items.filter(i=>b10Code6(i?.code)).length:null}:null;
-  const role=ctx.role??ctx.sessionRole;
-  if(day&&roster.length&&role==='edit'&&canSeed){
-   const rosterSet=new Set(roster);
-   const codes=[...new Set((Array.isArray(matches?.items)
-     ?matches.items:[]).map(i=>i?.code).filter(c=>rosterSet.has(c)))];
-   const r=instance.dispatch('R03',{action:'enqueue',day,
-    roster,codes},ctx,P1B_BACKEND10_ROUTES.R03);
-   supply.enqueue=r.ok?{added:r.computed.added,
-    duplicates:r.computed.duplicates,codes:codes.length}
-    :{rejected:r.reason};
-   if(r.ok)supply.seeded=r.computed.added;
-  }else supply.note=!day||!roster.length
-   ?'缺 tradeDay/roster 供数，只读队列状态'
-   :role!=='edit'?'view 角色不入队，只读队列状态'
-   :'手动粘贴不入队，只读队列状态';
-  return{payload:{},supply};}
- if(u==='R13'){
-  const rows=Array.isArray(table['/api/kline']?.rows)
-   ?table['/api/kline'].rows:null;
-  supply.klineRows=rows?rows.length:null;
-  return{payload:rows&&b10Code6(o.targetCode)&&b10Day(o.targetDay)
-   ?{code:o.targetCode,day:o.targetDay,input:{bars:rows}}:{},supply};}
- if(u==='R19'){
-  const day=b10Day(state.marketClock?.day)??b10Day(o.tradeDay);
-  supply.signalDay=day;
-  return{payload:day?{action:'schedule',signalDay:day}:{},supply};}
- if(u==='R10')return{payload:{action:'public-list'},
-  supply:{...supply,note:'路由表不供私密证据，只读公开投影'}};
- if(u==='R11')return{payload:{action:'register',
-   endpoint:'/api/opportunity-radar/receiver'},
-  supply:{...supply,note:'以已证 receiver 路由核原后台 handler 注册，快照不冒充 handler'}};
- if(u==='R16')return{payload:{},
-  supply:{...supply,note:'须同实例先跑 R13 得 runId 并供结果账本，路由表无此供数'}};
- supply.note='路由表无本条供数形状，须宿主 config/载荷供数';
- return{payload:{},supply};}
 export function dispatchP1bBackend10Isolated(id,payload={},opts={}){
  const u=typeof id==='string'?id.trim().toUpperCase():id;
  const base={id:u,wired:true,route:'p1b-backend10-isolation',
@@ -622,12 +520,18 @@ export function dispatchP1bBackend10Isolated(id,payload={},opts={}){
     :'宿主须注入单实例 opts.backend10 与可信 ctx（accountId+role 或服务端 sessionRole），零执行不认载荷自报身份'};
  try{
   const raw=b10Obj(payload)?payload:{};
-  const {payload:body,supply}=b10RouteTable(raw)
-   ?backend10RouteSupply(u,raw,o,instance,ctx)
-   :{payload:raw,supply:{source:'host-payload',
-     supplySource:o.supplySource??'host'}};
-  const r=instance.dispatch(u,body,ctx,P1B_BACKEND10_ROUTES[u]);
-  return{...r,...base,id:u,state:r.state,executed:true,supply,
+  // 中央验收C2b：路由表供数统一走owner完整翻译层
+  // dispatchBackend10Supply（10/10契约，含R11/R16/R23/SYS50
+  // 宿主结构化供数与空供数降missing），hub不再内嵌partial翻译。
+  if(b10RouteTable(raw)||(b10Obj(raw)&&Object.keys(raw).every(k=>k==='role'))){
+   const r=dispatchBackend10Supply(instance,u,raw,ctx,o);
+   return{...r,...base,id:u,state:r.state,executed:r.executed,
+    supply:r.supply,supplyContract:P1B_BACKEND10_SUPPLY_CONTRACT[u],
+    identityTier:r.identityTier??(accountTier?'account':'session-role'),
+    formallyAcceptedNew:0};}
+  const r=instance.dispatch(u,raw,ctx,P1B_BACKEND10_ROUTES[u]);
+  return{...r,...base,id:u,state:r.state,executed:true,
+   supply:{source:'host-payload',supplySource:o.supplySource??'host'},
    identityTier:r.identityTier??(accountTier?'account':'session-role'),
    formallyAcceptedNew:0};
  }catch{
@@ -738,6 +642,16 @@ export function dispatchIntegrated(id,payload={},opts={}){
   // 后改用系统时钟冒充已校验；route 为 p2b69-*，结果形状
   // （wired/authoritative/p2bClass/acceptance）由该层统一给出，
   // hub 不再二次拼装，避免两处口径漂移。
+  // 05闭环：宿主会话供给时走入口组装（身份只认宿主 session、
+  // route/method/action 只取真源、业务字段取载荷），此前组装层
+  // 零生产调用、入口整表喂逐条契约恒 missing；无宿主会话保持
+  // 原始派发 fail-closed，不以载荷自报身份组装。
+  if(safeOpts.p2bSession&&typeof safeOpts.p2bSession==='object'
+    &&!Array.isArray(safeOpts.p2bSession)
+    &&Object.hasOwn(P2B_ENTRY_SPEC_BY_ID,upperId))
+   return dispatchP2bEntry(upperId,
+    {session:safeOpts.p2bSession,fields:payload},
+    {now:opts?.now,method:safeOpts.p2bMethod});
   return dispatchP2b69(upperId,payload,opts);}
  // P1-B169 简单56：候选页编号大写化后 15.A/18.A 须归一回 15.a/18.a 再派发
  const p1bId=typeof rawId==='string'?(P1B_SIMPLE56_IDS.includes(rawId)?rawId:P1B_SIMPLE56_IDS.find(x=>x.toLowerCase()===rawId.toLowerCase())):null;
@@ -755,7 +669,17 @@ export function dispatchIntegrated(id,payload={},opts={}){
  if(p3bcId){
   const emptyPayload=!payload||typeof payload!=='object'||Array.isArray(payload)||Object.keys(payload).every(k=>k==='role');
   const archive=safeOpts.p3bc21Archive;
-  if(emptyPayload&&P3BC21_PRODUCER_IDS.includes(p3bcId)&&(archive!==undefined||P3BC21_LOCAL_COMPUTED_IDS.includes(p3bcId))){
+  // 02闭环A组：正式入口注入整表真实载荷时，本地复算编号
+  // (REPORT01/03)载荷内无其字段，此前被整表覆盖成 missing/
+  // 信封 rejected，本地真源证据丢失。载荷未带该编号字段且
+  // 信封未拒绝时走生产者复算；显式带字段仍按载荷判定，
+  // 自报计数不被本地复算掩盖，拒绝信封不绕过。
+  const localFields={REPORT01:['modules'],
+   REPORT03:['cardsTotal','cardsChecked','unchecked','perCard','cards']}[p3bcId];
+  const localNoFields=!!localFields&&payload&&typeof payload==='object'
+   &&!Array.isArray(payload)&&!isRejectedOk(payload)
+   &&localFields.every(k=>!(k in payload));
+  if((emptyPayload||localNoFields)&&P3BC21_PRODUCER_IDS.includes(p3bcId)&&(archive!==undefined||P3BC21_LOCAL_COMPUTED_IDS.includes(p3bcId))){
    const rec=Array.isArray(archive)?archive.find(x=>x?.id===p3bcId):archive&&typeof archive==='object'?archive[p3bcId]?{id:p3bcId,...archive[p3bcId]}:undefined:undefined;
    const prod=produceP3bc21Item(p3bcId,{archiveRecord:rec,revision:safeOpts.revision,nowMs:safeOpts.nowMs,today:safeOpts.today});
    const descriptor={state:prod.state,source:prod.source,provenance:prod.item?.provenance??null,evidenceRef:prod.item?.evidenceRef??null,issues:prod.issues,countsAsReal:false,acceptance:'not-formally-accepted',signoffDelta:0};
@@ -805,6 +729,26 @@ export function dispatchIntegrated(id,payload={},opts={}){
   // 异步隔离入口则缺失即拒（见 dispatchP3aWriteIsolated）。
   const gate=checkP3aClaims({payload,opts,id:upperId,requireRole:false});
   if(!gate.ok)return attachCentral7({...tagged,state:'rejected',role:gate.role,reason:gate.reason},upperId);
+  // 326攻坚D组统一入口：宿主供给隔离后端单实例+可信ctx时，
+  // 同步派发真执行+回读（此前dispatchP3a69LocalBackend只有
+  // 候选页直调、统一派发恒classified贴标，176隔离无入口可达
+  // 执行层）。身份只认opts.ctx（宿主/会话），载荷自报不采；
+  // body只认payload.body或载荷本身，幂等键只认opts。执行
+  // 结果proof:isolated/countsAsReal:false不变，不冒充真实写。
+  if(safeOpts.backend!==undefined&&P3A69_IDS.includes(upperId)){
+   const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+   const stripped=plain(payload)?Object.fromEntries(
+     Object.entries(payload)
+      .filter(([k])=>!['role','id','session','opts'].includes(k))):null;
+   const body=plain(payload)&&plain(payload.body)?payload.body
+    :stripped&&Object.keys(stripped).length?stripped:undefined;
+   const exec=dispatchP3a69LocalBackend(upperId,
+    {backend:safeOpts.backend,ctx:safeOpts.ctx,body,
+     ...(typeof safeOpts.idempotencyKey==='string'
+       ?{idempotencyKey:safeOpts.idempotencyKey}:{})});
+   return attachCentral7({...tagged,...exec,state:exec.state,
+    role:gate.role,executed:exec.applyCount>0||exec.ok===true,
+    note:'宿主供给隔离后端经统一派发真执行+回读;proof:isolated不计真实写'},upperId);}
   return attachCentral7({...tagged,state:'classified',role:gate.role,note:'同步派发仅分类贴标未执行写；隔离闭环/幂等证据经 dispatchP3aWriteIsolated'+(gate.role==='unknown'?'；role 缺失标 unknown，非 edit 不得据此运行隔离环':'')},upperId);}
  // 中央共享接线 backend10 分支（根因 A 批）：owner=integrated
  // 唯一（dispatch-truth 同批）。宿主供给 opts.backend10 单实例
@@ -917,5 +861,237 @@ export {planParallelDispatch,dispatchFieldParallel,mergeQuoteResults,
 // hub 本身不取数，宿主注入 fetch 后才真取数，未正式验收不计签收。
 export const MARKET_SUPPLY_WIRING=Object.freeze({sources:SUPPLY_SOURCES.map(s=>s.id),
  fields:Object.keys(SUPPLY_FIELD_MATRIX),route:'source-supply',
+ routedCoreChainDriver:true,pageSupplyFetchers:true,
  acceptance:'not-formally-accepted',signoffDelta:0});
 export {createMarketSupply,SUPPLY_SOURCES,SUPPLY_FIELD_MATRIX};
+// 326模块12: 统一供数真驱动路由核心链(此前 hub 只转出口、页面只手
+// 工注入 quote 两源,mainForce/stockAnomaly/orderBook5/focus 无取数器)。
+// 宿主注入 fetchImpl(或既有 supply 单例保健康/限频状态);pending 源
+// 仍由桥计划拦截不分发,失败单源隔离,结果附供数健康快照。
+export async function runMarketSupplyCoreChain({supply=null,supplyOpts={},
+  code,codes=null,market='sh',scenario='focus-5-10s',symbolCount=1,targetDay,now,
+  fields,seriesPoints=null,thresholds,timeoutMs,coreArgs={},
+  runCoreChainImpl,healthySourceIds=null}={}){
+ const s=supply??createMarketSupply(supplyOpts);
+ // 06接线:未显式传健康清单时用供数可分发源(熔断源路由跳过,
+ // 未探针首探放行),不再坏源每轮重打;本地自算桥内豁免。
+ healthySourceIds??=s.dispatchableSourceIds();
+ const ctx={code,codes,market,targetDay,scenario};
+ const routed=await runRoutedCoreChain({code,market,scenario,symbolCount,
+  targetDay,now,fields,seriesPoints,thresholds,timeoutMs,coreArgs,
+  healthySourceIds,fetchersByField:s.fetchersByField(ctx),
+  ...(runCoreChainImpl?{runCoreChainImpl}:{})});
+ return {...routed,supplyHealth:s.healthSnapshot(),
+  supplyHealthySourceIds:s.healthySourceIds(),
+  supplyDispatchableSourceIds:s.dispatchableSourceIds()};
+}
+
+// 蒸馏模块 hub 注册(04中央接线准备,2026-12-19):distill-core/13/14/
+// 15/16(storage-snapshot)此前仅测试引用、hub/正式入口零注册。现以
+// 命名空间 DISTILL_MODULES 注册进 hub 供中央/宿主统一调用;不进
+// INTEGRATION_WIRED 计数(防不可加总污染)、不认领 dispatchIntegrated
+// 编号、不改 326 台账,countsAsReal 恒 false、signoffDelta 0。
+// 正式入口(muse-live.html/live-entry)接线、与既有模块的功能重叠
+// 裁决(core.preTradeCheck vs 15.preTradeRiskCheck、core.rollingOos
+// vs 14.walkForward、core 缓存 vs 16.MaterializedCache、13 漏斗 vs
+// 22池/扫描)留中央串行清单,见
+// docs/validation/fayo-distill-hub-registration-20261219.md。
+import * as distillCore from './muse-distill-core.mjs';
+import * as distill13Screening from './muse-distill13-screening.mjs';
+import * as distill14StrategyCalc from './muse-distill14-strategy-calc.mjs';
+import * as distill15BacktestRisk from './muse-distill15-backtest-risk.mjs';
+import * as distill16StorageSnapshot from './muse-storage-snapshot.mjs';
+// 04再下一波(2026-12-19):补注册已完成的 13-supply-scan(供数扫描
+// 全链,已有 market-scheduling/source-supply 消费)与 14-feishu-cards
+// (五类飞书卡载荷构建,恒 not_sent)。追加式注册:不进计数、不认领
+// 编号、countsAsReal 恒 false;五处功能重叠裁决建议见
+// docs/validation/fayo-distill-overlap-adjudication-20261219.md。
+import * as distill13SupplyScan from './muse-distill13-supply-scan.mjs';
+import * as distill14FeishuCards from './muse-distill14-feishu-cards.mjs';
+// 14再下一波(2026-12-19):补注册飞书通知链 notify(入队/派发
+// 尝试/回执预埋/队列持久化,恒 not_sent)与 reconcile(12-18
+// 真实证据五卡对账)。命名消费面见文件尾 FEISHU_NOTIFY_WIRING
+// /createFeishuNotifyHubChain,正式入口经 muse-live-entry
+// mount.feishuNotify* 注入 localStorage 挂载。
+import * as distill14FeishuNotify from './muse-distill14-feishu-notify.mjs';
+import * as distill14FeishuReconcile
+  from './muse-distill14-feishu-reconcile.mjs';
+export const DISTILL_MODULES=Object.freeze({
+ core:distillCore,screening13:distill13Screening,
+ strategy14:distill14StrategyCalc,backtest15:distill15BacktestRisk,
+ storage16:distill16StorageSnapshot,
+ supplyScan13:distill13SupplyScan,feishuCards14:distill14FeishuCards,
+ feishuNotify14:distill14FeishuNotify,
+ feishuReconcile14:distill14FeishuReconcile});
+export const DISTILL_WIRING=Object.freeze({
+ modules:Object.freeze(['muse-distill-core','muse-distill13-screening',
+  'muse-distill14-strategy-calc','muse-distill15-backtest-risk',
+  'muse-storage-snapshot','muse-distill13-supply-scan',
+  'muse-distill14-feishu-cards','muse-distill14-feishu-notify',
+  'muse-distill14-feishu-reconcile']),
+ route:'distill-namespace',hubRegistered:true,formalEntryWired:false,
+ dispatchIntegratedClaim:false,countsAsReal:false,realPost:false,
+ acceptance:'not-formally-accepted',signoffDelta:0});
+
+// 15再下一波(2026-12-19):模拟回放 replayPaperHistory 命名消费面。
+// 此前只有 DISTILL_MODULES.backtest15 命名空间注册,hub 无命名
+// 入口、正式入口(muse-live-entry mount)零消费,调用方须直摸
+// 命名空间且真实账户/countsAsReal/persisted 等声明字段被静默
+// 忽略。现定版唯一 hub 消费口 runPaperReplayIsolated:入参白
+// 名单克隆(访问器/不可克隆 fail-closed,防 getter 翻转)、真实
+// 账户类声明出现即拒绝不静默跑、结果恒隔离标注(countsAsReal/
+// persisted/realAccount 恒 false,success/responseVerified 恒
+// false 不冒充真实回包/签收),不进 INTEGRATION_WIRED 计数、
+// 不认领 dispatchIntegrated 编号、signoffDelta 0。正式入口经
+// muse-live-entry mount.paperReplay 消费本口;页面 UI 区已接
+// muse-live secCoreChain 模拟区(15再下一波,假设账标注恒显),
+// 独立模拟盘页/真实双账注入仍未接,不冒充。
+export const PAPER_REPLAY_WIRING=Object.freeze({
+ route:'paper-replay-isolated',hubRegistered:true,
+ formalEntry:'live-entry.paperReplay',formalEntryWired:true,
+ pageUiWired:true,pageUi:'muse-live.secCoreChain.paperReplay',
+ dispatchIntegratedClaim:false,
+ countsAsReal:false,persisted:false,realAccount:false,realPost:false,
+ acceptance:'not-formally-accepted',signoffDelta:0});
+const PAPER_REPLAY_FIELDS=Object.freeze(['code','bars','intents',
+ 'initialCash','initialHoldings','initialSellable','limits','rates',
+ 'slippageBps','barsSource']);
+// 真实账户/真实执行类声明:出现即拒绝(值不回显),不静默忽略
+// 后照跑隔离回放冒充已核。accountId 等身份字段同拒:回放是
+// 隔离假设账,不得挂真实账户身份。
+const PAPER_REPLAY_CLAIMS=Object.freeze(['countsAsReal','persisted',
+ 'realAccount','isRealAccount','accountId','realTrade','liveTrade',
+ 'execution','formallyAccepted','signoff','responseVerified']);
+export function runPaperReplayIsolated(input={}){
+ const base={route:'paper-replay-isolated',wired:true,
+  hubRegistered:true,formalEntry:'live-entry.paperReplay',
+  execution:'none-evidence-only',countsAsReal:false,persisted:false,
+  realAccount:false,success:false,responseVerified:false,
+  acceptance:'not-formally-accepted',signoffDelta:0,entries:[]};
+ if(!input||typeof input!=='object'||Array.isArray(input))
+  return{...base,ok:false,verdict:'undetermined',
+   reason:'replay-input-not-object'};
+ for(const k of PAPER_REPLAY_CLAIMS){
+  const c=ownClaimValue(input,k);
+  if(c.present)return{...base,ok:false,verdict:'rejected',
+   reason:`replay-real-claim-not-allowed:${k}`};}
+ const picked={};
+ for(const k of PAPER_REPLAY_FIELDS){
+  const c=ownClaimValue(input,k);
+  if(c.accessor)return{...base,ok:false,verdict:'rejected',
+   reason:`replay-input-accessor:${k}`};
+  if(c.present)picked[k]=c.value;}
+ let cloned;
+ try{cloned=structuredClone(picked);}
+ catch{return{...base,ok:false,verdict:'rejected',
+  reason:'replay-input-not-cloneable'};}
+ const barsSource=typeof cloned.barsSource==='string'
+  &&cloned.barsSource.trim()
+  ?cloned.barsSource.trim().slice(0,120):'未申报';
+ delete cloned.barsSource;
+ let r;
+ try{r=distill15BacktestRisk.replayPaperHistory(cloned);}
+ catch{return{...base,ok:false,verdict:'undetermined',
+  reason:'replay-execution-error'};}
+ return{...r,...base,ok:r.ok===true,verdict:r.verdict,
+  ...(r.reason?{reason:r.reason}:{}),
+  entries:Array.isArray(r.entries)?r.entries:[],
+  ...(r.finalProjection?{finalProjection:r.finalProjection}:{}),
+  barsSource,
+  isolation:Object.freeze({kind:'isolated-paper-replay',
+   account:'隔离模拟假设账,非真实账户',persisted:false,
+   countsAsReal:false,note:'回放投影未落账、非成交回执、'
+    +'不证明真实双账/真实账户,不计签收'})};}
+
+// 14再下一波(2026-12-19):飞书通知链 hub 命名消费面。此前
+// notify/reconcile 仅测试引用、hub/正式入口零注册,队列持久化
+// (storage 注入)无正式挂载点。现定版唯一 hub 消费口
+// createFeishuNotifyHubChain:入参白名单(storage/storageKey/
+// maxEntries/preferences/nowFn),sender/webhook/密钥/自报通道
+// 等真实发送类声明出现即抛错拒绝(值不回显),preferences 只认
+// mutedCardTypes/minSeverity 例外管理;产出品牌化实例
+// (isFeishuNotifyHubChain 验真,伪造链不得经正式入口冒充),
+// enqueue/attemptDispatch/list/status/channelStatus 全部结果
+// 恒 not_sent 标注(countsAsReal/realPost 恒 false、sent 恒 0、
+// 回执真实发送字段恒 null/false/0),不进 INTEGRATION_WIRED
+// 计数、不认领 dispatchIntegrated 编号、signoffDelta 0。
+// 正式入口经 muse-live-entry mount.feishuNotify* 注入页面
+// localStorage 挂载(入队写面 edit 会话门);页面 UI 区未接、
+// 真实通道待本人服务端配置,不冒充已实发/已送达。
+export const FEISHU_NOTIFY_WIRING=Object.freeze({
+ route:'feishu-notify-not-sent',hubRegistered:true,
+ formalEntry:'live-entry.feishuNotify',formalEntryWired:true,
+ pageUiWired:true,pageUi:'secFeishu',autoEnqueueCaller:true,
+ closureIds:Object.freeze(['R21','REPORT04','EV07','FLOW07','FLOW08','C25','SYS14','SYS23']),
+ storage:'host-injected-localstorage',
+ dispatchIntegratedClaim:false,countsAsReal:false,realPost:false,
+ deliveryState:'not_sent',sent:0,
+ acceptance:'not-formally-accepted',signoffDelta:0});
+const FEISHU_NOTIFY_CLAIMS=Object.freeze(['sender','webhook','secret',
+ 'token','password','apiKey','api_key','channel','configured',
+ 'receipt','sentAt','receiptAt','messageId','gatewayAccepted',
+ 'deviceConfirmed','countsAsReal','realPost','formallyAccepted',
+ 'signoff','responseVerified']);
+const FEISHU_NOTIFY_BRAND=Symbol('fayo-feishu-notify-hub-chain');
+export function isFeishuNotifyHubChain(v){
+ return Boolean(v&&typeof v==='object'&&v[FEISHU_NOTIFY_BRAND]===true
+  &&typeof v.enqueue==='function'
+  &&typeof v.attemptDispatch==='function'
+  &&typeof v.list==='function'&&typeof v.status==='function'
+  &&typeof v.channelStatus==='function');}
+const feishuAnnotate=(r)=>Object.freeze({...r,
+ route:'feishu-notify-not-sent',hubRegistered:true,
+ delivery:Object.freeze({state:'not_sent'}),
+ ...(r&&typeof r==='object'&&r.receipt&&typeof r.receipt==='object'
+  ?{receipt:Object.freeze({...r.receipt,state:'not_sent',
+     at:null,sentAt:null,receiptAt:null,messageId:null,
+     gatewayCode:null,gatewayAccepted:false,deviceConfirmed:false,
+     attempts:0,networkAttempts:0,countsAsReal:false})}:{}),
+ countsAsReal:false,realPost:false,signoffDelta:0});
+export function createFeishuNotifyHubChain(opts={}){
+ if(!opts||typeof opts!=='object'||Array.isArray(opts))
+  throw new Error('feishu-notify-opts-not-object');
+ for(const k of FEISHU_NOTIFY_CLAIMS)
+  if(ownClaimValue(opts,k).present)
+   throw new Error(`feishu-notify-real-claim-not-allowed:${k}`);
+ const picked={};
+ for(const k of ['storage','storageKey','maxEntries','nowFn']){
+  const c=ownClaimValue(opts,k);
+  if(c.accessor)throw new Error(`feishu-notify-opts-accessor:${k}`);
+  if(c.present)picked[k]=c.value;}
+ const prefClaim=ownClaimValue(opts,'preferences');
+ if(prefClaim.accessor)
+  throw new Error('feishu-notify-opts-accessor:preferences');
+ if(prefClaim.present){
+  const p=prefClaim.value;
+  if(!p||typeof p!=='object'||Array.isArray(p))
+   throw new Error('feishu-notify-preferences-not-object');
+  for(const k of Object.keys(p))
+   if(k!=='mutedCardTypes'&&k!=='minSeverity')
+    throw new Error(`feishu-notify-preference-not-allowed:${k}`);
+  const muted=ownClaimValue(p,'mutedCardTypes');
+  const floor=ownClaimValue(p,'minSeverity');
+  if(muted.accessor||floor.accessor)
+   throw new Error('feishu-notify-preference-accessor');
+  picked.preferences={
+   ...(muted.present?{mutedCardTypes:Array.isArray(muted.value)
+     ?muted.value.filter((x)=>typeof x==='string'):[]}:{}),
+   ...(floor.present&&['info','warning','high'].includes(floor.value)
+     ?{minSeverity:floor.value}:{})};}
+ const chain=distill14FeishuNotify.createFeishuNotifyChain(picked);
+ const out={
+  enqueue:(input)=>feishuAnnotate(chain.enqueue(input)),
+  attemptDispatch:(o)=>Object.freeze({...chain.attemptDispatch(o),
+   route:'feishu-notify-not-sent',hubRegistered:true,
+   state:'not_sent',sent:0,networkAttempts:0,countsAsReal:false,
+   realPost:false,signoffDelta:0}),
+  list:()=>Object.freeze(chain.list().map(feishuAnnotate)),
+  status:()=>Object.freeze({...chain.status(),
+   route:'feishu-notify-not-sent',hubRegistered:true,sent:0,
+   countsAsReal:false,realPost:false,signoffDelta:0}),
+  channelStatus:(config)=>Object.freeze({
+   ...chain.channelStatus(config),configured:false,
+   state:'pending-owner-configuration',countsAsReal:false,
+   realPost:false,signoffDelta:0})};
+ Object.defineProperty(out,FEISHU_NOTIFY_BRAND,{value:true});
+ return Object.freeze(out);}

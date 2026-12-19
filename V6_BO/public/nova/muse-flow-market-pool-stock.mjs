@@ -48,8 +48,9 @@ export function createFlowArchive() {
 export function runMarketPoolStockFlow(input) {
   // batch84:null/非对象/数组入参归一为空对象,全步 undecided 不抛错
   const src = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
+  // 05中央裁决:role 缺失=unknown 不冒充 view(poolBoard 仅 edit 判 forbidden,行为不变)
   let {
-    market = null, poolPayload = {}, role = 'view', code = null, day = null,
+    market = null, poolPayload = {}, role = 'unknown', code = null, day = null,
     klineRows = [], klineCode = null, klinePeriod = 'day',
     analyzePayload = null, analyzeCode = null,
     strategy36Payload = null, strategy36Code = null, strategy36Date = null,
@@ -162,8 +163,14 @@ export function runMarketPoolStockFlow(input) {
     ? strategy36View(strategy36Payload,
         { code, date: strategy36Date || (dayOk(day) ? day : undefined) })
     : null;
+  // 模块14: ready 须恰36、id唯一、目录36且与评估一致、身份齐全；
+  // matched 旧状态计入 counts 展示但不冒充研究候选/正式命中。
+  const ruleIds = (rules36?.evaluations || []).map(e => String(e.id ?? e.name ?? ''));
+  const catalogIds = (rules36?.catalog || []).map(e => String(e.id ?? e.name ?? ''));
   const rulesReady = rules36?.state === 'ready' &&
-    (rules36.counts?.total ?? 0) >= 36;
+    rules36.counts?.total === 36 && rules36.catalogCount === 36 &&
+    rules36.code === code && !!rules36.tradeDate &&
+    new Set(ruleIds).size === 36 && ruleIds.every(id => id && catalogIds.includes(id));
   steps.push({ step: 'rules36', state: rulesReady ? 'ready' : 'undecided',
     viewState: rules36?.state ?? null,
     counts: rules36?.counts ?? null,

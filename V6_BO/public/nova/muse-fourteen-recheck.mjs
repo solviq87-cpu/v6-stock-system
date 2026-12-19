@@ -60,9 +60,11 @@ export function recheckFourteen(payload, expect = {}) {
 
   const issues = [];
   const structural = [];
-  const payloadCode = r.code ?? payload.code ?? null;
-  if (payloadCode == null) structural.push('code-missing');
-  else if (String(payloadCode) !== code) structural.push('code-mismatch');
+  // 模块14: 顶层与 review 任一异股即串股，不能只认 review.code。
+  if (r.code == null && payload.code == null) structural.push('code-missing');
+  if ((r.code != null && String(r.code) !== code) ||
+      (payload.code != null && String(payload.code) !== code))
+    structural.push('code-mismatch');
   if (!dateOk(r.tradeDate)) structural.push('tradeDate-invalid');
   else if (expect.date && !dateOk(String(expect.date).slice(0, 10)))
     structural.push('expect-date-invalid'); // batch78: 期望日垃圾不冒充 mismatch
@@ -114,7 +116,9 @@ export function recheckFourteen(payload, expect = {}) {
     if (at == null) { itemIssues.push('at-missing'); recomputed = 'unknown'; }
     else if (dateOk(r.tradeDate)) {
       const day = shanghaiDay(at);
-      if (!day) itemIssues.push('at-unparseable-or-no-timezone');
+      // 04形态策略: 时点不可解析/无时区与无时点同口径降 unknown,
+      // 此前只留痕仍判 hit/miss,未知新旧的证据冒充可判。
+      if (!day) { itemIssues.push('at-unparseable-or-no-timezone'); recomputed = 'unknown'; }
       else if (day > r.tradeDate) { itemIssues.push('at-after-tradeDate-lookahead'); recomputed = 'unknown'; }
       else if (day < r.tradeDate) { itemIssues.push('at-before-tradeDate-stale'); recomputed = 'unknown'; }
     }

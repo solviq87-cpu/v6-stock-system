@@ -17,6 +17,14 @@ const isPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v) &&
 const cleanSignal = (v) => nonEmptyStr(v) ||
   (isPlain(v) && Object.keys(v).length > 0 &&
    !payloadRejection(v) && !simulatedMarker(v));
+// R14 logLines 行内 at 为 epoch ms 业务时点（规格 dateOrder
+// startedAt<=lastLineAt 同口径），非信封日期字段；仅行形
+// {at:有限数,text:字符串} 且无其他键才豁免，行内拒绝/模拟
+// 标记不连带放行。
+const cleanLogLines = (v) => Array.isArray(v) && v.length > 0 &&
+  v.every((l) => isPlain(l) &&
+    Object.keys(l).every((k) => k === 'at' || k === 'text') &&
+    finNum(l.at) && typeof l.text === 'string');
 // 可选声称字段：null/undefined 视为未声称（与各 check 的 fin 守卫一致）。
 const optional = (fn) => (v) => v == null || fn(v);
 
@@ -39,6 +47,10 @@ export const COLLISION_EXEMPT_71 = Object.freeze({
   FN008: { marketFrozen: bool },
   C04: { frozenSignal: cleanSignal },
   C40: { outcome: enumOf(['evidence', 'no-evidence', 'timeout', 'error']) },
+  // C26 mode 为规格枚举（stateIn），read-archive 含 archive 词
+  // 被强来源词表误判模拟；值域外不豁免。
+  C26: { mode: enumOf(['read-archive', 'capture', 'import']) },
+  R14: { logLines: cleanLogLines },
   // EXTRA/CUSTOM 语义（semanticHandlerFor 路径）
   SYS24: {
     status: enumOf(['pending', 'sent', 'delivered', 'read', 'failed', 'expired', 'unknown']),
