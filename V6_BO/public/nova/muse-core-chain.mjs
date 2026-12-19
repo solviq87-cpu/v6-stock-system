@@ -13,6 +13,7 @@ import {fetchSinaFundFlow} from './muse-fund-flow.mjs';
 import {fetchSinaIndustryBoards} from './muse-sector-board.mjs';
 import {fetchSinaIndexes} from './muse-index-quote.mjs';
 import {fetchTencentDailyBars} from './muse-daily-bars.mjs';
+import {fetchSinaFundamentals} from './muse-fundamentals.mjs';
 
 const INPUTS = [
   'patterns', 'fourteen', 'rules36', 'pools', 'bars', 'ledgerA', 'ledgerB',
@@ -396,7 +397,8 @@ export async function runCoreChain({
   fundFetchImpl,
   sectorFetchImpl,
   indexFetchImpl,
-  barsFetchImpl
+  barsFetchImpl,
+  fundamentalsFetchImpl
 }) {
   const values = {
     patterns, fourteen, rules36, pools, bars, ledgerA, ledgerB, positions,
@@ -486,6 +488,15 @@ export async function runCoreChain({
         wired = [...(wired || []), `index:${staleIndex.indexes.map(i=>`${i.name}${i.changePct>=0?'+':''}${i.changePct.toFixed(2)}%`).join('/')}(新浪原生,${staleIndex.date}不进信号)`];
       else missingInputs.push('index');
     } else missingInputs.push('index');
+    // 第二十九轮：财务关键指标随 stale 暴露供核对（发布日须不晚于
+    // 行情日，裁决仍 blocked）
+    let staleFundamentals = null;
+    if (fundamentalsFetchImpl && raw?.date) {
+      staleFundamentals = await fetchSinaFundamentals(key, {fetchImpl: fundamentalsFetchImpl, asOfDate: raw.date});
+      if (staleFundamentals.status === 'ok' && staleFundamentals.code === code)
+        wired = [...(wired || []), `fundamentals:${staleFundamentals.periodEnd}报告EPS${staleFundamentals.metrics.epsBasicYuan.value}元/ROE${staleFundamentals.metrics.roeWeightedPct.value}%/归母净利同比${staleFundamentals.metrics.netProfitParentYuan.yoy==null?'缺失':(staleFundamentals.metrics.netProfitParentYuan.yoy*100).toFixed(2)+'%'}(新浪厂商计算,${staleFundamentals.publishDate}发布${staleFundamentals.audit ?? ''},stale不进信号)`];
+      else missingInputs.push('fundamentals');
+    } else missingInputs.push('fundamentals');
     const status = raw?.status || 'missing';
     const result = {
       status,
@@ -500,6 +511,7 @@ export async function runCoreChain({
       sector: staleSector,
       index: staleIndex,
       dailyBars,
+      fundamentals: staleFundamentals,
       crossCheck: staleCross,
       quote: raw,
       missingInputs,
@@ -561,6 +573,16 @@ export async function runCoreChain({
       wired = [...(wired || []), `index:${index.indexes.map(i=>`${i.name}${i.changePct>=0?'+':''}${i.changePct.toFixed(2)}%`).join('/')}(新浪原生)`];
     else missingInputs.push('index');
   } else missingInputs.push('index');
+  // 第二十九轮：个股财务关键指标接新浪 gjzb 最新报告（此前零真实
+  // 来源）。厂商计算口径，发布日不晚于行情日才进 pipeline 证据，
+  // 不升级裁决；stale（发布超200天）如实缺失不冒充最新。
+  let fundamentals = null;
+  if (fundamentalsFetchImpl) {
+    fundamentals = await fetchSinaFundamentals(key, {fetchImpl: fundamentalsFetchImpl, asOfDate: raw.date});
+    if (fundamentals.status === 'ok' && fundamentals.code === code)
+      wired = [...(wired || []), `fundamentals:${fundamentals.periodEnd}报告EPS${fundamentals.metrics.epsBasicYuan.value}元/ROE${fundamentals.metrics.roeWeightedPct.value}%/营收同比${fundamentals.metrics.revenueYuan.yoy==null?'缺失':(fundamentals.metrics.revenueYuan.yoy*100).toFixed(2)+'%'}/归母净利同比${fundamentals.metrics.netProfitParentYuan.yoy==null?'缺失':(fundamentals.metrics.netProfitParentYuan.yoy*100).toFixed(2)+'%'}(新浪厂商计算,${fundamentals.publishDate}发布${fundamentals.audit ?? ''})`];
+    else missingInputs.push('fundamentals');
+  } else missingInputs.push('fundamentals');
   const at = Date.parse(`${raw.date}T${raw.time}+08:00`);
   const quotes = [{
     code,
@@ -616,7 +638,8 @@ export async function runCoreChain({
     drawdownThresholdPct: riskLimits?.drawdownThresholdPct ?? undefined,
     fundFlowNative: fundFlow?.status === 'ok' ? fundFlow : null,
     sectorNative: sector?.status === 'ok' ? sector : null,
-    indexNative: index?.status === 'ok' ? index : null
+    indexNative: index?.status === 'ok' ? index : null,
+    fundamentalsNative: fundamentals?.status === 'ok' ? fundamentals : null
   });
   const age = now - at;
   const result = {
@@ -641,6 +664,7 @@ export async function runCoreChain({
     sector,
     index,
     dailyBars,
+    fundamentals,
     series: series ?? null,
     crossCheck,
     singleSource: !crossCheck.verified,

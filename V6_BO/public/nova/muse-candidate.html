@@ -680,6 +680,7 @@ $('btnCoreChain').onclick = async () => {
       seriesFetchImpl: (u, o) => fetch(u, o), fundFetchImpl: (u, o) => fetch(u, o),
       sectorFetchImpl: (u, o) => fetch(u, o), indexFetchImpl: (u, o) => fetch(u, o),
       barsFetchImpl: (u, o) => fetch(u, o),
+      fundamentalsFetchImpl: (u, o) => fetch(u, o),
       wired: derived.wired });
     out.textContent = r.summary;
   } catch (e) { out.textContent = '核心链失败：' + errText(e); }

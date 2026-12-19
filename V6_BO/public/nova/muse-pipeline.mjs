@@ -91,7 +91,7 @@ export function runPipeline(input={},opts={}){
   const simulated=provenance==='simulated'||simulatedMarker({q:input?.quotes,e:[input?.patterns,input?.fourteen,input?.rules36],p:input?.pools,l:[input?.ledgerA,input?.ledgerB],r:input?.radar,b:input?.bars,pos:input?.positions,acct:input?.account,book:input?.book,trades:input?.trades,series:input?.series,primary:input?.primary,backup:input?.backup,order:input?.order,
     // batch26a H2：response/market/pool/sourcesMeta 模拟同样上限 candidate-simulated
     resp:input?.response,mkt:input?.market,pool:input?.pool,srcMeta:input?.sourcesMeta,
-    ntf:input?.notify,revEv:input?.reviewEvidence,revFeat:input?.reviewFeatures,sector:input?.sectorNative});
+    ntf:input?.notify,revEv:input?.reviewEvidence,revFeat:input?.reviewFeatures,sector:input?.sectorNative,fundamentals:input?.fundamentalsNative});
 
   // ---- 0 入口守卫：输入/权限/跨日/时段/回包身份 ----
   {
@@ -197,6 +197,15 @@ export function runPipeline(input={},opts={}){
         ?{date:ix.date,indexes:ix.indexes.map(i=>({key:i.key,name:i.name,price:i.price,changePct:i.changePct,time:i.time})),kind:'native',source:ix.source}:null;
       if(ix&&!indexNative)reasons.push('index-native-mismatch:大盘指数证据形状/日期/来源不符已隔离');
       if(indexNative)trace.push('sina-index:indexNative');
+      // 第二十九轮：财务关键指标原生证据（新浪 gjzb 最新报告，厂商
+      // 计算）。只认 vendor-calculated+sina-finance-gjzb+本股+发布日
+      // 不晚于 targetDay+核心指标齐全，异股/未来发布/异源隔离，
+      // 只作基本面证据不升级裁决。
+      const fm=input.fundamentalsNative;
+      const fundamentalsNative=(fm&&fm.status==='ok'&&fm.kind==='vendor-calculated'&&fm.source==='sina-finance-gjzb'&&fm.code===code&&typeof fm.publishDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(fm.publishDate)&&fm.publishDate<=(input.targetDay??fm.publishDate)&&typeof fm.periodEnd==='string'&&fm.periodEnd<fm.publishDate&&fin(fm.metrics?.epsBasicYuan?.value)&&fin(fm.metrics?.roeWeightedPct?.value)&&fin(fm.metrics?.revenueYuan?.value)&&fin(fm.metrics?.netProfitParentYuan?.value))
+        ?{periodEnd:fm.periodEnd,publishDate:fm.publishDate,audit:fm.audit??null,metrics:fm.metrics,checks:fm.checks??null,kind:'vendor-calculated',source:fm.source,code:fm.code}:null;
+      if(fm&&!fundamentalsNative)reasons.push('fundamentals-native-mismatch:财务指标证据形状/日期/来源不符已隔离');
+      if(fundamentalsNative)trace.push('sina-finance-gjzb:fundamentalsNative');
       trace.push('takeover-03:mainFundFlow');
       const book=input.book?orderBook(input.book,now):null;
       if(book)trace.push('takeover-03:orderBook');
@@ -210,7 +219,7 @@ export function runPipeline(input={},opts={}){
       if(fused.kind==='estimated'&&(!simulated||fused.kindEstimated))reasons.push('quote-estimated:估算价不作原生信号依据');
       const hard=reasons.some(r=>r.startsWith('quote-missing')||r.startsWith('quote-stale')||r.includes('cross-stock'));
       stages.market=stage('market',hard?'blocked':(reasons.length?'degraded':'ok'),reasons,
-        {fused,newestAt,fresh,state,speed,fund,fundNative,sectorNative,indexNative,book,primaryPick,screened,droppedRejectedQuotes},trace);
+        {fused,newestAt,fresh,state,speed,fund,fundNative,sectorNative,indexNative,fundamentalsNative,book,primaryPick,screened,droppedRejectedQuotes},trace);
     }
     traceAll.push(...stages.market.trace);
   }

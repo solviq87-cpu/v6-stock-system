@@ -569,3 +569,70 @@ test('daily: 无注入missing不假执行,核心链bars缺失才取且末收核�
   assert.ok(r2.wired.some(w=>w.startsWith('bars:1根日线(腾讯未复权')));
   assert.notEqual(r2.status,'candidate');
 });
+
+// 第二十九轮：个股财务关键指标新浪 gjzb 最新报告（此前零真实来源）
+import {parseSinaFundamentals,fetchSinaFundamentals} from '../public/nova/muse-fundamentals.mjs';
+const finPayload=(over={})=>{const items=[
+  ['EPSBASIC','1.170000',-0.08594],['NAPS','22.799375',0.01978],
+  ['ROEWEIGHTED','5.200000',-0.08289],['ASSLIABRT','91.905653',0.00443],
+  ['SGPMARGIN','33.516972',0.05045],['BIZINCO','138133000000.000000',0.04425],
+  ['NETPARECOMPPROF','40572000000.000000',0.04516],['NPCUT','40679000000.000000',0.04573],
+  ['MANANETR','268604000000.000000',0.62322],['TAGRT','4.424705',1.35354],
+  ['NPGRT','4.515829',-0.55767],['ROA',null,''],
+  ['EPSBASIC','1.170000',-0.08594]]; // 重复组同值（实测形状）
+  return {result:{status:{code:0},data:{report_count:'109',
+    report_date:[{date_value:'20260930',date_description:'2026三季报',date_type:3}],
+    report_list:{'20260930':{rType:'合并期末',rCurrency:'CNY',is_audit:'未审计',
+      publish_date:'20261031',data:items.map(([f,v,t])=>({item_field:f,item_value:v,item_tongbi:t}))}}}}};};
+test('fundamentals: 真实形状解析+同比复算+发布超200天stale',()=>{
+  const r=parseSinaFundamentals(finPayload(),'sh600000','2026-12-19');
+  assert.equal(r.status,'ok');assert.equal(r.periodEnd,'2026-09-30');
+  assert.equal(r.publishDate,'2026-10-31');assert.equal(r.audit,'未审计');
+  assert.equal(r.metrics.epsBasicYuan.value,1.17);
+  assert.equal(r.metrics.netProfitParentYuan.value,40572000000);
+  assert.deepEqual(r.checks,{npGrowthOk:true,revGrowthOk:true});
+  assert.equal(r.kind,'vendor-calculated');
+  assert.equal(parseSinaFundamentals(finPayload(),'sh600000','2027-06-01').status,'stale');
+  assert.equal(parseSinaFundamentals({result:{status:{code:0},data:null}},'sh999999','2026-12-19').status,'missing');
+});
+test('fundamentals: 未来发布/重复异值/增速错位/科学计数/非季末整组invalid',()=>{
+  assert.equal(parseSinaFundamentals(finPayload(),'sh600000','2026-10-01').status,'invalid');
+  const dup=finPayload();dup.result.data.report_list['20260930'].data.push(
+    {item_field:'EPSBASIC',item_value:'9.99',item_tongbi:0});
+  assert.equal(parseSinaFundamentals(dup,'sh600000','2026-12-19').status,'invalid');
+  const bad=finPayload();bad.result.data.report_list['20260930'].data
+    .find(i=>i.item_field==='NPGRT').item_value='99.0';
+  assert.equal(parseSinaFundamentals(bad,'sh600000','2026-12-19').status,'invalid');
+  const sci=finPayload();sci.result.data.report_list['20260930'].data[0].item_value='1.17e0';
+  assert.equal(parseSinaFundamentals(sci,'sh600000','2026-12-19').status,'invalid');
+  const q=finPayload();q.result.data.report_date[0].date_value='20261031';
+  q.result.data.report_list={'20261031':q.result.data.report_list['20260930']};
+  assert.equal(parseSinaFundamentals(q,'sh600000','2026-12-19').status,'invalid');
+  // 红方: 模拟标记/增速无同比/EPS净利异号整组invalid,旧报告近期发布判stale
+  const sim=finPayload();sim.simulated=true;
+  assert.equal(parseSinaFundamentals(sim,'sh600000','2026-12-19').status,'invalid');
+  const ny=finPayload();ny.result.data.report_list['20260930'].data
+    .find(i=>i.item_field==='BIZINCO').item_tongbi='';
+  assert.equal(parseSinaFundamentals(ny,'sh600000','2026-12-19').status,'invalid');
+  const sg=finPayload();sg.result.data.report_list['20260930'].data
+    .filter(i=>i.item_field==='EPSBASIC').forEach(i=>i.item_value='-1.170000');
+  assert.equal(parseSinaFundamentals(sg,'sh600000','2026-12-19').status,'invalid');
+  const old=finPayload();old.result.data.report_date[0].date_value='20201231';
+  old.result.data.report_list={'20201231':old.result.data.report_list['20260930']};
+  old.result.data.report_list['20201231'].publish_date='20261218';
+  assert.equal(parseSinaFundamentals(old,'sh600000','2026-12-19').status,'stale');
+});
+test('fundamentals: 无注入missing不假执行,核心链接入wired且pipeline证据,stale暴露不进信号',async()=>{
+  assert.equal((await fetchSinaFundamentals('sh600000',{})).status,'missing');
+  const ff=async()=>({ok:true,text:async()=>JSON.stringify(finPayload())});
+  const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),fundamentalsFetchImpl:ff});
+  assert.equal(r.fundamentals.status,'ok');assert.ok(!r.missingInputs.includes('fundamentals'));
+  assert.ok(r.wired.some(w=>w.startsWith('fundamentals:2026-09-30报告EPS1.17元/ROE5.2%')));
+  assert.equal(r.stages.market.detail.fundamentalsNative.publishDate,'2026-10-31');
+  assert.notEqual(r.status,'candidate'); // 财务证据不升级裁决
+  const r2=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-18','15:00:00')),fundamentalsFetchImpl:ff});
+  assert.equal(r2.status,'stale');assert.equal(r2.fundamentals.status,'ok');
+  assert.ok(r2.wired.some(w=>w.includes('stale不进信号')));
+  const r3=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55'))});
+  assert.ok(r3.missingInputs.includes('fundamentals'));
+});
