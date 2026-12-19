@@ -18,7 +18,7 @@ test('第十批:无证据卡空对象missing,嵌套空empty,empty矛盾invalid',
  assert.equal(validateNoEvidenceCard('C20',{empty:false,items:[null]},{role:'view'}).status,'invalid');
  assert.equal(validateNoEvidenceCard('C20',{items:[{x:1}]},{role:'view'}).status,'partial');});
 const bar={date:'2026-12-18',open:10,high:11,low:9,close:10.5,volume:100};
-const chain=(basis,marketDate='2026-12-18')=>createCandidateChain({expectedDate:'2026-12-18',fetchers:{
+const chain=(basis,marketDate='2026-12-18')=>createCandidateChain({role:'view',expectedDate:'2026-12-18',fetchers:{
  market:async()=>({date:marketDate,summary:'m'}),pool:async()=>({date:'2026-12-18',poolId:'p',members:[{code:'600000'}]}),
  stock:async()=>({code:'600000',bars:[bar]}),evidence:async()=>({code:'600000',bars:[bar],basis})}}).run({poolId:'p',code:'600000'});
 test('第十批:中文否定依据/裸数字不冒充证据,日期垃圾后缀invalid',async()=>{
@@ -46,7 +46,7 @@ test('第十批红方独立:F1顶层聚合/F2拒绝换名/F3脱敏形态',async(
 test('第十批红方独立:H4矛盾字段/H5否定items/H8跨步矛盾',async()=>{
  assert.equal(validateNoEvidenceCard('C20',{items:['无证据']},{role:'view'}).status,'empty');
  assert.equal(validateNoEvidenceCard('C20',{items:[{status:'locked'}]},{role:'view'}).status,'empty');
- const mk=patch=>createCandidateChain({expectedDate:'2026-12-18',fetchers:{
+ const mk=patch=>createCandidateChain({role:'view',expectedDate:'2026-12-18',fetchers:{
   market:async()=>({date:'2026-12-18',summary:'m',status:'locked',success:false}),
   pool:async()=>({date:'2026-12-18',poolId:'p',members:[{code:'600000'}]}),
   stock:async()=>({code:'600000',bars:[bar]}),

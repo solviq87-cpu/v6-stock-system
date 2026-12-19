@@ -97,10 +97,13 @@ test('B-H2 gate 全信封校验 + 非枚举/Symbol 直探 + handler 内置 gate'
   assert.equal(dispatchBinding(b.id, { revision: -1 }).state, 'rejected');
 });
 
-test('B-H3 boards/shell 角色：默认 view、edit-only forbidden、未知路由不建板块', () => {
+test('B-H3 boards/shell 角色：默认 unknown、显式 view、edit-only forbidden、未知路由不建板块', () => {
   const payload = { '/api/decision-center/pick-review': { rows: [{ code: '000586' }] },
     '/api/auction-log': { rows: [{ code: '600000' }] } };
-  const view = reviewBoard(payload);
+  // 05: 缺省统一 unknown，连 view 可读路由也 forbidden 不透行。
+  assert.equal(reviewBoard(payload)
+    .find((x) => x.key === 'auction-log').state, 'forbidden');
+  const view = reviewBoard(payload, 'view');
   assert.equal(view.find((x) => x.key === 'pick-review').state, 'forbidden');
   assert.equal(view.find((x) => x.key === 'pick-review').rows.length, 0);
   assert.equal(view.find((x) => x.key === 'auction-log').rows.length, 1);
@@ -109,15 +112,18 @@ test('B-H3 boards/shell 角色：默认 view、edit-only forbidden、未知路�
   assert.equal(reviewBoard(payload, 'unknown')
     .find((x) => x.key === 'auction-log').state, 'forbidden');
   const sec = sectorBoard({ '/api/research/public-sectors':
-    { rows: [{ code: '600000', role: '龙头' }] } });
+    { rows: [{ code: '600000', role: '龙头' }] } }, 'view');
   assert.equal(sec.boards.some((x) => x.key === 'sector-capture-relations'), false);
   assert.equal(sec.boards.find((x) => x.key === 'public-sectors').state, 'forbidden');
   assert.equal(sec.roleGroups['龙头'].length, 0);
   assert.ok(learningBoard({ '/api/learn-status': { rows: [{ x: 1 }] } })
     .every((x) => x.state === 'forbidden' && x.rows.length === 0));
   const ev = evidenceBoard({ '/api/v6/matches':
-    { rows: [{ code: '000001', pattern: 'N字反转' }] } });
-  assert.equal(ev.conditions.state, 'forbidden');
+    { rows: [{ code: '000001', pattern: 'N字反转' }] } }, 'view');
+  // 模块14：十四条件只认 /api/analyze（view 可读），无回包如实 missing；
+  // 36规则走 strategy36 edit-only，view 仍 forbidden。
+  assert.equal(ev.conditions.state, 'missing');
+  assert.equal(ev.rules.state, 'forbidden');
   assert.equal(ev.patterns[0].rows.length, 1);
   assert.equal(evidenceBoard({}, 'unknown').patterns[0].state, 'forbidden');
 });

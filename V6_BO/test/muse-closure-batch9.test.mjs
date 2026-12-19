@@ -15,7 +15,7 @@ test('新浪高低零/量额零与现价矛盾invalid',()=>{const p=Array(33).fi
   p[4]='11';p[5]='9';p[8]='0';p[9]='0';
   assert.equal(parseSinaQuote(`hq_str_sh600000="${p.join(',')}";`,'2026-12-18').sh600000.status,'invalid');});
 const bar={date:'2026-12-18',open:10,high:11,low:9,close:10,volume:100};
-const chain=(bars,basis,expectedDate='2026-12-18')=>createCandidateChain({expectedDate,fetchers:{simulated:true,
+const chain=(bars,basis,expectedDate='2026-12-18')=>createCandidateChain({role:'view',expectedDate,fetchers:{simulated:true,
   market:async()=>({date:expectedDate,summary:'m'}),pool:async({poolId})=>({date:expectedDate,poolId,members:[{code:'600000'}]}),
   stock:async()=>({code:'600000',bars}),evidence:async()=>({code:'600000',bars:[bar],basis})}});
 test('依据未判定/仅close K线/非法expectedDate不走通',async()=>{

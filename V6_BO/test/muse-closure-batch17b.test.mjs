@@ -355,17 +355,19 @@ test('中风险 atomic claim：未来毒化/gen 耗尽回收/ttl 界/renew 推�
 });
 
 test('中风险 late settle 代次守卫不覆盖更新记录', async () => {
-  const { session, ex } = setup({ ttlMs: 200, applyTimeoutMs: 30 });
+  // 中央集成:时序窗口放大防负载 flaky(ttl200/sleep150 在并行
+  // 全量下 r2 记录先过期致 replayed 丢失);语义不变。
+  const { session, ex } = setup({ ttlMs: 900, applyTimeoutMs: 30 });
   let n = 0;
   const base = { session, ...watch, idempotencyKey: 'key-late-001' };
   const r1 = await ex.execute({ ...base,
-    apply: async () => { n++; await sleep(350); return { ok: true }; } });
+    apply: async () => { n++; await sleep(1200); return { ok: true }; } });
   assert.equal(r1.state, 'error-unknown');
-  await sleep(220); // 首记录过期
+  await sleep(950); // 首记录过期
   const r2 = await ex.execute({ ...base,
     apply: async () => { n++; return { ok: true }; } });
   assert.equal(r2.state, 'verified');
-  await sleep(150); // 迟到 settle 发生，不得覆盖 r2 记录
+  await sleep(400); // 迟到 settle 发生，不得覆盖 r2 记录
   const r3 = await ex.execute({ ...base,
     apply: async () => { n++; return { ok: true }; } });
   assert.equal(r3.state, 'verified');

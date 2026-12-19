@@ -24,6 +24,7 @@ const EDIT_ONLY_SET = new Set([
   '/api/research/recon-health-readback', // 中央集成4：研究样本回读裁决，edit-only
   '/api/paper/ledger-recon-readback', // 中央集成4：双账回读金额裁决，edit-only
   '/api/research/risk-center', // wave20：风险中心 FN091，edit-only（此前漏登记致四域不可达）
+  '/api/lock/pending-status', '/api/devices', // 116攻坚建议登记：待批准/在线设备敏感，与 lock/devices 同 edit-only，待主工程定版确认
 ]);
 
 // 全部已确认 GET 只读路由（含编辑路由；查看者再按 EDIT_ONLY_ROUTES 过滤）。
@@ -49,6 +50,7 @@ const READ_ONLY_SET = new Set([
   '/api/lock/pending-list', // 写回读路由：edit-only（上表），不在只读表则回读永远 403
   '/api/research/recon-health-readback', '/api/paper/ledger-recon-readback', // 中央集成4 回读裁决（edit-only，上表）
   '/api/research/risk-center', // wave20 FN091（edit-only，上表）
+  '/api/lock/pending-status', '/api/devices', // 116攻坚 FN072/FN048（edit-only，上表）
 ]);
 
 // 写路由（POST，edit 专属）。其中 lock/pending-approve、lock/revoke、lock/devices 为敏感写，须后台真实身份校验，前端守卫不构成权限。

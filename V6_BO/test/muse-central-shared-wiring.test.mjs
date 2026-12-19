@@ -139,7 +139,8 @@ test('3 backend10 owner10登记 + batch72-only20唯一owner防双判定', () => 
   const be = createP1bBackend10HubBackend({});
   const r02 = dispatchP1bBackend10Isolated('R02', {},
     { backend10: be, ctx: { accountId: 'a1', role: 'view' } });
-  assert.equal(r02.state, 'isolated-ok');
+  // C2b中央验收：空注册表R02降missing不假绿（wave11语义）
+  assert.equal(r02.state, 'missing');
   assert.equal(r02.countsAsReal, false);
   assert.equal(r02.realPost, false);
   // batch72-only20：唯一 owner=batch72，hub 不认领、不双跑
@@ -186,7 +187,10 @@ test('5 core-bridge真进candidate核心链调用，multitimeframe在core-chain'
   assert.equal(SOURCE_BRIDGE_WIRING.candidateRoutedCoreChain, true);
   assert.equal(SOURCE_BRIDGE_WIRING.multiTimeframeInCoreChain, true);
   assert.match(html, /runRoutedCoreChain\(\{ code, market,/);
-  assert.match(html, /fetchersByField: \{ quote: \{/);
+  // 06接线有意直传供数单例(健康/熔断/同轮memo共用),不再展开复制;
+  // 断言同步直传形并锁健康源同传,防回退绕健康记账。
+  assert.match(html, /fetchersByField: coreMarketSupply\.fetchersByField\(/);
+  assert.match(html, /healthySourceIds: coreMarketSupply\.dispatchableSourceIds\(\)/);
   assert.match(html, /klineFetchImpl: \(u, o\) => fetch\(u, o\)/);
   assert.match(html, /multiTimeframeCardRows/);
   const coreSrc = readFileSync(new URL(

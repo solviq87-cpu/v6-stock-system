@@ -32,12 +32,20 @@
 //    通过后才调用，本模块不验 OTP、不冒充已验。
 // 6. 结果 acceptance 恒 not-formally-accepted：隔离实现通过不
 //    等于生产权限生效/签收，真实身份真源与写闭环另行验收。
+// 7. 品牌校验（326 wave03）：身份真源/白名单真值/step-up 账本/
+//    权限门面只认对应构造器产物（WeakSet 品牌），鸭子类型伪造
+//    对象（authenticate 自报 edit、lookup 恒放行 view、consume
+//    恒 ok）构造期拒绝；承接报告对未品牌门面不采信 describe
+//    自报。跨模块副本构造的对象亦拒绝（fail-closed），集成须
+//    同模块实例。
 
 import { createHash, createHmac, randomBytes, timingSafeEqual }
   from 'node:crypto';
 import {
   P2B51_TRUTH_SPECS, P2B51_TRUTH_SPEC_BY_ID, P2B_BLOCKED_IDS,
 } from '../public/nova/muse-p2b-permission-guard.mjs';
+import { isServerAuthInstance } from './muse-server-auth.mjs';
+import { isPreauthGateInstance } from './muse-server-preauth.mjs';
 
 export const BACKEND_PERMISSION_IDS = Object.freeze(
   P2B51_TRUTH_SPECS.map(s => s.id));
@@ -45,6 +53,13 @@ export const BACKEND_PERMISSION_SPECS = P2B51_TRUTH_SPECS;
 const ACCEPTANCE = 'not-formally-accepted';
 const ENTRY_KEYS = new Set(['id', 'route', 'method', 'roles', 'stepUp']);
 const ROLE_ORDER = ['view', 'edit'];
+const TRUTH_BRAND = new WeakSet();
+const LEDGER_BRAND = new WeakSet();
+const GATE_BRAND = new WeakSet();
+/** 07后台权限：承接入口只认本模块构造的权限门面，鸭子类型伪造拒绝。 */
+export function isBackendPermissionInstance(value) {
+  return !!value && (typeof value === 'object' || typeof value === 'function') && GATE_BRAND.has(value);
+}
 
 const entryKey = (id, route, method) =>
   `${id}|${route ?? ''}|${method ?? ''}`;
@@ -183,7 +198,7 @@ export function createWhitelistTruth(rawOpts = {}) {
       `${v.missing.length}/${v.expectedCount}），拒绝构造；` +
       '部分表须显式 requireComplete:false 且 finalized 如实为 false');
   const byKey = new Map(v.entriesByKey);
-  return Object.freeze({
+  const truth = Object.freeze({
     version, fingerprint: v.fingerprint, complete: v.complete,
     finalized: v.complete, entryCount: v.entryCount,
     expectedCount: v.expectedCount,
@@ -191,6 +206,8 @@ export function createWhitelistTruth(rawOpts = {}) {
     lookup: (id, route, method) =>
       byKey.get(entryKey(id, route, method)) ?? null,
   });
+  TRUTH_BRAND.add(truth);
+  return truth;
 }
 
 // ---- step-up 账本（隔离实现）----
@@ -219,6 +236,15 @@ export function createMemoryStepUpStore() {
 // 绑定校验：编号须在 51 内（RT095/阻断项不可签票），用途须为
 // 该条 stepUpPurpose 或白名单升级用途 confirm:<id>，路由/方法
 // 须与真值 pair 精确一致（非路由条目两者皆 null）。
+// 绑定单次快照：字段只读一次，校验与落账/比对用同一副本，
+// getter 翻转（校验 FN057、落账 RT095）不产生未校验记录。
+function snapshotBinding(b) {
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return null;
+  try {
+    return { sub: b.sub, sid: b.sid, purpose: b.purpose, id: b.id,
+      route: b.route ?? null, method: b.method ?? null };
+  } catch { return null; }
+}
 function bindingError(b) {
   if (!b || typeof b !== 'object' || Array.isArray(b)) return 'invalid-binding';
   if (!validId(b.sub) || !validId(b.sid)) return 'invalid-binding';
@@ -233,10 +259,7 @@ function bindingError(b) {
   } else if (b.route != null || b.method != null) return 'invalid-binding';
   return null;
 }
-const normBinding = b => ({
-  sub: b.sub, sid: b.sid, purpose: b.purpose, id: b.id,
-  route: b.route ?? null, method: b.method ?? null,
-});
+const normBinding = b => ({ ...b }); // 入参须为 snapshotBinding 副本
 
 export function createStepUpLedger(rawOpts = {}) {
   let { store, recordSecret,
@@ -298,8 +321,10 @@ export function createStepUpLedger(rawOpts = {}) {
   function readRecord(key) {
     let raw;
     try { raw = store.get(key); } catch { return null; }
-    if (raw == null || typeof raw !== 'object' || Array.isArray(raw) ||
-        typeof raw.then === 'function') return null;
+    try {
+      if (raw == null || typeof raw !== 'object' || Array.isArray(raw) ||
+          typeof raw.then === 'function') return null;
+    } catch { return null; } // then 访问器抛错亦恒拒绝不外抛
     let snap;
     try {
       snap = { ticketHash: raw.ticketHash, sub: raw.sub, sid: raw.sid,
@@ -320,7 +345,9 @@ export function createStepUpLedger(rawOpts = {}) {
   }
   function prune() {
     if (typeof store.entries !== 'function') return 0;
-    const cutoff = now() - maxTtlMs; // 过期+保留期后才清，防时钟回拨复活
+    const tNow = now();
+    if (!Number.isFinite(tNow)) return 0; // 时钟故障不清账
+    const cutoff = tNow - maxTtlMs; // 过期+保留期后才清，防时钟回拨复活
     let removed = 0, entries;
     try { entries = store.entries(); } catch { return 0; }
     if (!entries || typeof entries[Symbol.iterator] !== 'function') return 0;
@@ -336,9 +363,14 @@ export function createStepUpLedger(rawOpts = {}) {
     return removed;
   }
 
-  function issue(binding, rawOpts = {}) {
-    const { ttlMs } = rawOpts ?? {};
-    if (bindingError(binding)) return { ok: false, reason: 'invalid-binding' };
+  function issue(rawBinding, rawOpts = {}) {
+    let ttlMs;
+    try { ({ ttlMs } = rawOpts ?? {}); } catch {
+      return { ok: false, reason: 'invalid-ttl' };
+    }
+    const binding = snapshotBinding(rawBinding);
+    if (!binding || bindingError(binding))
+      return { ok: false, reason: 'invalid-binding' };
     const ttl = ttlMs ?? defaultTtlMs;
     if (!Number.isFinite(ttl) || ttl <= 0 || ttl > maxTtlMs)
       return { ok: false, reason: 'invalid-ttl' };
@@ -350,6 +382,7 @@ export function createStepUpLedger(rawOpts = {}) {
     const ticket = randomBytes(32).toString('base64url');
     const ticketHash = createHash('sha256').update(ticket).digest('hex');
     const t = now();
+    if (!Number.isFinite(t)) return { ok: false, reason: 'clock-unavailable' };
     const rec = { ...normBinding(binding), ticketHash,
       issuedAt: t, expiresAt: t + ttl, consumedAt: null };
     rec.mac = macOf(rec);
@@ -367,16 +400,23 @@ export function createStepUpLedger(rawOpts = {}) {
   }
 
   function consume(rawArgs = {}) {
-    const { ticket, ...binding } = rawArgs ?? {};
+    let ticket, binding;
+    try {
+      ticket = rawArgs?.ticket;
+      binding = snapshotBinding(rawArgs);
+    } catch { return { ok: false, reason: 'step-up-denied' }; }
     if (typeof ticket !== 'string' || !TICKET_RE.test(ticket))
       return { ok: false, reason: 'step-up-denied' };
-    if (bindingError(binding)) return { ok: false, reason: 'step-up-denied' };
+    if (!binding || bindingError(binding))
+      return { ok: false, reason: 'step-up-denied' };
     const ticketHash = createHash('sha256').update(ticket).digest('hex');
     const key = `stepup:${ticketHash}`;
     const rec = readRecord(key);
     if (!rec || rec.ticketHash !== ticketHash)
       return { ok: false, reason: 'step-up-denied' };
     const t = now();
+    if (!Number.isFinite(t))
+      return { ok: false, reason: 'step-up-denied' }; // 时钟故障不烧票
     if (rec.consumedAt !== null)
       return { ok: false, reason: 'step-up-replayed' };
     if (t >= rec.expiresAt || t < rec.issuedAt)
@@ -404,7 +444,7 @@ export function createStepUpLedger(rawOpts = {}) {
     return { ok: true, consumedAt: t, expiresAt: rec.expiresAt };
   }
 
-  return Object.freeze({
+  const ledger = Object.freeze({
     issue, consume, prune,
     size: () => storeSize(),
     mode: storeInjected
@@ -412,33 +452,32 @@ export function createStepUpLedger(rawOpts = {}) {
           ? 'persistent-store-atomic' : 'persistent-store-nonatomic')
       : 'memory-isolated',
   });
+  LEDGER_BRAND.add(ledger);
+  return ledger;
 }
 
 // ---- 后端权限门面：身份真源 + 定版白名单 + step-up 账本 ----
 export function createBackendPermission(rawOpts = {}) {
   const { auth, whitelist, stepUpLedger } = rawOpts ?? {};
-  if (!auth || typeof auth.authenticate !== 'function')
-    throw new Error('server-permission: 必须注入 createServerAuth 实例（身份真源）');
+  if (!isServerAuthInstance(auth))
+    throw new Error('server-permission: 必须注入 createServerAuth 实例（身份真源，伪造 authenticate 拒绝）');
   let truth = null;
   if (whitelist != null) {
     if (typeof whitelist === 'object' && 'entries' in whitelist)
       truth = createWhitelistTruth(whitelist);
-    else if (typeof whitelist === 'object' &&
-        typeof whitelist.lookup === 'function' &&
-        typeof whitelist.version === 'string' &&
-        typeof whitelist.fingerprint === 'string')
+    else if (typeof whitelist === 'object' && TRUTH_BRAND.has(whitelist))
       truth = whitelist;
     else
-      throw new Error('server-permission: whitelist 须为 createWhitelistTruth 结果或 {entries,version}');
+      throw new Error('server-permission: whitelist 须为本模块 createWhitelistTruth 结果或 {entries,version}（鸭子类型伪造真值拒绝）');
   }
   let ledger = null, ledgerMode = 'not-configured';
   if (stepUpLedger === undefined) {
     ledger = createStepUpLedger();
     ledgerMode = ledger.mode;
   } else if (stepUpLedger !== null) {
-    if (!stepUpLedger || typeof stepUpLedger.issue !== 'function' ||
-        typeof stepUpLedger.consume !== 'function')
-      throw new Error('server-permission: stepUpLedger 须为 createStepUpLedger 实例（或显式 null 关闭）');
+    if (!stepUpLedger || typeof stepUpLedger !== 'object' ||
+        !LEDGER_BRAND.has(stepUpLedger))
+      throw new Error('server-permission: stepUpLedger 须为本模块 createStepUpLedger 实例（或显式 null 关闭，伪造账本拒绝）');
     ledger = stepUpLedger;
     ledgerMode = stepUpLedger.mode ?? 'injected';
   }
@@ -486,7 +525,7 @@ export function createBackendPermission(rawOpts = {}) {
     if (!truth)
       return { deny: deny(501, 'whitelist-not-finalized', { id }) };
     const entry = truth.lookup(id, normRoute, normMethod);
-    if (!entry)
+    if (!entry || !Array.isArray(entry.roles))
       return { deny: deny(403, 'whitelist-entry-missing', { id }) };
     if (!entry.roles.includes(session.role))
       return { deny: deny(403, 'forbidden',
@@ -498,7 +537,9 @@ export function createBackendPermission(rawOpts = {}) {
   }
 
   function authorize(rawArgs = {}) {
-    const { headers, id, route, method, stepUpTicket } = rawArgs ?? {};
+    let headers, id, route, method, stepUpTicket;
+    try { ({ headers, id, route, method, stepUpTicket } = rawArgs ?? {}); }
+    catch { return deny(403, 'invalid-request'); }
     const pre = precheck({ headers, id, route, method });
     if (pre.deny) return pre.deny;
     const base = { id, route: pre.route, method: pre.method,
@@ -532,7 +573,9 @@ export function createBackendPermission(rawOpts = {}) {
 
   /** 可信服务端调用：OTP/确认校验通过后签 step-up 票据（单次）。 */
   function issueStepUp(rawArgs = {}) {
-    const { headers, id, route, method, ttlMs } = rawArgs ?? {};
+    let headers, id, route, method, ttlMs;
+    try { ({ headers, id, route, method, ttlMs } = rawArgs ?? {}); }
+    catch { return { ok: false, ...deny(403, 'invalid-request') }; }
     const pre = precheck({ headers, id, route, method });
     if (pre.deny) return { ok: false, ...pre.deny };
     if (!pre.stepUpRequired)
@@ -545,7 +588,8 @@ export function createBackendPermission(rawOpts = {}) {
       route: pre.route, method: pre.method }, { ttlMs });
     if (!issued.ok)
       return { ok: false, ...deny(
-        issued.reason === 'store-unavailable' ? 503 : 403,
+        ['store-unavailable', 'clock-unavailable'].includes(issued.reason)
+          ? 503 : 403,
         issued.reason, { id }) };
     return { ok: true, status: 200, ticket: issued.ticket,
       expiresAt: issued.expiresAt, purpose: issued.purpose, id,
@@ -563,7 +607,9 @@ export function createBackendPermission(rawOpts = {}) {
       acceptance: ACCEPTANCE };
   }
 
-  return Object.freeze({ authorize, issueStepUp, describe });
+  const gate = Object.freeze({ authorize, issueStepUp, describe });
+  GATE_BRAND.add(gate);
+  return gate;
 }
 
 // ---- 后端承接核查：51 已接 + 7 内部（中央集成路4，2026-12-19）----
@@ -584,8 +630,11 @@ export function backendAcceptanceReport(rawOpts = {}) {
     whitelistFingerprint: null, stepUpLedgerMode: 'not-configured',
     stepUpIds: P2B51_TRUTH_SPECS.filter(s => s.stepUpRequired)
       .map(s => s.id) };
-  if (!permission || typeof permission.describe !== 'function') {
-    gaps.push('backend-permission-not-configured');
+  if (!permission || typeof permission !== 'object' ||
+      !GATE_BRAND.has(permission)) {
+    // 未品牌门面 describe 属自报，不采信（守卫过≠后端放行）。
+    gaps.push(permission
+      ? 'backend-permission-unbranded' : 'backend-permission-not-configured');
   } else {
     let d = null;
     try { d = permission.describe(); } catch { d = null; }
@@ -602,17 +651,28 @@ export function backendAcceptanceReport(rawOpts = {}) {
         stepUpLedgerMode: d.stepUpLedgerMode ?? 'unknown' };
       if (!contract51.whitelistFinalized)
         gaps.push('whitelist-not-finalized');
+      else if (contract51.whitelistEntryCount !== P2B51_EXPECTED_ENTRY_COUNT ||
+          !/^[0-9a-f]{64}$/.test(contract51.whitelistFingerprint ?? '') ||
+          typeof contract51.whitelistVersion !== 'string' ||
+          !contract51.whitelistVersion)
+        gaps.push('whitelist-describe-inconsistent');
       if (contract51.stepUpLedgerMode === 'memory-isolated')
         gaps.push('stepup-ledger-memory-isolated');
-      if (contract51.stepUpLedgerMode === 'not-configured')
+      else if (contract51.stepUpLedgerMode === 'not-configured')
         gaps.push('stepup-ledger-not-configured');
+      else if (!['persistent-store-atomic',
+          'persistent-store-nonatomic'].includes(
+            contract51.stepUpLedgerMode))
+        gaps.push('stepup-ledger-mode-unknown');
     }
   }
   let preauth7 = { configured: false, ids: [...PREAUTH7_IDS],
     handlersConfigured: [], handlersMissing: [...PREAUTH7_IDS],
     mode: 'not-configured' };
-  if (!preauth || typeof preauth.describe !== 'function') {
-    gaps.push('preauth-gate-not-configured');
+  if (!isPreauthGateInstance(preauth)) {
+    // 07后台权限：伪造 describe 自报 handlers/mode 不采信。
+    gaps.push(preauth
+      ? 'preauth-gate-unbranded' : 'preauth-gate-not-configured');
   } else {
     let d = null;
     try { d = preauth.describe(); } catch { d = null; }
@@ -631,6 +691,9 @@ export function backendAcceptanceReport(rawOpts = {}) {
         gaps.push('preauth-handlers-missing:' + missing.join(','));
       if (preauth7.mode === 'memory-isolated')
         gaps.push('preauth-store-memory-isolated');
+      else if (!['persistent-store-atomic',
+          'persistent-store-nonatomic'].includes(preauth7.mode))
+        gaps.push('preauth-mode-unknown');
     }
   }
   // 定版骨架自核：63 条全拒绝且不含 RT095/阻断 18（结构证据，

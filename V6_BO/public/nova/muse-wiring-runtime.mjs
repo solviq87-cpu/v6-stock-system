@@ -288,7 +288,7 @@ export async function writeReadback(layer,{route,readRoute,body,role,confirm,ver
  timeoutMs=Math.min(timeoutMs,2147483647); // batch25b 防 setTimeout 溢出
  const timed=async(fn,label)=>{const ctrl=new AbortController();let timer=null;
   try{return await Promise.race([Promise.resolve().then(()=>fn(ctrl.signal)),
-   new Promise((_,rej)=>{timer=setTimeout(()=>{ctrl.abort();rej(new Error(label+'-timeout'));},timeoutMs);timer?.unref?.();})]);}
+   new Promise((_,rej)=>{timer=setTimeout(()=>{ctrl.abort();rej(new Error(label+'-timeout'));},timeoutMs);})]);}
   finally{if(timer)clearTimeout(timer);}};
  if(confirm!==true)return{ok:false,state:'unconfirmed'};
  const gate=executorSessionGate({role,session,authority:sessionAuthority,allowUntrusted:allowUntrusted===true||localRoute});

@@ -83,7 +83,8 @@ export function classifyRole(row) {
   return '未分类';
 }
 
-export function boardFromRoutes(defs, payloadByRoute, role = 'view') {
+// 05: 缺省/空角色统一 unknown 默认拒绝，不冒充 view。
+export function boardFromRoutes(defs, payloadByRoute, role = 'unknown') {
   if (!Array.isArray(defs)) return [];
   const effRole = (role && typeof role === 'object') ? role.role : role;
 
@@ -91,9 +92,9 @@ export function boardFromRoutes(defs, payloadByRoute, role = 'view') {
     const item = isObject(def) ? def : {};
     const route = item.route ?? null;
     // batch21 B-H3：未知路由不建板块；edit-only/未知角色不透传行
-    // （forbidden 口径同 poolBoard），默认 role=view。
+    // （forbidden 口径同 poolBoard），默认 role=unknown。
     if (!route || !permissionFor('edit', 'GET', route).allow) return [];
-    if (!permissionFor(effRole ?? 'view', 'GET', route).allow) {
+    if (!permissionFor(effRole ?? 'unknown', 'GET', route).allow) {
       return [{
         key: item.key ?? null, label: item.label ?? null, route,
         state: 'forbidden', stateText: '权限不足（仅编辑，未请求）',
@@ -185,7 +186,7 @@ export function boardFromRoutes(defs, payloadByRoute, role = 'view') {
   });
 }
 
-export function reviewBoard(payloadByRoute, role = 'view') {
+export function reviewBoard(payloadByRoute, role = 'unknown') {
   const defs = [
     {
       key: 'auction-log',
@@ -218,7 +219,7 @@ export function reviewBoard(payloadByRoute, role = 'view') {
   return boardFromRoutes(defs, payloadByRoute, role);
 }
 
-export function sectorBoard(payloadByRoute, role = 'view') {
+export function sectorBoard(payloadByRoute, role = 'unknown') {
   const defs = [
     {
       key: 'decision-sector-context',
@@ -260,7 +261,7 @@ export function sectorBoard(payloadByRoute, role = 'view') {
   return { boards, roleGroups };
 }
 
-export function learningBoard(payloadByRoute, role = 'view') {
+export function learningBoard(payloadByRoute, role = 'unknown') {
   const defs = [
     {
       key: 'learn-status',

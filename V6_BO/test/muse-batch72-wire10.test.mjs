@@ -15,9 +15,10 @@ import {
   C329_BINDINGS
 } from '../public/nova/muse-wiring-runtime.mjs';
 
-test('WIRE10_IDS 恰含 batch71 的 21 个编号', () => {
+test('WIRE10_IDS 恰含 batch71 碰撞表编号(表已扩至23)', () => {
   const expected = Object.keys(COLLISION_EXEMPT_71);
-  assert.equal(WIRE10_IDS.length, 21);
+  assert.equal(WIRE10_IDS.length, expected.length);
+  assert.ok(expected.length >= 21);
   assert.deepEqual([...WIRE10_IDS].sort(), [...expected].sort());
 });
 

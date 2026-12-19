@@ -6,9 +6,12 @@ import {payloadRejection, simulatedMarker} from '../public/nova/muse-wiring-stat
 const today = new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Shanghai'})
   .format(new Date());
 const fp = 'a'.repeat(64);
+// 双账 checkedAt 须精确相等（不同快照 fail-closed）；夹具共用
+// 同一时点，避免两次 Date.now() 跨毫秒的 flaky。
+const checkedAt = Date.now();
 const acct = (over = {}) => {
   const ce = {status: 'reconciled', accountId: 'paper-pool-1', day: today,
-    checkedAt: Date.now(), revision: 3, fingerprint: fp, canTrade: false};
+    checkedAt, revision: 3, fingerprint: fp, canTrade: false};
   return {name: 'pool', accountId: 'paper-pool-1', equity: 100000,
     marketValue: 50000, initial: 100000, totalPnl: 0, totalPct: 0,
     trades: [{id: 't-old', code: '600000', shares: 100, amount: 900}],

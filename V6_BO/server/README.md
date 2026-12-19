@@ -14,6 +14,7 @@
 | `muse-server-permission.mjs` | P2-B51 后端权限真值契约/白名单定版接口/step-up 账本隔离实现（fail-closed，不放 RT095） |
 | `muse-server-preauth.mjs` | P2-B 内部 7 预认证窄入口承接面：限速/一次性用途绑定票据/注入 handler（fail-closed，不扩匿名面） |
 | `muse-server-p2b-entry.mjs` | P2-B58 统一承接入口：预认证 7 登录签服务端会话 + 契约 51 authorize/step-up/业务 handler + session 自查/登出（碰撞路由不猜 id） |
+| `muse-server-entry.mjs` | 116攻坚 C4 统一 server 入口：FN068–071/073–075 预认证路由接 p2b 承接（登录签会话）、FN072/FN048 挂 readHandlers edit 门、其余走 handler；同 auth 实例构造，clientKey 只认宿主供给 |
 
 权限白名单、敏感剥离、写规格均复用 `public/nova/` 既有单一真源
 （`muse-wiring-permissions.mjs` / `muse-wiring-sensitive.mjs` / `muse-wiring-write.mjs`），

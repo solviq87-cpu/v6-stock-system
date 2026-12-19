@@ -29,7 +29,7 @@ test('非法时刻', () => {
   assert.equal(isStrictDateString('2026-12-18'),true);
 });
 test('fetcher超时不pending', async () => {
-  const chain=createCandidateChain({timeoutMs:30,expectedDate:'2026-12-18',
+  const chain=createCandidateChain({role:'view',timeoutMs:30,expectedDate:'2026-12-18',
     fetchers:{market:()=>new Promise(()=>{})}});
   const r=await chain.run({poolId:'p',code:'600000'});
   assert.equal(r.status,'timeout'); assert.equal(r.at,'market');

@@ -91,3 +91,18 @@ test('strip 不改原 payload；登记表只含值域明确条目', () => {
   assert.equal(COLLISION_EXEMPT_71.C30.failed, undefined);
   assert.equal(COLLISION_EXEMPT_71.POOL01, undefined);
 });
+
+test('门禁组：C26 mode枚举/R14 logLines行时点窄豁免，脏行不放行', () => {
+  assert.equal(gate71('C26', { mode: 'read-archive' }).ok, true);
+  assert.equal(gate71('C26', { mode: 'capture' }).ok, true);
+  assert.equal(gate71('C26', { mode: 'simulated' }).ok, false);
+  assert.equal(gate71('C26', { mode: 'archive' }).ok, false);
+  assert.equal(gate71('R14', { logLines: [{ at: 1, text: 'x' }] }).ok, true);
+  assert.equal(gate71('R14',
+    { logLines: [{ at: 1, text: 'x', simulated: true }] }).ok, false);
+  assert.equal(gate71('R14',
+    { logLines: [{ at: 'x', text: 'x' }] }).ok, false);
+  assert.deepEqual(
+    stripValidatedCollisions('R14', { logLines: [] }).invalid,
+    ['logLines']);
+});

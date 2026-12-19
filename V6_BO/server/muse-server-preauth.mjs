@@ -82,6 +82,12 @@ const validId = v => typeof v === 'string' && v.length >= 1 &&
   v.length <= 128 && !/[\s\x00-\x1f\x7f]/.test(v);
 const TICKET_RE = /^[A-Za-z0-9_-]{43}$/; // 32 字节 base64url
 
+const PREAUTH_GATE_BRAND = new WeakSet();
+/** 07后台权限：承接入口只认本模块构造的预认证门，伪造 attempt 拒绝。 */
+export function isPreauthGateInstance(value) {
+  return !!value && (typeof value === 'object' || typeof value === 'function') && PREAUTH_GATE_BRAND.has(value);
+}
+
 export function createMemoryPreauthStore() {
   const map = new Map();
   return {
@@ -262,7 +268,14 @@ export function createPreauthGate(rawOpts = {}) {
     return size !== null && size < maxEntries;
   }
 
-  // ---- 限速：固定窗双计数（全局先核，防多 clientKey 撑爆账本）----
+  // ---- 限速：固定窗双计数，两阶段（wave04 原反例修复）----
+  // 先只读核两桶、任一满则拒绝且两桶都不计数，再逐桶 CAS
+  // 递增。旧口径全局先递增：单 clientKey 超 per-client 后
+  // 每次拒绝仍烧全局配额，一人洪泛即可锁死全体（实测 victim
+  // 429）；反之 per-client 先递增则全局满时多 clientKey 撑
+  // 账本。两阶段同时避开两者。并发竞态下递增阶段仍逐桶复核
+  // 上限，后到者可能已计 per-client 才被全局拒（同窗同过期，
+  // 无额外锁定期），但绝不超限放行 handler。
   function rateHit(id, clientHash) {
     const t = now();
     const windowStart = Math.floor(t / windowMs) * windowMs;
@@ -271,10 +284,27 @@ export function createPreauthGate(rawOpts = {}) {
       : { perClient: perClientLimit, global: globalLimit };
     const buckets = [
       { key: `preauth:rate:${hmac('preauth-rate-v1',
-          `${id}|global|${windowStart}`)}`, limit: limits.global },
-      { key: `preauth:rate:${hmac('preauth-rate-v1',
           `${id}|${clientHash}|${windowStart}`)}`, limit: limits.perClient },
+      { key: `preauth:rate:${hmac('preauth-rate-v1',
+          `${id}|global|${windowStart}`)}`, limit: limits.global },
     ];
+    const peek = bucket => {
+      const rec = readRecord(bucket.key);
+      if (rec === undefined) return undefined;
+      if (rec && (rec.kind !== 'rate' || rec.id !== id ||
+          rec.windowStart !== windowStart ||
+          !Number.isSafeInteger(rec.count) || rec.count < 0))
+        return undefined;
+      return rec ? rec.count : 0;
+    };
+    for (const bucket of buckets) {
+      const count = peek(bucket);
+      if (count === undefined)
+        return { ok: false, reason: 'store-unavailable' };
+      if (count >= bucket.limit)
+        return { ok: false, reason: 'rate-limited',
+          retryAfterMs: windowStart + windowMs - t };
+    }
     for (const bucket of buckets) {
       for (let attempt = 0; attempt < 4; attempt++) {
         const rec = readRecord(bucket.key);
@@ -584,6 +614,8 @@ export function createPreauthGate(rawOpts = {}) {
       acceptance: ACCEPTANCE };
   }
 
-  return Object.freeze({ attempt, issueTicket, describe,
+  const gate = Object.freeze({ attempt, issueTicket, describe,
     auditTrail: () => audit.map(e => ({ ...e })) });
+  PREAUTH_GATE_BRAND.add(gate);
+  return gate;
 }

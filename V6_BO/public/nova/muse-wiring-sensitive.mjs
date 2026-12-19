@@ -142,7 +142,11 @@ function isSensitiveKeyUncached(key) {
 }
 
 const isPresenceFlag = (key, value) =>
-  typeof value === 'boolean' && /^(has|is)[A-Z_]/.test(String(key ?? ''));
+  (typeof value === 'boolean' && /^(has|is)[A-Z_]/.test(String(key ?? ''))) ||
+  // 模块11 FD052/FD078：已掩码手机号是设计内展示字段，只放行严格掩码
+  // 形态（138****5678）或 null；原始号码/任意字符串仍剥离。
+  ((key === 'boundPhone' || key === 'masked') &&
+    (value === null || /^\d{3}\*{4}\d{4}$/.test(String(value))));
 
 // 文本级脱敏：顶层标量、错误消息、日志里夹带的凭据形态一律抹掉。
 export function redactText(value) {
@@ -160,7 +164,9 @@ export function redactText(value) {
   s = s.replace(/(\\["'](?:password|passwd|pwd|passphrase|token|secret|api[_-]?key|credential|authorization|cookie|session|otp|passcode)\\["']\s*[:=]\s*)[^\s,;，；&}]+/gi, '$1•••');
   // batch22 H4：百分号/HTML 实体编码标签解码后判定（pass%77ord/
   // %70assword/pass&#119;ord/password%253A…），leet 标签归一。
-  s = s.replace(/([A-Za-z0-9%&#;]{3,80})(?=\s*[:=])/g, (tok) => {
+  // 18号性能:无[:=]时标签解码正则不可能命中,长串上逐位回溯
+  // (32000 a 实测数百ms)——前置守卫跳过,语义不变。
+  if (/[:=]/.test(s)) s = s.replace(/([A-Za-z0-9%&#;]{3,80})(?=\s*[:=])/g, (tok) => {
     let d = tok;
     for (let i = 0; i < 3; i++) {
       const next = d.replace(/%([0-9a-fA-F]{2})/g,
@@ -280,7 +286,7 @@ export function redactText(value) {
   // batch24a M4：code/verification is 123456 自然语言验证码
   s = s.replace(/\b(code|verification|otp|pin)\s+(?:is|was)\s+\d{4,8}\b/gi, '$1 is •••');
   s = s.replace(/\b(password|passwd|pwd|secret|token)%3[dD][^\s&]+/gi, '$1=•••');
-  s = s.replace(/[A-Za-z0-9._%+-]{1,64}\s*(?:\[at\]|\(at\)|\{at\})\s*[A-Za-z0-9-]+(?:\s*(?:\[dot\]|\(dot\)|\{dot\}|\.)\s*[A-Za-z]{2,24})+/gi, '•••邮箱•••');
+  if (/\[at\]|\(at\)|\{at\}/i.test(s)) s = s.replace(/[A-Za-z0-9._%+-]{1,64}\s*(?:\[at\]|\(at\)|\{at\})\s*[A-Za-z0-9-]+(?:\s*(?:\[dot\]|\(dot\)|\{dot\}|\.)\s*[A-Za-z]{2,24})+/gi, '•••邮箱•••');
   s = s.replace(/(https?:\/\/[^\s/]+\/(?:sharecode|share|webhook|hooks?|token|auth|session|password-reset|reset-password|reset|verify|magic-link|invite|activate|confirm|confirmation|sso|oauth|callback|login)\/)(?:[^\s/?#]+)(?:\/[^\s/?#]+)*/gi, '$1•••');
   // sso/confirm URL 查询与路径尾段
   s = s.replace(/(https?:\/\/[^\s]*\/(?:sso|confirm|confirmation|oauth)(?:\/[^\s/?#]+)*[?&](?:code|token|state|ticket|assertion|saml)[^=\s]*=)[^&\s]+/gi, '$1•••');
@@ -313,11 +319,11 @@ export function redactText(value) {
   s = s.replace(/\b([a-z][a-z0-9+.-]{1,30}:\/\/)[^@\s/:]*:[^@\s/]+@/gi, '$1•••@');
   s = s.replace(/(https?:\/\/[^\s/]+\/(?:token|auth|session|hooks?)\/)[^\s/?#]+/gi, '$1•••');
   // JSON/复合键（有界量词防二次回溯）
-  s = s.replace(
+  if (/[:=]/.test(s)) s = s.replace(
     /(["']?[A-Za-z0-9_-]{0,48}?(?:token|secret|password|passwd|pwd|passcode|verification|mfa|sms|iban|mnemonic|seed|accountnumber|creditcard|magiclink|api[_-]?key|access[_-]?key|private[_-]?key|credential|authorization|cookie|session|sharecode|webhook|otp|phone|mobile|dsn|bearer|jwt|signature|sign|hmac|salt|cvv|pin|captcha|csrf|phpsessid|connect\.sid|assertion|clientid|userid|deviceid|securitycode|logincode|confirmationcode|bankcard|idcard|cardnumber|accountno|vehicleplate|licenseplate|platenumber|driverslicense|driverlicense|licensenumber|geolocation|taxnumber|customerid|memberid|passphrase)[A-Za-z0-9_-]{0,48}["']?(?:\[\d+\])?\s*[:=]\s*["']?)[^\s;；&"']+/gi,
     '$1•••',
   );
-  s = s.replace(/[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,128}\.[A-Za-z]{2,24}/g, '•••邮箱•••');
+  if (s.includes('@')) s = s.replace(/[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,128}\.[A-Za-z]{2,24}/g, '•••邮箱•••');
   // batch21 M7：裸 UUID 脱敏（结构化 accountId 值位保留口径不变，文本层抹除）
   s = s.replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, '•••uuid•••');
   // 13-15 位卡号 Luhn 校验通过才脱敏（Amex 15/Visa 13 等），普通长数字不误杀

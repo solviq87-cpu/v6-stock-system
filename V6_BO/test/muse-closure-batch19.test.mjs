@@ -157,7 +157,7 @@ test('第八轮 shell 视图模拟标 simulated 不计 0 不透传', () => {
   assert.equal(ranked.state, 'simulated');
   assert.equal(ranked.count, null);
   const ev = evidenceBoard({ '/api/v6/matches':
-    { simulated: true, rows: [{ code: '600000', pattern: 'N字反转' }] } });
+    { simulated: true, rows: [{ code: '600000', pattern: 'N字反转' }] } }, 'view');
   assert.equal(ev.patterns[0].state, 'simulated');
   assert.deepEqual(ev.patterns[0].rows, []);
   const lv = listView([{ simulated: true, code: '600000' }]);

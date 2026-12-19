@@ -22,6 +22,14 @@ const MIN_SECRET_BYTES = 32;
 const DEFAULT_MAX_TTL_MS = 12 * 60 * 60 * 1000; // token 最长存活 12 小时
 const DEFAULT_CLOCK_SKEW_MS = 60 * 1000;
 const B64URL_RE = /^[A-Za-z0-9_-]+$/;
+const SERVER_AUTH_BRAND = new WeakSet();
+
+/** 身份真源品牌校验：只认本模块 createServerAuth 产物，
+ * 鸭子类型伪造 authenticate 自报 edit 会话不算服务端真源。 */
+export function isServerAuthInstance(value) {
+  return !!value && typeof value === 'object' &&
+    SERVER_AUTH_BRAND.has(value);
+}
 
 const b64urlEncode = (buf) => Buffer.from(buf).toString('base64url');
 const b64urlDecodeStrict = (s) => {
@@ -482,9 +490,11 @@ export function createServerAuth(rawOpts = {}) {
     return removed;
   }
 
-  return {
+  const instance = Object.freeze({
     createSession, verifyToken, authenticate, authorize,
     authenticateAndAuthorize, revokeSession, setSessionRole, pruneExpired,
     sessionAuthority,
-  };
+  });
+  SERVER_AUTH_BRAND.add(instance);
+  return instance;
 }

@@ -391,3 +391,159 @@ test('双读跨字段一致性:手写样本不得绕过派生口径', () => {
   assert.equal(p2aProducers.FD091({ mode: 'templates',
     templates: [{ name: 'x' }] }).state, 'undetermined');
 });
+
+// ---- wave06 B4 后端类 24 条路由回包翻译 ----
+import { B4_BACKEND_IDS, B4_BACKEND_GROUPS, translateBackendRoutes }
+  from '../public/nova/muse-backend-producers.mjs';
+
+const NOW06 = Date.parse('2026-12-19T10:00:00+08:00');
+const fullRoutes06 = () => ({
+  '/api/lock/status': { role: 'edit', hasPassword: true,
+    hasViewPassword: false, hasBoundPhone: true,
+    boundPhone: '138****5678', appVer: '1.2.3' },
+  '/api/lock/phone': { bound: true, masked: '138****5678',
+    ownershipVerified: false },
+  '/api/lock/devices': { items: [{ id: 'dev1', role: 'view',
+    ts: NOW06 - 3600000, idleLeftHours: 1 }], viewIdleHours: 2 },
+  '/api/config': { revision: 3, writable: true,
+    cfgSet: { a: 5 }, cfgRange: { a: { min: 0, max: 10 } } },
+  '/api/holdings': { items: [{ code: '600000', name: 'x', qty: 100,
+    price: 10, marketValue: 1000 }], summary: { market: 1000 } },
+  '/api/push-log': { log: [{ id: 'l1', channel: 'feishu',
+    status: 'accepted', ts: NOW06 - 1000, code: '600000', attempts: 1 }],
+    count: 1, shown: 1, sentToday: 1 },
+  '/api/diag': { financial: { totalAssets: 100 } },
+  '/api/state': { closeSession: { tradeDate: '2026-12-18',
+    cards: { C01: { state: 'done' } } } },
+});
+
+test('wave06:24条登记不重,全路由形状逐条supplied,签收恒0', () => {
+  assert.equal(B4_BACKEND_IDS.length, 24);
+  assert.equal(new Set(B4_BACKEND_IDS).size, 24);
+  assert.equal(B4_BACKEND_GROUPS.reduce((a, g) => a + g.ids.length, 0), 24);
+  const r = translateBackendRoutes(fullRoutes06(), { now: NOW06 });
+  assert.equal(r.total, 24);
+  assert.deepEqual(r.missingIds, []);
+  assert.deepEqual(r.invalidIds, []);
+  assert.equal(r.suppliedIds.length, 24);
+  assert.equal(r.countsAsReal, false);
+  assert.equal(r.responseVerified, false);
+  assert.equal(r.formallyAcceptedNew, 0);
+  const byId = Object.fromEntries(r.rows.map(x => [x.id, x]));
+  assert.equal(byId.FD052.value, '138****5678');
+  assert.deepEqual(byId.FD083.value, [1]);
+  assert.equal(byId.FD083.source, 'derived-from-route');
+  assert.equal(byId.FD105.value, 1000);
+});
+
+test('wave06:缺回包不造——空输入24条全missing,单路由缺失只影响其组', () => {
+  const empty = translateBackendRoutes({}, { now: NOW06 });
+  assert.equal(empty.missingIds.length, 24);
+  assert.equal(empty.suppliedIds.length, 0);
+  assert.ok(empty.rows.every(x => x.value === null
+    && x.source === 'absent'));
+  const partial = fullRoutes06(); delete partial['/api/config'];
+  const r = translateBackendRoutes(partial, { now: NOW06 });
+  assert.deepEqual(r.missingIds.sort(),
+    ['FD259', 'FD260', 'FD262', 'FD263']);
+  assert.equal(r.suppliedIds.length, 20);
+  // null 合契约与缺失分开：financial/closeSession null 是 supplied-null
+  const nul = translateBackendRoutes({ '/api/diag': { financial: null },
+    '/api/state': { closeSession: null } }, { now: NOW06 });
+  const byId = Object.fromEntries(nul.rows.map(x => [x.id, x]));
+  assert.equal(byId.FD006.state, 'supplied-null');
+  assert.equal(byId.FD149.state, 'supplied-null');
+  assert.equal(byId.FD150.state, 'missing'); // 不造空 cards
+});
+
+test('wave06:拒绝信封整路由不采,明文手机号invalid且不回显', () => {
+  const r = translateBackendRoutes({
+    '/api/lock/status': { ok: false, error: 'locked', role: 'edit',
+      hasPassword: true, hasViewPassword: true, hasBoundPhone: true,
+      boundPhone: '138****5678', appVer: '1' },
+    '/api/lock/phone': { bound: true, masked: '13812345678',
+      ownershipVerified: true },
+  }, { now: NOW06 });
+  const byId = Object.fromEntries(r.rows.map(x => [x.id, x]));
+  for (const id of ['FD048', 'FD049', 'FD050', 'FD051', 'FD052', 'FD053'])
+    assert.equal(byId[id].state, 'rejected', id);
+  assert.equal(byId.FD078.state, 'invalid');
+  assert.equal(byId.FD079.state, 'invalid'); // 自称已验证不采信
+  assert.ok(!JSON.stringify(r).includes('13812345678'));
+});
+
+test('wave06:config敏感键剥离+writable冲突,holdings市值对账与派生', () => {
+  const r = translateBackendRoutes({
+    '/api/lock/status': { role: 'view', hasPassword: false,
+      hasViewPassword: false, hasBoundPhone: false, boundPhone: null,
+      appVer: '1' },
+    '/api/config': { revision: 1, writable: true,
+      cfgSet: { a: 1, token: 'sekret' }, cfgRange: {} },
+    '/api/holdings': { items: [{ code: '600000', qty: 100, price: 10 }],
+      summary: { market: 9999 } },
+  }, { now: NOW06 });
+  const byId = Object.fromEntries(r.rows.map(x => [x.id, x]));
+  assert.equal(byId.FD260.state, 'invalid'); // view 却 writable
+  assert.equal(byId.FD262.state, 'invalid');
+  assert.ok(!JSON.stringify(r).includes('sekret'));
+  assert.equal(byId.FD105.state, 'invalid'); // 9999≠100×10
+  // summary 缺失时由行复算并标注 derived；summary=null 不覆盖
+  const d = translateBackendRoutes({ '/api/holdings': {
+    items: [{ code: '600000', qty: 100, price: 10 }] } }, { now: NOW06 });
+  assert.equal(d.rows.find(x => x.id === 'FD105').value, 1000);
+  assert.equal(d.rows.find(x => x.id === 'FD105').source,
+    'derived-from-route');
+  const n = translateBackendRoutes({ '/api/holdings': {
+    items: [{ code: '600000', qty: 100, price: 10 }],
+    summary: { market: null } } }, { now: NOW06 });
+  assert.equal(n.rows.find(x => x.id === 'FD105').state, 'supplied-null');
+  // 裸持仓行/负 qty 不供数
+  const bare = translateBackendRoutes({ '/api/holdings': {
+    items: [{ code: '600000' }] } }, { now: NOW06 });
+  assert.equal(bare.rows.find(x => x.id === 'FD101').state, 'invalid');
+  assert.equal(bare.rows.find(x => x.id === 'FD105').state, 'missing');
+  assert.equal(holdingsMarket([{ qty: -5, price: 10 }]).value, null);
+});
+
+test('wave06:生产者直收路由形状(lockStatus/devices/config writable)', () => {
+  const s = lockStatus({ role: 'edit', hasPassword: true,
+    hasViewPassword: false, hasBoundPhone: true,
+    boundPhone: '138****5678', appVer: '1' });
+  assert.equal(s.state, 'produced');
+  assert.equal(s.value.boundPhone, '138****5678');
+  assert.equal(lockStatus({ role: 'edit', hasBoundPhone: false,
+    boundPhone: '138****5678', appVer: '1' }).state, 'undetermined');
+  const d = lockDevices({ items: [{ id: 'd1', role: 'edit',
+    ts: NOW06 - 3600000 }], viewIdleHours: 2 }, undefined, NOW06);
+  assert.equal(d.state, 'produced');
+  assert.equal(d.value.items[0].idleLeftHours, 1);
+  assert.equal(lockDevices({ items: [{ id: 'd1', role: 'bogus',
+    ts: NOW06 }], viewIdleHours: 2 }, undefined, NOW06).state,
+    'undetermined');
+  // role 未知采信路由 writable，不默认只读；cfgSet 敏感键不出包
+  const c = configProjection({ revision: 2, writable: true,
+    cfgSet: { password: 'sekret', a: 1 }, cfgRange: {} });
+  assert.equal(c.value.writable, true);
+  assert.ok(!JSON.stringify(c).includes('sekret'));
+  assert.ok(c.missing.some(m => m.includes('敏感键')));
+});
+
+test('wave06:空数组明示空/financial error partial/closeSession无tradeDate', () => {
+  const r = translateBackendRoutes({
+    '/api/lock/devices': { items: [], viewIdleHours: 2 },
+    '/api/holdings': { items: [], summary: { market: 0 } },
+    '/api/push-log': { log: [], count: 0, shown: 0, sentToday: 0 },
+    '/api/diag': { financial: { error: 'upstream' } },
+    '/api/state': { closeSession: { cards: {} } },
+  }, { now: NOW06 });
+  const byId = Object.fromEntries(r.rows.map(x => [x.id, x]));
+  for (const id of ['FD080', 'FD081', 'FD082', 'FD083', 'FD101',
+    'FD013', 'FD150'])
+    assert.equal(byId[id].state, 'supplied-empty', id);
+  assert.equal(byId.FD084.state, 'supplied');
+  assert.equal(byId.FD105.value, 0);
+  // 判定真源对嵌套 error 亦 fail-closed，整路由 rejected 不采
+  assert.equal(byId.FD006.state, 'rejected');
+  assert.deepEqual(r.partialIds, []);
+  assert.equal(byId.FD149.state, 'missing'); // 无 tradeDate 不供数
+});

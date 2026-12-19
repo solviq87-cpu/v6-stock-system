@@ -27,6 +27,11 @@
 //     不消费 step-up 票），宿主须按业务语义注册到具体 id 后
 //     走 dispatch；无路由 9 条（C14/C34/C35/SYS/REPORT/
 //     STATE）同样只走 dispatch。
+// 身份不信前端自报：x-role/body.id/role/query 自报不参与派发
+// 与授权，主体/角色/账户只认服务端会话快照；gate/permission/
+// auth 回包单次快照+严格形状对账（访问器翻转、夹带 token、
+// ok 与 status/purpose 不一致、签发后 token 回读对不上会话
+// 一律 fail-closed 不交 token）。
 // RT095/T/A/未知编号恒拒绝，不调任何 handler。结果 acceptance
 // 恒 not-formally-accepted：隔离承接通过不等于生产签收；
 // 定版 roles、真实 handler/OTP/短信、持久化 store、正式入口
@@ -35,9 +40,11 @@
 import {
   BACKEND_PERMISSION_IDS, BACKEND_PERMISSION_SPECS,
   createBackendPermission, backendAcceptanceReport,
+  isBackendPermissionInstance,
 } from './muse-server-permission.mjs';
-import { PREAUTH_SPECS, PREAUTH_SPEC_BY_ID }
+import { PREAUTH_SPECS, PREAUTH_SPEC_BY_ID, isPreauthGateInstance }
   from './muse-server-preauth.mjs';
+import { isServerAuthInstance } from './muse-server-auth.mjs';
 import { P2B_BLOCKED_IDS }
   from '../public/nova/muse-p2b-permission-guard.mjs';
 import { stripSensitive }
@@ -106,10 +113,11 @@ export function createP2bServerEntry(rawOpts = {}) {
     preauth = null, handlers = {}, accountResolver = null,
     stepUpProofVerifier = null } = opts92;
   let { backendPermission } = opts92;
-  if (!auth || typeof auth.authenticate !== 'function' ||
-      typeof auth.createSession !== 'function' ||
-      typeof auth.revokeSession !== 'function')
-    throw new Error('p2b-entry: 必须注入 createServerAuth 实例（session 真源）');
+  // 07后台权限：三真源只认对应构造器品牌。原反例：view 会话 +
+  // 鸭子类型 fakePerm 自报 allow（sub/sid/role 对齐）即可绕过
+  // 定版白名单/角色/step-up 执行 handler；fakeAuth 同样被接受。
+  if (!isServerAuthInstance(auth))
+    throw new Error('p2b-entry: 必须注入 createServerAuth 实例（session 真源，伪造 authenticate 拒绝）');
   // 同实例绑定：未注入 backendPermission 时用同一 auth 构造，
   // 预认证签发的会话与 51 authorize 认同一 session 真源；
   // 注入现成实例则无法核其 auth 是否同实例，describe 如实标注，
@@ -119,19 +127,15 @@ export function createP2bServerEntry(rawOpts = {}) {
   if (backendPermission != null) {
     if (whitelist !== undefined || stepUpLedger !== undefined)
       throw new Error('p2b-entry: backendPermission 与 whitelist/stepUpLedger 不得同时注入');
-    if (typeof backendPermission.authorize !== 'function' ||
-        typeof backendPermission.issueStepUp !== 'function' ||
-        typeof backendPermission.describe !== 'function')
-      throw new Error('p2b-entry: backendPermission 须为 createBackendPermission 实例');
+    if (!isBackendPermissionInstance(backendPermission))
+      throw new Error('p2b-entry: backendPermission 须为 createBackendPermission 实例（伪造 authorize 拒绝）');
     authBinding = 'injected-unverified';
   } else {
     backendPermission = createBackendPermission(
       { auth, whitelist, stepUpLedger });
   }
-  if (preauth != null &&
-      (typeof preauth.attempt !== 'function' ||
-       typeof preauth.describe !== 'function'))
-    throw new Error('p2b-entry: preauth 须为 createPreauthGate 实例（或 null）');
+  if (preauth != null && !isPreauthGateInstance(preauth))
+    throw new Error('p2b-entry: preauth 须为 createPreauthGate 实例（或 null，伪造 attempt 拒绝）');
   const handlerSnap = snapshotPlain(handlers);
   if (!handlerSnap)
     throw new Error('p2b-entry: handlers 须为普通对象（访问器条目拒绝）');
@@ -193,11 +197,19 @@ export function createP2bServerEntry(rawOpts = {}) {
       status: r?.reason === 'session-store-unavailable' ? 503 : 401,
       reason: r?.reason === 'session-store-unavailable'
         ? 'session-store-unavailable' : 'unauthenticated' };
-    const s = r.session;
+    // session 单次快照：访问器/getter 翻转整包拒绝，后续判定
+    // 只用快照字段，不再回读原对象（wave04 原反例：主体在
+    // 校验与签发/回包之间翻转）。
+    const s = snapshotPlain(r.session);
     if (!s || !validId(s.sub) || !validId(s.sid) ||
-        !['edit', 'view'].includes(s.role))
+        !['edit', 'view'].includes(s.role) ||
+        (s.accountIds != null &&
+         (!Array.isArray(s.accountIds) || s.accountIds.length > 1000 ||
+          s.accountIds.some(a => !validId(a)))))
       return { ok: false, status: 503, reason: 'session-unavailable' };
-    return { ok: true, session: s };
+    return { ok: true, session: { sid: s.sid, sub: s.sub,
+      role: s.role, createdAt: s.createdAt, expiresAt: s.expiresAt,
+      accountIds: s.accountIds == null ? null : [...s.accountIds] } };
   }
 
   // ---- 预认证 7 承接：attempt -> 登录类签服务端会话 ----
@@ -211,12 +223,30 @@ export function createP2bServerEntry(rawOpts = {}) {
         clientKey, body,
       });
     } catch { return fail(503, 'preauth-unavailable', { id }); }
-    // 回包形状对账：假 gate 自报 ok/夹带 token 不签会话。
-    if (!isPlain(r) || typeof r.ok !== 'boolean' || r.id !== id ||
-        !Number.isSafeInteger(r.status) ||
-        r.status < 100 || r.status > 599 ||
-        r.sessionIssued !== false)
+    // 回包单次快照+严格形状对账（wave04 原反例）：访问器条目、
+    // 未知键（夹带 token/session）、ok 与 allow/status 不一致、
+    // purpose 与请求/spec 不符，一律不签会话。只用快照字段。
+    const rs = snapshotPlain(r);
+    const PREAUTH_RESULT_KEYS = ['ok', 'allow', 'status', 'reason',
+      'id', 'purpose', 'subject', 'role', 'ticket', 'expiresAt',
+      'expiresInMs', 'nextTicket', 'nextTicketExpiresAt',
+      'sessionIssued', 'acceptance', 'pending', 'retryAfterMs'];
+    const bodySnap = snapshotPlain(body);
+    const wantPurpose = bodySnap && typeof bodySnap.purpose === 'string'
+      ? bodySnap.purpose : null;
+    if (!rs || typeof rs.ok !== 'boolean' || rs.allow !== rs.ok ||
+        rs.id !== id || !Number.isSafeInteger(rs.status) ||
+        rs.status < 100 || rs.status > 599 ||
+        rs.sessionIssued !== false ||
+        Object.keys(rs).some(k => !PREAUTH_RESULT_KEYS.includes(k)) ||
+        (rs.ok && rs.status !== (id === 'FN073' ? 202 : 200)) ||
+        (rs.ok && (!spec.purposes.includes(rs.purpose) ||
+          (wantPurpose !== null && rs.purpose !== wantPurpose))) ||
+        (rs.ok && id !== 'FN073' && rs.ticket !== undefined) ||
+        (rs.ok && !(id === 'FN074' && rs.purpose === 'forgot') &&
+          rs.nextTicket !== undefined))
       return fail(503, 'preauth-invalid-result', { id });
+    r = rs;
     if (!r.ok) {
       const status = r.status >= 400 ? r.status : 503;
       return fail(status,
@@ -234,7 +264,9 @@ export function createP2bServerEntry(rawOpts = {}) {
     }
     if (!LOGIN_IDS.includes(id)) {
       // FN074/FN075 成功不签会话（验码/重置非登录）。
-      const bodyOut = { ok: true, id, purpose: r.purpose ?? null,
+      if (r.subject !== undefined && !validId(r.subject))
+        return fail(503, 'preauth-invalid-result', { id });
+      const bodyOut = { ok: true, id, purpose: r.purpose,
         sessionIssued: false, acceptance: ACCEPTANCE };
       if (validId(r.subject)) bodyOut.subject = r.subject;
       if (TICKET_RE.test(r.nextTicket ?? '')) {
@@ -270,16 +302,41 @@ export function createP2bServerEntry(rawOpts = {}) {
         return fail(503, 'account-resolver-invalid-result', { id });
       accountIds = [...new Set(snap.accountIds)];
     }
-    let issued;
+    let issuedRaw;
     try {
-      issued = auth.createSession(
+      issuedRaw = auth.createSession(
         { sub: r.subject, role: r.role, accountIds });
     } catch { return fail(503, 'session-issue-unavailable', { id }); }
-    if (!issued || typeof issued.token !== 'string' || !issued.session)
+    // 签发回包快照+session 真源回读对账：issued.session 自报
+    // 与 gate 主体/角色/账户不一致、或新 token 回读不到同一
+    // 会话，一律吊销后 503，绝不把对不上的 token 交出去。
+    const issued = snapshotPlain(issuedRaw);
+    const issuedSession = issued ? snapshotPlain(issued.session) : null;
+    const sameAccounts = a => Array.isArray(a) &&
+      a.length === accountIds.length &&
+      [...a].sort().join('\n') === [...accountIds].sort().join('\n');
+    if (!issued || typeof issued.token !== 'string' || !issued.token ||
+        !issuedSession || !validId(issuedSession.sid) ||
+        issuedSession.sub !== r.subject ||
+        issuedSession.role !== r.role ||
+        !sameAccounts(issuedSession.accountIds)) {
+      if (issuedSession && validId(issuedSession.sid)) {
+        try { auth.revokeSession(issuedSession.sid); } catch { /* 已拒绝 */ }
+      }
       return fail(503, 'session-issue-unavailable', { id });
+    }
+    const back = authenticate(
+      { authorization: `Bearer ${issued.token}` });
+    if (!back.ok || back.session.sid !== issuedSession.sid ||
+        back.session.sub !== r.subject ||
+        back.session.role !== r.role ||
+        !sameAccounts(back.session.accountIds)) {
+      try { auth.revokeSession(issuedSession.sid); } catch { /* 已拒绝 */ }
+      return fail(503, 'session-issue-unavailable', { id });
+    }
     return { status: 200, body: { ok: true, id, subject: r.subject,
       role: r.role, token: issued.token,
-      session: sessionCopy(issued.session), sessionIssued: true,
+      session: sessionCopy(back.session), sessionIssued: true,
       acceptance: ACCEPTANCE } };
   }
 
@@ -335,7 +392,14 @@ export function createP2bServerEntry(rawOpts = {}) {
         ...(stepUpTicket !== undefined ? { stepUpTicket } : {}),
       });
     } catch { return fail(503, 'permission-unavailable', { id }); }
-    if (!isPlain(verdict) || typeof verdict.allow !== 'boolean' ||
+    // verdict 单次快照（含 stepUp 子对象）：getter 翻转拒绝。
+    verdict = snapshotPlain(verdict);
+    if (verdict && verdict.stepUp !== undefined) {
+      const su = snapshotPlain(verdict.stepUp);
+      if (!su) return fail(503, 'permission-invalid-result', { id });
+      verdict = { ...verdict, stepUp: su };
+    }
+    if (!verdict || typeof verdict.allow !== 'boolean' ||
         !Number.isSafeInteger(verdict.status))
       return fail(503, 'permission-invalid-result', { id });
     if (!verdict.allow)
@@ -503,7 +567,8 @@ export function createP2bServerEntry(rawOpts = {}) {
       issued = backendPermission.issueStepUp({
         headers: authHeadersOf(picked), id, route: r, method: m, ttlMs });
     } catch { return fail(503, 'permission-unavailable', { id }); }
-    if (!isPlain(issued) || issued.ok !== true ||
+    issued = snapshotPlain(issued);
+    if (!issued || issued.ok !== true ||
         issued.id !== id || !TICKET_RE.test(issued.ticket ?? ''))
       return fail(
         Number.isSafeInteger(issued?.status) && issued.status >= 400

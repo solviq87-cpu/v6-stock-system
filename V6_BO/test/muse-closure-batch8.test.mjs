@@ -9,7 +9,7 @@ test('新浪非法日历日期与fetch错误脱敏',async()=>{
   assert.equal(parseSinaQuote(`hq_str_sh600000="${p.join(',')}";`,'2026-02-31').sh600000.status,'invalid');
   const r=await fetchSinaQuotes(['sh600000'],{fetchImpl:async()=>{throw new Error('call 13800138000')}});
   assert.ok(!r.error.includes('13800138000'));});
-const chain=(bars,basis)=>createCandidateChain({expectedDate:'2026-12-18',fetchers:{simulated:true,
+const chain=(bars,basis)=>createCandidateChain({role:'view',expectedDate:'2026-12-18',fetchers:{simulated:true,
   market:async()=>({date:'2026-12-18',summary:'m'}),pool:async({poolId})=>({date:'2026-12-18',poolId,members:[{code:'600000'}]}),
   stock:async()=>({code:'600000',bars}),evidence:async()=>({code:'600000',bars:[{date:'2026-12-18',open:10,high:11.0,low:9.0,close:10,volume:100}],basis})}});
 test('K线OHLC矛盾/重复日期/空依据不走通',async()=>{
