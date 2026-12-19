@@ -1,0 +1,579 @@
+{
+  "generatedFrom": "muse-ledger26-direct11-08.mjs direct11Shapes()",
+  "date": "2026-12-19",
+  "scope": "local #1149 only, not pushed",
+  "hostSupply": {
+    "shape": "{ EV09: {...}, EV10: {...}, ... } 按编号直供；缺条目/缺字段逐项 missing，不造数；路由表键对这11条无效",
+    "channel": "window.__FAYO_LEDGER26_DIRECT11__ -> getLedger26Direct11 -> supplyLedger26Direct11 (edit-gated c1)",
+    "routeTableKeysValid": false
+  },
+  "items": [
+    {
+      "id": "EV09",
+      "hostKey": "EV09",
+      "route": null,
+      "routeStatus": "未登记:主工程登记路由或直供载荷/账本证据",
+      "method": "recordLedger7",
+      "entry": "c1.recordLedger7(EV09)",
+      "denominatorBasis": "poolId|day单行",
+      "threshold": "无正式阈值;学习档案时点不得未来",
+      "sampleExport": [
+        "poolId",
+        "day",
+        "modelVersion",
+        "learningProfileDay"
+      ],
+      "required": [
+        {
+          "path": "poolId",
+          "type": "13|14（可带 POOL 前缀）"
+        },
+        {
+          "path": "day",
+          "type": "日期 yyyy-mm-dd|yyyymmdd"
+        },
+        {
+          "path": "modelVersion",
+          "type": "非空字符串"
+        },
+        {
+          "path": "learningProfileDay",
+          "type": "日期且<=day"
+        }
+      ],
+      "optional": [],
+      "countsAsReal": false,
+      "formallyAcceptedNew": 0
+    },
+    {
+      "id": "EV10",
+      "hostKey": "EV10",
+      "route": null,
+      "routeStatus": "未登记:主工程登记路由或直供载荷/账本证据",
+      "method": "recordLedger7",
+      "entry": "c1.recordLedger7(EV10)",
+      "denominatorBasis": "inputCodes全集",
+      "threshold": "无正式阈值;kept+invalidated须与input对账",
+      "sampleExport": [
+        "day",
+        "inputCodes[]",
+        "keptCodes[]",
+        "invalidatedCodes[]"
+      ],
+      "required": [
+        {
+          "path": "day",
+          "type": "日期"
+        },
+        {
+          "path": "inputCodes",
+          "type": "六位代码数组（非空、去重）"
+        },
+        {
+          "path": "keptCodes",
+          "type": "六位代码数组（去重）"
+        },
+        {
+          "path": "invalidatedCodes",
+          "type": "六位代码数组（去重）"
+        }
+      ],
+      "optional": [],
+      "countsAsReal": false,
+      "formallyAcceptedNew": 0
+    },
+    {
+      "id": "R14",
+      "hostKey": "R14",
+      "route": null,
+      "routeStatus": "未登记:主工程登记路由或直供载荷/账本证据",
+      "method": "recordLedger7",
+      "entry": "c1.recordLedger7(R14)",
+      "denominatorBasis": "运行日志行集(去重)",
+      "threshold": "无正式阈值;通知日志不冒充运行日志",
+      "sampleExport": [
+        "runId",
+        "startedAt",
+        "lines[].at",
+        "lines[].level",
+        "lines[].text"
+      ],
+      "required": [
+        {
+          "path": "runId",
+          "type": "非空字符串"
+        },
+        {
+          "path": "startedAt",
+          "type": "epoch ms"
+        },
+        {
+          "path": "lines",
+          "type": "非空数组"
+        },
+        {
+          "path": "lines[].at",
+          "type": "epoch ms 且单调不减、>=startedAt"
+        },
+        {
+          "path": "lines[].level",
+          "type": "非空字符串"
+        },
+        {
+          "path": "lines[].text",
+          "type": "非空字符串"
+        }
+      ],
+      "optional": [
+        {
+          "path": "source/kind",
+          "type": "不得为 push-log/pushLog（通知日志不冒充）"
+        }
+      ],
+      "countsAsReal": false,
+      "formallyAcceptedNew": 0
+    },
+    {
+      "id": "R15",
+      "hostKey": "R15",
+      "route": null,
+      "routeStatus": "未登记:主工程登记路由或直供载荷/账本证据",
+      "method": "recordLedger7",
+      "entry": "c1.recordLedger7(R15)",
+      "denominatorBasis": "strategyId单行+显式denominator",
+      "threshold": "策略params.threshold由主工程定版(本层不自定);scannedCount<=denominator",
+      "sampleExport": [
+        "strategyId",
+        "params{}",
+        "scanning",
+        "lastScanAt",
+        "scannedCount",
+        "denominator"
+      ],
+      "required": [
+        {
+          "path": "strategyId",
+          "type": "非空字符串"
+        },
+        {
+          "path": "params",
+          "type": "对象（标量值、非敏感键；threshold 待主工程定版）"
+        },
+        {
+          "path": "scanning",
+          "type": "布尔"
+        },
+        {
+          "path": "lastScanAt",
+          "type": "epoch ms"
+        },
+        {
+          "path": "scannedCount",
+          "type": "非负整数"
+        },
+        {
+          "path": "denominator",
+          "type": "非负整数且>=scannedCount（显式分母）"
+        }
+      ],
+      "optional": [],
+      "countsAsReal": false,
+      "formallyAcceptedNew": 0
+    },
+    {
+      "id": "R18",
+      "hostKey": "R18",
+      "route": null,
+      "routeStatus": "未登记:主工程登记路由或直供载荷/账本证据",
+      "method": "recordLedger7",
+      "entry": "c1.recordLedger7(R18)",
+      "denominatorBasis": "当日信号集",
+      "threshold": "无正式阈值;hit三态(true/false/null未判定)",
+      "sampleExport": [
+        "day",
+        "signals[].id",
+        "signals[].code",
+        "signals[].hit"
+      ],
+      "required": [
+        {
+          "path": "day",
+          "type": "日期"
+        },
+        {
+          "path": "signals",
+          "type": "数组（空集=显式零信号日，须宿主明示）"
+        },
+        {
+          "path": "signals[].id",
+          "type": "非空字符串（同日唯一）"
+        },
+        {
+          "path": "signals[].code",
+          "type": "六位代码"
+        },
+        {
+          "path": "signals[].hit",
+          "type": "true|false|null（null=未判定，不计未命中）"
+        }
+      ],
+      "optional": [],
+      "countsAsReal": false,
+      "formallyAcceptedNew": 0
+    },
+    {
+      "id": "REVIEW09",
+      "hostKey": "REVIEW09",
+      "route": null,
+      "routeStatus": "未登记:主工程登记路由或直供载荷/账本证据",
+      "method": "recordReview09",
+      "entry": "c1.recordReview09",
+      "denominatorBasis": "批次逐股行集",
+      "threshold": "无正式阈值;hit仅selected可true",
+      "sampleExport": [
+        "day",
+        "batchId",
+        "rows[].code",
+        "rows[].selected",
+        "rows[].hit"
+      ],
+      "required": [
+        {
+          "path": "day",
+          "type": "日期"
+        },
+        {
+          "path": "batchId",
+          "type": "非空字符串"
+        },
+        {
+          "path": "rows",
+          "type": "非空数组"
+        },
+        {
+          "path": "rows[].code",
+          "type": "六位代码（同批同股只一行）"
+        },
+        {
+          "path": "rows[].selected",
+          "type": "布尔"
+        },
+        {
+          "path": "rows[].hit",
+          "type": "布尔且 hit 仅 selected 可 true"
+        }
+      ],
+      "optional": [
+        {
+          "path": "rows[].id",
+          "type": "行身份，缺省以 code 为行键"
+        }
+      ],
+      "countsAsReal": false,
+      "formallyAcceptedNew": 0
+    },
+    {
+      "id": "REVIEW11",
+      "hostKey": "REVIEW11",
+      "route": null,
+      "routeStatus": "未登记:主工程登记路由或直供载荷/账本证据",
+      "method": "recordReview11",
+      "entry": "c1.recordReview11",
+      "denominatorBasis": "strategyId|day样本行集",
+      "threshold": "样本量门槛待主工程定版;win与returnPct符号须一致",
+      "sampleExport": [
+        "day",
+        "strategyId",
+        "rows[].id",
+        "rows[].win|returnPct"
+      ],
+      "required": [
+        {
+          "path": "day",
+          "type": "日期"
+        },
+        {
+          "path": "strategyId",
+          "type": "非空字符串"
+        },
+        {
+          "path": "rows",
+          "type": "非空数组"
+        },
+        {
+          "path": "rows[].id",
+          "type": "非空字符串（唯一）"
+        },
+        {
+          "path": "rows[].win|returnPct",
+          "type": "win 布尔或 returnPct 有限数，两者同给须符号一致"
+        }
+      ],
+      "optional": [],
+      "countsAsReal": false,
+      "formallyAcceptedNew": 0
+    },
+    {
+      "id": "REVIEW13",
+      "hostKey": "REVIEW13",
+      "route": null,
+      "routeStatus": "未登记:主工程登记路由或直供载荷/账本证据",
+      "method": "recordReview13",
+      "entry": "c1.recordReview13",
+      "denominatorBasis": "档案行集",
+      "threshold": "无正式阈值;archiveDay非未来",
+      "sampleExport": [
+        "day",
+        "archiveDay",
+        "source",
+        "archiveId",
+        "rows[].id",
+        "rows[].code"
+      ],
+      "required": [
+        {
+          "path": "day",
+          "type": "日期"
+        },
+        {
+          "path": "archiveDay",
+          "type": "日期且<=day"
+        },
+        {
+          "path": "source",
+          "type": "非空字符串"
+        },
+        {
+          "path": "archiveId",
+          "type": "非空字符串"
+        },
+        {
+          "path": "rows",
+          "type": "非空数组"
+        },
+        {
+          "path": "rows[].id",
+          "type": "非空字符串（唯一）"
+        },
+        {
+          "path": "rows[].code",
+          "type": "六位代码"
+        }
+      ],
+      "optional": [
+        {
+          "path": "rows[].returnPct",
+          "type": "有限数"
+        }
+      ],
+      "countsAsReal": false,
+      "formallyAcceptedNew": 0
+    },
+    {
+      "id": "R20",
+      "hostKey": "R20",
+      "route": null,
+      "routeStatus": "未登记:主工程登记路由或直供载荷/账本证据",
+      "method": "recordR20",
+      "entry": "c1.recordR20",
+      "denominatorBasis": "逐样本行集(按strategy派生排行)",
+      "threshold": "排行/样本量门槛待主工程定版;样本日非未来",
+      "sampleExport": [
+        "rows[].id",
+        "rows[].strategyId",
+        "rows[].returnPct",
+        "rows[].day"
+      ],
+      "required": [
+        {
+          "path": "rows",
+          "type": "非空数组"
+        },
+        {
+          "path": "rows[].id",
+          "type": "非空字符串（唯一）"
+        },
+        {
+          "path": "rows[].strategyId",
+          "type": "非空字符串"
+        },
+        {
+          "path": "rows[].returnPct",
+          "type": "有限数"
+        },
+        {
+          "path": "rows[].day",
+          "type": "日期（样本日）"
+        }
+      ],
+      "optional": [],
+      "countsAsReal": false,
+      "formallyAcceptedNew": 0
+    },
+    {
+      "id": "REVIEW12",
+      "hostKey": "REVIEW12",
+      "route": null,
+      "routeStatus": "未登记:主工程登记路由或直供载荷/账本证据",
+      "method": "recordReview12",
+      "entry": "c1.recordReview12",
+      "denominatorBasis": "明日计划行集",
+      "threshold": "watch score门槛待主工程定版;day<planDay,空watch须明示noWatch",
+      "sampleExport": [
+        "day",
+        "planDay",
+        "planSource",
+        "rows[].code",
+        "rows[].watch",
+        "rows[].score",
+        "noWatch?"
+      ],
+      "required": [
+        {
+          "path": "day",
+          "type": "日期"
+        },
+        {
+          "path": "planDay",
+          "type": "日期且>day"
+        },
+        {
+          "path": "planSource",
+          "type": "非空字符串"
+        },
+        {
+          "path": "rows",
+          "type": "非空数组"
+        },
+        {
+          "path": "rows[].code",
+          "type": "六位代码"
+        },
+        {
+          "path": "rows[].watch",
+          "type": "布尔"
+        },
+        {
+          "path": "rows[].score",
+          "type": "watch 行必填有限数（门槛待主工程定版）"
+        }
+      ],
+      "optional": [
+        {
+          "path": "noWatch",
+          "type": "无 watch 行时须明示 true；有 watch 行不得 true"
+        },
+        {
+          "path": "rows[].score",
+          "type": "非 watch 行可选有限数"
+        }
+      ],
+      "countsAsReal": false,
+      "formallyAcceptedNew": 0
+    },
+    {
+      "id": "C26",
+      "hostKey": "C26",
+      "route": null,
+      "routeStatus": "未登记:主工程登记路由或直供载荷/账本证据",
+      "method": "archiveC26",
+      "entry": "c1.archiveC26(capture/import另需授权)",
+      "denominatorBasis": "code档案行集",
+      "threshold": "无正式阈值;close>0,行日非未来,同股不串",
+      "sampleExport": [
+        "code",
+        "provider",
+        "rows[].id",
+        "rows[].day",
+        "rows[].close"
+      ],
+      "required": [
+        {
+          "path": "code",
+          "type": "六位代码"
+        },
+        {
+          "path": "provider",
+          "type": "非空字符串"
+        },
+        {
+          "path": "rows",
+          "type": "非空数组"
+        },
+        {
+          "path": "rows[].id",
+          "type": "非空字符串（唯一）"
+        },
+        {
+          "path": "rows[].day",
+          "type": "日期"
+        },
+        {
+          "path": "rows[].close",
+          "type": "有限数且>0"
+        }
+      ],
+      "optional": [
+        {
+          "path": "rows[].code",
+          "type": "给则须与顶层 code 一致（防串股）"
+        }
+      ],
+      "countsAsReal": false,
+      "formallyAcceptedNew": 0
+    }
+  ],
+  "thresholdFinalization": [
+    {
+      "id": "R15",
+      "field": "params.threshold",
+      "status": "pending-owner-finalization",
+      "decision": "正式阈值数值/单位/比较方向/适用策略范围",
+      "effect": "未定版仅warning,不自定;定版后校验params.threshold一致性"
+    },
+    {
+      "id": "REVIEW11",
+      "field": "minSamples",
+      "status": "pending-owner-finalization",
+      "decision": "胜率样本量门槛数值与分母口径(strategyId|day)",
+      "effect": "未定版样本不足不判胜率结论"
+    },
+    {
+      "id": "R20",
+      "field": "ranking/minSamples",
+      "status": "pending-owner-finalization",
+      "decision": "排行口径(排序键/并列处理)与每strategy样本量门槛",
+      "effect": "未定版只登记样本不产正式排行结论"
+    },
+    {
+      "id": "REVIEW12",
+      "field": "watch score threshold",
+      "status": "pending-owner-finalization",
+      "decision": "watch score门槛数值/方向/与noWatch关系",
+      "effect": "未定版score必填但不按门槛筛除"
+    }
+  ],
+  "c26Authorization": {
+    "readArchive": "archiveC26只读档案落账已通(公开样本ready)",
+    "writeModes": [
+      "capture",
+      "import"
+    ],
+    "gate": "requestC26Write恒blocked,writeExecuted=false",
+    "required": [
+      "explicitTrigger=true(所有者显式触发)",
+      "authorized=true(所有者授权)",
+      "provider数据权利/授权来源确认",
+      "采集范围(code/日期窗/字段)与频率上限",
+      "落账后manifest指纹复核与回读"
+    ],
+    "notAuthorizedBy": [
+      "页面注入直供",
+      "合成样本",
+      "公开样本落账"
+    ]
+  },
+  "countsAsReal": false,
+  "formallyAcceptedNew": 0,
+  "remaining326": 326
+}
