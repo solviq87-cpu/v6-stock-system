@@ -138,7 +138,7 @@ footer{color:#9db4d8;font-size:12px;margin:16px 0}
 
   <section id="sec423">
     <h2>423 逐项语义校验（generic148 + missing40）</h2>
-    <p class="meta">188 条逐项规格与 batch72 中央派发已挂载：输入编号与 JSON 载荷做专属复核；重叠编号两层都判、任一拒绝即不通过且互不覆盖，缺参显缺失、串项拒绝，通过仅为 partial（真实回包/真机未验）。</p>
+    <p class="meta">188 条逐项规格与 batch72 中央派发已挂载：输入编号与 JSON 载荷做专属复核；重叠编号两层都判、任一拒绝即不通过且互不覆盖，缺参显缺失、串项拒绝，通过仅为 partial（真实回包/真机未验）。P3-A19（medium19：锁干跑4+查询只读15）另经 hub 隔离环展示隔离状态：全内存 mock、不执行真实写，同步派发被拒（非 edit 会话/串项/载荷被拒）或隔离环异常时显未判定，不冒充写成功。</p>
     <div class="row">
       <input id="in423Id" placeholder="编号，如 POOL01 / RT076 / ACT13" aria-label="423编号">
       <input id="in423Payload" placeholder='JSON 载荷，如 {"route":"/api/research/news-evidence","role":"view"}' aria-label="423载荷">
@@ -190,6 +190,7 @@ import { runCoreChain, deriveCoreInputs } from './muse-core-chain.mjs';
 import { linkFourDomainCore } from './muse-radar-review-paper-risk-core.mjs';
 import { runMarketPoolStockFlow, createFlowArchive } from './muse-flow-market-pool-stock.mjs';
 import { dispatchIntegrated, p1aCoreChain, p2a52CardView, formatP2a52CardView } from './muse-integration-hub.mjs';
+import { dispatchP3aWriteIsolated, p3aWriteTier } from './muse-integration-hub.mjs'; // P3-A19 隔离状态（只读展示，不执行真实写）
 import { verifyCardWithTier, summarizeTierVerify } from './muse-card-tier-verify.mjs';
 import { evidenceDisplay, formatEvidenceDisplay } from './muse-card-evidence-display.mjs';
 let flowArchive=createFlowArchive(); // H5: 失效路径整体重建,旧身份归档不残留
@@ -226,11 +227,11 @@ let lastKlineCode = null;
 let lastKlinePeriod = null;
 let lastAnalyzePayload = null;
 let lastAnalyzeCode = null;
-const gen = { market: 0, pools: 0, stock: 0, kline: 0, core: 0, flow: 0, identity: 0 };
+const gen = { market: 0, pools: 0, stock: 0, kline: 0, core: 0, flow: 0, identity: 0, check423: 0 };
 // H3/H4/H5: 派生区(流程/核心链/校验)统一失效——递增代际使在途旧结果
 // 写回前被拦下(慢旧/双击/ABA/401后复活),并清区+归档,不留无标签残留。
 function invalidateDerived() {
-  gen.flow++; gen.core++;
+  gen.flow++; gen.core++; gen.check423++; // check423: P3-A19 隔离异步结果同失效
   flowArchive = createFlowArchive();
   for (const id of ['outFlow', 'outCoreChain', 'out423', 'outCard']) {
     const el = $(id); if (el) el.innerHTML = '';
@@ -870,6 +871,7 @@ async function refreshAll() {
 $('btnRefresh').onclick = refreshAll;
 $('btn423').onclick = () => {
   $('out423').innerHTML = ''; // 先清旧校验结果,抛错不残留
+  const g423 = ++gen.check423; const gIdentity423 = gen.identity;
   const id = $('in423Id').value.trim().toUpperCase();
   let payload = {};
   try { payload = JSON.parse($('in423Payload').value || '{}'); }
@@ -881,14 +883,15 @@ $('btn423').onclick = () => {
   const hubRoute = batch72RouteFor(id);
   // P1-B169 handler56 只在集成hub、不在423表（0条）且仅8条有batch72路由：
   // 先问集成hub再设门禁，否则48条在派发前被挡；15.A/18.A 由hub归一。
-  const integrated=dispatchIntegrated(id,payload);
+  // 64裁决入口修复D1：补传now/tradeDay，旧报价不得因缺ctx冒充consumed
+  const integrated=dispatchIntegrated(id,payload,{now:Date.now(),tradeDay});
   if (!in423 && !hubRoute && !integrated.wired) {
     $('out423').innerHTML = '<p class="meta">编号不在 188 条逐项语义表、batch72 中央派发或集成hub内。</p>';
     return;
   }
   // P2-B134：守卫/阻断权威判定，禁止 render423 假通过 partial 与守卫拒绝并列
   let html = in423 && !integrated.authoritative ? render423(id, payload) : '';
-  if(integrated.wired) html+='<p class="meta">集成hub '+esc(integrated.id??id)+' 状态 '+esc(integrated.state)+(integrated.tier?' · P1-A分档 '+esc(integrated.tier)+' · 剩余 '+esc(integrated.remaining??''):'')+(integrated.p2bClass?' · P2-B '+esc(integrated.p2bClass)+'：'+esc(integrated.reason??''):'')+(integrated.route?.startsWith('p2a')?' · '+esc(integrated.route)+(integrated.verdict?' verdict '+esc(integrated.verdict):'')+(integrated.candidateVerdict?' 候选 '+esc(integrated.candidateVerdict):''):'')+'，验收 not-formally-accepted。</p>';
+  if(integrated.wired) html+='<p class="meta">集成hub '+esc(integrated.id??id)+' 状态 '+esc(integrated.state)+(integrated.tier?(integrated.route==='p3a-write-isolated'?' · P3-A分档 '+esc(integrated.tier)+(integrated.writeTier?'/'+esc(integrated.writeTier):''):' · P1-A分档 '+esc(integrated.tier)+' · 剩余 '+esc(integrated.remaining??'')):'')+(integrated.p2bClass?' · P2-B '+esc(integrated.p2bClass)+'：'+esc(integrated.reason??''):'')+(integrated.route?.startsWith('p2a')?' · '+esc(integrated.route)+(integrated.verdict?' verdict '+esc(integrated.verdict):'')+(integrated.candidateVerdict?' 候选 '+esc(integrated.candidateVerdict):''):'')+'，验收 not-formally-accepted。</p>';
   // P3-BC49 overlay：未达标/可送审原因必须可见，不能只剩基础层 partial
   if(integrated.route==='p3bc-overlay49'&&(integrated.computed?.unmet||integrated.closeoutReady))
     html+='<p class="meta">P3-BC overlay '+(integrated.closeoutReady?'可交主工程复核（未正式验收）':'未达标（不计通过）')+'：'+esc(integrated.reason)+'</p>';
@@ -905,7 +908,63 @@ $('btn423').onclick = () => {
       esc(hubStatus) + '，路由 ' + esc(hub?.route ?? hubRoute) +
       '，验收 not-formally-accepted（真实回包未验）。</p>';
   }
+  // P3-A19 隔离状态（medium19=lockDryRun4+queryRead15）：同步
+  // dispatchIntegrated 只贴标，此处经 dispatchP3aWriteIsolated 跑
+  // 全内存隔离环展示状态；不执行真实写/真实 POST、不计真实/签收。
+  // 同步派发被拒（非 edit 会话含缺会话、串项、载荷被拒）时不跑
+  // 隔离环，显未判定；隔离环抛错/返回形状不全同样未判定，
+  // 不拿贴标或异常冒充隔离通过。只展示白名单标量（状态/档位/
+  // 计数/验收），不回显载荷、calls、键或路由细节，动态值全 esc。
+  // 以编号档位识别 19 条（载荷被真源拒绝时 route 被改写，
+  // 仍须显未判定）；真正运行隔离环另须 route+classified 双条件。
+  const p3a19Tier = p3aWriteTier(id);
+  const p3a19 = p3a19Tier === 'lockDryRun' || p3a19Tier === 'queryRead';
+  const p3a19Run = p3a19 && integrated.route === 'p3a-write-isolated' &&
+    integrated.state === 'classified';
+  if (p3a19 && !p3a19Run) {
+    html += '<p class="meta">P3-A19 隔离状态 ' + esc(integrated.id ?? id) +
+      ' 未判定：同步派发 ' + esc(integrated.state ?? '未知') +
+      (integrated.reason ? '（' + esc(integrated.reason) + '）' : '') +
+      '，未运行隔离环、不执行真实写，验收 not-formally-accepted。</p>';
+  } else if (p3a19Run) {
+    html += '<p class="meta" id="outP3a19">P3-A19 隔离状态 ' +
+      esc(integrated.id ?? id) + ' 隔离环运行中（全内存 mock，不执行真实写）…</p>';
+  }
   $('out423').innerHTML = html;
+  if (p3a19Run) {
+    const stale423 = () => g423 !== gen.check423 ||
+      gIdentity423 !== gen.identity;
+    dispatchP3aWriteIsolated(id).then((r) => {
+      if (stale423()) return; // 旧校验/失效后不写回，防串项残留
+      const el = $('outP3a19'); if (!el) return;
+      if (!r || typeof r !== 'object' || r.id !== id ||
+          r.route !== 'p3a-write-isolated' || !r.state) {
+        el.innerHTML = 'P3-A19 隔离状态 ' + esc(id) +
+          ' 未判定：隔离环返回缺失或串项，不执行真实写，验收 not-formally-accepted。';
+        return;
+      }
+      const tierLabel = r.tier === 'lockDryRun' ? '锁干跑'
+        : r.tier === 'queryRead' ? '查询只读' : '未知档';
+      el.innerHTML = 'P3-A19 隔离状态 ' + esc(r.id) + ' ' + esc(tierLabel) +
+        '（' + esc(r.tier ?? '—') + '）状态 ' + esc(r.state) +
+        ' · ok ' + esc(r.ok === true ? 'true' : 'false') +
+        (typeof r.applyCount === 'number'
+          ? ' · 隔离应用次数 ' + esc(r.applyCount) : '') +
+        (typeof r.calls === 'number'
+          ? ' · 隔离调用次数 ' + esc(r.calls) : '') +
+        ' · proof ' + esc(r.proof ?? '—') +
+        ' · countsAsReal ' + esc(r.countsAsReal === true ? 'true' : 'false') +
+        ' · realPost ' + esc(r.realPost === true ? 'true' : 'false') +
+        (r.note ? ' · ' + esc(r.note) : '') +
+        (r.reason ? ' · ' + esc(r.reason) : '') +
+        '，不执行真实写，验收 ' + esc(r.acceptance ?? 'not-formally-accepted') + '。';
+    }).catch((e) => {
+      if (stale423()) return;
+      const el = $('outP3a19'); if (!el) return;
+      el.innerHTML = 'P3-A19 隔离状态 ' + esc(id) + ' 未判定：隔离环异常（' +
+        esc(errText(e)) + '），不执行真实写，验收 not-formally-accepted。';
+    });
+  }
 };
 
 $('btnCard').onclick = () => {
