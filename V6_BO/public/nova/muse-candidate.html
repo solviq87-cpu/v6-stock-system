@@ -138,7 +138,7 @@ footer{color:#9db4d8;font-size:12px;margin:16px 0}
 
   <section id="sec423">
     <h2>423 逐项语义校验（generic148 + missing40）</h2>
-    <p class="meta">188 条逐项规格已挂载：输入编号与 JSON 载荷做专属复核；缺参显缺失、串项拒绝，通过仅为 partial（真实回包/真机未验）。</p>
+    <p class="meta">188 条逐项规格与 batch72 中央派发已挂载：输入编号与 JSON 载荷做专属复核；重叠编号两层都判、任一拒绝即不通过且互不覆盖，缺参显缺失、串项拒绝，通过仅为 partial（真实回包/真机未验）。</p>
     <div class="row">
       <input id="in423Id" placeholder="编号，如 POOL01 / RT076 / ACT13" aria-label="423编号">
       <input id="in423Payload" placeholder='JSON 载荷，如 {"route":"/api/research/news-evidence","role":"view"}' aria-label="423载荷">
@@ -180,6 +180,7 @@ import { aggregateKline, hitReasons } from './muse-wiring-stock.mjs';
 import { klineFieldView, fourteenEvidenceView } from './muse-wiring-module04.mjs';
 import { permissionFor } from './muse-wiring-permissions.mjs';
 import { render423, SEMANTICS_423_IDS } from './muse-semantics-423.mjs';
+import { batch72RouteFor, dispatchBatch72 } from './muse-batch72-dispatch.mjs';
 import { simulateContract, rt095Status } from './muse-closure-batch3.mjs';
 import { dualViewportSimulation, validateNoEvidenceCard, createCandidateChain } from './muse-closure-batch5.mjs';
 import { validateBoundCard, batch4Coverage, parseSinaQuote } from './muse-closure-batch4.mjs';
@@ -733,9 +734,23 @@ $('btn423').onclick = () => {
   // batch70：role 以服务端会话为准，忽略载荷自报 role（view 自填 edit 不提权）
   if (payload && typeof payload === 'object' && !Array.isArray(payload))
     payload = { ...payload, role: sessionRole ?? 'unknown' };
-  $('out423').innerHTML = SEMANTICS_423_IDS.includes(id)
-    ? render423(id, payload)
-    : '<p class="meta">编号不在 188 条逐项语义表内。</p>';
+  const in423 = SEMANTICS_423_IDS.includes(id);
+  const hubRoute = batch72RouteFor(id);
+  if (!in423 && !hubRoute) {
+    $('out423').innerHTML = '<p class="meta">编号不在 188 条逐项语义表或 batch72 中央派发内。</p>';
+    return;
+  }
+  let html = in423 ? render423(id, payload) : '';
+  if (hubRoute) {
+    // batch76: hub 已接候选页正式校验路径；只展示状态/路由/验收，
+    // 不回显载荷或证据细节，hub 封顶 partial 不升级正式签收。
+    const hub = dispatchBatch72(id, payload);
+    const hubStatus = hub?.status ?? hub?.state ?? 'rejected';
+    html += '<p class="meta">batch72 中央派发 ' + esc(id) + ' 状态 ' +
+      esc(hubStatus) + '，路由 ' + esc(hub?.route ?? hubRoute) +
+      '，验收 not-formally-accepted（真实回包未验）。</p>';
+  }
+  $('out423').innerHTML = html;
 };
 
 $('btnCard').onclick = () => {
