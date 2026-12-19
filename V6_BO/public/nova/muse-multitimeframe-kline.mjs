@@ -8,11 +8,16 @@
 // 不重复计票: 同指标族跨周期只计1票(voteGroup),多周期仅作交叉验证
 // 强度标注,不抬高成功率。状态为描述性计算证据,不升级策略裁决,
 // 六形态/十四/36/池/Radar只作辅助证据,正式阈值归主工程。
-import {payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
+import {withSourceDeadline, sourceResponseOk} from './muse-source-deadline.mjs';
+import {isStrictDateString, payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
 export const SINA_SCALES=[5,15,30,60,240,1200,7200];
 export const SINA_SCALE_LABEL={5:'5分钟',15:'15分钟',30:'30分钟',60:'60分钟',240:'日K',1200:'周K',7200:'月K'};
 const SYM=/^(sh|sz|bj)(\d{6})$/;
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
+const decimal=v=>typeof v==='string'&&/^\d+(?:\.\d+)?$/.test(v)?Number(v):fin(v)?v:null;
+const validClock=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(v)&&isStrictDateString(v);
+const validBar=(o,h,l,c,v)=>[o,h,l,c,v].every(fin)&&o>0&&l>0&&c>0&&
+  l<=Math.min(o,c)&&h>=Math.max(o,c)&&h<=1e6&&Number.isSafeInteger(v)&&v>=0&&v<=1e12;
 const r2=v=>fin(v)?Math.round(v*100)/100:null;
 export function sinaKlineUrl(symbol,scale,datalen=240){
   if(!SYM.test(symbol??'')||!SINA_SCALES.includes(scale))return null;
@@ -22,12 +27,22 @@ export function sinaKlineUrl(symbol,scale,datalen=240){
 // 交易时段(分钟K bar结束时刻): 09:35-11:30,13:05-15:00(5分粒度)
 const inSession=hm=>{const[m,h]=[+hm.slice(3,5),+hm.slice(0,2)];const t=h*60+m;
   return (t>570&&t<=690)||(t>780&&t<=900);};
+// 周/月线的 day 会随当期成交日滚动。没有交易日历时，不猜假日提前收盘。
+// 后续周期已出现的历史根按原始收盘日保留；末根须到周五或月末最后工作日。
+function pendingPeriodEnd(day,scale){
+  if(scale!==1200&&scale!==7200)return false;
+  const end=new Date(day+'T00:00:00Z');
+  if(scale===1200)return end.getUTCDay()!==5;
+  end.setUTCMonth(end.getUTCMonth()+1,0);
+  while(end.getUTCDay()===0||end.getUTCDay()===6)end.setUTCDate(end.getUTCDate()-1);
+  return end.toISOString().slice(0,10)!==day;
+}
 export function parseSinaKline(payload,symbol,scale,{now=null,quoteClose=null}={}){
   const m=SYM.exec(symbol??'');const code=m?.[2]??null;
   const base=(status,extra={})=>({status,code,symbol:m?symbol:null,scale,
     kind:'native',source:'sina-kline',adjust:'sina-unverified',bars:[],...extra});
   if(!m||!SINA_SCALES.includes(scale))return base('invalid');
-  if(!Array.isArray(payload))return base('invalid');
+  if(!Array.isArray(payload)||(now!=null&&!validClock(now)))return base('invalid');
   if(payload.length===0)return base('missing');
   if(payload.length>1023||payloadRejection(payload)||simulatedMarker(payload))
     return base('invalid');
@@ -37,22 +52,26 @@ export function parseSinaKline(payload,symbol,scale,{now=null,quoteClose=null}={
     const day=row.day;
     const dayOk=scale>=240?/^\d{4}-\d{2}-\d{2}$/.test(day??'')
       :/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(day??'');
-    if(!dayOk||day<=prev)return base('invalid');
+    if(typeof day!=='string'||!dayOk||!isStrictDateString(day)||
+       (row.code!=null&&row.code!==code&&row.code!==symbol)||
+       (row.symbol!=null&&row.symbol!==symbol)||
+       (row.scale!=null&&row.scale!==scale))return base('invalid');
     if(scale<240&&!inSession(day.slice(11,16)))return base('invalid');
-    const[o,h,l,c,v]=[row.open,row.high,row.low,row.close,row.volume].map(Number);
-    if(![o,h,l,c,v].every(fin)||o<=0||h<=0||l<=0||c<=0||v<0||h>1e6||v>1e12||
-       l>Math.min(o,c)||h<Math.max(o,c))return base('invalid');
+    const[o,h,l,c,v]=[row.open,row.high,row.low,row.close,row.volume].map(decimal);
+    if(!validBar(o,h,l,c,v))return base('invalid');
     if(bars.length&&Math.abs(c/bars[bars.length-1].close-1)>0.5)return base('invalid');
     const end=scale>=240?`${day} 15:00:00`:(day.length===16?`${day}:00`:day);
+    if(end<=prev)return base('invalid');
     const bar={code,scale,time:day,barEnd:end,open:o,high:h,low:l,close:c,
       volumeShares:v,volumeHands:v/100,barState:now&&end>now?'forming':'closed',
       source:'sina-kline',kind:'native',adjust:'sina-unverified'};
     if(payloadRejection(bar))return base('invalid');
-    bars.push(bar);prev=day;
+    bars.push(bar);prev=end;
   }
   if(now&&bars[bars.length-1].barEnd>now&&scale>=240&&
      bars[bars.length-1].time>now.slice(0,10))return base('invalid');
   const last=bars[bars.length-1];
+  if(scale>=1200&&(!now||pendingPeriodEnd(last.time,scale)))last.barState='forming';
   const crossChecked=fin(quoteClose)&&quoteClose>0&&
     Math.abs(last.close/quoteClose-1)<=0.001;
   return base('ok',{bars,date:last.time.slice(0,10),crossChecked,
@@ -98,12 +117,21 @@ export function analyzeTimeframe(bars,scale){
 }
 // 多周期交叉: 只用signalAt前已完成K线;同族1票
 export function multiTimeframeEvidence(byScale,code,signalAt){
-  if(!/^\d{6}$/.test(code??'')||typeof signalAt!=='string')
+  if(!/^\d{6}$/.test(code??'')||!validClock(signalAt))
     return{status:'invalid',code:code??null};
   const frames={};let votes=0;const seen=new Set();
   for(const scale of SINA_SCALES){
-    const bars=(byScale?.[scale]??[]).filter(b=>b.code===code&&
-      b.barState!=='forming'&&b.barEnd<=signalAt);
+    // 预取与直连执行相同身份、单位、顺序检查；坏档单独隔离。
+    const frame=byScale?.[scale];
+    const valid=Array.isArray(frame)&&frame.length<=1023&&
+      !payloadRejection(frame)&&!simulatedMarker(frame)&&frame.every((b,i)=>
+        b?.code===code&&b.scale===scale&&b.source==='sina-kline'&&
+        b.adjust==='sina-unverified'&&['closed','forming'].includes(b.barState)&&
+        validClock(b.barEnd)&&(i===0||b.barEnd>frame[i-1].barEnd)&&
+        validBar(b.open,b.high,b.low,b.close,b.volumeShares)&&
+        b.volumeHands===b.volumeShares/100);
+    const bars=valid?frame.filter((b,i)=>b.barState==='closed'&&b.barEnd<=signalAt&&
+      (i<frame.length-1||!pendingPeriodEnd(b.barEnd.slice(0,10),scale))):[];
     const a=analyzeTimeframe(bars,scale);frames[scale]=a;
     if(a.status==='ok'&&a.metrics.breakout&&!seen.has(a.voteGroup)){
       seen.add(a.voteGroup);votes++;}
@@ -166,13 +194,13 @@ export async function fetchSinaKline(symbol,scale,
     return{status:'missing',code:m[2],symbol,scale,kind:'native',
       source:'sina-kline',adjust:'sina-unverified',bars:[]};
   try{
-    const r=await fetchImpl(url,{method:'GET',
-      signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout
-        ?AbortSignal.timeout(8000):undefined});
-    if(!r||r.ok!==true||typeof r.text!=='function')
+    const text=await withSourceDeadline(async signal=>{
+      const r=await fetchImpl(url,{method:'GET',signal});
+      return sourceResponseOk(r)&&typeof r.text==='function'?r.text():null;
+    });
+    if(text==null)
       return{status:'missing',code:m[2],symbol,scale,kind:'native',
         source:'sina-kline',adjust:'sina-unverified',bars:[]};
-    const text=await r.text();
     if(typeof text!=='string'||text.length>1048576)
       return{status:'invalid',code:m[2],symbol,scale,kind:'native',
         source:'sina-kline',adjust:'sina-unverified',bars:[]};

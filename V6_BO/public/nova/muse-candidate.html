@@ -7,6 +7,7 @@
 <style>
 *{box-sizing:border-box}
 html,body{max-width:100%;overflow-x:hidden}
+html{scroll-behavior:smooth}
 body{margin:0;background:#030816;color:#eef5ff;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.55}
 main{max-width:1120px;margin:0 auto;padding:16px 16px 96px}
 header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:8px 0 4px}
@@ -50,10 +51,10 @@ canvas{width:100%;height:280px;background:#030816;border:1px solid #2a4472;borde
 .kv div{border:1px solid #2a4472;border-radius:10px;padding:8px 10px}
 .kv span{display:block;color:#9db4d8;font-size:12px}
 .bottombar{position:fixed;left:0;right:0;bottom:0;background:#0a1329;border-top:1px solid #2a4472;padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;z-index:10}
-.bottombar button{flex:1 1 70px}
+.bottombar button{flex:1 1 70px;padding-inline:6px}
 footer{color:#9db4d8;font-size:12px;margin:16px 0}
 @media(max-width:640px){
-  main{padding:10px 10px 110px}
+  main{padding:10px max(10px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
   h1{font-size:19px}
   section{padding:12px}
   button,input,select,textarea{font-size:16px}
@@ -61,6 +62,7 @@ footer{color:#9db4d8;font-size:12px;margin:16px 0}
   canvas{height:220px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
 }
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -189,6 +191,7 @@ import { dualViewportSimulation, validateNoEvidenceCard, createCandidateChain } 
 import { validateBoundCard, batch4Coverage, parseSinaQuote } from './muse-closure-batch4.mjs';
 import { redactText, stripSensitive } from './muse-wiring-sensitive.mjs';
 import { payloadRejection } from './muse-wiring-state.mjs';
+import { normalizeStockCode } from './muse-code-normalize.mjs';
 import { runCoreChain, deriveCoreInputs } from './muse-core-chain.mjs';
 import { linkFourDomainCore } from './muse-radar-review-paper-risk-core.mjs';
 import { runMarketPoolStockFlow, createFlowArchive } from './muse-flow-market-pool-stock.mjs';
@@ -208,7 +211,7 @@ let clientApi = null;
 let standalone = false;
 try {
   const mod = await import('./client.js');
-  if (typeof mod.createClient === 'function') {
+  if (/^https?:\/\//.test(location.origin) && typeof mod.createClient === 'function') {
     const client = mod.createClient({ onUnauthorized: () => clearAll('401') });
     if (typeof client?.api === 'function') clientApi = (route, opts) => client.api(route, opts);
   }
@@ -340,11 +343,17 @@ function ctxNote(ctx) {
 // D5/D6：本卡结论与候选全域分列。consumed 逐条列名；本卡无效0但
 // quote 三池价差致 invalid 时明说分歧来源；无复杂字段卡不重复
 // 展开全域清单，只给全域 verdict 并标非本卡。
+function cardComplexOutcome(view, ctx) {
+  const c = view.complex;
+  if (!c || ctx.roster || !c.consumedIds.length) return c;
+  return { ...c, consumedIds: [], undeterminedIds: [...c.undeterminedIds, ...c.consumedIds] };
+}
 function entryP2a52Text(v, ctx) {
   if (!v || v.verdict === 'unknown-card') return formatP2a52CardView(v);
-  const c = v.complex, qt = v.quote, cand = v.candidates;
+  const c = cardComplexOutcome(v, ctx), qt = v.quote, cand = v.candidates;
+  const verdict = !ctx.roster && v.verdict === 'consumed-offline' ? 'undetermined' : v.verdict;
   const ids = (list) => list.length ? ':' + list.join(',') : '';
-  let text = 'P2-A52本卡结论 ' + v.verdict + '（本卡' + c.total +
+  let text = 'P2-A52本卡结论 ' + verdict + '（本卡' + c.total +
     '条 consumed ' + c.consumedIds.length + ids(c.consumedIds) +
     '/未判定 ' + c.undeterminedIds.length + ids(c.undeterminedIds) +
     '/无效 ' + c.invalidIds.length + ids(c.invalidIds) + '）';
@@ -385,11 +394,20 @@ const liveEntry = createLiveEntryMount({
     if (event.type !== 'injected') return;
     gen.check423++;
     $('out423').innerHTML =
-      '<p class="meta">真实回包已注入（' + esc(event.routes.join('、')) +
-      '），旧校验结果已清空，请重新校验。</p>';
+      '<p class="meta">收到「真实回包已注入」声明，来源待验证（' + esc(event.routes.join('、')) +
+      '）。旧校验结果已清空，请重新校验。</p>';
   },
 });
-window.__FAYO_LIVE_ENTRY__ = liveEntry;
+function exposeHostControls(liveEntry) {
+  window.__FAYO_LIVE_ENTRY__ = liveEntry;
+}
+exposeHostControls(Object.freeze({
+  injectRealPayloads: liveEntry.injectRealPayloads,
+  clearRealPayloads: liveEntry.clearRealPayloads,
+  realPayloadSnapshot: liveEntry.realPayloadSnapshot,
+  dispatchTruthSummary: liveEntry.dispatchTruthSummary,
+  verifyDispatchTruth: liveEntry.verifyDispatchTruth,
+}));
 
 function setStep(n, cls, text) {
   const el = $('step' + n);
@@ -416,6 +434,7 @@ function errText(e) {
 // 统一只读请求：权限守卫（未知角色仅以 view 最小口径探 /api/state 等查看路由，
 // 编辑路由不发请求）+ 超时 + 401 清空 + 业务拒绝判定。服务端仍做真实身份校验。
 async function apiGet(route) {
+  const requestIdentity = gen.identity;
   const guardRole = sessionRole ?? 'view';
   const perm = permissionFor(guardRole, 'GET', route);
   if (!perm.allow) {
@@ -425,16 +444,7 @@ async function apiGet(route) {
   }
   let data;
   if (clientApi) {
-    try {
-      data = await Promise.race([
-        clientApi(route, { method: 'GET' }),
-        new Promise((_, rej) => setTimeout(
-          () => rej(Object.assign(new Error('timeout'), { code: 'TIMEOUT' })), 10000)),
-      ]);
-    } catch (e) {
-      if (e?.status === 401) clearAll('401');
-      throw e;
-    }
+    data = await clientApi(route, { method: 'GET', timeoutMs: 10000 });
   } else {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 10000);
@@ -444,7 +454,7 @@ async function apiGet(route) {
         headers: { accept: 'application/json' }, signal: ctrl.signal,
       });
       if (res.status === 401) {
-        clearAll('401');
+        if (requestIdentity === gen.identity) clearAll('401');
         throw Object.assign(new Error('unauthorized'), { status: 401 });
       }
       let parsed = null;
@@ -484,6 +494,22 @@ function clearAll(reason) {
   $('globalMeta').textContent = '身份失效（' + reason + '）：旧结果已全部清空，避免串身份展示。';
 }
 
+function clearSearchResults(note) {
+  searchSess.invalidate();
+  $('outSearch').innerHTML = '';
+  $('metaSearch').textContent = note;
+}
+
+function clearStockResults(note) {
+  gen.stock++; gen.kline++;
+  lastAnalyzePayload = null; lastAnalyzeCode = null;
+  lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null;
+  $('outStock').innerHTML = ''; $('outBasis').innerHTML = '';
+  $('metaStock').textContent = note; $('metaKline').textContent = note;
+  drawKline([]);
+  setStep(3, '', '未查询'); setStep(4, '', '未查询');
+}
+
 // ---- 1 · 市场 ----
 async function loadMarket() {
   const g = ++gen.market;
@@ -500,6 +526,8 @@ async function loadMarket() {
     loadedDayShanghai = todayShanghai();
     if (sessionRole !== prevRole || tradeDay !== prevDay) {
       gen.identity++; invalidateDerived(); // 身份/交易日变化:旧派生结果失效
+      clearSearchResults('身份或交易日变化，请重新搜索。');
+      clearStockResults('身份或交易日变化，更新后重新查询。');
       liveEntry.clearRealPayloads('identity-or-day-changed');
     }
     setIdentity();
@@ -525,8 +553,11 @@ async function loadMarket() {
     return true;
   } catch (e) {
     if (g !== gen.market) return false;
-    statePayload = null; sessionRole = null; tradeDay = null;
+    statePayload = null; sessionRole = null; tradeDay = null; loadedDayShanghai = null;
+    liveEntry.clearRealPayloads('market-failed');
     gen.identity++; invalidateDerived(); setIdentity();
+    clearSearchResults('市场查询失败，已有搜索结果已清空。');
+    clearStockResults('市场查询失败，已有个股及K线结果已清空。');
     $('outMarket').innerHTML = '';
     $('metaMarket').innerHTML = '<span class="err">市场查询失败：' + escapeHtml(errText(e)) + '</span>' +
       (standalone ? '（独立打开模式无后端时属预期，接入正式入口后重试）' : '');
@@ -608,7 +639,7 @@ function renderPoolRows() {
         `<td>${esc(r?.pattern ?? r?.reason)}</td></tr>`;
     }).join('') + '</table></div>';
   $('outPoolRows').querySelectorAll('button[data-code]').forEach((b) => {
-    b.onclick = () => { $('inCode').value = b.dataset.code; selectStock(b.dataset.code, 'pool:' + p.pool); };
+    b.onclick = () => openStock(b.dataset.code, 'pool:' + p.pool);
   });
 }
 
@@ -685,17 +716,23 @@ async function selectStock(code, source) {
   // --- 个股区 ---
   let fourteen = null;
   let analyzeDay = null, analyzeFresh = 'unknown';
+  let analyzeState = 'error';
   if (!aRes.ok) {
     $('metaStock').innerHTML = '<span class="err">个股分析查询失败：' + escapeHtml(errText(aRes.e)) + '</span>';
     setStep(3, '', code + ' 查询失败');
   } else {
     const av = analyzeView(aRes.d, { code, date: day10(tradeDay) ?? undefined });
+    analyzeState = av.state;
     fourteen = fourteenEvidenceView(aRes.d, { code });
     lastAnalyzePayload = aRes.d; lastAnalyzeCode = code;
     if (av.state === 'identity_mismatch') {
       $('metaStock').innerHTML = '<span class="err">个股回包代码身份不一致，不展示（防串股）。</span>';
       setStep(3, '', code + ' 身份不一致');
       fourteen = null; lastAnalyzePayload = null; lastAnalyzeCode = null;
+    } else if (av.state !== 'ok') {
+      $('metaStock').textContent = `个股 ${code} · 状态=${av.state}（报价不可用）`;
+      setStep(3, '', code + ' 报价不可用');
+      lastAnalyzePayload = null; lastAnalyzeCode = null;
     } else {
       analyzeDay = day10(aRes.d?.asOf); analyzeFresh = freshness(analyzeDay);
       $('metaStock').textContent = `个股 ${code} · 状态=${av.state} · 时点=${fmt(av.asOf ?? analyzeDay)} · 交易日=${fmt(tradeDay)} · 新鲜度=${analyzeFresh}${analyzeFresh !== 'fresh' ? '（降级，不计当日依据）' : ''}`;
@@ -717,6 +754,7 @@ async function selectStock(code, source) {
     $('metaKline').innerHTML = '<span class="err">K线查询失败：' + escapeHtml(errText(kRes.e)) + '</span>';
     drawKline([]); lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null;
     setStep(4, '', 'K线查询失败');
+    klineNote = '查询失败';
   } else {
     const kv = klineFieldView(kRes.d, { code, date: day10(tradeDay) ?? undefined });
     // 红队2 H1:聚合层传期望代码复核行级身份(与 klineFieldView 双拦)
@@ -726,7 +764,7 @@ async function selectStock(code, source) {
       drawKline([]);
       lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null;
       setStep(4, '', 'K线' + kv.state);
-      klineNote = kv.state;
+      klineNote = '缺失/异常 · ' + kv.state;
     } else if (agg.identityMismatch) {
       // 异股整包拒绝,不绘图、不留存、lastKlineCode 置空。
       $('metaKline').textContent = 'K线行级代码身份不一致（identity_mismatch），不绘制不留存。';
@@ -734,9 +772,13 @@ async function selectStock(code, source) {
       lastKlineRows = []; lastKlineCode = null; lastKlinePeriod = null;
       setStep(4, '', 'K线identity_mismatch');
       klineNote = 'identity_mismatch';
+    } else if (!agg.rows.length) {
+      klineNote = '缺失 · 无有效K线';
+      $('metaKline').textContent = `代码=${code} · 周期=${period} · 无有效K线 · 跳过无效行 ${agg.skipped}`;
+      setStep(4, '', '无有效K线');
     } else {
       lastKlineRows = agg.rows; lastKlineCode = code; lastKlinePeriod = period;
-      klineLastDay = (kRes.d.rows || []).map((r) => day10(r?.date)).filter(Boolean).sort().at(-1) ?? null;
+      klineLastDay = agg.lastValidDay;
       klineFresh = freshness(klineLastDay);
       drawKline(agg.rows);
       $('metaKline').textContent =
@@ -797,7 +839,8 @@ async function selectStock(code, source) {
     ['市场', statePayload ? '已取·交易日' + fmt(tradeDay) : '缺失'],
     ['股票池', poolsView.length
       ? `已派生 ${poolsView.length} 池${poolStaleCount ? `（${poolStaleCount} 池 stale/日期未知）` : ''}` : '缺失'],
-    ['个股分析', !aRes.ok ? '失败' : analyzeFresh === 'fresh' ? '已取·fresh'
+    ['个股分析', !aRes.ok ? '失败' : analyzeState !== 'ok' ? '报价不可用 · ' + analyzeState
+      : analyzeFresh === 'fresh' ? '已取·fresh'
       : `${analyzeFresh} 降级(asOf=${fmt(analyzeDay)}·交易日=${fmt(tradeDay)})`],
     ['K线', klineNote || '未查询'],
     ['形态命中', hits === null ? '缺失'
@@ -808,7 +851,7 @@ async function selectStock(code, source) {
         : `${fourteen.state} 不计可判`],
   ];
   basis.push('<p>证据完整性：' + checklist.map(([k, v]) =>
-    `${escapeHtml(k)}=<span class="${/缺失|失败|不计可判|identity_mismatch|stale|unknown|降级/.test(v) ? 'miss' : 'ok-text'}">${escapeHtml(v)}</span>`).join(' · ') +
+    `${escapeHtml(k)}=<span class="${/缺失|失败|不计可判|identity_mismatch|stale|unknown|降级|不可用/.test(v) ? 'miss' : 'ok-text'}">${escapeHtml(v)}</span>`).join(' · ') +
     '。任一缺失或 stale/日期未知时结论降级为「依据不完整」，不冒充正式信号。</p>');
   $('outBasis').innerHTML = basis.join('');
 }
@@ -816,7 +859,7 @@ async function selectStock(code, source) {
 // ---- 搜索 ----
 async function doSearch() {
   const kw = $('inSearch').value.trim();
-  if (!kw) { $('metaSearch').textContent = '请输入搜索关键词。'; return; }
+  if (!kw) { clearSearchResults('请输入搜索关键词。'); return; }
   const g = searchSess.begin(kw);
   $('metaSearch').textContent = '搜索中…';
   $('outSearch').innerHTML = '';
@@ -830,7 +873,7 @@ async function doSearch() {
     $('outSearch').querySelectorAll('button[data-i]').forEach((b) => {
       b.onclick = () => {
         const ctx = searchSess.select(items[+b.dataset.i], 'candidate-search');
-        if (ctx.code) { $('inCode').value = ctx.code; selectStock(ctx.code, 'search'); }
+        if (ctx?.code) openStock(ctx.code, 'search');
         else $('metaSearch').textContent = '该结果无有效 6 位代码，不跳转。';
       };
     });
@@ -841,6 +884,12 @@ async function doSearch() {
   }
 }
 
+function openStock(code, source) {
+  $('inCode').value = code;
+  $('secStock').scrollIntoView();
+  return selectStock(code, source);
+}
+
 // ---- 导航 / hash / 事件 ----
 function updateHash() {
   const parts = [];
@@ -849,12 +898,13 @@ function updateHash() {
   history.replaceState(null, '', parts.length ? '#' + parts.join('&') : location.pathname + location.search);
 }
 document.querySelectorAll('[data-go]').forEach((b) => {
-  b.onclick = () => $(b.dataset.go).scrollIntoView({ behavior: 'smooth' });
+  b.onclick = () => $(b.dataset.go).scrollIntoView();
 });
 [['step1', 'secMarket'], ['step2', 'secPools'], ['step3', 'secStock'], ['step4', 'secKline']]
-  .forEach(([s, sec]) => { $(s).onclick = () => $(sec).scrollIntoView({ behavior: 'smooth' }); });
+  .forEach(([s, sec]) => { $(s).onclick = () => $(sec).scrollIntoView(); });
 $('btnSearch').onclick = doSearch;
 $('inSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
+$('inSearch').addEventListener('input', () => clearSearchResults('关键词已变化，请重新搜索。'));
 
 $('btnFlow').onclick = async () => {
   const code = selectedCode || $('inCode').value.trim();
@@ -918,6 +968,8 @@ $('btnCoreChain').onclick = async () => {
   const code = ($('inCode').value.trim() || selectedCode || '');
   const out = $('outCoreChain');
   if (!/^\d{6}$/.test(code)) { out.textContent = '请先在个股区输入 6 位代码。'; return; }
+  const security = normalizeStockCode(code);
+  if (!security.market) { out.textContent = `核心链未运行：${security.note}。`; return; }
   const gCore = ++gen.core;
   const gIdentity = gen.identity;
   // H3: 取数后与运行后写 DOM 前都要复查(代际+身份代际+代码);旧结果静默
@@ -974,9 +1026,12 @@ $('btnCoreChain').onclick = async () => {
       pickReviewPayload, learnPayload, receiverPayload, capitalPayload,
       riskCenterPayload });
     const patch = four.patch;
-    const r = await runCoreChain({ code, market: /^[69]/.test(code) ? 'sh' : 'sz',
+    const r = await runCoreChain({ code, market: security.market,
       fetchImpl: (u, o) => fetch(u, o), now, role: sessionRole ?? 'view',
-      targetDay: day, isTradingDay: ![0, 6].includes(new Date(now).getDay()), minutes: hh * 60 + mm,
+      targetDay: day, decisionClock: Date.now,
+      isTradingDay: freshState?.marketClock?.day === day && freshState.marketClock.trading === true
+        ? true : undefined,
+      minutes: hh * 60 + mm,
       pools: derived.pools, bars: derived.bars, fourteen: derived.fourteen, patterns: derived.patterns,
       rules36: derived.rules36, ledgerA: patch.ledgerA, ledgerB: patch.ledgerB,
       positions: patch.positions, account: patch.account, radar: patch.radar,
@@ -1006,6 +1061,7 @@ $('btnCoreChain').onclick = async () => {
       ' 风险=' + four.domains.risk.status +
       (four.skipped.length ? ' · 未接/隔离 ' + four.skipped.join(',') : '') +
       '（complete 仅证据链完整，未正式验收）\n' + p1a.line;
+    if (security.note) out.textContent += '\n' + security.note;
   } catch (e) { if (!staleCore()) out.textContent = '核心链 代码=' + code + ' · 目标日=' + day + ' 失败：' + errText(e); }
 };
 $('btnStock').onclick = () => selectStock($('inCode').value.trim(), 'manual');
@@ -1039,6 +1095,7 @@ document.addEventListener('visibilitychange', () => {
   // H7: 跨日回到前台,旧派生结果清空、旧数据明示过期降级,不静默拼链
   if (loadedDayShanghai && loadedDayShanghai !== todayShanghai()) {
     invalidateDerived();
+    liveEntry.clearRealPayloads('cross-day');
     $('globalMeta').textContent = '数据为 ' + loadedDayShanghai +
       ' 取的、已跨日：流程/核心链旧结果已清空，市场/池/个股数据已过期降级，请点「刷新全部」。';
   }
@@ -1047,17 +1104,28 @@ document.addEventListener('visibilitychange', () => {
 async function refreshAll() {
   liveEntry.clearRealPayloads('refresh'); // 刷新清注入,防旧回包冒充本次
   invalidateDerived(); // H4/H5: 刷新使在途流程/核心链失效并清派生区
+  clearSearchResults('刷新中，请重新搜索。');
+  clearStockResults('刷新中，旧个股及K线结果已清空。');
+  statePayload = null; poolsView = []; poolPayloadAll = {}; matchesPayload = null;
+  sessionRole = null; loadedDayShanghai = null;
+  setIdentity();
+  $('outMarket').innerHTML = ''; $('outPools').innerHTML = ''; $('outPoolRows').innerHTML = '';
+  $('metaPools').textContent = '等待本次市场数据。';
+  setStep(2, 'current', '等待市场数据…');
   $('btnRefresh').disabled = true;
   try {
-    const ok = await loadMarket();
-    if (ok) await loadPools();
-    else {
-      // 市场失败时清空旧池，不用旧池数据冒充本次结果
-      poolsView = []; poolPayloadAll = {}; matchesPayload = null;
-      $('outPools').innerHTML = ''; $('outPoolRows').innerHTML = '';
+    const loadingMarket = loadMarket();
+    const marketGeneration = gen.market;
+    const ok = await loadingMarket;
+    if (marketGeneration !== gen.market) return; // 401 已清空，保留授权失效提示
+    if (!ok) {
       $('metaPools').textContent = '市场未取到，股票池未派生（旧池已清空，不冒充）。';
       setStep(2, '', '未查询');
+      return;
     }
+    await loadPools();
+    if (marketGeneration !== gen.market) return;
+    $('globalMeta').textContent = '身份由服务端登录会话决定，接口失败或字段缺失如实显示。';
     if (selectedCode) await selectStock(selectedCode, 'refresh');
   } finally {
     $('btnRefresh').disabled = false;
@@ -1096,19 +1164,23 @@ function run423Check() {
   }
   const id = live.canonicalId;
   const integrated = live.owner === 'integrated' ? live.ownerResult : null;
+  const bindingUnverified = !ctx423.roster && integrated?.route?.startsWith('p2a') &&
+    integrated.state === 'consumed';
   let html = '<p class="meta">唯一真源 ' + esc(id) +
     (live.normalizedFrom ? '（由 ' + esc(live.normalizedFrom) + ' 归一）' : '') +
     ' · owner=' + esc(live.owner) + '/' + esc(live.ownerRoute) +
-    ' · 计数判定 ' + esc(live.displayState) +
+    ' · 计数判定 ' + esc(bindingUnverified ? 'undetermined（代码名称绑定未核）' : live.displayState) +
     ' · 影子成员 ' + esc(live.shadowed.length ? live.shadowed.join('、') : '无') +
     '（不重复计数）· 载荷来源：' + esc(live.payloadSource.sourceLabel) +
     '，验收 not-formally-accepted。</p>';
   if (integrated) {
-    html += '<p class="meta">集成hub ' + esc(integrated.id ?? id) + ' 状态 ' + esc(integrated.state) + (integrated.tier ? (integrated.route === 'p3a-write-isolated' ? ' · P3-A分档 ' + esc(integrated.tier) + (integrated.writeTier ? '/' + esc(integrated.writeTier) : '') : ' · P1-A分档 ' + esc(integrated.tier) + ' · 剩余 ' + esc(integrated.remaining ?? '')) : '') + (integrated.p2bClass ? ' · P2-B ' + esc(integrated.p2bClass) + '：' + esc(integrated.reason ?? '') : '') + (integrated.route?.startsWith('p2a') ? ' · ' + esc(integrated.route) + (integrated.verdict ? ' 本项verdict ' + esc(integrated.verdict) : '') + (integrated.candidateVerdict ? ' 候选全域（非本项结论） ' + esc(integrated.candidateVerdict) : '') : '') + '，验收 not-formally-accepted。</p>';
+    const state = bindingUnverified ? 'undetermined' : integrated.state;
+    const verdict = bindingUnverified ? 'undetermined' : integrated.verdict;
+    html += '<p class="meta">集成hub ' + esc(integrated.id ?? id) + ' 状态 ' + esc(state) + (integrated.tier ? (integrated.route === 'p3a-write-isolated' ? ' · P3-A分档 ' + esc(integrated.tier) + (integrated.writeTier ? '/' + esc(integrated.writeTier) : '') : ' · P1-A分档 ' + esc(integrated.tier) + ' · 剩余 ' + esc(integrated.remaining ?? '')) : '') + (integrated.p2bClass ? ' · P2-B ' + esc(integrated.p2bClass) + '：' + esc(integrated.reason ?? '') : '') + (integrated.route?.startsWith('p2a') ? ' · ' + esc(integrated.route) + (verdict ? ' 本项verdict ' + esc(verdict) : '') + (integrated.candidateVerdict ? ' 候选全域（非本项结论） ' + esc(integrated.candidateVerdict) : '') : '') + '，验收 not-formally-accepted。</p>';
     // D2：p2a项附ctx口径；roster未提供且判consumed时入口层降级未判定
     if (integrated.route?.startsWith('p2a'))
       html += '<p class="meta">' + esc(ctxNote(ctx423)) +
-        (!ctx423.roster && integrated.state === 'consumed'
+        (bindingUnverified
           ? '；入口降级：code-name绑定未核，本项按未判定看待（不计consumed）。'
           : '。') + '</p>';
     if (integrated.state === 'rejected' && integrated.reason &&
@@ -1308,6 +1380,7 @@ $('btnCardAll').onclick = async () => {
         '候选证据全域（非逐卡结论）' + v.candidates.verdict +
         ' 候选代码' + v.candidates.candidateCount + '个';
       const downgraded = !ctxAll.roster && v.verdict === 'consumed-offline';
+      const complex = cardComplexOutcome(v, ctxAll);
       const ev = evidenceDisplay(cardId, resolved.payload,
         { role: sessionRole ?? 'view' });
       if (ev.missingFields.length) gapSum.missingCards++;
@@ -1318,10 +1391,10 @@ $('btnCardAll').onclick = async () => {
       if (ev.routesWithoutFields.length) gapSum.noFieldRouteCards++;
       rows.push('<tr><td>' + esc(cardId) + '</td><td>' + esc(v.name ?? '—') +
         '</td><td>' + esc(downgraded ? 'undetermined（绑定未核降级）' : v.verdict) +
-        '</td><td>' + esc(v.complex ? v.complex.consumedIds.length + '/' +
-          v.complex.total : '—') + '</td><td>' +
-        esc(v.complex?.undeterminedIds.join(',') || '—') + '</td><td>' +
-        esc(v.complex?.invalidIds.join(',') || '—') + '</td><td>' +
+        '</td><td>' + esc(complex ? complex.consumedIds.length + '/' +
+          complex.total : '—') + '</td><td>' +
+        esc(complex?.undeterminedIds.join(',') || '—') + '</td><td>' +
+        esc(complex?.invalidIds.join(',') || '—') + '</td><td>' +
         esc(v.quote?.verdict ?? '—') + '</td><td>' + esc(ev.verdict) +
         '</td><td>' + esc(formatEvidenceDisplay(ev, { limit: 4 })) +
         '</td></tr>');
@@ -1363,6 +1436,16 @@ for (const inputId of ['inCardId', 'inCardPayload'])
 
 // 初始：解析 hash（pool 须在 22 池白名单内，code 须 6 位数字，否则忽略）
 (async () => {
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const hashPool = hash.get('pool');
+  const hashCode = hash.get('code');
+  if (hashPool && POOLS22.includes(hashPool)) selectedPool = hashPool;
+  if (hashCode && /^\d{6}$/.test(hashCode)) {
+    selectedCode = hashCode;
+    $('inCode').value = hashCode;
+  }
+  setIdentity();
+  drawKline([]);
   const dv = dualViewportSimulation(document.documentElement.outerHTML);
   const simChain = await createCandidateChain({ role: 'view',
     expectedDate: '2026-12-18', fetchers: { simulated: true,
@@ -1383,17 +1466,7 @@ for (const inputId of ['inCardId', 'inCardPayload'])
     (dv.pass ? '通过' : '未通过') + '；候选链模拟驱动 ' + simChain.status +
     '（模拟数据，不计真实）；新浪矛盾行情模拟校验 ' + sinaSim.status +
     '（高低价矛盾/负量不报 ok，模拟不计真实）；真机待验，不计签收。';
-  setIdentity();
-  drawKline([]);
-  const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
-  const hashPool = hash.get('pool');
-  const hashCode = hash.get('code');
-  if (hashPool && POOLS22.includes(hashPool)) selectedPool = hashPool;
   await refreshAll();
-  if (hashCode && /^\d{6}$/.test(hashCode)) {
-    $('inCode').value = hashCode;
-    await selectStock(hashCode, 'hash');
-  }
 })();
 </script>
 </body>

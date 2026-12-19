@@ -36,13 +36,16 @@ function sellableEvidence(paperPayload, ledgerPayload, key, code) {
     if (!own.length) return {state: 'ok', qty: 0};
     let total = 0;
     for (const r of own) {
-      const q = r.available ?? r.sellable;
+      const q = r.available ?? r.sellable ?? r.availableQty;
+      if ([r.sellable,r.available,r.availableQty].some(v => v != null && v !== q))
+        return {state: 'conflict'};
       if (!Number.isSafeInteger(q) || q < 0) return {state: 'missing'};
       total += q;
     }
     return {state: 'ok', qty: total};
   };
   const a = sideQty(paperPayload), b = sideQty(ledgerPayload);
+  if (a.state === 'conflict' || b.state === 'conflict') return {state:'conflict'};
   if (a.state !== 'ok' || b.state !== 'ok') return {state: 'missing'};
   if (a.qty !== b.qty) return {state: 'conflict'};
   return {state: 'ok', qty: a.qty};
@@ -68,6 +71,8 @@ export function derivePaperOrder({code, intent, paperPayload, ledgerPayload,
     return base('invalid', ['real-trading-intent-refused:仅模拟盘证据组装']);
   if (payloadRejection(intent) || simulatedMarker(intent))
     return base('invalid', ['intent-rejected-or-simulated-marker']);
+  if (intent.day != null && intent.day !== targetDay)
+    return base('conflict', ['intent-day-mismatch']);
   const side = intent.side;
   if (side !== 'buy' && side !== 'sell')
     return base('invalid', ['side-must-be-buy-or-sell']);
@@ -118,6 +123,9 @@ export function derivePaperOrder({code, intent, paperPayload, ledgerPayload,
     return base('conflict', ['multiple-ready-accounts:须指定accountKey或intent.accountId,不猜账户']);
   const view = candidates[0];
   if (!idOk(view.accountId)) return base('invalid', ['accountId-not-scalar']);
+  if ((intent.revision != null && intent.revision !== view.revision) ||
+      (intent.fingerprint != null && intent.fingerprint !== view.fingerprint))
+    return base('conflict', ['intent-ledger-version-mismatch']);
   if (view.day !== targetDay)
     return base('stale', [`ledger-day-${view.day}-ne-target-${targetDay}:旧账不组装当日订单`]);
   if (typeof view.availableCash !== 'number' || !Number.isFinite(view.availableCash))

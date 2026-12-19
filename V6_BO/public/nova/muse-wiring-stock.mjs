@@ -145,7 +145,9 @@ export function aggregateKline(rows, period, expect = {}) {
     });
   }
 
-  return { rows: result, skipped };
+  const lastValidDay = parsedRows.length
+    ? periodKey(parsedRows.at(-1).date, 'day') : null;
+  return { rows: result, skipped, lastValidDay };
 
   function validSeries(values) {
     return (

@@ -587,6 +587,7 @@ export async function runCoreChain({
   market = 'sh',
   fetchImpl,
   now,
+  decisionClock,
   role,
   targetDay,
   isTradingDay,
@@ -1109,6 +1110,21 @@ export async function runCoreChain({
   // 快照时刻不晚于末个分钟点则不追加，不造未来点。
   if (Array.isArray(series) && series.length && at > series[series.length - 1].at)
     series = [...series, {code, price: raw.price, at, vol: null}];
+  // MD30 只在即时判定前重新取时。离线回放仍用显式注入的固定时点。
+  // 抓取与指标计算的耗时不能延长报价寿命，时钟异常不回退到旧时点。
+  if (decisionClock !== undefined) {
+    let end;
+    try { end = decisionClock(); } catch { end = null; }
+    if (!Number.isFinite(now) || !Number.isSafeInteger(end) || end < now ||
+        !Number.isFinite(new Date(end).getTime())) {
+      return {status:'blocked', candidate:false, fresh:false, stage:'clock',
+        verdict:{status:'blocked', explain:'决策时钟缺失或回拨，无法核实报价时效'},
+        summary:'决策时钟缺失或回拨，无法核实报价时效', wired:wired || [], missingInputs};
+    }
+    now = end;
+    const shanghai = new Date(now + 8 * 3600000);
+    minutes = shanghai.getUTCHours() * 60 + shanghai.getUTCMinutes();
+  }
   const fused = fuseQuotes(quotes, now);
   const pipeline = runPipeline({
     provenance: 'real',

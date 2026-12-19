@@ -40,8 +40,11 @@ const isPlainObject = (v) => {
   const proto = Object.getPrototypeOf(v);
   return proto === Object.prototype || proto === null;
 };
-const day10 = (v) => typeof v === 'string' &&
-  /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null;
+const day10 = (v) => {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+  const time = Date.parse(v + 'T00:00:00Z');
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === v ? v : null;
+};
 
 // 深克隆+深冻结：克隆失败（函数/循环/恶意 getter）整路拒绝，
 // 不留半注入状态。structuredClone 在浏览器/Node 均可用。
@@ -76,7 +79,7 @@ function validateRouteTable(input) {
     catch { rejectedRoutes.push(route); continue; }
     // 拒绝信封路由保留在表中供 owner 逐字段判定（missing/invalid
     // 如实），同时登记 envelopeRejectedRoutes 供展示降级。
-    if (payloadRejection(body)) envelopeRejectedRoutes.push(route);
+    if (payloadRejection(table[route])) envelopeRejectedRoutes.push(route);
   }
   return { table: Object.freeze(table), rejectedRoutes,
     envelopeRejectedRoutes };
@@ -120,10 +123,11 @@ export function createLiveEntryMount({
       table: validated.table,
       envelopeRejectedRoutes:
         Object.freeze([...validated.envelopeRejectedRoutes].sort()),
-      source: typeof meta?.source === 'string' && meta.source.trim()
-        ? meta.source.trim().slice(0, 80) : '宿主注入真实回包',
+      source: typeof meta?.source === 'string'
+        ? meta.source.slice(0, 256).replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 80) || '未申报'
+        : '未申报',
       tradeDay: day10(meta?.tradeDay),
-      injectedAt: Number.isFinite(meta?.at) ? meta.at : Date.now(),
+      injectedAt: Date.now(),
     });
     notify({ type: 'injected', routes: Object.keys(injected.table) });
     return Object.freeze({ accepted: true,
@@ -199,8 +203,8 @@ export function createLiveEntryMount({
         injected.tradeDay !== ctxDay;
       return Object.freeze({ payload: injected.table,
         sourceKind: 'injected',
-        sourceLabel: `宿主注入真实回包 ${Object.keys(injected.table).sort().join('、')}` +
-          `（来源 ${injected.source} · 回包交易日=${injected.tradeDay ?? '未标注'}` +
+        sourceLabel: `外部载荷 ${Object.keys(injected.table).sort().join('、')}` +
+          `（尚未验证是否为宿主注入真实回包 · 自报来源 ${injected.source} · 回包交易日=${injected.tradeDay ?? '未标注'}` +
           ` · 注入时刻=${new Date(injected.injectedAt).toISOString()}）` +
           (stale ? '；与判定交易日不一致或未标注，stale 降级不冒充当日' : '') +
           (injected.envelopeRejectedRoutes.length
@@ -300,7 +304,7 @@ export function createLiveEntryMount({
     // 一律 ok:false，宿主按 ok 汇总不再假全绿。
     const shape = normalizeHubResult(ownerResult,
       { expectedId: truth.canonicalId });
-    const ok = shape.green === true && !singleEnvelopeRejected
+    const ok = shape.green === true && resolved.sourceKind !== 'injected' && !singleEnvelopeRejected
       && !resolved.envelopeRejectedRoutes.length
       && !supplementaryRejected && !resolved.stale;
     return Object.freeze({
@@ -327,7 +331,9 @@ export function createLiveEntryMount({
             ? `${countingVerdict}（补充证据未通过，降级不计通过）`
             : resolved.stale
               ? `${countingVerdict}（注入回包 stale 降级）`
-              : countingVerdict,
+              : resolved.sourceKind === 'injected'
+                ? `${countingVerdict}（外部来源待核，仅显示离线判定）`
+                : countingVerdict,
       payloadSource: resolved,
       acceptance: LIVE_ENTRY_ACCEPTANCE, signoffDelta: 0,
     });

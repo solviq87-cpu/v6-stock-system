@@ -41,7 +41,7 @@ export function parseMinuteFundFlow(payload, code, expectedDate) {
         (p.length === 7 && !(NUM.test(p[6].trim()) &&
           Math.abs(Number(p[6])) <= 100)))
       return base('invalid', code);
-    const m = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})$/.exec(p[0].trim());
+    const m = /^(\d{4}-\d{2}-\d{2}) (\d{2}:[0-5]\d)$/.exec(p[0]);
     if (!p.slice(1, 6).every(v => NUM.test(v.trim())))
       return base('invalid', code);
     const nums = p.slice(1, 6).map(Number);

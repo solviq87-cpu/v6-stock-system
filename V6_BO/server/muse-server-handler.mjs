@@ -164,7 +164,7 @@ export function createServerHandler({
           query, route: path });
       } catch (err) {
         log('request.error', { method: m, route: path });
-        return fail(500, 'internal-error', { reason: redactText((err && err.message) || err) });
+        return fail(500, 'internal-error'); // 不向客户端回显适配器内部异常
       }
       if (!result || typeof result !== 'object' || Array.isArray(result))
         return fail(502, 'invalid-result');

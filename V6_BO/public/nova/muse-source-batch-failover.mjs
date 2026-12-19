@@ -6,7 +6,7 @@
 // 数据诚实原则：来源如实标注（主源/备源不冒充），旧行情不冒充新鲜，
 // 备源接管不冒充主源正常，双源全挂如实报 all-down，不填假数据。
 
-import { payloadRejection } from './muse-wiring-state.mjs'; // 判定真源
+import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs'; // 判定真源
 
 export const FULL_MARKET_CYCLE_MS = 10 * 60 * 1000; // 全市场一轮 10 分钟
 export const FOCUS_INTERVAL_MIN_MS = 5 * 1000; // 重点股最快 5 秒
@@ -146,9 +146,22 @@ export function mergeQuotes(existing, incoming) {
     : Object.entries(existing && typeof existing === 'object' ? existing : {});
   // 键形保留首见形态(既有消费者按 sh600000 取值),同股异形只留一键。
   const keyOf = new Map();
+  const newerThan = (row, cur) => {
+    const at = row?.quoteAt ?? row?.at;
+    const curAt = cur?.quoteAt ?? cur?.at;
+    return Number.isFinite(at) && (!Number.isFinite(curAt) || at > curAt ||
+      (at === curAt && Number.isFinite(row.seq) &&
+        (!Number.isFinite(cur.seq) || row.seq > cur.seq)));
+  };
   for (const [k, v] of seed) {
     const c = canonCode(k);
-    if (c && keyOf.has(c)) continue;
+    if (c && keyOf.has(c)) {
+      const key = keyOf.get(c);
+      if (newerThan(v, merged.get(key)) && Number.isFinite(v?.price) && v.price > 0 &&
+          (!v.code || canonCode(v.code) === c) && !payloadRejection(v) && !simulatedMarker(v))
+        merged.set(key, v);
+      continue;
+    }
     merged.set(k, v);
     if (c) keyOf.set(c, k);
   }
@@ -161,14 +174,9 @@ export function mergeQuotes(existing, incoming) {
     const quoteAt = row?.quoteAt ?? row?.at;
     if (!code || !Number.isFinite(quoteAt) ||
         !Number.isFinite(row?.price) || row.price <= 0 ||
-        payloadRejection(row)) { rejectedInvalid++; continue; }
+        payloadRejection(row) || simulatedMarker(row)) { rejectedInvalid++; continue; }
     const key = keyOf.get(code) ?? row.code.trim();
-    const cur = merged.get(key);
-    const curAt = cur ? (cur.quoteAt ?? cur.at) : null;
-    const newer = cur == null || !Number.isFinite(curAt) || quoteAt > curAt ||
-      (quoteAt === curAt && Number.isFinite(row.seq) &&
-        (!Number.isFinite(cur.seq) || row.seq > cur.seq));
-    if (newer) { merged.set(key, row); keyOf.set(code, key); accepted++; }
+    if (newerThan(row, merged.get(key))) { merged.set(key, row); keyOf.set(code, key); accepted++; }
     else rejectedOld++;
   }
   return { merged, accepted, rejectedOld, rejectedInvalid };
@@ -405,8 +413,10 @@ export class BatchFailoverScheduler {
     let requeued = false;
     const failedSource = task.source, failedRole = task.sourceRole;
     if (task.attempts < this.maxAttempts) {
-      task.scheduledAt = now; task.source = null;
-      this.queue.push(task); requeued = true;
+      // 每次派发拥有独立回执标识。此前旧超时回包能替备源确认成功。
+      this.queue.push({...task, id: `retry-${task.seq}-${task.attempts}`,
+        scheduledAt: now, source: null});
+      requeued = true;
     } else this.deadLetter.push({ ...task, failedAt: now, kind: h.lastErrorKind });
     return { status: 'failed', source: failedSource, role: failedRole,
       consecutiveFailures: h.consecutiveFailures, backoffMs: wait,
