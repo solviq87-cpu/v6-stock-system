@@ -531,3 +531,41 @@ test('index红方: 科学计数/尾随垃圾/非法日期/负量额整组invalid
   const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),indexFetchImpl:ix});
   assert.notEqual(r.status,'candidate'); // 指数证据不升级裁决
 });
+
+// 第二十八轮：腾讯未复权日线接 bars（此前只靠登录 /api/kline）
+import {parseTencentDailyBars,fetchTencentDailyBars} from '../public/nova/muse-daily-bars.mjs';
+const dayPayload=(rows,qtCode='600000')=>({code:0,msg:'',data:{sh600000:{day:rows,qt:{sh600000:['1','PF',qtCode]}}}});
+const dayRows=[['2026-12-17','10.350','10.510','10.590','10.300','585117.000'],
+  ['2026-12-18','10.500','10.410','10.570','10.360','494765.000']];
+test('daily: 真实形状解析+末日ok异日stale+分红标注行保留',()=>{
+  const r=parseTencentDailyBars(dayPayload(dayRows),'sh600000','2026-12-18');
+  assert.equal(r.status,'ok');assert.equal(r.bars.length,2);assert.equal(r.bars[1].close,10.41);
+  assert.equal(r.bars[1].volume,494765);assert.equal(r.adjust,'none');assert.equal(r.kind,'native');
+  assert.equal(parseTencentDailyBars(dayPayload(dayRows),'sh600000','2026-12-19').status,'stale');
+  const div=parseTencentDailyBars(dayPayload([['2026-07-16','8.920','8.850','8.940','8.800','755826.000',
+    {nd:'2025',fh_sh:'4.2',FHcontent:'10派4.2元'}]]),'sh600000','2026-07-16');
+  assert.equal(div.status,'ok');assert.equal(div.bars[0].dividendNote.FHcontent,'10派4.2元');
+});
+test('daily: 串股qt/日期倒序/OHLC矛盾/负量/中段缩放整组invalid',()=>{
+  assert.equal(parseTencentDailyBars(dayPayload(dayRows,'000001'),'sh600000','2026-12-18').status,'invalid');
+  assert.equal(parseTencentDailyBars(dayPayload([...dayRows].reverse()),'sh600000','2026-12-18').status,'invalid');
+  assert.equal(parseTencentDailyBars(dayPayload([['2026-12-18','10.5','10.41','10.3','10.36','1']]),'sh600000','2026-12-18').status,'invalid');
+  assert.equal(parseTencentDailyBars(dayPayload([['2026-12-18','10.5','10.41','10.57','10.36','-1']]),'sh600000','2026-12-18').status,'invalid');
+  assert.equal(parseTencentDailyBars(dayPayload([dayRows[0],
+    ['2026-12-18','20.5','20.41','20.57','20.36','1']]),'sh600000','2026-12-18').status,'invalid');
+  assert.equal(parseTencentDailyBars(dayPayload([]),'sh600000','2026-12-18').status,'missing');
+});
+test('daily: 无注入missing不假执行,核心链bars缺失才取且末收核对',async()=>{
+  assert.equal((await fetchTencentDailyBars('sh600000',{})).status,'missing');
+  const bf=async()=>({ok:true,text:async()=>JSON.stringify(dayPayload(
+    [['2026-12-18','10.00','10.10','10.20','9.80','123456']]))});
+  const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),barsFetchImpl:bf});
+  // 末根12-18与行情日12-19不一致→stale不用,bars仍缺失如实
+  assert.equal(r.dailyBars.status,'stale');assert.ok(r.missingInputs.includes('bars'));
+  const bf2=async()=>({ok:true,text:async()=>JSON.stringify(dayPayload(
+    [['2026-12-19','10.00','10.10','10.20','9.80','123456']]))});
+  const r2=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),barsFetchImpl:bf2});
+  assert.equal(r2.dailyBars.status,'ok');assert.ok(!r2.missingInputs.includes('bars'));
+  assert.ok(r2.wired.some(w=>w.startsWith('bars:1根日线(腾讯未复权')));
+  assert.notEqual(r2.status,'candidate');
+});

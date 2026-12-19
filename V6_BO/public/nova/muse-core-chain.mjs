@@ -12,6 +12,7 @@ import {fetchTencentMinute} from './muse-minute-series.mjs';
 import {fetchSinaFundFlow} from './muse-fund-flow.mjs';
 import {fetchSinaIndustryBoards} from './muse-sector-board.mjs';
 import {fetchSinaIndexes} from './muse-index-quote.mjs';
+import {fetchTencentDailyBars} from './muse-daily-bars.mjs';
 
 const INPUTS = [
   'patterns', 'fourteen', 'rules36', 'pools', 'bars', 'ledgerA', 'ledgerB',
@@ -394,7 +395,8 @@ export async function runCoreChain({
   seriesFetchImpl,
   fundFetchImpl,
   sectorFetchImpl,
-  indexFetchImpl
+  indexFetchImpl,
+  barsFetchImpl
 }) {
   const values = {
     patterns, fourteen, rules36, pools, bars, ledgerA, ledgerB, positions,
@@ -430,6 +432,21 @@ export async function runCoreChain({
       series = minute.points;
       wired = [...(wired || []), `series:分时${minute.points.length}点(腾讯1分钟)`];
       const i = missingInputs.indexOf('series');
+      if (i >= 0) missingInputs.splice(i, 1);
+    }
+  }
+  // 第二十八轮：日线 bars 缺失时取腾讯未复权日线（此前只靠登录
+  // /api/kline）。已有 bars 不覆盖；末根日期须与行情日期一致，
+  // 末收与现价偏差>5% 视为串股/口径错位整组不用。
+  let dailyBars = null;
+  if (bars == null && barsFetchImpl && raw?.date) {
+    dailyBars = await fetchTencentDailyBars(key, {fetchImpl: barsFetchImpl, expectedDate: raw.date});
+    const last = dailyBars.bars[dailyBars.bars.length - 1];
+    if (dailyBars.status === 'ok' && dailyBars.code === code && last &&
+        Math.abs(last.close - raw.price) / raw.price <= 0.05) {
+      bars = dailyBars.bars;
+      wired = [...(wired || []), `bars:${bars.length}根日线(腾讯未复权,末根${dailyBars.date})`];
+      const i = missingInputs.indexOf('bars');
       if (i >= 0) missingInputs.splice(i, 1);
     }
   }
@@ -482,6 +499,7 @@ export async function runCoreChain({
       fundFlow: staleFund,
       sector: staleSector,
       index: staleIndex,
+      dailyBars,
       crossCheck: staleCross,
       quote: raw,
       missingInputs,
@@ -622,6 +640,7 @@ export async function runCoreChain({
     fundFlow,
     sector,
     index,
+    dailyBars,
     series: series ?? null,
     crossCheck,
     singleSource: !crossCheck.verified,
