@@ -18,6 +18,7 @@ import {computeTechnical} from './muse-technical.mjs';
 import {computeOscillators} from './muse-oscillators.mjs';
 import {computeVolatility} from './muse-volatility.mjs';
 import {computeReturns} from './muse-returns.mjs';
+import {computePricePosition} from './muse-price-position.mjs';
 import {classifyDataTiers} from './muse-data-tiers.mjs';
 
 const INPUTS = [
@@ -370,7 +371,7 @@ export function coreChainSummary(r) {
 }
 
 // batch44：已解析证据统一时效分层进卡片/策略证据链。
-function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,bars},now,targetDay){
+function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,bars},now,targetDay){
   const ev=[];
   if(raw?.date&&raw?.time)ev.push({id:'quote',granularity:'realtime',source:raw.source??'sina-free',kind:'native',date:raw.date,at:Date.parse(`${raw.date}T${raw.time}+08:00`)});
   if(book)ev.push({id:'book',granularity:'realtime',source:'tencent',kind:'native',date:book.date??raw?.date,at:book.at??null});
@@ -383,6 +384,7 @@ function buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,tech
   if(oscillators?.status==='ok')ev.push({id:'oscillators',source:oscillators.source,kind:oscillators.kind,date:oscillators.date});
   if(volatility?.status==='ok')ev.push({id:'volatility',source:volatility.source,kind:volatility.kind,date:volatility.date});
   if(returns?.status==='ok')ev.push({id:'returns',source:returns.source,kind:returns.kind,date:returns.date});
+  if(pricePosition?.status==='ok')ev.push({id:'pricePosition',source:pricePosition.source,kind:pricePosition.kind,date:pricePosition.date});
   if(Array.isArray(bars)&&bars.length)ev.push({id:'bars',source:'tencent-daily',kind:'native',date:bars[bars.length-1]?.date});
   return classifyDataTiers(ev,now,targetDay);
 }
@@ -541,6 +543,11 @@ export async function runCoreChain({
     if (staleReturns?.status === 'ok')
       wired = [...(wired || []), `returns:20日${staleReturns.ret20Pct?.toFixed(2) ?? '样本不足'}%/60日${staleReturns.ret60Pct?.toFixed(2) ?? '样本不足'}%/60日最大回撤${staleReturns.maxDrawdown60Pct?.toFixed(2) ?? '样本不足'}%(日线自行计算未复权,stale不进信号)`];
     else missingInputs.push('returns');
+    const stalePricePosition = bars && raw?.date
+      ? computePricePosition(bars, code, raw.date) : null;
+    if (stalePricePosition?.status === 'ok')
+      wired = [...(wired || []), `pricePosition:20日位置${stalePricePosition.pos20Pct?.toFixed(1) ?? '样本不足'}%/60日位置${stalePricePosition.pos60Pct?.toFixed(1) ?? '样本不足'}%(日线自行计算未复权,stale不进信号)`];
+    else missingInputs.push('pricePosition');
     const status = raw?.status || 'missing';
     const result = {
       status,
@@ -560,7 +567,8 @@ export async function runCoreChain({
       oscillators: staleOscillators,
       volatility: staleVolatility,
       returns: staleReturns,
-      dataTiers: buildDataTiers({raw,book:staleBackup?.book,series,fundFlow:staleFund,sector:staleSector,index:staleIndex,fundamentals:staleFundamentals,technical:staleTechnical,oscillators:staleOscillators,volatility:staleVolatility,returns:staleReturns,bars},now,raw?.date??targetDay),
+      pricePosition: stalePricePosition,
+      dataTiers: buildDataTiers({raw,book:staleBackup?.book,series,fundFlow:staleFund,sector:staleSector,index:staleIndex,fundamentals:staleFundamentals,technical:staleTechnical,oscillators:staleOscillators,volatility:staleVolatility,returns:staleReturns,pricePosition:stalePricePosition,bars},now,raw?.date??targetDay),
       crossCheck: staleCross,
       quote: raw,
       missingInputs,
@@ -650,6 +658,10 @@ export async function runCoreChain({
   if (returns?.status === 'ok')
     wired = [...(wired || []), `returns:5日${returns.ret5Pct?.toFixed(2) ?? '样本不足'}%/20日${returns.ret20Pct?.toFixed(2) ?? '样本不足'}%/60日${returns.ret60Pct?.toFixed(2) ?? '样本不足'}%/60日最大回撤${returns.maxDrawdown60Pct?.toFixed(2) ?? '样本不足'}%/20日上涨日占比${returns.upDayRatio20Pct?.toFixed(0) ?? '样本不足'}%(日线自行计算未复权)`];
   else missingInputs.push('returns');
+  const pricePosition = bars ? computePricePosition(bars, code, raw.date) : null;
+  if (pricePosition?.status === 'ok')
+    wired = [...(wired || []), `pricePosition:20日位置${pricePosition.pos20Pct?.toFixed(1) ?? '样本不足'}%/60日位置${pricePosition.pos60Pct?.toFixed(1) ?? '样本不足'}%/距60日高${pricePosition.distHigh60Pct?.toFixed(2) ?? '样本不足'}%/距60日低${pricePosition.distLow60Pct?.toFixed(2) ?? '样本不足'}%(日线自行计算未复权)`];
+  else missingInputs.push('pricePosition');
   const at = Date.parse(`${raw.date}T${raw.time}+08:00`);
   const quotes = [{
     code,
@@ -710,7 +722,8 @@ export async function runCoreChain({
     technicalNative: technical?.status === 'ok' ? technical : null,
     oscillatorsNative: oscillators?.status === 'ok' ? oscillators : null,
     volatilityNative: volatility?.status === 'ok' ? volatility : null,
-    returnsNative: returns?.status === 'ok' ? returns : null
+    returnsNative: returns?.status === 'ok' ? returns : null,
+    pricePositionNative: pricePosition?.status === 'ok' ? pricePosition : null
   });
   const age = now - at;
   const result = {
@@ -740,7 +753,8 @@ export async function runCoreChain({
     oscillators,
     volatility,
     returns,
-    dataTiers: buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,bars},now,targetDay),
+    pricePosition,
+    dataTiers: buildDataTiers({raw,book,series,fundFlow,sector,index,fundamentals,technical,oscillators,volatility,returns,pricePosition,bars},now,targetDay),
     series: series ?? null,
     crossCheck,
     singleSource: !crossCheck.verified,
