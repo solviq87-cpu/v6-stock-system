@@ -74,7 +74,11 @@ export function parseSinaIndustryBoards(text) {
     top: sorted[0], bottom: sorted[sorted.length - 1] });
 }
 
-export async function fetchSinaIndustryBoards({ fetchImpl } = {}) {
+export async function fetchSinaIndustryBoards(input = {}) {
+  // batch94: null 入参此前解构 TypeError,降空如实 missing。
+  const { fetchImpl } =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? input : {};
   if (typeof fetchImpl !== 'function') return base('missing');
   try {
     const r = await fetchImpl('https://vip.stock.finance.sina.com.cn/q/view/newSinaHy.php',

@@ -12,6 +12,7 @@
 // 每条 74 id 在 PRODUCER_REGISTRY 登记 autonomy 与 stillNeeds；
 // formallyAcceptedNew 恒 0，真实回包/正式入口/签收未验。
 import { backendContractList } from './muse-backend-contract.mjs';
+import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -88,10 +89,20 @@ export function idleLeftHours(ts, now, viewIdleHours) { // FD083
     return null;
   return Math.max(0, viewIdleHours - (now - ts) / 3600000);
 }
-export function backoffState({ failures, baseMs = 1000, capMs = 60000,
-  lastFailureAt = null, now = null } = {}) { // FD004 指数退避
-  if (!fin(failures) || failures < 0 || !fin(baseMs) || baseMs <= 0
-    || !fin(capMs) || capMs < baseMs) return out(null, ['failures/baseMs/capMs']);
+export function backoffState(input = {}) { // FD004 指数退避
+  // batch94: null 入参解构 TypeError;failures 小数、天文
+  // base/cap(1e15 使重试近乎永不到期)、未来 lastFailureAt
+  // 此前照单全收 produced。failures 须非负整数,cap 钳上限
+  // 1 小时域外判缺失,未来失败时点不产冷却结论。
+  const { failures, baseMs = 1000, capMs = 60000,
+    lastFailureAt = null, now = null } =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? input : {};
+  if (!Number.isSafeInteger(failures) || failures < 0
+    || !fin(baseMs) || baseMs <= 0
+    || !fin(capMs) || capMs < baseMs || capMs > 3600000
+    || (fin(lastFailureAt) && fin(now) && lastFailureAt > now))
+    return out(null, ['failures/baseMs/capMs']);
   const delayMs = failures === 0 ? 0
     : Math.min(capMs, baseMs * 2 ** (failures - 1));
   return out({ failures, delayMs, capMs,
@@ -105,8 +116,11 @@ export function holdingsMarket(items) { // FD105 任一行缺市值→null 不�
   const missing = [];
   let market = 0;
   items.forEach((h, i) => {
-    const mv = isObj(h) ? (fin(h.marketValue) ? h.marketValue
-      : fin(h.qty) && fin(h.price) ? h.qty * h.price : null) : null;
+    // wave06: 负 qty/非正 price/负市值是非法行，不求和洗成总额
+    const mv = isObj(h) ? (fin(h.marketValue) && h.marketValue >= 0
+        && !(fin(h.qty) && h.qty < 0) ? h.marketValue
+      : fin(h.qty) && h.qty >= 0 && fin(h.price) && h.price > 0
+        ? h.qty * h.price : null) : null;
     if (mv === null) missing.push(`items[${i}].marketValue|qty*price`);
     else market += mv;
   });
@@ -212,41 +226,79 @@ function rejectSecrets(input) {
     && typeof input[k] === 'string' && input[k].length > 0)
     .map(k => `${k}（明文禁止进入生产者）`);
 }
+const maskedPhone = v => { // 路由形状 boundPhone/masked：含 * 掩码直收，
+  const s = str(v);        // 明文号码只掩码出包，绝不回显
+  if (!s) return null;
+  return s.includes('*') ? s : maskPhone(s);
+};
 export function lockStatus(flags = {}) { // FD048-053
   const bad = rejectSecrets(flags);
   if (bad.length) return out(null, bad);
   const role = ['edit', 'view'].includes(flags.role) ? flags.role : null;
-  const bound = flags.hasBoundPhone === true;
+  // wave06: 接受真实路由形状 boundPhone（掩码），不再只认内部键名；
+  // 路由回包只有 boundPhone 时由其有无推导 hasBoundPhone（掩码有值
+  // =已绑、显式 null=未绑），与显式标志冲突时下方 conflict 如实报。
+  const phone = maskedPhone(flags.boundPhoneMasked)
+    ?? maskedPhone(flags.boundPhone) ?? maskPhone(flags.boundPhoneRaw);
+  const bound = typeof flags.hasBoundPhone === 'boolean'
+    ? flags.hasBoundPhone : phone !== null;
+  const conflict = flags.hasBoundPhone === false && phone !== null;
   return out({ role, hasPassword: flags.hasPassword === true,
     hasViewPassword: flags.hasViewPassword === true,
     hasBoundPhone: bound,
-    boundPhone: bound ? (str(flags.boundPhoneMasked)
-      ?? maskPhone(flags.boundPhoneRaw)) : null,
+    boundPhone: bound ? phone : null,
     appVer: str(flags.appVer) },
-    [...(role ? [] : ['role']), ...(bound && !str(flags.boundPhoneMasked)
-      && !maskPhone(flags.boundPhoneRaw) ? ['boundPhone'] : []),
+    [...(role ? [] : ['role']), ...(bound && !phone ? ['boundPhone'] : []),
+      ...(conflict ? ['hasBoundPhone=false但boundPhone有值'] : []),
       ...(str(flags.appVer) ? [] : ['appVer'])]);
 }
 export function lockPhone(flags = {}) { // FD077-079 ownershipVerified 恒 false
   const bad = rejectSecrets(flags);
   if (bad.length) return out(null, bad);
-  const bound = flags.bound === true;
-  const masked = bound ? (str(flags.masked) ?? maskPhone(flags.raw)) : null;
+  // 路由形状只有 masked 时由其有无推导 bound，与显式标志冲突如实报
+  const maskedRaw = maskedPhone(flags.masked) ?? maskPhone(flags.raw);
+  const bound = typeof flags.bound === 'boolean'
+    ? flags.bound : maskedRaw !== null;
+  const masked = bound ? maskedRaw : null;
   return out({ bound, masked, ownershipVerified: false },
-    bound && !masked ? ['masked'] : []);
+    [...(bound && !masked ? ['masked'] : []),
+      ...(flags.bound === false && maskedPhone(flags.masked)
+        ? ['bound=false但masked有值'] : []),
+      // 路由回包自称已验证所有权与契约恒 false 冲突，不采信
+      ...(flags.ownershipVerified === true
+        ? ['ownershipVerified须恒false'] : [])]);
 }
 export function lockDevices(devices, viewIdleHours, now) { // FD080-084
+  // wave06: 接受真实路由形状 {items,viewIdleHours} 单参传入
+  if (isObj(devices)) {
+    if (viewIdleHours === undefined) viewIdleHours = devices.viewIdleHours;
+    devices = devices.items;
+  }
   if (!Array.isArray(devices) || !fin(viewIdleHours) || viewIdleHours < 0)
     return out(null, ['devices/viewIdleHours']);
-  const missing = [];
+  const missing = [], seen = new Set();
   const items = devices.map((d, i) => {
     const id = isObj(d) ? str(d.id) : null;
     if (!id || SECRET_KEY.test(id)) missing.push(`items[${i}].id`);
-    return { id: id && !SECRET_KEY.test(id) ? id : null,
-      role: isObj(d) && ['edit', 'view'].includes(d.role) ? d.role : null,
-      ts: isObj(d) && fin(d.ts) ? d.ts : null,
-      idleLeftHours: isObj(d)
-        ? idleLeftHours(d.ts, now, viewIdleHours) : null };
+    else if (seen.has(id)) missing.push(`items[${i}].id重复`);
+    else seen.add(id);
+    const role = isObj(d) && ['edit', 'view'].includes(d.role)
+      ? d.role : null;
+    if (!role) missing.push(`items[${i}].role`);
+    const ts = isObj(d) && fin(d.ts) && d.ts >= 0 ? d.ts : null;
+    if (ts === null) missing.push(`items[${i}].ts`);
+    if (ts !== null && fin(now) && ts > now + 60000)
+      missing.push(`items[${i}].ts在未来`);
+    // idleLeftHours 优先由 ts 复算；无 now 时保留路由原值（校验后）
+    const derivedIdle = ts !== null
+      ? idleLeftHours(ts, now, viewIdleHours) : null;
+    const routeIdle = isObj(d) && fin(d.idleLeftHours)
+      && d.idleLeftHours >= 0 ? d.idleLeftHours : null;
+    if (derivedIdle !== null && routeIdle !== null
+      && Math.abs(derivedIdle - routeIdle) > 0.01)
+      missing.push(`items[${i}].idleLeftHours与ts复算不一致`);
+    return { id: id && !SECRET_KEY.test(id) ? id : null, role, ts,
+      idleLeftHours: derivedIdle ?? routeIdle };
   });
   return out({ items, viewIdleHours }, missing);
 }
@@ -255,20 +307,40 @@ export function configProjection(cfg = {}, role) { // FD259-263
   if (bad.length) return out(null, bad);
   const revision = Number.isInteger(cfg.revision) && cfg.revision >= 0
     ? cfg.revision : null;
-  const ranges = isObj(cfg.cfgRange) ? cfg.cfgRange : null;
-  const set = isObj(cfg.cfgSet) ? cfg.cfgSet : null;
+  // wave06: cfgSet/cfgRange 不再原样透传——敏感键剥离并登记，
+  // 防设置对象里混入的口令/令牌随投影出包
+  const stripCfg = o => isObj(o) ? Object.fromEntries(
+    Object.entries(o).filter(([k]) => !SECRET_KEY.test(k))) : null;
+  const secretInCfg = ['cfgSet', 'cfgRange'].flatMap(k => isObj(cfg[k])
+    ? Object.keys(cfg[k]).filter(x => SECRET_KEY.test(x))
+      .map(x => `${k}.${x}（敏感键已剥离）`) : []);
+  const ranges = stripCfg(cfg.cfgRange);
+  const set = stripCfg(cfg.cfgSet);
   const outOfRange = [];
   if (set && ranges) for (const [k, v] of Object.entries(set)) {
     const r = ranges[k];
     if (isObj(r) && fin(v) && ((fin(r.min) && v < r.min)
       || (fin(r.max) && v > r.max))) outOfRange.push(k);
   }
-  return out({ revision, writable: role === 'edit' && revision !== null,
+  // wave06: 路由形状自带 writable 真值；role 已知时派生并核对冲突，
+  // role 未知时采信路由布尔，不再默认 false 冒充只读
+  const routeWritable = typeof cfg.writable === 'boolean'
+    ? cfg.writable : null;
+  const derivedWritable = ['edit', 'view'].includes(role)
+    ? role === 'edit' && revision !== null : null;
+  const writable = derivedWritable ?? routeWritable ?? false;
+  return out({ revision, writable,
     investmentAssistant: isObj(cfg.investmentAssistant)
       ? produceInvestmentAssistant(cfg.investmentAssistant).value : null,
     cfgSet: set, cfgRange: ranges },
     [...(revision === null ? ['revision'] : []),
       ...(set ? [] : ['cfgSet']), ...(ranges ? [] : ['cfgRange']),
+      ...secretInCfg,
+      ...(derivedWritable !== null && routeWritable !== null
+        && derivedWritable !== routeWritable
+        ? ['writable与role/revision派生不一致'] : []),
+      ...(derivedWritable === null && routeWritable === null
+        ? ['writable/role'] : []),
       ...outOfRange.map(k => `cfgSet.${k}超出cfgRange`)]);
 }
 
@@ -1193,6 +1265,380 @@ export function sampleContractCoverage() {
 }
 
 
+
+// ---------- wave06 B4 后端类 24 条：路由回包形状供数翻译 ----------
+// 范围（326 协调波 06 路）：B4 45 中非行情可供的后端类——
+// 权限配置 16（FD048-053/077-084/259/260）+ 对象契约 3
+// （FD006/149/150）+ 配置对象 2（FD262/263）+ 持仓 2
+// （FD101/105）+ 推送 1（FD013）= 24。FD261 属 C3 内键、
+// FD158 复盘窗归行情/归档路，不在本路重复计数。
+// 输入是真实路由回包形状 payloadByRoute{route:payload}，逐条
+// 翻译为供数值并标注来源：route-payload（回包原值）/
+// derived-from-route（由回包字段复算）/ absent（无回包）。
+// 缺回包/缺键记 missing 绝不造值；拒绝/模拟信封整路由 rejected
+// 不采字段；类型/一致性冲突记 invalid 且敏感值只回 *** 不回显。
+// supplied 只表示形状供数成立，countsAsReal/responseVerified
+// 恒 false，真实登录回包核验与中央裁决前不转完整、不签收。
+export const B4_BACKEND_GROUPS = Object.freeze([
+  { group: 'lock-status', route: '/api/lock/status',
+    ids: ['FD048', 'FD049', 'FD050', 'FD051', 'FD052', 'FD053'] },
+  { group: 'lock-phone', route: '/api/lock/phone',
+    ids: ['FD077', 'FD078', 'FD079'] },
+  { group: 'lock-devices', route: '/api/lock/devices',
+    ids: ['FD080', 'FD081', 'FD082', 'FD083', 'FD084'] },
+  { group: 'config', route: '/api/config',
+    ids: ['FD259', 'FD260', 'FD262', 'FD263'] },
+  { group: 'holdings', route: '/api/holdings', ids: ['FD101', 'FD105'] },
+  { group: 'push-log', route: '/api/push-log', ids: ['FD013'] },
+  { group: 'diag-financial', route: '/api/diag', ids: ['FD006'] },
+  { group: 'close-session', route: '/api/state',
+    ids: ['FD149', 'FD150'] },
+].map(g => Object.freeze({ ...g, ids: Object.freeze(g.ids) })));
+export const B4_BACKEND_IDS = Object.freeze(
+  B4_BACKEND_GROUPS.flatMap(g => g.ids));
+const B4_PATHS = { FD048: 'role', FD049: 'hasPassword',
+  FD050: 'hasViewPassword', FD051: 'hasBoundPhone',
+  FD052: 'boundPhone', FD053: 'appVer', FD077: 'bound',
+  FD078: 'masked', FD079: 'ownershipVerified', FD080: 'items[].id',
+  FD081: 'items[].role', FD082: 'items[].ts',
+  FD083: 'items[].idleLeftHours', FD084: 'viewIdleHours',
+  FD259: 'revision', FD260: 'writable', FD262: 'cfgSet',
+  FD263: 'cfgRange', FD101: 'items[]', FD105: 'summary.market',
+  FD013: 'log[]', FD006: 'financial', FD149: 'closeSession',
+  FD150: 'closeSession.cards' };
+
+export function translateBackendRoutes(payloadByRoute = {}, opts = {}) {
+  const P = isObj(payloadByRoute) ? payloadByRoute : {};
+  const o = isObj(opts) ? opts : {};
+  const now = fin(o.now) ? o.now : null;
+  const rows = [];
+  const push = (id, route, state, value, issues = [],
+    source = 'route-payload') => rows.push({ id, route,
+    path: B4_PATHS[id], state, value, issues, source,
+    countsAsReal: false, formallyAcceptedNew: 0 });
+  const routePayload = route => { // 返回 {p} 或 {state,issues}
+    let p;
+    try { p = P[route]; } catch { return { state: 'invalid',
+      issues: ['回包读取异常（getter）'] }; }
+    if (p == null) return { state: 'missing',
+      issues: [`路由 ${route} 无回包，记 missing 不造值`] };
+    if (!isObj(p)) return { state: 'invalid',
+      issues: [`路由 ${route} 回包须为对象`] };
+    try {
+      const rej = payloadRejection(p);
+      if (rej || simulatedMarker(p)) return { state: 'rejected',
+        issues: [`路由 ${route} 为拒绝/模拟信封（${rej ?? 'simulated'}），字段不采`] };
+    } catch { return { state: 'invalid', issues: ['回包守卫检查异常'] }; }
+    return { p };
+  };
+  const boolField = (id, route, p, key, extra) => {
+    if (!(key in p)) return push(id, route, 'missing', null,
+      [`${key} 缺失`], 'absent');
+    if (typeof p[key] !== 'boolean') return push(id, route, 'invalid',
+      null, [`${key} 须为 boolean`]);
+    const issue = extra?.(p[key]);
+    return issue ? push(id, route, 'invalid', p[key], [issue])
+      : push(id, route, 'supplied', p[key]);
+  };
+  const maskedField = (id, route, p, key) => {
+    if (!(key in p)) return push(id, route, 'missing', null,
+      [`${key} 缺失`], 'absent');
+    const v = p[key];
+    if (v === null) return push(id, route, 'supplied-null', null,
+      [`${key}=null 合契约（未绑定）`]);
+    if (typeof v !== 'string' || !v.includes('*')
+      || /^1\d{10}$/.test(v.replace(/\s/g, '')))
+      return push(id, route, 'invalid', '***',
+        [`${key} 须为含 * 的脱敏字符串，未脱敏拒绝且不回显`]);
+    return push(id, route, 'supplied', v);
+  };
+
+  for (const g of B4_BACKEND_GROUPS) {
+    const { p, state, issues } = routePayload(g.route);
+    if (!p) { for (const id of g.ids)
+      push(id, g.route, state, null, issues, 'absent'); continue; }
+    try {
+      if (g.group === 'lock-status') {
+        if (!('role' in p)) push('FD048', g.route, 'missing', null,
+          ['role 缺失'], 'absent');
+        else if (p.role === null) push('FD048', g.route, 'supplied-null',
+          null, ['role=null 合契约（未登录/无角色）']);
+        else if (['edit', 'view'].includes(p.role))
+          push('FD048', g.route, 'supplied', p.role);
+        else push('FD048', g.route, 'invalid', null,
+          ['role 须为 edit/view/null']);
+        boolField('FD049', g.route, p, 'hasPassword');
+        boolField('FD050', g.route, p, 'hasViewPassword');
+        boolField('FD051', g.route, p, 'hasBoundPhone', v =>
+          v === true && p.boundPhone == null
+            ? 'hasBoundPhone=true 但 boundPhone 为空，不一致'
+            : v === false && p.boundPhone != null
+              ? 'hasBoundPhone=false 但 boundPhone 有值，不一致' : null);
+        maskedField('FD052', g.route, p, 'boundPhone');
+        if (!('appVer' in p)) push('FD053', g.route, 'missing', null,
+          ['appVer 缺失'], 'absent');
+        else if (str(p.appVer)) push('FD053', g.route, 'supplied',
+          p.appVer, ['appVer 不证明运行进程与源码一致']);
+        else push('FD053', g.route, 'invalid', null,
+          ['appVer 须为非空版本串']);
+      } else if (g.group === 'lock-phone') {
+        boolField('FD077', g.route, p, 'bound', v =>
+          v === true && p.masked == null
+            ? 'bound=true 但 masked 为空，不一致'
+            : v === false && p.masked != null
+              ? 'bound=false 但 masked 有值，不一致' : null);
+        maskedField('FD078', g.route, p, 'masked');
+        if (!('ownershipVerified' in p))
+          push('FD079', g.route, 'missing', null,
+            ['ownershipVerified 缺失'], 'absent');
+        else if (p.ownershipVerified === false)
+          push('FD079', g.route, 'supplied', false);
+        else push('FD079', g.route, 'invalid', null,
+          ['ownershipVerified 契约恒 false，绑定不等于所有权核验']);
+      } else if (g.group === 'lock-devices') {
+        const viewIdle = fin(p.viewIdleHours) && p.viewIdleHours > 0
+          ? p.viewIdleHours : null;
+        if (!('viewIdleHours' in p)) push('FD084', g.route, 'missing',
+          null, ['viewIdleHours 缺失'], 'absent');
+        else if (viewIdle !== null)
+          push('FD084', g.route, 'supplied', viewIdle);
+        else push('FD084', g.route, 'invalid', null,
+          ['viewIdleHours 须为正数小时']);
+        if (!Array.isArray(p.items)) {
+          for (const id of ['FD080', 'FD081', 'FD082', 'FD083'])
+            push(id, g.route, 'missing', null, ['items 缺失'], 'absent');
+        } else if (p.items.length === 0) {
+          for (const id of ['FD080', 'FD081', 'FD082', 'FD083'])
+            push(id, g.route, 'supplied-empty', [],
+              ['items=[] 为回包明示空，不冒充有设备']);
+        } else {
+          const r = lockDevices(p, viewIdle ?? undefined, now ?? undefined);
+          const bad = r.missing;
+          const pick = (id, key, label) => {
+            const mine = bad.filter(m => m.includes(`.${label}`));
+            const values = (r.value?.items ?? []).map(x => x[key]);
+            if (mine.length) push(id, g.route, 'invalid', values, mine);
+            else push(id, g.route, 'supplied', values,
+              id === 'FD083' && now === null
+                ? ['无 now，idleLeftHours 为路由原值未复算'] : [],
+              id === 'FD083' && now !== null
+                ? 'derived-from-route' : 'route-payload');
+          };
+          pick('FD080', 'id', 'id'); pick('FD081', 'role', 'role');
+          pick('FD082', 'ts', 'ts'); pick('FD083', 'idleLeftHours',
+            'idleLeftHours');
+        }
+      } else if (g.group === 'config') {
+        const role = ['edit', 'view'].includes(o.role) ? o.role
+          : isObj(P['/api/lock/status'])
+            && ['edit', 'view'].includes(P['/api/lock/status'].role)
+            ? P['/api/lock/status'].role : undefined;
+        const r = configProjection(p, role);
+        if (!('revision' in p)) push('FD259', g.route, 'missing', null,
+          ['revision 缺失'], 'absent');
+        else if (Number.isInteger(p.revision) && p.revision >= 0)
+          push('FD259', g.route, 'supplied', p.revision);
+        else push('FD259', g.route, 'invalid', null,
+          ['revision 须为非负整数']);
+        if (!('writable' in p) && role === undefined)
+          push('FD260', g.route, 'missing', null,
+            ['writable 缺失且无 role 可派生，不默认只读'], 'absent');
+        else if ('writable' in p && typeof p.writable !== 'boolean')
+          push('FD260', g.route, 'invalid', null,
+            ['writable 须为 boolean']);
+        else if (r.missing.some(m => m.includes('writable与')))
+          push('FD260', g.route, 'invalid', p.writable,
+            ['writable 与 role/revision 派生不一致']);
+        else push('FD260', g.route, 'supplied', r.value.writable, [],
+          'writable' in p ? 'route-payload' : 'derived-from-route');
+        for (const [id, key] of [['FD262', 'cfgSet'], ['FD263', 'cfgRange']]) {
+          if (!(key in p)) push(id, g.route, 'missing', null,
+            [`${key} 缺失`], 'absent');
+          else if (!isObj(p[key])) push(id, g.route, 'invalid', null,
+            [`${key} 须为对象`]);
+          else {
+            const secrets = Object.keys(p[key])
+              .filter(k => SECRET_KEY.test(k));
+            const over = r.missing.filter(m => m.startsWith(`${key}.`));
+            push(id, g.route, secrets.length || over.length
+              ? 'invalid' : 'supplied', r.value[key],
+              [...secrets.map(k => `${key}.${k} 敏感键已剥离`),
+                ...over]);
+          }
+        }
+      } else if (g.group === 'holdings') {
+        if (!Array.isArray(p.items)) {
+          push('FD101', g.route, 'missing', null, ['items 缺失'],
+            'absent');
+          push('FD105', g.route, 'missing', null,
+            ['items 缺失，summary.market 无从核对不采'], 'absent');
+        } else {
+          const issues101 = [], norm = [];
+          p.items.forEach((h, i) => {
+            if (!isObj(h) || !code6(h.code)) {
+              issues101.push(`items[${i}].code 非六位`); return;
+            }
+            const qty = h.qty ?? h.quantity ?? h.qtyShares ?? h.shares;
+            if (!(Number.isSafeInteger(qty) && qty >= 0))
+              issues101.push(`items[${i}].qty 须为非负整数`);
+            if (!('price' in h))
+              issues101.push(`items[${i}].price 子键缺失（裸行）`);
+            else if (h.price !== null && !(fin(h.price) && h.price > 0))
+              issues101.push(`items[${i}].price 须大于0或 null（缺价不填零）`);
+            norm.push({ ...normalizeRow('holding',
+              { ...h, qty }).value,
+              ...(fin(h.marketValue) ? { marketValue: h.marketValue }
+                : {}) });
+          });
+          push('FD101', g.route, issues101.length ? 'invalid'
+            : p.items.length === 0 ? 'supplied-empty' : 'supplied',
+            norm, issues101);
+          const derived = holdingsMarket(norm);
+          const summary = isObj(p.summary) ? p.summary : null;
+          if (summary && 'market' in summary) {
+            if (summary.market === null)
+              push('FD105', g.route, 'supplied-null', null,
+                ['summary.market=null 为回包明示估值未齐，不以派生值覆盖']);
+            else if (!fin(summary.market) || summary.market < 0)
+              push('FD105', g.route, 'invalid', null,
+                ['summary.market 须为非负有限数或 null']);
+            else if (derived.value
+              && Math.abs(derived.value.market - summary.market)
+                > Math.max(0.01, summary.market * 1e-6))
+              push('FD105', g.route, 'invalid', summary.market,
+                [`summary.market 与行市值复算 ${derived.value.market} 不一致`]);
+            else push('FD105', g.route, 'supplied', summary.market,
+              derived.value ? [] : ['行市值不齐，summary 原值未复算']);
+          } else if (derived.value)
+            push('FD105', g.route, 'supplied', derived.value.market,
+              ['summary.market 缺失，由行市值/qty×price 复算'],
+              'derived-from-route');
+          else push('FD105', g.route, 'missing', null,
+            [`summary.market 缺失且行市值不齐：${derived.missing.join('/')}`],
+            'absent');
+        }
+      } else if (g.group === 'push-log') {
+        if (!Array.isArray(p.log))
+          push('FD013', g.route, 'missing', null, ['log 缺失'], 'absent');
+        else {
+          const issues = [], norm = [];
+          p.log.forEach((r0, i) => {
+            if (!isObj(r0)) { issues.push(`log[${i}] 非对象`); return; }
+            const tsRaw = r0.ts ?? r0.time ?? r0.sentAt;
+            const ts = fin(tsRaw) ? tsRaw
+              : typeof tsRaw === 'string' ? Date.parse(tsRaw) : NaN;
+            const status = r0.status ?? r0.result;
+            if (!Number.isFinite(ts) || status == null)
+              issues.push(`log[${i}] 缺 ts/status 子键（裸行）`);
+            else if (now !== null && ts > now + 60000)
+              issues.push(`log[${i}].ts 在未来`);
+            if (r0.code != null && !code6(r0.code))
+              issues.push(`log[${i}].code 非六位`);
+            norm.push(normalizeRow('delivery', { ...r0,
+              status: str(status), sentAt: Number.isFinite(ts) ? ts : null,
+              code: r0.code ?? null }).value);
+          });
+          if (fin(p.shown) && p.shown !== p.log.length)
+            issues.push('shown 与 log 行数不一致');
+          if (fin(p.count) && p.count < p.log.length)
+            issues.push('count 小于 log 行数');
+          if (fin(p.sentToday) && fin(p.count) && p.sentToday > p.count)
+            issues.push('sentToday 大于 count');
+          push('FD013', g.route, issues.length ? 'invalid'
+            : p.log.length === 0 ? 'supplied-empty' : 'supplied',
+            norm, [...issues, '受理≠实收，实发待终端确认']);
+        }
+      } else if (g.group === 'diag-financial') {
+        if (!('financial' in p)) push('FD006', g.route, 'missing', null,
+          ['financial 缺失'], 'absent');
+        else if (p.financial === null)
+          push('FD006', g.route, 'supplied-null', null,
+            ['financial=null 合契约']);
+        else if (!isObj(p.financial))
+          push('FD006', g.route, 'invalid', null,
+            ['financial 须为对象或 null']);
+        else {
+          const secrets = Object.keys(p.financial)
+            .filter(k => SECRET_KEY.test(k));
+          const value = Object.fromEntries(Object.entries(p.financial)
+            .filter(([k]) => !SECRET_KEY.test(k)));
+          push('FD006', g.route, secrets.length ? 'invalid'
+            : p.financial.error != null ? 'partial' : 'supplied', value,
+            [...secrets.map(k => `financial.${k} 敏感键已剥离`),
+              ...(p.financial.error != null
+                ? ['financial 带 error：部分可用，不得报完整'] : [])]);
+        }
+      } else if (g.group === 'close-session') {
+        if (!('closeSession' in p)) {
+          push('FD149', g.route, 'missing', null,
+            ['closeSession 缺失'], 'absent');
+          push('FD150', g.route, 'missing', null,
+            ['closeSession 缺失，cards 无从供数'], 'absent');
+        } else if (p.closeSession === null) {
+          push('FD149', g.route, 'supplied-null', null,
+            ['closeSession=null 合契约']);
+          push('FD150', g.route, 'missing', null,
+            ['closeSession=null 时 cards 无值，不造空对象'], 'absent');
+        } else if (!isObj(p.closeSession)) {
+          push('FD149', g.route, 'invalid', null,
+            ['closeSession 须为对象或 null']);
+          push('FD150', g.route, 'missing', null,
+            ['closeSession 非对象，cards 无从供数'], 'absent');
+        } else {
+          const cs = p.closeSession;
+          const td = typeof cs.tradeDate === 'string'
+            && /^\d{4}-\d{2}-\d{2}$/.test(cs.tradeDate)
+            && day(cs.tradeDate) ? cs.tradeDate : null;
+          if (!('tradeDate' in cs))
+            push('FD149', g.route, 'missing', null,
+              ['closeSession 无 tradeDate 子键，待后端样本不供数'],
+              'absent');
+          else if (!td) push('FD149', g.route, 'invalid', null,
+            ['closeSession.tradeDate 须为合法 YYYY-MM-DD']);
+          else push('FD149', g.route, 'supplied',
+            Object.fromEntries(Object.entries(cs)
+              .filter(([k]) => !SECRET_KEY.test(k) && k !== 'cards')));
+          if (!('cards' in cs))
+            push('FD150', g.route, 'missing', null,
+              ['closeSession.cards 缺失'], 'absent');
+          else if (!isObj(cs.cards))
+            push('FD150', g.route, 'invalid', null,
+              ['closeSession.cards 须为对象']);
+          else {
+            const bad = Object.entries(cs.cards)
+              .filter(([, c]) => !isObj(c)).map(([k]) => k);
+            push('FD150', g.route, bad.length ? 'invalid'
+              : Object.keys(cs.cards).length === 0
+                ? 'supplied-empty' : 'supplied',
+              Object.fromEntries(Object.entries(cs.cards).map(([k, c]) =>
+                [k, isObj(c) ? Object.fromEntries(Object.entries(c)
+                  .filter(([x]) => !SECRET_KEY.test(x))) : c])),
+              bad.length ? [`cards 值须为对象，异常键: ${bad.join(',')}`]
+                : []);
+          }
+        }
+      }
+    } catch {
+      for (const id of g.ids) if (!rows.some(r => r.id === id))
+        push(id, g.route, 'invalid', null, ['回包翻译异常（getter 等）']);
+    }
+  }
+  const byState = {};
+  for (const r of rows) byState[r.state] = (byState[r.state] ?? 0) + 1;
+  const suppliedStates = ['supplied', 'supplied-null', 'supplied-empty'];
+  return { total: B4_BACKEND_IDS.length, rows, byState,
+    suppliedIds: rows.filter(r => suppliedStates.includes(r.state))
+      .map(r => r.id),
+    partialIds: rows.filter(r => r.state === 'partial').map(r => r.id),
+    missingIds: rows.filter(r => r.state === 'missing').map(r => r.id),
+    invalidIds: rows.filter(r => r.state === 'invalid').map(r => r.id),
+    rejectedIds: rows.filter(r => r.state === 'rejected').map(r => r.id),
+    provenance: o.provenance ?? null,
+    countsAsReal: false, responseVerified: false, success: false,
+    formallyAcceptedNew: 0,
+    note: '形状供数成立≠真实回包已验/转完整；缺回包不造，待登录回包+中央裁决' };
+}
+
 // ---------- 74 条登记：自主程度与仍缺 ----------
 const derived = (fn, still) => ({ autonomy: 'derived', producer: fn, stillNeeds: still });
 const shape = (fn, still) => ({ autonomy: 'shape-normalizer', producer: fn, stillNeeds: still });
@@ -1271,6 +1717,5 @@ export function producerCoverage() {
     note: '生产者就绪≠后端接通/签收；shape/projection 仍需后端原始真值' };
 }
 
-import { payloadRejection } from './muse-wiring-state.mjs';
 // 判定真源自检：拒绝信封不报正常（架构门禁）
 export const envelopeRejection = (payload) => payloadRejection(payload);

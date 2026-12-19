@@ -11,7 +11,7 @@
 //    状态恒报 conflict-pending-main，待主工程裁决。
 import { CARD_REGISTRY, FIELD_BINDINGS } from './muse-wiring-registry.mjs';
 import { planCardQuery } from './muse-wiring-cards.mjs';
-import { permissionFor } from './muse-wiring-permissions.mjs';
+import { permissionFor, normalizeRole } from './muse-wiring-permissions.mjs';
 import { validateFieldValue, validateFieldSet } from './muse-wiring-field-semantics.mjs';
 import { planWrite, writeVerification, WRITE_READBACK_ROUTES } from './muse-wiring-write.mjs';
 import { businessRejection, strictReadbackMatch } from './muse-wiring-runtime.mjs';
@@ -124,19 +124,27 @@ export function simulateContract(cardId, mockByRoute = {}, ctx = {}) {
  * 超限淘汰最旧）、异常/超时统一 unknown+禁止换键、结果恒机器标注
  * isolated:true / proof:'isolated' / countsAsReal:false。
  * 别名 applyTimeoutMs/ttlMs/maxEntries 亦可。now 可注入便于测试。 */
-export function createIsolatedWriteLoop({ apply, readback,
-  timeoutMs, applyTimeoutMs, recordTtlMs, ttlMs, maxRecords, maxEntries,
-  now = () => Date.now() } = {}) {
+export function createIsolatedWriteLoop(input = {}) {
+  // batch94: null 入参此前解构 TypeError,降空配置(apply/readback
+  // 未注入时 execute 如实 missing,不假执行)。
+  const { apply, readback, timeoutMs, applyTimeoutMs, recordTtlMs,
+    ttlMs, maxRecords, maxEntries, now = () => Date.now() } =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? input : {};
   const records = new Map();
   const inFlight = new Map();
   const clone = (v) => { try { return JSON.parse(JSON.stringify(v)); } catch { return v; } };
-  const clampMs = (v, dflt) => Number.isFinite(v) && v > 0
-    ? Math.min(v, 2147483647) : dflt;
-  const timeout = clampMs(timeoutMs ?? applyTimeoutMs, 10000);
-  const recordTtl = clampMs(recordTtlMs ?? ttlMs, 30 * 60 * 1000);
+  // batch94: 配置天文值此前 timeout/ttl 钳到 24.8 天、records
+  // 上限 1e15 使幂等记录近乎无限堆积;钳 timeout 120 秒、
+  // ttl 24 小时、cap 十万(默认口径不变)。
+  const clampMs = (v, dflt, ceil) => Number.isFinite(v) && v > 0
+    ? Math.min(v, ceil) : dflt;
+  const timeout = clampMs(timeoutMs ?? applyTimeoutMs, 10000, 120000);
+  const recordTtl = clampMs(recordTtlMs ?? ttlMs, 30 * 60 * 1000,
+    24 * 3600 * 1000);
   const cap = Number.isFinite(maxRecords ?? maxEntries) &&
       (maxRecords ?? maxEntries) >= 1
-    ? Math.floor(maxRecords ?? maxEntries) : 1000;
+    ? Math.min(Math.floor(maxRecords ?? maxEntries), 100000) : 1000;
   const nowMs = () => { try { const t = now(); return Number.isFinite(t) ? t : Date.now(); }
     catch { return Date.now(); } };
   // canonical 序列化：对象键递归排序，数组保序；与服务端
@@ -164,7 +172,10 @@ export function createIsolatedWriteLoop({ apply, readback,
       expiresAt: nowMs() + recordTtl });
   };
   return {
-    async execute({ route, role, body, confirmed, idempotencyKey, subject } = {}) {
+    async execute(input = {}) {
+      const { route, role, body, confirmed, idempotencyKey, subject } =
+        input && typeof input === 'object' && !Array.isArray(input)
+          ? input : {};
       if (confirmed !== true) return tag({ ok: false, state: 'needs-confirm' });
       if (typeof idempotencyKey !== 'string' || !/^[A-Za-z0-9._-]{8,128}$/.test(idempotencyKey))
         return tag({ ok: false, state: 'rejected', reason: '幂等键必填（8-128 字符）' });
@@ -223,7 +234,6 @@ export function createIsolatedWriteLoop({ apply, readback,
               rej(Object.assign(new Error('isolated-write-timeout'),
                 { code: 'timeout' }));
             }, timeout);
-            // A waiting caller needs a terminal result even when apply never settles.
           })]);
         } catch (e) {
           outcome = { ok: false, state: 'unknown',
@@ -243,7 +253,9 @@ export function createIsolatedWriteLoop({ apply, readback,
 }
 
 /** 正式入口集成候选清单：市场→池→个股→K线 四步的路由/权限/字段数。 */
-export function candidateEntryPlan(role = 'view', code = '600000') {
+export function candidateEntryPlan(role = 'unknown', code = '600000') {
+  // 05: 缺省/空/非法角色统一 unknown，不冒充 view 出请求计划。
+  role = normalizeRole(role);
   const steps = [
     { step: 'market', label: '市场', cardId: 'C01' },
     { step: 'pools', label: '股票池', cardId: 'C03' },

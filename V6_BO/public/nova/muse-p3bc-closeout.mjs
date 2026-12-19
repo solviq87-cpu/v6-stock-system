@@ -201,14 +201,21 @@ function strict(id, p, opt) {
     case 'REPORT04': {
       // P3-BC21：分母须与主工程注入的权威名册真源对账（ids 全集+
       // 指纹重算），裸数字 expectedIndicators 不再构成对账。
-      const { issues } = denominatorIssuesFor('REPORT04', p.indicatorsTotal, opt);
-      return issues.length ? { unmet: issues } : null;
+      // 326波01：名册真源未注入=权威分母 missing（不填零、不借
+      // 载荷自报分母），与名册已注入但对账不符（unmet）分开标注，
+      // 供 21 项逐编号判定映射为 missing；state 兼容封顶 partial。
+      const { issues, source } =
+        denominatorIssuesFor('REPORT04', p.indicatorsTotal, opt);
+      return issues.length
+        ? { unmet: issues, authorityMissing: !source } : null;
     }
     case 'REPORT11': {
       if (!Array.isArray(p.removed))
         return { reject: 'removed 须为数组（非数组冒充零移除）' };
-      const { issues } = denominatorIssuesFor('REPORT11', p.featuresBefore, opt);
-      return issues.length ? { unmet: issues } : null;
+      const { issues, source } =
+        denominatorIssuesFor('REPORT11', p.featuresBefore, opt);
+      return issues.length
+        ? { unmet: issues, authorityMissing: !source } : null;
     }
     case 'ACT08': case 'ACT17': case 'UI09': {
       const d = p.selectedDay || p.dataDay || p.value || p.archiveDay;
@@ -403,8 +410,11 @@ function strict(id, p, opt) {
       if (!uniq(names)) return { reject: '关键路径步骤重名冒充多步' };
       // P3-BC21：entryRef 须在主工程注入的隔离入口注册表中解析
       // （环境/版本/有效期/关键路径逐步对账），自报引用不计。
+      // 注册表未注入/entryRef 缺失=权威输入 missing，单独标注。
       const issues = isolatedEntryIssuesFor(p, opt);
-      return issues.length ? { unmet: issues } : null;
+      const authorityMissing = !opt.isolatedEntries ||
+        !(typeof p.entryRef === 'string' && p.entryRef.trim());
+      return issues.length ? { unmet: issues, authorityMissing } : null;
     }
     case 'OUT01': {
       if (Array.isArray(p.testedSteps) && !uniq(p.testedSteps))
@@ -460,7 +470,10 @@ export function p3bcCheck(id, payload, options = {}) {
   if (cls.tier === 'complex') unmet.push(COMPLEX_EXTERNAL[id]);
   out.state = 'partial'; // 封顶：离线证据再齐也不冒充 executed/签收
   if (unmet.length) {
-    out.computed = { ...out.computed, unmet: true, unmetReasons: unmet };
+    out.computed = { ...out.computed, unmet: true, unmetReasons: unmet,
+      ...(s?.authorityMissing
+        ? { authorityMissing: true, missingReasons: [...(s.unmet || [])] }
+        : {}) };
     out.reason = `未达标（不计通过）：${unmet.join('；')}`;
   } else {
     out.computed = { ...out.computed, unmet: false };
@@ -483,7 +496,14 @@ export function p3bcCheck(id, payload, options = {}) {
  * isolatedEntries 入口注册表）；每项另经证据原件校验
  * （options.artifactResolver 取原件重算哈希，P3-BC21）。
  */
-export function assembleP3CEvidence({ expectedIds, items, revision, options = {} } = {}) {
+export function assembleP3CEvidence(input = {}) {
+  // batch94: null 入参解构 TypeError、options=null 深处读
+  // .revision TypeError,均掩盖 fail-closed 不送审结论。
+  let { expectedIds, items, revision, options = {} } =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? input : {};
+  if (!options || typeof options !== 'object' || Array.isArray(options))
+    options = {};
   const fail = (reason, extra = {}) => ({ ok: false, readyForMainReview: false,
     assembledSubset: false, signoffAllowed: false,
     acceptance: 'not-formally-accepted', reason, ...extra });

@@ -192,6 +192,79 @@ const statePartial = (h, s, computed) => h.result(s, 'partial',
   '自报 trace 结构校验通过（真实故障注入未验，不冒充 executed/正式验收）',
   { ...computed, selfReported: true, injectionVerified: false });
 
+// #168 原编号只读索引。由 4686ba0b54ed1e9e7a1647b6db1a4599064b8ec1 的
+// docs/validation/fayo-168-20261217/items.csv 取“编号”列按字符排序生成。
+// 两份输入可以同时被替换，因此不能仅做输入间对账。此处不复制任何签收状态。
+const originalIds = new Set(`
+01.a 01.b 01.c 01.d 01.e 01.f 01.g 01.h 01.i 01.j 01.k 01.l 01.m 01.n 01.o 01.p 02.a 02.b 02.c 02.d 02.e 02.f
+02.g 02.h 03.a 03.b 03.c 03.d 03.e 03.f 03.g 03.h 03.i 03.j 03.k 03.l 03.m 04.a 04.b 04.c 05.a 05.b 05.c 05.d
+05.e 05.f 05.g 05.h 05.i 05.j 05.k 06.a 06.b 06.c 06.d 06.e 06.f 06.g 06.h 06.i 06.j 06.k 06.l 07.a 07.b 07.c
+07.d 07.e 08.a 08.b 08.c 08.d 08.e 08.f 08.g 09.a 09.b 09.c 09.d 09.e 09.f 09.g 09.h 09.i 09.j 09.k 09.l 09.m
+09.n 09.o 09.p 09.q 09.r 09.s 10.a 10.b 11.a 11.b 12.a 12.b 12.c 13.a 13.b 14.a 14.b 15.a 15.b 16.a 16.b 17.a
+18.a 18.b 19.a 20.a 21.a 21.b 22.a 22.b 23.a 23.b 23.c 24.a 24.b 24.c 24.d 24.e 24.f 24.g 24.h 24.i 24.j 24.k
+24.l 25.a 25.b 26.a 26.b 27.a 27.b 28.a 28.b 29.a 29.b 30.a 30.b 30.c 30.d 30.e 30.f 30.g 30.h 31.a 31.b 31.c
+31.d 31.e 32.a 32.b 32.c 32.d 32.e 32.f 32.g 32.h 32.i 32.j 33.a 33.b 33.c 33.d 34.a 34.b 34.c 34.d 35.a 35.b
+35.c 35.d 35.e 35.f 35.g 36.a 36.b 36.c 36.d 36.e 36.f 36.g 36.h 36.i 37.a 37.b 37.c 37.d 37.e 37.f 38.a 38.b
+38.c 38.d 38.e 39.a 39.b 39.c 39.d 39.e 39.f 40.a 40.b 41.a 41.b 41.c 41.d 41.e 41.f 41.g 42.a 42.b 43.a 43.b
+43.c 43.d 43.e 43.f 43.g 44.a 44.b 44.c 44.d 44.e 44.f 44.g 45.a 45.b 46.a 46.b 46.c 46.d 46.e 47.a 47.b 47.c
+47.d 47.e 47.f 47.g 47.h 48.a 48.b 48.c 48.d 48.e 48.f 49.a 49.b 49.c 49.d 49.e 49.f 49.g 49.h 49.i 50.a 50.b
+50.c 50.d 50.e 50.f 51.a 51.b 51.c 51.d 51.e 51.f 51.g 51.h 51.i 51.j 51.k 52.a 52.b 52.c 52.d 52.e 52.f 53.a
+53.b 53.c 53.d 53.e 54.a 54.b 55.a 55.b 55.c 55.d 55.e 55.f 55.g 56.a 56.b 56.c 56.d 56.e 56.f 57.a 57.b 57.c
+57.d 57.e 57.f 57.g 58.a 58.b 59.a 59.b 59.c 59.d 59.e 59.f 60.a 60.b 60.c 61.a 61.b 61.c 61.d 61.e 61.f 62.a
+62.b 62.c 62.d 62.e 62.f 62.g 63.a 63.b 63.c 63.d 63.e 63.f 63.g 64.a 64.b 64.c 64.d 64.e 64.f 64.g 65.a 65.b
+65.c 65.d 65.e 66.a 66.b 66.c 66.d 66.e 66.f 66.g 67.a 67.b 67.c 67.d 67.e 67.f 67.g 68.a 68.b 68.c 68.d 68.e
+68.f 68.g 69.a 69.b 69.c 69.d 69.e 69.f 69.g 69.h 69.i 70.a 70.b 70.c 71.a 71.b 71.c 71.d 71.e 72.a 72.b 72.c
+72.d 72.e 72.f 73.a 73.b 74.a 74.b 74.c 74.d 74.e 75.a 75.b 75.c 75.d 75.e 75.f 76.a 76.b 76.c 76.d 76.e 76.f
+76.g 76.h 76.i 76.j 77.a 77.b 77.c 77.d 78.a 78.b 78.c 78.d 78.e 78.f 78.g 78.h 79.a 79.b 80.a 80.b 80.c 80.d
+80.e 80.f 80.g 80.h 80.i 80.j 80.k 80.l 80.m 80.n 80.o 80.p ACT01 ACT02 ACT03 ACT04 ACT05 ACT06 ACT07 ACT08
+ACT09 ACT10 ACT11 ACT12 ACT13 ACT14 ACT15 ACT16 ACT17 C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12 C13 C14
+C15 C16 C17 C18 C19 C20 C21 C22 C23 C24 C25 C26 C27 C28 C29 C30 C31 C32 C33 C34 C35 C36 C37 C38 C39 C40 EV01
+EV02 EV03 EV04 EV05 EV06 EV07 EV08 EV09 EV10 EV11 EV12 EV13 EV14 EV15 FD001 FD002 FD003 FD004 FD005 FD006
+FD007 FD008 FD009 FD010 FD011 FD012 FD013 FD014 FD015 FD016 FD017 FD018 FD019 FD020 FD021 FD022 FD023 FD024
+FD025 FD026 FD027 FD028 FD029 FD030 FD031 FD032 FD033 FD034 FD035 FD036 FD037 FD038 FD039 FD040 FD041 FD042
+FD043 FD044 FD045 FD046 FD047 FD048 FD049 FD050 FD051 FD052 FD053 FD054 FD055 FD056 FD057 FD058 FD059 FD060
+FD061 FD062 FD063 FD064 FD065 FD066 FD067 FD068 FD069 FD070 FD071 FD072 FD073 FD074 FD075 FD076 FD077 FD078
+FD079 FD080 FD081 FD082 FD083 FD084 FD085 FD086 FD087 FD088 FD089 FD090 FD091 FD092 FD093 FD094 FD095 FD096
+FD097 FD098 FD099 FD100 FD101 FD102 FD103 FD104 FD105 FD106 FD107 FD108 FD109 FD110 FD111 FD112 FD113 FD114
+FD115 FD116 FD117 FD118 FD119 FD120 FD121 FD122 FD123 FD124 FD125 FD126 FD127 FD128 FD129 FD130 FD131 FD132
+FD133 FD134 FD135 FD136 FD137 FD138 FD139 FD140 FD141 FD142 FD143 FD144 FD145 FD146 FD147 FD148 FD149 FD150
+FD151 FD152 FD153 FD154 FD155 FD156 FD157 FD158 FD159 FD160 FD161 FD162 FD163 FD164 FD165 FD166 FD167 FD168
+FD169 FD170 FD171 FD172 FD173 FD174 FD175 FD176 FD177 FD178 FD179 FD180 FD181 FD182 FD183 FD184 FD185 FD186
+FD187 FD188 FD189 FD190 FD191 FD192 FD193 FD194 FD195 FD196 FD197 FD198 FD199 FD200 FD201 FD202 FD203 FD204
+FD205 FD206 FD207 FD208 FD209 FD210 FD211 FD212 FD213 FD214 FD215 FD216 FD217 FD218 FD219 FD220 FD221 FD222
+FD223 FD224 FD225 FD226 FD227 FD228 FD229 FD230 FD231 FD232 FD233 FD234 FD235 FD236 FD237 FD238 FD239 FD240
+FD241 FD242 FD243 FD244 FD245 FD246 FD247 FD248 FD249 FD250 FD251 FD252 FD253 FD254 FD255 FD256 FD257 FD258
+FD259 FD260 FD261 FD262 FD263 FD264 FD265 FD266 FD267 FD268 FLOW01 FLOW02 FLOW03 FLOW04 FLOW05 FLOW06 FLOW07
+FLOW08 FLOW09 FLOW10 FN001 FN002 FN003 FN004 FN005 FN006 FN007 FN008 FN009 FN010 FN011 FN012 FN013 FN014 FN015
+FN016 FN017 FN018 FN019 FN020 FN021 FN022 FN023 FN024 FN025 FN026 FN027 FN028 FN029 FN030 FN031 FN032 FN033
+FN034 FN035 FN036 FN037 FN038 FN039 FN040 FN041 FN042 FN043 FN044 FN045 FN046 FN047 FN048 FN049 FN050 FN051
+FN052 FN053 FN054 FN055 FN056 FN057 FN058 FN059 FN060 FN061 FN062 FN063 FN064 FN065 FN066 FN067 FN068 FN069
+FN070 FN071 FN072 FN073 FN074 FN075 FN076 FN077 FN078 FN079 FN080 FN081 FN082 FN083 FN084 FN085 FN086 FN087
+FN088 FN089 FN090 FN091 FN092 FN093 FN094 FN095 FN096 FN097 FN098 FN099 FN100 FN101 FN102 FN103 FN104 FN105
+FN106 FN107 FN108 FN109 FN110 FN111 FN112 FN113 FN114 FN115 FN116 FN117 MD01 MD02 MD03 MD04 MD05 MD06 MD07
+MD08 MD09 MD10 MD11 MD12 MD13 MD14 MD15 MD16 MD17 MD18 MD19 MD20 MD21 MD22 MD23 MD24 MD25 MD26 MD27 MD28 MD29
+MD30 MD31 MD32 MD33 MD34 MD35 MD36 OUT01 OUT02 OUT03 OUT04 OUT05 OUT06 POOL01 POOL02 POOL03 POOL04 POOL05
+POOL06 POOL07 POOL08 POOL09 POOL10 POOL11 POOL12 POOL13 POOL14 POOL15 POOL16 POOL17 POOL18 POOL19 POOL20
+POOL21 POOL22 R01 R02 R03 R04 R05 R06 R07 R08 R09 R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 R22 R23 R24
+REPORT01 REPORT02 REPORT03 REPORT04 REPORT05 REPORT06 REPORT07 REPORT08 REPORT09 REPORT10 REPORT11 REPORT12
+REPORT13 REPORT14 REVIEW01 REVIEW02 REVIEW03 REVIEW04 REVIEW05 REVIEW06 REVIEW07 REVIEW08 REVIEW09 REVIEW10
+REVIEW11 REVIEW12 REVIEW13 RT001 RT002 RT003 RT004 RT005 RT006 RT007 RT008 RT009 RT010 RT011 RT012 RT013 RT014
+RT015 RT016 RT017 RT018 RT019 RT020 RT021 RT022 RT023 RT024 RT025 RT026 RT027 RT028 RT029 RT030 RT031 RT032
+RT033 RT034 RT035 RT036 RT037 RT038 RT039 RT040 RT041 RT042 RT043 RT044 RT045 RT046 RT047 RT048 RT049 RT050
+RT051 RT052 RT053 RT054 RT055 RT056 RT057 RT058 RT059 RT060 RT061 RT062 RT063 RT064 RT065 RT066 RT067 RT068
+RT069 RT070 RT071 RT072 RT073 RT074 RT075 RT076 RT077 RT078 RT079 RT080 RT081 RT082 RT083 RT084 RT085 RT086
+RT087 RT088 RT089 RT090 RT091 RT092 RT093 RT094 RT095 RT096 RT097 RT098 RT099 RT100 RT101 RT102 RT103 RT104
+RT105 SITE01 SITE02 SITE03 SITE04 SITE05 STATE01 STATE02 STATE03 STATE04 STATE05 STATE06 STATE07 STATE08 STR01
+STR02 STR03 STR04 STR05 STR06 STR07 STR08 STR09 STR10 STR11 STR12 STR13 SYS01 SYS02 SYS03 SYS04 SYS05 SYS06
+SYS07 SYS08 SYS09 SYS10 SYS11 SYS12 SYS13 SYS14 SYS15 SYS16 SYS17 SYS18 SYS19 SYS20 SYS21 SYS22 SYS23 SYS24
+SYS25 SYS26 SYS27 SYS28 SYS29 SYS30 SYS31 SYS32 SYS33 SYS34 SYS35 SYS36 SYS37 SYS38 SYS39 SYS40 SYS41 SYS42
+SYS43 SYS44 SYS45 SYS46 SYS47 SYS48 SYS49 SYS50 UI01 UI02 UI03 UI04 UI05 UI06 UI07 UI08 UI09 UI10 UI11 UI12
+UI13 UI14
+`.trim().split(/\s+/));
+export const isOriginalTaskId = id => originalIds.has(id);
+// 本地子集缺原表 items.csv 时供测试回退；有原表处测试仍以原表为准交叉核对。
+export const ORIGINAL_TASK_IDS = Object.freeze([...originalIds]);
+
 export const MOD0912_SPECS = {
   // ================= 模块09 研究类（21 条）=================
   '09.a': study('09.a', '近期A股真实行情专项 · 纳入2026年12月以来已发生且有合法完整数据支持的阶段',
@@ -1002,7 +1075,7 @@ export const MOD0912_SPECS = {
   OUT03: A('OUT03', '#168去重统计、编号映射、状态及证据', 'full', 'executed', (s, p, h) => {
     const m = missIf(p, ['ids', 'mappedCount']);
     if (m) return h.missing(s, m.missing);
-    if (!Array.isArray(p.ids) || !p.ids.length || p.ids.some(x => typeof x !== 'string' || !x))
+    if (!Array.isArray(p.ids) || !p.ids.length || p.ids.some(x => typeof x !== 'string' || !x.trim() || x !== x.trim()))
       return h.rejected(s, 'ids 须为非空字符串数组');
     if (!intGE(p.mappedCount, 0)) return h.rejected(s, 'mappedCount 须为非负整数');
     const unique = new Set(p.ids).size;
@@ -1012,8 +1085,26 @@ export const MOD0912_SPECS = {
     if (fin(p.claimedDuplicates) && p.claimedDuplicates !== duplicates)
       return h.rejected(s, `声称重复 ${p.claimedDuplicates}≠复核 ${duplicates}`, { duplicates });
     if (p.mappedCount > unique) return h.rejected(s, '已映射编号超过去重总数');
-    return h.passed(s, { raw: p.ids.length, unique, duplicates, mapped: p.mappedCount,
-      unmapped: unique - p.mappedCount, mappingPct: p.mappedCount / unique * 100 });
+    const counts = { raw: p.ids.length, unique, duplicates, mapped: p.mappedCount,
+      unmapped: unique - p.mappedCount, mappingPct: p.mappedCount / unique * 100 };
+    // 仅对所提供的 #168 原表投影做逐号一致性复核。既不代签，也不把
+    // 自报的 mappedCount 或局部去重算术升级成整表核验。
+    if (p.originalRows == null)
+      return h.result(s, 'partial', '只复算了去重算术，缺原编号、状态和证据对照', counts);
+    if (!Array.isArray(p.originalRows)) return h.rejected(s, '原表须为行数组');
+    const ids = new Set(p.ids), seen = new Set();
+    for (const row of p.originalRows) {
+      const id = row?.['编号'];
+      if (!isOriginalTaskId(id) || !ids.has(id) || seen.has(id)) return h.rejected(s, '原表编号不符或重复');
+      seen.add(id);
+      if (!['处理中','等待外部','开发待验','正式验收'].includes(row['核对状态']) ||
+          ['独立验收对象','证据或现状'].some(k => typeof row[k] !== 'string' || !row[k].trim()))
+        return h.rejected(s, '验收对象、状态或证据缺失');
+    }
+    if (seen.size !== p.mappedCount) return h.rejected(s, '逐号映射与汇总不一致');
+    if (seen.size !== originalIds.size || unique !== seen.size)
+      return h.result(s, 'partial', '未覆盖原始 1229 项', counts);
+    return h.passed(s, {...counts, scope:'supplied-rows-only', formallyAcceptedNew:0});
   }),
   OUT04: A('OUT04', '分批记录实际结果、依赖与下一复验窗口', 'partial', 'partial', (s, p, h) => {
     if (!Array.isArray(p.batches) || !p.batches.length)

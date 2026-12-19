@@ -967,8 +967,13 @@ export function createSessionTrustAuthority() {
 export function registerTrustedSession() {
   throw new Error('registerTrustedSession 已废弃：须由服务端 createSessionTrustAuthority 登记');
 }
-export function executorSessionGate({ role, session, authority, allowUntrusted = false,
-  now = Date.now() } = {}) {
+export function executorSessionGate(input = {}) {
+  // batch94: null 入参解构 TypeError 掩盖 fail-closed;authority
+  // 抛错/返回弱 ok('yes') 此前直通,统一收紧为严格判定。
+  const { role, session, authority, allowUntrusted = false,
+    now = Date.now() } =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? input : {};
   if (typeof now !== 'number' || !Number.isFinite(now))
     return { ok: false, reason: '会话核验时间非法（now 非有限数），fail-closed' };
   if (session == null) {
@@ -978,7 +983,15 @@ export function executorSessionGate({ role, session, authority, allowUntrusted =
   }
   if (!authority || typeof authority.gate !== 'function')
     return { ok: false, reason: '会话无服务端权威核验，不可信' };
-  return authority.gate({ role, session, now });
+  let verdict;
+  try { verdict = authority.gate({ role, session, now }); }
+  catch { return { ok: false, reason: '服务端权威核验异常，fail-closed' }; }
+  if (!verdict || typeof verdict !== 'object' ||
+      !Object.is(verdict.ok, true))
+    return { ok: false,
+      reason: typeof verdict?.reason === 'string' ? verdict.reason
+        : '服务端权威核验未严格通过，fail-closed' };
+  return verdict;
 }
 
 // 前端幂等键保留：同意图重试复用同一键；成功终态后释放，失败/未知保留 30 分钟。

@@ -77,7 +77,10 @@ export function parseSinaIndexes(text, expectedDate) {
   return base('ok', {indexes, date});
 }
 
-export async function fetchSinaIndexes({fetchImpl, expectedDate} = {}) {
+export async function fetchSinaIndexes(input = {}) {
+  const {fetchImpl, expectedDate} =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? input : {};
   if (typeof fetchImpl !== 'function') return base('missing');
   try {
     const r = await fetchImpl('https://hq.sinajs.cn/list=sh000001,sz399001,sz399006',

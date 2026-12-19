@@ -99,8 +99,17 @@ export function expandedTooLarge(root,
 // 共享引用重复计数、环/BigInt/非有限数拒绝，超限与不可序列化
 // 分开报告；undefined/函数/Symbol 对象中省略、数组中转 null，
 // toJSON 按 JSON.stringify 语义调用一次，__proto__ 键安全定义。
-export function snapshotExpanded(value,
-  { maxNodes = 20000, maxChars = 256 * 1024, maxDepth = 64 } = {}) {
+export function snapshotExpanded(value, opts = {}) {
+  // batch94: opts=null 读 .maxNodes TypeError;上限天文值使
+  // 展开预算形同虚设。非对象降默认,上限钳 maxNodes 十万/
+  // maxChars 4MiB/maxDepth 128,非法值回退默认。
+  let { maxNodes = 20000, maxChars = 256 * 1024, maxDepth = 64 } =
+    opts && typeof opts === 'object' && !Array.isArray(opts) ? opts : {};
+  const clampOpt = (v, dflt, ceil) =>
+    Number.isFinite(v) && v > 0 ? Math.min(Math.floor(v), ceil) : dflt;
+  maxNodes = clampOpt(maxNodes, 20000, 100000);
+  maxChars = clampOpt(maxChars, 256 * 1024, 4 * 1024 * 1024);
+  maxDepth = clampOpt(maxDepth, 64, 128);
   const FAIL = Symbol('fail'), TOO_LARGE = Symbol('too-large'),
     OMIT = Symbol('omit');
   let nodes = 0, chars = 0;
@@ -1038,23 +1047,17 @@ function ackBinding(route, body, ack, key) {
   return bound ? { ok: true, boundBy: 'target' }
     : { ok: false, reason: 'ack 未回显幂等键或目标标识，裸 ok 不证明本次写，不报成功' };
 }
-export async function executeWrite({
-  client,
-  route,
-  role,
-  body,
-  confirmed,
-  writeEnabled,
-  readRoute,
-  verify,
-  session,
-  sessionAuthority,
-  allowUntrusted = false,
-  requireReadback = true,
-  timeoutMs = 30000
-} = {}) {
+export async function executeWrite(input = {}) {
+  // batch94: null 入参解构 TypeError 掩盖 disabled 判定;
+  // timeoutMs 天文值钳 120 秒,不永久 pending。
+  let { client, route, role, body, confirmed, writeEnabled,
+    readRoute, verify, session, sessionAuthority,
+    allowUntrusted = false, requireReadback = true,
+    timeoutMs = 30000 } =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? input : {};
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) timeoutMs = 30000;
-  timeoutMs = Math.min(timeoutMs, 2147483647); // batch25b 防 setTimeout 溢出
+  timeoutMs = Math.min(timeoutMs, 120000);
   if (writeEnabled !== true) {
     return {
       ok: false,
@@ -1177,7 +1180,6 @@ export async function executeWrite({
           Promise.resolve().then(() => client.api(route2, { ...opts, signal: ctrl.signal })),
           new Promise((_, rej) => {
             timer = setTimeout(() => { ctrl.abort(); rej(new Error(label + '-timeout')); }, timeoutMs);
-            timer?.unref?.();
           }),
         ]);
       } finally { if (timer) clearTimeout(timer); }

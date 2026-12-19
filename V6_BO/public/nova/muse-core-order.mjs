@@ -36,20 +36,44 @@ function sellableEvidence(paperPayload, ledgerPayload, key, code) {
     if (!own.length) return {state: 'ok', qty: 0};
     let total = 0;
     for (const r of own) {
-      const q = r.available ?? r.sellable;
+      const q = r.available ?? r.sellable ?? r.availableQty;
+      if ([r.sellable,r.available,r.availableQty].some(v => v != null && v !== q))
+        return {state: 'conflict'};
       if (!Number.isSafeInteger(q) || q < 0) return {state: 'missing'};
+      // 11模拟双账: 可卖量不得超过同行持仓量。双账一致也不能洗白
+      // shares=1000/available=10000 的不可能账; shares/quantity
+      // 别名冲突同理整单 conflict, 不静默取一。冻结量给出时
+      // 可卖+冻结亦不得超持仓(T+1/冻结双重占用)。
+      const shareAliases = [r.shares, r.quantity].filter(v => v != null);
+      if (new Set(shareAliases).size > 1) return {state: 'conflict'};
+      const shares = shareAliases[0];
+      if (!Number.isSafeInteger(shares) || shares < 0 || q > shares)
+        return {state: 'conflict'};
+      const frozenAliases = [r.frozen, r.frozenQty].filter(v => v != null);
+      if (new Set(frozenAliases).size > 1) return {state: 'conflict'};
+      const frozen = frozenAliases[0];
+      if (frozen != null &&
+          (!Number.isSafeInteger(frozen) || frozen < 0 ||
+           q + frozen > shares))
+        return {state: 'conflict'};
       total += q;
+      if (!Number.isSafeInteger(total)) return {state: 'conflict'};
     }
     return {state: 'ok', qty: total};
   };
   const a = sideQty(paperPayload), b = sideQty(ledgerPayload);
+  if (a.state === 'conflict' || b.state === 'conflict') return {state:'conflict'};
   if (a.state !== 'ok' || b.state !== 'ok') return {state: 'missing'};
   if (a.qty !== b.qty) return {state: 'conflict'};
   return {state: 'ok', qty: a.qty};
 }
 
-export function derivePaperOrder({code, intent, paperPayload, ledgerPayload,
-  accountKey, targetDay} = {}) {
+export function derivePaperOrder(input = {}) {
+  // batch94: null/非对象入参此前解构 TypeError 掩盖 invalid 判定。
+  const {code, intent, paperPayload, ledgerPayload,
+    accountKey, targetDay} =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? input : {};
   // batch88: 数字型 code 强转丢前导零口径与全仓不一致,须字符串。
   if (typeof code !== 'string' || !/^\d{6}$/.test(code))
     return base('invalid', ['code-not-6digit']);
@@ -68,6 +92,8 @@ export function derivePaperOrder({code, intent, paperPayload, ledgerPayload,
     return base('invalid', ['real-trading-intent-refused:仅模拟盘证据组装']);
   if (payloadRejection(intent) || simulatedMarker(intent))
     return base('invalid', ['intent-rejected-or-simulated-marker']);
+  if (intent.day != null && intent.day !== targetDay)
+    return base('conflict', ['intent-day-mismatch']);
   const side = intent.side;
   if (side !== 'buy' && side !== 'sell')
     return base('invalid', ['side-must-be-buy-or-sell']);
@@ -98,6 +124,8 @@ export function derivePaperOrder({code, intent, paperPayload, ledgerPayload,
     return base('invalid', ['amount-overflow']);
   if (intent.amount != null &&
       (typeof intent.amount !== 'number' || !Number.isFinite(intent.amount) ||
+       // 亚分金额不四舍五入洗白(1000.004 != 1000)。
+       Math.abs(intent.amount * 100 - Math.round(intent.amount * 100)) > 1e-6 ||
        Math.round(intent.amount * 100) !== amountCents))
     return base('conflict', ['intent-amount-ne-qty-times-limit-price']);
   if (intent.accountId != null && !idOk(intent.accountId))
@@ -118,6 +146,9 @@ export function derivePaperOrder({code, intent, paperPayload, ledgerPayload,
     return base('conflict', ['multiple-ready-accounts:须指定accountKey或intent.accountId,不猜账户']);
   const view = candidates[0];
   if (!idOk(view.accountId)) return base('invalid', ['accountId-not-scalar']);
+  if ((intent.revision != null && intent.revision !== view.revision) ||
+      (intent.fingerprint != null && intent.fingerprint !== view.fingerprint))
+    return base('conflict', ['intent-ledger-version-mismatch']);
   if (view.day !== targetDay)
     return base('stale', [`ledger-day-${view.day}-ne-target-${targetDay}:旧账不组装当日订单`]);
   if (typeof view.availableCash !== 'number' || !Number.isFinite(view.availableCash))

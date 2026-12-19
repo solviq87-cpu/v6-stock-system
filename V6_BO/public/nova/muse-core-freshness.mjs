@@ -57,8 +57,11 @@ const shanghaiDay = ms => new Intl.DateTimeFormat('en-CA', {
 // 或旧页面状态里躺着当时新鲜的回包，都不得判 fresh）。
 // status: fresh | stale | undecided（缺证据未判定）| rejected（证据损坏/
 // 未来时点/模拟/拒绝回包）。ageMs/at 无证据时为 null，不填零。
-export function classifyFreshness({ generatedAt, fetchedAt, dataDay,
-  expectDay, now, maxAgeMs } = {}) {
+export function classifyFreshness(input = {}) {
+  // batch94: null/非对象入参此前解构 TypeError,降空如实 undecided。
+  const { generatedAt, fetchedAt, dataDay, expectDay, now, maxAgeMs } =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? input : {};
   const reasons = [];
   const limit = fin(maxAgeMs) && maxAgeMs > 0
     ? Math.min(maxAgeMs, FRESH.fullMarketMs) : FRESH.fullMarketMs;
@@ -134,8 +137,11 @@ export function classifyFreshness({ generatedAt, fetchedAt, dataDay,
 // gated 只放行 fresh 的池与 matches；stale/undecided/rejected 一律
 // 不进链并在 perPool/matches.reasons 登记，调用方据此明示或重取，
 // 不得把 undecided 当空池/无命中。输入不被修改（gated 引用原对象）。
-export function produceCoreFreshness({ poolsView, poolsFetchedAt,
-  matchesPayload, matchesFetchedAt, now, tradeDay, today, maxAgeMs } = {}) {
+export function produceCoreFreshness(input = {}) {
+  const { poolsView, poolsFetchedAt, matchesPayload, matchesFetchedAt,
+    now, tradeDay, today, maxAgeMs } =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? input : {};
   const expectDay = normDay(tradeDay) ?? normDay(today);
   const common = { expectDay, now, maxAgeMs };
   const limit = fin(maxAgeMs) && maxAgeMs > 0

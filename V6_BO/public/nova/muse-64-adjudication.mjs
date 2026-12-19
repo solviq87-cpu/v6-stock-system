@@ -193,8 +193,16 @@ export function adjudicate64Claim(id, claim = {}) {
 }
 
 // 全量汇总：64 条逐条探针 + P3-A19 隔离环复跑，计数如实派生不凑数。
-export async function summarizeAdjudication64(
-  { payloadByRoute = {}, ctx = {} } = {}) {
+export async function summarizeAdjudication64(input = {}) {
+  // batch94: null 入参此前读 .payloadByRoute TypeError;
+  // payloadByRoute/ctx 非普通对象降空(字符串此前使可达数
+  // 从 64 误降 19),恒 partial 不转完整口径不变。
+  let { payloadByRoute = {}, ctx = {} } =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? input : {};
+  if (!payloadByRoute || typeof payloadByRoute !== 'object' ||
+      Array.isArray(payloadByRoute)) payloadByRoute = {};
+  if (!ctx || typeof ctx !== 'object' || Array.isArray(ctx)) ctx = {};
   const entries = ADJUDICATION64_IDS.map(
     (id) => adjudicate64Entry(id, payloadByRoute, ctx));
   const isolated = [];

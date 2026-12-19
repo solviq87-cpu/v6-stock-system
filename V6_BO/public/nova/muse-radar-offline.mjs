@@ -87,8 +87,11 @@ function validSeries(series, code, now) {
   return true;
 }
 
-export function computeRadarOffline({code, series, bars, expectedDate,
-  now, limitUp, limitDown} = {}) {
+export function computeRadarOffline(input = {}) {
+  // batch94: null/非对象入参此前解构 TypeError,降空如实 invalid。
+  const {code, series, bars, expectedDate, now, limitUp, limitDown} =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? input : {};
   if (typeof code !== 'string' || !/^\d{6}$/.test(code) ||
       (expectedDate !== undefined && !dateOk(expectedDate)) ||
       (now !== undefined && !(typeof now === 'number' &&

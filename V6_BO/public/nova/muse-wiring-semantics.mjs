@@ -17,7 +17,7 @@ import * as T4 from './takeover-04.mjs';
 import * as T6 from './takeover-06.mjs';
 import { permissionFor, normalizeRole } from './muse-wiring-permissions.mjs';
 import { stripSensitive } from './muse-wiring-sensitive.mjs';
-import { MOD0912_SPECS } from './muse-semantics-mod0912.mjs';
+import { MOD0912_SPECS, isOriginalTaskId } from './muse-semantics-mod0912.mjs';
 import { MOD060302_SPECS } from './muse-semantics-mod060302.mjs';
 import { MOD050810_SPECS } from './muse-semantics-mod050810.mjs';
 import { SEMANTICS_423_IDS } from './muse-semantics-423.mjs';
@@ -838,22 +838,34 @@ export function levelFor329(binding, handlerCounts) {
   const n = handlerCounts?.get(`${binding.file}/${binding.handler}`) ?? 2;
   return n === 1 ? 'partial' : 'generic';
 }
+const validBinding = b => !!b && typeof b === 'object' &&
+  !Array.isArray(b) && typeof b.file === 'string' &&
+  typeof b.handler === 'string';
 export function handlerCountsOf(bindings) {
   const m = new Map();
-  for (const b of bindings) m.set(`${b.file}/${b.handler}`, (m.get(`${b.file}/${b.handler}`) || 0) + 1);
+  // batch94: null/字符串/畸形条目此前抛错或把字符当绑定计数。
+  if (!Array.isArray(bindings)) return m;
+  for (const b of bindings) {
+    if (!validBinding(b)) continue;
+    m.set(`${b.file}/${b.handler}`, (m.get(`${b.file}/${b.handler}`) || 0) + 1);
+  }
   return m;
 }
 export function semanticDistribution329(bindings) {
   const counts = handlerCountsOf(bindings);
   const dist = { full: 0, partial: 0, generic: 0, missing: 0 };
   const byModule = {};
-  for (const b of bindings) {
+  const rows = Array.isArray(bindings) ? bindings : [];
+  let invalidEntries = Array.isArray(bindings) ? 0 : 1;
+  for (const b of rows) {
+    if (!validBinding(b)) { invalidEntries++; continue; }
     const lv = levelFor329(b, counts);
     dist[lv]++;
     byModule[b.module] ??= { full: 0, partial: 0, generic: 0, missing: 0, total: 0 };
     byModule[b.module][lv]++; byModule[b.module].total++;
   }
-  return { total: bindings.length, dist, byModule };
+  return { total: rows.length - (invalidEntries -
+      (Array.isArray(bindings) ? 0 : 1)), dist, byModule, invalidEntries };
 }
 
 // D 类 24 条外部阻断（docs/validation/fayo-takeover-batch1-20261218.md 逐条清单）
@@ -865,14 +877,34 @@ export const D24_ITEMS = [
   ['SITE01', '12'], ['SITE02', '12'], ['SITE03', '12'], ['SITE04', '12'],
 ].map(([id, module]) => ({ id, module, level: 'missing', reason: '外部阻断（授权/真机/自然交易/长周期），不冒充完成' }));
 
-// 1229 全量语义审计：423（A/B）+ 329（C）+ 24（D）+ 453（主工程已签收、本仓无清单）
+// 交接范围包括 423（A/B）、329（C）、24（D）及原表已签项。
 // 423 分层：FD235=partial（字段渲染语义已挂载）；非 FD 188 条（generic148+missing40）
 // 已逐项建语义规格并挂载 render423（muse-semantics-423.mjs，第二批）=partial；
 // 真实回包/真机/后端执行未验，partial 不冒充正式签收。
 const SEM423 = new Set(SEMANTICS_423_IDS);
-export function audit1229({ fourStateItems = [], bindings329 = [], signedCount = 453 } = {}) {
+export function audit1229(input = {}) {
+  // batch94 防御 + 独立审查B originalRows 逐号对账合并：null/
+  // 非数组清单降空计 invalidEntries；无原表时 signedCount
+  // 非法回退 453 登记口径（batch94），带原表对账时 signedCount
+  // 必须是非负安全整数否则抛错（B，防错数冒充对账通过）。
+  let { fourStateItems = [], bindings329 = [], signedCount = 453,
+    originalRows } =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? input : {};
+  let invalidEntries = 0;
+  if (!Array.isArray(fourStateItems)) { invalidEntries++; fourStateItems = []; }
+  if (!Array.isArray(bindings329)) { invalidEntries++; bindings329 = []; }
+  if (!Number.isSafeInteger(signedCount) || signedCount < 0 ||
+      signedCount > 5000) {
+    if (originalRows !== undefined)
+      throw new TypeError('已签汇总数必须是非负安全整数');
+    signedCount = 453;
+  }
   const items = [];
   for (const x of fourStateItems) {
+    if (!x || typeof x !== 'object' || typeof x.id !== 'string') {
+      invalidEntries++; continue;
+    }
     const isFd = x.id.startsWith('FD');
     const level = isFd || SEM423.has(x.id) ? 'partial' : x.state === 'done-view' ? 'generic' : 'missing';
     items.push({ id: x.id, module: x.module, ledger: '423', state423: x.state, level,
@@ -883,6 +915,9 @@ export function audit1229({ fourStateItems = [], bindings329 = [], signedCount =
   }
   const counts = handlerCountsOf(bindings329);
   for (const b of bindings329) {
+    if (!validBinding(b) || typeof b.id !== 'string') {
+      invalidEntries++; continue;
+    }
     const level = levelFor329(b, counts);
     items.push({ id: b.id, module: b.module, ledger: '329', handler: `${b.file}/${b.handler}`, level,
       reason: HIGH_RISK_MODULES.includes(b.module) ? '高风险模块逐条语义 handler'
@@ -890,9 +925,49 @@ export function audit1229({ fourStateItems = [], bindings329 = [], signedCount =
         : '共享通用 handler，未逐项语义核，generic 不冒充完成' });
   }
   for (const d of D24_ITEMS) items.push({ ...d, ledger: 'D24' });
-  for (let i = 0; i < signedCount; i++)
-    items.push({ id: `SIGNED-${i + 1}`, module: null, ledger: 'signed453', level: 'missing',
-      reason: '主工程已签收 453/1229，但逐条清单不在本仓，无法逐项语义核查，不冒充' });
+  const byId = new Map();
+  for (const item of items) {
+    if (typeof item.id !== 'string' || !item.id.trim() || item.id !== item.id.trim())
+      throw new TypeError('任务缺少有效原编号');
+    if (byId.has(item.id)) throw new Error('任务分组存在重复编号：' + item.id);
+    byId.set(item.id, item);
+  }
+
+  // 兼容只传汇总数的旧调用。无原表时只保留未核汇总，不能生成逐号记录。
+  let unresolvedSignedCount = signedCount;
+  if (originalRows !== undefined) {
+    if (!Array.isArray(originalRows)) throw new TypeError('原始台账必须是行数组');
+    const seen = new Set();
+    let signed = 0;
+    for (const row of originalRows) {
+      const id = row?.['编号'];
+      const criterion = row?.['独立验收对象'];
+      const status = row?.['核对状态'];
+      if (typeof id !== 'string' || !/^(?:[A-Z]+[0-9]+|[0-9]+\.[a-z]+)$/.test(id)
+        || typeof criterion !== 'string' || !criterion.trim()
+        || typeof status !== 'string' || !status.trim())
+        throw new TypeError('原始行缺少有效编号、验收对象或核对状态');
+      if (seen.has(id)) throw new Error('原始台账编号重复：' + id);
+      seen.add(id);
+      const item = byId.get(id);
+      if (status === '正式验收') {
+        if (!isOriginalTaskId(id)) throw new Error('已签编号不在原表：' + id);
+        if (item) throw new Error('已签编号与待核分组冲突：' + id);
+        signed++;
+        items.push({ id, module: null, ledger: 'signed453', level: 'missing',
+          criterion, sourceStatus: status, reason: '沿用原表签收范围，本次未重验原业务' });
+      } else {
+        if (!item) throw new Error('原编号未列入待核分组：' + id);
+        item.criterion = criterion;
+        item.sourceStatus = status;
+      }
+    }
+    for (const id of byId.keys())
+      if (!seen.has(id)) throw new Error('待核分组包含原表以外编号：' + id);
+    if (signed !== signedCount)
+      throw new Error('原表已签数与交接汇总不符：' + signed + ' / ' + signedCount);
+    unresolvedSignedCount = 0;
+  }
   const dist = { full: 0, partial: 0, generic: 0, missing: 0 };
   const byLedger = {};
   for (const it of items) {
@@ -900,16 +975,26 @@ export function audit1229({ fourStateItems = [], bindings329 = [], signedCount =
     byLedger[it.ledger] ??= { full: 0, partial: 0, generic: 0, missing: 0, total: 0 };
     byLedger[it.ledger][it.level]++; byLedger[it.ledger].total++;
   }
+  if (unresolvedSignedCount) {
+    dist.missing += unresolvedSignedCount;
+    byLedger.signed453 = { full: 0, partial: 0, generic: 0,
+      missing: unresolvedSignedCount, total: unresolvedSignedCount };
+  }
   return {
-    total: items.length, dist, byLedger, items,
-    note: 'generic/missing 不计入完成；full 仅纯判定可完全决定者；正式签收归主工程',
+    total: items.length + unresolvedSignedCount, identifiedCount: items.length,
+    identityStatus: originalRows === undefined ? 'unverified-no-original-rows' : 'matched-supplied-rows',
+    unresolvedSignedCount, dist, byLedger, items, invalidEntries,
+    note: '分布统计含未逐号核对的历史汇总。full 仅指判定规格层，正式签收归主工程。',
   };
 }
 
 // 红方探针：同 handler 兄弟编号喂同一载荷，输出（除编号/标题外）是否可区分。
 export function probeIndistinguishable(bindings, dispatchFn, payload) {
   const groups = new Map();
+  if (!Array.isArray(bindings) || typeof dispatchFn !== 'function')
+    return [];
   for (const b of bindings) {
+    if (!validBinding(b)) continue;
     const k = `${b.file}/${b.handler}`;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(b);

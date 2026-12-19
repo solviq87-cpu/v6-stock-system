@@ -68,9 +68,21 @@ const STEPS = [
 
 /** 候选入口业务链驱动器。fetchers={market,pool,stock,evidence} 注入；
  *  每步校验权限、代码一致、时效；任一步失败整链不报正常，保留已走通步。 */
-export function createCandidateChain({ fetchers = {}, role = 'view',
-  expectedDate = todayShanghai(), now = () => Date.now(), timeoutMs = 8000 } = {}) {
+export function createCandidateChain(input = {}) {
+  // batch94: null 入参此前读 .fetchers TypeError,降空配置如实
+  // missing;fetchers 非普通对象降空;timeoutMs 天文值钳 60 秒
+  // (setTimeout 溢出会立即超时误报)。
+  // 05: 缺省 role 经 normalizeRole 为 unknown 默认拒绝，不冒充 view。
+  let { fetchers = {}, role,
+    expectedDate = todayShanghai(), now = () => Date.now(),
+    timeoutMs = 8000 } =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? input : {};
+  if (!fetchers || typeof fetchers !== 'object' || Array.isArray(fetchers))
+    fetchers = {};
+  if (typeof now !== 'function') now = () => Date.now();
   if (!(typeof timeoutMs === 'number' && Number.isFinite(timeoutMs) && timeoutMs > 0)) timeoutMs = 8000;
+  timeoutMs = Math.min(timeoutMs, 60000);
   if (!expectedDate) expectedDate = todayShanghai();
   const simulatedSnapshot = fetchers.simulated === true;
   let stockBars = null;
@@ -78,7 +90,10 @@ export function createCandidateChain({ fetchers = {}, role = 'view',
   const r = normalizeRole(role);
   return {
     get generation() { return generation; },
-    async run({ poolId, code } = {}) {
+    async run(input = {}) {
+      const { poolId, code } =
+        input && typeof input === 'object' && !Array.isArray(input)
+          ? input : {};
       const gen = ++generation;
       const steps = []; let stockClose = null;
       const done = (status, extra = {}) => ({ status, generation: gen,
