@@ -91,7 +91,7 @@ export function runPipeline(input={},opts={}){
   const simulated=provenance==='simulated'||simulatedMarker({q:input?.quotes,e:[input?.patterns,input?.fourteen,input?.rules36],p:input?.pools,l:[input?.ledgerA,input?.ledgerB],r:input?.radar,b:input?.bars,pos:input?.positions,acct:input?.account,book:input?.book,trades:input?.trades,series:input?.series,primary:input?.primary,backup:input?.backup,order:input?.order,
     // batch26a H2：response/market/pool/sourcesMeta 模拟同样上限 candidate-simulated
     resp:input?.response,mkt:input?.market,pool:input?.pool,srcMeta:input?.sourcesMeta,
-    ntf:input?.notify,revEv:input?.reviewEvidence,revFeat:input?.reviewFeatures,sector:input?.sectorNative,fundamentals:input?.fundamentalsNative,technical:input?.technicalNative,oscillators:input?.oscillatorsNative,volatility:input?.volatilityNative,returns:input?.returnsNative,pricePosition:input?.pricePositionNative});
+    ntf:input?.notify,revEv:input?.reviewEvidence,revFeat:input?.reviewFeatures,sector:input?.sectorNative,fundamentals:input?.fundamentalsNative,technical:input?.technicalNative,oscillators:input?.oscillatorsNative,volatility:input?.volatilityNative,returns:input?.returnsNative,pricePosition:input?.pricePositionNative,volumeStructure:input?.volumeStructureNative,gapStructure:input?.gapStructureNative});
 
   // ---- 0 入口守卫：输入/权限/跨日/时段/回包身份 ----
   {
@@ -245,6 +245,23 @@ export function runPipeline(input={},opts={}){
         ?{date:pp.date,bars:pp.bars,pos20Pct:pp.pos20Pct??null,pos60Pct:pp.pos60Pct??null,distHigh60Pct:pp.distHigh60Pct??null,distLow60Pct:pp.distLow60Pct??null,daysSinceHigh60:pp.daysSinceHigh60??null,daysSinceLow60:pp.daysSinceLow60??null,kind:'calculated',source:pp.source,adjust:pp.adjust??null,code:pp.code}:null;
       if(pp&&!pricePositionNative)reasons.push('price-position-native-mismatch:价格位置证据形状/日期/来源不符已隔离');
       if(pricePositionNative)trace.push('daily-bars-price-position:pricePositionNative');
+      // batch49: 量价结构自行计算证据,只认 calculated+本股+末根日,
+      // 自洽校验(占比同有同无且和=100,天数和=20,ratio=均量商,
+      // 样本门联动),不升级裁决。
+      const vs=input.volumeStructureNative;
+      const volumeStructureNative=(vs&&vs.status==='ok'&&vs.kind==='calculated'&&vs.source==='daily-bars-volume-structure'&&vs.code===code&&vs.date===(input.targetDay??vs.date)&&fin(vs.bars)&&vs.bars>=1&&['avgVolume5','avgVolumePrior15'].every(k=>vs[k]==null||(fin(vs[k])&&vs[k]>=0&&vs[k]<=1e10))&&(vs.vol5vs20Ratio==null||(fin(vs.vol5vs20Ratio)&&vs.vol5vs20Ratio>=0&&vs.vol5vs20Ratio<=1e6))&&['upVolShare20Pct','downVolShare20Pct','flatVolShare20Pct'].every(k=>vs[k]==null||(fin(vs[k])&&vs[k]>=0&&vs[k]<=100))&&['upDays20','downDays20','flatDays20'].every(k=>vs[k]==null||(Number.isInteger(vs[k])&&vs[k]>=0&&vs[k]<=20))&&((vs.upVolShare20Pct==null)===(vs.downVolShare20Pct==null))&&((vs.upVolShare20Pct==null)===(vs.flatVolShare20Pct==null))&&(vs.upVolShare20Pct==null||Math.abs(vs.upVolShare20Pct+vs.downVolShare20Pct+vs.flatVolShare20Pct-100)<1e-6)&&((vs.upDays20==null)===(vs.downDays20==null))&&((vs.upDays20==null)===(vs.flatDays20==null))&&(vs.upDays20==null||vs.upDays20+vs.downDays20+vs.flatDays20===20)&&((vs.avgVolume5==null)===(vs.avgVolumePrior15==null))&&(vs.vol5vs20Ratio==null||(vs.avgVolumePrior15>0&&Math.abs(vs.vol5vs20Ratio-vs.avgVolume5/vs.avgVolumePrior15)<1e-9))&&(vs.avgVolumePrior15==null||vs.avgVolumePrior15!==0||vs.vol5vs20Ratio==null)&&(vs.bars>=20||(vs.avgVolume5==null&&vs.avgVolumePrior15==null&&vs.vol5vs20Ratio==null))&&(vs.bars>=21||(vs.upVolShare20Pct==null&&vs.downVolShare20Pct==null&&vs.flatVolShare20Pct==null&&vs.upDays20==null&&vs.downDays20==null&&vs.flatDays20==null))&&(vs.upDays20==null||vs.bars>=21)&&(vs.bars<21||vs.upDays20!=null)&&(vs.bars<20||vs.avgVolume5!=null)&&(vs.upDays20!==0||vs.upVolShare20Pct==null||vs.upVolShare20Pct===0)&&(vs.downDays20!==0||vs.downVolShare20Pct==null||vs.downVolShare20Pct===0)&&(vs.flatDays20!==0||vs.flatVolShare20Pct==null||vs.flatVolShare20Pct===0))
+        ?{date:vs.date,bars:vs.bars,avgVolume5:vs.avgVolume5??null,avgVolumePrior15:vs.avgVolumePrior15??null,vol5vs20Ratio:vs.vol5vs20Ratio??null,upVolShare20Pct:vs.upVolShare20Pct??null,downVolShare20Pct:vs.downVolShare20Pct??null,flatVolShare20Pct:vs.flatVolShare20Pct??null,upDays20:vs.upDays20??null,downDays20:vs.downDays20??null,flatDays20:vs.flatDays20??null,kind:'calculated',source:vs.source,adjust:vs.adjust??null,code:vs.code}:null;
+      if(vs&&!volumeStructureNative)reasons.push('volume-structure-native-mismatch:量价结构证据形状/日期/来源不符已隔离');
+      if(volumeStructureNative)trace.push('daily-bars-volume-structure:volumeStructureNative');
+      // batch50(并行线A): 开盘跳空结构自行计算证据,只认
+      // calculated+本股+末根日,自洽校验(计数0-20合计<=20,
+      // 最大上>=0/最大下<=0且与计数同有同无,lastGap与最大
+      // 方向幅度一致,bars<21全null),不升级裁决。
+      const gs=input.gapStructureNative;
+      const gapStructureNative=(gs&&gs.status==='ok'&&gs.kind==='calculated'&&gs.source==='daily-bars-gap-structure'&&gs.code===code&&gs.date===(input.targetDay??gs.date)&&fin(gs.bars)&&gs.bars>=1&&['gapUpCount20','gapDownCount20'].every(k=>gs[k]==null||(Number.isInteger(gs[k])&&gs[k]>=0&&gs[k]<=20))&&((gs.gapUpCount20==null)===(gs.gapDownCount20==null))&&(gs.gapUpCount20==null||gs.gapUpCount20+gs.gapDownCount20<=20)&&(gs.lastGapPct==null||(fin(gs.lastGapPct)&&gs.lastGapPct>=-50&&gs.lastGapPct<=50))&&(gs.maxGapUp20Pct==null||(fin(gs.maxGapUp20Pct)&&gs.maxGapUp20Pct>0&&gs.maxGapUp20Pct<=50))&&(gs.maxGapDown20Pct==null||(fin(gs.maxGapDown20Pct)&&gs.maxGapDown20Pct<0&&gs.maxGapDown20Pct>=-50))&&((gs.maxGapUp20Pct==null)===(gs.gapUpCount20==null||gs.gapUpCount20===0))&&((gs.maxGapDown20Pct==null)===(gs.gapDownCount20==null||gs.gapDownCount20===0))&&((gs.lastGapPct==null)===(gs.gapUpCount20==null))&&(gs.lastGapPct==null||gs.lastGapPct<=0||(gs.maxGapUp20Pct!==null&&gs.lastGapPct<=gs.maxGapUp20Pct+1e-9))&&(gs.lastGapPct==null||gs.lastGapPct>=0||(gs.maxGapDown20Pct!==null&&gs.lastGapPct>=gs.maxGapDown20Pct-1e-9))&&(gs.bars>=21||(gs.gapUpCount20==null&&gs.gapDownCount20==null&&gs.lastGapPct==null&&gs.maxGapUp20Pct==null&&gs.maxGapDown20Pct==null))&&(gs.bars<21||(gs.gapUpCount20!==null&&gs.gapDownCount20!==null&&gs.lastGapPct!==null)))
+        ?{date:gs.date,bars:gs.bars,gapUpCount20:gs.gapUpCount20??null,gapDownCount20:gs.gapDownCount20??null,lastGapPct:gs.lastGapPct??null,maxGapUp20Pct:gs.maxGapUp20Pct??null,maxGapDown20Pct:gs.maxGapDown20Pct??null,kind:'calculated',source:gs.source,adjust:gs.adjust??null,code:gs.code}:null;
+      if(gs&&!gapStructureNative)reasons.push('gap-structure-native-mismatch:跳空结构证据形状/日期/来源不符已隔离');
+      if(gapStructureNative)trace.push('daily-bars-gap-structure:gapStructureNative');
       trace.push('takeover-03:mainFundFlow');
       const book=input.book?orderBook(input.book,now):null;
       if(book)trace.push('takeover-03:orderBook');
@@ -258,7 +275,7 @@ export function runPipeline(input={},opts={}){
       if(fused.kind==='estimated'&&(!simulated||fused.kindEstimated))reasons.push('quote-estimated:估算价不作原生信号依据');
       const hard=reasons.some(r=>r.startsWith('quote-missing')||r.startsWith('quote-stale')||r.includes('cross-stock'));
       stages.market=stage('market',hard?'blocked':(reasons.length?'degraded':'ok'),reasons,
-        {fused,newestAt,fresh,state,speed,fund,fundNative,sectorNative,indexNative,fundamentalsNative,technicalNative,oscillatorsNative,volatilityNative,returnsNative,pricePositionNative,book,primaryPick,screened,droppedRejectedQuotes},trace);
+        {fused,newestAt,fresh,state,speed,fund,fundNative,sectorNative,indexNative,fundamentalsNative,technicalNative,oscillatorsNative,volatilityNative,returnsNative,pricePositionNative,volumeStructureNative,gapStructureNative,book,primaryPick,screened,droppedRejectedQuotes},trace);
     }
     traceAll.push(...stages.market.trace);
   }
