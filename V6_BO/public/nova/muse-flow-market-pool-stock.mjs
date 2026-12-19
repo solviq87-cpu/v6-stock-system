@@ -12,16 +12,33 @@ import { payloadRejection } from './muse-wiring-state.mjs'; // 判定真源
 const dayOk = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) &&
   !Number.isNaN(Date.parse(d)) &&
   new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
+// batch85:归档深冻结副本,嵌套 steps 此前可被外部改写冒充 ready。
+const deepFreezeClone = v => {
+  let c;
+  try { c = structuredClone(v); } catch { c = { ...v }; }
+  const seen = new Set();
+  const freeze = x => {
+    if (!x || typeof x !== 'object' || seen.has(x)) return x;
+    seen.add(x);
+    for (const y of Object.values(x)) freeze(y);
+    return Object.freeze(x);
+  };
+  return freeze(c);
+};
 export function createFlowArchive() {
   const m = new Map();
   return {
     put(r) {
       if (!r || !/^\d{6}$/.test(r.code || '') || !dayOk(r.day))
         return { accepted: false, reason: 'invalid-key' };
+      // batch85:at 为 NaN/字符串/未来时点此前可入档并永久挡住
+      // 同股同日真实新结果(未来 at)或被任意覆盖(NaN 比较恒假)。
+      if (!Number.isFinite(r.at) || r.at < 0 || r.at > Date.now() + 2000)
+        return { accepted: false, reason: 'invalid-at' };
       const k = r.code + '|' + r.day, old = m.get(k);
-      if (old && Number(r.at || 0) <= Number(old.at || 0))
+      if (old && r.at <= old.at)
         return { accepted: false, reason: 'stale-same-stock-day', kept: old };
-      m.set(k, Object.freeze({ ...r }));
+      m.set(k, deepFreezeClone(r));
       return { accepted: true, key: k };
     },
     get(code, day) { return m.get(code + '|' + day) || null; },
@@ -39,18 +56,36 @@ export function runMarketPoolStockFlow(input) {
     patternSpecs = null, at = Date.now(),
   } = src;
   const steps = [];
+  // batch85:at 畸形/未来此前原样进结果并可入档挡新结果;归一为
+  // 可信当前时点(不冒充调用方时点,仅作本轮运行标记)。
+  if (!Number.isFinite(at) || at < 0 || at > Date.now() + 2000) at = Date.now();
   const codeOk = /^\d{6}$/.test(code || '');
   // 1 市场
   const marketRejected = payloadRejection(market);
   const indices = marketRejected ? null
     : market?.dashboard?.indices || market?.indices;
-  const validIdx = Array.isArray(indices)
-    ? indices.filter(x => x && (x.name || x.code) &&
-        Number.isFinite(x.price ?? x.value ?? x.close)).length : 0;
+  // batch85:负/零点位、重复指数、市场日期与目标日不一致(旧日/
+  // 未来日)此前均计 market ready;点位须为正、按代码/名称去重、
+  // 市场自带日期在场时须与目标交易日一致。
+  const marketDay = market?.dashboard?.date ?? market?.date ??
+    market?.tradeDate ?? market?.day ?? null;
+  const marketDayBad = marketDay != null &&
+    (!dayOk(marketDay) || (dayOk(day) && marketDay !== day));
+  const idxSeen = new Set();
+  const validIdx = Array.isArray(indices) && !marketDayBad
+    ? indices.filter(x => {
+        const price = x?.price ?? x?.value ?? x?.close;
+        const key = x?.code ?? x?.name;
+        if (!x || !key || !Number.isFinite(price) || price <= 0 ||
+            idxSeen.has(key)) return false;
+        idxSeen.add(key); return true;
+      }).length : 0;
   steps.push({ step: 'market', state: validIdx ? 'ready' : 'undecided',
     evidence: validIdx,
     reason: validIdx ? null : marketRejected
-      ? '市场回包被判定真源拒绝，未判定' : '市场指数缺失或无有效点位，未判定' });
+      ? '市场回包被判定真源拒绝，未判定'
+      : marketDayBad ? '市场日期与目标交易日不一致，未判定'
+      : '市场指数缺失或无有效点位，未判定' });
   // 2 二十二池（全量回包，缺档/空池/有数据分开计，不计0冒充）
   const pools = poolBoard(
     poolPayload && typeof poolPayload === 'object' ? poolPayload : {},

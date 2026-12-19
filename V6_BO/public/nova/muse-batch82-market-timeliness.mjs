@@ -73,6 +73,11 @@ const CHECKS = {
           !Number.isSafeInteger(x.samples) || x.samples <= 0 ||
           !Number.isSafeInteger(x.consecutiveFailures) || x.consecutiveFailures < 0)
         bad.push(`参数域/样本分母异常：${x?.id ?? '?'}`);
+      // batch85:连续故障数超过样本分母、成功率0却无连续故障,
+      // 均为自相矛盾的健康证据,此前 pass。
+      else if (x.consecutiveFailures > x.samples ||
+          (x.successRate === 0 && x.consecutiveFailures === 0))
+        bad.push(`成功率/样本/连续故障自相矛盾：${x.id}`);
       else if (x.consecutiveFailures >= 5)
         bad.push(`连续故障 ${x.consecutiveFailures} 已达熔断阈值：${x.id}`);
       else if (x.successRate === 1 && x.consecutiveFailures > 0)
@@ -83,10 +88,13 @@ const CHECKS = {
       worstSuccessRate: Math.min(...p.sources.map(x => x.successRate)) });
   },
   // MD04 耗时拆分：单请求总耗时超全市场采集周期（10 分钟）不可信
-  MD04(p) {
+  MD04(p, { now }) {
     const { t0, t1, t2, t3 } = p;
     if (![t0, t1, t2, t3].every(fin)) return miss('MD04', ['t0', 't1', 't2', 't3']);
     if (!(t0 <= t1 && t1 <= t2 && t2 <= t3)) return rej('MD04', '时点乱序');
+    // batch85:负 epoch/未来时点的耗时拆分此前 pass(假时效证据)。
+    if (t0 < 0 || t3 > now + 2000)
+      return rej('MD04', '耗时时点不在可信时间域（负值或未来）');
     if (t3 - t0 > 600000) return rej('MD04', `总耗时 ${t3 - t0}ms 超 10 分钟采集周期`);
     return pass('MD04', { waitMs: t1 - t0, networkMs: t3 - t1, totalMs: t3 - t0 });
   },
@@ -121,14 +129,23 @@ const CHECKS = {
     }
     const pick = pv && (!bv || p.primary.quoteAt >= p.backup.quoteAt)
       ? { from: 'primary', q: p.primary } : { from: 'backup', q: p.backup };
-    return pass('MD07', { from: pick.from, code: pick.q.code, quoteAt: pick.q.quoteAt });
+    // batch85:主备均古旧时此前仍 pass,旧价冒充时效复核通过。
+    // 决策新鲜度上限 15 秒;载荷 maxAgeMs 只能收紧不能放宽。
+    const maxAgeMs = fin(p.maxAgeMs) && p.maxAgeMs > 0
+      ? Math.min(p.maxAgeMs, 15000) : 15000;
+    if (now - pick.q.quoteAt > maxAgeMs)
+      return rej('MD07', `所选报价已过期 ${now - pick.q.quoteAt}ms，超决策新鲜度上限`);
+    return pass('MD07', { from: pick.from, code: pick.q.code,
+      quoteAt: pick.q.quoteAt, ageMs: now - pick.q.quoteAt });
   },
   // MD10 限频退避：attempt 非负整数，否则退避不可算不得判通过
   MD10(p) {
     if (!fin(p.used) || !fin(p.limit)) return miss('MD10', ['used', 'limit']);
     if (!Number.isSafeInteger(p.attempt) || p.attempt < 0)
       return rej('MD10', 'attempt 须为非负整数');
-    if (p.used < 0 || p.limit <= 0) return rej('MD10', '额度参数域异常');
+    // batch85:used/limit 为小数此前 pass,额度计数须为整数。
+    if (!Number.isSafeInteger(p.used) || !Number.isSafeInteger(p.limit) ||
+        p.used < 0 || p.limit <= 0) return rej('MD10', '额度参数域异常');
     return pass('MD10', { allow: p.used < p.limit,
       backoffMs: Math.min(60000, 1000 * 2 ** p.attempt) });
   },
@@ -173,7 +190,9 @@ const CHECKS = {
   // 覆盖未满如实 incomplete
   MD13(p, { now }) {
     const at = fin(p.lastAt) ? p.lastAt : null;
-    const refNow = fin(p.now) ? p.now : now;
+    // batch85:载荷自带 now 此前覆盖可信时钟,古旧覆盖可自证新鲜;
+    // 只认调用方 opts 的可信 now,载荷 now 不作判据。
+    const refNow = now;
     if (at === null || !Number.isSafeInteger(p.rosterCount) || p.rosterCount <= 0 ||
         !Number.isSafeInteger(p.coveredCount) || p.coveredCount < 0)
       return miss('MD13', ['lastAt', 'rosterCount', 'coveredCount']);
@@ -198,12 +217,17 @@ const CHECKS = {
         x <= p.expectedTotal))
       return rej('MD14', '页码须为 1..总页数 的整数');
     const seen = new Set(p.pages);
-    const missingPages = [];
-    for (let i = 1; i <= p.expectedTotal; i++)
-      if (!seen.has(i)) missingPages.push(i);
-    if (missingPages.length)
-      return out('MD14', 'incomplete', [`缺页 ${missingPages.join('、')}`],
-        { missingPages });
+    // batch85:expectedTotal 极大时此前逐页循环构造巨型缺页数组
+    // (内存/耗时失控);只报缺页计数与前 100 个缺页号。
+    const missingCount = p.expectedTotal - seen.size;
+    if (missingCount > 0) {
+      const missingPages = [];
+      for (let i = 1; i <= p.expectedTotal && missingPages.length < 100; i++)
+        if (!seen.has(i)) missingPages.push(i);
+      return out('MD14', 'incomplete',
+        [`缺页 ${missingCount} 页（列前 ${missingPages.length} 页）`],
+        { missingPages, missingCount });
+    }
     return pass('MD14', { missingPages: [], duplicatePages: p.pages.length - seen.size });
   },
   // MD17 官方文档核查：docUrl 只许 http/https 且无控制字符，源不重复
@@ -257,8 +281,14 @@ const CHECKS = {
     const ids = new Set(p.indicators.map(x => x.id.trim()));
     const graph = new Map();
     for (const x of p.indicators) {
-      const deps = x.deps.filter(d => !String(d).startsWith('ext:'));
-      if (deps.includes(x.id)) return rej('MD27', `自依赖：${x.id}`);
+      // batch85:deps 含 'ext:' 空外部依赖/非字符串此前 pass,
+      // 外部依赖须 ext:<非空名>,内部依赖须非空字符串。
+      if (x.deps.some(d => !nonBlank(d) ||
+          (d.trim().startsWith('ext:') && !nonBlank(d.trim().slice(4)))))
+        return rej('MD27', `依赖项畸形：${x.id}`);
+      const deps = x.deps.map(d => d.trim())
+        .filter(d => !d.startsWith('ext:'));
+      if (deps.includes(x.id.trim())) return rej('MD27', `自依赖：${x.id}`);
       const dangling = deps.filter(d => !ids.has(d));
       if (dangling.length) return rej('MD27', `依赖悬空：${dangling.join('、')}`);
       graph.set(x.id.trim(), deps);
