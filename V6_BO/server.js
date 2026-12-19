@@ -7178,7 +7178,7 @@ function publishFastStockMoves(plan, rows, now, timing) {
   const active=new Set(follow.codes);
   // Keep the actual request denominator and any disputed endpoint even if
   // a receipt lost authorization in flight. Never publish that row as valid.
-  const denied=new Set(plan.withdrawnProbes);
+  const denied=new Set(plan.withdrawnNominations);
   for(const code of continued)if(!active.has(code))denied.add(code);
   const eligibleRows=denied.size?rows.filter(row=>!denied.has(row?.code)):rows;
   const moves = observeFastStockMoves(plan.codes,eligibleRows,now,timing);
@@ -7401,22 +7401,23 @@ async function tick() {
       S.marketAcquisition?.captureSession?.status==='continuous'&&S.marketAcquisition?.listings?.day&&
       S.marketAcquisition.snapshotVersion===S.stocksVersion&&S.marketAcquisition.listings.day===aShareCalendarDate()
        ?exchangeRoster.forDay(S.marketAcquisition.listings.day):null;
-    const publication=S.marketAcquisition,stockRows=S.stocks,stockAt=S.stocksAt;
-    const isSpeedPublicationCurrent=at=>{
+    const publication=S.marketAcquisition,stockRows=S.stocks,stockAt=S.stocksAt,stockVersion=S.stocksVersion;
+    const currentFocusRoster=at=>{
       if(!focusRoster||S.stocks!==stockRows||stockAt!==S.stocksAt||publication!==S.marketAcquisition||
          publication.snapshotVersion!==S.stocksVersion||!isContinuousTrading()||isReplica()||
          publication.captureSession?.status!=='continuous'||publication.listings.day!==aShareCalendarDate(at)||
          publication.captureSession.endWindow!==require('./src/core/market-snapshot-quote-time').chinaMarketWindowHint(at).window)return false;
       const roster=exchangeRoster.forDay(publication.listings.day);
       return roster?.identity?.verifiedMembership===true&&roster.receivedAt<=stockAt&&
-        roster.sha256===focusRoster.sha256&&roster.sha256===publication.rosterSha256&&roster.codes.size===publication.listings.expected;
+        roster.sha256===focusRoster.sha256&&roster.sha256===publication.rosterSha256&&roster.codes?.size===publication.listings.expected?roster:null;
     };
+    const isSpeedPublicationCurrent=at=>!!currentFocusRoster(at);
     const plan = monitorPlan(PAPER, S.candidatePool, S.sectors, S.loop.monitorNextOffset, watch, {
       rows:S.stocks,receivedAt:S.stocksAt,now:Date.now(),afterCode:S.loop.monitorDiscoveryCursor,
       signals:S.signals,observations:_radarPublicObservations,
       enableSpeedObservation:focusRoster?.identity?.verifiedMembership===true&&focusRoster.receivedAt<=S.stocksAt&&
         focusRoster.sha256===S.marketAcquisition.rosterSha256&&focusRoster.codes.size===S.marketAcquisition.listings.expected,
-      rosterCodes:focusRoster?.codes,
+      rosterCodes:focusRoster?.codes,currentRosterCodes:at=>currentFocusRoster(at)?.codes,
       speedContinuation:typeof speedContinuation==='undefined'?null:speedContinuation,
       publicationVersion:S.stocksVersion,publicationStartedAt:publication?.startedAt,isSpeedPublicationCurrent,
       reserveFocus:(occupied,seats)=>{
@@ -7424,6 +7425,8 @@ async function tick() {
         return personal.length;
       }
     });
+    const originalMembers=focusRoster?.identity?.verifiedMembership===true?
+      new Set([...plan.discoveryNominations.keys()].filter(code=>focusRoster.codes?.has(code))):null;
     const codes = plan.codes;
     monitorCodes = plan.strategyCodes;
     S.loop.monitorNextOffset = plan.nextOffset;
@@ -7460,20 +7463,33 @@ async function tick() {
     }
     S.loop.monitor = monitorCoverage(plan, snaps, Date.now(), 'observed', PAPER, rejected);
     const now = Date.now();
-    if(plan.speedCodes?.length){
-      const {batchDiscoveryCodes,recoveredSpeedCodes}=require('./src/core/monitor-capacity');
-      const eligible=new Set(isSpeedPublicationCurrent(now)?
-        batchDiscoveryCodes({rows:stockRows,receivedAt:stockAt,now},true):[]);
-      plan.withdrawnProbes=plan.speedCodes.filter(code=>!eligible.has(code));
-      const recovered=recoveredSpeedCodes(plan,snaps,now).filter(code=>eligible.has(code));
+    const transportOnly=new Set(plan.speedContinuationCodes);
+    if(plan.discoveryNominations.size){
+      const {reviewDiscoveryNominations,recoveredSpeedCodes}=require('./src/core/monitor-capacity');
+      const current=S.stocks===stockRows&&stockAt===S.stocksAt&&stockVersion===S.stocksVersion&&
+        publication===S.marketAcquisition&&(!publication||publication.snapshotVersion===stockVersion);
+      const latestRoster=originalMembers?currentFocusRoster(now):null;
+      const {withdrawn,unconfirmed}=reviewDiscoveryNominations(plan,snaps,{startedAt,now,rejected,conflictTicks,
+        publication:current?{rows:stockRows,receivedAt:stockAt,originalMembers,rosterCodes:latestRoster?.codes,
+          speedCurrent:!!latestRoster}:null});
+      plan.withdrawnNominations=[...withdrawn,...unconfirmed.filter(code=>rejected.has(code))];
+      // Preserve the actual request denominator and the observation-only
+      // movement path. A missing confirmation also breaks the funds window.
+      for(const code of [...withdrawn,...unconfirmed]){
+        transportOnly.add(code);
+        requestedCodes.delete(code);
+        S.inflowHistory.delete(code);
+      }
+      monitorCodes=plan.strategyCodes=plan.strategyCodes.filter(code=>requestedCodes.has(code));
+      const recovered=recoveredSpeedCodes(plan,snaps,now,startedAt).filter(code=>!transportOnly.has(code));
       for(const code of recovered){
         requestedCodes.add(code);plan.strategyCodes.push(code);plan.marketCodes.push(code);
       }
       plan.speedCodes=plan.speedCodes.filter(code=>!requestedCodes.has(code));
+      for(const code of plan.speedCodes)transportOnly.add(code);
       plan.speedRecovered=recovered.length;
     }
     publishFastStockMoves(plan, snaps, now, {startedAt,rejected,conflictTicks});
-    const transportOnly=new Set([...(plan.speedCodes||[]),...(plan.speedContinuationCodes||[])]);
     const watchQuotes=transportOnly.size?snaps.filter(q=>!transportOnly.has(q.code)):snaps;
     // Watch-only quotes cannot alter the price table, strategy or paper inputs.
     snaps = snaps.filter(row => requestedCodes.has(row.code));

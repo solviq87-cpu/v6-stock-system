@@ -606,6 +606,102 @@ test('a returning f22 cannot promote a superseded public probe into strategies o
  }
 });
 
+test('public-only nominations need a distinct later source tick from the planned read before strategy admission',async()=>{
+ const {supplementQuoteFields}=require('../src/core/quote-observation-view');
+ for(const probe of [false,true])for(const scenario of ['new','same-price','same-time','older','prior-receipt','replay',
+   'duplicate','conflict','rejected','resolved','wrong-code','missing','expired','exact-limit','previous-f22','expired-nomination','membership','lost-roster','roster-version','unverified']){
+  if(!probe&&scenario==='previous-f22')continue;
+  const {code,batch,receipt}=speedObservation(now);
+  const native={speed:1.5,speedStatus:'reported',quoteSource:'eastmoney'};
+  if(!probe)Object.assign(batch.rows[0],native);
+  if(['same-price','older','exact-limit','expired','expired-nomination'].includes(scenario))
+   batch.rows=Object.freeze(batch.rows.map(row=>Object.freeze(row)));
+  let at=now;
+  const h=monitor(0,(requested,options)=>{
+   assert.equal(options.monitor,true);
+   at+=scenario==='expired'?15001:scenario==='expired-nomination'?90001:scenario==='exact-limit'?15000:3000;
+   const row=receipt(at,native);
+   if(scenario==='same-price')row.price=batch.rows[0].price;
+   if(scenario==='same-time')row.quoteAt=now-2000;
+   if(scenario==='older')row.quoteAt=now-5000;
+   if(scenario==='prior-receipt')Object.assign(row,{receivedAt:now-1,quoteAt:now-500});
+   if(scenario==='previous-f22'){
+    const quoted=receipt(at,{quoteAt:now-500});
+    const joined=supplementQuoteFields(quoted,{...quoted,...native,receivedAt:now-1},at);
+    assert.equal(joined.speedEvidence.receivedAt,now-1);
+    return [joined];
+   }
+   if(scenario==='replay')row.mode='replay';
+   if(scenario==='duplicate')return [row,{...row}];
+   if(scenario==='conflict'||scenario==='resolved')options.conflictTicks.push({code,quoteSource:'eastmoney',
+     quoteAt:row.quoteAt-(scenario==='resolved'?1000:0)});
+   if(scenario==='rejected')options.rejected.set(code,'conflict');
+   if(scenario==='membership')h.c.exchangeRoster.forDay=()=>({...roster,codes:new Set(['600031'])});
+   if(scenario==='lost-roster')h.c.exchangeRoster.forDay=()=>null;
+   if(scenario==='roster-version')h.c.exchangeRoster.forDay=()=>({...roster,sha256:'d'.repeat(64)});
+   if(scenario==='unverified')h.c.exchangeRoster.forDay=()=>({...roster,identity:{verifiedMembership:false}});
+   if(scenario==='wrong-code')row.code='600031';
+   if(scenario==='missing')return [];
+   if(scenario==='expired'||scenario==='exact-limit')row.quoteAt=now;
+   return [row];
+  });
+  const roster={identity:{verifiedMembership:true},codes:batch.rosterCodes,sha256:'c'.repeat(64),receivedAt:now-10000};
+  Object.assign(h.c,{aShareCalendarDate:()=> '2026-11-13',isContinuousTrading:()=>true,isReplica:()=>false,exchangeRoster:{forDay:()=>roster}});
+  h.c.Date.now=()=>at;
+  Object.assign(h.c.S,{candidatePool:[],stocks:batch.rows,stocksAt:now,stocksVersion:batch.publicationVersion,
+   marketAcquisition:{captureSession:{status:'continuous',endWindow:'morning-continuous-window'},
+    startedAt:batch.publicationStartedAt,snapshotVersion:batch.publicationVersion,rosterSha256:roster.sha256,
+    listings:{day:'2026-11-13',expected:1}}});
+  h.c.S.inflowHistory.set(code,[{t:at-5000}]);
+  await h.run();
+  const label=(probe?'f22 ':'ordinary ')+scenario;
+  const accepted=['new','same-price','exact-limit','resolved'].includes(scenario),expected=accepted?[code]:[];
+  assert.deepEqual(h.requests,[[code]],label);
+  assert.deepEqual(h.ingested,[expected],label);
+  assert.deepEqual(Array.from(h.c.monitorCodes),expected,label);
+  assert.equal(h.c.S.marketFastStockMoves.speedRecovered,Number(probe&&accepted),label);
+  assert.equal(h.c.S.marketFastStockMoves.requested,1,label);
+  if(['membership','lost-roster','roster-version','unverified','rejected'].includes(scenario))
+    assert.equal(h.c.S.marketFastStockMoves.observed,0,label);
+  if(!accepted)assert.equal(h.c.S.inflowHistory.has(code),false,label);
+ }
+});
+
+test('public discovery is withdrawn in flight without consuming independent follow or private seats',async()=>{
+ for(const scenario of ['replaced','version','withdrawn','price','factor','expired','duplicate','accessor']){
+  const {code,batch,receipt}=speedObservation(now);
+  const identities=['600000','000001','600040','600050','600060',code];
+  const rows=identities.map(code=>({...batch.rows[0],code,speed:1.5,quoteSource:'eastmoney'}));
+  let at=now;
+  const h=monitor(1,requested=>{
+   at+=scenario==='expired'?90001:3000;
+   if(scenario==='replaced')h.c.S.stocks=rows.slice();
+   if(scenario==='version')h.c.S.stocksVersion='b'.repeat(64);
+   if(scenario==='withdrawn')for(const row of rows)row.withdrawn=true;
+   if(scenario==='price')rows.at(-1).price+=1;
+   if(scenario==='factor')rows.at(-1).turnover+=1;
+   if(scenario==='duplicate')rows.push({...rows.at(-1)});
+   if(scenario==='accessor')Object.defineProperty(rows,rows.length-1,{get(){throw Error('changed publication must not be read');}});
+   return requested.map(code=>receipt(at,{code}));
+  });
+  h.c.Date.now=()=>at;
+  Object.assign(h.c.S,{sectors:[{leaderCode:'600040'}],stocks:rows,stocksAt:now,stocksVersion:batch.publicationVersion});
+  h.observations.set('600050',receipt(now,{code:'600050',ts:now,publicMarketDiscovery:true,matchedStrategies:[{id:'trend'}]}));
+  h.watch.push('600060');
+  await h.run();
+  assert.equal(h.requests.length,1,scenario);
+  assert.deepEqual(h.requests[0].slice().sort(),identities.slice().sort(),scenario);
+  const independent=identities.slice(0,4);
+  assert.deepEqual(h.ingested,[independent],scenario);
+  assert.deepEqual(Array.from(h.c.monitorCodes),independent,scenario);
+  assert.equal(h.c.S.fastStockMoves.observed,5,scenario);
+  assert.equal(h.c.S.marketFastStockMoves.observed,3,scenario);
+  assert.equal(h.c.S.marketFastStockMoves.requested,4,scenario);
+  assert.equal(h.c.S.loop.monitor.heldFresh,1,scenario);
+  assert.doesNotMatch(JSON.stringify(h.c.S.loop.monitor),/600060|600030|discoveryNominations/);
+ }
+});
+
 test('a withdrawn continuation still quarantines its original conflict when the same code becomes watched',async()=>{
  const {code,batch,receipt}=speedObservation(now);
  let at=now,replayed;
@@ -633,4 +729,19 @@ test('a withdrawn continuation still quarantines its original conflict when the 
  h.watch.push(code);await h.run();
  assert.equal(replayed,true);assert.equal(h.c.S.fastStockMoves.observed,0);
  assert.equal(h.c.S.marketFastStockMoves.requested,0);
+});
+
+test('continued observation rechecks actual roster membership after the request',()=>{
+ let members=new Set(['600030']);
+ const h=speedObservation(now,{currentRosterCodes:()=>members});
+ for(let at=now;at<=now+100000;at+=5000){
+  const plan=h.plan(at);
+  assert.deepEqual(plan.codes,[h.code]);
+  if(at===now+100000){
+   assert.deepEqual(plan.speedContinuationCodes,[h.code]);
+   members=new Set(['600031']);
+  }
+  const out=h.observe(plan,[h.receipt(at)],at,{startedAt:at});
+  assert.deepEqual(out.codes,at===now+95000?[h.code]:[]);
+ }
 });
