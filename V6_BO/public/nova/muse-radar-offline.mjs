@@ -11,7 +11,7 @@ export const RADAR_OFFLINE_THRESHOLDS = Object.freeze({
   speed3mPct: 1, intradaySwingPct: 2, volumeBurstRatio: 3,
   dailyVolumeRatio: 2, limitProximityPct: 0.5
 });
-const dateOk = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) &&
+const dateOk = s => typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s) &&
   s >= '2000-01-01' && s <= '2099-12-31' &&
   new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 const shDate = at => new Date(at + 8 * 3600000).toISOString().slice(0, 10);

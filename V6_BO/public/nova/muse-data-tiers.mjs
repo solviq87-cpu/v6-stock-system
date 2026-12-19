@@ -8,11 +8,11 @@ import {payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
 export const DATA_TIERS = Object.freeze(['realtime', 'minute', 'daily', 'undated']);
 const FORCED = Object.freeze({
   fundFlow: 'daily', fundamentals: 'daily', technical: 'daily', oscillators: 'daily', bars: 'daily',
-  volatility: 'daily', returns: 'daily', pricePosition: 'daily', volumeStructure: 'daily', gapStructure: 'daily',
+  volatility: 'daily', returns: 'daily', pricePosition: 'daily', volumeStructure: 'daily', gapStructure: 'daily', candleStructure: 'daily',
   patterns6: 'daily', fourteenRecheck: 'daily', paperEquity: 'daily',
   sector: 'undated', series: 'minute'
 });
-const dateOk = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) &&
+const dateOk = s => typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s) &&
   new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 
 export function classifyDataTiers(evidence, now, targetDay) {

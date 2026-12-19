@@ -9,7 +9,7 @@
 // MoneyFlow 日级口径不变,本模块纯日级不冒充盘中。
 import {payloadRejection,simulatedMarker} from './muse-wiring-state.mjs';
 import {PATTERNS6} from './muse-wiring-batch1.mjs';
-const dateOk=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&
+const dateOk=s=>typeof s==='string'&&/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s)&&
   s>='2000-01-01'&&s<='2099-12-31'&&
   new Date(`${s}T00:00:00Z`).toISOString().slice(0,10)===s;
 const fin=v=>typeof v==='number'&&Number.isFinite(v);

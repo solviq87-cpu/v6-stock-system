@@ -6,7 +6,7 @@
 // 厂商计算严格区分；未复权 bars 除权日均线会有跳变，adjust 随证据
 // 暴露不冒充前复权。样本不足指标 null 不填零。
 import {payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
-const dateOk = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) &&
+const dateOk = s => typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s) &&
   s >= '2000-01-01' && s <= '2099-12-31' &&
   new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 const base = (status, code) => ({status, code, kind: 'calculated',

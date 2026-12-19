@@ -10,7 +10,7 @@
 import {payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
 
 const dateOk = s => typeof s === 'string' &&
-  /^\d{4}-\d{2}-\d{2}$/.test(s) && s >= '2000-01-01' && s <= '2099-12-31' &&
+  /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s) && s >= '2000-01-01' && s <= '2099-12-31' &&
   new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 const base = (status, accountId) => ({status, accountId: accountId ?? null,
   kind: 'calculated', source: 'paper-dual-ledger-equity-history',

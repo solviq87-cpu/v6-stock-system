@@ -3,7 +3,7 @@
 // kind=calculated,未复权 adjust=none 随证据暴露;样本不足 null 不填零;
 // 不设策略阈值、不升级裁决,正式权重归主工程。
 import {payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
-const dateOk=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&
+const dateOk=s=>typeof s==='string'&&/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s)&&
   s>='2000-01-01'&&s<='2099-12-31'&&
   new Date(`${s}T00:00:00Z`).toISOString().slice(0,10)===s;
 const base=(status,code)=>({status,code,kind:'calculated',

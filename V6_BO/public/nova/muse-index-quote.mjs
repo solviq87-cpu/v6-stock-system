@@ -12,7 +12,7 @@ const NUM = /^(?:0|[1-9]\d*)(?:\.\d+)?$/;
 const num = v => (typeof v === 'string' && NUM.test(v) && Number.isFinite(Number(v))) ? Number(v) : null;
 const base = (status, extra = {}) => ({status, indexes: [], kind: 'native',
   source: 'sina-index', date: null, ...extra});
-const dateOk = s => /^\d{4}-\d{2}-\d{2}$/.test(s) &&
+const dateOk = s => /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s) &&
   new Date(`${s}T00:00:00Z`).toISOString().slice(0,10) === s;
 const timeOk = s => /^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(s);
 
