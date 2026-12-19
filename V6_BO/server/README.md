@@ -10,6 +10,7 @@
 | `muse-server-auth.mjs` | token 签发/验签（HMAC-SHA256，node:crypto）、服务端会话、角色真源、授权判定 |
 | `muse-server-write.mjs` | 写入执行器：规格校验（复用 `planWrite`）→ 幂等 → 执行 → 回读核对 |
 | `muse-server-handler.mjs` | 框架无关请求处理层：401 身份 → 403 权限 → 501 未注册 → GET 脱敏 / POST 写入闭环 |
+| `muse-server-recon.mjs` | 中央集成4 回读裁决注入点：样本31条双读 + 双账回读注册为 edit-only 只读裁决路由 |
 
 权限白名单、敏感剥离、写规格均复用 `public/nova/` 既有单一真源
 （`muse-wiring-permissions.mjs` / `muse-wiring-sensitive.mjs` / `muse-wiring-write.mjs`），
@@ -34,9 +35,21 @@ const writeExecutor = createWriteExecutor({
   accountAuthority: async ({ sub, route, body }) => true, // 归属核定（或会话 accountIds 清单）
   requireAccountOwnership: true,           // 无核定来源时 accountId 写一律拒绝
 });
+import { createReconReadHandlers } from './muse-server-recon.mjs';
 const handler = createServerHandler({
   auth, writeExecutor,
-  readHandlers: { '/api/state': async ({ session, query }) => ({ /* 真实数据 */ }) },
+  readHandlers: {
+    '/api/state': async ({ session, query }) => ({ /* 真实数据 */ }),
+    // 中央集成4 回读裁决（edit-only；未注入的一侧如实 501）：
+    // GET /api/research/recon-health-readback?id=<31条编号>
+    // GET /api/paper/ledger-recon-readback
+    // 裁决 ok:true→200 / ok:false→422 带详情（漂移停显不回金额）。
+    ...createReconReadHandlers({
+      loadRows: async (id, query, phase) => { /* 真实样本导出 */ },
+      loadLedger: async (side, phase, query) => { /* 真实双账导出 */ },
+      // ledgerOpts: { expected, claimed, maxAgeMs, now }, // 阈值不自定
+    }),
+  },
   writeHandlers: {
     '/api/holdings': {
       apply: async (body, { session }) => { /* 真实落库 */ },

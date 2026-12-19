@@ -8,12 +8,18 @@
 //      前端自报 role（x-role 头 / body.role / query.role）永不参与判定。
 //   3. 处理器存在性：白名单内但未注册处理器 -> 501 如实，不造假成功。
 //   4. GET 调只读处理器，结果脱敏；业务拒绝（ok:false/error 等）映射 422。
+//      例外：readHandlers 值可为 { handle, verdict:true } 诊断裁决形态
+//      （中央集成4 回读裁决）——裁决词（unknown/conflict/unverified 等）
+//      是服务端自有判定而非上游数据拒绝，只做结构信封校验+脱敏+
+//      模拟标记拒绝，ok:true→200、ok:false→422 且裁决体原样透传
+//      （停显/差异组件等安全详情不被机器码吞掉）；普通函数形态不变。
 //      POST 走写入执行器（规格校验+幂等+回读核对），状态码随执行器终态。
 // 错误响应只回 { ok:false, error:<机器码> }，不回显正文/token/堆栈。
 
 import { businessRejection } from '../public/nova/muse-wiring-runtime.mjs';
 import { redactText, stripSensitive } from '../public/nova/muse-wiring-sensitive.mjs';
 import { validateEnvelope } from '../public/nova/muse-wiring-envelope.mjs';
+import { simulatedMarker } from '../public/nova/muse-wiring-state.mjs';
 import { expandedTooLarge, snapshotExpanded } from '../public/nova/muse-wiring-write.mjs';
 
 const MAX_BODY_BYTES = 256 * 1024;
@@ -138,8 +144,16 @@ export function createServerHandler({
     const session = gate.session;
 
     if (m === 'GET') {
-      let handler;
-      try { handler = readHandlers[path]; } catch { handler = null; }
+      // 中央集成4：条目单次捕获（getter 翻转防线同 POST spec）；
+      // 函数=数据形态（全信封门），{handle,verdict:true}=裁决形态。
+      let handler, verdict = false;
+      try {
+        const entry = readHandlers[path];
+        if (typeof entry === 'function') handler = entry;
+        else if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
+          handler = entry.handle; verdict = entry.verdict === true;
+        }
+      } catch { handler = null; }
       if (typeof handler !== 'function') return fail(501, 'handler-not-registered', { route: path });
       let result;
       try {
@@ -173,6 +187,17 @@ export function createServerHandler({
       // BigInt/函数等不可 JSON 序列化值先转字符串，集成方 stringify 不抛错
       const clean = JSON.parse(JSON.stringify(stripSensitive(result),
         (k, v) => typeof v === 'bigint' ? String(v) : v));
+      if (verdict) {
+        // 裁决形态：结构信封（类型/原型污染/深度）+ 模拟标记仍
+        // fail-closed；ok 须布尔，状态码随裁决，裁决体脱敏透传。
+        const senv = validateEnvelope(result, { structuralOnly: true });
+        if (!senv.ok || simulatedMarker(result) ||
+            typeof result.ok !== 'boolean')
+          return fail(502, 'invalid-result',
+            { reason: senv.ok ? 'verdict-shape' : senv.reason });
+        clean.ok = result.ok; // 脱敏/克隆不得改写裁决结论
+        return { status: result.ok ? 200 : 422, body: clean };
+      }
       const env = validateEnvelope(result);
       if (!env.ok) {
         // batch21 B-H6：GET rejected 只回机器码，不透传业务体
