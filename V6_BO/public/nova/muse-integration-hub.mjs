@@ -7,14 +7,14 @@ import {classifyP3a} from './muse-p3a-write-classify.mjs';
 import {auditMarketTimeliness,BATCH82_IDS} from './muse-batch82-market-timeliness.mjs';
 import {runMarketPoolStockFlow} from './muse-flow-market-pool-stock.mjs';
 import {dispatchP1a,p1aCoreChain,p1aRemaining} from './muse-p1a-closeout.mjs';
-import {payloadRejection} from './muse-wiring-state.mjs'; // 判定真源
+import {isRejectedOk} from './muse-wiring-state.mjs'; // 判定真源(信封层)
 export const INTEGRATION_WIRED=Object.freeze({p1a:p1aRemaining().wired,p1aCodeComplete:p1aRemaining().codeCompleteAwaitingIntegration,p1aExtractionRemaining:p1aRemaining().extractionRemaining,p1aBlocked:p1aRemaining().blockedBackendOrExternal,p1b:P1B_SIMPLE56_IDS.length,p2bGuard:P2B_GUARD_IDS.length,p2bTotal:Object.keys(P2B_CLASSIFICATION).length,p2bMedium:P2B_COUNTS.medium,p2bComplex:P2B_COUNTS.complex,p2bBlockedRemaining:P2B_COUNTS.medium+P2B_COUNTS.complex,p3bc:Object.keys(P3BC_CLASSIFICATION).length,p2a:P2A_FDGET158.length,market:BATCH82_IDS.length});
 export const P3BC_IDS=Object.freeze(Object.keys(P3BC_CLASSIFICATION));
 // P2-B134 接共享派发：65 简单项守卫权威判定；61 中等+8 复杂=69 在共享派发内 fail-closed 阻断（待契约/白名单逐条裁决或主工程/后端承接），不落回 dispatch423 假通过、不批量放行。接线覆盖134/134，守卫判定65，剩余69，正式签收新增0。
 export const P2B_IDS=Object.freeze(Object.keys(P2B_CLASSIFICATION));
 export const P2B_WIRING=Object.freeze({total:P2B_COUNTS.total,guard:P2B_GUARD_IDS.length,medium:P2B_COUNTS.medium,complex:P2B_COUNTS.complex,blockedRemaining:P2B_COUNTS.medium+P2B_COUNTS.complex,acceptance:'not-formally-accepted'});
 export function dispatchIntegrated(id,payload={},opts={}){
- if(payloadRejection(payload))return{id,ok:false,state:'rejected',level:'partial',wired:true,route:'truth-source-gate',reason:'载荷被判定真源拒绝，统一派发不放行',acceptance:'not-formally-accepted'};
+ if(isRejectedOk(payload))return{id,ok:false,state:'rejected',level:'partial',wired:true,route:'truth-source-gate',reason:'载荷被判定真源拒绝，统一派发不放行',acceptance:'not-formally-accepted'};
  if(typeof id==='string'&&id in P2B_CLASSIFICATION){const p2bClass=P2B_CLASSIFICATION[id];
   if(P2B_GUARD_IDS.includes(id)){const g=p2bGuard(id,payload);return{...g,wired:true,route:'p2b-guard',p2bClass,authoritative:true,acceptance:'not-formally-accepted'};}
   return{id,ok:false,state:'rejected',level:'partial',wired:true,route:'p2b-guard-blocked',p2bClass,authoritative:true,reason:p2bClass==='medium'?'P2-B中等项：待共享契约/白名单逐条裁决，共享派发 fail-closed，不批量放行、不冒充通过':'P2-B复杂项：待主工程裁决/真实后端预认证承接，共享派发 fail-closed，不放行、不冒充通过',acceptance:'not-formally-accepted'};}

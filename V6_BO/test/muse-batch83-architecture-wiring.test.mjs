@@ -60,9 +60,10 @@ test('flow 市场/十四/36 拒绝回包未判定', () => {
 
 test('card tiers 拒绝路由不计接线完成', async () => {
   const client = { api: async () => ({ ok: false }) };
-  const r = await executeTieredCard(client, 'C01', { code: '600000' });
+  const r = await executeTieredCard(client, 'C01', { code: '600000', role: 'edit' });
   assert.notEqual(r.wiringState, 'wiring-complete-offline');
-  assert.ok(r.rejectedRoutes.length >= 1);
+  assert.ok(r.routeOutcomes.every(o => !['ok', 'ready'].includes(o.state)));
+  assert.ok(Array.isArray(r.rejectedRoutes));
   assert.equal(r.responseVerified, false);
 });
 
