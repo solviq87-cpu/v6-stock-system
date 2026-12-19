@@ -1,0 +1,186 @@
+{
+ "group": "batch-accept-1-of-6",
+ "scope": "archive17+handler5=22 (ready100 non-unlock78 slice)",
+ "remaining307": 307,
+ "ready100": 100,
+ "acceptedNew": 0,
+ "writeoff": [],
+ "candidateFrozen": 22,
+ "evidenceCompletePendingCentral": [],
+ "missingByCondition": {
+  "archive-original": 12,
+  "producer-rerun": 13,
+  "package-hash-binding": 1,
+  "rollback-tested-record": 1,
+  "underlying-health-return": 1,
+  "report-archive-original": 4,
+  "recompute-rerun": 4,
+  "seven-pool-truth-entry": 1,
+  "dispatch-live-rerun": 5,
+  "frozen-signal-entry": 1,
+  "backtest-task-entry": 1,
+  "first-prompt-credential-entry": 1,
+  "assistant-history-entry": 1
+ },
+ "rows": [
+  {
+   "id": "ACT01",
+   "missing": [
+    "archive-original",
+    "producer-rerun"
+   ]
+  },
+  {
+   "id": "ACT02",
+   "missing": [
+    "archive-original",
+    "producer-rerun"
+   ]
+  },
+  {
+   "id": "ACT03",
+   "missing": [
+    "archive-original",
+    "producer-rerun"
+   ]
+  },
+  {
+   "id": "ACT06",
+   "missing": [
+    "archive-original",
+    "producer-rerun"
+   ]
+  },
+  {
+   "id": "ACT07",
+   "missing": [
+    "archive-original",
+    "producer-rerun"
+   ]
+  },
+  {
+   "id": "ACT08",
+   "missing": [
+    "archive-original",
+    "producer-rerun"
+   ]
+  },
+  {
+   "id": "ACT09",
+   "missing": [
+    "archive-original",
+    "producer-rerun"
+   ]
+  },
+  {
+   "id": "ACT10",
+   "missing": [
+    "archive-original",
+    "producer-rerun"
+   ]
+  },
+  {
+   "id": "ACT12",
+   "missing": [
+    "archive-original",
+    "producer-rerun"
+   ]
+  },
+  {
+   "id": "ACT13",
+   "missing": [
+    "archive-original",
+    "producer-rerun"
+   ]
+  },
+  {
+   "id": "UI07",
+   "missing": [
+    "archive-original",
+    "producer-rerun"
+   ]
+  },
+  {
+   "id": "80.i",
+   "missing": [
+    "archive-original",
+    "producer-rerun"
+   ]
+  },
+  {
+   "id": "OUT01",
+   "missing": [
+    "package-hash-binding",
+    "rollback-tested-record",
+    "producer-rerun"
+   ]
+  },
+  {
+   "id": "REPORT01",
+   "missing": [
+    "underlying-health-return",
+    "report-archive-original",
+    "recompute-rerun"
+   ]
+  },
+  {
+   "id": "REPORT02",
+   "missing": [
+    "report-archive-original",
+    "recompute-rerun"
+   ]
+  },
+  {
+   "id": "REPORT07",
+   "missing": [
+    "report-archive-original",
+    "recompute-rerun"
+   ]
+  },
+  {
+   "id": "REPORT12",
+   "missing": [
+    "report-archive-original",
+    "recompute-rerun"
+   ]
+  },
+  {
+   "id": "C03",
+   "missing": [
+    "seven-pool-truth-entry",
+    "dispatch-live-rerun"
+   ]
+  },
+  {
+   "id": "C04",
+   "missing": [
+    "frozen-signal-entry",
+    "dispatch-live-rerun"
+   ]
+  },
+  {
+   "id": "C22",
+   "missing": [
+    "backtest-task-entry",
+    "dispatch-live-rerun"
+   ]
+  },
+  {
+   "id": "C37",
+   "missing": [
+    "first-prompt-credential-entry",
+    "dispatch-live-rerun"
+   ]
+  },
+  {
+   "id": "C39",
+   "missing": [
+    "assistant-history-entry",
+    "dispatch-live-rerun"
+   ]
+  }
+ ],
+ "reconcileOk": true,
+ "countsAsReal": false,
+ "signoffDelta": 0
+}

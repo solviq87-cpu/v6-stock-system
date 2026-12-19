@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-20",
+  "remaining307": 307,
+  "readyIds": [
+    "REPORT12",
+    "OUT01"
+  ],
+  "frozenIds": [
+    "REPORT02"
+  ],
+  "rows": [
+    {
+      "id": "REPORT02",
+      "state": "rejected-envelope",
+      "readyForCentral": false,
+      "sources": []
+    },
+    {
+      "id": "REPORT12",
+      "state": "provenance-complete-pending-central",
+      "readyForCentral": true,
+      "packHash": "e4dbf281c2ce484b598bed8ec670f372004b6ac03ab2c75d1fe52764c13108c4",
+      "lastStep": "分母绑定+逐条证据实解析齐备，送中央滚动裁决（不自销账）",
+      "denominator": 3,
+      "verifiedCount": 3,
+      "universe": {
+        "sourceRef": "docs/validation/fayo-central-archive17-six-rolling-ruling-20261220.md",
+        "sourceHash": "7b5388e42b0933d53f97969fa60ee8e4ad46c2e89f6f42abd8b9471845129469",
+        "issueIds": [
+          "REPORT02",
+          "REPORT12",
+          "OUT01"
+        ]
+      }
+    },
+    {
+      "id": "OUT01",
+      "state": "provenance-complete-pending-central",
+      "readyForCentral": true,
+      "packHash": "54613f0d87fec24331992e461b0d48df27dd6fb5637b95c6c5747608b61a3e40",
+      "lastStep": "制品哈希绑定+回退实际执行读回齐备，送中央滚动裁决（不自销账；生产发布回退另计）",
+      "previous": {
+        "revision": "archive17-producer@a6d883f8075e",
+        "contentHash": "a6d883f8075e48fa912b0e6b04fe0a43655ee995c236f3c894d6dcfb206ef44a",
+        "bindingHash": "fe09a770bc9f5af9132568da2d976af9378062ad8e26349e7e6341af04f15d31"
+      },
+      "candidate": {
+        "revision": "archive3-provenance@9102d883d233",
+        "contentHash": "9102d883d233c093ae2b4103ebffa9517945b4ae607be12ac2f88ca70006536d",
+        "bindingHash": "4b59caf8b2018d7c44cf10ea7f02a6b2b5f4a021b6d62d7e04f9e1fbaf0a780d"
+      },
+      "executionRecord": [
+        {
+          "step": "apply-candidate+readback-hash",
+          "revision": "archive3-provenance@9102d883d233",
+          "contentHash": "9102d883d233c093ae2b4103ebffa9517945b4ae607be12ac2f88ca70006536d",
+          "at": 1797702661374,
+          "ok": true,
+          "detail": "读回内容哈希与候选绑定一致"
+        },
+        {
+          "step": "rollback-to-previous+readback-hash",
+          "revision": "archive17-producer@a6d883f8075e",
+          "contentHash": "a6d883f8075e48fa912b0e6b04fe0a43655ee995c236f3c894d6dcfb206ef44a",
+          "at": 1797702661374,
+          "ok": true,
+          "detail": "回退后读回哈希恢复上一包"
+        }
+      ],
+      "storeFinalRevision": "archive17-producer@a6d883f8075e"
+    }
+  ],
+  "countsAsReal": false,
+  "writeoff": 0,
+  "signoffDelta": 0,
+  "note": "REPORT02为双源交叉样本逐源质量(样本universe=交叉行数,非全市场);REPORT12分母为归档批三号;OUT01 store为本地文件适配器实执行,生产发布回退另计"
+}
