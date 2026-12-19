@@ -39,6 +39,8 @@ function basisOk(v,depth=0){
   if(depth>4)return false;
   if(typeof v==='string')return v.trim()!==''&&!isNegativeBasisText(v);
   if(Array.isArray(v))return v.some(x=>basisOk(x,depth+1));
+  if(v instanceof Map)return [...v.values()].some(x=>basisOk(x,depth+1));
+  if(v instanceof Set)return [...v].some(x=>basisOk(x,depth+1));
   if(v&&typeof v==='object')
     return ['note','reason','text','description','verdict','rule','name','detail']
       .some(k=>basisOk(v[k],depth+1));

@@ -270,6 +270,7 @@ export function isSimulatedFlagValue(v) {
  // 任意层出现 accessor 即 fail-closed（模拟判定 true/拒绝 error）。
 export function hasAccessorProperty(p, depth = 0, seen = new WeakSet()) {
   if (!p || typeof p !== 'object' || depth > 12 || seen.has(p)) return depth > 12;
+  if (Array.isArray(p) && p.length > 200000) return true; // batch27a 超大数组 fail-closed
   if (p instanceof Date || ArrayBuffer.isView(p)) return false;
   if (p instanceof Map || p instanceof Set) {
     if (seen.has(p)) return false;
@@ -305,7 +306,19 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
   if (seen.has(p)) return false;
   seen.add(p);
   try {
-    if (Array.isArray(p)) return p.some((x) => simulatedMarker(x, depth + 1, seen));
+    if (Array.isArray(p)) {
+      // batch27a：超大/稀疏数组 fail-closed 不逐项扫（DoS）；数组命名
+      // 属性（items.simulated=true）与元素同口径，不因容器形态绕过。
+      if (p.length > 200000) return true;
+      for (const k of Object.keys(p)) {
+        if (/^(0|[1-9]\d*)$/.test(k)) continue;
+        const nk = normKey(k); let v; try { v = p[k]; } catch { return true; }
+        if (isSimBoolKey(nk) && isSimulatedFlagValue(v)) return true;
+        if (SIM_STRONG_PROVENANCE_KEYS.has(nk) && provenanceSimulated(v, depth, true)) return true;
+        if (v && typeof v === 'object' && simulatedMarker(v, depth + 1, seen)) return true;
+      }
+      return p.some((x) => simulatedMarker(x, depth + 1, seen));
+    }
     // Map/Set 载荷同口径（中风险）：键位模拟标志/值内模拟不因容器形态绕过
     if (p instanceof Map) {
       for (const [k, v] of p) {
@@ -323,16 +336,15 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet()) {
       return [...p].some((x) => x && typeof x === 'object' &&
         simulatedMarker(x, depth + 1, seen));
     // 非枚举 own 键 + symbol 描述键 + 原型链继承键与 payloadRejection 同口径直探
-    const probeKeys = [];
+    const probeKeys = []; const probeSeen = new Set(); const symSeen = new Set();
     try {
       let node = p;
       while (node && node !== Object.prototype) {
         for (const k of Object.getOwnPropertyNames(node))
-          if (!probeKeys.includes(k)) probeKeys.push(k);
+          if (!probeSeen.has(k)) { probeSeen.add(k); probeKeys.push(k); }
         for (const sym of Object.getOwnPropertySymbols(node)) {
           const d = sym.description ?? '';
-          if (d && !probeKeys.some((k) => typeof k === 'symbol' && k.description === d))
-            probeKeys.push(sym);
+          if (d && !symSeen.has(d)) { symSeen.add(d); probeKeys.push(sym); }
         }
         node = Object.getPrototypeOf(node);
       }
@@ -379,8 +391,18 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
   if (Array.isArray(p)) {
     if (seen.has(p)) return null;
     if (depth > 12) return 'error'; // 深嵌拒绝不可见：fail-closed，不再返回 null 放行
+    if (p.length > 200000) return 'error'; // batch27a 超大/稀疏数组不逐项扫（DoS）
     seen.add(p);
     try {
+      // batch27a：数组命名属性（items.ok=false/items.denied=true）是
+      // 信封层标志，与对象形同口径，不因挂在数组上绕过。
+      const named = {};
+      for (const k of Object.keys(p))
+        if (!/^(0|[1-9]\d*)$/.test(k)) named[k] = p[k];
+      if (Object.keys(named).length) {
+        const r = payloadRejection(named, depth + 1, seen, false, parentKey);
+        if (r) return r;
+      }
       for (const x of p) { const r = payloadRejection(x, depth + 1, seen, true, parentKey); if (r) return r; }
       return null;
     } finally { seen.delete(p); }
@@ -397,15 +419,15 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
     // 非枚举 own 键 + 原型链继承键 + symbol 描述键同口径直探：
     // httpStatus/code/data 不可枚举、inherited lockedFlag、Symbol('ok') 不漏。
     const probeKeys = [...keys];
+    const probeSeen = new Set(keys); const symSeen = new Set();
     try {
       let node = p;
       while (node && node !== Object.prototype) {
         for (const k of Object.getOwnPropertyNames(node))
-          if (!probeKeys.includes(k)) probeKeys.push(k);
+          if (!probeSeen.has(k)) { probeSeen.add(k); probeKeys.push(k); }
         for (const sym of Object.getOwnPropertySymbols(node)) {
           const d = sym.description ?? '';
-          if (d && !probeKeys.some((k) => typeof k === 'symbol' && k.description === d))
-            probeKeys.push(sym);
+          if (d && !symSeen.has(d)) { symSeen.add(d); probeKeys.push(sym); }
         }
         node = Object.getPrototypeOf(node);
       }
@@ -604,7 +626,16 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
           return 'stale';
       }
     }
-    for (const key of inRow ? [] : ['status', 'state', 'result']) {
+    // batch27a 架构收敛：状态类键统一判定——verdict/decision/disposition/
+    // health/availability/access/permission 及任意 *Status/*State
+    // （healthStatus/permissionState/authState/tokenState 等）与
+    // status/state/result 同口径，强拒绝值不因键名换装绕过；
+    // 弱状态仍仅信封层、业务行仍豁免（inRow 不进此层）。
+    const statusLikeKeys = inRow ? [] : Object.keys(view).filter((k) =>
+      ['status','state','result','verdict','decision','disposition','health',
+       'availability','access','permission'].includes(k) ||
+      k.endsWith('status') || k.endsWith('state'));
+    for (const key of statusLikeKeys) {
       const v = view[key];
       // 嵌套 status{}/state{} 空对象或数组冒充状态：信封层拒绝
       if (envelopeLayer && v != null && typeof v === 'object' &&
@@ -614,9 +645,18 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
       if (typeof v === 'number' && v >= 400) return 'rejected';
       if (typeof v === 'string') {
         const raw = v.trim();
+        // batch27a：*Status/*State 后缀键的 missing/invalid/unknown 是
+        // 业务字段歧义词（valuationStatus:'missing' 缺价口径），仅
+        // 信封类前缀（session/auth/token/permission/health/service 等）
+        // 才按拒绝判；denied/revoked/expired 等强词任意后缀键均拒绝。
+        if (!['status','state','result','verdict','decision','disposition',
+            'health','availability','access','permission'].includes(key) &&
+            /^(missing|invalid|unknown)$/i.test(raw) &&
+            !/^(session|auth|token|permission|access|health|service|system|connection|data|feed|account|login|user|device|network|server|api|gateway|channel|source|sync)/.test(key))
+          continue;
         if (/已锁定|账户锁定|账号锁定|已冻结|账户冻结|账号冻结|被冻结|冻结中|已停用|已禁用/.test(raw)) return 'locked';
         if (/已过期|过期|超时/.test(raw)) return 'stale';
-        if (/失败|无权限|拒绝|未授权|禁止|错误|异常|权限不足|登录已失效|登录失效|会话失效|操作未成功|未成功|不可用|维护中|服务异常|已拒绝|访问被拒|已注销|已作废|已失效|离线|未登录|访问受限|已删除|账号异常|账户异常|封禁|系统繁忙|请求过于频繁|过于频繁|繁忙/.test(raw)) return 'rejected';
+        if (/失败|无权限|拒绝|未授权|禁止|错误|异常|权限不足|登录已失效|登录失效|会话失效|操作未成功|未成功|不可用|维护中|服务异常|已拒绝|访问被拒|已注销|已作废|已失效|离线|未登录|访问受限|已删除|账号异常|账户异常|封禁|系统繁忙|请求过于频繁|过于频繁|繁忙|服务中断|系统中断|宕机|已隔离|已拉黑|被拉黑/.test(raw)) return 'rejected';
         if (envelopeLayer && /限流中|熔断中|降级中|待审核|已暂停|数据延迟|审核中|暂停中/.test(raw)) return 'rejected';
         const st = norm(String(v).replace(/([a-z0-9])([A-Z])/g, '$1-$2'))
           .replace(/[_\s]+/g, '-').replace(/[!。.:：]+$/, '');
@@ -627,7 +667,7 @@ export function payloadRejection(p, depth = 0, seen = new WeakSet(), inRow = fal
         if (httpM && +httpM[1] >= 400) return 'rejected';
         const eM = st.match(/^e(?:rr)?-?(\d{3})$/);
         if (eM && +eM[1] >= 400) return 'rejected'; // status E500
-        if (/(^|-)(error|errors|failed|failure|fail|rejected|denied|permission-denied|access-denied|invalid|missing|unauthorized|unauthorised|unauthenticated|not-authorized|no-permission|authentication-required|login-required|rate-limited|rate-limit|too-many-requests|quota-exceeded|degraded|offline|down|unhealthy|revoked|banned|declined|refused|aborted|crashed|fatal|errored|restricted|access-restricted|insufficient-balance|forbidden|cancelled|canceled|blocked|not-found|exception|err|not-ok|unsuccessful|unavailable|maintenance|server-error|timed-out|timeout|not-available|not-allowed|disallowed|insufficient-permission|permission-required|verification-required|auth-failed|authentication-failed|conflict|gone|deleted|deactivated|invalidated|not-ready|unverified|bad-request|bad-gateway|unprocessable-entity|quarantined|blacklisted|terminated|circuit-open|overloaded)(-|$|:)/.test(st))
+        if (/(^|-)(error|errors|failed|failure|fail|rejected|denied|permission-denied|access-denied|invalid|missing|unauthorized|unauthorised|unauthenticated|not-authorized|no-permission|authentication-required|login-required|rate-limited|rate-limit|too-many-requests|quota-exceeded|degraded|offline|down|unhealthy|revoked|banned|declined|refused|aborted|crashed|fatal|errored|restricted|access-restricted|insufficient-balance|forbidden|cancelled|canceled|blocked|not-found|exception|err|not-ok|unsuccessful|unavailable|maintenance|server-error|timed-out|timeout|not-available|not-allowed|disallowed|insufficient-permission|permission-required|verification-required|auth-failed|authentication-failed|conflict|gone|deleted|deactivated|invalidated|not-ready|unverified|bad-request|bad-gateway|unprocessable-entity|quarantined|blacklisted|terminated|circuit-open|overloaded|outage|critical|service-down|system-down|not-operational|inoperable)(-|$|:)/.test(st))
           return 'rejected';
         // 弱状态 pending/queued/unknown/warning/partial：信封层（顶层/任意
         // 包装键/信封形节点）拒绝；outcome:{result:'pending'} 等业务嵌套
@@ -732,8 +772,11 @@ export function rowRejection(row) {
       if (nk && !(nk in view)) view[nk] = unboxPolicyPrimitive(row[k]);
     }
   } catch { return 'error'; }
-  const strongStatus = /(^|-)(error|errors|failed|failure|fail|rejected|denied|locked|frozen|suspended|disabled|unauthorized|unauthenticated|forbidden|blocked|invalid|exception|unavailable|offline|down|revoked|banned|deactivated|invalidated|deleted|gone|conflict|maintenance|not-available|not-allowed|disallowed|fatal|crashed|bad-request|bad-gateway|rate-limit|rate-limited|unprocessable-entity|quarantined|blacklisted|terminated|circuit-open|overloaded)(-|$|:)/;
-  for (const k of ['status', 'state', 'result']) {
+  const strongStatus = /(^|-)(error|errors|failed|failure|fail|rejected|denied|locked|frozen|suspended|disabled|unauthorized|unauthenticated|forbidden|blocked|invalid|exception|unavailable|offline|down|revoked|banned|deactivated|invalidated|deleted|gone|conflict|maintenance|not-available|not-allowed|disallowed|fatal|crashed|bad-request|bad-gateway|rate-limit|rate-limited|unprocessable-entity|quarantined|blacklisted|terminated|circuit-open|overloaded|outage|critical|service-down|system-down)(-|$|:)/;
+  for (const k of Object.keys(view).filter((x) =>
+      ['status','state','result','verdict','decision','disposition','health',
+       'availability','access','permission'].includes(x) ||
+      x.endsWith('status') || x.endsWith('state'))) {
     const v = view[k];
     if (typeof v === 'string') {
       const st = normText(v).replace(/([a-z0-9])([A-Z])/g, '$1-$2')

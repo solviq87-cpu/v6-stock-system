@@ -44,6 +44,39 @@ const DEFAULT_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_TTL_MS = 7 * 24 * 3600_000;
 const DEFAULT_MAX_ENTRIES = 10000;
 const MAX_OUTCOME_BYTES = 64 * 1024;
+// batch27b：apply 结果/回读进信封与回读核对前的迭代预扫描上限——
+// 旧口径 5 万行回读在 envelope/strict/strip 多轮递归扫描耗时 46s+
+// （apply 已落库、请求挂死、占键续租）。超限落终态如实拒绝核对，
+// 不把超大明细塞进 outcome（存储上限另有 MAX_OUTCOME_BYTES）。
+const MAX_APPLY_RESULT_NODES = 5_000;
+const MAX_APPLY_RESULT_CHARS = 1024 * 1024;
+const MAX_APPLY_RESULT_DEPTH = 64;
+function payloadTooLarge(root) {
+  let nodes = 0, chars = 0;
+  const seen = new WeakSet();
+  const stack = [[root, 0]];
+  try {
+    while (stack.length) {
+      const [v, depth] = stack.pop();
+      if (depth > MAX_APPLY_RESULT_DEPTH) return true;
+      if (typeof v === 'string') {
+        chars += v.length;
+        if (chars > MAX_APPLY_RESULT_CHARS) return true;
+        continue;
+      }
+      if (!v || typeof v !== 'object') continue;
+      if (seen.has(v)) continue;
+      seen.add(v);
+      if (++nodes > MAX_APPLY_RESULT_NODES) return true;
+      for (const [k, val] of Object.entries(v)) {
+        chars += k.length;
+        if (chars > MAX_APPLY_RESULT_CHARS) return true;
+        stack.push([val, depth + 1]);
+      }
+    }
+  } catch { return true; }
+  return false;
+}
 
 const sha256Hex = (s) => createHash('sha256').update(String(s)).digest('hex');
 
@@ -756,6 +789,14 @@ export function createWriteExecutor({
         if (err?.latePromise) trackLate(err.latePromise);
         return done;
       }
+      if (payloadTooLarge(result)) {
+        outcome = {
+          ok: false, state: 'invalid-ack', status: 502, truncated: true,
+          reason: 'apply-result-too-large',
+          note: 'apply 结果超大小/深度上限，未做回读核对；已记录终态，禁止换键重写，须核对是否已落库',
+        };
+        return finish(outcome);
+      }
       const ackEnv = validateEnvelope(result, { kind: 'ack' });
       if (!ackEnv.ok) {
         outcome = {
@@ -787,6 +828,14 @@ export function createWriteExecutor({
           ok: false, state: 'readback-failed', status: 502,
           result: stripSensitive(result),
           reason: redactText(String((err && err.message) || err).slice(0, 8192)),
+          note: READBACK_NOTE,
+        };
+        return finish(outcome);
+      }
+      if (payloadTooLarge(back)) {
+        outcome = {
+          ok: false, state: 'readback-failed', status: 502, truncated: true,
+          result: stripSensitive(result), reason: 'readback-too-large',
           note: READBACK_NOTE,
         };
         return finish(outcome);

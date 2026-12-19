@@ -91,8 +91,13 @@ const grant = () => ({ allow: true, allowed: true, reason: null });
 
 export function permissionFor(role, method, route) {
   const r = normalizeRole(role);
-  const m = String(method ?? '').trim().toUpperCase();
-  const path = String(route ?? '').split('?')[0].split('#')[0];
+  // batch27b：method/route 只认原始字符串——数组/装箱/toString 对象经
+  // String() 强转曾直接放行（authorize 直传 route 数组即越权读），
+  // 调用方须先做字符串快照再判定，与 role 精确字符串口径一致。
+  if (typeof method !== 'string') return deny('unknown-method');
+  if (typeof route !== 'string') return deny('unknown-route');
+  const m = method.trim().toUpperCase();
+  const path = route.split('?')[0].split('#')[0];
   if (r === 'unknown') return deny('unknown-role');
   if (!path.startsWith('/')) return deny('unknown-route');
   if (LOCAL_ONLY_SET.has(path)) {

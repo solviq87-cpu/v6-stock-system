@@ -158,7 +158,7 @@ export function redactText(value) {
     return digits.length === 18 ? '•••身份证•••' : m;
   });
   // base64 编码的 password:/token: 等凭据串
-  s = s.replace(/\b[A-Za-z0-9+/]{16,}={0,2}\b/g, (m) => {
+  s = s.replace(/\b[A-Za-z0-9+/]{16,8192}={0,2}\b/g, (m) => { // batch27a 超长串不整段解码（大文本耗时）
     try {
       const d = typeof atob === 'function' ? atob(m)
         : Buffer.from(m, 'base64').toString('utf8');
@@ -226,6 +226,13 @@ export function redactText(value) {
   s = s.replace(/\bdocker\s+login\b([^\r\n;]*?)\s(?:-p|--password)(?:\s+|=)(?:"[^"]*"|'[^']*'|\S+)/gi, 'docker login$1 -p •••');
   s = s.replace(/\b(aws\s+configure\s+set\s+(?:aws_secret_access_key|aws_session_token))\s+(?:"[^"]*"|'[^']*'|\S+)/gi, '$1 •••');
   s = s.replace(/\bhtpasswd\s+-b\s+(\S+)\s+(\S+)\s+(?:"[^"]*"|'[^']*'|\S+)/gi, 'htpasswd -b $1 $2 •••');
+  // batch27a：通用 CLI 长选项口令（gpg --passphrase X/--token X 等空格形；
+  // --password-stdin 是标志不带值不误伤）+ redis-cli/压缩工具口令形态
+  s = s.replace(/--(password|passphrase|token|secret|api-key|access-key|vault-password)(?!-stdin)(?:\s+|=)(?:"[^"]*"|'[^']*'|\S+)/gi, '--$1 •••');
+  s = s.replace(/\bredis-cli\b([^\r\n;]*?)\s(?:-a|--pass)(?:\s+|=)(?:"[^"]*"|'[^']*'|\S+)/gi, 'redis-cli$1 -a •••');
+  s = s.replace(/\bzip\b([^\r\n;]*?)\s-P\s*(?:"[^"]*"|'[^']*'|\S+)/gi, 'zip$1 -P •••');
+  s = s.replace(/\b(7z|rar)\b([^\r\n;]*?)\s-p(?:"[^"]*"|'[^']*'|\S+)/gi, '$1$2 -p•••');
+  s = s.replace(/(--password-stdin\s*<<<\s*)(?:"[^"]*"|'[^']*'|\S+)/gi, '$1•••');
   // 自然语言形态：password is X / token is X / 验证码是123456（整值抹除，防半脱敏）
   s = s.replace(/\b(password|passwd|pwd|secret|token|otp|api[_-]?key)\s+(?:is|was)\s+\S+/gi, '$1 is •••');
   s = s.replace(/\b(refresh[\s_-]?token|signing[\s_-]?key|private[\s_-]?key|client[\s_-]?secret|access[\s_-]?token|api[\s_-]?key|passcode)\s+(?:is\s+)?\S+/gi, '$1 •••');

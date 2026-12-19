@@ -77,13 +77,33 @@ const normStatus = (v) => String(v).trim().toLowerCase()
 export function validateEnvelope(payload, { kind = 'any', structuralOnly = false } = {}) {
   if (payload == null) return { ok: false, state: 'missing', reason: '回包缺失' };
   if (!isPlain(payload)) return { ok: false, state: 'invalid', reason: '回包信封必须是普通对象' };
-  // batch26a：原型污染键（__proto__/constructor.prototype）信封不可信，
-  // 下游合并/投影不得把 validated 等信任字段写进原型链
-  for (const k of Object.keys(payload)) {
-    const nk = normKey(k);
-    if (nk === 'proto' || (nk === 'constructor' && isPlain(payload[k]) &&
-        Object.keys(payload[k]).some((x) => normKey(x) === 'prototype')))
-      return { ok: false, state: 'invalid', reason: '回包含原型污染键，判定不可信' };
+  // batch26a/27a：原型污染键（__proto__/constructor.prototype）任意嵌套层
+  // （含数组行/data 包装）信封不可信，下游深合并不得写进原型链。
+  {
+    const seenP = new WeakSet(); let polluted = false; let oversize = false;
+    const scanProto = (v, d) => {
+      if (polluted || oversize || !v || typeof v !== 'object' || d > 12 || seenP.has(v)) return;
+      seenP.add(v);
+      try {
+        if (Array.isArray(v)) {
+          if (v.length > 200000) { oversize = true; return; }
+          for (const el of v) scanProto(el, d + 1);
+          return;
+        }
+        for (const k of Object.keys(v)) {
+          const nk = normKey(k);
+          if (nk === 'proto' || (nk === 'constructor' && isPlain(v[k]) &&
+              Object.keys(v[k]).some((x) => normKey(x) === 'prototype'))) {
+            polluted = true; return;
+          }
+          scanProto(v[k], d + 1);
+        }
+      } finally { seenP.delete(v); }
+    };
+    scanProto(payload, 0);
+    if (polluted || oversize)
+      return { ok: false, state: 'invalid',
+        reason: oversize ? '回包集合超大，判定不可信' : '回包含原型污染键，判定不可信' };
   }
   // batch24a H3：访问器属性校验后翻转（TOCTOU），structuralOnly 亦拒绝
   if (hasAccessorProperty(payload))
@@ -428,16 +448,15 @@ function nestedArrayRejection(id, v, depth = 0, seen = new WeakSet(),
 // 非枚举/Symbol/原型链键直探（batch21 B-H2）：Object.keys 看不见的
 // ok/id 等信封/身份键不得让 gate 判 empty 放行。
 function probeAllKeys(obj) {
-  const out = [];
+  const out = []; const seenK = new Set(); const seenS = new Set();
   try {
     let node = obj;
     while (node && node !== Object.prototype) {
       for (const k of Object.getOwnPropertyNames(node))
-        if (!out.includes(k)) out.push(k);
+        if (!seenK.has(k)) { seenK.add(k); out.push(k); }
       for (const sym of Object.getOwnPropertySymbols(node)) {
         const d = sym.description ?? '';
-        if (d && !out.some((k) => typeof k === 'symbol' && k.description === d))
-          out.push(sym);
+        if (d && !seenS.has(d)) { seenS.add(d); out.push(sym); }
       }
       node = Object.getPrototypeOf(node);
     }

@@ -58,7 +58,19 @@ export function planWrite({ route, role, body } = {}) {
   try { route = typeof route === 'string' ? route : String(route ?? ''); }
   catch { route = ''; }
   const method = "POST";
-  const normalizedBody = body == null ? {} : body;
+  // batch27b：正文浅快照单次读取——getter 翻转曾让 action 在规格/
+  // per-action/字段白名单各读到不同值（实测读 13 次），plan.body
+  // 返回的仍是活 getter 对象，下游 apply 再读又是一份。嵌套 prefs
+  // 在下方校验时同样快照回填。
+  let normalizedBody = body == null ? {} : body;
+  if (normalizedBody && typeof normalizedBody === 'object' &&
+      !Array.isArray(normalizedBody) &&
+      (Object.getPrototypeOf(normalizedBody) === Object.prototype ||
+       Object.getPrototypeOf(normalizedBody) === null) &&
+      Object.keys(normalizedBody).length <= 64) {
+    try { normalizedBody = { ...normalizedBody }; }
+    catch { return { ok: false, reason: '正文不可读（毒化 getter）', route, method, body: {} }; }
+  }
   const result = {
     ok: false,
     reason: "",
@@ -92,6 +104,11 @@ export function planWrite({ route, role, body } = {}) {
     return { ...result, reason: "正文必须是普通对象" };
   }
 
+  // batch27b：键数上限——20 万键正文旧口径 reason 拼出 1.49MB 字符串
+  // （日志/响应放大）；规格允许字段最多十余个，64 键足够宽容。
+  if (Object.keys(normalizedBody).length > 64) {
+    return { ...result, reason: "正文字段过多" };
+  }
   if (spec.empty && Object.keys(normalizedBody).length !== 0) {
     return { ...result, reason: "该路由要求空正文" };
   }
@@ -184,7 +201,7 @@ export function planWrite({ route, role, body } = {}) {
   if (actionFields) {
     const extra = Object.keys(b).filter((k) => !actionFields.includes(k));
     if (extra.length)
-      return { ...result, reason: `${route} ${b.action} 不允许字段：${extra.join('、')}` };
+      return { ...result, reason: `${route} ${b.action} 不允许字段：${extra.slice(0, 10).join('、')}${extra.length > 10 ? `…等${extra.length}个` : ''}` };
   }
   if (b.enabled != null && typeof b.enabled !== 'boolean')
     return { ...result, reason: 'enabled必须是布尔值' };
@@ -207,12 +224,17 @@ export function planWrite({ route, role, body } = {}) {
       v.trim() === v,
   };
   for (const prefsKey of ['prefs', 'preferences']) {
-    const prefs = b[prefsKey];
+    let prefs = b[prefsKey];
     if (prefs == null) continue;
     if (typeof prefs !== 'object' || Array.isArray(prefs) ||
         (Object.getPrototypeOf(prefs) !== Object.prototype &&
          Object.getPrototypeOf(prefs) !== null))
       return { ...result, reason: `${prefsKey}必须是普通对象` };
+    // batch27b：prefs 浅快照回填，嵌套 getter 翻转不让校验与落库分叉
+    try { prefs = { ...prefs }; b[prefsKey] = prefs; }
+    catch { return { ...result, reason: `${prefsKey}不可读（毒化 getter）` }; }
+    if (Object.keys(prefs).length > 64)
+      return { ...result, reason: `${prefsKey}字段过多` };
     for (const [k, v] of Object.entries(prefs)) {
       if (!Object.prototype.hasOwnProperty.call(PREFS_SPEC, k))
         return { ...result, reason: `prefs字段不在白名单：${k}` };
@@ -222,6 +244,10 @@ export function planWrite({ route, role, body } = {}) {
     if (b.enabled != null && prefs.enabled != null && b.enabled !== prefs.enabled)
       return { ...result, reason: 'enabled与prefs.enabled矛盾' };
   }
+  // batch27b：快照后复核别名一致，getter 翻转不绕过矛盾检查
+  if (b.prefs != null && b.preferences != null &&
+      JSON.stringify(b.prefs) !== JSON.stringify(b.preferences))
+    return { ...result, reason: 'prefs与preferences矛盾，只传一份' };
   if (b.code != null && typeof b.code !== 'string')
     return { ...result, reason: 'code必须是字符串六位数字' };
   for (const k of ['name','accountId','id','level','note']) {
@@ -244,7 +270,7 @@ export function planWrite({ route, role, body } = {}) {
   if (b.date != null && (typeof b.date !== 'string' || !isStrictDateString(b.date) ||
       !/^\d{4}-\d{2}-\d{2}$/.test(b.date)))
     return { ...result, reason: 'date必须是合法日历日YYYY-MM-DD' };
-  if (spec.allowed) { const extra=Object.keys(normalizedBody).filter(k=>!spec.allowed.includes(k)); if(extra.length)return{...result,reason:`多余字段不允许：${extra.join('、')}`}; }
+  if (spec.allowed) { const extra=Object.keys(normalizedBody).filter(k=>!spec.allowed.includes(k)); if(extra.length)return{...result,reason:`多余字段不允许：${extra.slice(0,10).join('、')}${extra.length>10?`…等${extra.length}个`:''}`}; }
   for (const key of spec.strings||[]) if (typeof normalizedBody[key]!=='string'||!normalizedBody[key]) return {...result,reason:`${key}必须是非空字符串`};
   if (normalizedBody.revision!=null&&(!Number.isSafeInteger(normalizedBody.revision)||normalizedBody.revision<0)) return {...result,reason:'revision必须是非负整数'};
   const bad = validateWriteBody(normalizedBody);
@@ -382,6 +408,23 @@ export function writeVerification(route, body = {}, back, ack) {
   catch { return fail('回读核对异常（毒化回读/ack），不 verified'); }
 }
 function writeVerificationInner(route, body, back, ack, fail) {
+  // batch27b：回读/ack 对象数迭代预扫描上限——5 万行回读旧口径
+  // envelope+collectRows 多轮扫描 5.3s（executor 全链 46s）。
+  // 超限 fail-closed 不 verified，不拼凑超大集合证明。
+  for (const root of [back, ack]) {
+    if (!root || typeof root !== 'object') continue;
+    let objects = 0;
+    const seen = new WeakSet();
+    const stack = [root];
+    while (stack.length) {
+      const v = stack.pop();
+      if (!v || typeof v !== 'object' || seen.has(v)) continue;
+      seen.add(v);
+      if (++objects > 10000)
+        return fail('回读/ack 集合过大，超核对上限，不 verified');
+      for (const val of Object.values(v)) stack.push(val);
+    }
+  }
   if (route === '/api/opportunity-radar/receiver' && body?.action === 'read')
     return fail('receiver read 是只读动作，不是写 verified', { notAWrite: true });
   // batch21 A-H2：ack 节点矛盾 fail-closed——任一节点异 id/异账户/异状态

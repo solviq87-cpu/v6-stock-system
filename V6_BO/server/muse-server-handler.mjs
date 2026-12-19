@@ -16,6 +16,39 @@ import { redactText, stripSensitive } from '../public/nova/muse-wiring-sensitive
 import { validateEnvelope } from '../public/nova/muse-wiring-envelope.mjs';
 
 const MAX_BODY_BYTES = 256 * 1024;
+// batch27b（登记项落地）：GET 结果大小/深度/节点上限——旧口径无上限，
+// 5MB 字符串直通、深嵌套靠下游递归抛错兜底。迭代预扫描（不递归、
+// 早停）后超限 502 如实拒绝，不截断冒充完整数据。阈值容纳全市场
+// 名册级回包（数千行），apply 结果另有 executor 64KB outcome 上限。
+const MAX_GET_RESULT_CHARS = 8 * 1024 * 1024;
+const MAX_GET_RESULT_NODES = 10_000;
+const MAX_GET_RESULT_DEPTH = 64;
+function resultTooLarge(root) {
+  let nodes = 0, chars = 0;
+  const seen = new WeakSet();
+  const stack = [[root, 0]];
+  try {
+    while (stack.length) {
+      const [v, depth] = stack.pop();
+      if (depth > MAX_GET_RESULT_DEPTH) return true;
+      if (typeof v === 'string') {
+        chars += v.length;
+        if (chars > MAX_GET_RESULT_CHARS) return true;
+        continue;
+      }
+      if (!v || typeof v !== 'object') continue;
+      if (seen.has(v)) continue;
+      seen.add(v);
+      if (++nodes > MAX_GET_RESULT_NODES) return true;
+      for (const [k, val] of Object.entries(v)) {
+        chars += k.length;
+        if (chars > MAX_GET_RESULT_CHARS) return true;
+        stack.push([val, depth + 1]);
+      }
+    }
+  } catch { return true; } // 毒化 getter 预扫描抛错按超限/不可信拒绝
+  return false;
+}
 
 export function createServerHandler({
   auth,
@@ -66,9 +99,21 @@ export function createServerHandler({
         reason: 'session-store-unavailable', session: null }; }
     };
     const m = String(method ?? '');
+    // batch27b：头名大小写不敏感取值——X-IDEMPOTENCY-KEY 等变体旧
+    // 口径被忽略，头/体幂等键不一致也查不出，去重口径与代理分叉。
+    const headerValue = (name) => {
+      for (const [k, v] of Object.entries(headers))
+        if (k.toLowerCase() === name && v != null) return v;
+      return undefined;
+    };
     // 原始路径先查点段/编码分隔符：URL 解析器会归一化 /api/./x，
     // 归一化后再查等于放行，须在原始串上拒绝。
     const rawUrl = String(url ?? '');
+    // batch27b：WHATWG URL 解析器会剥除字面 tab/换行并修剪首尾空格，
+    // '/api/sta\tte' 归一化成 '/api/state' 放行，与上游路由/日志口径
+    // 分叉；原始串含控制字符/空格一律拒绝（合法请求须百分号编码）。
+    if (/[\x00-\x20\x7f]/.test(rawUrl))
+      return fail(404, 'unknown-route');
     if (/^[a-z][a-z0-9+.-]*:\/\//i.test(rawUrl) || rawUrl.startsWith('//'))
       return fail(404, 'unknown-route'); // 只认相对路径，绝对/协议相对 URL 不处理
     const rawPath = rawUrl.split(/[?#]/)[0];
@@ -93,7 +138,7 @@ export function createServerHandler({
 
     const gate = safeGate({
       headers, method: m, route: path,
-      claimedRole: headers['x-role'] ?? headers['X-Role'] ?? query.role,
+      claimedRole: headerValue('x-role') ?? query.role,
     });
     if (!gate.ok) {
       log('request.denied', { method: m, route: path, status: gate.status, reason: gate.reason });
@@ -133,6 +178,9 @@ export function createServerHandler({
         return fail(recheck.status === 503 ? 503 : 403,
           recheck.status === 503 ? 'session-store-unavailable'
             : 'session-revoked-mid-read', { reason: recheck.reason });
+      if (resultTooLarge(result))
+        return fail(502, 'result-too-large',
+          { reason: 'GET 结果超大小/深度上限，不透传' });
       // BigInt/函数等不可 JSON 序列化值先转字符串，集成方 stringify 不抛错
       const clean = JSON.parse(JSON.stringify(stripSensitive(result),
         (k, v) => typeof v === 'bigint' ? String(v) : v));
@@ -172,7 +220,7 @@ export function createServerHandler({
       return fail(413, 'body-too-large');
     try { body = JSON.parse(bodyJson); } catch { return fail(400, 'bad-body'); }
 
-    const headerKey = headers['x-idempotency-key'] ?? headers['X-Idempotency-Key'];
+    const headerKey = headerValue('x-idempotency-key');
     // 头/体幂等键不一致拒绝（防代理/客户端口径分叉导致去重失效）
     if (headerKey != null && body?.idempotencyKey != null &&
         headerKey !== body.idempotencyKey)

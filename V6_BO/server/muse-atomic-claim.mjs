@@ -45,6 +45,10 @@ export function createAtomicClaimStore({ dir, ttlMs = 30_000, graceMs = 5_000,
   async function readMeta(file) {
     try {
       const st = await stat(file);
+      // batch27b：占位被植成 FIFO/设备/套接字（或符号链接指向之）时
+      // readFile 永久阻塞、心跳续命互斥锁，该键 claim 挂死；非普通
+      // 文件一律按损坏占位走宽限回收（目录同口径，rm 只删链接本身）。
+      if (!st.isFile()) return { corrupt: true, mtimeMs: st.mtimeMs };
       if (st.size > MAX_META_BYTES) return { corrupt: true, mtimeMs: st.mtimeMs };
       const meta = JSON.parse(await readFile(file, 'utf8'));
       return { meta, mtimeMs: st.mtimeMs };

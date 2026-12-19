@@ -315,13 +315,17 @@ export function createServerAuth({
   function authenticate(headers = {}) {
     let raw;
     try {
-      const lower = headers?.authorization;
-      const upper = headers?.Authorization;
-      // batch26b：大小写重复 Authorization 值冲突一律拒绝，不让
-      // 代理/适配层与本层各取一份身份（同值重复无害放行）。
-      if (lower != null && upper != null && lower !== upper)
+      // batch27b：Authorization 头名大小写不敏感全扫描——旧口径只认
+      // authorization/Authorization 两种拼写，AUTHORIZATION 等变体
+      // 被本层忽略而代理/适配层认账时身份口径分叉；任一拼写重复且
+      // 值冲突一律拒绝（batch26b 口径扩展到全部大小写变体）。
+      const vals = [];
+      if (headers && typeof headers === 'object')
+        for (const [k, v] of Object.entries(headers))
+          if (k.toLowerCase() === 'authorization' && v != null) vals.push(v);
+      if (vals.some((v) => v !== vals[0]))
         return { ok: false, reason: 'invalid-token' };
-      raw = lower ?? upper;
+      raw = vals[0];
     } catch { return { ok: false, reason: 'invalid-token' }; } // batch25b 毒化 getter fail-closed
     if (typeof raw !== 'string') return { ok: false, reason: 'missing-token' };
     const m = /^Bearer ([A-Za-z0-9._-]+)$/.exec(raw.trim());

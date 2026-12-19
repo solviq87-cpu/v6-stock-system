@@ -8,7 +8,7 @@ export const BATCH2_IDS = {
   m08:["C07","C25","RT094","RT103","SYS14","SYS23","SYS24","FLOW07","FLOW08"],
   m10:["UI06","UI12","UI13","ACT14","ACT15"],
 };
-import {payloadRejection,simulatedMarker,isNegativeBasisText,rowRejection,todayShanghai} from './muse-wiring-state.mjs';
+import {payloadRejection,simulatedMarker,isNegativeBasisText,rowRejection,todayShanghai,unboxPolicyPrimitive} from './muse-wiring-state.mjs';
 const fin=v=>typeof v==="number"&&Number.isFinite(v);
 const code6=c=>typeof c==="string"&&/^\d{6}$/.test(c); // batch25a 数字代码不判规范形
 // 02 异动去重+时效
@@ -58,12 +58,14 @@ export function judgeEvidence(items=[]){
     // 与字符串形同口径 unknown，不因包装形态判 hit
     const negBasis=(v,d=0)=>d>4?true:typeof v==='string'?isNegativeBasisText(v)
       :Array.isArray(v)?v.some(x=>negBasis(x,d+1))
+      :v instanceof Map?[...v.values()].some(x=>negBasis(x,d+1))
+      :v instanceof Set?[...v].some(x=>negBasis(x,d+1))
       :v&&typeof v==='object'?['note','reason','text','description','verdict','detail']
         .some(k=>negBasis(v[k],d+1)):false;
     if(it&&typeof it==='object'&&[it.basis,it.evidence,it.source].some(v=>negBasis(v)))
       return {id:it?.id??null,status:"unknown",value:null,reason:"basis-negative"};
     if(!fin(it?.value)||!fin(it?.threshold)) return {id:it?.id??null,status:"unknown",value:null};
-    const OPS={">=":(a,b)=>a>=b,">":(a,b)=>a>b,"<=":(a,b)=>a<=b,"<":(a,b)=>a<b,"==":(a,b)=>a===b}; if(!Object.hasOwn(OPS,it.op))return{id:it.id??null,status:"unknown",value:null,reason:"op-unknown"}; const ok=OPS[it.op](it.value,it.threshold);
+    const OPS={">=":(a,b)=>a>=b,">":(a,b)=>a>b,"<=":(a,b)=>a<=b,"<":(a,b)=>a<b,"==":(a,b)=>a===b}; if(typeof it.op!=='string'||!Object.hasOwn(OPS,it.op))return{id:it.id??null,status:"unknown",value:null,reason:"op-unknown"}; const ok=OPS[it.op](it.value,it.threshold);
     return {id:it.id,status:ok?"hit":"miss",value:it.value,threshold:it.threshold};
   });
 }
@@ -102,11 +104,22 @@ export function receiptTransition(cur,next){
 }
 // 10 UI状态
 export function uiState({loading,error,rows,permission}={}){
-  // batch26a：permission 明确否定值域（false/0/'false'/'0'）同口径，
-  // 字符串/数字形不得绕过无权限视图报 ready
-  if(permission===false||permission===0||
-     (typeof permission==='string'&&['false','0','no','denied'].includes(permission.trim().toLowerCase())))
-    return "noPermission";
+  // batch26a/27a：permission 明确否定值域同口径——装箱 false/负数/
+  // 'not-allowed' 等字符串/{allowed:false} 对象/含 denied 的数组
+  // 不得绕过无权限视图报 ready。
+  const permDenied=(v,d=0)=>{
+    v=unboxPolicyPrimitive(v);
+    if(v===false||(typeof v==='number'&&(!Number.isFinite(v)||v<=0)))return true;
+    if(typeof v==='string')return ['false','0','no','denied','not-allowed','notallowed',
+      'unauthorized','unauthorised','forbidden','revoked','no-permission','nopermission',
+      '无权限','未授权'].includes(v.trim().toLowerCase());
+    if(Array.isArray(v))return d<3&&v.some(x=>permDenied(x,d+1));
+    if(v&&typeof v==='object'&&d<3)
+      return ['allowed','granted','canRead','canread','hasAccess','hasaccess','permission']
+        .some(k=>k in v&&permDenied(v[k],d+1));
+    return false;
+  };
+  if(permDenied(permission)) return "noPermission";
   if(error&&typeof error==='object'&&payloadRejection(error)) return "error";
   if(loading) return "loading";
   if(error) return "error";

@@ -27,9 +27,12 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
  const wake=()=>{for(const w of [...waiters])w();waiters.clear();};
  const invalidate=()=>{gen++;inflight.clear();wake();return gen;};
  const waitBackoff=ms=>new Promise(resolve=>{
-   if(typeof sleep==='function'){Promise.resolve(sleep(ms)).then(resolve,resolve);return;}
+   // batch27b：注入 sleep 永不 resolve 曾让重试永久挂起且 invalidate
+   // 唤不醒（waiters 只登记定时器路径）；sleep/定时器/invalidate 三路
+   // 竞速，退避等待恒有 ms 上限且可被代次失效唤醒。
    let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(timer);waiters.delete(finish);resolve();};
    const timer=setTimeout(finish,ms);waiters.add(finish);
+   if(typeof sleep==='function'){try{Promise.resolve(sleep(ms)).then(finish,finish);}catch{finish();}}
  });
  async function api(route,opts={}){
   // batch26b：route 单次字符串快照——toString 翻转曾让 view 权限按
@@ -180,7 +183,22 @@ export function strictReadbackMatch(body,back){
  try{return strictReadbackMatchInner(body,back);}catch{return false;}
 }
 function strictReadbackMatchInner(body,back){
- if(back==null||typeof back!=='object'||businessRejection(back))return false;
+ if(back==null||typeof back!=='object')return false;
+ // batch27b：回读对象数迭代预扫描上限——旧口径 businessRejection/
+ // simulatedMarker 对每节点整树重扫，2 万行 1.9s、20 万行 >50s
+ // （服务端 executor 实测 5 万行回读 46s）。超限 fail-closed 判不
+ // 匹配（写回读集合远小于此；全市场名册不走写回读核对）。
+ {
+   let objects=0;const seen=new WeakSet();const stack=[back];
+   while(stack.length){
+     const v=stack.pop();
+     if(!v||typeof v!=='object'||seen.has(v))continue;
+     seen.add(v);
+     if(++objects>5000)return false;
+     for(const val of Object.values(v))stack.push(val);
+   }
+ }
+ if(businessRejection(back))return false;
  // batch21 M8：按路径核对——写入标量须在同路径（或权威集合行同字段）
  // 出现，嵌套 prefs.enabled 不被无关节点 enabled 拼凑。
  const scalars=[];let tooDeep=false;
