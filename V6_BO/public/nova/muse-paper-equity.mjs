@@ -1,0 +1,87 @@
+// 并行线J batch49j: 模拟盘双账净值历史 -> peakEquity 离线派生
+// 此前 peakEquity 无证据来源, pipeline drawdown 判定一直缺位。
+// 本模块只认双侧(/api/paper 与 /api/paper/ledger 提取侧)净值历史
+// 逐日对账一致的点: 单侧缺日不补点/不插值/不沿用前值, 同日金额
+// 冲突整组停显(conflict), 未来日/乱序/重复/非法整组 invalid。
+// kind=calculated, 金额整数分比较; 回撤百分比沿 pipeline 口径为
+// 负值或 0。独立模块不改共享文件, 供主工程集成时接 drawdown。
+// API sol 骨架要点: today 显式传入, 并列峰值取首次日期,
+// maxDrawdown 逐点相对截至该点历史峰值。
+import {payloadRejection, simulatedMarker} from './muse-wiring-state.mjs';
+
+const dateOk = s => typeof s === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(s) && s >= '2000-01-01' && s <= '2099-12-31' &&
+  new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
+const base = (status, accountId) => ({status, accountId: accountId ?? null,
+  kind: 'calculated', source: 'paper-dual-ledger-equity-history',
+  points: 0, peakEquity: null, peakDate: null, currentEquity: null,
+  currentDate: null, drawdownPct: null, maxDrawdownPct: null});
+
+function sideRows(side) {
+  if (!side || typeof side !== 'object' || Array.isArray(side)) return null;
+  const rows = Array.isArray(side.equityHistory) ? side.equityHistory
+    : Array.isArray(side.history) ? side.history : null;
+  return rows;
+}
+function validateRows(rows, today) {
+  if (rows.length > 2000) return 'invalid';
+  let prev = null;
+  for (const r of rows) {
+    if (!r || typeof r !== 'object' || Array.isArray(r) ||
+        !dateOk(r.date) || r.date > today ||
+        (prev !== null && r.date <= prev) ||
+        typeof r.equity !== 'number' || !Number.isFinite(r.equity) ||
+        r.equity <= 0 || r.equity > 1e12 ||
+        payloadRejection(r) || simulatedMarker(r)) return 'invalid';
+    prev = r.date;
+  }
+  return 'ok';
+}
+
+export function derivePaperPeakEquity(sideA, sideB, today) {
+  const idA = sideA?.accountId ?? sideA?.account ?? null;
+  const idB = sideB?.accountId ?? sideB?.account ?? null;
+  if (!dateOk(today)) return base('invalid', idA);
+  if (idA == null || idB == null) return base('missing', idA ?? idB);
+  if (String(idA) !== String(idB)) return base('conflict', null);
+  if (payloadRejection(sideA) || payloadRejection(sideB) ||
+      simulatedMarker(sideA) || simulatedMarker(sideB))
+    return base('invalid', idA);
+  const rowsA = sideRows(sideA), rowsB = sideRows(sideB);
+  if (!rowsA || !rowsB || !rowsA.length || !rowsB.length)
+    return base('missing', idA);
+  if (validateRows(rowsA, today) !== 'ok' ||
+      validateRows(rowsB, today) !== 'ok') return base('invalid', idA);
+  // 日期集合必须完全一致: 单侧多日 = missing, 不补点不沿用
+  if (rowsA.length !== rowsB.length ||
+      rowsA.some((r, i) => r.date !== rowsB[i].date))
+    return base('missing', idA);
+  // 同日金额整数分不一致 = conflict, 停显全部净值指标
+  for (let i = 0; i < rowsA.length; i++) {
+    if (Math.round(rowsA[i].equity * 100) !== Math.round(rowsB[i].equity * 100))
+      return base('conflict', idA);
+  }
+  let peakCents = -1, peakDate = null, maxDdPct = 0;
+  for (const r of rowsA) {
+    const cents = Math.round(r.equity * 100);
+    if (cents > peakCents) { peakCents = cents; peakDate = r.date; }
+    const dd = (cents / peakCents - 1) * 100;
+    if (dd < maxDdPct) maxDdPct = dd;
+  }
+  const last = rowsA[rowsA.length - 1];
+  const currentCents = Math.round(last.equity * 100);
+  // 侧带当前净值时须与历史末点一致, 防陈旧末点冒充当前
+  for (const side of [sideA, sideB]) {
+    if (side.equity != null &&
+        (typeof side.equity !== 'number' || !Number.isFinite(side.equity) ||
+         Math.round(side.equity * 100) !== currentCents))
+      return base('conflict', idA);
+  }
+  const out = {...base('ok', idA), points: rowsA.length,
+    peakEquity: peakCents / 100, peakDate,
+    currentEquity: currentCents / 100, currentDate: last.date,
+    drawdownPct: (currentCents / peakCents - 1) * 100,
+    maxDrawdownPct: maxDdPct};
+  if (payloadRejection(out)) return base('invalid', idA);
+  return out;
+}
