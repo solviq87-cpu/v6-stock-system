@@ -92,6 +92,20 @@ export function computeRadarOffline({code, series, bars, expectedDate,
   if (expectedDate !== undefined && hasBars &&
       bars[bars.length - 1].date > expectedDate)
     return base('invalid', code); // 未来日线不作证据
+  // batch75: 无 expectedDate 时未来日线同样拒绝(以 now 上海日期为准);
+  // 当日日线未收盘(15:00前)为未完成 bar,日级事件时点在未来,
+  // 不产日级事件;仅日线输入时整体 stale,不冒充完整日级证据。
+  const dailyComplete = !hasBars || now === undefined ||
+    bars[bars.length - 1].date < shDate(now) ||
+    now >= Date.parse(`${bars[bars.length - 1].date}T15:00:00+08:00`);
+  if (hasBars && now !== undefined &&
+      bars[bars.length - 1].date > shDate(now))
+    return base('invalid', code);
+  // batch75: 分钟末点年龄如实;超10分钟(全市场基础扫描周期)
+  // 分钟事件不再称当前证据,整体 stale(研究证据保留,不进信号)。
+  const minuteAgeMs = hasSeries && now !== undefined
+    ? now - series[series.length - 1].at : null;
+  const minuteStale = minuteAgeMs !== null && minuteAgeMs > 600000;
   const events = [];
   const T = RADAR_OFFLINE_THRESHOLDS;
   const ev = (type, tier, at, date, valuePct, evidence) => events.push({
@@ -154,7 +168,7 @@ export function computeRadarOffline({code, series, bars, expectedDate,
     }
   }
 
-  if (hasBars) {
+  if (hasBars && dailyComplete) {
     const last = bars[bars.length - 1];
     if (date === null) date = last.date;
     const at = Date.parse(`${last.date}T15:00:00+08:00`);
@@ -181,10 +195,14 @@ export function computeRadarOffline({code, series, bars, expectedDate,
     }
   }
 
+  if (date === null && hasBars) date = bars[bars.length - 1].date;
   const r = {...base('ok', code), date, events,
     minutePoints: hasSeries ? series.length : 0,
-    bars: hasBars ? bars.length : 0};
+    bars: hasBars ? bars.length : 0,
+    timeliness: {minuteAgeMs, minuteAged: minuteStale, dailyComplete}};
   if (payloadRejection(r)) return base('invalid', code);
   if (expectedDate !== undefined && date !== expectedDate) r.status = 'stale';
+  if (minuteStale) r.status = 'stale';
+  if (!dailyComplete && !hasSeries) r.status = 'stale';
   return r;
 }

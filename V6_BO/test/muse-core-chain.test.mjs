@@ -732,13 +732,15 @@ test('batch51 核心链: patterns6补齐六形态unknown+radar离线研究证据
     patterns:[{code:'600000',id:'pattern-箱体突破',basis:'放量突破'}],
     fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55'))});
   assert.equal(r.patterns6.status,'ok');
-  assert.equal(r.radarOffline.status,'ok');
+  // batch75: 当日10:00日线未收盘,离线雷达日级证据stale不冒充完整
+  assert.equal(r.radarOffline.status,'stale');
+  assert.equal(r.radarOffline.timeliness.dailyComplete,false);
   assert.ok(r.wired.some(w=>w.startsWith('patterns6:六形态')));
-  assert.ok(r.wired.some(w=>w.startsWith('radarOffline:离线研究事件')));
+  assert.ok(!r.wired.some(w=>w.startsWith('radarOffline:离线研究事件')));
   assert.equal(r.stages.evidence.detail.patterns.provided,6);
   assert.equal(r.stages.evidence.detail.patterns.counts.hit,0); // 无spec不冒充命中
   assert.ok(r.stages.market.detail.patterns6Native);
-  assert.ok(r.stages.market.detail.radarOfflineNative);
+  assert.equal(r.stages.market.detail.radarOfflineNative,null); // batch75未收盘隔离
   assert.ok(r.dataTiers.researchReady.includes('patterns6'));
   assert.ok(!r.dataTiers.intradayReady.includes('patterns6'));
   assert.ok(!r.dataTiers.intradayReady.includes('radarOffline'));
