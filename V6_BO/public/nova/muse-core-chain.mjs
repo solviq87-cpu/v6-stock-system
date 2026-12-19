@@ -445,6 +445,7 @@ export async function runCoreChain({
       singleSource: !staleCross?.verified,
       backup: staleBackup,
       book: staleBackup?.book ?? null,
+      metrics: staleBackup?.metrics ?? raw?.metrics ?? null,
       series: series ?? null,
       crossCheck: staleCross,
       quote: raw,
@@ -472,6 +473,12 @@ export async function runCoreChain({
   const book = (failover ? raw.book : backupRaw?.book) ?? null;
   if (book && book.code === code) wired = [...(wired || []), 'book:五档盘口(腾讯同刻字段)'];
   else missingInputs.push('book');
+  // 第二十四轮：原生指标（换手/量比/振幅/涨跌停/市值）随腾讯回包同刻
+  // 进链，逐字段缺失 null 不填零，复算不一致 checks 如实不升级裁决。
+  const metrics = (failover ? raw.metrics : backupRaw?.metrics) ?? null;
+  if (metrics && [metrics.turnoverPct, metrics.volumeRatio, metrics.amplitudePct, metrics.limitUp].some(v => v != null))
+    wired = [...(wired || []), `metrics:换手${metrics.turnoverPct ?? '缺失'}%/量比${metrics.volumeRatio ?? '缺失'}/振幅${metrics.amplitudePct ?? '缺失'}%(腾讯原生)`];
+  else missingInputs.push('metrics');
   const at = Date.parse(`${raw.date}T${raw.time}+08:00`);
   const quotes = [{
     code,
@@ -544,6 +551,7 @@ export async function runCoreChain({
     fused,
     backup: backupRaw,
     book,
+    metrics,
     series: series ?? null,
     crossCheck,
     singleSource: !crossCheck.verified,

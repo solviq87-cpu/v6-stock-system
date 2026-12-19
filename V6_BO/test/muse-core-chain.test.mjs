@@ -369,3 +369,41 @@ test('核心链: 分时接series涨速真判定,快照末点追加不造未来',
     seriesFetchImpl:async()=>jsonResp(minutePayload('20261218'))});
   assert.ok(r2.missingInputs.includes('series'));assert.equal(r2.series,null);
 });
+
+// 第二十四轮增量：原生指标（换手/量比/振幅/涨跌停/市值，腾讯同刻字段）
+import {fetchTencentQuote} from '../public/nova/muse-quote-backup.mjs';
+const tencentMetricsLine=()=>{const p=Array(88).fill('');p[0]='1';p[1]='PF';p[2]='600000';
+  p[3]='10.10';p[4]='9.90';p[5]='10.00';p[6]='100000';p[30]='20261219095955';
+  p[33]='10.20';p[34]='9.80';p[37]='10100';p[38]='1.00';p[43]='4.04';
+  p[44]='1010.00';p[45]='2020.00';p[47]='10.89';p[48]='8.91';p[49]='1.25';
+  p[72]='1000000000';return `v_sh600000="${p.join('~')}";`;};
+test('指标: 原生字段解析+换手振幅复算,畸形逐字段null不填零',()=>{
+  const q=parseTencentQuote(tencentMetricsLine(),'sh600000','2026-12-19');
+  assert.equal(q.metrics.turnoverPct,1);assert.equal(q.metrics.volumeRatio,1.25);
+  assert.equal(q.metrics.limitUp,10.89);assert.equal(q.metrics.kind,'native');
+  assert.equal(q.metrics.checks.turnoverOk,true); // 100000手/10亿股=1%
+  assert.equal(q.metrics.checks.amplitudeOk,true); // 0.4/9.9=4.04%
+  const bad=parseTencentQuote(tencentMetricsLine().replace('~1.25~','~~'),'sh600000','2026-12-19');
+  assert.equal(bad.metrics.volumeRatio,null);assert.equal(bad.metrics.turnoverPct,1);
+  const lie=parseTencentQuote(tencentMetricsLine().replace('~1.00~','~9.99~'),'sh600000','2026-12-19');
+  assert.equal(lie.metrics.checks.turnoverOk,false); // 复算不一致如实,不改值
+  assert.equal(lie.metrics.turnoverPct,9.99);
+});
+test('核心链: 指标进链wired标注,无备份missing如实,stale取数不误报invalid',async()=>{
+  const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),
+    backupFetchImpl:async()=>resp(tencentMetricsLine())});
+  assert.equal(r.metrics.turnoverPct,1);assert.ok(!r.missingInputs.includes('metrics'));
+  assert.match(r.summary,/换手1%/);
+  const r2=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55'))});
+  assert.equal(r2.metrics,null);assert.ok(r2.missingInputs.includes('metrics'));
+  const stale=await fetchTencentQuote('sh600000',{fetchImpl:async()=>resp(tencentMetricsLine()),expectedDate:'2026-12-20'});
+  assert.equal(stale.status,'stale');assert.equal(stale.metrics.turnoverPct,1);
+});
+test('指标红方: 涨跌停相等整组null,仅振幅在场也算指标接通',async()=>{
+  const eq=parseTencentQuote(tencentMetricsLine().replace('~8.91~','~10.89~'),'sh600000','2026-12-19');
+  assert.equal(eq.metrics.limitUp,null);assert.equal(eq.metrics.limitDown,null);
+  const ampOnly=tencentMetricsLine().replace('~1.00~','~~').replace('~1.25~','~~');
+  const r=await runCoreChain({...base,fetchImpl:async()=>resp(line('sh600000','2026-12-19','09:59:55')),
+    backupFetchImpl:async()=>resp(ampOnly)});
+  assert.equal(r.metrics.turnoverPct,null);assert.ok(!r.missingInputs.includes('metrics'));
+});

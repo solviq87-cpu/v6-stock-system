@@ -36,14 +36,46 @@ export function parseTencentQuote(text, expectedKey, expectedDate) {
   const asks = levels([19, 21, 23, 25, 27], [20, 22, 24, 26, 28]);
   const book = [...bids, ...asks].includes(null)
     ? null : { code: p[2], bids, asks, at, source: 'tencent-free' };
+  // 第二十四轮：原生指标（2026-12-19 sh600000 实测核对：6量手 37额万
+  // 38换手% 43振幅% 44流通市值亿 45总市值亿 47涨停 48跌停 49量比
+  // 72流通股本；换手可由量/流通股本复算、振幅可由高低/昨收复算）。
+  // 空串/畸形/越界逐字段 null 不填零；复算不一致 checks=false 如实，
+  // 不静默改值。kind=native，估算/计算值不混入。
+  const metric = (i, min, max, exclusiveMin=false) => {
+    const raw = p[i];
+    if (typeof raw !== 'string' || !/^-?\d+(\.\d+)?$/.test(raw.trim())) return null;
+    const v = Number(raw);
+    return Number.isFinite(v) && (exclusiveMin ? v > min : v >= min) && v <= max ? v : null;
+  };
+  const metrics = {
+    volHands: metric(6, 0, 1e12), amountWan: metric(37, 0, 1e12),
+    turnoverPct: metric(38, 0, 1000), amplitudePct: metric(43, 0, 100),
+    floatMktCapYi: metric(44, 0, 1e9, true), totalMktCapYi: metric(45, 0, 1e9, true),
+    limitUp: metric(47, 0, 1e6, true), limitDown: metric(48, 0, 1e6, true),
+    volumeRatio: metric(49, 0, 1000), floatShares: metric(72, 0, 1e15, true),
+    kind: 'native', source: 'tencent-free', at
+  };
+  if (metrics.limitUp != null && metrics.limitDown != null && metrics.limitUp <= metrics.limitDown) {
+    metrics.limitUp = null; metrics.limitDown = null;
+  }
+  const turnoverCalc = metrics.volHands != null && metrics.floatShares
+    ? metrics.volHands * 10000 / metrics.floatShares : null;
+  const amplitudeCalc = high != null && low != null && prevClose > 0
+    ? (high - low) / prevClose * 100 : null;
+  metrics.checks = {
+    turnoverOk: turnoverCalc != null && metrics.turnoverPct != null
+      ? Math.abs(metrics.turnoverPct - turnoverCalc) <= 0.06 : null,
+    amplitudeOk: amplitudeCalc != null && metrics.amplitudePct != null
+      ? Math.abs(metrics.amplitudePct - amplitudeCalc) <= 0.06 : null
+  };
   const inconsistent = !(price > 0) || !(prevClose > 0) || !(open > 0) ||
     (high != null && low != null && high < low) ||
     (price > 0 && high > 0 && low > 0 && (price > high || price < low)) ||
     at > Date.now() + 5 * 60000;
   if (inconsistent) return { status: 'invalid', note: 'fields-inconsistent', date, time };
   if (expectedDate && isDate(expectedDate) && date !== expectedDate)
-    return { status: 'stale', kind: 'native', price, prevClose, open, high, low, date, time, at, book, source: 'tencent-free' };
-  return { status: 'ok', kind: 'native', price, prevClose, open, high, low, date, time, at, book, source: 'tencent-free' };
+    return { status: 'stale', kind: 'native', price, prevClose, open, high, low, date, time, at, book, metrics, source: 'tencent-free' };
+  return { status: 'ok', kind: 'native', price, prevClose, open, high, low, date, time, at, book, metrics, source: 'tencent-free' };
 }
 
 export async function fetchTencentQuote(key, { fetchImpl, timeoutMs = 8000, expectedDate } = {}) {
@@ -62,6 +94,9 @@ export async function fetchTencentQuote(key, { fetchImpl, timeoutMs = 8000, expe
     } else if (typeof r.text === 'function') text = await r.text();
     else return { status: 'missing', note: 'no-body-reader' };
     const q = parseTencentQuote(text, key, expectedDate);
+    // q 为本模块自有解析结果，status=stale 是合法状态而非载荷拒绝；
+    // 判定真源会把 stale 当强拒绝词，须先放行 stale 再查其余字段。
+    if (q.status === 'stale') return q;
     return payloadRejection(q) ? { status: 'invalid', note: 'payload-rejected' } : q;
   } catch (e) {
     return { status: 'missing', note: e?.name === 'AbortError' ? 'timeout' : 'fetch-failed' };
